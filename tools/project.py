@@ -225,6 +225,9 @@ class ProjectConfig:
         # every candidate in the link, so their recompiled units are folded onto
         # the split's copies (`dtk coff fold`) instead of linked as compiled (PE).
         self.icf_links: List[str] = []
+        # Per ICF link, the static (file-local) functions /OPT:ICF folded across units onto one
+        # copy that the split names as a global function (`dtk coff fold --fold-static`).
+        self.icf_static_folds: Dict[str, List[str]] = {}
         self.asflags: Optional[List[str]] = None  # Assembler flags
         self.ldflags: Optional[List[str]] = None  # Linker flags
         self.libs: Optional[List[Library]] = None  # List of libraries
@@ -1800,6 +1803,11 @@ def generate_build_ninja(
                     if link_step.module_id != 0:
                         config_dir = config_dir / link_step.name
                         fold_args = f"--module {link_step.name}"
+                    # The static functions link.exe folded across units (see icf_static_folds).
+                    # Mangled names hold shell glob characters (`?`): quote them on POSIX.
+                    for name in config.icf_static_folds.get(link_step.name, []):
+                        quoted = subprocess.list2cmdline([name]) if is_windows() else shlex.quote(name)
+                        fold_args += f" --fold-static {quoted.replace('$', '$$')}"
                     n.build(
                         outputs=folded,
                         rule="fold",
