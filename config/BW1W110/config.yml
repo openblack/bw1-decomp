@@ -1817,6 +1817,9 @@ add_relocations:
   - source: 0x0098DF1C
     type: x86_abs32
     target: '?InteractsWithPhysicsObjects@SpellIcon@@UAE_NXZ'
+  - source: 0x009AEA88
+    type: x86_abs32
+    target: '$T60142'
 # adj_fdiv.obj: references the object relocates but dtk leaves unrelocated.
   - source: 0x00C1EF6E
     type: x86_abs32

@@ -1727,6 +1727,9 @@ add_relocations:
     type: x86_abs32
     target: '??5?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV01@AAK@Z'
     addend: 0x177
+  - source: 0x00A2F7F0
+    type: x86_abs32
+    target: '$T60279'
 # adj_fdiv.obj: references the object relocates but dtk leaves unrelocated.
   - source: 0x00CA378E
     type: x86_abs32
