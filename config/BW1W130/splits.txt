@@ -2090,13 +2090,15 @@ Black/Packet.cpp:
 	.text       start:0x00640C40 end:0x006428C0
 	.rdata      start:0x0095F144 end:0x0095F150
 	.CRT$XCU    start:0x00A47124 end:0x00A47130 align:4
-	.data       start:0x00C7EA8C end:0x00C7EB40
+	.data       start:0x00C7EA8C end:0x00C7EB20
+	.bss        start:0x00DC5580 end:0x00DC560C
 
 Black/ParticleContainer.cpp:
 	.text       start:0x006428C0 end:0x006430E0
 	.rdata      start:0x0095F150 end:0x0095F180
 	.CRT$XCU    start:0x00A47130 end:0x00A47138 align:4
-	.data       start:0x00C7EB40 end:0x00C7EBA4
+	.data       start:0x00C7EB20 end:0x00C7EBA4
+	.bss        start:0x00DC560C end:0x00DC67B8
 
 Black/PBall.cpp:
 	.text       start:0x006430E0 end:0x00643410

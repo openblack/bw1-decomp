@@ -61,6 +61,8 @@
 #include "TreeInfo.h"
 #include "WorshipSpellIcon.h"
 
+const float PushPhysicsTorqueScale = 1.6f;
+
 // BW1W120 00d443d4
 uint32_t PacketSendTimes[0x20];
 // BW1W120 00d44454
@@ -333,9 +335,10 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		PhysicsObject* physics = PhysicsObject::SearchForPhysicsObject(static_cast<Object*>(GetObjectFromIndex()));
 		if (physics != NULL)
 		{
-			physics->Physics.Torque +=
-				(HandVelocity * physics->Physics.Mass * 1.6f * physics->Physics.Velocity.GetNorme()) ^
-				LHPoint(0.0f, 1.0f, 0.0f);
+			LHPoint force =
+				HandVelocity * physics->Physics.Mass * PushPhysicsTorqueScale * physics->Physics.Velocity.GetNorme();
+			force.y = 0.0f;
+			physics->Physics.Torque += force ^ LHPoint(0.0f, 1.0f, 0.0f);
 		}
 		break;
 	}
