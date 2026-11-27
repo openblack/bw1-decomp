@@ -239,7 +239,7 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		player_interface->UpdateStatusInfo(Position, HandVelocity, HandDirection, HandUp, Sequence);
 		if (player_interface == GGame::g_game->MyInterface())
 		{
-			char text[0x20];
+			char text[0x10];
 			PacketLatency = GetTickCount() - PacketSendTimes[Sequence];
 			sprintf(text, "ping %d", PacketLatency);
 		}
@@ -249,7 +249,7 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		player_interface->UpdateStatusInfo(Position, HandVelocity);
 		if (player_interface == GGame::g_game->MyInterface())
 		{
-			char text[0x20];
+			char text[0x10];
 			PacketLatency = GetTickCount() - PacketSendTimes[Sequence];
 			sprintf(text, "ping %d", PacketLatency);
 		}
@@ -259,7 +259,7 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		player_interface->UpdateStatusInfo(HandVelocity, HandDirection);
 		if (player_interface == GGame::g_game->MyInterface())
 		{
-			char text[0x20];
+			char text[0x10];
 			PacketLatency = GetTickCount() - PacketSendTimes[Sequence];
 			sprintf(text, "ping %d", PacketLatency);
 		}
@@ -328,7 +328,8 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		break;
 	case PACKET_TYPE_MOVE_CREATURE_TO_HAND: {
 		Creature* creature = player->GetCreature();
-		creature->ForceMoveMapObjectWithoutWalking(MapCoords(player_interface->status->ReportedHandPos));
+		MapCoords coords(player_interface->status->ReportedHandPos);
+		creature->ForceMoveMapObjectWithoutWalking(coords);
 		creature->MoveToDevelopmentPhase(DEVELOPMENT_PHASE_FULLY_MATURE, 0);
 		creature->ConfinementRadius = 0.0f;
 		break;
@@ -468,7 +469,7 @@ void GPacket::ProcessPacket(uint8_t player_number)
 			totem->WorshipSpeed2 = totem->GetWorshipSpeed();
 			float         percentage = FloatValue * 100.0f;
 			ValueSpinner* spinner = NEW(681) ValueSpinner;
-			char          text[0x44];
+			char          text[0x5c];
 			sprintf(text, "%3.0f", percentage);
 			LHPoint pos;
 			GLandscape::ConvertMapCoordToLandscapePoint(totem->Pos, pos);
@@ -577,7 +578,8 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		break;
 	}
 	case PACKET_TYPE_SWAP_MINDS: {
-		Creature* creature = dynamic_cast<Creature*>(GetObjectFromIndex());
+		GameThingWithPos* thing = GetObjectFromIndex();
+		Creature*         creature = dynamic_cast<Creature*>(thing);
 		Creature::SwapMinds(GGame::g_game->GetPlayer(Value)->GetCreature(), creature);
 		break;
 	}
