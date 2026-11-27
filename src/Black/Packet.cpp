@@ -501,8 +501,9 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		}
 		break;
 	case PACKET_TYPE_LEASH_TO_OBJECT: {
-		Object*   object = dynamic_cast<Object*>(GetObjectFromIndex());
-		Creature* creature = player->GetCreature();
+		GameThingWithPos* thing = GetObjectFromIndex();
+		Object*           object = dynamic_cast<Object*>(thing);
+		Creature*         creature = player->GetCreature();
 		if (creature != NULL && creature->LeashEnabled[LEASH_TYPE_ROPE])
 		{
 			GInterfaceStatus* status = creature->GetInterfaceStatusLeashOn();
@@ -774,7 +775,6 @@ void GPacket::ProcessPacket(uint8_t player_number)
 			((PHandFX*)player_interface->hand.Get()->HandFx)->DoRemoveFromHandVisual();
 			player_interface->InterfaceActionSetEmptyHandPacket();
 		}
-		break;
 	case PACKET_TYPE_TOGGLE_ALWAYS_CATCH: {
 		Creature* creature = static_cast<Creature*>(GetObjectFromIndex());
 		if (creature != NULL)
