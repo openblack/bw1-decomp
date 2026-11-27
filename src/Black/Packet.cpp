@@ -379,7 +379,7 @@ void GPacket::ProcessPacket(uint8_t player_number)
 			delete CreatureMentalEditor::Instance;
 			CreatureMentalEditor::Instance = NULL;
 		}
-		else if (Creature::CreatureList.GetHead() != NULL)
+		else if (Creature::CreatureList.GetStart() != NULL)
 		{
 			Creature* creature = Creature::CreatureList.GetHead();
 			if (GGame::g_game->MyPlayer()->GetCreature() != NULL)
