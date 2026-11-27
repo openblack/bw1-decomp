@@ -16,6 +16,7 @@
 #include "BallInfo.h"
 #include "Base.h"
 #include "Citadel.h"
+#include "ColourConstants.h" /* For White */
 #include "CitadelHeartInfo.h"
 #include "Creature.h"
 #include "Creature3D.h"
@@ -33,6 +34,7 @@
 #include <Lionhead/LH3DLib/development/LH3DText.h> /* For CHAR2WCHAR */
 #include <Lionhead/LHMultiplayer/ver4.0/LHPlayer.h>
 #include "GameInfo.h"
+#include "GameTimeConstants.h" /* For SecondsPerYear */
 #include "GatheringBox.h"
 #include "Global.h"
 #include "OneOffSpellSeed.h"
