@@ -644,15 +644,15 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		Creature* creature;
 		if (creature_data != NULL && _strnicmp(creature_data, prefix, strlen(prefix)) == 0)
 		{
+			char  type_text[3] = {0, 0, 0};
 			char* rest = creature_data + strlen(prefix);
-			char  type_text[3] = {0};
 			type_text[0] = rest[0];
 			type_text[1] = rest[1];
 			int  type = atoi(type_text);
 			char creature_name[0x100];
 			strcpy(creature_name, rest + 2);
 			creature = Creature::CreateCreature(MapCoords(CellX, CellZ), &CreatureInfo::GetInfo()[type], player);
-			for (int phase = DEVELOPMENT_PHASE_FIRST; phase < DEVELOPMENT_PHASE_FULLY_MATURE; phase++)
+			for (uint32_t phase = DEVELOPMENT_PHASE_FIRST; phase < DEVELOPMENT_PHASE_FULLY_MATURE; phase++)
 			{
 				creature->MoveToDevelopmentPhase((DEVELOPMENT_PHASE)phase, 0);
 			}
