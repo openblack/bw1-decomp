@@ -93,7 +93,6 @@ void GPacket::ProcessPacket(uint8_t player_number)
 	GPlayer*    player = GGame::g_game->GetPlayerFromReal(player_number);
 	GInterface* player_interface = GGame::g_game->GetPlayerInterfaceFromReal(player_number);
 	LHPlayer*   net_player = LHNetBase::Instance.Session->GetPlayerFromNum(player_number);
-	LHPoint     pos;
 	switch (Type)
 	{
 	case PACKET_TYPE_FORCE_OUT_OF_SYNC:
@@ -467,8 +466,9 @@ void GPacket::ProcessPacket(uint8_t player_number)
 			totem->WorshipSpeed2 = totem->GetWorshipSpeed();
 			float         percentage = FloatValue * 100.0f;
 			ValueSpinner* spinner = NEW(681) ValueSpinner;
-			char          text[0x20];
+			char          text[0x44];
 			sprintf(text, "%3.0f", percentage);
+			LHPoint pos;
 			GLandscape::ConvertMapCoordToLandscapePoint(totem->Pos, pos);
 			spinner->Init(pos, CHAR2WCHAR(text), LH3DColor(0x80, 0x80, 0x80, 0xff));
 		}
