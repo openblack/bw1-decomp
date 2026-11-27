@@ -95,9 +95,11 @@ void GPacket::ProcessPacket(uint8_t player_number)
 	LHPlayer*   net_player = LHNetBase::Instance.Session->GetPlayerFromNum(player_number);
 	switch (Type)
 	{
+#ifndef VERSION_BW1W100
 	case PACKET_TYPE_FORCE_OUT_OF_SYNC:
 		GGame::g_game->ProcessDebugGameDataPacket(&Bytes[0], Length, player);
 		break;
+#endif
 	case PACKET_TYPE_CREATE_ANIMAL: {
 		Animal* animal = Animal::CreateFromType(MapCoords(CellX, CellZ), &GAnimalInfo::GetInfo()[InfoType], NULL, 0);
 		if (animal != NULL)
