@@ -2,7 +2,7 @@
 
 #include <stdio.h>  /* For sprintf */
 #include <stdlib.h> /* For atoi */
-#include <string.h> /* For strcpy, strlen, strnicmp */
+#include <string.h> /* For _strnicmp, strcpy, strlen */
 #include <wchar.h>  /* For wcscpy */
 
 #include <chlasm/HelpTextEnums.h> /* For HELP_TEXT_TOOLTIP_FOCUS_CREATURE */
@@ -93,6 +93,7 @@ void GPacket::ProcessPacket(uint8_t player_number)
 	GPlayer*    player = GGame::g_game->GetPlayerFromReal(player_number);
 	GInterface* player_interface = GGame::g_game->GetPlayerInterfaceFromReal(player_number);
 	LHPlayer*   net_player = LHNetBase::Instance.Session->GetPlayerFromNum(player_number);
+	LHPoint     pos;
 	switch (Type)
 	{
 	case PACKET_TYPE_FORCE_OUT_OF_SYNC:
@@ -468,7 +469,6 @@ void GPacket::ProcessPacket(uint8_t player_number)
 			ValueSpinner* spinner = NEW(681) ValueSpinner;
 			char          text[0x20];
 			sprintf(text, "%3.0f", percentage);
-			LHPoint pos;
 			GLandscape::ConvertMapCoordToLandscapePoint(totem->Pos, pos);
 			spinner->Init(pos, CHAR2WCHAR(text), LH3DColor(0x80, 0x80, 0x80, 0xff));
 		}
@@ -641,7 +641,7 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		}
 		char      prefix[] = "CLANCREATECREATURE";
 		Creature* creature;
-		if (creature_data != NULL && strnicmp(creature_data, prefix, strlen(prefix)) == 0)
+		if (creature_data != NULL && _strnicmp(creature_data, prefix, strlen(prefix)) == 0)
 		{
 			char* rest = creature_data + strlen(prefix);
 			char  type_text[3] = {0};
