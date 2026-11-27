@@ -683,6 +683,17 @@ void CreatureMental::SaveMind(Archive& archive)
 #endif // VERSION_BW1W100
 }
 
+#ifdef VERSION_BW1WCI
+Creature* Creature::Load(char* name, const MapCoords& coords, GPlayer* player, MPFEStartGameData* data, bool tyke)
+{
+	char path[256];
+	sprintf(path, CREATURE_MIND_FILE_PATH, name);
+	return LoadFullyQualified(path, coords, player, data, tyke);
+}
+
+Creature* Creature::LoadFullyQualified(char* path, const MapCoords& coords, GPlayer* player, MPFEStartGameData* data,
+                                       bool tyke)
+#else
 Creature* Creature::Load(char* name, const MapCoords& coords, GPlayer* player, MPFEStartGameData* data)
 {
 	char path[256];
@@ -691,6 +702,7 @@ Creature* Creature::Load(char* name, const MapCoords& coords, GPlayer* player, M
 }
 
 Creature* Creature::LoadFullyQualified(char* path, const MapCoords& coords, GPlayer* player, MPFEStartGameData* data)
+#endif // VERSION_BW1WCI
 {
 	uint32_t length = 0;
 	if (LHFileLength(path, &length) != LH_FILE_RESULT_OK)
@@ -704,12 +716,22 @@ Creature* Creature::LoadFullyQualified(char* path, const MapCoords& coords, GPla
 	}
 	else
 	{
+#ifdef VERSION_BW1WCI
+		char*    memory = tyke ? data->TykeData : data->CreatureData;
+		uint32_t memory_length = tyke ? data->TykeLength : data->CreatureLength;
+		if (memory == NULL || memory_length == 0)
+		{
+			return NULL;
+		}
+		archive = NEW(890) Archive(&memory, memory_length);
+#else
 		char* memory = data->CreatureData;
 		if (memory == NULL || data->CreatureLength == 0)
 		{
 			return NULL;
 		}
 		archive = NEW(890) Archive(&memory, data->CreatureLength);
+#endif // VERSION_BW1WCI
 	}
 	if (archive != NULL)
 	{

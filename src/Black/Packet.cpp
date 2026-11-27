@@ -60,6 +60,12 @@
 #include "Tree.h"
 #include "TreeInfo.h"
 #include "WorshipSpellIcon.h"
+#ifdef VERSION_BW1WCI
+#include "CitadelHeart.h"    /* For struct CitadelHeart */
+#include "FrontEnd.h"        /* For FrontEnd::SkirmishDialog */
+#include "SkirmishGameBox.h" /* For SkirmishGameBox::TykeCheckBox */
+#include "alexmfc.h"         /* For struct SetupCheckBox */
+#endif
 
 const float PushPhysicsTorqueScale = 1.6f;
 
@@ -636,16 +642,31 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		player_interface->status->HandPhysics = *(HandPhysicsInfo*)&ObjectIndex;
 		break;
 	case PACKET_TYPE_LOAD_MY_CREATURE: {
-		char  name[0x100];
+		Creature* creature = NULL;
+		char      name[0x100];
+#ifdef VERSION_BW1WCI
+		char tyke_name[0x100] = "";
+#endif
 		char* creature_data = NULL;
+#ifdef VERSION_BW1WCI
+		bool skirmish_tyke = false;
+		strcpy(name, player_interface->player != NULL ? player_interface->player->GetUserFileName() : "Dummy");
+		sprintf(tyke_name, "T%s", name);
+		if (GGame::g_game->StartType == GAME_START_TYPE_SKIRMISH &&
+		    FrontEnd::SkirmishDialog->TykeCheckBox->style != BBSTYLE_CHECK_BOX_OFF)
+		{
+			skirmish_tyke = true;
+		}
+#else
 		strcpy(name, player_interface->player != NULL ? player_interface->player->GetUserFileName() : "");
+#endif
 		if (GGame::g_game->IsMultiplayerGame() && player->StartGameData != NULL &&
 		    player->StartGameData->CreatureData != NULL)
 		{
 			creature_data = player->StartGameData->CreatureLength != 0 ? player->StartGameData->CreatureData : NULL;
 		}
-		char      prefix[] = "CLANCREATECREATURE";
-		Creature* creature;
+		char prefix[] = "CLANCREATECREATURE";
+		bool created = false;
 		if (creature_data != NULL && _strnicmp(creature_data, prefix, strlen(prefix)) == 0)
 		{
 			char  type_text[3] = {0, 0, 0};
@@ -662,10 +683,49 @@ void GPacket::ProcessPacket(uint8_t player_number)
 			}
 			wcscpy(creature->name, CHAR2WCHAR(creature_name));
 			creature->RemoteCreature = true;
+			created = true;
 		}
-		else
+		if (!created)
 		{
+#ifdef VERSION_BW1WCI
+			creature = Creature::Load(name, MapCoords(CellX, CellZ), player, player->StartGameData, false);
+			if (skirmish_tyke || (player->StartGameData != NULL && player->StartGameData->TykeData != NULL))
+			{
+				Citadel* citadel = creature->GetPlayer()->citadel.Get();
+				if (citadel != NULL)
+				{
+					LHPoint   home = creature->HomePos.GetLHPoint();
+					LHPoint   heart = citadel->GetCitadelHeart()->Pos.GetLHPoint();
+					LHPoint   point = home + (home - heart);
+					MapCoords coords;
+					GLandscape::ConvertLandscapePointToMapCoord(point, coords);
+					Creature* tyke = Creature::Load(tyke_name, MapCoords(coords.CellX, coords.CellZ), NULL,
+					                                player->StartGameData, true);
+					if (tyke != NULL)
+					{
+						creature->ConfinedCreatures.Add(tyke);
+						tyke->ConfinementObject = creature;
+						int                      number = 0;
+						LHLinkedNode<Creature*>* node = Creature::CreatureList.GetStart();
+						for (; node != NULL; node = node->next.Get(), number++)
+						{
+							if (node->payload == creature)
+							{
+								break;
+							}
+						}
+						if (node == NULL)
+						{
+							number = -1;
+						}
+						tyke->ConfinementPlayerNumber = number;
+						tyke->ConfinedToObject = true;
+					}
+				}
+			}
+#else
 			creature = Creature::Load(name, MapCoords(CellX, CellZ), player, player->StartGameData);
+#endif
 		}
 		if (creature != NULL)
 		{
