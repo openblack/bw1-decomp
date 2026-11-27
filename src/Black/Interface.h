@@ -91,20 +91,20 @@ public:
 	uint32_t               field_0x364;
 	uint32_t               field_0x368;
 	uint32_t               field_0x36c;
-	bool                   SelectingLeashType;
-	uint32_t               field_0x374;
-	uint32_t               field_0x378;
-	uint32_t               field_0x37c;
-	uint32_t               field_0x380;
-	uint32_t               field_0x384;
-	uint32_t               field_0x388;
-	uint32_t               field_0x38c;
-	uint32_t               field_0x390;
-	uint32_t               field_0x394;
-	uint32_t               field_0x398;
 #ifdef VERSION_BW1WCI
-	uint32_t ci_field_0x39c[0x6];
+	uint32_t ci_field_0x370[0x6];
 #endif
+	bool                    SelectingLeashType;
+	uint32_t                field_0x374;
+	uint32_t                field_0x378;
+	uint32_t                field_0x37c;
+	uint32_t                field_0x380;
+	uint32_t                field_0x384;
+	uint32_t                field_0x388;
+	uint32_t                field_0x38c;
+	uint32_t                field_0x390;
+	uint32_t                field_0x394;
+	uint32_t                field_0x398;
 	GInterfaceStatus*       status;
 	LHFastPointer<CHand>    hand; /* 0x3a0 */
 	InterfaceHandState      HandState;

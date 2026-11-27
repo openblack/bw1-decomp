@@ -517,7 +517,11 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		GameThingWithPos* thing = GetObjectFromIndex();
 		Object*           object = dynamic_cast<Object*>(thing);
 		Creature*         creature = player->GetCreature();
+#ifdef VERSION_BW1WCI
+		if (creature != NULL && creature->LeashEnabled[LEASH_TYPE_ROPE] && !creature->IsControlledByScript())
+#else
 		if (creature != NULL && creature->LeashEnabled[LEASH_TYPE_ROPE])
+#endif
 		{
 			GInterfaceStatus* status = creature->GetInterfaceStatusLeashOn();
 			if (status != NULL && status->LeashStatus->LeashWorks)
@@ -701,7 +705,7 @@ void GPacket::ProcessPacket(uint8_t player_number)
 			creature = Creature::Load(name, MapCoords(CellX, CellZ), player, player->StartGameData, false);
 			if (skirmish_tyke || (player->StartGameData != NULL && player->StartGameData->TykeData != NULL))
 			{
-				Citadel* citadel = creature->GetPlayer()->citadel.Get();
+				Citadel* citadel = creature->GetPlayer()->GetCitadel();
 				if (citadel != NULL)
 				{
 					LHPoint   home = creature->HomePos.GetLHPoint();
@@ -715,16 +719,18 @@ void GPacket::ProcessPacket(uint8_t player_number)
 					{
 						creature->ConfinedCreatures.Add(tyke);
 						tyke->ConfinementObject = creature;
-						int                      number = 0;
-						LHLinkedNode<Creature*>* node = Creature::CreatureList.GetStart();
-						for (; node != NULL; node = node->next.Get(), number++)
+						int  number = 0;
+						bool found = false;
+						for (LHLinkedNode<Creature*>* node = Creature::CreatureList.GetStart(); node != NULL;
+						     node = node->next.Get(), number++)
 						{
 							if (node->payload == creature)
 							{
+								found = true;
 								break;
 							}
 						}
-						if (node == NULL)
+						if (!found)
 						{
 							number = -1;
 						}
@@ -823,7 +829,11 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		break;
 	}
 	case PACKET_TYPE_INSTANT_SAVE:
+#ifdef VERSION_BW1WCI
+		SaveGameRoom::InstantSaveGame(FirstShort);
+#else
 		SaveGameRoom::InstantSaveGame(SAVE_GAME_ROOM_INSTANT_SAVE_SLOT);
+#endif
 		if (GGame::MemoryState != 0)
 		{
 			GGame::MemoryState = 2;
