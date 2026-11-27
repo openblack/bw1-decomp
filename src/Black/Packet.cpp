@@ -734,16 +734,15 @@ void GPacket::ProcessPacket(uint8_t player_number)
 				}
 			}
 #else
-			unsigned short x = CellX;
-			creature = Creature::Load(name, MapCoords(x, CellZ), player, player->StartGameData);
+			creature = Creature::Load(name, MapCoords(CellX, CellZ), player, player->StartGameData);
 #endif
 		}
 		if (creature != NULL)
 		{
-			creature->LeashEnabled[LEASH_TYPE_FIRST] = true;
-			creature->LeashEnabled[LEASH_TYPE_EVIL] = true;
-			creature->LeashEnabled[LEASH_TYPE_ROPE] = true;
-			creature->LeashEnabled[LEASH_TYPE_GOOD] = true;
+			for (int leash = LEASH_TYPE_FIRST; leash <= LEASH_TYPE_GOOD; leash++)
+			{
+				creature->LeashEnabled[leash] = true;
+			}
 			creature->MoveToDevelopmentPhase(DEVELOPMENT_PHASE_FULLY_MATURE, 0);
 		}
 		break;
