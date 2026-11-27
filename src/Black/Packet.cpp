@@ -573,13 +573,14 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		}
 		break;
 	}
-	case PACKET_TYPE_SWAP_MINDS:
-		Creature::SwapMinds(GGame::g_game->GetPlayer(Value)->GetCreature(),
-		                    dynamic_cast<Creature*>(GetObjectFromIndex()));
+	case PACKET_TYPE_SWAP_MINDS: {
+		Creature* creature = dynamic_cast<Creature*>(GetObjectFromIndex());
+		Creature::SwapMinds(GGame::g_game->GetPlayer(Value)->GetCreature(), creature);
 		break;
+	}
 	case PACKET_TYPE_CHOOSE_LESSON: {
 		int lesson = LongValue;
-		GGame::g_game->GetPlayer(ShortX)->GetCreature()->mind->RespondToPlayerFeedback(lesson * 0.001f);
+		GGame::g_game->GetPlayer(ShortX)->GetCreature()->mind->RespondToPlayerFeedback(lesson / 1000.0f);
 		if (CreatureLessonChooser::Instance != NULL)
 		{
 			CreatureLessonChooser::Instance->ActionChanged = true;
