@@ -592,7 +592,7 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		GParticleContainer::CreateSpotVisual(Start, (SPOT_VISUAL_TYPE)Value, 1.0f, NULL);
 		break;
 	case PACKET_TYPE_PREVIOUS_LESSON_ACTION: {
-		CreatureLearning& learning = GGame::g_game->GetPlayer(ObjectIndex)->GetCreature()->mind->learning;
+		CreatureLearning& learning = GGame::g_game->GetPlayer(ObjectIndex)->creature.Get()->mind->learning;
 		if (learning.SelectedContext + 1 < learning.previous_context_stack.GetSize())
 		{
 			learning.SelectedContext++;
@@ -600,7 +600,7 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		break;
 	}
 	case PACKET_TYPE_NEXT_LESSON_ACTION: {
-		CreatureLearning& learning = GGame::g_game->GetPlayer(ObjectIndex)->GetCreature()->mind->learning;
+		CreatureLearning& learning = GGame::g_game->GetPlayer(ObjectIndex)->creature.Get()->mind->learning;
 		if (learning.SelectedContext > 0)
 		{
 			learning.SelectedContext--;
