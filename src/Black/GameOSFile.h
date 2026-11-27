@@ -115,6 +115,9 @@ public:
 	static uint32_t LoadCount;
 	// BW1W120 00d01aa0
 	static bool32_t Loading;
+#ifdef VERSION_BW1W130
+	static uint8_t TeamGloves[0x10];
+#endif
 
 	// Override methods
 

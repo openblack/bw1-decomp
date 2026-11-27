@@ -227,9 +227,12 @@ bool32_t GameOSFile::Saving;
 bool32_t GameOSFile::WriteEnabled = true;
 bool32_t GameOSFile::ReadEnabled = true;
 
-unsigned char    GameOSFile::LoadedCreatureFlags;
-uint32_t         GameOSFile::LoadCount;
-bool32_t         GameOSFile::Loading;
+unsigned char GameOSFile::LoadedCreatureFlags;
+uint32_t      GameOSFile::LoadCount;
+bool32_t      GameOSFile::Loading;
+#ifdef VERSION_BW1W130
+uint8_t GameOSFile::TeamGloves[0x10];
+#endif
 PhysicsSaveInfo* PhysicsSaveInfo::Buffer;
 int              PhysicsSaveInfo::Count;
 int              PhysicsSaveInfo::ReadIndex;

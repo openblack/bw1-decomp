@@ -60,6 +60,9 @@
 #include "Tree.h"
 #include "TreeInfo.h"
 #include "WorshipSpellIcon.h"
+#ifdef VERSION_BW1W130
+#include "GameOSFile.h" /* For GameOSFile::TeamGloves */
+#endif
 #ifdef VERSION_BW1WCI
 #include "CitadelHeart.h"    /* For struct CitadelHeart */
 #include "FrontEnd.h"        /* For FrontEnd::SkirmishDialog */
@@ -852,6 +855,11 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		}
 		break;
 	}
+#ifdef VERSION_BW1W130
+	case PACKET_TYPE_RESET_TEAM_GLOVE:
+		GameOSFile::TeamGloves[GInterface::GetGloveSlot(player_number)] = 0;
+		break;
+#endif
 	case PACKET_TYPE_CREATE_ONE_OFF_SPELL:
 		OneOffSpellSeed::Create(Start, (SPELL_SEED_TYPE)Value, POWER_UP_TYPE_NONE, 1.0f);
 		if (player_interface == GGame::g_game->MyInterface())

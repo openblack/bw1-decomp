@@ -282,6 +282,9 @@ public:
 	void CalculateHandState();
 	// BW1W120 005ce3f0 BW1M119 01363de0
 	static void SetupStatics();
+#ifdef VERSION_BW1W130
+	static int GetGloveSlot(unsigned long player_number);
+#endif
 	// BW1W120 005d78d0 BW1M119 01087140
 	static void CalculateToolTip(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align,
 	                             HELP_EVENT_TYPE* event);
