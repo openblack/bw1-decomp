@@ -70,6 +70,11 @@
 #include "alexmfc.h"         /* For struct SetupCheckBox */
 #endif
 
+#if defined(VERSION_BW1W100)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - 3)
+#endif
+
 const float PushPhysicsTorqueScale = 1.6f;
 
 // BW1W120 00d443d4
@@ -659,6 +664,7 @@ void GPacket::ProcessPacket(uint8_t player_number)
 	case PACKET_TYPE_LOAD_MY_CREATURE: {
 		Creature* creature = NULL;
 		char      name[0x100];
+		LHPlayer* lh_player = player_interface->player;
 #ifdef VERSION_BW1WCI
 		char tyke_name[0x100] = "";
 #endif
@@ -666,7 +672,7 @@ void GPacket::ProcessPacket(uint8_t player_number)
 #ifdef VERSION_BW1WCI
 		bool skirmish_tyke = false;
 #endif
-		strcpy(name, player_interface->player != NULL ? player_interface->player->GetUserFileName() : "Dummy");
+		strcpy(name, lh_player != NULL ? lh_player->GetUserFileName() : "Dummy");
 #ifdef VERSION_BW1WCI
 		sprintf(tyke_name, "T%s", name);
 		if (GGame::g_game->StartType == GAME_START_TYPE_SKIRMISH &&
