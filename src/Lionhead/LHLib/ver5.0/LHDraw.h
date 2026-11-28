@@ -166,9 +166,6 @@ public:
 	// BW1W120 inlined BW1M119 inlined
 	LH_RETURN Sprite(long x, long y, LHSprite* sprite, unsigned long flags, uint32_t drawBuffer,
 	                 unsigned long pixelPitch);
-	// BW1W120 inlined BW1M119 inlined
-	LH_RETURN Sprite24Col(long x, long y, LHSprite* sprite, unsigned long flags, uint32_t drawBuffer,
-	                      unsigned long pixelPitch);
 	// BW1W120 007eadb0 BW1M119 011590a0 (LHCombined Release)
 	LH_RETURN Sprite24(long x, long y, LHSprite* sprite, unsigned long flags, LHColor* drawBuffer,
 	                   unsigned long pixelPitch);

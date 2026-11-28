@@ -160,8 +160,7 @@ void LHSpritePart::Draw24Col(long x, long y, unsigned short scale)
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite24Col(x, y, Sprite, Flags, LHSys::GetScreen().backAddress,
-		                             LHSys::GetScreen().backPixelPitch);
+		Sprite24Col(x, y, Sprite, Flags, LHSys::GetScreen().backAddress, LHSys::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
@@ -180,8 +179,7 @@ void LHSpritePart::Draw24Col(long x, long y, unsigned long flags, unsigned short
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite24Col(x, y, Sprite, flags, LHSys::GetScreen().backAddress,
-		                             LHSys::GetScreen().backPixelPitch);
+		Sprite24Col(x, y, Sprite, flags, LHSys::GetScreen().backAddress, LHSys::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);

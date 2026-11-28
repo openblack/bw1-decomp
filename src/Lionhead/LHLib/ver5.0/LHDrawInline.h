@@ -8,12 +8,12 @@
 #include "LHScreen.h" /* For LH_SCREEN_DEPTH_16 */
 #include "LHSystem.h" /* For LHSys::GetScreen */
 
-inline LH_RETURN LHDraw::Sprite24Col(long x, long y, LHSprite* sprite, unsigned long flags, uint32_t drawBuffer,
-                                     unsigned long pixelPitch)
+inline LH_RETURN Sprite24Col(long x, long y, LHSprite* sprite, unsigned long flags, uint32_t drawBuffer,
+                             unsigned long pixelPitch)
 {
 	if (LHSys::GetScreen().depth == LH_SCREEN_DEPTH_16)
-		return Sprite24To16(x, y, sprite, flags, (LHPixel16*)drawBuffer, pixelPitch);
-	return Sprite24(x, y, sprite, flags, (LHColor*)drawBuffer, pixelPitch);
+		return LHSys::GetDraw().Sprite24To16(x, y, sprite, flags, (LHPixel16*)drawBuffer, pixelPitch);
+	return LHSys::GetDraw().Sprite24(x, y, sprite, flags, (LHColor*)drawBuffer, pixelPitch);
 }
 
 inline LH_RETURN LHDraw::ScaledSpriteCol(long x, long y, unsigned long destWidth, unsigned long destHeight,
