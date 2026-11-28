@@ -115,12 +115,12 @@ public:
 	// BW1W120 00510e60 BW1M119 010c6240
 	virtual void EndOnFire();
 	// BW1W120 00510e90 BW1M119 010c6160
-	virtual uint32_t ValidToApplyThisToObject(GInterfaceStatus* param_1, Object* param_2);
+	virtual uint32_t ValidToApplyThisToObject(GInterfaceStatus* status, Object* object);
 	// BW1W120 00510ee0 BW1M119 010c5ed0
 	virtual uint32_t ApplyThisToObject(GInterfaceStatus* status, Object* object, GestureSystemPacketData* data);
 	// BW1W120 00511050 BW1M119 010c5da0
 	virtual uint32_t ApplyThisToMapCoord(GInterfaceStatus* status, const MapCoords& coords,
-	                                     GestureSystemPacketData* param_3);
+	                                     GestureSystemPacketData* data);
 	// BW1W120 00511100 BW1M119 010c5ba0
 	virtual PHYSICS_CONSTANTS_TYPE GetPhysicsConstantsType();
 	// BW1W120 00511170 BW1M119 010c5970
