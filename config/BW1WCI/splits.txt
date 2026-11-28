@@ -4502,8 +4502,10 @@ Lionhead/LH3DLib/development/LH3DWay.cpp:
 
 Lionhead/LH3DLib/development/Font.cpp:
 	.text       start:0x00861BA0 end:0x008621E0
-	.text$x     start:0x008D32D0 end:0x008D32F0 align:4
-	.data       start:0x00CAC720 end:0x00CAC768
+	.text$x     start:0x008D32D0 end:0x008D32E5 align:4
+	.xdata$x    start:0x00A2F950 end:0x00A2F978 align:4
+	.data       start:0x00CAC720 end:0x00CAC765
+	.bss        start:0x00F7AEC0 end:0x00F7BE4C
 
 Lionhead/LH3DLib/development/LHVideoPlayer.cpp:
 	.text       start:0x008621E0 end:0x00863510
