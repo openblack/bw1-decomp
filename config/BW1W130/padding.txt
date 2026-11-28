@@ -3933,6 +3933,17 @@
 0x00849C05 copy_run 0x00849936  # Font
 0x00849C2B padding_bytes e8c998bbff  # Font
 0x00849C47 copy_run 0x00849C2B  # Font
+0x00849E08 padding_bytes 7f29f8ff83c410c3  # LHVideoPlayer
+0x00849E29 copy_run 0x00849E08  # LHVideoPlayer
+0x00849E49 copy_run 0x00849E29  # LHVideoPlayer
+0x00849E86 copy_run 0x00849E49  # LHVideoPlayer
+0x00849EB6 jmp_run 0x00849E86  # LHVideoPlayer
+0x00849EFA jmp_run 0x00849EB6  # LHVideoPlayer
+0x00849FB7 jmp_run 0x00849EFA  # LHVideoPlayer
+0x0084A239 jmp_run 0x00849FB7  # LHVideoPlayer
+0x0084A2F9 jmp_run 0x0084A239  # LHVideoPlayer
+0x0084A5A3 copy_run 0x0084A2F9  # LHVideoPlayer
+0x0084ACB5 jmp_run 0x0084A5A3  # LHVideoPlayer
 0x0084D642 copy_run 0x0084D541  # Leash
 0x0084D74B call_rel32 0x004034F9  # Leash
 0x0084D766 copy_run 0x0084D74B  # Leash
