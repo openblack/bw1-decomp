@@ -166,6 +166,9 @@ public:
 	// BW1W120 inlined BW1M119 inlined
 	LH_RETURN Sprite(long x, long y, LHSprite* sprite, unsigned long flags, uint32_t drawBuffer,
 	                 unsigned long pixelPitch);
+	// BW1W120 inlined BW1M119 inlined
+	LH_RETURN Sprite24Col(long x, long y, LHSprite* sprite, unsigned long flags, uint32_t drawBuffer,
+	                      unsigned long pixelPitch);
 	// BW1W120 007eadb0 BW1M119 011590a0 (LHCombined Release)
 	LH_RETURN Sprite24(long x, long y, LHSprite* sprite, unsigned long flags, LHColor* drawBuffer,
 	                   unsigned long pixelPitch);
@@ -206,6 +209,12 @@ public:
 	// BW1W120 007f23b0 BW1M119 0114a910 (LHCombined Release)
 	LH_RETURN ScaledSprite24To16(long x, long y, unsigned long destWidth, unsigned long destHeight, LHSprite* sprite,
 	                             unsigned long flags);
+	// BW1W120 inlined BW1M119 inlined
+	LH_RETURN ScaledSpriteCol(long x, long y, unsigned long destWidth, unsigned long destHeight, LHSprite* sprite,
+	                          unsigned long flags);
+	// BW1W120 inlined BW1M119 0115ba80 (LHCombined Release)
+	LH_RETURN ScaledSprite24Col(long x, long y, unsigned long destWidth, unsigned long destHeight, LHSprite* sprite,
+	                            unsigned long flags);
 	// BW1W120 007f2a50 BW1M119 0114a240 (LHCombined Release)
 	LH_RETURN ScaledSprite16xxx(long x, long y, unsigned long destWidth, unsigned long destHeight, LHSprite* sprite,
 	                            unsigned long flags);

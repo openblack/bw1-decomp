@@ -90,6 +90,10 @@ struct LHScreen
 	uint16_t Height() { return height; }
 	// BW1W120 inlined BW1M119 01145840 (LHCombined Release)
 	IDirectDrawSurface7* GetBackSurface() { return PBackSurface; }
+	// BW1W120 inlined BW1M119 0115bb00 (LHCombined Release)
+	uint32_t BackAddress() { return backAddress; }
+	// BW1W120 inlined BW1M119 0115bb40 (LHCombined Release)
+	int BackPixelPitch() { return backPixelPitch; }
 	// BW1W120 inlined BW1M119 01131f10 (LHCombined Release)
 	LHRegion GetGraphicsWindow() { return GraphicsWindow; }
 	// BW1W120 inlined BW1M119 0115ed90 (LHCombined Release)

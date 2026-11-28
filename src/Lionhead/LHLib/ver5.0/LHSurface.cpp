@@ -9,22 +9,8 @@
 #include <Lionhead/LH3DLib/development/LHRegion.h>
 #include <Lionhead/LHLib/ver5.0/LHDraw.h>
 #include <Lionhead/LHLib/ver5.0/LHScreen.h>
+#include <Lionhead/LHLib/ver5.0/LHSpriteBank.h>
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>
-
-// A multi-part sprite frame: an array of parts, each a positioned LHSprite.
-class LHSpriteFrame
-{
-public:
-	void* Parts;
-	int   NoParts;
-
-	// BW1W120 007f1170 BW1M119 0115b0b0 (LHCombined Release)
-	void GetBoundingRegion(LHRegion* out, long dx, long dy);
-	// BW1W120 007f12b0 BW1M119 0115ae40 (LHCombined Release)
-	void GetSpritePtrOffsets(long* outX, long* outY, long part);
-	// BW1W120 007f12a0 BW1M119 0115aea0 (LHCombined Release)
-	LHSprite* GetSpritePtr(long part);
-};
 
 // Fixed-address globals
 extern DDBLTFX    gLHSurfaceBltFx; // 0xE90670 scratch DDBLTFX reused by Clear()
