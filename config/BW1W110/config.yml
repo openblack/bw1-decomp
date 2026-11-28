@@ -91,6 +91,9 @@ block_relocations:
   - source: 0x00C1AD9C
 # The country code "DEC\0" in getqloc's locale tables reads as 0x00434544, inside LoadIt<GMagicFireBallInfo>.
   - source: 0x00C1F954
+# LHSystem's IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
+  - source: 0x00C1FDC4
+    end: 0x00C1FFC6
 # MeshLodInfo's triangle tables (LH3DIsland) hold pairs of vertex indices that read as code addresses.
   - source: 0x00C26080
     end: 0x00C26A40

@@ -301,7 +301,6 @@ block_relocations:
   - source: 0x00A16224
 # Tables of 16-bit values whose word pairs read as addresses inside the GameSpy SDK's code.
   - source: 0x008D4998
-  - source: 0x00CA46BC
 # BWGameSpy's L"Username already in use." and MPFEMessageObject's type descriptor name contain
 # words that read as code addresses; they are text, not pointers.
   - source: 0x00A3D3AC
@@ -343,8 +342,9 @@ block_relocations:
   - source: 0x00CA394C
 # The country code "DEC\0" in getqloc's locale tables reads as 0x00434544, inside LoadIt<GFurnitureInfo>.
   - source: 0x00CA4164
-# A 0x009C009B in .data that reads as a pointer into the import lookup tables.
-  - source: 0x00CA46DC
+# LHSystem's IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
+  - source: 0x00CA45D4
+    end: 0x00CA47D6
 # GInfoFileTable::InfoFiles entries ending in "txt\0" read as 0x00747874, inside Town::ProcessTownEmergency.
 # The script keyword "..._DEPTH" ends in "PTH\0", which reads as 0x00485450, inside LH3DCreature::StateSwitch.
   - source: 0x00CA81D4

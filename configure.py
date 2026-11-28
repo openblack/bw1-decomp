@@ -354,6 +354,11 @@ if config.version == "BW1W100":
         "?SetHeadingAndPitch@CameraModeNew3@@QAEXMM@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    # LHSystem's MemProfile_BeginEntry and MemProfile_EndEntry have no callers in
+    # any version; 1.00's /OPT:REF dropped them and QueryProcessWorkingSet, the
+    # only user of _getpid and OpenProcess.
+    config.base_ldflags.append("/alternatename:__getpid=_abort")
+    config.base_ldflags.append("/alternatename:__imp__OpenProcess@12=__imp__ExitProcess@4")
 # LHLogR.dll's project links without /DEBUG: unlike LHAudio (but for Creature
 # Isle's, below), LHMultiplayer, LHDialog (and runblack from 1.10 on) it has no
 # debug directory in any version. Without /DEBUG, link.exe (6.0 and VS.NET 2002's

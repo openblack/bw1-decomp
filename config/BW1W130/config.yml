@@ -665,12 +665,9 @@ block_relocations:
   - source: 0x00CB119C
 # The country code "DEC\0" in getqloc's locale tables reads as 0x00434544, inside LoadIt<GFurnitureInfo>.
   - source: 0x00CB19C4
-# Tables of 16-bit values whose word pairs read as addresses inside the GameSpy SDK's code.
-  - source: 0x00CB1F18
-# A 0x009C009B in .data that reads as a pointer into the import lookup tables.
-  - source: 0x00CB1F3C
-# A 16-bit table counting 0x9D, 0x9E, ...: "a1 00 a2 00" reads as 0x00A200A1, inside the $T16943 constant.
-  - source: 0x00CB1F48
+# LHSystem's IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
+  - source: 0x00CB1E34
+    end: 0x00CB2036
 # The script keyword "..._DEPTH" ends in "PTH\0", which reads as 0x00485450, inside LH3DCreature::StateSwitch.
   - source: 0x00CB5B6C
 # MeshLodInfo's triangle tables (LH3DIsland) hold pairs of vertex indices that read as code addresses.

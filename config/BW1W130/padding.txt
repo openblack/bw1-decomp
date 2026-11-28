@@ -3647,6 +3647,10 @@
 0x007C30AA copy_run 0x007C3052  # LHFile
 0x007C3131 jmp_run 0x007C30AA  # LHFile
 0x007C3206 copy_run 0x007C3131  # LHFile
+0x007E04E4 padding_bytes 20db02018a44810483e040c3  # LHSystem
+0x007E05B1 jmp_run 0x007E04E4  # LHSystem
+0x007E05E3 copy_run 0x007E05B1  # LHSystem
+0x007E0652 jmp_run 0x007E05E3  # LHSystem
 0x007EBB97 jmp_run 0x007EBB1A  # LHMem
 0x007EBBB2 jmp_run 0x007EBB97  # LHMem
 0x007EBBEA copy_run 0x007EBBB2  # LHMem

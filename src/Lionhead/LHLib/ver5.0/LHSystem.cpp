@@ -4,6 +4,8 @@
 
 #include <Lionhead/LHLib/ver5.0/LHRand.h>
 
+#include <Lionhead/LH3DLib/development/LH3DMath.h> /* For TWO_PI */
+
 #include <re_common.h> /* For bool32_t */
 
 #include <math.h>    /* For atan2 */
@@ -21,7 +23,6 @@
 #define LH_RAND_MULTIPLIER      9377
 #define LH_RAND_INCREMENT       9439
 #define LH_RAND_ROTATION        13
-#define TWO_PI                  6.2831855f
 
 typedef struct _PROCESS_MEMORY_COUNTERS
 {
@@ -43,15 +44,15 @@ struct MemProfileEntry
 	DWORD       Memory;
 };
 
-// BW1W120 007db410
+// BW1W120 007db410 BW1M119 null
 void ParseCommandLineToArgv(int* argc, char*** argv);
-// BW1W120 007db4d0
+// BW1W120 007db4d0 BW1M119 null
 DWORD QueryProcessWorkingSet();
-// BW1W120 007db5a0
+// BW1W120 007db5a0 BW1M119 null
 void MemProfile_BeginEntry(const char* name);
-// BW1W120 007db5d0
+// BW1W120 007db5d0 BW1M119 null
 void MemProfile_EndEntry();
-// BW1W120 007db640
+// BW1W120 007db640 BW1M119 null
 uint16_t IntArcTan2_2048(long x, long y);
 
 static uint32_t gMemProfileCount = 1;
@@ -140,7 +141,7 @@ DWORD QueryProcessWorkingSet()
 		gGetProcessMemoryInfo = GetProcAddress(gPsapi, "GetProcessMemoryInfo");
 		if (gGetProcessMemoryInfo == NULL)
 			return 0;
-		gProcess = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, gProcessId);
+		gProcess = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, false, gProcessId);
 		if (gProcess == NULL)
 			return 0;
 	}
@@ -150,12 +151,11 @@ DWORD QueryProcessWorkingSet()
 
 	countersSize = sizeof(counters);
 	countersPtr = &counters;
-	__asm
-	{
-		push countersSize
-		push countersPtr
-		push gProcess
-		call gGetProcessMemoryInfo
+	__asm {
+		push  countersSize
+		push  countersPtr
+		push  gProcess
+		call  gGetProcessMemoryInfo
 	}
 
 	if (gFirstMemoryQuery)
@@ -304,7 +304,7 @@ uint16_t IntArcTan2_2048(long x, long y)
 
 extern "C" float __cdecl Atan2Positive(float x, float y)
 {
-	float angle = (float)atan2(y, x);
+	float angle = atan2(y, x);
 	if (angle < 0.0f)
 		angle += TWO_PI;
 	return angle;
