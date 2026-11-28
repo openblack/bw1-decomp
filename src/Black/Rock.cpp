@@ -29,6 +29,9 @@ static float unused;
 
 const float SplitScale = 0.7935f;
 
+// BW1W120 006e7020 BW1M119 null
+bool32_t __stdcall UnreferencedEmptyFunction(int value);
+
 Rock::Rock(const MapCoords& coords, const GMobileStaticInfo* info, Object* parent, GPlayer* player, float y_angle,
            float scale)
 	: MobileStatic(coords, info, parent, y_angle, scale)
@@ -54,7 +57,7 @@ Object* Rock::EndPhysics(PhysicsObject* physics_object, bool insert_back_into_ma
 }
 #endif
 
-bool32_t Rock::UnreferencedEmptyFunction(int value)
+bool32_t __stdcall UnreferencedEmptyFunction(int value)
 {
 	return false;
 }

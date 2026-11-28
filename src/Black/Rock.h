@@ -108,8 +108,6 @@ public:
 
 	// Non-virtual methods
 
-	// BW1W120 006e7020 BW1M119 null
-	bool32_t UnreferencedEmptyFunction(int value);
 	// BW1W120 006e7560 BW1M119 01145650
 	void SplitInTwo();
 };
