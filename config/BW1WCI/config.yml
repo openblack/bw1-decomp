@@ -655,6 +655,11 @@ add_relocations:
     type: x86_abs32
     target: '__real@4@3fff8000000000000000'
 
+# HelpProfile::Draw compares against the end of HelpEventNames, which is the start of its first string.
+  - source: 0x005D9D6D
+    type: x86_abs32
+    target: '_HelpEventNames'
+    addend: 0xC4
 # HelpSystem::ProcessInterfaceMessageSets compares against the end of InterfaceMessageSets, which is the start of the next table.
   - source: 0x005DDFC2
     type: x86_abs32

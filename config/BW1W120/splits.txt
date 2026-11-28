@@ -1452,20 +1452,20 @@ Black/HelpDudeLipSync.cpp:
 Black/HelpEditor.cpp:
 	.text       start:0x005C42E0 end:0x005C4500
 	.CRT$XCU    start:0x009C6BA0 end:0x009C6BA4 align:4
-	.data       start:0x00BF07D8 end:0x00BF0BB4
+	.data       start:0x00BF07D8 end:0x00BF084C
 	.bss        start:0x00D15AC8 end:0x00D160D0
 
 Black/HelpProfile.cpp:
 	.text       start:0x005C4500 end:0x005C49B0
 	.rdata      start:0x00915448 end:0x00915474
 	.CRT$XCU    start:0x009C6BA4 end:0x009C6BA8 align:4
-	.data       start:0x00BF0BB4 end:0x00BF0C24
+	.data       start:0x00BF084C end:0x00BF0BE3
 
 Black/HelpSpirit.cpp:
 	.text       start:0x005C49B0 end:0x005C5320
 	.rdata      start:0x00915474 end:0x00915D18
 	.CRT$XCU    start:0x009C6BA8 end:0x009C6BB0 align:4
-	.data       start:0x00BF0C24 end:0x00BF0C44
+	.data       start:0x00BF0BE8 end:0x00BF0C44
 
 Black/HelpSystem.cpp:
 	.text       start:0x005C5320 end:0x005C81A0
