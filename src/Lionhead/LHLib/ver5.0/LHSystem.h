@@ -475,30 +475,6 @@ inline LH_RETURN LHDraw::Sprite(long x, long y, LHSprite* sprite, unsigned long 
 	return Sprite24(x, y, sprite, flags, (LHColor*)drawBuffer, pixelPitch);
 }
 
-inline LH_RETURN LHDraw::Sprite24Col(long x, long y, LHSprite* sprite, unsigned long flags, uint32_t drawBuffer,
-                                     unsigned long pixelPitch)
-{
-	if (LHSys::GetScreen().depth == LH_SCREEN_DEPTH_16)
-		return Sprite24To16(x, y, sprite, flags, (LHPixel16*)drawBuffer, pixelPitch);
-	return Sprite24(x, y, sprite, flags, (LHColor*)drawBuffer, pixelPitch);
-}
-
-inline LH_RETURN LHDraw::ScaledSpriteCol(long x, long y, unsigned long destWidth, unsigned long destHeight,
-                                         LHSprite* sprite, unsigned long flags)
-{
-	if (LHSys::GetScreen().depth == LH_SCREEN_DEPTH_16)
-		return ScaledSprite16(x, y, destWidth, destHeight, sprite, flags);
-	return ScaledSprite24(x, y, destWidth, destHeight, sprite, flags);
-}
-
-inline LH_RETURN LHDraw::ScaledSprite24Col(long x, long y, unsigned long destWidth, unsigned long destHeight,
-                                           LHSprite* sprite, unsigned long flags)
-{
-	if (LHSys::GetScreen().depth == LH_SCREEN_DEPTH_16)
-		return ScaledSprite24To16(x, y, destWidth, destHeight, sprite, flags);
-	return ScaledSprite24(x, y, destWidth, destHeight, sprite, flags);
-}
-
 inline LH_RETURN LHDraw::OneColorSprite(long x, long y, LHSprite* sprite, LHColor color, unsigned long flags)
 {
 	if (LHSys::GetScreen().depth == 16)

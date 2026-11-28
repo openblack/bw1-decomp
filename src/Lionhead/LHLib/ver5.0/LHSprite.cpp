@@ -5,6 +5,7 @@
 #include <windows.h>
 
 #include <Lionhead/LH3DLib/development/LHRegion.h>
+#include <Lionhead/LHLib/ver5.0/LHDrawInline.h>
 #include <Lionhead/LHLib/ver5.0/LHSpriteBank.h>
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>
 
@@ -13,8 +14,7 @@ void LHSpritePart::DrawCol(long x, long y, unsigned short scale)
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite(x, y, Sprite, Flags, LHSys::GetScreen().BackAddress(),
-		                        LHSys::GetScreen().BackPixelPitch());
+		LHSys::GetDraw().Sprite(x, y, Sprite, Flags, LHSys::GetScreen().backAddress, LHSys::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
@@ -32,10 +32,9 @@ void LHSpritePart::DrawCol(long x, long y, unsigned long flags, unsigned short s
 {
 	x += XOffset;
 	y += YOffset;
-	LHSys::GetDraw().Sprite(x, y, Sprite, flags, LHSys::GetScreen().BackAddress(), LHSys::GetScreen().BackPixelPitch());
+	LHSys::GetDraw().Sprite(x, y, Sprite, flags, LHSys::GetScreen().backAddress, LHSys::GetScreen().backPixelPitch);
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite(x, y, Sprite, flags, LHSys::GetScreen().BackAddress(),
-		                        LHSys::GetScreen().BackPixelPitch());
+		LHSys::GetDraw().Sprite(x, y, Sprite, flags, LHSys::GetScreen().backAddress, LHSys::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
@@ -53,8 +52,8 @@ void LHSpritePart::Draw16(long x, long y, unsigned short scale)
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite16(x, y, Sprite, Flags, 0, (LHPixel16*)LHSys::GetScreen().BackAddress(),
-		                          LHSys::GetScreen().BackPixelPitch());
+		LHSys::GetDraw().Sprite16(x, y, Sprite, Flags, 0, (LHPixel16*)LHSys::GetScreen().backAddress,
+		                          LHSys::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
@@ -71,8 +70,8 @@ void LHSpritePart::Draw16(long x, long y, unsigned long flags, unsigned short sc
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite16(x, y, Sprite, flags, 0, (LHPixel16*)LHSys::GetScreen().BackAddress(),
-		                          LHSys::GetScreen().BackPixelPitch());
+		LHSys::GetDraw().Sprite16(x, y, Sprite, flags, 0, (LHPixel16*)LHSys::GetScreen().backAddress,
+		                          LHSys::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
@@ -89,8 +88,8 @@ void LHSpritePart::Draw24(long x, long y, unsigned short scale)
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite24(x, y, Sprite, Flags, (LHColor*)LHSys::GetScreen().BackAddress(),
-		                          LHSys::GetScreen().BackPixelPitch());
+		LHSys::GetDraw().Sprite24(x, y, Sprite, Flags, (LHColor*)LHSys::GetScreen().backAddress,
+		                          LHSys::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
@@ -107,8 +106,8 @@ void LHSpritePart::Draw24(long x, long y, unsigned long flags, unsigned short sc
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite24(x, y, Sprite, flags, (LHColor*)LHSys::GetScreen().BackAddress(),
-		                          LHSys::GetScreen().BackPixelPitch());
+		LHSys::GetDraw().Sprite24(x, y, Sprite, flags, (LHColor*)LHSys::GetScreen().backAddress,
+		                          LHSys::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
@@ -125,8 +124,8 @@ void LHSpritePart::Draw24To16(long x, long y, unsigned short scale)
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite24To16(x, y, Sprite, Flags, (LHPixel16*)LHSys::GetScreen().BackAddress(),
-		                              LHSys::GetScreen().BackPixelPitch());
+		LHSys::GetDraw().Sprite24To16(x, y, Sprite, Flags, (LHPixel16*)LHSys::GetScreen().backAddress,
+		                              LHSys::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
@@ -143,8 +142,8 @@ void LHSpritePart::Draw24To16(long x, long y, unsigned long flags, unsigned shor
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite24To16(x, y, Sprite, flags, (LHPixel16*)LHSys::GetScreen().BackAddress(),
-		                              LHSys::GetScreen().BackPixelPitch());
+		LHSys::GetDraw().Sprite24To16(x, y, Sprite, flags, (LHPixel16*)LHSys::GetScreen().backAddress,
+		                              LHSys::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
@@ -161,8 +160,8 @@ void LHSpritePart::Draw24Col(long x, long y, unsigned short scale)
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite24Col(x, y, Sprite, Flags, LHSys::GetScreen().BackAddress(),
-		                             LHSys::GetScreen().BackPixelPitch());
+		LHSys::GetDraw().Sprite24Col(x, y, Sprite, Flags, LHSys::GetScreen().backAddress,
+		                             LHSys::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
@@ -181,8 +180,8 @@ void LHSpritePart::Draw24Col(long x, long y, unsigned long flags, unsigned short
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite24Col(x, y, Sprite, flags, LHSys::GetScreen().BackAddress(),
-		                             LHSys::GetScreen().BackPixelPitch());
+		LHSys::GetDraw().Sprite24Col(x, y, Sprite, flags, LHSys::GetScreen().backAddress,
+		                             LHSys::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
