@@ -77,10 +77,10 @@
 
 const float PushPhysicsTorqueScale = 1.6f;
 
-// BW1W120 00d443d4
-uint32_t PacketSendTimes[0x20];
 // BW1W120 00d44454
 uint32_t PacketLatency;
+// BW1W120 00d443d4
+uint32_t PacketSendTimes[0x20];
 
 void GGame::ProcessOneSuperpacket()
 {

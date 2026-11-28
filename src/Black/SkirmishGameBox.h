@@ -5,11 +5,7 @@
 #include <stddef.h> /* For offsetof */
 #include <stdint.h> /* For uint32_t */
 #include <stdlib.h> /* For _MAX_PATH */
-#include <string>   /* For std::wstring */
-#include <vector>   /* For std::vector */
-
-#include <string> /* For std::wstring */
-#include <vector> /* For std::vector */
+#include <vector>   /* For std::vector, std::wstring */
 
 #include "DialogBoxBase.h" /* For struct DialogBoxBase */
 
