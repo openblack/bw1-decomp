@@ -1245,7 +1245,8 @@ Black/GlobalGameList.cpp:
 Black/GraveYard.cpp:
 	.text       start:0x00591B40 end:0x00591ED0
 	.rdata      start:0x008F03A0 end:0x008F03AC
-	.data       start:0x00BDF388 end:0x00BDF3A8
+	.CRT$XCU    start:0x009B67AC end:0x009B67B0 align:4
+	.data       start:0x00BDF388 end:0x00BDF3A4
 	.bss        start:0x00CF5914 end:0x00CF5918
 
 Black/GroupBehaviour.cpp:
