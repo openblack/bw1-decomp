@@ -38,12 +38,11 @@ public:
 		uint16_t DeadTreeFlags;
 		struct
 		{
-			uint16_t field_0x98 : 4;
+			uint16_t AngleIndex : 4;
 			uint16_t CreateFallingRoot : 1;
 		};
 	};
-	uint16_t field_0x9a;
-	float    WoodMultiplier;
+	float WoodMultiplier;
 
 	// BW1W120 00511210 BW1M119 010c5820
 	static void Init();

@@ -102,7 +102,7 @@ void DeadTree::SetToZero()
 void DeadTree::CallVirtualFunctionsForCreation(const MapCoords& coords)
 {
 	CreateFallingRoot = false;
-	field_0x98 = 0;
+	AngleIndex = 0;
 	Create3DObject();
 	InitialiseIsFixedForMapList();
 	Game3dObject->SetShadowOnTexture(false);
@@ -463,7 +463,7 @@ FelledTree* FelledTree::Create(Tree* tree, Object* feller)
 			physicsObject->Physics.AdjustToGroundLevel(false, true);
 			physicsObject->Flags |= PHYSICS_OBJECT_FLAG_PUSHED;
 			PhysicsObject::RaiseUntilNotIntersecting(&physicsObject);
-			physicsObject->field_0x1a4 = 2;
+			physicsObject->Type = PHYSICS_OBJECT_TYPE_FALLING_TREE;
 			Reaction::CreateReaction(felledTree, REACTION_REACT_TO_WOOD, player, 0);
 		}
 	}
