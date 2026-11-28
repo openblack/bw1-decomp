@@ -462,7 +462,7 @@ bool32_t Villager::SetDying()
 		status |= 0x30;
 	}
 #ifndef VERSION_BW1W100 // The BW1W100 build does not check the town's graveyard here.
-	if (town != NULL && town->graveyard != NULL && town->graveyard->IsFunctional())
+	if (town != NULL && town->graveyard.Get() != NULL && town->graveyard->IsFunctional())
 	{
 		TurnsUntilNextStateChange = (int16_t)((const GVillagerInfo*)info)->DyingTimeWithGraveyard;
 	}
@@ -493,9 +493,13 @@ bool32_t Villager::Dying()
 	if ((Flags & 4) == 0)
 	{
 #ifndef VERSION_BW1W100 // The BW1W100 build does not check the town's graveyard here.
-		if (GetTown() != NULL && GetTown()->graveyard != NULL)
+		if (GetTown() != NULL)
 		{
-			return true;
+			Town* town = GetTown();
+			if (town->graveyard.Get() != NULL)
+			{
+				return true;
+			}
 		}
 #endif
 		Reaction::CreateReaction(this, REACTION_REACT_TO_DEATH, NULL, 0);

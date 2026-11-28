@@ -1234,7 +1234,7 @@ uint8_t Villager::ReactToDeathPriority(Reaction* reaction, Reaction* current_rea
 	if (GetTown() != NULL)
 	{
 		Town* town = GetTown();
-		if (town->graveyard != NULL && town->graveyard->IsFunctional())
+		if (town->graveyard.Get() != NULL && town->graveyard->IsFunctional())
 		{
 			return 0;
 		}
