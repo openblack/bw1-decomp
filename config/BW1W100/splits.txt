@@ -3969,7 +3969,7 @@ Lionhead/LHLib/ver5.0/LHSelfMod.cpp:
 
 Lionhead/LHLib/ver5.0/TbIMEImpl.cpp:
 	.text       start:0x00753150 end:0x007557F0
-	.text$x     start:0x007E9AE0 end:0x007E9BE0 align:4
+	.text$x     start:0x007E9AE0 end:0x007E9BE0 align:16
 	.rdata      start:0x008D8054 end:0x008D8074
 	.xdata$x    start:0x008EF230 end:0x008EF370 align:4
 	.CRT$XCU    start:0x008F7428 end:0x008F7434 align:4
