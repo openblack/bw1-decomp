@@ -2235,7 +2235,7 @@ config.libs = [
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHFileDownload.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHHttp.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHLobby.cpp"),
-            MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHLobbyServer.cpp"),
+            MultiplayerObject(MatchingFor("BW1W120"), "Lionhead/LHMultiplayer/ver4.0/LHLobbyServer.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHMail.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHMessageServer.cpp"),
             MultiplayerObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHMPPacketSave.cpp"),
