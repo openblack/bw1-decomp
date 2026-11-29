@@ -27,6 +27,7 @@
 #include "AudioTag.h"
 #include "Game.h"
 #include "Global.h"
+#include "HelpDudeLipSync.h"
 #include "HelpSystem.h"
 #include "Rand.h"
 
@@ -655,21 +656,21 @@ void EyeBlinker::Interp(EyeBlinker* from, EyeBlinker* to, float t)
 	BlinkDuration = (to->BlinkDuration - from->BlinkDuration) * t + from->BlinkDuration;
 }
 
-VoiceKey VoiceKey::Interp(VoiceKey* from, VoiceKey* to, float time, int count)
+LipSyncKey LipSyncKey::Interp(LipSyncKey* from, LipSyncKey* to, float time, int count)
 {
 	if (time <= from->Time)
 	{
-		VoiceKey key = *from;
+		LipSyncKey key = *from;
 		key.Time = time;
 		return key;
 	}
 	if (time >= to->Time)
 	{
-		VoiceKey key = *to;
+		LipSyncKey key = *to;
 		key.Time = time;
 		return key;
 	}
-	VoiceKey key;
+	LipSyncKey key;
 	key.Time = time;
 	float t = (time - from->Time) / (to->Time - from->Time);
 	for (int i = 0; i < count; i++)
