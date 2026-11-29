@@ -9,7 +9,6 @@
 #include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
 
-#include <Lionhead/LH3DLib/development/Bink.h>          /* For BinkGoto, BinkService */
 #include <Lionhead/LH3DLib/development/LH3DColor.h>     /* For struct LH3DColor */
 #include <Lionhead/LH3DLib/development/LH3DRender.h>    /* For LH3DRender, RenderLoadingFrame */
 #include <Lionhead/LH3DLib/development/LH3DTech.h>      /* For LH3DTech::g_info_transform */
