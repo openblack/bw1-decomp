@@ -1458,6 +1458,7 @@ Black/HelpEditor.cpp:
 Black/HelpProfile.cpp:
 	.text       start:0x005C4500 end:0x005C49B0
 	.rdata      start:0x00915448 end:0x00915474
+	.rdata$r    start:0x009B1248 end:0x009B1294
 	.CRT$XCU    start:0x009C6BA4 end:0x009C6BA8 align:4
 	.data       start:0x00BF084C end:0x00BF0BE3
 
