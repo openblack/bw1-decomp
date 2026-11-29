@@ -4,8 +4,13 @@
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>
 #include "PotInfo.h"
 #include "PhysicsObject.h"
+#if !defined(VERSION_BW1W120) && !defined(VERSION_BW1W130)
 #include "WorshipSiteInfo.h"
+#endif
 #include "Game3DObject.h"
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+#include "WorshipSiteInfo.h"
+#endif
 #include "Rand.h"
 #include "Town.h"
 #include "GameTimeConstants.h"

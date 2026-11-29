@@ -58,6 +58,13 @@ inline void BlackPCHCodeBeforeObject(float* values)
 }
 #endif
 
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+#include <Lionhead/LH3DLib/development/LH3DObject.h>
+#include "GameThingWithPos.h"
+#include "ObjectInfo.h"
+#include <Lionhead/LHLib/ver5.0/LHTimer.inl>
+#endif
+
 #include "Object.h"
 
 #undef BW1_DECOMP_LH3D_OBJECT_INLINE_INCLUDED_H
@@ -69,7 +76,11 @@ inline void BlackPCHCodeBeforeObject(float* values)
 #ifndef VERSION_BW1W100
 inline void BlackPCHCodeAfterObject(float* values)
 {
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+#else
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
+#endif
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)

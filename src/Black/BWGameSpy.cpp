@@ -563,9 +563,8 @@ void BWGameSpy::DisconnectedCallback(PEER peer, const char* reason, void* param)
 		MPFEData::Data.Reset();
 		DialogBoxBase::Hide();
 		MPFEConnectionStatus::Status.LeaveLobbyScreen();
-		MPFELogin::Instance.setup_box->MessageBoxA(
-			HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_MPFE_GS_DISCONNECTED), MSGBOXSTYLE_SINGLE_BUTTON,
-			LOBBY_MESSAGE_BOX_NONE);
+		wchar_t* message = HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_MPFE_GS_DISCONNECTED);
+		MPFELogin::Instance.setup_box->MessageBoxA(message, MSGBOXSTYLE_SINGLE_BUTTON, LOBBY_MESSAGE_BOX_NONE);
 	}
 }
 
