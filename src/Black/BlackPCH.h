@@ -128,7 +128,9 @@ inline void BlackPCHCodeAfterObject(float* values)
 #endif
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+#ifndef VERSION_BW1WCI
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+#endif
 }
 
 #include <Lionhead/LH3DLib/development/LH3DMapCoordsInline.h>
@@ -167,6 +169,7 @@ inline void BlackPCHCodeAfterLH3DMapCoords(float* values)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 #endif
 #ifdef VERSION_BW1WCI
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
