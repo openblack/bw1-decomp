@@ -102,9 +102,7 @@ GTownInfo GTownInfo::Definitions[1];
 
 uint32_t Town::CheckSum;
 
-Town::Town()
-	: totem(NULL), graveyard(NULL), next(NULL), NearestTown(NULL), worship_site(NULL), playtime(NULL),
-	  town_centre(NULL), field_0xea8(0)
+Town::Town() : next(NULL), NearestTown(NULL), playtime(NULL), town_centre(NULL), field_0xea8(0)
 {
 	SetToZero();
 }
@@ -116,8 +114,7 @@ Town::Town(const MapCoords& coords, const GTownInfo* info, GPlayer* player, TRIB
 Town::Town(const MapCoords& coords, const GTownInfo* info, GPlayer* player, TRIBE_TYPE tribe_type, char* name,
            unsigned long id, bool32_t zero_base_influence)
 #endif
-	: Container(coords, info, player), totem(NULL), graveyard(NULL), next(NULL), NearestTown(NULL), worship_site(NULL),
-	  playtime(NULL), town_centre(NULL), field_0xea8(0)
+	: Container(coords, info, player), next(NULL), NearestTown(NULL), playtime(NULL), town_centre(NULL), field_0xea8(0)
 {
 	SetToZero();
 	belief.Init(this);
@@ -593,7 +590,7 @@ float Town::GetDesireToBeBuilt(const GMultiMapFixedInfo* info, unsigned long num
 		}
 		break;
 	case ABODE_TYPE_TOTEM:
-		if (GetPlayer()->IsNeutral() || totem != NULL || numSites != 0 || town_centre != NULL)
+		if (GetPlayer()->IsNeutral() || totem.Get() != NULL || numSites != 0 || town_centre != NULL)
 		{
 			desire = 0.0f;
 		}
@@ -659,13 +656,13 @@ float Town::GetDesireToBeBuilt(const GMultiMapFixedInfo* info, unsigned long num
 		}
 		break;
 	case ABODE_TYPE_GRAVEYARD:
-		if (graveyard != NULL)
+		if (graveyard.Get() != NULL)
 		{
 			desire = 0.0f;
 		}
 		break;
 	case ABODE_TYPE_TOWN_CENTRE:
-		if (town_centre != NULL || numSites != 0 || totem != NULL)
+		if (town_centre != NULL || numSites != 0 || totem.Get() != NULL)
 		{
 			desire = 0.0f;
 		}
@@ -684,7 +681,7 @@ float Town::GetDesireToBeBuilt(const GMultiMapFixedInfo* info, unsigned long num
 		}
 		break;
 	case ABODE_TYPE_SPELL_DISPENSER:
-		if (town_centre == NULL || GetStoragePit() == NULL || graveyard == NULL || creche == NULL ||
+		if (town_centre == NULL || GetStoragePit() == NULL || graveyard.Get() == NULL || creche == NULL ||
 		    WorkshopList.count == 0)
 		{
 			desire = 0.0f;
@@ -803,7 +800,7 @@ void Town::RemoveTownFromPlayer()
 			}
 		}
 	}
-	worship_site = NULL;
+	worship_site.Clear();
 	AverageGameTurnsToTravelToWorshipSite = 0.0f;
 	FOREACH_LH_LIST_HEAD(Abode, abode, AbodeList)
 	{
@@ -896,7 +893,7 @@ void Town::SetTownArea()
 	{
 		SetTownArea(node->payload);
 	}
-	if (totem != NULL)
+	if (totem.Get() != NULL)
 	{
 		centre = GetTotem()->Pos;
 	}
@@ -1778,7 +1775,7 @@ int Town::GetWorshipersNeeded(int include_on_way, int include_requesting_home, i
 // BW1W120 0073c940 BW1M119 01072210
 WorshipSite* Town::GetWorshipSite()
 {
-	return worship_site;
+	return worship_site.Get();
 }
 
 uint32_t Town::GetFoodForWorshipSiteIfEnough()
@@ -2282,7 +2279,7 @@ bool32_t Town::IsMagicTypeHeld(MAGIC_TYPE type)
 
 void Town::SetTotem(Totem* totem)
 {
-	if (this->totem == NULL || totem == NULL)
+	if (!this->totem.Get() || totem == NULL)
 	{
 		this->totem = totem;
 		if (totem != NULL)
@@ -2294,7 +2291,7 @@ void Town::SetTotem(Totem* totem)
 
 void Town::SetGraveyard(Graveyard* graveyard)
 {
-	if (this->graveyard == NULL || graveyard == NULL)
+	if (!this->graveyard.Get() || graveyard == NULL)
 	{
 		this->graveyard = graveyard;
 	}
@@ -2722,7 +2719,7 @@ void Town::VillagerDead(Villager* villager, DEATH_REASON reason, GPlayer* player
 	stats.VillagerDead(villager, reason, player, damage);
 	GetPlayer()->GetStats()->TotalDeaths++;
 	player->GetStats()->VillagersKilled++;
-	if (graveyard != NULL)
+	if (graveyard.Get() != NULL)
 	{
 		graveyard->ProcessNewDeath();
 	}
@@ -3077,7 +3074,7 @@ bool32_t Town::Save(GameOSFile& file)
 		file.WriteIt(AreaMin);
 		file.WriteIt(AreaMax);
 		file.WritePtr(creche);
-		file.WritePtr(graveyard);
+		file.WritePtr(graveyard.Get());
 		file.WriteSafe(WorkshopList);
 		file.WriteSafe(AbodeList);
 		file.WriteSafe(HomelessList);
@@ -3092,7 +3089,7 @@ bool32_t Town::Save(GameOSFile& file)
 		file.WritePtr(NearestTown);
 		file.WriteSafe(playthings);
 		file.WriteSafe(AnimalList);
-		file.WritePtr(worship_site);
+		file.WritePtr(worship_site.Get());
 		file.WritePtr(town_centre);
 		file.WriteSafe(PlannedList);
 		file.WriteIt(PlayerInteract);

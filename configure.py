@@ -334,6 +334,22 @@ if config.version == "BW1W100":
         "?EmbossedBox16@LHDraw@@QAE?AW4LH_RETURN@@JJJJVLHPixel16@@0EEK@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    # camerahelp's CameraHelp::DrawStats has no callers in 1.00; /OPT:REF dropped it and
+    # CameraHelpAccumulator::Draw, with the LHDraw boxes only that draws.
+    for _dead_function in [
+        "?Box16@LHDraw@@QAE?AW4LH_RETURN@@JJJJVLHPixel16@@K@Z",
+        "?Box24@LHDraw@@QAE?AW4LH_RETURN@@JJJJULHColor@@K@Z",
+    ]:
+        config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    # TbIME's Composition_SetMaxLength, CandidateList_SelectCandidate and
+    # GetIMEDescription have no callers in 1.00; /OPT:REF dropped them and the
+    # TbIMEImpl members only they call.
+    for _dead_function in [
+        "?Composition_SetMaxLength@TbIMEImpl@slim@@QAEXI@Z",
+        "?CandidateList_SelectCandidate@TbIMEImpl@slim@@QAEXI@Z",
+        "?GetIMEDescription@TbIMEImpl@slim@@QBEPAGXZ",
+    ]:
+        config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
     # Network's UpdateLANPlayerList has no callers in any version; /OPT:REF dropped
     # it and its LHLobby::GetLANPlayers import.
     config.base_ldflags.append(
@@ -347,6 +363,11 @@ if config.version == "BW1W100":
         "?SetHeadingAndPitch@CameraModeNew3@@QAEXMM@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    # LHSystem's MemProfile_BeginEntry and MemProfile_EndEntry have no callers in
+    # any version; 1.00's /OPT:REF dropped them and QueryProcessWorkingSet, the
+    # only user of _getpid and OpenProcess.
+    config.base_ldflags.append("/alternatename:__getpid=_abort")
+    config.base_ldflags.append("/alternatename:__imp__OpenProcess@12=__imp__ExitProcess@4")
 # LHLogR.dll's project links without /DEBUG: unlike LHAudio (but for Creature
 # Isle's, below), LHMultiplayer, LHDialog (and runblack from 1.10 on) it has no
 # debug directory in any version. Without /DEBUG, link.exe (6.0 and VS.NET 2002's
@@ -994,7 +1015,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/DanceLight.cpp"),
             GameCodeObject(NonMatching, "Black/DanceShape.cpp"),
             GameCodeObject(NonMatching, "Black/Data.cpp"),
-            GameCodeObject(NonMatching, "Black/DeadTree.cpp"),
+            GameCodeObject(Matching, "Black/DeadTree.cpp"),
             GameCodeObject(NonMatching, "Black/Debug.cpp", pch=PCH_EXCEPT_NO_STRING),
             GameCodeObject(NonMatching, "Black/DialogBoxBase.cpp"),
             GameCodeObject(NonMatching, "Black/DialogBoxKeyBinding.cpp", pch=PCH_EXCEPT_NO_STRING),
@@ -1071,7 +1092,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/HandStateTug.cpp"),
             GameCodeObject(NonMatching, "Black/helpdude.cpp"),
             GameCodeObject(NonMatching, "Black/HelpDudeControl.cpp", pch=PCH_EXCEPT_NO_STRING),
-            GameCodeObject(NonMatching, "Black/HelpDudeLipSync.cpp"),
+            GameCodeObject(NonMatching, "Black/HelpDudeLipSync.cpp", pch=PCH_EXCEPT_NO_STRING),
             GameCodeObject(NonMatching, "Black/HelpEditor.cpp", pch=PCH_EXCEPT_NO_STRING),
             GameCodeObject(NonMatching, "Black/HelpProfile.cpp"),
             GameCodeObject(NonMatching, "Black/HelpSpirit.cpp"),
@@ -1650,7 +1671,7 @@ config.libs = [
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\setmode.obj", progress_category="sdk"),
 
             # TODO(#298): It's likely that LH3DLib was compiled with `/Gr` that sets __thiscall as __fastcall (e.g. first argument is in edx)
-            Object(NonMatching, "Lionhead/LHLib/ver5.0/LHSystem.cpp", progress_category="sdk"),
+            Object(Matching, "Lionhead/LHLib/ver5.0/LHSystem.cpp", progress_category="sdk"),
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHWin.cpp", progress_category="sdk", extra_cflags=["/GX"]),
             Object(Matching, "Lionhead/LHLib/ver5.0/LHMem.cpp", progress_category="sdk"),
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHScreen.cpp", progress_category="sdk"),
@@ -1671,7 +1692,7 @@ config.libs = [
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHSelfMod.cpp", progress_category="sdk"),
             Object(Matching, "Lionhead/LHLib/ver5.0/LHConvert.cpp", progress_category="sdk"),
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHSprite.cpp", progress_category="sdk"),
-            Object(NonMatching, "Lionhead/LHLib/ver5.0/TbIME.cpp", progress_category="sdk", extra_cflags=["/GX"]),
+            Object(Matching, "Lionhead/LHLib/ver5.0/TbIME.cpp", progress_category="sdk", extra_cflags=["/GX"]),
             Object(NonMatching, "Lionhead/LHLib/ver5.0/TbIMEImpl.cpp", progress_category="sdk", extra_cflags=["/GX"]),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DFragMesh.cpp", extra_cflags=["/GX"]),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DSmoke.cpp", extra_cflags=["/GX"]),
@@ -1697,20 +1718,20 @@ config.libs = [
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DGJAnimVolFX.cpp", extra_cflags=["/GX"], pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DZSorter.cpp", extra_cflags=["/Gy"] if config.version == "BW1W100" else [], pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DStorm.cpp"),
-            LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DSprite.cpp"),
+            LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DSprite.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DMath.cpp"),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DMenu.cpp", extra_cflags=["/GR-"], pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DVideo.cpp", pch=True),
-            LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DMem.cpp"),
+            LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DMem.cpp"),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DWay.cpp"),
-            LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/Font.cpp"),
+            LH3DLibObject(Matching, "Lionhead/LH3DLib/development/Font.cpp", extra_cflags=["/GX"]),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LHVideoPlayer.cpp"),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/Blob.cpp"),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DHair.cpp"),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/Leash.cpp"),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DObjectCollide.cpp"),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DPrimitive.cpp", pch=True),
-            LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DVRAMTex.cpp"),
+            LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DVRAMTex.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/CAnim.cpp"),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DHand.cpp", pch=True),
             LH3DLibObject(Matching, "Lionhead/LHLib/ver5.0/RPFollow.cpp", extra_cflags=["/GX", *cflags_route_planner], pch=True),
@@ -1721,7 +1742,7 @@ config.libs = [
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DSky.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/SnowCover.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/DynamicLightAndShadow.cpp", pch=True),
-            LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DCamera.cpp", pch=True),
+            LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DCamera.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LHLib/ver5.0/RPlan.cpp", extra_cflags=["/GX", *cflags_route_planner], pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LHPoint.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DFade.cpp", pch=True),

@@ -306,14 +306,14 @@ Black/CameraEditor.cpp:
 Black/camerahelp.cpp:
 	.text       start:0x0043C220 end:0x0043E6C0
 	.rdata      start:0x0080674C end:0x0080676C
-	.CRT$XCU    start:0x008F6134 end:0x008F6140 align:4
-	.data       start:0x008FC594 end:0x008FC85C
+	.CRT$XCU    start:0x008F612C end:0x008F6140 align:4
+	.data       start:0x008FC594 end:0x008FC822
 	.bss        start:0x00B7B5C0 end:0x00B7C880
 
 Black/CameraModeCitadel.cpp:
 	.text       start:0x0043E6C0 end:0x0043E720
 	.rdata      start:0x0080676C end:0x00806784
-	.data       start:0x008FC85C end:0x008FC868
+	.data       start:0x008FC824 end:0x008FC868
 
 Black/CameraModeCtrInteract.cpp:
 	.text       start:0x0043E720 end:0x0043E960
@@ -439,7 +439,7 @@ Black/ControlHand.cpp:
 Black/ControlMap.cpp:
 	.text       start:0x00459B70 end:0x0045C550
 	.CRT$XCU    start:0x008F61E0 end:0x008F61E8 align:4
-	.data       start:0x008FD4B4 end:0x008FD524
+	.data       start:0x008FD4B4 end:0x008FD523
 	.bss        start:0x00B7FF28 end:0x00B80164
 
 Black/CPUCheck.cpp:
@@ -846,15 +846,19 @@ Black/Data.cpp:
 Black/DeadTree.cpp:
 	.text       start:0x004EDE90 end:0x004EF020
 	.rdata      start:0x00814944 end:0x00815B7C
+	.rdata$r    start:0x008DF580 end:0x008DF658
 	.CRT$XCU    start:0x008F64BC end:0x008F64C4 align:4
-	.data       start:0x00B16690 end:0x00B1674C
-	.bss        start:0x00BE7268 end:0x00BE738C
+	.data       start:0x00B16690 end:0x00B16700
+	.bss        start:0x00BE7264 end:0x00BE7274
 
 Black/Debug.cpp:
 	.text       start:0x004EF020 end:0x004EF340
 	.rdata      start:0x00815B7C end:0x00816E8C
 	.CRT$XCU    start:0x008F64C4 end:0x008F64CC align:4
 	.bss        start:0x00BE738C end:0x00BE7398
+
+Black/DialogBoxBase.cpp:
+	.data       start:0x00B16700 end:0x00B1674C
 
 Black/DialogBoxKeyBinding.cpp:
 	.text       start:0x004EF340 end:0x004EFEE0
@@ -1442,7 +1446,7 @@ Black/KeyBuffer.cpp:
 
 Black/LandAlignement.cpp:
 	.text       start:0x005A17F0 end:0x005A23C0
-	.rdata      start:0x00869094 end:0x00869108
+	.rdata      start:0x00869094 end:0x008690E4
 	.CRT$XCU    start:0x008F6930 end:0x008F693C align:4
 	.data       start:0x00B201C4 end:0x00B20370
 	.bss        start:0x00C3B360 end:0x00C3B3F0
@@ -1453,18 +1457,19 @@ Black/LandBalance.cpp:
 Black/LandFeature.cpp:
 	.text       start:0x005A2580 end:0x005A3970
 	.CRT$XCU    start:0x008F6940 end:0x008F6944 align:4
-	.data       start:0x00B20370 end:0x00B20424
+	.data       start:0x00B20370 end:0x00B203C0
 
 Black/Landscape.cpp:
 	.text       start:0x005A3970 end:0x005A6160
-	.rdata      start:0x00869108 end:0x0086915C
-	.CRT$XCU    start:0x008F6954 end:0x008F6958 align:4
-	.data       start:0x00B20424 end:0x00B20478
-	.bss        start:0x00C3B470 end:0x00C412B4
+	.rdata      start:0x008690E4 end:0x00869158
+	.CRT$XCU    start:0x008F6944 end:0x008F6958 align:4
+	.data       start:0x00B203C0 end:0x00B2043F
+	.bss        start:0x00C3B450 end:0x00C412B4
 
 Black/Language.cpp:
 	.text       start:0x005A6160 end:0x005A6220
-	.rdata      start:0x0086915C end:0x00869178
+	.rdata      start:0x00869158 end:0x00869178
+	.data       start:0x00B20440 end:0x00B20478
 
 Black/LeashStatus.cpp:
 	.text       start:0x005A6220 end:0x005A7020
@@ -3887,13 +3892,14 @@ lib/libcmt/constpow.obj:
 
 Lionhead/LHLib/ver5.0/LHSystem.cpp:
 	.text       start:0x00746C50 end:0x00746D90
-	.data       start:0x00B5346C end:0x00B53690
+	.data       start:0x00B5346C end:0x00B53676
+	.bss        start:0x00D5B628 end:0x00D5C0EC align:4
 
 Lionhead/LHLib/ver5.0/LHWin.cpp:
 	.text       start:0x00746D90 end:0x00748230
 	.text$x     start:0x007E9910 end:0x007E9960 align:16
 	.CRT$XCU    start:0x008F7410 end:0x008F7414 align:4
-	.data       start:0x00B53690 end:0x00B5380C
+	.data       start:0x00B53678 end:0x00B5380C
 
 Lionhead/LHLib/ver5.0/LHScreen.cpp:
 	.text       start:0x00748250 end:0x00749C30
@@ -3963,7 +3969,7 @@ Lionhead/LHLib/ver5.0/LHSelfMod.cpp:
 
 Lionhead/LHLib/ver5.0/TbIMEImpl.cpp:
 	.text       start:0x00753150 end:0x007557F0
-	.text$x     start:0x007E9AE0 end:0x007E9BE0 align:4
+	.text$x     start:0x007E9AE0 end:0x007E9BE0 align:16
 	.rdata      start:0x008D8054 end:0x008D8074
 	.xdata$x    start:0x008EF230 end:0x008EF370 align:4
 	.CRT$XCU    start:0x008F7428 end:0x008F7434 align:4
@@ -4144,7 +4150,8 @@ Lionhead/LH3DLib/development/LH3DVideo.cpp:
 
 Lionhead/LH3DLib/development/LH3DMem.cpp:
 	.text       start:0x0079A330 end:0x0079A440
-	.data       start:0x00B5B194 end:0x00B5B1F4
+	.data       start:0x00B5B194 end:0x00B5B1E2
+	.bss        start:0x00E1539C end:0x00E153B4
 
 Lionhead/LH3DLib/development/LH3DWay.cpp:
 	.text       start:0x0079A440 end:0x0079B040
@@ -4154,12 +4161,14 @@ Lionhead/LH3DLib/development/LH3DWay.cpp:
 
 Lionhead/LH3DLib/development/Font.cpp:
 	.text       start:0x0079B040 end:0x0079B5C0
-	.text$x     start:0x007E9FE0 end:0x007EA000 align:4
-	.data       start:0x00B5B1F4 end:0x00B5B234
+	.text$x     start:0x007E9FE0 end:0x007E9FF5 align:4
+	.xdata$x    start:0x008EF848 end:0x008EF870 align:4
+	.data       start:0x00B5B1E4 end:0x00B5B229
+	.bss        start:0x00E153C0 end:0x00E1634C
 
 Lionhead/LH3DLib/development/LHVideoPlayer.cpp:
 	.text       start:0x0079B5C0 end:0x0079C480
-	.data       start:0x00B5B234 end:0x00B5B2BC
+	.data       start:0x00B5B230 end:0x00B5B2BC
 
 Lionhead/LH3DLib/development/Blob.cpp:
 	.text       start:0x0079C480 end:0x0079CF90
@@ -4191,6 +4200,7 @@ Lionhead/LH3DLib/development/LH3DPrimitive.cpp:
 Lionhead/LH3DLib/development/LH3DVRAMTex.cpp:
 	.text       start:0x007B3040 end:0x007B3A30
 	.data       start:0x00B5B340 end:0x00B5B50C
+	.bss        start:0x00E23FF0 end:0x00E24080
 
 Lionhead/LH3DLib/development/CAnim.cpp:
 	.text       start:0x007B3A30 end:0x007B70A0

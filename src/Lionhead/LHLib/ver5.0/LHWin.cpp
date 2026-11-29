@@ -626,7 +626,7 @@ LRESULT CALLBACK GameWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 			MouseMoveHandler((int)hWnd, lParam, GetMessageTime());
 		break;
 	case WM_CHAR: {
-		int c = slim::TbIME::ConvertCHAR8toCHAR16((char)wParam) & 0xFFFF;
+		int c = slim::TbIME::ConvertCHAR8toCHAR16((char)wParam);
 		if (c)
 		{
 			int used = LHSys::TheSystem.charRing.Head - LHSys::TheSystem.charRing.Tail;

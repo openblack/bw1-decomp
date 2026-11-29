@@ -51,6 +51,9 @@ block_relocations:
   - source: 0x00420492
 # GLightSheet::Draw's 0xffffff colour mask reads as an address inside NewCols.
   - source: 0x004258CD
+# CameraHelp::DrawKeyOrMouse's 0xffffff colour masks read as addresses inside NewCols.
+  - source: 0x0044E52F
+  - source: 0x0044E579
 # Config::ProcessOneGameTurn's LH3DMapCoords(2193.0f, 2359.0f) folds to the 16.16 immediates 0xdb4ccc and 0xebe666,
 # not addresses.
   - source: 0x00474E43
@@ -287,6 +290,8 @@ block_relocations:
 # Leash::GetNodeColour's 0xffffff colour mask and Leash::Draw's 0xff0000 read as addresses inside NewCols.
   - source: 0x00866669
   - source: 0x00866BBB
+# LH3DVRAMTex::LoadInVRAM's DDBLT_WAIT flag 0x1000000 is an immediate, not a pointer.
+  - source: 0x0087C93B
 # The 0x00FF0000 channel masks in TextureRef::DrawCutAroundIntersectionPoint read as addresses inside NewCols.
   - source: 0x00885F0E
   - source: 0x00885F14
@@ -298,7 +303,6 @@ block_relocations:
   - source: 0x00A16224
 # Tables of 16-bit values whose word pairs read as addresses inside the GameSpy SDK's code.
   - source: 0x008D4998
-  - source: 0x00CA46BC
 # BWGameSpy's L"Username already in use." and MPFEMessageObject's type descriptor name contain
 # words that read as code addresses; they are text, not pointers.
   - source: 0x00A3D3AC
@@ -340,8 +344,9 @@ block_relocations:
   - source: 0x00CA394C
 # The country code "DEC\0" in getqloc's locale tables reads as 0x00434544, inside LoadIt<GFurnitureInfo>.
   - source: 0x00CA4164
-# A 0x009C009B in .data that reads as a pointer into the import lookup tables.
-  - source: 0x00CA46DC
+# LHSystem's IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
+  - source: 0x00CA45D4
+    end: 0x00CA47D6
 # GInfoFileTable::InfoFiles entries ending in "txt\0" read as 0x00747874, inside Town::ProcessTownEmergency.
 # The script keyword "..._DEPTH" ends in "PTH\0", which reads as 0x00485450, inside LH3DCreature::StateSwitch.
   - source: 0x00CA81D4
@@ -617,6 +622,10 @@ add_relocations:
     type: x86_abs32
     target: '?MagicActionKnownAboutInfo@CreatureMagicActionKnownAboutEntry@@2PAV1@A'
     addend: 0x1340
+# DeadTree::DeadTree's call to FireEffect::MoveFromObjectToObject (dtk leaves it unrelocated).
+  - source: 0x00523833
+    type: x86_rel32
+    target: '?MoveFromObjectToObject@FireEffect@@SAXPAVObject@@0@Z'
 # MOV ESI is the end of GSingleMapFixedInfo::Infos for its destructor loop, not the next unit's data.
   - source: 0x00542AF7
     type: x86_abs32
@@ -1250,6 +1259,15 @@ add_relocations:
   - source: 0x00850325
     type: x86_abs32
     target: '?bits@FontCache@@2PAEA'
+# LH3DSprite::Draw and DrawSpecial1 index utex from one element before it, inside the previous unit's data.
+  - source: 0x0085E19A
+    type: x86_abs32
+    target: '?utex@@3PAMA'
+    addend: -0x4
+  - source: 0x0085E69D
+    type: x86_abs32
+    target: '?utex@@3PAMA'
+    addend: -0x4
 # LH3DPrimitive::CalcFogTable's loop compares against the end of g_fog_table, not g_vertex_inside_triangle.
   - source: 0x00868024
     type: x86_abs32
@@ -1689,7 +1707,7 @@ add_relocations:
 # istream::operator>>(unsigned long&) EH funclet: mov eax, <its exception-state table>.
   - source: 0x008D1621
     type: x86_abs32
-    target: '$T99795'
+    target: '$T104249'
 # WorshipSpellIcon vtable entries.
   - source: 0x00A0D310
     type: x86_abs32
