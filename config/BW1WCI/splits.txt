@@ -4309,7 +4309,7 @@ Lionhead/LHLib/ver5.0/TbIME.cpp:
 
 Lionhead/LHLib/ver5.0/TbIMEImpl.cpp:
 	.text       start:0x008111E0 end:0x00813B50
-	.text$x     start:0x008D2D00 end:0x008D2E20 align:4
+	.text$x     start:0x008D2D00 end:0x008D2E20 align:16
 	.rdata      start:0x00A12600 end:0x00A12620
 	.xdata$x    start:0x00A2F240 end:0x00A2F3A8 align:4
 	.CRT$XCU    start:0x00A37544 end:0x00A37550 align:4

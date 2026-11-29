@@ -151,20 +151,24 @@ struct CharRing
 
 namespace slim
 {
+struct TbIMEData;
+
 // The IME helper, constructed on window creation (LHWin.cpp).
 struct TbIME
 {
-	void* field_0x0;
+	TbIMEData* Data;
 
 	// Constructors
 
 	// BW1W120 007f3b80 BW1M119 01172120 (LHCombined Release)
 	TbIME();
+	// BW1W120 007f3c10 BW1M119 011720b0 (LHCombined Release)
+	~TbIME();
 
 	// Static methods
 
 	// BW1W120 007f42b0 BW1M119 01171cb0 (LHCombined Release)
-	static int ConvertCHAR8toCHAR16(char c);
+	static wchar_t ConvertCHAR8toCHAR16(char c);
 	// BW1W120 007f4300 BW1M119 01171c70 (LHCombined Release)
 	static void DisableDefaultIme(void* window);
 
@@ -179,16 +183,22 @@ struct TbIME
 	bool ProcessMessage(HWND wnd, UINT& msg, WPARAM& w, LPARAM& l, LRESULT& result);
 	// BW1W120 007f3d50 BW1M119 01171fa0 (LHCombined Release)
 	wchar_t* Composition_Get();
+	// BW1W120 007f3d60 BW1M119 01171f50 (LHCombined Release)
+	void Composition_SetMaxLength(unsigned int length);
 	// BW1W120 007f3d70 BW1M119 01171eb0 (LHCombined Release)
 	wchar_t* CandidateList_GetItem(unsigned int index);
 	// BW1W120 007f3dc0 BW1M119 01171e60 (LHCombined Release)
 	int CandidateList_GetSelectIdx();
 	// BW1W120 007f3de0 BW1M119 01171e10 (LHCombined Release)
-	void CandidateList_SetViewWindow(unsigned int param_1, unsigned int param_2, unsigned int idx);
+	void CandidateList_SetViewWindow(unsigned int first, unsigned int last, unsigned int selected);
+	// BW1W120 007f3e20 BW1M119 01171dc0 (LHCombined Release)
+	void CandidateList_SelectCandidate(unsigned int index);
 	// BW1W120 007f3e40 BW1M119 01171d70 (LHCombined Release)
 	bool CandidateList_HasContentsChanged();
 	// BW1W120 007f40c0 BW1M119 01171f00 (LHCombined Release)
 	int CandidateList_GetSize();
+	// BW1W120 007f42a0 BW1M119 01171d30 (LHCombined Release)
+	wchar_t* GetIMEDescription() const;
 };
 } // namespace slim
 
