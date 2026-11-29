@@ -31,7 +31,7 @@
 #include <Lionhead/LH3DLib/development/LH3DText.h>          /* For GatheringText */
 #include <Lionhead/LH3DLib/development/LH3DTexture.h>       /* For LH3DTexture */
 #include <Lionhead/LH3DLib/development/LHColor.h>           /* For struct LHColor */
-#include <Lionhead/LH3DLib/development/LHPoint.h>           /* For struct LHPoint */
+#include <LHPoint.h>                                        /* For struct LHPoint */
 #include <Lionhead/LH3DLib/development/LHVideoPlayer.h>     /* For LHVideoPlayer */
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>                 /* For LHSys */
 #include <Lionhead/LHLog/ver4.0/LHSPrintf.h>                /* For UNICODE_sprintf */

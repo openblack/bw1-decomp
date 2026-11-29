@@ -6,8 +6,8 @@
 #include <stdint.h> /* For uint8_t, uint32_t */
 
 #include <Lionhead/LH3DLib/development/LH3DObject.h> /* For struct LH3DObject */
-#include <Lionhead/LH3DLib/development/LHMatrix.h>   /* For struct LHMatrix */
-#include <Lionhead/LH3DLib/development/LHPoint.h>    /* For struct LHPoint */
+#include <LHMatrix.h>                                /* For struct LHMatrix */
+#include <LHPoint.h>                                 /* For struct LHPoint */
 
 // Forward Declares
 
