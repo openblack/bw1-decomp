@@ -84,8 +84,6 @@ block_relocations:
     end: 0x00B46278
 # The country code "DEC\0" in getqloc's locale tables reads as 0x00434544, inside BuildingSite::CheckBuildingSites.
   - source: 0x00B53004
-# Tables of 16-bit values whose word pairs read as addresses inside the GameSpy SDK's code.
-  - source: 0x00B53544
 
   - source: 0x007BECD0
 
@@ -115,6 +113,9 @@ block_relocations:
   - source: 0x007BE5B8
   - source: 0x007BE73B
   - source: 0x007BF268
+# LHSystem's IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
+  - source: 0x00B53474
+    end: 0x00B53676
 # MeshLodInfo's triangle tables (LH3DIsland) hold pairs of vertex indices that read as code addresses.
   - source: 0x00B59374
     end: 0x00B59D34

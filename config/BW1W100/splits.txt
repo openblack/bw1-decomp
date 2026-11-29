@@ -3892,13 +3892,14 @@ lib/libcmt/constpow.obj:
 
 Lionhead/LHLib/ver5.0/LHSystem.cpp:
 	.text       start:0x00746C50 end:0x00746D90
-	.data       start:0x00B5346C end:0x00B53690
+	.data       start:0x00B5346C end:0x00B53676
+	.bss        start:0x00D5B628 end:0x00D5C0EC align:4
 
 Lionhead/LHLib/ver5.0/LHWin.cpp:
 	.text       start:0x00746D90 end:0x00748230
 	.text$x     start:0x007E9910 end:0x007E9960 align:16
 	.CRT$XCU    start:0x008F7410 end:0x008F7414 align:4
-	.data       start:0x00B53690 end:0x00B5380C
+	.data       start:0x00B53678 end:0x00B5380C
 
 Lionhead/LHLib/ver5.0/LHScreen.cpp:
 	.text       start:0x00748250 end:0x00749C30
