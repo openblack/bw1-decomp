@@ -31,7 +31,7 @@ public:
 	uint32_t NumPlannedCivicBuildings;
 	uint32_t NumPlannedWonders;
 	uint32_t NumWonderSites;
-	uint32_t TotalSpaceLeftInAbodes;
+	int      TotalSpaceLeftInAbodes;
 	int      MaxVillagersInAbodes;
 	uint32_t RecentDeaths;
 	uint32_t NumChildrenAdded;

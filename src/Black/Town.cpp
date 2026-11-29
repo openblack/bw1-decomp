@@ -3254,11 +3254,20 @@ float Town::GetBaseInfluence()
 		return 0.0f;
 	}
 #endif
+#ifdef VERSION_BW1WCI
+	const uint32_t landNumber = GGame::g_game->LandNumber;
+	if (landNumber && landNumber <= GAME_LAND_NUMBER_PLAYGROUND - 1)
+	{
+		return GetInfo()->BaseInfluenceByLand[landNumber - 1];
+	}
+	return GetInfo()->BaseInfluence * InfluenceMultiplier;
+#else
 	if (GGame::g_game->LandNumber)
 	{
-		return GetInfo()->BaseInfluenceByLand[GGame::g_game->LandNumber];
+		return GetInfo()->BaseInfluenceByLand[GGame::g_game->LandNumber - 1];
 	}
 	return GetInfo()->BaseInfluence;
+#endif
 }
 
 LH3DColor GTownInfo::GetDebugColor() const
