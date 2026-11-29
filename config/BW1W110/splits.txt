@@ -1353,17 +1353,18 @@ Black/helpdude.cpp:
 	.data       start:0x00BDF6FC end:0x00BDFBEC
 
 Black/HelpDudeControl.cpp:
-	.text       start:0x005BE5F0 end:0x005BFE60
+	.text       start:0x005BE5F0 end:0x005BF940
 	.rdata      start:0x008F0D08 end:0x00905410
 	.data       start:0x00BDFBEC end:0x00BDFC2C
 
 Black/HelpDudeLipSync.cpp:
-	.data       start:0x00BDFC2C end:0x00BDFC80
+	.text       start:0x005BF940 end:0x005BFE60
+	.data       start:0x00BDFC2C end:0x00BDFC50
 
 Black/HelpEditor.cpp:
 	.text       start:0x005BFE60 end:0x005BFF90
 	.CRT$XCU    start:0x009B6838 end:0x009B683C align:4
-	.data       start:0x00BDFC80 end:0x00BE0022
+	.data       start:0x00BDFC50 end:0x00BE0022
 	.bss        start:0x00D048F8 end:0x00D04EF8
 
 Black/HelpProfile.cpp:

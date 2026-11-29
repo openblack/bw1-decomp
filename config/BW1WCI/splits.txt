@@ -1376,12 +1376,12 @@ Black/HelpDudeControl.cpp:
 
 Black/HelpDudeLipSync.cpp:
 	.text       start:0x005D9350 end:0x005D9870
-	.data       start:0x00C612DC end:0x00C6132D
+	.data       start:0x00C612DC end:0x00C61300
 
 Black/HelpEditor.cpp:
 	.text       start:0x005D9870 end:0x005D9A90
 	.CRT$XCU    start:0x00A36868 end:0x00A3686C align:4
-	.data       start:0x00C61330 end:0x00C616D2
+	.data       start:0x00C61300 end:0x00C616D2
 	.bss        start:0x00D93D48 end:0x00D94358
 
 Black/HelpProfile.cpp:

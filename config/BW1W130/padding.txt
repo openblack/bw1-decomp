@@ -1488,6 +1488,15 @@
 0x005BB636 jmp_run 0x005BB3B9  # HandStateTug
 0x005BC424 copy_run 0x005BB636  # HandStateTug
 0x005BC458 jmp_run 0x005BC424  # HandStateTug
+0x005C7413 jmp_run 0x005C7365  # HelpDudeLipSync
+0x005C7488 copy_run 0x005C7413  # HelpDudeLipSync
+0x005C75B5 jmp_run 0x005C7488  # HelpDudeLipSync
+0x005C763A call_filler 0x004034F9 0xff  # HelpDudeLipSync
+0x005C7682 copy_run 0x005C763A  # HelpDudeLipSync
+0x005C76C3 copy_run 0x005C7682  # HelpDudeLipSync
+0x005C7752 jmp_run 0x005C76C3  # HelpDudeLipSync
+0x005C777B jmp_run 0x005C7752  # HelpDudeLipSync
+0x005C784B copy_run 0x005C777B  # HelpDudeLipSync
 0x005C891B jmp_run 0x005C88C5  # HelpSystem
 0x005C8943 copy_run 0x005C891B  # HelpSystem
 0x005C8A09 copy_run 0x005C8943  # HelpSystem
