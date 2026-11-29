@@ -18,13 +18,6 @@ struct VoiceKey
 		memset(Weight, 0, sizeof(Weight));
 	}
 
-	// BW1W120 inlined BW1M119 null
-	VoiceKey(float time)
-	{
-		Time = time;
-		memset(Weight, 0, sizeof(Weight));
-	}
-
 	// Static methods
 
 	// BW1W120 005bab10 BW1M119 null

@@ -66,7 +66,9 @@ VoiceKey VoiceKeyList::Get(float time, int, int count)
 {
 	if (Count == 0)
 	{
-		return VoiceKey(time);
+		VoiceKey key;
+		key.Time = time;
+		return key;
 	}
 	VoiceKey* from = &Keys[0];
 	VoiceKey* to = &Keys[Count - 1];
