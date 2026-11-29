@@ -5,9 +5,9 @@
 #include <stdint.h> /* For uint16_t */
 #include <windows.h>
 
+#include <bink/bink.h>
 #include <re_common.h> /* For bool32_t */
 
-#include "Bink.h"
 #include "LH3DColor.h"
 #include "LH3DVertex.h" /* For struct Vertex3D */
 

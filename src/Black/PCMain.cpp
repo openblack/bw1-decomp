@@ -14,7 +14,6 @@
 #include "GameTimeConstants.h"
 #include "Base.h"
 
-#include <Lionhead/LH3DLib/development/Bink.h>              /* For BinkGoto, BinkSetSoundOnOff */
 #include <Lionhead/LH3DLib/development/Font.h>              /* For Fonts, LoadFonts, FreeFonts */
 #include <Lionhead/LH3DLib/development/LH3DAtmos.h>         /* For LH3DAtmos */
 #include <Lionhead/LH3DLib/development/LH3DLevelOfDetail.h> /* For LH3DLevelOfDetail */

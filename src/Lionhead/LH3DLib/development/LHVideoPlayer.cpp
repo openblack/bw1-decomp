@@ -88,7 +88,7 @@ uint16_t BlurPixels(uint16_t* pixels, int pitch, int red_mask, int green_mask, i
 void LHVideoPlayer::InitAudio(LH_AudioSystem* audio_system)
 {
 #ifndef VERSION_BW1WCI
-	BinkSetSoundSystem(BinkOpenDirectSound, (unsigned long)audio_system->LHWaveGetQMixerDirectSoundObject());
+	BinkSoundUseDirectSound(audio_system->LHWaveGetQMixerDirectSoundObject());
 #endif
 }
 

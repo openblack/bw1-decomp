@@ -177,7 +177,7 @@ TU **matched** only when `configure.py` entry is `Matching`; matching functions 
 
 ### Directory structure mirrors game libraries
 
-Game ships as `runblack.exe` plus few runtime DLLs. Remaining `LH*` directories, `zlib`, `jpeg` = static libraries linked into executable. `src/zlib`, `src/jpeg`, `src/mpg123` = unmodified upstream releases: never edit, format, lint them.
+Game ships as `runblack.exe` plus few runtime DLLs. Remaining `LH*` directories, `zlib`, `jpeg` = static libraries linked into executable. `src/zlib`, `src/jpeg`, `src/mpg123`, `src/bink` = unmodified upstream releases: never edit, format, lint them.
 
 | Directory | Module |
 |-----------|--------|
@@ -193,6 +193,7 @@ Game ships as `runblack.exe` plus few runtime DLLs. Remaining `LH*` directories,
 | `src/zlib` | static lib: zlib |
 | `src/jpeg` | static lib: IJG libjpeg 6b. Executable links compression side for `LHJpeg`'s screenshots; Creature Isle's links decoder too. `jconfig.h` is `jconfig.vc`, copied into build include directory as `install.doc` directs. |
 | `src/mpg123` | reference: mpg123 0.59k (Michael Hipp). LHAudio's `MPGAudioDecoder` is Lionhead's C++ port, includes its `huffman.h` and `tables.h`. |
+| `src/bink` | reference: RAD Game Tools' Bink SDK 1.0q headers (`bink.h`, `rad.h`, 2000-07-10, from Oni's source release). The game ships `binkw32.dll` 1.0w, whose exports are the same; LH3DLib's `LHVideoPlayer.h` includes it. |
 
 Mac build put Lionhead libraries in separate module, `LHCombined Release`; class whose BW1M119 symbols carry that tag belongs to library: header and source go under `src/Lionhead/` (usually `LH3DLib/development/`), never `src/Black/`. Game-side headers include it by full path (`<Lionhead/LH3DLib/development/...>`).
 
