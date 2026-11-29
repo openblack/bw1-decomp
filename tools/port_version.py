@@ -21,7 +21,7 @@ cannot silently corrupt the config. Dropped items are listed with --report.
                 through dtk's own analysis of the target.
   libraries     A unit that is a library object (the CRT) is the library's own bytes in every
                 build that links it: each of its sections is found by that content, relocated
-                fields left out, from the static libraries a build unpacked into build/lib. One
+                fields left out, from the static libraries a build unpacked into build/<version>/lib. One
                 too short to search for (operator delete) is where the operands pointing at it say.
   EH            A unit's funclets (.text$x) and FuncInfo tables (.xdata$x) are what its own EH
                 prologues point at, where their content changed too much to be found.
@@ -1053,8 +1053,9 @@ def original_import_start(image, layout):
 class Porter:
     """Builds the reference -> target AddrMap for one executable."""
 
-    def __init__(self, src_dir, src_exe, dst_exe, log=print):
+    def __init__(self, src_dir, src_exe, dst_exe, lib_dir, log=print):
         self.log = log
+        self.lib_dir = lib_dir
         self.A, self.B = Image(src_exe), Image(dst_exe)
         self.symbols = parse_symbols(src_dir / "symbols.txt")
         self.header, self.units = parse_splits(src_dir / "splits.txt")
@@ -1313,7 +1314,7 @@ class Porter:
         """Library units (the CRT) are the library's own bytes in every build that links them: find
         each of their sections in the target by that content, relocated fields left out. A unique
         match is an anchor; several are settled later by where the alignment expects the unit."""
-        members = library_members()
+        members = library_members(self.lib_dir)
         found = deferred = 0
         self.library_candidates = {}
         self.library_placed = set()
@@ -1602,7 +1603,7 @@ def library_contribution(data, name, comdats=True):
     return bytes(body), relocs
 
 
-def library_members(lib_dir=REPO / "build" / "lib"):
+def library_members(lib_dir):
     """{(archive, object file name): [contents]} of the static libraries the build unpacked."""
     out = {}
     for lib in sorted(lib_dir.glob("*.lib")):
@@ -2797,7 +2798,10 @@ def main():
             log("%s changed since the cached alignment, aligning again" % src_dir.relative_to(REPO))
             porter = None
     if porter is None:
-        porter = Porter(src_dir, src_exe, dst_exe, log)
+        # The target's own copies of the static libraries, once a build of it unpacked them
+        lib_dir = next((d for d in (REPO / "build" / v / "lib" for v in (args.dst, args.src)) if d.is_dir()),
+                       REPO / "build" / args.dst / "lib")
+        porter = Porter(src_dir, src_exe, dst_exe, lib_dir, log)
         porter.run(REPO / args.dtk, REPO / "build" / "port" / (tag + "-native-symbols.txt"))
         porter.reference = reference
         porter.log = None

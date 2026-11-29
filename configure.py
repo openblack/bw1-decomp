@@ -13,6 +13,7 @@
 ###
 
 import argparse
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
@@ -23,6 +24,7 @@ from tools.project import (
     ProjectConfig,
     calculate_progress,
     generate_build,
+    generate_multi_build,
     is_windows,
 )
 
@@ -47,10 +49,17 @@ parser.add_argument(
 parser.add_argument(
     "-v",
     "--version",
-    choices=VERSIONS,
+    choices=[*VERSIONS, "ALL"],
     type=str.upper,
-    default=VERSIONS[DEFAULT_VERSION],
-    help="version to build",
+    action="append",
+    help="version to build (default: %s); give it again for each other version to build "
+    "at the same time, or `all` for every version. objdiff.json and the tools use the first" % VERSIONS[DEFAULT_VERSION],
+)
+parser.add_argument(
+    "--ninja-part",
+    dest="ninja_part",
+    action="store_true",
+    help=argparse.SUPPRESS,  # one version's part of a multi-version build.ninja
 )
 parser.add_argument(
     "--build-dir",
@@ -139,8 +148,53 @@ parser.add_argument(
 )
 args = parser.parse_args()
 
+# The versions to build, the first first; `all` is every version, BW1W120 first.
+versions: List[str] = []
+for version in args.version or [VERSIONS[DEFAULT_VERSION]]:
+    for version in [VERSIONS[DEFAULT_VERSION], *VERSIONS] if version == "ALL" else [version]:
+        if version not in versions:
+            versions.append(version)
+
+
+def version_args(version: str) -> List[str]:
+    """This run's arguments for one version (no version selector or mode)."""
+    out: List[str] = []
+    rest = iter(sys.argv[1:])
+    for arg in rest:
+        if arg in ("-v", "--version"):
+            next(rest, None)
+        elif arg.startswith("--version=") or (arg.startswith("-v") and not arg.startswith("--")):
+            pass
+        elif arg not in ("configure", "progress", "--ninja-part"):
+            out.append(arg)
+    return [*out, "--version", version]
+
+
+def run_versions(extra: List[str]) -> None:
+    """Runs configure.py for every version at once, with `extra` arguments."""
+    procs = [
+        (version, subprocess.Popen(
+            [sys.executable, sys.argv[0], *version_args(version), *extra],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        ))
+        for version in versions
+    ]
+    failed = False
+    for version, proc in procs:
+        output = proc.communicate()[0]
+        if output:
+            print(output, end="")
+        if proc.returncode != 0:
+            print(f"configure.py failed for {version}", file=sys.stderr)
+            failed = True
+    if failed:
+        sys.exit(1)
+
+
 config = ProjectConfig()
-config.version = str(args.version)
+config.version = versions[0]
 version_num = VERSIONS.index(config.version)
 
 config.platform = "pe"
@@ -501,7 +555,7 @@ config.custom_build_rules = [
     },
     {
         "name": "postpatch",
-        "command": f"$python tools/post_link_patch.py --version {config.version} $in $out",
+        "command": "$python tools/post_link_patch.py --version $game_version $in $out",
         "description": "PATCH $out",
     },
     {
@@ -2739,10 +2793,21 @@ config.progress_report_args = [
 ]
 
 if args.mode == "configure":
-    # Write build.ninja and objdiff.json
-    generate_build(config)
+    if len(versions) > 1 and not args.ninja_part:
+        # Write each version's part, then the build.ninja that builds them all
+        run_versions(["--ninja-part"])
+        generate_multi_build(config, versions)
+    else:
+        # Write build.ninja and objdiff.json
+        config.ninja_part = args.ninja_part
+        if args.ninja_part:
+            config.configure_args = version_args(config.version)
+        generate_build(config)
 elif args.mode == "progress":
     # Print progress information
-    calculate_progress(config)
+    if len(versions) > 1:
+        run_versions(["progress"])
+    else:
+        calculate_progress(config)
 else:
     sys.exit("Unknown mode: " + args.mode)

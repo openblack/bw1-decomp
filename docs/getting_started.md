@@ -149,7 +149,7 @@ See [Dependencies](dependencies.md) first.
    python configure.py --version BW1W100
    ```
 
-   Pass `--version BW1W100`, `--version BW1W110`, `--version BW1W130` or `--version BW1WCI` for the other targets. Default is `BW1W120`.
+   Pass `--version BW1W100`, `--version BW1W110`, `--version BW1W130` or `--version BW1WCI` for the other targets. Default is `BW1W120`. Give `--version` once per version, or `--version all`, to build several at once with one `ninja` (see [parallel builds](parallel_builds.md)); `objdiff.json` is then the first version's.
 
 5. Build:
 

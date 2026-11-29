@@ -34,8 +34,9 @@ reproduces.
 - `--report` lists what could not be placed with evidence: dropped ranges, conflicts, dropped
   `add_relocations` entries and dropped symbols. A dropped range or symbol is simply absent,
   and dtk fills the hole with an `auto_` unit.
-- Library objects are found by their own bytes in the static libraries under `build/lib`, which
-  any build unpacks, so build once before porting.
+- Library objects are found by their own bytes in the static libraries under `build/<version>/lib`,
+  which a build of that version unpacks, so build the target once before porting (the reference's
+  are used until then).
 - Two DLLs are not ported, because they are byte-identical to another build's: `LHLogR.dll` is
   BW1W110's and `LHDialogLib.dll` is every version's. The executable's emit copies those
   module configs instead, together with their `config.yml` stanzas.

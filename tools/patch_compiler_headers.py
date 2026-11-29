@@ -8,6 +8,7 @@ rejects as an error.
 """
 
 import argparse
+import os
 import re
 import sys
 from pathlib import Path
@@ -55,10 +56,14 @@ def main() -> int:
                 continue
             text = text.replace(old, new, 1)
         if text != original:
+            # Versions that share a compiler patch its headers at the same time:
+            # replace the file whole, so the other never reads half of it.
+            temp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
             try:
-                path.write_text(text, encoding="utf-8")
+                temp.write_text(text, encoding="utf-8")
+                os.replace(temp, path)
             except PermissionError:
-                pass
+                temp.unlink(missing_ok=True)
 
     if errors:
         for e in errors:

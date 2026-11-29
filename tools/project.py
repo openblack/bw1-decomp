@@ -257,6 +257,12 @@ class ProjectConfig:
         self.generate_compile_commands: bool = (
             True  # Generate compile_commands.json for clangd
         )
+        self.configure_args: Optional[List[str]] = (
+            None  # Arguments build.ninja reruns configure.py with (default: sys.argv[1:])
+        )
+        self.ninja_part: bool = (
+            False  # Write this version's part of a multi-version build (see generate_multi_build)
+        )
         self.extra_clang_flags: List[str] = []  # Extra flags for clangd
         self.scratch_preset_id: Optional[int] = (
             None  # Default decomp.me preset ID for scratches
@@ -460,14 +466,14 @@ def lib_member_names(archive: Path) -> Set[str]:
 
 def lib_extracted_path(config: "ProjectConfig", obj: Object) -> Optional[Path]:
     # Path of an object extracted from a downloaded static library (LibObject),
-    # preserving the archive's internal path under build/lib/<archive>/. Returns
-    # None for ordinary (compiled/committed) objects.
+    # preserving the archive's internal path under build/<version>/lib/<archive>/.
+    # Returns None for ordinary (compiled/committed) objects.
     archive = obj.options["lib_archive"]
     member = obj.options["lib_member"]
     if archive is None or member is None:
         return None
     member_path = member.replace("\\", "/").lstrip("./")
-    return config.build_dir / "lib" / archive / member_path
+    return config.out_path() / "lib" / archive / member_path
 
 
 _listdir_cache = {}
@@ -613,14 +619,97 @@ def load_build_config(
     return build_config
 
 
-# Generate build.ninja, objdiff.json and compile_commands.json
+# Generate build.ninja, objdiff.json and compile_commands.json, or with
+# config.ninja_part, this version's part of a multi-version build: its
+# build/<version>/build.ninja, build-part.json and objdiff.json.
 def generate_build(config: ProjectConfig) -> None:
     config.validate()
     objects = config.objects()
     build_config = load_build_config(config, config.out_path() / "config.json")
     generate_build_ninja(config, objects, build_config)
     generate_objdiff_config(config, objects, build_config)
-    generate_compile_commands(config, objects, build_config)
+    if not config.ninja_part:
+        generate_compile_commands(config, objects, build_config)
+
+
+# Targets every version's build defines. In a version's part of a multi-version
+# build they get the version as a suffix (`baseline-BW1W100`), and the root
+# build.ninja's target of the plain name depends on every version's.
+VERSION_TARGETS = {
+    "all_source",
+    "progress",
+    "baseline",
+    "changes",
+    "changes_all",
+    "diff",
+    "apply",
+    "coff_diff",
+    "coff_apply",
+    "dol_diff",
+    "dol_apply",
+    "pre-split",
+    "pre-compile",
+    "post-compile",
+    "post-link",
+    "post-build",
+}
+
+
+class VersionPartWriter(ninja_syntax.Writer):
+    """Writes one version's part of a multi-version build.ninja, renaming the
+    targets in VERSION_TARGETS to their versioned names. Its rules and pools go
+    to `shared`, for the root build.ninja to declare once: ninja's tools (`-t
+    compdb cl`) only find rules there, so they must read the same in every
+    version, taking what differs from the part's variables."""
+
+    def __init__(self, output: io.StringIO, version: str, shared: ninja_syntax.Writer) -> None:
+        super().__init__(output)
+        self.suffix = f"-{version}"
+        self.shared = shared
+        self.targets: Set[str] = set()  # VERSION_TARGETS this part defines
+
+    def rule(self, *args: Any, **kwargs: Any) -> None:
+        self.shared.rule(*args, **kwargs)
+
+    def pool(self, name: str, depth: int) -> None:
+        self.shared.pool(name, depth)
+
+    def rename(self, paths: Any) -> Any:
+        if isinstance(paths, list):
+            return [self.rename(path) for path in paths]
+        if isinstance(paths, str) and paths in VERSION_TARGETS:
+            return paths + self.suffix
+        return paths
+
+    def build(  # type: ignore[override]
+        self,
+        outputs: Any,
+        rule: str,
+        inputs: Any = None,
+        implicit: Any = None,
+        order_only: Any = None,
+        variables: Any = None,
+        implicit_outputs: Any = None,
+        pool: Optional[str] = None,
+        dyndep: Any = None,
+    ) -> List[str]:
+        for output in outputs if isinstance(outputs, list) else [outputs]:
+            if isinstance(output, str) and output in VERSION_TARGETS:
+                self.targets.add(output)
+        return super().build(
+            self.rename(outputs),
+            rule,
+            inputs=self.rename(inputs),
+            implicit=self.rename(implicit),
+            order_only=self.rename(order_only),
+            variables=variables,
+            implicit_outputs=self.rename(implicit_outputs),
+            pool=pool,
+            dyndep=dyndep,
+        )
+
+    def default(self, paths: Any) -> None:
+        super().default(self.rename(paths))
 
 
 # Generate build.ninja
@@ -630,15 +719,25 @@ def generate_build_ninja(
     build_config: Optional[BuildConfig],
 ) -> None:
     out = io.StringIO()
-    n = ninja_syntax.Writer(out)
-    n.variable("ninja_required_version", "1.3")
-    n.newline()
+    part = config.ninja_part
+    # The tool downloads every version shares: a multi-version build's root
+    # build.ninja writes them once (see generate_multi_build).
+    tools_out = io.StringIO()
+    if part:
+        tn = ninja_syntax.Writer(tools_out)
+        n: ninja_syntax.Writer = VersionPartWriter(out, str(config.version), tn)
+    else:
+        n = ninja_syntax.Writer(out)
+        tn = n
+        n.variable("ninja_required_version", "1.3")
+        n.newline()
 
     configure_script = Path(os.path.relpath(os.path.abspath(sys.argv[0])))
     python_lib = Path(os.path.relpath(__file__))
     python_lib_dir = python_lib.parent
+    configure_args = config.configure_args if config.configure_args is not None else sys.argv[1:]
     n.comment("The arguments passed to configure.py, for rerunning it.")
-    n.variable("configure_args", sys.argv[1:])
+    n.variable("configure_args", configure_args)
     n.variable("python", f'"{sys.executable}"')
     n.newline()
 
@@ -652,25 +751,26 @@ def generate_build_ninja(
     else:
         n.variable("compiler_version", Path(config.linker_version))
     n.variable("objdiff_report_args", make_flags_str(config.progress_report_args))
+    n.variable("game_version", str(config.version))
     n.newline()
 
     ###
     # Tooling
     ###
-    n.comment("Tooling")
+    tn.comment("Tooling")
 
     build_path = config.out_path()
     report_path = build_path / "report.json"
     build_tools_path = config.build_dir / "tools"
     download_tool = config.tools_dir / "download_tool.py"
-    n.rule(
+    tn.rule(
         name="download_tool",
         command=f"$python {download_tool} $tool $out --tag $tag",
         description="TOOL $out",
     )
 
     decompctx = config.tools_dir / "decompctx.py"
-    n.rule(
+    tn.rule(
         name="decompctx",
         command=f"$python {decompctx} $in -o $out -d $out.d $includes $excludes $defines $keeps",
         description="CTX $in",
@@ -683,8 +783,8 @@ def generate_build_ninja(
     def write_cargo_rule():
         nonlocal cargo_rule_written
         if not cargo_rule_written:
-            n.pool("cargo", 1)
-            n.rule(
+            tn.pool("cargo", 1)
+            tn.rule(
                 name="cargo",
                 command="cargo build --release --manifest-path $in --bin $bin --target-dir $target",
                 description="CARGO $bin",
@@ -700,7 +800,7 @@ def generate_build_ninja(
     elif config.dtk_path is not None:
         dtk = build_tools_path / "release" / f"dtk{EXE}"
         write_cargo_rule()
-        n.build(
+        tn.build(
             outputs=dtk,
             rule="cargo",
             inputs=config.dtk_path / "Cargo.toml",
@@ -712,7 +812,7 @@ def generate_build_ninja(
         )
     elif config.dtk_tag:
         dtk = build_tools_path / f"dtk{EXE}"
-        n.build(
+        tn.build(
             outputs=dtk,
             rule="download_tool",
             implicit=download_tool,
@@ -729,7 +829,7 @@ def generate_build_ninja(
     elif config.objdiff_path is not None:
         objdiff = build_tools_path / "release" / f"objdiff-cli{EXE}"
         write_cargo_rule()
-        n.build(
+        tn.build(
             outputs=objdiff,
             rule="cargo",
             inputs=config.objdiff_path / "Cargo.toml",
@@ -741,7 +841,7 @@ def generate_build_ninja(
         )
     elif config.objdiff_tag:
         objdiff = build_tools_path / f"objdiff-cli{EXE}"
-        n.build(
+        tn.build(
             outputs=objdiff,
             rule="download_tool",
             implicit=download_tool,
@@ -758,7 +858,7 @@ def generate_build_ninja(
         sjiswrap = config.sjiswrap_path
     elif config.sjiswrap_tag:
         sjiswrap = build_tools_path / "sjiswrap.exe"
-        n.build(
+        tn.build(
             outputs=sjiswrap,
             rule="download_tool",
             implicit=download_tool,
@@ -770,7 +870,7 @@ def generate_build_ninja(
 
     wrapper = config.compiler_wrapper()
     if wrapper is not None and config.use_wibo():
-        n.build(
+        tn.build(
             outputs=wrapper,
             rule="download_tool",
             implicit=download_tool,
@@ -810,7 +910,7 @@ def generate_build_ninja(
             # ends up at build/compilers/<linker_version>/cl.exe
             msvc_dir = compilers / str(config.linker_version)
             compilers_implicit = msvc_dir
-            n.build(
+            tn.build(
                 outputs=msvc_dir,
                 rule="download_tool",
                 implicit=[download_tool, *cl6_patch],
@@ -821,7 +921,7 @@ def generate_build_ninja(
             )
         else:
             compilers_implicit = compilers
-            n.build(
+            tn.build(
                 outputs=compilers,
                 rule="download_tool",
                 implicit=download_tool,
@@ -841,13 +941,13 @@ def generate_build_ninja(
             local_compiler_dirs.append(dest)
             if config.compilers_path is not None:
                 continue
-            n.build(
+            tn.build(
                 outputs=dest,
                 rule="download_tool",
                 implicit=[download_tool, *(cl6_patch if tool == "compilers_msvc" else [])],
                 variables={"tool": tool, "tag": tag},
             )
-        n.newline()
+        tn.newline()
 
     binutils = None
     binutils_implicit = None
@@ -856,7 +956,7 @@ def generate_build_ninja(
     elif config.binutils_tag:
         binutils = config.build_dir / "binutils"
         binutils_implicit = binutils
-        n.build(
+        tn.build(
             outputs=binutils,
             rule="download_tool",
             implicit=download_tool,
@@ -879,7 +979,7 @@ def generate_build_ninja(
             # llvm-ar ships in the same archive; declare it an implicit output so
             # the extract_lib_obj rule (which depends on it) has a known rule.
             llvm_ar_out = llvm_dir / "bin" / f"llvm-ar{EXE}"
-            n.build(
+            tn.build(
                 outputs=llvm_dir,
                 rule="download_tool",
                 implicit=download_tool,
@@ -892,7 +992,7 @@ def generate_build_ninja(
         else:
             lld_link = Path("lld-link")
 
-    n.newline()
+    tn.newline()
 
     # Static libraries (config.static_libs) are supplied by the user, not
     # committed and not downloaded. Each is read from orig/<package>/<lib_id>.lib
@@ -918,9 +1018,11 @@ def generate_build_ninja(
             description="COPY $out",
         )
         for lib_id, package in config.static_libs.items():
-            # The .lib always lands at build/lib/<lib_id>.lib: it is both the
-            # member-extraction source and the sha-checked build artifact.
-            archive = config.build_dir / "lib" / f"{lib_id}.lib"
+            # The .lib always lands at build/<version>/lib/<lib_id>.lib: it is both
+            # the member-extraction source and the sha-checked build artifact. The
+            # same id names another library in some versions (libcmt is SP4's in
+            # 1.00 and 1.10), so each version keeps its own copy.
+            archive = config.out_path() / "lib" / f"{lib_id}.lib"
             lib_archives[lib_id] = archive
             # "<package>:<lib>" reads another file name than the lib id
             package, _, lib_file = package.partition(":")
@@ -960,8 +1062,8 @@ def generate_build_ninja(
     ###
     # Helper rule for downloading all tools
     ###
-    n.comment("Download all tools")
-    n.build(
+    tn.comment("Download all tools")
+    tn.build(
         outputs="tools",
         rule="phony",
         inputs=[x for x in [dtk, sjiswrap, wrapper, compilers, binutils, objdiff, lld_link if lld_link_implicit else None] if x is not None],
@@ -1739,7 +1841,7 @@ def generate_build_ninja(
             if lib_member is not None:
                 # Object pulled verbatim from a downloaded static library: extract
                 # the exact archive member, no compile step. The output preserves
-                # the member's archive path under build/lib/<archive>/.
+                # the member's archive path under build/<version>/lib/<archive>/.
                 archive_id = obj.options["lib_archive"]
                 archive = lib_archives.get(archive_id)
                 if archive is None:
@@ -2037,27 +2139,30 @@ def generate_build_ninja(
         # Generate progress report
         ###
         n.comment("Generate progress report")
+        # A version's part reports from its own objdiff.json (build/<version>/).
+        if part:
+            n.variable("report_project", build_path)
         n.rule(
             name="report",
-            command=f"{objdiff} report generate $objdiff_report_args -o $out",
+            command=f"{objdiff} report generate {'-p $report_project ' if part else ''}$objdiff_report_args -o $out",
             description="REPORT",
         )
         n.build(
             outputs=report_path,
             rule="report",
-            implicit=[objdiff, "objdiff.json", "all_source"],
+            implicit=[objdiff, build_path / "objdiff.json" if part else "objdiff.json", "all_source"],
             order_only="post-build",
         )
 
-        n.comment("Phony edge that will always be considered dirty by ninja.")
-        n.comment(
+        tn.comment("Phony edge that will always be considered dirty by ninja.")
+        tn.comment(
             "This can be used as an implicit to a target that should always be rerun, ignoring file modified times."
         )
-        n.build(
+        tn.build(
             outputs="always",
             rule="phony",
         )
-        n.newline()
+        tn.newline()
 
         ###
         # Regression test progress reports
@@ -2084,7 +2189,7 @@ def generate_build_ninja(
         n.comment("Will fail if no baseline has been created")
         n.rule(
             name="report_changes",
-            command=f"{objdiff} report changes --format json-pretty {report_baseline_path} $in -o $out",
+            command=f"{objdiff} report changes --format json-pretty $baseline $in -o $out",
             description="CHANGES",
         )
         n.build(
@@ -2092,6 +2197,7 @@ def generate_build_ninja(
             rule="report_changes",
             inputs=report_path,
             implicit=[objdiff, "always"],
+            variables={"baseline": report_baseline_path},
         )
         n.rule(
             name="changes_fmt",
@@ -2134,12 +2240,13 @@ def generate_build_ninja(
             n.rule(
                 name="coff_diff",
                 command=f"{dtk} -L error coff diff $in",
-                description=f"DIFF {linked_output}",
+                description="DIFF $linked",
             )
             n.build(
                 inputs=[config.config_path, linked_output],
                 outputs="coff_diff",
                 rule="coff_diff",
+                variables={"linked": linked_output},
             )
             n.build(
                 outputs="diff",
@@ -2152,13 +2259,14 @@ def generate_build_ninja(
             n.rule(
                 name="coff_apply",
                 command=f"{dtk} coff apply $in",
-                description=f"APPLY {linked_output}",
+                description="APPLY $linked",
             )
             n.build(
                 inputs=[config.config_path, linked_output],
                 outputs="coff_apply",
                 rule="coff_apply",
                 implicit=[ok_path],
+                variables={"linked": linked_output},
             )
             n.build(
                 outputs="apply",
@@ -2322,25 +2430,27 @@ def generate_build_ninja(
     ###
     # Regenerate on change
     ###
-    n.comment("Reconfigure on change")
-    n.rule(
-        name="configure",
-        command=f"$python {configure_script} $configure_args",
-        generator=True,
-        description=f"RUN {configure_script}",
-    )
-    n.build(
-        outputs=["build.ninja", "objdiff.json"],
-        rule="configure",
-        implicit=[
-            build_config_path,
-            configure_script,
-            python_lib,
-            python_lib_dir / "ninja_syntax.py",
-            *(config.reconfig_deps or []),
-        ],
-    )
-    n.newline()
+    # A version's part leaves that to the root build.ninja.
+    if not part:
+        n.comment("Reconfigure on change")
+        n.rule(
+            name="configure",
+            command=f"$python {configure_script} $configure_args",
+            generator=True,
+            description=f"RUN {configure_script}",
+        )
+        n.build(
+            outputs=["build.ninja", "objdiff.json"],
+            rule="configure",
+            implicit=[
+                build_config_path,
+                configure_script,
+                python_lib,
+                python_lib_dir / "ninja_syntax.py",
+                *(config.reconfig_deps or []),
+            ],
+        )
+        n.newline()
 
     ###
     # Default rule
@@ -2356,7 +2466,137 @@ def generate_build_ninja(
     else:
         n.default(build_config_path)
 
+    if part:
+        assert isinstance(n, VersionPartWriter)
+        build_path.mkdir(parents=True, exist_ok=True)
+        with open(build_path / "build.ninja", "w", encoding="utf-8") as f:
+            f.write(out.getvalue())
+        part_info = {
+            "tools": tools_out.getvalue(),
+            "targets": sorted(n.targets),
+            "reconfig_deps": [
+                str(path).replace(os.sep, "/")
+                for path in [build_config_path, *(config.reconfig_deps or [])]
+            ],
+        }
+        with open(build_path / "build-part.json", "w", encoding="utf-8") as f:
+            json.dump(part_info, f, indent=2)
+        return
+
     # Write build.ninja
+    with open("build.ninja", "w", encoding="utf-8") as f:
+        f.write(out.getvalue())
+    out.close()
+
+
+def ninja_statements(text: str) -> List[str]:
+    """Split ninja text into its top-level statements, each with its indented
+    lines (comments and blank lines dropped)."""
+    statements: List[str] = []
+    for line in text.splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if line[0] in " \t" and statements:
+            statements[-1] += "\n" + line
+        elif statements and statements[-1].endswith("$"):
+            statements[-1] += "\n" + line
+        else:
+            statements.append(line)
+    return statements
+
+
+# Generate the root build.ninja of a multi-version build: the tool downloads
+# once, then each version's part (written by `configure.py --version V`
+# with config.ninja_part) as a subninja, so one ninja builds every version at
+# once. The root objdiff.json and compile_commands.json are the first
+# version's, `config`.
+def generate_multi_build(config: ProjectConfig, versions: List[str]) -> None:
+    config.validate()
+    objects = config.objects()
+    build_config = load_build_config(config, config.out_path() / "config.json")
+    generate_objdiff_config(config, objects, build_config)
+    generate_compile_commands(config, objects, build_config)
+
+    parts = {}
+    for version in versions:
+        with open(config.build_dir / version / "build-part.json", encoding="utf-8") as f:
+            parts[version] = json.load(f)
+
+    out = io.StringIO()
+    n = ninja_syntax.Writer(out)
+    n.variable("ninja_required_version", "1.3")
+    n.newline()
+    configure_script = Path(os.path.relpath(os.path.abspath(sys.argv[0])))
+    python_lib = Path(os.path.relpath(__file__))
+    n.comment("The arguments passed to configure.py, for rerunning it.")
+    n.variable("configure_args", config.configure_args if config.configure_args is not None else sys.argv[1:])
+    n.variable("python", f'"{sys.executable}"')
+    n.newline()
+
+    # The tool downloads: identical in every version that has them, except the
+    # `tools` target, which depends on all of them.
+    n.comment("Tooling")
+    written: Dict[str, str] = {}
+    tools_inputs: List[str] = []
+    for version in versions:
+        for statement in ninja_statements(parts[version]["tools"]):
+            if statement.startswith("build tools: phony"):
+                for tool in statement[len("build tools: phony") :].split():
+                    if tool != "$" and tool not in tools_inputs:
+                        tools_inputs.append(tool)
+                continue
+            key = statement.split(":", 1)[0] if statement.startswith("build ") else statement.split("\n", 1)[0]
+            if key in written:
+                if written[key] != statement:
+                    sys.exit(f"{version} declares {key} unlike an earlier version:\n{statement}\n{written[key]}")
+                continue
+            written[key] = statement
+            out.write(statement + "\n")
+    out.write("build tools: phony " + " ".join(tools_inputs) + "\n")
+    n.newline()
+
+    n.comment("Each version's build")
+    for version in versions:
+        n.subninja((config.build_dir / version / "build.ninja").as_posix())
+    n.newline()
+
+    n.comment("Each version's target of the same name")
+    for target in sorted(VERSION_TARGETS):
+        inputs = [f"{target}-{version}" for version in versions if target in parts[version]["targets"]]
+        if inputs:
+            n.build(outputs=target, rule="phony", inputs=inputs)
+    n.newline()
+
+    n.comment("Reconfigure on change")
+    n.rule(
+        name="configure",
+        command=f"$python {configure_script} $configure_args",
+        generator=True,
+        description=f"RUN {configure_script}",
+    )
+    reconfig_deps: List[str] = []
+    for version in versions:
+        reconfig_deps.extend(parts[version]["reconfig_deps"])
+    n.build(
+        outputs=["build.ninja", "objdiff.json"],
+        rule="configure",
+        implicit=[
+            *reconfig_deps,
+            configure_script,
+            python_lib,
+            python_lib.parent / "ninja_syntax.py",
+        ],
+        implicit_outputs=[
+            path
+            for version in versions
+            for path in (
+                config.build_dir / version / "build.ninja",
+                config.build_dir / version / "build-part.json",
+            )
+        ],
+    )
+    n.newline()
+
     with open("build.ninja", "w", encoding="utf-8") as f:
         f.write(out.getvalue())
     out.close()
@@ -2371,10 +2611,14 @@ def generate_objdiff_config(
     if build_config is None:
         return
 
+    # A version's part of a multi-version build writes build/<version>/objdiff.json,
+    # its report's project, with the object paths relative to that directory.
+    objdiff_json = config.out_path() / "objdiff.json" if config.ninja_part else Path("objdiff.json")
+
     # Load existing objdiff.json
     existing_units = {}
-    if Path("objdiff.json").is_file():
-        with open("objdiff.json", "r", encoding="utf-8") as r:
+    if objdiff_json.is_file():
+        with open(objdiff_json, "r", encoding="utf-8") as r:
             existing_config = json.load(r)
             existing_units = {unit["name"]: unit for unit in existing_config["units"]}
 
@@ -2633,8 +2877,14 @@ def generate_objdiff_config(
         else:
             return d
 
+    if config.ninja_part:
+        for unit in objdiff_config["units"]:
+            for key in ("target_path", "base_path"):
+                if unit.get(key):
+                    unit[key] = os.path.relpath(unit[key], config.out_path())
+
     # Write objdiff.json
-    with open("objdiff.json", "w", encoding="utf-8") as w:
+    with open(objdiff_json, "w", encoding="utf-8") as w:
 
         def unix_path(input: Any) -> str:
             return str(input).replace(os.sep, "/") if input else ""

@@ -8,8 +8,8 @@
 184601784d2eb1a2f999f79cd032128cf3196b38  build/BW1W110/LHMultiplayer.dll
 64a22b88a51adc4bc119777642263e419ea8d09e  orig/BW1W110/LHDialogLib.dll
 64a22b88a51adc4bc119777642263e419ea8d09e  build/BW1W110/LHDialog.dll
-05f7c53a28401bfa36cf3367142cde169aba330a  build/lib/libcmt.lib
-05f7c53a28401bfa36cf3367142cde169aba330a  build/lib/libcmt64.lib
-ef4fbf0eba7b3b91febb5aec91138c7517d0757d  build/lib/msvcrtd.lib
-bffeaaf36e3b656efb924d46eb11ae04b2fae5d1  build/lib/libcpmt.lib
-05f7c53a28401bfa36cf3367142cde169aba330a  build/lib/libcmt_lhlog.lib
+05f7c53a28401bfa36cf3367142cde169aba330a  build/BW1W110/lib/libcmt.lib
+05f7c53a28401bfa36cf3367142cde169aba330a  build/BW1W110/lib/libcmt64.lib
+ef4fbf0eba7b3b91febb5aec91138c7517d0757d  build/BW1W110/lib/msvcrtd.lib
+bffeaaf36e3b656efb924d46eb11ae04b2fae5d1  build/BW1W110/lib/libcpmt.lib
+05f7c53a28401bfa36cf3367142cde169aba330a  build/BW1W110/lib/libcmt_lhlog.lib

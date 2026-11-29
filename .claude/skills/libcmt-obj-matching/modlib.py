@@ -30,7 +30,7 @@ their data. See SKILL.md.
 
 `--archive ID` names a configure.py static library id (e.g. libcmt, or the
 version-specific id of the libcmt that module was linked with); the .lib is
-read from build/lib/<ID>.lib, which `ninja` copies into place.
+read from build/<VER>/lib/<ID>.lib, which `ninja` copies into place.
 """
 
 import argparse
@@ -144,16 +144,16 @@ def load_symbols(version, module):
 # --------------------------------------------------------------------------- #
 # archive members                                                             #
 # --------------------------------------------------------------------------- #
-def lib_path(archive):
-    return ROOT / "build" / "lib" / f"{archive}.lib"
+def lib_path(version, archive):
+    return ROOT / "build" / version / "lib" / f"{archive}.lib"
 
 
 _CHECKED = set()
 
 
 def check_lib(version, archive):
-    """build/lib/<id>.lib is shared by every version (configure.py's
-    static_libs maps the id per version); refuse a copy from another version."""
+    """build/<version>/lib/<id>.lib is that version's copy of the library
+    configure.py's static_libs maps the id to; refuse a stale copy."""
     if (version, archive) in _CHECKED:
         return
     text = (ROOT / "configure.py").read_text()
@@ -163,19 +163,20 @@ def check_lib(version, archive):
         raise SystemExit(f"{archive} is not a static library of {version} in configure.py")
     package, _, name = libs[archive].partition(":")
     want = ROOT / "orig" / "libs" / package / f"{name or archive}.lib"
-    if lib_path(archive).read_bytes() != want.read_bytes():
-        raise SystemExit(f"{lib_path(archive)} is not {want}: configure.py --version {version} "
-                         f"and `ninja {lib_path(archive).relative_to(ROOT)}` first")
+    lib = lib_path(version, archive)
+    if lib.read_bytes() != want.read_bytes():
+        raise SystemExit(f"{lib} is not {want}: configure.py --version {version} "
+                         f"and `ninja {lib.relative_to(ROOT).as_posix()}` first")
     _CHECKED.add((version, archive))
 
 
-def members(archive):
-    lib = lib_path(archive)
+def members(version, archive):
+    lib = lib_path(version, archive)
     if not lib.exists():
         raise SystemExit(f"{lib} missing: run ninja once so it is copied into place")
     names = subprocess.run([str(LLVM_AR), "t", str(lib)], capture_output=True,
                            text=True, check=True).stdout.splitlines()
-    cache = CACHE / archive
+    cache = CACHE / version / archive
     out = []
     for name in names:
         if not name.lower().endswith(".obj"):
@@ -738,7 +739,7 @@ def locate(version, module, archives, dead_strip=False):
     mems = []
     for a in archives:
         check_lib(version, a)
-        mems += [Member(*t) for t in members(a)]
+        mems += [Member(*t) for t in members(version, a)]
 
     candidates = {}
     for m in mems:

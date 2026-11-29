@@ -83,7 +83,7 @@ the split start is auto-repaired by `loop`; by hand, shrink that symbol (below).
 
 - Always work per version. `splits.txt`/`symbols.txt` are per version; the
   `configure.py` `Matching` flag is shared.
-- The lib is `build/lib/libcmt.lib`; members keep Windows paths with backslashes
+- The lib is `build/<VER>/lib/libcmt.lib`; members keep Windows paths with backslashes
   (some have a `..\` prefix). `apply` resolves the exact member from `configure.py`.
 - **A lib object's `.text`/`.data` split size MUST equal the obj's section size**
   (verbatim link). Never pad a split to absorb alignment — see below.
@@ -224,7 +224,7 @@ writes the whole set: `config/<VER>/<Module>/splits.txt` and `symbols.txt`, plus
 
 ```
 python3 configure.py --version BW1W120 <usual tool flags>
-ninja build/lib/libcmt.lib build/lib/libcmt64.lib        # this version's copies
+ninja build/BW1W120/lib/libcmt.lib build/BW1W120/lib/libcmt64.lib   # this version's copies
 python3 .claude/skills/libcmt-obj-matching/modlib.py locate --version BW1W120 --module LHAudio --archive libcmt64 --summary
 python3 .claude/skills/libcmt-obj-matching/modlib.py apply  --version BW1W120 --module LHAudio --archive libcmt64
 # a module linked with /OPT:REF (configure.py's module_ldflags): add --dead-strip to both
@@ -345,8 +345,8 @@ What the tool does, and why (each one cost a failed link):
   (1.00 LHLobby's static members).
 - `__fltused` is referenced without a relocation. If `fpinit.obj` is not a unit,
   the `0x9875` marker word gets the name.
-- `build/lib/<id>.lib` and the extracted members are shared by every version.
-  `modlib.py` refuses to run on another version's copy, and dtk silently skips
+- `build/<VER>/lib/<id>.lib` and the extracted members are each version's own.
+  `libobj.py` reads the first configured version's; `modlib.py` refuses a stale copy, and dtk silently skips
   importing lib objects that don't match the image.
 
 Debug a hash mismatch by relinking with `/MAP` (the `link` command plus

@@ -38,7 +38,6 @@ from pathlib import Path
 SELF_DIR = Path(__file__).resolve().parent     # the skill directory
 ROOT = SELF_DIR.parents[2]                      # repo root (.claude/skills/<x>/..)
 CONFIGURE = ROOT / "configure.py"
-LIB_DIR = ROOT / "build" / "lib"
 EXE = ".exe" if sys.platform == "win32" else ""
 LLVM_AR = ROOT / "build" / "tools" / "llvm" / "bin" / f"llvm-ar{EXE}"
 DTK = ROOT / "build" / "tools" / f"dtk{EXE}"
@@ -309,11 +308,24 @@ def resolve_member(query):
     return matches[0]
 
 
+def configured_version():
+    """The version build.ninja builds first: its first `-v` (configure.py's default without one)."""
+    if BUILD_NINJA.exists():
+        m = re.search(r"^configure_args = (.*?)(?<!\$)\n", BUILD_NINJA.read_text(), re.M | re.S)
+        args = m.group(1).replace("$\n", " ").split() if m else []
+        for flag, value in zip(args, args[1:]):
+            if flag in ("-v", "--version"):
+                return value.upper()
+    return "BW1W120"
+
+
 def archive_lib_path(archive):
-    for cand in [LIB_DIR / f"{archive}.lib", LIB_DIR / f"{archive.upper()}.LIB"]:
+    """The configured version's copy of a static library (build/<version>/lib/<id>.lib)."""
+    lib_dir = ROOT / "build" / configured_version() / "lib"
+    for cand in [lib_dir / f"{archive}.lib", lib_dir / f"{archive.upper()}.LIB"]:
         if cand.exists():
             return cand
-    return LIB_DIR / f"{archive}.lib"
+    return lib_dir / f"{archive}.lib"
 
 
 def extract_member(archive, member):
@@ -363,7 +375,7 @@ def build_symbol_index(archive):
 
 def load_index(archive, refresh=False):
     lib = archive_lib_path(archive)
-    key = f"{archive}:{int(lib.stat().st_mtime)}"
+    key = f"{lib.relative_to(ROOT).as_posix()}:{int(lib.stat().st_mtime)}"
     if not refresh and INDEX_CACHE.exists():
         try:
             cached = json.loads(INDEX_CACHE.read_text())
