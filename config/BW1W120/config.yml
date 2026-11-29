@@ -420,6 +420,12 @@ add_relocations:
     type: x86_abs32
     target: '?Bans@BWGameSpy@@2PAY0CA@DA'
     addend: -0x20
+
+  - source: 0x00747294
+    type: x86_abs32
+    target: '?Infos@DesireFunctions@@2PAV1@A'
+    addend: 0x6E8
+
   - source: 0x0074FF93
     type: x86_abs32
     target: '?StateTable@VillagerStateTableEntry@@2PAU1@A'

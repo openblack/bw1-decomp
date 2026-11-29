@@ -177,17 +177,17 @@ float TownDesire::CalculateAverageTownNeeds()
 	return needs;
 }
 
-int TownDesire::GetDesireFromText(char* text)
+int TownDesire::GetDesireFromText(char* desireName)
 {
-	int index = 0;
-	for (DesireFunctions* functions = DesireFunctions::GetInfo();
-	     functions < &DesireFunctions::GetInfo()[TOWN_DESIRE_INFO_LAST]; functions++)
+	int desireIndex = 0;
+	for (const DesireFunctions* entry = DesireFunctions::GetInfo();
+	     entry < &DesireFunctions::GetInfo()[TOWN_DESIRE_INFO_LAST]; ++entry)
 	{
-		if (_stricmp(text, functions->Name) == 0)
+		if (_stricmp(desireName, entry->Name) == 0)
 		{
-			return index;
+			return desireIndex;
 		}
-		index++;
+		++desireIndex;
 	}
 	return TOWN_DESIRE_INFO_NONE;
 }
