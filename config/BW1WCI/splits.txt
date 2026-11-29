@@ -4310,18 +4310,19 @@ Lionhead/LHLib/ver5.0/TbIME.cpp:
 	.CRT$XCU    start:0x00A37540 end:0x00A37544 align:4
 
 Lionhead/LHLib/ver5.0/TbIMEImpl.cpp:
-	.text       start:0x008111E0 end:0x00813B50
+	.text       start:0x008111E0 end:0x00813B10
 	.text$x     start:0x008D2D00 end:0x008D2E20 align:16
 	.rdata      start:0x00A12600 end:0x00A12620
 	.xdata$x    start:0x00A2F240 end:0x00A2F3A8 align:4
-	.CRT$XCU    start:0x00A37544 end:0x00A37550 align:4
+	.CRT$XCU    start:0x00A37544 end:0x00A37548 align:4
 	.data       start:0x00CA9FD0 end:0x00CAA728 align:8
-	.bss        start:0x00F16840 end:0x00F16A48
+	.bss        start:0x00F16840 end:0x00F16A41
 
 Lionhead/LH3DLib/development/LH3DFragMesh.cpp:
-	.text       start:0x00813B50 end:0x008157D0
-	.text$x     start:0x008D2E20 end:0x008D2E80 align:4
+	.text       start:0x00813B10 end:0x008157D0
+	.text$x     start:0x008D2E20 end:0x008D2E80 align:16
 	.xdata$x    start:0x00A2F3A8 end:0x00A2F420 align:4
+	.CRT$XCU    start:0x00A37548 end:0x00A37550 align:4
 	.data       start:0x00CAA728 end:0x00CAA738
 	.bss        start:0x00F16A48 end:0x00F1EA60
 
