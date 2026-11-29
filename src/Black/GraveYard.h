@@ -62,8 +62,6 @@ public:
 	// BW1W120 00595c60 BW1M119 inlined
 	Graveyard(const MapCoords& coords, const GAbodeInfo* info, Town* town, float y_angle, float scale, float food,
 	          int wood);
-	// BW1W120 00595df0 BW1M119 null
-	void UnreferencedEmptyFunction(int value);
 
 	// Static methods
 

@@ -1326,14 +1326,10 @@ Black/GraveYard.cpp:
 	.data       start:0x00C707E4 end:0x00C7080C
 	.bss        start:0x00D87AC4 end:0x00D87AC8
 
-Black/GroundInfo.cpp:
-	.text       start:0x005995C0 end:0x005995F0
-	.CRT$XCU    start:0x00A46AD8 end:0x00A46ADC align:4
-
 Black/GroupBehaviour.cpp:
-	.text       start:0x005995F0 end:0x0059C3F0
+	.text       start:0x005995C0 end:0x0059C3F0
 	.rdata      start:0x009053EC end:0x00905A18
-	.CRT$XCU    start:0x00A46ADC end:0x00A46AE8 align:4
+	.CRT$XCU    start:0x00A46AD8 end:0x00A46AE8 align:4
 	.data       start:0x00C70810 end:0x00C70858
 	.bss        start:0x00D87AC8 end:0x00D87AD4
 
