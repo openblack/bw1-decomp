@@ -2313,12 +2313,14 @@ Black/Reaction.cpp:
 Black/Reward.cpp:
 	.text       start:0x006DA640 end:0x006DC180
 	.rdata      start:0x00931790 end:0x0093207C
-	.data       start:0x00BFAFF8 end:0x00BFB0B4
+	.data       start:0x00BFAFF8 end:0x00BFB0B8
 	.bss        start:0x00D3F390 end:0x00D44674
 
 Black/Rock.cpp:
 	.text       start:0x006DC180 end:0x006DCCB0
-	.data       start:0x00BFB0B4 end:0x00BFB0CE
+	.rdata      start:0x0093207C end:0x0093208C
+	.CRT$XCU    start:0x009B6FC8 end:0x009B6FCC align:4
+	.data       start:0x00BFB0B8 end:0x00BFB0CE
 	.bss        start:0x00D44674 end:0x00D44680
 
 Black/RoutePlan.cpp:
@@ -2328,7 +2330,7 @@ Black/RoutePlan.cpp:
 
 Black/Scaffold.cpp:
 	.text       start:0x006DD450 end:0x006E0250
-	.rdata      start:0x0093207C end:0x009320DC
+	.rdata      start:0x0093208C end:0x009320DC
 	.data       start:0x00BFB110 end:0x00BFB148
 	.bss        start:0x00D8468C end:0x00D847D0
 

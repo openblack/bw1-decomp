@@ -30,7 +30,7 @@ bool32_t MobileStatic::Load(GameOSFile& file)
 {
 	if (MultiMapFixed::Load(file))
 	{
-		file.ReadPtr((GameThing**)&Player);
+		file.ReadPtr((GameThing**)&Parent);
 		file.ReadIt(XAngle);
 		file.ReadIt(ZAngle);
 		return true;
@@ -42,7 +42,7 @@ bool32_t MobileStatic::Save(GameOSFile& file)
 {
 	if (MultiMapFixed::Save(file))
 	{
-		file.WritePtr(Player);
+		file.WritePtr(Parent);
 		file.WriteIt(XAngle);
 		file.WriteIt(ZAngle);
 		return true;

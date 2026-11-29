@@ -2220,6 +2220,8 @@ Black/Reward.cpp:
 
 Black/Rock.cpp:
 	.text       start:0x00682000 end:0x00682890
+	.rdata      start:0x00879280 end:0x00879290
+	.CRT$XCU    start:0x008F6F80 end:0x008F6F84 align:4
 	.data       start:0x00B2F428 end:0x00B2F43E
 	.bss        start:0x00C76744 end:0x00C76750
 
@@ -2230,7 +2232,7 @@ Black/RoutePlan.cpp:
 
 Black/Scaffold.cpp:
 	.text       start:0x00682E90 end:0x00685C30
-	.rdata      start:0x00879280 end:0x008792E0
+	.rdata      start:0x00879290 end:0x008792E0
 	.data       start:0x00B2F480 end:0x00B2F4B8
 	.bss        start:0x00CB675C end:0x00CB68A0
 

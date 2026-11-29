@@ -19,7 +19,7 @@ class GMobileStaticInfo : public GMultiMapFixedInfo
 {
 public:
 	MESH_LIST          MeshId; /* 0x120 */
-	uint32_t           field_0x124;
+	float              MaxScale;
 	MOBILE_STATIC_INFO BaseOnlyType;
 
 	// Override methods
