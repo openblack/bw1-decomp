@@ -2479,6 +2479,7 @@ Black/Reward.cpp:
 
 Black/Rock.cpp:
 	.text       start:0x006EB830 end:0x006EC3A0
+	.rdata      start:0x0096FF10 end:0x0096FF20
 	.CRT$XCU    start:0x00A475E0 end:0x00A475E8 align:4
 	.data       start:0x00C8CBD4 end:0x00C8CBF4
 	.bss        start:0x00DD6B54 end:0x00DD6B60
@@ -2491,7 +2492,7 @@ Black/RoutePlan.cpp:
 
 Black/Scaffold.cpp:
 	.text       start:0x006ECB70 end:0x006EF9A0
-	.rdata      start:0x0096FF10 end:0x0096FF70
+	.rdata      start:0x0096FF20 end:0x0096FF70
 	.CRT$XCU    start:0x00A475EC end:0x00A47600 align:4
 	.data       start:0x00C8CC40 end:0x00C8CC80
 	.bss        start:0x00E16B6C end:0x00E16CB0
@@ -4672,11 +4673,12 @@ Lionhead/LH3DLib/development/Font.cpp:
 	.bss        start:0x00F77718 end:0x00F786A4
 
 Lionhead/LH3DLib/development/LHVideoPlayer.cpp:
-	.text       start:0x00849DF0 end:0x0084AD30
+	.text       start:0x00849DF0 end:0x0084ACC0
 	.data       start:0x00CBA0E8 end:0x00CBA174
+	.bss        start:0x00F786A8 end:0x00F786D4
 
 Lionhead/LH3DLib/development/Blob.cpp:
-	.text       start:0x0084AD30 end:0x0084B810
+	.text       start:0x0084ACC0 end:0x0084B810
 	.rdata      start:0x00A2355C end:0x00A23560
 	.CRT$XCU    start:0x00A47E24 end:0x00A47E2C align:4
 	.data       start:0x00CBA174 end:0x00CBA184

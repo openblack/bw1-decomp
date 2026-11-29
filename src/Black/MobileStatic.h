@@ -33,9 +33,9 @@ struct RPHolder;
 class MobileStatic : public MultiMapFixed
 {
 public:
-	GPlayer* Player;
-	float    XAngle;
-	float    ZAngle;
+	Object* Parent;
+	float   XAngle;
+	float   ZAngle;
 
 	// Override methods
 
@@ -163,7 +163,7 @@ public:
 	// Constructors
 
 	// BW1W120 0055d6f0 BW1M119 01164640
-	MobileStatic() : Player(NULL) {}
+	MobileStatic() : Parent(NULL) {}
 	// BW1W120 00608710 BW1M119 013c8c20
 	MobileStatic(const MapCoords& coords, const GMobileStaticInfo* info, Object* param_3, float param_4, float param_5);
 

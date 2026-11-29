@@ -153,7 +153,7 @@ Full build of one version saturates cores only while compiling. Run independent 
 
 - Output in dtk's order (section, address; ties keep file order), so next split does not rewrite it. Never hand-sort or hand-merge `symbols.txt` in other order.
 - Initializer labels (`_$E`, `_$S`) named by address (`_$E_<address>`, `_$S_<address>`): never renumber, build renames each compiled object's labels after target's (`label_objects`, `tools/label-objects.py`). `relabel-initializers.py --apply` names new ones.
-- Compiler-numbered labels (`?$S`, `$L`) both sides renumbered: driver takes upstream side, prints relabel commands. After rebase: build every version listed, run `funclets.py relabel --apply` as printed, rebuild, commit result.
+- Compiler-numbered labels (`?$S`, `$L`) both sides renumbered: driver takes upstream side, prints relabel commands. After rebase: build every version listed, run `funclets.py relabel --check`, and `--apply` only where it reports labels, rebuild, commit result.
 - `config/<V>/padding.txt` (`post_link_patch.py`'s SafeDisc padding rows) merges with `merge=union`, `config.yml` `block_relocations`/`add_relocations` groups sit in source-address order: add rows and groups at their address, not at the end. `python tools/check-tables.py --fix` and `tools/check-symbols-order.py --fix` restore order (CI checks both).
 - Real conflicts (same symbol renamed differently, deleted against changed, overlap or duplicate name the merge would create) get conflict markers around those symbols only, exit non-zero. Resolve from evidence like any naming dispute: same address named twice = duplicate work, ask other PR's author, not pick by recency. Unparseable file falls back to `git merge-file`.
 
@@ -177,7 +177,7 @@ TU **matched** only when `configure.py` entry is `Matching`; matching functions 
 
 ### Directory structure mirrors game libraries
 
-Game ships as `runblack.exe` plus few runtime DLLs. Remaining `LH*` directories, `zlib`, `jpeg` = static libraries linked into executable. `src/zlib`, `src/jpeg`, `src/mpg123` = unmodified upstream releases: never edit, format, lint them.
+Game ships as `runblack.exe` plus few runtime DLLs. Remaining `LH*` directories, `zlib`, `jpeg` = static libraries linked into executable. `src/zlib`, `src/jpeg`, `src/mpg123`, `src/bink` = unmodified upstream releases: never edit, format, lint them.
 
 | Directory | Module |
 |-----------|--------|
@@ -193,6 +193,7 @@ Game ships as `runblack.exe` plus few runtime DLLs. Remaining `LH*` directories,
 | `src/zlib` | static lib: zlib |
 | `src/jpeg` | static lib: IJG libjpeg 6b. Executable links compression side for `LHJpeg`'s screenshots; Creature Isle's links decoder too. `jconfig.h` is `jconfig.vc`, copied into build include directory as `install.doc` directs. |
 | `src/mpg123` | reference: mpg123 0.59k (Michael Hipp). LHAudio's `MPGAudioDecoder` is Lionhead's C++ port, includes its `huffman.h` and `tables.h`. |
+| `src/bink` | reference: RAD Game Tools' Bink SDK 1.0q headers (`bink.h`, `rad.h`, 2000-07-10, from Oni's source release). The game ships `binkw32.dll` 1.0w, whose exports are the same; LH3DLib's `LHVideoPlayer.h` includes it. |
 
 Mac build put Lionhead libraries in separate module, `LHCombined Release`; class whose BW1M119 symbols carry that tag belongs to library: header and source go under `src/Lionhead/` (usually `LH3DLib/development/`), never `src/Black/`. Game-side headers include it by full path (`<Lionhead/LH3DLib/development/...>`).
 
@@ -267,7 +268,7 @@ Include can change generated code even when declarations unused: TU-local consta
 
 Every static data member declared in header bumps cl6's `_$E`/`_$S` counter in each including TU, renumbering initializers. Game's numbering shows it never saw DLL module's statics → hide with that module's own build define (e.g. `#ifdef LH_MULTIPLAYER_EXPORTS`). DLL modules only. Renumbered `_$E`/`_$S` do not show: build renames each compiled object's initializer labels after target's (`tools/label-objects.py`), the atexit thunks their bodies register and the `_$S` guard bytes those thunks test included, and each function-local static guard `?$S<n>@<scope>` after the target's guard of the same function and block. Never renumber them in `symbols.txt` by hand; `relabel-initializers.py --unit U --apply` names a unit's initializers, thunks and their guards by address.
 
-EH unwind funclets and handlers (`$L<n>`: the DLL units built with `/GX`, and STL template code in a few Black units) are numbered the same way: any declaration added to a header such a unit includes renumbers them, and objdiff pairs them by name, so the reports drop while hashes pass. After changing a header they include, per version after full build: `python tools/funclets.py relabel --apply`, then `ninja` (`eh-funclets` skill). It pairs funclets through each function's EH tables and renames only byte-identical ones; `--check` exits 1 when a label is out of date.
+EH unwind funclets and handlers (`$L<n>`: the DLL units built with `/GX`, and STL template code in a few Black units) and their tables (`$T<n>`) are numbered the same way: any declaration added to a header such a unit includes renumbers them. The build renames them too (`label-objects.py`, through `funclets.py`'s pairing over each function's EH tables, byte-identical pairs only), so `symbols.txt` keeps its names and the reports hold. `python tools/funclets.py relabel --check` (per version, after full build) exits 1 when a funclet did not pair; only then run `relabel --apply` and `ninja` (`eh-funclets` skill), and grep `config/<V>/config.yml` for `target: '$` names it renamed.
 
 **Never use `_LH_3D_LIB_`.** Do not test it (`#ifdef`, `#if defined`) in source or headers, or add to MSVC compile flags, to give LH3DLib units statics, members or inline bodies game units do not see; same for any other invented library-only define. Only place: LH3DP3.cpp's reproduced Intel C++ command line in `configure.py`. LH3DLib declaration would break matched game code (executable hash, or currently matching function, initializer or section) → treat like global that cannot be declared yet (see [Globals](#globals)): leave function that needs it nonmatching, record why.
 

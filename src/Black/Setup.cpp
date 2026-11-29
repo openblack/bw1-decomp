@@ -1914,7 +1914,7 @@ void GSetup::SaveMapCell(LHOSFile& file, MapCell* cell, unsigned long& num_featu
 	     mobileStatic != NULL;
 	     mobileStatic = dynamic_cast<MobileStatic*>(cell->FindTypeOnMap(OBJECT_TYPE_MOBILE_STATIC, mobileStatic)))
 	{
-		if (mobileStatic->Player == NULL)
+		if (mobileStatic->Parent == NULL)
 		{
 			mobileStatic->SaveObject(file, &coords);
 		}
