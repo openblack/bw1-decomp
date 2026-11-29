@@ -48,10 +48,9 @@ static_assert(sizeof(LHSpritePart) == 0xc, "Data type is of wrong size");
 class LHSpriteFrame
 {
 public:
-	LHSpritePart* Parts;     /* 0x0 */
-	long          NoParts;   /* 0x4 */
-	uint32_t      field_0x8; /* 0x8 */
-	uint32_t      field_0xc; /* 0xc */
+	LHSpritePart* Parts;       /* 0x0 */
+	long          NoParts;     /* 0x4 */
+	uint32_t      Reserved[2]; /* 0x8 */
 
 	// BW1W120 007f0ef0 BW1M119 0115b7a0 (LHCombined Release)
 	void DrawCol(long x, long y, unsigned short scale);
@@ -88,17 +87,17 @@ static_assert(sizeof(LHSpriteFrame) == 0x10, "Data type is of wrong size");
 
 struct LHSequenceBank
 {
-	uint32_t field_0x0; /* 0x0 */
-	uint32_t field_0x4; /* 0x4 */
-	long     NoFrames;  /* 0x8 */
-	char     Name[64];  /* 0xc */
+	uint32_t FrameOffset; /* 0x0 */
+	uint32_t FrameRate;   /* 0x4 */
+	long     NoFrames;    /* 0x8 */
+	char     Name[64];    /* 0xc */
 };
 
 class LHSpriteFrameBank
 {
 public:
 	LHSpriteFrame* Frames;    /* 0x0 */
-	uint32_t       field_0x4; /* 0x4 */
+	uint32_t       FrameRate; /* 0x4 */
 	long           NoFrames;  /* 0x8 */
 	char           Name[64];  /* 0xc */
 

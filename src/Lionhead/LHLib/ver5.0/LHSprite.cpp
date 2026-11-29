@@ -5,9 +5,33 @@
 #include <windows.h>
 
 #include <Lionhead/LH3DLib/development/LHRegion.h>
-#include <Lionhead/LHLib/ver5.0/LHDrawInline.h>
+#include <Lionhead/LHLib/ver5.0/LHScreen.h>
 #include <Lionhead/LHLib/ver5.0/LHSpriteBank.h>
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>
+
+inline LH_RETURN Sprite24Col(long x, long y, LHSprite* sprite, unsigned long flags, uint32_t drawBuffer,
+                             unsigned long pixelPitch)
+{
+	if (LHSys::GetScreen().depth == LH_SCREEN_DEPTH_16)
+		return LHSys::GetDraw().Sprite24To16(x, y, sprite, flags, (LHPixel16*)drawBuffer, pixelPitch);
+	return LHSys::GetDraw().Sprite24(x, y, sprite, flags, (LHColor*)drawBuffer, pixelPitch);
+}
+
+inline LH_RETURN LHDraw::ScaledSpriteCol(long x, long y, unsigned long destWidth, unsigned long destHeight,
+                                         LHSprite* sprite, unsigned long flags)
+{
+	if (LHSys::GetScreen().depth == LH_SCREEN_DEPTH_16)
+		return ScaledSprite16(x, y, destWidth, destHeight, sprite, flags);
+	return ScaledSprite24(x, y, destWidth, destHeight, sprite, flags);
+}
+
+inline LH_RETURN LHDraw::ScaledSprite24Col(long x, long y, unsigned long destWidth, unsigned long destHeight,
+                                           LHSprite* sprite, unsigned long flags)
+{
+	if (LHSys::GetScreen().depth == LH_SCREEN_DEPTH_16)
+		return ScaledSprite24To16(x, y, destWidth, destHeight, sprite, flags);
+	return ScaledSprite24(x, y, destWidth, destHeight, sprite, flags);
+}
 
 void LHSpritePart::DrawCol(long x, long y, unsigned short scale)
 {
@@ -320,7 +344,7 @@ void LHSpriteFrame::GetSpritePtrOffsets(long* x, long* y, long part)
 void LHSpriteFrameBank::Setup(LHSequenceBank* sequence_bank, LHSpriteFrame* frames)
 {
 	Frames = frames;
-	field_0x4 = sequence_bank->field_0x4;
+	FrameRate = sequence_bank->FrameRate;
 	NoFrames = sequence_bank->NoFrames;
 	strcpy(Name, sequence_bank->Name);
 }
