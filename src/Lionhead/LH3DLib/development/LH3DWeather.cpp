@@ -476,7 +476,7 @@ void LH3DAtmos::RecalcAtmos(WeatherInfo* info, int x, int z)
 	{
 		if (!storm->Killed)
 		{
-			storm->CalcAtmos(&pos, &weather);
+			storm->CalcAtmos(pos, weather);
 		}
 	}
 	weather.Time = amaptime;

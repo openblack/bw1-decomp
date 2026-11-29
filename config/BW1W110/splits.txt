@@ -4359,6 +4359,8 @@ Lionhead/LH3DLib/development/LH3DStorm.cpp:
 	.text       start:0x0082F200 end:0x008302B0
 	.text$x     start:0x00898010 end:0x00898050 align:4
 	.rdata      start:0x00993A00 end:0x00993A1C
+	.xdata$x    start:0x009AEB98 end:0x009AEBE8 align:4
+	.bss        start:0x00ED8704 end:0x00ED8D54
 
 Lionhead/LH3DLib/development/LH3DSprite.cpp:
 	.text       start:0x008302B0 end:0x00830F80

@@ -6,7 +6,8 @@
 
 #include "LH3DStaticObject.h" /* For struct LH3DStaticObject */
 
-#define LH3D_MIST_FLAG_VISIBLE 0x1
+#define LH3D_MIST_FLAG_VISIBLE  0x1
+#define LH3D_MIST_FLAG_ANIMATED 0x2
 
 class LH3DMist : public LH3DStaticObject
 {
