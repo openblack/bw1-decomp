@@ -41,7 +41,7 @@ static uint32_t UnusedStatic;
 #include "Script.h"
 #include "SoundTag.h"
 #include "Utils.h"
-#include "ViscousLiquid.h"
+#include <Lionhead/LH3DLib/development/LH3DFragMesh.h>
 
 #include <Lionhead/LH3DLib/development/LH3DDynamicShadow.h>
 #include <Lionhead/LH3DLib/development/LH3DMath.h>

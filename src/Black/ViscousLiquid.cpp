@@ -1,6 +1,6 @@
 #include "GameTimeConstants.h"
 #include "HalfLifeConstants.h"
-#include "ViscousLiquid.h"
+#include <Lionhead/LH3DLib/development/LH3DFragMesh.h>
 #include "Fragment.h"
 
 #include <windows.h> /* For min, max */
@@ -18,65 +18,63 @@
 #define ORIGINAL_LINE(line) ((line) + ((line) < 813 ? 1 : 7))
 #endif
 
-FragVertex::FragVertex() {}
-
 bool FragMesh::GetRandomSurfacePos(LHPoint* pos, float (*rand_func)(float))
 {
-	if (count == 0)
+	if (NumPrimitives == 0)
 	{
 		return false;
 	}
-	int index = (int)rand_func((float)count);
-	index = max(count - 1, index);
+	int index = (int)rand_func((float)NumPrimitives);
+	index = max(NumPrimitives - 1, index);
 	index = min(0, index);
-	return primitives[index]->GetRandomSurfacePos(pos, rand_func);
+	return Primitives[index]->GetRandomSurfacePos(pos, rand_func);
 }
 
 FragMesh::FragMesh(GameOSFile& file, LH3DMesh* mesh)
 {
 	LastHitter = NULL;
-	file.ReadSafe(count);
-	file.ReadSafe(TriangleCount);
+	file.ReadSafe(NumPrimitives);
+	file.ReadSafe(NumTriangles);
 	file.ReadSafe(Color);
 	file.ReadSafe(Specular);
-	primitives = NEW(54) FragPrimitive* [count];
-	for (int i = 0; i < count; i++)
+	Primitives = NEW(54) FragPrimitive* [NumPrimitives];
+	for (int i = 0; i < NumPrimitives; i++)
 	{
-		primitives[i] = NEW(60) FragPrimitive(file, mesh);
+		Primitives[i] = NEW(60) FragPrimitive(file, mesh);
 	}
 }
 
 FragPrimitive::FragPrimitive(GameOSFile& file, LH3DMesh* mesh)
 {
-	file.ReadSafe(TriangleCount);
-	file.ReadSafe(Indices[0]);
-	file.ReadSafe(Indices[1]);
-	Lh3dPrimitive = mesh->submeshes[Indices[0]]->primitives_[Indices[1]];
-	triangle = NEW(91) FragTriangle[TriangleCount];
-	file.ReadArray(triangle);
+	file.ReadSafe(NumTriangles);
+	file.ReadSafe(SubMesh);
+	file.ReadSafe(Primitive);
+	Material = mesh->submeshes[SubMesh]->primitives_[Primitive]->GetMaterial();
+	Triangles = NEW(91) FragTriangle[NumTriangles];
+	file.ReadArray(Triangles);
 }
 
 void FragPrimitive::WriteToFile(GameOSFile& file)
 {
-	file.WriteSafe(TriangleCount);
-	file.WriteSafe(Indices[0]);
-	file.WriteSafe(Indices[1]);
-	file.WriteArray(triangle, TriangleCount);
+	file.WriteSafe(NumTriangles);
+	file.WriteSafe(SubMesh);
+	file.WriteSafe(Primitive);
+	file.WriteArray(Triangles, NumTriangles);
 }
 
 bool FragPrimitive::GetRandomSurfacePos(LHPoint* pos, float (*rand_func)(float))
 {
-	if (TriangleCount == 0)
+	if (NumTriangles == 0)
 	{
 		return false;
 	}
-	int index = (int)rand_func((float)TriangleCount);
-	index = min(TriangleCount - 1, index);
+	int index = (int)rand_func((float)NumTriangles);
+	index = min(NumTriangles - 1, index);
 	index = max(0, index);
-	FragTriangle& triangle = this->triangle[index];
-	LHPoint&      pos0 = triangle.vertices[0].Pos;
-	LHPoint&      pos1 = triangle.vertices[1].Pos;
-	LHPoint&      pos2 = triangle.vertices[2].Pos;
+	FragTriangle& triangle = Triangles[index];
+	LHPoint&      pos0 = triangle.Vertices[0].Pos;
+	LHPoint&      pos1 = triangle.Vertices[1].Pos;
+	LHPoint&      pos2 = triangle.Vertices[2].Pos;
 	float         rand1 = rand_func(1.0f);
 	float         rand2 = rand_func(1.0f);
 	if (rand1 + rand2 > 1.0f)
@@ -90,13 +88,13 @@ bool FragPrimitive::GetRandomSurfacePos(LHPoint* pos, float (*rand_func)(float))
 
 void FragMesh::WriteToFile(GameOSFile& file)
 {
-	file.WriteSafe(count);
-	file.WriteSafe(TriangleCount);
+	file.WriteSafe(NumPrimitives);
+	file.WriteSafe(NumTriangles);
 	file.WriteSafe(Color);
 	file.WriteSafe(Specular);
-	for (int i = 0; i < count; i++)
+	for (int i = 0; i < NumPrimitives; i++)
 	{
-		primitives[i]->WriteToFile(file);
+		Primitives[i]->WriteToFile(file);
 	}
 }
 
@@ -178,7 +176,7 @@ Fragment::Fragment() : frag_mesh(NULL), TimeToLive(0), Area(0.0f), Owner(NULL) {
 Fragment::Fragment(const MapCoords& coords, FragMesh* frag_mesh, GPlayer* player)
 	: Rock(coords, &GMobileStaticInfo::Infos[MOBILE_STATIC_INFO_ROCK], NULL, player, 0.0f, 1.0f)
 {
-	TimeToLive = frag_mesh->primitives[0]->TriangleCount * FRAGMENT_TIME_TO_LIVE_PER_TRIANGLE;
+	TimeToLive = frag_mesh->Primitives[0]->NumTriangles * FRAGMENT_TIME_TO_LIVE_PER_TRIANGLE;
 	this->frag_mesh = frag_mesh;
 	Pos = coords;
 	SetScale(1.0f);

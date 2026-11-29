@@ -56,7 +56,7 @@ static_assert(sizeof(ActionToHandState) == 0x20, "ActionToHandState size is inco
 #include "Temple.h"
 #include "ToolTips.h"
 #include "Utils.h"
-#include "ViscousLiquid.h"
+#include <Lionhead/LH3DLib/development/LH3DFragMesh.h>
 #include "Workshop.h"
 
 const float ZoomTipDistance = 15.0f;

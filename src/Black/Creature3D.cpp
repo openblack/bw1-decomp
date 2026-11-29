@@ -73,7 +73,7 @@
 #include "StoragePit.h"
 #include "TownCentre.h"
 #include "Utils.h"
-#include "ViscousLiquid.h"
+#include <Lionhead/LH3DLib/development/LH3DFragMesh.h>
 #include "PileFood.h"
 #include "MobileObject.h"
 
