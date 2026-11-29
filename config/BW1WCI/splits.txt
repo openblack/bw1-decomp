@@ -4508,18 +4508,16 @@ Lionhead/LH3DLib/development/Font.cpp:
 	.bss        start:0x00F7AEC0 end:0x00F7BE4C
 
 Lionhead/LH3DLib/development/LHVideoPlayer.cpp:
-	.text       start:0x008621E0 end:0x00863510
+	.text       start:0x008621E0 end:0x008634A0
 	.data       start:0x00CAC768 end:0x00CAC800
 
-Lionhead/LH3DLib/development/Blob.cpp:
-	.text       start:0x00863510 end:0x00863FF0
+Lionhead/LH3DLib/development/LH3DHair.cpp:
+	.text       start:0x008634A0 end:0x00865D30
+	.text$x     start:0x008D32F0 end:0x008D3350 align:4
 	.rdata      start:0x00A13ED4 end:0x00A13ED8
 	.CRT$XCU    start:0x00A37618 end:0x00A37620 align:4
-	.data       start:0x00CAC800 end:0x00CAC810
-
-Lionhead/LH3DLib/development/LH3DHair.cpp:
-	.text       start:0x00863FF0 end:0x00865D30
-	.text$x     start:0x008D32F0 end:0x008D3350 align:4
+	.data       start:0x00CAC800 end:0x00CAC80F
+	.bss        start:0x00F7BE7C end:0x00F7BEA0
 
 Lionhead/LH3DLib/development/Leash.cpp:
 	.text       start:0x00865D30 end:0x00867330

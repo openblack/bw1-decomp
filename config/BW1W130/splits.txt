@@ -4672,18 +4672,16 @@ Lionhead/LH3DLib/development/Font.cpp:
 	.bss        start:0x00F77718 end:0x00F786A4
 
 Lionhead/LH3DLib/development/LHVideoPlayer.cpp:
-	.text       start:0x00849DF0 end:0x0084AD30
+	.text       start:0x00849DF0 end:0x0084ACC0
 	.data       start:0x00CBA0E8 end:0x00CBA174
 
-Lionhead/LH3DLib/development/Blob.cpp:
-	.text       start:0x0084AD30 end:0x0084B810
+Lionhead/LH3DLib/development/LH3DHair.cpp:
+	.text       start:0x0084ACC0 end:0x0084D550
+	.text$x     start:0x008AD370 end:0x008AD3D0 align:4
 	.rdata      start:0x00A2355C end:0x00A23560
 	.CRT$XCU    start:0x00A47E24 end:0x00A47E2C align:4
-	.data       start:0x00CBA174 end:0x00CBA184
-
-Lionhead/LH3DLib/development/LH3DHair.cpp:
-	.text       start:0x0084B810 end:0x0084D550
-	.text$x     start:0x008AD370 end:0x008AD3D0 align:4
+	.data       start:0x00CBA174 end:0x00CBA183
+	.bss        start:0x00F786D4 end:0x00F786F8
 
 Lionhead/LH3DLib/development/Leash.cpp:
 	.text       start:0x0084D550 end:0x0084EB50

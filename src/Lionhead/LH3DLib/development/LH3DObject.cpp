@@ -36,7 +36,7 @@
 #include "LH3DZSorter.h"               /* For LH3DZSorter */
 #include "SnowCover.h"                 /* For SnowCover */
 #include "TShadowInfo.h"               /* For TShadowInfo */
-#include "Blob.h"                      /* For caca_color_hair, caca_specular_hair */
+#include "LH3DHair.h"                  /* For caca_color_hair, caca_specular_hair */
 #include "LH3DDivers.h"                /* For g_left, g_right, TRANS_TO_ADD */
 
 // The altitude above which the snow starts to cover an object.
