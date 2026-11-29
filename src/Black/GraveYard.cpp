@@ -31,7 +31,8 @@ void Graveyard::DeleteDependancys()
 	if (GetTown() != NULL)
 	{
 		Abode* replacement = NULL;
-		if (GetTown()->graveyard == this)
+		Town*  town = GetTown();
+		if (town->graveyard.Get() == this)
 		{
 			for (replacement = GetTown()->AbodeList.Get(); replacement != NULL; replacement = replacement->next)
 			{
@@ -68,7 +69,7 @@ void Graveyard::CallVirtualFunctionsForCreation(const MapCoords& param_1)
 void Graveyard::MakeFunctional()
 {
 	Abode::MakeFunctional();
-	if (GetTown() != NULL && GetTown()->graveyard == NULL)
+	if (GetTown() != NULL && !GetTown()->graveyard.Get())
 	{
 		GetTown()->SetGraveyard(this);
 	}

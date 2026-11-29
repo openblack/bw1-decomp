@@ -149,9 +149,9 @@ public:
 	TownStats                        stats;
 	MapCoords                        AreaMin;
 	MapCoords                        AreaMax;
-	Totem*                           totem;
+	LHPTR<Totem>                     totem;
 	Creche*                          creche;
-	Graveyard*                       graveyard;
+	LHPTR<Graveyard>                 graveyard;
 	LHListHead<Workshop>             WorkshopList;
 	LHListHead<Abode>                AbodeList;
 	Town*                            next;
@@ -168,7 +168,7 @@ public:
 	GameThing*                       NearestTown;
 	LHLinkedList<Object*>            playthings;
 	LHLinkedList<Animal*>            AnimalList;
-	WorshipSite*                     worship_site;
+	LHPTR<WorshipSite>               worship_site;
 	Playtime*                        playtime;
 	LHListHead<TownArtifact>         ArtifactList;
 	LHListHead<MissionaryControl>    MissionaryList;
@@ -307,7 +307,7 @@ public:
 	// BW1W120 inlined BW1M119 010732b0
 	uint32_t GetPopulation() const { return stats.NumChildren + stats.NumAdults; }
 	// BW1W120 inlined BW1M119 015594a0
-	Totem* GetTotem() { return totem; }
+	Totem* GetTotem() { return totem.Get(); }
 	// BW1W120 inlined BW1M119 010b7e50
 	TownCentre* GetTownCentre() { return town_centre; }
 	// BW1W120 007399a0 BW1M119 015600a0
