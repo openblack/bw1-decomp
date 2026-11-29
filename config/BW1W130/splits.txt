@@ -4472,18 +4472,19 @@ Lionhead/LHLib/ver5.0/LHSelfMod.cpp:
 	.data       start:0x00CB5D4C end:0x00CB7978 align:4
 
 Lionhead/LHLib/ver5.0/TbIMEImpl.cpp:
-	.text       start:0x007F96E0 end:0x007FC050
+	.text       start:0x007F96E0 end:0x007FC010
 	.text$x     start:0x008ACD80 end:0x008ACEA0 align:16
 	.rdata      start:0x00A21CAC end:0x00A21CCC
 	.xdata$x    start:0x00A3EA08 end:0x00A3EB70 align:4
-	.CRT$XCU    start:0x00A47D50 end:0x00A47D5C align:4
+	.CRT$XCU    start:0x00A47D50 end:0x00A47D54 align:4
 	.data       start:0x00CB7978 end:0x00CB80D0 align:8
-	.bss        start:0x00F1309C end:0x00F132A0
+	.bss        start:0x00F1309C end:0x00F1329D
 
 Lionhead/LH3DLib/development/LH3DFragMesh.cpp:
-	.text       start:0x007FC050 end:0x007FDCD0
-	.text$x     start:0x008ACEA0 end:0x008ACF00 align:4
+	.text       start:0x007FC010 end:0x007FDCD0
+	.text$x     start:0x008ACEA0 end:0x008ACF00 align:16
 	.xdata$x    start:0x00A3EB70 end:0x00A3EBE8 align:4
+	.CRT$XCU    start:0x00A47D54 end:0x00A47D5C align:4
 	.data       start:0x00CB80D0 end:0x00CB80E0
 	.bss        start:0x00F132A0 end:0x00F1B2B8
 
