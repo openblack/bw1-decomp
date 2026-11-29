@@ -29,15 +29,15 @@
 #include <Lionhead/LHFile/ver3.0/LHReleasedFile.h>          /* For LHReleasedFile */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>                    /* For NEW */
 
-#include "Audio.h"            /* For GAudio */
-#include "Creature.h"         /* For Creature::Flags */
-#include "CreatureAnimInfo.h" /* For AnimInfo */
-#include "Game.h"             /* For GGame */
-#include "Global.h"           /* For GGlobal::Global */
-#include "HairGroup.h"        /* For struct HairGroup */
-#include "LiquidParticle.h"   /* For AddLiquidParticle */
-#include "Rand.h"             /* For GRand::LocalRand */
-#include "alexmfc.h"          /* For SetupBox */
+#include "Audio.h"                                       /* For GAudio */
+#include "Creature.h"                                    /* For Creature::Flags */
+#include "CreatureAnimInfo.h"                            /* For AnimInfo */
+#include "Game.h"                                        /* For GGame */
+#include "Global.h"                                      /* For GGlobal::Global */
+#include <Lionhead/LH3DLib/development/LH3DHair.h>       /* For struct HairGroup */
+#include <Lionhead/LH3DLib/development/LiquidParticle.h> /* For AddLiquidParticle */
+#include "Rand.h"                                        /* For GRand::LocalRand */
+#include "alexmfc.h"                                     /* For SetupBox */
 
 #ifdef VERSION_BW1WCI
 #include "AutoVoiceParams.h"      /* For struct AutoVoiceParams, struct VoiceKey */

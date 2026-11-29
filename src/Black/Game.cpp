@@ -11,7 +11,7 @@
 #include "FireFly.h"
 #include <Lionhead/LH3DLib/development/LH3DZSorter.h>
 #include <Lionhead/LH3DLib/development/LightSheet.h>
-#include "LiquidParticle.h"
+#include <Lionhead/LH3DLib/development/LiquidParticle.h>
 #include "MagicHand.h"
 #include "ParticleContainer.h"
 #include "PSysLightMaps.h"
