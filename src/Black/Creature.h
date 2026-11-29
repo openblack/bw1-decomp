@@ -241,10 +241,18 @@ public:
 	static bool CanLoad3D(char* name);
 	// BW1W120 004e7310 BW1M119 0126e300
 	static LH3DCreature* Load3D(char* name);
+#ifdef VERSION_BW1WCI
+	// BW1WCI 004f91e0 BW1MCI119 0128a8c0
+	static Creature* Load(char* name, const MapCoords& coords, GPlayer* player, MPFEStartGameData* data, bool tyke);
+	// BW1WCI 004f9230 BW1MCI119 0128a430
+	static Creature* LoadFullyQualified(char* path, const MapCoords& coords, GPlayer* player, MPFEStartGameData* data,
+	                                    bool tyke);
+#else
 	// BW1W120 004e7ff0 BW1M119 0126d680
 	static Creature* Load(char* name, const MapCoords& coords, GPlayer* player, MPFEStartGameData* data);
 	// BW1W120 004e8040 BW1M119 0126d200
 	static Creature* LoadFullyQualified(char* path, const MapCoords& coords, GPlayer* player, MPFEStartGameData* data);
+#endif // VERSION_BW1WCI
 	// BW1W120 004e8330 BW1M119 0126d080
 	bool32_t CheckValidation(Archive& archive);
 	// BW1W120 0047d830 BW1M119 011d6c10

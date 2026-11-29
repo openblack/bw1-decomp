@@ -553,6 +553,7 @@
 0x0063AB7B call_rel32 0x004017F9  # Object3D
 0x0063B0AB call_rel32 0x004017F9  # Object3D
 0x0063B8CB call_rel32 0x004017F9  # OnMapTrajectory
+0x0063C39B call_rel32 0x004017F9  # Packet
 0x0066CB5B call_rel32 0x004017F9  # Pot
 0x0066D0FB call_rel32 0x004017F9  # Pot
 0x0066D69B call_rel32 0x004017F9  # Pot

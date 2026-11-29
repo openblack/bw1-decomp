@@ -1976,14 +1976,15 @@ Black/Packet.cpp:
 	.text       start:0x00652330 end:0x006540D0
 	.rdata      start:0x00989548 end:0x00989554
 	.CRT$XCU    start:0x00A36C40 end:0x00A36C48 align:4
-	.data       start:0x00C6EAD4 end:0x00C6EB7E
-	.bss        start:0x00DC5754 end:0x00DC6990
+	.data       start:0x00C6EAD4 end:0x00C6EB60
+	.bss        start:0x00DC5754 end:0x00DC57E0
 
 Black/ParticleContainer.cpp:
 	.text       start:0x006540D0 end:0x006548C0
 	.rdata      start:0x00989554 end:0x00989584
 	.CRT$XCU    start:0x00A36C48 end:0x00A36C4C align:4
-	.data       start:0x00C6EB80 end:0x00C6EBDC
+	.data       start:0x00C6EB60 end:0x00C6EBDC
+	.bss        start:0x00DC57E0 end:0x00DC6990
 
 Black/PBall.cpp:
 	.text       start:0x006548C0 end:0x00654BF0

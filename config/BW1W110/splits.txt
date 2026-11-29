@@ -1944,14 +1944,16 @@ Black/OOSDebug.cpp:
 Black/Packet.cpp:
 	.text       start:0x00633390 end:0x00634FA0
 	.rdata      start:0x009212A8 end:0x009212B4
-	.data       start:0x00BED0EC end:0x00BED196
-	.bss        start:0x00D330B4 end:0x00D342F0
+	.CRT$XCU    start:0x009B6BF4 end:0x009B6BFC align:4
+	.data       start:0x00BED0EC end:0x00BED178
+	.bss        start:0x00D330B4 end:0x00D33140
 
 Black/ParticleContainer.cpp:
 	.text       start:0x00634FA0 end:0x00635790
 	.rdata      start:0x009212B4 end:0x009212E4
 	.CRT$XCU    start:0x009B6BFC end:0x009B6C00 align:4
-	.data       start:0x00BED198 end:0x00BED1F4
+	.data       start:0x00BED178 end:0x00BED1F4
+	.bss        start:0x00D33140 end:0x00D342F0
 
 Black/PBall.cpp:
 	.text       start:0x00635790 end:0x00635A90

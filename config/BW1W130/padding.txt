@@ -2080,6 +2080,10 @@
 0x0063F635 jmp_run 0x0063F5CB  # OnMapTrajectory
 0x0063F6A3 copy_run 0x0063F633  # OnMapTrajectory
 0x0063F892 jmp_run 0x0063F6A3  # OnMapTrajectory
+0x00640C5B jmp_run 0x00640C0A  # Packet
+0x00640C85 copy_run 0x00640C5B  # Packet
+0x00640CD9 jmp_run 0x00640C83  # Packet
+0x00642886 copy_run 0x00640CD9  # Packet
 0x00671433 jmp_run 0x006713D3  # Pot
 0x0067145B jmp_run 0x00671433  # Pot
 0x00671487 copy_run 0x0067145B  # Pot

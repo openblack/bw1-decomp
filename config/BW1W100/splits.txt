@@ -1849,13 +1849,15 @@ Black/OOSDebug.cpp:
 Black/Packet.cpp:
 	.text       start:0x005EDAD0 end:0x005EF6C0
 	.rdata      start:0x0086EBA8 end:0x0086EBB4
-	.data       start:0x00B21CF0 end:0x00B21D98
-	.bss        start:0x00C65184 end:0x00C663C0
+	.CRT$XCU    start:0x008F6BAC end:0x008F6BB4 align:4
+	.data       start:0x00B21CF0 end:0x00B21D78
+	.bss        start:0x00C65184 end:0x00C65210
 
 Black/ParticleContainer.cpp:
 	.text       start:0x005EF6C0 end:0x005EFE90
 	.rdata      start:0x0086EBB4 end:0x0086EBE4
-	.data       start:0x00B21D98 end:0x00B21DDC
+	.data       start:0x00B21D78 end:0x00B21DDC
+	.bss        start:0x00C65210 end:0x00C663C0
 
 Black/PBall.cpp:
 	.text       start:0x005EFE90 end:0x005EFF50
