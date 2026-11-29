@@ -4547,7 +4547,7 @@ Lionhead/LHLib/ver5.0/LHSelfMod.cpp:
 
 Lionhead/LHLib/ver5.0/TbIMEImpl.cpp:
 	.text       start:0x007F4570 end:0x007F6EE0
-	.text$x     start:0x008A7C00 end:0x008A7D20 align:4
+	.text$x     start:0x008A7C00 end:0x008A7D20 align:16
 	.rdata      start:0x009A22BC end:0x009A22DC
 	.xdata$x    start:0x009BE788 end:0x009BE8F0 align:4
 	.CRT$XCU    start:0x009C7D0C end:0x009C7D18 align:4
@@ -4733,8 +4733,8 @@ Lionhead/LH3DLib/development/LH3DVideo.cpp:
 
 Lionhead/LH3DLib/development/LH3DMem.cpp:
 	.text       start:0x00842CE0 end:0x00842E40
-	.data       start:0x00C39114 end:0x00C39164
-	.bss        start:0x00EF6540 end:0x00EF6554 align:8
+	.data       start:0x00C39114 end:0x00C39162
+	.bss        start:0x00EF653C end:0x00EF6554
 
 Lionhead/LH3DLib/development/LH3DWay.cpp:
 	.text       start:0x00842E40 end:0x00844620
@@ -4744,15 +4744,18 @@ Lionhead/LH3DLib/development/LH3DWay.cpp:
 
 Lionhead/LH3DLib/development/Font.cpp:
 	.text       start:0x00844620 end:0x00844C60
-	.text$x     start:0x008A81D0 end:0x008A81F0 align:4
-	.data       start:0x00C39164 end:0x00C391B0
+	.text$x     start:0x008A81D0 end:0x008A81E5 align:4
+	.xdata$x    start:0x009BEE98 end:0x009BEEC0 align:4
+	.data       start:0x00C39164 end:0x00C391A9
+	.bss        start:0x00EF6560 end:0x00EF74EC
 
 Lionhead/LH3DLib/development/LHVideoPlayer.cpp:
-	.text       start:0x00844C60 end:0x00845BA0
+	.text       start:0x00844C60 end:0x00845B30
 	.data       start:0x00C391B0 end:0x00C3923C
+	.bss        start:0x00EF74F0 end:0x00EF751C
 
 Lionhead/LH3DLib/development/Blob.cpp:
-	.text       start:0x00845BA0 end:0x00846680
+	.text       start:0x00845B30 end:0x00846680
 	.rdata      start:0x009A3B74 end:0x009A3B78
 	.CRT$XCU    start:0x009C7DE0 end:0x009C7DE8 align:4
 	.data       start:0x00C3923C end:0x00C3924C

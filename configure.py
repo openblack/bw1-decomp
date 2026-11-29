@@ -319,6 +319,14 @@ if config.version == "BW1W100":
         "__imp_?LHSampleSet3DPosition@LH_AudioSystem@@QAEPAULH_SampleInfo@@PAVLH_AudioBank@@KKMMMH@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_import}=__imp__ExitProcess@4")
+    # LHVideoPlayer::InitAudio has no callers in 1.00; /OPT:REF dropped it and the Bink
+    # and LHAudio imports only it calls.
+    for _dead_import in [
+        "__imp__BinkSetSoundSystem@8",
+        "__imp__BinkOpenDirectSound@4",
+        "__imp_?LHWaveGetQMixerDirectSoundObject@LH_AudioSystem@@QAEPAXXZ",
+    ]:
+        config.base_ldflags.append(f"/alternatename:{_dead_import}=__imp__ExitProcess@4")
     # UniverseRoom's destructor has no callers in 1.00; /OPT:REF dropped it and
     # PictureRoomBase's, which only it calls.
     config.base_ldflags.append("/alternatename:??1PictureRoomBase@@QAE@XZ=_abort")
@@ -339,6 +347,15 @@ if config.version == "BW1W100":
     for _dead_function in [
         "?Box16@LHDraw@@QAE?AW4LH_RETURN@@JJJJVLHPixel16@@K@Z",
         "?Box24@LHDraw@@QAE?AW4LH_RETURN@@JJJJULHColor@@K@Z",
+    ]:
+        config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    # TbIME's Composition_SetMaxLength, CandidateList_SelectCandidate and
+    # GetIMEDescription have no callers in 1.00; /OPT:REF dropped them and the
+    # TbIMEImpl members only they call.
+    for _dead_function in [
+        "?Composition_SetMaxLength@TbIMEImpl@slim@@QAEXI@Z",
+        "?CandidateList_SelectCandidate@TbIMEImpl@slim@@QAEXI@Z",
+        "?GetIMEDescription@TbIMEImpl@slim@@QBEPAGXZ",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
     # Network's UpdateLANPlayerList has no callers in any version; /OPT:REF dropped
@@ -1683,7 +1700,7 @@ config.libs = [
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHSelfMod.cpp", progress_category="sdk"),
             Object(Matching, "Lionhead/LHLib/ver5.0/LHConvert.cpp", progress_category="sdk"),
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHSprite.cpp", progress_category="sdk"),
-            Object(NonMatching, "Lionhead/LHLib/ver5.0/TbIME.cpp", progress_category="sdk", extra_cflags=["/GX"]),
+            Object(Matching, "Lionhead/LHLib/ver5.0/TbIME.cpp", progress_category="sdk", extra_cflags=["/GX"]),
             Object(NonMatching, "Lionhead/LHLib/ver5.0/TbIMEImpl.cpp", progress_category="sdk", extra_cflags=["/GX"]),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DFragMesh.cpp", extra_cflags=["/GX"]),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DSmoke.cpp", extra_cflags=["/GX"]),
@@ -1713,10 +1730,10 @@ config.libs = [
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DMath.cpp"),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DMenu.cpp", extra_cflags=["/GR-"], pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DVideo.cpp", pch=True),
-            LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DMem.cpp"),
+            LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DMem.cpp"),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DWay.cpp"),
-            LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/Font.cpp"),
-            LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LHVideoPlayer.cpp"),
+            LH3DLibObject(Matching, "Lionhead/LH3DLib/development/Font.cpp", extra_cflags=["/GX"]),
+            LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LHVideoPlayer.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/Blob.cpp"),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DHair.cpp"),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/Leash.cpp"),

@@ -4309,7 +4309,7 @@ Lionhead/LHLib/ver5.0/TbIME.cpp:
 
 Lionhead/LHLib/ver5.0/TbIMEImpl.cpp:
 	.text       start:0x008111E0 end:0x00813B50
-	.text$x     start:0x008D2D00 end:0x008D2E20 align:4
+	.text$x     start:0x008D2D00 end:0x008D2E20 align:16
 	.rdata      start:0x00A12600 end:0x00A12620
 	.xdata$x    start:0x00A2F240 end:0x00A2F3A8 align:4
 	.CRT$XCU    start:0x00A37544 end:0x00A37550 align:4
@@ -4384,8 +4384,13 @@ Lionhead/LH3DLib/development/LH3DDivers.cpp:
 	.rdata      start:0x00A13A68 end:0x00A13CE0
 	.xdata$x    start:0x00A2F6A0 end:0x00A2F7B8 align:4
 	.CRT$XCU    start:0x00A375A0 end:0x00A375E4 align:4
-	.data       start:0x00CAB6D0 end:0x00CABCC0
+	.data       start:0x00CAB6D0 end:0x00CABC6C
 	.bss        start:0x00F2E830 end:0x00F3E420 align:8
+
+Lionhead/LH3DLib/development/LH3DMem.cpp:
+	.text       start:0x008482F0 end:0x00848450
+	.data       start:0x00CABC6C end:0x00CABCBA
+	.bss        start:0x00F3E420 end:0x00F3E438
 
 Lionhead/LH3DLib/development/LH3DRender.cpp:
 	.text       start:0x00848450 end:0x0084D470
@@ -4497,15 +4502,18 @@ Lionhead/LH3DLib/development/LH3DWay.cpp:
 
 Lionhead/LH3DLib/development/Font.cpp:
 	.text       start:0x00861BA0 end:0x008621E0
-	.text$x     start:0x008D32D0 end:0x008D32F0 align:4
-	.data       start:0x00CAC720 end:0x00CAC768
+	.text$x     start:0x008D32D0 end:0x008D32E5 align:4
+	.xdata$x    start:0x00A2F950 end:0x00A2F978 align:4
+	.data       start:0x00CAC720 end:0x00CAC765
+	.bss        start:0x00F7AEC0 end:0x00F7BE4C
 
 Lionhead/LH3DLib/development/LHVideoPlayer.cpp:
-	.text       start:0x008621E0 end:0x00863510
-	.data       start:0x00CAC768 end:0x00CAC800
+	.text       start:0x008621E0 end:0x008634A0
+	.data       start:0x00CAC768 end:0x00CAC7FD
+	.bss        start:0x00F7BE50 end:0x00F7BE7C
 
 Lionhead/LH3DLib/development/Blob.cpp:
-	.text       start:0x00863510 end:0x00863FF0
+	.text       start:0x008634A0 end:0x00863FF0
 	.rdata      start:0x00A13ED4 end:0x00A13ED8
 	.CRT$XCU    start:0x00A37618 end:0x00A37620 align:4
 	.data       start:0x00CAC800 end:0x00CAC810
