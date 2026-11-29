@@ -28,7 +28,7 @@ static uint32_t UnusedStatic;
 #include "InterfaceStatus.h"
 #include "JCMisc.h"
 #include "Landscape.h"
-#include "LiquidParticle.h"
+#include <Lionhead/LH3DLib/development/LiquidParticle.h>
 #include "Map.h"
 #ifdef VERSION_BW1WCI
 #include "MobileStaticInfo.h"

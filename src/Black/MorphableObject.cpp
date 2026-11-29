@@ -28,7 +28,6 @@
 #include "Creature3D.h"       /* For LH3DCreature */
 #include "CreatureAnimInfo.h" /* For AnimInfo */
 #include "FrontEnd.h"         /* For FrontEnd::SetCursorOn */
-#include "HairGroup.h"        /* For struct HairGroup */
 
 inline uint32_t LHFile::GetSegmentPosition()
 {
@@ -117,9 +116,9 @@ Morphable::~Morphable()
 		HairGroup* hairGroup = HairGroups[group];
 		if (hairGroup != NULL)
 		{
-			if (hairGroup->hairs != NULL)
+			if (hairGroup->Hairs != NULL)
 			{
-				delete[] hairGroup->hairs;
+				delete[] hairGroup->Hairs;
 			}
 			delete hairGroup;
 		}
@@ -197,9 +196,9 @@ void Morphable::RemoveHairGroup(int group)
 	HairGroup* hairGroup = HairGroups[group];
 	if (hairGroup != NULL)
 	{
-		if (hairGroup->hairs != NULL)
+		if (hairGroup->Hairs != NULL)
 		{
-			delete[] hairGroup->hairs;
+			delete[] hairGroup->Hairs;
 		}
 		delete hairGroup;
 	}

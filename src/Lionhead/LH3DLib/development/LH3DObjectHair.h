@@ -12,16 +12,16 @@ struct LH3DMesh;
 struct LH3DObjectHair
 {
 	long        HairCount; /* 0x0 */
-	HairGroup** hairs;
+	HairGroup** Hairs;
 
 	// Non-virtual methods
 
 	// BW1W120 00848340 BW1M119 0104db10 (LHCombined Release)
-	void Init(long param_2, HairGroup** param_3);
+	void Init(long count, HairGroup** hairs);
 	// BW1W120 00848390 BW1M119 0103e910 (LHCombined Release)
 	void Draw() const;
 	// BW1W120 00848350 BW1M119 01146950 (LHCombined Release)
-	void Update(LH3DMesh* mesh, float, float, LH3DMaterial* material);
+	void Update(LH3DMesh* mesh, float time, float scale, LH3DMaterial* material);
 };
 
 #endif /* BW1_DECOMP_LH3D_OBJECT_HAIR_INCLUDED_H */
