@@ -4,7 +4,9 @@
 
 #include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys */
 
+#ifndef VERSION_BW1WCI
 LHColor video_colour;
+#endif
 
 long LH3DVideo::screen_height;
 long LH3DVideo::screen_width;

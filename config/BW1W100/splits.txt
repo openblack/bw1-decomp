@@ -4608,7 +4608,7 @@ Lionhead/LH3DLib/development/LH3DWay.cpp:
 	.text       start:0x0079A440 end:0x0079B040
 	.rdata      start:0x008D98F0 end:0x008D98F4
 	.CRT$XCU    start:0x008F74FC end:0x008F7500 align:4
-	.bss        start:0x00E153B4 end:0x00E153B8
+	.bss        start:0x00E153B4 end:0x00E153BC
 
 Lionhead/LH3DLib/development/Font.cpp:
 	.text       start:0x0079B040 end:0x0079B5C0
