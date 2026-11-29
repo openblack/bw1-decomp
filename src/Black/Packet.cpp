@@ -654,7 +654,11 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		}
 		else
 		{
+#if defined(VERSION_BW1WCI)
+			creature = Creature::Load(name, MapCoords(CellX, CellZ), player, player->StartGameData, false);
+#else
 			creature = Creature::Load(name, MapCoords(CellX, CellZ), player, player->StartGameData);
+#endif
 		}
 		if (creature != NULL)
 		{

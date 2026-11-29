@@ -3,6 +3,8 @@
 
 #include "LandAlignement.h"
 
+GGameInfo GGameInfo::Info;
+
 #ifdef VERSION_BW1WCI
 const float GGameInfo::DefaultVisualTimeCycle[3] = {1700.0f, 0.083f, 0.07f};
 #endif

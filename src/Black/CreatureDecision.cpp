@@ -39,7 +39,7 @@ void CreatureMental::ConsiderActivitiesWhichDontRequireAnObject(CreaturePlan& pl
 			continue;
 		}
 		if (desire == CREATURE_DESIRE_TO_IDLE_AROUND_WITH_PLAYER &&
-		    (creature.Get()->GetPlayer() == NULL || creature.Get()->GetPlayer()->type == PLAYER_TYPE_0))
+		    (creature.Get()->GetPlayer() == NULL || creature.Get()->GetPlayer()->type == PLAYER_TYPE_INACTIVE))
 		{
 			continue;
 		}

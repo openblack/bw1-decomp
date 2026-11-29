@@ -92,7 +92,7 @@ void SetTurnOffMouseMove(bool turn_off);
 // BW1W120 0054d610 BW1M119 01017530
 void SetFPU();
 // BW1W120 00555530 BW1M119 0135d010
-void DoCitadelMultiplayer();
+bool DoCitadelMultiplayer();
 // BW1W120 007dedd0
 void LHClearFPUExceptions(unsigned int mask);
 

@@ -63,6 +63,7 @@ struct GInterfaceLimits
 class GInterface : public GameThingWithPos
 {
 public:
+	static void ReleaseStatics();
 	// BW1W120 005d05f0 BW1M119 01360150
 	void                   Validate();
 	GInterfaceLimits       Limits;

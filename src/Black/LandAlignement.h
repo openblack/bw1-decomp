@@ -21,7 +21,8 @@ public:
 	// BW1W120 005e1d10 BW1M119 0137f5a0
 	static void Open(unsigned long seed);
 	// BW1W120 005e1db0 BW1M119 0137f490
-	static void Close();
+	static void           Close();
+	static void __stdcall ForceTime(float time);
 	// BW1W120 005e2160 BW1M119 01085eb0
 	static void DrawSky();
 	// BW1W120 005e1fe0 BW1M119 01085950

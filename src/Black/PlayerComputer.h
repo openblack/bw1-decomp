@@ -98,19 +98,19 @@ public:
 	LHListHead<GComputerLookAndLearn> LookAndLearn;
 	LHListHead<GComputerPlayerQueue>  Queue;
 	float                             HandSpeed; /* 0x58 */
-	uint8_t                           field_0x5c[0xb8];
-	uint32_t                          ImpressiveMagicNeed;    /* 0x114 */
-	uint32_t                          CompassionateMagicNeed; /* 0x118 */
-	uint32_t                          AggressiveMagicNeed;    /* 0x11c */
-	uint8_t                           field_0x120[0x98];
-	bool32_t                          Active;
 #ifdef VERSION_BW1WCI
-	uint8_t field_0x1bc[0x1c];
+	uint8_t field_0x5c[0xc0];
 #else
-	uint8_t field_0x1bc[0x14];
+	uint8_t field_0x5c[0xb8];
 #endif
-	int8_t  CreatureSizeMode;
-	uint8_t field_0x1d1[0x2b];
+	uint32_t ImpressiveMagicNeed;    /* 0x114 */
+	uint32_t CompassionateMagicNeed; /* 0x118 */
+	uint32_t AggressiveMagicNeed;    /* 0x11c */
+	uint8_t  field_0x120[0x98];
+	bool32_t Active;
+	uint8_t  field_0x1bc[0x14];
+	int8_t   CreatureSizeMode;
+	uint8_t  field_0x1d1[0x2b];
 
 	// BW1W120 00656d40 BW1M119 014b0ad0
 	GComputerPlayer(GPlayer* player, float param_2, float param_3, unsigned long param_4);

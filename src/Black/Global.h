@@ -37,7 +37,18 @@ struct GGlobal
 	Prss*    Editor; // Active editor interface; concrete subtype unrecovered.
 	uint8_t  field_0x2d2e8[0xc];
 	char     CurrentDirectory[0x100]; /* 0x2d2f4 */
-	uint8_t  field_0x2d3f4[0x10c];
+#if defined(VERSION_BW1WCI)
+	uint8_t field_0x2d3f4[0x10c];
+#else
+	struct PlayerTextMessage
+	{
+		long Player;
+		long TimeRemaining;
+		char Text[0x100];
+	};
+
+	PlayerTextMessage PlayerTextMessages[5];
+#endif
 
 	// Non-virtual methods
 

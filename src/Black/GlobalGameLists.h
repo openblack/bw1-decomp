@@ -141,7 +141,11 @@ public:
 	// Override methods
 
 	// BW1W120 0054b970 BW1M119 010d5300
+#ifdef VERSION_BW1W100
+	virtual ~GlobalGameLists() { DeleteAll(); }
+#else
 	virtual ~GlobalGameLists();
+#endif
 	// BW1W120 005914d0 BW1M119 0133e730
 	virtual void Dump();
 

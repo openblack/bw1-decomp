@@ -34,6 +34,7 @@ public:
 
 	// BW1W120 007923a0 BW1M119 014d4ca0
 	static bool32_t CreateSaveGameFiles(char* path);
+	static void     FindTextureFilenameTemporaryWithPath(char* filename);
 
 	// Constructors
 

@@ -259,7 +259,7 @@ void GPlayer::Uninit()
 void GPlayer::SetToZero()
 {
 	int i;
-	type = PLAYER_TYPE_0;
+	type = PLAYER_TYPE_INACTIVE;
 	player_number = 0;
 	StartGameData = NULL;
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
@@ -289,7 +289,7 @@ void GPlayer::SetToZero()
 	game_stats = NULL;
 	CheatOn = 0;
 	AllMagicEnabled = FALSE;
-	CheatField930 = 0;
+	ShowCheatIndicator = false;
 	InfiniteInfluence = 0;
 	for (i = 0; i < MAX_PLAYER_INTERFACES; i++)
 	{
@@ -318,7 +318,7 @@ void GPlayer::Process()
 	{
 		if (GGame::g_game->MyPlayer() == this)
 		{
-			GGame::g_game->field_0x205a14 = 1;
+			GGame::g_game->LocalPlayerHadCitadel = true;
 		}
 		citadel->Process();
 	}
@@ -813,13 +813,13 @@ void GPlayer::Cheat(unsigned long level)
 			CheatOn = 0;
 			InfiniteInfluence = 0;
 			AllMagicEnabled = FALSE;
-			CheatField930 = 0;
+			ShowCheatIndicator = false;
 		}
 		else
 		{
 			CheatOn = 1;
 			AllMagicEnabled = TRUE;
-			CheatField930 = 1;
+			ShowCheatIndicator = true;
 			GetTempFirstInterfaceStatus()->GetInterface()->Cheat();
 			if (citadel.Get() != NULL)
 			{
@@ -831,7 +831,7 @@ void GPlayer::Cheat(unsigned long level)
 		CheatOn = 1;
 		InfiniteInfluence = 1;
 		AllMagicEnabled = TRUE;
-		CheatField930 = 1;
+		ShowCheatIndicator = true;
 		GetTempFirstInterfaceStatus()->GetInterface()->Cheat();
 		if (citadel.Get() != NULL)
 		{
@@ -2003,7 +2003,7 @@ bool32_t GPlayer::Save(GameOSFile& file)
 		WRITE_IT(file, CheatOn);
 		WRITE_IT(file, WindResistance);
 		WRITE_IT(file, AllMagicEnabled);
-		WRITE_IT(file, CheatField930);
+		WRITE_IT(file, ShowCheatIndicator);
 		file.WriteIt(InfiniteInfluence);
 		file.WritePtr(ComputerPlayer);
 		file.WriteIt(TotalPopulation);
@@ -2042,7 +2042,7 @@ bool32_t GPlayer::Load(GameOSFile& file)
 		file.ReadIt(CheatOn);
 		file.ReadIt(WindResistance);
 		file.ReadIt(AllMagicEnabled);
-		file.ReadIt(CheatField930);
+		file.ReadIt(ShowCheatIndicator);
 		file.ReadIt(InfiniteInfluence);
 		file.ReadPtr((GameThing**)&ComputerPlayer);
 		file.ReadIt(TotalPopulation);

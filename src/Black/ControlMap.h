@@ -20,6 +20,9 @@ struct ControlMap
 	static LHCoord MouseDelta;
 	// BW1W120 inlined BW1M119 011ac280
 	static LHCoord DeltaPos() { return MouseDelta; }
+#ifdef VERSION_BW1W130
+	static void UpdateMouseDelta();
+#endif
 	// BW1W120 00c5e8d8
 	static int     MouseWheelDelta;
 	BindableAction BindableActions[_BINDABLE_ACTION_SIZE];      /* 0x0 */

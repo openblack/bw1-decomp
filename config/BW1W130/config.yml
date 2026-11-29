@@ -1225,11 +1225,31 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@GSingleMapFixedInfo@@2PAV1@A'
     addend: 0x410
+# GGlobal shutdown uses the GDebug member at offset 4.
+  - source: 0x0054DA11
+    type: x86_abs32
+    target: '?Global@GGlobal@@2U1@A'
+    addend: 4
+# CheckSquareFunction starts one row before LandAvoid.
+  - source: 0x0054E355
+    type: x86_abs32
+    target: '?LandAvoid@@3PAY0CAA@EA'
+    addend: -0x200
+# GWater::InitialiseCircles compares against its circle array end at the Growth offset.
+  - source: 0x0054ED6F
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE018
 # CMP EDX compares against PacketTimeHistory's one-past-end, not the next array.
   - source: 0x0055014E
     type: x86_abs32
     target: '?PacketTimeHistory@GGame@@2PAHA'
     addend: 0x28
+# water_drop_cb compares against the circle flags one past the array.
+  - source: 0x00552253
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE00C
 # HelpDude::ApplyLipSync's switch jump table follows a cmp/fstp/ja sequence that dtk does not trace, so neither
 # the table nor the case block it alone reaches (0x005BCF33) gets relocations.
   - source: 0x005C0668
@@ -2145,6 +2165,34 @@ add_relocations:
   - source: 0x008AB711
     type: x86_abs32
     target: '$T104023'
+# Game vtable destructor slots use the compiler's verified weak aliases.
+  - source: 0x008E463C
+    type: x86_abs32
+    target: '??_EGGame@@UAEPAXI@Z'
+  - source: 0x008E473C
+    type: x86_abs32
+    target: '??_EGPlayerInfo@@UAEPAXI@Z'
+  - source: 0x008E476C
+    type: x86_abs32
+    target: '??_EGlobalGameLists@@UAEPAXI@Z'
+  - source: 0x008E478C
+    type: x86_abs32
+    target: '??_EGKeyBuffer@@UAEPAXI@Z'
+  - source: 0x008E47AC
+    type: x86_abs32
+    target: '??_EGSoundMap@@UAEPAXI@Z'
+  - source: 0x008E47CC
+    type: x86_abs32
+    target: '??_EGestureSystemDataList@@UAEPAXI@Z'
+  - source: 0x008E480C
+    type: x86_abs32
+    target: '??_EGestureSystem@@UAEPAXI@Z'
+  - source: 0x008E482C
+    type: x86_abs32
+    target: '??_EGTerrainMap@@UAEPAXI@Z'
+  - source: 0x008E484C
+    type: x86_abs32
+    target: '??_ETerrainMapTypeInfo@@UAEPAXI@Z'
 # WorshipSpellIcon vtable entries.
   - source: 0x00A1D26C
     type: x86_abs32

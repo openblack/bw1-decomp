@@ -18,18 +18,13 @@ public:
 	uint32_t GameTurn;
 	uint32_t RealGameTurn;
 #if defined(VERSION_BW1W130)
-	uint32_t field_0x18;
-	uint32_t field_0x1c;
+	uint32_t SessionGloveGameTurns;
+	uint32_t SessionGameTurns;
 #endif
 	uint32_t NumCreatedObjects;
 	uint32_t FrameCount;
 	float    InteractDesire;
 	uint32_t WorldPopulation;
-
-	// Override methods
-
-	// BW1W120 00510610 BW1M119 01419130
-	virtual ~GData() {}
 
 	// Constructors
 

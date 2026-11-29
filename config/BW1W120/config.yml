@@ -690,11 +690,31 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@GSingleMapFixedInfo@@2PAV1@A'
     addend: 0x410
+# GGlobal shutdown uses the GDebug member at offset 4.
+  - source: 0x0054A701
+    type: x86_abs32
+    target: '?Global@GGlobal@@2U1@A'
+    addend: 4
+# CheckSquareFunction starts one row before LandAvoid.
+  - source: 0x0054B045
+    type: x86_abs32
+    target: '?LandAvoid@@3PAY0CAA@EA'
+    addend: -0x200
+# GWater::InitialiseCircles compares against its circle array end at the Growth offset.
+  - source: 0x0054BA5F
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE018
 # CMP EDX compares against PacketTimeHistory's one-past-end, not the next array.
   - source: 0x0054CE1E
     type: x86_abs32
     target: '?PacketTimeHistory@GGame@@2PAHA'
     addend: 0x28
+# water_drop_cb compares against the circle flags one past the array.
+  - source: 0x0054EEB3
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE00C
 # GJBaseUtils.cpp's std::string::_Copy: the catch funclet's continuation address and the catch handler entry in its
 # .xdata$x handler table point inside the function (dtk leaves both unrelocated).
   - source: 0x0057F80B
@@ -1872,6 +1892,37 @@ add_relocations:
   - source: 0x008A6591
     type: x86_abs32
     target: '$T104020'
+# Game vtable destructor slots use the compiler's verified weak aliases.
+  - source: 0x008DF634
+    type: x86_abs32
+    target: '??_EGGame@@UAEPAXI@Z'
+  - source: 0x008DF734
+    type: x86_abs32
+    target: '??_EGPlayerInfo@@UAEPAXI@Z'
+  - source: 0x008DF764
+    type: x86_abs32
+    target: '??_EGlobalGameLists@@UAEPAXI@Z'
+  - source: 0x008DF784
+    type: x86_abs32
+    target: '??_EGKeyBuffer@@UAEPAXI@Z'
+  - source: 0x008DF7A4
+    type: x86_abs32
+    target: '??_EGSoundMap@@UAEPAXI@Z'
+  - source: 0x008DF7C4
+    type: x86_abs32
+    target: '??_EGestureSystemDataList@@UAEPAXI@Z'
+  - source: 0x008DF804
+    type: x86_abs32
+    target: '??_EGestureSystem@@UAEPAXI@Z'
+  - source: 0x008DF824
+    type: x86_abs32
+    target: '??_EGTerrainMap@@UAEPAXI@Z'
+  - source: 0x008DF844
+    type: x86_abs32
+    target: '??_ETerrainMapTypeInfo@@UAEPAXI@Z'
+  - source: 0x008DF874
+    type: x86_abs32
+    target: '??_ETerrainMapInfo@@UAEPAXI@Z'
 # WorshipSpellIcon vtable entries.
   - source: 0x0099D87C
     type: x86_abs32

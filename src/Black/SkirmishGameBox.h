@@ -4,10 +4,9 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t */
 #include <stdlib.h> /* For _MAX_PATH */
-#include <string>   /* For std::wstring */
-#include <vector>   /* For std::vector */
-
+#if !defined(_MSC_VER) || _MSC_VER != 1200
 #include <string> /* For std::wstring */
+#endif
 #include <vector> /* For std::vector */
 
 #include "DialogBoxBase.h" /* For struct DialogBoxBase */

@@ -12,7 +12,6 @@ class GGameInfo : public Base
 public:
 	// BW1W120 008df8e4
 	static const float DefaultVisualTimeCycle[3];
-	// TODO: Original singleton name is unrecovered. Storage is emitted in Game.
 	// BW1W120 00d019f8
 	static GGameInfo Info;
 	uint8_t          field_0x8;

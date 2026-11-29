@@ -12,7 +12,7 @@
 
 enum PLAYER_TYPE
 {
-	PLAYER_TYPE_0 = 0x0,
+	PLAYER_TYPE_INACTIVE = 0x0,
 	// Descriptive enumerator names; values established by InitReal/ToggleComputerPlayer/SetupPlayers.
 	PLAYER_TYPE_HUMAN = 0x1,
 	PLAYER_TYPE_COMPUTER = 0x2,

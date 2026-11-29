@@ -46,7 +46,7 @@ struct LH3DAnim;
 
 struct LH3DAnimSound
 {
-	uint32_t       field_0x0;
+	uint32_t       EventType;
 	long           Frame;
 	long           Sound;
 	int            Variation;

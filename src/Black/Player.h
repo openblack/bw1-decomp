@@ -91,13 +91,12 @@ public:
 	int                         ScoreHistoryIndex;
 	float                       Score;
 #endif
-	PLAYER_TYPE   type;
-	char16_t      name[0x20];
-	unsigned long UserId;
-	bool32_t      CheatOn;
-	bool32_t      AllMagicEnabled;
-	// No reader found in either the BW1W120 or the BW1M119 GPlayer code.
-	uint32_t                  CheatField930;
+	PLAYER_TYPE               type;
+	char16_t                  name[0x20];
+	unsigned long             UserId;
+	bool32_t                  CheatOn;
+	bool32_t                  AllMagicEnabled;
+	uint32_t                  ShowCheatIndicator;
 	int                       InfiniteInfluence;
 	bool32_t                  HasLost;
 	int                       field_0x93c;

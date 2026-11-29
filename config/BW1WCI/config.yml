@@ -62,6 +62,18 @@ block_relocations:
   - source: 0x0051DFC6
 # SetupOnlineLandscapes::ControlCallback's map-list colour 0xff0000 reads as an address inside NewCols.
   - source: 0x0055DAA7
+# The tutorial request compares the two startup mode immediates.
+  - source: 0x005614AD
+  - source: 0x005614C2
+  - source: 0x00566CA7
+  - source: 0x00566CAF
+  - source: 0x00566CD3
+  - source: 0x00566D0B
+  - source: 0x00566D29
+  - source: 0x00566D73
+  - source: 0x00566D78
+  - source: 0x00566DC1
+  - source: 0x00566DFB
 # GatheringInterface: player colour 0xafefff and special user IDs 9999998..10000015 are immediates.
   - source: 0x00588C79
   - source: 0x00588C81
@@ -616,11 +628,34 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@GSingleMapFixedInfo@@2PAV1@A'
     addend: 0x420
+# GGlobal shutdown uses the GDebug member at offset 4.
+  - source: 0x0055F531
+    type: x86_abs32
+    target: '?Global@GGlobal@@2U1@A'
+    addend: 4
+# CheckSquareFunction starts one row before LandAvoid.
+  - source: 0x0055FA05
+    type: x86_abs32
+    target: '?LandAvoid@@3PAY0CAA@EA'
+    addend: -0x200
 # CMP EDX compares against PacketTimeHistory's one-past-end, not the next array.
   - source: 0x005616CE
     type: x86_abs32
     target: '?PacketTimeHistory@GGame@@2PAHA'
     addend: 0x28
+# water_drop_cb compares against the circle flags one past the array.
+  - source: 0x005634D3
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE00C
+  - source: 0x00563AFE
+    type: x86_abs32
+    target: '?InternetAvailable@GGame@@2_NA'
+    addend: 0
+  - source: 0x00563B04
+    type: x86_abs32
+    target: '?Init@GGame@@QAEHXZ'
+    addend: 0x69
 # HelpDude::ApplyLipSync's switch jump table follows a cmp/fstp/ja sequence that dtk does not trace, so neither
 # the table nor the case block it alone reaches (0x005BCF33) gets relocations.
   - source: 0x005D2598
@@ -1693,6 +1728,25 @@ add_relocations:
   - source: 0x008D1621
     type: x86_abs32
     target: '$T104249'
+# Game vtable destructor slots use the compiler's verified weak aliases.
+  - source: 0x0090F9A4
+    type: x86_abs32
+    target: '??_EGestureSystem@@UAEPAXI@Z'
+  - source: 0x0090F9E4
+    type: x86_abs32
+    target: '??_EGestureSystemDataList@@UAEPAXI@Z'
+  - source: 0x0090FA04
+    type: x86_abs32
+    target: '??_EGSoundMap@@UAEPAXI@Z'
+  - source: 0x0090FB34
+    type: x86_abs32
+    target: '??_EGKeyBuffer@@UAEPAXI@Z'
+  - source: 0x0090FB54
+    type: x86_abs32
+    target: '??_EGPlayerInfo@@UAEPAXI@Z'
+  - source: 0x0090FB84
+    type: x86_abs32
+    target: '??_EGTerrainMap@@UAEPAXI@Z'
 # WorshipSpellIcon vtable entries.
   - source: 0x00A0D310
     type: x86_abs32
