@@ -15,6 +15,12 @@ refers to it, and the thunks and guards a paired label refers to, in order. A fu
 static's guard (_?$S<n>@<scope>) pairs with the target's guard of the same function and block.
 A label that does not pair keeps its number.
 
+EH funclets ($L<n>) and the tables they use ($T<n>) are renamed the same way, to the target's name
+for the same funclet or table: tools/funclets.py pairs them through each function's EH tables and
+keeps only the pairs whose bytes agree. A header change that renumbers them then leaves
+symbols.txt and the reports as they were. A compiled label that already holds a name a pair takes
+moves to an unused number.
+
 MSVC 7.0 (LHLog's 1.20 and 1.30 units) gives the jump table it emits inside a function's code a
 static symbol ($L<n>) where MSVC 6 writes a label; objdiff would end the function there, so the
 step makes those symbols labels too. Neither changes the link.
@@ -36,6 +42,7 @@ sys.path.insert(0, str(TOOLS))
 _spec = importlib.util.spec_from_file_location("relabel_initializers", TOOLS / "relabel-initializers.py")
 relabel = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(relabel)
+import funclets  # noqa: E402
 
 SYMBOL_SIZE = 18
 STORAGE_STATIC = 3
@@ -87,6 +94,48 @@ def renames(target_path, compiled_path):
     return {old: new for old, new in out.items() if new not in taken}
 
 
+FUNCLET_LABEL = re.compile(r"^\$([LT])(\d+)$")
+
+
+def funclet_renames(target_path, compiled_path):
+    """{compiled funclet or table: target name} for the pairs tools/funclets.py finds."""
+    try:
+        pairs = funclets.renames(funclets.Funclets(target_path), funclets.Funclets(compiled_path))
+    except funclets.BinaryError:
+        return {}
+    return {c: t for t, c in (pairs or {}).items() if c != t}
+
+
+def static_names(data):
+    _, _, _, symtab, count, _, _ = struct.unpack_from("<HHIIIHH", data, 0)
+    strtab = symtab + count * SYMBOL_SIZE
+    names = []
+    i = 0
+    while i < count:
+        at = symtab + i * SYMBOL_SIZE
+        if data[at + 16] in (STORAGE_STATIC, STORAGE_LABEL):
+            names.append(symbol_name(data, at, strtab))
+        i += 1 + data[at + 17]
+    return names
+
+
+def make_room(mapping, names):
+    """`mapping` plus a move to an unused number for each compiled label whose name a renamed
+    label takes."""
+    out = dict(mapping)
+    for name in names:
+        if name in out.values() and name not in out and not FUNCLET_LABEL.match(name):
+            out = {old: new for old, new in out.items() if new != name}
+    taken = set(out.values())
+    numbers = [int(m.group(2)) for n in list(names) + list(taken) for m in [FUNCLET_LABEL.match(n)] if m]
+    fresh = max(numbers, default=0) + 1
+    for name in names:
+        if name in taken and name not in out:
+            out[name] = f"${FUNCLET_LABEL.match(name).group(1)}{fresh}"
+            fresh += 1
+    return out
+
+
 def symbol_name(data, at, strtab):
     raw = data[at:at + 8]
     if raw[:4] == b"\0\0\0\0":
@@ -97,8 +146,8 @@ def symbol_name(data, at, strtab):
 
 
 def rename_symbols(data, mapping):
-    """`data` (a COFF object) with its static symbols renamed per `mapping`: the new names are
-    appended to the string table, which cl puts at the end of the file."""
+    """`data` (a COFF object) with its static symbols and labels renamed per `mapping`: the new
+    names are appended to the string table, which cl puts at the end of the file."""
     _, _, _, symtab, count, _, _ = struct.unpack_from("<HHIIIHH", data, 0)
     strtab = symtab + count * SYMBOL_SIZE
     (strsize,) = struct.unpack_from("<I", data, strtab)
@@ -112,7 +161,7 @@ def rename_symbols(data, mapping):
         at = symtab + i * SYMBOL_SIZE
         name = symbol_name(data, at, strtab)
         storage, aux = data[at + 16], data[at + 17]
-        if storage == STORAGE_STATIC and name in mapping:
+        if storage in (STORAGE_STATIC, STORAGE_LABEL) and name in mapping:
             new = mapping[name].encode("latin-1")
             if len(new) <= 8:
                 out[at:at + 8] = new.ljust(8, b"\0")
@@ -159,6 +208,11 @@ def main():
     data, demoted = demote_code_labels(original)
     # Nothing split yet: only the labels change.
     mapping = renames(args.target, args.compiled) if args.target.is_file() else {}
+    if args.target.is_file():
+        extra = {old: new for old, new in funclet_renames(args.target, args.compiled).items()
+                 if old not in mapping and new not in mapping.values()}
+        if extra:
+            mapping = make_room({**mapping, **extra}, static_names(data))
     if args.dry_run:
         for name in demoted:
             print(f"{name}: static -> label")
