@@ -1318,16 +1318,16 @@ Black/GlobalGameList.cpp:
 	.bss        start:0x00D06ADC end:0x00D06AEC
 
 Black/GraveYard.cpp:
-	.text       start:0x00595C30 end:0x00596020
+	.text       start:0x00595C30 end:0x00595FF0
 	.rdata      start:0x009003D8 end:0x009003E4
-	.CRT$XCU    start:0x009C6AC8 end:0x009C6AD4 align:4
+	.CRT$XCU    start:0x009C6AC8 end:0x009C6AD0 align:4
 	.data       start:0x00BEFF00 end:0x00BEFF20
 	.bss        start:0x00D06AEC end:0x00D06AF0
 
 Black/GroupBehaviour.cpp:
-	.text       start:0x00596020 end:0x00598E20
+	.text       start:0x00595FF0 end:0x00598E20
 	.rdata      start:0x009003E4 end:0x00900A10
-	.CRT$XCU    start:0x009C6AD4 end:0x009C6AE0 align:4
+	.CRT$XCU    start:0x009C6AD0 end:0x009C6AE0 align:4
 	.data       start:0x00BEFF20 end:0x00BEFF60
 	.bss        start:0x00D06AF0 end:0x00D06AFC
 
@@ -2503,6 +2503,7 @@ Black/Reward.cpp:
 
 Black/Rock.cpp:
 	.text       start:0x006E6F40 end:0x006E7AB0
+	.rdata      start:0x00942104 end:0x00942114
 	.CRT$XCU    start:0x009C75C4 end:0x009C75CC align:4
 	.data       start:0x00C0BF6C end:0x00C0BF85
 	.bss        start:0x00D559A4 end:0x00D559B0
@@ -2515,7 +2516,7 @@ Black/RoutePlan.cpp:
 
 Black/Scaffold.cpp:
 	.text       start:0x006E8280 end:0x006EB0B0
-	.rdata      start:0x00942104 end:0x00942164
+	.rdata      start:0x00942114 end:0x00942164
 	.CRT$XCU    start:0x009C75D0 end:0x009C75E4 align:4
 	.data       start:0x00C0BFC8 end:0x00C0C008
 	.bss        start:0x00D959BC end:0x00D95B00
@@ -4546,18 +4547,19 @@ Lionhead/LHLib/ver5.0/LHSelfMod.cpp:
 	.data       start:0x00C34E20 end:0x00C36A4C align:4
 
 Lionhead/LHLib/ver5.0/TbIMEImpl.cpp:
-	.text       start:0x007F4570 end:0x007F6EE0
+	.text       start:0x007F4570 end:0x007F6EA0
 	.text$x     start:0x008A7C00 end:0x008A7D20 align:16
 	.rdata      start:0x009A22BC end:0x009A22DC
 	.xdata$x    start:0x009BE788 end:0x009BE8F0 align:4
-	.CRT$XCU    start:0x009C7D0C end:0x009C7D18 align:4
+	.CRT$XCU    start:0x009C7D0C end:0x009C7D10 align:4
 	.data       start:0x00C36A50 end:0x00C371A8 align:8
-	.bss        start:0x00E91EE4 end:0x00E920E8
+	.bss        start:0x00E91EE4 end:0x00E920E5
 
 Lionhead/LH3DLib/development/LH3DFragMesh.cpp:
-	.text       start:0x007F6EE0 end:0x007F8B60
-	.text$x     start:0x008A7D20 end:0x008A7D80 align:4
+	.text       start:0x007F6EA0 end:0x007F8B60
+	.text$x     start:0x008A7D20 end:0x008A7D80 align:16
 	.xdata$x    start:0x009BE8F0 end:0x009BE968 align:4
+	.CRT$XCU    start:0x009C7D10 end:0x009C7D18 align:4
 	.data       start:0x00C371A8 end:0x00C371B8
 	.bss        start:0x00E920E8 end:0x00E9A100
 
@@ -4710,6 +4712,8 @@ Lionhead/LH3DLib/development/LH3DStorm.cpp:
 	.text       start:0x0083F3F0 end:0x008404A0
 	.text$x     start:0x008A8190 end:0x008A81D0 align:4
 	.rdata      start:0x009A3B00 end:0x009A3B1C
+	.xdata$x    start:0x009BEE48 end:0x009BEE98 align:4
+	.bss        start:0x00EE9D3C end:0x00EEA38C
 
 Lionhead/LH3DLib/development/LH3DSprite.cpp:
 	.text       start:0x008404A0 end:0x00841170

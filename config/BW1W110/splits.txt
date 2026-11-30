@@ -1245,7 +1245,8 @@ Black/GlobalGameList.cpp:
 Black/GraveYard.cpp:
 	.text       start:0x00591B40 end:0x00591ED0
 	.rdata      start:0x008F03A0 end:0x008F03AC
-	.data       start:0x00BDF388 end:0x00BDF3A8
+	.CRT$XCU    start:0x009B67AC end:0x009B67B0 align:4
+	.data       start:0x00BDF388 end:0x00BDF3A4
 	.bss        start:0x00CF5914 end:0x00CF5918
 
 Black/GroupBehaviour.cpp:
@@ -2313,12 +2314,14 @@ Black/Reaction.cpp:
 Black/Reward.cpp:
 	.text       start:0x006DA640 end:0x006DC180
 	.rdata      start:0x00931790 end:0x0093207C
-	.data       start:0x00BFAFF8 end:0x00BFB0B4
+	.data       start:0x00BFAFF8 end:0x00BFB0B8
 	.bss        start:0x00D3F390 end:0x00D44674
 
 Black/Rock.cpp:
 	.text       start:0x006DC180 end:0x006DCCB0
-	.data       start:0x00BFB0B4 end:0x00BFB0CE
+	.rdata      start:0x0093207C end:0x0093208C
+	.CRT$XCU    start:0x009B6FC8 end:0x009B6FCC align:4
+	.data       start:0x00BFB0B8 end:0x00BFB0CE
 	.bss        start:0x00D44674 end:0x00D44680
 
 Black/RoutePlan.cpp:
@@ -2328,7 +2331,7 @@ Black/RoutePlan.cpp:
 
 Black/Scaffold.cpp:
 	.text       start:0x006DD450 end:0x006E0250
-	.rdata      start:0x0093207C end:0x009320DC
+	.rdata      start:0x0093208C end:0x009320DC
 	.data       start:0x00BFB110 end:0x00BFB148
 	.bss        start:0x00D8468C end:0x00D847D0
 
@@ -4195,18 +4198,19 @@ Lionhead/LHLib/ver5.0/LHSelfMod.cpp:
 	.data       start:0x00C23C70 end:0x00C2589C align:4
 
 Lionhead/LHLib/ver5.0/TbIMEImpl.cpp:
-	.text       start:0x007E4380 end:0x007E6CF0
+	.text       start:0x007E4380 end:0x007E6CB0
 	.text$x     start:0x00897A80 end:0x00897BA0 align:16
 	.rdata      start:0x009921BC end:0x009921DC
 	.xdata$x    start:0x009AE4D8 end:0x009AE640 align:4
-	.CRT$XCU    start:0x009B74C8 end:0x009B74D4 align:4
+	.CRT$XCU    start:0x009B74C8 end:0x009B74CC align:4
 	.data       start:0x00C258A0 end:0x00C25FF8 align:8
-	.bss        start:0x00E808AC end:0x00E80AB0
+	.bss        start:0x00E808AC end:0x00E80AAD
 
 Lionhead/LH3DLib/development/LH3DFragMesh.cpp:
-	.text       start:0x007E6CF0 end:0x007E8970
-	.text$x     start:0x00897BA0 end:0x00897C00 align:4
+	.text       start:0x007E6CB0 end:0x007E8970
+	.text$x     start:0x00897BA0 end:0x00897C00 align:16
 	.xdata$x    start:0x009AE640 end:0x009AE6B8 align:4
+	.CRT$XCU    start:0x009B74CC end:0x009B74D4 align:4
 	.data       start:0x00C25FF8 end:0x00C26008
 	.bss        start:0x00E80AB0 end:0x00E88AC8
 
@@ -4357,6 +4361,8 @@ Lionhead/LH3DLib/development/LH3DStorm.cpp:
 	.text       start:0x0082F200 end:0x008302B0
 	.text$x     start:0x00898010 end:0x00898050 align:4
 	.rdata      start:0x00993A00 end:0x00993A1C
+	.xdata$x    start:0x009AEB98 end:0x009AEBE8 align:4
+	.bss        start:0x00ED8704 end:0x00ED8D54
 
 Lionhead/LH3DLib/development/LH3DSprite.cpp:
 	.text       start:0x008302B0 end:0x00830F80

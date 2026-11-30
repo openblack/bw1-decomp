@@ -40,6 +40,8 @@ public:
 	void Close();
 	// BW1W120 0086c560 BW1M119 010b4160 (LHCombined Release)
 	static void Reset();
+	// BW1W120 0086c2d0 BW1M119 010b4240 (LHCombined Release)
+	void AddSnow(float x, float z, float inner_radius, float outer_radius, float amount);
 	// BW1W120 0086c7a0 BW1M119 0103a9d0 (LHCombined Release)
 	void Melt(float time);
 	// BW1W120 0086c5d0 BW1M119 01030a70 (LHCombined Release)

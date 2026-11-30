@@ -5,7 +5,7 @@
 
 #include <Lionhead/LHLib/ver5.0/LHWin.h> /* For NEW */
 
-void VoiceKeyList::Set(VoiceKey* key)
+void LipSyncKeyList::Set(LipSyncKey* key)
 {
 	float time = key->Time;
 	int   index = Find(time);
@@ -22,7 +22,7 @@ void VoiceKeyList::Set(VoiceKey* key)
 	InsertAt(index + 1, key);
 }
 
-void VoiceKeyList::Remove(float time)
+void LipSyncKeyList::Remove(float time)
 {
 	int index = Find(time);
 	if (index >= 0)
@@ -31,48 +31,46 @@ void VoiceKeyList::Remove(float time)
 	}
 }
 
-void VoiceKeyList::RemoveAt(int index)
+void LipSyncKeyList::RemoveAt(int index)
 {
 	if (index < Count && index >= 0)
 	{
 		Count--;
-		memmove(&Keys[index], &Keys[index + 1], (Count - index) * sizeof(VoiceKey));
+		memmove(&Keys[index], &Keys[index + 1], (Count - index) * sizeof(LipSyncKey));
 		Current = 0;
 	}
 }
 
-void VoiceKeyList::InsertAt(int index, VoiceKey* key)
+void LipSyncKeyList::InsertAt(int index, LipSyncKey* key)
 {
 	if (Keys == NULL)
 	{
 		Capacity = 4;
 		Count = 0;
-		Keys = NEW(55) VoiceKey[Capacity];
+		Keys = NEW(55) LipSyncKey[Capacity];
 	}
 	if (Count >= Capacity)
 	{
 		Capacity *= 2;
-		VoiceKey* keys = NEW(60) VoiceKey[Capacity];
-		memcpy(keys, Keys, Count * sizeof(VoiceKey));
+		LipSyncKey* keys = NEW(60) LipSyncKey[Capacity];
+		memcpy(keys, Keys, Count * sizeof(LipSyncKey));
 		delete[] Keys;
 		Keys = keys;
 	}
-	memmove(&Keys[index + 1], &Keys[index], (Count - index) * sizeof(VoiceKey));
+	memmove(&Keys[index + 1], &Keys[index], (Count - index) * sizeof(LipSyncKey));
 	Keys[index] = *key;
 	Count++;
 }
 
-VoiceKey VoiceKeyList::Get(float time, int, int count)
+LipSyncKey LipSyncKeyList::Get(float time, int, int count)
 {
 	if (Count == 0)
 	{
-		VoiceKey key;
-		key.Time = time;
-		return key;
+		return LipSyncKey(time);
 	}
-	VoiceKey* from = &Keys[0];
-	VoiceKey* to = &Keys[Count - 1];
-	int       index = Find(time);
+	LipSyncKey* from = &Keys[0];
+	LipSyncKey* to = &Keys[Count - 1];
+	int         index = Find(time);
 	if (index >= 0)
 	{
 		from = &Keys[index];
@@ -81,10 +79,10 @@ VoiceKey VoiceKeyList::Get(float time, int, int count)
 	{
 		to = &Keys[index + 1];
 	}
-	return VoiceKey::Interp(from, to, time, count);
+	return LipSyncKey::Interp(from, to, time, count);
 }
 
-float VoiceKeyList::GetPrevTime(float time)
+float LipSyncKeyList::GetPrevTime(float time)
 {
 	int index = Find(time);
 	if (index >= 0 && Keys[index].Time == time)
@@ -98,7 +96,7 @@ float VoiceKeyList::GetPrevTime(float time)
 	return Keys[index].Time;
 }
 
-float VoiceKeyList::GetNextTime(float time)
+float LipSyncKeyList::GetNextTime(float time)
 {
 	int index = Find(time) + 1;
 	if (index < 0)
@@ -112,7 +110,7 @@ float VoiceKeyList::GetNextTime(float time)
 	return Keys[index].Time;
 }
 
-int VoiceKeyList::Find(float time)
+int LipSyncKeyList::Find(float time)
 {
 	if (Keys == NULL || Count < 1)
 	{
@@ -138,14 +136,14 @@ int VoiceKeyList::Find(float time)
 	return Current;
 }
 
-void VoiceKeyList::Free()
+void LipSyncKeyList::Free()
 {
 	delete[] Keys;
 	Count = Capacity = 0;
 	Keys = NULL;
 }
 
-void VoiceKeyList::Load(FILE* file)
+void LipSyncKeyList::Load(FILE* file)
 {
 	int count;
 	Free();
@@ -157,7 +155,7 @@ void VoiceKeyList::Load(FILE* file)
 		Keys = NULL;
 		return;
 	}
-	Keys = NEW(135) VoiceKey[Count];
+	Keys = NEW(135) LipSyncKey[Count];
 	for (int i = 0; i < Count; i++)
 	{
 		fread(&Keys[i].Time, 1, sizeof(Keys[i].Time), file);
@@ -165,7 +163,7 @@ void VoiceKeyList::Load(FILE* file)
 	}
 }
 
-void VoiceKeyList::Save(FILE* file, int count)
+void LipSyncKeyList::Save(FILE* file, int count)
 {
 	fwrite(&Count, 1, sizeof(Count), file);
 	fwrite(&count, 1, sizeof(count), file);

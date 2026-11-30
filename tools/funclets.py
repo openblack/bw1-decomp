@@ -3,9 +3,10 @@
 
   relabel  Rename the target's funclet labels and EH tables in symbols.txt after the compiled
            objects. A header change renumbers the funclets ($L<n>) and tables ($T<n>) of every /GX
-           unit that includes it, and objdiff pairs these local labels by name, so the reports drop
-           while the hashes pass. Run it for the configured version after ninja, then run ninja
-           again.
+           unit that includes it, and objdiff pairs these local labels by name. The build renames
+           the pairs it finds back to the target's names (tools/label-objects.py), so this is for
+           the funclets left over: --check after ninja, and --apply and ninja again only if it
+           lists any.
              python tools/funclets.py relabel            # list the renames
              python tools/funclets.py relabel --apply    # rewrite symbols.txt
              python tools/funclets.py relabel --check    # exit 1 if any label is out of date

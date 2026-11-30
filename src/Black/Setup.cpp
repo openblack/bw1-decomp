@@ -1330,7 +1330,7 @@ LH_RETURN __cdecl GSetup::FeatureMapCommandProcess(long command, LHScriptPramX<c
 			LH3DStorm* storm = LH3DStorm::CreateStorm(info);
 			storm->Lifetime = params->flt[2];
 			LastObject = NULL;
-			storm->Radius = params->flt[7];
+			storm->Speed = params->flt[7];
 			LHPoint destination;
 			GLandscape::ConvertMapCoordToLandscapePoint(GetScriptPos(params->text[8]), destination);
 			storm->Destination = destination;
@@ -1914,7 +1914,7 @@ void GSetup::SaveMapCell(LHOSFile& file, MapCell* cell, unsigned long& num_featu
 	     mobileStatic != NULL;
 	     mobileStatic = dynamic_cast<MobileStatic*>(cell->FindTypeOnMap(OBJECT_TYPE_MOBILE_STATIC, mobileStatic)))
 	{
-		if (mobileStatic->Player == NULL)
+		if (mobileStatic->Parent == NULL)
 		{
 			mobileStatic->SaveObject(file, &coords);
 		}
