@@ -33,10 +33,12 @@
 #include "Rand.h"               /* For GAME_FLOAT_RAND */
 #include "Utils.h"              /* For GUtils */
 
+const float MinShrinkDistance = 14.0f;
+const float MaxShrinkDistance = 16.0f;
+
 CreaturePhysical::CreaturePhysical(const MapCoords& coords, uint16_t angle, const CreatureInfo* info,
                                    Creature* creature)
-    : creature(NULL)
-    , Creature3d(NULL)
+	: creature(NULL), Creature3d(NULL)
 {
 	EnvMapped = false;
 
@@ -49,7 +51,8 @@ CreaturePhysical::CreaturePhysical(const MapCoords& coords, uint16_t angle, cons
 	char name[256];
 	sprintf(name, "%s", CreatureFileName::Table[info->CreatureType].BinaryName);
 	Creature3d->LoadBinary(name, false);
-	Creature3d->field_0x485c = info->field_0x25c[0];
+	float value = info->field_0x25c[0];
+	Creature3d->field_0x485c = value;
 	Creature3d->SetSize(info->field_0x1f8[1]);
 	Size = info->field_0x1f8[1];
 	Creature3d->UpdateTime(GGameInfo::Info.MillisecondsPerGameTurn);
@@ -162,10 +165,10 @@ void CreaturePhysical::UpdateAttributesAsTimePasses(const CreatureInfo* info)
 
 void TestCreatureGrowth()
 {
-	FILE* file = fopen("growth.txt", "w");
+	FILE*    file = fopen("growth.txt", "w");
 	uint32_t tick = 0;
-	float height = 0.2f;
-	float age = 0.0f;
+	float    height = 0.2f;
+	float    age = 0.0f;
 	for (; height < 4.0f && tick < 3600000; tick++)
 	{
 		if (tick % 36000 == 0)
@@ -250,29 +253,31 @@ void Creature::ShrinkDownIfNearCitadel()
 		if (citadel->GetCitadelHeart() != NULL && citadel->GetCitadelHeart()->IsBuilt())
 		{
 			float distance = GUtils::GetDistanceInMetres(Pos, HomePos);
-			if (distance <= 16.0f)
+			if (distance <= MaxShrinkDistance)
 			{
-				bool inFront = true;
-				float angle = citadel->GetCitadelHeart()->GetYAngle() + 3.83f;
+				bool    inFront = true;
+				float   angle = citadel->GetCitadelHeart()->GetYAngle() + 3.83f;
 				LHPoint heartPos = citadel->GetCitadelHeart()->Pos.GetLHPoint();
 				LHPoint offset = GetCreature3D()->position - heartPos;
+				offset.y = 0.0f;
 				for (int i = 0; i < 2; i++)
 				{
-					float s = sin(angle);
-					float c = cos(angle);
-					float normalX;
-					float normalZ;
+					float   s = sin(angle);
+					float   c = cos(angle);
+					LHPoint normal;
 					if (i == 0)
 					{
-						normalX = -s;
-						normalZ = c;
+						normal.x = -s;
+						normal.y = 0.0f;
+						normal.z = c;
 					}
 					else
 					{
-						normalX = s;
-						normalZ = -c;
+						normal.x = s;
+						normal.y = 0.0f;
+						normal.z = -c;
 					}
-					if (normalZ * offset.z + normalX * offset.x < 0.0f)
+					if (normal.DotProductInline(offset) < 0.0f)
 					{
 						inFront = false;
 					}
@@ -280,9 +285,11 @@ void Creature::ShrinkDownIfNearCitadel()
 				}
 				if (inFront)
 				{
-					distance = min(distance, 16.0f);
-					distance = max(distance, 14.0f);
-					size = (physical->Size - 0.22f) * (distance - 14.0f) / (16.0f - 14.0f) + 0.22f;
+					distance = min(distance, MaxShrinkDistance);
+					distance = max(distance, MinShrinkDistance);
+					size = (physical->Size - 0.22f) * (distance - MinShrinkDistance) /
+					           (MaxShrinkDistance - MinShrinkDistance) +
+					       0.22f;
 				}
 			}
 		}
@@ -307,8 +314,8 @@ bool32_t CreaturePhysical::IsExhaustionAbove(float value)
 
 bool32_t CreaturePhysical::IsFurtherFromExplorationPosThan(float distance)
 {
-	return GUtils::ConvertWholeDistanceToMeters(GUtils::GetDistance(creature->Pos, creature->mind->ExplorationMap.Pos)) >
-	       distance;
+	return GUtils::ConvertWholeDistanceToMeters(
+			   GUtils::GetDistance(creature->Pos, creature->mind->ExplorationMap.Pos)) > distance;
 }
 
 bool32_t CreaturePhysical::IsNearerToHandThan(float distance)
@@ -345,7 +352,7 @@ bool32_t CreaturePhysical::IsIgnoredByPlayerForLongerThan(float seconds)
 	return creature->mind->AttitudeToPlayer.TicksSinceAttention > seconds * GGameInfo::Info.NumGameTicksPerSecond();
 }
 
-bool32_t CreaturePhysical::UnreferencedTest(float value)
+bool32_t CreaturePhysical::AlwaysFalse(float value)
 {
 	return false;
 }
@@ -386,14 +393,15 @@ void CreaturePhysical::SetEnvMapped(int env_mapped)
 {
 	EnvMapped = env_mapped;
 	LH3DComplexObject* object = Creature3d->Get3DObject();
-	LH3DMesh* mesh = object->GetMesh();
+	LH3DMesh*          mesh = object->GetMesh();
 	for (int i = 0; i < mesh->SubmeshCount; i++)
 	{
 		LH3DSubMesh* subMesh = mesh->submeshes[i];
 		for (int j = 0; j < subMesh->NumPrimitives; j++)
 		{
-			static int envMap = LH3D_MATERIAL_ENV_MAP_ADDITIVE;
-			subMesh->primitives_[j]->GetMaterial()->SetEnvMap(env_mapped ? envMap : LH3D_MATERIAL_ENV_MAP_NONE);
+			static int    envMap = LH3D_MATERIAL_ENV_MAP_ADDITIVE;
+			LH3DMaterial* material = subMesh->primitives_[j]->GetMaterial();
+			material->SetEnvMap(env_mapped ? envMap : LH3D_MATERIAL_ENV_MAP_NONE);
 		}
 	}
 	object->SetEnvMap(env_mapped ? LH3DObject::ENV_MAP_TYPE_DEFAULT : LH3DObject::ENV_MAP_TYPE_NONE);

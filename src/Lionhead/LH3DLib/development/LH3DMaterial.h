@@ -130,7 +130,7 @@ struct LH3DMaterial
 	void SetEnvMap(int env_map)
 	{
 		Flags &= FLAG_ENV_MAP - 1;
-		Flags |= (env_map & (LH3D_ENV_MAP_TABLE_SIZE - 1)) * FLAG_ENV_MAP;
+		Flags |= (env_map & (LH3D_ENV_MAP_TABLE_SIZE - 1)) << 5;
 	}
 	// BW1W120 inlined BW1M119 0106b420 (LHCombined Release)
 	unsigned long GetTextureId() { return (unsigned long)texture; }

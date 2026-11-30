@@ -21,18 +21,20 @@ class Object;
 class CreatureDamageMap : public Base
 {
 public:
-	uint32_t field_0x8;
-	uint16_t field_0xc;
+	uint8_t field_0x8[6];
 
 	// Override methods
-
-	// BW1W120 004ef4a0 BW1M119 011e9f00
-	virtual ~CreatureDamageMap() {}
 
 	// Constructors
 
 	// BW1W120 inlined BW1M119 inlined
-	CreatureDamageMap() { memset(&field_0x8, 0, 6); }
+	CreatureDamageMap()
+	{
+		for (int i = 0; i < 6; i++)
+		{
+			field_0x8[i] = 0;
+		}
+	}
 };
 
 #define CREATURE_HEIGHT_TO_SIZE (1.0f / 15.0f)
@@ -77,8 +79,6 @@ public:
 
 	// Override methods
 
-	// BW1W120 004ef4c0 BW1M119 011e6790
-	virtual ~CreaturePhysical() {}
 	// BW1W120 inlined BW1M119 011e3230
 	float GetStrength() { return strength; }
 	// BW1W120 inlined BW1M119 01509280
@@ -140,7 +140,7 @@ public:
 	// BW1W120 004f0030 BW1M119 null
 	bool32_t IsIgnoredByPlayerForLongerThan(float seconds);
 	// BW1W120 004f0090 BW1M119 null
-	bool32_t UnreferencedTest(float value);
+	bool32_t AlwaysFalse(float value);
 	// BW1W120 004f00a0 BW1M119 null
 	bool32_t IsWarmthAbove(float value);
 	// BW1W120 004f00c0 BW1M119 null
