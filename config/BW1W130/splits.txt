@@ -1311,6 +1311,7 @@ Black/GJVnoise.cpp:
 Black/Global.cpp:
 	.text       start:0x005944D0 end:0x00594880
 	.CRT$XCU    start:0x00A46ABC end:0x00A46AC0 align:4
+	.data       start:0x00C707B8 end:0x00C707E4
 
 Black/GlobalGameList.cpp:
 	.text       start:0x00594880 end:0x00599200
@@ -1319,16 +1320,16 @@ Black/GlobalGameList.cpp:
 	.bss        start:0x00D87AB4 end:0x00D87AC4
 
 Black/GraveYard.cpp:
-	.text       start:0x00599200 end:0x005995F0
-	.rdata      start:0x009053E0 end:0x009053F0
-	.CRT$XCU    start:0x00A46AD0 end:0x00A46ADC align:4
-	.data       start:0x00C707B8 end:0x00C70810
+	.text       start:0x00599200 end:0x005995C0
+	.rdata      start:0x009053E0 end:0x009053EC
+	.CRT$XCU    start:0x00A46AD0 end:0x00A46AD8 align:4
+	.data       start:0x00C707E4 end:0x00C7080C
 	.bss        start:0x00D87AC4 end:0x00D87AC8
 
 Black/GroupBehaviour.cpp:
-	.text       start:0x005995F0 end:0x0059C3F0
-	.rdata      start:0x009053F0 end:0x00905A18
-	.CRT$XCU    start:0x00A46ADC end:0x00A46AE8 align:4
+	.text       start:0x005995C0 end:0x0059C3F0
+	.rdata      start:0x009053EC end:0x00905A18
+	.CRT$XCU    start:0x00A46AD8 end:0x00A46AE8 align:4
 	.data       start:0x00C70810 end:0x00C70858
 	.bss        start:0x00D87AC8 end:0x00D87AD4
 

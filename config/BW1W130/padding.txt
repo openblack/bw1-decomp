@@ -1421,6 +1421,15 @@
 0x00599103 copy_run 0x005990AA  # GlobalGameList
 0x00599163 copy_run 0x00599103  # GlobalGameList
 0x005991CA call_filler 0x004034F9 0x00  # GlobalGameList
+0x00599223 padding_bytes 00005ec204005f33c05ec20400  # GraveYard
+0x00599273 padding_bytes d80de0539000d91de9a3ffffff  # GraveYard
+0x005992A3 padding_bytes 000000000000008bc65ec21c00  # GraveYard
+0x0059933B padding_bytes e963ffffff  # GraveYard
+0x005993BB padding_bytes 9090909090c20400  # GraveYard
+0x00599411 padding_bytes e842911a005e8bcfe8cae918ffffff  # GraveYard
+0x005994A1 padding_bytes c8e868901a008bcee8110000005ec3  # GraveYard
+0x00599512 padding_bytes 8bd0ff96d80100005ee981ffffff  # GraveYard
+0x00599582 padding_bytes 0000005ec204005f33c05ec20400  # GraveYard
 0x0059C863 copy_run 0x0059C83B  # GSLobbybox
 0x0059C8B3 jmp_run 0x0059C863  # GSLobbybox
 0x0059CA69 copy_run 0x0059C8B3  # GSLobbybox
