@@ -202,8 +202,9 @@ int TownDesire::QSortCompare(const void* a, const void* b)
 
 void TownDesire::Process()
 {
-	OverallDesire =
-		static_cast<float>(town->GetPopulation() - town->NumVillagersOnWayToWorshipSite - town->WorshipCount);
+	const uint32_t villagersOutsideWorship =
+		town->GetPopulation() - town->NumVillagersOnWayToWorshipSite - town->WorshipCount;
+	OverallDesire = static_cast<float>(villagersOutsideWorship);
 	for (unsigned long i = 0; i < TOWN_DESIRE_INFO_LAST; ++i)
 	{
 		ProcessDesire(i);
@@ -213,40 +214,49 @@ void TownDesire::Process()
 	LogDesiresForNetworkDebug();
 
 	const uint32_t satisfactionSampleInterval = 50;
-	if (GGame::g_game->data.GetGameTurn() % satisfactionSampleInterval == 0 && town != NULL)
+	if (GGame::g_game->data.GetGameTurn() % satisfactionSampleInterval != 0 || town == NULL)
 	{
-		Town*    currentTown = town;
-		GPlayer* player = currentTown->GetPlayer();
-		if (player != NULL)
-		{
-			float housing =
-				max(RawDesire[TOWN_DESIRE_INFO_FOR_ABODES] + DesireBoost[TOWN_DESIRE_INFO_FOR_ABODES] +
-			            DesireCheat[TOWN_DESIRE_INFO_FOR_ABODES],
-			        RawDesire[TOWN_DESIRE_INFO_FOR_CIVIC_BUILDING] + DesireBoost[TOWN_DESIRE_INFO_FOR_CIVIC_BUILDING] +
-			            DesireCheat[TOWN_DESIRE_INFO_FOR_CIVIC_BUILDING]);
-			float danger =
-				max(RawDesire[TOWN_DESIRE_INFO_FOR_MERCY] + DesireBoost[TOWN_DESIRE_INFO_FOR_MERCY] +
-			            DesireCheat[TOWN_DESIRE_INFO_FOR_MERCY],
-			        RawDesire[TOWN_DESIRE_INFO_FOR_PROTECTION] + DesireBoost[TOWN_DESIRE_INFO_FOR_PROTECTION] +
-			            DesireCheat[TOWN_DESIRE_INFO_FOR_PROTECTION]);
-			float food = RawDesire[TOWN_DESIRE_INFO_FOR_FOOD] + DesireBoost[TOWN_DESIRE_INFO_FOR_FOOD] +
-			             DesireCheat[TOWN_DESIRE_INFO_FOR_FOOD];
-			float dissatisfaction =
-				(food * 2.0f + RawDesire[TOWN_DESIRE_INFO_FOR_WOOD] + DesireBoost[TOWN_DESIRE_INFO_FOR_WOOD] +
-			     DesireCheat[TOWN_DESIRE_INFO_FOR_WOOD] + housing + danger) /
-				currentTown->GetInfo()->VillagerDissatisfactionDivisor;
-			GameStats* stats = player->GetStats();
-			++stats->NumVillagerSatisfactionSamples;
-			stats->TotalVillagerSatisfaction += 1.0f - dissatisfaction;
-			if (dissatisfaction > currentTown->GetInfo()->VillagerUnhappyGuidanceThreshold)
-			{
-				GInterfaceStatus* status = GGame::g_game->MyInterfaceStatus();
-				if (player->IsMemberOfThisPlayer(status))
-				{
-					status->guidance->HelpSpritesVillagerUnhappy(*town, dissatisfaction - 0.6f);
-				}
-			}
-		}
+		return;
+	}
+
+	Town*    currentTown = town;
+	GPlayer* player = currentTown->GetPlayer();
+	if (player == NULL)
+	{
+		return;
+	}
+
+	const float housingNeed =
+		max(RawDesire[TOWN_DESIRE_INFO_FOR_ABODES] + DesireBoost[TOWN_DESIRE_INFO_FOR_ABODES] +
+	            DesireCheat[TOWN_DESIRE_INFO_FOR_ABODES],
+	        RawDesire[TOWN_DESIRE_INFO_FOR_CIVIC_BUILDING] + DesireBoost[TOWN_DESIRE_INFO_FOR_CIVIC_BUILDING] +
+	            DesireCheat[TOWN_DESIRE_INFO_FOR_CIVIC_BUILDING]);
+	const float dangerNeed =
+		max(RawDesire[TOWN_DESIRE_INFO_FOR_MERCY] + DesireBoost[TOWN_DESIRE_INFO_FOR_MERCY] +
+	            DesireCheat[TOWN_DESIRE_INFO_FOR_MERCY],
+	        RawDesire[TOWN_DESIRE_INFO_FOR_PROTECTION] + DesireBoost[TOWN_DESIRE_INFO_FOR_PROTECTION] +
+	            DesireCheat[TOWN_DESIRE_INFO_FOR_PROTECTION]);
+	const float foodNeed = RawDesire[TOWN_DESIRE_INFO_FOR_FOOD] + DesireBoost[TOWN_DESIRE_INFO_FOR_FOOD] +
+	                       DesireCheat[TOWN_DESIRE_INFO_FOR_FOOD];
+	const float foodNeedWeight = 2.0f;
+	const float dissatisfaction =
+		(foodNeed * foodNeedWeight + RawDesire[TOWN_DESIRE_INFO_FOR_WOOD] + DesireBoost[TOWN_DESIRE_INFO_FOR_WOOD] +
+	     DesireCheat[TOWN_DESIRE_INFO_FOR_WOOD] + housingNeed + dangerNeed) /
+		currentTown->GetInfo()->VillagerDissatisfactionDivisor;
+	GameStats* stats = player->GetStats();
+	++stats->NumVillagerSatisfactionSamples;
+	stats->TotalVillagerSatisfaction += 1.0f - dissatisfaction;
+	const bool exceedsGuidanceThreshold = dissatisfaction > currentTown->GetInfo()->VillagerUnhappyGuidanceThreshold;
+	if (!exceedsGuidanceThreshold)
+	{
+		return;
+	}
+
+	GInterfaceStatus* status = GGame::g_game->MyInterfaceStatus();
+	if (player->IsMemberOfThisPlayer(status))
+	{
+		const float guidanceStrengthOffset = 0.6f;
+		status->guidance->HelpSpritesVillagerUnhappy(*town, dissatisfaction - guidanceStrengthOffset);
 	}
 }
 
@@ -463,7 +473,8 @@ float Town::FoodGetDesireVillagerModification(TOWN_DESIRE_INFO desire_type)
 	const GVillagerInfo& farmerInfo = GVillagerInfo::GetInfo()[VILLAGER_INFO_AFRICAN_FARMER_MALE];
 	const float          supplyBias = 0.0001f;
 	float availableFood = farmerInfo.MaxFoodCarried * desire.VillagerStateAmount[desire_type] + supplyBias;
-	availableFood += GetStoragePit() != NULL ? GetStoragePit()->GetResource(RESOURCE_TYPE_FOOD) : 0.0f;
+	availableFood +=
+		GetStoragePit() != NULL ? static_cast<float>(GetStoragePit()->GetResource(RESOURCE_TYPE_FOOD)) : 0.0f;
 	float suppliedFraction = availableFood / (CalculateFoodNeededForWholeTown() + supplyBias);
 	return 1.0f - min(1.0f, suppliedFraction);
 }
@@ -473,7 +484,8 @@ float Town::WoodGetDesireVillagerModification(TOWN_DESIRE_INFO desire_type)
 	const GVillagerInfo& farmerInfo = GVillagerInfo::GetInfo()[VILLAGER_INFO_AFRICAN_FARMER_MALE];
 	const float          supplyBias = 0.0001f;
 	float availableWood = farmerInfo.MaxWoodCarried * desire.VillagerStateAmount[desire_type] + supplyBias;
-	availableWood += GetStoragePit() != NULL ? GetStoragePit()->GetResource(RESOURCE_TYPE_WOOD) : 0.0f;
+	availableWood +=
+		GetStoragePit() != NULL ? static_cast<float>(GetStoragePit()->GetResource(RESOURCE_TYPE_WOOD)) : 0.0f;
 	float suppliedFraction = availableWood / (CalculateMaximumWoodNeededForWholeTown() + supplyBias);
 	return 1.0f - min(1.0f, suppliedFraction);
 }
@@ -736,12 +748,15 @@ float Town::CalculateDesireForChildren()
 	const float protectionDesire = max(GetDesire(TOWN_DESIRE_INFO_FOR_PROTECTION), 0.0f);
 	const float mercyDesire = max(GetDesire(TOWN_DESIRE_INFO_FOR_MERCY), 0.0f);
 	const float safetyWeight = (1.0f - mercyDesire) * (1.0f - protectionDesire);
-	const float alignmentAdjustment = GetPlayer() != NULL ? POWER(GetPlayer()->GetAlignmentValue(), 3) * 0.5f : 0.0f;
+	const float alignmentWeight = 0.5f;
+	const float alignmentAdjustment =
+		GetPlayer() != NULL ? POWER(GetPlayer()->GetAlignmentValue(), 3) * alignmentWeight : 0.0f;
 	childDesire = (1.0f + alignmentAdjustment) * GetTribalPower(TRIBE_TYPE_INDIAN) * safetyWeight *
 	              adultCapacityWeight * childCapacityWeight * childDesire;
 	if (creche == NULL || creche->IsFunctional() != true)
 	{
-		childDesire *= 0.5f;
+		const float nonfunctionalCrecheWeight = 0.5f;
+		childDesire *= nonfunctionalCrecheWeight;
 	}
 	CLAMP(childDesire, 0.0f, 1.0f);
 	return childDesire;
@@ -891,17 +906,17 @@ float Town::BuildGetDesireVillagerModification(TOWN_DESIRE_INFO)
 	float       maximumWorkers = workerCountBias;
 	for (LHLinkedNode<BuildingSite*>* node = BuildingSiteList.GetStart(); node != NULL; node = node->next.Get())
 	{
-		workers += node->payload->BuildingWorkerCount;
-		maximumWorkers += node->payload->GetMaxVillagersNeededToBuild();
+		workers += static_cast<float>(node->payload->BuildingWorkerCount);
+		maximumWorkers += static_cast<float>(node->payload->GetMaxVillagersNeededToBuild());
 	}
-	float ratio = workers / maximumWorkers;
-	return 1.0f - min(1.0f, ratio);
+	const float occupiedWorkerFraction = workers / maximumWorkers;
+	return 1.0f - min(1.0f, occupiedWorkerFraction);
 }
 
 float Town::DefaultGetDesireVillagerModification(TOWN_DESIRE_INFO desire_type)
 {
 	const double populationBias = 0.00001;
-	float        population = GetPopulation() + populationBias;
+	const float  population = static_cast<float>(GetPopulation() + populationBias);
 	float        ratio = desire.VillagerStateAmount[desire_type] / population;
 	return 1.0f - min(1.0f, ratio);
 }
