@@ -3,9 +3,8 @@
 
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint16_t, uint32_t, uint8_t */
-#include <string.h> /* For memset */
 
-#include <re_common.h> /* For CLAMP */
+#include <re_common.h> /* For ARRAY_SIZE, CLAMP */
 
 #include "Base.h" /* For struct Base */
 
@@ -23,14 +22,12 @@ class CreatureDamageMap : public Base
 public:
 	uint8_t field_0x8[6];
 
-	// Override methods
-
 	// Constructors
 
 	// BW1W120 inlined BW1M119 inlined
 	CreatureDamageMap()
 	{
-		for (int i = 0; i < 6; i++)
+		for (int i = 0; i < ARRAY_SIZE(field_0x8); i++)
 		{
 			field_0x8[i] = 0;
 		}
