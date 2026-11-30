@@ -8,7 +8,7 @@
 const float GravesToStatus = 0.18f;
 
 // BW1W120 00595df0 BW1M119 null
-void __stdcall UnreferencedEmptyGraveyardFunction(int value);
+void __stdcall fn_00595DF0(int value);
 
 Graveyard::Graveyard(const MapCoords& coords, const GAbodeInfo* info, Town* town, float y_angle, float scale,
                      float food, int wood)
@@ -68,7 +68,7 @@ void Graveyard::CallVirtualFunctionsForCreation(const MapCoords& coords)
 	Game3dObject->UpdateMelting();
 }
 
-void __stdcall UnreferencedEmptyGraveyardFunction(int value) {}
+void __stdcall fn_00595DF0(int value) {}
 
 void Graveyard::MakeFunctional()
 {
