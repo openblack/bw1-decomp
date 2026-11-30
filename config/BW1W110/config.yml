@@ -475,6 +475,11 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@GSingleMapFixedInfo@@2PAV1@A'
     addend: 0x410
+# HelpProfile::Draw compares against the end of HelpEventNames, which is the start of its first string.
+  - source: 0x005C035D
+    type: x86_abs32
+    target: '_HelpEventNames'
+    addend: 0xC4
 # HelpSystem::ProcessInterfaceMessageSets compares against the end of InterfaceMessageSets, which is the start of the next table.
   - source: 0x005C4402
     type: x86_abs32

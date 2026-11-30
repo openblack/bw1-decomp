@@ -349,6 +349,14 @@ if config.version == "BW1W100":
         "?Box24@LHDraw@@QAE?AW4LH_RETURN@@JJJJULHColor@@K@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    # HelpProfile's HelpProfile::Draw has no callers in any version; in 1.00 /OPT:REF
+    # dropped it with the camerahelp members only it calls.
+    for _dead_function in [
+        "?DrawStats@CameraHelp@@SAXHH@Z",
+        "?GetRowHeight@CameraHelpAccumulator@@QAEHXZ",
+        "?Draw@CameraHelpAccumulator@@QAEXPADHH@Z",
+    ]:
+        config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
     # Network's UpdateLANPlayerList has no callers in any version; /OPT:REF dropped
     # it and its LHLobby::GetLANPlayers import.
     config.base_ldflags.append(
@@ -1102,7 +1110,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/HelpDudeControl.cpp", pch=PCH_EXCEPT_NO_STRING),
             GameCodeObject(Matching, "Black/HelpDudeLipSync.cpp", pch=PCH_EXCEPT_NO_STRING),
             GameCodeObject(NonMatching, "Black/HelpEditor.cpp", pch=PCH_EXCEPT_NO_STRING),
-            GameCodeObject(NonMatching, "Black/HelpProfile.cpp"),
+            GameCodeObject(Matching, "Black/HelpProfile.cpp"),
             GameCodeObject(NonMatching, "Black/HelpSpirit.cpp"),
             GameCodeObject(Matching, "Black/HelpSystem.cpp"),
             GameCodeObject(Matching, "Black/HelpSystemBanter.cpp"),

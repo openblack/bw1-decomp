@@ -1290,19 +1290,19 @@ Black/HelpDudeControl.cpp:
 	.data       start:0x00B1D6A4 end:0x00B1D6E4
 
 Black/HelpEditor.cpp:
-	.text       start:0x00585F30 end:0x00585F70
-	.data       start:0x00B1D6E4 end:0x00B1DA52
+	.text       start:0x00585F30 end:0x00585F90
+	.data       start:0x00B1D6E4 end:0x00B1D6F0
 	.bss        start:0x00C36C00 end:0x00C37200
 
 Black/HelpProfile.cpp:
-	.text       start:0x00585F70 end:0x005863B0
+	.text       start:0x00585F90 end:0x005863B0
 	.rdata      start:0x00853258 end:0x00853284
-	.data       start:0x00B1DA54 end:0x00B1DAC4
+	.data       start:0x00B1D6F0 end:0x00B1DA83
 
 Black/HelpSpirit.cpp:
 	.text       start:0x005863B0 end:0x00586CC0
 	.rdata      start:0x00853284 end:0x00853B28
-	.data       start:0x00B1DAC4 end:0x00B1DAE0
+	.data       start:0x00B1DA88 end:0x00B1DAE0
 
 Black/HelpSystem.cpp:
 	.text       start:0x00586CC0 end:0x00589640
