@@ -27,7 +27,9 @@
 #include "AudioTag.h"
 #include "Game.h"
 #include "Global.h"
+#ifndef VERSION_BW1W100
 #include "HelpDudeLipSync.h"
+#endif
 #include "HelpSystem.h"
 #include "Rand.h"
 
@@ -656,6 +658,7 @@ void EyeBlinker::Interp(EyeBlinker* from, EyeBlinker* to, float t)
 	BlinkDuration = (to->BlinkDuration - from->BlinkDuration) * t + from->BlinkDuration;
 }
 
+#ifndef VERSION_BW1W100
 LipSyncKey LipSyncKey::Interp(LipSyncKey* from, LipSyncKey* to, float time, int count)
 {
 	if (time <= from->Time)
@@ -679,6 +682,7 @@ LipSyncKey LipSyncKey::Interp(LipSyncKey* from, LipSyncKey* to, float time, int 
 	}
 	return key;
 }
+#endif
 
 void EyeBlinker::Update(EyePositions* out, EyePositions* in, float* timer, float dt)
 {
