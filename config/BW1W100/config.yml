@@ -1857,6 +1857,11 @@ add_relocations:
     type: x86_abs32
     target: '?InfoList@GTownDesireInfo@@2PAV1@A'
     addend: 0x9C0
+# InfoList cleanup carries the array-end pointer alongside the guard at the same address.
+  - source: 0x006D69D7
+    type: x86_abs32
+    target: '?InfoList@GTownDesireInfo@@2PAV1@A'
+    addend: 0x990
 # TownDesire references to DesireFunctions::Infos and the end of the table.
   - source: 0x006D8DAF
     type: x86_abs32

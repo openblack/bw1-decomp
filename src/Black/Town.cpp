@@ -3264,7 +3264,10 @@ float Town::GetBaseInfluence()
 #else
 	if (GGame::g_game->LandNumber)
 	{
-		return GetInfo()->BaseInfluenceByLand[GGame::g_game->LandNumber - 1];
+		const unsigned char* infoBytes = reinterpret_cast<const unsigned char*>(GetInfo());
+		const size_t         influenceOffset =
+			offsetof(GTownInfo, BaseInfluenceByLand) + (GGame::g_game->LandNumber - 1) * sizeof(float);
+		return *reinterpret_cast<const float*>(infoBytes + influenceOffset);
 	}
 	return GetInfo()->BaseInfluence;
 #endif

@@ -21,7 +21,7 @@ public:
 	bool32_t (Villager::*CheckSatisfyDesire)();
 	float (Town::*GetVillagerModification)(TOWN_DESIRE_INFO);
 	bool32_t AllowChildren;
-	uint8_t  field_0x64[0x4];
+	int32_t  field_0x64;
 
 	// Static data
 

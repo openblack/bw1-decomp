@@ -55,6 +55,8 @@ public:
 	uint32_t ConvertRealWorldSecondsToGameTicks(float seconds) { return (uint32_t)(seconds * NumGameTicksPerSecond()); }
 	// BW1W120 005575a0 BW1M119 010695d0
 	float GetVisualTime();
+	// BW1W120 00557ae0 BW1M119 01069510
+	float GetIndexBeforeDusk(float duration, float offset);
 	// BW1W120 005575b0 BW1M119 013018c0
 	void SetVisualTime(float time, float duration);
 	// BW1W120 005575e0 BW1M119 010711e0
