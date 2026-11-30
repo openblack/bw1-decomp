@@ -64,8 +64,8 @@ public:
 	float    field_0x14c;
 	uint32_t MinAdultsForLosingVillagersHelp;
 	float    field_0x154;
-	float    field_0x158;
-	float    field_0x15c;
+	float    VillagerDissatisfactionDivisor;
+	float    VillagerUnhappyGuidanceThreshold;
 	float    DiscipleAlignmentChange;
 	float    ForestSearchDistance;
 	uint32_t field_0x168;

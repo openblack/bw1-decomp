@@ -67,6 +67,10 @@ public:
 	void Init(Town* town);
 	// BW1W120 00746140 BW1M119 01567270
 	void SortDesires();
+	// BW1W120 00746190 BW1M119 inlined
+	void SortRawDesires();
+	// BW1W120 007457c0 BW1M119 010732f0
+	void LogDesiresForNetworkDebug();
 	// BW1W120 00745ae0 BW1M119 0105f590
 	void Process();
 	// BW1W120 00745d80 BW1M119 0105fde0

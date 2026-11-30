@@ -134,6 +134,8 @@ public:
 	void HelpSpiritSay(unsigned long text, GUIDANCE_SFX_TYPE sfx);
 	// BW1W120 0071d0b0 BW1M119 015150a0
 	void HelpSpritesSayOneOffGuidanceIfNecessary(ONE_OFF_GUIDANCE_TYPE type);
+	// BW1W120 0071cc40 BW1M119 01515fe0
+	void HelpSpritesVillagerUnhappy(Town& town, float strength);
 	// BW1W120 0071c3f0 BW1M119 01516e00
 	void SetHeartBeatSFXFrequencyPerSecond(float frequency);
 	// BW1W120 0071c450 BW1M119 01516cf0

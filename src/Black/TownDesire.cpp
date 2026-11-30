@@ -14,6 +14,8 @@
 #include "GameInfo.h"
 #include "Game3DObject.h"
 #include "GameOSFile.h"
+#include "GameStats.h"
+#include "InterfaceStatus.h"
 #include "GameReturns.h"
 #include "Landscape.h"
 #include "PlannedMultiMapFixed.h"
@@ -21,6 +23,7 @@
 #include "Player.h"
 #include "PrayerSiteInfo.h"
 #include "Setup.h"
+#include "SoundGuidance.h"
 #include "StoragePit.h"
 #include "Town.h"
 #include "TownCentre.h"
@@ -195,6 +198,56 @@ int TownDesire::QSortCompare(const void* a, const void* b)
 		return 0;
 	}
 	return -1;
+}
+
+void TownDesire::Process()
+{
+	OverallDesire =
+		static_cast<float>(town->GetPopulation() - town->NumVillagersOnWayToWorshipSite - town->WorshipCount);
+	for (unsigned long i = 0; i < TOWN_DESIRE_INFO_LAST; ++i)
+	{
+		ProcessDesire(i);
+	}
+	SortDesires();
+	SortRawDesires();
+	LogDesiresForNetworkDebug();
+
+	const uint32_t satisfactionSampleInterval = 50;
+	if (GGame::g_game->data.GetGameTurn() % satisfactionSampleInterval == 0 && town != NULL)
+	{
+		Town*    currentTown = town;
+		GPlayer* player = currentTown->GetPlayer();
+		if (player != NULL)
+		{
+			float housing =
+				max(RawDesire[TOWN_DESIRE_INFO_FOR_ABODES] + DesireBoost[TOWN_DESIRE_INFO_FOR_ABODES] +
+			            DesireCheat[TOWN_DESIRE_INFO_FOR_ABODES],
+			        RawDesire[TOWN_DESIRE_INFO_FOR_CIVIC_BUILDING] + DesireBoost[TOWN_DESIRE_INFO_FOR_CIVIC_BUILDING] +
+			            DesireCheat[TOWN_DESIRE_INFO_FOR_CIVIC_BUILDING]);
+			float danger =
+				max(RawDesire[TOWN_DESIRE_INFO_FOR_MERCY] + DesireBoost[TOWN_DESIRE_INFO_FOR_MERCY] +
+			            DesireCheat[TOWN_DESIRE_INFO_FOR_MERCY],
+			        RawDesire[TOWN_DESIRE_INFO_FOR_PROTECTION] + DesireBoost[TOWN_DESIRE_INFO_FOR_PROTECTION] +
+			            DesireCheat[TOWN_DESIRE_INFO_FOR_PROTECTION]);
+			float food = RawDesire[TOWN_DESIRE_INFO_FOR_FOOD] + DesireBoost[TOWN_DESIRE_INFO_FOR_FOOD] +
+			             DesireCheat[TOWN_DESIRE_INFO_FOR_FOOD];
+			float dissatisfaction =
+				(food * 2.0f + RawDesire[TOWN_DESIRE_INFO_FOR_WOOD] + DesireBoost[TOWN_DESIRE_INFO_FOR_WOOD] +
+			     DesireCheat[TOWN_DESIRE_INFO_FOR_WOOD] + housing + danger) /
+				currentTown->GetInfo()->VillagerDissatisfactionDivisor;
+			GameStats* stats = player->GetStats();
+			++stats->NumVillagerSatisfactionSamples;
+			stats->TotalVillagerSatisfaction += 1.0f - dissatisfaction;
+			if (dissatisfaction > currentTown->GetInfo()->VillagerUnhappyGuidanceThreshold)
+			{
+				GInterfaceStatus* status = GGame::g_game->MyInterfaceStatus();
+				if (player->IsMemberOfThisPlayer(status))
+				{
+					status->guidance->HelpSpritesVillagerUnhappy(*town, dissatisfaction - 0.6f);
+				}
+			}
+		}
+	}
 }
 
 void TownDesire::SortDesires()
