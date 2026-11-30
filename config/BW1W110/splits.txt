@@ -2719,13 +2719,13 @@ Black/TownAttitudeToCreature.cpp:
 Black/TownCentre.cpp:
 	.text       start:0x00737CE0 end:0x00738CE0
 	.rdata      start:0x00989FE4 end:0x00989FF8
-	.data       start:0x00C11CE8 end:0x00C11EF4
+	.data       start:0x00C11CE8 end:0x00C11E1C
 
 Black/TownDesire.cpp:
 	.text       start:0x00738CE0 end:0x0073CC60
 	.rdata      start:0x00989FF8 end:0x0098A084
-	.CRT$XCU    start:0x009B71F8 end:0x009B71FC align:4
-	.data       start:0x00C11EF4 end:0x00C11F94
+	.CRT$XCU    start:0x009B71E4 end:0x009B71FC align:4
+	.data       start:0x00C11E1C end:0x00C11F94
 	.bss        start:0x00D915FC end:0x00D92690
 
 Black/TownSpellIcon.cpp:

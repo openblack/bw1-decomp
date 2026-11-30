@@ -742,6 +742,20 @@ add_relocations:
     type: x86_abs32
     target: '?InfoList@GTownDesireInfo@@2PAV1@A'
     addend: 0x9C0
+# InfoList cleanup carries the array-end pointer alongside the guard at the same address.
+  - source: 0x00761587
+    type: x86_abs32
+    target: '?InfoList@GTownDesireInfo@@2PAV1@A'
+    addend: 0x990
+# TownDesire references to DesireFunctions::Infos and the end of the table.
+  - source: 0x00763C6F
+    type: x86_abs32
+    target: '?Infos@DesireFunctions@@2PAV1@A'
+    addend: 0x6E8
+  - source: 0x00763CB4
+    type: x86_abs32
+    target: '?Infos@DesireFunctions@@2PAV1@A'
+    addend: 0x6E8
 # BWGameSpy::Think indexes Bans[NumBans - 1] from one element before the array.
   - source: 0x0076C833
     type: x86_abs32

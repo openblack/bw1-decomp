@@ -2911,14 +2911,14 @@ Black/TownCentre.cpp:
 	.text       start:0x00748810 end:0x00749840
 	.rdata      start:0x00A19A5C end:0x00A19A70
 	.CRT$XCU    start:0x00A47904 end:0x00A4790C align:4
-	.data       start:0x00CA39FC end:0x00CA3C14
+	.data       start:0x00CA39FC end:0x00CA3B3C
 	.bss        start:0x00E23AD8 end:0x00E23AE4
 
 Black/TownDesire.cpp:
 	.text       start:0x00749840 end:0x0074D820
 	.rdata      start:0x00A19A70 end:0x00A19AF4
 	.CRT$XCU    start:0x00A4790C end:0x00A4792C align:4
-	.data       start:0x00CA3C14 end:0x00CA3CC4
+	.data       start:0x00CA3B3C end:0x00CA3CC4
 	.bss        start:0x00E23AE4 end:0x00E24B78
 
 Black/TownSpellIcon.cpp:
