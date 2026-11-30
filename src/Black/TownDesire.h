@@ -67,6 +67,10 @@ public:
 	void Init(Town* town);
 	// BW1W120 00746140 BW1M119 01567270
 	void SortDesires();
+	// BW1W120 00746190 BW1M119 inlined
+	void SortRawDesires();
+	// BW1W120 007457c0 BW1M119 010732f0
+	void LogDesiresForNetworkDebug();
 	// BW1W120 00745ae0 BW1M119 0105f590
 	void Process();
 	// BW1W120 00745d80 BW1M119 0105fde0
@@ -74,8 +78,7 @@ public:
 	// BW1W120 007466d0 BW1M119 01061560
 	float GetAlignmentChange();
 	// BW1W120 00745ff0 BW1M119 010789f0
-	// TODO: incorrect return type
-	void CheckVillagerNeededForTownDesire(Villager* villager, float trigger);
+	bool32_t CheckVillagerNeededForTownDesire(Villager* villager, float trigger);
 	// BW1W120 00745e50 BW1M119 015677d0
 	TOWN_DESIRE_INFO GetMostDesired() const;
 	// BW1W120 00745f80 BW1M119 0105ff30
