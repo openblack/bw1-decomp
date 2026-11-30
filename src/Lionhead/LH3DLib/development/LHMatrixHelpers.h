@@ -3,8 +3,8 @@
 
 #include <math.h> /* For cos, sin */
 
-#include "LHMatrix.h" /* For struct LHMatrix */
-#include "LHPoint.h"  /* For struct LHPoint */
+#include <LHMatrix.h> /* For struct LHMatrix */
+#include <LHPoint.h>  /* For struct LHPoint */
 
 // These can't live in LHMatrix.h: every game unit sees that header through BlackPCH.h, so declaring them there moves
 // c2's symbol numbering and takes matched functions such as WorshipSite::SaveObject out of their matching windows.

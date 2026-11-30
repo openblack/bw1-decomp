@@ -39,13 +39,6 @@
 	(result).m[11] = (matrix).GetPos().x * (transform).m[2] + (matrix).GetPos().y * (transform).m[5] +                 \
 	                 (matrix).GetPos().z * (transform).m[8] + (transform).m[11]
 
-// The element names are fabricated, after D3DMATRIX (DirectX 7): the Mac build's GetVectorX/Y/Z and GetPos
-// accessors return the rows at 0x0, 0xc, 0x18 and 0x24.
-// The union is inferred from MSVC6 inliner costs, not from symbols: a store to a named float member costs
-// less IL than a store to m[i]. The helpers written against the named members (SetIdentity, SetScale,
-// Translation, PostTranslation, RotateY) give inline sizes that reproduce the target's inlining decisions in
-// every LH3DObject::SetPosition caller (Object::SetXYZAngles, Abode::CallVirtualFunctionsForCreation, ...)
-// and in LH3DObject::SetPosition's own copy, which inlines all of them. See docs/msvc6_inliner.md.
 struct LHMatrix
 {
 	union {
@@ -58,8 +51,6 @@ struct LHMatrix
 		};
 		float m[0xc]; /* 0x0 */
 	};
-
-	// Non-virtual methods
 
 	// Inliner IL size: 93
 	// BW1W120 00403500 BW1M119 01044210
@@ -366,8 +357,6 @@ struct LHMatrix
 		_32 = r._32;
 		_33 = r._33;
 	}
-	// fabricated name: PostMultiply for the 3x3 part only. The out-of-line copy sits among the ControlHand.cpp
-	// functions; the Mac inlines it into ConvertToCameraFacingMatrix with a nested SetMatrixOnly call.
 	// BW1W120 0046d9d0 BW1M119 inlined
 	void __fastcall PostMultiplyMatrixOnly(const LHMatrix& r)
 	{
@@ -414,8 +403,6 @@ struct LHMatrix
 		point.y = m[1] * x + m[4] * y + m[7] * z + m[10];
 		point.z = m[2] * x + m[5] * y + m[8] * z + m[11];
 	}
-	// fabricated name: scales the 3x3 part and leaves the translation alone, after SetMatrixOnly and
-	// NormaliseMatrixOnly. Inlined into OneOffSpellSeed::FaceCamera on the Mac.
 	// Inliner IL size: 108
 	// BW1W120 00518b90 BW1M119 inlined
 	void ScaleMatrixOnly(float scale)
@@ -430,8 +417,6 @@ struct LHMatrix
 		m[7] *= scale;
 		m[8] *= scale;
 	}
-	// fabricated name: TransformPoint without the translation (after LH3DCore::InverseTransformVector).
-	// Inlined into OneOffSpellSeed::FaceCamera on the Mac.
 	// Inliner IL size: 156
 	// BW1W120 00518bf0 BW1M119 inlined
 	void __fastcall TransformVector(LHPoint& point) const

@@ -3,8 +3,8 @@
 
 #include "LH3DTech.h"   /* For LH3DTech */
 #include "LH3DVertex.h" /* For struct Vertex3D */
-#include "LHMatrix.h"   /* For struct LHMatrix */
-#include "LHPoint.h"    /* For struct LHPoint */
+#include <LHMatrix.h>   /* For struct LHMatrix */
+#include <LHPoint.h>    /* For struct LHPoint */
 
 // These can't live in LH3DTech.h: every game unit sees that header through BlackPCH.h, so declaring them there moves
 // c2's symbol numbering and takes matched functions such as TattooEditor::CreateFakeCreature out of their matching
