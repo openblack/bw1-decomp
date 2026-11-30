@@ -116,12 +116,20 @@ void CreaturePhysical::UpdateAttributesAsTimePasses(const CreatureInfo* info)
 		CLAMP(size, 0.0f, 2.0f);
 		float scale = size * 0.5f + 1.0f;
 		CLAMP(scale, 1.0f, 2.0f);
+#ifdef VERSION_BW1WCI
+		if (creature->mind->agenda.CurrentPlan.creature_action != CREATURE_SLEEP &&
+		    creature->mind->agenda.CurrentPlan.creature_action != CREATURE_REST_TO_GET_BETTER)
+		{
+			Energy -= info->EnergyLoss / scale;
+		}
+#else
 		if (creature->mind->agenda.CurrentPlan.creature_action == CREATURE_SLEEP ||
 		    creature->mind->agenda.CurrentPlan.creature_action == CREATURE_REST_TO_GET_BETTER)
 		{
 			scale += 3.0f;
 		}
 		Energy -= info->EnergyLoss / scale;
+#endif
 		CLAMP(Energy, 0.0f, 1.0f);
 	}
 
@@ -240,12 +248,24 @@ uint32_t CreaturePhysical::GetVisionRange()
 
 void CreaturePhysical::ModifyHeight(float amount)
 {
+#ifdef VERSION_BW1WCI
+	if (creature != NULL && creature->ScriptScale > 0.0f)
+	{
+		return;
+	}
+#endif
 	Size += amount;
 	CLAMP(Size, 0.0f, CREATURE_MAX_HEIGHT);
 }
 
 void Creature::ShrinkDownIfNearCitadel()
 {
+#ifdef VERSION_BW1WCI
+	if (ScriptScale > 0.0f)
+	{
+		return;
+	}
+#endif
 	float size = physical->Size;
 	if (GetPlayer() != NULL && GetPlayer()->GetCitadel() != NULL)
 	{
