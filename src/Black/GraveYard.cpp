@@ -5,8 +5,10 @@
 #include "GameOSFile.h" /* For class GameOSFile */
 #include "Town.h"
 
-// File-level constant: the original keeps it in this unit's .rdata.
 const float GravesToStatus = 0.18f;
+
+// BW1W120 00595df0 BW1M119 null
+void __stdcall fn_00595DF0(int value);
 
 Graveyard::Graveyard(const MapCoords& coords, const GAbodeInfo* info, Town* town, float y_angle, float scale,
                      float food, int wood)
@@ -60,11 +62,13 @@ Graveyard* Graveyard::Create(const MapCoords& coords, const GAbodeInfo* info, To
 	return graveyard;
 }
 
-void Graveyard::CallVirtualFunctionsForCreation(const MapCoords& param_1)
+void Graveyard::CallVirtualFunctionsForCreation(const MapCoords& coords)
 {
 	Abode::CallVirtualFunctionsForCreation(Pos);
 	Game3dObject->UpdateMelting();
 }
+
+void __stdcall fn_00595DF0(int value) {}
 
 void Graveyard::MakeFunctional()
 {
@@ -90,21 +94,21 @@ void Graveyard::ProcessNewDeath()
 	}
 }
 
-bool32_t Graveyard::Load(GameOSFile& file)
-{
-	if (Abode::Load(file))
-	{
-		file.ReadIt(NumGraves);
-		return true;
-	}
-	return false;
-}
-
 bool32_t Graveyard::Save(GameOSFile& file)
 {
 	if (Abode::Save(file))
 	{
 		file.WriteIt(NumGraves);
+		return true;
+	}
+	return false;
+}
+
+bool32_t Graveyard::Load(GameOSFile& file)
+{
+	if (Abode::Load(file))
+	{
+		file.ReadIt(NumGraves);
 		return true;
 	}
 	return false;

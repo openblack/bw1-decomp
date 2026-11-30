@@ -1330,7 +1330,7 @@ LH_RETURN __cdecl GSetup::FeatureMapCommandProcess(long command, LHScriptPramX<c
 			LH3DStorm* storm = LH3DStorm::CreateStorm(info);
 			storm->Lifetime = params->flt[2];
 			LastObject = NULL;
-			storm->Radius = params->flt[7];
+			storm->Speed = params->flt[7];
 			LHPoint destination;
 			GLandscape::ConvertMapCoordToLandscapePoint(GetScriptPos(params->text[8]), destination);
 			storm->Destination = destination;

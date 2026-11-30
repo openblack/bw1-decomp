@@ -416,6 +416,8 @@
 0x005957EB call_rel32 0x004017F9  # GlobalGameList
 0x00595ADA call_indirect 0x008A903C  # GlobalGameList: __imp__DirectXSetupGetVersion
 0x00595BFA call_indirect 0x008A97C4  # GlobalGameList: __imp__LoadImageA@4
+0x00595CCB call_rel32 0x004017F9  # GraveYard
+0x00595DEB call_rel32 0x004017F9  # GraveYard
 0x0059926B call_rel32 0x004017F9  # GSLobbybox
 0x00599F9B call_rel32 0x004017F9  # GSLobbybox
 0x0059C3FB call_rel32 0x004017F9  # GSLobbybox
