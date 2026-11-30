@@ -3,6 +3,7 @@
 
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint16_t, uint32_t, uint8_t */
+#include <string.h> /* For memset */
 
 #include <re_common.h> /* For CLAMP */
 
@@ -21,12 +22,17 @@ class CreatureDamageMap : public Base
 {
 public:
 	uint32_t field_0x8;
-	uint32_t field_0xc;
+	uint16_t field_0xc;
 
 	// Override methods
 
 	// BW1W120 004ef4a0 BW1M119 011e9f00
-	virtual ~CreatureDamageMap();
+	virtual ~CreatureDamageMap() {}
+
+	// Constructors
+
+	// BW1W120 inlined BW1M119 inlined
+	CreatureDamageMap() { memset(&field_0x8, 0, 6); }
 };
 
 #define CREATURE_HEIGHT_TO_SIZE (1.0f / 15.0f)
@@ -34,6 +40,10 @@ public:
 #define CREATURE_MAX_FATNESS_CHANGE_PER_TURN 0.01f
 
 #define CREATURE_MIN_MAX_ENERGY 1.0f
+
+#define CREATURE_KNACKERED_EXHAUSTION 0.8f
+
+#define CREATURE_MAX_HEIGHT 2.0f
 
 class CreaturePhysical : public Base
 {
@@ -68,7 +78,7 @@ public:
 	// Override methods
 
 	// BW1W120 004ef4c0 BW1M119 011e6790
-	virtual ~CreaturePhysical();
+	virtual ~CreaturePhysical() {}
 	// BW1W120 inlined BW1M119 011e3230
 	float GetStrength() { return strength; }
 	// BW1W120 inlined BW1M119 01509280
@@ -81,6 +91,8 @@ public:
 	void UpdateAttributesAfterPerformingAction(unsigned long action);
 	// BW1W120 004ef510 BW1M119 0127a010
 	void UpdateAttributesAsTimePasses(const CreatureInfo* info);
+	// BW1W120 004efa60 BW1M119 01279eb0
+	float CalculateHeightIncrease(const CreatureInfo* info);
 	// BW1W120 004efc40 BW1M119 01279c20
 	void UpdateAttributesBeforeProcessingCreature3D(const CreatureInfo* info);
 	// BW1W120 004f0170 BW1M119 01279640
@@ -95,7 +107,7 @@ public:
 	// Constructors
 
 	// BW1W120 004ef2c0 BW1M119 0127a5d0
-	CreaturePhysical(const MapCoords& coords, uint16_t param_2, const CreatureInfo* info, Creature* creature);
+	CreaturePhysical(const MapCoords& coords, uint16_t angle, const CreatureInfo* info, Creature* creature);
 
 	// Non-virtual methods
 
@@ -107,6 +119,32 @@ public:
 	bool32_t IsKnackered(const CreatureInfo* info);
 	// BW1W120 004efc70 BW1M119 01279b30
 	uint32_t GetVisionRange();
+	// BW1W120 004efca0 BW1M119 inlined
+	void ModifyHeight(float amount);
+	// BW1W120 004efe80 BW1M119 null
+	bool32_t IsEnergyBelow(float value);
+	// BW1W120 004efea0 BW1M119 null
+	bool32_t IsAmountOfPooAbove(float value);
+	// BW1W120 004efec0 BW1M119 null
+	bool32_t IsExhaustionAbove(float value);
+	// BW1W120 004efee0 BW1M119 null
+	bool32_t IsFurtherFromExplorationPosThan(float distance);
+	// BW1W120 004eff20 BW1M119 null
+	bool32_t IsNearerToHandThan(float distance);
+	// BW1W120 004effb0 BW1M119 null
+	bool32_t IsDehydrationAbove(float value);
+	// BW1W120 004effd0 BW1M119 null
+	bool32_t IsLifeBelow(float value);
+	// BW1W120 004f0000 BW1M119 null
+	bool32_t IsTotalDesireLevelAbove(float value);
+	// BW1W120 004f0030 BW1M119 null
+	bool32_t IsIgnoredByPlayerForLongerThan(float seconds);
+	// BW1W120 004f0090 BW1M119 null
+	bool32_t UnreferencedTest(float value);
+	// BW1W120 004f00a0 BW1M119 null
+	bool32_t IsWarmthAbove(float value);
+	// BW1W120 004f00c0 BW1M119 null
+	bool32_t IsWarmthBelow(float value);
 	// BW1W120 004f00e0 BW1M119 01279810
 	bool32_t StartTurning(float heading);
 	// BW1W120 inlined BW1M119 011e9d60

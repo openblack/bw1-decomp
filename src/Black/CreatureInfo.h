@@ -19,12 +19,18 @@ class CreatureInfo : public GLivingInfo
 public:
 	uint32_t CreatureType; /* 0x1f4 */
 	float    field_0x1f8[0x4];
-	uint32_t field_0x208;
-	float    field_0x20c;
-	uint32_t field_0x210;
-	float    field_0x214[0x2];
-	float    StarvingEnergy; /* 0x21c */
-	float    field_0x220[0x6];
+	float    Warmth; /* 0x208 */
+	float    PreferredTemperature;  /* 0x20c */
+	uint32_t SecondsPerAgeIncrease; /* 0x210 */
+	float    GrowthTime;            /* 0x214 */
+	float    field_0x218;
+	float    StarvingEnergy;           /* 0x21c */
+	float    ExhaustionIncrease;       /* 0x220 */
+	float    DehydrationTime;          /* 0x224 */
+	float    StrengthDecay;            /* 0x228 */
+	float    CarryingStrengthGainTime; /* 0x22c */
+	float    EnergyLoss;               /* 0x230 */
+	float    FatnessLoss;              /* 0x234 */
 	float    FoodEnergyGain;     /* 0x238 */
 	float    RestLifeGain;       /* 0x23c */
 	float    RestExhaustionLoss; /* 0x240 */

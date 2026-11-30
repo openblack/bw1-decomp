@@ -126,6 +126,12 @@ struct LH3DMaterial
 	bool32_t IsNeedTilling() { return Flags & FLAG_NEED_TILLING; }
 	// BW1W120 inlined BW1M119 inlined
 	int GetEnvMap() { return (Flags / FLAG_ENV_MAP) & (LH3D_ENV_MAP_TABLE_SIZE - 1); }
+	// BW1W120 inlined BW1M119 inlined
+	void SetEnvMap(int env_map)
+	{
+		Flags &= FLAG_ENV_MAP - 1;
+		Flags |= (env_map & (LH3D_ENV_MAP_TABLE_SIZE - 1)) * FLAG_ENV_MAP;
+	}
 	// BW1W120 inlined BW1M119 0106b420 (LHCombined Release)
 	unsigned long GetTextureId() { return (unsigned long)texture; }
 	// BW1W120 inlined BW1M119 010303e0 (LHCombined Release)
