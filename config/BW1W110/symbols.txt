@@ -43274,6 +43274,7 @@ _InverseSqrtTableInitialised = .data:0x00D956E0; // type:object size:0x4 scope:l
 _VersionInformation = .data:0x00D956F0; // type:object size:0x1A0 scope:local
 ?InfoList@GVillagerInfo@@2PAV1@A = .data:0x00D958B8; // type:object size:0x131D0 scope:global
 _g_ClearAreaPoint = .data:0x00DA8AA8; // type:object size:0x18 scope:local
+_SecondsPerYear = .data:0x00DA8AC0; // type:object size:0x4 scope:local
 ?First@VillagerNameBlock@@2PAU1@A = .data:0x00DA8AF4; // type:object size:0x4 scope:global
 ?First@VillagerName@@2PAU1@A = .data:0x00DA8AF8; // type:object size:0x4 scope:global
 ?Infos@GVillagerStateTableInfo@@2PAV1@A = .data:0x00DA8B38; // type:object size:0x112EC scope:global
