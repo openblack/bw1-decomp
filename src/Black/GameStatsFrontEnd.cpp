@@ -1424,8 +1424,8 @@ static void LeaveGameButtonCallback(SetupBox* box, SetupControl* control)
 		return;
 	}
 #if !defined(VERSION_BW1W100) && !defined(VERSION_BW1W110)
-	if (GGame::g_game->GetMyLHPlayer() == GGame::g_game->GetTeamLeaderLHPlayer() &&
-	    GGame::g_game->MyInterface()->player->ClanID != 0)
+	LHPlayer* teamLeader = GGame::g_game->GetTeamLeaderLHPlayer();
+	if (GGame::g_game->GetMyLHPlayer() == teamLeader && GGame::g_game->MyInterface()->player->ClanID != 0)
 		FrontEnd::EndGameDialog->Result = END_GAME_RESULT_NONE;
 #endif
 	GGame::g_game->QuitGameAndGoIntoNetworkLobby();
