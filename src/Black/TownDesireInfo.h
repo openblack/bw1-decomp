@@ -50,8 +50,6 @@ public:
 
 	// Override methods
 
-	// BW1W120 00744b90 BW1M119 015662f0
-	virtual ~GTownDesireInfo();
 	// BW1W120 00744b20 BW1M119 015681c0
 	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
 

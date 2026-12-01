@@ -1865,6 +1865,20 @@ add_relocations:
     type: x86_abs32
     target: '?InfoList@GTownDesireInfo@@2PAV1@A'
     addend: 0x9C0
+# InfoList cleanup carries the array-end pointer alongside the guard at the same address.
+  - source: 0x006D69D7
+    type: x86_abs32
+    target: '?InfoList@GTownDesireInfo@@2PAV1@A'
+    addend: 0x990
+# TownDesire references to DesireFunctions::Infos and the end of the table.
+  - source: 0x006D8DAF
+    type: x86_abs32
+    target: '?Infos@DesireFunctions@@2PAV1@A'
+    addend: 0x6E8
+  - source: 0x006D8DF4
+    type: x86_abs32
+    target: '?Infos@DesireFunctions@@2PAV1@A'
+    addend: 0x6E8
 # memmove.obj: references the object relocates but dtk leaves unrelocated.
   - source: 0x007340C4
     type: x86_abs32

@@ -29,17 +29,14 @@ bool32_t Villager::CheckNeededForCivic()
 // BW1W120 007581a0 BW1M119 01080060
 uint32_t Villager::CheckNeededForTownDesire()
 {
-	// TODO: the success path deliberately falls off the end (C4715): the target returns
-	// whatever eax CheckVillagerNeededForTownDesire left behind (declared void but really
-	// returns a value — see TownDesire.h).
 	if (GetTown() != NULL)
 	{
-		float trigger = GetOwnDesiresTrigger();
-		GetTown()->desire.CheckVillagerNeededForTownDesire(this, trigger);
+		float          trigger = GetOwnDesiresTrigger();
+		const bool32_t needed = GetTown()->desire.CheckVillagerNeededForTownDesire(this, trigger);
 		Flags &= ~VILLAGER_FLAG_AFTER_TAP_ON_ABODE;
+		return needed;
 	}
-	else
-		return 0;
+	return false;
 }
 
 float Villager::GetOwnDesiresTrigger()

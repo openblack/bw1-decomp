@@ -21,7 +21,7 @@ class GTownInfo : public GContainerInfo
 public:
 	uint8_t  field_0x14[0x34];
 	uint32_t FemalePercentage;
-	uint32_t field_0x4c;
+	uint32_t AbodeProcessIntervalInTurns;
 	uint32_t MinTurnsBetweenAbodes;
 	uint32_t JobWeights[VILLAGER_JOB_LAST];
 	uint8_t  field_0x74[0x4];
@@ -33,8 +33,15 @@ public:
 	float    FirstAttackAggressorBonus;
 	uint8_t  field_0xb0[0x8];
 	float    InitialBeliefInNeutralPlayer;
-	// TODO: Extent unknown (at most 0xe entries); Town::GetBaseInfluence indexes it with GGame::LandNumber.
-	float    BaseInfluenceByLand[0xe];
+	float    DesireAlignmentScale;
+	float    BaseInfluenceByLand[GAME_NUM_CAMPAIGN_LANDS];
+	float    SleepDesireThreshold;
+	float    DinnerFoodReserveMultiplier;
+	float    MinimumWoodReserve;
+	float    MaximumWoodReserve;
+	float    BuildingsPerWoodReserve;
+	float    RelaxationTimeBeforeDusk;
+	float    StartingBeliefForCreatedTown;
 	int      DefaultVillagerCapacity;
 	float    ResourceBeliefMultiplier;
 	float    ForeignResourceBeliefMultiplier;
@@ -42,7 +49,7 @@ public:
 	uint32_t field_0x104;
 	uint32_t field_0x108;
 	float    RepairDesireThreshold;
-	uint32_t field_0x110;
+	uint32_t EmergencyDurationInTurns;
 	uint8_t  field_0x114[0x10];
 	float    DiscipleMinDesire;
 	float    DiscipleMaxDesire;
@@ -57,8 +64,8 @@ public:
 	float    field_0x14c;
 	uint32_t MinAdultsForLosingVillagersHelp;
 	float    field_0x154;
-	float    field_0x158;
-	float    field_0x15c;
+	float    VillagerDissatisfactionDivisor;
+	float    VillagerUnhappyGuidanceThreshold;
 	float    DiscipleAlignmentChange;
 	float    ForestSearchDistance;
 	uint32_t field_0x168;

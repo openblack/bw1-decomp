@@ -1375,6 +1375,11 @@ add_relocations:
   - source: 0x0087008D
     type: x86_abs32
     target: '__real@4@bffc860a920000000000'
+# HelpProfile::Draw compares against the end of HelpEventNames, which is the start of its first string.
+  - source: 0x005C7DBD
+    type: x86_abs32
+    target: '_HelpEventNames'
+    addend: 0xC4
 # HelpSystem::ProcessInterfaceMessageSets compares against the end of InterfaceMessageSets, which is the start of the next table.
   - source: 0x005CC1B2
     type: x86_abs32
@@ -1503,6 +1508,22 @@ add_relocations:
     type: x86_abs32
     target: '?InfoList@GTownDesireInfo@@2PAV1@A'
     addend: 0x9C0
+  - source: 0x00749947
+    type: x86_abs32
+    target: '?InfoList@GTownDesireInfo@@2PAV1@A'
+    addend: 0x990
+# TownDesire references to DesireFunctions::Infos and the end of the table.
+  - source: 0x0074C02F
+    type: x86_abs32
+    target: '?Infos@DesireFunctions@@2PAV1@A'
+    addend: 0x6E8
+  - source: 0x0074C05A
+    type: x86_abs32
+    target: '?Infos@DesireFunctions@@2PAV1@A'
+  - source: 0x0074C074
+    type: x86_abs32
+    target: '?Infos@DesireFunctions@@2PAV1@A'
+    addend: 0x6E8
 # WinCondition.cpp's std::getline: the catch funclet's continuation address and the catch handler entry in its
 # .xdata$x handler table point inside the function (dtk leaves both unrelocated).
   - source: 0x0077DAA9

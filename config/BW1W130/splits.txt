@@ -1453,20 +1453,21 @@ Black/HelpDudeLipSync.cpp:
 Black/HelpEditor.cpp:
 	.text       start:0x005C78C0 end:0x005C7AE0
 	.CRT$XCU    start:0x00A46BA8 end:0x00A46BAC align:4
-	.data       start:0x00C710F0 end:0x00C714D4
+	.data       start:0x00C710F0 end:0x00C71174
 	.bss        start:0x00D96AA0 end:0x00D970A8
 
 Black/HelpProfile.cpp:
 	.text       start:0x005C7AE0 end:0x005C7F90
 	.rdata      start:0x0092EB48 end:0x0092EB74
+	.rdata$r    start:0x00A314C8 end:0x00A31514
 	.CRT$XCU    start:0x00A46BAC end:0x00A46BB0 align:4
-	.data       start:0x00C714D4 end:0x00C7154C
+	.data       start:0x00C71174 end:0x00C7150B
 
 Black/HelpSpirit.cpp:
 	.text       start:0x005C7F90 end:0x005C8900
 	.rdata      start:0x0092EB74 end:0x0092F418
 	.CRT$XCU    start:0x00A46BB0 end:0x00A46BB8 align:4
-	.data       start:0x00C7154C end:0x00C71574
+	.data       start:0x00C71510 end:0x00C71574
 
 Black/HelpSystem.cpp:
 	.text       start:0x005C8900 end:0x005CB980
@@ -2910,14 +2911,14 @@ Black/TownCentre.cpp:
 	.text       start:0x00748810 end:0x00749840
 	.rdata      start:0x00A19A5C end:0x00A19A70
 	.CRT$XCU    start:0x00A47904 end:0x00A4790C align:4
-	.data       start:0x00CA39FC end:0x00CA3C14
+	.data       start:0x00CA39FC end:0x00CA3B3C
 	.bss        start:0x00E23AD8 end:0x00E23AE4
 
 Black/TownDesire.cpp:
 	.text       start:0x00749840 end:0x0074D820
 	.rdata      start:0x00A19A70 end:0x00A19AF4
 	.CRT$XCU    start:0x00A4790C end:0x00A4792C align:4
-	.data       start:0x00CA3C14 end:0x00CA3CC4
+	.data       start:0x00CA3B3C end:0x00CA3CC4
 	.bss        start:0x00E23AE4 end:0x00E24B78
 
 Black/TownSpellIcon.cpp:

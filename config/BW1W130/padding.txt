@@ -1542,6 +1542,13 @@
 0x005C7752 jmp_run 0x005C76C3  # HelpDudeLipSync
 0x005C777B jmp_run 0x005C7752  # HelpDudeLipSync
 0x005C784B copy_run 0x005C777B  # HelpDudeLipSync
+0x005C7B38 padding_bytes b81400e968ffffff  # HelpProfile
+0x005C7B63 padding_bytes 9200e8430000005e8bc75b5fc3  # HelpProfile
+0x005C7C37 padding_bytes 83c4088be923ffffff  # HelpProfile
+0x005C7D77 padding_bytes cfe88c00e9b7feffff  # HelpProfile
+0x005C7DD5 padding_bytes e80f1ce8ff83e997ffffff  # HelpProfile
+0x005C7EB2 padding_bytes 0000e8c21ce8ff83c4e915ffffff  # HelpProfile
+0x005C7F52 padding_bytes 83c4105f5e5d5b81c4e952ffffff  # HelpProfile
 0x005C891B jmp_run 0x005C88C5  # HelpSystem
 0x005C8943 copy_run 0x005C891B  # HelpSystem
 0x005C8A09 copy_run 0x005C8943  # HelpSystem
