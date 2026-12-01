@@ -86,7 +86,7 @@ struct ClearAreaPoint
 	// Non-virtual methods
 
 	// BW1W120 007591e0 BW1M119 0157d1a0
-	bool32_t ProcessPoint(const LHPoint& point);
+	static bool32_t ProcessPoint(const LHPoint& point);
 };
 
 struct DiscipleInfo
@@ -250,7 +250,7 @@ public:
 		};
 		struct
 		{
-			JustWholeMapXZ DancePos;
+			JustWholeMapXZ StateMapPos;
 		};
 		struct
 		{
@@ -276,7 +276,7 @@ public:
 		};
 		struct
 		{
-			uint32_t ClearAreaPos[VILLAGER_NUM_CLEAR_AREA_COORDS];
+			uint32_t ClearAreaSaveWords[VILLAGER_NUM_CLEAR_AREA_COORDS];
 			float    ClearAreaRadius;
 		};
 	};
@@ -1178,8 +1178,10 @@ public:
 	bool IsScaffoldValid();
 	// BW1W120 00759600 BW1M119 0157c710
 	bool32_t ExitBringScaffoldToBuildingSite(unsigned char param_1);
+#ifndef VERSION_BW1W100
 	// BW1W120 00759610 BW1M119 0157c490
-	MapCoords* GetPosForPushObject(Object* param_1, MapCoords& param_2);
+	MapCoords GetPosForPushObject(Object* object, MapCoords& origin);
+#endif
 	// BW1W120 00759750 BW1M119 0157c3b0
 	bool32_t EnterBuilding(unsigned char param_1, unsigned char param_2);
 	// BW1W120 007597b0 BW1M119 0157c2c0

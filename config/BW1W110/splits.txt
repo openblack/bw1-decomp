@@ -2775,28 +2775,33 @@ Black/Villager.cpp:
 
 Black/VillagerCheck.cpp:
 	.text       start:0x0074AD30 end:0x0074B8E0
+	.rdata      start:0x0098A8A0 end:0x0098A8AC
 	.CRT$XCU    start:0x009B7244 end:0x009B7250 align:4
 
 Black/VillagerChild.cpp:
 	.text       start:0x0074B8E0 end:0x0074C170
+	.rdata      start:0x0098A8AC end:0x0098A8B8
 	.data       start:0x00C12768 end:0x00C12788
 
 Black/VillagerCivic.cpp:
 	.text       start:0x0074C170 end:0x0074D830
-	.rdata      start:0x0098A89C end:0x0098A8DC
-	.CRT$XCU    start:0x009B7258 end:0x009B725C align:4
+	.rdata      start:0x0098A8B8 end:0x0098A8C8
+	.CRT$XCU    start:0x009B7254 end:0x009B725C align:4
 	.data       start:0x00C12788 end:0x00C127AC
+	.bss        start:0x00DA8AA8 end:0x00DA8AC0
 
 Black/VillagerDance.cpp:
 	.text       start:0x0074D830 end:0x0074DB80
+	.rdata      start:0x0098A8C8 end:0x0098A8D0
 	.CRT$XCU    start:0x009B7260 end:0x009B7264 align:4
 
 Black/VillagerFarmer.cpp:
 	.text       start:0x0074DB80 end:0x0074E330
+	.rdata      start:0x0098A8D0 end:0x0098A8D8
 
 Black/VillagerFireman.cpp:
 	.text       start:0x0074E330 end:0x0074F3F0
-	.rdata      start:0x0098A8DC end:0x0098A90C
+	.rdata      start:0x0098A8D8 end:0x0098A90C
 	.data       start:0x00C127AC end:0x00C12810
 
 Black/VillagerFisherman.cpp:

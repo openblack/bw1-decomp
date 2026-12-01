@@ -1871,6 +1871,17 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@DesireFunctions@@2PAV1@A'
     addend: 0x6E8
+# GotoBuildingSite and ReenterBuildingState call the reference overload folded with the pointer overload.
+  - source: 0x006E7EEF
+    type: x86_rel32
+    target: '?GetDistanceInMetres@GUtils@@SAMABUMapCoords@@0@Z'
+  - source: 0x006E8446
+    type: x86_rel32
+    target: '?GetDistanceInMetres@GUtils@@SAMABUMapCoords@@0@Z'
+# ClearAreaPoint::ProcessPoint calls the reference overload folded with the pointer overload.
+  - source: 0x006E86CC
+    type: x86_rel32
+    target: '?GetDistanceInMetres@GUtils@@SAMABUMapCoords@@0@Z'
 # memmove.obj: references the object relocates but dtk leaves unrelocated.
   - source: 0x007340C4
     type: x86_abs32
