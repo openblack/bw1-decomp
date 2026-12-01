@@ -20,16 +20,16 @@ class Object;
 class CreatureDamageMap : public Base
 {
 public:
-	uint8_t field_0x8[6];
+	uint8_t Damage[6];
 
 	// Constructors
 
 	// BW1W120 inlined BW1M119 inlined
 	CreatureDamageMap()
 	{
-		for (int i = 0; i < ARRAY_SIZE(field_0x8); i++)
+		for (int i = 0; i < ARRAY_SIZE(Damage); i++)
 		{
-			field_0x8[i] = 0;
+			Damage[i] = 0;
 		}
 	}
 };
