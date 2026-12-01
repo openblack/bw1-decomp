@@ -183,6 +183,8 @@ struct LH3DTexture
 	static LH3DTexture* Create(void* source, unsigned long flags, unsigned long id, TextureFormat* format);
 	// BW1W120 00837400 BW1M119 010c9d00 (LHCombined Release)
 	static void LoadFromHD(LH3DSurfDesc* desc, char* name, unsigned long format_type, int alpha);
+	// BW1W120 null BW1M119 010c7390 (LHCombined Release)
+	static void LoadFromPICTResource(LH3DSurfDesc* desc, uint8_t* resource, unsigned long format_type, int alpha);
 	// BW1W120 008377e0 BW1M119 inlined
 	static void SetPackedTexture();
 	// BW1W120 00837cf0 BW1M119 010c9940 (LHCombined Release)

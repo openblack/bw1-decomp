@@ -42,17 +42,25 @@ struct LH3DLevelOfDetail
 	static bool32_t g_b_use_weather_system;
 	static bool32_t g_b_use_day_and_night;
 	static bool32_t g_b_use_creature_foot_print;
+	// BW1W120 00c38208 BW1M119 011ce874 (LHCombined Release)
+	static bool32_t g_b_use_repulse_by_hand;
 	// BW1W120 00c3820c BW1M119 011ce878 (LHCombined Release)
 	static bool32_t g_b_draw_dynamic_shadow;
+	// BW1W120 00c38210 BW1M119 011ce87c (LHCombined Release)
+	static bool32_t g_b_draw_reflection;
 	static bool32_t g_b_use_liquid_particle;
 	static bool32_t g_b_use_hair;
+	// BW1W120 00c3821c BW1M119 011ce888 (LHCombined Release)
+	static bool32_t g_b_poo;
 	// BW1W120 00c38220 BW1M119 011ce88c (LHCombined Release)
 	static bool32_t g_b_objects_cast_shadow;
 	// BW1W120 00c38224 BW1M119 011ce890 (LHCombined Release)
 	static bool32_t g_b_dynamic_lighting_on_objects;
 	// BW1W120 00c38228 BW1M119 011ce894 (LHCombined Release)
 	static float g_water_tilling;
-	static float g_colour_boost;
+	// BW1W120 00c3822c BW1M119 011ce898 (LHCombined Release)
+	static bool32_t g_can_read_z_buffer;
+	static float    g_colour_boost;
 	// BW1W120 00eb996c BW1M119 011f2498 (LHCombined Release)
 	static long g_num_rainsplash;
 
