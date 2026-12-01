@@ -1125,23 +1125,23 @@ public:
 	// BW1W120 00758390 BW1M119 0157ec70
 	bool32_t RunAwayFromObjectReaction();
 	// BW1W120 007584b0 BW1M119 0157eb40
-	bool32_t SetupBuildingObject(BuildingSite* building_site);
+	bool32_t SetupBuildingObject(BuildingSite* site);
 	// BW1W120 00758530 BW1M119 0157e990
-	bool32_t SetupBuildingObject(MultiMapFixed* building_site);
+	bool32_t SetupBuildingObject(MultiMapFixed* building);
 	// BW1W120 007585a0 BW1M119 0157e820
-	bool32_t SetupWaitForWood(BuildingSite* param_1);
+	bool32_t SetupWaitForWood(BuildingSite* site);
 	// BW1W120 007586b0 BW1M119 0157e780
 	bool32_t WaitForWood();
 	// BW1W120 007586e0 BW1M119 0157e5b0
-	bool32_t SetupGetBuildingSupplies(BuildingSite* building_site);
+	bool32_t SetupGetBuildingSupplies(BuildingSite* site);
 	// BW1W120 007587d0 BW1M119 0157e340
-	bool32_t GotoStoragePitForBuildingMaterials(BuildingSite* param_1);
+	bool32_t GotoStoragePitForBuildingMaterials(BuildingSite* site);
 	// BW1W120 00758960 BW1M119 0157e270
-	bool32_t GotoWorkshopForBuildingMaterials(BuildingSite* building_site);
+	bool32_t GotoWorkshopForBuildingMaterials(BuildingSite* site);
 	// BW1W120 00758990 BW1M119 0157e160
 	bool32_t ArrivesAtStoragePitForBuildingMaterials();
 	// BW1W120 00758a00 BW1M119 0157df60
-	bool32_t GotoBuildingSite(BuildingSite* param_1);
+	bool32_t GotoBuildingSite(BuildingSite* site);
 	// BW1W120 00758af0 BW1M119 0157dca0
 	bool32_t ArrivesAtBuildingSite();
 	// BW1W120 00758c40 BW1M119 0157d950
@@ -1159,7 +1159,7 @@ public:
 	// BW1W120 00758f60 BW1M119 0157d370
 	bool32_t ReenterBuildingState();
 	// BW1W120 007590a0 BW1M119 0157cfc0
-	bool32_t CheckForClearArea(const MapCoords& param_1, float param_2);
+	bool32_t CheckForClearArea(const MapCoords& centre, float radius);
 	// BW1W120 007592e0 BW1M119 0157cf30
 	bool32_t ArriveAtPushObject();
 	// BW1W120 00759330 BW1M119 0157cdc0
@@ -1183,9 +1183,9 @@ public:
 	MapCoords GetPosForPushObject(Object* object, MapCoords& origin);
 #endif
 	// BW1W120 00759750 BW1M119 0157c3b0
-	bool32_t EnterBuilding(unsigned char param_1, unsigned char param_2);
+	bool32_t EnterBuilding(unsigned char previousState, unsigned char nextState);
 	// BW1W120 007597b0 BW1M119 0157c2c0
-	bool32_t ExitBuilding(unsigned char param_1);
+	bool32_t ExitBuilding(unsigned char state);
 	// BW1W120 00759890 BW1M119 0157f720
 	Villager* FindImmediateNeighbour();
 	// BW1W120 00759930 BW1M119 0157f6b0
@@ -1437,7 +1437,7 @@ public:
 	// BW1W120 0075f4a0 BW1M119 0158d960
 	bool32_t CheckSatisfyWoodDesire();
 	// BW1W120 0075f510 BW1M119 0158d660
-	uint32_t DecideHowToGetWood(int param_1, BigForest** param_2, Forest** param_3);
+	uint32_t DecideHowToGetWood(int forBuilding, BigForest** bigForest, Forest** forest);
 	// BW1W120 0075f710 BW1M119 0158d600
 	bool32_t ForesterGotoForest();
 	// BW1W120 0075f720 BW1M119 0158d4e0

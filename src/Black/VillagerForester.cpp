@@ -31,7 +31,7 @@ bool32_t Villager::CheckSatisfyWoodDesire()
 }
 
 // BW1W120 0075f510 BW1M119 0158d660
-uint32_t Villager::DecideHowToGetWood(int param_1, BigForest** param_2, Forest** param_3)
+uint32_t Villager::DecideHowToGetWood(int forBuilding, BigForest** bigForest, Forest** forest)
 {
 	// TODO: deferred — calls the UNNAMED global fn_0053A1A0 (nearest-forest-with-trees
 	// search; symbols.txt has no name for it) so the call can't be reproduced by name.
