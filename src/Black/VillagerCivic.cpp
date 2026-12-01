@@ -285,38 +285,41 @@ bool32_t Villager::GotoBuildingSite(BuildingSite* site)
 // BW1W120 00758af0 BW1M119 0157dca0
 bool32_t Villager::ArrivesAtBuildingSite()
 {
-	if (GetTown()->IsBuildingSiteValid(building_site))
+	BuildingSite* site = building_site;
+	if (!GetTown()->IsBuildingSiteValid(site))
 	{
-		const long builderPositionIndex = BuildPosIndex;
-		if (builderPositionIndex >= 0 && builderPositionIndex < POS_BUILDER_POSITION_COUNT)
-		{
-			LHPoint*  builderPoint = &building_site->BuilderPositions.Positions[builderPositionIndex];
-			MapCoords builderPosition;
-			builderPosition.SetX(builderPoint->x);
-			builderPosition.SetZ(builderPoint->z);
-			builderPosition.altitude = 0.0f;
-			if (Pos.GetDistance(builderPosition) > 0.2f)
-			{
-				SetupMoveToWithHug(builderPosition, VILLAGER_STATE_ARRIVES_AT_BUILDING_SITE);
-				return true;
-			}
-			if (LookAtObject(building_site->GetBuilding(), LIVING_LOOK_AT_SPEED_NORMAL) == true)
-			{
-				int16_t wood = ResourceHeld[RESOURCE_TYPE_WOOD];
-				if (wood != 0)
-				{
-					building_site->AddResource(RESOURCE_TYPE_WOOD, wood, NULL, false, &Pos, 0);
-					DropWood(0);
-					SetStateCarriedObject();
-				}
-				uint16_t turnsSinceStateChange = action.TurnsSinceStateChange;
-				PlayAnimThenSetState(VILLAGER_STATE_BUILDING, 1);
-				action.TurnsSinceStateChange = turnsSinceStateChange;
-			}
-			return true;
-		}
+		SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
+		return true;
 	}
-	SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
+	const long builderPositionIndex = BuildPosIndex;
+	if (builderPositionIndex < 0 || builderPositionIndex >= POS_BUILDER_POSITION_COUNT)
+	{
+		SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
+		return true;
+	}
+	LHPoint*  builderPoint = &building_site->BuilderPositions.Positions[builderPositionIndex];
+	MapCoords builderPosition;
+	builderPosition.SetX(builderPoint->x);
+	builderPosition.SetZ(builderPoint->z);
+	builderPosition.altitude = 0.0f;
+	if (Pos.GetDistance(builderPosition) > 0.2f)
+	{
+		SetupMoveToWithHug(builderPosition, VILLAGER_STATE_ARRIVES_AT_BUILDING_SITE);
+		return true;
+	}
+	if (LookAtObject(building_site->GetBuilding(), LIVING_LOOK_AT_SPEED_NORMAL) == true)
+	{
+		int16_t wood = ResourceHeld[RESOURCE_TYPE_WOOD];
+		if (wood != 0)
+		{
+			building_site->AddResource(RESOURCE_TYPE_WOOD, wood, NULL, false, &Pos, 0);
+			DropWood(0);
+			SetStateCarriedObject();
+		}
+		uint16_t turnsSinceStateChange = action.TurnsSinceStateChange;
+		PlayAnimThenSetState(VILLAGER_STATE_BUILDING, 1);
+		action.TurnsSinceStateChange = turnsSinceStateChange;
+	}
 	return true;
 }
 
