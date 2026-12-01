@@ -340,10 +340,7 @@ bool32_t Villager::Building()
 		const float minimumWorkRate = 1.0f;
 		const float maximumWorkRate = 1.2f;
 		float       workRate = 1.0f - Pos.GetAlignment() * alignmentEffectOnWorkRate;
-		if (workRate < minimumWorkRate)
-			workRate = minimumWorkRate;
-		else if (workRate > maximumWorkRate)
-			workRate = maximumWorkRate;
+		CLAMP(workRate, minimumWorkRate, maximumWorkRate);
 		const uint32_t woodUsedThisCycle =
 			min(site->GetResource(RESOURCE_TYPE_WOOD), static_cast<uint32_t>(GetWoodUsedPerBuild() * workRate));
 		MultiMapFixed* building = site->GetBuilding();
