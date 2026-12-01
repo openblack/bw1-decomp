@@ -13,18 +13,21 @@
 #include <Lionhead/LHMultiplayer/ver4.0/LHPlayer.h>         /* For LHPlayer */
 #include <Lionhead/LHMultiplayer/ver4.0/LHSession.h>        /* For LHSession::StopSession */
 
+#include "EndGameBox.h"
+
 #include "Creature.h"   /* For Creature::GetCreature3D */
 #include "Creature3D.h" /* For LH3DCreature::DrawNow */
 
 #include "GameStatsList.h" /* For NewGameStatsList */
 #include "FrontEnd.h"      /* For FRONT_END_TAB_FIRST_ID */
 #include "Game.h"          /* For GGame::g_game */
-#include "EndGameBox.h"
 #include "GameStats.h"
 #include "HelpText.h"  /* For HelpTextDataBase::HelpTextDatabase */
 #include "Interface.h" /* For GInterface::player */
 #include "InterfaceStatus.h"
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 #include "MultiplayerConditionBox.h"
+#endif
 #include "Player.h" /* For GPlayer::GetPlayer3DColor */
 #include "SoundGuidance.h"
 #include "WinCondition.h"
