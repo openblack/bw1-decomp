@@ -367,6 +367,11 @@ void SnowCell::Update(float time)
 	}
 }
 
+static inline void SetSnowQuadColour(LH3DColor* colours, const LH3DColor& colour)
+{
+	colours[0] = colours[1] = colours[2] = colours[3] = colour;
+}
+
 void SnowCell::PrepareForDraw(int colour)
 {
 	LHPoint*   pnt = LH3DAtmos::v_pnt[LH3D_ATMOS_BUFFER_SNOW];
@@ -393,12 +398,12 @@ void SnowCell::PrepareForDraw(int colour)
 		uv[6] = 63.0f / LH3D_ATMOS_TEXTURE_SIZE;
 		uv[7] = 1.0f / LH3D_ATMOS_TEXTURE_SIZE;
 		uv += 8;
-		col[0] = col[1] = col[2] = col[3] = LH3DColor(colour);
+		SetSnowQuadColour(col, LH3DColor(colour));
 		col += 4;
 		LHMatrix matrix;
 		matrix.SetYXZMatrixOnly(flake->Rotation.x, flake->Rotation.y, flake->Rotation.z);
-		LHPoint across(matrix.m[0], matrix.m[1], matrix.m[2]);
-		LHPoint up(matrix.m[6], matrix.m[7], matrix.m[8]);
+		LHPoint across(matrix.GetVectorX().x, matrix.GetVectorX().y, matrix.GetVectorX().z);
+		LHPoint up(matrix.GetVectorZ().x, matrix.GetVectorZ().y, matrix.GetVectorZ().z);
 		up *= 0.3f;
 		across *= 0.3f;
 		pnt[0] = flake->Pos + across + up;
