@@ -558,6 +558,7 @@ LHPoint LH3DAtmos::GetWindAtPoint(const LHPoint& point, bool smooth)
 
 WeatherInfo LH3DAtmos::GetWeatherSmooth(const LHPoint& point, int recalc)
 {
+	const int    fullBlendWeight = 256;
 	float        fx = point.x / LH3D_ATMOS_CELL_SIZE;
 	float        fz = point.z / LH3D_ATMOS_CELL_SIZE;
 	int          x = (int)fx;
@@ -585,8 +586,8 @@ WeatherInfo LH3DAtmos::GetWeatherSmooth(const LHPoint& point, int recalc)
 			RecalcAtmos(info11, x + 1, z + 1);
 		}
 	}
-	int         wx = (int)((fx - x) * 256.0f);
-	int         wz = (int)((fz - z) * 256.0f);
+	int         wx = (int)((fx - x) * fullBlendWeight);
+	int         wz = (int)((fz - z) * fullBlendWeight);
 	WeatherInfo top;
 	top.Interpolate(*info00, *info10, wx);
 	WeatherInfo bottom;
@@ -596,7 +597,7 @@ WeatherInfo LH3DAtmos::GetWeatherSmooth(const LHPoint& point, int recalc)
 	if (point.y > LH3D_ATMOS_HIGH_ALTITUDE)
 	{
 		int high = (int)((point.y - LH3D_ATMOS_HIGH_ALTITUDE) * 0.25f);
-		high = min(256, high);
+		high = min(fullBlendWeight, high);
 		top.Interpolate(weather, ambient, high);
 		ApplyAltitude(top, point.y);
 		return top;
