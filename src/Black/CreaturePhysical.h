@@ -8,32 +8,6 @@
 
 #include "Base.h" /* For struct Base */
 
-// Forward Declares
-
-class Archive;
-class Creature;
-class CreatureInfo;
-class LH3DCreature;
-struct MapCoords;
-class Object;
-
-class CreatureDamageMap : public Base
-{
-public:
-	uint8_t Damage[6];
-
-	// Constructors
-
-	// BW1W120 inlined BW1M119 inlined
-	CreatureDamageMap()
-	{
-		for (int i = 0; i < ARRAY_SIZE(Damage); i++)
-		{
-			Damage[i] = 0;
-		}
-	}
-};
-
 #define CREATURE_HEIGHT_TO_SIZE (1.0f / 15.0f)
 
 #define CREATURE_MAX_FATNESS_CHANGE_PER_TURN 0.01f
@@ -84,6 +58,32 @@ public:
 
 #define CREATURE_STRENGTH_3D_OWN_WEIGHT  0.8f
 #define CREATURE_STRENGTH_3D_TYPE_WEIGHT 0.2f
+
+// Forward Declares
+
+class Archive;
+class Creature;
+class CreatureInfo;
+class LH3DCreature;
+struct MapCoords;
+class Object;
+
+class CreatureDamageMap : public Base
+{
+public:
+	uint8_t Damage[6];
+
+	// Constructors
+
+	// BW1W120 inlined BW1M119 inlined
+	CreatureDamageMap()
+	{
+		for (int i = 0; i < ARRAY_SIZE(Damage); i++)
+		{
+			Damage[i] = 0;
+		}
+	}
+};
 
 class CreaturePhysical : public Base
 {
