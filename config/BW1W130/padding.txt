@@ -3975,6 +3975,7 @@
 0x00837349 copy_run 0x00836F72  # LH3DText
 0x00837DE2 copy_run 0x00837349  # LH3DText
 0x00838647 copy_run 0x00837DE2  # LH3DText
+0x0083A1E7 padding_bytes 8957045e5f83c414c3  # LH3DWeather
 0x0083EA0B call_rel32 0x004034F9  # LH3DLine
 0x0083EB08 copy_run 0x0083EA0B  # LH3DAnimation
 0x0083ED44 copy_run 0x0083EB08  # LH3DAnimation
