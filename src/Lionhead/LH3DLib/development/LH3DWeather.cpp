@@ -1,7 +1,8 @@
 #include "LH3DWeather.h"
 
 #include <d3dtypes.h> /* For RGBA_GETBLUE, RGBA_GETRED, RGBA_TORGB, RGB_MAKE */
-#include <math.h>     /* For atan2, cos, sin, sqrt */
+#include <limits.h>
+#include <math.h> /* For atan2, cos, sin, sqrt */
 
 #include "DynamicLightAndShadow.h" /* For class DynamicLightAndShadow */
 #include "LH3DAtmos.h"             /* For class LH3DAtmos */
@@ -157,36 +158,37 @@ void RainCell::Update(float time)
 
 void RainCell::Draw()
 {
-	float x = (float)(LH3DZSorter::UserData & 0xff) * LH3D_ATMOS_DRAW_POSITION_STEP;
-	float z = (float)((LH3DZSorter::UserData >> 8) & 0xff) * LH3D_ATMOS_DRAW_POSITION_STEP;
-	int   alpha = (LH3DZSorter::UserData >> 16) & 0xff;
+	float x = (float)(LH3DZSorter::UserData & UCHAR_MAX) * LH3D_ATMOS_DRAW_POSITION_STEP;
+	float z = (float)((LH3DZSorter::UserData >> CHAR_BIT) & UCHAR_MAX) * LH3D_ATMOS_DRAW_POSITION_STEP;
+	int   alpha = (LH3DZSorter::UserData >> (2 * CHAR_BIT)) & UCHAR_MAX;
 	if (alpha > 5)
 	{
 		Draw2(x, z, 0.0f, RAIN_CELL_LINES, alpha);
 	}
-	if (alpha > 44)
+	if (alpha <= 44)
 	{
-		int splashAlpha = alpha * 255 / 88;
-		splashAlpha = splashAlpha > 0 ? min(splashAlpha, 255) : 0;
-		unsigned long color = (splashAlpha << 24) + RGBA_TORGB(LandCell::g_darkness_to_color[200]);
-		for (unsigned long i = 0; i < LH3DLevelOfDetail::g_num_rainsplash; i++)
+		return;
+	}
+	int splashAlpha = alpha * 255 / 88;
+	splashAlpha = splashAlpha > 0 ? min(splashAlpha, 255) : 0;
+	unsigned long color = (splashAlpha << 24) + RGBA_TORGB(LandCell::g_darkness_to_color[200]);
+	for (unsigned long i = 0; i < LH3DLevelOfDetail::g_num_rainsplash; i++)
+	{
+		LHPoint pos(Random(0.0f, 160.0f) + x - 80.0f, 0.0f, Random(0.0f, 160.0f) + z - 80.0f);
+		pos.y = LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z));
+		pos.y += 1.0f;
+		if (g_water_drop_cb != NULL)
 		{
-			LHPoint pos(Random(0.0f, 160.0f) + x - 80.0f, 0.0f, Random(0.0f, 160.0f) + z - 80.0f);
-			pos.y = LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z));
-			pos.y += 1.0f;
-			if (g_water_drop_cb != NULL)
-			{
-				g_water_drop_cb(pos, Random(0.0f, 0.3f) + 0.5f, color);
-			}
+			g_water_drop_cb(pos, Random(0.0f, 0.3f) + 0.5f, color);
 		}
 	}
 }
 
 void SnowCell::Draw()
 {
-	float x = (float)(LH3DZSorter::UserData & 0xff) * LH3D_ATMOS_DRAW_POSITION_STEP;
-	float z = (float)((LH3DZSorter::UserData >> 8) & 0xff) * LH3D_ATMOS_DRAW_POSITION_STEP;
-	int   alpha = (LH3DZSorter::UserData >> 16) & 0xff;
+	float x = (float)(LH3DZSorter::UserData & UCHAR_MAX) * LH3D_ATMOS_DRAW_POSITION_STEP;
+	float z = (float)((LH3DZSorter::UserData >> CHAR_BIT) & UCHAR_MAX) * LH3D_ATMOS_DRAW_POSITION_STEP;
+	int   alpha = (LH3DZSorter::UserData >> (2 * CHAR_BIT)) & UCHAR_MAX;
 	int   count = alpha * SNOW_CELL_FLAKES / 128;
 	count = min(SNOW_CELL_FLAKES, count);
 	if (count > 5)
@@ -197,9 +199,9 @@ void SnowCell::Draw()
 
 void RainCell::AddDrawing(float x, float z, float angle, int count, int alpha)
 {
-	if (alpha > 255)
+	if (alpha > UCHAR_MAX)
 	{
-		alpha = 255;
+		alpha = UCHAR_MAX;
 	}
 	else if (alpha < 0)
 	{
@@ -209,16 +211,17 @@ void RainCell::AddDrawing(float x, float z, float angle, int count, int alpha)
 	float         dz = z - LH3DTech::g_camera.pos.z;
 	float         dx = x - LH3DTech::g_camera.pos.x;
 	const float   positionScale = -1.0f / LH3D_ATMOS_DRAW_POSITION_STEP;
-	unsigned long data = (((alpha << 8) - (int)(z * positionScale)) << 8) - (int)(x * positionScale);
+	unsigned long packedDrawData =
+		(((alpha << CHAR_BIT) - (int)(z * positionScale)) << CHAR_BIT) - (int)(x * positionScale);
 	LH3DRender::g_zsorter->NewZObject(this, (LH3DZSorter::DrawCallback)&RainCell::Draw,
-	                                  (dx * dx) + (dz * dz) + (dy * dy), data);
+	                                  (dx * dx) + (dz * dz) + (dy * dy), packedDrawData);
 }
 
 void SnowCell::AddDrawing(float x, float z, float angle, int count, int alpha)
 {
-	if (alpha > 255)
+	if (alpha > UCHAR_MAX)
 	{
-		alpha = 255;
+		alpha = UCHAR_MAX;
 	}
 	else if (alpha < 0)
 	{
@@ -228,9 +231,10 @@ void SnowCell::AddDrawing(float x, float z, float angle, int count, int alpha)
 	float         dz = z - LH3DTech::g_camera.pos.z;
 	float         dx = x - LH3DTech::g_camera.pos.x;
 	const float   positionScale = -1.0f / LH3D_ATMOS_DRAW_POSITION_STEP;
-	unsigned long data = (((alpha << 8) - (int)(z * positionScale)) << 8) - (int)(x * positionScale);
+	unsigned long packedDrawData =
+		(((alpha << CHAR_BIT) - (int)(z * positionScale)) << CHAR_BIT) - (int)(x * positionScale);
 	LH3DRender::g_zsorter->NewZObject(this, (LH3DZSorter::DrawCallback)&SnowCell::Draw,
-	                                  (dx * dx) + (dz * dz) + (dy * dy), data);
+	                                  (dx * dx) + (dz * dz) + (dy * dy), packedDrawData);
 }
 
 void RainCell::Draw2(float x, float z, float angle, int count, int alpha)
@@ -247,9 +251,9 @@ void RainCell::Draw2(float x, float z, float angle, int count, int alpha)
 	int lines;
 	if (dist > RAIN_NEAR_DISTANCE)
 	{
-		float fade = 1.0f - (dist - RAIN_NEAR_DISTANCE) / (RAIN_FAR_DISTANCE - RAIN_NEAR_DISTANCE);
-		alpha = (int)(alpha * fade);
-		lines = (int)(count * fade);
+		float distanceFade = 1.0f - (dist - RAIN_NEAR_DISTANCE) / (RAIN_FAR_DISTANCE - RAIN_NEAR_DISTANCE);
+		alpha = (int)(alpha * distanceFade);
+		lines = (int)(count * distanceFade);
 	}
 	else
 	{
@@ -263,20 +267,23 @@ void RainCell::Draw2(float x, float z, float angle, int count, int alpha)
 	float ground = LH3DIsland::GetAltitude(LH3DMapCoords(x, z));
 	int   topAlpha = (int)(alpha / (scale * 5.0f));
 
-	RainLine*  line = Lines;
-	LH3DColor* col = LH3DAtmos::v_col[LH3D_ATMOS_BUFFER_RAIN];
+	const float fadeInEnd = 0.05f;
+	const float fadeOutStart = 0.95f;
+	const float phaseFadeScale = 20.0f;
+	RainLine*   line = Lines;
+	LH3DColor*  col = LH3DAtmos::v_col[LH3D_ATMOS_BUFFER_RAIN];
 	for (int i = 0; i < lines; i++)
 	{
-		if (line->Time < 0.05f)
+		if (line->Time < fadeInEnd)
 		{
-			col[0].a = (int)(alpha * line->Time * 20.0f);
-			col[1].a = (int)(topAlpha * line->Time * 20.0f);
+			col[0].a = (int)(alpha * line->Time * phaseFadeScale);
+			col[1].a = (int)(topAlpha * line->Time * phaseFadeScale);
 		}
-		else if (line->Time > 0.95f)
+		else if (line->Time > fadeOutStart)
 		{
-			float fade = (1.0f - line->Time) * 20.0f;
-			col[0].a = (int)(alpha * fade);
-			col[1].a = (int)(topAlpha * fade);
+			float phaseFade = (1.0f - line->Time) * phaseFadeScale;
+			col[0].a = (int)(alpha * phaseFade);
+			col[1].a = (int)(topAlpha * phaseFade);
 		}
 		else
 		{
@@ -559,51 +566,51 @@ LHPoint LH3DAtmos::GetWindAtPoint(const LHPoint& point, bool smooth)
 WeatherInfo LH3DAtmos::GetWeatherSmooth(const LHPoint& point, int recalc)
 {
 	const int    fullBlendWeight = 256;
-	float        fx = point.x / LH3D_ATMOS_CELL_SIZE;
-	float        fz = point.z / LH3D_ATMOS_CELL_SIZE;
-	int          x = (int)fx;
-	int          z = (int)fz;
-	WeatherInfo* info00 = FindAtmos(x, z);
-	WeatherInfo* info10 = FindAtmos(x + 1, z);
-	WeatherInfo* info01 = FindAtmos(x, z + 1);
-	WeatherInfo* info11 = FindAtmos(x + 1, z + 1);
+	float        gridX = point.x / LH3D_ATMOS_CELL_SIZE;
+	float        gridZ = point.z / LH3D_ATMOS_CELL_SIZE;
+	int          cellX = (int)gridX;
+	int          cellZ = (int)gridZ;
+	WeatherInfo* northWest = FindAtmos(cellX, cellZ);
+	WeatherInfo* southWest = FindAtmos(cellX + 1, cellZ);
+	WeatherInfo* northEast = FindAtmos(cellX, cellZ + 1);
+	WeatherInfo* southEast = FindAtmos(cellX + 1, cellZ + 1);
 	if (recalc)
 	{
-		if (amaptime != info00->Time)
+		if (amaptime != northWest->Time)
 		{
-			RecalcAtmos(info00, x, z);
+			RecalcAtmos(northWest, cellX, cellZ);
 		}
-		if (amaptime != info10->Time)
+		if (amaptime != southWest->Time)
 		{
-			RecalcAtmos(info10, x + 1, z);
+			RecalcAtmos(southWest, cellX + 1, cellZ);
 		}
-		if (amaptime != info01->Time)
+		if (amaptime != northEast->Time)
 		{
-			RecalcAtmos(info01, x, z + 1);
+			RecalcAtmos(northEast, cellX, cellZ + 1);
 		}
-		if (amaptime != info11->Time)
+		if (amaptime != southEast->Time)
 		{
-			RecalcAtmos(info11, x + 1, z + 1);
+			RecalcAtmos(southEast, cellX + 1, cellZ + 1);
 		}
 	}
-	int         wx = (int)((fx - x) * fullBlendWeight);
-	int         wz = (int)((fz - z) * fullBlendWeight);
-	WeatherInfo top;
-	top.Interpolate(*info00, *info10, wx);
-	WeatherInfo bottom;
-	bottom.Interpolate(*info01, *info11, wx);
-	WeatherInfo weather;
-	weather.Interpolate(top, bottom, wz);
+	int         xWeight = (int)((gridX - cellX) * fullBlendWeight);
+	int         zWeight = (int)((gridZ - cellZ) * fullBlendWeight);
+	WeatherInfo blendScratch;
+	blendScratch.Interpolate(*northWest, *southWest, xWeight);
+	WeatherInfo eastBlend;
+	eastBlend.Interpolate(*northEast, *southEast, xWeight);
+	WeatherInfo cellBlend;
+	cellBlend.Interpolate(blendScratch, eastBlend, zWeight);
 	if (point.y > LH3D_ATMOS_HIGH_ALTITUDE)
 	{
-		int high = (int)((point.y - LH3D_ATMOS_HIGH_ALTITUDE) * 0.25f);
-		high = min(fullBlendWeight, high);
-		top.Interpolate(weather, ambient, high);
-		ApplyAltitude(top, point.y);
-		return top;
+		int ambientWeight = (int)((point.y - LH3D_ATMOS_HIGH_ALTITUDE) * 0.25f);
+		ambientWeight = min(fullBlendWeight, ambientWeight);
+		blendScratch.Interpolate(cellBlend, ambient, ambientWeight);
+		ApplyAltitude(blendScratch, point.y);
+		return blendScratch;
 	}
-	ApplyAltitude(weather, point.y);
-	return weather;
+	ApplyAltitude(cellBlend, point.y);
+	return cellBlend;
 }
 
 void LH3DAtmos::UpdateGame(float visual_time, float delta_time)
