@@ -1235,6 +1235,7 @@ LH3DLightningSheet::LH3DLightningSheet()
 	Scale = 1.0f;
 	if (numsheets == 0)
 	{
+		const float falloffRadius = 32.0f;
 		bmappitch = LIGHTNING_SHEET_BMAP_SIZE;
 		for (int j = 0; j < LIGHTNING_SHEET_BMAP_SIZE; j++)
 		{
@@ -1243,7 +1244,7 @@ LH3DLightningSheet::LH3DLightningSheet()
 			{
 				int   x = i - LIGHTNING_SHEET_BMAP_SIZE / 2;
 				float dist = sqrt((float)(x * x + y * y));
-				if (dist >= 32.0f)
+				if (dist >= falloffRadius)
 				{
 					bmap[i][j][0] = 0;
 					bmap[i][j][1] = 0;
@@ -1251,7 +1252,7 @@ LH3DLightningSheet::LH3DLightningSheet()
 				}
 				else
 				{
-					int value = (int)((32.0f - dist) * 9.0f);
+					int value = (int)((falloffRadius - dist) * 9.0f);
 					value = min(255, value);
 					bmap[i][j][0] = value;
 					bmap[i][j][1] = value;
@@ -1276,9 +1277,12 @@ void LH3DLightningSheet::Draw()
 	{
 		Fade = 1.0f - Time;
 		Brightness = Fade * Fade * Fade;
-		if (Time < 0.5f && Time > 0.2f)
+		const float dimStart = 0.2f;
+		const float dimEnd = 0.5f;
+		const float dimLevel = 0.1f;
+		if (Time < dimEnd && Time > dimStart)
 		{
-			Fade = Brightness = 0.1f;
+			Fade = Brightness = dimLevel;
 		}
 		Brightness *= Scale;
 		Fade *= Scale;
