@@ -1053,15 +1053,22 @@ void LH3DAtmos::DrawWindField()
 	}
 }
 
+static inline int GlowChannelShift(uint8_t scale, uint8_t shift)
+{
+	return scale - shift + 12;
+}
+
 void LH3DAtmos::UpdateGlow()
 {
+	const unsigned long channelMask = 0xff000;
+
 	int stepX = LHSys::TheSystem.screen.width >> 4;
 	int height = LHSys::TheSystem.screen.height;
 	int offsetX = stepX / 2;
 	int offsetY = height / LH3D_ATMOS_GLOW_SIZE / 2;
-	int shiftR = LHSys::TheSystem.screen.redScale - LHSys::TheSystem.screen.RedShift + 12;
-	int shiftG = LHSys::TheSystem.screen.GreenScale - LHSys::TheSystem.screen.GreenShift + 12;
-	int shiftB = LHSys::TheSystem.screen.BlueScale - LHSys::TheSystem.screen.BlueShift + 12;
+	int shiftR = GlowChannelShift(LHSys::TheSystem.screen.redScale, LHSys::TheSystem.screen.RedShift);
+	int shiftG = GlowChannelShift(LHSys::TheSystem.screen.GreenScale, LHSys::TheSystem.screen.GreenShift);
+	int shiftB = GlowChannelShift(LHSys::TheSystem.screen.BlueScale, LHSys::TheSystem.screen.BlueShift);
 	if (LHSys::TheSystem.screen.Lock(0))
 	{
 		return;
@@ -1083,9 +1090,9 @@ void LH3DAtmos::UpdateGlow()
 				                (y * height / LH3D_ATMOS_GLOW_SIZE + offsetY) * pitch + offsetX;
 				for (int x = 0; x < LH3D_ATMOS_GLOW_SIZE; x++)
 				{
-					long green = (*src << shiftG) & 0xff000;
-					long red = (*src << shiftR) & 0xff000;
-					long blue = (*src << shiftB) & 0xff000;
+					long green = (*src << shiftG) & channelMask;
+					long red = (*src << shiftR) & channelMask;
+					long blue = (*src << shiftB) & channelMask;
 					glow[0] += (blue - glow[0]) / 8;
 					glow[1] += (green - glow[1]) / 8;
 					glow[2] += (red - glow[2]) / 8;
@@ -1104,8 +1111,8 @@ void LH3DAtmos::UpdateGlow()
 		{
 			int bytes = LHSys::TheSystem.screen.depth >> 3;
 			pitch = LHSys::TheSystem.screen.backPitchBytes;
+			int offsetBytes = offsetX * bytes;
 			int stepBytes = bytes * stepX;
-			int offsetBytes = bytes * offsetX;
 			for (int y = 0; y < LH3D_ATMOS_GLOW_SIZE; y++)
 			{
 				uint8_t* src = (uint8_t*)LHSys::TheSystem.screen.backAddress +
@@ -1113,11 +1120,11 @@ void LH3DAtmos::UpdateGlow()
 				for (int x = 0; x < LH3D_ATMOS_GLOW_SIZE; x++)
 				{
 					long blue =
-						(shiftB > 0 ? *(unsigned long*)src << shiftB : *(unsigned long*)src >> -shiftB) & 0xff000;
+						(shiftB > 0 ? *(unsigned long*)src << shiftB : *(unsigned long*)src >> -shiftB) & channelMask;
 					long green =
-						(shiftG > 0 ? *(unsigned long*)src << shiftG : *(unsigned long*)src >> -shiftG) & 0xff000;
-					long red =
-						(shiftR > 0 ? *(unsigned long*)src << shiftR : *(unsigned long*)src >> -shiftR) & 0xff000;
+						(shiftG > 0 ? *(unsigned long*)src << shiftG : *(unsigned long*)src >> -shiftG) & channelMask;
+					long red = shiftR > 0 ? ((*(unsigned long*)src << shiftR) & channelMask)
+					                      : ((*(unsigned long*)src >> -shiftR) & channelMask);
 					glow[0] += (blue - glow[0]) / 8;
 					glow[1] += (green - glow[1]) / 8;
 					glow[2] += (red - glow[2]) / 8;
@@ -1126,8 +1133,8 @@ void LH3DAtmos::UpdateGlow()
 					glow[2] = glow[2] > 0 ? min(glow[2], 0xf7000) : 0;
 					*dest++ = 0xf000 | (((glow[2] + 0x80) >> 8) & 0xff00) | (((glow[1] + 0x800) >> 12) & 0xf0) |
 					          ((glow[0] + 0x8000) >> 16);
-					src += stepBytes;
 					glow += 4;
+					src += stepBytes;
 				}
 				dest += skip;
 			}
