@@ -457,7 +457,7 @@ uint32_t Creature::ProcessState()
 			object->FrozParam = CREATURE_FROZ_COLOUR;
 		}
 		object->FrozAmount = FrozAmount;
-		creature3d->UpdateTime(physical->field_0x48 * GGameInfo::Info.MillisecondsPerGameTurn);
+		creature3d->UpdateTime(physical->TimeScale * GGameInfo::Info.MillisecondsPerGameTurn);
 	}
 
 	alignment->Update(*this);
@@ -3858,19 +3858,19 @@ void Creature::CopyDifferentCreatureInfoToCreatureInfo()
 {
 	for (uint32_t type = 0; type < CREATURE_TYPE_LAST; type++)
 	{
-		CreatureInfo::GetInfo()[type].field_0x1f8[1] = DifferentCreatureInfo::GetInfo()[type].field_0x10;
+		CreatureInfo::GetInfo()[type].StartSize = DifferentCreatureInfo::GetInfo()[type].StartSize;
 		CreatureInfo::GetInfo()[type].GrowthTime = DifferentCreatureInfo::GetInfo()[type].field_0x14;
 		CreatureInfo::GetInfo()[type].EnergyLoss = DifferentCreatureInfo::GetInfo()[type].field_0x18;
-		CreatureInfo::GetInfo()[type].field_0x1f8[2] = DifferentCreatureInfo::GetInfo()[type].field_0x1c;
+		CreatureInfo::GetInfo()[type].StartFatness = DifferentCreatureInfo::GetInfo()[type].StartFatness;
 		CreatureInfo::GetInfo()[type].FatnessLoss = DifferentCreatureInfo::GetInfo()[type].field_0x20;
 		CreatureInfo::GetInfo()[type].FoodEnergyGain = DifferentCreatureInfo::GetInfo()[type].field_0x24;
 		CreatureInfo::GetInfo()[type].Strength = DifferentCreatureInfo::GetInfo()[type].Strength;
 		CreatureInfo::GetInfo()[type].StrengthDecay = DifferentCreatureInfo::GetInfo()[type].field_0x2c;
 		CreatureInfo::GetInfo()[type].CarryingStrengthGainTime = DifferentCreatureInfo::GetInfo()[type].field_0x30;
-		CreatureInfo::GetInfo()[type].field_0x244[3] = DifferentCreatureInfo::GetInfo()[type].field_0x34;
+		CreatureInfo::GetInfo()[type].KnackeredSpeed = DifferentCreatureInfo::GetInfo()[type].KnackeredSpeed;
 		CreatureInfo::GetInfo()[type].WalkSpeed = DifferentCreatureInfo::GetInfo()[type].WalkSpeed;
 		CreatureInfo::GetInfo()[type].RunSpeed = DifferentCreatureInfo::GetInfo()[type].RunSpeed;
-		CreatureInfo::GetInfo()[type].field_0x25c[0] = DifferentCreatureInfo::GetInfo()[type].field_0x40;
+		CreatureInfo::GetInfo()[type].LookTurnRate = DifferentCreatureInfo::GetInfo()[type].LookTurnRate;
 		CreatureInfo::GetInfo()[type].ExhaustionIncrease = DifferentCreatureInfo::GetInfo()[type].field_0x44;
 		CreatureInfo::GetInfo()[type].RestExhaustionLoss = DifferentCreatureInfo::GetInfo()[type].field_0x48;
 		CreatureInfo::GetInfo()[type].DefenceMultiplier[EFFECT_TYPE_BURN] =

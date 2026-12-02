@@ -51,10 +51,10 @@ CreaturePhysical::CreaturePhysical(const MapCoords& coords, uint16_t angle, cons
 	char name[256];
 	sprintf(name, "%s", CreatureFileName::Table[info->CreatureType].BinaryName);
 	Creature3d->LoadBinary(name, false);
-	float value = info->field_0x25c[0];
-	Creature3d->field_0x485c = value;
-	Creature3d->SetSize(info->field_0x1f8[1]);
-	Size = info->field_0x1f8[1];
+	float value = info->LookTurnRate;
+	Creature3d->BaseLookTurnRate = value;
+	Creature3d->SetSize(info->StartSize);
+	Size = info->StartSize;
 	Creature3d->UpdateTime(GGameInfo::Info.MillisecondsPerGameTurn);
 	Creature3d->PrepareForDrawing();
 	Creature3d->MorphTexture();
@@ -62,18 +62,19 @@ CreaturePhysical::CreaturePhysical(const MapCoords& coords, uint16_t angle, cons
 
 	NumGameTicksAlive = 0;
 	Age = 0;
-	strength = info->Strength + GAME_FLOAT_RAND(47, 0.2f) - 0.1f;
+	strength = info->Strength + GAME_FLOAT_RAND(47, CREATURE_START_VARIATION) - CREATURE_START_VARIATION_OFFSET;
 	Warmth = info->Warmth;
 	Itchiness = 0.0f;
-	Fatness = PreviousFatness = info->field_0x1f8[2] + GAME_FLOAT_RAND(51, 0.2f) - 0.1f;
-	Energy = info->field_0x1f8[3];
-	field_0x24 = angle;
+	Fatness = PreviousFatness =
+		info->StartFatness + GAME_FLOAT_RAND(51, CREATURE_START_VARIATION) - CREATURE_START_VARIATION_OFFSET;
+	Energy = info->StartEnergy;
+	Angle = angle;
 	ObjectCarried = NULL;
 	Exhaustion = 0.0f;
 	AmountOfPoo = 0.0f;
 	IsAvoidingObject = false;
-	field_0x48 = 1.0f;
-	field_0x38 = info->field_0x244[3];
+	TimeScale = 1.0f;
+	KnackeredSpeedInMetres = info->KnackeredSpeed;
 	DefaultSpeedInMetres = info->WalkSpeed;
 	RunningSpeedInMetres = info->RunSpeed;
 	Illness = 0.0f;
@@ -98,7 +99,8 @@ void CreaturePhysical::UpdateAttributesAsTimePasses(const CreatureInfo* info)
 		float weight = creature->GetWeight();
 		float ratio = weight != 0.0f ? carriedWeight / weight : 0.0f;
 		CLAMP(ratio, 0.0f, 1.0f);
-		ModifyStrength(ratio * (0.5f / (info->CarryingStrengthGainTime * 600.0f)));
+		ModifyStrength(ratio * (CREATURE_CARRYING_STRENGTH_GAIN /
+		                        (info->CarryingStrengthGainTime * CREATURE_GAME_TICKS_PER_MINUTE)));
 	}
 
 	if (!Creature3d->IsMoving() && creature->DevelopmentPhase >= DEVELOPMENT_PHASE_LEASH_PULL_AND_PICKUP)
@@ -113,9 +115,9 @@ void CreaturePhysical::UpdateAttributesAsTimePasses(const CreatureInfo* info)
 	if (creature->DevelopmentPhase >= DEVELOPMENT_PHASE_LEARN_TO_TAKE_FROM_PLAYER_AND_EAT)
 	{
 		float size = creature->GetCreature3D()->Size1;
-		CLAMP(size, 0.0f, 2.0f);
+		CLAMP(size, 0.0f, CREATURE_ENERGY_LOSS_MAX_SIZE);
 		float scale = size * 0.5f + 1.0f;
-		CLAMP(scale, 1.0f, 2.0f);
+		CLAMP(scale, 1.0f, CREATURE_ENERGY_LOSS_MAX_SCALE);
 #ifdef VERSION_BW1WCI
 		if (creature->mind->agenda.CurrentPlan.creature_action != CREATURE_SLEEP &&
 		    creature->mind->agenda.CurrentPlan.creature_action != CREATURE_REST_TO_GET_BETTER)
@@ -126,27 +128,27 @@ void CreaturePhysical::UpdateAttributesAsTimePasses(const CreatureInfo* info)
 		if (creature->mind->agenda.CurrentPlan.creature_action == CREATURE_SLEEP ||
 		    creature->mind->agenda.CurrentPlan.creature_action == CREATURE_REST_TO_GET_BETTER)
 		{
-			scale += 3.0f;
+			scale += CREATURE_SLEEP_ENERGY_LOSS_DIVISOR;
 		}
 		Energy -= info->EnergyLoss / scale;
 #endif
 		CLAMP(Energy, 0.0f, 1.0f);
 	}
 
-	if (Energy < 0.5f)
+	if (Energy < CREATURE_FAT_LOSS_ENERGY)
 	{
 		Fatness -= info->FatnessLoss;
 		CLAMP(Fatness, 0.0f, 1.0f);
 	}
 
 	float exhaustion = info->ExhaustionIncrease;
-	exhaustion *= max(4.0f - Age * 0.15f, 1.0f);
+	exhaustion *= max(CREATURE_YOUNG_EXHAUSTION_SCALE - Age * CREATURE_EXHAUSTION_SCALE_LOSS_PER_AGE, 1.0f);
 	if (Creature3d->IsMoving())
 	{
 		Exhaustion += exhaustion;
 		if (Energy < info->StarvingEnergy)
 		{
-			Exhaustion += exhaustion * 0.3f;
+			Exhaustion += exhaustion * CREATURE_STARVING_EXHAUSTION_SCALE;
 		}
 		CLAMP(Exhaustion, 0.0f, 1.0f);
 	}
@@ -158,7 +160,8 @@ void CreaturePhysical::UpdateAttributesAsTimePasses(const CreatureInfo* info)
 	}
 
 	float temperatureDifference = GClimate::GetTemp(&creature->Pos.GetLHPoint()) - info->PreferredTemperature;
-	float warmthChange = GUtils::SigmoidThreshold(0.6f, fabsf(temperatureDifference) / 40.0f);
+	float warmthChange = GUtils::SigmoidThreshold(CREATURE_WARMTH_SIGMOID_THRESHOLD,
+	                                              fabsf(temperatureDifference) / CREATURE_WARMTH_TEMPERATURE_RANGE);
 	if (temperatureDifference > 0.0f)
 	{
 		Warmth += warmthChange;
@@ -175,36 +178,38 @@ void TestCreatureGrowth()
 {
 	FILE*    file = fopen("growth.txt", "w");
 	uint32_t tick = 0;
-	float    height = 0.2f;
+	float    height = TEST_GROWTH_START_HEIGHT;
 	float    age = 0.0f;
-	for (; height < 4.0f && tick < 3600000; tick++)
+	for (; height < TEST_GROWTH_END_HEIGHT && tick < TEST_GROWTH_MAX_HOURS * CREATURE_GAME_TICKS_PER_HOUR; tick++)
 	{
-		if (tick % 36000 == 0)
+		if (tick % CREATURE_GAME_TICKS_PER_HOUR == 0)
 		{
 			fprintf(file, "At age %.0f, height is %.2f\n", age, height);
 			age += 1.0f;
 		}
-		float growth = (1.0f - min(age, 24.0f) / 24.0f) * 8.0f;
-		CLAMP(growth, 0.0f, 2.0f);
-		float increase = growth * (1.0f / 864000.0f);
-		height += max(increase, 2.7e-7f);
+		float growth = (1.0f - min(age, (TEST_GROWTH_TIME / CREATURE_MINUTES_PER_HOUR)) /
+		                           (TEST_GROWTH_TIME / CREATURE_MINUTES_PER_HOUR)) *
+		               CREATURE_GROWTH_SCALE;
+		CLAMP(growth, 0.0f, CREATURE_MAX_GROWTH_RATE);
+		float increase = growth * (1.0f / (TEST_GROWTH_TIME * CREATURE_GAME_TICKS_PER_MINUTE));
+		height += max(increase, CREATURE_MIN_HEIGHT_INCREASE);
 	}
 	fclose(file);
 }
 
 float CreaturePhysical::CalculateHeightIncrease(const CreatureInfo* info)
 {
-	float rate = 1.0f / (info->GrowthTime * 600.0f);
-	float maxAge = info->GrowthTime / 60.0f;
-	float growth = (1.0f - min((float)Age, maxAge) / maxAge) * 8.0f;
-	CLAMP(growth, 0.0f, 2.0f);
+	float rate = 1.0f / (info->GrowthTime * CREATURE_GAME_TICKS_PER_MINUTE);
+	float maxAge = info->GrowthTime / CREATURE_MINUTES_PER_HOUR;
+	float growth = (1.0f - min((float)Age, maxAge) / maxAge) * CREATURE_GROWTH_SCALE;
+	CLAMP(growth, 0.0f, CREATURE_MAX_GROWTH_RATE);
 	float energy = Energy - Exhaustion;
 	CLAMP(energy, 0.0f, 1.0f);
-	float increase = max(rate * energy * growth, 2.7e-7f);
+	float increase = max(rate * energy * growth, CREATURE_MIN_HEIGHT_INCREASE);
 	if (creature->mind->agenda.CurrentPlan.creature_action == CREATURE_SLEEP ||
 	    creature->mind->agenda.CurrentPlan.creature_action == CREATURE_SLEEP_BY_OBJECT)
 	{
-		increase *= 3.0f;
+		increase *= CREATURE_SLEEP_GROWTH_SCALE;
 	}
 	return increase;
 }
@@ -215,7 +220,7 @@ void CreaturePhysical::UpdateAttributesAfterPerformingAction(unsigned long actio
 	if (creature->DevelopmentPhase >= DEVELOPMENT_PHASE_LEARN_TO_TAKE_FROM_PLAYER_AND_EAT)
 	{
 		float scale = Size + 1.0f;
-		CLAMP(scale, 1.0f, 3.0f);
+		CLAMP(scale, 1.0f, CREATURE_ACTION_COST_MAX_SCALE);
 		Energy -= CreatureActionInfo::GetInfo()[action].EnergyCost / scale;
 		CLAMP(Energy, 0.0f, 1.0f);
 		Exhaustion += CreatureActionInfo::GetInfo()[action].ExhaustionCost / scale;
@@ -235,13 +240,13 @@ void CreaturePhysical::UpdateAttributesBeforeProcessingCreature3D(const Creature
 {
 	if (IsKnackered(info))
 	{
-		Creature3d->SetRequiredSpeed(info->field_0x244[3]);
+		Creature3d->SetRequiredSpeed(info->KnackeredSpeed);
 	}
 }
 
 uint32_t CreaturePhysical::GetVisionRange()
 {
-	uint32_t range = (uint32_t)sqrt(GetUserSize() * 60.0f + 160.0f);
+	uint32_t range = (uint32_t)sqrt(GetUserSize() * CREATURE_VISION_SIZE_SCALE + CREATURE_VISION_BASE);
 	range = (range / 2) * 2 + 1;
 	return range * range;
 }
@@ -276,7 +281,7 @@ void Creature::ShrinkDownIfNearCitadel()
 			if (distance <= MaxShrinkDistance)
 			{
 				bool    inFront = true;
-				float   angle = citadel->GetCitadelHeart()->GetYAngle() + 3.83f;
+				float   angle = citadel->GetCitadelHeart()->GetYAngle() + CITADEL_SECTOR_ANGLE_OFFSET;
 				LHPoint heartPos = citadel->GetCitadelHeart()->Pos.GetLHPoint();
 				LHPoint offset = GetCreature3D()->position - heartPos;
 				offset.y = 0.0f;
@@ -301,15 +306,15 @@ void Creature::ShrinkDownIfNearCitadel()
 					{
 						inFront = false;
 					}
-					angle += TWO_PI / 7.0f;
+					angle += TWO_PI / CITADEL_COLLIDE_SECTORS;
 				}
 				if (inFront)
 				{
 					distance = min(distance, MaxShrinkDistance);
 					distance = max(distance, MinShrinkDistance);
-					size = (physical->Size - 0.22f) * (distance - MinShrinkDistance) /
+					size = (physical->Size - CREATURE_CITADEL_SHRUNK_SIZE) * (distance - MinShrinkDistance) /
 					           (MaxShrinkDistance - MinShrinkDistance) +
-					       0.22f;
+					       CREATURE_CITADEL_SHRUNK_SIZE;
 				}
 			}
 		}
@@ -429,5 +434,8 @@ void CreaturePhysical::SetEnvMapped(int env_mapped)
 
 float CreaturePhysical::ConvertStrengthTo3D(float strength, unsigned long creature_type)
 {
-	return (strength * 0.8f + CreatureInfo::GetInfo()[creature_type].Strength * 0.2f) * 2.0f - 1.0f;
+	return (strength * CREATURE_STRENGTH_3D_OWN_WEIGHT +
+	        CreatureInfo::GetInfo()[creature_type].Strength * CREATURE_STRENGTH_3D_TYPE_WEIGHT) *
+	           2.0f -
+	       1.0f;
 }

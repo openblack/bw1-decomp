@@ -44,6 +44,47 @@ public:
 
 #define CREATURE_MAX_HEIGHT 2.0f
 
+#define CREATURE_GAME_TICKS_PER_MINUTE 600.0f
+#define CREATURE_GAME_TICKS_PER_HOUR   36000
+#define CREATURE_MINUTES_PER_HOUR      60.0f
+
+#define CREATURE_MIN_HEIGHT_INCREASE 2.7e-7f
+#define CREATURE_GROWTH_SCALE        8.0f
+#define CREATURE_MAX_GROWTH_RATE     2.0f
+#define CREATURE_SLEEP_GROWTH_SCALE  3.0f
+
+#define TEST_GROWTH_TIME         1440.0f
+#define TEST_GROWTH_MAX_HOURS    100
+#define TEST_GROWTH_START_HEIGHT 0.2f
+#define TEST_GROWTH_END_HEIGHT   4.0f
+
+#define CREATURE_START_VARIATION        0.2f
+#define CREATURE_START_VARIATION_OFFSET 0.1f
+
+#define CREATURE_CARRYING_STRENGTH_GAIN 0.5f
+
+#define CREATURE_ENERGY_LOSS_MAX_SIZE      2.0f
+#define CREATURE_ENERGY_LOSS_MAX_SCALE     2.0f
+#define CREATURE_SLEEP_ENERGY_LOSS_DIVISOR 3.0f
+#define CREATURE_ACTION_COST_MAX_SCALE     3.0f
+
+#define CREATURE_FAT_LOSS_ENERGY 0.5f
+
+#define CREATURE_YOUNG_EXHAUSTION_SCALE        4.0f
+#define CREATURE_EXHAUSTION_SCALE_LOSS_PER_AGE 0.15f
+#define CREATURE_STARVING_EXHAUSTION_SCALE     0.3f
+
+#define CREATURE_WARMTH_SIGMOID_THRESHOLD 0.6f
+#define CREATURE_WARMTH_TEMPERATURE_RANGE 40.0f
+
+#define CREATURE_VISION_SIZE_SCALE 60.0f
+#define CREATURE_VISION_BASE       160.0f
+
+#define CREATURE_CITADEL_SHRUNK_SIZE 0.22f
+
+#define CREATURE_STRENGTH_3D_OWN_WEIGHT  0.8f
+#define CREATURE_STRENGTH_3D_TYPE_WEIGHT 0.2f
+
 class CreaturePhysical : public Base
 {
 public:
@@ -54,18 +95,18 @@ public:
 	float             PreviousFatness;
 	float             Energy;
 	float             Itchiness;
-	uint16_t          field_0x24;
+	uint16_t          Angle;
 	uint8_t           field_0x26;
 	uint8_t           field_0x27;
 	Object*           ObjectCarried;
 	float             AmountOfPoo;
 	float             Exhaustion;
 	float             Dehydration;
-	float             field_0x38;
+	float             KnackeredSpeedInMetres;
 	float             DefaultSpeedInMetres;
 	float             RunningSpeedInMetres;
 	bool32_t          IsAvoidingObject;
-	float             field_0x48;
+	float             TimeScale;
 	float             Illness;
 	int               EnvMapped;
 	Creature*         creature;

@@ -556,7 +556,7 @@ void LH3DCreature::Init(LHPoint& pos, void* param_2)
 	field_0x5730 = 0;
 	ConcurrentAction = 0;
 	ConcurrentActionTime = 0;
-	field_0x485c = 47.12389f;
+	BaseLookTurnRate = PI_F * 15.0f;
 	ResetMorphAnims();
 	InHand = false;
 	RPLookPointTimer = 0;
@@ -691,7 +691,7 @@ void LH3DCreature::SetSize(float size)
 	RunSpeed = b * 20.0f;
 	CurrentSpeed = min(RunSpeed, CurrentSpeed);
 	Acceleration = 12.0f;
-	field_0x4858 = a * field_0x485c;
+	LookTurnRate = a * BaseLookTurnRate;
 	BodyTurnAccel = a * 3.1415927f;
 	BreathTime = RequiredBreathTime = 5.0f / (1.0f / (float)sqrt(Size1));
 	BodyRadius = Size2 * Radius2D;
@@ -1781,8 +1781,8 @@ void LH3DCreature::UpdateLook()
 		}
 		pitch = asin(dir.y);
 	}
-	RotateSmoothly(&LookRelativeHeading, yaw, &LookHeadingRate, field_0x4858, FloatTimeInc, 3.1415927f);
-	RotateSmoothly(&LookRelativePitch, pitch, &LookPitchRate, field_0x4858, FloatTimeInc, 1.5707964f);
+	RotateSmoothly(&LookRelativeHeading, yaw, &LookHeadingRate, LookTurnRate, FloatTimeInc, PI_F);
+	RotateSmoothly(&LookRelativePitch, pitch, &LookPitchRate, LookTurnRate, FloatTimeInc, HALF_PI_F);
 }
 
 bool32_t LH3DCreature::IsStandingStill()
