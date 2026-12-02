@@ -45,6 +45,8 @@
 #define LH3D_ATMOS_FALL_SPEED_MAX    5.0f
 #define LH3D_ATMOS_BLEND_RATE        0.3f
 
+#define LH3D_ATMOS_DRAW_POSITION_STEP 80.0f
+
 int      LH3DLightningSheet::numsheets;
 bool32_t wantglowdraw;
 void(__stdcall* g_water_drop_cb)(LHPoint& pos, float size, unsigned long color);
@@ -155,8 +157,8 @@ void RainCell::Update(float time)
 
 void RainCell::Draw()
 {
-	float x = (float)(LH3DZSorter::UserData & 0xff) * 80.0f;
-	float z = (float)((LH3DZSorter::UserData >> 8) & 0xff) * 80.0f;
+	float x = (float)(LH3DZSorter::UserData & 0xff) * LH3D_ATMOS_DRAW_POSITION_STEP;
+	float z = (float)((LH3DZSorter::UserData >> 8) & 0xff) * LH3D_ATMOS_DRAW_POSITION_STEP;
 	int   alpha = (LH3DZSorter::UserData >> 16) & 0xff;
 	if (alpha > 5)
 	{
@@ -182,8 +184,8 @@ void RainCell::Draw()
 
 void SnowCell::Draw()
 {
-	float x = (float)(LH3DZSorter::UserData & 0xff) * 80.0f;
-	float z = (float)((LH3DZSorter::UserData >> 8) & 0xff) * 80.0f;
+	float x = (float)(LH3DZSorter::UserData & 0xff) * LH3D_ATMOS_DRAW_POSITION_STEP;
+	float z = (float)((LH3DZSorter::UserData >> 8) & 0xff) * LH3D_ATMOS_DRAW_POSITION_STEP;
 	int   alpha = (LH3DZSorter::UserData >> 16) & 0xff;
 	int   count = alpha * SNOW_CELL_FLAKES / 128;
 	count = min(SNOW_CELL_FLAKES, count);
@@ -206,7 +208,8 @@ void RainCell::AddDrawing(float x, float z, float angle, int count, int alpha)
 	float         dy = LH3DIsland::GetAltitude(LH3DMapCoords(x, z)) - LH3DTech::g_camera.pos.y;
 	float         dz = z - LH3DTech::g_camera.pos.z;
 	float         dx = x - LH3DTech::g_camera.pos.x;
-	unsigned long data = (((alpha << 8) - (int)(z * -0.0125f)) << 8) - (int)(x * -0.0125f);
+	const float   positionScale = -1.0f / LH3D_ATMOS_DRAW_POSITION_STEP;
+	unsigned long data = (((alpha << 8) - (int)(z * positionScale)) << 8) - (int)(x * positionScale);
 	LH3DRender::g_zsorter->NewZObject(this, (LH3DZSorter::DrawCallback)&RainCell::Draw,
 	                                  (dx * dx) + (dz * dz) + (dy * dy), data);
 }
@@ -224,7 +227,8 @@ void SnowCell::AddDrawing(float x, float z, float angle, int count, int alpha)
 	float         dy = LH3DIsland::GetAltitude(LH3DMapCoords(x, z)) - LH3DTech::g_camera.pos.y;
 	float         dz = z - LH3DTech::g_camera.pos.z;
 	float         dx = x - LH3DTech::g_camera.pos.x;
-	unsigned long data = (((alpha << 8) - (int)(z * -0.0125f)) << 8) - (int)(x * -0.0125f);
+	const float   positionScale = -1.0f / LH3D_ATMOS_DRAW_POSITION_STEP;
+	unsigned long data = (((alpha << 8) - (int)(z * positionScale)) << 8) - (int)(x * positionScale);
 	LH3DRender::g_zsorter->NewZObject(this, (LH3DZSorter::DrawCallback)&SnowCell::Draw,
 	                                  (dx * dx) + (dz * dz) + (dy * dy), data);
 }
