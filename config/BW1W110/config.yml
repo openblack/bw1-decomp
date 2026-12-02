@@ -1820,6 +1820,9 @@ add_relocations:
   - source: 0x009AEA88
     type: x86_abs32
     target: '$T60142'
+  - source: 0x0082655F
+    type: x86_abs32
+    target: '__real@4@3ffaa3d70a0000000000'
 # adj_fdiv.obj: references the object relocates but dtk leaves unrelocated.
   - source: 0x00C1EF6E
     type: x86_abs32
