@@ -860,11 +860,11 @@ bool LH3DAtmos::IsAreaVisible(float x, float z, float size)
 		int      screenX;
 		int      screenY;
 		uint32_t result = LH3DTech::ProjectPoint(&point, &screenX, &screenY);
-		if (result == 0)
+		if (result == LH3D_PROJECT_BEHIND_CAMERA)
 		{
 			behind++;
 		}
-		else if (result == 1)
+		else if (result == LH3D_PROJECT_OFF_SCREEN)
 		{
 			if (screenX < 0)
 			{
