@@ -285,9 +285,7 @@ void RainCell::Draw2(float x, float z, float angle, int count, int alpha)
 
 	LHMatrix matrix;
 	matrix.SetRotationY(angle);
-	matrix.m[9] = x;
-	matrix.m[10] = ground;
-	matrix.m[11] = z;
+	matrix.SetTranslateOnly(LHPoint(x, ground, z));
 	matrix.PostMultiply(LH3DTech::g_world_to_clipping);
 	LH3DTech::g_local_to_clipping = matrix;
 	LH3DTech::g_current_matrix = &LH3DTech::g_local_to_clipping;
@@ -439,9 +437,7 @@ void SnowCell::Draw2(float x, float z, float angle, int count, int alpha)
 
 	LHMatrix matrix;
 	matrix.SetRotationY(angle);
-	matrix.m[9] = x;
-	matrix.m[10] = ground;
-	matrix.m[11] = z;
+	matrix.SetTranslateOnly(LHPoint(x, ground, z));
 	matrix.PostMultiply(LH3DTech::g_world_to_clipping);
 	LH3DTech::g_local_to_clipping = matrix;
 	LH3DTech::g_current_matrix = &LH3DTech::g_local_to_clipping;
