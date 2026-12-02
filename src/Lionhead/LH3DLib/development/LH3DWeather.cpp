@@ -906,6 +906,11 @@ void LH3DAtmos::Render3DFinal()
 
 void LH3DAtmos::Render3D()
 {
+	const int drawThreshold = 5;
+	const int fullIntensity = 100;
+	const int rainAlphaScale = 88;
+	const int snowDensityScale = 256;
+
 	wantglowdraw = true;
 	if (rc == NULL && sc == NULL)
 	{
@@ -913,18 +918,20 @@ void LH3DAtmos::Render3D()
 	}
 	needrainupdate = false;
 	needsnowupdate = false;
-	bool32_t      rainPrepared = rc == NULL;
-	bool32_t      snowPrepared = sc == NULL;
-	unsigned long colour = ((LH3DSky::topcol.GetColor() >> 1) & 0x7f7f7f) + RGB_MAKE(0x7f, 0x7f, 0x7f);
-	LandBlock*    block;
+	bool32_t            rainPrepared = rc == NULL;
+	bool32_t            snowPrepared = sc == NULL;
+	const unsigned long halfWhite = RGB_MAKE(0x7f, 0x7f, 0x7f);
+	const unsigned long halfSkyColour = (LH3DSky::topcol.GetColor() >> 1) & halfWhite;
+	const unsigned long rainColour = halfSkyColour + halfWhite;
+	LandBlock*          block;
 	for (block = LandBlock::g_first_sorting; block != NULL; block = block->Next)
 	{
-		if (RAIN_FAR_DISTANCE + 160.0f <= block->Distance)
+		if (RAIN_FAR_DISTANCE + LAND_BLOCK_WIDTH <= block->Distance)
 		{
 			break;
 		}
-		float       x = block->X + 80.0f;
-		float       z = block->Z + 80.0f;
+		float       x = block->X + LAND_BLOCK_WIDTH * 0.5f;
+		float       z = block->Z + LAND_BLOCK_WIDTH * 0.5f;
 		WeatherInfo northWestWeather =
 			GetWeather(LHPoint(x - LH3D_ATMOS_CELL_SIZE, 0.0f, z - LH3D_ATMOS_CELL_SIZE), true);
 		WeatherInfo northEastWeather =
@@ -940,32 +947,34 @@ void LH3DAtmos::Render3D()
 		int northEastRain = northEastWeather.Rain;
 		int northRain = northWestRain >= northEastRain ? northWestRain : northEastRain;
 		int rain = northRain < southRain ? southRain : northRain;
-		if (rain > 5)
+		if (rain > drawThreshold)
 		{
 			if (!rainPrepared)
 			{
-				rc->PrepareForDraw(colour);
+				rc->PrepareForDraw(rainColour);
 				rainPrepared = true;
 				needrainupdate = true;
 			}
 			if (rc != NULL)
 			{
-				rc->AddDrawing(x, z, 0.0f, RAIN_CELL_LINES, rain * 88 / 100);
+				rc->AddDrawing(x, z, 0.0f, RAIN_CELL_LINES, rain * rainAlphaScale / fullIntensity);
 			}
 		}
 	}
+	const int   snowCellsPerAxis = 2;
+	const float snowCellWidth = LAND_BLOCK_WIDTH / snowCellsPerAxis;
 	for (block = LandBlock::g_first_sorting; block != NULL; block = block->Next)
 	{
-		if (RAIN_FAR_DISTANCE + 160.0f <= block->Distance)
+		if (RAIN_FAR_DISTANCE + LAND_BLOCK_WIDTH <= block->Distance)
 		{
 			break;
 		}
-		for (int i = 0; i < 2; i++)
+		for (int cellX = 0; cellX < snowCellsPerAxis; cellX++)
 		{
-			for (int j = 0; j < 2; j++)
+			for (int cellZ = 0; cellZ < snowCellsPerAxis; cellZ++)
 			{
-				float       x = (i + 0.5f) * 80.0f + block->X;
-				float       z = (j + 0.5f) * 80.0f + block->Z;
+				float       x = (cellX + 0.5f) * snowCellWidth + block->X;
+				float       z = (cellZ + 0.5f) * snowCellWidth + block->Z;
 				WeatherInfo northWestWeather =
 					GetWeather(LHPoint(x - LH3D_ATMOS_CELL_SIZE, 0.0f, z - LH3D_ATMOS_CELL_SIZE), true);
 				WeatherInfo northEastWeather =
@@ -981,7 +990,7 @@ void LH3DAtmos::Render3D()
 				int northEastSnow = northEastWeather.Snow;
 				int northSnow = northWestSnow >= northEastSnow ? northWestSnow : northEastSnow;
 				int snow = northSnow < southSnow ? southSnow : northSnow;
-				if (snow > 5)
+				if (snow > drawThreshold)
 				{
 					if (!snowPrepared)
 					{
@@ -991,7 +1000,7 @@ void LH3DAtmos::Render3D()
 					}
 					if (sc != NULL)
 					{
-						sc->AddDrawing(x, z, 0.0f, SNOW_CELL_FLAKES, snow * 256 / 100);
+						sc->AddDrawing(x, z, 0.0f, SNOW_CELL_FLAKES, snow * snowDensityScale / fullIntensity);
 					}
 				}
 			}
