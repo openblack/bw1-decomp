@@ -2689,15 +2689,15 @@ bool32_t Villager::LoadBuilding(GameOSFile& file)
 
 bool32_t Villager::SaveDance(GameOSFile& file)
 {
-	file.WriteIt(DancePos.x);
-	file.WriteIt(DancePos.z);
+	file.WriteIt(StateMapPos.x);
+	file.WriteIt(StateMapPos.z);
 	return true;
 }
 
 bool32_t Villager::LoadDance(GameOSFile& file)
 {
-	file.ReadIt(DancePos.x);
-	file.ReadIt(DancePos.z);
+	file.ReadIt(StateMapPos.x);
+	file.ReadIt(StateMapPos.z);
 	return true;
 }
 
@@ -2901,14 +2901,14 @@ bool32_t Villager::LoadReaction(GameOSFile& file)
 
 bool32_t Villager::SaveClearArea(GameOSFile& file)
 {
-	file.WriteIt(ClearAreaPos);
+	file.WriteIt(ClearAreaSaveWords);
 	file.WriteIt(ClearAreaRadius);
 	return true;
 }
 
 bool32_t Villager::LoadClearArea(GameOSFile& file)
 {
-	file.ReadIt(ClearAreaPos);
+	file.ReadIt(ClearAreaSaveWords);
 	file.ReadIt(ClearAreaRadius);
 	return true;
 }

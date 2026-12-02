@@ -2660,56 +2660,66 @@ Black/Villager.cpp:
 Black/VillagerCheck.cpp:
 	.text       start:0x006E62C0 end:0x006E6DB0
 	.rdata      start:0x008D1A64 end:0x008D1A70
+	.CRT$XCU    start:0x008F71F4 end:0x008F7200 align:4
 	.bss        start:0x00CDAA58 end:0x00CDAA68
 
 Black/VillagerChild.cpp:
 	.text       start:0x006E6DB0 end:0x006E7650
 	.rdata      start:0x008D1A70 end:0x008D1A80
+	.CRT$XCU    start:0x008F7200 end:0x008F7204 align:4
 	.data       start:0x00B46598 end:0x00B465B8
 	.bss        start:0x00CDAA68 end:0x00CDAA70
 
 Black/VillagerCivic.cpp:
 	.text       start:0x006E7650 end:0x006E8AF0
 	.rdata      start:0x008D1A80 end:0x008D1A90
+	.CRT$XCU    start:0x008F7204 end:0x008F720C align:4
 	.data       start:0x00B465B8 end:0x00B465DC
 	.bss        start:0x00CDAA70 end:0x00CDAA8C
 
 Black/VillagerDance.cpp:
 	.text       start:0x006E8AF0 end:0x006E8DA0
 	.rdata      start:0x008D1A90 end:0x008D1A98
+	.CRT$XCU    start:0x008F720C end:0x008F7214 align:4
 	.bss        start:0x00CDAA8C end:0x00CDAA94
 
 Black/VillagerFarmer.cpp:
 	.text       start:0x006E8DA0 end:0x006E94E0
 	.rdata      start:0x008D1A98 end:0x008D1AA0
+	.CRT$XCU    start:0x008F7214 end:0x008F7218 align:4
 	.bss        start:0x00CDAA94 end:0x00CDAA98
 
 Black/VillagerFireman.cpp:
 	.text       start:0x006E94E0 end:0x006EA570
 	.rdata      start:0x008D1AA0 end:0x008D1AB0
+	.CRT$XCU    start:0x008F7218 end:0x008F721C align:4
 	.data       start:0x00B465DC end:0x00B46600
 	.bss        start:0x00CDAA98 end:0x00CDAA9C
 
 Black/VillagerFisherman.cpp:
 	.text       start:0x006EA570 end:0x006EA970
 	.rdata      start:0x008D1AB0 end:0x008D1AB8
+	.CRT$XCU    start:0x008F721C end:0x008F7220 align:4
 	.data       start:0x00B46600 end:0x00B46628
 	.bss        start:0x00CDAA9C end:0x00CDAAA0
 
 Black/VillagerFood.cpp:
 	.text       start:0x006EA970 end:0x006EB0E0
 	.rdata      start:0x008D1AB8 end:0x008D1AC0
+	.CRT$XCU    start:0x008F7220 end:0x008F7224 align:4
 	.bss        start:0x00CDAAA0 end:0x00CDAAA4
 
 Black/VillagerFootball.cpp:
 	.text       start:0x006EB0E0 end:0x006EE230
 	.rdata      start:0x008D1AC0 end:0x008D1ACC
+	.CRT$XCU    start:0x008F7224 end:0x008F7238 align:4
 	.data       start:0x00B46628 end:0x00B47310
 	.bss        start:0x00CDAAA4 end:0x00CDAAAC
 
 Black/VillagerForester.cpp:
 	.text       start:0x006EE230 end:0x006EEBB0
 	.rdata      start:0x008D1ACC end:0x008D1AD4
+	.CRT$XCU    start:0x008F7238 end:0x008F723C align:4
 	.bss        start:0x00CDAAAC end:0x00CDAAB0
 
 Black/VillagerHome.cpp:
