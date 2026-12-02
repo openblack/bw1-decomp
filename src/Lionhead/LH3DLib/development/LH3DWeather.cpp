@@ -1042,12 +1042,14 @@ void LH3DAtmos::DrawWindField()
 	{
 		return;
 	}
-	LHPoint camera = *LH3DTech::GetCameraPosition();
-	float   centreX = (float)((int)(camera.x / 80.0f + 0.5f) * 80);
-	float   centreZ = (float)((int)(camera.z / 80.0f + 0.5f) * 80);
-	for (float x = centreX - 500.0f; x < centreX + 500.0f; x += 80.0f)
+	const int   sampleStep = 80;
+	const float sampleHalfExtent = 500.0f;
+	LHPoint     camera = *LH3DTech::GetCameraPosition();
+	float       centreX = (float)((int)(camera.x / sampleStep + 0.5f) * sampleStep);
+	float       centreZ = (float)((int)(camera.z / sampleStep + 0.5f) * sampleStep);
+	for (float x = centreX - sampleHalfExtent; x < centreX + sampleHalfExtent; x += sampleStep)
 	{
-		for (float z = centreZ - 500.0f; z < centreZ + 500.0f; z += 80.0f)
+		for (float z = centreZ - sampleHalfExtent; z < centreZ + sampleHalfExtent; z += sampleStep)
 		{
 			LHPoint pos(x, 0.0f, z);
 			pos.y = LH3DIsland::GetAltitude(pos);
