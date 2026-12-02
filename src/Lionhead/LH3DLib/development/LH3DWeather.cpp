@@ -1068,6 +1068,13 @@ void LH3DAtmos::UpdateGlow()
 	const unsigned long channelMask = 0xff000;
 	const int           maxGlowChannel = 0xf7000;
 
+	enum GlowChannel
+	{
+		GLOW_CHANNEL_BLUE,
+		GLOW_CHANNEL_GREEN,
+		GLOW_CHANNEL_RED,
+	};
+
 	int stepX = LHSys::TheSystem.screen.width >> 4;
 	int height = LHSys::TheSystem.screen.height;
 	int offsetX = stepX / 2;
@@ -1099,14 +1106,18 @@ void LH3DAtmos::UpdateGlow()
 					long green = (*src << shiftG) & channelMask;
 					long red = (*src << shiftR) & channelMask;
 					long blue = (*src << shiftB) & channelMask;
-					glow[0] += (blue - glow[0]) / 8;
-					glow[1] += (green - glow[1]) / 8;
-					glow[2] += (red - glow[2]) / 8;
-					glow[0] = glow[0] > 0 ? min(glow[0], maxGlowChannel) : 0;
-					glow[1] = glow[1] > 0 ? min(glow[1], maxGlowChannel) : 0;
-					glow[2] = glow[2] > 0 ? min(glow[2], maxGlowChannel) : 0;
-					*dest++ = 0xf000 | (((glow[2] + 0x80) >> 8) & 0xff00) | (((glow[1] + 0x800) >> 12) & 0xf0) |
-					          ((glow[0] + 0x8000) >> 16);
+					glow[GLOW_CHANNEL_BLUE] += (blue - glow[GLOW_CHANNEL_BLUE]) / 8;
+					glow[GLOW_CHANNEL_GREEN] += (green - glow[GLOW_CHANNEL_GREEN]) / 8;
+					glow[GLOW_CHANNEL_RED] += (red - glow[GLOW_CHANNEL_RED]) / 8;
+					glow[GLOW_CHANNEL_BLUE] =
+						glow[GLOW_CHANNEL_BLUE] > 0 ? min(glow[GLOW_CHANNEL_BLUE], maxGlowChannel) : 0;
+					glow[GLOW_CHANNEL_GREEN] =
+						glow[GLOW_CHANNEL_GREEN] > 0 ? min(glow[GLOW_CHANNEL_GREEN], maxGlowChannel) : 0;
+					glow[GLOW_CHANNEL_RED] =
+						glow[GLOW_CHANNEL_RED] > 0 ? min(glow[GLOW_CHANNEL_RED], maxGlowChannel) : 0;
+					*dest++ = 0xf000 | (((glow[GLOW_CHANNEL_RED] + 0x80) >> 8) & 0xff00) |
+					          (((glow[GLOW_CHANNEL_GREEN] + 0x800) >> 12) & 0xf0) |
+					          ((glow[GLOW_CHANNEL_BLUE] + 0x8000) >> 16);
 					src += stepX;
 					glow += 4;
 				}
@@ -1131,14 +1142,18 @@ void LH3DAtmos::UpdateGlow()
 						(shiftG > 0 ? *(unsigned long*)src << shiftG : *(unsigned long*)src >> -shiftG) & channelMask;
 					long red = shiftR > 0 ? ((*(unsigned long*)src << shiftR) & channelMask)
 					                      : ((*(unsigned long*)src >> -shiftR) & channelMask);
-					glow[0] += (blue - glow[0]) / 8;
-					glow[1] += (green - glow[1]) / 8;
-					glow[2] += (red - glow[2]) / 8;
-					glow[0] = glow[0] > 0 ? min(glow[0], maxGlowChannel) : 0;
-					glow[1] = glow[1] > 0 ? min(glow[1], maxGlowChannel) : 0;
-					glow[2] = glow[2] > 0 ? min(glow[2], maxGlowChannel) : 0;
-					*dest++ = 0xf000 | (((glow[2] + 0x80) >> 8) & 0xff00) | (((glow[1] + 0x800) >> 12) & 0xf0) |
-					          ((glow[0] + 0x8000) >> 16);
+					glow[GLOW_CHANNEL_BLUE] += (blue - glow[GLOW_CHANNEL_BLUE]) / 8;
+					glow[GLOW_CHANNEL_GREEN] += (green - glow[GLOW_CHANNEL_GREEN]) / 8;
+					glow[GLOW_CHANNEL_RED] += (red - glow[GLOW_CHANNEL_RED]) / 8;
+					glow[GLOW_CHANNEL_BLUE] =
+						glow[GLOW_CHANNEL_BLUE] > 0 ? min(glow[GLOW_CHANNEL_BLUE], maxGlowChannel) : 0;
+					glow[GLOW_CHANNEL_GREEN] =
+						glow[GLOW_CHANNEL_GREEN] > 0 ? min(glow[GLOW_CHANNEL_GREEN], maxGlowChannel) : 0;
+					glow[GLOW_CHANNEL_RED] =
+						glow[GLOW_CHANNEL_RED] > 0 ? min(glow[GLOW_CHANNEL_RED], maxGlowChannel) : 0;
+					*dest++ = 0xf000 | (((glow[GLOW_CHANNEL_RED] + 0x80) >> 8) & 0xff00) |
+					          (((glow[GLOW_CHANNEL_GREEN] + 0x800) >> 12) & 0xf0) |
+					          ((glow[GLOW_CHANNEL_BLUE] + 0x8000) >> 16);
 					glow += 4;
 					src += stepBytes;
 				}
