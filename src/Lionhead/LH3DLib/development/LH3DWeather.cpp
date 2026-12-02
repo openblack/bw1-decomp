@@ -1070,6 +1070,7 @@ static inline int GlowChannelShift(uint8_t scale, uint8_t shift)
 void LH3DAtmos::UpdateGlow()
 {
 	const unsigned long channelMask = 0xff000;
+	const int           maxGlowChannel = 0xf7000;
 
 	int stepX = LHSys::TheSystem.screen.width >> 4;
 	int height = LHSys::TheSystem.screen.height;
@@ -1105,9 +1106,9 @@ void LH3DAtmos::UpdateGlow()
 					glow[0] += (blue - glow[0]) / 8;
 					glow[1] += (green - glow[1]) / 8;
 					glow[2] += (red - glow[2]) / 8;
-					glow[0] = glow[0] > 0 ? min(glow[0], 0xf7000) : 0;
-					glow[1] = glow[1] > 0 ? min(glow[1], 0xf7000) : 0;
-					glow[2] = glow[2] > 0 ? min(glow[2], 0xf7000) : 0;
+					glow[0] = glow[0] > 0 ? min(glow[0], maxGlowChannel) : 0;
+					glow[1] = glow[1] > 0 ? min(glow[1], maxGlowChannel) : 0;
+					glow[2] = glow[2] > 0 ? min(glow[2], maxGlowChannel) : 0;
 					*dest++ = 0xf000 | (((glow[2] + 0x80) >> 8) & 0xff00) | (((glow[1] + 0x800) >> 12) & 0xf0) |
 					          ((glow[0] + 0x8000) >> 16);
 					src += stepX;
@@ -1137,9 +1138,9 @@ void LH3DAtmos::UpdateGlow()
 					glow[0] += (blue - glow[0]) / 8;
 					glow[1] += (green - glow[1]) / 8;
 					glow[2] += (red - glow[2]) / 8;
-					glow[0] = glow[0] > 0 ? min(glow[0], 0xf7000) : 0;
-					glow[1] = glow[1] > 0 ? min(glow[1], 0xf7000) : 0;
-					glow[2] = glow[2] > 0 ? min(glow[2], 0xf7000) : 0;
+					glow[0] = glow[0] > 0 ? min(glow[0], maxGlowChannel) : 0;
+					glow[1] = glow[1] > 0 ? min(glow[1], maxGlowChannel) : 0;
+					glow[2] = glow[2] > 0 ? min(glow[2], maxGlowChannel) : 0;
 					*dest++ = 0xf000 | (((glow[2] + 0x80) >> 8) & 0xff00) | (((glow[1] + 0x800) >> 12) & 0xf0) |
 					          ((glow[0] + 0x8000) >> 16);
 					glow += 4;
