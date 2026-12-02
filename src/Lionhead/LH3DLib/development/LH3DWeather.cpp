@@ -1074,6 +1074,7 @@ void LH3DAtmos::UpdateGlow()
 {
 	const unsigned long channelMask = 0xff000;
 	const int           maxGlowChannel = 0xf7000;
+	const int           opaqueAlpha = 0xf000;
 
 	enum GlowChannel
 	{
@@ -1122,7 +1123,7 @@ void LH3DAtmos::UpdateGlow()
 						glow[GLOW_CHANNEL_GREEN] > 0 ? min(glow[GLOW_CHANNEL_GREEN], maxGlowChannel) : 0;
 					glow[GLOW_CHANNEL_RED] =
 						glow[GLOW_CHANNEL_RED] > 0 ? min(glow[GLOW_CHANNEL_RED], maxGlowChannel) : 0;
-					*dest++ = 0xf000 | (((glow[GLOW_CHANNEL_RED] + 0x80) >> 8) & 0xff00) |
+					*dest++ = opaqueAlpha | (((glow[GLOW_CHANNEL_RED] + 0x80) >> 8) & 0xff00) |
 					          (((glow[GLOW_CHANNEL_GREEN] + 0x800) >> 12) & 0xf0) |
 					          ((glow[GLOW_CHANNEL_BLUE] + 0x8000) >> 16);
 					src += stepX;
@@ -1158,7 +1159,7 @@ void LH3DAtmos::UpdateGlow()
 						glow[GLOW_CHANNEL_GREEN] > 0 ? min(glow[GLOW_CHANNEL_GREEN], maxGlowChannel) : 0;
 					glow[GLOW_CHANNEL_RED] =
 						glow[GLOW_CHANNEL_RED] > 0 ? min(glow[GLOW_CHANNEL_RED], maxGlowChannel) : 0;
-					*dest++ = 0xf000 | (((glow[GLOW_CHANNEL_RED] + 0x80) >> 8) & 0xff00) |
+					*dest++ = opaqueAlpha | (((glow[GLOW_CHANNEL_RED] + 0x80) >> 8) & 0xff00) |
 					          (((glow[GLOW_CHANNEL_GREEN] + 0x800) >> 12) & 0xf0) |
 					          ((glow[GLOW_CHANNEL_BLUE] + 0x8000) >> 16);
 					glow += 4;
