@@ -778,14 +778,14 @@ Black/CreaturePen.cpp:
 	.rdata      start:0x008D0630 end:0x008D14B8
 	.rdata$r    start:0x009AB1C8 end:0x009AB2F0
 	.CRT$XCU    start:0x009C65B0 end:0x009C65C0 align:4
-	.data       start:0x00BE0178 end:0x00BE0218
+	.data       start:0x00BE0178 end:0x00BE01D0
 	.bss        start:0x00CAD41C end:0x00CADA84
 
 Black/CreaturePhysical.cpp:
 	.text       start:0x004EF270 end:0x004F0320
 	.rdata      start:0x008D14B8 end:0x008D1528
 	.CRT$XCU    start:0x009C65C0 end:0x009C65CC align:4
-	.data       start:0x00BE0218 end:0x00BE026C
+	.data       start:0x00BE01D0 end:0x00BE026C
 	.bss        start:0x00CADA84 end:0x00CADA8C
 
 Black/CreaturePlan.cpp:

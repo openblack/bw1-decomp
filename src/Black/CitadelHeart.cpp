@@ -200,8 +200,8 @@ static float DestructionSmokeTime = DestructionExplodeTime + DestructionSmokeDel
 static float DestructionEndTime = DestructionExplodeTime + DestructionEndDelay;
 static float DestructionVolFXStartTime = DestructionFadeStartTime;
 static float DestructionVolFXEndTime = DestructionExplodeTime + DestructionVolFXDelay;
-static float RouteAngleOffset = 3.83f;
-static float CollideAngleOffset = 3.83f;
+static float RouteAngleOffset = CITADEL_SECTOR_ANGLE_OFFSET;
+static float CollideAngleOffset = CITADEL_SECTOR_ANGLE_OFFSET;
 
 // BW1W120 00466560 BW1M119 inlined
 static float InRange(float min, float value, float max);

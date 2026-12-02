@@ -147,7 +147,7 @@ bool32_t Creature::Save(GameOSFile& file)
 			alignment = GGame::g_game->script->GetGlobalVariableValue("OriginalAlignmentOfMyCreature");
 		}
 		file.WriteIt((uint32_t&)alignment);
-		uint32_t size = physical->field_0x48;
+		uint32_t size = physical->TimeScale;
 		file.WriteIt(size);
 		file.WriteIt(AutoScaleEnabled);
 		file.WriteIt(AutoScaleValue);
@@ -344,7 +344,7 @@ bool32_t Creature::Load(GameOSFile& file)
 		this->alignment->CrudeSet(alignment);
 		float size;
 		file.ReadIt(size);
-		physical->field_0x48 = size;
+		physical->TimeScale = size;
 		file.ReadIt(AutoScaleEnabled);
 		file.ReadIt(AutoScaleValue);
 		file.ReadIt(SubActionAgendaSaved);
@@ -1101,11 +1101,11 @@ void CreaturePhysical::SaveBody(Archive& archive)
 	archive << PreviousFatness;
 	archive << Energy;
 	archive << Itchiness;
-	archive << field_0x24;
+	archive << Angle;
 	archive << AmountOfPoo;
 	archive << Exhaustion;
 	archive << Dehydration;
-	archive << field_0x38;
+	archive << KnackeredSpeedInMetres;
 	archive << DefaultSpeedInMetres;
 	archive << RunningSpeedInMetres;
 	archive << EnvMapped;
@@ -1132,11 +1132,11 @@ void CreaturePhysical::LoadBody(Archive& archive)
 	{
 		archive >> Itchiness;
 	}
-	archive >> field_0x24;
+	archive >> Angle;
 	archive >> AmountOfPoo;
 	archive >> Exhaustion;
 	archive >> Dehydration;
-	archive >> field_0x38;
+	archive >> KnackeredSpeedInMetres;
 	archive >> DefaultSpeedInMetres;
 	archive >> RunningSpeedInMetres;
 	if (MindVersion >= CREATURE_MIND_VERSION_ENV_MAPPED)

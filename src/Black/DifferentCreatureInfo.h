@@ -16,19 +16,19 @@ class Base;
 class DifferentCreatureInfo : public GBaseInfo
 {
 public:
-	float    field_0x10;
+	float    StartSize;
 	float    field_0x14;
 	float    field_0x18;
-	float    field_0x1c;
+	float    StartFatness;
 	float    field_0x20;
 	float    field_0x24;
 	float    Strength;
 	float    field_0x2c;
 	float    field_0x30;
-	float    field_0x34;
+	float    KnackeredSpeed;
 	float    WalkSpeed;
 	float    RunSpeed;
-	float    field_0x40;
+	float    LookTurnRate;
 	float    field_0x44;
 	float    field_0x48;
 	float    BurnDefenceMultiplier;
@@ -59,7 +59,7 @@ public:
 
 	// TODO(#377): The original declared this class in Creature.h.
 	// Out of line: LoadBinary at 0042e7e0, Load at 0042e7a0.
-	INFO_DATA_BLOCK(field_0x10, AlignmentChangeScale)
+	INFO_DATA_BLOCK(StartSize, AlignmentChangeScale)
 	INFO_ROOT_LOADERS(169, "Creature.h")
 };
 

@@ -18,20 +18,31 @@ class CreatureInfo : public GLivingInfo
 {
 public:
 	uint32_t CreatureType; /* 0x1f4 */
-	float    field_0x1f8[0x4];
-	uint32_t field_0x208;
-	float    field_0x20c;
-	uint32_t field_0x210;
-	float    field_0x214[0x2];
-	float    StarvingEnergy; /* 0x21c */
-	float    field_0x220[0x6];
-	float    FoodEnergyGain;     /* 0x238 */
-	float    RestLifeGain;       /* 0x23c */
-	float    RestExhaustionLoss; /* 0x240 */
-	float    field_0x244[0x4];
-	float    WalkSpeed; /* 0x254 */
-	float    RunSpeed;  /* 0x258 */
-	float    field_0x25c[0x3];
+	float    field_0x1f8;
+	float    StartSize;             /* 0x1fc */
+	float    StartFatness;          /* 0x200 */
+	float    StartEnergy;           /* 0x204 */
+	float    Warmth;                /* 0x208 */
+	float    PreferredTemperature;  /* 0x20c */
+	uint32_t SecondsPerAgeIncrease; /* 0x210 */
+	float    GrowthTime;            /* 0x214 */
+	float    field_0x218;
+	float    StarvingEnergy;           /* 0x21c */
+	float    ExhaustionIncrease;       /* 0x220 */
+	float    DehydrationTime;          /* 0x224 */
+	float    StrengthDecay;            /* 0x228 */
+	float    CarryingStrengthGainTime; /* 0x22c */
+	float    EnergyLoss;               /* 0x230 */
+	float    FatnessLoss;              /* 0x234 */
+	float    FoodEnergyGain;           /* 0x238 */
+	float    RestLifeGain;             /* 0x23c */
+	float    RestExhaustionLoss;       /* 0x240 */
+	float    field_0x244[0x3];
+	float    KnackeredSpeed; /* 0x250 */
+	float    WalkSpeed;      /* 0x254 */
+	float    RunSpeed;       /* 0x258 */
+	float    LookTurnRate;   /* 0x25c */
+	float    field_0x260[0x2];
 	uint32_t field_0x268;
 	uint32_t field_0x26c;
 	uint32_t field_0x270;
