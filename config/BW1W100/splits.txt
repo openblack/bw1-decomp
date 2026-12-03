@@ -758,10 +758,18 @@ Black/CreatureReceiveSpell.cpp:
 	.data       start:0x00B0E3F0 end:0x00B0EAA0
 	.bss        start:0x00BCEE18 end:0x00BCEE24
 
+Black/CreatureRespond.cpp:
+	.text       start:0x004D5DD0 end:0x004D6300
+	.rdata      start:0x008103D8 end:0x008103E0
+	.CRT$XCU    start:0x008F640C end:0x008F6414 align:4
+	.bss        start:0x00BCEE28 end:0x00BCEE30
+
 Black/CreatureScript.cpp:
-	.text       start:0x004D5DD0 end:0x004D6E20
-	.rdata      start:0x008103D8 end:0x008103FC
+	.text       start:0x004D6300 end:0x004D6E20
+	.rdata      start:0x008103E0 end:0x008103FC
+	.CRT$XCU    start:0x008F6414 end:0x008F641C align:4
 	.data       start:0x00B0EAA0 end:0x00B0EADC
+	.bss        start:0x00BCEE30 end:0x00BCEE38
 
 Black/CreatureSelect.cpp:
 	.text       start:0x004D6E20 end:0x004D6E70

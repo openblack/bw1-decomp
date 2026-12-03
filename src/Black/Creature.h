@@ -107,6 +107,16 @@
 #define CREATURE_CAST_FROM_ABOVE_MIN_HEIGHT               10.0f
 #define CREATURE_CAST_FROM_ABOVE_TARGET_HEIGHT_SCALE      1.3f
 #define CREATURE_MAGIC_BEAM_CREATURE_SCALE_FACTOR         0.5f
+#define CREATURE_FIGHT_MIN_HEIGHT_RATIO                   0.5f
+#define CREATURE_FIGHT_MAX_HEIGHT_RATIO                   2.0f
+
+enum CREATURE_RESPONSE
+{
+	CREATURE_RESPONSE_ACCEPT,
+	CREATURE_RESPONSE_REFUSE,
+	CREATURE_RESPONSE_ALREADY_PARTNER,
+	CREATURE_RESPONSE_UNDECIDED
+};
 
 enum CREATURE_PHYSICAL_PROBLEM
 {
@@ -2352,8 +2362,12 @@ public:
 	void SetInnateFriendlinessSource(float value);
 	// BW1W120 004deff0 BW1M119 01262f40
 	void SetInnateCommunicativenessSource(float value);
+	// BW1W120 004f6270 BW1M119 015df220
+	int RespondToGeneralRequest(Creature* requester);
 	// BW1W120 004f60b0 BW1M119 015df520
-	int DecideToRespondToCreature(CreatureBeliefAboutCreature* belief);
+	bool32_t DecideToRespondToCreature(CreatureBeliefAboutCreature* belief);
+	// BW1W120 004f60e0 BW1M119 015df2e0
+	bool32_t DecideToRespondToCreature(CreatureBeliefAboutCreature* belief, CreatureDesiresTried& desires_tried);
 	// BW1W120 004f62d0 BW1M119 015df120
 	int RespondToRequestToFight(Creature* requester);
 	// BW1W120 004f6340 BW1M119 015defd0

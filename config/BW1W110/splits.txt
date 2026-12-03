@@ -790,17 +790,23 @@ Black/CreatureReceiveSpell.cpp:
 	.data       start:0x00BCF918 end:0x00BCFFF0
 	.bss        start:0x00C9C8F0 end:0x00C9C8FC
 
+Black/CreatureRespond.cpp:
+	.text       start:0x004F4790 end:0x004F4CC0
+	.rdata      start:0x008C1598 end:0x008C15A0
+	.CRT$XCU    start:0x009B6450 end:0x009B6458 align:4
+	.bss        start:0x00C9C900 end:0x00C9C908
+
 Black/CreatureScript.cpp:
-	.text       start:0x004F4790 end:0x004F5810
-	.rdata      start:0x008C1598 end:0x008C15BC
-	.CRT$XCU    start:0x009B6450 end:0x009B6460 align:4
-	.data       start:0x00BCFFF0 end:0x00BD0048
+	.text       start:0x004F4CC0 end:0x004F5810
+	.rdata      start:0x008C15A0 end:0x008C15BC
+	.CRT$XCU    start:0x009B6458 end:0x009B6460 align:4
+	.data       start:0x00BCFFF0 end:0x00BD0028
 
 Black/CreatureSelect.cpp:
 	.text       start:0x004F5810 end:0x004F5D00
 	.rdata      start:0x008C15BC end:0x008C15E8
 	.CRT$XCU    start:0x009B6460 end:0x009B6468 align:4
-	.data       start:0x00BD0048 end:0x00BD010C
+	.data       start:0x00BD0028 end:0x00BD010C
 	.bss        start:0x00C9C910 end:0x00C9C91C
 
 Black/CreatureShowLesson.cpp:
