@@ -328,6 +328,7 @@ long                     LH3DLevelOfDetail::g_max_detail_idx = LH3D_DETAIL_CUSTO
 long                     LH3DLevelOfDetail::g_detail_idx = LH3D_DETAIL_DEFAULT;
 bool32_t                 LH3DLevelOfDetail::g_b_draw_clouds = true;
 bool32_t                 LH3DLevelOfDetail::g_b_draw_clouds_shadow = true;
+bool32_t                 LH3DLevelOfDetail::g_b_use_small_bump = true;
 bool32_t                 LH3DLevelOfDetail::g_b_use_weather_system = true;
 bool32_t                 LH3DLevelOfDetail::g_b_use_day_and_night = true;
 bool32_t                 LH3DLevelOfDetail::g_b_use_creature_foot_print = true;
