@@ -4,6 +4,12 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t */
 
+#define CREATURE_FACE_TIME_SHORT   500
+#define CREATURE_FACE_TIME_CURIOUS 800
+#define CREATURE_FACE_TIME_MEDIUM  1000
+#define CREATURE_FACE_TIME_LONG    2000
+#define CREATURE_FACE_TIME_AMAZED  3000
+
 struct CreatureFaceState
 {
 	int      TimeSinceFace;

@@ -520,13 +520,14 @@ Black/CreatureFace.cpp:
 	.text       start:0x004AED00 end:0x004AF060
 	.rdata      start:0x0080E29C end:0x0080E2A8
 	.CRT$XCU    start:0x008F62A0 end:0x008F62A8 align:4
-	.data       start:0x00907FB0 end:0x009081FC
+	.data       start:0x00907FB0 end:0x00907FCE
+	.bss        start:0x00BA3B9C end:0x00BA3BA4
 
 Black/CreatureHelp.cpp:
 	.text       start:0x004AF060 end:0x004B1A70
 	.rdata      start:0x0080E2A8 end:0x0080E2BC
 	.CRT$XCU    start:0x008F62A8 end:0x008F62B8 align:4
-	.data       start:0x009081FC end:0x0090B810
+	.data       start:0x00907FD0 end:0x0090B810
 
 Black/CreatureInitialLesson.cpp:
 	.text       start:0x004B1A70 end:0x004B1FF0
