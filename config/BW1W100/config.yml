@@ -3954,6 +3954,15 @@ add_relocations:
     type: x86_abs32
     target: '_?corners@?4??Add@LH3DWetFeet@@SAXPAULHPoint@@MMJH@Z@4PAU3@A'
     addend: 0x38
+# The lantern loops compare the offset cursor against the end of g_off.
+  - source: 0x0077D182
+    type: x86_abs32
+    target: '?g_off@EclairagePublic@@2PAJA'
+    addend: 0xc
+  - source: 0x0077D3DD
+    type: x86_abs32
+    target: '?g_off@EclairagePublic@@2PAJA'
+    addend: 0xc
 dead_strip: true
 # The original 1.0 link used /OPT:REF, which only collects COMDATs. Until the
 # reference graph is fully recovered, keep function sections plain so it cannot

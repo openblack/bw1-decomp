@@ -2073,6 +2073,15 @@ add_relocations:
     type: x86_abs32
     target: '_?corners@?4??Add@LH3DWetFeet@@SAXPAULHPoint@@MMJH@Z@4PAU3@A'
     addend: 0x38
+# The lantern loops compare the offset cursor against the end of g_off.
+  - source: 0x00813212
+    type: x86_abs32
+    target: '?g_off@EclairagePublic@@2PAJA'
+    addend: 0xc
+  - source: 0x0081346D
+    type: x86_abs32
+    target: '?g_off@EclairagePublic@@2PAJA'
+    addend: 0xc
 force_size: 0x00902a0b
 linker_version: "6.0"
 safe_disc_version: "2.30.33"
