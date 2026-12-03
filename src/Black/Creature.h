@@ -875,6 +875,28 @@ public:
 	void Initialise(const MapCoords& coords, const CreatureInfo* info, GPlayer* player);
 	// BW1W120 004cb3c0 BW1M119 012431a0
 	void GiveCreatureInitialLessons();
+	// BW1W120 004cb410 BW1M119 01242da0
+	void GiveCreatureInitialLessonAboutVillagersBeingNiceToEat();
+	// BW1W120 004cbc20 BW1M119 012420b0
+	void TestInitialLessons1();
+	// BW1W120 004cc990 BW1M119 012413c0
+	void TestInitialLessons2();
+	// BW1W120 004cd800 BW1M119 01240710
+	void TestInitialLessons3();
+	// BW1W120 004ce190 BW1M119 012406d0
+	void TestInitialLessons4();
+	// BW1W120 004ce1a0 BW1M119 01240690
+	void TestInitialLessons5();
+	// BW1W120 004ce1b0 BW1M119 01240650
+	void TestInitialLessons6();
+	// BW1W120 004ce1c0 BW1M119 01240610
+	void TestInitialLessons7();
+	// BW1W120 004ce1d0 BW1M119 012405d0
+	void TestInitialLessons8();
+	// BW1W120 004ce1e0 BW1M119 01240590
+	void TestInitialLessons9();
+	// BW1W120 004ce1f0 BW1M119 01240550
+	void TestInitialLessons10();
 	// BW1W120 00477210 BW1M119 011e3040
 	void Update3DCreatureFromAttributes();
 	// BW1W120 0047d2f0 BW1M119 011d7820
@@ -1302,6 +1324,8 @@ public:
 	// BW1W120 004c9fe0 BW1M119 0123ea40
 	void SendCandidateHelpScript(CREATURE_HELP_TYPE type, unsigned long help, GameThingWithPos* thing,
 	                             const MapCoords* pos, int param_5);
+	// BW1W120 004ca260 BW1M119 0123e640
+	void CheatClearHelpTimeDisplayed();
 	// BW1W120 0049a7a0
 	bool32_t IsHomeUnderConstruction(CreaturePlan& plan, CREATURE_ACTION action);
 	// BW1W120 0049a7c0

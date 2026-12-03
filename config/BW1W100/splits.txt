@@ -534,6 +534,7 @@ Black/CreatureInitialLesson.cpp:
 	.rdata      start:0x0080E2BC end:0x0080E664
 	.CRT$XCU    start:0x008F62B8 end:0x008F62C0 align:4
 	.data       start:0x0090B810 end:0x0090B980
+	.bss        start:0x00BA3C74 end:0x00BA3C7C
 
 Black/CreatureLeash.cpp:
 	.text       start:0x004B1FF0 end:0x004B2AA0
