@@ -5727,10 +5727,6 @@ void ClearAllStuff()
 	}
 }
 
-#if defined(VERSION_BW1W110) || defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-void UnidentifiedDiversRoutine() {}
-#endif
-
 #if defined(VERSION_BW1W110) || defined(VERSION_BW1W120) || defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
 void ExportTexturePackTGA(int argc, char** argv)
 {
