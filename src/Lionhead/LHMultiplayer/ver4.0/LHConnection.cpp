@@ -582,5 +582,10 @@ LH_RETURN LHConnection::GetTransportInfo(LHTransportInfo* transport_info, bool32
 	return Transport->GetTransportInfo(transport_info, local);
 }
 
+#if defined(VERSION_BW1W100) || defined(VERSION_BW1W110)
+LH_VERSION_INFO("LHConnectionProtocol", "1", "15", "$Author: Trance $", "$Date: 25/01/01 22:09 $", LH_VERSION_NONE,
+                "Mid Game join now supported");
+#else
 LH_VERSION_INFO("LHConnectionProtocol", "1", "15", "$Author: Trance $", "$Date: 20/04/01 14:20 $", LH_VERSION_NONE,
                 "Mid Game join now supported");
+#endif

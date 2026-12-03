@@ -131,7 +131,7 @@ Lionhead/LHMultiplayer/ver4.0/LHNetEvent.cpp:
 
 Lionhead/LHMultiplayer/ver4.0/LHNetTypes.cpp:
 	.text       start:0x10017090 end:0x10017910
-	.text$x     start:0x1004F730 end:0x1004F770
+	.text$x     start:0x1004F730 end:0x1004F770 align:16
 	.xdata$x    start:0x10052E40 end:0x10052E90
 	.CRT$XCU    start:0x10061050 end:0x10061058 align:4
 	.data       start:0x10062608 end:0x10062610
@@ -139,7 +139,7 @@ Lionhead/LHMultiplayer/ver4.0/LHNetTypes.cpp:
 
 Lionhead/LHMultiplayer/ver4.0/LHNetUser.cpp:
 	.text       start:0x10017910 end:0x100182B0
-	.text$x     start:0x1004F770 end:0x1004F7D0
+	.text$x     start:0x1004F770 end:0x1004F7D0 align:16
 	.xdata$x    start:0x10052E90 end:0x10052EF8
 	.CRT$XCU    start:0x10061058 end:0x1006105C align:4
 	.data       start:0x10062610 end:0x100626E8
@@ -190,7 +190,7 @@ Lionhead/LHMultiplayer/ver4.0/LHServerListener.cpp:
 
 Lionhead/LHMultiplayer/ver4.0/LHSession.cpp:
 	.text       start:0x1001C4F0 end:0x1001F3C0
-	.text$x     start:0x1004F8B0 end:0x1004FA40
+	.text$x     start:0x1004F8B0 end:0x1004FA40 align:16
 	.xdata$x    start:0x10053018 end:0x10053188
 	.CRT$XCU    start:0x10061074 end:0x10061080 align:4
 	.data       start:0x10062A10 end:0x10062A64
