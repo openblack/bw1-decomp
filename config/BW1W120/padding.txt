@@ -73,6 +73,26 @@
 0x00416B7A call_indirect 0x008A991C  # Alignment: __imp__ioctlsocket@4
 0x00416BBB call_rel32 0x00401879  # Alignment
 0x00416C4B call_rel32 0x00401879  # Alignment
+0x00416CCB call_rel32 0x00401879  # Animal
+0x0041705B call_rel32 0x00401879  # Animal
+0x0041729B call_rel32 0x00401879  # Animal
+0x004173BB call_rel32 0x00401879  # Animal
+0x0041754A call_indirect 0x008A93CC  # Animal: __imp_??0LHVersion@@QAE@PAULHVersionBlock@@@Z
+0x0041770B call_rel32 0x00401879  # Animal
+0x004180CB call_rel32 0x00401879  # Animal
+0x004184CA call_indirect 0x008A911C  # Animal: __imp__ImmSetCompositionStringA@4
+0x00418CCA call_indirect 0x008A9050  # Animal: __imp__SetBkColor@8
+0x0041900B call_rel32 0x00401879  # Animal
+0x004193CB call_rel32 0x00401879  # Animal
+0x0041994A call_indirect 0x008A9328  # Animal: __imp__LHEditBox__YAHPBDKKKK0HPAD_Z@4
+0x0041A65B call_rel32 0x00401879  # Animal
+0x0041A68A call_indirect 0x008A903C  # Animal: __imp__DirectXSetupGetVersion
+0x0041A9EB call_rel32 0x00401879  # Animal
+0x0041B0EB call_rel32 0x00401879  # Animal
+0x0041B1CB call_rel32 0x00401879  # Animal
+0x0041B44B call_rel32 0x00401879  # Animal
+0x0041B99A call_indirect 0x008A97E4  # Animal: __imp__SetCursorPos@8
+0x0041BAFB call_rel32 0x00401879  # Animal
 0x0041BD4B call_rel32 0x00401879  # AnimalAnimation
 0x0041BEDB call_rel32 0x00401879  # AnimalAnimation
 0x0041BF4B call_rel32 0x00401879  # AnimalAnimation
