@@ -2947,10 +2947,7 @@ void GlowVillager::AddGlow(LHPoint* pos, float size)
 		g_sprite = LH3DSprite::Create(GLOW_VILLAGER_MAX_GLOWS, true);
 		for (int spriteIndex = 0; spriteIndex < GLOW_VILLAGER_MAX_GLOWS; spriteIndex++)
 		{
-			const uint32_t frame = g_offset;
-			LH3DSprite*    frameSprite = &g_sprite[spriteIndex];
-			frameSprite->Frame = 0;
-			frameSprite->Frame |= frame;
+			g_sprite[spriteIndex].SetFrameNumber(g_offset);
 			g_sprite[spriteIndex].material = g_smoke_additif_mat;
 			g_sprite[spriteIndex].colour = GLOW_VILLAGER_COLOUR;
 		}
