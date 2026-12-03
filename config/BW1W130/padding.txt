@@ -831,6 +831,14 @@
 0x00464BB4 jmp_run 0x00464562  # Citadel
 0x00464C26 copy_run 0x00464BB4  # Citadel
 0x00464C96 jmp_run 0x00464C26  # Citadel
+0x00469EB8 jmp_run 0x00469E58  # CitadelPart
+0x00469FC6 copy_run 0x00469EB3  # CitadelPart
+0x00469FFA jmp_run 0x00469FC6  # CitadelPart
+0x0046A0A5 copy_run 0x00469FF3  # CitadelPart
+0x0046A0DB jmp_run 0x0046A0A5  # CitadelPart
+0x0046A135 jmp_run 0x0046A0D2  # CitadelPart
+0x0046A1B4 jmp_run 0x0046A135  # CitadelPart
+0x0046A22A call_indirect 0x008AE03C  # CitadelPart: __imp__DirectXSetupGetVersion
 0x0046B973 jmp_run 0x0046B917  # Config
 0x0046B99B call_rel32 0x00403C49  # Config
 0x0046BB75 jmp_run 0x0046B99B  # Config

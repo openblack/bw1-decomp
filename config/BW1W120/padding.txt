@@ -193,6 +193,8 @@
 0x0046312B call_rel32 0x00401879  # Citadel
 0x00463A2A call_indirect 0x008A9034  # Citadel: __imp__DirectInputCreateA@4
 0x0046408B call_rel32 0x00401879  # Citadel
+0x004695BA call_indirect 0x008A9998  # CitadelPart: __imp_?Release@Dialup@@QAEXXZ
+0x0046975A call_indirect 0x008A9254  # CitadelPart: __imp__WaitForSingleObject@8
 0x0046AECB call_rel32 0x00401879  # Config
 0x0046B7AB call_rel32 0x00401879  # Container
 0x0046EE0B call_rel32 0x00401879  # ControlMap

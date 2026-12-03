@@ -968,7 +968,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/ChallengeRoomCamera.cpp"),
             GameCodeObject(Matching, "Black/Citadel.cpp"),
             GameCodeObject(NonMatching, "Black/CitadelHeart.cpp"),
-            GameCodeObject(NonMatching, "Black/CitadelPart.cpp"),
+            GameCodeObject(Matching, "Black/CitadelPart.cpp"),
             GameCodeObject(NonMatching, "Black/citadelpeople.cpp"),
             GameCodeObject(NonMatching, "Black/Collide.cpp"),
             GameCodeObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Black/Config.cpp"),

@@ -412,7 +412,7 @@ Black/Citadel.cpp:
 
 Black/CitadelHeart.cpp:
 	.text       start:0x004634A0 end:0x00468580
-	.rdata      start:0x008B8360 end:0x008BAAE0
+	.rdata      start:0x008B8360 end:0x008BAAE4
 	.rdata$r    start:0x00998D90 end:0x0099904C
 	.CRT$XCU    start:0x009B61D0 end:0x009B61E8 align:4
 	.data       start:0x009BDEFC end:0x009BE124
@@ -420,9 +420,10 @@ Black/CitadelHeart.cpp:
 
 Black/CitadelPart.cpp:
 	.text       start:0x00468580 end:0x00468AF0
-	.rdata      start:0x008BAAE0 end:0x008BB91C
+	.rdata      start:0x008BAAE4 end:0x008BB91C
+	.rdata$r    start:0x00999050 end:0x009990D8
 	.CRT$XCU    start:0x009B61E8 end:0x009B61EC align:4
-	.data       start:0x009BE124 end:0x009BE134
+	.data       start:0x009BE124 end:0x009BE131
 	.bss        start:0x00C4D224 end:0x00C4D228
 
 Black/citadelpeople.cpp:
