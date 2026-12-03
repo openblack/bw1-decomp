@@ -9,6 +9,7 @@
 // Forward Declares
 
 class Base;
+class FireEffect;
 class GameOSFile;
 class GameThing;
 
@@ -19,6 +20,13 @@ public:
 
 	// BW1W120 00731390 BW1M119 01153890
 	virtual ~FireGraphic();
+
+	// Non-virtual methods
+
+	// BW1W120 00731560 BW1M119 01153390
+	void Update(FireEffect* fire, float dt);
+	// BW1W120 007325d0 BW1M119 01151ad0
+	void AddDrawing();
 };
 
 class FireGraphic__SpritePos : public PSysBase
