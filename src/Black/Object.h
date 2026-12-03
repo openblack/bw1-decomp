@@ -120,8 +120,6 @@ public:
 	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 00639b70 BW1M119 013d9d30
 	virtual float GetDrawImportance();
-	// BW1W120 00419950 BW1M119 010ad7a0
-	virtual Town* GetTown();
 	// BW1W120 00638110 BW1M119 013dd4d0
 	virtual float GetRadius();
 	// BW1W120 00638180 BW1M119 0103b680
@@ -227,9 +225,24 @@ public:
 	// BW1W120 00636b20 BW1M119 null
 	void Create3DObjectAtPos();
 	// BW1W120 00418c90 BW1M119 01056a80
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	virtual Object* GetMapChild(const MapCell& cell);
+#else
+	virtual Object* GetMapChild(const MapCell& cell)
+	{
+		if (MapChild.Get() != NULL && dynamic_cast<Object*>(MapChild.Get()) == NULL)
+		{
+			return NULL;
+		}
+		return MapChild.Get();
+	}
+#endif
 	// BW1W120 00418cc0 BW1M119 01056500
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	virtual void SetMapChild(Object* child, MapCell* cell);
+#else
+	virtual void SetMapChild(Object* child, MapCell* cell) { MapChild.Set(child); }
+#endif
 	// BW1W120 00636740 BW1M119 0104d730
 	virtual void InsertMapObject();
 	// BW1W120 006367a0 BW1M119 0104d690
@@ -325,7 +338,11 @@ public:
 	// BW1W120 006378e0 BW1M119 013dea00
 	virtual uint32_t DestroyedByEffect(GPlayer* player, float damage);
 	// BW1W120 00418fc0 BW1M119 010ad670
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	virtual uint32_t Process();
+#else
+	virtual uint32_t Process() { return true; }
+#endif
 	// BW1W120 00402650 BW1M119 01370d40
 	virtual uint32_t ProcessBySpell(Spell* spell) { return 1; }
 	// BW1W120 00637ff0 BW1M119 013dd790
@@ -399,11 +416,19 @@ public:
 	// BW1W120 00402740 BW1M119 013eb470
 	virtual bool32_t IsABeliever() { return false; }
 	// BW1W120 004192c0 BW1M119 010ad6a0
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+	virtual MultiMapFixed* AsMultiMapFixed();
+#else
 	virtual MultiMapFixed* AsMultiMapFixed() { return NULL; }
+#endif
 	// BW1W120 0063a8e0 BW1M119 013d8650
 	virtual float ApplyWaterSpell(SpellWater* spell);
 	// BW1W120 004192d0 BW1M119 010ad6e0
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	virtual bool32_t IsResourceStore(RESOURCE_TYPE type);
+#else
+	virtual bool32_t IsResourceStore(RESOURCE_TYPE type) { return false; }
+#endif
 	// BW1W120 0063a930 BW1M119 013d85b0
 	virtual bool32_t DeleteObjectAndTakeResource(Object* object, GInterfaceStatus* status);
 	// BW1W120 0063aad0 BW1M119 013d82a0
@@ -437,7 +462,11 @@ public:
 	// BW1W120 00637e60 BW1M119 013dd920
 	virtual bool32_t IsTouching(const MapCoords& corner1, const MapCoords& corner2);
 	// BW1W120 00419300 BW1M119 010ad730
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+	virtual void StartOnFire();
+#else
 	virtual void StartOnFire() {}
+#endif
 	// BW1W120 004027b0 BW1M119 011776b0
 	virtual void EndOnFire() {}
 	// BW1W120 00637fb0 BW1M119 013dd850
@@ -450,9 +479,17 @@ public:
 	// BW1W120 006399d0 BW1M119 01003b10
 	virtual float GetTribalPower(TRIBE_TYPE tribe);
 	// BW1W120 00419330 BW1M119 010b0950
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	virtual bool32_t ValidForLockedSelectProcess(GInterfaceStatus* status);
+#else
+	virtual bool32_t ValidForLockedSelectProcess(GInterfaceStatus* status) { return false; }
+#endif
 	// BW1W120 004193d0 BW1M119 010b09b0
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	virtual bool32_t NetworkFriendlyStartLockedSelect(GInterfaceStatus* status);
+#else
+	virtual bool32_t NetworkFriendlyStartLockedSelect(GInterfaceStatus* status) { return true; }
+#endif
 	// BW1W120 004027d0 BW1M119 0133e3c0
 	virtual bool32_t NetworkUnfriendlyStartLockedSelect() { return true; }
 	// BW1W120 004027e0 BW1M119 011ada60
@@ -518,9 +555,17 @@ public:
 	// BW1W120 00402930 BW1M119 010a2b90
 	virtual uint32_t ApplyOnlyAfterReleased() { return 0; }
 	// BW1W120 004196b0 BW1M119 010a8ba0
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	virtual uint32_t InterfaceValidToTap(GInterfaceStatus* status);
+#else
+	virtual uint32_t InterfaceValidToTap(GInterfaceStatus* status) { return false; }
+#endif
 	// BW1W120 004196c0 BW1M119 010a8bf0
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	virtual uint32_t InterfaceTap(GInterfaceStatus* status);
+#else
+	virtual uint32_t InterfaceTap(GInterfaceStatus* status) { return true; }
+#endif
 	// BW1W120 00402940 BW1M119 010a2650
 	virtual uint32_t InterfaceValidToGiveObject(GInterfaceStatus* status, Object* param_2) { return 0; }
 	// BW1W120 00402950 BW1M119 010a2c30
@@ -573,7 +618,11 @@ public:
 	// BW1W120 006377b0 BW1M119 013dee10
 	virtual bool InteractsWithPhysicsObjects();
 	// BW1W120 00419890 BW1M119 010ad760
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+	virtual bool ChecksVerticesVObjects();
+#else
 	virtual bool ChecksVerticesVObjects() { return true; }
+#endif
 	// BW1W120 006377d0 BW1M119 013ded30
 	virtual bool ShouldPhysicsRaiseObjectUntilNotIntersectingThis(Object* object);
 	// BW1W120 00402a00 BW1M119 013ed5b0
@@ -626,7 +675,11 @@ public:
 	// BW1W120 00637690 BW1M119 013df110
 	virtual SOUND_COLLISION_TYPE GetCollideSoundType();
 	// BW1W120 004198a0 BW1M119 01125130
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+	virtual bool32_t IsSolidToNewAbode();
+#else
 	virtual bool32_t IsSolidToNewAbode() { return false; }
+#endif
 	// BW1W120 00639b50 BW1M119 013d9e00
 	virtual uint32_t RemoveFromGame();
 	// BW1W120 00638430 BW1M119 013dd160
@@ -643,10 +696,24 @@ public:
 	virtual void DiscipleInHandNear(Villager& villager, GInterfaceStatus& status);
 	// BW1W120 00638cd0 BW1M119 013dbf00
 	virtual bool32_t GetSpecialPos(uint32_t index, MapCoords* pos);
+	// BW1W120 00419950 BW1M119 010ad7a0
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+	virtual Town* GetTown();
+#else
+	virtual Town* GetTown() { return NULL; }
+#endif
 	// BW1W120 00419960 BW1M119 010b0a60
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+	virtual GameThing* GetTownArtifact();
+#else
 	virtual GameThing* GetTownArtifact() { return NULL; }
+#endif
 	// BW1W120 00419970 BW1M119 010b0aa0
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+	virtual bool32_t IsTownArtifact();
+#else
 	virtual bool32_t IsTownArtifact() { return false; }
+#endif
 	// BW1W120 00639ad0 BW1M119 0108c800
 	virtual uint32_t ProcessInHand();
 	// BW1W120 00639b10 BW1M119 013d9e80
@@ -684,7 +751,11 @@ public:
 	// BW1W120 0063a7c0 BW1M119 013d8a10
 	virtual IMMERSION_EFFECT_TYPE GetInHandImmersionTexture();
 	// BW1W120 00419a50 BW1M119 010a8c40
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+	virtual bool32_t ShouldFootpathsGoRound();
+#else
 	virtual bool32_t ShouldFootpathsGoRound() { return false; }
+#endif
 	// BW1W120 0063a640 BW1M119 013d8dc0
 	virtual void InitialiseIsFixedForMapList();
 	// BW1W120 00402b40 BW1M119 010a35c0
@@ -696,7 +767,11 @@ public:
 	virtual void RaiseTotem(long) {}
 #endif
 	// BW1W120 00419b30 BW1M119 0109ea50
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+	virtual NewCollide* GetCollideData();
+#else
 	virtual NewCollide* GetCollideData() { return NULL; }
+#endif
 
 	// Override methods
 

@@ -64,6 +64,19 @@ inline void BlackPCHCodeBeforeObject(float* values)
 #endif
 
 #include "BaseInfo.h"
+
+// In 1.20 and 1.30 more code stood between GBaseInfo's and Object.h's: Balance emits GObjectInfo::LoadBinary
+// between GTreeInfo's Load and LoadBinary.
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+inline void BlackPCHCodeAfterBaseInfo(float* values)
+{
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+	values[0] += values[1];
+	values[0] += values[1];
+	values[0] += values[1];
+}
+#endif
+
 #include "Object.h"
 
 #undef BW1_DECOMP_LH3D_OBJECT_INLINE_INCLUDED_H
@@ -97,8 +110,6 @@ inline void BlackPCHCodeAfterObject(float* values)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 #if defined(VERSION_BW1W110) || defined(VERSION_BW1WCI)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
@@ -117,9 +128,6 @@ inline void BlackPCHCodeAfterObject(float* values)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 #ifdef VERSION_BW1WCI
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
@@ -128,7 +136,14 @@ inline void BlackPCHCodeAfterObject(float* values)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 #endif
+#else
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 #endif
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
@@ -143,6 +158,9 @@ inline void BlackPCHCodeAfterObject(float* values)
 
 inline void BlackPCHCodeAfterLH3DMapCoords(float* values)
 {
+#if defined(VERSION_BW1W110) || defined(VERSION_BW1WCI)
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+#endif
 #ifndef VERSION_BW1WCI
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
@@ -328,7 +346,8 @@ inline void BlackPCHCodeAfterLH3DMapCoords(float* values)
 
 // Splitting the stand-in and defining LH3DMapCoords's constructor outside its class add declarations ahead of
 // every unit's own code, which moves c2's symbol-number tie-breaks (docs/msvc6_symbol_numbering.md). These
-// enumerators make up a count that every unit's code matches with again.
+// enumerators make up a count that every unit's code matches with again, for the declarations each version's
+// headers hold.
 enum BLACK_PCH_PADDING
 {
 	BLACK_PCH_PADDING_0,
@@ -351,6 +370,7 @@ enum BLACK_PCH_PADDING
 	BLACK_PCH_PADDING_17,
 	BLACK_PCH_PADDING_18,
 	BLACK_PCH_PADDING_19,
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	BLACK_PCH_PADDING_20,
 	BLACK_PCH_PADDING_21,
 	BLACK_PCH_PADDING_22,
@@ -387,6 +407,7 @@ enum BLACK_PCH_PADDING
 	BLACK_PCH_PADDING_53,
 	BLACK_PCH_PADDING_54,
 	BLACK_PCH_PADDING_55,
+#endif
 };
 #else
 inline void BlackPCHCodeAfterObject(LHPoint* points)
@@ -402,6 +423,40 @@ inline void BlackPCHPointArray()
 // The same for LH3DMapCoords's constructor alone.
 enum BLACK_PCH_PADDING
 {
+	BLACK_PCH_PADDING_0,
+	BLACK_PCH_PADDING_1,
+	BLACK_PCH_PADDING_2,
+	BLACK_PCH_PADDING_3,
+	BLACK_PCH_PADDING_4,
+	BLACK_PCH_PADDING_5,
+	BLACK_PCH_PADDING_6,
+	BLACK_PCH_PADDING_7,
+	BLACK_PCH_PADDING_8,
+	BLACK_PCH_PADDING_9,
+	BLACK_PCH_PADDING_10,
+	BLACK_PCH_PADDING_11,
+	BLACK_PCH_PADDING_12,
+	BLACK_PCH_PADDING_13,
+	BLACK_PCH_PADDING_14,
+	BLACK_PCH_PADDING_15,
+	BLACK_PCH_PADDING_16,
+	BLACK_PCH_PADDING_17,
+	BLACK_PCH_PADDING_18,
+	BLACK_PCH_PADDING_19,
+	BLACK_PCH_PADDING_20,
+	BLACK_PCH_PADDING_21,
+	BLACK_PCH_PADDING_22,
+	BLACK_PCH_PADDING_23,
+	BLACK_PCH_PADDING_24,
+	BLACK_PCH_PADDING_25,
+	BLACK_PCH_PADDING_26,
+	BLACK_PCH_PADDING_27,
+	BLACK_PCH_PADDING_28,
+	BLACK_PCH_PADDING_29,
+	BLACK_PCH_PADDING_30,
+	BLACK_PCH_PADDING_31,
+	BLACK_PCH_PADDING_32,
+	BLACK_PCH_PADDING_33,
 };
 #endif
 

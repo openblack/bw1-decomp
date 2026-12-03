@@ -974,6 +974,18 @@ add_relocations:
     type: x86_abs32
     target: '?Bans@BWGameSpy@@2PAY0CA@DA'
     addend: -0x20
+  - source: 0x0051295E
+    type: x86_abs32
+    target: '?Infos@GRankInfo@@2PAV1@A'
+    addend: 0xA0
+  - source: 0x00512984
+    type: x86_abs32
+    target: '?Infos@GSquadInfo@@2PAV1@A'
+    addend: 0x64
+  - source: 0x005129D0
+    type: x86_abs32
+    target: '?Definitions@GObjectInfo@@2PAV1@A'
+    addend: 0x2D10
   - source: 0x00754D73
     type: x86_abs32
     target: '?StateTable@VillagerStateTableEntry@@2PAU1@A'

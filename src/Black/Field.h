@@ -177,6 +177,20 @@ public:
 	virtual uint32_t ProcessInInteract(GInterfaceStatus* param_1);
 	// BW1W120 00528ce0 BW1M119 010d8b50
 	virtual uint32_t SaveObject(LHOSFile& param_1, const MapCoords* param_2);
+#ifdef VERSION_BW1WCI
+	// BW1WCI 0053ef40 BW1MCI119 010e7e10
+	virtual void SetHeight(float height);
+	// BW1WCI 0053ef70 BW1MCI119 010e7dd0
+	virtual float GetHeight();
+	// BW1WCI 0053ef20 BW1MCI119 010e7ea0
+	virtual HELP_TEXT GetQueryFirstEnumText();
+	// BW1WCI 0053ef30 BW1MCI119 010e7e60
+	virtual HELP_TEXT GetQueryLastEnumText();
+	// BW1WCI 0053ef10 BW1MCI119 010e7ee0
+	virtual SCRIPT_OBJECT_TYPE GetScriptObjectType();
+	// BW1WCI 0053ef00 BW1MCI119 010e7f20
+	virtual MESH_LIST GetMesh() const;
+#endif
 
 	// Static methods
 
@@ -226,9 +240,29 @@ public:
 class SpecialField : public Field
 {
 public:
+	// BW1WCI 0073a2a0 BW1MCI119 0162fb60
+	virtual ~SpecialField();
+	// BW1WCI 0073a220 BW1MCI119 0162f7b0
+	virtual char* GetDebugText();
+	// BW1WCI 0073a380 BW1MCI119 0162f900
+	virtual bool32_t Load(GameOSFile& file);
+	// BW1WCI 0073a3a0 BW1MCI119 0162f890
+	virtual bool32_t Save(GameOSFile& file);
+	// BW1WCI 0073a210 BW1MCI119 0162f770
+	virtual uint32_t GetSaveType();
+	// BW1WCI 0073a3d0 BW1MCI119 0162f7f0
+	virtual SCRIPT_OBJECT_TYPE GetScriptObjectType();
+	// BW1WCI 0073a360 BW1MCI119 0162f970
+	virtual uint32_t Process();
+	// BW1WCI 0073a3c0 BW1MCI119 0162f830
+	virtual float ApplyWaterSpell(SpellWater* spell);
+
 	// BW1WCI 0073a2b0 BW1MCI119 0162f9b0
 	static SpecialField* Create(const MapCoords& coords, const GFieldTypeInfo* type_info, Town* town, float y_angle,
 	                            float food, int wood);
+
+	// BW1WCI 0073a1a0 BW1MCI119 0162fc10
+	SpecialField();
 };
 #endif
 
