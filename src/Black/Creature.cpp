@@ -3679,7 +3679,7 @@ char* Creature::ThingHeLikesMostText(CREATURE_DESIRES desire)
 	{
 		agenda = mind->decision_tree_collection.agendas[DECISION_TREE_TYPE_ACTION_OBJECT].contents[desire];
 	}
-	return agenda->trees[0].FindBestNodeInTree()->CalculateText();
+	return agenda->BestTree.FindBestNodeInTree()->CalculateText();
 }
 
 uint32_t Creature::ThingHeLikesMostMesh(CREATURE_DESIRES desire)
@@ -3711,7 +3711,7 @@ uint32_t Creature::ThingHeLikesMostMesh(CREATURE_DESIRES desire)
 	{
 		agenda = mind->decision_tree_collection.agendas[DECISION_TREE_TYPE_ACTION_OBJECT].contents[desire];
 	}
-	return agenda->trees[0].FindBestNodeInTree()->CalculateMesh();
+	return agenda->BestTree.FindBestNodeInTree()->CalculateMesh();
 }
 
 void Creature::SwapMinds(Creature* new_creature, Creature* my_creature)

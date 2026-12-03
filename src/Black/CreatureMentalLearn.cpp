@@ -571,7 +571,7 @@ AttributeTest* CreatureMental::LearnParticularLesson(CreatureLearningContext* co
 	agenda->AddExample(episode);
 	agenda->ConstructBestTreeForExamples();
 	CreatureBelief* belief = context->Belief;
-	return agenda->trees[0].CalculateTestForBelief(belief);
+	return agenda->BestTree.CalculateTestForBelief(belief);
 }
 
 DecisionTreeAgenda* DecisionTreeCollection::GetDecisionTreeFromContext(CreatureLearningContext* context)

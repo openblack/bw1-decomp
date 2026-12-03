@@ -42,9 +42,8 @@
 #include "Serialise.h"
 #include "Utils.h"
 
-#define NO_SAVED_CREATURE          (-1)
-#define NO_SAVED_PLAYER            0xff
-#define DECISION_TREE_MAX_EXAMPLES 16
+#define NO_SAVED_CREATURE (-1)
+#define NO_SAVED_PLAYER   0xff
 
 #define SAVED_CREATURE_PATH     "%s\\SavedCreature%d"
 #define SAVE_SLOT_PATH          "%s\\%i"
@@ -1201,17 +1200,17 @@ void CreatureActionOpinions::Load(Archive& archive)
 
 void DecisionTreeAgenda::Save(Archive& archive)
 {
-	archive << (long)tree_type;
-	archive << (long)creature_desires;
-	archive << (long)creature_desires;
+	archive << (long)TreeType;
+	archive << (long)Desire;
+	archive << (long)Action;
 	SaveExamples(archive);
 }
 
 void DecisionTreeAgenda::Load(Archive& archive)
 {
-	archive >> (long&)tree_type;
-	archive >> (long&)creature_desires;
-	archive >> (long&)creature_desires;
+	archive >> (long&)TreeType;
+	archive >> (long&)Desire;
+	archive >> (long&)Action;
 	LoadExamples(archive);
 	ConstructBestTreeForExamples();
 }

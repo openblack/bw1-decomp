@@ -252,6 +252,32 @@
 0x004D3C4B call_rel32 0x00401879  # CreatureMentalAttribute
 0x004D3D5B call_rel32 0x00401879  # CreatureMentalAttribute
 0x004D3DDB call_rel32 0x00401879  # CreatureMentalAttribute
+0x004D426B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D433B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D434A call_indirect 0x008A9328  # CreatureMentalAttributeTest: __imp__LHEditBox__YAHPBDKKKK0HPAD_Z@4
+0x004D4B7A call_indirect 0x008A901C  # CreatureMentalAttributeTest: __imp__TrackMouseEvent@4
+0x004D52AB call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D5D5B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D63FB call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D641B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D642B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D646B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D647B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D64BB call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D64CB call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D650B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D651B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D655B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D656B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D65AB call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D65BB call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D65FB call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D660B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D664B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D665B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D6B0B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D6E3A call_indirect 0x008A97AC  # CreatureMentalAttributeTest: __imp__ShellExecuteA@4
+0x004D6FBA call_indirect 0x008A9980  # CreatureMentalAttributeTest: __imp_??0Dialup@@QAE@XZ
 0x004D968B call_rel32 0x00401879  # CreatureMentalBeliefs
 0x004DA00A call_indirect 0x008A9944  # CreatureMentalBeliefs: __imp__BinkNextFrame@4
 0x004DA5DA call_indirect 0x008A9970  # CreatureMentalBeliefs: __imp__GetOpenFileNameA@4
