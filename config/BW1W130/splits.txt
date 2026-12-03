@@ -3287,10 +3287,22 @@ Black/CreatureRoom.cpp:
 	.bss        start:0x00E51DC8 end:0x00E62B98
 
 Black/CreatureRoomCamera.cpp:
-	.text       start:0x0078EBF0 end:0x00792800
+	.text       start:0x0078EBF0 end:0x0078FE80
 	.rdata      start:0x00A1E5EC end:0x00A1E6C4
-	.CRT$XCU    start:0x00A47B7C end:0x00A47BB4 align:4
+	.CRT$XCU    start:0x00A47B7C end:0x00A47B90 align:4
 	.bss        start:0x00E62B98 end:0x00E8307C
+
+Black/CreatureRoomInfo.cpp:
+	.text       start:0x0078FE80 end:0x0078FEB0
+	.CRT$XCU    start:0x00A47B90 end:0x00A47B94 align:4
+
+Black/Credits.cpp:
+	.text       start:0x0078FEB0 end:0x0078FEE0
+	.CRT$XCU    start:0x00A47B94 end:0x00A47B98 align:4
+
+Black/CreditsRoom.cpp:
+	.text       start:0x0078FEE0 end:0x00792800
+	.CRT$XCU    start:0x00A47B98 end:0x00A47BB4 align:4
 
 Black/GameOptionsRoomCamera.cpp:
 	.text       start:0x00792800 end:0x00792830
@@ -4132,7 +4144,7 @@ lib/libcmt/gmtime.obj:
 	.bss        start:0x00F05538 end:0x00F0555C
 
 lib/libcmt/dtoxtime.obj:
-	.text       start:0x007D7B40 end:0x007D7C10 align:1
+	.text       start:0x007D7B40 end:0x007D7C02 align:1
 
 lib/libcmt/87tran.obj:
 	.text       start:0x007D7C10 end:0x007D7E17 align:1

@@ -1,8 +1,9 @@
 # 1.30's SafeDisc padding runs, restored by tools/post_link_patch.py over the nops cl6 puts
-# there. One row per run: <address> <kind> <arguments> # <unit>[: note]. Kinds are the encoders
-# in post_link_patch.py. Kept sorted by address (python tools/post_link_patch.py --check-tables);
-# git merges this file with merge=union and the loader sorts the rows, so PRs adding rows for
-# different units do not conflict.
+# there, and the stale code its linker left between lib/libcmt objects, over the int3s ours
+# writes there. One row per run: <address> <kind> <arguments> # <unit>[: note]. Kinds are the
+# encoders in post_link_patch.py. Kept sorted by address (python tools/post_link_patch.py
+# --check-tables); git merges this file with merge=union and the loader sorts the rows, so PRs
+# adding rows for different units do not conflict.
 0x00401031 padding_bytes 8bcb0fafc8568b74240ce9c0ffffff  # Abode
 0x00401063 padding_bytes b83bdcffff598d04088b00ffe0  # Abode
 0x00401093 padding_bytes b80be3ffff598d04088b00ffe0  # Abode
@@ -4030,6 +4031,28 @@
 0x007C30AA copy_run 0x007C3052  # LHFile
 0x007C3131 jmp_run 0x007C30AA  # LHFile
 0x007C3206 copy_run 0x007C3131  # LHFile
+0x007CB104 padding_bytes 0c8943308b4424185d5b59c3  # lib/libcmt/purevirt.obj
+0x007CBCF2 padding_bytes 8b4510c9c36a19e8c5e904f4ffff  # lib/libcmt/getenv.obj
+0x007CCAF9 padding_bytes 0233e9f2f1ffff  # lib/libcmt/time.obj
+0x007CD052 padding_bytes 8b4d0883c41c85c974e999faffff  # lib/libcmt/qsort.obj
+0x007CDD02 padding_bytes 8a108818408811414e75f35b5ec3  # lib/libcmt/throw.obj
+0x007CE0B3 padding_bytes e0811508e28a005fe942fcffff  # lib/libcmt/dosmap.obj
+0x007CE57B padding_bytes e8794fc3ff  # lib/libcmt/swscanf.obj
+0x007CEE24 padding_bytes 0c50e8edbc000083c410c9c3  # lib/libcmt/ieee87.obj
+0x007CEE98 padding_bytes 74050de984ffffff  # lib/libcmt/ulldiv.obj
+0x007CF012 padding_bytes 240c76014e33d28bc6e978feffff  # lib/libcmt/crt0dat.obj
+0x007CF041 padding_bytes cc0685c07402ffd083c604ebed5ec3  # lib/libcmt/llshr.obj
+0x007CF6AB padding_bytes e8493ec3ff  # lib/libcmt/ehprolog.obj
+0x007CF9E5 padding_bytes 00896c240c8d6c240c50c3  # lib/libcmt/memcpy.obj
+0x007D0115 padding_bytes 018847018b45e9c5f8ffff  # lib/libcmt/setlocal.obj
+0x007D1E21 padding_bytes 6a02ff742410e8c0feffff83c410c3  # lib/libcmt/cvt.obj
+0x007D6BCA padding_bytes 83c4105e5fc3  # lib/libcmt/87disp.obj
+0x007D6C23 padding_bytes ffff010ac9c30ac97402d9e0c3  # lib/libcmt/genexcep.obj
+0x007D7C02 padding_bytes f866817d087f027403d96d08c9c3  # lib/libcmt/dtoxtime.obj
+0x007D821A padding_bytes 83e9e2f9ffff  # lib/libcmt/87cdisp.obj
+0x007D97D4 padding_bytes f6db6df6eb03dde93aeaffff  # lib/libcmt/frame.obj
+0x007DA081 padding_bytes 8b34328b49088b0c0e03ca03c15ec3  # lib/libcmt/ioinit.obj
+0x007DE003 padding_bytes 0481fe20dc02017cb85f5e5bc3  # lib/libcmt/isatty.obj
 0x007E04E4 padding_bytes 20db02018a44810483e040c3  # LHSystem
 0x007E05B1 jmp_run 0x007E04E4  # LHSystem
 0x007E05E3 copy_run 0x007E05B1  # LHSystem
