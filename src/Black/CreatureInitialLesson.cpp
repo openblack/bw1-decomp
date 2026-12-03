@@ -52,6 +52,24 @@ class AttributeType;
 class AttributeLife;
 class AttributeOnFire;
 class AttributeVillagerJob;
+#elif defined(VERSION_BW1W100)
+class AttributeTownSize;
+class AttributeTribe;
+class AttributeTownReligiousBeliefInYou;
+class AttributeWhatTownNeedsMost;
+class Attribute;
+class AttributeAnimate;
+class AttributeType;
+class AttributeLife;
+class AttributeVillagerJob;
+class AttributeSex;
+class AttributePlayerNumber;
+class AttributeIsHarderThanMe;
+class CreatureLearningEpisode;
+class AttributeCreatureType;
+class AttributeAllegiance;
+class AttributeOrigin;
+class AttributeOnFire;
 #else
 class AttributeTownSize;
 class AttributeTribe;

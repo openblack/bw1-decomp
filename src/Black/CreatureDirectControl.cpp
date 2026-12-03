@@ -93,7 +93,7 @@ bool32_t Creature::ForceActOnObject(Object* object)
 			    physical->Energy < FORCE_ACT_MAX_ENERGY)
 			{
 				LHPoint point = object->Pos.GetLHPoint();
-				HelpState.LessonHelpShown[CREATURE_HELP_TYPE_SHOW_LESSON_CANT_LEARN_NORMAL_ACTION_YET] = true;
+				HelpState.TutorialShown[CREATURE_TUTORIAL_DRINK] = true;
 				ForceActivityAndForceAction(CREATURE_DESIRE_HUNGER, NULL, CREATURE_FISH_AND_EAT,
 				                            mind->GetBeliefAboutObject(this), NULL, true, true);
 				mind->agenda.SubActionAgenda.SubActions[0].Point = point;
@@ -295,7 +295,7 @@ bool32_t Creature::ForceActOnMapCoord(const MapCoords& coords)
 			creature3d->StartConcurrentAction(C_CONCURRENT_NOD);
 			if (GUtils::GetDistanceInMetres(&Pos, &coords) < FORCE_ACT_PUT_DOWN_DISTANCE && physical->ObjectCarried)
 			{
-				HelpState.LessonHelpShown[CREATURE_HELP_TYPE_SHOW_LESSON_LEARN_MAGIC_ACTION] = true;
+				HelpState.TutorialShown[CREATURE_TUTORIAL_DROP] = true;
 				ForceActivityAndForceAction(CREATURE_DESIRE_TO_OBEY_PLAYER, NULL, CREATURE_PUT_DOWN,
 				                            mind->GetBeliefAboutObject(this), NULL, true, stopAction);
 				mind->agenda.CommandState.Commanded = true;
@@ -326,7 +326,7 @@ bool32_t Creature::ForceActOnMapCoord(const MapCoords& coords)
 				}
 				else if (mind->desires.IsActivated(CREATURE_DESIRE_FOR_WATER) && physical->Dehydration > 0.0f)
 				{
-					HelpState.LessonHelpShown[CREATURE_HELP_TYPE_SHOW_LESSON_CANT_LEARN_NORMAL_ACTION_YET] = true;
+					HelpState.TutorialShown[CREATURE_TUTORIAL_DRINK] = true;
 					ForceActivityAndForceAction(CREATURE_DESIRE_FOR_WATER, NULL, CREATURE_DRINK_FROM_THE_SEA,
 					                            mind->GetBeliefAboutObject(this), NULL, true, stopAction);
 					mind->agenda.SubActionAgenda.SubActions[0].Point = destPoint;
@@ -370,7 +370,7 @@ bool32_t Creature::ForceActOnMapCoord(const MapCoords& coords)
 			if (mind->agenda.CommandState.Commanded)
 			{
 				forced = true;
-				HelpState.LessonHelpShown[CREATURE_HELP_TYPE_SHOW_LESSON_DECREASE_SOURCE] = true;
+				HelpState.TutorialShown[CREATURE_TUTORIAL_RUN] = true;
 			}
 			mind->agenda.Destination = coords;
 			ForceActivityAndForceAction(CREATURE_DESIRE_TO_OBEY_PLAYER, NULL, CREATURE_MOVE_TO_POS,

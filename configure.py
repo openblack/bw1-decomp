@@ -706,6 +706,8 @@ Equivalent = config.non_matching  # Object should be linked when configured with
 
 # Object is only matching for specific versions
 def MatchingFor(*versions):
+    if set(versions) >= set(VERSIONS):
+        sys.exit(f"MatchingFor{versions} lists every version: use Matching instead")
     return config.version in versions
 
 
@@ -976,7 +978,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/CitadelPart.cpp"),
             GameCodeObject(NonMatching, "Black/citadelpeople.cpp"),
             GameCodeObject(NonMatching, "Black/Collide.cpp"),
-            GameCodeObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Black/Config.cpp"),
+            GameCodeObject(Matching, "Black/Config.cpp"),
             GameCodeObject(Matching, "Black/Container.cpp", pch=PCH_PENDING),
             GameCodeObject(NonMatching, "Black/ControlHand.cpp"),
             GameCodeObject(NonMatching, "Black/ControlMap.cpp"),
@@ -993,7 +995,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/CreatureDump.cpp"),
             GameCodeObject(Matching, "Black/CreatureEmpathy.cpp"),
             GameCodeObject(Matching, "Black/CreatureFace.cpp"),
-            GameCodeObject(NonMatching, "Black/CreatureHelp.cpp"),
+            GameCodeObject(Matching, "Black/CreatureHelp.cpp"),
             GameCodeObject(Matching, "Black/CreatureInitialLesson.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureIslesBuildings.cpp"),
             GameCodeObject(Matching, "Black/CreatureLeash.cpp"),
