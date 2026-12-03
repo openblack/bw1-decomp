@@ -152,56 +152,14 @@ def build_clean(data: bytes) -> bytes:
     return bytes(out)
 
 
-def restore_linker_padding(data: bytes, table: Path, start: int, end: int) -> bytes:
-    import pefile
-    from post_link_patch import PADDING_ENCODERS, parse_padding_rows
-
-    image = pefile.PE(data=data, fast_load=True)
-    base = image.OPTIONAL_HEADER.ImageBase
-    section = image.get_section_by_rva(start - base)
-    if (
-        section is None
-        or section.Name.rstrip(b"\x00") != b".text"
-        or not start < end <= base + section.VirtualAddress + section.SizeOfRawData
-    ):
-        raise SystemExit(f"Invalid linker padding range {start:#010x}–{end:#010x}")
-
-    rows = parse_padding_rows(table.read_text(), str(table))
-    selected = [(address, kind, args) for address, kind, args, _ in rows if start <= address < end]
-    if not selected:
-        raise SystemExit(f"No linker padding rows in {start:#010x}–{end:#010x}")
-
-    restored = bytearray(data)
-    previous_end = start
-    for address, kind, args in selected:
-        shipped = PADDING_ENCODERS[kind](args)(image, address)
-        limit = address + len(shipped)
-        if not shipped or address < previous_end or limit > end:
-            raise SystemExit(f"Overlapping or out-of-range linker padding at {address:#010x}")
-        offset = section.PointerToRawData + address - base - section.VirtualAddress
-        actual = data[offset:offset + len(shipped)]
-        if actual != shipped:
-            raise SystemExit(f"{address:#010x}: found {actual.hex()}, expected {shipped.hex()}")
-        restored[offset:offset + len(shipped)] = b"\x90" * len(shipped)
-        previous_end = limit
-    return bytes(restored)
-
-
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("input", type=Path, help="decrypted runblack exe")
     ap.add_argument("output", type=Path, nargs="?", help="clean exe (default: in place)")
-    ap.add_argument(
-        "--padding-range", nargs=3, metavar=("TABLE", "START", "END"),
-        help="Restore linker NOPs in a verified text range before extracting objects",
-    )
     args = ap.parse_args()
 
     data = args.input.read_bytes()
     clean = build_clean(data)
-    if args.padding_range:
-        table, start, end = args.padding_range
-        clean = restore_linker_padding(clean, Path(table), int(start, 0), int(end, 0))
     (args.output or args.input).write_bytes(clean)
     return 0
 

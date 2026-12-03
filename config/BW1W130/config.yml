@@ -1,7 +1,7 @@
 object_base: orig/BW1W130
 name: runblack
 object: ../../build/BW1W130/runblack-preprocessed.exe
-hash: 1fdc0400aac9f3854cd7b90ce89262d8d8f7bb86
+hash: a6f1e30db83b2c1d9b01d1eca3de9e2ff2e829fe
 symbols: config/BW1W130/symbols.txt
 splits: config/BW1W130/splits.txt
 generate_imports: true

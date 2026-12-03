@@ -281,7 +281,6 @@ if config.version == "BW1W100":
         "?GetWorshipSpeed@WorshipSite@@QAEMXZ",
         "?AddVillagerRequestingToGoHome@WorshipSite@@QAEXPAVVillager@@@Z",
         "?WriteSegment@LHFile@@QAEIPAULHSegment@@@Z",
-        "?SetDriver@LHScreen@@QAEXK@Z",
         "?BrushRadius@RandomBuildingPlacement@@2MA",
         "?BrushDepth@RandomBuildingPlacement@@2MA",
         "?BrushWidth@RandomBuildingPlacement@@2MA",
@@ -506,16 +505,10 @@ _module_patched = [f"{_out}/{m}.dll" for m in _modules]
 # exe so dtk/lld see pristine linker output (see docs/transformations.md).
 _decrypted = f"orig/{config.version}/" + {"BW1WCI": "CreatureIsle-decrypted.exe"}.get(config.version, "runblack-decrypted.exe")
 _preprocessed = f"{_out}/runblack-preprocessed.exe"
-_padding_tables = sorted(p.as_posix() for p in Path("config").glob("*/padding.txt"))
-_predtk_args = ""
-_predtk_deps = ["tools/pre_dtk_patch.py"]
-if config.version == "BW1W130":
-    _predtk_args = " --padding-range config/BW1W130/padding.txt 0x008234B0 0x00830280"
-    _predtk_deps += ["tools/post_link_patch.py", "config/BW1W130/padding.txt"]
 config.custom_build_rules = [
     {
         "name": "predtk",
-        "command": f"$python tools/pre_dtk_patch.py $in $out{_predtk_args}",
+        "command": f"$python tools/pre_dtk_patch.py $in $out",
         "description": "PREDTK $out",
     },
     {
@@ -534,6 +527,8 @@ config.custom_build_rules = [
         "description": "PATCH $in",
     },
 ]
+# post_link_patch.py reads every version's padding table (config/<version>/padding.txt).
+_padding_tables = sorted(p.as_posix() for p in Path("config").glob("*/padding.txt"))
 _msvc_dir = f"{(config.compilers_path or Path('build/compilers')).as_posix()}/{config.linker_version}"
 _patch_stamp = f"{_out}/patched_compiler_headers"
 config.custom_build_steps = {
@@ -542,7 +537,7 @@ config.custom_build_steps = {
             "outputs": _preprocessed,
             "rule": "predtk",
             "inputs": _decrypted,
-            "implicit": _predtk_deps,
+            "implicit": ["tools/pre_dtk_patch.py"],
         },
     ],
     "pre-compile": [
