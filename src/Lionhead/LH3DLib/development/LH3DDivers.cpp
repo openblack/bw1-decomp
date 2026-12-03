@@ -832,6 +832,7 @@ void LH3DWetFeet::Add(LHPoint* pos, float heading, float size, long creature_typ
 		LHPoint(LH3D_WET_FEET_CORNER, 0.0f, -LH3D_WET_FEET_CORNER),
 		LHPoint(-LH3D_WET_FEET_CORNER, 0.0f, -LH3D_WET_FEET_CORNER),
 	};
+#if !defined(VERSION_BW1WCI)
 	static bool32_t s_first = true;
 	bool32_t        aprilFool = false;
 	s_first = false;
@@ -842,13 +843,18 @@ void LH3DWetFeet::Add(LHPoint* pos, float heading, float size, long creature_typ
 	{
 		aprilFool = true;
 	}
+#endif
 	size *= g_wet_feet_sprites[creature_type].Scale;
 	long spriteType = creature_type;
+#if !defined(VERSION_BW1WCI)
 	if (aprilFool)
 	{
 		spriteType = LH3D_WET_FEET_APRIL_FOOL_TYPE;
 	}
 	else if (spriteType > LH3D_WET_FEET_CREATURE_TYPES)
+#else
+	if (spriteType > LH3D_WET_FEET_CREATURE_TYPES)
+#endif
 	{
 		spriteType = 0;
 	}
