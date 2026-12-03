@@ -268,6 +268,11 @@ block_relocations:
 # EclairagePublic::DrawAllFinal packs the flame and glow RGB values as immediates.
   - source: 0x008407FE
   - source: 0x00840821
+# Packed RGB immediates in SmokyStuff::Process and GWater::Draw.
+  - source: 0x008411F1
+  - source: 0x00841212
+  - source: 0x00841229
+  - source: 0x008476B2
 # GatheringText::DrawBubble's 0xffffff colour mask is an immediate, not an address in Creature Isle's larger image.
   - source: 0x008509AD
 # RainCell::Draw's 0xffffff colour mask and LH3DAtmos::Render3D's 0x7f7f7f mask and bias are immediates, not
@@ -359,21 +364,8 @@ block_relocations:
 # LH3DWater::g_color_water's initial 0x00FFFFFF reads as an address inside NewCols.
   - source: 0x00CACEBC
 
-# Packed RGB immediates in SmokyStuff::Process and GWater::Draw.
-  - source: 0x008411F1
-  - source: 0x00841212
-  - source: 0x00841229
-  - source: 0x008476B2
 
 add_relocations:
-  - source: 0x0083CDC8
-    type: x86_abs32
-    target: '_?s_uv@?1??Open@LH3DFeetShadow@@SAXXZ@4PAY01MA'
-    addend: 0x24
-  - source: 0x0083CDFF
-    type: x86_abs32
-    target: '?g_list_uv@LH3DFeetShadow@@2PAMA'
-    addend: 0x84
 # GAbodeInfo::GetInfoFromText compares against GTribeInfo::Infos one past its last entry.
   - source: 0x00405A9C
     type: x86_abs32
@@ -1114,6 +1106,25 @@ add_relocations:
     type: x86_abs32
     target: '?g_list_boxes@BackgroundBox@@2PAV1@A'
     addend: 0x4
+# LH3DWetFeet::Add compares a running corner member pointer against its end.
+  - source: 0x0083C98E
+    type: x86_abs32
+    target: '_?corners@?4??Add@LH3DWetFeet@@SAXPAULHPoint@@MMJH@Z@4PAU3@A'
+    addend: 0x38
+# LH3DFeetShadow::Open compares each UV cursor against the end of its array.
+  - source: 0x0083CDC8
+    type: x86_abs32
+    target: '_?s_uv@?1??Open@LH3DFeetShadow@@SAXXZ@4PAY01MA'
+    addend: 0x24
+  - source: 0x0083CDFF
+    type: x86_abs32
+    target: '?g_list_uv@LH3DFeetShadow@@2PAMA'
+    addend: 0x84
+# The lantern loops compare the offset cursor against the end of g_off.
+  - source: 0x008405C7
+    type: x86_abs32
+    target: '?g_off@EclairagePublic@@2PAJA'
+    addend: 0xc
 # EclairagePublic::DrawAllFinal compares the sprite-offset pointer to its end.
   - source: 0x0084083E
     type: x86_abs32
@@ -1752,6 +1763,58 @@ add_relocations:
   - source: 0x00A2F7F0
     type: x86_abs32
     target: '$T60279'
+# LH3DDivers exception-handling unwind maps and their cleanup actions.
+  - source: 0x00A2F6A8
+    type: x86_abs32
+    target: 'lbl_00A2F6C0'
+  - source: 0x00A2F6C4
+    type: x86_abs32
+    target: 'fn_008D3090'
+  - source: 0x00A2F6CC
+    type: x86_abs32
+    target: 'fn_008D309B'
+  - source: 0x00A2F6D8
+    type: x86_abs32
+    target: 'lbl_00A2F6F0'
+  - source: 0x00A2F6F4
+    type: x86_abs32
+    target: 'fn_008D30B0'
+  - source: 0x00A2F700
+    type: x86_abs32
+    target: 'lbl_00A2F718'
+  - source: 0x00A2F71C
+    type: x86_abs32
+    target: 'fn_008D30D0'
+  - source: 0x00A2F728
+    type: x86_abs32
+    target: 'lbl_00A2F740'
+  - source: 0x00A2F744
+    type: x86_abs32
+    target: 'fn_008D30F0'
+  - source: 0x00A2F74C
+    type: x86_abs32
+    target: 'fn_008D30FB'
+  - source: 0x00A2F758
+    type: x86_abs32
+    target: 'lbl_00A2F770'
+  - source: 0x00A2F774
+    type: x86_abs32
+    target: 'fn_008D3110'
+  - source: 0x00A2F77C
+    type: x86_abs32
+    target: 'fn_008D311B'
+  - source: 0x00A2F784
+    type: x86_abs32
+    target: 'fn_008D3126'
+  - source: 0x00A2F78C
+    type: x86_abs32
+    target: 'fn_008D3131'
+  - source: 0x00A2F798
+    type: x86_abs32
+    target: 'lbl_00A2F7B0'
+  - source: 0x00A2F7B4
+    type: x86_abs32
+    target: 'fn_008D3150'
 # adj_fdiv.obj: references the object relocates but dtk leaves unrelocated.
   - source: 0x00CA378E
     type: x86_abs32
@@ -1945,68 +2008,6 @@ add_relocations:
   - source: 0x00CA388A
     type: x86_abs32
     target: 'label63'
-# LH3DDivers exception-handling unwind maps and their cleanup actions.
-  - source: 0x00A2F6A8
-    type: x86_abs32
-    target: 'lbl_00A2F6C0'
-  - source: 0x00A2F6C4
-    type: x86_abs32
-    target: 'fn_008D3090'
-  - source: 0x00A2F6CC
-    type: x86_abs32
-    target: 'fn_008D309B'
-  - source: 0x00A2F6D8
-    type: x86_abs32
-    target: 'lbl_00A2F6F0'
-  - source: 0x00A2F6F4
-    type: x86_abs32
-    target: 'fn_008D30B0'
-  - source: 0x00A2F700
-    type: x86_abs32
-    target: 'lbl_00A2F718'
-  - source: 0x00A2F71C
-    type: x86_abs32
-    target: 'fn_008D30D0'
-  - source: 0x00A2F728
-    type: x86_abs32
-    target: 'lbl_00A2F740'
-  - source: 0x00A2F744
-    type: x86_abs32
-    target: 'fn_008D30F0'
-  - source: 0x00A2F74C
-    type: x86_abs32
-    target: 'fn_008D30FB'
-  - source: 0x00A2F758
-    type: x86_abs32
-    target: 'lbl_00A2F770'
-  - source: 0x00A2F774
-    type: x86_abs32
-    target: 'fn_008D3110'
-  - source: 0x00A2F77C
-    type: x86_abs32
-    target: 'fn_008D311B'
-  - source: 0x00A2F784
-    type: x86_abs32
-    target: 'fn_008D3126'
-  - source: 0x00A2F78C
-    type: x86_abs32
-    target: 'fn_008D3131'
-  - source: 0x00A2F798
-    type: x86_abs32
-    target: 'lbl_00A2F7B0'
-  - source: 0x00A2F7B4
-    type: x86_abs32
-    target: 'fn_008D3150'
-# LH3DWetFeet::Add compares a running corner member pointer against its end.
-  - source: 0x0083C98E
-    type: x86_abs32
-    target: '_?corners@?4??Add@LH3DWetFeet@@SAXPAULHPoint@@MMJH@Z@4PAU3@A'
-    addend: 0x38
-# The lantern loops compare the offset cursor against the end of g_off.
-  - source: 0x008405C7
-    type: x86_abs32
-    target: '?g_off@EclairagePublic@@2PAJA'
-    addend: 0xc
 timestamp: "2017-06-23T11:48:16+00:00"
 force_size: 0x008BDC00
 linker_version: "6.0"
