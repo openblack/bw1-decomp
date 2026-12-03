@@ -549,14 +549,14 @@ Black/CreatureFace.cpp:
 	.text       start:0x004D7AE0 end:0x004D7F40
 	.rdata      start:0x008FCC50 end:0x008FCC60
 	.CRT$XCU    start:0x00A362FC end:0x00A36304 align:4
-	.data       start:0x00A49CD0 end:0x00A4CD70
+	.data       start:0x00A49CD0 end:0x00A49CEE
 	.bss        start:0x00CF9FAC end:0x00CF9FB4
 
 Black/CreatureHelp.cpp:
 	.text       start:0x004D7F40 end:0x004DAB40
 	.rdata      start:0x008FCC60 end:0x008FCC70
 	.CRT$XCU    start:0x00A36304 end:0x00A36314 align:4
-	.data       start:0x00A4CD70 end:0x00A4D504
+	.data       start:0x00A49CF0 end:0x00A4D504
 	.bss        start:0x00CF9FB4 end:0x00CFA084
 
 Black/CreatureInitialLesson.cpp:
