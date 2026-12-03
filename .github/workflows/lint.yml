@@ -143,3 +143,4 @@ jobs:
     # The symbols.txt merge driver shares the ordering code.
     - run: python -m unittest discover -s tools/tests -p 'test_merge_symbols.py'
     - run: python -m unittest discover -s tools/tests -p 'test_check_tables.py'
+    - run: python -m unittest discover -s tools/tests -p 'test_multi_version_build.py'

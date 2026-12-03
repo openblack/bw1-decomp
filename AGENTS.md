@@ -91,7 +91,7 @@ PR requirements: **show it matching** (objdiff 100% and CI report), not assert; 
 
 ### Game versions
 
-CI builds BW1W100, BW1W110, BW1W120, BW1W130, BW1WCI, including DLL units; only BW1W120 configured locally by default. Layouts differ between versions (e.g. `LHNetUser`): guard version-specific `static_assert`s and members with version macros, compile touched units with each version's `/DBUILD_VERSION=<n> /DVERSION_<ver>` before pushing. BW1W130 shares 1.20 layouts: guard with `#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)`.
+CI builds BW1W100, BW1W110, BW1W120, BW1W130, BW1WCI, including DLL units; only BW1W120 configured locally by default. `python configure.py -v all` (or `-v` once per version) configures several at once: one `ninja` then builds and checks every one in a shared job pool, `ninja baseline`/`changes_all` run per version, while `objdiff.json` and the tools read the first version. A tool run for another version (relabels, `decomp-diff`) still needs that version configured alone; its objects under `build/<version>/` stay built. Layouts differ between versions (e.g. `LHNetUser`): guard version-specific `static_assert`s and members with version macros, compile touched units with each version's `/DBUILD_VERSION=<n> /DVERSION_<ver>` before pushing. BW1W130 shares 1.20 layouts: guard with `#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)`.
 
 BW1W130 ported from BW1W120 by `tools/port_version.py`, built from `D:\Work\Games\dd\Black\` not `C:\dev\MP\Black\`, with some changed code and layouts and stale bytes in some function padding. Unit matched for 1.20 not automatically matched for 1.30: list versions it really matches in inclusive `MatchingFor(...)`, keep version out of list rather than change source for it. That for code that really differs in that version's binary, not unit that matched there before your change (see [Mindset](#mindset)). Matching new unit → check BW1W130 and BW1WCI before using plain `Matching`.
 
@@ -145,7 +145,7 @@ Concurrent Ninja runs in one build directory race on shared objects and logs. Wo
 
 #### Using every core for long verifications
 
-Full build of one version saturates cores only while compiling. Run independent builds side by side (e.g. `main` against branch, or five versions of one revision) in separate `git worktree` checkouts, use `tools/tiebreak-probe.py --variants FILE -j <cores>` or `tools/variant-sweep.py` for sweeps over one unit instead of looping single-object rebuilds. `tiebreak-probe` and `variant-sweep` leave 100s of MB in `build/probe-*`: delete after each run or disk fills (ENOSPC). Setup details (symlinks, backdated timestamps, per-checkout version lists) in [`docs/parallel_builds.md`](docs/parallel_builds.md).
+Full build of one version saturates cores only while compiling. Build the five versions of one revision together (`configure.py -v all`); run builds of different revisions (e.g. `main` against branch) side by side in separate `git worktree` checkouts, use `tools/tiebreak-probe.py --variants FILE -j <cores>` or `tools/variant-sweep.py` for sweeps over one unit instead of looping single-object rebuilds. `tiebreak-probe` and `variant-sweep` leave 100s of MB in `build/probe-*`: delete after each run or disk fills (ENOSPC). Setup details (symlinks, backdated timestamps, per-checkout version lists) in [`docs/parallel_builds.md`](docs/parallel_builds.md).
 
 ### Rebasing and merge conflicts
 
