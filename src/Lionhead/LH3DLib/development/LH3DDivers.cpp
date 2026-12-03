@@ -2902,7 +2902,7 @@ void SmokyStuff::Process()
 		                Directions[puffIndex].x;
 		sprite->SetSize(((1.0f - Life) * 2.0f + 1.0f) * Size * 0.5f);
 		sprite->pos += Directions[puffIndex] * g_dt;
-		sprite->Frame = (long)(Life * SMOKY_STUFF_FRAMES);
+		sprite->SetFrameNumber(static_cast<long>(Life * SMOKY_STUFF_FRAMES));
 		sprite->AddDrawing();
 	}
 }
