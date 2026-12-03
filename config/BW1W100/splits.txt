@@ -584,14 +584,15 @@ Black/CreatureMentalAttribute.cpp:
 	.text       start:0x004B6E40 end:0x004B77C0
 	.rdata      start:0x0080E828 end:0x0080E838
 	.CRT$XCU    start:0x008F62F0 end:0x008F62F8 align:4
-	.data       start:0x0090BC68 end:0x00B0CDA8
+	.data       start:0x0090BC68 end:0x00B0CDC0
 	.bss        start:0x00BA42D0 end:0x00BA4518
 
 Black/CreatureMentalAttributeTest.cpp:
 	.text       start:0x004B77C0 end:0x004B9E50
-	.rdata      start:0x0080E840 end:0x0080ECA0
+	.rdata      start:0x0080E838 end:0x0080ECA0
+	.rdata$r    start:0x008DE378 end:0x008DE8E0
 	.CRT$XCU    start:0x008F62F8 end:0x008F6300 align:4
-	.data       start:0x00B0CDA8 end:0x00B0D5A0
+	.data       start:0x00B0CDC0 end:0x00B0D5A0
 	.bss        start:0x00BA4518 end:0x00BA56F0
 
 Black/CreatureMentalBelief.cpp:

@@ -211,7 +211,7 @@ static_assert(sizeof(CreatureDesireActionEntry) == 0x88, "Data type is of wrong 
 class CreatureDesireAttributeEntry : public GBaseInfo
 {
 public:
-	uint32_t field_0x10[0xa];
+	uint32_t Attributes[0xa];
 
 	// Override methods
 
@@ -229,7 +229,7 @@ public:
 	static CreatureDesireAttributeEntry* GetInfo() { return g_CreatureDesireAttributeEntries; }
 
 	// TODO(#377): The original declared this class in CreatureAction.h.
-	INFO_DATA_BLOCK(field_0x10, field_0x10)
+	INFO_DATA_BLOCK(Attributes, Attributes)
 	INFO_ROOT_LOADERS(72, "CreatureAction.h")
 };
 static_assert(sizeof(CreatureDesireAttributeEntry) == 0x38, "Data type is of wrong size");
