@@ -605,5 +605,8 @@ LHLog/lib/libcmt_lhlog/timeset.obj:
 	.rdata      start:0x10019F94 end:0x10019FD8 align:1
 	.data       start:0x1001E990 end:0x1001EA28
 
+LHLog/lib/libcmt_lhlog/days.obj:
+	.data       start:0x1001EA40 end:0x1001EAA8
+
 LHLog/lib/libcmt_lhlog/constpow.obj:
 	.data       start:0x1001EAB0 end:0x1001ED70
