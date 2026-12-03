@@ -2,7 +2,7 @@
 #define BW1_DECOMP_PICTURE_ROOM_INCLUDED_H
 
 #include <assert.h> /* For static_assert */
-#include <stdint.h> /* For uint16_t, uint8_t */
+#include <stdint.h> /* For uint16_t, uint32_t, uint8_t */
 
 #include <re_common.h>                            /* For bool32_t */
 #include <chlasm/LHKeyBoard.h>                    /* For enum LH_KEY */
@@ -12,9 +12,22 @@
 #include "InterfaceMessage.h" /* For enum INTERFACE_MESSAGE_TYPES */
 #include "TempleRoom.h"       /* For struct TempleRoom */
 
+enum PICTURE_ROOM_SCROLL_TEXT_SIZE
+{
+	PICTURE_ROOM_SCROLL_TEXT_SIZE_NORMAL = 30,
+	PICTURE_ROOM_SCROLL_TEXT_SIZE_LARGE_GLYPHS = 33,
+};
+
+#define PICTURE_ROOM_NO_HI_RES_PICTURE 0xffffffff
+
 class PictureRoomBase : public TempleRoom
 {
 public:
+	// BW1W120 00c28604
+	static uint32_t HiResPictureIndex;
+	// BW1W120 00e01ee8
+	static bool32_t HiResPictureShown;
+
 	LH3DMesh*   DomeMesh;
 	LH3DObject* DomeObject;
 	LH3DMesh*   ExtraMesh;
@@ -58,5 +71,8 @@ public:
 };
 
 static_assert(sizeof(PictureRoomBase) == 0x160, "Data type is of wrong size");
+
+// BW1W120 0078f100 BW1M119 0111e6e0
+int GetScrollTextSize();
 
 #endif /* BW1_DECOMP_PICTURE_ROOM_INCLUDED_H */

@@ -92,7 +92,7 @@ bool32_t Creature::Save(GameOSFile& file)
 		char mindPath[MAX_PATH];
 		GGame::g_game->path_creator.GetSaveGamePath(path);
 		sprintf(path, SAVE_SLOT_PATH, path, SaveGameRoom::CurrentSlot);
-		if (SaveGameRoom::CurrentSlot > SAVE_GAME_ROOM_LAST_NORMAL_SLOT &&
+		if (SaveGameRoom::CurrentSlot > SAVE_GAME_ROOM_VORTEX_SLOT &&
 		    SaveGameRoom::CurrentSlot <= SAVE_GAME_ROOM_LAST_CIRCLE_SLOT)
 		{
 			sprintf(path, SAVE_SLOT_PATH, path, GGame::g_game->LandNumber);
@@ -382,7 +382,7 @@ void Creature::ResolveLoad()
 	char mindPath[MAX_PATH];
 	GGame::g_game->path_creator.GetSaveGamePath(path);
 	sprintf(path, SAVE_SLOT_PATH, path, SaveGameRoom::CurrentSlot);
-	if (SaveGameRoom::CurrentSlot > SAVE_GAME_ROOM_LAST_NORMAL_SLOT &&
+	if (SaveGameRoom::CurrentSlot > SAVE_GAME_ROOM_VORTEX_SLOT &&
 	    SaveGameRoom::CurrentSlot <= SAVE_GAME_ROOM_LAST_CIRCLE_SLOT)
 	{
 		sprintf(path, SAVE_SLOT_PATH, path, GGame::g_game->LandNumber);
