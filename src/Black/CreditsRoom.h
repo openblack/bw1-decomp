@@ -3,6 +3,7 @@
 
 #include "PictureRoom.h"
 
+struct CallbackData;
 class GameOSFile;
 
 class CreditsRoom : public PictureRoomBase
@@ -21,6 +22,34 @@ public:
 	static void AddDidYouKnow(unsigned long script_id, DYK_CATEGORY category);
 	// BW1W120 0078d420 BW1M119 012a7250
 	static void Clear();
+	// BW1W120 0078b560 BW1M119 012aa390
+	static bool32_t CreditsScrollCreditsSet(CallbackData& data);
+	// BW1W120 0078b590 BW1M119 012aa1e0
+	static bool32_t CreditsScrollCreditsGet(CallbackData& data);
+	// BW1W120 0078b680 BW1M119 012aa140
+	static bool32_t CreditsScrollNavigationSet(CallbackData& data);
+	// BW1W120 0078b6c0 BW1M119 012a9f90
+	static bool32_t CreditsScrollNavigationGet(CallbackData& data);
+	// BW1W120 0078b7b0 BW1M119 012a9ef0
+	static bool32_t CreditsScrollCreatureSet(CallbackData& data);
+	// BW1W120 0078b7f0 BW1M119 012a9d40
+	static bool32_t CreditsScrollCreatureGet(CallbackData& data);
+	// BW1W120 0078b8e0 BW1M119 012a9ca0
+	static bool32_t CreditsScrollVillageLifeSet(CallbackData& data);
+	// BW1W120 0078b920 BW1M119 012a9af0
+	static bool32_t CreditsScrollVillageLifeGet(CallbackData& data);
+	// BW1W120 0078ba10 BW1M119 012a9a50
+	static bool32_t CreditsScrollMiraclesSet(CallbackData& data);
+	// BW1W120 0078ba50 BW1M119 012a98a0
+	static bool32_t CreditsScrollMiraclesGet(CallbackData& data);
+	// BW1W120 0078bb40 BW1M119 012a9800
+	static bool32_t CreditsScrollMiscalaneusSet(CallbackData& data);
+	// BW1W120 0078bb80 BW1M119 012a9650
+	static bool32_t CreditsScrollMiscalaneusGet(CallbackData& data);
+	// BW1W120 0078bc70 BW1M119 012a95b0
+	static bool32_t CreditsScrollTextHistorySet(CallbackData& data);
+	// BW1W120 0078bcb0 BW1M119 012a93f0
+	static bool32_t CreditsScrollTextHistoryGet(CallbackData& data);
 	// BW1W120 0078bda0 BW1M119 012a90f0
 	static void MakeCreditsText(int page);
 	// BW1W120 0078c040 BW1M119 012a8fa0

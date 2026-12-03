@@ -22,7 +22,7 @@ struct CitadelTriangle
 };
 
 static int              Unused = 0;
-static LHMatrix         MovementMatrices[CITADEL_MOVEMENT_MATRICES];
+LHMatrix                CPController::MovementMatrices[CITADEL_MOVEMENT_MATRICES];
 static int              NumTriangles;
 static int              NumVertices;
 static LHPoint*         Vertices;
