@@ -110,15 +110,33 @@ the split start is auto-repaired by `loop`; by hand, shrink that symbol (below).
     this — it matches E142 (NOREF) but not E100/E110 in isolation.** Do not try to
     force it with `/INCLUDE` linker flags; treat it as a `manual`/run-matching case.
 - **BW1W130 has stale bytes in some inter-object padding** (code fragments where
-  the linker would emit `0xCC`/`0x90`), and its `cpu_disp_mt.obj` and libcpmt
-  `.CRT$XCU` slots differ from the libraries. Such objects cannot link byte-exact
-  there: keep BW1W130 out of their `MatchingFor(...)` list. When an object stops
-  linking from the library for a version, give its extracted `.text` split the
-  library section's alignment (`align:16` for `memcpy`, `87disp`, ...), or it
-  lands at the previous object's end and shifts every call after it.
-- **BW1WCI's config is generated** by `tools/port_version.py`, which finds each CRT object by
-  its own bytes, so do not hand-edit `config/BW1WCI/`: when an object does not link byte-exact
-  there, keep BW1WCI out of its `MatchingFor(...)` list instead.
+  the linker would emit `0xCC`/`0x90`), and its libcpmt `.CRT$XCU` slots differ
+  from the libraries. Such objects cannot link byte-exact there: keep BW1W130 out
+  of their `MatchingFor(...)` list. When an object stops linking from the library
+  for a version, give its extracted `.text` split the library section's alignment
+  (`align:16` for `memcpy`, `87disp`, ...), or it lands at the previous object's
+  end and shifts every call after it.
+- **`cpu_disp_mt.obj` is ICC 5.0.1 beta's** in 1.10, 1.20, 1.30 and Creature Isle.
+  The build links 5.0.115's, and `tools/post_link_patch.py` substitutes the beta's
+  code bytes (and its exestr banner, where the header keeps one) at the object's
+  `.text` address in each version.
+- **BW1WCI's config was ported** from 1.20 by `tools/port_version.py`, which finds each CRT
+  object by its own bytes, and has since been fixed by hand: keep it in step with the
+  `version-backport` skill like BW1W130, never re-emit it. Give an object the port left
+  unsplit its ranges in `config/BW1WCI/` by hand, at the addresses its bytes sit, beside its
+  1.20 neighbours in link order: code in a gap no unit claims, `.bss`-only objects
+  (`_newmode.obj`, `ncommode.obj`, LHAudio's `nlsdata2.obj`), and the single-threaded
+  `LIBC.LIB` objects its `LHMultiplayerR.dll` and `LHaudiodllR.dll` link. A libc object
+  gets its own plain entry beside the libcmt one (`LibObject(Matching, "libc",
+  "build\\intel\\st_obj\\<obj>", module=...)`), `"libc"` in the `static_libs` of every
+  version that links it, and a `<module>/lib/libc/<obj>` unit in those versions' splits;
+  1.00 and 1.10 do the same for LHMultiplayer's `atof`, `strtok` and `cfin`. Its
+  `LHaudiodllR.dll` was linked with `/OPT:ICF`, which folds identical COMDATs across
+  objects, and lld-link keeps the first copy in link order: where link.exe kept a later
+  object's copy of a static (`a_cmp.obj`'s `_strncnt` over `a_map.obj`'s), name the kept
+  copy `scope:global` in the module's `symbols.txt` and list it in
+  `config.icf_static_folds["<module>"]`, as 1.00's runblack does. List
+  BW1WCI in an object's `MatchingFor(...)` only once it links byte-identical there.
 - `dtk` is at `build/tools/dtk` (the loop auto-discovers the exact dtk+python the
   last `configure` used from `build.ninja`). `lld-link` at
   `build/tools/llvm/bin/lld-link`.

@@ -4049,6 +4049,9 @@ lib/libcmt/xtoa.obj:
 lib/libcmt/woutput.obj:
 	.text       start:0x007D2B44 end:0x007D3338 align:1
 
+lib/libcmt/_newmode.obj:
+	.bss        start:0x00F05460 end:0x00F05464
+
 lib/libcmt/handler.obj:
 	.text       start:0x007D3338 end:0x007D337D align:1
 	.bss        start:0x00F05464 end:0x00F05468
@@ -4366,6 +4369,9 @@ lib/libcmt/strgtold.obj:
 
 lib/libcmt/wcstombs.obj:
 	.text       start:0x007DF12E end:0x007DF369 align:1
+
+lib/libcmt/ncommode.obj:
+	.bss        start:0x00F056F4 end:0x00F056F8
 
 lib/libcmt/crtmbox.obj:
 	.text       start:0x007DF369 end:0x007DF3F2 align:1
@@ -5152,6 +5158,7 @@ lib/libcimt/ostream.obj:
 
 lib/libircmt/cpu_disp_mt.obj:
 	.text       start:0x008A7730 end:0x008A7890 align:16
+	.rdata      start:0x00A26500 end:0x00A26500
 	.bss        start:0x0102DA00 end:0x0102DA20
 	.drectve    type:comment start:0x004004BB end:0x0040055D
 

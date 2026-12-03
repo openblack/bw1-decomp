@@ -313,6 +313,14 @@ LHAudio/lib/libcmt64/msize.obj:
 	.text       start:0x10017EA8 end:0x10017F96 align:1
 	.rdata      start:0x100208E8 end:0x10020900
 
+LHAudio/lib/libcmt64/nlsdata2.obj:
+	.bss        start:0x10042A28 end:0x10042A48
+
+LHAudio/lib/libcmt64/a_map.obj:
+	.text       start:0x10017F96 end:0x100181BA align:1
+	.rdata      start:0x10020900 end:0x10020920
+	.bss        start:0x10042A48 end:0x10042A4C
+
 LHAudio/lib/libcmt64/isctype.obj:
 	.text       start:0x100181BA end:0x1001822F align:1
 
@@ -517,6 +525,12 @@ LHAudio/lib/libcmt64/initmon.obj:
 LHAudio/lib/libcmt64/initctyp.obj:
 	.bss        start:0x10042C30 end:0x10042C38
 
+LHAudio/lib/libcmt64/nlsdata3.obj:
+	.bss        start:0x10042C38 end:0x10042C5C
+
+LHAudio/lib/libcmt64/getqloc.obj:
+	.bss        start:0x10042C5C end:0x10042C80
+
 LHAudio/lib/libcmt64/a_str.obj:
 	.text       start:0x1001BBAA end:0x1001BCF3 align:1
 	.rdata      start:0x10020C98 end:0x10020CA4
@@ -603,6 +617,8 @@ LHAudio/lib/libcmt64/lconv.obj:
 	.bss        start:0x10042CB4 end:0x10042CB8
 
 LHAudio/lib/libcmt64/fpexcept.obj:
+	.text       start:0x1001E6C6 end:0x1001EBB8 align:1
+	.rdata      start:0x10020E24 end:0x10020ED8
 	.data       start:0x1002E300 end:0x1002E3D8
 
 LHAudio/lib/libcmt64/matherr.obj:
@@ -628,6 +644,9 @@ LHAudio/lib/libcmt64/setmode.obj:
 LHAudio/lib/libcmt64/w_str.obj:
 	.bss        start:0x10042CB8 end:0x10042CBC
 
+LHAudio/lib/libcmt64/txtmode.obj:
+	.bss        start:0x10042CBC end:0x10042CC0
+
 LHAudio/lib/libcmt64/w_loc.obj:
 	.bss        start:0x10042CC0 end:0x10042CC4
 
@@ -647,6 +666,9 @@ LHAudio/lib/libcmt64/mbschr.obj:
 
 LHAudio/lib/libcmt64/strdup.obj:
 	.text       start:0x1001F580 end:0x1001F5AB align:1
+
+LHAudio/lib/libc/strupr.obj:
+	.text       start:0x1001F7D8 end:0x1001F876 align:1
 
 LHAudio/lib/libcmt64/constpow.obj:
 	.data       start:0x1002E3F8 end:0x1002E6B4
