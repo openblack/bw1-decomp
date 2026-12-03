@@ -281,6 +281,7 @@ if config.version == "BW1W100":
         "?GetWorshipSpeed@WorshipSite@@QAEMXZ",
         "?AddVillagerRequestingToGoHome@WorshipSite@@QAEXPAVVillager@@@Z",
         "?WriteSegment@LHFile@@QAEIPAULHSegment@@@Z",
+        "?SetDriver@LHScreen@@QAEXK@Z",
         "?BrushRadius@RandomBuildingPlacement@@2MA",
         "?BrushDepth@RandomBuildingPlacement@@2MA",
         "?BrushWidth@RandomBuildingPlacement@@2MA",
