@@ -3897,6 +3897,58 @@ add_relocations:
   - source: 0x00B5271A
     type: x86_abs32
     target: 'label63'
+# LH3DDivers exception-handling unwind maps and their cleanup actions.
+  - source: 0x008EF610
+    type: x86_abs32
+    target: 'lbl_008EF628'
+  - source: 0x008EF62C
+    type: x86_abs32
+    target: 'fn_007E9E00'
+  - source: 0x008EF634
+    type: x86_abs32
+    target: 'fn_007E9E0B'
+  - source: 0x008EF640
+    type: x86_abs32
+    target: 'lbl_008EF658'
+  - source: 0x008EF65C
+    type: x86_abs32
+    target: 'fn_007E9E20'
+  - source: 0x008EF668
+    type: x86_abs32
+    target: 'lbl_008EF680'
+  - source: 0x008EF684
+    type: x86_abs32
+    target: 'fn_007E9E40'
+  - source: 0x008EF690
+    type: x86_abs32
+    target: 'lbl_008EF6A8'
+  - source: 0x008EF6AC
+    type: x86_abs32
+    target: 'fn_007E9E60'
+  - source: 0x008EF6B4
+    type: x86_abs32
+    target: 'fn_007E9E6B'
+  - source: 0x008EF6C0
+    type: x86_abs32
+    target: 'lbl_008EF6D8'
+  - source: 0x008EF6DC
+    type: x86_abs32
+    target: 'fn_007E9E80'
+  - source: 0x008EF6E4
+    type: x86_abs32
+    target: 'fn_007E9E8B'
+  - source: 0x008EF6EC
+    type: x86_abs32
+    target: 'fn_007E9E96'
+  - source: 0x008EF6F4
+    type: x86_abs32
+    target: 'fn_007E9EA1'
+  - source: 0x008EF700
+    type: x86_abs32
+    target: 'lbl_008EF718'
+  - source: 0x008EF71C
+    type: x86_abs32
+    target: 'fn_007E9EC0'
 dead_strip: true
 # The original 1.0 link used /OPT:REF, which only collects COMDATs. Until the
 # reference graph is fully recovered, keep function sections plain so it cannot

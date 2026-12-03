@@ -1931,6 +1931,49 @@ add_relocations:
   - source: 0x00CA388A
     type: x86_abs32
     target: 'label63'
+# LH3DDivers exception-handling unwind maps and their cleanup actions.
+  - source: 0x00A2F6D8
+    type: x86_abs32
+    target: 'lbl_00A2F6F0'
+  - source: 0x00A2F6F4
+    type: x86_abs32
+    target: 'fn_008D30B0'
+  - source: 0x00A2F700
+    type: x86_abs32
+    target: 'lbl_00A2F718'
+  - source: 0x00A2F71C
+    type: x86_abs32
+    target: 'fn_008D30D0'
+  - source: 0x00A2F728
+    type: x86_abs32
+    target: 'lbl_00A2F740'
+  - source: 0x00A2F744
+    type: x86_abs32
+    target: 'fn_008D30F0'
+  - source: 0x00A2F74C
+    type: x86_abs32
+    target: 'fn_008D30FB'
+  - source: 0x00A2F758
+    type: x86_abs32
+    target: 'lbl_00A2F770'
+  - source: 0x00A2F774
+    type: x86_abs32
+    target: 'fn_008D3110'
+  - source: 0x00A2F77C
+    type: x86_abs32
+    target: 'fn_008D311B'
+  - source: 0x00A2F784
+    type: x86_abs32
+    target: 'fn_008D3126'
+  - source: 0x00A2F78C
+    type: x86_abs32
+    target: 'fn_008D3131'
+  - source: 0x00A2F798
+    type: x86_abs32
+    target: 'lbl_00A2F7B0'
+  - source: 0x00A2F7B4
+    type: x86_abs32
+    target: 'fn_008D3150'
 timestamp: "2017-06-23T11:48:16+00:00"
 force_size: 0x008BDC00
 linker_version: "6.0"

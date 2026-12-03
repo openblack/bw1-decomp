@@ -2374,6 +2374,58 @@ add_relocations:
   - source: 0x00CB10DA
     type: x86_abs32
     target: 'label63'
+# LH3DDivers exception-handling unwind maps and their cleanup actions.
+  - source: 0x00A3EE70
+    type: x86_abs32
+    target: 'lbl_00A3EE88'
+  - source: 0x00A3EE8C
+    type: x86_abs32
+    target: 'fn_008AD110'
+  - source: 0x00A3EE94
+    type: x86_abs32
+    target: 'fn_008AD11B'
+  - source: 0x00A3EEA0
+    type: x86_abs32
+    target: 'lbl_00A3EEB8'
+  - source: 0x00A3EEBC
+    type: x86_abs32
+    target: 'fn_008AD130'
+  - source: 0x00A3EEC8
+    type: x86_abs32
+    target: 'lbl_00A3EEE0'
+  - source: 0x00A3EEE4
+    type: x86_abs32
+    target: 'fn_008AD150'
+  - source: 0x00A3EEF0
+    type: x86_abs32
+    target: 'lbl_00A3EF08'
+  - source: 0x00A3EF0C
+    type: x86_abs32
+    target: 'fn_008AD170'
+  - source: 0x00A3EF14
+    type: x86_abs32
+    target: 'fn_008AD17B'
+  - source: 0x00A3EF20
+    type: x86_abs32
+    target: 'lbl_00A3EF38'
+  - source: 0x00A3EF3C
+    type: x86_abs32
+    target: 'fn_008AD190'
+  - source: 0x00A3EF44
+    type: x86_abs32
+    target: 'fn_008AD19B'
+  - source: 0x00A3EF4C
+    type: x86_abs32
+    target: 'fn_008AD1A6'
+  - source: 0x00A3EF54
+    type: x86_abs32
+    target: 'fn_008AD1B1'
+  - source: 0x00A3EF60
+    type: x86_abs32
+    target: 'lbl_00A3EF78'
+  - source: 0x00A3EF7C
+    type: x86_abs32
+    target: 'fn_008AD1D0'
 timestamp: "2003-03-06T21:30:42+00:00"
 force_size: 0x008C4000
 linker_version: "6.0"
