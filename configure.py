@@ -1422,7 +1422,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/WorshipTotem.cpp", pch=False),
             GameCodeObject(Matching, "Black/WorldRoom.cpp"),
             GameCodeObject(NonMatching, "Black/WorldRoomCamera.cpp"),
-            GameCodeObject(NonMatching, "Black/WorldRoomInfo.cpp"),
+            GameCodeObject(Matching, "Black/WorldRoomInfo.cpp"),
             GameCodeObject(Matching, "Black/ZipData.cpp", pch=False),
 
             # Contains SSE instructions, could be result of compiling with intel compiler
