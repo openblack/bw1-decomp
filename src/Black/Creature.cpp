@@ -668,9 +668,9 @@ void Creature::SetToZero()
 	LastCreatureTargetActive = 0;
 	bookmark_graphic = NULL;
 	LastCreatureTargetObject = NULL;
-	field_0x1078 = NULL;
-	ParticleContainer0x1080 = NULL;
-	ParticleContainer0x107c = NULL;
+	ActiveSpell = NULL;
+	RightHandMagicBeam = NULL;
+	LeftHandMagicBeam = NULL;
 	SpotVisual = NULL;
 	SwapMindEffect = NULL;
 	memset(Tattoos, 0, sizeof(Tattoos));
@@ -1014,20 +1014,20 @@ void Creature::ToBeDeleted(bool32_t delete_now)
 			status->LeashStatus->SetOn(this, false);
 		}
 	}
-	if (field_0x1078 != NULL)
+	if (ActiveSpell != NULL)
 	{
-		field_0x1078->ToBeDeleted(false);
-		field_0x1078 = NULL;
+		ActiveSpell->ToBeDeleted(false);
+		ActiveSpell = NULL;
 	}
-	if (ParticleContainer0x107c != NULL)
+	if (LeftHandMagicBeam != NULL)
 	{
-		ParticleContainer0x107c->ToBeDeleted(false);
-		ParticleContainer0x107c = NULL;
+		LeftHandMagicBeam->ToBeDeleted(false);
+		LeftHandMagicBeam = NULL;
 	}
-	if (ParticleContainer0x1080 != NULL)
+	if (RightHandMagicBeam != NULL)
 	{
-		ParticleContainer0x1080->ToBeDeleted(false);
-		ParticleContainer0x1080 = NULL;
+		RightHandMagicBeam->ToBeDeleted(false);
+		RightHandMagicBeam = NULL;
 	}
 	if (SpotVisual != NULL)
 	{
@@ -3882,7 +3882,7 @@ void Creature::CopyDifferentCreatureInfoToCreatureInfo()
 		CreatureInfo::GetInfo()[type].RestLifeGain = DifferentCreatureInfo::GetInfo()[type].field_0x58;
 		CreatureInfo::GetInfo()[type].SecondsPerAgeIncrease = DifferentCreatureInfo::GetInfo()[type].field_0x5c;
 		CreatureInfo::GetInfo()[type].PooPerFood = DifferentCreatureInfo::GetInfo()[type].field_0x60;
-		CreatureInfo::GetInfo()[type].field_0x37c = DifferentCreatureInfo::GetInfo()[type].field_0x64;
+		CreatureInfo::GetInfo()[type].TimesToSeeBeforeLearntScale = DifferentCreatureInfo::GetInfo()[type].field_0x64;
 		CreatureInfo::GetInfo()[type].AlignmentChangeScale =
 			DifferentCreatureInfo::GetInfo()[type].AlignmentChangeScale;
 	}

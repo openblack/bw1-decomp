@@ -976,7 +976,7 @@ public:
 	float GetEventualHeading() { return EventualHeading; }
 	// Defined (inline) in Creature3D.cpp, between GetVomPoint and FillHeldObjectMatrix.
 	// BW1W120 inlined BW1M119 011edc40
-	inline long GetLeftHand();
+	long GetLeftHand() { return GetMirrorBone(RightHand); }
 	// BW1W120 inlined BW1M119 011fc2f0
 	float GetStandardBreathTime() { return 5.0f / (1.0f / (float)sqrt(Size1)); }
 	// BW1W120 inlined BW1M119 011dd1a0

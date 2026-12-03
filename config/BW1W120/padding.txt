@@ -309,6 +309,16 @@
 0x004F5D3A call_indirect 0x008A9028  # CreatureReceiveSpell
 0x004F5D7A call_indirect 0x008A9034  # CreatureReceiveSpell
 0x004F5D9A call_indirect 0x008A90B8  # CreatureReceiveSpell
+0x004F718B call_rel32 0x00401879  # CreatureSelect
+0x004F76BB call_rel32 0x00401879  # CreatureShowLesson
+0x004F78BB call_rel32 0x00401879  # CreatureSigmoid
+0x004F78EB call_rel32 0x00401879  # CreatureSigmoid
+0x004F796B call_rel32 0x00401879  # CreatureSpell
+0x004F81EB call_rel32 0x00401879  # CreatureSpell
+0x004F825A call_indirect 0x008A903C  # CreatureSpell: __imp__DirectXSetupGetVersion
+0x004F874B call_rel32 0x00401879  # CreatureSpell
+0x004F88AA call_indirect 0x008A987C  # CreatureSpell: __imp__SetMenu@8
+0x004F8A3B call_rel32 0x00401879  # CreatureSpell
 0x004F8D6B call_rel32 0x00401879  # CreatureSubAction
 0x004FF68B call_rel32 0x00401879  # SubArgument
 0x004FF81B call_rel32 0x00401879  # SubArgument

@@ -808,11 +808,30 @@ Black/CreatureScript.cpp:
 	.bss        start:0x00D25BA0 end:0x00D25BB4
 
 Black/CreatureSelect.cpp:
-	.text       start:0x00508FC0 end:0x0050AA60
-	.rdata      start:0x008FF854 end:0x008FF8BC
-	.CRT$XCU    start:0x00A36480 end:0x00A364A0 align:4
-	.data       start:0x00C50F60 end:0x00C51040
-	.bss        start:0x00D25BB4 end:0x00D25BDC
+	.text       start:0x00508FC0 end:0x005094B0
+	.rdata      start:0x008FF854 end:0x008FF880
+	.CRT$XCU    start:0x00A36480 end:0x00A36488 align:4
+	.data       start:0x00C50F60 end:0x00C51024
+	.bss        start:0x00D25BB4 end:0x00D25BC0
+
+Black/CreatureShowLesson.cpp:
+	.text       start:0x005094B0 end:0x00509680
+	.rdata      start:0x008FF880 end:0x008FF88C
+	.CRT$XCU    start:0x00A36488 end:0x00A36490 align:4
+	.bss        start:0x00D25BC0 end:0x00D25BC8
+
+Black/CreatureSigmoid.cpp:
+	.text       start:0x00509680 end:0x00509700
+	.rdata      start:0x008FF88C end:0x008FF898
+	.CRT$XCU    start:0x00A36490 end:0x00A36498 align:4
+	.bss        start:0x00D25BC8 end:0x00D25BD0
+
+Black/CreatureSpell.cpp:
+	.text       start:0x00509700 end:0x0050AA60
+	.rdata      start:0x008FF898 end:0x008FF8BC
+	.CRT$XCU    start:0x00A36498 end:0x00A364A0 align:4
+	.data       start:0x00C51024 end:0x00C5103C
+	.bss        start:0x00D25BD0 end:0x00D25BDC
 
 Black/CreatureSubAction.cpp:
 	.text       start:0x0050AA60 end:0x00511D40

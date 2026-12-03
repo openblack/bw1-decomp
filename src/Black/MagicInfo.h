@@ -84,6 +84,10 @@ public:
 	          const PSysProcessInfo& info) const;
 	// BW1W120 005fb680 BW1M119 013b5c30
 	GMagicEffectInfo* GetMagicEffectInfo() const;
+	// BW1W120 005fb7b0 BW1M119 013b58b0
+	float GetTimerWhenCreatureCasting() const;
+	// BW1W120 005fb7e0 BW1M119 013b57f0
+	bool IsCreatureCastsFromAbove() const;
 	// BW1W120 005fb800 BW1M119 013b5790
 	float GetCreateCost() const;
 	// BW1W120 inlined BW1M119 013b4610

@@ -197,6 +197,12 @@ public:
 		Energy = energy;
 		CLAMP(Energy, 0.0f, 1.0f);
 	}
+	// BW1W120 inlined BW1M119 inlined
+	void AddEnergy(float amount)
+	{
+		Energy += amount;
+		CLAMP(Energy, 0.0f, GetMaxEnergy());
+	}
 	// BW1W120 inlined BW1M119 0128f450
 	float GetExhaustion() { return Exhaustion; }
 	// BW1W120 inlined BW1M119 012a0300

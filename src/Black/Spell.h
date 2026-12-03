@@ -82,7 +82,7 @@ public:
 	uint32_t        field_0x3c[0x3];
 	bool32_t        CreatureCasting;
 	uint32_t        field_0x4c;
-	float           field_0x50;
+	float           TimeRemaining;
 	float           field_0x54;
 	float           field_0x58;
 	uint8_t         field_0x5c;
