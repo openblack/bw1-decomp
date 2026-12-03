@@ -384,6 +384,11 @@ if config.version == "BW1W100":
         "?Sprite24To16@LHDraw@@QAE?AW4LH_RETURN@@JJPAULHSprite@@KPAVLHPixel16@@K@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    # HelpSystem::ProcessObjectInHand has no callers in 1.00; /OPT:REF dropped it and
+    # HasTimeElapsedSinceCategoryTriggered, which only it calls.
+    config.base_ldflags.append(
+        "/alternatename:?HasTimeElapsedSinceCategoryTriggered@HelpSystem@@QBEHW4HELP_SET_CATEGORY@@M@Z=_abort"
+    )
 # LHLogR.dll's project links without /DEBUG: unlike LHAudio (but for Creature
 # Isle's, below), LHMultiplayer, LHDialog (and runblack from 1.10 on) it has no
 # debug directory in any version. Without /DEBUG, link.exe (6.0 and VS.NET 2002's
@@ -1131,7 +1136,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/HelpSystemInfo.cpp"),
             GameCodeObject(Matching, "Black/HelpSystemLevel.cpp"),
             GameCodeObject(NonMatching, "Black/HelpSystemMessage.cpp"),
-            GameCodeObject(NonMatching, "Black/HelpSystemProcess.cpp"),
+            GameCodeObject(Matching, "Black/HelpSystemProcess.cpp"),
             GameCodeObject(NonMatching, "Black/HelpSystemQuery.cpp"),
             GameCodeObject(Matching, "Black/HelpSystemToolTips.cpp"),
             GameCodeObject(Matching, "Black/HelpText.cpp"),
