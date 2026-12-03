@@ -2579,6 +2579,12 @@ void EclairagePublic::DrawAllPost()
 	}
 	for (EclairagePublic* light = g_first; light != NULL; light = light->Next)
 	{
+#if defined(VERSION_BW1WCI)
+		if (g_alpha == 0.0f && !light->AlwaysDrawFlames)
+		{
+			continue;
+		}
+#endif
 		float x = light->Pos.x + light->OffsetX;
 		float z = light->Pos.z + light->OffsetZ;
 		DrawLightLikeHand(x, z, diffuse, ECLAIRAGE_PUBLIC_LIGHT_SIZE,
