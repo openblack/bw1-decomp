@@ -1967,7 +1967,7 @@ void GPlayer::ToggleComputerPlayer(int enable)
 	}
 }
 
-float GPlayer::MaintainSpell(uint32_t spell, float amount)
+float GPlayer::MaintainSpell(Spell* spell, float amount)
 {
 	if (this == GGame::g_game->GetNeutralPlayer())
 	{

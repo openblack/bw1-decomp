@@ -1286,6 +1286,16 @@
 0x004F8281 copy_run 0x004F81E9  # CreatureReceiveSpell
 0x004F8324 copy_run 0x004F8281  # CreatureReceiveSpell
 0x004F8368 copy_run 0x004F8324  # CreatureReceiveSpell
+0x004F9A23 padding_bytes 008b068bceff50085f5ec20400  # CreatureShowLesson
+0x004F9A4B call_rel32 0x00403C49  # CreatureShowLesson
+0x004F9AC8 padding_bytes ead200ffffffffc3  # CreatureShowLesson
+0x004F9B45 padding_bytes 8bcee81ccdfcff5ec20800  # CreatureShowLesson
+0x004F9B77 padding_bytes a0ccfcffe9c5ffffff  # CreatureShowLesson
+0x004F9BA7 padding_bytes e86dccfcff5ec20800  # CreatureShowLesson
+0x004F9BC9 padding_bytes ccfcff5ec20800  # CreatureShowLesson
+0x004F9C23 padding_bytes 7a6a006a06e81accfcffc20800  # CreatureSigmoid
+0x004F9C4B call_rel32 0x00403C49  # CreatureSigmoid
+0x004F9C7B call_rel32 0x00403C49  # CreatureSigmoid
 0x004FB0D3 padding_bytes 00d90598f38a0083e999ffffff  # CreatureSubAction
 0x004FB0FB padding_bytes e8498bf0ff  # CreatureSubAction
 0x00501129 padding_bytes d200ffffffffc3  # CreatureSubAction

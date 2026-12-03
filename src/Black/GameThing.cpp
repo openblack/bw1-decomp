@@ -234,7 +234,7 @@ float GameThingWithPos::GetPSysPower() const
 	return 1.0f;
 }
 
-float GameThing::MaintainSpell(uint32_t spell, float amount)
+float GameThing::MaintainSpell(Spell* spell, float amount)
 {
 	return amount;
 }

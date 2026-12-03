@@ -101,6 +101,12 @@
 #define CREATURE_RESTORE_HEALTH_AMOUNT                    0.5f
 #define CREATURE_TIREDNESS_DIVISOR                        1.3f
 #define CREATURE_ERROR_ANGLE_SCALE                        (-56.0f)
+#define CREATURE_MAX_SPELL_EXHAUSTION                     0.85f
+#define CREATURE_MAX_SPELL_ENERGY_DIFF                    0.7f
+#define CREATURE_MAGIC_ACTION_LEARNT_KNOWLEDGE            0.999f
+#define CREATURE_CAST_FROM_ABOVE_MIN_HEIGHT               10.0f
+#define CREATURE_CAST_FROM_ABOVE_TARGET_HEIGHT_SCALE      1.3f
+#define CREATURE_MAGIC_BEAM_CREATURE_SCALE_FACTOR         0.5f
 
 enum CREATURE_HEIGHT
 {
@@ -346,9 +352,9 @@ public:
 	bool32_t                Invisible;
 	GPlayer*                owner;
 	Dance*                  dance;
-	GameThing*              field_0x1078;
-	GParticleContainer*     ParticleContainer0x107c;
-	GParticleContainer*     ParticleContainer0x1080;
+	Spell*                  ActiveSpell;
+	GParticleContainer*     LeftHandMagicBeam;
+	GParticleContainer*     RightHandMagicBeam;
 	GameThing*              SpotVisual;
 	GParticleContainer*     SwapMindEffect;
 	uint32_t                field_0x108c;
@@ -474,10 +480,10 @@ public:
 	virtual bool32_t IsCreatureNotTooNear(Creature* creature);
 	// BW1W120 0047b1f0 BW1M119 011dc080
 	virtual float GetMaxAlignmentChangePerGameTurn();
-	// BW1W120 004f8350 BW1M119 inlined
-	virtual float MaintainSpell(uint32_t param_1, float param_2);
+	// BW1W120 004f8350 BW1M119 0128f220
+	virtual float MaintainSpell(Spell* spell, float amount);
 	// BW1W120 004f8750 BW1M119 0128ed90
-	virtual void UpdateSpellInfo(Spell* param_1, PSysProcessInfo* param_2);
+	virtual void UpdateSpellInfo(Spell* spell, PSysProcessInfo* info);
 	// BW1W120 004792c0 BW1M119 011dfcf0
 	virtual float GetRadius();
 	// BW1W120 00477f40 BW1M119 011e1780
@@ -515,7 +521,7 @@ public:
 	// BW1W120 0047de80 BW1M119 011d6060
 	virtual void SetHeight(float height);
 	// BW1W120 004f8b30 BW1M119 0128e680
-	virtual void GetPSysBeamTargetPos(LHPoint* param_1);
+	virtual void GetPSysBeamTargetPos(LHPoint* pos);
 	// BW1W120 00477ac0 BW1M119 011e21c0
 	virtual void GetMovementDirection(LHPoint* direction);
 	// BW1W120 00479e40 BW1M119 011de230
@@ -621,7 +627,7 @@ public:
 	// BW1W120 0047cd60 BW1M119 011d8180
 	virtual float GetWeight();
 	// BW1W120 004f8a10 BW1M119 0128e920
-	virtual bool32_t CanBeSuckedIntoVortex(LandscapeVortex* param_1);
+	virtual bool32_t CanBeSuckedIntoVortex(LandscapeVortex* vortex);
 	// BW1W120 00476e10 BW1M119 011e3ad0
 	virtual bool32_t ValidForLockedSelectProcess(GInterfaceStatus* status);
 	// BW1W120 00476e70 BW1M119 011e3a30
@@ -1107,9 +1113,11 @@ public:
 	// BW1W120 004f4890 BW1M119 01285650
 	void LastCreatureTargetPosClear();
 	// BW1W120 004f7970 BW1M119 0128fd70
-	bool32_t CastSpellOnObject(MAGIC_TYPE type, Object* object, float radius, int flags);
+	bool32_t CastSpellOnObject(MAGIC_TYPE type, Object* object, float radius, bool32_t free_cast);
 	// BW1W120 004f7e20 BW1M119 0128f980
-	bool32_t CastSpellAtPos(MAGIC_TYPE type, const MapCoords& coords, float radius, int flags);
+	bool32_t CastSpellAtPos(MAGIC_TYPE type, const MapCoords& coords, float radius, bool32_t free_cast);
+	// BW1W120 004f81b0 BW1M119 0128f8c0
+	void DoPostSpellCastThings(Spell* spell, bool32_t free_cast);
 	// BW1W120 00476fa0 BW1M119 011e3550
 	void Faint();
 	// BW1W120 00477060 BW1M119 011e3500
@@ -2229,6 +2237,8 @@ public:
 	void LearnFromPlayerWatchingAndNotPunishing();
 	// BW1W120 004f8850 BW1M119 0128ecd0
 	void ForceActionCastSpellOnObject(MAGIC_TYPE magic_type, Object* object);
+	// BW1W120 004f88b0 BW1M119 0128ebd0
+	void CopyPlayerSpell(CreatureBelief* belief, long magic_type);
 	// BW1W120 004f2930 BW1M119 012817f0
 	bool32_t LearnActionFromReaction(CREATURE_ACTION_LEARNING_TYPE type, unsigned long action);
 	// BW1W120 004f30b0 BW1M119 01280120
@@ -2396,6 +2406,22 @@ public:
 	uint32_t GetCurrentFightAction();
 	// BW1W120 004f78c0 BW1M119 0128e310
 	static float SigmoidThreshold(float threshold, float value);
+	// BW1W120 004f7820 BW1M119 0128de20
+	void ShowLessonRun(CreatureBelief* belief, long data);
+	// BW1W120 004f77f0 BW1M119 0128dea0
+	void MakeCreatureFollowHand(CreatureBelief* belief, long data);
+	// BW1W120 004f77c0 BW1M119 0128df40
+	void ShowLessonDance(CreatureBelief* belief, long data);
+	// BW1W120 004f7770 BW1M119 0128dfe0
+	void ShowLessonStomp(CreatureBelief* belief, long data);
+	// BW1W120 004f7740 BW1M119 0128e0b0
+	void MakeCreatureUseObject(CreatureBelief* belief, long data);
+	// BW1W120 004f7700 BW1M119 0128e150
+	void ShowLessonThrow(CreatureBelief* belief, long data);
+	// BW1W120 004f76f0 BW1M119 0128e220
+	void ShowLessonPickUp(CreatureBelief* belief, long data);
+	// BW1W120 004f76c0 BW1M119 0128e270
+	void ShowLessonGeneral(CreatureBelief* belief, long data);
 	// BW1W120 0047a7a0 BW1M119 011dd300
 	int StartMovingToObject(CreatureBelief* belief, Object* object, float speed, float min_speed);
 	// BW1W120 0047a880 BW1M119 011dd040

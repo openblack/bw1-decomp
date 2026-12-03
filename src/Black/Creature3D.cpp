@@ -2858,11 +2858,11 @@ void LH3DCreature::StateSwitch()
 					}
 					if (GMagicEffectInfo::GetInfo()[field_0x4b28].field_0xf0)
 					{
-						creature->CastSpellOnObject((MAGIC_TYPE)field_0x4b28, FightCreature->creature, 2.0f, 0);
+						creature->CastSpellOnObject((MAGIC_TYPE)field_0x4b28, FightCreature->creature, 2.0f, false);
 					}
 					else if (GMagicEffectInfo::GetInfo()[field_0x4b28].field_0xf4)
 					{
-						creature->CastSpellOnObject((MAGIC_TYPE)field_0x4b28, creature, 2.0f, 0);
+						creature->CastSpellOnObject((MAGIC_TYPE)field_0x4b28, creature, 2.0f, false);
 					}
 				}
 				field_0x4b2c = 0;
@@ -6747,11 +6747,6 @@ void LH3DCreature::GetVomPoint(LHPoint* result)
 		LHMatrix* head = &GetSafeBuffer()[HeadBone];
 		result->Set(head->_41, head->_42, head->_43);
 	}
-}
-
-inline long LH3DCreature::GetLeftHand()
-{
-	return GetMirrorBone(RightHand);
 }
 
 void LH3DCreature::FillHeldObjectMatrix(LHMatrix* matrices)
