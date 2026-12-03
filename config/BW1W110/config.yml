@@ -472,6 +472,20 @@ add_relocations:
     type: x86_abs32
     target: '?Table@CreatureReceiveSpellEntry@@2PAU1@A'
     addend: 0x6E0
+# GData::GData stops its loops at the ends of GRankInfo::Infos and GSquadInfo::Infos, and GGame::SetupDataTables at the
+# end of GObjectInfo::Definitions.
+  - source: 0x0050E87E
+    type: x86_abs32
+    target: '?Infos@GRankInfo@@2PAV1@A'
+    addend: 0xA0
+  - source: 0x0050E8A4
+    type: x86_abs32
+    target: '?Infos@GSquadInfo@@2PAV1@A'
+    addend: 0x64
+  - source: 0x0050E8F0
+    type: x86_abs32
+    target: '?Definitions@GObjectInfo@@2PAV1@A'
+    addend: 0x2D10
 # DeadTree::DeadTree's call to FireEffect::MoveFromObjectToObject (dtk leaves it unrelocated).
   - source: 0x0050EBC3
     type: x86_rel32

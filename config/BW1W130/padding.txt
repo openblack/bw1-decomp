@@ -1388,6 +1388,11 @@
 0x0050D3C9 copy_run 0x0050D324  # CreditText
 0x0050D632 jmp_run 0x0050D3C9  # CreditText
 0x0050D663 copy_run 0x0050D632  # CreditText
+0x0051288B call_rel32 0x00403C49  # Data
+0x0051299A call_indirect 0x008AE99C  # Data
+0x005129D7 jmp_run 0x0051299A  # Data
+0x00512AD2 jmp_run 0x005129D7  # Data
+0x00512B01 copy_run 0x00512AD2  # Data
 0x00512B63 copy_run 0x00512B01  # DeadTree
 0x00512B8B call_rel32 0x00403C49  # DeadTree
 0x00512C11 jmp_run 0x00512B8B  # DeadTree
