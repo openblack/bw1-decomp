@@ -3363,21 +3363,22 @@ Black/SubOptionEntry.cpp:
 Black/PathCreator.cpp:
 	.text       start:0x0078E8A0 end:0x0078F100
 	.CRT$XCU    start:0x009C7BA0 end:0x009C7BA8 align:4
-	.data       start:0x00C2859C end:0x00C28608
-	.bss        start:0x00E01EC4 end:0x00E05F20
+	.data       start:0x00C2859C end:0x00C28604
+	.bss        start:0x00E01EC4 end:0x00E01EC8
 
 Black/PictureRoom.cpp:
 	.text       start:0x0078F100 end:0x0078F6E0
 	.rdata      start:0x0099ED74 end:0x0099EDEC
 	.CRT$XCU    start:0x009C7BA8 end:0x009C7BAC align:4
-	.data       start:0x00C28608 end:0x00C28888
+	.data       start:0x00C28604 end:0x00C2864C
+	.bss        start:0x00E01EC8 end:0x00E01EEC
 
 Black/SaveGameRoom.cpp:
 	.text       start:0x0078F6E0 end:0x007939A0
 	.rdata      start:0x0099EDEC end:0x0099EE3C
 	.CRT$XCU    start:0x009C7BAC end:0x009C7BBC align:4
-	.data       start:0x00C28888 end:0x00C2A170
-	.bss        start:0x00E05F20 end:0x00E05FE4
+	.data       start:0x00C2864C end:0x00C2A170
+	.bss        start:0x00E01EF0 end:0x00E05FE4
 
 Black/SaveGameRoomCamera.cpp:
 	.text       start:0x007939A0 end:0x007939D0
