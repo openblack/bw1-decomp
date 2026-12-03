@@ -1908,6 +1908,13 @@ add_relocations:
     type: x86_abs32
     target: '$T60142'
 # adj_fdiv.obj: its dispatch table, the jumps through it and its data references (dtk leaves them unrelocated).
+# InfluenceCircle::Add FuncInfo unwind map and its single cleanup action.
+  - source: 0x009BEC20
+    type: x86_abs32
+    target: 'lbl_009BEC38'
+  - source: 0x009BEC3C
+    type: x86_abs32
+    target: 'fn_008A7FB0'
   - source: 0x00C3011E
     type: x86_abs32
     target: 'label0'
