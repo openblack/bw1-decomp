@@ -197,6 +197,8 @@ public:
 	float GetObjectHeatCapacity();
 	// BW1W120 00730200 BW1M119 inlined
 	float GetObjectSurfaceArea();
+	// BW1W120 00730270 BW1M119 inlined
+	float GetObjectRadius();
 	// BW1W120 00730250 BW1M119 inlined
 	static float GetHeatValueScale();
 	// BW1W120 00730240 BW1M119 inlined

@@ -652,10 +652,16 @@ public:
 	GPlayer* GetWinningPlayer();
 	// BW1W120 005551d0 BW1M119 01177b60
 	bool IsCreaturePresent(CREATURE_BITS creature);
+#ifdef VERSION_BW1W110
+	// BW1W120 005559b0 BW1M119 010d1f40
+	LHPlayer* GetTeamLeaderLHPlayer();
+#endif
 	// BW1W120 00555850 BW1M119 01053ef0
 	GInterface* MyInterface();
 	// BW1W120 00555880 BW1M119 01062630
 	GInterfaceStatus* MyInterfaceStatus();
+	// BW1W120 00555a10 BW1M119 01505ae0
+	LHPlayer* GetMyLHPlayer();
 	// BW1W120 00555890 BW1M119 0117d380
 	void SetLandBalance(unsigned long index, float balance, GPlayer* player);
 	// BW1W120 00555990 BW1M119 01115890
@@ -696,10 +702,10 @@ public:
 
 	// BW1W120 00552ff0 BW1M119 010d4eb0
 	Town* FindClosestTown(const MapCoords& coords);
-	// BW1W120 00555a10 BW1M119 01505ae0
-	LHPlayer* GetMyLHPlayer();
+#ifndef VERSION_BW1W110
 	// BW1W120 005559b0 BW1M119 010d1f40
 	LHPlayer* GetTeamLeaderLHPlayer();
+#endif
 };
 
 // BW1W120 0054b1a0 BW1M119 012641f0
