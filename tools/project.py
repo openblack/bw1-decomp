@@ -144,6 +144,8 @@ class Object:
         # Resolve paths
         build_dir = config.out_path()
         source = obj.options["source"]
+        if obj.completed and source is None and obj.options["lib_member"] is None:
+            sys.exit(f"Object {obj.name}: Matching requires a source file or library member")
         if source is not None:
             obj.src_path = Path(obj.options["src_dir"]) / source
             if obj.options["asm_dir"] is not None:
