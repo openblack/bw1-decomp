@@ -114,6 +114,7 @@ enum LIVING_STATUS
 	LIVING_STATUS_FOOTPATH_BACKWARDS = 0x8,
 	LIVING_STATUS_SKELETON = 0x40,
 	LIVING_STATUS_SHOW_INFO = 0x200,
+	LIVING_STATUS_SPECIAL = 0x400,
 };
 
 enum LIVING_LOOK_AT_SPEED
@@ -181,7 +182,7 @@ public:
 	LH3DColor               SpecularColor;
 	uint32_t                field_0xd4;
 	LHPTR<DanceGroup>       dance_group;
-	uint8_t                 field_0xdc;
+	uint8_t                 DanceIndex;
 
 	// Override methods
 
@@ -708,9 +709,9 @@ public:
 	bool32_t RemoveFromFlock();
 	// BW1W120 null BW1M119 0138a4f0
 	bool32_t CanSee(Object* object);
-	// BW1W120 null BW1M119 0138a6c0
+	// BW1W120 005ec600 BW1M119 0138a6c0
 	void SpinAround();
-	// BW1W120 null BW1M119 0138c530
+	// BW1W120 005ef8d0 BW1M119 0138c530
 	void AddToDanceGroup(DanceGroup* group);
 	// BW1W120 0051af00 BW1M119 0104b000
 	void PreDrawScale(float scale);
@@ -795,9 +796,9 @@ public:
 	// BW1W120 005ed010 BW1M119 01067d10
 	bool32_t PosWithinDomain(const MapCoords& coords, float radius_scale);
 	// BW1W120 005ef9c0 BW1M119 0138c340
-	bool CalculateDancePosition(const MapCoords& param_1, MapCoords* param_2);
+	void CalculateDancePosition(const MapCoords& centre, MapCoords* pos);
 	// BW1W120 005ef9f0 BW1M119 0138bec0
-	bool32_t PerformDance(const MapCoords& param_1, unsigned char param_2, unsigned long param_3);
+	bool32_t PerformDance(const MapCoords& centre, uint8_t state, unsigned long kind);
 	// BW1W120 005f1270 BW1M119 0104e360
 	void ProcessReaction();
 	// BW1W120 005f0fb0 BW1M119 013916d0
