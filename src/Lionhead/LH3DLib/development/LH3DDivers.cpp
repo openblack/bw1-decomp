@@ -2972,7 +2972,7 @@ void GlowVillager::AddGlow(LHPoint* pos, float size)
 		float   scale = GLOW_VILLAGER_HALO_SCALE / LH3DTech::g_info_transform.HalfRes.x;
 		LHPoint direction(&LH3DTech::g_camera.pos);
 		direction.Sub(LHPoint(pos));
-		g_sp_type->Frame = g_index + GLOW_VILLAGER_HALO_FRAME;
+		g_sp_type->SetFrameNumber(g_index + GLOW_VILLAGER_HALO_FRAME);
 		g_sp_type->pos = *pos;
 		g_sp_type->pos.y += size * GLOW_VILLAGER_HALO_HEIGHT;
 		g_sp_type->SetSize(scale * direction.GetNorme() * 0.5f);
