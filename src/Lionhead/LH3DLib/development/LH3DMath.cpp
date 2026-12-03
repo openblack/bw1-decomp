@@ -17,8 +17,10 @@ float __cdecl InverseSquareRoot(float x)
 
 	const FloatBits& input = reinterpret_cast<const FloatBits&>(x);
 
-	const uint32_t exponent = (input.bits >> 23) & 0xff;
-	const uint32_t seedExponent = (3 * 127 - 1 - exponent) / 2;
+	const uint32_t exponentMask = 0xff;
+	const uint32_t exponentBias = 127;
+	const uint32_t biasedExponent = (input.bits >> 23) & exponentMask;
+	const uint32_t seedExponent = (3 * exponentBias - 1 - biasedExponent) / 2;
 	const uint32_t lookupIndex = (input.bits >> 17) & (sizeof(*LH3DMath::g_inverse_sqrt_lookup_table) - 1);
 	const uint32_t seedMantissa = (*LH3DMath::g_inverse_sqrt_lookup_table)[lookupIndex];
 
