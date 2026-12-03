@@ -131,6 +131,8 @@ enum FINE_GRAINED_FEEDBACK
 #define ATTRIBUTE_FOREST_SIZE_SMALL_TREES         10
 #define ATTRIBUTE_FOREST_SIZE_MEDIUM_TREES        20
 
+#define ATTRIBUTE_TEST_DISTINCTION_UTILITY 10
+
 class CreatureLearningContext;
 class CreatureLearningEpisode;
 
