@@ -565,6 +565,10 @@ public:
 	virtual bool32_t IsCreatureNotAvailableForJointActivity(Creature* param_1);
 	// BW1W120 004e45e0 BW1M119 015ecd00
 	virtual bool32_t IsCreatureWhoSeemsFriendly(Creature* param_1);
+#ifdef VERSION_BW1WCI
+	// BW1WCI 004f4910 BW1MCI119 01622ee0
+	virtual bool32_t IsCreatureICanCurrentlyBeFriendlyTo(Creature* creature);
+#endif
 	// BW1W120 00473f80 BW1M119 011ea420
 	virtual uint32_t GetCreatureMimicType();
 	// BW1W120 004d1b30 BW1M119 01247960
@@ -2056,8 +2060,8 @@ public:
 	// BW1W120 0047b1c0 BW1M119 011dc140
 	bool32_t IsFighting();
 #ifdef VERSION_BW1WCI
-	// BW1WCI 00487e00 BW1MCI119 null
-	bool32_t NeedsHelp();
+	// BW1WCI 00487e00 BW1MCI119 011ee400
+	bool32_t HasPhysicalProblem();
 #endif // VERSION_BW1WCI
 	// BW1W120 004d8bb0 BW1M119 01255f50
 	CreatureBelief* AddBeliefAboutAssociatedObject(CreatureBelief* belief);

@@ -710,14 +710,14 @@ Black/CreatureMentalObjectTests.cpp:
 	.text       start:0x004F3E30 end:0x004F56B0
 	.rdata      start:0x008FE774 end:0x008FE794
 	.CRT$XCU    start:0x00A363F8 end:0x00A36400 align:4
-	.bss        start:0x00D231B8 end:0x00D231C4
+	.bss        start:0x00D231B8 end:0x00D231C0
 
 Black/CreatureMentalSaveAndLoad.cpp:
 	.text       start:0x004F56B0 end:0x004FABF0
 	.rdata      start:0x008FE794 end:0x008FE7A0
 	.CRT$XCU    start:0x00A36400 end:0x00A36410 align:4
 	.data       start:0x00C502E0 end:0x00C50420
-	.bss        start:0x00D231C4 end:0x00D231DC
+	.bss        start:0x00D231C0 end:0x00D231DC
 
 Black/CreatureMentalUsefulness.cpp:
 	.text       start:0x004FABF0 end:0x004FAF40
