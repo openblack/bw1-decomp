@@ -274,6 +274,8 @@
 0x004E2D0B call_rel32 0x00401879  # CreatureMentalMisc
 0x004E35BB call_rel32 0x00401879  # CreatureMentalObjectMultipliers
 0x004EAC5B call_rel32 0x00401879  # CreatureMorph
+0x004EED7B call_rel32 0x00401879  # CreaturePen
+0x004EEF5B call_rel32 0x00401879  # CreaturePen
 0x004F036B call_rel32 0x00401879  # CreaturePlan
 0x004F11AB call_rel32 0x00401879  # CreaturePlan
 0x004F126B call_rel32 0x00401879  # CreaturePlan

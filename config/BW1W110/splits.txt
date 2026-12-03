@@ -741,7 +741,8 @@ Black/CreatureMorph.cpp:
 Black/CreaturePen.cpp:
 	.text       start:0x004ED5B0 end:0x004EDAC0
 	.rdata      start:0x008C0620 end:0x008C14A8
-	.rdata$r    start:0x0099B110 end:0x0099B1EC
+	.rdata$r    start:0x0099B0C8 end:0x0099B1F0
+	.CRT$XCU    start:0x009B640C end:0x009B6418 align:4
 	.data       start:0x00BCF720 end:0x00BCF778
 	.bss        start:0x00C9C254 end:0x00C9C8BC
 
