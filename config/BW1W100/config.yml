@@ -120,6 +120,9 @@ block_relocations:
   - source: 0x00B59374
     end: 0x00B59D34
 
+# Packed RGB immediates in SmokyStuff::Process.
+  - source: 0x0077DD71
+  - source: 0x0077DD92
 add_relocations:
 # GAbodeInfo::GetInfoFromText compares against GTribeInfo::Infos one past its last entry.
   - source: 0x0040419C
