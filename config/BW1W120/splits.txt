@@ -2857,15 +2857,15 @@ Black/SpookyVoices.cpp:
 	.text       start:0x0072E110 end:0x0072E8B0
 	.rdata      start:0x00999434 end:0x00999614
 	.CRT$XCU    start:0x009C7848 end:0x009C7858 align:4
-	.data       start:0x00C228E4 end:0x00C2296C
-	.bss        start:0x00DA084C end:0x00DA09D8
+	.data       start:0x00C228E4 end:0x00C22940
+	.bss        start:0x00DA084C end:0x00DA0954
 
 Black/SpreadEffect.cpp:
 	.text       start:0x0072E8B0 end:0x00732B60
 	.rdata      start:0x00999614 end:0x009999D0
 	.CRT$XCU    start:0x009C7858 end:0x009C7878 align:4
-	.data       start:0x00C2296C end:0x00C22A1C
-	.bss        start:0x00DA09D8 end:0x00DA09F8
+	.data       start:0x00C22940 end:0x00C22A1C
+	.bss        start:0x00DA0954 end:0x00DA09F8
 
 Black/StoragePit.cpp:
 	.text       start:0x00732B60 end:0x00733A70

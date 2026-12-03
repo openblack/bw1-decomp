@@ -4,8 +4,8 @@
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>
 #include "PotInfo.h"
 #include "PhysicsObject.h"
-#include "WorshipSiteInfo.h"
 #include "Game3DObject.h"
+#include "WorshipSiteInfo.h"
 #include "Rand.h"
 #include "Town.h"
 #include "GameTimeConstants.h"
