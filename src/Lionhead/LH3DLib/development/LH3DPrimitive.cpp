@@ -780,7 +780,7 @@ void LH3DPrimitive::DrawLit()
 			sun.z = LH3DTech::g_sun_light_clipping.z;
 			LHPoint lightDirection;
 			TransformPointBy(&lightDirection, sun, &inverse);
-			float invNorm = InverseSquareRoot(lightDirection.GetNorm());
+			float invNorm = InverseSquareRoot(lightDirection.GetSquareNorm());
 			float x = lightDirection.x * invNorm;
 			float y = lightDirection.y * invNorm;
 			float z = lightDirection.z * invNorm;
@@ -911,7 +911,7 @@ void LH3DPrimitive::DrawComplex()
 		           inverse.m[7] * LH3DTech::GetSun().z + inverse.m[10]);
 		light.z = (inverse.m[2] * LH3DTech::GetSun().x + inverse.m[5] * LH3DTech::GetSun().y +
 		           inverse.m[8] * LH3DTech::GetSun().z + inverse.m[11]);
-		light *= InverseSquareRoot(light.GetNorm());
+		light *= InverseSquareRoot(light.GetSquareNorm());
 		LH3DTech::g_local_to_clipping.Set(LH3DTech::g_world_to_clipping);
 		LH3DTech::g_local_to_clipping.PreMultiply(*matrix);
 		for (int j = start; j < start + group->vertex_count; point++, vertex++, j++)
@@ -1155,7 +1155,7 @@ void LH3DPrimitive::DrawComplexFroz()
 			LHPoint pc = *(LHPoint*)&point[c];
 			LHPoint normal;
 			normal.CrossProduct(pa - pb, pb - pc);
-			float norm = normal.GetNorm();
+			float norm = normal.GetSquareNorm();
 			normal *= InverseSquareRoot(norm);
 			float u = (normal.x * axisX.x + normal.y * axisX.y + normal.z * axisX.z + 1.0f) * LH3D_ENV_MAP_UV_SCALE;
 			float v = (normal.x * axisY.x + normal.y * axisY.y + normal.z * axisY.z + 1.0f) * LH3D_ENV_MAP_UV_SCALE;
@@ -1205,7 +1205,7 @@ void LH3DPrimitive::DrawComplexEnvMapMT()
 		           inverse.m[7] * LH3DTech::GetSun().z + inverse.m[10]);
 		light.z = (inverse.m[2] * LH3DTech::GetSun().x + inverse.m[5] * LH3DTech::GetSun().y +
 		           inverse.m[8] * LH3DTech::GetSun().z + inverse.m[11]);
-		light *= InverseSquareRoot(light.GetNorm());
+		light *= InverseSquareRoot(light.GetSquareNorm());
 		LH3DTech::g_local_to_clipping.Set(LH3DTech::g_world_to_clipping);
 		LH3DTech::g_local_to_clipping.PreMultiply(*matrix);
 		LHMatrix envMatrix = LH3DTech::g_world_to_camera;
@@ -1333,7 +1333,7 @@ void LH3DPrimitive::DrawComplexEnvMapST()
 		           inverse.m[7] * LH3DTech::GetSun().z + inverse.m[10]);
 		light.z = (inverse.m[2] * LH3DTech::GetSun().x + inverse.m[5] * LH3DTech::GetSun().y +
 		           inverse.m[8] * LH3DTech::GetSun().z + inverse.m[11]);
-		light *= InverseSquareRoot(light.GetNorm());
+		light *= InverseSquareRoot(light.GetSquareNorm());
 		LH3DTech::g_local_to_clipping.Set(LH3DTech::g_world_to_clipping);
 		LH3DTech::g_local_to_clipping.PreMultiply(*matrix);
 		LHMatrix envMatrix = LH3DTech::g_world_to_camera;
@@ -1445,7 +1445,7 @@ void LH3DPrimitive::DrawComplexRefMapMT()
 		           inverse.m[7] * LH3DTech::GetSun().z + inverse.m[10]);
 		light.z = (inverse.m[2] * LH3DTech::GetSun().x + inverse.m[5] * LH3DTech::GetSun().y +
 		           inverse.m[8] * LH3DTech::GetSun().z + inverse.m[11]);
-		light *= InverseSquareRoot(light.GetNorm());
+		light *= InverseSquareRoot(light.GetSquareNorm());
 		LH3DTech::g_local_to_clipping.Set(LH3DTech::g_world_to_clipping);
 		LH3DTech::g_local_to_clipping.PreMultiply(*matrix);
 		LHMatrix envMatrix = LH3DTech::g_world_to_camera;
@@ -2002,7 +2002,7 @@ void LH3DPrimitive::DrawFroz()
 			LHPoint pc = *(LHPoint*)&point[c];
 			LHPoint normal;
 			normal.CrossProduct(pa - pb, pb - pc);
-			float norm = normal.GetNorm();
+			float norm = normal.GetSquareNorm();
 			normal *= InverseSquareRoot(norm);
 			float u = (normal.x * axisX.x + normal.y * axisX.y + normal.z * axisX.z + 1.0f) * LH3D_ENV_MAP_UV_SCALE;
 			float v = (normal.x * axisY.x + normal.y * axisY.y + normal.z * axisY.z + 1.0f) * LH3D_ENV_MAP_UV_SCALE;
@@ -3311,7 +3311,7 @@ void LH3DPrimitive::DrawEnvMapMT()
 			inverse.SetInverse(*matrix);
 			const LHPoint& sun = LH3DTech::GetSun();
 			LHPoint        light = inverse * sun;
-			light *= InverseSquareRoot(light.GetNorm());
+			light *= InverseSquareRoot(light.GetSquareNorm());
 			LH3DTech::g_local_to_clipping.Set(LH3DTech::g_world_to_clipping);
 			LH3DTech::g_local_to_clipping.PreMultiply(*matrix);
 			LHMatrix envMatrix = LH3DTech::g_world_to_camera;
@@ -3516,7 +3516,7 @@ void LH3DPrimitive::DrawEnvMapST()
 			const LHPoint& sun = LH3DTech::GetSun();
 			LHPoint        light;
 			inverse.TransformPoint(light, sun);
-			light *= InverseSquareRoot(light.GetNorm());
+			light *= InverseSquareRoot(light.GetSquareNorm());
 			LH3DTech::g_local_to_clipping.Set(LH3DTech::g_world_to_clipping);
 			LH3DTech::g_local_to_clipping.PreMultiply(*matrix);
 			LHMatrix envMatrix = LH3DTech::g_world_to_camera;
@@ -3657,7 +3657,7 @@ void LH3DPrimitive::DrawRefMapMT()
 			point->uv.x = vertex->uv.x;
 			point->uv.y = vertex->uv.y;
 			LHPoint reflection = eye - vertex->position;
-			reflection *= InverseSquareRoot(reflection.GetNorm());
+			reflection *= InverseSquareRoot(reflection.GetSquareNorm());
 			reflection += (vertex->normal * vertex->normal.DotProduct(reflection) - reflection) * 2.0f;
 			float v = 0.5f - (float)asin(reflection.y) * (1.0f / PI_F);
 			float u = (float)atan2(reflection.z, reflection.x) * (1.0f / TWO_PI) + 0.5f;
@@ -3711,7 +3711,7 @@ void LH3DPrimitive::DrawRefMapMT()
 			           inverse.m[7] * LH3DTech::GetSun().z + inverse.m[10]);
 			light.z = (inverse.m[2] * LH3DTech::GetSun().x + inverse.m[5] * LH3DTech::GetSun().y +
 			           inverse.m[8] * LH3DTech::GetSun().z + inverse.m[11]);
-			light *= InverseSquareRoot(light.GetNorm());
+			light *= InverseSquareRoot(light.GetSquareNorm());
 			LH3DTech::g_local_to_clipping.Set(LH3DTech::g_world_to_clipping);
 			LH3DTech::g_local_to_clipping.PreMultiply(*matrix);
 			LHMatrix envMatrix = LH3DTech::g_world_to_camera;
@@ -3859,7 +3859,7 @@ void LH3DPrimitive::UpdatePreComputeLight(LHMatrix* matrix)
 {
 	LH3DTech::g_world_to_local.SetInverse(*matrix);
 	LH3DTech::g_world_to_local.TransformPoint(g_vect_light, LH3DTech::GetSun());
-	g_vect_light *= InverseSquareRoot(g_vect_light.GetNorm());
+	g_vect_light *= InverseSquareRoot(g_vect_light.GetSquareNorm());
 }
 
 bool32_t LH3DPrimitive::CheckTriangleCollide()
@@ -5972,7 +5972,7 @@ void LH3DPrimitive::DrawLitUnclipped()
 			inverse.SetInverse(*matrix);
 			LHPoint sun = LH3DTech::g_sun_light_clipping;
 			LHPoint lightDirection = inverse * sun;
-			lightDirection *= InverseSquareRoot(lightDirection.GetNorm());
+			lightDirection *= InverseSquareRoot(lightDirection.GetSquareNorm());
 			for (i = start; i < start + group->vertex_count; ++point, ++vertex, ++i)
 			{
 				TransformToClipping(point, vertex->position, matrix);

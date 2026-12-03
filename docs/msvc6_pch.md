@@ -218,15 +218,25 @@ the offsets of what follows them (§1).
   versions: 11264 statements in all, with `LH3DMapCoords`'s default constructor
   (`LH3DMapCoordsInline.h`) held back between them. `Camera` emits it after `??_GGCamera` and
   before `CantExitCurrentMode`, as the image has it, only with the right number of statements
-  ahead of it: in 1.20 and 1.30, 1392 and 1400 work and the 1384 used before #878 no longer does (1392
-  used); 2448 in 1.10 and 2504 in Creature Isle since the game includes LH3DLib's `LHMatrix.h`
-  (2464 and 2520 before), where `Camera.cpp` also includes `HelpSystem.h` (without it the constructor comes out
-  after `GCamera::Save`). The rest follows it, so that nothing else moves. `LH3DObject::SetPosition` and
+  ahead of it: 1473 in 1.20 and 1.30, 2488 in 1.10 and 2560 in Creature Isle since the game and LH3DLib
+  share one `LHMatrix.h` and one `LHPoint.h` (1497, 2496 and 2568 before), where `Camera.cpp` also includes
+  `HelpSystem.h` (without it the constructor comes out after `GCamera::Save`). The rest follows it, so that
+  nothing else moves. `LH3DObject::SetPosition` and
   `Point2D::Point2D` follow both functions (`AnimatedStatic`).
 - `BLACK_PCH_PADDING`: the split above and the out-of-class constructor add 5 declarations ahead of
   every unit's own code (3 and 2), which moves c2's symbol-number tie-breaks
-  (`msvc6_symbol_numbering.md`). 50 enumerators after the split in 1.10 to Creature Isle, and an
-  empty enum after 1.00's stand-ins, put every affected function back.
+  (`msvc6_symbol_numbering.md`), and so do `LHPoint::GetSquareNorm` and the two-argument
+  `LHMatrix::TransformPoint`. 37 enumerators after the split in 1.20 and 1.30 (33 to 43 work;
+  `WorshipSite::SaveObject` sets the lower end, `Object::SetUpPhysObAsATree` the upper), 10 in 1.10, 8 in
+  Creature Isle, and 35 after 1.00's stand-ins put the affected functions back, with `LHNetBase`'s statics declared
+  with its static `UpdateUserData`, after `Shutdown` (`GSLobbyBox::StartSession`; under the CI build,
+  whose window sits lower, only this place and the next keep it in 1.30 and Creature Isle together), `LH3DMesh::IsBoned` declared (`LH3DAnim::CreateCachedFile`
+  in Creature Isle).
+- `BalanceCodeBeforeTreeInfo` in `Balance.cpp`: 85 statements ahead of `TreeInfo.h`, so that the unit's
+  `GTreeInfo::Load` comes between the PCH's `GObjectInfo::Load` and `GObjectInfo::LoadBinary`, and its
+  `GTreeInfo::LoadBinary` after them. 81 to 89 work in 1.20 and 1.30, where the two-argument
+  `LHMatrix::TransformPoint` moved the PCH's functions past the 69 used before; 1.10 and Creature Isle
+  keep the order with any of them.
 
 Both windows move when inline code is added to the headers: to the PCH's, or to those `Abode.cpp`
 includes ahead of `AbodeInfo.h` (the first window) or at all (the second). `Camera`'s moves with the

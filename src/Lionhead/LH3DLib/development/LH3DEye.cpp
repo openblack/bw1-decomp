@@ -122,7 +122,7 @@ void LH3DEye::Draw()
 	}
 
 	LHPoint sun(DEFAULT_SUN);
-	sun *= InverseSquareRoot(sun.GetNorm());
+	sun *= InverseSquareRoot(sun.GetSquareNorm());
 
 	float c = cos(HALF_PI_F);
 	float s = sin(HALF_PI_F);
@@ -153,7 +153,7 @@ void LH3DEye::Draw()
 	LHPoint normal(direction.x * matrix._11 + direction.y * matrix._21 + direction.z * matrix._31,
 	               direction.x * matrix._12 + direction.y * matrix._22 + direction.z * matrix._32,
 	               direction.x * matrix._13 + direction.y * matrix._23 + direction.z * matrix._33);
-	normal *= InverseSquareRoot(normal.GetNorm());
+	normal *= InverseSquareRoot(normal.GetSquareNorm());
 	int           intensity = (int)((normal * sun) * LH3D_EYE_LIGHT_SCALE);
 	unsigned long color = ScaleColor(Object->color, GetLightLevel(intensity));
 	Parts[4]->specular = Parts[3]->specular = Parts[2]->specular = Parts[1]->specular = Parts[0]->specular =
@@ -177,7 +177,7 @@ void LH3DEye::Draw()
 	normal.Set(direction.x * secondMatrix->_11 + direction.y * secondMatrix->_21 + direction.z * secondMatrix->_31,
 	           direction.x * secondMatrix->_12 + direction.y * secondMatrix->_22 + direction.z * secondMatrix->_32,
 	           direction.x * secondMatrix->_13 + direction.y * secondMatrix->_23 + direction.z * secondMatrix->_33);
-	normal *= InverseSquareRoot(normal.GetNorm());
+	normal *= InverseSquareRoot(normal.GetSquareNorm());
 	intensity = (int)((normal * sun) * LH3D_EYE_LIGHT_SCALE);
 	color = ScaleColor(Object->color, GetLightLevel(intensity));
 	Parts[4]->matrix = *secondMatrix;

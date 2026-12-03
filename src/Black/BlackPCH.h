@@ -111,9 +111,6 @@ inline void BlackPCHCodeAfterObject(float* values)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	values[0] += values[1];
 #if defined(VERSION_BW1W110) || defined(VERSION_BW1WCI)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
@@ -147,12 +144,19 @@ inline void BlackPCHCodeAfterObject(float* values)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 #endif
+#if defined(VERSION_BW1W110) || defined(VERSION_BW1WCI)
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+#endif
 }
 
 #include <Lionhead/LH3DLib/development/LH3DMapCoordsInline.h>
 
 inline void BlackPCHCodeAfterLH3DMapCoords(float* values)
 {
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
@@ -338,15 +342,15 @@ enum BLACK_PCH_PADDING
 	BLACK_PCH_PADDING_5,
 	BLACK_PCH_PADDING_6,
 	BLACK_PCH_PADDING_7,
+#ifndef VERSION_BW1WCI
 	BLACK_PCH_PADDING_8,
 	BLACK_PCH_PADDING_9,
-	BLACK_PCH_PADDING_10,
-	BLACK_PCH_PADDING_11,
-#ifndef VERSION_BW1WCI
-	BLACK_PCH_PADDING_12,
-	BLACK_PCH_PADDING_13,
 #endif
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+	BLACK_PCH_PADDING_10,
+	BLACK_PCH_PADDING_11,
+	BLACK_PCH_PADDING_12,
+	BLACK_PCH_PADDING_13,
 	BLACK_PCH_PADDING_14,
 	BLACK_PCH_PADDING_15,
 	BLACK_PCH_PADDING_16,
@@ -370,24 +374,6 @@ enum BLACK_PCH_PADDING
 	BLACK_PCH_PADDING_34,
 	BLACK_PCH_PADDING_35,
 	BLACK_PCH_PADDING_36,
-	BLACK_PCH_PADDING_37,
-	BLACK_PCH_PADDING_38,
-	BLACK_PCH_PADDING_39,
-	BLACK_PCH_PADDING_40,
-	BLACK_PCH_PADDING_41,
-	BLACK_PCH_PADDING_42,
-	BLACK_PCH_PADDING_43,
-	BLACK_PCH_PADDING_44,
-	BLACK_PCH_PADDING_45,
-	BLACK_PCH_PADDING_46,
-	BLACK_PCH_PADDING_47,
-	BLACK_PCH_PADDING_48,
-	BLACK_PCH_PADDING_49,
-	BLACK_PCH_PADDING_50,
-	BLACK_PCH_PADDING_51,
-	BLACK_PCH_PADDING_52,
-	BLACK_PCH_PADDING_53,
-	BLACK_PCH_PADDING_54,
 #endif
 };
 #else
@@ -438,6 +424,7 @@ enum BLACK_PCH_PADDING
 	BLACK_PCH_PADDING_31,
 	BLACK_PCH_PADDING_32,
 	BLACK_PCH_PADDING_33,
+	BLACK_PCH_PADDING_34,
 };
 #endif
 

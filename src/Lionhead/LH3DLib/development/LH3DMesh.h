@@ -206,6 +206,8 @@ struct LH3DMesh
 	// BW1W120 00807e10 BW1M119 null
 	static void SavePacks(const char* filename, void* textures, long textures_size, void* meshes, long meshes_size);
 #endif
+	// BW1W120 null BW1M119 01098e40 (LHCombined Release)
+	bool32_t IsBoned() const;
 	// BW1W120 00807e40 BW1M119 01068f70 (LHCombined Release)
 	static bool32_t Open();
 	// BW1W120 00807e80 BW1M119 01068e60 (LHCombined Release)

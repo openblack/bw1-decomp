@@ -191,9 +191,11 @@ struct LHPoint
 	// BW1W120 inlined BW1M119 inlined
 	float DotProductInline(const LHPoint& other) const { return z * other.z + y * other.y + x * other.x; }
 	// BW1W120 inlined BW1M119 inlined
-	float GetNormSq() const { return sqrt(DotProductInline(*this)); }
+	float GetNormSq() const { return sqrt(GetNorm()); }
 	// BW1W120 inlined BW1M119 inlined
-	float GetNorm() const { return (z) * (z) + (y) * (y) + (x) * (x); }
+	float GetNorm() const { return DotProductInline(*this); }
+	// BW1W120 inlined BW1M119 inlined
+	float GetSquareNorm() const { return (z) * (z) + (y) * (y) + (x) * (x); }
 	// BW1W120 004a1ba0 BW1M119 01005cc0
 	float GetNorme() const
 	{
@@ -203,11 +205,11 @@ struct LHPoint
 		return sqrt(px * px + py * py + pz * pz);
 	}
 	// BW1W120 00677d40 BW1M119 0101fdf0
-	void Set(float _x, float _y, float _z)
+	void Set(float x, float y, float z)
 	{
-		x = _x;
-		y = _y;
-		z = _z;
+		this->x = x;
+		this->y = y;
+		this->z = z;
 	}
 	// BW1W120 inlined BW1M119 01032ed0
 	void Set(const LHPoint& other)
