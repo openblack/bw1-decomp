@@ -1820,9 +1820,12 @@ static_assert(sizeof(GScript) == 0xbc, "Data type is of wrong size");
 
 #define SCRIPT_OPPOSING_CREATURE_TYPES 3
 
-#ifdef VERSION_BW1W100
+#if defined(VERSION_BW1W100)
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) - 7)
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 90)
 #endif
 
 class GScriptOpposingCreature : public GBaseInfo

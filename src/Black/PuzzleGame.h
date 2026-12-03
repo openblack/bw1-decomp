@@ -9,6 +9,7 @@
 #include <chlasm/ScriptEnums.h> /* For enum SCRIPT_PUZZLE_GAME_TYPE */
 #include <re_common.h>          /* For bool32_t */
 
+#include <Lionhead/LH3DLib/development/Fish.h>          /* For class FishRush */
 #include <Lionhead/LH3DLib/development/LH3DMapCoords.h> /* For struct LH3DMapCoords */
 #include <Lionhead/LHLib/ver5.0/LHListHead.h>           /* For struct LHListHead */
 #include <Lionhead/LHLib/ver5.0/LHListNode.h>           /* For struct LHListNode */
@@ -30,6 +31,19 @@
 
 #define HANOI_STABLE_TICKS              5
 #define PUZZLE_TOTEM_DEFAULT_MAX_HEIGHT 100
+#define PUZZLE_TOTEM_GOAL_HEIGHT        4
+#define PUZZLE_TOTEM_COUNT              6
+#define PUZZLE_HANOI_PEG_COUNT          3
+#define PUZZLE_HANOI_BLOCK_COUNT        4
+#define PUZZLE_TREE_GRID_SIZE           3
+#define PUZZLE_FENCE_GRID_SIZE          9
+#define PUZZLE_LION_SHEEP_ARMY_SIZE     8
+#define PUZZLE_TILT_TOTEM_COUNT         5
+#define PUZZLE_IMMERSION_SLOT_COUNT     0x12
+#define PUZZLE_IMMERSION2_SLOT_COUNT    0x14
+#define PUZZLE_IMMERSION2_ITEM_COUNT    8
+#define PUZZLE_WAY_GOOD                 1
+#define PUZZLE_WAY_EVIL                 2
 
 // Forward Declares
 
@@ -38,19 +52,28 @@ class Base;
 struct ControlHandUpdateInfo;
 class Creature;
 class GInterfaceStatus;
+class GParticleContainer;
 class GPlayer;
+class GStreetLantern;
 class GameOSFile;
 class GameThing;
+class HanoiBlock;
 class LHOSFile;
 class Living;
 struct MapCoords;
+class Mist;
+class MobileStatic;
 class MultiMapFixed;
 class Object;
 class PaintBrush;
 struct PhysOb;
 class PhysicsObject;
 class PlannedMultiMapFixed;
+class PuzzleLion;
+class PuzzleSheep;
+class PuzzleTotem;
 struct RPHolder;
+class Tree;
 
 class PuzzleGame : public GameThingWithPos
 {
@@ -60,15 +83,56 @@ public:
 	// BW1W120 006d6680 BW1M119 011366f0
 	static PuzzleGame* Create(const MapCoords& coords, SCRIPT_PUZZLE_GAME_TYPE type, uint16_t y_angle, float scale);
 
-	uint32_t                field_0x28;
-	LHListNode<PuzzleGame>  next;
-	uint32_t                field_0x30;
-	LHListHead<PaintBrush>  PaintBrushes;
-	uint8_t                 field_0x3c[0xc];
-	SCRIPT_PUZZLE_GAME_TYPE GameType;
-	uint8_t                 field_0x4c[0x3c0];
-	int32_t                 HanoiStableCount;
-	uint8_t                 field_0x410[0x178];
+	uint32_t                  field_0x28;
+	LHListNode<PuzzleGame>    next;
+	GParticleContainer*       SpotVisual;
+	LHListHead<PaintBrush>    PaintBrushes;
+	bool32_t                  Complete;
+	uint16_t                  Heading;
+	uint16_t                  GoalHeading;
+	uint16_t                  WalkState;
+	uint16_t                  GoalWalkState;
+	SCRIPT_PUZZLE_GAME_TYPE   GameType;
+	int8_t                    TreeStates[PUZZLE_TREE_GRID_SIZE][PUZZLE_TREE_GRID_SIZE];
+	Tree*                     Trees[PUZZLE_TREE_GRID_SIZE][PUZZLE_TREE_GRID_SIZE];
+	Mist*                     Mists[PUZZLE_TREE_GRID_SIZE][PUZZLE_TREE_GRID_SIZE];
+	Animal*                   Animals[PUZZLE_TREE_GRID_SIZE][PUZZLE_TREE_GRID_SIZE];
+	Tree*                     CornerTrees[4];
+	GStreetLantern*           SideLanterns[4];
+	GParticleContainer*       SpotVisuals[PUZZLE_TOTEM_COUNT];
+	MobileStatic*             VerticalFences[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE];
+	MobileStatic*             HorizontalFences[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE];
+	MobileObject*             Altar;
+	float                     Scale;
+	uint16_t                  YAngle;
+	int32_t                   ScaledCos;
+	int32_t                   ScaledSin;
+	PuzzleTotem*              Totems[PUZZLE_TOTEM_COUNT];
+	HanoiBlock*               Pegs[PUZZLE_HANOI_PEG_COUNT];
+	HanoiBlock*               Blocks[PUZZLE_HANOI_BLOCK_COUNT];
+	int32_t                   TotemHeights[PUZZLE_TOTEM_COUNT];
+	int32_t                   CellX;
+	int32_t                   CellY;
+	int32_t                   TiltCellX;
+	int32_t                   TiltCellY;
+	Living*                   Walker;
+	GameThingWithPos*         TiltGoal;
+	GameThingWithPos*         Goal;
+	FishRush*                 FishRush1;
+	FishRush*                 FishRush2;
+	FishRush::Challenge*      FishChallenge;
+	int32_t                   HanoiStableCount;
+	PuzzleLion*               Lions[PUZZLE_LION_SHEEP_ARMY_SIZE];
+	PuzzleSheep*              Sheep[PUZZLE_LION_SHEEP_ARMY_SIZE];
+	int32_t                   LionArmyPosition[PUZZLE_LION_SHEEP_ARMY_SIZE];
+	int32_t                   SheepArmyPosition[PUZZLE_LION_SHEEP_ARMY_SIZE];
+	int32_t                   Way;
+	PileFood*                 Immersion2Slots[PUZZLE_IMMERSION2_SLOT_COUNT];
+	uint32_t                  ImmersionSlots[PUZZLE_IMMERSION_SLOT_COUNT];
+	int32_t                   Immersion2Values[PUZZLE_IMMERSION2_SLOT_COUNT];
+	SCRIPT_PUZZLE_GAME_STATUS ImmersionStatus;
+	uint32_t                  field_0x580;
+	bool32_t                  GameBegun;
 
 	// Override methods
 
@@ -88,7 +152,11 @@ public:
 	virtual const char* GetText() { return "PuzzleGame"; }
 	// BW1W120 00561b40 BW1M119 0113c560
 	virtual bool32_t IsPuzzleGame() { return true; }
+	// BW1W120 006d6cb0 BW1M119 01135ab0
+	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
 
+	// BW1W120 006d61d0 BW1M119 01136800
+	PuzzleGame(const MapCoords& coords, SCRIPT_PUZZLE_GAME_TYPE type, uint16_t y_angle, float scale);
 	// BW1W120 inlined BW1M119 inlined
 	PuzzleGame() { HanoiStableCount = HANOI_STABLE_TICKS; }
 
@@ -104,7 +172,31 @@ public:
 	uint32_t GetPuzzleGameStatus();
 	// BW1W120 006db160 BW1M119 0112d790
 	void ResetToStartConfig();
+	// BW1W120 006d9290 BW1M119 01131640
+	MapCoords GetPosForObject(int x, int y);
+	// BW1W120 006d94a0 BW1M119 01130f60
+	void InitTrees();
+	// BW1W120 006da350 BW1M119 0112f920
+	void InitTotem();
+	// BW1W120 006dad50 BW1M119 0112e210
+	void InitTheseus();
+	// BW1W120 006db520 BW1M119 inlined
+	int GetGridSize();
+	// BW1W120 006db570 BW1M119 0112d400
+	void InitHanoi();
+	// BW1W120 006dba80 BW1M119 0112cc70
+	void InitLionSheep();
+	// BW1W120 006dbdd0 BW1M119 0112c6d0
+	void InitImmersionOther();
+	// BW1W120 006dc270 BW1M119 0112bd90
+	void InitImmersion();
+	// BW1W120 006dd7d0 BW1M119 01128ba0
+	void InitChess();
 };
+
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+static_assert(sizeof(PuzzleGame) == 0x588, "Data type is of wrong size");
+#endif
 
 class ChessGamePuzzle : public GameThingWithPos
 {

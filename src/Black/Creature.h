@@ -101,21 +101,34 @@
 #define CREATURE_RESTORE_HEALTH_AMOUNT                    0.5f
 #define CREATURE_TIREDNESS_DIVISOR                        1.3f
 #define CREATURE_ERROR_ANGLE_SCALE                        (-56.0f)
+#define CREATURE_MAX_SPELL_EXHAUSTION                     0.85f
+#define CREATURE_MAX_SPELL_ENERGY_DIFF                    0.7f
+#define CREATURE_MAGIC_ACTION_LEARNT_KNOWLEDGE            0.999f
+#define CREATURE_CAST_FROM_ABOVE_MIN_HEIGHT               10.0f
+#define CREATURE_CAST_FROM_ABOVE_TARGET_HEIGHT_SCALE      1.3f
+#define CREATURE_MAGIC_BEAM_CREATURE_SCALE_FACTOR         0.5f
+#define CREATURE_FIGHT_MIN_HEIGHT_RATIO                   0.5f
+#define CREATURE_FIGHT_MAX_HEIGHT_RATIO                   2.0f
 
-enum CREATURE_HEIGHT
+enum CREATURE_RESPONSE
 {
-	CREATURE_HEIGHT_VERY_SMALL,
-	CREATURE_HEIGHT_SMALL,
-	CREATURE_HEIGHT_MEDIUM,
-	CREATURE_HEIGHT_BIG,
-	CREATURE_HEIGHT_LAST
+	CREATURE_RESPONSE_ACCEPT,
+	CREATURE_RESPONSE_REFUSE,
+	CREATURE_RESPONSE_ALREADY_PARTNER,
+	CREATURE_RESPONSE_UNDECIDED
 };
 
 enum CREATURE_PHYSICAL_PROBLEM
 {
-	CREATURE_PHYSICAL_PROBLEM_NO_ENERGY = 1,
-	CREATURE_PHYSICAL_PROBLEM_NO_LIFE = 3,
-	CREATURE_PHYSICAL_PROBLEM_EXHAUSTED = 5,
+	CREATURE_PHYSICAL_PROBLEM_LOW_ENERGY,
+	CREATURE_PHYSICAL_PROBLEM_NO_ENERGY,
+	CREATURE_PHYSICAL_PROBLEM_LOW_LIFE,
+	CREATURE_PHYSICAL_PROBLEM_NO_LIFE,
+	CREATURE_PHYSICAL_PROBLEM_TIRED,
+	CREATURE_PHYSICAL_PROBLEM_EXHAUSTED,
+	CREATURE_PHYSICAL_PROBLEM_THIRSTY,
+	CREATURE_PHYSICAL_PROBLEM_DEHYDRATED,
+	CREATURE_PHYSICAL_PROBLEM_LAST
 };
 
 enum CREATURE_HAND_INTERACT_STATE
@@ -146,6 +159,7 @@ class CreatureMental;
 class CreaturePhysical;
 class CreaturePlan;
 struct CreatureReceiveSpell;
+class SpellCreature;
 class CreatureSpeechItem;
 class Dance;
 struct EffectNumbers;
@@ -303,8 +317,8 @@ public:
 	CreatureHelpStack     HelpStack;
 	CreatureReceiveSpell* ReceiveSpell;
 #ifdef VERSION_BW1WCI
-	uint32_t ci_field_0x374;
-	uint32_t ci_field_0x378;
+	bool32_t AntiSpellActive;
+	bool32_t FastActive;
 #endif
 	float                        MaxBigSize;
 	float                        MaxSmallSize;
@@ -345,9 +359,9 @@ public:
 	bool32_t                Invisible;
 	GPlayer*                owner;
 	Dance*                  dance;
-	GameThing*              field_0x1078;
-	GParticleContainer*     ParticleContainer0x107c;
-	GParticleContainer*     ParticleContainer0x1080;
+	Spell*                  ActiveSpell;
+	GParticleContainer*     LeftHandMagicBeam;
+	GParticleContainer*     RightHandMagicBeam;
 	GameThing*              SpotVisual;
 	GParticleContainer*     SwapMindEffect;
 	uint32_t                field_0x108c;
@@ -371,8 +385,8 @@ public:
 	GameThingWithPos*       InteractingObject;
 	int                     StolenPowerUps[POWER_UP_TYPE_LAST + 1];
 	uint32_t                TurnsBeforeConsideringDecision;
-	uint32_t                field_0x10ec;
-	uint32_t                field_0x10f0;
+	Town*                   LastTownSeen;
+	Citadel*                LastCitadelSeen;
 	bool32_t                RespondingToEmergency;
 	Town*                   LastTownImpressed;
 	uint32_t                LastImpressiveDanceTurn;
@@ -406,11 +420,11 @@ public:
 	float                             NumTimesPerformedAction[SCRIPT_PERFORMED_ACTION_LAST];
 	Object*                           LastDroppedObject;
 	MapCoords                         DestPosBeforeTeleport;
-	LHPoint                           field_0x11d8;
-	GParticleContainer*               ParticleContainer0x11e4;
-	GameThing*                        field_0x11e8;
+	LHPoint                           LastCreatureTargetPos;
+	GParticleContainer*               LastCreatureTargetVisual;
+	Object*                           LastCreatureTargetObject;
 	BookmarkGraphic*                  bookmark_graphic;
-	uint8_t                           field_0x11f0;
+	bool                              LastCreatureTargetActive;
 	uint8_t                           field_0x11f1;
 	uint8_t                           field_0x11f2;
 	uint8_t                           field_0x11f3;
@@ -473,10 +487,10 @@ public:
 	virtual bool32_t IsCreatureNotTooNear(Creature* creature);
 	// BW1W120 0047b1f0 BW1M119 011dc080
 	virtual float GetMaxAlignmentChangePerGameTurn();
-	// BW1W120 004f8350 BW1M119 inlined
-	virtual float MaintainSpell(uint32_t param_1, float param_2);
+	// BW1W120 004f8350 BW1M119 0128f220
+	virtual float MaintainSpell(Spell* spell, float amount);
 	// BW1W120 004f8750 BW1M119 0128ed90
-	virtual void UpdateSpellInfo(Spell* param_1, PSysProcessInfo* param_2);
+	virtual void UpdateSpellInfo(Spell* spell, PSysProcessInfo* info);
 	// BW1W120 004792c0 BW1M119 011dfcf0
 	virtual float GetRadius();
 	// BW1W120 00477f40 BW1M119 011e1780
@@ -514,7 +528,7 @@ public:
 	// BW1W120 0047de80 BW1M119 011d6060
 	virtual void SetHeight(float height);
 	// BW1W120 004f8b30 BW1M119 0128e680
-	virtual void GetPSysBeamTargetPos(LHPoint* param_1);
+	virtual void GetPSysBeamTargetPos(LHPoint* pos);
 	// BW1W120 00477ac0 BW1M119 011e21c0
 	virtual void GetMovementDirection(LHPoint* direction);
 	// BW1W120 00479e40 BW1M119 011de230
@@ -565,6 +579,10 @@ public:
 	virtual bool32_t IsCreatureNotAvailableForJointActivity(Creature* param_1);
 	// BW1W120 004e45e0 BW1M119 015ecd00
 	virtual bool32_t IsCreatureWhoSeemsFriendly(Creature* param_1);
+#ifdef VERSION_BW1WCI
+	// BW1WCI 004f4910 BW1MCI119 01622ee0
+	virtual bool32_t IsCreatureICanCurrentlyBeFriendlyTo(Creature* creature);
+#endif
 	// BW1W120 00473f80 BW1M119 011ea420
 	virtual uint32_t GetCreatureMimicType();
 	// BW1W120 004d1b30 BW1M119 01247960
@@ -616,7 +634,7 @@ public:
 	// BW1W120 0047cd60 BW1M119 011d8180
 	virtual float GetWeight();
 	// BW1W120 004f8a10 BW1M119 0128e920
-	virtual bool32_t CanBeSuckedIntoVortex(LandscapeVortex* param_1);
+	virtual bool32_t CanBeSuckedIntoVortex(LandscapeVortex* vortex);
 	// BW1W120 00476e10 BW1M119 011e3ad0
 	virtual bool32_t ValidForLockedSelectProcess(GInterfaceStatus* status);
 	// BW1W120 00476e70 BW1M119 011e3a30
@@ -875,6 +893,28 @@ public:
 	void Initialise(const MapCoords& coords, const CreatureInfo* info, GPlayer* player);
 	// BW1W120 004cb3c0 BW1M119 012431a0
 	void GiveCreatureInitialLessons();
+	// BW1W120 004cb410 BW1M119 01242da0
+	void GiveCreatureInitialLessonAboutVillagersBeingNiceToEat();
+	// BW1W120 004cbc20 BW1M119 012420b0
+	void TestInitialLessons1();
+	// BW1W120 004cc990 BW1M119 012413c0
+	void TestInitialLessons2();
+	// BW1W120 004cd800 BW1M119 01240710
+	void TestInitialLessons3();
+	// BW1W120 004ce190 BW1M119 012406d0
+	void TestInitialLessons4();
+	// BW1W120 004ce1a0 BW1M119 01240690
+	void TestInitialLessons5();
+	// BW1W120 004ce1b0 BW1M119 01240650
+	void TestInitialLessons6();
+	// BW1W120 004ce1c0 BW1M119 01240610
+	void TestInitialLessons7();
+	// BW1W120 004ce1d0 BW1M119 012405d0
+	void TestInitialLessons8();
+	// BW1W120 004ce1e0 BW1M119 01240590
+	void TestInitialLessons9();
+	// BW1W120 004ce1f0 BW1M119 01240550
+	void TestInitialLessons10();
 	// BW1W120 00477210 BW1M119 011e3040
 	void Update3DCreatureFromAttributes();
 	// BW1W120 0047d2f0 BW1M119 011d7820
@@ -1080,9 +1120,11 @@ public:
 	// BW1W120 004f4890 BW1M119 01285650
 	void LastCreatureTargetPosClear();
 	// BW1W120 004f7970 BW1M119 0128fd70
-	bool32_t CastSpellOnObject(MAGIC_TYPE type, Object* object, float radius, int flags);
+	bool32_t CastSpellOnObject(MAGIC_TYPE type, Object* object, float radius, bool32_t free_cast);
 	// BW1W120 004f7e20 BW1M119 0128f980
-	bool32_t CastSpellAtPos(MAGIC_TYPE type, const MapCoords& coords, float radius, int flags);
+	bool32_t CastSpellAtPos(MAGIC_TYPE type, const MapCoords& coords, float radius, bool32_t free_cast);
+	// BW1W120 004f81b0 BW1M119 0128f8c0
+	void DoPostSpellCastThings(Spell* spell, bool32_t free_cast);
 	// BW1W120 00476fa0 BW1M119 011e3550
 	void Faint();
 	// BW1W120 00477060 BW1M119 011e3500
@@ -1301,7 +1343,7 @@ public:
 	void GetRunAwayPoint(const LHPoint& from, LHPoint* point);
 	// BW1W120 004c9fe0 BW1M119 0123ea40
 	void SendCandidateHelpScript(CREATURE_HELP_TYPE type, unsigned long help, GameThingWithPos* thing,
-	                             const MapCoords* pos, int param_5);
+	                             const MapCoords* pos, int force);
 	// BW1W120 0049a7a0
 	bool32_t IsHomeUnderConstruction(CreaturePlan& plan, CREATURE_ACTION action);
 	// BW1W120 0049a7c0
@@ -1544,14 +1586,148 @@ public:
 	void ProcessSpells();
 	// BW1W120 004f48c0 BW1M119 01285280
 	void ProcessSpellsReceived();
+	// BW1W120 004f4dc0 BW1M119 012848d0
+	void TryReceiveSpell(CREATURE_RECEIVE_SPELL_TYPE type, SpellCreature* caster, float intensity);
+	// BW1W120 004f5430 BW1M119 01283c90
+	void ReceiveSpellStartFreeze();
+	// BW1W120 004f5470 BW1M119 01283b90
+	void ReceiveSpellTransitionFreeze();
+	// BW1W120 004f54e0 BW1M119 01283b40
+	void ReceiveSpellInitialiseFinishFreeze();
+	// BW1W120 004f54f0 BW1M119 01283ad0
+	void ReceiveSpellFinishFreeze();
+	// BW1W120 004f5520 BW1M119 01283a80
+	void ReceiveSpellStartSmall();
+	// BW1W120 004f5540 BW1M119 012839c0
+	void ReceiveSpellTransitionSmall();
+	// BW1W120 004f55a0 BW1M119 01283970
+	void ReceiveSpellInitialiseFinishSmall();
+	// BW1W120 004f55b0 BW1M119 01283920
+	void ReceiveSpellFinishSmall();
+	// BW1W120 004f55d0 BW1M119 012838d0
+	void ReceiveSpellStartBig();
+	// BW1W120 004f55f0 BW1M119 01283810
+	void ReceiveSpellTransitionBig();
+	// BW1W120 004f5650 BW1M119 012837c0
+	void ReceiveSpellInitialiseFinishBig();
+	// BW1W120 004f5660 BW1M119 01283770
+	void ReceiveSpellFinishBig();
+	// BW1W120 004f5680 BW1M119 01283720
+	void ReceiveSpellStartWeak();
+	// BW1W120 004f56a0 BW1M119 01283690
+	void ReceiveSpellTransitionWeak();
+	// BW1W120 004f56e0 BW1M119 01283640
+	void ReceiveSpellInitialiseFinishWeak();
+	// BW1W120 004f56f0 BW1M119 012835d0
+	void ReceiveSpellFinishWeak();
+	// BW1W120 004f5710 BW1M119 01283580
+	void ReceiveSpellStartStrong();
+	// BW1W120 004f5730 BW1M119 012834f0
+	void ReceiveSpellTransitionStrong();
+	// BW1W120 004f5770 BW1M119 012834a0
+	void ReceiveSpellInitialiseFinishStrong();
+	// BW1W120 004f5780 BW1M119 01283430
+	void ReceiveSpellFinishStrong();
+	// BW1W120 004f57a0 BW1M119 012833e0
+	void ReceiveSpellStartFat();
+	// BW1W120 004f57c0 BW1M119 01283350
+	void ReceiveSpellTransitionFat();
+	// BW1W120 004f57f0 BW1M119 01283300
+	void ReceiveSpellInitialiseFinishFat();
+	// BW1W120 004f5800 BW1M119 012832b0
+	void ReceiveSpellFinishFat();
+	// BW1W120 004f5820 BW1M119 01283260
+	void ReceiveSpellStartThin();
+	// BW1W120 004f5840 BW1M119 012831d0
+	void ReceiveSpellTransitionThin();
+	// BW1W120 004f5880 BW1M119 01283180
+	void ReceiveSpellInitialiseFinishThin();
+	// BW1W120 004f5890 BW1M119 01283130
+	void ReceiveSpellFinishThin();
+	// BW1W120 004f58b0 BW1M119 012830b0
+	void ReceiveSpellStartInvisible();
+	// BW1W120 004f58d0 BW1M119 01282fd0
+	void ReceiveSpellTransitionInvisible();
+	// BW1W120 004f5950 BW1M119 01282f80
+	void ReceiveSpellInitialiseFinishInvisible();
+	// BW1W120 004f5960 BW1M119 01282f00
+	void ReceiveSpellFinishInvisible();
+	// BW1W120 004f5980 BW1M119 01282de0
+	void ReceiveSpellStartNice();
+	// BW1W120 004f5a10 BW1M119 01282d50
+	void ReceiveSpellTransitionNice();
+	// BW1W120 004f5a50 BW1M119 01282ca0
+	void ReceiveSpellFinishNice();
+	// BW1W120 004f5aa0 BW1M119 01282b80
+	void ReceiveSpellStartNasty();
+	// BW1W120 004f5b30 BW1M119 01282af0
+	void ReceiveSpellTransitionNasty();
+	// BW1W120 004f5b70 BW1M119 01282a40
+	void ReceiveSpellFinishNasty();
+	// BW1W120 004f5bc0 BW1M119 01282990
+	void ReceiveSpellStartHungry();
+	// BW1W120 004f5c00 BW1M119 01282900
+	void ReceiveSpellFinishHungry();
+	// BW1W120 004f5c20 BW1M119 01282850
+	void ReceiveSpellStartFrightened();
+	// BW1W120 004f5c60 BW1M119 012827c0
+	void ReceiveSpellFinishFrightened();
+	// BW1W120 004f5c80 BW1M119 01282710
+	void ReceiveSpellStartTired();
+	// BW1W120 004f5cc0 BW1M119 01282680
+	void ReceiveSpellFinishTired();
+	// BW1W120 004f5ce0 BW1M119 012825e0
+	void ReceiveSpellStartIll();
+	// BW1W120 004f5d20 BW1M119 01282550
+	void ReceiveSpellFinishIll();
+	// BW1W120 004f5d40 BW1M119 012824a0
+	void ReceiveSpellStartThirsty();
+	// BW1W120 004f5d80 BW1M119 01282410
+	void ReceiveSpellFinishThirsty();
+	// BW1W120 004f5da0 BW1M119 01282350
+	void ReceiveSpellStartItchy();
+	// BW1W120 004f5df0 BW1M119 012822b0
+	void ReceiveSpellPerformItchy();
+	// BW1W120 004f5e30 BW1M119 01282220
+	void ReceiveSpellFinishItchy();
+#ifdef VERSION_BW1WCI
+	// BW1WCI 00507910 BW1MCI119 012a0de0
+	void ReceiveSpellStartAntiSpell();
+	// BW1WCI 00507960 BW1MCI119 012a0d70
+	void ReceiveSpellFinishAntiSpell();
+	// BW1WCI 00507980 BW1MCI119 012a0c40
+	void ReceiveSpellStartFast();
+	// BW1WCI 00507a20 BW1MCI119 012a0b40
+	void ReceiveSpellFinishFast();
+#endif
 	// BW1W120 004efce0 BW1M119 01279890
 	void ShrinkDownIfNearCitadel();
 	// BW1W120 004d0700 BW1M119 01249c50
 	void Look();
 	// BW1W120 004d03b0 BW1M119 01249e90
 	void LookAtMostInterestingObject();
+	// BW1W120 004d07a0 BW1M119 01249a40
+	void LookAtSquaresInSpiral(uint16_t cell_x, uint16_t cell_z, uint16_t range);
+	// BW1W120 004d0a20 BW1M119 012496a0
+	void LookAtObjectsOnMapcell(long cell_x, long cell_z);
+	// BW1W120 004d0cd0 BW1M119 01249160
+	bool32_t LookTowardsPos(LHPoint* pos, MapCoords* destination);
+	// BW1W120 004d0e70 BW1M119 01249030
+	bool32_t LookAtInterestingThingsEnRoute(MapCoords* destination);
+	// BW1W120 004d0f30 BW1M119 01248e50
+	bool32_t LookFromSideToSide(MapCoords* destination);
 	// BW1W120 004ca670 BW1M119 0123d7e0
 	void ProcessHelpStack();
+	// BW1W120 004ca240 BW1M119 0123e6f0
+	void RunHelpScript(CREATURE_HELP_TYPE type, unsigned long help, GameThingWithPos* thing, const MapCoords* pos);
+	// BW1W120 004ca260 BW1M119 0123e640
+	void CheatClearHelpTimeDisplayed();
+	// BW1W120 004ca290 BW1M119 0123e4f0
+	bool32_t HelpHasntBeenDisplayedRecently(CREATURE_HELP_TYPE type, unsigned long help);
+	// BW1W120 004ca340 BW1M119 0123df20
+	void AddToHelpStack(CREATURE_HELP_TYPE type, unsigned long help, GameThingWithPos* thing, const MapCoords* pos);
+	// BW1W120 004ca490 BW1M119 0123dbe0
+	void InvalidateHelpStackEntry(CREATURE_HELP_TYPE type, unsigned long help);
 	// BW1W120 004c9c90 BW1M119 0123fac0
 	void UpdateHelp();
 	// BW1W120 004feda0 BW1M119 01290c00
@@ -2056,8 +2232,8 @@ public:
 	// BW1W120 0047b1c0 BW1M119 011dc140
 	bool32_t IsFighting();
 #ifdef VERSION_BW1WCI
-	// BW1WCI 00487e00 BW1MCI119 null
-	bool32_t NeedsHelp();
+	// BW1WCI 00487e00 BW1MCI119 011ee400
+	bool32_t HasPhysicalProblem();
 #endif // VERSION_BW1WCI
 	// BW1W120 004d8bb0 BW1M119 01255f50
 	CreatureBelief* AddBeliefAboutAssociatedObject(CreatureBelief* belief);
@@ -2076,6 +2252,8 @@ public:
 	void LearnFromPlayerWatchingAndNotPunishing();
 	// BW1W120 004f8850 BW1M119 0128ecd0
 	void ForceActionCastSpellOnObject(MAGIC_TYPE magic_type, Object* object);
+	// BW1W120 004f88b0 BW1M119 0128ebd0
+	void CopyPlayerSpell(CreatureBelief* belief, long magic_type);
 	// BW1W120 004f2930 BW1M119 012817f0
 	bool32_t LearnActionFromReaction(CREATURE_ACTION_LEARNING_TYPE type, unsigned long action);
 	// BW1W120 004f30b0 BW1M119 01280120
@@ -2184,8 +2362,12 @@ public:
 	void SetInnateFriendlinessSource(float value);
 	// BW1W120 004deff0 BW1M119 01262f40
 	void SetInnateCommunicativenessSource(float value);
+	// BW1W120 004f6270 BW1M119 015df220
+	int RespondToGeneralRequest(Creature* requester);
 	// BW1W120 004f60b0 BW1M119 015df520
-	int DecideToRespondToCreature(CreatureBeliefAboutCreature* belief);
+	bool32_t DecideToRespondToCreature(CreatureBeliefAboutCreature* belief);
+	// BW1W120 004f60e0 BW1M119 015df2e0
+	bool32_t DecideToRespondToCreature(CreatureBeliefAboutCreature* belief, CreatureDesiresTried& desires_tried);
 	// BW1W120 004f62d0 BW1M119 015df120
 	int RespondToRequestToFight(Creature* requester);
 	// BW1W120 004f6340 BW1M119 015defd0
@@ -2243,6 +2425,22 @@ public:
 	uint32_t GetCurrentFightAction();
 	// BW1W120 004f78c0 BW1M119 0128e310
 	static float SigmoidThreshold(float threshold, float value);
+	// BW1W120 004f7820 BW1M119 0128de20
+	void ShowLessonRun(CreatureBelief* belief, long data);
+	// BW1W120 004f77f0 BW1M119 0128dea0
+	void MakeCreatureFollowHand(CreatureBelief* belief, long data);
+	// BW1W120 004f77c0 BW1M119 0128df40
+	void ShowLessonDance(CreatureBelief* belief, long data);
+	// BW1W120 004f7770 BW1M119 0128dfe0
+	void ShowLessonStomp(CreatureBelief* belief, long data);
+	// BW1W120 004f7740 BW1M119 0128e0b0
+	void MakeCreatureUseObject(CreatureBelief* belief, long data);
+	// BW1W120 004f7700 BW1M119 0128e150
+	void ShowLessonThrow(CreatureBelief* belief, long data);
+	// BW1W120 004f76f0 BW1M119 0128e220
+	void ShowLessonPickUp(CreatureBelief* belief, long data);
+	// BW1W120 004f76c0 BW1M119 0128e270
+	void ShowLessonGeneral(CreatureBelief* belief, long data);
 	// BW1W120 0047a7a0 BW1M119 011dd300
 	int StartMovingToObject(CreatureBelief* belief, Object* object, float speed, float min_speed);
 	// BW1W120 0047a880 BW1M119 011dd040

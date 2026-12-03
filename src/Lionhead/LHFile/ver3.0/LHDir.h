@@ -6,6 +6,8 @@
 
 #include <windows.h> /* For HANDLE, WIN32_FIND_DATAA */
 
+#define LH_DIR_ATTRIBUTES_ALL 0xffffffff
+
 struct LHDirDateTime
 {
 	uint8_t  day;        /* 0x0 */

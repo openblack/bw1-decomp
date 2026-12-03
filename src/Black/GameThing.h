@@ -393,7 +393,7 @@ public:
 	// BW1W120 00401890 BW1M119 013e5ad0
 	virtual uint32_t UpdateVillagerActivityEffect(Villager* villager) { return 0; }
 	// BW1W120 0056fed0 BW1M119 0157f120
-	virtual float MaintainSpell(uint32_t spell, float amount);
+	virtual float MaintainSpell(Spell* spell, float amount);
 	// BW1W120 0056fee0 BW1M119 01433210
 	virtual void UpdateSpellInfo(Spell* spell, PSysProcessInfo* info);
 	// BW1W120 00405140 BW1M119 013e5910

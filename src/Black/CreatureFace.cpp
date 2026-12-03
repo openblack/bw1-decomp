@@ -1,9 +1,6 @@
 #include "MapCellConstants.h"
 #include "CreatureAttitudeConstants.h"
 #include "GameTimeConstants.h"
-#ifndef VERSION_BW1W100
-#include "MaxFloat.h"
-#endif
 #include "CreatureFace.h"
 
 #include "ColourConstants.h" /* For White */
@@ -15,13 +12,6 @@
 #include "CreatureMental.h"
 #include "CreaturePhysical.h"
 #include "Rand.h"
-
-#ifndef VERSION_BW1W100
-inline float GetMaxFloat()
-{
-	return MaxFloat;
-}
-#endif
 
 CreatureFaceState::CreatureFaceState()
 {

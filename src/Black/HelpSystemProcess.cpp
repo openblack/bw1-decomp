@@ -19,6 +19,12 @@ const float FOVMinCosAngle = 0.77f;
 
 void HelpSystem::Process()
 {
+#ifdef VERSION_BW1WCI
+	if (ScriptTextThing != NULL && !ScriptTextThing->IsAvailable())
+	{
+		ScriptTextThing = NULL;
+	}
+#endif
 	GGame::g_game->MyInterface()->CalculateHandState();
 	FOVLocked = false;
 	Validate();
@@ -80,7 +86,8 @@ void HelpSystem::SendFOVObject(Object* object, float distance)
 	toObject -= cameraPos;
 	view.FastNormalizeInline();
 	toObject.FastNormalizeInline();
-	if (view * toObject > minCosAngle)
+	float cosAngle = view * toObject;
+	if (cosAngle > minCosAngle)
 	{
 		FOVObject = object;
 		FOVDistance = distance;

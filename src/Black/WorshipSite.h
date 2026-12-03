@@ -160,7 +160,7 @@ public:
 	// BW1W120 0055dc80 BW1M119 015bad60
 	virtual bool32_t IsSuitableForCreatureAction() { return false; }
 	// BW1W120 004e4b60 BW1M119 015ebca0
-	virtual bool32_t CanHaveMagicFoodCastOnMe(Creature* param_1);
+	virtual bool32_t CanHaveMagicFoodCastOnMe(Creature* creature);
 	// BW1W120 0055dc90 BW1M119 015badf0
 	virtual bool32_t IsWorshipSite(Creature* creature) { return true; }
 	// BW1W120 0055dca0 BW1M119 015badb0

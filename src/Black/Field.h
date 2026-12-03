@@ -41,9 +41,10 @@ public:
 	LHListNode<Field>       next;
 	uint32_t                field_0xc8;
 	uint8_t                 field_0xcc;
-	uint32_t                field_0xd0;
+	float                   Ripeness;
 	LHLinkedList<Villager*> Farmers;
-	uint32_t                field_0xdc[0x2];
+	float                   FoodAmount;
+	uint32_t                field_0xe0;
 	float                   field_0xe4;
 	Zoomer                  GrowthZoomer;
 	LHPTR<Town>             town;
@@ -91,35 +92,35 @@ public:
 	// BW1W120 00527f40 BW1M119 inlined
 	virtual bool32_t IsField();
 	// BW1W120 00527fd0 BW1M119 010daf10
-	virtual bool32_t CanBeEatenByCreature(Creature* param_1);
+	virtual bool32_t CanBeEatenByCreature(Creature* creature);
 	// BW1W120 00527fe0 BW1M119 010daf60
-	virtual bool32_t CanBeSleptNextToByCreature(Creature* param_1);
+	virtual bool32_t CanBeSleptNextToByCreature(Creature* creature);
 	// BW1W120 00527f70 BW1M119 010dad30
-	virtual bool32_t CanBePickedUpByCreature(Creature* param_1);
+	virtual bool32_t CanBePickedUpByCreature(Creature* creature);
 	// BW1W120 00527f80 BW1M119 010dad80
-	virtual bool32_t CanBeStompedOnByCreature(Creature* param_1);
+	virtual bool32_t CanBeStompedOnByCreature(Creature* creature);
 	// BW1W120 00527f90 BW1M119 010dadd0
-	virtual bool32_t CanBeGivenToVillager(Creature* param_1);
+	virtual bool32_t CanBeGivenToVillager(Creature* creature);
 	// BW1W120 00527fa0 BW1M119 010dae20
-	virtual bool32_t CanBePutInAStoragePit(Creature* param_1);
+	virtual bool32_t CanBePutInAStoragePit(Creature* creature);
 	// BW1W120 00527fb0 BW1M119 010dae70
-	virtual bool32_t CanBeDestroyedByStoning(Creature* param_1);
+	virtual bool32_t CanBeDestroyedByStoning(Creature* creature);
 	// BW1W120 00527fc0 BW1M119 010daec0
-	virtual bool32_t CanBeExaminedByCreature(Creature* param_1);
+	virtual bool32_t CanBeExaminedByCreature(Creature* creature);
 	// BW1W120 00527ff0 BW1M119 010dafb0
-	virtual bool32_t IsBeingBuilt(Creature* param_1);
+	virtual bool32_t IsBeingBuilt(Creature* creature);
 	// BW1W120 00528000 BW1M119 010daff0
-	virtual bool32_t NeedsRepair(Creature* param_1);
+	virtual bool32_t NeedsRepair(Creature* creature);
 	// BW1W120 00527f60 BW1M119 010dacf0
-	virtual bool32_t CanBePoodOn(Creature* param_1);
+	virtual bool32_t CanBePoodOn(Creature* creature);
 	// BW1W120 004e4970 BW1M119 015ec3e0
-	virtual bool32_t IsFieldWhichNeedsWatering(Creature* param_1);
+	virtual bool32_t IsFieldWhichNeedsWatering(Creature* creature);
 	// BW1W120 004e4930 BW1M119 015ec460
-	virtual bool32_t IsFieldWithFoodInIt(Creature* param_1);
+	virtual bool32_t IsFieldWithFoodInIt(Creature* creature);
 	// BW1W120 004e4900 BW1M119 015ec4d0
-	virtual bool32_t IsFieldBelongingToAnotherPlayer(Creature* param_1);
+	virtual bool32_t IsFieldBelongingToAnotherPlayer(Creature* creature);
 	// BW1W120 00527f50 BW1M119 010dac70
-	virtual bool32_t BenefitsFromHavingWaterSprinkledOnIt(Creature* param_1);
+	virtual bool32_t BenefitsFromHavingWaterSprinkledOnIt(Creature* creature);
 	// BW1W120 00528a30 BW1M119 010d92d0
 	virtual float GetMeshRadius() const;
 	// BW1W120 0052a0a0 BW1M119 010d6650
@@ -171,7 +172,7 @@ public:
 	// BW1W120 00528030 BW1M119 010db070
 	virtual bool32_t CanBecomeAPhysicsObject();
 	// BW1W120 005280c0 BW1M119 010da520
-	virtual bool32_t CreatureMustAvoid(Creature* param_1);
+	virtual bool32_t CreatureMustAvoid(Creature* creature);
 	// BW1W120 00529730 BW1M119 010d7950
 	virtual uint32_t ProcessInInteract(GInterfaceStatus* param_1);
 	// BW1W120 00528ce0 BW1M119 010d8b50

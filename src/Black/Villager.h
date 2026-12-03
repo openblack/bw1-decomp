@@ -319,7 +319,7 @@ public:
 	// BW1W120 00756b30 BW1M119 0156ce00
 	virtual bool32_t IsDrowning();
 	// BW1W120 004e4c90 BW1M119 015eb940
-	virtual bool32_t CanBeHealedByCreature(Creature* param_1);
+	virtual bool32_t CanBeHealedByCreature(Creature* creature);
 	// BW1W120 0055caa0 BW1M119 011500f0
 	virtual bool32_t CanBeHelpedByCreature(Creature* creature) { return CanBePickedUp(); }
 	// BW1W120 0055ca80 BW1M119 01150030
@@ -327,33 +327,33 @@ public:
 	// BW1W120 0055ca90 BW1M119 011500b0
 	virtual bool32_t CanReceiveGifts(Creature* creature) { return true; }
 	// BW1W120 004e4b40 BW1M119 015ebd90
-	virtual bool32_t CanHaveMagicFoodCastOnMe(Creature* param_1);
+	virtual bool32_t CanHaveMagicFoodCastOnMe(Creature* creature);
 	// BW1W120 0055cab0 BW1M119 0106ff80
 	virtual bool32_t IsVillager(Creature* creature) { return true; }
 	// BW1W120 004e4d50 BW1M119 015eb650
-	virtual bool32_t IsVillagerFarFromHome(Creature* param_1);
+	virtual bool32_t IsVillagerFarFromHome(Creature* creature);
 	// BW1W120 004e4510 BW1M119 015ece00
-	virtual bool32_t IsVillagerInTownWithoutManyBreeders(Creature* param_1);
+	virtual bool32_t IsVillagerInTownWithoutManyBreeders(Creature* creature);
 	// BW1W120 004e46d0 BW1M119 015ecb90
-	virtual bool32_t IsVillagerNotWorshipping(Creature* param_1);
+	virtual bool32_t IsVillagerNotWorshipping(Creature* creature);
 	// BW1W120 004e4b10 BW1M119 015ebde0
-	virtual bool32_t IsVillagerBelongingToOtherPlayer(Creature* param_1);
+	virtual bool32_t IsVillagerBelongingToOtherPlayer(Creature* creature);
 	// BW1W120 004e4840 BW1M119 015ec770
-	virtual bool32_t IsVillagerWhoHasNotBeenImpressedRecently(Creature* param_1);
+	virtual bool32_t IsVillagerWhoHasNotBeenImpressedRecently(Creature* creature);
 	// BW1W120 004e4890 BW1M119 015ec6d0
-	virtual bool32_t IsVillagerWhoHasNotBeenDancedWithRecently(Creature* param_1);
+	virtual bool32_t IsVillagerWhoHasNotBeenDancedWithRecently(Creature* creature);
 	// BW1W120 004e3e20 BW1M119 015ee5c0
-	virtual bool32_t DoesVillagerBelongToATownWhichIsAlreadyImpressed(Creature* param_1);
+	virtual bool32_t DoesVillagerBelongToATownWhichIsAlreadyImpressed(Creature* creature);
 	// BW1W120 0076c340 BW1M119 015a4b20
 	virtual WorshipSite* GetWorshipSite();
 	// BW1W120 004e3b60 BW1M119 015eed30
-	virtual bool32_t IsDoingSomethingInteresting(Creature* param_1);
+	virtual bool32_t IsDoingSomethingInteresting(Creature* creature);
 	// BW1W120 00532db0 BW1M119 012bdf00
-	virtual bool32_t IsPlayingFootball(Creature* param_1);
+	virtual bool32_t IsPlayingFootball(Creature* creature);
 	// BW1W120 00532e00 BW1M119 012bde20
-	virtual bool32_t IsPlayingFootballAndMySideHasJustScored(Creature* param_1);
+	virtual bool32_t IsPlayingFootballAndMySideHasJustScored(Creature* creature);
 	// BW1W120 00532e50 BW1M119 012bdd30
-	virtual bool32_t IsPlayingFootballAndOtherSideHasJustScored(Creature* param_1);
+	virtual bool32_t IsPlayingFootballAndOtherSideHasJustScored(Creature* creature);
 	// BW1W120 004eaba0 BW1M119 01272250
 	virtual uint32_t GetCreatureMimicType();
 	// BW1W120 004d1b40 BW1M119 01247910

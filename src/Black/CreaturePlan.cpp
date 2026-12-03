@@ -109,7 +109,7 @@ void Creature::ConsiderDecision()
 	    !(Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT) && !IsFighting())
 	{
 		Creature* follower = ConfinedCreatures.GetHead();
-		if (follower != NULL && !NeedsHelp())
+		if (follower != NULL && !HasPhysicalProblem())
 		{
 			if (follower->GetLife() < ConfinedCreatureNeedsHelpLevel &&
 			    (GameTurnLastHealedConfinedCreature == 0 ||

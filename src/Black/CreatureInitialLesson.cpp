@@ -1,365 +1,354 @@
+#if defined(VERSION_BW1W130)
+class AttributeTownReligiousBeliefInYou;
+class AttributeWhatTownNeedsMost;
+class AttributeTownSize;
+class AttributeTribe;
+class AttributeAllegiance;
+class Attribute;
+class AttributeOnFire;
+class AttributeOrigin;
+class AttributeVillagerJob;
+class AttributeAnimate;
+class AttributeType;
+class AttributeSex;
+class CreatureLearningEpisode;
+class AttributePlayerNumber;
+class AttributeLife;
+class AttributeIsHarderThanMe;
+class AttributeCreatureType;
+#elif defined(VERSION_BW1W110)
+class AttributeTribe;
+class AttributeTownReligiousBeliefInYou;
+class AttributeWhatTownNeedsMost;
+class AttributeTownSize;
+class Attribute;
+class AttributeAnimate;
+class AttributeType;
+class AttributeLife;
+class AttributeVillagerJob;
+class AttributeOnFire;
+class AttributeSex;
+class AttributePlayerNumber;
+class CreatureLearningEpisode;
+class AttributeIsHarderThanMe;
+class AttributeAllegiance;
+class AttributeCreatureType;
+class AttributeOrigin;
+#elif defined(VERSION_BW1WCI)
+class AttributeTribe;
+class AttributeTownReligiousBeliefInYou;
+class AttributeWhatTownNeedsMost;
+class AttributeTownSize;
+class CreatureLearningEpisode;
+class AttributePlayerNumber;
+class Attribute;
+class AttributeSex;
+class AttributeIsHarderThanMe;
+class AttributeCreatureType;
+class AttributeAllegiance;
+class AttributeOrigin;
+class AttributeAnimate;
+class AttributeType;
+class AttributeLife;
+class AttributeOnFire;
+class AttributeVillagerJob;
+#elif defined(VERSION_BW1W100)
+class AttributeTownSize;
+class AttributeTribe;
+class AttributeTownReligiousBeliefInYou;
+class AttributeWhatTownNeedsMost;
+class Attribute;
+class AttributeAnimate;
+class AttributeType;
+class AttributeLife;
+class AttributeVillagerJob;
+class AttributeSex;
+class AttributePlayerNumber;
+class AttributeIsHarderThanMe;
+class CreatureLearningEpisode;
+class AttributeCreatureType;
+class AttributeAllegiance;
+class AttributeOrigin;
+class AttributeOnFire;
+#else
+class AttributeTownSize;
+class AttributeTribe;
+class AttributeTownReligiousBeliefInYou;
+class AttributeWhatTownNeedsMost;
+class AttributeLife;
+class Attribute;
+class AttributeVillagerJob;
+class CreatureLearningEpisode;
+class AttributeOnFire;
+class AttributeSex;
+class AttributeAllegiance;
+class AttributePlayerNumber;
+class AttributeOrigin;
+class AttributeIsHarderThanMe;
+class AttributeAnimate;
+class AttributeCreatureType;
+class AttributeType;
+#endif
+
+#include "GameTimeConstants.h"
+
+#include "ColourConstants.h" /* For White */
+
+#include "Creature.h"
 #include "CreatureMentalAttributeTest.h"
+#include "CreatureLearning.h"
+#include "CreatureInfo.h"
+#include "CreatureMental.h"
+#include "CreatureMentalBelief.h"
 
 #include <chlasm/Enum.h> /* For SEX_TYPE_LAST, TOWN_DESIRE_INFO_LAST, TRIBE_TYPE_LAST */
 
 #include "GameThingWithPos.h" /* For CREATURE_BELIEF_TYPE_LAST */
 
-const char* Attribute::TypeName()
-{
-	return "NULL";
-}
-
-uint32_t Attribute::ValueRange()
-{
-	return 0;
-}
-
-const char* Attribute::ValueName(unsigned long value)
-{
-	return "NULL";
-}
-
-ATTRIBUTE_TYPE Attribute::GetType()
-{
-	return ATTRIBUTE_TYPE_ERROR;
-}
-
-bool32_t Attribute::IsDynamic()
-{
-	return false;
-}
-
-bool32_t AttributeAllegiance::IsDynamic()
-{
-	return true;
-}
-
-const char* AttributeAllegiance::TypeName()
-{
-	return "Allegiance";
-}
-
-uint32_t AttributeAllegiance::ValueRange()
-{
-	return ALLEGIANCE_LAST;
-}
-
-const char* AttributeAllegiance::ValueName(unsigned long value)
-{
-	return ValueNames[value];
-}
-
-ATTRIBUTE_TYPE AttributeAllegiance::GetType()
-{
-	return ATTRIBUTE_TYPE_ALLEGIANCE;
-}
-
-bool32_t AttributeOrigin::IsDynamic()
-{
-	return false;
-}
-
-const char* AttributeOrigin::TypeName()
-{
-	return "Origin";
-}
-
-uint32_t AttributeOrigin::ValueRange()
-{
-	return ORIGIN_LAST;
-}
-
-const char* AttributeOrigin::ValueName(unsigned long value)
-{
-	return ValueNames[value];
-}
-
-ATTRIBUTE_TYPE AttributeOrigin::GetType()
-{
-	return ATTRIBUTE_TYPE_ORIGIN;
-}
-
-bool32_t AttributeAnimate::IsDynamic()
-{
-	return false;
-}
-
-const char* AttributeAnimate::TypeName()
-{
-	return "Animate";
-}
-
-uint32_t AttributeAnimate::ValueRange()
-{
-	return ATTRIBUTE_BOOL_LAST;
-}
-
-const char* AttributeAnimate::ValueName(unsigned long value)
-{
-	return value == ATTRIBUTE_BOOL_TRUE ? "True" : "False";
-}
-
-ATTRIBUTE_TYPE AttributeAnimate::GetType()
-{
-	return ATTRIBUTE_TYPE_ANIMATE;
-}
-
-bool32_t AttributeType::IsDynamic()
-{
-	return false;
-}
-
-const char* AttributeType::TypeName()
-{
-	return "Type";
-}
-
-uint32_t AttributeType::ValueRange()
-{
-	return CREATURE_BELIEF_TYPE_LAST;
-}
-
-ATTRIBUTE_TYPE AttributeType::GetType()
-{
-	return ATTRIBUTE_TYPE_TYPE;
-}
-
-bool32_t AttributeLife::IsDynamic()
-{
-	return true;
-}
-
-const char* AttributeLife::TypeName()
-{
-	return "Life";
-}
-
-uint32_t AttributeLife::ValueRange()
-{
-	return LIFE_LAST;
-}
-
-const char* AttributeLife::ValueName(unsigned long value)
-{
-	return ValueNames[value];
-}
-
-ATTRIBUTE_TYPE AttributeLife::GetType()
-{
-	return ATTRIBUTE_TYPE_LIFE;
-}
-
-bool32_t AttributeVillagerJob::IsDynamic()
-{
-	return false;
-}
-
-const char* AttributeVillagerJob::TypeName()
-{
-	return "Job";
-}
-
-ATTRIBUTE_TYPE AttributeVillagerJob::GetType()
-{
-	return ATTRIBUTE_TYPE_VILLAGER_JOB;
-}
-
-bool32_t AttributeSex::IsDynamic()
-{
-	return false;
-}
-
-const char* AttributeSex::TypeName()
-{
-	return "Sex";
-}
-
-uint32_t AttributeSex::ValueRange()
-{
-	return SEX_TYPE_LAST;
-}
-
-const char* AttributeSex::ValueName(unsigned long value)
-{
-	return ValueNames[value];
-}
-
-ATTRIBUTE_TYPE AttributeSex::GetType()
-{
-	return ATTRIBUTE_TYPE_SEX;
-}
-
-bool32_t AttributeOnFire::IsDynamic()
-{
-	return true;
-}
-
-const char* AttributeOnFire::TypeName()
-{
-	return "OnFire";
-}
-
-uint32_t AttributeOnFire::ValueRange()
-{
-	return ON_FIRE_LAST;
-}
-
-const char* AttributeOnFire::ValueName(unsigned long value)
-{
-	return ValueNames[value];
-}
-
-ATTRIBUTE_TYPE AttributeOnFire::GetType()
-{
-	return ATTRIBUTE_TYPE_ABODE_ON_FIRE;
-}
-
-bool32_t AttributePlayerNumber::IsDynamic()
-{
-	return false;
-}
-
-const char* AttributePlayerNumber::TypeName()
-{
-	return "PlayerNumber";
-}
-
-ATTRIBUTE_TYPE AttributePlayerNumber::GetType()
-{
-	return ATTRIBUTE_TYPE_PLAYER_NUMBER;
-}
-
-bool32_t AttributeIsHarderThanMe::IsDynamic()
-{
-	return true;
-}
-
-const char* AttributeIsHarderThanMe::TypeName()
-{
-	return "IsHarderThanMe";
-}
-
-uint32_t AttributeIsHarderThanMe::ValueRange()
-{
-	return ATTRIBUTE_BOOL_LAST;
-}
-
-ATTRIBUTE_TYPE AttributeIsHarderThanMe::GetType()
-{
-	return ATTRIBUTE_TYPE_HARDER_THAN_ME;
-}
-
-bool32_t AttributeCreatureType::IsDynamic()
-{
-	return true;
-}
-
-const char* AttributeCreatureType::TypeName()
-{
-	return "CreatureType";
-}
-
-uint32_t AttributeCreatureType::ValueRange()
-{
-	return CREATURE_TYPE_LAST;
-}
-
-ATTRIBUTE_TYPE AttributeCreatureType::GetType()
-{
-	return ATTRIBUTE_TYPE_CREATURE_TYPE;
-}
-
-bool32_t AttributeTribe::IsDynamic()
-{
-	return false;
-}
-
-const char* AttributeTribe::TypeName()
-{
-	return "Tribe";
-}
-
-uint32_t AttributeTribe::ValueRange()
-{
-	return TRIBE_TYPE_LAST;
-}
-
-const char* AttributeTribe::ValueName(unsigned long value)
-{
-	return ValueNames[value];
-}
-
-ATTRIBUTE_TYPE AttributeTribe::GetType()
-{
-	return ATTRIBUTE_TYPE_TRIBE;
-}
-
-bool32_t AttributeTownReligiousBeliefInYou::IsDynamic()
-{
-	return true;
-}
-
-const char* AttributeTownReligiousBeliefInYou::TypeName()
-{
-	return "Belief";
-}
-
-uint32_t AttributeTownReligiousBeliefInYou::ValueRange()
-{
-	return TOWN_BELIEF_LAST;
-}
-
-const char* AttributeTownReligiousBeliefInYou::ValueName(unsigned long value)
-{
-	return ValueNames[value];
-}
-
-ATTRIBUTE_TYPE AttributeTownReligiousBeliefInYou::GetType()
-{
-	return ATTRIBUTE_TYPE_RELIGIOUS_BELIEF_IN_YOU;
-}
-
-bool32_t AttributeWhatTownNeedsMost::IsDynamic()
-{
-	return true;
-}
-
-const char* AttributeWhatTownNeedsMost::TypeName()
-{
-	return "NeedsMost";
-}
-
-uint32_t AttributeWhatTownNeedsMost::ValueRange()
-{
-	return TOWN_DESIRE_INFO_LAST;
-}
-
-ATTRIBUTE_TYPE AttributeWhatTownNeedsMost::GetType()
-{
-	return ATTRIBUTE_TYPE_TOWN_NEEDS_MOST;
-}
-
-bool32_t AttributeTownSize::IsDynamic()
-{
-	return false;
-}
-
-const char* AttributeTownSize::TypeName()
-{
-	return "Size";
-}
-
-uint32_t AttributeTownSize::ValueRange()
-{
-	return TOWN_SIZE_LAST;
-}
-
-const char* AttributeTownSize::ValueName(unsigned long value)
-{
-	return ValueNames[value];
-}
-
-ATTRIBUTE_TYPE AttributeTownSize::GetType()
-{
-	return ATTRIBUTE_TYPE_TOWN_SIZE;
-}
+void Creature::GiveCreatureInitialLessons()
+{
+	switch (GetInfo()->CreatureType)
+	{
+	case CREATURE_TYPE_APE:
+		GiveCreatureInitialLessonAboutVillagersBeingNiceToEat();
+		break;
+	case CREATURE_TYPE_COW:
+		GiveCreatureInitialLessonAboutVillagersBeingNiceToEat();
+		break;
+	case CREATURE_TYPE_TIGER:
+		GiveCreatureInitialLessonAboutVillagersBeingNiceToEat();
+		break;
+	case CREATURE_TYPE_LEOPARD:
+		GiveCreatureInitialLessonAboutVillagersBeingNiceToEat();
+		break;
+	case CREATURE_TYPE_WOLF:
+		GiveCreatureInitialLessonAboutVillagersBeingNiceToEat();
+		break;
+	default:
+		GiveCreatureInitialLessonAboutVillagersBeingNiceToEat();
+		break;
+	}
+}
+
+void Creature::GiveCreatureInitialLessonAboutVillagersBeingNiceToEat()
+{
+	Attribute*      allegiance = NEW(42) AttributeAllegiance(ALLEGIANCE_ENEMY);
+	Attribute*      origin = NEW(45) AttributeOrigin(ORIGIN_NATURAL);
+	Attribute*      animate = NEW(48) AttributeAnimate(ATTRIBUTE_BOOL_FALSE);
+	Attribute*      playerNumber = NEW(51) AttributePlayerNumber(PLAYER_NAME_PLAYER_ONE);
+	Attribute*      harderThanMe = NEW(54) AttributeIsHarderThanMe(ATTRIBUTE_BOOL_FALSE);
+	Attribute*      creatureType = NEW(57) AttributeCreatureType(CREATURE_TYPE_APE);
+	Attribute*      type = NEW(60) AttributeType(CREATURE_BELIEF_TYPE_VILLAGER);
+	Attribute*      sex = NEW(63) AttributeSex(SEX_MALE);
+	Attribute*      job = NEW(66) AttributeVillagerJob(VILLAGER_JOB_NONE);
+	Attribute*      life = NEW(69) AttributeLife(LIFE_HIGH);
+	Attribute*      onFire = NEW(72) AttributeOnFire(ON_FIRE_IS_NOT_ON_FIRE);
+	CreatureBelief* belief = NEW(76) CreatureBeliefAboutVillager(
+		allegiance, origin, animate, playerNumber, harderThanMe, creatureType, type, sex, job, life, onFire);
+	CreatureLearningContext* context =
+		NEW(82) CreatureLearningContext(LESSON_TYPE_ACTION_OBJECT, CREATURE_DESIRE_HUNGER, belief, NO_ACTION_SPECIFIED);
+	CreatureLearningEpisode* episode = NEW(86)
+		CreatureLearningEpisode(context, AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_POSITIVE_4]);
+	if (mind->decision_tree_collection.agendas[DECISION_TREE_TYPE_ACTION_OBJECT]
+	        .contents[CREATURE_DESIRE_HUNGER]
+	        ->Examples.count == 0)
+	{
+		DecisionTreeAgenda* agenda =
+			mind->decision_tree_collection.agendas[DECISION_TREE_TYPE_ACTION_OBJECT].contents[CREATURE_DESIRE_HUNGER];
+		agenda->Examples.AddToEnd(episode);
+		agenda->ConstructBestTreeForExamples();
+	}
+	if (belief != NULL)
+	{
+		delete belief;
+	}
+}
+
+void Creature::TestInitialLessons1()
+{
+	DecisionTreeAgenda* agenda =
+		mind->decision_tree_collection.agendas[DECISION_TREE_TYPE_ACTION_OBJECT].contents[CREATURE_DESIRE_HUNGER];
+	agenda->Examples.AddToEnd(NEW(104) CreatureLearningEpisode(
+		NEW(105) CreatureLearningContext(
+			LESSON_TYPE_ACTION_OBJECT, CREATURE_DESIRE_HUNGER,
+			NEW(108) CreatureBeliefAboutVillager(
+				NEW(109) AttributeAllegiance(ALLEGIANCE_ENEMY), NEW(110) AttributeOrigin(ORIGIN_NATURAL),
+				NEW(111) AttributeAnimate(ATTRIBUTE_BOOL_FALSE), NEW(112) AttributePlayerNumber(PLAYER_NAME_PLAYER_ONE),
+				NEW(113) AttributeIsHarderThanMe(ATTRIBUTE_BOOL_FALSE),
+				NEW(114) AttributeCreatureType(CREATURE_TYPE_APE),
+				NEW(115) AttributeType(CREATURE_BELIEF_TYPE_VILLAGER), NEW(116) AttributeSex(SEX_MALE),
+				NEW(117) AttributeVillagerJob(VILLAGER_JOB_NONE), NEW(118) AttributeLife(LIFE_HIGH),
+				NEW(119) AttributeOnFire(ON_FIRE_IS_NOT_ON_FIRE)),
+			NO_ACTION_SPECIFIED),
+		AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_POSITIVE_4]));
+	agenda->Examples.AddToEnd(NEW(124) CreatureLearningEpisode(
+		NEW(125) CreatureLearningContext(
+			LESSON_TYPE_ACTION_OBJECT, CREATURE_DESIRE_HUNGER,
+			NEW(128) CreatureBeliefAboutVillager(
+				NEW(129) AttributeAllegiance(ALLEGIANCE_ENEMY), NEW(130) AttributeOrigin(ORIGIN_NATURAL),
+				NEW(131) AttributeAnimate(ATTRIBUTE_BOOL_FALSE), NEW(132) AttributePlayerNumber(PLAYER_NAME_PLAYER_ONE),
+				NEW(133) AttributeIsHarderThanMe(ATTRIBUTE_BOOL_FALSE),
+				NEW(134) AttributeCreatureType(CREATURE_TYPE_APE), NEW(135) AttributeType(CREATURE_BELIEF_TYPE_ANIMAL),
+				NEW(136) AttributeSex(SEX_MALE), NEW(137) AttributeVillagerJob(VILLAGER_JOB_NONE),
+				NEW(138) AttributeLife(LIFE_HIGH), NEW(139) AttributeOnFire(ON_FIRE_IS_NOT_ON_FIRE)),
+			NO_ACTION_SPECIFIED),
+		AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_NEGATIVE_4]));
+	agenda->Examples.AddToEnd(NEW(144) CreatureLearningEpisode(
+		NEW(145) CreatureLearningContext(
+			LESSON_TYPE_ACTION_OBJECT, CREATURE_DESIRE_HUNGER,
+			NEW(148) CreatureBeliefAboutVillager(
+				NEW(149) AttributeAllegiance(ALLEGIANCE_ENEMY), NEW(150) AttributeOrigin(ORIGIN_MAN_MADE),
+				NEW(151) AttributeAnimate(ATTRIBUTE_BOOL_FALSE), NEW(152) AttributePlayerNumber(PLAYER_NAME_PLAYER_ONE),
+				NEW(153) AttributeIsHarderThanMe(ATTRIBUTE_BOOL_FALSE),
+				NEW(154) AttributeCreatureType(CREATURE_TYPE_APE),
+				NEW(155) AttributeType(CREATURE_BELIEF_TYPE_VILLAGER), NEW(156) AttributeSex(SEX_MALE),
+				NEW(157) AttributeVillagerJob(VILLAGER_JOB_NONE), NEW(158) AttributeLife(LIFE_HIGH),
+				NEW(159) AttributeOnFire(ON_FIRE_IS_NOT_ON_FIRE)),
+			NO_ACTION_SPECIFIED),
+		AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_NEGATIVE_4]));
+	agenda->Examples.AddToEnd(NEW(164) CreatureLearningEpisode(
+		NEW(165) CreatureLearningContext(
+			LESSON_TYPE_ACTION_OBJECT, CREATURE_DESIRE_HUNGER,
+			NEW(168) CreatureBeliefAboutVillager(
+				NEW(169) AttributeAllegiance(ALLEGIANCE_ENEMY), NEW(170) AttributeOrigin(ORIGIN_NATURAL),
+				NEW(171) AttributeAnimate(ATTRIBUTE_BOOL_TRUE), NEW(172) AttributePlayerNumber(PLAYER_NAME_PLAYER_ONE),
+				NEW(173) AttributeIsHarderThanMe(ATTRIBUTE_BOOL_FALSE),
+				NEW(174) AttributeCreatureType(CREATURE_TYPE_APE),
+				NEW(175) AttributeType(CREATURE_BELIEF_TYPE_VILLAGER), NEW(176) AttributeSex(SEX_MALE),
+				NEW(177) AttributeVillagerJob(VILLAGER_JOB_NONE), NEW(178) AttributeLife(LIFE_HIGH),
+				NEW(179) AttributeOnFire(ON_FIRE_IS_NOT_ON_FIRE)),
+			NO_ACTION_SPECIFIED),
+		AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_NEGATIVE_4]));
+	agenda->ConstructBestTreeForExamples();
+}
+
+void Creature::TestInitialLessons2()
+{
+	DecisionTreeAgenda* agenda =
+		mind->decision_tree_collection.agendas[DECISION_TREE_TYPE_ACTIVITY_OBJECT].contents[CREATURE_DESIRE_ANGER];
+	agenda->Examples.AddToEnd(NEW(193) CreatureLearningEpisode(
+		NEW(194) CreatureLearningContext(
+			LESSON_TYPE_ACTIVITY_OBJECT, CREATURE_DESIRE_ANGER,
+			NEW(197) CreatureBeliefAboutTown(
+				NEW(198) AttributeAllegiance(ALLEGIANCE_ENEMY), NEW(199) AttributeOrigin(ORIGIN_NATURAL),
+				NEW(200) AttributeAnimate(ATTRIBUTE_BOOL_FALSE),
+				NEW(201) AttributePlayerNumber(PLAYER_NAME_PLAYER_THREE),
+				NEW(202) AttributeIsHarderThanMe(ATTRIBUTE_BOOL_FALSE),
+				NEW(203) AttributeCreatureType(CREATURE_TYPE_APE),
+				NEW(204) AttributeType(CREATURE_BELIEF_TYPE_VILLAGER),
+				NEW(205) AttributeTownReligiousBeliefInYou(TOWN_BELIEF_VERY_LOW),
+				NEW(206) AttributeWhatTownNeedsMost(TOWN_DESIRE_INFO_FOR_FOOD),
+				NEW(207) AttributeTownSize(TOWN_SIZE_SMALL), NEW(208) AttributeTribe(TRIBE_TYPE_CELTIC)),
+			NO_ACTION_SPECIFIED),
+		AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_POSITIVE_4]));
+	agenda->Examples.AddToEnd(NEW(213) CreatureLearningEpisode(
+		NEW(214) CreatureLearningContext(
+			LESSON_TYPE_ACTIVITY_OBJECT, CREATURE_DESIRE_ANGER,
+			NEW(217) CreatureBeliefAboutTown(
+				NEW(218) AttributeAllegiance(ALLEGIANCE_ENEMY), NEW(219) AttributeOrigin(ORIGIN_NATURAL),
+				NEW(220) AttributeAnimate(ATTRIBUTE_BOOL_FALSE), NEW(221) AttributePlayerNumber(PLAYER_NAME_PLAYER_ONE),
+				NEW(222) AttributeIsHarderThanMe(ATTRIBUTE_BOOL_FALSE),
+				NEW(223) AttributeCreatureType(CREATURE_TYPE_APE),
+				NEW(224) AttributeType(CREATURE_BELIEF_TYPE_VILLAGER),
+				NEW(225) AttributeTownReligiousBeliefInYou(TOWN_BELIEF_VERY_LOW),
+				NEW(226) AttributeWhatTownNeedsMost(TOWN_DESIRE_INFO_FOR_FOOD),
+				NEW(227) AttributeTownSize(TOWN_SIZE_SMALL), NEW(228) AttributeTribe(TRIBE_TYPE_CELTIC)),
+			NO_ACTION_SPECIFIED),
+		AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_NEGATIVE_4]));
+	agenda->Examples.AddToEnd(NEW(233) CreatureLearningEpisode(
+		NEW(234) CreatureLearningContext(
+			LESSON_TYPE_ACTIVITY_OBJECT, CREATURE_DESIRE_ANGER,
+			NEW(237) CreatureBeliefAboutTown(
+				NEW(238) AttributeAllegiance(ALLEGIANCE_ENEMY), NEW(239) AttributeOrigin(ORIGIN_NATURAL),
+				NEW(240) AttributeAnimate(ATTRIBUTE_BOOL_FALSE),
+				NEW(241) AttributePlayerNumber(PLAYER_NAME_PLAYER_THREE),
+				NEW(242) AttributeIsHarderThanMe(ATTRIBUTE_BOOL_TRUE),
+				NEW(243) AttributeCreatureType(CREATURE_TYPE_APE),
+				NEW(244) AttributeType(CREATURE_BELIEF_TYPE_VILLAGER),
+				NEW(245) AttributeTownReligiousBeliefInYou(TOWN_BELIEF_VERY_LOW),
+				NEW(246) AttributeWhatTownNeedsMost(TOWN_DESIRE_INFO_FOR_FOOD),
+				NEW(247) AttributeTownSize(TOWN_SIZE_SMALL), NEW(248) AttributeTribe(TRIBE_TYPE_CELTIC)),
+			NO_ACTION_SPECIFIED),
+		AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_NEGATIVE_4]));
+	agenda->Examples.AddToEnd(NEW(253) CreatureLearningEpisode(
+		NEW(254) CreatureLearningContext(
+			LESSON_TYPE_ACTIVITY_OBJECT, CREATURE_DESIRE_ANGER,
+			NEW(257) CreatureBeliefAboutTown(
+				NEW(258) AttributeAllegiance(ALLEGIANCE_FRIENDLY), NEW(259) AttributeOrigin(ORIGIN_NATURAL),
+				NEW(260) AttributeAnimate(ATTRIBUTE_BOOL_FALSE),
+				NEW(261) AttributePlayerNumber(PLAYER_NAME_PLAYER_THREE),
+				NEW(262) AttributeIsHarderThanMe(ATTRIBUTE_BOOL_FALSE),
+				NEW(263) AttributeCreatureType(CREATURE_TYPE_APE),
+				NEW(264) AttributeType(CREATURE_BELIEF_TYPE_VILLAGER),
+				NEW(265) AttributeTownReligiousBeliefInYou(TOWN_BELIEF_VERY_LOW),
+				NEW(266) AttributeWhatTownNeedsMost(TOWN_DESIRE_INFO_FOR_FOOD),
+				NEW(267) AttributeTownSize(TOWN_SIZE_SMALL), NEW(268) AttributeTribe(TRIBE_TYPE_CELTIC)),
+			NO_ACTION_SPECIFIED),
+		AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_NEGATIVE_4]));
+	agenda->ConstructBestTreeForExamples();
+}
+
+void Creature::TestInitialLessons3()
+{
+	DecisionTreeAgenda* agenda =
+		mind->decision_tree_collection.agendas[DECISION_TREE_TYPE_ACTIVITY_OBJECT].contents[CREATURE_DESIRE_TO_IMPRESS];
+	agenda->Examples.AddToEnd(NEW(282) CreatureLearningEpisode(
+		NEW(283) CreatureLearningContext(
+			LESSON_TYPE_ACTIVITY_OBJECT, CREATURE_DESIRE_TO_IMPRESS,
+			NEW(286) CreatureBeliefAboutTown(
+				NEW(287) AttributeAllegiance(ALLEGIANCE_ENEMY), NEW(288) AttributeOrigin(ORIGIN_NATURAL),
+				NEW(289) AttributeAnimate(ATTRIBUTE_BOOL_FALSE), NEW(290) AttributePlayerNumber(PLAYER_NAME_PLAYER_ONE),
+				NEW(291) AttributeIsHarderThanMe(ATTRIBUTE_BOOL_FALSE),
+				NEW(292) AttributeCreatureType(CREATURE_TYPE_APE),
+				NEW(293) AttributeType(CREATURE_BELIEF_TYPE_VILLAGER),
+				NEW(294) AttributeTownReligiousBeliefInYou(TOWN_BELIEF_VERY_LOW),
+				NEW(295) AttributeWhatTownNeedsMost(TOWN_DESIRE_INFO_FOR_FOOD),
+				NEW(296) AttributeTownSize(TOWN_SIZE_SMALL), NEW(297) AttributeTribe(TRIBE_TYPE_CELTIC)),
+			NO_ACTION_SPECIFIED),
+		AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_NEGATIVE_4]));
+	agenda->Examples.AddToEnd(NEW(302) CreatureLearningEpisode(
+		NEW(303) CreatureLearningContext(
+			LESSON_TYPE_ACTIVITY_OBJECT, CREATURE_DESIRE_TO_IMPRESS,
+			NEW(306) CreatureBeliefAboutTown(
+				NEW(307) AttributeAllegiance(ALLEGIANCE_ENEMY), NEW(308) AttributeOrigin(ORIGIN_NATURAL),
+				NEW(309) AttributeAnimate(ATTRIBUTE_BOOL_FALSE),
+				NEW(310) AttributePlayerNumber(PLAYER_NAME_PLAYER_THREE),
+				NEW(311) AttributeIsHarderThanMe(ATTRIBUTE_BOOL_FALSE),
+				NEW(312) AttributeCreatureType(CREATURE_TYPE_APE),
+				NEW(313) AttributeType(CREATURE_BELIEF_TYPE_VILLAGER),
+				NEW(314) AttributeTownReligiousBeliefInYou(TOWN_BELIEF_VERY_LOW),
+				NEW(315) AttributeWhatTownNeedsMost(TOWN_DESIRE_INFO_FOR_FOOD),
+				NEW(316) AttributeTownSize(TOWN_SIZE_SMALL), NEW(317) AttributeTribe(TRIBE_TYPE_CELTIC)),
+			NO_ACTION_SPECIFIED),
+		AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_POSITIVE_4]));
+	agenda->Examples.AddToEnd(NEW(322) CreatureLearningEpisode(
+		NEW(323) CreatureLearningContext(
+			LESSON_TYPE_ACTIVITY_OBJECT, CREATURE_DESIRE_TO_IMPRESS,
+			NEW(326) CreatureBeliefAboutTown(
+				NEW(327) AttributeAllegiance(ALLEGIANCE_ENEMY), NEW(328) AttributeOrigin(ORIGIN_NATURAL),
+				NEW(329) AttributeAnimate(ATTRIBUTE_BOOL_FALSE),
+				NEW(330) AttributePlayerNumber(PLAYER_NAME_PLAYER_THREE),
+				NEW(331) AttributeIsHarderThanMe(ATTRIBUTE_BOOL_FALSE),
+				NEW(332) AttributeCreatureType(CREATURE_TYPE_APE),
+				NEW(333) AttributeType(CREATURE_BELIEF_TYPE_VILLAGER),
+				NEW(334) AttributeTownReligiousBeliefInYou(TOWN_BELIEF_HIGH),
+				NEW(335) AttributeWhatTownNeedsMost(TOWN_DESIRE_INFO_FOR_FOOD),
+				NEW(336) AttributeTownSize(TOWN_SIZE_SMALL), NEW(337) AttributeTribe(TRIBE_TYPE_CELTIC)),
+			NO_ACTION_SPECIFIED),
+		AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_NEGATIVE_4]));
+	agenda->ConstructBestTreeForExamples();
+}
+
+void Creature::TestInitialLessons4() {}
+
+void Creature::TestInitialLessons5() {}
+
+void Creature::TestInitialLessons6() {}
+
+void Creature::TestInitialLessons7() {}
+
+void Creature::TestInitialLessons8() {}
+
+void Creature::TestInitialLessons9() {}
+
+void Creature::TestInitialLessons10() {}

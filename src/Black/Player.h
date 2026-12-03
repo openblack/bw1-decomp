@@ -137,7 +137,7 @@ public:
 	// BW1W120 0064b670 BW1M119 0102e450
 	virtual float GetMaxAlignmentChangePerGameTurn();
 	// BW1W120 0064c430 BW1M119 0149a5b0
-	virtual float MaintainSpell(uint32_t spell, float amount);
+	virtual float MaintainSpell(Spell* spell, float amount);
 	// BW1W120 0064c470 BW1M119 0149a4e0
 	virtual void UpdateSpellInfo(Spell* param_1, PSysProcessInfo* param_2);
 	// BW1W120 0064c4c0 BW1M119 01499760

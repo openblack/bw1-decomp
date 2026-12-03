@@ -8,7 +8,8 @@
 
 #include <Lionhead/LHLib/ver5.0/LHWin.h> /* For operator new(size_t, const char*, uint32_t) */
 
-#include "PSysBase.h" /* For struct PSysBase */
+#include "HandGlowType.h" /* For enum HAND_GLOW_TYPE */
+#include "PSysBase.h"     /* For struct PSysBase */
 
 // Forward Declares
 
@@ -50,8 +51,16 @@ static_assert(sizeof(HandGlow) == 0x14, "Data type is of wrong size");
 
 struct HandGlows
 {
+	// BW1W120 0068e230 BW1M119 01415f00
+	static HandGlows* Create();
 	// BW1W120 0068e260 BW1M119 01415e00
 	void Release();
+	// BW1W120 0068e340 BW1M119 01415af0
+	void SetScalePowerTime(HAND_GLOW_TYPE type, float scale, float power, float time);
+	// BW1W120 0068e3a0 BW1M119 01415a60
+	void GetScalePower(HAND_GLOW_TYPE type, float* scale, float* power);
+	// BW1W120 0068e3f0 BW1M119 01415990
+	bool IsAnyActive();
 	// BW1W120 0068e430 BW1M119 01415510
 	void Draw(LH3DCreature* creature);
 };

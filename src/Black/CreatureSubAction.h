@@ -60,7 +60,7 @@ public:
 	uint32_t          NumSubActions;
 	uint32_t          field_0x18;
 	uint32_t          MainSubAction;
-	uint32_t          field_0x20;
+	bool32_t          WaitingForBodyAction;
 	CreatureSubAction SubActions[0x20];
 	Creature*         creature; /* 0xc28 */
 	bool32_t          GoesOutsideConfinedArea;

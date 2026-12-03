@@ -20,7 +20,10 @@ class GMagicCreatureSpellInfo : public GMagicInfo
 {
 public:
 	CREATURE_RECEIVE_SPELL_TYPE SpellType;
-	uint8_t                     field_0x5c[0x40];
+	uint8_t                     field_0x5c[0x30];
+	float                       FadeInTime;
+	float                       FadeOutTime;
+	uint8_t                     field_0x94[0x8];
 
 	// Override methods
 
@@ -35,10 +38,15 @@ public:
 	// BW1W120 005fa840 BW1M119 013b39d0
 	virtual GMagicCreatureSpellInfo* AsMagicCreatureSpellInfo();
 
+	// Static methods
+
+	// BW1W120 005fa7d0 BW1M119 013b3b30
+	static const GMagicCreatureSpellInfo* GetCreatureReceiveSpellInfo(CREATURE_RECEIVE_SPELL_TYPE type);
+
 	// Non-virtual methods
 
 	// Out of line: LoadBinary at 0042dd10, Load at 0042dcb0.
-	INFO_DATA_BLOCK(SpellType, field_0x5c)
+	INFO_DATA_BLOCK(SpellType, field_0x94)
 	INFO_DERIVED_LOADERS(19, "MagicCreatureSpellInfo.h", GMagicInfo)
 };
 static_assert(sizeof(GMagicCreatureSpellInfo) == 0x9c, "Data type is of wrong size");

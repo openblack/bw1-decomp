@@ -3,10 +3,10 @@
 
 #include <assert.h>    /* For static_assert */
 #include <re_common.h> /* For ARRAY_SIZE, bool32_t, CLAMP */
+#include <stddef.h>    /* For wchar_t */
 #include <stdint.h>    /* For uint32_t */
 #include <stdio.h>     /* For FILE */
 #include <string.h>    /* For memcpy */
-#include <wchar.h>     /* For wchar_t */
 
 #include <chlasm/CreatureEnum.h> /* For enum CREATURE_ACTION */
 #include <chlasm/Enum.h>         /* For enum CREATURE_DESIRES, NUM_CREATURE_DESIRES */
@@ -211,7 +211,7 @@ static_assert(sizeof(CreatureDesireActionEntry) == 0x88, "Data type is of wrong 
 class CreatureDesireAttributeEntry : public GBaseInfo
 {
 public:
-	uint32_t field_0x10[0xa];
+	uint32_t Attributes[0xa];
 
 	// Override methods
 
@@ -229,7 +229,7 @@ public:
 	static CreatureDesireAttributeEntry* GetInfo() { return g_CreatureDesireAttributeEntries; }
 
 	// TODO(#377): The original declared this class in CreatureAction.h.
-	INFO_DATA_BLOCK(field_0x10, field_0x10)
+	INFO_DATA_BLOCK(Attributes, Attributes)
 	INFO_ROOT_LOADERS(72, "CreatureAction.h")
 };
 static_assert(sizeof(CreatureDesireAttributeEntry) == 0x38, "Data type is of wrong size");
@@ -263,7 +263,7 @@ public:
 class CreatureDesireForType : public GBaseInfo
 {
 public:
-	float ByCreatureType[0x11]; /* 0x10 */
+	float ByCreatureType[CREATURE_TYPE_LAST]; /* 0x10 */
 
 	// Override methods
 

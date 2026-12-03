@@ -10,10 +10,14 @@
 
 class Base;
 class GameThing;
+struct MapCoords;
 
 class SpellStormAndTornado : public Spell
 {
 public:
+	// BW1W120 0072dcc0 BW1M119 01536ae0
+	static void CreatePuttingOutFireReactionAtPosIfNecessary(MapCoords& pos);
+
 	uint8_t field_0xec[0xc];
 
 	// Override methods

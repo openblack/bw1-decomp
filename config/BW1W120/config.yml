@@ -58,6 +58,8 @@ block_relocations:
   - source: 0x00620157
 # start_system's low resolution texture threshold 13000000 is an immediate.
   - source: 0x00643039
+# start_system's OBJECT_HEAP_SIZE 0xc00000 is an immediate, not a pointer into PlayerSubStateTableEntry::SubStateTable.
+  - source: 0x00643147
 # SecretCreature's TIMER_VALUE_KEY 0x00440041004E0044 is a pair of immediates, not pointers into code.
   - source: 0x00711A63
   - source: 0x00711A69
@@ -681,6 +683,12 @@ add_relocations:
     type: x86_abs32
     target: '?MagicActionKnownAboutInfo@CreatureMagicActionKnownAboutEntry@@2PAV1@A'
     addend: 0x1260
+# Creature::ProcessSpellsReceived walks CreatureReceiveSpellEntry::Table by its Sound members: the loop ends one entry
+# past the table.
+  - source: 0x004F4AE3
+    type: x86_abs32
+    target: '?Table@CreatureReceiveSpellEntry@@2PAU1@A'
+    addend: 0x6E0
 # CreatureSubActions.cpp's SubStateInitiateFaceDownSlope walks MapXZDirections8 by its z members: the loop ends two bytes
 # past the array.
   - source: 0x00504250

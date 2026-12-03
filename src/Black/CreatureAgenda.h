@@ -77,6 +77,8 @@ public:
 	void Process();
 	// BW1W120 004e3880 BW1M119 015ef450
 	bool32_t IsObjectSuitableForAction(GameThingWithPos* object, CREATURE_ACTION action);
+	// BW1W120 004e38e0 BW1M119 015ef2d0
+	bool32_t IsObjectSuitableToBeUsedByAction(GameThingWithPos* object, CREATURE_ACTION action);
 	// BW1W120 0049a7d0 BW1M119 01232ca0
 	int ConstructSubActionsForExamineByPickingUp(unsigned long param_1);
 	// BW1W120 0049aa20 BW1M119 01232ac0

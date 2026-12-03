@@ -3,6 +3,7 @@
 # Kinds are the encoders in post_link_patch.py. Kept sorted by address (python
 # tools/post_link_patch.py --check-tables); git merges this file with merge=union and the loader
 # sorts the rows, so PRs adding rows for different units do not conflict.
+
 0x0040113B call_rel32 0x00401879  # Abode
 0x0040116A call_indirect 0x008A98A8  # Abode: __imp__waveInClose@4
 0x004011CC padding_bytes 4516a103  # Abode
@@ -119,6 +120,21 @@
 0x0042A32B call_rel32 0x00401879  # AudioSFX
 0x0042A5EA call_indirect 0x008A9328  # AudioSFX: __imp__LHEditBox__YAHPBDKKKK0HPAD_Z@4
 0x0042A61A call_indirect 0x008A901C  # AudioSFX: __imp__TrackMouseEvent@4
+0x0042B33B call_rel32 0x00401879  # Balance
+0x0042D56B call_rel32 0x00401879  # Balance
+0x0042D6FA call_indirect 0x008A97AC  # Balance: __imp__ShellExecuteA@4
+0x0042DA5B call_rel32 0x00401879  # Balance
+0x0042DF5B call_rel32 0x00401879  # Balance
+0x0042E48A call_indirect 0x008A9990  # Balance: __imp___1Dialup__QAE_XZ@4
+0x0042E79A call_indirect 0x008A9260  # Balance: __imp__GetLocaleInfoW@16
+0x0042EDCB call_rel32 0x00401879  # Balance
+0x0042F79A call_indirect 0x008A900C  # Balance: __imp__GetUserNameA@4
+0x0042FA3A call_indirect 0x008A98C0  # Balance: __imp__mmioOpenA@12
+0x0042FBAB call_rel32 0x00401879  # Balance
+0x0042FC6A call_indirect 0x008A991C  # Balance: __imp__ioctlsocket@4
+0x0043097A call_indirect 0x008A937C  # Balance: __imp_?LogErrorCodeS@LHLogger@@SAHPAD0KPAULHErrorCode@@KZZ
+0x00434D1B call_rel32 0x00401879  # Balance
+0x004352FB call_rel32 0x00401879  # Balance
 0x004360BB call_rel32 0x00401879  # Ball
 0x004360CB call_rel32 0x00401879  # Ball
 0x0043641B call_rel32 0x00401879  # Base
@@ -161,6 +177,8 @@
 0x0044790A call_indirect 0x008A97AC  # camerahelp: __imp__ShellExecuteA@4
 0x00448C3B call_rel32 0x00401879  # camerahelp
 0x0044909A call_indirect 0x008A998C  # camerahelp: __imp_?GetNoDialUpConnections@Dialup@@QAEKXZ
+0x0044A84B call_rel32 0x00401879  # CameraModeCtrInteract
+0x0044AB2B call_rel32 0x00401879  # CameraModeCtrInteract
 0x0044ABCA call_indirect 0x008A9190  # CameraModeDance: __imp__RemoveDirectoryA@4
 0x0044AC8B call_rel32 0x00401879  # CameraModeDance
 0x0044ACCA call_indirect 0x008A96C4  # CameraModeDance: __imp__LHWaveGetQMixerDirectSoundObject...
@@ -178,6 +196,8 @@
 0x0046312B call_rel32 0x00401879  # Citadel
 0x00463A2A call_indirect 0x008A9034  # Citadel: __imp__DirectInputCreateA@4
 0x0046408B call_rel32 0x00401879  # Citadel
+0x004695BA call_indirect 0x008A9998  # CitadelPart: __imp_?Release@Dialup@@QAEXXZ
+0x0046975A call_indirect 0x008A9254  # CitadelPart: __imp__WaitForSingleObject@8
 0x0046AECB call_rel32 0x00401879  # Config
 0x0046B7AB call_rel32 0x00401879  # Container
 0x0046EE0B call_rel32 0x00401879  # ControlMap
@@ -205,6 +225,13 @@
 0x004C812A call_indirect 0x008A901C  # CreatureEmpathy: __imp__TrackMouseEvent@4
 0x004C840B call_rel32 0x00401879  # CreatureEmpathy
 0x004C848B call_rel32 0x00401879  # CreatureFace
+0x004C891B call_rel32 0x00401879  # CreatureHelp
+0x004CA28A call_indirect 0x008A97AC  # CreatureHelp: __imp__ShellExecuteA@4
+0x004CA5FA call_indirect 0x008A99A0  # CreatureHelp: __imp_?Connect@Dialup@@QAEHHP6GXHPAX@ZPAG20@Z
+0x004CB3BB call_rel32 0x00401879  # CreatureInitialLesson
+0x004CC8BA call_indirect 0x008A9978  # CreatureInitialLesson: __imp__CoFileTimeToDosDateTime@12
+0x004CE18A call_indirect 0x008A9004  # CreatureInitialLesson: __imp__RegCloseKey@4
+0x004CE25A call_indirect 0x008A98B8  # CreatureInitialLesson: __imp__waveInUnprepareHeader@12
 0x004CE31B call_rel32 0x00401879  # CreatureLeash
 0x004CE6DB call_rel32 0x00401879  # CreatureLeash
 0x004CF05A call_indirect 0x008A991C  # CreatureLeash: __imp__ioctlsocket@4
@@ -228,6 +255,32 @@
 0x004D3C4B call_rel32 0x00401879  # CreatureMentalAttribute
 0x004D3D5B call_rel32 0x00401879  # CreatureMentalAttribute
 0x004D3DDB call_rel32 0x00401879  # CreatureMentalAttribute
+0x004D426B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D433B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D434A call_indirect 0x008A9328  # CreatureMentalAttributeTest: __imp__LHEditBox__YAHPBDKKKK0HPAD_Z@4
+0x004D4B7A call_indirect 0x008A901C  # CreatureMentalAttributeTest: __imp__TrackMouseEvent@4
+0x004D52AB call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D5D5B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D63FB call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D641B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D642B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D646B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D647B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D64BB call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D64CB call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D650B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D651B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D655B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D656B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D65AB call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D65BB call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D65FB call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D660B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D664B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D665B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D6B0B call_rel32 0x00401879  # CreatureMentalAttributeTest
+0x004D6E3A call_indirect 0x008A97AC  # CreatureMentalAttributeTest: __imp__ShellExecuteA@4
+0x004D6FBA call_indirect 0x008A9980  # CreatureMentalAttributeTest: __imp_??0Dialup@@QAE@XZ
 0x004D968B call_rel32 0x00401879  # CreatureMentalBeliefs
 0x004DA00A call_indirect 0x008A9944  # CreatureMentalBeliefs: __imp__BinkNextFrame@4
 0x004DA5DA call_indirect 0x008A9970  # CreatureMentalBeliefs: __imp__GetOpenFileNameA@4
@@ -252,7 +305,18 @@
 0x004E152A call_indirect 0x008A9024  # CreatureMentalLearn: __imp__DirectDrawCreateEx@4
 0x004E2D0B call_rel32 0x00401879  # CreatureMentalMisc
 0x004E35BB call_rel32 0x00401879  # CreatureMentalObjectMultipliers
+0x004E36BB call_rel32 0x00401879  # CreatureMentalObjectTests
+0x004E395A call_indirect 0x008A9328  # CreatureMentalObjectTests: __imp__LHEditBox__YAHPBDKKKK0HPAD_Z@4
+0x004E3A1B call_rel32 0x00401879  # CreatureMentalObjectTests
+0x004E3B3A call_indirect 0x008A901C  # CreatureMentalObjectTests: __imp__TrackMouseEvent@4
+0x004E3E1A call_indirect 0x008A97AC  # CreatureMentalObjectTests: __imp__ShellExecuteA@4
+0x004E499B call_rel32 0x00401879  # CreatureMentalObjectTests
+0x004E4B5B call_rel32 0x00401879  # CreatureMentalObjectTests
+0x004E4B6B call_rel32 0x00401879  # CreatureMentalObjectTests
+0x004E4C8A call_indirect 0x008A9988  # CreatureMentalObjectTests: __imp_?Initialise@Dialup@@QAEHXZ
 0x004EAC5B call_rel32 0x00401879  # CreatureMorph
+0x004EED7B call_rel32 0x00401879  # CreaturePen
+0x004EEF5B call_rel32 0x00401879  # CreaturePen
 0x004F036B call_rel32 0x00401879  # CreaturePlan
 0x004F11AB call_rel32 0x00401879  # CreaturePlan
 0x004F126B call_rel32 0x00401879  # CreaturePlan
@@ -260,6 +324,34 @@
 0x004F1B5B call_rel32 0x00401879  # CreaturePlan
 0x004F218B call_rel32 0x00401879  # CreaturePreviousActionContext
 0x004F231B call_rel32 0x00401879  # CreaturePreviousContext
+0x004F3C9B call_rel32 0x00401879  # CreatureReceiveSpell
+0x004F477A call_indirect 0x008A9090  # CreatureReceiveSpell
+0x004F4C4A call_indirect 0x008A903C  # CreatureReceiveSpell
+0x004F546B call_rel32 0x00401879  # CreatureReceiveSpell
+0x004F56DB call_rel32 0x00401879  # CreatureReceiveSpell
+0x004F576B call_rel32 0x00401879  # CreatureReceiveSpell
+0x004F5BFA call_indirect 0x008A9854  # CreatureReceiveSpell
+0x004F5C1A call_indirect 0x008A97AC  # CreatureReceiveSpell
+0x004F5C5A call_indirect 0x008A9994  # CreatureReceiveSpell
+0x004F5C7A call_indirect 0x008A9234  # CreatureReceiveSpell
+0x004F5CBA call_indirect 0x008A9704  # CreatureReceiveSpell
+0x004F5CDA call_indirect 0x008A9934  # CreatureReceiveSpell
+0x004F5D1A call_indirect 0x008A9970  # CreatureReceiveSpell
+0x004F5D3A call_indirect 0x008A9028  # CreatureReceiveSpell
+0x004F5D7A call_indirect 0x008A9034  # CreatureReceiveSpell
+0x004F5D9A call_indirect 0x008A90B8  # CreatureReceiveSpell
+0x004F60AB call_rel32 0x00401879  # CreatureRespond
+0x004F626B call_rel32 0x00401879  # CreatureRespond
+0x004F718B call_rel32 0x00401879  # CreatureSelect
+0x004F76BB call_rel32 0x00401879  # CreatureShowLesson
+0x004F78BB call_rel32 0x00401879  # CreatureSigmoid
+0x004F78EB call_rel32 0x00401879  # CreatureSigmoid
+0x004F796B call_rel32 0x00401879  # CreatureSpell
+0x004F81EB call_rel32 0x00401879  # CreatureSpell
+0x004F825A call_indirect 0x008A903C  # CreatureSpell: __imp__DirectXSetupGetVersion
+0x004F874B call_rel32 0x00401879  # CreatureSpell
+0x004F88AA call_indirect 0x008A987C  # CreatureSpell: __imp__SetMenu@8
+0x004F8A3B call_rel32 0x00401879  # CreatureSpell
 0x004F8D6B call_rel32 0x00401879  # CreatureSubAction
 0x004FF68B call_rel32 0x00401879  # SubArgument
 0x004FF81B call_rel32 0x00401879  # SubArgument

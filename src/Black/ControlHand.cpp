@@ -673,7 +673,11 @@ void CHand::OperateInteractionCamera(long hand_state)
 			}
 			else if (!InteractionCameraActive)
 			{
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 				NEW(746) CameraModeCtrInteract(camera, InteractCreature);
+#else
+				NEW(746) CameraModeCtrInteract(camera, InteractCreature3d);
+#endif
 				InteractionCameraActive = true;
 				InteractionTime = 0;
 			}

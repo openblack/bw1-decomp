@@ -62,23 +62,23 @@ public:
 	// BW1W120 00439700 BW1M119 010b71c0
 	virtual bool32_t IsCastShadowAtNight() { return true; }
 	// BW1W120 004e48d0 BW1M119 015ec5e0
-	virtual bool32_t CanBeEatenByCreature(Creature* param_1);
+	virtual bool32_t CanBeEatenByCreature(Creature* creature);
 	// BW1W120 00439640 BW1M119 010b6d00
 	virtual bool32_t CanBePlayedWithByCreature(Creature* creature) { return true; }
 	// BW1W120 004e4cc0 BW1M119 015eb8c0
-	virtual bool32_t CanBePickedUpByCreature(Creature* param_1);
+	virtual bool32_t CanBePickedUpByCreature(Creature* creature);
 	// BW1W120 00439630 BW1M119 010b6cb0
 	virtual bool32_t CanBeStompedOnByCreature(Creature* creature) { return true; }
 	// BW1W120 004e4c40 BW1M119 015eb9d0
-	virtual bool32_t IsToyAwayFromHome(Creature* param_1);
+	virtual bool32_t IsToyAwayFromHome(Creature* creature);
 	// BW1W120 00609020 BW1M119 013c7590
-	virtual bool32_t IsToy(Creature* param_1);
+	virtual bool32_t IsToy(Creature* creature);
 	// BW1W120 00609050 BW1M119 013c7510
-	virtual bool32_t IsToyBall(Creature* param_1);
+	virtual bool32_t IsToyBall(Creature* creature);
 	// BW1W120 00609070 BW1M119 013c7490
-	virtual bool32_t IsToyDie(Creature* param_1);
+	virtual bool32_t IsToyDie(Creature* creature);
 	// BW1W120 00609090 BW1M119 013c7410
-	virtual bool32_t IsToyCuddly(Creature* param_1);
+	virtual bool32_t IsToyCuddly(Creature* creature);
 	// BW1W120 00609110 BW1M119 0104fe20
 	virtual bool32_t IsFence();
 	// BW1W120 004396d0 BW1M119 010b70f0
@@ -149,7 +149,7 @@ public:
 	// BW1W120 00609320 BW1M119 013c6bd0
 	virtual bool32_t CanBecomeAPhysicsObject();
 	// BW1W120 00609010 BW1M119 013c7620
-	virtual bool32_t CreatureMustAvoid(Creature* param_1);
+	virtual bool32_t CreatureMustAvoid(Creature* creature);
 	// BW1W120 00608ac0 BW1M119 013c8210
 	virtual void AddToRoutePlan(RPHolder* param_1, Creature* param_2, int param_3,
 	                            void(__cdecl* param_4)(int, Point2D, float, int));

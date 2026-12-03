@@ -17,7 +17,8 @@ static void EmptyPSysProperties0(int arg0, int arg1, int arg2, int arg3, int arg
                                  int arg16, int arg17, int arg18, int arg19, int arg20, int arg21, int arg22, int arg23,
                                  int arg24, int arg25, int arg26, int arg27, int arg28, int arg29, int arg30, int arg31,
                                  int arg32, int arg33, int arg34, int arg35, int arg36, int arg37, int arg38, int arg39,
-                                 int arg40, int arg41, int arg42, int arg43, int arg44, int arg45, int arg46)
+                                 int arg40, int arg41, int arg42, int arg43, int arg44, int arg45, int arg46, int arg47,
+                                 int arg48, int arg49, int arg50, int arg51, int arg52, int arg53, int arg54)
 {
 }
 #if defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)

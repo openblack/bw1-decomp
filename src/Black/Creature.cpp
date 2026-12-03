@@ -664,13 +664,13 @@ char* Creature::GetDebugText()
 void Creature::SetToZero()
 {
 	RemoteCreature = false;
-	ParticleContainer0x11e4 = NULL;
-	field_0x11f0 = 0;
+	LastCreatureTargetVisual = NULL;
+	LastCreatureTargetActive = 0;
 	bookmark_graphic = NULL;
-	field_0x11e8 = NULL;
-	field_0x1078 = NULL;
-	ParticleContainer0x1080 = NULL;
-	ParticleContainer0x107c = NULL;
+	LastCreatureTargetObject = NULL;
+	ActiveSpell = NULL;
+	RightHandMagicBeam = NULL;
+	LeftHandMagicBeam = NULL;
 	SpotVisual = NULL;
 	SwapMindEffect = NULL;
 	memset(Tattoos, 0, sizeof(Tattoos));
@@ -707,8 +707,8 @@ void Creature::SetToZero()
 	AlwaysCatch = false;
 	InCreatureHand = NULL;
 	TurnsBeforeConsideringDecision = 0;
-	field_0x10ec = 0;
-	field_0x10f0 = 0;
+	LastTownSeen = NULL;
+	LastCitadelSeen = NULL;
 	RespondingToEmergency = false;
 	LastTownImpressed = NULL;
 	LastImpressiveDanceTurn = 0;
@@ -1014,20 +1014,20 @@ void Creature::ToBeDeleted(bool32_t delete_now)
 			status->LeashStatus->SetOn(this, false);
 		}
 	}
-	if (field_0x1078 != NULL)
+	if (ActiveSpell != NULL)
 	{
-		field_0x1078->ToBeDeleted(false);
-		field_0x1078 = NULL;
+		ActiveSpell->ToBeDeleted(false);
+		ActiveSpell = NULL;
 	}
-	if (ParticleContainer0x107c != NULL)
+	if (LeftHandMagicBeam != NULL)
 	{
-		ParticleContainer0x107c->ToBeDeleted(false);
-		ParticleContainer0x107c = NULL;
+		LeftHandMagicBeam->ToBeDeleted(false);
+		LeftHandMagicBeam = NULL;
 	}
-	if (ParticleContainer0x1080 != NULL)
+	if (RightHandMagicBeam != NULL)
 	{
-		ParticleContainer0x1080->ToBeDeleted(false);
-		ParticleContainer0x1080 = NULL;
+		RightHandMagicBeam->ToBeDeleted(false);
+		RightHandMagicBeam = NULL;
 	}
 	if (SpotVisual != NULL)
 	{
@@ -1040,10 +1040,10 @@ void Creature::ToBeDeleted(bool32_t delete_now)
 		SwapMindEffect = NULL;
 	}
 	ReceiveSpell->CtrGestureDelete();
-	if (ParticleContainer0x11e4 != NULL)
+	if (LastCreatureTargetVisual != NULL)
 	{
-		ParticleContainer0x11e4->ToBeDeleted(false);
-		ParticleContainer0x11e4 = NULL;
+		LastCreatureTargetVisual->ToBeDeleted(false);
+		LastCreatureTargetVisual = NULL;
 	}
 	if (bookmark_graphic != NULL)
 	{
@@ -3679,7 +3679,7 @@ char* Creature::ThingHeLikesMostText(CREATURE_DESIRES desire)
 	{
 		agenda = mind->decision_tree_collection.agendas[DECISION_TREE_TYPE_ACTION_OBJECT].contents[desire];
 	}
-	return agenda->trees[0].FindBestNodeInTree()->CalculateText();
+	return agenda->BestTree.FindBestNodeInTree()->CalculateText();
 }
 
 uint32_t Creature::ThingHeLikesMostMesh(CREATURE_DESIRES desire)
@@ -3711,7 +3711,7 @@ uint32_t Creature::ThingHeLikesMostMesh(CREATURE_DESIRES desire)
 	{
 		agenda = mind->decision_tree_collection.agendas[DECISION_TREE_TYPE_ACTION_OBJECT].contents[desire];
 	}
-	return agenda->trees[0].FindBestNodeInTree()->CalculateMesh();
+	return agenda->BestTree.FindBestNodeInTree()->CalculateMesh();
 }
 
 void Creature::SwapMinds(Creature* new_creature, Creature* my_creature)
@@ -3882,7 +3882,7 @@ void Creature::CopyDifferentCreatureInfoToCreatureInfo()
 		CreatureInfo::GetInfo()[type].RestLifeGain = DifferentCreatureInfo::GetInfo()[type].field_0x58;
 		CreatureInfo::GetInfo()[type].SecondsPerAgeIncrease = DifferentCreatureInfo::GetInfo()[type].field_0x5c;
 		CreatureInfo::GetInfo()[type].PooPerFood = DifferentCreatureInfo::GetInfo()[type].field_0x60;
-		CreatureInfo::GetInfo()[type].field_0x37c = DifferentCreatureInfo::GetInfo()[type].field_0x64;
+		CreatureInfo::GetInfo()[type].TimesToSeeBeforeLearntScale = DifferentCreatureInfo::GetInfo()[type].field_0x64;
 		CreatureInfo::GetInfo()[type].AlignmentChangeScale =
 			DifferentCreatureInfo::GetInfo()[type].AlignmentChangeScale;
 	}

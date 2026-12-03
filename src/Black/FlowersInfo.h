@@ -12,6 +12,11 @@
 class Base;
 class GObjectInfo;
 
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 10)
+#endif
+
 class GFlowersInfo : public GFeatureInfo
 {
 public:
@@ -38,5 +43,8 @@ public:
 	INFO_DATA_BLOCK(field_0x124, field_0x124)
 	INFO_DERIVED_LOADERS(106, "Feature.h", GFeatureInfo)
 };
+
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) (line)
 
 #endif /* BW1_DECOMP_FLOWERS_INFO_INCLUDED_H */

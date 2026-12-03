@@ -212,13 +212,13 @@ void Creature::ProcessSubAction()
 	{
 		return;
 	}
-	if (mind->agenda.SubActionAgenda.field_0x20 != 0)
+	if (mind->agenda.SubActionAgenda.WaitingForBodyAction)
 	{
 		if (physical->Creature3d->IsPerformingBodyAction())
 		{
 			return;
 		}
-		mind->agenda.SubActionAgenda.field_0x20 = 0;
+		mind->agenda.SubActionAgenda.WaitingForBodyAction = false;
 	}
 	int (Creature::*function)();
 	while (
@@ -353,7 +353,7 @@ CreatureSubActionAgenda::CreatureSubActionAgenda(Creature* creature)
 	field_0xc38 = 0;
 	AskedToPlayGame = false;
 	Partner = NULL;
-	field_0x20 = 0;
+	WaitingForBodyAction = false;
 	HandStatus = NULL;
 	GestureFraction = 0.0f;
 	this->creature = creature;

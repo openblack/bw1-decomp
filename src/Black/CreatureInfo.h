@@ -53,7 +53,9 @@ public:
 	uint32_t field_0x284;
 	float    field_0x288[0x2];
 	float    ObservedActionIncreaseTimeScale; /* 0x290 */
-	float    field_0x294[0x3];
+	float    SpellChantsPerEnergy;            /* 0x294 */
+	float    MinSpellCastingEnergy;           /* 0x298 */
+	float    field_0x29c;
 	float    WatchingFeedback;
 	float    MinFeedback;
 	uint32_t ActionNoveltyTurns;
@@ -66,7 +68,21 @@ public:
 	float    SecondsBeforeReactingToSameCreatureAgain;
 	float    field_0x2e0[0x2];
 	float    RunAwayDistance;
-	float    field_0x2ec[0x13];
+	float    LookSideToSideMaxAngle;
+	float    LookSideToSideSpeed;
+	float    LookPitchStart;
+	float    LookPitchMax;
+	float    LookPitchSpeed;
+	float    RunAwayLookDuration;
+	float    RunAwayLookAwayDuration;
+	float    LookTowardsMaxDistance;
+	float    ProblemHelpIntervalSeconds;
+	float    field_0x310;
+	float    TutorialHelpIntervalSeconds;
+	float    EnergyHelpThreshold[2];
+	float    LifeHelpThreshold[2];
+	float    ExhaustionHelpThreshold[2];
+	float    DehydrationHelpThreshold[2];
 	float    EmpathySourceIncrease; /* 0x338 */
 	float    field_0x33c[0x2];
 	uint32_t field_0x344;
@@ -81,12 +97,17 @@ public:
 	float    InterestInThingToLookAt[THING_TO_LOOK_AT_TYPE_LAST];
 	float    SleepTimeScale;
 	float    FoodSizeScale; /* 0x378 */
-	float    field_0x37c;
+	float    TimesToSeeBeforeLearntScale;
 	float    PooPerFood;
 	float    AlignmentChangeScale; /* 0x384 */
 	float    ImpressiveSizeBonus;
 	float    ImpressiveSizeScale;
-	float    field_0x390;
+	float    SpellChantSizeScale;
+
+	// TODO(#377): The original declared this class in Creature.h.
+	// Out of line: LoadBinary at 0042e6c0, Load at 0042e620.
+	INFO_DATA_BLOCK(CreatureType, SpellChantSizeScale)
+	INFO_DERIVED_LOADERS(160, "Creature.h", GLivingInfo)
 
 	// Override methods
 
@@ -107,11 +128,6 @@ public:
 
 	// BW1W120 inlined BW1M119 011e9e60
 	static CreatureInfo* GetInfo() { return Infos; }
-
-	// TODO(#377): The original declared this class in Creature.h.
-	// Out of line: LoadBinary at 0042e6c0, Load at 0042e620.
-	INFO_DATA_BLOCK(CreatureType, field_0x390)
-	INFO_DERIVED_LOADERS(160, "Creature.h", GLivingInfo)
 };
 
 #endif /* BW1_DECOMP_CREATURE_INFO_INCLUDED_H */

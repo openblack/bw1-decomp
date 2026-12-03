@@ -16,7 +16,7 @@ class CreatureActionKnownAboutEntry : public GBaseInfo
 public:
 	char              Name[0x40];
 	CREATURE_DESIRES  Desire;
-	uint32_t          field_0x54;
+	uint32_t          NumTimesToSeeBeforeLearnt;
 	float             SecondsToLearn;
 	uint32_t          field_0x5c;
 	DEVELOPMENT_PHASE DevelopmentPhase;
@@ -50,7 +50,7 @@ class CreatureMagicActionKnownAboutEntry : public CreatureActionKnownAboutEntry
 {
 public:
 	CREATURE_ACTION MimickingAction;
-	uint32_t        field_0x6c;
+	float           EnergyCostScale;
 
 	// Static data
 
@@ -62,7 +62,7 @@ public:
 	// BW1W120 inlined BW1M119 0126b240
 	static CreatureMagicActionKnownAboutEntry* GetMagicActionKnownAboutInfo();
 
-	INFO_DATA_BLOCK(MimickingAction, field_0x6c)
+	INFO_DATA_BLOCK(MimickingAction, EnergyCostScale)
 	INFO_DERIVED_LOADERS(27, "CreatureMentalLearnAction.h", CreatureActionKnownAboutEntry)
 };
 static_assert(sizeof(CreatureMagicActionKnownAboutEntry) == 0x70, "Data type is of wrong size");

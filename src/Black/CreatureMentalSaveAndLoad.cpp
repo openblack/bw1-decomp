@@ -42,9 +42,8 @@
 #include "Serialise.h"
 #include "Utils.h"
 
-#define NO_SAVED_CREATURE          (-1)
-#define NO_SAVED_PLAYER            0xff
-#define DECISION_TREE_MAX_EXAMPLES 16
+#define NO_SAVED_CREATURE (-1)
+#define NO_SAVED_PLAYER   0xff
 
 #define SAVED_CREATURE_PATH     "%s\\SavedCreature%d"
 #define SAVE_SLOT_PATH          "%s\\%i"
@@ -92,7 +91,7 @@ bool32_t Creature::Save(GameOSFile& file)
 		char mindPath[MAX_PATH];
 		GGame::g_game->path_creator.GetSaveGamePath(path);
 		sprintf(path, SAVE_SLOT_PATH, path, SaveGameRoom::CurrentSlot);
-		if (SaveGameRoom::CurrentSlot > SAVE_GAME_ROOM_LAST_NORMAL_SLOT &&
+		if (SaveGameRoom::CurrentSlot > SAVE_GAME_ROOM_VORTEX_SLOT &&
 		    SaveGameRoom::CurrentSlot <= SAVE_GAME_ROOM_LAST_CIRCLE_SLOT)
 		{
 			sprintf(path, SAVE_SLOT_PATH, path, GGame::g_game->LandNumber);
@@ -120,15 +119,15 @@ bool32_t Creature::Save(GameOSFile& file)
 		file.WriteIt(FizzSpeed);
 		file.WriteIt(FrozAmount);
 		file.WriteIt(IgnoredByVillagers);
-		file.WritePtr(field_0x1078);
+		file.WritePtr(ActiveSpell);
 		file.WritePtr(SpotVisual);
 		file.WritePtr(SwapMindEffect);
-		file.WritePtr(ParticleContainer0x107c);
-		file.WritePtr(ParticleContainer0x1080);
-		file.WriteIt(field_0x11d8);
-		file.WritePtr(ParticleContainer0x11e4);
-		file.WritePtr(field_0x11e8);
-		file.WriteIt(field_0x11f0);
+		file.WritePtr(LeftHandMagicBeam);
+		file.WritePtr(RightHandMagicBeam);
+		file.WriteIt(LastCreatureTargetPos);
+		file.WritePtr(LastCreatureTargetVisual);
+		file.WritePtr(LastCreatureTargetObject);
+		file.WriteIt(LastCreatureTargetActive);
 		file.WritePtr(arena);
 		file.WriteIt(HomePos);
 		LH3DCreature* creature3d = GetCreature3D();
@@ -190,7 +189,7 @@ bool32_t CreatureSubActionAgenda::Save(GameOSFile& file)
 	file.WriteIt(NumSubActions);
 	file.WriteIt(field_0x18);
 	file.WriteIt(MainSubAction);
-	file.WriteIt(field_0x20);
+	file.WriteIt(WaitingForBodyAction);
 	for (unsigned long i = CurrentSubAction; i < NumSubActions; i++)
 	{
 		CreatureSubAction& subAction = SubActions[i];
@@ -233,8 +232,8 @@ bool32_t CreatureSubActionAgenda::Load(GameOSFile& file)
 	file.ReadIt(NumSubActions);
 	file.ReadIt(field_0x18);
 	file.ReadIt(MainSubAction);
-	file.ReadIt(field_0x20);
-	field_0x20 = 1;
+	file.ReadIt(WaitingForBodyAction);
+	WaitingForBodyAction = true;
 	for (unsigned long i = CurrentSubAction; i < NumSubActions; i++)
 	{
 		CreatureSubAction& subAction = SubActions[i];
@@ -316,15 +315,15 @@ bool32_t Creature::Load(GameOSFile& file)
 		file.ReadIt(FizzSpeed);
 		file.ReadIt(FrozAmount);
 		file.ReadIt(IgnoredByVillagers);
-		file.ReadPtr((GameThing**)&field_0x1078);
+		file.ReadPtr((GameThing**)&ActiveSpell);
 		file.ReadPtr((GameThing**)&SpotVisual);
 		file.ReadPtr((GameThing**)&SwapMindEffect);
-		file.ReadPtr((GameThing**)&ParticleContainer0x107c);
-		file.ReadPtr((GameThing**)&ParticleContainer0x1080);
-		file.ReadIt(field_0x11d8);
-		file.ReadPtr((GameThing**)&ParticleContainer0x11e4);
-		file.ReadPtr((GameThing**)&field_0x11e8);
-		file.ReadIt(field_0x11f0);
+		file.ReadPtr((GameThing**)&LeftHandMagicBeam);
+		file.ReadPtr((GameThing**)&RightHandMagicBeam);
+		file.ReadIt(LastCreatureTargetPos);
+		file.ReadPtr((GameThing**)&LastCreatureTargetVisual);
+		file.ReadPtr((GameThing**)&LastCreatureTargetObject);
+		file.ReadIt(LastCreatureTargetActive);
 		file.ReadPtr((GameThing**)&arena);
 		file.ReadIt(HomePos);
 		LH3DCreature* creature3d = GetCreature3D();
@@ -382,7 +381,7 @@ void Creature::ResolveLoad()
 	char mindPath[MAX_PATH];
 	GGame::g_game->path_creator.GetSaveGamePath(path);
 	sprintf(path, SAVE_SLOT_PATH, path, SaveGameRoom::CurrentSlot);
-	if (SaveGameRoom::CurrentSlot > SAVE_GAME_ROOM_LAST_NORMAL_SLOT &&
+	if (SaveGameRoom::CurrentSlot > SAVE_GAME_ROOM_VORTEX_SLOT &&
 	    SaveGameRoom::CurrentSlot <= SAVE_GAME_ROOM_LAST_CIRCLE_SLOT)
 	{
 		sprintf(path, SAVE_SLOT_PATH, path, GGame::g_game->LandNumber);
@@ -1201,17 +1200,17 @@ void CreatureActionOpinions::Load(Archive& archive)
 
 void DecisionTreeAgenda::Save(Archive& archive)
 {
-	archive << (long)tree_type;
-	archive << (long)creature_desires;
-	archive << (long)creature_desires;
+	archive << (long)TreeType;
+	archive << (long)Desire;
+	archive << (long)Action;
 	SaveExamples(archive);
 }
 
 void DecisionTreeAgenda::Load(Archive& archive)
 {
-	archive >> (long&)tree_type;
-	archive >> (long&)creature_desires;
-	archive >> (long&)creature_desires;
+	archive >> (long&)TreeType;
+	archive >> (long&)Desire;
+	archive >> (long&)Action;
 	LoadExamples(archive);
 	ConstructBestTreeForExamples();
 }

@@ -523,7 +523,7 @@ void LH3DCreature::Init(LHPoint& pos, void* param_2)
 		TattooFlip[i] = 0;
 		TattooRotate[i] = 0;
 	}
-	EyeState = 2;
+	EyeState = LH3D_CREATURE_EYE_STATE_OPEN;
 	Boite = NULL;
 	field_0x57a8 = 0;
 	PhysicsOb = NULL;
@@ -2737,7 +2737,7 @@ void LH3DCreature::StateSet(long state)
 	case LH3D_CREATURE_STATE_FINISH_STATIC:
 		if (CurrentAnim == C_STATIC_SLEEP)
 		{
-			EyeState = 2;
+			EyeState = LH3D_CREATURE_EYE_STATE_OPEN;
 			InitialiseDestructionBones();
 			StartDestruction();
 		}
@@ -2751,7 +2751,7 @@ void LH3DCreature::StateSet(long state)
 	case LH3D_CREATURE_STATE_DO_STATIC:
 		if (CurrentAnim == C_STATIC_SLEEP)
 		{
-			EyeState = 1;
+			EyeState = LH3D_CREATURE_EYE_STATE_CLOSED;
 			ClearField5044();
 		}
 		CycleTime[0] = 0;
@@ -2772,7 +2772,7 @@ void LH3DCreature::StateSet(long state)
 		CycleTime[0] = 0;
 		break;
 	case LH3D_CREATURE_STATE_RESURRECT:
-		EyeState = 2;
+		EyeState = LH3D_CREATURE_EYE_STATE_OPEN;
 		CycleTime[0] = 0;
 		break;
 	case LH3D_CREATURE_STATE_FIGHT_MAIN:
@@ -2798,7 +2798,7 @@ void LH3DCreature::StateSet(long state)
 		break;
 	case LH3D_CREATURE_STATE_DEAD:
 		ClearField5044();
-		EyeState = 1;
+		EyeState = LH3D_CREATURE_EYE_STATE_CLOSED;
 		break;
 	}
 }
@@ -2858,11 +2858,11 @@ void LH3DCreature::StateSwitch()
 					}
 					if (GMagicEffectInfo::GetInfo()[field_0x4b28].field_0xf0)
 					{
-						creature->CastSpellOnObject((MAGIC_TYPE)field_0x4b28, FightCreature->creature, 2.0f, 0);
+						creature->CastSpellOnObject((MAGIC_TYPE)field_0x4b28, FightCreature->creature, 2.0f, false);
 					}
 					else if (GMagicEffectInfo::GetInfo()[field_0x4b28].field_0xf4)
 					{
-						creature->CastSpellOnObject((MAGIC_TYPE)field_0x4b28, creature, 2.0f, 0);
+						creature->CastSpellOnObject((MAGIC_TYPE)field_0x4b28, creature, 2.0f, false);
 					}
 				}
 				field_0x4b2c = 0;
@@ -6485,7 +6485,7 @@ void LH3DCreature::DrawNow()
 		for (long eye = 0; eye < 2; eye++)
 		{
 			float scale = GetExtraHeadScale() * GetExtraEyesScale() * EyeScale * Size1 * EyeSizeScale;
-			if (EyeState == 3)
+			if (EyeState == LH3D_CREATURE_EYE_STATE_WIDE)
 			{
 				scale *= 1.1f;
 			}
@@ -6501,10 +6501,10 @@ void LH3DCreature::DrawNow()
 			LHPoint look;
 			switch (EyeState)
 			{
-			case 0:
-			case 1:
-			case 2:
-			case 3:
+			case LH3D_CREATURE_EYE_STATE_FRIGHTENED:
+			case LH3D_CREATURE_EYE_STATE_CLOSED:
+			case LH3D_CREATURE_EYE_STATE_OPEN:
+			case LH3D_CREATURE_EYE_STATE_WIDE:
 				if (HasLookPoint())
 				{
 					look = pos - LookPoint;
@@ -6517,7 +6517,7 @@ void LH3DCreature::DrawNow()
 					look.y = 0.0f;
 					look.z = -1.0f * -(float)cos(heading);
 				}
-				if (EyeState == 3)
+				if (EyeState == LH3D_CREATURE_EYE_STATE_WIDE)
 				{
 					look.x += ((long)GRand::LocalRand(201) - 100) * 0.009f;
 					look.y += ((long)GRand::LocalRand(201) - 100) * 0.009f;
@@ -6525,7 +6525,7 @@ void LH3DCreature::DrawNow()
 					time *= 5.0f;
 				}
 				break;
-			case 4: {
+			case LH3D_CREATURE_EYE_STATE_FORWARD: {
 				float heading = Heading;
 				look.x = -1.0f * (float)sin(heading);
 				look.y = 0.0f;
@@ -6611,15 +6611,15 @@ void LH3DCreature::DrawNow()
 			float angle;
 			switch (EyeState)
 			{
-			case 0:
-			case 3:
+			case LH3D_CREATURE_EYE_STATE_FRIGHTENED:
+			case LH3D_CREATURE_EYE_STATE_WIDE:
 				angle = EyeLidWideAngle[1] * PI_F;
 				break;
-			case 1:
+			case LH3D_CREATURE_EYE_STATE_CLOSED:
 				angle = EyeLidClosedAngle[1] * PI_F;
 				break;
-			case 2:
-			case 4:
+			case LH3D_CREATURE_EYE_STATE_OPEN:
+			case LH3D_CREATURE_EYE_STATE_FORWARD:
 				angle = EyeLidOpenAngle[1] * PI_F - asin(sinAngle) + EyeLidLevel * 0.3f;
 				switch (BlinkPhase)
 				{
@@ -6747,11 +6747,6 @@ void LH3DCreature::GetVomPoint(LHPoint* result)
 		LHMatrix* head = &GetSafeBuffer()[HeadBone];
 		result->Set(head->_41, head->_42, head->_43);
 	}
-}
-
-inline long LH3DCreature::GetLeftHand()
-{
-	return GetMirrorBone(RightHand);
 }
 
 void LH3DCreature::FillHeldObjectMatrix(LHMatrix* matrices)

@@ -19,36 +19,6 @@
 
 class Base;
 
-class CreatureDevelopmentDurationEntry : public GBaseInfo
-{
-public:
-	uint32_t Duration[DEVELOPMENT_PHASE_LAST];
-
-	// Override methods
-
-	// BW1W120 004db560 BW1M119 01260700
-	virtual GBaseInfo* GetBaseInfo(uint32_t& num_infos)
-	{
-		num_infos = ARRAY_SIZE(Infos);
-		return Infos;
-	}
-
-	// Static data
-
-	// BW1W120 00c843b0
-	static CreatureDevelopmentDurationEntry Infos[CREATURE_TYPE_LAST];
-
-	// Static methods
-
-	// BW1W120 inlined BW1M119 01260030
-	static CreatureDevelopmentDurationEntry* GetInfo() { return Infos; }
-
-	// TODO(#377): The original declared this class in CreatureMentalDesire.h.
-	// Out of line: LoadBinary at 0042e0c0, Load at 0042e080.
-	INFO_DATA_BLOCK(Duration, Duration)
-	INFO_ROOT_LOADERS(189, "CreatureMentalDesire.h")
-};
-
 class CreatureDevelopmentPhaseEntry : public GBaseInfo
 {
 public:
@@ -82,6 +52,36 @@ public:
 	// Out of line: LoadBinary at 0042e030, Load at 0042dff0.
 	INFO_DATA_BLOCK(Name, DeactivatedDesires)
 	INFO_ROOT_LOADERS(181, "CreatureMentalDesire.h")
+};
+
+class CreatureDevelopmentDurationEntry : public GBaseInfo
+{
+public:
+	uint32_t Duration[DEVELOPMENT_PHASE_LAST];
+
+	// Override methods
+
+	// BW1W120 004db560 BW1M119 01260700
+	virtual GBaseInfo* GetBaseInfo(uint32_t& num_infos)
+	{
+		num_infos = ARRAY_SIZE(Infos);
+		return Infos;
+	}
+
+	// Static data
+
+	// BW1W120 00c843b0
+	static CreatureDevelopmentDurationEntry Infos[CREATURE_TYPE_LAST];
+
+	// Static methods
+
+	// BW1W120 inlined BW1M119 01260030
+	static CreatureDevelopmentDurationEntry* GetInfo() { return Infos; }
+
+	// TODO(#377): The original declared this class in CreatureMentalDesire.h.
+	// Out of line: LoadBinary at 0042e0c0, Load at 0042e080.
+	INFO_DATA_BLOCK(Duration, Duration)
+	INFO_ROOT_LOADERS(189, "CreatureMentalDesire.h")
 };
 
 #endif /* BW1_DECOMP_CREATURE_DEVELOPMENT_INCLUDED_H */

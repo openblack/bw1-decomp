@@ -385,6 +385,11 @@ if config.version == "BW1W100":
         "?Sprite24To16@LHDraw@@QAE?AW4LH_RETURN@@JJPAULHSprite@@KPAVLHPixel16@@K@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    # HelpSystem::ProcessObjectInHand has no callers in 1.00; /OPT:REF dropped it and
+    # HasTimeElapsedSinceCategoryTriggered, which only it calls.
+    config.base_ldflags.append(
+        "/alternatename:?HasTimeElapsedSinceCategoryTriggered@HelpSystem@@QBEHW4HELP_SET_CATEGORY@@M@Z=_abort"
+    )
 # LHLogR.dll's project links without /DEBUG: unlike LHAudio (but for Creature
 # Isle's, below), LHMultiplayer, LHDialog (and runblack from 1.10 on) it has no
 # debug directory in any version. Without /DEBUG, link.exe (6.0 and VS.NET 2002's
@@ -706,6 +711,8 @@ Equivalent = config.non_matching  # Object should be linked when configured with
 
 # Object is only matching for specific versions
 def MatchingFor(*versions):
+    if set(versions) >= set(VERSIONS):
+        sys.exit(f"MatchingFor{versions} lists every version: use Matching instead")
     return config.version in versions
 
 
@@ -940,7 +947,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/AudioMusicThing.cpp"),
             GameCodeObject(Matching, "Black/AudioSFX.cpp"),
             GameCodeObject(Matching, "Black/audiotag.cpp", pch=PCH_EXCEPT_NO_STRING),
-            GameCodeObject(NonMatching, "Black/Balance.cpp"),
+            GameCodeObject(Matching, "Black/Balance.cpp"),
             GameCodeObject(Matching, "Black/BalanceData.cpp"),
             GameCodeObject(Matching, "Black/Ball.cpp"),
             GameCodeObject(Matching, "Black/Base.cpp", pch=False),
@@ -956,7 +963,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/CameraEditor.cpp"),
             GameCodeObject(NonMatching, "Black/camerahelp.cpp"),
             GameCodeObject(NonMatching, "Black/CameraModeCitadel.cpp"),
-            GameCodeObject(NonMatching, "Black/CameraModeCtrInteract.cpp"),
+            GameCodeObject(Matching, "Black/CameraModeCtrInteract.cpp"),
             GameCodeObject(Matching, "Black/CameraModeDance.cpp"),
             GameCodeObject(MatchingFor("BW1W120"), "Black/CameraModeFlyAndClick.cpp"),
             GameCodeObject(NonMatching, "Black/CameraModeFollow.cpp"),
@@ -973,10 +980,10 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/ChallengeRoomCamera.cpp"),
             GameCodeObject(Matching, "Black/Citadel.cpp"),
             GameCodeObject(NonMatching, "Black/CitadelHeart.cpp"),
-            GameCodeObject(NonMatching, "Black/CitadelPart.cpp"),
+            GameCodeObject(Matching, "Black/CitadelPart.cpp"),
             GameCodeObject(NonMatching, "Black/citadelpeople.cpp"),
             GameCodeObject(NonMatching, "Black/Collide.cpp"),
-            GameCodeObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Black/Config.cpp"),
+            GameCodeObject(Matching, "Black/Config.cpp"),
             GameCodeObject(Matching, "Black/Container.cpp", pch=PCH_PENDING),
             GameCodeObject(NonMatching, "Black/ControlHand.cpp"),
             GameCodeObject(NonMatching, "Black/ControlMap.cpp"),
@@ -993,8 +1000,9 @@ config.libs = [
             GameCodeObject(Matching, "Black/CreatureDump.cpp"),
             GameCodeObject(Matching, "Black/CreatureEmpathy.cpp"),
             GameCodeObject(Matching, "Black/CreatureFace.cpp"),
-            GameCodeObject(NonMatching, "Black/CreatureHelp.cpp"),
-            GameCodeObject(NonMatching, "Black/CreatureInitialLesson.cpp"),
+            GameCodeObject(Matching, "Black/CreatureHelp.cpp"),
+            GameCodeObject(Matching, "Black/CreatureInitialLesson.cpp"),
+            GameCodeObject(NonMatching, "Black/CreatureIslesBuildings.cpp"),
             GameCodeObject(Matching, "Black/CreatureLeash.cpp"),
             GameCodeObject(Matching, "Black/CreatureLessonChooser.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureLook.cpp"),
@@ -1015,24 +1023,28 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/CreatureMentalLearnAction.cpp"),
             GameCodeObject(Matching, "Black/CreatureMentalMisc.cpp"),
             GameCodeObject(Matching, "Black/CreatureMentalObjectMultipliers.cpp"),
-            GameCodeObject(NonMatching, "Black/CreatureMentalObjectTests.cpp"),
+            GameCodeObject(Matching, "Black/CreatureMentalObjectTests.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureMentalSaveAndLoad.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureMentalUsefulness.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureMimic.cpp"),
             GameCodeObject(Matching, "Black/CreatureMorph.cpp"),
-            GameCodeObject(NonMatching, "Black/CreaturePen.cpp"),
+            GameCodeObject(Matching, "Black/CreaturePen.cpp"),
             GameCodeObject(NonMatching, "Black/CreaturePhysical.cpp"),
             GameCodeObject(Matching, "Black/CreaturePlan.cpp"),
             GameCodeObject(Matching, "Black/CreaturePreviousActionContext.cpp"),
             GameCodeObject(Matching, "Black/CreaturePreviousContext.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureReaction.cpp"),
-            GameCodeObject(NonMatching, "Black/CreatureReceiveSpell.cpp"),
+            GameCodeObject(Matching, "Black/CreatureReceiveSpell.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureRoom.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureRoomCamera.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureRoomInfo.cpp"),
             GameCodeObject(NonMatching, "Black/Credits.cpp"),
+            GameCodeObject(Matching, "Black/CreatureRespond.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureScript.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureSelect.cpp"),
+            GameCodeObject(NonMatching, "Black/CreatureShowLesson.cpp"),
+            GameCodeObject(Matching, "Black/CreatureSigmoid.cpp"),
+            GameCodeObject(NonMatching, "Black/CreatureSpell.cpp"),
             GameCodeObject(Matching, "Black/CreatureSubAction.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureSubActions.cpp"),
             GameCodeObject(Matching, "Black/CreatureTests.cpp"),
@@ -1115,7 +1127,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/HandStateCamera.cpp"),
             GameCodeObject(Matching, "Black/HandStateCitadel.cpp"),
             GameCodeObject(Matching, "Black/HandStateCreature.cpp"),
-            GameCodeObject(NonMatching, "Black/HandStateGesture.cpp"),
+            GameCodeObject(Matching, "Black/HandStateGesture.cpp"),
             GameCodeObject(NonMatching, "Black/HandStateGrain.cpp"),
             GameCodeObject(Matching, "Black/HandStateHolding.cpp"),
             GameCodeObject(Matching, "Black/HandStateMultiPickUp.cpp"),
@@ -1136,7 +1148,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/HelpSystemInfo.cpp"),
             GameCodeObject(Matching, "Black/HelpSystemLevel.cpp"),
             GameCodeObject(NonMatching, "Black/HelpSystemMessage.cpp"),
-            GameCodeObject(NonMatching, "Black/HelpSystemProcess.cpp"),
+            GameCodeObject(Matching, "Black/HelpSystemProcess.cpp"),
             GameCodeObject(NonMatching, "Black/HelpSystemQuery.cpp"),
             GameCodeObject(Matching, "Black/HelpSystemToolTips.cpp"),
             GameCodeObject(Matching, "Black/HelpText.cpp"),
@@ -1247,7 +1259,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/PlayerComputerTown.cpp"),
             GameCodeObject(NonMatching, "Black/PlayerMessage.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/PlayerProfile.cpp"),
-            GameCodeObject(NonMatching, "Black/Playtime.cpp"),
+            GameCodeObject(Matching, "Black/Playtime.cpp"),
             GameCodeObject(NonMatching, "Black/PlaytimeDance.cpp"),
             GameCodeObject(Matching, "Black/Pot.cpp"),
             GameCodeObject(NonMatching, "Black/PowerSpin.cpp"),
@@ -1415,7 +1427,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/WorshipTotem.cpp", pch=False),
             GameCodeObject(Matching, "Black/WorldRoom.cpp"),
             GameCodeObject(NonMatching, "Black/WorldRoomCamera.cpp"),
-            GameCodeObject(NonMatching, "Black/WorldRoomInfo.cpp"),
+            GameCodeObject(Matching, "Black/WorldRoomInfo.cpp"),
             GameCodeObject(Matching, "Black/ZipData.cpp", pch=False),
 
             # Contains SSE instructions, could be result of compiling with intel compiler

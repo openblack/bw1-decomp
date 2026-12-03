@@ -49,6 +49,8 @@ public:
 	static void Setfillcol(long colour);
 };
 
+// BW1W120 00ef64f0 BW1M119 013421a0 (LHCombined Release)
+extern LH3DVideo::Col lblue;
 // BW1W120 00ef64f8 BW1M119 013421a8 (LHCombined Release)
 extern LH3DVideo::Col lgreen;
 // BW1W120 00ef64fc BW1M119 013421ac (LHCombined Release)

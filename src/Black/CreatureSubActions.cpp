@@ -545,7 +545,7 @@ int Creature::SubStatePerformCastSpellAtObject()
 		if (mind->agenda.SubActionAgenda.SubActions[mind->agenda.SubActionAgenda.CurrentSubAction].Spell != 0)
 		{
 			mind->agenda.BodyActionStarted = true;
-			if (!CastSpellOnObject((MAGIC_TYPE)mind->agenda.SubActionAgenda.GetSpellArgument(), object, 10.0f, 0))
+			if (!CastSpellOnObject((MAGIC_TYPE)mind->agenda.SubActionAgenda.GetSpellArgument(), object, 10.0f, false))
 				return CREATURE_SUB_STATE_RESULT_FAILURE;
 		}
 		TurnsUntilNextStateChange =
@@ -564,7 +564,7 @@ int Creature::SubStatePerformCastSpellAtPos()
 			mind->agenda.BodyActionStarted = true;
 			MapCoords coords;
 			GLandscape::ConvertLandscapePointToMapCoord(*mind->agenda.SubActionAgenda.GetPositionArgument(), coords);
-			if (!CastSpellAtPos((MAGIC_TYPE)mind->agenda.SubActionAgenda.GetSpellArgument(), coords, 10.0f, 0))
+			if (!CastSpellAtPos((MAGIC_TYPE)mind->agenda.SubActionAgenda.GetSpellArgument(), coords, 10.0f, false))
 				return CREATURE_SUB_STATE_RESULT_FAILURE;
 		}
 		TurnsUntilNextStateChange =
@@ -2860,13 +2860,13 @@ int Creature::SubStatePerformGesture()
 		}
 		if (hasHand)
 		{
-			ReceiveSpell->GesturePos = handPos;
-			ReceiveSpell->IsGestureAtHand = true;
+			ReceiveSpell->GestureInfo.GesturePosition = handPos;
+			ReceiveSpell->GestureInfo.Active = true;
 		}
 		else
 		{
-			ReceiveSpell->GesturePos = creature3d->position;
-			ReceiveSpell->IsGestureAtHand = false;
+			ReceiveSpell->GestureInfo.GesturePosition = creature3d->position;
+			ReceiveSpell->GestureInfo.Active = false;
 		}
 		return CREATURE_SUB_STATE_RESULT_CONTINUE;
 	}
