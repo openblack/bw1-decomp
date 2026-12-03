@@ -133,6 +133,14 @@ block_relocations:
   - source: 0x0081342E
   - source: 0x00813450
 add_relocations:
+  - source: 0x0080FA18
+    type: x86_abs32
+    target: '_?s_uv@?1??Open@LH3DFeetShadow@@SAXXZ@4PAY01MA'
+    addend: 0x24
+  - source: 0x0080FA4F
+    type: x86_abs32
+    target: '?g_list_uv@LH3DFeetShadow@@2PAMA'
+    addend: 0x84
 # GAbodeInfo::Find compares against AbodeInfos' tribe_type field one past the end.
   - source: 0x004059B1
     type: x86_abs32

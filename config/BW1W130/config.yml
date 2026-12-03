@@ -705,6 +705,14 @@ block_relocations:
   - source: 0x0087084B
   - source: 0x00871378
 add_relocations:
+  - source: 0x00824D98
+    type: x86_abs32
+    target: '_?s_uv@?1??Open@LH3DFeetShadow@@SAXXZ@4PAY01MA'
+    addend: 0x24
+  - source: 0x00824DCF
+    type: x86_abs32
+    target: '?g_list_uv@LH3DFeetShadow@@2PAMA'
+    addend: 0x84
 # GAbodeInfo::GetInfoFromText compares against GTribeInfo::Infos one past its last entry.
   - source: 0x00405AFC
     type: x86_abs32
