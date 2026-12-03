@@ -2084,6 +2084,10 @@ add_relocations:
     type: x86_abs32
     target: '?g_off@EclairagePublic@@2PAJA'
     addend: 0xc
+# Fish::ComputePos multiplies by the packed 25.0f animation speed.
+  - source: 0x00814794
+    type: x86_abs32
+    target: '__real@4@4003c800000000000000'
 force_size: 0x00902a0b
 linker_version: "6.0"
 safe_disc_version: "2.30.33"
