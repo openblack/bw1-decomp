@@ -69,6 +69,10 @@ block_relocations:
   - source: 0x007980DE
 # libjpeg rgb_ycc_start's CBCR_OFFSET + ONE_HALF-1 (0x807fff) is an immediate, not a pointer into LH3DPrimitive::ComputeBoundingBox.
   - source: 0x007E6EC8
+# Dance's "FemaleA" and the import name "MoveFileA" end in "leA\0", which reads as 0x0041656C, the padding after
+# Animal::CreateNewAnimal.
+  - source: 0x008122C8
+  - source: 0x008F4580
 # GInfoFileTable::InfoFiles entries ending in "txt\0" read as 0x00747874.
   - source: 0x008FA414
   - source: 0x008FA478
@@ -169,6 +173,20 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@GAnimalStateTableInfo@@2PAV1@A'
     addend: 0x2618
+# Animal.cpp's calls to GUtils::GetDistanceInMetres's reference overload and LHLinkedList<Flock*>::Remove, folded
+# into the pointer overload and LHLinkedList<Villager*>::Remove.
+  - source: 0x00414DC3
+    type: x86_rel32
+    target: '?GetDistanceInMetres@GUtils@@SAMABUMapCoords@@0@Z'
+  - source: 0x004162CA
+    type: x86_rel32
+    target: '?Remove@?$LHLinkedList@PAVFlock@@@@QAEXPAVFlock@@_N@Z'
+  - source: 0x0041772B
+    type: x86_rel32
+    target: '?GetDistanceInMetres@GUtils@@SAMABUMapCoords@@0@Z'
+  - source: 0x00417784
+    type: x86_rel32
+    target: '?GetDistanceInMetres@GUtils@@SAMABUMapCoords@@0@Z'
 # Animal.cpp's CallSaveStateFunction and CallLoadStateFunction: the lea of the state's SaveState and LoadState
 # member pointers in Animal::StateTable (dtk leaves the displacement unrelocated).
   - source: 0x00417E5A
@@ -2682,6 +2700,14 @@ add_relocations:
   - source: 0x007E98F7
     type: x86_rel32
     target: '??1?$LHLinkedList@PAULHSegmentDesc@@@@QAE@XZ'
+# BuildingSite.cpp's BuildingSite and WorkshopBuildingSite vftables: BuildingSite::IsLinkedToThisBuildingSite,
+# folded into Animal::LookForFoodPos.
+  - source: 0x00805DA4
+    type: x86_abs32
+    target: '?IsLinkedToThisBuildingSite@BuildingSite@@UAEHPAVPot@@@Z'
+  - source: 0x0080615C
+    type: x86_abs32
+    target: '?IsLinkedToThisBuildingSite@BuildingSite@@UAEHPAVPot@@@Z'
 # Preserve the typed vtable targets where DTK picks a folded alias or leaves a raw pointer.
   - source: 0x008D3B18
     type: x86_abs32
