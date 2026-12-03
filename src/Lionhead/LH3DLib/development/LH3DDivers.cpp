@@ -4847,7 +4847,13 @@ void LH3DTools::AnimationViewer()
 	LHSys::TheSystem.screen.Open(LH3D_TOOLS_VIEWER_SIZE, LH3D_TOOLS_VIEWER_SIZE, LH3D_TOOLS_VIEWER_DEPTH);
 	LH3DMesh::CreatePack();
 	LH3DAnim::CreatePack();
-	while (LHSys::TheSystem.keyboard.CurrentKey != KB_ESC && !LHSys::TheSystem.system.Terminate)
+	const int openingKey = LHSys::TheSystem.keyboard.CurrentKey;
+	if (openingKey == KB_ESC)
+	{
+		return;
+	}
+	const uint32_t terminate = LHSys::TheSystem.system.Terminate;
+	while (!terminate)
 	{
 	}
 }
