@@ -14,8 +14,9 @@
 
 #include <chlasm/ScriptEnums.h> /* For enum SCRIPT_OBJECT_TYPE */
 
-#include "GameThing.h"        /* For struct GameThing */
-#include "GameThingWithPos.h" /* For struct GameThingWithPos */
+#include "GameThing.h"           /* For struct GameThing */
+#include "GameThingWithPos.h"    /* For struct GameThingWithPos */
+#include "PlayerSubActionType.h" /* For enum PLAYER_SUB_ACTION */
 
 // Forward Declares
 
@@ -422,48 +423,6 @@ public:
 	GComputerSpellCast() {}
 };
 
-enum PLAYER_SUB_ACTION
-{
-	PLAYER_SUB_ACTION_PICK_UP_OBJECT,
-	PLAYER_SUB_ACTION_MOVE_HAND_TO_POS,
-	PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT,
-	PLAYER_SUB_ACTION_MOVE_HAND_TO_CREATURE_HEAD,
-	PLAYER_SUB_ACTION_MOVE_HAND_NEAR_POS,
-	PLAYER_SUB_ACTION_MOVE_HAND_NEAR_OBJECT,
-	PLAYER_SUB_ACTION_MOVE_HAND_TO_POS_STOP_WHEN_OUT_OF_INFLUENCE,
-	PLAYER_SUB_ACTION_THROW_OBJECT_IN_HAND_AT_POS,
-	PLAYER_SUB_ACTION_DROP_OBJECT_IN_HAND_AT_POS,
-	PLAYER_SUB_ACTION_SAY_TEXT,
-	PLAYER_SUB_ACTION_GIVE_OBJECT_IN_HAND_TO_CREATURE,
-	PLAYER_SUB_ACTION_SET_LEASH,
-	PLAYER_SUB_ACTION_ATTACH_LEASH_TO_OBJECT,
-	PLAYER_SUB_ACTION_SLAP_CREATURE,
-	PLAYER_SUB_ACTION_STROKE_CREATURE,
-	PLAYER_SUB_ACTION_CAST_SPELL_AT_OBJECT,
-	PLAYER_SUB_ACTION_CAST_SPELL_AT_POS,
-	PLAYER_SUB_ACTION_CAST_SPELL_TOWARD_POS,
-	PLAYER_SUB_ACTION_CAST_SHIELD_AT_POS,
-	PLAYER_SUB_ACTION_CLOSE_DOWN_CURRENT_SPELL,
-	PLAYER_SUB_ACTION_RAISE_TOTEM,
-	PLAYER_SUB_ACTION_LOWER_TOTEM,
-	PLAYER_SUB_ACTION_MAKE_GESTURE,
-	PLAYER_SUB_ACTION_WAIT,
-	PLAYER_SUB_ACTION_DROP_OBJECT_IN_HAND_ON_OBJECT,
-	PLAYER_SUB_ACTION_FORCE_CREATURE_TO_PERFORM_ACTION,
-	PLAYER_SUB_ACTION_FORCE_CREATURE_DOMINANT_DESIRE,
-	PLAYER_SUB_ACTION_WAIT_FOR_OBJECT_TO_BE_NEAR_POS,
-	PLAYER_SUB_ACTION_WAIT_FOR_SPELL_TO_WEAR_OFF,
-	PLAYER_SUB_ACTION_CREATE_FOOD_FROM_CONTAINER,
-	PLAYER_SUB_ACTION_CREATE_WOOD_FROM_CONTAINER,
-	PLAYER_SUB_ACTION_SET_CREATURE_SPEED_FOR_JOURNEY,
-	PLAYER_SUB_ACTION_MAKE_WORSHIPPERS_CHANT_FOR_SPELL,
-	PLAYER_SUB_ACTION_MAKE_WORSHIPPERS_CHANT_FOR_SPELL_NO_WAIT,
-	PLAYER_SUB_ACTION_SET_HAND_TO_POS,
-	PLAYER_SUB_ACTION_MOVE_HAND_TO_POS_DIRECT_Y_INTERPOLATION,
-	PLAYER_SUB_ACTION_SET_HAND_TO_POS_DIRECT_Y,
-	PLAYER_SUB_ACTION_LAST,
-};
-
 class PlayerActionState : public GameThingWithPos
 {
 public:
@@ -485,13 +444,13 @@ public:
 	float                          GestureProgress;        /* 0x78 */
 	LHPoint                        HandPointBeforeGesture; /* 0x7c */
 	bool32_t                       field_0x88;
-	char                           FailureText[0x100]; /* 0x8c */
-	char                           field_0x18c[0x100];
+	char                           FailureText[0x100];      /* 0x8c */
+	char                           SetupFailureText[0x100]; /* 0x18c */
 
 	// Override methods
 
 	// BW1W120 00650100 BW1M119 014a3620
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 006508e0 BW1M119 014a26e0
 	virtual GPlayer* GetPlayer();
 	// BW1W120 00651a20 BW1M119 014a03d0
@@ -507,13 +466,33 @@ public:
 
 	// BW1W120 0055e230 BW1M119 inlined
 	PlayerActionState() { SetToZero(); }
+	// BW1W120 0064ffd0 BW1M119 014a3780
+	PlayerActionState(GComputerPlayer* computer_player, unsigned long player_number, float hand_speed);
 
 	// BW1W120 006500c0 BW1M119 014a36f0
 	void SetToZero();
+	// BW1W120 00650170 BW1M119 014a3400
+	void CodeCommonToClearAndClearMap();
+	// BW1W120 00650250 BW1M119 014a3380
+	void Clear();
+	// BW1W120 00650270 BW1M119 014a3320
+	void OnClearMap();
 	// BW1W120 00650280 BW1M119 014a3160
 	void AddSubAction(PLAYER_SUB_ACTION type, LHLinkedList<PlayerSubActionArgument*>* arguments);
+	// BW1W120 00650300 BW1M119 010710f0
+	bool CheckForDeletedObjectsInAgenda();
+	// BW1W120 00650370 BW1M119 014a2a50
+	bool Process();
+	// BW1W120 006506e0 BW1M119 014a28a0
+	void NextSubActionPart();
+	// BW1W120 006507d0 BW1M119 014a2790
+	void AllSubActionsAddedNow();
+	// BW1W120 00650840 BW1M119 014a2740
+	bool32_t IsBusy();
 	// BW1W120 00650b20 BW1M119 014a2430
 	bool32_t ValidateSetup(bool32_t valid, char* failure_text);
+	// BW1W120 00652300 BW1M119 0149f370
+	void DropObjectInHand();
 };
 
 class PlayerSubAction : public GameThing
@@ -535,6 +514,11 @@ public:
 
 	// BW1W120 0055e1e0 BW1M119 inlined
 	PlayerSubAction() {}
+	// BW1W120 00650b60 BW1M119 014a22a0
+	PlayerSubAction(PLAYER_SUB_ACTION type, LHLinkedList<PlayerSubActionArgument*>* arguments);
+
+	// BW1W120 00650cb0 BW1M119 014a1f80
+	char* GetText();
 };
 
 enum PLAYER_SUB_ACTION_ARGUMENT_TYPE
