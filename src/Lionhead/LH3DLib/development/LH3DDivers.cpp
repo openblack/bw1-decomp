@@ -2087,7 +2087,9 @@ void UpdateClippingPlane(LHPlane* plane)
 	const LHPoint& worldNormal = LH3DPrimitive::g_clipping_plane_world.Normal;
 	LHPoint        normal;
 	normal.Set(worldNormal.x, worldNormal.y, worldNormal.z);
-	float   distanceOverSquaredNormal = -(LH3DPrimitive::g_clipping_plane_world.Distance / worldNormal.GetNormeSq());
+	float distanceOverSquaredNormal =
+		-(LH3DPrimitive::g_clipping_plane_world.Distance /
+	      (worldNormal.x * worldNormal.x + worldNormal.z * worldNormal.z + worldNormal.y * worldNormal.y));
 	LHPoint pointOnPlane;
 	pointOnPlane.Set(worldNormal.x * distanceOverSquaredNormal, worldNormal.y * distanceOverSquaredNormal,
 	                 worldNormal.z * distanceOverSquaredNormal);
