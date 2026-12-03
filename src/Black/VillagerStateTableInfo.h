@@ -55,7 +55,7 @@ public:
 	bool32_t                    CanGoHomeWhenHurt;
 	bool32_t                    canReact;
 	bool32_t                    SkipOutofAnimation;
-	uint32_t                    field_0x104;
+	bool32_t                    ResumeAfterLanding;
 	float                       LifeReductionPerTurn;
 	uint32_t                    StateHelpText;
 	HELP_TEXT                   QueryHelpText;
