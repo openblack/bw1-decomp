@@ -93,6 +93,10 @@ public:
 		long     Time;      /* 0x24 */
 		PaulNet* Net;       /* 0x28 */
 
+		// Inliner IL size: 44
+		// BW1W120 inlined BW1M119 inlined
+		~Challenge() { delete Net; }
+
 		// Non-virtual methods
 
 		// BW1W120 00824d90 BW1M119 010bdf90 (LHCombined Release)
@@ -118,6 +122,32 @@ public:
 	Challenge* Goal;                       /* 0x5c */
 	FishRush*  Next;                       /* 0x60 */
 	float      Density;                    /* 0x64 */
+
+	// Inliner IL size: 165
+	// BW1W120 inlined BW1M119 inlined
+	~FishRush()
+	{
+		if (g_first == this)
+		{
+			g_first = Next;
+		}
+		else
+		{
+			FishRush* previous = g_first;
+			FishRush* current = previous->Next;
+			while (current != this)
+			{
+				previous = current;
+				current = current->Next;
+			}
+			previous->Next = Next;
+		}
+		for (int i = 0; i < FISH_RUSH_MAX_FISH; i++)
+		{
+			delete Fishes[i];
+			Fishes[i] = NULL;
+		}
+	}
 
 	// Static methods
 
