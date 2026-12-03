@@ -150,6 +150,9 @@ block_relocations:
 # MeshLodInfo's triangle tables (LH3DIsland) hold pairs of vertex indices that read as code addresses.
   - source: 0x00C37230
     end: 0x00C37BF0
+# Packed RGB immediates used by EclairagePublic::DrawAllFinal.
+  - source: 0x0082361E
+  - source: 0x00823640
 add_relocations:
 # GAbodeInfo::GetInfoFromText compares against GTribeInfo::Infos one past its last entry.
   - source: 0x00405AFC

@@ -129,6 +129,9 @@ block_relocations:
 
 # Packed RGB immediates in SmokyStuff::Process.
   - source: 0x00813E01
+# Packed RGB immediates used by EclairagePublic::DrawAllFinal.
+  - source: 0x0081342E
+  - source: 0x00813450
 add_relocations:
 # GAbodeInfo::Find compares against AbodeInfos' tribe_type field one past the end.
   - source: 0x004059B1
