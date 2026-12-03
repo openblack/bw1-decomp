@@ -5387,7 +5387,7 @@ void GWater::Draw()
 			Sprites[slotIndex].Size = GetSize(age);
 			break;
 		}
-		Sprites[slotIndex].SetFrame(Types[slotIndex] + GWATER_PLOUF_FRAME);
+		Sprites[slotIndex].SetFrameNumber(Types[slotIndex] + GWATER_PLOUF_FRAME);
 		Sprites[slotIndex].colour = GetColor(age);
 		Sprites[slotIndex].Draw();
 	}
