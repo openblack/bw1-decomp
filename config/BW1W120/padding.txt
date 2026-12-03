@@ -286,6 +286,8 @@
 0x004E4B6B call_rel32 0x00401879  # CreatureMentalObjectTests
 0x004E4C8A call_indirect 0x008A9988  # CreatureMentalObjectTests: __imp_?Initialise@Dialup@@QAEHXZ
 0x004EAC5B call_rel32 0x00401879  # CreatureMorph
+0x004EED7B call_rel32 0x00401879  # CreaturePen
+0x004EEF5B call_rel32 0x00401879  # CreaturePen
 0x004F036B call_rel32 0x00401879  # CreaturePlan
 0x004F11AB call_rel32 0x00401879  # CreaturePlan
 0x004F126B call_rel32 0x00401879  # CreaturePlan
