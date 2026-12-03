@@ -2794,7 +2794,9 @@ void ciRplWhoisUserHandler( CHAT chat, ciServerMessage * message )
 	matches[0].type = TYPE_WHOIS;
 	matches[0].name = nick;
 	matches[1].type = TYPE_BAN;
+#ifndef GAMESPY_EARLY_SDK
 	matches[1].name = nick;
+#endif
 
 	// Find the filter.
 	///////////////////

@@ -1,11 +1,11 @@
 ??0LHSPrintf@@QAE@XZ = .text:0x10001000; // type:function size:0x10
 ??4LHSPrintf@@QAEAAV0@ABV0@@Z = .text:0x10001010; // type:function size:0x20
 ??0LHSPrintfW@@QAE@XZ = .text:0x10001030; // type:function size:0x10
-?GetBufSize@LHSPrintf@@QAEGXZ = .text:0x10001040; // type:function size:0x10
-?GetBufSize@LHSPrintfW@@QAEGXZ = .text:0x10001040; // type:label scope:global alias
-??BLHSPrintf@@QAEJXZ = .text:0x10001050; // type:function size:0x10
+?GetBufSize@LHSPrintfW@@QAEGXZ = .text:0x10001040; // type:function size:0x10
+?GetBufSize@LHSPrintf@@QAEGXZ = .text:0x10001040; // type:label scope:global alias
+??BLHSPrintfW@@QAEJXZ = .text:0x10001050; // type:function size:0x10
 ??BLHSPrintf@@QAEPADXZ = .text:0x10001050; // type:label scope:global alias
-??BLHSPrintfW@@QAEJXZ = .text:0x10001050; // type:label scope:global alias
+??BLHSPrintf@@QAEJXZ = .text:0x10001050; // type:label scope:global alias
 ??BLHSPrintfW@@QAEPAGXZ = .text:0x10001050; // type:label scope:global alias
 ??4LHSPrintfW@@QAEAAV0@ABV0@@Z = .text:0x10001060; // type:function size:0x20
 ??0LHLogger@@QAE@XZ = .text:0x10001080; // type:function size:0x20

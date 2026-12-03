@@ -297,6 +297,21 @@ if config.version == "BW1W100":
         "?GetZByAngleBigDistance@GUtils@@SAJGJ@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    # GameSpy's chatChangeNick, chatEnumChannels, chatGetChannelTopic, chatGetChannelMode,
+    # chatGetUserMode and chatSetQuietMode have no callers in 1.00, so /OPT:REF dropped them
+    # with the chatHandlers.c filters only they add, nonport.c's SetSockBlocking with the only
+    # call to ioctlsocket, and peerGetPlayersCrossPing with peerPing.c's piGetXping.
+    for _dead_function in [
+        "_ciAddNICKFilter",
+        "_ciAddLISTFilter",
+        "_ciAddTOPICFilter",
+        "_ciAddCMODEFilter",
+        "_ciAddUMODEFilter",
+        "_ciAddUNQUIETFilter",
+        "_ioctlsocket@12",
+        "_piGetXping",
+    ]:
+        config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
     # bodge_to_force_compilation_of_versions has no callers, so /OPT:REF dropped it
     # and every LHScriptX/LHScriptCommandX member only it calls.
     for _dead_function in [
@@ -491,13 +506,19 @@ if config.version == "BW1W100":
     # CRT statics identical in two objects, folded onto the copy the image kept: a_map.obj's
     # _strncnt (a_cmp.obj has one), woutput.obj's _get_int_arg and _get_int64_arg (output.obj),
     # initmon.obj's _fix_grouping (initnum.obj), and ehvecdtr.obj's ArrayUnwindFilter, which
-    # frame.obj's FrameUnwindFilter matches.
+    # frame.obj's FrameUnwindFilter matches. GameSpy's nonport.c keeps static copies of
+    # peerRand.c's Util_RandInt, longrand and nextlongrand, which the image kept for both,
+    # peerPing.c's buffer free was folded onto chatSocket.c's static ciBufferFree, and
+    # peerOperations.c's piGetBasicUserInfoCallback onto peerGlobalCallbacks.c's.
     config.icf_static_folds["runblack"] = [
         "_strncnt",
         "_get_int_arg",
         "_get_int64_arg",
         "_fix_grouping",
         "?FrameUnwindFilter@@YAHPAU_EXCEPTION_POINTERS@@@Z",
+        "_Util_RandInt",
+        "_ciBufferFree",
+        "_piGetBasicUserInfoCallback",
     ]
     # The other way round in LHLogR.dll: ehvecdtr.obj's ArrayUnwindFilter folded onto frame.obj's.
     config.icf_static_folds["LHLog"] = ["?ArrayUnwindFilter@@YAHPAU_EXCEPTION_POINTERS@@@Z"]
@@ -823,11 +844,17 @@ for _include_dir in includes_project[1::2]:
 # A GameSpy SDK object, built from the SDK sources under src/GameSpy. runblack.exe and
 # LHMultiplayerR.dll each link a copy of the SDK; the DLL's units are named under the module
 # like its zlib's, since unit names are unique project-wide.
+# runblack.exe 1.00 and LHMultiplayerR.dll up to 1.10 took an earlier revision of the SDK: its
+# ArrayDeleteAt does not check the index, and its chat WHOIS reply handler leaves the nick of its
+# ban filter match unset.
 def GameSpyObject(completed, name, module=None, **options):
     source = name.replace("GameSpy/", "GameSpy/src/GameSpy/", 1)
+    cflags = cflags_gamespy
+    if (module, config.version) in ((None, "BW1W100"), ("LHMultiplayer", "BW1W100"), ("LHMultiplayer", "BW1W110")):
+        cflags = [*cflags, "/DGAMESPY_EARLY_SDK"]
     if module is not None:
         name = module + "/" + name
-    return Object(completed, name, source=source, cflags=cflags_gamespy, **options)
+    return Object(completed, name, source=source, cflags=cflags, **options)
 
 
 def MultiplayerGameSpyObject(completed, name, **options):
@@ -961,7 +988,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/BalanceData.cpp"),
             GameCodeObject(Matching, "Black/Ball.cpp"),
             GameCodeObject(Matching, "Black/Base.cpp", pch=False),
-            GameCodeObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Black/Beat.cpp"),
+            GameCodeObject(Matching, "Black/Beat.cpp"),
             GameCodeObject(Matching, "Black/Belief.cpp", pch=False),
             GameCodeObject(Matching, "Black/BigForest.cpp"),
             GameCodeObject(NonMatching, "Black/Bonfire.cpp"),
@@ -1344,7 +1371,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/SecretCreature.cpp", pch=False),
             GameCodeObject(Matching, "Black/Serialise.cpp"),
             GameCodeObject(Matching, "Black/ServerLandscapeMap.cpp", pch=False),
-            GameCodeObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Black/Settings.cpp"),
+            GameCodeObject(Matching, "Black/Settings.cpp"),
             GameCodeObject(Matching, "Black/Setup.cpp"),
             GameCodeObject(Matching, "Black/SetupGameData.cpp"),
             GameCodeObject(NonMatching, "Black/ShowNeeds.cpp"),
@@ -1461,7 +1488,7 @@ config.libs = [
             Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1WCI"), "zlib/deflate.c", progress_category="sdk"),
             Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1WCI"), "zlib/inflate.c", progress_category="sdk"),
             # TODO: 1.1 seems to bump .bss address space
-            Object(MatchingFor("BW1W120", "BW1WCI"), "zlib/zutil.c", progress_category="sdk"),
+            Object(MatchingFor("BW1W100", "BW1W120", "BW1WCI"), "zlib/zutil.c", progress_category="sdk"),
             Object(Matching, "zlib/adler32.c", progress_category="sdk"),
             Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1WCI"), "zlib/trees.c", progress_category="sdk"),
             Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1WCI"), "zlib/infblock.c", progress_category="sdk"),
@@ -1816,29 +1843,29 @@ config.libs = [
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DEye.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DVB.cpp", pch=True),
 
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130"), "GameSpy/Peer/peerMain.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/gcdkey/gcdkeyc.c", progress_category="sdk"),
+            GameSpyObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "GameSpy/Peer/peerMain.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/gcdkey/gcdkeyc.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/CEngine/gserver.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Chat/chatMain.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/Chat/chatMain.c", progress_category="sdk"),
             GameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/darray.c", progress_category="sdk", extra_cflags=["/D_NO_NOPORT_H_"]),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerCallbacks.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerOperations.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/nonport.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/Peer/peerCallbacks.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/Peer/peerOperations.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/nonport.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/Peer/peerRand.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerCEngine.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/Peer/peerCEngine.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/Peer/peerRooms.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W120", "BW1W130"), "GameSpy/Peer/peerPing.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerPlayers.c", progress_category="sdk"),
+            GameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130"), "GameSpy/Peer/peerPing.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/Peer/peerPlayers.c", progress_category="sdk"),
             GameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/queryreporting/gqueryreporting.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/Peer/peerGlobalCallbacks.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/Peer/peerMangle.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/md5c.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/hashtable.c", progress_category="sdk", extra_cflags=["/D_NO_NOPORT_H_"]),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Chat/chatSocket.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/hashtable.c", progress_category="sdk", extra_cflags=["/D_NO_NOPORT_H_"]),
+            GameSpyObject(Matching, "GameSpy/Chat/chatSocket.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/Chat/chatCallbacks.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Chat/chatChannel.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W120", "BW1W130"), "GameSpy/Chat/chatHandlers.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W120", "BW1W130"), "GameSpy/CEngine/gserverlist.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/Chat/chatChannel.c", progress_category="sdk"),
+            GameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130"), "GameSpy/Chat/chatHandlers.c", progress_category="sdk"),
+            GameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130"), "GameSpy/CEngine/gserverlist.c", progress_category="sdk"),
             GameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/pinger/pingerMain.c", progress_category="sdk"),
 
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHJpeg.cpp", progress_category="sdk"),
@@ -1904,7 +1931,7 @@ config.libs = [
 
             LibObject(MatchingFor("BW1W100", "BW1W110", "BW1W120"), "libircmt", "cpu_disp_mt.obj", progress_category="sdk"),
 
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "amaths", ".\\Release\\AMaths.obj", progress_category="sdk"),
+            LibObject(Matching, "amaths", ".\\Release\\AMaths.obj", progress_category="sdk"),
 
             Object(NonMatching, "Lionhead/LHFile/ver3.0/BitmapInfo.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
 
@@ -2126,7 +2153,7 @@ config.libs = [
         "cflags": cflags_lhlog,
         "progress_category": "sdk",
         "objects": [
-            Object(MatchingFor("BW1W110", "BW1W120"), "Lionhead/LHLog/ver4.0/ErrorCodes.cpp", pch=lhlog_pch),
+            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120"), "Lionhead/LHLog/ver4.0/ErrorCodes.cpp", pch=lhlog_pch),
             Object(MatchingFor("BW1W110"), "Lionhead/LHLog/ver4.0/LHAssert.cpp", pch=lhlog_pch),
             Object(MatchingFor("BW1W110", "BW1W120"), "Lionhead/LHLog/ver4.0/LHDebugStack.cpp", pch=lhlog_pch),
             Object(NonMatching, "Lionhead/LHLog/ver4.0/LHGenLog.cpp", pch=lhlog_pch),
@@ -2336,28 +2363,28 @@ config.libs = [
             Object(Matching, "LHMultiplayer/zlib/infutil.c", source="zlib/infutil.c", extra_cflags=["/Za", "/UVERSION_BW1W100"]),
             Object(Matching, "LHMultiplayer/zlib/inffast.c", source="zlib/inffast.c", extra_cflags=["/Za", "/UVERSION_BW1W100"]),
 
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerMain.c"),
+            MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerMain.c"),
             MultiplayerGameSpyObject(Matching, "GameSpy/gcdkey/gcdkeyc.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerCallbacks.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerOperations.c"),
+            MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerCallbacks.c"),
+            MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerOperations.c"),
             MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "GameSpy/nonport.c"),
             MultiplayerGameSpyObject(Matching, "GameSpy/Peer/peerRand.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Chat/chatMain.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerCEngine.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerRooms.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerPing.c"),
+            MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Chat/chatMain.c"),
+            MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerCEngine.c"),
+            MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerRooms.c"),
+            MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerPing.c"),
             MultiplayerGameSpyObject(Matching, "GameSpy/Peer/peerPlayers.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130"), "GameSpy/queryreporting/gqueryreporting.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerGlobalCallbacks.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerMangle.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/CEngine/gserver.c"),
+            MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130"), "GameSpy/queryreporting/gqueryreporting.c"),
+            MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerGlobalCallbacks.c"),
+            MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerMangle.c"),
+            MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/CEngine/gserver.c"),
             MultiplayerGameSpyObject(Matching, "GameSpy/md5c.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130"), "GameSpy/CEngine/gserverlist.c"),
+            MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130"), "GameSpy/CEngine/gserverlist.c"),
             MultiplayerGameSpyObject(Matching, "GameSpy/darray.c", extra_cflags=["/D_NO_NOPORT_H_"]),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130"), "GameSpy/Chat/chatSocket.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Chat/chatCallbacks.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Chat/chatChannel.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Chat/chatHandlers.c"),
+            MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130"), "GameSpy/Chat/chatSocket.c"),
+            MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Chat/chatCallbacks.c"),
+            MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Chat/chatChannel.c"),
+            MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Chat/chatHandlers.c"),
             MultiplayerGameSpyObject(Matching, "GameSpy/hashtable.c", extra_cflags=["/D_NO_NOPORT_H_"]),
             MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "GameSpy/pinger/pingerMain.c"),
 
