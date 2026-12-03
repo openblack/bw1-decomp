@@ -76,6 +76,8 @@ public:
 	static SubmeshName* ScrollSubMesh;
 	// BW1W120 00e05ef4
 	static wchar_t ToolTipSlotName[];
+	// BW1W120 00e05f28
+	static wchar_t SaveGameName[0x40];
 
 	// BW1W120 00e05f18
 	static LHLinkedList<TempleSaveGame*> SaveGames;
@@ -111,6 +113,8 @@ public:
 	static void InstantSaveGame(long slot);
 	// BW1W120 00793380 BW1M119 014d3580
 	static void InstantLoadGame(long slot);
+	// BW1W120 00792ca0 BW1M119 014d3b80
+	static void SaveGame();
 
 	// BW1W120 00792110 BW1M119 014d4d30
 	static void MakeScrollText(bool32_t use_scroll_submesh);

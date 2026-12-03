@@ -932,35 +932,39 @@ Black/Debug.cpp:
 	.text       start:0x0050FD80 end:0x005104E0
 	.rdata      start:0x008C727C end:0x008C858C
 	.CRT$XCU    start:0x009B6508 end:0x009B6510 align:4
-	.data       start:0x00BD7FE0 end:0x00BD8148
+	.data       start:0x00BD7FE0 end:0x00BD8144
 	.bss        start:0x00CB4E64 end:0x00CB4E70
 
 Black/DialogBoxBase.cpp:
-	.data       start:0x00BD8148 end:0x00BD818C
+	.text       start:0x005104E0 end:0x005109B0
+	.CRT$XCU    start:0x009B6510 end:0x009B6514 align:4
 
 Black/DialogBoxKeyBinding.cpp:
-	.text       start:0x005104E0 end:0x00511570
+	.text       start:0x005109B0 end:0x00511570
 	.rdata      start:0x008C858C end:0x008C85B4
-	.data       start:0x00BD818C end:0x00BD81F0
+	.rdata$r    start:0x0099B7C8 end:0x0099B82C
+	.CRT$XCU    start:0x009B6514 end:0x009B651C align:4
+	.data       start:0x00BD8144 end:0x00BD81D8
 	.bss        start:0x00CB4E70 end:0x00CB5090
 
 Black/DialogBoxMain.cpp:
 	.text       start:0x00511570 end:0x00511960
 	.rdata      start:0x008C85B4 end:0x008C85E4
 	.rdata$r    start:0x0099B82C end:0x0099B8A8
-	.data       start:0x00BD81F0 end:0x00BD8210
+	.data       start:0x00BD81D8 end:0x00BD8210
 	.bss        start:0x00CB5090 end:0x00CB50DC
 
 Black/DialogBoxOptions.cpp:
 	.text       start:0x00511960 end:0x00513B00
-	.rdata      start:0x008C85E4 end:0x008C8688
+	.rdata      start:0x008C85E4 end:0x008C8684
 	.CRT$XCU    start:0x009B651C end:0x009B6524 align:4
 	.data       start:0x00BD8210 end:0x00BD8348
 	.bss        start:0x00CB50E4 end:0x00CB50F8
 
 Black/DialogBoxSaveMessage.cpp:
 	.text       start:0x00513B00 end:0x00514000
-	.rdata      start:0x008C8688 end:0x008C86AC
+	.rdata      start:0x008C8684 end:0x008C86AC
+	.rdata$r    start:0x0099B998 end:0x0099B9E4
 	.data       start:0x00BD8348 end:0x00BD83DC
 
 Black/DrawingObject.cpp:
