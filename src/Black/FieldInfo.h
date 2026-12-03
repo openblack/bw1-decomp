@@ -11,6 +11,11 @@
 
 class Base;
 
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 4)
+#endif
+
 class GFieldInfo : public GMultiMapFixedInfo
 {
 public:
@@ -35,5 +40,8 @@ public:
 	INFO_DATA_BLOCK(field_0x120, field_0x120)
 	INFO_DERIVED_LOADERS(29, "Field.h", GMultiMapFixedInfo)
 };
+
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) (line)
 
 #endif /* BW1_DECOMP_FIELD_INFO_INCLUDED_H */

@@ -219,7 +219,7 @@ Black/Balance.cpp:
 	.rdata      start:0x00803C94 end:0x008040A4
 	.rdata$r    start:0x008DBDE8 end:0x008DC3E8
 	.CRT$XCU    start:0x008F60B0 end:0x008F60BC align:4
-	.data       start:0x008FA370 end:0x008FBC70
+	.data       start:0x008FA370 end:0x008FBC6E
 	.bss        start:0x00B79C38 end:0x00B79D4C
 
 Black/Ball.cpp:

@@ -935,7 +935,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/AudioMusicThing.cpp"),
             GameCodeObject(Matching, "Black/AudioSFX.cpp"),
             GameCodeObject(Matching, "Black/audiotag.cpp", pch=PCH_EXCEPT_NO_STRING),
-            GameCodeObject(NonMatching, "Black/Balance.cpp"),
+            GameCodeObject(Matching, "Black/Balance.cpp"),
             GameCodeObject(Matching, "Black/BalanceData.cpp"),
             GameCodeObject(Matching, "Black/Ball.cpp"),
             GameCodeObject(Matching, "Black/Base.cpp", pch=False),

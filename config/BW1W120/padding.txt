@@ -119,6 +119,21 @@
 0x0042A32B call_rel32 0x00401879  # AudioSFX
 0x0042A5EA call_indirect 0x008A9328  # AudioSFX: __imp__LHEditBox__YAHPBDKKKK0HPAD_Z@4
 0x0042A61A call_indirect 0x008A901C  # AudioSFX: __imp__TrackMouseEvent@4
+0x0042B33B call_rel32 0x00401879  # Balance
+0x0042D56B call_rel32 0x00401879  # Balance
+0x0042D6FA call_indirect 0x008A97AC  # Balance: __imp__ShellExecuteA@4
+0x0042DA5B call_rel32 0x00401879  # Balance
+0x0042DF5B call_rel32 0x00401879  # Balance
+0x0042E48A call_indirect 0x008A9990  # Balance: __imp___1Dialup__QAE_XZ@4
+0x0042E79A call_indirect 0x008A9260  # Balance: __imp__GetLocaleInfoW@16
+0x0042EDCB call_rel32 0x00401879  # Balance
+0x0042F79A call_indirect 0x008A900C  # Balance: __imp__GetUserNameA@4
+0x0042FA3A call_indirect 0x008A98C0  # Balance: __imp__mmioOpenA@12
+0x0042FBAB call_rel32 0x00401879  # Balance
+0x0042FC6A call_indirect 0x008A991C  # Balance: __imp__ioctlsocket@4
+0x0043097A call_indirect 0x008A937C  # Balance: __imp_?LogErrorCodeS@LHLogger@@SAHPAD0KPAULHErrorCode@@KZZ
+0x00434D1B call_rel32 0x00401879  # Balance
+0x004352FB call_rel32 0x00401879  # Balance
 0x004360BB call_rel32 0x00401879  # Ball
 0x004360CB call_rel32 0x00401879  # Ball
 0x0043641B call_rel32 0x00401879  # Base

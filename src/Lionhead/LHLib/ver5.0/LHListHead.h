@@ -254,7 +254,12 @@ template <typename T> struct LHListHeadTail : public LHListHead<T>
 	T* tail;
 
 	// BW1W120 inlined BW1M119 inlined
-	LHListHeadTail() : tail(NULL) {}
+	LHListHeadTail()
+	{
+		this->Set(NULL);
+		tail = NULL;
+		this->count = 0;
+	}
 
 	// BW1W120 inlined BW1M119 inlined
 	void AddToFirst(T* element)

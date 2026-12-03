@@ -3,10 +3,10 @@
 
 #include <assert.h>    /* For static_assert */
 #include <re_common.h> /* For ARRAY_SIZE, bool32_t, CLAMP */
+#include <stddef.h>    /* For wchar_t */
 #include <stdint.h>    /* For uint32_t */
 #include <stdio.h>     /* For FILE */
 #include <string.h>    /* For memcpy */
-#include <wchar.h>     /* For wchar_t */
 
 #include <chlasm/CreatureEnum.h> /* For enum CREATURE_ACTION */
 #include <chlasm/Enum.h>         /* For enum CREATURE_DESIRES, NUM_CREATURE_DESIRES */
@@ -263,7 +263,7 @@ public:
 class CreatureDesireForType : public GBaseInfo
 {
 public:
-	float ByCreatureType[0x11]; /* 0x10 */
+	float ByCreatureType[CREATURE_TYPE_LAST]; /* 0x10 */
 
 	// Override methods
 

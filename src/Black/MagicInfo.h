@@ -32,6 +32,10 @@ public:
 	POWER_UP_TYPE   PowerUpType;
 	uint8_t         field_0x34[0x24];
 
+	// Out of line: LoadBinary at 0042d6b0, Load at 0042d670.
+	INFO_DATA_BLOCK(MagicType, field_0x34)
+	INFO_ROOT_LOADERS(37, "MagicInfo.h")
+
 	// Override methods
 
 	// BW1W120 0042d700 BW1M119 011a1280
@@ -86,10 +90,6 @@ public:
 	MAGIC_TYPE GetMagicType() const { return MagicType; }
 	// BW1W120 005fb830 BW1M119 013b56b0
 	float GetChantsRequiredToCreate() const;
-
-	// Out of line: LoadBinary at 0042d6b0, Load at 0042d670.
-	INFO_DATA_BLOCK(MagicType, field_0x34)
-	INFO_ROOT_LOADERS(37, "MagicInfo.h")
 };
 static_assert(sizeof(GMagicInfo) == 0x58, "Data type is of wrong size");
 
