@@ -756,7 +756,7 @@ float*     LH3DWetFeet::g_list_uv = NULL;
 long*      LH3DWetFeet::g_list_index = NULL;
 int        g_wet_feet_time = 0;
 
-static LH3DWetFeetSprite g_wet_feet_sprites[LH3D_WET_FEET_CREATURE_TYPES] = {
+static LH3DWetFeetSprite g_wet_feet_sprites[] = {
 	{0, 0.0f, 0.0f, 2.0f},   //
 	{2, 0.25f, 0.0f, 1.0f},  //
 	{4, 0.5f, 0.0f, 1.0f},   //
@@ -775,6 +775,9 @@ static LH3DWetFeetSprite g_wet_feet_sprites[LH3D_WET_FEET_CREATURE_TYPES] = {
 	{2, 0.25f, 0.0f, 1.0f},  //
 	{0, 0.0f, 0.0f, 1.0f},   //
 	{7, 0.875f, 0.0f, 1.0f}, //
+#if defined(VERSION_BW1WCI)
+	{4, 0.5f, 0.0f, 1.0f},   {0, 0.875f, 0.0f, 1.0f},
+#endif
 };
 static float g_wet_feet_uv[2][LH3D_WET_FEET_VERTICES_PER_FOOT][2] = {
 	{{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}},
@@ -813,7 +816,7 @@ void LH3DWetFeet::Close()
 
 long LH3DWetFeet::GetSpriteOffsetFromCreatureType(unsigned long creature_type)
 {
-	if (creature_type >= LH3D_WET_FEET_CREATURE_TYPES)
+	if (creature_type >= ARRAY_SIZE(g_wet_feet_sprites))
 	{
 		creature_type = 0;
 	}
@@ -851,9 +854,9 @@ void LH3DWetFeet::Add(LHPoint* pos, float heading, float size, long creature_typ
 	{
 		spriteType = LH3D_WET_FEET_APRIL_FOOL_TYPE;
 	}
-	else if (spriteType > LH3D_WET_FEET_CREATURE_TYPES)
+	else if (spriteType > static_cast<long>(ARRAY_SIZE(g_wet_feet_sprites)))
 #else
-	if (spriteType > LH3D_WET_FEET_CREATURE_TYPES)
+	if (spriteType > static_cast<long>(ARRAY_SIZE(g_wet_feet_sprites)))
 #endif
 	{
 		spriteType = 0;
