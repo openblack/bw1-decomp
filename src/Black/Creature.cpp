@@ -664,10 +664,10 @@ char* Creature::GetDebugText()
 void Creature::SetToZero()
 {
 	RemoteCreature = false;
-	ParticleContainer0x11e4 = NULL;
-	field_0x11f0 = 0;
+	LastCreatureTargetVisual = NULL;
+	LastCreatureTargetActive = 0;
 	bookmark_graphic = NULL;
-	field_0x11e8 = NULL;
+	LastCreatureTargetObject = NULL;
 	field_0x1078 = NULL;
 	ParticleContainer0x1080 = NULL;
 	ParticleContainer0x107c = NULL;
@@ -1040,10 +1040,10 @@ void Creature::ToBeDeleted(bool32_t delete_now)
 		SwapMindEffect = NULL;
 	}
 	ReceiveSpell->CtrGestureDelete();
-	if (ParticleContainer0x11e4 != NULL)
+	if (LastCreatureTargetVisual != NULL)
 	{
-		ParticleContainer0x11e4->ToBeDeleted(false);
-		ParticleContainer0x11e4 = NULL;
+		LastCreatureTargetVisual->ToBeDeleted(false);
+		LastCreatureTargetVisual = NULL;
 	}
 	if (bookmark_graphic != NULL)
 	{

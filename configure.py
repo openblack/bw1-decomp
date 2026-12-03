@@ -1021,7 +1021,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/CreaturePreviousActionContext.cpp"),
             GameCodeObject(Matching, "Black/CreaturePreviousContext.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureReaction.cpp"),
-            GameCodeObject(NonMatching, "Black/CreatureReceiveSpell.cpp"),
+            GameCodeObject(Matching, "Black/CreatureReceiveSpell.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureRoom.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureRoomCamera.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureRoomInfo.cpp"),

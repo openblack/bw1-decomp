@@ -146,6 +146,7 @@ class CreatureMental;
 class CreaturePhysical;
 class CreaturePlan;
 struct CreatureReceiveSpell;
+class SpellCreature;
 class CreatureSpeechItem;
 class Dance;
 struct EffectNumbers;
@@ -303,8 +304,8 @@ public:
 	CreatureHelpStack     HelpStack;
 	CreatureReceiveSpell* ReceiveSpell;
 #ifdef VERSION_BW1WCI
-	uint32_t ci_field_0x374;
-	uint32_t ci_field_0x378;
+	bool32_t AntiSpellActive;
+	bool32_t FastActive;
 #endif
 	float                        MaxBigSize;
 	float                        MaxSmallSize;
@@ -406,11 +407,11 @@ public:
 	float                             NumTimesPerformedAction[SCRIPT_PERFORMED_ACTION_LAST];
 	Object*                           LastDroppedObject;
 	MapCoords                         DestPosBeforeTeleport;
-	LHPoint                           field_0x11d8;
-	GParticleContainer*               ParticleContainer0x11e4;
-	GameThing*                        field_0x11e8;
+	LHPoint                           LastCreatureTargetPos;
+	GParticleContainer*               LastCreatureTargetVisual;
+	Object*                           LastCreatureTargetObject;
 	BookmarkGraphic*                  bookmark_graphic;
-	uint8_t                           field_0x11f0;
+	bool                              LastCreatureTargetActive;
 	uint8_t                           field_0x11f1;
 	uint8_t                           field_0x11f2;
 	uint8_t                           field_0x11f3;
@@ -1544,6 +1545,120 @@ public:
 	void ProcessSpells();
 	// BW1W120 004f48c0 BW1M119 01285280
 	void ProcessSpellsReceived();
+	// BW1W120 004f4dc0 BW1M119 012848d0
+	void TryReceiveSpell(CREATURE_RECEIVE_SPELL_TYPE type, SpellCreature* caster, float intensity);
+	// BW1W120 004f5430 BW1M119 01283c90
+	void ReceiveSpellStartFreeze();
+	// BW1W120 004f5470 BW1M119 01283b90
+	void ReceiveSpellTransitionFreeze();
+	// BW1W120 004f54e0 BW1M119 01283b40
+	void ReceiveSpellInitialiseFinishFreeze();
+	// BW1W120 004f54f0 BW1M119 01283ad0
+	void ReceiveSpellFinishFreeze();
+	// BW1W120 004f5520 BW1M119 01283a80
+	void ReceiveSpellStartSmall();
+	// BW1W120 004f5540 BW1M119 012839c0
+	void ReceiveSpellTransitionSmall();
+	// BW1W120 004f55a0 BW1M119 01283970
+	void ReceiveSpellInitialiseFinishSmall();
+	// BW1W120 004f55b0 BW1M119 01283920
+	void ReceiveSpellFinishSmall();
+	// BW1W120 004f55d0 BW1M119 012838d0
+	void ReceiveSpellStartBig();
+	// BW1W120 004f55f0 BW1M119 01283810
+	void ReceiveSpellTransitionBig();
+	// BW1W120 004f5650 BW1M119 012837c0
+	void ReceiveSpellInitialiseFinishBig();
+	// BW1W120 004f5660 BW1M119 01283770
+	void ReceiveSpellFinishBig();
+	// BW1W120 004f5680 BW1M119 01283720
+	void ReceiveSpellStartWeak();
+	// BW1W120 004f56a0 BW1M119 01283690
+	void ReceiveSpellTransitionWeak();
+	// BW1W120 004f56e0 BW1M119 01283640
+	void ReceiveSpellInitialiseFinishWeak();
+	// BW1W120 004f56f0 BW1M119 012835d0
+	void ReceiveSpellFinishWeak();
+	// BW1W120 004f5710 BW1M119 01283580
+	void ReceiveSpellStartStrong();
+	// BW1W120 004f5730 BW1M119 012834f0
+	void ReceiveSpellTransitionStrong();
+	// BW1W120 004f5770 BW1M119 012834a0
+	void ReceiveSpellInitialiseFinishStrong();
+	// BW1W120 004f5780 BW1M119 01283430
+	void ReceiveSpellFinishStrong();
+	// BW1W120 004f57a0 BW1M119 012833e0
+	void ReceiveSpellStartFat();
+	// BW1W120 004f57c0 BW1M119 01283350
+	void ReceiveSpellTransitionFat();
+	// BW1W120 004f57f0 BW1M119 01283300
+	void ReceiveSpellInitialiseFinishFat();
+	// BW1W120 004f5800 BW1M119 012832b0
+	void ReceiveSpellFinishFat();
+	// BW1W120 004f5820 BW1M119 01283260
+	void ReceiveSpellStartThin();
+	// BW1W120 004f5840 BW1M119 012831d0
+	void ReceiveSpellTransitionThin();
+	// BW1W120 004f5880 BW1M119 01283180
+	void ReceiveSpellInitialiseFinishThin();
+	// BW1W120 004f5890 BW1M119 01283130
+	void ReceiveSpellFinishThin();
+	// BW1W120 004f58b0 BW1M119 012830b0
+	void ReceiveSpellStartInvisible();
+	// BW1W120 004f58d0 BW1M119 01282fd0
+	void ReceiveSpellTransitionInvisible();
+	// BW1W120 004f5950 BW1M119 01282f80
+	void ReceiveSpellInitialiseFinishInvisible();
+	// BW1W120 004f5960 BW1M119 01282f00
+	void ReceiveSpellFinishInvisible();
+	// BW1W120 004f5980 BW1M119 01282de0
+	void ReceiveSpellStartNice();
+	// BW1W120 004f5a10 BW1M119 01282d50
+	void ReceiveSpellTransitionNice();
+	// BW1W120 004f5a50 BW1M119 01282ca0
+	void ReceiveSpellFinishNice();
+	// BW1W120 004f5aa0 BW1M119 01282b80
+	void ReceiveSpellStartNasty();
+	// BW1W120 004f5b30 BW1M119 01282af0
+	void ReceiveSpellTransitionNasty();
+	// BW1W120 004f5b70 BW1M119 01282a40
+	void ReceiveSpellFinishNasty();
+	// BW1W120 004f5bc0 BW1M119 01282990
+	void ReceiveSpellStartHungry();
+	// BW1W120 004f5c00 BW1M119 01282900
+	void ReceiveSpellFinishHungry();
+	// BW1W120 004f5c20 BW1M119 01282850
+	void ReceiveSpellStartFrightened();
+	// BW1W120 004f5c60 BW1M119 012827c0
+	void ReceiveSpellFinishFrightened();
+	// BW1W120 004f5c80 BW1M119 01282710
+	void ReceiveSpellStartTired();
+	// BW1W120 004f5cc0 BW1M119 01282680
+	void ReceiveSpellFinishTired();
+	// BW1W120 004f5ce0 BW1M119 012825e0
+	void ReceiveSpellStartIll();
+	// BW1W120 004f5d20 BW1M119 01282550
+	void ReceiveSpellFinishIll();
+	// BW1W120 004f5d40 BW1M119 012824a0
+	void ReceiveSpellStartThirsty();
+	// BW1W120 004f5d80 BW1M119 01282410
+	void ReceiveSpellFinishThirsty();
+	// BW1W120 004f5da0 BW1M119 01282350
+	void ReceiveSpellStartItchy();
+	// BW1W120 004f5df0 BW1M119 012822b0
+	void ReceiveSpellPerformItchy();
+	// BW1W120 004f5e30 BW1M119 01282220
+	void ReceiveSpellFinishItchy();
+#ifdef VERSION_BW1WCI
+	// BW1WCI 00507910 BW1MCI119 012a0de0
+	void ReceiveSpellStartAntiSpell();
+	// BW1WCI 00507960 BW1MCI119 012a0d70
+	void ReceiveSpellFinishAntiSpell();
+	// BW1WCI 00507980 BW1MCI119 012a0c40
+	void ReceiveSpellStartFast();
+	// BW1WCI 00507a20 BW1MCI119 012a0b40
+	void ReceiveSpellFinishFast();
+#endif
 	// BW1W120 004efce0 BW1M119 01279890
 	void ShrinkDownIfNearCitadel();
 	// BW1W120 004d0700 BW1M119 01249c50

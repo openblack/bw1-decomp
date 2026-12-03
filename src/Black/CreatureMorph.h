@@ -1,7 +1,7 @@
 #ifndef BW1_DECOMP_CREATURE_MORPH_INCLUDED_H
 #define BW1_DECOMP_CREATURE_MORPH_INCLUDED_H
 
-#include "Creature3D.h" /* For class LH3DCreature */
+#include "Creature3d.h" /* For class LH3DCreature */
 
 #define ROTATE_SMOOTHLY_EPSILON 0.0001f
 

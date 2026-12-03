@@ -131,9 +131,9 @@ template <class T> inline long GJVector<T>::Find(const T& item, long start_index
 
 template <class T> inline void GJVector<T>::RemoveAt(long index)
 {
+	T* end = Data + Size;
 	T* entry = Data + index;
-	T* end = Data + Size - 1;
-	for (; entry < end; ++entry)
+	for (; entry < end - 1; ++entry)
 	{
 		*entry = *(entry + 1);
 	}
