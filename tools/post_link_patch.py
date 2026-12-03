@@ -718,7 +718,12 @@ def restore_calls(pe, rows):
     code = []
     for address, call in rows:
         shipped = call(pe, address)
-        code.append((address, b'\x90' * len(shipped), shipped))
+        # cl6 pads the objects it compiles with nops; the linker pads after an object it takes
+        # verbatim from a library (lib/libcmt) with int3.
+        offset = pe.get_offset_from_rva(address - pe.OPTIONAL_HEADER.ImageBase)
+        found = bytes(pe.__data__[offset:offset + len(shipped)])
+        filler = b'\xcc' if found == b'\xcc' * len(shipped) else b'\x90'
+        code.append((address, filler * len(shipped), shipped))
     substitute_code(pe, 0, code)
 
 

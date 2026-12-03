@@ -4144,7 +4144,7 @@ lib/libcmt/gmtime.obj:
 	.bss        start:0x00F05538 end:0x00F0555C
 
 lib/libcmt/dtoxtime.obj:
-	.text       start:0x007D7B40 end:0x007D7C10 align:1
+	.text       start:0x007D7B40 end:0x007D7C02 align:1
 
 lib/libcmt/87tran.obj:
 	.text       start:0x007D7C10 end:0x007D7E17 align:1

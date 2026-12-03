@@ -1788,15 +1788,20 @@ def generate_build_ninja(
                 if (
                     config.platform == "pe"
                     and link_step.name in config.icf_links
-                    and lib_member is None
-                    and obj.src_path is not None
-                    and file_is_c_cpp(obj.src_path)
+                    and (
+                        lib_member is not None
+                        or (obj.src_path is not None and file_is_c_cpp(obj.src_path))
+                    )
                 ):
                     # The shipped link folded identical functions (/OPT:ICF) onto one
                     # copy, which the split objects carry at its shipped address. Fold the
-                    # recompiled unit's own copies onto them before linking; objdiff keeps
-                    # reading the unfolded object.
+                    # recompiled unit's or library member's own copies onto them before
+                    # linking; objdiff keeps reading the unfolded object.
                     folded = built_obj_path.with_suffix(".fold.o")
+                    if lib_member is not None and obj_path is not None:
+                        # build/lib holds one extraction for every version: keep the
+                        # version's fold beside its split object.
+                        folded = Path(obj_path).with_suffix(".fold.o")
                     config_dir = config.config_path.parent
                     # A DLL's units resolve against the module's own symbols and splits.
                     fold_args = ""
