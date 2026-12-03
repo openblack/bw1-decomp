@@ -322,13 +322,13 @@ Black/camerahelp.cpp:
 
 Black/CameraModeCitadel.cpp:
 	.text       start:0x00450300 end:0x00451D20
-	.rdata      start:0x008F353C end:0x008F3604
-	.rdata$r    start:0x00A18EA0 end:0x00A18F34
+	.rdata      start:0x008F353C end:0x008F36B0
+	.rdata$r    start:0x00A18EA0 end:0x00A18F84
 	.data       start:0x00A3DAB0 end:0x00A3DB58
 
 Black/CameraModeCtrInteract.cpp:
 	.text       start:0x00451D20 end:0x00451F90
-	.rdata      start:0x008F3604 end:0x008F3728
+	.rdata      start:0x008F36B0 end:0x008F3728
 	.rdata$r    start:0x00A18F88 end:0x00A18FD8
 	.data       start:0x00A3DB58 end:0x00A3DB88
 
