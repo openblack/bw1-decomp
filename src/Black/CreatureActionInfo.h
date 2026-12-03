@@ -29,7 +29,8 @@ public:
 	CREATURE_ACTION_KNOWN_ABOUT KnownAboutCategory2;
 	MAGIC_TYPE                  MagicType;
 	bool32_t                    ExcludesCarriedObject;
-	uint8_t                     field_0xbc[0x8];
+	uint8_t                     field_0xbc[0x4];
+	bool32_t                    NeedsToSeeObjects;
 	CREATURE_DESIRES            Desire;
 	uint8_t                     field_0xc8[0x4];
 	DEVELOPMENT_PHASE           DevelopmentPhase;
