@@ -4367,6 +4367,9 @@
 0x00844A1B call_rel32 0x004034F9  # LH3DStorm
 0x00844A88 copy_run 0x00844A1B  # LH3DStorm
 0x00845261 copy_run 0x00844A88  # LH3DStorm
+0x0084635A padding_bytes 83e993ffffff  # LH3DMath
+0x008463E9 padding_bytes 0db4f38a0059c3  # LH3DMath
+0x00846418 padding_bytes b5f600e9c9ffffff  # LH3DMath
 0x0084648B call_rel32 0x004034F9  # LH3DMenu
 0x00846577 jmp_run 0x0084648B  # LH3DMenu
 0x008465BB call_rel32 0x004034F9  # LH3DMenu

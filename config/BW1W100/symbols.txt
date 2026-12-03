@@ -38143,6 +38143,7 @@ _?$S139@?4??LoadFromHD@LH3DTexture@@SAXPAVLH3DSurfDesc@@PADKH@Z@4EA = .data:0x00
 ?g_randcallback@LH3DStorm@@2P6GMMM@ZA = .data:0x00E05120; // type:object size:0x4 scope:global
 ?g_forkcallback@LH3DStorm@@2P6GXPAV1@AAULHPoint@@M@ZA = .data:0x00E05124; // type:object size:0x4 scope:global
 ?g_sheetcallback@LH3DStorm@@2P6GXPAV1@AAULHPoint@@M@ZA = .data:0x00E05128; // type:object size:0x4 scope:global
+?g_inverse_sqrt_lookup_table@LH3DMath@@2PAY0IA@EA = .data:0x00E05134; // type:object size:0x4 scope:global
 ?bmap@LH3DLightningSheet@@2PAY1EA@2EA = .data:0x00E05138; // type:object size:0x3000 scope:global
 ?bmappitch@LH3DLightningSheet@@2JA = .data:0x00E08138; // type:object size:0x4 scope:global
 _?arrowMesh@?1??DrawWindArrow@LH3DAtmos@@SAXULHPoint@@0@Z@4PAULH3DMesh@@A = .data:0x00E0813C; // type:object size:0x4 scope:local

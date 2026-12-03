@@ -44530,6 +44530,7 @@ _?$S139@?4??LoadFromHD@LH3DTexture@@SAXPAVLH3DSurfDesc@@PADKH@Z@4EA = .data:0x00
 ?g_randcallback@LH3DStorm@@2P6GMMM@ZA = .data:0x00ED8D48; // type:object size:0x4 scope:global
 ?g_forkcallback@LH3DStorm@@2P6GXPAV1@AAULHPoint@@M@ZA = .data:0x00ED8D4C; // type:object size:0x4 scope:global
 ?g_sheetcallback@LH3DStorm@@2P6GXPAV1@AAULHPoint@@M@ZA = .data:0x00ED8D50; // type:object size:0x4 scope:global
+?g_inverse_sqrt_lookup_table@LH3DMath@@2PAY0IA@EA = .data:0x00ED8D5C; // type:object size:0x4 scope:global
 ?userwarner@@3VUserWarner@@A = .data:0x00ED8D60; // type:object size:0x20 scope:global
 ?inputmessage@@3VInp@@A = .data:0x00ED8D80; // type:object size:0x68 scope:global
 ?errormessage@@3VErrorMessage@@A = .data:0x00ED8DE8; // type:object size:0x90 scope:global
