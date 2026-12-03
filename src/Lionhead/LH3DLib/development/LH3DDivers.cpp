@@ -2518,7 +2518,8 @@ void EclairagePublic::DrawAllFinal()
 			int flame = ECLAIRAGE_PUBLIC_FRAMES - 1 - ((frame + g_off[spriteIndex]) & (ECLAIRAGE_PUBLIC_FRAMES - 1));
 			LH3DSprite* sprite = &light->Sprites[spriteIndex];
 #if defined(VERSION_BW1WCI)
-			const long flameAlpha = light->AlwaysDrawFlames ? 128 : (long)g_alpha;
+			const long forcedFlameAlpha = 128;
+			const long flameAlpha = light->AlwaysDrawFlames ? forcedFlameAlpha : static_cast<long>(g_alpha);
 #endif
 			if (spriteIndex < ECLAIRAGE_PUBLIC_GLOW)
 			{
