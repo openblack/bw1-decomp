@@ -493,7 +493,8 @@ if config.version == "BW1WCI":
         # LH_LOG_NO_MEMORY_TEXT, which the DLL does not import; and LHOSFile's
         # directory, rename, delete and LHLoadData functions (it was built with
         # /Gy), which zlib's uncompress, not linked, and the file functions below
-        # only serve
+        # only serve; and zlib's adler32 and inflate_codes* (adler32.c and infcodes.c keep
+        # nothing in the image), which only the dropped code of inflate.c and infblock.c calls
         *(f"/alternatename:{_name}=__imp__ExitProcess@4" for _name in (
             "__imp__CreateThread@24", "__imp__ResumeThread@4", "__imp__GetCurrentThread@0",
             "__imp__FatalAppExitA@8", "__imp__SetConsoleCtrlHandler@8", "__imp__UnhandledExceptionFilter@4",
@@ -501,7 +502,8 @@ if config.version == "BW1WCI":
             "__imp__FindFirstFileA@8", "__imp__FindNextFileA@8", "__imp__FindClose@4", "__imp__MoveFileA@8",
             "__imp__DeleteFileA@4", "__imp__CoFileTimeToDosDateTime@12", "__imp__IsValidLocale@8",
             "__imp__IsValidCodePage@4", "__imp__EnumSystemLocalesA@8", "__imp__GetUserDefaultLCID@0")),
-        *(f"/alternatename:{_name}=_abort" for _name in ("_ldexp", "_uncompress", "__itoa")),
+        *(f"/alternatename:{_name}=_abort" for _name in (
+            "_ldexp", "_uncompress", "__itoa", "_adler32", "_inflate_codes", "_inflate_codes_free", "_inflate_codes_new")),
     ]
 # The links whose image link.exe built with /OPT:ICF: LHLog's in every version,
 # runblack 1.00's (built with /Gy, below) and Creature Isle's LHAudio. Every other
@@ -1993,15 +1995,15 @@ config.libs = [
             # LHFile ver3.0, built with asserts, linked from its static library.
             Object(Matching, "LHAudio/LHFile/ver3.0/LHFile.cpp", source="Lionhead/LHFile/ver3.0/LHFile.cpp", cflags=cflags_lhfile_audio),
             Object(Matching, "LHAudio/LHFile/ver3.0/LHOSFile.cpp", source="Lionhead/LHFile/ver3.0/LHOSFile.cpp", cflags=cflags_lhfile_audio),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "LHAudio/zlib/uncompr.c", source="zlib/uncompr.c", cflags=cflags_zlib_audio, progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "LHAudio/zlib/inflate.c", source="zlib/inflate.c", cflags=cflags_zlib_audio, progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "LHAudio/zlib/infblock.c", source="zlib/infblock.c", cflags=cflags_zlib_audio, progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "LHAudio/zlib/adler32.c", source="zlib/adler32.c", cflags=cflags_zlib_audio, progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "LHAudio/zlib/zutil.c", source="zlib/zutil.c", cflags=cflags_zlib_audio, progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "LHAudio/zlib/infcodes.c", source="zlib/infcodes.c", cflags=cflags_zlib_audio, progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "LHAudio/zlib/inftrees.c", source="zlib/inftrees.c", cflags=cflags_zlib_audio, progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "LHAudio/zlib/infutil.c", source="zlib/infutil.c", cflags=cflags_zlib_audio, progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "LHAudio/zlib/inffast.c", source="zlib/inffast.c", cflags=cflags_zlib_audio, progress_category="sdk"),
+            Object(Matching, "LHAudio/zlib/uncompr.c", source="zlib/uncompr.c", cflags=cflags_zlib_audio, progress_category="sdk"),
+            Object(Matching, "LHAudio/zlib/inflate.c", source="zlib/inflate.c", cflags=cflags_zlib_audio, progress_category="sdk"),
+            Object(Matching, "LHAudio/zlib/infblock.c", source="zlib/infblock.c", cflags=cflags_zlib_audio, progress_category="sdk"),
+            Object(Matching, "LHAudio/zlib/adler32.c", source="zlib/adler32.c", cflags=cflags_zlib_audio, progress_category="sdk"),
+            Object(Matching, "LHAudio/zlib/zutil.c", source="zlib/zutil.c", cflags=cflags_zlib_audio, progress_category="sdk"),
+            Object(Matching, "LHAudio/zlib/infcodes.c", source="zlib/infcodes.c", cflags=cflags_zlib_audio, progress_category="sdk"),
+            Object(Matching, "LHAudio/zlib/inftrees.c", source="zlib/inftrees.c", cflags=cflags_zlib_audio, progress_category="sdk"),
+            Object(Matching, "LHAudio/zlib/infutil.c", source="zlib/infutil.c", cflags=cflags_zlib_audio, progress_category="sdk"),
+            Object(Matching, "LHAudio/zlib/inffast.c", source="zlib/inffast.c", cflags=cflags_zlib_audio, progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\delete.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\new.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\trnsctrl.obj", module="LHAudio", progress_category="sdk"),
@@ -2332,7 +2334,7 @@ config.libs = [
         "cflags": cflags_base,
         "progress_category": "sdk",
         "objects": [
-            MultiplayerObject(MatchingFor("BW1W120", "BW1W130"), "Lionhead/LHMultiplayer/ver4.0/LHChannel.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHChannel.cpp"),
             MultiplayerObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHConnection.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHConnectionServer.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHDatabase.cpp"),
@@ -2346,7 +2348,7 @@ config.libs = [
             MultiplayerObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHNetErrors.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHNetEvent.cpp"),
             MultiplayerObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHNetTypes.cpp"),
-            MultiplayerObject(MatchingFor("BW1W120", "BW1W130"), "Lionhead/LHMultiplayer/ver4.0/LHNetUser.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHNetUser.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHNetUtils.cpp"),
             MultiplayerObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHPacketisableObject.cpp"),
             MultiplayerObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHPlayer.cpp"),

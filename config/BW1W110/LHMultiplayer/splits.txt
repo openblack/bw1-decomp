@@ -47,7 +47,7 @@ Lionhead/LHMultiplayer/ver4.0/LHConnection.cpp:
 
 Lionhead/LHMultiplayer/ver4.0/LHConnectionServer.cpp:
 	.text       start:0x10005500 end:0x10007140
-	.text$x     start:0x1004F070 end:0x1004F100
+	.text$x     start:0x1004F070 end:0x1004F100 align:16
 	.rdata      start:0x1005058C end:0x100505C0
 	.xdata$x    start:0x100526B0 end:0x10052758
 	.CRT$XCU    start:0x10061010 end:0x10061014 align:4
@@ -147,7 +147,7 @@ Lionhead/LHMultiplayer/ver4.0/LHNetUser.cpp:
 
 Lionhead/LHMultiplayer/ver4.0/LHNetUtils.cpp:
 	.text       start:0x100182B0 end:0x100198C0
-	.text$x     start:0x1004F7D0 end:0x1004F7F0
+	.text$x     start:0x1004F7D0 end:0x1004F7F0 align:16
 	.xdata$x    start:0x10052EF8 end:0x10052F20
 	.CRT$XCU    start:0x1006105C end:0x10061060 align:4
 	.data       start:0x100626E8 end:0x10062908

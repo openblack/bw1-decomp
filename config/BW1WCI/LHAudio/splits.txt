@@ -147,6 +147,23 @@ LHAudio/lib/libcmt64/new.obj:
 LHAudio/lib/libcmt64/trnsctrl.obj:
 	.text       start:0x10013629 end:0x1001390F align:1
 
+LHAudio/zlib/inflate.c:
+	.rdata      start:0x100204BC end:0x100204C0
+	.data       start:0x1002A1DC end:0x1002A1EC
+
+LHAudio/zlib/zutil.c:
+	.data       start:0x1002A1EC end:0x1002A284
+
+LHAudio/zlib/infblock.c:
+	.rdata      start:0x100204C0 end:0x1002050C
+
+LHAudio/zlib/inftrees.c:
+	.rdata      start:0x1002050C end:0x10020724
+	.data       start:0x1002A288 end:0x1002B390
+
+LHAudio/zlib/infutil.c:
+	.data       start:0x1002B390 end:0x1002B3D4
+
 LHAudio/lib/libcmt64/exsup.obj:
 	.text       start:0x10013910 end:0x100139FE align:1
 	.data       start:0x1002B3D4 end:0x1002B3E4

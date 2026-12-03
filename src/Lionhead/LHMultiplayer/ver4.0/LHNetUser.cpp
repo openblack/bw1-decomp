@@ -37,7 +37,9 @@ void LHNetCheckPrintable(char* string)
 
 void LHNetUser::ClearAllData()
 {
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	memset(LoginText, 0, sizeof(LoginText));
+#endif
 	memset(Name, 0, sizeof(Name));
 	memset(Password, 0, sizeof(Password));
 	id = 0;
@@ -170,7 +172,11 @@ LH_RETURN LHNetUser::ParseUserData(char* document, unsigned long* user_id)
 		return LH_FAIL;
 
 	data += strlen(UserIDToken);
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	int fields = sscanf(data, "%d %d %d %s", &result, &LoginValue1, &LoginValue2, LoginText);
+#else
+	int fields = sscanf(data, "%d %d %d", &result, &LoginValue1, &LoginValue2);
+#endif
 	if (fields == 1)
 	{
 		LoginValue1 = 0;
