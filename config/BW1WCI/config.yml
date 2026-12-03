@@ -265,6 +265,9 @@ block_relocations:
   - source: 0x008357E6
   - source: 0x00835801
   - source: 0x0083599D
+# EclairagePublic::DrawAllFinal packs the flame and glow RGB values as immediates.
+  - source: 0x008407FE
+  - source: 0x00840821
 # GatheringText::DrawBubble's 0xffffff colour mask is an immediate, not an address in Creature Isle's larger image.
   - source: 0x008509AD
 # RainCell::Draw's 0xffffff colour mask and LH3DAtmos::Render3D's 0x7f7f7f mask and bias are immediates, not
@@ -1097,6 +1100,11 @@ add_relocations:
     type: x86_abs32
     target: '?g_list_boxes@BackgroundBox@@2PAV1@A'
     addend: 0x4
+# EclairagePublic::DrawAllFinal compares the sprite-offset pointer to its end.
+  - source: 0x0084083E
+    type: x86_abs32
+    target: '?g_off@EclairagePublic@@2PAJA'
+    addend: 0xC
 # FishRush::DrawPreAll's loop ends one past GWater::g_circle, inside LH3DExtraDotLight::g_list.
   - source: 0x00841E7E
     type: x86_abs32
