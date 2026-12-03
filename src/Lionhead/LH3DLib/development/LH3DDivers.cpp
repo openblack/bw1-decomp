@@ -3110,7 +3110,7 @@ Fish::Fish(LHPoint* pos)
 static inline void AdvanceFishAnimation(Fish* fish, float stepSeconds)
 {
 	fish->Frame += stepSeconds * fish->Speed * FISH_ANIMATION_SPEED;
-	fish->Sprite->Frame = ((long)fish->Frame & FISH_FRAME_MASK) + FISH_FIRST_FRAME;
+	fish->Sprite->SetFrameNumber((static_cast<long>(fish->Frame) & FISH_FRAME_MASK) + FISH_FIRST_FRAME);
 	float unwrappedFrame = fish->Frame;
 	fish->Frame = unwrappedFrame - (long)(unwrappedFrame * (1.0f / FISH_FRAMES)) * FISH_FRAMES;
 }
