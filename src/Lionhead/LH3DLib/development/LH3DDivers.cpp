@@ -197,7 +197,7 @@
 #define INFLUENCE_CIRCLE_MAX_SEGMENTS       250
 #define INFLUENCE_CIRCLE_ROW_VERTICES       3
 #define INFLUENCE_CIRCLE_SEGMENT_INDICES    24
-#define INFLUENCE_CIRCLE_U_LENGTH           -111.0f
+#define INFLUENCE_CIRCLE_U_SCALE            -0.0090090083f
 #define INFLUENCE_CIRCLE_V_RADIUS           60.0f
 #define INFLUENCE_CIRCLE_MAX_V              6
 #define INFLUENCE_CIRCLE_MIDDLE_HEIGHT      20.0f
@@ -3864,7 +3864,8 @@ InfluenceCircle::InfluenceCircle(long player, const LHPoint& pos, float radius)
 	long*          index = Indices;
 	float*         uv = UVs;
 	float          u = 0.0f;
-	float          uStep = (float)(1 - (long)(circumference / INFLUENCE_CIRCLE_U_LENGTH)) / Segments;
+	long           uRepeats = 1 - static_cast<long>(circumference * INFLUENCE_CIRCLE_U_SCALE);
+	float          uStep = static_cast<float>(uRepeats) / Segments;
 	float          v = 0.0f;
 	float          altitude = LH3DIsland::GetAltitude(LH3DMapCoords(Pos.x, Pos.z));
 	float          middle = altitude + INFLUENCE_CIRCLE_MIDDLE_HEIGHT;
