@@ -62,6 +62,9 @@ block_relocations:
   - source: 0x00773936
   - source: 0x00773951
   - source: 0x00773AED
+# Packed RGB immediates in SmokyStuff::Process.
+  - source: 0x0077DD71
+  - source: 0x0077DD92
 # LH3DTexture::CreateBufferSurcfaces's surface caps 0x401808 are an immediate, not a pointer into code.
   - source: 0x0078EC85
 # LH3DAtmos::Render3D's 0x7f7f7f colour mask and bias are immediates, not pointers into Swallow's vftable.
@@ -2180,6 +2183,29 @@ add_relocations:
     type: x86_abs32
     target: '?g_list_boxes@BackgroundBox@@2PAV1@A'
     addend: 0x4
+# LH3DWetFeet::Add compares a running corner member pointer against its end.
+  - source: 0x00779D2B
+    type: x86_abs32
+    target: '_?corners@?4??Add@LH3DWetFeet@@SAXPAULHPoint@@MMJH@Z@4PAU3@A'
+    addend: 0x38
+# LH3DFeetShadow::Open compares each UV cursor against the end of its array.
+  - source: 0x0077A158
+    type: x86_abs32
+    target: '_?s_uv@?1??Open@LH3DFeetShadow@@SAXXZ@4PAY01MA'
+    addend: 0x24
+  - source: 0x0077A18F
+    type: x86_abs32
+    target: '?g_list_uv@LH3DFeetShadow@@2PAMA'
+    addend: 0x84
+# The lantern loops compare the offset cursor against the end of g_off.
+  - source: 0x0077D182
+    type: x86_abs32
+    target: '?g_off@EclairagePublic@@2PAJA'
+    addend: 0xc
+  - source: 0x0077D3DD
+    type: x86_abs32
+    target: '?g_off@EclairagePublic@@2PAJA'
+    addend: 0xc
 # FishRush::DrawPreAll's loop ends one past GWater::g_circle, inside LH3DExtraDotLight::g_list.
   - source: 0x0077E77E
     type: x86_abs32
@@ -3750,6 +3776,58 @@ add_relocations:
   - source: 0x0079858F
     type: x86_abs32
     target: '__real@4@3ffaa3d70a0000000000'
+# LH3DDivers exception-handling unwind maps and their cleanup actions.
+  - source: 0x008EF610
+    type: x86_abs32
+    target: 'lbl_008EF628'
+  - source: 0x008EF62C
+    type: x86_abs32
+    target: 'fn_007E9E00'
+  - source: 0x008EF634
+    type: x86_abs32
+    target: 'fn_007E9E0B'
+  - source: 0x008EF640
+    type: x86_abs32
+    target: 'lbl_008EF658'
+  - source: 0x008EF65C
+    type: x86_abs32
+    target: 'fn_007E9E20'
+  - source: 0x008EF668
+    type: x86_abs32
+    target: 'lbl_008EF680'
+  - source: 0x008EF684
+    type: x86_abs32
+    target: 'fn_007E9E40'
+  - source: 0x008EF690
+    type: x86_abs32
+    target: 'lbl_008EF6A8'
+  - source: 0x008EF6AC
+    type: x86_abs32
+    target: 'fn_007E9E60'
+  - source: 0x008EF6B4
+    type: x86_abs32
+    target: 'fn_007E9E6B'
+  - source: 0x008EF6C0
+    type: x86_abs32
+    target: 'lbl_008EF6D8'
+  - source: 0x008EF6DC
+    type: x86_abs32
+    target: 'fn_007E9E80'
+  - source: 0x008EF6E4
+    type: x86_abs32
+    target: 'fn_007E9E8B'
+  - source: 0x008EF6EC
+    type: x86_abs32
+    target: 'fn_007E9E96'
+  - source: 0x008EF6F4
+    type: x86_abs32
+    target: 'fn_007E9EA1'
+  - source: 0x008EF700
+    type: x86_abs32
+    target: 'lbl_008EF718'
+  - source: 0x008EF71C
+    type: x86_abs32
+    target: 'fn_007E9EC0'
 # adj_fdiv.obj: references the object relocates but dtk leaves unrelocated.
   - source: 0x00B5261E
     type: x86_abs32
