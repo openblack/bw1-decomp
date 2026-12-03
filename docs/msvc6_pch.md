@@ -219,13 +219,13 @@ the offsets of what follows them (§1).
   (`LH3DMapCoordsInline.h`) held back between them. `Camera` emits it after `??_GGCamera` and
   before `CantExitCurrentMode`, as the image has it, only with the right number of statements
   ahead of it: in 1.20 and 1.30, 1392 and 1400 work and the 1384 used before #878 no longer does (1392
-  used); 2455 to 2468 in 1.10 (2464) and 2511 to 2525 in Creature Isle
-  (2520), where `Camera.cpp` also includes `HelpSystem.h` (without it the constructor comes out
+  used); 2448 in 1.10 and 2504 in Creature Isle since the game includes LH3DLib's `LHMatrix.h`
+  (2464 and 2520 before), where `Camera.cpp` also includes `HelpSystem.h` (without it the constructor comes out
   after `GCamera::Save`). The rest follows it, so that nothing else moves. `LH3DObject::SetPosition` and
   `Point2D::Point2D` follow both functions (`AnimatedStatic`).
 - `BLACK_PCH_PADDING`: the split above and the out-of-class constructor add 5 declarations ahead of
   every unit's own code (3 and 2), which moves c2's symbol-number tie-breaks
-  (`msvc6_symbol_numbering.md`). 57 enumerators after the split in 1.10 to Creature Isle, and an
+  (`msvc6_symbol_numbering.md`). 50 enumerators after the split in 1.10 to Creature Isle, and an
   empty enum after 1.00's stand-ins, put every affected function back.
 
 Both windows move when inline code is added to the headers: to the PCH's, or to those `Abode.cpp`

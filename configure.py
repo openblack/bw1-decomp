@@ -641,7 +641,8 @@ if lhlog_compiler_version == msvc70_version:
 # The released Lionhead headers (Libs\LHALL\RELEASED\Headers): the game and the other libraries
 # included a library's headers from there, as that library had last released them. LH3DLib's own
 # units were built in its development directory and saw its development headers instead
-# (lh3dlib_includes): LHPoint.h and LHMatrix.h differ between the two copies.
+# (lh3dlib_includes): LHPoint.h differs between the two copies. The other headers are only in the
+# development directory, which comes after the released one.
 released_headers_directory = "src/LHALL/Released/Headers"
 lh3dlib_development_directory = "src/Lionhead/LH3DLib/development"
 includes_project = [
@@ -650,11 +651,13 @@ includes_project = [
     "/I", "src",
     f"/I", f"{_out}/include",
     "/I", released_headers_directory,
+    "/I", lh3dlib_development_directory,
 ]
 
 
 # `flags` with LH3DLib's development headers in place of the released ones.
 def lh3dlib_includes(flags):
+    flags = [flag for i, flag in enumerate(flags) if lh3dlib_development_directory not in flags[i : i + 2]]
     return [lh3dlib_development_directory if flag == released_headers_directory else flag for flag in flags]
 
 
