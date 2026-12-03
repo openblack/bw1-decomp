@@ -1,8 +1,9 @@
 #include "GameTimeConstants.h"
 #include "FireEffect.h"
 
-#include <chlasm/LHSample.h>             /* For LH_SAMPLE_G_FIRE_01 */
-#include <Lionhead/LHLib/ver5.0/LHWin.h> /* For NEW */
+#include <chlasm/LHSample.h>                       /* For LH_SAMPLE_G_FIRE_01 */
+#include <Lionhead/LH3DLib/development/LH3DTech.h> /* For LH3DTech::GetGameTimeInc */
+#include <Lionhead/LHLib/ver5.0/LHWin.h>           /* For NEW */
 
 #include "Audio.h"
 #include "Camera.h"               /* For class GCamera */
@@ -27,8 +28,11 @@
 
 #define BURN_SOUND_COUNT         2
 #define FIRE_SPREAD_SPIRAL_STEPS 99999
+#define SECONDS_PER_MILLISECOND  0.001f
 
+const float HeatValueScale = 100.0f;
 const float TemperatureScale = 1.0f;
+const float TemperatureChangeRate = 0.1f;
 const float FireSizeScale = 1.25f;
 const float FireDamageScale = 0.1f;
 const float MinCombustionTemperature = 40.0f;
@@ -871,4 +875,82 @@ float FireEffect::GetObjectCombustionCeiling()
 float FireEffect::GetObjectMapTemperature()
 {
 	return BurningObject->Pos.GetTemperature();
+}
+
+float FireEffect::GetObjectHeatCapacity()
+{
+	return max(1.0f, BurningObject->GetHeatCapacity());
+}
+
+float FireEffect::GetObjectSurfaceArea()
+{
+	return BurningObject->GetRadius() * BurningObject->GetHeight() * 4.0f;
+}
+
+float FireEffect::GetObjectFireDefence()
+{
+	return BurningObject->info->DefenceMultiplier[EFFECT_TYPE_BURN];
+}
+
+float FireEffect::GetTemperatureChangeRate()
+{
+	return TemperatureChangeRate;
+}
+
+float FireEffect::GetHeatValueScale()
+{
+	return HeatValueScale;
+}
+
+float FireEffect::GetObjectRadius()
+{
+	if (BurningObject == NULL)
+	{
+		return 0.0f;
+	}
+	return BurningObject->GetRadius();
+}
+
+float FireEffect::GetTotalGroupRadius()
+{
+	float total = 0.0f;
+	for (FireEffect* fire = GetFirstCaused(); fire != NULL; fire = fire->GetNextCaused())
+	{
+		if (fire->IsOnFire())
+		{
+			total += fire->GetObjectRadius();
+		}
+	}
+	return total;
+}
+
+float FireEffect::GetHighestPriorityValueOfBurningObjects()
+{
+	float highest = 0.0f;
+	for (FireEffect* fire = GetFirstCaused(); fire != NULL; fire = fire->GetNextCaused())
+	{
+		if (fire->BurningObject != NULL)
+		{
+			float priority = fire->BurningObject->info->BurningPriority;
+			if (priority > highest)
+			{
+				highest = priority;
+			}
+		}
+	}
+	return highest;
+}
+
+void FireEffect::Draw()
+{
+	if (Graphic != NULL)
+	{
+		Graphic->Update(this, LH3DTech::GetGameTimeInc() * SECONDS_PER_MILLISECOND);
+		Graphic->AddDrawing();
+	}
+}
+
+bool32_t FireEffect::IsOnFire()
+{
+	return Temperature >= GetObjectCombustionTemperature();
 }
