@@ -1605,11 +1605,11 @@ void ScriptedScreenShot::TakeFullScreen()
 						uint32_t nextGreen;
 						uint32_t nextBlue;
 						ReadScreen565(pixel, nextRed, nextGreen, nextBlue);
-						*outputPixels++ = (nextRed + previousRed) << 3;
+						*outputPixels++ = (previousRed + nextRed) << 3;
 						previousRed = nextRed;
-						*outputPixels++ = (nextGreen + previousGreen) << 3;
+						*outputPixels++ = (previousGreen + nextGreen) << 3;
 						previousGreen = nextGreen;
-						*outputPixels++ = (nextBlue + previousBlue) << 3;
+						*outputPixels++ = (previousBlue + nextBlue) << 3;
 						previousBlue = nextBlue;
 					}
 				}
@@ -1768,11 +1768,11 @@ void ScriptedScreenShot::Process()
 					uint32_t nextGreen;
 					uint32_t nextBlue;
 					ReadScreen565(pixel, nextRed, nextGreen, nextBlue);
-					*capturePixel++ = (nextRed + previousRed) << 3;
+					*capturePixel++ = (previousRed + nextRed) << 3;
 					previousRed = nextRed;
-					*capturePixel++ = (nextGreen + previousGreen) << 3;
+					*capturePixel++ = (previousGreen + nextGreen) << 3;
 					previousGreen = nextGreen;
-					*capturePixel++ = (nextBlue + previousBlue) << 3;
+					*capturePixel++ = (previousBlue + nextBlue) << 3;
 					previousBlue = nextBlue;
 				}
 			}
