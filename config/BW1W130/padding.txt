@@ -1117,6 +1117,54 @@
 0x004E594B call_rel32 0x00403C49  # CreatureMentalObjectMultipliers
 0x004E5973 jmp_run 0x004E594B  # CreatureMentalObjectMultipliers
 0x004E59C4 copy_run 0x004E5973  # CreatureMentalObjectMultipliers
+0x004E5A23 padding_bytes c20400d90590f38a005ec20400  # CreatureMentalObjectTests
+0x004E5A4B call_rel32 0x00403C49  # CreatureMentalObjectTests
+0x004E5AB5 padding_bytes c70518c1d200e98bffffff  # CreatureMentalObjectTests
+0x004E5B82 padding_bytes 078bcfff90dc0100005f5bc20800  # CreatureMentalObjectTests
+0x004E5BA8 padding_bytes 5f5e33c05dc20800  # CreatureMentalObjectTests
+0x004E5CEA call_indirect 0x008AE024  # CreatureMentalObjectTests: __imp__DirectDrawCreate@4
+0x004E5DAB call_rel32 0x00403C49  # CreatureMentalObjectTests
+0x004E5ECA call_indirect 0x008AE12C  # CreatureMentalObjectTests: __imp__ImmNotifyIME@4
+0x004E5EE5 padding_bytes 005ec2040033c05ec20400  # CreatureMentalObjectTests
+0x004E5FF8 padding_bytes 0f95c1e9e5feffff  # CreatureMentalObjectTests
+0x004E6076 padding_bytes 5ec2040033e978ffffff  # CreatureMentalObjectTests
+0x004E6157 padding_bytes 04005f33e916ffffff  # CreatureMentalObjectTests
+0x004E61AA call_indirect 0x008AE8F4  # CreatureMentalObjectTests: __imp__WSAGetLastError@4
+0x004E6237 padding_bytes 33c05e83e96affffff  # CreatureMentalObjectTests
+0x004E6262 padding_bytes 010000005ec2040033c05ec20400  # CreatureMentalObjectTests
+0x004E6296 padding_bytes 0000c20400e9c2ffffff  # CreatureMentalObjectTests
+0x004E62B9 padding_bytes 0100e9d6ffffff  # CreatureMentalObjectTests
+0x004E6378 padding_bytes e8dac9e939ffffff  # CreatureMentalObjectTests
+0x004E6467 padding_bytes e83cfaffff5ec20400  # CreatureMentalObjectTests
+0x004E6494 padding_bytes 000059c2040033e9c7ffffff  # CreatureMentalObjectTests
+0x004E64C4 padding_bytes 3bc70f95c15f5e8bc1c20400  # CreatureMentalObjectTests
+0x004E64F4 padding_bytes 3bc70f95c15f5ee9c4ffffff  # CreatureMentalObjectTests
+0x004E6548 padding_bytes c15f5e8bc1c20400  # CreatureMentalObjectTests
+0x004E6599 padding_bytes 0000e9a8ffffff  # CreatureMentalObjectTests
+0x004E6605 padding_bytes 0400b8010000005ec20400  # CreatureMentalObjectTests
+0x004E6776 padding_bytes c204005f33e985feffff  # CreatureMentalObjectTests
+0x004E67B9 padding_bytes 5f33e9b6ffffff  # CreatureMentalObjectTests
+0x004E67D8 padding_bytes 040033e9d9ffffff  # CreatureMentalObjectTests
+0x004E6966 padding_bytes 85d20f94c18bc1c20400  # CreatureMentalObjectTests
+0x004E6A01 padding_bytes 010000005ec204005f33c05ec20400  # CreatureMentalObjectTests
+0x004E6A54 padding_bytes 33c05b81c45001e9a1ffffff  # CreatureMentalObjectTests
+0x004E6AD9 padding_bytes 0000e974ffffff  # CreatureMentalObjectTests
+0x004E6B78 padding_bytes 5f5e33e959ffffff  # CreatureMentalObjectTests
+0x004E6BC1 padding_bytes 1c33c93bf00f95c15f5e8bc1c20400  # CreatureMentalObjectTests
+0x004E6C15 padding_bytes 005fb8010000e9a1ffffff  # CreatureMentalObjectTests
+0x004E6C85 padding_bytes 5ec204005f33c05ec20400  # CreatureMentalObjectTests
+0x004E6CBB padding_bytes e9c5ffffff  # CreatureMentalObjectTests
+0x004E6CF3 padding_bytes c93bc70f95c15f5ee9b4ffffff  # CreatureMentalObjectTests
+0x004E6D2B call_rel32 0x00403C49  # CreatureMentalObjectTests
+0x004E6D66 padding_bytes 01ff9090080000c20400  # CreatureMentalObjectTests
+0x004E6DA6 padding_bytes 5ec2040033c05ec20400  # CreatureMentalObjectTests
+0x004E6E31 padding_bytes b8010000005ec2040033e966ffffff  # CreatureMentalObjectTests
+0x004E6E61 padding_bytes 7408b801000000c2040033c0c20400  # CreatureMentalObjectTests
+0x004E6E94 padding_bytes c93bf00f95c15ee9c1ffffff  # CreatureMentalObjectTests
+0x004E6F18 padding_bytes c15f5ee974ffffff  # CreatureMentalObjectTests
+0x004E701A call_indirect 0x008AE014  # CreatureMentalObjectTests: __imp__RegCloseKey@4
+0x004E7065 padding_bytes 5ec204005f33c05ec20400  # CreatureMentalObjectTests
+0x004E7118 padding_bytes c20400e945ffffff  # CreatureMentalObjectTests
 0x004ECFC3 copy_run 0x004ECF58  # CreatureMorph
 0x004ECFEB call_rel32 0x00403C49  # CreatureMorph
 0x004ED015 jmp_run 0x004ECFEB  # CreatureMorph

@@ -28,12 +28,13 @@ class PileWood;
 class PotStructure;
 class Villager;
 
+#define MAX_FOOD_PILES 1
 #define MAX_WOOD_PILES 5
 
 class StoragePit : public Abode
 {
 public:
-	PileFood* pile_food;                 /* 0xc4 */
+	PileFood* FoodPiles[MAX_FOOD_PILES]; /* 0xc4 */
 	PileWood* WoodPiles[MAX_WOOD_PILES]; /* 0xc8 */
 
 	// Override methods
@@ -66,17 +67,17 @@ public:
 	// BW1W120 0055cd00 BW1M119 01159720
 	virtual bool32_t CanActAsAContainer(Creature* creature) { return true; }
 	// BW1W120 004e4b50 BW1M119 015ebd20
-	virtual bool32_t CanHaveMagicFoodCastOnMe(Creature* param_1);
+	virtual bool32_t CanHaveMagicFoodCastOnMe(Creature* creature);
 	// BW1W120 004e4b70 BW1M119 015ebc50
-	virtual bool32_t CanHaveMagicWoodCastOnMe(Creature* param_1);
+	virtual bool32_t CanHaveMagicWoodCastOnMe(Creature* creature);
 	// BW1W120 004e4990 BW1M119 015ec370
-	virtual bool32_t IsStoragePit(Creature* param_1);
+	virtual bool32_t IsStoragePit(Creature* creature);
 	// BW1W120 004e4d90 BW1M119 015eb560
-	virtual bool32_t IsStoragePitWithFoodInIt(Creature* param_1);
+	virtual bool32_t IsStoragePitWithFoodInIt(Creature* creature);
 	// BW1W120 004e49a0 BW1M119 015ec280
-	virtual bool32_t IsStoragePitBelongingToAnotherPlayer(Creature* param_1);
+	virtual bool32_t IsStoragePitBelongingToAnotherPlayer(Creature* creature);
 	// BW1W120 004e49e0 BW1M119 015ec1a0
-	virtual bool32_t IsStoragePitBelongingToMyPlayer(Creature* param_1);
+	virtual bool32_t IsStoragePitBelongingToMyPlayer(Creature* creature);
 	// BW1W120 007336b0 BW1M119 0115a140
 	virtual bool IsPoisoned();
 	// BW1W120 00519350 BW1M119 0101d500

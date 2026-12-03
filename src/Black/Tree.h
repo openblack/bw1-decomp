@@ -93,7 +93,7 @@ public:
 	// BW1W120 0055d930 BW1M119 01161990
 	virtual bool32_t CanBePlayedWithByCreature(Creature* creature) { return true; }
 	// BW1W120 004e4a80 BW1M119 015ec020
-	virtual bool32_t CanBePickedUpByCreature(Creature* param_1);
+	virtual bool32_t CanBePickedUpByCreature(Creature* creature);
 	// BW1W120 0055d990 BW1M119 01161b50
 	virtual bool32_t CanBeDestroyedByStoning(Creature* creature) { return false; }
 	// BW1W120 0055d970 BW1M119 01161ac0
@@ -107,7 +107,7 @@ public:
 	// BW1W120 0055d920 BW1M119 inlined
 	virtual bool32_t IsTree(Creature* creature) { return true; }
 	// BW1W120 004e46e0 BW1M119 015ecac0
-	virtual bool32_t IsTreeNotTooNearPlannedForest(Creature* param_1);
+	virtual bool32_t IsTreeNotTooNearPlannedForest(Creature* creature);
 	// BW1W120 0074c0a0 BW1M119 0115e970
 	virtual bool32_t IsTreeBigEnoughForCreature(Creature* creature);
 	// BW1W120 0055d9b0 BW1M119 01161bf0

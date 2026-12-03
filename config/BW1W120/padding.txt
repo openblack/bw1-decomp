@@ -273,6 +273,15 @@
 0x004E152A call_indirect 0x008A9024  # CreatureMentalLearn: __imp__DirectDrawCreateEx@4
 0x004E2D0B call_rel32 0x00401879  # CreatureMentalMisc
 0x004E35BB call_rel32 0x00401879  # CreatureMentalObjectMultipliers
+0x004E36BB call_rel32 0x00401879  # CreatureMentalObjectTests
+0x004E395A call_indirect 0x008A9328  # CreatureMentalObjectTests: __imp__LHEditBox__YAHPBDKKKK0HPAD_Z@4
+0x004E3A1B call_rel32 0x00401879  # CreatureMentalObjectTests
+0x004E3B3A call_indirect 0x008A901C  # CreatureMentalObjectTests: __imp__TrackMouseEvent@4
+0x004E3E1A call_indirect 0x008A97AC  # CreatureMentalObjectTests: __imp__ShellExecuteA@4
+0x004E499B call_rel32 0x00401879  # CreatureMentalObjectTests
+0x004E4B5B call_rel32 0x00401879  # CreatureMentalObjectTests
+0x004E4B6B call_rel32 0x00401879  # CreatureMentalObjectTests
+0x004E4C8A call_indirect 0x008A9988  # CreatureMentalObjectTests: __imp_?Initialise@Dialup@@QAEHXZ
 0x004EAC5B call_rel32 0x00401879  # CreatureMorph
 0x004F036B call_rel32 0x00401879  # CreaturePlan
 0x004F11AB call_rel32 0x00401879  # CreaturePlan

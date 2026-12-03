@@ -67,9 +67,9 @@ public:
 	// BW1W120 0077a330 BW1M119 0116a830
 	virtual void ResolveLoad();
 	// BW1W120 007792e0 BW1M119 0116cbc0
-	virtual bool32_t CanActAsAContainer(Creature* param_1);
+	virtual bool32_t CanActAsAContainer(Creature* creature);
 	// BW1W120 007792f0 BW1M119 0116cc10
-	virtual bool32_t IsStoragePit(Creature* param_1);
+	virtual bool32_t IsStoragePit(Creature* creature);
 	// BW1W120 007792c0 BW1M119 0116cb80
 	virtual bool32_t IsWorkshop();
 	// BW1W120 007792d0 BW1M119 0116cb40
