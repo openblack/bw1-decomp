@@ -1110,7 +1110,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/HandStateCamera.cpp"),
             GameCodeObject(Matching, "Black/HandStateCitadel.cpp"),
             GameCodeObject(Matching, "Black/HandStateCreature.cpp"),
-            GameCodeObject(NonMatching, "Black/HandStateGesture.cpp"),
+            GameCodeObject(Matching, "Black/HandStateGesture.cpp"),
             GameCodeObject(NonMatching, "Black/HandStateGrain.cpp"),
             GameCodeObject(Matching, "Black/HandStateHolding.cpp"),
             GameCodeObject(Matching, "Black/HandStateMultiPickUp.cpp"),
