@@ -5134,3 +5134,4 @@
 0x008A51A8 copy_run 0x008A4DA8  # jfdctint
 0x008A53F1 jmp_run 0x008A51A8  # jfdctfst
 0x008A5663 copy_run 0x008A53F1  # jfdctflt
+0x008A772A padding_bytes ffff83c418c3  # lib/libcimt/ostream.obj

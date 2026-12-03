@@ -5145,7 +5145,7 @@ lib/libcimt/streamb.obj:
 lib/libcimt/ostream.obj:
 	.text       start:0x008A7129 end:0x008A7730 align:1
 	.text$x     start:0x008ADA08 end:0x008ADAAC
-	.rdata      start:0x00A264C8 end:0x00A26500
+	.rdata      start:0x00A264C8 end:0x00A264E8
 	.rdata$r    start:0x00A3BEA0 end:0x00A3BF3C
 	.xdata$x    start:0x00A3F878 end:0x00A3F940
 	.data       start:0x00CBD140 end:0x00CBD180

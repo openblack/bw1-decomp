@@ -1007,8 +1007,20 @@ LHMultiplayer/lib/libcmt/clock.obj:
 	.CRT$XIC    start:0x100610A8 end:0x100610AC
 	.bss        start:0x1006CB28 end:0x1006CB30
 
+LHMultiplayer/lib/libc/atof.obj:
+	.text       start:0x1004E98D end:0x1004E9DA align:1
+
 LHMultiplayer/lib/libcmt/qsort.obj:
 	.text       start:0x1004E9DA end:0x1004EBA8 align:1
 
 LHMultiplayer/lib/libcmt/vsprintf.obj:
 	.text       start:0x1004EBA8 end:0x1004EBF9 align:1
+
+LHMultiplayer/lib/libc/strtok.obj:
+	.text       start:0x1004EBF9 end:0x1004EC95 align:1
+	.bss        start:0x1006CB30 end:0x1006CB34
+
+LHMultiplayer/lib/libc/cfin.obj:
+	.text       start:0x1004EC95 end:0x1004ED26 align:1
+	.data       start:0x100683D0 end:0x100683D4
+	.bss        start:0x1006CB38 end:0x1006CB50
