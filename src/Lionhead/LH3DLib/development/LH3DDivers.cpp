@@ -1183,6 +1183,7 @@ LHTGA* LHTGA::CreateFromHD(char* name)
 	}
 	LHTGA* tga = (LHTGA*)malloc(length);
 	LHLoadData(name, tga, length, NULL);
+#if !defined(VERSION_BW1W100)
 	if (!(tga->ImageDescriptor & LHTGA_DESCRIPTOR_TOP_LEFT))
 	{
 		uint32_t* last_line = (uint32_t*)(tga + 1) + (LHTGA_HD_SIZE - 1) * LHTGA_HD_SIZE;
@@ -1202,6 +1203,7 @@ LHTGA* LHTGA::CreateFromHD(char* name)
 		}
 		tga->ImageDescriptor |= LHTGA_DESCRIPTOR_TOP_LEFT;
 	}
+#endif
 	return tga;
 }
 
@@ -2397,6 +2399,9 @@ EclairagePublic* EclairagePublic::Create(LHPoint* pos, long type)
 	light->OffsetZ = 0.0f;
 	light->OffsetX = 0.0f;
 	light->Type = type;
+#if defined(VERSION_BW1WCI)
+	light->AlwaysDrawFlames = true;
+#endif
 	for (int spriteIndex = 0; spriteIndex < ECLAIRAGE_PUBLIC_SPRITES; spriteIndex++)
 	{
 		LH3DSprite* sprite = &light->Sprites[spriteIndex];
@@ -2484,7 +2489,11 @@ void EclairagePublic::DrawAllPre()
 
 void EclairagePublic::DrawAllFinal()
 {
+#if defined(VERSION_BW1WCI)
+	if (g_first == NULL)
+#else
 	if (g_first == NULL || g_alpha == 0.0f)
+#endif
 	{
 		return;
 	}
@@ -2498,13 +2507,26 @@ void EclairagePublic::DrawAllFinal()
 	int frame = time * (ECLAIRAGE_PUBLIC_FRAMES - 1) / period;
 	for (EclairagePublic* light = g_first; light != NULL; light = light->Next)
 	{
+#if defined(VERSION_BW1WCI)
+		if (g_alpha == 0.0f && !light->AlwaysDrawFlames)
+		{
+			continue;
+		}
+#endif
 		for (int spriteIndex = 0; spriteIndex < ECLAIRAGE_PUBLIC_SPRITES; spriteIndex++)
 		{
 			int flame = ECLAIRAGE_PUBLIC_FRAMES - 1 - ((frame + g_off[spriteIndex]) & (ECLAIRAGE_PUBLIC_FRAMES - 1));
 			LH3DSprite* sprite = &light->Sprites[spriteIndex];
+#if defined(VERSION_BW1WCI)
+			const long flameAlpha = light->AlwaysDrawFlames ? 128 : (long)g_alpha;
+#endif
 			if (spriteIndex < ECLAIRAGE_PUBLIC_GLOW)
 			{
+#if defined(VERSION_BW1WCI)
+				sprite->colour = RGBA_SETALPHA(ECLAIRAGE_PUBLIC_COLOUR, flameAlpha);
+#else
 				sprite->colour = RGBA_SETALPHA(ECLAIRAGE_PUBLIC_COLOUR, (long)g_alpha);
+#endif
 				sprite->Frame = (flame + spriteIndex * ECLAIRAGE_PUBLIC_FRAME_STEP) & (ECLAIRAGE_PUBLIC_FRAMES - 1);
 			}
 			else
@@ -4456,7 +4478,11 @@ void CheveauxDeFeu::ComputePos(LHPoint* pos)
 		distance = CHEVEAUX_DE_FEU_RUN_UP - CHEVEAUX_DE_FEU_STOP_SHORT;
 	}
 	*pos = Start;
-	*pos += Dir * distance;
+	const float offsetZ = Dir.z * distance;
+	const float offsetY = Dir.y * distance;
+	pos->x += Dir.x * distance;
+	pos->y += offsetY;
+	pos->z += offsetZ;
 }
 
 void CheveauxDeFeu::Draw()
@@ -4924,30 +4950,30 @@ NewCollide::NewCollide(LH3DObject* object) : obj(NULL)
 	LHPoint   centre = mesh->BoundingBox.centre;
 	object->matrix.TransformPoint(centre);
 	centre.y = 0.0f;
-	float x = mesh->BoundingBox.size.x * object->scale;
-	float z = mesh->BoundingBox.size.z * object->scale;
-	x = max(x, NEW_COLLIDE_MIN_SIZE);
-	z = max(z, NEW_COLLIDE_MIN_SIZE);
-	if (x > z)
+	float width = mesh->BoundingBox.size.x * object->scale;
+	float depth = mesh->BoundingBox.size.z * object->scale;
+	width = max(width, NEW_COLLIDE_MIN_SIZE);
+	depth = max(depth, NEW_COLLIDE_MIN_SIZE);
+	if (width > depth)
 	{
-		if (x / z > NEW_COLLIDE_MAX_RATIO)
+		if (width / depth > NEW_COLLIDE_MAX_RATIO)
 		{
-			obj = new Obj(&centre, x, z, object->y_angle);
+			obj = new Obj(&centre, width, depth, object->y_angle);
 		}
 		else
 		{
-			obj = new Obj(x, &centre);
+			obj = new Obj(width, &centre);
 		}
 	}
 	else
 	{
-		if (z / x > NEW_COLLIDE_MAX_RATIO)
+		if (depth / width > NEW_COLLIDE_MAX_RATIO)
 		{
-			obj = new Obj(&centre, x, z, object->y_angle);
+			obj = new Obj(&centre, width, depth, object->y_angle);
 		}
 		else
 		{
-			obj = new Obj(z, &centre);
+			obj = new Obj(depth, &centre);
 		}
 	}
 }
@@ -5075,6 +5101,7 @@ void HowManyPeople::Draw(long max_people, long people, LHPoint* pos)
 		LH3DSprite* sprite = &g_sprites[spriteIndex];
 		if (people == HOW_MANY_PEOPLE_ALL)
 		{
+			sprite->colour = HOW_MANY_PEOPLE_COLOUR_IN;
 			g_sprites[spriteIndex].colour = HOW_MANY_PEOPLE_COLOUR_ALL;
 			g_sprites[spriteIndex].SetSize(1.0f / spacing);
 		}
@@ -5665,7 +5692,9 @@ void ClearAllStuff()
 
 #if defined(VERSION_BW1W110) || defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 void UnidentifiedDiversRoutine() {}
+#endif
 
+#if defined(VERSION_BW1W110) || defined(VERSION_BW1W120) || defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
 void ExportTexturePackTGA(int argc, char** argv)
 {
 	char file[0x100];

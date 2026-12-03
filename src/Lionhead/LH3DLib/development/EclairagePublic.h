@@ -29,6 +29,9 @@ struct EclairagePublic
 	long             Type;
 	LH3DSprite*      Sprites;
 	uint32_t         field_0x24;
+#if defined(VERSION_BW1WCI)
+	bool32_t AlwaysDrawFlames;
+#endif
 
 	// Static methods
 
@@ -48,6 +51,10 @@ struct EclairagePublic
 	// BW1W120 00823420 BW1M119 0107d080 (LHCombined Release)
 	void Release();
 };
+#if defined(VERSION_BW1WCI)
+static_assert(sizeof(EclairagePublic) == 0x2c, "Data type is of wrong size");
+#else
 static_assert(sizeof(EclairagePublic) == 0x28, "Data type is of wrong size");
+#endif
 
 #endif /* BW1_DECOMP_ECLAIRAGE_PUBLIC_INCLUDED_H */
