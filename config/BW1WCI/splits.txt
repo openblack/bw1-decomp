@@ -4281,10 +4281,7 @@ Lionhead/LHLib/ver5.0/LHWin.cpp:
 Lionhead/LHLib/ver5.0/LHScreen.cpp:
 	.text       start:0x007F9FB0 end:0x007FC170
 	.text$x     start:0x008D2AC0 end:0x008D2AE0 align:4
-	.data       start:0x00CA498C end:0x00CA4C70
-
-Lionhead/LH3DLib/development/LHSinTable.cpp:
-	.data       start:0x00CA4C70 end:0x00CA7470
+	.data       start:0x00CA498C end:0x00CA7630
 
 Lionhead/LHLib/ver5.0/LHDrawLine.cpp:
 	.text       start:0x007FC170 end:0x007FD6C0

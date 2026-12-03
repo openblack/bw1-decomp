@@ -110,7 +110,7 @@ class Object:
         # Use object options, then library options
         obj = Object(self.completed, self.name, **lib)
         for key, value in self.options.items():
-            if value is not None or key == "source" or key not in obj.options:
+            if value is not None or key not in obj.options:
                 obj.options[key] = value
 
         # Use default options from config
@@ -143,13 +143,11 @@ class Object:
 
         # Resolve paths
         build_dir = config.out_path()
-        source = obj.options["source"]
-        if obj.completed and source is None and obj.options["lib_member"] is None:
-            sys.exit(f"Object {obj.name}: Matching requires a source file or library member")
-        if source is not None:
-            obj.src_path = Path(obj.options["src_dir"]) / source
-            if obj.options["asm_dir"] is not None:
-                obj.asm_path = (Path(obj.options["asm_dir"]) / source).with_suffix(".s")
+        obj.src_path = Path(obj.options["src_dir"]) / obj.options["source"]
+        if obj.options["asm_dir"] is not None:
+            obj.asm_path = (
+                Path(obj.options["asm_dir"]) / obj.options["source"]
+            ).with_suffix(".s")
         base_name = Path(self.name).with_suffix("")
         obj.src_obj_path = build_dir / "src" / f"{base_name}.o"
         obj.asm_obj_path = build_dir / "mod" / f"{base_name}.o"
@@ -1772,7 +1770,7 @@ def generate_build_ninja(
                 else:
                     sys.exit(f"Unknown source file type {obj.src_path}")
             else:
-                if obj.src_path is not None and (config.warn_missing_source or obj.completed):
+                if config.warn_missing_source or obj.completed:
                     print(f"Missing source file {obj.src_path}")
                 link_built_obj = False
 
@@ -2492,7 +2490,7 @@ def generate_objdiff_config(
             unit_config["symbol_mappings"] = existing_unit.get("symbol_mappings")
 
         obj = objects.get(obj_name)
-        if obj is None or (obj.src_path is None and obj.options["lib_member"] is None):
+        if obj is None:
             objdiff_config["units"].append(unit_config)
             return
 
