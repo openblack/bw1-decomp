@@ -2475,21 +2475,21 @@ Black/PSysSound.cpp:
 	.text       start:0x006D0CB0 end:0x006D15D0
 	.rdata      start:0x0093A348 end:0x0093A564
 	.CRT$XCU    start:0x009C7534 end:0x009C7544 align:4
-	.bss        start:0x00D4EE78 end:0x00D4EEA4
+	.bss        start:0x00D4EE78 end:0x00D4EEA0
 
 Black/PSysTornado.cpp:
 	.text       start:0x006D15D0 end:0x006D6150
 	.rdata      start:0x0093A564 end:0x0093A80C
 	.CRT$XCU    start:0x009C7544 end:0x009C7558 align:4
 	.data       start:0x00C097BC end:0x00C0985C
-	.bss        start:0x00D4EEA4 end:0x00D4EEE8
+	.bss        start:0x00D4EEA0 end:0x00D4EEC8
 
 Black/puzzlegame.cpp:
 	.text       start:0x006D6150 end:0x006DE510
 	.rdata      start:0x0093A80C end:0x00941738
 	.CRT$XCU    start:0x009C7558 end:0x009C756C align:4
 	.data       start:0x00C09860 end:0x00C09AA8
-	.bss        start:0x00D4EEE8 end:0x00D4F580
+	.bss        start:0x00D4EEC8 end:0x00D4F580
 
 Black/Rand.cpp:
 	.text       start:0x006DE510 end:0x006DE620
