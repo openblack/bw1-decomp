@@ -5461,7 +5461,7 @@ void __cdecl DrawAndClip2D(D3DPRIMITIVETYPE primitive_type, unsigned long fvf, V
 			LHPoint vOther(corner[2].x - corner[1].x, corner[2].y - corner[1].y, corner[2].uv.y - corner[1].uv.y);
 			vPlaneNormal.CrossProduct(vSide, vOther);
 			vPlaneDistance =
-				vPlaneNormal.x * corner[0].x + vPlaneNormal.y * corner[0].y + vPlaneNormal.z * corner[0].uv.y;
+				vPlaneNormal.z * corner[0].uv.y + (vPlaneNormal.y * corner[0].y + vPlaneNormal.x * corner[0].x);
 		}
 		ClampAndProjectQuadUV(vertex, maxX, maxY, uPlaneNormal, uPlaneDistance, vPlaneNormal, vPlaneDistance);
 	}
