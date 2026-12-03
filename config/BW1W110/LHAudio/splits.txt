@@ -383,6 +383,10 @@ LHAudio/lib/libcmt64/_filbuf.obj:
 LHAudio/lib/libcmt64/read.obj:
 	.text       start:0x10024415 end:0x10024653 align:1
 
+LHAudio/lib/libcmt64/memcpy.obj:
+	.text       start:0x10024660 end:0x10024995 align:1
+	.data       start:0x10041408 end:0x10041410
+
 LHAudio/lib/libcmt64/close.obj:
 	.text       start:0x10024995 end:0x10024A75 align:1
 
@@ -464,6 +468,9 @@ LHAudio/lib/libcmt64/validate.obj:
 
 LHAudio/lib/libcmt64/strcmp.obj:
 	.text       start:0x100260C0 end:0x10026144 align:1
+
+LHAudio/lib/libcmt64/memmove.obj:
+	.text       start:0x10026150 end:0x10026485 align:1
 
 LHAudio/lib/libcmt64/abort.obj:
 	.text       start:0x10026485 end:0x1002649C align:1
