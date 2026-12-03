@@ -2306,13 +2306,14 @@ Black/PSysTornado.cpp:
 	.text       start:0x006C69A0 end:0x006CB4F0
 	.rdata      start:0x0092A4DC end:0x0092A784
 	.CRT$XCU    start:0x009B6F74 end:0x009B6F78 align:4
-	.data       start:0x00BF8924 end:0x00BF8C8C
+	.data       start:0x00BF8924 end:0x00BF89C4
 	.bss        start:0x00D3DB74 end:0x00D3DBB8
 
 Black/puzzlegame.cpp:
 	.text       start:0x006CB4F0 end:0x006D3870
 	.rdata      start:0x0092A784 end:0x009316B0
 	.CRT$XCU    start:0x009B6F80 end:0x009B6F88 align:4
+	.data       start:0x00BF89C8 end:0x00BF8C10
 	.bss        start:0x00D3DBB8 end:0x00D3E250
 
 Black/Rand.cpp:
@@ -2321,7 +2322,7 @@ Black/Rand.cpp:
 Black/RandomBuildingPlacement.cpp:
 	.text       start:0x006D3950 end:0x006D5380
 	.rdata      start:0x009316B0 end:0x009316C4
-	.data       start:0x00BF8C8C end:0x00BF8D40
+	.data       start:0x00BF8C10 end:0x00BF8D40
 
 Black/RandomBuildingPlacementDefence.cpp:
 	.text       start:0x006D5380 end:0x006D59E0
