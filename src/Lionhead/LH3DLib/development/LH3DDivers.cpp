@@ -270,6 +270,7 @@
 #define SUPER_VILLAGER_LOD                  1
 #define SUPER_VILLAGER_TURN_SPEED           (1.25f * PI_F)
 #define SUPER_VILLAGER_BLEND_TIME           300
+#define SUPER_VILLAGER_UNSET_HEADING        123456.0f
 #define SUPER_VILLAGER_SWIM_ANIM            "M_P_Swim2"
 #define NEW_COLLIDE_MIN_SIZE                1.0f
 #define NEW_COLLIDE_MAX_RATIO               1.4f
@@ -3524,6 +3525,12 @@ void SuperVillager::Draw()
 	LH3DIsland::GetColorAndSpecular(&Object->matrix.GetPos(), &Object->color, &Object->specular);
 	float objectYaw = Object->y_angle;
 	float objectHeading = angle_correct(objectYaw);
+#if defined(VERSION_BW1WCI)
+	if (Heading == SUPER_VILLAGER_UNSET_HEADING)
+	{
+		Heading = objectYaw;
+	}
+#endif
 	Heading = angle_correct(Heading);
 	LHMatrix worldMatrix = Object->matrix;
 	if (Heading == objectHeading || NoSmoothing)
@@ -3632,7 +3639,11 @@ SuperVillager::SuperVillager()
 	LastAnim = NULL;
 	Next = g_first;
 	g_first = this;
+#if defined(VERSION_BW1WCI)
+	Heading = SUPER_VILLAGER_UNSET_HEADING;
+#else
 	Heading = 0.0f;
+#endif
 	LastCycleTime = 0;
 	Flags = 0;
 	SavedMeshes[2] = NULL;
@@ -3680,7 +3691,9 @@ SuperVillager* SuperVillager::Create(LH3DAnimatedObject* object, long eyes, LH3D
 	created->Object = object;
 	created->Shadow = new TemporaryShadow(object);
 	created->Shadow->Shadow->UseDefaultSun = true;
+#if !defined(VERSION_BW1WCI)
 	created->Heading = object->y_angle;
+#endif
 	created->UserData = NULL;
 	created->SavedMeshes[0] = object->Meshes[0];
 	created->SavedMeshes[1] = object->Meshes[1];
