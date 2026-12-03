@@ -236,6 +236,8 @@ public:
 	void SetFrame(long frame);
 	// BW1W120 00674120 BW1M119 013ebdb0
 	void SetRotationMatrix(const LHMatrix& matrix);
+	// BW1W120 00674150 BW1M119 013ebc30
+	void SetMatrix(const LHMatrix& matrix);
 	// BW1W120 00674360 BW1M119 013eb870
 	void SetAngleY(float angle);
 	// BW1W120 006743a0 BW1M119 013eb7a0

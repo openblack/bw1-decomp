@@ -1245,10 +1245,11 @@ public:
 		float ThetaDotScale;
 
 		// BW1W120 005609f0 BW1M119 inlined
-		FlyingAtomData(const AtomCollectionModifier* modifier)
-			: BaseAtomModifierData(modifier), TargetHeight(0), ThetaDotScale(0)
+		FlyingAtomData(const AtomCollectionModifier* modifier) : BaseAtomModifierData(modifier)
 		{
 			State = 2;
+			TargetHeight = 0.0f;
+			ThetaDotScale = 0.0f;
 		}
 
 		// BW1W120 00560a20 BW1M119 inlined
@@ -1294,7 +1295,7 @@ public:
 		LHPoint Point4;
 		float   Scale0;
 		float   Scale1;
-		bool    Flag0;
+		uint8_t Flag0;
 		float   Scale2;
 		bool    Flag1;
 
@@ -1304,7 +1305,7 @@ public:
 			Point0 = Point1 = Point2 = Point3 = Point4 = LHPoint(0.0f, 0.0f, 0.0f);
 			Scale0 = 1.0f;
 			Scale1 = 1.0f;
-			Flag0 = false;
+			Flag0 = 0;
 			Scale2 = 1.0f;
 			Flag1 = false;
 			FirstUpdate = true;
@@ -1337,6 +1338,15 @@ public:
 	// BW1W120 006d1c60 BW1M119 01494540
 	// BW1WCI 006e68f0 BW1MCI119 014c11a0
 	void UpdateBaseAndTopPoints() const;
+	// BW1W120 006d2140 BW1M119 inlined
+	bool CanPickUpObject(Object* object) const;
+	// BW1W120 006d21b0 BW1M119 01493d70
+	// BW1WCI 006e6e40 BW1MCI119 014c09d0
+	void UpdateGameObjectSearch(AtomCollection* collection) const;
+	// BW1W120 006d2700 BW1M119 inlined
+	float GetMeshThetaDot() const;
+	// BW1W120 006d2710 BW1M119 inlined
+	float GetThetaDotAtHeight(FlyingAtomData* data, float height, float distance_outside_funnel) const;
 	// BW1W120 006d2790 BW1M119 inlined
 	float GetRadiusAtHeight(float height) const;
 	// BW1W120 006d2910 BW1M119 inlined
@@ -1364,7 +1374,7 @@ public:
 	float            MeshThetaDot;
 	float            HeightStiffnessState1;
 	float            HeightStiffnessState0;
-	float            ThetaBias;
+	mutable float    ThetaBias;
 	float            FunnelBendParameter;
 	float            PauseBeforeAffectsGameObjects;
 	float            MaxSearchDistance;
@@ -1414,8 +1424,6 @@ public:
 #ifdef VERSION_BW1WCI
 	// BW1WCI 006e7b00 BW1MCI119 014c00a0
 	void CreatePretendObjects(AtomCollection* collection) const;
-	// BW1WCI 006e6e40 BW1MCI119 014c09d0
-	void UpdateGameObjectSearch(AtomCollection* collection) const;
 #endif
 };
 static_assert(sizeof(UR_Tornado::CollectionData) == 0x74, "Data type is of wrong size");
@@ -1423,6 +1431,10 @@ static_assert(sizeof(UR_Tornado::DebrisCollectionData) == 0x28, "Data type is of
 static_assert(sizeof(UR_Tornado::FlyingCollectionData) == 0x28, "Data type is of wrong size");
 static_assert(sizeof(UR_Tornado::FlyingAtomData) == 0x2c, "Data type is of wrong size");
 static_assert(sizeof(UR_Tornado) == 0x11c, "Data type is of wrong size");
+
+#define TORNADO_GAME_OBJECT_SEARCH_TURNS 3
+#define TORNADO_MIN_TRIBAL_POWER_SCALE   1.0f
+#define TORNADO_MAX_TRIBAL_POWER_SCALE   5.0f
 
 class UR_ChangeScale : public UpdateRule
 {
