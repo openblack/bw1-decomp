@@ -2153,6 +2153,11 @@ add_relocations:
   - source: 0x009BECFC
     type: x86_abs32
     target: 'fn_008A8050'
+# LH3DWetFeet::Add compares a running corner member pointer against its end.
+  - source: 0x0081F7DB
+    type: x86_abs32
+    target: '_?corners@?4??Add@LH3DWetFeet@@SAXPAULHPoint@@MMJH@Z@4PAU3@A'
+    addend: 0x38
 timestamp: "2002-06-18T06:13:22+00:00"
 force_size: 0x00843000
 linker_version: "6.0"

@@ -37524,6 +37524,8 @@ _?$S196@?7??UpdateWorldToCamera@LH3DTech@@SIXAAULHMatrix@@AAULHPoint@@1_N@Z@4EA 
 ?g_list_uv@LH3DFeetShadow@@2PAMA = .data:0x00DC906C; // type:object size:0x80 scope:global
 ?g_list_color@LH3DFeetShadow@@2PAULH3DColor@@A = .data:0x00DC90EC; // type:object size:0x40 scope:global
 ?g_vertex_list@LH3DFeetShadow@@2PAULHPoint@@A = .data:0x00DC9130; // type:object size:0xC0 scope:global
+_?corners@?4??Add@LH3DWetFeet@@SAXPAULHPoint@@MMJH@Z@4PAU3@A = .data:0x00DC91F0; // type:object size:0x30 scope:local
+_?$S404@?4??Add@LH3DWetFeet@@SAXPAULHPoint@@MMJH@Z@4EA = .data:0x00DC9220; // type:object size:0x1 scope:local
 ?TRANS_TO_ADD@@3MA = .data:0x00DC9224; // type:object size:0x4 scope:global
 ?g_list_boxes@BackgroundBox@@2PAV1@A = .data:0x00DC9228; // type:object size:0x1400 scope:global
 ?g_circle@GWater@@2PAUCircle@1@A = .data:0x00DCA628; // type:object size:0xE000 scope:global

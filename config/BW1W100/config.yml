@@ -3949,6 +3949,11 @@ add_relocations:
   - source: 0x008EF71C
     type: x86_abs32
     target: 'fn_007E9EC0'
+# LH3DWetFeet::Add compares a running corner member pointer against its end.
+  - source: 0x00779D2B
+    type: x86_abs32
+    target: '_?corners@?4??Add@LH3DWetFeet@@SAXPAULHPoint@@MMJH@Z@4PAU3@A'
+    addend: 0x38
 dead_strip: true
 # The original 1.0 link used /OPT:REF, which only collects COMDATs. Until the
 # reference graph is fully recovered, keep function sections plain so it cannot
