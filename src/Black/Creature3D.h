@@ -13,6 +13,11 @@
 
 #include "Morphable.h" /* For struct Morphable */
 
+#ifdef VERSION_BW1WCI
+#include <Lionhead/LH3DLib/development/LH3DRender.h> /* For LH3DRender::g_frame */
+#include <Lionhead/LHLib/ver5.0/LHWin.h>             /* For NEW */
+#endif
+
 // Forward Declares
 
 class Archive;
@@ -24,6 +29,7 @@ class LH_AudioBank;
 struct LH3DMesh;
 struct CAnim;
 class Creature;
+class LH3DCreature;
 class Living;
 struct LHMatrix;
 class Object;
@@ -54,6 +60,43 @@ struct LH3DCreatureDamage
 		NumCuts = 0;
 	}
 };
+
+#ifdef VERSION_BW1WCI
+struct CreatureSpeedCopies
+{
+	LH3DCreature* C3D;
+	int           NumBones;
+	LHMatrix*     Matrices;
+	int           CurrentFrame;
+	int           NumFrames;
+	int           MaxFrames;
+	bool32_t      Active;
+	int           LastFrame;
+
+	// BW1WCI inlined BW1MCI119 0128c420
+	CreatureSpeedCopies()
+	{
+		NumBones = 0;
+		Matrices = NULL;
+		CurrentFrame = 0;
+		C3D = NULL;
+		Active = true;
+		LastFrame = LH3DRender::g_frame;
+	}
+	// BW1WCI inlined BW1MCI119 0128c490
+	~CreatureSpeedCopies() { delete[] Matrices; }
+
+	// BW1WCI 0049a5b0 BW1MCI119 01207ff0
+	void AddDrawing();
+	// BW1WCI 0049a2c0 BW1MCI119 01208140
+	virtual void Draw();
+	// BW1WCI 0049a260 BW1MCI119 012085a0
+	void AddFrame();
+	// BW1WCI 0049a200 BW1MCI119 01208660
+	void SetC3D(LH3DCreature* c3d);
+};
+static_assert(sizeof(CreatureSpeedCopies) == 0x24, "CreatureSpeedCopies size is incorrect");
+#endif
 
 struct LH3DCreatureTattoo
 {
@@ -405,7 +448,8 @@ public:
 	HandGlows*       Glows;
 	CameraExclusion* CameraExclusionDome;
 #ifdef VERSION_BW1WCI
-	uint8_t ci_field_0x5818[0x14];
+	CreatureSpeedCopies* SpeedCopies;
+	uint8_t              ci_field_0x581c[0x10];
 #endif
 
 	// Override methods
@@ -608,8 +652,34 @@ public:
 	// BW1W120 004845f0 BW1M119 011fb9f0
 	bool32_t EndFighting();
 #ifdef VERSION_BW1WCI
+	// BW1WCI 0049a0e0 BW1MCI119 012088f0
+	void StartFadeOutAntiVisualShield();
+	// BW1WCI 0049a030 BW1MCI119 01208a30
+	void AddAntiVisualShield(bool32_t deflect);
 	// BW1WCI 0049a130 BW1MCI119 012087c0
 	void Talk(int sample, LH_AudioBank* bank);
+	// BW1WCI inlined BW1MCI119 inlined
+	void SetSpeedCopiesActive(bool32_t active)
+	{
+		if (active)
+		{
+			if (SpeedCopies == NULL)
+			{
+				SpeedCopies = NEW(1021) CreatureSpeedCopies;
+				SpeedCopies->SetC3D(this);
+			}
+			SpeedCopies->Active = true;
+		}
+		else if (SpeedCopies != NULL)
+		{
+			SpeedCopies->Active = false;
+			if (SpeedCopies->NumFrames == 0)
+			{
+				delete SpeedCopies;
+				SpeedCopies = NULL;
+			}
+		}
+	}
 #endif
 	// BW1W120 004846e0 BW1M119 011fb8d0
 	bool32_t StartFightAction(long action, float param_2);

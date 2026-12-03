@@ -2860,13 +2860,13 @@ int Creature::SubStatePerformGesture()
 		}
 		if (hasHand)
 		{
-			ReceiveSpell->GesturePos = handPos;
-			ReceiveSpell->IsGestureAtHand = true;
+			ReceiveSpell->GestureInfo.GesturePosition = handPos;
+			ReceiveSpell->GestureInfo.Active = true;
 		}
 		else
 		{
-			ReceiveSpell->GesturePos = creature3d->position;
-			ReceiveSpell->IsGestureAtHand = false;
+			ReceiveSpell->GestureInfo.GesturePosition = creature3d->position;
+			ReceiveSpell->GestureInfo.Active = false;
 		}
 		return CREATURE_SUB_STATE_RESULT_CONTINUE;
 	}

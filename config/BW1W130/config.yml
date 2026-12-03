@@ -1219,6 +1219,12 @@ add_relocations:
     type: x86_abs32
     target: '?MagicActionKnownAboutInfo@CreatureMagicActionKnownAboutEntry@@2PAV1@A'
     addend: 0x1260
+# Creature::ProcessSpellsReceived walks CreatureReceiveSpellEntry::Table by its Sound members: the loop ends one entry
+# past the table.
+  - source: 0x004F6E73
+    type: x86_abs32
+    target: '?Table@CreatureReceiveSpellEntry@@2PAU1@A'
+    addend: 0x6E0
 # DeadTree::DeadTree's call to FireEffect::MoveFromObjectToObject (dtk leaves it unrelocated).
   - source: 0x00512CE3
     type: x86_rel32

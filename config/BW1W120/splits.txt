@@ -820,15 +820,15 @@ Black/CreatureReceiveSpell.cpp:
 	.text       start:0x004F3C50 end:0x004F6060
 	.rdata      start:0x008D1590 end:0x008D15A8
 	.CRT$XCU    start:0x009C65FC end:0x009C6610 align:4
-	.data       start:0x00BE037C end:0x00BE0A5C
-	.bss        start:0x00CADABC end:0x00CADAC8
+	.data       start:0x00BE0380 end:0x00BE0A5C
+	.bss        start:0x00CADAB8 end:0x00CADAC4
 
 Black/CreatureScript.cpp:
 	.text       start:0x004F6060 end:0x004F7140
 	.rdata      start:0x008D15A8 end:0x008D15CC
 	.CRT$XCU    start:0x009C6610 end:0x009C6628 align:4
 	.data       start:0x00BE0A5C end:0x00BE0AB8
-	.bss        start:0x00CADAC8 end:0x00CADAD8
+	.bss        start:0x00CADAC4 end:0x00CADAD8
 
 Black/CreatureSelect.cpp:
 	.text       start:0x004F7140 end:0x004F8D20

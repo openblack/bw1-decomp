@@ -790,14 +790,15 @@ Black/CreatureReaction.cpp:
 	.text       start:0x00503F00 end:0x005055A0
 	.rdata      start:0x008FF808 end:0x008FF818
 	.CRT$XCU    start:0x00A36458 end:0x00A36460 align:4
-	.data       start:0x00C50708 end:0x00C50EB0
+	.data       start:0x00C50708 end:0x00C5075F
+	.bss        start:0x00D25B84 end:0x00D25B90
 
 Black/CreatureReceiveSpell.cpp:
 	.text       start:0x005055A0 end:0x00507C90
 	.rdata      start:0x008FF818 end:0x008FF830
 	.CRT$XCU    start:0x00A36460 end:0x00A36470 align:4
-	.data       start:0x00C50EB0 end:0x00C50F08
-	.bss        start:0x00D25B94 end:0x00D25BA0
+	.data       start:0x00C50760 end:0x00C50F08
+	.bss        start:0x00D25B90 end:0x00D25B9C
 
 Black/CreatureScript.cpp:
 	.text       start:0x00507C90 end:0x00508FC0

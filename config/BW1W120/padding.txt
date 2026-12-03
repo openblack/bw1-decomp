@@ -3,6 +3,7 @@
 # Kinds are the encoders in post_link_patch.py. Kept sorted by address (python
 # tools/post_link_patch.py --check-tables); git merges this file with merge=union and the loader
 # sorts the rows, so PRs adding rows for different units do not conflict.
+
 0x0040113B call_rel32 0x00401879  # Abode
 0x0040116A call_indirect 0x008A98A8  # Abode: __imp__waveInClose@4
 0x004011CC padding_bytes 4516a103  # Abode
@@ -290,6 +291,22 @@
 0x004F1B5B call_rel32 0x00401879  # CreaturePlan
 0x004F218B call_rel32 0x00401879  # CreaturePreviousActionContext
 0x004F231B call_rel32 0x00401879  # CreaturePreviousContext
+0x004F3C9B call_rel32 0x00401879  # CreatureReceiveSpell
+0x004F477A call_indirect 0x008A9090  # CreatureReceiveSpell
+0x004F4C4A call_indirect 0x008A903C  # CreatureReceiveSpell
+0x004F546B call_rel32 0x00401879  # CreatureReceiveSpell
+0x004F56DB call_rel32 0x00401879  # CreatureReceiveSpell
+0x004F576B call_rel32 0x00401879  # CreatureReceiveSpell
+0x004F5BFA call_indirect 0x008A9854  # CreatureReceiveSpell
+0x004F5C1A call_indirect 0x008A97AC  # CreatureReceiveSpell
+0x004F5C5A call_indirect 0x008A9994  # CreatureReceiveSpell
+0x004F5C7A call_indirect 0x008A9234  # CreatureReceiveSpell
+0x004F5CBA call_indirect 0x008A9704  # CreatureReceiveSpell
+0x004F5CDA call_indirect 0x008A9934  # CreatureReceiveSpell
+0x004F5D1A call_indirect 0x008A9970  # CreatureReceiveSpell
+0x004F5D3A call_indirect 0x008A9028  # CreatureReceiveSpell
+0x004F5D7A call_indirect 0x008A9034  # CreatureReceiveSpell
+0x004F5D9A call_indirect 0x008A90B8  # CreatureReceiveSpell
 0x004F8D6B call_rel32 0x00401879  # CreatureSubAction
 0x004FF68B call_rel32 0x00401879  # SubArgument
 0x004FF81B call_rel32 0x00401879  # SubArgument

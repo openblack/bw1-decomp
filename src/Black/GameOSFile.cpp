@@ -1648,7 +1648,7 @@ void GameOSFile::ReadSafe(CreatureReceiveSpell::TPerSpellData& value)
 	ReadIt(value.StartTime);
 	ReadIt(value.Intensity);
 	ReadIt(value.Duration);
-	ReadPtr(&value.Caster);
+	ReadPtr((GameThing**)&value.Caster);
 }
 
 void GameOSFile::WriteSafe(CreatureReceiveSpell::QueueData& value)
@@ -1665,7 +1665,7 @@ void GameOSFile::ReadSafe(CreatureReceiveSpell::QueueData& value)
 {
 	ReadIt(value.SpellType);
 	ReadIt(value.Intensity);
-	ReadPtr(&value.Caster);
+	ReadPtr((GameThing**)&value.Caster);
 }
 
 void GameOSFile::WriteSafe(Persistent* const& ptr)
