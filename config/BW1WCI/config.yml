@@ -1932,6 +1932,15 @@ add_relocations:
     type: x86_abs32
     target: 'label63'
 # LH3DDivers exception-handling unwind maps and their cleanup actions.
+  - source: 0x00A2F6A8
+    type: x86_abs32
+    target: 'lbl_00A2F6C0'
+  - source: 0x00A2F6C4
+    type: x86_abs32
+    target: 'fn_008D3090'
+  - source: 0x00A2F6CC
+    type: x86_abs32
+    target: 'fn_008D309B'
   - source: 0x00A2F6D8
     type: x86_abs32
     target: 'lbl_00A2F6F0'
