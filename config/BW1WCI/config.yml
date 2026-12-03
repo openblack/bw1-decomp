@@ -359,10 +359,12 @@ block_relocations:
 # LH3DWater::g_color_water's initial 0x00FFFFFF reads as an address inside NewCols.
   - source: 0x00CACEBC
 
-# Packed RGB immediates in SmokyStuff::Process.
+# Packed RGB immediates in SmokyStuff::Process and GWater::Draw.
   - source: 0x008411F1
   - source: 0x00841212
   - source: 0x00841229
+  - source: 0x008476B2
+
 add_relocations:
 # GAbodeInfo::GetInfoFromText compares against GTribeInfo::Infos one past its last entry.
   - source: 0x00405A9C
