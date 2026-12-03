@@ -12,6 +12,9 @@
 
 AttributeArrayEntry* AttributeTest::AttributeArray[ATTRIBUTE_TYPE_LAST];
 
+float AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_LAST] = {-1.0f, -0.8f, -0.6f, -0.4f, -0.2f, 0.0f,
+                                                                              0.2f,  0.4f,  0.6f,  0.8f,  1.0f};
+
 void AttributeTest::CreateAttributeArray()
 {
 	Attribute* attribute;
