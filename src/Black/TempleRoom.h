@@ -161,8 +161,8 @@ public:
 	LHPoint          field_0xd0;
 	uint32_t         field_0xdc;
 	bool32_t         EngineInitialised;
-	float            field_0xe4;
-	float            field_0xe8;
+	float            FogMin;
+	float            FogMax;
 
 	// Static methods
 

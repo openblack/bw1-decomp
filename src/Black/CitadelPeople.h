@@ -6,6 +6,7 @@
 #include <stdint.h> /* For uint8_t, uint32_t */
 
 #include <Lionhead/LH3DLib/development/LH3DObject.h> /* For struct LH3DObject */
+#include <Lionhead/LH3DLib/development/LHMatrix.h>   /* For struct LHMatrix */
 #include <Lionhead/LH3DLib/development/LHPoint.h>    /* For struct LHPoint */
 
 // Forward Declares
@@ -104,6 +105,9 @@ static_assert(sizeof(CitadelPerson) == 0x54, "CitadelPerson size");
 class CPController
 {
 public:
+	// BW1W120 00c5e400
+	static LHMatrix MovementMatrices[CITADEL_MOVEMENT_MATRICES];
+
 	CitadelPerson* People;
 	int            NumPeople;
 

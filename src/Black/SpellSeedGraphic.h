@@ -104,6 +104,8 @@ public:
 	void DrawUpdateAtPos(const LHMatrix& matrix, float scale);
 	// BW1W120 00519ad0 BW1M119 010c9140
 	void DrawSpellGraphic(Object* object, bool draw_now, bool selectable, unsigned char alpha);
+	// BW1W120 00727590 BW1M119 01529d70
+	void UpdateOnly(long time);
 };
 
 #endif /* BW1_DECOMP_SPELL_SEED_GRAPHIC_INCLUDED_H */

@@ -6,6 +6,16 @@
 
 #include "InnerCamera.h" /* For struct InnerCamera */
 
+enum CREATURE_ROOM_GROUP
+{
+	CREATURE_ROOM_GROUP_NONE = -1,
+	CREATURE_ROOM_GROUP_0 = 0,
+	CREATURE_ROOM_GROUP_CREATURE = 1,
+	CREATURE_ROOM_GROUP_ATTACK_DUMMIES = 2,
+	CREATURE_ROOM_GROUP_MAGIC_PLINTHS = 3,
+	CREATURE_ROOM_GROUP_EXIT = 4,
+};
+
 // Forward Declares
 
 struct InnerRoom;
@@ -14,7 +24,15 @@ struct LHCoord;
 class CreatureRoomCamera : public InnerCamera
 {
 public:
-	uint8_t field_0x46c[0x58];
+	float               field_0x46c;
+	float               TargetZoom;
+	uint8_t             field_0x474[0x1c];
+	LHPoint             Focus;    /* 0x490 */
+	LHPoint             Position; /* 0x49c */
+	uint32_t            field_0x4a8;
+	CREATURE_ROOM_GROUP FocusedGroup; /* 0x4ac */
+	CREATURE_ROOM_GROUP HighlightedGroup;
+	uint8_t             field_0x4b4[0x10];
 
 	// Override methods
 
@@ -32,5 +50,6 @@ public:
 	virtual void UpdateState(InnerRoom* param_1, float param_2, int param_3, int param_4, const LHCoord& param_5,
 	                         bool param_6);
 };
+static_assert(sizeof(CreatureRoomCamera) == 0x4c4, "Data type is of wrong size");
 
 #endif /* BW1_DECOMP_CREATURE_ROOM_CAMERA_INCLUDED_H */
