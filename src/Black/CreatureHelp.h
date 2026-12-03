@@ -19,7 +19,7 @@ struct CreatureHelpState
 	uint32_t field_0x4;
 	uint32_t field_0x8;
 	uint32_t field_0xc;
-	uint32_t field_0x10[0xc];
+	uint32_t LessonHelpShown[0xc];
 	uint32_t field_0x40[0xc];
 	uint32_t field_0x70[0x6];
 	// These are scalars, not a vector. UpdateHelp (004c9c90) reads the timestamp

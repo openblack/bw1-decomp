@@ -525,6 +525,7 @@ Black/CreatureDirectControl.cpp:
 	.rdata      start:0x008BF380 end:0x008BF3AC
 	.CRT$XCU    start:0x009B62CC end:0x009B62D4 align:4
 	.data       start:0x009C8DC8 end:0x009C8E28
+	.bss        start:0x00C71658 end:0x00C71664
 
 Black/CreatureDump.cpp:
 	.text       start:0x004C6490 end:0x004C6C30
