@@ -3952,6 +3952,7 @@
 0x00823EF7 padding_bytes f8ff8946e965fcffff  # LH3DDivers
 0x00823F37 padding_bytes 8bc35b5ee9b7ffffff  # LH3DDivers
 0x00823F5A padding_bytes f1e9d7ffffff  # LH3DDivers
+0x00824308 padding_bytes abf30085c975f1c3  # LH3DDivers
 0x0082432B padding_bytes e8c9f1bdff  # LH3DDivers
 0x0082445B padding_bytes e899f0bdff  # LH3DDivers
 0x008244CB padding_bytes e829f0bdff  # LH3DDivers
@@ -4043,6 +4044,7 @@
 0x0082ECA2 padding_bytes 0000c3c70560acf300401f0000c3  # LH3DDivers
 0x0082ECD1 padding_bytes 0000803f8bc65e5d5b83e9c2ffffff  # LH3DDivers
 0x0082ED49 padding_bytes 04000000005ec3  # LH3DDivers
+0x0082EEE5 padding_bytes fe077cab5f5e5b83c410c3  # LH3DDivers
 0x0082EF01 padding_bytes 1688ffff83c4045f5e5d5b83c420c3  # LH3DDivers
 0x0082F451 padding_bytes 00000090909090909090e9a1faffff  # LH3DDivers
 0x0082F9B2 padding_bytes 0047f0820093f18200e991faffff  # LH3DDivers
