@@ -366,7 +366,7 @@ public:
 	FILE*                 TownDesireLogFile;
 	FILE*                 field_0x2502dc;
 	FILE*                 AllocationLogFile;
-	FILE*                 field_0x2502e4;
+	FILE*                 RandLogFile;
 	uint32_t              field_0x2502e8;
 	uint32_t              field_0x2502ec;
 	uint8_t               field_0x2502f0[0x10];

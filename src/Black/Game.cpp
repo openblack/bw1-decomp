@@ -1196,7 +1196,7 @@ void GGame::ClearVariables()
 	TownDesireLogFile = NULL;
 	field_0x2502dc = NULL;
 	AllocationLogFile = NULL;
-	field_0x2502e4 = NULL;
+	RandLogFile = NULL;
 	GameFlags = GAME_FLAG_UNKNOWN_0x20;
 	SkirmishGame = false;
 	GameOverStarted = false;
@@ -1223,7 +1223,7 @@ void GGame::ToBeDeleted(int delete_now)
 	fclose(TownDesireLogFile);
 	fclose(field_0x2502dc);
 	fclose(AllocationLogFile);
-	fclose(field_0x2502e4);
+	fclose(RandLogFile);
 	GWater::g_sprite_circle->Release();
 	LHSys::TheSystem.keyboard.Callback = NULL;
 	LHSys::TheSystem.keyboard.CallbackContext = NULL;
