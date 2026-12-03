@@ -3698,6 +3698,12 @@ add_relocations:
   - source: 0x008D442C
     type: x86_abs32
     target: '?GetWorshipSpellIcon@WorshipSpellIcon@@UAEPAV1@XZ'
+  - source: 0x008EF820
+    type: x86_abs32
+    target: '$T60087'
+  - source: 0x0079858F
+    type: x86_abs32
+    target: '__real@4@3ffaa3d70a0000000000'
 # adj_fdiv.obj: references the object relocates but dtk leaves unrelocated.
   - source: 0x00B5261E
     type: x86_abs32

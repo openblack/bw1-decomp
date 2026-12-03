@@ -68,4 +68,6 @@ enum LH3DLibPCHStandIn
 #include "LH3DTech.h" /* For LH3DTech */
 #include "LH3DText.h" /* For FontCache, GatheringText */
 
+#include "LH3DAtmos.h"
+
 #endif /* BW1_DECOMP_LH3D_LIB_PCH_INCLUDED_H */

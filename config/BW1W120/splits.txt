@@ -4657,7 +4657,7 @@ Lionhead/LH3DLib/development/LH3DWeather.cpp:
 
 Lionhead/LH3DLib/development/LH3DTexture.cpp:
 	.text       start:0x00837300 end:0x00839860
-	.text$x     start:0x008A80D0 end:0x008A8120 align:4
+	.text$x     start:0x008A80D0 end:0x008A8120 align:16
 	.xdata$x    start:0x009BED60 end:0x009BEDC0 align:4
 	.CRT$XCU    start:0x009C7DBC end:0x009C7DC0 align:4
 	.data       start:0x00C38EB4 end:0x00C39040
