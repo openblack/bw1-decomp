@@ -777,6 +777,10 @@
 0x00443677 jmp_run 0x00443395  # Camera
 0x004438B4 jmp_run 0x00443677  # Camera
 0x00443B35 jmp_run 0x004438B4  # Camera
+0x0044AFC3 padding_bytes 8bc8e884cb00005f5e59c20400  # CameraModeCtrInteract
+0x0044AFEB call_rel32 0x00403C49  # CameraModeCtrInteract
+0x0044B0D6 padding_bytes 053cbfcd00e90bffffff  # CameraModeCtrInteract
+0x0044B2CB call_rel32 0x00403C49  # CameraModeCtrInteract
 0x0044B338 jmp_run 0x0044B2CB  # CameraModeDance
 0x0044B3A6 copy_run 0x0044B338  # CameraModeDance
 0x0044B3DA jmp_run 0x0044B3A6  # CameraModeDance

@@ -326,11 +326,13 @@ Black/CameraModeCitadel.cpp:
 	.text       start:0x00449730 end:0x00449D90
 	.rdata      start:0x008B767C end:0x008B7730
 	.rdata$r    start:0x009987A8 end:0x0099883C
-	.data       start:0x009BD630 end:0x009BD6B8
+	.data       start:0x009BD630 end:0x009BD688
 
 Black/CameraModeCtrInteract.cpp:
 	.text       start:0x00449D90 end:0x0044A000
 	.rdata      start:0x008B7730 end:0x008B7790
+	.rdata$r    start:0x00998840 end:0x0099888C
+	.data       start:0x009BD688 end:0x009BD6B8
 
 Black/CameraModeDance.cpp:
 	.text       start:0x0044A000 end:0x0044A1A0
