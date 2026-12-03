@@ -650,7 +650,7 @@ public:
 	// BW1W120 00476df0 BW1M119 011e3bc0
 	virtual uint32_t ValidToFightThisToObject(GInterfaceStatus* status, const MapCoords& coords);
 	// BW1W120 004c5fe0 BW1M119 012393c0
-	virtual uint32_t FightThisToObject(GInterfaceStatus* param_1, Object* param_2);
+	virtual uint32_t FightThisToObject(GInterfaceStatus* status, Object* object);
 	// BW1W120 0047b1e0 BW1M119 011dc0f0
 	virtual bool32_t CanBeDestroyedBySpell(Spell* spell);
 	// BW1W120 00479b80 BW1M119 011de770
@@ -1221,9 +1221,15 @@ public:
 	void ForceGoToMapCoords(const MapCoords& coords);
 #endif // VERSION_BW1WCI
 	// BW1W120 004c5ff0 BW1M119 01238e20
-	void ForceActOnObject(Object* object);
+	bool32_t ForceActOnObject(Object* object);
 	// BW1W120 004c6540 BW1M119 01237fc0
-	void ForceActOnMapCoord(const MapCoords& coords);
+	bool32_t ForceActOnMapCoord(const MapCoords& coords);
+	// BW1W120 004c7590 BW1M119 01237a90
+	void ForceExamineObject(CreatureBelief* belief);
+	// BW1W120 004f4700 BW1M119 012857f0
+	void LastCreatureTargetPosSet(Object* object);
+	// BW1W120 004f47e0 BW1M119 012856d0
+	void LastCreatureTargetPosSet(const MapCoords& coords);
 	// BW1W120 004f0980 BW1M119 0127d7a0
 	CREATURE_DESIRES FindBestDesireForActivityObject(CreatureBelief* belief);
 	// BW1W120 00508ec0 BW1M119 012a4bc0
