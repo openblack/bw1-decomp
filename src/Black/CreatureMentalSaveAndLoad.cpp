@@ -190,7 +190,7 @@ bool32_t CreatureSubActionAgenda::Save(GameOSFile& file)
 	file.WriteIt(NumSubActions);
 	file.WriteIt(field_0x18);
 	file.WriteIt(MainSubAction);
-	file.WriteIt(field_0x20);
+	file.WriteIt(WaitingForBodyAction);
 	for (unsigned long i = CurrentSubAction; i < NumSubActions; i++)
 	{
 		CreatureSubAction& subAction = SubActions[i];
@@ -233,8 +233,8 @@ bool32_t CreatureSubActionAgenda::Load(GameOSFile& file)
 	file.ReadIt(NumSubActions);
 	file.ReadIt(field_0x18);
 	file.ReadIt(MainSubAction);
-	file.ReadIt(field_0x20);
-	field_0x20 = 1;
+	file.ReadIt(WaitingForBodyAction);
+	WaitingForBodyAction = true;
 	for (unsigned long i = CurrentSubAction; i < NumSubActions; i++)
 	{
 		CreatureSubAction& subAction = SubActions[i];

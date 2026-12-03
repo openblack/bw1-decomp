@@ -108,7 +108,6 @@ public:
 	CreatureExplorationMap                    ExplorationMap;
 	CreaturePreviousActions                   PreviousActions;
 	CreatureLookState                         LookState;
-	uint8_t                                   field_0x1d3f8[0x14];
 	CreatureFaceState                         FaceState;
 	CreatureObjectsInspected                  ObjectsInspected;
 	CreatureBelief*                           ContextBelief;
