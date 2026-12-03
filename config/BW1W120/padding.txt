@@ -225,6 +225,9 @@
 0x004C812A call_indirect 0x008A901C  # CreatureEmpathy: __imp__TrackMouseEvent@4
 0x004C840B call_rel32 0x00401879  # CreatureEmpathy
 0x004C848B call_rel32 0x00401879  # CreatureFace
+0x004C891B call_rel32 0x00401879  # CreatureHelp
+0x004CA28A call_indirect 0x008A97AC  # CreatureHelp: __imp__ShellExecuteA@4
+0x004CA5FA call_indirect 0x008A99A0  # CreatureHelp: __imp_?Connect@Dialup@@QAEHHP6GXHPAX@ZPAG20@Z
 0x004CB3BB call_rel32 0x00401879  # CreatureInitialLesson
 0x004CC8BA call_indirect 0x008A9978  # CreatureInitialLesson: __imp__CoFileTimeToDosDateTime@12
 0x004CE18A call_indirect 0x008A9004  # CreatureInitialLesson: __imp__RegCloseKey@4

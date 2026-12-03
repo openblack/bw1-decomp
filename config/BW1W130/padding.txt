@@ -928,6 +928,37 @@
 0x004CABB6 jmp_run 0x004CAB96  # CreatureFace
 0x004CABD6 jmp_run 0x004CABB6  # CreatureFace
 0x004CABF6 jmp_run 0x004CABD6  # CreatureFace
+0x004CAC83 copy_run 0x004CABF6  # CreatureHelp
+0x004CACAB call_rel32 0x00403C49  # CreatureHelp
+0x004CBE47 copy_run 0x004CACAB  # CreatureHelp
+0x004CBFB9 jmp_run 0x004CBE47  # CreatureHelp
+0x004CC011 jmp_run 0x004CBFB9  # CreatureHelp
+0x004CC61A call_indirect 0x008AE01C  # CreatureHelp: __imp__TrackMouseEvent@4
+0x004CC819 jmp_run 0x004CC61A  # CreatureHelp
+0x004CC908 copy_run 0x004CC819  # CreatureHelp
+0x004CC98A call_indirect 0x008AE068  # CreatureHelp: __imp__SetBkColor@4
+0x004CC9F8 jmp_run 0x004CC98A  # CreatureHelp
+0x004CCA72 jmp_run 0x004CC9F8  # CreatureHelp
+0x004CCAC2 copy_run 0x004CCA72  # CreatureHelp
+0x004CCD59 jmp_run 0x004CCAC2  # CreatureHelp
+0x004CCE09 copy_run 0x004CCDB0  # CreatureHelp
+0x004CCEC3 copy_run 0x004CCE09  # CreatureHelp
+0x004CCFC1 copy_run 0x004CCEC3  # CreatureHelp
+0x004CCFF4 jmp_run 0x004CCFC1  # CreatureHelp
+0x004CD024 copy_run 0x004CD024  # CreatureHelp
+0x004CD054 jmp_run 0x004CD024  # CreatureHelp
+0x004CD084 copy_run 0x004CD084  # CreatureHelp
+0x004CD0B4 jmp_run 0x004CD084  # CreatureHelp
+0x004CD0E4 copy_run 0x004CD0E4  # CreatureHelp
+0x004CD114 jmp_run 0x004CD0E4  # CreatureHelp
+0x004CD144 copy_run 0x004CD144  # CreatureHelp
+0x004CD174 jmp_run 0x004CD144  # CreatureHelp
+0x004CD1A4 copy_run 0x004CD1A4  # CreatureHelp
+0x004CD1D4 jmp_run 0x004CD1A4  # CreatureHelp
+0x004CD204 copy_run 0x004CD204  # CreatureHelp
+0x004CD287 copy_run 0x004CD23D  # CreatureHelp
+0x004CD386 copy_run 0x004CD287  # CreatureHelp
+0x004CD622 copy_run 0x004CD386  # CreatureHelp
 0x004CD723 copy_run 0x004CD622  # CreatureInitialLesson
 0x004CD74B call_rel32 0x00403C49  # CreatureInitialLesson
 0x004CDAD3 jmp_run 0x004CD74B  # CreatureInitialLesson

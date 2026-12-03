@@ -110,9 +110,15 @@
 
 enum CREATURE_PHYSICAL_PROBLEM
 {
-	CREATURE_PHYSICAL_PROBLEM_NO_ENERGY = 1,
-	CREATURE_PHYSICAL_PROBLEM_NO_LIFE = 3,
-	CREATURE_PHYSICAL_PROBLEM_EXHAUSTED = 5,
+	CREATURE_PHYSICAL_PROBLEM_LOW_ENERGY,
+	CREATURE_PHYSICAL_PROBLEM_NO_ENERGY,
+	CREATURE_PHYSICAL_PROBLEM_LOW_LIFE,
+	CREATURE_PHYSICAL_PROBLEM_NO_LIFE,
+	CREATURE_PHYSICAL_PROBLEM_TIRED,
+	CREATURE_PHYSICAL_PROBLEM_EXHAUSTED,
+	CREATURE_PHYSICAL_PROBLEM_THIRSTY,
+	CREATURE_PHYSICAL_PROBLEM_DEHYDRATED,
+	CREATURE_PHYSICAL_PROBLEM_LAST
 };
 
 enum CREATURE_HAND_INTERACT_STATE
@@ -1327,9 +1333,7 @@ public:
 	void GetRunAwayPoint(const LHPoint& from, LHPoint* point);
 	// BW1W120 004c9fe0 BW1M119 0123ea40
 	void SendCandidateHelpScript(CREATURE_HELP_TYPE type, unsigned long help, GameThingWithPos* thing,
-	                             const MapCoords* pos, int param_5);
-	// BW1W120 004ca260 BW1M119 0123e640
-	void CheatClearHelpTimeDisplayed();
+	                             const MapCoords* pos, int force);
 	// BW1W120 0049a7a0
 	bool32_t IsHomeUnderConstruction(CreaturePlan& plan, CREATURE_ACTION action);
 	// BW1W120 0049a7c0
@@ -1704,6 +1708,16 @@ public:
 	bool32_t LookFromSideToSide(MapCoords* destination);
 	// BW1W120 004ca670 BW1M119 0123d7e0
 	void ProcessHelpStack();
+	// BW1W120 004ca240 BW1M119 0123e6f0
+	void RunHelpScript(CREATURE_HELP_TYPE type, unsigned long help, GameThingWithPos* thing, const MapCoords* pos);
+	// BW1W120 004ca260 BW1M119 0123e640
+	void CheatClearHelpTimeDisplayed();
+	// BW1W120 004ca290 BW1M119 0123e4f0
+	bool32_t HelpHasntBeenDisplayedRecently(CREATURE_HELP_TYPE type, unsigned long help);
+	// BW1W120 004ca340 BW1M119 0123df20
+	void AddToHelpStack(CREATURE_HELP_TYPE type, unsigned long help, GameThingWithPos* thing, const MapCoords* pos);
+	// BW1W120 004ca490 BW1M119 0123dbe0
+	void InvalidateHelpStackEntry(CREATURE_HELP_TYPE type, unsigned long help);
 	// BW1W120 004c9c90 BW1M119 0123fac0
 	void UpdateHelp();
 	// BW1W120 004feda0 BW1M119 01290c00

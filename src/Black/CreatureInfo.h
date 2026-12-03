@@ -76,7 +76,13 @@ public:
 	float    RunAwayLookDuration;
 	float    RunAwayLookAwayDuration;
 	float    LookTowardsMaxDistance;
-	float    field_0x30c[0xb];
+	float    ProblemHelpIntervalSeconds;
+	float    field_0x310;
+	float    TutorialHelpIntervalSeconds;
+	float    EnergyHelpThreshold[2];
+	float    LifeHelpThreshold[2];
+	float    ExhaustionHelpThreshold[2];
+	float    DehydrationHelpThreshold[2];
 	float    EmpathySourceIncrease; /* 0x338 */
 	float    field_0x33c[0x2];
 	uint32_t field_0x344;
@@ -98,6 +104,11 @@ public:
 	float    ImpressiveSizeScale;
 	float    SpellChantSizeScale;
 
+	// TODO(#377): The original declared this class in Creature.h.
+	// Out of line: LoadBinary at 0042e6c0, Load at 0042e620.
+	INFO_DATA_BLOCK(CreatureType, SpellChantSizeScale)
+	INFO_DERIVED_LOADERS(160, "Creature.h", GLivingInfo)
+
 	// Override methods
 
 	// BW1W120 00472c80 BW1M119 011d9dd0
@@ -117,11 +128,6 @@ public:
 
 	// BW1W120 inlined BW1M119 011e9e60
 	static CreatureInfo* GetInfo() { return Infos; }
-
-	// TODO(#377): The original declared this class in Creature.h.
-	// Out of line: LoadBinary at 0042e6c0, Load at 0042e620.
-	INFO_DATA_BLOCK(CreatureType, SpellChantSizeScale)
-	INFO_DERIVED_LOADERS(160, "Creature.h", GLivingInfo)
 };
 
 #endif /* BW1_DECOMP_CREATURE_INFO_INCLUDED_H */

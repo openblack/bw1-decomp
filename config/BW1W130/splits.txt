@@ -580,16 +580,16 @@ Black/CreatureEmpathy.cpp:
 
 Black/CreatureFace.cpp:
 	.text       start:0x004CA7D0 end:0x004CAC60
-	.rdata      start:0x008D4408 end:0x008D4418
+	.rdata      start:0x008D4408 end:0x008D4414
 	.CRT$XCU    start:0x00A46420 end:0x00A4642C align:4
 	.data       start:0x00A5A158 end:0x00A5A180
 	.bss        start:0x00D037FC end:0x00D03804
 
 Black/CreatureHelp.cpp:
 	.text       start:0x004CAC60 end:0x004CD700
-	.rdata      start:0x008D4418 end:0x008D4428
+	.rdata      start:0x008D4414 end:0x008D4428
 	.CRT$XCU    start:0x00A4642C end:0x00A46440 align:4
-	.data       start:0x00A5A180 end:0x00A5D9C4
+	.data       start:0x00A5A180 end:0x00A5D800
 	.bss        start:0x00D03804 end:0x00D038D4
 
 Black/CreatureInitialLesson.cpp:
@@ -597,7 +597,7 @@ Black/CreatureInitialLesson.cpp:
 	.rdata      start:0x008D4428 end:0x008D47D0
 	.rdata$r    start:0x00A29F00 end:0x00A2A450
 	.CRT$XCU    start:0x00A46440 end:0x00A4644C align:4
-	.data       start:0x00A5D9C4 end:0x00A5DB40
+	.data       start:0x00A5D800 end:0x00A5DB40
 	.bss        start:0x00D038D4 end:0x00D038DC
 
 Black/CreatureLeash.cpp:
