@@ -6,6 +6,7 @@
 #include <chlasm/Enum.h> /* For enum CREATURE_ISLES_BUILDINGS_INFO */
 
 #include "FeatureInfo.h" /* For class GFeatureInfo */
+#include "InfoLoaders.h" /* For INFO_DATA_BLOCK */
 
 class GCreatureIslesBuldingsInfo : public GFeatureInfo
 {
@@ -21,6 +22,9 @@ public:
 
 	// BW1WCI inlined BW1MCI119 0162a240
 	static GCreatureIslesBuldingsInfo* GetInfo() { return Infos; }
+
+	INFO_DATA_BLOCK(field_0x128, field_0x128)
+	INFO_DERIVED_LOADERS(15, "CreatureIslesBuildings.h", GFeatureInfo)
 };
 static_assert(sizeof(GCreatureIslesBuldingsInfo) == 0x12C, "Data type is of wrong size");
 

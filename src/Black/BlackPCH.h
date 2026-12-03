@@ -38,11 +38,14 @@ class GArena;
 #define BW1_DECOMP_LH3D_MAP_COORDS_INLINE_INCLUDED_H
 #endif
 
-// In 1.20 and 1.30 the <string> of GameThingWithPos.h gives this code, after LH3DObject.h's: Camera
-// emits LHPoint's constructor before Zoomer::Update.
-#if defined(VERSION_BW1W100) || defined(VERSION_BW1W110) || defined(VERSION_BW1WCI)
+// LHFile's code stood after LH3DObject.h's and GBaseInfo's just before Object.h's: Balance emits
+// LHFile's constructor between the loaders of CreatureDevelopmentDurationEntry and GVillagerInfo, and
+// GBaseInfo's between those of GAbodeInfo and CreatureInfo. In 1.20 and 1.30 <string> gives the code
+// between the two: Camera emits LHPoint's constructor before Zoomer::Update.
 #include <Lionhead/LH3DLib/development/LH3DObject.h>
+#include <Lionhead/LHFile/ver3.0/LHFile.h>
 
+#if defined(VERSION_BW1W100) || defined(VERSION_BW1W110) || defined(VERSION_BW1WCI)
 inline void BlackPCHCodeBeforeObject(float* values)
 {
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
@@ -56,8 +59,11 @@ inline void BlackPCHCodeBeforeObject(float* values)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 }
+#else
+#include <string>
 #endif
 
+#include "BaseInfo.h"
 #include "Object.h"
 
 #undef BW1_DECOMP_LH3D_OBJECT_INLINE_INCLUDED_H
@@ -90,8 +96,6 @@ inline void BlackPCHCodeAfterObject(float* values)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
@@ -318,6 +322,8 @@ inline void BlackPCHCodeAfterLH3DMapCoords(float* values)
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 #endif
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 }
 
 // Splitting the stand-in and defining LH3DMapCoords's constructor outside its class add declarations ahead of

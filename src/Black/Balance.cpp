@@ -1,6 +1,52 @@
+#if defined(VERSION_BW1W100)
+class GMagicStormAndTornadoInfo;
+class GMagicHealInfo;
+class GMagicResourceInfo;
+class LHReleasedOSFile;
+class GMagicTeleportInfo;
+class GMagicForestInfo;
+class GMagicInfo;
+class LHReleasedFile;
+#elif defined(VERSION_BW1W110)
+class GMagicInfo;
+class GMagicStormAndTornadoInfo;
+class GMagicHealInfo;
+class LHReleasedOSFile;
+class LHReleasedFile;
+class GMagicResourceInfo;
+class GMagicTeleportInfo;
+class GMagicForestInfo;
+#elif defined(VERSION_BW1W130)
+class GMagicForestInfo;
+class LHReleasedFile;
+class GMagicStormAndTornadoInfo;
+class GMagicInfo;
+class GMagicHealInfo;
+class LHReleasedOSFile;
+class GMagicResourceInfo;
+class GMagicTeleportInfo;
+#elif defined(VERSION_BW1WCI)
+class GMagicStormAndTornadoInfo;
+class GMagicResourceInfo;
+class GMagicHealInfo;
+class LHReleasedFile;
+class GMagicInfo;
+class LHReleasedOSFile;
+class GMagicForestInfo;
+class GMagicTeleportInfo;
+#else
+class GMagicStormAndTornadoInfo;
+class LHReleasedOSFile;
+class GMagicHealInfo;
+class GMagicResourceInfo;
+class GMagicForestInfo;
+class GMagicTeleportInfo;
+class LHReleasedFile;
+class GMagicInfo;
+#endif
+
 #include "MapCellConstants.h"
 #include "CreatureAttitudeConstants.h"
-#include "Balance.h"
 
 #include <io.h>     /* For _unlink */
 #include <stdio.h>  /* For rename */
@@ -17,32 +63,76 @@
 #include "GameTimeConstants.h"
 #include "ColourConstants.h" /* For White */
 
+#include "MagicEffectInfo.h"
+#include "MagicInfo.h"
+#include "MagicResourceInfo.h"
+#include "MagicForestInfo.h"
+#include "MagicShieldInfo.h"
+#include "MagicStormAndTornadoInfo.h"
+#include "MagicHealInfo.h"
+#include "MagicCreatureSpellInfo.h"
+#include "SingleMapFixedInfo.h"
+#include "MagicTeleportInfo.h"
+#include "CreatureMentalDesire.h"
+#include "CreatureDevelopment.h"
+#include "VillagerInfo.h"
+#include "BeliefInfo.h"
+#include "Belief.h"
 #include "AbodeInfo.h"
-#include "AlignmentInfo.h"
+#include "Abode.h"
+#include "Creature.h"
+#include "CreatureInfo.h"
+#include "DifferentCreatureInfo.h"
+#ifdef VERSION_BW1WCI
+#include "LoaderAnon.h"
+#endif
+#include "BallInfo.h"
+#include "Ball.h"
+
+inline void BalanceCodeBeforeTreeInfo(float* values)
+{
+	BLACK_PCH_REPEAT_64(values[0] += values[1];)
+	values[0] += values[1];
+	values[0] += values[1];
+	values[0] += values[1];
+	values[0] += values[1];
+	values[0] += values[1];
+}
+
+#include "TreeInfo.h"
 #include "AnimalInfo.h"
+#include "CitadelInfo.h"
+#include "CitadelHeartInfo.h"
+#include "CreaturePenInfo.h"
+#include "WorshipSiteInfo.h"
+#include "MagicFlockFlyingInfo.h"
+#include "MagicFlockGroundInfo.h"
+#include "SpellIconInfo.h"
+#include "SpellSeedInfo.h"
+#include "InfluenceInfo.h"
+#include "SoundInfo.h"
+#include "HelpSystemInfo.h"
+#include "ScriptHighlightInfo.h"
+#include "SpecialVillagerInfo.h"
+#include "MapShieldInfo.h"
+#include "Balance.h"
+#include "AlignmentInfo.h"
 #include "AnimalStateTableInfo.h"
 #include "AnimatedStaticInfo.h"
 #include "ArrowInfo.h"
-#include "BallInfo.h"
-#include "BeliefInfo.h"
 #include "BigForestInfo.h"
-#include "CitadelHeartInfo.h"
-#include "CitadelInfo.h"
 #include "ClimateInfo.h"
-#include "Creature.h"
 #include "CreatureAction.h"
 #include "CreatureActionInfo.h"
-#include "CreatureDevelopment.h"
-#include "CreatureInfo.h"
 #include "CreatureInitialDesireInfo.h"
 #include "CreatureInitialSourceInfo.h"
-#include "CreatureMentalDesire.h"
+#ifdef VERSION_BW1WCI
+#include "CreatureIslesBuildingInfo.h"
+#endif
 #include "CreatureMentalLearnAction.h"
 #include "CreatureMimicInfo.h"
-#include "CreaturePenInfo.h"
 #include "CreatureSourceBoundsInfo.h"
 #include "DanceInfo.h"
-#include "DifferentCreatureInfo.h"
 #include "EffectInfo.h"
 #include "FeatureInfo.h"
 #include "FieldInfo.h"
@@ -54,25 +144,11 @@
 #include "FurnitureInfo.h"
 #include "HelpSpiritInfo.h"
 #include "HelpSpritesGuidance.h"
-#include "HelpSystemInfo.h"
-#include "InfluenceInfo.h"
 #include "JobInfo.h"
 #include "LeashSelectorInfo.h"
 #include "LoaderAnon.h"
-#include "MagicCreatureSpellInfo.h"
-#include "MagicEffectInfo.h"
 #include "MagicFireBallInfo.h"
-#include "MagicFlockFlyingInfo.h"
-#include "MagicFlockGroundInfo.h"
-#include "MagicForestInfo.h"
-#include "MagicHealInfo.h"
-#include "MagicInfo.h"
-#include "MagicResourceInfo.h"
-#include "MagicShieldInfo.h"
-#include "MagicStormAndTornadoInfo.h"
-#include "MagicTeleportInfo.h"
 #include "MagicWaterInfo.h"
-#include "MapShieldInfo.h"
 #include "MobileObjectInfo.h"
 #include "MobileStaticInfo.h"
 #include "ObjectInfo.h"
@@ -86,14 +162,8 @@
 #include "RewardInfo.h"
 #include "ScaffoldInfo.h"
 #include "Script.h"
-#include "ScriptHighlightInfo.h"
 #include "ShowNeedsInfo.h"
-#include "SingleMapFixedInfo.h"
-#include "SoundInfo.h"
-#include "SpecialVillagerInfo.h"
 #include "SpeedThreshold.h"
-#include "SpellIconInfo.h"
-#include "SpellSeedInfo.h"
 #include "SpellSystemInfo.h"
 #include "SpookyVoiceInfo.h"
 #include "SpotVisualInfo.h"
@@ -102,13 +172,10 @@
 #include "TotemStatueInfo.h"
 #include "TownDesireInfo.h"
 #include "TownInfo.h"
-#include "TreeInfo.h"
 #include "TribeInfo.h"
-#include "VillagerInfo.h"
 #include "VillagerStateTableInfo.h"
 #include "VortexInfo.h"
 #include "WeatherInfo.h"
-#include "WorshipSiteInfo.h"
 #include "WorshipSiteUpgradeInfo.h"
 
 #if defined(VERSION_BW1W100)
@@ -117,10 +184,22 @@
 #elif defined(VERSION_BW1W110)
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) < 200 ? (line) : (line) - 1)
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 5)
 #endif
 
 GLeashSelectorInfo GLeashSelectorInfo::Instance;
 
+#ifdef VERSION_BW1WCI
+char* GBalance::VersionNames[LOADER_VERSIONS_LAST] = {
+	"MAIN",
+	"PATCH1",
+	"ADDON1",
+};
+
+GBalance::GInfoFileTable GBalance::GInfoFileTable::InfoFiles[] = {
+#else
 template <class T>
 void LoadMagic(T* dummy, LoaderAnon* loader, char* info_str, unsigned long count, GMagicInfo** infos,
                unsigned long start, bool use_binary, LHFile* file)
@@ -180,7 +259,8 @@ void LoadIt(LoaderAnon* loader, char* info_str, T* info_array, unsigned long cou
 	}
 }
 
-char GInfoFileTable::InfoFiles[][INFO_FILE_NAME_LENGTH] = {
+GInfoFileTable GInfoFileTable::InfoFiles[] = {
+#endif
 	"scripts\\InfoHelp1.txt",
 	"scripts\\InfoScript1.txt",
 	"scripts\\Info1.txt",
@@ -203,7 +283,18 @@ char GInfoFileTable::InfoFiles[][INFO_FILE_NAME_LENGTH] = {
 	"",
 };
 
+#ifdef VERSION_BW1WCI
+GBalance::GBalance() {}
+
+GBalance::~GBalance()
+{
+	AllInfos.RemoveAll();
+}
+
+void GBalance::GenerateVariableAmmendments()
+#else
 void generate_variable_ammendments(void)
+#endif
 {
 	for (int i = MAGIC_TYPE_FIREBALL; i < MAGIC_TYPE_LAST; i++)
 	{
@@ -221,7 +312,80 @@ void generate_variable_ammendments(void)
 	}
 }
 
+#ifdef VERSION_BW1WCI
+int GBalance::GInfoFileTable::InInfoFileTable(char* name)
+{
+	for (int index = GetNoOfElementsInInfoFileTable(); index >= 0; index--)
+	{
+		GInfoFileTable* file = &GetInfoFile()[index];
+		if (_stricmp(name, file->FileName) == 0 ||
+		    _stricmp(name, JustFileName(file->FileName, sizeof(file->FileName))) == 0)
+			return index;
+	}
+	return -1;
+}
+
+int GBalance::GInfoFileTable::GetNoOfElementsInInfoFileTable()
+{
+	int count = 0;
+	while (true)
+	{
+		if (_stricmp(GetInfoFile()[count].FileName, "") == 0)
+			return count;
+		count++;
+	}
+}
+
+char* GBalance::GInfoFileTable::JustFileName(char* path, unsigned long length)
+{
+	for (unsigned long i = length; i > 0; i--)
+	{
+		if (path[i] == '\\')
+			return path + i + 1;
+	}
+	return path;
+}
+
+bool GBalance::FileModifiedBefore(LHDir& newer, LHDir& older)
+{
+	bool result = false;
+	if (newer.WriteTime.year != older.WriteTime.year)
+	{
+		if (newer.WriteTime.year > older.WriteTime.year)
+			result = true;
+	}
+	else if (newer.WriteTime.month != older.WriteTime.month)
+	{
+		if (newer.WriteTime.month > older.WriteTime.month)
+			result = true;
+	}
+	else if (newer.WriteTime.day != older.WriteTime.day)
+	{
+		if (newer.WriteTime.day > older.WriteTime.day)
+			result = true;
+	}
+	else if (newer.WriteTime.hour != older.WriteTime.hour)
+	{
+		if (newer.WriteTime.hour > older.WriteTime.hour)
+			result = true;
+	}
+	else if (newer.WriteTime.minute != older.WriteTime.minute)
+	{
+		if (newer.WriteTime.minute > older.WriteTime.minute)
+			result = true;
+	}
+	else if (newer.WriteTime.second != older.WriteTime.second)
+	{
+		if (newer.WriteTime.second > older.WriteTime.second)
+			result = true;
+	}
+	return result;
+}
+
+void GBalance::LoadVariables(LHListHeadTail<GBaseInfo>& list)
+#else
 void load_variables(void)
+#endif
 {
 	char dat_name[] = "scripts\\info.dat";
 	char tmp_name[] = "scripts\\info.tmp";
@@ -235,7 +399,7 @@ void load_variables(void)
 	bool             use_binary = true;
 	bool             had_errors = false;
 	LHDir            dat_dir;
-	if (os_file.DirFindFirst(dat_name, &dat_dir, -1) != LH_FILE_RESULT_OK)
+	if (os_file.DirFindFirst(dat_name, &dat_dir, LH_DIR_ATTRIBUTES_ALL) != LH_FILE_RESULT_OK)
 	{
 		num_files = 0;
 		use_binary = false;
@@ -243,8 +407,12 @@ void load_variables(void)
 	os_file.DirFindEnd(&dat_dir);
 
 	LHDir dir;
-	if (os_file.DirFindFirst("Balance.cpp", &dir, -1) == LH_FILE_RESULT_OK)
+	if (os_file.DirFindFirst("Balance.cpp", &dir, LH_DIR_ATTRIBUTES_ALL) == LH_FILE_RESULT_OK)
 	{
+#ifdef VERSION_BW1WCI
+		if (FileModifiedBefore(dir, dat_dir))
+			use_binary = false;
+#else
 		if (dir.WriteTime.year != dat_dir.WriteTime.year)
 		{
 			if (dir.WriteTime.year > dat_dir.WriteTime.year)
@@ -275,17 +443,25 @@ void load_variables(void)
 			if (dir.WriteTime.second > dat_dir.WriteTime.second)
 				use_binary = false;
 		}
+#endif
 		os_file.DirFindEnd(&dir);
 	}
 
 	bool searched = false;
-	if (os_file.DirFindFirst(".\\scripts\\info*.txt", &dir, -1) != LH_FILE_RESULT_OK)
+	if (os_file.DirFindFirst(".\\scripts\\info*.txt", &dir, LH_DIR_ATTRIBUTES_ALL) != LH_FILE_RESULT_OK)
 		num_files = 0;
 	while (num_files > 0)
 	{
 		searched = true;
-		if (GInfoFileTable::FindInfoFile(dir.name) != -1)
+		if (GInfoFileTable::InInfoFileTable(dir.name) != -1)
 		{
+#ifdef VERSION_BW1WCI
+			if (FileModifiedBefore(dir, dat_dir))
+			{
+				use_binary = false;
+				break;
+			}
+#else
 			if (dir.WriteTime.year != dat_dir.WriteTime.year)
 			{
 				if (dir.WriteTime.year > dat_dir.WriteTime.year)
@@ -334,6 +510,7 @@ void load_variables(void)
 					break;
 				}
 			}
+#endif
 			num_files--;
 		}
 		if (os_file.DirFindNext(&dir) != LH_FILE_RESULT_OK && num_files != 0)
@@ -342,8 +519,13 @@ void load_variables(void)
 	if (searched)
 		os_file.DirFindEnd(&dir);
 
-	char*       load_id = getenv("LH_LOADID");
+	char* load_id = getenv("LH_LOADID");
+#ifdef VERSION_BW1WCI
+	LoaderAnon* loader = NEW(531)
+		LoaderAnon((char*)"DETAIL_", (char*)"ENUM_", load_id, (char*)"VERSION_", LOADER_VERSIONS_LAST, VersionNames);
+#else
 	LoaderAnon* loader = NEW(531) LoaderAnon((char*)"DETAIL_", (char*)"ENUM_", load_id);
+#endif
 
 	if (use_binary)
 	{
@@ -352,40 +534,40 @@ void load_variables(void)
 	else
 	{
 		for (unsigned long i = 0; i < GInfoFileTable::GetNoOfElementsInInfoFileTable(); i++)
-			loader->ReadVariableFile(GInfoFileTable::GetInfoFile() + i * INFO_FILE_NAME_LENGTH);
+			loader->ReadVariableFile(GInfoFileTable::GetInfoFile()[i].FileName);
 		file.SetName(tmp_name);
 		file.Open(LH_FILE_NEW);
 	}
 	file.OpenSegment((char*)"Info");
 
-	LoadMagic((GMagicInfo*)NULL, loader, (char*)"DETAIL_MAGIC_GENERAL_INFO", MAGIC_TYPE_HEAL - MAGIC_TYPE_NONE,
-	          GMagicInfo::Infos, MAGIC_TYPE_NONE, use_binary, &file);
-	LoadMagic((GMagicHealInfo*)NULL, loader, (char*)"DETAIL_MAGIC_HEAL_INFO", MAGIC_TYPE_TELEPORT - MAGIC_TYPE_HEAL,
-	          GMagicInfo::Infos, MAGIC_TYPE_HEAL, use_binary, &file);
-	LoadMagic((GMagicTeleportInfo*)NULL, loader, (char*)"DETAIL_MAGIC_TELEPORT_INFO",
-	          MAGIC_TYPE_FOREST - MAGIC_TYPE_TELEPORT, GMagicInfo::Infos, MAGIC_TYPE_TELEPORT, use_binary, &file);
-	LoadMagic((GMagicForestInfo*)NULL, loader, (char*)"DETAIL_MAGIC_FOREST_INFO", MAGIC_TYPE_FOOD - MAGIC_TYPE_FOREST,
-	          GMagicInfo::Infos, MAGIC_TYPE_FOREST, use_binary, &file);
-	LoadMagic((GMagicResourceInfo*)NULL, loader, (char*)"DETAIL_MAGIC_FOOD_INFO",
-	          MAGIC_TYPE_STORM_WIND_RAIN - MAGIC_TYPE_FOOD, GMagicInfo::Infos, MAGIC_TYPE_FOOD, use_binary, &file);
-	LoadMagic((GMagicStormAndTornadoInfo*)NULL, loader, (char*)"DETAIL_MAGIC_STORM_AND_TORNADO_INFO",
-	          MAGIC_TYPE_SHIELD - MAGIC_TYPE_STORM_WIND_RAIN, GMagicInfo::Infos, MAGIC_TYPE_STORM_WIND_RAIN, use_binary,
-	          &file);
-	LoadMagic((GMagicShieldInfo*)NULL, loader, (char*)"DETAIL_MAGIC_SHIELD_ONE_INFO",
-	          MAGIC_TYPE_WOOD - MAGIC_TYPE_SHIELD, GMagicInfo::Infos, MAGIC_TYPE_SHIELD, use_binary, &file);
-	LoadMagic((GMagicResourceInfo*)NULL, loader, (char*)"DETAIL_MAGIC_WOOD_INFO", MAGIC_TYPE_WATER - MAGIC_TYPE_WOOD,
-	          GMagicInfo::Infos, MAGIC_TYPE_WOOD, use_binary, &file);
-	LoadMagic((GMagicWaterInfo*)NULL, loader, (char*)"DETAIL_MAGIC_WATER_INFO",
-	          MAGIC_TYPE_FLOCK_FLYING - MAGIC_TYPE_WATER, GMagicInfo::Infos, MAGIC_TYPE_WATER, use_binary, &file);
-	LoadMagic((GMagicFlockFlyingInfo*)NULL, loader, (char*)"DETAIL_MAGIC_FLOCK_FLYING_INFO",
-	          MAGIC_TYPE_FLOCK_GROUND - MAGIC_TYPE_FLOCK_FLYING, GMagicInfo::Infos, MAGIC_TYPE_FLOCK_FLYING, use_binary,
-	          &file);
-	LoadMagic((GMagicFlockGroundInfo*)NULL, loader, (char*)"DETAIL_MAGIC_FLOCK_GROUND_INFO",
-	          MAGIC_TYPE_CREATURE_SPELL_FREEZE - MAGIC_TYPE_FLOCK_GROUND, GMagicInfo::Infos, MAGIC_TYPE_FLOCK_GROUND,
-	          use_binary, &file);
-	LoadMagic((GMagicCreatureSpellInfo*)NULL, loader, (char*)"DETAIL_MAGIC_CREATURE_SPELL_INFO",
-	          MAGIC_TYPE_LAST - MAGIC_TYPE_CREATURE_SPELL_FREEZE, GMagicInfo::Infos, MAGIC_TYPE_CREATURE_SPELL_FREEZE,
-	          use_binary, &file);
+#ifdef VERSION_BW1WCI
+#define LOAD_MAGIC(type, info_str, count, start)                                                                       \
+	LoadMagic((type*)NULL, loader, (char*)info_str, count, start, use_binary, &file)
+#else
+#define LOAD_MAGIC(type, info_str, count, start)                                                                       \
+	LoadMagic((type*)NULL, loader, (char*)info_str, count, GMagicInfo::Infos, start, use_binary, &file)
+#endif
+	LOAD_MAGIC(GMagicInfo, "DETAIL_MAGIC_GENERAL_INFO", MAGIC_TYPE_HEAL - MAGIC_TYPE_NONE, MAGIC_TYPE_NONE);
+	LOAD_MAGIC(GMagicHealInfo, "DETAIL_MAGIC_HEAL_INFO", MAGIC_TYPE_TELEPORT - MAGIC_TYPE_HEAL, MAGIC_TYPE_HEAL);
+	LOAD_MAGIC(GMagicTeleportInfo, "DETAIL_MAGIC_TELEPORT_INFO", MAGIC_TYPE_FOREST - MAGIC_TYPE_TELEPORT,
+	           MAGIC_TYPE_TELEPORT);
+	LOAD_MAGIC(GMagicForestInfo, "DETAIL_MAGIC_FOREST_INFO", MAGIC_TYPE_FOOD - MAGIC_TYPE_FOREST, MAGIC_TYPE_FOREST);
+	LOAD_MAGIC(GMagicResourceInfo, "DETAIL_MAGIC_FOOD_INFO", MAGIC_TYPE_STORM_WIND_RAIN - MAGIC_TYPE_FOOD,
+	           MAGIC_TYPE_FOOD);
+	LOAD_MAGIC(GMagicStormAndTornadoInfo, "DETAIL_MAGIC_STORM_AND_TORNADO_INFO",
+	           MAGIC_TYPE_SHIELD - MAGIC_TYPE_STORM_WIND_RAIN, MAGIC_TYPE_STORM_WIND_RAIN);
+	LOAD_MAGIC(GMagicShieldInfo, "DETAIL_MAGIC_SHIELD_ONE_INFO", MAGIC_TYPE_WOOD - MAGIC_TYPE_SHIELD,
+	           MAGIC_TYPE_SHIELD);
+	LOAD_MAGIC(GMagicResourceInfo, "DETAIL_MAGIC_WOOD_INFO", MAGIC_TYPE_WATER - MAGIC_TYPE_WOOD, MAGIC_TYPE_WOOD);
+	LOAD_MAGIC(GMagicWaterInfo, "DETAIL_MAGIC_WATER_INFO", MAGIC_TYPE_FLOCK_FLYING - MAGIC_TYPE_WATER,
+	           MAGIC_TYPE_WATER);
+	LOAD_MAGIC(GMagicFlockFlyingInfo, "DETAIL_MAGIC_FLOCK_FLYING_INFO",
+	           MAGIC_TYPE_FLOCK_GROUND - MAGIC_TYPE_FLOCK_FLYING, MAGIC_TYPE_FLOCK_FLYING);
+	LOAD_MAGIC(GMagicFlockGroundInfo, "DETAIL_MAGIC_FLOCK_GROUND_INFO",
+	           MAGIC_TYPE_CREATURE_SPELL_FREEZE - MAGIC_TYPE_FLOCK_GROUND, MAGIC_TYPE_FLOCK_GROUND);
+	LOAD_MAGIC(GMagicCreatureSpellInfo, "DETAIL_MAGIC_CREATURE_SPELL_INFO",
+	           MAGIC_TYPE_LAST - MAGIC_TYPE_CREATURE_SPELL_FREEZE, MAGIC_TYPE_CREATURE_SPELL_FREEZE);
+#undef LOAD_MAGIC
 	if (loader->ErrorCount)
 		had_errors = true;
 
@@ -438,6 +620,13 @@ void load_variables(void)
 	LOAD_INFO_ARRAY("DETAIL_PLAYTIME_INFO", GPlaytimeInfo::Infos);
 	LoadIt(loader, (char*)"DETAIL_PLAYER_INFO", &GPlayerInfo::Info, 1, use_binary, &file);
 
+#ifdef VERSION_BW1WCI
+	LoadIt(loader, (char*)"DETAIL_SOUND_INFO", &GSoundInfo::Info, 1, use_binary, &file);
+	LoadIt(loader, (char*)"DETAIL_BELIEF_INFO", &GBeliefInfo::Info, 1, use_binary, &file);
+	LOAD_INFO_ARRAY("DETAIL_HELP_SPRITES_GUIDANCE", GHelpSpritesGuidance::Infos);
+	LoadIt(loader, (char*)"DETAIL_INFLUENCE_INFO", &GInfluenceInfo::Info, 1, use_binary, &file);
+	LoadIt(loader, (char*)"DETAIL_HELP_SYSTEM_INFO", &HelpSystemInfo::Info, 1, use_binary, &file);
+#else
 	if (use_binary)
 	{
 		GSoundInfo::Info.LoadBinary(&file);
@@ -483,6 +672,7 @@ void load_variables(void)
 		if (size == 0 || HelpSystemInfo::Info.Load(&loader->Cursor, &file) != size)
 			loader->ErrorCount++;
 	}
+#endif
 
 	LOAD_INFO_ARRAY("DETAIL_ALIGNMENT_INFO", GAlignmentInfo::Infos);
 	LOAD_INFO_ARRAY("DETAIL_REACTION", GInfoArrays::ReactionInfos);
@@ -531,11 +721,33 @@ void load_variables(void)
 	LOAD_INFO_ARRAY("DETAIL_SPOOKY_NAMES", GSpookyVoiceInfo::Infos);
 	LOAD_INFO_ARRAY("DETAIL_OPPOSING_PLAYERS_CREATURE", GInfoArrays::ScriptOpposingCreatures);
 	LOAD_INFO_ARRAY("DETAIL_HELP_SYSTEM_TOOLTIPS_INFO", GToolTipsInfo::Infos);
+#ifdef VERSION_BW1WCI
+	LOAD_INFO_ARRAY("DETAIL_CREATURE_ISLES_BUILDINGS_INFO", GCreatureIslesBuldingsInfo::Infos);
+#endif
 #undef LOAD_INFO_ARRAY
 
 	if (loader->ErrorCount)
 		had_errors = true;
 	delete loader;
+
+#ifdef VERSION_BW1WCI
+	if (!use_binary)
+	{
+		CollateLists(list);
+		WriteInfoIDs(file);
+		file.Close();
+		_unlink(dat_name);
+		if (!had_errors)
+			rename(tmp_name, dat_name);
+	}
+	else
+	{
+		ReadInfoIDs(file, list);
+		file.Close();
+	}
+
+	GenerateVariableAmmendments();
+#else
 	file.Close();
 
 	if (!use_binary)
@@ -546,4 +758,53 @@ void load_variables(void)
 	}
 
 	generate_variable_ammendments();
+#endif
 }
+
+#ifdef VERSION_BW1WCI
+void GBalance::CollateLists(LHListHeadTail<GBaseInfo>& list)
+{
+	for (int i = 0; i < LOADER_VERSIONS_LAST; i++)
+	{
+		if (list.tail != NULL)
+			list.tail->next.Set(Lists[i].Get());
+		list.tail = Lists[i].tail;
+		list.count = list.count + Lists[i].count;
+		if (list.Get() == NULL)
+			list.Set(Lists[i].Get());
+	}
+
+	unsigned long id = 0;
+	for (GBaseInfo* info = list.Get(); info != NULL; info = info->next.Get())
+		info->SetInfoID(id++);
+}
+
+void GBalance::AddToLists(GBaseInfo* info, unsigned long version)
+{
+	Lists[version].AddToFirst(info);
+	AllInfos.Add(info);
+}
+
+void GBalance::WriteInfoIDs(LHReleasedFile& file)
+{
+	unsigned long* ids = NEW(748) unsigned long[AllInfos.count];
+	unsigned long  i = 0;
+	for (LHLinkedNode<GBaseInfo*>* node = AllInfos.GetStart(); node != NULL; node = node->next.Get())
+		ids[i++] = node->payload->GetInfoID();
+	file.WriteSegmentData(ids, AllInfos.count * sizeof(unsigned long));
+	delete ids;
+}
+
+void GBalance::ReadInfoIDs(LHReleasedFile& file, LHListHeadTail<GBaseInfo>& list)
+{
+	unsigned long* ids = NEW(762) unsigned long[list.count];
+	file.GetSegmentData(ids, list.count * sizeof(unsigned long), -1);
+	unsigned long i = 0;
+	for (GBaseInfo* info = list.Get(); info != NULL; info = info->next.Get())
+	{
+		info->SetInfoID(ids[i]);
+		i++;
+	}
+	delete ids;
+}
+#endif

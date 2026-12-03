@@ -221,7 +221,9 @@ Black/Balance.cpp:
 	.text       start:0x0042C5E0 end:0x00438310
 	.rdata      start:0x008F08DC end:0x008F0C34
 	.rdata$r    start:0x00A18310 end:0x00A18858
-	.data       start:0x00A3B0D0 end:0x00A3CAA0
+	.CRT$XCU    start:0x00A360EC end:0x00A360F8 align:4
+	.data       start:0x00A3B0D0 end:0x00A3CA9E
+	.bss        start:0x00CCC040 end:0x00CCC158
 
 Black/Ball.cpp:
 	.text       start:0x00438310 end:0x00438E10

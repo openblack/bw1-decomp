@@ -71,12 +71,6 @@ public:
 
 	// Override methods
 
-	// BW1W120 0042b380 BW1M119 013e4f50
-	virtual GBaseInfo* GetBaseInfo(uint32_t& num_infos)
-	{
-		num_infos = OBJECT_TYPE_LAST;
-		return Definitions;
-	}
 	// BW1W120 00401290 BW1M119 010e45f0
 	virtual MESH_LIST GetMesh(TRIBE_TYPE tribe) const { return MSH_DUMMY; }
 	// BW1W120 0042b370 BW1M119 0157f860
@@ -87,6 +81,12 @@ public:
 	virtual FOOD_TYPE GetFoodType() const { return FoodType; }
 	// BW1W120 004012c0 BW1M119 013e51c0
 	virtual const char* GetDebugText() const { return DebugString; }
+	// BW1W120 0042b380 BW1M119 013e4f50
+	virtual GBaseInfo* GetBaseInfo(uint32_t& num_infos)
+	{
+		num_infos = OBJECT_TYPE_LAST;
+		return Definitions;
+	}
 
 	// Non-virtual methods
 
