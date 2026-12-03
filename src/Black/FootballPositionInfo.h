@@ -5,6 +5,7 @@
 #include <stdint.h> /* For uint32_t */
 
 #include <chlasm/Enum.h> /* For FOOTBALL_POSITION_INFO_LAST, PFOOTBALL_POSITION_INFO_LAST */
+#include <re_common.h>   /* For ARRAY_SIZE */
 
 #include "BaseInfo.h"    /* For struct GBaseInfo */
 #include "InfoLoaders.h" /* For INFO_DATA_BLOCK */
@@ -20,10 +21,12 @@ public:
 
 	// Override methods
 
-	// BW1W120 00530f60 BW1M119 012c0540
-	virtual ~GFootballPositionInfo();
 	// BW1W120 00530f00 BW1M119 012c1180
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& num_infos)
+	{
+		num_infos = ARRAY_SIZE(Infos);
+		return GetInfo();
+	}
 
 	// Static data
 

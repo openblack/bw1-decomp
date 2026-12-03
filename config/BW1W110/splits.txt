@@ -1061,15 +1061,15 @@ Black/Flock.cpp:
 	.text       start:0x0052D230 end:0x0052E910
 	.rdata      start:0x008CD0EC end:0x008CD5F8
 	.CRT$XCU    start:0x009B65D8 end:0x009B65DC align:4
-	.data       start:0x00BD9410 end:0x00BD94C4
-	.bss        start:0x00CBF000 end:0x00CBF010
+	.data       start:0x00BD9410 end:0x00BD9468
+	.bss        start:0x00CBF000 end:0x00CBF004
 
 Black/FootBall.cpp:
 	.text       start:0x0052E910 end:0x00532680
 	.rdata      start:0x008CD5F8 end:0x008CDF80
 	.CRT$XCU    start:0x009B65DC end:0x009B65F0 align:4
-	.data       start:0x00BD94C4 end:0x00BD9658
-	.bss        start:0x00CBF010 end:0x00CBF298
+	.data       start:0x00BD9468 end:0x00BD9658
+	.bss        start:0x00CBF008 end:0x00CBF298
 
 Black/Footpath.cpp:
 	.text       start:0x00532680 end:0x00537310

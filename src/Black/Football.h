@@ -60,6 +60,7 @@ class GPlayer;
 class GameOSFile;
 class GameThing;
 class GameThingWithPos;
+struct LH3DBoundingBox;
 struct LH3DMesh;
 struct MapCoords;
 class MultiMapFixed;
@@ -78,29 +79,45 @@ public:
 	};
 
 	GameThing*           SavedThing;
-	uint8_t              field_0xc8[0x7c];
+	Villager*            Players[10];
+	uint32_t             field_0xf0[20];
+	uint32_t             field_0x140;
 	LHListNode<Football> next;
 	uint32_t             field_0x148;
 	LH3DMapCoords        field_0x14c[12];
 	uint32_t             Functional;
-#if defined(VERSION_BW1W100)
-	uint8_t field_0x1e0[0x1c];
-#else
-	uint8_t field_0x1e0[0x20];
+	uint32_t             field_0x1e0;
+	uint8_t              field_0x1e4;
+	uint32_t             field_0x1e8;
+#if !defined(VERSION_BW1W100)
+	uint32_t field_0x1ec;
 #endif
+	uint8_t                 field_0x1f0;
+	uint32_t                field_0x1f4;
+	uint8_t                 field_0x1f8;
+	uint32_t                field_0x1fc;
 	FOOTBALL_STATES         PlayState;
-	uint8_t                 field_0x204[0x20];
+	uint32_t                field_0x204;
+	uint32_t                field_0x208;
+	uint32_t                field_0x20c;
+	uint32_t                field_0x210;
+	uint8_t                 HomeScore;
+	uint8_t                 AwayScore;
+	uint32_t                field_0x218;
+	uint32_t                field_0x21c;
+	Villager*               Referee;
 	LHLinkedList<Villager*> HomeTeam;
 	LHLinkedList<Villager*> AwayTeam;
-	LHLinkedList<Villager*> field_0x234[2];
+	LHLinkedList<Villager*> NearestToEnemyGoal[2];
 	Object*                 MarkTargets[2];
-	uint8_t                 field_0x24c[0x8];
+	uint32_t                field_0x24c;
+	uint32_t                field_0x250;
 	Villager*               BallChaser;
 	Ball*                   TheBall;
 	LHPTR<Villager>         MexicanWave[40];
 	bool32_t                AvailableToVillagers;
 	uint32_t                GoalTimer;
-	uint32_t                field_0x304;
+	int                     ScoringSide;
 	uint32_t                PlayStateTimer;
 	float                   field_0x30c;
 	uint32_t                field_0x310;
@@ -139,7 +156,7 @@ public:
 	// BW1W120 00531610 BW1M119 012c0660
 	virtual void Draw();
 	// BW1W120 00530f80 BW1M119 012c0e90
-	virtual void CallVirtualFunctionsForCreation(const MapCoords& param_1);
+	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
 	// BW1W120 005312e0 BW1M119 012bc0f0
 	virtual LH3DObject::ObjectType Get3DType();
 	// BW1W120 00531930 BW1M119 012c0490
@@ -159,10 +176,9 @@ public:
 	Football(const MapCoords& coords, const GAbodeInfo* info, Town* town, float y_angle, float scale, float food,
 	         int wood);
 
-#ifdef VERSION_BW1WCI
+	// BW1W120 00cd01d0 BW1M119 null
 	// BW1WCI 00d4a210 BW1MCI119 null
 	static LH3DMesh* Mesh;
-#endif
 
 	// Static methods
 
@@ -177,7 +193,7 @@ public:
 	// BW1W120 00531410 BW1M119 012c0a10
 	Ball* GetBall();
 	// BW1W120 00531c20 BW1M119 012bfdb0
-	void StopGame();
+	bool32_t StopGame();
 	// BW1W120 00531fd0 BW1M119 012bf550
 	void StopFootballGame();
 	// BW1W120 00532500 BW1M119 012bedd0
@@ -213,6 +229,20 @@ public:
 	void SetPlayState(FOOTBALL_STATES state);
 	// BW1W120 00531ce0 BW1M119 012bfa80
 	void SetToZero();
+	// BW1W120 00531940 BW1M119 012c0370
+	void GoalHasBeenScored(int side);
+	// BW1W120 005324c0 BW1M119 012bef70
+	void GetPointInfoFromMesh();
+	// BW1W120 005319e0 BW1M119 null
+	void SetFunctional(uint32_t functional);
+	// BW1W120 005319f0 BW1M119 null
+	uint32_t GetFunctional();
+	// BW1W120 00531e50 BW1M119 012bf890
+	bool32_t ProcessBall(Ball* ball);
+	// BW1W120 00532990 BW1M119 012be160
+	bool32_t IsInsideGoal(Ball* ball, unsigned long side);
+	// BW1W120 005324d0 BW1M119 null
+	bool32_t IsInsidePitch(const LH3DBoundingBox& box, LHPoint point);
 };
 
 #endif /* BW1_DECOMP_FOOTBALL_INCLUDED_H */
