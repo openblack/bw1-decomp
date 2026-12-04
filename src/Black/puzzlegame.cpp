@@ -579,7 +579,7 @@ void PuzzleGame::ToBeDeleted(bool32_t delete_now)
 		{
 			if (Blocks[i] != NULL)
 			{
-				Blocks[i]->Puzzle = NULL;
+				Blocks[i]->SetPuzzle(NULL);
 			}
 		}
 	}
