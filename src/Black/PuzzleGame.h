@@ -53,6 +53,13 @@
 #define PUZZLE_LION_SHEEP_AGE             20
 #define PUZZLE_THESEUS_AGE                20
 #define PUZZLE_THESEUS_SPEED              4.0f
+#define PUZZLE_TREE_GROW_AMOUNT           0.05f
+#define PUZZLE_HANOI_SEARCH_SPIRAL_COUNT  9
+#define PUZZLE_HANOI_SEARCH_DISTANCE      10.0
+#define PUZZLE_FISH_NET_RADIUS            11.0f
+#define PUZZLE_FISH_TARGET                30
+#define PUZZLE_FISH_DURATION              500
+#define PUZZLE_FISH_RUSH_OFFSET           12.0f
 #define PUZZLE_GRAIN_RESOURCE             10
 #define PUZZLE_GRAIN_ROW_SIZE             4
 #define PUZZLE_IMMERSION_SEED_MULTIPLIER  795587

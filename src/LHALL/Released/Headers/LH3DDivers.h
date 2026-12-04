@@ -96,6 +96,20 @@ public:
 		long     Time;      /* 0x24 */
 		PaulNet* Net;       /* 0x28 */
 
+		// BW1W120 inlined BW1M119 inlined
+		Challenge(LHPoint* pos, float radius, long target, long duration)
+		{
+			Pos = *pos;
+			Radius = radius;
+			Target = target;
+			Duration = duration;
+			Done = false;
+			Count = 0;
+			Time = 0;
+			LastFrame = -1;
+			Net = NEW(700) PaulNet(pos, radius);
+		}
+
 		// Inliner IL size: 44
 		// BW1W120 inlined BW1M119 inlined
 		~Challenge() { delete Net; }
