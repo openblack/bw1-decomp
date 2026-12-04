@@ -12,9 +12,18 @@ block_relocations:
 # 0x800000 (a flag, and the float bits of 1.0e-38) and deflate's 0x800020/0x800080 configuration words read as
 # addresses inside ComputeFlags (LH3DIsland).
   - source: 0x004035C4
+  - source: 0x00574070
+  - source: 0x00577151
+  - source: 0x0061AE7C
+  - source: 0x006201C8
+  - source: 0x00762AD4
   - source: 0x008185F6
   - source: 0x00818611
   - source: 0x008187AD
+  - source: 0x00836298
+  - source: 0x0083629E
+  - source: 0x0083DB09
+  - source: 0x0083DB15
   - source: 0x008A26AC
   - source: 0x008A26ED
   - source: 0x0099F8FC
