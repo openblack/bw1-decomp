@@ -1524,6 +1524,13 @@
 0x00513D22 copy_run 0x00513D06  # DeadTree
 0x00513DB6 jmp_run 0x00513D22  # DeadTree
 0x00513EB8 jmp_run 0x00513DB6  # DeadTree
+0x00513F13 jmp_run 0x00513EB8  # Debug
+0x00513F3B call_rel32 0x00403C49  # Debug
+0x00514115 jmp_run 0x00513F3B  # Debug
+0x00514337 jmp_run 0x00514111  # Debug
+0x00514695 jmp_run 0x00514337  # Debug
+0x005146F5 jmp_run 0x00514695  # Debug
+0x00514991 jmp_run 0x005146F5  # Debug
 0x005150D7 jmp_run 0x00514991  # DialogBoxKeyBinding
 0x005151AA call_indirect 0x008AE080  # DialogBoxKeyBinding
 0x00515961 copy_run 0x005151AA  # DialogBoxMain
