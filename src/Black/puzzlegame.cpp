@@ -2308,6 +2308,11 @@ bool32_t PuzzleTotem::Load(GameOSFile& file)
 	return false;
 }
 
+bool32_t PuzzleGame::CanTogglePt(int x, int z)
+{
+	return true;
+}
+
 bool32_t PuzzleGame::Save(GameOSFile& file)
 {
 	int i;
@@ -3498,6 +3503,8 @@ bool32_t PuzzleGame::InterfaceClickForChess(const MapCoords& coords)
 	Chess::SelectedPion = NULL;
 	return true;
 }
+
+void PuzzleGame::ProcessChess() {}
 
 void PuzzleGame::CreatePion(char team, long x, long z, char type)
 {
