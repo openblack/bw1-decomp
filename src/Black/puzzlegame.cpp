@@ -4,20 +4,28 @@
 #include "AbodeInfo.h"
 #include "AnimatedStaticInfo.h" /* For class GAnimatedStaticInfo */
 #include "Audio.h"
+#include "ControlHand.h"   /* For struct ControlHandUpdateInfo */
+#include "ContainerInfo.h" /* For class GContainerInfo */
+#include "Flock.h"
 #include "Game.h"
 #include "Game3DObject.h" /* For class Game3DObject */
 #include "Global.h"
 #include "GameOSFile.h" /* For class GameOSFile */
 #include "HanoiBlock.h"
+#include "Interface.h"
 #include "Living.h"
 #include "Mist.h"
+#include "MobileStaticInfo.h" /* For class GMobileStaticInfo */
 #include "ParticleContainer.h"
 #include "Rand.h"
 #include "Script.h"
+#include "StreetLantern.h"
 #include "Tree.h"
+#include "TreeInfo.h"
 #include <Lionhead/LH3DLib/development/LH3DMath.h> /* For LHSinTable */
 #include <Lionhead/LH3DLib/development/LH3DMesh.h> /* For struct LH3DMesh */
 
+float                 PuzzleGame::TotemScale = 1.0f;
 LH3DMapCoords         PuzzleGame::AppliedMapPos;
 LHLinkedList<Living*> Chess::Pions[2];
 Living*               Chess::SelectedPion = NULL;
@@ -541,6 +549,301 @@ void PuzzleGame::FullDelete(bool32_t delete_now)
 	ToBeDeleted(delete_now);
 }
 
+void RecreateTotem(PuzzleTotem*& totem)
+{
+	MapCoords pos = totem->Pos;
+	pos.SetAltitude(0.0f);
+	PuzzleTotem* newTotem = PuzzleTotem::Create(pos, totem->GetInfo(), NULL, 0.0f, PuzzleGame::TotemScale, 1.0f, false);
+	newTotem->MaxHeight = totem->MaxHeight;
+	newTotem->ActualHeight = totem->ActualHeight;
+	totem = newTotem;
+	newTotem->Flags |= GAME_THING_WITH_POS_FLAG_IMMOVABLE;
+	newTotem->SetControlledByScript(true);
+}
+
+MapCoords PuzzleGame::GetPosForObject(int x, int y)
+{
+	MapCoords pos = Pos;
+	pos.x += ScaledCos * x + ScaledSin * y;
+	pos.z += ScaledCos * y - ScaledSin * x;
+	return pos;
+}
+
+int PuzzleGame::GetGridSize()
+{
+	switch (GameType)
+	{
+	case SCRIPT_PUZZLE_GAME_TYPE_THESIUS1:
+	case SCRIPT_PUZZLE_GAME_TYPE_TILT1:
+	case SCRIPT_PUZZLE_GAME_TYPE_LIONSHEEP:
+		return PUZZLE_SMALL_GRID_SIZE;
+	case SCRIPT_PUZZLE_GAME_TYPE_THESIUS2:
+	case SCRIPT_PUZZLE_GAME_TYPE_TILT2:
+		return PUZZLE_LARGE_GRID_SIZE;
+	}
+	return 0;
+}
+
+uint32_t PuzzleGame::GetPuzzleGameStatus()
+{
+	if (!IsComplete())
+	{
+		return GameBegun ? SCRIPT_PUZZLE_GAME_STATUS_GAME_IN_PROGRESS : SCRIPT_PUZZLE_GAME_STATUS_GAME_NOT_YET_BEGUN;
+	}
+	switch (GameType)
+	{
+	case SCRIPT_PUZZLE_GAME_TYPE_IMMERSION:
+		return ImmersionStatus;
+	case SCRIPT_PUZZLE_GAME_TYPE_LIONSHEEP:
+		if (Way == PUZZLE_WAY_EVIL)
+		{
+			return SCRIPT_PUZZLE_GAME_STATUS_WON_EVILWAY;
+		}
+		if (Way == PUZZLE_WAY_GOOD)
+		{
+			return SCRIPT_PUZZLE_GAME_STATUS_WON_GOODWAY;
+		}
+		break;
+	}
+	return SCRIPT_PUZZLE_GAME_STATUS_WON;
+}
+
+IMMERSION_EFFECT_TYPE PuzzleMobileObject::GetImmersionTexture()
+{
+	static uint32_t gainAndFrequency[PUZZLE_IMMERSION_TEXTURE_COUNT][2] = {
+		{742, 5000}, //
+		{65, 9000},  //
+		{50, 6000},  //
+		{50, 10000}, //
+		{13, 5000},  //
+		{340, 5000}, //
+		{17, 8000},  //
+		{18, 8000},  //
+		{13, 10000}, //
+		{20, 5000},  //
+		{20, 5000},  //
+		{20, 5000},  //
+		{20, 5000},  //
+		{20, 5000},  //
+		{20, 5000},  //
+		{20, 5000},  //
+		{20, 5000},  //
+		{20, 5000},  //
+	};
+	if (ImmersionTexture < PUZZLE_IMMERSION_TEXTURE_COUNT)
+	{
+		GGame::g_game->MyInterface()->SetImmersionGainAndFrequency(IMMERSION_EFFECT_TYPE_MUSHROOM_CHALLENGE,
+		                                                           gainAndFrequency[ImmersionTexture][0],
+		                                                           gainAndFrequency[ImmersionTexture][1]);
+		return IMMERSION_EFFECT_TYPE_MUSHROOM_CHALLENGE;
+	}
+	return IMMERSION_EFFECT_TYPE_NONE;
+}
+
+void PuzzleGame::TogglePt(int x, int z)
+{
+	if (x > -1 && x < PUZZLE_TREE_GRID_SIZE && z > -1 && z < PUZZLE_TREE_GRID_SIZE)
+	{
+		TreeStates[x][z]++;
+		if (Trees[x][z] != NULL)
+		{
+			GoolooGooloo(Trees[x][z]);
+			Trees[x][z]->ToBeDeleted(false);
+		}
+		Trees[x][z] = CreateTreeForPos(x, z);
+		Trees[x][z]->SetControlledByScript(true);
+	}
+}
+
+int PuzzleGame::GetTreeInfoForState(int state)
+{
+	switch (state % ((GameType != SCRIPT_PUZZLE_GAME_TYPE_TREE_1) + 2))
+	{
+	case 0:
+		return TREE_INFO_CONIFER;
+	case 1:
+		return TREE_INFO_OAK;
+	case 2:
+		return TREE_INFO_BIRCH;
+	}
+	return TREE_INFO_BEECH;
+}
+
+float PuzzleGame::GetTreeTargetScaleForState(int state)
+{
+	switch (state % ((GameType != SCRIPT_PUZZLE_GAME_TYPE_TREE_1) + 2))
+	{
+	case 0:
+		return 1.0f;
+	case 1:
+		return 1.0f;
+	case 2:
+		return 1.0f;
+	}
+	return 0.0f;
+}
+
+Tree* PuzzleGame::CreateTreeForPos(int x, int z)
+{
+	MapCoords        pos = GetPosForObject(x, z);
+	const GTreeInfo* info = &GTreeInfo::Infos[GetTreeInfoForState(TreeStates[x][z])];
+	return Tree::Create(pos, info, NULL, GetTreeTargetScaleForState(TreeStates[x][z]), 0.0f, 0.1f);
+}
+
+void PuzzleGame::ChangePt(int x, int z)
+{
+	TogglePt(x + 1, z);
+	TogglePt(x - 1, z);
+	TogglePt(x, z + 1);
+	TogglePt(x, z - 1);
+	TogglePt(x, z);
+}
+
+void PuzzleGame::InitTrees()
+{
+	int i;
+	int j;
+
+	for (i = 0; i < PUZZLE_TREE_GRID_SIZE; i++)
+	{
+		for (j = 0; j < PUZZLE_TREE_GRID_SIZE; j++)
+		{
+			TreeStates[i][j] = 0;
+		}
+	}
+	for (i = 0; i < PUZZLE_TREE_GRID_SIZE; i++)
+	{
+		for (j = 0; j < PUZZLE_TREE_GRID_SIZE; j++)
+		{
+			Trees[i][j] = CreateTreeForPos(i, j);
+			Trees[i][j]->SetControlledByScript(true);
+		}
+	}
+	for (i = 0; i < PUZZLE_TREE_SHUFFLE_COUNT; i++)
+	{
+		ChangePt(GAME_RAND(1675, PUZZLE_TREE_GRID_SIZE), GAME_RAND(1675, PUZZLE_TREE_GRID_SIZE));
+	}
+	SideLanterns[0] =
+		GStreetLantern::Create(GetPosForObject(-1, -1), &GMobileStaticInfo::Infos[MOBILE_STATIC_INFO_STREET_LANTERN]);
+	SideLanterns[1] = GStreetLantern::Create(GetPosForObject(-1, PUZZLE_TREE_GRID_SIZE),
+	                                         &GMobileStaticInfo::Infos[MOBILE_STATIC_INFO_STREET_LANTERN]);
+	SideLanterns[2] = GStreetLantern::Create(GetPosForObject(PUZZLE_TREE_GRID_SIZE, -1),
+	                                         &GMobileStaticInfo::Infos[MOBILE_STATIC_INFO_STREET_LANTERN]);
+	SideLanterns[3] = GStreetLantern::Create(GetPosForObject(PUZZLE_TREE_GRID_SIZE, PUZZLE_TREE_GRID_SIZE),
+	                                         &GMobileStaticInfo::Infos[MOBILE_STATIC_INFO_STREET_LANTERN]);
+	Flock* flock =
+		NEW(1688) Flock(GetPosForObject(1, 1), (const GFlockInfo*)&GContainerInfo::Definitions[CONTAINER_INFO_FLOCK],
+	                    GGame::g_game->GetNeutralPlayer(), FLOCK_MAGIC);
+	flock->DomainRadius = PUZZLE_TREE_FLOCK_DOMAIN_RADIUS;
+	flock->FlockDistance = PUZZLE_TREE_FLOCK_DISTANCE;
+	for (i = 0; i < PUZZLE_TREE_GRID_SIZE; i++)
+	{
+		for (j = 0; j < PUZZLE_TREE_GRID_SIZE; j++)
+		{
+			Mists[i][j] = Mist::Create(GetPosForObject(i, j), 1.0f, 59, 139, 101, 20, 4.0f);
+			Animals[i][j] = Animal::CreateFromType(GetPosForObject(1, 1), &GAnimalInfo::Infos[ANIMAL_INFO_BAT], NULL,
+			                                       flock, PUZZLE_TREE_ANIMAL_AGE);
+			Animals[i][j]->SetTopState(ANIMAL_STATE_DECIDE_WHAT_TO_DO);
+		}
+	}
+}
+
+MobileStatic* PuzzleGame::CreateFenceForPos(int x, int z, bool32_t vertical)
+{
+	MobileStatic* fence;
+	if (vertical)
+	{
+		fence = MobileStatic::Create(GetPosForObject(x * 2, z * 2 + 1),
+		                             &GMobileStaticInfo::Infos[MOBILE_STATIC_INFO_CELT_FENCE_SHORT], NULL, NULL, 0.0f,
+		                             YAngle * PI_F / 512.0 + HALF_PI_F, 0.0f, Scale);
+	}
+	else
+	{
+		fence = MobileStatic::Create(GetPosForObject(x * 2 + 1, z * 2),
+		                             &GMobileStaticInfo::Infos[MOBILE_STATIC_INFO_CELT_FENCE_SHORT], NULL, NULL, 0.0f,
+		                             YAngle * PI_F / 512.0, 0.0f, Scale);
+	}
+	fence->SetIndestructable(true);
+	return fence;
+}
+
+void PuzzleGame::InitLionSheep()
+{
+	int i;
+	int j;
+
+	ScaledSin /= PUZZLE_LION_SHEEP_SCALE_DIVISOR;
+	ScaledCos /= PUZZLE_LION_SHEEP_SCALE_DIVISOR;
+	for (i = 0; i < GetGridSize() + 1; i++)
+	{
+		for (j = 0; j < GetGridSize() + 1; j++)
+		{
+			if (j != GetGridSize())
+			{
+				VerticalFences[i][j] = CreateFenceForPos(i, j, true);
+			}
+			if (i != GetGridSize())
+			{
+				HorizontalFences[i][j] = CreateFenceForPos(i, j, false);
+			}
+		}
+	}
+	for (i = 0; i < GetGridSize(); i++)
+	{
+		SheepArmyPosition[i] = 0;
+		LionArmyPosition[i] = 0;
+	}
+	for (i = 0; i < GetGridSize(); i++)
+	{
+		CreateLion(i);
+		CreateSheep(i);
+	}
+}
+
+MapCoords PuzzleGame::GetLionArmyPosition(int index)
+{
+	return GetPosForObject(index * 2 + 1, LionArmyPosition[index] * 2 + 1);
+}
+
+MapCoords PuzzleGame::GetSheepArmyPosition(int index)
+{
+	return GetPosForObject(index * 2 + 1, (GetGridSize() - SheepArmyPosition[index]) * 2 - 1);
+}
+
+void PuzzleGame::CreateSheep(int index)
+{
+	if (Sheep[index] != NULL && Sheep[index]->IsAvailable())
+	{
+		GoolooGooloo(Sheep[index]);
+		Sheep[index]->ToBeDeleted(false);
+	}
+	PuzzleSheep* sheep = NEW(2912) PuzzleSheep(
+		GetSheepArmyPosition(index), &GAnimalInfo::GetInfo()[ANIMAL_INFO_PUZZLE_SHEEP], PUZZLE_LION_SHEEP_AGE);
+	if (sheep != NULL)
+	{
+		sheep->CallVirtualFunctionsForCreation(GetSheepArmyPosition(index));
+	}
+	sheep->SetIndestructable(true);
+	Sheep[index] = sheep;
+}
+
+void PuzzleGame::CreateLion(int index)
+{
+	if (Lions[index] != NULL && Lions[index]->IsAvailable())
+	{
+		GoolooGooloo(Lions[index]);
+		Lions[index]->ToBeDeleted(false);
+	}
+	PuzzleLion* lion = NEW(2928)
+		PuzzleLion(GetLionArmyPosition(index), &GAnimalInfo::GetInfo()[ANIMAL_INFO_PUZZLE_WOLF], PUZZLE_LION_SHEEP_AGE);
+	if (lion != NULL)
+	{
+		lion->CallVirtualFunctionsForCreation(GetLionArmyPosition(index));
+	}
+	lion->SetIndestructable(true);
+	Lions[index] = lion;
+}
+
 bool32_t PuzzleVillager::DecideWhatToDo()
 {
 	return true;
@@ -753,7 +1056,7 @@ bool32_t PuzzleMobileObject::Load(GameOSFile& file)
 {
 	if (MobileObject::Load(file))
 	{
-		file.ReadIt(field_0x68);
+		file.ReadIt(ImmersionTexture);
 		return true;
 	}
 	return false;
@@ -763,7 +1066,7 @@ bool32_t PuzzleMobileObject::Save(GameOSFile& file)
 {
 	if (MobileObject::Save(file))
 	{
-		file.WriteIt(field_0x68);
+		file.WriteIt(ImmersionTexture);
 		return true;
 	}
 	return false;
@@ -1059,6 +1362,86 @@ bool32_t PuzzleTotem::NetworkUnfriendlyEndLockedSelect()
 		return true;
 	}
 	GGame::g_game->SetPacket(PACKET_TYPE_MOVE_TOTEM, GetIndexOffset(), InteractPos);
+	return true;
+}
+
+void PuzzleGame::InitTotem()
+{
+	int i;
+
+	for (i = 0; i < PUZZLE_TOTEM_COUNT; i++)
+	{
+		TotemHeights[i] = PUZZLE_TOTEM_GOAL_HEIGHT;
+	}
+	TotemHeights[0] = 0;
+	TotemHeights[1] = 0;
+	TotemHeights[2] = 0;
+	TotemHeights[3] = 0;
+	TotemHeights[4] = 0;
+	TotemHeights[5] = 0;
+	if (GameType == SCRIPT_PUZZLE_GAME_TYPE_TOTEM_1 || GameType == SCRIPT_PUZZLE_GAME_TYPE_TOTEM_2)
+	{
+		for (i = 0; i < PUZZLE_TOTEM_COUNT; i++)
+		{
+			Totems[i] = PuzzleTotem::Create(GetPosForObject(i, 0), &GAbodeInfo::GetInfo()[ABODE_INFO_JAPANESE_TOTEM],
+			                                NULL, 0.0f, TotemScale, 1.0f, false);
+			Totems[i]->MaxHeight = PUZZLE_TOTEM_GOAL_HEIGHT;
+			Totems[i]->ActualHeight = TotemHeights[i];
+			Totems[i]->Flags |= GAME_THING_WITH_POS_FLAG_IMMOVABLE;
+		}
+	}
+	else
+	{
+		for (i = 0; i < PUZZLE_TOTEM_COUNT; i++)
+		{
+			MapCoords pos = Pos;
+			pos.x += (int)(LHSinTable[i * 0x400 / ARRAY_SIZE(Totems)] * Scale * 2);
+			pos.z += (int)(LHSinTable[i * 0x400 / ARRAY_SIZE(Totems) + LH_SIN_TABLE_COSINE_OFFSET] * Scale * 2);
+			Totems[i] = PuzzleTotem::Create(pos, &GAbodeInfo::GetInfo()[ABODE_INFO_JAPANESE_TOTEM], NULL, 0.0f,
+			                                TotemScale, 1.0f, false);
+			Totems[i]->MaxHeight = PUZZLE_TOTEM_GOAL_HEIGHT;
+			Totems[i]->ActualHeight = TotemHeights[i];
+			Totems[i]->Flags |= GAME_THING_WITH_POS_FLAG_IMMOVABLE;
+			LHPoint delta = pos.GetLHPoint() - GetPosForObject(0, 0).GetLHPoint();
+			Totems[i]->SetYAngle((float)atan2(delta.z, delta.x) - HALF_PI_F);
+		}
+	}
+}
+
+bool32_t PuzzleTotem::NetworkUnfriendlyLockedSelect(ControlHandUpdateInfo* info)
+{
+	if (MaxHeight == -1)
+	{
+		ActualHeight = -1;
+		return true;
+	}
+	if (Flags & GAME_THING_WITH_POS_FLAG_INTERACTING)
+	{
+		static float heightChangeScale = 1.5f;
+		InteractHeightOffset += info->HeightChange / heightChangeScale;
+		float range = GetTotemRange();
+		if (InteractHeightOffset < -range)
+		{
+			InteractHeightOffset = -range;
+		}
+		else if (InteractHeightOffset > 0.0f)
+		{
+			InteractHeightOffset = 0.0f;
+		}
+		float   maxHeight = MaxHeight;
+		int32_t height = (int32_t)((range - (float)fabs(InteractHeightOffset)) / range * maxHeight);
+		if (height > MaxHeight)
+		{
+			height = MaxHeight;
+		}
+		float altitude = range * -(1.0f - height / maxHeight);
+		InteractPos.altitude = InteractBasePos.Altitude() + altitude;
+		if (LastInteractAltitude != altitude)
+		{
+			LastInteractAltitude = altitude;
+			GGame::g_game->SetPacket(PACKET_TYPE_MOVE_TOTEM, GetIndexOffset(), InteractPos);
+		}
+	}
 	return true;
 }
 
