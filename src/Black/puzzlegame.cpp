@@ -17,6 +17,8 @@
 #include "Mist.h"
 #include "MobileStaticInfo.h" /* For class GMobileStaticInfo */
 #include "ParticleContainer.h"
+#include "PhysicsObject.h" /* For class PhysicsObject */
+#include "PotInfo.h"       /* For class GPotInfo */
 #include "Rand.h"
 #include "Script.h"
 #include "StreetLantern.h"
@@ -24,6 +26,12 @@
 #include "TreeInfo.h"
 #include <Lionhead/LH3DLib/development/LH3DMath.h> /* For LHSinTable */
 #include <Lionhead/LH3DLib/development/LH3DMesh.h> /* For struct LH3DMesh */
+#include <Lionhead/LHLib/ver5.0/LHRand.h>          /* For LHRand */
+
+// BW1W120 006d7190 BW1M119 01135070
+static int roundNice(float value);
+// BW1W120 006dc0d0 BW1M119 inlined
+static int CountBits(int value);
 
 float                 PuzzleGame::TotemScale = 1.0f;
 LH3DMapCoords         PuzzleGame::AppliedMapPos;
@@ -32,6 +40,7 @@ Living*               Chess::SelectedPion = NULL;
 PuzzleGame*           Chess::Game = NULL;
 GParticleContainer*   Chess::SelectedVisual = NULL;
 bool32_t              Chess::Active = false;
+int                   PuzzleGame::field_0xd4ef14 = 0;
 
 PuzzleGame::PuzzleGame(const MapCoords& coords, SCRIPT_PUZZLE_GAME_TYPE type, uint16_t y_angle, float scale)
 	: GameThingWithPos(coords)
@@ -584,6 +593,49 @@ int PuzzleGame::GetGridSize()
 	return 0;
 }
 
+static int roundNice(float value)
+{
+	if (value >= 0.0f)
+	{
+		return (int)(value + 0.5);
+	}
+	return -roundNice(-value);
+}
+
+void PuzzleGame::InitImmersionOther()
+{
+	int i;
+	int remaining;
+
+	for (i = 0; i < PUZZLE_IMMERSION2_ITEM_COUNT; i++)
+	{
+		Immersion2Values[i] = i + PUZZLE_IMMERSION2_ITEM_COUNT;
+	}
+	for (i = 0, remaining = PUZZLE_IMMERSION2_ITEM_COUNT; remaining > 1; i++, remaining--)
+	{
+		int* other = &Immersion2Values[i + GAME_RAND(2948, remaining)];
+		int  value = Immersion2Values[i];
+		Immersion2Values[i] = *other;
+		*other = value;
+	}
+	for (i = 0; i < PUZZLE_IMMERSION2_ITEM_COUNT; i++)
+	{
+		CreateGrainForPos(i);
+	}
+}
+
+PuzzleGrain::PuzzleGrain(const MapCoords& coords, const GPotInfo* info, uint32_t resource, MultiMapFixed* parent,
+                         Town* town, bool32_t create_reaction, float y_angle, float scale)
+	: PileFood(coords, info, resource, parent, town, create_reaction, y_angle, scale)
+{
+	ResourceType = RESOURCE_TYPE_NONE;
+}
+
+MapCoords PuzzleGame::GetGrainPos(int index)
+{
+	return GetPosForObject((index % PUZZLE_GRAIN_ROW_SIZE) * 2, (index / PUZZLE_GRAIN_ROW_SIZE) * 2);
+}
+
 uint32_t PuzzleGame::GetPuzzleGameStatus()
 {
 	if (!IsComplete())
@@ -606,6 +658,241 @@ uint32_t PuzzleGame::GetPuzzleGameStatus()
 		break;
 	}
 	return SCRIPT_PUZZLE_GAME_STATUS_WON;
+}
+
+static int CountBits(int value)
+{
+	int count = 0;
+	while (value != 0)
+	{
+		value >>= 1;
+		count++;
+	}
+	return count;
+}
+
+bool32_t PuzzleGrain::IsCompatibleWith(int value)
+{
+	if (CountBits(value) != CountBits(Value))
+	{
+		return false;
+	}
+	return ((value ^ Value) & ~1) == 0;
+}
+
+void PuzzleGame::CreateGrainForPos(int index)
+{
+	if (Immersion2Slots[index] != NULL)
+	{
+		GoolooGooloo(Immersion2Slots[index]);
+		Immersion2Slots[index]->ToBeDeleted(false);
+	}
+	PuzzleGrain* grain = NEW(3067) PuzzleGrain(GetGrainPos(index), &GPotInfo::GetInfo()[POT_INFO_HAND_FOOD],
+	                                           PUZZLE_GRAIN_RESOURCE, NULL, NULL, false, 0.0f, 1.0f);
+	if (grain != NULL)
+	{
+		grain->CallVirtualFunctionsForCreation(GetGrainPos(index));
+		grain->Value = Immersion2Values[index];
+	}
+	Immersion2Slots[index] = grain;
+}
+
+void PuzzleGame::CreateAltar()
+{
+	Altar = MobileObject::Create(Pos, &GMobileObjectInfo::GetInfo()[MOBILE_OBJECT_CAULDRON], NULL,
+	                             YAngle * (PI_F / 512), Scale);
+	Altar->Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
+	Altar->Flags |= GAME_THING_WITH_POS_FLAG_IMMOVABLE;
+}
+
+void PuzzleGame::InitImmersion()
+{
+	int i;
+
+	ScaledSin /= 2;
+	ScaledCos /= 2;
+	ImmersionStatus = SCRIPT_PUZZLE_GAME_STATUS_GAME_IN_PROGRESS;
+	for (i = 0; i < PUZZLE_IMMERSION_SLOT_COUNT; i++)
+	{
+		Immersion2Values[i] = 0;
+	}
+	CreateAltar();
+	for (i = 0; i < PUZZLE_IMMERSION_SLOT_COUNT; i++)
+	{
+		CreateImmersionMushroomRing(i);
+	}
+}
+
+void PuzzleGame::CreateImmersionMushroomRing(int index)
+{
+	static float sizeVariation = 0.4f;
+
+	unsigned long seed = index * PUZZLE_IMMERSION_SEED_MULTIPLIER;
+	float scale = sizeVariation -
+	              LHRand(sizeVariation * 2 * PUZZLE_IMMERSION_RAND_RANGE, seed) * (1.0f / PUZZLE_IMMERSION_RAND_RANGE);
+	float yAngle = LHRand(PUZZLE_IMMERSION_ANGLE_RANGE, seed) * (1.0f / PUZZLE_IMMERSION_RAND_RANGE);
+	scale += Scale;
+	if (ImmersionSlots[index] != NULL)
+	{
+		GoolooGooloo(ImmersionSlots[index]);
+		ImmersionSlots[index]->ToBeDeleted(false);
+	}
+	PuzzleMobileObject* mushroom = NEW(3167)
+		PuzzleMobileObject(GetImmersionMushroomPos(index),
+	                       &GMobileObjectInfo::GetInfo()[MOBILE_OBJECT_INFO_MAGIC_MUSHROOM], NULL, yAngle, scale);
+	if (mushroom != NULL)
+	{
+		mushroom->CallVirtualFunctionsForCreation(GetImmersionMushroomPos(index));
+		mushroom->ImmersionTexture = index;
+	}
+	ImmersionSlots[index] = mushroom;
+}
+
+static const float ImmersionRingDistance = 0.8f;
+
+MapCoords PuzzleGame::GetImmersionMushroomPos(int index)
+{
+	static int   positionVariation = 2500;
+	static float distanceVariation = 0.1f;
+	static float distanceOffset = 0.05f;
+
+	MapCoords     pos = Pos;
+	unsigned long seed = index * PUZZLE_IMMERSION_SEED_MULTIPLIER;
+	int           jitter = positionVariation - LHRand(positionVariation * 2, seed);
+	float         distance =
+		distanceOffset -
+		LHRand(distanceVariation * PUZZLE_IMMERSION_RAND_RANGE, seed) * (1.0f / PUZZLE_IMMERSION_RAND_RANGE) +
+		ImmersionRingDistance;
+	uint32_t angle = (uint32_t)(index * GAME_ANGLE_FULL_TURN) / PUZZLE_IMMERSION_SLOT_COUNT;
+	pos.x += (int)((LHSinTable[angle] * distance) * Scale + jitter);
+	pos.z += (int)((LHSinTable[angle + LH_SIN_TABLE_COSINE_OFFSET] * distance) * Scale + jitter);
+	return pos;
+}
+
+void PuzzleGame::ProcessImmersion()
+{
+	int i;
+
+	for (i = 0; i < PUZZLE_IMMERSION_SLOT_COUNT; i++)
+	{
+		if (ImmersionSlots[i] != NULL && !ImmersionSlots[i]->IsAvailable())
+		{
+			CreateImmersionMushroomRing(i);
+		}
+	}
+	if (Altar != NULL && (!Altar->IsAvailable() || Altar->Pos != Pos))
+	{
+		if (Altar->IsAvailable())
+		{
+			GoolooGooloo(Altar);
+			Altar->ToBeDeleted(false);
+		}
+		CreateAltar();
+	}
+	for (i = 0; i < PUZZLE_IMMERSION_SLOT_COUNT; i++)
+	{
+		if (ImmersionSlots[i] == NULL ||
+		    (ImmersionSlots[i]->Flags & GAME_THING_WITH_POS_FLAG_UNAVAILABLE_FOR_STATE_CHANGE))
+		{
+			continue;
+		}
+		if (ImmersionSlots[i]->Pos != GetImmersionMushroomPos(i))
+		{
+			float dx = (int)(ImmersionSlots[i]->Pos.x - Pos.x);
+			float dz = (int)(ImmersionSlots[i]->Pos.z - Pos.z);
+			int   x = roundNice((ScaledCos * dx - ScaledSin * dz) /
+			                    (Scale * Scale * LH_SIN_TABLE_ONE * LH_SIN_TABLE_ONE / 4));
+			int   z = roundNice((ScaledSin * dx + ScaledCos * dz) /
+			                    (Scale * Scale * LH_SIN_TABLE_ONE * LH_SIN_TABLE_ONE / 4));
+			GameBegun = true;
+			if (x == 0 && z == 0)
+			{
+				if (ImmersionSlots[i]->ImmersionTexture != PUZZLE_IMMERSION_WINNING_MUSHROOM)
+				{
+					ImmersionStatus = SCRIPT_PUZZLE_GAME_STATUS_LOST;
+				}
+				else
+				{
+					ImmersionStatus = SCRIPT_PUZZLE_GAME_STATUS_WON;
+				}
+				if (ImmersionSlots[i]->InPhysics)
+				{
+					PhysicsObject::RemoveObject(ImmersionSlots[i], true, true);
+				}
+				GoolooGooloo(ImmersionSlots[i]);
+				ImmersionSlots[i]->ToBeDeleted(false);
+				ImmersionSlots[i] = NULL;
+			}
+			if (ImmersionSlots[i] != NULL)
+			{
+				CreateImmersionMushroomRing(i);
+			}
+		}
+	}
+}
+
+void PuzzleGame::ProcessImmersion2()
+{
+	int i;
+
+	for (i = 0; i < PUZZLE_IMMERSION2_SLOT_COUNT; i++)
+	{
+		if (Immersion2Slots[i] != NULL && !Immersion2Slots[i]->IsAvailable())
+		{
+			CreateGrainForPos(i);
+		}
+	}
+	if (Altar != NULL &&
+	    (!Altar->IsAvailable() || Altar->Pos != GetPosForObject(PUZZLE_IMMERSION2_ALTAR_X, PUZZLE_IMMERSION2_ALTAR_Y)))
+	{
+		if (Altar->IsAvailable())
+		{
+			GoolooGooloo(Altar);
+			Altar->ToBeDeleted(false);
+		}
+		CreateAltar();
+	}
+	for (i = 0; i < PUZZLE_IMMERSION2_SLOT_COUNT; i++)
+	{
+		if (Immersion2Slots[i] == NULL ||
+		    (Immersion2Slots[i]->Flags & GAME_THING_WITH_POS_FLAG_UNAVAILABLE_FOR_STATE_CHANGE))
+		{
+			continue;
+		}
+		if (Immersion2Slots[i]->Pos != GetGrainPos(i))
+		{
+			float dx = (int)(Immersion2Slots[i]->Pos.x - Pos.x);
+			float dz = (int)(Immersion2Slots[i]->Pos.z - Pos.z);
+			int   x = roundNice((ScaledCos * dx - ScaledSin * dz) /
+			                    (Scale * Scale * LH_SIN_TABLE_ONE * LH_SIN_TABLE_ONE / 4));
+			int   z = roundNice((ScaledSin * dx + ScaledCos * dz) /
+			                    (Scale * Scale * LH_SIN_TABLE_ONE * LH_SIN_TABLE_ONE / 4));
+			GameBegun = true;
+			for (int j = 0; j < PUZZLE_IMMERSION2_ITEM_COUNT; j++)
+			{
+				if (Immersion2Slots[j] != NULL && (j % PUZZLE_GRAIN_ROW_SIZE) * 2 == x &&
+				    (j / PUZZLE_GRAIN_ROW_SIZE) * 2 == z && j != i)
+				{
+					if (Immersion2Slots[j]->IsCompatibleWith(Immersion2Slots[i]->Value))
+					{
+						GoolooGooloo(Immersion2Slots[i]);
+						Immersion2Slots[i]->ToBeDeleted(false);
+						Immersion2Slots[i] = NULL;
+						Immersion2Slots[j]->Value >>= 1;
+					}
+					else
+					{
+						InitImmersionOther();
+					}
+					break;
+				}
+			}
+			if (Immersion2Slots[i] != NULL)
+			{
+				CreateGrainForPos(i);
+			}
+		}
+	}
 }
 
 IMMERSION_EFFECT_TYPE PuzzleMobileObject::GetImmersionTexture()
@@ -1036,7 +1323,7 @@ bool32_t PuzzleGrain::Load(GameOSFile& file)
 {
 	if (PileFood::Load(file))
 	{
-		file.ReadIt(field_0xbc);
+		file.ReadIt(Value);
 		return true;
 	}
 	return false;
@@ -1046,7 +1333,7 @@ bool32_t PuzzleGrain::Save(GameOSFile& file)
 {
 	if (PileFood::Save(file))
 	{
-		file.WriteIt(field_0xbc);
+		file.WriteIt(Value);
 		return true;
 	}
 	return false;
@@ -1408,6 +1695,28 @@ void PuzzleGame::InitTotem()
 	}
 }
 
+static const int TotemLinkTable1[PUZZLE_TOTEM_COUNT][PUZZLE_TOTEM_COUNT] = {
+	{0, 4, 0, 0, 0, 2}, {0, 0, 0, 0, 0, 0}, {1, 1, 0, 2, 0, 0},
+	{0, 0, 1, 0, 0, 0}, {0, 0, 0, 0, 0, 1}, {0, 3, 0, 1, 0, 0},
+};
+static const int TotemLinkTable2[PUZZLE_TOTEM_COUNT][PUZZLE_TOTEM_COUNT] = {
+	{1, 0, 0, 0, 0, 3}, {1, 1, 1, 1, 0, 0}, {1, 1, 0, 0, 0, 0},
+	{1, 1, 1, 0, 1, 0}, {1, 1, 1, 0, 0, 0}, {2, 0, 0, 0, 0, 1},
+};
+
+const int (*PuzzleGame::GetTotemLinkTable()) [PUZZLE_TOTEM_COUNT] {
+	switch (GameType)
+	{
+	case SCRIPT_PUZZLE_GAME_TYPE_TOTEM_1:
+	case SCRIPT_PUZZLE_GAME_TYPE_TOTEM_3:
+		return TotemLinkTable1;
+	case SCRIPT_PUZZLE_GAME_TYPE_TOTEM_2:
+	case SCRIPT_PUZZLE_GAME_TYPE_TOTEM_4:
+		return TotemLinkTable2;
+	}
+	return TotemLinkTable1;
+}
+
 bool32_t PuzzleTotem::NetworkUnfriendlyLockedSelect(ControlHandUpdateInfo* info)
 {
 	if (MaxHeight == -1)
@@ -1470,6 +1779,352 @@ PuzzleTotem* PuzzleTotem::Create(const MapCoords& coords, const GAbodeInfo* info
 	{
 		totem->CallVirtualFunctionsForCreation(coords);
 		return totem;
+	}
+	return NULL;
+}
+
+static const char TheseusMaze1[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
+	"........",
+	"\xAF\xAF\xAF\xAF\xAF\xAF\xAC.",
+	"|\xAF\xAF\xAF\xAF\xAF|.",
+	"..\xAF\xAF\xAF\xAC|.",
+	".\xAF\xAF|.||.",
+	"||..|||.",
+	"||..\xAF\xAF|.",
+	".\xAF\xAF\xAF\xAF\xAF\xAF.",
+};
+static const char TheseusMaze2[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
+	"\xAF\xAF\xAF\xAF\xAF\xAF.\xAC",
+	"|\xAF\xAF\xAF\xAF|.|",
+	".\xAF..|\xAF.|",
+	"...|...|",
+	".||....|",
+	"|\xAC\xAF....|",
+	"|......|",
+	".\xAF\xAF....|",
+};
+static const char TiltMaze1[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
+	"........",          "\xAF\xAF\xAF\xAF\xAC\xAF\xAC.",
+	"|\xAF\xAC...\xAC.", "..\xAF.\xAC.|.",
+	"\xAF.\xAF..\xAC|.", "\xAF.|\xAF.\xAC|.",
+	"....\xAF.|.",       ".\xAC.|..\xAC.",
+};
+static const char TiltMaze2[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
+	"\xAF\xAF\xAF\xAC\xAF\xAF\xAC\xAC",
+	"..|.|..\xAC",
+	"|.|....|",
+	"\xAF...\xAF|\xAF|",
+	"\xAC.....\xAF|",
+	"...\xAC.\xAF.|",
+	".\xAF.||..|",
+	"..|..|\xAF|",
+};
+static const char ChessMaze[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
+	"\xAF\xAF\xAF\xAF\xAF\xAF\xAF\xAF",
+	"\xAF......|",
+	"\xAF......|",
+	"|......|",
+	"|......|",
+	"|......|",
+	".......|",
+	"........",
+};
+
+const char (*PuzzleGame::GetMaze()) [PUZZLE_FENCE_GRID_SIZE] {
+	switch (GameType)
+	{
+	case SCRIPT_PUZZLE_GAME_TYPE_THESIUS1:
+		return TheseusMaze1;
+	case SCRIPT_PUZZLE_GAME_TYPE_THESIUS2:
+		return TheseusMaze2;
+	case SCRIPT_PUZZLE_GAME_TYPE_CHESS:
+		return ChessMaze;
+	case SCRIPT_PUZZLE_GAME_TYPE_TILT1:
+		return TiltMaze1;
+	case SCRIPT_PUZZLE_GAME_TYPE_TILT2:
+		return TiltMaze2;
+	}
+	return TheseusMaze1;
+}
+
+int PuzzleGame::GetStartCellX()
+{
+	switch (GameType)
+	{
+	case SCRIPT_PUZZLE_GAME_TYPE_THESIUS1:
+		return 2;
+	case SCRIPT_PUZZLE_GAME_TYPE_THESIUS2:
+		return 2;
+	case SCRIPT_PUZZLE_GAME_TYPE_TILT1:
+		return 4;
+	case SCRIPT_PUZZLE_GAME_TYPE_TILT2:
+		return 0;
+	}
+	return 0;
+}
+
+int PuzzleGame::GetStartCellY()
+{
+	switch (GameType)
+	{
+	case SCRIPT_PUZZLE_GAME_TYPE_THESIUS1:
+		return 3;
+	case SCRIPT_PUZZLE_GAME_TYPE_THESIUS2:
+		return 7;
+	case SCRIPT_PUZZLE_GAME_TYPE_TILT1:
+		return 4;
+	case SCRIPT_PUZZLE_GAME_TYPE_TILT2:
+		return 4;
+	}
+	return 0;
+}
+
+int PuzzleGame::GetStartTiltCellX()
+{
+	switch (GameType)
+	{
+	case SCRIPT_PUZZLE_GAME_TYPE_THESIUS1:
+		return 2;
+	case SCRIPT_PUZZLE_GAME_TYPE_THESIUS2:
+		return 1;
+	case SCRIPT_PUZZLE_GAME_TYPE_TILT1:
+		return 1;
+	case SCRIPT_PUZZLE_GAME_TYPE_TILT2:
+		return 6;
+	}
+	return 0;
+}
+
+int PuzzleGame::GetStartTiltCellY()
+{
+	switch (GameType)
+	{
+	case SCRIPT_PUZZLE_GAME_TYPE_THESIUS1:
+		return 5;
+	case SCRIPT_PUZZLE_GAME_TYPE_THESIUS2:
+		return 6;
+	case SCRIPT_PUZZLE_GAME_TYPE_TILT1:
+		return 3;
+	case SCRIPT_PUZZLE_GAME_TYPE_TILT2:
+		return 4;
+	}
+	return 0;
+}
+
+bool32_t PuzzleGame::IsBlockInDirection(int x, int z, int direction)
+{
+	switch (direction)
+	{
+	case -1:
+		return false;
+	case 0:
+	case 1:
+		return IsBlockInDirectionSimple(x, z, direction);
+	case 2:
+		return IsBlockInDirectionSimple(x, z - 1, 0);
+	case 3:
+		return IsBlockInDirectionSimple(x - 1, z, 1);
+	}
+	return false;
+}
+
+bool32_t PuzzleGame::IsBlockInDirectionSimple(int x, int z, int direction)
+{
+	if (x >= PUZZLE_LARGE_GRID_SIZE || x < 0 || z >= PUZZLE_LARGE_GRID_SIZE || z < 0)
+	{
+		return true;
+	}
+	if (direction == 0)
+	{
+		return GetMaze()[PUZZLE_LARGE_GRID_SIZE - 1 - z][x] == PUZZLE_MAZE_FENCE_HORIZONTAL ||
+		       GetMaze()[PUZZLE_LARGE_GRID_SIZE - 1 - z][x] == PUZZLE_MAZE_FENCE_BOTH;
+	}
+	if (direction == 1)
+	{
+		return GetMaze()[PUZZLE_LARGE_GRID_SIZE - 1 - z][x] == PUZZLE_MAZE_FENCE_VERTICAL ||
+		       GetMaze()[PUZZLE_LARGE_GRID_SIZE - 1 - z][x] == PUZZLE_MAZE_FENCE_BOTH;
+	}
+	return true;
+}
+
+void PuzzleGame::InitTheseus()
+{
+	int i;
+	int j;
+
+	ScaledSin /= PUZZLE_LION_SHEEP_SCALE_DIVISOR;
+	ScaledCos /= PUZZLE_LION_SHEEP_SCALE_DIVISOR;
+	GoalWalkState = 0;
+	WalkState = 0;
+	for (i = 0; i < GetGridSize() + 1; i++)
+	{
+		for (j = 0; j < GetGridSize() + 1; j++)
+		{
+			if (j != GetGridSize() && IsBlockInDirectionSimple(i - 1, j, 1))
+			{
+				VerticalFences[i][j] = CreateFenceForPos(i, j, true);
+				VerticalFences[i][j]->Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
+			}
+			if (i != GetGridSize() && IsBlockInDirectionSimple(i, j - 1, 0))
+			{
+				HorizontalFences[i][j] = CreateFenceForPos(i, j, false);
+				HorizontalFences[i][j]->Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
+			}
+		}
+	}
+	CornerTrees[0] = Tree::Create(GetPosForObject(0, 0), &GTreeInfo::Infos[TREE_INFO_PALM], NULL, 1.0f, 0.0f, 1.0f);
+	CornerTrees[1] = Tree::Create(GetPosForObject(GetGridSize() * 2, GetGridSize() * 2),
+	                              &GTreeInfo::Infos[TREE_INFO_PALM], NULL, 1.0f, 0.0f, 1.0f);
+	CornerTrees[2] =
+		Tree::Create(GetPosForObject(GetGridSize() * 2, 0), &GTreeInfo::Infos[TREE_INFO_PALM], NULL, 1.0f, 0.0f, 1.0f);
+	CornerTrees[3] =
+		Tree::Create(GetPosForObject(0, GetGridSize() * 2), &GTreeInfo::Infos[TREE_INFO_PALM], NULL, 1.0f, 0.0f, 1.0f);
+	for (i = 0; i < 4; i++)
+	{
+		if (CornerTrees[i] != NULL)
+		{
+			CornerTrees[i]->SetControlledByScript(true);
+		}
+	}
+	int width = GetGridSize() * 2 + 2;
+	int height = GetGridSize() * 2 + 2;
+	SideLanterns[0] = GStreetLantern::Create(GetPosForObject(width / 2 - 2, 0),
+	                                         &GMobileStaticInfo::Infos[MOBILE_STATIC_INFO_STREET_LANTERN]);
+	SideLanterns[1] = GStreetLantern::Create(GetPosForObject(width - 2, height / 2 - 2),
+	                                         &GMobileStaticInfo::Infos[MOBILE_STATIC_INFO_STREET_LANTERN]);
+	SideLanterns[2] = GStreetLantern::Create(GetPosForObject(width / 2 - 2, height - 2),
+	                                         &GMobileStaticInfo::Infos[MOBILE_STATIC_INFO_STREET_LANTERN]);
+	SideLanterns[3] = GStreetLantern::Create(GetPosForObject(0, height / 2 - 2),
+	                                         &GMobileStaticInfo::Infos[MOBILE_STATIC_INFO_STREET_LANTERN]);
+	ResetToStartConfig();
+}
+
+void PuzzleGame::ResetToStartConfig()
+{
+	if (GameType == SCRIPT_PUZZLE_GAME_TYPE_TOTEM_1 || GameType == SCRIPT_PUZZLE_GAME_TYPE_TOTEM_2 ||
+	    GameType == SCRIPT_PUZZLE_GAME_TYPE_TOTEM_3 || GameType == SCRIPT_PUZZLE_GAME_TYPE_TOTEM_4)
+	{
+		InitTotem();
+		return;
+	}
+	if (TiltGoal != NULL && TiltGoal->IsAvailable())
+	{
+		GoolooGooloo(TiltGoal);
+		TiltGoal->ToBeDeleted(false);
+	}
+	if (Goal != NULL && Goal->IsAvailable())
+	{
+		GoolooGooloo(Goal);
+		Goal->ToBeDeleted(false);
+	}
+	if (Walker != NULL && Walker->IsAvailable())
+	{
+		GoolooGooloo(Walker);
+		Walker->ToBeDeleted(false);
+	}
+	Walker = NULL;
+	TiltGoal = NULL;
+	Goal = NULL;
+	CellX = GetStartCellX();
+	CellY = GetStartCellY();
+	TiltCellX = GetStartTiltCellX();
+	TiltCellY = GetStartTiltCellY();
+	if (GameType == SCRIPT_PUZZLE_GAME_TYPE_THESIUS1 || GameType == SCRIPT_PUZZLE_GAME_TYPE_THESIUS2)
+	{
+		Goal = NEW(2717) PuzzleVillager(GetPosForObject(CellX * 2 + 1, CellY * 2 + 1),
+		                                &GAnimalInfo::GetInfo()[ANIMAL_INFO_PUZZLE_VILLAGER], PUZZLE_THESEUS_AGE);
+	}
+	else
+	{
+		TiltGoal = NEW(2720) PuzzleSheep(GetPosForObject(CellX * 2 + 1, CellY * 2 + 1),
+		                                 &GAnimalInfo::GetInfo()[ANIMAL_INFO_PUZZLE_SHEEP], PUZZLE_THESEUS_AGE);
+	}
+	Walker = NEW(2722) PuzzleLion(GetPosForObject(TiltCellX * 2 + 1, TiltCellY * 2 + 1),
+	                              &GAnimalInfo::GetInfo()[ANIMAL_INFO_PUZZLE_WOLF], PUZZLE_THESEUS_AGE);
+	if (Goal != NULL)
+	{
+		Goal->CallVirtualFunctionsForCreation(GetPosForObject(TiltCellX * 2 + 1, TiltCellY * 2 + 1));
+		Goal->SetIndestructable(true);
+	}
+	if (Walker != NULL)
+	{
+		Walker->CallVirtualFunctionsForCreation(GetPosForObject(TiltCellX * 2 + 1, TiltCellY * 2 + 1));
+		Walker->SetIndestructable(true);
+	}
+	if (TiltGoal != NULL)
+	{
+		TiltGoal->CallVirtualFunctionsForCreation(GetPosForObject(CellX * 2 + 1, CellY * 2 + 1));
+		TiltGoal->SetIndestructable(true);
+	}
+	if (GameType == SCRIPT_PUZZLE_GAME_TYPE_THESIUS1 || GameType == SCRIPT_PUZZLE_GAME_TYPE_THESIUS2)
+	{
+		GParticleContainer::CreateSpotVisualWithSpecifiedDuration(Goal->Pos, SPOT_VISUAL_CREATURE_TARGET, 2.0f,
+		                                                          PUZZLE_THESEUS_SPOT_DURATION, NULL);
+	}
+	else
+	{
+		GParticleContainer::CreateSpotVisualWithSpecifiedDuration(TiltGoal->Pos, SPOT_VISUAL_CREATURE_TARGET, 2.0f,
+		                                                          PUZZLE_THESEUS_SPOT_DURATION, NULL);
+	}
+	GParticleContainer::CreateSpotVisualWithSpecifiedDuration(Walker->Pos, SPOT_VISUAL_CREATURE_TARGET, 2.0f,
+	                                                          PUZZLE_THESEUS_SPOT_DURATION, NULL);
+}
+
+void PuzzleGame::InitHanoi()
+{
+	int i;
+
+	ScaledSin *= 2;
+	ScaledCos *= 2;
+	for (i = 0; i < PUZZLE_HANOI_PEG_COUNT; i++)
+	{
+		Pegs[i] = HanoiBlock::Create(this, GetPosForObject(0, i),
+		                             &GMobileObjectInfo::GetInfo()[MOBILE_OBJECT_HANOI_PUZZLE_BASE], NULL, 0.0f, 1.0f);
+	}
+	MapCoords pos = GetPosForObject(0, 0);
+	float     baseHeight = Pegs[0]->GetHanoiHeight();
+	pos.altitude += baseHeight;
+	Blocks[0] = HanoiBlock::Create(this, pos, &GMobileObjectInfo::GetInfo()[MOBILE_OBJECT_HANOI_PUZZLE_PART1], NULL,
+	                               0.0f, 1.0f);
+	pos.altitude += Blocks[0]->GetHanoiHeight();
+	Blocks[1] = HanoiBlock::Create(this, pos, &GMobileObjectInfo::GetInfo()[MOBILE_OBJECT_HANOI_PUZZLE_PART2], NULL,
+	                               0.0f, 1.0f);
+	pos.altitude += Blocks[1]->GetHanoiHeight();
+	Blocks[2] = HanoiBlock::Create(this, pos, &GMobileObjectInfo::GetInfo()[MOBILE_OBJECT_HANOI_PUZZLE_PART3], NULL,
+	                               0.0f, 1.0f);
+	pos.altitude += Blocks[2]->GetHanoiHeight();
+	Blocks[3] = HanoiBlock::Create(this, pos, &GMobileObjectInfo::GetInfo()[MOBILE_OBJECT_HANOI_PUZZLE_PART4], NULL,
+	                               0.0f, 1.0f);
+	for (i = 0; i < PUZZLE_HANOI_BLOCK_COUNT; i++)
+	{
+		if (i != 0)
+		{
+			Blocks[i]->Game3dObject->SetShadowOnTexture(false);
+		}
+		else
+		{
+			Blocks[i]->Game3dObject->Flags2 |= LH3D_OBJECT_FLAGS2_HANOI_BASE_BLOCK;
+		}
+	}
+	Pegs[0]->BlockAbove = Blocks[0];
+	Blocks[0]->BlockAbove = Blocks[1];
+	Blocks[1]->BlockAbove = Blocks[2];
+	Blocks[2]->BlockAbove = Blocks[3];
+	Blocks[3]->BlockAbove = NULL;
+	Blocks[0]->BlockBelow = Pegs[0];
+	Blocks[1]->BlockBelow = Blocks[0];
+	Blocks[2]->BlockBelow = Blocks[1];
+	Blocks[3]->BlockBelow = Blocks[2];
+}
+
+HanoiBlock* HanoiBlock::Create(PuzzleGame* puzzle, const MapCoords& coords, const GMobileObjectInfo* info,
+                               Object* parent, float y_angle, float scale)
+{
+	HanoiBlock* block = NEW(2822) HanoiBlock(puzzle, coords, info, parent, y_angle, scale);
+	if (block != NULL)
+	{
+		block->CallVirtualFunctionsForCreation(coords);
+		return block;
 	}
 	return NULL;
 }

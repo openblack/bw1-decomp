@@ -59,6 +59,41 @@ public:
 
 	// BW1W120 inlined BW1M119 inlined
 	HanoiBlock() { SetIndestructable(true); }
+	// BW1W120 inlined BW1M119 inlined
+	HanoiBlock(PuzzleGame* puzzle, const MapCoords& coords, const GMobileObjectInfo* info, Object* parent, float y_angle,
+	           float scale)
+	    : MobileObject(coords, info, parent, y_angle, scale)
+	{
+		RestPos = coords;
+		BlockBelow = NULL;
+		BlockAbove = NULL;
+		Puzzle = puzzle;
+		SetIndestructable(true);
+		SetCannotBePhysics(GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_BASE);
+	}
+
+	// BW1W120 006db8a0 BW1M119 0112d230
+	static HanoiBlock* Create(PuzzleGame* puzzle, const MapCoords& coords, const GMobileObjectInfo* info,
+	                          Object* parent, float y_angle, float scale);
+
+	// BW1W120 inlined BW1M119 0112d6d0
+	float GetHanoiHeight()
+	{
+		switch (GetInfo()->MobileObjectType)
+		{
+		case MOBILE_OBJECT_HANOI_PUZZLE_BASE:
+			return 0.0f;
+		case MOBILE_OBJECT_HANOI_PUZZLE_PART1:
+			return 4.0f;
+		case MOBILE_OBJECT_HANOI_PUZZLE_PART2:
+			return 3.0f;
+		case MOBILE_OBJECT_HANOI_PUZZLE_PART3:
+			return 2.0f;
+		case MOBILE_OBJECT_HANOI_PUZZLE_PART4:
+			return 1.0f;
+		}
+		return 0.0f;
+	}
 };
 
 #endif /* BW1_DECOMP_HANOI_BLOCK_INCLUDED_H */
