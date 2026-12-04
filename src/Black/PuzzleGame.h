@@ -58,6 +58,7 @@
 #define PUZZLE_IMMERSION_RAND_RANGE       65535
 #define PUZZLE_IMMERSION_ANGLE_RANGE      205884
 #define PUZZLE_IMMERSION_WINNING_MUSHROOM 8
+#define PUZZLE_CHESS_SCALED_ONE           (0x10000 / PUZZLE_LION_SHEEP_SCALE_DIVISOR)
 #define PUZZLE_IMMERSION2_ALTAR_X         3
 #define PUZZLE_IMMERSION2_ALTAR_Y         -2
 #define PUZZLE_THESEUS_SPOT_DURATION      10
@@ -312,6 +313,8 @@ public:
 	void ProcessImmersion2();
 	// BW1W120 006dd7d0 BW1M119 01128ba0
 	void InitChess();
+	// BW1W120 006dcb90 BW1M119 0112a2b0
+	static bool32_t InterfaceClickForChess(const MapCoords& coords);
 	// BW1W120 006dcfd0 BW1M119 01128e80
 	void CreatePion(char team, long x, long z, char type);
 };
