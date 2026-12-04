@@ -60,9 +60,9 @@ public:
 	// BW1W120 inlined BW1M119 inlined
 	HanoiBlock() { SetIndestructable(true); }
 	// BW1W120 inlined BW1M119 inlined
-	HanoiBlock(PuzzleGame* puzzle, const MapCoords& coords, const GMobileObjectInfo* info, Object* parent, float y_angle,
-	           float scale)
-	    : MobileObject(coords, info, parent, y_angle, scale)
+	HanoiBlock(PuzzleGame* puzzle, const MapCoords& coords, const GMobileObjectInfo* info, Object* parent,
+	           float y_angle, float scale)
+		: MobileObject(coords, info, parent, y_angle, scale)
 	{
 		RestPos = coords;
 		BlockBelow = NULL;
@@ -76,6 +76,9 @@ public:
 	static HanoiBlock* Create(PuzzleGame* puzzle, const MapCoords& coords, const GMobileObjectInfo* info,
 	                          Object* parent, float y_angle, float scale);
 
+	// Inliner IL size: 26
+	// BW1W120 inlined BW1M119 inlined
+	void SetPuzzle(PuzzleGame* puzzle) { Puzzle = puzzle; }
 	// BW1W120 inlined BW1M119 0112d6d0
 	float GetHanoiHeight()
 	{
