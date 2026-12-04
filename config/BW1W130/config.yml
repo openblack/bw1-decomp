@@ -1293,11 +1293,26 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@GSingleMapFixedInfo@@2PAV1@A'
     addend: 0x410
+# CheckSquareFunction's row pointer starts at LandAvoid[z - 1], one row before the array.
+  - source: 0x0054E355
+    type: x86_abs32
+    target: '?LandAvoid@@3PAY0CAA@EA'
+    addend: -0x200
+# GWater::InitialiseCircles's loop ends one past GWater::g_circle, inside LH3DExtraDotLight::g_list.
+  - source: 0x0054ED6F
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE018
 # CMP EDX compares against PacketTimeHistory's one-past-end, not the next array.
   - source: 0x0055014E
     type: x86_abs32
     target: '?PacketTimeHistory@GGame@@2PAHA'
     addend: 0x28
+# water_drop_cb's loop ends one past GWater::g_circle, inside LH3DExtraDotLight::g_list.
+  - source: 0x00552253
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE00C
 # HelpDude::ApplyLipSync's switch jump table follows a cmp/fstp/ja sequence that dtk does not trace, so neither
 # the table nor the case block it alone reaches (0x005BCF33) gets relocations.
   - source: 0x005C0668

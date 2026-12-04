@@ -452,7 +452,7 @@ void __cdecl DrawAndClip(D3DPRIMITIVETYPE primitive_type, unsigned long fvf, Ver
 // BW1W120 006419f0 BW1M119 01370680
 void __cdecl stop_draw_sprite_to_screen();
 // BW1W120 0054c160 BW1M119 inlined
-void __cdecl RenderLoadingFrame(char* param_1);
+void __cdecl RenderLoadingFrame(char* text);
 // BW1W120 00841c20 BW1M119 010622b0 (LHCombined Release)
 void __cdecl BMan_Display();
 // BW1W120 008415a0 BW1M119 0103ca40 (LHCombined Release)

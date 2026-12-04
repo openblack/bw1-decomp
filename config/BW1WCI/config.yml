@@ -66,6 +66,8 @@ block_relocations:
   - source: 0x005257FF
 # SetupOnlineLandscapes::ControlCallback's map-list colour 0xff0000 reads as an address inside NewCols.
   - source: 0x0055DAA7
+# GGame::Init's RAND_SEED 0x88f89f is an immediate, not a pointer into the GameSpy SDK's code.
+  - source: 0x00563BA0
 # GatheringInterface: player colour 0xafefff and special user IDs 9999998..10000015 are immediates.
   - source: 0x00588C79
   - source: 0x00588C81
@@ -800,6 +802,11 @@ add_relocations:
     type: x86_abs32
     target: '?PacketTimeHistory@GGame@@2PAHA'
     addend: 0x28
+# water_drop_cb's loop ends one past GWater::g_circle, inside LH3DExtraDotLight::g_list.
+  - source: 0x005634D3
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE00C
 # HelpDude::ApplyLipSync's switch jump table follows a cmp/fstp/ja sequence that dtk does not trace, so neither
 # the table nor the case block it alone reaches (0x005BCF33) gets relocations.
   - source: 0x005D2598

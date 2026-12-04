@@ -28,6 +28,9 @@ class ReactionInfo;
 class Reaction : public GameThing
 {
 public:
+	// BW1W120 00d506b8
+	static Reaction* CurrentReaction;
+
 	GameThingWithPos*       InitiatingObject;
 	LHDynamicStack<Living*> ReactingLivings;
 	bool32_t                Stealth;

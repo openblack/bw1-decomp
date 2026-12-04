@@ -2,7 +2,7 @@
 
 #include <stdlib.h> /* For malloc, free */
 
-#include "LH3DTech.h" /* For Report3D__FPCce */
+#include "LH3DTech.h" /* For Report3D */
 
 struct LH3DMemHeader
 {
@@ -47,13 +47,13 @@ void LH3DMem::Free(void* ptr)
 		g_current_amount -= header->Size;
 		if (header->Magic != LH3D_MEM_MAGIC)
 		{
-			Report3D__FPCce("####################################\n");
-			Report3D__FPCce("####################################\n");
+			Report3D("####################################\n");
+			Report3D("####################################\n");
 		}
 		if (*(uint32_t*)((char*)ptr + header->Size) != LH3D_MEM_MAGIC)
 		{
-			Report3D__FPCce("###################################\n");
-			Report3D__FPCce("###################################\n");
+			Report3D("###################################\n");
+			Report3D("###################################\n");
 		}
 		free(header);
 	}

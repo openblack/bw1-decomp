@@ -56,7 +56,7 @@ void __fastcall LH3DWater::Open(long screen_height)
 {
 	if (g_open)
 	{
-		Report3D__FPCce("LH3DWater::Open already open\n");
+		Report3D("LH3DWater::Open already open\n");
 		return;
 	}
 	g_nb_max_line = screen_height / 2;
@@ -110,7 +110,7 @@ void LH3DWater::Close()
 {
 	if (!g_open)
 	{
-		Report3D__FPCce("LH3DWater::Close not open\n");
+		Report3D("LH3DWater::Close not open\n");
 		return;
 	}
 	if (g_points != NULL)

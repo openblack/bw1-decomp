@@ -70,6 +70,8 @@ public:
 	static void CreateBeliefSprite(GameThingWithPos* thing, const LHPoint& point, long value, unsigned long color);
 	// BW1W120 0068f750 BW1M119 01418710
 	static void InitializeOneTimeOnly();
+	// BW1W120 0068f7e0 BW1M119 01418680
+	static void CloseOneTimeOnly();
 	// BW1W120 0068f590 BW1M119 01091210
 	static void GameLoopStart();
 	// BW1W120 0068f5b0 BW1M119 01085520

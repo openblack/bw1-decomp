@@ -26,6 +26,8 @@ public:
 	static void GetPlayerName();
 	// BW1W120 0072e2a0 BW1M119 01150d90
 	static void Init();
+	// BW1W120 0072e280 BW1M119 01150e40
+	static void Close();
 	// BW1W120 0072e310 BW1M119 010913c0
 	static void Process();
 

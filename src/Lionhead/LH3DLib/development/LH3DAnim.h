@@ -51,6 +51,12 @@ struct LH3DAnimSound
 	long           Sound;
 	int            Variation;
 	LH3DAnimSound* Next;
+
+	// BW1W120 inlined BW1M119 inlined
+	LH3DAnimSound(long frame, long sound, int variation, LH3DAnimSound* next)
+		: field_0x0(0), Frame(frame), Sound(sound), Variation(variation), Next(next)
+	{
+	}
 };
 
 struct LH3DAnimSubMeshFrame

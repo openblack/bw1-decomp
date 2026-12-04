@@ -20,12 +20,14 @@ public:
 	// Override methods
 
 	// BW1W120 0054bac0 BW1M119 013dd2b0
-	virtual ~GestureSystemDataList();
+	virtual ~GestureSystemDataList() { Reset(); }
 
 	// Constructors
 
 	// BW1W120 0054baa0 BW1M119 inlined
-	GestureSystemDataList()
+	GestureSystemDataList() { SetToZero(); }
+	// BW1W120 inlined BW1M119 013ef0c0
+	void SetToZero()
 	{
 		Data = NULL;
 		Count = 0;

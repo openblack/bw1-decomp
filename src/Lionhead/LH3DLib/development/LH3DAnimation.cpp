@@ -7,7 +7,7 @@
 #include "LH3DMem.h"     /* For LH3DMem */
 #include "LH3DMesh.h"    /* For LH3DMesh */
 #include "LH3DSubMesh.h" /* For LH3DSubMesh, LH3DBone */
-#include "LH3DTech.h"    /* For LH3DTech, Report3D__FPCce */
+#include "LH3DTech.h"    /* For LH3DTech, Report3D */
 #include "LHMatrix.h"    /* For LHMatrix */
 
 #define LH3D_ANIM_CACHE_FILE_NAME   "Data\\AllAnims.anm"
@@ -485,7 +485,7 @@ void LH3DAnim::CreateCachedFile(void* data, char* filename)
 		strcpy((char*)segment.Name, name);
 		segment.Size = header->Entries[i].Size - LH3D_ANIM_CACHED_HEADER_SIZE;
 		segment.Data = anim;
-		Report3D__FPCce("> %s\n", name);
+		Report3D("> %s\n", name);
 		file.WriteSegment(&segment);
 	}
 	strcpy((char*)segment.Name, LH3D_ANIM_PACK_SEGMENT_NAME);
@@ -521,7 +521,7 @@ void LH3DAnim::CreatePack()
 {
 	if (g_pack != NULL)
 	{
-		Report3D__FPCce("CreatePack Anim: ERROR already created.\n");
+		Report3D("CreatePack Anim: ERROR already created.\n");
 		return;
 	}
 	g_cached_anim_file.Open(LH_FILE_READ_ONLY);

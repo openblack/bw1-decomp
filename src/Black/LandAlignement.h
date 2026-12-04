@@ -28,6 +28,8 @@ public:
 	static void UpdateTime(float time_increment, float delta_time);
 	// BW1W120 005e22e0 BW1M119 01085b20
 	static void __stdcall SetTime(float time, float speed);
+	// BW1W120 005e22a0 BW1M119 0137f040
+	static void __stdcall ForceTime(float time);
 	// BW1W120 005e2240 BW1M119 0108e880
 	static void __stdcall SetAlignement(float alignment);
 };

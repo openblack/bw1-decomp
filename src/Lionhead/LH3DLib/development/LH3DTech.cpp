@@ -175,7 +175,7 @@ static inline void SetPlane(LHPlane& plane, const LHPoint& normal, const LHPoint
 #ifndef VERSION_BW1W100
 void TestVertexBuffer()
 {
-	Report3D__FPCce("Avant.\n");
+	Report3D("Avant.\n");
 	D3DVERTEXBUFFERDESC desc;
 	memset(&desc, 0, sizeof(desc));
 	desc.dwSize = sizeof(desc);
@@ -194,7 +194,7 @@ void TestVertexBuffer()
 	void* data = NULL;
 	buffer->Lock(0, &data, NULL);
 	buffer->Unlock();
-	Report3D__FPCce("Apres.\n");
+	Report3D("Apres.\n");
 }
 #endif
 
@@ -1315,7 +1315,7 @@ void __fastcall LH3DTech::ClipAndDrawLines(int num_lines, LHPoint* positions, un
 	g_max_screen[1] = max_y;
 }
 
-void __cdecl Report3D__FPCce(const char* fmt, ...)
+void __cdecl Report3D(const char* fmt, ...)
 {
 	char    buffer[LH3D_TECH_REPORT_SIZE];
 	va_list args;

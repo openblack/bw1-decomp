@@ -557,6 +557,26 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@GSingleMapFixedInfo@@2PAV1@A'
     addend: 0x410
+# CheckSquareFunction's row pointer starts at LandAvoid[z - 1], one row before the array.
+  - source: 0x0051E345
+    type: x86_abs32
+    target: '?LandAvoid@@3PAY0CAA@EA'
+    addend: -0x200
+# GWater::InitialiseCircles's loop ends one past GWater::g_circle, inside LH3DExtraDotLight::g_list.
+  - source: 0x0051ED0F
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE018
+# CMP EDX compares against PacketTimeHistory's one-past-end, not the next array.
+  - source: 0x0051FE8E
+    type: x86_abs32
+    target: '?PacketTimeHistory@GGame@@2PAHA'
+    addend: 0x28
+# water_drop_cb's loop ends one past GWater::g_circle, inside LH3DExtraDotLight::g_list.
+  - source: 0x00521E83
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE00C
 # Landscape.cpp: GLandscape::Open clears LH3DIsland::g_index_block up to its end, and GLandscape::Draw's two loops
 # over GWater::g_circle stop at its end (the first one tests the Flags member of each entry).
   - source: 0x005A4EE8

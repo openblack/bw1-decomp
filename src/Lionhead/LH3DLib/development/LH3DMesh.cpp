@@ -18,7 +18,7 @@
 #include "LH3DSubMesh.h"          /* For LH3DSubMesh */
 #include "LH3DMeshVertices.h"     /* For LH3DMesh::GetVerticesCount */
 #include "LH3DTShadow.h"          /* For LH3D_T_SHADOW_SIZE */
-#include "LH3DTech.h"             /* For LH3DTech, Report3D__FPCce */
+#include "LH3DTech.h"             /* For LH3DTech, Report3D */
 #include "LH3DTexture.h"          /* For LH3DTexture */
 #include "LH3DTnLData.h"          /* For LH3DTnLData */
 #include "LH3DVertexGroup.h"      /* For LH3DVertexGroup */
@@ -761,8 +761,8 @@ LH3DMesh* LH3DMesh::Create(void* buf, bool32_t dont_care_about_texture)
 	if ((source->magic[0] != LH3D_MESH_MAGIC_CHAR(0)) | (source->magic[1] != LH3D_MESH_MAGIC_CHAR(1)) |
 	    (source->magic[2] != LH3D_MESH_MAGIC_CHAR(2)) | (source->magic[3] != LH3D_MESH_MAGIC_CHAR(3)))
 	{
-		Report3D__FPCce("It's an old Mesh.\n");
-		Report3D__FPCce("Crash Soon.\n");
+		Report3D("It's an old Mesh.\n");
+		Report3D("Crash Soon.\n");
 		if (g_pack)
 		{
 			GetPackedMesh(0)->AddReference();
@@ -1422,7 +1422,7 @@ void LH3DMesh::Blend(long blend, LH3DMesh* from, LH3DMesh* to)
 {
 	if (SkinCount != from->SkinCount || SkinCount != to->SkinCount)
 	{
-		Report3D__FPCce("LH3DMesh::Blend Bad parameters.\n");
+		Report3D("LH3DMesh::Blend Bad parameters.\n");
 		return;
 	}
 	for (int i = 0; i < SkinCount; i++)
@@ -1488,7 +1488,7 @@ void LH3DMesh::CreatePackInternal(void* data)
 {
 	if (g_pack)
 	{
-		Report3D__FPCce("CreatePack: ERROR already create.\n");
+		Report3D("CreatePack: ERROR already create.\n");
 		return;
 	}
 	PackHeader* header = (PackHeader*)data;
@@ -1536,7 +1536,7 @@ bool32_t LH3DMesh::Open()
 {
 	if (g_b_open)
 	{
-		Report3D__FPCce("LH3DMesh::Open: already open!\n");
+		Report3D("LH3DMesh::Open: already open!\n");
 		return false;
 	}
 	g_b_open = true;
@@ -1550,7 +1550,7 @@ bool32_t LH3DMesh::Close()
 	bool32_t result = true;
 	if (!g_b_open)
 	{
-		Report3D__FPCce("LH3DMesh::Close: not open!\n");
+		Report3D("LH3DMesh::Close: not open!\n");
 		return false;
 	}
 	if (g_pack)
@@ -1565,7 +1565,7 @@ bool32_t LH3DMesh::Close()
 	}
 	if (g_count)
 	{
-		Report3D__FPCce("LH3DMesh::Close: %d Meshes not released!\n", g_count);
+		Report3D("LH3DMesh::Close: %d Meshes not released!\n", g_count);
 		result = false;
 	}
 	if (g_list_shadow_pt)

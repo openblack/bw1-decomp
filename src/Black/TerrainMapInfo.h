@@ -4,7 +4,10 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t */
 
+#include <re_common.h> /* For ARRAY_SIZE */
+
 #include "BaseInfo.h"           /* For struct GBaseInfo */
+#include "Terrain.h"            /* For enum ATMOS_TYPE */
 #include "TerrainMapTypeInfo.h" /* For struct TerrainMapTypeInfo */
 
 // Forward Declares
@@ -19,7 +22,11 @@ public:
 	// Override methods
 
 	// BW1W120 0054bd80 BW1M119 0136d370
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
+	{
+		info_count = ARRAY_SIZE(type_info);
+		return type_info;
+	}
 
 	// Constructors
 
@@ -30,6 +37,8 @@ public:
 	void Clear();
 	// BW1W120 00735440 BW1M119 0154b5a0
 	void Init(uint32_t x, uint32_t z);
+	// BW1W120 inlined BW1M119 0154b4e0
+	TerrainMapTypeInfo* GetInfo(ATMOS_TYPE type) { return &type_info[type]; }
 };
 
 #endif /* BW1_DECOMP_TERRAIN_MAP_INFO_INCLUDED_H */

@@ -6,7 +6,7 @@
 
 #include "LH3DMem.h"     /* For struct LH3DMem */
 #include "LH3DRender.h"  /* For struct LH3DRender */
-#include "LH3DTech.h"    /* For Report3D__FPCce, LH3DTech */
+#include "LH3DTech.h"    /* For Report3D, LH3DTech */
 #include "LH3DTexture.h" /* For struct LH3DTexture */
 
 #include <Lionhead/LHLib/ver5.0/LHSurface.h> /* For struct LHSurface */
@@ -49,10 +49,10 @@ int g_caca_d3d_lost_mem = 0;
 
 bool32_t LH3DVRAMTex::Open()
 {
-	Report3D__FPCce(">> lh3dvram open\n");
+	Report3D(">> lh3dvram open\n");
 	if (g_b_open)
 	{
-		Report3D__FPCce("LH3DVRAMTex::Open already open!!\n");
+		Report3D("LH3DVRAMTex::Open already open!!\n");
 		return false;
 	}
 	g_b_open = true;
@@ -64,7 +64,7 @@ bool32_t LH3DVRAMTex::Open()
 		memset(&g_pixel_format[i].Format, 0, sizeof(DDPIXELFORMAT));
 	}
 	LH3DRender::D3DDevice->EnumTextureFormats(FindTextureCB, NULL);
-	Report3D__FPCce(
+	Report3D(
 		"We choose  : (%2d bits) %s%s%s %08X %08X %08X %08X \n",
 		g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_4444].Format.dwRGBBitCount,
 		g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_4444].Format.dwFlags & (DDPF_ALPHAPIXELS | DDPF_ALPHA) ? "ALPHA "
@@ -77,24 +77,24 @@ bool32_t LH3DVRAMTex::Open()
 		g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_4444].Format.dwRBitMask,
 		g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_4444].Format.dwGBitMask,
 		g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_4444].Format.dwBBitMask);
-	Report3D__FPCce(
-		"We choose  : (%2d bits) %s%s%s %08X %08X %08X %08X \n",
-		g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_555].Format.dwRGBBitCount,
-		g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_555].Format.dwFlags & (DDPF_ALPHAPIXELS | DDPF_ALPHA) ? "ALPHA "
-																										: "      ",
-		g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_555].Format.dwFlags & DDPF_RGB ? "RGB " : "    ",
-		g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_555].Format.dwFlags & (DDPF_PALETTEINDEXED4 | DDPF_PALETTEINDEXED8)
-			? "PAL "
-			: "    ",
-		g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_555].Format.dwRGBAlphaBitMask,
-		g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_555].Format.dwRBitMask,
-		g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_555].Format.dwGBitMask,
-		g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_555].Format.dwBBitMask);
+	Report3D("We choose  : (%2d bits) %s%s%s %08X %08X %08X %08X \n",
+	         g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_555].Format.dwRGBBitCount,
+	         g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_555].Format.dwFlags & (DDPF_ALPHAPIXELS | DDPF_ALPHA) ? "ALPHA "
+	                                                                                                         : "      ",
+	         g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_555].Format.dwFlags & DDPF_RGB ? "RGB " : "    ",
+	         g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_555].Format.dwFlags &
+	                 (DDPF_PALETTEINDEXED4 | DDPF_PALETTEINDEXED8)
+	             ? "PAL "
+	             : "    ",
+	         g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_555].Format.dwRGBAlphaBitMask,
+	         g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_555].Format.dwRBitMask,
+	         g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_555].Format.dwGBitMask,
+	         g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_555].Format.dwBBitMask);
 	if (g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_555].Format.dwGBitMask == LH3D_VRAM_TEX_565_GREEN_MASK)
 	{
 		LH3DTexture::g_b_use_565 = true;
 	}
-	Report3D__FPCce(
+	Report3D(
 		"We choose  : (%2d bits) %s%s%s %08X %08X %08X %08X \n",
 		g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_8888].Format.dwRGBBitCount,
 		g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_8888].Format.dwFlags & (DDPF_ALPHAPIXELS | DDPF_ALPHA) ? "ALPHA "
@@ -107,7 +107,7 @@ bool32_t LH3DVRAMTex::Open()
 		g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_8888].Format.dwRBitMask,
 		g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_8888].Format.dwGBitMask,
 		g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_8888].Format.dwBBitMask);
-	Report3D__FPCce("\n");
+	Report3D("\n");
 	AllocAllVRAM();
 	return true;
 }
@@ -116,10 +116,10 @@ bool32_t LH3DVRAMTex::Close()
 {
 	if (!g_b_open)
 	{
-		Report3D__FPCce("LH3DVRAMTex::Close not open.\n");
+		Report3D("LH3DVRAMTex::Close not open.\n");
 		return false;
 	}
-	Report3D__FPCce(">> lh3dvram close\n");
+	Report3D(">> lh3dvram close\n");
 	ReleaseAll();
 	g_b_open = false;
 	return true;
@@ -250,14 +250,14 @@ void LH3DVRAMTex::Release()
 
 void LH3DVRAMTex::ReleaseAll()
 {
-	Report3D__FPCce(">> lh3dvram releaseall\n");
+	Report3D(">> lh3dvram releaseall\n");
 	int count = 0;
 	while (g_first != NULL)
 	{
 		count++;
 		g_first->Release();
 	}
-	Report3D__FPCce("LH3DVRAMTex::ReleaseAll: %d/%d\n", g_count, count);
+	Report3D("LH3DVRAMTex::ReleaseAll: %d/%d\n", g_count, count);
 	LHSurface* surface = g_surface_mouse;
 	if (surface != NULL)
 	{
@@ -275,12 +275,12 @@ void LH3DVRAMTex::LoadInVRAM(IDirectDrawSurface7* surface)
 
 HRESULT CALLBACK LH3DVRAMTex::FindTextureCB(DDPIXELFORMAT* pixel_format, void* context)
 {
-	Report3D__FPCce("FindTexture: (%2d bits) %s%s%s %08X %08X %08X %08X \n", pixel_format->dwRGBBitCount,
-	                pixel_format->dwFlags & (DDPF_ALPHAPIXELS | DDPF_ALPHA) ? "ALPHA " : "      ",
-	                pixel_format->dwFlags & DDPF_RGB ? "RGB " : "    ",
-	                pixel_format->dwFlags & (DDPF_PALETTEINDEXED4 | DDPF_PALETTEINDEXED8) ? "PAL " : "    ",
-	                pixel_format->dwRGBAlphaBitMask, pixel_format->dwRBitMask, pixel_format->dwGBitMask,
-	                pixel_format->dwBBitMask);
+	Report3D("FindTexture: (%2d bits) %s%s%s %08X %08X %08X %08X \n", pixel_format->dwRGBBitCount,
+	         pixel_format->dwFlags & (DDPF_ALPHAPIXELS | DDPF_ALPHA) ? "ALPHA " : "      ",
+	         pixel_format->dwFlags & DDPF_RGB ? "RGB " : "    ",
+	         pixel_format->dwFlags & (DDPF_PALETTEINDEXED4 | DDPF_PALETTEINDEXED8) ? "PAL " : "    ",
+	         pixel_format->dwRGBAlphaBitMask, pixel_format->dwRBitMask, pixel_format->dwGBitMask,
+	         pixel_format->dwBBitMask);
 	if ((pixel_format->dwFlags & (DDPF_ALPHAPIXELS | DDPF_ALPHA)) && pixel_format->dwRGBBitCount == 16 &&
 	    (pixel_format->dwFlags & DDPF_RGB))
 	{
@@ -355,7 +355,7 @@ void LH3DVRAMTex::AllocAllVRAM()
 		format.Type = LH3D_TEXTURE_FORMAT_555;
 		if (AllocVRAM(false, true, format) == NULL)
 		{
-			Report3D__FPCce("Alloc 555 failed.\n");
+			Report3D("Alloc 555 failed.\n");
 		}
 	}
 	format.Type = LH3D_TEXTURE_FORMAT_4444;
@@ -363,10 +363,10 @@ void LH3DVRAMTex::AllocAllVRAM()
 	{
 		format.Type = LH3D_TEXTURE_FORMAT_4444;
 	}
-	Report3D__FPCce("After VRAM: %d\n", g_count);
+	Report3D("After VRAM: %d\n", g_count);
 	if (LH3DRender::g_b_support_AGP)
 	{
-		Report3D__FPCce("After AGP: %d\n", g_count);
+		Report3D("After AGP: %d\n", g_count);
 	}
 
 	LH3DVRAMTex* local = NULL;
@@ -436,7 +436,7 @@ LH3DVRAMTex* LH3DVRAMTex::AllocVRAM(bool32_t agp, bool32_t loaded, TextureFormat
 	desc.dwMipMapCount = 1;
 	if (LHSys::TheSystem.screen.PDirectDraw->CreateSurface(&desc, &vram->Surface, NULL) != DD_OK)
 	{
-		Report3D__FPCce("Create VRAM Surface FAILED %d\n", g_count);
+		Report3D("Create VRAM Surface FAILED %d\n", g_count);
 		vram->Surface = NULL;
 		vram->Release();
 		return NULL;
@@ -531,12 +531,12 @@ void LH3DVRAMTex::CheckAgpVsLocal()
 			}
 			if (agp->Surface->Restore() != DD_OK)
 			{
-				Report3D__FPCce("CheckAgpVsLocal: Restore Failed!!!\n");
+				Report3D("CheckAgpVsLocal: Restore Failed!!!\n");
 				return;
 			}
 			if (local->Surface->Restore() != DD_OK)
 			{
-				Report3D__FPCce("CheckAgpVsLocal: Restore Failed!!!\n");
+				Report3D("CheckAgpVsLocal: Restore Failed!!!\n");
 				return;
 			}
 			IDirect3DTexture2* tempTexture;
@@ -559,12 +559,12 @@ void LH3DVRAMTex::CheckAgpVsLocal()
 		{
 			if (agp->Surface->Restore() != DD_OK)
 			{
-				Report3D__FPCce("LoadInVRAM: Restore Failed!!!\n");
+				Report3D("LoadInVRAM: Restore Failed!!!\n");
 				return;
 			}
 			if (local->Surface->Restore() != DD_OK)
 			{
-				Report3D__FPCce("LoadInVRAM: Restore Failed!!!\n");
+				Report3D("LoadInVRAM: Restore Failed!!!\n");
 				return;
 			}
 			agp->Surface->QueryInterface(IID_IDirect3DTexture2, (void**)&agpTexture);
@@ -593,7 +593,7 @@ void LeaveOnly3_555()
 	if (count > LH3D_VRAM_TEX_DEFAULT_555_COUNT)
 	{
 		int extra = count - LH3D_VRAM_TEX_DEFAULT_555_COUNT;
-		Report3D__FPCce("Release %d 555s\n", extra);
+		Report3D("Release %d 555s\n", extra);
 		vram = LH3DVRAMTex::g_first;
 		for (int i = extra; i != 0;)
 		{
@@ -630,7 +630,7 @@ void CreateAtLeastN555(int count)
 			found++;
 		}
 	}
-	Report3D__FPCce("\nJC: find %d 555\n", found);
+	Report3D("\nJC: find %d 555\n", found);
 	if (count > found)
 	{
 		g_count_555 = count;
@@ -662,9 +662,9 @@ void CreateAtLeastN555(int count)
 		}
 		if (toFree != 0)
 		{
-			Report3D__FPCce("Couldn't free all textures");
+			Report3D("Couldn't free all textures");
 		}
-		Report3D__FPCce("try alloc %d 555s.\n", needed);
+		Report3D("try alloc %d 555s.\n", needed);
 		TextureFormat format;
 		for (int i = needed; i != 0; i--)
 		{

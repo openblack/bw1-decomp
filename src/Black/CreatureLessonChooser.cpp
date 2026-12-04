@@ -61,7 +61,8 @@ CreatureLessonChooser::~CreatureLessonChooser()
 	ReleaseIcons();
 	if (Mental != NULL)
 	{
-		GGame::g_game->SetPacket(PACKET_TYPE_CLOSE_LESSON_CHOOSER, Mental->creature.Get()->GetIndexOffset());
+		GGame::g_game->SetPacket(PACKET_TYPE_CLOSE_LESSON_CHOOSER,
+		                         (unsigned long)Mental->creature.Get()->GetIndexOffset());
 	}
 }
 

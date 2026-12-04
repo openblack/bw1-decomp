@@ -124,6 +124,8 @@ public:
 	static void DestroyPictureTextures();
 	// BW1W120 00792a20 BW1M119 014d41f0
 	static bool32_t LoadGameInfo(char* path, TempleSaveGame* save_game, long slot);
+	// BW1W120 00790ae0 BW1M119 014dab40
+	static void FindTextureFilenameTemporaryWithPath(char* path);
 
 	// Override methods
 

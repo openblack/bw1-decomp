@@ -1310,19 +1310,19 @@ void GGame::ProcessGeorgeKey(LH_KEY key, unsigned short modifier)
 	switch (key)
 	{
 	case KB_3: {
-		Report3D__FPCce("help history is %d, head = %d\n", g_game->help_system->NumHistoryEntries,
-		                g_game->help_system->HistoryHead);
+		Report3D("help history is %d, head = %d\n", g_game->help_system->NumHistoryEntries,
+		         g_game->help_system->HistoryHead);
 		for (int i = 0; i < g_game->help_system->NumHistoryEntries; i++)
 		{
 			HelpHistoryLine* entry = g_game->help_system->GetFromHistory(i);
 			if (entry != NULL)
 			{
-				Report3D__FPCce("%d - %d %s\n", i, entry->Narrator,
-				                WCHAR2CHAR(HelpTextDataBase::HelpTextDatabase.GetHelpText(entry->Text)));
+				Report3D("%d - %d %s\n", i, entry->Narrator,
+				         WCHAR2CHAR(HelpTextDataBase::HelpTextDatabase.GetHelpText(entry->Text)));
 			}
 			else
 			{
-				Report3D__FPCce("%d - NULL!\n", i);
+				Report3D("%d - NULL!\n", i);
 			}
 		}
 		break;

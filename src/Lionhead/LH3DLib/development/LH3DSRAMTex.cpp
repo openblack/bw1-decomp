@@ -7,7 +7,7 @@
 
 #include "LH3DMem.h"  /* For struct LH3DMem */
 #include "LH3DMesh.h" /* For g_b_from_l3d */
-#include "LH3DTech.h" /* For Report3D__FPCce */
+#include "LH3DTech.h" /* For Report3D */
 #include "LHTGA.h"    /* For struct LHTGA */
 
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h> /* For LHSaveData */
@@ -37,7 +37,7 @@ bool32_t LH3DSRAMTex::Open()
 {
 	if (g_b_sram_open != false)
 	{
-		Report3D__FPCce("LH3DSRAMTex::Open already open!\n");
+		Report3D("LH3DSRAMTex::Open already open!\n");
 		return false;
 	}
 	g_sram_count = 0;
@@ -51,7 +51,7 @@ bool32_t LH3DSRAMTex::Close()
 {
 	if (!g_b_sram_open)
 	{
-		Report3D__FPCce("LH3DSRAMTex::Close not open!\n");
+		Report3D("LH3DSRAMTex::Close not open!\n");
 		return false;
 	}
 	if (g_sram_count != 0 || g_first_sram != NULL)
@@ -86,7 +86,7 @@ LH3DSRAMTex* LH3DSRAMTex::GetElderOrFree()
 			}
 			else
 			{
-				Report3D__FPCce("can't delete this static sram.\n");
+				Report3D("can't delete this static sram.\n");
 			}
 		}
 	}
@@ -94,12 +94,12 @@ LH3DSRAMTex* LH3DSRAMTex::GetElderOrFree()
 	{
 		if (elder->GetTexture() != NULL && elder->GetTexture()->IsStatic())
 		{
-			Report3D__FPCce("######## GetElderOrFree: give a static texture.\n");
+			Report3D("######## GetElderOrFree: give a static texture.\n");
 		}
 	}
 	else
 	{
-		Report3D__FPCce("######## GetElderOrFree: return NULL.\n");
+		Report3D("######## GetElderOrFree: return NULL.\n");
 	}
 	return elder;
 }
@@ -129,7 +129,7 @@ LH3DSRAMTex::LH3DSRAMTex(LH3DTexture* texture)
 	SoftSurface = (uint16_t*)LH3DMem::Alloc(size);
 	if (SoftSurface == NULL)
 	{
-		Report3D__FPCce("Create SRAM Surface FAILED %d\n", g_sram_count);
+		Report3D("Create SRAM Surface FAILED %d\n", g_sram_count);
 		g_b_sram_alloc_failed = true;
 	}
 }
@@ -167,7 +167,7 @@ LH3DSRAMTex::~LH3DSRAMTex()
 
 void LH3DSRAMTex::ReleaseAll()
 {
-	Report3D__FPCce("LH3DSRAMTex::ReleaseAll %d\n", g_sram_count);
+	Report3D("LH3DSRAMTex::ReleaseAll %d\n", g_sram_count);
 	while (g_first_sram != NULL)
 	{
 		g_first_sram->Release();
@@ -221,7 +221,7 @@ void LH3DSRAMTex::Release()
 {
 	if (Texture != NULL)
 	{
-		Report3D__FPCce("LH3DSRAMTex::Release contains a LH3DTexture.\n");
+		Report3D("LH3DSRAMTex::Release contains a LH3DTexture.\n");
 	}
 	delete this;
 }

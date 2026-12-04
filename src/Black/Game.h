@@ -35,11 +35,37 @@
 #include "TerrainMap.h" /* For struct GTerrainMap */
 
 #define GAME_MILLISECONDS_PER_TURN          100
+#define GAME_SECONDS_PER_TURN               0.1f
+#define GAME_TURNS_PER_MINUTE               600
 #define GAME_DEFAULT_MULTIPLAYER_TIME_LIMIT 30
+#define GAME_SMALL_SOUNDS_PATH              "data\\SmallSounds.SAS"
+#define GAME_MAX_REAL_PLAYERS               20
+#define GAME_MOUSE_PROCESS_POSITION_TIME    28
+#define TUTORIAL_STATE_NONE                 0
 #define TUTORIAL_STATE_ESCAPE_RESET         1
 #define GAME_SPEED_MINIMUM                  0.5f
 #define GAME_SPEED_MAXIMUM                  2.0f
 #define INSTANT_SAVE_MINIMUM_TURNS          3
+#define BELIEF_BAR_WIDTH                    96
+#define BELIEF_BAR_HEIGHT                   12
+#define BELIEF_BAR_MARKER_WIDTH             2
+#define BELIEF_BAR_FLASH_TURNS              20
+#define BELIEF_BAR_MAX_TOWN_DISTANCE        50.0f
+#define ALEX_TIME_INC_MAXIMUM               500
+#define INTERFACE_UPDATE_COUNT              1
+#define INTERFACE_UPDATE_COUNT_INTERNET     3
+#define INFLUENCE_CHANGE_THRESHOLD          0.01f
+#define CITADEL_COMPUTER_CREATURE_NAMES     99
+#define CITADEL_COMPUTER_CREATURE_TYPES     11
+#define PACKET_TIME_HISTORY_COUNT           10
+#define INCOMING_QUEUE_HISTORY_COUNT        100
+#define PACKET_BUFFER_MAX_PACKETS           6
+#define GAME_DEFAULT_MAX_FIRE_FLIES         50
+#define CITADEL_ENTRY_SCREEN_SHOT_THUMBNAIL 4
+#define LOW_MEMORY_CHECK_TURNS              2000
+#define LOW_MEMORY_CHECK_START_DELAY        (60 * 60 * 1000)
+#define LOW_MEMORY_FREE_BYTES               0x80000
+#define INFLUENCE_UPDATE_TURNS              10
 
 enum GAME_LOBBY
 {
@@ -55,6 +81,13 @@ enum CREATURE_BITS
 	CREATURE_BITS_MANDRILL,
 	CREATURE_BITS_GORILLA,
 	CREATURE_BITS_RHINO,
+};
+
+enum GAME_MEMORY_STATE
+{
+	GAME_MEMORY_STATE_NORMAL = 0,
+	GAME_MEMORY_STATE_SAVE_REQUESTED = 1,
+	GAME_MEMORY_STATE_RELOAD_REQUESTED = 2,
 };
 
 enum GAME_VIEW_MODE
@@ -135,6 +168,7 @@ struct Settings;
 struct Temple;
 class Town;
 class LHVideoPlayer;
+class LH_AudioBank;
 class LHMail;
 class FallingSpell;
 class LHPlayer;
@@ -154,6 +188,9 @@ enum GAME_FLAGS
 	GAME_FLAG_WAIT_FOR_BUILDING_WOOD = 0x40000,
 	GAME_FLAG_SHOW_VILLAGER_INFO = 0x200000,
 	GAME_FLAG_FORCE_GAME_TURN = 0x400000,
+	GAME_FLAG_SKIP_TUTORIAL = 0x800000,
+	GAME_FLAG_SKIP_TRAINING = 0x1000000,
+	GAME_FLAG_KEEP_CREATURE = 0x2000000,
 #ifdef VERSION_BW1WCI
 	GAME_FLAG_STARTUP_ALLOW_SKIP = 0x800000,
 	GAME_FLAG_STARTUP_FORCE_INTRO = 0x1000000,
@@ -165,69 +202,66 @@ class GGame : public GameThing
 public:
 	// BW1W120 00d0195c
 	static GGame* g_game;
-	// Video lifecycle storage. Descriptive identifiers; storage remains extracted.
-	static int           VideoFinished;      // 00d0198c
-	static int           VideoFramesReady;   // 00d01988
-	static int           VideoPreviousPause; // 00d0199c
-	static FallingSpell* FallingSpellVideo;  // 00cd3b10
-	// Single-reader globals: original names/scope unknown, provisional Game association.
-	static float VideoLetterboxScale; // 00bec16c, initial 1.0f
-	static char  VideoStatistics[];   // 00cd3618, extent unknown
-	// TODO: Original static member name is unrecovered.
+	// BW1W120 00d0198c
+	static int VideoFinished;
+	// BW1W120 00d01988
+	static int VideoFramesReady;
+	// BW1W120 00d0199c
+	static int VideoPreviousPause;
+	// BW1W120 00d01994
+	static LH_AudioBank* IntroSoundBank;
+	// BW1W120 00d019a0
+	static bool32_t VideoPreviousWideScreen;
+	// BW1W120 00cd3b10
+	static FallingSpell* FallingSpellVideo;
+	// BW1W120 00bec16c
+	static float VideoLetterboxScale;
+	// BW1W120 00cd3618
+	static char VideoStatistics[];
 	// BW1W120 00d019a9
 	static bool ScriptRebootRequested;
 	// BW1W120 00d46a78
 	static bool32_t DebugDrawCreatureBeliefs;
-	// TODO: Original names are unrecovered; shared with tutorial and packet processing.
 	// BW1W120 00d019a4
 	static uint32_t TutorialState;
 	// BW1W120 00d019ac
 	static uint32_t StartTime;
 	// BW1W120 00d019b0
-	static uint32_t MemoryState;
-	// TODO: Descriptive name and provisional scope; no writer found in either target.
+	static GAME_MEMORY_STATE MemoryState;
 	// BW1W120 00d0197c
 	static uint32_t RepairMissingMothers;
 	// BW1W120 00cd3af0
 	static SetupBox* RequestorBox;
-	// TODO: Descriptive names/scope for game lifecycle globals, confirmed by constructor and teardown.
 	// BW1W120 00cd3af8
 	static CRITICAL_SECTION VideoTimerSection;
 	// BW1W120 00d01834
 	static bool SavingMap;
 	// BW1W120 00bec1f4
 	static bool SystemExit;
-	// Descriptive shared scheduler names; original spellings are unrecovered.
 	// BW1W120 00d0143c
-	static int PacketTimeHistory[10];
+	static int PacketTimeHistory[PACKET_TIME_HISTORY_COUNT];
 	// BW1W120 00d01464
-	static unsigned long IncomingQueueHistory[100];
+	static unsigned long IncomingQueueHistory[INCOMING_QUEUE_HISTORY_COUNT];
 	// BW1W120 00d01978
 	static uint32_t NetworkTurnsThisFrame;
 	// BW1W120 00bec280
 	static bool RenderLoopEnabled;
-	// Descriptive name for the Windows-only line-input object.
 	// BW1W120 00d01964
 	static CreatureDanceLineInput* CreatureDanceLineIn;
-	// Descriptive shared lifecycle names; original spellings are unrecovered.
 	// BW1W120 00d01970
 	static LHMail* Mail;
 	// BW1W120 00d01974
 	static bool InternetAvailable;
-	// TODO: Original names are unrecovered; initialization and loading-screen state.
 	// BW1W120 00d019c4
 	static bool Initialising;
 	// BW1W120 00d01980
 	static int LoadingFrameEnabled;
 	// BW1W120 00d0196c
 	static int FootballEnabled;
-	// Extracted filename storage; full extent not established.
 	// BW1W120 00d01838
 	static char LoadGameFilename[];
-	// Loading-screen video; descriptive name and provisional scope.
 	// BW1W120 00d318d4
 	static LHVideoPlayer* TipVideo;
-	// Extracted storage; full array extent is not established.
 	// BW1W120 00bea9a0
 	static uint8_t RealPlayerMap[];
 	// BW1W120 008df608
@@ -243,9 +277,11 @@ public:
 		{
 			uint32_t : 2;
 			uint32_t Paused : 1;
-			uint32_t : 11;
+			uint32_t : 10;
+			uint32_t Gathering : 1;
 			uint32_t ShowBeliefValues : 1;
-			uint32_t : 2;
+			uint32_t : 1;
+			uint32_t AutoSaveEnabled : 1;
 			uint32_t ShowVillagerNames : 1;
 			uint32_t WaitForBuildingWood : 1;
 			uint32_t : 2;
@@ -260,23 +296,23 @@ public:
 			uint32_t KeepingOldCreature : 1;
 		};
 	};
-	GPlayer          players[0x8];
+	GPlayer          players[_PLAYER_NAME_COUNT];
 	uint8_t          PacketBuffer[0x660];
 	uint8_t          PacketBufferLength;
-	uint8_t          field_0x5979;
+	uint8_t          PacketDecompressPosition;
 	uint8_t          field_0x597a[2];
 	StatsDatabase    stats_database;
 	CreatureDatabase creature_database;
 	bool             GameOver;
-	uint8_t          field_0x599d;
+	bool             MyPlayerGameOver;
 	uint8_t          field_0x599e[2];
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	uint32_t MultiplayerTimeLimit;
 #endif
-	uint32_t   field_0x59a4;
+	bool32_t   InGameTurn;
 	GAME_LOBBY Lobby;
-	time_t     field_0x59ac;
-	float      field_0x59b0;
+	time_t     GameStartTime;
+	float      VillagerNamesFade;
 	Temple*    temple;
 	GMap       map;
 #ifdef VERSION_BW1WCI
@@ -285,7 +321,7 @@ public:
 	uint32_t               LandNumber;
 	bool32_t               SkirmishGame;
 	bool32_t               GameOverStarted;
-	int                    field_0x205a14;
+	bool32_t               MyPlayerHasCitadel;
 	uint32_t               InstantSaveTurn;
 	int                    InstantLoadTurn;
 	GLandscape             landscape;
@@ -294,24 +330,24 @@ public:
 	GData                  data;
 	GSetup                 setup;
 	uint8_t                PlayerIndex;
-	uint8_t                field_0x205a5a;
+	uint8_t                MyNetworkPlayerID;
 	uint8_t                NeutralPlayerIndex;
-	uint8_t                field_0x205a5c;
+	uint8_t                NumNetworkPlayers;
 	uint8_t                field_0x205a5d[3];
 	GPacket                Packet;
 	GNetwork               network;
 	uint32_t               field_0x205ba0;
 	GlobalGameLists        GameLists;
-	uint32_t               field_0x205d34;
+	uint32_t               MaxFireFlies;
 	int                    TotalObjects;
 	uint32_t               field_0x205d3c;
 	int                    GameTimeMilliseconds;
-	uint32_t               field_0x205d44;
+	uint32_t               FramesThisTurn;
 	uint32_t               TimeInc;
 	uint32_t               field_0x205d4c;
 	bool32_t               MapEditorActive;
 	bool32_t               HelpEditorActive;
-	int                    field_0x205d58;
+	bool32_t               ExtraNetworkProcess;
 	uint32_t               field_0x205d5c;
 	uint32_t               field_0x205d60;
 	float                  TurnFraction;
@@ -338,27 +374,27 @@ public:
 	ScriptCreatureCurse script_creature_curse;
 #endif
 	GScript*              script;
-	HelpEditor*           field_0x250094;
+	HelpEditor*           help_editor;
 	uint32_t              field_0x250098;
 	MapCoords             StartCameraCoords;
 	char                  FlyByFilename[200];
 	char*                 PendingMapFeaturesFile;
-	uint8_t               field_0x250174;
+	bool                  NeedUpdateInfluence;
 	Config*               config;
 	GAME_START_TYPE       StartType;
 	GAME_MODE             GameMode;
 	uint32_t              field_0x250184;
 	LHVideoPlayer*        VideoPlayer;
-	int                   field_0x25018c;
-	int                   field_0x250190;
-	float                 field_0x250194;
+	int                   VideoFadeStartFrame;
+	int                   VideoFadeEndFrame;
+	float                 VideoFade;
 	uint8_t               field_0x250198[0x10c];
 	bool32_t              AutoSaved;
 	GKeyBuffer            key_buffer;
 	CMouse                Mouse;
 	uint32_t              field_0x2502bc;
 	GCamera*              camera;
-	uint32_t              field_0x2502c4;
+	bool32_t              PausedBeforeCitadel;
 	uint8_t               field_0x2502c8;
 	uint8_t               field_0x2502c9[7];
 	FILE*                 CreatureLogFile;
@@ -381,8 +417,6 @@ public:
 	uint32_t              RenderTime;
 	uint32_t              RenderTimeInc;
 
-	// Override methods
-
 	// BW1W120 0054c330 BW1M119 010e7580
 	virtual void Delete();
 	// BW1W120 0054bfd0 BW1M119 013c9a40
@@ -402,28 +436,17 @@ public:
 	// BW1W120 00555080 BW1M119 01367ec0
 	virtual void ResolveLoad();
 
-	// Static methods
-
 	// BW1W120 0054cbd0 BW1M119 010cca10
 	static void DoYesNoSkipTutorialRequestersIfNecessary();
 
-	// Constructors
-
 	// BW1W120 0054b240 BW1M119 010ccb00
 	GGame();
-	// (scalar deleting destructor)
-	// Allocated resources are owned by ToBeDeleted; only embedded members are destroyed here.
-	// BW1W120 0054bba0
-	virtual ~GGame() {}
-
-	// Non-virtual methods
 
 	// BW1W120 00510630 BW1M119 010c3ef0
 	void SetupDataTables();
 	// BW1W120 0054bf20 BW1M119 0111c2b0
 	void ClearVariables();
 	// BW1W120 0054ec80 BW1M119 013bd6a0
-	// Both targets return 1 in the full result register; original Boolean spelling is unknown.
 	bool32_t Close();
 	// BW1W120 005539a0 BW1M119 011cfd20
 	void KickOffFallingSpellVideo();
@@ -451,9 +474,8 @@ public:
 	void Loop();
 	// BW1W120 0054d800 BW1M119 010e5f60
 	void FlipScreen();
-	// Original name unrecovered; increments rendered-frame count.
-	// BW1W120 0054d7f0
-	void fn_0054D7F0();
+	// BW1W120 0054d7f0 BW1M119 inlined
+	void IncrementFramesThisTurn();
 	// BW1W120 005553f0 BW1M119 0136b200
 	void QuitBlack();
 	// BW1W120 00555400 BW1M119 014f6640
@@ -465,14 +487,15 @@ public:
 	// BW1W120 0054d820 BW1M119 010861b0
 	void ProcessGameCode();
 	// BW1W120 0054d850 BW1M119 0107bf40
-	void ProcessGraphicsEngine(uint32_t param_1, uint32_t param_2);
+	void ProcessGraphicsEngine(uint32_t unused_1, uint32_t unused_2);
 	// BW1W120 0054da80 BW1M119 01036750
 	void Process3dEngine();
 	// BW1W120 0054d8d0 BW1M119 0117c3a0
 	void FinishedVideo();
 	// BW1W120 005533b0 BW1M119 01016c50
 	void Draw();
-	void fn_00553A60(); // 00553a60, original helper name unknown
+	// BW1W120 00553a60 BW1M119 inlined
+	void UpdateFallingSpellVideo();
 	// BW1W120 00553a10 BW1M119 0159ec40
 	void EndFallingSpellVideo();
 	// BW1W120 0054e4f0 BW1M119 01086050
@@ -482,9 +505,8 @@ public:
 	// BW1W120 0054e960 BW1M119 01072bb0
 	void EndTurn();
 	// BW1W120 0054ef40 BW1M119 0117b9a0
-	uint32_t InitOneTimeOnly();
+	bool32_t InitOneTimeOnly();
 	// BW1W120 0054f3b0 BW1M119 014e1990
-	// 0054f421 is a continuation in this function's exception frame, not another entry.
 	bool32_t Init();
 	// BW1W120 005550f0 BW1M119 013ecea0
 	void ReadRegistrySettings();
@@ -497,13 +519,13 @@ public:
 	// BW1W120 0063ee10 BW1M119 013e3b80
 	void SwitchProfile(LH_KEY key);
 	// BW1W120 005530c0 BW1M119 013e6c90
-	void SaveObject(LHOSFile& file, const MapCoords& coords);
+	uint32_t SaveObject(LHOSFile& file, const MapCoords& coords);
 	// BW1W120 0054ff80 BW1M119 010a2a00
-	static void KeyHandler(unsigned short param_1, LH_KEY param_2, unsigned short param_3, unsigned short param_4,
-	                       void* param_5);
+	static void KeyHandler(unsigned short message, LH_KEY key, unsigned short modifier,
+	                       unsigned short previous_key_state, void* context);
 	// BW1W120 0054ffe0 BW1M119 0109a1f0
-	static uint32_t MouseHandler(void* param_1, LH_MOUSE_EVENT_TYPE param_2, unsigned long param_3,
-	                             unsigned long param_4);
+	static uint32_t MouseHandler(void* context, LH_MOUSE_EVENT_TYPE event_type, unsigned long frame,
+	                             unsigned long time_delta);
 	// BW1W120 00550080 BW1M119 0149ac40
 	void UnfinishInitialisation();
 	// BW1W120 00550110 BW1M119 010d8f80
@@ -519,7 +541,7 @@ public:
 	// BW1W120 005507f0 BW1M119 010c8560
 	void Birthday();
 	// BW1W120 00550820 BW1M119 inlined
-	int MyPlayerID(unsigned long param_1);
+	int MyPlayerID(unsigned long user_id);
 	// BW1W120 005508a0 BW1M119 01066be0
 	GPlayer* GetNextPlayer(GPlayer* player);
 	// BW1W120 005508d0 BW1M119 014ffa10
@@ -531,12 +553,11 @@ public:
 	// BW1W120 005509b0 BW1M119 0105b3b0
 	GPlayer* GetPlayer(uint32_t player_index);
 	// BW1W120 005509e0 BW1M119 0100e8b0
-	GPlayer* GetPlayerFromReal(unsigned long param_1);
+	GPlayer* GetPlayerFromReal(unsigned long player_id);
 	// BW1W120 00550a10 BW1M119 inlined
-	GInterface* GetPlayerInterfaceFromReal(unsigned long param_1);
+	GInterface* GetPlayerInterfaceFromReal(unsigned long player_id);
 	// BW1W120 00550a30 BW1M119 inlined
-	// TODO: Windows takes no argument; recover the original Mac signature before implementing.
-	GPlayer* GetNextPlayerWithNoCreature(GPlayer* param_1);
+	GPlayer* GetNextPlayerWithNoCreature();
 	// BW1W120 00550a60 BW1M119 inlined
 	GPlayer* GetPlayer(PLAYER_NAME player_name);
 	// BW1W120 00550dd0 BW1M119 0157b2a0
@@ -549,15 +570,10 @@ public:
 	void SetPacket(PACKET_TYPE type, const MapCoords& coords);
 	// BW1W120 00550c50 BW1M119 010a7990
 	void SetPacket(PACKET_TYPE type, unsigned short first_value, unsigned short second_value);
-	// BW1W120 005514d0 BW1M119 01126590
-	void SetPacket(PACKET_TYPE type, unsigned long object_index, float value);
 	// BW1W120 00551530 BW1M119 01108490
 	void SetPacket(PACKET_TYPE type, unsigned long object_index, unsigned long player_number, float value);
 	// BW1W120 00551580 BW1M119 01566500
 	void SetPacket(PACKET_TYPE type, unsigned long object_index, MusicMoodPacket& packet);
-	// BW1W120 00550f10 BW1M119 0113d000
-	void SetPacket(PACKET_TYPE type, unsigned long object_index, LHPoint* first_point, LHPoint* second_point,
-	               float value);
 	// BW1W120 00550f80 BW1M119 01388940
 	void SetPacket(PACKET_TYPE type, unsigned long object_index, unsigned long first_value, unsigned long second_value,
 	               unsigned long third_value);
@@ -572,12 +588,43 @@ public:
 	               LHPoint* third_point, unsigned char sequence);
 	// BW1W120 00551090 BW1M119 013e5950
 	void SetPacket(PACKET_TYPE type, const HandPhysicsInfo& hand_physics);
+	// BW1W120 00550d80 BW1M119 null
+	void SetPacket(PACKET_TYPE type, const MapCoords& coords, unsigned short first_value, unsigned short second_value);
+	// BW1W120 00550df0 BW1M119 null
+	void SetPacket(PACKET_TYPE type, unsigned long object_index, unsigned long* values);
+	// BW1W120 00550e90 BW1M119 0157bf80
+	void SetPacket(PACKET_TYPE type, GestureSystemPacketData* data);
+	// BW1W120 00550ec0 BW1M119 014366d0
+	void SetPacket(PACKET_TYPE type, unsigned long object_index, GestureSystemPacketData* data);
+	// BW1W120 00550f10 BW1M119 0113d000
+	void SetPacket(PACKET_TYPE type, unsigned long object_index, LHPoint* first_point, LHPoint* second_point,
+	               float value);
+	// BW1W120 00550fd0 BW1M119 null
+	void SetPacket(PACKET_TYPE type, char* text);
+	// BW1W120 005510c0 BW1M119 null
+	void SetPacketWithData(PACKET_TYPE type, long size, void* data, uint8_t value, uint8_t name_length, uint8_t* name);
+	// BW1W120 00551150 BW1M119 null
+	void SetPacket(PACKET_TYPE type, const MapCoords& coords, LHPoint* first_point, LHPoint* second_point);
+	// BW1W120 005511c0 BW1M119 null
+	void SetPacket(PACKET_TYPE type, const MapCoords& coords, LHPoint* first_point, LHPoint* second_point,
+	               LHPoint* third_point);
+	// BW1W120 00551450 BW1M119 null
+	void SetPacket(PACKET_TYPE type, const MapCoords& coords, LHPoint* first_point, LHPoint* second_point,
+	               unsigned long first_value, unsigned long second_value);
+	// BW1W120 005514d0 BW1M119 01126590
+	void SetPacket(PACKET_TYPE type, unsigned long object_index, float value);
+	// BW1W120 00551510 BW1M119 0137a290
+	void SetPacket(PACKET_TYPE type, float value);
+	// BW1W120 005515d0 BW1M119 0100f360
+	void SetPacket(PACKET_TYPE type, const MapCoords& coords, LHPoint* point, unsigned char sequence);
+	// BW1W120 00551630 BW1M119 01001be0
+	void SetPacket(PACKET_TYPE type, LHPoint* first_point, LHPoint* second_point, unsigned char sequence);
 	// BW1W120 0054da00 BW1M119 01497220
 	void CancelIntro();
 	// BW1W120 00555240 BW1M119 01028140
 	void CheckNeedUpdateInfluence(float influence, float last_influence);
-	// BW1W120 null BW1M119 011a2940
-	void CloseOneTimeOnly();
+	// BW1W120 0054eb40 BW1M119 011a2940
+	bool32_t CloseOneTimeOnly();
 	// BW1W120 00551ee0 BW1M119 0100ce10
 	void* DecompressPacket(GPacket& packet, void* data);
 	// BW1W120 0054cb90 BW1M119 01566860
@@ -588,7 +635,7 @@ public:
 	void FlushPacketBuffer();
 	// BW1W120 null BW1M119 01011ab0
 	uint32_t GetInterfaceFromReal(unsigned long real_interface);
-	// BW1W120 null BW1M119 0100c0b0
+	// BW1W120 005558b0 BW1M119 0100c0b0
 	uint32_t GetInterfaceUpdateCount();
 	// BW1W120 null BW1M119 0110c080
 	GKeyBuffer* GetKeyBuffer();
@@ -596,11 +643,11 @@ public:
 	static LH_KEY GetKeyFromModifier(uint16_t modifier);
 	// BW1W120 inlined BW1M119 011193b0
 	GPlayer* OtherPlayer() { return &players[PlayerIndex == 0]; }
-	// BW1W120 null BW1M119 011ce750
+	// BW1W120 0054d920 BW1M119 011ce750
 	void PlayIntro(char* video_path, char* sound_path);
 	// BW1W120 00555b90 BW1M119 01108720
 	void ProcessDebugGameDataPacket(void* data, int size, GPlayer* player);
-	// BW1W120 null BW1M119 0151a640
+	// BW1W120 00552a00 BW1M119 0151a640
 	void RemoveAllPlayerSparkles();
 	// BW1W120 00551040 BW1M119 015634b0
 	void SetPacketWithData(PACKET_TYPE type, void* data, long size);
@@ -644,6 +691,8 @@ public:
 	uint32_t GetCameraTimeInc();
 	// BW1W120 inlined BW1M119 010736c0
 	GPlayer* GetNeutralPlayer() { return &players[NeutralPlayerIndex]; }
+	// BW1W120 inlined BW1M119 01001530
+	uint32_t GetGameTurn() const { return data.GameTurn; }
 	// BW1W120 00550a80 BW1M119 010c7100
 	unsigned long GetNoPlayers() const;
 	// BW1W120 00555130 BW1M119 01183980
@@ -651,7 +700,7 @@ public:
 	// BW1W120 00555180 BW1M119 null
 	GPlayer* GetWinningPlayer();
 	// BW1W120 005551d0 BW1M119 01177b60
-	bool IsCreaturePresent(CREATURE_BITS creature);
+	uint8_t IsCreaturePresent(CREATURE_BITS creature);
 #ifdef VERSION_BW1W110
 	// BW1W120 005559b0 BW1M119 010d1f40
 	LHPlayer* GetTeamLeaderLHPlayer();
@@ -672,9 +721,8 @@ public:
 	void ProcessKey(LH_KEY key, unsigned short modifier);
 	// BW1W120 0063f710 BW1M119 0102af40
 	void ProcessMapKeys();
-	// TODO: Original name unknown; callers supply this, callee selects LHInetWeather singleton.
-	// BW1W120 005557d0
-	void fn_005557D0();
+	// BW1W120 005557d0 BW1M119 inlined
+	void ProcessWeather();
 	// BW1W120 0063f830 BW1M119 010a1090
 	uint32_t ProcessBindableKeys(LH_KEY key, LH_KEY modifier_key, unsigned long mouse_button);
 	// BW1W120 0063f940 BW1M119 010a1200
@@ -702,6 +750,10 @@ public:
 
 	// BW1W120 00552ff0 BW1M119 010d4eb0
 	Town* FindClosestTown(const MapCoords& coords);
+	// BW1W120 00553050 BW1M119 null
+	GPlayer* FindPlayerWithName(wchar_t* name);
+	// BW1W120 005530a0 BW1M119 inlined
+	void SetGathering(bool32_t gathering);
 #ifndef VERSION_BW1W110
 	// BW1W120 005559b0 BW1M119 010d1f40
 	LHPlayer* GetTeamLeaderLHPlayer();

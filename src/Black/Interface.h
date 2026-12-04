@@ -282,6 +282,8 @@ public:
 	void CalculateHandState();
 	// BW1W120 005ce3f0 BW1M119 01363de0
 	static void SetupStatics();
+	// BW1W120 005ce410 BW1M119 01363d80
+	static void ReleaseStatics();
 	// BW1W120 005d78d0 BW1M119 01087140
 	static void CalculateToolTip(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align,
 	                             HELP_EVENT_TYPE* event);

@@ -231,10 +231,12 @@ void HandStateHolding::Update(float dt, LHMatrix* buffer)
 			if (creature == NULL ||
 			    creature->mind->agenda.CurrentPlan.creature_action != CREATURE_TAKE_OBJECT_FROM_HAND)
 			{
-				GGame::g_game->SetPacket(PACKET_TYPE_CANCEL_GIVE_TO_CREATURE, creature->GetIndexOffset());
+				GGame::g_game->SetPacket(PACKET_TYPE_CANCEL_GIVE_TO_CREATURE,
+				                         (unsigned long)creature->GetIndexOffset());
 			}
 #else
-			GGame::g_game->SetPacket(PACKET_TYPE_CANCEL_GIVE_TO_CREATURE, creature3d->creature->GetIndexOffset());
+			GGame::g_game->SetPacket(PACKET_TYPE_CANCEL_GIVE_TO_CREATURE,
+			                         (unsigned long)creature3d->creature->GetIndexOffset());
 #endif
 		}
 	}

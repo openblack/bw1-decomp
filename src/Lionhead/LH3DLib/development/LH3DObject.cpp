@@ -31,7 +31,7 @@
 #include "LH3DStaticObject.h"          /* For LH3DStaticObject */
 #include "LH3DSubMesh.h"               /* For LH3DSubMesh */
 #include "LH3DTShadow.h"               /* For LH3DTShadow */
-#include "LH3DTech.h"                  /* For Report3D__FPCce */
+#include "LH3DTech.h"                  /* For Report3D */
 #include "LH3DTexture.h"               /* For LH3DTexture */
 #include "LH3DZSorter.h"               /* For LH3DZSorter */
 #include "SnowCover.h"                 /* For SnowCover */
@@ -294,7 +294,7 @@ LH3DObject* LH3DObject::Create(ObjectType object_type)
 	case CITADEL:
 		return new LH3DCitadel();
 	}
-	Report3D__FPCce("LH3DObject::Create Bad Type.\n");
+	Report3D("LH3DObject::Create Bad Type.\n");
 	return NULL;
 }
 
@@ -302,7 +302,7 @@ bool32_t LH3DObject::Open()
 {
 	if (g_b_open)
 	{
-		Report3D__FPCce("LH3DObject::Open allready open!\n");
+		Report3D("LH3DObject::Open allready open!\n");
 		return false;
 	}
 	g_b_open = true;
@@ -387,20 +387,20 @@ bool32_t LH3DObject::Close()
 	}
 	if (!g_b_open)
 	{
-		Report3D__FPCce("# LH3DObject::Close not open!\n");
+		Report3D("# LH3DObject::Close not open!\n");
 		return false;
 	}
 	if (g_count_static_object)
 	{
-		Report3D__FPCce("# LH3DObject: %d static objects not released.\n", g_count_static_object);
+		Report3D("# LH3DObject: %d static objects not released.\n", g_count_static_object);
 	}
 	if (g_count_animated_object)
 	{
-		Report3D__FPCce("# LH3DObject: %d animated objects not released.\n", g_count_animated_object);
+		Report3D("# LH3DObject: %d animated objects not released.\n", g_count_animated_object);
 	}
 	if (g_count_complex_object)
 	{
-		Report3D__FPCce("# LH3DObject: %d complex objects not released.\n", g_count_complex_object);
+		Report3D("# LH3DObject: %d complex objects not released.\n", g_count_complex_object);
 	}
 	g_b_open = false;
 	for (int i = 0; i < LH3D_OBJECT_ENV_MATS; i++)

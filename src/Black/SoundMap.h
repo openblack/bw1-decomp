@@ -56,8 +56,6 @@ public:
 
 	// Override methods
 
-	// BW1W120 0054ba10 BW1M119 013d88d0
-	virtual ~GSoundMap();
 	// BW1W120 0071d990 BW1M119 0106aa90
 	virtual void Dump();
 
@@ -90,13 +88,15 @@ public:
 	// Constructors
 
 	// BW1W120 0054b9d0 BW1M119 inlined
-	GSoundMap()
+	GSoundMap() { SetToZero(); }
+	// BW1W120 0071d6d0 BW1M119 0101b120
+	void Reset();
+	// BW1W120 inlined BW1M119 010e4150
+	void SetToZero()
 	{
 		Reset();
 		memset(Volumes, 0, sizeof(Volumes));
 	}
-	// BW1W120 0071d6d0 BW1M119 0101b120
-	void Reset();
 };
 
 #endif /* BW1_DECOMP_SOUND_MAP_INCLUDED_H */

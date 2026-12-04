@@ -1572,7 +1572,7 @@ void ScriptedScreenShot::TakeFullScreen()
 	{
 		return;
 	}
-	Report3D__FPCce("Request Snapshot.\n");
+	Report3D("Request Snapshot.\n");
 	DDSURFACEDESC2 surfaceDesc;
 	memset(&surfaceDesc, 0, sizeof(surfaceDesc));
 	surfaceDesc.dwSize = sizeof(surfaceDesc);
@@ -1643,7 +1643,7 @@ void ScriptedScreenShot::TakeFullScreen()
 		{
 			const uint32_t* pixels = static_cast<const uint32_t*>(surfaceDesc.lpSurface);
 			long            pitchPixels = surfaceDesc.lPitch / (long)sizeof(*pixels);
-			Report3D__FPCce("%d PITCH\n", pitchPixels);
+			Report3D("%d PITCH\n", pitchPixels);
 			for (y = 0; y < SCRIPTED_SCREEN_SHOT_FULL_HEIGHT; y++)
 			{
 				long     rowOffset = (long)(y * scaleY) * pitchPixels;
@@ -1727,7 +1727,7 @@ void ScriptedScreenShot::Process()
 		TakeFullScreen();
 		return;
 	}
-	Report3D__FPCce("Request Snapshot.\n");
+	Report3D("Request Snapshot.\n");
 	DDSURFACEDESC2 surfaceDesc;
 	memset(&surfaceDesc, 0, sizeof(surfaceDesc));
 	surfaceDesc.dwSize = sizeof(surfaceDesc);
@@ -3855,7 +3855,7 @@ InfluenceCircle::InfluenceCircle(long player, const LHPoint& pos, float radius)
 	Segments = max(INFLUENCE_CIRCLE_MIN_SEGMENTS, Segments);
 	Segments = min(Segments, INFLUENCE_CIRCLE_MAX_SEGMENTS);
 	long vertices = (Segments + 1) * INFLUENCE_CIRCLE_ROW_VERTICES;
-	Report3D__FPCce("InfluenceCircle: seg=%d vert=%d\n", Segments, vertices);
+	Report3D("InfluenceCircle: seg=%d vert=%d\n", Segments, vertices);
 	Points = (LHPoint*)LH3DMem::AllocClear(vertices * sizeof(LHPoint));
 	UVs = (float*)LH3DMem::AllocClear(vertices * 2 * sizeof(float));
 	Colours = (unsigned long*)LH3DMem::AllocClear(vertices * sizeof(unsigned long));
@@ -5595,11 +5595,11 @@ void LoadTextureCitadel(char* name, uint8_t* rgb_pixels)
 	LHFileLength(name, &size);
 	if (size == 0 || IsRawFile(name))
 	{
-		Report3D__FPCce("LoadTextureCitadel %s not present\n", name);
+		Report3D("LoadTextureCitadel %s not present\n", name);
 		memset(rgb_pixels, 0, CITADEL_TEXTURE_BYTES);
 		return;
 	}
-	Report3D__FPCce("LoadTextureCitadel %s\n", name);
+	Report3D("LoadTextureCitadel %s\n", name);
 	IDirectDrawSurface7* surface = NULL;
 	LH3DCT*              textureContainer = LH3DCT::CreateFromDisk(name);
 	if (textureContainer == NULL)

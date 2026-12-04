@@ -19,7 +19,7 @@
 #include <Lionhead/LH3DLib/development/LH3DLevelOfDetail.h> /* For LH3DLevelOfDetail */
 #include <Lionhead/LH3DLib/development/LH3DP3.h>            /* For HasSSE2 */
 #include <Lionhead/LH3DLib/development/LH3DRender.h>        /* For LH3DRender */
-#include <Lionhead/LH3DLib/development/LH3DTech.h>          /* For LH3DTech::g_delta_time, Report3D__FPCce */
+#include <Lionhead/LH3DLib/development/LH3DTech.h>          /* For LH3DTech::g_delta_time, Report3D */
 #include <Lionhead/LH3DLib/development/LH3DText.h>          /* For GatheringText */
 #include <Lionhead/LH3DLib/development/LH3DTexture.h>       /* For LH3DTexture */
 #include <Lionhead/LH3DLib/development/LH3DVRAMTex.h>       /* For LH3DVRAMTex */
@@ -91,7 +91,7 @@ void SetTurnOffMouseMove(bool turn_off);
 // BW1W120 0054d610 BW1M119 01017530
 void SetFPU();
 // BW1W120 00555530 BW1M119 0135d010
-void DoCitadelMultiplayer();
+bool DoCitadelMultiplayer();
 // BW1W120 007dedd0
 void LHClearFPUExceptions(unsigned int mask);
 
@@ -616,7 +616,7 @@ int pc_main(int argc, char* argv[])
 		slim::TbIME::DisableDefaultIme(LHSys::GetScreen().MsWindowHandle);
 		PlayLogoScreens();
 		LHResetFPU();
-		Report3D__FPCce("InitialiseAudio\n");
+		Report3D("InitialiseAudio\n");
 		GGlobal::Global.InitialiseAudio();
 		LHResetFPU();
 		if (ARGS_PREINTROVIDEO || !PlayerProfile::GetNumberOfProfiles())
