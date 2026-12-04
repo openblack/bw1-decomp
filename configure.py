@@ -312,6 +312,15 @@ if config.version == "BW1W100":
         "_piGetXping",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    # libcpmt's locale.obj: _Locimp::_Makeloc and codecvt<char>'s constructor have no callers in
+    # 1.00, so /OPT:REF dropped them with what only they call, wlocale.obj's _Makewloc,
+    # xlocale.obj's _Makexloc and _Getcvt.
+    for _dead_function in [
+        "?_Makewloc@_Locimp@locale@std@@CAXABV_Locinfo@3@HPAV123@PBV23@@Z",
+        "?_Makexloc@_Locimp@locale@std@@CAXABV_Locinfo@3@HPAV123@PBV23@@Z",
+        "__Getcvt",
+    ]:
+        config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
     # bodge_to_force_compilation_of_versions has no callers, so /OPT:REF dropped it
     # and every LHScriptX/LHScriptCommandX member only it calls.
     for _dead_function in [
@@ -1446,7 +1455,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/VillagerHousewife.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerLeader.cpp"),
             GameCodeObject(NonMatching, "Black/villagernames.cpp"),
-            GameCodeObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Black/VillagerPlaytime.cpp"),
+            GameCodeObject(Matching, "Black/VillagerPlaytime.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerReaction.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerReactionToCreature.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerScript.cpp"),
@@ -1511,7 +1520,7 @@ config.libs = [
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\xlock.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\string.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\ios.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcpmt", "build\\intel\\mt_obj\\locale.obj", progress_category="sdk"),
+            LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\locale.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\locale0.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\uncaught.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\_tolower.obj", progress_category="sdk"),
@@ -1522,8 +1531,8 @@ config.libs = [
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\xwctomb.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\xmbtowc.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\xstrcoll.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcpmt", "build\\intel\\mt_obj\\iostream.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcpmt", "build\\intel\\mt_obj\\wiostrea.obj", progress_category="sdk"),
+            LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\iostream.obj", progress_category="sdk"),
+            LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\wiostrea.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\wlocale.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\xlocale.obj", progress_category="sdk"),
 
@@ -2169,10 +2178,10 @@ config.libs = [
         "progress_category": "sdk",
         "objects": [
             Object(Matching, "Lionhead/LHLog/ver4.0/ErrorCodes.cpp", pch=lhlog_pch),
-            Object(MatchingFor("BW1W110", "BW1WCI"), "Lionhead/LHLog/ver4.0/LHAssert.cpp", pch=lhlog_pch),
-            Object(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHLog/ver4.0/LHDebugStack.cpp", pch=lhlog_pch),
+            Object(MatchingFor("BW1W100", "BW1W110", "BW1WCI"), "Lionhead/LHLog/ver4.0/LHAssert.cpp", pch=lhlog_pch),
+            Object(Matching, "Lionhead/LHLog/ver4.0/LHDebugStack.cpp", pch=lhlog_pch),
             Object(NonMatching, "Lionhead/LHLog/ver4.0/LHGenLog.cpp", pch=lhlog_pch),
-            Object(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHLog/ver4.0/LHLogProps.cpp", pch=lhlog_pch),
+            Object(Matching, "Lionhead/LHLog/ver4.0/LHLogProps.cpp", pch=lhlog_pch),
             Object(MatchingFor("BW1W110"), "Lionhead/LHLog/ver4.0/LHVersion.cpp", pch=lhlog_pch),
             Object(NonMatching, "Lionhead/LHLog/ver4.0/LogUtils.cpp", pch=lhlog_pch),
             # libcmt_lhlog: SP4's libcmt in 1.00 and 1.10, Visual Studio .NET 2002's in 1.20.
@@ -2335,7 +2344,7 @@ config.libs = [
         "progress_category": "sdk",
         "objects": [
             MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHChannel.cpp"),
-            MultiplayerObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHConnection.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHConnection.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHConnectionServer.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHDatabase.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHFileDownload.cpp"),
@@ -2344,21 +2353,21 @@ config.libs = [
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHLobbyServer.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHMail.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHMessageServer.cpp"),
-            MultiplayerObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHMPPacketSave.cpp"),
-            MultiplayerObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHNetErrors.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHMPPacketSave.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHNetErrors.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHNetEvent.cpp"),
-            MultiplayerObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHNetTypes.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHNetTypes.cpp"),
             MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHNetUser.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHNetUtils.cpp"),
-            MultiplayerObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHPacketisableObject.cpp"),
-            MultiplayerObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHPlayer.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHPacketisableObject.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHPlayer.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHPOP3.cpp"),
-            MultiplayerObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHSerial.cpp"),
-            MultiplayerObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHServerListener.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHSerial.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHServerListener.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHSession.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHSNMP.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHSocket.cpp"),
-            MultiplayerObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHTCPServerListener.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHTCPServerListener.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHTransport.cpp"),
             MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHTransportInfo.cpp"),
             MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/Version.cpp"),

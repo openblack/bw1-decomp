@@ -2792,6 +2792,7 @@ Black/villagernames.cpp:
 Black/VillagerPlaytime.cpp:
 	.text       start:0x006F18E0 end:0x006F1B30
 	.rdata      start:0x008D1B04 end:0x008D1B0C
+	.CRT$XCU    start:0x008F7248 end:0x008F724C align:4
 	.bss        start:0x00CDAAC4 end:0x00CDAAC8
 
 Black/VillagerReaction.cpp:
@@ -3078,18 +3079,29 @@ lib/libcpmt/locale0.obj:
 lib/libcpmt/locale.obj:
 	.text       start:0x00729BE9 end:0x00729D79 align:1
 	.text$x     start:0x007E95CC end:0x007E9628 align:4
+	.xdata$x    start:0x008EEC40 end:0x008EECB8 align:8
+	.CRT$XCU    start:0x008F73B4 end:0x008F73B8 align:4
+	.bss        start:0x00D5AC1C end:0x00D5AC30 align:4
 
 lib/libcpmt/iostream.obj:
 	.text       start:0x00729D79 end:0x0072A765 align:1
 	.text$x     start:0x007E9628 end:0x007E9734 align:4
-	.rdata      start:0x008D55B8 end:0x008D55F4
+	.rdata      start:0x008D55B8 end:0x008D55F0
+	.rdata$r    start:0x008EDDD4 end:0x008EDE24 align:8
+	.xdata$x    start:0x008EECB8 end:0x008EEDC8 align:8
+	.CRT$XCU    start:0x008F73B8 end:0x008F73D8 align:4
 	.data       start:0x00B4DD64 end:0x00B4DDA4
+	.bss        start:0x00D5AC30 end:0x00D5AE20 align:8
 
 lib/libcpmt/wiostrea.obj:
 	.text       start:0x0072A765 end:0x0072B5D8 align:1
 	.text$x     start:0x007E9734 end:0x007E9888 align:4
-	.rdata      start:0x008D55F4 end:0x008D568C
+	.rdata      start:0x008D55F0 end:0x008D5688
+	.rdata$r    start:0x008EDE24 end:0x008EDFC8 align:8
+	.xdata$x    start:0x008EEDC8 end:0x008EEF28 align:8
+	.CRT$XCU    start:0x008F73D8 end:0x008F7400 align:4
 	.data       start:0x00B4DDA4 end:0x00B4DEDC
+	.bss        start:0x00D5AE20 end:0x00D5B014 align:8
 
 lib/libcpmt/_tolower.obj:
 	.text       start:0x0072B5D8 end:0x0072B7E7 align:1

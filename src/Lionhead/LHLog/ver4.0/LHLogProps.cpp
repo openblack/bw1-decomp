@@ -6,7 +6,7 @@
 #include "LHLogger.h"
 #include "LHLogMacros.h"
 
-#if defined(VERSION_BW1W110) || defined(VERSION_BW1WCI)
+#if defined(VERSION_BW1W100) || defined(VERSION_BW1W110) || defined(VERSION_BW1WCI)
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) + 1)
 #endif

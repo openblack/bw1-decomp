@@ -15,6 +15,12 @@ struct _EXCEPTION_POINTERS;
 class LH_LOG_API LHDebugStack
 {
 public:
+#if defined(VERSION_BW1W100)
+	// BW1W120 10002160 BW1M119 01171c20 (LHCombined Release)
+	int Initialise() const;
+	// BW1W120 10002250 BW1M119 01171be0 (LHCombined Release)
+	void CloseDown() const;
+#else
 	// BW1W120 10002160 BW1M119 01171c20 (LHCombined Release)
 	static int Initialise();
 	// BW1W120 10002250 BW1M119 01171be0 (LHCombined Release)
@@ -23,6 +29,7 @@ public:
 	static int GetFunctionName(HINSTANCE__* instance, void* address, char* name);
 	// BW1W120 10002330 BW1M119 01171890 (LHCombined Release)
 	static int GetFunctionNameThatCalledThisFunction(HINSTANCE__* instance, char* name);
+#endif
 
 	// BW1W120 100024d0 BW1M119 01171b80 (LHCombined Release)
 	void UpdateStackInformation();
@@ -37,9 +44,14 @@ public:
 private:
 	// BW1W120 10002380 BW1M119 01171a40 (LHCombined Release)
 	int UpdateStack(_EXCEPTION_POINTERS* exception);
+#if defined(VERSION_BW1W100)
+	// BW1W120 10002280 BW1M119 01171960 (LHCombined Release)
+	int GetFunctionName(HINSTANCE__* instance, void* address, char* name);
+#else
 
 	// BW1W120 10022df0 BW1M119 0138e2ca (LHCombined Release)
 	static short BeenInitialisedCount;
+#endif
 
 	char    FunctionNames[LH_DEBUG_STACK_MAX_FUNCTIONS][LH_DEBUG_STACK_FUNCTION_NAME_SIZE]; /* 0x0 */
 	uint8_t FunctionCount;                                                                  /* 0x4000 */

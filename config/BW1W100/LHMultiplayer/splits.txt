@@ -190,7 +190,7 @@ Lionhead/LHMultiplayer/ver4.0/LHServerListener.cpp:
 
 Lionhead/LHMultiplayer/ver4.0/LHSession.cpp:
 	.text       start:0x1001C400 end:0x1001F2D0
-	.text$x     start:0x1004F7A0 end:0x1004F930
+	.text$x     start:0x1004F7A0 end:0x1004F930 align:16
 	.xdata$x    start:0x10053018 end:0x10053188
 	.CRT$XCU    start:0x10061074 end:0x10061080 align:4
 	.data       start:0x100629C4 end:0x10062A18
@@ -220,7 +220,7 @@ Lionhead/LHMultiplayer/ver4.0/LHTCPServerListener.cpp:
 
 Lionhead/LHMultiplayer/ver4.0/LHTransport.cpp:
 	.text       start:0x10022240 end:0x10024190
-	.text$x     start:0x1004F990 end:0x1004FAC2
+	.text$x     start:0x1004F990 end:0x1004FAC2 align:16
 	.xdata$x    start:0x10053208 end:0x10053388
 	.CRT$XCU    start:0x10061088 end:0x1006108C align:4
 	.data       start:0x10062A88 end:0x10062AA8
