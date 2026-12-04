@@ -873,14 +873,14 @@ Black/DanceLight.cpp:
 Black/DanceShape.cpp:
 	.text       start:0x004ED280 end:0x004EDC20
 	.rdata      start:0x008130F0 end:0x00814920
-	.data       start:0x00B165E0 end:0x00B16624
+	.data       start:0x00B165E0 end:0x00B1660A
 
 Black/Data.cpp:
 	.text       start:0x004EDC20 end:0x004EDE90
 	.rdata      start:0x00814920 end:0x00814944
 	.rdata$r    start:0x008DF530 end:0x008DF580
 	.CRT$XCU    start:0x008F64B8 end:0x008F64BC align:4
-	.data       start:0x00B16624 end:0x00B16690
+	.data       start:0x00B16610 end:0x00B16690
 	.bss        start:0x00BE7260 end:0x00BE7264
 
 Black/DeadTree.cpp:
