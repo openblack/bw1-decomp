@@ -768,6 +768,12 @@ public:
 		Flags = (Flags & ~GAME_THING_WITH_POS_FLAG_INDESTRUCTIBLE) |
 		        ((indestructable & 1) << GAME_THING_WITH_POS_FLAG_INDESTRUCTIBLE_BIT);
 	}
+	// BW1W120 inlined BW1M119 0112bcf0
+	void SetCannotBePhysics(bool32_t cannot_be_physics)
+	{
+		Flags = (Flags & ~GAME_THING_WITH_POS_FLAG_IMMOVABLE) |
+		        ((cannot_be_physics & 1) << GAME_THING_WITH_POS_FLAG_IMMOVABLE_BIT);
+	}
 	// BW1W120 00768540 BW1M119 0159c070
 	uint32_t AttitudeToCreatureNone();
 	// BW1W120 00768550 BW1M119 0159c020
