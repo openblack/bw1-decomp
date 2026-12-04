@@ -47,7 +47,7 @@ Lionhead/LHMultiplayer/ver4.0/LHConnection.cpp:
 
 Lionhead/LHMultiplayer/ver4.0/LHConnectionServer.cpp:
 	.text       start:0x10005500 end:0x10007140
-	.text$x     start:0x1004EF60 end:0x1004EFF0
+	.text$x     start:0x1004EF60 end:0x1004EFF0 align:16
 	.rdata      start:0x1005058C end:0x100505C0
 	.xdata$x    start:0x100526B0 end:0x10052758
 	.CRT$XCU    start:0x10061010 end:0x10061014 align:4
@@ -147,7 +147,7 @@ Lionhead/LHMultiplayer/ver4.0/LHNetUser.cpp:
 
 Lionhead/LHMultiplayer/ver4.0/LHNetUtils.cpp:
 	.text       start:0x10018220 end:0x100197D0
-	.text$x     start:0x1004F6C0 end:0x1004F6E0
+	.text$x     start:0x1004F6C0 end:0x1004F6E0 align:16
 	.xdata$x    start:0x10052EF8 end:0x10052F20
 	.CRT$XCU    start:0x1006105C end:0x10061060 align:4
 	.data       start:0x100626A8 end:0x100628BC
@@ -190,7 +190,7 @@ Lionhead/LHMultiplayer/ver4.0/LHServerListener.cpp:
 
 Lionhead/LHMultiplayer/ver4.0/LHSession.cpp:
 	.text       start:0x1001C400 end:0x1001F2D0
-	.text$x     start:0x1004F7A0 end:0x1004F930
+	.text$x     start:0x1004F7A0 end:0x1004F930 align:16
 	.xdata$x    start:0x10053018 end:0x10053188
 	.CRT$XCU    start:0x10061074 end:0x10061080 align:4
 	.data       start:0x100629C4 end:0x10062A18
@@ -220,7 +220,7 @@ Lionhead/LHMultiplayer/ver4.0/LHTCPServerListener.cpp:
 
 Lionhead/LHMultiplayer/ver4.0/LHTransport.cpp:
 	.text       start:0x10022240 end:0x10024190
-	.text$x     start:0x1004F990 end:0x1004FAC2
+	.text$x     start:0x1004F990 end:0x1004FAC2 align:16
 	.xdata$x    start:0x10053208 end:0x10053388
 	.CRT$XCU    start:0x10061088 end:0x1006108C align:4
 	.data       start:0x10062A88 end:0x10062AA8
@@ -1007,8 +1007,20 @@ LHMultiplayer/lib/libcmt/clock.obj:
 	.CRT$XIC    start:0x100610A8 end:0x100610AC
 	.bss        start:0x1006CAD8 end:0x1006CAE0
 
+LHMultiplayer/lib/libc/atof.obj:
+	.text       start:0x1004E87D end:0x1004E8CA align:1
+
 LHMultiplayer/lib/libcmt/qsort.obj:
 	.text       start:0x1004E8CA end:0x1004EA98 align:1
 
 LHMultiplayer/lib/libcmt/vsprintf.obj:
 	.text       start:0x1004EA98 end:0x1004EAE9 align:1
+
+LHMultiplayer/lib/libc/strtok.obj:
+	.text       start:0x1004EAE9 end:0x1004EB85 align:1
+	.bss        start:0x1006CAE0 end:0x1006CAE4
+
+LHMultiplayer/lib/libc/cfin.obj:
+	.text       start:0x1004EB85 end:0x1004EC16 align:1
+	.data       start:0x10068380 end:0x10068384
+	.bss        start:0x1006CAE8 end:0x1006CB00

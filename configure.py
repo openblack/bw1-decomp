@@ -179,7 +179,7 @@ config.compilers_tag = {
     "BW1WCI": "6.5",
 }[config.version]
 config.linker_version = f"MSVC/{config.compilers_tag}"
-config.lld_link_tag = "bw1-decomp-026"
+config.lld_link_tag = "bw1-decomp-028"
 # Static libraries to pull verbatim CRT objects from (see LibObject). They are
 # not committed and not downloaded — you must supply them yourself: place each
 # .lib at orig/libs/<package>/<lib>.lib. See the README for how to obtain them.
@@ -192,13 +192,15 @@ config.lld_link_tag = "bw1-decomp-026"
 # libraries name their objects alike, so one LibObject per object serves every
 # version that has it; VS.NET 2002 keeps the C++ exception handling ones one
 # directory up (lhlog_eh).
+# libc is the single-threaded CRT LHMultiplayerR.dll took atof, strtok and cfin
+# from in 1.00, 1.10 and Creature Isle; 1.20 and 1.30 took them from libcmt.
 lhlog_eh = "..\\build\\intel\\mt_obj\\" if config.version in ("BW1W120", "BW1W130") else "build\\intel\\mt_obj\\"
 config.static_libs = {
-    "BW1W100": {"msvcrtd": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.4", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.0", "amaths": "amaths-2.0"},
-    "BW1W110": {"msvcrtd": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.4", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.0", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "libircmt": "icc-5.0.115"},
+    "BW1W100": {"msvcrtd": "msvc6.5", "libc": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.4", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.0", "amaths": "amaths-2.0"},
+    "BW1W110": {"msvcrtd": "msvc6.5", "libc": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.4", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.0", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "libircmt": "icc-5.0.115"},
     "BW1W120": {"msvcrtd": "msvc6.5", "libcmt_lhlog": "msvc7.0:libcmt", "libcmt": "msvc6.5", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.5", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "libircmt": "icc-5.0.115"},
     "BW1W130": {"msvcrtd": "msvc6.5", "libcmt_lhlog": "msvc7.0:libcmt", "libcmt": "msvc6.5", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.5", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "libircmt": "icc-5.0.115"},
-    "BW1WCI": {"msvcrtd": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.5", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.5", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "libircmt": "icc-5.0.115"},
+    "BW1WCI": {"msvcrtd": "msvc6.5", "libc": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.5", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.5", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "libircmt": "icc-5.0.115"},
 }[config.version]
 
 config.context_keep_dirs = [
@@ -295,6 +297,30 @@ if config.version == "BW1W100":
         "?GetZByAngleBigDistance@GUtils@@SAJGJ@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    # GameSpy's chatChangeNick, chatEnumChannels, chatGetChannelTopic, chatGetChannelMode,
+    # chatGetUserMode and chatSetQuietMode have no callers in 1.00, so /OPT:REF dropped them
+    # with the chatHandlers.c filters only they add, nonport.c's SetSockBlocking with the only
+    # call to ioctlsocket, and peerGetPlayersCrossPing with peerPing.c's piGetXping.
+    for _dead_function in [
+        "_ciAddNICKFilter",
+        "_ciAddLISTFilter",
+        "_ciAddTOPICFilter",
+        "_ciAddCMODEFilter",
+        "_ciAddUMODEFilter",
+        "_ciAddUNQUIETFilter",
+        "_ioctlsocket@12",
+        "_piGetXping",
+    ]:
+        config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    # libcpmt's locale.obj: _Locimp::_Makeloc and codecvt<char>'s constructor have no callers in
+    # 1.00, so /OPT:REF dropped them with what only they call, wlocale.obj's _Makewloc,
+    # xlocale.obj's _Makexloc and _Getcvt.
+    for _dead_function in [
+        "?_Makewloc@_Locimp@locale@std@@CAXABV_Locinfo@3@HPAV123@PBV23@@Z",
+        "?_Makexloc@_Locimp@locale@std@@CAXABV_Locinfo@3@HPAV123@PBV23@@Z",
+        "__Getcvt",
+    ]:
+        config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
     # bodge_to_force_compilation_of_versions has no callers, so /OPT:REF dropped it
     # and every LHScriptX/LHScriptCommandX member only it calls.
     for _dead_function in [
@@ -389,6 +415,9 @@ if config.version == "BW1W100":
     config.base_ldflags.append(
         "/alternatename:?HasTimeElapsedSinceCategoryTriggered@HelpSystem@@QBEHW4HELP_SET_CATEGORY@@M@Z=_abort"
     )
+    # Only ieeemisc.obj's _isnan and _fpclass are called in 1.00; /OPT:REF dropped
+    # its _scalb, the only user of ldexp, which the link does not take.
+    config.base_ldflags.append("/alternatename:_ldexp=_abort")
 # LHLogR.dll's project links without /DEBUG: unlike LHAudio (but for Creature
 # Isle's, below), LHMultiplayer, LHDialog (and runblack from 1.10 on) it has no
 # debug directory in any version. Without /DEBUG, link.exe (6.0 and VS.NET 2002's
@@ -431,7 +460,9 @@ config.module_ldflags = {
 }
 # Creature Isle's LHaudiodllR.dll has no debug directory either (1.00 to 1.30's
 # has one): it was linked without /DEBUG, so with /OPT:REF and /OPT:ICF too. The
-# functions ICF merged are aliases in its symbols.txt, which the fold resolves.
+# functions ICF merged are aliases in its symbols.txt, which the fold resolves for
+# the recompiled units; lld-link's /OPT:ICF, which like link.exe's compares COMDAT
+# checksums, merges the libcmt objects' (trnsctrl.obj's _CallMemberFunction1).
 # /OPT:REF collects what a recompiled unit holds beyond the image (Midi's unused
 # vector constructor iterator, Debug's LHDebugGetQMixerErrorText), the split's
 # own function sections being plain (function_comdat in config.yml). The fold
@@ -455,6 +486,9 @@ if config.version == "BW1WCI":
     _lhaudio_dll = Path("orig") / config.version / "LHaudiodllR.dll"
     config.module_ldflags["LHAudio"] = [
         "/OPT:REF",
+        # link.exe's folds are reproduced on the recompiled units (see icf_links); lld-link's own
+        # ICF would fold identical functions link.exe kept apart, such as LHAudioDebug.cpp's empty
+        # initializer and LHAudioMusic.cpp's empty PlayOptions destructors
         "/OPT:NOICF",
         "/OPT:NOLLDTAILMERGE",
         "/includeglob:gap_*",
@@ -465,19 +499,23 @@ if config.version == "BW1WCI":
         # _lhlog_dead_imports): thread.obj's _beginthreadex, tidtable.obj's
         # ___threadhandle, mlock.obj's _lockerr_exit, winsig.obj's signal,
         # winxfltr.obj's _XcptFilter, a_loc.obj's and w_loc.obj's
-        # ___crtGetLocaleInfo, and the math error handlers of fpexcept.obj and
-        # ldexp.obj, which are not linked; LHFile's AllocSegDataMem, the only
-        # user of LHLog's LH_LOG_NO_MEMORY_TEXT, which the DLL does not import;
-        # and LHOSFile's directory, rename, delete and LHLoadData functions (it was
-        # built with /Gy), which zlib's uncompress, not linked, and the file
-        # functions below only serve
+        # ___crtGetLocaleInfo, ieeemisc.obj's _scalb, whose ldexp is not
+        # linked, and getqloc.obj's ___get_qualified_locale and the locale
+        # enumeration it calls, whose _itoa is not linked; LHFile's AllocSegDataMem, the only user of LHLog's
+        # LH_LOG_NO_MEMORY_TEXT, which the DLL does not import; and LHOSFile's
+        # directory, rename, delete and LHLoadData functions (it was built with
+        # /Gy), which zlib's uncompress, not linked, and the file functions below
+        # only serve; and zlib's adler32 and inflate_codes* (adler32.c and infcodes.c keep
+        # nothing in the image), which only the dropped code of inflate.c and infblock.c calls
         *(f"/alternatename:{_name}=__imp__ExitProcess@4" for _name in (
             "__imp__CreateThread@24", "__imp__ResumeThread@4", "__imp__GetCurrentThread@0",
             "__imp__FatalAppExitA@8", "__imp__SetConsoleCtrlHandler@8", "__imp__UnhandledExceptionFilter@4",
             "__imp__GetLocaleInfoA@16", "__imp__GetLocaleInfoW@16", "__imp_?LH_LOG_NO_MEMORY_TEXT@@3PADA",
             "__imp__FindFirstFileA@8", "__imp__FindNextFileA@8", "__imp__FindClose@4", "__imp__MoveFileA@8",
-            "__imp__DeleteFileA@4", "__imp__CoFileTimeToDosDateTime@12")),
-        *(f"/alternatename:{_name}=_abort" for _name in ("__except1", "__except2", "__handle_qnan1", "__handle_qnan2", "_ldexp", "_uncompress")),
+            "__imp__DeleteFileA@4", "__imp__CoFileTimeToDosDateTime@12", "__imp__IsValidLocale@8",
+            "__imp__IsValidCodePage@4", "__imp__EnumSystemLocalesA@8", "__imp__GetUserDefaultLCID@0")),
+        *(f"/alternatename:{_name}=_abort" for _name in (
+            "_ldexp", "_uncompress", "__itoa", "_adler32", "_inflate_codes", "_inflate_codes_free", "_inflate_codes_new")),
     ]
 # The links whose image link.exe built with /OPT:ICF: LHLog's in every version,
 # runblack 1.00's (built with /Gy, below) and Creature Isle's LHAudio. Every other
@@ -489,19 +527,28 @@ if config.version == "BW1W100":
     # CRT statics identical in two objects, folded onto the copy the image kept: a_map.obj's
     # _strncnt (a_cmp.obj has one), woutput.obj's _get_int_arg and _get_int64_arg (output.obj),
     # initmon.obj's _fix_grouping (initnum.obj), and ehvecdtr.obj's ArrayUnwindFilter, which
-    # frame.obj's FrameUnwindFilter matches.
+    # frame.obj's FrameUnwindFilter matches. GameSpy's nonport.c keeps static copies of
+    # peerRand.c's Util_RandInt, longrand and nextlongrand, which the image kept for both,
+    # peerPing.c's buffer free was folded onto chatSocket.c's static ciBufferFree, and
+    # peerOperations.c's piGetBasicUserInfoCallback onto peerGlobalCallbacks.c's.
     config.icf_static_folds["runblack"] = [
         "_strncnt",
         "_get_int_arg",
         "_get_int64_arg",
         "_fix_grouping",
         "?FrameUnwindFilter@@YAHPAU_EXCEPTION_POINTERS@@@Z",
+        "_Util_RandInt",
+        "_ciBufferFree",
+        "_piGetBasicUserInfoCallback",
     ]
+    # The other way round in LHLogR.dll: ehvecdtr.obj's ArrayUnwindFilter folded onto frame.obj's.
+    config.icf_static_folds["LHLog"] = ["?ArrayUnwindFilter@@YAHPAU_EXCEPTION_POINTERS@@@Z"]
 if config.version == "BW1WCI":
     config.icf_links.append("LHAudio")
     # Built with /Gy, the LHFile and LHAudio units' static LHLogDebugBreak copies are COMDATs:
     # the fold kept LHOSFile's, which every other unit calls.
-    config.icf_static_folds["LHAudio"] = ["?LHLogDebugBreak@@YAXXZ"]
+    # The same fold kept a_cmp.obj's _strncnt, the later of its and a_map.obj's.
+    config.icf_static_folds["LHAudio"] = ["?LHLogDebugBreak@@YAXXZ", "_strncnt"]
 config.reconfig_deps = []
 
 # Post-link patch: applies version-specific binary fixups after linking,
@@ -715,11 +762,12 @@ NonMatching = False               # Object does not match and should not be link
 Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
 
 
-# Object is only matching for specific versions
+# Splits are now fully contiguous and partial matches are disabled, choose either NonMatching or Matching for all versions
 def MatchingFor(*versions):
-    if set(versions) >= set(VERSIONS):
-        sys.exit(f"MatchingFor{versions} lists every version: use Matching instead")
-    return config.version in versions
+    sys.exit(
+        f"MatchingFor{versions}: splits are now fully contiguous and partial matches are disabled, "
+        "choose either NonMatching or Matching for all versions"
+    )
 
 
 # An object linked verbatim from a downloaded static library (e.g. LIBCMT.LIB).
@@ -819,11 +867,21 @@ for _include_dir in includes_project[1::2]:
 # A GameSpy SDK object, built from the SDK sources under src/GameSpy. runblack.exe and
 # LHMultiplayerR.dll each link a copy of the SDK; the DLL's units are named under the module
 # like its zlib's, since unit names are unique project-wide.
+# runblack.exe 1.00 and LHMultiplayerR.dll up to 1.10 took an earlier revision of the SDK: its
+# ArrayDeleteAt does not check the index, and its chat WHOIS reply handler leaves the nick of its
+# ban filter match unset. runblack.exe's copy (GAMESPY_RUNBLACK) in 1.10 and Creature Isle calls
+# GetTickCount directly, through kernel32's import thunk, at some of the places current_time is
+# called in every other build.
 def GameSpyObject(completed, name, module=None, **options):
     source = name.replace("GameSpy/", "GameSpy/src/GameSpy/", 1)
+    cflags = cflags_gamespy
+    if (module, config.version) in ((None, "BW1W100"), ("LHMultiplayer", "BW1W100"), ("LHMultiplayer", "BW1W110")):
+        cflags = [*cflags, "/DGAMESPY_EARLY_SDK"]
+    if module is None:
+        cflags = [*cflags, "/DGAMESPY_RUNBLACK"]
     if module is not None:
         name = module + "/" + name
-    return Object(completed, name, source=source, cflags=cflags_gamespy, **options)
+    return Object(completed, name, source=source, cflags=cflags, **options)
 
 
 def MultiplayerGameSpyObject(completed, name, **options):
@@ -957,7 +1015,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/BalanceData.cpp"),
             GameCodeObject(Matching, "Black/Ball.cpp"),
             GameCodeObject(Matching, "Black/Base.cpp", pch=False),
-            GameCodeObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Black/Beat.cpp"),
+            GameCodeObject(Matching, "Black/Beat.cpp"),
             GameCodeObject(Matching, "Black/Belief.cpp", pch=False),
             GameCodeObject(Matching, "Black/BigForest.cpp"),
             GameCodeObject(NonMatching, "Black/Bonfire.cpp"),
@@ -971,14 +1029,14 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/CameraModeCitadel.cpp"),
             GameCodeObject(Matching, "Black/CameraModeCtrInteract.cpp"),
             GameCodeObject(Matching, "Black/CameraModeDance.cpp"),
-            GameCodeObject(MatchingFor("BW1W120"), "Black/CameraModeFlyAndClick.cpp"),
+            GameCodeObject(Matching, "Black/CameraModeFlyAndClick.cpp"),
             GameCodeObject(NonMatching, "Black/CameraModeFollow.cpp"),
             GameCodeObject(Matching, "Black/CameraModeFollowHeading.cpp"),
             GameCodeObject(NonMatching, "Black/CameraModeFree.cpp"),
             GameCodeObject(NonMatching, "Black/CameraModeNew1.cpp"),
             GameCodeObject(NonMatching, "Black/CameraModeNew2.cpp"),
             GameCodeObject(NonMatching, "Black/CameraModeNew3.cpp", pch=PCH_PENDING),
-            GameCodeObject(MatchingFor("BW1W120"), "Black/CameraModePath.cpp"),
+            GameCodeObject(Matching, "Black/CameraModePath.cpp"),
             GameCodeObject(Matching, "Black/CameraModeScript.cpp"),
             GameCodeObject(NonMatching, "Black/CameraModeTwoObjects.cpp"),
             GameCodeObject(Matching, "Black/CarriedObject.cpp", pch=PCH_EXCEPT_NO_STRING),
@@ -1113,18 +1171,18 @@ config.libs = [
             GameCodeObject(Matching, "Black/GatheringText.cpp"),
             GameCodeObject(NonMatching, "Black/GenerateCreatureHTML.cpp"),
             GameCodeObject(Matching, "Black/GestureSystem.cpp", pch=False),
-            GameCodeObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1WCI"), "Black/GestureSystemData.cpp", pch=False),
+            GameCodeObject(Matching, "Black/GestureSystemData.cpp", pch=False),
             GameCodeObject(Matching, "Black/GestureSystemDataList.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/GestureSystemMatch.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/GestureSystemResult.cpp"),
-            GameCodeObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1WCI"), "Black/GestureSystemSamples.cpp", pch=False),
+            GameCodeObject(Matching, "Black/GestureSystemSamples.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/GJBaseUtils.cpp"),
             GameCodeObject(NonMatching, "Black/GJPersistent.cpp"),
             GameCodeObject(Matching, "Black/GJProperty.cpp", pch=PCH_PENDING),
             GameCodeObject(NonMatching, "Black/GJSpline.cpp"),
             GameCodeObject(NonMatching, "Black/GJVnoise.cpp"),
             GameCodeObject(NonMatching, "Black/Global.cpp"),
-            GameCodeObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "Black/GlobalGameList.cpp", pch=PCH_PENDING),
+            GameCodeObject(NonMatching, "Black/GlobalGameList.cpp", pch=PCH_PENDING),
             GameCodeObject(Matching, "Black/GraveYard.cpp"),
             GameCodeObject(NonMatching, "Black/GroupBehaviour.cpp"),
             GameCodeObject(NonMatching, "Black/GSFunctions.cpp"),
@@ -1325,7 +1383,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/ScriptFunctions.cpp"),
             GameCodeObject(Matching, "Black/ScriptFunctionTable.cpp"),
             GameCodeObject(Matching, "Black/ScriptGFX.cpp"),
-            GameCodeObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "Black/ScriptHighlight.cpp"),
+            GameCodeObject(NonMatching, "Black/ScriptHighlight.cpp"),
             GameCodeObject(Matching, "Black/ScriptInterface.cpp"),
             GameCodeObject(Matching, "Black/ScriptMagic.cpp"),
             GameCodeObject(Matching, "Black/ScriptManage.cpp"),
@@ -1340,7 +1398,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/SecretCreature.cpp", pch=False),
             GameCodeObject(Matching, "Black/Serialise.cpp"),
             GameCodeObject(Matching, "Black/ServerLandscapeMap.cpp", pch=False),
-            GameCodeObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "Black/Settings.cpp"),
+            GameCodeObject(Matching, "Black/Settings.cpp"),
             GameCodeObject(Matching, "Black/Setup.cpp"),
             GameCodeObject(Matching, "Black/SetupGameData.cpp"),
             GameCodeObject(NonMatching, "Black/ShowNeeds.cpp"),
@@ -1405,7 +1463,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/VillagerHousewife.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerLeader.cpp"),
             GameCodeObject(NonMatching, "Black/villagernames.cpp"),
-            GameCodeObject(MatchingFor("BW1W110", "BW1W120"), "Black/VillagerPlaytime.cpp"),
+            GameCodeObject(Matching, "Black/VillagerPlaytime.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerReaction.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerReactionToCreature.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerScript.cpp"),
@@ -1423,8 +1481,8 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/WeatherRain.cpp"),
             GameCodeObject(NonMatching, "Black/WeatherThing.cpp"),
             GameCodeObject(NonMatching, "Black/Whale.cpp"),
-            GameCodeObject(MatchingFor("BW1W120", "BW1W130"), "Black/WinCondition.cpp"),
-            GameCodeObject(MatchingFor("BW1W120", "BW1W130"), "Black/WinConditionTemplate.cpp", pch=False),
+            GameCodeObject(Matching, "Black/WinCondition.cpp"),
+            GameCodeObject(Matching, "Black/WinConditionTemplate.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/Wonder.cpp"),
             GameCodeObject(NonMatching, "Black/Workshop.cpp"),
             GameCodeObject(Matching, "Black/Worship.cpp"),
@@ -1448,30 +1506,30 @@ config.libs = [
             Object(Matching, "Lionhead/LHFile/ver3.0/LHFile.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
             Object(Matching, "Lionhead/LHFile/ver3.0/LHOSFile.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
 
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1WCI"), "zlib/compress.c", progress_category="sdk"),
+            Object(Matching, "zlib/compress.c", progress_category="sdk"),
             Object(Matching, "zlib/uncompr.c", progress_category="sdk"),
 
             Object(NonMatching, "Lionhead/LHFile/ver3.0/LHParseFile.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
             Object(Matching, "Lionhead/LHFile/ver3.0/Version.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
 
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1WCI"), "zlib/deflate.c", progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1WCI"), "zlib/inflate.c", progress_category="sdk"),
+            Object(Matching, "zlib/deflate.c", progress_category="sdk"),
+            Object(Matching, "zlib/inflate.c", progress_category="sdk"),
             # TODO: 1.1 seems to bump .bss address space
-            Object(MatchingFor("BW1W120", "BW1WCI"), "zlib/zutil.c", progress_category="sdk"),
+            Object(Matching, "zlib/zutil.c", progress_category="sdk"),
             Object(Matching, "zlib/adler32.c", progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1WCI"), "zlib/trees.c", progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1WCI"), "zlib/infblock.c", progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1WCI"), "zlib/infcodes.c", progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1WCI"), "zlib/inftrees.c", progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1WCI"), "zlib/infutil.c", progress_category="sdk"),
+            Object(Matching, "zlib/trees.c", progress_category="sdk"),
+            Object(Matching, "zlib/infblock.c", progress_category="sdk"),
+            Object(Matching, "zlib/infcodes.c", progress_category="sdk"),
+            Object(Matching, "zlib/inftrees.c", progress_category="sdk"),
+            Object(Matching, "zlib/infutil.c", progress_category="sdk"),
             Object(Matching, "zlib/inffast.c", progress_category="sdk"),
 
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\delop.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\xlock.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130"), "libcpmt", "build\\intel\\mt_obj\\string.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "libcpmt", "build\\intel\\mt_obj\\ios.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcpmt", "build\\intel\\mt_obj\\locale.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130"), "libcpmt", "build\\intel\\mt_obj\\locale0.obj", progress_category="sdk"),
+            LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\string.obj", progress_category="sdk"),
+            LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\ios.obj", progress_category="sdk"),
+            LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\locale.obj", progress_category="sdk"),
+            LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\locale0.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\uncaught.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\_tolower.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\_toupper.obj", progress_category="sdk"),
@@ -1481,8 +1539,8 @@ config.libs = [
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\xwctomb.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\xmbtowc.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\xstrcoll.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcpmt", "build\\intel\\mt_obj\\iostream.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcpmt", "build\\intel\\mt_obj\\wiostrea.obj", progress_category="sdk"),
+            LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\iostream.obj", progress_category="sdk"),
+            LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\wiostrea.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\wlocale.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\xlocale.obj", progress_category="sdk"),
 
@@ -1491,7 +1549,7 @@ config.libs = [
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\onexit.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\sprintf.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "..\\build\\intel\\mt_obj\\ftol.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcmt", "build\\intel\\mt_obj\\rtti.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\rtti.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\toupper.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcscat.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\xtow.obj", progress_category="sdk"),
@@ -1602,7 +1660,7 @@ config.libs = [
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\strtod.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\ctype.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\nlsdata1.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcmt", "build\\intel\\mt_obj\\strftime.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\strftime.obj", progress_category="sdk"),
 
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\cmiscdat.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\a_cmp.obj", progress_category="sdk"),
@@ -1619,7 +1677,7 @@ config.libs = [
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\_newmode.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\handler.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\heapinit.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcmt", "build\\intel\\mt_obj\\sbheap.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\sbheap.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\input.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\iswctype.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\mbsnbico.obj", progress_category="sdk"),
@@ -1812,30 +1870,30 @@ config.libs = [
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DEye.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DVB.cpp", pch=True),
 
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130"), "GameSpy/Peer/peerMain.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/gcdkey/gcdkeyc.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/Peer/peerMain.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/gcdkey/gcdkeyc.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/CEngine/gserver.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Chat/chatMain.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/darray.c", progress_category="sdk", extra_cflags=["/D_NO_NOPORT_H_"]),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerCallbacks.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerOperations.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/nonport.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/Chat/chatMain.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/darray.c", progress_category="sdk", extra_cflags=["/D_NO_NOPORT_H_"]),
+            GameSpyObject(Matching, "GameSpy/Peer/peerCallbacks.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/Peer/peerOperations.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/nonport.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/Peer/peerRand.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerCEngine.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/Peer/peerCEngine.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/Peer/peerRooms.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W120", "BW1W130"), "GameSpy/Peer/peerPing.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerPlayers.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/queryreporting/gqueryreporting.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/Peer/peerPing.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/Peer/peerPlayers.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/queryreporting/gqueryreporting.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/Peer/peerGlobalCallbacks.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/Peer/peerMangle.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/md5c.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/hashtable.c", progress_category="sdk", extra_cflags=["/D_NO_NOPORT_H_"]),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Chat/chatSocket.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/hashtable.c", progress_category="sdk", extra_cflags=["/D_NO_NOPORT_H_"]),
+            GameSpyObject(Matching, "GameSpy/Chat/chatSocket.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/Chat/chatCallbacks.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Chat/chatChannel.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W120", "BW1W130"), "GameSpy/Chat/chatHandlers.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W120", "BW1W130"), "GameSpy/CEngine/gserverlist.c", progress_category="sdk"),
-            GameSpyObject(MatchingFor("BW1W100", "BW1W120", "BW1W130", "BW1WCI"), "GameSpy/pinger/pingerMain.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/Chat/chatChannel.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/Chat/chatHandlers.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/CEngine/gserverlist.c", progress_category="sdk"),
+            GameSpyObject(Matching, "GameSpy/pinger/pingerMain.c", progress_category="sdk"),
 
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHJpeg.cpp", progress_category="sdk"),
 
@@ -1863,44 +1921,48 @@ config.libs = [
             Object(Matching, "jpeg/jfdctfst.c", progress_category="sdk"),
             Object(Matching, "jpeg/jfdctflt.c", progress_category="sdk"),
             # Creature Isle also links the decompression side.
-            Object(MatchingFor("BW1WCI"), "jpeg/jdapimin.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jdapistd.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jdatasrc.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jdinput.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jdmarker.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jdmaster.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jdmainct.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jdcoefct.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jdhuff.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jdphuff.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jddctmgr.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jdpostct.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jdsample.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jdcolor.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jdmerge.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jquant2.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jquant1.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jidctint.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jidctfst.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jidctflt.c", progress_category="sdk"),
-            Object(MatchingFor("BW1WCI"), "jpeg/jidctred.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jdapimin.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jdapistd.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jdatasrc.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jdinput.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jdmarker.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jdmaster.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jdmainct.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jdcoefct.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jdhuff.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jdphuff.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jddctmgr.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jdpostct.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jdsample.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jdcolor.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jdmerge.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jquant2.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jquant1.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jidctint.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jidctfst.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jidctflt.c", progress_category="sdk"),
+            Object(Matching, "jpeg/jidctred.c", progress_category="sdk"),
 
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130"), "libcimt", "build\\intel\\mt_obj\\_ios.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130"), "libcimt", "build\\intel\\mt_obj\\fstream.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcimt", "build\\intel\\mt_obj\\istrget.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130"), "libcimt", "build\\intel\\mt_obj\\filebuf.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130"), "libcimt", "build\\intel\\mt_obj\\ostrput.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcimt", "build\\intel\\mt_obj\\mtlock.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130"), "libcimt", "build\\intel\\mt_obj\\_iostrea.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130"), "libcimt", "build\\intel\\mt_obj\\filebuf1.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcimt", "build\\intel\\mt_obj\\streamb1.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130"), "libcimt", "build\\intel\\mt_obj\\istream.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130"), "libcimt", "build\\intel\\mt_obj\\streamb.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120"), "libcimt", "build\\intel\\mt_obj\\ostream.obj", progress_category="sdk"),
+            LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\_ios.obj", progress_category="sdk"),
+            LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\fstream.obj", progress_category="sdk"),
+            LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\istrget.obj", progress_category="sdk"),
+            LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\filebuf.obj", progress_category="sdk"),
+            LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\ostrput.obj", progress_category="sdk"),
+            LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\mtlock.obj", progress_category="sdk"),
+            LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\_iostrea.obj", progress_category="sdk"),
+            LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\filebuf1.obj", progress_category="sdk"),
+            LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\streamb1.obj", progress_category="sdk"),
+            LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\istream.obj", progress_category="sdk"),
+            LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\streamb.obj", progress_category="sdk"),
+            LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\ostream.obj", progress_category="sdk"),
+            LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\ostrptr.obj", progress_category="sdk"),
+            LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\ostruint.obj", progress_category="sdk"),
+            LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\ofstream.obj", progress_category="sdk"),
+            LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\ostrint.obj", progress_category="sdk"),
 
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1W120"), "libircmt", "cpu_disp_mt.obj", progress_category="sdk"),
+            LibObject(Matching, "libircmt", "cpu_disp_mt.obj", progress_category="sdk"),
 
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "amaths", ".\\Release\\AMaths.obj", progress_category="sdk"),
+            LibObject(Matching, "amaths", ".\\Release\\AMaths.obj", progress_category="sdk"),
 
             Object(NonMatching, "Lionhead/LHFile/ver3.0/BitmapInfo.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
 
@@ -1911,19 +1973,19 @@ config.libs = [
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcsnicmp.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\chdir.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\strlwr.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130"), "libcmt", "build\\intel\\mt_obj\\getpid.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\getpid.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\ehvecdtr.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\strspn.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcmt", "build\\intel\\mt_obj\\wcschr.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcmt", "build\\intel\\mt_obj\\wcsrchr.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcmt", "build\\intel\\mt_obj\\wcspbrk.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcmt", "build\\intel\\mt_obj\\wcsspn.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcschr.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcsrchr.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcspbrk.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcsspn.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\ehvecctr.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\clock.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcmt", "build\\intel\\mt_obj\\longjmp.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcmt", "build\\intel\\mt_obj\\setjmp3.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\longjmp.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\setjmp3.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\mbtoupr.obj", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcmt", "build\\intel\\mt_obj\\sehsupp.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\sehsupp.obj", progress_category="sdk"),
         ],
     },
     {
@@ -1932,7 +1994,7 @@ config.libs = [
         "cflags": cflags_lhaudio,
         "progress_category": "sdk",
         "objects": [
-            AudioObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "Lionhead/LHAudio/ver7.0/LHAudioAtmos.cpp"),
+            AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioAtmos.cpp"),
             AudioObject(NonMatching, "Lionhead/LHAudio/ver7.0/LHAudioBank.cpp"),
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioDebug.cpp"),
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioErrors.cpp"),
@@ -1940,28 +2002,28 @@ config.libs = [
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioListener.cpp"),
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioMidi.cpp"),
             AudioObject(NonMatching, "Lionhead/LHAudio/ver7.0/MPGAudioDecoder.cpp"),
-            AudioObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "Lionhead/LHAudio/ver7.0/LHAudioMusic.cpp"),
+            AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioMusic.cpp"),
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioRedbook.cpp"),
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioRegistry.cpp"),
-            AudioObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "Lionhead/LHAudio/ver7.0/LHAudioSample.cpp"),
-            AudioObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "Lionhead/LHAudio/ver7.0/LHAudioSystem.cpp"),
+            AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioSample.cpp"),
+            AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioSystem.cpp"),
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioWave.cpp"),
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/Version.cpp"),
             # LHFile ver3.0, built with asserts, linked from its static library.
             Object(Matching, "LHAudio/LHFile/ver3.0/LHFile.cpp", source="Lionhead/LHFile/ver3.0/LHFile.cpp", cflags=cflags_lhfile_audio),
             Object(Matching, "LHAudio/LHFile/ver3.0/LHOSFile.cpp", source="Lionhead/LHFile/ver3.0/LHOSFile.cpp", cflags=cflags_lhfile_audio),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "LHAudio/zlib/uncompr.c", source="zlib/uncompr.c", cflags=cflags_zlib_audio, progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "LHAudio/zlib/inflate.c", source="zlib/inflate.c", cflags=cflags_zlib_audio, progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "LHAudio/zlib/infblock.c", source="zlib/infblock.c", cflags=cflags_zlib_audio, progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "LHAudio/zlib/adler32.c", source="zlib/adler32.c", cflags=cflags_zlib_audio, progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "LHAudio/zlib/zutil.c", source="zlib/zutil.c", cflags=cflags_zlib_audio, progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "LHAudio/zlib/infcodes.c", source="zlib/infcodes.c", cflags=cflags_zlib_audio, progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "LHAudio/zlib/inftrees.c", source="zlib/inftrees.c", cflags=cflags_zlib_audio, progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "LHAudio/zlib/infutil.c", source="zlib/infutil.c", cflags=cflags_zlib_audio, progress_category="sdk"),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "LHAudio/zlib/inffast.c", source="zlib/inffast.c", cflags=cflags_zlib_audio, progress_category="sdk"),
+            Object(Matching, "LHAudio/zlib/uncompr.c", source="zlib/uncompr.c", cflags=cflags_zlib_audio, progress_category="sdk"),
+            Object(Matching, "LHAudio/zlib/inflate.c", source="zlib/inflate.c", cflags=cflags_zlib_audio, progress_category="sdk"),
+            Object(Matching, "LHAudio/zlib/infblock.c", source="zlib/infblock.c", cflags=cflags_zlib_audio, progress_category="sdk"),
+            Object(Matching, "LHAudio/zlib/adler32.c", source="zlib/adler32.c", cflags=cflags_zlib_audio, progress_category="sdk"),
+            Object(Matching, "LHAudio/zlib/zutil.c", source="zlib/zutil.c", cflags=cflags_zlib_audio, progress_category="sdk"),
+            Object(Matching, "LHAudio/zlib/infcodes.c", source="zlib/infcodes.c", cflags=cflags_zlib_audio, progress_category="sdk"),
+            Object(Matching, "LHAudio/zlib/inftrees.c", source="zlib/inftrees.c", cflags=cflags_zlib_audio, progress_category="sdk"),
+            Object(Matching, "LHAudio/zlib/infutil.c", source="zlib/infutil.c", cflags=cflags_zlib_audio, progress_category="sdk"),
+            Object(Matching, "LHAudio/zlib/inffast.c", source="zlib/inffast.c", cflags=cflags_zlib_audio, progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\delete.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\new.obj", module="LHAudio", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "libcmt64", "build\\intel\\mt_obj\\trnsctrl.obj", module="LHAudio", progress_category="sdk"),
+            LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\trnsctrl.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\exsup.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\rand.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\time.obj", module="LHAudio", progress_category="sdk"),
@@ -2004,7 +2066,7 @@ config.libs = [
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\handler.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\realloc.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\msize.obj", module="LHAudio", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "libcmt64", "build\\intel\\mt_obj\\a_map.obj", module="LHAudio", progress_category="sdk"),
+            LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\a_map.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\isctype.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\_file.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\_filbuf.obj", module="LHAudio", progress_category="sdk"),
@@ -2059,7 +2121,7 @@ config.libs = [
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\initctyp.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\strcspn.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\strpbrk.obj", module="LHAudio", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "libcmt64", "build\\intel\\mt_obj\\getqloc.obj", module="LHAudio", progress_category="sdk"),
+            LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\getqloc.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\a_str.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\closeall.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\osfinfo.obj", module="LHAudio", progress_category="sdk"),
@@ -2081,13 +2143,13 @@ config.libs = [
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\inithelp.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\lconv.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\w_str.obj", module="LHAudio", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "libcmt64", "build\\intel\\mt_obj\\xtoa.obj", module="LHAudio", progress_category="sdk"),
+            LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\xtoa.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\stricmp.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\strnicmp.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\chsize.obj", module="LHAudio", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "libcmt64", "..\\build\\intel\\mt_obj\\fpexcept.obj", module="LHAudio", progress_category="sdk"),
+            LibObject(Matching, "libcmt64", "..\\build\\intel\\mt_obj\\fpexcept.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "..\\build\\intel\\mt_obj\\fpctrl.obj", module="LHAudio", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "libcmt64", "..\\build\\intel\\mt_obj\\ldexp.obj", module="LHAudio", progress_category="sdk"),
+            LibObject(Matching, "libcmt64", "..\\build\\intel\\mt_obj\\ldexp.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\mbsnbico.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\wtombenv.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "..\\build\\intel\\mt_obj\\tenpow.obj", module="LHAudio", progress_category="sdk"),
@@ -2098,7 +2160,8 @@ config.libs = [
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\setenv.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\mbschr.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\strdup.obj", module="LHAudio", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "libcmt64", "build\\intel\\mt_obj\\strupr.obj", module="LHAudio", progress_category="sdk"),
+            LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\strupr.obj", module="LHAudio", progress_category="sdk"),
+            LibObject(Matching, "libc", "build\\intel\\st_obj\\strupr.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\timeset.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\crt0init.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\cmiscdat.obj", module="LHAudio", progress_category="sdk"),
@@ -2113,7 +2176,7 @@ config.libs = [
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\txtmode.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\memcpy.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\memmove.obj", module="LHAudio", progress_category="sdk"),
-            LibObject(MatchingFor("BW1WCI"), "libcmt64", "..\\build\\intel\\mt_obj\\matherr.obj", module="LHAudio", progress_category="sdk"),
+            LibObject(Matching, "libcmt64", "..\\build\\intel\\mt_obj\\matherr.obj", module="LHAudio", progress_category="sdk"),
         ],
     },
     {
@@ -2122,12 +2185,12 @@ config.libs = [
         "cflags": cflags_lhlog,
         "progress_category": "sdk",
         "objects": [
-            Object(MatchingFor("BW1W110", "BW1W120"), "Lionhead/LHLog/ver4.0/ErrorCodes.cpp", pch=lhlog_pch),
-            Object(MatchingFor("BW1W110"), "Lionhead/LHLog/ver4.0/LHAssert.cpp", pch=lhlog_pch),
-            Object(MatchingFor("BW1W110", "BW1W120"), "Lionhead/LHLog/ver4.0/LHDebugStack.cpp", pch=lhlog_pch),
+            Object(Matching, "Lionhead/LHLog/ver4.0/ErrorCodes.cpp", pch=lhlog_pch),
+            Object(NonMatching, "Lionhead/LHLog/ver4.0/LHAssert.cpp", pch=lhlog_pch),
+            Object(Matching, "Lionhead/LHLog/ver4.0/LHDebugStack.cpp", pch=lhlog_pch),
             Object(NonMatching, "Lionhead/LHLog/ver4.0/LHGenLog.cpp", pch=lhlog_pch),
-            Object(MatchingFor("BW1W110", "BW1W120"), "Lionhead/LHLog/ver4.0/LHLogProps.cpp", pch=lhlog_pch),
-            Object(MatchingFor("BW1W110"), "Lionhead/LHLog/ver4.0/LHVersion.cpp", pch=lhlog_pch),
+            Object(Matching, "Lionhead/LHLog/ver4.0/LHLogProps.cpp", pch=lhlog_pch),
+            Object(NonMatching, "Lionhead/LHLog/ver4.0/LHVersion.cpp", pch=lhlog_pch),
             Object(NonMatching, "Lionhead/LHLog/ver4.0/LogUtils.cpp", pch=lhlog_pch),
             # libcmt_lhlog: SP4's libcmt in 1.00 and 1.10, Visual Studio .NET 2002's in 1.20.
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\new.obj", module="LHLog", progress_category="sdk"),
@@ -2152,7 +2215,7 @@ config.libs = [
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\strncpy.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\wcsncpy.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", lhlog_eh + "trnsctrl.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1WCI"), "libcmt_lhlog", "..\\build\\intel\\mt_obj\\ftol.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "..\\build\\intel\\mt_obj\\ftol.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\unlink.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\fputs.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\getpid.obj", module="LHLog", progress_category="sdk"),
@@ -2163,7 +2226,7 @@ config.libs = [
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\crt0dat.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\sscanf.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", lhlog_eh + "ehvecctr.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W110", "BW1W120", "BW1W130", "BW1WCI"), "libcmt_lhlog", lhlog_eh + "ehvecdtr.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", lhlog_eh + "ehvecdtr.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\rand.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\dllcrt0.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\_file.obj", module="LHLog", progress_category="sdk"),
@@ -2210,8 +2273,8 @@ config.libs = [
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\lseek.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\isatty.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\wctomb.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1WCI"), "libcmt_lhlog", "build\\intel\\mt_obj\\ulldiv.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1WCI"), "libcmt_lhlog", "build\\intel\\mt_obj\\ullrem.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\ulldiv.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\ullrem.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\open.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\_getbuf.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\a_map.obj", module="LHLog", progress_category="sdk"),
@@ -2230,10 +2293,10 @@ config.libs = [
             LibObject(Matching, "libcmt_lhlog", lhlog_eh + "validate.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\strcmp.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\abort.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1WCI"), "libcmt_lhlog", "build\\intel\\mt_obj\\strtol.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\strtol.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\strncmp.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\mbtowc.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1WCI"), "libcmt_lhlog", "build\\intel\\mt_obj\\llshl.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\llshl.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\_filbuf.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\ungetc.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\crtmbox.obj", module="LHLog", progress_category="sdk"),
@@ -2243,13 +2306,13 @@ config.libs = [
             LibObject(Matching, "libcmt_lhlog", "..\\build\\intel\\mt_obj\\mantold.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "..\\build\\intel\\mt_obj\\strgtold.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "..\\build\\intel\\mt_obj\\x10fout.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1WCI"), "libcmt_lhlog", "build\\intel\\mt_obj\\toupper.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\toupper.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\strcspn.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\strpbrk.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\setmode.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "..\\build\\intel\\mt_obj\\tenpow.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\stricmp.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1WCI"), "libcmt_lhlog", "build\\intel\\mt_obj\\strnicmp.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\strnicmp.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\strdup.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\crt0init.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\ctype.obj", module="LHLog", progress_category="sdk"),
@@ -2262,24 +2325,24 @@ config.libs = [
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\txtmode.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\strftime.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\timeset.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1WCI"), "libcmt_lhlog", "build\\intel\\mt_obj\\days.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt_lhlog", "..\\build\\intel\\mt_obj\\ftol2.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt_lhlog", "build\\intel\\mt_obj\\sehprolg.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt_lhlog", "build\\intel\\mt_obj\\setlocal.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt_lhlog", "build\\intel\\mt_obj\\lseeki64.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt_lhlog", "build\\intel\\mt_obj\\initcrit.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt_lhlog", "build\\intel\\mt_obj\\ulldvrm.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt_lhlog", "build\\intel\\mt_obj\\inittime.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt_lhlog", "build\\intel\\mt_obj\\initnum.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt_lhlog", "build\\intel\\mt_obj\\initmon.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt_lhlog", "build\\intel\\mt_obj\\memcmp.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt_lhlog", "build\\intel\\mt_obj\\resetstk.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt_lhlog", "build\\intel\\mt_obj\\seccinit.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt_lhlog", "build\\intel\\mt_obj\\secfail.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt_lhlog", "build\\intel\\mt_obj\\convrtcp.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt_lhlog", "build\\intel\\mt_obj\\_stricmp.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt_lhlog", "build\\intel\\mt_obj\\_strnicm.obj", module="LHLog", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt_lhlog", "build\\intel\\mt_obj\\seccook.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\days.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "..\\build\\intel\\mt_obj\\ftol2.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\sehprolg.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\setlocal.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\lseeki64.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\initcrit.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\ulldvrm.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\inittime.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\initnum.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\initmon.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\memcmp.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\resetstk.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\seccinit.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\secfail.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\convrtcp.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\_stricmp.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\_strnicm.obj", module="LHLog", progress_category="sdk"),
+            LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\seccook.obj", module="LHLog", progress_category="sdk"),
         ],
     },
     {
@@ -2288,8 +2351,8 @@ config.libs = [
         "cflags": cflags_base,
         "progress_category": "sdk",
         "objects": [
-            MultiplayerObject(MatchingFor("BW1W120", "BW1W130"), "Lionhead/LHMultiplayer/ver4.0/LHChannel.cpp"),
-            MultiplayerObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHConnection.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHChannel.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHConnection.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHConnectionServer.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHDatabase.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHFileDownload.cpp"),
@@ -2298,26 +2361,26 @@ config.libs = [
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHLobbyServer.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHMail.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHMessageServer.cpp"),
-            MultiplayerObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHMPPacketSave.cpp"),
-            MultiplayerObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHNetErrors.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHMPPacketSave.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHNetErrors.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHNetEvent.cpp"),
-            MultiplayerObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHNetTypes.cpp"),
-            MultiplayerObject(MatchingFor("BW1W120", "BW1W130"), "Lionhead/LHMultiplayer/ver4.0/LHNetUser.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHNetTypes.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHNetUser.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHNetUtils.cpp"),
-            MultiplayerObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHPacketisableObject.cpp"),
-            MultiplayerObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHPlayer.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHPacketisableObject.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHPlayer.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHPOP3.cpp"),
-            MultiplayerObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHSerial.cpp"),
-            MultiplayerObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHServerListener.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHSerial.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHServerListener.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHSession.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHSNMP.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHSocket.cpp"),
-            MultiplayerObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "Lionhead/LHMultiplayer/ver4.0/LHTCPServerListener.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHTCPServerListener.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHTransport.cpp"),
             MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHTransportInfo.cpp"),
             MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/Version.cpp"),
 
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "LHMultiplayer/delayimp/delayhlp.cpp", source="delayimp/delayhlp.cpp", cflags=cflags_delayimp),
+            Object(Matching, "LHMultiplayer/delayimp/delayhlp.cpp", source="delayimp/delayhlp.cpp", cflags=cflags_delayimp),
 
             Object(Matching, "LHMultiplayer/zlib/uncompr.c", source="zlib/uncompr.c", extra_cflags=["/Za", "/UVERSION_BW1W100"]),
             Object(Matching, "LHMultiplayer/zlib/compress.c", source="zlib/compress.c", extra_cflags=["/Za", "/UVERSION_BW1W100"]),
@@ -2332,30 +2395,30 @@ config.libs = [
             Object(Matching, "LHMultiplayer/zlib/infutil.c", source="zlib/infutil.c", extra_cflags=["/Za", "/UVERSION_BW1W100"]),
             Object(Matching, "LHMultiplayer/zlib/inffast.c", source="zlib/inffast.c", extra_cflags=["/Za", "/UVERSION_BW1W100"]),
 
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerMain.c"),
+            MultiplayerGameSpyObject(Matching, "GameSpy/Peer/peerMain.c"),
             MultiplayerGameSpyObject(Matching, "GameSpy/gcdkey/gcdkeyc.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerCallbacks.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerOperations.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "GameSpy/nonport.c"),
+            MultiplayerGameSpyObject(Matching, "GameSpy/Peer/peerCallbacks.c"),
+            MultiplayerGameSpyObject(Matching, "GameSpy/Peer/peerOperations.c"),
+            MultiplayerGameSpyObject(Matching, "GameSpy/nonport.c"),
             MultiplayerGameSpyObject(Matching, "GameSpy/Peer/peerRand.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Chat/chatMain.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerCEngine.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerRooms.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerPing.c"),
+            MultiplayerGameSpyObject(Matching, "GameSpy/Chat/chatMain.c"),
+            MultiplayerGameSpyObject(Matching, "GameSpy/Peer/peerCEngine.c"),
+            MultiplayerGameSpyObject(Matching, "GameSpy/Peer/peerRooms.c"),
+            MultiplayerGameSpyObject(Matching, "GameSpy/Peer/peerPing.c"),
             MultiplayerGameSpyObject(Matching, "GameSpy/Peer/peerPlayers.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130"), "GameSpy/queryreporting/gqueryreporting.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerGlobalCallbacks.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Peer/peerMangle.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/CEngine/gserver.c"),
+            MultiplayerGameSpyObject(Matching, "GameSpy/queryreporting/gqueryreporting.c"),
+            MultiplayerGameSpyObject(Matching, "GameSpy/Peer/peerGlobalCallbacks.c"),
+            MultiplayerGameSpyObject(Matching, "GameSpy/Peer/peerMangle.c"),
+            MultiplayerGameSpyObject(Matching, "GameSpy/CEngine/gserver.c"),
             MultiplayerGameSpyObject(Matching, "GameSpy/md5c.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130"), "GameSpy/CEngine/gserverlist.c"),
+            MultiplayerGameSpyObject(Matching, "GameSpy/CEngine/gserverlist.c"),
             MultiplayerGameSpyObject(Matching, "GameSpy/darray.c", extra_cflags=["/D_NO_NOPORT_H_"]),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130"), "GameSpy/Chat/chatSocket.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Chat/chatCallbacks.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Chat/chatChannel.c"),
-            MultiplayerGameSpyObject(MatchingFor("BW1W120", "BW1W130", "BW1WCI"), "GameSpy/Chat/chatHandlers.c"),
+            MultiplayerGameSpyObject(Matching, "GameSpy/Chat/chatSocket.c"),
+            MultiplayerGameSpyObject(Matching, "GameSpy/Chat/chatCallbacks.c"),
+            MultiplayerGameSpyObject(Matching, "GameSpy/Chat/chatChannel.c"),
+            MultiplayerGameSpyObject(Matching, "GameSpy/Chat/chatHandlers.c"),
             MultiplayerGameSpyObject(Matching, "GameSpy/hashtable.c", extra_cflags=["/D_NO_NOPORT_H_"]),
-            MultiplayerGameSpyObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "GameSpy/pinger/pingerMain.c"),
+            MultiplayerGameSpyObject(Matching, "GameSpy/pinger/pingerMain.c"),
 
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\purevirt.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\trnsctrl.obj", module="LHMultiplayer", progress_category="sdk"),
@@ -2381,7 +2444,7 @@ config.libs = [
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\strstr.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\ftell.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\fseek.obj", module="LHMultiplayer", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "libcmt", "build\\intel\\mt_obj\\fwrite.obj", module="LHMultiplayer", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\fwrite.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\chkstk.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\strncmp.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\strlwr.obj", module="LHMultiplayer", progress_category="sdk"),
@@ -2425,7 +2488,7 @@ config.libs = [
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\fflush.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\_filbuf.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\read.obj", module="LHMultiplayer", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "libcmt", "build\\intel\\mt_obj\\memcpy.obj", module="LHMultiplayer", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\memcpy.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\_open.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\stream.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\input.obj", module="LHMultiplayer", progress_category="sdk"),
@@ -2434,7 +2497,7 @@ config.libs = [
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\dosmap.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\ioinit.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\lseek.obj", module="LHMultiplayer", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "libcmt", "build\\intel\\mt_obj\\write.obj", module="LHMultiplayer", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\write.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\strcat.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\a_map.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\setlocal.obj", module="LHMultiplayer", progress_category="sdk"),
@@ -2515,15 +2578,18 @@ config.libs = [
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\a_loc.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\towlower.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\w_map.obj", module="LHMultiplayer", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt", "build\\intel\\mt_obj\\flength.obj", module="LHMultiplayer", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt", "build\\intel\\mt_obj\\fileno.obj", module="LHMultiplayer", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\flength.obj", module="LHMultiplayer", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\fileno.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\unlink.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\clock.obj", module="LHMultiplayer", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt", "build\\intel\\mt_obj\\atof.obj", module="LHMultiplayer", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\atof.obj", module="LHMultiplayer", progress_category="sdk"),
+            LibObject(Matching, "libc", "build\\intel\\st_obj\\atof.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\qsort.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\vsprintf.obj", module="LHMultiplayer", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt", "build\\intel\\mt_obj\\strtok.obj", module="LHMultiplayer", progress_category="sdk"),
-            LibObject(MatchingFor("BW1W120", "BW1W130"), "libcmt", "..\\build\\intel\\mt_obj\\cfin.obj", module="LHMultiplayer", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\strtok.obj", module="LHMultiplayer", progress_category="sdk"),
+            LibObject(Matching, "libc", "build\\intel\\st_obj\\strtok.obj", module="LHMultiplayer", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "..\\build\\intel\\mt_obj\\cfin.obj", module="LHMultiplayer", progress_category="sdk"),
+            LibObject(Matching, "libc", "..\\build\\intel\\st_obj\\cfin.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\timeset.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\crt0init.obj", module="LHMultiplayer", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\cmiscdat.obj", module="LHMultiplayer", progress_category="sdk"),

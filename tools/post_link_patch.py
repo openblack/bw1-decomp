@@ -538,7 +538,8 @@ def section_table_end(pe):
 
 
 # We link ICC 5.0.115's cpu_disp_mt.obj; BW1 shipped the 5.0.1 beta's. The
-# banner differs, as do ten code bytes below. 1.1 and 1.2 ship the same object.
+# banner differs, as do ten code bytes below. 1.1, 1.2, 1.3 and Creature Isle
+# ship the same object (Creature Isle's rebuilt header has no exestr comments).
 CPU_DISP_EXESTR_SUBSTITUTION = (b"Version 5.0.1   Build 010525Z",
                                 b"Version 5.0.1 Beta  Build 010214Z")
 
@@ -561,7 +562,7 @@ def substitute_exestr(pe, old, new):
 
 # These seem to be differences in codegen between 5.0.115 build 010525Z and the
 # 5.0.1 beta build 010214Z BW1 shipped. Offsets are from the object's .text, which
-# 1.1 and 1.2 place at different addresses.
+# each version places at its own address.
 CPU_DISP_CODEGEN = (
     (0x003, b'\x83\xec\x08', b'\x83\xc4\xf8'),  # sub esp,8       -> add esp,-8
     (0x08A, b'\x89\x45\xfc', b'\x89\x45\xf8'),  # mov [ebp-4],eax -> mov [ebp-8],eax
@@ -575,6 +576,8 @@ CPU_DISP_CODEGEN = (
 )
 BW1W110_CPU_DISP_TEXT = 0x008923C0
 BW1W120_CPU_DISP_TEXT = 0x008A25B0
+BW1W130_CPU_DISP_TEXT = 0x008A7730
+BW1WCI_CPU_DISP_TEXT = 0x008CD3B0
 
 
 def call_rel32(target):
@@ -931,7 +934,10 @@ def apply_BW1W120_patch(pe, cfg, out_dir, modules):
 
 
 def apply_BW1W130_patch(pe, cfg, out_dir, modules):
+    substitute_code(pe, BW1W130_CPU_DISP_TEXT, CPU_DISP_CODEGEN)
     restore_calls(pe, BW1W130_SAFEDISC_CALLS)
+    substitute_exestr(pe, *CPU_DISP_EXESTR_SUBSTITUTION)
+
     ste = section_table_end(pe)
     insert_header_padding(pe, ste, SAFEDISC_SECTION_BUMP)
     # This decryptor also took "r 32-bit" off the front of the first comment
@@ -998,8 +1004,9 @@ BW1WCI_SIZE_OF_HEADERS = 0x1000
 BW1WCI_PADDING = load_padding_rows("BW1WCI")
 
 
-def restore_BW1WCI_padding(path):
+def apply_BW1WCI_patch(path):
     pe = pefile.PE(data=bytearray(Path(path).read_bytes()))
+    substitute_code(pe, BW1WCI_CPU_DISP_TEXT, CPU_DISP_CODEGEN)
     restore_calls(pe, BW1WCI_PADDING)
     Path(path).write_bytes(pe.write())
     pe.close()
@@ -1170,7 +1177,7 @@ def main():
     if rich_key is None:
         # a container of its own (see build_BW1WCI_exe)
         out.write_bytes(build_BW1WCI_exe(args.input.read_bytes(), cfg))
-        restore_BW1WCI_padding(out)
+        apply_BW1WCI_patch(out)
         apply_modules_patch(out.parent, cfg, modules)
         return
 

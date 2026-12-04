@@ -43,6 +43,10 @@ devsupport@gamespy.com
 #include <string.h>
 #include <stdlib.h>
 
+#if defined(GAMESPY_RUNBLACK) && (defined(VERSION_BW1W110) || defined(VERSION_BW1WCI))
+DWORD WINAPI GetTickCount(VOID);
+#endif
+
 #define MSHOST "master.gamespy.com"
 //#define MSHOST "207.199.80.230"
 #define MSPORT	28900
@@ -574,7 +578,11 @@ static GError ServerListLANList(GServerList serverlist)
 		if (strstr(indata,"\\final\\") != NULL)
 			ServerListAddServer(serverlist,saddr.sin_addr.s_addr, ntohs(saddr.sin_port), qt_status);
 	}
+#if defined(GAMESPY_RUNBLACK) && (defined(VERSION_BW1W110) || defined(VERSION_BW1WCI))
+	if (GetTickCount() - serverlist->lanstarttime > LAN_SEARCH_TIME) //done waiting for replies
+#else
 	if (current_time() - serverlist->lanstarttime > LAN_SEARCH_TIME) //done waiting for replies
+#endif
 	{
 		closesocket(serverlist->slsocket);
 		serverlist->slsocket = INVALID_SOCKET;
@@ -842,7 +850,11 @@ static GError ServerListQueryLoop(GServerList serverlist)
 			serverlist->updatelist[i].saddr.sin_addr.s_addr = inet_addr(ServerGetAddress(server));
 			serverlist->updatelist[i].saddr.sin_port = htons((short)ServerGetQueryPort(server));
 			sendto(serverlist->updatelist[i].s,querystrings[server->querytype] ,querylengths[server->querytype],0,(struct sockaddr *)&serverlist->updatelist[i].saddr,sizeof(struct sockaddr_in));
+#if defined(GAMESPY_RUNBLACK) && defined(VERSION_BW1W110)
+			serverlist->updatelist[i].starttime = GetTickCount();
+#else
 			serverlist->updatelist[i].starttime = current_time();
+#endif
 		}
 
 

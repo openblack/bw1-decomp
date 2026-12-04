@@ -90,7 +90,7 @@ void CameraModeFlyAndClick::Update()
 			pos.y = LH3DIsland::GetAltitude(coords);
 			GCamera* camera = this->camera;
 			camera->PopViewMode();
-			new ("C:\\dev\\MP\\Black\\CameraModeFlyAndClick.cpp", 96) CameraModeNew3(camera, pos, ClickDistance);
+			NEW(96) CameraModeNew3(camera, pos, ClickDistance);
 		}
 	}
 }

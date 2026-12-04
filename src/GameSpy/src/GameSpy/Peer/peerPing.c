@@ -23,6 +23,10 @@ devsupport@gamespy.com
 #include "peerCallbacks.h"
 #include "peerMangle.h"
 
+#if defined(GAMESPY_RUNBLACK) && (defined(VERSION_BW1W110) || defined(VERSION_BW1WCI))
+DWORD WINAPI GetTickCount(VOID);
+#endif
+
 /************
 ** DEFINES **
 ************/
@@ -186,7 +190,11 @@ PEERBool piPingInit
 
 	// Init the random number generator.
 	////////////////////////////////////
+#if defined(GAMESPY_RUNBLACK) && defined(VERSION_BW1WCI)
+	srand(GetTickCount());
+#else
 	srand(current_time());
+#endif
 
 	return PEERTrue;
 }
@@ -374,7 +382,11 @@ void piPingThink
 
 	// Get the current time.
 	////////////////////////
+#if defined(GAMESPY_RUNBLACK) && defined(VERSION_BW1WCI)
+	now = GetTickCount();
+#else
 	now = current_time();
+#endif
 
 	// Queue up anyone who needs a ping.
 	////////////////////////////////////
@@ -535,7 +547,11 @@ static void piPingerReplyMapFn
 		/////////////////////////////////
 		if(player->pingsReturned < 4)
 		{
+#if defined(GAMESPY_RUNBLACK) && (defined(VERSION_BW1W110) || defined(VERSION_BW1WCI))
+			player->nextPing = (GetTickCount() + PI_PING_TIMEOUT + ((PI_PING_TIMEOUT * rand()) / RAND_MAX));
+#else
 			player->nextPing = (current_time() + PI_PING_TIMEOUT + ((PI_PING_TIMEOUT * rand()) / RAND_MAX));
+#endif
 		}
 		else
 		{

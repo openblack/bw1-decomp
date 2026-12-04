@@ -40,6 +40,10 @@ UPP = UDP Ping Protocol
 	#include "../darray.h"
 #endif
 
+#if defined(GAMESPY_RUNBLACK) && defined(VERSION_BW1W110)
+DWORD WINAPI GetTickCount(VOID);
+#endif
+
 /************
 ** DEFINES **
 ************/
@@ -918,7 +922,11 @@ static void piProcessIncoming(void)
 
 			// What time did we receive it?
 			///////////////////////////////
+#if defined(GAMESPY_RUNBLACK) && defined(VERSION_BW1W110)
+			recvTime = GetTickCount();
+#else
 			recvTime = current_time();
+#endif
 
 			// Convert the buffer into a ping.
 			//////////////////////////////////

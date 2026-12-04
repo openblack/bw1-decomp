@@ -356,15 +356,17 @@ Black/CameraModeNew2.cpp:
 
 Black/CameraModeNew3.cpp:
 	.text       start:0x00441EE0 end:0x0044C890
-	.rdata      start:0x00806A78 end:0x00806ACC
-	.data       start:0x008FCCE4 end:0x008FCDF4
+	.rdata      start:0x00806A78 end:0x00806BD4
+	.data       start:0x008FCCE4 end:0x008FCDEC
 	.bss        start:0x00B7F9BC end:0x00B7FA14
 
 Black/CameraModePath.cpp:
 	.text       start:0x0044C890 end:0x0044CB30
-	.rdata      start:0x00806ACC end:0x00806C28
-	.data       start:0x008FCDF4 end:0x008FCE14
-	.bss        start:0x00B7FA14 end:0x00B7FA1C
+	.rdata      start:0x00806BD4 end:0x00806C28
+	.rdata$r    start:0x008DCB88 end:0x008DCBD4
+	.CRT$XCU    start:0x008F6164 end:0x008F6168 align:4
+	.data       start:0x008FCDEC end:0x008FCE14
+	.bss        start:0x00B7FA14 end:0x00B7FA18
 
 Black/CameraModeScript.cpp:
 	.text       start:0x0044CB30 end:0x0044D560
@@ -2792,6 +2794,7 @@ Black/villagernames.cpp:
 Black/VillagerPlaytime.cpp:
 	.text       start:0x006F18E0 end:0x006F1B30
 	.rdata      start:0x008D1B04 end:0x008D1B0C
+	.CRT$XCU    start:0x008F7248 end:0x008F724C align:4
 	.bss        start:0x00CDAAC4 end:0x00CDAAC8
 
 Black/VillagerReaction.cpp:
@@ -2884,11 +2887,9 @@ Black/Wonder.cpp:
 
 Black/Workshop.cpp:
 	.text       start:0x007025A0 end:0x00703910
+	.rdata      start:0x008D2BE8 end:0x008D351C
 	.data       start:0x00B478FC end:0x00B47918
 	.bss        start:0x00CEC624 end:0x00CEC628
-
-Black/WinCondition.cpp:
-	.rdata      start:0x008D2BE8 end:0x008D351C
 
 Black/Worship.cpp:
 	.text       start:0x00703910 end:0x007074B0
@@ -3049,6 +3050,9 @@ lib/libcpmt/xlock.obj:
 lib/libcpmt/string.obj:
 	.text       start:0x0072919A end:0x007294F8 align:1
 	.text$x     start:0x007E9458 end:0x007E94E4 align:4
+	.rdata      start:0x008D54F8 end:0x008D5550
+	.xdata$x    start:0x008EE840 end:0x008EEA18
+	.CRT$XCU    start:0x008F73A8 end:0x008F73AC align:4
 	.data       start:0x00B4DC90 end:0x00B4DCEF
 
 lib/libcpmt/ios.obj:
@@ -3067,22 +3071,37 @@ lib/libcpmt/locale0.obj:
 	.text       start:0x007298C4 end:0x00729BE9 align:4
 	.text$x     start:0x007E9560 end:0x007E95CC align:4
 	.rdata      start:0x008D55AC end:0x008D55B8
-	.data       start:0x00B4DD40 end:0x00B4DDA4
+	.xdata$x    start:0x008EEB88 end:0x008EEC40
+	.CRT$XCU    start:0x008F73AC end:0x008F73B4 align:4
+	.data       start:0x00B4DD40 end:0x00B4DD64
+	.bss        start:0x00D5AC08 end:0x00D5AC1C align:4
 
 lib/libcpmt/locale.obj:
 	.text       start:0x00729BE9 end:0x00729D79 align:1
 	.text$x     start:0x007E95CC end:0x007E9628 align:4
-	.rdata      start:0x008D55B8 end:0x008D55F4
+	.xdata$x    start:0x008EEC40 end:0x008EECB8 align:8
+	.CRT$XCU    start:0x008F73B4 end:0x008F73B8 align:4
+	.bss        start:0x00D5AC1C end:0x00D5AC30 align:4
 
 lib/libcpmt/iostream.obj:
 	.text       start:0x00729D79 end:0x0072A765 align:1
 	.text$x     start:0x007E9628 end:0x007E9734 align:4
+	.rdata      start:0x008D55B8 end:0x008D55F0
+	.rdata$r    start:0x008EDDD4 end:0x008EDE24 align:8
+	.xdata$x    start:0x008EECB8 end:0x008EEDC8 align:8
+	.CRT$XCU    start:0x008F73B8 end:0x008F73D8 align:4
+	.data       start:0x00B4DD64 end:0x00B4DDA4
+	.bss        start:0x00D5AC30 end:0x00D5AE20 align:8
 
 lib/libcpmt/wiostrea.obj:
 	.text       start:0x0072A765 end:0x0072B5D8 align:1
 	.text$x     start:0x007E9734 end:0x007E9888 align:4
-	.rdata      start:0x008D55F4 end:0x008D568C
+	.rdata      start:0x008D55F0 end:0x008D5688
+	.rdata$r    start:0x008EDE24 end:0x008EDFC8 align:8
+	.xdata$x    start:0x008EEDC8 end:0x008EEF28 align:8
+	.CRT$XCU    start:0x008F73D8 end:0x008F7400 align:4
 	.data       start:0x00B4DDA4 end:0x00B4DEDC
+	.bss        start:0x00D5AE20 end:0x00D5B014 align:8
 
 lib/libcpmt/_tolower.obj:
 	.text       start:0x0072B5D8 end:0x0072B7E7 align:1
@@ -3219,12 +3238,15 @@ lib/libcmt/swprintf.obj:
 lib/libcmt/new.obj:
 	.text       start:0x0073445E end:0x0073446C align:1
 
+lib/libcmt/rtti.obj:
+	.text       start:0x0073446C end:0x007348EE align:1
+	.rdata      start:0x008D63F0 end:0x008D6458
+	.rdata$r    start:0x008EE010 end:0x008EE0FC
+	.xdata$x    start:0x008EEFC8 end:0x008EF068
+	.data       start:0x00B4F8C0 end:0x00B4F920
+
 lib/libcmt/atox.obj:
 	.text       start:0x007348EE end:0x00734984 align:1
-
-lib/libcmt/rtti.obj:
-	.rdata      start:0x008D63F0 end:0x008D6458
-	.data       start:0x00B4F8C0 end:0x00B4F920
 
 lib/libcmt/malloc.obj:
 	.text       start:0x00734984 end:0x00734ABE align:1
@@ -3269,6 +3291,9 @@ lib/libcmt/chkstk.obj:
 
 lib/libcmt/wcscmp.obj:
 	.text       start:0x00734FDF end:0x00735014 align:1
+
+lib/libcmt/ieeemisc.obj:
+	.text       start:0x00735014 end:0x007350E0 align:1
 
 lib/libcmt/asin.obj:
 	.text       start:0x007350E0 end:0x007351AB align:1
@@ -3594,6 +3619,9 @@ lib/libcmt/woutput.obj:
 lib/libcmt/exsup3.obj:
 	.text       start:0x0073AE34 end:0x0073AF14 align:1
 
+lib/libcmt/_newmode.obj:
+	.bss        start:0x00D5B370 end:0x00D5B374
+
 lib/libcmt/handler.obj:
 	.text       start:0x0073AF14 end:0x0073AF2F align:1
 	.bss        start:0x00D5B374 end:0x00D5B378
@@ -3606,6 +3634,7 @@ lib/libcmt/heapinit.obj:
 lib/libcmt/sbheap.obj:
 	.text       start:0x0073B101 end:0x0073C315 align:1
 	.data       start:0x00B50320 end:0x00B52348
+	.bss        start:0x00D5B378 end:0x00D5B37C
 
 lib/libcmt/input.obj:
 	.text       start:0x0073C315 end:0x0073CDC6 align:1
@@ -3891,6 +3920,9 @@ lib/libcmt/strgtold.obj:
 
 lib/libcmt/wcstombs.obj:
 	.text       start:0x00745AD1 end:0x00745D0C align:1
+
+lib/libcmt/ncommode.obj:
+	.bss        start:0x00D5B600 end:0x00D5B604
 
 lib/libcmt/crtmbox.obj:
 	.text       start:0x00745D0C end:0x00745D95 align:1

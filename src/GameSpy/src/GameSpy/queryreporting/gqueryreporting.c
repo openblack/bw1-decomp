@@ -82,6 +82,10 @@ INCLUDES
 extern "C" {
 #endif
 
+#if defined(GAMESPY_RUNBLACK) && defined(VERSION_BW1W110)
+DWORD WINAPI GetTickCount(VOID);
+#endif
+
 /********
 DEFINES
 ********/
@@ -297,7 +301,11 @@ void qr_check_queries(qr_t qrec)
 heartbeats, (every 5 minutes) */
 void qr_check_send_heartbeat(qr_t qrec)
 {
+#if defined(GAMESPY_RUNBLACK) && defined(VERSION_BW1W110)
+	unsigned long tc = GetTickCount();
+#else
 	unsigned long tc = current_time();
+#endif
 
 	if (INVALID_SOCKET == qrec->hbsock)
 		return; //no sockets to work with!

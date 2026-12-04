@@ -23,7 +23,9 @@ short LHDebugStack::BeenInitialisedCount;
 static char*        LHLogLibraryName = NULL;
 static LHErrorCode* LHLogErrorCodes = NULL;
 
+#if !defined(VERSION_BW1W100)
 short LHDebugStack::BeenInitialisedCount = 0;
+#endif
 #endif
 
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
@@ -41,6 +43,31 @@ static bool IsWindowsXP()
 }
 #endif
 
+#if defined(VERSION_BW1W100)
+int LHDebugStack::Initialise() const
+{
+	char path[MAX_PATH + 1];
+	char drive[LH_DEBUG_STACK_DRIVE_SIZE];
+	char dir[MAX_PATH + 1];
+
+	SymSetOptions(SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS | SYMOPT_LOAD_LINES | SYMOPT_OMAP_FIND_NEAREST);
+	HANDLE process = GetCurrentProcess();
+	GetModuleFileNameA(NULL, path, MAX_PATH);
+	_splitpath(path, drive, dir, NULL, NULL);
+	sprintf(path, "%s%s", drive, dir);
+	lstrcatA(path, ";.;");
+	if (SymInitialize(process, path, false))
+	{
+		GetModuleFileNameA(NULL, path, MAX_PATH);
+		if (SymLoadModule(process, NULL, path, NULL, 0, 0))
+		{
+			return true;
+		}
+		SymCleanup(process);
+	}
+	return false;
+}
+#else
 int LHDebugStack::Initialise()
 {
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
@@ -80,8 +107,13 @@ int LHDebugStack::Initialise()
 	return false;
 #endif
 }
+#endif
 
+#if defined(VERSION_BW1W100)
+void LHDebugStack::CloseDown() const
+#else
 void LHDebugStack::CloseDown()
+#endif
 {
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	if (IsWindowsXP())
@@ -90,7 +122,9 @@ void LHDebugStack::CloseDown()
 	}
 #endif
 
+#if !defined(VERSION_BW1W100)
 	if (--BeenInitialisedCount <= 0)
+#endif
 	{
 		SymCleanup(GetCurrentProcess());
 	}
@@ -179,6 +213,7 @@ int LHDebugStack::GetFunctionName(HINSTANCE__* instance, void* address, char* na
 	return false;
 }
 
+#if !defined(VERSION_BW1W100)
 int LHDebugStack::GetFunctionNameThatCalledThisFunction(HINSTANCE__* instance, char* name)
 {
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
@@ -202,6 +237,7 @@ int LHDebugStack::GetFunctionNameThatCalledThisFunction(HINSTANCE__* instance, c
 	}
 	return GetFunctionName(instance, address, name);
 }
+#endif
 
 char* GetCurrentStackString()
 {
@@ -222,7 +258,7 @@ char* GetCurrentStackString()
 		if (firstTime)
 		{
 			firstTime = false;
-			LHDebugStack::Initialise();
+			debugStack.Initialise();
 		}
 		debugStack.UpdateStackInformation();
 		stackString[0] = '\0';

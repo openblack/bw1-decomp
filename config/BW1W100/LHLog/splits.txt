@@ -184,6 +184,10 @@ LHLog/lib/libcmt_lhlog/ehvecctr.obj:
 	.text       start:0x1000AE5E end:0x1000AEE0 align:1
 	.rdata      start:0x10015238 end:0x10015244
 
+LHLog/lib/libcmt_lhlog/ehvecdtr.obj:
+	.text       start:0x1000AEE0 end:0x1000AFBE align:1
+	.rdata      start:0x10015248 end:0x10015264
+
 LHLog/lib/libcmt_lhlog/rand.obj:
 	.text       start:0x1000AFBE end:0x1000AFED align:1
 

@@ -352,10 +352,10 @@ def linked_from_source(version):
     """Units this version links from source: they cannot hold extracted bytes."""
     config = (ROOT / "configure.py").read_text()
     out = set()
-    pattern = r'\b(?:Object|GameCodeObject|IntelObject)\((Matching|MatchingFor\([^)]*\)|NonMatching|Equivalent)\s*,\s*"([^"]+)"'
+    pattern = r'\b(?:Object|GameCodeObject|IntelObject)\((Matching|NonMatching|Equivalent)\s*,\s*"([^"]+)"'
     for match in re.finditer(pattern, config):
         status, name = match.group(1), match.group(2)
-        if status == "Matching" or (status.startswith("MatchingFor") and f'"{version}"' in status):
+        if status == "Matching":
             out.add(name)
     return out
 

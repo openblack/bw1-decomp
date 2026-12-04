@@ -556,7 +556,7 @@ LH_ASSERT_RETURN LHAssertStatement(char* library, unsigned long ignore, char* te
 		LHAssertBeforeForceCallback();
 	}
 
-	LHDebugStack::Initialise();
+	AssertDebugStack.Initialise();
 	AssertDebugStack.UpdateStackInformation();
 	info.Instance = (HINSTANCE)LHLogger::DLLHModule;
 	InAssertDialog = true;
@@ -566,7 +566,7 @@ LH_ASSERT_RETURN LHAssertStatement(char* library, unsigned long ignore, char* te
 		LH_LOG_ASSERT_ERROR(421, LH_ASSERT_ERROR_DIALOG_BOX_PARAM);
 	}
 	InAssertDialog = false;
-	LHDebugStack::CloseDown();
+	AssertDebugStack.CloseDown();
 
 	if (forced && LHAssertBeforeForceCallback != NULL)
 	{

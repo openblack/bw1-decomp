@@ -47,7 +47,7 @@ Lionhead/LHMultiplayer/ver4.0/LHConnection.cpp:
 
 Lionhead/LHMultiplayer/ver4.0/LHConnectionServer.cpp:
 	.text       start:0x10005500 end:0x10007140
-	.text$x     start:0x1004F070 end:0x1004F100
+	.text$x     start:0x1004F070 end:0x1004F100 align:16
 	.rdata      start:0x1005058C end:0x100505C0
 	.xdata$x    start:0x100526B0 end:0x10052758
 	.CRT$XCU    start:0x10061010 end:0x10061014 align:4
@@ -131,7 +131,7 @@ Lionhead/LHMultiplayer/ver4.0/LHNetEvent.cpp:
 
 Lionhead/LHMultiplayer/ver4.0/LHNetTypes.cpp:
 	.text       start:0x10017090 end:0x10017910
-	.text$x     start:0x1004F730 end:0x1004F770
+	.text$x     start:0x1004F730 end:0x1004F770 align:16
 	.xdata$x    start:0x10052E40 end:0x10052E90
 	.CRT$XCU    start:0x10061050 end:0x10061058 align:4
 	.data       start:0x10062608 end:0x10062610
@@ -139,7 +139,7 @@ Lionhead/LHMultiplayer/ver4.0/LHNetTypes.cpp:
 
 Lionhead/LHMultiplayer/ver4.0/LHNetUser.cpp:
 	.text       start:0x10017910 end:0x100182B0
-	.text$x     start:0x1004F770 end:0x1004F7D0
+	.text$x     start:0x1004F770 end:0x1004F7D0 align:16
 	.xdata$x    start:0x10052E90 end:0x10052EF8
 	.CRT$XCU    start:0x10061058 end:0x1006105C align:4
 	.data       start:0x10062610 end:0x100626E8
@@ -147,7 +147,7 @@ Lionhead/LHMultiplayer/ver4.0/LHNetUser.cpp:
 
 Lionhead/LHMultiplayer/ver4.0/LHNetUtils.cpp:
 	.text       start:0x100182B0 end:0x100198C0
-	.text$x     start:0x1004F7D0 end:0x1004F7F0
+	.text$x     start:0x1004F7D0 end:0x1004F7F0 align:16
 	.xdata$x    start:0x10052EF8 end:0x10052F20
 	.CRT$XCU    start:0x1006105C end:0x10061060 align:4
 	.data       start:0x100626E8 end:0x10062908
@@ -190,7 +190,7 @@ Lionhead/LHMultiplayer/ver4.0/LHServerListener.cpp:
 
 Lionhead/LHMultiplayer/ver4.0/LHSession.cpp:
 	.text       start:0x1001C4F0 end:0x1001F3C0
-	.text$x     start:0x1004F8B0 end:0x1004FA40
+	.text$x     start:0x1004F8B0 end:0x1004FA40 align:16
 	.xdata$x    start:0x10053018 end:0x10053188
 	.CRT$XCU    start:0x10061074 end:0x10061080 align:4
 	.data       start:0x10062A10 end:0x10062A64
@@ -1007,8 +1007,20 @@ LHMultiplayer/lib/libcmt/clock.obj:
 	.CRT$XIC    start:0x100610A8 end:0x100610AC
 	.bss        start:0x1006CB28 end:0x1006CB30
 
+LHMultiplayer/lib/libc/atof.obj:
+	.text       start:0x1004E98D end:0x1004E9DA align:1
+
 LHMultiplayer/lib/libcmt/qsort.obj:
 	.text       start:0x1004E9DA end:0x1004EBA8 align:1
 
 LHMultiplayer/lib/libcmt/vsprintf.obj:
 	.text       start:0x1004EBA8 end:0x1004EBF9 align:1
+
+LHMultiplayer/lib/libc/strtok.obj:
+	.text       start:0x1004EBF9 end:0x1004EC95 align:1
+	.bss        start:0x1006CB30 end:0x1006CB34
+
+LHMultiplayer/lib/libc/cfin.obj:
+	.text       start:0x1004EC95 end:0x1004ED26 align:1
+	.data       start:0x100683D0 end:0x100683D4
+	.bss        start:0x1006CB38 end:0x1006CB50

@@ -25,6 +25,10 @@ devsupport@gamespy.com
 #include "chatChannel.h"
 #include "chatCallbacks.h"
 
+#if defined(GAMESPY_RUNBLACK) && (defined(VERSION_BW1W110) || defined(VERSION_BW1WCI))
+DWORD WINAPI GetTickCount(VOID);
+#endif
+
 /************
 ** DEFINES **
 ************/
@@ -288,7 +292,11 @@ static ciServerMessageFilter * ciFindFilter( CHAT chat, int numMatches, ciFilter
 					{
 						// Someone's interested in this filter, so extend the timeout.
 						//////////////////////////////////////////////////////////////
+#if defined(GAMESPY_RUNBLACK) && (defined(VERSION_BW1W110) || defined(VERSION_BW1WCI))
+						filter->timeout = ( GetTickCount() + FILTER_TIMEOUT );
+#else
 						filter->timeout = ( current_time() + FILTER_TIMEOUT );
+#endif
 
 						return filter;
 					}
@@ -2794,7 +2802,9 @@ void ciRplWhoisUserHandler( CHAT chat, ciServerMessage * message )
 	matches[0].type = TYPE_WHOIS;
 	matches[0].name = nick;
 	matches[1].type = TYPE_BAN;
+#ifndef GAMESPY_EARLY_SDK
 	matches[1].name = nick;
+#endif
 
 	// Find the filter.
 	///////////////////

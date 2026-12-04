@@ -244,7 +244,7 @@ Lionhead/LHMultiplayer/ver4.0/Version.cpp:
 
 LHMultiplayer/delayimp/delayhlp.cpp:
 	.text       start:0x10024DA8 end:0x10025060
-	.bss        start:0x1006B99C end:0x1006B9A8
+	.bss        start:0x1006B99C end:0x1006B9A0
 
 LHMultiplayer/zlib/uncompr.c:
 	.text       start:0x10025060 end:0x10025100
@@ -375,6 +375,9 @@ LHMultiplayer/lib/libcmt/fseek.obj:
 
 LHMultiplayer/lib/libcmt/fclose.obj:
 	.text       start:0x1002C113 end:0x1002C190 align:1
+
+LHMultiplayer/lib/libcmt/fwrite.obj:
+	.text       start:0x1002C190 end:0x1002C2C9 align:1
 
 LHMultiplayer/lib/libcmt/fopen.obj:
 	.text       start:0x1002C2C9 end:0x1002C310 align:1
@@ -548,6 +551,9 @@ LHMultiplayer/lib/libcmt/_filbuf.obj:
 LHMultiplayer/lib/libcmt/read.obj:
 	.text       start:0x10032F28 end:0x10033166 align:1
 
+LHMultiplayer/lib/libcmt/memcpy.obj:
+	.text       start:0x10033170 end:0x100334A5 align:1
+
 LHMultiplayer/lib/libcmt/dosmap.obj:
 	.text       start:0x100334A5 end:0x1003352A align:1
 	.data       start:0x100675A0 end:0x10067708
@@ -567,6 +573,9 @@ LHMultiplayer/lib/libcmt/close.obj:
 
 LHMultiplayer/lib/libcmt/_freebuf.obj:
 	.text       start:0x10033A58 end:0x10033A83 align:1
+
+LHMultiplayer/lib/libcmt/write.obj:
+	.text       start:0x10033A83 end:0x10033C73 align:1
 
 LHMultiplayer/lib/libcmt/_open.obj:
 	.text       start:0x10033C73 end:0x10033DE3 align:1
@@ -1002,7 +1011,7 @@ LHMultiplayer/lib/libcmt/clock.obj:
 	.CRT$XIC    start:0x100620A8 end:0x100620AC
 	.bss        start:0x1006DD58 end:0x1006DD60
 
-LHMultiplayer/lib/libcmt/atof.obj:
+LHMultiplayer/lib/libc/atof.obj:
 	.text       start:0x1004F03D end:0x1004F08A align:1
 
 LHMultiplayer/lib/libcmt/qsort.obj:
@@ -1011,5 +1020,11 @@ LHMultiplayer/lib/libcmt/qsort.obj:
 LHMultiplayer/lib/libcmt/vsprintf.obj:
 	.text       start:0x1004F258 end:0x1004F2A9 align:1
 
-LHMultiplayer/lib/libcmt/strtok.obj:
-	.text       start:0x1004F2A9 end:0x1004F34D align:1
+LHMultiplayer/lib/libc/strtok.obj:
+	.text       start:0x1004F2A9 end:0x1004F345 align:1
+	.bss        start:0x1006DD60 end:0x1006DD64
+
+LHMultiplayer/lib/libc/cfin.obj:
+	.text       start:0x1004F345 end:0x1004F3D6 align:1
+	.data       start:0x100693E0 end:0x100693E4
+	.bss        start:0x1006DD68 end:0x1006DD80

@@ -343,7 +343,10 @@ Black/CameraModeDance.cpp:
 Black/CameraModeFlyAndClick.cpp:
 	.text       start:0x0044A1A0 end:0x0044AB80
 	.rdata      start:0x008B77DC end:0x008B7850
+	.rdata$r    start:0x009988E0 end:0x0099892C
+	.CRT$XCU    start:0x009B6188 end:0x009B618C align:4
 	.data       start:0x009BD708 end:0x009BD764
+	.bss        start:0x00C49E34 end:0x00C49E38
 
 Black/CameraModeFollow.cpp:
 	.text       start:0x0044AB80 end:0x0044CC40
@@ -378,14 +381,16 @@ Black/CameraModeNew2.cpp:
 Black/CameraModeNew3.cpp:
 	.text       start:0x00453B90 end:0x004600F0
 	.rdata      start:0x008B7B48 end:0x008B7CF4
-	.data       start:0x009BDC28 end:0x009BDD3C
+	.data       start:0x009BDC28 end:0x009BDD34
 	.bss        start:0x00C4CF6C end:0x00C4CFC4
 
 Black/CameraModePath.cpp:
 	.text       start:0x004600F0 end:0x004603C0
 	.rdata      start:0x008B7CF4 end:0x008B7D48
-	.data       start:0x009BDD3C end:0x009BDD5C
-	.bss        start:0x00C4CFC4 end:0x00C4CFCC
+	.rdata$r    start:0x00998B60 end:0x00998BAC
+	.CRT$XCU    start:0x009B61A8 end:0x009B61AC align:4
+	.data       start:0x009BDD34 end:0x009BDD5C
+	.bss        start:0x00C4CFC4 end:0x00C4CFC8
 
 Black/CameraModeScript.cpp:
 	.text       start:0x004603C0 end:0x00460E20
@@ -2983,11 +2988,9 @@ Black/Wonder.cpp:
 
 Black/Workshop.cpp:
 	.text       start:0x007690B0 end:0x0076A5F0
+	.rdata      start:0x0098BA20 end:0x0098C354
 	.data       start:0x00C13AEC end:0x00C13B08
 	.bss        start:0x00DBA65C end:0x00DBA660
-
-Black/WinCondition.cpp:
-	.rdata      start:0x0098BA20 end:0x0098C354
 
 Black/Worship.cpp:
 	.text       start:0x0076A5F0 end:0x0076E950
@@ -3784,6 +3787,9 @@ lib/libcmt/woutput.obj:
 lib/libcmt/exsup3.obj:
 	.text       start:0x007BE048 end:0x007BE128 align:1
 
+lib/libcmt/_newmode.obj:
+	.bss        start:0x00E72C88 end:0x00E72C8C
+
 lib/libcmt/handler.obj:
 	.text       start:0x007BE128 end:0x007BE16D align:1
 	.bss        start:0x00E72C8C end:0x00E72C90
@@ -4101,6 +4107,9 @@ lib/libcmt/strgtold.obj:
 
 lib/libcmt/wcstombs.obj:
 	.text       start:0x007C9F0E end:0x007CA149 align:1
+
+lib/libcmt/ncommode.obj:
+	.bss        start:0x00E72F1C end:0x00E72F20
 
 lib/libcmt/crtmbox.obj:
 	.text       start:0x007CA149 end:0x007CA1D2 align:1

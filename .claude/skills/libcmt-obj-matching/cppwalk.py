@@ -398,8 +398,7 @@ if vt_resolved:
 # ---- symbols defined by lib members already linked for this version: nothing to label ----
 lib_defined = set()
 cfg_txt = open('configure.py').read()
-for mm in re.finditer(r'LibObject\((Matching|MatchingFor\([^)]*\)), "(\w+)", "([^"]+)"(?![^\n]*module=)', cfg_txt):
-    if mm.group(1) != 'Matching' and ver not in mm.group(1): continue
+for mm in re.finditer(r'LibObject\((Matching), "(\w+)", "([^"]+)"(?![^\n]*module=)', cfg_txt):
     arch, member = mm.group(2), mm.group(3).encode().decode('unicode_escape')
     if member.replace('\\', '/').rsplit('/', 1)[-1] == meta['member'].replace('\\', '/').rsplit('/', 1)[-1]: continue
     try:

@@ -76,6 +76,7 @@ public:
 		FOOTBALL_STATES_1 = 0x1,
 		FOOTBALL_STATES_2 = 0x2,
 		FOOTBALL_STATES_3 = 0x3,
+		FOOTBALL_STATES_4 = 0x4,
 	};
 
 	GameThing*           SavedThing;

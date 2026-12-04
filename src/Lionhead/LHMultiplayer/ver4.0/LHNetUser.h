@@ -48,9 +48,6 @@ public:
 	char*          LoginDocument;                        /* 0x110 */
 	LHHttp*        Http;                                 /* 0x114 */
 	unsigned short HttpResponseCode;                     /* 0x118 */
-#if !defined(VERSION_BW1W120) && !defined(VERSION_BW1W130)
-	char LoginText[LH_MAX_LOGIN_TEXT_LENGTH];
-#endif
 
 	// BW1W120 10001390 BW1M119 inlined
 	LHNetUser() { ClearAllData(); }
@@ -92,6 +89,8 @@ private:
 };
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 static_assert(sizeof(LHNetUser) == 0x11c, "Data type is of wrong size");
+#else
+static_assert(sizeof(LHNetUser) == 0xb8, "Data type is of wrong size");
 #endif
 
 #endif /* BW1_DECOMP_LH_NET_USER_INCLUDED_H */

@@ -2,6 +2,7 @@
 #include "Villager.h"
 
 #include "Football.h"
+#include "Town.h"
 
 // BW1W120 007630e0 BW1M119 01593980
 bool Villager::IsPlaytime()
@@ -37,15 +38,17 @@ bool32_t Villager::FootballWalkToPosition()
 // BW1W120 00763130 BW1M119 010a1e70
 bool32_t Villager::CheckSatisfyPlaytimeDesire()
 {
+#if defined(VERSION_BW1W100)
+	if (GetTown() != NULL && GetTown()->FootballPitch != NULL)
+		return ((MultiMapFixed*)GetTown()->FootballPitch)->AddPlaytimeVillager(this);
+#endif
 	return 0;
 }
 
 // BW1W120 00763140 BW1M119 01593750
 bool32_t Villager::WaitForKickOff()
 {
-	// TODO: +0x200 is a match-phase field on the opaque Football blob (field_0xc4); compared for
-	// equality with 1 (kickoff ready?) here -- keep the raw offset until Football.h is fleshed out.
-	if (*(int*)((char*)GetFootball() + 0x200) == 1)
+	if (GetFootball()->PlayState == Football::FOOTBALL_STATES_1)
 		SetTopState(VILLAGER_STATE_FOOTBALL_ATTACKER);
 	return 1;
 }
@@ -78,14 +81,12 @@ bool32_t Villager::FootballWatchMatch()
 	GameThingWithPos* ball = (GameThingWithPos*)football->GetBall();
 	if (ball == NULL)
 		return DecideWhatToDo();
-	// TODO: +0x200 is a match-phase field on the opaque Football blob (field_0xc4); values seen: 0
-	// (pre-kickoff - look at the football), 1 (in play - look at the ball), 4 (match over).
-	int matchPhase = *(int*)((char*)football + 0x200);
-	if (matchPhase == 0)
+	Football::FOOTBALL_STATES playState = football->PlayState;
+	if (playState == Football::FOOTBALL_STATES_0)
 		return LookAtObject(football, LIVING_LOOK_AT_SPEED_NORMAL);
-	if (matchPhase == 1)
+	if (playState == Football::FOOTBALL_STATES_1)
 		return LookAtObject(ball, LIVING_LOOK_AT_SPEED_NORMAL);
-	if (matchPhase == 4)
+	if (playState == Football::FOOTBALL_STATES_4)
 	{
 		Flags &= ~0x80;
 		if (DecideWhatToDo() != 1)
@@ -98,12 +99,16 @@ bool32_t Villager::FootballWatchMatch()
 bool32_t Villager::ExitFootball(unsigned char exit_state)
 {
 	circle_hug_info.Reset(this);
-	if (IsStateExitFunctionSameAs((VILLAGER_STATES)exit_state) || exit_state == 1 || exit_state == 2)
+	if (IsStateExitFunctionSameAs((VILLAGER_STATES)exit_state) || exit_state == VILLAGER_STATE_MOVE_TO_POS ||
+	    exit_state == VILLAGER_STATE_MOVE_TO_OBJECT)
 		return 1;
+#if defined(VERSION_BW1W100)
+	if (exit_state == VILLAGER_STATE_IN_HAND)
+		return 1;
+#endif
 	Football* football = GetFootball();
-	// TODO: Villager* field at Football+0x254 not yet modelled in Football.h
-	if (*(Villager**)((char*)football + 0x254) == this)
-		*(Villager**)((char*)football + 0x254) = NULL;
+	if (football->BallChaser == this)
+		football->BallChaser = NULL;
 	if (football->RemoveVillagerFromTeam(this) != 1)
 		football->RemoveVillagerFromMexicanWave(this);
 	Flags &= ~0x80;
