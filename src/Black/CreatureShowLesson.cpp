@@ -7,51 +7,60 @@
 #include "CreatureMentalBelief.h"
 #include "Object.h"
 
-void Creature::ShowLessonGeneral(CreatureBelief* belief, long data)
+static const bool32_t lessonForcedByPlayer = false;
+static const bool32_t stopCurrentAction = true;
+
+void Creature::ShowLessonGeneral(CreatureBelief*, long)
 {
 	ForceActivityAndForceAction(CREATURE_DESIRE_CURIOSITY, NULL, CREATURE_SHOW_LEARNT_LESSON,
-	                            mind->GetBeliefAboutObject(this), NULL, false, true);
+	                            mind->GetBeliefAboutObject(this), NULL, lessonForcedByPlayer, stopCurrentAction);
 }
 
-void Creature::ShowLessonPickUp(CreatureBelief* belief, long data) {}
+void Creature::ShowLessonPickUp(CreatureBelief*, long) {}
 
-void Creature::ShowLessonThrow(CreatureBelief* belief, long data)
+void Creature::ShowLessonThrow(CreatureBelief*, long)
 {
-	CreatureBelief* object = GetNearbyObject(&GameThingWithPos::CanBePickedUpByCreature, NULL, NULL);
-	if (object != NULL)
+	CreatureBelief* pickupObjectBelief = GetNearbyObject(&GameThingWithPos::CanBePickedUpByCreature, NULL, NULL);
+	if (pickupObjectBelief != NULL)
 	{
 		ForceActivityAndForceAction(CREATURE_DESIRE_CURIOSITY, mind->GetBeliefAboutObject(this),
-		                            CREATURE_PRACTICE_THROW, object, NULL, false, true);
+		                            CREATURE_PRACTICE_THROW, pickupObjectBelief, NULL, lessonForcedByPlayer,
+		                            stopCurrentAction);
 	}
 }
 
-void Creature::MakeCreatureUseObject(CreatureBelief* belief, long data)
+#ifndef VERSION_BW1W100
+void Creature::MakeCreatureUseObject(CreatureBelief* object_belief, long)
 {
-	ForceMeToActOnObject(dynamic_cast<Object*>(belief->Pointer));
+	Object* targetObject = dynamic_cast<Object*>(object_belief->Pointer);
+	ForceMeToActOnObject(targetObject);
 }
+#endif
 
-void Creature::ShowLessonStomp(CreatureBelief* belief, long data)
+void Creature::ShowLessonStomp(CreatureBelief*, long)
 {
-	CreatureBelief* object = GetNearbyObject(&GameThingWithPos::CanBeStompedOnByCreature, NULL, NULL);
-	if (object != NULL && mind->desires.IsActivated(CREATURE_DESIRE_ANGER))
+	CreatureBelief* stompTargetBelief = GetNearbyObject(&GameThingWithPos::CanBeStompedOnByCreature, NULL, NULL);
+	if (stompTargetBelief != NULL && mind->desires.IsActivated(CREATURE_DESIRE_ANGER))
 	{
-		ForceActivityAndForceAction(CREATURE_DESIRE_ANGER, NULL, CREATURE_STOMP, object, NULL, false, true);
+		ForceActivityAndForceAction(CREATURE_DESIRE_ANGER, NULL, CREATURE_STOMP, stompTargetBelief, NULL,
+		                            lessonForcedByPlayer, stopCurrentAction);
 	}
 }
 
-void Creature::ShowLessonDance(CreatureBelief* belief, long data)
+void Creature::ShowLessonDance(CreatureBelief*, long)
 {
 	ForceActivityAndForceAction(CREATURE_DESIRE_CURIOSITY, NULL, CREATURE_PRACTICE_DANCE,
-	                            mind->GetBeliefAboutObject(this), NULL, false, true);
+	                            mind->GetBeliefAboutObject(this), NULL, lessonForcedByPlayer, stopCurrentAction);
 }
 
-void Creature::MakeCreatureFollowHand(CreatureBelief* belief, long data)
+void Creature::MakeCreatureFollowHand(CreatureBelief*, long)
 {
 	ForceActivityAndForceAction(CREATURE_DESIRE_TO_IDLE_AROUND_WITH_PLAYER, NULL, CREATURE_GO_TO_HAND,
-	                            mind->GetBeliefAboutObject(this), NULL, false, true);
+	                            mind->GetBeliefAboutObject(this), NULL, lessonForcedByPlayer, stopCurrentAction);
 }
 
-void Creature::ShowLessonRun(CreatureBelief* belief, long data)
+void Creature::ShowLessonRun(CreatureBelief* destination_belief, long)
 {
-	ForceActivityAndForceAction(CREATURE_DESIRE_CURIOSITY, NULL, CREATURE_RUN_TO_OBJECT, belief, NULL, false, true);
+	ForceActivityAndForceAction(CREATURE_DESIRE_CURIOSITY, NULL, CREATURE_RUN_TO_OBJECT, destination_belief, NULL,
+	                            lessonForcedByPlayer, stopCurrentAction);
 }
