@@ -103,18 +103,7 @@ public:
 		PaulNet* Net;       /* 0x28 */
 
 		// BW1W120 inlined BW1M119 inlined
-		Challenge(LHPoint* pos, float radius, long target, long duration)
-		{
-			Pos = *pos;
-			Radius = radius;
-			Target = target;
-			Duration = duration;
-			Done = false;
-			Count = 0;
-			Time = 0;
-			LastFrame = -1;
-			Net = NEW_AT(700, LH3D_DIVERS_FILEPATH) PaulNet(pos, radius);
-		}
+		Challenge(LHPoint* pos, float radius, long target, long duration);
 
 		// Inliner IL size: 44
 		// BW1W120 inlined BW1M119 inlined
@@ -147,21 +136,7 @@ public:
 	float      Density;                    /* 0x64 */
 
 	// BW1W120 inlined BW1M119 inlined
-	FishRush(LHPoint* center, Challenge* goal)
-	{
-		Goal = goal;
-		Next = g_first;
-		g_first = this;
-		Radius = FISH_RUSH_RADIUS;
-		TargetTime = 0.0f;
-		Center.Set(center);
-		Target.Set(center);
-		for (int i = 0; i < FISH_RUSH_MAX_FISH; i++)
-		{
-			Fishes[i] = NEW_AT(760, LH3D_DIVERS_FILEPATH) Fish(&Center);
-		}
-		Density = FISH_RUSH_DENSITY;
-	}
+	FishRush(LHPoint* center, Challenge* goal);
 
 	// Inliner IL size: 165
 	// BW1W120 inlined BW1M119 inlined
@@ -204,5 +179,34 @@ public:
 	long Draw();
 };
 static_assert(sizeof(FishRush) == 0x68, "Data type is of wrong size");
+
+inline FishRush::Challenge::Challenge(LHPoint* pos, float radius, long target, long duration)
+{
+	Pos = *pos;
+	Radius = radius;
+	Target = target;
+	Duration = duration;
+	Done = false;
+	Count = 0;
+	Time = 0;
+	LastFrame = -1;
+	Net = NEW_AT(700, LH3D_DIVERS_FILEPATH) PaulNet(pos, radius);
+}
+
+inline FishRush::FishRush(LHPoint* center, Challenge* goal)
+{
+	Goal = goal;
+	Next = g_first;
+	g_first = this;
+	Radius = FISH_RUSH_RADIUS;
+	TargetTime = 0.0f;
+	Center.Set(center);
+	Target.Set(center);
+	for (int i = 0; i < FISH_RUSH_MAX_FISH; i++)
+	{
+		Fishes[i] = NEW_AT(760, LH3D_DIVERS_FILEPATH) Fish(&Center);
+	}
+	Density = FISH_RUSH_DENSITY;
+}
 
 #endif /* BW1_DECOMP_FISH_INCLUDED_H */

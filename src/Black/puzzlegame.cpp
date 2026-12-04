@@ -2573,6 +2573,9 @@ bool32_t PuzzlePig::MoveAllowedForChessGame(long x, long z)
 	return false;
 }
 
+static int ChessReserved1 = 0;
+static int ChessReserved2 = 0;
+
 LHLinkedList<Living*> Chess::Pions[2];
 Living*               Chess::SelectedPion = NULL;
 PuzzleGame*           Chess::Game = NULL;
@@ -3736,4 +3739,34 @@ ChessPiece* ChessPiece::Create(const MapCoords& coords, uint8_t team, uint8_t ty
 	piece->Game3dObject->importance = 0.0f;
 	piece->Game3dObject->SetMesh(LH3DMesh::GetPackedMesh(piece->GetMesh()), NULL, NULL);
 	return piece;
+}
+
+MESH_LIST ChessPion::GetMesh()
+{
+	return MSH_A_SHEEP_1;
+}
+
+MESH_LIST ChessTower::GetMesh()
+{
+	return MSH_A_LION_1;
+}
+
+MESH_LIST ChessKnight::GetMesh()
+{
+	return MSH_A_HORSE_1;
+}
+
+MESH_LIST ChessMad::GetMesh()
+{
+	return MSH_A_COW_1;
+}
+
+MESH_LIST ChessQueen::GetMesh()
+{
+	return MSH_A_TORTOISE_1;
+}
+
+MESH_LIST ChessKing::GetMesh()
+{
+	return MSH_A_PIG_1;
 }
