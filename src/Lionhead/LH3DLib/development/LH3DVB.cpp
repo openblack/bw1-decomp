@@ -9,15 +9,15 @@
 #define LH3D_VB_FVF    (D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1)
 #define LH3D_VB_FVF_MT (D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX2)
 
-void*                   LH3DVB::vbpooldataMT;
-bool32_t                LH3DVB::inited;
-void*                   LH3DVB::vbpooldata;
-IDirect3DVertexBuffer7* LH3DVB::vbpoolMT;
-IDirect3DVertexBuffer7* LH3DVB::vbpool;
-int                     LH3DVB::curvmt;
-int                     LH3DVB::curv;
-bool32_t                LH3DVB::newframemt;
 bool32_t                LH3DVB::newframe;
+bool32_t                LH3DVB::newframemt;
+int                     LH3DVB::curv;
+int                     LH3DVB::curvmt;
+IDirect3DVertexBuffer7* LH3DVB::vbpool;
+IDirect3DVertexBuffer7* LH3DVB::vbpoolMT;
+void*                   LH3DVB::vbpooldata;
+bool32_t                LH3DVB::inited;
+void*                   LH3DVB::vbpooldataMT;
 
 HRESULT LH3DVB::Init()
 {
