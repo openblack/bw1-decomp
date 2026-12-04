@@ -267,6 +267,8 @@ public:
 	void ChangePt(int x, int z);
 	// BW1W120 006d94a0 BW1M119 01130f60
 	void InitTrees();
+	// BW1W120 006d96b0 BW1M119 null
+	bool32_t CanTogglePt(int x, int z);
 	// BW1W120 006da350 BW1M119 0112f920
 	void InitTotem();
 	// BW1W120 006da520 BW1M119 inlined
@@ -329,6 +331,8 @@ public:
 	void InitChess();
 	// BW1W120 006dcb90 BW1M119 0112a2b0
 	static bool32_t InterfaceClickForChess(const MapCoords& coords);
+	// BW1W120 006dcfc0 BW1M119 null
+	void ProcessChess();
 	// BW1W120 006dcfd0 BW1M119 01128e80
 	void CreatePion(char team, long x, long z, char type);
 };
