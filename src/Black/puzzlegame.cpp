@@ -28,11 +28,14 @@
 #include <Lionhead/LH3DLib/development/LH3DMath.h> /* For LHSinTable */
 #include <Lionhead/LH3DLib/development/LH3DMesh.h> /* For struct LH3DMesh */
 #include <Lionhead/LHLib/ver5.0/LHRand.h>          /* For LHRand */
+#include <chlasm/ScriptSfxEnum.h>                  /* For LH_SCRIPT_SAMPLE_WOLFPUZZLEBELL */
 
 // BW1W120 006d7190 BW1M119 01135070
 static int roundNice(float value);
 // BW1W120 006dc0d0 BW1M119 inlined
 static int CountBits(int value);
+// BW1W120 inlined BW1M119 inlined
+static inline bool CanStackOn(HanoiBlock* block, HanoiBlock* base);
 
 float                 PuzzleGame::TotemScale = 1.0f;
 LH3DMapCoords         PuzzleGame::AppliedMapPos;
@@ -664,6 +667,673 @@ void RecreateTotem(PuzzleTotem*& totem)
 	totem = newTotem;
 	newTotem->Flags |= GAME_THING_WITH_POS_FLAG_IMMOVABLE;
 	newTotem->SetControlledByScript(true);
+}
+
+inline bool CanStackOn(HanoiBlock* block, HanoiBlock* base)
+{
+	if (base->GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_BASE)
+	{
+		return true;
+	}
+	else if (base->GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_PART1)
+	{
+		if (block->GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_BASE)
+		{
+			return false;
+		}
+		return true;
+	}
+	else if (base->GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_PART2)
+	{
+		if (block->GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_BASE ||
+		    block->GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_PART1)
+		{
+			return false;
+		}
+		return true;
+	}
+	else if (base->GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_PART3)
+	{
+		if (block->GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_BASE ||
+		    block->GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_PART1 ||
+		    block->GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_PART2)
+		{
+			return false;
+		}
+		return true;
+	}
+	else if (base->GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_PART4)
+	{
+		if (block->GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_BASE ||
+		    block->GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_PART1 ||
+		    block->GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_PART2 ||
+		    block->GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_PART3)
+		{
+			return false;
+		}
+		return true;
+	}
+	return false;
+}
+
+void PuzzleGame::Process()
+{
+	int i;
+	int j;
+
+	for (i = 0; i < ARRAY_SIZE(CornerTrees); i++)
+	{
+		if (CornerTrees[i] != NULL && !CornerTrees[i]->IsAvailable())
+		{
+			CornerTrees[i] = NULL;
+		}
+		if (SideLanterns[i] != NULL && !SideLanterns[i]->IsAvailable())
+		{
+			SideLanterns[i] = NULL;
+		}
+	}
+	if (Complete)
+	{
+		return;
+	}
+	if (IsComplete())
+	{
+		Complete = true;
+		return;
+	}
+	switch (GameType)
+	{
+	case SCRIPT_PUZZLE_GAME_TYPE_TILT1:
+	case SCRIPT_PUZZLE_GAME_TYPE_TILT2:
+		RecreateFences();
+		if (TiltGoal == NULL || Walker == NULL)
+		{
+			break;
+		}
+		if (!TiltGoal->IsAvailable() || !Walker->IsAvailable())
+		{
+			ResetToStartConfig();
+		}
+		if (TiltGoal->GetTopState() != VILLAGER_STATE_MOVE_TO_POS &&
+		    Walker->GetTopState() != VILLAGER_STATE_MOVE_TO_POS)
+		{
+			if (TiltGoal->Pos != GetPosForObject(CellX * 2 + 1, CellY * 2 + 1))
+			{
+				TiltGoal->MoveMapObject(GetPosForObject(CellX * 2 + 1, CellY * 2 + 1));
+			}
+			for (i = 0; i < PUZZLE_TILT_TOTEM_COUNT - 1; i++)
+			{
+				if (Totems[i] != NULL && !Totems[i]->IsAvailable())
+				{
+					RecreateTotem(Totems[i]);
+				}
+				if (Totems[i]->ActualHeight != 0)
+				{
+					GParticleContainer::CreateSpotVisualWithSpecifiedDuration(
+						Totems[i]->Pos, SPOT_VISUAL_CREATURE_TARGET, 2.0f, 3, NULL);
+					LH_SamplePlayOptions options;
+					options.Bank = GGlobal::Global.audio->AudioBanks[AUDIO_SFX_BANK_TYPE_SCRIPT_SFX];
+					options.SampleNumber = LH_SCRIPT_SAMPLE_WOLFPUZZLEBELL;
+					options.Follow = false;
+					LHPoint point = Totems[i]->Pos.GetLHPoint();
+					options.XPos = point.x;
+					options.YPos = point.y;
+					options.ZPos = point.z;
+					options.AttachedObject = (Base*)&Totems[i];
+					options.Positional = true;
+					GGlobal::Global.audio->PlaySoundEffect(&options);
+					GameBegun = true;
+					while (!IsBlockInDirection(TiltCellX, TiltCellY, i))
+					{
+						switch (i)
+						{
+						case 0:
+							Heading = GAME_ANGLE_QUARTER_TURN;
+							TiltCellY++;
+							WalkState = 0;
+							break;
+						case 1:
+							Heading = 0;
+							TiltCellX++;
+							WalkState = 0;
+							break;
+						case 2:
+							Heading = GAME_ANGLE_QUARTER_TURN * 3;
+							TiltCellY--;
+							WalkState = 0;
+							break;
+						case 3:
+							Heading = GAME_ANGLE_HALF_TURN;
+							TiltCellX--;
+							WalkState = 0;
+							break;
+						}
+					}
+					break;
+				}
+			}
+			Walker->SetTowardsAngle(Heading);
+			if (Heading == Walker->GameAngle)
+			{
+				if (WalkState == 0)
+				{
+					Walker->SetSpeedInMetresPerSecond(PUZZLE_THESEUS_SPEED);
+					Walker->SetupMoveToPos(GetPosForObject(TiltCellX * 2 + 1, TiltCellY * 2 + 1),
+					                       ANIMAL_STATE_DECIDE_WHAT_TO_DO);
+					WalkState = 1;
+				}
+				else if (WalkState == 1 && Walker->AreWeThere(0.0f))
+				{
+					WalkState = 2;
+				}
+			}
+			if (Totems[PUZZLE_TILT_TOTEM_COUNT - 1]->ActualHeight != 0)
+			{
+				ResetToStartConfig();
+			}
+		}
+		for (i = 0; i < PUZZLE_TILT_TOTEM_COUNT; i++)
+		{
+			Totems[i]->ActualHeight = 0;
+		}
+		return;
+	case SCRIPT_PUZZLE_GAME_TYPE_TREE_1:
+	case SCRIPT_PUZZLE_GAME_TYPE_TREE_2:
+		for (i = 0; i < PUZZLE_TREE_GRID_SIZE; i++)
+		{
+			for (j = 0; j < PUZZLE_TREE_GRID_SIZE; j++)
+			{
+				if (Mists[i][j] != NULL && !Mists[i][j]->IsAvailable())
+				{
+					Mists[i][j] = NULL;
+				}
+				if (Animals[i][j] != NULL && !Animals[i][j]->IsAvailable())
+				{
+					Animals[i][j] = NULL;
+				}
+				if (Trees[i][j] != NULL)
+				{
+					if (!Trees[i][j]->IsAvailable() || Trees[i][j]->Pos != GetPosForObject(i, j))
+					{
+						GameBegun = true;
+						ChangePt(i, j);
+					}
+					else
+					{
+						if (Trees[i][j]->GetScale() < Trees[i][j]->TargetScale)
+						{
+							Trees[i][j]->Grow(PUZZLE_TREE_GROW_AMOUNT, true, false);
+						}
+					}
+				}
+			}
+		}
+		return;
+	case SCRIPT_PUZZLE_GAME_TYPE_HANOI: {
+		bool stable = true;
+		bool placed = false;
+		for (i = 0; i < PUZZLE_HANOI_PEG_COUNT; i++)
+		{
+			if (Pegs[i] != NULL && Pegs[i]->Pos != GetPosForObject(0, i))
+			{
+				GoolooGooloo(Pegs[i]);
+				Pegs[i]->ToBeDeleted(false);
+				Pegs[i] = HanoiBlock::Create(this, GetPosForObject(0, i),
+				                             &GMobileObjectInfo::GetInfo()[MOBILE_OBJECT_HANOI_PUZZLE_BASE], NULL, 0.0f,
+				                             1.0f);
+				Pegs[i]->SetControlledByScript(true);
+			}
+			if (Pegs[i] != NULL && !Pegs[i]->IsAvailable())
+			{
+				RecreateHanoiBlock(Pegs[i]);
+			}
+		}
+		for (i = 0; i < PUZZLE_HANOI_BLOCK_COUNT; i++)
+		{
+			if (Blocks[i] != NULL && !Blocks[i]->IsAvailable())
+			{
+				RecreateHanoiBlock(Blocks[i]);
+			}
+			if (Blocks[i] != NULL && Blocks[i]->Pos != Blocks[i]->RestPos &&
+			    !(Blocks[i]->Flags & GAME_THING_WITH_POS_FLAG_UNAVAILABLE_FOR_STATE_CHANGE))
+			{
+				MapCoords   coords = Blocks[i]->Pos;
+				HanoiBlock* found = NULL;
+				int         count = PUZZLE_HANOI_SEARCH_SPIRAL_COUNT;
+				long        spiralX = 1;
+				long        spiralZ = 1;
+				while (count != 0)
+				{
+					for (Object* obj = coords.FindType(OBJECT_TYPE_ANY, NULL); obj != NULL;
+					     obj = coords.FindType(OBJECT_TYPE_ANY, obj))
+					{
+						if (obj->Pos.GetDistance(Blocks[i]->Pos) <= PUZZLE_HANOI_SEARCH_DISTANCE)
+						{
+							HanoiBlock* block = dynamic_cast<HanoiBlock*>(obj);
+							if (block != NULL && Blocks[i] != block)
+							{
+								while (block->BlockAbove != NULL)
+								{
+									block = block->BlockAbove;
+									if (Blocks[i] == block)
+									{
+										break;
+									}
+								}
+								if (Blocks[i] != block)
+								{
+									found = block;
+									break;
+								}
+							}
+						}
+					}
+					if (found != NULL)
+					{
+						break;
+					}
+					count--;
+					coords += *GUtils::Spiral(spiralX, spiralZ);
+				}
+				if (found != NULL)
+				{
+					if (CanStackOn(Blocks[i], found))
+					{
+						Blocks[i]->BlockBelow = found;
+						found->BlockAbove = Blocks[i];
+						Blocks[i]->RestPos = found->RestPos;
+						Blocks[i]->RestPos.altitude += found->GetHanoiHeight();
+						placed = true;
+						GameBegun = true;
+					}
+				}
+				if (!placed)
+				{
+					stable = false;
+					if (HanoiStableCount > -HANOI_STABLE_TICKS)
+					{
+						HanoiStableCount--;
+					}
+					if (HanoiStableCount < 0)
+					{
+						coords = Blocks[i]->RestPos;
+						HanoiBlock* below = NULL;
+						int         restCount = PUZZLE_HANOI_SEARCH_SPIRAL_COUNT;
+						long        restSpiralX = 1;
+						long        restSpiralZ = 1;
+						while (restCount != 0)
+						{
+							for (Object* obj = coords.FindType(OBJECT_TYPE_ANY, NULL); obj != NULL;
+							     obj = coords.FindType(OBJECT_TYPE_ANY, obj))
+							{
+								if (obj->Pos.GetDistance(Blocks[i]->RestPos) <= PUZZLE_HANOI_SEARCH_DISTANCE)
+								{
+									HanoiBlock* block = dynamic_cast<HanoiBlock*>(obj);
+									if (block != NULL && Blocks[i] != block)
+									{
+										while (block->BlockAbove != NULL)
+										{
+											block = block->BlockAbove;
+											if (Blocks[i] == block)
+											{
+												break;
+											}
+										}
+										if (Blocks[i] != block)
+										{
+											below = block;
+											break;
+										}
+									}
+								}
+							}
+							if (below != NULL)
+							{
+								below->BlockAbove = Blocks[i];
+								break;
+							}
+							restCount--;
+							coords += *GUtils::Spiral(restSpiralX, restSpiralZ);
+						}
+						Blocks[i]->BlockAbove = NULL;
+						Blocks[i]->BlockBelow = below;
+					}
+				}
+				if (HanoiStableCount < 0 || placed)
+				{
+					GoolooGooloo(Blocks[i]);
+					Blocks[i]->ToBeDeleted(false);
+					RecreateHanoiBlock(Blocks[i]);
+				}
+			}
+		}
+		if (stable && HanoiStableCount < HANOI_STABLE_TICKS)
+		{
+			HanoiStableCount++;
+		}
+		break;
+	}
+	case SCRIPT_PUZZLE_GAME_TYPE_TOTEM_1:
+	case SCRIPT_PUZZLE_GAME_TYPE_TOTEM_2:
+	case SCRIPT_PUZZLE_GAME_TYPE_TOTEM_3:
+	case SCRIPT_PUZZLE_GAME_TYPE_TOTEM_4:
+		for (i = 0; i < PUZZLE_TOTEM_COUNT; i++)
+		{
+			if (Totems[i] != NULL && !Totems[i]->IsAvailable())
+			{
+				RecreateTotem(Totems[i]);
+			}
+			if (Totems[i] != NULL && TotemHeights[i] != Totems[i]->ActualHeight)
+			{
+				GameBegun = true;
+				int change = Totems[i]->ActualHeight - TotemHeights[i] + PUZZLE_TOTEM_GOAL_HEIGHT + 1;
+				TotemHeights[i] = (TotemHeights[i] + change) % (PUZZLE_TOTEM_GOAL_HEIGHT + 1);
+				for (j = 0; j < PUZZLE_TOTEM_COUNT; j++)
+				{
+					if (j != i)
+					{
+						TotemHeights[j] =
+							(GetTotemLinkTable()[i][j] * change + TotemHeights[j]) % (PUZZLE_TOTEM_GOAL_HEIGHT + 1);
+					}
+				}
+				for (j = 0; j < PUZZLE_TOTEM_COUNT; j++)
+				{
+					Totems[j]->PreviousHeight = Totems[j]->ActualHeight;
+					Totems[j]->ActualHeight = TotemHeights[j];
+					if (j != i)
+					{
+						Totems[j]->HeightBlendCountdown = PUZZLE_TOTEM_HEIGHT_BLEND_TICKS;
+					}
+					Totems[j]->InitTotemPosFromWorshipPercentage();
+				}
+				for (j = 0; j < PUZZLE_TOTEM_COUNT; j++)
+				{
+					if (SpotVisuals[j] != NULL)
+					{
+						SpotVisuals[j]->ToBeDeleted(false);
+					}
+					SpotVisuals[j] = NULL;
+					if (TotemHeights[j] == PUZZLE_TOTEM_GOAL_HEIGHT)
+					{
+						if (GameType != SCRIPT_PUZZLE_GAME_TYPE_TOTEM_1 && GameType != SCRIPT_PUZZLE_GAME_TYPE_TOTEM_2)
+						{
+							MapCoords pos = Pos;
+							pos.x += (int)(LHSinTable[j * 0x400 / ARRAY_SIZE(Totems)] * Scale * 2);
+							pos.z += (int)(LHSinTable[j * 0x400 / ARRAY_SIZE(Totems) + LH_SIN_TABLE_COSINE_OFFSET] *
+							               Scale * 2);
+							SpotVisuals[j] =
+								GParticleContainer::CreateSpotVisual(pos, SPOT_VISUAL_CREATURE_TARGET, 5.0f, NULL);
+						}
+						else
+						{
+							SpotVisuals[j] = GParticleContainer::CreateSpotVisual(
+								GetPosForObject(j, 0), SPOT_VISUAL_CREATURE_TARGET, 5.0f, NULL);
+						}
+					}
+				}
+				return;
+			}
+			if (Totems[i]->HeightBlendCountdown != 0)
+			{
+				Totems[i]->InitTotemPosFromWorshipPercentage();
+			}
+		}
+		return;
+	case SCRIPT_PUZZLE_GAME_TYPE_THESIUS1:
+	case SCRIPT_PUZZLE_GAME_TYPE_THESIUS2:
+		ProcessTheSius();
+		return;
+	case SCRIPT_PUZZLE_GAME_TYPE_FISHES1:
+		if (FishChallenge == NULL)
+		{
+			LHPoint center;
+			center = Pos.ConvertToLHPoint();
+			FishChallenge = NEW(1059)
+				FishRush::Challenge(&center, PUZZLE_FISH_NET_RADIUS, PUZZLE_FISH_TARGET, PUZZLE_FISH_DURATION);
+			center.x += PUZZLE_FISH_RUSH_OFFSET;
+			center.z += PUZZLE_FISH_RUSH_OFFSET;
+			FishRush1 = NEW(1062) FishRush(&center, FishChallenge);
+			center.x -= PUZZLE_FISH_RUSH_OFFSET * 2;
+			FishRush2 = NEW(1064) FishRush(&center, FishChallenge);
+			GameBegun = true;
+		}
+		break;
+	case SCRIPT_PUZZLE_GAME_TYPE_LIONSHEEP: {
+		RecreateFences();
+		if (Totems[0] != NULL && !Totems[0]->IsAvailable())
+		{
+			RecreateTotem(Totems[0]);
+		}
+		bool moving = false;
+		for (i = 0; i < GetGridSize(); i++)
+		{
+			if (!Lions[i]->IsAvailable())
+			{
+				CreateLion(i);
+			}
+			if (!Sheep[i]->IsAvailable())
+			{
+				CreateSheep(i);
+			}
+			if (Lions[i]->GetTopState() == VILLAGER_STATE_MOVE_TO_POS)
+			{
+				moving = true;
+			}
+			if (Sheep[i]->GetTopState() == VILLAGER_STATE_MOVE_TO_POS)
+			{
+				moving = true;
+			}
+		}
+		if (moving)
+		{
+			for (i = 0; i < GetGridSize(); i++)
+			{
+				Lions[i]->Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
+				Sheep[i]->Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
+			}
+			return;
+		}
+		bool finished = true;
+		if (Way == PUZZLE_WAY_EVIL)
+		{
+			for (i = 0; i < GetGridSize(); i++)
+			{
+				if (SheepArmyPosition[i] != GetGridSize() - 2)
+				{
+					finished = false;
+				}
+			}
+		}
+		else if (Way == PUZZLE_WAY_GOOD)
+		{
+			for (i = 0; i < GetGridSize(); i++)
+			{
+				if (LionArmyPosition[i] != GetGridSize() - 2)
+				{
+					finished = false;
+				}
+			}
+		}
+		else
+		{
+			finished = false;
+		}
+		if (finished)
+		{
+			for (i = 0; i < GetGridSize(); i++)
+			{
+				SheepArmyPosition[i] = 0;
+				LionArmyPosition[i] = 0;
+				CreateLion(i);
+				CreateSheep(i);
+			}
+		}
+		for (i = 0; i < GetGridSize(); i++)
+		{
+			if (Lions[i]->Flags & GAME_THING_WITH_POS_FLAG_UNAVAILABLE_FOR_STATE_CHANGE)
+			{
+				Way = PUZZLE_WAY_EVIL;
+				GameBegun = true;
+			}
+			if (Sheep[i]->Flags & GAME_THING_WITH_POS_FLAG_UNAVAILABLE_FOR_STATE_CHANGE)
+			{
+				Way = PUZZLE_WAY_GOOD;
+				GameBegun = true;
+			}
+		}
+		int moved = 0;
+		for (i = 0; i < GetGridSize(); i++)
+		{
+			if (!(Lions[i]->Flags & GAME_THING_WITH_POS_FLAG_UNAVAILABLE_FOR_STATE_CHANGE) &&
+			    Lions[i]->Pos != GetLionArmyPosition(i))
+			{
+				if (Way == PUZZLE_WAY_EVIL)
+				{
+					float dx = (int)(Lions[i]->Pos.x - Pos.x);
+					float dz = (int)(Lions[i]->Pos.z - Pos.z);
+					int   x = roundNice((ScaledCos * dx - ScaledSin * dz) /
+					                    (Scale * Scale * PUZZLE_CHESS_SCALED_ONE * PUZZLE_CHESS_SCALED_ONE));
+					int   z = roundNice((ScaledCos * dz + ScaledSin * dx) /
+					                    (Scale * Scale * PUZZLE_CHESS_SCALED_ONE * PUZZLE_CHESS_SCALED_ONE));
+					if (x / 2 == i && z / 2 >= 0 && z / 2 < GetGridSize() - SheepArmyPosition[i] - 1)
+					{
+						if (LionArmyPosition[i] != z / 2)
+						{
+							moved++;
+						}
+						LionArmyPosition[i] = z / 2;
+					}
+				}
+				CreateLion(i);
+			}
+			if (!(Sheep[i]->Flags & GAME_THING_WITH_POS_FLAG_UNAVAILABLE_FOR_STATE_CHANGE) &&
+			    Sheep[i]->Pos != GetSheepArmyPosition(i))
+			{
+				if (Way == PUZZLE_WAY_GOOD)
+				{
+					float dx = (int)(Sheep[i]->Pos.x - Pos.x);
+					float dz = (int)(Sheep[i]->Pos.z - Pos.z);
+					int   x = roundNice((ScaledCos * dx - ScaledSin * dz) /
+					                    (Scale * Scale * PUZZLE_CHESS_SCALED_ONE * PUZZLE_CHESS_SCALED_ONE));
+					int   z = roundNice((ScaledCos * dz + ScaledSin * dx) /
+					                    (Scale * Scale * PUZZLE_CHESS_SCALED_ONE * PUZZLE_CHESS_SCALED_ONE));
+					if (x / 2 == i)
+					{
+						int position = GetGridSize() - z / 2 - 1;
+						if (position >= 0 && position < GetGridSize() - LionArmyPosition[i] - 1)
+						{
+							if (SheepArmyPosition[i] != position)
+							{
+								moved++;
+							}
+							SheepArmyPosition[i] = position;
+						}
+					}
+				}
+				CreateSheep(i);
+			}
+		}
+		if (moved != 0)
+		{
+			if (Way == PUZZLE_WAY_EVIL)
+			{
+				int nimSum = 0;
+				for (i = 0; i < GetGridSize(); i++)
+				{
+					nimSum ^= GetGridSize() - LionArmyPosition[i] - SheepArmyPosition[i] - 2;
+				}
+				if (nimSum == 0)
+				{
+					int army = GAME_RAND(1204, GetGridSize());
+					for (i = 0; i < GetGridSize(); i++, army = (army + 1) % GetGridSize())
+					{
+						int gap = GetGridSize() - LionArmyPosition[army] - 2;
+						if (gap != 0)
+						{
+							int position = GAME_RAND(1210, gap);
+							if (position >= SheepArmyPosition[army])
+							{
+								position++;
+							}
+							SheepArmyPosition[army] = position;
+							Sheep[army]->SetupMoveToPos(GetSheepArmyPosition(army), ANIMAL_STATE_DECIDE_WHAT_TO_DO);
+							break;
+						}
+					}
+				}
+				else
+				{
+					int army = GAME_RAND(1221, GetGridSize());
+					for (i = 0; i < GetGridSize(); i++, army = (army + 1) % GetGridSize())
+					{
+						int gap = GetGridSize() - LionArmyPosition[army] - SheepArmyPosition[army] - 2;
+						if ((gap ^ nimSum) < gap)
+						{
+							SheepArmyPosition[army] += gap - (gap ^ nimSum);
+							Sheep[army]->SetupMoveToPos(GetSheepArmyPosition(army), ANIMAL_STATE_DECIDE_WHAT_TO_DO);
+							break;
+						}
+					}
+				}
+			}
+			else
+			{
+				int nimSum = 0;
+				for (i = 0; i < GetGridSize(); i++)
+				{
+					nimSum ^= GetGridSize() - LionArmyPosition[i] - SheepArmyPosition[i] - 2;
+				}
+				if (nimSum == 0)
+				{
+					int army = GAME_RAND(1247, GetGridSize());
+					for (i = 0; i < GetGridSize(); i++, army = (army + 1) % GetGridSize())
+					{
+						int gap = GetGridSize() - SheepArmyPosition[army] - 2;
+						if (gap != 0)
+						{
+							int position = GAME_RAND(1253, gap);
+							if (position >= LionArmyPosition[army])
+							{
+								position++;
+							}
+							LionArmyPosition[army] = position;
+							Lions[army]->SetupMoveToPos(GetLionArmyPosition(army), ANIMAL_STATE_DECIDE_WHAT_TO_DO);
+							break;
+						}
+					}
+				}
+				else
+				{
+					int army = GAME_RAND(1264, GetGridSize());
+					for (i = 0; i < GetGridSize(); i++, army = (army + 1) % GetGridSize())
+					{
+						int gap = GetGridSize() - LionArmyPosition[army] - SheepArmyPosition[army] - 2;
+						if ((gap ^ nimSum) < gap)
+						{
+							LionArmyPosition[army] += gap - (gap ^ nimSum);
+							Lions[army]->SetupMoveToPos(GetLionArmyPosition(army), ANIMAL_STATE_DECIDE_WHAT_TO_DO);
+							break;
+						}
+					}
+				}
+			}
+		}
+		for (i = 0; i < GetGridSize(); i++)
+		{
+			Lions[i]->Flags = (Lions[i]->Flags & ~GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP) |
+			                  (((Way == PUZZLE_WAY_GOOD) & 1) << GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP_BIT);
+			Sheep[i]->Flags = (Sheep[i]->Flags & ~GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP) |
+			                  (((Way == PUZZLE_WAY_EVIL) & 1) << GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP_BIT);
+		}
+		return;
+	}
+	case SCRIPT_PUZZLE_GAME_TYPE_IMMERSION:
+		ProcessImmersion();
+		return;
+	case SCRIPT_PUZZLE_GAME_TYPE_IMMERSION2:
+		ProcessImmersion2();
+		break;
+	}
 }
 
 void PuzzleGame::ProcessTheSius()
