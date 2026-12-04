@@ -32,8 +32,7 @@ HRESULT LH3DVB::Init()
 	desc.dwFVF = LH3D_VB_FVF;
 	desc.dwNumVertices = LH3D_VB_VERTEX_COUNT;
 	vbpool = NULL;
-	HRESULT result = LH3DRender::D3D->CreateVertexBuffer(&desc, &vbpool, 0);
-	if (result != D3D_OK)
+	if (LH3DRender::D3D->CreateVertexBuffer(&desc, &vbpool, 0) != D3D_OK)
 	{
 		Close();
 	}
@@ -43,7 +42,7 @@ HRESULT LH3DVB::Init()
 	descMT.dwFVF = LH3D_VB_FVF_MT;
 	descMT.dwNumVertices = LH3D_VB_VERTEX_COUNT;
 	vbpoolMT = NULL;
-	result = LH3DRender::D3D->CreateVertexBuffer(&descMT, &vbpoolMT, 0);
+	HRESULT result = LH3DRender::D3D->CreateVertexBuffer(&descMT, &vbpoolMT, 0);
 	if (result != D3D_OK)
 	{
 		Close();
