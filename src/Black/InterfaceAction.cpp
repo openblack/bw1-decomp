@@ -159,7 +159,7 @@ bool32_t GInterface::InterfaceActionEndLockedSelect(Object* object)
 		return false;
 	}
 	object->NetworkUnfriendlyEndLockedSelect();
-	GGame::g_game->SetPacket(PACKET_TYPE_END_LOCKED_SELECT, object->GetIndexOffset());
+	GGame::g_game->SetPacket(PACKET_TYPE_END_LOCKED_SELECT, (unsigned long)object->GetIndexOffset());
 	return true;
 }
 

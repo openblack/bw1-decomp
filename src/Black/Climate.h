@@ -50,6 +50,10 @@ struct TempInfo
 	void Init(float min_temp, float max_temp);
 	// BW1W120 00773f40 BW1M119 0107a8d0
 	void Process(float min_temp, float max_temp);
+	// BW1W120 inlined BW1M119 0107b1c0
+	float GetActualTemp() { return ActualTemp; }
+	// BW1W120 inlined BW1M119 0107af80
+	float GetGoalTemp() { return GoalTemp; }
 };
 
 struct WindInfo
@@ -75,6 +79,15 @@ enum CLIMATE_FLAGS
 class GClimate : public GameThing
 {
 public:
+	// BW1W120 00c2475c
+	static long NextId;
+	// BW1W120 00dcb8b8
+	static long LastDay;
+	// BW1W120 00dcb8bc
+	static uint32_t LastSeason;
+	// BW1W120 00dcb8c0
+	static uint32_t Season;
+
 	// BW1W120 00771be0 BW1M119 01053390
 	static void ProcessAll();
 	// BW1W120 007714b0 BW1M119 01026110

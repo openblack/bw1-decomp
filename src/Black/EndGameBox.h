@@ -77,8 +77,8 @@ public:
 			PlayerTotals[i] = 0.0f;
 		}
 #endif
-		PlayerIndex = player_index;
 		InternetLobby = internet_lobby;
+		PlayerIndex = player_index;
 		TeamGame = team_game;
 		CreatureUploadStarted = false;
 		StatsUploadStarted = false;

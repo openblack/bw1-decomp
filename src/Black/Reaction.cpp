@@ -171,7 +171,7 @@ ReactionFunction ReactionFunction::Functions[NUM_REACTION_FUNCTIONS] = {
      NULL, &Reaction::StandardGetPosFunction, &Reaction::StandardModifyAlignmentFunction},
 };
 
-static Reaction* CurrentReaction;
+Reaction* Reaction::CurrentReaction;
 
 Reaction::Reaction(GameThingWithPos* initiating_object, uint8_t reaction, GPlayer* reaction_player)
 {

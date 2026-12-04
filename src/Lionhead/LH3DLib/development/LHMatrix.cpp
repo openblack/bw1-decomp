@@ -3,7 +3,7 @@
 #include <math.h> /* For atan, fabs */
 
 #include "LH3DMath.h" /* For atan360 */
-#include "LH3DTech.h" /* For Report3D__FPCce */
+#include "LH3DTech.h" /* For Report3D */
 
 #define HEADING_MIN_LENGTH_SQUARED 0.000001f
 #define INVERSE_EPSILON            1.0e-10f
@@ -105,11 +105,11 @@ void LHMatrix::NormaliseMatrixOnly()
 
 void LHMatrix::Print()
 {
-	Report3D__FPCce("Matrix:%d\n", this);
-	Report3D__FPCce("   %5.5f, %5.5f, %5.5f\n", _11, _12, _13);
-	Report3D__FPCce("   %5.5f, %5.5f, %5.5f\n", _21, _22, _23);
-	Report3D__FPCce("   %5.5f, %5.5f, %5.5f\n", _31, _32, _33);
-	Report3D__FPCce("   %5.5f, %5.5f, %5.5f\n", _41, _42, _43);
+	Report3D("Matrix:%d\n", this);
+	Report3D("   %5.5f, %5.5f, %5.5f\n", _11, _12, _13);
+	Report3D("   %5.5f, %5.5f, %5.5f\n", _21, _22, _23);
+	Report3D("   %5.5f, %5.5f, %5.5f\n", _31, _32, _33);
+	Report3D("   %5.5f, %5.5f, %5.5f\n", _41, _42, _43);
 }
 
 void LHMatrix::SetYXZMatrixOnly(float y, float x, float z)

@@ -206,7 +206,7 @@ void LH3DLandscape::Open()
 {
 	if (g_open)
 	{
-		Report3D__FPCce("## LH3DLandscape Open: Already Open.\n");
+		Report3D("## LH3DLandscape Open: Already Open.\n");
 		return;
 	}
 	g_open = true;
@@ -221,7 +221,7 @@ void LH3DLandscape::Close()
 {
 	if (!g_open)
 	{
-		Report3D__FPCce("## LH3DLandscape Close: Already Close.\n");
+		Report3D("## LH3DLandscape Close: Already Close.\n");
 		return;
 	}
 	g_open = false;

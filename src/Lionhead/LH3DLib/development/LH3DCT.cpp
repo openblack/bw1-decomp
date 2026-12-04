@@ -5,7 +5,7 @@
 #include <string.h> /* For memset, memcpy */
 
 #include "LH3DMem.h"     /* For struct LH3DMem */
-#include "LH3DTech.h"    /* For Report3D__FPCce */
+#include "LH3DTech.h"    /* For Report3D */
 #include "LH3DTexture.h" /* For GLock, LH3DTexture */
 
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h> /* For LHFileLength, LHLoadData, LHSaveData */
@@ -28,7 +28,7 @@ LH3DCT* LH3DCT::Create(DataOnDisk* data, bool32_t alpha)
 		memcpy(&desc, &data->Desc, sizeof(desc));
 		desc.dwFlags = LH3D_CT_DESC_FLAGS;
 		desc.ddsCaps.dwCaps = LH3D_CT_CAPS;
-		Report3D__FPCce("SIZE = %d, %d\n", desc.dwWidth, desc.dwHeight);
+		Report3D("SIZE = %d, %d\n", desc.dwWidth, desc.dwHeight);
 	}
 	else
 	{

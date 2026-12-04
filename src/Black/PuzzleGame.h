@@ -80,6 +80,8 @@ class PuzzleGame : public GameThingWithPos
 public:
 	// BW1W120 00d4eee8
 	static LH3DMapCoords AppliedMapPos;
+	// BW1W120 00d4ef14
+	static int field_0xd4ef14;
 	// BW1W120 006d6680 BW1M119 011366f0
 	static PuzzleGame* Create(const MapCoords& coords, SCRIPT_PUZZLE_GAME_TYPE type, uint16_t y_angle, float scale);
 

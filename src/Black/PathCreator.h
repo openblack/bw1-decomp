@@ -17,7 +17,7 @@ struct PathCreator
 	char    GameDir[_MAX_PATH];
 	char    field_0x11c[0x44];
 	uint8_t field_0x160[0xbc];
-	char*   field_0x21c; // ProfileNameToKey returns a narrow registry key.
+	char*   CurrentProfileKey;
 
 	// Constructors
 

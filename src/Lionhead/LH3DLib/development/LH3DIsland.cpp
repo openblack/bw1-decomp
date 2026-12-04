@@ -3337,7 +3337,7 @@ uint32_t LH3DIsland::Create()
 		}
 	}
 	LH3DMem::Free(used);
-	Report3D__FPCce("Count mat = %d\n", materialCount);
+	Report3D("Count mat = %d\n", materialCount);
 	ComputeFlags(soundMap);
 	if (heightMap != NULL)
 	{

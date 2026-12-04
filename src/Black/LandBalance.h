@@ -2,6 +2,8 @@
 #define BW1_DECOMP_LAND_BALANCE_INCLUDED_H
 
 class GameOSFile;
+class LHOSFile;
+struct MapCoords;
 
 class GLandBalance
 {
@@ -35,6 +37,8 @@ public:
 	static void Init();
 	// BW1W120 005e28f0 BW1M119 0137f9b0
 	static void Init(LAND_BALANCE type, float value, GPlayer* player);
+	// BW1W120 005e2900 BW1M119 0137f890
+	static uint32_t SaveObject(LHOSFile& file, const MapCoords& coords);
 	// BW1W120 005e2990 BW1M119 0137f7d0
 	static bool SaveAll(GameOSFile& file);
 	// BW1W120 005e29e0 BW1M119 0137f710

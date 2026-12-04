@@ -6,6 +6,8 @@
 #include <Lionhead/LHLib/ver5.0/LHLinkedList.h>       /* For class LHLinkedList */
 #include <Lionhead/LHMultiplayer/ver4.0/LHDatabase.h> /* For struct DBInfo */
 
+#define MPFE_DATABASE_LOCAL_MAPS_PATH ".\\Online Maps\\localmaps.txt"
+
 struct LandscapeDetails;
 
 enum MPFE_DATABASE_RESULT

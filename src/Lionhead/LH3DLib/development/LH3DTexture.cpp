@@ -170,7 +170,7 @@ void LH3DTexture::LoadFromHD(LH3DSurfDesc* desc, char* name, unsigned long forma
 		strcat(alpha_name, LH3D_RAW_TEXTURE_ALPHA_SUFFIX);
 		if (LHLoadData(alpha_name, buffer, LH3D_RAW_TEXTURE_ALPHA_BYTES, &read))
 		{
-			Report3D__FPCce("Can't load %s\n", alpha_name);
+			Report3D("Can't load %s\n", alpha_name);
 		}
 		step = 1;
 		row_step = 0;
@@ -243,7 +243,7 @@ bool32_t LH3DTexture::Open()
 {
 	if (g_b_open)
 	{
-		Report3D__FPCce("LH3DTexture::Open already open.\n");
+		Report3D("LH3DTexture::Open already open.\n");
 		return false;
 	}
 	g_b_open = true;
@@ -271,7 +271,7 @@ bool32_t LH3DTexture::Close()
 {
 	if (!g_b_open)
 	{
-		Report3D__FPCce("RV: LH3DTexture::Close without open.\n");
+		Report3D("RV: LH3DTexture::Close without open.\n");
 		return false;
 	}
 	if (g_pack != NULL)
@@ -286,7 +286,7 @@ bool32_t LH3DTexture::Close()
 	}
 	if (g_count != 0 || g_first != NULL)
 	{
-		Report3D__FPCce("RV: LH3DTexture Close: bad release\n");
+		Report3D("RV: LH3DTexture Close: bad release\n");
 		ReleaseAll();
 	}
 	LH3DSRAMTex::Close();
@@ -397,7 +397,7 @@ bool32_t __fastcall LH3DTexture::ProcessTextureNULL(uint16_t* dest, unsigned lon
 
 void LH3DTexture::ReleaseAll()
 {
-	Report3D__FPCce("LH3DTexture RELEASE ALL: %d bad thing...\n", g_count);
+	Report3D("LH3DTexture RELEASE ALL: %d bad thing...\n", g_count);
 	while (g_first != NULL)
 	{
 		g_first->Release();
@@ -588,7 +588,7 @@ void LH3DTexture::Activate(int stage)
 						{
 							if (load_surface->Blt(NULL, ct->Surface, NULL, DDBLT_WAIT, NULL))
 							{
-								Report3D__FPCce("Uncompress Blt failed\n");
+								Report3D("Uncompress Blt failed\n");
 							}
 						}
 						ct->Release();
@@ -653,7 +653,7 @@ void LH3DTexture::Activate(int stage)
 		}
 		if (CT == NULL)
 		{
-			Report3D__FPCce("TEXTURE: %d\n", PackIndex);
+			Report3D("TEXTURE: %d\n", PackIndex);
 			RequestAndUpdateCT();
 		}
 		VRAMTex = LH3DVRAMTex::AssignTexture(this, false);
@@ -761,11 +761,11 @@ LH3DTexture* LH3DTexture::GetThisTexture(unsigned long id)
 	{
 		if (texture->id != id)
 		{
-			Report3D__FPCce("#### GetThisTexture: can't found this texture %x bad id\n", id);
+			Report3D("#### GetThisTexture: can't found this texture %x bad id\n", id);
 		}
 		return texture;
 	}
-	Report3D__FPCce("#### GetThisTexture: can't found this texture %x\n", id);
+	Report3D("#### GetThisTexture: can't found this texture %x\n", id);
 	return g_first;
 }
 

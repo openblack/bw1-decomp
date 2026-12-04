@@ -34,6 +34,11 @@ struct LiquidParticleGroup
 	struct LiquidParticleGroup* next; /* 0xb010 */
 	GInterface*                 iface;
 	void(__cdecl* sparkle_func)(struct LiquidParticleGroup* param_0, GInterface* param_1);
+
+	// BW1W120 00845d30 BW1M119 01043690 (LHCombined Release)
+	void AddLiquidParticle(LHPoint& pos, LHPoint& velocity, unsigned long colour, float size, long type);
+	// BW1W120 005529e0 BW1M119 inlined
+	void SetPoint(LHPoint new_point) { point = new_point; }
 };
 static_assert(sizeof(LiquidParticleGroup) == 0xb01c, "Data type is of wrong size");
 

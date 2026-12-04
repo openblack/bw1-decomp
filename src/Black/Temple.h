@@ -6,6 +6,7 @@
 
 #include <Lionhead/LH3DLib/development/LH3DColor.h> /* For struct LH3DColor */
 #include <Lionhead/LH3DLib/development/LHCoord.h>   /* For struct LHCoord */
+#include <Lionhead/LH3DLib/development/LHPoint.h>   /* For struct LHPoint */
 #include <chlasm/LHKeyBoard.h>                      /* For enum LH_KEY */
 
 #include "InterfaceMessage.h" /* For enum INTERFACE_MESSAGE_TYPES */
@@ -37,6 +38,12 @@ struct Temple
 	static int FadeCount;
 	// BW1W120 00e0602c
 	static float DoorPosition;
+	// BW1W120 00e06000
+	static LHPoint ExitCameraPos;
+	// BW1W120 00e05ff0
+	static LHPoint ExitCameraFocus;
+	// BW1W120 00e06018
+	static bool UseExitCamera;
 
 	TempleRoom* rooms[0x7];
 	TempleRoom* ActiveRoom;
@@ -80,6 +87,8 @@ struct Temple
 	void Update();
 	// BW1W120 00793d90 BW1M119 01540450
 	void GoToRoom(TempleRoomsEnum room);
+	// BW1W120 007946d0 BW1M119 0153f670
+	void SetSelectedRoom(TempleRoomsEnum room);
 	// BW1W120 00794370 BW1M119 0153f7c0
 	void Draw();
 	// BW1W120 007947c0 BW1M119 0153f560
@@ -96,6 +105,8 @@ struct Temple
 	TempleRoom*& GetRoom(TempleRoomsEnum room) { return rooms[room]; }
 	// BW1W120 00793c60 BW1M119 01540790
 	void InitEngine(TempleRoomsEnum room, int start_in_room, int unused);
+	// BW1W120 00793d00 BW1M119 01540680
+	void CloseEngine();
 };
 
 #endif /* BW1_DECOMP_TEMPLE_INCLUDED_H */

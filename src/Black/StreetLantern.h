@@ -23,6 +23,9 @@ struct MapCoords;
 class GStreetLantern : public Object
 {
 public:
+	// BW1W120 00da0a10
+	static bool LanternsOn;
+
 	LHListNode<GStreetLantern> next;
 #ifdef VERSION_BW1WCI
 	uint8_t  field_0x58[0x8];

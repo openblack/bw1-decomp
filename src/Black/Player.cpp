@@ -318,7 +318,7 @@ void GPlayer::Process()
 	{
 		if (GGame::g_game->MyPlayer() == this)
 		{
-			GGame::g_game->field_0x205a14 = 1;
+			GGame::g_game->MyPlayerHasCitadel = true;
 		}
 		citadel->Process();
 	}
@@ -668,7 +668,7 @@ void GPlayer::ProcessPlayers()
 				GameStats::PlayerLostTheGame(*player, 0);
 				if (player == GGame::g_game->MyPlayer())
 				{
-					GGame::g_game->field_0x599d = true;
+					GGame::g_game->MyPlayerGameOver = true;
 					if (GGame::g_game->GetNumberOfPlayersThatHaveLost() < GGame::g_game->GetNoPlayers() - 1)
 					{
 						FrontEnd::EndGameDialog->GameContinues = true;
@@ -706,7 +706,7 @@ void GPlayer::ProcessPlayers()
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 					PingLobbyServer();
 #endif
-					GGame::g_game->field_0x599d = true;
+					GGame::g_game->MyPlayerGameOver = true;
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 					HideGameOverDialogs();
 #endif

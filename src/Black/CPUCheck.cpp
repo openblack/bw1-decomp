@@ -4,7 +4,7 @@
 
 #include "CPUCheck.h"
 
-#include <Lionhead/LH3DLib/development/LH3DTech.h> /* For Report3D__FPCce */
+#include <Lionhead/LH3DLib/development/LH3DTech.h> /* For Report3D */
 
 #include <ddraw.h> /* For DirectDrawEnumerateA */
 
@@ -509,6 +509,6 @@ int CPUCheck::GetCPUSpeed()
 		mov dword ptr end + CPU_CHECK_TSC_HIGH_OFFSET, edx
 	}
 	int speed = (int)((end - start) / (endTime - startTime) / CPU_CHECK_KHZ_PER_MHZ);
-	Report3D__FPCce("CPU SPEED %d\n", speed);
+	Report3D("CPU SPEED %d\n", speed);
 	return speed;
 }

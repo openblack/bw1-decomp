@@ -1195,8 +1195,8 @@ Black/Furniture.cpp:
 	.rdata      start:0x008CED28 end:0x008CF5D0
 	.rdata$r    start:0x0099CE10 end:0x0099CEBC
 	.CRT$XCU    start:0x009B6630 end:0x009B663C align:4
-	.data       start:0x00BD9DD8 end:0x00BDB7F4
-	.bss        start:0x00CC04B4 end:0x00CC2448
+	.data       start:0x00BD9DD8 end:0x00BD9E38
+	.bss        start:0x00CC04B4 end:0x00CC2444
 
 Black/Game.cpp:
 	.text       start:0x00547CC0 end:0x005540C0
@@ -1204,8 +1204,8 @@ Black/Game.cpp:
 	.rdata      start:0x008CF5D0 end:0x008CF87C
 	.rdata$r    start:0x0099CEC0 end:0x0099D22C
 	.CRT$XCU    start:0x009B663C end:0x009B6670 align:4
-	.data       start:0x00BDB7F4 end:0x00BDBDF0
-	.bss        start:0x00CC2448 end:0x00CF0880
+	.data       start:0x00BD9E38 end:0x00BDBDF0
+	.bss        start:0x00CC2448 end:0x00CF0818
 
 Black/GameArea.cpp:
 	.text       start:0x005540C0 end:0x00554430
@@ -1213,6 +1213,7 @@ Black/GameArea.cpp:
 	.rdata$r    start:0x0099D230 end:0x0099D27C
 	.CRT$XCU    start:0x009B6670 end:0x009B6674 align:4
 	.data       start:0x00BDBDF0 end:0x00BDBE28
+	.bss        start:0x00CF0818 end:0x00CF0828
 
 Black/GameInfo.cpp:
 	.text       start:0x00554430 end:0x00554B00
@@ -1220,7 +1221,7 @@ Black/GameInfo.cpp:
 	.rdata$r    start:0x0099D280 end:0x0099D2CC
 	.CRT$XCU    start:0x009B6674 end:0x009B667C align:4
 	.data       start:0x00BDBE28 end:0x00BDBE40
-	.bss        start:0x00CF0880 end:0x00CF0888
+	.bss        start:0x00CF0828 end:0x00CF0888
 
 Black/GameOSFile.cpp:
 	.text       start:0x00554B00 end:0x00561840

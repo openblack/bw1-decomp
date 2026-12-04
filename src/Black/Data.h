@@ -43,6 +43,8 @@ public:
 	void Reset();
 	// BW1W120 inlined BW1M119 010564c0
 	uint32_t GetGameTurn() const { return GameTurn; }
+	// BW1W120 inlined BW1M119 010083b0
+	uint32_t LocalRand(long max);
 	// BW1W120 0050f960 BW1M119 012b4010
 	void InitialiseShapes();
 	// BW1W120 00510340 BW1M119 012b29e0

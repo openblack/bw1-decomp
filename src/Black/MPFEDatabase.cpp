@@ -53,7 +53,7 @@ MPFE_DATABASE_RESULT MPFEDatabase::RefreshDatabase()
 
 void MPFEDatabase::SaveToDisk()
 {
-	LandscapeDetails::DumpListToDisk(".\\Online Maps\\localmaps.txt", &Landscapes);
+	LandscapeDetails::DumpListToDisk(MPFE_DATABASE_LOCAL_MAPS_PATH, &Landscapes);
 }
 
 MPFE_DATABASE_RESULT MPFEDatabase::RepopulateDatabase()

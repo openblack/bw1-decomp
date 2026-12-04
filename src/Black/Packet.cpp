@@ -743,13 +743,13 @@ void GPacket::ProcessPacket(uint8_t player_number)
 	}
 	case PACKET_TYPE_INSTANT_SAVE:
 		SaveGameRoom::InstantSaveGame(SAVE_GAME_ROOM_INSTANT_SAVE_SLOT);
-		if (GGame::MemoryState != 0)
+		if (GGame::MemoryState != GAME_MEMORY_STATE_NORMAL)
 		{
-			GGame::MemoryState = 2;
+			GGame::MemoryState = GAME_MEMORY_STATE_RELOAD_REQUESTED;
 		}
 		break;
 	case PACKET_TYPE_INSTANT_LOAD:
-		GGame::MemoryState = 0;
+		GGame::MemoryState = GAME_MEMORY_STATE_NORMAL;
 		SaveGameRoom::InstantLoadGame(SAVE_GAME_ROOM_INSTANT_SAVE_SLOT);
 		break;
 	case PACKET_TYPE_TEMPLE_LEASH: {
