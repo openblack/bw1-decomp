@@ -950,14 +950,14 @@ Black/DanceShape.cpp:
 	.text       start:0x00511CF0 end:0x00512870
 	.rdata      start:0x008D9800 end:0x008DB038
 	.CRT$XCU    start:0x00A4671C end:0x00A46720 align:4
-	.data       start:0x00C68FE0 end:0x00C6902C
+	.data       start:0x00C68FE0 end:0x00C69016
 
 Black/Data.cpp:
 	.text       start:0x00512870 end:0x00512B40
 	.rdata      start:0x008DB038 end:0x008DB05C
 	.rdata$r    start:0x00A2BA20 end:0x00A2BA70
 	.CRT$XCU    start:0x00A46720 end:0x00A46728 align:4
-	.data       start:0x00C6902C end:0x00C69098
+	.data       start:0x00C69018 end:0x00C69098
 	.bss        start:0x00D46EC0 end:0x00D46EC4
 
 Black/DeadTree.cpp:
