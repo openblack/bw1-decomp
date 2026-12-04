@@ -2860,17 +2860,20 @@ Black/SpellShield.cpp:
 Black/SpellWater.cpp:
 	.text       start:0x00732800 end:0x00732ED0
 	.rdata      start:0x009F0028 end:0x00A18E24
+	.CRT$XCU    start:0x00A4784C end:0x00A47868 align:4
 	.bss        start:0x00E219B8 end:0x00E21A04
 
 Black/SpookyVoices.cpp:
 	.text       start:0x00732ED0 end:0x00733690
 	.rdata      start:0x00A18E24 end:0x00A19004
+	.CRT$XCU    start:0x00A47868 end:0x00A47878 align:4
 	.data       start:0x00CA364C end:0x00CA36DC
 	.bss        start:0x00E21A04 end:0x00E21B90
 
 Black/SpreadEffect.cpp:
 	.text       start:0x00733690 end:0x00737940
 	.rdata      start:0x00A19004 end:0x00A193C0
+	.CRT$XCU    start:0x00A47878 end:0x00A47898 align:4
 	.data       start:0x00CA36DC end:0x00CA3794
 	.bss        start:0x00E21B90 end:0x00E21BB0
 
@@ -3396,6 +3399,7 @@ Black/WorldRoom.cpp:
 Black/WorldRoomCamera.cpp:
 	.text       start:0x007A4940 end:0x007A63D0
 	.rdata      start:0x00A1E9FC end:0x00A1EA04
+	.CRT$XCU    start:0x00A47C50 end:0x00A47C58 align:4
 	.data       start:0x00CAB648 end:0x00CAB980
 
 Black/WorldRoomInfo.cpp:
@@ -4659,6 +4663,7 @@ Lionhead/LH3DLib/development/LandCell.cpp:
 Lionhead/LHLib/ver5.0/Route.cpp:
 	.text       start:0x00840410 end:0x008419C0
 	.rdata      start:0x00A234C8 end:0x00A234E8
+	.CRT$XCU    start:0x00A47E08 end:0x00A47E10 align:4
 
 Lionhead/LH3DLib/development/LH3DOrientSprite.cpp:
 	.text       start:0x008419C0 end:0x00841F90

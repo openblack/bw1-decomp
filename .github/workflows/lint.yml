@@ -119,6 +119,21 @@ jobs:
     - name: BW1WCI .rdata
       run: python tools/split-gaps.py --check --allow-padding -v BW1WCI -s .rdata --range 0x8D4000-0xA0EB5C
 
+    - name: BW1W100 .CRT$XCU
+      run: python tools/split-gaps.py --check -v BW1W100 -s '.CRT$XCU' --range 0x8F6004-0x8F7400 --range 0x8F7408-0x8F755C
+
+    - name: BW1W110 .CRT$XCU
+      run: python tools/split-gaps.py --check -v BW1W110 -s '.CRT$XCU' --range 0x9B6004-0x9B73F0 --range 0x9B7400-0x9B75F8
+
+    - name: BW1W120 .CRT$XCU
+      run: python tools/split-gaps.py --check -v BW1W120 -s '.CRT$XCU' --range 0x9C6004-0x9C7C3C --range 0x9C7C40-0x9C7E3C
+
+    - name: BW1W130 .CRT$XCU
+      run: python tools/split-gaps.py --check -v BW1W130 -s '.CRT$XCU' --range 0xA46004-0xA47C5C --range 0xA47C80-0xA47E80
+
+    - name: BW1WCI .CRT$XCU
+      run: python tools/split-gaps.py --check -v BW1WCI -s '.CRT$XCU' --range 0xA36004-0xA37448 --range 0xA37480-0xA37674
+
     # Every configure.py unit has splits in some version.
     - name: configure.py units
       run: python tools/split-gaps.py --check --units
