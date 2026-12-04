@@ -76,6 +76,9 @@ block_relocations:
   - source: 0x007DD0AD
 # LH3DObject::Create's frozen colour 0x6090ff is an immediate, not a pointer into MobileStatic.
   - source: 0x0080B652
+# Packed RGB immediates used by EclairagePublic::DrawAllFinal.
+  - source: 0x0082361E
+  - source: 0x00823640
 # SmokyStuff::Process's smoke colours 0x68503d and 0x808080 are immediates, not pointers into
 # UR_Articulate::ModifyAtomCollection and LH3DPrimitive::ComputeBoundingBox.
   - source: 0x00823FF1
@@ -1356,6 +1359,29 @@ add_relocations:
     type: x86_abs32
     target: '?g_list_boxes@BackgroundBox@@2PAV1@A'
     addend: 0x4
+# LH3DWetFeet::Add compares a running corner member pointer against its end.
+  - source: 0x0081F7DB
+    type: x86_abs32
+    target: '_?corners@?4??Add@LH3DWetFeet@@SAXPAULHPoint@@MMJH@Z@4PAU3@A'
+    addend: 0x38
+# LH3DFeetShadow::Open compares each UV cursor against the end of its array.
+  - source: 0x0081FC08
+    type: x86_abs32
+    target: '_?s_uv@?1??Open@LH3DFeetShadow@@SAXXZ@4PAY01MA'
+    addend: 0x24
+  - source: 0x0081FC3F
+    type: x86_abs32
+    target: '?g_list_uv@LH3DFeetShadow@@2PAMA'
+    addend: 0x84
+# The lantern loops compare the offset cursor against the end of g_off.
+  - source: 0x00823402
+    type: x86_abs32
+    target: '?g_off@EclairagePublic@@2PAJA'
+    addend: 0xc
+  - source: 0x0082365D
+    type: x86_abs32
+    target: '?g_off@EclairagePublic@@2PAJA'
+    addend: 0xc
 # FishRush::DrawPreAll's loop ends one past GWater::g_circle, inside LH3DExtraDotLight::g_list.
   - source: 0x00824C7E
     type: x86_abs32
@@ -1929,7 +1955,60 @@ add_relocations:
   - source: 0x009BED38
     type: x86_abs32
     target: '$T60142'
+# LH3DDivers exception-handling unwind maps and their cleanup actions.
+  - source: 0x009BEBF0
+    type: x86_abs32
+    target: 'lbl_009BEC08'
+  - source: 0x009BEC0C
+    type: x86_abs32
+    target: 'fn_008A7F90'
+  - source: 0x009BEC14
+    type: x86_abs32
+    target: 'fn_008A7F9B'
+  - source: 0x009BEC48
+    type: x86_abs32
+    target: 'lbl_009BEC60'
+  - source: 0x009BEC64
+    type: x86_abs32
+    target: 'fn_008A7FD0'
+  - source: 0x009BEC70
+    type: x86_abs32
+    target: 'lbl_009BEC88'
+  - source: 0x009BEC8C
+    type: x86_abs32
+    target: 'fn_008A7FF0'
+  - source: 0x009BEC94
+    type: x86_abs32
+    target: 'fn_008A7FFB'
+  - source: 0x009BECA0
+    type: x86_abs32
+    target: 'lbl_009BECB8'
+  - source: 0x009BECBC
+    type: x86_abs32
+    target: 'fn_008A8010'
+  - source: 0x009BECC4
+    type: x86_abs32
+    target: 'fn_008A801B'
+  - source: 0x009BECCC
+    type: x86_abs32
+    target: 'fn_008A8026'
+  - source: 0x009BECD4
+    type: x86_abs32
+    target: 'fn_008A8031'
+  - source: 0x009BECE0
+    type: x86_abs32
+    target: 'lbl_009BECF8'
+  - source: 0x009BECFC
+    type: x86_abs32
+    target: 'fn_008A8050'
 # adj_fdiv.obj: its dispatch table, the jumps through it and its data references (dtk leaves them unrelocated).
+# InfluenceCircle::Add FuncInfo unwind map and its single cleanup action.
+  - source: 0x009BEC20
+    type: x86_abs32
+    target: 'lbl_009BEC38'
+  - source: 0x009BEC3C
+    type: x86_abs32
+    target: 'fn_008A7FB0'
   - source: 0x00C3011E
     type: x86_abs32
     target: 'label0'

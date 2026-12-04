@@ -197,7 +197,7 @@
 #define INFLUENCE_CIRCLE_MAX_SEGMENTS       250
 #define INFLUENCE_CIRCLE_ROW_VERTICES       3
 #define INFLUENCE_CIRCLE_SEGMENT_INDICES    24
-#define INFLUENCE_CIRCLE_U_LENGTH           -111.0f
+#define INFLUENCE_CIRCLE_U_SCALE            -0.0090090083f
 #define INFLUENCE_CIRCLE_V_RADIUS           60.0f
 #define INFLUENCE_CIRCLE_MAX_V              6
 #define INFLUENCE_CIRCLE_MIDDLE_HEIGHT      20.0f
@@ -270,6 +270,7 @@
 #define SUPER_VILLAGER_LOD                  1
 #define SUPER_VILLAGER_TURN_SPEED           (1.25f * PI_F)
 #define SUPER_VILLAGER_BLEND_TIME           300
+#define SUPER_VILLAGER_UNSET_HEADING        123456.0f
 #define SUPER_VILLAGER_SWIM_ANIM            "M_P_Swim2"
 #define NEW_COLLIDE_MIN_SIZE                1.0f
 #define NEW_COLLIDE_MAX_RATIO               1.4f
@@ -327,6 +328,7 @@ long                     LH3DLevelOfDetail::g_max_detail_idx = LH3D_DETAIL_CUSTO
 long                     LH3DLevelOfDetail::g_detail_idx = LH3D_DETAIL_DEFAULT;
 bool32_t                 LH3DLevelOfDetail::g_b_draw_clouds = true;
 bool32_t                 LH3DLevelOfDetail::g_b_draw_clouds_shadow = true;
+bool32_t                 LH3DLevelOfDetail::g_b_use_small_bump = true;
 bool32_t                 LH3DLevelOfDetail::g_b_use_weather_system = true;
 bool32_t                 LH3DLevelOfDetail::g_b_use_day_and_night = true;
 bool32_t                 LH3DLevelOfDetail::g_b_use_creature_foot_print = true;
@@ -756,7 +758,7 @@ float*     LH3DWetFeet::g_list_uv = NULL;
 long*      LH3DWetFeet::g_list_index = NULL;
 int        g_wet_feet_time = 0;
 
-static LH3DWetFeetSprite g_wet_feet_sprites[LH3D_WET_FEET_CREATURE_TYPES] = {
+static LH3DWetFeetSprite g_wet_feet_sprites[] = {
 	{0, 0.0f, 0.0f, 2.0f},   //
 	{2, 0.25f, 0.0f, 1.0f},  //
 	{4, 0.5f, 0.0f, 1.0f},   //
@@ -775,6 +777,9 @@ static LH3DWetFeetSprite g_wet_feet_sprites[LH3D_WET_FEET_CREATURE_TYPES] = {
 	{2, 0.25f, 0.0f, 1.0f},  //
 	{0, 0.0f, 0.0f, 1.0f},   //
 	{7, 0.875f, 0.0f, 1.0f}, //
+#if defined(VERSION_BW1WCI)
+	{4, 0.5f, 0.0f, 1.0f},   {0, 0.875f, 0.0f, 1.0f},
+#endif
 };
 static float g_wet_feet_uv[2][LH3D_WET_FEET_VERTICES_PER_FOOT][2] = {
 	{{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}},
@@ -813,7 +818,7 @@ void LH3DWetFeet::Close()
 
 long LH3DWetFeet::GetSpriteOffsetFromCreatureType(unsigned long creature_type)
 {
-	if (creature_type >= LH3D_WET_FEET_CREATURE_TYPES)
+	if (creature_type >= ARRAY_SIZE(g_wet_feet_sprites))
 	{
 		creature_type = 0;
 	}
@@ -832,6 +837,7 @@ void LH3DWetFeet::Add(LHPoint* pos, float heading, float size, long creature_typ
 		LHPoint(LH3D_WET_FEET_CORNER, 0.0f, -LH3D_WET_FEET_CORNER),
 		LHPoint(-LH3D_WET_FEET_CORNER, 0.0f, -LH3D_WET_FEET_CORNER),
 	};
+#if !defined(VERSION_BW1WCI)
 	static bool32_t s_first = true;
 	bool32_t        aprilFool = false;
 	s_first = false;
@@ -842,13 +848,18 @@ void LH3DWetFeet::Add(LHPoint* pos, float heading, float size, long creature_typ
 	{
 		aprilFool = true;
 	}
+#endif
 	size *= g_wet_feet_sprites[creature_type].Scale;
 	long spriteType = creature_type;
+#if !defined(VERSION_BW1WCI)
 	if (aprilFool)
 	{
 		spriteType = LH3D_WET_FEET_APRIL_FOOL_TYPE;
 	}
-	else if (spriteType > LH3D_WET_FEET_CREATURE_TYPES)
+	else if (spriteType > static_cast<long>(ARRAY_SIZE(g_wet_feet_sprites)))
+#else
+	if (spriteType > static_cast<long>(ARRAY_SIZE(g_wet_feet_sprites)))
+#endif
 	{
 		spriteType = 0;
 	}
@@ -1183,6 +1194,7 @@ LHTGA* LHTGA::CreateFromHD(char* name)
 	}
 	LHTGA* tga = (LHTGA*)malloc(length);
 	LHLoadData(name, tga, length, NULL);
+#if !defined(VERSION_BW1W100)
 	if (!(tga->ImageDescriptor & LHTGA_DESCRIPTOR_TOP_LEFT))
 	{
 		uint32_t* last_line = (uint32_t*)(tga + 1) + (LHTGA_HD_SIZE - 1) * LHTGA_HD_SIZE;
@@ -1202,6 +1214,7 @@ LHTGA* LHTGA::CreateFromHD(char* name)
 		}
 		tga->ImageDescriptor |= LHTGA_DESCRIPTOR_TOP_LEFT;
 	}
+#endif
 	return tga;
 }
 
@@ -1593,11 +1606,11 @@ void ScriptedScreenShot::TakeFullScreen()
 						uint32_t nextGreen;
 						uint32_t nextBlue;
 						ReadScreen565(pixel, nextRed, nextGreen, nextBlue);
-						*outputPixels++ = (nextRed + previousRed) << 3;
+						*outputPixels++ = (previousRed + nextRed) << 3;
 						previousRed = nextRed;
-						*outputPixels++ = (nextGreen + previousGreen) << 3;
+						*outputPixels++ = (previousGreen + nextGreen) << 3;
 						previousGreen = nextGreen;
-						*outputPixels++ = (nextBlue + previousBlue) << 3;
+						*outputPixels++ = (previousBlue + nextBlue) << 3;
 						previousBlue = nextBlue;
 					}
 				}
@@ -1756,11 +1769,11 @@ void ScriptedScreenShot::Process()
 					uint32_t nextGreen;
 					uint32_t nextBlue;
 					ReadScreen565(pixel, nextRed, nextGreen, nextBlue);
-					*capturePixel++ = (nextRed + previousRed) << 3;
+					*capturePixel++ = (previousRed + nextRed) << 3;
 					previousRed = nextRed;
-					*capturePixel++ = (nextGreen + previousGreen) << 3;
+					*capturePixel++ = (previousGreen + nextGreen) << 3;
 					previousGreen = nextGreen;
-					*capturePixel++ = (nextBlue + previousBlue) << 3;
+					*capturePixel++ = (previousBlue + nextBlue) << 3;
 					previousBlue = nextBlue;
 				}
 			}
@@ -2075,8 +2088,11 @@ void UpdateClippingPlane(LHPlane* plane)
 	const LHPoint& worldNormal = LH3DPrimitive::g_clipping_plane_world.Normal;
 	LHPoint        normal;
 	normal.Set(worldNormal.x, worldNormal.y, worldNormal.z);
-	float   distanceOverSquaredNormal = -(LH3DPrimitive::g_clipping_plane_world.Distance / worldNormal.GetNormeSq());
-	LHPoint pointOnPlane;
+	const float worldZ = worldNormal.z;
+	const float worldY = worldNormal.y;
+	float       distanceOverSquaredNormal = -(LH3DPrimitive::g_clipping_plane_world.Distance /
+	                                          (worldY * worldY + (worldZ * worldZ + worldNormal.x * worldNormal.x)));
+	LHPoint     pointOnPlane;
 	pointOnPlane.Set(worldNormal.x * distanceOverSquaredNormal, worldNormal.y * distanceOverSquaredNormal,
 	                 worldNormal.z * distanceOverSquaredNormal);
 	LH3DTech::g_world_to_camera.TransformVector(normal);
@@ -2397,6 +2413,9 @@ EclairagePublic* EclairagePublic::Create(LHPoint* pos, long type)
 	light->OffsetZ = 0.0f;
 	light->OffsetX = 0.0f;
 	light->Type = type;
+#if defined(VERSION_BW1WCI)
+	light->AlwaysDrawFlames = true;
+#endif
 	for (int spriteIndex = 0; spriteIndex < ECLAIRAGE_PUBLIC_SPRITES; spriteIndex++)
 	{
 		LH3DSprite* sprite = &light->Sprites[spriteIndex];
@@ -2484,7 +2503,11 @@ void EclairagePublic::DrawAllPre()
 
 void EclairagePublic::DrawAllFinal()
 {
+#if defined(VERSION_BW1WCI)
+	if (g_first == NULL)
+#else
 	if (g_first == NULL || g_alpha == 0.0f)
+#endif
 	{
 		return;
 	}
@@ -2498,13 +2521,27 @@ void EclairagePublic::DrawAllFinal()
 	int frame = time * (ECLAIRAGE_PUBLIC_FRAMES - 1) / period;
 	for (EclairagePublic* light = g_first; light != NULL; light = light->Next)
 	{
+#if defined(VERSION_BW1WCI)
+		if (g_alpha == 0.0f && !light->AlwaysDrawFlames)
+		{
+			continue;
+		}
+#endif
 		for (int spriteIndex = 0; spriteIndex < ECLAIRAGE_PUBLIC_SPRITES; spriteIndex++)
 		{
 			int flame = ECLAIRAGE_PUBLIC_FRAMES - 1 - ((frame + g_off[spriteIndex]) & (ECLAIRAGE_PUBLIC_FRAMES - 1));
 			LH3DSprite* sprite = &light->Sprites[spriteIndex];
+#if defined(VERSION_BW1WCI)
+			const long forcedFlameAlpha = 128;
+			const long flameAlpha = light->AlwaysDrawFlames ? forcedFlameAlpha : static_cast<long>(g_alpha);
+#endif
 			if (spriteIndex < ECLAIRAGE_PUBLIC_GLOW)
 			{
+#if defined(VERSION_BW1WCI)
+				sprite->colour = RGBA_SETALPHA(ECLAIRAGE_PUBLIC_COLOUR, flameAlpha);
+#else
 				sprite->colour = RGBA_SETALPHA(ECLAIRAGE_PUBLIC_COLOUR, (long)g_alpha);
+#endif
 				sprite->Frame = (flame + spriteIndex * ECLAIRAGE_PUBLIC_FRAME_STEP) & (ECLAIRAGE_PUBLIC_FRAMES - 1);
 			}
 			else
@@ -2546,6 +2583,12 @@ void EclairagePublic::DrawAllPost()
 	}
 	for (EclairagePublic* light = g_first; light != NULL; light = light->Next)
 	{
+#if defined(VERSION_BW1WCI)
+		if (g_alpha == 0.0f && !light->AlwaysDrawFlames)
+		{
+			continue;
+		}
+#endif
 		float x = light->Pos.x + light->OffsetX;
 		float z = light->Pos.z + light->OffsetZ;
 		DrawLightLikeHand(x, z, diffuse, ECLAIRAGE_PUBLIC_LIGHT_SIZE,
@@ -2861,7 +2904,7 @@ void SmokyStuff::Process()
 		                Directions[puffIndex].x;
 		sprite->SetSize(((1.0f - Life) * 2.0f + 1.0f) * Size * 0.5f);
 		sprite->pos += Directions[puffIndex] * g_dt;
-		sprite->Frame = (long)(Life * SMOKY_STUFF_FRAMES);
+		sprite->SetFrameNumber(static_cast<long>(Life * SMOKY_STUFF_FRAMES));
 		sprite->AddDrawing();
 	}
 }
@@ -2906,10 +2949,7 @@ void GlowVillager::AddGlow(LHPoint* pos, float size)
 		g_sprite = LH3DSprite::Create(GLOW_VILLAGER_MAX_GLOWS, true);
 		for (int spriteIndex = 0; spriteIndex < GLOW_VILLAGER_MAX_GLOWS; spriteIndex++)
 		{
-			const uint32_t frame = g_offset;
-			LH3DSprite*    frameSprite = &g_sprite[spriteIndex];
-			frameSprite->Frame = 0;
-			frameSprite->Frame |= frame;
+			g_sprite[spriteIndex].SetFrameNumber(g_offset);
 			g_sprite[spriteIndex].material = g_smoke_additif_mat;
 			g_sprite[spriteIndex].colour = GLOW_VILLAGER_COLOUR;
 		}
@@ -2934,7 +2974,7 @@ void GlowVillager::AddGlow(LHPoint* pos, float size)
 		float   scale = GLOW_VILLAGER_HALO_SCALE / LH3DTech::g_info_transform.HalfRes.x;
 		LHPoint direction(&LH3DTech::g_camera.pos);
 		direction.Sub(LHPoint(pos));
-		g_sp_type->Frame = g_index + GLOW_VILLAGER_HALO_FRAME;
+		g_sp_type->SetFrameNumber(g_index + GLOW_VILLAGER_HALO_FRAME);
 		g_sp_type->pos = *pos;
 		g_sp_type->pos.y += size * GLOW_VILLAGER_HALO_HEIGHT;
 		g_sp_type->SetSize(scale * direction.GetNorme() * 0.5f);
@@ -3069,7 +3109,7 @@ Fish::Fish(LHPoint* pos)
 static inline void AdvanceFishAnimation(Fish* fish, float stepSeconds)
 {
 	fish->Frame += stepSeconds * fish->Speed * FISH_ANIMATION_SPEED;
-	fish->Sprite->Frame = ((long)fish->Frame & FISH_FRAME_MASK) + FISH_FIRST_FRAME;
+	fish->Sprite->SetFrameNumber((static_cast<long>(fish->Frame) & FISH_FRAME_MASK) + FISH_FIRST_FRAME);
 	float unwrappedFrame = fish->Frame;
 	fish->Frame = unwrappedFrame - (long)(unwrappedFrame * (1.0f / FISH_FRAMES)) * FISH_FRAMES;
 }
@@ -3492,6 +3532,12 @@ void SuperVillager::Draw()
 	LH3DIsland::GetColorAndSpecular(&Object->matrix.GetPos(), &Object->color, &Object->specular);
 	float objectYaw = Object->y_angle;
 	float objectHeading = angle_correct(objectYaw);
+#if defined(VERSION_BW1WCI)
+	if (Heading == SUPER_VILLAGER_UNSET_HEADING)
+	{
+		Heading = objectYaw;
+	}
+#endif
 	Heading = angle_correct(Heading);
 	LHMatrix worldMatrix = Object->matrix;
 	if (Heading == objectHeading || NoSmoothing)
@@ -3600,7 +3646,11 @@ SuperVillager::SuperVillager()
 	LastAnim = NULL;
 	Next = g_first;
 	g_first = this;
+#if defined(VERSION_BW1WCI)
+	Heading = SUPER_VILLAGER_UNSET_HEADING;
+#else
 	Heading = 0.0f;
+#endif
 	LastCycleTime = 0;
 	Flags = 0;
 	SavedMeshes[2] = NULL;
@@ -3648,7 +3698,9 @@ SuperVillager* SuperVillager::Create(LH3DAnimatedObject* object, long eyes, LH3D
 	created->Object = object;
 	created->Shadow = new TemporaryShadow(object);
 	created->Shadow->Shadow->UseDefaultSun = true;
+#if !defined(VERSION_BW1WCI)
 	created->Heading = object->y_angle;
+#endif
 	created->UserData = NULL;
 	created->SavedMeshes[0] = object->Meshes[0];
 	created->SavedMeshes[1] = object->Meshes[1];
@@ -3814,7 +3866,8 @@ InfluenceCircle::InfluenceCircle(long player, const LHPoint& pos, float radius)
 	long*          index = Indices;
 	float*         uv = UVs;
 	float          u = 0.0f;
-	float          uStep = (float)(1 - (long)(circumference / INFLUENCE_CIRCLE_U_LENGTH)) / Segments;
+	long           uRepeats = 1 - static_cast<long>(circumference * INFLUENCE_CIRCLE_U_SCALE);
+	float          uStep = static_cast<float>(uRepeats) / Segments;
 	float          v = 0.0f;
 	float          altitude = LH3DIsland::GetAltitude(LH3DMapCoords(Pos.x, Pos.z));
 	float          middle = altitude + INFLUENCE_CIRCLE_MIDDLE_HEIGHT;
@@ -4456,7 +4509,11 @@ void CheveauxDeFeu::ComputePos(LHPoint* pos)
 		distance = CHEVEAUX_DE_FEU_RUN_UP - CHEVEAUX_DE_FEU_STOP_SHORT;
 	}
 	*pos = Start;
-	*pos += Dir * distance;
+	const float offsetZ = Dir.z * distance;
+	const float offsetY = Dir.y * distance;
+	pos->x += Dir.x * distance;
+	pos->y += offsetY;
+	pos->z += offsetZ;
 }
 
 void CheveauxDeFeu::Draw()
@@ -4790,7 +4847,13 @@ void LH3DTools::AnimationViewer()
 	LHSys::TheSystem.screen.Open(LH3D_TOOLS_VIEWER_SIZE, LH3D_TOOLS_VIEWER_SIZE, LH3D_TOOLS_VIEWER_DEPTH);
 	LH3DMesh::CreatePack();
 	LH3DAnim::CreatePack();
-	while (LHSys::TheSystem.keyboard.CurrentKey != KB_ESC && !LHSys::TheSystem.system.Terminate)
+	const int openingKey = LHSys::TheSystem.keyboard.CurrentKey;
+	if (openingKey == KB_ESC)
+	{
+		return;
+	}
+	const uint32_t terminate = LHSys::TheSystem.system.Terminate;
+	while (!terminate)
 	{
 	}
 }
@@ -4924,30 +4987,30 @@ NewCollide::NewCollide(LH3DObject* object) : obj(NULL)
 	LHPoint   centre = mesh->BoundingBox.centre;
 	object->matrix.TransformPoint(centre);
 	centre.y = 0.0f;
-	float x = mesh->BoundingBox.size.x * object->scale;
-	float z = mesh->BoundingBox.size.z * object->scale;
-	x = max(x, NEW_COLLIDE_MIN_SIZE);
-	z = max(z, NEW_COLLIDE_MIN_SIZE);
-	if (x > z)
+	float width = mesh->BoundingBox.size.x * object->scale;
+	float depth = mesh->BoundingBox.size.z * object->scale;
+	width = max(width, NEW_COLLIDE_MIN_SIZE);
+	depth = max(depth, NEW_COLLIDE_MIN_SIZE);
+	if (width > depth)
 	{
-		if (x / z > NEW_COLLIDE_MAX_RATIO)
+		if (width / depth > NEW_COLLIDE_MAX_RATIO)
 		{
-			obj = new Obj(&centre, x, z, object->y_angle);
+			obj = new Obj(&centre, width, depth, object->y_angle);
 		}
 		else
 		{
-			obj = new Obj(x, &centre);
+			obj = new Obj(width, &centre);
 		}
 	}
 	else
 	{
-		if (z / x > NEW_COLLIDE_MAX_RATIO)
+		if (depth / width > NEW_COLLIDE_MAX_RATIO)
 		{
-			obj = new Obj(&centre, x, z, object->y_angle);
+			obj = new Obj(&centre, width, depth, object->y_angle);
 		}
 		else
 		{
-			obj = new Obj(z, &centre);
+			obj = new Obj(depth, &centre);
 		}
 	}
 }
@@ -5075,6 +5138,7 @@ void HowManyPeople::Draw(long max_people, long people, LHPoint* pos)
 		LH3DSprite* sprite = &g_sprites[spriteIndex];
 		if (people == HOW_MANY_PEOPLE_ALL)
 		{
+			sprite->colour = HOW_MANY_PEOPLE_COLOUR_IN;
 			g_sprites[spriteIndex].colour = HOW_MANY_PEOPLE_COLOUR_ALL;
 			g_sprites[spriteIndex].SetSize(1.0f / spacing);
 		}
@@ -5325,7 +5389,7 @@ void GWater::Draw()
 			Sprites[slotIndex].Size = GetSize(age);
 			break;
 		}
-		Sprites[slotIndex].SetFrame(Types[slotIndex] + GWATER_PLOUF_FRAME);
+		Sprites[slotIndex].SetFrameNumber(Types[slotIndex] + GWATER_PLOUF_FRAME);
 		Sprites[slotIndex].colour = GetColor(age);
 		Sprites[slotIndex].Draw();
 	}
@@ -5399,7 +5463,7 @@ void __cdecl DrawAndClip2D(D3DPRIMITIVETYPE primitive_type, unsigned long fvf, V
 			LHPoint vOther(corner[2].x - corner[1].x, corner[2].y - corner[1].y, corner[2].uv.y - corner[1].uv.y);
 			vPlaneNormal.CrossProduct(vSide, vOther);
 			vPlaneDistance =
-				vPlaneNormal.x * corner[0].x + vPlaneNormal.y * corner[0].y + vPlaneNormal.z * corner[0].uv.y;
+				vPlaneNormal.z * corner[0].uv.y + (vPlaneNormal.y * corner[0].y + vPlaneNormal.x * corner[0].x);
 		}
 		ClampAndProjectQuadUV(vertex, maxX, maxY, uPlaneNormal, uPlaneDistance, vPlaneNormal, vPlaneDistance);
 	}
@@ -5663,9 +5727,7 @@ void ClearAllStuff()
 	}
 }
 
-#if defined(VERSION_BW1W110) || defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-void UnidentifiedDiversRoutine() {}
-
+#if defined(VERSION_BW1W110) || defined(VERSION_BW1W120) || defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
 void ExportTexturePackTGA(int argc, char** argv)
 {
 	char file[0x100];

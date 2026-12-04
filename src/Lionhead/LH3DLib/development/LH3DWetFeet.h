@@ -8,7 +8,6 @@
 #define LH3D_WET_FEET_MAX               256
 #define LH3D_WET_FEET_VERTICES_PER_FOOT 4
 #define LH3D_WET_FEET_INDICES_PER_FOOT  6
-#define LH3D_WET_FEET_CREATURE_TYPES    18
 
 struct LH3DWetFeetSprite
 {
