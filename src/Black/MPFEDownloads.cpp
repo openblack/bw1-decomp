@@ -16,6 +16,8 @@
 #include "MPFEPlayerDetails.h"   /* For struct MPFEPlayerDetails */
 #include "MPFEThumbDownload.h"   /* For class MPFEThumbDownload */
 
+static uint32_t UnusedStatic = 0;
+
 char* MPFEDownloads::OnlineMapsPath = ".\\Online Maps\\";
 
 MPFEDownloads::MPFEDownloads() {}

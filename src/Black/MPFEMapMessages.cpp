@@ -31,6 +31,8 @@
 #include "WinConditionSetup.h" /* For SetupWinConditions */
 #endif
 
+static uint32_t UnusedStatic = 0;
+
 MPFEChangedMapMessage::MPFEChangedMapMessage(unsigned long map_id, unsigned long num_teams)
 {
 	uint64_t checksum = 0;

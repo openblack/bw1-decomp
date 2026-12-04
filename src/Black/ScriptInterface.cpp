@@ -19,6 +19,8 @@
 #include "SaveGameRoom.h"
 #include "ScriptHighlight.h"
 
+static uint32_t UnusedStatic = 0;
+
 void GScript::GameThingClicked()
 {
 	if (GGame::g_game->IsMultiplayerGame())

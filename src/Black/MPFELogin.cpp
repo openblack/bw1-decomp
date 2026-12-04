@@ -29,6 +29,8 @@
 #include "MPFEData.h"             /* For MPFEData::Data */
 #include "PlayerProfile.h"        /* For PlayerProfile::Profile */
 
+static uint32_t UnusedStatic = 0;
+
 #if !defined(VERSION_BW1W120) && !defined(VERSION_BW1W130)
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) - 7)

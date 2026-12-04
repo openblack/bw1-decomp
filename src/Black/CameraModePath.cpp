@@ -13,6 +13,8 @@
 #include "PSysLightMaps.h"
 #include "Particle3DAnimWithCamera.h"
 
+static uint32_t UnusedStatic = 0;
+
 CameraModePath::CameraModePath(GCamera* camera, Particle3DAnimWithCamera* anim) : CameraMode(camera)
 {
 	CameraMode* currentMode = camera->ModeCurrentIndex < 0 ? NULL : camera->modes[camera->ModeCurrentIndex];

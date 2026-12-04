@@ -134,6 +134,21 @@ jobs:
     - name: BW1WCI .rdata$r
       run: python tools/split-gaps.py --check --allow-padding -v BW1WCI -s '.rdata$r'
 
+    - name: BW1W100 .bss
+      run: python tools/split-gaps.py --check --allow-padding -v BW1W100 -s .bss --range 0xB5DF40-0xD5B020 --range 0xD5B08C-0xECC6A4
+
+    - name: BW1W110 .bss
+      run: python tools/split-gaps.py --check --allow-padding -v BW1W110 -s .bss --range 0xC2B4C0-0xE72B50 --range 0xE72B58-0xF9B248
+
+    - name: BW1W120 .bss
+      run: python tools/split-gaps.py --check --allow-padding -v BW1W120 -s .bss --range 0xC3C680-0xFAC888
+
+    - name: BW1W130 .bss
+      run: python tools/split-gaps.py --check --allow-padding -v BW1W130 -s .bss --range 0xCBD5C0-0x102D9EC --range 0x102DA00-0x102DA48
+
+    - name: BW1WCI .bss
+      run: python tools/split-gaps.py --check --allow-padding -v BW1WCI -s .bss --range 0xCAFE40-0xF0CAB0 --range 0xF0CAB8-0xF0CBFC --range 0xF0CC40-0x10313C8
+
     - name: BW1W100 .CRT$XCU
       run: python tools/split-gaps.py --check -v BW1W100 -s '.CRT$XCU' --range 0x8F6004-0x8F7400 --range 0x8F7408-0x8F755C
 

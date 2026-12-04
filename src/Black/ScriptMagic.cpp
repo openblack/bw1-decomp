@@ -24,6 +24,8 @@
 #include "Utils.h"
 #include "WorshipSpellIcon.h"
 
+static uint32_t UnusedStatic = 0;
+
 const float SpellCurlScale = 1.0f;
 
 Spell* GScript::CastSpellOnObject(Object* object, MAGIC_TYPE type, const MapCoords& source, GameThing* creator,
