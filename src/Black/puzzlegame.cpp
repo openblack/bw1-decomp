@@ -1,17 +1,29 @@
-#include "ColourConstants.h" /* For White */
 #include "GameTimeConstants.h"
+#include "ColourConstants.h" /* For White */
 #include "PuzzleGame.h"
 #include "AbodeInfo.h"
+#include "AnimatedStaticInfo.h" /* For class GAnimatedStaticInfo */
+#include "Audio.h"
 #include "Game.h"
+#include "Game3DObject.h" /* For class Game3DObject */
+#include "Global.h"
 #include "GameOSFile.h" /* For class GameOSFile */
 #include "HanoiBlock.h"
 #include "Living.h"
 #include "Mist.h"
 #include "ParticleContainer.h"
+#include "Rand.h"
+#include "Script.h"
 #include "Tree.h"
 #include <Lionhead/LH3DLib/development/LH3DMath.h> /* For LHSinTable */
+#include <Lionhead/LH3DLib/development/LH3DMesh.h> /* For struct LH3DMesh */
 
-LH3DMapCoords PuzzleGame::AppliedMapPos;
+LH3DMapCoords         PuzzleGame::AppliedMapPos;
+LHLinkedList<Living*> Chess::Pions[2];
+Living*               Chess::SelectedPion = NULL;
+PuzzleGame*           Chess::Game = NULL;
+GParticleContainer*   Chess::SelectedVisual = NULL;
+bool32_t              Chess::Active = false;
 
 PuzzleGame::PuzzleGame(const MapCoords& coords, SCRIPT_PUZZLE_GAME_TYPE type, uint16_t y_angle, float scale)
 	: GameThingWithPos(coords)
@@ -654,17 +666,17 @@ void ChessGamePuzzle::ToBeDeleted(bool32_t delete_now)
 	GameThingWithPos::ToBeDeleted(delete_now);
 }
 
-void ChessPion::ToBeDeleted(bool32_t delete_now)
+void ChessPiece::ToBeDeleted(bool32_t delete_now)
 {
 	Object::ToBeDeleted(false);
 }
 
-void ChessPion::CallVirtualFunctionsForCreation(const MapCoords& coords)
+void ChessPiece::CallVirtualFunctionsForCreation(const MapCoords& coords)
 {
 	Object::CallVirtualFunctionsForCreation(coords);
 }
 
-uint32_t ChessPion::SaveObject(LHOSFile& file, const MapCoords* coords)
+uint32_t ChessPiece::SaveObject(LHOSFile& file, const MapCoords* coords)
 {
 	return 1;
 }
@@ -755,4 +767,561 @@ bool32_t PuzzleMobileObject::Save(GameOSFile& file)
 		return true;
 	}
 	return false;
+}
+
+bool32_t PuzzleLion::AttackAllowedForChessGame(long x, long z)
+{
+	return MoveAllowedForChessGame(x, z);
+}
+
+bool32_t PuzzleHorse::AttackAllowedForChessGame(long x, long z)
+{
+	return MoveAllowedForChessGame(x, z);
+}
+
+bool32_t PuzzleTortoise::AttackAllowedForChessGame(long x, long z)
+{
+	return MoveAllowedForChessGame(x, z);
+}
+
+bool32_t PuzzleCow::AttackAllowedForChessGame(long x, long z)
+{
+	return MoveAllowedForChessGame(x, z);
+}
+
+bool32_t PuzzlePig::AttackAllowedForChessGame(long x, long z)
+{
+	return MoveAllowedForChessGame(x, z);
+}
+
+bool32_t PuzzleHorse::MoveAllowedForChessGame(long x, long z)
+{
+	if (abs(BoxX - x) == 2)
+	{
+		if (abs(BoxZ - z) == 1)
+		{
+			return true;
+		}
+	}
+	else if (abs(BoxX - x) == 1 && abs(BoxZ - z) == 2)
+	{
+		return true;
+	}
+	return false;
+}
+
+bool32_t PuzzlePig::MoveAllowedForChessGame(long x, long z)
+{
+	if (abs(BoxX - x) <= 1 && abs(BoxZ - z) <= 1)
+	{
+		return true;
+	}
+	return false;
+}
+
+Chess::Chess() {}
+
+Living* Chess::GetPionAtPosition(long x, long z)
+{
+	LHLinkedNode<Living*>* node;
+
+	for (node = Pions[0].GetStart(); node != NULL; node = node->next.Get())
+	{
+		if (node->payload->GetBoxXForChessGame() == x && node->payload->GetBoxZForChessGame() == z)
+		{
+			return node->payload;
+		}
+	}
+	for (node = Pions[1].GetStart(); node != NULL; node = node->next.Get())
+	{
+		if (node->payload->GetBoxXForChessGame() == x && node->payload->GetBoxZForChessGame() == z)
+		{
+			return node->payload;
+		}
+	}
+	return NULL;
+}
+
+bool32_t PuzzleSheep::AttackAllowedForChessGame(long x, long z)
+{
+	if (BoxX == x)
+	{
+		return false;
+	}
+	return BoxZ - z == Team * 2 - 1;
+}
+
+bool32_t PuzzleSheep::MoveAllowedForChessGame(long x, long z)
+{
+	if (BoxX != x)
+	{
+		return false;
+	}
+	if ((BoxZ == CHESS_PION_START_ROW || BoxZ == CHESS_BOARD_SIZE - 1 - CHESS_PION_START_ROW) &&
+	    BoxZ - z == Team * 4 - 2 && Chess::GetPionAtPosition(x, z + Team * 2 - 1) == NULL)
+	{
+		return true;
+	}
+	return BoxZ - z == Team * 2 - 1;
+}
+
+bool32_t PuzzleLion::MoveAllowedForChessGame(long x, long z)
+{
+	if (BoxX != x && BoxZ != z)
+	{
+		return false;
+	}
+	long posZ = BoxZ;
+	long posX = BoxX;
+	long stepX = 0;
+	long stepZ = 0;
+	if (posX - x > 0)
+	{
+		stepX = -1;
+	}
+	else if (posX - x < 0)
+	{
+		stepX = 1;
+	}
+	if (posZ - z > 0)
+	{
+		stepZ = -1;
+	}
+	else if (posZ - z < 0)
+	{
+		stepZ = 1;
+	}
+	for (posX += stepX, posZ += stepZ; posX != x || posZ != z; posX += stepX, posZ += stepZ)
+	{
+		if (Chess::GetPionAtPosition(posX, posZ) != NULL)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+bool32_t PuzzleTortoise::MoveAllowedForChessGame(long x, long z)
+{
+	if (BoxX != x && BoxZ != z && abs(BoxX - x) != abs(BoxZ - z))
+	{
+		return false;
+	}
+	long posX = BoxX;
+	long posZ = BoxZ;
+	long stepX = 0;
+	long stepZ = 0;
+	if (posX - x > 0)
+	{
+		stepX = -1;
+	}
+	else if (posX - x < 0)
+	{
+		stepX = 1;
+	}
+	if (posZ - z > 0)
+	{
+		stepZ = -1;
+	}
+	else if (posZ - z < 0)
+	{
+		stepZ = 1;
+	}
+	for (posX += stepX, posZ += stepZ; posX != x || posZ != z; posX += stepX, posZ += stepZ)
+	{
+		if (Chess::GetPionAtPosition(posX, posZ) != NULL)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+bool32_t PuzzleCow::MoveAllowedForChessGame(long x, long z)
+{
+	if (BoxX == x || BoxZ == z)
+	{
+		return false;
+	}
+	long posX = BoxX;
+	long posZ = BoxZ;
+	long dx = posX - x;
+	long dz = posZ - z;
+	if (abs(dx) != abs(dz))
+	{
+		return false;
+	}
+	long stepX = 0;
+	long stepZ = 0;
+	if (dx > 0)
+	{
+		stepX = -1;
+	}
+	else if (dx < 0)
+	{
+		stepX = 1;
+	}
+	if (dz > 0)
+	{
+		stepZ = -1;
+	}
+	else if (dz < 0)
+	{
+		stepZ = 1;
+	}
+	for (posX += stepX, posZ += stepZ; posX != x || posZ != z; posX += stepX, posZ += stepZ)
+	{
+		if (Chess::GetPionAtPosition(posX, posZ) != NULL)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+bool32_t PuzzleTotem::ValidForLockedSelectProcess(GInterfaceStatus* status)
+{
+	return IsFunctional() != false;
+}
+
+uint32_t PuzzleTotem::InterfaceValidToTap(GInterfaceStatus* status)
+{
+	return MaxHeight == -1;
+}
+
+uint32_t PuzzleTotem::InterfaceTap(GInterfaceStatus* status)
+{
+	if (MaxHeight == -1)
+	{
+		ActualHeight = -1;
+	}
+	LH_SamplePlayOptions options;
+	options.Bank = GGlobal::Global.audio->AudioBanks[AUDIO_SFX_BANK_TYPE_IN_GAME];
+	options.SampleNumber = LH_SAMPLE_G_ACKNOWLEDGECOMMAND;
+	options.AttachedObject = NULL;
+	options.Positional = false;
+	GGlobal::Global.audio->PlaySoundEffect(&options);
+	return true;
+}
+
+void PuzzleTotem::SetWorshipPercentage(float percentage)
+{
+	int32_t maxHeight = MaxHeight;
+	if (maxHeight == -1)
+	{
+		ActualHeight = maxHeight;
+		return;
+	}
+	ActualHeight = (int32_t)(maxHeight * percentage);
+	if (ActualHeight > maxHeight)
+	{
+		ActualHeight = maxHeight;
+	}
+}
+
+void PuzzleTotem::SetActualHeight(float height)
+{
+	if (height < MaxHeight)
+	{
+		ActualHeight = (int32_t)height;
+	}
+	else
+	{
+		ActualHeight = MaxHeight;
+	}
+}
+
+void PuzzleTotem::SetMaxHeight(float height)
+{
+	MaxHeight = (int32_t)height;
+	SetHeight(ActualHeight);
+}
+
+bool32_t PuzzleTotem::NetworkFriendlyStartLockedSelect(GInterfaceStatus* status)
+{
+	InteractPos = Pos;
+	LastInteractAltitude = InteractHeightOffset = InteractPos.Altitude() - InteractBasePos.Altitude();
+	return true;
+}
+
+bool32_t PuzzleTotem::NetworkUnfriendlyStartLockedSelect()
+{
+	InteractPos = Pos;
+	LastInteractAltitude = InteractHeightOffset = InteractPos.Altitude() - InteractBasePos.Altitude();
+	return true;
+}
+
+bool32_t PuzzleTotem::NetworkUnfriendlyEndLockedSelect()
+{
+	if (MaxHeight == -1)
+	{
+		ActualHeight = -1;
+		return true;
+	}
+	GGame::g_game->SetPacket(PACKET_TYPE_MOVE_TOTEM, GetIndexOffset(), InteractPos);
+	return true;
+}
+
+float PuzzleTotem::GetWorshipPercentage()
+{
+	int32_t maxHeight = MaxHeight;
+	if (maxHeight == -1)
+	{
+		return 1.0f;
+	}
+	if (HeightBlendCountdown != 0)
+	{
+		HeightBlendCountdown--;
+		return ((PUZZLE_TOTEM_HEIGHT_BLEND_TICKS - HeightBlendCountdown) * ActualHeight +
+		        (float)PreviousHeight * HeightBlendCountdown) /
+		       PUZZLE_TOTEM_HEIGHT_BLEND_TICKS / maxHeight;
+	}
+	return (float)ActualHeight / maxHeight;
+}
+
+PuzzleTotem* PuzzleTotem::Create(const MapCoords& coords, const GAbodeInfo* info, Town* town, float y_angle,
+                                 float scale, float percent_built, bool32_t under_construction)
+{
+	PuzzleTotem* totem = NEW(2016) PuzzleTotem(coords, info, town, y_angle, scale, percent_built, under_construction);
+	if (totem != NULL)
+	{
+		totem->CallVirtualFunctionsForCreation(coords);
+		return totem;
+	}
+	return NULL;
+}
+
+bool32_t HanoiBlock::Load(GameOSFile& file)
+{
+	if (MobileObject::Load(file))
+	{
+		file.ReadIt(RestPos);
+		file.ReadPtr((GameThing**)&BlockAbove);
+		file.ReadPtr((GameThing**)&BlockBelow);
+		file.ReadPtr((GameThing**)&Puzzle);
+		return true;
+	}
+	return false;
+}
+
+bool32_t HanoiBlock::Save(GameOSFile& file)
+{
+	if (MobileObject::Save(file))
+	{
+		file.WriteIt(RestPos);
+		file.WritePtr(BlockAbove);
+		file.WritePtr(BlockBelow);
+		file.WritePtr(Puzzle);
+		return true;
+	}
+	return false;
+}
+
+bool32_t HanoiBlock::InterfaceSetInMagicHand(GInterfaceStatus* status)
+{
+	if (BlockBelow != NULL)
+	{
+		BlockBelow->BlockAbove = NULL;
+	}
+	BlockAbove = NULL;
+	BlockBelow = NULL;
+	if (GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_PART1)
+	{
+		GScript::SaySoundEffect(GRand::LocalRand(HANOI_PICK_UP_SAY_COUNT) + HELP_TEXT_BEACH_PUZZLE_09, false, false,
+		                        NULL);
+	}
+	return true;
+}
+
+bool32_t HanoiBlock::IsCannotBePickedUp() const
+{
+	if (GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_BASE || BlockAbove != NULL || Puzzle == NULL ||
+	    Puzzle->HanoiStableCount < HANOI_STABLE_TICKS)
+	{
+		return true;
+	}
+	return GameThingWithPos::IsCannotBePickedUp();
+}
+
+void PuzzleGame::CreatePion(char team, long x, long z, char type)
+{
+	int      gridX = x * 2 + 1;
+	int      gridZ = z * 2 + 1;
+	uint16_t angles[2] = {0x200, 0x600};
+	switch (type)
+	{
+	case CHESS_PIECE_TYPE_PION: {
+		PuzzleSheep* sheep = NEW(3718) PuzzleSheep(GetPosForObject(gridX, gridZ),
+		                                           &GAnimalInfo::GetInfo()[ANIMAL_INFO_PUZZLE_SHEEP], CHESS_PIECE_AGE);
+		sheep->CallVirtualFunctionsForCreation(GetPosForObject(gridX, gridZ));
+		sheep->BoxX = gridX / 2;
+		sheep->BoxZ = gridZ / 2;
+		sheep->Team = team;
+		sheep->SetIndestructable(true);
+		sheep->SetGameAngle(angles[team]);
+		Chess::Pions[team].Add(sheep);
+		break;
+	}
+	case CHESS_PIECE_TYPE_TOWER: {
+		PuzzleLion* lion = NEW(3728) PuzzleLion(GetPosForObject(gridX, gridZ),
+		                                        &GAnimalInfo::GetInfo()[ANIMAL_INFO_PUZZLE_LION], CHESS_PIECE_AGE);
+		lion->CallVirtualFunctionsForCreation(GetPosForObject(gridX, gridZ));
+		lion->SetIndestructable(true);
+		lion->BoxX = gridX / 2;
+		lion->BoxZ = gridZ / 2;
+		lion->Team = team;
+		lion->SetGameAngle(angles[team]);
+		Chess::Pions[team].Add(lion);
+		break;
+	}
+	case CHESS_PIECE_TYPE_KNIGHT: {
+		PuzzleHorse* horse = NEW(3738)
+			PuzzleHorse(GetPosForObject(gridX, gridZ), &GAnimalInfo::GetInfo()[ANIMAL_INFO_HORSE], CHESS_PIECE_AGE);
+		horse->CallVirtualFunctionsForCreation(GetPosForObject(gridX, gridZ));
+		horse->SetIndestructable(true);
+		horse->BoxX = gridX / 2;
+		horse->BoxZ = gridZ / 2;
+		horse->Team = team;
+		horse->SetGameAngle(angles[team]);
+		Chess::Pions[team].Add(horse);
+		break;
+	}
+	case CHESS_PIECE_TYPE_MAD: {
+		PuzzleCow* cow = NEW(3748)
+			PuzzleCow(GetPosForObject(gridX, gridZ), &GAnimalInfo::GetInfo()[ANIMAL_INFO_COW], CHESS_PIECE_AGE);
+		cow->CallVirtualFunctionsForCreation(GetPosForObject(gridX, gridZ));
+		cow->SetIndestructable(true);
+		cow->BoxX = gridX / 2;
+		cow->BoxZ = gridZ / 2;
+		cow->Team = team;
+		cow->SetGameAngle(angles[team]);
+		Chess::Pions[team].Add(cow);
+		break;
+	}
+	case CHESS_PIECE_TYPE_QUEEN: {
+		PuzzleTortoise* tortoise = NEW(3758) PuzzleTortoise(
+			GetPosForObject(gridX, gridZ), &GAnimalInfo::GetInfo()[ANIMAL_INFO_TORTOISE], CHESS_PIECE_AGE);
+		tortoise->CallVirtualFunctionsForCreation(GetPosForObject(gridX, gridZ));
+		tortoise->SetIndestructable(true);
+		tortoise->BoxX = gridX / 2;
+		tortoise->BoxZ = gridZ / 2;
+		tortoise->Team = team;
+		tortoise->SetScale(CHESS_PIECE_SCALE);
+		tortoise->SetGameAngle(angles[team]);
+		Chess::Pions[team].Add(tortoise);
+		break;
+	}
+	case CHESS_PIECE_TYPE_KING: {
+		PuzzlePig* pig = NEW(3769)
+			PuzzlePig(GetPosForObject(gridX, gridZ), &GAnimalInfo::GetInfo()[ANIMAL_INFO_PIG], CHESS_PIECE_AGE);
+		pig->CallVirtualFunctionsForCreation(GetPosForObject(gridX, gridZ));
+		pig->SetIndestructable(true);
+		pig->BoxX = gridX / 2;
+		pig->BoxZ = gridZ / 2;
+		pig->Team = team;
+		pig->SetGameAngle(angles[team]);
+		Chess::Pions[team].Add(pig);
+		break;
+	}
+	}
+}
+
+ChessGamePuzzle::ChessGamePuzzle() {}
+
+ChessGamePuzzle* ChessGamePuzzle::Create(const MapCoords& coords)
+{
+	ChessGamePuzzle* game = NEW(4124) ChessGamePuzzle();
+	game->CallVirtualFunctionsForCreation(coords);
+	return game;
+}
+
+void ChessGamePuzzle::CallVirtualFunctionsForCreation(const MapCoords& coords)
+{
+	for (uint32_t z = 0; z < CHESS_BOARD_SIZE; z++)
+	{
+		for (uint32_t x = 0; x < CHESS_BOARD_SIZE; x++)
+		{
+			Board[x][z] = NULL;
+			if (z == CHESS_PION_START_ROW)
+			{
+				Board[x][z] = ChessPiece::Create(coords, 0, CHESS_PIECE_TYPE_PION);
+			}
+			else if (z == CHESS_BOARD_SIZE - 1 - CHESS_PION_START_ROW)
+			{
+				Board[x][z] = ChessPiece::Create(coords, 1, CHESS_PIECE_TYPE_PION);
+			}
+			else if (z == 0 || z == CHESS_BOARD_SIZE - 1)
+			{
+				uint8_t team;
+				if (z == 0)
+				{
+					team = 0;
+				}
+				else
+				{
+					team = 1;
+				}
+				switch (x)
+				{
+				case 0:
+				case 7:
+					Board[x][z] = ChessPiece::Create(coords, team, CHESS_PIECE_TYPE_TOWER);
+					break;
+				case 1:
+				case 6:
+					Board[x][z] = ChessPiece::Create(coords, team, CHESS_PIECE_TYPE_KNIGHT);
+					break;
+				case 2:
+				case 5:
+					Board[x][z] = ChessPiece::Create(coords, team, CHESS_PIECE_TYPE_MAD);
+					break;
+				case 3:
+					Board[x][z] = ChessPiece::Create(coords, team, CHESS_PIECE_TYPE_QUEEN);
+					break;
+				case 4:
+					Board[x][z] = ChessPiece::Create(coords, team, CHESS_PIECE_TYPE_KING);
+					break;
+				}
+			}
+		}
+	}
+}
+
+ChessPiece* ChessPiece::Create(const MapCoords& coords, uint8_t team, uint8_t type)
+{
+	ChessPiece* piece;
+	switch (type)
+	{
+	case CHESS_PIECE_TYPE_PION:
+		piece = NEW(4221) ChessPion(coords, &GAnimatedStaticInfo::Infos[ANIMATED_STATIC_INFO_CHESS_PION_TEAMA + team],
+		                            0.0f, 1.0f, 1.0f, false);
+		break;
+	case CHESS_PIECE_TYPE_TOWER:
+		piece = NEW(4224) ChessTower(coords, &GAnimatedStaticInfo::Infos[ANIMATED_STATIC_INFO_CHESS_TOWER_TEAMA + team],
+		                             0.0f, 1.0f, 1.0f, false);
+		break;
+	case CHESS_PIECE_TYPE_KNIGHT:
+		piece =
+			NEW(4227) ChessKnight(coords, &GAnimatedStaticInfo::Infos[ANIMATED_STATIC_INFO_CHESS_KNIGHT_TEAMA + team],
+		                          0.0f, 1.0f, 1.0f, false);
+		break;
+	case CHESS_PIECE_TYPE_MAD:
+		piece = NEW(4230) ChessMad(coords, &GAnimatedStaticInfo::Infos[ANIMATED_STATIC_INFO_CHESS_MAD_TEAMA + team],
+		                           0.0f, 1.0f, 1.0f, false);
+		break;
+	case CHESS_PIECE_TYPE_QUEEN:
+		piece = NEW(4233) ChessQueen(coords, &GAnimatedStaticInfo::Infos[ANIMATED_STATIC_INFO_CHESS_QUEEN_TEAMA + team],
+		                             0.0f, 1.0f, 1.0f, false);
+		break;
+	case CHESS_PIECE_TYPE_KING:
+		piece = NEW(4236) ChessKing(coords, &GAnimatedStaticInfo::Infos[ANIMATED_STATIC_INFO_CHESS_KING_TEAMA + team],
+		                            0.0f, 1.0f, 1.0f, false);
+		break;
+	}
+	piece->CallVirtualFunctionsForCreation(coords);
+	piece->Game3dObject = Game3DObject::Create(LH3DObject::MORPHABLE);
+	piece->Game3dObject->SetCastDynamicShadow(true);
+	piece->Game3dObject->importance = 0.0f;
+	piece->Game3dObject->SetMesh(LH3DMesh::GetPackedMesh(piece->GetMesh()), NULL, NULL);
+	return piece;
 }

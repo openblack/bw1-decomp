@@ -42,7 +42,7 @@ public:
 	// BW1W120 006de440 BW1M119 01128060
 	virtual bool32_t IsCannotBePickedUp() const;
 	// BW1W120 006de3f0 BW1M119 01128130
-	virtual bool32_t InterfaceSetInMagicHand(GInterfaceStatus* param_1);
+	virtual bool32_t InterfaceSetInMagicHand(GInterfaceStatus* status);
 	// BW1W120 00561800 BW1M119 01127f00
 	virtual bool32_t CanBecomeAPhysicsObject()
 	{

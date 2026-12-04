@@ -28,7 +28,7 @@ class Totem : public Abode
 {
 public:
 	MapCoords InteractPos;
-	MapCoords field_0xd0;
+	MapCoords InteractBasePos;
 	uint32_t  field_0xdc;
 	uint32_t  field_0xe0;
 
