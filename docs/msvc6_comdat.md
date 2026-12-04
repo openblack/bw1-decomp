@@ -356,8 +356,11 @@ independently, so a name match is meaningless.
   held in an auto `.rdata$r` object that a later unit also emits, shows as a duplicate symbol or a
   shifted image. After a build, `tools/mark-shared-comdats.py --version V --fix-sizes --apply`
   marks what the linked units emit and `tools/rdata-r-ranges.py --version V --apply` gives the
-  `.rdata$r` ranges; run both for each version. A copy the image keeps in a *later* unit than one
-  that emits it means the function is not inline where the recompiled unit has it (section 3).
+  `.rdata$r` ranges; run both for each version. `tools/rdata-r-ranges.py --version V --names
+  --apply` names the RTTI records symbols.txt leaves `lbl_` or names for another class: the ICF
+  link folds a recompiled unit's RTTI only onto a named copy. A copy the image keeps in a *later*
+  unit than one that emits it means the function is not inline where the recompiled unit has it
+  (section 3).
 - **Keep such functions inline in the headers.** Never move an inline virtual or accessor into
   the "magnet" unit's `.cpp` to make it "belong" there. An out-of-line function becomes a
   `NODUPLICATES` definition that every other unit sees only as an external (section 2). That

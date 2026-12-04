@@ -35,6 +35,9 @@
 #include "Utils.h"
 #include "ValueSpinner.h"
 
+static uint32_t UnusedStatic = 0;
+static uint32_t UnusedStatic2 = 0;
+
 #ifdef VERSION_BW1WCI
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) + ((line) < 200 ? 0 : 3))
