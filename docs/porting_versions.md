@@ -47,7 +47,8 @@ reproduces.
   `configure.py` entry says so, and from its extracted object everywhere else. Every unit that
   links for BW1W120 or BW1W130 was tried for Creature Isle. It was linked in, kept where the
   rebuilt files stayed byte-identical, and otherwise excluded and later retried on its own.
-  Plain `Matching` units that do not link there are `MatchingFor(<the other four versions>)`.
+  A unit that does not link byte-identical there is `NonMatching`: there are no per-version
+  matches.
 - CI compiles every source for BW1WCI (`/DBUILD_VERSION=4 /DVERSION_BW1WCI`), so layout checks
   must not fall through to it (see AGENTS.md, *Game versions*).
 - The executable is not link.exe output wrapped by SafeDisc but a rebuilt container:

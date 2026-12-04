@@ -762,11 +762,12 @@ NonMatching = False               # Object does not match and should not be link
 Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
 
 
-# Object is only matching for specific versions
+# Splits are now fully contiguous and partial matches are disabled, choose either NonMatching or Matching for all versions
 def MatchingFor(*versions):
-    if set(versions) >= set(VERSIONS):
-        sys.exit(f"MatchingFor{versions} lists every version: use Matching instead")
-    return config.version in versions
+    sys.exit(
+        f"MatchingFor{versions}: splits are now fully contiguous and partial matches are disabled, "
+        "choose either NonMatching or Matching for all versions"
+    )
 
 
 # An object linked verbatim from a downloaded static library (e.g. LIBCMT.LIB).
@@ -1181,7 +1182,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/GJSpline.cpp"),
             GameCodeObject(NonMatching, "Black/GJVnoise.cpp"),
             GameCodeObject(NonMatching, "Black/Global.cpp"),
-            GameCodeObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "Black/GlobalGameList.cpp", pch=PCH_PENDING),
+            GameCodeObject(NonMatching, "Black/GlobalGameList.cpp", pch=PCH_PENDING),
             GameCodeObject(Matching, "Black/GraveYard.cpp"),
             GameCodeObject(NonMatching, "Black/GroupBehaviour.cpp"),
             GameCodeObject(NonMatching, "Black/GSFunctions.cpp"),
@@ -1382,7 +1383,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/ScriptFunctions.cpp"),
             GameCodeObject(Matching, "Black/ScriptFunctionTable.cpp"),
             GameCodeObject(Matching, "Black/ScriptGFX.cpp"),
-            GameCodeObject(MatchingFor("BW1W100", "BW1W110", "BW1W120", "BW1W130"), "Black/ScriptHighlight.cpp"),
+            GameCodeObject(NonMatching, "Black/ScriptHighlight.cpp"),
             GameCodeObject(Matching, "Black/ScriptInterface.cpp"),
             GameCodeObject(Matching, "Black/ScriptMagic.cpp"),
             GameCodeObject(Matching, "Black/ScriptManage.cpp"),
@@ -2185,11 +2186,11 @@ config.libs = [
         "progress_category": "sdk",
         "objects": [
             Object(Matching, "Lionhead/LHLog/ver4.0/ErrorCodes.cpp", pch=lhlog_pch),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1WCI"), "Lionhead/LHLog/ver4.0/LHAssert.cpp", pch=lhlog_pch),
+            Object(NonMatching, "Lionhead/LHLog/ver4.0/LHAssert.cpp", pch=lhlog_pch),
             Object(Matching, "Lionhead/LHLog/ver4.0/LHDebugStack.cpp", pch=lhlog_pch),
             Object(NonMatching, "Lionhead/LHLog/ver4.0/LHGenLog.cpp", pch=lhlog_pch),
             Object(Matching, "Lionhead/LHLog/ver4.0/LHLogProps.cpp", pch=lhlog_pch),
-            Object(MatchingFor("BW1W100", "BW1W110", "BW1WCI"), "Lionhead/LHLog/ver4.0/LHVersion.cpp", pch=lhlog_pch),
+            Object(NonMatching, "Lionhead/LHLog/ver4.0/LHVersion.cpp", pch=lhlog_pch),
             Object(NonMatching, "Lionhead/LHLog/ver4.0/LogUtils.cpp", pch=lhlog_pch),
             # libcmt_lhlog: SP4's libcmt in 1.00 and 1.10, Visual Studio .NET 2002's in 1.20.
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\new.obj", module="LHLog", progress_category="sdk"),

@@ -111,9 +111,10 @@ the split start is auto-repaired by `loop`; by hand, shrink that symbol (below).
     force it with `/INCLUDE` linker flags; treat it as a `manual`/run-matching case.
 - **BW1W130 has stale bytes in some inter-object padding** (code fragments where
   the linker would emit `0xCC`/`0x90`), and its libcpmt `.CRT$XCU` slots differ
-  from the libraries. Such objects cannot link byte-exact there: keep BW1W130 out
-  of their `MatchingFor(...)` list. When an object stops linking from the library
-  for a version, give its extracted `.text` split the library section's alignment
+  from the libraries. Padding bytes go back with rows in `config/BW1W130/padding.txt`
+  (`tools/post_link_patch.py`); an object that still cannot link byte-exact in every
+  version stays `NonMatching`. When an object is extracted rather than linked from
+  the library, give its extracted `.text` split the library section's alignment
   (`align:16` for `memcpy`, `87disp`, ...), or it lands at the previous object's
   end and shifts every call after it.
 - **`cpu_disp_mt.obj` is ICC 5.0.1 beta's** in 1.10, 1.20, 1.30 and Creature Isle.
@@ -135,8 +136,8 @@ the split start is auto-repaired by `loop`; by hand, shrink that symbol (below).
   objects, and lld-link keeps the first copy in link order: where link.exe kept a later
   object's copy of a static (`a_cmp.obj`'s `_strncnt` over `a_map.obj`'s), name the kept
   copy `scope:global` in the module's `symbols.txt` and list it in
-  `config.icf_static_folds["<module>"]`, as 1.00's runblack does. List
-  BW1WCI in an object's `MatchingFor(...)` only once it links byte-identical there.
+  `config.icf_static_folds["<module>"]`, as 1.00's runblack does. An object is
+  `Matching` only once it links byte-identical in every version, Creature Isle included.
 - `dtk` is at `build/tools/dtk` (the loop auto-discovers the exact dtk+python the
   last `configure` used from `build.ninja`). `lld-link` at
   `build/tools/llvm/bin/lld-link`.
@@ -201,8 +202,9 @@ exe (`struct.unpack` the 4 bytes at the reloc site). Carve a `comdat` there (§
 duplicate-symbol). If you don't, the obj's own copy is placed inline → +8 shift.
 Worked: `testfdiv.obj`'s 1.5 folds to E100 `0x7ED5A8` (inside `??_7GAlignmentInfo`),
 E110 `0x89B680`, E142 `0x8AB680`. An obj absent from a version (e.g. `ldexp` in
-E100) should be `MatchingFor(...)` only the versions it exists in — else its carve
-is orphaned and `/OPT:REF` dead-strips it.
+E100) gets no split in that version: a `Matching` unit with no split there is not
+linked there. Do not carve a range for it in that version — the carve is orphaned
+and `/OPT:REF` dead-strips it.
 
 ## lld-link `duplicate symbol` errors (two cases)
 

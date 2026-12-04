@@ -49,8 +49,9 @@ goes back to the coordinator as a note, never forced.
 8. Finish: `python tools/decomp-verify.py --changed --run --baseline build/BW1W120/baseline.json`,
    `ninja changes_all`, clang-format 22 on touched files. Any regression → find which edit,
    revert that function only. Commit locally per unit (`git commit --no-gpg-sign`), never push.
-   A unit whose overview turns all-`match` is a candidate flip to `Matching` — check
-   BW1W130/BW1WCI before choosing `Matching` vs `MatchingFor(...)` (AGENTS.md).
+   A unit whose overview turns all-`match` is a candidate flip to `Matching`, which must
+   link byte-identical in all five versions (BW1W130 and BW1WCI included); until it does,
+   it stays `NonMatching` (AGENTS.md).
 
 ## Worker brief (paste into each worker prompt)
 
