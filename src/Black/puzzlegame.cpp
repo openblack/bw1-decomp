@@ -21,6 +21,7 @@
 #include "PotInfo.h"       /* For class GPotInfo */
 #include "Rand.h"
 #include "Script.h"
+#include "SoundTag.h" /* For SoundTag::GetRandomSample */
 #include "StreetLantern.h"
 #include "Tree.h"
 #include "TreeInfo.h"
@@ -558,6 +559,101 @@ void PuzzleGame::FullDelete(bool32_t delete_now)
 	ToBeDeleted(delete_now);
 }
 
+void PuzzleGame::ToBeDeleted(bool32_t delete_now)
+{
+	if (FishChallenge != NULL)
+	{
+		delete FishChallenge;
+		FishChallenge = NULL;
+	}
+	if (FishRush2 != NULL)
+	{
+		delete FishRush2;
+		FishRush2 = NULL;
+	}
+	if (FishRush1 != NULL)
+	{
+		delete FishRush1;
+		FishRush1 = NULL;
+	}
+	if (GameType == SCRIPT_PUZZLE_GAME_TYPE_HANOI)
+	{
+		for (int i = 0; i < PUZZLE_HANOI_BLOCK_COUNT; i++)
+		{
+			if (Blocks[i] != NULL)
+			{
+				Blocks[i]->Puzzle = NULL;
+			}
+		}
+	}
+	GGame::g_game->GameLists.puzzle_game.Remove(this);
+	GameThingWithPos::ToBeDeleted(delete_now);
+}
+
+void PuzzleGame::RecreateFences()
+{
+	for (int i = 0; i < PUZZLE_FENCE_GRID_SIZE; i++)
+	{
+		for (int j = 0; j < PUZZLE_FENCE_GRID_SIZE; j++)
+		{
+			if (VerticalFences[i][j] != NULL)
+			{
+				VerticalFences[i][j]->SetTemperature(0.0f, NULL);
+				if (!VerticalFences[i][j]->IsAvailable())
+				{
+					VerticalFences[i][j] = CreateFenceForPos(i, j, true);
+				}
+				else if (VerticalFences[i][j]->Pos != GetPosForObject(i * 2, j * 2 + 1))
+				{
+					GoolooGooloo(VerticalFences[i][j]);
+					VerticalFences[i][j]->ToBeDeleted(false);
+					VerticalFences[i][j] = CreateFenceForPos(i, j, true);
+					VerticalFences[i][j]->Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
+				}
+			}
+			if (HorizontalFences[i][j] != NULL)
+			{
+				HorizontalFences[i][j]->SetTemperature(0.0f, NULL);
+				if (!HorizontalFences[i][j]->IsAvailable())
+				{
+					HorizontalFences[i][j] = CreateFenceForPos(i, j, false);
+				}
+				else if (HorizontalFences[i][j]->Pos != GetPosForObject(i * 2 + 1, j * 2))
+				{
+					GoolooGooloo(HorizontalFences[i][j]);
+					HorizontalFences[i][j]->ToBeDeleted(false);
+					HorizontalFences[i][j] = CreateFenceForPos(i, j, false);
+					HorizontalFences[i][j]->Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
+				}
+			}
+		}
+	}
+}
+
+void PuzzleGame::RecreateHanoiBlock(HanoiBlock*& block)
+{
+	HanoiBlock* newBlock = HanoiBlock::Create(this, block->RestPos, block->GetInfo(), NULL, 0.0f, 1.0f);
+	newBlock->BlockBelow = block->BlockBelow;
+	newBlock->BlockAbove = block->BlockAbove;
+	if (newBlock->BlockAbove != NULL)
+	{
+		newBlock->BlockAbove->BlockBelow = newBlock;
+	}
+	if (newBlock->BlockBelow != NULL)
+	{
+		newBlock->BlockBelow->BlockAbove = newBlock;
+	}
+	block = newBlock;
+	newBlock->SetControlledByScript(true);
+	LH_SamplePlayOptions options;
+	options.Bank = GGlobal::Global.audio->AudioBanks[AUDIO_SFX_BANK_TYPE_EDITOR];
+	options.SampleNumber = SoundTag::GetRandomSample((LH_SAMPLE)0x19d, 9);
+	options.Follow = false;
+	options.AttachedObject = NULL;
+	options.Positional = false;
+	GGlobal::Global.audio->PlaySoundEffect(&options);
+}
+
 void RecreateTotem(PuzzleTotem*& totem)
 {
 	MapCoords pos = totem->Pos;
@@ -568,6 +664,262 @@ void RecreateTotem(PuzzleTotem*& totem)
 	totem = newTotem;
 	newTotem->Flags |= GAME_THING_WITH_POS_FLAG_IMMOVABLE;
 	newTotem->SetControlledByScript(true);
+}
+
+void PuzzleGame::ProcessTheSius()
+{
+	if (SpotVisual != NULL && !SpotVisual->IsAvailable())
+	{
+		SpotVisual->ToBeDeleted(false);
+		SpotVisual = NULL;
+	}
+	RecreateFences();
+	if (Goal != NULL && !Goal->IsAvailable())
+	{
+		ResetToStartConfig();
+		return;
+	}
+	if (Walker != NULL && !Walker->IsAvailable())
+	{
+		ResetToStartConfig();
+		return;
+	}
+	if (Goal->GetTopState() != VILLAGER_STATE_MOVE_TO_POS && Walker->GetTopState() != VILLAGER_STATE_MOVE_TO_POS &&
+	    WalkState == 2 && GoalWalkState == 2)
+	{
+		if (SpotVisual != NULL)
+		{
+			SpotVisual->ToBeDeleted(false);
+			SpotVisual = NULL;
+		}
+		if (Goal->Pos == Walker->Pos)
+		{
+			ResetToStartConfig();
+			return;
+		}
+		Goal->Pos != GetPosForObject(CellX * 2 + 1, CellY * 2 + 1);
+		Walker->Pos != GetPosForObject(TiltCellX * 2 + 1, TiltCellY * 2 + 1);
+		int direction = -2;
+		if ((AppliedMapPos.CellZ == 0 && AppliedMapPos.CellX == 0) ||
+		    Goal->GetTopState() == VILLAGER_STATE_MOVE_TO_POS || Walker->GetTopState() == VILLAGER_STATE_MOVE_TO_POS ||
+		    AppliedMapPos.x < Pos.x ||
+		    AppliedMapPos.x > GetPosForObject(GetGridSize() * 2 + 2, GetGridSize() * 2 + 2).x ||
+		    AppliedMapPos.z < Pos.z ||
+		    AppliedMapPos.z > GetPosForObject(GetGridSize() * 2 + 2, GetGridSize() * 2 + 2).z)
+		{
+			return;
+		}
+		float dx = (int)(AppliedMapPos.x - Pos.x);
+		float dz = (int)(AppliedMapPos.z - Pos.z);
+		int   x = (long)((ScaledCos * dx - ScaledSin * dz) /
+		                 (Scale * Scale * PUZZLE_CHESS_SCALED_ONE * PUZZLE_CHESS_SCALED_ONE)) /
+		              2 * 2 +
+		          1;
+		int   z = (long)((ScaledSin * dx + ScaledCos * dz) /
+		                 (Scale * Scale * PUZZLE_CHESS_SCALED_ONE * PUZZLE_CHESS_SCALED_ONE)) /
+		              2 * 2 +
+		          1;
+		if (SpotVisual != NULL)
+		{
+			SpotVisual->ToBeDeleted(false);
+			SpotVisual = NULL;
+		}
+		SpotVisual =
+			GParticleContainer::CreateSpotVisual(GetPosForObject(x, z), SPOT_VISUAL_CREATURE_TARGET, 1.0f, NULL);
+		x -= CellX * 2 + 1;
+		z -= CellY * 2 + 1;
+		int clicked;
+		if (abs(x) == 0 && abs(z) == 0)
+		{
+			clicked = -1;
+		}
+		else if (abs(x) <= 1 && abs(z) <= 1)
+		{
+			clicked = -1;
+		}
+		else if (abs(x) <= 1 && z > 0)
+		{
+			clicked = 0;
+		}
+		else if (abs(x) <= 1 && z < 0)
+		{
+			clicked = 2;
+		}
+		else if (abs(z) <= 1 && x > 0)
+		{
+			clicked = 1;
+		}
+		else if (abs(z) <= 1 && x < 0)
+		{
+			clicked = 3;
+		}
+		else
+		{
+			goto turn;
+		}
+		if (!IsBlockInDirection(CellX, CellY, clicked))
+		{
+			direction = clicked;
+		}
+	turn:
+		const float  quarterTurn = GAME_ANGLE_QUARTER_TURN;
+		static float baseAngle = -quarterTurn;
+		float        angle = baseAngle;
+		bool32_t     move = true;
+		switch (direction)
+		{
+		case -2:
+			return;
+		case -1:
+			move = false;
+			break;
+		case 0:
+			CellY++;
+			angle += GAME_ANGLE_HALF_TURN;
+			break;
+		case 1:
+			CellX++;
+			angle += GAME_ANGLE_QUARTER_TURN;
+			break;
+		case 2:
+			CellY--;
+			break;
+		case 3:
+			CellX--;
+			angle += GAME_ANGLE_QUARTER_TURN * 3;
+			break;
+		}
+		if (angle >= GAME_ANGLE_FULL_TURN)
+		{
+			angle -= GAME_ANGLE_FULL_TURN;
+		}
+		if (angle < 0.0f)
+		{
+			angle += GAME_ANGLE_FULL_TURN;
+		}
+		if (move)
+		{
+			GoalHeading = (uint16_t)angle;
+			GoalWalkState = 0;
+		}
+
+		bool32_t walkerMoves = true;
+		int      steps = 0;
+		int      count = 2;
+		do
+		{
+			count--;
+			GameBegun = true;
+			if (CellX > TiltCellX && !IsBlockInDirection(TiltCellX, TiltCellY, 1))
+			{
+				TiltCellX++;
+				if (steps != 3)
+				{
+					steps += 3;
+				}
+			}
+			else if (CellX < TiltCellX && !IsBlockInDirection(TiltCellX, TiltCellY, 3))
+			{
+				TiltCellX--;
+				if (steps != 18)
+				{
+					steps += 18;
+				}
+			}
+			else if (CellY > TiltCellY && !IsBlockInDirection(TiltCellX, TiltCellY, 0))
+			{
+				TiltCellY++;
+				if (steps != 9)
+				{
+					steps += 9;
+				}
+			}
+			else if (CellY < TiltCellY && !IsBlockInDirection(TiltCellX, TiltCellY, 2))
+			{
+				TiltCellY--;
+				if (steps != 1)
+				{
+					steps += 1;
+				}
+			}
+			else
+			{
+				break;
+			}
+		} while (count > 0);
+		angle = baseAngle;
+		switch (steps)
+		{
+		case 0:
+			walkerMoves = false;
+			break;
+		case 1:
+			break;
+		case 3:
+			angle = baseAngle + GAME_ANGLE_QUARTER_TURN;
+			break;
+		case 9:
+			angle = baseAngle + GAME_ANGLE_HALF_TURN;
+			break;
+		case 18:
+			angle = baseAngle + GAME_ANGLE_QUARTER_TURN * 3;
+			break;
+		case 4:
+			angle = baseAngle + GAME_ANGLE_QUARTER_TURN / 2;
+			break;
+		case 12:
+			angle = baseAngle + GAME_ANGLE_QUARTER_TURN * 3 / 2;
+			break;
+		case 27:
+			angle = baseAngle + GAME_ANGLE_QUARTER_TURN * 5 / 2;
+			break;
+		case 19:
+			angle = baseAngle + GAME_ANGLE_QUARTER_TURN * 7 / 2;
+			break;
+		}
+		if (angle >= GAME_ANGLE_FULL_TURN)
+		{
+			angle -= GAME_ANGLE_FULL_TURN;
+		}
+		if (angle < 0.0f)
+		{
+			angle += GAME_ANGLE_FULL_TURN;
+		}
+		if (walkerMoves)
+		{
+			Heading = (uint16_t)angle;
+			WalkState = 0;
+		}
+	}
+	Walker->SetTowardsAngle(Heading);
+	if (Heading == Walker->GameAngle)
+	{
+		if (WalkState == 0)
+		{
+			Walker->SetSpeedInMetresPerSecond(PUZZLE_THESEUS_SPEED);
+			Walker->SetupMoveToPos(GetPosForObject(TiltCellX * 2 + 1, TiltCellY * 2 + 1),
+			                       ANIMAL_STATE_DECIDE_WHAT_TO_DO);
+			WalkState = 1;
+		}
+		else if (WalkState == 1 && Walker->AreWeThere(0.0f))
+		{
+			WalkState = 2;
+		}
+	}
+	Goal->SetTowardsAngle(GoalHeading);
+	if (GoalHeading == Goal->GameAngle)
+	{
+		if (GoalWalkState == 0)
+		{
+			Goal->SetSpeedInMetresPerSecond(PUZZLE_THESEUS_SPEED);
+			Goal->SetupMoveToPos(GetPosForObject(CellX * 2 + 1, CellY * 2 + 1), ANIMAL_STATE_DECIDE_WHAT_TO_DO);
+			GoalWalkState = 1;
+		}
+		else if (GoalWalkState == 1 && Goal->AreWeThere(0.0f))
+		{
+			GoalWalkState = 2;
+		}
+	}
 }
 
 MapCoords PuzzleGame::GetPosForObject(int x, int y)
@@ -1282,6 +1634,154 @@ bool32_t PuzzleTotem::Load(GameOSFile& file)
 	{
 		file.ReadIt(MaxHeight);
 		file.ReadIt(ActualHeight);
+		return true;
+	}
+	return false;
+}
+
+bool32_t PuzzleGame::Save(GameOSFile& file)
+{
+	int i;
+	int j;
+
+	if (GameThingWithPos::Save(file))
+	{
+		file.WriteIt(GameType);
+		file.WriteIt(ImmersionStatus);
+		file.WriteIt(GameBegun);
+		file.WriteIt(field_0x580);
+		file.WriteArray(TotemHeights, PUZZLE_TOTEM_COUNT);
+		file.WritePtrArray((GameThing**)Totems, PUZZLE_TOTEM_COUNT);
+		file.WritePtrArray((GameThing**)CornerTrees, ARRAY_SIZE(CornerTrees));
+		file.WritePtrArray((GameThing**)SideLanterns, ARRAY_SIZE(SideLanterns));
+		for (i = 0; i < PUZZLE_HANOI_PEG_COUNT; i++)
+		{
+			file.WritePtr(Pegs[i]);
+		}
+		for (i = 0; i < PUZZLE_HANOI_BLOCK_COUNT; i++)
+		{
+			file.WritePtr(Blocks[i]);
+		}
+		for (i = 0; i < PUZZLE_TREE_GRID_SIZE; i++)
+		{
+			for (j = 0; j < PUZZLE_TREE_GRID_SIZE; j++)
+			{
+				file.WriteIt(TreeStates[i][j]);
+				file.WritePtr(Trees[i][j]);
+				file.WritePtr(Mists[i][j]);
+				file.WritePtr(Animals[i][j]);
+			}
+		}
+		for (i = 0; i < PUZZLE_FENCE_GRID_SIZE; i++)
+		{
+			for (j = 0; j < PUZZLE_FENCE_GRID_SIZE; j++)
+			{
+				file.WritePtr(HorizontalFences[i][j]);
+				file.WritePtr(HorizontalFences[i][j]);
+			}
+			if (i < PUZZLE_LION_SHEEP_ARMY_SIZE)
+			{
+				file.WritePtr(Lions[i]);
+				file.WritePtr(Sheep[i]);
+				file.WriteIt(LionArmyPosition[i]);
+				file.WriteIt(SheepArmyPosition[i]);
+			}
+		}
+		for (i = 0; i < PUZZLE_IMMERSION_SLOT_COUNT; i++)
+		{
+			file.WritePtr(ImmersionSlots[i]);
+		}
+		file.WritePtrArray((GameThing**)Immersion2Slots, PUZZLE_IMMERSION2_SLOT_COUNT);
+		file.WriteIt(Way);
+		file.WriteIt(Scale);
+		file.WriteIt(YAngle);
+		file.WriteIt(ScaledCos);
+		file.WriteIt(ScaledSin);
+		file.WriteIt(CellX);
+		file.WriteIt(CellY);
+		file.WriteIt(TiltCellX);
+		file.WriteIt(TiltCellY);
+		file.WritePtr(Walker);
+		file.WritePtr(TiltGoal);
+		file.WritePtr(Goal);
+		file.WritePtr(Altar);
+		file.WriteIt(Complete);
+		file.WriteIt(WalkState);
+		file.WriteIt(GoalWalkState);
+		return true;
+	}
+	return false;
+}
+
+bool32_t PuzzleGame::Load(GameOSFile& file)
+{
+	int i;
+	int j;
+
+	if (GameThingWithPos::Load(file))
+	{
+		file.ReadIt(GameType);
+		file.ReadIt(ImmersionStatus);
+		file.ReadIt(GameBegun);
+		file.ReadIt(field_0x580);
+		file.ReadArray(TotemHeights);
+		file.ReadPtrArray((GameThing**)Totems);
+		file.ReadPtrArray((GameThing**)CornerTrees);
+		file.ReadPtrArray((GameThing**)SideLanterns);
+		for (i = 0; i < PUZZLE_HANOI_PEG_COUNT; i++)
+		{
+			file.ReadPtr((GameThing**)&Pegs[i]);
+		}
+		for (i = 0; i < PUZZLE_HANOI_BLOCK_COUNT; i++)
+		{
+			file.ReadPtr((GameThing**)&Blocks[i]);
+		}
+		for (i = 0; i < PUZZLE_TREE_GRID_SIZE; i++)
+		{
+			for (j = 0; j < PUZZLE_TREE_GRID_SIZE; j++)
+			{
+				file.ReadIt(TreeStates[i][j]);
+				file.ReadPtr((GameThing**)&Trees[i][j]);
+				file.ReadPtr((GameThing**)&Mists[i][j]);
+				file.ReadPtr((GameThing**)&Animals[i][j]);
+			}
+		}
+		for (i = 0; i < PUZZLE_FENCE_GRID_SIZE; i++)
+		{
+			for (j = 0; j < PUZZLE_FENCE_GRID_SIZE; j++)
+			{
+				file.ReadPtr((GameThing**)&HorizontalFences[i][j]);
+				file.ReadPtr((GameThing**)&HorizontalFences[i][j]);
+			}
+			if (i < PUZZLE_LION_SHEEP_ARMY_SIZE)
+			{
+				file.ReadPtr((GameThing**)&Lions[i]);
+				file.ReadPtr((GameThing**)&Sheep[i]);
+				file.ReadIt(LionArmyPosition[i]);
+				file.ReadIt(SheepArmyPosition[i]);
+			}
+		}
+		for (i = 0; i < PUZZLE_IMMERSION_SLOT_COUNT; i++)
+		{
+			file.ReadPtr((GameThing**)&ImmersionSlots[i]);
+		}
+		file.ReadPtrArray((GameThing**)Immersion2Slots);
+		file.ReadIt(Way);
+		file.ReadIt(Scale);
+		file.ReadIt(YAngle);
+		file.ReadIt(ScaledCos);
+		file.ReadIt(ScaledSin);
+		file.ReadIt(CellX);
+		file.ReadIt(CellY);
+		file.ReadIt(TiltCellX);
+		file.ReadIt(TiltCellY);
+		file.ReadPtr((GameThing**)&Walker);
+		file.ReadPtr((GameThing**)&TiltGoal);
+		file.ReadPtr((GameThing**)&Goal);
+		file.ReadPtr((GameThing**)&Altar);
+		file.ReadIt(Complete);
+		file.ReadIt(WalkState);
+		file.ReadIt(GoalWalkState);
 		return true;
 	}
 	return false;
