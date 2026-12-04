@@ -1779,9 +1779,14 @@ MapCoords PuzzleGame::GetImmersionMushroomPos(int index)
 		distanceOffset -
 		LHRand(distanceVariation * PUZZLE_IMMERSION_RAND_RANGE, seed) * (1.0f / PUZZLE_IMMERSION_RAND_RANGE) +
 		ImmersionRingDistance;
-	uint32_t angle = (uint32_t)(index * GAME_ANGLE_FULL_TURN) / PUZZLE_IMMERSION_SLOT_COUNT;
-	pos.x += (int)((LHSinTable[angle] * distance) * Scale + jitter);
-	pos.z += (int)((LHSinTable[angle + LH_SIN_TABLE_COSINE_OFFSET] * distance) * Scale + jitter);
+	pos.x +=
+		(int)((LHSinTable[(uint32_t)(index * GAME_ANGLE_FULL_TURN) / PUZZLE_IMMERSION_SLOT_COUNT] * distance) * Scale +
+	          jitter);
+	pos.z += (int)((LHSinTable[(uint32_t)(index * GAME_ANGLE_FULL_TURN) / PUZZLE_IMMERSION_SLOT_COUNT +
+	                           LH_SIN_TABLE_COSINE_OFFSET] *
+	                distance) *
+	                   Scale +
+	               jitter);
 	return pos;
 }
 
