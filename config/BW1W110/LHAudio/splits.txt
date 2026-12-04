@@ -682,6 +682,10 @@ LHAudio/lib/libcmt64/fpexcept.obj:
 	.rdata      start:0x10032F60 end:0x10033018
 	.data       start:0x100423A0 end:0x10042478
 
+LHAudio/lib/libcmt64/matherr.obj:
+	.text       start:0x1002DEDC end:0x1002DEDF align:1
+	.data       start:0x10042478 end:0x1004247C
+
 LHAudio/lib/libcmt64/fpctrl.obj:
 	.text       start:0x1002DEDF end:0x1002DF75 align:1
 	.data       start:0x1004247C end:0x10042498

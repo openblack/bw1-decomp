@@ -343,7 +343,8 @@ Black/CameraModeDance.cpp:
 Black/CameraModeFlyAndClick.cpp:
 	.text       start:0x00452130 end:0x00452B10
 	.rdata      start:0x008F378C end:0x008F3818
-	.rdata$r    start:0x00A19028 end:0x00A19078
+	.rdata$r    start:0x00A19028 end:0x00A19074
+	.CRT$XCU    start:0x00A36190 end:0x00A36194 align:4
 	.data       start:0x00A3DBD8 end:0x00A3DC34
 	.bss        start:0x00CCED1C end:0x00CCED20
 
@@ -383,17 +384,19 @@ Black/CameraModeNew2.cpp:
 	.data       start:0x00A3DD88 end:0x00A3E120
 
 Black/CameraModeNew3.cpp:
-	.text       start:0x0045C620 end:0x00468D40
+	.text       start:0x0045C620 end:0x00468D10
 	.rdata      start:0x008F3C68 end:0x008F3DCC
 	.rdata$r    start:0x00A192A8 end:0x00A192F8
 	.data       start:0x00A3E120 end:0x00A3E240
 	.bss        start:0x00CCED38 end:0x00CD1EB4
 
 Black/CameraModePath.cpp:
-	.text       start:0x00468D40 end:0x00468FE0
+	.text       start:0x00468D10 end:0x00468FE0
 	.rdata      start:0x008F3DCC end:0x008F3E38
-	.rdata$r    start:0x00A192F8 end:0x00A19348
+	.rdata$r    start:0x00A192F8 end:0x00A19344
+	.CRT$XCU    start:0x00A361B8 end:0x00A361BC align:4
 	.data       start:0x00A3E240 end:0x00A3E268
+	.bss        start:0x00CD1EB4 end:0x00CD1EB8
 
 Black/CameraModeScript.cpp:
 	.text       start:0x00468FE0 end:0x00469A60

@@ -356,15 +356,17 @@ Black/CameraModeNew2.cpp:
 
 Black/CameraModeNew3.cpp:
 	.text       start:0x00441EE0 end:0x0044C890
-	.rdata      start:0x00806A78 end:0x00806ACC
-	.data       start:0x008FCCE4 end:0x008FCDF4
+	.rdata      start:0x00806A78 end:0x00806BD4
+	.data       start:0x008FCCE4 end:0x008FCDEC
 	.bss        start:0x00B7F9BC end:0x00B7FA14
 
 Black/CameraModePath.cpp:
 	.text       start:0x0044C890 end:0x0044CB30
-	.rdata      start:0x00806ACC end:0x00806C28
-	.data       start:0x008FCDF4 end:0x008FCE14
-	.bss        start:0x00B7FA14 end:0x00B7FA1C
+	.rdata      start:0x00806BD4 end:0x00806C28
+	.rdata$r    start:0x008DCB88 end:0x008DCBD4
+	.CRT$XCU    start:0x008F6164 end:0x008F6168 align:4
+	.data       start:0x008FCDEC end:0x008FCE14
+	.bss        start:0x00B7FA14 end:0x00B7FA18
 
 Black/CameraModeScript.cpp:
 	.text       start:0x0044CB30 end:0x0044D560
@@ -2885,11 +2887,9 @@ Black/Wonder.cpp:
 
 Black/Workshop.cpp:
 	.text       start:0x007025A0 end:0x00703910
+	.rdata      start:0x008D2BE8 end:0x008D351C
 	.data       start:0x00B478FC end:0x00B47918
 	.bss        start:0x00CEC624 end:0x00CEC628
-
-Black/WinCondition.cpp:
-	.rdata      start:0x008D2BE8 end:0x008D351C
 
 Black/Worship.cpp:
 	.text       start:0x00703910 end:0x007074B0

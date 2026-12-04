@@ -861,7 +861,11 @@ LH_RETURN LHVersion::GetMajorMinorText(char* module, char** text)
 {
 	static char majorMinorText[LH_VERSION_MAJOR_MINOR_TEXT_LENGTH];
 
+#if defined(VERSION_BW1W100)
+	char key[] = "Xbed6d040xTbl_\xfd=\\d\xad\xc8\xbb\xeePL\xda\xd9\x9f\xa7~(Ff9>Z/Ptw]l{$S2ze39+bg^#t,*j6uKBMx";
+#else
 	char key[] = "Xbed6d040xTbW&N4xxls%1m9c$Rr~(Ff9>Z/Ptw]l{$S2ze39+bg^#t,*j6uKBMx";
+#endif
 	for (uint32_t i = 0; i < strlen(key); i++)
 	{
 		key[i]++;
