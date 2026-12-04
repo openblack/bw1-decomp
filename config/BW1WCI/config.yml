@@ -315,6 +315,9 @@ block_relocations:
   - source: 0x00A16224
 # Tables of 16-bit values whose word pairs read as addresses inside the GameSpy SDK's code.
   - source: 0x008D4998
+# GDebug::ObjectTypeNames' "dry\0" and "Pot\0" read as addresses inside .text.
+  - source: 0x00905A98
+  - source: 0x00905C54
 # BWGameSpy's L"Username already in use." and MPFEMessageObject's type descriptor name contain
 # words that read as code addresses; they are text, not pointers.
   - source: 0x00A3D3AC

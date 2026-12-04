@@ -978,15 +978,11 @@ Black/DeadTree.cpp:
 	.bss        start:0x00D3DFE4 end:0x00D3DFF4
 
 Black/Debug.cpp:
-	.text       start:0x005249F0 end:0x00525150
+	.text       start:0x005249F0 end:0x00525620
 	.rdata      start:0x00905704 end:0x00906A54
-	.CRT$XCU    start:0x00A36528 end:0x00A36530 align:4
+	.CRT$XCU    start:0x00A36528 end:0x00A36534 align:4
 	.data       start:0x00C59548 end:0x00C596AC
 	.bss        start:0x00D3DFF4 end:0x00D3E118
-
-Black/DialogBoxBase.cpp:
-	.text       start:0x00525150 end:0x00525620
-	.CRT$XCU    start:0x00A36530 end:0x00A36534 align:4
 
 Black/DialogBoxKeyBinding.cpp:
 	.text       start:0x00525620 end:0x005261F0

@@ -74,6 +74,9 @@ block_relocations:
   - source: 0x00829555
 # libjpeg rgb_ycc_start's CBCR_OFFSET + ONE_HALF-1 (0x807fff) is an immediate, not a pointer into LH3DPrimitive::ComputeBoundingBox.
   - source: 0x0088E9C8
+# GDebug::ObjectTypeNames' "dry\0" and "Pot\0" read as addresses inside .text.
+  - source: 0x008C7610
+  - source: 0x008C77CC
 # GInfoFileTable::InfoFiles entries ending in "txt\0" read as 0x00747874.
   - source: 0x009BAE44
   - source: 0x009BAEA8

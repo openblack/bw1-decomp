@@ -612,6 +612,11 @@ block_relocations:
   - source: 0x00A2604C
   - source: 0x00A26058
   - source: 0x00A26104
+# GDebug::ObjectTypeNames' "dry\0" and "Pot\0" and GDebug::AnimalTypeNames' "Pig\0" read as addresses
+# inside .text.
+  - source: 0x008DC628
+  - source: 0x008DC7E4
+  - source: 0x008DCFA4
 # GInfoFileTable::InfoFiles entries ending in "txt\0" read as 0x00747874, inside Town::ProcessTownEmergency.
   - source: 0x00A4B7D4
   - source: 0x00A4B838

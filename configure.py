@@ -356,6 +356,9 @@ if config.version == "BW1W100":
     # UniverseRoom's destructor has no callers in 1.00; /OPT:REF dropped it and
     # PictureRoomBase's, which only it calls.
     config.base_ldflags.append("/alternatename:??1PictureRoomBase@@QAE@XZ=_abort")
+    # Debug's GDebug::GetObjectTypeDebugString has no callers in 1.00; /OPT:REF dropped it
+    # and Villager::DebugText, which only it calls.
+    config.base_ldflags.append("/alternatename:?DebugText@Villager@@QAEXH@Z=_abort")
     # Serialise's ChooseSavedGame has no callers in 1.00; /OPT:REF dropped it and the
     # comdlg32 import thunks only it calls.
     for _dead_function in ["_GetSaveFileNameA@4", "_GetOpenFileNameA@4"]:
@@ -1125,8 +1128,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/DanceShape.cpp"),
             GameCodeObject(Matching, "Black/Data.cpp"),
             GameCodeObject(Matching, "Black/DeadTree.cpp"),
-            GameCodeObject(NonMatching, "Black/Debug.cpp", pch=PCH_EXCEPT_NO_STRING),
-            GameCodeObject(NonMatching, "Black/DialogBoxBase.cpp"),
+            GameCodeObject(Matching, "Black/Debug.cpp"),
             GameCodeObject(Matching, "Black/DialogBoxKeyBinding.cpp"),
             GameCodeObject(Matching, "Black/DialogBoxMain.cpp"),
             GameCodeObject(NonMatching, "Black/DialogBoxOptions.cpp"),

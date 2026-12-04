@@ -37,9 +37,8 @@ template <class T> inline T POWER(T value, unsigned long power)
 
 struct SortEntry
 {
-	long          Value : 27;
-	unsigned long Index : 5;
-	unsigned long Data;
+	long    Value : 27;
+	uint8_t Index : 5;
 };
 
 #define GAME_ANGLE_FULL_TURN    0x800

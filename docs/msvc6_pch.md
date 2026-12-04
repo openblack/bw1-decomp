@@ -338,14 +338,14 @@ the PCH now), and several units define an unused `static float` to fill a slot.
 ### The `std::ctype<unsigned short>` guard [measured]
 
 `<xlocale>` makes every unit that includes it register `std::ctype<unsigned short>::id` for
-destruction. In 1.20 and 1.30 nearly every target refers to it (429 of 448 in 1.20, 416 of 436
+destruction. In 1.20 and 1.30 nearly every target refers to it (429 of 447 in 1.20, 416 of 435
 in 1.30), including units whose sources include nothing that could pull it in (`Rand`, `Utils`,
 `Global`, the `HandState*` and `MPFE*` units). The units without it still used the PCH: those
-with a testable pair of header statics (`Debug` in 1.20 and 1.30, `RandomBuildingPlacement` in
-1.20, `GameOptionsRoom` in 1.30) hold them in reverse `.CRT$XCU` order, as `/Yu` lays them out.
+with a testable pair of header statics (`RandomBuildingPlacement` in 1.20, `GameOptionsRoom`
+in 1.30) hold them in reverse `.CRT$XCU` order, as `/Yu` lays them out.
 So the PCH did not carry the standard library; a header most units include after it did, which
 the sources do not show yet (no header of the tree is included by the 429 units and not by the
-19 without the guard). Until it is found, `GameThingWithPos.h` includes `<string>` in 1.20 and
+18 without the guard). Until it is found, `GameThingWithPos.h` includes `<string>` in 1.20 and
 1.30 to give the guard, and the units without it stay off the PCH there (§4). In 1.00, 1.10 and
 Creature Isle only units that include the standard library themselves have it (8, 9 and 12
 targets).
@@ -431,7 +431,7 @@ shares it) or of our sources.
   hash order, and `GestureSystemResult`, which follows `GestureSystemMatch` in link order and
   would reuse the PCH it had rebuilt, is the only one of the six in `/Yu` order.
 - **The `<string>` in our PCH** (`PCH_EXCEPT_NO_STRING`, `PCHExceptNoStringIn`): `AudioAnalyse`,
-  `CarriedObject`, `Debug`, `DialogBoxKeyBinding`, `HelpDudeControl`, `HelpEditor`,
+  `CarriedObject`, `DialogBoxKeyBinding`, `HelpDudeControl`, `HelpEditor`,
   `LivingStates`, `MagicObjectInfo`, `PSysBase`, `PSysBeam` and `ScriptDLL`
   have no ctype guard in 1.20 and 1.30, `RandomBuildingPlacement` none in 1.20
   and `GameOptionsRoom` and `MPFEConnectionStatus` none in 1.30 (an include that changed between

@@ -78,6 +78,9 @@ block_relocations:
 # Animal::CreateNewAnimal.
   - source: 0x008122C8
   - source: 0x008F4580
+# GDebug::ObjectTypeNames' "dry\0" and "Pot\0" read as addresses inside .text.
+  - source: 0x00815F10
+  - source: 0x008160CC
 # GInfoFileTable::InfoFiles entries ending in "txt\0" read as 0x00747874.
   - source: 0x008FA414
   - source: 0x008FA478
