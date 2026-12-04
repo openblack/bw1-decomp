@@ -419,7 +419,9 @@
 0x0051116A call_indirect 0x008A9028  # DeadTree: __imp__DirectDrawEnumerateA@4
 0x0051126A call_indirect 0x008A9034  # DeadTree: __imp__DirectInputCreateA@4
 0x0051136B call_rel32 0x00401879  # DeadTree
+0x00512C8A call_indirect 0x008A90A8  # DialogBoxKeyBinding: __imp___OpenFile_CImmProject__QAEHPBDPAVCImmDevice___Z@4
 0x005136AA call_indirect 0x008A903C  # DialogBoxMain: __imp__DirectXSetupGetVersion
+0x00515B7B call_rel32 0x00401879  # DialogBoxSaveMessage
 0x0052DB8B call_rel32 0x00401879  # Fixed
 0x0052E3FA call_indirect 0x008A901C  # Fixed: __imp__TrackMouseEvent@4
 0x0052EE0A call_indirect 0x008A97AC  # Fixed: __imp__ShellExecuteA@4

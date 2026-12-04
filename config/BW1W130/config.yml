@@ -89,6 +89,9 @@ block_relocations:
   - source: 0x0050D236
 # MakeShape::NonCentredHorizontalLine's 0xe00000 loop bound is an immediate, not an address in 1.30's larger image.
   - source: 0x0051210D
+# DialogBoxKeyBinding::ListBoxDraw's 0xffffff is an immediate, not an address in 1.30's larger image.
+  - source: 0x00514D2F
+  - source: 0x00514EBD
 # DrawStatBar's 0xff0000 is an immediate, not an address in 1.30's larger image.
   - source: 0x00519CC4
 # Scaffold::DrawInHand's 0xffffff is an immediate, not an address in 1.30's larger image.

@@ -62,6 +62,8 @@ block_relocations:
   - source: 0x0051DFC6
 # MakeShape::NonCentredHorizontalLine's 0xe00000 loop bound is an immediate, not an address inside LandAvoid.
   - source: 0x00522CCD
+# DialogBoxKeyBinding::ListBoxDraw's 0xffffff colour mask reads as an address inside NewCols.
+  - source: 0x005257FF
 # SetupOnlineLandscapes::ControlCallback's map-list colour 0xff0000 reads as an address inside NewCols.
   - source: 0x0055DAA7
 # GatheringInterface: player colour 0xafefff and special user IDs 9999998..10000015 are immediates.

@@ -4,22 +4,31 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t, uint8_t */
 
-#include "DialogBoxBase.h" /* For struct DialogBoxBase */
+#include "BindableAction.h" /* For struct ControlKey, struct ControlMouse */
+#include "DialogBoxBase.h"  /* For struct DialogBoxBase */
 
-// Forward Declares
+#define DIALOG_BOX_KEY_BINDING_MOUSE_TEXT_INDENT 6
 
-struct SetupList;
-struct SetupButton;
-struct SetupBigButton;
+enum DIALOG_BOX_KEY_BINDING_CONTROL_ID
+{
+	DIALOG_BOX_KEY_BINDING_CONTROL_ID_ACTION_LIST = 300,
+	DIALOG_BOX_KEY_BINDING_CONTROL_ID_LOAD_DEFAULTS = 301,
+	DIALOG_BOX_KEY_BINDING_CONTROL_ID_BACK = 302,
+	DIALOG_BOX_KEY_BINDING_CONTROL_ID_BIND_CONFIRM = 303,
+	DIALOG_BOX_KEY_BINDING_CONTROL_ID_LOAD_DEFAULTS_CONFIRM = 304,
+	DIALOG_BOX_KEY_BINDING_CONTROL_ID_TITLE = 999,
+};
 
 class DialogBoxKeyBinding : public DialogBoxBase
 {
 public:
-	SetupButton*    field_0x10;
-	SetupBigButton* field_0x14;
-	SetupList*      list;
+	SetupButton*    LoadDefaultsButton;
+	SetupBigButton* BackButton;
+	SetupList*      ActionList;
 
-	// Override methods
+	static ControlKey                         NewKey;
+	static ControlMouse                       NewMouse;
+	static ControlMouse::MOUSE_CONTROL_BUTTON NewMouseButton;
 
 	// BW1W120 005129d0 BW1M119 012b49d0
 	virtual void Init(uint32_t background_style, uint32_t tall_background,
@@ -29,11 +38,12 @@ public:
 	// BW1W120 00512bd0 BW1M119 012b4830
 	virtual void InitControls();
 
-	// Constructors
+	// BW1W120 00512830 BW1M119 012b4c00
+	static uint32_t __stdcall ListBoxDraw(SetupList* list, int index, int x_min, int y_min, int x_max, int y_max,
+	                                      int clip_min, int clip_max);
 
 	// BW1W120 005127b0 BW1M119 012b4f70
 	DialogBoxKeyBinding();
-	// Nonvirtual; implementation remains extracted.
 	// BW1W120 00512820 BW1M119 012b4ee0
 	~DialogBoxKeyBinding();
 	// BW1W120 00512cc0 BW1M119 012b40d0

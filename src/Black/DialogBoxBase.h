@@ -6,10 +6,7 @@
 #include <stddef.h>
 #include <re_common.h> /* For bool32_t */
 
-// Forward Declares
-
-struct SetupBox;
-struct SetupControl;
+#include "alexmfc.h" /* For struct SetupBox */
 
 class DialogBoxBase
 {
@@ -20,7 +17,6 @@ public:
 	// BW1W120 00cc62a0
 	static uint32_t BoxStackCount;
 
-	// Descriptive name for the intrusive dialog list.
 	// BW1W120 00cc6298
 	static DialogBoxBase* First;
 	// BW1W120 00cc629c
@@ -28,8 +24,6 @@ public:
 	SetupBox*             setup_box; /* 0x4 */
 	bool32_t              InterfaceActive;
 	DialogBoxBase*        next;
-
-	// Override methods
 
 	// BW1W120 00513400 BW1M119 012b55a0
 	virtual void Init(uint32_t width, uint32_t height,
@@ -43,15 +37,13 @@ public:
 	// BW1W120 005127e0 BW1M119 011072d0
 	virtual void CloseNotification() {}
 	// BW1W120 005127f0 BW1M119 010b7fc0
-	virtual bool WantsKeyControl();
+	virtual bool WantsKeyControl() { return IsVisible(); }
 	// BW1W120 00512800 BW1M119 01107310
-	virtual bool WantsMouseControl();
+	virtual bool WantsMouseControl() { return IsVisible(); }
 	// BW1W120 00512810 BW1M119 01357800
-	virtual bool CanESCOut();
+	virtual bool CanESCOut() { return !setup_box->OnHold; }
 	// BW1W120 purecall
 	virtual void InitControls() = 0;
-
-	// Static methods
 
 	// BW1W120 00513640 BW1M119 012b5310
 	static void Hide();
@@ -62,11 +54,8 @@ public:
 	// BW1W120 00513680 BW1M119 012b5290
 	static void UpdateLastShown(SetupBox* box);
 
-	// Non-virtual methods
 	// BW1W120 00513770 BW1M119 012b5060
 	bool32_t IsVisible();
-
-	// Constructors
 
 	// BW1W120 005133a0 BW1M119 012b5830
 	DialogBoxBase();
