@@ -52,6 +52,7 @@
 #define PUZZLE_LION_SHEEP_SCALE_DIVISOR   5
 #define PUZZLE_LION_SHEEP_AGE             20
 #define PUZZLE_THESEUS_AGE                20
+#define PUZZLE_THESEUS_SPEED              4.0f
 #define PUZZLE_GRAIN_RESOURCE             10
 #define PUZZLE_GRAIN_ROW_SIZE             4
 #define PUZZLE_IMMERSION_SEED_MULTIPLIER  795587
@@ -235,6 +236,8 @@ public:
 
 	// BW1W120 006d7480 BW1M119 01132350
 	void Process();
+	// BW1W120 006d8b00 BW1M119 01133d70
+	void ProcessTheSius();
 	// BW1W120 006d6cc0 BW1M119 01135550
 	void FullDelete(bool32_t delete_now);
 	// BW1W120 006d66e0 BW1M119 01135b10
@@ -307,6 +310,10 @@ public:
 	void CreateImmersionMushroomRing(int index);
 	// BW1W120 006dc420 BW1M119 0112b7e0
 	MapCoords GetImmersionMushroomPos(int index);
+	// BW1W120 006d71d0 BW1M119 01134e30
+	void RecreateFences();
+	// BW1W120 006d7330 BW1M119 01134cc0
+	void RecreateHanoiBlock(HanoiBlock*& block);
 	// BW1W120 006dc560 BW1M119 0112b390
 	void ProcessImmersion();
 	// BW1W120 006dc740 BW1M119 0112afc0
