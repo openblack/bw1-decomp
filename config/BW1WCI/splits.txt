@@ -4791,12 +4791,13 @@ Lionhead/LH3DLib/development/LH3DMenu.cpp:
 Lionhead/LH3DLib/development/LH3DVideo.cpp:
 	.text       start:0x00860030 end:0x008603C0
 	.CRT$XCU    start:0x00A37610 end:0x00A37614 align:4
-	.bss        start:0x00F7AE60 end:0x00F7AEBB
+	.bss        start:0x00F7AE60 end:0x00F7AEB8
 
 Lionhead/LH3DLib/development/LH3DWay.cpp:
 	.text       start:0x008603C0 end:0x00861BA0
 	.rdata      start:0x00A13ED0 end:0x00A13ED4
 	.CRT$XCU    start:0x00A37614 end:0x00A37618 align:4
+	.bss        start:0x00F7AEB8 end:0x00F7AEC0
 
 Lionhead/LH3DLib/development/Font.cpp:
 	.text       start:0x00861BA0 end:0x008621E0
