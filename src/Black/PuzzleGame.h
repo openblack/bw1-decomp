@@ -47,6 +47,15 @@
 #define PUZZLE_IMMERSION2_ITEM_COUNT    8
 #define PUZZLE_WAY_GOOD                 1
 #define PUZZLE_WAY_EVIL                 2
+#define PUZZLE_SMALL_GRID_SIZE          7
+#define PUZZLE_TREE_SHUFFLE_COUNT       7
+#define PUZZLE_LION_SHEEP_SCALE_DIVISOR 5
+#define PUZZLE_LION_SHEEP_AGE           20
+#define PUZZLE_TREE_ANIMAL_AGE          20
+#define PUZZLE_TREE_FLOCK_DOMAIN_RADIUS 25
+#define PUZZLE_TREE_FLOCK_DISTANCE      24
+#define PUZZLE_LARGE_GRID_SIZE          8
+#define PUZZLE_IMMERSION_TEXTURE_COUNT  0x12
 #define CHESS_BOARD_SIZE                8
 #define CHESS_PION_START_ROW            1
 #define CHESS_PIECE_SCALE               2.0f
@@ -123,6 +132,8 @@ public:
 	static LH3DMapCoords AppliedMapPos;
 	// BW1W120 00d4ef14
 	static int field_0xd4ef14;
+	// BW1W120 00c09860
+	static float TotemScale;
 	// BW1W120 006d6680 BW1M119 011366f0
 	static PuzzleGame* Create(const MapCoords& coords, SCRIPT_PUZZLE_GAME_TYPE type, uint16_t y_angle, float scale);
 
@@ -217,18 +228,38 @@ public:
 	void ResetToStartConfig();
 	// BW1W120 006d9290 BW1M119 01131640
 	MapCoords GetPosForObject(int x, int y);
+	// BW1W120 006d92f0 BW1M119 01131530
+	void TogglePt(int x, int z);
+	// BW1W120 006d9360 BW1M119 inlined
+	int GetTreeInfoForState(int state);
+	// BW1W120 006d93a0 BW1M119 inlined
+	float GetTreeTargetScaleForState(int state);
+	// BW1W120 006d93e0 BW1M119 01131350
+	Tree* CreateTreeForPos(int x, int z);
+	// BW1W120 006d9450 BW1M119 01131290
+	void ChangePt(int x, int z);
 	// BW1W120 006d94a0 BW1M119 01130f60
 	void InitTrees();
 	// BW1W120 006da350 BW1M119 0112f920
 	void InitTotem();
 	// BW1W120 006dad50 BW1M119 0112e210
 	void InitTheseus();
+	// BW1W120 006db020 BW1M119 0112e0a0
+	MobileStatic* CreateFenceForPos(int x, int z, bool32_t vertical);
 	// BW1W120 006db520 BW1M119 inlined
 	int GetGridSize();
 	// BW1W120 006db570 BW1M119 0112d400
 	void InitHanoi();
 	// BW1W120 006dba80 BW1M119 0112cc70
 	void InitLionSheep();
+	// BW1W120 006dbba0 BW1M119 0112cbf0
+	MapCoords GetLionArmyPosition(int index);
+	// BW1W120 006dbbd0 BW1M119 0112cb00
+	MapCoords GetSheepArmyPosition(int index);
+	// BW1W120 006dbc10 BW1M119 0112c970
+	void CreateSheep(int index);
+	// BW1W120 006dbcf0 BW1M119 0112c7e0
+	void CreateLion(int index);
 	// BW1W120 006dbdd0 BW1M119 0112c6d0
 	void InitImmersionOther();
 	// BW1W120 006dc270 BW1M119 0112bd90
@@ -238,6 +269,9 @@ public:
 	// BW1W120 006dcfd0 BW1M119 01128e80
 	void CreatePion(char team, long x, long z, char type);
 };
+
+// BW1W120 006d7400 BW1M119 01134b90
+void RecreateTotem(PuzzleTotem*& totem);
 
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 static_assert(sizeof(PuzzleGame) == 0x588, "Data type is of wrong size");
@@ -836,7 +870,7 @@ public:
 class PuzzleMobileObject : public MobileObject
 {
 public:
-	uint8_t field_0x68[0x4];
+	int32_t ImmersionTexture;
 
 	// Override methods
 
