@@ -37,14 +37,8 @@ static int CountBits(int value);
 // BW1W120 inlined BW1M119 inlined
 static inline bool CanStackOn(HanoiBlock* block, HanoiBlock* base);
 
-float                 PuzzleGame::TotemScale = 1.0f;
-LH3DMapCoords         PuzzleGame::AppliedMapPos;
-LHLinkedList<Living*> Chess::Pions[2];
-Living*               Chess::SelectedPion = NULL;
-PuzzleGame*           Chess::Game = NULL;
-GParticleContainer*   Chess::SelectedVisual = NULL;
-bool32_t              Chess::Active = false;
-int                   PuzzleGame::field_0xd4ef14 = 0;
+float         PuzzleGame::TotemScale = 1.0f;
+LH3DMapCoords PuzzleGame::AppliedMapPos;
 
 PuzzleGame::PuzzleGame(const MapCoords& coords, SCRIPT_PUZZLE_GAME_TYPE type, uint16_t y_angle, float scale)
 	: GameThingWithPos(coords)
@@ -2579,6 +2573,13 @@ bool32_t PuzzlePig::MoveAllowedForChessGame(long x, long z)
 	return false;
 }
 
+LHLinkedList<Living*> Chess::Pions[2];
+Living*               Chess::SelectedPion = NULL;
+PuzzleGame*           Chess::Game = NULL;
+GParticleContainer*   Chess::SelectedVisual = NULL;
+bool32_t              Chess::Active = false;
+int                   PuzzleGame::field_0xd4ef14 = 0;
+
 Chess::Chess() {}
 
 Living* Chess::GetPionAtPosition(long x, long z)
@@ -3335,8 +3336,8 @@ bool32_t HanoiBlock::InterfaceSetInMagicHand(GInterfaceStatus* status)
 	BlockBelow = NULL;
 	if (GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_PART1)
 	{
-		GScript::SaySoundEffect(GRand::LocalRand(HANOI_PICK_UP_SAY_COUNT) + HELP_TEXT_BEACH_PUZZLE_09, false, false,
-		                        NULL);
+		uint32_t sample = GRand::LocalRand(HANOI_PICK_UP_SAY_COUNT) + HELP_TEXT_BEACH_PUZZLE_09;
+		GScript::SaySoundEffect(sample, false, false, NULL);
 	}
 	return true;
 }
