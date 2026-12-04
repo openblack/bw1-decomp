@@ -399,6 +399,11 @@ public:
 	// BW1W120 006de3b0 BW1M119 null
 	virtual CHESS_PIECE_TYPE GetPieceType() { return CHESS_PIECE_TYPE_KING; }
 
+	// Non-virtual methods
+
+	// BW1W120 006de4d0 BW1M119 null
+	MESH_LIST GetMesh();
+
 	// BW1W120 inlined BW1M119 null
 	ChessKing(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
 	          bool32_t under_construction)
@@ -414,6 +419,11 @@ public:
 
 	// BW1W120 006de2f0 BW1M119 null
 	virtual CHESS_PIECE_TYPE GetPieceType() { return CHESS_PIECE_TYPE_KNIGHT; }
+
+	// Non-virtual methods
+
+	// BW1W120 006de4a0 BW1M119 null
+	MESH_LIST GetMesh();
 
 	// BW1W120 inlined BW1M119 null
 	ChessKnight(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
@@ -431,6 +441,11 @@ public:
 	// BW1W120 006de330 BW1M119 null
 	virtual CHESS_PIECE_TYPE GetPieceType() { return CHESS_PIECE_TYPE_MAD; }
 
+	// Non-virtual methods
+
+	// BW1W120 006de4b0 BW1M119 null
+	MESH_LIST GetMesh();
+
 	// BW1W120 inlined BW1M119 null
 	ChessMad(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
 	         bool32_t under_construction)
@@ -446,6 +461,11 @@ public:
 
 	// BW1W120 006de270 BW1M119 null
 	virtual CHESS_PIECE_TYPE GetPieceType() { return CHESS_PIECE_TYPE_PION; }
+
+	// Non-virtual methods
+
+	// BW1W120 006de480 BW1M119 null
+	MESH_LIST GetMesh();
 
 	// BW1W120 inlined BW1M119 null
 	ChessPion(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
@@ -463,6 +483,11 @@ public:
 	// BW1W120 006de370 BW1M119 null
 	virtual CHESS_PIECE_TYPE GetPieceType() { return CHESS_PIECE_TYPE_QUEEN; }
 
+	// Non-virtual methods
+
+	// BW1W120 006de4c0 BW1M119 null
+	MESH_LIST GetMesh();
+
 	// BW1W120 inlined BW1M119 null
 	ChessQueen(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
 	           bool32_t under_construction)
@@ -478,6 +503,11 @@ public:
 
 	// BW1W120 006de2b0 BW1M119 null
 	virtual CHESS_PIECE_TYPE GetPieceType() { return CHESS_PIECE_TYPE_TOWER; }
+
+	// Non-virtual methods
+
+	// BW1W120 006de490 BW1M119 null
+	MESH_LIST GetMesh();
 
 	// BW1W120 inlined BW1M119 null
 	ChessTower(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
