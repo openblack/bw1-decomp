@@ -16,6 +16,8 @@ block_relocations:
 # not addresses.
   - source: 0x00456343
   - source: 0x0045634B
+# MakeShape::NonCentredHorizontalLine's 0xe00000 loop bound is an immediate, not an address inside LH3DZSorter.
+  - source: 0x004ED56D
 # Bubble::UpdateAndDraw's 0x7f7f7f colour mask is an immediate, not a pointer into Swallow's vftable.
   - source: 0x00544025
 # MapCoords::GetNearestTown's starting distance 10000000 is an immediate, not a pointer.
@@ -483,6 +485,52 @@ add_relocations:
     type: x86_abs32
     target: '?Table@CreatureReceiveSpellEntry@@2PAU1@A'
     addend: 0x6E0
+# GData::InitialiseShapes tests for MakeShape::LoadShape (folded into Animal::SetStateSpeed) and compares against
+# DanceShapeInfos' function pointer field one past the end.
+  - source: 0x004ED28F
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x004ED2B1
+    type: x86_abs32
+    target: '?DanceShapeInfos@@3QBUDanceShapeInfo@@B'
+    addend: 0x17F8
+# MakeShape loops address DanceShapePoints through a pointer biased by the first point's z field.
+  - source: 0x004ED607
+    type: x86_abs32
+    target: '?DanceShapePoints@@3PAY0BAA@VJustXZ@@A'
+    addend: 0x4
+  - source: 0x004ED657
+    type: x86_abs32
+    target: '?DanceShapePoints@@3PAY0BAA@VJustXZ@@A'
+    addend: 0x404
+  - source: 0x004ED736
+    type: x86_abs32
+    target: '?DanceShapePoints@@3PAY0BAA@VJustXZ@@A'
+    addend: 0x4
+  - source: 0x004ED779
+    type: x86_abs32
+    target: '?DanceShapePoints@@3PAY0BAA@VJustXZ@@A'
+    addend: 0x2AC
+  - source: 0x004ED7C3
+    type: x86_abs32
+    target: '?DanceShapePoints@@3PAY0BAA@VJustXZ@@A'
+    addend: 0x554
+  - source: 0x004ED824
+    type: x86_abs32
+    target: '?DanceShapePoints@@3PAY0BAA@VJustXZ@@A'
+    addend: 0x4
+  - source: 0x004ED876
+    type: x86_abs32
+    target: '?DanceShapePoints@@3PAY0BAA@VJustXZ@@A'
+    addend: 0x154
+  - source: 0x004ED8EF
+    type: x86_abs32
+    target: '?DanceShapePoints@@3PAY0BAA@VJustXZ@@A'
+    addend: 0x2AC
+  - source: 0x004ED939
+    type: x86_abs32
+    target: '?DanceShapePoints@@3PAY0BAA@VJustXZ@@A'
+    addend: 0x554
 # GData::GData stops its loops at the ends of GRankInfo::Infos and GSquadInfo::Infos, and GGame::SetupDataTables at the
 # end of GObjectInfo::Definitions.
   - source: 0x004EDD0E
@@ -2708,6 +2756,106 @@ add_relocations:
   - source: 0x0080615C
     type: x86_abs32
     target: '?IsLinkedToThisBuildingSite@BuildingSite@@UAEHPAVPot@@@Z'
+# DanceShapeInfos' loaded shapes point at MakeShape::LoadShape, folded into Animal::SetStateSpeed.
+  - source: 0x008137E4
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00813868
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x008138EC
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00813970
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x008139F4
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00813A78
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00813AFC
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00813B80
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00813C04
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00813C88
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00813D0C
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00813D90
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00813E14
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00813E98
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00813F1C
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00813FA0
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00814024
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x008140A8
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x0081412C
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x008141B0
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00814234
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x008142B8
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x0081433C
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x008143C0
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00814444
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x008144C8
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x0081454C
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x008145D0
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00814654
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x008146D8
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x0081475C
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x008147E0
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00814864
+    type: x86_abs32
+    target: '?LoadShape@MakeShape@@SAXK@Z'
 # Preserve the typed vtable targets where DTK picks a folded alias or leaves a raw pointer.
   - source: 0x008D3B18
     type: x86_abs32

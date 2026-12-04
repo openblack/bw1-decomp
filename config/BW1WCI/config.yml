@@ -60,6 +60,8 @@ block_relocations:
   - source: 0x00474E4B
 # CreditTextItem::Draw's 0xffffff colour mask reads as an address inside NewCols.
   - source: 0x0051DFC6
+# MakeShape::NonCentredHorizontalLine's 0xe00000 loop bound is an immediate, not an address inside LandAvoid.
+  - source: 0x00522CCD
 # SetupOnlineLandscapes::ControlCallback's map-list colour 0xff0000 reads as an address inside NewCols.
   - source: 0x0055DAA7
 # GatheringInterface: player colour 0xafefff and special user IDs 9999998..10000015 are immediates.
@@ -719,6 +721,48 @@ add_relocations:
     type: x86_abs32
     target: '?Table@CreatureReceiveSpellEntry@@2PAU1@A'
     addend: 0x7B0
+# GData::InitialiseShapes compares against DanceShapeInfos' function pointer field one past the end.
+  - source: 0x005228E1
+    type: x86_abs32
+    target: '?DanceShapeInfos@@3QBUDanceShapeInfo@@B'
+    addend: 0x17F8
+# MakeShape loops address DanceShapePoints through a pointer biased by the first point's z field.
+  - source: 0x00522DD7
+    type: x86_abs32
+    target: '?DanceShapePoints@@3PAY0BAA@VJustXZ@@A'
+    addend: 0x4
+  - source: 0x00522E27
+    type: x86_abs32
+    target: '?DanceShapePoints@@3PAY0BAA@VJustXZ@@A'
+    addend: 0x404
+  - source: 0x00522F06
+    type: x86_abs32
+    target: '?DanceShapePoints@@3PAY0BAA@VJustXZ@@A'
+    addend: 0x4
+  - source: 0x00522F49
+    type: x86_abs32
+    target: '?DanceShapePoints@@3PAY0BAA@VJustXZ@@A'
+    addend: 0x2AC
+  - source: 0x00522F93
+    type: x86_abs32
+    target: '?DanceShapePoints@@3PAY0BAA@VJustXZ@@A'
+    addend: 0x554
+  - source: 0x00522FF4
+    type: x86_abs32
+    target: '?DanceShapePoints@@3PAY0BAA@VJustXZ@@A'
+    addend: 0x4
+  - source: 0x00523046
+    type: x86_abs32
+    target: '?DanceShapePoints@@3PAY0BAA@VJustXZ@@A'
+    addend: 0x154
+  - source: 0x005230BF
+    type: x86_abs32
+    target: '?DanceShapePoints@@3PAY0BAA@VJustXZ@@A'
+    addend: 0x2AC
+  - source: 0x00523109
+    type: x86_abs32
+    target: '?DanceShapePoints@@3PAY0BAA@VJustXZ@@A'
+    addend: 0x554
   - source: 0x005234EE
     type: x86_abs32
     target: '?Infos@GRankInfo@@2PAV1@A'

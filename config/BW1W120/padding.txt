@@ -406,6 +406,7 @@
 0x0050AA4B call_rel32 0x00401879  # Creche
 0x0050AB3A call_indirect 0x008A9570  # Creche: __imp__db_free_data__YAXPAPAD_Z@4
 0x0050ABFB call_rel32 0x00401879  # CreditText
+0x0050F99B call_rel32 0x00401879  # DanceShape
 0x005104FB call_rel32 0x00401879  # Data
 0x0051060A call_indirect 0x008A9970  # Data: __imp__GetOpenFileNameA@4
 0x0051076B call_rel32 0x00401879  # Data
