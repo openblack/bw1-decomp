@@ -683,7 +683,7 @@ public:
 	// BW1W120 00417500 BW1M119 0112aa00
 	virtual void SetBoxZForChessGame(long z) {}
 	// BW1W120 00417510 BW1M119 0112ab00
-	virtual bool GetTeamForChessGame() { return false; }
+	virtual char GetTeamForChessGame() { return false; }
 	// BW1W120 00473ee0 BW1M119 01150430
 	virtual bool32_t IsPosValidForTurnAngle(const MapCoords& pos) { return true; }
 
