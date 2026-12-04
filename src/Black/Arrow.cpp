@@ -2,7 +2,7 @@
 #include "MobileObject.h"
 #include "ArrowInfo.h"
 
-#include <LHPoint.h> /* For struct LHPoint */
+#include <Lionhead/LH3DLib/development/LHPoint.h> /* For struct LHPoint */
 #include "GameThingWithPos.h"
 #include "Landscape.h"
 #include "MapCoords.h"

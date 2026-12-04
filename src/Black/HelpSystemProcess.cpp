@@ -1,6 +1,6 @@
 #include "HelpSystem.h"
 
-#include <LHPoint.h>
+#include <Lionhead/LH3DLib/development/LHPoint.h>
 
 #include "Camera.h"
 #include "Game.h"

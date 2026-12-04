@@ -6,7 +6,7 @@
 #include <string.h> /* For strcpy */
 
 #include <Lionhead/LH3DLib/development/LH3DColor.h> /* For struct LH3DColor */
-#include <LHPoint.h>                                /* For struct LHPoint */
+#include <Lionhead/LH3DLib/development/LHPoint.h>   /* For struct LHPoint */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>            /* For NEW */
 
 #include "CameraHelpTypes.h" /* For enum CH_ANIMTYPE, enum CH_CLICKTYPE, enum CH_MOUSETYPE, enum KEYALIGN */

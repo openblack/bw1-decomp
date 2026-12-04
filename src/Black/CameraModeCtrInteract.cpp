@@ -8,8 +8,8 @@
 #include "ColourConstants.h" /* For White */
 #endif
 
-#include <LHMatrix.h> /* For struct LHMatrix */
-#include <LHPoint.h>  /* For struct LHPoint */
+#include <Lionhead/LH3DLib/development/LHMatrix.h> /* For struct LHMatrix */
+#include <Lionhead/LH3DLib/development/LHPoint.h>  /* For struct LHPoint */
 
 #include "Camera.h"
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)

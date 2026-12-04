@@ -6,7 +6,7 @@
 
 #include <re_common.h> /* For bool32_t */
 
-#include <LHPoint.h> /* For struct LHPoint */
+#include <Lionhead/LH3DLib/development/LHPoint.h> /* For struct LHPoint */
 
 #include "CameraMode.h" /* For class CameraMode */
 

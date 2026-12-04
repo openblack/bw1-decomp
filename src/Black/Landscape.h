@@ -9,7 +9,7 @@
 
 #include <Lionhead/LH3DLib/development/LH3DIsland.h>    /* For LH3DIsland */
 #include <Lionhead/LH3DLib/development/LH3DMapCoords.h> /* For struct LH3DMapCoords */
-#include <LHPoint.h>                                    /* For struct LHPoint */
+#include <Lionhead/LH3DLib/development/LHPoint.h>       /* For struct LHPoint */
 
 #define GLANDSCAPE_MAX_DRAW_OBJECTS 3000
 
