@@ -30,36 +30,49 @@
 #include "PileFood.h"         /* For struct PileFood */
 #include "Totem.h"            /* For struct Totem */
 
-#define HANOI_STABLE_TICKS              5
-#define HANOI_PICK_UP_SAY_COUNT         8
-#define PUZZLE_TOTEM_DEFAULT_MAX_HEIGHT 100
-#define PUZZLE_TOTEM_GOAL_HEIGHT        4
-#define PUZZLE_TOTEM_HEIGHT_BLEND_TICKS 5
-#define PUZZLE_TOTEM_COUNT              6
-#define PUZZLE_HANOI_PEG_COUNT          3
-#define PUZZLE_HANOI_BLOCK_COUNT        4
-#define PUZZLE_TREE_GRID_SIZE           3
-#define PUZZLE_FENCE_GRID_SIZE          9
-#define PUZZLE_LION_SHEEP_ARMY_SIZE     8
-#define PUZZLE_TILT_TOTEM_COUNT         5
-#define PUZZLE_IMMERSION_SLOT_COUNT     0x12
-#define PUZZLE_IMMERSION2_SLOT_COUNT    0x14
-#define PUZZLE_IMMERSION2_ITEM_COUNT    8
-#define PUZZLE_WAY_GOOD                 1
-#define PUZZLE_WAY_EVIL                 2
-#define PUZZLE_SMALL_GRID_SIZE          7
-#define PUZZLE_TREE_SHUFFLE_COUNT       7
-#define PUZZLE_LION_SHEEP_SCALE_DIVISOR 5
-#define PUZZLE_LION_SHEEP_AGE           20
-#define PUZZLE_TREE_ANIMAL_AGE          20
-#define PUZZLE_TREE_FLOCK_DOMAIN_RADIUS 25
-#define PUZZLE_TREE_FLOCK_DISTANCE      24
-#define PUZZLE_LARGE_GRID_SIZE          8
-#define PUZZLE_IMMERSION_TEXTURE_COUNT  0x12
-#define CHESS_BOARD_SIZE                8
-#define CHESS_PION_START_ROW            1
-#define CHESS_PIECE_SCALE               2.0f
-#define CHESS_PIECE_AGE                 20
+#define HANOI_STABLE_TICKS                5
+#define HANOI_PICK_UP_SAY_COUNT           8
+#define PUZZLE_TOTEM_DEFAULT_MAX_HEIGHT   100
+#define PUZZLE_TOTEM_GOAL_HEIGHT          4
+#define PUZZLE_TOTEM_HEIGHT_BLEND_TICKS   5
+#define PUZZLE_TOTEM_COUNT                6
+#define PUZZLE_HANOI_PEG_COUNT            3
+#define PUZZLE_HANOI_BLOCK_COUNT          4
+#define PUZZLE_TREE_GRID_SIZE             3
+#define PUZZLE_FENCE_GRID_SIZE            9
+#define PUZZLE_LION_SHEEP_ARMY_SIZE       8
+#define PUZZLE_TILT_TOTEM_COUNT           5
+#define PUZZLE_IMMERSION_SLOT_COUNT       0x12
+#define PUZZLE_IMMERSION2_SLOT_COUNT      0x14
+#define PUZZLE_IMMERSION2_ITEM_COUNT      8
+#define PUZZLE_WAY_GOOD                   1
+#define PUZZLE_WAY_EVIL                   2
+#define PUZZLE_SMALL_GRID_SIZE            7
+#define PUZZLE_TREE_SHUFFLE_COUNT         7
+#define PUZZLE_LION_SHEEP_SCALE_DIVISOR   5
+#define PUZZLE_LION_SHEEP_AGE             20
+#define PUZZLE_THESEUS_AGE                20
+#define PUZZLE_GRAIN_RESOURCE             10
+#define PUZZLE_GRAIN_ROW_SIZE             4
+#define PUZZLE_IMMERSION_SEED_MULTIPLIER  795587
+#define PUZZLE_IMMERSION_RAND_RANGE       65535
+#define PUZZLE_IMMERSION_ANGLE_RANGE      205884
+#define PUZZLE_IMMERSION_WINNING_MUSHROOM 8
+#define PUZZLE_IMMERSION2_ALTAR_X         3
+#define PUZZLE_IMMERSION2_ALTAR_Y         -2
+#define PUZZLE_THESEUS_SPOT_DURATION      10
+#define PUZZLE_MAZE_FENCE_HORIZONTAL      '\xAF'
+#define PUZZLE_MAZE_FENCE_VERTICAL        '|'
+#define PUZZLE_MAZE_FENCE_BOTH            '\xAC'
+#define PUZZLE_TREE_ANIMAL_AGE            20
+#define PUZZLE_TREE_FLOCK_DOMAIN_RADIUS   25
+#define PUZZLE_TREE_FLOCK_DISTANCE        24
+#define PUZZLE_LARGE_GRID_SIZE            8
+#define PUZZLE_IMMERSION_TEXTURE_COUNT    0x12
+#define CHESS_BOARD_SIZE                  8
+#define CHESS_PION_START_ROW              1
+#define CHESS_PIECE_SCALE                 2.0f
+#define CHESS_PIECE_AGE                   20
 
 enum CHESS_PIECE_TYPE
 {
@@ -99,6 +112,9 @@ class PuzzleGame;
 class PuzzleLion;
 class PuzzleSheep;
 class PuzzleTotem;
+class PuzzleMobileObject;
+class PuzzleGrain;
+class PuzzleVillager;
 struct RPHolder;
 class Tree;
 
@@ -170,8 +186,8 @@ public:
 	int32_t                   TiltCellX;
 	int32_t                   TiltCellY;
 	Living*                   Walker;
-	GameThingWithPos*         TiltGoal;
-	GameThingWithPos*         Goal;
+	PuzzleSheep*              TiltGoal;
+	PuzzleVillager*           Goal;
 	FishRush*                 FishRush1;
 	FishRush*                 FishRush2;
 	FishRush::Challenge*      FishChallenge;
@@ -181,8 +197,8 @@ public:
 	int32_t                   LionArmyPosition[PUZZLE_LION_SHEEP_ARMY_SIZE];
 	int32_t                   SheepArmyPosition[PUZZLE_LION_SHEEP_ARMY_SIZE];
 	int32_t                   Way;
-	PileFood*                 Immersion2Slots[PUZZLE_IMMERSION2_SLOT_COUNT];
-	uint32_t                  ImmersionSlots[PUZZLE_IMMERSION_SLOT_COUNT];
+	PuzzleGrain*              Immersion2Slots[PUZZLE_IMMERSION2_SLOT_COUNT];
+	PuzzleMobileObject*       ImmersionSlots[PUZZLE_IMMERSION_SLOT_COUNT];
 	int32_t                   Immersion2Values[PUZZLE_IMMERSION2_SLOT_COUNT];
 	SCRIPT_PUZZLE_GAME_STATUS ImmersionStatus;
 	uint32_t                  field_0x580;
@@ -242,6 +258,22 @@ public:
 	void InitTrees();
 	// BW1W120 006da350 BW1M119 0112f920
 	void InitTotem();
+	// BW1W120 006da520 BW1M119 inlined
+	const int (*GetTotemLinkTable())[PUZZLE_TOTEM_COUNT];
+	// BW1W120 006dab00 BW1M119 inlined
+	const char (*GetMaze())[PUZZLE_FENCE_GRID_SIZE];
+	// BW1W120 006dab60 BW1M119 inlined
+	int GetStartCellX();
+	// BW1W120 006daba0 BW1M119 inlined
+	int GetStartCellY();
+	// BW1W120 006dabe0 BW1M119 inlined
+	int GetStartTiltCellX();
+	// BW1W120 006dac20 BW1M119 inlined
+	int GetStartTiltCellY();
+	// BW1W120 006dac60 BW1M119 inlined
+	bool32_t IsBlockInDirection(int x, int z, int direction);
+	// BW1W120 006dacd0 BW1M119 0112e960
+	bool32_t IsBlockInDirectionSimple(int x, int z, int direction);
 	// BW1W120 006dad50 BW1M119 0112e210
 	void InitTheseus();
 	// BW1W120 006db020 BW1M119 0112e0a0
@@ -262,8 +294,22 @@ public:
 	void CreateLion(int index);
 	// BW1W120 006dbdd0 BW1M119 0112c6d0
 	void InitImmersionOther();
+	// BW1W120 006dc030 BW1M119 0112c2d0
+	MapCoords GetGrainPos(int index);
+	// BW1W120 006dc140 BW1M119 0112bf70
+	void CreateGrainForPos(int index);
+	// BW1W120 006dc220 BW1M119 0112be90
+	void CreateAltar();
 	// BW1W120 006dc270 BW1M119 0112bd90
 	void InitImmersion();
+	// BW1W120 006dc2d0 BW1M119 0112bad0
+	void CreateImmersionMushroomRing(int index);
+	// BW1W120 006dc420 BW1M119 0112b7e0
+	MapCoords GetImmersionMushroomPos(int index);
+	// BW1W120 006dc560 BW1M119 0112b390
+	void ProcessImmersion();
+	// BW1W120 006dc740 BW1M119 0112afc0
+	void ProcessImmersion2();
 	// BW1W120 006dd7d0 BW1M119 01128ba0
 	void InitChess();
 	// BW1W120 006dcfd0 BW1M119 01128e80
@@ -718,7 +764,7 @@ public:
 class PuzzleGrain : public PileFood
 {
 public:
-	uint8_t field_0xbc[0x4];
+	int32_t Value;
 
 	// Override methods
 
@@ -781,6 +827,14 @@ public:
 
 	// BW1W120 inlined BW1M119 inlined
 	PuzzleGrain() { ResourceType = RESOURCE_TYPE_NONE; }
+	// BW1W120 006dbfe0 BW1M119 inlined
+	PuzzleGrain(const MapCoords& coords, const GPotInfo* info, uint32_t resource, MultiMapFixed* parent, Town* town,
+	            bool32_t create_reaction, float y_angle, float scale);
+
+	// Non-virtual methods
+
+	// BW1W120 006dc0f0 BW1M119 0112c150
+	bool32_t IsCompatibleWith(int value);
 };
 
 class PuzzleHorse : public PieceHorse
@@ -889,6 +943,14 @@ public:
 
 	// BW1W120 00561aa0 BW1M119 inlined
 	PuzzleMobileObject() { SetIndestructable(true); }
+	// BW1W120 inlined BW1M119 inlined
+	PuzzleMobileObject(const MapCoords& coords, const GMobileObjectInfo* info, Object* parent, float y_angle,
+	                   float scale)
+		: MobileObject(coords, info, parent, y_angle, scale)
+	{
+		SetIndestructable(true);
+		SetCannotBePhysics(false);
+	}
 };
 
 class PuzzlePig : public PiecePig
@@ -1139,6 +1201,12 @@ public:
 
 	// BW1W120 inlined BW1M119 inlined
 	PuzzleVillager() { Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP; }
+	// BW1W120 inlined BW1M119 inlined
+	PuzzleVillager(const MapCoords& coords, const GAnimalInfo* info, unsigned long age)
+		: PieceVillager(coords, info, age)
+	{
+		Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
+	}
 };
 
 #endif /* BW1_DECOMP_PUZZLE_GAME_INCLUDED_H */
