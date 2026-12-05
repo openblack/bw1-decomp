@@ -27,16 +27,14 @@ public:
 
 	// Override methods
 
-	// BW1W120 006d0ad0 BW1M119 01426c60
-	virtual ~DefensiveShield();
+	// BW1W120 006d0ab0 BW1M119 01426be0
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_UNUSED_000; }
 	// BW1W120 006d0ac0 BW1M119 01426c20
-	virtual char* GetDebugText();
+	virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
 	// BW1W120 00699ca0 BW1M119 01420a90
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 006d0680 BW1M119 01487ae0
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 006d0ab0 BW1M119 01426be0
-	virtual uint32_t GetSaveType();
 
 	// BW1W120 purecall BW1M119 purecall
 	virtual void FindIntersect(const LHPoint& from, const LHPoint& to, float radius, LHPoint* intersect) = 0;
@@ -57,6 +55,11 @@ static_assert(sizeof(DefensiveShield) == 0x20, "Data type is of wrong size");
 class TDefensiveShields
 {
 public:
+	struct TStaticData;
+
+	// BW1W120 00d4ee48
+	static TStaticData StaticData;
+
 	// BW1W120 006d0b20 BW1M119 0148e3a0
 	static DefensiveSphere* AddDefensiveSphere(PSysManager* manager, const LHPoint& pos, float radius);
 	// BW1W120 006d0b70 BW1M119 0148e330

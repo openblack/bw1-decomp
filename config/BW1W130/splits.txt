@@ -2561,15 +2561,16 @@ Black/PSysShield.cpp:
 	.rdata      start:0x00968048 end:0x00968158
 	.rdata$r    start:0x00A385C0 end:0x00A38614
 	.CRT$XCU    start:0x00A47540 end:0x00A47550 align:4
-	.data       start:0x00C8A340 end:0x00C8A404
-	.bss        start:0x00DCFFF0 end:0x00DD0028
+	.data       start:0x00C8A340 end:0x00C8A388
+	.bss        start:0x00DCFFF0 end:0x00DD0014
 
 Black/PSysSound.cpp:
 	.text       start:0x006D55A0 end:0x006D5EC0
 	.rdata      start:0x00968158 end:0x00968374
 	.rdata$r    start:0x00A38618 end:0x00A386C4
 	.CRT$XCU    start:0x00A47550 end:0x00A47560 align:4
-	.bss        start:0x00DD0028 end:0x00DD0054
+	.data       start:0x00C8A388 end:0x00C8A404
+	.bss        start:0x00DD0014 end:0x00DD0054
 
 Black/PSysTornado.cpp:
 	.text       start:0x006D5EC0 end:0x006DAA40
