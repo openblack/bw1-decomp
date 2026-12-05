@@ -210,7 +210,7 @@ void TownArtifact::CalculateDanceEffect()
 		float effect = town->GetModifierForArtifacts();
 		effect *= Artifact->info->ArtifactMultiplier;
 		effect *= dancerFactor * timeFactor;
-		AddToValue(effect * GLandBalance::Values[GLandBalance::LAND_BALANCE_6]);
+		AddToValue(effect * GLandBalance::Values.Value[GLandBalance::LAND_BALANCE_ARTIFACT_SPEED]);
 	}
 }
 

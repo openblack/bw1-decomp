@@ -522,7 +522,8 @@ void WorshipSite::ProcessChantsAvailable()
 	float worshippers = (float)GetNumberVillagersWorshipping();
 	if (GGame::g_game->data.GameTurn % WORSHIP_SITE_ARTIFACT_POWERUP_INTERVAL == 0)
 	{
-		float powerup = GLandBalance::GetValue(GLandBalance::LAND_BALANCE_6) * GetInfo()->ArtifactPowerupMultiplier;
+		float powerup =
+			GLandBalance::GetValue(GLandBalance::LAND_BALANCE_ARTIFACT_SPEED) * GetInfo()->ArtifactPowerupMultiplier;
 		float population = GetPlayer() != NULL ? (float)GetPlayer()->GetTotalPopulation() : 0.0f;
 		float fraction = 0.0f;
 		if (population > 0.0f)
