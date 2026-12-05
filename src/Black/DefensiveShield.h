@@ -28,7 +28,7 @@ public:
 	// Override methods
 
 	// BW1W120 006d0ab0 BW1M119 01426be0
-	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_UNUSED_000; }
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_NONE; }
 	// BW1W120 006d0ac0 BW1M119 01426c20
 	virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
 	// BW1W120 00699ca0 BW1M119 01420a90

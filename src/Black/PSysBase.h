@@ -27,7 +27,7 @@ public:
 	// BW1W120 006cb040 BW1M119 0148e070
 	virtual bool32_t Save(GameOSFile& file);
 	// BW1W120 004664e0 BW1M119 0111a6c0
-	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_UNUSED_000; }
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_NONE; }
 	// BW1W120 006759c0 BW1M119 010892a0
 	virtual ~PSysBase();
 	// BW1W120 004664f0 BW1M119 0111a700

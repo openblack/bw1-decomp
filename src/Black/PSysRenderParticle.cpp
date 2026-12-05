@@ -57,7 +57,7 @@ DrawOffset::~DrawOffset() {}
 
 uint32_t DrawOffset::GetSaveType()
 {
-	return GAME_THING_TYPE_UNUSED_000;
+	return GAME_THING_TYPE_NONE;
 }
 
 char* DrawOffset::GetDebugText()

@@ -85,7 +85,7 @@ uint32_t MapShield::SaveObject(LHOSFile& param_1, const MapCoords* param_2)
 
 uint32_t MapShield::GetSaveType()
 {
-	return GAME_THING_TYPE_UNUSED_000;
+	return GAME_THING_TYPE_NONE;
 }
 
 float MapShield::GetTopPos()
