@@ -260,7 +260,7 @@ inline void BuildingSite::RemovePotFromStructure(PotStructure* structure) {}
 
 inline uint32_t BuildingSite::GetSaveType()
 {
-	return GAME_THING_TYPE_UNUSED_000;
+	return GAME_THING_TYPE_NONE;
 }
 
 inline void BuildingSite::SetToZero()

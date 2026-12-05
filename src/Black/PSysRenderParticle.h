@@ -36,7 +36,7 @@ public:
 	// BW1W120 006cbad0 BW1M119 0148c8e0
 	virtual bool32_t Save(GameOSFile& file);
 	// BW1W120 0055ef50 BW1M119 0142c870
-	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_UNUSED_000; }
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_NONE; }
 
 	// BW1W120 purecall BW1M119 purecall
 	virtual void DrawAt(const DrawData& data) = 0;

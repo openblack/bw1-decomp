@@ -1382,7 +1382,7 @@ void GameOSFile::LoadInstance(GameThing** out_thing)
 		thing = NEW(1450) UR_LightSheetOnObject::CollectionData(NULL);
 		break;
 	default:
-		if (type == GAME_THING_TYPE_UNUSED_000)
+		if (type == GAME_THING_TYPE_NONE)
 		{
 			OldTypeWarning("Oliver: type not added.");
 		}

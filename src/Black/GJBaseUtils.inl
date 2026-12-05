@@ -275,3 +275,9 @@ template <class T> inline T* GJDoubleLinkList<T>::FindUsingAddress(const T* item
 	}
 	return NULL;
 }
+
+template <class T> inline void GJDoubleLinkList<T>::DeleteFromList(T* item)
+{
+	RemoveFromList(item);
+	delete item;
+}
