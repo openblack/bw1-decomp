@@ -1890,7 +1890,7 @@ config.libs = [
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/SRTextured.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DCitadel.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DEye.cpp", pch=True),
-            LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DVB.cpp", pch=True),
+            LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DVB.cpp", pch=True),
 
             GameSpyObject(Matching, "GameSpy/Peer/peerMain.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/gcdkey/gcdkeyc.c", progress_category="sdk"),
