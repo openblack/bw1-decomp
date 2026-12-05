@@ -308,6 +308,11 @@
 0x004DA6FB call_rel32 0x00401879  # CreatureMentalBeliefs
 0x004DA8AA call_indirect 0x008A9028  # CreatureMentalBeliefs: __imp__DirectDrawEnumerateA@4
 0x004DADBA call_indirect 0x008A9124  # CreatureMentalBeliefs: __imp__ImmGetCandidateListA@4
+0x004DB29B call_rel32 0x00401879  # CreatureMentalDesire
+0x004DBFEB call_rel32 0x00401879  # CreatureMentalDesire
+0x004DC3CB call_rel32 0x00401879  # CreatureMentalDesire
+0x004DC42B call_rel32 0x00401879  # CreatureMentalDesire
+0x004DC7FB call_rel32 0x00401879  # CreatureMentalDesire
 0x004DE8DB call_rel32 0x00401879  # CreatureMentalDesireSourceValues
 0x004DE94A call_indirect 0x008A9328  # CreatureMentalDesireSourceValues: __imp_LHEditBox...
 0x004DE96A call_indirect 0x008A901C  # CreatureMentalDesireSourceValues: __imp__TrackMouseEvent@4

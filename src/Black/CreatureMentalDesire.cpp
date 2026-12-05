@@ -1,10 +1,7 @@
 #include "MapCellConstants.h"
 #include "CreatureAttitudeConstants.h"
-#include "GameTimeConstants.h"
 #include "CreatureDesireTableEntry.h"
 #include "CreatureMentalDesire.h"
-
-#include "ColourConstants.h" /* For White */
 
 #include "Creature.h"
 #include "CreatureActionInfo.h"
@@ -20,6 +17,9 @@
 #include "LeashStatus.h"
 #include "Player.h"
 #include "Rand.h"
+
+#include "GameTimeConstants.h"
+#include "ColourConstants.h" /* For White */
 
 #define MAX_LEVEL_FEEDBACK_RANGE        0.2f
 #define MAX_DESIRE_LEVEL                2.0f
@@ -56,8 +56,13 @@ CreatureDesireTableEntry CreatureDesireTableEntry::Table[NUM_CREATURE_DESIRES] =
 	{NULL, NULL, &GameThingWithPos::CanBePickedUpByCreature, false, C_MOVE_STAND, true, NULL},
 	{NULL, NULL, NULL, true, C_INDIVIDUAL_HOT, true, NULL},
 	{NULL, NULL, NULL, false, C_MOVE_STAND, true, NULL},
+#ifdef VERSION_BW1WCI
+	{NULL, &GameThingWithPos::IsCreatureICanCurrentlyBeFriendlyTo, &GameThingWithPos::CanBeBefriendedByCreature, true,
+     C_INDIVIDUAL_HAPPY, false, NULL},
+#else
 	{NULL, &GameThingWithPos::IsCreature, &GameThingWithPos::CanBeBefriendedByCreature, true, C_INDIVIDUAL_HAPPY, false,
      NULL},
+#endif
 	{&Creature::IsPlayerIgnoringMe, NULL, NULL, true, C_INDIVIDUAL_FRIENDLY_WAVE, true, NULL},
 	{NULL, NULL, NULL, false, C_MOVE_STAND, true, NULL},
 	{&Creature::IsCreatureCold, NULL, NULL, true, C_INDIVIDUAL_COLD, true, NULL},
@@ -104,12 +109,20 @@ void CreatureDesires::Initialise(Creature* creature, const CreatureInfo* info)
 {
 	for (int i = 0; i < NUM_CREATURE_DESIRES; i++)
 	{
-		Activated[i] = creature->IsInGathering() != false;
+		if (creature->IsInGathering() != false)
+		{
+			Activated[i] = true;
+		}
+		else
+		{
+			Activated[i] = false;
+		}
 		SuppressedTurns[i] = 0;
 		Levels[i] = 0.0f;
-		float decayRateMin = CreatureInitialDesireInfo::GetInfo()[i].DecayRateMin;
-		DecayRates[i] =
-			decayRateMin + GAME_FLOAT_RAND(100, CreatureInitialDesireInfo::GetInfo()[i].DecayRateMax - decayRateMin);
+		float       decayRateMin = CreatureInitialDesireInfo::GetInfo()[i].DecayRateMin;
+		const float randomDecay =
+			GAME_FLOAT_RAND(100, CreatureInitialDesireInfo::GetInfo()[i].DecayRateMax - decayRateMin);
+		DecayRates[i] = decayRateMin + randomDecay;
 		IncreaseTime[i] = CreatureDesireForType::GetInitialIncreaseTime()[i].ByCreatureType[info->CreatureType];
 		RandomiseIncreaseTime(i);
 		MaxLevels[i] = CreatureInitialDesireInfo::GetInfo()[i].MaxLevel;
@@ -127,16 +140,15 @@ void CreatureDesires::Initialise(Creature* creature, const CreatureInfo* info)
 	CheatDominantDesire = INVALID_CREATURE_DESIRE;
 }
 
-const float SuppressionSecondsPerDependency = 240.0f;
-
 void CreatureDesires::SuppressDesiresAfterDecidingOnActivity(unsigned long desire)
 {
+	const float suppressionSecondsPerDependency = 240.0f;
 	for (uint32_t i = 0; i < NUM_CREATURE_DESIRES; i++)
 	{
 		float dependency = CreatureDesireDependency::GetInfo()[desire].Dependencies[i];
 		if (dependency < 0.0f)
 		{
-			SuppressDesire(i, (-dependency) * SuppressionSecondsPerDependency);
+			SuppressDesire(i, (-dependency) * suppressionSecondsPerDependency);
 		}
 	}
 }
@@ -397,18 +409,22 @@ void CreatureDesires::ModifyDesireAfterFeedback(const CreatureInfo* info, CREATU
 {
 	if (IsActivated(desire) != false)
 	{
-		float factor =
-			(1.0f / CreatureInitialDesireInfo::GetInfo()[desire].IncreaseTimeFeedbackDivisor - 1.0f) * feedback + 1.0f;
+		const float increaseTimeFeedbackDivisor =
+			CreatureInitialDesireInfo::GetInfo()[desire].IncreaseTimeFeedbackDivisor;
+		float factor = (1.0f / increaseTimeFeedbackDivisor - 1.0f) * feedback + 1.0f;
 		IncreaseTime[desire] = factor * IncreaseTime[desire];
 		CLAMP(IncreaseTime[desire], info->MinDesireIncreaseTime, info->MaxDesireIncreaseTime);
 
 		CreatureDesireSource* desireSource = GetSource(source);
-		desireSource->Threshold +=
-			-(feedback * CreatureSourceBoundsInfo::GetThresholdBounds()[desireSource->Type].FeedbackScale);
+		const float           thresholdFeedbackScale =
+			CreatureSourceBoundsInfo::GetThresholdBounds()[desireSource->Type].FeedbackScale;
+		const float thresholdChange = -thresholdFeedbackScale * feedback;
+		desireSource->Threshold += thresholdChange;
 		CLAMP(desireSource->Threshold, CreatureSourceBoundsInfo::GetThresholdBounds()[desireSource->Type].MinThreshold,
 		      CreatureSourceBoundsInfo::GetThresholdBounds()[desireSource->Type].MaxThreshold);
 
-		MaxLevels[desire] += feedback * info->MaxDesireLevelFeedbackScale;
+		const float maxLevelFeedbackScale = info->MaxDesireLevelFeedbackScale;
+		MaxLevels[desire] += maxLevelFeedbackScale * feedback;
 		float lowest = max(0.0f, CreatureInitialDesireInfo::GetInfo()[desire].MaxLevel - MAX_LEVEL_FEEDBACK_RANGE);
 		float highest =
 			min(MAX_DESIRE_LEVEL, CreatureInitialDesireInfo::GetInfo()[desire].MaxLevel + MAX_LEVEL_FEEDBACK_RANGE);
