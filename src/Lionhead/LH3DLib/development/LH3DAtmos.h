@@ -138,6 +138,8 @@ public:
 
 	// BW1W120 00834f80 BW1M119 010231f0 (LHCombined Release)
 	static WeatherInfo GetWeather(const LHPoint& point, int recalc);
+	// BW1W120 null BW1M119 010d6470 (LHCombined Release)
+	static WeatherInfo GetWeatherXZ(float x, float z, int recalc);
 	// BW1W120 00835180 BW1M119 010126d0 (LHCombined Release)
 	static WeatherInfo GetWeatherSmooth(const LHPoint& point, int recalc);
 	// BW1W120 00834e10 BW1M119 010d6c40 (LHCombined Release)

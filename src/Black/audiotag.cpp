@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-#include <string> /* For the std::ctype<unsigned short>::id guard */
+#include <sstream> /* For the std::ctype<unsigned short>::id guard */
 #endif
 #include <windows.h>
 #include <mmsystem.h>

@@ -2971,7 +2971,7 @@ void __fastcall LH3DIsland::GetNormal(const LH3DMapCoords& coords, LHPoint* norm
 	b.z = z1 - z0;
 	normal->CrossProduct(a, b);
 	normal->Mul(scale);
-	normal->Mul(g_inv_sqr_array[FloatToInt(normal->GetNorm() * (LAND_INV_SQR_ARRAY_SIZE - 1))]);
+	normal->Mul(g_inv_sqr_array[FloatToInt(normal->GetSquareNorm() * (LAND_INV_SQR_ARRAY_SIZE - 1))]);
 	if (normal->y < 0.0f)
 	{
 		normal->x = -normal->x;

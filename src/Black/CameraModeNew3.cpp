@@ -3600,7 +3600,7 @@ void CameraModeNew3::Update()
 			LHPoint local(sin(angle) * ringCos, ringSin, cos(angle) * ringCos);
 			LHPoint world;
 			matrix.SetTranslateOnly(originDest);
-			world = matrix * local;
+			matrix.TransformPoint(world, local);
 			if (GetAltitude(world) > world.y)
 			{
 				if (Global_00c5e168)

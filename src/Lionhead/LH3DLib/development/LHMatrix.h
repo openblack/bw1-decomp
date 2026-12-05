@@ -39,13 +39,6 @@
 	(result).m[11] = (matrix).GetPos().x * (transform).m[2] + (matrix).GetPos().y * (transform).m[5] +                 \
 	                 (matrix).GetPos().z * (transform).m[8] + (transform).m[11]
 
-// The element names are fabricated, after D3DMATRIX (DirectX 7): the Mac build's GetVectorX/Y/Z and GetPos
-// accessors return the rows at 0x0, 0xc, 0x18 and 0x24.
-// The union is inferred from MSVC6 inliner costs, not from symbols: a store to a named float member costs
-// less IL than a store to m[i]. The helpers written against the named members (SetIdentity, SetScale,
-// Translation, PostTranslation, RotateY) give inline sizes that reproduce the target's inlining decisions in
-// every LH3DObject::SetPosition caller (Object::SetXYZAngles, Abode::CallVirtualFunctionsForCreation, ...)
-// and in LH3DObject::SetPosition's own copy, which inlines all of them. See docs/msvc6_inliner.md.
 struct LHMatrix
 {
 	union {
@@ -58,8 +51,6 @@ struct LHMatrix
 		};
 		float m[0xc]; /* 0x0 */
 	};
-
-	// Non-virtual methods
 
 	// Inliner IL size: 93
 	// BW1W120 00403500 BW1M119 01044210
@@ -132,20 +123,20 @@ struct LHMatrix
 	}
 	// Inliner IL size: 150
 	// BW1W120 0086da50 BW1M119 inlined
-	void __fastcall operator+=(const LHMatrix& r)
+	void __fastcall operator+=(const LHMatrix& other)
 	{
-		_11 += r._11;
-		_12 += r._12;
-		_13 += r._13;
-		_21 += r._21;
-		_22 += r._22;
-		_23 += r._23;
-		_31 += r._31;
-		_32 += r._32;
-		_33 += r._33;
-		_41 += r._41;
-		_42 += r._42;
-		_43 += r._43;
+		_11 += other._11;
+		_12 += other._12;
+		_13 += other._13;
+		_21 += other._21;
+		_22 += other._22;
+		_23 += other._23;
+		_31 += other._31;
+		_32 += other._32;
+		_33 += other._33;
+		_41 += other._41;
+		_42 += other._42;
+		_43 += other._43;
 	}
 	// Inliner IL size: 81, plus the nested SetIdentity
 	// BW1W120 inlined BW1M119 inlined
@@ -314,74 +305,72 @@ struct LHMatrix
 		_23 += t;
 	}
 	// BW1W120 00679c30 BW1M119 01055f60
-	void __fastcall SetBlend(const LHMatrix& a, const LHMatrix& b, float t)
+	void __fastcall SetBlend(const LHMatrix& from, const LHMatrix& to, float fraction)
 	{
-		m[0] = (b.m[0] - a.m[0]) * t + a.m[0];
-		m[1] = (b.m[1] - a.m[1]) * t + a.m[1];
-		m[2] = (b.m[2] - a.m[2]) * t + a.m[2];
-		m[3] = (b.m[3] - a.m[3]) * t + a.m[3];
-		m[4] = (b.m[4] - a.m[4]) * t + a.m[4];
-		m[5] = (b.m[5] - a.m[5]) * t + a.m[5];
-		m[6] = (b.m[6] - a.m[6]) * t + a.m[6];
-		m[7] = (b.m[7] - a.m[7]) * t + a.m[7];
-		m[8] = (b.m[8] - a.m[8]) * t + a.m[8];
-		m[9] = (b.m[9] - a.m[9]) * t + a.m[9];
-		m[10] = (b.m[10] - a.m[10]) * t + a.m[10];
-		m[11] = (b.m[11] - a.m[11]) * t + a.m[11];
+		m[0] = (to.m[0] - from.m[0]) * fraction + from.m[0];
+		m[1] = (to.m[1] - from.m[1]) * fraction + from.m[1];
+		m[2] = (to.m[2] - from.m[2]) * fraction + from.m[2];
+		m[3] = (to.m[3] - from.m[3]) * fraction + from.m[3];
+		m[4] = (to.m[4] - from.m[4]) * fraction + from.m[4];
+		m[5] = (to.m[5] - from.m[5]) * fraction + from.m[5];
+		m[6] = (to.m[6] - from.m[6]) * fraction + from.m[6];
+		m[7] = (to.m[7] - from.m[7]) * fraction + from.m[7];
+		m[8] = (to.m[8] - from.m[8]) * fraction + from.m[8];
+		m[9] = (to.m[9] - from.m[9]) * fraction + from.m[9];
+		m[10] = (to.m[10] - from.m[10]) * fraction + from.m[10];
+		m[11] = (to.m[11] - from.m[11]) * fraction + from.m[11];
 	}
 	// BW1W120 007fb290 BW1M119 0102fff0 (LHCombined Release)
-	void __fastcall SetInverse(const LHMatrix& r);
+	void __fastcall SetInverse(const LHMatrix& other);
 	// BW1W120 007fae60 BW1M119 010305a0 (LHCombined Release)
-	void __fastcall PreMultiply(const LHMatrix& m);
+	void __fastcall PreMultiply(const LHMatrix& other);
 	// BW1W120 007fb3f0 BW1M119 010377a0 (LHCombined Release)
 	void SetInverse();
 	// BW1W120 007faff0 BW1M119 01028040 (LHCombined Release)
-	void __fastcall PostMultiply(const LHMatrix& r);
+	void __fastcall PostMultiply(const LHMatrix& other);
 	// BW1W120 005feda0 BW1M119 inlined
-	void __fastcall Set(const LHMatrix& r)
+	void __fastcall Set(const LHMatrix& other)
 	{
-		m[0] = r.m[0];
-		m[1] = r.m[1];
-		m[2] = r.m[2];
-		m[3] = r.m[3];
-		m[4] = r.m[4];
-		m[5] = r.m[5];
-		m[6] = r.m[6];
-		m[7] = r.m[7];
-		m[8] = r.m[8];
-		m[9] = r.m[9];
-		m[10] = r.m[10];
-		m[11] = r.m[11];
+		m[0] = other.m[0];
+		m[1] = other.m[1];
+		m[2] = other.m[2];
+		m[3] = other.m[3];
+		m[4] = other.m[4];
+		m[5] = other.m[5];
+		m[6] = other.m[6];
+		m[7] = other.m[7];
+		m[8] = other.m[8];
+		m[9] = other.m[9];
+		m[10] = other.m[10];
+		m[11] = other.m[11];
 	}
 	// BW1W120 005b5b90 BW1M119 0100c2e0 (LHCombined Release)
-	void __fastcall SetMatrixOnly(const LHMatrix& r)
+	void __fastcall SetMatrixOnly(const LHMatrix& other)
 	{
-		_11 = r._11;
-		_12 = r._12;
-		_13 = r._13;
-		_21 = r._21;
-		_22 = r._22;
-		_23 = r._23;
-		_31 = r._31;
-		_32 = r._32;
-		_33 = r._33;
+		_11 = other._11;
+		_12 = other._12;
+		_13 = other._13;
+		_21 = other._21;
+		_22 = other._22;
+		_23 = other._23;
+		_31 = other._31;
+		_32 = other._32;
+		_33 = other._33;
 	}
-	// fabricated name: PostMultiply for the 3x3 part only. The out-of-line copy sits among the ControlHand.cpp
-	// functions; the Mac inlines it into ConvertToCameraFacingMatrix with a nested SetMatrixOnly call.
 	// BW1W120 0046d9d0 BW1M119 inlined
-	void __fastcall PostMultiplyMatrixOnly(const LHMatrix& r)
+	void __fastcall PostMultiplyMatrixOnly(const LHMatrix& other)
 	{
 		LHMatrix temp;
 		temp.SetMatrixOnly(*this);
-		_11 = temp._11 * r._11 + temp._12 * r._21 + temp._13 * r._31;
-		_12 = temp._11 * r._12 + temp._12 * r._22 + temp._13 * r._32;
-		_13 = temp._11 * r._13 + temp._12 * r._23 + temp._13 * r._33;
-		_21 = temp._21 * r._11 + temp._22 * r._21 + temp._23 * r._31;
-		_22 = temp._21 * r._12 + temp._22 * r._22 + temp._23 * r._32;
-		_23 = temp._21 * r._13 + temp._22 * r._23 + temp._23 * r._33;
-		_31 = temp._31 * r._11 + temp._32 * r._21 + temp._33 * r._31;
-		_32 = temp._31 * r._12 + temp._32 * r._22 + temp._33 * r._32;
-		_33 = temp._31 * r._13 + temp._32 * r._23 + temp._33 * r._33;
+		_11 = temp._11 * other._11 + temp._12 * other._21 + temp._13 * other._31;
+		_12 = temp._11 * other._12 + temp._12 * other._22 + temp._13 * other._32;
+		_13 = temp._11 * other._13 + temp._12 * other._23 + temp._13 * other._33;
+		_21 = temp._21 * other._11 + temp._22 * other._21 + temp._23 * other._31;
+		_22 = temp._21 * other._12 + temp._22 * other._22 + temp._23 * other._32;
+		_23 = temp._21 * other._13 + temp._22 * other._23 + temp._23 * other._33;
+		_31 = temp._31 * other._11 + temp._32 * other._21 + temp._33 * other._31;
+		_32 = temp._31 * other._12 + temp._32 * other._22 + temp._33 * other._32;
+		_33 = temp._31 * other._13 + temp._32 * other._23 + temp._33 * other._33;
 	}
 	// BW1W120 007fb180 BW1M119 01037ff0 (LHCombined Release)
 	void __fastcall SetFromVectorAndAngle(const LHPoint& vector, float angle);
@@ -403,6 +392,14 @@ struct LHMatrix
 		               point.x * m[1] + point.y * m[4] + point.z * m[7] + m[10],
 		               point.x * m[2] + point.y * m[5] + point.z * m[8] + m[11]);
 	}
+	// Inliner IL size: 187
+	// BW1W120 004607d0 BW1M119 inlined
+	void __fastcall TransformPoint(LHPoint& result, const LHPoint& point) const
+	{
+		result.x = (point.x * m[0] + point.y * m[3] + point.z * m[6]) + m[9];
+		result.y = (point.x * m[1] + point.y * m[4] + point.z * m[7]) + m[10];
+		result.z = (point.x * m[2] + point.y * m[5] + point.z * m[8]) + m[11];
+	}
 	// Inliner IL size: 180
 	// BW1W120 00418a50 BW1M119 0102a970
 	void __fastcall TransformPoint(LHPoint& point) const
@@ -414,8 +411,6 @@ struct LHMatrix
 		point.y = m[1] * x + m[4] * y + m[7] * z + m[10];
 		point.z = m[2] * x + m[5] * y + m[8] * z + m[11];
 	}
-	// fabricated name: scales the 3x3 part and leaves the translation alone, after SetMatrixOnly and
-	// NormaliseMatrixOnly. Inlined into OneOffSpellSeed::FaceCamera on the Mac.
 	// Inliner IL size: 108
 	// BW1W120 00518b90 BW1M119 inlined
 	void ScaleMatrixOnly(float scale)
@@ -430,8 +425,6 @@ struct LHMatrix
 		m[7] *= scale;
 		m[8] *= scale;
 	}
-	// fabricated name: TransformPoint without the translation (after LH3DCore::InverseTransformVector).
-	// Inlined into OneOffSpellSeed::FaceCamera on the Mac.
 	// Inliner IL size: 156
 	// BW1W120 00518bf0 BW1M119 inlined
 	void __fastcall TransformVector(LHPoint& point) const
