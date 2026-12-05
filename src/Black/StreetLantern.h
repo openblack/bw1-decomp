@@ -73,7 +73,7 @@ public:
 
 	// BW1W120 007346e0 BW1M119 0153e170
 #ifdef VERSION_BW1WCI
-	static GStreetLantern* Create(const MapCoords& coords, const GMobileStaticInfo* info, float scale);
+	static GStreetLantern* Create(const MapCoords& coords, const GMobileStaticInfo* info, float scale = 1.0f);
 #else
 	static GStreetLantern* Create(const MapCoords& coords, const GMobileStaticInfo* info);
 #endif
