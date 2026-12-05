@@ -2637,6 +2637,9 @@
 0x00673F11 jmp_run 0x00673ED1  # Pot
 0x00673F82 copy_run 0x00673F11  # Pot
 0x00673FF2 jmp_run 0x00673F82  # Pot
+0x00681E6B padding_bytes 5e5bc20400  # PSysEditor
+0x00681E97 padding_bytes 88f4dc00e9cbffffff  # PSysEditor
+0x00681F46 padding_bytes f38a00d91d84f4dc00c3  # PSysEditor
 0x00698CF3 jmp_run 0x00698C4B  # PSysLoad
 0x00698DA7 copy_run 0x00698CF3  # PSysLoad
 0x00698DC3 copy_run 0x00698DA7  # PSysLoad

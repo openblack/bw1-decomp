@@ -2365,6 +2365,7 @@ Black/PSysDraw.cpp:
 
 Black/PSysEditor.cpp:
 	.text       start:0x00672B40 end:0x00672D20
+	.rdata      start:0x00925738 end:0x00925740
 	.CRT$XCU    start:0x009B6DA0 end:0x009B6DBC align:4
 	.bss        start:0x00D3CFA0 end:0x00D3CFC0
 
