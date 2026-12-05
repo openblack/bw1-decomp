@@ -28,6 +28,7 @@
 #include <Lionhead/LH3DLib/development/LH3DMath.h> /* For LHSinTable */
 #include <Lionhead/LH3DLib/development/LH3DMesh.h> /* For struct LH3DMesh */
 #include <Lionhead/LHLib/ver5.0/LHRand.h>          /* For LHRand */
+#include <chlasm/LHEditorSample.h>                 /* For LH_EDITOR_SAMPLE_G_ROCK_V_GROUND_L_01 */
 #include <chlasm/ScriptSfxEnum.h>                  /* For LH_SCRIPT_SAMPLE_WOLFPUZZLEBELL */
 
 // BW1W120 006d7190 BW1M119 01135070
@@ -314,8 +315,9 @@ bool32_t PuzzleGame::IsComplete()
 			for (i = 0; i < PUZZLE_TOTEM_COUNT; i++)
 			{
 				MapCoords pos = Pos;
-				pos.x += (int)(LHSinTable[i * 0x400 / ARRAY_SIZE(Totems)] * Scale * 2);
-				pos.z += (int)(LHSinTable[i * 0x400 / ARRAY_SIZE(Totems) + LH_SIN_TABLE_COSINE_OFFSET] * Scale * 2);
+				pos.x += (int)(LHSinTable[i * GAME_ANGLE_HALF_TURN / ARRAY_SIZE(Totems)] * Scale * 2);
+				pos.z += (int)(LHSinTable[i * GAME_ANGLE_HALF_TURN / ARRAY_SIZE(Totems) + LH_SIN_TABLE_COSINE_OFFSET] *
+				               Scale * 2);
 				GParticleContainer::CreateSpotVisualWithSpecifiedDuration(pos, SPOT_VISUAL_CREATURE_TARGET, 5.0f, 3,
 				                                                          NULL);
 			}
@@ -644,7 +646,7 @@ void PuzzleGame::RecreateHanoiBlock(HanoiBlock*& block)
 	newBlock->SetControlledByScript(true);
 	LH_SamplePlayOptions options;
 	options.Bank = GGlobal::Global.audio->AudioBanks[AUDIO_SFX_BANK_TYPE_EDITOR];
-	options.SampleNumber = SoundTag::GetRandomSample((LH_SAMPLE)0x19d, 9);
+	options.SampleNumber = SoundTag::GetRandomSample((LH_SAMPLE)LH_EDITOR_SAMPLE_G_ROCK_V_GROUND_L_01, 9);
 	options.Follow = false;
 	options.AttachedObject = NULL;
 	options.Positional = false;
@@ -1052,8 +1054,9 @@ void PuzzleGame::Process()
 						if (GameType != SCRIPT_PUZZLE_GAME_TYPE_TOTEM_1 && GameType != SCRIPT_PUZZLE_GAME_TYPE_TOTEM_2)
 						{
 							MapCoords pos = Pos;
-							pos.x += (int)(LHSinTable[j * 0x400 / ARRAY_SIZE(Totems)] * Scale * 2);
-							pos.z += (int)(LHSinTable[j * 0x400 / ARRAY_SIZE(Totems) + LH_SIN_TABLE_COSINE_OFFSET] *
+							pos.x += (int)(LHSinTable[j * GAME_ANGLE_HALF_TURN / ARRAY_SIZE(Totems)] * Scale * 2);
+							pos.z += (int)(LHSinTable[j * GAME_ANGLE_HALF_TURN / ARRAY_SIZE(Totems) +
+							                          LH_SIN_TABLE_COSINE_OFFSET] *
 							               Scale * 2);
 							SpotVisuals[j] =
 								GParticleContainer::CreateSpotVisual(pos, SPOT_VISUAL_CREATURE_TARGET, 5.0f, NULL);
@@ -2591,7 +2594,7 @@ Living*               Chess::SelectedPion = NULL;
 PuzzleGame*           Chess::Game = NULL;
 GParticleContainer*   Chess::SelectedVisual = NULL;
 bool32_t              Chess::Active = false;
-int                   PuzzleGame::field_0xd4ef14 = 0;
+int                   PuzzleGame::Reserved = 0;
 
 Chess::Chess() {}
 
@@ -2866,8 +2869,9 @@ void PuzzleGame::InitTotem()
 		for (i = 0; i < PUZZLE_TOTEM_COUNT; i++)
 		{
 			MapCoords pos = Pos;
-			pos.x += (int)(LHSinTable[i * 0x400 / ARRAY_SIZE(Totems)] * Scale * 2);
-			pos.z += (int)(LHSinTable[i * 0x400 / ARRAY_SIZE(Totems) + LH_SIN_TABLE_COSINE_OFFSET] * Scale * 2);
+			pos.x += (int)(LHSinTable[i * GAME_ANGLE_HALF_TURN / ARRAY_SIZE(Totems)] * Scale * 2);
+			pos.z += (int)(LHSinTable[i * GAME_ANGLE_HALF_TURN / ARRAY_SIZE(Totems) + LH_SIN_TABLE_COSINE_OFFSET] *
+			               Scale * 2);
 			Totems[i] = PuzzleTotem::Create(pos, &GAbodeInfo::GetInfo()[ABODE_INFO_JAPANESE_TOTEM], NULL, 0.0f,
 			                                TotemScale, 1.0f, false);
 			Totems[i]->MaxHeight = PUZZLE_TOTEM_GOAL_HEIGHT;
