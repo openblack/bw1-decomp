@@ -69,7 +69,9 @@ public:
 		BlockAbove = NULL;
 		Puzzle = puzzle;
 		SetIndestructable(true);
-		SetCannotBePhysics(GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_BASE);
+		Flags = (Flags & ~GAME_THING_WITH_POS_FLAG_IMMOVABLE) |
+		        (((GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_BASE) & 1)
+		         << GAME_THING_WITH_POS_FLAG_IMMOVABLE_BIT);
 	}
 
 	// BW1W120 006db8a0 BW1M119 0112d230
