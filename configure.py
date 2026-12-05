@@ -638,12 +638,29 @@ msvc70_version = "MSVC/7.0"
 lhlog_compiler_version = msvc70_version if config.version in ("BW1W120", "BW1W130") else config.linker_version
 if lhlog_compiler_version == msvc70_version:
     config.extra_compilers[msvc70_version] = ("compilers_msvc70", "release")
+# The released Lionhead headers (Libs\LHALL\RELEASED\Headers): the game and the other libraries
+# included a library's headers from there, as that library had last released them. LH3DLib's own
+# units were built in its development directory and saw its development headers instead
+# (lh3dlib_includes). Headers not in the released directory, LHPoint.h and LHMatrix.h among them, come
+# from the development directory, which comes after the released one.
+released_headers_directory = "src/LHALL/Released/Headers"
+lh3dlib_development_directory = "src/Lionhead/LH3DLib/development"
 includes_project = [
     "/I", "include",
     "/I", "orig/directx7.0/include",
     "/I", "src",
     f"/I", f"{_out}/include",
+    "/I", released_headers_directory,
+    "/I", lh3dlib_development_directory,
 ]
+
+
+# `flags` with LH3DLib's development headers in place of the released ones.
+def lh3dlib_includes(flags):
+    flags = [flag for i, flag in enumerate(flags) if lh3dlib_development_directory not in flags[i : i + 2]]
+    return [lh3dlib_development_directory if flag == released_headers_directory else flag for flag in flags]
+
+
 cflags_base = [
     "/nologo",
     "/W0",
@@ -691,6 +708,7 @@ cflags_icc = [
     # register assignment follows.
     "/Qoption,c,-mP3OPT_pcg_post_sched=0",
 ]
+cflags_icc = lh3dlib_includes(cflags_icc)
 
 # The game code (Black/) was compiled for Pentium Pro (/G6); the static
 # libraries other than LH3DLib (LHLib, zlib, ...) were not. Black/ objects are
@@ -699,7 +717,7 @@ cflags_gamecode = [*cflags_base, "/G6"]
 # LH3DLib was also compiled for Pentium Pro, like LH3DP3.cpp's ICC banner says:
 # without /G6, LH3DMath::GetYAngle and the LH3DObjectCollide functions schedule
 # their integer instructions differently around the x87 code.
-cflags_lh3dlib = [*cflags_base, "/G6"]
+cflags_lh3dlib = lh3dlib_includes([*cflags_base, "/G6"])
 # 1.00 was built with function-level linking: every function is its own COMDAT,
 # so the link folds identical bodies (/OPT:ICF) and drops unreferenced ones
 # (/OPT:REF, lld's default without /debug).
@@ -1104,7 +1122,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/CreatureReceiveSpell.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureRoom.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureRoomCamera.cpp"),
-            GameCodeObject(NonMatching, "Black/CreatureRoomInfo.cpp"),
+            GameCodeObject(Matching, "Black/CreatureRoomInfo.cpp"),
             GameCodeObject(Matching, "Black/Credits.cpp"),
             GameCodeObject(Matching, "Black/CreatureRespond.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureScript.cpp"),
@@ -1235,7 +1253,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/JobInfo.cpp"),
             GameCodeObject(Matching, "Black/KeyBuffer.cpp"),
             GameCodeObject(NonMatching, "Black/LandAlignement.cpp"),
-            GameCodeObject(NonMatching, "Black/LandBalance.cpp"),
+            GameCodeObject(Matching, "Black/LandBalance.cpp"),
             GameCodeObject(NonMatching, "Black/LandFeature.cpp"),
             GameCodeObject(NonMatching, "Black/Landscape.cpp"),
             GameCodeObject(NonMatching, "Black/Language.cpp", pch=False),
@@ -1358,7 +1376,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/PSysProperties.cpp", pch=PCH_PENDING),
             GameCodeObject(NonMatching, "Black/PSysRenderParticle.cpp"),
             GameCodeObject(Matching, "Black/PSysSave.cpp"),
-            GameCodeObject(NonMatching, "Black/PSysShield.cpp"),
+            GameCodeObject(Matching, "Black/PSysShield.cpp"),
             GameCodeObject(NonMatching, "Black/PSysSound.cpp"),
             GameCodeObject(NonMatching, "Black/PSysTornado.cpp"),
             GameCodeObject(NonMatching, "Black/puzzlegame.cpp"),

@@ -51,6 +51,8 @@ struct LH3DMapCoords
 	void AddToMapX(uint16_t x) const;
 	// BW1W120 inlined
 	void AddToMapZ(uint16_t z) const;
+	// BW1W120 null BW1M119 01373f40
+	void SwapIfNeeded();
 	// BW1W120 inlined BW1M119 inlined
 	void CentreOnMap()
 	{

@@ -126,7 +126,7 @@ void LH3DObjectCollide::Triangle::Init(LHPoint* a, LHPoint* b, LHPoint* c)
 	ab -= LHPoint(a);
 	ac -= LHPoint(a);
 	Normal.CrossProduct(ab, ac);
-	Normal *= InverseSquareRoot(Normal.GetNorm());
+	Normal *= InverseSquareRoot(Normal.GetSquareNorm());
 	Distance = -Normal.DotProduct(LHPoint(a));
 	Points[0] = *a;
 	Points[1] = *b;

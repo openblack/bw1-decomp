@@ -1221,7 +1221,7 @@ inline void ComputeShadowFactors()
 	{
 		LHPoint sun;
 		sun = DEFAULT_SUN;
-		float norm = sun.GetNorm();
+		float norm = sun.GetSquareNorm();
 		sun *= InverseSquareRoot(norm);
 		LH3DTShadow::g_factorX = -sun.x / sun.y;
 		LH3DTShadow::g_factorZ = -sun.z / sun.y;

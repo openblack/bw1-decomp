@@ -77,6 +77,7 @@ enum     HELP_TEXT
     HELP_TEXT_LAST                                                                                 =  HELP_TEXT_ID(6974, 8856) ,
 
     // InfoScriptPatch2.txt
+#ifndef VERSION_BW1W100
 #ifdef VERSION_BW1W110
     HELP_TEXT_PATCH_LAST = 11,
 #else
@@ -95,6 +96,7 @@ enum     HELP_TEXT
     HELP_TEXT_PATCH_10 = 0xa,
 #ifndef VERSION_BW1W110
     HELP_TEXT_PATCH_11 = 0xb,
+#endif
 #endif
 };
 

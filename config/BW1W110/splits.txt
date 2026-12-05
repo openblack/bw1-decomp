@@ -1673,18 +1673,19 @@ Black/LandAlignement.cpp:
 	.text       start:0x005DCEE0 end:0x005DDAB0
 	.rdata      start:0x0091B24C end:0x0091B298
 	.CRT$XCU    start:0x009B6978 end:0x009B6984 align:4
-	.data       start:0x00BE278C end:0x00BE2938
+	.data       start:0x00BE278C end:0x00BE2800
 	.bss        start:0x00D09068 end:0x00D09098
 
 Black/LandBalance.cpp:
 	.text       start:0x005DDAB0 end:0x005DDC70
 	.CRT$XCU    start:0x009B6984 end:0x009B6988 align:4
+	.data       start:0x00BE2800 end:0x00BE28CC
 	.bss        start:0x00D09098 end:0x00D090B8
 
 Black/LandFeature.cpp:
 	.text       start:0x005DDC70 end:0x005DF060
 	.CRT$XCU    start:0x009B6988 end:0x009B698C align:4
-	.data       start:0x00BE2938 end:0x00BE2988
+	.data       start:0x00BE28CC end:0x00BE2988
 	.bss        start:0x00D090B8 end:0x00D09158
 
 Black/Landscape.cpp:
@@ -2492,19 +2493,20 @@ Black/PSysSave.cpp:
 	.bss        start:0x00D3DAF0 end:0x00D3DB10
 
 Black/PSysShield.cpp:
-	.text       start:0x006C5DC0 end:0x006C6110
+	.text       start:0x006C5DC0 end:0x006C60E0
 	.rdata      start:0x0092A1B0 end:0x0092A2C0
 	.rdata$r    start:0x009A8060 end:0x009A80B4
 	.CRT$XCU    start:0x009B6F54 end:0x009B6F60 align:4
-	.data       start:0x00BF8868 end:0x00BF8924
-	.bss        start:0x00D3DB10 end:0x00D3DB48
+	.data       start:0x00BF8868 end:0x00BF88A8
+	.bss        start:0x00D3DB10 end:0x00D3DB34
 
 Black/PSysSound.cpp:
-	.text       start:0x006C6110 end:0x006C69A0
+	.text       start:0x006C60E0 end:0x006C69A0
 	.rdata      start:0x0092A2C0 end:0x0092A4DC
 	.rdata$r    start:0x009A80B8 end:0x009A8164
 	.CRT$XCU    start:0x009B6F60 end:0x009B6F68 align:4
-	.bss        start:0x00D3DB48 end:0x00D3DB74
+	.data       start:0x00BF88A8 end:0x00BF8924
+	.bss        start:0x00D3DB34 end:0x00D3DB74
 
 Black/PSysTornado.cpp:
 	.text       start:0x006C69A0 end:0x006CB4F0

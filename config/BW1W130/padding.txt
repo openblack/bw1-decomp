@@ -2074,6 +2074,9 @@
 0x005D0773 jmp_run 0x005D0747  # HelpText
 0x005D07B1 jmp_run 0x005D0773  # HelpText
 0x005E5507 padding_bytes 490266894802c20800  # KeyBuffer
+0x005E62D1 padding_bytes 5df00f82cbfdffff5f5ee9a4ffffff  # LandBalance
+0x005E630F padding_bytes c3  # LandBalance
+0x005E63D4 padding_bytes c705883dc70000e925ffffff  # LandBalance
 0x005F8C6B copy_run 0x005F88D5  # Lobbybox
 0x005F8C95 jmp_run 0x005F8C6B  # Lobbybox
 0x005F95EA copy_run 0x005F8C93  # Lobbybox
@@ -3264,6 +3267,14 @@
 0x006D5064 copy_run 0x00407744  # PSysSave
 0x006D5143 copy_run 0x00407744  # PSysSave
 0x006D5242 copy_run 0x006D5143  # PSysSave
+0x006D52A7 copy_run 0x006D5242  # PSysShield
+0x006D53B6 jmp_run 0x006D52A7  # PSysShield
+0x006D540A copy_run 0x006D53B6  # PSysShield
+0x006D5456 jmp_run 0x006D540A  # PSysShield
+0x006D54AB copy_run 0x006D5456  # PSysShield
+0x006D54C3 copy_run 0x006D54AB  # PSysShield
+0x006D5508 copy_run 0x006D54C3  # PSysShield
+0x006D5528 copy_run 0x006D5508  # PSysShield
 0x006EB853 jmp_run 0x006EB7E4  # Rock
 0x006EB8E6 copy_run 0x006EB853  # Rock
 0x006EB915 jmp_run 0x006EB8E6  # Rock

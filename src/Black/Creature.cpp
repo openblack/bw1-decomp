@@ -3445,7 +3445,7 @@ float Creature::GetImpressiveValue(Living* living, Reaction* reaction)
 	float boredom = living->GetBoredomMultiplier(reaction);
 	float size = GetImpressiveSize();
 	return value * distanceChange * power * boredom * size *
-	       GLandBalance::Values[GLandBalance::LAND_BALANCE_IMPRESSIVE];
+	       GLandBalance::Values.Value[GLandBalance::LAND_BALANCE_IMPRESSIVE];
 }
 
 // BW1W120 0047e060 BW1M119 011d5af0

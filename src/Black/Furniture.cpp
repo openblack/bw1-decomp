@@ -146,7 +146,7 @@ uint32_t Furniture::SaveObject(LHOSFile& param_1, const MapCoords* param_2)
 
 uint32_t Furniture::GetSaveType()
 {
-	return GAME_THING_TYPE_UNUSED_000;
+	return GAME_THING_TYPE_NONE;
 }
 
 char* Furniture::GetDebugText()
