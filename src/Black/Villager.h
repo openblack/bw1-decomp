@@ -107,6 +107,7 @@ struct DiscipleInfo
 #define VILLAGER_MAX_CREATED_STATE_CHANGE_DELAY 500
 #define VILLAGER_OLD_AGE_CHECK_PERIOD           800
 #define VILLAGER_SKELETON_MESH                  511
+#define VILLAGER_NEIGHBOUR_SPIRAL_CELLS         49
 
 enum VILLAGER_STATE_RESULT
 {
@@ -1186,8 +1187,10 @@ public:
 	bool32_t EnterBuilding(unsigned char previousState, unsigned char nextState);
 	// BW1W120 007597b0 BW1M119 0157c2c0
 	bool32_t ExitBuilding(unsigned char state);
+#ifndef VERSION_BW1W100
 	// BW1W120 00759890 BW1M119 0157f720
 	Villager* FindImmediateNeighbour();
+#endif
 	// BW1W120 00759930 BW1M119 0157f6b0
 	bool32_t DanceForEditingPurposes();
 	// BW1W120 00759960 BW1M119 0157f640

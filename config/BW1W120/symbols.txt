@@ -51249,6 +51249,7 @@ _SecondsPerYear = .data:0x00DA6BE4; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00DB9DD4; // type:object size:0x4 scope:local
 _g_ClearAreaPoint = .data:0x00DB9DD8; // type:object size:0x18 scope:local
 _SecondsPerYear = .data:0x00DB9DF0; // type:object size:0x4 scope:local
+_White = .data:0x00DB9DF4; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00DB9DF8; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00DB9DFC; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00DB9E00; // type:object size:0x4 scope:local
