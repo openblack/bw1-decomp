@@ -43,8 +43,8 @@ HRESULT LH3DVB::Init()
 	descMT.dwFVF = LH3D_VB_FVF_MT;
 	descMT.dwNumVertices = LH3D_VB_VERTEX_COUNT;
 	vbpoolMT = NULL;
-	HRESULT result = LH3DRender::D3D->CreateVertexBuffer(&descMT, &vbpoolMT, 0);
-	if (result != D3D_OK)
+	HRESULT multitextureResult = LH3DRender::D3D->CreateVertexBuffer(&descMT, &vbpoolMT, 0);
+	if (multitextureResult != D3D_OK)
 	{
 		Close();
 	}
@@ -52,7 +52,7 @@ HRESULT LH3DVB::Init()
 	newframemt = true;
 	curv = 0;
 	curvmt = 0;
-	return result;
+	return multitextureResult;
 }
 
 void LH3DVB::Close()
