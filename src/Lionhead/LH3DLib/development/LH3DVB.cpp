@@ -9,15 +9,15 @@
 #define LH3D_VB_FVF    (D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1)
 #define LH3D_VB_FVF_MT (D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX2)
 
-void*                   LH3DVB::vbpooldataMT;
-bool32_t                LH3DVB::inited;
-void*                   LH3DVB::vbpooldata;
-IDirect3DVertexBuffer7* LH3DVB::vbpoolMT;
-IDirect3DVertexBuffer7* LH3DVB::vbpool;
-int                     LH3DVB::curvmt;
-int                     LH3DVB::curv;
-bool32_t                LH3DVB::newframemt;
 bool32_t                LH3DVB::newframe;
+bool32_t                LH3DVB::newframemt;
+int                     LH3DVB::curv;
+int                     LH3DVB::curvmt;
+IDirect3DVertexBuffer7* LH3DVB::vbpool;
+IDirect3DVertexBuffer7* LH3DVB::vbpoolMT;
+void*                   LH3DVB::vbpooldata;
+bool32_t                LH3DVB::inited;
+void*                   LH3DVB::vbpooldataMT;
 
 HRESULT LH3DVB::Init()
 {
@@ -32,8 +32,8 @@ HRESULT LH3DVB::Init()
 	desc.dwFVF = LH3D_VB_FVF;
 	desc.dwNumVertices = LH3D_VB_VERTEX_COUNT;
 	vbpool = NULL;
-	HRESULT result = LH3DRender::D3D->CreateVertexBuffer(&desc, &vbpool, 0);
-	if (result != D3D_OK)
+	const HRESULT& standardResult = LH3DRender::D3D->CreateVertexBuffer(&desc, &vbpool, 0);
+	if (standardResult != D3D_OK)
 	{
 		Close();
 	}
@@ -43,8 +43,8 @@ HRESULT LH3DVB::Init()
 	descMT.dwFVF = LH3D_VB_FVF_MT;
 	descMT.dwNumVertices = LH3D_VB_VERTEX_COUNT;
 	vbpoolMT = NULL;
-	result = LH3DRender::D3D->CreateVertexBuffer(&descMT, &vbpoolMT, 0);
-	if (result != D3D_OK)
+	HRESULT multitextureResult = LH3DRender::D3D->CreateVertexBuffer(&descMT, &vbpoolMT, 0);
+	if (multitextureResult != D3D_OK)
 	{
 		Close();
 	}
@@ -52,7 +52,7 @@ HRESULT LH3DVB::Init()
 	newframemt = true;
 	curv = 0;
 	curvmt = 0;
-	return result;
+	return multitextureResult;
 }
 
 void LH3DVB::Close()

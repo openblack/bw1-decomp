@@ -4733,6 +4733,9 @@
 0x008871F8 jmp_run 0x008870A8  # SRTextured
 0x00887416 jmp_run 0x008871F8  # SRTextured
 0x00887831 jmp_run 0x00887416  # SRTextured
+0x00889846 copy_run 0x0088972B  # LH3DVB
+0x0088995B call_rel32 0x004034F9  # LH3DVB
+0x00889A27 copy_run 0x0088995B  # LH3DVB
 0x00889C24 copy_run 0x00889A27  # GameSpy peerMain
 0x00889C63 copy_run 0x00889C24  # GameSpy peerMain
 0x00889C92 jmp_run 0x00889C63  # GameSpy peerMain
