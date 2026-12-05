@@ -504,7 +504,7 @@ float Tree::GetWoodValue()
 {
 	float scale = GetScale();
 	float value = GetLife() * GetWoodValueMultiplier() * GetInfo()->WoodValue * scale;
-	return value * GLandBalance::GetValue(GLandBalance::LAND_BALANCE_5);
+	return value * GLandBalance::GetValue(GLandBalance::LAND_BALANCE_TREE_WOOD_VALUE);
 }
 
 float Tree::GetWoodValueMultiplier()

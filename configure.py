@@ -1253,7 +1253,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/JobInfo.cpp"),
             GameCodeObject(Matching, "Black/KeyBuffer.cpp"),
             GameCodeObject(NonMatching, "Black/LandAlignement.cpp"),
-            GameCodeObject(NonMatching, "Black/LandBalance.cpp"),
+            GameCodeObject(Matching, "Black/LandBalance.cpp"),
             GameCodeObject(NonMatching, "Black/LandFeature.cpp"),
             GameCodeObject(NonMatching, "Black/Landscape.cpp"),
             GameCodeObject(NonMatching, "Black/Language.cpp", pch=False),

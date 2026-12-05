@@ -1718,18 +1718,19 @@ Black/LandAlignement.cpp:
 	.text       start:0x005E56B0 end:0x005E62C0
 	.rdata      start:0x00959084 end:0x009590D0
 	.CRT$XCU    start:0x00A46D74 end:0x00A46D84 align:4
-	.data       start:0x00C73D08 end:0x00C73EC0
+	.data       start:0x00C73D08 end:0x00C73D88
 	.bss        start:0x00D9B228 end:0x00D9B258
 
 Black/LandBalance.cpp:
 	.text       start:0x005E62C0 end:0x005E64B0
 	.CRT$XCU    start:0x00A46D84 end:0x00A46D8C align:4
+	.data       start:0x00C73D88 end:0x00C73E54
 	.bss        start:0x00D9B258 end:0x00D9B278
 
 Black/LandFeature.cpp:
 	.text       start:0x005E64B0 end:0x005E78D0
 	.CRT$XCU    start:0x00A46D8C end:0x00A46D94 align:4
-	.data       start:0x00C73EC0 end:0x00C73F18
+	.data       start:0x00C73E54 end:0x00C73F18
 	.bss        start:0x00D9B278 end:0x00D9B318
 
 Black/Landscape.cpp:
