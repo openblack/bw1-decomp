@@ -156,7 +156,7 @@ public:
 	// BW1W120 00d4eee8
 	static LH3DMapCoords AppliedMapPos;
 	// BW1W120 00d4ef14
-	static int field_0xd4ef14;
+	static int Reserved;
 	// BW1W120 00c09860
 	static float TotemScale;
 	// BW1W120 006d6680 BW1M119 011366f0
