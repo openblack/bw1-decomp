@@ -914,6 +914,49 @@ add_relocations:
     type: x86_abs32
     target: '??5?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV01@AAK@Z'
     addend: 0x1A2
+# PuzzleGame::ProcessTheSius: dtk leaves the cases of its byte-indexed switch unanalysed and their operands unrelocated.
+  - source: 0x006D905D
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006D9063
+    type: x86_abs32
+    target: '__real@4@40088000000000000000'
+  - source: 0x006D906D
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006D9073
+    type: x86_abs32
+    target: '__real@4@40098000000000000000'
+  - source: 0x006D907D
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006D9083
+    type: x86_abs32
+    target: '__real@4@4009c000000000000000'
+  - source: 0x006D908D
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006D9093
+    type: x86_abs32
+    target: '__real@4@40078000000000000000'
+  - source: 0x006D909D
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006D90A3
+    type: x86_abs32
+    target: '__real@4@4008c000000000000000'
+  - source: 0x006D90AD
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006D90B3
+    type: x86_abs32
+    target: '__real@4@4009a000000000000000'
+  - source: 0x006D90BD
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006D90C3
+    type: x86_abs32
+    target: '__real@4@4009e000000000000000'
 # ValidateLandAvoid's row loop ends at the end of LandAvoid, not at LandAvoidValid.
   - source: 0x006E7EED
     type: x86_abs32
