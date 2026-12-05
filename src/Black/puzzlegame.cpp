@@ -1429,10 +1429,10 @@ void PuzzleGame::ProcessTheSius()
 			direction = clicked;
 		}
 	turn:
+		bool32_t     move = true;
 		const float  quarterTurn = GAME_ANGLE_QUARTER_TURN;
 		static float baseAngle = -quarterTurn;
 		float        angle = baseAngle;
-		bool32_t     move = true;
 		switch (direction)
 		{
 		case -2:
