@@ -1376,7 +1376,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/PSysProperties.cpp", pch=PCH_PENDING),
             GameCodeObject(NonMatching, "Black/PSysRenderParticle.cpp"),
             GameCodeObject(Matching, "Black/PSysSave.cpp"),
-            GameCodeObject(NonMatching, "Black/PSysShield.cpp"),
+            GameCodeObject(Matching, "Black/PSysShield.cpp"),
             GameCodeObject(NonMatching, "Black/PSysSound.cpp"),
             GameCodeObject(NonMatching, "Black/PSysTornado.cpp"),
             GameCodeObject(NonMatching, "Black/puzzlegame.cpp"),

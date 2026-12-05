@@ -3264,6 +3264,14 @@
 0x006D5064 copy_run 0x00407744  # PSysSave
 0x006D5143 copy_run 0x00407744  # PSysSave
 0x006D5242 copy_run 0x006D5143  # PSysSave
+0x006D52A7 copy_run 0x006D5242  # PSysShield
+0x006D53B6 jmp_run 0x006D52A7  # PSysShield
+0x006D540A copy_run 0x006D53B6  # PSysShield
+0x006D5456 jmp_run 0x006D540A  # PSysShield
+0x006D54AB copy_run 0x006D5456  # PSysShield
+0x006D54C3 copy_run 0x006D54AB  # PSysShield
+0x006D5508 copy_run 0x006D54C3  # PSysShield
+0x006D5528 copy_run 0x006D5508  # PSysShield
 0x006EB853 jmp_run 0x006EB7E4  # Rock
 0x006EB8E6 copy_run 0x006EB853  # Rock
 0x006EB915 jmp_run 0x006EB8E6  # Rock
