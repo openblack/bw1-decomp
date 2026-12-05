@@ -2514,7 +2514,7 @@ Black/PSysTornado.cpp:
 	.rdata$r    start:0x009A8168 end:0x009A8374
 	.CRT$XCU    start:0x009B6F68 end:0x009B6F78 align:4
 	.data       start:0x00BF8924 end:0x00BF89C4
-	.bss        start:0x00D3DB74 end:0x00D3DBB8
+	.bss        start:0x00D3DB74 end:0x00D3DB98
 
 Black/puzzlegame.cpp:
 	.text       start:0x006CB4F0 end:0x006D3870
@@ -2522,7 +2522,7 @@ Black/puzzlegame.cpp:
 	.rdata$r    start:0x009A8378 end:0x009A8874
 	.CRT$XCU    start:0x009B6F78 end:0x009B6F88 align:4
 	.data       start:0x00BF89C8 end:0x00BF8C10
-	.bss        start:0x00D3DBB8 end:0x00D3DBE8
+	.bss        start:0x00D3DB98 end:0x00D3DBE8
 
 Black/Rand.cpp:
 	.text       start:0x006D3870 end:0x006D3950
