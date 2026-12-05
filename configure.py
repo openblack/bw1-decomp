@@ -1207,7 +1207,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/GlobalGameList.cpp", pch=PCH_PENDING),
             GameCodeObject(Matching, "Black/GraveYard.cpp"),
             GameCodeObject(NonMatching, "Black/GroupBehaviour.cpp"),
-            GameCodeObject(NonMatching, "Black/GSFunctions.cpp"),
+            GameCodeObject(Matching, "Black/GSFunctions.cpp"),
             GameCodeObject(NonMatching, "Black/GSLobbybox.cpp"),
             GameCodeObject(Matching, "Black/GStates.cpp"),
             GameCodeObject(Matching, "Black/HandStateCamera.cpp"),
