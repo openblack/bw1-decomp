@@ -1000,7 +1000,7 @@ public:
 		: MobileObject(coords, info, parent, y_angle, scale)
 	{
 		SetIndestructable(true);
-		SetCannotBePhysics(false);
+		Flags &= ~GAME_THING_WITH_POS_FLAG_IMMOVABLE;
 	}
 };
 
