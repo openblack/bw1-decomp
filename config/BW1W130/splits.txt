@@ -690,7 +690,7 @@ Black/CreatureMentalDesire.cpp:
 	.bss        start:0x00D05360 end:0x00D08E50
 
 Black/CreatureMentalDesireSource.cpp:
-	.text       start:0x004DF480 end:0x004E0C20
+	.text       start:0x004DF480 end:0x004E0C20 align:16
 	.rdata      start:0x008D4FC4 end:0x008D5068
 	.rdata$r    start:0x00A2AEF0 end:0x00A2AFDC
 	.CRT$XCU    start:0x00A464E4 end:0x00A46504 align:4
