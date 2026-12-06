@@ -42,14 +42,14 @@ Lionhead/LHLog/ver4.0/ErrorCodes.cpp:
 
 Lionhead/LHLog/ver4.0/LHAssert.cpp:
 	.text       start:0x10001220 end:0x10002190
-	.data       start:0x1001CA90 end:0x1001CBD0
-	.bss        start:0x10020C80 end:0x10024CF0
+	.data       start:0x1001CA90 end:0x1001CBCF align:8
+	.bss        start:0x10020C80 end:0x10024CEC
 
 Lionhead/LHLog/ver4.0/LHDebugStack.cpp:
 	.text       start:0x10002190 end:0x10002630
 	.rdata      start:0x100151E8 end:0x100151F4
-	.data       start:0x1001CBD0 end:0x1001CBF8
-	.bss        start:0x10024CF0 end:0x100298B8
+	.data       start:0x1001CBD0 end:0x1001CBF8 align:4
+	.bss        start:0x10024CF0 end:0x100298B8 align:8
 
 Lionhead/LHLog/ver4.0/LHGenLog.cpp:
 	.text       start:0x10002630 end:0x10003CF0
