@@ -81,6 +81,8 @@ block_relocations:
 # GDebug::ObjectTypeNames' "dry\0" and "Pot\0" read as addresses inside .text.
   - source: 0x00815F10
   - source: 0x008160CC
+# GDebug::AnimalTypeNames's "Pig\0" reads as 0x00676950, inside PuzzleGame::Process.
+  - source: 0x0081688C
 # The puzzle maze table TiltMaze2's row ends "|\xAF|\0" read as 0x007CAF7C, inside .text.
   - source: 0x0087578C
   - source: 0x008757B0
