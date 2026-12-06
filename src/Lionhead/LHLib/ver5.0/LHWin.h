@@ -24,7 +24,8 @@ void operator delete(void* block, const char* file_name, uint32_t line);
 #define ORIGINAL_LINE(line) (line)
 #endif
 
-#define NEW(line) new (__FILE__, ORIGINAL_LINE(line))
+#define NEW(line)          new (__FILE__, ORIGINAL_LINE(line))
+#define NEW_AT(line, file) new (file, ORIGINAL_LINE(line))
 
 // BW1W120 007db7a0
 void FreeMemory(void* block);
