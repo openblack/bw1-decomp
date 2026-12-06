@@ -1376,9 +1376,12 @@ void PuzzleGame::ProcessTheSius()
 		if ((AppliedMapPos.CellZ == 0 && AppliedMapPos.CellX == 0) ||
 		    Goal->GetTopState() == VILLAGER_STATE_MOVE_TO_POS || Walker->GetTopState() == VILLAGER_STATE_MOVE_TO_POS ||
 		    AppliedMapPos.x < Pos.x ||
-		    AppliedMapPos.x > GetPosForObject(GetGridSize() * 2 + 2, GetGridSize() * 2 + 2).x ||
-		    AppliedMapPos.z < Pos.z ||
-		    AppliedMapPos.z > GetPosForObject(GetGridSize() * 2 + 2, GetGridSize() * 2 + 2).z)
+		    AppliedMapPos.x > GetPosForObject(GetGridSize() * 2 + 2, GetGridSize() * 2 + 2).x)
+		{
+			return;
+		}
+		uint32_t clickZ = AppliedMapPos.z;
+		if (clickZ < Pos.z || clickZ > GetPosForObject(GetGridSize() * 2 + 2, GetGridSize() * 2 + 2).z)
 		{
 			return;
 		}
@@ -1523,27 +1526,28 @@ void PuzzleGame::ProcessTheSius()
 			walkerMoves = false;
 			break;
 		case 1:
+			angle += 0.0f;
 			break;
 		case 3:
-			angle = baseAngle + GAME_ANGLE_QUARTER_TURN;
+			angle += GAME_ANGLE_QUARTER_TURN;
 			break;
 		case 9:
-			angle = baseAngle + GAME_ANGLE_HALF_TURN;
+			angle += GAME_ANGLE_HALF_TURN;
 			break;
 		case 18:
-			angle = baseAngle + GAME_ANGLE_QUARTER_TURN * 3;
+			angle += GAME_ANGLE_QUARTER_TURN * 3;
 			break;
 		case 4:
-			angle = baseAngle + GAME_ANGLE_QUARTER_TURN / 2;
+			angle += GAME_ANGLE_QUARTER_TURN / 2;
 			break;
 		case 12:
-			angle = baseAngle + GAME_ANGLE_QUARTER_TURN * 3 / 2;
+			angle += GAME_ANGLE_QUARTER_TURN * 3 / 2;
 			break;
 		case 27:
-			angle = baseAngle + GAME_ANGLE_QUARTER_TURN * 5 / 2;
+			angle += GAME_ANGLE_QUARTER_TURN * 5 / 2;
 			break;
 		case 19:
-			angle = baseAngle + GAME_ANGLE_QUARTER_TURN * 7 / 2;
+			angle += GAME_ANGLE_QUARTER_TURN * 7 / 2;
 			break;
 		}
 		if (angle >= GAME_ANGLE_FULL_TURN)
@@ -2650,23 +2654,23 @@ bool32_t PuzzleLion::MoveAllowedForChessGame(long x, long z)
 	{
 		return false;
 	}
-	long posZ = BoxZ;
 	long posX = BoxX;
+	long posZ = BoxZ;
 	long stepX = 0;
 	long stepZ = 0;
-	if (posX - x > 0)
+	if (BoxX - x > 0)
 	{
 		stepX = -1;
 	}
-	else if (posX - x < 0)
+	else if (BoxX - x < 0)
 	{
 		stepX = 1;
 	}
-	if (posZ - z > 0)
+	if (BoxZ - z > 0)
 	{
 		stepZ = -1;
 	}
-	else if (posZ - z < 0)
+	else if (BoxZ - z < 0)
 	{
 		stepZ = 1;
 	}
@@ -2722,45 +2726,38 @@ bool32_t PuzzleCow::MoveAllowedForChessGame(long x, long z)
 	{
 		return false;
 	}
-	long posX = BoxX;
-	long posZ = BoxZ;
-	long dx = posX - x;
-	long dz = posZ - z;
-	if (abs(dx) != abs(dz))
+	if (abs(BoxX - x) != abs(BoxZ - z))
 	{
 		return false;
 	}
+	long posX = BoxX;
+	long posZ = BoxZ;
 	long stepX = 0;
 	long stepZ = 0;
-	if (dx > 0)
+	if (BoxX - x > 0)
 	{
 		stepX = -1;
 	}
-	else if (dx < 0)
+	else if (BoxX - x < 0)
 	{
 		stepX = 1;
 	}
-	if (dz > 0)
+	if (BoxZ - z > 0)
 	{
 		stepZ = -1;
 	}
-	else if (dz < 0)
+	else if (BoxZ - z < 0)
 	{
 		stepZ = 1;
 	}
-	while (true)
+	for (posX += stepX, posZ += stepZ; posX != x || posZ != z; posX += stepX, posZ += stepZ)
 	{
-		posX += stepX;
-		posZ += stepZ;
-		if (posX == x && posZ == z)
-		{
-			return true;
-		}
 		if (Chess::GetPionAtPosition(posX, posZ) != NULL)
 		{
 			return false;
 		}
 	}
+	return true;
 }
 
 bool32_t PuzzleTotem::ValidForLockedSelectProcess(GInterfaceStatus* status)
@@ -3383,8 +3380,12 @@ bool32_t PuzzleGame::InterfaceClickForChess(const MapCoords& coords)
 		return true;
 	}
 
-	float dx = (int)(coords.x - Chess::Game->GetPosForObject(0, 0).x);
-	float dz = (int)(coords.z - Chess::Game->GetPosForObject(0, 0).z);
+	long  clickX = coords.x;
+	long  originX = Chess::Game->GetPosForObject(0, 0).x;
+	long  clickZ = coords.z;
+	long  originZ = Chess::Game->GetPosForObject(0, 0).z;
+	float dz = (int)(clickZ - originZ);
+	float dx = (int)(clickX - originX);
 	long  x = (long)((Chess::Game->ScaledCos * dx - Chess::Game->ScaledSin * dz) /
 	                 (Chess::Game->Scale * Chess::Game->Scale * PUZZLE_CHESS_SCALED_ONE * PUZZLE_CHESS_SCALED_ONE)) /
 	          2;
@@ -3447,69 +3448,68 @@ bool32_t PuzzleGame::InterfaceClickForChess(const MapCoords& coords)
 	}
 
 	Living* selected = Chess::SelectedPion;
-	if (selected == NULL || (selected->GetBoxXForChessGame() == x && selected->GetBoxZForChessGame() == z))
+	if (selected != NULL && (x != selected->GetBoxXForChessGame() || z != selected->GetBoxZForChessGame()))
 	{
-		Chess::SelectedPion = NULL;
-		return true;
-	}
-	for (node = Chess::Pions[(uint8_t)selected->GetTeamForChessGame()].GetStart(); node != NULL;
-	     node = node->next.Get())
-	{
-		if (node->payload->GetBoxXForChessGame() == x && node->payload->GetBoxZForChessGame() == z)
+		for (node = Chess::Pions[(uint8_t)selected->GetTeamForChessGame()].GetStart(); node != NULL;
+		     node = node->next.Get())
+		{
+			if (node->payload->GetBoxXForChessGame() == x && node->payload->GetBoxZForChessGame() == z)
+			{
+				Chess::SelectedPion = NULL;
+				return true;
+			}
+		}
+
+		bool32_t attack = false;
+		Living*  victim = NULL;
+		for (node = Chess::Pions[((uint8_t)selected->GetTeamForChessGame() + 1) % 2].GetStart(); node != NULL;
+		     node = node->next.Get())
+		{
+			if (node->payload->GetBoxXForChessGame() == x && node->payload->GetBoxZForChessGame() == z)
+			{
+				if (Chess::SelectedVisual != NULL)
+				{
+					Chess::SelectedVisual->ToBeDeleted(false);
+					Chess::SelectedVisual = NULL;
+				}
+				victim = node->payload;
+				attack = true;
+				break;
+			}
+		}
+
+		bool32_t allowed;
+		if (x > PUZZLE_LARGE_GRID_SIZE - 1 || z > PUZZLE_LARGE_GRID_SIZE - 1)
+		{
+			allowed = false;
+		}
+		else if (attack == true)
+		{
+			allowed = selected->AttackAllowedForChessGame(x, z);
+		}
+		else
+		{
+			allowed = selected->MoveAllowedForChessGame(x, z);
+		}
+		if (!allowed)
 		{
 			Chess::SelectedPion = NULL;
 			return true;
 		}
-	}
 
-	bool32_t attack = false;
-	Living*  victim = NULL;
-	for (node = Chess::Pions[((uint8_t)selected->GetTeamForChessGame() + 1) % 2].GetStart(); node != NULL;
-	     node = node->next.Get())
-	{
-		if (node->payload->GetBoxXForChessGame() == x && node->payload->GetBoxZForChessGame() == z)
+		selected->SetBoxXForChessGame(x);
+		selected->SetBoxZForChessGame(z);
+		selected->Pos = Chess::Game->GetPosForObject(selected->GetBoxXForChessGame() * 2 + 1,
+		                                             selected->GetBoxZForChessGame() * 2 + 1);
+		Chess::SelectedVisual = GParticleContainer::CreateSpotVisualWithSpecifiedDuration(
+			Chess::Game->GetPosForObject(selected->GetBoxXForChessGame() * 2 + 1,
+		                                 selected->GetBoxZForChessGame() * 2 + 1),
+			SPOT_VISUAL_CREATURE_TARGET, 1.0f, 3, NULL);
+		if (attack)
 		{
-			if (Chess::SelectedVisual != NULL)
-			{
-				Chess::SelectedVisual->ToBeDeleted(false);
-				Chess::SelectedVisual = NULL;
-			}
-			victim = node->payload;
-			attack = true;
-			break;
+			victim->ToBeDeleted(false);
+			Chess::Pions[(uint8_t)victim->GetTeamForChessGame()].Remove(victim);
 		}
-	}
-
-	bool32_t allowed;
-	if (x > PUZZLE_LARGE_GRID_SIZE - 1 || z > PUZZLE_LARGE_GRID_SIZE - 1)
-	{
-		allowed = false;
-	}
-	else if (attack == true)
-	{
-		allowed = selected->AttackAllowedForChessGame(x, z);
-	}
-	else
-	{
-		allowed = selected->MoveAllowedForChessGame(x, z);
-	}
-	if (!allowed)
-	{
-		Chess::SelectedPion = NULL;
-		return true;
-	}
-
-	selected->SetBoxXForChessGame(x);
-	selected->SetBoxZForChessGame(z);
-	selected->Pos =
-		Chess::Game->GetPosForObject(selected->GetBoxXForChessGame() * 2 + 1, selected->GetBoxZForChessGame() * 2 + 1);
-	Chess::SelectedVisual = GParticleContainer::CreateSpotVisualWithSpecifiedDuration(
-		Chess::Game->GetPosForObject(selected->GetBoxXForChessGame() * 2 + 1, selected->GetBoxZForChessGame() * 2 + 1),
-		SPOT_VISUAL_CREATURE_TARGET, 1.0f, 3, NULL);
-	if (attack)
-	{
-		victim->ToBeDeleted(false);
-		Chess::Pions[(uint8_t)victim->GetTeamForChessGame()].Remove(victim);
 	}
 	Chess::SelectedPion = NULL;
 	return true;
