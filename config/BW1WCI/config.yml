@@ -320,6 +320,9 @@ block_relocations:
 # GDebug::ObjectTypeNames' "dry\0" and "Pot\0" read as addresses inside .text.
   - source: 0x00905A98
   - source: 0x00905C54
+# The puzzle maze table TiltMaze2's row ends "|\xAF|\0" read as 0x007CAF7C, inside .text.
+  - source: 0x009931C4
+  - source: 0x009931E8
 # BWGameSpy's L"Username already in use." and MPFEMessageObject's type descriptor name contain
 # words that read as code addresses; they are text, not pointers.
   - source: 0x00A3D3AC
@@ -876,6 +879,90 @@ add_relocations:
     type: x86_abs32
     target: '??5?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV01@AAK@Z'
     addend: 0x1A2
+# PuzzleGame::ProcessTheSius: dtk leaves the cases of its byte-indexed switch unanalysed and their operands unrelocated.
+  - source: 0x006EDCBD
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006EDCC3
+    type: x86_abs32
+    target: '__real@4@40088000000000000000'
+  - source: 0x006EDCCD
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006EDCD3
+    type: x86_abs32
+    target: '__real@4@40098000000000000000'
+  - source: 0x006EDCDD
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006EDCE3
+    type: x86_abs32
+    target: '__real@4@4009c000000000000000'
+  - source: 0x006EDCED
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006EDCF3
+    type: x86_abs32
+    target: '__real@4@40078000000000000000'
+  - source: 0x006EDCFD
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006EDD03
+    type: x86_abs32
+    target: '__real@4@4008c000000000000000'
+  - source: 0x006EDD0D
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006EDD13
+    type: x86_abs32
+    target: '__real@4@4009a000000000000000'
+  - source: 0x006EDD1D
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006EDD23
+    type: x86_abs32
+    target: '__real@4@4009e000000000000000'
+# PuzzleGame::ProcessTheSius: its second jump table (dtk misses it).
+  - source: 0x006EDEAC
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x54f
+  - source: 0x006EDEB0
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x5c7
+  - source: 0x006EDEB4
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x559
+  - source: 0x006EDEB8
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x589
+  - source: 0x006EDEBC
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x569
+  - source: 0x006EDEC0
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x599
+  - source: 0x006EDEC4
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x579
+  - source: 0x006EDEC8
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x5b9
+  - source: 0x006EDECC
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x5a9
+  - source: 0x006EDED0
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x5c7
 # FillIsland's row loop ends at the end of LandAvoid, not at LandAvoidValid.
   - source: 0x006FD063
     type: x86_abs32
