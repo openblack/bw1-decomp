@@ -46,8 +46,12 @@ void HelpSystem::GetHelpQueryOnGameThingWithPos(GameThingWithPos* thing)
 			RunMessage(QUERY_SCRIPTED_VILLAGER_TEXT, QUERY_SCRIPTED_VILLAGER_TEXT, "MultiHelpJustTalkWithText");
 			return;
 		}
+#ifdef VERSION_BW1W100
+		if (GVillagerInfo::GetDiscipleInfo()[villager->DiscipleType].UsesNothingToDoState != true)
+#else
 		if (!villager->IsDisciple() ||
 		    GVillagerInfo::GetDiscipleInfo()[villager->DiscipleType].UsesNothingToDoState != true)
+#endif
 		{
 			if (villager->IsDead())
 			{
