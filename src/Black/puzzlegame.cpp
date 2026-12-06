@@ -1799,6 +1799,20 @@ MapCoords PuzzleGame::GetImmersionMushroomPos(int index)
 	return pos;
 }
 
+// BW1W120 inlined BW1M119 inlined
+static inline int GetGridX(PuzzleGame* game, float dx, float dz)
+{
+	return roundNice((game->ScaledCos * dx - game->ScaledSin * dz) /
+	                 (game->Scale * game->Scale * LH_SIN_TABLE_ONE * LH_SIN_TABLE_ONE / 4));
+}
+
+// BW1W120 inlined BW1M119 inlined
+static inline int GetGridZ(PuzzleGame* game, float dx, float dz)
+{
+	return roundNice((game->ScaledSin * dx + game->ScaledCos * dz) /
+	                 (game->Scale * game->Scale * LH_SIN_TABLE_ONE * LH_SIN_TABLE_ONE / 4));
+}
+
 void PuzzleGame::ProcessImmersion()
 {
 	int i;
@@ -1828,12 +1842,10 @@ void PuzzleGame::ProcessImmersion()
 		}
 		if (ImmersionSlots[i]->Pos != GetImmersionMushroomPos(i))
 		{
-			float dx = (int)(ImmersionSlots[i]->Pos.x - Pos.x);
-			float dz = (int)(ImmersionSlots[i]->Pos.z - Pos.z);
-			int   x = roundNice((ScaledCos * dx - ScaledSin * dz) /
-			                    (Scale * Scale * LH_SIN_TABLE_ONE * LH_SIN_TABLE_ONE / 4));
-			int   z = roundNice((ScaledSin * dx + ScaledCos * dz) /
-			                    (Scale * Scale * LH_SIN_TABLE_ONE * LH_SIN_TABLE_ONE / 4));
+			int dx = ImmersionSlots[i]->Pos.x - Pos.x;
+			int dz = ImmersionSlots[i]->Pos.z - Pos.z;
+			int x = GetGridX(this, dx, dz);
+			int z = GetGridZ(this, dx, dz);
 			GameBegun = true;
 			if (x == 0 && z == 0)
 			{
@@ -1891,12 +1903,10 @@ void PuzzleGame::ProcessImmersion2()
 		}
 		if (Immersion2Slots[i]->Pos != GetGrainPos(i))
 		{
-			float dx = (int)(Immersion2Slots[i]->Pos.x - Pos.x);
-			float dz = (int)(Immersion2Slots[i]->Pos.z - Pos.z);
-			int   x = roundNice((ScaledCos * dx - ScaledSin * dz) /
-			                    (Scale * Scale * LH_SIN_TABLE_ONE * LH_SIN_TABLE_ONE / 4));
-			int   z = roundNice((ScaledSin * dx + ScaledCos * dz) /
-			                    (Scale * Scale * LH_SIN_TABLE_ONE * LH_SIN_TABLE_ONE / 4));
+			int dx = Immersion2Slots[i]->Pos.x - Pos.x;
+			int dz = Immersion2Slots[i]->Pos.z - Pos.z;
+			int x = GetGridX(this, dx, dz);
+			int z = GetGridZ(this, dx, dz);
 			GameBegun = true;
 			for (int j = 0; j < PUZZLE_IMMERSION2_ITEM_COUNT; j++)
 			{
@@ -2882,7 +2892,7 @@ void PuzzleGame::InitTotem()
 			Totems[i]->ActualHeight = TotemHeights[i];
 			Totems[i]->Flags |= GAME_THING_WITH_POS_FLAG_IMMOVABLE;
 			LHPoint delta = pos.GetLHPoint() - GetPosForObject(0, 0).GetLHPoint();
-			Totems[i]->SetYAngle((float)atan2(delta.z, delta.x) - HALF_PI_F);
+			Totems[i]->SetYAngle(atan2f(delta.z, delta.x) - HALF_PI_F);
 		}
 	}
 }
@@ -2921,14 +2931,7 @@ bool32_t PuzzleTotem::NetworkUnfriendlyLockedSelect(ControlHandUpdateInfo* info)
 		static float heightChangeScale = 1.5f;
 		InteractHeightOffset += info->HeightChange / heightChangeScale;
 		float range = GetTotemRange();
-		if (InteractHeightOffset < -range)
-		{
-			InteractHeightOffset = -range;
-		}
-		else if (InteractHeightOffset > 0.0f)
-		{
-			InteractHeightOffset = 0.0f;
-		}
+		CLAMP(InteractHeightOffset, -range, 0.0f);
 		float   maxHeight = MaxHeight;
 		int32_t height = (int32_t)((range - (float)fabs(InteractHeightOffset)) / range * maxHeight);
 		if (height > MaxHeight)
