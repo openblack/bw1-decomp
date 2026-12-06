@@ -6,7 +6,7 @@
 #include <mpg123/huffman.h>
 
 // BW1W120 1000ca50 BW1M119 011203b0 (LHCombined Release)
-static void dct36(real* inbuf, real* o1, real* o2, real* wintab, real* tsbuf);
+static void dct36(real* in, real* o1, real* o2, real* wintab, real* tsbuf);
 // BW1W120 1000d020 BW1M119 0111ff60 (LHCombined Release)
 static void dct12(real* in, real* rawout1, real* rawout2, register real* wi, register real* ts);
 
@@ -237,7 +237,7 @@ void make_decode_tables(long scaleval)
 	{
 		if (table < decwin + 512 + 16)
 		{
-			table[16] = table[0] = (double)intwinbase[j] / MPG_DECWIN_SCALE * (double)scaleval;
+			table[16] = table[0] = intwinbase[j] / MPG_DECWIN_SCALE * scaleval;
 		}
 		if (i % 32 == 31)
 		{
@@ -249,11 +249,11 @@ void make_decode_tables(long scaleval)
 		}
 	}
 
-	for (; i < 512; i++, j--, table += 32)
+	for (int coefficientIndex = j; i < 512; i++, coefficientIndex--, table += 32)
 	{
 		if (table < decwin + 512 + 16)
 		{
-			table[16] = table[0] = (double)intwinbase[j] / MPG_DECWIN_SCALE * (double)scaleval;
+			table[16] = table[0] = intwinbase[coefficientIndex] / MPG_DECWIN_SCALE * scaleval;
 		}
 		if (i % 32 == 31)
 		{
@@ -2989,13 +2989,11 @@ void MPGAudioDecoder::III_antialias(real xr[SBLIMIT][SSLIMIT], gr_info_s* gr_inf
 	}
 }
 
-static void dct36(real* inbuf, real* o1, real* o2, real* wintab, real* tsbuf)
+static void dct36(real* in, real* o1, real* o2, real* wintab, real* tsbuf)
 {
 	real tmp[18];
 
 	{
-		register real* in = inbuf;
-
 		in[17] += in[16];
 		in[16] += in[15];
 		in[15] += in[14];
