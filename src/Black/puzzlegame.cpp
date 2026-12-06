@@ -399,7 +399,7 @@ bool32_t PuzzleGame::IsComplete()
 		{
 			return false;
 		}
-		if (WalkState != 2)
+		if (WalkState != PUZZLE_WALK_STATE_ARRIVED)
 		{
 			return false;
 		}
@@ -785,25 +785,25 @@ void PuzzleGame::Process()
 					{
 						switch (i)
 						{
-						case 0:
+						case PUZZLE_DIRECTION_NORTH:
 							Heading = GAME_ANGLE_QUARTER_TURN;
 							TiltCellY++;
-							WalkState = 0;
+							WalkState = PUZZLE_WALK_STATE_TURN;
 							break;
-						case 1:
+						case PUZZLE_DIRECTION_EAST:
 							Heading = 0;
 							TiltCellX++;
-							WalkState = 0;
+							WalkState = PUZZLE_WALK_STATE_TURN;
 							break;
-						case 2:
+						case PUZZLE_DIRECTION_SOUTH:
 							Heading = GAME_ANGLE_QUARTER_TURN * 3;
 							TiltCellY--;
-							WalkState = 0;
+							WalkState = PUZZLE_WALK_STATE_TURN;
 							break;
-						case 3:
+						case PUZZLE_DIRECTION_WEST:
 							Heading = GAME_ANGLE_HALF_TURN;
 							TiltCellX--;
-							WalkState = 0;
+							WalkState = PUZZLE_WALK_STATE_TURN;
 							break;
 						}
 					}
@@ -813,16 +813,16 @@ void PuzzleGame::Process()
 			Walker->SetTowardsAngle(Heading);
 			if (Heading == Walker->GameAngle)
 			{
-				if (WalkState == 0)
+				if (WalkState == PUZZLE_WALK_STATE_TURN)
 				{
 					Walker->SetSpeedInMetresPerSecond(PUZZLE_THESEUS_SPEED);
 					Walker->SetupMoveToPos(GetPosForObject(TiltCellX * 2 + 1, TiltCellY * 2 + 1),
 					                       ANIMAL_STATE_DECIDE_WHAT_TO_DO);
-					WalkState = 1;
+					WalkState = PUZZLE_WALK_STATE_MOVE;
 				}
-				else if (WalkState == 1 && Walker->AreWeThere(0.0f))
+				else if (WalkState == PUZZLE_WALK_STATE_MOVE && Walker->AreWeThere(0.0f))
 				{
-					WalkState = 2;
+					WalkState = PUZZLE_WALK_STATE_ARRIVED;
 				}
 			}
 			if (Totems[PUZZLE_TILT_TOTEM_COUNT - 1]->ActualHeight != 0)
@@ -1358,7 +1358,7 @@ void PuzzleGame::ProcessTheSius()
 		return;
 	}
 	if (Goal->GetTopState() != VILLAGER_STATE_MOVE_TO_POS && Walker->GetTopState() != VILLAGER_STATE_MOVE_TO_POS &&
-	    WalkState == 2 && GoalWalkState == 2)
+	    WalkState == PUZZLE_WALK_STATE_ARRIVED && GoalWalkState == PUZZLE_WALK_STATE_ARRIVED)
 	{
 		if (SpotVisual != NULL)
 		{
@@ -1372,7 +1372,7 @@ void PuzzleGame::ProcessTheSius()
 		}
 		Goal->Pos != GetPosForObject(CellX * 2 + 1, CellY * 2 + 1);
 		Walker->Pos != GetPosForObject(TiltCellX * 2 + 1, TiltCellY * 2 + 1);
-		int direction = -2;
+		PUZZLE_DIRECTION direction = PUZZLE_DIRECTION_INVALID;
 		if ((AppliedMapPos.CellZ == 0 && AppliedMapPos.CellX == 0) ||
 		    Goal->GetTopState() == VILLAGER_STATE_MOVE_TO_POS || Walker->GetTopState() == VILLAGER_STATE_MOVE_TO_POS ||
 		    AppliedMapPos.x < Pos.x ||
@@ -1402,34 +1402,34 @@ void PuzzleGame::ProcessTheSius()
 		}
 		SpotVisual =
 			GParticleContainer::CreateSpotVisual(GetPosForObject(x, z), SPOT_VISUAL_CREATURE_TARGET, 1.0f, NULL);
-		int clicked = -2;
+		PUZZLE_DIRECTION clicked = PUZZLE_DIRECTION_INVALID;
 		x -= CellX * 2 + 1;
 		z -= CellY * 2 + 1;
 		if (abs(x) == 0 && abs(z) == 0)
 		{
-			clicked = -1;
+			clicked = PUZZLE_DIRECTION_NONE;
 		}
 		else if (abs(x) <= 1 && abs(z) <= 1)
 		{
-			clicked = -1;
+			clicked = PUZZLE_DIRECTION_NONE;
 		}
 		else if (abs(x) <= 1 && z > 0)
 		{
-			clicked = 0;
+			clicked = PUZZLE_DIRECTION_NORTH;
 		}
 		else if (abs(x) <= 1 && z < 0)
 		{
-			clicked = 2;
+			clicked = PUZZLE_DIRECTION_SOUTH;
 		}
 		else if (abs(z) <= 1 && x > 0)
 		{
-			clicked = 1;
+			clicked = PUZZLE_DIRECTION_EAST;
 		}
 		else if (abs(z) <= 1 && x < 0)
 		{
-			clicked = 3;
+			clicked = PUZZLE_DIRECTION_WEST;
 		}
-		if (clicked != -2)
+		if (clicked != PUZZLE_DIRECTION_INVALID)
 		{
 			if (!IsBlockInDirection(CellX, CellY, clicked))
 				direction = clicked;
@@ -1440,23 +1440,23 @@ void PuzzleGame::ProcessTheSius()
 		float        angle = baseAngle;
 		switch (direction)
 		{
-		case -2:
+		case PUZZLE_DIRECTION_INVALID:
 			return;
-		case -1:
+		case PUZZLE_DIRECTION_NONE:
 			move = false;
 			break;
-		case 0:
+		case PUZZLE_DIRECTION_NORTH:
 			CellY++;
 			angle += GAME_ANGLE_HALF_TURN;
 			break;
-		case 1:
+		case PUZZLE_DIRECTION_EAST:
 			CellX++;
 			angle += GAME_ANGLE_QUARTER_TURN;
 			break;
-		case 2:
+		case PUZZLE_DIRECTION_SOUTH:
 			CellY--;
 			break;
-		case 3:
+		case PUZZLE_DIRECTION_WEST:
 			CellX--;
 			angle += GAME_ANGLE_QUARTER_TURN * 3;
 			break;
@@ -1472,7 +1472,7 @@ void PuzzleGame::ProcessTheSius()
 		if (move)
 		{
 			GoalHeading = (uint16_t)angle;
-			GoalWalkState = 0;
+			GoalWalkState = PUZZLE_WALK_STATE_TURN;
 		}
 
 		bool32_t walkerMoves = true;
@@ -1482,7 +1482,7 @@ void PuzzleGame::ProcessTheSius()
 		{
 			count--;
 			GameBegun = true;
-			if (CellX > TiltCellX && !IsBlockInDirection(TiltCellX, TiltCellY, 1))
+			if (CellX > TiltCellX && !IsBlockInDirection(TiltCellX, TiltCellY, PUZZLE_DIRECTION_EAST))
 			{
 				TiltCellX++;
 				if (steps != 3)
@@ -1490,7 +1490,7 @@ void PuzzleGame::ProcessTheSius()
 					steps += 3;
 				}
 			}
-			else if (CellX < TiltCellX && !IsBlockInDirection(TiltCellX, TiltCellY, 3))
+			else if (CellX < TiltCellX && !IsBlockInDirection(TiltCellX, TiltCellY, PUZZLE_DIRECTION_WEST))
 			{
 				TiltCellX--;
 				if (steps != 18)
@@ -1498,7 +1498,7 @@ void PuzzleGame::ProcessTheSius()
 					steps += 18;
 				}
 			}
-			else if (CellY > TiltCellY && !IsBlockInDirection(TiltCellX, TiltCellY, 0))
+			else if (CellY > TiltCellY && !IsBlockInDirection(TiltCellX, TiltCellY, PUZZLE_DIRECTION_NORTH))
 			{
 				TiltCellY++;
 				if (steps != 9)
@@ -1506,7 +1506,7 @@ void PuzzleGame::ProcessTheSius()
 					steps += 9;
 				}
 			}
-			else if (CellY < TiltCellY && !IsBlockInDirection(TiltCellX, TiltCellY, 2))
+			else if (CellY < TiltCellY && !IsBlockInDirection(TiltCellX, TiltCellY, PUZZLE_DIRECTION_SOUTH))
 			{
 				TiltCellY--;
 				if (steps != 1)
@@ -1561,36 +1561,36 @@ void PuzzleGame::ProcessTheSius()
 		if (walkerMoves)
 		{
 			Heading = (uint16_t)angle;
-			WalkState = 0;
+			WalkState = PUZZLE_WALK_STATE_TURN;
 		}
 	}
 	Walker->SetTowardsAngle(Heading);
 	if (Heading == Walker->GameAngle)
 	{
-		if (WalkState == 0)
+		if (WalkState == PUZZLE_WALK_STATE_TURN)
 		{
 			Walker->SetSpeedInMetresPerSecond(PUZZLE_THESEUS_SPEED);
 			Walker->SetupMoveToPos(GetPosForObject(TiltCellX * 2 + 1, TiltCellY * 2 + 1),
 			                       ANIMAL_STATE_DECIDE_WHAT_TO_DO);
-			WalkState = 1;
+			WalkState = PUZZLE_WALK_STATE_MOVE;
 		}
-		else if (WalkState == 1 && Walker->AreWeThere(0.0f))
+		else if (WalkState == PUZZLE_WALK_STATE_MOVE && Walker->AreWeThere(0.0f))
 		{
-			WalkState = 2;
+			WalkState = PUZZLE_WALK_STATE_ARRIVED;
 		}
 	}
 	Goal->SetTowardsAngle(GoalHeading);
 	if (GoalHeading == Goal->GameAngle)
 	{
-		if (GoalWalkState == 0)
+		if (GoalWalkState == PUZZLE_WALK_STATE_TURN)
 		{
 			Goal->SetSpeedInMetresPerSecond(PUZZLE_THESEUS_SPEED);
 			Goal->SetupMoveToPos(GetPosForObject(CellX * 2 + 1, CellY * 2 + 1), ANIMAL_STATE_DECIDE_WHAT_TO_DO);
-			GoalWalkState = 1;
+			GoalWalkState = PUZZLE_WALK_STATE_MOVE;
 		}
-		else if (GoalWalkState == 1 && Goal->AreWeThere(0.0f))
+		else if (GoalWalkState == PUZZLE_WALK_STATE_MOVE && Goal->AreWeThere(0.0f))
 		{
-			GoalWalkState = 2;
+			GoalWalkState = PUZZLE_WALK_STATE_ARRIVED;
 		}
 	}
 }
@@ -1725,7 +1725,7 @@ void PuzzleGame::CreateGrainForPos(int index)
 void PuzzleGame::CreateAltar()
 {
 	Altar = MobileObject::Create(Pos, &GMobileObjectInfo::GetInfo()[MOBILE_OBJECT_CAULDRON], NULL,
-	                             YAngle * (PI_F / 512), Scale);
+	                             YAngle * (PI_F / GAME_ANGLE_QUARTER_TURN), Scale);
 	Altar->Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
 	Altar->Flags |= GAME_THING_WITH_POS_FLAG_IMMOVABLE;
 }
@@ -2067,7 +2067,8 @@ void PuzzleGame::InitTrees()
 	{
 		for (j = 0; j < PUZZLE_TREE_GRID_SIZE; j++)
 		{
-			Mists[i][j] = Mist::Create(GetPosForObject(i, j), 1.0f, 59, 139, 101, 20, 4.0f);
+			Mists[i][j] = Mist::Create(GetPosForObject(i, j), 1.0f, PUZZLE_TREE_MIST_RED, PUZZLE_TREE_MIST_BLUE,
+			                           PUZZLE_TREE_MIST_GREEN, PUZZLE_TREE_MIST_ALPHA, PUZZLE_TREE_MIST_HEIGHT_SCALE);
 			Animals[i][j] = Animal::CreateFromType(GetPosForObject(1, 1), &GAnimalInfo::Infos[ANIMAL_INFO_BAT], NULL,
 			                                       flock, PUZZLE_TREE_ANIMAL_AGE);
 			Animals[i][j]->SetTopState(ANIMAL_STATE_DECIDE_WHAT_TO_DO);
@@ -2082,13 +2083,13 @@ MobileStatic* PuzzleGame::CreateFenceForPos(int x, int z, bool32_t vertical)
 	{
 		fence = MobileStatic::Create(GetPosForObject(x * 2, z * 2 + 1),
 		                             &GMobileStaticInfo::Infos[MOBILE_STATIC_INFO_CELT_FENCE_SHORT], NULL, NULL, 0.0f,
-		                             YAngle * PI_F / 512.0 + HALF_PI_F, 0.0f, Scale);
+		                             YAngle * PI_F / (double)GAME_ANGLE_QUARTER_TURN + HALF_PI_F, 0.0f, Scale);
 	}
 	else
 	{
 		fence = MobileStatic::Create(GetPosForObject(x * 2 + 1, z * 2),
 		                             &GMobileStaticInfo::Infos[MOBILE_STATIC_INFO_CELT_FENCE_SHORT], NULL, NULL, 0.0f,
-		                             YAngle * PI_F / 512.0, 0.0f, Scale);
+		                             YAngle * PI_F / (double)GAME_ANGLE_QUARTER_TURN, 0.0f, Scale);
 	}
 	fence->SetIndestructable(true);
 	return fence;
@@ -3110,15 +3111,15 @@ bool32_t PuzzleGame::IsBlockInDirection(int x, int z, int direction)
 {
 	switch (direction)
 	{
-	case -1:
+	case PUZZLE_DIRECTION_NONE:
 		return false;
-	case 0:
-	case 1:
+	case PUZZLE_DIRECTION_NORTH:
+	case PUZZLE_DIRECTION_EAST:
 		return IsBlockInDirectionSimple(x, z, direction);
-	case 2:
-		return IsBlockInDirectionSimple(x, z - 1, 0);
-	case 3:
-		return IsBlockInDirectionSimple(x - 1, z, 1);
+	case PUZZLE_DIRECTION_SOUTH:
+		return IsBlockInDirectionSimple(x, z - 1, PUZZLE_DIRECTION_NORTH);
+	case PUZZLE_DIRECTION_WEST:
+		return IsBlockInDirectionSimple(x - 1, z, PUZZLE_DIRECTION_EAST);
 	}
 	return false;
 }
@@ -3129,12 +3130,12 @@ bool32_t PuzzleGame::IsBlockInDirectionSimple(int x, int z, int direction)
 	{
 		return true;
 	}
-	if (direction == 0)
+	if (direction == PUZZLE_DIRECTION_NORTH)
 	{
 		return GetMaze()[PUZZLE_LARGE_GRID_SIZE - 1 - z][x] == PUZZLE_MAZE_FENCE_HORIZONTAL ||
 		       GetMaze()[PUZZLE_LARGE_GRID_SIZE - 1 - z][x] == PUZZLE_MAZE_FENCE_BOTH;
 	}
-	if (direction == 1)
+	if (direction == PUZZLE_DIRECTION_EAST)
 	{
 		return GetMaze()[PUZZLE_LARGE_GRID_SIZE - 1 - z][x] == PUZZLE_MAZE_FENCE_VERTICAL ||
 		       GetMaze()[PUZZLE_LARGE_GRID_SIZE - 1 - z][x] == PUZZLE_MAZE_FENCE_BOTH;
@@ -3149,18 +3150,18 @@ void PuzzleGame::InitTheseus()
 
 	ScaledSin /= PUZZLE_LION_SHEEP_SCALE_DIVISOR;
 	ScaledCos /= PUZZLE_LION_SHEEP_SCALE_DIVISOR;
-	GoalWalkState = 0;
-	WalkState = 0;
+	GoalWalkState = PUZZLE_WALK_STATE_TURN;
+	WalkState = PUZZLE_WALK_STATE_TURN;
 	for (i = 0; i < GetGridSize() + 1; i++)
 	{
 		for (j = 0; j < GetGridSize() + 1; j++)
 		{
-			if (j != GetGridSize() && IsBlockInDirectionSimple(i - 1, j, 1))
+			if (j != GetGridSize() && IsBlockInDirectionSimple(i - 1, j, PUZZLE_DIRECTION_EAST))
 			{
 				Fences[PUZZLE_FENCE_DIRECTION_VERTICAL][i][j] = CreateFenceForPos(i, j, true);
 				Fences[PUZZLE_FENCE_DIRECTION_VERTICAL][i][j]->Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
 			}
-			if (i != GetGridSize() && IsBlockInDirectionSimple(i, j - 1, 0))
+			if (i != GetGridSize() && IsBlockInDirectionSimple(i, j - 1, PUZZLE_DIRECTION_NORTH))
 			{
 				Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j] = CreateFenceForPos(i, j, false);
 				Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j]->Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
@@ -3524,7 +3525,7 @@ void PuzzleGame::CreatePion(char team, long x, long z, char type)
 {
 	int      gridX = x * 2 + 1;
 	int      gridZ = z * 2 + 1;
-	uint16_t angles[2] = {0x200, 0x600};
+	uint16_t angles[2] = {GAME_ANGLE_QUARTER_TURN, GAME_ANGLE_QUARTER_TURN * 3};
 	switch (type)
 	{
 	case CHESS_PIECE_TYPE_PION: {
