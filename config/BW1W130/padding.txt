@@ -3934,6 +3934,13 @@
 0x007540EA copy_run 0x007540A5  # Utils
 0x0075426A copy_run 0x007540EA  # Utils
 0x007542F6 jmp_run 0x0075426A  # Utils
+0x0075E643 padding_bytes d8cdff5fb8010000005ec20800  # VillagerDance
+0x0075E66B call_rel32 0x004034F9  # VillagerDance
+0x0075E705 padding_bytes c705acafe300ffffffffc3  # VillagerDance
+0x0075E731 padding_bytes eaff85ff75b133c05f5ee9c1ffffff  # VillagerDance
+0x0075E761 padding_bytes 83c01450e8654de9ffb801000000c3  # VillagerDance
+0x0075E7D4 padding_bytes 50e8354de9ffb8e981ffffff  # VillagerDance
+0x0075E867 padding_bytes 4115e9ff5e83c40cc3  # VillagerDance
 0x00764C73 jmp_run 0x00764C12  # VillagerHome
 0x00764D52 jmp_run 0x00764C73  # VillagerHome
 0x00764DE6 copy_run 0x00764D52  # VillagerHome
