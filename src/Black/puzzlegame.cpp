@@ -1377,14 +1377,10 @@ void PuzzleGame::ProcessTheSius()
 		    Goal->GetTopState() == VILLAGER_STATE_MOVE_TO_POS || Walker->GetTopState() == VILLAGER_STATE_MOVE_TO_POS ||
 		    AppliedMapPos.x < Pos.x ||
 		    AppliedMapPos.x > GetPosForObject(GetGridSize() * 2 + 2, GetGridSize() * 2 + 2).x)
-		{
 			return;
-		}
 		uint32_t clickZ = AppliedMapPos.z;
 		if (clickZ < Pos.z || clickZ > GetPosForObject(GetGridSize() * 2 + 2, GetGridSize() * 2 + 2).z)
-		{
 			return;
-		}
 		float dx = (int)(AppliedMapPos.x - Pos.x);
 		float dz = (int)(AppliedMapPos.z - Pos.z);
 		int   x = (long)((ScaledCos * dx - ScaledSin * dz) /
@@ -1430,10 +1426,8 @@ void PuzzleGame::ProcessTheSius()
 			clicked = PUZZLE_DIRECTION_WEST;
 		}
 		if (clicked != PUZZLE_DIRECTION_INVALID)
-		{
 			if (!IsBlockInDirection(CellX, CellY, clicked))
 				direction = clicked;
-		}
 		bool32_t     move = true;
 		const float  quarterTurn = GAME_ANGLE_QUARTER_TURN;
 		static float baseAngle = -quarterTurn;
