@@ -39,6 +39,7 @@ struct LHCoord;
 class LH3DObject;
 class LHPlayer;
 struct LHPoint;
+class LookingForArray;
 class Object;
 class WorshipSpellIcon;
 struct GestureSystemPacketData;
@@ -177,8 +178,16 @@ public:
 	void KeyBoardRepeatSpell();
 	// BW1W120 005d03d0 BW1M119 013607c0
 	void KeyBoardStartSpellSelectionSystem();
+	// BW1W120 005cf300 BW1M119 0106bef0
+	void ProcessPowerUpSystem();
+	// BW1W120 005d01f0 BW1M119 013608a0
+	void DoLeashSelectionSystem(LookingForArray& looking_for);
 	// BW1W120 005d8dd0 BW1M119 0136efb0
 	void SetImmersionGainAndFrequency(IMMERSION_EFFECT_TYPE type, unsigned long gain, unsigned long frequency);
+	// BW1W120 005d8d00 BW1M119 0136f050
+	static void SetPeriodAndDurationKeepingRatio(IMMERSION_EFFECT_TYPE type, float period);
+	// BW1W120 005d8320 BW1M119 010935d0
+	void UpdateCollideImmersion();
 	// BW1W120 005d8af0 BW1M119 0136f110
 	void StopAllImmersion();
 	// BW1W120 005d8a80 BW1M119 0136f1a0
@@ -246,6 +255,8 @@ public:
 	void SetToZero();
 	// BW1W120 005ce670 BW1M119 013637d0
 	void Init(uint8_t player_number);
+	// BW1W120 005ce750 BW1M119 013636d0
+	void UnInit();
 	// BW1W120 005ce7f0 BW1M119 01363560
 	void InitLeash();
 	// BW1W120 005ce920 BW1M119 01363380
@@ -280,6 +291,8 @@ public:
 	void StartPlayBack(char* path, uint32_t task, bool32_t without_hand_modify);
 	// BW1W120 005d0610 BW1M119 01086440
 	void UpdateHandRenderCollide();
+	// BW1W120 005d5a70 BW1M119 010768d0
+	void UpdateInterfaceCollide();
 	// BW1W120 005d7e40 BW1M119 01077010
 	void CalculateHandState();
 	// BW1W120 005ce3f0 BW1M119 01363de0
@@ -289,10 +302,16 @@ public:
 	// BW1W120 005d78d0 BW1M119 01087140
 	static void CalculateToolTip(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align,
 	                             HELP_EVENT_TYPE* event);
+	// BW1W120 005d67f0 BW1M119 01087f60
+	void CalculateLeashToolTip(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
+	// BW1W120 005d7190 BW1M119 0136da00
+	void CalculateCanSelectLock(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
 	// BW1W120 005ceba0 BW1M119 01362e80
 	bool32_t LoadFiles();
 	// BW1W120 005d9130 BW1M119 01033f60
 	void UpdateAllLeashes();
+	// BW1W120 005d94a0 BW1M119 01033e80
+	void UpdateLocalLeashesFromInterfaceStatus();
 	// BW1W120 005d9d80 BW1M119 010042e0
 	bool SendMessageA(INTERFACE_MESSAGE_TYPES param_1, LHCoord* param_2);
 	// BW1W120 005d9dd0 BW1M119 0109e2e0
@@ -313,6 +332,8 @@ public:
 	bool32_t InterfaceStateIsCollideObjectRelated();
 	// BW1W120 005d1120 BW1M119 01031930
 	void InterfaceActionProcess();
+	// BW1W120 005d2a70 BW1M119 01028300
+	void InterfaceActionProcessFirstGUIFeatures();
 	// BW1W120 005d2980 BW1M119 01367fc0
 	void SetActionState(INTERFACE_ACTION_STATE state);
 	// BW1W120 005d2990 BW1M119 010272e0
