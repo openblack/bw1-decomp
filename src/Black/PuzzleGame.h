@@ -93,6 +93,20 @@ enum CHESS_PIECE_TYPE
 	CHESS_PIECE_TYPE_KING
 };
 
+enum PUZZLE_FENCE_DIRECTION
+{
+	PUZZLE_FENCE_DIRECTION_VERTICAL,
+	PUZZLE_FENCE_DIRECTION_HORIZONTAL,
+	PUZZLE_FENCE_DIRECTION_COUNT
+};
+
+enum PUZZLE_ARMY
+{
+	PUZZLE_ARMY_LION,
+	PUZZLE_ARMY_SHEEP,
+	PUZZLE_ARMY_COUNT
+};
+
 // Forward Declares
 
 class Abode;
@@ -179,8 +193,7 @@ public:
 	Tree*                     CornerTrees[4];
 	GStreetLantern*           SideLanterns[4];
 	GParticleContainer*       SpotVisuals[PUZZLE_TOTEM_COUNT];
-	MobileStatic*             VerticalFences[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE];
-	MobileStatic*             HorizontalFences[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE];
+	MobileStatic*             Fences[PUZZLE_FENCE_DIRECTION_COUNT][PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE];
 	MobileObject*             Altar;
 	float                     Scale;
 	uint16_t                  YAngle;
@@ -203,8 +216,7 @@ public:
 	int32_t                   HanoiStableCount;
 	PuzzleLion*               Lions[PUZZLE_LION_SHEEP_ARMY_SIZE];
 	PuzzleSheep*              Sheep[PUZZLE_LION_SHEEP_ARMY_SIZE];
-	int32_t                   LionArmyPosition[PUZZLE_LION_SHEEP_ARMY_SIZE];
-	int32_t                   SheepArmyPosition[PUZZLE_LION_SHEEP_ARMY_SIZE];
+	int32_t                   ArmyPositions[PUZZLE_ARMY_COUNT][PUZZLE_LION_SHEEP_ARMY_SIZE];
 	int32_t                   Way;
 	PuzzleGrain*              Immersion2Slots[PUZZLE_IMMERSION2_SLOT_COUNT];
 	PuzzleMobileObject*       ImmersionSlots[PUZZLE_IMMERSION_SLOT_COUNT];

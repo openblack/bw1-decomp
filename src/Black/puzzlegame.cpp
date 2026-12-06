@@ -106,8 +106,8 @@ PuzzleGame::PuzzleGame(const MapCoords& coords, SCRIPT_PUZZLE_GAME_TYPE type, ui
 	{
 		for (j = 0; j < PUZZLE_FENCE_GRID_SIZE; j++)
 		{
-			HorizontalFences[i][j] = NULL;
-			VerticalFences[i][j] = NULL;
+			Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j] = NULL;
+			Fences[PUZZLE_FENCE_DIRECTION_VERTICAL][i][j] = NULL;
 		}
 	}
 	Walker = NULL;
@@ -372,7 +372,7 @@ bool32_t PuzzleGame::IsComplete()
 		{
 			for (i = 0; i < GetGridSize(); i++)
 			{
-				if (LionArmyPosition[i] != GetGridSize() - 2)
+				if (ArmyPositions[PUZZLE_ARMY_LION][i] != GetGridSize() - 2)
 				{
 					return false;
 				}
@@ -382,7 +382,7 @@ bool32_t PuzzleGame::IsComplete()
 		{
 			for (i = 0; i < GetGridSize(); i++)
 			{
-				if (SheepArmyPosition[i] != GetGridSize() - 2)
+				if (ArmyPositions[PUZZLE_ARMY_SHEEP][i] != GetGridSize() - 2)
 				{
 					return false;
 				}
@@ -478,15 +478,15 @@ void PuzzleGame::FullDelete(bool32_t delete_now)
 		{
 			for (j = 0; j < PUZZLE_FENCE_GRID_SIZE; j++)
 			{
-				if (VerticalFences[i][j] != NULL)
+				if (Fences[PUZZLE_FENCE_DIRECTION_VERTICAL][i][j] != NULL)
 				{
-					VerticalFences[i][j]->ToBeDeleted(false);
-					VerticalFences[i][j] = NULL;
+					Fences[PUZZLE_FENCE_DIRECTION_VERTICAL][i][j]->ToBeDeleted(false);
+					Fences[PUZZLE_FENCE_DIRECTION_VERTICAL][i][j] = NULL;
 				}
-				if (HorizontalFences[i][j] != NULL)
+				if (Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j] != NULL)
 				{
-					HorizontalFences[i][j]->ToBeDeleted(false);
-					HorizontalFences[i][j] = NULL;
+					Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j]->ToBeDeleted(false);
+					Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j] = NULL;
 				}
 			}
 		}
@@ -595,34 +595,36 @@ void PuzzleGame::RecreateFences()
 	{
 		for (int j = 0; j < PUZZLE_FENCE_GRID_SIZE; j++)
 		{
-			if (VerticalFences[i][j] != NULL)
+			if (Fences[PUZZLE_FENCE_DIRECTION_VERTICAL][i][j] != NULL)
 			{
-				VerticalFences[i][j]->SetTemperature(0.0f, NULL);
-				if (!VerticalFences[i][j]->IsAvailable())
+				Fences[PUZZLE_FENCE_DIRECTION_VERTICAL][i][j]->SetTemperature(0.0f, NULL);
+				if (!Fences[PUZZLE_FENCE_DIRECTION_VERTICAL][i][j]->IsAvailable())
 				{
-					VerticalFences[i][j] = CreateFenceForPos(i, j, true);
+					Fences[PUZZLE_FENCE_DIRECTION_VERTICAL][i][j] = CreateFenceForPos(i, j, true);
 				}
-				else if (VerticalFences[i][j]->Pos != GetPosForObject(i * 2, j * 2 + 1))
+				else if (Fences[PUZZLE_FENCE_DIRECTION_VERTICAL][i][j]->Pos != GetPosForObject(i * 2, j * 2 + 1))
 				{
-					GoolooGooloo(VerticalFences[i][j]);
-					VerticalFences[i][j]->ToBeDeleted(false);
-					VerticalFences[i][j] = CreateFenceForPos(i, j, true);
-					VerticalFences[i][j]->Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
+					GoolooGooloo(Fences[PUZZLE_FENCE_DIRECTION_VERTICAL][i][j]);
+					Fences[PUZZLE_FENCE_DIRECTION_VERTICAL][i][j]->ToBeDeleted(false);
+					Fences[PUZZLE_FENCE_DIRECTION_VERTICAL][i][j] = CreateFenceForPos(i, j, true);
+					Fences[PUZZLE_FENCE_DIRECTION_VERTICAL][i][j]->Flags |=
+						GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
 				}
 			}
-			if (HorizontalFences[i][j] != NULL)
+			if (Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j] != NULL)
 			{
-				HorizontalFences[i][j]->SetTemperature(0.0f, NULL);
-				if (!HorizontalFences[i][j]->IsAvailable())
+				Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j]->SetTemperature(0.0f, NULL);
+				if (!Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j]->IsAvailable())
 				{
-					HorizontalFences[i][j] = CreateFenceForPos(i, j, false);
+					Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j] = CreateFenceForPos(i, j, false);
 				}
-				else if (HorizontalFences[i][j]->Pos != GetPosForObject(i * 2 + 1, j * 2))
+				else if (Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j]->Pos != GetPosForObject(i * 2 + 1, j * 2))
 				{
-					GoolooGooloo(HorizontalFences[i][j]);
-					HorizontalFences[i][j]->ToBeDeleted(false);
-					HorizontalFences[i][j] = CreateFenceForPos(i, j, false);
-					HorizontalFences[i][j]->Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
+					GoolooGooloo(Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j]);
+					Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j]->ToBeDeleted(false);
+					Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j] = CreateFenceForPos(i, j, false);
+					Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j]->Flags |=
+						GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
 				}
 			}
 		}
@@ -1135,7 +1137,7 @@ void PuzzleGame::Process()
 		{
 			for (i = 0; i < GetGridSize(); i++)
 			{
-				if (SheepArmyPosition[i] != GetGridSize() - 2)
+				if (ArmyPositions[PUZZLE_ARMY_SHEEP][i] != GetGridSize() - 2)
 				{
 					finished = false;
 				}
@@ -1145,7 +1147,7 @@ void PuzzleGame::Process()
 		{
 			for (i = 0; i < GetGridSize(); i++)
 			{
-				if (LionArmyPosition[i] != GetGridSize() - 2)
+				if (ArmyPositions[PUZZLE_ARMY_LION][i] != GetGridSize() - 2)
 				{
 					finished = false;
 				}
@@ -1159,8 +1161,8 @@ void PuzzleGame::Process()
 		{
 			for (i = 0; i < GetGridSize(); i++)
 			{
-				SheepArmyPosition[i] = 0;
-				LionArmyPosition[i] = 0;
+				ArmyPositions[PUZZLE_ARMY_SHEEP][i] = 0;
+				ArmyPositions[PUZZLE_ARMY_LION][i] = 0;
 				CreateLion(i);
 				CreateSheep(i);
 			}
@@ -1192,13 +1194,13 @@ void PuzzleGame::Process()
 					                    (Scale * Scale * PUZZLE_CHESS_SCALED_ONE * PUZZLE_CHESS_SCALED_ONE));
 					int   z = roundNice((ScaledCos * dz + ScaledSin * dx) /
 					                    (Scale * Scale * PUZZLE_CHESS_SCALED_ONE * PUZZLE_CHESS_SCALED_ONE));
-					if (x / 2 == i && z / 2 >= 0 && z / 2 < GetGridSize() - SheepArmyPosition[i] - 1)
+					if (x / 2 == i && z / 2 >= 0 && z / 2 < GetGridSize() - ArmyPositions[PUZZLE_ARMY_SHEEP][i] - 1)
 					{
-						if (LionArmyPosition[i] != z / 2)
+						if (ArmyPositions[PUZZLE_ARMY_LION][i] != z / 2)
 						{
 							moved++;
 						}
-						LionArmyPosition[i] = z / 2;
+						ArmyPositions[PUZZLE_ARMY_LION][i] = z / 2;
 					}
 				}
 				CreateLion(i);
@@ -1217,13 +1219,13 @@ void PuzzleGame::Process()
 					if (x / 2 == i)
 					{
 						int position = GetGridSize() - z / 2 - 1;
-						if (position >= 0 && position < GetGridSize() - LionArmyPosition[i] - 1)
+						if (position >= 0 && position < GetGridSize() - ArmyPositions[PUZZLE_ARMY_LION][i] - 1)
 						{
-							if (SheepArmyPosition[i] != position)
+							if (ArmyPositions[PUZZLE_ARMY_SHEEP][i] != position)
 							{
 								moved++;
 							}
-							SheepArmyPosition[i] = position;
+							ArmyPositions[PUZZLE_ARMY_SHEEP][i] = position;
 						}
 					}
 				}
@@ -1237,22 +1239,23 @@ void PuzzleGame::Process()
 				int nimSum = 0;
 				for (i = 0; i < GetGridSize(); i++)
 				{
-					nimSum ^= GetGridSize() - LionArmyPosition[i] - SheepArmyPosition[i] - 2;
+					nimSum ^=
+						GetGridSize() - ArmyPositions[PUZZLE_ARMY_LION][i] - ArmyPositions[PUZZLE_ARMY_SHEEP][i] - 2;
 				}
 				if (nimSum == 0)
 				{
 					int army = GAME_RAND(1204, GetGridSize());
 					for (i = 0; i < GetGridSize(); i++, army = (army + 1) % GetGridSize())
 					{
-						int gap = GetGridSize() - LionArmyPosition[army] - 2;
+						int gap = GetGridSize() - ArmyPositions[PUZZLE_ARMY_LION][army] - 2;
 						if (gap != 0)
 						{
 							int position = GAME_RAND(1210, gap);
-							if (position >= SheepArmyPosition[army])
+							if (position >= ArmyPositions[PUZZLE_ARMY_SHEEP][army])
 							{
 								position++;
 							}
-							SheepArmyPosition[army] = position;
+							ArmyPositions[PUZZLE_ARMY_SHEEP][army] = position;
 							Sheep[army]->SetupMoveToPos(GetSheepArmyPosition(army), ANIMAL_STATE_DECIDE_WHAT_TO_DO);
 							break;
 						}
@@ -1263,10 +1266,11 @@ void PuzzleGame::Process()
 					int army = GAME_RAND(1221, GetGridSize());
 					for (i = 0; i < GetGridSize(); i++, army = (army + 1) % GetGridSize())
 					{
-						int gap = GetGridSize() - LionArmyPosition[army] - SheepArmyPosition[army] - 2;
+						int gap = GetGridSize() - ArmyPositions[PUZZLE_ARMY_LION][army] -
+						          ArmyPositions[PUZZLE_ARMY_SHEEP][army] - 2;
 						if ((gap ^ nimSum) < gap)
 						{
-							SheepArmyPosition[army] += gap - (gap ^ nimSum);
+							ArmyPositions[PUZZLE_ARMY_SHEEP][army] += gap - (gap ^ nimSum);
 							Sheep[army]->SetupMoveToPos(GetSheepArmyPosition(army), ANIMAL_STATE_DECIDE_WHAT_TO_DO);
 							break;
 						}
@@ -1278,22 +1282,23 @@ void PuzzleGame::Process()
 				int nimSum = 0;
 				for (i = 0; i < GetGridSize(); i++)
 				{
-					nimSum ^= GetGridSize() - LionArmyPosition[i] - SheepArmyPosition[i] - 2;
+					nimSum ^=
+						GetGridSize() - ArmyPositions[PUZZLE_ARMY_LION][i] - ArmyPositions[PUZZLE_ARMY_SHEEP][i] - 2;
 				}
 				if (nimSum == 0)
 				{
 					int army = GAME_RAND(1247, GetGridSize());
 					for (i = 0; i < GetGridSize(); i++, army = (army + 1) % GetGridSize())
 					{
-						int gap = GetGridSize() - SheepArmyPosition[army] - 2;
+						int gap = GetGridSize() - ArmyPositions[PUZZLE_ARMY_SHEEP][army] - 2;
 						if (gap != 0)
 						{
 							int position = GAME_RAND(1253, gap);
-							if (position >= LionArmyPosition[army])
+							if (position >= ArmyPositions[PUZZLE_ARMY_LION][army])
 							{
 								position++;
 							}
-							LionArmyPosition[army] = position;
+							ArmyPositions[PUZZLE_ARMY_LION][army] = position;
 							Lions[army]->SetupMoveToPos(GetLionArmyPosition(army), ANIMAL_STATE_DECIDE_WHAT_TO_DO);
 							break;
 						}
@@ -1304,10 +1309,11 @@ void PuzzleGame::Process()
 					int army = GAME_RAND(1264, GetGridSize());
 					for (i = 0; i < GetGridSize(); i++, army = (army + 1) % GetGridSize())
 					{
-						int gap = GetGridSize() - LionArmyPosition[army] - SheepArmyPosition[army] - 2;
+						int gap = GetGridSize() - ArmyPositions[PUZZLE_ARMY_LION][army] -
+						          ArmyPositions[PUZZLE_ARMY_SHEEP][army] - 2;
 						if ((gap ^ nimSum) < gap)
 						{
-							LionArmyPosition[army] += gap - (gap ^ nimSum);
+							ArmyPositions[PUZZLE_ARMY_LION][army] += gap - (gap ^ nimSum);
 							Lions[army]->SetupMoveToPos(GetLionArmyPosition(army), ANIMAL_STATE_DECIDE_WHAT_TO_DO);
 							break;
 						}
@@ -1393,9 +1399,9 @@ void PuzzleGame::ProcessTheSius()
 		}
 		SpotVisual =
 			GParticleContainer::CreateSpotVisual(GetPosForObject(x, z), SPOT_VISUAL_CREATURE_TARGET, 1.0f, NULL);
+		int clicked = -2;
 		x -= CellX * 2 + 1;
 		z -= CellY * 2 + 1;
-		int clicked;
 		if (abs(x) == 0 && abs(z) == 0)
 		{
 			clicked = -1;
@@ -1420,15 +1426,11 @@ void PuzzleGame::ProcessTheSius()
 		{
 			clicked = 3;
 		}
-		else
+		if (clicked != -2)
 		{
-			goto turn;
+			if (!IsBlockInDirection(CellX, CellY, clicked))
+				direction = clicked;
 		}
-		if (!IsBlockInDirection(CellX, CellY, clicked))
-		{
-			direction = clicked;
-		}
-	turn:
 		bool32_t     move = true;
 		const float  quarterTurn = GAME_ANGLE_QUARTER_TURN;
 		static float baseAngle = -quarterTurn;
@@ -2091,18 +2093,18 @@ void PuzzleGame::InitLionSheep()
 		{
 			if (j != GetGridSize())
 			{
-				VerticalFences[i][j] = CreateFenceForPos(i, j, true);
+				Fences[PUZZLE_FENCE_DIRECTION_VERTICAL][i][j] = CreateFenceForPos(i, j, true);
 			}
 			if (i != GetGridSize())
 			{
-				HorizontalFences[i][j] = CreateFenceForPos(i, j, false);
+				Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j] = CreateFenceForPos(i, j, false);
 			}
 		}
 	}
 	for (i = 0; i < GetGridSize(); i++)
 	{
-		SheepArmyPosition[i] = 0;
-		LionArmyPosition[i] = 0;
+		ArmyPositions[PUZZLE_ARMY_SHEEP][i] = 0;
+		ArmyPositions[PUZZLE_ARMY_LION][i] = 0;
 	}
 	for (i = 0; i < GetGridSize(); i++)
 	{
@@ -2113,12 +2115,12 @@ void PuzzleGame::InitLionSheep()
 
 MapCoords PuzzleGame::GetLionArmyPosition(int index)
 {
-	return GetPosForObject(index * 2 + 1, LionArmyPosition[index] * 2 + 1);
+	return GetPosForObject(index * 2 + 1, ArmyPositions[PUZZLE_ARMY_LION][index] * 2 + 1);
 }
 
 MapCoords PuzzleGame::GetSheepArmyPosition(int index)
 {
-	return GetPosForObject(index * 2 + 1, (GetGridSize() - SheepArmyPosition[index]) * 2 - 1);
+	return GetPosForObject(index * 2 + 1, (GetGridSize() - ArmyPositions[PUZZLE_ARMY_SHEEP][index]) * 2 - 1);
 }
 
 void PuzzleGame::CreateSheep(int index)
@@ -2353,15 +2355,15 @@ bool32_t PuzzleGame::Save(GameOSFile& file)
 		{
 			for (j = 0; j < PUZZLE_FENCE_GRID_SIZE; j++)
 			{
-				file.WritePtr(HorizontalFences[i][j]);
-				file.WritePtr(HorizontalFences[i][j]);
+				file.WritePtr(Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j]);
+				file.WritePtr(Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j]);
 			}
 			if (i < PUZZLE_LION_SHEEP_ARMY_SIZE)
 			{
 				file.WritePtr(Lions[i]);
 				file.WritePtr(Sheep[i]);
-				file.WriteIt(LionArmyPosition[i]);
-				file.WriteIt(SheepArmyPosition[i]);
+				file.WriteIt(ArmyPositions[PUZZLE_ARMY_LION][i]);
+				file.WriteIt(ArmyPositions[PUZZLE_ARMY_SHEEP][i]);
 			}
 		}
 		for (i = 0; i < PUZZLE_IMMERSION_SLOT_COUNT; i++)
@@ -2427,15 +2429,15 @@ bool32_t PuzzleGame::Load(GameOSFile& file)
 		{
 			for (j = 0; j < PUZZLE_FENCE_GRID_SIZE; j++)
 			{
-				file.ReadPtr((GameThing**)&HorizontalFences[i][j]);
-				file.ReadPtr((GameThing**)&HorizontalFences[i][j]);
+				file.ReadPtr((GameThing**)&Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j]);
+				file.ReadPtr((GameThing**)&Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j]);
 			}
 			if (i < PUZZLE_LION_SHEEP_ARMY_SIZE)
 			{
 				file.ReadPtr((GameThing**)&Lions[i]);
 				file.ReadPtr((GameThing**)&Sheep[i]);
-				file.ReadIt(LionArmyPosition[i]);
-				file.ReadIt(SheepArmyPosition[i]);
+				file.ReadIt(ArmyPositions[PUZZLE_ARMY_LION][i]);
+				file.ReadIt(ArmyPositions[PUZZLE_ARMY_SHEEP][i]);
 			}
 		}
 		for (i = 0; i < PUZZLE_IMMERSION_SLOT_COUNT; i++)
@@ -2746,14 +2748,19 @@ bool32_t PuzzleCow::MoveAllowedForChessGame(long x, long z)
 	{
 		stepZ = 1;
 	}
-	for (posX += stepX, posZ += stepZ; posX != x || posZ != z; posX += stepX, posZ += stepZ)
+	while (true)
 	{
+		posX += stepX;
+		posZ += stepZ;
+		if (posX == x && posZ == z)
+		{
+			return true;
+		}
 		if (Chess::GetPionAtPosition(posX, posZ) != NULL)
 		{
 			return false;
 		}
 	}
-	return true;
 }
 
 bool32_t PuzzleTotem::ValidForLockedSelectProcess(GInterfaceStatus* status)
@@ -3150,13 +3157,13 @@ void PuzzleGame::InitTheseus()
 		{
 			if (j != GetGridSize() && IsBlockInDirectionSimple(i - 1, j, 1))
 			{
-				VerticalFences[i][j] = CreateFenceForPos(i, j, true);
-				VerticalFences[i][j]->Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
+				Fences[PUZZLE_FENCE_DIRECTION_VERTICAL][i][j] = CreateFenceForPos(i, j, true);
+				Fences[PUZZLE_FENCE_DIRECTION_VERTICAL][i][j]->Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
 			}
 			if (i != GetGridSize() && IsBlockInDirectionSimple(i, j - 1, 0))
 			{
-				HorizontalFences[i][j] = CreateFenceForPos(i, j, false);
-				HorizontalFences[i][j]->Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
+				Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j] = CreateFenceForPos(i, j, false);
+				Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j]->Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
 			}
 		}
 	}
@@ -3606,11 +3613,11 @@ void PuzzleGame::InitChess()
 		{
 			if (j != GetGridSize())
 			{
-				VerticalFences[i][j] = CreateFenceForPos(i, j, true);
+				Fences[PUZZLE_FENCE_DIRECTION_VERTICAL][i][j] = CreateFenceForPos(i, j, true);
 			}
 			if (i != GetGridSize())
 			{
-				HorizontalFences[i][j] = CreateFenceForPos(i, j, false);
+				Fences[PUZZLE_FENCE_DIRECTION_HORIZONTAL][i][j] = CreateFenceForPos(i, j, false);
 			}
 			if (j == 1)
 			{
