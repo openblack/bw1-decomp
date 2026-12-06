@@ -680,15 +680,15 @@ Black/CreatureMentalDesire.cpp:
 	.rdata      start:0x008FE0F4 end:0x008FE1E4
 	.rdata$r    start:0x00A1B3A8 end:0x00A1B534
 	.CRT$XCU    start:0x00A36374 end:0x00A36390 align:4
-	.data       start:0x00C4F878 end:0x00C4F974
+	.data       start:0x00C4F878 end:0x00C4F970
 	.bss        start:0x00CFBD80 end:0x00CFFA40
 
 Black/CreatureMentalDesireSource.cpp:
-	.text       start:0x004ED8E0 end:0x004EF050
+	.text       start:0x004ED8E0 end:0x004EF050 align:16
 	.rdata      start:0x008FE1E4 end:0x008FE284
 	.rdata$r    start:0x00A1B538 end:0x00A1B624
 	.CRT$XCU    start:0x00A36390 end:0x00A363AC align:4
-	.data       start:0x00C4F974 end:0x00C4FA24
+	.data       start:0x00C4F970 end:0x00C4FA24
 	.bss        start:0x00CFFA40 end:0x00D05B98
 
 Black/CreatureMentalDesireSourceValues.cpp:
