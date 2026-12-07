@@ -828,7 +828,7 @@ public:
 	// BW1W120 006dd6d0 BW1M119 0113b030
 	virtual void SetBoxZForChessGame(long z) { BoxZ = z; }
 	// BW1W120 006dd6e0 BW1M119 0113b070
-	virtual char GetTeamForChessGame() { return Team; }
+	virtual bool GetTeamForChessGame() { return (bool&)Team; }
 	// BW1W120 006dd680 BW1M119 0113aef0
 	virtual char* GetDebugText();
 	// BW1W120 006dd670 BW1M119 0113aeb0
@@ -952,7 +952,7 @@ public:
 	// BW1W120 006dd570 BW1M119 0113b540
 	virtual void SetBoxZForChessGame(long z) { BoxZ = z; }
 	// BW1W120 006dd580 BW1M119 0113b580
-	virtual char GetTeamForChessGame() { return Team; }
+	virtual bool GetTeamForChessGame() { return (bool&)Team; }
 
 	// BW1W120 inlined BW1M119 inlined
 	PuzzleHorse(const MapCoords& coords, const GAnimalInfo* info, unsigned long age) : PieceHorse(coords, info, age)
@@ -988,7 +988,7 @@ public:
 	// BW1W120 00561610 BW1M119 0113bac0
 	virtual void SetBoxZForChessGame(long z) { BoxZ = z; }
 	// BW1W120 00561620 BW1M119 0113bb00
-	virtual char GetTeamForChessGame() { return Team; }
+	virtual bool GetTeamForChessGame() { return (bool&)Team; }
 	// BW1W120 005615c0 BW1M119 0113b970
 	virtual char* GetDebugText() { return "PuzzleLion: "; }
 	// BW1W120 005615b0 BW1M119 0113b930
@@ -1070,7 +1070,7 @@ public:
 	// BW1W120 006dd780 BW1M119 0113b2d0
 	virtual void SetBoxZForChessGame(long z) { BoxZ = z; }
 	// BW1W120 006dd790 BW1M119 0113b310
-	virtual char GetTeamForChessGame() { return Team; }
+	virtual bool GetTeamForChessGame() { return (bool&)Team; }
 
 	// BW1W120 inlined BW1M119 inlined
 	PuzzlePig(const MapCoords& coords, const GAnimalInfo* info, unsigned long age) : PiecePig(coords, info, age)
@@ -1104,7 +1104,7 @@ public:
 	// BW1W120 005617a0 BW1M119 0113b800
 	virtual void SetBoxZForChessGame(long z) { BoxZ = z; }
 	// BW1W120 005617b0 BW1M119 0113b840
-	virtual char GetTeamForChessGame() { return Team; }
+	virtual bool GetTeamForChessGame() { return (bool&)Team; }
 	// BW1W120 00561750 BW1M119 0113b6b0
 	virtual char* GetDebugText() { return "PuzzleSheep: "; }
 	// BW1W120 00561740 BW1M119 0113b670
@@ -1150,7 +1150,7 @@ public:
 	// BW1W120 006dd620 BW1M119 0113ad70
 	virtual void SetBoxZForChessGame(long z) { BoxZ = z; }
 	// BW1W120 006dd630 BW1M119 0113adc0
-	virtual char GetTeamForChessGame() { return Team; }
+	virtual bool GetTeamForChessGame() { return (bool&)Team; }
 	// BW1W120 006dd5d0 BW1M119 0113abf0
 	virtual char* GetDebugText();
 	// BW1W120 006dd5c0 BW1M119 0113abb0
@@ -1276,7 +1276,7 @@ public:
 	// BW1W120 005616f0 BW1M119 0113bf20
 	virtual void SetBoxZForChessGame(long z) { BoxZ = z; }
 	// BW1W120 00561700 BW1M119 0113bf70
-	virtual char GetTeamForChessGame() { return Team; }
+	virtual bool GetTeamForChessGame() { return (bool&)Team; }
 	// BW1W120 00561670 BW1M119 0113bd40
 	virtual char* GetDebugText() { return "PuzzleVillager: "; }
 	// BW1W120 00561660 BW1M119 0113bd00
