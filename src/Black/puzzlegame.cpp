@@ -2291,17 +2291,17 @@ void ChessGamePuzzle::ToBeDeleted(bool32_t delete_now)
 	GameThingWithPos::ToBeDeleted(delete_now);
 }
 
-void ChessPiece::ToBeDeleted(bool32_t delete_now)
+void ChessPion::ToBeDeleted(bool32_t delete_now)
 {
 	Object::ToBeDeleted(false);
 }
 
-void ChessPiece::CallVirtualFunctionsForCreation(const MapCoords& coords)
+void ChessPion::CallVirtualFunctionsForCreation(const MapCoords& coords)
 {
 	Object::CallVirtualFunctionsForCreation(coords);
 }
 
-uint32_t ChessPiece::SaveObject(LHOSFile& file, const MapCoords* coords)
+uint32_t ChessPion::SaveObject(LHOSFile& file, const MapCoords* coords)
 {
 	return 1;
 }
