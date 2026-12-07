@@ -79,7 +79,7 @@ Lionhead/LHLog/ver4.0/LHVersion.cpp:
 	.text$x     start:0x10014090 end:0x100140B0
 	.text$yc    start:0x100140D0 end:0x100140F0
 	.text$yd    start:0x10014110 end:0x10014120
-	.rdata      start:0x10018644 end:0x10018E44
+	.rdata      start:0x10018644 end:0x10018E43 align:4
 	.xdata$x    start:0x1001A02C end:0x1001A050
 	.CRT$XCU    start:0x1001D00C end:0x1001D010
 	.data       start:0x1001DD48 end:0x1001DEE0
@@ -87,7 +87,7 @@ Lionhead/LHLog/ver4.0/LHVersion.cpp:
 
 Lionhead/LHLog/ver4.0/LogUtils.cpp:
 	.text       start:0x10008D00 end:0x100094A0
-	.rdata      start:0x10018E44 end:0x10018F2C
+	.rdata      start:0x10018E44 end:0x10018F2C align:4
 	.data       start:0x1001DEE0 end:0x1001DEF0
 	.bss        start:0x10028DA8 end:0x10028DAC
 
