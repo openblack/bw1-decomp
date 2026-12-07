@@ -302,9 +302,23 @@ public:
 	// BW1W120 005d78d0 BW1M119 01087140
 	static void CalculateToolTip(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align,
 	                             HELP_EVENT_TYPE* event);
+	// BW1W120 005d67d0 BW1M119 0136edf0
+	void CalculateInCitadel(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
 	// BW1W120 005d67f0 BW1M119 01087f60
 	void CalculateLeashToolTip(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
-	// BW1W120 005d7190 BW1M119 0136da00
+	// BW1W120 005d6980 BW1M119 0101ee20
+	void CalculateMoveToolTip(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
+	// BW1W120 005d6c10 BW1M119 0136e980
+	void CalculateMagicCast(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
+	// BW1W120 005d6d70 BW1M119 0136e6c0
+	void CalculatePickUpOrCatch(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
+	// BW1W120 005d6f40 BW1M119 01086dd0
+	void CalculateObjectInHand(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
+	// BW1W120 005d7190 BW1M119 0136ddc0
+	void CalculateOverObject(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
+	// BW1W120 005d76c0 BW1M119 0136dbe0
+	void CalculateDuringFight(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
+	// BW1W120 005d77c0 BW1M119 0136da00
 	void CalculateCanSelectLock(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
 	// BW1W120 005ceba0 BW1M119 01362e80
 	bool32_t LoadFiles();
