@@ -76,10 +76,10 @@ static LHErrorCode* LHLogErrorCodes = NULL;
 
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 // BW1W120 10006300 BW1M119 011707b0 (LHCombined Release)
-static bool32_t CheckForSameVersion(LHVersionBlock* currentVersion, LHVersionBlock* registeredVersion);
+static bool32_t CheckForSameVersion(LHVersionBlock* block, LHVersionBlock* registry_block);
 #else
 // BW1W120 10006300 BW1M119 011707b0 (LHCombined Release)
-static bool32_t CheckForSameVersion(LHVersionBlock* registeredVersion, LHVersionBlock* currentVersion);
+static bool32_t CheckForSameVersion(LHVersionBlock* registry_block, LHVersionBlock* block);
 #endif
 // BW1W120 100081b0 BW1M119 null
 static BOOL CALLBACK CopyrightDialogCallback(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
@@ -89,211 +89,204 @@ static BOOL CALLBACK VersionDialogCallback(HWND hwnd, UINT msg, WPARAM wparam, L
 static void VersionDialogThread(void* argument);
 
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-static bool32_t CheckForSameVersion(LHVersionBlock* currentVersion, LHVersionBlock* registeredVersion)
+static bool32_t CheckForSameVersion(LHVersionBlock* block, LHVersionBlock* registry_block)
 #else
-static bool32_t CheckForSameVersion(LHVersionBlock* registeredVersion, LHVersionBlock* currentVersion)
+static bool32_t CheckForSameVersion(LHVersionBlock* registry_block, LHVersionBlock* block)
 #endif
 {
-	char    valueName[LH_VERSION_REGISTRY_NAME_LENGTH];
-	uint8_t valueData[LH_VERSION_REGISTRY_DATA_LENGTH];
-	DWORD   valueNameSize;
-	DWORD   valueSize;
-	DWORD   valueType;
+	char    name[LH_VERSION_REGISTRY_NAME_LENGTH];
+	uint8_t data[LH_VERSION_REGISTRY_DATA_LENGTH];
+	DWORD   nameSize;
+	DWORD   dataSize;
+	DWORD   type;
 
-	HKEY  registryKey = OpenRegistryKey(LHSPrintf("%s\\%s", RegistryPath, currentVersion->Name));
-	DWORD valueIndex = 0;
-	if (registryKey == NULL)
+	HKEY  key = OpenRegistryKey(LHSPrintf("%s\\%s", RegistryPath, block->Name));
+	DWORD index = 0;
+	if (key == NULL)
 	{
 		return false;
 	}
 
-	memcpy(registeredVersion, currentVersion, sizeof(LHVersionBlock));
-	registeredVersion->Comments[0] = '\0';
-	registeredVersion->Date[0] = '\0';
-	registeredVersion->Author[0] = '\0';
-	registeredVersion->Minor[0] = '\0';
-	registeredVersion->Major[0] = '\0';
+	memcpy(registry_block, block, sizeof(LHVersionBlock));
+	registry_block->Comments[0] = '\0';
+	registry_block->Date[0] = '\0';
+	registry_block->Author[0] = '\0';
+	registry_block->Minor[0] = '\0';
+	registry_block->Major[0] = '\0';
 
-	valueNameSize = sizeof(valueName);
-	valueSize = sizeof(valueData);
-	while (RegEnumValue(registryKey, valueIndex, valueName, &valueNameSize, NULL, &valueType, valueData, &valueSize) ==
-	       ERROR_SUCCESS)
+	nameSize = sizeof(name);
+	dataSize = sizeof(data);
+	while (RegEnumValue(key, index, name, &nameSize, NULL, &type, data, &dataSize) == ERROR_SUCCESS)
 	{
-		if (valueType == REG_SZ)
+		if (type == REG_SZ)
 		{
-			if (!_stricmp(valueName, "MajorVersionNumber") && valueData[0])
+			if (!_stricmp(name, "MajorVersionNumber") && data[0])
 			{
-				strcpy(registeredVersion->Major, (char*)valueData);
+				strcpy(registry_block->Major, (char*)data);
 			}
-			if (!_stricmp(valueName, "MinorVersionNumber") && valueData[0])
+			if (!_stricmp(name, "MinorVersionNumber") && data[0])
 			{
-				strcpy(registeredVersion->Minor, (char*)valueData);
+				strcpy(registry_block->Minor, (char*)data);
 			}
-			if (!_stricmp(valueName, "Author") && valueData[0])
+			if (!_stricmp(name, "Author") && data[0])
 			{
-				strcpy(registeredVersion->Author, (char*)valueData);
+				strcpy(registry_block->Author, (char*)data);
 			}
-			if (!_stricmp(valueName, "Date") && valueData[0])
+			if (!_stricmp(name, "Date") && data[0])
 			{
-				strcpy(registeredVersion->Date, (char*)valueData);
+				strcpy(registry_block->Date, (char*)data);
 			}
-			if (!_stricmp(valueName, "Comments") && valueData[0])
+			if (!_stricmp(name, "Comments") && data[0])
 			{
-				strcpy(registeredVersion->Comments, (char*)valueData);
+				strcpy(registry_block->Comments, (char*)data);
 			}
 		}
-		valueIndex++;
-		valueNameSize = sizeof(valueName);
-		valueSize = sizeof(valueData);
+		index++;
+		nameSize = sizeof(name);
+		dataSize = sizeof(data);
 	}
 
-	return atol(registeredVersion->Major) == atol(currentVersion->Major) &&
-	       atol(registeredVersion->Minor) == atol(currentVersion->Minor);
+	return atol(registry_block->Major) == atol(block->Major) && atol(registry_block->Minor) == atol(block->Minor);
 }
 
-bool32_t LHVersion::CheckForNewerVersion(LHVersionBlock* registeredVersion)
+bool32_t LHVersion::CheckForNewerVersion(LHVersionBlock* registry_block)
 {
-	char    valueName[LH_VERSION_REGISTRY_NAME_LENGTH];
-	uint8_t valueData[LH_VERSION_REGISTRY_DATA_LENGTH];
-	DWORD   valueNameSize;
-	DWORD   valueSize;
-	DWORD   valueType;
+	char    name[LH_VERSION_REGISTRY_NAME_LENGTH];
+	uint8_t data[LH_VERSION_REGISTRY_DATA_LENGTH];
+	DWORD   nameSize;
+	DWORD   dataSize;
+	DWORD   type;
 
-	HKEY  registryKey = OpenRegistryKey(LHSPrintf("%s\\%s", RegistryPath, Block->Name));
-	DWORD valueIndex = 0;
-	if (registryKey == NULL)
+	HKEY  key = OpenRegistryKey(LHSPrintf("%s\\%s", RegistryPath, Block->Name));
+	DWORD index = 0;
+	if (key == NULL)
 	{
 		return true;
 	}
 
-	memcpy(registeredVersion, Block, sizeof(LHVersionBlock));
-	registeredVersion->Comments[0] = '\0';
-	registeredVersion->Date[0] = '\0';
-	registeredVersion->Author[0] = '\0';
-	registeredVersion->Minor[0] = '\0';
-	registeredVersion->Major[0] = '\0';
+	memcpy(registry_block, Block, sizeof(LHVersionBlock));
+	registry_block->Comments[0] = '\0';
+	registry_block->Date[0] = '\0';
+	registry_block->Author[0] = '\0';
+	registry_block->Minor[0] = '\0';
+	registry_block->Major[0] = '\0';
 
-	valueNameSize = sizeof(valueName);
-	valueSize = sizeof(valueData);
-	while (RegEnumValue(registryKey, valueIndex, valueName, &valueNameSize, NULL, &valueType, valueData, &valueSize) ==
-	       ERROR_SUCCESS)
+	nameSize = sizeof(name);
+	dataSize = sizeof(data);
+	while (RegEnumValue(key, index, name, &nameSize, NULL, &type, data, &dataSize) == ERROR_SUCCESS)
 	{
-		if (valueType == REG_SZ)
+		if (type == REG_SZ)
 		{
-			if (!_stricmp(valueName, "MajorVersionNumber") && valueData[0])
+			if (!_stricmp(name, "MajorVersionNumber") && data[0])
 			{
-				strcpy(registeredVersion->Major, (char*)valueData);
+				strcpy(registry_block->Major, (char*)data);
 			}
-			if (!_stricmp(valueName, "MinorVersionNumber") && valueData[0])
+			if (!_stricmp(name, "MinorVersionNumber") && data[0])
 			{
-				strcpy(registeredVersion->Minor, (char*)valueData);
+				strcpy(registry_block->Minor, (char*)data);
 			}
-			if (!_stricmp(valueName, "Author") && valueData[0])
+			if (!_stricmp(name, "Author") && data[0])
 			{
-				strcpy(registeredVersion->Author, (char*)valueData);
+				strcpy(registry_block->Author, (char*)data);
 			}
-			if (!_stricmp(valueName, "Date") && valueData[0])
+			if (!_stricmp(name, "Date") && data[0])
 			{
-				strcpy(registeredVersion->Date, (char*)valueData);
+				strcpy(registry_block->Date, (char*)data);
 			}
-			if (!_stricmp(valueName, "Comments") && valueData[0])
+			if (!_stricmp(name, "Comments") && data[0])
 			{
-				strcpy(registeredVersion->Comments, (char*)valueData);
+				strcpy(registry_block->Comments, (char*)data);
 			}
 		}
-		valueIndex++;
-		valueNameSize = sizeof(valueName);
-		valueSize = sizeof(valueData);
+		index++;
+		nameSize = sizeof(name);
+		dataSize = sizeof(data);
 	}
 
-	return atol(registeredVersion->Major) == atol(Block->Major) ? atol(registeredVersion->Minor) < atol(Block->Minor)
-	                                                            : atol(registeredVersion->Major) < atol(Block->Major);
+	return atol(registry_block->Major) == atol(Block->Major) ? atol(registry_block->Minor) < atol(Block->Minor)
+	                                                         : atol(registry_block->Major) < atol(Block->Major);
 }
 
-LH_RETURN LHVersion::UpdateRegistry(LHVersionBlock*)
+LH_RETURN LHVersion::UpdateRegistry(LHVersionBlock* block)
 {
-	HKEY registryKey = OpenRegistryKey(LHSPrintf("%s\\%s", RegistryPath, Block->Name));
-	if (registryKey == NULL)
+	HKEY key = OpenRegistryKey(LHSPrintf("%s\\%s", RegistryPath, Block->Name));
+	if (key == NULL)
 	{
-		registryKey = CreateRegistryKey(LHSPrintf("%s\\%s", RegistryPath, Block->Name));
-		if (registryKey == NULL)
+		key = CreateRegistryKey(LHSPrintf("%s\\%s", RegistryPath, Block->Name));
+		if (key == NULL)
 		{
 			return LH_FAIL;
 		}
 	}
 
-	if (RegSetValueEx(registryKey, "MajorVersionNumber", 0, REG_SZ, (BYTE*)Block->Major, strlen(Block->Major)) !=
-	    ERROR_SUCCESS)
+	if (RegSetValueEx(key, "MajorVersionNumber", 0, REG_SZ, (BYTE*)Block->Major, strlen(Block->Major)) != ERROR_SUCCESS)
 		LH_LOG_WIN32_ERROR(154);
-	if (RegSetValueEx(registryKey, "MinorVersionNumber", 0, REG_SZ, (BYTE*)Block->Minor, strlen(Block->Minor)) !=
-	    ERROR_SUCCESS)
+	if (RegSetValueEx(key, "MinorVersionNumber", 0, REG_SZ, (BYTE*)Block->Minor, strlen(Block->Minor)) != ERROR_SUCCESS)
 		LH_LOG_WIN32_ERROR(155);
-	if (RegSetValueEx(registryKey, "Author", 0, REG_SZ, (BYTE*)Block->Author, strlen(Block->Author)) != ERROR_SUCCESS)
+	if (RegSetValueEx(key, "Author", 0, REG_SZ, (BYTE*)Block->Author, strlen(Block->Author)) != ERROR_SUCCESS)
 		LH_LOG_WIN32_ERROR(156);
-	if (RegSetValueEx(registryKey, "Date", 0, REG_SZ, (BYTE*)Block->Date, strlen(Block->Date)) != ERROR_SUCCESS)
+	if (RegSetValueEx(key, "Date", 0, REG_SZ, (BYTE*)Block->Date, strlen(Block->Date)) != ERROR_SUCCESS)
 		LH_LOG_WIN32_ERROR(157);
-	if (RegSetValueEx(registryKey, "Comments", 0, REG_SZ, (BYTE*)Block->Comments, strlen(Block->Comments)) !=
-	    ERROR_SUCCESS)
+	if (RegSetValueEx(key, "Comments", 0, REG_SZ, (BYTE*)Block->Comments, strlen(Block->Comments)) != ERROR_SUCCESS)
 		LH_LOG_WIN32_ERROR(158);
-	if (RegSetValueEx(registryKey, "MajorVersionNumber", 0, REG_SZ, (BYTE*)Block->Major, strlen(Block->Major)) !=
-	    ERROR_SUCCESS)
+	if (RegSetValueEx(key, "MajorVersionNumber", 0, REG_SZ, (BYTE*)Block->Major, strlen(Block->Major)) != ERROR_SUCCESS)
 		LH_LOG_WIN32_ERROR(159);
 
-	RegCloseKey(registryKey);
+	RegCloseKey(key);
 	return LH_OK;
 }
 
 LH_RETURN LHVersion::ProcessFields()
 {
-	char* cursor = Block->Author;
+	char* text = Block->Author;
 	char* keyword = LH_VERSION_AUTHOR_KEYWORD;
-	if (strstr(cursor, keyword))
+	if (strstr(text, keyword))
 	{
-		for (; cursor[strlen(keyword)]; cursor++)
+		for (; text[strlen(keyword)]; text++)
 		{
-			*cursor = cursor[strlen(keyword)];
+			*text = text[strlen(keyword)];
 		}
-		for (cursor--; isspace(*cursor) || *cursor == LH_VERSION_KEYWORD_END; cursor--)
+		for (text--; isspace(*text) || *text == LH_VERSION_KEYWORD_END; text--)
 		{
-			*cursor = '\0';
+			*text = '\0';
 		}
 	}
 
-	cursor = Block->Minor;
+	text = Block->Minor;
 	keyword = LH_VERSION_REVISION_KEYWORD;
-	if (strstr(cursor, keyword))
+	if (strstr(text, keyword))
 	{
-		for (; cursor[strlen(keyword)]; cursor++)
+		for (; text[strlen(keyword)]; text++)
 		{
-			*cursor = cursor[strlen(keyword)];
+			*text = text[strlen(keyword)];
 		}
-		for (cursor--; isspace(*cursor) || *cursor == LH_VERSION_KEYWORD_END; cursor--)
+		for (text--; isspace(*text) || *text == LH_VERSION_KEYWORD_END; text--)
 		{
-			*cursor = '\0';
+			*text = '\0';
 		}
 	}
 
-	cursor = Block->Date;
+	text = Block->Date;
 	keyword = LH_VERSION_DATE_KEYWORD;
-	if (strstr(cursor, keyword))
+	if (strstr(text, keyword))
 	{
-		for (; cursor[strlen(keyword)]; cursor++)
+		for (; text[strlen(keyword)]; text++)
 		{
-			*cursor = cursor[strlen(keyword)];
+			*text = text[strlen(keyword)];
 		}
-		for (cursor--; isspace(*cursor) || *cursor == LH_VERSION_KEYWORD_END; cursor--)
+		for (text--; isspace(*text) || *text == LH_VERSION_KEYWORD_END; text--)
 		{
-			*cursor = '\0';
+			*text = '\0';
 		}
 	}
 
-	char trailingCharacter;
-	if (sscanf(Block->Major, "%u%c", &MajorVersion, &trailingCharacter) != 1)
+	char terminator;
+	if (sscanf(Block->Major, "%u%c", &MajorVersion, &terminator) != 1)
 	{
 		LH_ASSERT_FAIL(194, "Tim: Major version number is not a valid integer");
 		return LH_FAIL;
 	}
-	if (sscanf(Block->Minor, "%u%c", &MinorVersion, &trailingCharacter) != 1)
+	if (sscanf(Block->Minor, "%u%c", &MinorVersion, &terminator) != 1)
 	{
 		LH_ASSERT_FAIL(199, "Tim: Minor version number is not a valid integer");
 		return LH_FAIL;
@@ -403,40 +396,40 @@ LHVersion::LHVersion(LHVersionBlock* block)
 
 bool32_t LHVersion::CheckExpiry()
 {
-	int expiryDay;
-	int expiryMonth;
-	int expiryYear;
-	if (sscanf(Block->Expiry, "%d/%d/%d", &expiryDay, &expiryMonth, &expiryYear) != LH_VERSION_EXPIRY_FIELDS)
+	int day;
+	int month;
+	int year;
+	if (sscanf(Block->Expiry, "%d/%d/%d", &day, &month, &year) != LH_VERSION_EXPIRY_FIELDS)
 	{
 		LH_ASSERT_FAIL(305, "Tim: Invalid expiry date specified use dd/mm/yy");
 	}
 
-	if (expiryYear < LH_VERSION_EXPIRY_CENTURY_PIVOT)
+	if (year < LH_VERSION_EXPIRY_CENTURY_PIVOT)
 	{
-		expiryYear += LH_VERSION_EXPIRY_YEAR_2000;
+		year += LH_VERSION_EXPIRY_YEAR_2000;
 	}
-	else if (expiryYear < LH_VERSION_EXPIRY_TWO_DIGIT_LIMIT)
+	else if (year < LH_VERSION_EXPIRY_TWO_DIGIT_LIMIT)
 	{
-		expiryYear += LH_VERSION_EXPIRY_YEAR_1900;
+		year += LH_VERSION_EXPIRY_YEAR_1900;
 	}
 
-	SYSTEMTIME currentDate;
-	GetSystemTime(&currentDate);
-	if (currentDate.wYear == expiryYear)
+	SYSTEMTIME time;
+	GetSystemTime(&time);
+	if (time.wYear == year)
 	{
-		if (currentDate.wMonth == expiryMonth)
+		if (time.wMonth == month)
 		{
-			if (currentDate.wDay > expiryDay)
+			if (time.wDay > day)
 			{
 				return false;
 			}
 		}
-		else if (currentDate.wMonth > expiryMonth)
+		else if (time.wMonth > month)
 		{
 			return false;
 		}
 	}
-	else if (currentDate.wYear > expiryYear)
+	else if (time.wYear > year)
 	{
 		return false;
 	}
@@ -450,12 +443,12 @@ void LHVersion::SetModuleChecksumError()
 	ModuleChecksum = LH_VERSION_INVALID_CHECKSUM;
 }
 
-void LHVersion::SetModuleChecksumString(char* checksumText)
+void LHVersion::SetModuleChecksumString(char* string)
 {
-	ModuleChecksumString = (char*)malloc(strlen(checksumText) + 1);
+	ModuleChecksumString = (char*)malloc(strlen(string) + 1);
 	if (ModuleChecksumString)
 	{
-		strcpy(ModuleChecksumString, checksumText);
+		strcpy(ModuleChecksumString, string);
 	}
 	else
 	{
@@ -474,43 +467,42 @@ void LHVersion::ComputeModuleChecksum()
 		return;
 	}
 
-	HANDLE moduleFile =
-		CreateFile(filename, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
-	if (moduleFile == INVALID_HANDLE_VALUE)
+	HANDLE file = CreateFile(filename, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+	if (file == INVALID_HANDLE_VALUE)
 	{
 		LH_LOG_WIN32_ERROR(373);
 		SetModuleChecksumError();
 		return;
 	}
 
-	BY_HANDLE_FILE_INFORMATION fileInfo;
-	if (!GetFileInformationByHandle(moduleFile, &fileInfo))
+	BY_HANDLE_FILE_INFORMATION information;
+	if (!GetFileInformationByHandle(file, &information))
 	{
 		SetModuleChecksumError();
 		return;
 	}
 
-	DWORD    moduleSize = GetFileSize(moduleFile, NULL);
-	uint8_t* moduleBytes = (uint8_t*)malloc(moduleSize);
+	DWORD    size = GetFileSize(file, NULL);
+	uint8_t* buffer = (uint8_t*)malloc(size);
 	DWORD    bytesRead;
-	if (!ReadFile(moduleFile, moduleBytes, moduleSize, &bytesRead, NULL) || bytesRead != moduleSize)
+	if (!ReadFile(file, buffer, size, &bytesRead, NULL) || bytesRead != size)
 	{
 		SetModuleChecksumError();
-		free(moduleBytes);
-		CloseHandle(moduleFile);
+		free(buffer);
+		CloseHandle(file);
 		return;
 	}
 
 	ModuleChecksum = 0;
-	for (DWORD i = 0; i < moduleSize; i++)
+	for (DWORD i = 0; i < size; i++)
 	{
-		ModuleChecksum += moduleBytes[i];
+		ModuleChecksum += buffer[i];
 	}
-	free(moduleBytes);
+	free(buffer);
 
 	FILETIME   localTime;
 	SYSTEMTIME systemTime;
-	if (!FileTimeToLocalFileTime(&fileInfo.ftLastWriteTime, &localTime) ||
+	if (!FileTimeToLocalFileTime(&information.ftLastWriteTime, &localTime) ||
 	    !FileTimeToSystemTime(&localTime, &systemTime))
 	{
 		LH_LOG_WIN32_ERROR(402);
@@ -519,11 +511,11 @@ void LHVersion::ComputeModuleChecksum()
 	}
 
 	SetModuleChecksumString(LHSPrintf("Module:%s Length:%d Date:%d/%d/%d %d:%d:%d Checksum:%08X",
-	                                  LHLogger::GetFileName(filename), moduleSize, systemTime.wDay, systemTime.wMonth,
+	                                  LHLogger::GetFileName(filename), size, systemTime.wDay, systemTime.wMonth,
 	                                  systemTime.wYear, systemTime.wHour, systemTime.wMinute, systemTime.wSecond,
 	                                  ModuleChecksum));
 
-	if (!CloseHandle(moduleFile))
+	if (!CloseHandle(file))
 	{
 		LH_LOG_WIN32_ERROR(421);
 	}
@@ -676,22 +668,22 @@ LHVersion::VALIDATION LHVersion::ValidateBlock()
 void LHVersion::DecryptBlock(uint8_t* block, uint16_t length)
 {
 	srand(LH_VERSION_CRYPT_SEED);
-	uint8_t* cursor = block;
+	uint8_t* data = block;
 	for (uint16_t i = 0; i < length; i++)
 	{
-		uint8_t randomByte = rand();
-		*cursor++ -= randomByte;
+		uint8_t key = rand();
+		*data++ -= key;
 	}
 }
 
 void LHVersion::EncryptBlock(uint8_t* block, uint16_t length)
 {
 	srand(LH_VERSION_CRYPT_SEED);
-	uint8_t* cursor = block;
+	uint8_t* data = block;
 	for (uint16_t i = 0; i < length; i++)
 	{
-		uint8_t randomByte = rand();
-		*cursor++ += randomByte;
+		uint8_t key = rand();
+		*data++ += key;
 	}
 }
 
@@ -755,11 +747,11 @@ void LHVersion::ShowVersionDialog(bool32_t show_all)
 	}
 }
 
-void LHVersion::RepopulateList(HWND__* hwnd, unsigned long listSelection)
+void LHVersion::RepopulateList(HWND__* hwnd, unsigned long state)
 {
-	LHSPrintf                 rowText;
+	LHSPrintf                 text;
 	LHLinkedNode<LHVersion*>* node;
-	if (listSelection == IDC_VERSION_CHANGES)
+	if (state == IDC_VERSION_CHANGES)
 	{
 		node = VersionInfo[LH_VERSION_LIST_CHANGES].GetStart();
 	}
@@ -772,13 +764,13 @@ void LHVersion::RepopulateList(HWND__* hwnd, unsigned long listSelection)
 	for (; node; node = node->Next.Get())
 	{
 		LHVersion* version = node->Data;
-		rowText.SetString("%s (", version->Block->Name);
-		if (listSelection == IDC_VERSION_CHANGES && version->RegistryBlock.Major[0])
+		text.SetString("%s (", version->Block->Name);
+		if (state == IDC_VERSION_CHANGES && version->RegistryBlock.Major[0])
 		{
-			rowText.AppendString("%s.%s->", version->RegistryBlock.Major, version->RegistryBlock.Minor);
+			text.AppendString("%s.%s->", version->RegistryBlock.Major, version->RegistryBlock.Minor);
 		}
-		rowText.AppendString("%s.%s-%s)", version->Block->Major, version->Block->Minor, version->Block->Build);
-		SendDlgItemMessage(hwnd, IDC_VERSION_LIST, LB_ADDSTRING, 0, (LPARAM)rowText);
+		text.AppendString("%s.%s-%s)", version->Block->Major, version->Block->Minor, version->Block->Build);
+		SendDlgItemMessage(hwnd, IDC_VERSION_LIST, LB_ADDSTRING, 0, (LPARAM)text);
 	}
 }
 

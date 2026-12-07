@@ -73,7 +73,6 @@ class Object:
             "env": None,
             # Per-unit objdiff diff options, written to the unit in objdiff.json.
             "objdiff_options": None,
-            "coff_section_order": None,
             # Executable to invoke, relative to the compiler directory. Defaults
             # to cl.exe; hand-supplied compilers may keep their own name/layout.
             "compiler_exe": None,
@@ -1113,14 +1112,6 @@ def generate_build_ninja(
         )
         n.newline()
 
-        coff_order_script = config.tools_dir / "coff-section-order.py"
-        n.rule(
-            name="coff_section_order",
-            command=f'$python "{serialize_path(coff_order_script)}" $in $out "$symbol_map" "$split_map" "$unit" $sections',
-            description="ORDER $out",
-        )
-        n.newline()
-
         if gnu_as_cmd:
             n.comment("Assemble asm")
             n.rule(
@@ -1834,29 +1825,6 @@ def generate_build_ninja(
                         },
                     )
                     built_obj_path = folded
-                if config.platform == "pe" and (sections := obj.options["coff_section_order"]):
-                    config_dir = config.config_path.parent
-                    if link_step.module_id != 0:
-                        config_dir /= link_step.name
-                    ordered = built_obj_path.with_suffix(".ordered.o")
-                    symbol_map = config_dir / "symbols.txt"
-                    split_map = config_dir / "splits.txt"
-                    n.build(
-                        outputs=ordered,
-                        rule="coff_section_order",
-                        inputs=built_obj_path,
-                        implicit=[
-                            coff_order_script, config.tools_dir / "decomp_binary.py",
-                            config.tools_dir / "symbols_txt.py", symbol_map, split_map,
-                        ],
-                        variables={
-                            "symbol_map": serialize_path(symbol_map),
-                            "split_map": serialize_path(split_map),
-                            "unit": obj.name,
-                            "sections": make_flags_str(sections),
-                        },
-                    )
-                    built_obj_path = ordered
                 # Use the source-built object
                 link_step.add(built_obj_path)
             elif obj_path is not None:
