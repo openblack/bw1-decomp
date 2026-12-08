@@ -29,4 +29,9 @@ inline void WrapScaled(float& value, float range, float inv_range)
 #define WRAP(value, low, high, period) while (value < low) { value += period; } while (value > high) { value -= period; }
 // clang-format on
 
+// Brings value back into the range [low, high) by at most one period
+// clang-format off
+#define WRAP_ONCE(value, low, high, period) if (value >= high) { value -= period; } if (value < low) { value += period; }
+// clang-format on
+
 #endif /* BW1_DECOMP_REVERSING_UTILS_COMMON_INCLUDED_H */
