@@ -30,6 +30,8 @@ public:
 	GameArea(const MapCoords& coords, float radius);
 	// BW1W120 inlined BW1M119 inlined
 	static GameArea* Create(const MapCoords& coords, float radius) { return NEW(14) GameArea(coords, radius); }
+	// BW1W120 005572d0 BW1M119 01300690
+	bool32_t SaveObject(LHOSFile& file, const MapCoords& origin);
 	// BW1W120 00557400 BW1M119 013005c0
 	static void SaveAll(LHOSFile& file, const MapCoords& coords);
 };
