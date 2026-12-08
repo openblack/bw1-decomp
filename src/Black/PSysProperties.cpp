@@ -2295,6 +2295,16 @@ void RegisterPersistent::RegisterModifiers()
 	REGISTER_MODIFIER(AddSubCollectionsToAtom);
 }
 
+inline LandscapeCollide::LandscapeCollide(PersistentOwner* owner) : AtomCollectionModifier(owner)
+{
+	enum PSYS_MODIFIER_FLAGS
+	{
+		PSYS_MODIFIER_FLAGS_LANDSCAPE_COLLISION = 0x60,
+	};
+	Flags |= PSYS_MODIFIER_FLAGS_LANDSCAPE_COLLISION;
+	SendEvent = true;
+}
+
 void RegisterPersistent::RegisterPersistentClasses()
 {
 	RegisterParticleCreators();
