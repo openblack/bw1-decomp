@@ -19,11 +19,9 @@ public:
 	// BW1W120 0067d6e0 BW1M119 013fd0d0
 	virtual void ModifyAtomCore(AtomCore* core) const;
 
-	bool    SendEvent;
-	uint8_t field_0x21;
-	uint8_t field_0x22;
-	uint8_t field_0x23;
+	bool SendEvent;
 };
+static_assert(offsetof(LandscapeCollide, SendEvent) == 0x20, "Data member is at wrong offset");
 static_assert(sizeof(LandscapeCollide) == 0x24, "Data type is of wrong size");
 
 #endif

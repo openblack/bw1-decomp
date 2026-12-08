@@ -141,10 +141,7 @@ bool EventConditionParentFrameTime::ConditionTrueForCollection(AtomCollection* c
 
 bool EventConditionAtomBelowSpeed::ConditionTrueForAtom(AtomCore* core)
 {
-	const float x = core->Velocity.x;
-	const float y = core->Velocity.y;
-	const float z = core->Velocity.z;
-	const float speed = sqrt(z * z + y * y + x * x);
+	const float speed = core->Velocity.GetNorme();
 	return speed < CutOffSpeed;
 }
 

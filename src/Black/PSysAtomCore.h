@@ -47,7 +47,6 @@ public:
 			uint8_t InGlobalCoords : 1;
 			uint8_t InterpolateDrawPos : 1;
 			uint8_t ShouldBeEmitting : 1;
-			uint8_t : 5;
 		};
 		uint8_t Flags;
 	};

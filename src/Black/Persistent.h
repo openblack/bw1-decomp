@@ -2,7 +2,7 @@
 #define BW1_DECOMP_PERSISTENT_INCLUDED_H
 
 #include <assert.h> /* For static_assert */
-#if defined(_MSC_VER) && _MSC_VER == 1200
+#ifdef _MSC_VER
 #include <xstring>
 #else
 #include <string> /* For std::string */
