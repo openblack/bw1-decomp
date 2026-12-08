@@ -1428,8 +1428,9 @@ void PuzzleGame::ProcessTheSius()
 		if (clicked != PUZZLE_DIRECTION_INVALID)
 			if (!IsBlockInDirection(CellX, CellY, clicked))
 				direction = clicked;
-		bool32_t     move = true;
-		const float  quarterTurn = GAME_ANGLE_QUARTER_TURN;
+		bool32_t    move = true;
+		const float quarterTurn = GAME_ANGLE_QUARTER_TURN;
+		// BW1W120 00d4eee0
 		static float baseAngle = -quarterTurn;
 		float        angle = baseAngle;
 		switch (direction)
@@ -1455,14 +1456,7 @@ void PuzzleGame::ProcessTheSius()
 			angle += GAME_ANGLE_QUARTER_TURN * 3;
 			break;
 		}
-		if (angle >= GAME_ANGLE_FULL_TURN)
-		{
-			angle -= GAME_ANGLE_FULL_TURN;
-		}
-		if (angle < 0.0f)
-		{
-			angle += GAME_ANGLE_FULL_TURN;
-		}
+		WRAP_ONCE(angle, 0.0f, GAME_ANGLE_FULL_TURN, GAME_ANGLE_FULL_TURN);
 		if (move)
 		{
 			GoalHeading = (uint16_t)angle;
@@ -1472,7 +1466,7 @@ void PuzzleGame::ProcessTheSius()
 		bool32_t walkerMoves = true;
 		int      steps = 0;
 		int      count = 2;
-		do
+		while (count > 0)
 		{
 			count--;
 			GameBegun = true;
@@ -1512,7 +1506,7 @@ void PuzzleGame::ProcessTheSius()
 			{
 				break;
 			}
-		} while (count > 0);
+		}
 		angle = baseAngle;
 		switch (steps)
 		{
@@ -1544,14 +1538,7 @@ void PuzzleGame::ProcessTheSius()
 			angle += GAME_ANGLE_QUARTER_TURN * 7 / 2;
 			break;
 		}
-		if (angle >= GAME_ANGLE_FULL_TURN)
-		{
-			angle -= GAME_ANGLE_FULL_TURN;
-		}
-		if (angle < 0.0f)
-		{
-			angle += GAME_ANGLE_FULL_TURN;
-		}
+		WRAP_ONCE(angle, 0.0f, GAME_ANGLE_FULL_TURN, GAME_ANGLE_FULL_TURN);
 		if (walkerMoves)
 		{
 			Heading = (uint16_t)angle;
@@ -1628,13 +1615,13 @@ void PuzzleGame::InitImmersionOther()
 
 	for (i = 0; i < PUZZLE_IMMERSION2_ITEM_COUNT; i++)
 	{
-		Immersion2Values[i] = i + PUZZLE_IMMERSION2_ITEM_COUNT;
+		Immersion2TreeNodes[i] = i + PUZZLE_IMMERSION2_ITEM_COUNT;
 	}
 	for (i = 0, remaining = PUZZLE_IMMERSION2_ITEM_COUNT; remaining > 1; i++, remaining--)
 	{
-		int* other = &Immersion2Values[i + GAME_RAND(2948, remaining)];
-		int  value = Immersion2Values[i];
-		Immersion2Values[i] = *other;
+		int* other = &Immersion2TreeNodes[i + GAME_RAND(2948, remaining)];
+		int  value = Immersion2TreeNodes[i];
+		Immersion2TreeNodes[i] = *other;
 		*other = value;
 	}
 	for (i = 0; i < PUZZLE_IMMERSION2_ITEM_COUNT; i++)
@@ -1692,11 +1679,11 @@ static int CountBits(int value)
 
 bool32_t PuzzleGrain::IsCompatibleWith(int value)
 {
-	if (CountBits(value) != CountBits(Value))
+	if (CountBits(value) != CountBits(TreeNode))
 	{
 		return false;
 	}
-	return ((value ^ Value) & ~1) == 0;
+	return ((value ^ TreeNode) & ~1) == 0;
 }
 
 void PuzzleGame::CreateGrainForPos(int index)
@@ -1711,7 +1698,7 @@ void PuzzleGame::CreateGrainForPos(int index)
 	if (grain != NULL)
 	{
 		grain->CallVirtualFunctionsForCreation(GetGrainPos(index));
-		grain->Value = Immersion2Values[index];
+		grain->TreeNode = Immersion2TreeNodes[index];
 	}
 	Immersion2Slots[index] = grain;
 }
@@ -1733,7 +1720,7 @@ void PuzzleGame::InitImmersion()
 	ImmersionStatus = SCRIPT_PUZZLE_GAME_STATUS_GAME_IN_PROGRESS;
 	for (i = 0; i < PUZZLE_IMMERSION_SLOT_COUNT; i++)
 	{
-		Immersion2Values[i] = 0;
+		Immersion2TreeNodes[i] = 0;
 	}
 	CreateAltar();
 	for (i = 0; i < PUZZLE_IMMERSION_SLOT_COUNT; i++)
@@ -1744,6 +1731,7 @@ void PuzzleGame::InitImmersion()
 
 void PuzzleGame::CreateImmersionMushroomRing(int index)
 {
+	// BW1W120 00c098f8
 	static float sizeVariation = 0.4f;
 
 	unsigned long seed = index * PUZZLE_IMMERSION_SEED_MULTIPLIER;
@@ -1762,17 +1750,21 @@ void PuzzleGame::CreateImmersionMushroomRing(int index)
 	if (mushroom != NULL)
 	{
 		mushroom->CallVirtualFunctionsForCreation(GetImmersionMushroomPos(index));
-		mushroom->ImmersionTexture = index;
+		mushroom->ImmersionSlot = index;
 	}
 	ImmersionSlots[index] = mushroom;
 }
 
+// BW1W120 0093a818
 static const float ImmersionRingDistance = 0.8f;
 
 MapCoords PuzzleGame::GetImmersionMushroomPos(int index)
 {
-	static int   positionVariation = 2500;
+	// BW1W120 00c098fc
+	static int positionVariation = 2500;
+	// BW1W120 00c09900
 	static float distanceVariation = 0.1f;
+	// BW1W120 00c09904
 	static float distanceOffset = 0.05f;
 
 	MapCoords     pos = Pos;
@@ -1843,7 +1835,7 @@ void PuzzleGame::ProcessImmersion()
 			GameBegun = true;
 			if (x == 0 && z == 0)
 			{
-				if (ImmersionSlots[i]->ImmersionTexture != PUZZLE_IMMERSION_WINNING_MUSHROOM)
+				if (ImmersionSlots[i]->ImmersionSlot != PUZZLE_IMMERSION_WINNING_MUSHROOM)
 				{
 					ImmersionStatus = SCRIPT_PUZZLE_GAME_STATUS_LOST;
 				}
@@ -1907,12 +1899,12 @@ void PuzzleGame::ProcessImmersion2()
 				if (Immersion2Slots[j] != NULL && (j % PUZZLE_GRAIN_ROW_SIZE) * 2 == x &&
 				    (j / PUZZLE_GRAIN_ROW_SIZE) * 2 == z && j != i)
 				{
-					if (Immersion2Slots[j]->IsCompatibleWith(Immersion2Slots[i]->Value))
+					if (Immersion2Slots[j]->IsCompatibleWith(Immersion2Slots[i]->TreeNode))
 					{
 						GoolooGooloo(Immersion2Slots[i]);
 						Immersion2Slots[i]->ToBeDeleted(false);
 						Immersion2Slots[i] = NULL;
-						Immersion2Slots[j]->Value >>= 1;
+						Immersion2Slots[j]->TreeNode >>= 1;
 					}
 					else
 					{
@@ -1931,7 +1923,8 @@ void PuzzleGame::ProcessImmersion2()
 
 IMMERSION_EFFECT_TYPE PuzzleMobileObject::GetImmersionTexture()
 {
-	static uint32_t gainAndFrequency[PUZZLE_IMMERSION_TEXTURE_COUNT][2] = {
+	// BW1W120 00c09868
+	static uint32_t gainAndFrequency[PUZZLE_IMMERSION_SLOT_COUNT][2] = {
 		{742, 5000}, //
 		{65, 9000},  //
 		{50, 6000},  //
@@ -1951,11 +1944,11 @@ IMMERSION_EFFECT_TYPE PuzzleMobileObject::GetImmersionTexture()
 		{20, 5000},  //
 		{20, 5000},  //
 	};
-	if (ImmersionTexture < PUZZLE_IMMERSION_TEXTURE_COUNT)
+	if (ImmersionSlot < PUZZLE_IMMERSION_SLOT_COUNT)
 	{
 		GGame::g_game->MyInterface()->SetImmersionGainAndFrequency(IMMERSION_EFFECT_TYPE_MUSHROOM_CHALLENGE,
-		                                                           gainAndFrequency[ImmersionTexture][0],
-		                                                           gainAndFrequency[ImmersionTexture][1]);
+		                                                           gainAndFrequency[ImmersionSlot][0],
+		                                                           gainAndFrequency[ImmersionSlot][1]);
 		return IMMERSION_EFFECT_TYPE_MUSHROOM_CHALLENGE;
 	}
 	return IMMERSION_EFFECT_TYPE_NONE;
@@ -2511,7 +2504,7 @@ bool32_t PuzzleGrain::Load(GameOSFile& file)
 {
 	if (PileFood::Load(file))
 	{
-		file.ReadIt(Value);
+		file.ReadIt(TreeNode);
 		return true;
 	}
 	return false;
@@ -2521,7 +2514,7 @@ bool32_t PuzzleGrain::Save(GameOSFile& file)
 {
 	if (PileFood::Save(file))
 	{
-		file.WriteIt(Value);
+		file.WriteIt(TreeNode);
 		return true;
 	}
 	return false;
@@ -2531,7 +2524,7 @@ bool32_t PuzzleMobileObject::Load(GameOSFile& file)
 {
 	if (MobileObject::Load(file))
 	{
-		file.ReadIt(ImmersionTexture);
+		file.ReadIt(ImmersionSlot);
 		return true;
 	}
 	return false;
@@ -2541,7 +2534,7 @@ bool32_t PuzzleMobileObject::Save(GameOSFile& file)
 {
 	if (MobileObject::Save(file))
 	{
-		file.WriteIt(ImmersionTexture);
+		file.WriteIt(ImmersionSlot);
 		return true;
 	}
 	return false;
@@ -2597,7 +2590,9 @@ bool32_t PuzzlePig::MoveAllowedForChessGame(long x, long z)
 	return false;
 }
 
+// BW1W120 00d4eefc
 static int ChessReserved1 = 0;
+// BW1W120 00d4ef00
 static int ChessReserved2 = 0;
 
 LHLinkedList<Living*> Chess::Pions[2];
@@ -2892,10 +2887,12 @@ void PuzzleGame::InitTotem()
 	}
 }
 
+// BW1W120 0093a820
 static const int TotemLinkTable1[PUZZLE_TOTEM_COUNT][PUZZLE_TOTEM_COUNT] = {
 	{0, 4, 0, 0, 0, 2}, {0, 0, 0, 0, 0, 0}, {1, 1, 0, 2, 0, 0},
 	{0, 0, 1, 0, 0, 0}, {0, 0, 0, 0, 0, 1}, {0, 3, 0, 1, 0, 0},
 };
+// BW1W120 0093a8b0
 static const int TotemLinkTable2[PUZZLE_TOTEM_COUNT][PUZZLE_TOTEM_COUNT] = {
 	{1, 0, 0, 0, 0, 3}, {1, 1, 1, 1, 0, 0}, {1, 1, 0, 0, 0, 0},
 	{1, 1, 1, 0, 1, 0}, {1, 1, 1, 0, 0, 0}, {2, 0, 0, 0, 0, 1},
@@ -2923,6 +2920,7 @@ bool32_t PuzzleTotem::NetworkUnfriendlyLockedSelect(ControlHandUpdateInfo* info)
 	}
 	if (Flags & GAME_THING_WITH_POS_FLAG_INTERACTING)
 	{
+		// BW1W120 00c09864
 		static float heightChangeScale = 1.5f;
 		InteractHeightOffset += info->HeightChange / heightChangeScale;
 		float range = GetTotemRange();
@@ -2973,6 +2971,7 @@ PuzzleTotem* PuzzleTotem::Create(const MapCoords& coords, const GAbodeInfo* info
 	return NULL;
 }
 
+// BW1W120 0093a940
 static const char TheseusMaze1[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
 	"........",
 	"\xAF\xAF\xAF\xAF\xAF\xAF\xAC.",
@@ -2983,6 +2982,7 @@ static const char TheseusMaze1[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] =
 	"||..\xAF\xAF|.",
 	".\xAF\xAF\xAF\xAF\xAF\xAF.",
 };
+// BW1W120 0093a994
 static const char TheseusMaze2[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
 	"\xAF\xAF\xAF\xAF\xAF\xAF.\xAC",
 	"|\xAF\xAF\xAF\xAF|.|",
@@ -2993,12 +2993,14 @@ static const char TheseusMaze2[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] =
 	"|......|",
 	".\xAF\xAF....|",
 };
+// BW1W120 0093a9e8
 static const char TiltMaze1[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
 	"........",          "\xAF\xAF\xAF\xAF\xAC\xAF\xAC.",
 	"|\xAF\xAC...\xAC.", "..\xAF.\xAC.|.",
 	"\xAF.\xAF..\xAC|.", "\xAF.|\xAF.\xAC|.",
 	"....\xAF.|.",       ".\xAC.|..\xAC.",
 };
+// BW1W120 0093aa3c
 static const char TiltMaze2[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
 	"\xAF\xAF\xAF\xAC\xAF\xAF\xAC\xAC",
 	"..|.|..\xAC",
@@ -3009,6 +3011,7 @@ static const char TiltMaze2[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
 	".\xAF.||..|",
 	"..|..|\xAF|",
 };
+// BW1W120 0093aa90
 static const char ChessMaze[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
 	"\xAF\xAF\xAF\xAF\xAF\xAF\xAF\xAF",
 	"\xAF......|",

@@ -77,7 +77,6 @@
 #define PUZZLE_TREE_FLOCK_DOMAIN_RADIUS   25
 #define PUZZLE_TREE_FLOCK_DISTANCE        24
 #define PUZZLE_LARGE_GRID_SIZE            8
-#define PUZZLE_IMMERSION_TEXTURE_COUNT    0x12
 #define CHESS_BOARD_SIZE                  8
 #define CHESS_PION_START_ROW              1
 #define CHESS_PIECE_SCALE                 2.0f
@@ -242,7 +241,7 @@ public:
 	int32_t                   Way;
 	PuzzleGrain*              Immersion2Slots[PUZZLE_IMMERSION2_SLOT_COUNT];
 	PuzzleMobileObject*       ImmersionSlots[PUZZLE_IMMERSION_SLOT_COUNT];
-	int32_t                   Immersion2Values[PUZZLE_IMMERSION2_SLOT_COUNT];
+	int32_t                   Immersion2TreeNodes[PUZZLE_IMMERSION2_SLOT_COUNT];
 	SCRIPT_PUZZLE_GAME_STATUS ImmersionStatus;
 	uint32_t                  field_0x580;
 	bool32_t                  GameBegun;
@@ -855,7 +854,7 @@ public:
 class PuzzleGrain : public PileFood
 {
 public:
-	int32_t Value;
+	int32_t TreeNode;
 
 	// Override methods
 
@@ -1015,7 +1014,7 @@ public:
 class PuzzleMobileObject : public MobileObject
 {
 public:
-	int32_t ImmersionTexture;
+	int32_t ImmersionSlot;
 
 	// Override methods
 
