@@ -6,7 +6,7 @@
 #include <mpg123/huffman.h>
 
 // BW1W120 1000ca50 BW1M119 011203b0 (LHCombined Release)
-static void dct36(real* in, real* o1, real* o2, real* wintab, real* tsbuf);
+static void dct36(real* inbuf, real* o1, real* o2, real* wintab, real* tsbuf);
 // BW1W120 1000d020 BW1M119 0111ff60 (LHCombined Release)
 static void dct12(real* in, real* rawout1, real* rawout2, register real* wi, register real* ts);
 
@@ -19,30 +19,29 @@ int tabsel_123[2][3][16] = {{{0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 
 
 long freqs[MPG_SAMPLE_RATE_COUNT] = {44100, 48000, 32000, 22050, 24000, 16000, 11025};
 
-void MPGAudioDecoder::get_II_stuff(frame* frameInfo)
+void MPGAudioDecoder::get_II_stuff(frame* fr)
 {
 	static int translate[3][2][16] = {
 		{{0, 2, 2, 2, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 0}, {0, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0}},
 		{{0, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
 		{{0, 3, 3, 3, 3, 3, 3, 0, 0, 0, 1, 1, 1, 1, 1, 0}, {0, 3, 3, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0}}};
 
-	int                     allocationTableIndex, subbandLimit;
+	int                     table, sblim;
 	static struct al_table* tables[5] = {alloc_0, alloc_1, alloc_2, alloc_3, alloc_4};
 	static int              sblims[5] = {27, 30, 8, 12, 30};
 
-	if (frameInfo->lsf)
+	if (fr->lsf)
 	{
-		allocationTableIndex = 4;
+		table = 4;
 	}
 	else
 	{
-		allocationTableIndex =
-			translate[frameInfo->sampling_frequency][2 - frameInfo->stereo][frameInfo->bitrate_index];
+		table = translate[fr->sampling_frequency][2 - fr->stereo][fr->bitrate_index];
 	}
-	subbandLimit = sblims[allocationTableIndex];
+	sblim = sblims[table];
 
-	frameInfo->alloc = tables[allocationTableIndex];
-	frameInfo->II_sblimit = subbandLimit;
+	fr->alloc = tables[table];
+	fr->II_sblimit = sblim;
 }
 
 void MPGAudioDecoder::read_frame_init()
@@ -51,116 +50,114 @@ void MPGAudioDecoder::read_frame_init()
 	firsthead = 0;
 }
 
-bool32_t MPGAudioDecoder::read_frame(frame* frameInfo)
+bool32_t MPGAudioDecoder::read_frame(frame* fr)
 {
-	unsigned long header;
-	unsigned char headerBytes[4];
-	int           frameSize = framesize;
+	unsigned long newhead;
+	unsigned char hbuf[4];
+	int           size = framesize;
 
-	memcpy(headerBytes, inputpointer, sizeof(headerBytes));
-	inputpointer += sizeof(headerBytes);
-	header = headerBytes[0];
-	header <<= 8;
-	header |= headerBytes[1];
-	header <<= 8;
-	header |= headerBytes[2];
-	header <<= 8;
-	header |= headerBytes[3];
+	memcpy(hbuf, inputpointer, sizeof(hbuf));
+	inputpointer += sizeof(hbuf);
+	newhead = hbuf[0];
+	newhead <<= 8;
+	newhead |= hbuf[1];
+	newhead <<= 8;
+	newhead |= hbuf[2];
+	newhead <<= 8;
+	newhead |= hbuf[3];
 
-	if (oldhead != header || !oldhead)
+	if (oldhead != newhead || !oldhead)
 	{
-		frameInfo->header_change = true;
+		fr->header_change = true;
 
-		if ((header & MPG_HEADER_SYNC_MASK) != MPG_HEADER_SYNC_MASK)
+		if ((newhead & MPG_HEADER_SYNC_MASK) != MPG_HEADER_SYNC_MASK)
 		{
 			return false;
 		}
 
 		if (!firsthead)
 		{
-			firsthead = header;
+			firsthead = newhead;
 		}
 
-		if (header & MPG_HEADER_MPEG1)
+		if (newhead & MPG_HEADER_MPEG1)
 		{
-			frameInfo->lsf = (header & MPG_HEADER_LSF) ? 0 : 1;
-			frameInfo->mpeg25 = false;
+			fr->lsf = (newhead & MPG_HEADER_LSF) ? 0 : 1;
+			fr->mpeg25 = false;
 		}
 		else
 		{
-			frameInfo->lsf = 1;
-			frameInfo->mpeg25 = true;
+			fr->lsf = 1;
+			fr->mpeg25 = true;
 		}
 
 		if (!oldhead)
 		{
-			frameInfo->lay = MPG_LAYER_COUNT - MPG_HEADER_LAYER(header);
-			frameInfo->bitrate_index = MPG_HEADER_BITRATE_INDEX(header);
-			if (MPG_HEADER_SAMPLING(header) == MPG_SAMPLING_RESERVED)
+			fr->lay = MPG_LAYER_COUNT - MPG_HEADER_LAYER(newhead);
+			fr->bitrate_index = MPG_HEADER_BITRATE_INDEX(newhead);
+			if (MPG_HEADER_SAMPLING(newhead) == MPG_SAMPLING_RESERVED)
 			{
 				return false;
 			}
-			if (frameInfo->mpeg25)
+			if (fr->mpeg25)
 			{
-				frameInfo->sampling_frequency = MPG_SAMPLE_RATE_MPEG25;
+				fr->sampling_frequency = MPG_SAMPLE_RATE_MPEG25;
 			}
 			else
 			{
-				frameInfo->sampling_frequency =
-					MPG_HEADER_SAMPLING(header) + (frameInfo->lsf * MPG_SAMPLE_RATES_PER_LSF);
+				fr->sampling_frequency = MPG_HEADER_SAMPLING(newhead) + (fr->lsf * MPG_SAMPLE_RATES_PER_LSF);
 			}
-			frameInfo->error_protection = MPG_HEADER_NO_PROTECTION(header) ^ true;
+			fr->error_protection = MPG_HEADER_NO_PROTECTION(newhead) ^ true;
 		}
 
-		frameInfo->padding = MPG_HEADER_PADDING(header);
-		frameInfo->extension = MPG_HEADER_EXTENSION(header);
-		frameInfo->mode = (MPG_MODE)MPG_HEADER_MODE(header);
-		frameInfo->mode_ext = MPG_HEADER_MODE_EXT(header);
-		frameInfo->copyright = MPG_HEADER_COPYRIGHT(header);
-		frameInfo->original = MPG_HEADER_ORIGINAL(header);
-		frameInfo->emphasis = MPG_HEADER_EMPHASIS(header);
+		fr->padding = MPG_HEADER_PADDING(newhead);
+		fr->extension = MPG_HEADER_EXTENSION(newhead);
+		fr->mode = (MPG_MODE)MPG_HEADER_MODE(newhead);
+		fr->mode_ext = MPG_HEADER_MODE_EXT(newhead);
+		fr->copyright = MPG_HEADER_COPYRIGHT(newhead);
+		fr->original = MPG_HEADER_ORIGINAL(newhead);
+		fr->emphasis = MPG_HEADER_EMPHASIS(newhead);
 
-		frameInfo->stereo = (frameInfo->mode == MPG_MODE_MONO) ? 1 : 2;
+		fr->stereo = (fr->mode == MPG_MODE_MONO) ? 1 : 2;
 
-		oldhead = header;
+		oldhead = newhead;
 
-		if (!frameInfo->bitrate_index)
+		if (!fr->bitrate_index)
 		{
 			return false;
 		}
 
-		switch (frameInfo->lay)
+		switch (fr->lay)
 		{
 		case 1:
-			frameInfo->jsbound = (frameInfo->mode == MPG_MODE_JOINT_STEREO) ? (frameInfo->mode_ext << 2) + 4 : 32;
-			frameSize = (long)tabsel_123[frameInfo->lsf][0][frameInfo->bitrate_index] * MPG_LAYER_I_FRAME_FACTOR;
-			frameSize /= freqs[frameInfo->sampling_frequency];
-			frameSize = ((frameSize + frameInfo->padding) << 2) - 4;
+			fr->jsbound = (fr->mode == MPG_MODE_JOINT_STEREO) ? (fr->mode_ext << 2) + 4 : 32;
+			size = (long)tabsel_123[fr->lsf][0][fr->bitrate_index] * MPG_LAYER_I_FRAME_FACTOR;
+			size /= freqs[fr->sampling_frequency];
+			size = ((size + fr->padding) << 2) - 4;
 			break;
 		case 2:
-			get_II_stuff(frameInfo);
-			frameInfo->jsbound =
-				(frameInfo->mode == MPG_MODE_JOINT_STEREO) ? (frameInfo->mode_ext << 2) + 4 : frameInfo->II_sblimit;
-			frameSize = (long)tabsel_123[frameInfo->lsf][1][frameInfo->bitrate_index] * MPG_LAYER_II_FRAME_FACTOR;
-			frameSize /= freqs[frameInfo->sampling_frequency];
-			frameSize += frameInfo->padding - 4;
+			get_II_stuff(fr);
+			fr->jsbound = (fr->mode == MPG_MODE_JOINT_STEREO) ? (fr->mode_ext << 2) + 4 : fr->II_sblimit;
+			size = (long)tabsel_123[fr->lsf][1][fr->bitrate_index] * MPG_LAYER_II_FRAME_FACTOR;
+			size /= freqs[fr->sampling_frequency];
+			size += fr->padding - 4;
 			break;
 		case 3:
-			if (frameInfo->lsf)
+			if (fr->lsf)
 			{
-				ssize = (frameInfo->stereo == 1) ? 9 : 17;
+				ssize = (fr->stereo == 1) ? 9 : 17;
 			}
 			else
 			{
-				ssize = (frameInfo->stereo == 1) ? 17 : 32;
+				ssize = (fr->stereo == 1) ? 17 : 32;
 			}
-			if (frameInfo->error_protection)
+			if (fr->error_protection)
 			{
 				ssize += 2;
 			}
-			frameSize = (long)tabsel_123[frameInfo->lsf][2][frameInfo->bitrate_index] * MPG_LAYER_II_FRAME_FACTOR;
-			frameSize /= freqs[frameInfo->sampling_frequency] << (frameInfo->lsf);
-			frameSize = frameSize + frameInfo->padding - 4;
+			size = (long)tabsel_123[fr->lsf][2][fr->bitrate_index] * MPG_LAYER_II_FRAME_FACTOR;
+			size /= freqs[fr->sampling_frequency] << (fr->lsf);
+			size = size + fr->padding - 4;
 			break;
 		default:
 			return false;
@@ -168,14 +165,14 @@ bool32_t MPGAudioDecoder::read_frame(frame* frameInfo)
 	}
 	else
 	{
-		frameInfo->header_change = false;
+		fr->header_change = false;
 	}
 
 	fsizeold = framesize;
 	bsbufold = bsbuf;
 	bsbuf = bsspace[bsnum] + MPG_BUFFER_BACKSTEP;
 	bsnum = (bsnum + 1) & 1;
-	framesize = frameSize;
+	framesize = size;
 
 	memcpy(bsbuf, inputpointer, framesize);
 	inputpointer += framesize;
@@ -183,7 +180,7 @@ bool32_t MPGAudioDecoder::read_frame(frame* frameInfo)
 	bitindex = 0;
 	wordpointer = bsbuf;
 
-	if (frameInfo->error_protection)
+	if (fr->error_protection)
 	{
 		getbits(MPG_CRC_BITS);
 	}
@@ -274,152 +271,156 @@ static union {
 	long  i;
 } sample_conv;
 
-#define WRITE_CLIPPED_PCM_SAMPLE(samples, sum)                                                                         \
+#define WRITE_SAMPLE(samples, sum)                                                                                     \
 	sample_conv.f = (sum) + MPG_SAMPLE_MAGIC;                                                                          \
 	sample_conv.i = (sample_conv.i & MPG_SAMPLE_MASK) - MPG_SAMPLE_OFFSET;                                             \
 	*(samples) = (sample_conv.i < MPG_SAMPLE_MIN)   ? MPG_SAMPLE_MIN                                                   \
 	             : (sample_conv.i > MPG_SAMPLE_MAX) ? MPG_SAMPLE_MAX                                                   \
 	                                                : sample_conv.i
 
-int MPGAudioDecoder::synth_1to1_mono(real* subbandSamples, unsigned char* outputSamples)
+int MPGAudioDecoder::synth_1to1_mono(real* bandPtr, unsigned char* samples)
 {
-	return synth_1to1(subbandSamples, 0, outputSamples, 1);
+	return synth_1to1(bandPtr, 0, samples, 1);
 }
 
-#define ACCUMULATE_FORWARD_SYNTHESIS(filteredSample, window, filterHistory)                                            \
-	{                                                                                                                  \
-		(filteredSample) = (window)[0x0] * (filterHistory)[0x0];                                                       \
-		(filteredSample) -= (window)[0x1] * (filterHistory)[0x1];                                                      \
-		(filteredSample) += (window)[0x2] * (filterHistory)[0x2];                                                      \
-		(filteredSample) -= (window)[0x3] * (filterHistory)[0x3];                                                      \
-		(filteredSample) += (window)[0x4] * (filterHistory)[0x4];                                                      \
-		(filteredSample) -= (window)[0x5] * (filterHistory)[0x5];                                                      \
-		(filteredSample) += (window)[0x6] * (filterHistory)[0x6];                                                      \
-		(filteredSample) -= (window)[0x7] * (filterHistory)[0x7];                                                      \
-		(filteredSample) += (window)[0x8] * (filterHistory)[0x8];                                                      \
-		(filteredSample) -= (window)[0x9] * (filterHistory)[0x9];                                                      \
-		(filteredSample) += (window)[0xA] * (filterHistory)[0xA];                                                      \
-		(filteredSample) -= (window)[0xB] * (filterHistory)[0xB];                                                      \
-		(filteredSample) += (window)[0xC] * (filterHistory)[0xC];                                                      \
-		(filteredSample) -= (window)[0xD] * (filterHistory)[0xD];                                                      \
-		(filteredSample) += (window)[0xE] * (filterHistory)[0xE];                                                      \
-		(filteredSample) -= (window)[0xF] * (filterHistory)[0xF];                                                      \
-	}
-
-#define ACCUMULATE_REVERSE_SYNTHESIS(filteredSample, window, filterHistory)                                            \
-	{                                                                                                                  \
-		(filteredSample) = -(window)[0xF] * (filterHistory)[0x0];                                                      \
-		(filteredSample) -= (window)[0xE] * (filterHistory)[0x1];                                                      \
-		(filteredSample) -= (window)[0xD] * (filterHistory)[0x2];                                                      \
-		(filteredSample) -= (window)[0xC] * (filterHistory)[0x3];                                                      \
-		(filteredSample) -= (window)[0xB] * (filterHistory)[0x4];                                                      \
-		(filteredSample) -= (window)[0xA] * (filterHistory)[0x5];                                                      \
-		(filteredSample) -= (window)[0x9] * (filterHistory)[0x6];                                                      \
-		(filteredSample) -= (window)[0x8] * (filterHistory)[0x7];                                                      \
-		(filteredSample) -= (window)[0x7] * (filterHistory)[0x8];                                                      \
-		(filteredSample) -= (window)[0x6] * (filterHistory)[0x9];                                                      \
-		(filteredSample) -= (window)[0x5] * (filterHistory)[0xA];                                                      \
-		(filteredSample) -= (window)[0x4] * (filterHistory)[0xB];                                                      \
-		(filteredSample) -= (window)[0x3] * (filterHistory)[0xC];                                                      \
-		(filteredSample) -= (window)[0x2] * (filterHistory)[0xD];                                                      \
-		(filteredSample) -= (window)[0x1] * (filterHistory)[0xE];                                                      \
-		(filteredSample) -= (window)[0x0] * (filterHistory)[0xF];                                                      \
-	}
-
-int MPGAudioDecoder::synth_1to1(real* subbandSamples, int channel, unsigned char* pcmOutput, int outputStride)
+int MPGAudioDecoder::synth_1to1(real* bandPtr, int channel, unsigned char* out, int step)
 {
-	short* outputSamples = reinterpret_cast<short*>(pcmOutput);
+	short* samples = (short*)out;
 
-	real* filterHistory;
-	real(*channelBuffers)[MPG_SYNTH_BUFFER_SIZE];
-	int windowPhase;
+	real* b0;
+	real(*buf)[MPG_SYNTH_BUFFER_SIZE];
+	int bo1;
 
 	if (!channel)
 	{
 		bo--;
 		bo &= 0xf;
-		channelBuffers = buffs[0];
+		buf = buffs[0];
 	}
 	else
 	{
-		outputSamples++;
-		channelBuffers = buffs[1];
+		samples++;
+		buf = buffs[1];
 	}
 
 	if (bo & 0x1)
 	{
-		filterHistory = channelBuffers[0];
-		windowPhase = bo;
-		dct64(channelBuffers[1] + ((bo + 1) & 0xf), channelBuffers[0] + bo, subbandSamples);
+		b0 = buf[0];
+		bo1 = bo;
+		dct64(buf[1] + ((bo + 1) & 0xf), buf[0] + bo, bandPtr);
 	}
 	else
 	{
-		filterHistory = channelBuffers[1];
-		windowPhase = bo + 1;
-		dct64(channelBuffers[0] + bo, channelBuffers[1] + bo + 1, subbandSamples);
+		b0 = buf[1];
+		bo1 = bo + 1;
+		dct64(buf[0] + bo, buf[1] + bo + 1, bandPtr);
 	}
 
 	{
-		register int samplePairsRemaining;
-		real*        window = decwin + 16 - windowPhase;
-		real         filteredSample;
+		register int j;
+		real*        window = decwin + 16 - bo1;
+		real         sum;
 
-		for (samplePairsRemaining = 8; samplePairsRemaining; samplePairsRemaining--)
+		for (j = 8; j; j--)
 		{
-			ACCUMULATE_FORWARD_SYNTHESIS(filteredSample, window, filterHistory);
-			WRITE_CLIPPED_PCM_SAMPLE(outputSamples, filteredSample);
-			window += 0x20;
-			filterHistory += 0x10;
-			outputSamples += outputStride;
-			ACCUMULATE_FORWARD_SYNTHESIS(filteredSample, window, filterHistory);
-			WRITE_CLIPPED_PCM_SAMPLE(outputSamples, filteredSample);
-			window += 0x20;
-			filterHistory += 0x10;
-			outputSamples += outputStride;
+			sum = window[0x0] * b0[0x0];
+			sum -= window[0x1] * b0[0x1];
+			sum += window[0x2] * b0[0x2];
+			sum -= window[0x3] * b0[0x3];
+			sum += window[0x4] * b0[0x4];
+			sum -= window[0x5] * b0[0x5];
+			sum += window[0x6] * b0[0x6];
+			sum -= window[0x7] * b0[0x7];
+			sum += window[0x8] * b0[0x8];
+			sum -= window[0x9] * b0[0x9];
+			sum += window[0xA] * b0[0xA];
+			sum -= window[0xB] * b0[0xB];
+			sum += window[0xC] * b0[0xC];
+			sum -= window[0xD] * b0[0xD];
+			sum += window[0xE] * b0[0xE];
+			sum -= window[0xF] * b0[0xF];
+			WRITE_SAMPLE(samples, sum);
+			window += 0x20, b0 += 0x10, samples += step;
+			sum = window[0x0] * b0[0x0];
+			sum -= window[0x1] * b0[0x1];
+			sum += window[0x2] * b0[0x2];
+			sum -= window[0x3] * b0[0x3];
+			sum += window[0x4] * b0[0x4];
+			sum -= window[0x5] * b0[0x5];
+			sum += window[0x6] * b0[0x6];
+			sum -= window[0x7] * b0[0x7];
+			sum += window[0x8] * b0[0x8];
+			sum -= window[0x9] * b0[0x9];
+			sum += window[0xA] * b0[0xA];
+			sum -= window[0xB] * b0[0xB];
+			sum += window[0xC] * b0[0xC];
+			sum -= window[0xD] * b0[0xD];
+			sum += window[0xE] * b0[0xE];
+			sum -= window[0xF] * b0[0xF];
+			WRITE_SAMPLE(samples, sum);
+			window += 0x20, b0 += 0x10, samples += step;
 		}
 
-		filteredSample = window[0x0] * filterHistory[0x0];
-		filteredSample += window[0x2] * filterHistory[0x2];
-		filteredSample += window[0x4] * filterHistory[0x4];
-		filteredSample += window[0x6] * filterHistory[0x6];
-		filteredSample += window[0x8] * filterHistory[0x8];
-		filteredSample += window[0xA] * filterHistory[0xA];
-		filteredSample += window[0xC] * filterHistory[0xC];
-		filteredSample += window[0xE] * filterHistory[0xE];
-		WRITE_CLIPPED_PCM_SAMPLE(outputSamples, filteredSample);
-		filterHistory -= 0x10;
-		window -= 0x20;
-		outputSamples += outputStride;
-		window += (windowPhase << 1) - 0x10;
+		sum = window[0x0] * b0[0x0];
+		sum += window[0x2] * b0[0x2];
+		sum += window[0x4] * b0[0x4];
+		sum += window[0x6] * b0[0x6];
+		sum += window[0x8] * b0[0x8];
+		sum += window[0xA] * b0[0xA];
+		sum += window[0xC] * b0[0xC];
+		sum += window[0xE] * b0[0xE];
+		WRITE_SAMPLE(samples, sum);
+		b0 -= 0x10, window -= 0x20, samples += step;
+		window += (bo1 << 1) - 0x10;
 
-		for (samplePairsRemaining = 7; samplePairsRemaining; samplePairsRemaining--)
+		for (j = 7; j; j--)
 		{
-			ACCUMULATE_REVERSE_SYNTHESIS(filteredSample, window, filterHistory);
-			WRITE_CLIPPED_PCM_SAMPLE(outputSamples, filteredSample);
-			filterHistory -= 0x10;
-			window -= 0x20;
-			outputSamples += outputStride;
-			ACCUMULATE_REVERSE_SYNTHESIS(filteredSample, window, filterHistory);
-			WRITE_CLIPPED_PCM_SAMPLE(outputSamples, filteredSample);
-			filterHistory -= 0x10;
-			window -= 0x20;
-			outputSamples += outputStride;
+			sum = -window[0xF] * b0[0x0];
+			sum -= window[0xE] * b0[0x1];
+			sum -= window[0xD] * b0[0x2];
+			sum -= window[0xC] * b0[0x3];
+			sum -= window[0xB] * b0[0x4];
+			sum -= window[0xA] * b0[0x5];
+			sum -= window[0x9] * b0[0x6];
+			sum -= window[0x8] * b0[0x7];
+			sum -= window[0x7] * b0[0x8];
+			sum -= window[0x6] * b0[0x9];
+			sum -= window[0x5] * b0[0xA];
+			sum -= window[0x4] * b0[0xB];
+			sum -= window[0x3] * b0[0xC];
+			sum -= window[0x2] * b0[0xD];
+			sum -= window[0x1] * b0[0xE];
+			sum -= window[0x0] * b0[0xF];
+			WRITE_SAMPLE(samples, sum);
+			b0 -= 0x10, window -= 0x20, samples += step;
+			sum = -window[0xF] * b0[0x0];
+			sum -= window[0xE] * b0[0x1];
+			sum -= window[0xD] * b0[0x2];
+			sum -= window[0xC] * b0[0x3];
+			sum -= window[0xB] * b0[0x4];
+			sum -= window[0xA] * b0[0x5];
+			sum -= window[0x9] * b0[0x6];
+			sum -= window[0x8] * b0[0x7];
+			sum -= window[0x7] * b0[0x8];
+			sum -= window[0x6] * b0[0x9];
+			sum -= window[0x5] * b0[0xA];
+			sum -= window[0x4] * b0[0xB];
+			sum -= window[0x3] * b0[0xC];
+			sum -= window[0x2] * b0[0xD];
+			sum -= window[0x1] * b0[0xE];
+			sum -= window[0x0] * b0[0xF];
+			WRITE_SAMPLE(samples, sum);
+			b0 -= 0x10, window -= 0x20, samples += step;
 		}
-		filteredSample =
-			-window[0xF] * filterHistory[0x0] - window[0xE] * filterHistory[0x1] - window[0xD] * filterHistory[0x2] -
-			window[0xC] * filterHistory[0x3] - window[0xB] * filterHistory[0x4] - window[0xA] * filterHistory[0x5] -
-			window[0x9] * filterHistory[0x6] - window[0x8] * filterHistory[0x7] - window[0x7] * filterHistory[0x8] -
-			window[0x6] * filterHistory[0x9] - window[0x5] * filterHistory[0xA] - window[0x4] * filterHistory[0xB] -
-			window[0x3] * filterHistory[0xC] - window[0x2] * filterHistory[0xD] - window[0x1] * filterHistory[0xE] -
-			window[0x0] * filterHistory[0xF];
-		WRITE_CLIPPED_PCM_SAMPLE(outputSamples, filteredSample);
+		sum = -window[0xF] * b0[0x0] - window[0xE] * b0[0x1] - window[0xD] * b0[0x2] - window[0xC] * b0[0x3] -
+		      window[0xB] * b0[0x4] - window[0xA] * b0[0x5] - window[0x9] * b0[0x6] - window[0x8] * b0[0x7] -
+		      window[0x7] * b0[0x8] - window[0x6] * b0[0x9] - window[0x5] * b0[0xA] - window[0x4] * b0[0xB] -
+		      window[0x3] * b0[0xC] - window[0x2] * b0[0xD] - window[0x1] * b0[0xE] - window[0x0] * b0[0xF];
+		WRITE_SAMPLE(samples, sum);
 	}
 
 	return 0;
 }
-
-#undef ACCUMULATE_FORWARD_SYNTHESIS
-#undef ACCUMULATE_REVERSE_SYNTHESIS
 
 void dct64_1(real* out0, real* out1, real* b1, real* b2, real* samples)
 {
@@ -721,204 +722,200 @@ void dct64(real* a, real* b, real* c)
 
 real muls[MPG_MULS_COUNT][MPG_SCALE_COUNT];
 
-void MPGAudioDecoder::I_step_one(unsigned int* bitAllocation, unsigned int scaleFactorIndices[2][SBLIMIT],
-                                 frame* frameInfo)
+void MPGAudioDecoder::I_step_one(unsigned int* balloc, unsigned int scale_index[2][SBLIMIT], frame* fr)
 {
-	unsigned int* allocationCursor = bitAllocation;
-	unsigned int* scaleFactorCursor = (unsigned int*)scaleFactorIndices;
+	unsigned int* ba = balloc;
+	unsigned int* sca = (unsigned int*)scale_index;
 
-	if (frameInfo->stereo)
+	if (fr->stereo)
 	{
-		int subband;
-		int jointStereoBound = frameInfo->jsbound;
-		for (subband = 0; subband < jointStereoBound; subband++)
+		int i;
+		int jsbound = fr->jsbound;
+		for (i = 0; i < jsbound; i++)
 		{
-			*allocationCursor++ = getbits(4);
-			*allocationCursor++ = getbits(4);
+			*ba++ = getbits(4);
+			*ba++ = getbits(4);
 		}
-		for (subband = jointStereoBound; subband < SBLIMIT; subband++)
+		for (i = jsbound; i < SBLIMIT; i++)
 		{
-			*allocationCursor++ = getbits(4);
+			*ba++ = getbits(4);
 		}
 
-		allocationCursor = bitAllocation;
+		ba = balloc;
 
-		for (subband = 0; subband < jointStereoBound; subband++)
+		for (i = 0; i < jsbound; i++)
 		{
-			if ((*allocationCursor++))
+			if ((*ba++))
 			{
-				*scaleFactorCursor++ = getbits(6);
+				*sca++ = getbits(6);
 			}
-			if ((*allocationCursor++))
+			if ((*ba++))
 			{
-				*scaleFactorCursor++ = getbits(6);
+				*sca++ = getbits(6);
 			}
 		}
-		for (subband = jointStereoBound; subband < SBLIMIT; subband++)
+		for (i = jsbound; i < SBLIMIT; i++)
 		{
-			if ((*allocationCursor++))
+			if ((*ba++))
 			{
-				*scaleFactorCursor++ = getbits(6);
-				*scaleFactorCursor++ = getbits(6);
+				*sca++ = getbits(6);
+				*sca++ = getbits(6);
 			}
 		}
 	}
 	else
 	{
-		int subband;
-		for (subband = 0; subband < SBLIMIT; subband++)
+		int i;
+		for (i = 0; i < SBLIMIT; i++)
 		{
-			*allocationCursor++ = getbits(4);
+			*ba++ = getbits(4);
 		}
-		allocationCursor = bitAllocation;
-		for (subband = 0; subband < SBLIMIT; subband++)
+		ba = balloc;
+		for (i = 0; i < SBLIMIT; i++)
 		{
-			if ((*allocationCursor++))
+			if ((*ba++))
 			{
-				*scaleFactorCursor++ = getbits(6);
+				*sca++ = getbits(6);
 			}
 		}
 	}
 }
 
-void MPGAudioDecoder::I_step_two(real subbandSamples[2][SBLIMIT], unsigned int* bitAllocation,
-                                 unsigned int scaleFactorIndices[2][SBLIMIT], frame* frameInfo)
+void MPGAudioDecoder::I_step_two(real fraction[2][SBLIMIT], unsigned int* balloc, unsigned int scale_index[2][SBLIMIT],
+                                 frame* fr)
 {
-	int                    subband, sampleAllocation;
-	int                    encodedSamples[2 * SBLIMIT];
-	int*                   sampleCursor;
-	register unsigned int* allocationCursor;
-	register unsigned int* scaleFactorCursor = (unsigned int*)scaleFactorIndices;
+	int                    i, n;
+	int                    smpb[2 * SBLIMIT];
+	int*                   sample;
+	register unsigned int* ba;
+	register unsigned int* sca = (unsigned int*)scale_index;
 
-	if (frameInfo->stereo)
+	if (fr->stereo)
 	{
-		int            jointStereoBound = frameInfo->jsbound;
-		register real* leftOutput = subbandSamples[0];
-		register real* rightOutput = subbandSamples[1];
-		allocationCursor = bitAllocation;
-		for (sampleCursor = encodedSamples, subband = 0; subband < jointStereoBound; subband++)
+		int            jsbound = fr->jsbound;
+		register real* f0 = fraction[0];
+		register real* f1 = fraction[1];
+		ba = balloc;
+		for (sample = smpb, i = 0; i < jsbound; i++)
 		{
-			if ((sampleAllocation = *allocationCursor++))
+			if ((n = *ba++))
 			{
-				*sampleCursor++ = getbits(sampleAllocation + 1);
+				*sample++ = getbits(n + 1);
 			}
-			if ((sampleAllocation = *allocationCursor++))
+			if ((n = *ba++))
 			{
-				*sampleCursor++ = getbits(sampleAllocation + 1);
+				*sample++ = getbits(n + 1);
 			}
 		}
-		for (subband = jointStereoBound; subband < SBLIMIT; subband++)
+		for (i = jsbound; i < SBLIMIT; i++)
 		{
-			if ((sampleAllocation = *allocationCursor++))
+			if ((n = *ba++))
 			{
-				*sampleCursor++ = getbits(sampleAllocation + 1);
+				*sample++ = getbits(n + 1);
 			}
 		}
 
-		allocationCursor = bitAllocation;
-		for (sampleCursor = encodedSamples, subband = 0; subband < jointStereoBound; subband++)
+		ba = balloc;
+		for (sample = smpb, i = 0; i < jsbound; i++)
 		{
-			if ((sampleAllocation = *allocationCursor++))
+			if ((n = *ba++))
 			{
-				*leftOutput++ = (real)(((-1) << sampleAllocation) + (*sampleCursor++) + 1) *
-				                muls[sampleAllocation + 1][*scaleFactorCursor++];
+				*f0++ = (real)(((-1) << n) + (*sample++) + 1) * muls[n + 1][*sca++];
 			}
 			else
 			{
-				*leftOutput++ = 0.0;
+				*f0++ = 0.0;
 			}
-			if ((sampleAllocation = *allocationCursor++))
+			if ((n = *ba++))
 			{
-				*rightOutput++ = (real)(((-1) << sampleAllocation) + (*sampleCursor++) + 1) *
-				                 muls[sampleAllocation + 1][*scaleFactorCursor++];
+				*f1++ = (real)(((-1) << n) + (*sample++) + 1) * muls[n + 1][*sca++];
 			}
 			else
 			{
-				*rightOutput++ = 0.0;
+				*f1++ = 0.0;
 			}
 		}
-		for (sampleCursor = encodedSamples, subband = jointStereoBound; subband < SBLIMIT; subband++)
+		for (sample = smpb, i = jsbound; i < SBLIMIT; i++)
 		{
-			if ((sampleAllocation = *allocationCursor++))
+			if ((n = *ba++))
 			{
-				real sampleValue = (real)((-1) << sampleAllocation) + (*sampleCursor++) + 1;
-				*leftOutput++ = sampleValue * muls[sampleAllocation + 1][*scaleFactorCursor++];
-				*rightOutput++ = sampleValue * muls[sampleAllocation + 1][*scaleFactorCursor++];
+				real samp = (real)((-1) << n) + (*sample++) + 1;
+				*f0++ = samp * muls[n + 1][*sca++];
+				*f1++ = samp * muls[n + 1][*sca++];
 			}
 			else
 			{
-				*leftOutput++ = *rightOutput++ = 0.0;
+				*f0++ = *f1++ = 0.0;
 			}
 		}
-		for (subband = SBLIMIT >> frameInfo->down_sample; subband < 32; subband++)
+		for (i = SBLIMIT >> fr->down_sample; i < 32; i++)
 		{
-			subbandSamples[0][subband] = subbandSamples[1][subband] = 0.0;
+			fraction[0][i] = fraction[1][i] = 0.0;
 		}
 	}
 	else
 	{
-		register real* leftOutput = subbandSamples[0];
-		allocationCursor = bitAllocation;
-		for (sampleCursor = encodedSamples, subband = 0; subband < SBLIMIT; subband++)
+		register real* f0 = fraction[0];
+		ba = balloc;
+		for (sample = smpb, i = 0; i < SBLIMIT; i++)
 		{
-			if ((sampleAllocation = *allocationCursor++))
+			if ((n = *ba++))
 			{
-				*sampleCursor++ = getbits(sampleAllocation + 1);
+				*sample++ = getbits(n + 1);
 			}
 		}
-		allocationCursor = bitAllocation;
-		for (sampleCursor = encodedSamples, subband = 0; subband < SBLIMIT; subband++)
+		ba = balloc;
+		for (sample = smpb, i = 0; i < SBLIMIT; i++)
 		{
-			if ((sampleAllocation = *allocationCursor++))
+			if ((n = *ba++))
 			{
-				*leftOutput++ = (real)(((-1) << sampleAllocation) + (*sampleCursor++) + 1) *
-				                muls[sampleAllocation + 1][*scaleFactorCursor++];
+				*f0++ = (real)(((-1) << n) + (*sample++) + 1) * muls[n + 1][*sca++];
 			}
 			else
 			{
-				*leftOutput++ = 0.0;
+				*f0++ = 0.0;
 			}
 		}
-		for (subband = SBLIMIT >> frameInfo->down_sample; subband < 32; subband++)
+		for (i = SBLIMIT >> fr->down_sample; i < 32; i++)
 		{
-			subbandSamples[0][subband] = 0.0;
+			fraction[0][i] = 0.0;
 		}
 	}
 }
 
-int MPGAudioDecoder::do_layer1(frame* frameInfo)
+int MPGAudioDecoder::do_layer1(frame* fr)
 {
-	int          clippedSamples = 0;
-	int          sampleBlock, stereo = frameInfo->stereo;
-	unsigned int bitAllocation[2 * SBLIMIT];
-	unsigned int scaleFactors[2][SBLIMIT];
-	real         subbandSamples[2][SBLIMIT];
-	int          outputMode = frameInfo->single;
+	int          clip = 0;
+	int          i, stereo = fr->stereo;
+	unsigned int balloc[2 * SBLIMIT];
+	unsigned int scale_index[2][SBLIMIT];
+	real         fraction[2][SBLIMIT];
+	int          single = fr->single;
 
-	if (stereo == 1 || outputMode == MPG_OUTPUT_DOWNMIX)
+	if (stereo == 1 || single == 3)
 	{
-		outputMode = MPG_OUTPUT_LEFT;
+		single = 0;
 	}
 
-	I_step_one(bitAllocation, scaleFactors, frameInfo);
+	I_step_one(balloc, scale_index, fr);
 
-	for (sampleBlock = 0; sampleBlock < SCALE_BLOCK; sampleBlock++)
+	for (i = 0; i < SCALE_BLOCK; i++)
 	{
-		I_step_two(subbandSamples, bitAllocation, scaleFactors, frameInfo);
+		I_step_two(fraction, balloc, scale_index, fr);
 
-		if (outputMode >= MPG_OUTPUT_LEFT)
+		if (single >= 0)
 		{
-			clippedSamples += synth_1to1_mono(subbandSamples[outputMode], pcm_sample + pcm_point);
+			clip += synth_1to1_mono((real*)fraction[single], pcm_sample + pcm_point);
 		}
 		else
 		{
-			clippedSamples += synth_1to1(subbandSamples[0], 0, pcm_sample + pcm_point, 2);
-			clippedSamples += synth_1to1(subbandSamples[1], 1, pcm_sample + pcm_point, 2);
+			clip += synth_1to1((real*)fraction[0], 0, pcm_sample + pcm_point, 2);
+			clip += synth_1to1((real*)fraction[1], 1, pcm_sample + pcm_point, 2);
 		}
-		pcm_point += frameInfo->block_size;
+		pcm_point += fr->block_size;
 	}
 
-	return clippedSamples;
+	return clip;
 }
 
 static int grp_3tab[32 * 3] = {0};
@@ -968,249 +965,236 @@ void MPGAudioDecoder::init_layer2()
 	}
 }
 
-void MPGAudioDecoder::II_step_one(unsigned int* bitAllocation, int* scaleFactors, frame* frameInfo)
+void MPGAudioDecoder::II_step_one(unsigned int* bit_alloc, int* scale, frame* fr)
 {
-	int              stereoShift = frameInfo->stereo - 1;
-	int              subbandLimit = frameInfo->II_sblimit;
-	int              jointStereoBound = frameInfo->jsbound;
-	int              channelSubbandCount = frameInfo->II_sblimit << stereoShift;
-	struct al_table* allocationTable = frameInfo->alloc;
-	int              entriesRemaining;
-	unsigned int *   scaleSelectionCursor, *allocationCursor;
-	int              reusedScaleFactor, allocationBitCount;
+	int              stereo = fr->stereo - 1;
+	int              sblimit = fr->II_sblimit;
+	int              jsbound = fr->jsbound;
+	int              sblimit2 = fr->II_sblimit << stereo;
+	struct al_table* alloc1 = fr->alloc;
+	int              i;
+	unsigned int *   scfsi, *bita;
+	int              sc, step;
 
-	allocationCursor = bitAllocation;
-	if (stereoShift)
+	bita = bit_alloc;
+	if (stereo)
 	{
-		for (entriesRemaining = jointStereoBound; entriesRemaining;
-		     entriesRemaining--, allocationTable += (1 << allocationBitCount))
+		for (i = jsbound; i; i--, alloc1 += (1 << step))
 		{
-			*allocationCursor++ = (char)getbits(allocationBitCount = allocationTable->bits);
-			*allocationCursor++ = (char)getbits(allocationBitCount);
+			*bita++ = (char)getbits(step = alloc1->bits);
+			*bita++ = (char)getbits(step);
 		}
-		for (entriesRemaining = subbandLimit - jointStereoBound; entriesRemaining;
-		     entriesRemaining--, allocationTable += (1 << allocationBitCount))
+		for (i = sblimit - jsbound; i; i--, alloc1 += (1 << step))
 		{
-			allocationCursor[0] = (char)getbits(allocationBitCount = allocationTable->bits);
-			allocationCursor[1] = allocationCursor[0];
-			allocationCursor += 2;
+			bita[0] = (char)getbits(step = alloc1->bits);
+			bita[1] = bita[0];
+			bita += 2;
 		}
-		allocationCursor = bitAllocation;
-		scaleSelectionCursor = scfsi_buf;
-		for (entriesRemaining = channelSubbandCount; entriesRemaining; entriesRemaining--)
+		bita = bit_alloc;
+		scfsi = scfsi_buf;
+		for (i = sblimit2; i; i--)
 		{
-			if (*allocationCursor++)
+			if (*bita++)
 			{
-				*scaleSelectionCursor++ = (char)getbits_fast(2);
+				*scfsi++ = (char)getbits_fast(2);
 			}
 		}
 	}
 	else
 	{
-		for (entriesRemaining = subbandLimit; entriesRemaining;
-		     entriesRemaining--, allocationTable += (1 << allocationBitCount))
+		for (i = sblimit; i; i--, alloc1 += (1 << step))
 		{
-			*allocationCursor++ = (char)getbits(allocationBitCount = allocationTable->bits);
+			*bita++ = (char)getbits(step = alloc1->bits);
 		}
-		allocationCursor = bitAllocation;
-		scaleSelectionCursor = scfsi_buf;
-		for (entriesRemaining = subbandLimit; entriesRemaining; entriesRemaining--)
+		bita = bit_alloc;
+		scfsi = scfsi_buf;
+		for (i = sblimit; i; i--)
 		{
-			if (*allocationCursor++)
+			if (*bita++)
 			{
-				*scaleSelectionCursor++ = (char)getbits_fast(2);
+				*scfsi++ = (char)getbits_fast(2);
 			}
 		}
 	}
 
-	allocationCursor = bitAllocation;
-	scaleSelectionCursor = scfsi_buf;
-	for (entriesRemaining = channelSubbandCount; entriesRemaining; entriesRemaining--)
+	bita = bit_alloc;
+	scfsi = scfsi_buf;
+	for (i = sblimit2; i; i--)
 	{
-		if (*allocationCursor++)
+		if (*bita++)
 		{
-			switch (*scaleSelectionCursor++)
+			switch (*scfsi++)
 			{
 			case 0:
-				*scaleFactors++ = getbits_fast(6);
-				*scaleFactors++ = getbits_fast(6);
-				*scaleFactors++ = getbits_fast(6);
+				*scale++ = getbits_fast(6);
+				*scale++ = getbits_fast(6);
+				*scale++ = getbits_fast(6);
 				break;
 			case 1:
-				*scaleFactors++ = reusedScaleFactor = getbits_fast(6);
-				*scaleFactors++ = reusedScaleFactor;
-				*scaleFactors++ = getbits_fast(6);
+				*scale++ = sc = getbits_fast(6);
+				*scale++ = sc;
+				*scale++ = getbits_fast(6);
 				break;
 			case 2:
-				*scaleFactors++ = reusedScaleFactor = getbits_fast(6);
-				*scaleFactors++ = reusedScaleFactor;
-				*scaleFactors++ = reusedScaleFactor;
+				*scale++ = sc = getbits_fast(6);
+				*scale++ = sc;
+				*scale++ = sc;
 				break;
 			default:
-				*scaleFactors++ = getbits_fast(6);
-				*scaleFactors++ = reusedScaleFactor = getbits_fast(6);
-				*scaleFactors++ = reusedScaleFactor;
+				*scale++ = getbits_fast(6);
+				*scale++ = sc = getbits_fast(6);
+				*scale++ = sc;
 				break;
 			}
 		}
 	}
 }
 
-void MPGAudioDecoder::II_step_two(unsigned int* bitAllocation, real subbandSamples[2][4][SBLIMIT], int* scaleFactors,
-                                  frame* frameInfo, int scaleFactorGroup)
+void MPGAudioDecoder::II_step_two(unsigned int* bit_alloc, real fraction[2][4][SBLIMIT], int* scale, frame* fr, int x1)
 {
-	unsigned int     subband;
-	int              channel, sampleBits, allocationCode;
-	int              channelCount = frameInfo->stereo;
-	int              subbandLimit = frameInfo->II_sblimit;
-	int              jointStereoBound = frameInfo->jsbound;
-	struct al_table *allocationEntry, *allocationTable = frameInfo->alloc;
-	unsigned int*    allocationCursor = bitAllocation;
-	int              quantizationCode, allocationBitCount;
+	unsigned int     i;
+	int              j, k, ba;
+	int              stereo = fr->stereo;
+	int              sblimit = fr->II_sblimit;
+	int              jsbound = fr->jsbound;
+	struct al_table *alloc2, *alloc1 = fr->alloc;
+	unsigned int*    bita = bit_alloc;
+	int              d1, step;
 
-	for (subband = 0; (int)subband < jointStereoBound; subband++, allocationTable += (1 << allocationBitCount))
+	for (i = 0; (int)i < jsbound; i++, alloc1 += (1 << step))
 	{
-		allocationBitCount = allocationTable->bits;
-		for (channel = 0; channel < channelCount; channel++)
+		step = alloc1->bits;
+		for (j = 0; j < stereo; j++)
 		{
-			if ((allocationCode = *allocationCursor++))
+			if ((ba = *bita++))
 			{
-				sampleBits = (allocationEntry = allocationTable + allocationCode)->bits;
-				if ((quantizationCode = allocationEntry->d) < 0)
+				k = (alloc2 = alloc1 + ba)->bits;
+				if ((d1 = alloc2->d) < 0)
 				{
-					real sampleScale = muls[sampleBits][scaleFactors[scaleFactorGroup]];
-					subbandSamples[channel][0][subband] =
-						((real)((int)getbits(sampleBits) + quantizationCode)) * sampleScale;
-					subbandSamples[channel][1][subband] =
-						((real)((int)getbits(sampleBits) + quantizationCode)) * sampleScale;
-					subbandSamples[channel][2][subband] =
-						((real)((int)getbits(sampleBits) + quantizationCode)) * sampleScale;
+					real cm = muls[k][scale[x1]];
+					fraction[j][0][i] = ((real)((int)getbits(k) + d1)) * cm;
+					fraction[j][1][i] = ((real)((int)getbits(k) + d1)) * cm;
+					fraction[j][2][i] = ((real)((int)getbits(k) + d1)) * cm;
 				}
 				else
 				{
 					static int*  table[] = {0, 0, 0, grp_3tab, 0, grp_5tab, 0, 0, 0, grp_9tab};
-					unsigned int groupCode, *groupValues, scaleIndex = scaleFactors[scaleFactorGroup];
-					groupCode = (unsigned int)getbits(sampleBits);
-					groupValues = (unsigned int*)(table[quantizationCode] + groupCode + groupCode + groupCode);
-					subbandSamples[channel][0][subband] = muls[*groupValues++][scaleIndex];
-					subbandSamples[channel][1][subband] = muls[*groupValues++][scaleIndex];
-					subbandSamples[channel][2][subband] = muls[*groupValues][scaleIndex];
+					unsigned int idx, *tab, m = scale[x1];
+					idx = (unsigned int)getbits(k);
+					tab = (unsigned int*)(table[d1] + idx + idx + idx);
+					fraction[j][0][i] = muls[*tab++][m];
+					fraction[j][1][i] = muls[*tab++][m];
+					fraction[j][2][i] = muls[*tab][m];
 				}
-				scaleFactors += 3;
+				scale += 3;
 			}
 			else
 			{
-				subbandSamples[channel][0][subband] = subbandSamples[channel][1][subband] =
-					subbandSamples[channel][2][subband] = 0.0;
+				fraction[j][0][i] = fraction[j][1][i] = fraction[j][2][i] = 0.0;
 			}
 		}
 	}
 
-	for (subband = jointStereoBound; (int)subband < subbandLimit;
-	     subband++, allocationTable += (1 << allocationBitCount))
+	for (i = jsbound; (int)i < sblimit; i++, alloc1 += (1 << step))
 	{
-		allocationBitCount = allocationTable->bits;
-		allocationCursor++;
-		if ((allocationCode = *allocationCursor++))
+		step = alloc1->bits;
+		bita++;
+		if ((ba = *bita++))
 		{
-			sampleBits = (allocationEntry = allocationTable + allocationCode)->bits;
-			if ((quantizationCode = allocationEntry->d) < 0)
+			k = (alloc2 = alloc1 + ba)->bits;
+			if ((d1 = alloc2->d) < 0)
 			{
-				real sampleScale;
-				sampleScale = muls[sampleBits][scaleFactors[scaleFactorGroup + 3]];
-				subbandSamples[1][0][subband] =
-					(subbandSamples[0][0][subband] = (real)((int)getbits(sampleBits) + quantizationCode)) * sampleScale;
-				subbandSamples[1][1][subband] =
-					(subbandSamples[0][1][subband] = (real)((int)getbits(sampleBits) + quantizationCode)) * sampleScale;
-				subbandSamples[1][2][subband] =
-					(subbandSamples[0][2][subband] = (real)((int)getbits(sampleBits) + quantizationCode)) * sampleScale;
-				sampleScale = muls[sampleBits][scaleFactors[scaleFactorGroup]];
-				subbandSamples[0][0][subband] *= sampleScale;
-				subbandSamples[0][1][subband] *= sampleScale;
-				subbandSamples[0][2][subband] *= sampleScale;
+				real cm;
+				cm = muls[k][scale[x1 + 3]];
+				fraction[1][0][i] = (fraction[0][0][i] = (real)((int)getbits(k) + d1)) * cm;
+				fraction[1][1][i] = (fraction[0][1][i] = (real)((int)getbits(k) + d1)) * cm;
+				fraction[1][2][i] = (fraction[0][2][i] = (real)((int)getbits(k) + d1)) * cm;
+				cm = muls[k][scale[x1]];
+				fraction[0][0][i] *= cm;
+				fraction[0][1][i] *= cm;
+				fraction[0][2][i] *= cm;
 			}
 			else
 			{
 				static int*  table[] = {0, 0, 0, grp_3tab, 0, grp_5tab, 0, 0, 0, grp_9tab};
-				unsigned int groupCode, *groupValues, leftScaleIndex, rightScaleIndex;
-				leftScaleIndex = scaleFactors[scaleFactorGroup];
-				rightScaleIndex = scaleFactors[scaleFactorGroup + 3];
-				groupCode = (unsigned int)getbits(sampleBits);
-				groupValues = (unsigned int*)(table[quantizationCode] + groupCode + groupCode + groupCode);
-				subbandSamples[0][0][subband] = muls[*groupValues][leftScaleIndex];
-				subbandSamples[1][0][subband] = muls[*groupValues++][rightScaleIndex];
-				subbandSamples[0][1][subband] = muls[*groupValues][leftScaleIndex];
-				subbandSamples[1][1][subband] = muls[*groupValues++][rightScaleIndex];
-				subbandSamples[0][2][subband] = muls[*groupValues][leftScaleIndex];
-				subbandSamples[1][2][subband] = muls[*groupValues][rightScaleIndex];
+				unsigned int idx, *tab, m1, m2;
+				m1 = scale[x1];
+				m2 = scale[x1 + 3];
+				idx = (unsigned int)getbits(k);
+				tab = (unsigned int*)(table[d1] + idx + idx + idx);
+				fraction[0][0][i] = muls[*tab][m1];
+				fraction[1][0][i] = muls[*tab++][m2];
+				fraction[0][1][i] = muls[*tab][m1];
+				fraction[1][1][i] = muls[*tab++][m2];
+				fraction[0][2][i] = muls[*tab][m1];
+				fraction[1][2][i] = muls[*tab][m2];
 			}
-			scaleFactors += 6;
+			scale += 6;
 		}
 		else
 		{
-			subbandSamples[0][0][subband] = subbandSamples[0][1][subband] = subbandSamples[0][2][subband] =
-				subbandSamples[1][0][subband] = subbandSamples[1][1][subband] = subbandSamples[1][2][subband] = 0.0;
+			fraction[0][0][i] = fraction[0][1][i] = fraction[0][2][i] = fraction[1][0][i] = fraction[1][1][i] =
+				fraction[1][2][i] = 0.0;
 		}
 	}
 
-	if (subbandLimit > (SBLIMIT >> frameInfo->down_sample))
+	if (sblimit > (SBLIMIT >> fr->down_sample))
 	{
-		subbandLimit = SBLIMIT >> frameInfo->down_sample;
+		sblimit = SBLIMIT >> fr->down_sample;
 	}
 
-	for (subband = subbandLimit; (int)subband < SBLIMIT; subband++)
+	for (i = sblimit; (int)i < SBLIMIT; i++)
 	{
-		for (channel = 0; channel < channelCount; channel++)
+		for (j = 0; j < stereo; j++)
 		{
-			subbandSamples[channel][0][subband] = subbandSamples[channel][1][subband] =
-				subbandSamples[channel][2][subband] = 0.0;
+			fraction[j][0][i] = fraction[j][1][i] = fraction[j][2][i] = 0.0;
 		}
 	}
 }
 
-int MPGAudioDecoder::do_layer2(frame* frameInfo)
+int MPGAudioDecoder::do_layer2(frame* fr)
 {
-	int          clippedSamples = 0;
-	int          sampleBlock, sampleInGroup;
-	int          channelCount = frameInfo->stereo;
-	real         subbandSamples[2][4][SBLIMIT];
-	unsigned int bitAllocation[64];
-	int          scaleFactors[192];
-	int          outputMode = frameInfo->single;
+	int          clip = 0;
+	int          i, j;
+	int          stereo = fr->stereo;
+	real         fraction[2][4][SBLIMIT];
+	unsigned int bit_alloc[64];
+	int          scale[192];
+	int          single = fr->single;
 
-	if (channelCount == 1 || outputMode == MPG_OUTPUT_DOWNMIX)
+	if (stereo == 1 || single == 3)
 	{
-		outputMode = MPG_OUTPUT_LEFT;
+		single = 0;
 	}
 
-	II_step_one(bitAllocation, scaleFactors, frameInfo);
+	II_step_one(bit_alloc, scale, fr);
 
-	for (sampleBlock = 0; sampleBlock < SCALE_BLOCK; sampleBlock++)
+	for (i = 0; i < SCALE_BLOCK; i++)
 	{
-		II_step_two(bitAllocation, subbandSamples, scaleFactors, frameInfo, sampleBlock >> 2);
-		for (sampleInGroup = 0; sampleInGroup < 3; sampleInGroup++)
+		II_step_two(bit_alloc, fraction, scale, fr, i >> 2);
+		for (j = 0; j < 3; j++)
 		{
-			if (outputMode >= MPG_OUTPUT_LEFT)
+			if (single >= 0)
 			{
-				clippedSamples += synth_1to1_mono(subbandSamples[outputMode][sampleInGroup], pcm_sample + pcm_point);
+				clip += synth_1to1_mono(fraction[single][j], pcm_sample + pcm_point);
 			}
 			else
 			{
-				clippedSamples += synth_1to1(subbandSamples[0][sampleInGroup], 0, pcm_sample + pcm_point, 2);
-				clippedSamples += synth_1to1(subbandSamples[1][sampleInGroup], 1, pcm_sample + pcm_point, 2);
+				clip += synth_1to1(fraction[0][j], 0, pcm_sample + pcm_point, 2);
+				clip += synth_1to1(fraction[1][j], 1, pcm_sample + pcm_point, 2);
 			}
-			pcm_point += frameInfo->block_size;
+			pcm_point += fr->block_size;
 		}
 	}
 
-	return clippedSamples;
+	return clip;
 }
 
 static real ispow[8207];
 static real aa_ca[8], aa_cs[8];
 static real COS1[12][6];
-static real win[MPG_BLOCK_TYPE_COUNT][36];
-static real win1[MPG_BLOCK_TYPE_COUNT][36];
+static real win[4][36];
+static real win1[4][36];
 static real gainpow2[256 + 118 + 4];
 static real COS9[9];
 static real COS6_1, COS6_2;
@@ -1296,19 +1280,19 @@ void init_layer3(int down_sample)
 
 	for (i = 0; i < 18; i++)
 	{
-		win[MPG_BLOCK_TYPE_NORMAL][i] = win[MPG_BLOCK_TYPE_START][i] =
+		win[0][i] = win[1][i] =
 			0.5 * sin(MPG_PI / 72.0 * (double)(2 * (i + 0) + 1)) / cos(MPG_PI * (double)(2 * (i + 0) + 19) / 72.0);
-		win[MPG_BLOCK_TYPE_NORMAL][i + 18] = win[MPG_BLOCK_TYPE_STOP][i + 18] =
+		win[0][i + 18] = win[3][i + 18] =
 			0.5 * sin(MPG_PI / 72.0 * (double)(2 * (i + 18) + 1)) / cos(MPG_PI * (double)(2 * (i + 18) + 19) / 72.0);
 	}
 	for (i = 0; i < 6; i++)
 	{
-		win[MPG_BLOCK_TYPE_START][i + 18] = 0.5 / cos(MPG_PI * (double)(2 * (i + 18) + 19) / 72.0);
-		win[MPG_BLOCK_TYPE_STOP][i + 12] = 0.5 / cos(MPG_PI * (double)(2 * (i + 12) + 19) / 72.0);
-		win[MPG_BLOCK_TYPE_START][i + 24] =
+		win[1][i + 18] = 0.5 / cos(MPG_PI * (double)(2 * (i + 18) + 19) / 72.0);
+		win[3][i + 12] = 0.5 / cos(MPG_PI * (double)(2 * (i + 12) + 19) / 72.0);
+		win[1][i + 24] =
 			0.5 * sin(MPG_PI / 24.0 * (double)(2 * i + 13)) / cos(MPG_PI * (double)(2 * (i + 24) + 19) / 72.0);
-		win[MPG_BLOCK_TYPE_START][i + 30] = win[MPG_BLOCK_TYPE_STOP][i] = 0.0;
-		win[MPG_BLOCK_TYPE_STOP][i + 6] =
+		win[1][i + 30] = win[3][i] = 0.0;
+		win[3][i + 6] =
 			0.5 * sin(MPG_PI / 24.0 * (double)(2 * i + 1)) / cos(MPG_PI * (double)(2 * (i + 6) + 19) / 72.0);
 	}
 
@@ -1338,17 +1322,16 @@ void init_layer3(int down_sample)
 
 	for (i = 0; i < 12; i++)
 	{
-		win[MPG_BLOCK_TYPE_SHORT][i] =
-			0.5 * sin(MPG_PI / 24.0 * (double)(2 * i + 1)) / cos(MPG_PI * (double)(2 * i + 7) / 24.0);
+		win[2][i] = 0.5 * sin(MPG_PI / 24.0 * (double)(2 * i + 1)) / cos(MPG_PI * (double)(2 * i + 7) / 24.0);
 		for (j = 0; j < 6; j++)
 		{
 			COS1[i][j] = cos(MPG_PI / 24.0 * (double)((2 * i + 7) * (2 * j + 1)));
 		}
 	}
 
-	for (j = 0; j < MPG_BLOCK_TYPE_COUNT; j++)
+	for (j = 0; j < 4; j++)
 	{
-		static int len[MPG_BLOCK_TYPE_COUNT] = {36, 36, 12, 36};
+		static int len[4] = {36, 36, 12, 36};
 		for (i = 0; i < len[j]; i += 2)
 		{
 			win1[j][i] = +win[j][i];
@@ -1525,156 +1508,154 @@ void init_layer3(int down_sample)
 	}
 }
 
-void MPGAudioDecoder::III_get_side_info_1(III_sideinfo* sideInfo, int channelCount, bool32_t midSideStereo,
-                                          long sampleRateIndex, int outputMode)
+void MPGAudioDecoder::III_get_side_info_1(III_sideinfo* si, int stereo, bool32_t ms_stereo, long sfreq, int single)
 {
-	int channel, granule;
-	int gainAdjustment = (outputMode == MPG_OUTPUT_DOWNMIX) ? 4 : 0;
+	int ch, gr;
+	int powdiff = (single == 3) ? 4 : 0;
 
-	sideInfo->main_data_begin = getbits(9);
-	if (channelCount == 1)
+	si->main_data_begin = getbits(9);
+	if (stereo == 1)
 	{
-		sideInfo->private_bits = getbits_fast(5);
+		si->private_bits = getbits_fast(5);
 	}
 	else
 	{
-		sideInfo->private_bits = getbits_fast(3);
+		si->private_bits = getbits_fast(3);
 	}
 
-	for (channel = 0; channel < channelCount; channel++)
+	for (ch = 0; ch < stereo; ch++)
 	{
-		sideInfo->ch[channel].gr[0].scfsi = -1;
-		sideInfo->ch[channel].gr[1].scfsi = getbits_fast(4);
+		si->ch[ch].gr[0].scfsi = -1;
+		si->ch[ch].gr[1].scfsi = getbits_fast(4);
 	}
 
-	for (granule = 0; granule < 2; granule++)
+	for (gr = 0; gr < 2; gr++)
 	{
-		for (channel = 0; channel < channelCount; channel++)
+		for (ch = 0; ch < stereo; ch++)
 		{
-			register struct gr_info_s* granuleInfo = &(sideInfo->ch[channel].gr[granule]);
+			register struct gr_info_s* gr_info = &(si->ch[ch].gr[gr]);
 
-			granuleInfo->part2_3_length = getbits(12);
-			granuleInfo->big_values = getbits_fast(9);
-			if (granuleInfo->big_values > MPG_BIG_VALUES_MAX)
+			gr_info->part2_3_length = getbits(12);
+			gr_info->big_values = getbits_fast(9);
+			if (gr_info->big_values > MPG_BIG_VALUES_MAX)
 			{
 			}
-			granuleInfo->pow2gain = gainpow2 + 256 - getbits_fast(8) + gainAdjustment;
-			if (midSideStereo)
+			gr_info->pow2gain = gainpow2 + 256 - getbits_fast(8) + powdiff;
+			if (ms_stereo)
 			{
-				granuleInfo->pow2gain += 2;
+				gr_info->pow2gain += 2;
 			}
-			granuleInfo->scalefac_compress = getbits_fast(4);
+			gr_info->scalefac_compress = getbits_fast(4);
 			if (get1bit())
 			{
 				int i;
-				granuleInfo->block_type = static_cast<MPG_BLOCK_TYPE>(getbits_fast(2));
-				granuleInfo->mixed_block_flag = get1bit();
-				granuleInfo->table_select[0] = getbits_fast(5);
-				granuleInfo->table_select[1] = getbits_fast(5);
-				granuleInfo->table_select[2] = 0;
+				gr_info->block_type = getbits_fast(2);
+				gr_info->mixed_block_flag = get1bit();
+				gr_info->table_select[0] = getbits_fast(5);
+				gr_info->table_select[1] = getbits_fast(5);
+				gr_info->table_select[2] = 0;
 				for (i = 0; i < 3; i++)
 				{
-					granuleInfo->full_gain[i] = granuleInfo->pow2gain + (getbits_fast(3) << 3);
+					gr_info->full_gain[i] = gr_info->pow2gain + (getbits_fast(3) << 3);
 				}
 
-				granuleInfo->region1start = 36 >> 1;
-				granuleInfo->region2start = MPG_BIG_VALUES_MAX;
+				gr_info->region1start = 36 >> 1;
+				gr_info->region2start = 576 >> 1;
 			}
 			else
 			{
-				int i, region0Count, region1Count;
+				int i, r0c, r1c;
 				for (i = 0; i < 3; i++)
 				{
-					granuleInfo->table_select[i] = getbits_fast(5);
+					gr_info->table_select[i] = getbits_fast(5);
 				}
-				region0Count = getbits_fast(4);
-				region1Count = getbits_fast(3);
-				granuleInfo->region1start = bandInfo[sampleRateIndex].longIdx[region0Count + 1] >> 1;
-				granuleInfo->region2start = bandInfo[sampleRateIndex].longIdx[region0Count + 1 + region1Count + 1] >> 1;
-				granuleInfo->block_type = MPG_BLOCK_TYPE_NORMAL;
-				granuleInfo->mixed_block_flag = 0;
+				r0c = getbits_fast(4);
+				r1c = getbits_fast(3);
+				gr_info->region1start = bandInfo[sfreq].longIdx[r0c + 1] >> 1;
+				gr_info->region2start = bandInfo[sfreq].longIdx[r0c + 1 + r1c + 1] >> 1;
+				gr_info->block_type = 0;
+				gr_info->mixed_block_flag = 0;
 			}
-			granuleInfo->preflag = get1bit();
-			granuleInfo->scalefac_scale = get1bit();
-			granuleInfo->count1table_select = get1bit();
+			gr_info->preflag = get1bit();
+			gr_info->scalefac_scale = get1bit();
+			gr_info->count1table_select = get1bit();
 		}
 	}
 }
 
-void MPGAudioDecoder::III_get_side_info_2(III_sideinfo* sideInfo, int channelCount, bool32_t midSideStereo,
-                                          long sampleRateIndex, int outputMode)
+void MPGAudioDecoder::III_get_side_info_2(III_sideinfo* si, int stereo, bool32_t ms_stereo, long sfreq, int single)
 {
-	int channel;
-	int gainAdjustment = (outputMode == MPG_OUTPUT_DOWNMIX) ? 4 : 0;
+	int ch;
+	int powdiff = (single == 3) ? 4 : 0;
 
-	sideInfo->main_data_begin = getbits(8);
-	if (channelCount == 1)
+	si->main_data_begin = getbits(8);
+	if (stereo == 1)
 	{
-		sideInfo->private_bits = get1bit();
+		si->private_bits = get1bit();
 	}
 	else
 	{
-		sideInfo->private_bits = getbits_fast(2);
+		si->private_bits = getbits_fast(2);
 	}
 
-	for (channel = 0; channel < channelCount; channel++)
+	for (ch = 0; ch < stereo; ch++)
 	{
-		register struct gr_info_s* granuleInfo = &(sideInfo->ch[channel].gr[0]);
+		register struct gr_info_s* gr_info = &(si->ch[ch].gr[0]);
 
-		granuleInfo->part2_3_length = getbits(12);
-		granuleInfo->big_values = getbits_fast(9);
-		if (granuleInfo->big_values > MPG_BIG_VALUES_MAX)
+		gr_info->part2_3_length = getbits(12);
+		gr_info->big_values = getbits_fast(9);
+		if (gr_info->big_values > MPG_BIG_VALUES_MAX)
 		{
 		}
-		granuleInfo->pow2gain = gainpow2 + 256 - getbits_fast(8) + gainAdjustment;
-		if (midSideStereo)
+		gr_info->pow2gain = gainpow2 + 256 - getbits_fast(8) + powdiff;
+		if (ms_stereo)
 		{
-			granuleInfo->pow2gain += 2;
+			gr_info->pow2gain += 2;
 		}
-		granuleInfo->scalefac_compress = getbits(9);
+		gr_info->scalefac_compress = getbits(9);
 		if (get1bit())
 		{
 			int i;
-			granuleInfo->block_type = static_cast<MPG_BLOCK_TYPE>(getbits_fast(2));
-			granuleInfo->mixed_block_flag = get1bit();
-			granuleInfo->table_select[0] = getbits_fast(5);
-			granuleInfo->table_select[1] = getbits_fast(5);
-			granuleInfo->table_select[2] = 0;
+			gr_info->block_type = getbits_fast(2);
+			gr_info->mixed_block_flag = get1bit();
+			gr_info->table_select[0] = getbits_fast(5);
+			gr_info->table_select[1] = getbits_fast(5);
+			gr_info->table_select[2] = 0;
 			for (i = 0; i < 3; i++)
 			{
-				granuleInfo->full_gain[i] = granuleInfo->pow2gain + (getbits_fast(3) << 3);
+				gr_info->full_gain[i] = gr_info->pow2gain + (getbits_fast(3) << 3);
 			}
 
-			if (granuleInfo->block_type == MPG_BLOCK_TYPE_NORMAL)
+			if (gr_info->block_type == 0)
 			{
 				return;
 			}
-			if (granuleInfo->block_type == MPG_BLOCK_TYPE_SHORT)
+			if (gr_info->block_type == 2)
 			{
-				granuleInfo->region1start = 36 >> 1;
+				gr_info->region1start = 36 >> 1;
 			}
 			else
 			{
-				granuleInfo->region1start = 54 >> 1;
+				gr_info->region1start = 54 >> 1;
 			}
-			granuleInfo->region2start = MPG_BIG_VALUES_MAX;
+			gr_info->region2start = 576 >> 1;
 		}
 		else
 		{
-			int i, region0Count, region1Count;
+			int i, r0c, r1c;
 			for (i = 0; i < 3; i++)
 			{
-				granuleInfo->table_select[i] = getbits_fast(5);
+				gr_info->table_select[i] = getbits_fast(5);
 			}
-			region0Count = getbits_fast(4);
-			region1Count = getbits_fast(3);
-			granuleInfo->region1start = bandInfo[sampleRateIndex].longIdx[region0Count + 1] >> 1;
-			granuleInfo->region2start = bandInfo[sampleRateIndex].longIdx[region0Count + 1 + region1Count + 1] >> 1;
-			granuleInfo->block_type = MPG_BLOCK_TYPE_NORMAL;
-			granuleInfo->mixed_block_flag = 0;
+			r0c = getbits_fast(4);
+			r1c = getbits_fast(3);
+			gr_info->region1start = bandInfo[sfreq].longIdx[r0c + 1] >> 1;
+			gr_info->region2start = bandInfo[sfreq].longIdx[r0c + 1 + r1c + 1] >> 1;
+			gr_info->block_type = 0;
+			gr_info->mixed_block_flag = 0;
 		}
-		granuleInfo->scalefac_scale = get1bit();
-		granuleInfo->count1table_select = get1bit();
+		gr_info->scalefac_scale = get1bit();
+		gr_info->count1table_select = get1bit();
 	}
 }
 
@@ -1686,7 +1667,7 @@ int MPGAudioDecoder::III_get_scale_factors_1(int* scf, gr_info_s* gr_info)
 	int                  num0 = slen[0][gr_info->scalefac_compress];
 	int                  num1 = slen[1][gr_info->scalefac_compress];
 
-	if (gr_info->block_type == MPG_BLOCK_TYPE_SHORT)
+	if (gr_info->block_type == 2)
 	{
 		int i = 18;
 		numbits = (num0 + num1) * 18;
@@ -1833,7 +1814,7 @@ int MPGAudioDecoder::III_get_scale_factors_2(int* scf, gr_info_s* gr_info, bool3
 	gr_info->preflag = (slen >> 15) & 0x1;
 
 	n = 0;
-	if (gr_info->block_type == MPG_BLOCK_TYPE_SHORT)
+	if (gr_info->block_type == 2)
 	{
 		n++;
 		if (gr_info->mixed_block_flag)
@@ -1877,1067 +1858,1132 @@ int MPGAudioDecoder::III_get_scale_factors_2(int* scf, gr_info_s* gr_info, bool3
 static int pretab1[22] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 2, 0};
 static int pretab2[22] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
-#define READ_HUFFMAN_PAIR(tree, firstValue, secondValue, bitsRemaining)                                                \
-	{                                                                                                                  \
-		register short* huffmanCursor = (tree)->table;                                                                 \
-		while (((secondValue) = *huffmanCursor++) < 0)                                                                 \
-		{                                                                                                              \
-			if (get1bit())                                                                                             \
-			{                                                                                                          \
-				huffmanCursor -= (secondValue);                                                                        \
-			}                                                                                                          \
-			(bitsRemaining)--;                                                                                         \
-		}                                                                                                              \
-		(firstValue) = (secondValue) >> 4;                                                                             \
-		(secondValue) &= 0xf;                                                                                          \
-	}
-
-#define READ_HUFFMAN_COUNT1(tree, count1Mask, bitsRemaining)                                                           \
-	{                                                                                                                  \
-		register short* huffmanCursor = (tree)->table;                                                                 \
-		while (((count1Mask) = *huffmanCursor++) < 0)                                                                  \
-		{                                                                                                              \
-			(bitsRemaining)--;                                                                                         \
-			if ((bitsRemaining) < 0)                                                                                   \
-			{                                                                                                          \
-				(bitsRemaining)++;                                                                                     \
-				(count1Mask) = 0;                                                                                      \
-				break;                                                                                                 \
-			}                                                                                                          \
-			if (get1bit())                                                                                             \
-			{                                                                                                          \
-				huffmanCursor -= (count1Mask);                                                                         \
-			}                                                                                                          \
-		}                                                                                                              \
-	}
-
-bool32_t MPGAudioDecoder::III_dequantize_sample(real xr[SBLIMIT][SSLIMIT], int* scaleFactors, gr_info_s* gr_info,
-                                                int sampleRateIndex, int scaleFactorBits)
+bool32_t MPGAudioDecoder::III_dequantize_sample(real xr[SBLIMIT][SSLIMIT], int* scf, gr_info_s* gr_info, int sfreq,
+                                                int part2bits)
 {
-	int   gainIndexShift = 1 + gr_info->scalefac_scale;
-	real* spectralOutput = &xr[0][0];
-	int   regionPairCounts[3], count1Groups;
-	int   huffmanBitsRemaining = gr_info->part2_3_length - scaleFactorBits;
-	int*  bandMapEnd;
+	int   shift = 1 + gr_info->scalefac_scale;
+	real* xrpnt = (real*)xr;
+	int   l[3], l3;
+	int   part2remain = gr_info->part2_3_length - part2bits;
+	int*  me;
 
 	{
-		int bigValuePairs = gr_info->big_values;
-		int region1End = gr_info->region1start;
-		int region2End = gr_info->region2start;
+		int bv = gr_info->big_values;
+		int region1 = gr_info->region1start;
+		int region2 = gr_info->region2start;
 
-		count1Groups = (MPG_BIG_VALUES_MAX - bigValuePairs) >> 1;
-		if (bigValuePairs <= region1End)
+		l3 = ((576 >> 1) - bv) >> 1;
+		if (bv <= region1)
 		{
-			regionPairCounts[0] = bigValuePairs;
-			regionPairCounts[1] = 0;
-			regionPairCounts[2] = 0;
+			l[0] = bv;
+			l[1] = 0;
+			l[2] = 0;
 		}
 		else
 		{
-			regionPairCounts[0] = region1End;
-			if (bigValuePairs <= region2End)
+			l[0] = region1;
+			if (bv <= region2)
 			{
-				regionPairCounts[1] = bigValuePairs - regionPairCounts[0];
-				regionPairCounts[2] = 0;
+				l[1] = bv - l[0];
+				l[2] = 0;
 			}
 			else
 			{
-				regionPairCounts[1] = region2End - regionPairCounts[0];
-				regionPairCounts[2] = bigValuePairs - region2End;
+				l[1] = region2 - l[0];
+				l[2] = bv - region2;
 			}
 		}
 	}
 
-	if (gr_info->block_type == MPG_BLOCK_TYPE_SHORT)
+	if (gr_info->block_type == 2)
 	{
-		int           i, lastNonzeroBand[4];
-		int           spectralStride = 0, windowIndex = 0, scaleFactorBand = 0;
-		register real spectralGain = 0.0;
-		register int *bandMapCursor, bandPairsRemaining;
+		int           i, max[4];
+		int           step = 0, lwin = 0, cb = 0;
+		register real v = 0.0;
+		register int *m, mc;
 
 		if (gr_info->mixed_block_flag)
 		{
-			lastNonzeroBand[3] = -1;
-			lastNonzeroBand[0] = lastNonzeroBand[1] = lastNonzeroBand[2] = 2;
-			bandMapCursor = map[sampleRateIndex][0];
-			bandMapEnd = mapend[sampleRateIndex][0];
+			max[3] = -1;
+			max[0] = max[1] = max[2] = 2;
+			m = map[sfreq][0];
+			me = mapend[sfreq][0];
 		}
 		else
 		{
-			lastNonzeroBand[0] = lastNonzeroBand[1] = lastNonzeroBand[2] = lastNonzeroBand[3] = -1;
-			bandMapCursor = map[sampleRateIndex][1];
-			bandMapEnd = mapend[sampleRateIndex][1];
+			max[0] = max[1] = max[2] = max[3] = -1;
+			m = map[sfreq][1];
+			me = mapend[sfreq][1];
 		}
 
-		bandPairsRemaining = 0;
+		mc = 0;
 		for (i = 0; i < 2; i++)
 		{
-			int             pairsRemaining = regionPairCounts[i];
-			struct newhuff* huffmanTable = ht + gr_info->table_select[i];
-			for (; pairsRemaining; pairsRemaining--, bandPairsRemaining--)
+			int             lp = l[i];
+			struct newhuff* h = ht + gr_info->table_select[i];
+			for (; lp; lp--, mc--)
 			{
 				register int x, y;
-				if ((!bandPairsRemaining))
+				if ((!mc))
 				{
-					bandPairsRemaining = *bandMapCursor++;
-					spectralOutput = &xr[0][0] + (*bandMapCursor++);
-					windowIndex = *bandMapCursor++;
-					scaleFactorBand = *bandMapCursor++;
-					if (windowIndex == 3)
+					mc = *m++;
+					xrpnt = ((real*)xr) + (*m++);
+					lwin = *m++;
+					cb = *m++;
+					if (lwin == 3)
 					{
-						spectralGain = gr_info->pow2gain[(*scaleFactors++) << gainIndexShift];
-						spectralStride = 1;
+						v = gr_info->pow2gain[(*scf++) << shift];
+						step = 1;
 					}
 					else
 					{
-						spectralGain = gr_info->full_gain[windowIndex][(*scaleFactors++) << gainIndexShift];
-						spectralStride = 3;
+						v = gr_info->full_gain[lwin][(*scf++) << shift];
+						step = 3;
 					}
 				}
-				READ_HUFFMAN_PAIR(huffmanTable, x, y, huffmanBitsRemaining);
+				{
+					register short* val = h->table;
+					while ((y = *val++) < 0)
+					{
+						if (get1bit())
+						{
+							val -= y;
+						}
+						part2remain--;
+					}
+					x = y >> 4;
+					y &= 0xf;
+				}
 				if (x == 15)
 				{
-					lastNonzeroBand[windowIndex] = scaleFactorBand;
-					huffmanBitsRemaining -= huffmanTable->linbits + 1;
-					x += getbits(huffmanTable->linbits);
+					max[lwin] = cb;
+					part2remain -= h->linbits + 1;
+					x += getbits(h->linbits);
 					if (get1bit())
 					{
-						*spectralOutput = -ispow[x] * spectralGain;
+						*xrpnt = -ispow[x] * v;
 					}
 					else
 					{
-						*spectralOutput = ispow[x] * spectralGain;
+						*xrpnt = ispow[x] * v;
 					}
 				}
 				else if (x)
 				{
-					lastNonzeroBand[windowIndex] = scaleFactorBand;
+					max[lwin] = cb;
 					if (get1bit())
 					{
-						*spectralOutput = -ispow[x] * spectralGain;
+						*xrpnt = -ispow[x] * v;
 					}
 					else
 					{
-						*spectralOutput = ispow[x] * spectralGain;
+						*xrpnt = ispow[x] * v;
 					}
-					huffmanBitsRemaining--;
+					part2remain--;
 				}
 				else
 				{
-					*spectralOutput = 0.0;
+					*xrpnt = 0.0;
 				}
-				spectralOutput += spectralStride;
+				xrpnt += step;
 				if (y == 15)
 				{
-					lastNonzeroBand[windowIndex] = scaleFactorBand;
-					huffmanBitsRemaining -= huffmanTable->linbits + 1;
-					y += getbits(huffmanTable->linbits);
+					max[lwin] = cb;
+					part2remain -= h->linbits + 1;
+					y += getbits(h->linbits);
 					if (get1bit())
 					{
-						*spectralOutput = -ispow[y] * spectralGain;
+						*xrpnt = -ispow[y] * v;
 					}
 					else
 					{
-						*spectralOutput = ispow[y] * spectralGain;
+						*xrpnt = ispow[y] * v;
 					}
 				}
 				else if (y)
 				{
-					lastNonzeroBand[windowIndex] = scaleFactorBand;
+					max[lwin] = cb;
 					if (get1bit())
 					{
-						*spectralOutput = -ispow[y] * spectralGain;
+						*xrpnt = -ispow[y] * v;
 					}
 					else
 					{
-						*spectralOutput = ispow[y] * spectralGain;
+						*xrpnt = ispow[y] * v;
 					}
-					huffmanBitsRemaining--;
+					part2remain--;
 				}
 				else
 				{
-					*spectralOutput = 0.0;
+					*xrpnt = 0.0;
 				}
-				spectralOutput += spectralStride;
+				xrpnt += step;
 			}
 		}
-		for (; count1Groups && (huffmanBitsRemaining > 0); count1Groups--)
+		for (; l3 && (part2remain > 0); l3--)
 		{
-			struct newhuff* huffmanTable = htc + gr_info->count1table_select;
-			register short  count1Mask;
-			READ_HUFFMAN_COUNT1(huffmanTable, count1Mask, huffmanBitsRemaining);
+			struct newhuff* h = htc + gr_info->count1table_select;
+			register short *val = h->table, a;
+
+			while ((a = *val++) < 0)
+			{
+				part2remain--;
+				if (part2remain < 0)
+				{
+					part2remain++;
+					a = 0;
+					break;
+				}
+				if (get1bit())
+				{
+					val -= a;
+				}
+			}
 
 			for (i = 0; i < 4; i++)
 			{
 				if (!(i & 1))
 				{
-					if (!bandPairsRemaining)
+					if (!mc)
 					{
-						bandPairsRemaining = *bandMapCursor++;
-						spectralOutput = &xr[0][0] + (*bandMapCursor++);
-						windowIndex = *bandMapCursor++;
-						scaleFactorBand = *bandMapCursor++;
-						if (windowIndex == 3)
+						mc = *m++;
+						xrpnt = ((real*)xr) + (*m++);
+						lwin = *m++;
+						cb = *m++;
+						if (lwin == 3)
 						{
-							spectralGain = gr_info->pow2gain[(*scaleFactors++) << gainIndexShift];
-							spectralStride = 1;
+							v = gr_info->pow2gain[(*scf++) << shift];
+							step = 1;
 						}
 						else
 						{
-							spectralGain = gr_info->full_gain[windowIndex][(*scaleFactors++) << gainIndexShift];
-							spectralStride = 3;
+							v = gr_info->full_gain[lwin][(*scf++) << shift];
+							step = 3;
 						}
 					}
-					bandPairsRemaining--;
+					mc--;
 				}
-				if (count1Mask & (0x8 >> i))
+				if ((a & (0x8 >> i)))
 				{
-					lastNonzeroBand[windowIndex] = scaleFactorBand;
-					huffmanBitsRemaining--;
-					if (huffmanBitsRemaining < 0)
+					max[lwin] = cb;
+					part2remain--;
+					if (part2remain < 0)
 					{
-						huffmanBitsRemaining++;
+						part2remain++;
 						break;
 					}
 					if (get1bit())
 					{
-						*spectralOutput = -spectralGain;
+						*xrpnt = -v;
 					}
 					else
 					{
-						*spectralOutput = spectralGain;
+						*xrpnt = v;
 					}
 				}
 				else
 				{
-					*spectralOutput = 0.0;
+					*xrpnt = 0.0;
 				}
-				spectralOutput += spectralStride;
+				xrpnt += step;
 			}
 		}
 
-		while (bandMapCursor < bandMapEnd)
+		while (m < me)
 		{
-			if (!bandPairsRemaining)
+			if (!mc)
 			{
-				bandPairsRemaining = *bandMapCursor++;
-				spectralOutput = &xr[0][0] + *bandMapCursor++;
-				if ((*bandMapCursor++) == 3)
+				mc = *m++;
+				xrpnt = ((real*)xr) + *m++;
+				if ((*m++) == 3)
 				{
-					spectralStride = 1;
+					step = 1;
 				}
 				else
 				{
-					spectralStride = 3;
+					step = 3;
 				}
-				bandMapCursor++;
+				m++;
 			}
-			bandPairsRemaining--;
-			*spectralOutput = 0.0;
-			spectralOutput += spectralStride;
-			*spectralOutput = 0.0;
-			spectralOutput += spectralStride;
+			mc--;
+			*xrpnt = 0.0;
+			xrpnt += step;
+			*xrpnt = 0.0;
+			xrpnt += step;
 		}
 
-		gr_info->maxband[0] = lastNonzeroBand[0] + 1;
-		gr_info->maxband[1] = lastNonzeroBand[1] + 1;
-		gr_info->maxband[2] = lastNonzeroBand[2] + 1;
-		gr_info->maxbandl = lastNonzeroBand[3] + 1;
+		gr_info->maxband[0] = max[0] + 1;
+		gr_info->maxband[1] = max[1] + 1;
+		gr_info->maxband[2] = max[2] + 1;
+		gr_info->maxbandl = max[3] + 1;
 
 		{
-			int shortBandCount = lastNonzeroBand[0] > lastNonzeroBand[1] ? lastNonzeroBand[0] : lastNonzeroBand[1];
-			shortBandCount = (shortBandCount > lastNonzeroBand[2] ? shortBandCount : lastNonzeroBand[2]) + 1;
-			gr_info->maxb = shortBandCount ? shortLimit[sampleRateIndex][shortBandCount]
-			                               : longLimit[sampleRateIndex][lastNonzeroBand[3] + 1];
+			int rmax = max[0] > max[1] ? max[0] : max[1];
+			rmax = (rmax > max[2] ? rmax : max[2]) + 1;
+			gr_info->maxb = rmax ? shortLimit[sfreq][rmax] : longLimit[sfreq][max[3] + 1];
 		}
 	}
 	else
 	{
 		int*          pretab = gr_info->preflag ? pretab1 : pretab2;
-		int           i, lastNonzeroBand = -1;
-		int           scaleFactorBand = 0;
-		register int* bandMapCursor = map[sampleRateIndex][2];
-		register real spectralGain = 0.0;
-		register int  bandPairsRemaining = 0;
+		int           i, max = -1;
+		int           cb = 0;
+		register int* m = map[sfreq][2];
+		register real v = 0.0;
+		register int  mc = 0;
 
 		for (i = 0; i < 3; i++)
 		{
-			int             pairsRemaining = regionPairCounts[i];
-			struct newhuff* huffmanTable = ht + gr_info->table_select[i];
+			int             lp = l[i];
+			struct newhuff* h = ht + gr_info->table_select[i];
 
-			for (; pairsRemaining; pairsRemaining--, bandPairsRemaining--)
+			for (; lp; lp--, mc--)
 			{
 				int x, y;
 
-				if (!bandPairsRemaining)
+				if (!mc)
 				{
-					bandPairsRemaining = *bandMapCursor++;
-					spectralGain = gr_info->pow2gain[((*scaleFactors++) + (*pretab++)) << gainIndexShift];
-					scaleFactorBand = *bandMapCursor++;
+					mc = *m++;
+					v = gr_info->pow2gain[((*scf++) + (*pretab++)) << shift];
+					cb = *m++;
 				}
-				READ_HUFFMAN_PAIR(huffmanTable, x, y, huffmanBitsRemaining);
+				{
+					register short* val = h->table;
+					while ((y = *val++) < 0)
+					{
+						if (get1bit())
+						{
+							val -= y;
+						}
+						part2remain--;
+					}
+					x = y >> 4;
+					y &= 0xf;
+				}
 				if (x == 15)
 				{
-					lastNonzeroBand = scaleFactorBand;
-					huffmanBitsRemaining -= huffmanTable->linbits + 1;
-					x += getbits(huffmanTable->linbits);
+					max = cb;
+					part2remain -= h->linbits + 1;
+					x += getbits(h->linbits);
 					if (get1bit())
 					{
-						*spectralOutput++ = -ispow[x] * spectralGain;
+						*xrpnt++ = -ispow[x] * v;
 					}
 					else
 					{
-						*spectralOutput++ = ispow[x] * spectralGain;
+						*xrpnt++ = ispow[x] * v;
 					}
 				}
 				else if (x)
 				{
-					lastNonzeroBand = scaleFactorBand;
+					max = cb;
 					if (get1bit())
 					{
-						*spectralOutput++ = -ispow[x] * spectralGain;
+						*xrpnt++ = -ispow[x] * v;
 					}
 					else
 					{
-						*spectralOutput++ = ispow[x] * spectralGain;
+						*xrpnt++ = ispow[x] * v;
 					}
-					huffmanBitsRemaining--;
+					part2remain--;
 				}
 				else
 				{
-					*spectralOutput++ = 0.0;
+					*xrpnt++ = 0.0;
 				}
 
 				if (y == 15)
 				{
-					lastNonzeroBand = scaleFactorBand;
-					huffmanBitsRemaining -= huffmanTable->linbits + 1;
-					y += getbits(huffmanTable->linbits);
+					max = cb;
+					part2remain -= h->linbits + 1;
+					y += getbits(h->linbits);
 					if (get1bit())
 					{
-						*spectralOutput++ = -ispow[y] * spectralGain;
+						*xrpnt++ = -ispow[y] * v;
 					}
 					else
 					{
-						*spectralOutput++ = ispow[y] * spectralGain;
+						*xrpnt++ = ispow[y] * v;
 					}
 				}
 				else if (y)
 				{
-					lastNonzeroBand = scaleFactorBand;
+					max = cb;
 					if (get1bit())
 					{
-						*spectralOutput++ = -ispow[y] * spectralGain;
+						*xrpnt++ = -ispow[y] * v;
 					}
 					else
 					{
-						*spectralOutput++ = ispow[y] * spectralGain;
+						*xrpnt++ = ispow[y] * v;
 					}
-					huffmanBitsRemaining--;
+					part2remain--;
 				}
 				else
 				{
-					*spectralOutput++ = 0.0;
+					*xrpnt++ = 0.0;
 				}
 			}
 		}
 
-		for (; count1Groups && (huffmanBitsRemaining > 0); count1Groups--)
+		for (; l3 && (part2remain > 0); l3--)
 		{
-			struct newhuff* huffmanTable = htc + gr_info->count1table_select;
-			register short  count1Mask;
-			READ_HUFFMAN_COUNT1(huffmanTable, count1Mask, huffmanBitsRemaining);
+			struct newhuff* h = htc + gr_info->count1table_select;
+			register short *val = h->table, a;
+
+			while ((a = *val++) < 0)
+			{
+				part2remain--;
+				if (part2remain < 0)
+				{
+					part2remain++;
+					a = 0;
+					break;
+				}
+				if (get1bit())
+				{
+					val -= a;
+				}
+			}
 
 			for (i = 0; i < 4; i++)
 			{
 				if (!(i & 1))
 				{
-					if (!bandPairsRemaining)
+					if (!mc)
 					{
-						bandPairsRemaining = *bandMapCursor++;
-						scaleFactorBand = *bandMapCursor++;
-						spectralGain = gr_info->pow2gain[((*scaleFactors++) + (*pretab++)) << gainIndexShift];
+						mc = *m++;
+						cb = *m++;
+						v = gr_info->pow2gain[((*scf++) + (*pretab++)) << shift];
 					}
-					bandPairsRemaining--;
+					mc--;
 				}
-				if (count1Mask & (0x8 >> i))
+				if ((a & (0x8 >> i)))
 				{
-					lastNonzeroBand = scaleFactorBand;
-					huffmanBitsRemaining--;
-					if (huffmanBitsRemaining < 0)
+					max = cb;
+					part2remain--;
+					if (part2remain < 0)
 					{
-						huffmanBitsRemaining++;
+						part2remain++;
 						break;
 					}
 					if (get1bit())
 					{
-						*spectralOutput++ = -spectralGain;
+						*xrpnt++ = -v;
 					}
 					else
 					{
-						*spectralOutput++ = spectralGain;
+						*xrpnt++ = v;
 					}
 				}
 				else
 				{
-					*spectralOutput++ = 0.0;
+					*xrpnt++ = 0.0;
 				}
 			}
 		}
 
-		for (i = (&xr[SBLIMIT][SSLIMIT] - spectralOutput) >> 1; i; i--)
+		for (i = (&xr[SBLIMIT][SSLIMIT] - xrpnt) >> 1; i; i--)
 		{
-			*spectralOutput++ = 0.0;
-			*spectralOutput++ = 0.0;
+			*xrpnt++ = 0.0;
+			*xrpnt++ = 0.0;
 		}
 
-		gr_info->maxbandl = lastNonzeroBand + 1;
-		gr_info->maxb = longLimit[sampleRateIndex][gr_info->maxbandl];
+		gr_info->maxbandl = max + 1;
+		gr_info->maxb = longLimit[sfreq][gr_info->maxbandl];
 	}
 
-	while (huffmanBitsRemaining > 16)
+	while (part2remain > 16)
 	{
 		getbits(16);
-		huffmanBitsRemaining -= 16;
+		part2remain -= 16;
 	}
-	if (huffmanBitsRemaining > 0)
+	if (part2remain > 0)
 	{
-		getbits(huffmanBitsRemaining);
+		getbits(part2remain);
 	}
-	else if (huffmanBitsRemaining < 0)
+	else if (part2remain < 0)
 	{
 		return true;
 	}
 	return false;
 }
 
-bool32_t MPGAudioDecoder::III_dequantize_sample_ms(real xr[2][SBLIMIT][SSLIMIT], int* scaleFactors, gr_info_s* gr_info,
-                                                   int sampleRateIndex, int scaleFactorBits)
+bool32_t MPGAudioDecoder::III_dequantize_sample_ms(real xr[2][SBLIMIT][SSLIMIT], int* scf, gr_info_s* gr_info,
+                                                   int sfreq, int part2bits)
 {
-	int   gainIndexShift = 1 + gr_info->scalefac_scale;
-	real* rightSpectrum = &xr[1][0][0];
-	real* leftSpectrum = &xr[0][0][0];
-	int   regionPairCounts[3], count1Groups;
-	int   huffmanBitsRemaining = gr_info->part2_3_length - scaleFactorBits;
-	int*  bandMapEnd;
+	int   shift = 1 + gr_info->scalefac_scale;
+	real* xrpnt = (real*)xr[1];
+	real* xr0pnt = (real*)xr[0];
+	int   l[3], l3;
+	int   part2remain = gr_info->part2_3_length - part2bits;
+	int*  me;
 
 	{
-		int bigValuePairs = gr_info->big_values;
-		int region1End = gr_info->region1start;
-		int region2End = gr_info->region2start;
+		int bv = gr_info->big_values;
+		int region1 = gr_info->region1start;
+		int region2 = gr_info->region2start;
 
-		count1Groups = (MPG_BIG_VALUES_MAX - bigValuePairs) >> 1;
-		if (bigValuePairs <= region1End)
+		l3 = ((576 >> 1) - bv) >> 1;
+		if (bv <= region1)
 		{
-			regionPairCounts[0] = bigValuePairs;
-			regionPairCounts[1] = 0;
-			regionPairCounts[2] = 0;
+			l[0] = bv;
+			l[1] = 0;
+			l[2] = 0;
 		}
 		else
 		{
-			regionPairCounts[0] = region1End;
-			if (bigValuePairs <= region2End)
+			l[0] = region1;
+			if (bv <= region2)
 			{
-				regionPairCounts[1] = bigValuePairs - regionPairCounts[0];
-				regionPairCounts[2] = 0;
+				l[1] = bv - l[0];
+				l[2] = 0;
 			}
 			else
 			{
-				regionPairCounts[1] = region2End - regionPairCounts[0];
-				regionPairCounts[2] = bigValuePairs - region2End;
+				l[1] = region2 - l[0];
+				l[2] = bv - region2;
 			}
 		}
 	}
 
-	if (gr_info->block_type == MPG_BLOCK_TYPE_SHORT)
+	if (gr_info->block_type == 2)
 	{
-		int           i, lastNonzeroBand[4];
-		int           spectralStride = 0, windowIndex = 0, scaleFactorBand = 0;
-		register real spectralGain = 0.0;
-		register int *bandMapCursor, bandPairsRemaining = 0;
+		int           i, max[4];
+		int           step = 0, lwin = 0, cb = 0;
+		register real v = 0.0;
+		register int *m, mc = 0;
 
 		if (gr_info->mixed_block_flag)
 		{
-			lastNonzeroBand[3] = -1;
-			lastNonzeroBand[0] = lastNonzeroBand[1] = lastNonzeroBand[2] = 2;
-			bandMapCursor = map[sampleRateIndex][0];
-			bandMapEnd = mapend[sampleRateIndex][0];
+			max[3] = -1;
+			max[0] = max[1] = max[2] = 2;
+			m = map[sfreq][0];
+			me = mapend[sfreq][0];
 		}
 		else
 		{
-			lastNonzeroBand[0] = lastNonzeroBand[1] = lastNonzeroBand[2] = lastNonzeroBand[3] = -1;
-			bandMapCursor = map[sampleRateIndex][1];
-			bandMapEnd = mapend[sampleRateIndex][1];
+			max[0] = max[1] = max[2] = max[3] = -1;
+			m = map[sfreq][1];
+			me = mapend[sfreq][1];
 		}
 
 		for (i = 0; i < 2; i++)
 		{
-			int             pairsRemaining = regionPairCounts[i];
-			struct newhuff* huffmanTable = ht + gr_info->table_select[i];
-			for (; pairsRemaining; pairsRemaining--, bandPairsRemaining--)
+			int             lp = l[i];
+			struct newhuff* h = ht + gr_info->table_select[i];
+			for (; lp; lp--, mc--)
 			{
 				int x, y;
 
-				if (!bandPairsRemaining)
+				if (!mc)
 				{
-					bandPairsRemaining = *bandMapCursor++;
-					rightSpectrum = &xr[1][0][0] + *bandMapCursor;
-					leftSpectrum = &xr[0][0][0] + *bandMapCursor++;
-					windowIndex = *bandMapCursor++;
-					scaleFactorBand = *bandMapCursor++;
-					if (windowIndex == 3)
+					mc = *m++;
+					xrpnt = ((real*)xr[1]) + *m;
+					xr0pnt = ((real*)xr[0]) + *m++;
+					lwin = *m++;
+					cb = *m++;
+					if (lwin == 3)
 					{
-						spectralGain = gr_info->pow2gain[(*scaleFactors++) << gainIndexShift];
-						spectralStride = 1;
+						v = gr_info->pow2gain[(*scf++) << shift];
+						step = 1;
 					}
 					else
 					{
-						spectralGain = gr_info->full_gain[windowIndex][(*scaleFactors++) << gainIndexShift];
-						spectralStride = 3;
+						v = gr_info->full_gain[lwin][(*scf++) << shift];
+						step = 3;
 					}
 				}
-				READ_HUFFMAN_PAIR(huffmanTable, x, y, huffmanBitsRemaining);
+				{
+					register short* val = h->table;
+					while ((y = *val++) < 0)
+					{
+						if (get1bit())
+						{
+							val -= y;
+						}
+						part2remain--;
+					}
+					x = y >> 4;
+					y &= 0xf;
+				}
 				if (x == 15)
 				{
-					lastNonzeroBand[windowIndex] = scaleFactorBand;
-					huffmanBitsRemaining -= huffmanTable->linbits + 1;
-					x += getbits(huffmanTable->linbits);
+					max[lwin] = cb;
+					part2remain -= h->linbits + 1;
+					x += getbits(h->linbits);
 					if (get1bit())
 					{
-						real a = ispow[x] * spectralGain;
-						*rightSpectrum = *leftSpectrum + a;
-						*leftSpectrum -= a;
+						real a = ispow[x] * v;
+						*xrpnt = *xr0pnt + a;
+						*xr0pnt -= a;
 					}
 					else
 					{
-						real a = ispow[x] * spectralGain;
-						*rightSpectrum = *leftSpectrum - a;
-						*leftSpectrum += a;
+						real a = ispow[x] * v;
+						*xrpnt = *xr0pnt - a;
+						*xr0pnt += a;
 					}
 				}
 				else if (x)
 				{
-					lastNonzeroBand[windowIndex] = scaleFactorBand;
+					max[lwin] = cb;
 					if (get1bit())
 					{
-						real a = ispow[x] * spectralGain;
-						*rightSpectrum = *leftSpectrum + a;
-						*leftSpectrum -= a;
+						real a = ispow[x] * v;
+						*xrpnt = *xr0pnt + a;
+						*xr0pnt -= a;
 					}
 					else
 					{
-						real a = ispow[x] * spectralGain;
-						*rightSpectrum = *leftSpectrum - a;
-						*leftSpectrum += a;
+						real a = ispow[x] * v;
+						*xrpnt = *xr0pnt - a;
+						*xr0pnt += a;
 					}
-					huffmanBitsRemaining--;
+					part2remain--;
 				}
 				else
 				{
-					*rightSpectrum = *leftSpectrum;
+					*xrpnt = *xr0pnt;
 				}
-				rightSpectrum += spectralStride;
-				leftSpectrum += spectralStride;
+				xrpnt += step;
+				xr0pnt += step;
 
 				if (y == 15)
 				{
-					lastNonzeroBand[windowIndex] = scaleFactorBand;
-					huffmanBitsRemaining -= huffmanTable->linbits + 1;
-					y += getbits(huffmanTable->linbits);
+					max[lwin] = cb;
+					part2remain -= h->linbits + 1;
+					y += getbits(h->linbits);
 					if (get1bit())
 					{
-						real a = ispow[y] * spectralGain;
-						*rightSpectrum = *leftSpectrum + a;
-						*leftSpectrum -= a;
+						real a = ispow[y] * v;
+						*xrpnt = *xr0pnt + a;
+						*xr0pnt -= a;
 					}
 					else
 					{
-						real a = ispow[y] * spectralGain;
-						*rightSpectrum = *leftSpectrum - a;
-						*leftSpectrum += a;
+						real a = ispow[y] * v;
+						*xrpnt = *xr0pnt - a;
+						*xr0pnt += a;
 					}
 				}
 				else if (y)
 				{
-					lastNonzeroBand[windowIndex] = scaleFactorBand;
+					max[lwin] = cb;
 					if (get1bit())
 					{
-						real a = ispow[y] * spectralGain;
-						*rightSpectrum = *leftSpectrum + a;
-						*leftSpectrum -= a;
+						real a = ispow[y] * v;
+						*xrpnt = *xr0pnt + a;
+						*xr0pnt -= a;
 					}
 					else
 					{
-						real a = ispow[y] * spectralGain;
-						*rightSpectrum = *leftSpectrum - a;
-						*leftSpectrum += a;
+						real a = ispow[y] * v;
+						*xrpnt = *xr0pnt - a;
+						*xr0pnt += a;
 					}
-					huffmanBitsRemaining--;
+					part2remain--;
 				}
 				else
 				{
-					*rightSpectrum = *leftSpectrum;
+					*xrpnt = *xr0pnt;
 				}
-				rightSpectrum += spectralStride;
-				leftSpectrum += spectralStride;
+				xrpnt += step;
+				xr0pnt += step;
 			}
 		}
 
-		for (; count1Groups && (huffmanBitsRemaining > 0); count1Groups--)
+		for (; l3 && (part2remain > 0); l3--)
 		{
-			struct newhuff* huffmanTable = htc + gr_info->count1table_select;
-			register short  count1Mask;
-			READ_HUFFMAN_COUNT1(huffmanTable, count1Mask, huffmanBitsRemaining);
+			struct newhuff* h = htc + gr_info->count1table_select;
+			register short *val = h->table, a;
+
+			while ((a = *val++) < 0)
+			{
+				part2remain--;
+				if (part2remain < 0)
+				{
+					part2remain++;
+					a = 0;
+					break;
+				}
+				if (get1bit())
+				{
+					val -= a;
+				}
+			}
 
 			for (i = 0; i < 4; i++)
 			{
 				if (!(i & 1))
 				{
-					if (!bandPairsRemaining)
+					if (!mc)
 					{
-						bandPairsRemaining = *bandMapCursor++;
-						rightSpectrum = &xr[1][0][0] + *bandMapCursor;
-						leftSpectrum = &xr[0][0][0] + *bandMapCursor++;
-						windowIndex = *bandMapCursor++;
-						scaleFactorBand = *bandMapCursor++;
-						if (windowIndex == 3)
+						mc = *m++;
+						xrpnt = ((real*)xr[1]) + *m;
+						xr0pnt = ((real*)xr[0]) + *m++;
+						lwin = *m++;
+						cb = *m++;
+						if (lwin == 3)
 						{
-							spectralGain = gr_info->pow2gain[(*scaleFactors++) << gainIndexShift];
-							spectralStride = 1;
+							v = gr_info->pow2gain[(*scf++) << shift];
+							step = 1;
 						}
 						else
 						{
-							spectralGain = gr_info->full_gain[windowIndex][(*scaleFactors++) << gainIndexShift];
-							spectralStride = 3;
+							v = gr_info->full_gain[lwin][(*scf++) << shift];
+							step = 3;
 						}
 					}
-					bandPairsRemaining--;
+					mc--;
 				}
-				if (count1Mask & (0x8 >> i))
+				if ((a & (0x8 >> i)))
 				{
-					lastNonzeroBand[windowIndex] = scaleFactorBand;
-					huffmanBitsRemaining--;
-					if (huffmanBitsRemaining < 0)
+					max[lwin] = cb;
+					part2remain--;
+					if (part2remain < 0)
 					{
-						huffmanBitsRemaining++;
+						part2remain++;
 						break;
 					}
 					if (get1bit())
 					{
-						*rightSpectrum = *leftSpectrum + spectralGain;
-						*leftSpectrum -= spectralGain;
+						*xrpnt = *xr0pnt + v;
+						*xr0pnt -= v;
 					}
 					else
 					{
-						*rightSpectrum = *leftSpectrum - spectralGain;
-						*leftSpectrum += spectralGain;
+						*xrpnt = *xr0pnt - v;
+						*xr0pnt += v;
 					}
 				}
 				else
 				{
-					*rightSpectrum = *leftSpectrum;
+					*xrpnt = *xr0pnt;
 				}
-				rightSpectrum += spectralStride;
-				leftSpectrum += spectralStride;
+				xrpnt += step;
+				xr0pnt += step;
 			}
 		}
 
-		while (bandMapCursor < bandMapEnd)
+		while (m < me)
 		{
-			if (!bandPairsRemaining)
+			if (!mc)
 			{
-				bandPairsRemaining = *bandMapCursor++;
-				rightSpectrum = &xr[0][0][0] + *bandMapCursor;
-				leftSpectrum = &xr[0][0][0] + *bandMapCursor++;
-				if (*bandMapCursor++ == 3)
+				mc = *m++;
+				xrpnt = ((real*)xr) + *m;
+				xr0pnt = ((real*)xr[0]) + *m++;
+				if (*m++ == 3)
 				{
-					spectralStride = 1;
+					step = 1;
 				}
 				else
 				{
-					spectralStride = 3;
+					step = 3;
 				}
-				bandMapCursor++;
+				m++;
 			}
-			bandPairsRemaining--;
-			*rightSpectrum = *leftSpectrum;
-			rightSpectrum += spectralStride;
-			leftSpectrum += spectralStride;
-			*rightSpectrum = *leftSpectrum;
-			rightSpectrum += spectralStride;
-			leftSpectrum += spectralStride;
+			mc--;
+			*xrpnt = *xr0pnt;
+			xrpnt += step;
+			xr0pnt += step;
+			*xrpnt = *xr0pnt;
+			xrpnt += step;
+			xr0pnt += step;
 		}
 
-		gr_info->maxband[0] = lastNonzeroBand[0] + 1;
-		gr_info->maxband[1] = lastNonzeroBand[1] + 1;
-		gr_info->maxband[2] = lastNonzeroBand[2] + 1;
-		gr_info->maxbandl = lastNonzeroBand[3] + 1;
+		gr_info->maxband[0] = max[0] + 1;
+		gr_info->maxband[1] = max[1] + 1;
+		gr_info->maxband[2] = max[2] + 1;
+		gr_info->maxbandl = max[3] + 1;
 
 		{
-			int shortBandCount = lastNonzeroBand[0] > lastNonzeroBand[1] ? lastNonzeroBand[0] : lastNonzeroBand[1];
-			shortBandCount = (shortBandCount > lastNonzeroBand[2] ? shortBandCount : lastNonzeroBand[2]) + 1;
-			gr_info->maxb = shortBandCount ? shortLimit[sampleRateIndex][shortBandCount]
-			                               : longLimit[sampleRateIndex][lastNonzeroBand[3] + 1];
+			int rmax = max[0] > max[1] ? max[0] : max[1];
+			rmax = (rmax > max[2] ? rmax : max[2]) + 1;
+			gr_info->maxb = rmax ? shortLimit[sfreq][rmax] : longLimit[sfreq][max[3] + 1];
 		}
 	}
 	else
 	{
 		int*          pretab = gr_info->preflag ? pretab1 : pretab2;
-		int           i, lastNonzeroBand = -1;
-		int           scaleFactorBand = 0;
-		register int  bandPairsRemaining = 0, *bandMapCursor = map[sampleRateIndex][2];
-		register real spectralGain = 0.0;
+		int           i, max = -1;
+		int           cb = 0;
+		register int  mc = 0, *m = map[sfreq][2];
+		register real v = 0.0;
 
 		for (i = 0; i < 3; i++)
 		{
-			int             pairsRemaining = regionPairCounts[i];
-			struct newhuff* huffmanTable = ht + gr_info->table_select[i];
+			int             lp = l[i];
+			struct newhuff* h = ht + gr_info->table_select[i];
 
-			for (; pairsRemaining; pairsRemaining--, bandPairsRemaining--)
+			for (; lp; lp--, mc--)
 			{
 				int x, y;
-				if (!bandPairsRemaining)
+				if (!mc)
 				{
-					bandPairsRemaining = *bandMapCursor++;
-					scaleFactorBand = *bandMapCursor++;
-					spectralGain = gr_info->pow2gain[((*scaleFactors++) + (*pretab++)) << gainIndexShift];
+					mc = *m++;
+					cb = *m++;
+					v = gr_info->pow2gain[((*scf++) + (*pretab++)) << shift];
 				}
-				READ_HUFFMAN_PAIR(huffmanTable, x, y, huffmanBitsRemaining);
+				{
+					register short* val = h->table;
+					while ((y = *val++) < 0)
+					{
+						if (get1bit())
+						{
+							val -= y;
+						}
+						part2remain--;
+					}
+					x = y >> 4;
+					y &= 0xf;
+				}
 				if (x == 15)
 				{
-					lastNonzeroBand = scaleFactorBand;
-					huffmanBitsRemaining -= huffmanTable->linbits + 1;
-					x += getbits(huffmanTable->linbits);
+					max = cb;
+					part2remain -= h->linbits + 1;
+					x += getbits(h->linbits);
 					if (get1bit())
 					{
-						real a = ispow[x] * spectralGain;
-						*rightSpectrum++ = *leftSpectrum + a;
-						*leftSpectrum++ -= a;
+						real a = ispow[x] * v;
+						*xrpnt++ = *xr0pnt + a;
+						*xr0pnt++ -= a;
 					}
 					else
 					{
-						real a = ispow[x] * spectralGain;
-						*rightSpectrum++ = *leftSpectrum - a;
-						*leftSpectrum++ += a;
+						real a = ispow[x] * v;
+						*xrpnt++ = *xr0pnt - a;
+						*xr0pnt++ += a;
 					}
 				}
 				else if (x)
 				{
-					lastNonzeroBand = scaleFactorBand;
+					max = cb;
 					if (get1bit())
 					{
-						real a = ispow[x] * spectralGain;
-						*rightSpectrum++ = *leftSpectrum + a;
-						*leftSpectrum++ -= a;
+						real a = ispow[x] * v;
+						*xrpnt++ = *xr0pnt + a;
+						*xr0pnt++ -= a;
 					}
 					else
 					{
-						real a = ispow[x] * spectralGain;
-						*rightSpectrum++ = *leftSpectrum - a;
-						*leftSpectrum++ += a;
+						real a = ispow[x] * v;
+						*xrpnt++ = *xr0pnt - a;
+						*xr0pnt++ += a;
 					}
-					huffmanBitsRemaining--;
+					part2remain--;
 				}
 				else
 				{
-					*rightSpectrum++ = *leftSpectrum++;
+					*xrpnt++ = *xr0pnt++;
 				}
 
 				if (y == 15)
 				{
-					lastNonzeroBand = scaleFactorBand;
-					huffmanBitsRemaining -= huffmanTable->linbits + 1;
-					y += getbits(huffmanTable->linbits);
+					max = cb;
+					part2remain -= h->linbits + 1;
+					y += getbits(h->linbits);
 					if (get1bit())
 					{
-						real a = ispow[y] * spectralGain;
-						*rightSpectrum++ = *leftSpectrum + a;
-						*leftSpectrum++ -= a;
+						real a = ispow[y] * v;
+						*xrpnt++ = *xr0pnt + a;
+						*xr0pnt++ -= a;
 					}
 					else
 					{
-						real a = ispow[y] * spectralGain;
-						*rightSpectrum++ = *leftSpectrum - a;
-						*leftSpectrum++ += a;
+						real a = ispow[y] * v;
+						*xrpnt++ = *xr0pnt - a;
+						*xr0pnt++ += a;
 					}
 				}
 				else if (y)
 				{
-					lastNonzeroBand = scaleFactorBand;
+					max = cb;
 					if (get1bit())
 					{
-						real a = ispow[y] * spectralGain;
-						*rightSpectrum++ = *leftSpectrum + a;
-						*leftSpectrum++ -= a;
+						real a = ispow[y] * v;
+						*xrpnt++ = *xr0pnt + a;
+						*xr0pnt++ -= a;
 					}
 					else
 					{
-						real a = ispow[y] * spectralGain;
-						*rightSpectrum++ = *leftSpectrum - a;
-						*leftSpectrum++ += a;
+						real a = ispow[y] * v;
+						*xrpnt++ = *xr0pnt - a;
+						*xr0pnt++ += a;
 					}
-					huffmanBitsRemaining--;
+					part2remain--;
 				}
 				else
 				{
-					*rightSpectrum++ = *leftSpectrum++;
+					*xrpnt++ = *xr0pnt++;
 				}
 			}
 		}
 
-		for (; count1Groups && (huffmanBitsRemaining > 0); count1Groups--)
+		for (; l3 && (part2remain > 0); l3--)
 		{
-			struct newhuff* huffmanTable = htc + gr_info->count1table_select;
-			register short  count1Mask;
-			READ_HUFFMAN_COUNT1(huffmanTable, count1Mask, huffmanBitsRemaining);
+			struct newhuff* h = htc + gr_info->count1table_select;
+			register short *val = h->table, a;
+
+			while ((a = *val++) < 0)
+			{
+				part2remain--;
+				if (part2remain < 0)
+				{
+					part2remain++;
+					a = 0;
+					break;
+				}
+				if (get1bit())
+				{
+					val -= a;
+				}
+			}
 
 			for (i = 0; i < 4; i++)
 			{
 				if (!(i & 1))
 				{
-					if (!bandPairsRemaining)
+					if (!mc)
 					{
-						bandPairsRemaining = *bandMapCursor++;
-						scaleFactorBand = *bandMapCursor++;
-						spectralGain = gr_info->pow2gain[((*scaleFactors++) + (*pretab++)) << gainIndexShift];
+						mc = *m++;
+						cb = *m++;
+						v = gr_info->pow2gain[((*scf++) + (*pretab++)) << shift];
 					}
-					bandPairsRemaining--;
+					mc--;
 				}
-				if (count1Mask & (0x8 >> i))
+				if ((a & (0x8 >> i)))
 				{
-					lastNonzeroBand = scaleFactorBand;
-					huffmanBitsRemaining--;
-					if (huffmanBitsRemaining <= 0)
+					max = cb;
+					part2remain--;
+					if (part2remain <= 0)
 					{
-						huffmanBitsRemaining++;
+						part2remain++;
 						break;
 					}
 					if (get1bit())
 					{
-						*rightSpectrum++ = *leftSpectrum + spectralGain;
-						*leftSpectrum++ -= spectralGain;
+						*xrpnt++ = *xr0pnt + v;
+						*xr0pnt++ -= v;
 					}
 					else
 					{
-						*rightSpectrum++ = *leftSpectrum - spectralGain;
-						*leftSpectrum++ += spectralGain;
+						*xrpnt++ = *xr0pnt - v;
+						*xr0pnt++ += v;
 					}
 				}
 				else
 				{
-					*rightSpectrum++ = *leftSpectrum++;
+					*xrpnt++ = *xr0pnt++;
 				}
 			}
 		}
-		for (i = (&xr[1][SBLIMIT][SSLIMIT] - rightSpectrum) >> 1; i; i--)
+		for (i = (&xr[1][SBLIMIT][SSLIMIT] - xrpnt) >> 1; i; i--)
 		{
-			*rightSpectrum++ = *leftSpectrum++;
-			*rightSpectrum++ = *leftSpectrum++;
+			*xrpnt++ = *xr0pnt++;
+			*xrpnt++ = *xr0pnt++;
 		}
 
-		gr_info->maxbandl = lastNonzeroBand + 1;
-		gr_info->maxb = longLimit[sampleRateIndex][gr_info->maxbandl];
+		gr_info->maxbandl = max + 1;
+		gr_info->maxb = longLimit[sfreq][gr_info->maxbandl];
 	}
 
-	if (huffmanBitsRemaining > 0)
+	if (part2remain > 0)
 	{
-		getbits(huffmanBitsRemaining);
+		getbits(part2remain);
 	}
 	return false;
 }
 
-#undef READ_HUFFMAN_PAIR
-#undef READ_HUFFMAN_COUNT1
-
-void MPGAudioDecoder::III_i_stereo(real xr_buf[2][SBLIMIT][SSLIMIT], int* scaleFactors, gr_info_s* granuleInfo,
-                                   int sampleRateIndex, bool32_t midSideStereo, bool32_t lowSamplingFrequency)
+void MPGAudioDecoder::III_i_stereo(real xr_buf[2][SBLIMIT][SSLIMIT], int* scalefac, gr_info_s* gr_info, int sfreq,
+                                   bool32_t ms_stereo, bool32_t lsf)
 {
 	real(*xr)[SBLIMIT * SSLIMIT] = (real(*)[SBLIMIT * SSLIMIT]) xr_buf;
-	struct bandInfoStruct* bi = &bandInfo[sampleRateIndex];
-	real *                 leftRatios, *rightRatios;
+	struct bandInfoStruct* bi = &bandInfo[sfreq];
+	real *                 tab1, *tab2;
 
-	if (lowSamplingFrequency)
+	if (lsf)
 	{
-		int p = granuleInfo->scalefac_compress & 0x1;
-		if (midSideStereo)
+		int p = gr_info->scalefac_compress & 0x1;
+		if (ms_stereo)
 		{
-			leftRatios = pow1_2[p];
-			rightRatios = pow2_2[p];
+			tab1 = pow1_2[p];
+			tab2 = pow2_2[p];
 		}
 		else
 		{
-			leftRatios = pow1_1[p];
-			rightRatios = pow2_1[p];
+			tab1 = pow1_1[p];
+			tab2 = pow2_1[p];
 		}
 	}
 	else
 	{
-		if (midSideStereo)
+		if (ms_stereo)
 		{
-			leftRatios = tan1_2;
-			rightRatios = tan2_2;
+			tab1 = tan1_2;
+			tab2 = tan2_2;
 		}
 		else
 		{
-			leftRatios = tan1_1;
-			rightRatios = tan2_1;
+			tab1 = tan1_1;
+			tab2 = tan2_1;
 		}
 	}
 
-	if (granuleInfo->block_type == MPG_BLOCK_TYPE_SHORT)
+	if (gr_info->block_type == 2)
 	{
-		int windowIndex, processLongBands = 0;
-		if (granuleInfo->mixed_block_flag)
+		int lwin, do_l = 0;
+		if (gr_info->mixed_block_flag)
 		{
-			processLongBands = 1;
+			do_l = 1;
 		}
 
-		for (windowIndex = 0; windowIndex < 3; windowIndex++)
+		for (lwin = 0; lwin < 3; lwin++)
 		{
-			int intensityPosition, valuesRemaining, spectralIndex, scaleFactorBand = granuleInfo->maxband[windowIndex];
-			if (scaleFactorBand > 3)
+			int is_p, sb, idx, sfb = gr_info->maxband[lwin];
+			if (sfb > 3)
 			{
-				processLongBands = 0;
+				do_l = 0;
 			}
 
-			for (; scaleFactorBand < 12; scaleFactorBand++)
+			for (; sfb < 12; sfb++)
 			{
-				intensityPosition = scaleFactors[scaleFactorBand * 3 + windowIndex - granuleInfo->mixed_block_flag];
-				if (intensityPosition != 7)
+				is_p = scalefac[sfb * 3 + lwin - gr_info->mixed_block_flag];
+				if (is_p != 7)
 				{
-					real leftGain, rightGain;
-					valuesRemaining = bi->shortDiff[scaleFactorBand];
-					spectralIndex = bi->shortIdx[scaleFactorBand] + windowIndex;
-					leftGain = leftRatios[intensityPosition];
-					rightGain = rightRatios[intensityPosition];
-					for (; valuesRemaining > 0; valuesRemaining--, spectralIndex += 3)
+					real t1, t2;
+					sb = bi->shortDiff[sfb];
+					idx = bi->shortIdx[sfb] + lwin;
+					t1 = tab1[is_p];
+					t2 = tab2[is_p];
+					for (; sb > 0; sb--, idx += 3)
 					{
-						real spectralSample = xr[0][spectralIndex];
-						xr[0][spectralIndex] = spectralSample * leftGain;
-						xr[1][spectralIndex] = spectralSample * rightGain;
+						real v = xr[0][idx];
+						xr[0][idx] = v * t1;
+						xr[1][idx] = v * t2;
 					}
 				}
 			}
 
-			intensityPosition = scaleFactors[11 * 3 + windowIndex - granuleInfo->mixed_block_flag];
-			valuesRemaining = bi->shortDiff[12];
-			spectralIndex = bi->shortIdx[12] + windowIndex;
-			if (intensityPosition != 7)
+			is_p = scalefac[11 * 3 + lwin - gr_info->mixed_block_flag];
+			sb = bi->shortDiff[12];
+			idx = bi->shortIdx[12] + lwin;
+			if (is_p != 7)
 			{
-				real leftGain, rightGain;
-				leftGain = leftRatios[intensityPosition];
-				rightGain = rightRatios[intensityPosition];
-				for (; valuesRemaining > 0; valuesRemaining--, spectralIndex += 3)
+				real t1, t2;
+				t1 = tab1[is_p];
+				t2 = tab2[is_p];
+				for (; sb > 0; sb--, idx += 3)
 				{
-					real spectralSample = xr[0][spectralIndex];
-					xr[0][spectralIndex] = spectralSample * leftGain;
-					xr[1][spectralIndex] = spectralSample * rightGain;
+					real v = xr[0][idx];
+					xr[0][idx] = v * t1;
+					xr[1][idx] = v * t2;
 				}
 			}
 		}
 
-		if (processLongBands)
+		if (do_l)
 		{
-			int scaleFactorBand = granuleInfo->maxbandl;
-			int spectralIndex = bi->longIdx[scaleFactorBand];
+			int sfb = gr_info->maxbandl;
+			int idx = bi->longIdx[sfb];
 
-			for (; scaleFactorBand < 8; scaleFactorBand++)
+			for (; sfb < 8; sfb++)
 			{
-				int valuesRemaining = bi->longDiff[scaleFactorBand];
-				int intensityPosition = scaleFactors[scaleFactorBand];
-				if (intensityPosition != 7)
+				int sb = bi->longDiff[sfb];
+				int is_p = scalefac[sfb];
+				if (is_p != 7)
 				{
-					real leftGain, rightGain;
-					leftGain = leftRatios[intensityPosition];
-					rightGain = rightRatios[intensityPosition];
-					for (; valuesRemaining > 0; valuesRemaining--, spectralIndex++)
+					real t1, t2;
+					t1 = tab1[is_p];
+					t2 = tab2[is_p];
+					for (; sb > 0; sb--, idx++)
 					{
-						real spectralSample = xr[0][spectralIndex];
-						xr[0][spectralIndex] = spectralSample * leftGain;
-						xr[1][spectralIndex] = spectralSample * rightGain;
+						real v = xr[0][idx];
+						xr[0][idx] = v * t1;
+						xr[1][idx] = v * t2;
 					}
 				}
 				else
 				{
-					spectralIndex += valuesRemaining;
+					idx += sb;
 				}
 			}
 		}
 	}
 	else
 	{
-		int scaleFactorBand = granuleInfo->maxbandl;
-		int intensityPosition, spectralIndex = bi->longIdx[scaleFactorBand];
-		for (; scaleFactorBand < 21; scaleFactorBand++)
+		int sfb = gr_info->maxbandl;
+		int is_p, idx = bi->longIdx[sfb];
+		for (; sfb < 21; sfb++)
 		{
-			int valuesRemaining = bi->longDiff[scaleFactorBand];
-			intensityPosition = scaleFactors[scaleFactorBand];
-			if (intensityPosition != 7)
+			int sb = bi->longDiff[sfb];
+			is_p = scalefac[sfb];
+			if (is_p != 7)
 			{
-				real leftGain, rightGain;
-				leftGain = leftRatios[intensityPosition];
-				rightGain = rightRatios[intensityPosition];
-				for (; valuesRemaining > 0; valuesRemaining--, spectralIndex++)
+				real t1, t2;
+				t1 = tab1[is_p];
+				t2 = tab2[is_p];
+				for (; sb > 0; sb--, idx++)
 				{
-					real spectralSample = xr[0][spectralIndex];
-					xr[0][spectralIndex] = spectralSample * leftGain;
-					xr[1][spectralIndex] = spectralSample * rightGain;
+					real v = xr[0][idx];
+					xr[0][idx] = v * t1;
+					xr[1][idx] = v * t2;
 				}
 			}
 			else
 			{
-				spectralIndex += valuesRemaining;
+				idx += sb;
 			}
 		}
 
-		intensityPosition = scaleFactors[20];
-		if (intensityPosition != 7)
+		is_p = scalefac[20];
+		if (is_p != 7)
 		{
-			int  valuesRemaining;
-			real leftGain = leftRatios[intensityPosition], rightGain = rightRatios[intensityPosition];
+			int  sb;
+			real t1 = tab1[is_p], t2 = tab2[is_p];
 
-			for (valuesRemaining = bi->longDiff[21]; valuesRemaining > 0; valuesRemaining--, spectralIndex++)
+			for (sb = bi->longDiff[21]; sb > 0; sb--, idx++)
 			{
-				real spectralSample = xr[0][spectralIndex];
-				xr[0][spectralIndex] = spectralSample * leftGain;
-				xr[1][spectralIndex] = spectralSample * rightGain;
+				real v = xr[0][idx];
+				xr[0][idx] = v * t1;
+				xr[1][idx] = v * t2;
 			}
 		}
 	}
 }
 
-void MPGAudioDecoder::III_antialias(real xr[SBLIMIT][SSLIMIT], gr_info_s* granuleInfo)
+void MPGAudioDecoder::III_antialias(real xr[SBLIMIT][SSLIMIT], gr_info_s* gr_info)
 {
-	int subbandBoundaries;
+	int sblim;
 
-	if (granuleInfo->block_type == MPG_BLOCK_TYPE_SHORT)
+	if (gr_info->block_type == 2)
 	{
-		if (!granuleInfo->mixed_block_flag)
+		if (!gr_info->mixed_block_flag)
 		{
 			return;
 		}
-		subbandBoundaries = 1;
+		sblim = 1;
 	}
 	else
 	{
-		subbandBoundaries = granuleInfo->maxb - 1;
+		sblim = gr_info->maxb - 1;
 	}
 
 	{
-		int   boundariesRemaining;
-		real* upperEdge = xr[1];
+		int   sb;
+		real* xr1 = (real*)xr[1];
 
-		for (boundariesRemaining = subbandBoundaries; boundariesRemaining; boundariesRemaining--, upperEdge += 10)
+		for (sb = sblim; sb; sb--, xr1 += 10)
 		{
-			int   butterfly;
-			real *cosineWeights = aa_cs, *aliasWeights = aa_ca;
-			real* lowerEdge = upperEdge;
+			int   ss;
+			real *cs = aa_cs, *ca = aa_ca;
+			real* xr2 = xr1;
 
-			for (butterfly = 7; butterfly >= 0; butterfly--)
+			for (ss = 7; ss >= 0; ss--)
 			{
-				register real lowerSample = *--lowerEdge, upperSample = *upperEdge;
-				*lowerEdge = (lowerSample * (*cosineWeights)) - (upperSample * (*aliasWeights));
-				*upperEdge++ = (upperSample * (*cosineWeights++)) + (lowerSample * (*aliasWeights++));
+				register real bu = *--xr2, bd = *xr1;
+				*xr2 = (bu * (*cs)) - (bd * (*ca));
+				*xr1++ = (bd * (*cs++)) + (bu * (*ca++));
 			}
 		}
 	}
@@ -3232,208 +3278,205 @@ static void dct12(real* in, real* rawout1, real* rawout2, register real* wi, reg
 	}
 }
 
-void MPGAudioDecoder::III_hybrid(real spectralSamples[SBLIMIT][SSLIMIT], real timeSamples[SSLIMIT][SBLIMIT],
-                                 int channel, gr_info_s* granuleInfo)
+void MPGAudioDecoder::III_hybrid(real fsIn[SBLIMIT][SSLIMIT], real tsOut[SSLIMIT][SBLIMIT], int ch, gr_info_s* gr_info)
 {
-	real*          timeOutput = &timeSamples[0][0];
-	real *         previousOverlap, *nextOverlap;
-	MPG_BLOCK_TYPE blockType;
-	int            subband = 0;
+	real* tspnt = (real*)tsOut;
+	real *rawout1, *rawout2;
+	int   bt;
+	int   sb = 0;
 
 	{
-		int b = blc[channel];
-		previousOverlap = block[b][channel];
+		int b = blc[ch];
+		rawout1 = block[b][ch];
 		b = -b + 1;
-		nextOverlap = block[b][channel];
-		blc[channel] = b;
+		rawout2 = block[b][ch];
+		blc[ch] = b;
 	}
 
-	if (granuleInfo->mixed_block_flag)
+	if (gr_info->mixed_block_flag)
 	{
-		subband = 2;
-		dct36(spectralSamples[0], previousOverlap, nextOverlap, win[MPG_BLOCK_TYPE_NORMAL], timeOutput);
-		dct36(spectralSamples[1], previousOverlap + 18, nextOverlap + 18, win1[MPG_BLOCK_TYPE_NORMAL], timeOutput + 1);
-		previousOverlap += 36;
-		nextOverlap += 36;
-		timeOutput += 2;
+		sb = 2;
+		dct36(fsIn[0], rawout1, rawout2, win[0], tspnt);
+		dct36(fsIn[1], rawout1 + 18, rawout2 + 18, win1[0], tspnt + 1);
+		rawout1 += 36;
+		rawout2 += 36;
+		tspnt += 2;
 	}
 
-	blockType = granuleInfo->block_type;
-	if (blockType == MPG_BLOCK_TYPE_SHORT)
+	bt = gr_info->block_type;
+	if (bt == 2)
 	{
-		for (; subband < granuleInfo->maxb; subband += 2, timeOutput += 2, previousOverlap += 36, nextOverlap += 36)
+		for (; sb < gr_info->maxb; sb += 2, tspnt += 2, rawout1 += 36, rawout2 += 36)
 		{
-			dct12(spectralSamples[subband], previousOverlap, nextOverlap, win[MPG_BLOCK_TYPE_SHORT], timeOutput);
-			dct12(spectralSamples[subband + 1], previousOverlap + 18, nextOverlap + 18, win1[MPG_BLOCK_TYPE_SHORT],
-			      timeOutput + 1);
+			dct12(fsIn[sb], rawout1, rawout2, win[2], tspnt);
+			dct12(fsIn[sb + 1], rawout1 + 18, rawout2 + 18, win1[2], tspnt + 1);
 		}
 	}
 	else
 	{
-		for (; subband < granuleInfo->maxb; subband += 2, timeOutput += 2, previousOverlap += 36, nextOverlap += 36)
+		for (; sb < gr_info->maxb; sb += 2, tspnt += 2, rawout1 += 36, rawout2 += 36)
 		{
-			dct36(spectralSamples[subband], previousOverlap, nextOverlap, win[blockType], timeOutput);
-			dct36(spectralSamples[subband + 1], previousOverlap + 18, nextOverlap + 18, win1[blockType],
-			      timeOutput + 1);
+			dct36(fsIn[sb], rawout1, rawout2, win[bt], tspnt);
+			dct36(fsIn[sb + 1], rawout1 + 18, rawout2 + 18, win1[bt], tspnt + 1);
 		}
 	}
 
-	for (; subband < SBLIMIT; subband++, timeOutput++)
+	for (; sb < SBLIMIT; sb++, tspnt++)
 	{
 		int i;
-		for (i = 0; i < SSLIMIT; i++, previousOverlap++, nextOverlap++)
+		for (i = 0; i < SSLIMIT; i++, rawout1++, rawout2++)
 		{
-			timeOutput[i * SBLIMIT] = *previousOverlap;
-			*nextOverlap = 0.0;
+			tspnt[i * SBLIMIT] = *rawout1;
+			*rawout2 = 0.0;
 		}
 	}
 }
 
-int MPGAudioDecoder::do_layer3(frame* frameInfo)
+int MPGAudioDecoder::do_layer3(frame* fr)
 {
-	int          granule, channel, timeSlot;
-	int          scaleFactors[39];
-	III_sideinfo sideInfo;
-	int          channelCount = frameInfo->stereo;
-	int          outputMode = frameInfo->single;
-	bool32_t     midSideStereo, intensityStereo;
-	int          sampleRateIndex = frameInfo->sampling_frequency;
-	int          outputChannels, granuleCount;
+	int          gr, ch, ss;
+	int          scalefacs[39];
+	III_sideinfo sideinfo;
+	int          stereo = fr->stereo;
+	int          single = fr->single;
+	bool32_t     ms_stereo, i_stereo;
+	int          sfreq = fr->sampling_frequency;
+	int          stereo1, granules;
 
-	if (channelCount == 1)
+	if (stereo == 1)
 	{
-		outputChannels = 1;
-		outputMode = MPG_OUTPUT_LEFT;
+		stereo1 = 1;
+		single = 0;
 	}
-	else if (outputMode >= MPG_OUTPUT_LEFT)
+	else if (single >= 0)
 	{
-		outputChannels = 1;
-	}
-	else
-	{
-		outputChannels = 2;
-	}
-
-	midSideStereo = (frameInfo->mode == MPG_MODE_JOINT_STEREO) && (frameInfo->mode_ext & MPG_JOINT_STEREO_MID_SIDE);
-	intensityStereo = (frameInfo->mode == MPG_MODE_JOINT_STEREO) && (frameInfo->mode_ext & MPG_JOINT_STEREO_INTENSITY);
-
-	if (frameInfo->lsf)
-	{
-		granuleCount = 1;
-		III_get_side_info_2(&sideInfo, channelCount, midSideStereo, sampleRateIndex, outputMode);
+		stereo1 = 1;
 	}
 	else
 	{
-		granuleCount = 2;
-		III_get_side_info_1(&sideInfo, channelCount, midSideStereo, sampleRateIndex, outputMode);
+		stereo1 = 2;
 	}
 
-	set_pointer(sideInfo.main_data_begin);
+	ms_stereo = (fr->mode == MPG_MODE_JOINT_STEREO) && (fr->mode_ext & 0x2);
+	i_stereo = (fr->mode == MPG_MODE_JOINT_STEREO) && (fr->mode_ext & 0x1);
 
-	for (granule = 0; granule < granuleCount; granule++)
+	if (fr->lsf)
+	{
+		granules = 1;
+		III_get_side_info_2(&sideinfo, stereo, ms_stereo, sfreq, single);
+	}
+	else
+	{
+		granules = 2;
+		III_get_side_info_1(&sideinfo, stereo, ms_stereo, sfreq, single);
+	}
+
+	set_pointer(sideinfo.main_data_begin);
+
+	for (gr = 0; gr < granules; gr++)
 	{
 		{
-			struct gr_info_s* granuleInfo = &(sideInfo.ch[0].gr[granule]);
-			long              scaleFactorBits;
-			if (frameInfo->lsf)
+			struct gr_info_s* gr_info = &(sideinfo.ch[0].gr[gr]);
+			long              part2bits;
+			if (fr->lsf)
 			{
-				scaleFactorBits = III_get_scale_factors_2(scaleFactors, granuleInfo, false);
+				part2bits = III_get_scale_factors_2(scalefacs, gr_info, false);
 			}
 			else
 			{
-				scaleFactorBits = III_get_scale_factors_1(scaleFactors, granuleInfo);
+				part2bits = III_get_scale_factors_1(scalefacs, gr_info);
 			}
-			if (III_dequantize_sample(hybridIn[0], scaleFactors, granuleInfo, sampleRateIndex, scaleFactorBits))
+			if (III_dequantize_sample(hybridIn[0], scalefacs, gr_info, sfreq, part2bits))
 			{
 				return 0;
 			}
 		}
-		if (channelCount == 2)
+		if (stereo == 2)
 		{
-			struct gr_info_s* granuleInfo = &(sideInfo.ch[1].gr[granule]);
-			long              scaleFactorBits;
-			if (frameInfo->lsf)
+			struct gr_info_s* gr_info = &(sideinfo.ch[1].gr[gr]);
+			long              part2bits;
+			if (fr->lsf)
 			{
-				scaleFactorBits = III_get_scale_factors_2(scaleFactors, granuleInfo, intensityStereo);
+				part2bits = III_get_scale_factors_2(scalefacs, gr_info, i_stereo);
 			}
 			else
 			{
-				scaleFactorBits = III_get_scale_factors_1(scaleFactors, granuleInfo);
+				part2bits = III_get_scale_factors_1(scalefacs, gr_info);
 			}
-			if (midSideStereo)
+			if (ms_stereo)
 			{
-				if (III_dequantize_sample_ms(hybridIn, scaleFactors, granuleInfo, sampleRateIndex, scaleFactorBits))
+				if (III_dequantize_sample_ms(hybridIn, scalefacs, gr_info, sfreq, part2bits))
 				{
 					return 0;
 				}
 			}
 			else
 			{
-				if (III_dequantize_sample(hybridIn[1], scaleFactors, granuleInfo, sampleRateIndex, scaleFactorBits))
+				if (III_dequantize_sample(hybridIn[1], scalefacs, gr_info, sfreq, part2bits))
 				{
 					return 0;
 				}
 			}
 
-			if (intensityStereo)
+			if (i_stereo)
 			{
-				III_i_stereo(hybridIn, scaleFactors, granuleInfo, sampleRateIndex, midSideStereo, frameInfo->lsf);
+				III_i_stereo(hybridIn, scalefacs, gr_info, sfreq, ms_stereo, fr->lsf);
 			}
 
-			if (midSideStereo || intensityStereo || (outputMode == MPG_OUTPUT_DOWNMIX))
+			if (ms_stereo || i_stereo || (single == 3))
 			{
-				if (granuleInfo->maxb > sideInfo.ch[0].gr[granule].maxb)
+				if (gr_info->maxb > sideinfo.ch[0].gr[gr].maxb)
 				{
-					sideInfo.ch[0].gr[granule].maxb = granuleInfo->maxb;
+					sideinfo.ch[0].gr[gr].maxb = gr_info->maxb;
 				}
 				else
 				{
-					granuleInfo->maxb = sideInfo.ch[0].gr[granule].maxb;
+					gr_info->maxb = sideinfo.ch[0].gr[gr].maxb;
 				}
 			}
 
-			switch (outputMode)
+			switch (single)
 			{
-			case MPG_OUTPUT_DOWNMIX: {
+			case 3: {
 				register unsigned int i;
-				register real *       leftSamples = &hybridIn[0][0][0], *rightSamples = &hybridIn[1][0][0];
-				for (i = 0; i < SSLIMIT * granuleInfo->maxb; i++, leftSamples++)
+				register real *       in0 = (real*)hybridIn[0], *in1 = (real*)hybridIn[1];
+				for (i = 0; i < SSLIMIT * gr_info->maxb; i++, in0++)
 				{
-					*leftSamples = (*leftSamples + *rightSamples++);
+					*in0 = (*in0 + *in1++);
 				}
 			}
 			break;
-			case MPG_OUTPUT_RIGHT: {
+			case 1: {
 				register unsigned int i;
-				register real *       leftSamples = &hybridIn[0][0][0], *rightSamples = &hybridIn[1][0][0];
-				for (i = 0; i < SSLIMIT * granuleInfo->maxb; i++)
+				register real *       in0 = (real*)hybridIn[0], *in1 = (real*)hybridIn[1];
+				for (i = 0; i < SSLIMIT * gr_info->maxb; i++)
 				{
-					*leftSamples++ = *rightSamples++;
+					*in0++ = *in1++;
 				}
 			}
 			break;
 			}
 		}
 
-		for (channel = 0; channel < outputChannels; channel++)
+		for (ch = 0; ch < stereo1; ch++)
 		{
-			struct gr_info_s* granuleInfo = &(sideInfo.ch[channel].gr[granule]);
-			III_antialias(hybridIn[channel], granuleInfo);
-			III_hybrid(hybridIn[channel], hybridOut[channel], channel, granuleInfo);
+			struct gr_info_s* gr_info = &(sideinfo.ch[ch].gr[gr]);
+			III_antialias(hybridIn[ch], gr_info);
+			III_hybrid(hybridIn[ch], hybridOut[ch], ch, gr_info);
 		}
 
-		for (timeSlot = 0; timeSlot < SSLIMIT; timeSlot++)
+		for (ss = 0; ss < SSLIMIT; ss++)
 		{
-			if (outputMode >= MPG_OUTPUT_LEFT)
+			if (single >= 0)
 			{
-				synth_1to1_mono(hybridOut[0][timeSlot], pcm_sample + pcm_point);
-				pcm_point += frameInfo->block_size;
+				synth_1to1_mono(hybridOut[0][ss], pcm_sample + pcm_point);
+				pcm_point += fr->block_size;
 			}
 			else
 			{
-				synth_1to1(hybridOut[0][timeSlot], 0, pcm_sample + pcm_point, 2);
-				synth_1to1(hybridOut[1][timeSlot], 1, pcm_sample + pcm_point, 2);
-				pcm_point += frameInfo->block_size;
+				synth_1to1(hybridOut[0][ss], 0, pcm_sample + pcm_point, 2);
+				synth_1to1(hybridOut[1][ss], 1, pcm_sample + pcm_point, 2);
+				pcm_point += fr->block_size;
 			}
 		}
 	}

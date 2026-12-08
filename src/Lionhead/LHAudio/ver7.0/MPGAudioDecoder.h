@@ -73,29 +73,6 @@ enum MPG_MODE
 	MPG_MODE_MONO = 3,
 };
 
-enum MPG_JOINT_STEREO_FLAGS
-{
-	MPG_JOINT_STEREO_INTENSITY = 0x1,
-	MPG_JOINT_STEREO_MID_SIDE = 0x2,
-};
-
-enum MPG_OUTPUT_MODE
-{
-	MPG_OUTPUT_STEREO = -1,
-	MPG_OUTPUT_LEFT = 0,
-	MPG_OUTPUT_RIGHT = 1,
-	MPG_OUTPUT_DOWNMIX = 3,
-};
-
-enum MPG_BLOCK_TYPE
-{
-	MPG_BLOCK_TYPE_NORMAL = 0,
-	MPG_BLOCK_TYPE_START = 1,
-	MPG_BLOCK_TYPE_SHORT = 2,
-	MPG_BLOCK_TYPE_STOP = 3,
-	MPG_BLOCK_TYPE_COUNT,
-};
-
 struct al_table
 {
 	short bits;
@@ -130,24 +107,24 @@ static_assert(sizeof(frame) == 0x54, "Data type is of wrong size");
 
 struct gr_info_s
 {
-	int            scfsi;
-	unsigned int   part2_3_length;
-	unsigned int   big_values;
-	unsigned int   scalefac_compress;
-	MPG_BLOCK_TYPE block_type;
-	unsigned int   mixed_block_flag;
-	unsigned int   table_select[3];
-	unsigned int   subblock_gain[3];
-	unsigned int   maxband[3];
-	unsigned int   maxbandl;
-	unsigned int   maxb;
-	unsigned int   region1start;
-	unsigned int   region2start;
-	unsigned int   preflag;
-	unsigned int   scalefac_scale;
-	unsigned int   count1table_select;
-	real*          full_gain[3];
-	real*          pow2gain;
+	int          scfsi;
+	unsigned int part2_3_length;
+	unsigned int big_values;
+	unsigned int scalefac_compress;
+	unsigned int block_type;
+	unsigned int mixed_block_flag;
+	unsigned int table_select[3];
+	unsigned int subblock_gain[3];
+	unsigned int maxband[3];
+	unsigned int maxbandl;
+	unsigned int maxb;
+	unsigned int region1start;
+	unsigned int region2start;
+	unsigned int preflag;
+	unsigned int scalefac_scale;
+	unsigned int count1table_select;
+	real*        full_gain[3];
+	real*        pow2gain;
 };
 static_assert(sizeof(gr_info_s) == 0x68, "Data type is of wrong size");
 
@@ -249,7 +226,7 @@ public:
 		ssize = 0;
 		fsizeold = 0;
 		framesize = 0;
-		fr.single = MPG_OUTPUT_STEREO;
+		fr.single = -1;
 		fr.down_sample = 0;
 		fr.mode = (MPG_MODE)MPG_HEADER_MODE(header);
 		fr.stereo = (fr.mode == MPG_MODE_MONO) ? 1 : 2;
