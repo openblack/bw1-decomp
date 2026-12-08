@@ -13,9 +13,9 @@ struct PathCreator
 	char*   SavedGames;
 	char*   pictures;
 	char*   current; /* 0x10 */
-	char*   field_0x16;
+	char*   AutoSaveSubdirectory;
 	char    GameDir[_MAX_PATH];
-	char    field_0x11c[0x44];
+	char    ProfileDirectoryName[0x44];
 	uint8_t field_0x160[0xbc];
 	char*   CurrentProfileKey;
 
