@@ -1233,14 +1233,16 @@ Black/Game.cpp:
 
 Black/GameArea.cpp:
 	.text       start:0x0055A690 end:0x0055AA30
+	.rdata      start:0x008E48BC end:0x008E48DC
+	.rdata$r    start:0x00A2D600 end:0x00A2D64C
 	.CRT$XCU    start:0x00A46958 end:0x00A46960 align:4
 	.data       start:0x00C6D1C8 end:0x00C6D200
 	.bss        start:0x00D829B0 end:0x00D829C0
 
 Black/GameInfo.cpp:
 	.text       start:0x0055AA30 end:0x0055B130
-	.rdata      start:0x008E48BC end:0x008E4950
-	.rdata$r    start:0x00A2D600 end:0x00A2D69C
+	.rdata      start:0x008E48DC end:0x008E4950
+	.rdata$r    start:0x00A2D64C end:0x00A2D69C
 	.CRT$XCU    start:0x00A46960 end:0x00A4696C align:4
 	.data       start:0x00C6D200 end:0x00C6D218
 	.bss        start:0x00D829C0 end:0x00D82A28
@@ -3485,7 +3487,8 @@ Black/SubOptionEntry.cpp:
 Black/PathCreator.cpp:
 	.text       start:0x00793730 end:0x00793F90
 	.CRT$XCU    start:0x00A47BC0 end:0x00A47BC8 align:4
-	.data       start:0x00CA942C end:0x00CA94A0
+	.data       start:0x00CA942C end:0x00CA949B
+	.data       start:0x00CA949B end:0x00CA949C skip
 	.bss        start:0x00E8307C end:0x00E83080
 
 Black/PictureRoom.cpp:
@@ -3493,7 +3496,7 @@ Black/PictureRoom.cpp:
 	.rdata      start:0x00A1E764 end:0x00A1E7DC
 	.rdata$r    start:0x00A3AD40 end:0x00A3ADC4
 	.CRT$XCU    start:0x00A47BC8 end:0x00A47BCC align:4
-	.data       start:0x00CA94A0 end:0x00CA9728
+	.data       start:0x00CA949C end:0x00CA9728
 	.bss        start:0x00E83080 end:0x00E830A8
 
 Black/SaveGameRoom.cpp:

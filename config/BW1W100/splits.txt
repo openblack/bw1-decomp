@@ -3287,7 +3287,7 @@ Black/CreditsRoom.cpp:
 	.rdata      start:0x008D4ED4 end:0x008D4F24
 	.rdata$r    start:0x008ED618 end:0x008ED664
 	.data       start:0x00B4A3C8 end:0x00B4AE50
-	.bss        start:0x00D227D4 end:0x00D227D8
+	.bss        start:0x00D227D4 end:0x00D22854
 
 Black/GameOptionsRoom.cpp:
 	.rdata      start:0x008D4F24 end:0x008D4F74
@@ -3303,14 +3303,15 @@ Black/SubOptionEntry.cpp:
 Black/PathCreator.cpp:
 	.text       start:0x00715A00 end:0x00716130
 	.CRT$XCU    start:0x008F7338 end:0x008F733C align:4
-	.data       start:0x00B4B12C end:0x00B4B178
-	.bss        start:0x00D227D8 end:0x00D22858
+	.data       start:0x00B4B12C end:0x00B4B173
+	.data       start:0x00B4B173 end:0x00B4B174 skip
+	.bss        start:0x00D22854 end:0x00D22858
 
 Black/PictureRoom.cpp:
 	.text       start:0x00716130 end:0x00716680
 	.rdata      start:0x008D5014 end:0x008D508C
 	.rdata$r    start:0x008ED9D0 end:0x008EDA54
-	.data       start:0x00B4B178 end:0x00B4B3F8
+	.data       start:0x00B4B174 end:0x00B4B3F8
 	.bss        start:0x00D22858 end:0x00D22880
 
 Black/SaveGameRoom.cpp:
