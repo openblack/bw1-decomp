@@ -237,7 +237,7 @@ void make_decode_tables(long scaleval)
 	{
 		if (table < decwin + 512 + 16)
 		{
-			table[16] = table[0] = (double)intwinbase[j] / MPG_DECWIN_SCALE * (double)scaleval;
+			table[16] = table[0] = intwinbase[j] / MPG_DECWIN_SCALE * scaleval;
 		}
 		if (i % 32 == 31)
 		{
@@ -249,11 +249,11 @@ void make_decode_tables(long scaleval)
 		}
 	}
 
-	for (; i < 512; i++, j--, table += 32)
+	for (int coefficientIndex = j; i < 512; i++, coefficientIndex--, table += 32)
 	{
 		if (table < decwin + 512 + 16)
 		{
-			table[16] = table[0] = (double)intwinbase[j] / MPG_DECWIN_SCALE * (double)scaleval;
+			table[16] = table[0] = intwinbase[coefficientIndex] / MPG_DECWIN_SCALE * scaleval;
 		}
 		if (i % 32 == 31)
 		{
@@ -2994,25 +2994,25 @@ static void dct36(real* inbuf, real* o1, real* o2, real* wintab, real* tsbuf)
 	real tmp[18];
 
 	{
-		register real* in = inbuf;
+		inbuf[17] += inbuf[16];
 
-		in[17] += in[16];
-		in[16] += in[15];
-		in[15] += in[14];
-		in[14] += in[13];
-		in[13] += in[12];
-		in[12] += in[11];
-		in[11] += in[10];
-		in[10] += in[9];
-		in[9] += in[8];
-		in[8] += in[7];
-		in[7] += in[6];
-		in[6] += in[5];
-		in[5] += in[4];
-		in[4] += in[3];
-		in[3] += in[2];
-		in[2] += in[1];
-		in[1] += in[0];
+		real* const in = inbuf;
+		in[16] += static_cast<double>(in[15]);
+		in[15] += static_cast<double>(in[14]);
+		in[14] += static_cast<double>(in[13]);
+		in[13] += static_cast<double>(in[12]);
+		in[12] += static_cast<double>(in[11]);
+		in[11] += static_cast<double>(in[10]);
+		in[10] += static_cast<double>(in[9]);
+		in[9] += static_cast<double>(in[8]);
+		in[8] += static_cast<double>(in[7]);
+		in[7] += static_cast<double>(in[6]);
+		in[6] += static_cast<double>(in[5]);
+		in[5] += static_cast<double>(in[4]);
+		in[4] += static_cast<double>(in[3]);
+		in[3] += static_cast<double>(in[2]);
+		in[2] += static_cast<double>(in[1]);
+		in[1] += static_cast<double>(in[0]);
 
 		in[17] += in[15];
 		in[15] += in[13];
