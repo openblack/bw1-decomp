@@ -11,14 +11,24 @@
 
 #include "ColourConstants.h" /* For White */
 
+#define PATH_CREATOR_DEV_DIRECTORY                  "\\dev\\black"
+#define PATH_CREATOR_PROFILES_DIRECTORY             "Profiles"
+#define PATH_CREATOR_SAVED_GAMES_DIRECTORY          "Saved Games"
+#define PATH_CREATOR_PICTURES_DIRECTORY             "Pictures"
+#define PATH_CREATOR_CURRENT_DIRECTORY              "Current"
+#define PATH_CREATOR_AUTOSAVE_DIRECTORY             "20"
+#define PATH_CREATOR_CREATURE_ISLE_DIRECTORY_FORMAT "%s\\CreatureIsle"
+#define PATH_CREATOR_REGISTRY_SUBKEY                "Software\\Lionhead Studios Ltd\\Black & White"
+#define PATH_CREATOR_REGISTRY_GAME_DIR_VALUE        "GameDir"
+
 PathCreator::PathCreator()
 {
-	DevBlack = "\\dev\\black";
-	profiles = "Profiles";
-	SavedGames = "Saved Games";
-	pictures = "Pictures";
-	current = "Current";
-	AutoSaveSubdirectory = "20";
+	DevBlack = PATH_CREATOR_DEV_DIRECTORY;
+	profiles = PATH_CREATOR_PROFILES_DIRECTORY;
+	SavedGames = PATH_CREATOR_SAVED_GAMES_DIRECTORY;
+	pictures = PATH_CREATOR_PICTURES_DIRECTORY;
+	current = PATH_CREATOR_CURRENT_DIRECTORY;
+	AutoSaveSubdirectory = PATH_CREATOR_AUTOSAVE_DIRECTORY;
 
 	CurrentProfileKey = ProfileNameToKey(LHNetGetCurrentUsedProfile());
 	char          gameDirectory[256];
@@ -26,11 +36,11 @@ PathCreator::PathCreator()
 	strcpy(ProfileDirectoryName, CurrentProfileKey);
 
 	LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_USER);
-	if (RegistryRetrieveString("Software\\Lionhead Studios Ltd\\Black & White", "GameDir", gameDirectory, &size) ==
-	    LH_OK)
+	if (RegistryRetrieveString(PATH_CREATOR_REGISTRY_SUBKEY, PATH_CREATOR_REGISTRY_GAME_DIR_VALUE, gameDirectory,
+	                           &size) == LH_OK)
 	{
 #ifdef VERSION_BW1WCI
-		sprintf(GameDir, "%s\\CreatureIsle", gameDirectory);
+		sprintf(GameDir, PATH_CREATOR_CREATURE_ISLE_DIRECTORY_FORMAT, gameDirectory);
 #else
 		sprintf(GameDir, "%s", gameDirectory);
 #endif
