@@ -13,7 +13,7 @@ public:
 	// BW1W120 inlined BW1M119 012bbec0
 	static PhysicsData* GetData() { return PhysicsConstants; }
 	// BW1W120 00cc63e0
-	static PhysicsData PhysicsConstants[0x18];
+	static PhysicsData PhysicsConstants[NUM_PHYSICS_CONSTANTS_TYPES];
 
 	// Non-virtual methods
 
