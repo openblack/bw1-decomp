@@ -4,15 +4,6 @@
 
 #define PHYSICS_CONSTANTS_PATH "data\\physicsconstants.txt"
 
-#define PHYSICS_DENSITY_MIN     0.05f
-#define PHYSICS_DENSITY_MAX     3.0f
-#define PHYSICS_SPRING_K_MAX    240.0f
-#define PHYSICS_DAMP_K_MAX      10.0f
-#define PHYSICS_FRICTION_K_MAX  3.0f
-#define PHYSICS_ROT_DAMP_MIN    0.2f
-#define PHYSICS_ROT_DAMP_MAX    1.0f
-#define PHYSICS_WIND_RESIST_MAX 4.0f
-
 PhysicsData EditorPhysics::PhysicsConstants[NUM_PHYSICS_CONSTANTS_TYPES];
 
 static inline float ClampPhysicsConstant(float value, float minimum, float maximum)
