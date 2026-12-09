@@ -440,7 +440,7 @@ void InitStaticsValues()
 	ToolTips::MouseType = CH_MOUSETYPE_NONE;
 	ToolTips::CurrentToolTipSubmitted = false;
 	Reaction::CurrentReaction = NULL;
-	PuzzleGame::field_0xd4ef14 = 0;
+	PuzzleGame::Reserved = 0;
 	SnowCover::Reset();
 	while (LH3DStorm::first)
 		delete LH3DStorm::first;

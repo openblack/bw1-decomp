@@ -42,7 +42,7 @@ public:
 	// BW1W120 006de440 BW1M119 01128060
 	virtual bool32_t IsCannotBePickedUp() const;
 	// BW1W120 006de3f0 BW1M119 01128130
-	virtual bool32_t InterfaceSetInMagicHand(GInterfaceStatus* param_1);
+	virtual bool32_t InterfaceSetInMagicHand(GInterfaceStatus* status);
 	// BW1W120 00561800 BW1M119 01127f00
 	virtual bool32_t CanBecomeAPhysicsObject()
 	{
@@ -59,6 +59,46 @@ public:
 
 	// BW1W120 inlined BW1M119 inlined
 	HanoiBlock() { SetIndestructable(true); }
+	// BW1W120 inlined BW1M119 inlined
+	HanoiBlock(PuzzleGame* puzzle, const MapCoords& coords, const GMobileObjectInfo* info, Object* parent,
+	           float y_angle, float scale)
+		: MobileObject(coords, info, parent, y_angle, scale)
+	{
+		RestPos = coords;
+		BlockBelow = NULL;
+		BlockAbove = NULL;
+		Puzzle = puzzle;
+		SetIndestructable(true);
+		Flags = (Flags & ~GAME_THING_WITH_POS_FLAG_IMMOVABLE) |
+		        (((GetInfo()->MobileObjectType == MOBILE_OBJECT_HANOI_PUZZLE_BASE) & 1)
+		         << GAME_THING_WITH_POS_FLAG_IMMOVABLE_BIT);
+	}
+
+	// BW1W120 006db8a0 BW1M119 0112d230
+	static HanoiBlock* Create(PuzzleGame* puzzle, const MapCoords& coords, const GMobileObjectInfo* info,
+	                          Object* parent, float y_angle, float scale);
+
+	// Inliner IL size: 26
+	// BW1W120 inlined BW1M119 inlined
+	void SetPuzzle(PuzzleGame* puzzle) { Puzzle = puzzle; }
+	// BW1W120 inlined BW1M119 0112d6d0
+	float GetHanoiHeight()
+	{
+		switch (GetInfo()->MobileObjectType)
+		{
+		case MOBILE_OBJECT_HANOI_PUZZLE_BASE:
+			return 0.0f;
+		case MOBILE_OBJECT_HANOI_PUZZLE_PART1:
+			return 4.0f;
+		case MOBILE_OBJECT_HANOI_PUZZLE_PART2:
+			return 3.0f;
+		case MOBILE_OBJECT_HANOI_PUZZLE_PART3:
+			return 2.0f;
+		case MOBILE_OBJECT_HANOI_PUZZLE_PART4:
+			return 1.0f;
+		}
+		return 0.0f;
+	}
 };
 
 #endif /* BW1_DECOMP_HANOI_BLOCK_INCLUDED_H */

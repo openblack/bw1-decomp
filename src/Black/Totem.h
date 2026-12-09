@@ -28,7 +28,7 @@ class Totem : public Abode
 {
 public:
 	MapCoords InteractPos;
-	MapCoords field_0xd0;
+	MapCoords InteractBasePos;
 	uint32_t  field_0xdc;
 	uint32_t  field_0xe0;
 
@@ -102,6 +102,8 @@ public:
 	void InitTotemPosFromWorshipPercentage();
 	// BW1W120 00737780 BW1M119 0154baf0
 	void DebugText(int param_1);
+	// BW1W120 00737790 BW1M119 0154ba40
+	float GetTotemRange();
 	// BW1W120 007376a0 BW1M119 0154bc40
 	void InitWorshipPercentageOnTotemHeight();
 };
