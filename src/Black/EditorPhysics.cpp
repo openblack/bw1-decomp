@@ -1,19 +1,23 @@
 #include "EditorPhysics.h"
 
-#include <re_common.h>
 #include <stdio.h>
-
-#include "alexmfc.h"
 
 #define PHYSICS_CONSTANTS_PATH "data\\physicsconstants.txt"
 
 PhysicsData EditorPhysics::PhysicsConstants[NUM_PHYSICS_CONSTANTS_TYPES];
 
-static const float MinimumPhysicsConstants[] = {0.05f, 0.0f, 0.0f, 0.0f, 0.2f, 0.0f};
-static const float MaximumPhysicsConstants[] = {3.0f, 240.0f, 10.0f, 3.0f, 1.0f, 4.0f};
-
-static_assert(sizeof(MinimumPhysicsConstants) == sizeof(PhysicsData), "Missing physics constant minimum");
-static_assert(sizeof(MaximumPhysicsConstants) == sizeof(PhysicsData), "Missing physics constant maximum");
+static inline float ClampPhysicsConstant(float value, float minimum, float maximum)
+{
+	if (minimum >= value)
+	{
+		return minimum;
+	}
+	if (maximum > value)
+	{
+		return value;
+	}
+	return maximum;
+}
 
 void EditorPhysics::Load()
 {
@@ -34,13 +38,12 @@ void EditorPhysics::Load()
 		{
 			fscanf(file, "%f %f %f %f %f %f", &data.Density, &data.SpringK, &data.DampK, &data.FrictionK, &data.RotDamp,
 			       &data.WindResist);
-			char*     fields = reinterpret_cast<char*>(&data);
-			const int fieldCount = ARRAY_SIZE(MinimumPhysicsConstants);
-			for (int field = 0; field < fieldCount; ++field)
-			{
-				float& value = *reinterpret_cast<float*>(fields + field * sizeof(float));
-				value = SETUP_CLAMP(value, MinimumPhysicsConstants[field], MaximumPhysicsConstants[field]);
-			}
+			data.Density = ClampPhysicsConstant(data.Density, 0.05f, 3.0f);
+			data.SpringK = ClampPhysicsConstant(data.SpringK, 0.0f, 240.0f);
+			data.DampK = ClampPhysicsConstant(data.DampK, 0.0f, 10.0f);
+			data.FrictionK = ClampPhysicsConstant(data.FrictionK, 0.0f, 3.0f);
+			data.RotDamp = ClampPhysicsConstant(data.RotDamp, 0.2f, 1.0f);
+			data.WindResist = ClampPhysicsConstant(data.WindResist, 0.0f, 4.0f);
 		}
 		else
 		{
