@@ -2023,7 +2023,7 @@ config.libs = [
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioHeap.cpp"),
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioListener.cpp"),
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioMidi.cpp"),
-            AudioObject(NonMatching, "Lionhead/LHAudio/ver7.0/MPGAudioDecoder.cpp"),
+            AudioObject(Matching, "Lionhead/LHAudio/ver7.0/MPGAudioDecoder.cpp"),
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioMusic.cpp"),
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioRedbook.cpp"),
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioRegistry.cpp"),

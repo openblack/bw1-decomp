@@ -77,6 +77,8 @@ Lionhead/LHAudio/ver7.0/LHAudioMidi.cpp:
 	.bss        start:0x1002F0F8 end:0x1002F158
 
 Lionhead/LHAudio/ver7.0/MPGAudioDecoder.cpp:
+	.text       start:0x10005DC0 end:0x100080B0
+	.rdata      start:0x100202E8 end:0x10020310 align:8
 	.data       start:0x10025480 end:0x10028CD8
 	.bss        start:0x1002F15C end:0x100423E8
 
