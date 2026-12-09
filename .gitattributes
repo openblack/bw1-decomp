@@ -18,3 +18,6 @@ config/**/symbols.txt  merge=dtk-symbols
 
 # post_link_patch.py's padding rows: one row per line, sorted on load (tools/check-tables.py).
 config/*/padding.txt  merge=union
+
+# Lionhead drew the puzzle mazes in Windows-1252 characters; MSVC 6 compiles the bytes as written.
+src/Black/puzzlegame.cpp  working-tree-encoding=CP1252

@@ -2973,54 +2973,58 @@ PuzzleTotem* PuzzleTotem::Create(const MapCoords& coords, const GAbodeInfo* info
 
 // BW1W120 0093a940
 static const char TheseusMaze1[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
-	"........",
-	"\xAF\xAF\xAF\xAF\xAF\xAF\xAC.",
-	"|\xAF\xAF\xAF\xAF\xAF|.",
-	"..\xAF\xAF\xAF\xAC|.",
-	".\xAF\xAF|.||.",
-	"||..|||.",
-	"||..\xAF\xAF|.",
-	".\xAF\xAF\xAF\xAF\xAF\xAF.",
+	"........", //
+	"¯¯¯¯¯¯¬.", //
+	"|¯¯¯¯¯|.", //
+	"..¯¯¯¬|.", //
+	".¯¯|.||.", //
+	"||..|||.", //
+	"||..¯¯|.", //
+	".¯¯¯¯¯¯.", //
 };
 // BW1W120 0093a994
 static const char TheseusMaze2[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
-	"\xAF\xAF\xAF\xAF\xAF\xAF.\xAC",
-	"|\xAF\xAF\xAF\xAF|.|",
-	".\xAF..|\xAF.|",
-	"...|...|",
-	".||....|",
-	"|\xAC\xAF....|",
-	"|......|",
-	".\xAF\xAF....|",
+	"¯¯¯¯¯¯.¬", //
+	"|¯¯¯¯|.|", //
+	".¯..|¯.|", //
+	"...|...|", //
+	".||....|", //
+	"|¬¯....|", //
+	"|......|", //
+	".¯¯....|", //
 };
 // BW1W120 0093a9e8
 static const char TiltMaze1[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
-	"........",          "\xAF\xAF\xAF\xAF\xAC\xAF\xAC.",
-	"|\xAF\xAC...\xAC.", "..\xAF.\xAC.|.",
-	"\xAF.\xAF..\xAC|.", "\xAF.|\xAF.\xAC|.",
-	"....\xAF.|.",       ".\xAC.|..\xAC.",
+	"........", //
+	"¯¯¯¯¬¯¬.", //
+	"|¯¬...¬.", //
+	"..¯.¬.|.", //
+	"¯.¯..¬|.", //
+	"¯.|¯.¬|.", //
+	"....¯.|.", //
+	".¬.|..¬.", //
 };
 // BW1W120 0093aa3c
 static const char TiltMaze2[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
-	"\xAF\xAF\xAF\xAC\xAF\xAF\xAC\xAC",
-	"..|.|..\xAC",
-	"|.|....|",
-	"\xAF...\xAF|\xAF|",
-	"\xAC.....\xAF|",
-	"...\xAC.\xAF.|",
-	".\xAF.||..|",
-	"..|..|\xAF|",
+	"¯¯¯¬¯¯¬¬", //
+	"..|.|..¬", //
+	"|.|....|", //
+	"¯...¯|¯|", //
+	"¬.....¯|", //
+	"...¬.¯.|", //
+	".¯.||..|", //
+	"..|..|¯|", //
 };
 // BW1W120 0093aa90
 static const char ChessMaze[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
-	"\xAF\xAF\xAF\xAF\xAF\xAF\xAF\xAF",
-	"\xAF......|",
-	"\xAF......|",
-	"|......|",
-	"|......|",
-	"|......|",
-	".......|",
-	"........",
+	"¯¯¯¯¯¯¯¯", //
+	"¯......|", //
+	"¯......|", //
+	"|......|", //
+	"|......|", //
+	"|......|", //
+	".......|", //
+	"........", //
 };
 
 const char (*PuzzleGame::GetMaze()) [PUZZLE_FENCE_GRID_SIZE] {
