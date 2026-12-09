@@ -4,6 +4,15 @@
 
 #define PHYSICS_CONSTANTS_PATH "data\\physicsconstants.txt"
 
+#define PHYSICS_DENSITY_MIN     0.05f
+#define PHYSICS_DENSITY_MAX     3.0f
+#define PHYSICS_SPRING_K_MAX    240.0f
+#define PHYSICS_DAMP_K_MAX      10.0f
+#define PHYSICS_FRICTION_K_MAX  3.0f
+#define PHYSICS_ROT_DAMP_MIN    0.2f
+#define PHYSICS_ROT_DAMP_MAX    1.0f
+#define PHYSICS_WIND_RESIST_MAX 4.0f
+
 PhysicsData EditorPhysics::PhysicsConstants[NUM_PHYSICS_CONSTANTS_TYPES];
 
 static inline float ClampPhysicsConstant(float value, float minimum, float maximum)
@@ -38,12 +47,12 @@ void EditorPhysics::Load()
 		{
 			fscanf(file, "%f %f %f %f %f %f", &data.Density, &data.SpringK, &data.DampK, &data.FrictionK, &data.RotDamp,
 			       &data.WindResist);
-			data.Density = ClampPhysicsConstant(data.Density, 0.05f, 3.0f);
-			data.SpringK = ClampPhysicsConstant(data.SpringK, 0.0f, 240.0f);
-			data.DampK = ClampPhysicsConstant(data.DampK, 0.0f, 10.0f);
-			data.FrictionK = ClampPhysicsConstant(data.FrictionK, 0.0f, 3.0f);
-			data.RotDamp = ClampPhysicsConstant(data.RotDamp, 0.2f, 1.0f);
-			data.WindResist = ClampPhysicsConstant(data.WindResist, 0.0f, 4.0f);
+			data.Density = ClampPhysicsConstant(data.Density, PHYSICS_DENSITY_MIN, PHYSICS_DENSITY_MAX);
+			data.SpringK = ClampPhysicsConstant(data.SpringK, 0.0f, PHYSICS_SPRING_K_MAX);
+			data.DampK = ClampPhysicsConstant(data.DampK, 0.0f, PHYSICS_DAMP_K_MAX);
+			data.FrictionK = ClampPhysicsConstant(data.FrictionK, 0.0f, PHYSICS_FRICTION_K_MAX);
+			data.RotDamp = ClampPhysicsConstant(data.RotDamp, PHYSICS_ROT_DAMP_MIN, PHYSICS_ROT_DAMP_MAX);
+			data.WindResist = ClampPhysicsConstant(data.WindResist, 0.0f, PHYSICS_WIND_RESIST_MAX);
 		}
 		else
 		{
