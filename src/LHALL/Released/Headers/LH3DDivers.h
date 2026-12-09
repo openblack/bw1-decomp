@@ -1,11 +1,12 @@
-#ifndef BW1_DECOMP_FISH_INCLUDED_H
-#define BW1_DECOMP_FISH_INCLUDED_H
+#ifndef BW1_DECOMP_LHALL_LH3D_DIVERS_INCLUDED_H
+#define BW1_DECOMP_LHALL_LH3D_DIVERS_INCLUDED_H
 
 #include <assert.h> /* For static_assert */
 
 #include <re_common.h> /* For bool32_t */
 
 #include <Lionhead/LH3DLib/development/LHPoint.h> /* For struct LHPoint */
+#include <Lionhead/LHLib/ver5.0/LHWin.h>          /* For NEW */
 
 // Forward Declares
 
@@ -15,6 +16,8 @@ struct LH3DSprite;
 
 #define FISH_RUSH_MAX_FISH     15
 #define FISH_RUSH_NET_SEGMENTS 7
+#define FISH_RUSH_RADIUS       7.0f
+#define FISH_RUSH_DENSITY      1.0f
 
 class Fish
 {
@@ -93,6 +96,9 @@ public:
 		long     Time;      /* 0x24 */
 		PaulNet* Net;       /* 0x28 */
 
+		// BW1W120 inlined BW1M119 inlined
+		Challenge(LHPoint* pos, float radius, long target, long duration);
+
 		// Inliner IL size: 44
 		// BW1W120 inlined BW1M119 inlined
 		~Challenge() { delete Net; }
@@ -122,6 +128,9 @@ public:
 	Challenge* Goal;                       /* 0x5c */
 	FishRush*  Next;                       /* 0x60 */
 	float      Density;                    /* 0x64 */
+
+	// BW1W120 inlined BW1M119 inlined
+	FishRush(LHPoint* center, Challenge* goal);
 
 	// Inliner IL size: 165
 	// BW1W120 inlined BW1M119 inlined
@@ -165,4 +174,33 @@ public:
 };
 static_assert(sizeof(FishRush) == 0x68, "Data type is of wrong size");
 
-#endif /* BW1_DECOMP_FISH_INCLUDED_H */
+inline FishRush::Challenge::Challenge(LHPoint* pos, float radius, long target, long duration)
+{
+	Pos = *pos;
+	Radius = radius;
+	Target = target;
+	Duration = duration;
+	Done = false;
+	Count = 0;
+	Time = 0;
+	LastFrame = -1;
+	Net = NEW(700) PaulNet(pos, radius);
+}
+
+inline FishRush::FishRush(LHPoint* center, Challenge* goal)
+{
+	Goal = goal;
+	Next = g_first;
+	g_first = this;
+	Radius = FISH_RUSH_RADIUS;
+	TargetTime = 0.0f;
+	Center.Set(center);
+	Target.Set(center);
+	for (int i = 0; i < FISH_RUSH_MAX_FISH; i++)
+	{
+		Fishes[i] = NEW(760) Fish(&Center);
+	}
+	Density = FISH_RUSH_DENSITY;
+}
+
+#endif /* BW1_DECOMP_LHALL_LH3D_DIVERS_INCLUDED_H */

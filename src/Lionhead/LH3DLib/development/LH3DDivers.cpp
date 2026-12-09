@@ -6,10 +6,11 @@
 #include <string.h> /* For memcpy, memset */
 #include <time.h>   /* For localtime, time */
 
-#include <Lionhead/LHFile/ver3.0/LHOSFile.h> /* For LHFileLength, LHLoadData */
-#include <Lionhead/LHLib/ver5.0/LHCollide.h> /* For class NewCollide */
-#include <Lionhead/LHLib/ver5.0/LHScreen.h>  /* For struct LHScreen */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>  /* For struct LHSys */
+#include <LHALL/Released/Headers/LH3DDivers.h> /* For class Fish, class FishRush */
+#include <Lionhead/LHFile/ver3.0/LHOSFile.h>   /* For LHFileLength, LHLoadData */
+#include <Lionhead/LHLib/ver5.0/LHCollide.h>   /* For class NewCollide */
+#include <Lionhead/LHLib/ver5.0/LHScreen.h>    /* For struct LHScreen */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>    /* For struct LHSys */
 #include <Lionhead/LHLog/ver4.0/LHRegistry.h>
 
 #include "Bitmap16B.h"          /* For struct Bitmap16B */
@@ -21,7 +22,6 @@
 #include "GlowVillager.h"       /* For class GlowVillager */
 #include "ExtraBone.h"          /* For struct ExtraBone */
 #include "FallingRoot.h"        /* For class FallingRoot */
-#include "Fish.h"               /* For class Fish, class FishRush */
 #include "Water.h"              /* For class GWater */
 #include "LH3DAnim.h"           /* For struct LH3DAnim */
 #include "LH3DArena.h"          /* For class LH3DArena */

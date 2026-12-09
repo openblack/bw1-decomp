@@ -9,7 +9,7 @@
 #include <stdlib.h>  /* For abs */
 #include <windows.h> /* For max */
 
-#include <Lionhead/LH3DLib/development/Fish.h> /* For FishRush */
+#include <LH3DDivers.h> /* For FishRush */
 #include <Lionhead/LH3DLib/development/LH3DMath.h>
 #include <Lionhead/LH3DLib/development/LH3DMesh.h> /* For struct LH3DMesh */
 #include <Lionhead/LH3DLib/development/LH3DTech.h>

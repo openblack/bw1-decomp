@@ -2824,6 +2824,10 @@ def add_original_source_paths(libs):
                 *obj.options["extra_cflags"],
                 *(f"/D{name}={c_string_literal(value)}" for name, value in defines.items()),
             ]
+    # The released headers the game included: code inlined from them names the game's copy.
+    checkout_dirs.setdefault(Path(released_headers_directory), set()).add(
+        ORIGINAL_SOURCE_DIRECTORIES["Black"].headers[config.version]
+    )
     for checkout, originals in checkout_dirs.items():
         if len(originals) != 1:
             sys.exit(f"{checkout}: several original directories {sorted(originals)}")
