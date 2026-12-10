@@ -29,7 +29,7 @@ struct HelpDudeControl
 	bool32_t  Visible[HELPDUDE_LAST];
 	uint8_t   field_0x14[0x60];
 	bool32_t  Talking[HELPDUDE_LAST];
-	uint8_t   field_0x7c[0x8];
+	bool32_t  InterruptCough[HELPDUDE_LAST];
 	bool32_t  Updated;
 
 	// BW1W120 inlined BW1M119 inlined
