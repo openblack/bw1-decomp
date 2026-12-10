@@ -1123,7 +1123,7 @@ Black/Feature.cpp:
 	.rdata      start:0x008D8C0C end:0x008D9AD4
 	.rdata$r    start:0x009AC018 end:0x009AC178
 	.CRT$XCU    start:0x009C6830 end:0x009C683C align:4
-	.data       start:0x00BE9C94 end:0x00BE9D7C
+	.data       start:0x00BE9C94 end:0x00BE9D21
 	.bss        start:0x00CC9740 end:0x00CCF050
 
 Black/Field.cpp:
@@ -1131,7 +1131,7 @@ Black/Field.cpp:
 	.rdata      start:0x008D9AD4 end:0x008DA4B0
 	.rdata$r    start:0x009AC178 end:0x009AC28C
 	.CRT$XCU    start:0x009C683C end:0x009C6860 align:4
-	.data       start:0x00BE9D7C end:0x00BE9DA4
+	.data       start:0x00BE9D28 end:0x00BE9DA4
 	.bss        start:0x00CCF050 end:0x00CCFC58
 
 Black/FireFly.cpp:
@@ -1220,8 +1220,8 @@ Black/Furniture.cpp:
 	.rdata      start:0x008DED60 end:0x008DF608
 	.rdata$r    start:0x009ACF60 end:0x009AD00C
 	.CRT$XCU    start:0x009C6908 end:0x009C6918 align:4
-	.data       start:0x00BEA908 end:0x00BEA970
-	.bss        start:0x00CD1684 end:0x00CD3614
+	.data       start:0x00BEA908 end:0x00BEA96B
+	.bss        start:0x00CD1688 end:0x00CD3614
 
 Black/Game.cpp:
 	.text       start:0x0054A4D0 end:0x00557190

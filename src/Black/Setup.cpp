@@ -1076,7 +1076,7 @@ LH_RETURN __cdecl GSetup::FeatureMapCommandProcess(long command, LHScriptPramX<c
 		}
 		return LH_OK;
 	case SCRIPT_FEATURE_COMMANDS_CREATE_FLOWERS:
-		LastDebugObject = Flowers::Create(GetScriptPos(params->text[0]), &GFlowersInfo::GetInfo()[params->number[1]],
+		LastDebugObject = Flowers::Create(GetScriptPos(params->text[0]), &GFlowersInfo::Infos[params->number[1]],
 		                                  params->flt[2], params->flt[3]);
 		LastObject = LastDebugObject;
 		return LH_OK;

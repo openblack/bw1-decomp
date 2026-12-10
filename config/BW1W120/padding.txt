@@ -428,6 +428,9 @@
 0x00512C8A call_indirect 0x008A90A8  # DialogBoxKeyBinding: __imp___OpenFile_CImmProject__QAEHPBDPAVCImmDevice___Z@4
 0x005136AA call_indirect 0x008A903C  # DialogBoxMain: __imp__DirectXSetupGetVersion
 0x00515B7B call_rel32 0x00401879  # DialogBoxSaveMessage
+0x0052754B call_rel32 0x00401879  # Feature
+0x0052781B call_rel32 0x00401879  # Feature
+0x0052786B call_rel32 0x00401879  # Feature
 0x0052DB8B call_rel32 0x00401879  # Fixed
 0x0052E3FA call_indirect 0x008A901C  # Fixed: __imp__TrackMouseEvent@4
 0x0052EE0A call_indirect 0x008A97AC  # Fixed: __imp__ShellExecuteA@4
@@ -439,6 +442,7 @@
 0x00546CFB call_rel32 0x00401879  # FrontEndSetupGame
 0x0054885A call_indirect 0x008A98DC  # FrontEndSetupGame
 0x00549B2B call_rel32 0x00401879  # FrontEndSetupMultiplayer
+0x0054A2DB call_rel32 0x00401879  # Furniture
 0x005649EB call_rel32 0x004017F9  # GameStats
 0x00564ADA call_indirect 0x008A90A0  # GameStats: __imp_?GetCurrentPosition@CImmMouse@@UAEHAAJ0@Z
 0x00564EDB call_rel32 0x004017F9  # GameStats

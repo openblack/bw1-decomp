@@ -507,7 +507,7 @@ GameThingWithPos* GScript::CreateScriptThing(const LHPoint& pos, SCRIPT_OBJECT_T
 		                       CANNON_SCRIPT_SCALE);
 		break;
 	case SCRIPT_OBJECT_TYPE_FLOWERS:
-		thing = Flowers::Create(coords, &GFlowersInfo::GetInfo()[subtype], y_angle, scale);
+		thing = Flowers::Create(coords, &GFlowersInfo::Infos[subtype], y_angle, scale);
 		break;
 #endif
 	default:

@@ -111,6 +111,7 @@ extern CImmMouse* ImmersionMouse;
 #include "Temple.h"
 #include "SetupGameData.h"
 #include "PlayerProfile.h" /* For PlayerProfile */
+#include "TimerConstants.h"
 
 NewProfileBox*             NewProfileBox::Instance;
 LoadingBox*                LoadingBox::Instance;

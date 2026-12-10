@@ -1055,7 +1055,7 @@ Black/Feature.cpp:
 	.rdata      start:0x00817360 end:0x00818228
 	.rdata$r    start:0x008DFB98 end:0x008DFCF4
 	.CRT$XCU    start:0x008F6548 end:0x008F6550 align:4
-	.data       start:0x00B16ED0 end:0x00B16FBC
+	.data       start:0x00B16ED0 end:0x00B16F61
 	.bss        start:0x00BEAAA0 end:0x00BF03B0
 
 Black/Field.cpp:
@@ -1063,7 +1063,7 @@ Black/Field.cpp:
 	.rdata      start:0x00818228 end:0x008182CC
 	.rdata$r    start:0x008DFCF8 end:0x008DFDA4
 	.CRT$XCU    start:0x008F6550 end:0x008F6570 align:4
-	.data       start:0x00B16FBC end:0x00B16FE0
+	.data       start:0x00B16F68 end:0x00B16FE0
 	.bss        start:0x00BF03B0 end:0x00BF0FB8
 
 Black/FireFly.cpp:

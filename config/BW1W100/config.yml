@@ -568,6 +568,21 @@ add_relocations:
   - source: 0x004EE033
     type: x86_rel32
     target: '?MoveFromObjectToObject@FireEffect@@SAXPAVObject@@0@Z'
+# GFeatureInfo::Infos' destructor loop and Feature::GetInfoFromText end at the end of the array, the end of the unit's
+# .bss, not at the next unit's data. GFlowersInfo::Infos' destructor loop starts from its end, not at the guard of
+# GFeatureInfo::Infos.
+  - source: 0x004FE177
+    type: x86_abs32
+    target: '?Infos@GFeatureInfo@@2PAV1@A'
+    addend: 0x56B0
+  - source: 0x004FE52C
+    type: x86_abs32
+    target: '?Infos@GFeatureInfo@@2PAV1@A'
+    addend: 0x56B0
+  - source: 0x004FE697
+    type: x86_abs32
+    target: '?Infos@GFlowersInfo@@2PAV1@A'
+    addend: 0x250
 # MOV ESI is the end of GSingleMapFixedInfo::Infos for its destructor loop, not the next unit's data.
   - source: 0x00504097
     type: x86_abs32
