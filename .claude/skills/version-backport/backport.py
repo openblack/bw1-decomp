@@ -85,6 +85,30 @@ Subcommands
                                target's splits.txt (not just newly-applied
                                ones) — the sweep worth re-running any time
                                either side gains more splits or names.
+  names [VERSION...] [--only unit1,unit2] [--apply] [--summary]
+                               Cross-version naming: every version is both a
+                               source and a target. Per unit and section, the
+                               symbols of each pair of versions are aligned
+                               (shared real names anchor; otherwise same size
+                               and the same bytes with relocated fields masked,
+                               a signature unique on both sides). A placeholder
+                               takes the name every pairing version agrees on.
+                               Lists by default; --apply writes symbols.txt.
+  signatures [VERSION...] [--only unit1,unit2] [--apply] [--summary]
+                               BW1W120's decoration for a function another
+                               version still names with an older signature
+                               (same Scope::Function, once per unit on both
+                               sides), unless that version's own sources or
+                               compiled objects use the old one. Needs
+                               llvm-undname and capstone.
+  audit [VERSION...] [--only unit1,unit2] [--apply] [--summary]
+                               Real .text names on the wrong function: code
+                               unlike what the other versions agree on under
+                               the name (instruction mnemonics, capstone), or a
+                               function name left as a label inside another
+                               function. Where one function of the same unit
+                               matches, --apply moves the name there. Run
+                               `names` afterwards: the moves free placeholders.
 """
 
 import argparse
@@ -110,7 +134,8 @@ PRIMARY_SECTIONS = {".text", ".rdata", ".rdata$r", ".data", ".data1"}
 # <hex>, but no real C++ name has been assigned yet" — also not a real,
 # backportable name, but for a different reason (known correspondence,
 # pending naming, rather than an unresolved stub).
-PLACEHOLDER_RE = re.compile(r"^(fn|sub|lbl|data|func)_[0-9A-Fa-f]+$|^_pef_[0-9A-Fa-f]+$")
+# <Class>_vfunc<n>: a vtable slot's number standing in for the function's name.
+PLACEHOLDER_RE = re.compile(r"^(fn|sub|lbl|data|func)_[0-9A-Fa-f]+$|^_pef_[0-9A-Fa-f]+$|^[?$\w]+_vfunc\d+$")
 
 SYM_LINE_RE = re.compile(
     r"^(?P<name>\S+)\s*=\s*\.(?P<sec>[\w$]+):0x(?P<addr>[0-9A-Fa-f]+);"
@@ -412,22 +437,29 @@ def align_and_rename(src_syms, tgt_syms, src_by_name=None, tgt_by_name=None):
 def write_symbol_renames(target_version, renamed):
     """Apply a list of {"from","to",...} renames to a target's symbols.txt,
     skipping any whose target name already exists elsewhere (would create a
-    duplicate symbol name) and any duplicate 'from' entries."""
+    duplicate symbol name) and any duplicate 'from' entries. A rename marked
+    "dup_ok" (a file static whose other copies are in other units, see
+    run_names) may repeat a name; one with a "scope" gets that scope when its
+    line has none."""
     if not renamed:
         return []
     _, tgt_by_name, _ = load_symbols(target_version)
     seen_from = set()
     seen_to = set()
     rename_map = {}
+    scopes = {}
     applied = []
     for r in renamed:
-        if r["from"] in seen_from or r["to"] in seen_to:
+        dup_ok = r.get("dup_ok", False)
+        if r["from"] in seen_from or (r["to"] in seen_to and not dup_ok):
             continue
-        if r["to"] in tgt_by_name:
+        if r["to"] in tgt_by_name and not dup_ok:
             continue
         seen_from.add(r["from"])
         seen_to.add(r["to"])
         rename_map[r["from"]] = r["to"]
+        if r.get("scope"):
+            scopes[r["from"]] = r["scope"]
         applied.append(r)
     if not rename_map:
         return []
@@ -436,7 +468,10 @@ def write_symbol_renames(target_version, renamed):
     for line in lines:
         m = SYM_LINE_RE.match(line.strip())
         if m and m.group("name") in rename_map:
-            line = line.replace(m.group("name"), rename_map[m.group("name")], 1)
+            old = m.group("name")
+            line = line.replace(old, rename_map[old], 1)
+            if old in scopes and m.group("attrs") and "scope:" not in m.group("attrs"):
+                line = re.sub(r"(size:0x[0-9A-Fa-f]+)", rf"\1 scope:{scopes[old]}", line, count=1)
         out_lines.append(line)
     symbols_path(target_version).write_text("\n".join(out_lines) + "\n")
     return applied
@@ -477,6 +512,601 @@ def run_rename(target_version, only=None):
 
     applied = write_symbol_renames(target_version, all_renames)
     return {"proposed": len(all_renames), "applied": len(applied), "renamed": applied, "per_file": per_file}
+
+
+# --------------------------------------------------------------------------- #
+# names: cross-version, byte-verified                                         #
+# --------------------------------------------------------------------------- #
+ALL_VERSIONS = ["BW1W100", "BW1W110", "BW1W120", "BW1W130", "BW1WCI"]
+
+# Names that belong to one binary: initializer labels named by address
+# (_$E_<addr>, _$S_<addr>), cl's numbered labels (_$E12, ?$S3@, $L, $T), dtk's
+# label<n> and anything else carrying an 8-digit address.
+VERSION_BOUND_RE = re.compile(r"_\$[ES]_|_\$[ES]\d|\?\$S\d|^\$[LT]\d|^label\d|[0-9A-Fa-f]{8}")
+
+# splits.txt sub-sections -> the symbols.txt section their symbols carry
+SYMBOL_SECTION = {".text$x": ".text", ".rdata$r": ".rdata", ".xdata$x": ".rdata", ".bss": ".data"}
+NAMED_SECTIONS = (".text", ".rdata", ".rdata$r", ".data", ".data1", ".bss")
+MAX_ALIGN_CELLS = 400000
+
+
+class Image:
+    """The version's original executable mapped by VA (Creature Isle's file aligns its sections to
+    0x200, so file offsets are not RVAs there)."""
+
+    def __init__(self, version):
+        import struct
+
+        self.struct = struct
+        exe = next((ROOT / "orig" / version).glob("*-decrypted.exe")).read_bytes()
+        pe = struct.unpack_from("<I", exe, 0x3C)[0]
+        count = struct.unpack_from("<H", exe, pe + 6)[0]
+        table = pe + 24 + struct.unpack_from("<H", exe, pe + 20)[0]
+        self.base = struct.unpack_from("<I", exe, pe + 24 + 28)[0]
+        rows = [struct.unpack_from("<IIII", exe, table + i * 40 + 8) for i in range(count)]
+        image = bytearray(max(rva + max(vsize, size) for vsize, rva, size, _ in rows))
+        for _, rva, size, raw in rows:
+            image[rva:rva + size] = exe[raw:raw + size]
+        self.image = bytes(image)
+        self.cache = {}
+
+    def masked(self, addr, size):
+        """(bytes, mask): mask is 1 over the fields relocations or the image layout move between
+        versions: dwords that point into the image, and the rel32 of call/jmp/jcc."""
+        key = (addr, size)
+        if key not in self.cache:
+            off = addr - self.base
+            b = self.image[off:off + size]
+            m = bytearray(len(b))
+            lo, hi = self.base, self.base + len(self.image)
+            for i in range(len(b) - 3):
+                w = self.struct.unpack_from("<I", b, i)[0]
+                rel = (i >= 1 and b[i - 1] in (0xE8, 0xE9)) or (i >= 2 and b[i - 2] == 0x0F and 0x80 <= b[i - 1] <= 0x8F)
+                if lo <= w < hi or rel:
+                    m[i:i + 4] = b"\1\1\1\1"
+            self.cache[key] = (b, bytes(m))
+        return self.cache[key]
+
+    def signature(self, sym, bss):
+        if bss:
+            return ("bss", sym["size"])
+        b, m = self.masked(sym["addr"], sym["size"])
+        return bytes(0 if m[i] else b[i] for i in range(len(b)))
+
+    def same(self, x, other, y, bss):
+        if x["size"] != y["size"] or not x["size"]:
+            return False
+        if bss:
+            return True
+        bx, mx = self.masked(x["addr"], x["size"])
+        by, my = other.masked(y["addr"], y["size"])
+        return len(bx) == len(by) == x["size"] and all(mx[i] or my[i] or bx[i] == by[i] for i in range(len(bx)))
+
+
+def unit_ranges(version):
+    """{(unit, splits section): [(start, end), ...]}, every range (a unit may list a section
+    twice)."""
+    out = {}
+    cur = None
+    for raw in splits_path(version).read_text().splitlines():
+        if raw and not raw[0].isspace():
+            m = UNIT_HEADER_RE.match(raw)
+            cur = m.group(1) if m and raw != "Sections:" else None
+            continue
+        m = SEC_LINE_RE.match(raw)
+        if cur and m:
+            out.setdefault((cur, m.group(1)), []).append((int(m.group(2), 16), int(m.group(3), 16)))
+    return out
+
+
+def range_symbols(vd, sec, ranges):
+    """Sized, non-label symbols of a unit's section, in address order."""
+    lst = vd.by_sec.get(SYMBOL_SECTION.get(sec, sec), [])
+    addrs = [x["addr"] for x in lst]
+    out = []
+    for s, e in sorted(ranges):
+        i = bisect.bisect_left(addrs, s)
+        while i < len(lst) and lst[i]["addr"] < e:
+            if lst[i]["size"] and "type:label" not in lst[i]["attrs"]:
+                out.append(lst[i])
+            i += 1
+    return out
+
+
+def align_verified(a_img, xs, b_img, ys, bss):
+    """Pairs (i, j) of a longest common subsequence where two symbols correspond: the same real
+    name (anchors, weighted double), or the same size and bytes with relocated fields masked. A
+    byte match only counts when its signature is unique on both sides: identical bodies under
+    different names (template instantiations, empty destructors) would otherwise pair by position."""
+    n, m = len(xs), len(ys)
+    if not n or not m or n * m > MAX_ALIGN_CELLS:
+        return []
+    sx = {}
+    sy = {}
+    for x in xs:
+        k = a_img.signature(x, bss)
+        sx[k] = sx.get(k, 0) + 1
+    for y in ys:
+        k = b_img.signature(y, bss)
+        sy[k] = sy.get(k, 0) + 1
+    memo = {}
+
+    def score(i, j):
+        if (i, j) not in memo:
+            x, y = xs[i], ys[j]
+            if not is_placeholder(x["name"]) and x["name"] == y["name"]:
+                memo[(i, j)] = 2
+            elif (a_img.same(x, b_img, y, bss) and sx[a_img.signature(x, bss)] == 1
+                  and sy[b_img.signature(y, bss)] == 1):
+                memo[(i, j)] = 1
+            else:
+                memo[(i, j)] = 0
+        return memo[(i, j)]
+
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n - 1, -1, -1):
+        for j in range(m - 1, -1, -1):
+            best = max(dp[i + 1][j], dp[i][j + 1])
+            s = score(i, j)
+            if s:
+                best = max(best, dp[i + 1][j + 1] + s)
+            dp[i][j] = best
+    pairs, i, j = [], 0, 0
+    while i < n and j < m:
+        s = score(i, j)
+        if s and dp[i][j] == dp[i + 1][j + 1] + s:
+            pairs.append((i, j))
+            i, j = i + 1, j + 1
+        elif dp[i + 1][j] >= dp[i][j + 1]:
+            i += 1
+        else:
+            j += 1
+    return pairs
+
+
+def run_names(targets, apply=False, only=None):
+    """Name each target placeholder after the symbol every other version that pairs with it
+    (align_verified, per unit and section) calls it. Only names all the pairing versions agree
+    on, that are not bound to one binary (VERSION_BOUND_RE), and that the target does not hold
+    already, except a file static (scope:local) whose other copies sit in other units."""
+    data = {v: VersionData(v) for v in ALL_VERSIONS}
+    ranges = {v: unit_ranges(v) for v in ALL_VERSIONS}
+    images = {}
+
+    def image(v):
+        if v not in images:
+            images[v] = Image(v)
+        return images[v]
+
+    out = {}
+    for tv in targets:
+        tgt = data[tv]
+        names = {}
+        for e in tgt.entries:
+            names.setdefault(e["name"], []).append(e)
+        proposals = {}  # addr -> {"from", "file", "cands": {name: [versions]}, "local": bool}
+        for (unit, sec), trs in ranges[tv].items():
+            if sec not in NAMED_SECTIONS or (only and unit not in only):
+                continue
+            xs = range_symbols(tgt, sec, trs)
+            if not any(is_placeholder(x["name"]) for x in xs):
+                continue
+            for sv in ALL_VERSIONS:
+                srs = ranges[sv].get((unit, sec))
+                if sv == tv or not srs:
+                    continue
+                ys = range_symbols(data[sv], sec, srs)
+                for i, j in align_verified(image(tv), xs, image(sv), ys, sec == ".bss"):
+                    x, y = xs[i], ys[j]
+                    if not is_placeholder(x["name"]) or is_placeholder(y["name"]) or VERSION_BOUND_RE.search(y["name"]):
+                        continue
+                    p = proposals.setdefault(x["addr"], {"from": x["name"], "file": unit, "cands": {}, "scope": None})
+                    p["cands"].setdefault(y["name"], []).append(sv)
+                    scope = re.search(r"\bscope:(\w+)", y["attrs"])
+                    p["scope"] = p["scope"] or (scope.group(1) if scope else None)
+        unit_of = {}
+        for (unit, _), rs in ranges[tv].items():
+            for s, e in rs:
+                unit_of[(s, e)] = unit
+        spans = sorted(unit_of)
+
+        def owner(addr):
+            k = bisect.bisect_right(spans, (addr, float("inf"))) - 1
+            return unit_of[spans[k]] if k >= 0 and spans[k][0] <= addr < spans[k][1] else None
+
+        renames, conflicts, taken = [], [], []
+        for addr, p in sorted(proposals.items()):
+            if len(p["cands"]) > 1:
+                # versions that name the same body differently mostly differ in a signature the
+                # older configs still carry (`LH3DObject__ObjectType`, a missing virtual):
+                # 1.20's names are the ones checked against compiled code, so its candidate
+                # wins; without 1.20 a strict majority does
+                ranked = sorted(p["cands"].items(), key=lambda kv: (SRC_VERSION in kv[1], len(kv[1])), reverse=True)
+                top, nxt = ranked[0], ranked[1]
+                if SRC_VERSION not in top[1] and len(top[1]) == len(nxt[1]):
+                    conflicts.append({"addr": f"{addr:08X}", "from": p["from"], "file": p["file"], "candidates": p["cands"]})
+                    continue
+                p["cands"] = {top[0]: top[1]}
+            (name, srcs), = p["cands"].items()
+            r = {"from": p["from"], "to": name, "addr": f"{addr:08X}", "file": p["file"], "sources": srcs,
+                 "scope": p["scope"]}
+            if name in names:
+                # dtk keeps a repeated name on the lowest address and renames the others unless
+                # every copy is a file static: one global copy (1.00's ?DrawCircle) and the
+                # new local one would take its name from it
+                if p["scope"] == "local" and all(owner(e["addr"]) != p["file"] and "scope:local" in e["attrs"]
+                                                 for e in names[name]):
+                    r["dup_ok"] = True
+                else:
+                    taken.append(r)
+                    continue
+            renames.append(r)
+        applied = write_symbol_renames(tv, renames) if apply else renames
+        out[tv] = {"proposed": len(renames), "applied": len(applied) if apply else 0, "conflicts": conflicts,
+                   "name_taken": taken, "renames": applied}
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# audit: names on the wrong function                                          #
+# --------------------------------------------------------------------------- #
+AUDIT_AGREE = 0.9  # the other versions' bodies of a name are at least this alike, pairwise
+AUDIT_UNLIKE = 0.5  # a body below this against every other version's is on the wrong function
+AUDIT_MAX_BYTES = 0x4000
+
+
+def mnemonics(img, md, addr, size, cache):
+    """The instruction mnemonics of a function, trailing padding left out. Operands differ
+    between versions for good reasons (struct offsets, enum values, addresses); the shape of
+    the code does not, unless the name sits on another function."""
+    key = (addr, size)
+    if key not in cache:
+        off = addr - img.base
+        code = img.image[off:off + min(size, AUDIT_MAX_BYTES)].rstrip(b"\x90\xcc")
+        cache[key] = tuple(i.mnemonic for i in md.disasm(code, addr))
+    return cache[key]
+
+
+def stack_cleanups(img, md, addr, size):
+    """The immediates of the function's `ret n`: what a __thiscall or __stdcall callee pops, the
+    size of its arguments."""
+    off = addr - img.base
+    code = img.image[off:off + min(size, AUDIT_MAX_BYTES)]
+    return {i.op_str for i in md.disasm(code, addr) if i.mnemonic == "ret" and i.op_str}
+
+
+def version_declared(version):
+    """Addresses the sources declare for one version on its own (`// BW1WCI <address>`): a
+    signature Creature Isle changed is declared there, not BW1W120's."""
+    import subprocess
+
+    tag = {"BW1WCI": "BW1WCI"}.get(version)
+    if tag is None:
+        return set()
+    found = subprocess.run(["grep", "-rhoE", rf"// {tag} [0-9a-fA-F]{{8}}", str(ROOT / "src"), str(ROOT / "include")],
+                           capture_output=True, text=True).stdout.split()
+    return {int(w, 16) for w in found if len(w) == 8 and w != tag}
+
+
+def likeness(a, b):
+    import difflib
+
+    if not a or not b:
+        return 0.0
+    return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
+
+
+def run_audit(targets, apply=False, only=None):
+    """Find real .text names that sit on the wrong function: a name whose code shares little
+    with the code the other versions agree on under it (AUDIT_UNLIKE, AUDIT_AGREE), and a
+    function name left as a label inside another function (the Creature Isle port's shifted
+    regions). Within the same unit, the one function whose code matches the other versions'
+    is where the name belongs; with --apply the name moves there when that function holds a
+    placeholder or a name that moves away itself, and the address it leaves becomes a
+    placeholder (a label is dropped)."""
+    try:
+        import capstone
+    except ImportError:
+        sys.exit("capstone is required: pip install capstone")
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    data = {v: VersionData(v) for v in ALL_VERSIONS}
+    ranges = {v: unit_ranges(v) for v in ALL_VERSIONS}
+    images = {v: Image(v) for v in ALL_VERSIONS}
+    caches = {v: {} for v in ALL_VERSIONS}
+
+    def seq(v, e):
+        return mnemonics(images[v], md, e["addr"], e["size"], caches[v])
+
+    funcs, labels, sized = {}, {}, {}
+    for v in ALL_VERSIONS:
+        by_name = {}
+        sized[v] = []
+        labels[v] = []
+        for e in data[v].by_sec.get(".text", []):
+            if "type:label" in e["attrs"]:
+                if e["name"].startswith("?") and not VERSION_BOUND_RE.search(e["name"]):
+                    labels[v].append(e)
+                continue
+            if not e["size"]:
+                continue
+            sized[v].append(e)
+            if is_placeholder(e["name"]) or "alias" in e["attrs"] or VERSION_BOUND_RE.search(e["name"]):
+                continue
+            by_name.setdefault(e["name"], []).append(e)
+        funcs[v] = {n: es[0] for n, es in by_name.items() if len(es) == 1}
+
+    def agreeing(name, versions):
+        seqs = [seq(w, funcs[w][name]) for w in versions]
+        pairs = [likeness(a, b) for i, a in enumerate(seqs) for b in seqs[i + 1:]]
+        return seqs if pairs and min(pairs) >= AUDIT_AGREE else None
+
+    def aligned16(name, versions):
+        # game code starts each function on 16 bytes; a "function" elsewhere is a fragment dtk
+        # cut after a jump table, which shares the tail of the real body
+        return all(funcs[w][name]["addr"] % 16 == 0 for w in versions)
+
+    holders = {}
+    for v in ALL_VERSIONS:
+        for n in funcs[v]:
+            holders.setdefault(n, []).append(v)
+    out = {}
+    for v in targets:
+        unit_of = {}
+        for (unit, sec), rs in ranges[v].items():
+            if sec == ".text":
+                for r in rs:
+                    unit_of[r] = unit
+        spans = sorted(unit_of)
+        starts = [e["addr"] for e in sized[v]]
+
+        def owner(addr):
+            k = bisect.bisect_right(spans, (addr, float("inf"))) - 1
+            return unit_of[spans[k]] if k >= 0 and spans[k][0] <= addr < spans[k][1] else None
+
+        suspects = []
+        for n, have in holders.items():
+            if v not in have or len(have) < 3:
+                continue
+            others = [w for w in have if w != v]
+            model = agreeing(n, others)
+            if model and max(likeness(seq(v, funcs[v][n]), m) for m in model) < AUDIT_UNLIKE:
+                suspects.append({"name": n, "addr": funcs[v][n]["addr"], "kind": "function", "model": model,
+                                 "aligned": aligned16(n, others)})
+        for lab in labels[v]:
+            k = bisect.bisect_right(starts, lab["addr"]) - 1
+            if k < 0 or not sized[v][k]["addr"] < lab["addr"] < sized[v][k]["addr"] + sized[v][k]["size"]:
+                continue
+            others = [w for w in ALL_VERSIONS if w != v and lab["name"] in funcs[w]]
+            model = agreeing(lab["name"], others) if len(others) >= 2 else None
+            if model and lab["name"] not in funcs[v]:
+                suspects.append({"name": lab["name"], "addr": lab["addr"], "kind": "label", "model": model,
+                                 "aligned": aligned16(lab["name"], others)})
+
+        moving = {s["addr"]: s for s in suspects if s["kind"] == "function"}
+        report, moves = [], []
+        for s in suspects:
+            unit = owner(s["addr"])
+            row = {"name": s["name"], "addr": f"{s['addr']:08X}", "kind": s["kind"], "file": unit}
+            if only and unit not in only:
+                continue
+            spots = [rs for (u, sec), rs in ranges[v].items() if u == unit and sec == ".text"]
+            cands = [e for rs in spots for e in sized[v]
+                     if any(a <= e["addr"] < b for a, b in rs) and e["addr"] != s["addr"]
+                     and (not s["aligned"] or e["addr"] % 16 == 0)]
+            def close(e):
+                mine = seq(v, e)
+                # a ratio cannot exceed 2 * shorter / (both lengths)
+                return any(2 * min(len(mine), len(m)) >= AUDIT_AGREE * (len(mine) + len(m))
+                           and likeness(mine, m) >= AUDIT_AGREE for m in s["model"])
+            hits = [e for e in cands if close(e)]
+            if len(hits) != 1:
+                row["status"] = "no home" if not hits else "ambiguous"
+                row["candidates"] = [f"{e['addr']:08X} {e['name'][:60]}" for e in hits[:5]]
+            else:
+                to = hits[0]
+                row["to"] = f"{to['addr']:08X}"
+                row["holder"] = to["name"]
+                if is_placeholder(to["name"]) or to["addr"] in moving:
+                    row["status"] = "move"
+                    moves.append((s, to))
+                else:
+                    row["status"] = "blocked"
+            report.append(row)
+        # two names for one function: leave both
+        dests = {}
+        for s, to in moves:
+            dests.setdefault(to["addr"], []).append(s)
+        moves = [(s, to) for s, to in moves if len(dests[to["addr"]]) == 1]
+        for row in report:
+            if row["status"] == "move" and len(dests[int(row["to"], 16)]) > 1:
+                row["status"] = "contested"
+        applied = write_audit_moves(v, moves) if apply else 0
+        out[v] = {"suspects": len(report),
+                  "moves": sum(r["status"] == "move" for r in report),
+                  "applied": applied, "rows": report}
+    return out
+
+
+CALLING_CONVENTIONS = (" __thiscall ", " __cdecl ", " __stdcall ", " __fastcall ")
+
+
+def qualified_names(mangled):
+    """{decorated name: Scope::Function} for the functions among them, from llvm-undname (the
+    signature, return type and access left out). Names it cannot demangle, and data, are
+    absent."""
+    import shutil
+    import subprocess
+
+    tool = shutil.which("llvm-undname")
+    if tool is None:
+        sys.exit("llvm-undname is required (LLVM's MSVC demangler, on PATH)")
+    names = sorted({n for n in mangled if n.startswith("?")})
+    text = subprocess.run([tool], input="\n".join(names) + "\n", capture_output=True, text=True).stdout
+    out = {}
+    lines = text.splitlines()
+    for i, line in enumerate(lines[:-1]):
+        if line not in names:
+            continue
+        demangled = lines[i + 1]
+        cc = next((c for c in CALLING_CONVENTIONS if c in demangled), None)
+        if cc is None or "(" not in demangled:
+            continue
+        rest = demangled.split(cc, 1)[1]
+        depth, cut, k = 0, None, 0
+        while k < len(rest):
+            ch = rest[k]
+            if ch == "<":
+                depth += 1
+            elif ch == ">":
+                depth -= 1
+            elif ch == "(" and depth == 0:
+                if rest[:k].endswith("operator") and rest[k:k + 2] == "()":
+                    k += 2  # the name of operator(), its arguments follow
+                    continue
+                cut = k
+                break
+            k += 1
+        if cut:
+            out[line] = rest[:cut].strip()
+    return out
+
+
+def run_signatures(targets, apply=False, only=None):
+    """Port BW1W120's decoration onto the same function in another version where that one still
+    carries an older signature (a type since renamed, a missing virtual or const): within one
+    unit, the function whose Scope::Function occurs once on each side, decorated differently,
+    and whose code is alike (AUDIT_UNLIKE, against a name that sits on the wrong function).
+    `names` only fills placeholders; a linked unit compiled from today's headers references
+    the new decoration, so the old one fails the link (Football #957)."""
+    try:
+        import capstone
+    except ImportError:
+        sys.exit("capstone is required: pip install capstone")
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    versions = [SRC_VERSION] + [v for v in targets if v != SRC_VERSION]
+    data = {v: VersionData(v) for v in versions}
+    ranges = {v: unit_ranges(v) for v in versions}
+    images = {v: Image(v) for v in versions}
+    caches = {v: {} for v in versions}
+    qual = qualified_names({e["name"] for v in versions for e in data[v].by_sec.get(".text", [])})
+
+    def unit_funcs(v, unit):
+        rs = ranges[v].get((unit, ".text"), [])
+        return [e for e in range_symbols(data[v], ".text", rs)
+                if e["name"] in qual and "alias" not in e["attrs"] and not VERSION_BOUND_RE.search(e["name"])]
+
+    out = {}
+    for tv in targets:
+        if tv == SRC_VERSION:
+            continue
+        held = {}
+        for e in data[tv].entries:
+            held.setdefault(e["name"], []).append(e)
+        declared = version_declared(tv)
+        compiled = {}
+
+        def compiled_names(unit):
+            """The names this version's own object of the unit defines: its sources, version
+            guards applied, declare the signature (1.00's CameraModeCtrInteract takes an
+            LH3DCreature where 1.20's takes a Creature). Empty when there is no object yet."""
+            if unit not in compiled:
+                compiled[unit] = set()
+                obj = ROOT / "build" / tv / "src" / Path(unit).with_suffix(".o")
+                if obj.is_file():
+                    coff = Coff.read(obj)
+                    compiled[unit] = {sym.name for sym in coff.symbols.values() if sym.section > 0}
+            return compiled[unit]
+
+        # what this version's compiled objects call: a unit built from today's sources that
+        # calls the old decoration needs it kept, wherever the function itself is defined
+        sys.path.insert(0, str(ROOT / "tools"))
+        from decomp_binary import Coff
+
+        called = set()
+        for obj in (ROOT / "build" / tv / "src").rglob("*.o"):
+            try:
+                coff = Coff.read(obj)
+            except Exception:
+                continue
+            called |= {sym.name for sym in coff.symbols.values() if sym.section == 0 and sym.name.startswith("?")}
+        renames, skipped = [], []
+        for (unit, sec) in ranges[tv]:
+            if sec != ".text" or (only and unit not in only):
+                continue
+            mine = unit_funcs(tv, unit)
+            ref = unit_funcs(SRC_VERSION, unit)
+            if not mine or not ref:
+                continue
+            count_t, count_r = {}, {}
+            for e in mine:
+                count_t.setdefault(qual[e["name"]], []).append(e)
+            for e in ref:
+                count_r.setdefault(qual[e["name"]], []).append(e)
+            for q, es in count_t.items():
+                rs = count_r.get(q, [])
+                if len(es) != 1 or len(rs) != 1 or es[0]["name"] == rs[0]["name"]:
+                    continue
+                x, y = es[0], rs[0]
+                row = {"from": x["name"], "to": y["name"], "addr": f"{x['addr']:08X}", "file": unit, "function": q}
+                a = mnemonics(images[tv], md, x["addr"], x["size"], caches[tv])
+                b = mnemonics(images[SRC_VERSION], md, y["addr"], y["size"], caches[SRC_VERSION])
+                if x["addr"] in declared or x["name"] in compiled_names(unit) or x["name"] in called:
+                    row["why"] = f"declared for {tv} in the sources"
+                    skipped.append(row)
+                elif likeness(a, b) < AUDIT_UNLIKE:
+                    row["why"] = "code unlike BW1W120's"
+                    skipped.append(row)
+                elif stack_cleanups(images[tv], md, x["addr"], x["size"]) != stack_cleanups(
+                        images[SRC_VERSION], md, y["addr"], y["size"]):
+                    row["why"] = "pops other arguments than BW1W120's"
+                    skipped.append(row)
+                elif y["name"] in held:
+                    row["why"] = "name already held"
+                    skipped.append(row)
+                else:
+                    renames.append(row)
+        applied = write_symbol_renames(tv, renames) if apply else renames
+        out[tv] = {"proposed": len(renames), "applied": len(applied) if apply else 0, "skipped": skipped,
+                   "renames": applied}
+    return out
+
+
+def write_audit_moves(version, moves):
+    """Apply run_audit's moves to symbols.txt by address: each destination takes its name (and
+    keeps its own attributes, gaining the old line's scope where it has none), each function
+    a name leaves becomes fn_<address> unless another name arrives there, each label is
+    dropped."""
+    final, drop, scope = {}, set(), {}
+    for s, to in moves:
+        if s["kind"] == "label":
+            drop.add((s["name"], s["addr"]))
+        else:
+            final.setdefault(s["addr"], f"fn_{s['addr']:08X}")
+        final[to["addr"]] = s["name"]
+    old = {e["addr"]: e for e in load_symbols(version)[0] if e["sec"] == ".text" and "type:label" not in e["attrs"]}
+    for s, to in moves:
+        src = old.get(s["addr"]) if s["kind"] == "function" else None
+        sc = re.search(r"\bscope:(\w+)", src["attrs"]) if src else None
+        if sc:
+            scope[to["addr"]] = sc.group(1)
+    lines = symbols_path(version).read_text().splitlines()
+    out_lines, n = [], 0
+    for line in lines:
+        m = SYM_LINE_RE.match(line.strip())
+        if m and m.group("sec") == "text":
+            addr = int(m.group("addr"), 16)
+            attrs = m.group("attrs") or ""
+            if (m.group("name"), addr) in drop and "type:label" in attrs:
+                n += 1
+                continue
+            if addr in final and "type:label" not in attrs:
+                line = line.replace(m.group("name") + " = ", final[addr] + " = ", 1)
+                if addr in scope and "scope:" not in attrs:
+                    line = re.sub(r"(size:0x[0-9A-Fa-f]+)", rf"\1 scope:{scope[addr]}", line, count=1)
+                n += 1
+        out_lines.append(line)
+    symbols_path(version).write_text("\n".join(out_lines) + "\n")
+    return n
 
 
 def analyze_file(src, tgt, idx, tgt_occ):
@@ -728,6 +1358,27 @@ def main(argv=None):
     pn.add_argument("version", choices=TARGET_VERSIONS)
     pn.add_argument("--only", default=None)
 
+    pm = sub.add_parser("names")
+    pm.add_argument("versions", nargs="*", choices=ALL_VERSIONS, metavar="VERSION",
+                    help="versions to name (default: all five)")
+    pm.add_argument("--only", default=None)
+    pm.add_argument("--apply", action="store_true", help="write symbols.txt (default: list)")
+    pm.add_argument("--summary", action="store_true", help="print the counts only")
+
+    pg = sub.add_parser("signatures")
+    pg.add_argument("versions", nargs="*", choices=TARGET_VERSIONS, metavar="VERSION",
+                    help="versions to update (default: all but BW1W120)")
+    pg.add_argument("--only", default=None)
+    pg.add_argument("--apply", action="store_true", help="write symbols.txt (default: list)")
+    pg.add_argument("--summary", action="store_true", help="print the counts only")
+
+    pt = sub.add_parser("audit")
+    pt.add_argument("versions", nargs="*", choices=ALL_VERSIONS, metavar="VERSION",
+                    help="versions to audit (default: all five)")
+    pt.add_argument("--only", default=None)
+    pt.add_argument("--apply", action="store_true", help="move the names to their functions (default: list)")
+    pt.add_argument("--summary", action="store_true", help="print the counts only")
+
     args = p.parse_args(argv)
 
     if args.cmd == "report":
@@ -749,6 +1400,26 @@ def main(argv=None):
     elif args.cmd == "rename":
         only = set(args.only.split(",")) if args.only else None
         out = run_rename(args.version, only)
+        print(json.dumps(out, indent=2))
+    elif args.cmd == "signatures":
+        only = set(args.only.split(",")) if args.only else None
+        out = run_signatures(args.versions or TARGET_VERSIONS, args.apply, only)
+        if args.summary:
+            out = {v: {k: (len(x) if isinstance(x, list) else x) for k, x in r.items()} for v, r in out.items()}
+        print(json.dumps(out, indent=2))
+    elif args.cmd == "audit":
+        only = set(args.only.split(",")) if args.only else None
+        out = run_audit(args.versions or ALL_VERSIONS, args.apply, only)
+        if args.summary:
+            out = {v: {k: x for k, x in r.items() if k != "rows"} | {
+                "by_status": dict(__import__("collections").Counter(row["status"] for row in r["rows"]))}
+                for v, r in out.items()}
+        print(json.dumps(out, indent=2))
+    elif args.cmd == "names":
+        only = set(args.only.split(",")) if args.only else None
+        out = run_names(args.versions or ALL_VERSIONS, args.apply, only)
+        if args.summary:
+            out = {v: {k: (len(x) if isinstance(x, list) else x) for k, x in r.items()} for v, r in out.items()}
         print(json.dumps(out, indent=2))
 
 
