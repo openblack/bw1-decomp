@@ -239,7 +239,7 @@ Lionhead/LHMultiplayer/ver4.0/Version.cpp:
 
 LHMultiplayer/delayimp/delayhlp.cpp:
 	.text       start:0x1002460C end:0x100248C0
-	.bss        start:0x1006A71C end:0x1006A720
+	.bss        start:0x1006A71C end:0x1006A728
 
 LHMultiplayer/zlib/uncompr.c:
 	.text       start:0x100248C0 end:0x10024960

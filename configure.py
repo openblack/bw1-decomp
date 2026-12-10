@@ -508,8 +508,9 @@ if config.version == "BW1WCI":
         # LH_LOG_NO_MEMORY_TEXT, which the DLL does not import; and LHOSFile's
         # directory, rename, delete and LHLoadData functions (it was built with
         # /Gy), which zlib's uncompress, not linked, and the file functions below
-        # only serve; and zlib's adler32 and inflate_codes* (adler32.c and infcodes.c keep
-        # nothing in the image), which only the dropped code of inflate.c and infblock.c calls
+        # only serve; zlib's adler32 and inflate_codes* (adler32.c and infcodes.c keep
+        # nothing in the image), which only the dropped code of inflate.c and infblock.c calls;
+        # and initcoll.obj's ___init_collate, which only setlocal.obj's dropped ___lc_category names
         *(f"/alternatename:{_name}=__imp__ExitProcess@4" for _name in (
             "__imp__CreateThread@24", "__imp__ResumeThread@4", "__imp__GetCurrentThread@0",
             "__imp__FatalAppExitA@8", "__imp__SetConsoleCtrlHandler@8", "__imp__UnhandledExceptionFilter@4",
@@ -518,7 +519,8 @@ if config.version == "BW1WCI":
             "__imp__DeleteFileA@4", "__imp__CoFileTimeToDosDateTime@12", "__imp__IsValidLocale@8",
             "__imp__IsValidCodePage@4", "__imp__EnumSystemLocalesA@8", "__imp__GetUserDefaultLCID@0")),
         *(f"/alternatename:{_name}=_abort" for _name in (
-            "_ldexp", "_uncompress", "__itoa", "_adler32", "_inflate_codes", "_inflate_codes_free", "_inflate_codes_new")),
+            "_ldexp", "_uncompress", "__itoa", "_adler32", "_inflate_codes", "_inflate_codes_free", "_inflate_codes_new",
+            "___init_collate")),
     ]
 # The links whose image link.exe built with /OPT:ICF: LHLog's in every version,
 # runblack 1.00's (built with /Gy, below) and Creature Isle's LHAudio. Every other
@@ -2034,6 +2036,7 @@ config.libs = [
             # LHFile ver3.0, built with asserts, linked from its static library.
             Object(Matching, "LHAudio/LHFile/ver3.0/LHFile.cpp", source="Lionhead/LHFile/ver3.0/LHFile.cpp", cflags=cflags_lhfile_audio),
             Object(Matching, "LHAudio/LHFile/ver3.0/LHOSFile.cpp", source="Lionhead/LHFile/ver3.0/LHOSFile.cpp", cflags=cflags_lhfile_audio),
+            Object(Matching, "LHAudio/LHFile/ver3.0/Version.cpp", source="Lionhead/LHFile/ver3.0/Version.cpp", cflags=cflags_lhfile_audio),
             Object(Matching, "LHAudio/zlib/uncompr.c", source="zlib/uncompr.c", cflags=cflags_zlib_audio, progress_category="sdk"),
             Object(Matching, "LHAudio/zlib/inflate.c", source="zlib/inflate.c", cflags=cflags_zlib_audio, progress_category="sdk"),
             Object(Matching, "LHAudio/zlib/infblock.c", source="zlib/infblock.c", cflags=cflags_zlib_audio, progress_category="sdk"),
@@ -2088,6 +2091,7 @@ config.libs = [
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\handler.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\realloc.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\msize.obj", module="LHAudio", progress_category="sdk"),
+            LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\setlocal.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\a_map.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\isctype.obj", module="LHAudio", progress_category="sdk"),
             LibObject(Matching, "libcmt64", "build\\intel\\mt_obj\\_file.obj", module="LHAudio", progress_category="sdk"),
@@ -2643,6 +2647,7 @@ config.libs = [
             LibObject(Matching, "msvcrtd", "build\\intel\\xdll_obj\\atonexit.obj", module="LHDialog", progress_category="sdk"),
             LibObject(Matching, "msvcrtd", "build\\intel\\xdll_obj\\crtdll.obj", module="LHDialog", progress_category="sdk"),
             LibObject(Matching, "msvcrtd", "build\\intel\\xdll_obj\\ti_inst.obj", module="LHDialog", progress_category="sdk"),
+            LibObject(Matching, "msvcrtd", "build\\intel\\xdll_obj\\cinitexe.obj", module="LHDialog", progress_category="sdk"),
         ],
     },
 ]

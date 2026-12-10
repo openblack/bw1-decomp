@@ -51,6 +51,7 @@ Lionhead/LHAudio/ver7.0/LHAudioBank.cpp:
 	.rdata      start:0x10030300 end:0x10030308
 	.xdata$x    start:0x100330A8 end:0x100330D0
 	.data       start:0x1003716C end:0x10037264
+	.bss        start:0x10042768 end:0x10042770
 
 Lionhead/LHAudio/ver7.0/LHAudioDebug.cpp:
 	.text       start:0x10002F50 end:0x10003030
@@ -139,6 +140,12 @@ LHAudio/LHFile/ver3.0/LHOSFile.cpp:
 	.xdata$x    start:0x100331C0 end:0x10033260
 	.data       start:0x1003D568 end:0x1003D718
 	.bss        start:0x10056620 end:0x10056624
+
+LHAudio/LHFile/ver3.0/Version.cpp:
+	.text       start:0x1001B630 end:0x1001B680
+	.CRT$XCU    start:0x10037014 end:0x10037018 align:4
+	.data       start:0x1003D718 end:0x1003D8AC
+	.bss        start:0x10056628 end:0x100567C8
 
 LHAudio/zlib/uncompr.c:
 	.text       start:0x1001B680 end:0x1001B720
@@ -352,6 +359,12 @@ LHAudio/lib/libcmt64/realloc.obj:
 LHAudio/lib/libcmt64/msize.obj:
 	.text       start:0x100237AE end:0x1002389C align:1
 	.rdata      start:0x10032318 end:0x10032330
+
+LHAudio/lib/libcmt64/setlocal.obj:
+	.text       start:0x1002389C end:0x10023F15 align:1
+	.rdata      start:0x10032330 end:0x10032384
+	.data       start:0x10040E18 end:0x10040F70
+	.bss        start:0x100568B4 end:0x100568C0
 
 LHAudio/lib/libcmt64/nlsdata2.obj:
 	.bss        start:0x100568C0 end:0x100568E0
