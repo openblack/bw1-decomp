@@ -322,6 +322,10 @@ block_relocations:
 # GDebug::ObjectTypeNames' "dry\0" and "Pot\0" read as addresses inside .text.
   - source: 0x00905A98
   - source: 0x00905C54
+# The import descriptors, lookup tables and hint/name table, and the export directory, hold RVAs
+# and names that read as addresses.
+  - source: 0x00A35B70
+    end: 0x00A35EB5
 # BWGameSpy's L"Username already in use." and MPFEMessageObject's type descriptor name contain
 # words that read as code addresses; they are text, not pointers.
   - source: 0x00A3D3AC
@@ -380,6 +384,16 @@ block_relocations:
   - source: 0x00CACEBC
 
 
+# LHSelfMod's code templates: bit masks and instruction bytes that read as addresses.
+  - source: 0x01046034
+  - source: 0x01046080
+  - source: 0x010460B4
+  - source: 0x010460D4
+  - source: 0x010460F8
+  - source: 0x01046100
+  - source: 0x01046108
+  - source: 0x01046338
+  - source: 0x010466C0
 add_relocations:
 # GAbodeInfo::GetInfoFromText compares against GTribeInfo::Infos one past its last entry.
   - source: 0x00405A9C

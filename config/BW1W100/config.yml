@@ -77,10 +77,19 @@ block_relocations:
 # Dance's "FemaleA" and the import name "MoveFileA" end in "leA\0", which reads as 0x0041656C, the padding after
 # Animal::CreateNewAnimal.
   - source: 0x008122C8
-  - source: 0x008F4580
 # GDebug::ObjectTypeNames' "dry\0" and "Pot\0" read as addresses inside .text.
   - source: 0x00815F10
   - source: 0x008160CC
+# The import descriptors, lookup tables and hint/name table, and the export directory, hold RVAs
+# and names that read as addresses.
+  - source: 0x008EFA40
+    end: 0x008EFBBC
+  - source: 0x008EFBD0
+    end: 0x008F04CC
+  - source: 0x008F04CC
+    end: 0x008F4F60
+  - source: 0x008F4F60
+    end: 0x008F52DD
 # GInfoFileTable::InfoFiles entries ending in "txt\0" read as 0x00747874.
   - source: 0x008FA414
   - source: 0x008FA478
@@ -136,6 +145,10 @@ block_relocations:
   - source: 0x00B59374
     end: 0x00B59D34
 
+# LHSelfMod's code templates: bit masks and instruction bytes that read as addresses.
+  - source: 0x00EE00B4
+  - source: 0x00EE06C0
+  - source: 0x00EE0B04
 add_relocations:
 # GAbodeInfo::GetInfoFromText compares against GTribeInfo::Infos one past its last entry.
   - source: 0x0040419C

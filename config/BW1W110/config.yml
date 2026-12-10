@@ -83,6 +83,16 @@ block_relocations:
 # GDebug::ObjectTypeNames' "dry\0" and "Pot\0" read as addresses inside .text.
   - source: 0x008C7610
   - source: 0x008C77CC
+# The import descriptors, lookup tables and hint/name table, and the export directory, hold RVAs
+# and names that read as addresses.
+  - source: 0x009AF438
+    end: 0x009AF5DC
+  - source: 0x009AF5F0
+    end: 0x009AFF98
+  - source: 0x009AFF98
+    end: 0x009B4F30
+  - source: 0x009B4F30
+    end: 0x009B52ED
 # GInfoFileTable::InfoFiles entries ending in "txt\0" read as 0x00747874.
   - source: 0x009BAE44
   - source: 0x009BAEA8
@@ -149,6 +159,14 @@ block_relocations:
   - source: 0x0085B4DB
   - source: 0x0085C008
 
+# LHSelfMod's code templates: bit masks and instruction bytes that read as addresses.
+  - source: 0x00FB0034
+  - source: 0x00FB0080
+  - source: 0x00FB00B4
+  - source: 0x00FB00D4
+  - source: 0x00FB01A4
+  - source: 0x00FB0338
+  - source: 0x00FB06C0
 add_relocations:
 # GAbodeInfo::Find compares against AbodeInfos' tribe_type field one past the end.
   - source: 0x004059B1
