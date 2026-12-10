@@ -164,6 +164,36 @@ jobs:
     - name: BW1WCI .CRT$XCU
       run: python tools/split-gaps.py --check -v BW1WCI -s '.CRT$XCU' --range 0xA36004-0xA37448 --range 0xA37480-0xA37674
 
+    - name: BW1W100 .text$x
+      run: python tools/split-gaps.py --check --allow-padding -v BW1W100 -s '.text$x' --range 0x7E9310-0x7EA1B5
+
+    - name: BW1W110 .text$x
+      run: python tools/split-gaps.py --check --allow-padding -v BW1W110 -s '.text$x' --range 0x896280-0x8987C5
+
+    - name: BW1W120 .text$x
+      run: python tools/split-gaps.py --check --allow-padding -v BW1W120 -s '.text$x'
+
+    - name: BW1W130 .text$x
+      run: python tools/split-gaps.py --check --allow-padding -v BW1W130 -s '.text$x'
+
+    - name: BW1WCI .text$x
+      run: python tools/split-gaps.py --check --allow-padding -v BW1WCI -s '.text$x' --range 0x8D1500-0x8D3B15
+
+    - name: BW1W100 .xdata$x
+      run: python tools/split-gaps.py --check -v BW1W100 -s '.xdata$x'
+
+    - name: BW1W110 .xdata$x
+      run: python tools/split-gaps.py --check -v BW1W110 -s '.xdata$x'
+
+    - name: BW1W120 .xdata$x
+      run: python tools/split-gaps.py --check -v BW1W120 -s '.xdata$x'
+
+    - name: BW1W130 .xdata$x
+      run: python tools/split-gaps.py --check -v BW1W130 -s '.xdata$x'
+
+    - name: BW1WCI .xdata$x
+      run: python tools/split-gaps.py --check -v BW1WCI -s '.xdata$x'
+
     # Every configure.py unit has splits in some version.
     - name: configure.py units
       run: python tools/split-gaps.py --check --units

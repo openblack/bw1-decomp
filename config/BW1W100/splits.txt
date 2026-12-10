@@ -1127,6 +1127,7 @@ Black/frontend.cpp:
 	.text$x     start:0x007E9310 end:0x007E9320 align:4
 	.rdata      start:0x0081D064 end:0x0081D3D4
 	.rdata$r    start:0x008E0360 end:0x008E099C
+	.xdata$x    start:0x008EE130 end:0x008EE188 align:4
 	.CRT$XCU    start:0x008F65D0 end:0x008F65DC align:4
 	.data       start:0x00B174A4 end:0x00B17990
 	.bss        start:0x00BF1830 end:0x00BF1EE0
@@ -1159,6 +1160,7 @@ Black/Game.cpp:
 	.text$x     start:0x007E9320 end:0x007E9330 align:4
 	.rdata      start:0x0081D4A0 end:0x0081D74C
 	.rdata$r    start:0x008E0A98 end:0x008E0E04
+	.xdata$x    start:0x008EE188 end:0x008EE1E0 align:4
 	.CRT$XCU    start:0x008F65F8 end:0x008F662C align:4
 	.data       start:0x00B17AE8 end:0x00B19A70
 	.bss        start:0x00BF4960 end:0x00C22D28
@@ -1273,6 +1275,7 @@ Black/GJBaseUtils.cpp:
 	.text       start:0x005474E0 end:0x0054AF00
 	.text$x     start:0x007E9330 end:0x007E9340 align:4
 	.rdata      start:0x0083DF4C end:0x0083DF9C
+	.xdata$x    start:0x008EE1E0 end:0x008EE238 align:4
 	.CRT$XCU    start:0x008F6718 end:0x008F672C align:4
 	.data       start:0x00B1C4E0 end:0x00B1C6F0
 	.bss        start:0x00C2763C end:0x00C276E0
@@ -1282,7 +1285,7 @@ Black/GJPersistent.cpp:
 	.text$x     start:0x007E9340 end:0x007E9350 align:4
 	.rdata      start:0x0083DF9C end:0x0083E0C8
 	.rdata$r    start:0x008E4020 end:0x008E4494
-	.xdata$x    start:0x008EE298 end:0x008EE2F0 align:4
+	.xdata$x    start:0x008EE238 end:0x008EE2F0 align:4
 	.CRT$XCU    start:0x008F672C end:0x008F6738 align:4
 	.data       start:0x00B1C6F0 end:0x00B1CA40
 	.bss        start:0x00C276E0 end:0x00C27710
@@ -4340,6 +4343,7 @@ Lionhead/LHLib/ver5.0/LHSystem.cpp:
 Lionhead/LHLib/ver5.0/LHWin.cpp:
 	.text       start:0x00746D90 end:0x00748250
 	.text$x     start:0x007E9910 end:0x007E9960 align:16
+	.xdata$x    start:0x008EF068 end:0x008EF0B8 align:4
 	.CRT$XCU    start:0x008F7410 end:0x008F7418 align:4
 	.data       start:0x00B53678 end:0x00B5380C
 	.bss        start:0x00D5C0EC end:0x00D633E4
@@ -4358,6 +4362,7 @@ Lionhead/LHLib/ver5.0/LHMemoryLeak.cpp:
 Lionhead/LHLib/ver5.0/LHHeap2.cpp:
 	.text       start:0x0074A4A0 end:0x0074B790
 	.text$x     start:0x007E9960 end:0x007E99D0 align:4
+	.xdata$x    start:0x008EF0B8 end:0x008EF130 align:4
 
 Lionhead/LHLib/ver5.0/LHText.cpp:
 	.text       start:0x0074B790 end:0x0074BB40
@@ -4366,6 +4371,7 @@ Lionhead/LHLib/ver5.0/LHText.cpp:
 Lionhead/LHLib/ver5.0/LHMouse.cpp:
 	.text       start:0x0074BB40 end:0x0074CFF0
 	.text$x     start:0x007E99D0 end:0x007E9A00 align:4
+	.xdata$x    start:0x008EF130 end:0x008EF158 align:4
 	.data       start:0x00B562F4 end:0x00B56328
 	.bss        start:0x00D67480 end:0x00D674A0
 
@@ -4386,6 +4392,7 @@ Lionhead/LHLib/ver5.0/LHStringOps.cpp:
 Lionhead/LHLib/ver5.0/LHScript.cpp:
 	.text       start:0x0074DA00 end:0x007503D0
 	.text$x     start:0x007E9A00 end:0x007E9AC0 align:4
+	.xdata$x    start:0x008EF158 end:0x008EF208 align:4
 	.data       start:0x00B56328 end:0x00B56F58
 
 Lionhead/LHLib/ver5.0/LHDrawSprite.cpp:
@@ -4635,6 +4642,7 @@ Lionhead/LH3DLib/development/Blob.cpp:
 Lionhead/LH3DLib/development/LH3DHair.cpp:
 	.text       start:0x0079CF90 end:0x0079E570
 	.text$x     start:0x007EA000 end:0x007EA020 align:4
+	.xdata$x    start:0x008EF870 end:0x008EF898 align:4
 
 Lionhead/LH3DLib/development/Leash.cpp:
 	.text       start:0x0079E570 end:0x0079FB70
@@ -4718,7 +4726,7 @@ Lionhead/LH3DLib/development/LH3DCamera.cpp:
 
 Lionhead/LHLib/ver5.0/RPlan.cpp:
 	.text       start:0x007C0BB0 end:0x007C2490
-	.text$x     start:0x007EA060 end:0x007EA1CD align:4
+	.text$x     start:0x007EA060 end:0x007EA1A0 align:4
 	.rdata      start:0x008D9978 end:0x008D9980
 	.xdata$x    start:0x008EF8F8 end:0x008EFA18 align:4
 	.CRT$XCU    start:0x008F754C end:0x008F7554 align:4
@@ -4737,6 +4745,8 @@ Lionhead/LH3DLib/development/LH3DFade.cpp:
 
 Lionhead/LH3DLib/development/LH3DSRAMTex.cpp:
 	.text       start:0x007C29F0 end:0x007C37E0
+	.text$x     start:0x007EA1A0 end:0x007EA1B5 align:4
+	.xdata$x    start:0x008EFA18 end:0x008EFA40 align:4
 	.data       start:0x00B5B6D0 end:0x00B5B780
 	.bss        start:0x00EC4040 end:0x00EC4058
 

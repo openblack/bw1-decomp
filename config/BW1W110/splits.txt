@@ -1167,6 +1167,7 @@ Black/frontend.cpp:
 	.text$x     start:0x00896280 end:0x00896290 align:4
 	.rdata      start:0x008CE90C end:0x008CECA4
 	.rdata$r    start:0x0099C6E0 end:0x0099CD6C
+	.xdata$x    start:0x009AB988 end:0x009AB9E0 align:4
 	.CRT$XCU    start:0x009B6614 end:0x009B6620 align:4
 	.data       start:0x00BD9794 end:0x00BD9CA0
 	.bss        start:0x00CBF308 end:0x00CBF9C4
@@ -1199,6 +1200,7 @@ Black/Game.cpp:
 	.text$x     start:0x00896290 end:0x008962A0 align:4
 	.rdata      start:0x008CF5D0 end:0x008CF87C
 	.rdata$r    start:0x0099CEC0 end:0x0099D22C
+	.xdata$x    start:0x009AB9E0 end:0x009ABA38 align:4
 	.CRT$XCU    start:0x009B663C end:0x009B6670 align:4
 	.data       start:0x00BD9E38 end:0x00BDBDF0
 	.bss        start:0x00CC2448 end:0x00CF0818
@@ -1313,6 +1315,7 @@ Black/GJBaseUtils.cpp:
 	.text       start:0x00578AB0 end:0x0057C960
 	.text$x     start:0x008962A0 end:0x008962B0 align:4
 	.rdata      start:0x008F00F4 end:0x008F0144
+	.xdata$x    start:0x009ABA38 end:0x009ABA90 align:4
 	.CRT$XCU    start:0x009B675C end:0x009B6770 align:4
 	.data       start:0x00BDE90C end:0x00BDEB00
 	.bss        start:0x00CF5338 end:0x00CF53D8
@@ -1322,7 +1325,7 @@ Black/GJPersistent.cpp:
 	.text$x     start:0x008962B0 end:0x008962C0 align:4
 	.rdata      start:0x008F0144 end:0x008F0270
 	.rdata$r    start:0x009A0498 end:0x009A0910
-	.xdata$x    start:0x009ABAF0 end:0x009ABB48 align:4
+	.xdata$x    start:0x009ABA90 end:0x009ABB48 align:4
 	.CRT$XCU    start:0x009B6770 end:0x009B677C align:4
 	.data       start:0x00BDEB00 end:0x00BDEE70
 	.bss        start:0x00CF53D8 end:0x00CF5408
@@ -4484,6 +4487,7 @@ Lionhead/LHLib/ver5.0/LHSystem.cpp:
 Lionhead/LHLib/ver5.0/LHWin.cpp:
 	.text       start:0x007CB5C0 end:0x007CCC30
 	.text$x     start:0x008977F0 end:0x00897840 align:16
+	.xdata$x    start:0x009AE240 end:0x009AE290 align:4
 	.CRT$XCU    start:0x009B74B0 end:0x009B74B8 align:4
 	.data       start:0x00C1FFF4 end:0x00C2017C
 	.bss        start:0x00E73A04 end:0x00E7AAF8
@@ -4491,6 +4495,7 @@ Lionhead/LHLib/ver5.0/LHWin.cpp:
 Lionhead/LHLib/ver5.0/LHScreen.cpp:
 	.text       start:0x007CCC30 end:0x007CED00
 	.text$x     start:0x00897840 end:0x00897860 align:4
+	.xdata$x    start:0x009AE290 end:0x009AE2B8 align:4
 	.data       start:0x00C2017C end:0x00C22E0C
 	.bss        start:0x00E7AAF8 end:0x00E7AFB0
 
@@ -4506,6 +4511,7 @@ Lionhead/LHLib/ver5.0/LHMemoryLeak.cpp:
 Lionhead/LHLib/ver5.0/LHHeap2.cpp:
 	.text       start:0x007D0DB0 end:0x007D2620
 	.text$x     start:0x00897860 end:0x008978F0 align:4
+	.xdata$x    start:0x009AE2B8 end:0x009AE358 align:4
 	.data       start:0x00C22EE8 end:0x00C22FC8
 	.bss        start:0x00E7EFC4 end:0x00E7EFD0
 
@@ -4521,6 +4527,7 @@ Lionhead/LHLib/ver5.0/LHText.cpp:
 Lionhead/LHLib/ver5.0/LHMouse.cpp:
 	.text       start:0x007D4620 end:0x007D60A0
 	.text$x     start:0x008978F0 end:0x00897960 align:4
+	.xdata$x    start:0x009AE358 end:0x009AE3B0 align:4
 	.data       start:0x00C22FDC end:0x00C23010
 	.bss        start:0x00E7F018 end:0x00E7F038
 
@@ -4543,6 +4550,7 @@ Lionhead/LHLib/ver5.0/LHStringOps.cpp:
 Lionhead/LHLib/ver5.0/LHScript.cpp:
 	.text       start:0x007D7070 end:0x007D9EC0
 	.text$x     start:0x00897980 end:0x00897A40 align:16
+	.xdata$x    start:0x009AE3D8 end:0x009AE488 align:4
 	.data       start:0x00C23010 end:0x00C23C40
 
 Lionhead/LHLib/ver5.0/LHDrawSprite.cpp:
@@ -4796,6 +4804,7 @@ Lionhead/LH3DLib/development/Blob.cpp:
 Lionhead/LH3DLib/development/LH3DHair.cpp:
 	.text       start:0x008364C0 end:0x008381D0
 	.text$x     start:0x00898070 end:0x008980D0 align:4
+	.xdata$x    start:0x009AEC10 end:0x009AEC88 align:4
 
 Lionhead/LH3DLib/development/Leash.cpp:
 	.text       start:0x008381D0 end:0x008397D0
