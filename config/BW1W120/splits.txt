@@ -290,7 +290,7 @@ Black/BuildingSite.cpp:
 	.rdata      start:0x008C6B50 end:0x008C7050
 	.rdata$r    start:0x009A8590 end:0x009A86E8
 	.CRT$XCU    start:0x009C61C4 end:0x009C61D4 align:4
-	.data       start:0x009CD3F0 end:0x009CD4F0
+	.data       start:0x009CD3F0 end:0x009CD4EA
 	.bss        start:0x00C58CD0 end:0x00C58EDC
 
 Black/BWGameSpy.cpp:
@@ -298,7 +298,7 @@ Black/BWGameSpy.cpp:
 	.rdata      start:0x008C7050 end:0x008C70AC
 	.rdata$r    start:0x009A86E8 end:0x009A8794
 	.CRT$XCU    start:0x009C61D4 end:0x009C61E8 align:4
-	.data       start:0x009CD4F0 end:0x009CD970
+	.data       start:0x009CD4F0 end:0x009CD96C
 	.bss        start:0x00C58EE0 end:0x00C59B24
 
 Black/BWLan.cpp:

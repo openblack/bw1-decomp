@@ -114,7 +114,7 @@ Bookmark::~Bookmark()
 	Graphic = NULL;
 }
 
-void Bookmark::GetBookMarkSet()
+void Bookmark::Clear()
 {
 	Target = NULL;
 	Flags &= ~BOOKMARK_FLAG_SET;
@@ -122,14 +122,14 @@ void Bookmark::GetBookMarkSet()
 
 void Bookmark::Clear(unsigned long index)
 {
-	Bookmarks[index].GetBookMarkSet();
+	Bookmarks[index].Clear();
 }
 
 void Bookmark::ClearAll()
 {
 	for (Bookmark* bookmark = Bookmarks; bookmark < &Bookmarks[BOOKMARK_INDEX_LAST]; bookmark++)
 	{
-		bookmark->GetBookMarkSet();
+		bookmark->Clear();
 	}
 }
 
@@ -150,6 +150,29 @@ void Bookmark::Process()
 		{
 			Pos = Target->Pos;
 		}
+	}
+}
+
+void Bookmark::ProcessAll()
+{
+	for (Bookmark* bookmark = Bookmarks; bookmark < &Bookmarks[BOOKMARK_INDEX_LAST]; bookmark++)
+	{
+		bookmark->Process();
+	}
+	if (dynamic_cast<CameraModeNew3*>(GGame::g_game->GetCamera()->GetCurrentMode()) != NULL)
+	{
+		if (FollowBookmark >= 0)
+		{
+			SetCameraToBookMark(FollowBookmark);
+		}
+	}
+	else
+	{
+		FollowBookmark = BOOKMARK_INDEX_NONE;
+	}
+	if (CameraModeNew3::Dragging)
+	{
+		FollowBookmark = BOOKMARK_INDEX_NONE;
 	}
 }
 
@@ -207,26 +230,21 @@ void Bookmark::SetCameraToBookMark(unsigned long index)
 		{
 			NEW(243) CameraModeNew3(GGame::g_game->GetCamera());
 			mode = dynamic_cast<CameraModeNew3*>(GGame::g_game->GetCamera()->GetCurrentMode());
-			if (mode == NULL)
-			{
-				return;
-			}
 		}
+		if (mode != NULL)
 		{
 			LHPoint focus;
 			GLandscape::ConvertMapCoordToLandscapePoint(Bookmarks[index].Pos, focus);
-			LHPoint pos = Bookmarks[index].CameraOffset + focus;
-			mode->FlyToPosFoc(pos, focus, BOOKMARK_FLY_TIME);
+			mode->FlyToPosFoc(Bookmarks[index].CameraOffset + focus, focus, BOOKMARK_FLY_TIME);
+			Bookmarks[BOOKMARK_INDEX_BEFORE_JUMP].Flags |= BOOKMARK_FLAG_SET;
+			Bookmarks[BOOKMARK_INDEX_BEFORE_JUMP].Target = NULL;
+			Bookmarks[BOOKMARK_INDEX_BEFORE_JUMP].Pos = GGame::g_game->MyInterface()->status->Pos;
+			LHPoint cameraPos;
+			GGame::g_game->GetCamera()->GetPosition(cameraPos);
+			LHPoint cursor;
+			GLandscape::ConvertMapCoordToLandscapePoint(GGame::g_game->MyInterface()->status->Pos, cursor);
+			Bookmarks[BOOKMARK_INDEX_BEFORE_JUMP].CameraOffset = cameraPos - cursor;
 		}
-
-		Bookmarks[BOOKMARK_INDEX_BEFORE_JUMP].Flags |= BOOKMARK_FLAG_SET;
-		Bookmarks[BOOKMARK_INDEX_BEFORE_JUMP].Target = NULL;
-		Bookmarks[BOOKMARK_INDEX_BEFORE_JUMP].Pos = GGame::g_game->MyInterface()->status->Pos;
-		LHPoint cameraPos;
-		GGame::g_game->GetCamera()->GetPosition(cameraPos);
-		LHPoint cursor;
-		GLandscape::ConvertMapCoordToLandscapePoint(GGame::g_game->MyInterface()->status->Pos, cursor);
-		Bookmarks[BOOKMARK_INDEX_BEFORE_JUMP].CameraOffset = cameraPos - cursor;
 	}
 }
 
@@ -329,12 +347,12 @@ BookmarkGraphic* BookmarkGraphic::Create(long index, CREATURE_TYPE type)
 	BookmarkGraphic* graphic = NEW(404) BookmarkGraphic;
 	if (graphic != NULL)
 	{
-		graphic->sprite = LH3DSprite::Create(1, true);
-		graphic->sprite->material = g_mat_misc0;
-		graphic->sprite->colour = LH3DColor(BOOKMARK_SPRITE_COLOUR);
-		graphic->sprite->Frame = type == (CREATURE_TYPE)BOOKMARK_INDEX_NONE ? index + BOOKMARK_SPRITE_FRAME_FIRST
-		                                                                    : BOOKMARK_SPRITE_FRAME_CREATURE;
-		graphic->type = type;
+		graphic->Sprite = LH3DSprite::Create(1, true);
+		graphic->Sprite->material = g_mat_misc0;
+		graphic->Sprite->colour = LH3DColor(BOOKMARK_SPRITE_COLOUR);
+		graphic->Sprite->SetOffset(type == (CREATURE_TYPE)BOOKMARK_INDEX_NONE ? index + BOOKMARK_SPRITE_FRAME_FIRST
+		                                                                      : BOOKMARK_SPRITE_FRAME_CREATURE);
+		graphic->Type = type;
 	}
 	return graphic;
 }
@@ -346,32 +364,32 @@ void BookmarkGraphic::Release()
 
 void BookmarkGraphic::SetPosition(const LHPoint& pos)
 {
-	sprite->pos = pos;
+	Sprite->pos = pos;
 }
 
 void BookmarkGraphic::AddDrawing()
 {
-	if (sprite != NULL)
+	if (Sprite != NULL)
 	{
 		LH3DRender::g_zsorter->NewZObject(this, (LH3DZSorter::DrawCallback)&BookmarkGraphic::Draw,
-		                                  LH3DTech::GetValueForZSorter(sprite->pos), 0);
+		                                  LH3DTech::GetValueForZSorter(Sprite->pos), 0);
 	}
 }
 
 void BookmarkGraphic::Draw()
 {
-	sprite->SetShape(PulseWidth, PulseHeight / PulseWidth);
-	sprite->Draw();
-	if (type != (CREATURE_TYPE)BOOKMARK_INDEX_NONE)
+	Sprite->SetShape(PulseWidth, PulseHeight / PulseWidth);
+	Sprite->Draw();
+	if (Type != (CREATURE_TYPE)BOOKMARK_INDEX_NONE)
 	{
-		uint32_t frame = sprite->Frame;
-		float    angle = sprite->angle;
-		sprite->Frame = LH3DWetFeet::GetSpriteOffsetFromCreatureType(type);
-		sprite->angle = -HALF_PI_F;
-		sprite->SetShape(PulseHeight * BOOKMARK_CREATURE_SCALE, PulseWidth * BOOKMARK_CREATURE_SCALE / PulseHeight);
-		sprite->Draw();
-		sprite->angle = angle;
-		sprite->Frame = frame;
+		uint32_t flags = Sprite->Flags;
+		float    angle = Sprite->angle;
+		Sprite->SetOffset(LH3DWetFeet::GetSpriteOffsetFromCreatureType(Type));
+		Sprite->angle = -HALF_PI_F;
+		Sprite->SetShape(PulseHeight * BOOKMARK_CREATURE_SCALE, PulseWidth * BOOKMARK_CREATURE_SCALE / PulseHeight);
+		Sprite->Draw();
+		Sprite->angle = angle;
+		Sprite->Flags = flags;
 	}
 }
 
@@ -481,7 +499,7 @@ void Bookmark::SetBookMarkForObject(Object* object, bool32_t clear)
 			{
 				if (clear)
 				{
-					Bookmarks[i].GetBookMarkSet();
+					Bookmarks[i].Clear();
 				}
 				return;
 			}

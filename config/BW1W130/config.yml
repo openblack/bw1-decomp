@@ -623,6 +623,8 @@ block_relocations:
   - source: 0x00A4B89C
   - source: 0x00A4B900
   - source: 0x00A4B96C
+# BWGameSpy's InfoVersionMarker holds SafeDisc record bytes that read as a data address.
+  - source: 0x00A4D8F4
 # BWGameSpy's L"Username already in use." and MPFEMessageObject's type descriptor name contain
 # words that read as code addresses; they are text, not pointers.
   - source: 0x00A4DBFC

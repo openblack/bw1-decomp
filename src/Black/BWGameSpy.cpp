@@ -1,10 +1,6 @@
 #include "BWGameSpy.h"
 
-#include <stdio.h> /* For sprintf, sscanf */
-// Only BW1W120's unit carries the std::ctype<unsigned short>::id guard of the STL headers.
-#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-#include <string> /* For the std::ctype<unsigned short>::id guard */
-#endif
+#include <stdio.h>  /* For sprintf, sscanf */
 #include <stdlib.h> /* For atoi */
 #include <string.h> /* For strcpy, strcmp, strnicmp */
 #include <wchar.h>  /* For wcslen, wcscpy, wcsncpy */
@@ -57,7 +53,7 @@
 #if defined(VERSION_BW1W100)
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) - 19)
-#elif defined(VERSION_BW1W110)
+#elif defined(VERSION_BW1W110) || defined(VERSION_BW1WCI)
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) - 7)
 #endif
@@ -75,8 +71,17 @@
 #define THINK_INTERVAL      10u
 #define BAN_REMOVE_INTERVAL 400u
 
+GServer       BWGameSpy::CurrentServer;
+RoomType      BWGameSpy::CurrentRoom;
 BWGameSpy     BWGameSpy::Instance;
+int           BWGameSpy::NumPlayersEnumerated;
+CHAT          BWGameSpy::Chat;
 static DBInfo ChatServerQuery;
+#ifndef VERSION_BW1W100
+CHATChannelMode BWGameSpy::ChannelMode;
+#endif
+char BWGameSpy::Bans[MAX_BANS][BAN_NAME_SIZE];
+char BWGameSpy::BanChannel[CHANNEL_NAME_SIZE];
 
 PEERCallbacks BWGameSpy::Callbacks = {
 	BWGameSpy::DisconnectedCallback,      BWGameSpy::RoomMessageCallback,   BWGameSpy::RoomUTMCallback,
@@ -248,24 +253,14 @@ static SafeDiscMarker CreatureVersionMarker = {
 };
 #endif
 
-bool LayerCommunication::Connected;
-int  LayerCommunication::NumPeopleInRoom;
-
-CHAT     BWGameSpy::Chat;
-int      BWGameSpy::NumPlayersEnumerated;
-RoomType BWGameSpy::CurrentRoom;
-GServer  BWGameSpy::CurrentServer;
-int      BWGameSpy::NumPlayersExpected;
+bool LayerCommunication::Connected = false;
+int  BWGameSpy::NumPlayersExpected = 0;
+int  LayerCommunication::NumPeopleInRoom = 0;
 #ifndef VERSION_BW1W100
-bool BWGameSpy::Locked;
+bool BWGameSpy::Locked = false;
 #endif
-char BWGameSpy::ChatServer[CHAT_SERVER_SIZE];
-char BWGameSpy::BanChannel[CHANNEL_NAME_SIZE];
-char BWGameSpy::Bans[MAX_BANS][BAN_NAME_SIZE];
-int  BWGameSpy::NumBans;
-#ifndef VERSION_BW1W100
-CHATChannelMode BWGameSpy::ChannelMode;
-#endif
+char BWGameSpy::ChatServer[CHAT_SERVER_SIZE] = "";
+int  BWGameSpy::NumBans = 0;
 
 static bool GetLHUIDFromIRCNick(const char* nick, LH_USER_ID* id)
 {
@@ -279,13 +274,13 @@ static bool GetLHUIDFromIRCNick(const char* nick, LH_USER_ID* id)
 
 void BWGameSpy::SendMessageA(wchar_t* message, bool private_message, MPFEPlayerDetails* player)
 {
-	char text[0x200];
+	char text[512];
 	strcpy(text, LHSPrintf("%s", ENCODE_NAME(message)));
 	if (private_message)
 	{
 		if (player != NULL)
 		{
-			char nick[0x200];
+			char nick[512];
 			sprintf(nick, IRC_NICK_FORMAT, player->DatabaseID.id);
 			peerMessagePlayer(LHNetBase::Instance.Peer, nick, text, NormalMessage);
 		}
@@ -302,7 +297,7 @@ void BWGameSpy::SendMessageA(const char* message, bool private_message, MPFEPlay
 	{
 		if (player != NULL)
 		{
-			char nick[0x200];
+			char nick[512];
 			sprintf(nick, IRC_NICK_FORMAT, player->DatabaseID.id);
 			peerMessagePlayer(LHNetBase::Instance.Peer, nick, message, NormalMessage);
 		}
@@ -363,7 +358,7 @@ void BWGameSpy::PlayerKickedCallback(PEER peer, RoomType roomType, const char* n
 {
 #ifndef VERSION_BW1W100
 	LH_USER_ID id;
-	wchar_t    name[0x100];
+	wchar_t    name[256];
 	GetLHUIDFromIRCNick(nick, &id);
 	wcscpy(name, MPFEData::Data.GetPlayerDetailsFromDatabaseID(id)->GetName());
 	MPFEData::Data.A2D_LeaveGameChannel();
@@ -377,7 +372,7 @@ void BWGameSpy::RoomNameChangedCallback(PEER peer, RoomType roomType, void* para
 
 bool BWGameSpy::IsOOSChannel(MPFEChannelDetails* channel)
 {
-	char version[0x80];
+	char version[128];
 	strcpy(version, ServerGetStringValue(channel->Server, "oosversion", "0"));
 	if (version != NULL && strcmp(version, "") != 0 && strcmp(version, "0") != 0)
 	{
@@ -748,7 +743,7 @@ void BWGameSpy::GetNameFromServerString(LH_USER_ID id, char* name)
 			return;
 		}
 	}
-	char buffer[0xff] = "";
+	char buffer[255] = "";
 	chatGetUserInfo(Chat, LHSPrintf(IRC_NICK_FORMAT, id.id), chatUserInfoCallback, buffer, CHATTrue);
 	if (strcmp(buffer, UNKNOWN_PLAYER_NAME) != 0)
 	{
@@ -765,7 +760,7 @@ void BWGameSpy::EnumPlayersCB(PEER peer, PEERBool success, RoomType roomType, in
 	}
 	NumPeopleInRoom++;
 	LH_USER_ID id;
-	char       name[0x100];
+	char       name[256];
 	if (!GetLHUIDFromIRCNick(nick, &id))
 	{
 		MPFEData::Data.A2D_LeaveGameChannel();
@@ -857,8 +852,8 @@ void BWGameSpy::ListingGamesCallback(PEER peer, PEERBool success, const char* na
 
 bool IsSameInfoVersion(GServer server)
 {
-	char expected[0x64];
-	char version[0x64];
+	char expected[100];
+	char version[100];
 	sprintf(expected, "%I64u", MPFEData::InfoFileChecksum2);
 	strcpy(version, ServerGetStringValue(server, "infoversion", "0"));
 	bool same = strcmp(expected, version) == 0;
@@ -869,8 +864,8 @@ bool IsSameInfoVersion(GServer server)
 #ifndef VERSION_BW1W100
 bool IsSameCreatureVersion(GServer server)
 {
-	char expected[0x64];
-	char version[0x64];
+	char expected[100];
+	char version[100];
 	sprintf(expected, "%I64u", MPFEData::CreatureFileChecksum);
 	strcpy(version, ServerGetStringValue(server, "creatureversion", "0"));
 	bool same = strcmp(expected, version) == 0;
@@ -883,7 +878,7 @@ static bool IsSameOOSVersion(GServer server);
 
 void BWGameSpy::ListGame(GServer server, PEERBool staging, int msg)
 {
-	wchar_t       name[0x400];
+	wchar_t       name[1024];
 	unsigned long showAllGames = 0;
 	RegistryRetrieveULong(BW_SETUP_REGISTRY_KEY, "LeetLamer", &showAllGames);
 	switch (msg)
@@ -969,7 +964,7 @@ void BWGameSpy::ListGame(GServer server, PEERBool staging, int msg)
 
 static bool IsSameOOSVersion(GServer server)
 {
-	char             version[0x80];
+	char             version[128];
 	unsigned __int64 checksum;
 	strcpy(version, ServerGetStringValue(server, "oosversion", "0"));
 	sscanf(version, "%I64u", &checksum);
@@ -982,7 +977,7 @@ static bool IsSameOOSVersion(GServer server)
 
 void BWGameSpy::GOABasicCallback(PEER peer, PEERBool playing, char* outbuf, int maxlen, void* param)
 {
-	char host[0x100];
+	char host[256];
 	strcpy(host, LHSPrintf("%s", ENCODE_NAME(MPFEData::Data.LocalPlayerName)));
 #ifdef VERSION_BW1W100
 	if (MPFEData::Data.IsOOSGame)
@@ -1013,7 +1008,7 @@ void BWGameSpy::GOABasicCallback(PEER peer, PEERBool playing, char* outbuf, int 
 
 void BWGameSpy::GOAInfoCallback(PEER peer, PEERBool playing, char* outbuf, int maxlen, void* param)
 {
-	char hostName[0x100];
+	char hostName[256];
 	strcpy(hostName, LHSPrintf("%s", ENCODE_NAME((wchar_t*)MPFEData::Data.CurrentChannel)));
 #ifdef VERSION_BW1W100
 	// Staging rooms always held eight players and could not be locked in BW1W100.
@@ -1240,7 +1235,7 @@ void BWGameSpy::EnterGameRoom(bool host, wchar_t* name)
 	}
 	else
 	{
-		char channel[0x100];
+		char channel[256];
 		strcpy(channel, peerGetRoomChannel(LHNetBase::Instance.Peer, StagingRoom));
 		NumBans = 0;
 		chatEnumChannelBans(Chat, channel, EnumBanCallback, NULL, CHATFalse);
@@ -1251,7 +1246,7 @@ void BWGameSpy::EnterGameRoom(bool host, wchar_t* name)
 	peerStopListingGames(LHNetBase::Instance.Peer);
 	if (host)
 	{
-		char channel[0x100];
+		char channel[256];
 		strcpy(channel, peerGetRoomChannel(LHNetBase::Instance.Peer, StagingRoom));
 		NumBans = 0;
 		chatEnumChannelBans(Chat, channel, EnumBanCallback, NULL, CHATFalse);
@@ -1267,13 +1262,13 @@ void BWGameSpy::EnterGameRoom(bool host, wchar_t* name)
 			Instance.LeaveGameChannel();
 			return;
 		}
-		char channel[0x100];
+		char channel[256];
 		strcpy(channel, channelName);
 		chatGetChannelMode(Chat, channel, ChannelModeCallback, NULL, CHATTrue);
 		MPFEHasCreature hasCreature;
 		hasCreature.Send(NULL);
 #else
-		char channel[0x100];
+		char channel[256];
 		strcpy(channel, peerGetRoomChannel(LHNetBase::Instance.Peer, StagingRoom));
 		chatGetChannelMode(Chat, channel, ChannelModeCallback, NULL, CHATTrue);
 #endif
@@ -1312,8 +1307,8 @@ void BWGameSpy::KickPlayerFromChannel(MPFEPlayerDetails* player)
 	{
 		return;
 	}
-	char channel[0x100];
-	char nick[0x100];
+	char channel[256];
+	char nick[256];
 	strcpy(channel, peerGetRoomChannel(LHNetBase::Instance.Peer, StagingRoom));
 #ifdef VERSION_BW1W100
 	strcpy(nick, LHSPrintf("%s", ENCODE_NAME(player->GetName())));
@@ -1331,8 +1326,8 @@ void BWGameSpy::BanPlayerInChannel(MPFEPlayerDetails* player)
 	{
 		return;
 	}
-	char channel[0x100];
-	char nick[0x100];
+	char channel[256];
+	char nick[256];
 	strcpy(channel, peerGetRoomChannel(LHNetBase::Instance.Peer, StagingRoom));
 	strcpy(nick, LHSPrintf("%s", ENCODE_NAME(player->GetName())));
 	chatBanUser(Chat, channel, nick);
@@ -1341,7 +1336,7 @@ void BWGameSpy::BanPlayerInChannel(MPFEPlayerDetails* player)
 #ifndef VERSION_BW1W100
 void BWGameSpy::LockChannel(bool lock)
 {
-	char channel[0x100];
+	char channel[256];
 	strcpy(channel, peerGetRoomChannel(LHNetBase::Instance.Peer, StagingRoom));
 	Locked = lock;
 	ChannelMode.InviteOnly = (CHATBool)(lock == true);
@@ -1351,7 +1346,7 @@ void BWGameSpy::LockChannel(bool lock)
 
 void BWGameSpy::SetInvite(bool invite)
 {
-	char channel[0x100];
+	char channel[256];
 	strcpy(channel, peerGetRoomChannel(LHNetBase::Instance.Peer, StagingRoom));
 	ChannelMode.InviteOnly = (CHATBool)(invite == true);
 	chatSetChannelMode(Chat, channel, &ChannelMode);

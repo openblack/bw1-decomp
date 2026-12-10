@@ -215,16 +215,23 @@ the offsets of what follows them (§1).
   349 KB. 1.00's `Abode` needs it between 301 KB (the end of the unit's own functions) and 397 KB
   (`LHListHead<Villager>::AddToLast`, among the template members instantiated at the end).
 - `BlackPCHCodeAfterObject` and `BlackPCHCodeAfterLH3DMapCoords`, after `Object.h` in the other
-  versions: 11264 statements in all, with `LH3DMapCoords`'s default constructor
+  versions: about 11200 statements in all, with `LH3DMapCoords`'s default constructor
   (`LH3DMapCoordsInline.h`) held back between them. `Camera` emits it after `??_GGCamera` and
   before `CantExitCurrentMode`, as the image has it, only with the right number of statements
-  ahead of it: 1465 in 1.20 and 1.30, 2448 in 1.10 and 2520 in Creature Isle since the game and LH3DLib
+  ahead of it: 1401 in 1.20 and 1.30 (LHTimer's functions ahead of `Object.h` give the code of the other 64),
+  2425 in 1.10 and 2497 in Creature Isle, since the game and LH3DLib
   share one `LHMatrix.h` and one `LHPoint.h` (1497, 2496 and 2568 before), where `Camera.cpp` also includes
   `HelpSystem.h` (without it the constructor comes out after `GCamera::Save`). `MapCoords`'s two-float
   constructor, defined in its class in `MapCoords.h`, took 8 statements off in 1.20 and 1.30 and 32 in 1.10 and
   Creature Isle, where the windows (about 1 to 22 and 28 to 32 statements off; lines count too, so sweep whole `REPEAT_8`
   lines) do not overlap. The rest follows it, so that nothing else moves. `LH3DObject::SetPosition` and
   `Point2D::Point2D` follow both functions (`AnimatedStatic`).
+  The function straddles line 128 of `BlackPCH.h`, where the code IL's line markers grow from 3 bytes to 5
+  (`msvc6_passes.md`), so every line added to `BlackPCH.h` ahead of it, even one inside an `#if` the version
+  skips, pushes a line of statements past 128 and adds 2 bytes per statement on it: 130 bytes for a `REPEAT_64`
+  line. Bytes on a line do not count. The 1.10 and Creature Isle statements sit just below 128, so their
+  windows are one or two lines wide (1.10 from 2 lines fewer to 1 more, Creature Isle from 1 fewer to 2 more):
+  inlining the 8 includes ahead of `Object.h` (11 lines) took 23 statements off them.
 - `BLACK_PCH_PADDING`: the split above and the out-of-class constructor add 5 declarations ahead of
   every unit's own code (3 and 2), which moves c2's symbol-number tie-breaks
   (`msvc6_symbol_numbering.md`), and so do `LHPoint::GetSquareNorm` and the two-argument

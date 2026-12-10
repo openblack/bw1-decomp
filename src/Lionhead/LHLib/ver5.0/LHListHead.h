@@ -205,11 +205,11 @@ struct LHListHead
 	// BW1W120 inlined BW1M119 inlined
 	T* GetPrevious(T* element) const
 	{
-		if (head == element)
+		T* walker = head;
+		if (walker == element)
 		{
 			return NULL;
 		}
-		T* walker = head;
 		while (walker != NULL && walker->next != element)
 		{
 			walker = walker->next;

@@ -178,6 +178,8 @@ public:
 	static bool32_t AutoEndFight;
 	// BW1W120 009ce6b4
 	static bool32_t TiltKeepsFocusHeight;
+	// BW1W120 00c5e168
+	static bool Dragging;
 	// BW1W120 00c5e16c
 	static int InstanceCount;
 	// BW1W120 00c5e170

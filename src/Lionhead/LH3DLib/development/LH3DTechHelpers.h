@@ -10,6 +10,13 @@
 // c2's symbol numbering and takes matched functions such as TattooEditor::CreateFakeCreature out of their matching
 // windows.
 
+// Inliner IL size: <= 40
+// BW1W120 inlined BW1M119 inlined
+inline void SetGameTimeInc(uint32_t game_time_inc)
+{
+	LH3DTech::g_game_time_inc = game_time_inc;
+}
+
 // Inliner IL size: 163
 // BW1W120 inlined BW1M119 inlined
 inline void SetClipFlags(unsigned long* flags, const Vertex3D* vertex)

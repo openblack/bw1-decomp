@@ -65,16 +65,27 @@ inline void BlackPCHCodeBeforeObject(float* values)
 
 #include "BaseInfo.h"
 
-// In 1.20 and 1.30 more code stood between GBaseInfo's and Object.h's: Balance emits GObjectInfo::LoadBinary
-// between GTreeInfo's Load and LoadBinary.
+// In 1.20 and 1.30 more code stood between GBaseInfo's and GObjectInfo's: Balance emits GObjectInfo::LoadBinary
+// among GTreeInfo's loaders. LHTimer's inline functions stood there after GameThingWithPos's code: BWGameSpy, whose
+// Think is the first to need them, emits Stop after DisconnectedCallback, and MSeconds and SetSpeedUpFactor after
+// PlayerMessageCallback. The headers Object.h includes ahead of ObjectInfo.h come first, in its order.
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 inline void BlackPCHCodeAfterBaseInfo(float* values)
 {
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	values[0] += values[1];
-	values[0] += values[1];
 }
+
+#include <chlasm/AllMeshes.h>
+#include <chlasm/Enum.h>
+#include <chlasm/HelpTextEnums.h>
+
+#include "GameReturns.h"
+#include "GameThingWithPos.h"
+#include "LHPTR.h"
+#include "MapCoords.h"
+
+#include <Lionhead/LHLib/ver5.0/LHTimer.inl>
 #endif
 
 #include "Object.h"
@@ -88,7 +99,6 @@ inline void BlackPCHCodeAfterBaseInfo(float* values)
 #ifndef VERSION_BW1W100
 inline void BlackPCHCodeAfterObject(float* values)
 {
-	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
@@ -134,15 +144,7 @@ inline void BlackPCHCodeAfterObject(float* values)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	values[0] += values[1];
-	values[0] += values[1];
-	values[0] += values[1];
-	values[0] += values[1];
-	values[0] += values[1];
-	values[0] += values[1];
-	values[0] += values[1];
+	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 #endif
 #ifdef VERSION_BW1WCI
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
@@ -369,8 +371,6 @@ enum BLACK_PCH_PADDING
 	BLACK_PCH_PADDING_31,
 	BLACK_PCH_PADDING_32,
 	BLACK_PCH_PADDING_33,
-	BLACK_PCH_PADDING_34,
-	BLACK_PCH_PADDING_35,
 #elif defined(VERSION_BW1W110)
 	BLACK_PCH_PADDING_30,
 #else
