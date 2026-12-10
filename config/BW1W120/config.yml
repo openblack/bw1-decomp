@@ -111,6 +111,12 @@ block_relocations:
   - source: 0x008D7620
   - source: 0x008D77DC
   - source: 0x008D7F9C
+# String tails ("Pot\0", "Pit\0", " %s\0"), credit names in wide characters, MPFEData::TeamColors' grey and
+# the puzzle game's character grids read as addresses inside library code.
+  - source: 0x00900A38
+  - source: 0x0093AA5C
+  - source: 0x0093AA80
+  - source: 0x00BF456C
 # The import descriptors, lookup tables and hint/name table, and the export directory, hold RVAs
 # and names that read as addresses.
   - source: 0x009BF6E8
