@@ -438,7 +438,7 @@ LH_RETURN __cdecl GSetup::MapCommandProcess(long command, LHScriptPramX<char>* p
 		break;
 #endif
 	case SCRIPT_MAP_COMMANDS_KEYCONFIG:
-		_strlwr(params->text[0]);
+		strlwr(params->text[0]);
 		for (int key = 0; key < LH_KEY_TO_ASCII_TABLE_SIZE; key++)
 		{
 			if (LHKeyToAsciiTable[key] == params->text[0][0])
@@ -1508,7 +1508,7 @@ LH_RETURN __cdecl GSetup::FeatureMapCommandProcess(long command, LHScriptPramX<c
 	case SCRIPT_FEATURE_COMMANDS_SET_LAND_BALANCE: {
 		long  land = params->number[1];
 		float balance = params->flt[2];
-		if (_strnicmp(params->text[0], "all", sizeof("all") - 1) == 0)
+		if (strnicmp(params->text[0], "all", sizeof("all") - 1) == 0)
 		{
 			for (GPlayer* player = GGame::g_game->GetNextPlayer(NULL); player != NULL;
 			     player = GGame::g_game->GetNextPlayer(player))

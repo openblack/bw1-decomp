@@ -2719,7 +2719,7 @@ void Creature::UpdateStatsWhenObjectEaten(Object* object)
 CreatureSpeechItem::CreatureSpeechItem(wchar_t* text, LHPlayer* player)
 {
 	StartTime = GGame::g_game->GameTimeMilliseconds;
-	Text = _wcsdup(text);
+	Text = wcsdup(text);
 	Player.SetDetails(player);
 }
 

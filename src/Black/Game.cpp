@@ -1573,7 +1573,7 @@ void GGame::Loop()
 		{
 			if (FrontEnd::PreviousProfile[0] == 0 ||
 			    (g_game->GameMode != GAME_MODE_RESTART &&
-			     _wcsicmp(PlayerProfile::Profile.CurrentProfile, FrontEnd::PreviousProfile) == 0))
+			     wcsicmp(PlayerProfile::Profile.CurrentProfile, FrontEnd::PreviousProfile) == 0))
 			{
 				SaveGameRoom::InstantSaveGame(SAVE_GAME_ROOM_AUTO_SAVE_SLOT);
 			}
@@ -1582,7 +1582,7 @@ void GGame::Loop()
 				char16_t restoreProfile[32];
 				wcscpy(restoreProfile, PlayerProfile::Profile.CurrentProfile);
 				if (PlayerProfile::ProfileExists(FrontEnd::PreviousProfile) &&
-				    _wcsicmp(PlayerProfile::Profile.CurrentProfile, FrontEnd::PreviousProfile) != 0)
+				    wcsicmp(PlayerProfile::Profile.CurrentProfile, FrontEnd::PreviousProfile) != 0)
 				{
 					PlayerProfile::SetCurrentProfile(FrontEnd::PreviousProfile);
 					SaveGameRoom::InstantSaveGame(SAVE_GAME_ROOM_AUTO_SAVE_SLOT);

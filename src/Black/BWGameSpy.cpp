@@ -264,7 +264,7 @@ int  BWGameSpy::NumBans = 0;
 
 static bool GetLHUIDFromIRCNick(const char* nick, LH_USER_ID* id)
 {
-	if (_strnicmp(nick, IRC_NICK_PREFIX, IRC_NICK_PREFIX_LEN) != 0)
+	if (strnicmp(nick, IRC_NICK_PREFIX, IRC_NICK_PREFIX_LEN) != 0)
 	{
 		return false;
 	}

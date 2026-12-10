@@ -1296,11 +1296,11 @@ int GAbodeInfo::GetInfoFromText(char* text)
 	{
 		char*  tribeText = GTribeInfo::GetTribeTextArray()[GTribeInfo::GetInfo()[tribe].type];
 		size_t length = strlen(tribeText);
-		if (_strnicmp(text, tribeText, length) == 0 && text[length] == '_')
+		if (strnicmp(text, tribeText, length) == 0 && text[length] == '_')
 		{
 			for (uint32_t number = 0; number < ABODE_NUMBER_LAST; number++)
 			{
-				if (_stricmp(&text[length + 1], GetInfo()[tribe * ABODE_NUMBER_LAST + number].GetDescription()) == 0)
+				if (stricmp(&text[length + 1], GetInfo()[tribe * ABODE_NUMBER_LAST + number].GetDescription()) == 0)
 				{
 					return tribe * ABODE_NUMBER_LAST + number;
 				}

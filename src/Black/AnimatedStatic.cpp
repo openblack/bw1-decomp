@@ -223,7 +223,7 @@ int AnimatedStatic::GetInfoFromText(char* text)
 	for (GAnimatedStaticInfo* info = GAnimatedStaticInfo::Infos;
 	     info < &GAnimatedStaticInfo::Infos[ANIMATED_STATIC_INFO_LAST]; info++)
 	{
-		if (_stricmp(text, info->GetInfoText()) == 0)
+		if (stricmp(text, info->GetInfoText()) == 0)
 		{
 			return index;
 		}
