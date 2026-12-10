@@ -5387,6 +5387,7 @@
 0x0089D1C7 copy_run 0x0089D093  # GameSpy pingerMain
 0x0089D2D8 jmp_run 0x0089D1C7  # GameSpy pingerMain
 0x0089D388 copy_run 0x0089D2D8  # GameSpy pingerMain
+0x0089D627 copy_run 0x0089D388  # LHJpeg
 0x0089D982 copy_run 0x0089D627  # jcapimin
 0x0089D989 copy_run 0x0089D627  # jcapimin
 0x0089DA63 copy_run 0x0089D982  # jcapimin

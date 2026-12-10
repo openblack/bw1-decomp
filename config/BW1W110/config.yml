@@ -2020,6 +2020,10 @@ add_relocations:
   - source: 0x0082655F
     type: x86_abs32
     target: '__real@4@3ffaa3d70a0000000000'
+# LHJpeg vtable entries.
+  - source: 0x009958B0
+    type: x86_abs32
+    target: '??_ELHJpeg@@UAEPAXI@Z'
 # LH3DDivers exception-handling unwind maps and their cleanup actions.
   - source: 0x009AE940
     type: x86_abs32

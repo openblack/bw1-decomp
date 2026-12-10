@@ -1922,7 +1922,7 @@ config.libs = [
             GameSpyObject(Matching, "GameSpy/CEngine/gserverlist.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/pinger/pingerMain.c", progress_category="sdk"),
 
-            Object(NonMatching, "Lionhead/LHLib/ver5.0/LHJpeg.cpp", progress_category="sdk"),
+            Object(NonMatching, "Lionhead/LHLib/ver5.0/LHJpeg.cpp", progress_category="sdk", extra_cflags=["/GR-"]),
 
             Object(Matching, "jpeg/jcapimin.c", progress_category="sdk"),
             Object(Matching, "jpeg/jerror.c", progress_category="sdk"),

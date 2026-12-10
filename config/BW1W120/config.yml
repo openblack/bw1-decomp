@@ -2189,6 +2189,10 @@ add_relocations:
   - source: 0x0099D87C
     type: x86_abs32
     target: '??_EWorshipSpellIcon@@UAEPAXI@Z'
+# LHJpeg vtable entries.
+  - source: 0x009A59B0
+    type: x86_abs32
+    target: '??_ELHJpeg@@UAEPAXI@Z'
 # The catch handler in the istream exception table is inside operator>>(unsigned long&).
   - source: 0x009BC3A4
     type: x86_abs32

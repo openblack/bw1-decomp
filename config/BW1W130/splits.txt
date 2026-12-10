@@ -5206,7 +5206,7 @@ GameSpy/pinger/pingerMain.c:
 Lionhead/LHLib/ver5.0/LHJpeg.cpp:
 	.text       start:0x0089D5D0 end:0x0089D740
 	.rdata      start:0x00A25C14 end:0x00A25C18
-	.data       start:0x00CBBDB8 end:0x00CBBDC8
+	.data       start:0x00CBBDB8 end:0x00CBBDC7
 
 jpeg/jcapimin.c:
 	.text       start:0x0089D740 end:0x0089DAE0
