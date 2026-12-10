@@ -411,7 +411,10 @@ def verify_sections(img, m, va):
         v = va[s.index]
         isec = img.section_at(v)
         want = ".data" if out_bin(s.name) == ".bss" else out_bin(s.name)
-        if isec is None or isec[0] != want or v + s.size > isec[1] + isec[2]:
+        # a COMDAT literal another object defined first lives in that object's
+        # section: LHAudio's own sources keep their string literals in .data
+        shared = s.is_comdat and want in (".rdata", ".data") and isec is not None and isec[0] in (".rdata", ".data")
+        if isec is None or (isec[0] != want and not shared) or v + s.size > isec[1] + isec[2]:
             bad.append(s.name)
             continue
         if s.uninit:

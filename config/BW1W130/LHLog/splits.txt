@@ -25,7 +25,7 @@ Sections:
 	.CRT$XPZ    type:data vaddr:0x1001D034 end:0x1001D038
 	.CRT$XTA    type:data vaddr:0x1001D038 end:0x1001D03C
 	.CRT$XTB    type:data vaddr:0x1001D03C end:0x1001D040
-	.CRT$XTZ    type:data vaddr:0x1001D040 end:0x1001D050
+	.CRT$XTZ    type:data vaddr:0x1001D040 end:0x1001D044
 	.bss        type:bss vaddr:0x1001ED80 end:0x1002A5DC
 	.rsrc       type:rodata align:4096
 
