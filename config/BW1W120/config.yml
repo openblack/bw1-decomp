@@ -12,6 +12,9 @@ block_relocations:
 # 0x800000 (a flag, and the float bits of 1.0e-38) and deflate's 0x800020/0x800080 configuration words read as
 # addresses inside ComputeFlags (LH3DIsland).
   - source: 0x004035C4
+  - source: 0x0054452D
+  - source: 0x0054453B
+  - source: 0x00544568
   - source: 0x00574070
   - source: 0x00577151
   - source: 0x0061AE7C
@@ -782,11 +785,36 @@ add_relocations:
   - source: 0x00510943
     type: x86_rel32
     target: '?MoveFromObjectToObject@FireEffect@@SAXPAVObject@@0@Z'
+# GFeatureInfo::Infos' destructor loop and Feature::GetInfoFromText end at the end of the array, the end of the unit's
+# .bss, not at the next unit's data. GFlowersInfo::Infos' destructor loop starts from its end, not at the guard of
+# GFeatureInfo::Infos.
+  - source: 0x005272F7
+    type: x86_abs32
+    target: '?Infos@GFeatureInfo@@2PAV1@A'
+    addend: 0x56B0
+  - source: 0x0052776C
+    type: x86_abs32
+    target: '?Infos@GFeatureInfo@@2PAV1@A'
+    addend: 0x56B0
+  - source: 0x005278E7
+    type: x86_abs32
+    target: '?Infos@GFlowersInfo@@2PAV1@A'
+    addend: 0x250
 # MOV ESI is the end of GSingleMapFixedInfo::Infos for its destructor loop, not the next unit's data.
   - source: 0x0052DD27
     type: x86_abs32
     target: '?Infos@GSingleMapFixedInfo@@2PAV1@A'
     addend: 0x410
+# frontend.cpp's std::wstring::_Copy: the catch funclet's continuation address and the catch handler entry in its
+# .xdata$x handler table point inside the function (dtk leaves both unrelocated).
+  - source: 0x00545B3D
+    type: x86_abs32
+    target: '?_Copy@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@AAEXI@Z'
+    addend: 0x82
+  - source: 0x009BBD14
+    type: x86_abs32
+    target: '?_Copy@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@AAEXI@Z'
+    addend: 0x5E
 # CheckSquareFunction's row pointer starts at LandAvoid[z - 1], one row before the array.
   - source: 0x0054B045
     type: x86_abs32

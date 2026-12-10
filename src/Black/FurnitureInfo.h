@@ -19,10 +19,12 @@ public:
 
 	// Override methods
 
-	// BW1W120 0054a3c0 BW1M119 010fbda0
-	virtual ~GFurnitureInfo();
 	// BW1W120 0054a350 BW1M119 010fbeb0
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
+	{
+		info_count = FURNITURE_INFO_LAST;
+		return Infos;
+	}
 
 	// Static data
 

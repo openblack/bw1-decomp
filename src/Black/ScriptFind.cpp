@@ -134,7 +134,7 @@ uint32_t GScript::GetSubType(GameThingWithPos* thing)
 	case SCRIPT_OBJECT_TYPE_CREATURE_ISLE_BUILDING:
 		return (const GCreatureIslesBuldingsInfo*)((Object*)thing)->info - GCreatureIslesBuldingsInfo::GetInfo();
 	case SCRIPT_OBJECT_TYPE_FLOWERS:
-		return (const GFlowersInfo*)((Object*)thing)->info - GFlowersInfo::GetInfo();
+		return (const GFlowersInfo*)((Object*)thing)->info - GFlowersInfo::Infos;
 #endif
 	default:
 		ScriptErrorMessage("Unknown type for search");
