@@ -4842,7 +4842,7 @@ Lionhead/LH3DLib/development/LandCell.cpp:
 	.text       start:0x0083FF70 end:0x00840410
 	.bss        start:0x00F5E6C4 end:0x00F5EEC4
 
-Lionhead/LHLib/ver5.0/Route.cpp:
+Lionhead/LH3DLib/development/Route.cpp:
 	.text       start:0x00840410 end:0x008419C0
 	.rdata      start:0x00A234C8 end:0x00A234E8
 	.CRT$XCU    start:0x00A47E08 end:0x00A47E10 align:4
@@ -4961,7 +4961,7 @@ Lionhead/LH3DLib/development/LH3DHand.cpp:
 	.data       start:0x00CBA408 end:0x00CBA41C
 	.bss        start:0x00F867E0 end:0x00F87570
 
-Lionhead/LHLib/ver5.0/RPFollow.cpp:
+Lionhead/LH3DLib/development/RPFollow.cpp:
 	.text       start:0x00868B00 end:0x0086A140
 	.text$x     start:0x008AD3D0 end:0x008AD410 align:4
 	.rdata      start:0x00A2359C end:0x00A235AC
@@ -4983,7 +4983,7 @@ Lionhead/LH3DLib/development/CollideBox.cpp:
 Lionhead/LH3DLib/development/LH3DBoundingBox.cpp:
 	.text       start:0x0086DE00 end:0x0086E140
 
-Lionhead/LHLib/ver5.0/RPAvoid.cpp:
+Lionhead/LH3DLib/development/RPAvoid.cpp:
 	.text       start:0x0086E140 end:0x0086E780
 	.rdata      start:0x00A235B0 end:0x00A235B8
 	.CRT$XCU    start:0x00A47E58 end:0x00A47E60 align:4
@@ -5009,7 +5009,7 @@ Lionhead/LH3DLib/development/DynamicLightAndShadow.cpp:
 Lionhead/LH3DLib/development/LH3DCamera.cpp:
 	.text       start:0x00872620 end:0x008731F0
 
-Lionhead/LHLib/ver5.0/RPlan.cpp:
+Lionhead/LH3DLib/development/RPlan.cpp:
 	.text       start:0x008731F0 end:0x00874D80
 	.text$x     start:0x008AD410 end:0x008AD550 align:4
 	.rdata      start:0x00A235E8 end:0x00A235F0

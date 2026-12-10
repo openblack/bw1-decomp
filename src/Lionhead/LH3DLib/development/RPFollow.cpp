@@ -1,9 +1,9 @@
-#include <Lionhead/LHLib/ver5.0/RPFollow.h>
+#include <Lionhead/LH3DLib/development/RPFollow.h>
 
 #include <Black/LandscapeConstants.h>
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
-#include <Lionhead/LHLib/ver5.0/RPlan.h>
-#include <Lionhead/LHLib/ver5.0/Route.h>
+#include <Lionhead/LH3DLib/development/RPlan.h>
+#include <Lionhead/LH3DLib/development/Route.h>
 
 #include <math.h>   /* For atan2, cos, sin, sqrt */
 #include <minmax.h> /* For min, max */
