@@ -183,6 +183,73 @@ block_relocations:
   - source: 0x00EE06C0
   - source: 0x00EE0B04
 add_relocations:
+# Game code calls strnicmp by its old name (OLDNAMES maps it onto _strnicmp): libcmt's strnicmp comes in
+# only through its own members, 209th of its first pass.
+  - source: 0x0040414C
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x0042496A
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x004249FD
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x0043701E
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005B18E4
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005B1902
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005B1972
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005B19A0
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005B1A11
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005B1A3B
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005B1C6A
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005B1C99
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005B1E25
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005B1E4A
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005E0F63
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005EF04D
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x0060E9D8
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x006AFEAD
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x006E161C
+    type: x86_rel32
+    target: '_strnicmp'
+# Abode and AnimatedStatic call stricmp by its old name (OLDNAMES maps it onto _stricmp): libcmt's
+# stricmp comes in after Balance's getenv, so Balance made the first direct call.
+  - source: 0x00404171
+    type: x86_rel32
+    target: '_stricmp'
+  - source: 0x0041D0F8
+    type: x86_rel32
+    target: '_stricmp'
 # GAbodeInfo::GetInfoFromText compares against GTribeInfo::Infos one past its last entry.
   - source: 0x0040419C
     type: x86_abs32
@@ -517,6 +584,11 @@ add_relocations:
     type: x86_abs32
     target: '?Definitions@GContainerInfo@@2PAV1@A'
     addend: 0x50
+# Game code calls wcsdup by its old name (OLDNAMES maps it onto _wcsdup): libcmt's wcsdup comes in its second pass,
+# after AMaths.
+  - source: 0x0046328E
+    type: x86_rel32
+    target: '_wcsdup'
 # Creature::TrappedInEnclosedSpace stores &Creature::GoToLastSpecifiedPos with a MOV EAX immediate:
 # without the relocation /OPT:REF drops the function.
   - source: 0x004675B2
@@ -638,6 +710,75 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@GSingleMapFixedInfo@@2PAV1@A'
     addend: 0x410
+# Game code calls wcsicmp by its old name (OLDNAMES maps it onto _wcsicmp): libcmt's wcsicmp comes in its second pass,
+# after AMaths.
+  - source: 0x00512656
+    type: x86_rel32
+    target: '_wcsicmp'
+  - source: 0x005205D8
+    type: x86_rel32
+    target: '_wcsicmp'
+  - source: 0x0052060E
+    type: x86_rel32
+    target: '_wcsicmp'
+# Game code calls fileno by its old name (OLDNAMES maps it onto _fileno): libcmt's fileno comes in its second pass,
+# after AMaths.
+  - source: 0x0051B9A0
+    type: x86_rel32
+    target: '_fileno'
+  - source: 0x005DB8C0
+    type: x86_rel32
+    target: '_fileno'
+  - source: 0x005DB992
+    type: x86_rel32
+    target: '_fileno'
+  - source: 0x005E0284
+    type: x86_rel32
+    target: '_fileno'
+  - source: 0x005E033B
+    type: x86_rel32
+    target: '_fileno'
+  - source: 0x005E5453
+    type: x86_rel32
+    target: '_fileno'
+  - source: 0x005E77AB
+    type: x86_rel32
+    target: '_fileno'
+  - source: 0x006ABCD1
+    type: x86_rel32
+    target: '_fileno'
+  - source: 0x006ABE20
+    type: x86_rel32
+    target: '_fileno'
+# Game code calls filelength by its old name (OLDNAMES maps it onto _filelength): libcmt's filelength comes in its second pass,
+# after AMaths.
+  - source: 0x0051B9A6
+    type: x86_rel32
+    target: '_filelength'
+  - source: 0x005DB8C6
+    type: x86_rel32
+    target: '_filelength'
+  - source: 0x005DB998
+    type: x86_rel32
+    target: '_filelength'
+  - source: 0x005E028A
+    type: x86_rel32
+    target: '_filelength'
+  - source: 0x005E0341
+    type: x86_rel32
+    target: '_filelength'
+  - source: 0x005E5459
+    type: x86_rel32
+    target: '_filelength'
+  - source: 0x005E77B1
+    type: x86_rel32
+    target: '_filelength'
+  - source: 0x006ABCD7
+    type: x86_rel32
+    target: '_filelength'
+  - source: 0x006ABE26
+    type: x86_rel32
+    target: '_filelength'
 # CheckSquareFunction's row pointer starts at LandAvoid[z - 1], one row before the array.
   - source: 0x0051E345
     type: x86_abs32
@@ -687,6 +828,23 @@ add_relocations:
     type: x86_abs32
     target: '?InfoList@GMobileObjectInfo@@2PAV1@A'
     addend: 0x2280
+# Game code calls wcsnicmp by its old name (OLDNAMES maps it onto _wcsnicmp): libcmt's wcsnicmp comes in its second pass,
+# after AMaths.
+  - source: 0x005D8AD5
+    type: x86_rel32
+    target: '_wcsnicmp'
+  - source: 0x005D8B09
+    type: x86_rel32
+    target: '_wcsnicmp'
+  - source: 0x005DE025
+    type: x86_rel32
+    target: '_wcsnicmp'
+  - source: 0x005DE1DB
+    type: x86_rel32
+    target: '_wcsnicmp'
+  - source: 0x005DE297
+    type: x86_rel32
+    target: '_wcsnicmp'
 # MOV ESI is the end of GPotInfo::InfoList for its destructor loop, not PowerSpin's data.
   - source: 0x00616987
     type: x86_abs32
@@ -2047,6 +2205,19 @@ add_relocations:
     type: x86_abs32
     target: '?VariableTable@ScriptManage@@2PAV1@A'
     addend: 0x2804
+# Game code calls chdir by its old name (OLDNAMES maps it onto _chdir): libcmt's chdir comes in its second pass,
+# after AMaths.
+  - source: 0x006ACB2A
+    type: x86_rel32
+    target: '_chdir'
+  - source: 0x006ACB3E
+    type: x86_rel32
+    target: '_chdir'
+# Game code calls strlwr by its old name (OLDNAMES maps it onto _strlwr): libcmt's strlwr comes in its second pass,
+# after AMaths.
+  - source: 0x006AD473
+    type: x86_rel32
+    target: '_strlwr'
 # CMP is the end of GMagicInfo::Infos for Town::SaveObject's loop over the town's magic types.
   - source: 0x006CEF58
     type: x86_abs32
