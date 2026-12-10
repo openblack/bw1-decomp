@@ -1621,7 +1621,7 @@ inline uint32_t MobileWallHug_InCircleStuff<clockwise>::MoveToCircleHugCircleSqu
 // 1.00 has no hug editor
 #if !defined(VERSION_BW1W100)
 // BW1W120 0060db30 BW1M119 null
-void EditorHug::PrssKey(LH_KEY key, uint16_t param_2)
+void EditorHug::PrssKey(LH_KEY key, uint16_t modifier)
 {
 	switch (key)
 	{

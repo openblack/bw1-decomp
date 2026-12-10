@@ -428,6 +428,39 @@
 0x00512C8A call_indirect 0x008A90A8  # DialogBoxKeyBinding: __imp___OpenFile_CImmProject__QAEHPBDPAVCImmDevice___Z@4
 0x005136AA call_indirect 0x008A903C  # DialogBoxMain: __imp__DirectXSetupGetVersion
 0x00515B7B call_rel32 0x00401879  # DialogBoxSaveMessage
+0x0051CCFB call_rel32 0x00401879  # EditorAnim
+0x0051EF7B call_rel32 0x00401879  # EditorHug
+0x0051F17A call_indirect 0x008A933C  # EditorHug
+0x0051F5EA call_indirect 0x008A912C  # EditorHug
+0x0051FA7B call_rel32 0x00401879  # EditorHug
+0x0051FB7B call_rel32 0x00401879  # EditorIcon
+0x005200AB call_rel32 0x00401879  # EditorIcon
+0x0052055B call_rel32 0x00401879  # EditorIcon
+0x00520B8A call_indirect 0x008A9034  # EditorIconBase: __imp__DirectInputCreateA@4
+0x00520F8A call_indirect 0x008A9090  # EditorIconBase: __imp___GetDriverVersion_CImmMouse__UAEHAAK00_Z@4
+0x005210EB call_rel32 0x00401879  # EditorIconGraph
+0x00521A8A call_indirect 0x008A903C  # EditorIconGraph
+0x00521AEA call_indirect 0x008A97D0  # EditorIconGraph
+0x00521B4A call_indirect 0x008A9430  # EditorIconGraph
+0x00521B6B call_rel32 0x00401879  # EditorIconGraph
+0x00521C7A call_indirect 0x008A9978  # EditorIconGraph
+0x00521C8B call_rel32 0x00401879  # EditorIconGraph
+0x0052205B call_rel32 0x00401879  # EditorIconGraph
+0x005220AB call_rel32 0x00401879  # EditorIconPDM
+0x005222CA call_indirect 0x008A9014  # EditorIconPDM: __imp__RegSetValueExA@24
+0x005223DB call_rel32 0x00401879  # EditorIconPDM
+0x0052260B call_rel32 0x00401879  # EditorIconPDM
+0x0052293A call_indirect 0x008A9890  # EditorIconPDM: __imp__timeKillEvent@4
+0x0052298B call_rel32 0x00401879  # EditorIconPlace
+0x005229FA call_indirect 0x008A98DC  # EditorIconPlace: __imp__bind@4
+0x0052373B call_rel32 0x00401879  # EditorIconPlace
+0x005237CB call_rel32 0x00401879  # EditorIconPlace
+0x0052385A call_indirect 0x008A935C  # EditorIconStrip
+0x0052404A call_indirect 0x008A90FC  # EditorIconStrip
+0x0052566A call_indirect 0x008A9328  # Effect: __imp_?LHEditBox@@YAHPBDKKKK0HPAD@Z
+0x005256CA call_indirect 0x008A903C  # Effect: __imp__DirectXSetupGetVersion
+0x0052573A call_indirect 0x008A9874  # Effect: __imp__IsWindow@4
+0x00525C1A call_indirect 0x008A94D0  # ExtraFeatures: __imp_?Open@LHHttp2@@QAE?AW4LH_RETURN@@PADG@Z
 0x0052754B call_rel32 0x00401879  # Feature
 0x0052781B call_rel32 0x00401879  # Feature
 0x0052786B call_rel32 0x00401879  # Feature

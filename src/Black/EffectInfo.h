@@ -16,27 +16,19 @@ class Base;
 class GEffectInfo : public GBaseInfo
 {
 public:
-	float    field_0x10;
-	float    field_0x14;
-	float    field_0x18;
-	float    field_0x1c;
-	uint32_t field_0x20;
-	float    field_0x24;
-	uint32_t field_0x28;
-	float    field_0x2c;
+	float    Values[EFFECT_TYPE_LAST];
+	float    Radius;
 	uint32_t field_0x30;
+
+	// BW1W120 inlined BW1M119 inlined
+	float GetValue(int type) const { return Values[type]; }
+	// BW1W120 inlined BW1M119 inlined
+	float GetRadius() const { return Radius; }
 
 	// Override methods
 
-	// BW1W120 00524dd0 BW1M119 010d0950
-	virtual ~GEffectInfo();
 	// BW1W120 00524d70 BW1M119 010d0f00
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
-
-	// Constructors
-
-	// BW1W120 00524d40 BW1M119 010d09f0
-	GEffectInfo();
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count);
 
 	// Static data
 
@@ -49,7 +41,7 @@ public:
 	static GEffectInfo* GetInfo() { return Infos; }
 
 	// TODO(#377): The original declared this class in Effect.h.
-	INFO_DATA_BLOCK(field_0x10, field_0x30)
+	INFO_DATA_BLOCK(Values, field_0x30)
 	INFO_ROOT_LOADERS(27, "Effect.h")
 };
 

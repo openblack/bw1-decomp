@@ -1,6 +1,7 @@
 #ifndef BW1_DECOMP_LH_DIALOG_LIB_INCLUDED_H
 #define BW1_DECOMP_LH_DIALOG_LIB_INCLUDED_H
 
+#ifdef LH_DIALOG_EXPORTS
 #ifndef __AFXWIN_H__
 #error include 'stdafx.h' before including this file for PCH
 #endif
@@ -20,6 +21,9 @@ public:
 };
 
 #define LHDIALOG_API __declspec(dllexport)
+#else
+#define LHDIALOG_API __declspec(dllimport)
+#endif
 
 // BW1W120 10001c80 BW1M119 011311c0 (LHCombined Release)
 LHDIALOG_API int LHEditBox(const char* caption, const char* prompt, const char* text, int max_length, char* result);

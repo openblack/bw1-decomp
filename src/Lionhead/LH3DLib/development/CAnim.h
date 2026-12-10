@@ -16,7 +16,7 @@ struct LHMatrix;
 
 struct RemapInfo
 {
-	long  field_0x0;
+	long  NumOldBones;
 	long  NumBones;
 	long* Remap;
 };

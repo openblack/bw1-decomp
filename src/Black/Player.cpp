@@ -1753,13 +1753,6 @@ WorshipSpellIcon* GPlayer::FindBestSpellIconForSpellSeed(GInterfaceStatus* statu
 	return best;
 }
 
-inline MapCoords::MapCoords(float x, float z, float altitude)
-{
-	SetMetersX(x);
-	SetMetersZ(z);
-	this->altitude = altitude;
-}
-
 MapCoords GPlayer::GetCreatureHomePos()
 {
 	if (citadel.Get() != NULL)

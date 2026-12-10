@@ -1020,20 +1020,21 @@ Black/EditorHug.cpp:
 	.rdata      start:0x008C8780 end:0x008C87C4
 	.rdata$r    start:0x0099BA34 end:0x0099BAB4
 	.CRT$XCU    start:0x009B653C end:0x009B6544 align:4
-	.data       start:0x00BD8698 end:0x00BD86F8
+	.data       start:0x00BD8698 end:0x00BD86D0
 	.bss        start:0x00CB5170 end:0x00CB51A0
 
 Black/EditorIcon.cpp:
 	.text       start:0x0051DAD0 end:0x0051E950
 	.rdata      start:0x008C87C4 end:0x008C894C
 	.rdata$r    start:0x0099BAB8 end:0x0099BC2C
-	.data       start:0x00BD86F8 end:0x00BD87C8
+	.data       start:0x00BD86D0 end:0x00BD8780
 
 Black/EditorIconBase.cpp:
 	.text       start:0x0051E950 end:0x0051F050
 	.rdata      start:0x008C894C end:0x008C8994
 	.rdata$r    start:0x0099BC2C end:0x0099BC5C
 	.CRT$XCU    start:0x009B6544 end:0x009B6560 align:4
+	.data       start:0x00BD8780 end:0x00BD87A8
 	.bss        start:0x00CB51A0 end:0x00CB51DC
 
 Black/EditorIconGraph.cpp:
@@ -1041,7 +1042,7 @@ Black/EditorIconGraph.cpp:
 	.rdata      start:0x008C8994 end:0x008C89EC
 	.rdata$r    start:0x0099BC60 end:0x0099BCAC
 	.CRT$XCU    start:0x009B6560 end:0x009B656C align:4
-	.data       start:0x00BD87C8 end:0x00BD8814
+	.data       start:0x00BD87A8 end:0x00BD8814
 	.bss        start:0x00CB51DC end:0x00CB51FC
 
 Black/EditorIconPDM.cpp:
@@ -1049,22 +1050,22 @@ Black/EditorIconPDM.cpp:
 	.rdata      start:0x008C89EC end:0x008C8A54
 	.rdata$r    start:0x0099BCB0 end:0x0099BD04
 	.CRT$XCU    start:0x009B656C end:0x009B6574 align:4
-	.data       start:0x00BD8814 end:0x00BD8884
+	.data       start:0x00BD8814 end:0x00BD8838
 	.bss        start:0x00CB51FC end:0x00CB520C
 
 Black/EditorIconPlace.cpp:
-	.text       start:0x00520890 end:0x00521750
+	.text       start:0x00520890 end:0x005216F0
 	.rdata      start:0x008C8A54 end:0x008C8AB4
 	.rdata$r    start:0x0099BD08 end:0x0099BD74
 	.CRT$XCU    start:0x009B6574 end:0x009B657C align:4
-	.data       start:0x00BD8884 end:0x00BD88BF
-	.bss        start:0x00CB520C end:0x00CB5218
+	.data       start:0x00BD8838 end:0x00BD88A8
+	.bss        start:0x00CB520C end:0x00CB5214
 
 Black/EditorIconStrip.cpp:
-	.text       start:0x00521750 end:0x005227D0
+	.text       start:0x005216F0 end:0x005227D0
 	.rdata      start:0x008C8AB4 end:0x008C8B00
 	.rdata$r    start:0x0099BD78 end:0x0099BDC4
-	.data       start:0x00BD88C0 end:0x00BD911C
+	.data       start:0x00BD88A8 end:0x00BD911C
 
 Black/EditorPhysics.cpp:
 	.text       start:0x005227D0 end:0x00522A10
