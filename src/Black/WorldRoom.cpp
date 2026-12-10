@@ -77,13 +77,6 @@ bool32_t WorldRoom::DisplayChallenges = true;
 
 static uint32_t UnusedStatic = 0;
 
-inline MapCoords::MapCoords(float meters_x, float meters_z)
-{
-	SetX(meters_x);
-	SetZ(meters_z);
-	SetAltitude(0.0f);
-}
-
 inline WorldRoom* GetWorldRoom()
 {
 	return static_cast<WorldRoom*>(GGame::g_game->temple->GetRoom(TEMPLE_ROOM_WORLD));

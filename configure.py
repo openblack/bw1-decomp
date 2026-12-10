@@ -752,6 +752,7 @@ cflags_lhdialog = [
     "/D_AFXDLL",
     "/D_MBCS",
     "/D_USRDLL",
+    "/DLH_DIALOG_EXPORTS",
 ]
 
 cflags_mfcs42d = [
@@ -1158,15 +1159,17 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/DrawingObject.cpp"),
             GameCodeObject(NonMatching, "Black/EditorAnim.cpp"),
             GameCodeObject(NonMatching, "Black/EditorHug.cpp"),
-            GameCodeObject(NonMatching, "Black/EditorIcon.cpp"),
+            GameCodeObject(Matching, "Black/EditorIcon.cpp"),
             GameCodeObject(NonMatching, "Black/EditorIconBase.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/EditorIconGraph.cpp"),
             GameCodeObject(NonMatching, "Black/EditorIconPDM.cpp"),
-            GameCodeObject(NonMatching, "Black/EditorIconPlace.cpp"),
+            GameCodeObject(Matching, "Black/EditorIconPlace.cpp", pch=PCH_PENDING),
             GameCodeObject(NonMatching, "Black/EditorIconStrip.cpp"),
             GameCodeObject(NonMatching, "Black/EditorPhysics.cpp"),
             GameCodeObject(NonMatching, "Black/Effect.cpp"),
+            GameCodeObject(Matching, "Black/ExclusionEditor.cpp"),
             GameCodeObject(NonMatching, "Black/ExtraFeatures.cpp"),
+            GameCodeObject(Matching, "Black/ExtraFeaturesData.cpp"),
             GameCodeObject(NonMatching, "Black/fallingspell.cpp"),
             GameCodeObject(NonMatching, "Black/Feature.cpp"),
             GameCodeObject(NonMatching, "Black/Field.cpp"),

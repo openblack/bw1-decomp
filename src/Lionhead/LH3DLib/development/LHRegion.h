@@ -44,10 +44,8 @@ struct LHRegion
 	// BW1W120 inlined BW1M119 013e81c0
 	void Set(long x, long y, unsigned long width, unsigned long height)
 	{
-		start.x = x;
-		start.y = y;
-		end.x = x + width - 1;
-		end.y = y + height - 1;
+		start.Set(x, y);
+		end.Set(x + width - 1, y + height - 1);
 	}
 	// BW1W120 007deab0 BW1M119 0114cbe0 (LHCombined Release)
 	int CoordInRegion(const LHCoord& coord) const;

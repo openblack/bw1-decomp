@@ -156,13 +156,6 @@
 
 #define FOOTPATH_LINK_EXTENSION_LENGTH 4
 
-inline MapCoords::MapCoords(float meters_x, float meters_z)
-{
-	SetMetersX(meters_x);
-	SetMetersZ(meters_z);
-	SetAltitude(0.0f);
-}
-
 uint16_t   GameThing::GlobalSaveCount;
 char       GSetup::MapFilename[200];
 char       GLandscape::Filename[200];
@@ -1999,7 +1992,7 @@ bool32_t GSetup::SaveMapRegion(char* file_name, const MapCoords& corner_a, const
 	sprintf(text, GetCommandAsText(SCRIPT_FEATURE_COMMANDS_BRUSH_SIZE), fabs(corner_b.MetersX() - corner_a.MetersX()),
 	        fabs(corner_b.MetersZ() - corner_a.MetersZ()));
 	file.Write(text, strlen(text), NULL);
-	MapCoords origin(minX, minZ);
+	MapCoords origin(minX, minZ, 0.0f);
 	for (unsigned short x = cellMinX; x <= cellMaxX; x++)
 	{
 		for (unsigned short z = cellMinZ; z <= cellMaxZ; z++)

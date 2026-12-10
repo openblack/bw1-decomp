@@ -19,13 +19,22 @@ struct LH3DMesh;
 class LHFile;
 struct LHMatrix;
 
+#define LH3D_ANIM_SET_ANIM_COUNT 0xe8
+
 typedef char ANM_Name[0x20];
+
+enum LH3D_ANIM_LOAD_STATE
+{
+	LH3D_ANIM_LOAD_STATE_NONE = 0,
+	LH3D_ANIM_LOAD_STATE_IN_FILE = 1,
+	LH3D_ANIM_LOAD_STATE_LOADED = 2,
+};
 
 struct LH3DAnimSet
 {
-	CAnim* anims[0xe8];  /* 0x0 */
-	int    loaded[0xe8]; /* 0x3a0 */
-	int    offset[0xe8]; /* 0x740 */
+	CAnim*               anims[LH3D_ANIM_SET_ANIM_COUNT];  /* 0x0 */
+	LH3D_ANIM_LOAD_STATE loaded[LH3D_ANIM_SET_ANIM_COUNT]; /* 0x3a0 */
+	int                  offset[LH3D_ANIM_SET_ANIM_COUNT]; /* 0x740 */
 
 	// Constructors
 

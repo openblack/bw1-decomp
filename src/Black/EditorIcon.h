@@ -36,8 +36,8 @@ class EditorIconShow : public EditorIconBase
 public:
 	LHRegion      Region; /* 0x4 */
 	unsigned long Flags;
-	uint32_t      field_0x18;
-	Game3DObject* Object;
+	Game3DObject* Object; /* 0x18 */
+	bool32_t      ObjectDirty;
 	LH3DColor     ActiveColor; /* 0x20 */
 	LH3DColor     InactiveColor;
 	LH3DColor     TextColor;
@@ -46,9 +46,12 @@ public:
 	bool32_t      LeftClicked;
 	bool32_t      RightClicked;
 	bool32_t      Processed;
-	uint32_t      field_0x40; /* 0x40 */
+	bool32_t      Hidden; /* 0x40 */
 	MESH_LIST     Mesh;
 	char          TextBuffer[EDITOR_ICON_TEXT_SIZE];
+
+	// BW1W120 00be918c
+	static bool32_t ResizeToText;
 
 	// Constructors
 
@@ -67,11 +70,11 @@ public:
 	// Override methods
 
 	// BW1W120 00414c10 BW1M119 010a7f50
-	virtual int IsActive() { return Active; }
+	virtual bool32_t IsActive() { return Active; }
 	// BW1W120 00414c20 BW1M119 010a5760
 	virtual LHRegion* GetRegion() { return &Region; }
 	// BW1W120 0051fe30 BW1M119 012ba220
-	virtual int Process();
+	virtual bool32_t Process();
 	// BW1W120 0051fea0 BW1M119 012ba110
 	virtual void Draw(bool32_t parent_active);
 	// BW1W120 00414c30 BW1M119 010a7f90
@@ -88,7 +91,7 @@ public:
 	// BW1W120 0051ff40 BW1M119 012b9f40
 	virtual void SetRegion(EditorIconPlace& place);
 	// BW1W120 0051ff00 BW1M119 012ba060
-	virtual int MakeActive();
+	virtual bool32_t MakeActive();
 
 	// Non-virtual methods
 
@@ -98,7 +101,9 @@ public:
 	void Init(const char* text, MESH_LIST mesh, LH3DColor* active_color, LH3DColor* inactive_color,
 	          LH3DColor* hilite_color, LH3DColor* text_color);
 	// BW1W120 0051fc70 BW1M119 012ba630
-	void SetG3DObject(MESH_LIST mesh, int param_2);
+	void SetG3DObject(MESH_LIST mesh, bool32_t update_region);
+	// BW1W120 0051fd30 BW1M119 012ba550
+	void GetG3DObjectRegion(LHRegion& region);
 	// BW1W120 0051fd90 BW1M119 012ba330
 	void SetText(const char* text);
 	// BW1W120 0051fd70 BW1M119 012ba4e0
@@ -109,30 +114,136 @@ static_assert(sizeof(EditorIconShow) == 0x148, "Data type is of wrong size");
 class EditorIconBool : public EditorIconShow
 {
 public:
-	char* FalseText; /* 0x148 */
-	int*  Value;
+	char*     FalseText; /* 0x148 */
+	bool32_t* Value;
 
+	// BW1W120 0051ffc0 BW1M119 null
+	EditorIconBool(const LHRegion& region, bool32_t& value, const char* text, const char* false_text,
+	               unsigned long flags);
 	// BW1W120 005200b0 BW1M119 012b9de0
-	EditorIconBool(const LHCoord& coord, int& value, const char* text, const char* false_text, unsigned long flags);
+	EditorIconBool(const LHCoord& coord, bool32_t& value, const char* text, const char* false_text,
+	               unsigned long flags);
 
 	// BW1W120 00520150 BW1M119 012b9d30
 	~EditorIconBool();
 
 	// BW1W120 00520200 BW1M119 012b9bc0
-	virtual int Process();
+	virtual bool32_t Process();
 	// BW1W120 00520270 BW1M119 012b9b70
 	virtual void Draw(bool32_t parent_active);
-	// BW1W120 00520090 BW1M119 012baca0
-	virtual int IsActive();
 	// BW1W120 00520280 BW1M119 012b9aa0
 	virtual char* GetText();
 
 	// BW1W120 00520070 BW1M119 012b9b30
-	virtual int GetValue();
+	virtual bool32_t GetValue() { return *Value; }
 	// BW1W120 00520080 BW1M119 012b9cf0
-	virtual void SetValue(int value);
+	virtual void SetValue(bool32_t value) { *Value = value; }
+	// BW1W120 00520090 BW1M119 012baca0
+	virtual bool32_t IsActive() { return Active || *Value; }
+
+	// BW1W120 00520180 BW1M119 inlined
+	void SetFalseText(const char* false_text);
 };
 static_assert(sizeof(EditorIconBool) == 0x150, "Data type is of wrong size");
+
+class EditorIconTextBox : public EditorIconBase
+{
+public:
+	LHRegion  Region; /* 0x4 */
+	LH3DColor Color;  /* 0x14 */
+	char*     Text;
+
+	// BW1W120 005202b0 BW1M119 null
+	EditorIconTextBox(LHRegion* region, char* text, LH3DColor* color);
+
+	// BW1W120 00520330 BW1M119 null
+	virtual bool32_t IsActive() { return false; }
+	// BW1W120 00520340 BW1M119 null
+	virtual LHRegion* GetRegion() { return &Region; }
+	// BW1W120 00520350 BW1M119 null
+	virtual bool32_t Process() { return true; }
+	// BW1W120 00520360 BW1M119 null
+	virtual char* GetText() { return Text; }
+	// BW1W120 00520370 BW1M119 null
+	virtual void Draw(bool32_t parent_active)
+	{
+		DrawBox(false);
+		DrawTextString(NULL, GetRegion());
+	}
+};
+static_assert(sizeof(EditorIconTextBox) == 0x1c, "Data type is of wrong size");
+
+class EditorIconRequester : public EditorIconBase
+{
+public:
+	LHRegion           Region;     /* 0x4 */
+	LHRegion           TextRegion; /* 0x14 */
+	bool32_t           Active;     /* 0x24 */
+	LH3DColor          ActiveColor;
+	LH3DColor          InactiveColor;
+	uint32_t           field_0x30;
+	EditorIconTextBox* TextBox; /* 0x34 */
+	EditorIconShow*    NoButton;
+	EditorIconShow*    YesButton;
+
+	// BW1W120 00520390 BW1M119 null
+	EditorIconRequester(LHRegion* region, char* text, char* title, char* yes_text, char* no_text);
+	// BW1W120 00520420 BW1M119 null
+	EditorIconRequester(LHCoord* size, char* text, char* title, char* yes_text, char* no_text);
+	// BW1W120 005204a0 BW1M119 null
+	EditorIconRequester(char* text, char* title, char* yes_text, char* no_text);
+
+	// BW1W120 00520510 BW1M119 null
+	~EditorIconRequester();
+
+	// BW1W120 005203f0 BW1M119 null
+	virtual LHRegion* GetRegion() { return &Region; }
+	// BW1W120 005206c0 BW1M119 null
+	virtual bool32_t Process();
+	// BW1W120 00520710 BW1M119 null
+	virtual void Draw(bool32_t parent_active);
+	// BW1W120 00520400 BW1M119 null
+	virtual LHRegion* GetTextRegion() { return &TextRegion; }
+	// BW1W120 00520410 BW1M119 null
+	virtual bool32_t IsActive() { return Active; }
+
+	// BW1W120 00520560 BW1M119 null
+	void Init(char* text, char* title, char* yes_text, char* no_text);
+
+	// BW1W120 inlined BW1M119 null
+	static LHRegion RegionFromCorners(long x1, long y1, long x2, long y2)
+	{
+		LHRegion region;
+		region.start.x = x1;
+		region.start.y = y1;
+		region.end.x = x2;
+		region.end.y = y2;
+		return region;
+	}
+};
+static_assert(sizeof(EditorIconRequester) == 0x40, "Data type is of wrong size");
+
+class EditorIconEditBox : public EditorIconShow
+{
+public:
+	int           MaxLength; /* 0x148 */
+	char*         Buffer;
+	unsigned long Width;
+	unsigned long Height;
+
+	// BW1W120 00520770 BW1M119 null
+	EditorIconEditBox(LHRegion* region, const char* text, char* buffer, int max_length, unsigned long width,
+	                  unsigned long height, unsigned long flags);
+	// BW1W120 00520810 BW1M119 null
+	EditorIconEditBox(const LHCoord& coord, const char* text, char* buffer, int max_length, unsigned long width,
+	                  unsigned long height, unsigned long flags);
+
+	// BW1W120 00520890 BW1M119 null
+	virtual bool32_t Process();
+	// BW1W120 00520920 BW1M119 null
+	virtual void Draw(bool32_t parent_active);
+};
+static_assert(sizeof(EditorIconEditBox) == 0x158, "Data type is of wrong size");
 
 template <typename T> class EditorIconButton : public EditorIconShow
 {
@@ -175,7 +286,7 @@ public:
 	}
 
 	// BW1W120 004d0220 BW1M119 01245cd0
-	virtual int Process()
+	virtual bool32_t Process()
 	{
 		LeftClicked = false;
 		RightClicked = false;
@@ -220,14 +331,10 @@ public:
 	bool32_t Wrap;
 	char     NumberText[EDITOR_ICON_TEXT_SIZE];
 
-	// Constructors
-
 	// BW1W120 004169e0 BW1M119 010a68f0
 	EditorIconNumber(LHRegion region, T& value, T min, T max, U step, const char* text, unsigned long flags,
-	                 bool32_t wrap, int param_9, LH3DColor* active_color, LH3DColor* inactive_color,
+	                 bool32_t wrap, int unused, LH3DColor* active_color, LH3DColor* inactive_color,
 	                 LH3DColor* hilite_color, LH3DColor* text_color);
-
-	// Override methods
 
 	// BW1W120 00416700 BW1M119 010a5e90
 	virtual T GetValue() { return *Value; }
@@ -273,7 +380,7 @@ public:
 		}
 	}
 	// BW1W120 00416b00 BW1M119 010a82c0
-	virtual int Process()
+	virtual bool32_t Process()
 	{
 		LeftClicked = false;
 		RightClicked = false;
@@ -300,7 +407,7 @@ public:
 
 template <typename T, typename U>
 EditorIconNumber<T, U>::EditorIconNumber(LHRegion region, T& value, T min, T max, U step, const char* text,
-                                         unsigned long flags, bool32_t wrap, int param_9, LH3DColor* active_color,
+                                         unsigned long flags, bool32_t wrap, int unused, LH3DColor* active_color,
                                          LH3DColor* inactive_color, LH3DColor* hilite_color, LH3DColor* text_color)
 	: EditorIconShow(region, text, flags, active_color, inactive_color, hilite_color, text_color)
 {
@@ -319,14 +426,12 @@ public:
 	T         PageStep;
 	bool32_t  Dragging;
 
-	// Constructors
-
 	// BW1W120 inlined BW1M119 inlined
 	EditorIconSlider(LHRegion region, T& value, T min, T max, T step, const char* text, unsigned long flags,
-	                 bool32_t wrap, int param_9, LH3DColor* active_color, LH3DColor* inactive_color,
+	                 bool32_t wrap, int unused, LH3DColor* active_color, LH3DColor* inactive_color,
 	                 LH3DColor* hilite_color, LH3DColor* text_color)
-		: EditorIconNumber<T, T>(region, value, min, max, step, text, flags, wrap, param_9, active_color,
-	                             inactive_color, hilite_color, text_color)
+		: EditorIconNumber<T, T>(region, value, min, max, step, text, flags, wrap, unused, active_color, inactive_color,
+	                             hilite_color, text_color)
 	{
 		PageStep = step;
 		Dragging = false;
@@ -335,8 +440,6 @@ public:
 		SetButtonPosition();
 		SetRegion(region);
 	}
-
-	// Override methods
 
 	// BW1W120 00416060 BW1M119 010a4cd0
 	virtual void Draw(bool32_t parent_active)
@@ -347,10 +450,10 @@ public:
 		{
 			MouseOverText = NULL;
 		}
-		DrawBox(&ButtonRegion, &ButtonColor, ButtonColor.a, 0);
+		DrawBox(&ButtonRegion, &ButtonColor, ButtonColor.a, false);
 	}
 	// BW1W120 004160c0 BW1M119 010a4d80
-	virtual int Process()
+	virtual bool32_t Process()
 	{
 		bool32_t processed = false;
 		Processed = true;
@@ -398,35 +501,33 @@ public:
 		SetButtonPosition();
 	}
 
-	// Non-virtual methods
-
 	// BW1W120 inlined BW1M119 010a6660
-	T GetBoxWidth() { return (T)GetRegion()->Width(); }
+	float GetBoxWidth() { return (float)GetRegion()->Width(); }
 	// BW1W120 inlined BW1M119 010a6720
-	T GetBoxHeight() { return (T)GetRegion()->Height(); }
+	float GetBoxHeight() { return (float)GetRegion()->Height(); }
 	// BW1W120 00416b80 BW1M119 010a5d10
-	T GetBoxStart();
+	float GetBoxStart();
 	// BW1W120 00416bc0 BW1M119 010a5bf0
-	T GetBoxSize();
+	float GetBoxSize();
 	// BW1W120 00416c20 BW1M119 010a5ee0
 	bool32_t IsBoxVertical();
 	// BW1W120 inlined BW1M119 010a57a0
-	T GetValueRange() { return Max - Min; }
+	float GetValueRange() { return Max - Min; }
 	// BW1W120 inlined BW1M119 null
 	T GetPageStep() { return PageStep; }
 	// BW1W120 inlined BW1M119 010a5fd0
-	T GetMousePos()
+	float GetMousePos()
 	{
 		if (IsBoxVertical())
 		{
-			return (T)LHSys::TheSystem.mouse.Pos().y;
+			return (float)LHSys::TheSystem.mouse.Pos().y;
 		}
-		return (T)LHSys::TheSystem.mouse.Pos().x;
+		return (float)LHSys::TheSystem.mouse.Pos().x;
 	}
 	// BW1W120 inlined BW1M119 inlined
 	T GetMouseValue()
 	{
-		T mouse = GetMousePos();
+		float mouse = GetMousePos();
 		if (IsBoxVertical())
 		{
 			if (!Dragging)
@@ -455,21 +556,21 @@ public:
 				}
 			}
 		}
-		T position = (mouse - GetBoxStart()) / GetBoxSize();
+		float position = (mouse - GetBoxStart()) / GetBoxSize();
 		CLAMP(position, 0.0f, 1.0f);
-		T range = Max - Min;
+		float range = Max - Min;
 		return position * range + Min;
 	}
 	// BW1W120 00416750 BW1M119 010a6140
 	void SetButtonPosition()
 	{
-		T size = GetBoxSize();
-		T range = Max - Min;
-		T position = (GetValue() - Min) / range;
-		T x = (T)GetRegion()->X1();
-		T y = (T)GetRegion()->Y1();
-		T width;
-		T height;
+		float size = GetBoxSize();
+		float range = Max - Min;
+		float position = (GetValue() - Min) / range;
+		float x = (float)GetRegion()->X1();
+		float y = (float)GetRegion()->Y1();
+		float width;
+		float height;
 		if (IsBoxVertical())
 		{
 			y = size * position + y;
@@ -492,7 +593,7 @@ public:
 		}
 		if (GetRegion()->X1() > x)
 		{
-			x = (T)GetRegion()->X1();
+			x = (float)GetRegion()->X1();
 		}
 		if (x + width > GetRegion()->X2())
 		{
@@ -500,7 +601,7 @@ public:
 		}
 		if (GetRegion()->Y1() > y)
 		{
-			y = (T)GetRegion()->Y1();
+			y = (float)GetRegion()->Y1();
 		}
 		if (y + height > GetRegion()->Y2())
 		{
@@ -510,16 +611,16 @@ public:
 	}
 };
 
-template <typename T> T EditorIconSlider<T>::GetBoxStart()
+template <typename T> float EditorIconSlider<T>::GetBoxStart()
 {
 	if (IsBoxVertical())
 	{
-		return (T)GetRegion()->Y1();
+		return (float)GetRegion()->Y1();
 	}
-	return (T)GetRegion()->X1();
+	return (float)GetRegion()->X1();
 }
 
-template <typename T> T EditorIconSlider<T>::GetBoxSize()
+template <typename T> float EditorIconSlider<T>::GetBoxSize()
 {
 	if (IsBoxVertical())
 	{

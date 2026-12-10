@@ -1036,7 +1036,7 @@ Black/EditorAnim.cpp:
 	.rdata      start:0x008D8760 end:0x008D8790
 	.rdata$r    start:0x009ABAE8 end:0x009ABB34
 	.CRT$XCU    start:0x009C6770 end:0x009C678C align:4
-	.data       start:0x00BE8F68 end:0x00BE9150
+	.data       start:0x00BE8F68 end:0x00BE9138
 	.bss        start:0x00CC6328 end:0x00CC6338
 
 Black/EditorHug.cpp:
@@ -1044,7 +1044,7 @@ Black/EditorHug.cpp:
 	.rdata      start:0x008D8790 end:0x008D87D4
 	.rdata$r    start:0x009ABB34 end:0x009ABBB4
 	.CRT$XCU    start:0x009C678C end:0x009C6798 align:4
-	.data       start:0x00BE9150 end:0x00BE91B0
+	.data       start:0x00BE9138 end:0x00BE918C
 	.bss        start:0x00CC6338 end:0x00CC6368
 
 Black/EditorIcon.cpp:
@@ -1052,29 +1052,30 @@ Black/EditorIcon.cpp:
 	.rdata      start:0x008D87D4 end:0x008D895C
 	.rdata$r    start:0x009ABBB8 end:0x009ABD2C
 	.CRT$XCU    start:0x009C6798 end:0x009C679C align:4
-	.data       start:0x00BE91B0 end:0x00BE9288
+	.data       start:0x00BE918C end:0x00BE9238
 
 Black/EditorIconBase.cpp:
 	.text       start:0x005209D0 end:0x005210D0
 	.rdata      start:0x008D895C end:0x008D89A4
 	.rdata$r    start:0x009ABD2C end:0x009ABD5C
 	.CRT$XCU    start:0x009C679C end:0x009C67B8 align:4
-	.bss        start:0x00CC6368 end:0x00CC63A8
+	.data       start:0x00BE9238 end:0x00BE9264
+	.bss        start:0x00CC6368 end:0x00CC63A4
 
 Black/EditorIconGraph.cpp:
 	.text       start:0x005210D0 end:0x00522090
 	.rdata      start:0x008D89A4 end:0x008D89FC
 	.rdata$r    start:0x009ABD60 end:0x009ABDAC
 	.CRT$XCU    start:0x009C67B8 end:0x009C67C8 align:4
-	.data       start:0x00BE9288 end:0x00BE92D4
-	.bss        start:0x00CC63A8 end:0x00CC63C4
+	.data       start:0x00BE9268 end:0x00BE92B2
+	.bss        start:0x00CC63A4 end:0x00CC63C4
 
 Black/EditorIconPDM.cpp:
 	.text       start:0x00522090 end:0x00522970
 	.rdata      start:0x008D89FC end:0x008D8A64
 	.rdata$r    start:0x009ABDB0 end:0x009ABE04
 	.CRT$XCU    start:0x009C67C8 end:0x009C67D4 align:4
-	.data       start:0x00BE92D4 end:0x00BE934C
+	.data       start:0x00BE92B8 end:0x00BE9300
 	.bss        start:0x00CC63C4 end:0x00CC63D4
 
 Black/EditorIconPlace.cpp:
@@ -1082,40 +1083,50 @@ Black/EditorIconPlace.cpp:
 	.rdata      start:0x008D8A64 end:0x008D8AC4
 	.rdata$r    start:0x009ABE08 end:0x009ABE74
 	.CRT$XCU    start:0x009C67D4 end:0x009C67E0 align:4
-	.data       start:0x00BE934C end:0x00BE9388
-	.bss        start:0x00CC63D4 end:0x00CC63E0
+	.data       start:0x00BE9300 end:0x00BE9370
+	.bss        start:0x00CC63D4 end:0x00CC63DC
 
 Black/EditorIconStrip.cpp:
 	.text       start:0x00523800 end:0x00524740
 	.rdata      start:0x008D8AC4 end:0x008D8B10
 	.rdata$r    start:0x009ABE78 end:0x009ABEC4
 	.CRT$XCU    start:0x009C67E0 end:0x009C67F4 align:4
-	.data       start:0x00BE9388 end:0x00BE9BE4
+	.data       start:0x00BE9370 end:0x00BE93AC
 
 Black/EditorPhysics.cpp:
 	.text       start:0x00524740 end:0x00524D30
 	.rdata      start:0x008D8B10 end:0x008D8B40
 	.CRT$XCU    start:0x009C67F4 end:0x009C680C align:4
+	.data       start:0x00BE93AC end:0x00BE9638
 	.bss        start:0x00CC63E0 end:0x00CC6628
 
 Black/Effect.cpp:
-	.text       start:0x00524D30 end:0x005259D0
+	.text       start:0x00524D30 end:0x005259A0
 	.rdata      start:0x008D8B40 end:0x008D8BC4
 	.rdata$r    start:0x009ABEC8 end:0x009ABFBC
-	.CRT$XCU    start:0x009C680C end:0x009C681C align:4
+	.CRT$XCU    start:0x009C680C end:0x009C6818 align:4
+	.data       start:0x00BE9638 end:0x00BE9693
 	.bss        start:0x00CC6628 end:0x00CC9738
 
+Black/ExclusionEditor.cpp:
+	.text       start:0x005259A0 end:0x005259D0
+	.CRT$XCU    start:0x009C6818 end:0x009C681C align:4
+
 Black/ExtraFeatures.cpp:
-	.text       start:0x005259D0 end:0x00525C80
-	.CRT$XCU    start:0x009C681C end:0x009C6824 align:4
-	.data       start:0x00BE9BE4 end:0x00BE9C54
+	.text       start:0x005259D0 end:0x00525C50
+	.CRT$XCU    start:0x009C681C end:0x009C6820 align:4
+	.data       start:0x00BE9698 end:0x00BE9C18
+
+Black/ExtraFeaturesData.cpp:
+	.text       start:0x00525C50 end:0x00525C80
+	.CRT$XCU    start:0x009C6820 end:0x009C6824 align:4
 
 Black/fallingspell.cpp:
 	.text       start:0x00525C80 end:0x00527290
 	.rdata      start:0x008D8BC4 end:0x008D8C0C
 	.rdata$r    start:0x009ABFC0 end:0x009AC014
 	.CRT$XCU    start:0x009C6824 end:0x009C6830 align:4
-	.data       start:0x00BE9C54 end:0x00BE9C94
+	.data       start:0x00BE9C18 end:0x00BE9C94
 	.bss        start:0x00CC9738 end:0x00CC9740
 
 Black/Feature.cpp:

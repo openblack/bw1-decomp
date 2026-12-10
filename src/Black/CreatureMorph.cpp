@@ -989,7 +989,7 @@ uint32_t LH3DCreature::SaveBinary(char* filename)
 	}
 	file.WriteLong(LH3D_CREATURE_FILE_VERSION);
 	file.WriteLong(LH3D_CREATURE_SPEC_VERSION);
-	WriteBinary(&file, MORPHABLE_ANIM_COUNT);
+	WriteBinary(&file, LH3D_ANIM_SET_ANIM_COUNT);
 	file.WriteLong(RightHand);
 	file.WriteLong(RightFoot);
 	file.WriteLong(RightArmpit);

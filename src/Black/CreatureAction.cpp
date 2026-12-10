@@ -7045,13 +7045,6 @@ const float InverseHomeRange = 0.004f;
 const float InverseNumDangerousSpells = 1.0f / 42.0f;
 const float NeglectedTime = 120.0f;
 
-inline MapCoords::MapCoords(float meters_x, float meters_z)
-{
-	SetX(meters_x);
-	SetZ(meters_z);
-	SetAltitude(0.0f);
-}
-
 void Creature::ConsiderSamplingWeighting(CREATURE_ACTION action, float weight) {}
 
 float Creature::ConstantActionSource(CreaturePlan& plan)

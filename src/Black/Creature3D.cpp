@@ -475,7 +475,7 @@ void LH3DCreature::Init(LHPoint& pos, void* param_2)
 	PointTime = 0;
 	KissTime = 0;
 	TurningCompleted = 0;
-	field_0x51e8 = 1;
+	DrawMode = LH3D_CREATURE_DRAW_MODE_NORMAL;
 	for (i = 0; i < 7; i++)
 	{
 		DanceAnimSpeeds[i] = 1;
@@ -6456,9 +6456,9 @@ void LH3DCreature::DrawNow()
 	{
 		Glows->Draw(this);
 	}
-	switch (field_0x51e8)
+	switch (DrawMode)
 	{
-	case 1: {
+	case LH3D_CREATURE_DRAW_MODE_NORMAL: {
 		Unknown48f550();
 		DynamicShadow->AddDrawing();
 		selected = LH3DObject::g_last_selected_box;
@@ -6680,7 +6680,7 @@ void LH3DCreature::DrawNow()
 		}
 		break;
 	}
-	case 3:
+	case LH3D_CREATURE_DRAW_MODE_BOX:
 		// TODO: AnimEdit's "boite" (collision box) draw mode. The target still tests for it (`sub eax, 2`) and
 		// duplicates the tail into the default path; whatever this case did is optimised away in this build, and an
 		// empty case is folded away entirely here.

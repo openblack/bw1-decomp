@@ -985,21 +985,20 @@ Black/DrawingObject.cpp:
 Black/EditorHug.cpp:
 	.text       start:0x004F9050 end:0x004F9720
 	.CRT$XCU    start:0x008F64F0 end:0x008F6500 align:4
-	.data       start:0x00B16A78 end:0x00B16AA0
 	.bss        start:0x00BE7688 end:0x00BE76C8
 
 Black/EditorIcon.cpp:
-	.text       start:0x004F9720 end:0x004F9EE0
+	.text       start:0x004F9720 end:0x004F9EB0
 	.rdata      start:0x00817058 end:0x00817100
 	.rdata$r    start:0x008DF878 end:0x008DF8FC
-	.data       start:0x00B16AA0 end:0x00B16AC0
+	.data       start:0x00B16A78 end:0x00B16ABC
 
 Black/EditorIconBase.cpp:
-	.text       start:0x004F9EE0 end:0x004FA5E0
+	.text       start:0x004F9EB0 end:0x004FA5E0
 	.rdata      start:0x00817100 end:0x00817148
 	.rdata$r    start:0x008DF8FC end:0x008DF92C
 	.CRT$XCU    start:0x008F6500 end:0x008F651C align:4
-	.data       start:0x00B16AC0 end:0x00B16B04
+	.data       start:0x00B16ABC end:0x00B16B04
 	.bss        start:0x00BE76C8 end:0x00BE7704
 
 Black/EditorIconGraph.cpp:
@@ -1010,7 +1009,7 @@ Black/EditorIconPDM.cpp:
 	.rdata      start:0x00817154 end:0x008171B8
 	.rdata$r    start:0x008DF930 end:0x008DF984
 	.CRT$XCU    start:0x008F651C end:0x008F6530 align:4
-	.data       start:0x00B16B04 end:0x00B16B74
+	.data       start:0x00B16B04 end:0x00B16B28
 	.bss        start:0x00BE7704 end:0x00BE7734
 
 Black/EditorIconPlace.cpp:
@@ -1018,14 +1017,14 @@ Black/EditorIconPlace.cpp:
 	.rdata      start:0x008171B8 end:0x00817218
 	.rdata$r    start:0x008DF988 end:0x008DF9F4
 	.CRT$XCU    start:0x008F6530 end:0x008F6538 align:4
-	.data       start:0x00B16B74 end:0x00B16BAF
-	.bss        start:0x00BE7734 end:0x00BE7740
+	.data       start:0x00B16B28 end:0x00B16B98
+	.bss        start:0x00BE7734 end:0x00BE773C
 
 Black/EditorIconStrip.cpp:
 	.text       start:0x004FB9A0 end:0x004FC1C0
 	.rdata      start:0x00817218 end:0x00817264
 	.rdata$r    start:0x008DF9F8 end:0x008DFA44
-	.data       start:0x00B16BB0 end:0x00B16E58
+	.data       start:0x00B16B98 end:0x00B16E58
 
 Black/EditorPhysics.cpp:
 	.text       start:0x004FC1C0 end:0x004FC340

@@ -91,13 +91,6 @@
 #define ORIGINAL_LINE(line) ((line) < 2865 ? (line) : (line) - 1)
 #endif
 
-inline MapCoords::MapCoords(float meters_x, float meters_z)
-{
-	SetMetersX(meters_x);
-	SetMetersZ(meters_z);
-	SetAltitude(0.0f);
-}
-
 GTownInfo GTownInfo::Definitions[1];
 
 uint32_t Town::CheckSum;
@@ -940,7 +933,8 @@ void Town::SetTownArea(Object* object)
 
 MapCoords Town::GetAreaCentre()
 {
-	return MapCoords((AreaMax.MetersX() + AreaMin.MetersX()) * 0.5f, (AreaMax.MetersZ() + AreaMin.MetersZ()) * 0.5f);
+	return MapCoords((AreaMax.MetersX() + AreaMin.MetersX()) * 0.5f, (AreaMax.MetersZ() + AreaMin.MetersZ()) * 0.5f,
+	                 0.0f);
 }
 
 void Town::UpdateNearestTown()
