@@ -1,6 +1,6 @@
 #include "HelpSystem.h"
 
-#include <LH3DDivers.h>
+#include <LHALL/Released/Headers/LH3DDivers.h>
 #include <Lionhead/LH3DLib/development/LH3DIsland.h>
 #include <Lionhead/LH3DLib/development/LHPoint.h>
 

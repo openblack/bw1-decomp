@@ -10,7 +10,7 @@
 #include <chlasm/CreatureSpec.h>                            /* For CREATURE_ANIMATIONS */
 #include <Lionhead/LH3DLib/development/Blob.h>              /* For DrawASparkle */
 #include <Lionhead/LH3DLib/development/CollideBox.h>        /* For struct CollideBox */
-#include <LH3DDivers.h>                                     /* For FishRush */
+#include <LHALL/Released/Headers/LH3DDivers.h>              /* For FishRush */
 #include <Lionhead/LH3DLib/development/LH3DComplexObject.h> /* For LH3DComplexObject */
 #include <Lionhead/LH3DLib/development/LH3DMath.h>          /* For angle_correct, heading_from_direction_vector */
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>          /* For LH3DMesh */
