@@ -1970,6 +1970,8 @@ config.libs = [
             Object(Matching, "jpeg/jidctflt.c", progress_category="sdk"),
             Object(Matching, "jpeg/jidctred.c", progress_category="sdk"),
 
+            Object(NonMatching, "Lionhead/LHRedirectFileAccess/LHRedirectFileAccess.cpp", progress_category="sdk"),
+
             LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\_ios.obj", progress_category="sdk"),
             LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\fstream.obj", progress_category="sdk"),
             LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\istrget.obj", progress_category="sdk"),
@@ -2866,6 +2868,7 @@ RUNBLACK_STATIC_LIBRARIES = [
     ("LH3DLib", "LH3DLib", ["Lionhead/LH3DLib/"]),
     ("GameSpy", "GameSpy SDK", ["GameSpy/"]),
     ("LHJpeg", "LHJpeg (libjpeg)", ["Lionhead/LHLib/ver5.0/LHJpeg.cpp", "jpeg/"]),
+    ("LHRedirectFileAccess", "LHRedirectFileAccess", ["Lionhead/LHRedirectFileAccess/"]),
 ]
 
 

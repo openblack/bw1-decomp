@@ -5201,7 +5201,6 @@ GameSpy/pinger/pingerMain.c:
 Lionhead/LHLib/ver5.0/LHJpeg.cpp:
 	.text       start:0x008B9B90 end:0x008B9CF0
 	.rdata      start:0x00A15E28 end:0x00A15E2C
-	.bss        start:0x010312A4 end:0x01031380
 
 jpeg/jdapimin.c:
 	.text       start:0x008B9CF0 end:0x008BA220
@@ -5347,6 +5346,11 @@ jpeg/jfdctfst.c:
 jpeg/jfdctflt.c:
 	.text       start:0x008CCE60 end:0x008CD0D0
 	.rdata      start:0x00A168CC end:0x00A168DC
+
+Lionhead/LHRedirectFileAccess/LHRedirectFileAccess.cpp:
+	.text       start:0x008CD0D0 end:0x008CD3A8
+	.data       start:0x00CAF7F4 end:0x00CAF9FC
+	.bss        start:0x010312A4 end:0x01031380
 
 lib/libircmt/cpu_disp_mt.obj:
 	.text       start:0x008CD3B0 end:0x008CD510
