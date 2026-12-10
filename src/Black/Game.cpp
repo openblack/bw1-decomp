@@ -1,4 +1,5 @@
 #include "Game.h"
+#include <Lionhead/LHLib/ver5.0/LHTimer.inl>
 
 char* const GGame::NetworkApplication = "Lionhead";
 char* const GGame::NetworkChannel = "Channel";
@@ -158,6 +159,7 @@ char* const GGame::NetworkPassword = "Password";
 #include <Lionhead/LH3DLib/development/LH3DAtmos.h>
 #include <Lionhead/LH3DLib/development/LH3DRender.h>
 #include <Lionhead/LH3DLib/development/LH3DTech.h>
+#include <Lionhead/LH3DLib/development/LH3DTechHelpers.h>
 #include <Lionhead/LH3DLib/development/LHVideoPlayer.h>
 #include <Lionhead/LH3DLib/development/Prss.h>
 #include <Lionhead/LH3DLib/development/SnowCover.h>
@@ -199,6 +201,11 @@ char* const GGame::NetworkPassword = "Password";
 #include "logo.h"
 #include <Lionhead/LH3DLib/development/LH3DFade.h>
 #include <Lionhead/LHLib/ver5.0/LHKey.h>
+#if defined(VERSION_BW1W130)
+#include <P5/P5dll.h>
+#include <P5/P5Bend.h>
+#include <P5/P5Motion.h>
+#endif
 
 #if defined(VERSION_BW1W100)
 #undef ORIGINAL_LINE
@@ -715,26 +722,13 @@ void PauseGame(int pause)
 		{
 			uint32_t flags = GGame::g_game->GameFlags;
 			GGame::g_game->GameFlags = flags ^ ((~flags ^ flags) & GAME_FLAG_PAUSED);
-			LHTimer& timer = GGame::g_game->timer;
 			if (GGame::g_game->GameFlags & GAME_FLAG_PAUSED)
 			{
-				if (timer.SpeedUpFactor != 0.0f)
-				{
-					timer.SpeedUpFactor2 = timer.SpeedUpFactor;
-					unsigned long ticks = GetTickCount() - timer.TickCount;
-					timer.ElapsedTime = (int)((float)ticks * timer.SpeedUpFactor + (float)(uint32_t)timer.ElapsedTime);
-					timer.TickCount = GetTickCount();
-					timer.SpeedUpFactor = 0.0f;
-				}
+				GGame::g_game->timer.Stop();
 			}
 			else
 			{
-				timer.SpeedUpFactor = 0.00001f;
-				float         speed = timer.SpeedUpFactor2;
-				unsigned long ticks = GetTickCount() - timer.TickCount;
-				timer.ElapsedTime = (int)((float)ticks * timer.SpeedUpFactor + (float)(uint32_t)timer.ElapsedTime);
-				timer.TickCount = GetTickCount();
-				timer.SpeedUpFactor = speed;
+				GGame::g_game->timer.Start();
 			}
 		}
 	}
@@ -1049,22 +1043,7 @@ void GGame::StartGame()
 		}
 		FrontEnd::PlasmaBackground = NULL;
 
-		timer.TickCount = GetTickCount();
-		timer.ElapsedTime = 0;
-		if (timer.SpeedUpFactor != 0.0f)
-		{
-			timer.SpeedUpFactor2 = timer.SpeedUpFactor;
-			unsigned long ticks = GetTickCount() - timer.TickCount;
-			timer.ElapsedTime = (int)((float)ticks * timer.SpeedUpFactor + (float)(uint32_t)timer.ElapsedTime);
-			timer.TickCount = GetTickCount();
-			timer.SpeedUpFactor = 0.0f;
-		}
-		timer.SpeedUpFactor = 0.00001f;
-		float         speed = timer.SpeedUpFactor2;
-		unsigned long ticks = GetTickCount() - timer.TickCount;
-		timer.ElapsedTime = (int)((float)ticks * timer.SpeedUpFactor + (float)(uint32_t)timer.ElapsedTime);
-		timer.TickCount = GetTickCount();
-		timer.SpeedUpFactor = speed;
+		timer.Restart(0);
 		Loop();
 	}
 }
@@ -1125,8 +1104,7 @@ void GGame::ProcessBufferedKeys()
 
 bool32_t GGame::LocalTimerSaysDoATurn()
 {
-	int elapsed =
-		(int)((float)(GetTickCount() - timer.TickCount) * timer.SpeedUpFactor + (float)(uint32_t)timer.ElapsedTime);
+	int elapsed = timer.MSeconds();
 	int gameTime = (int)(g_game->data.GameTurn * GAME_MILLISECONDS_PER_TURN);
 	if (g_game->GameFlags & GAME_FLAG_FORCE_GAME_TURN)
 	{
@@ -1145,40 +1123,9 @@ bool32_t GGame::LocalTimerSaysDoATurn()
 
 void ResetLocalGameTimer()
 {
-	{
-		LHTimer& timer = GGame::g_game->timer;
-		if (timer.SpeedUpFactor != 0.0f)
-		{
-			timer.SpeedUpFactor2 = timer.SpeedUpFactor;
-			unsigned long ticks = GetTickCount() - timer.TickCount;
-			timer.ElapsedTime = (int)((float)ticks * timer.SpeedUpFactor + (float)(uint32_t)timer.ElapsedTime);
-			timer.TickCount = GetTickCount();
-			timer.SpeedUpFactor = 0.0f;
-		}
-	}
-	{
-		uint32_t gameTurn = GGame::g_game->data.GameTurn;
-		LHTimer& timer = GGame::g_game->timer;
-		timer.TickCount = GetTickCount();
-		timer.ElapsedTime = gameTurn * GAME_MILLISECONDS_PER_TURN;
-		if (timer.SpeedUpFactor != 0.0f)
-		{
-			timer.SpeedUpFactor2 = timer.SpeedUpFactor;
-			unsigned long ticks = GetTickCount() - timer.TickCount;
-			timer.ElapsedTime = (int)((float)ticks * timer.SpeedUpFactor + (float)(uint32_t)timer.ElapsedTime);
-			timer.TickCount = GetTickCount();
-			timer.SpeedUpFactor = 0.0f;
-		}
-	}
-	{
-		LHTimer& timer = GGame::g_game->timer;
-		timer.SpeedUpFactor = 0.00001f;
-		float         speed = timer.SpeedUpFactor2;
-		unsigned long ticks = GetTickCount() - timer.TickCount;
-		timer.ElapsedTime = (int)((float)ticks * timer.SpeedUpFactor + (float)(uint32_t)timer.ElapsedTime);
-		timer.TickCount = GetTickCount();
-		timer.SpeedUpFactor = speed;
-	}
+	GGame::g_game->timer.Stop();
+	GGame::g_game->timer.Reset(GGame::g_game->GetGameTurn() * GAME_MILLISECONDS_PER_TURN);
+	GGame::g_game->timer.Start();
 }
 
 SetupBox* GGame::RequestorBox = NEW(1416) SetupBox(0, 0);
@@ -1422,7 +1369,7 @@ void GGame::DoNetworkStart()
 
 void GGame::Loop()
 {
-	bool32_t showMainMenu = 0;
+	bool32_t showMainMenu = false;
 	char16_t entryProfile[32];
 	if (!IsMultiplayerGame())
 	{
@@ -1432,16 +1379,11 @@ void GGame::Loop()
 	{
 		FrontEnd::StartupMenuActive = true;
 		FrontEnd::SetCursorOn();
-		showMainMenu = 1;
+		showMainMenu = true;
 	}
 	else
 	{
-		LHTimer& localTimer = timer;
-		localTimer.TickCount = GetTickCount();
-		localTimer.ElapsedTime = 0;
-		localTimer.Stop();
-		localTimer.SpeedUpFactor = 0.00001f;
-		localTimer.SetSpeedUpFactor(localTimer.SpeedUpFactor2);
+		timer.Restart(0);
 	}
 	memset(IncomingQueueHistory, 0, sizeof(IncomingQueueHistory));
 	memset(PacketTimeHistory, 0, sizeof(PacketTimeHistory));
@@ -1453,7 +1395,7 @@ void GGame::Loop()
 		help_system->CreatureHelp = false;
 	}
 	GetGameTurn();
-	LH3DTech::g_game_time_inc = 0;
+	SetGameTimeInc(0);
 	TimeInc = 0;
 	TurnFraction = 0.0f;
 	static uint32_t playLogoOnFirstLoop = 1;
@@ -1461,7 +1403,7 @@ void GGame::Loop()
 	{
 		LH_SamplePlayOptions options;
 		options.Positional = false;
-		options.Bank = GGlobal::Global.audio->AudioBanks[AUDIO_SFX_BANK_TYPE_IN_GAME];
+		options.Bank = GGlobal::Global.audio->GetBank(AUDIO_SFX_BANK_TYPE_IN_GAME);
 		options.AttachedObject = NULL;
 		options.SampleNumber = LH_SAMPLE_LOGO;
 		GGlobal::Global.audio->PlaySoundEffect(&options);
@@ -1482,26 +1424,24 @@ void GGame::Loop()
 		LHNetBase::Instance.Session->SetupGamePlayerInfo();
 		SendNetworkChecksum(false);
 		ProcessGameCode();
-		LH3DTech::g_game_time_inc = 0;
+		SetGameTimeInc(0);
 		TimeInc = 0;
 		ProcessGraphicsEngine(0, 0);
 		LH3DRender::StartFrame();
 		SetupThing::DrawAlpha = 0xff;
 		SetupThing::DrawBg(100, 200, 700, 400, 0xffffff, 0, -1);
-		LH3DColor color;
-		color.b = 0;
-		color.g = 0;
-		color.r = 0;
-		color.a = 0xff;
-		HelpTextDataBase& textDatabase = HelpTextDataBase::HelpTextDatabase;
-		char16_t* text = (textDatabase.count <= 0x1ab4 ? textDatabase.array : &textDatabase.array[0x1ab4])->Text;
-		SetupThing::DrawTextWrap(101, 201, 701, 401, 401, true, text, GetBigTextSize(), &color, true, false);
-		color.b = 0xff;
-		color.g = 0xff;
-		color.r = 0xff;
-		color.a = 0xff;
-		text = (textDatabase.count <= 0x1ab4 ? textDatabase.array : &textDatabase.array[0x1ab4])->Text;
-		SetupThing::DrawTextWrap(100, 200, 700, 400, 400, true, text, GetBigTextSize(), &color, true, false);
+		{
+			LH3DColor shadowColour(0, 0, 0, 0xff);
+			SetupThing::DrawTextWrap(101, 201, 701, 401, 401, true,
+			                         HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_146),
+			                         GetBigTextSize(), &shadowColour, true, false);
+		}
+		{
+			LH3DColor textColour(0xff, 0xff, 0xff, 0xff);
+			SetupThing::DrawTextWrap(100, 200, 700, 400, 400, true,
+			                         HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_146),
+			                         GetBigTextSize(), &textColour, true, false);
+		}
 		LH3DRender::FinishFrame();
 		FlipScreen();
 		if (network.session->SyncAllAndStartSession(0xffffffffUL) != LH_OK)
@@ -1524,6 +1464,13 @@ void GGame::Loop()
 	while (g_game->GameMode == GAME_MODE_RUNNING)
 	{
 		field_0x205d5c = 0;
+#if defined(VERSION_BW1W130)
+		if (LHSys::TheSystem.GloveActive)
+		{
+			P5Bend_Process();
+			P5Motion_Process();
+		}
+#endif
 		control_map->ProcessActionsPerformed();
 		EnterCriticalSection(&LHKeyboard::CriticalSection);
 		ProcessBufferedKeys();
@@ -1538,8 +1485,7 @@ void GGame::Loop()
 				static int      PreviousLoopTimerSample = 0;
 				static uint32_t PreviousLoopGameTurn = 0;
 				static int      LoopTimeRemainder = 0;
-				int             sample = (int)((float)(GetTickCount() - timer.TickCount) * timer.SpeedUpFactor +
-				                               (float)(uint32_t)timer.ElapsedTime);
+				int             sample = timer.MSeconds();
 				int             delta = sample - PreviousLoopTimerSample;
 				PreviousLoopTimerSample = sample;
 				uint32_t gameTurn = GetGameTurn();
@@ -1568,14 +1514,14 @@ void GGame::Loop()
 				}
 				RenderTimeInc = renderTime - RenderTime;
 				RenderTime = renderTime;
-				LH3DTech::g_game_time_inc = RenderTimeInc;
+				SetGameTimeInc(RenderTimeInc);
 				TimeInc = RenderTimeInc;
 				TurnFraction = (float)LoopTimeRemainder / GAME_MILLISECONDS_PER_TURN;
 			}
 			else
 			{
 				RenderTimeInc = 0;
-				LH3DTech::g_game_time_inc = 0;
+				SetGameTimeInc(0);
 				TimeInc = 0;
 			}
 			if (!LHSys::GetScreen().IsAppMinimized())
@@ -1595,7 +1541,7 @@ void GGame::Loop()
 			ScriptedScreenShot::Process();
 			FlipScreen();
 		}
-		players[PlayerIndex].SavePlayerAlignment(GetGameTurn());
+		MyPlayer()->SavePlayerAlignment(GetGameTurn());
 		CreatureRoom::ProcessScreenShot();
 		if (LHSys::GetSystem().Terminate != 0 && help_system != NULL && !help_system->IsInScriptWideScreen())
 		{
@@ -1612,12 +1558,12 @@ void GGame::Loop()
 			g_enable_callbacks = false;
 			for (int i = 0; i < 2; ++i)
 			{
-				LH3DTech::g_game_time_inc = 0;
+				SetGameTimeInc(0);
 				g_game->TimeInc = 0;
 				LH3DRender::StartFrame();
 				SetupThing::DrawAlpha = 0xff;
-				SetupThing::DrawBox(-1, -1, LHSys::GetScreen().width, LHSys::GetScreen().height, 0xff000000, 0xff000000,
-				                    0xff000000, 0xff000000, 1, 0);
+				SetupThing::DrawBox(-1, -1, LHSys::GetScreen().Width(), LHSys::GetScreen().Height(), 0xff000000,
+				                    0xff000000, 0xff000000, 0xff000000, 1, 0);
 				LH3DRender::FinishFrame();
 				LHSys::GetScreen().Flip(1);
 			}
@@ -4707,7 +4653,7 @@ void GGame::ResolveLoad()
 	}
 	RenderTimeInc = 0;
 	RenderTime = data.GameTurn * GAME_MILLISECONDS_PER_TURN;
-	LH3DTech::g_game_time_inc = 0;
+	SetGameTimeInc(RenderTimeInc);
 	TimeInc = RenderTimeInc;
 	TurnFraction = 0.0f;
 	GLandBalance::ReInit();

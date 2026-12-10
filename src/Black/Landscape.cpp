@@ -746,7 +746,7 @@ void GWater::Circle::Draw()
 	g_sprite_circle->Size = GetSizeCircle();
 	g_sprite_circle->colour = GetColor(Age, Colour);
 	g_sprite_circle->SetRotation(Angle);
-	g_sprite_circle->SetFrameNumber(Frame);
+	g_sprite_circle->SetOffset(Frame);
 	g_sprite_circle->Draw();
 }
 

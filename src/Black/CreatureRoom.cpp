@@ -20,6 +20,7 @@
 #include <Lionhead/LH3DLib/development/LH3DSmoke.h>         /* For struct LH3DSmoke */
 #include <Lionhead/LH3DLib/development/LH3DStaticObject.h>  /* For class LH3DStaticObject */
 #include <Lionhead/LH3DLib/development/LH3DTech.h>          /* For struct LH3DTech */
+#include <Lionhead/LH3DLib/development/LH3DTechHelpers.h>   /* For SetGameTimeInc */
 #include <Lionhead/LH3DLib/development/LHMatrix.h>          /* For struct LHMatrix */
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>                 /* For struct LHSys */
 
@@ -157,7 +158,7 @@ void CreatureRoom::Draw()
 	FogMax = CREATURE_ROOM_FOG_MAX;
 
 	uint32_t gameTimeInc = LH3DTech::g_game_time_inc;
-	LH3DTech::g_game_time_inc = LH3DTech::g_delta_time;
+	SetGameTimeInc(LH3DTech::g_delta_time);
 
 	TempleRoom::Draw();
 
@@ -409,5 +410,5 @@ void CreatureRoom::Draw()
 		lastScroll = SelectedScroll;
 	}
 
-	LH3DTech::g_game_time_inc = gameTimeInc;
+	SetGameTimeInc(gameTimeInc);
 }

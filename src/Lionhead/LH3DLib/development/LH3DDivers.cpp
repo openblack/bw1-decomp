@@ -2904,7 +2904,7 @@ void SmokyStuff::Process()
 		                Directions[puffIndex].x;
 		sprite->SetSize(((1.0f - Life) * 2.0f + 1.0f) * Size * 0.5f);
 		sprite->pos += Directions[puffIndex] * g_dt;
-		sprite->SetFrameNumber(static_cast<long>(Life * SMOKY_STUFF_FRAMES));
+		sprite->SetOffset(static_cast<long>(Life * SMOKY_STUFF_FRAMES));
 		sprite->AddDrawing();
 	}
 }
@@ -2949,7 +2949,7 @@ void GlowVillager::AddGlow(LHPoint* pos, float size)
 		g_sprite = LH3DSprite::Create(GLOW_VILLAGER_MAX_GLOWS, true);
 		for (int spriteIndex = 0; spriteIndex < GLOW_VILLAGER_MAX_GLOWS; spriteIndex++)
 		{
-			g_sprite[spriteIndex].SetFrameNumber(g_offset);
+			g_sprite[spriteIndex].SetOffset(g_offset);
 			g_sprite[spriteIndex].material = g_smoke_additif_mat;
 			g_sprite[spriteIndex].colour = GLOW_VILLAGER_COLOUR;
 		}
@@ -2974,7 +2974,7 @@ void GlowVillager::AddGlow(LHPoint* pos, float size)
 		float   scale = GLOW_VILLAGER_HALO_SCALE / LH3DTech::g_info_transform.HalfRes.x;
 		LHPoint direction(&LH3DTech::g_camera.pos);
 		direction.Sub(LHPoint(pos));
-		g_sp_type->SetFrameNumber(g_index + GLOW_VILLAGER_HALO_FRAME);
+		g_sp_type->SetOffset(g_index + GLOW_VILLAGER_HALO_FRAME);
 		g_sp_type->pos = *pos;
 		g_sp_type->pos.y += size * GLOW_VILLAGER_HALO_HEIGHT;
 		g_sp_type->SetSize(scale * direction.GetNorme() * 0.5f);
@@ -3109,7 +3109,7 @@ Fish::Fish(LHPoint* pos)
 static inline void AdvanceFishAnimation(Fish* fish, float stepSeconds)
 {
 	fish->Frame += stepSeconds * fish->Speed * FISH_ANIMATION_SPEED;
-	fish->Sprite->SetFrameNumber((static_cast<long>(fish->Frame) & FISH_FRAME_MASK) + FISH_FIRST_FRAME);
+	fish->Sprite->SetOffset((static_cast<long>(fish->Frame) & FISH_FRAME_MASK) + FISH_FIRST_FRAME);
 	float unwrappedFrame = fish->Frame;
 	fish->Frame = unwrappedFrame - (long)(unwrappedFrame * (1.0f / FISH_FRAMES)) * FISH_FRAMES;
 }
@@ -5389,7 +5389,7 @@ void GWater::Draw()
 			Sprites[slotIndex].Size = GetSize(age);
 			break;
 		}
-		Sprites[slotIndex].SetFrameNumber(Types[slotIndex] + GWATER_PLOUF_FRAME);
+		Sprites[slotIndex].SetOffset(Types[slotIndex] + GWATER_PLOUF_FRAME);
 		Sprites[slotIndex].colour = GetColor(age);
 		Sprites[slotIndex].Draw();
 	}
