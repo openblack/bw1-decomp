@@ -1,7 +1,7 @@
 #include <math.h> /* For cos, sin */
 
 #include <LH3DDivers.h>                              /* For class FishRush */
-#include <Lionhead/LH3DLib/development/LH3DIsland.h> /* For LH3DIsland, caca_jc_bodge */
+#include <Lionhead/LH3DLib/development/LH3DIsland.h> /* For LH3DIsland */
 #include <Lionhead/LH3DLib/development/LH3DMath.h>   /* For TWO_PI */
 #include <Lionhead/LH3DLib/development/LH3DMem.h>    /* For LH3DMem */
 
@@ -10,6 +10,9 @@
 #include "FishFarmInfo.h"
 #include "Landscape.h" /* For GLandscape */
 #include "Town.h"
+
+// BW1W120 00c37bf4 BW1M119 011cf510 (LHCombined Release)
+extern bool32_t caca_jc_bodge;
 
 uint32_t FishFarm::GetSaveType()
 {

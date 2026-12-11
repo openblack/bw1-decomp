@@ -660,9 +660,6 @@ public:
 // BW1W120 007ff7c0 BW1M119 null
 bool32_t TouchesSea(uint8_t* map, long x, long z);
 
-// BW1W120 00c37bf4 BW1M119 011cf510 (LHCombined Release)
-extern bool32_t caca_jc_bodge;
-
 #ifndef VERSION_BW1W100
 // BW1W120 00804e60 BW1M119 01045220 (LHCombined Release)
 bool32_t IsP4Improvement();
