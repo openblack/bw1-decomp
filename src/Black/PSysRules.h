@@ -377,7 +377,7 @@ public:
 	UR_Articulate(PersistentOwner* owner) : UpdateRule(owner)
 	{
 		K_Spring = 1.0f;
-		field_0x24 = 1.0f;
+		VelocityDamping = 1.0f;
 	}
 
 	// BW1W120 006abca0 BW1M119 01472740
@@ -386,7 +386,7 @@ public:
 	virtual bool ModifyAtomCollection(AtomCollection* collection) const;
 
 	float K_Spring;
-	float field_0x24;
+	float VelocityDamping;
 };
 static_assert(sizeof(UR_Articulate) == 0x28, "Data type is of wrong size");
 
@@ -1133,15 +1133,15 @@ public:
 	// BW1W120 006d39c0 BW1M119 01491fa0
 	virtual bool ModifyAtomCollection(AtomCollection* collection) const;
 
-	float    RadialSpeed;
-	float    ThetaSpeed;
-	float    DeletionRadius;
-	float    MinRadius;
-	float    BlendTime;
-	float    BlendTimeVel;
-	float    YParam_YOffset;
-	float    YParam_RZeroHeight;
-	uint32_t field_0x4c;
+	float RadialSpeed;
+	float ThetaSpeed;
+	float DeletionRadius;
+	float MinRadius;
+	float BlendTime;
+	float BlendTimeVel;
+	float YParam_YOffset;
+	float YParam_RZeroHeight;
+	float EjectionStrength;
 };
 static_assert(sizeof(UR_VortexAttract::AtomData) == 0x3c, "Data type is of wrong size");
 static_assert(sizeof(UR_VortexAttract) == 0x50, "Data type is of wrong size");
@@ -3397,11 +3397,11 @@ public:
 		ThetaSpeed = 2.0f;
 		PhiSpeed = 1.0f;
 		EmitDuration = 2.0f;
-		field_0x3c = 2.0f;
+		PositionBlendDuration = 2.0f;
 		DelayBeforeEmit = 1.0f;
 		TaperFrac = 1.0f;
-		field_0x48 = 0.2f;
-		field_0x4c = 1.0f;
+		OscillationAmplitude = 0.2f;
+		OscillationAgeScale = 1.0f;
 	}
 
 	// BW1W120 006b1cd0 BW1M119 01464940
@@ -3413,11 +3413,11 @@ public:
 	float EmitDuration;
 	float PhiSpeed;
 	float ThetaSpeed;
-	float field_0x3c;
+	float PositionBlendDuration;
 	float DelayBeforeEmit;
 	float TaperFrac;
-	float field_0x48;
-	float field_0x4c;
+	float OscillationAmplitude;
+	float OscillationAgeScale;
 };
 static_assert(sizeof(UR_CreatureSpellGeneric::CollectionData) == 0x44, "Data type is of wrong size");
 static_assert(sizeof(UR_CreatureSpellGeneric::AtomData) == 0x34, "Data type is of wrong size");

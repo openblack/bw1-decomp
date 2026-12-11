@@ -433,7 +433,7 @@ public:
 	bool        SetVertical;
 	bool        CentreAtBase;
 	bool        RandomiseFrameDirection;
-	uint8_t     field_0x80;
+	bool        RandomiseAngleY;
 	bool        IgnoreRotation;
 	uint8_t     field_0x82;
 	uint8_t     field_0x83;

@@ -7,22 +7,7 @@
 
 #include "HalfLifeConstants.h"
 
-// fabricated: an unreferenced 4-byte .bss slot at 0x00d4eda8, after the iostream guards and
-// ahead of the _Nilrefs COMDAT. Nothing names it; this name hashes after "std".
-static float unused;
-
 #include "PSysProperties.h"
-static void EmptyPSysProperties0(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7,
-                                 int arg8, int arg9, int arg10, int arg11, int arg12, int arg13, int arg14, int arg15,
-                                 int arg16, int arg17, int arg18, int arg19, int arg20, int arg21, int arg22, int arg23,
-                                 int arg24, int arg25, int arg26, int arg27, int arg28, int arg29, int arg30, int arg31,
-                                 int arg32, int arg33, int arg34, int arg35, int arg36, int arg37, int arg38, int arg39,
-                                 int arg40, int arg41, int arg42, int arg43, int arg44, int arg45)
-{
-}
-#if defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
-static void EmptyPSysProperties(int arg0, int arg1) {}
-#endif
 
 #include "GJProperty.h"        /* For class PropertyList */
 #include "ParticleCreator.h"   /* For the particle creators */
@@ -1776,34 +1761,6 @@ void LandscapeCollide::DefineProperties(PropertyList* list)
 	AtomCollectionModifier::DefineProperties(list);
 	list->AddBoolProperty("SendEvent", &SendEvent);
 }
-
-// fabricated
-// TODO: cl6 queues the template functions it emits after the last ordinary function by the
-// order in which non-template code names them. In the target, std::string's default constructor
-// (BW1W120 006c0f10) leads that queue, so some non-template code ahead of
-// RegisterParticleCreators names it directly; reaching it only through inlined map::operator[]
-// puts it after the _Tree helpers. The same IL also decides a register tie-break in
-// RegisterModifiers. This unreferenced helper (never emitted) stands in for the unknown original
-// reference. That tie-break also depends on how many symbols are declared before RegisterModifiers;
-// the parameters pad the count for each version.
-#if defined(VERSION_BW1W100)
-static std::string EmptyString(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8,
-                               int arg9, int arg10, int arg11, int arg12, int arg13)
-{
-	std::string text[1];
-	return text[0];
-}
-#elif defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
-static void EmptyString()
-{
-	std::string text;
-}
-#else
-static void EmptyString(int arg0)
-{
-	std::string text;
-}
-#endif
 
 bool PSysFileData::LoadFromFile(PARTICLE_TYPE type, const char* filename)
 {
