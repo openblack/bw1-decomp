@@ -355,7 +355,7 @@ LH_RETURN __cdecl GSetup::MapCommandProcess(long command, LHScriptPramX<char>* p
 		GGameInfo::Info.SetStartTime(params->number[0], params->number[1], params->number[2]);
 		break;
 	case SCRIPT_MAP_COMMANDS_SET_TURNS_PER_YEAR:
-		GGameInfo::Info.ElapsedDays = (float)(unsigned long)params->number[0];
+		GGameInfo::Info.TurnsPerYear = (float)(unsigned long)params->number[0];
 		break;
 	case SCRIPT_MAP_COMMANDS_SET_GAME_TICK_TIME:
 		GGameInfo::Info.MillisecondsPerGameTurn = params->number[0];

@@ -1239,20 +1239,20 @@ Black/GameArea.cpp:
 	.bss        start:0x00D7B6A0 end:0x00D7B6B0
 
 Black/GameInfo.cpp:
-	.text       start:0x0056B7E0 end:0x0056BEE0
+	.text       start:0x0056B7E0 end:0x0056BEB0
 	.rdata      start:0x0090FC54 end:0x0090FCC8
 	.rdata$r    start:0x00A1DD78 end:0x00A1DDC4
-	.CRT$XCU    start:0x00A366A4 end:0x00A366B0 align:4
+	.CRT$XCU    start:0x00A366A4 end:0x00A366AC align:4
 	.data       start:0x00C5D400 end:0x00C5D438
-	.bss        start:0x00D7B6B0 end:0x00D7B718
+	.bss        start:0x00D7B6B0 end:0x00D7B710
 
 Black/GameOSFile.cpp:
-	.text       start:0x0056BEE0 end:0x00579610
+	.text       start:0x0056BEB0 end:0x00579610
 	.rdata      start:0x0090FCC8 end:0x00931314
 	.rdata$r    start:0x00A1DDC8 end:0x00A20E14
-	.CRT$XCU    start:0x00A366B0 end:0x00A366C0 align:4
+	.CRT$XCU    start:0x00A366AC end:0x00A366C0 align:4
 	.data       start:0x00C5D438 end:0x00C5F0D8
-	.bss        start:0x00D7B718 end:0x00D7B760
+	.bss        start:0x00D7B710 end:0x00D7B760
 
 Black/GameStats.cpp:
 	.text       start:0x00579610 end:0x0057F730
@@ -1318,15 +1318,15 @@ Black/GestureSystemDataList.cpp:
 	.bss        start:0x00D84688 end:0x00D846A4
 
 Black/GestureSystemMatch.cpp:
-	.text       start:0x0058E9D0 end:0x0058F5E0
+	.text       start:0x0058E9D0 end:0x0058F5B0
 	.rdata      start:0x00932680 end:0x00932690
-	.CRT$XCU    start:0x00A36748 end:0x00A36768 align:4
+	.CRT$XCU    start:0x00A36748 end:0x00A36764 align:4
 	.bss        start:0x00D846A4 end:0x00D846C4
 
 Black/GestureSystemResult.cpp:
-	.text       start:0x0058F5E0 end:0x00590780
+	.text       start:0x0058F5B0 end:0x00590780
 	.rdata      start:0x00932690 end:0x00932694
-	.CRT$XCU    start:0x00A36768 end:0x00A36778 align:4
+	.CRT$XCU    start:0x00A36764 end:0x00A36778 align:4
 	.data       start:0x00C5FE4C end:0x00C5FFBC
 	.bss        start:0x00D846C4 end:0x00D846DC
 
@@ -3391,14 +3391,17 @@ Black/CreatureRoomCamera.cpp:
 	.bss        start:0x00E6A300 end:0x00E6A324
 
 Black/CreditsRoom.cpp:
-	.text       start:0x007A3D50 end:0x007A61B0
-	.CRT$XCU    start:0x00A373D8 end:0x00A373E0 align:4
+	.text       start:0x007A3D50 end:0x007A6160
+	.rdata      start:0x00A0E75C end:0x00A0E7B0
+	.rdata$r    start:0x00A2B030 end:0x00A2B07C
 	.data       start:0x00C9AD10 end:0x00C9B890
 	.bss        start:0x00E6A324 end:0x00E8A7DC
 
 Black/GameOptionsRoom.cpp:
-	.text       start:0x007A61B0 end:0x007A6470
-	.rdata      start:0x00A0E75C end:0x00A0E764
+	.text       start:0x007A6160 end:0x007A6470
+	.rdata      start:0x00A0E7B0 end:0x00A0E804
+	.rdata$r    start:0x00A2B080 end:0x00A2B0CC
+	.CRT$XCU    start:0x00A373D8 end:0x00A373E0 align:4
 	.data       start:0x00C9B890 end:0x00C9B9D8
 	.bss        start:0x00E8A7DC end:0x00E8A7E4
 
@@ -3407,8 +3410,8 @@ Black/InterfaceHelp.cpp:
 
 Black/SubOptionEntry.cpp:
 	.text       start:0x007A64E0 end:0x007A7310
-	.rdata      start:0x00A0E764 end:0x00A0E8A4
-	.rdata$r    start:0x00A2B030 end:0x00A2B3E4
+	.rdata      start:0x00A0E804 end:0x00A0E8A4
+	.rdata$r    start:0x00A2B0D0 end:0x00A2B3E4
 	.data       start:0x00C9B9D8 end:0x00C9BB6C
 
 Black/PathCreator.cpp:

@@ -124,9 +124,9 @@ public:
 	// BW1W120 0057b010 BW1M119 null
 	LH_RETURN Box(long left, long top, long right, long bottom, LHColor color, unsigned long style);
 	// BW1W120 inlined BW1M119 inlined
-	LH_RETURN Box(const LHRegion& region, LHColor color);
+	LH_RETURN Box(LHRegion region, LHColor color);
 	// BW1W120 inlined BW1M119 inlined
-	LH_RETURN Box(const LHRegion& region, LHColor color, unsigned long style);
+	LH_RETURN Box(LHRegion region, LHColor color, unsigned long style);
 	// BW1W120 007e2810 BW1M119 011335e0 (LHCombined Release)
 	LH_RETURN Box16(long left, long top, long right, long bottom, LHPixel16 color);
 	// BW1W120 007e2880 BW1M119 01133510 (LHCombined Release)

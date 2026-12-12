@@ -143,6 +143,10 @@ block_relocations:
   - source: 0x00BEF0D8
   - source: 0x00C27BB4
   - source: 0x00C28048
+# GameInfo's SeasonStartDay entries 79 and 171 read as 0x00AB004F, inside AttributeAbodeType::ValueNames.
+  - source: 0x00BEC960
+# Noise::PermTable's permutation values 0x5c, 0x64, 0xf5, 0x00 read as an address inside NewCols.
+  - source: 0x00BEFEB0
 # Script strings whose tails read as .text addresses ("TON\0" ending IS_SKELETON reads as
 # 0x004E4F54): ScriptFind's "Not implemented", the command names after g_scriptFunctionTable
 # and ScriptGFX's model paths.
@@ -929,6 +933,16 @@ add_relocations:
     type: x86_abs32
     target: '?g_circle@GWater@@2PAUCircle@1@A'
     addend: 0xE00C
+# GGameInfo::CalcStartTurn and GetDay index MonthEndDay from one or two elements before it, inside the previous unit's
+# data.
+  - source: 0x00557853
+    type: x86_abs32
+    target: '_MonthEndDay'
+    addend: -0x4
+  - source: 0x00557A06
+    type: x86_abs32
+    target: '_MonthEndDay'
+    addend: -0x2
 # GJBaseUtils.cpp's std::string::_Copy: the catch funclet's continuation address and the catch handler entry in its
 # .xdata$x handler table point inside the function (dtk leaves both unrelocated).
   - source: 0x0057F80B

@@ -1169,23 +1169,23 @@ Black/GameArea.cpp:
 	.rdata      start:0x0081D74C end:0x0081D76C
 	.rdata$r    start:0x008E0E08 end:0x008E0E54
 	.CRT$XCU    start:0x008F662C end:0x008F6630 align:4
-	.data       start:0x00B19A70 end:0x00B19AA8
+	.data       start:0x00B19A70 end:0x00B19A88
 	.bss        start:0x00C22D28 end:0x00C22D38
 
 Black/GameInfo.cpp:
 	.text       start:0x00528E80 end:0x005294C0
-	.rdata      start:0x0081D76C end:0x0081D7C8
+	.rdata      start:0x0081D76C end:0x0081D7B4
 	.rdata$r    start:0x008E0E58 end:0x008E0EA4
 	.CRT$XCU    start:0x008F6630 end:0x008F6638 align:4
-	.data       start:0x00B19AA8 end:0x00B19AC8
+	.data       start:0x00B19A88 end:0x00B19AC0
 	.bss        start:0x00C22D38 end:0x00C22D98
 
 Black/GameOSFile.cpp:
 	.text       start:0x005294C0 end:0x005343A0
-	.rdata      start:0x0081D7C8 end:0x0083DC00
+	.rdata      start:0x0081D7B4 end:0x0083DC00
 	.rdata$r    start:0x008E0EA8 end:0x008E3EEC
 	.CRT$XCU    start:0x008F6638 end:0x008F664C align:4
-	.data       start:0x00B19AC8 end:0x00B1B698
+	.data       start:0x00B19AC0 end:0x00B1B698
 	.bss        start:0x00C22D98 end:0x00C22DE8
 
 Black/GameStats.cpp:
@@ -1303,16 +1303,16 @@ Black/GJSpline.cpp:
 	.text       start:0x00559330 end:0x00559880
 	.rdata      start:0x0083E1E0 end:0x0083E1E8
 	.CRT$XCU    start:0x008F6758 end:0x008F675C align:4
-	.data       start:0x00B1CDA4 end:0x00B1CDE4
+	.data       start:0x00B1CDA4 end:0x00B1CDC4
 	.bss        start:0x00C277F8 end:0x00C27808
 
 Black/GJVnoise.cpp:
-	.text       start:0x00559880 end:0x00559C30
-	.data       start:0x00B1CDE4 end:0x00B1CEE0
+	.text       start:0x00559880 end:0x00559BB0
+	.data       start:0x00B1CDC4 end:0x00B1CEE0
 	.bss        start:0x00C27808 end:0x00C27C0C
 
 Black/Global.cpp:
-	.text       start:0x00559C30 end:0x00559F00
+	.text       start:0x00559BB0 end:0x00559F00
 	.data       start:0x00B1CEE0 end:0x00B1CF00
 
 Black/GlobalGameList.cpp:
@@ -3276,25 +3276,28 @@ Black/CreatureRoom.cpp:
 	.bss        start:0x00CF15A0 end:0x00D02370
 
 Black/CreatureRoomCamera.cpp:
-	.text       start:0x00711430 end:0x00714E40
+	.text       start:0x00711430 end:0x00714B90
 	.rdata      start:0x008D4E9C end:0x008D4ED4
-	.CRT$XCU    start:0x008F7318 end:0x008F7338 align:4
+	.CRT$XCU    start:0x008F7318 end:0x008F7330 align:4
 	.data       start:0x00B4A380 end:0x00B4A3C8
 	.bss        start:0x00D02370 end:0x00D227D4
-
-Black/InterfaceHelp.cpp:
-	.text       start:0x00714E40 end:0x00714EB0
 
 Black/CreditsRoom.cpp:
 	.rdata      start:0x008D4ED4 end:0x008D4F24
 	.rdata$r    start:0x008ED618 end:0x008ED664
 	.data       start:0x00B4A3C8 end:0x00B4AE50
-	.bss        start:0x00D227D4 end:0x00D22854
+	.bss        start:0x00D227D4 end:0x00D2284C
 
 Black/GameOptionsRoom.cpp:
+	.text       start:0x00714B90 end:0x00714E40
 	.rdata      start:0x008D4F24 end:0x008D4F74
 	.rdata$r    start:0x008ED668 end:0x008ED6B4
+	.CRT$XCU    start:0x008F7330 end:0x008F7338 align:4
 	.data       start:0x00B4AE50 end:0x00B4AF98
+	.bss        start:0x00D2284C end:0x00D22854
+
+Black/InterfaceHelp.cpp:
+	.text       start:0x00714E40 end:0x00714EB0
 
 Black/SubOptionEntry.cpp:
 	.text       start:0x00714EB0 end:0x00715A00
