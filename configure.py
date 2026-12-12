@@ -2932,6 +2932,133 @@ def add_static_library_categories(libs):
 
 add_static_library_categories(config.libs)
 
+# The order runblack's link searched its libraries in: the static libraries, and the import
+# libraries whose thunks the image places between them. `ninja archive_link` links from them.
+ARCHIVE_LINK_ORDER = {
+    "BW1W120": [
+        "LH3DP3",
+        "LHDLL",
+        *("WSOCK32.dll", "KERNEL32.dll", "USER32.dll", "GDI32.dll", "comdlg32.dll", "ADVAPI32.dll"),
+        *("SHELL32.dll", "ole32.dll", "IFC22.dll", "LHLogR.dll"),
+        "libcpmt",
+        "LHFileLib",
+        *("COMCTL32.dll", "DINPUT.dll", "LHaudiodllR.dll", "LHMultiplayerR.dll"),
+        "libcmt",
+        "OLDNAMES",
+        "LHLib",
+        "slim",
+        "LH3DLib",
+        "LHDialogLib.dll",
+        "GameSpy",
+        *("DDRAW.dll", "WINMM.dll", "wearasr.dll"),
+        "LHJpeg",
+        "DSETUP.dll",
+        "libcimt",
+        "libircmt",
+        "IMM32.dll",
+        "amaths",
+        "binkw32.dll",
+    ],
+}
+if config.version in ARCHIVE_LINK_ORDER:
+    config.archive_link = {"runblack": ARCHIVE_LINK_ORDER[config.version]}
+    config.archive_link_sha_path = Path("config") / config.version / "archive.sha1"
+# What `ninja archive_link` needs told about the objects dtk writes for bytes no unit claims
+# yet. Each goes away as its bytes get an owner in splits.txt.
+if config.version == "BW1W120":
+    # Bytes between two members of a library, archived with that library so a reference to
+    # the member before them brings them along.
+    config.archive_link_members = {
+        "runblack": {
+            "libcmt": [
+                "auto_02_009C7E74_CRT_XTZ",
+                "auto_00_008A645B_text",
+                "auto_01_009A62D4_rdata",
+            ],
+            "LHDLL": [
+                "auto_01_0099F01C_rdata",
+            ],
+            "libcpmt": [
+                "auto_00_008A78E8_text_x",
+            ],
+            "LHFileLib": [
+                "auto_02_00C2BA7A_data",
+                "auto_02_00E83FE4_bss",
+                "auto_01_0099F874_rdata",
+                "auto_02_00E84188_bss",
+                "auto_00_008A8945_text_x",
+            ],
+            "LHLib": [
+                "auto_01_009A161C_rdata",
+            ],
+            "slim": [
+                "auto_01_009A19E8_rdata",
+            ],
+            "LH3DLib": [
+                "auto_02_00ED92E8_bss",
+                "auto_01_009A3AD4_rdata",
+                "auto_00_008A8185_text_x",
+                "auto_02_00EF655C_bss",
+                "auto_02_00EF74EC_bss",
+                "auto_02_00C391A9_data",
+                "auto_00_008A81E5_text_x",
+                "auto_02_00EF7544_bss",
+                "auto_02_00F0518C_bss",
+                "auto_02_00F05624_bss",
+                "auto_02_00FA250C_bss",
+            ],
+            "GameSpy": [
+                "auto_01_009A3F6C_rdata",
+            ],
+            "libcimt": [
+                "auto_00_008A892C_text_x",
+                "auto_01_009BBCBC_rdata_r",
+            ],
+            "DINPUT.dll": [
+                "fn_008A5A90",
+            ],
+            "libircmt": [
+                "auto_01_009A6280_rdata",
+            ],
+        }
+    }
+    config.archive_link_omit = {
+        "runblack": [
+            # Alignment padding ahead of a member the libraries held: the member's own
+            # alignment makes the linker put it there.
+            "auto_02_00C2D428_data",
+            "auto_02_00E841B2_bss",
+            "auto_02_00C2D438_data",
+            "auto_02_00C2D4FC_data",
+            "auto_02_00E84234_bss",
+            "auto_02_00C2DD2A_data",
+            "auto_02_00E842D4_bss",
+            "auto_02_00E84394_bss",
+            "auto_00_007D2BE2_text",
+            "auto_02_00C30054_data",
+            "auto_01_009A0B37_rdata",
+            "fn_007D8991",
+            "auto_01_009A1584_rdata",
+            "auto_00_007DA70E_text",
+            "auto_01_009A15FC_rdata",
+            "auto_01_009A160C_rdata",
+            "auto_01_009BB9B4_rdata_r",
+            "auto_02_00FAC7F4_bss",
+            "auto_02_00FAC834_bss",
+            # The end of .bss, where the linker lays out the COMMON symbols the objects declare.
+            "auto_02_00FAC888_bss",
+            "auto_02_00FAC924_bss",
+            "auto_02_00FAC925_bss",
+            "auto_02_00FAC92C_bss",
+            "auto_02_00FAC92D_bss",
+            "auto_02_00FAC92E_bss",
+            "auto_02_00FAC92F_bss",
+            "auto_02_00FAC934_bss",
+            "auto_02_00FAC935_bss",
+        ]
+    }
+config.archive_library = runblack_static_library
+
 # Optional extra categories for progress tracking
 # Adjust as desired for your project
 config.progress_categories = [
