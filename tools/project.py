@@ -220,6 +220,9 @@ class ProjectConfig:
         # /OPT:REF the module links without its /includeglob:*, which would make
         # every symbol a GC root (dtk applies dead_strip to the base image only).
         self.module_ldflags: Dict[str, List[str]] = {}
+        # Static libraries (config.static_libs ids) a link searches after its objects, by link
+        # name (PE): the linker takes from each only the members something references.
+        self.link_libs: Dict[str, List[str]] = {}
         # Links (the base image's name, or a module's) whose image link.exe built
         # with /OPT:ICF. Which of several identical functions it kept depends on
         # every candidate in the link, so their recompiled units are folded onto
@@ -524,7 +527,8 @@ def make_flags_str(flags: Optional[List[str]], windows: bool = os.name == "nt") 
 
 
 # Writes dtk's link response file `src` to `dst` without /includeglob:*, for a
-# module linked with /OPT:REF (see module_ldflags).
+# module linked with /OPT:REF (see module_ldflags) or a link that searches
+# libraries (see link_libs).
 def write_dead_strip_rsp(src: str, dst: str) -> None:
     lines = Path(src).read_text(encoding="utf-8").splitlines()
     Path(dst).write_text("".join(f"{l}\n" for l in lines if l != "/includeglob:*"), encoding="utf-8")
@@ -928,11 +932,12 @@ def generate_build_ninja(
             # "<package>:<lib>" reads another file name than the lib id
             package, _, lib_file = package.partition(":")
             lib_file = lib_file or lib_id
-            local = Path("orig") / "libs" / package / f"{lib_file}.lib"
-            if not local.exists():
+            directory = Path("orig") / "libs" / package
+            local = next((p for p in (directory / f"{lib_file}{e}" for e in (".lib", ".LIB")) if p.exists()), None)
+            if local is None:
                 sys.exit(
-                    f"Static library {local} not found. Place {lib_file}.lib "
-                    f"under orig/libs/{package}/ (see docs/getting_started.md)."
+                    f"Static library {lib_file}.lib not found under {directory} "
+                    f"(see docs/getting_started.md)."
                 )
             lib_members[lib_id] = lib_member_names(local)
             n.build(outputs=archive, rule="copy_lib", inputs=local)
@@ -1056,7 +1061,6 @@ def generate_build_ninja(
             description="RSP $out",
         )
         n.newline()
-
         # CL (MSVC-compatible: MSVC cl.exe or clang-cl)
         compiler_path = compilers / "$compiler_version" if compilers is not None else None
         cl = (compiler_path / "${cl_exe}") if compiler_path is not None else Path("${cl_exe}")
@@ -1339,10 +1343,18 @@ def generate_build_ninja(
                             inputs=self.ldscript,
                             implicit=python_lib,
                         )
+                if self.name in config.link_libs and ldscript is not None:
+                    ldscript = ldscript.with_name(f"{ldscript.stem}_libs{ldscript.suffix}")
+                    n.build(
+                        outputs=ldscript,
+                        rule="dead_strip_rsp",
+                        inputs=self.ldscript,
+                        implicit=python_lib,
+                    )
                 n.build(
                     outputs=exe_path,
                     rule="link",
-                    inputs=self.inputs,
+                    inputs=[*self.inputs, *(serialize_path(lib_archives[lib]) for lib in config.link_libs.get(self.name, []))],
                     implicit=[
                         ldscript,
                         *lld_link_implicit,
