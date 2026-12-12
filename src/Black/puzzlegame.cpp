@@ -3300,7 +3300,7 @@ void PuzzleGame::InitHanoi()
 		}
 		else
 		{
-			Blocks[i]->Game3dObject->Flags2 |= LH3D_OBJECT_FLAGS2_HANOI_BASE_BLOCK;
+			Blocks[i]->Game3dObject->Flags2 |= 0x100;
 		}
 	}
 	Pegs[0]->BlockAbove = Blocks[0];
