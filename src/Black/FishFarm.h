@@ -14,6 +14,11 @@
 #include "Object.h"        /* For enum FOOD_TYPE */
 #include "Villager.h"      /* For struct Villager */
 
+#define FISH_FARM_SHORE_DIRECTIONS    32
+#define FISH_FARM_SHORE_RADIUS_STEP   2.0f
+#define FISH_FARM_SHORE_RADIUS_MAX    50.0f
+#define FISH_FARM_SHORE_WATER_REPEATS 2
+
 // Forward Declares
 
 class Villager;
@@ -117,7 +122,7 @@ public:
 	// BW1W120 0052c840 BW1M119 010e1710
 	virtual float GetHeightForHandAboveInteractObject();
 	// BW1W120 0052cc10 BW1M119 010e0ae0
-	virtual void CallVirtualFunctionsForCreation(const MapCoords& param_1);
+	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
 	// BW1W120 0052d1e0 BW1M119 01064e40
 	virtual float GetFoodValue(FOOD_TYPE param_1);
 	// BW1W120 0052d760 BW1M119 010df980
