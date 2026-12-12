@@ -178,6 +178,73 @@ block_relocations:
   - source: 0x00FB0338
   - source: 0x00FB06C0
 add_relocations:
+# Game code calls strnicmp by its old name (OLDNAMES maps it onto _strnicmp): libcmt's strnicmp comes in
+# only through its own members, 209th of its first pass.
+  - source: 0x004058FC
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x0042A49A
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x0042A52D
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x0043D84E
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005EE184
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005EE1A2
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005EE212
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005EE240
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005EE2B1
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005EE2DB
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005EE50A
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005EE539
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005EE6C5
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x005EE6EA
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x00625443
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x00634930
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x00659618
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x0070C57E
+    type: x86_rel32
+    target: '_strnicmp'
+  - source: 0x00745ACC
+    type: x86_rel32
+    target: '_strnicmp'
+# Abode and AnimatedStatic call stricmp by its old name (OLDNAMES maps it onto _stricmp): libcmt's
+# stricmp comes in after Balance's getenv, so Balance made the first direct call.
+  - source: 0x00405921
+    type: x86_rel32
+    target: '_stricmp'
+  - source: 0x00422128
+    type: x86_rel32
+    target: '_stricmp'
 # GAbodeInfo::Find compares against AbodeInfos' tribe_type field one past the end.
   - source: 0x004059B1
     type: x86_abs32
@@ -503,6 +570,11 @@ add_relocations:
     type: x86_abs32
     target: '?Definitions@GContainerInfo@@2PAV1@A'
     addend: 0x50
+# Game code calls wcsdup by its old name (OLDNAMES maps it onto _wcsdup): libcmt's wcsdup comes in its second pass,
+# after AMaths.
+  - source: 0x004785DE
+    type: x86_rel32
+    target: '_wcsdup'
 # AttributeCreatureWhatHeIsCarrying::ValueName indexes GDebug::ObjectTypeNames by an immediate.
   - source: 0x004D2A38
     type: x86_abs32
@@ -615,6 +687,87 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@GSingleMapFixedInfo@@2PAV1@A'
     addend: 0x410
+# Game code calls wcsicmp by its old name (OLDNAMES maps it onto _wcsicmp): libcmt's wcsicmp comes in its second pass,
+# after AMaths.
+  - source: 0x0053C396
+    type: x86_rel32
+    target: '_wcsicmp'
+  - source: 0x0054AD5F
+    type: x86_rel32
+    target: '_wcsicmp'
+  - source: 0x0054AD95
+    type: x86_rel32
+    target: '_wcsicmp'
+# Game code calls fileno by its old name (OLDNAMES maps it onto _fileno): libcmt's fileno comes in its second pass,
+# after AMaths.
+  - source: 0x00545BE0
+    type: x86_rel32
+    target: '_fileno'
+  - source: 0x0061E8C0
+    type: x86_rel32
+    target: '_fileno'
+  - source: 0x0061E992
+    type: x86_rel32
+    target: '_fileno'
+  - source: 0x00624549
+    type: x86_rel32
+    target: '_fileno'
+  - source: 0x0062460B
+    type: x86_rel32
+    target: '_fileno'
+  - source: 0x0062472C
+    type: x86_rel32
+    target: '_fileno'
+  - source: 0x00629C93
+    type: x86_rel32
+    target: '_fileno'
+  - source: 0x0062C0CB
+    type: x86_rel32
+    target: '_fileno'
+  - source: 0x00707D41
+    type: x86_rel32
+    target: '_fileno'
+  - source: 0x00707E90
+    type: x86_rel32
+    target: '_fileno'
+  - source: 0x00708DAE
+    type: x86_rel32
+    target: '_fileno'
+# Game code calls filelength by its old name (OLDNAMES maps it onto _filelength): libcmt's filelength comes in its second pass,
+# after AMaths.
+  - source: 0x00545BE6
+    type: x86_rel32
+    target: '_filelength'
+  - source: 0x0061E8C6
+    type: x86_rel32
+    target: '_filelength'
+  - source: 0x0061E998
+    type: x86_rel32
+    target: '_filelength'
+  - source: 0x0062454F
+    type: x86_rel32
+    target: '_filelength'
+  - source: 0x00624611
+    type: x86_rel32
+    target: '_filelength'
+  - source: 0x00624732
+    type: x86_rel32
+    target: '_filelength'
+  - source: 0x00629C99
+    type: x86_rel32
+    target: '_filelength'
+  - source: 0x0062C0D1
+    type: x86_rel32
+    target: '_filelength'
+  - source: 0x00707D47
+    type: x86_rel32
+    target: '_filelength'
+  - source: 0x00707E96
+    type: x86_rel32
+    target: '_filelength'
+  - source: 0x00708DB4
+    type: x86_rel32
+    target: '_filelength'
 # CheckSquareFunction's row pointer starts at LandAvoid[z - 1], one row before the array.
   - source: 0x00548835
     type: x86_abs32
@@ -674,11 +827,36 @@ add_relocations:
     type: x86_abs32
     target: '?InfoList@GMobileObjectInfo@@2PAV1@A'
     addend: 0x2280
+# Game code calls wcsnicmp by its old name (OLDNAMES maps it onto _wcsnicmp): libcmt's wcsnicmp comes in its second pass,
+# after AMaths.
+  - source: 0x0061B765
+    type: x86_rel32
+    target: '_wcsnicmp'
+  - source: 0x0061B799
+    type: x86_rel32
+    target: '_wcsnicmp'
+  - source: 0x00621A35
+    type: x86_rel32
+    target: '_wcsnicmp'
+  - source: 0x00621FCB
+    type: x86_rel32
+    target: '_wcsnicmp'
+  - source: 0x00622087
+    type: x86_rel32
+    target: '_wcsnicmp'
+  - source: 0x006220C7
+    type: x86_rel32
+    target: '_wcsnicmp'
 # PCMain.cpp's start_system: the cmp against the end of CountryCodes (dtk leaves the immediate unrelocated).
   - source: 0x0063A204
     type: x86_abs32
     target: '?CountryCodes@@3PAY02DA'
     addend: 0x2d
+# PlayerMessage calls strdup by its old name (OLDNAMES maps it onto _strdup): libcmt's strdup comes in only
+# through its own members, 213th of its first pass.
+  - source: 0x00660FD1
+    type: x86_rel32
+    target: '_strdup'
 # MOV ESI is the end of GPotInfo::InfoList for its destructor loop, not PowerSpin's data.
   - source: 0x00662447
     type: x86_abs32
@@ -1069,6 +1247,19 @@ add_relocations:
     type: x86_abs32
     target: '?VariableTable@ScriptManage@@2PAV1@A'
     addend: 0x2804
+# Game code calls chdir by its old name (OLDNAMES maps it onto _chdir): libcmt's chdir comes in its second pass,
+# after AMaths.
+  - source: 0x0070905A
+    type: x86_rel32
+    target: '_chdir'
+  - source: 0x0070906E
+    type: x86_rel32
+    target: '_chdir'
+# Game code calls strlwr by its old name (OLDNAMES maps it onto _strlwr): libcmt's strlwr comes in its second pass,
+# after AMaths.
+  - source: 0x00709B13
+    type: x86_rel32
+    target: '_strlwr'
 # CMP is the end of GMagicInfo::Infos for Town::SaveObject's loop over the town's magic types.
   - source: 0x00730128
     type: x86_abs32

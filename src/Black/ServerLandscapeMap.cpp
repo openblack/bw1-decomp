@@ -4,9 +4,9 @@
 #include "ServerLandscapeMap.h"
 
 #include <ctype.h>    /* For isdigit */
-#include <direct.h>   /* For _chdir, _mkdir */
-#include <io.h>       /* For _chmod, _filelength, _unlink */
-#include <stdio.h>    /* For fclose, fgets, fopen, fprintf, fread, fwrite, sprintf, _fileno */
+#include <direct.h>   /* For chdir, _mkdir */
+#include <io.h>       /* For _chmod, filelength, _unlink */
+#include <stdio.h>    /* For fclose, fgets, fopen, fprintf, fread, fwrite, sprintf, fileno */
 #include <stdlib.h>   /* For atof, atoi, _splitpath */
 #include <sys/stat.h> /* For _S_IREAD, _S_IWRITE */
 #include <string.h>   /* For memcpy, memset, strcat, strcmp, strcpy, strlen */
@@ -362,7 +362,7 @@ bool ServerLandscapeMap::LoadThumbnail(char* path)
 		if (file != NULL)
 		{
 			strcpy(ThumbnailFilename, path);
-			int   length = _filelength((_fileno)(file));
+			int   length = filelength(fileno(file));
 			char* data = NEW(330) char[length];
 			fread(data, 1, length, file);
 			fclose(file);
@@ -392,7 +392,7 @@ bool ServerLandscapeMap::LoadMap(char* path)
 	if (file != NULL)
 	{
 		strcpy(MapFilename, path);
-		int   length = _filelength((_fileno)(file));
+		int   length = filelength(fileno(file));
 		char* data = NEW(368) char[length];
 		fread(data, 1, length, file);
 		int mapLength = *(int*)data;
@@ -775,7 +775,7 @@ bool LandscapeFile::Load(char* path)
 		FILE* file = fopen(path, "wrb");
 		if (file != NULL)
 		{
-			Length = _filelength((_fileno)(file));
+			Length = filelength(fileno(file));
 			Data = NEW(772) char[Length];
 			fread(Data, 1, Length, file);
 			fclose(file);
@@ -875,9 +875,9 @@ void ServerLandscapeMap::SaveServerThumbnail(char* description)
 	char path[MAX_PATH];
 
 	_splitpath(GSetup::MapFilename, drive, dir, name, ext);
-	_chdir("Online Maps");
+	chdir("Online Maps");
 	_mkdir("Creation");
-	_chdir("..");
+	chdir("..");
 	sprintf(path, ".\\Online Maps\\Creation\\%s.thm", name);
 	_unlink("dantest.tga");
 	LH3DIsland::BuildSoundTGA("dantest.tga");

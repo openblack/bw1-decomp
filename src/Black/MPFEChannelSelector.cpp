@@ -8,7 +8,7 @@
 #include <ctype.h>   /* For tolower */
 #include <stdio.h>   /* For swprintf */
 #include <string.h>  /* For memset, strcpy, strlen, strstr */
-#include <wchar.h>   /* For wcscmp, wcscpy, wcslen, wcsncmp, wcsstr, towlower, _wcsnicmp */
+#include <wchar.h>   /* For wcscmp, wcscpy, wcslen, wcsncmp, wcsstr, towlower, wcsnicmp */
 #include <windows.h> /* For timeGetTime */
 
 #include <GameSpy/src/GameSpy/Peer/peer.h>          /* For peerStartListingGames, peerStopListingGames */
@@ -723,7 +723,7 @@ void MPFEChannelSelector::UpdateChannel(wchar_t* name, int num_players, bool clo
 		}
 		else
 		{
-			match = _wcsnicmp(name, node->GetData()->Name, 0x200) == 0;
+			match = wcsnicmp(name, node->GetData()->Name, 0x200) == 0;
 		}
 		if (match)
 		{
@@ -846,7 +846,7 @@ void MPFEChannelSelector::RemoveChannel(unsigned long id, wchar_t* name)
 				break;
 			}
 		}
-		else if (_wcsnicmp(name, node->GetData()->Name, 0x100) == 0)
+		else if (wcsnicmp(name, node->GetData()->Name, 0x100) == 0)
 		{
 			Channels.Remove(node->GetData());
 			break;
@@ -859,7 +859,7 @@ bool MPFEChannelSelector::ChannelExists(wchar_t* name)
 {
 	for (OrderedNode<MPFEChannelDetails>* node = Channels.head; node != NULL; node = node->next)
 	{
-		if (_wcsnicmp(name, node->GetData()->Name, 0x200) == 0)
+		if (wcsnicmp(name, node->GetData()->Name, 0x200) == 0)
 		{
 			return true;
 		}
@@ -871,7 +871,7 @@ MPFEChannelDetails* MPFEChannelSelector::GetChannelDetailsForName(wchar_t* name)
 {
 	for (OrderedNode<MPFEChannelDetails>* node = Channels.head; node != NULL; node = node->next)
 	{
-		if (_wcsnicmp(name, node->GetData()->Name, 0x200) == 0)
+		if (wcsnicmp(name, node->GetData()->Name, 0x200) == 0)
 		{
 			return node->GetData();
 		}

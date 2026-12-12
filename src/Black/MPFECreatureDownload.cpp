@@ -1,7 +1,7 @@
 #include "MPFECreatureDownload.h"
 
 #include <stdio.h>  /* For sprintf */
-#include <string.h> /* For strcmp, strlen, strcpy, memcpy, _strnicmp */
+#include <string.h> /* For strcmp, strlen, strcpy, memcpy, strnicmp */
 #include <uchar.h>  /* For char16_t, used by LHNetBase.h */
 
 #include "ColourConstants.h" /* For White */
@@ -97,7 +97,7 @@ MPFE_CREATURE_DOWNLOAD_RESULT MPFECreatureDownload::Refresh()
 				else
 				{
 					char prefix[] = "CLANCREATECREATURE";
-					if (_strnicmp(table[0], prefix, strlen(prefix)) == 0)
+					if (strnicmp(table[0], prefix, strlen(prefix)) == 0)
 					{
 						CreatureFile = new char[strlen(table[0]) + sizeof(unsigned long) + 1];
 						strcpy(CreatureFile, table[0]);
