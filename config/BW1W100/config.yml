@@ -91,6 +91,10 @@ block_relocations:
 # code addresses.
   - source: 0x008FC23C
   - source: 0x008FC3AC
+# GameInfo's SeasonStartDay entries 79 and 171 read as 0x00AB004F, not a pointer.
+  - source: 0x00B19AA0
+# Noise::PermTable's permutation values 0x5c, 0x64, 0xf5, 0x00 read as an address inside NewCols.
+  - source: 0x00B1CEB8
 # Utils' arctangent and sigmoid tables hold 16-bit and float values that read as addresses.
   - source: 0x00B45FCC
     end: 0x00B46278
@@ -608,6 +612,16 @@ add_relocations:
     type: x86_abs32
     target: '?g_circle@GWater@@2PAUCircle@1@A'
     addend: 0xE00C
+# GGameInfo::CalcStartTurn and GetDay index MonthEndDay from one or two elements before it, inside the previous unit
+# data.
+  - source: 0x00529183
+    type: x86_abs32
+    target: '_MonthEndDay'
+    addend: -0x4
+  - source: 0x00529336
+    type: x86_abs32
+    target: '_MonthEndDay'
+    addend: -0x2
 # Landscape.cpp: GLandscape::Open clears LH3DIsland::g_index_block up to its end, and GLandscape::Draw's two loops
 # over GWater::g_circle stop at its end (the first one tests the Flags member of each entry).
   - source: 0x005A4EE8

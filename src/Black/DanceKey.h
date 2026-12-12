@@ -89,6 +89,8 @@ public:
 	bool operator<(const DanceKeyFrame& key_frame) { return Time <= key_frame.Time; }
 	// BW1W120 0050ec70 BW1M119 012b1250
 	bool32_t IsTimeEqualTo(float time);
+	// BW1W120 inlined BW1M119 01101760
+	bool32_t ConstantTrueFunction(long argument) { return true; }
 	// BW1W120 0050ed80 BW1M119 012b0ea0
 	void RemoveActionsWithSubsumedGroupLists(unsigned long index, DANCE_GROUP_ACTION_TYPE action_type,
 	                                         LHDynamicStack<unsigned long>& groups);

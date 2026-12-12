@@ -1211,7 +1211,7 @@ Black/GameArea.cpp:
 	.rdata      start:0x008CF87C end:0x008CF89C
 	.rdata$r    start:0x0099D230 end:0x0099D27C
 	.CRT$XCU    start:0x009B6670 end:0x009B6674 align:4
-	.data       start:0x00BDBDF0 end:0x00BDBE28
+	.data       start:0x00BDBDF0 end:0x00BDBE08
 	.bss        start:0x00CF0818 end:0x00CF0828
 
 Black/GameInfo.cpp:
@@ -1219,7 +1219,7 @@ Black/GameInfo.cpp:
 	.rdata      start:0x008CF89C end:0x008CF910
 	.rdata$r    start:0x0099D280 end:0x0099D2CC
 	.CRT$XCU    start:0x009B6674 end:0x009B667C align:4
-	.data       start:0x00BDBE28 end:0x00BDBE40
+	.data       start:0x00BDBE08 end:0x00BDBE40
 	.bss        start:0x00CF0828 end:0x00CF0888
 
 Black/GameOSFile.cpp:
@@ -1349,13 +1349,13 @@ Black/GJSpline.cpp:
 	.bss        start:0x00CF54F0 end:0x00CF5500
 
 Black/GJVnoise.cpp:
-	.text       start:0x0058C7B0 end:0x0058CF20
+	.text       start:0x0058C7B0 end:0x0058CE70
 	.rdata      start:0x008F0390 end:0x008F0394
 	.data       start:0x00BDF24C end:0x00BDF368
 	.bss        start:0x00CF5500 end:0x00CF5904
 
 Black/Global.cpp:
-	.text       start:0x0058CF20 end:0x0058D1F0
+	.text       start:0x0058CE70 end:0x0058D1F0
 	.data       start:0x00BDF368 end:0x00BDF388
 
 Black/GlobalGameList.cpp:
@@ -3349,25 +3349,28 @@ Black/CreatureRoom.cpp:
 	.bss        start:0x00DBF5D8 end:0x00DD03A8
 
 Black/CreatureRoomCamera.cpp:
-	.text       start:0x007799B0 end:0x0077D4B0
+	.text       start:0x007799B0 end:0x0077D1A0
 	.rdata      start:0x0098EB04 end:0x0098EB3C
-	.CRT$XCU    start:0x009B7368 end:0x009B7388 align:4
+	.CRT$XCU    start:0x009B7368 end:0x009B7380 align:4
 	.data       start:0x00C165FC end:0x00C1677C
 	.bss        start:0x00DD03A8 end:0x00DF080C
-
-Black/InterfaceHelp.cpp:
-	.text       start:0x0077D4B0 end:0x0077D520
 
 Black/CreditsRoom.cpp:
 	.rdata      start:0x0098EB3C end:0x0098EB8C
 	.rdata$r    start:0x009AA318 end:0x009AA364
 	.data       start:0x00C1677C end:0x00C170C8
-	.bss        start:0x00DF080C end:0x00DF088C
+	.bss        start:0x00DF080C end:0x00DF0884
 
 Black/GameOptionsRoom.cpp:
+	.text       start:0x0077D1A0 end:0x0077D4B0
 	.rdata      start:0x0098EB8C end:0x0098EBDC
 	.rdata$r    start:0x009AA368 end:0x009AA3B4
+	.CRT$XCU    start:0x009B7380 end:0x009B7388 align:4
 	.data       start:0x00C170C8 end:0x00C17210
+	.bss        start:0x00DF0884 end:0x00DF088C
+
+Black/InterfaceHelp.cpp:
+	.text       start:0x0077D4B0 end:0x0077D520
 
 Black/SubOptionEntry.cpp:
 	.text       start:0x0077D520 end:0x0077E350

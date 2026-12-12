@@ -492,6 +492,7 @@
 0x0054885A call_indirect 0x008A98DC  # FrontEndSetupGame
 0x00549B2B call_rel32 0x00401879  # FrontEndSetupMultiplayer
 0x0054A2DB call_rel32 0x00401879  # Furniture
+0x0055761A call_indirect 0x008A9244  # GameInfo: __imp__GlobalFree@4
 0x005649EB call_rel32 0x004017F9  # GameStats
 0x00564ADA call_indirect 0x008A90A0  # GameStats: __imp_?GetCurrentPosition@CImmMouse@@UAEHAAJ0@Z
 0x00564EDB call_rel32 0x004017F9  # GameStats
@@ -551,6 +552,7 @@
 0x0058DC6B call_rel32 0x004017F9  # GJProperty
 0x0058DE0B call_rel32 0x004017F9  # GJProperty
 0x0058F7CB call_rel32 0x004017F9  # GJProperty
+0x005906DA call_indirect 0x008A9944  # GJSpline: __imp__BinkNextFrame@4
 0x005912FB call_rel32 0x004017F9  # GlobalGameList
 0x005914CB call_rel32 0x004017F9  # GlobalGameList
 0x0059419A call_indirect 0x008A9970  # GlobalGameList: __imp__GetOpenFileNameA@4

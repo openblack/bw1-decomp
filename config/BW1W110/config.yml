@@ -56,6 +56,12 @@ block_relocations:
   - source: 0x00706629
 # VillagerName::Add's colour blend term 0x7f8000 is an immediate, not a pointer into LH3DMesh::ComputeBoundingBox.
   - source: 0x00756854
+# CreateGameWindow, LHResetMSWindow and LHScreen::ChangeMode's window style WS_OVERLAPPEDWINDOW (0xcf0000) is an
+# immediate, not a pointer into GGlobal::Global.
+  - source: 0x007CB8E7
+  - source: 0x007CB92D
+  - source: 0x007CC855
+  - source: 0x007CDBB9
 # LH3DObject::Create's frozen colour 0x6090ff is an immediate, not a pointer into MobileStatic.
   - source: 0x007FB462
 # LH3DMeshedObject::GetNewEP and HowManyNewEp test the 0x800000 flag, an address inside LH3DObject's code.
@@ -88,6 +94,10 @@ block_relocations:
 # The "tep" of CPUCheck's "Intel P6 A-Step" and "Intel P5 A-step" reads as a pointer into SecretCreature's constructor.
   - source: 0x009BE6C0
   - source: 0x009BE9A0
+# GameInfo's SeasonStartDay entries 79 and 171 read as 0x00AB004F, not a pointer.
+  - source: 0x00BDBE20
+# Noise::PermTable's permutation values 0x5c, 0x64, 0xf5, 0x00 read as an address inside NewCols.
+  - source: 0x00BDF340
 # The "rip" of Interface.cpp's "Bubble Grip" reads as a pointer into SecretCreature::IsCreaturePresent.
   - source: 0x00BE13A4
 # Utils' arctangent and sigmoid tables hold 16-bit and float values that read as addresses.
@@ -597,6 +607,16 @@ add_relocations:
     type: x86_abs32
     target: '?g_circle@GWater@@2PAUCircle@1@A'
     addend: 0xE00C
+# GGameInfo::CalcStartTurn and GetDay index MonthEndDay from one or two elements before it, inside the previous unit
+# data.
+  - source: 0x00554753
+    type: x86_abs32
+    target: '_MonthEndDay'
+    addend: -0x4
+  - source: 0x00554906
+    type: x86_abs32
+    target: '_MonthEndDay'
+    addend: -0x2
 # HelpProfile::Draw compares against the end of HelpEventNames, which is the start of its first string.
   - source: 0x005C035D
     type: x86_abs32
