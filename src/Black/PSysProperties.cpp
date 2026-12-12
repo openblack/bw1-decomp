@@ -15,6 +15,7 @@
 #include "PSysEvents.h"        /* For the event conditions */
 #include "PSysFileData.h"      /* For class PSysFileData */
 #include "PSysRules.h"         /* For the concrete rules */
+#include "LandscapeCollide.h"
 
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>         /* For LHFileLength, LHLoadData */
 #include <LHALL/Released/Headers/LHReleasedOSFile.h> /* For class LHReleasedOSFile */
@@ -1756,6 +1757,12 @@ void EventConditionParentFrameTime::DefineProperties(PropertyList* list)
 	list->AddIntegerProperty("StopFrame", &StopFrame, -1, 255);
 }
 
+inline LandscapeCollide::LandscapeCollide(PersistentOwner* owner) : AtomCollectionModifier(owner)
+{
+	Flags |= PSYS_MODIFIER_FLAGS_LANDSCAPE_COLLISION;
+	SendEvent = true;
+}
+
 void LandscapeCollide::DefineProperties(PropertyList* list)
 {
 	AtomCollectionModifier::DefineProperties(list);
@@ -2250,12 +2257,6 @@ void RegisterPersistent::RegisterModifiers()
 	REGISTER_MODIFIER(ZR_SurfRevol);
 	REGISTER_MODIFIER(SetInitialRandomOrientations);
 	REGISTER_MODIFIER(AddSubCollectionsToAtom);
-}
-
-inline LandscapeCollide::LandscapeCollide(PersistentOwner* owner) : AtomCollectionModifier(owner)
-{
-	Flags |= PSYS_MODIFIER_FLAGS_LANDSCAPE_COLLISION;
-	SendEvent = true;
 }
 
 void RegisterPersistent::RegisterPersistentClasses()

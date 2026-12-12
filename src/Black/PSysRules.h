@@ -4419,6 +4419,4 @@ public:
 static_assert(sizeof(RemoveRuleAfterConditionTrue::AtomData) == 0x28, "Data type is of wrong size");
 static_assert(sizeof(RemoveRuleAfterConditionTrue) == 0x28, "Data type is of wrong size");
 
-#include "LandscapeCollide.h"
-
 #endif /* BW1_DECOMP_P_SYS_RULES_INCLUDED_H */
