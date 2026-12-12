@@ -2629,8 +2629,13 @@ def generate_objdiff_config(
     # The base image and its breakdown first, the modules and theirs last
     if len(build_config["modules"]) > 0:
         add_category("dol", config.progress_base_name)
+    # Leave out the categories no unit of this version is in
+    used_categories = {
+        category for unit in objdiff_config["units"] for category in unit["metadata"]["progress_categories"]
+    }
     for category in config.progress_categories:
-        add_category(category.id, category.name)
+        if category.id in used_categories:
+            add_category(category.id, category.name)
     if len(build_config["modules"]) > 0:
         if config.progress_modules:
             add_category("modules", config.progress_modules_name)

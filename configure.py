@@ -1847,7 +1847,7 @@ config.libs = [
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DLine.cpp", extra_cflags=["/Gy"] if config.version == "BW1W100" else [], pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DAnimation.cpp", extra_cflags=cflags_lh3d_animation, pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LandCell.cpp", pch=True),
-            Object(NonMatching, "Lionhead/LHLib/ver5.0/Route.cpp", progress_category="sdk"),
+            Object(NonMatching, "Lionhead/LH3DLib/development/Route.cpp", progress_category="sdk"),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DOrientSprite.cpp"),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/Glow.cpp"),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LightSheet.cpp"),
@@ -1870,16 +1870,16 @@ config.libs = [
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DVRAMTex.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/CAnim.cpp"),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DHand.cpp", pch=True),
-            LH3DLibObject(Matching, "Lionhead/LHLib/ver5.0/RPFollow.cpp", extra_cflags=["/GX", *cflags_route_planner], pch=True),
+            LH3DLibObject(Matching, "Lionhead/LH3DLib/development/RPFollow.cpp", extra_cflags=["/GX", *cflags_route_planner], pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/MeshIntersect.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/CollideBox.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DBoundingBox.cpp", pch=True),
-            LH3DLibObject(Matching, "Lionhead/LHLib/ver5.0/RPAvoid.cpp", extra_cflags=cflags_route_planner, pch=True),
+            LH3DLibObject(Matching, "Lionhead/LH3DLib/development/RPAvoid.cpp", extra_cflags=cflags_route_planner, pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DSky.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/SnowCover.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/DynamicLightAndShadow.cpp", pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DCamera.cpp", pch=True),
-            LH3DLibObject(NonMatching, "Lionhead/LHLib/ver5.0/RPlan.cpp", extra_cflags=["/GX", *cflags_route_planner], pch=True),
+            LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/RPlan.cpp", extra_cflags=["/GX", *cflags_route_planner], pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LHPoint.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DFade.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DSRAMTex.cpp", extra_cflags=["/GX"]),
@@ -1922,7 +1922,7 @@ config.libs = [
             GameSpyObject(Matching, "GameSpy/CEngine/gserverlist.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/pinger/pingerMain.c", progress_category="sdk"),
 
-            Object(NonMatching, "Lionhead/LHLib/ver5.0/LHJpeg.cpp", progress_category="sdk"),
+            Object(NonMatching, "Lionhead/LHLib/ver5.0/LHJpeg.cpp", progress_category="sdk", extra_cflags=["/GR-"]),
 
             Object(Matching, "jpeg/jcapimin.c", progress_category="sdk"),
             Object(Matching, "jpeg/jerror.c", progress_category="sdk"),
@@ -1969,6 +1969,8 @@ config.libs = [
             Object(Matching, "jpeg/jidctfst.c", progress_category="sdk"),
             Object(Matching, "jpeg/jidctflt.c", progress_category="sdk"),
             Object(Matching, "jpeg/jidctred.c", progress_category="sdk"),
+
+            Object(NonMatching, "Lionhead/LHRedirectFileAccess/LHRedirectFileAccess.cpp", progress_category="sdk"),
 
             LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\_ios.obj", progress_category="sdk"),
             LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\fstream.obj", progress_category="sdk"),
@@ -2856,11 +2858,52 @@ def link_order_callback(module_id: int, objects: List[str]) -> List[str]:
 # config.link_order_callback = link_order_callback
 
 
+RUNBLACK_STATIC_LIBRARIES = [
+    ("LH3DP3", "LH3DP3", ["Lionhead/LH3DLib/development/LH3DP3.cpp"]),
+    ("LHDLL", "LHDLL", ["Lionhead/LHDLL/"]),
+    ("libcpmt", "LIBCPMT", ["lib/libcpmt/"]),
+    ("LHFileLib", "LHFileLib", ["Lionhead/LHFile/", "zlib/"]),
+    ("libcmt", "LIBCMT", ["lib/libcmt/"]),
+    ("LHLib", "LHLib", ["Lionhead/LHLib/"]),
+    ("LH3DLib", "LH3DLib", ["Lionhead/LH3DLib/"]),
+    ("GameSpy", "GameSpy SDK", ["GameSpy/"]),
+    ("LHJpeg", "LHJpeg (libjpeg)", ["Lionhead/LHLib/ver5.0/LHJpeg.cpp", "jpeg/"]),
+    ("LHRedirectFileAccess", "LHRedirectFileAccess", ["Lionhead/LHRedirectFileAccess/"]),
+]
+
+
+def runblack_static_library(obj):
+    matches = [
+        (len(prefix), id)
+        for id, _, prefixes in RUNBLACK_STATIC_LIBRARIES
+        for prefix in prefixes
+        if obj.name.startswith(prefix)
+    ]
+    return max(matches)[1] if matches else None
+
+
+# Reports each runblack.exe unit from a static library under that library as well.
+def add_static_library_categories(libs):
+    for lib in libs:
+        if lib["lib"] != "runblack":
+            continue
+        for obj in lib["objects"]:
+            library = runblack_static_library(obj)
+            if library is None:
+                continue
+            category = obj.options["progress_category"] or lib.get("progress_category")
+            categories = category if isinstance(category, list) else [category] if category else []
+            obj.options["progress_category"] = [*categories, library]
+
+
+add_static_library_categories(config.libs)
+
 # Optional extra categories for progress tracking
 # Adjust as desired for your project
 config.progress_categories = [
     ProgressCategory("game", "Game Code"),
     ProgressCategory("sdk", "Engine Code"),
+    *(ProgressCategory(id, name) for id, name, _ in RUNBLACK_STATIC_LIBRARIES),
 ]
 config.progress_base_name = "runblack"
 config.progress_modules_name = "DLLs"

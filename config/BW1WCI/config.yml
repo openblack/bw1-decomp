@@ -322,6 +322,15 @@ block_relocations:
 # GDebug::ObjectTypeNames' "dry\0" and "Pot\0" read as addresses inside .text.
   - source: 0x00905A98
   - source: 0x00905C54
+# String tails ("Pot\0", "Pit\0", " %s\0"), credit names in wide characters, MPFEData::TeamColors' grey and
+# the puzzle game's character grids read as addresses inside library code.
+  - source: 0x009931C4
+  - source: 0x009931E8
+  - source: 0x00C652D4
+# The import descriptors, lookup tables and hint/name table, and the export directory, hold RVAs
+# and names that read as addresses.
+  - source: 0x00A35B70
+    end: 0x00A35EB5
 # BWGameSpy's L"Username already in use." and MPFEMessageObject's type descriptor name contain
 # words that read as code addresses; they are text, not pointers.
   - source: 0x00A3D3AC
@@ -380,6 +389,16 @@ block_relocations:
   - source: 0x00CACEBC
 
 
+# LHSelfMod's code templates: bit masks and instruction bytes that read as addresses.
+  - source: 0x01046034
+  - source: 0x01046080
+  - source: 0x010460B4
+  - source: 0x010460D4
+  - source: 0x010460F8
+  - source: 0x01046100
+  - source: 0x01046108
+  - source: 0x01046338
+  - source: 0x010466C0
 add_relocations:
 # GAbodeInfo::GetInfoFromText compares against GTribeInfo::Infos one past its last entry.
   - source: 0x00405A9C
@@ -1962,6 +1981,10 @@ add_relocations:
   - source: 0x00A0D310
     type: x86_abs32
     target: '??_EWorshipSpellIcon@@UAEPAXI@Z'
+# LHJpeg vtable entries.
+  - source: 0x00A15E28
+    type: x86_abs32
+    target: '??_ELHJpeg@@UAEPAXI@Z'
 # The catch handler in the istream exception table is inside operator>>(unsigned long&).
   - source: 0x00A2CDD4
     type: x86_abs32

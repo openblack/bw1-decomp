@@ -74,13 +74,55 @@ block_relocations:
   - source: 0x007980DE
 # libjpeg rgb_ycc_start's CBCR_OFFSET + ONE_HALF-1 (0x807fff) is an immediate, not a pointer into LH3DPrimitive::ComputeBoundingBox.
   - source: 0x007E6EC8
+# String tails ("Pot\0", "Pit\0", " %s\0"), credit names in wide characters, MPFEData::TeamColors' grey and
+# the puzzle game's character grids read as addresses inside library code.
+  - source: 0x0080B238
+  - source: 0x0083E854
+  - source: 0x0087578C
+  - source: 0x008757B0
+  - source: 0x008F7FD4
+  - source: 0x008FCC10
+  - source: 0x008FE1D4
+  - source: 0x008FE778
+  - source: 0x00906550
+  - source: 0x00906568
+  - source: 0x0090676C
+  - source: 0x00B0DBE0
+  - source: 0x00B15F44
+  - source: 0x00B16D1C
+  - source: 0x00B16D20
+  - source: 0x00B1F74C
+  - source: 0x00B2070C
+  - source: 0x00B240E4
+  - source: 0x00B241D4
+  - source: 0x00B24554
+  - source: 0x00B2547C
+  - source: 0x00B2558C
+  - source: 0x00B2F1BC
+  - source: 0x00B2F32C
+  - source: 0x00B4A39C
+  - source: 0x00B4A61C
+  - source: 0x00B4A7C8
+  - source: 0x00B4A864
+  - source: 0x00B4A8FC
+  - source: 0x00B4AB40
+  - source: 0x00B4CE58
 # Dance's "FemaleA" and the import name "MoveFileA" end in "leA\0", which reads as 0x0041656C, the padding after
 # Animal::CreateNewAnimal.
   - source: 0x008122C8
-  - source: 0x008F4580
 # GDebug::ObjectTypeNames' "dry\0" and "Pot\0" read as addresses inside .text.
   - source: 0x00815F10
   - source: 0x008160CC
+# The import descriptors, lookup tables and hint/name table, and the export directory, hold RVAs
+# and names that read as addresses.
+  - source: 0x008EFA40
+    end: 0x008EFBBC
+  - source: 0x008EFBD0
+    end: 0x008F04CC
+  - source: 0x008F04CC
+    end: 0x008F4F60
+  - source: 0x008F4F60
+    end: 0x008F52DD
 # GInfoFileTable::InfoFiles entries ending in "txt\0" read as 0x00747874.
   - source: 0x008FA414
   - source: 0x008FA478
@@ -136,6 +178,10 @@ block_relocations:
   - source: 0x00B59374
     end: 0x00B59D34
 
+# LHSelfMod's code templates: bit masks and instruction bytes that read as addresses.
+  - source: 0x00EE00B4
+  - source: 0x00EE06C0
+  - source: 0x00EE0B04
 add_relocations:
 # GAbodeInfo::GetInfoFromText compares against GTribeInfo::Infos one past its last entry.
   - source: 0x0040419C
@@ -3989,6 +4035,10 @@ add_relocations:
   - source: 0x0079858F
     type: x86_abs32
     target: '__real@4@3ffaa3d70a0000000000'
+# LHJpeg vtable entries.
+  - source: 0x008D9D40
+    type: x86_abs32
+    target: '??_ELHJpeg@@UAEPAXI@Z'
 # LH3DDivers exception-handling unwind maps and their cleanup actions.
   - source: 0x008EF610
     type: x86_abs32
