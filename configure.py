@@ -2898,6 +2898,7 @@ RUNBLACK_STATIC_LIBRARIES = [
     ("LHFileLib", "LHFileLib", ["Lionhead/LHFile/", "zlib/"]),
     ("libcmt", "LIBCMT", ["lib/libcmt/"]),
     ("LHLib", "LHLib", ["Lionhead/LHLib/"]),
+    ("slim", "slim", ["Lionhead/LHLib/ver5.0/TbIME"]),
     ("LH3DLib", "LH3DLib", ["Lionhead/LH3DLib/"]),
     ("GameSpy", "GameSpy SDK", ["GameSpy/"]),
     ("LHJpeg", "LHJpeg (libjpeg)", ["Lionhead/LHLib/ver5.0/LHJpeg.cpp", "jpeg/"]),
