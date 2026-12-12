@@ -1,20 +1,25 @@
 #include "EditorPhysics.h"
 
-#include <stdint.h>
+#include <minmax.h>
+#include <re_common.h>
 #include <stdio.h>
 
 #define PHYSICS_CONSTANTS_PATH "data\\physicsconstants.txt"
 
 PhysicsData EditorPhysics::PhysicsConstants[NUM_PHYSICS_CONSTANTS_TYPES];
 
-static const float PhysicsConstantsMinimum[] = {PHYSICS_DENSITY_MIN, 0.0f, 0.0f, 0.0f, PHYSICS_ROT_DAMP_MIN, 0.0f};
-static const float PhysicsConstantsMaximum[] = {PHYSICS_DENSITY_MAX,    PHYSICS_SPRING_K_MAX, PHYSICS_DAMP_K_MAX,
-                                                PHYSICS_FRICTION_K_MAX, PHYSICS_ROT_DAMP_MAX, PHYSICS_WIND_RESIST_MAX};
-
-static inline float* NextPhysicsField(float* field)
+struct PhysicsConstantBounds
 {
-	return reinterpret_cast<float*>(reinterpret_cast<uintptr_t>(field) + sizeof(PhysicsData));
-}
+	float PhysicsData::* Field;
+	float                Minimum;
+	float                Maximum;
+};
+
+static const PhysicsConstantBounds PhysicsConstantsBounds[] = {
+	{&PhysicsData::Density, 0.05f, 3.0f}, {&PhysicsData::SpringK, 0.0f, 240.0f},
+	{&PhysicsData::DampK, 0.0f, 10.0f},   {&PhysicsData::FrictionK, 0.0f, 3.0f},
+	{&PhysicsData::RotDamp, 0.2f, 1.0f},  {&PhysicsData::WindResist, 0.0f, 4.0f},
+};
 
 void EditorPhysics::Load()
 {
@@ -26,61 +31,28 @@ void EditorPhysics::Load()
 
 	int formatVersion;
 	int typeCount;
-	fscanf(file, "%d %d", &formatVersion, &typeCount);
-
-	int          type = 0;
-	PhysicsData* data = PhysicsConstants;
-	float*       springK = &PhysicsConstants[0].SpringK;
-	float*       dampK = &PhysicsConstants[0].DampK;
-	float*       frictionK = &PhysicsConstants[0].FrictionK;
-	float*       rotDamp = &PhysicsConstants[0].RotDamp;
-	float*       windResist = &PhysicsConstants[0].WindResist;
-
-	for (; type < NUM_PHYSICS_CONSTANTS_TYPES; ++type)
+	if (fscanf(file, "%d %d", &formatVersion, &typeCount) == 2)
 	{
-		if (type < typeCount)
+		for (int type = 0; type < NUM_PHYSICS_CONSTANTS_TYPES; ++type)
 		{
-			fscanf(file, "%f %f %f %f %f %f", &data->Density, springK, dampK, frictionK, rotDamp, windResist);
-			unsigned char* field = reinterpret_cast<unsigned char*>(data);
-			for (int index = 0; index < static_cast<int>(sizeof(PhysicsConstantsMinimum) / sizeof(float)); ++index)
+			PhysicsData& data = PhysicsConstants[type];
+			if (type < typeCount)
 			{
-				float& value = *reinterpret_cast<float*>(field);
-				float  clamped;
-				if (!(PhysicsConstantsMinimum[index] >= value))
+				fscanf(file, "%f %f %f %f %f %f", &data.Density, &data.SpringK, &data.DampK, &data.FrictionK,
+				       &data.RotDamp, &data.WindResist);
+
+				for (int index = 0; index < static_cast<int>(ARRAY_SIZE(PhysicsConstantsBounds)); ++index)
 				{
-					if (PhysicsConstantsMaximum[index] > value)
-					{
-						clamped = value;
-					}
-					else
-					{
-						clamped = PhysicsConstantsMaximum[index];
-					}
+					const PhysicsConstantBounds& bounds = PhysicsConstantsBounds[index];
+					float&                       value = data.*bounds.Field;
+					value = !(bounds.Minimum >= value) ? min(value, bounds.Maximum) : bounds.Minimum;
 				}
-				else
-				{
-					clamped = PhysicsConstantsMinimum[index];
-				}
-				value = clamped;
-				field += sizeof(float);
 			}
-
-			++data;
-			windResist = NextPhysicsField(windResist);
-			rotDamp = NextPhysicsField(rotDamp);
-			frictionK = NextPhysicsField(frictionK);
-			dampK = NextPhysicsField(dampK);
-			springK = NextPhysicsField(springK);
-			continue;
+			else
+			{
+				data = PhysicsConstants[PHYSICS_CONSTANTS_TYPE_DEFAULT_UNMOVABLE];
+			}
 		}
-
-		*data = PhysicsConstants[PHYSICS_CONSTANTS_TYPE_DEFAULT_UNMOVABLE];
-		++data;
-		windResist = NextPhysicsField(windResist);
-		rotDamp = NextPhysicsField(rotDamp);
-		frictionK = NextPhysicsField(frictionK);
-		dampK = NextPhysicsField(dampK);
-		springK = NextPhysicsField(springK);
 	}
 
 	fclose(file);
