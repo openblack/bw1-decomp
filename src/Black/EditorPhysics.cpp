@@ -29,30 +29,28 @@ void EditorPhysics::Load()
 		return;
 	}
 
-	int formatVersion;
-	int typeCount;
-	if (fscanf(file, "%d %d", &formatVersion, &typeCount) == 2)
+	int          formatVersion;
+	int          typeCount;
+	const int    recordCount = fscanf(file, "%d %d", &formatVersion, &typeCount) == 2 ? NUM_PHYSICS_CONSTANTS_TYPES : 0;
+	PhysicsData* data = PhysicsConstants;
+	for (int type = 0; type < recordCount; ++type)
 	{
-		for (int type = 0; type < NUM_PHYSICS_CONSTANTS_TYPES; ++type)
+		if (type < typeCount)
 		{
-			PhysicsData& data = PhysicsConstants[type];
-			if (type < typeCount)
-			{
-				fscanf(file, "%f %f %f %f %f %f", &data.Density, &data.SpringK, &data.DampK, &data.FrictionK,
-				       &data.RotDamp, &data.WindResist);
+			fscanf(file, "%f %f %f %f %f %f", &data->Density, &data->SpringK, &data->DampK, &data->FrictionK,
+			       &data->RotDamp, &data->WindResist);
 
-				for (int index = 0; index < static_cast<int>(ARRAY_SIZE(PhysicsConstantsBounds)); ++index)
-				{
-					const PhysicsConstantBounds& bounds = PhysicsConstantsBounds[index];
-					float&                       value = data.*bounds.Field;
-					value = !(bounds.Minimum >= value) ? min(value, bounds.Maximum) : bounds.Minimum;
-				}
-			}
-			else
+			for (int index = 0; index < static_cast<int>(ARRAY_SIZE(PhysicsConstantsBounds)); ++index)
 			{
-				data = PhysicsConstants[PHYSICS_CONSTANTS_TYPE_DEFAULT_UNMOVABLE];
+				const PhysicsConstantBounds& bounds = PhysicsConstantsBounds[index];
+				float&                       value = data->*bounds.Field;
+				value = !(bounds.Minimum >= value) ? min(value, bounds.Maximum) : bounds.Minimum;
 			}
+			++data;
+			continue;
 		}
+
+		*data++ = PhysicsConstants[PHYSICS_CONSTANTS_TYPE_DEFAULT_UNMOVABLE];
 	}
 
 	fclose(file);
