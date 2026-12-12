@@ -327,6 +327,8 @@ block_relocations:
   - source: 0x009931C4
   - source: 0x009931E8
   - source: 0x00C652D4
+# libcpmt's wlocale.obj relocates nothing here: its bytes only read as an address.
+  - source: 0x00A0F120
 # The import descriptors, lookup tables and hint/name table, and the export directory, hold RVAs
 # and names that read as addresses.
   - source: 0x00A35B70
@@ -1253,6 +1255,503 @@ add_relocations:
   - source: 0x007C4B7C
     type: x86_rel32
     target: '?CheckCPU@LH3DP3@@SAXXZ$A'
+# libcpmt's string.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list.
+  - source: 0x007C7102
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C716B
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C71E2
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C7221
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C7309
+    type: x86_abs32
+    target: '__except_list'
+# libcpmt's ios.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list.
+  - source: 0x007C743F
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C74A3
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C750C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C7583
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C75C2
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C7730
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C77B8
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C78A9
+    type: x86_abs32
+    target: '__except_list'
+# libcpmt's locale0.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list.
+  - source: 0x007C7A2C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C7B8A
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C7C8D
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C7CD7
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C7D47
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C7DF4
+    type: x86_abs32
+    target: '__except_list'
+# libcpmt's locale.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list.
+  - source: 0x007C7EDC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C7FE9
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C8140
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C81C3
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C82C0
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C8534
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C86D9
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C878C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C8845
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C88BC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C8933
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C9062
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C92E3
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C949C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C9578
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C963C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C981D
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C9890
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C98E7
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C9934
+    type: x86_abs32
+    target: '__except_list'
+# libcpmt's iostream.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list.
+  - source: 0x007C9C62
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C9D03
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C9DAC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C9E0C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007C9E7E
+    type: x86_abs32
+    target: '__except_list'
+# libcpmt's wiostrea.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list.
+  - source: 0x007CA85D
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CA908
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CA967
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CAA24
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CAA83
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CAAE3
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CACFC
+    type: x86_abs32
+    target: '__except_list'
+# libcpmt's wlocale.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list, and an indexed lea into a string table, which it leaves as a plain address.
+  - source: 0x007CBDD3
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CC284
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CC42E
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CC4FA
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CC5C2
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CC670
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CC71E
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CC7C8
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CC872
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CC91C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CCA1A
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CCBCD
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CD011
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CD1E1
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CD26B
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CD39E
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CD4DA
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CDF91
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CE61F
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CE8B0
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CF286
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CF854
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CF92B
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007CFFD9
+    type: x86_abs32
+    target: '??_C@_0FB@PNAB@?$CLv$x?$CLv$xv$?$CLxv?$CL$xv$?$CLx?$CL$vx?$CL$vx$v?$CLx@'
+  - source: 0x007D008C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D0168
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D0244
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D0308
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D03CC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D0490
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D056C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D0648
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D0717
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D07E6
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D08AA
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D096E
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D0A32
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D0AAC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D0C7A
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D0D16
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D0D83
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D0E1B
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D0E6F
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D0EE1
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D0F3A
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D0F8A
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D0FD8
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D1026
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D1074
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D10C2
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D1110
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D115E
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D11AC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D11FA
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D1248
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D1296
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D12E4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D1332
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D138F
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D13DE
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D142B
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D1478
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D14C5
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D1512
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D155F
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D15AC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D15F9
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D1646
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D1693
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D16E0
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D172D
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D177A
+    type: x86_abs32
+    target: '__except_list'
+# libcpmt's xlocale.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list, and an indexed lea into a string table, which it leaves as a plain address.
+  - source: 0x007D1AF3
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D1BFE
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D1DC6
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D1E50
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D1F79
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D2091
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D2513
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D2F85
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D3530
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D3570
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D3903
+    type: x86_abs32
+    target: '??_C@_0FB@PNAB@?$CLv$x?$CLv$xv$?$CLxv?$CL$xv$?$CLx?$CL$vx?$CL$vx$v?$CLx@'
+  - source: 0x007D39B6
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D3A7A
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D3B56
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D3C32
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D3D01
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D3DD0
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D3E94
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D3F58
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D3FD2
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D4044
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D409D
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D410A
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D415A
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D41A8
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D41F6
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D4244
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D4292
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D42E0
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D432E
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D437C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D43D9
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D4428
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D4475
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D44C2
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D450F
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D455C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D45A9
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D45F6
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007D4643
+    type: x86_abs32
+    target: '__except_list'
 # memmove.obj: references the object relocates but dtk leaves unrelocated.
   - source: 0x007DE334
     type: x86_abs32

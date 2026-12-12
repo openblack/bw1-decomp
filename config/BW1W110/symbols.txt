@@ -44923,6 +44923,7 @@ lbl_00C1A03F = .data:0x00C1A03F; // type:object size:0x1
 ??_R0?AVruntime_error@std@@@8 = .data:0x00C1A048; // type:object size:0x20 scope:global
 ??_R0?AVfailure@ios_base@std@@@8 = .data:0x00C1A068; // type:object size:0x23 scope:global
 ??_R0?AV_Locimp@locale@std@@@8 = .data:0x00C1A090; // type:object size:0x21 scope:global
+lbl_00C1A0B1 = .data:0x00C1A0B1; // type:object size:0x7
 ??_R0?AVcodecvt_base@std@@@8 = .data:0x00C1A0B8; // type:object size:0x1F scope:global align:8 comdat
 ??_R0?AV?$codecvt@DDH@std@@@8 = .data:0x00C1A0D8; // type:object size:0x20 scope:global
 ?_Init_cnt@Init@ios_base@std@@0HA = .data:0x00C1A0F8; // type:object size:0x4 scope:global

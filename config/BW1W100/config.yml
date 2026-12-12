@@ -2253,6 +2253,173 @@ add_relocations:
   - source: 0x006E86CC
     type: x86_rel32
     target: '?GetDistanceInMetres@GUtils@@SAMABUMapCoords@@0@Z'
+# libcpmt's string.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list.
+  - source: 0x00729250
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007292B9
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x00729330
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x0072936F
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x00729457
+    type: x86_abs32
+    target: '__except_list'
+# libcpmt's string.obj names these bodies as its own symbols; /OPT:ICF kept another identical copy.
+  - source: 0x007294E1
+    type: x86_abs32
+    target: '?id@?$ctype@G@std@@$E'
+  - source: 0x007294ED
+    type: x86_abs32
+    target: '?id@?$collate@D@std@@$E'
+# libcpmt's ios.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list.
+  - source: 0x0072958C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007295F0
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x0072964C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007296C3
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x00729702
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x007297A3
+    type: x86_abs32
+    target: '__except_list'
+# libcpmt's locale0.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list.
+  - source: 0x00729A3A
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x00729A84
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x00729AF4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x00729BA1
+    type: x86_abs32
+    target: '__except_list'
+# libcpmt's locale0.obj names these bodies as its own symbols; /OPT:ICF kept another identical copy.
+  - source: 0x00729BD2
+    type: x86_abs32
+    target: '?id@?$ctype@G@std@@$E'
+  - source: 0x00729BDE
+    type: x86_abs32
+    target: '?id@?$collate@D@std@@$E'
+# libcpmt's locale.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list.
+  - source: 0x00729C9A
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x00729D11
+    type: x86_abs32
+    target: '__except_list'
+# libcpmt's locale.obj names these bodies as its own symbols; /OPT:ICF kept another identical copy.
+  - source: 0x00729D62
+    type: x86_abs32
+    target: '?id@?$ctype@G@std@@$E'
+  - source: 0x00729D6E
+    type: x86_abs32
+    target: '?id@?$collate@D@std@@$E'
+# libcpmt's iostream.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list.
+  - source: 0x0072A05F
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x0072A100
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x0072A1A9
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x0072A209
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x0072A27B
+    type: x86_abs32
+    target: '__except_list'
+# libcpmt's iostream.obj names these bodies as its own symbols; /OPT:ICF kept another identical copy.
+  - source: 0x0072A1D7
+    type: x86_rel32
+    target: '?_Init@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAEXXZ'
+  - source: 0x0072A691
+    type: x86_rel32
+    target: '?_Init@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAEXXZ'
+  - source: 0x0072A74E
+    type: x86_abs32
+    target: '?id@?$ctype@G@std@@$E'
+  - source: 0x0072A75A
+    type: x86_abs32
+    target: '?id@?$collate@D@std@@$E'
+  - source: 0x008D55C8
+    type: x86_abs32
+    target: '?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHXZ'
+  - source: 0x008D55DC
+    type: x86_abs32
+    target: '?seekoff@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MAE?AV?$fpos@H@2@JW4seekdir@ios_base@2@H@Z'
+  - source: 0x008D55E0
+    type: x86_abs32
+    target: '?seekpos@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MAE?AV?$fpos@H@2@V32@H@Z'
+  - source: 0x008D55E8
+    type: x86_abs32
+    target: '?sync@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MAEHXZ'
+  - source: 0x008D55EC
+    type: x86_abs32
+    target: '?imbue@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEXABVlocale@2@@Z'
+# libcpmt's wiostrea.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list.
+  - source: 0x0072AAA1
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x0072AB4C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x0072ABAB
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x0072AC1E
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x0072AC7D
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x0072ACDD
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x0072AEEC
+    type: x86_abs32
+    target: '__except_list'
+# libcpmt's wiostrea.obj names these bodies as its own symbols; /OPT:ICF kept another identical copy.
+  - source: 0x0072AAD0
+    type: x86_rel32
+    target: '?flush@?$basic_ostream@GU?$char_traits@G@std@@@std@@QAEAAV12@XZ'
+  - source: 0x0072AADA
+    type: x86_rel32
+    target: '?flush@?$basic_ostream@GU?$char_traits@G@std@@@std@@QAEAAV12@XZ'
+  - source: 0x0072AAE4
+    type: x86_rel32
+    target: '?flush@?$basic_ostream@GU?$char_traits@G@std@@@std@@QAEAAV12@XZ'
+  - source: 0x0072B5C1
+    type: x86_abs32
+    target: '?id@?$ctype@G@std@@$E'
+  - source: 0x0072B5CD
+    type: x86_abs32
+    target: '?id@?$collate@D@std@@$E'
+  - source: 0x008D5628
+    type: x86_abs32
+    target: '?showmanyc@?$basic_streambuf@GU?$char_traits@G@std@@@std@@MAEHXZ'
+  - source: 0x008D565C
+    type: x86_abs32
+    target: '?pbackfail@?$basic_streambuf@GU?$char_traits@G@std@@@std@@MAEGG@Z'
+  - source: 0x008D5660
+    type: x86_abs32
+    target: '?showmanyc@?$basic_streambuf@GU?$char_traits@G@std@@@std@@MAEHXZ'
 # memmove.obj: references the object relocates but dtk leaves unrelocated.
   - source: 0x007340C4
     type: x86_abs32
@@ -4206,6 +4373,13 @@ add_relocations:
   - source: 0x0079858F
     type: x86_abs32
     target: '__real@4@3ffaa3d70a0000000000'
+# libcpmt's ios.obj names these bodies as its own symbols; /OPT:ICF kept another identical copy.
+  - source: 0x008D5560
+    type: x86_abs32
+    target: '?what@runtime_error@std@@UBEPBDXZ'
+  - source: 0x008D55A4
+    type: x86_abs32
+    target: '?what@runtime_error@std@@UBEPBDXZ'
 # LHJpeg vtable entries.
   - source: 0x008D9D40
     type: x86_abs32
