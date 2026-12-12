@@ -238,9 +238,6 @@ public:
 	bool    RandomiseInitFrame;
 	bool    RandomiseFrameRate;
 	bool    DrawMelted;
-	uint8_t field_0x75;
-	uint8_t field_0x76;
-	uint8_t field_0x77;
 	float   FrameRateMax;
 	float   InitialOffsetFrac;
 	float   StretchY;
@@ -436,7 +433,7 @@ public:
 	bool        SetVertical;
 	bool        CentreAtBase;
 	bool        RandomiseFrameDirection;
-	uint8_t     field_0x80;
+	bool        RandomiseAngleY;
 	bool        IgnoreRotation;
 	uint8_t     field_0x82;
 	uint8_t     field_0x83;

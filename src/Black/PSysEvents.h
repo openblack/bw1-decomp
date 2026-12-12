@@ -326,13 +326,15 @@ public:
 };
 static_assert(sizeof(EventConditionRandom) == 0x14, "Data type is of wrong size");
 
+#define PSYS_NO_FRAME_LIMIT (-1L)
+
 class EventConditionFrameTime : public TAtomEventCondition
 {
 public:
 	EventConditionFrameTime(PersistentOwner* owner) : TAtomEventCondition(owner)
 	{
-		StartFrame = -1;
-		StopFrame = -1;
+		StartFrame = PSYS_NO_FRAME_LIMIT;
+		StopFrame = PSYS_NO_FRAME_LIMIT;
 	}
 
 	// BW1W120 006b4b70 BW1M119 0145d8f0
@@ -350,8 +352,8 @@ class EventConditionParentFrameTime : public TCollectionEventCondition
 public:
 	EventConditionParentFrameTime(PersistentOwner* owner) : TCollectionEventCondition(owner)
 	{
-		StartFrame = -1;
-		StopFrame = -1;
+		StartFrame = PSYS_NO_FRAME_LIMIT;
+		StopFrame = PSYS_NO_FRAME_LIMIT;
 	}
 
 	// BW1W120 006b4bc0 BW1M119 0145d810
