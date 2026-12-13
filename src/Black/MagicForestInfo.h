@@ -23,6 +23,9 @@ public:
 	INFO_DATA_BLOCK(field_0x58, field_0x58)
 	INFO_DERIVED_LOADERS(11, "MagicForestInfo.h", GMagicInfo)
 
+	// BW1W120 005fadf0 BW1M119 013b4a10
+	static bool32_t IsClearForForestSpell(const MapCoords& coords);
+
 	// Override methods
 
 	// BW1W120 005fae80 BW1M119 013b4950
