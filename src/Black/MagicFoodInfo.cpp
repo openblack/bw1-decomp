@@ -7,6 +7,9 @@
 #include "SpellResource.h"
 #include "SpellWater.h"
 
+static const float WaterSplashScale = 2.0f;
+static const float PoweredWaterSplashScale = 4.0f;
+
 bool32_t GMagicResourceInfo::CanCast(Object* object, GameThing* caster) const
 {
 	return GMagicObjectInfo::CanCast(object->Pos, caster);
@@ -20,4 +23,17 @@ Spell* GMagicResourceInfo::AllocSpell(GameThing* caster) const
 Spell* GMagicWaterInfo::AllocSpell(GameThing* caster) const
 {
 	return NEW(29) SpellWater(MagicType, caster);
+}
+
+float GMagicWaterInfo::GetSplashScale() const
+{
+	switch (MagicType)
+	{
+	case MAGIC_TYPE_WATER:
+		return WaterSplashScale;
+	case MAGIC_TYPE_WATER_PU_ONE:
+		return PoweredWaterSplashScale;
+	default:
+		return 1.0f;
+	}
 }
