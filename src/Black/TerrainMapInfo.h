@@ -37,8 +37,10 @@ public:
 	void Clear();
 	// BW1W120 00735440 BW1M119 0154b5a0
 	void Init(uint32_t x, uint32_t z);
+#ifndef VERSION_BW1W100
 	// BW1W120 007354c0 BW1M119 null
 	void AddWeighted(TerrainMapInfo& source, float weight);
+#endif // VERSION_BW1W100
 	// BW1W120 inlined BW1M119 0154b4e0
 	TerrainMapTypeInfo* GetInfo(ATMOS_TYPE type) { return &TypeInfo[type]; }
 };

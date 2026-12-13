@@ -27,6 +27,7 @@ void TerrainMapInfo::Clear()
 	}
 }
 
+#ifndef VERSION_BW1W100
 void TerrainMapInfo::AddWeighted(TerrainMapInfo& source, float weight)
 {
 	for (uint32_t i = 0; i < ARRAY_SIZE(TypeInfo); ++i)
@@ -39,6 +40,7 @@ void TerrainMapInfo::AddWeighted(TerrainMapInfo& source, float weight)
 		}
 	}
 }
+#endif // VERSION_BW1W100
 
 void GTerrainMap::Init()
 {
@@ -65,6 +67,7 @@ void GTerrainMap::Init(uint32_t index)
 	                   index % LAND_BLOCKS_SIDE * LAND_MESH_LOD_0_CELLS);
 }
 
+#ifndef VERSION_BW1W100
 float GTerrainMap::GetBlockOverlap(int x, int z, float min_x, float min_z, float max_x, float max_z)
 {
 	float cellX = x * (float)LAND_MESH_LOD_0_CELLS;
@@ -127,3 +130,4 @@ void GTerrainMap::GetAreaInfo(TerrainMapInfo& result, int x, int z, float radius
 		}
 	}
 }
+#endif // VERSION_BW1W100
