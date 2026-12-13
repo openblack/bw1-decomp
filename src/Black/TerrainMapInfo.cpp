@@ -24,3 +24,16 @@ void TerrainMapInfo::Clear()
 		TypeInfo[i].Value = 0.0f;
 	}
 }
+
+void TerrainMapInfo::AddWeighted(TerrainMapInfo& source, float weight)
+{
+	for (uint32_t i = 0; i < ARRAY_SIZE(TypeInfo); ++i)
+	{
+		TerrainMapTypeInfo* dst = GetInfo((ATMOS_TYPE)i);
+		if (source.GetInfo((ATMOS_TYPE)i)->Value > 0.0f)
+		{
+			float value = source.GetInfo((ATMOS_TYPE)i)->Value;
+			dst->Value += value * weight;
+		}
+	}
+}

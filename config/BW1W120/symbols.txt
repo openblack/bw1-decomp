@@ -20962,6 +20962,7 @@ _$E_00735410 = .text:0x00735410; // type:function size:0x20 scope:local
 _$E_00735430 = .text:0x00735430; // type:function size:0x10 scope:local
 ?Init@TerrainMapInfo@@QAEXII@Z = .text:0x00735440; // type:function size:0x60
 ?Clear@TerrainMapInfo@@QAEXXZ = .text:0x007354A0; // type:function size:0x20
+?AddWeighted@TerrainMapInfo@@QAEXAAV1@M@Z = .text:0x007354C0; // type:function size:0x40
 ?Init@GTerrainMap@@QAEXXZ = .text:0x00735500; // type:function size:0x40
 ?Clear@GTerrainMap@@QAEXXZ = .text:0x00735540; // type:function size:0x30
 ?Init@GTerrainMap@@QAEXI@Z = .text:0x00735570; // type:function size:0x30
