@@ -44,6 +44,11 @@ void LHIlib::LH3DRenderSetMaxAmountAgpMem(long bytes)
 	LH3DVRAMTex::g_max_amount_agp_mem = bytes;
 }
 
+void LHIlib::LH3DRenderSetMaxAmountVramMem(long bytes)
+{
+	LH3DVRAMTex::g_max_amount_vram_mem = bytes;
+}
+
 void LHIlib::LH3DRenderSetUseWireFrame(bool32_t use_wire_frame)
 {
 	LH3DRender::SetUseWireFrame(use_wire_frame);
