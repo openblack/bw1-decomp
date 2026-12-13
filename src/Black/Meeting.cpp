@@ -45,6 +45,22 @@ void Meeting::ToBeDeleted(bool32_t delete_now)
 	GameThingWithPos::ToBeDeleted(delete_now);
 }
 
+uint32_t Meeting::Process()
+{
+	uint32_t elapsed = GGame::g_game->GetGameTurn() - StartTurn;
+	switch (State)
+	{
+	case MEETING_STATE_ACTIVE:
+		if (elapsed > Duration)
+			State = MEETING_STATE_FINISHED;
+		break;
+	case MEETING_STATE_FINISHED:
+		ToBeDeleted(false);
+		return PROCESS_RESULT_DELETED;
+	}
+	return PROCESS_RESULT_CONTINUE;
+}
+
 GPlayer* Meeting::GetPlayer()
 {
 	return HomeTown->GetPlayer();

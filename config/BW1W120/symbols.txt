@@ -13249,6 +13249,7 @@ _$E_00606030 = .text:0x00606030; // type:function size:0x20 scope:local
 ?RemoveDance@Meeting@@UAEXXZ = .text:0x00606150; // type:function size:0x10 scope:global
 ??_GMeeting@@UAEPAXI@Z = .text:0x00606160; // type:function size:0x20 scope:global
 ?ToBeDeleted@Meeting@@UAEXH@Z = .text:0x00606180; // type:function size:0x6B scope:global
+?Process@Meeting@@QAEIXZ = .text:0x006061F0; // type:function size:0x40 scope:global
 ?GetPlayer@Meeting@@UAEPAVGPlayer@@XZ = .text:0x00606230; // type:function size:0x8 scope:global
 _$E_00606240 = .text:0x00606240; // type:function size:0x20 scope:local
 _$E_00606260 = .text:0x00606260; // type:function size:0x10 scope:local

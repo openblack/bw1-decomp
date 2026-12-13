@@ -24,6 +24,11 @@ public:
 		MEETING_STATE_ACTIVE,
 		MEETING_STATE_FINISHED
 	};
+	enum PROCESS_RESULT
+	{
+		PROCESS_RESULT_CONTINUE = 1,
+		PROCESS_RESULT_DELETED = 3
+	};
 
 	uint8_t             State;
 	uint32_t            StartTurn;
@@ -34,7 +39,9 @@ public:
 
 	// BW1W120 00606050 BW1M119 null
 	Meeting(bool32_t create_dance, uint8_t dance_type, const MapCoords& pos, Town* town, uint32_t duration);
-	void SetToZero();
+	// BW1W120 006061f0 BW1M119 null
+	uint32_t Process();
+	void     SetToZero();
 
 	// BW1W120 00606180 BW1M119 inlined
 	virtual void ToBeDeleted(bool32_t delete_now);
