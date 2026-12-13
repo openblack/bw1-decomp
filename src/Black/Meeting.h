@@ -36,8 +36,6 @@ public:
 	Meeting(bool32_t create_dance, uint8_t dance_type, const MapCoords& pos, Town* town, uint32_t duration);
 	void SetToZero();
 
-	// BW1W120 00606160 BW1M119 inlined
-	virtual ~Meeting();
 	// BW1W120 00606180 BW1M119 inlined
 	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 00606230 BW1M119 inlined
