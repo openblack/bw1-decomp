@@ -5,6 +5,7 @@
 #include "MagicWaterInfo.h"
 #include "Object.h"
 #include "SpellResource.h"
+#include "SpellWater.h"
 
 bool32_t GMagicResourceInfo::CanCast(Object* object, GameThing* caster) const
 {
@@ -14,4 +15,9 @@ bool32_t GMagicResourceInfo::CanCast(Object* object, GameThing* caster) const
 Spell* GMagicResourceInfo::AllocSpell(GameThing* caster) const
 {
 	return NEW(21) SpellResource(MagicType, caster);
+}
+
+Spell* GMagicWaterInfo::AllocSpell(GameThing* caster) const
+{
+	return NEW(29) SpellWater(MagicType, caster);
 }
