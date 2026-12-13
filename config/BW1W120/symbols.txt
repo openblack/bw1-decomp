@@ -20967,6 +20967,7 @@ _$E_00735430 = .text:0x00735430; // type:function size:0x10 scope:local
 ?Clear@GTerrainMap@@QAEXXZ = .text:0x00735540; // type:function size:0x30
 ?Init@GTerrainMap@@QAEXI@Z = .text:0x00735570; // type:function size:0x30
 ?GetBlockOverlap@GTerrainMap@@QAEMHHMMMM@Z = .text:0x007355A0; // type:function size:0x140
+?GetAreaInfo@GTerrainMap@@QAEXAAVTerrainMapInfo@@HHM@Z = .text:0x007356E0; // type:function size:0x180
 _$E_00735860 = .text:0x00735860; // type:function size:0x20 scope:local
 _$E_00735880 = .text:0x00735880; // type:function size:0x10 scope:local
 ??0TextConversion@@QAE@PAG@Z = .text:0x00735890; // type:function size:0x60

@@ -92,3 +92,38 @@ float GTerrainMap::GetBlockOverlap(int x, int z, float min_x, float min_z, float
 		return 0.0f;
 	return (max_x - min_x) * (max_z - min_z) / (MetresPerMapCell * (LAND_MESH_LOD_0_CELLS * LAND_MESH_LOD_0_CELLS));
 }
+
+void GTerrainMap::GetAreaInfo(TerrainMapInfo& result, int x, int z, float radius)
+{
+	float minX = x * MetresPerMapCell;
+	float minZ = z * MetresPerMapCell;
+	float maxX = minX + radius;
+	minX -= radius;
+	float maxZ = minZ + radius;
+	minZ -= radius;
+	int startX = (int)(minX / MetresPerMapCell / LAND_MESH_LOD_0_CELLS);
+	if (minX < 0.0f)
+		--startX;
+	int endX = (int)(maxX / MetresPerMapCell / LAND_MESH_LOD_0_CELLS);
+	int endZ = (int)(maxZ / MetresPerMapCell / LAND_MESH_LOD_0_CELLS);
+	result.Clear();
+	for (; startX <= endX; ++startX)
+	{
+		int startZ = (int)(minZ / MetresPerMapCell / LAND_MESH_LOD_0_CELLS);
+		if (minZ < 0.0f)
+			--startZ;
+		for (int j = startZ; j <= endZ; ++j)
+		{
+			float weight = GetBlockOverlap(startX, j, minX, minZ, maxX, maxZ);
+			if (weight > 0.0f)
+			{
+				int row = startX * LAND_BLOCKS_SIDE;
+				result.AddWeighted(row >= 0 && row < ARRAY_SIZE(Blocks) && j >= 0 &&
+				                           j < ARRAY_SIZE(Blocks) / LAND_BLOCKS_SIDE
+				                       ? Blocks[row + j]
+				                       : MapInfo,
+				                   weight);
+			}
+		}
+	}
+}
