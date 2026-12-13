@@ -22,6 +22,8 @@ public:
 
 	// BW1W120 005facc0 BW1M119 013b44b0
 	float GetSplashScale() const;
+	// BW1W120 005face0 BW1M119 013b4440
+	float GetConeRadius() const;
 };
 static_assert(sizeof(GMagicWaterInfo) == 0x58, "Data type is of wrong size");
 

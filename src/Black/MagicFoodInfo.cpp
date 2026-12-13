@@ -9,6 +9,8 @@
 
 static const float WaterSplashScale = 2.0f;
 static const float PoweredWaterSplashScale = 4.0f;
+static const float WaterConeRadius = 6.0f;
+static const float PoweredWaterConeRadius = 12.0f;
 
 bool32_t GMagicResourceInfo::CanCast(Object* object, GameThing* caster) const
 {
@@ -33,6 +35,19 @@ float GMagicWaterInfo::GetSplashScale() const
 		return WaterSplashScale;
 	case MAGIC_TYPE_WATER_PU_ONE:
 		return PoweredWaterSplashScale;
+	default:
+		return 1.0f;
+	}
+}
+
+float GMagicWaterInfo::GetConeRadius() const
+{
+	switch (MagicType)
+	{
+	case MAGIC_TYPE_WATER:
+		return WaterConeRadius;
+	case MAGIC_TYPE_WATER_PU_ONE:
+		return PoweredWaterConeRadius;
 	default:
 		return 1.0f;
 	}
