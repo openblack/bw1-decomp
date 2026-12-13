@@ -37,3 +37,9 @@ void TerrainMapInfo::AddWeighted(TerrainMapInfo& source, float weight)
 		}
 	}
 }
+
+void GTerrainMap::Init(uint32_t index)
+{
+	Blocks[index].Init(index / LAND_BLOCKS_SIDE * LAND_MESH_LOD_0_CELLS,
+	                   index % LAND_BLOCKS_SIDE * LAND_MESH_LOD_0_CELLS);
+}
