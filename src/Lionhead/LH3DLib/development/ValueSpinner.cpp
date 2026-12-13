@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <wchar.h>
 
+#include "LH3DTech.h"
 #include "LH3DText.h"
 
 ValueSpinner* ValueSpinner::first;
@@ -56,4 +57,25 @@ void ValueSpinner::Init(const LHPoint& position, float value, TEXTTYPE_ENUM type
 	text[2] = 0;
 	_itow((int)value, text + 2, VALUE_SPINNER_DECIMAL_BASE);
 	Init(position, text, color);
+}
+
+void ValueSpinner::Draw()
+{
+	int   x, y;
+	float depth;
+	if (LH3DTech::ProjectPoint(&point, &x, &y, &depth) == LH3D_PROJECT_ON_SCREEN)
+	{
+		float width = Font->GetStringWidth(text, wcslen(text), VALUE_SPINNER_TEXT_SIZE);
+		int   alpha = (int)(TimeRemaining * LH3D_COLOR_OPAQUE);
+		if (alpha > LH3D_COLOR_OPAQUE)
+			alpha = LH3D_COLOR_OPAQUE;
+		else if (alpha <= 0)
+			return;
+		color.a = alpha;
+		LH3DColor shadow(0, 0, 0, alpha);
+		Font->DrawTextRaw(text, wcslen(text), x - width - 1.0f, y + 1.0f, depth + VALUE_SPINNER_SHADOW_DEPTH,
+		                  VALUE_SPINNER_TEXT_SIZE, &shadow, true, NULL, 0.0f, VALUE_SPINNER_CLIP_BOTTOM);
+		Font->DrawTextRaw(text, wcslen(text), x - width, (float)y, depth, VALUE_SPINNER_TEXT_SIZE, &color, true, NULL,
+		                  0.0f, VALUE_SPINNER_CLIP_BOTTOM);
+	}
 }
