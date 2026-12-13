@@ -52405,6 +52405,7 @@ _SecondsPerYear = .data:0x00DA09DC; // type:object size:0x4 scope:local
 _NextProcessSlot = .data:0x00DA09E5; // type:object size:0x1 scope:local
 _SecondsPerYear = .data:0x00DA09F8; // type:object size:0x4 scope:local
 ?LanternsOn@GStreetLantern@@2_NA = .data:0x00DA0A10; // type:object size:0x1 scope:global
+_$S_00DA0A18 = .data:0x00DA0A18; // type:object size:0x1 scope:local
 _SecondsPerYear = .data:0x00DA0A1C; // type:object size:0x4 scope:local
 ?Infos@GTerrainMaterialInfo@@2PAV1@A = .data:0x00DA0A20; // type:object size:0x12D0 scope:global
 _SecondsPerYear = .data:0x00DA1CF4; // type:object size:0x4 scope:local
