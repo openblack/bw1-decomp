@@ -79,3 +79,15 @@ void ValueSpinner::Draw()
 		                  0.0f, VALUE_SPINNER_CLIP_BOTTOM);
 	}
 }
+
+ValueSpinner* ValueSpinner::Update(float time)
+{
+	UpdatePosition(time);
+	TimeRemaining -= time;
+	if (TimeRemaining < 0.0f)
+	{
+		delete this;
+		return NULL;
+	}
+	return this;
+}
