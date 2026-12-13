@@ -1,4 +1,4 @@
-#if defined(VERSION_BW1W110)
+#if defined(VERSION_BW1W100)
 #include "WorshipSiteInfo.h"
 #include "CitadelPart.h"
 #else
