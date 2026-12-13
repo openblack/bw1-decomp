@@ -25483,6 +25483,7 @@ _$E_00823800 = .text:0x00823800; // type:function size:0x10 scope:local
 ?Init@ValueSpinner@@QAEXABULHPoint@@PAGABULH3DColor@@@Z = .text:0x00823810; // type:function size:0x50
 ?Init@ValueSpinner@@QAEXABULHPoint@@HW4TEXTTYPE_ENUM@1@@Z = .text:0x00823860; // type:function size:0x90
 ?Init@ValueSpinner@@QAEXABULHPoint@@MW4TEXTTYPE_ENUM@1@@Z = .text:0x008238F0; // type:function size:0xB0 scope:global
+?Draw@ValueSpinner@@QAEXXZ = .text:0x008239A0; // type:function size:0x11B scope:global
 ?Update@ValueSpinner@@QAEPAU1@M@Z = .text:0x00823AC0; // type:function size:0x40
 _$E_00823B00 = .text:0x00823B00; // type:function size:0x10 scope:local
 _$E_00823B10 = .text:0x00823B10; // type:function size:0x10 scope:local
