@@ -25,6 +25,9 @@ public:
 	bool          TreeAdded;
 	long          MaxObjects;
 
+	// BW1W120 00725c50 BW1M119 01527aa0
+	static bool32_t ValidPlaceForTree(const MapCoords& coords);
+
 	// Override methods
 
 	// BW1W120 00725500 BW1M119 01528af0

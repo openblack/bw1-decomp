@@ -25,3 +25,9 @@ bool32_t GMagicForestInfo::IsClearForForestSpell(const MapCoords& coords)
 	}
 	return true;
 }
+
+bool32_t GMagicForestInfo::CanCast(const MapCoords& coords, GameThing* caster) const
+{
+	return coords.InBounds() && coords.IsLand() && IsClearForForestSpell(coords) &&
+	       SpellForest::ValidPlaceForTree(coords);
+}
