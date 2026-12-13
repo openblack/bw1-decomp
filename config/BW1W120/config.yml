@@ -1492,6 +1492,11 @@ add_relocations:
   - source: 0x0074C5D9
     type: x86_abs32
     target: '?Infos@GTreeInfo@@2PAV1@A'
+# build_inv_sqrt_table stops one past the table, at the address of the initialization flag.
+  - source: 0x0074F606
+    type: x86_abs32
+    target: '_InverseSqrtTable'
+    addend: 0x1000
 # WinCondition.cpp's std::getline: the catch funclet's continuation address and the catch handler entry in its
 # .xdata$x handler table point inside the function (dtk leaves both unrelocated).
   - source: 0x00778CC9
