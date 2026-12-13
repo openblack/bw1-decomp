@@ -28,3 +28,10 @@ uint32_t GRand::LocalRand(long max)
 {
 	return GGame::g_game->data.LocalRand(max);
 }
+
+float GRand::LocalFloatRand(float scale)
+{
+	if (scale == 0.0f)
+		return 0.0f;
+	return GGame::g_game->data.LocalRand(GDATA_FLOAT_RAND_RANGE) * scale * (1.0f / GDATA_FLOAT_RAND_RANGE);
+}
