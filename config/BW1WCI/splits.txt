@@ -2403,7 +2403,7 @@ Black/PSysEditor.cpp:
 Black/PSysEvents.cpp:
 	.text       start:0x00692560 end:0x00692D20
 	.CRT$XCU    start:0x00A36E08 end:0x00A36E10 align:4
-	.bss        start:0x00DCF6C0 end:0x00DCF6D8
+	.bss        start:0x00DCF6C0 end:0x00DCF6D4 align:8
 
 Black/PSysExplosion.cpp:
 	.text       start:0x00692D20 end:0x00697680
@@ -2411,7 +2411,7 @@ Black/PSysExplosion.cpp:
 	.rdata$r    start:0x00A243E8 end:0x00A24494
 	.CRT$XCU    start:0x00A36E10 end:0x00A36E2C align:4
 	.data       start:0x00C72DF0 end:0x00C72E60
-	.bss        start:0x00DCF6D8 end:0x00DCF768
+	.bss        start:0x00DCF6D8 end:0x00DCF768 align:8
 
 Black/PSysFireball.cpp:
 	.text       start:0x00697680 end:0x00698220

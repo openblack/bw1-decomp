@@ -19,6 +19,12 @@ class PropertyList;
 class PSysManager;
 class TEventCondition;
 
+enum PSYS_MODIFIER_FLAGS
+{
+	PSYS_MODIFIER_FLAGS_REMOVE_ATOM = 0x20,
+	PSYS_MODIFIER_FLAGS_LANDSCAPE_COLLISION = 0x60,
+};
+
 class AtomCollectionModifier : public Persistent
 {
 public:
@@ -164,7 +170,7 @@ static_assert(sizeof(EmitterRule) == 0x54, "Data type is of wrong size");
 class RemoveRule : public AtomCollectionModifier
 {
 public:
-	RemoveRule(PersistentOwner* owner) : AtomCollectionModifier(owner) { Flags |= 0x20; }
+	RemoveRule(PersistentOwner* owner) : AtomCollectionModifier(owner) { Flags |= PSYS_MODIFIER_FLAGS_REMOVE_ATOM; }
 
 	// BW1W120 006b32b0 BW1M119 01460f90
 	virtual void DefineProperties(PropertyList* list);

@@ -2865,6 +2865,17 @@
 0x00681E6B padding_bytes 5e5bc20400  # PSysEditor
 0x00681E97 padding_bytes 88f4dc00e9cbffffff  # PSysEditor
 0x00681F46 padding_bytes f38a00d91d84f4dc00c3  # PSysEditor
+0x00681FDA jmp_run 0x00681F46  # PSysEvents
+0x00682164 copy_run 0x00681FD7  # PSysEvents
+0x006821AB copy_run 0x00682164  # PSysEvents
+0x006821D4 jmp_run 0x006821AB  # PSysEvents
+0x006822B1 jmp_run 0x006821D4  # PSysEvents
+0x006822F2 jmp_run 0x006822B1  # PSysEvents
+0x00682495 jmp_run 0x006822F2  # PSysEvents
+0x0068253B jmp_run 0x00682495  # PSysEvents
+0x00682577 jmp_run 0x0068253B  # PSysEvents
+0x006826C9 copy_run 0x00682577  # PSysEvents
+0x00682733 jmp_run 0x006826C2  # PSysEvents
 0x00698CF3 jmp_run 0x00698C4B  # PSysLoad
 0x00698DA7 copy_run 0x00698CF3  # PSysLoad
 0x00698DC3 copy_run 0x00698DA7  # PSysLoad

@@ -46,7 +46,7 @@ public:
 		{
 			uint8_t InGlobalCoords : 1;
 			uint8_t InterpolateDrawPos : 1;
-			uint8_t field_0x38 : 6;
+			uint8_t ShouldBeEmitting : 1;
 		};
 		uint8_t Flags;
 	};
@@ -224,6 +224,11 @@ public:
 	void SetAtomAge(float age);
 	// BW1W120 00673d00 BW1M119 013ece30
 	void LocalToGlobal(LHPoint* pos) const;
+	void LocalToGlobal(LHPoint position, LHPoint* globalPosition) const
+	{
+		*globalPosition = position;
+		LocalToGlobal(globalPosition);
+	}
 	// BW1W120 00673d40 BW1M119 0101bc90
 	void GlobalToLocal(LHPoint* pos) const;
 	// BW1W120 00673d80 BW1M119 013ec870
@@ -232,6 +237,7 @@ public:
 	void CalculateGlobalPos(LHMatrix* matrix) const;
 	// BW1W120 00673e60 BW1M119 013ec4c0
 	void GetRandomSurfacePos(LHPoint* pos) const;
+	long GetFrame() const;
 	// BW1W120 00674100 BW1M119 0101d050
 	void SetFrame(long frame);
 	// BW1W120 00674120 BW1M119 013ebdb0
