@@ -38,6 +38,16 @@ void TerrainMapInfo::AddWeighted(TerrainMapInfo& source, float weight)
 	}
 }
 
+void GTerrainMap::Init()
+{
+	for (uint32_t i = 0; i < ARRAY_SIZE(Blocks); ++i)
+	{
+		Init(i);
+	}
+	MapInfo.Clear();
+	MapInfo.GetInfo(ATMOS_TYPE_SEA)->Value += LAND_MESH_LOD_0_CELLS * LAND_MESH_LOD_0_CELLS;
+}
+
 void GTerrainMap::Clear()
 {
 	for (uint32_t i = 0; i < ARRAY_SIZE(Blocks); ++i)
