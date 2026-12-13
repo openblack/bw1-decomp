@@ -23,3 +23,8 @@ inline uint32_t GData::LocalRand(long max)
 		return 0;
 	return LHRand(max, LocalRandSeed);
 }
+
+uint32_t GRand::LocalRand(long max)
+{
+	return GGame::g_game->data.LocalRand(max);
+}
