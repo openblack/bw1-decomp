@@ -18,6 +18,8 @@ public:
 	void Init();
 	// BW1W120 00735570 BW1M119 0154b320
 	void Init(uint32_t index);
+	// BW1W120 007355a0 BW1M119 null
+	float GetBlockOverlap(int x, int z, float min_x, float min_z, float max_x, float max_z);
 
 	TerrainMapInfo Blocks[0x400]; /* 0x8 */
 	TerrainMapInfo MapInfo;       /* 0x4a008 */

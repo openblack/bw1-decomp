@@ -1,5 +1,7 @@
 #include "TerrainMap.h"
 
+#include "MapCellConstants.h"
+
 #include <Lionhead/LH3DLib/development/LH3DIsland.h>
 
 void TerrainMapInfo::Init(uint32_t x, uint32_t z)
@@ -61,4 +63,32 @@ void GTerrainMap::Init(uint32_t index)
 {
 	Blocks[index].Init(index / LAND_BLOCKS_SIDE * LAND_MESH_LOD_0_CELLS,
 	                   index % LAND_BLOCKS_SIDE * LAND_MESH_LOD_0_CELLS);
+}
+
+float GTerrainMap::GetBlockOverlap(int x, int z, float min_x, float min_z, float max_x, float max_z)
+{
+	float cellX = x * (float)LAND_MESH_LOD_0_CELLS;
+	float blockX = cellX * MetresPerMapCell;
+	float cellZ = z * (float)LAND_MESH_LOD_0_CELLS;
+	float blockZ = cellZ * MetresPerMapCell;
+	float endX = blockX + LAND_MESH_LOD_0_CELLS * MetresPerMapCell;
+	float endZ = blockZ + LAND_MESH_LOD_0_CELLS * MetresPerMapCell;
+
+	if (min_x < blockX)
+		min_x = blockX;
+	else if (min_x > endX)
+		return 0.0f;
+	if (min_z < blockZ)
+		min_z = blockZ;
+	else if (min_z > endZ)
+		return 0.0f;
+	if (max_x > endX)
+		max_x = endX;
+	else if (max_x < blockX)
+		return 0.0f;
+	if (max_z > endZ)
+		max_z = endZ;
+	else if (max_z < blockZ)
+		return 0.0f;
+	return (max_x - min_x) * (max_z - min_z) / (MetresPerMapCell * (LAND_MESH_LOD_0_CELLS * LAND_MESH_LOD_0_CELLS));
 }
