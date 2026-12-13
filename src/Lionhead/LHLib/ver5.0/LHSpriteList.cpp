@@ -1,5 +1,6 @@
 #include <Lionhead/LHLib/ver5.0/LHText.h>
 
+#include <malloc.h>
 #include <string.h>
 #include <windows.h>
 
@@ -45,4 +46,14 @@ int LHSpriteList::FreeSpriteRange(long first, long last)
 		LHSys::TheSystem.mem.Free(Sprites[i].PixelData);
 	Count -= last - first + 1;
 	return LH_OK;
+}
+
+int LHSpriteList::GetSize(unsigned long index)
+{
+	if (index == Count - 1)
+	{
+		return Sprites[0].PixelData + _msize(Sprites[0].PixelData) - Sprites[index].PixelData;
+	}
+	LHSprite* sprite = &Sprites[index];
+	return sprite[1].PixelData - sprite[0].PixelData;
 }
