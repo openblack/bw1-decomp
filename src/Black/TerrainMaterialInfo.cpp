@@ -23,6 +23,16 @@ ATMOS_TYPE Terrain::GetAtmosType(uint16_t x, uint16_t z)
 	return ATMOS_TYPE_SEA;
 }
 
+GTerrainMaterialInfo* Terrain::GetMaterialInfo(uint16_t x, uint16_t z)
+{
+	TERRAIN_MATERIAL_TYPE type = GetTerrainMaterial(x, z);
+	if (type > TERRAIN_MATERIAL_TYPE_LAST)
+	{
+		type = TERRAIN_MATERIAL_TYPE_NONE;
+	}
+	return &GTerrainMaterialInfo::GetInfo()[type];
+}
+
 TERRAIN_MATERIAL_TYPE Terrain::GetTerrainMaterial(uint16_t x, uint16_t z)
 {
 	if (GClimate::GetSnow(MapCoords(x, z).GetLHPoint()) >= TERRAIN_SNOW_THRESHOLD)
