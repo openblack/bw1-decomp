@@ -22,10 +22,8 @@ public:
 
 	// Override methods
 
-	// BW1W120 0074c920 BW1M119 01161f80
-	virtual ~GTribeInfo();
 	// BW1W120 0074c8c0 BW1M119 01162120
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count);
 
 	// Static methods
 

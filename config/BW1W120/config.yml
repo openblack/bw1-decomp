@@ -1680,6 +1680,11 @@ add_relocations:
   - source: 0x0074C5D9
     type: x86_abs32
     target: '?Infos@GTreeInfo@@2PAV1@A'
+# The destructor starts one past the last tribe, where EighthScale is stored.
+  - source: 0x0074C907
+    type: x86_abs32
+    target: '?Infos@GTribeInfo@@2PAV1@A'
+    addend: 0xFC
 # build_inv_sqrt_table stops one past the table, at the address of the initialization flag.
   - source: 0x0074F606
     type: x86_abs32
