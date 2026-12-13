@@ -2,6 +2,21 @@
 
 #include <Lionhead/LH3DLib/development/LH3DIsland.h>
 
+void TerrainMapInfo::Init(uint32_t x, uint32_t z)
+{
+	Clear();
+	uint32_t cellX = x;
+	for (int i = 0; i < LAND_MESH_LOD_0_CELLS; ++i, ++cellX)
+	{
+		uint32_t cellZ = z;
+		for (int j = 0; j < LAND_MESH_LOD_0_CELLS; ++j, ++cellZ)
+		{
+			TerrainMapTypeInfo* info = GetInfo(Terrain::GetAtmosType(cellX, cellZ));
+			info->Value += 1.0f;
+		}
+	}
+}
+
 void TerrainMapInfo::Clear()
 {
 	for (uint32_t i = 0; i < ARRAY_SIZE(TypeInfo); ++i)
