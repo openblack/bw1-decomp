@@ -4965,6 +4965,9 @@
 0x00884BE6 copy_run 0x00884B76  # LH3DSubMesh
 0x00884D09 copy_run 0x00884BE6  # LH3DSubMesh
 0x00884DC2 copy_run 0x00884D09  # LH3DSubMesh
+0x00884DF6 jmp_run 0x00884DC2  # LHIlib
+0x00884E5A jmp_run 0x00884DF6  # LHIlib
+0x00884ECA copy_run 0x00884E5A  # LHIlib
 0x00886201 copy_run 0x008861C7  # SRTextured
 0x0088686B call_rel32 0x004034F9  # SRTextured
 0x008868CA copy_run 0x0088686B  # SRTextured
