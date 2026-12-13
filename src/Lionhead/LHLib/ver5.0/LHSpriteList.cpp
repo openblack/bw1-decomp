@@ -37,3 +37,12 @@ int LHSpriteList::FreeSprite(long index)
 	--Count;
 	return LH_OK;
 }
+
+int LHSpriteList::FreeSpriteRange(long first, long last)
+{
+	memcpy(&Sprites[first], &Sprites[last + 2], (Count - (last - first)) * sizeof(LHSprite));
+	for (unsigned long i = Count; i > Count - (last - first); ++i)
+		LHSys::TheSystem.mem.Free(Sprites[i].PixelData);
+	Count -= last - first + 1;
+	return LH_OK;
+}
