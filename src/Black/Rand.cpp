@@ -1,5 +1,7 @@
 #include "Rand.h"
 
+#include <Lionhead/LHLib/ver5.0/LHRand.h>
+
 #include "Data.h"
 #include "Game.h"
 
@@ -13,4 +15,11 @@ float GRand::GameFloatRand(float scale, const char* src_file, uint32_t src_line)
 	if (scale == 0.0f)
 		return 0.0f;
 	return GGame::g_game->data.FloatRand(scale, src_file, src_line);
+}
+
+inline uint32_t GData::LocalRand(long max)
+{
+	if (max == 0)
+		return 0;
+	return LHRand(max, LocalRandSeed);
 }
