@@ -54,6 +54,11 @@ void LHIlib::LH3DRenderSetUseWireFrame(bool32_t use_wire_frame)
 	LH3DRender::SetUseWireFrame(use_wire_frame);
 }
 
+void LHIlib::LH3DRenderSetAllocMouseSurface(bool32_t alloc_mouse_surface)
+{
+	LH3DVRAMTex::g_b_alloc_mouse_surface = alloc_mouse_surface;
+}
+
 #ifndef VERSION_BW1W100
 void LHIlib::LH3DIslandSetBuildAllMaterial(bool32_t build_all_material) {}
 #endif
