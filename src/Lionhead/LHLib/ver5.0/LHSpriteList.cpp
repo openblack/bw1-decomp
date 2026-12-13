@@ -24,6 +24,7 @@ int LHSpriteList::FreeSpriteList(bool32_t keep_pixel_data)
 	return LH_OK;
 }
 
+#ifndef VERSION_BW1W100
 int LHSpriteList::FreeSprite(long index)
 {
 	long      count = Count;
@@ -57,3 +58,4 @@ int LHSpriteList::GetSize(unsigned long index)
 	LHSprite* sprite = &Sprites[index];
 	return sprite[1].PixelData - sprite[0].PixelData;
 }
+#endif // VERSION_BW1W100
