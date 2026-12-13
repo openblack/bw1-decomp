@@ -13,6 +13,8 @@ class PlayerSymbol
 public:
 	// BW1W120 00d19c38
 	static LH3DTexture* TattooTexture;
+	// BW1W120 00d19c3c
+	static LH3DTexture* SymbolsTexture;
 
 	// BW1W120 005de5e0 BW1M119 0137b600
 	static void Open();

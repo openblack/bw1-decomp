@@ -1,12 +1,12 @@
-#include <Lionhead/LHLib/ver5.0/RPlan.h>
+#include <Lionhead/LH3DLib/development/RPlan.h>
 
 void(__cdecl* RPlan::BlockingObjectsFunction)(int owner_id, int object_id);
 
 #include <Black/LandscapeConstants.h>
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
-#include <Lionhead/LHLib/ver5.0/RPAvoid.h>
-#include <Lionhead/LHLib/ver5.0/RPHolder.h>
-#include <Lionhead/LHLib/ver5.0/Route.h>
+#include <Lionhead/LH3DLib/development/RPAvoid.h>
+#include <Lionhead/LH3DLib/development/RPHolder.h>
+#include <Lionhead/LH3DLib/development/Route.h>
 
 #define RPLAN_POS_EPSILON          0.001f
 #define RPLAN_MAX_IMPROVE_DEPTH    2

@@ -301,10 +301,22 @@ def cmd_relabel(args):
 
 
 def image_of(version):
+    """The original image as loaded, indexed by VA - IMAGE_BASE: Creature Isle's file aligns its
+    sections to 0x200, so file offsets are not RVAs there."""
     found = sorted((ROOT / "orig" / version).glob("*-decrypted.exe"))
     if len(found) != 1:
         sys.exit(f"orig/{version}: expected one *-decrypted.exe, found {len(found)}")
-    return found[0].read_bytes()
+    exe = found[0].read_bytes()
+    pe = struct.unpack_from("<I", exe, 0x3C)[0]
+    count = struct.unpack_from("<H", exe, pe + 6)[0]
+    table = pe + 24 + struct.unpack_from("<H", exe, pe + 20)[0]
+    headers = struct.unpack_from("<I", exe, pe + 24 + 60)[0]
+    rows = [struct.unpack_from("<IIII", exe, table + i * 40 + 8) for i in range(count)]
+    image = bytearray(max(rva + max(vsize, size) for vsize, rva, size, _ in rows))
+    image[:headers] = exe[:headers]
+    for _, rva, size, raw in rows:
+        image[rva:rva + size] = exe[raw:raw + size]
+    return bytes(image)
 
 
 def image_ranges(version, exe):

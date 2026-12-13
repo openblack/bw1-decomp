@@ -428,12 +428,12 @@ inline LH_RETURN LHDraw::Box(long left, long top, long right, long bottom, LHCol
 	return Box24(left, top, right, bottom, color, style);
 }
 
-inline LH_RETURN LHDraw::Box(const LHRegion& region, LHColor color)
+inline LH_RETURN LHDraw::Box(LHRegion region, LHColor color)
 {
 	return Box(region.start.x, region.start.y, region.end.x, region.end.y, color);
 }
 
-inline LH_RETURN LHDraw::Box(const LHRegion& region, LHColor color, unsigned long style)
+inline LH_RETURN LHDraw::Box(LHRegion region, LHColor color, unsigned long style)
 {
 	return Box(region.start.x, region.start.y, region.end.x, region.end.y, color, style);
 }

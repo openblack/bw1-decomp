@@ -45,30 +45,16 @@ public:
 	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 006088b0 BW1M119 013c8650
 	virtual GPlayer* GetPlayer();
-	// BW1W120 004396a0 BW1M119 010b6fd0
-	virtual bool32_t IsFunctional() { return IsAvailable(); }
-	// BW1W120 0055d750 BW1M119 013c1970
-	virtual char* GetDebugText() { return "MobileStatic:"; }
 	// BW1W120 00608590 BW1M119 013c8e20
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 00608650 BW1M119 013c8ce0
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 0055d740 BW1M119 013c1930
-	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_MOBILE_STATIC; }
-	// BW1W120 0055d720 BW1M119 013b7140
-	virtual void PhysicsEditorCreate(int keep_altitude) { Pos.altitude = 0.0f; }
 	// BW1W120 00608b10 BW1M119 013c8190
 	virtual uint32_t GetCreatureBeliefType();
-	// BW1W120 00439700 BW1M119 010b71c0
-	virtual bool32_t IsCastShadowAtNight() { return true; }
 	// BW1W120 004e48d0 BW1M119 015ec5e0
 	virtual bool32_t CanBeEatenByCreature(Creature* creature);
-	// BW1W120 00439640 BW1M119 010b6d00
-	virtual bool32_t CanBePlayedWithByCreature(Creature* creature) { return true; }
 	// BW1W120 004e4cc0 BW1M119 015eb8c0
 	virtual bool32_t CanBePickedUpByCreature(Creature* creature);
-	// BW1W120 00439630 BW1M119 010b6cb0
-	virtual bool32_t CanBeStompedOnByCreature(Creature* creature) { return true; }
 	// BW1W120 004e4c40 BW1M119 015eb9d0
 	virtual bool32_t IsToyAwayFromHome(Creature* creature);
 	// BW1W120 00609020 BW1M119 013c7590
@@ -81,22 +67,26 @@ public:
 	virtual bool32_t IsToyCuddly(Creature* creature);
 	// BW1W120 00609110 BW1M119 0104fe20
 	virtual bool32_t IsFence();
-	// BW1W120 004396d0 BW1M119 010b70f0
-	virtual bool32_t CanBeUsedForThrowingDamageByCreature(Creature* creature) { return !IsToy(creature); }
-	// BW1W120 00439650 BW1M119 010b6d50
-	virtual bool32_t CanBeThrownInTheSeaPlayfully(Creature* creature) { return true; }
 	// BW1W120 0055d710 BW1M119 013b70f0
 	virtual uint32_t GetCreatureMimicType() { return CREATURE_MIMIC_TYPE_MOBILE_OBJECT; }
+	// BW1W120 0055d720 BW1M119 013b7140
+	virtual void PhysicsEditorCreate(int keep_altitude) { Pos.altitude = 0.0f; }
 	// BW1W120 004d1af0 BW1M119 01247a50
 	virtual float GetHowMuchCreatureWantsToLookAtMe();
-	// BW1W120 004396f0 BW1M119 010b7180
-	virtual bool32_t IsMobileStatic() { return true; }
 	// BW1W120 00609330 BW1M119 01008370
 	virtual SCRIPT_OBJECT_TYPE GetScriptObjectType();
 	// BW1W120 00439610 BW1M119 010b6c30
 	virtual float GetXAngle() { return XAngle; }
 	// BW1W120 00439620 BW1M119 010b6c70
 	virtual float GetZAngle() { return ZAngle; }
+	// BW1W120 00439630 BW1M119 010b6cb0
+	virtual bool32_t CanBeStompedOnByCreature(Creature* creature) { return true; }
+	// BW1W120 00439640 BW1M119 010b6d00
+	virtual bool32_t CanBePlayedWithByCreature(Creature* creature) { return true; }
+	// BW1W120 00439650 BW1M119 010b6d50
+	virtual bool32_t CanBeThrownInTheSeaPlayfully(Creature* creature) { return true; }
+	// BW1W120 00439660 BW1M119 010b6db0
+	virtual uint32_t GetTastiness() { return OBJECT_TASTINESS_NONE; }
 	// BW1W120 00608ce0 BW1M119 013c7c00
 	virtual void SetXYZAngles(float param_1, float param_2, float param_3);
 	// BW1W120 00608d60 BW1M119 013c7ad0
@@ -105,14 +95,18 @@ public:
 	virtual bool32_t BlocksTownClearArea() const;
 	// BW1W120 006091b0 BW1M119 01099370
 	virtual HOLD_TYPE GetHoldType();
+#ifdef VERSION_BW1WCI
+	// BW1WCI 00621b70 BW1MCI119 013ef810
+	virtual float GetHoldRadius();
+#endif
 	// BW1W120 00609230 BW1M119 01099460
 	virtual float GetHoldLoweringMultiplier();
-	// BW1W120 00439680 BW1M119 010b6e40
-	virtual MESH_LIST GetMesh() const { return info->GetMesh(); }
 	// BW1W120 00517f60 BW1M119 01045990
 	virtual void Draw();
 	// BW1W120 00439670 BW1M119 010b6df0
 	virtual bool32_t CanBePickedUp() { return !(Flags & GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP); }
+	// BW1W120 00439680 BW1M119 010b6e40
+	virtual MESH_LIST GetMesh() const { return info->GetMesh(); }
 	// BW1W120 00608de0 BW1M119 013c78c0
 	virtual void GetWorldMatrix(LHMatrix* matrix);
 	// BW1W120 00609700 BW1M119 013c60f0
@@ -123,17 +117,17 @@ public:
 	virtual int GetDefaultResource();
 	// BW1W120 0055d730 BW1M119 013c90b0
 	virtual bool32_t ValidForPlaceInHand(GInterfaceStatus* status) { return true; }
+	// BW1W120 0055d740 BW1M119 013c1930
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_MOBILE_STATIC; }
+	// BW1W120 0055d750 BW1M119 013c1970
+	virtual char* GetDebugText() { return "MobileStatic:"; }
 	// BW1W120 00608bb0 BW1M119 013c7ee0
 	virtual uint32_t ValidToApplyThisToObject(GInterfaceStatus* param_1, Object* param_2);
 	// BW1W120 00608c30 BW1M119 013c7d30
 	virtual uint32_t ApplyThisToObject(GInterfaceStatus* param_1, Object* param_2, GestureSystemPacketData* param_3);
-	// BW1W120 004396c0 BW1M119 010b7080
-	virtual uint32_t ValidToApplyThisToMapCoord(GInterfaceStatus* status, const MapCoords& coords) { return 1; }
 	// BW1W120 00608b30 BW1M119 013c8030
 	virtual uint32_t ApplyThisToMapCoord(GInterfaceStatus* status, const MapCoords& coords,
 	                                     GestureSystemPacketData* param_3);
-	// BW1W120 004396b0 BW1M119 010b7030
-	virtual uint32_t ApplyOnlyAfterReleased() { return 1; }
 	// BW1W120 00609270 BW1M119 013c6c20
 	virtual PHYSICS_CONSTANTS_TYPE GetPhysicsConstantsType();
 	// BW1W120 00608f40 BW1M119 013c7780
@@ -155,8 +149,18 @@ public:
 	                            void(__cdecl* param_4)(int, Point2D, float, int));
 	// BW1W120 00439690 BW1M119 010b6f90
 	virtual bool32_t IsSolidToNewAbode() { return false; }
-	// BW1W120 00439660 BW1M119 010b6db0
-	virtual uint32_t GetTastiness() { return 0; }
+	// BW1W120 004396a0 BW1M119 010b6fd0
+	virtual bool32_t IsFunctional() { return IsAvailable(); }
+	// BW1W120 004396b0 BW1M119 010b7030
+	virtual uint32_t ApplyOnlyAfterReleased() { return true; }
+	// BW1W120 004396c0 BW1M119 010b7080
+	virtual uint32_t ValidToApplyThisToMapCoord(GInterfaceStatus* status, const MapCoords& coords) { return true; }
+	// BW1W120 004396d0 BW1M119 010b70f0
+	virtual bool32_t CanBeUsedForThrowingDamageByCreature(Creature* creature) { return !IsToy(creature); }
+	// BW1W120 004396f0 BW1M119 010b7180
+	virtual bool32_t IsMobileStatic() { return true; }
+	// BW1W120 00439700 BW1M119 010b71c0
+	virtual bool32_t IsCastShadowAtNight() { return true; }
 	// BW1W120 006088e0 BW1M119 013c82f0
 	virtual uint32_t SaveObject(LHOSFile& param_1, const MapCoords* param_2);
 

@@ -9,6 +9,12 @@
 #include <Lionhead/LH3DLib/development/LHRegion.h>  /* For struct LHRegion */
 #include <re_common.h>                              /* For bool32_t */
 
+#define EDITOR_ICON_TEXT_Z             15.0f
+#define EDITOR_ICON_TEXT_CLIP_BOTTOM   4096.0f
+#define EDITOR_ICON_BUBBLE_Z           5.5f
+#define EDITOR_ICON_BUBBLE_CORNER_SIZE 15.0f
+#define EDITOR_ICON_OUTLINE_WIDTH      2
+
 // Forward Declares
 
 struct GatheringText;
@@ -32,6 +38,16 @@ public:
 	static LH3DColor DefaultActiveColor;
 	// BW1W120 00cc639c
 	static char* MouseOverText;
+	// BW1W120 00cc6380
+	static GatheringText* MouseOverFont;
+	// BW1W120 00cc6384
+	static float Spare2;
+	// BW1W120 00cc638c
+	static LH3DColor MouseOverColor;
+	// BW1W120 00cc6394
+	static LH3DColor MouseOverBackground;
+	// BW1W120 00cc63a0
+	static int Spare5;
 	// BW1W120 00be9238
 	static float TextHeight;
 
@@ -45,13 +61,13 @@ public:
 	// BW1W120 purecall BW1M119 purecall
 	virtual LHRegion* GetRegion() = 0;
 	// BW1W120 purecall BW1M119 purecall
-	virtual int Process() = 0;
+	virtual bool32_t Process() = 0;
 	// BW1W120 purecall BW1M119 purecall
 	virtual void Draw(bool32_t parent_active) = 0;
 	// BW1W120 purecall BW1M119 purecall
-	virtual int IsActive() = 0;
+	virtual bool32_t IsActive() = 0;
 	// BW1W120 00520f00 BW1M119 012bb170
-	virtual uint32_t DrawTextString(LH3DColor* color, LHRegion* region);
+	virtual uint32_t DrawTextString(LH3DColor* background, LHRegion* region);
 	// BW1W120 00414bb0 BW1M119 010a8050
 	virtual LHRegion* GetPDMRegion() { return GetRegion(); }
 	// BW1W120 00414bc0 BW1M119 010a80b0
@@ -61,29 +77,29 @@ public:
 	// BW1W120 00414be0 BW1M119 010a8150
 	virtual float GetTextHeight() { return TextHeight; }
 	// BW1W120 00520300 BW1M119 012ba8f0
-	virtual LH3DColor* GetTextColor();
+	virtual LH3DColor* GetTextColor() { return &DefaultTextColor; }
 	// BW1W120 00520310 BW1M119 012ba930
-	virtual LH3DColor* GetActiveColor();
+	virtual LH3DColor* GetActiveColor() { return &DefaultActiveColor; }
 	// BW1W120 00520320 BW1M119 012b9a60
-	virtual LH3DColor* GetInactiveColor();
+	virtual LH3DColor* GetInactiveColor() { return &DefaultInactiveColor; }
 	// BW1W120 00414bf0 BW1M119 010a8190
 	virtual LH3DColor* GetHiliteColor() { return &DefaultHiliteColor; }
 	// BW1W120 005203e0 BW1M119 012bac60
-	virtual char* GetText();
+	virtual char* GetText() { return NULL; }
 	// BW1W120 00414c00 BW1M119 010a81d0
 	virtual bool32_t IsScrollable() { return false; }
 	// BW1W120 00520b10 BW1M119 012bb9d0
-	virtual void DrawBox(int param_1);
+	virtual void DrawBox(bool32_t keep_z);
 	// BW1W120 00520f50 BW1M119 012bb080
 	virtual void DrawBubbleBox();
 
 	// Static methods
 
 	// BW1W120 00520b60 BW1M119 012bb950
-	static void DrawBox(LHRegion* region, LH3DColor* color, uint8_t alpha, int param_4);
+	static void DrawBox(LHRegion* region, LH3DColor* color, uint8_t alpha, bool32_t keep_z);
 	// BW1W120 00520b90 BW1M119 012bb460
-	static float DrawText(LHRegion& region, const char* text, int param_3, LH3DColor* color, LH3DColor* background,
-	                      GatheringText* font);
+	static float DrawText(LHRegion& region, const char* text, bool32_t clip_to_region, LH3DColor* color,
+	                      LH3DColor* background, GatheringText* font);
 	// BW1W120 00520e70 BW1M119 010153b0
 	static void DrawMouseOver();
 	// BW1W120 00520f90 BW1M119 012baf40

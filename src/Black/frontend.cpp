@@ -111,6 +111,7 @@ extern CImmMouse* ImmersionMouse;
 #include "Temple.h"
 #include "SetupGameData.h"
 #include "PlayerProfile.h" /* For PlayerProfile */
+#include "TimerConstants.h"
 
 NewProfileBox*             NewProfileBox::Instance;
 LoadingBox*                LoadingBox::Instance;
@@ -1138,7 +1139,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 			{
 				for (int i = 0; i < Instance->ProfileList->NumItems; i++)
 				{
-					if (_wcsicmp(Instance->ProfileList->item_labels[i], current) == 0)
+					if (wcsicmp(Instance->ProfileList->item_labels[i], current) == 0)
 					{
 						Instance->ProfileList->SelectedIndex = i;
 						PlayerProfile::SetCurrentProfile(

@@ -29,7 +29,7 @@ data sections. Only the debug sections differ, because they name the PDB.
 
 | Suffix | Holds | Notes |
 |---|---|---|
-| `ex` | Code: the expression tuples of every function | Contains source line markers `4f 01 80 <u16 line>`. Nothing else changes when lines move. |
+| `ex` | Code: the expression tuples of every function | Contains source line markers: `4f 01 <u8 line>` below line 128, `4f 01 80 <u16 line>` from 128 on. Nothing else changes when lines move. |
 | `gl` | Globals | Records file paths: a variant compiled from a different path differs here. |
 | `sy` | Symbols | Names: renaming a local changes it, not `ex`. |
 | `in` | A small index | |
@@ -45,6 +45,9 @@ Measured on `Abode.cpp`:
 | One constant changed | differs | same |
 
 The line markers are present with and without `/Zi`: the front end needs them for diagnostics.
+Every statement has one. Lines that move across 128 change the size of the IL by 2 bytes per
+statement, and with it the offsets of everything after: in a precompiled header that moves where
+units emit its functions (`msvc6_pch.md`).
 
 ## Comparing sources with tools/c2-il.py
 

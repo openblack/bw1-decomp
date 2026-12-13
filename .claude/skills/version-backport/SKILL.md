@@ -1,6 +1,6 @@
 ---
 name: version-backport
-description: Backport BW1W120's more complete splits.txt file organization (and the symbol names that go with it) onto BW1W110 / BW1W100, which lag behind, and keep BW1W130 / BW1WCI in step with it. Script-driven (.claude/skills/version-backport/backport.py) mangled-name correlation with several hard-won safety guards — read this before trusting a "clean" verdict, and read it before loosening any of the guards.
+description: Backport BW1W120's more complete splits.txt file organization (and the symbol names that go with it) onto BW1W110 / BW1W100, which lag behind, and keep BW1W130 / BW1WCI in step with it. Also names placeholders (fn_/lbl_/data_) in any version from the versions that name the same bytes (`names`). Script-driven (.claude/skills/version-backport/backport.py) mangled-name correlation with several hard-won safety guards — read this before trusting a "clean" verdict, and read it before loosening any of the guards.
 ---
 
 # Backport splits/symbols from BW1W120 to BW1W110 / BW1W100 / BW1W130 / BW1WCI
@@ -50,11 +50,15 @@ python3 .claude/skills/version-backport/backport.py show BW1W110 --status mixed 
 python3 .claude/skills/version-backport/backport.py diff-file BW1W110 "Black/Foo.cpp"  # one file
 python3 .claude/skills/version-backport/backport.py apply BW1W110        # writes splits.txt (+ any safe symbol renames)
 python3 .claude/skills/version-backport/backport.py rename BW1W110       # symbols.txt only: re-sweep every already-split file
+python3 .claude/skills/version-backport/backport.py names --summary     # names from every version, byte-verified (--apply writes)
+python3 .claude/skills/version-backport/backport.py signatures --summary   # BW1W120's corrected decorations onto older ones (--apply)
+python3 .claude/skills/version-backport/backport.py audit --summary     # names sitting on the wrong function (--apply moves)
 ```
 
-`report`/`show`/`diff-file` are read-only. `apply` is the only writer, and
-only ever touches the target version's `config/<VER>/splits.txt` and
-`symbols.txt` — BW1W120 is never written.
+`report`/`show`/`diff-file` and `names` without `--apply` are read-only. `apply` only ever
+touches the target version's `config/<VER>/splits.txt` and `symbols.txt`, `rename` its
+`symbols.txt` — BW1W120 is never written by either. `names --apply` writes the `symbols.txt` of
+every version it names.
 
 **Always verify after `apply`** — the classifier is conservative but not
 infallible (see the guard history above):
@@ -134,6 +138,105 @@ in a name from a different class than the file's own name (e.g. a
 `CameraModeTwoObjects::` method landing in `CameraModeCitadel.cpp`), that's
 usually pointing at a pre-existing BW1W120 file-labeling question, not a
 bug in the rename — leave a note rather than blocking on it.
+
+## Cross-version names: `names`
+
+`rename` only copies 1.20's names and pairs the symbols between anchors by position, which once
+named a 1.00-only getter after its neighbour. `names` uses every version as a source and checks
+each pairing against the bytes:
+
+```
+python3 .claude/skills/version-backport/backport.py names --summary          # counts per version
+python3 .claude/skills/version-backport/backport.py names BW1W100 --only Black/Creature.cpp
+python3 .claude/skills/version-backport/backport.py names --apply            # write every version
+```
+
+Per unit and section (every range a unit lists), it aligns each pair of versions' symbol lists
+(an LCS): the same real name anchors; otherwise two symbols pair when they have the same size and
+the same bytes once the fields relocations or the image layout move are masked (dwords pointing
+into the image, call/jmp/jcc rel32), and that masked signature occurs once in each range.
+Identical bodies under different names (libcpmt's `_Tidyfac<...>::_Save`, `messages<char>` and
+`messages<wchar_t>`, empty destructors) would otherwise pair by position. `.bss` has no bytes:
+only unique sizes pair there, between anchors.
+
+A placeholder (`fn_`, `lbl_`, `data_`, `_pef_` + hex, and a vtable slot's `<Class>_vfunc<n>`, which
+numbers a slot instead of naming a function) takes the name the versions that pair with it give.
+When they disagree, mostly over a signature older configs still carry (`LH3DObject__ObjectType`
+for `ObjectType@LH3DObject`, a missing `virtual`), BW1W120's candidate wins, its names being the
+ones checked against compiled code; without BW1W120 a strict majority does, otherwise it is
+listed under `conflicts`. The older versions' own stale signatures stay: `names` only fills
+placeholders. Never copied: names bound to one
+binary (`_$E_<addr>`, `_$S_<addr>`, `_$E12`, `?$S3@`, `$L`/`$T`, `label<n>`, anything with an
+8-digit address); dtk's dedup names (`data_0x...`) are not placeholders and stay. A name the
+target already holds (`name_taken`) is skipped, except a file static (`scope:local` on the source)
+whose every existing copy is also local and in another unit: dtk keeps a repeated name on the
+lowest address and renames the rest when one copy is global (1.00's `?DrawCircle` lost its name
+to a new local copy once). `scope:` comes along when the target line has none.
+
+After `--apply`, build every version (`ninja all_source build/V/ok`): an extracted unit that now
+defines an inline's real name can collide with a compiled unit's COMDAT (fix with
+`tools/mark-shared-comdats.py --version V --fix-sizes --apply`), and `runblack-linked.exe` must
+still link. On 2026-12-09 the first run named about 870 placeholders (1.00 365, 1.10 251,
+1.20 48, 1.30 81, Creature Isle 128) and every version stayed byte-identical. Counting `_vfunc<n>` as placeholders
+then named about 360 more.
+
+## Older signatures: `signatures`
+
+`names` only fills placeholders. When BW1W120's config gets a corrected decoration (a return type,
+`virtual`, `static`, `struct` for `class`, a hidden return pointer), the other versions keep the
+old one, and a unit compiled from today's headers then fails their link (Football #957).
+`signatures` ports the correction:
+
+```
+python3 .claude/skills/version-backport/backport.py signatures --summary
+python3 .claude/skills/version-backport/backport.py signatures BW1W110 --only Black/Tree.cpp
+python3 .claude/skills/version-backport/backport.py signatures --apply      # every version but 1.20
+```
+
+Within a unit it pairs the function whose `Scope::Function` (llvm-undname, signature dropped)
+occurs once on each side, decorated differently, and gives the target BW1W120's decoration.
+Skipped, as `skipped` lists:
+- `declared for <V> in the sources`: the version's own object of the unit defines the old name, a
+  compiled object of that version calls it, or a `// BW1WCI <address>` declares it. Source keeps
+  version-specific signatures under guards (1.00, 1.10 and Creature Isle's
+  `CameraModeCtrInteract(GCamera*, LH3DCreature*)`; Creature Isle's `LoaderAnon` takes three more
+  arguments). Build the version first so its objects exist.
+- `pops other arguments than BW1W120's`: the `ret n` differ, so the arity does.
+- `code unlike BW1W120's`: instruction mnemonics below `audit`'s 0.5, a name on another function.
+- `name already held`.
+
+Needs `llvm-undname` on PATH (LLVM's MSVC demangler; the project's LLVM bundle has none) and
+capstone. On 2026-12-10 it updated 268 decorations in 1.00, 360 in 1.10, 63 in 1.30 and 65 in
+Creature Isle, and every version linked byte-identical (`ninja all_source build/V/ok`).
+
+## Names on the wrong function: `audit`
+
+`names` trusts any real name two versions share as an anchor, so a name on the wrong function
+misleads it. The Creature Isle port left whole regions shifted (MobileWallHug's `_Tree` members,
+TownCentre's accessors), some as function names labelled inside other functions. `audit` finds
+them (needs `pip install capstone`, about 5 minutes for all five versions):
+
+```
+python3 .claude/skills/version-backport/backport.py audit --summary          # counts by status
+python3 .claude/skills/version-backport/backport.py audit BW1WCI             # rows
+python3 .claude/skills/version-backport/backport.py audit BW1WCI --apply     # then `names --apply`
+```
+
+Bytes cannot decide this: struct offsets, enum values and addresses differ between versions, and a
+symbol's size may or may not take in its padding. `audit` compares instruction mnemonics
+(difflib ratio, trailing padding dropped). A name is suspect when the other versions' bodies under
+it agree (>= 0.9 pairwise) and this version's shares < 0.5 with every one of them; a function
+name labelled inside another function is suspect when two or more other versions agree on it.
+Its home is the one function of the same unit that matches the other versions (>= 0.9),
+16-aligned when the name is 16-aligned everywhere else (a function dtk cut after a jump table
+shares the tail of the real body). Statuses: `move` (the home holds a placeholder or a suspect
+name, `--apply` moves the name and leaves `fn_<address>`, or drops the label), `blocked` (the
+home holds another real name: judge by hand), `ambiguous` (several look-alikes, typically
+one-line getters), `no home` (often a real code change between versions, or a symbol whose size
+swallows the next function). 1.00's suspects are mostly older code. On 2026-12-09 it moved 7
+Creature Isle names (RoomMessageCallback, ValidPosGivenRadiusToEncloseSquare,
+RelativeTotalDistance, ApplyChangesToHand, ConvertMapCoordToLandscapePoint, both Spell
+constructors).
 
 ## Manual cases: judgement, not force
 

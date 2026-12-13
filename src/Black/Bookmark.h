@@ -10,8 +10,6 @@
 
 #include "MapCoords.h" /* For struct MapCoords */
 
-// Forward Declares
-
 struct LH3DSprite;
 class GameOSFile;
 class GameThing;
@@ -48,17 +46,13 @@ enum BOOKMARK_FLAG
 
 struct BookmarkGraphic
 {
-	LH3DSprite*   sprite; /* 0x0 */
-	CREATURE_TYPE type;
-
-	// Static methods
+	LH3DSprite*   Sprite;
+	CREATURE_TYPE Type;
 
 	// BW1W120 0043a7d0 BW1M119 010b8360
 	static BookmarkGraphic* Create(long index, CREATURE_TYPE type);
 	// BW1W120 0043a9e0 BW1M119 01029e40
 	static void DrawLoopUpdate();
-
-	// Non-virtual methods
 
 	// BW1W120 0043a850 BW1M119 010b8300
 	void Release();
@@ -83,8 +77,6 @@ public:
 	Object*          Target;
 	LHPoint          CameraOffset; /* 0x18 */
 
-	// Static data
-
 	// BW1W120 00c58b30
 	static Bookmark Bookmarks[BOOKMARK_INDEX_LAST];
 	// BW1W120 00c58cc4
@@ -96,16 +88,12 @@ public:
 	// BW1W120 009cd388
 	static int FocusTownID;
 
-	// Constructors
-
 	// BW1W120 00439cb0 BW1M119 010ba040
 	Bookmark();
 #ifndef VERSION_BW1W100
 	// BW1W120 00439cc0 BW1M119 null
 	Bookmark(const MapCoords& pos, Object* target);
 #endif
-
-	// Static methods
 
 	// BW1W120 00439d60 BW1M119 010b9ea0
 	static void ClearAll();
@@ -144,19 +132,15 @@ public:
 	// BW1W120 0043a5e0 BW1M119 010b8600
 	static uint32_t LoadAll(GameOSFile& file);
 
-	// Destructors
-
 	// BW1W120 00439d10 BW1M119 010b9fb0
 	~Bookmark();
-
-	// Non-virtual methods
 
 #ifndef VERSION_BW1W100
 	// BW1W120 00439cf0 BW1M119 null
 	void Reset();
 #endif
-	// BW1W120 00439d30 BW1M119 010ba180
-	void GetBookMarkSet();
+	// BW1W120 00439d30 BW1M119 inlined
+	void Clear();
 	// BW1W120 00439d80 BW1M119 inlined
 	void ValidateTarget();
 	// BW1W120 00439da0 BW1M119 01085260

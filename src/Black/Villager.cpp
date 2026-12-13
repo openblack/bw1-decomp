@@ -1283,7 +1283,7 @@ int GVillagerInfo::GetInfoFromText(char* text)
 	{
 		char*  tribeText = GTribeInfo::GetTribeTextArray()[GTribeInfo::Infos[tribe].type];
 		size_t len = strlen(tribeText);
-		if (_strnicmp(text, tribeText, len) == 0 && text[len] == '_')
+		if (strnicmp(text, tribeText, len) == 0 && text[len] == '_')
 		{
 			char* numberText = &text[len + 1];
 			for (uint32_t number = 0; number < VILLAGER_NUMBER_LAST; number++)

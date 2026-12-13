@@ -117,6 +117,17 @@ public:
 			delete data;
 		}
 	}
+	// BW1W120 inlined BW1M119 inlined
+	void ToBeDeletedAll()
+	{
+		OrderedNode<T>* node;
+		while ((node = GetHead()) != NULL)
+		{
+			T* data = node->GetData();
+			Remove(data);
+			data->ToBeDeleted(false);
+		}
+	}
 };
 
 template <typename T> class LHOrderedLinkedListIterator

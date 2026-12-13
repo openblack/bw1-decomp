@@ -81,14 +81,14 @@ public:
 	// Constructors
 
 	// BW1W120 inlined BW1M119 inlined
-	Archive(const char* name, LH_FILE_MODE mode)
+	Archive(const char* name, LH_FILE_MODE mode, ARCHIVE_DIRECTION direction = ARCHIVE_DIRECTION_EITHER)
 	{
 		if (File.Open(name, mode) == LH_FILE_RESULT_OK)
 		{
 			Open = true;
 			BufferPos = 0;
 			Mode = mode;
-			Direction = ARCHIVE_DIRECTION_EITHER;
+			Direction = direction;
 			if (mode == LH_FILE_READ_ONLY)
 			{
 				File.Read(Buffer, sizeof(Buffer), NULL);

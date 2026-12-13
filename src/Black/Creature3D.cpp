@@ -10,7 +10,7 @@
 #include <chlasm/CreatureSpec.h>                            /* For CREATURE_ANIMATIONS */
 #include <Lionhead/LH3DLib/development/Blob.h>              /* For DrawASparkle */
 #include <Lionhead/LH3DLib/development/CollideBox.h>        /* For struct CollideBox */
-#include <Lionhead/LH3DLib/development/Fish.h>              /* For FishRush */
+#include <LHALL/Released/Headers/LH3DDivers.h>              /* For FishRush */
 #include <Lionhead/LH3DLib/development/LH3DComplexObject.h> /* For LH3DComplexObject */
 #include <Lionhead/LH3DLib/development/LH3DMath.h>          /* For angle_correct, heading_from_direction_vector */
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>          /* For LH3DMesh */
@@ -20,9 +20,9 @@
 #include <Lionhead/LH3DLib/development/LH3DTech.h>          /* For LH3DTech::g_camera */
 #include <Lionhead/LH3DLib/development/LH3DVertex.h>        /* For LH3DVertex */
 #include <Lionhead/LH3DLib/development/LH3DWetFeet.h>       /* For LH3DWetFeet */
-#include <Lionhead/LHLib/ver5.0/RPFollow.h>                 /* For RPFollow */
-#include <Lionhead/LHLib/ver5.0/RPlan.h>                    /* For RPlan */
-#include <Lionhead/LHLib/ver5.0/Route.h>                    /* For Route */
+#include <Lionhead/LH3DLib/development/RPFollow.h>          /* For RPFollow */
+#include <Lionhead/LH3DLib/development/RPlan.h>             /* For RPlan */
+#include <Lionhead/LH3DLib/development/Route.h>             /* For Route */
 #include <Lionhead/LHLog/ver4.0/LHDebugStack.h>             /* For GetCurrentStackString */
 
 #include "ColourConstants.h"        /* For White */
@@ -475,7 +475,7 @@ void LH3DCreature::Init(LHPoint& pos, void* param_2)
 	PointTime = 0;
 	KissTime = 0;
 	TurningCompleted = 0;
-	field_0x51e8 = 1;
+	DrawMode = LH3D_CREATURE_DRAW_MODE_NORMAL;
 	for (i = 0; i < 7; i++)
 	{
 		DanceAnimSpeeds[i] = 1;
@@ -6456,9 +6456,9 @@ void LH3DCreature::DrawNow()
 	{
 		Glows->Draw(this);
 	}
-	switch (field_0x51e8)
+	switch (DrawMode)
 	{
-	case 1: {
+	case LH3D_CREATURE_DRAW_MODE_NORMAL: {
 		Unknown48f550();
 		DynamicShadow->AddDrawing();
 		selected = LH3DObject::g_last_selected_box;
@@ -6680,7 +6680,7 @@ void LH3DCreature::DrawNow()
 		}
 		break;
 	}
-	case 3:
+	case LH3D_CREATURE_DRAW_MODE_BOX:
 		// TODO: AnimEdit's "boite" (collision box) draw mode. The target still tests for it (`sub eax, 2`) and
 		// duplicates the tail into the default path; whatever this case did is optimised away in this build, and an
 		// empty case is folded away entirely here.

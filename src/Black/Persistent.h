@@ -89,4 +89,6 @@ public:
 	float Value;
 };
 
+#define PERSISTENT_SAVE_NO_INDEX (-1)
+
 #endif /* BW1_DECOMP_PERSISTENT_INCLUDED_H */

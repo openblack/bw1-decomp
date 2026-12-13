@@ -1,4 +1,4 @@
-#include <io.h>     /* For _filelength */
+#include <io.h>     /* For filelength */
 #include <math.h>   /* For cos, sin, sqrt */
 #include <stdio.h>  /* For fopen */
 #include <string.h> /* For strcpy */
@@ -522,7 +522,7 @@ bool SetupOnlineLandscapes::LoadThumbnail(char* path, SetupBox* box, char16_t* m
 	{
 		return false;
 	}
-	int length = _filelength((_fileno)(file));
+	int length = filelength(fileno(file));
 	fread(header, 1, sizeof(ServerMapFileHeader) - 1, file);
 	if (strcmp(header, ServerMapFileHeader) != 0)
 	{

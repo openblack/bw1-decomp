@@ -38,7 +38,7 @@
 #define ORIGINAL_LINE(line) ((line) - ((line) < 800 ? 14 : 15))
 #endif
 
-static float FarthestDistSq[POS_BUILDER_POSITION_COUNT];
+static float BestSqDist[POS_BUILDER_POSITION_COUNT];
 
 #ifdef VERSION_BW1W100
 void PosBuilder::Process(LH3DObject* object)
@@ -46,10 +46,30 @@ void PosBuilder::Process(LH3DObject* object)
 void PosBuilder::Process(LH3DObject* object, bool32_t circular)
 #endif
 {
-	int i;
+	float unused0 = 0.0f;
+	float unused1 = 0.0f;
+	float unused2 = 0.0f;
+	float unused3 = 0.0f;
+	float unused4 = 0.0f;
+	float unused5 = 0.0f;
+	float unused6 = 0.0f;
+	float unused7 = 0.0f;
+	float unused8 = 0.0f;
+	float unused9 = 0.0f;
+	float unused10 = 0.0f;
+	float unused11 = 0.0f;
+	float unused12 = 0.0f;
+	float unused13 = 0.0f;
+	float unused14 = 0.0f;
+	float unused15 = 0.0f;
+	float unused16 = 0.0f;
+	float unused17 = 0.0f;
+	float unused18 = 0.0f;
+	float unused19 = 0.0f;
+	int   i;
 	for (i = 0; i < POS_BUILDER_POSITION_COUNT; i++)
 	{
-		FarthestDistSq[i] = 0.0f;
+		BestSqDist[i] = 0.0f;
 		Positions[i] = object->matrix.GetPos();
 	}
 	LH3DMesh* mesh = object->GetMesh();
@@ -60,6 +80,24 @@ void PosBuilder::Process(LH3DObject* object, bool32_t circular)
 #ifndef VERSION_BW1W100
 	if (circular)
 	{
+		float unused20 = 0.0f;
+		float unused21 = 0.0f;
+		float unused22 = 0.0f;
+		float unused23 = 0.0f;
+		float unused24 = 0.0f;
+		float unused25 = 0.0f;
+		float unused26 = 0.0f;
+		float unused27 = 0.0f;
+		float unused28 = 0.0f;
+		float unused29 = 0.0f;
+		float unused30 = 0.0f;
+		float unused31 = 0.0f;
+		float unused32 = 0.0f;
+		float unused33 = 0.0f;
+		float unused34 = 0.0f;
+		float unused35 = 0.0f;
+		float unused36 = 0.0f;
+		float unused37 = 0.0f;
 		float angle = 0.0f;
 		for (i = 0; i < POS_BUILDER_POSITION_COUNT; i++)
 		{
@@ -81,24 +119,12 @@ void PosBuilder::Process(LH3DObject* object, bool32_t circular)
 			LH3DVertex*    vertices = primitive->GetListVertex();
 			for (int t = 0; t < primitive->GetTriangleCount(); t++)
 			{
-				LH3DTriangle*  triangle = &primitive->Triangles[t];
-				const LHPoint& va = vertices[triangle->GetA()].position;
-				LHPoint        a;
-				a.x = va.x;
-				a.y = va.y;
-				a.z = va.z;
-				const LHPoint& vb = vertices[triangle->GetB()].position;
-				LHPoint        b;
-				b.x = vb.x;
-				b.y = vb.y;
-				b.z = vb.z;
-				const LHPoint& vc = vertices[triangle->GetC()].position;
-				LHPoint        c;
-				c.x = vc.x;
-				c.y = vc.y;
-				c.z = vc.z;
-				LHPoint* lowest;
-				LHPoint* second;
+				LH3DTriangle* triangle = &primitive->Triangles[t];
+				LHPoint       a(vertices[triangle->GetA()].position);
+				LHPoint       b(vertices[triangle->GetB()].position);
+				LHPoint       c(vertices[triangle->GetC()].position);
+				LHPoint*      lowest;
+				LHPoint*      second;
 				if (a.y <= b.y)
 				{
 					if (c.y <= a.y)
@@ -106,17 +132,15 @@ void PosBuilder::Process(LH3DObject* object, bool32_t circular)
 						lowest = &c;
 						second = &a;
 					}
+					else if (c.y <= b.y)
+					{
+						lowest = &a;
+						second = &c;
+					}
 					else
 					{
 						lowest = &a;
-						if (c.y <= b.y)
-						{
-							second = &c;
-						}
-						else
-						{
-							second = &b;
-						}
+						second = &b;
 					}
 				}
 				else
@@ -126,17 +150,15 @@ void PosBuilder::Process(LH3DObject* object, bool32_t circular)
 						lowest = &c;
 						second = &b;
 					}
+					else if (a.y <= c.y)
+					{
+						lowest = &b;
+						second = &a;
+					}
 					else
 					{
 						lowest = &b;
-						if (a.y <= c.y)
-						{
-							second = &a;
-						}
-						else
-						{
-							second = &c;
-						}
+						second = &c;
 					}
 				}
 				if (lowest->y < POS_BUILDER_MAX_EDGE_HEIGHT && second->y < POS_BUILDER_MAX_EDGE_HEIGHT)
@@ -146,26 +168,28 @@ void PosBuilder::Process(LH3DObject* object, bool32_t circular)
 					object->matrix.TransformPoint(c);
 					LHPoint direction(second);
 					direction -= lowest;
-					float inverseLength = InverseSquareRoot(direction.GetNormeSq());
-					direction *= inverseLength;
+					float inverseLength = InverseSquareRoot(direction.GetSquareNorm());
+					direction.x *= inverseLength;
+					direction.y *= inverseLength;
+					direction.z *= inverseLength;
 					for (i = 0; i < POS_BUILDER_POSITION_COUNT; i++)
 					{
 						float    angle = i * (TWO_PI / POS_BUILDER_POSITION_COUNT);
 						LHMatrix rotation;
+						LHPoint  intersection;
 						rotation.SetRotationY(angle);
 						LHPoint rayEnd(radius, 0.0f, 0.0f);
 						rotation.TransformPoint(rayEnd);
 						rayEnd += centre;
-						LHPoint intersection;
 						if (TestIntersection(lowest, second, &direction, &centre, &rayEnd, &intersection))
 						{
 							float dz = intersection.z - centre.z;
 							float dx = intersection.x - centre.x;
 							float distance = dx * dx + dz * dz;
-							if (distance > FarthestDistSq[i])
+							if (distance > BestSqDist[i])
 							{
 								Positions[i] = intersection;
-								FarthestDistSq[i] = distance;
+								BestSqDist[i] = distance;
 							}
 						}
 					}
@@ -735,22 +759,20 @@ bool32_t BuildingSite::ShouldIGetWood(Villager* villager)
 	{
 		wood += node->payload->ResourceHeld[RESOURCE_TYPE_WOOD];
 	}
-	if (wood >= GetWoodNeededToBuild())
+	if (wood < GetWoodNeededToBuild())
 	{
-		return false;
-	}
-	float supply = min(wood / ((BuildingWorkerList.count + 1) * villager->GetInfo()->AmountOfWoodPerBuilderWanted) +
-	                       (float)villager->ResourceHeld[RESOURCE_TYPE_WOOD] / villager->GetInfo()->MaxWoodCarried,
-	                   1.0f);
-	float demand = 1.0f - supply;
-	{
+		float supply = min(wood / ((BuildingWorkerList.count + 1) * villager->GetInfo()->AmountOfWoodPerBuilderWanted) +
+		                       (float)villager->ResourceHeld[RESOURCE_TYPE_WOOD] / villager->GetInfo()->MaxWoodCarried,
+		                   1.0f);
+		float demand = 1.0f - supply;
 		MapCoords dropoff = villager->GetResourceDropoffPos(RESOURCE_TYPE_WOOD);
 		supply *= GUtils::GetDistanceModifier(GUtils::GetDistanceInMetres(GetRootBuilding()->Pos, villager->Pos),
 		                                      BUILDING_SITE_WOOD_MAX_DISTANCE);
 		demand *= GUtils::GetDistanceModifier(GUtils::GetDistanceInMetres(dropoff, villager->Pos),
 		                                      BUILDING_SITE_WOOD_MAX_DISTANCE);
+		return demand > supply;
 	}
-	return demand > supply;
+	return false;
 }
 
 bool32_t BuildingSite::Save(GameOSFile& file)

@@ -4,8 +4,8 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t */
 
-#include <Lionhead/LHLib/ver5.0/RPHolder.h> /* For struct RPHolder */
-#include <Lionhead/LHLib/ver5.0/RPlan.h>    /* For struct RPlan */
+#include <Lionhead/LH3DLib/development/RPHolder.h> /* For struct RPHolder */
+#include <Lionhead/LH3DLib/development/RPlan.h>    /* For struct RPlan */
 
 #include "GameThing.h" /* For struct GameThing */
 

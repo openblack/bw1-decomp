@@ -20,6 +20,9 @@ is not reported.
 --check the script exits with status 1 when it reports a gap; CI runs it over the ranges
 that every version should cover completely.
 
+--skip leaves the given address ranges out of the report instead: holes known to belong to no
+unit yet, such as the linker's import thunks between a DLL's objects.
+
 --allow-padding leaves out alignment padding: a gap shorter than 16 bytes and than the
 alignment of the address it ends at, which the linker inserts to align the next object.
 
@@ -148,6 +151,8 @@ def main():
     ap.add_argument("--min-size", type=lambda x: int(x, 0), default=1, help="skip gaps smaller than this")
     ap.add_argument("--range", action="append", type=parse_range, metavar="START-END",
                     help="only report gaps inside this address range, repeatable (default: everywhere)")
+    ap.add_argument("--skip", action="append", type=parse_range, metavar="START-END",
+                    help="leave gaps inside this address range out of the report, repeatable")
     ap.add_argument("--allow-padding", action="store_true",
                     help="leave out gaps that only align the next object (shorter than 16 bytes and its end's alignment)")
     ap.add_argument("--units", action="store_true", help="list configure.py units no version's splits.txt claims")
@@ -183,6 +188,8 @@ def main():
         found = gaps(extents.get(name), claimed.get(name, []))
         if args.range:
             found = [(max(s, lo), min(e, hi)) for s, e in found for lo, hi in args.range if s < hi and lo < e]
+        for lo, hi in args.skip or []:
+            found = [piece for s, e in found for piece in ((s, min(e, lo)), (max(s, hi), e)) if piece[0] < piece[1]]
         found = [g for g in found if g[1] - g[0] >= args.min_size]
         if args.allow_padding:
             found = [g for g in found if not is_padding(*g)]

@@ -176,7 +176,7 @@ struct LHPoint
 	LHPoint operator*(float rhs) const { return LHPoint(x * rhs, y * rhs, z * rhs); }
 	// BW1W120 inlined BW1M119 010ef580
 	float operator*(const LHPoint& other) const { return x * other.x + y * other.y + z * other.z; }
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 004605f0 BW1M119 01047450
 	LHPoint operator+(const LHPoint& rhs) const { return LHPoint(x + rhs.x, y + rhs.y, z + rhs.z); }
 	// BW1W120 0044cf90 BW1M119 01043e00
 	LHPoint operator-(const LHPoint& rhs) const { return LHPoint(x - rhs.x, y - rhs.y, z - rhs.z); }

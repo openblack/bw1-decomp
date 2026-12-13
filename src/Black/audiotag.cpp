@@ -237,8 +237,8 @@ char* AudioTag::Parse(char* text)
 		int i;
 		for (i = 0; i < ANIM_LAST; i++)
 		{
-			if (!_strnicmp(s_NameBuffer, HelpDude::AnimNames[i],
-			               min(strlen(HelpDude::AnimNames[i]), (size_t)nameLength)))
+			if (!strnicmp(s_NameBuffer, HelpDude::AnimNames[i],
+			              min(strlen(HelpDude::AnimNames[i]), (size_t)nameLength)))
 			{
 				Index = i;
 				found = true;
@@ -251,8 +251,8 @@ char* AudioTag::Parse(char* text)
 		int i;
 		for (i = 0; i < HELPDUDE_EMOTIONS; i++)
 		{
-			if (!_strnicmp(s_NameBuffer, HelpDude::EmotionNames[i],
-			               min(strlen(HelpDude::EmotionNames[i]), (size_t)nameLength)))
+			if (!strnicmp(s_NameBuffer, HelpDude::EmotionNames[i],
+			              min(strlen(HelpDude::EmotionNames[i]), (size_t)nameLength)))
 			{
 				Index = i;
 				found = true;

@@ -62,11 +62,12 @@ struct LH3DSprite
 	// BW1W120 inlined BW1M119 inlined
 	void SetFrame(uint32_t frame) { Frame = frame; }
 	// BW1W120 inlined BW1M119 inlined
-	void SetFrameNumber(long frame)
+	// BW1WCI inlined BW1MCI119 0162bb20
+	void SetOffset(unsigned long offset)
 	{
-		frame &= LH3D_SPRITE_FRAME_MASK;
+		offset &= LH3D_SPRITE_FRAME_MASK;
 		Flags &= ~LH3D_SPRITE_FRAME_MASK;
-		Flags |= frame;
+		Flags |= offset;
 	}
 	// BW1W120 inlined BW1M119 inlined
 	void SetSize(float size)

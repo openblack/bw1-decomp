@@ -7,7 +7,7 @@
 #include <Lionhead/LH3DLib/development/LH3DIsland.h>
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>
 #include <Lionhead/LHLib/ver5.0/LHCollide.h>
-#include <Lionhead/LHLib/ver5.0/RPFollow.h>
+#include <Lionhead/LH3DLib/development/RPFollow.h>
 #include <Lionhead/LHLib/ver5.0/LHWin.h> /* For operator new(size_t, const char*, uint32_t) */
 
 #include "ColourConstants.h"    /* For White */

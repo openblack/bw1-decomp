@@ -27,7 +27,7 @@
 #include <Lionhead/LH3DLib/development/LH3DTech.h>
 #include <Lionhead/LH3DLib/development/LH3DText.h>
 #include <Lionhead/LHLib/ver5.0/LHKey.h>
-#include <Lionhead/LHLib/ver5.0/RPFollow.h>
+#include <Lionhead/LH3DLib/development/RPFollow.h>
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>
 #include <Lionhead/LHLog/ver4.0/LHSPrintf.h>
 #include <Lionhead/LHMultiplayer/ver4.0/LHNetUtils.h>

@@ -1,6 +1,6 @@
 #include "HelpSystem.h"
 
-#include <Lionhead/LH3DLib/development/Fish.h>
+#include <LHALL/Released/Headers/LH3DDivers.h>
 #include <Lionhead/LH3DLib/development/LH3DIsland.h>
 #include <Lionhead/LH3DLib/development/LHPoint.h>
 

@@ -63,9 +63,9 @@ public:
 	uint32_t                  field_0xa4;
 	float                     field_0xa8;
 	float                     NonInterpedHeartBeatPulseValue;
-	uint32_t                  field_0xb0;
+	float                     PreviousHeartBeatPulseValue;
 	uint32_t                  field_0xb4;
-	uint32_t                  field_0xb8;
+	float                     HeartBeatSFXFrequencyPerSecond;
 	uint32_t                  field_0xbc;
 	uint32_t                  field_0xc0;
 	uint32_t                  field_0xc4;

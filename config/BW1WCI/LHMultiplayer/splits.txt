@@ -3,7 +3,7 @@ Sections:
 	.text$x     type:code vaddr:0x1004F5A0 end:0x10050282
 	.rdata      type:rodata align:4096
 	.idata$5    type:rodata vaddr:0x10051000 end:0x10051280
-	.xdata$x    type:rodata vaddr:0x100534E8 end:0x100544CC
+	.xdata$x    type:rodata vaddr:0x100534E8 end:0x10054388
 	.idata$2    type:rodata vaddr:0x100544CC end:0x10054544
 	.idata$3    type:rodata vaddr:0x10054544 end:0x10054558
 	.idata$4    type:rodata vaddr:0x10054558 end:0x100547D4
@@ -244,7 +244,7 @@ Lionhead/LHMultiplayer/ver4.0/Version.cpp:
 
 LHMultiplayer/delayimp/delayhlp.cpp:
 	.text       start:0x10024DA8 end:0x10025060
-	.bss        start:0x1006B99C end:0x1006B9A0
+	.bss        start:0x1006B99C end:0x1006B9A8
 
 LHMultiplayer/zlib/uncompr.c:
 	.text       start:0x10025060 end:0x10025100

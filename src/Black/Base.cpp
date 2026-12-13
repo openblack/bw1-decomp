@@ -194,6 +194,18 @@ static AllocationSizeMap AllocationSizeTable;
 ClassSizeMap             MemoryDiagnostic::ClassSizes;
 static NewAllocationList ObjectAllocations;
 
+enum BASE_PADDING
+{
+	BASE_PADDING_0,
+	BASE_PADDING_1,
+	BASE_PADDING_2,
+	BASE_PADDING_3,
+	BASE_PADDING_4,
+	BASE_PADDING_5,
+	BASE_PADDING_6,
+	BASE_PADDING_7,
+};
+
 static inline void LogAllocation(size_t size, bool32_t array)
 {
 	if (GGlobal::Global.debug.LogAllocations)

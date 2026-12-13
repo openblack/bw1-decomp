@@ -34,7 +34,8 @@ public:
 		}
 		return false;
 	}
-	void Remove(T value)
+	// BW1W120 inlined BW1M119 inlined
+	void Remove(const T& value)
 	{
 		for (uint32_t i = 0; i < Current; i++)
 		{

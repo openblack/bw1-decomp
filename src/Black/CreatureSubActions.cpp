@@ -76,7 +76,7 @@
 #include <Lionhead/LH3DLib/development/LH3DLine.h>
 #include <Lionhead/LH3DLib/development/LH3DMath.h>
 #include <Lionhead/LHLib/ver5.0/LHWin.h> /* For NEW */
-#include <Lionhead/LHLib/ver5.0/RPFollow.h>
+#include <Lionhead/LH3DLib/development/RPFollow.h>
 #include <chlasm/CreatureSpec.h> /* For C_FIGHT_EXTRA_CREATION, enum CREATURE_ANIMATIONS */
 #include <math.h>
 #include <windows.h> /* For max, min */

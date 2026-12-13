@@ -170,6 +170,15 @@
 0x00437E7B call_rel32 0x00401879  # Belief
 0x00438DEA call_indirect 0x008A901C  # BigForest: __imp__TrackMouseEvent@4
 0x00438EBB call_rel32 0x00401879  # BigForest
+0x0043960A call_indirect 0x008A97AC  # Bonfire: __imp__ShellExecuteA@4
+0x004397CA call_indirect 0x008A998C  # Bonfire: __imp_?GetNoDialUpConnections@Dialup@@QAEKXZ
+0x00439B1B call_rel32 0x00401879  # Bookmark
+0x00439D7A call_indirect 0x008A924C  # Bookmark
+0x00439E4B call_rel32 0x00401879  # Bookmark
+0x0043A5DA call_indirect 0x008A9704  # Bookmark
+0x0043A9DB call_rel32 0x00401879  # Bookmark
+0x0043AC8B call_rel32 0x00401879  # Bookmark
+0x0043AD5B call_rel32 0x00401879  # Bookmark
 0x0043ADAB call_rel32 0x00401879  # BuildingSite
 0x0043C11A call_indirect 0x008A9954  # BuildingSite: __imp__BinkClose@4
 0x0043C5EB call_rel32 0x00401879  # BuildingSite
@@ -179,6 +188,13 @@
 0x0043DB8B call_rel32 0x00401879  # BuildingSite
 0x0043DCAA call_indirect 0x008A9104  # BuildingSite: __imp__ImmGetProperty@4
 0x0043DD0A call_indirect 0x008A9074  # BuildingSite: __imp__DeleteDC@4
+0x0043DD5B call_rel32 0x00401879  # BWGameSpy
+0x0043DDAB call_rel32 0x00401879  # BWGameSpy
+0x0043EB6B call_rel32 0x00401879  # BWGameSpy
+0x0043EF2A call_indirect 0x008A9328  # BWGameSpy
+0x0043FA0B call_rel32 0x00401879  # BWGameSpy
+0x004401CA call_indirect 0x008A901C  # BWGameSpy
+0x0044059A call_indirect 0x008A97AC  # BWGameSpy
 0x004407CB call_rel32 0x00401879  # BWLan
 0x0044081B call_rel32 0x00401879  # BWLan
 0x0044092A call_indirect 0x008A9984  # BWLan: __imp_?GetDefaultEntryIndex@Dialup@@QAEHXZ
@@ -428,6 +444,42 @@
 0x00512C8A call_indirect 0x008A90A8  # DialogBoxKeyBinding: __imp___OpenFile_CImmProject__QAEHPBDPAVCImmDevice___Z@4
 0x005136AA call_indirect 0x008A903C  # DialogBoxMain: __imp__DirectXSetupGetVersion
 0x00515B7B call_rel32 0x00401879  # DialogBoxSaveMessage
+0x0051CCFB call_rel32 0x00401879  # EditorAnim
+0x0051EF7B call_rel32 0x00401879  # EditorHug
+0x0051F17A call_indirect 0x008A933C  # EditorHug
+0x0051F5EA call_indirect 0x008A912C  # EditorHug
+0x0051FA7B call_rel32 0x00401879  # EditorHug
+0x0051FB7B call_rel32 0x00401879  # EditorIcon
+0x005200AB call_rel32 0x00401879  # EditorIcon
+0x0052055B call_rel32 0x00401879  # EditorIcon
+0x00520B8A call_indirect 0x008A9034  # EditorIconBase: __imp__DirectInputCreateA@4
+0x00520F8A call_indirect 0x008A9090  # EditorIconBase: __imp___GetDriverVersion_CImmMouse__UAEHAAK00_Z@4
+0x005210EB call_rel32 0x00401879  # EditorIconGraph
+0x00521A8A call_indirect 0x008A903C  # EditorIconGraph
+0x00521AEA call_indirect 0x008A97D0  # EditorIconGraph
+0x00521B4A call_indirect 0x008A9430  # EditorIconGraph
+0x00521B6B call_rel32 0x00401879  # EditorIconGraph
+0x00521C7A call_indirect 0x008A9978  # EditorIconGraph
+0x00521C8B call_rel32 0x00401879  # EditorIconGraph
+0x0052205B call_rel32 0x00401879  # EditorIconGraph
+0x005220AB call_rel32 0x00401879  # EditorIconPDM
+0x005222CA call_indirect 0x008A9014  # EditorIconPDM: __imp__RegSetValueExA@24
+0x005223DB call_rel32 0x00401879  # EditorIconPDM
+0x0052260B call_rel32 0x00401879  # EditorIconPDM
+0x0052293A call_indirect 0x008A9890  # EditorIconPDM: __imp__timeKillEvent@4
+0x0052298B call_rel32 0x00401879  # EditorIconPlace
+0x005229FA call_indirect 0x008A98DC  # EditorIconPlace: __imp__bind@4
+0x0052373B call_rel32 0x00401879  # EditorIconPlace
+0x005237CB call_rel32 0x00401879  # EditorIconPlace
+0x0052385A call_indirect 0x008A935C  # EditorIconStrip
+0x0052404A call_indirect 0x008A90FC  # EditorIconStrip
+0x0052566A call_indirect 0x008A9328  # Effect: __imp_?LHEditBox@@YAHPBDKKKK0HPAD@Z
+0x005256CA call_indirect 0x008A903C  # Effect: __imp__DirectXSetupGetVersion
+0x0052573A call_indirect 0x008A9874  # Effect: __imp__IsWindow@4
+0x00525C1A call_indirect 0x008A94D0  # ExtraFeatures: __imp_?Open@LHHttp2@@QAE?AW4LH_RETURN@@PADG@Z
+0x0052754B call_rel32 0x00401879  # Feature
+0x0052781B call_rel32 0x00401879  # Feature
+0x0052786B call_rel32 0x00401879  # Feature
 0x0052DB8B call_rel32 0x00401879  # Fixed
 0x0052E3FA call_indirect 0x008A901C  # Fixed: __imp__TrackMouseEvent@4
 0x0052EE0A call_indirect 0x008A97AC  # Fixed: __imp__ShellExecuteA@4
@@ -439,6 +491,8 @@
 0x00546CFB call_rel32 0x00401879  # FrontEndSetupGame
 0x0054885A call_indirect 0x008A98DC  # FrontEndSetupGame
 0x00549B2B call_rel32 0x00401879  # FrontEndSetupMultiplayer
+0x0054A2DB call_rel32 0x00401879  # Furniture
+0x0055761A call_indirect 0x008A9244  # GameInfo: __imp__GlobalFree@4
 0x005649EB call_rel32 0x004017F9  # GameStats
 0x00564ADA call_indirect 0x008A90A0  # GameStats: __imp_?GetCurrentPosition@CImmMouse@@UAEHAAJ0@Z
 0x00564EDB call_rel32 0x004017F9  # GameStats
@@ -498,6 +552,7 @@
 0x0058DC6B call_rel32 0x004017F9  # GJProperty
 0x0058DE0B call_rel32 0x004017F9  # GJProperty
 0x0058F7CB call_rel32 0x004017F9  # GJProperty
+0x005906DA call_indirect 0x008A9944  # GJSpline: __imp__BinkNextFrame@4
 0x005912FB call_rel32 0x004017F9  # GlobalGameList
 0x005914CB call_rel32 0x004017F9  # GlobalGameList
 0x0059419A call_indirect 0x008A9970  # GlobalGameList: __imp__GetOpenFileNameA@4

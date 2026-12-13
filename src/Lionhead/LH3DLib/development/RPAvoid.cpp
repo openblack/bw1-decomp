@@ -1,9 +1,9 @@
-#include <Lionhead/LHLib/ver5.0/RPAvoid.h>
+#include <Lionhead/LH3DLib/development/RPAvoid.h>
 
 #include <Black/LandscapeConstants.h>
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
-#include <Lionhead/LHLib/ver5.0/RPHolder.h>
-#include <Lionhead/LHLib/ver5.0/Route.h>
+#include <Lionhead/LH3DLib/development/RPHolder.h>
+#include <Lionhead/LH3DLib/development/Route.h>
 
 #include <math.h>   /* For atan2 */
 #include <stddef.h> /* For NULL */

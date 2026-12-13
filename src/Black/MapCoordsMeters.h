@@ -24,6 +24,13 @@ inline void MapCoords::SetMetersZ(float meters)
 	SetWholeZ((long)(meters * MAP_COORDS_UNITS_PER_CELL / MetresPerMapCell));
 }
 
+inline MapCoords::MapCoords(float x, float z, float altitude)
+{
+	SetMetersX(x);
+	SetMetersZ(z);
+	SetAltitude(altitude);
+}
+
 inline float MapCoords::MapMetersX()
 {
 	return MapX() * MetresPerMapCell;

@@ -1,4 +1,6 @@
-#include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
+#include "CellSize.h"                                        /* For CellSize, ahead of PI in .rdata */
+#include <Lionhead/LH3DLib/development/LH3DScaleConstants.h> /* For EighthScale */
+#include <Lionhead/LH3DLib/development/LH3DMathConstants.h>  /* For PI_OVER_2 */
 #include "Furniture.h"
 #include "FurnitureInfo.h"
 #include "SafeDisc.h" /* For SafeDiscMarker, SafeDiscRecord */
@@ -139,23 +141,14 @@ static SafeDiscRecord Record = {
 };
 #endif
 
-uint32_t Furniture::SaveObject(LHOSFile& param_1, const MapCoords* param_2)
-{
-	return 1;
-}
+GFurnitureInfo GFurnitureInfo::Infos[FURNITURE_INFO_LAST];
 
-uint32_t Furniture::GetSaveType()
+Furniture* Furniture::Create(const MapCoords& coords, const GFurnitureInfo* info)
 {
-	return GAME_THING_TYPE_NONE;
-}
-
-char* Furniture::GetDebugText()
-{
-	return "Furniture:";
-}
-
-GBaseInfo* GFurnitureInfo::GetBaseInfo(uint32_t& info_count)
-{
-	info_count = FURNITURE_INFO_LAST;
-	return Infos;
+	Furniture* furniture = NEW(14) Furniture(coords, info);
+	if (furniture != NULL)
+	{
+		furniture->CallVirtualFunctionsForCreation(coords);
+	}
+	return furniture;
 }

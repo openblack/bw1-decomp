@@ -9,6 +9,7 @@ struct LH3DMaterial;
 struct LH3DMesh;
 struct LHMatrix;
 struct LHPoint;
+struct MapCoords;
 struct MaterialProperties;
 class TSphere;
 
@@ -80,6 +81,8 @@ public:
 	{
 		*result = from + (to - from) * t;
 	}
+	// BW1W120 005903a0 BW1M119 012ffa70
+	static void Linterp(const MapCoords& from, const MapCoords& to, float t, MapCoords* result);
 	// BW1W120 inlined BW1M119 010c8150
 	static unsigned long ModulateColor(unsigned long color1, unsigned long color2)
 	{

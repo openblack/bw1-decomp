@@ -41,7 +41,7 @@
 #include <Lionhead/LH3DLib/development/Eureka.h>            /* For Eureka */
 #include <Lionhead/LH3DLib/development/EvilOrAngel.h>       /* For EvilOrAngel */
 #include <Lionhead/LH3DLib/development/FallingRoot.h>       /* For FallingRoot */
-#include <Lionhead/LH3DLib/development/Fish.h>              /* For FishRush */
+#include <LHALL/Released/Headers/LH3DDivers.h>              /* For FishRush */
 #include <Lionhead/LH3DLib/development/HowManyPeople.h>     /* For HowManyPeople */
 #include <Lionhead/LH3DLib/development/LH3DAnim.h>          /* For struct LH3DAnim */
 #include <Lionhead/LH3DLib/development/LH3DDynamicShadow.h> /* For LH3DDynamicShadow */
@@ -746,7 +746,7 @@ void GWater::Circle::Draw()
 	g_sprite_circle->Size = GetSizeCircle();
 	g_sprite_circle->colour = GetColor(Age, Colour);
 	g_sprite_circle->SetRotation(Angle);
-	g_sprite_circle->SetFrameNumber(Frame);
+	g_sprite_circle->SetOffset(Frame);
 	g_sprite_circle->Draw();
 }
 

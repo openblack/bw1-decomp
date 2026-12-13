@@ -26,7 +26,7 @@ class LHFile;
 struct LHMatrix;
 struct Morphable_field_0x4314_t;
 
-#define MORPHABLE_ANIM_COUNT 0xe8
+#define MORPHABLE_ANIM_SET_COUNT 6
 
 struct MorphableSoundEffect
 {
@@ -66,8 +66,8 @@ public:
 	uint8_t                   field_0xb3;
 	LH3DMesh*                 meshes[0x8];
 	Name                      names[0x8];
-	LH3DAnimSet               AnimSets[0x6];
-	Morphable_field_0x4314_t* field_0x4314[MORPHABLE_ANIM_COUNT];
+	LH3DAnimSet               AnimSets[MORPHABLE_ANIM_SET_COUNT];
+	Morphable_field_0x4314_t* field_0x4314[LH3D_ANIM_SET_ANIM_COUNT];
 	MorphableSoundEffect      SoundEffects[16];
 	int                       NumSoundEffects;
 	int                       NumBoneMatrices;
@@ -116,6 +116,8 @@ public:
 	uint32_t AddHairGroup();
 	// BW1W120 00617620 BW1M119 01112090
 	void SelectMesh(int param_1);
+	// BW1W120 00617860 BW1M119 null
+	void SetCycleAnim(long anim_index);
 	// BW1W120 00617ae0 BW1M119 011116d0
 	uint32_t ReadBinary(LHFile* file, AnimInfo* info_1, AnimInfo* info_2);
 	// BW1W120 00617ee0 BW1M119 01111220
@@ -128,6 +130,8 @@ public:
 	uint32_t LoadExtraTexture();
 	// BW1W120 00618720 BW1M119 01110510
 	uint32_t LoadMesh(char* param_2, int param_3);
+	// BW1W120 00618b40 BW1M119 null
+	void ResetAnimSets();
 	// BW1W120 006182f0 BW1M119 01110f20
 	void SetPos(const LHPoint& pos);
 	// BW1W120 00617970 BW1M119 01111d40

@@ -2,7 +2,7 @@
 #include "TimerConstants.h"
 #include "Network.h"
 
-#include <io.h>       /* For _chmod, _filelength, _fileno, _unlink */
+#include <io.h>       /* For _chmod, filelength, fileno, _unlink */
 #include <stdio.h>    /* For sprintf */
 #include <sys/stat.h> /* For _S_IREAD, _S_IWRITE */
 #include <string.h>   /* For strcpy */
@@ -335,7 +335,7 @@ bool32_t GNetwork::ProcessOnePacket()
 			FILE* file = fopen(PathCreator::GetFileInDataFolder("oos.txt"), "rb");
 			if (file != NULL)
 			{
-				unsigned long length = _filelength((_fileno)(file));
+				unsigned long length = filelength(fileno(file));
 				char*         data = NEW(404) char[length];
 				fread(data, length, 1, file);
 				fclose(file);

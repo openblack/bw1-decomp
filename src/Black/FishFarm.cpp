@@ -1,7 +1,18 @@
+#include <math.h> /* For cos, sin */
+
+#include <LH3DDivers.h>                              /* For class FishRush */
+#include <Lionhead/LH3DLib/development/LH3DIsland.h> /* For LH3DIsland */
+#include <Lionhead/LH3DLib/development/LH3DMath.h>   /* For TWO_PI */
+#include <Lionhead/LH3DLib/development/LH3DMem.h>    /* For LH3DMem */
+
 #include "GameTimeConstants.h"
 #include "FishFarm.h"
 #include "FishFarmInfo.h"
+#include "Landscape.h" /* For GLandscape */
 #include "Town.h"
+
+// BW1W120 00c37bf4 BW1M119 011cf510 (LHCombined Release)
+extern bool32_t caca_jc_bodge;
 
 uint32_t FishFarm::GetSaveType()
 {
@@ -158,6 +169,60 @@ MapCoords FishFarm::GetDoorPos()
 Town* FishFarm::GetTown()
 {
 	return town.Get();
+}
+
+void FishFarm::CallVirtualFunctionsForCreation(const MapCoords& coords)
+{
+	InitialiseIsFixedForMapList();
+	MultiChildrenArray.size = 1;
+	MultiChildrenArray.array = NEW(298) MultiChild[MultiChildrenArray.size];
+	if (!IsInMagicHand() && !IsUnavailableOrFlying())
+	{
+		InsertMapObject();
+	}
+
+	LHPoint center;
+	GLandscape::ConvertMapCoordToLandscapePoint(Pos, center);
+	uint8_t* waterCount = (uint8_t*)LH3DMem::AllocClear(FISH_FARM_SHORE_DIRECTIONS);
+	int      found = -1;
+	float    radius = FISH_FARM_SHORE_RADIUS_STEP;
+	LHPoint  pos;
+	caca_jc_bodge = false;
+	while (found == -1 && radius < FISH_FARM_SHORE_RADIUS_MAX)
+	{
+		for (int i = 0; i < FISH_FARM_SHORE_DIRECTIONS; i++)
+		{
+			float angle = (i * TWO_PI) / FISH_FARM_SHORE_DIRECTIONS;
+			pos.x = cos(angle) * radius;
+			pos.y = 0.0f;
+			pos.z = sin(angle) * radius;
+			pos += center;
+			LH3DMapCoords mapCoords(pos.x, pos.z);
+			if (LH3DIsland::GetAltitude(mapCoords) == 0.0f)
+			{
+				if (++waterCount[i] == FISH_FARM_SHORE_WATER_REPEATS)
+				{
+					found = i;
+					break;
+				}
+			}
+			else
+			{
+				waterCount[i] = 0;
+			}
+		}
+		radius += FISH_FARM_SHORE_RADIUS_STEP;
+	}
+	caca_jc_bodge = true;
+	if (found != -1)
+	{
+		field_0x88 = (FishFarm_field_0x88_t*)NEW(340) FishRush(&pos, NULL);
+	}
+	else
+	{
+		field_0x88 = NULL;
+	}
+	LH3DMem::Free(waterCount);
 }
 
 GBaseInfo* GFishFarmInfo::GetBaseInfo(uint32_t& info_count)

@@ -28,6 +28,8 @@ See [Dependencies](dependencies.md) first.
    2. Extract `ENGLISH/VS60SP5/VC98/LIB/LIBCMT.LIB` and `LIBCPMT.LIB` with `7z e <iso> "*LIBCMT.LIB" "*LIBCPMT.LIB" -r`, or mount the ISO directly (`mount -o loop` on Linux; double-click on Windows/macOS).
    3. Copy the two files to `orig/libs/msvc6.5/libcmt.lib` and `orig/libs/msvc6.5/libcpmt.lib`. Filenames are matched case-insensitively; lowercase is fine.
 
+   Every version also links `OLDNAMES.LIB` (the CRT's old function names such as `fileno` and `chdir`). Copy it from a Visual C++ 6.0 install's `VC98\Lib` into `orig/libs/msvc6.5/`. The copy the project was checked with has SHA-1 `c1aa3076ed46f9a3750f8374d75ac059ee5188da`.
+
    **MSVC 6.0 SP4 `libcmt.lib` → `orig/libs/msvc6.4/`** (BW1W100/BW1W110)
 
    From the Internet Archive item [`msdn-disc0034-january-2001-x06-11596`](https://archive.org/details/msdn-disc0034-january-2001-x06-11596) (a plain ISO, no disc-image conversion needed):

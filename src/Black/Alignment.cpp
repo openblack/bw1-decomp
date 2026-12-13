@@ -312,13 +312,14 @@ void CAlignmentHistory::DrawTotals()
 
 		float current = GGame::g_game->GetPlayer(0)->GetAlignment()->GetValue();
 		sprintf(text, "Current :%.08f", current);
-		EditorIconBase::DrawText(region, text, 0, current >= 0.0f ? &positive : &negative, NULL, EditorIconBase::Font);
+		EditorIconBase::DrawText(region, text, false, current >= 0.0f ? &positive : &negative, NULL,
+		                         EditorIconBase::Font);
 		int height = region.Height();
 		region.start.y += height;
 		region.end.y += height;
 
 		sprintf(text, "Change  :%.08f", current - StartAlignment[0]);
-		EditorIconBase::DrawText(region, text, 0, current - StartAlignment[0] >= 0.0f ? &positive : &negative, NULL,
+		EditorIconBase::DrawText(region, text, false, current - StartAlignment[0] >= 0.0f ? &positive : &negative, NULL,
 		                         EditorIconBase::Font);
 		height = region.Height();
 		region.start.y += height;
@@ -327,7 +328,7 @@ void CAlignmentHistory::DrawTotals()
 		for (int type = 0; type < CAlignmentHistoryNode::ALIGNMENT_HISTORY_TYPE_LAST; type++)
 		{
 			sprintf(text, formats[type], Totals[type], Counts[type]);
-			EditorIconBase::DrawText(region, text, 0, Totals[type] >= 0.0f ? &positive : &negative, NULL,
+			EditorIconBase::DrawText(region, text, false, Totals[type] >= 0.0f ? &positive : &negative, NULL,
 			                         EditorIconBase::Font);
 			height = region.Height();
 			region.start.y += height;
@@ -732,5 +733,5 @@ void CAlignmentHistoryNode::Draw(int x, int y)
 		break;
 	}
 	LHRegion region(x, y, ALIGNMENT_HISTORY_LINE_WIDTH, ALIGNMENT_HISTORY_LINE_HEIGHT);
-	EditorIconBase::DrawText(region, text, 0, &color, NULL, EditorIconBase::Font);
+	EditorIconBase::DrawText(region, text, false, &color, NULL, EditorIconBase::Font);
 }

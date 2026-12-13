@@ -104,7 +104,7 @@
 #include <Lionhead/LH3DLib/development/Eureka.h>            /* For Eureka */
 #include <Lionhead/LH3DLib/development/LH3DMem.h>           /* For LH3DMem */
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>                /* For LHOSFile */
-#include <Lionhead/LHLib/ver5.0/RPFollow.h>                 /* For RPFollow */
+#include <Lionhead/LH3DLib/development/RPFollow.h>          /* For RPFollow */
 #include <chlasm/HitRegions.h>                              /* For enum FIGHT_ACTION */
 #include "JCMisc.h"                                         /* For CompressTattoo */
 #include "Object.h"                                         /* For OBJECT_GRAVITY */
@@ -2719,7 +2719,7 @@ void Creature::UpdateStatsWhenObjectEaten(Object* object)
 CreatureSpeechItem::CreatureSpeechItem(wchar_t* text, LHPlayer* player)
 {
 	StartTime = GGame::g_game->GameTimeMilliseconds;
-	Text = _wcsdup(text);
+	Text = wcsdup(text);
 	Player.SetDetails(player);
 }
 

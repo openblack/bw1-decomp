@@ -11,11 +11,14 @@ public:
 class GLandAlignement
 {
 public:
-	// TODO: Original member name and data split ownership are unrecovered.
 	// BW1W120 00bf3380
 	static float VisualTime;
 	// BW1W120 00bf337c
 	static float TargetAlignement;
+	// BW1W120 00bf338c
+	static float DaySpeed;
+	// BW1W120 00bf3390
+	static float NightSpeed;
 	// BW1W120 00d1a26c
 	static float Overcast;
 	// BW1W120 005e1d10 BW1M119 0137f5a0

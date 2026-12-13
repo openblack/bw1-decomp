@@ -9,7 +9,7 @@
 #include <stdlib.h>  /* For abs */
 #include <windows.h> /* For max */
 
-#include <Lionhead/LH3DLib/development/Fish.h> /* For FishRush */
+#include <LHALL/Released/Headers/LH3DDivers.h> /* For FishRush */
 #include <Lionhead/LH3DLib/development/LH3DMath.h>
 #include <Lionhead/LH3DLib/development/LH3DMesh.h> /* For struct LH3DMesh */
 #include <Lionhead/LH3DLib/development/LH3DTech.h>
@@ -51,13 +51,6 @@ static const float Angle3DToGame = ANGLE_3D_TO_GAME_ANGLE;
 static const float GameAngleTo3D = GAME_ANGLE_TO_3D_ANGLE;
 static const float SigmoidScale = 20.5f;
 extern const float InverseSinTableOne = 1.0f / LH_SIN_TABLE_ONE;
-
-inline MapCoords::MapCoords(float meters_x, float meters_z)
-{
-	SetMetersX(meters_x);
-	SetMetersZ(meters_z);
-	SetAltitude(0.0f);
-}
 
 // BW1W120 0074e2d0 BW1M119 null
 static long CellToWholeCentre(short cell);
@@ -457,7 +450,7 @@ MapCoords GUtils::GetPosFromAngle(float angle, float radius)
 	MapCoords pos;
 	pos.SetMetersX(cos(angle) * radius);
 	pos.SetMetersZ(sin(angle) * radius);
-	MapCoords origin(0.0f, 0.0f);
+	MapCoords origin(0.0f, 0.0f, 0.0f);
 	GetDistanceInMetres(origin, pos);
 	return pos;
 }

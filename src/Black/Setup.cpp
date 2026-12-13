@@ -156,13 +156,6 @@
 
 #define FOOTPATH_LINK_EXTENSION_LENGTH 4
 
-inline MapCoords::MapCoords(float meters_x, float meters_z)
-{
-	SetMetersX(meters_x);
-	SetMetersZ(meters_z);
-	SetAltitude(0.0f);
-}
-
 uint16_t   GameThing::GlobalSaveCount;
 char       GSetup::MapFilename[200];
 char       GLandscape::Filename[200];
@@ -362,7 +355,7 @@ LH_RETURN __cdecl GSetup::MapCommandProcess(long command, LHScriptPramX<char>* p
 		GGameInfo::Info.SetStartTime(params->number[0], params->number[1], params->number[2]);
 		break;
 	case SCRIPT_MAP_COMMANDS_SET_TURNS_PER_YEAR:
-		GGameInfo::Info.ElapsedDays = (float)(unsigned long)params->number[0];
+		GGameInfo::Info.TurnsPerYear = (float)(unsigned long)params->number[0];
 		break;
 	case SCRIPT_MAP_COMMANDS_SET_GAME_TICK_TIME:
 		GGameInfo::Info.MillisecondsPerGameTurn = params->number[0];
@@ -445,7 +438,7 @@ LH_RETURN __cdecl GSetup::MapCommandProcess(long command, LHScriptPramX<char>* p
 		break;
 #endif
 	case SCRIPT_MAP_COMMANDS_KEYCONFIG:
-		_strlwr(params->text[0]);
+		strlwr(params->text[0]);
 		for (int key = 0; key < LH_KEY_TO_ASCII_TABLE_SIZE; key++)
 		{
 			if (LHKeyToAsciiTable[key] == params->text[0][0])
@@ -1076,7 +1069,7 @@ LH_RETURN __cdecl GSetup::FeatureMapCommandProcess(long command, LHScriptPramX<c
 		}
 		return LH_OK;
 	case SCRIPT_FEATURE_COMMANDS_CREATE_FLOWERS:
-		LastDebugObject = Flowers::Create(GetScriptPos(params->text[0]), &GFlowersInfo::GetInfo()[params->number[1]],
+		LastDebugObject = Flowers::Create(GetScriptPos(params->text[0]), &GFlowersInfo::Infos[params->number[1]],
 		                                  params->flt[2], params->flt[3]);
 		LastObject = LastDebugObject;
 		return LH_OK;
@@ -1515,7 +1508,7 @@ LH_RETURN __cdecl GSetup::FeatureMapCommandProcess(long command, LHScriptPramX<c
 	case SCRIPT_FEATURE_COMMANDS_SET_LAND_BALANCE: {
 		long  land = params->number[1];
 		float balance = params->flt[2];
-		if (_strnicmp(params->text[0], "all", sizeof("all") - 1) == 0)
+		if (strnicmp(params->text[0], "all", sizeof("all") - 1) == 0)
 		{
 			for (GPlayer* player = GGame::g_game->GetNextPlayer(NULL); player != NULL;
 			     player = GGame::g_game->GetNextPlayer(player))
@@ -1999,7 +1992,7 @@ bool32_t GSetup::SaveMapRegion(char* file_name, const MapCoords& corner_a, const
 	sprintf(text, GetCommandAsText(SCRIPT_FEATURE_COMMANDS_BRUSH_SIZE), fabs(corner_b.MetersX() - corner_a.MetersX()),
 	        fabs(corner_b.MetersZ() - corner_a.MetersZ()));
 	file.Write(text, strlen(text), NULL);
-	MapCoords origin(minX, minZ);
+	MapCoords origin(minX, minZ, 0.0f);
 	for (unsigned short x = cellMinX; x <= cellMaxX; x++)
 	{
 		for (unsigned short z = cellMinZ; z <= cellMaxZ; z++)

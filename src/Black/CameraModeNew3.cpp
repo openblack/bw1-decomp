@@ -194,8 +194,7 @@ int        CameraModeNew3::ActiveTricons;
 Zoomer CameraGrabZoomer;
 // BW1W120 00c5e164
 static int Global_00c5e164;
-// BW1W120 00c5e168
-static bool Global_00c5e168;
+bool       CameraModeNew3::Dragging;
 
 float CameraExclusion::DistanceFromInclusionEdge = BigDistance;
 
@@ -2648,7 +2647,7 @@ void CameraModeNew3::Update()
 			dragging = false;
 		}
 	}
-	Global_00c5e168 = dragging;
+	Dragging = dragging;
 
 	bool autoPitched = false;
 	if ((GetCameraFeatures() & CAMERA_FEATURE_AUTO_PITCH) &&
@@ -2690,7 +2689,7 @@ void CameraModeNew3::Update()
 	{
 		UpdateTricons();
 	}
-	if (Global_00c5e168 && (MouseTriconFlags & CAMERA_TRICON_INPUT_TOO_FAR_AWAY))
+	if (Dragging && (MouseTriconFlags & CAMERA_TRICON_INPUT_TOO_FAR_AWAY))
 	{
 		CameraHelp::CameraHelpCallback(CameraHelpReason_HandTooFarAway, originDest, 0);
 	}
@@ -2732,7 +2731,7 @@ void CameraModeNew3::Update()
 	}
 	zoom = speed * zoom;
 	Distance0x1a8 = max(CameraExclusion::Margin + 0.1f, zoom + Distance0x1a8);
-	if (Distance0x1a8 == CameraExclusion::Margin + 0.1f && zoom != 0.0f && Global_00c5e168)
+	if (Distance0x1a8 == CameraExclusion::Margin + 0.1f && zoom != 0.0f && Dragging)
 	{
 		CameraHelp::CameraHelpCallback(CameraHelpReason_CollideWithGround, originDest, 0);
 	}
@@ -2888,7 +2887,7 @@ void CameraModeNew3::Update()
 		{
 			PerpDistance0xec = max(CameraExclusion::Margin + 0.1f, zoom + PerpDistance0xec);
 			Length0x1c0 = max(CameraExclusion::Margin + 0.1f, zoom + Length0x1c0);
-			if (zoom != 0.0f && Global_00c5e168)
+			if (zoom != 0.0f && Dragging)
 			{
 				if (PerpDistance0xec == CameraExclusion::Margin + 0.1f || Length0x1c0 == CameraExclusion::Margin + 0.1f)
 				{
@@ -3084,7 +3083,7 @@ void CameraModeNew3::Update()
 				field_0x4d = 1;
 				SmoothStrafeSpeedX(angle, dt);
 				strafed = 1;
-				if (Global_00c5e168)
+				if (Dragging)
 				{
 					CameraHelp::CameraHelpCallback(CameraHelpReason_Rotate, originDest, helpFlags);
 				}
@@ -3102,7 +3101,7 @@ void CameraModeNew3::Update()
 		{
 			if (GetCameraFeatures() & CAMERA_FEATURE_PITCH)
 			{
-				if (Global_00c5e168)
+				if (Dragging)
 				{
 					CameraHelp::CameraHelpCallback(CameraHelpReason_Pitching, originDest, helpFlags);
 					field_0x4e = 1;
@@ -3187,7 +3186,7 @@ void CameraModeNew3::Update()
 				}
 				if (local_b4)
 				{
-					if (Global_00c5e168)
+					if (Dragging)
 					{
 						CameraHelp::CameraHelpCallback(CameraHelpReason_Dragging, originDest, helpFlags);
 					}
@@ -3252,7 +3251,7 @@ void CameraModeNew3::Update()
 								float back = 1.0f - t;
 								originDest = originDest - path * back;
 								focusDest = focusDest - path * back;
-								if (Global_00c5e168)
+								if (Dragging)
 								{
 									CameraHelp::CameraHelpCallback(CameraHelpReason_CollideWithGround, originDest, 0);
 								}
@@ -3578,7 +3577,7 @@ void CameraModeNew3::Update()
 					originDest.x = moved.x;
 					originDest.z = moved.z;
 					pushed = true;
-					if (Global_00c5e168)
+					if (Dragging)
 					{
 						CameraHelp::CameraHelpCallback(CameraHelpReason_CollideWithExcludedArea, originDest, 0);
 					}
@@ -3603,7 +3602,7 @@ void CameraModeNew3::Update()
 			matrix.TransformPoint(world, local);
 			if (GetAltitude(world) > world.y)
 			{
-				if (Global_00c5e168)
+				if (Dragging)
 				{
 					CameraHelp::CameraHelpCallback(CameraHelpReason_CollideWithGround, originDest, 0);
 				}
@@ -3676,7 +3675,7 @@ void CameraModeNew3::Update()
 			focusDest.Add(originDest);
 			local_4b = true;
 			CameraExclusion::DistanceFromInclusionEdge = 0.0f;
-			if (Global_00c5e168)
+			if (Dragging)
 			{
 				CameraHelp::CameraHelpCallback(CameraHelpReason_CollideWithEdgeOfAllowedArea, originDest, 0);
 			}
@@ -3732,7 +3731,7 @@ void CameraModeNew3::Update()
 		}
 		pushed = true;
 		local_4b = true;
-		if (Global_00c5e168)
+		if (Dragging)
 		{
 			CameraHelp::CameraHelpCallback(CameraHelpReason_CollideWithCeiling, originDest, 0);
 		}
@@ -3755,7 +3754,7 @@ void CameraModeNew3::Update()
 			originDest.x *= scale;
 			originDest.z *= scale;
 			local_4b = true;
-			if (Global_00c5e168)
+			if (Dragging)
 			{
 				CameraHelp::CameraHelpCallback(CameraHelpReason_CollideWithEdgeOfAllowedArea, originDest, 0);
 			}
@@ -3959,7 +3958,7 @@ void ResetCameraModeNew3()
 	Global_00c5b0cc = 0.0f;
 	Global_00c5b0d0 = 0.0f;
 	Global_00c5b0d4 = 0.0f;
-	Global_00c5e168 = false;
+	CameraModeNew3::Dragging = false;
 	Global_00c5b0b8 = 0;
 	Global_00c5b0bc = 0;
 	Global_00c5b0c0 = 0;

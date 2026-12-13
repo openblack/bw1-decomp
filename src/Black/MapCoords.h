@@ -127,7 +127,12 @@ struct MapCoords : public LH3DMapCoords
 	// BW1W120 006031d0 BW1M119 013c72a0
 	MapCoords(char* str);
 	// BW1W120 inlined BW1M119 inlined
-	MapCoords(float meters_x, float meters_z);
+	MapCoords(float meters_x, float meters_z)
+	{
+		SetX(meters_x);
+		SetZ(meters_z);
+		SetAltitude(0.0f);
+	}
 	// BW1W120 00602fc0 BW1M119 01057b30
 	MapCoords(unsigned short cell_x, unsigned short cell_z);
 	// BW1W120 00602ff0 BW1M119 01005230
