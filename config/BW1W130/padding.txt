@@ -3514,6 +3514,7 @@
 0x006D54C3 copy_run 0x006D54AB  # PSysShield
 0x006D5508 copy_run 0x006D54C3  # PSysShield
 0x006D5528 copy_run 0x006D5508  # PSysShield
+0x006E2EDA padding_bytes b8e9e6feffff  # Rand
 0x006EB853 jmp_run 0x006EB7E4  # Rock
 0x006EB8E6 copy_run 0x006EB853  # Rock
 0x006EB915 jmp_run 0x006EB8E6  # Rock
