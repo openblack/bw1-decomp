@@ -1873,20 +1873,21 @@ Black/MagicForestInfo.cpp:
 	.text       start:0x005FAD40 end:0x005FAF00
 	.rdata      start:0x0092BFB8 end:0x0092BFBC
 	.CRT$XCU    start:0x009C6E8C end:0x009C6E98 align:4
-	.data       start:0x00BF3E34 end:0x00BF3E80
-	.bss        start:0x00D37D00 end:0x00D37D10
+	.data       start:0x00BF3E34 end:0x00BF3E58
+	.bss        start:0x00D37D00 end:0x00D37D08
 
 Black/MagicHand.cpp:
 	.text       start:0x005FAF00 end:0x005FB3B0
 	.rdata      start:0x0092BFBC end:0x0092C0BC
 	.rdata$r    start:0x009B1AE0 end:0x009B1B2C
 	.CRT$XCU    start:0x009C6E98 end:0x009C6E9C align:4
+	.data       start:0x00BF3E58 end:0x00BF3E80
 
 Black/MagicInfo.cpp:
 	.text       start:0x005FB3B0 end:0x005FB8B0
 	.CRT$XCU    start:0x009C6E9C end:0x009C6EA0 align:4
 	.data       start:0x00BF3E80 end:0x00BF3EC0
-	.bss        start:0x00D37D10 end:0x00D37DC0
+	.bss        start:0x00D37D10 end:0x00D37DC0 align:16
 
 Black/MagicLivingInfo.cpp:
 	.text       start:0x005FB8B0 end:0x005FB9E0

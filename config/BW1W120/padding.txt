@@ -641,6 +641,8 @@
 0x005FA35A call_indirect 0x008A999C  # logo: __imp__Disconnect_Dialup...
 0x00600ECB call_rel32 0x004017F9  # MagicWood
 0x00600EDB call_rel32 0x004017F9  # MagicWood
+0x005FAD5B call_rel32 0x004017F9  # MagicForestInfo
+0x005FB9FB call_rel32 0x004017F9  # MagicObjectInfo
 0x00601F3B call_rel32 0x004017F9  # MapCoords
 0x0060245B call_rel32 0x004017F9  # MapCoords
 0x00602C6B call_rel32 0x004017F9  # MapCoords
