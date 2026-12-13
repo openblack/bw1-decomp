@@ -7,6 +7,8 @@
 #include "BaseInfo.h"         /* For struct GBaseInfo */
 #include "GameThingWithPos.h" /* For enum TOWN_ATTITUDE_TO_CREATURE */
 
+#define TOWN_ATTITUDE_SEARCH_RADIUS 10.0f
+
 class Creature;
 
 class TownCreatureInfo : public GBaseInfo
