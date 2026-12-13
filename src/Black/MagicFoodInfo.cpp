@@ -11,6 +11,7 @@ static const float WaterSplashScale = 2.0f;
 static const float PoweredWaterSplashScale = 4.0f;
 static const float WaterConeRadius = 6.0f;
 static const float PoweredWaterConeRadius = 12.0f;
+static const float WaterRippleInterval = 0.1f;
 
 bool32_t GMagicResourceInfo::CanCast(Object* object, GameThing* caster) const
 {
@@ -51,4 +52,9 @@ float GMagicWaterInfo::GetConeRadius() const
 	default:
 		return 1.0f;
 	}
+}
+
+float GMagicWaterInfo::GetRippleEvery() const
+{
+	return WaterRippleInterval;
 }
