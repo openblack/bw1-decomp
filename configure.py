@@ -1291,7 +1291,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/MagicTeleport.cpp"),
             GameCodeObject(NonMatching, "Black/MagicTree.cpp"),
             GameCodeObject(NonMatching, "Black/MagicVortex.cpp"),
-            GameCodeObject(NonMatching, "Black/MagicWood.cpp"),
+            GameCodeObject(Matching, "Black/MagicWood.cpp"),
             GameCodeObject(NonMatching, "Black/Map.cpp"),
             GameCodeObject(Matching, "Black/MapCoords.cpp"),
             GameCodeObject(NonMatching, "Black/Meeting.cpp"),

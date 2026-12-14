@@ -1867,7 +1867,7 @@ Black/MagicTree.cpp:
 	.bss        start:0x00D2701C end:0x00D27030
 
 Black/MagicVortex.cpp:
-	.text       start:0x005F7D70 end:0x005FB840
+	.text       start:0x005F7D70 end:0x005FB7E0
 	.rdata      start:0x0091D26C end:0x0091F768
 	.rdata$r    start:0x009A1B10 end:0x009A1D2C
 	.CRT$XCU    start:0x009B6A68 end:0x009B6A84 align:4
@@ -1875,7 +1875,7 @@ Black/MagicVortex.cpp:
 	.bss        start:0x00D27030 end:0x00D27128
 
 Black/MagicWood.cpp:
-	.text       start:0x005FB840 end:0x005FBA40
+	.text       start:0x005FB7E0 end:0x005FBA40
 	.rdata      start:0x0091F768 end:0x0091FFE0
 	.rdata$r    start:0x009A1D30 end:0x009A1D9C
 
