@@ -28,6 +28,21 @@ public:
 
 	// Non-virtual methods
 
+	// BW1W120 005d5df0 BW1M119 0107b200
+	void Validate();
+	// BW1W120 005d5e40 BW1M119 010a07f0
+	void SetObject(Object* obj, float distance);
+	void SetPos(const MapCoords& coords, float distance)
+	{
+		pos = coords;
+		PosDistance = distance;
+	}
+	// BW1W120 inlined BW1M119 01360480
+	void ClearPos()
+	{
+		pos.Clear();
+		PosDistance = FLT_MAX;
+	}
 	// BW1W120 inlined BW1M119 0100f810
 	MapCoords& GetPos() { return pos; }
 	// BW1W120 inlined BW1M119 010b9c30

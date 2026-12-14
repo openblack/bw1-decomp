@@ -10,6 +10,7 @@ class GInterfaceFlags : public Base
 {
 public:
 	union {
+		uint8_t  LockFlags;
 		uint32_t Flags;
 		struct
 		{
@@ -45,6 +46,8 @@ public:
 
 	// Non-virtual methods
 
+	// BW1W120 inlined BW1M119 0107de10
+	bool32_t IsLocked() const { return LockFlags; }
 	// BW1W120 inlined BW1M119 01000000
 	void ClearDoubleClicked() { DoubleClicked = 0; }
 	// BW1W120 inlined BW1M119 010141a0
