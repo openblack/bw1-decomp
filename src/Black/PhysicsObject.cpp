@@ -534,8 +534,7 @@ void PhysicsObject::GameTurnUpdate()
 			PhysicsObject* physics = &Objects[i];
 			PhysOb*        body = &physics->Physics;
 			float          oldVelocity = body->Velocity.y;
-			LHPoint        oldPos;
-			oldPos = physics->Physics.Matrix.GetPos();
+			LHPoint        oldPos = body->Matrix.GetPos();
 			if (!body)
 				return;
 			int motion = body->UpdateMotion();
@@ -586,19 +585,24 @@ void PhysicsObject::GameTurnUpdate()
 				float x, y, z;
 				body->Matrix.GetYXZ(&y, &x, &z);
 				object->SetXYZAngles(x, y, z);
+				float height, altitude;
 				if (object->IsVillager(NULL))
 				{
 					LHPoint& pos = physics->Physics.Matrix.GetPos();
 					GLandscape::ConvertLandscapePointToMapCoord(pos, object->Pos);
-					object->Pos.altitude = pos.y - LH3DIsland::GetAltitude(pos);
+					altitude = LH3DIsland::GetAltitude(pos);
+					height = pos.y;
 				}
 				else
 				{
 					LHMatrix matrix;
 					body->FillPositionMatrixGameFriendly(matrix);
-					GLandscape::ConvertLandscapePointToMapCoord(matrix.GetPos(), object->Pos);
-					object->Pos.altitude = matrix.GetPos().y - LH3DIsland::GetAltitude(matrix.GetPos());
+					LHPoint& pos = matrix.GetPos();
+					GLandscape::ConvertLandscapePointToMapCoord(pos, object->Pos);
+					altitude = LH3DIsland::GetAltitude(pos);
+					height = pos.y;
 				}
+				object->Pos.altitude = height - altitude;
 				int index = physics - Objects;
 				object = object->EndPhysics(physics, true);
 				physics = &Objects[index];
@@ -711,7 +715,9 @@ void PhysicsObject::GameTurnUpdate()
 	UpdatingPhysics = false;
 	for (i = 0; i < NumSoundEvents; i++)
 	{
-		if (--SoundEvents[i].Turns == 0)
+		PhysicsSoundEvent& event = SoundEvents[i];
+		event.Turns--;
+		if (event.Turns == 0)
 		{
 			for (int j = i; j < NumSoundEvents - 1; j++)
 				SoundEvents[j] = SoundEvents[j + 1];
