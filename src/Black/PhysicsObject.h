@@ -11,7 +11,9 @@
 
 #include "Base.h" /* For struct Base */
 
-// Forward Declares
+#define PHYSICS_OBJECT_ALLOCATION_STEP 16
+#define PHYSICS_PREDICTION_FRAMES      16
+#define PHYSICS_STEPS_PER_TURN         20
 
 class GInterfaceStatus;
 class GPlayer;
@@ -41,7 +43,8 @@ public:
 	static void DeleteAll();
 	// BW1W120 00644fc0 BW1M119 0103b7a0
 	static void GameTurnUpdate();
-	static void DrawAll(); // 00646de0
+	// BW1W120 00646de0 BW1M119 01015f30
+	static void DrawAll();
 	// BW1W120 00646950 BW1M119 0111bc70
 	static PhysicsObject* SearchForPhysicsObject(Object* object);
 	// BW1W120 00646980 BW1M119 0111bb70
@@ -94,7 +97,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 00644d70 BW1M119 0111d940
+	// BW1W120 00644390 BW1M119 0111d940
 	virtual ~PhysicsObject();
 
 	// Constructors
@@ -106,6 +109,12 @@ public:
 
 	// BW1W120 00647460 BW1M119 0111b100
 	GPlayer* GetPlayer();
+#ifndef VERSION_BW1W100
+	// BW1W120 006469d0
+	static PhysicsObject* GetLastObject();
+	// BW1W120 00647470
+	GPlayer* GetPlayerWhoHitMe();
+#endif
 };
 
 #endif /* BW1_DECOMP_PHYSICS_OBJECT_INCLUDED_H */
