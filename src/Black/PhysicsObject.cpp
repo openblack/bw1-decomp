@@ -186,10 +186,10 @@ void PhysicsObject::RaiseUntilNotIntersecting(PhysicsObject** physics_object)
 		corners[0].z -= radius;
 		corners[1].x += radius;
 		corners[1].z += radius;
-		int minX, maxX, minZ, maxZ;
+		int       minX, maxX, minZ, maxZ;
+		MapCoords coords;
 		for (int i = 0; i < (int)ARRAY_SIZE(corners); i++)
 		{
-			MapCoords coords;
 			GLandscape::ConvertLandscapePointToMapCoord(corners[i], coords);
 			if (!coords.InBounds())
 				coords.MakeInBounds();
@@ -251,9 +251,8 @@ void PhysicsObject::RaiseUntilNotIntersecting(PhysicsObject** physics_object)
 				height = max(height, compression);
 				if (height > PHYS_OB_MIN_DISTANCE)
 				{
-					LH3DObject* mesh = physics->Physics.obj;
-					physics->Physics.Matrix.GetPos().y += height;
-					physics->Physics.FillPositionMatrixGameFriendly(mesh->matrix);
+					physics->Physics.Matrix.m[10] += height;
+					physics->Physics.FillPositionMatrixGameFriendly(physics->Physics.obj->matrix);
 					physics->Physics.SetUpPos();
 					raised = true;
 					k = NumObjects;
