@@ -3,6 +3,8 @@
 
 #include "ZeroPointConstants.h"
 
+#include <string>
+
 #include "Persistent.h"
 
 #include <sstream> /* For std::stringstream */

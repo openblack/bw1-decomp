@@ -326,6 +326,7 @@ struct HelpSystemInterfaceMessageSet
 // Forward Declares
 
 struct Bubble;
+struct GatheringText;
 class GameThing;
 class GameThingWithPos;
 class GameOSFile;
@@ -642,6 +643,11 @@ public:
 	void DrawBubble();
 	// BW1W120 005c8490 BW1M119 0135a9b0
 	void InitBubble();
+	// BW1W120 005c8530 BW1M119 0135a870
+	bool32_t BubbleCallBack(int index, LH3DColor* colour, wchar_t** text, float* scale, GatheringText** font);
+	// BW1W120 005c8620 BW1M119 0135a7d0
+	static int __stdcall BubbleCallBackStub(int index, unsigned long user, LH3DColor* colour, wchar_t** text,
+	                                        float* scale, GatheringText** font);
 	// BW1W120 005c86b0 BW1M119 0108b4f0
 	void ProcessConditions();
 	// BW1W120 005c8720 BW1M119 0135aca0

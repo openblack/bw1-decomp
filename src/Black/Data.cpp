@@ -69,7 +69,7 @@ float GData::FloatRand(float scale, const char* src_file, uint32_t src_line)
 void GData::Reset()
 {
 	RandSeed = 0;
-	InitialRandSeed = 0;
+	LocalRandSeed = 0;
 	GameTurn = 0;
 	RealGameTurn = 0;
 #if defined(VERSION_BW1W130)
