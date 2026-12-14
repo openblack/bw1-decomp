@@ -2265,6 +2265,9 @@
 0x005CB944 copy_run 0x005CB894  # HelpSystem
 0x005CB99B jmp_run 0x005CB944  # HelpSystemBanter
 0x005CBA79 jmp_run 0x005CB99B  # HelpSystemBanter
+0x005CBACB padding_bytes 0000c20400  # HelpSystemBubble
+0x005CBBA6 padding_bytes 056473d900ffffffffc3  # HelpSystemBubble
+0x005CBD03 padding_bytes 00c74620000000005f5ec20c00  # HelpSystemBubble
 0x005CBE83 copy_run 0x005CBD03  # HelpSystemConditions
 0x005CBEF8 jmp_run 0x005CBE83  # HelpSystemConditions
 0x005CC14B copy_run 0x005CBEF8  # HelpSystemInfo
