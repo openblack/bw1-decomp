@@ -509,10 +509,12 @@ void PhysicsObject::GameTurnUpdate()
 	UpdatingPhysics = true;
 	for (int step = 0; step < PHYSICS_STEPS_PER_TURN; step++)
 	{
+		PhysicsObject* physics;
+		PhysOb*        body;
 		for (int indexInStep = 0; indexInStep < NumObjects; indexInStep++)
 		{
-			PhysicsObject* physics = &Objects[indexInStep];
-			PhysOb*        body = &physics->Physics;
+			physics = &Objects[indexInStep];
+			body = &physics->Physics;
 			body->ZeroForces();
 #ifdef VERSION_BW1WCI
 			if (body->CheckVGround())
@@ -526,8 +528,8 @@ void PhysicsObject::GameTurnUpdate()
 		}
 		for (indexInStep = 0; indexInStep < NumObjects; indexInStep++)
 		{
-			PhysicsObject* physics = &Objects[indexInStep];
-			PhysOb*        body = &physics->Physics;
+			physics = &Objects[indexInStep];
+			body = &physics->Physics;
 			if (!physics->object->ChecksVerticesVObjects() || physics->SkipVertexChecks)
 				continue;
 			for (int j = 0; j < NumObjects; j++)
@@ -548,17 +550,17 @@ void PhysicsObject::GameTurnUpdate()
 					body->CheckVFaces(other);
 			}
 		}
-		PhysicsObject* current = Objects;
-		for (indexInStep = 0; indexInStep < NumObjects; current++, indexInStep++)
-			current->Physics.UpdateForces();
+		physics = Objects;
+		for (indexInStep = 0; indexInStep < NumObjects; physics++, indexInStep++)
+			physics->Physics.UpdateForces();
 		LHPoint camera;
 		GGame::g_game->GetCamera()->GetPosition(camera);
-		for (indexInStep = 0; indexInStep < NumObjects; indexInStep++)
+		for (int motionIndex = 0; motionIndex < NumObjects; motionIndex++)
 		{
-			PhysicsObject* physics = &Objects[indexInStep];
-			PhysOb*        body = &physics->Physics;
-			float          oldVelocity = body->Velocity.y;
-			LHPoint        oldPos = body->Matrix.GetPos();
+			physics = &Objects[motionIndex];
+			body = &physics->Physics;
+			float   oldVelocity = body->Velocity.y;
+			LHPoint oldPos = body->Matrix.GetPos();
 			if (!body)
 				return;
 			int motion = body->UpdateMotion();
@@ -679,10 +681,11 @@ void PhysicsObject::GameTurnUpdate()
 		}
 		if (physics->Physics.Frozen)
 		{
-			GLandscape::ConvertMapCoordToLandscapePoint(physics->object->Pos, physics->Physics.Matrix.GetPos());
+			PhysOb& body = physics->Physics;
+			GLandscape::ConvertMapCoordToLandscapePoint(physics->object->Pos, body.Matrix.GetPos());
 			LHPoint centre;
-			TransformVector(physics->Physics.Matrix, centre, physics->Physics.CentreOfMass);
-			physics->Physics.Matrix.GetPos() += centre * physics->Physics.Scale;
+			TransformVector(body.Matrix, centre, body.CentreOfMass);
+			body.Matrix.GetPos() += centre * body.Scale;
 		}
 		float force = physics->ImpactForce.GetNormeSq();
 		if (force > PHYSICS_MIN_IMPACT_SQ)
