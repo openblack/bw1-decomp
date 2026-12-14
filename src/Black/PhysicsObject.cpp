@@ -681,7 +681,7 @@ void PhysicsObject::GameTurnUpdate()
 		float force = physics->ImpactForce.GetNormeSq();
 		if (force > PHYSICS_MIN_IMPACT_SQ)
 		{
-			float damage = (float)sqrt(force) / PHYSICS_STEPS_PER_TURN;
+			float damage = (float)sqrt(force) * (1.0f / PHYSICS_STEPS_PER_TURN);
 			physics->ImpactDamage = damage;
 			PhysOb* collider = physics->Physics.LastCollider;
 			if (collider)
