@@ -21,6 +21,7 @@ class Object;
 
 enum PHYSICS_OBJECT_FLAG
 {
+	PHYSICS_OBJECT_FLAG_ACTIVE = 0x1,
 	PHYSICS_OBJECT_FLAG_PUSHED = 0x2,
 	PHYSICS_OBJECT_FLAG_FROM_HAND = 0x4,
 	PHYSICS_OBJECT_FLAG_LANDED = 0x8,
@@ -77,6 +78,16 @@ public:
 	// BW1W120 00644f10 BW1M119 0111cc90
 	GInterfaceStatus* GetInterfaceStatusWhoHitMe();
 
+	// BW1W120 00d47814
+	static PhysicsObject* Objects;
+	// BW1W120 00d47818
+	static int NumObjects;
+	// BW1W120 00d4781c
+	static int MaxObjects;
+	// BW1W120 00d47820
+	static int NumSoundEvents;
+	// BW1W120 00d4782c
+	static bool32_t UpdatingPhysics;
 	// BW1W120 00d47088 BW1M119 01a202b4
 	static PhysOb PredictionPhysOb;
 	// BW1W120 00d47824 BW1M119 01a20430
@@ -93,7 +104,20 @@ public:
 	PhysOb              Physics;
 	PHYSICS_OBJECT_TYPE Type;
 	LHMatrix            Matrix;
-	uint32_t            Flags;
+	union {
+		uint32_t Flags;
+		struct
+		{
+			uint32_t Active : 1;
+			uint32_t Pushed : 1;
+			uint32_t FromHand : 1;
+			uint32_t Landed : 1;
+			uint32_t SkipVertexChecks : 1;
+			uint32_t WasPaper : 1;
+			uint32_t WasDisappearing : 1;
+			uint32_t AlwaysRemainsInSystem : 1;
+		};
+	};
 
 	// Override methods
 
