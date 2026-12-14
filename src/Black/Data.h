@@ -16,7 +16,7 @@ class GData : public Base
 {
 public:
 	unsigned long RandSeed;
-	uint32_t      InitialRandSeed;
+	unsigned long LocalRandSeed;
 	uint32_t      GameTurn;
 	uint32_t      RealGameTurn;
 #if defined(VERSION_BW1W130)
@@ -43,6 +43,7 @@ public:
 	void Reset();
 	// BW1W120 inlined BW1M119 010564c0
 	uint32_t GetGameTurn() const { return GameTurn; }
+	// Inliner IL size: 45
 	// BW1W120 inlined BW1M119 010083b0
 	uint32_t LocalRand(long max);
 	// BW1W120 0050f960 BW1M119 012b4010

@@ -1262,6 +1262,90 @@ add_relocations:
     type: x86_abs32
     target: '??5?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV01@AAK@Z'
     addend: 0x1A2
+# PuzzleGame::ProcessTheSius: dtk leaves the cases of its byte-indexed switch unanalysed and their operands unrelocated.
+  - source: 0x006D905D
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006D9063
+    type: x86_abs32
+    target: '__real@4@40088000000000000000'
+  - source: 0x006D906D
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006D9073
+    type: x86_abs32
+    target: '__real@4@40098000000000000000'
+  - source: 0x006D907D
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006D9083
+    type: x86_abs32
+    target: '__real@4@4009c000000000000000'
+  - source: 0x006D908D
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006D9093
+    type: x86_abs32
+    target: '__real@4@40078000000000000000'
+  - source: 0x006D909D
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006D90A3
+    type: x86_abs32
+    target: '__real@4@4008c000000000000000'
+  - source: 0x006D90AD
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006D90B3
+    type: x86_abs32
+    target: '__real@4@4009a000000000000000'
+  - source: 0x006D90BD
+    type: x86_abs32
+    target: '_?baseAngle@?DG@??ProcessTheSius@PuzzleGame@@QAEXXZ@4MA'
+  - source: 0x006D90C3
+    type: x86_abs32
+    target: '__real@4@4009e000000000000000'
+# PuzzleGame::ProcessTheSius: its second jump table (dtk misses it).
+  - source: 0x006D9248
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x54f
+  - source: 0x006D924C
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x5c7
+  - source: 0x006D9250
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x559
+  - source: 0x006D9254
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x589
+  - source: 0x006D9258
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x569
+  - source: 0x006D925C
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x599
+  - source: 0x006D9260
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x579
+  - source: 0x006D9264
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x5b9
+  - source: 0x006D9268
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x5a9
+  - source: 0x006D926C
+    type: x86_abs32
+    target: '?ProcessTheSius@PuzzleGame@@QAEXXZ'
+    addend: 0x5c7
 # ValidateLandAvoid's row loop ends at the end of LandAvoid, not at LandAvoidValid.
   - source: 0x006E7EED
     type: x86_abs32
@@ -1408,6 +1492,11 @@ add_relocations:
   - source: 0x0074C5D9
     type: x86_abs32
     target: '?Infos@GTreeInfo@@2PAV1@A'
+# build_inv_sqrt_table stops one past the table, at the address of the initialization flag.
+  - source: 0x0074F606
+    type: x86_abs32
+    target: '_InverseSqrtTable'
+    addend: 0x1000
 # WinCondition.cpp's std::getline: the catch funclet's continuation address and the catch handler entry in its
 # .xdata$x handler table point inside the function (dtk leaves both unrelocated).
   - source: 0x00778CC9

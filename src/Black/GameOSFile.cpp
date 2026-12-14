@@ -1788,7 +1788,7 @@ void GameOSFile::WriteSafe(GData& value)
 	{
 		return;
 	}
-	WriteIt(value.InitialRandSeed);
+	WriteIt(value.LocalRandSeed);
 	if (!WriteEnabled)
 	{
 		return;
@@ -1824,7 +1824,7 @@ void GameOSFile::WriteSafe(GData& value)
 void GameOSFile::ReadSafe(GData& value)
 {
 	ReadIt(value.RandSeed);
-	ReadIt(value.InitialRandSeed);
+	ReadIt(value.LocalRandSeed);
 	ReadIt(value.GameTurn);
 	ReadIt(value.RealGameTurn);
 	ReadIt(value.NumCreatedObjects);

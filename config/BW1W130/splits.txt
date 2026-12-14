@@ -2440,7 +2440,7 @@ Black/PSysEditor.cpp:
 Black/PSysEvents.cpp:
 	.text       start:0x00681F80 end:0x00682770
 	.CRT$XCU    start:0x00A47380 end:0x00A4738C align:4
-	.bss        start:0x00DCF4A0 end:0x00DCF4B8
+	.bss        start:0x00DCF4A0 end:0x00DCF4B4 align:8
 
 Black/PSysExplosion.cpp:
 	.text       start:0x00682770 end:0x00687100
@@ -2448,7 +2448,7 @@ Black/PSysExplosion.cpp:
 	.rdata$r    start:0x00A33C98 end:0x00A33D44
 	.CRT$XCU    start:0x00A4738C end:0x00A473AC align:4
 	.data       start:0x00C82F30 end:0x00C82FA8
-	.bss        start:0x00DCF4B8 end:0x00DCF548
+	.bss        start:0x00DCF4B8 end:0x00DCF548 align:8
 
 Black/PSysFireball.cpp:
 	.text       start:0x00687100 end:0x00687CE0
@@ -2578,7 +2578,7 @@ Black/PSysTornado.cpp:
 	.rdata$r    start:0x00A386C8 end:0x00A388D4
 	.CRT$XCU    start:0x00A47560 end:0x00A47574 align:4
 	.data       start:0x00C8A404 end:0x00C8A4AC
-	.bss        start:0x00DD0054 end:0x00DD0098
+	.bss        start:0x00DD0054 end:0x00DD0078
 
 Black/puzzlegame.cpp:
 	.text       start:0x006DAA40 end:0x006E2E00
@@ -2586,12 +2586,16 @@ Black/puzzlegame.cpp:
 	.rdata$r    start:0x00A388D8 end:0x00A38DD4
 	.CRT$XCU    start:0x00A47574 end:0x00A47588 align:4
 	.data       start:0x00C8A4B0 end:0x00C8A6F9
-	.bss        start:0x00DD0098 end:0x00DD00C8
+	.bss        start:0x00DD0078 end:0x00DD00C8
+
+Black/Rand.cpp:
+	.text       start:0x006E2E00 end:0x006E2F10
+	.CRT$XCU    start:0x00A47588 end:0x00A4758C align:4
 
 Black/RandomBuildingPlacement.cpp:
-	.text       start:0x006E2E00 end:0x006E4940
+	.text       start:0x006E2F10 end:0x006E4940
 	.rdata      start:0x0096F548 end:0x0096F558
-	.CRT$XCU    start:0x00A47588 end:0x00A4759C align:4
+	.CRT$XCU    start:0x00A4758C end:0x00A4759C align:4
 	.data       start:0x00C8A6FC end:0x00C8A834
 	.bss        start:0x00DD00C8 end:0x00DD0758
 
