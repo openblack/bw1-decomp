@@ -2115,24 +2115,24 @@ Black/PCMain.cpp:
 
 Black/PFootball.cpp:
 	.text       start:0x005F2DF0 end:0x005F2F90
-	.rdata      start:0x0086ECD0 end:0x0086ED5C
+	.rdata      start:0x0086ECD0 end:0x0086ED58
 	.rdata$r    start:0x008E6800 end:0x008E68A4
 	.CRT$XCU    start:0x008F6BF8 end:0x008F6C04 align:4
 	.data       start:0x00B225B0 end:0x00B225F5
 	.bss        start:0x00C67888 end:0x00C67B28
 
 Black/PhysicsObject.cpp:
-	.text       start:0x005F2F90 end:0x005F61C0
-	.rdata      start:0x0086ED60 end:0x0086ED84
+	.text       start:0x005F2F90 end:0x005F6190
+	.rdata      start:0x0086ED58 end:0x0086ED84
 	.rdata$r    start:0x008E68A8 end:0x008E68F4
-	.CRT$XCU    start:0x008F6C04 end:0x008F6C14 align:4
+	.CRT$XCU    start:0x008F6C04 end:0x008F6C10 align:4
 	.data       start:0x00B225F8 end:0x00B22743
 	.bss        start:0x00C67B28 end:0x00C685D8
 
 Black/PlaceSupport.cpp:
-	.text       start:0x005F61C0 end:0x005F68E0
+	.text       start:0x005F6190 end:0x005F68E0
 	.rdata      start:0x0086ED84 end:0x0086ED94
-	.CRT$XCU    start:0x008F6C14 end:0x008F6C24 align:4
+	.CRT$XCU    start:0x008F6C10 end:0x008F6C24 align:4
 	.data       start:0x00B22744 end:0x00B228AC
 	.bss        start:0x00C685D8 end:0x00C68720
 
