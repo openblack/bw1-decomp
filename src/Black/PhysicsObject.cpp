@@ -370,6 +370,12 @@ static inline void AddImpactCircle(float growth, float speed, const LHPoint& pos
 	}
 }
 
+static inline void PlayFlybySound()
+{
+	GGlobal::Global.audio->PlaySoundEffect(NULL, LH_SAMPLE_G_ROCKPAST_01 + GetTickCount() % PHYSICS_FLYBY_SAMPLES,
+	                                       LH_SAMPLE_PLAY_TYPE_ONCE, 0, false, false, AUDIO_SFX_BANK_TYPE_IN_GAME);
+}
+
 void PhysicsObject::GameTurnUpdate()
 {
 	for (int i = 0; i < NumObjects; i++)
@@ -503,9 +509,9 @@ void PhysicsObject::GameTurnUpdate()
 	UpdatingPhysics = true;
 	for (int step = 0; step < PHYSICS_STEPS_PER_TURN; step++)
 	{
-		for (i = 0; i < NumObjects; i++)
+		for (int indexInStep = 0; indexInStep < NumObjects; indexInStep++)
 		{
-			PhysicsObject* physics = &Objects[i];
+			PhysicsObject* physics = &Objects[indexInStep];
 			PhysOb*        body = &physics->Physics;
 			body->ZeroForces();
 #ifdef VERSION_BW1WCI
@@ -518,15 +524,15 @@ void PhysicsObject::GameTurnUpdate()
 			body->CheckVGround();
 #endif
 		}
-		for (i = 0; i < NumObjects; i++)
+		for (indexInStep = 0; indexInStep < NumObjects; indexInStep++)
 		{
-			PhysicsObject* physics = &Objects[i];
+			PhysicsObject* physics = &Objects[indexInStep];
 			PhysOb*        body = &physics->Physics;
 			if (!physics->object->ChecksVerticesVObjects() || physics->SkipVertexChecks)
 				continue;
 			for (int j = 0; j < NumObjects; j++)
 			{
-				if (i == j)
+				if (indexInStep == j)
 					continue;
 				PhysOb* other = &Objects[j].Physics;
 				if (body->Frozen && other->Frozen && !body->Settling && !other->Settling)
@@ -543,13 +549,13 @@ void PhysicsObject::GameTurnUpdate()
 			}
 		}
 		PhysicsObject* current = Objects;
-		for (i = 0; i < NumObjects; current++, i++)
+		for (indexInStep = 0; indexInStep < NumObjects; current++, indexInStep++)
 			current->Physics.UpdateForces();
 		LHPoint camera;
 		GGame::g_game->GetCamera()->GetPosition(camera);
-		for (i = 0; i < NumObjects; i++)
+		for (indexInStep = 0; indexInStep < NumObjects; indexInStep++)
 		{
-			PhysicsObject* physics = &Objects[i];
+			PhysicsObject* physics = &Objects[indexInStep];
 			PhysOb*        body = &physics->Physics;
 			float          oldVelocity = body->Velocity.y;
 			LHPoint        oldPos = body->Matrix.GetPos();
@@ -573,10 +579,10 @@ void PhysicsObject::GameTurnUpdate()
 			    oldPos.GetDistanceSq(camera) > PHYSICS_FLYBY_DISTANCE_SQ &&
 			    body->Velocity.GetNormeSq() > PHYSICS_FLYBY_SPEED_SQ)
 			{
-				physics->object->GetCollideSoundType();
-				GGlobal::Global.audio->PlaySoundEffect(
-					NULL, LH_SAMPLE_G_ROCKPAST_01 + GetTickCount() % PHYSICS_FLYBY_SAMPLES, LH_SAMPLE_PLAY_TYPE_ONCE, 0,
-					false, false, AUDIO_SFX_BANK_TYPE_IN_GAME);
+				if (physics->object->GetCollideSoundType() == SOUND_COLLISION_TYPE_MUCK)
+					PlayFlybySound();
+				else
+					PlayFlybySound();
 			}
 			switch (motion)
 			{
@@ -640,8 +646,8 @@ void PhysicsObject::GameTurnUpdate()
 				if (physics->object->CanBecomeAPhysicsObject() &&
 				    !(physics->object->Flags & GAME_THING_WITH_POS_FLAG_IMMOVABLE))
 				{
-					int     index = physics - Objects;
 					LHPoint zero(0.0f, 0.0f, 0.0f);
+					int     index = physics - Objects;
 					if (physics->object->InitialisePhysics(zero, zero, NULL, false, NULL).Started == true)
 					{
 						physics = &Objects[index];
