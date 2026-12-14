@@ -671,7 +671,13 @@ void PhysicsObject::GameTurnUpdate()
 				break;
 			}
 			if (physics->Physics.Touched)
-				physics->ImpactForce += physics->Physics.TotalForce;
+			{
+				LHPoint&       impact = physics->ImpactForce;
+				const LHPoint& force = physics->Physics.TotalForce;
+				impact.x += force.x;
+				impact.y += force.y;
+				impact.z += force.z;
+			}
 		}
 	}
 	if (PredictionActive)
@@ -692,11 +698,12 @@ void PhysicsObject::GameTurnUpdate()
 		}
 		if (physics->Physics.Frozen)
 		{
-			PhysOb& body = physics->Physics;
-			GLandscape::ConvertMapCoordToLandscapePoint(physics->object->Pos, body.Matrix.GetPos());
+			PhysOb&   body = physics->Physics;
+			LHMatrix& matrix = body.Matrix;
+			GLandscape::ConvertMapCoordToLandscapePoint(physics->object->Pos, matrix.GetPos());
 			LHPoint centre;
-			TransformVector(body.Matrix, centre, body.CentreOfMass);
-			body.Matrix.GetPos() += centre * body.Scale;
+			TransformVector(matrix, centre, body.CentreOfMass);
+			matrix.GetPos() += centre * body.Scale;
 		}
 		float force = physics->ImpactForce.GetNormeSq();
 		if (force > PHYSICS_MIN_IMPACT_SQ)
