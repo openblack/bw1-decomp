@@ -18,6 +18,9 @@
 class GPlayer;
 struct GatheringText;
 
+// Seconds a speech bubble stays after its last update.
+#define BUBBLE_DISPLAY_TIME 3.0f
+
 typedef bool32_t(__stdcall* BubbleTextCallback)(int index, unsigned long user, LH3DColor* colour, wchar_t** text,
                                                 float* scale, GatheringText** font);
 
