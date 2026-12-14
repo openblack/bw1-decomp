@@ -609,7 +609,8 @@ void PhysicsObject::GameTurnUpdate()
 				float x, y, z;
 				body->Matrix.GetYXZ(&y, &x, &z);
 				object->SetXYZAngles(x, y, z);
-				float height, altitude;
+				LHMatrix matrix;
+				float    height, altitude;
 				if (object->IsVillager(NULL))
 				{
 					LHPoint& pos = physics->Physics.Matrix.GetPos();
@@ -619,7 +620,6 @@ void PhysicsObject::GameTurnUpdate()
 				}
 				else
 				{
-					LHMatrix matrix;
 					body->FillPositionMatrixGameFriendly(matrix);
 					LHPoint& pos = matrix.GetPos();
 					GLandscape::ConvertLandscapePointToMapCoord(pos, object->Pos);
