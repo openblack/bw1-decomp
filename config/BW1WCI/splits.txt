@@ -1631,13 +1631,13 @@ Black/InterfaceAction.cpp:
 
 Black/InterfaceActionStates.cpp:
 	.text       start:0x005E9CE0 end:0x005EAC70
-	.rdata      start:0x00982128 end:0x00982140
+	.rdata      start:0x00982128 end:0x00982134
 	.CRT$XCU    start:0x00A36910 end:0x00A3692C align:4
 	.bss        start:0x00D964AC end:0x00D964D0
 
 Black/InterfaceCollide.cpp:
 	.text       start:0x005EAC70 end:0x005ED7E0
-	.rdata      start:0x00982140 end:0x0098215C
+	.rdata      start:0x00982134 end:0x0098215C
 	.CRT$XCU    start:0x00A3692C end:0x00A36940 align:4
 	.bss        start:0x00D964D0 end:0x00D96808
 

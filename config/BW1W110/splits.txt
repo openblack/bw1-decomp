@@ -1607,13 +1607,13 @@ Black/InterfaceAction.cpp:
 
 Black/InterfaceActionStates.cpp:
 	.text       start:0x005CFD10 end:0x005D0C90
-	.rdata      start:0x0091AB00 end:0x0091AB18
+	.rdata      start:0x0091AB00 end:0x0091AB0C
 	.CRT$XCU    start:0x009B68E0 end:0x009B68FC align:4
 	.bss        start:0x00D0704C end:0x00D07070
 
 Black/InterfaceCollide.cpp:
 	.text       start:0x005D0C90 end:0x005D3620
-	.rdata      start:0x0091AB18 end:0x0091AB34
+	.rdata      start:0x0091AB0C end:0x0091AB34
 	.CRT$XCU    start:0x009B68FC end:0x009B6910 align:4
 	.bss        start:0x00D07070 end:0x00D073A8
 

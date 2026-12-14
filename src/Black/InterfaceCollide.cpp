@@ -1,13 +1,137 @@
-#include "MapCellConstants.h"
-#include "CreatureAttitudeConstants.h"
-#include "GameTimeConstants.h"
 #include "InterfaceCollide.h"
 
-#include "ColourConstants.h" /* For White */
+const float LeashCollisionRadius = 2.0f;
+const float ParallelTolerance = 0.005f;
 
+#include "CreatureAttitudeConstants.h"
+#include "GameTimeConstants.h"
+#include "ColourConstants.h"
+
+#include <Lionhead/LH3DLib/development/Leash.h>
+#include <Lionhead/LH3DLib/development/LH3DMesh.h>
+#include <Lionhead/LH3DLib/development/LH3DPrimitive.h>
+#include <Lionhead/LH3DLib/development/LH3DTech.h>
+#include <Lionhead/LH3DLib/development/LHMatrixHelpers.h>
 #include "Game.h"
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>
+#if defined(VERSION_BW1W130)
+#include <P5/P5dll.h>
+#include <P5/P5Motion.h>
+#endif
+
+#include "Abode.h"
+#include "Bubble.h"
+#include "Camera.h"
+#include "Game3DObject.h"
 #include "Interface.h"
+#include "InterfaceStatus.h"
+#include "LeashStatus.h"
 #include "Object.h"
+#include "ObjectInfo.h"
+#include "Utils.h"
+#include "ViscousLiquid.h"
+
+// BW1W120 005d5e80 BW1M119 0136cb00
+bool32_t CheckMouseIntersection(Abode* abode);
+
+inline void GInterfaceCollide::SetPos(const MapCoords& coords, float distance)
+{
+	pos = coords;
+	PosDistance = distance;
+}
+
+inline void GInterfaceCollide::ClearPos()
+{
+	pos.Clear();
+	PosDistance = FLT_MAX;
+}
+
+inline void GInterfaceCollide::SetLeash(float distance)
+{
+	LeashHit = true;
+	LeashDistance = distance;
+}
+
+inline float GInterfaceCollide::GetPosDistance() const
+{
+	return PosDistance;
+}
+
+inline float GInterfaceCollide::GetObjectDistance() const
+{
+	return ObjectDistance;
+}
+
+bool32_t GInterface::SendObjectDrawCollision(Object* object, float distance, LH3DObject* lh3d_object)
+{
+	if (!flags.IsLocked() && object->IsInteractable() && !object->IsInMagicHand())
+	{
+		bool32_t hit = true;
+		if (distance != 0.0f)
+		{
+			if (Collide.GetObjectA() && Collide.GetObjectDistance() < distance)
+				hit = false;
+		}
+		else
+		{
+			if (!lh3d_object)
+				lh3d_object = object->Game3dObject;
+			if (Collide.GetObjectA())
+			{
+				LHPoint          centre;
+				float            radius;
+				LH3DBoundingBox* box = &lh3d_object->GetMesh()->GetBoundingBox();
+				if (box)
+				{
+					centre = box->centre;
+					lh3d_object->matrix.TransformPoint(centre);
+					radius = box->DiagonalLength * lh3d_object->scale;
+				}
+				else
+				{
+					centre = lh3d_object->matrix.GetPos();
+					radius = 1.0f;
+				}
+				if (Collide.GetObjectDistance() + radius < TransformZ(centre, LH3DTech::g_world_to_camera))
+					return false;
+			}
+			if (lh3d_object->IsHuman())
+			{
+				LH3DBoundingBox& box = lh3d_object->GetMesh()->GetBoundingBox();
+				LHPoint          centre = lh3d_object->matrix.GetPos();
+				centre.y += box.size.y * lh3d_object->scale;
+				distance = sqrt(LH3DTech::GetValueForZSorter(centre)) -
+				           (box.DiagonalLength * lh3d_object->scale + LH3DTech::GetNearClipping());
+			}
+			else
+			{
+				if (object->info->type == OBJECT_TYPE_FOREST_TREE)
+				{
+					if (object->IsObjectInMap())
+						object->GetWorldMatrix(&lh3d_object->matrix);
+					hit = lh3d_object->CheckPixelCollide();
+				}
+				else if (object->IsAbode())
+				{
+					Abode* abode = (Abode*)object;
+					if (abode->DestructionMesh)
+						hit = CheckMouseIntersection(abode);
+					else
+						hit = lh3d_object->CheckTriangleCollide();
+				}
+				else
+					hit = lh3d_object->CheckTriangleCollide();
+				distance = LH3DTech::GetNearClipping() / LH3DPrimitive::g_vertex_inside_triangle.rhw;
+			}
+		}
+		if (hit && distance < Collide.GetObjectDistance())
+		{
+			Collide.SetObject(object, distance);
+			return true;
+		}
+	}
+	return false;
+}
 
 bool32_t GInterface::SendScreenCursorCollision(LHCoord* coord)
 {
@@ -16,7 +140,7 @@ bool32_t GInterface::SendScreenCursorCollision(LHCoord* coord)
 	float distance;
 	if (GGame::g_game->landscape.GetMapCoordFromScreenCoord(coord, &pos, &distance))
 	{
-		distance += 2.3f;
+		distance += INTERFACE_LANDSCAPE_DEPTH_BIAS;
 		Collide.SetPos(pos, distance);
 		interface_collide.SetPos(pos, distance);
 		return true;
@@ -40,6 +164,94 @@ bool32_t GInterface::SendBubbleCollision(Bubble* bubble, float distance)
 	return true;
 }
 
+void GInterface::UpdateInterfaceCollide()
+{
+	LHCoord* cursor = &LocalScreenCursorXY;
+#if defined(VERSION_BW1W130)
+	LHCoord glove;
+	if (LHSys::TheSystem.GloveActive)
+	{
+		glove.Set(nXPos, nYPos);
+		cursor = &glove;
+	}
+#endif
+	bool32_t hasLeash = status->LeashStatus->GetObjectAttachedTo() != NULL;
+	if (!flags.IsLocked())
+	{
+		bool32_t clearObject = true;
+		if (Collide.GetObjectDistance() <= Collide.GetBubbleDistance())
+		{
+			if (Collide.GetObjectDistance() >= Collide.GetPosDistance())
+			{
+				Game3DObject* model = Collide.object ? Collide.object->Game3dObject : NULL;
+				if (model && model->GetMesh())
+				{
+					LHPoint point;
+					GLandscape::ConvertMapCoordToLandscapePoint(Collide.pos, point);
+					const LH3DBoundingBox& box = model->GetMesh()->GetBoundingBox();
+					float                  dz = point.z - model->matrix.GetPos().z;
+					float                  dx = point.x - model->matrix.GetPos().x;
+					if (dx * dx + dz * dz < box.size.x * box.size.x + box.size.z * box.size.z)
+					{
+						Collide.ClearBubble();
+						clearObject = false;
+					}
+				}
+			}
+			else
+			{
+				Collide.ClearBubble();
+				clearObject = false;
+			}
+		}
+		if (clearObject)
+			Collide.ClearObject();
+
+		float distance;
+		if (!Collide.object)
+		{
+			if (Collide.GetBubbleDistance() > Collide.GetPosDistance())
+			{
+				Collide.ClearBubble();
+				if (hasLeash &&
+				    LocalLeash->CheckCollide(cursor->X(), cursor->Y(), LeashCollisionRadius, NULL, &distance) &&
+				    distance < Collide.GetPosDistance())
+					Collide.SetLeash(distance);
+			}
+			else if (hasLeash &&
+			         LocalLeash->CheckCollide(cursor->X(), cursor->Y(), LeashCollisionRadius, NULL, &distance) &&
+			         distance < Collide.GetBubbleDistance())
+			{
+				Collide.ClearBubble();
+				Collide.SetLeash(distance);
+			}
+		}
+		else
+		{
+			if (hasLeash && LocalLeash->CheckCollide(cursor->X(), cursor->Y(), LeashCollisionRadius, NULL, &distance) &&
+			    distance < Collide.GetObjectDistance() && Collide.object && !Collide.object->IsCreature())
+			{
+				Collide.ClearObject();
+				Collide.SetLeash(distance);
+			}
+		}
+	}
+	if (Collide.object)
+		Collide.SetPos(Collide.object->Pos, Collide.GetObjectDistance());
+	else if (Collide.bubble)
+	{
+		LHPoint point = Collide.bubble->Pos;
+		Collide.SetPos(MapCoords(point), Collide.GetBubbleDistance());
+	}
+	if (Collide.GetObjectA() == LastCollideObject)
+		ObjectHoverTime += LH3DTech::GetGameTimeInc() * INTERFACE_SECONDS_PER_MILLISECOND;
+	else
+	{
+		ObjectHoverTime = 0.0f;
+		LastCollideObject = Collide.GetObjectA();
+	}
+}
+
 void GInterfaceCollide::Validate()
 {
 	Object* obj = GetObjectA();
@@ -56,4 +268,52 @@ void GInterfaceCollide::SetObject(Object* obj, float distance)
 	}
 	else
 		ClearObject();
+}
+
+bool32_t CheckMouseIntersection(Abode* abode)
+{
+	FragMesh* mesh = abode->DestructionMesh;
+	LHPoint   origin;
+	GGame::g_game->GetCamera()->GetPosition(origin);
+	LHCoord mouse = LHSys::GetMouse().Pos();
+	LHPoint direction;
+	GUtils::SetUnitDirectionVectorFromScreenPoint(mouse, &direction);
+	bool32_t found = false;
+	float    nearest = 0.0f;
+	for (int i = 0; i < mesh->count; ++i)
+	{
+		FragPrimitive* primitive = abode->DestructionMesh->primitives[i];
+		FragTriangle*  triangle = primitive->triangle;
+		for (int j = 0; j < primitive->TriangleCount; ++j, ++triangle)
+		{
+			LHPoint a = triangle->vertices[0].Pos;
+			LHPoint b = triangle->vertices[1].Pos;
+			LHPoint c = triangle->vertices[2].Pos;
+			LHPoint ab = b - a;
+			LHPoint ac = c - a;
+			LHPoint normal = ab ^ ac;
+			normal.Normalise();
+			float dot = direction * normal;
+			if ((float)fabs(dot) > ParallelTolerance)
+			{
+				float   depth = (normal * a - origin * normal) / dot;
+				LHPoint hit = origin + direction * depth;
+				LHPoint edge = (b - a) ^ (hit - a);
+				int     sides = edge * normal > 0.0f;
+				sides += ((c - b) ^ (hit - b)) * normal > 0.0f;
+				sides += ((a - c) ^ (hit - c)) * normal > 0.0f;
+				if ((sides == 0 || sides == 3) && (!found || depth < nearest))
+				{
+					nearest = depth;
+					found = true;
+				}
+			}
+		}
+	}
+	if (found)
+	{
+		LH3DPrimitive::g_vertex_inside_triangle.rhw = LH3DTech::GetNearClipping() / nearest;
+		return true;
+	}
+	return false;
 }

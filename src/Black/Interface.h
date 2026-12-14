@@ -43,7 +43,7 @@ class LookingForArray;
 class Object;
 class WorshipSpellIcon;
 struct GestureSystemPacketData;
-struct Leash;
+class Leash;
 struct LiquidParticleGroup;
 class SpellSeed;
 
@@ -77,7 +77,7 @@ public:
 	uint32_t               IsAnyPlayback;      /* 0x160 */
 	uint8_t                field_0x164[0x30];
 	uint32_t               field_0x194;
-	Leash*                 Leash0x198;
+	Leash*                 LocalLeash;
 	Leash*                 Leash0x19c;
 	Leash*                 Leash0x1a0;
 	uint32_t               field_0x1a4;
@@ -110,8 +110,8 @@ public:
 	LHFastPointer<CHand>    hand; /* 0x3a0 */
 	InterfaceHandState      HandState;
 	GInterfaceCollide       interface_collide; /* 0x3b0 */
-	uint32_t                field_0x3e0;
-	uint32_t                field_0x3e4;
+	float                   ObjectHoverTime;
+	Object*                 LastCollideObject;
 	GInterfaceCollide       Collide;        /* 0x3e8 */
 	LHCoord                 ScreenCursorXY; /* 0x418 */
 	LHCoord                 ScreenCursorChangeXY;
@@ -197,7 +197,7 @@ public:
 	// BW1W120 005d0460 BW1M119 01360640
 	bool32_t IsLastRClickedPosNear(const MapCoords& pos, float distance) const;
 	// BW1W120 005d56c0 BW1M119 0107d9c0
-	void SendObjectDrawCollision(Object* object, float distance, LH3DObject* lh3d_object);
+	bool32_t SendObjectDrawCollision(Object* object, float distance, LH3DObject* lh3d_object);
 	// BW1W120 005d5980 BW1M119 01025e60
 	bool32_t SendScreenCursorCollision(LHCoord* coord);
 	// BW1W120 005d5a30 BW1M119 0136d240

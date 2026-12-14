@@ -4,6 +4,8 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t, uint8_t */
 
+#include <Lionhead/LH3DLib/development/LHPoint.h>
+
 // Forward Declares
 
 class GameOSFile;
@@ -16,7 +18,8 @@ class Object;
 
 struct FragVertex
 {
-	uint8_t field_0x0[0x14];
+	LHPoint Pos;
+	uint8_t field_0xc[8];
 
 	// Constructors
 
@@ -34,7 +37,8 @@ struct FragTriangle
 struct FragPrimitive
 {
 	LH3DPrimitive* Lh3dPrimitive; /* 0x0 */
-	uint32_t       field_0x4[0x3];
+	int            TriangleCount;
+	uint32_t       field_0x8[2];
 	FragTriangle*  triangle; /* 0x10 */
 
 	// Constructors
@@ -51,7 +55,7 @@ struct FragPrimitive
 struct FragMesh
 {
 	Object*         LastHitter;
-	uint32_t        count;
+	int             count;
 	uint32_t        field_0x8;
 	FragPrimitive** primitives;
 	uint32_t        Color;
