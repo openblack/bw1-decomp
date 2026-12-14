@@ -2407,6 +2407,10 @@
 0x0060996A copy_run 0x00609811  # MapCoords
 0x00609ABA jmp_run 0x0060996A  # MapCoords
 0x00609AF8 jmp_run 0x00609ABA  # MapCoords
+0x00609B53 padding_bytes 240c5fd84c24085ee998ffffff  # Meeting
+0x00609C68 padding_bytes 00d91d1493db00c3  # Meeting
+0x00609CFB padding_bytes e968ffffff  # Meeting
+0x00609D39 padding_bytes 96f6e9bbffffff  # Meeting
 0x0060A717 jmp_run 0x0060A511  # Mobile
 0x0060A7E4 copy_run 0x0060A717  # Mobile
 0x0060A843 copy_run 0x0060A7E3  # MobileObject
