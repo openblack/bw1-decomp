@@ -20,17 +20,6 @@ struct SetupEdit;
 struct SetupList;
 struct SetupStaticText;
 
-struct GSLobbyBoxFileTransfer
-{
-	char     Nick[0x80];
-	char*    Data;     /* 0x80 */
-	char*    Position; /* 0x84 */
-	int      Length;   /* 0x88 */
-	int      Received; /* 0x8c */
-	bool32_t Complete; /* 0x90 */
-};
-static_assert(sizeof(GSLobbyBoxFileTransfer) == 0x94, "Data type is of wrong size");
-
 class GSLobbyBox : public DialogBoxBase
 {
 public:

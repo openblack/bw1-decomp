@@ -1039,6 +1039,17 @@ void GSLobbyBox::PlayerUTM(const char* nick, const char* command, const char* pa
 }
 
 // BW1W120 0059c0e0 BW1M119 null
+struct GSLobbyBoxFileTransfer
+{
+	char     Nick[0x80];
+	char*    Data;     /* 0x80 */
+	char*    Position; /* 0x84 */
+	int      Length;   /* 0x88 */
+	int      Received; /* 0x8c */
+	bool32_t Complete; /* 0x90 */
+};
+static_assert(sizeof(GSLobbyBoxFileTransfer) == 0x94, "Data type is of wrong size");
+
 void FreeFileTransfer(void* element)
 {
 	GSLobbyBoxFileTransfer* transfer = (GSLobbyBoxFileTransfer*)element;
