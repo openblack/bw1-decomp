@@ -24,6 +24,26 @@ bool32_t SoundTag::Get3DSoundPos(LHPoint* pos)
 	return true;
 }
 
+void SoundTag::ToBeDeleted(bool32_t delete_now)
+{
+	if (!CreateSoundTagForDeadObject())
+	{
+		Delete();
+	}
+}
+
+bool32_t SoundTag::CreateSoundTagForDeadObject()
+{
+	AttachedThing = NULL;
+	if (GGlobal::Global.audio->IsSampleLooped(this, Sample, GetBank()) &&
+	    GGlobal::Global.audio->IsSamplePlaying(this, Sample, GetBank()))
+	{
+		GGlobal::Global.audio->ReleaseLoopOnSoundEffect(this, Sample, GetBank());
+		return true;
+	}
+	return false;
+}
+
 LH_SAMPLE SoundTag::GetRandomSample(LH_SAMPLE first, unsigned long count)
 {
 	return (LH_SAMPLE)(first + GRand::LocalRand(count));
