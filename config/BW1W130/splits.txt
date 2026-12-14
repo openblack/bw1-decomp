@@ -2588,10 +2588,14 @@ Black/puzzlegame.cpp:
 	.data       start:0x00C8A4B0 end:0x00C8A6F9
 	.bss        start:0x00DD0078 end:0x00DD00C8
 
+Black/Rand.cpp:
+	.text       start:0x006E2E00 end:0x006E2F10
+	.CRT$XCU    start:0x00A47588 end:0x00A4758C align:4
+
 Black/RandomBuildingPlacement.cpp:
-	.text       start:0x006E2E00 end:0x006E4940
+	.text       start:0x006E2F10 end:0x006E4940
 	.rdata      start:0x0096F548 end:0x0096F558
-	.CRT$XCU    start:0x00A47588 end:0x00A4759C align:4
+	.CRT$XCU    start:0x00A4758C end:0x00A4759C align:4
 	.data       start:0x00C8A6FC end:0x00C8A834
 	.bss        start:0x00DD00C8 end:0x00DD0758
 

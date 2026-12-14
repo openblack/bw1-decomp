@@ -2531,7 +2531,7 @@ bool32_t GGame::Init()
 	InitialiseLiquidParticles();
 	DeadTree::Init();
 	GGameInfo::Info.MillisecondsPerGameTurn = GAME_MILLISECONDS_PER_TURN;
-	data.InitialRandSeed = RAND_SEED;
+	data.LocalRandSeed = RAND_SEED;
 	data.RandSeed = RAND_SEED;
 	SetFPU();
 	RenderLoadingFrame("Setting up players...");
