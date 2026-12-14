@@ -153,7 +153,17 @@ PhysicsObject* PhysicsObject::AddObject(Object* object, const LHPoint& velocity,
 	physics->Physics.Initialise(mesh, object->GetScale());
 	object->SetUpPhysOb(&physics->Physics);
 	LHPoint spin;
-	LHMATRIX_TRANSFORM_POINT(spin, angular_velocity, physics->Physics.InertiaTensor);
+
+	spin.x = physics->Physics.InertiaTensor.m[0] * angular_velocity.x +
+	         (physics->Physics.InertiaTensor.m[3] * angular_velocity.y +
+	          physics->Physics.InertiaTensor.m[6] * angular_velocity.z) +
+	         physics->Physics.InertiaTensor.m[9];
+	spin.y = physics->Physics.InertiaTensor.m[1] * angular_velocity.x +
+	         physics->Physics.InertiaTensor.m[4] * angular_velocity.y +
+	         physics->Physics.InertiaTensor.m[7] * angular_velocity.z + physics->Physics.InertiaTensor.m[10];
+	spin.z = physics->Physics.InertiaTensor.m[2] * angular_velocity.x +
+	         physics->Physics.InertiaTensor.m[5] * angular_velocity.y +
+	         physics->Physics.InertiaTensor.m[8] * angular_velocity.z + physics->Physics.InertiaTensor.m[11];
 	TransformVector(physics->Physics.Matrix, physics->Physics.AngularVelocity, spin);
 	physics->Physics.Velocity = velocity;
 	if (physics->Physics.Velocity.GetNormeSq() > PhysOb::MaximumVelocity * PhysOb::MaximumVelocity)
