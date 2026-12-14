@@ -9,6 +9,8 @@ int            PhysicsObject::MaxObjects;
 int            PhysicsObject::NumObjects;
 PhysicsObject* PhysicsObject::Objects;
 
+static uint32_t UnusedStatic;
+
 #include "ColourConstants.h"
 #include "GameTimeConstants.h"
 #include "Abode.h"
