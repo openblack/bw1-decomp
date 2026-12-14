@@ -638,7 +638,8 @@ void PhysicsObject::GameTurnUpdate()
 					altitude = LH3DIsland::GetAltitude(pos);
 					height = pos.y;
 				}
-				object->Pos.altitude = height - altitude;
+				height -= altitude;
+				object->Pos.SetAltitude(height);
 				int index = physics - Objects;
 				object = object->EndPhysics(physics, true);
 				physics = &Objects[index];
