@@ -28,6 +28,9 @@ PhysicsObject* PhysicsObject::Objects;
 #include "Landscape.h"
 #include "LiquidParticle.h"
 #include "Map.h"
+#ifdef VERSION_BW1WCI
+#include "MobileStaticInfo.h"
+#endif
 #include "ObjectInfo.h"
 #include "Player.h"
 #include "Rand.h"
@@ -44,6 +47,11 @@ PhysicsObject* PhysicsObject::Objects;
 #include <Lionhead/LH3DLib/development/Water.h>
 #include <Lionhead/LHAudio/ver7.0/LH_SamplePlayOptions.h>
 #include <chlasm/LHSample.h>
+
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 2)
+#endif
 
 struct PhysicsSoundEvent
 {
@@ -967,6 +975,10 @@ void PhysicsObject::DrawAllUnderWater()
 		Game3DObject* mesh = object->Game3dObject;
 		if (!mesh)
 			continue;
+#ifdef VERSION_BW1WCI
+		if (object->info == &GMobileStaticInfo::Infos[MOBILE_STATIC_INFO_WATER_CANNON_AMMO])
+			continue;
+#endif
 		if (object->Get3DType() == LH3DObject::ANIMATED)
 		{
 			LH3DAnim* anim = mesh->GetCurrentAnim();
