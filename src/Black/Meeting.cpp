@@ -1,3 +1,5 @@
+#ifndef VERSION_BW1W100
+
 #include "GameTimeConstants.h"
 #include "Meeting.h"
 #include "Dance.h"
@@ -65,3 +67,5 @@ GPlayer* Meeting::GetPlayer()
 {
 	return HomeTown->GetPlayer();
 }
+
+#endif
