@@ -580,13 +580,21 @@ void PhysicsObject::GameTurnUpdate()
 					                GWATER_PLOUF_FRAME);
 			}
 			if (body->Matrix.GetPos().GetDistanceSq(camera) < PHYSICS_FLYBY_DISTANCE_SQ &&
-			    oldPos.GetDistanceSq(camera) > PHYSICS_FLYBY_DISTANCE_SQ &&
-			    body->Velocity.GetNormeSq() > PHYSICS_FLYBY_SPEED_SQ)
+			    oldPos.GetDistanceSq(camera) > PHYSICS_FLYBY_DISTANCE_SQ)
 			{
-				if (physics->object->GetCollideSoundType() == SOUND_COLLISION_TYPE_MUCK)
-					PlayFlybySound();
-				else
-					PlayFlybySound();
+				float vx = body->Velocity.x;
+				float vy = body->Velocity.y;
+				float vz = body->Velocity.z;
+				float speedSq = vx * vx;
+				speedSq += vz * vz;
+				speedSq += vy * vy;
+				if (speedSq > PHYSICS_FLYBY_SPEED_SQ)
+				{
+					if (physics->object->GetCollideSoundType() == SOUND_COLLISION_TYPE_MUCK)
+						PlayFlybySound();
+					else
+						PlayFlybySound();
+				}
 			}
 			switch (motion)
 			{
