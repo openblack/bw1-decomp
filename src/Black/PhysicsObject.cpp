@@ -471,7 +471,7 @@ void PhysicsObject::GameTurnUpdate()
 					continue;
 				if (numVisited < PHYSICS_MAX_VISITED_CELLS)
 					visited[numVisited++] = cell;
-				for (MapCellIterator it = cell->GetFirstIterator(); it.object && NumObjects < MaxObjects;
+				for (MapCellIterator it = cell->GetFirstIterator(); it.object ? NumObjects < MaxObjects : false;
 				     it.object = it.object->GetMapChild(*it.cell), it.MoveToMobileObsIfNeededAndPoss())
 				{
 					bool32_t add = it.object->InteractsWithPhysicsObjects();
@@ -579,7 +579,8 @@ void PhysicsObject::GameTurnUpdate()
 					                LHPoint(body->Matrix.GetPos().x, PHYSICS_RIPPLE_ALTITUDE, body->Matrix.GetPos().z),
 					                GWATER_PLOUF_FRAME);
 			}
-			if (body->Matrix.GetPos().GetDistanceSq(camera) < PHYSICS_FLYBY_DISTANCE_SQ &&
+			const LHPoint& newPos = body->Matrix.GetPos();
+			if (newPos.GetDistanceSq(camera) < PHYSICS_FLYBY_DISTANCE_SQ &&
 			    oldPos.GetDistanceSq(camera) > PHYSICS_FLYBY_DISTANCE_SQ)
 			{
 				float vx = body->Velocity.x;
