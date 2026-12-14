@@ -505,9 +505,18 @@ void PhysicsObject::GameTurnUpdate()
 	{
 		for (i = 0; i < NumObjects; i++)
 		{
-			PhysOb* body = &Objects[i].Physics;
+			PhysicsObject* physics = &Objects[i];
+			PhysOb*        body = &physics->Physics;
 			body->ZeroForces();
+#ifdef VERSION_BW1WCI
+			if (body->CheckVGround())
+			{
+				physics->object->ReactToPhysicsImpactWithGround();
+				GGame::g_game->script->SetObjectHitLand(physics->object);
+			}
+#else
 			body->CheckVGround();
+#endif
 		}
 		for (i = 0; i < NumObjects; i++)
 		{
