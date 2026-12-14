@@ -2,6 +2,19 @@
 #include "GameTimeConstants.h"
 #include "PhysicsObject.h"
 
+#include <Lionhead/LH3DLib/development/LH3DMath.h>
+#include <Lionhead/LH3DLib/development/Water.h>
+
+#include "Audio.h"
+#include "Camera.h"
+#include "CreatureMorph.h"
+#include "Global.h"
+#include "Rand.h"
+#include "Utils.h"
+#include "LiquidParticle.h"
+#include "JCMisc.h"
+#include <Lionhead/LH3DLib/development/LH3DDynamicShadow.h>
+#include <Lionhead/LH3DLib/development/LH3DMesh.h>
 #include "Abode.h"
 #include "ColourConstants.h"
 #include "Game3DObject.h"
@@ -11,8 +24,33 @@
 #include "Game.h"
 #include "InterfaceStatus.h"
 #include "Landscape.h"
+#include "Map.h"
 #include "Reaction.h"
 #include "ViscousLiquid.h"
+
+struct PhysicsSoundEvent
+{
+	Object* ObjectA;
+	Object* ObjectB;
+	int     Turns;
+};
+static PhysicsSoundEvent SoundEvents[PHYSICS_MAX_SOUND_EVENTS];
+
+static long TargetSounds[] = {
+	11, 14, 10, 10, 10, 10, 10, 9,  9,  9,  9,  10, 15, 12, 12, 12, 12,
+	12, 20, 15, 23, 19, 14, 13, 14, 15, 15, 16, 18, 17, 21, 22, 24,
+#ifdef VERSION_BW1WCI
+	0,
+#endif
+};
+static long HitterSounds[] = {
+	21, 24, 20, 20, 20, 20, 20, 19, 19, 19, 19, 20, 25, 22, 22, 22, 22,
+	22, 30, 25, 35, 31, 24, 23, 24, 25, 25, 21, 21, 21, 33, 34, 42,
+#ifdef VERSION_BW1WCI
+	45,
+#endif
+};
+static float MaxParticleSize = 5.0f;
 
 PhysicsObject* PhysicsObject::Objects;
 int            PhysicsObject::NumObjects;
@@ -119,6 +157,95 @@ PhysicsObject* PhysicsObject::AddObject(Object* object, const LHPoint& velocity,
 	return physics;
 }
 
+void PhysicsObject::RaiseUntilNotIntersecting(PhysicsObject** physics_object)
+{
+	PhysicsObject* physics = *physics_object;
+	float          radius = physics->Physics.Radius;
+	{
+		LHPoint corners[2];
+		corners[1] = physics->Physics.Matrix.GetPos();
+		corners[0] = physics->Physics.Matrix.GetPos();
+		corners[0].x -= radius;
+		corners[0].z -= radius;
+		corners[1].x += radius;
+		corners[1].z += radius;
+		int minX, maxX, minZ, maxZ;
+		for (int i = 0; i < (int)ARRAY_SIZE(corners); i++)
+		{
+			MapCoords coords;
+			GLandscape::ConvertLandscapePointToMapCoord(corners[i], coords);
+			if (!coords.InBounds())
+				coords.MakeInBounds();
+			if (!i || coords.MapX() < minX)
+				minX = coords.MapX();
+			if (!i || coords.MapX() > maxX)
+				maxX = coords.MapX();
+			if (!i || coords.MapZ() < minZ)
+				minZ = coords.MapZ();
+			if (!i || coords.MapZ() > maxZ)
+				maxZ = coords.MapZ();
+		}
+		for (int x = minX; x <= maxX; x++)
+		{
+			for (int z = minZ; z <= maxZ; z++)
+			{
+				JustMapXZ cell(x, z);
+				if (!cell.InBounds())
+					continue;
+				for (MapCellIterator it = cell.ToMap()->GetFirstIterator(); it.object;
+				     it.object = it.object->GetMapChild(*it.cell), it.MoveToMobileObsIfNeededAndPoss())
+				{
+					bool32_t add = it.object != physics->CollidedWith &&
+					               it.object->ShouldPhysicsRaiseObjectUntilNotIntersectingThis(physics->object);
+					for (int j = 0; j < NumObjects && add; j++)
+					{
+						if (Objects[j].object == it.object)
+							add = false;
+					}
+					if (add && it.object->Game3dObject)
+					{
+						int index = physics - Objects;
+						InternalAddToSystem(it.object);
+						*physics_object = physics = &Objects[index];
+					}
+				}
+			}
+		}
+	}
+	LHPoint up(0.0f, 1.0f, 0.0f);
+	LHPoint down(0.0f, -1.0f, 0.0f);
+	bool    raised;
+	do
+	{
+		float height = 0.0f;
+		raised = false;
+		PhysicsObject* other = Objects;
+		for (int k = 0; k < NumObjects; other++, k++)
+		{
+			if (other == physics || (physics->Type == PHYSICS_OBJECT_TYPE_VILLAGER && other->Pushed) ||
+			    (other->Type == PHYSICS_OBJECT_TYPE_VILLAGER && physics->Pushed))
+				continue;
+			float distance = other->Physics.Radius + physics->Physics.Radius;
+			if (physics->Physics.Matrix.GetPos().GetDistanceSq(other->Physics.Matrix.GetPos()) < distance * distance)
+			{
+				float a = physics->Physics.GetMaxCompression(&other->Physics, down);
+				float b = other->Physics.GetMaxCompression(&physics->Physics, up);
+				float compression = max(a, b);
+				height = max(height, compression);
+				if (height > PHYS_OB_MIN_DISTANCE)
+				{
+					LH3DObject* mesh = physics->Physics.obj;
+					physics->Physics.Matrix.GetPos().y += height;
+					physics->Physics.FillPositionMatrixGameFriendly(mesh->matrix);
+					physics->Physics.SetUpPos();
+					raised = true;
+					k = NumObjects;
+				}
+			}
+		}
+	} while (raised);
+}
+
 void PhysicsObject::MakeSureEndSlotIsFree()
 {
 	if (NumObjects == MaxObjects)
@@ -193,6 +320,114 @@ void PhysicsObject::UpdateFakeObject(long count)
 	}
 	PredictionMatrices[i] = PredictionPhysOb.Matrix;
 	PredictionFrame = 0;
+}
+
+static inline void AddImpactCircle(const LHPoint& pos, float radius, long frame)
+{
+	float x = pos.x;
+	float z = pos.z;
+	float speed = 1.0f / radius;
+	float growth = radius * 2.0f;
+	for (unsigned long i = 0; i < GWATER_MAX_CIRCLES; i++)
+	{
+		GWater::Circle& circle = GWater::g_circle[i];
+		if (!circle.IsValid())
+		{
+			circle.SetValid(true);
+			circle.Pos.Set(x, PHYSICS_RIPPLE_ALTITUDE, z);
+			circle.Growth = growth;
+			circle.Age = 0;
+			circle.Size = 1.0f;
+			circle.Aspect = 1.0f;
+			circle.Frame = frame;
+			circle.Angle = 0.0f;
+			circle.Colour = 0xffffffff;
+			circle.AgeSpeed = speed;
+			GWater::g_count_activated_circle++;
+			break;
+		}
+	}
+}
+
+void PhysicsObject::AttemptToAddSoundEvent(PhysicsObject* physics_object, LHPoint& position, Object* object,
+                                           Object* hit_by, long type)
+{
+	if (object && object->PhysicallyDestroysAbodes() && hit_by && hit_by->IsAbode())
+		return;
+	if (NumSoundEvents == PHYSICS_MAX_SOUND_EVENTS)
+		return;
+	for (int i = 0; i < NumSoundEvents; i++)
+	{
+		if ((SoundEvents[i].ObjectA == object && SoundEvents[i].ObjectB == hit_by) ||
+		    (SoundEvents[i].ObjectA == hit_by && SoundEvents[i].ObjectB == object))
+			return;
+	}
+	SOUND_COLLISION_TYPE hitter = SOUND_COLLISION_TYPE_GROUND;
+	if (object)
+	{
+		hitter = object->GetCollideSoundType();
+		if (hitter == SOUND_COLLISION_TYPE_FRAGMENT)
+			return;
+	}
+	SOUND_COLLISION_TYPE target = SOUND_COLLISION_TYPE_GROUND;
+	if (hit_by)
+	{
+		target = hit_by->GetCollideSoundType();
+		if (target == SOUND_COLLISION_TYPE_FRAGMENT)
+			return;
+	}
+	if (target == SOUND_COLLISION_TYPE_GROUND)
+	{
+		LHPoint&      pos = physics_object->Physics.Matrix.GetPos();
+		unsigned long colour = PHYSICS_DUST_COLOUR;
+		if (!MapCoords(pos).IsDryLand())
+		{
+			LandCell* cell = LH3DIsland::GetCell(FloatToInt(pos.x / MAP_COORDS_METRES_PER_CELL),
+			                                     FloatToInt(pos.z / MAP_COORDS_METRES_PER_CELL));
+			if (!cell || cell->altitude < PHYSICS_DRY_LAND_ALTITUDE)
+			{
+				target = SOUND_COLLISION_TYPE_WATER;
+				colour = PHYSICS_SPLASH_COLOUR;
+				GUtils::ScareFish(&pos);
+			}
+			AddImpactCircle(pos, physics_object->Physics.Radius, PHYSICS_SPLASH_FRAME);
+		}
+		float size = min(physics_object->Physics.Radius * 2.0f, MaxParticleSize);
+		for (int j = 0; j < PHYSICS_IMPACT_PARTICLES; j++)
+		{
+			LHPoint point;
+			point = pos;
+			point.y = LH3DIsland::GetAltitude(point);
+			LHPoint velocity;
+			velocity.z = ((long)GRand::LocalRand(PHYSICS_PARTICLE_RANGE * 2 + 1) - PHYSICS_PARTICLE_RANGE) *
+			             PHYSICS_PARTICLE_SPEED;
+			velocity.y = ((long)GRand::LocalRand(PHYSICS_PARTICLE_RANGE * 2 + 1) - PHYSICS_PARTICLE_RANGE) *
+			             PHYSICS_PARTICLE_SPEED;
+			velocity.x = ((long)GRand::LocalRand(PHYSICS_PARTICLE_RANGE * 2 + 1) - PHYSICS_PARTICLE_RANGE) *
+			             PHYSICS_PARTICLE_SPEED;
+			AddLiquidParticle(point, velocity, MixWithSnowColour(colour, point), size, LIQUID_PARTICLE_TYPE_PUFF);
+		}
+	}
+	long sound[SOUND_KEY_LENGTH];
+	sound[0] = type;
+	sound[1] = 0;
+	sound[2] = HitterSounds[hitter];
+	sound[3] = TargetSounds[target];
+	sound[4] = IMPACT_SOUND_EVENT_COLLISION;
+	if (hitter == SOUND_COLLISION_TYPE_GRAIN && type == IMPACT_SOUND_LEVEL_HEAVY)
+		sound[0] = IMPACT_SOUND_LEVEL_MEDIUM;
+	bool32_t follow = true;
+	if (sound[2] == IMPACT_SOUND_HITTER_STONE)
+		follow = false;
+	LHPoint camera;
+	GGame::g_game->GetCamera()->GetPosition(camera);
+	GGlobal::Global.audio->SamplePlayAnimEffect(object, camera.GetDistance(position), sound, 0,
+	                                            GGlobal::Global.audio->GetBank(AUDIO_SFX_BANK_TYPE_EDITOR), follow,
+	                                            0.0f, 0.0f);
+	SoundEvents[NumSoundEvents].ObjectA = object;
+	SoundEvents[NumSoundEvents].ObjectB = hit_by;
+	SoundEvents[NumSoundEvents].Turns = PHYSICS_SOUND_EVENT_TURNS;
+	NumSoundEvents++;
 }
 
 PhysicsObject* PhysicsObject::SearchForPhysicsObject(Object* object)
@@ -338,12 +573,79 @@ void PhysicsObject::DrawAll()
 		if (mesh)
 		{
 			if (PredictionObject->GetFireEffect())
-				mesh->CombineColorFromPos(0xffffffff, PredictionObject->GetFireEffect()->GetFireEffectSpecularColor());
+				mesh->CombineColorFromPos(LH3D_OBJECT_DEFAULT_COLOR,
+				                          PredictionObject->GetFireEffect()->GetFireEffectSpecularColor());
 			else
 				LH3DIsland::GetColorAndSpecularWithFog(&mesh->matrix.GetPos(), &mesh->color, &mesh->specular);
 			mesh->AddForDrawing(NULL);
 			if (PredictionObject->IsARootedObject())
 				DeadTree::DrawRoots(mesh);
+		}
+	}
+}
+
+void PhysicsObject::DrawAllUnderWater()
+{
+	for (int i = 0; i < NumObjects; i++)
+	{
+		PhysOb* body = &Objects[i].Physics;
+		if (body->Frozen || body->Matrix.GetPos().y <= -body->Radius)
+			continue;
+		Object*       object = Objects[i].object;
+		Game3DObject* mesh = object->Game3dObject;
+		if (!mesh)
+			continue;
+		if (object->Get3DType() == LH3DObject::ANIMATED)
+		{
+			LH3DAnim* anim = mesh->GetCurrentAnim();
+			if (anim)
+			{
+				mesh->SetCurrentCycleTime(
+					object->MoveAnimByTime(anim, mesh->GetCurrentCycleTime(), GGame::g_game->TimeInc));
+				body->PrepareForDraw(mesh, GGame::g_game->TurnFraction);
+				mesh->DrawUnderWater();
+			}
+		}
+		else
+		{
+			body->PrepareForDraw(mesh, GGame::g_game->TurnFraction);
+			mesh->DrawUnderWater();
+			if (object->IsARootedObject())
+			{
+				DeadTree::RootObject->SetColorSpecular(mesh->color, mesh->specular);
+				DeadTree::RootObject->matrix = mesh->matrix;
+				float scale = mesh->GetMesh()->GetBoundingBox().size.x * PHYSICS_UNDERWATER_ROOT_SCALE;
+				DeadTree::RootObject->matrix.PreScale(scale, scale, scale);
+				DeadTree::RootObject->SetNeedClipping(true);
+				DeadTree::RootObject->DrawUnderWater();
+			}
+		}
+		float scale = mesh->scale;
+		FlyingObjects::Add(&mesh->matrix.GetPos(), -1, scale * mesh->GetMesh()->BoundingBox.DiagonalLength);
+	}
+	if (PredictionActive)
+	{
+		Game3DObject* mesh = PredictionObject->Game3dObject;
+		if (mesh)
+		{
+			if (PredictionObject->Get3DType() == LH3DObject::ANIMATED)
+				mesh->SetCurrentCycleTime(PredictionObject->MoveAnimByTime(
+					mesh->GetCurrentAnim(), mesh->GetCurrentCycleTime(), GGame::g_game->TimeInc));
+			if (!PredictionPhysOb.Shadow)
+				PredictionPhysOb.Shadow = LH3DDynamicShadow::Create();
+			LHMatrix& matrix = mesh->matrix;
+			if (PredictionFrame < NumPredictionFrames)
+				matrix.SetBlend(PredictionMatrices[PredictionFrame], PredictionMatrices[PredictionFrame + 1],
+				                GGame::g_game->TurnFraction);
+			else
+				matrix = PredictionMatrices[NumPredictionFrames];
+			matrix.NormaliseMatrixOnly();
+			for (int j = 0; j < 9; j++)
+				matrix.m[j] *= PredictionPhysOb.Scale;
+			LHPoint centre;
+			TransformVector(matrix, centre, PredictionPhysOb.CentreOfMass);
+			matrix.GetPos() -= centre;
+			PredictionPhysOb.Shadow->Prepare(mesh);
 		}
 	}
 }
