@@ -527,7 +527,7 @@ void PhysicsObject::GameTurnUpdate()
 			PhysOb*        body = &physics->Physics;
 			float          oldVelocity = body->Velocity.y;
 			LHPoint        oldPos;
-			oldPos = body->Matrix.GetPos();
+			oldPos = physics->Physics.Matrix.GetPos();
 			if (!body)
 				return;
 			int motion = body->UpdateMotion();
@@ -563,8 +563,7 @@ void PhysicsObject::GameTurnUpdate()
 				body->FillPositionMatrixGameFriendly(matrix);
 				LHPoint pos;
 				pos.Set(matrix.m[9], matrix.m[10], matrix.m[11]);
-				object->Pos.SetWholeX((long)(pos.x / (MAP_COORDS_METRES_PER_CELL / MAP_COORDS_UNITS_PER_CELL)));
-				object->Pos.SetWholeZ((long)(pos.z / (MAP_COORDS_METRES_PER_CELL / MAP_COORDS_UNITS_PER_CELL)));
+				GLandscape::ConvertLandscapePointToMapCoord(pos, object->Pos);
 				object->Pos.SetAltitude(pos.y - LH3DIsland::GetAltitude(pos));
 				object->SetXYZAngles(x, y, z);
 				break;
@@ -583,14 +582,14 @@ void PhysicsObject::GameTurnUpdate()
 				{
 					LHPoint& pos = physics->Physics.Matrix.GetPos();
 					GLandscape::ConvertLandscapePointToMapCoord(pos, object->Pos);
-					object->Pos.SetAltitude(pos.y - LH3DIsland::GetAltitude(pos));
+					object->Pos.altitude = pos.y - LH3DIsland::GetAltitude(pos);
 				}
 				else
 				{
 					LHMatrix matrix;
 					body->FillPositionMatrixGameFriendly(matrix);
 					GLandscape::ConvertLandscapePointToMapCoord(matrix.GetPos(), object->Pos);
-					object->Pos.SetAltitude(matrix.GetPos().y - LH3DIsland::GetAltitude(matrix.GetPos()));
+					object->Pos.altitude = matrix.GetPos().y - LH3DIsland::GetAltitude(matrix.GetPos());
 				}
 				int index = physics - Objects;
 				object = object->EndPhysics(physics, true);
