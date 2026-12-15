@@ -2,14 +2,15 @@
 #define BW1_DECOMP_LANGUAGE_INCLUDED_H
 
 #include <assert.h> /* For static_assert */
-#include <stdint.h> /* For uint32_t */
 
 #include "Base.h" /* For struct Base */
+
+class LHDLL;
 
 class GLanguage : public Base
 {
 public:
-	uint32_t field_0x8;
+	LHDLL* LanguageDLL;
 
 	// Override methods
 
