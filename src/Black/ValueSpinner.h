@@ -1,6 +1,0 @@
-#ifndef BW1_DECOMP_VALUE_SPINNER_INCLUDED_H
-#define BW1_DECOMP_VALUE_SPINNER_INCLUDED_H
-
-#include <Lionhead/LH3DLib/development/ValueSpinner.h>
-
-#endif /* BW1_DECOMP_VALUE_SPINNER_INCLUDED_H */
