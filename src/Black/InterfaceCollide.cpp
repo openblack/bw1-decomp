@@ -1,4 +1,4 @@
-#include "InterfaceCollide.h"
+#include "InterfaceCollide.inl"
 
 const float LeashCollisionRadius = 2.0f;
 const float ParallelTolerance = 0.005f;

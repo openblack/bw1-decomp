@@ -1,4 +1,5 @@
 #include "Interface.h"
+#include "InterfaceCollide.inl"
 #include "Object.h"
 
 bool32_t GInterface::MoveHandTo(Object* object)
