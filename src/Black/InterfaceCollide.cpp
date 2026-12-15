@@ -178,11 +178,11 @@ void GInterface::UpdateInterfaceCollide()
 	bool32_t hasLeash = status->LeashStatus->GetObjectAttachedTo() != NULL;
 	if (!flags.IsLocked())
 	{
-		bool32_t clearObject = true;
 		if (Collide.GetObjectDistance() <= Collide.GetBubbleDistance())
 		{
 			if (Collide.GetObjectDistance() >= Collide.GetPosDistance())
 			{
+				bool32_t      clearObject = true;
 				Game3DObject* model = Collide.object ? Collide.object->Game3dObject : NULL;
 				if (model && model->GetMesh())
 				{
@@ -192,21 +192,18 @@ void GInterface::UpdateInterfaceCollide()
 					float                  dz = point.z - model->matrix.GetPos().z;
 					float                  dx = point.x - model->matrix.GetPos().x;
 					if (dx * dx + dz * dz < box.size.x * box.size.x + box.size.z * box.size.z)
-					{
-						Collide.ClearBubble();
 						clearObject = false;
-					}
 				}
+				if (clearObject)
+					Collide.ClearObject();
+				else
+					Collide.ClearBubble();
 			}
 			else
-			{
 				Collide.ClearBubble();
-				clearObject = false;
-			}
 		}
-		if (clearObject)
+		else
 			Collide.ClearObject();
-
 		float distance;
 		if (!Collide.object)
 		{
