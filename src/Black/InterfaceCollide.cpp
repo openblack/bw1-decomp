@@ -267,38 +267,46 @@ void GInterfaceCollide::SetObject(Object* obj, float distance)
 		ClearObject();
 }
 
+static inline LHPoint TriangleNormal(const LHPoint& ab, const LHPoint& ac)
+{
+	const float abX = ab.x;
+	const float acX = ac.x;
+	const float acZ = ac.z;
+	return LHPoint(ab.y * acZ - ab.z * ac.y, ab.z * acX - abX * acZ, abX * ac.y - ab.y * acX);
+}
 bool32_t CheckMouseIntersection(Abode* abode)
 {
 	FragMesh* mesh = abode->DestructionMesh;
 	LHPoint   origin;
 	GGame::g_game->GetCamera()->GetPosition(origin);
-	LHCoord mouse = LHSys::GetMouse().Pos();
 	LHPoint direction;
-	GUtils::SetUnitDirectionVectorFromScreenPoint(mouse, &direction);
+	GUtils::SetUnitDirectionVectorFromScreenPoint(LHSys::GetMouse().Pos(), &direction);
 	bool32_t found = false;
 	float    nearest = 0.0f;
 	for (int i = 0; i < mesh->count; ++i)
 	{
 		FragPrimitive* primitive = abode->DestructionMesh->primitives[i];
 		FragTriangle*  triangle = primitive->triangle;
-		for (int j = 0; j < primitive->TriangleCount; ++j, ++triangle)
+		for (int j = 0; j < primitive->TriangleCount; ++triangle, ++j)
 		{
 			LHPoint a = triangle->vertices[0].Pos;
 			LHPoint b = triangle->vertices[1].Pos;
 			LHPoint c = triangle->vertices[2].Pos;
-			LHPoint ab = b - a;
-			LHPoint ac = c - a;
-			LHPoint normal = ab ^ ac;
+			LHPoint ab, ac;
+			ab = b - a;
+			ac = c - a;
+			LHPoint normal = TriangleNormal(ab, ac);
 			normal.Normalise();
-			float dot = direction * normal;
+			float dot = normal * direction;
 			if ((float)fabs(dot) > ParallelTolerance)
 			{
-				float   depth = (normal * a - origin * normal) / dot;
-				LHPoint hit = origin + direction * depth;
-				LHPoint edge = (b - a) ^ (hit - a);
-				int     sides = edge * normal > 0.0f;
-				sides += ((c - b) ^ (hit - b)) * normal > 0.0f;
-				sides += ((a - c) ^ (hit - c)) * normal > 0.0f;
+				float   planeDistance = normal * a;
+				float   cameraDistance = normal * origin;
+				float   depth = (planeDistance - cameraDistance) / dot;
+				LHPoint hit = direction * depth + origin;
+				LHPoint toHit = hit - a;
+				int     sides = (((b - a) ^ (hit - a)) * normal > 0.0f) + (((c - b) ^ (hit - b)) * normal > 0.0f) +
+				                (((a - c) ^ (hit - c)) * normal > 0.0f);
 				if ((sides == 0 || sides == 3) && (!found || depth < nearest))
 				{
 					nearest = depth;
