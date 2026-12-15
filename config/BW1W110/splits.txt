@@ -4707,7 +4707,7 @@ Lionhead/LH3DLib/development/LH3DText.cpp:
 
 Lionhead/LH3DLib/development/ValueSpinner.cpp:
 	.text       start:0x00823810 end:0x00823B00
-	.bss        start:0x00EC7CB0 end:0x00EC7CB8
+	.bss        start:0x00EC7CB0 end:0x00EC7CB4
 
 Lionhead/LH3DLib/development/LH3DWeather.cpp:
 	.text       start:0x00823B00 end:0x00827110

@@ -23,7 +23,7 @@
 #include "Rand.h"
 #include "Map.h"
 #include "Utils.h"
-#include "ValueSpinner.h"
+#include <Lionhead/LH3DLib/development/ValueSpinner.h>
 #include "WorshipSite.h"
 #include <Lionhead/LH3DLib/development/RootsPile.h>
 #include "ParticleContainer.h"

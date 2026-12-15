@@ -4537,6 +4537,7 @@ Lionhead/LH3DLib/development/LH3DText.cpp:
 
 Lionhead/LH3DLib/development/ValueSpinner.cpp:
 	.text       start:0x0078C9F0 end:0x0078CCE0
+	.bss        start:0x00DF8148 end:0x00DF814C
 
 Lionhead/LH3DLib/development/LH3DTexture.cpp:
 	.text       start:0x0078CCE0 end:0x0078EDA0

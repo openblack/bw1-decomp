@@ -52,7 +52,7 @@
 #include "ToolTips.h"
 #include "Totem.h"
 #include "TotemStatue.h"
-#include "ValueSpinner.h"
+#include <Lionhead/LH3DLib/development/ValueSpinner.h>
 #include "Landscape.h"
 #include "Town.h"
 #include "Tree.h"

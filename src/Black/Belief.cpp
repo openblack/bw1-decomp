@@ -33,7 +33,7 @@
 #include "TownCentre.h"
 #include "PSysGlobal.h"
 #include "Utils.h"
-#include "ValueSpinner.h"
+#include <Lionhead/LH3DLib/development/ValueSpinner.h>
 
 static uint32_t UnusedStatic = 0;
 static uint32_t UnusedStatic2 = 0;
