@@ -27,8 +27,9 @@ inline GBaseInfo* TownCreatureInfo::GetBaseInfo(uint32_t& info_count)
 	return NULL;
 }
 
-inline TownCreatureInfo::TownCreatureInfo(Creature* creature, uint32_t turn) : AboutCreature(creature)
+inline TownCreatureInfo::TownCreatureInfo(Creature* creature, uint32_t turn)
 {
+	AboutCreature = creature;
 	Attitude = TOWN_ATTITUDE_TO_CREATURE_NEVER_SEEN;
 	AttitudeTurn = LastResetTurn = turn;
 }
