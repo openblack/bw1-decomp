@@ -16,6 +16,7 @@ class GameThingWithPos;
 class GInterfaceStatus;
 class HelpSystem;
 class LHOSFile;
+enum HELPDUDE_ENUM;
 struct LHCoord;
 struct LHPoint;
 struct MapCoords;
@@ -87,6 +88,8 @@ public:
 	void ClearLooking();
 	// BW1W120 005c5200 BW1M119 01353d60
 	void Home(bool32_t disappear);
+	// BW1W120 005c5250 BW1M119 inlined
+	HELPDUDE_ENUM GetDudeType() const;
 };
 
 #endif /* BW1_DECOMP_HELP_SPIRIT_INCLUDED_H */
