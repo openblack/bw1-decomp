@@ -70,10 +70,17 @@ bool32_t GInterface::SendObjectDrawCollision(Object* object, float distance, LH3
 		if (distance != 0.0f)
 		{
 			if (Collide.GetObjectA() && Collide.GetObjectDistance() < distance)
-				hit = false;
+				return false;
+			if (distance < Collide.GetObjectDistance())
+			{
+				Collide.SetObject(object, distance);
+				return true;
+			}
+			return false;
 		}
 		else
 		{
+			float depth;
 			if (!lh3d_object)
 				lh3d_object = object->Game3dObject;
 			if (Collide.GetObjectA())
@@ -84,7 +91,16 @@ bool32_t GInterface::SendObjectDrawCollision(Object* object, float distance, LH3
 				if (box)
 				{
 					centre = box->centre;
-					lh3d_object->matrix.TransformPoint(centre);
+					const LHMatrix& matrix = lh3d_object->matrix;
+					const float     x = centre.x;
+					const float     y = centre.y;
+					const float     z = centre.z;
+					centre.x = matrix.m[0] * x + matrix.m[3] * y + matrix.m[6] * z + matrix.m[9];
+					const float yFromX = matrix.m[1] * x;
+					centre.y = yFromX + matrix.m[4] * y + matrix.m[7] * z + matrix.m[10];
+					const float zFromY = matrix.m[5] * y;
+					const float zFromX = matrix.m[2] * x;
+					centre.z = zFromX + zFromY + matrix.m[8] * z + matrix.m[11];
 					radius = box->DiagonalLength * lh3d_object->scale;
 				}
 				else
@@ -100,8 +116,8 @@ bool32_t GInterface::SendObjectDrawCollision(Object* object, float distance, LH3
 				LH3DBoundingBox& box = lh3d_object->GetMesh()->GetBoundingBox();
 				LHPoint          centre = lh3d_object->matrix.GetPos();
 				centre.y += box.size.y * lh3d_object->scale;
-				distance = sqrt(LH3DTech::GetValueForZSorter(centre)) -
-				           (box.DiagonalLength * lh3d_object->scale + LH3DTech::GetNearClipping());
+				depth = sqrt(LH3DTech::GetValueForZSorter(centre)) -
+				        (box.DiagonalLength * lh3d_object->scale + LH3DTech::GetNearClipping());
 			}
 			else
 			{
@@ -121,13 +137,14 @@ bool32_t GInterface::SendObjectDrawCollision(Object* object, float distance, LH3
 				}
 				else
 					hit = lh3d_object->CheckTriangleCollide();
-				distance = LH3DTech::GetNearClipping() / LH3DPrimitive::g_vertex_inside_triangle.rhw;
+				depth = LH3DTech::GetNearClipping() / LH3DPrimitive::g_vertex_inside_triangle.rhw;
 			}
-		}
-		if (hit && distance < Collide.GetObjectDistance())
-		{
-			Collide.SetObject(object, distance);
-			return true;
+			if (hit && depth < Collide.GetObjectDistance())
+			{
+				Collide.SetObject(object, depth);
+				return true;
+			}
+			return false;
 		}
 	}
 	return false;
