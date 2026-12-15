@@ -1564,10 +1564,23 @@ Black/InterfaceActionStates.cpp:
 	.bss        start:0x00C39344 end:0x00C39368
 
 Black/InterfaceCollide.cpp:
-	.text       start:0x00595EB0 end:0x00598640
-	.rdata      start:0x00868954 end:0x0086897C
-	.CRT$XCU    start:0x008F68B4 end:0x008F68C8 align:4
-	.bss        start:0x00C39368 end:0x00C396A0
+	.text       start:0x00595EB0 end:0x00596C40
+	.rdata      start:0x00868954 end:0x0086895C
+
+Black/InterfaceConstants.cpp:
+	.text       start:0x00596C40 end:0x00596C90
+	.rdata      start:0x0086895C end:0x00868968
+	.CRT$XCU    start:0x008F68B4 end:0x008F68BC align:4
+	.bss        start:0x00C39368 end:0x00C39378
+
+Black/InterfaceFlags.cpp:
+	.text       start:0x00596C90 end:0x00596CB0
+
+Black/InterfaceHandState.cpp:
+	.text       start:0x00596CB0 end:0x00598640
+	.rdata      start:0x00868968 end:0x0086897C
+	.CRT$XCU    start:0x008F68BC end:0x008F68C8 align:4
+	.bss        start:0x00C39378 end:0x00C396A0
 
 Black/InterfaceImmersion.cpp:
 	.text       start:0x00598640 end:0x005998D0

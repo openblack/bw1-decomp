@@ -36,7 +36,11 @@ public:
 	void Validate();
 	// BW1W120 005d5e40 BW1M119 010a07f0
 	void SetObject(Object* obj, float distance);
-	void SetPos(const MapCoords& coords, float distance);
+	void SetPos(const MapCoords& coords, float distance)
+	{
+		pos = coords;
+		PosDistance = distance;
+	}
 	// BW1W120 inlined BW1M119 01360480
 	void ClearPos();
 	// BW1W120 inlined BW1M119 0100f810
