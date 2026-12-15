@@ -3032,13 +3032,14 @@ Black/StreetLantern.cpp:
 Black/StreetLight.cpp:
 	.text       start:0x00739B70 end:0x00739FA0
 	.CRT$XCU    start:0x00A478A8 end:0x00A478AC align:4
-	.data       start:0x00CA3850 end:0x00CA389C
+	.data       start:0x00CA3850 end:0x00CA3878
 
 Black/TerrainMaterialInfo.cpp:
 	.text       start:0x00739FA0 end:0x0073A220
 	.rdata      start:0x00A193C8 end:0x00A19404
 	.rdata$r    start:0x00A39BC0 end:0x00A39C0C
 	.CRT$XCU    start:0x00A478AC end:0x00A478B8 align:4
+	.data       start:0x00CA3878 end:0x00CA389C
 	.bss        start:0x00E21BD0 end:0x00E22EA8
 
 Black/TerrainMapInfo.cpp:

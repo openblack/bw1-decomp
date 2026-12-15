@@ -2880,19 +2880,20 @@ Black/Stream.cpp:
 	.bss        start:0x00CC1694 end:0x00CC16A8
 
 Black/StreetLantern.cpp:
-	.text       start:0x006CA4E0 end:0x006CAB50
+	.text       start:0x006CA4E0 end:0x006CAAE0
 	.data       start:0x00B45B14 end:0x00B45B34
 	.bss        start:0x00CC16A8 end:0x00CC16B0
 
 Black/StreetLight.cpp:
-	.text       start:0x006CAB50 end:0x006CAD70
-	.data       start:0x00B45B34 end:0x00B45B7C
+	.text       start:0x006CAAE0 end:0x006CAD70
+	.data       start:0x00B45B34 end:0x00B45B58
 
 Black/TerrainMaterialInfo.cpp:
 	.text       start:0x006CAD70 end:0x006CAF80
 	.rdata      start:0x008D0B50 end:0x008D0B8C
 	.rdata$r    start:0x008ECA78 end:0x008ECAC4
 	.CRT$XCU    start:0x008F7158 end:0x008F7160 align:4
+	.data       start:0x00B45B58 end:0x00B45B7C
 	.bss        start:0x00CC16B0 end:0x00CC2988
 
 Black/TerrainMapInfo.cpp:

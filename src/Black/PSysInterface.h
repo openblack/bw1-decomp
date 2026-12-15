@@ -35,9 +35,9 @@ public:
 	// BW1W120 purecall BW1M119 purecall
 	virtual void Process(const PSysProcessInfo& info) = 0;
 	// BW1W120 purecall BW1M119 purecall
-	virtual uint32_t Process(const PSysProcessInfo& info, unsigned long param_2) = 0;
+	virtual uint32_t Process(const PSysProcessInfo& info, unsigned long elapsed_milliseconds) = 0;
 	// BW1W120 purecall BW1M119 purecall
-	virtual void Draw(bool param_1) = 0;
+	virtual void Draw(bool draw_flag) = 0;
 	// BW1W120 purecall BW1M119 purecall
 	virtual void Draw(float interpolation, bool draw_flag) = 0;
 	// BW1W120 purecall BW1M119 purecall
@@ -69,6 +69,11 @@ public:
 
 	// BW1W120 00d4ebe4 BW1M119 01b4294c
 	static uint32_t PSysCheckSum;
+
+	enum PROCESS_RESULT
+	{
+		PROCESS_FINISHED = 5,
+	};
 };
 
 #endif /* BW1_DECOMP_P_SYS_INTERFACE_INCLUDED_H */

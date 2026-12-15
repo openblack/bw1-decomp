@@ -4101,6 +4101,16 @@
 0x0071E2B9 jmp_run 0x0071E299  # SetupGameData
 0x0071E2F6 jmp_run 0x0071E2B9  # SetupGameData
 0x0071E336 jmp_run 0x0071E2F6  # SetupGameData
+0x00739BDB jmp_run 0x00739B35  # StreetLight
+0x00739C36 jmp_run 0x00739BD7  # StreetLight
+0x00739C83 copy_run 0x00739C36  # StreetLight
+0x00739D43 copy_run 0x00739C83  # StreetLight
+0x00739DDA jmp_run 0x00739D43  # StreetLight
+0x00739E02 copy_run 0x00739DDA  # StreetLight
+0x00739E47 copy_run 0x00739E02  # StreetLight
+0x00739EE4 copy_run 0x00739E47  # StreetLight
+0x00739F17 jmp_run 0x00739EE4  # StreetLight
+0x00739F33 jmp_run 0x00739F17  # StreetLight
 0x007517D3 jmp_run 0x00751774  # Utils
 0x007518C3 copy_run 0x007517D3  # Utils
 0x00751A71 jmp_run 0x007518C3  # Utils
