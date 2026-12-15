@@ -34,7 +34,7 @@ void ValueSpinner::Init(const LHPoint& position, int value, TEXTTYPE_ENUM type)
 	text[0] = prefix;
 	text[1] = L' ';
 	text[2] = 0;
-	_itow(value, text + 2, VALUE_SPINNER_DECIMAL_BASE);
+	_itow(value, text + 2, 10);
 	Init(position, text, color);
 }
 
@@ -55,7 +55,7 @@ void ValueSpinner::Init(const LHPoint& position, float value, TEXTTYPE_ENUM type
 	text[0] = prefix;
 	text[1] = L' ';
 	text[2] = 0;
-	_itow((int)value, text + 2, VALUE_SPINNER_DECIMAL_BASE);
+	_itow((int)value, text + 2, 10);
 	Init(position, text, color);
 }
 
