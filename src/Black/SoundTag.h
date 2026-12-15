@@ -67,6 +67,9 @@ public:
 	                        AUDIO_SFX_BANK_TYPE bank_type, int delay);
 	// BW1W120 0071ebe0 BW1M119 0151b7f0
 	static void Remove(GameThingWithPos* thing, unsigned long sample, AUDIO_SFX_BANK_TYPE bank_type);
+	// BW1W120 0071ec30 BW1M119 0151b6d0
+	static void Remove(GameThingWithPos* thing, unsigned long sample, AUDIO_SFX_BANK_TYPE bank_type,
+	                   bool32_t stop_playing);
 	// BW1W120 0071ed40 BW1M119 010a05d0
 	static LH_SAMPLE GetRandomSample(LH_SAMPLE first, unsigned long count);
 
@@ -88,6 +91,10 @@ public:
 	void CheckDelay();
 	// BW1W120 0071e610 BW1M119 01001e60
 	LH_AudioBank* GetBank() const;
+	// BW1W120 0071e680 BW1M119 01031190
+	void Process();
+	// BW1W120 0071ed60 BW1M119 inlined
+	bool32_t Matches(GameThingWithPos* thing, unsigned long sample, AUDIO_SFX_BANK_TYPE bank_type) const;
 };
 
 #endif /* BW1_DECOMP_SOUND_TAG_INCLUDED_H */
