@@ -77,7 +77,11 @@ void Town::UpdateAttitudeToCreature()
 					{
 						info->Attitude = attitude;
 						info->AttitudeTurn = GGame::g_game->GetGameTurn();
-						if (changed)
+						if (changed
+#ifdef VERSION_BW1WCI
+						    && GetPopulation()
+#endif
+						)
 							creature->SendCandidateHelpScript(CREATURE_HELP_TYPE_SHOW_TOWN_ATTITUDE_TO_CREATURE,
 							                                  attitude, NULL, NULL, false);
 					}
