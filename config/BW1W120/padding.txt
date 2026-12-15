@@ -660,6 +660,7 @@
 0x00604F3B call_rel32 0x004017F9  # MapCoords
 0x00605E5A call_indirect 0x008A97D4  # MapCoords: __imp__GetKeyNameTextW@4
 0x00605FAA call_indirect 0x008A9630  # MapCoords: __imp_?LHNetGetCurrentUsedProfile@@YAPAGXZ
+0x006061EB call_rel32 0x004017F9  # Meeting
 0x00606D5B call_rel32 0x004017F9  # MobileObject
 0x00606ECA call_indirect 0x008A9260  # MobileObject: __imp__GetLocaleInfoW@16
 0x0060714B call_rel32 0x004017F9  # MobileObject
