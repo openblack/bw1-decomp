@@ -626,6 +626,16 @@
 0x005C98DA call_indirect 0x008A939C  # HelpSystemQuery: __imp_?GetModuleChecksum@LHVersion@@SAKXZ
 0x005CAACB call_rel32 0x004017F9  # HelpText
 0x005CB00B call_rel32 0x004017F9  # HelpText
+0x005D597B call_rel32 0x004017F9  # InterfaceCollide
+0x005D5DEA call_indirect 0x008A98FC  # InterfaceCollide
+0x005D640B call_rel32 0x004017F9  # InterfaceCollide
+0x005D642B call_rel32 0x004017F9  # InterfaceCollide
+0x005D64EB call_rel32 0x004017F9  # InterfaceConstants
+0x005D653A call_indirect 0x008A93BC  # InterfaceFlags
+0x005D655A call_indirect 0x008A912C  # InterfaceFlags
+0x005D67CB call_rel32 0x004017F9  # InterfaceHandState
+0x005D77BB call_rel32 0x004017F9  # InterfaceHandState
+0x005D808B call_rel32 0x004017F9  # InterfaceHandState
 0x005E79DB call_rel32 0x004017F9  # LHInetWeather
 0x005E7AAB call_rel32 0x004017F9  # LHInetWeather
 0x005E7FAA call_indirect 0x008A9328  # LHInetWeather: __imp_LHEditBox...
