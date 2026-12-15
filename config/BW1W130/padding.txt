@@ -2336,6 +2336,17 @@
 0x006049B6 padding_bytes ff83c4088be963ffffff  # MagicWood
 0x00604A61 padding_bytes ced91c24e8508503008bc65ec21400  # MagicWood
 0x00604AA1 padding_bytes 010000005ec204005f33c05ec20400  # MagicWood
+0x005FE6DB padding_bytes e9a1ffffff  # MagicFoodInfo
+0x005FE705 padding_bytes c705c48cdb000000003ec3  # MagicFoodInfo
+0x005FE725 padding_bytes b4f38a00d91dc88cdb00c3  # MagicFoodInfo
+0x005FE779 padding_bytes ee0de9a5ffffff  # MagicFoodInfo
+0x005FE7C9 padding_bytes 5f33c05ec20400  # MagicFoodInfo
+0x005FE817 padding_bytes 04005f33e9a9ffffff  # MagicFoodInfo
+0x005FE86B padding_bytes b09d9500c3  # MagicForestInfo
+0x005FE895 padding_bytes c705d88cdb00e9cbffffff  # MagicForestInfo
+0x005FE8F3 padding_bytes d80db4f38a00d91de993ffffff  # MagicForestInfo
+0x005FE982 padding_bytes 5f8bc65ec204005f33c05ec20400  # MagicForestInfo
+0x005FE9D4 padding_bytes c40cc35f5e33c0e9a2ffffff  # MagicForestInfo
 0x00605A23 copy_run 0x006059C3  # MapCoords
 0x00605BE5 copy_run 0x00605A23  # MapCoords
 0x00605C69 copy_run 0x00605BE5  # MapCoords
