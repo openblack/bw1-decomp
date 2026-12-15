@@ -1897,16 +1897,16 @@ Black/MagicVortex.cpp:
 	.bss        start:0x00DB6868 end:0x00DB6960
 
 Black/MagicWood.cpp:
-	.text       start:0x00618D60 end:0x00619150
-	.rdata      start:0x00987078 end:0x009878FC
+	.text       start:0x00618D60 end:0x00618FB0
+	.rdata      start:0x00987078 end:0x00987940
 	.rdata$r    start:0x00A22938 end:0x00A229A4
-	.CRT$XCU    start:0x00A36ACC end:0x00A36AD8 align:4
-	.bss        start:0x00DB6960 end:0x00DB6978
 
 Black/Map.cpp:
-	.text       start:0x00619150 end:0x0061A4D0
-	.rdata      start:0x009878FC end:0x00987974
+	.text       start:0x00618FB0 end:0x0061A4D0
+	.rdata      start:0x00987940 end:0x00987974
 	.rdata$r    start:0x00A229A8 end:0x00A229F4
+	.CRT$XCU    start:0x00A36ACC end:0x00A36AD8 align:4
+	.bss        start:0x00DB6960 end:0x00DB6978
 
 Black/MapCoords.cpp:
 	.text       start:0x0061A4D0 end:0x0061E8D0
