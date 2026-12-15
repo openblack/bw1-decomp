@@ -3150,18 +3150,20 @@ Black/VillagerHome.cpp:
 
 Black/VillagerHousewife.cpp:
 	.text       start:0x00755A40 end:0x00756460 align:16
+	.rdata      start:0x0098A914 end:0x0098A924
 	.CRT$XCU    start:0x009B7290 end:0x009B7294 align:4
 	.data       start:0x00C13500 end:0x00C135A8 align:4
 	.bss        start:0x00DA8AEC end:0x00DA8AF0
 
 Black/VillagerLeader.cpp:
 	.text       start:0x00756460 end:0x007564A0
+	.rdata      start:0x0098A924 end:0x0098A930
 	.CRT$XCU    start:0x009B7294 end:0x009B7298 align:4
 	.bss        start:0x00DA8AF0 end:0x00DA8AF4
 
 Black/villagernames.cpp:
 	.text       start:0x007564A0 end:0x00756E00
-	.rdata      start:0x0098A914 end:0x0098A93C
+	.rdata      start:0x0098A930 end:0x0098A93C
 	.rdata$r    start:0x009A9AF8 end:0x009A9B44
 	.data       start:0x00C135A8 end:0x00C135E3
 	.bss        start:0x00DA8AF4 end:0x00DA8AFC
