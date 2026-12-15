@@ -1,4 +1,4 @@
-#include "InterfaceCollide.inl"
+#include "InterfaceCollide.h"
 
 const float LeashCollisionRadius = 2.0f;
 const float ParallelTolerance = 0.005f;
@@ -34,6 +34,12 @@ inline void GInterfaceCollide::ClearPos()
 {
 	pos.Clear();
 	PosDistance = FLT_MAX;
+}
+
+inline void GInterfaceCollide::ClearBubble()
+{
+	bubble = NULL;
+	BubbleDistance = FLT_MAX;
 }
 
 inline void GInterfaceCollide::SetLeash(float distance)
