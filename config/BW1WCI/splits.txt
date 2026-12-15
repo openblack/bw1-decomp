@@ -1897,16 +1897,16 @@ Black/MagicVortex.cpp:
 	.bss        start:0x00DB6868 end:0x00DB6960
 
 Black/MagicWood.cpp:
-	.text       start:0x00618D60 end:0x00619150
-	.rdata      start:0x00987078 end:0x009878FC
+	.text       start:0x00618D60 end:0x00618FB0
+	.rdata      start:0x00987078 end:0x00987940
 	.rdata$r    start:0x00A22938 end:0x00A229A4
-	.CRT$XCU    start:0x00A36ACC end:0x00A36AD8 align:4
-	.bss        start:0x00DB6960 end:0x00DB6978
 
 Black/Map.cpp:
-	.text       start:0x00619150 end:0x0061A4D0
-	.rdata      start:0x009878FC end:0x00987974
+	.text       start:0x00618FB0 end:0x0061A4D0
+	.rdata      start:0x00987940 end:0x00987974
 	.rdata$r    start:0x00A229A8 end:0x00A229F4
+	.CRT$XCU    start:0x00A36ACC end:0x00A36AD8 align:4
+	.bss        start:0x00DB6960 end:0x00DB6978
 
 Black/MapCoords.cpp:
 	.text       start:0x0061A4D0 end:0x0061E8D0
@@ -2198,24 +2198,25 @@ Black/PCMain.cpp:
 
 Black/PFootball.cpp:
 	.text       start:0x00659B30 end:0x0065A7E0
-	.rdata      start:0x00989F40 end:0x0098AE38
+	.rdata      start:0x00989F40 end:0x0098AE80
 	.rdata$r    start:0x00A23A30 end:0x00A23B8C
 	.CRT$XCU    start:0x00A36C8C end:0x00A36C98 align:4
-	.data       start:0x00C6F7E8 end:0x00C6F9B4
+	.data       start:0x00C6F7E8 end:0x00C6F884
 	.bss        start:0x00DC7E50 end:0x00DC80F0
 
 Black/PhysicsObject.cpp:
 	.text       start:0x0065A7E0 end:0x0065D9D0
-	.rdata      start:0x0098AE38 end:0x0098AEAC
+	.rdata      start:0x0098AE80 end:0x0098AEAC
 	.rdata$r    start:0x00A23B90 end:0x00A23BDC
 	.CRT$XCU    start:0x00A36C98 end:0x00A36CA4 align:4
-	.data       start:0x00C6F9B4 end:0x00C6FB3C
+	.data       start:0x00C6F884 end:0x00C6F9D3
 	.bss        start:0x00DC80F0 end:0x00DC8BA0
 
 Black/PlaceSupport.cpp:
 	.text       start:0x0065D9D0 end:0x0065EC00
 	.rdata      start:0x0098AEAC end:0x0098AEBC
 	.CRT$XCU    start:0x00A36CA4 end:0x00A36CBC align:4
+	.data       start:0x00C6F9D4 end:0x00C6FB3C
 	.bss        start:0x00DC8BA0 end:0x00DC8CE8
 
 Black/PlannedMultiMapFixed.cpp:
@@ -2997,13 +2998,14 @@ Black/StreetLantern.cpp:
 
 Black/StreetLight.cpp:
 	.text       start:0x00751750 end:0x00751B60
-	.data       start:0x00C96214 end:0x00C9625C
+	.data       start:0x00C96214 end:0x00C96238
 
 Black/TerrainMaterialInfo.cpp:
 	.text       start:0x00751B60 end:0x00751DB0
 	.rdata      start:0x00A092AC end:0x00A092E8
 	.rdata$r    start:0x00A2A378 end:0x00A2A3C4
 	.CRT$XCU    start:0x00A37200 end:0x00A37208 align:4
+	.data       start:0x00C96238 end:0x00C9625C
 	.bss        start:0x00E28948 end:0x00E29C20
 
 Black/TerrainMapInfo.cpp:

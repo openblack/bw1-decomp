@@ -46,8 +46,8 @@ public:
 
 	struct LastThings
 	{
-		GameThingWithPos* thing; /* 0x0 */
-		uint32_t          turn;
+		GameThingWithPos* Thing;
+		uint32_t          Turn;
 
 		// Constructors
 

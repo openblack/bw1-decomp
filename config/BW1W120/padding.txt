@@ -639,6 +639,8 @@
 0x005F895A call_indirect 0x008A97AC  # logo: __imp__ShellExecuteA@24
 0x005FA06B call_rel32 0x004017F9  # logo
 0x005FA35A call_indirect 0x008A999C  # logo: __imp__Disconnect_Dialup...
+0x00600ECB call_rel32 0x004017F9  # MagicWood
+0x00600EDB call_rel32 0x004017F9  # MagicWood
 0x00601F3B call_rel32 0x004017F9  # MapCoords
 0x0060245B call_rel32 0x004017F9  # MapCoords
 0x00602C6B call_rel32 0x004017F9  # MapCoords
@@ -658,6 +660,7 @@
 0x00604F3B call_rel32 0x004017F9  # MapCoords
 0x00605E5A call_indirect 0x008A97D4  # MapCoords: __imp__GetKeyNameTextW@4
 0x00605FAA call_indirect 0x008A9630  # MapCoords: __imp_?LHNetGetCurrentUsedProfile@@YAPAGXZ
+0x006061EB call_rel32 0x004017F9  # Meeting
 0x00606D5B call_rel32 0x004017F9  # MobileObject
 0x00606ECA call_indirect 0x008A9260  # MobileObject: __imp__GetLocaleInfoW@16
 0x0060714B call_rel32 0x004017F9  # MobileObject
@@ -736,6 +739,11 @@
 0x0063AB7B call_rel32 0x004017F9  # Object3D
 0x0063B0AB call_rel32 0x004017F9  # Object3D
 0x0063B8CB call_rel32 0x004017F9  # OnMapTrajectory
+0x0064425B call_rel32 0x004017F9  # PhysicsObject
+0x0064432B call_rel32 0x004017F9  # PhysicsObject
+0x0064438B call_rel32 0x004017F9  # PhysicsObject
+0x00644C3B call_rel32 0x004017F9  # PhysicsObject
+0x00644EFB call_rel32 0x004017F9  # PhysicsObject
 0x0066CB5B call_rel32 0x004017F9  # Pot
 0x0066D0FB call_rel32 0x004017F9  # Pot
 0x0066D69B call_rel32 0x004017F9  # Pot
