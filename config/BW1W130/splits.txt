@@ -1856,7 +1856,7 @@ Black/MagicForestInfo.cpp:
 	.text       start:0x005FE850 end:0x005FEA10
 	.rdata      start:0x00959DB8 end:0x00959DBC
 	.CRT$XCU    start:0x00A46E94 end:0x00A46EA0 align:4
-	.data       start:0x00C74840 end:0x00C74898
+	.data       start:0x00C74840 end:0x00C74870
 	.bss        start:0x00DB8CD8 end:0x00DB8CE8
 
 Black/MagicHand.cpp:
@@ -1864,6 +1864,7 @@ Black/MagicHand.cpp:
 	.rdata      start:0x00959DBC end:0x00959EBC
 	.rdata$r    start:0x00A31D60 end:0x00A31DAC
 	.CRT$XCU    start:0x00A46EA0 end:0x00A46EA4 align:4
+	.data       start:0x00C74870 end:0x00C74898
 
 Black/MagicInfo.cpp:
 	.text       start:0x005FEEC0 end:0x005FF3C0
