@@ -8,8 +8,6 @@
 #include "Utils.h"
 
 #ifndef VERSION_BW1W120
-// fabricated: an unreferenced 8-byte .bss slot after PI_OVER_2. Nothing names it; this name
-// hashes after "_PI_OVER_2".
 static float unused[2];
 #endif
 
