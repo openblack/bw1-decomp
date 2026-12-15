@@ -58,6 +58,8 @@ public:
 
 	// BW1W120 inlined BW1M119 01023650
 	HAND_STATE GetState() { return hand_state; }
+	// BW1W120 inlined
+	void SetState(HAND_STATE state);
 };
 
 #endif /* BW1_DECOMP_INTERFACE_HAND_STATE_INCLUDED_H */

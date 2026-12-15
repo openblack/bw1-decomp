@@ -2301,6 +2301,34 @@
 0x005D0747 copy_run 0x005D06C7  # HelpText
 0x005D0773 jmp_run 0x005D0747  # HelpText
 0x005D07B1 jmp_run 0x005D0773  # HelpText
+0x005D931B jmp_run 0x005D9021  # InterfaceCollide
+0x005D9409 copy_run 0x005D931B  # InterfaceCollide
+0x005D9781 copy_run 0x005D9409  # InterfaceCollide
+0x005D97AA call_filler 0x004034F9 0xC3  # InterfaceCollide
+0x005D97F5 jmp_run 0x005D97AA  # InterfaceCollide
+0x005D9DCB copy_run 0x005D97F5  # InterfaceCollide
+0x005D9DEB copy_run 0x005D9DCB  # InterfaceCollide
+0x005D9E29 copy_run 0x005D9DEB  # InterfaceCollide
+0x005D9E83 copy_run 0x005D9E29  # InterfaceConstants
+0x005D9EAB copy_run 0x005D9E83  # InterfaceConstants
+0x005D9EFA call_filler 0x004034F9 0xFF  # InterfaceFlags
+0x005D9F1A call_filler 0x004034F9 0xFF  # InterfaceFlags
+0x005D9FA1 copy_run 0x005D9F1A  # InterfaceHand
+0x005DA107 copy_run 0x005D9FA1  # InterfaceHand
+0x005DA163 copy_run 0x005DA107  # InterfaceHandState
+0x005DA18B copy_run 0x005DA163  # InterfaceHandState
+0x005DA5C7 copy_run 0x005DA18B  # InterfaceHandState
+0x005DA721 copy_run 0x005DA5C7  # InterfaceHandState
+0x005DA8F5 jmp_run 0x005DA721  # InterfaceHandState
+0x005DAB41 copy_run 0x005DA8F5  # InterfaceHandState
+0x005DB079 jmp_run 0x005DAB41  # InterfaceHandState
+0x005DB17B jmp_run 0x005DB079  # InterfaceHandState
+0x005DB284 copy_run 0x005DB17B  # InterfaceHandState
+0x005DB314 jmp_run 0x005DB284  # InterfaceHandState
+0x005DB7F5 jmp_run 0x005DB314  # InterfaceHandState
+0x005DB936 jmp_run 0x005DB7F5  # InterfaceHandState
+0x005DBAAB copy_run 0x005DB936  # InterfaceHandState
+0x005DBB18 jmp_run 0x005DBAAB  # InterfaceHandState
 0x005E5507 padding_bytes 490266894802c20800  # KeyBuffer
 0x005E62D1 padding_bytes 5df00f82cbfdffff5f5ee9a4ffffff  # LandBalance
 0x005E630F padding_bytes c3  # LandBalance

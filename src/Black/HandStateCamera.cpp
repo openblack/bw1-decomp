@@ -136,7 +136,7 @@ void HandStateCamera::Update(float dt, LHMatrix* buffer)
 
 			GInterface* gameInterface = GGame::g_game->MyInterface();
 			if (gameInterface->interface_collide.GetObjectA() == NULL &&
-			    gameInterface->interface_collide.bubble == NULL && gameInterface->interface_collide.leash == NULL)
+			    gameInterface->interface_collide.bubble == NULL && !gameInterface->interface_collide.LeashHit)
 			{
 				Hand->BlendToNewPosition();
 				Hand->GetPos() = HandLandPos;

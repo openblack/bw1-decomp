@@ -1620,7 +1620,7 @@ Black/Interface.cpp:
 	.rdata      start:0x00981B3C end:0x00982110
 	.rdata$r    start:0x00A21F98 end:0x00A2212C
 	.CRT$XCU    start:0x00A368C4 end:0x00A368E8 align:4
-	.data       start:0x00C62690 end:0x00C63518
+	.data       start:0x00C62690 end:0x00C626E8
 	.bss        start:0x00D95F58 end:0x00D95F98
 
 Black/InterfaceAction.cpp:
@@ -1631,22 +1631,40 @@ Black/InterfaceAction.cpp:
 
 Black/InterfaceActionStates.cpp:
 	.text       start:0x005E9CE0 end:0x005EAC70
-	.rdata      start:0x00982128 end:0x00982140
+	.rdata      start:0x00982128 end:0x00982134
 	.CRT$XCU    start:0x00A36910 end:0x00A3692C align:4
 	.bss        start:0x00D964AC end:0x00D964D0
 
 Black/InterfaceCollide.cpp:
-	.text       start:0x005EAC70 end:0x005ED7E0
-	.rdata      start:0x00982140 end:0x0098215C
-	.CRT$XCU    start:0x00A3692C end:0x00A36940 align:4
-	.bss        start:0x00D964D0 end:0x00D96808
+	.text       start:0x005EAC70 end:0x005EBA20
+	.rdata      start:0x00982134 end:0x0098213C
+
+Black/InterfaceConstants.cpp:
+	.text       start:0x005EBA20 end:0x005EBA70
+	.rdata      start:0x0098213C end:0x00982148
+	.CRT$XCU    start:0x00A3692C end:0x00A36934 align:4
+	.bss        start:0x00D964D0 end:0x00D964E0
+
+Black/InterfaceFlags.cpp:
+	.text       start:0x005EBA70 end:0x005EBAB0
+
+Black/InterfaceHand.cpp:
+	.text       start:0x005EBAB0 end:0x005EBC70
+
+Black/InterfaceHandState.cpp:
+	.text       start:0x005EBC70 end:0x005ED610
+	.rdata      start:0x00982148 end:0x0098215C
+	.CRT$XCU    start:0x00A36934 end:0x00A36940 align:4
+	.data       start:0x00C626E8 end:0x00C62DF3
+	.bss        start:0x00D964E0 end:0x00D967F0
 
 Black/InterfaceImmersion.cpp:
-	.text       start:0x005ED7E0 end:0x005EEB40
+	.text       start:0x005ED610 end:0x005EEB40
 	.rdata      start:0x0098215C end:0x009821A4
 	.rdata$r    start:0x00A22130 end:0x00A22194
 	.CRT$XCU    start:0x00A36940 end:0x00A36948 align:4
-	.bss        start:0x00D96808 end:0x00D96818
+	.data       start:0x00C62DF4 end:0x00C63518
+	.bss        start:0x00D967F0 end:0x00D96818
 
 Black/InterfaceMessage.cpp:
 	.text       start:0x005EEB40 end:0x005F0C10
