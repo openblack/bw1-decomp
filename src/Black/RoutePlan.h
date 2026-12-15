@@ -52,4 +52,9 @@ float y_of_vector_product_2d(LHPoint& a, LHPoint& b);
 // BW1W120 006e8230 BW1M119 null
 float scalar_product_2d(LHPoint& a, LHPoint& b);
 
+#ifdef VERSION_BW1WCI
+// BW1WCI 006fd080 BW1MCI119 0115a260
+void CreateMultiIsland();
+#endif
+
 #endif /* BW1_DECOMP_ROUTE_PLAN_INCLUDED_H */

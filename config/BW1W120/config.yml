@@ -1360,6 +1360,15 @@ add_relocations:
     type: x86_abs32
     target: '?LandAvoid@@3PAY0CAA@EA'
     addend: 0x40000
+  - source: 0x006E7FE9
+    type: x86_abs32
+    target: '?LandAvoid@@3PAY0CAA@EA'
+  - source: 0x006E8057
+    type: x86_abs32
+    target: '?LandAvoid@@3PAY0CAA@EA'
+  - source: 0x006E809D
+    type: x86_abs32
+    target: '?LandAvoid@@3PAY0CAA@EA'
 # GScript::Save and Load: the loop bound is the end of ScriptManage::VariableTable; dtk leaves the cmp immediate unrelocated.
   - source: 0x006EBF18
     type: x86_abs32
