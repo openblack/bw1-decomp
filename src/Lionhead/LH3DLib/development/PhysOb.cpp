@@ -460,7 +460,11 @@ void PhysOb::ResetCompressions()
 	}
 }
 
+#ifdef VERSION_BW1WCI
+bool PhysOb::CheckVGround()
+#else
 void PhysOb::CheckVGround()
+#endif
 {
 	if (!Frozen)
 	{
@@ -510,7 +514,11 @@ void PhysOb::CheckVGround()
 						}
 						vertex++;
 					}
+#ifdef VERSION_BW1WCI
+					return false;
+#else
 					return;
+#endif
 				}
 				OnGround = false;
 			}
@@ -562,6 +570,9 @@ void PhysOb::CheckVGround()
 			vertex++;
 		}
 	}
+#ifdef VERSION_BW1WCI
+	return NumContacts ? true : false;
+#endif
 }
 
 void PhysOb::CheckVFaces(PhysOb* other)

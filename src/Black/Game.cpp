@@ -2718,11 +2718,15 @@ bool32_t GGame::Init()
 	}
 	FlushPacketBuffer();
 	RenderLoadingFrame(true);
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	wcscpy(FrontEnd::MultiplayerTab->label, L"");
+#endif
 	if (g_game->IsMultiplayerGame())
 	{
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 		swprintf(FrontEnd::MultiplayerTab->label, L"%s",
 		         HelpTextDataBase::MultiplayerTextDatabase.GetHelpText(HELP_TEXT_MULTIPLAYER_MAIN_TAB));
+#endif
 		if (MPFEConnectionStatus::Status.IsInternetLobby())
 			Lobby = GAME_LOBBY_INTERNET;
 		else

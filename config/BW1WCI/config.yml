@@ -1093,6 +1093,15 @@ add_relocations:
     type: x86_abs32
     target: '?CountryCodes@@3PAY02DA'
     addend: 0x2d
+# PhysicsObject.cpp's water loops stop at the Flags member one past GWater::g_circle.
+  - source: 0x0065C00E
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE00C
+  - source: 0x0065CC18
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE00C
 # PlayerMessage calls strdup by its old name (OLDNAMES maps it onto _strdup): libcmt's strdup comes in only
 # through its own members, 213th of its first pass.
   - source: 0x006807A1
