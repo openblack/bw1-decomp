@@ -3070,14 +3070,14 @@ Black/VillagerHome.cpp:
 
 Black/VillagerHousewife.cpp:
 	.text       start:0x006F06A0 end:0x006F0FC0 align:16
-	.rdata      start:0x008D1ADC end:0x008D1AE4
+	.rdata      start:0x008D1ADC end:0x008D1AEC
 	.CRT$XCU    start:0x008F7240 end:0x008F7244 align:4
 	.data       start:0x00B47330 end:0x00B473D8 align:4
 	.bss        start:0x00CDAAB4 end:0x00CDAAB8
 
 Black/VillagerLeader.cpp:
 	.text       start:0x006F0FC0 end:0x006F0FF0
-	.rdata      start:0x008D1AE4 end:0x008D1AF8
+	.rdata      start:0x008D1AEC end:0x008D1AF8
 	.CRT$XCU    start:0x008F7244 end:0x008F7248 align:4
 	.bss        start:0x00CDAAB8 end:0x00CDAABC
 
