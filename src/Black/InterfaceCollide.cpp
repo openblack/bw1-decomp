@@ -173,7 +173,7 @@ bool32_t GInterface::SendBubbleCollision(Bubble* bubble, float distance)
 
 void GInterface::UpdateInterfaceCollide()
 {
-	LHCoord* cursor = &LocalScreenCursorXY;
+	LHCoord* cursor;
 #if defined(VERSION_BW1W130)
 	LHCoord glove;
 	if (LHSys::TheSystem.GloveActive)
@@ -181,7 +181,9 @@ void GInterface::UpdateInterfaceCollide()
 		glove.Set(nXPos, nYPos);
 		cursor = &glove;
 	}
+	else
 #endif
+		cursor = &LocalScreenCursorXY;
 	bool32_t hasLeash = status->LeashStatus->GetObjectAttachedTo() != NULL;
 	if (!flags.IsLocked())
 	{
@@ -256,12 +258,14 @@ void GInterface::UpdateInterfaceCollide()
 	}
 }
 
+#ifndef VERSION_BW1W100
 bool32_t GInterfaceCollide::IsObjectInteractable() const
 {
 	if (object && !object->IsInteractable())
 		return false;
 	return true;
 }
+#endif
 
 void GInterfaceCollide::Validate()
 {

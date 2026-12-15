@@ -1,3 +1,7 @@
+#include <stdint.h>
+
+static uint32_t UnusedStatic[2] = {0};
+
 #include "CreatureAttitudeConstants.h"
 #include "GameTimeConstants.h"
 #include "ColourConstants.h"
@@ -20,7 +24,7 @@ static_assert(sizeof(ActionToHandState) == 0x20, "ActionToHandState size is inco
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>
 #if defined(VERSION_BW1W130)
 #include <P5/P5dll.h>
-#include <P5/P5Motion.h>
+#include <P5/P5Bend.h>
 #endif
 
 #include <LHALL/Released/Headers/LH3DDivers.h>
@@ -470,7 +474,11 @@ void GInterface::CalculateOverObject(BINDABLE_ACTIONS* action, unsigned long* te
 				}
 				else
 				{
+#ifdef VERSION_BW1WCI
+					*text = object->GetOverwriteTapToolTip();
+#else
 					*text = HELP_TEXT_TOOLTIP_17;
+#endif
 					*event = HELP_EVENT_TYPE_35;
 				}
 				ToolTips::SubmitToolTips(*text, *action, *align, false, event);
@@ -684,6 +692,12 @@ void GInterface::CalculateHandState()
 	if (HandStates[GetActionState()].Calculate)
 	{
 		HAND_STATE state = (this->*HandStates[GetActionState()].Calculate)();
+#ifdef VERSION_BW1W130
+		if (LHSys::TheSystem.GloveActive && GGame::g_game->LandNumber == GAME_LAND_NUMBER_PLAYGROUND &&
+		    !bP5ClickLevel[P5_THUMB] && !bP5ClickLevel[P5_INDEX] && bP5ClickLevel[P5_MIDDLE] &&
+		    bP5ClickLevel[P5_RING] && bP5ClickLevel[P5_PINKY])
+			state = HAND_STATE_ZOOM_LANDSCAPE;
+#endif
 		if (state)
 			HandState.SetState(state);
 		else
