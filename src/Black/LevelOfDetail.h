@@ -7,6 +7,8 @@
 
 #include <Lionhead/LH3DLib/development/Prss.h>
 
+#define LEVEL_OF_DETAIL_REGISTRY_UNITS 10000.0f
+
 class LevelOfDetail : public Prss
 {
 public:
