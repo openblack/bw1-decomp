@@ -23,7 +23,7 @@ void ValueSpinner::Init(const LHPoint& position, int value, TEXTTYPE_ENUM type)
 	switch (type)
 	{
 	case TEXTTYPE_BELIEF:
-		color = value >= 0 ? VALUE_SPINNER_BELIEF_GAIN : VALUE_SPINNER_BELIEF_LOSS;
+		color = value >= 0 ? VALUE_SPINNER_BELIEF_GAIN_COLOR : VALUE_SPINNER_BELIEF_LOSS_COLOR;
 		prefix = L'B';
 		break;
 	case TEXTTYPE_ALIGNMENT:
@@ -44,7 +44,7 @@ void ValueSpinner::Init(const LHPoint& position, float value, TEXTTYPE_ENUM type
 	switch (type)
 	{
 	case TEXTTYPE_BELIEF:
-		color = value >= 0 ? VALUE_SPINNER_BELIEF_GAIN : VALUE_SPINNER_BELIEF_LOSS;
+		color = value >= 0 ? VALUE_SPINNER_BELIEF_GAIN_COLOR : VALUE_SPINNER_BELIEF_LOSS_COLOR;
 		prefix = L'B';
 		break;
 	case TEXTTYPE_ALIGNMENT:

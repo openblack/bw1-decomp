@@ -9,13 +9,13 @@
 
 #include <Black/DrawingObject.h> /* For struct DrawingObject */
 
-#define VALUE_SPINNER_RISE_PER_SECOND 10.0f
-#define VALUE_SPINNER_LIFETIME        5.0f
-#define VALUE_SPINNER_TEXT_SIZE       15.0f
-#define VALUE_SPINNER_SHADOW_DEPTH    0.1f
-#define VALUE_SPINNER_CLIP_BOTTOM     0x1000
-#define VALUE_SPINNER_BELIEF_GAIN     0xff00a010
-#define VALUE_SPINNER_BELIEF_LOSS     0xffff0000
+#define VALUE_SPINNER_RISE_PER_SECOND   10.0f
+#define VALUE_SPINNER_LIFETIME          5.0f
+#define VALUE_SPINNER_TEXT_SIZE         15.0f
+#define VALUE_SPINNER_SHADOW_DEPTH      0.1f
+#define VALUE_SPINNER_CLIP_BOTTOM       0x1000
+#define VALUE_SPINNER_BELIEF_GAIN_COLOR 0xff00a010
+#define VALUE_SPINNER_BELIEF_LOSS_COLOR 0xffff0000
 
 struct GatheringText;
 
