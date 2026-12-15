@@ -738,6 +738,11 @@
 0x0063AB7B call_rel32 0x004017F9  # Object3D
 0x0063B0AB call_rel32 0x004017F9  # Object3D
 0x0063B8CB call_rel32 0x004017F9  # OnMapTrajectory
+0x0064425B call_rel32 0x004017F9  # PhysicsObject
+0x0064432B call_rel32 0x004017F9  # PhysicsObject
+0x0064438B call_rel32 0x004017F9  # PhysicsObject
+0x00644C3B call_rel32 0x004017F9  # PhysicsObject
+0x00644EFB call_rel32 0x004017F9  # PhysicsObject
 0x0066CB5B call_rel32 0x004017F9  # Pot
 0x0066D0FB call_rel32 0x004017F9  # Pot
 0x0066D69B call_rel32 0x004017F9  # Pot

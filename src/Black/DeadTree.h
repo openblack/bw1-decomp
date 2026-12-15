@@ -11,6 +11,7 @@
 
 // Forward Declares
 
+class LH3DObject;
 class Game3DObject;
 class Tree;
 class Base;
@@ -33,6 +34,9 @@ class PhysicsObject;
 class DeadTree : public Rock
 {
 public:
+	// BW1W120 00cc5f04
+	static LH3DObject* RootObject;
+
 	const GTreeInfo* TreeInfo;
 	union {
 		uint16_t DeadTreeFlags;

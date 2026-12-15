@@ -1336,7 +1336,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/PCInput.cpp"),
             GameCodeObject(NonMatching, "Black/PCMain.cpp"),
             GameCodeObject(NonMatching, "Black/PFootball.cpp"),
-            GameCodeObject(NonMatching, "Black/PhysicsObject.cpp"),
+            GameCodeObject(Matching, "Black/PhysicsObject.cpp"),
             GameCodeObject(NonMatching, "Black/PictureRoom.cpp"),
             GameCodeObject(NonMatching, "Black/PlaceSupport.cpp"),
             GameCodeObject(NonMatching, "Black/PlannedMultiMapFixed.cpp"),

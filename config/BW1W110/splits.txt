@@ -2178,7 +2178,7 @@ Black/PFootball.cpp:
 	.rdata      start:0x00921C48 end:0x00922B00
 	.rdata$r    start:0x009A2D80 end:0x009A2EDC
 	.CRT$XCU    start:0x009B6C40 end:0x009B6C4C align:4
-	.data       start:0x00BEDEE0 end:0x00BEE0A4
+	.data       start:0x00BEDEE0 end:0x00BEDF7C
 	.bss        start:0x00D357B8 end:0x00D35A58
 
 Black/PhysicsObject.cpp:
@@ -2186,13 +2186,14 @@ Black/PhysicsObject.cpp:
 	.rdata      start:0x00922B00 end:0x00922B2C
 	.rdata$r    start:0x009A2EE0 end:0x009A2F2C
 	.CRT$XCU    start:0x009B6C4C end:0x009B6C58 align:4
-	.data       start:0x00BEE0A4 end:0x00BEE22C
+	.data       start:0x00BEDF7C end:0x00BEE0C3
 	.bss        start:0x00D35A58 end:0x00D36508
 
 Black/PlaceSupport.cpp:
 	.text       start:0x0063E2D0 end:0x0063F4D0
 	.rdata      start:0x00922B2C end:0x00922B3C
 	.CRT$XCU    start:0x009B6C58 end:0x009B6C6C align:4
+	.data       start:0x00BEE0C4 end:0x00BEE22C
 	.bss        start:0x00D36508 end:0x00D36644
 
 Black/PlannedMultiMapFixed.cpp:
