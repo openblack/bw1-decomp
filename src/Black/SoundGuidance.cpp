@@ -12,6 +12,8 @@
 
 GGuidance::~GGuidance() {}
 
+GGuidance::LastThings::LastThings(GameThingWithPos* thing) : Thing(thing), Turn(GGame::g_game->data.GetGameTurn()) {}
+
 uint32_t GameThing::GetSampleForAttack()
 {
 	return 0;
