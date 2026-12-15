@@ -276,6 +276,7 @@ public:
 static_assert(sizeof(LHInetWeather) == 0xec, "LHInetWeather size is incorrect");
 static_assert(offsetof(LHInetWeather, Storm) == 0x50, "LHInetWeather::Storm offset is incorrect");
 static_assert(offsetof(LHInetWeather, OriginalAmbient) == 0x78, "LHInetWeather::OriginalAmbient offset is incorrect");
+static_assert(offsetof(LHInetWeather, WeatherData) == 0x9c, "LHInetWeather::WeatherData offset is incorrect");
 static_assert(offsetof(LHInetWeather, Countries) == 0xa4, "LHInetWeather::Countries offset is incorrect");
 static_assert(offsetof(LHInetWeather, Locations) == 0xb4, "LHInetWeather::Locations offset is incorrect");
 static_assert(offsetof(LHInetWeather, Offline) == 0xcc, "LHInetWeather::Offline offset is incorrect");

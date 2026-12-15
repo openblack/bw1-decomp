@@ -2230,7 +2230,7 @@ Black/PFootball.cpp:
 	.rdata      start:0x0095FAE4 end:0x0096099C
 	.rdata$r    start:0x00A332E0 end:0x00A3343C
 	.CRT$XCU    start:0x00A47188 end:0x00A47198 align:4
-	.data       start:0x00C7F860 end:0x00C7FA34
+	.data       start:0x00C7F860 end:0x00C7F908
 	.bss        start:0x00DC7C88 end:0x00DC7F28
 
 Black/PhysicsObject.cpp:
@@ -2238,13 +2238,14 @@ Black/PhysicsObject.cpp:
 	.rdata      start:0x0096099C end:0x009609C8
 	.rdata$r    start:0x00A33440 end:0x00A3348C
 	.CRT$XCU    start:0x00A47198 end:0x00A471A8 align:4
-	.data       start:0x00C7FA34 end:0x00C7FBC8
+	.data       start:0x00C7F908 end:0x00C7FA5D
 	.bss        start:0x00DC7F28 end:0x00DC89D8
 
 Black/PlaceSupport.cpp:
 	.text       start:0x0064BDC0 end:0x0064D020
 	.rdata      start:0x009609C8 end:0x009609D8
 	.CRT$XCU    start:0x00A471A8 end:0x00A471C4 align:4
+	.data       start:0x00C7FA60 end:0x00C7FBC8
 	.bss        start:0x00DC89D8 end:0x00DC8B20
 
 Black/PlannedMultiMapFixed.cpp:
@@ -3032,13 +3033,14 @@ Black/StreetLantern.cpp:
 Black/StreetLight.cpp:
 	.text       start:0x00739B70 end:0x00739FA0
 	.CRT$XCU    start:0x00A478A8 end:0x00A478AC align:4
-	.data       start:0x00CA3850 end:0x00CA389C
+	.data       start:0x00CA3850 end:0x00CA3878
 
 Black/TerrainMaterialInfo.cpp:
 	.text       start:0x00739FA0 end:0x0073A220
 	.rdata      start:0x00A193C8 end:0x00A19404
 	.rdata$r    start:0x00A39BC0 end:0x00A39C0C
 	.CRT$XCU    start:0x00A478AC end:0x00A478B8 align:4
+	.data       start:0x00CA3878 end:0x00CA389C
 	.bss        start:0x00E21BD0 end:0x00E22EA8
 
 Black/TerrainMapInfo.cpp:

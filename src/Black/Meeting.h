@@ -3,6 +3,7 @@
 
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t */
+#include <Lionhead/LHLib/ver5.0/LHListNode.h>
 
 #include "GameThingWithPos.h" /* For struct GameThingWithPos */
 #include "LHPTR.h"            /* For LHPTR */
@@ -18,17 +19,32 @@ class Town;
 class Meeting : public GameThingWithPos
 {
 public:
-	uint8_t      field_0x28[0xc];
-	Town*        town;  /* 0x34 */
-	LHPTR<Dance> dance; /* 0x38 */
-	Meeting*     next;
+	enum MEETING_STATE
+	{
+		MEETING_STATE_ACTIVE,
+		MEETING_STATE_FINISHED
+	};
+	enum PROCESS_RESULT
+	{
+		PROCESS_RESULT_CONTINUE = 1,
+		PROCESS_RESULT_DELETED = 3
+	};
 
-	// Override methods
+	uint8_t             State;
+	uint32_t            StartTurn;
+	uint32_t            Duration;
+	LHPTR<Town>         HomeTown;
+	LHPTR<Dance>        CurrentDance;
+	LHListNode<Meeting> next;
 
-	// BW1W120 00606160 BW1M119 inlined
-	virtual ~Meeting();
+	// BW1W120 00606050 BW1M119 null
+	Meeting(bool32_t create_dance, uint8_t dance_type, const MapCoords& pos, Town* town, uint32_t duration);
+	// BW1W120 006061f0 BW1M119 null
+	uint32_t Process();
+	void     SetToZero();
+
 	// BW1W120 00606180 BW1M119 inlined
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 00606230 BW1M119 inlined
 	virtual GPlayer* GetPlayer();
 	// BW1W120 00606150 BW1M119 inlined

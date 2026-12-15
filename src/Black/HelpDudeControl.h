@@ -2,7 +2,7 @@
 #define BW1_DECOMP_HELP_DUDE_CONTROL_INCLUDED_H
 
 #include <assert.h> /* For static_assert */
-#include <stdint.h> /* For uint8_t */
+#include <stdint.h> /* For uint32_t */
 
 #include <re_common.h> /* For bool32_t */
 
@@ -22,15 +22,30 @@ enum HELPDUDE_ENUM
 	HELPDUDE_LAST = 2,
 };
 
+enum HELPDUDE_POINT_MODE
+{
+	HELPDUDE_POINT_MODE_NONE = 0,
+	HELPDUDE_POINT_MODE_3D = 1,
+	HELPDUDE_POINT_MODE_2D = 2,
+};
+
 struct HelpDudeControl
 {
-	bool32_t  Initialised;
-	HelpDude* Dudes[HELPDUDE_LAST];
-	bool32_t  Visible[HELPDUDE_LAST];
-	uint8_t   field_0x14[0x60];
-	bool32_t  Talking[HELPDUDE_LAST];
-	bool32_t  InterruptCough[HELPDUDE_LAST];
-	bool32_t  Updated;
+	bool32_t            Initialised;
+	HelpDude*           Dudes[HELPDUDE_LAST];
+	bool32_t            Visible[HELPDUDE_LAST];
+	float               field_0x14[HELPDUDE_LAST];
+	float               PointSideOffset[HELPDUDE_LAST];
+	float               PointHeightOffset[HELPDUDE_LAST];
+	bool                FlyToPoint[HELPDUDE_LAST];
+	uint32_t            field_0x30;
+	LHPoint             PointTarget[HELPDUDE_LAST];
+	HELPDUDE_POINT_MODE PointMode[HELPDUDE_LAST];
+	LHPoint             LookPoint[HELPDUDE_LAST];
+	bool32_t            HasLookPoint[HELPDUDE_LAST];
+	bool32_t            Talking[HELPDUDE_LAST];
+	bool32_t            InterruptCough[HELPDUDE_LAST];
+	bool32_t            Updated;
 
 	// BW1W120 inlined BW1M119 inlined
 	void AddDrawing()
@@ -59,6 +74,16 @@ struct HelpDudeControl
 #endif
 	// BW1W120 005c3750 BW1M119 01351710
 	void DontTalk(HELPDUDE_ENUM dude);
+	// BW1W120 005c3960 BW1M119 01351400
+	void SetPoint(HELPDUDE_ENUM dude, const LHPoint& point, bool32_t fly_to, float side_offset, float height_offset);
+	// BW1W120 005c39b0 BW1M119 01351340
+	void SetPoint(HELPDUDE_ENUM dude, const LHCoord& coord);
+	// BW1W120 005c39e0 BW1M119 013512e0
+	void ClearPoint(HELPDUDE_ENUM dude);
+	// BW1W120 005c39f0 BW1M119 01351260
+	void SetLookPoint(HELPDUDE_ENUM dude, const LHPoint& point);
+	// BW1W120 005c3a20 BW1M119 01351200
+	void ClearLookPoint(HELPDUDE_ENUM dude);
 	// BW1W120 005c3a30 BW1M119 01018450
 	void Update(float time_inc, float fade_speed);
 };

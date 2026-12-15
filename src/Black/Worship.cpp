@@ -1,11 +1,11 @@
 #include "CitadelPart.h"
 #include "FootpathFinder.h"
-#include "Game.h"
 #include "WorshipSiteInfo.h"
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>
 #include "PotInfo.h"
 #include "PhysicsObject.h"
 #include "Game3DObject.h"
+#include "Game.h"
 #include "Rand.h"
 #include "Town.h"
 #include "GameTimeConstants.h"
@@ -388,7 +388,7 @@ uint32_t WorshipSite::Process()
 		info.GestureAngularVelocity = 0.0f;
 		info.Active = true;
 		info.Strength = 1.0f;
-		if (ManaPathPSys->Process(info, GGameInfo::Info.MillisecondsPerGameTurn) == 5)
+		if (ManaPathPSys->Process(info, GGameInfo::Info.MillisecondsPerGameTurn) == PSysInterface::PROCESS_FINISHED)
 		{
 			delete ManaPathPSys;
 			ManaPathPSys = NULL;
@@ -399,7 +399,7 @@ uint32_t WorshipSite::Process()
 		FoodPot = NULL;
 	}
 	show_needs.Get()->Process();
-	return 1;
+	return true;
 }
 
 void WorshipSite::CreateManaPathSprite(const MapCoords& coords, float speed, GameThingWithPos* target)
