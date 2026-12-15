@@ -1811,7 +1811,7 @@ Black/MagicTree.cpp:
 	.bss        start:0x00C5910C end:0x00C59120
 
 Black/MagicVortex.cpp:
-	.text       start:0x005BA890 end:0x005BE0E0
+	.text       start:0x005BA890 end:0x005BE080
 	.rdata      start:0x0086B070 end:0x0086D56C
 	.rdata$r    start:0x008E5648 end:0x008E5864
 	.CRT$XCU    start:0x008F6A20 end:0x008F6A3C align:4
@@ -1819,7 +1819,7 @@ Black/MagicVortex.cpp:
 	.bss        start:0x00C59120 end:0x00C59218
 
 Black/MagicWood.cpp:
-	.text       start:0x005BE0E0 end:0x005BE2B0
+	.text       start:0x005BE080 end:0x005BE2B0
 	.rdata      start:0x0086D56C end:0x0086DDE4
 	.rdata$r    start:0x008E5868 end:0x008E58D4
 
@@ -1843,16 +1843,13 @@ Black/Mist.cpp:
 	.CRT$XCU    start:0x008F6A50 end:0x008F6A54 align:4
 	.data       start:0x00B20DD8 end:0x00B20DF0
 
-Black/Meeting.cpp:
-	.bss        start:0x00C59244 end:0x00C59248
-
 Black/Mobile.cpp:
 	.text       start:0x005C20A0 end:0x005C2220
 	.rdata      start:0x0086DE58 end:0x0086DE88
 	.rdata$r    start:0x008E5928 end:0x008E5974
 	.CRT$XCU    start:0x008F6A54 end:0x008F6A58 align:4
 	.data       start:0x00B20DF0 end:0x00B20E10
-	.bss        start:0x00C59248 end:0x00C59340
+	.bss        start:0x00C59244 end:0x00C59340
 
 Black/MobileObject.cpp:
 	.text       start:0x005C2220 end:0x005C33B0
@@ -2115,24 +2112,25 @@ Black/PCMain.cpp:
 
 Black/PFootball.cpp:
 	.text       start:0x005F2DF0 end:0x005F2F90
-	.rdata      start:0x0086ECD0 end:0x0086ED5C
+	.rdata      start:0x0086ECD0 end:0x0086ED58
 	.rdata$r    start:0x008E6800 end:0x008E68A4
 	.CRT$XCU    start:0x008F6BF8 end:0x008F6C04 align:4
-	.data       start:0x00B225B0 end:0x00B22724
+	.data       start:0x00B225B0 end:0x00B225F5
 	.bss        start:0x00C67888 end:0x00C67B28
 
 Black/PhysicsObject.cpp:
-	.text       start:0x005F2F90 end:0x005F61C0
-	.rdata      start:0x0086ED60 end:0x0086ED84
+	.text       start:0x005F2F90 end:0x005F6190
+	.rdata      start:0x0086ED58 end:0x0086ED84
 	.rdata$r    start:0x008E68A8 end:0x008E68F4
-	.CRT$XCU    start:0x008F6C04 end:0x008F6C14 align:4
-	.data       start:0x00B22724 end:0x00B228AC
+	.CRT$XCU    start:0x008F6C04 end:0x008F6C10 align:4
+	.data       start:0x00B225F8 end:0x00B22743
 	.bss        start:0x00C67B28 end:0x00C685D8
 
 Black/PlaceSupport.cpp:
-	.text       start:0x005F61C0 end:0x005F68E0
+	.text       start:0x005F6190 end:0x005F68E0
 	.rdata      start:0x0086ED84 end:0x0086ED94
-	.CRT$XCU    start:0x008F6C14 end:0x008F6C24 align:4
+	.CRT$XCU    start:0x008F6C10 end:0x008F6C24 align:4
+	.data       start:0x00B22744 end:0x00B228AC
 	.bss        start:0x00C685D8 end:0x00C68720
 
 Black/PlannedMultiMapFixed.cpp:
@@ -2880,19 +2878,20 @@ Black/Stream.cpp:
 	.bss        start:0x00CC1694 end:0x00CC16A8
 
 Black/StreetLantern.cpp:
-	.text       start:0x006CA4E0 end:0x006CAB50
+	.text       start:0x006CA4E0 end:0x006CAAE0
 	.data       start:0x00B45B14 end:0x00B45B34
 	.bss        start:0x00CC16A8 end:0x00CC16B0
 
 Black/StreetLight.cpp:
-	.text       start:0x006CAB50 end:0x006CAD70
-	.data       start:0x00B45B34 end:0x00B45B7C
+	.text       start:0x006CAAE0 end:0x006CAD70
+	.data       start:0x00B45B34 end:0x00B45B58
 
 Black/TerrainMaterialInfo.cpp:
 	.text       start:0x006CAD70 end:0x006CAF80
 	.rdata      start:0x008D0B50 end:0x008D0B8C
 	.rdata$r    start:0x008ECA78 end:0x008ECAC4
 	.CRT$XCU    start:0x008F7158 end:0x008F7160 align:4
+	.data       start:0x00B45B58 end:0x00B45B7C
 	.bss        start:0x00CC16B0 end:0x00CC2988
 
 Black/TerrainMapInfo.cpp:

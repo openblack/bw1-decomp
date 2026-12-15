@@ -181,8 +181,13 @@ struct PhysOb
 	void PrepareForDraw(LH3DObject* object, float blend);
 	// BW1W120 007fd140 BW1M119 01084510 (LHCombined Release)
 	void FillPositionMatrixGameFriendly(LHMatrix& matrix);
+#ifdef VERSION_BW1WCI
+	// BW1WCI 0081a160 BW1MCI119 null
+	bool CheckVGround();
+#else
 	// BW1W120 007fd4d0 BW1M119 01083960 (LHCombined Release)
 	void CheckVGround();
+#endif
 	// BW1W120 007fda60 BW1M119 01083640 (LHCombined Release)
 	void CheckVFaces(PhysOb* other);
 	// BW1W120 007fdd60 BW1M119 01083510 (LHCombined Release)

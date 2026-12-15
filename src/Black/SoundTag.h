@@ -26,7 +26,7 @@ public:
 	GameThingWithPos*    AttachedThing;
 	LHPoint              field_0x10;
 	LHPoint              field_0x1c;
-	uint32_t             field_0x28;
+	uint32_t             Sample;
 	uint32_t             BankIndex;
 	bool                 field_0x30;
 	bool32_t             IsAtmospheric;
@@ -40,7 +40,7 @@ public:
 	// BW1W120 0071e3c0 BW1M119 0151c1b0
 	virtual ~SoundTag();
 	// BW1W120 0071ecb0 BW1M119 0151b5d0
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 0071ec90 BW1M119 0151b650
 	virtual bool32_t Get3DSoundPos(LHPoint* pos);
 
