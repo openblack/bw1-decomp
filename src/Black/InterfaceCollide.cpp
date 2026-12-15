@@ -576,36 +576,38 @@ void GInterface::CalculateMagicCast(BINDABLE_ACTIONS* action, unsigned long* tex
                                     HELP_EVENT_TYPE* event)
 {
 	GInterface* playerInterface = GGame::g_game->MyInterface();
-	if (playerInterface->IsInInfluence())
+	if (!playerInterface->IsInInfluence())
 	{
-		Object*    object = playerInterface->Collide.object;
-		Object*    held = playerInterface->status->GetFirstObjectInCurrentHand();
-		SpellSeed* seed = held->IsSpellSeed();
-		if (!seed || !seed->info)
-			return;
-		MAGIC_TYPE magic = seed->GetSpellSeedInfo()->GetMagicType(playerInterface->Gesture);
-		if (object)
-		{
-			if (held->ValidToApplyThisToObject(playerInterface->status, object))
-			{
-				*action = BINDABLE_ACTION_ACTION;
-				*text = HELP_TEXT_TOOLTIP_15;
-				*event = HELP_EVENT_TYPE_9;
-				ToolTips::SubmitToolTips(*text, *action, *align, false, event);
-				return;
-			}
-		}
-		else if (held->ValidToApplyThisToMapCoord(playerInterface->status, playerInterface->Collide.pos))
+		CalculateMoveToolTip(action, text, align, event);
+		return;
+	}
+	Object*    object = playerInterface->Collide.object;
+	Object*    held = playerInterface->status->GetFirstObjectInCurrentHand();
+	SpellSeed* seed = held->IsSpellSeed();
+	if (!seed || !seed->info)
+		return;
+	MAGIC_TYPE magic = seed->GetSpellSeedInfo()->GetMagicType(playerInterface->Gesture);
+	if (object)
+	{
+		if (held->ValidToApplyThisToObject(playerInterface->status, object))
 		{
 			*action = BINDABLE_ACTION_ACTION;
 			*text = HELP_TEXT_TOOLTIP_15;
 			*event = HELP_EVENT_TYPE_9;
-			if (magic == MAGIC_TYPE_STORM_WIND_RAIN || magic == MAGIC_TYPE_STORM_WIND_RAIN_LIGHTNING ||
-			    magic == MAGIC_TYPE_TORNADO || magic == MAGIC_TYPE_SHIELD || magic == MAGIC_TYPE_PHYSICAL_SHIELD)
-				*text = HELP_TEXT_TOOLTIP_127;
 			ToolTips::SubmitToolTips(*text, *action, *align, false, event);
 			return;
 		}
+	}
+	else if (held->ValidToApplyThisToMapCoord(playerInterface->status, playerInterface->Collide.pos))
+	{
+		*action = BINDABLE_ACTION_ACTION;
+		*text = HELP_TEXT_TOOLTIP_15;
+		*event = HELP_EVENT_TYPE_9;
+		if (magic == MAGIC_TYPE_STORM_WIND_RAIN || magic == MAGIC_TYPE_STORM_WIND_RAIN_LIGHTNING ||
+		    magic == MAGIC_TYPE_TORNADO || magic == MAGIC_TYPE_SHIELD || magic == MAGIC_TYPE_PHYSICAL_SHIELD)
+			*text = HELP_TEXT_TOOLTIP_127;
+		ToolTips::SubmitToolTips(*text, *action, *align, false, event);
+		return;
 	}
 	CalculateMoveToolTip(action, text, align, event);
 }
