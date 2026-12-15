@@ -13,6 +13,12 @@ static const float WaterConeRadius = 6.0f;
 static const float PoweredWaterConeRadius = 12.0f;
 static const float WaterRippleInterval = 0.1f;
 
+#ifndef VERSION_BW1W120
+// fabricated: unreferenced 12-byte .bss slot after PI_OVER_2. Nothing names them; these names
+// hash after "_PI_OVER_2".
+static float unused[3];
+#endif
+
 bool32_t GMagicResourceInfo::CanCast(Object* object, GameThing* caster) const
 {
 	return GMagicObjectInfo::CanCast(object->Pos, caster);
