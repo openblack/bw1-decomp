@@ -30,6 +30,8 @@ public:
 
 	// Non-virtual methods
 
+	// BW1W120 005d5dd0
+	bool32_t IsObjectInteractable() const;
 	// BW1W120 005d5df0 BW1M119 0107b200
 	void Validate();
 	// BW1W120 005d5e40 BW1M119 010a07f0

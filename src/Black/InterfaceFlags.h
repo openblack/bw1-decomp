@@ -16,7 +16,7 @@ public:
 		{
 			uint8_t LandscapeLocked : 1;
 			uint8_t RSystemInProgress : 1;
-			uint8_t field_0x8_2 : 1;
+			uint8_t SelectLock : 1;
 			uint8_t ApplyLock : 1;
 			uint8_t Locked : 1;
 			uint8_t WaitForGive : 1;
@@ -31,12 +31,12 @@ public:
 			uint8_t field_0xa[2];
 		};
 	};
-	uint32_t field_0xc;
+	uint32_t LockGameTurn;
 	union {
 		uint8_t ClickFlags;
 		struct
 		{
-			uint8_t field_0x10_0 : 1;
+			uint8_t Zoom : 1;
 			uint8_t field_0x10_1 : 1;
 			uint8_t DoubleClicked : 1;
 			uint8_t field_0x10_3 : 5;
@@ -58,6 +58,8 @@ public:
 	bool32_t IsApply() const { return Apply == 1; }
 	// BW1W120 inlined BW1M119 011f7580
 	void ClearWaitForGive() { WaitForGive = 0; }
+	// BW1W120 005d6520
+	void SetSelectLock();
 	// BW1W120 005d6540 BW1M119 015e1820
 	void SetApplyLock();
 

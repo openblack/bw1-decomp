@@ -15,10 +15,14 @@
 
 // Forward Declares
 
+enum BINDABLE_ACTIONS;
+enum KEYALIGN;
 struct SnapShotData;
 
 struct Temple
 {
+	// BW1W120 00794a00 BW1M119 0153f060
+	void        CalculateTooltipsInsideCitadel(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align);
 	static void UpdateFade(); // 00794280
 	// BW1W120 00c2a150
 	static float FadeLevel;

@@ -26,6 +26,11 @@ enum HELP_EVENT_TYPE;
 // Immersion Foundation Classes: keep an effect's current iteration count
 #define IMM_EFFECT_DONT_CHANGE 0x80000000
 
+#define INTERFACE_HAND_STEP_DIVISOR 4
+#define INTERFACE_HAND_MAX_STEP     ((MAP_COORDS_FRACTION_MAX + 1) / 4)
+#define INTERFACE_HAND_SNAP_STEP    ((MAP_COORDS_FRACTION_MAX + 1) / 16)
+#define INTERFACE_NO_CROSS_TIME     250
+
 // Forward Declares
 
 class Base;
@@ -56,6 +61,8 @@ struct GInterfaceLimits
 	// BW1W120 inlined BW1M119 inlined
 	void Clear() { *(uint8_t*)this = 0; }
 	// BW1W120 inlined BW1M119 inlined
+	bool IsOnlyInteractWithHighlights() const;
+	// BW1W120 inlined BW1M119 inlined
 	void SetOnlyInteractWithHighlights() { OnlyInteractWithHighlights = 1; }
 	// BW1W120 inlined BW1M119 inlined
 	void SetNoEmptyHandApply() { NoEmptyHandApply = 1; }
@@ -75,7 +82,9 @@ public:
 	LHReleasedOSFile       file;               /* 0x50 */
 	uint32_t               IsSpecificPlayback; /* 0x15c */
 	uint32_t               IsAnyPlayback;      /* 0x160 */
-	uint8_t                field_0x164[0x30];
+	uint8_t                field_0x164[0x14];
+	GESTURE_TYPE           Gesture;
+	uint8_t                field_0x17c[0x18];
 	uint32_t               field_0x194;
 	Leash*                 LocalLeash;
 	Leash*                 Leash0x19c;
@@ -295,8 +304,24 @@ public:
 	void UpdateHandRenderCollide();
 	// BW1W120 005d5a70 BW1M119 010768d0
 	void UpdateInterfaceCollide();
+	// BW1W120 005d6590
+	bool32_t MoveHandTo(Object* object);
+	// BW1W120 005d65c0
+	bool32_t MoveHandTo(const MapCoords& pos);
+	// BW1W120 005d65f0
+	bool32_t MoveHandTo(int cell_x, int cell_z);
+	// BW1W120 005d6700
+	void MoveHandBy(int dx, int dy);
 	// BW1W120 005d7e40 BW1M119 01077010
 	void CalculateHandState();
+	// BW1W120 005d7f20 BW1M119 01077820
+	HAND_STATE CalculateHandStateNormal();
+	// BW1W120 005d8090 BW1M119 010a2800
+	HAND_STATE CalculateHandLandscapeState();
+	// BW1W120 005d80c0 BW1M119 0136d520
+	HAND_STATE CalculateLockedSelectState();
+	// BW1W120 005d8100 BW1M119 0136d4a0
+	HAND_STATE CalculateHandStateIntOff();
 	// BW1W120 005ce3f0 BW1M119 01363de0
 	static void SetupStatics();
 	// BW1W120 005ce410 BW1M119 01363d80
@@ -305,23 +330,32 @@ public:
 	static void CalculateToolTip(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align,
 	                             HELP_EVENT_TYPE* event);
 	// BW1W120 005d67d0 BW1M119 0136edf0
-	void CalculateInCitadel(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
+	static void CalculateInCitadel(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align,
+	                               HELP_EVENT_TYPE* event);
 	// BW1W120 005d67f0 BW1M119 01087f60
-	void CalculateLeashToolTip(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
+	static bool32_t CalculateLeashToolTip(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align,
+	                                      HELP_EVENT_TYPE* event);
 	// BW1W120 005d6980 BW1M119 0101ee20
-	void CalculateMoveToolTip(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
+	static void CalculateMoveToolTip(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align,
+	                                 HELP_EVENT_TYPE* event);
 	// BW1W120 005d6c10 BW1M119 0136e980
-	void CalculateMagicCast(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
+	static void CalculateMagicCast(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align,
+	                               HELP_EVENT_TYPE* event);
 	// BW1W120 005d6d70 BW1M119 0136e6c0
-	void CalculatePickUpOrCatch(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
+	static void CalculatePickUpOrCatch(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align,
+	                                   HELP_EVENT_TYPE* event);
 	// BW1W120 005d6f40 BW1M119 01086dd0
-	void CalculateObjectInHand(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
+	static void CalculateObjectInHand(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align,
+	                                  HELP_EVENT_TYPE* event);
 	// BW1W120 005d7190 BW1M119 0136ddc0
-	void CalculateOverObject(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
+	static void CalculateOverObject(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align,
+	                                HELP_EVENT_TYPE* event);
 	// BW1W120 005d76c0 BW1M119 0136dbe0
-	void CalculateDuringFight(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
+	static void CalculateDuringFight(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align,
+	                                 HELP_EVENT_TYPE* event);
 	// BW1W120 005d77c0 BW1M119 0136da00
-	void CalculateCanSelectLock(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align, HELP_EVENT_TYPE* event);
+	static void CalculateCanSelectLock(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align,
+	                                   HELP_EVENT_TYPE* event);
 	// BW1W120 005ceba0 BW1M119 01362e80
 	bool32_t LoadFiles();
 	// BW1W120 005d9130 BW1M119 01033f60
