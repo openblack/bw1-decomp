@@ -1,6 +1,7 @@
 #include <stdint.h>
 
-static uint32_t UnusedStatic[2] = {0};
+// BW1W120 00d381e0
+static uint32_t MagicObjectInfoSpare[2] = {0};
 
 #include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
 #include "MagicObjectInfo.h"
