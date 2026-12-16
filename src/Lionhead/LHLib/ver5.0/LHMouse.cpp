@@ -515,10 +515,33 @@ void LHMouse::PinImage(int16_t x, int16_t y)
 	LeaveCriticalSection(&LHScreen::CriticalSection);
 }
 
-static inline void OffsetRegion(LHRegion& region, int x, int y)
+static inline void OffsetRegion(LHRegion& region, long x, long y)
 {
-	region.start.Add(x, y);
-	region.end.Add(x, y);
+	LHCoord& start = region.start;
+	LHCoord& end = region.end;
+	start.Set(x + start.X(), y + start.Y());
+	end.Set(x + end.X(), y + end.Y());
+}
+
+static inline LH_RETURN ClipToScreen(LHRegion& region)
+{
+	if (region.start.X() < 0)
+		region.start.XSet(0);
+	else if (region.start.X() >= LHSys::GetScreen().Width())
+		return LH_FAIL;
+	if (region.start.Y() < 0)
+		region.start.YSet(0);
+	else if (region.start.Y() >= LHSys::GetScreen().Height())
+		return LH_FAIL;
+	if (region.end.X() < 0)
+		return LH_FAIL;
+	if (region.end.X() >= LHSys::GetScreen().Width())
+		region.end.XSet(LHSys::GetScreen().Width() - 1);
+	if (region.end.Y() < 0)
+		return LH_FAIL;
+	if (region.end.Y() >= LHSys::GetScreen().Height())
+		region.end.YSet(LHSys::GetScreen().Height() - 1);
+	return LH_OK;
 }
 
 void LHMouse::UpdateDrawRegions(LHSurface* surface)
@@ -557,30 +580,15 @@ void LHMouse::UpdateDrawRegions(LHSurface* surface)
 		}
 	}
 	DrawRegion.Set(position.X(), position.Y(), surface->GetWidth(), surface->GetHeight());
-	LHRegion* region = &DrawRegion;
-	if (region->start.X() < 0)
-		region->start.XSet(0);
-	else if (region->start.X() >= LHSys::GetScreen().Width())
-		goto offScreen;
-	if (region->start.Y() < 0)
-		region->start.YSet(0);
-	else if (region->start.Y() >= LHSys::GetScreen().Height())
-		goto offScreen;
-	if (region->end.X() < 0)
-		goto offScreen;
-	if (region->end.X() >= LHSys::GetScreen().Width())
-		region->end.XSet(LHSys::GetScreen().Width() - 1);
-	if (region->end.Y() >= 0)
+	if (ClipToScreen(DrawRegion) == LH_OK)
 	{
-		if (region->end.Y() >= LHSys::GetScreen().Height())
-			region->end.YSet(LHSys::GetScreen().Height() - 1);
 		SavedRegion = DrawRegion;
 		OffsetRegion(SavedRegion, -position.X(), -position.Y());
-		return;
 	}
-
-offScreen:
-	SetDoubleBuffered(false);
+	else
+	{
+		SetDoubleBuffered(false);
+	}
 }
 
 void LHMouse::Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE event_type)
@@ -884,12 +892,12 @@ int LHMouse::GetScreenUnderCursorNoSetup(LHSurface* surface, LHSurface* prev_sur
 		goto finished;
 
 	{
-		LHRegion cursorOverlap = overlap;
-		LHCoord  position(SavedRegion.X1() + (overlap.X1() - DrawRegion.X1()),
-		                  SavedRegion.Y1() + (overlap.Y1() - DrawRegion.Y1()));
-		int      y = PrevSavedRegion.Y1() - PrevDrawRegion.Y1();
-		int      x = PrevSavedRegion.X1() - PrevDrawRegion.X1();
-		OffsetRegion(overlap, x, y);
+		LHRegion cursorOverlap;
+		cursorOverlap.start.Set(overlap.X1(), overlap.Y1());
+		cursorOverlap.end.Set(overlap.X2(), overlap.Y2());
+		LHCoord position(SavedRegion.X1() + (overlap.X1() - DrawRegion.X1()),
+		                 SavedRegion.Y1() + (overlap.Y1() - DrawRegion.Y1()));
+		OffsetRegion(overlap, PrevSavedRegion.X1() - PrevDrawRegion.X1(), PrevSavedRegion.Y1() - PrevDrawRegion.Y1());
 		if (!Locked)
 		{
 			LHSurface* saved = SaveSurface[BufferToggle];
@@ -902,9 +910,7 @@ int LHMouse::GetScreenUnderCursorNoSetup(LHSurface* surface, LHSurface* prev_sur
 		{
 			position.Set(PrevSavedRegion.X1() + (cursorOverlap.X1() - PrevDrawRegion.X1()),
 			             PrevSavedRegion.Y1() + (cursorOverlap.Y1() - PrevDrawRegion.Y1()));
-			y = SavedRegion.Y1() - DrawRegion.Y1();
-			x = SavedRegion.X1() - DrawRegion.X1();
-			OffsetRegion(cursorOverlap, x, y);
+			OffsetRegion(cursorOverlap, SavedRegion.X1() - DrawRegion.X1(), SavedRegion.Y1() - DrawRegion.Y1());
 			LHSurface* saved = SaveSurface[BufferToggle];
 			result = saved->CopySurface(&cursorOverlap, &position, prev_surface->Surface, LH_COPY_DIRECTION_0x1,
 			                            prev_surface->HasTransparentColor);
