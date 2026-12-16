@@ -40,7 +40,7 @@ class Field : public Abode
 public:
 	LHListNode<Field>       next;
 	uint32_t                field_0xc8;
-	uint8_t                 field_0xcc;
+	uint8_t                 CropsPlanted;
 	float                   Ripeness;
 	LHLinkedList<Villager*> Farmers;
 	float                   FoodAmount;

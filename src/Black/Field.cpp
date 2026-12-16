@@ -6,6 +6,11 @@
 #include "ColourConstants.h" /* For White */
 #include "FieldTypeInfo.h"
 #include <chlasm/HelpTextEnums.h> /* For HELP_TEXT_* */
+#include "FieldInfo.h"
+#include "Game.h"
+#include "InterfaceStatus.h"
+#include "LandFeature.h"
+#include "PSysGlobal.h"
 
 GFieldTypeInfo GFieldTypeInfo::Infos[FIELD_INFO_TYPE_LAST];
 
@@ -176,4 +181,110 @@ int Field::IsField()
 Town* Field::GetTown()
 {
 	return town.Get();
+}
+
+GFieldInfo::~GFieldInfo() {}
+
+bool32_t Field::BenefitsFromHavingWaterSprinkledOnIt(Creature* creature)
+{
+	return IsFieldWhichNeedsWatering(creature);
+}
+
+Field::~Field() {}
+
+void Field::AddFarmer(Villager* farmer)
+{
+	if (Farmers.IsThisInList(farmer) || farmer == NULL)
+		return;
+	Farmers.Add(farmer);
+}
+
+void Field::GetFireGPHXDrawn(bool* param_1, bool* param_2, bool* param_3, bool* param_4)
+{
+	Object::GetFireGPHXDrawn(param_1, param_2, param_3, param_4);
+	*param_4 = false;
+}
+
+bool32_t Field::IsEffectReceiver(EffectValues* effect)
+{
+	if (ValidForPlaceInHand(NULL))
+		return true;
+	return effect == NULL || effect->numbers.values[EFFECT_TYPE_BURN] <= 0.0f;
+}
+
+bool32_t Field::ValidForPlaceInHand(GInterfaceStatus* status)
+{
+	return Ripeness > 0.0f && FoodAmount > 0.0f;
+}
+
+bool32_t Field::PlantCrop(const MapCoords& coords)
+{
+	if (CropsPlanted < type_info->MaxCrops)
+	{
+		CropsPlanted++;
+		return true;
+	}
+	return false;
+}
+
+bool32_t Field::GetPlantCropPos()
+{
+	return CropsPlanted < type_info->MaxCrops;
+}
+
+float Field::GetPercentFull()
+{
+	return CropsPlanted / type_info->MaxCrops;
+}
+
+float Field::GetFoodValue()
+{
+	if (Ripeness < type_info->RipenessForFood)
+		return 0.0f;
+	return FoodAmount;
+}
+
+bool32_t Field::IsUnripe()
+{
+	return Ripeness >= type_info->RipenessForFood;
+}
+
+bool32_t Field::ValidForLockedSelectProcess(GInterfaceStatus* status)
+{
+	return Ripeness > 0.0f && FoodAmount > 1.0f;
+}
+
+bool32_t Field::NetworkUnfriendlyLockedSelect(ControlHandUpdateInfo* info)
+{
+	return Ripeness > 0.0f && FoodAmount > 0.0f;
+}
+
+bool32_t Field::NetworkFriendlyEndLockedSelect(GInterfaceStatus* status)
+{
+	PSysGlobal::StopMultiPickup(status);
+	return true;
+}
+
+uint32_t Field::GetDiscipleStateIfInteractedWith(GInterfaceStatus* status, Villager* villager)
+{
+	if (status->GetPlayer() == villager->GetPlayer())
+		return IsBuilt() == true ? VILLAGER_DISCIPLE_FARMER : VILLAGER_DISCIPLE_BUILDER;
+	return VILLAGER_DISCIPLE_NONE;
+}
+
+float Field::GetPercentFullWithFood()
+{
+	return FoodAmount / type_info->MaxFood;
+}
+
+float Field::ReduceLife(float value, GPlayer* player)
+{
+	return GetLife();
+}
+
+bool32_t Field::Built()
+{
+	bool32_t built = Abode::Built();
+	RequestChangeTexture(this);
+	return built;
 }
