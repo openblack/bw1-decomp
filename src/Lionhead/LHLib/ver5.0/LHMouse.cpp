@@ -426,10 +426,10 @@ LH_RETURN LHSurface::Blit(LHRegion* region, LHCoord* position, LH_SCREEN_BUFFER 
 int LHMouse::SetSpriteFlags(unsigned long flags)
 {
 	EnterCriticalSection(&LHScreen::CriticalSection);
-	LHSurface* single = SingleSurface;
 	SpriteFlags = flags;
-	int result =
-		single ? single->SetSpriteFlags(SpriteFlags & (LH_SPRITE_DRAW_FLIP_X | LH_SPRITE_DRAW_FLIP_Y)) : SpriteFlags;
+	LH_RETURN result;
+	if (SingleSurface)
+		result = SingleSurface->SetSpriteFlags(SpriteFlags & (LH_SPRITE_DRAW_FLIP_X | LH_SPRITE_DRAW_FLIP_Y));
 	if (FrameSurfaces)
 	{
 		for (uint16_t i = 0; i < FrameCount16; ++i)
