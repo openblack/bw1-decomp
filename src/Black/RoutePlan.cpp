@@ -423,33 +423,41 @@ static inline void ExcludeFromIslandFill(uint8_t& cell)
 	cell = WithIslandNumber(cell, LAND_AVOID_NO_ISLAND);
 }
 
-void CreateMultiIsland()
+static inline void ApplyIsleOneExclusions()
 {
-	int          island = LAND_AVOID_NO_ISLAND;
-	bool32_t     searchForSeed = true;
 	const char*  landscapePath = LH3DIsland::g_name_mnt_to_load;
 	const size_t pathLength = strlen(landscapePath);
 	const size_t prefixLength = sizeof(ISLE_ONE_PREFIX) - 1;
 	const size_t lndExtensionLength = 3;
 	const size_t fileNameLength = prefixLength + lndExtensionLength;
-	if (strncmp(landscapePath + pathLength - fileNameLength, ISLE_ONE_PREFIX, prefixLength) == 0)
+	if (strncmp(landscapePath + pathLength - fileNameLength, ISLE_ONE_PREFIX, prefixLength) != 0)
 	{
-		ExcludeFromIslandFill(LandAvoid[260][328]);
-		ExcludeFromIslandFill(LandAvoid[261][327]);
-		ExcludeFromIslandFill(LandAvoid[263][327]);
-		ExcludeFromIslandFill(LandAvoid[262][327]);
-		ExcludeFromIslandFill(LandAvoid[261][328]);
-		ExcludeFromIslandFill(LandAvoid[260][329]);
-		ExcludeFromIslandFill(LandAvoid[263][326]);
-		ExcludeFromIslandFill(LandAvoid[264][326]);
-		ExcludeFromIslandFill(LandAvoid[265][326]);
-		ExcludeFromIslandFill(LandAvoid[266][326]);
-		ExcludeFromIslandFill(LandAvoid[267][326]);
-		ExcludeFromIslandFill(LandAvoid[255][331]);
-		ExcludeFromIslandFill(LandAvoid[255][332]);
-		ExcludeFromIslandFill(LandAvoid[255][333]);
-		ExcludeFromIslandFill(LandAvoid[255][334]);
+		return;
 	}
+
+	ExcludeFromIslandFill(LandAvoid[260][328]);
+	ExcludeFromIslandFill(LandAvoid[261][327]);
+	ExcludeFromIslandFill(LandAvoid[263][327]);
+	ExcludeFromIslandFill(LandAvoid[262][327]);
+	ExcludeFromIslandFill(LandAvoid[261][328]);
+	ExcludeFromIslandFill(LandAvoid[260][329]);
+	ExcludeFromIslandFill(LandAvoid[263][326]);
+	ExcludeFromIslandFill(LandAvoid[264][326]);
+	ExcludeFromIslandFill(LandAvoid[265][326]);
+	ExcludeFromIslandFill(LandAvoid[266][326]);
+	ExcludeFromIslandFill(LandAvoid[267][326]);
+	ExcludeFromIslandFill(LandAvoid[255][331]);
+	ExcludeFromIslandFill(LandAvoid[255][332]);
+	ExcludeFromIslandFill(LandAvoid[255][333]);
+	ExcludeFromIslandFill(LandAvoid[255][334]);
+}
+
+void CreateMultiIsland()
+{
+	int      island = LAND_AVOID_NO_ISLAND;
+	bool32_t searchForSeed = true;
+
+	ApplyIsleOneExclusions();
 
 	const uint8_t* cells = reinterpret_cast<const uint8_t*>(&LandAvoid);
 	while (searchForSeed)
