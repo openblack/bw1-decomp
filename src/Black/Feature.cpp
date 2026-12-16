@@ -116,13 +116,13 @@ static inline int EncodeScriptFloat(float value)
 
 uint32_t Feature::SaveObject(LHOSFile& file, const MapCoords* origin)
 {
-	char commandText[200];
-	char coordText[100];
-	char infoText[100];
-
 	const bool32_t shouldSave = CheckAndSetSaved();
 	if (shouldSave)
 	{
+		char commandText[200];
+		char coordText[100];
+		char infoText[100];
+
 		MapCoords   relativePos = (origin != NULL) ? (Pos - *origin) : Pos;
 		const float scale = GetScale();
 		const float yAngle = GetYAngle();
@@ -232,13 +232,13 @@ void Flowers::CallVirtualFunctionsForCreation(const MapCoords& coords)
 
 uint32_t Flowers::SaveObject(LHOSFile& file, const MapCoords* origin)
 {
-	char commandText[200];
-	char coordText[100];
-	char infoText[100];
-
 	const bool32_t shouldSave = CheckAndSetSaved();
 	if (shouldSave)
 	{
+		char commandText[200];
+		char coordText[100];
+		char infoText[100];
+
 		MapCoords   relativePos = (origin != NULL) ? (Pos - *origin) : Pos;
 		const float scale = GetScale();
 		const float yAngle = GetYAngle();
@@ -312,8 +312,9 @@ void Feature::AddToRoutePlan(RPHolder* holder, Creature* creature, bool32_t upda
 		LHMatrix matrix;
 		GetWorldMatrix(&matrix);
 
-		int     sample;
-		LHPoint edgeStep(BOWLING_ROUTE_WIDTH / BowlingRoutePointsPerEdge, 0.0f, 0.0f);
+		int         sample;
+		const float frontStepX = BOWLING_ROUTE_WIDTH / BowlingRoutePointsPerEdge;
+		LHPoint     edgeStep(frontStepX, 0.0f, 0.0f);
 		for (sample = 0; sample < BowlingRoutePointsPerEdge; sample++)
 		{
 			LHPoint frontEdgePoint(-BOWLING_ROUTE_HALF_WIDTH, 0.0f, BOWLING_ROUTE_FRONT);
@@ -329,7 +330,8 @@ void Feature::AddToRoutePlan(RPHolder* holder, Creature* creature, bool32_t upda
 			}
 		}
 
-		edgeStep.Set(0.0f, 0.0f, -(BOWLING_ROUTE_LENGTH / BowlingRoutePointsPerEdge));
+		const float sideStepZ = -(BOWLING_ROUTE_LENGTH / BowlingRoutePointsPerEdge);
+		edgeStep.Set(0.0f, 0.0f, sideStepZ);
 		for (sample = 0; sample < BowlingRoutePointsPerEdge; sample++)
 		{
 			LHPoint leftEdgePoint(-BOWLING_ROUTE_HALF_WIDTH, 0.0f, BOWLING_ROUTE_FRONT);
