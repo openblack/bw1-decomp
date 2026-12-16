@@ -1754,15 +1754,17 @@ Black/logo.cpp:
 
 Black/MagicCreatureSpellInfo.cpp:
 	.text       start:0x005B8120 end:0x005B8200
+	.rdata      start:0x008694DC end:0x008694E4
 	.CRT$XCU    start:0x008F69E4 end:0x008F69EC align:4
+	.data       start:0x00B209E4 end:0x00B20A0C
 	.bss        start:0x00C58BE0 end:0x00C58BEC
 
 Black/MagicFood.cpp:
 	.text       start:0x005B8200 end:0x005B84D0
-	.rdata      start:0x008694DC end:0x00869D64
+	.rdata      start:0x008694E4 end:0x00869D64
 	.rdata$r    start:0x008E5458 end:0x008E54C4
 	.CRT$XCU    start:0x008F69EC end:0x008F69F0 align:4
-	.data       start:0x00B209E4 end:0x00B20A4C
+	.data       start:0x00B20A0C end:0x00B20A4C
 	.bss        start:0x00C58BEC end:0x00C58BF4
 
 Black/MagicFoodInfo.cpp:
@@ -2939,7 +2941,7 @@ Black/Town.cpp:
 
 Black/TownAttitudeToCreature.cpp:
 	.text       start:0x006D5880 end:0x006D5BD0
-	.rdata      start:0x008D11A8 end:0x008D11F0
+	.rdata      start:0x008D11A8 end:0x008D11E4
 	.rdata$r    start:0x008ECC70 end:0x008ECCBC
 	.CRT$XCU    start:0x008F7188 end:0x008F7190 align:4
 	.data       start:0x00B45C48 end:0x00B45C90
@@ -2947,6 +2949,7 @@ Black/TownAttitudeToCreature.cpp:
 
 Black/TownCentre.cpp:
 	.text       start:0x006D5BD0 end:0x006D68D0
+	.rdata      start:0x008D11E4 end:0x008D11F0
 	.CRT$XCU    start:0x008F7190 end:0x008F7194 align:4
 	.data       start:0x00B45C90 end:0x00B45D9C
 	.bss        start:0x00CC35B8 end:0x00CC35C4
