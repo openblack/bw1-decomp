@@ -51,7 +51,7 @@ bool32_t PSysManager::Load(GameOSFile& file)
 {
 	if (PSysBase::Load(file))
 	{
-		LoadIt(file, field_0x14);
+		LoadIt(file, NumAtoms);
 		LoadSafe(file, Player);
 		LoadList(file, Collections);
 		LoadSafe(file, ProcessInfo);

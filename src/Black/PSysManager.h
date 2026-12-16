@@ -39,7 +39,7 @@ public:
 	// BW1W120 00d4e0f0 BW1M119 null
 	static float OneOverTimeStep;
 
-	long                          field_0x14;
+	long                          NumAtoms;
 	GPlayer*                      Player;
 	LHLinkedList<AtomCollection*> Collections;
 	PSysProcessInfo               ProcessInfo;
