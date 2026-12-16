@@ -50,7 +50,7 @@ bool32_t PSysManager::Save(GameOSFile& file)
 {
 	if (PSysBase::Save(file))
 	{
-		SaveIt(file, field_0x14);
+		SaveIt(file, NumAtoms);
 		SaveSafe(file, Player);
 		SaveList(file, Collections);
 		SaveSafe(file, ProcessInfo);
