@@ -204,7 +204,7 @@ struct LHMouse
 	}
 
 	// BW1W120 007e4810 BW1M119 011c9478 (LHCombined Release)
-	int UpdateDeltaPos();
+	void UpdateDeltaPos();
 	// BW1W120 007e48c0 BW1M119 01146b10 (LHCombined Release)
 	int InitDirectInput();
 	// BW1W120 007e49a0 BW1M119 01007030 (LHCombined Release)
@@ -232,7 +232,7 @@ struct LHMouse
 	// BW1W120 007e5b20 BW1M119 01145690 (LHCombined Release)
 	void SetCurrentCursorAnimFrame(unsigned long frame);
 	// BW1W120 007e5b30 BW1M119 011454e0 (LHCombined Release)
-	int SetAnimFrame();
+	void SetAnimFrame();
 	// BW1W120 007e5bf0 BW1M119 011451b0 (LHCombined Release)
 	void SetAnimateImages(LH_ANIMATE_IMAGE_TYPE imageType, void* images, unsigned long index);
 	// BW1W120 007e5ea0 BW1M119 01144d10 (LHCombined Release)

@@ -1,5 +1,6 @@
 #include <Lionhead/LHLib/ver5.0/LHMouse.h>
 
+#include <limits.h>
 #include <new>
 #include <windows.h>
 
@@ -64,48 +65,53 @@ LHMouse::LHMouse()
 	AccumDelta.y = 0;
 }
 
-int LHMouse::UpdateDeltaPos()
+void LHMouse::UpdateDeltaPos()
 {
-	DIMOUSESTATE state;
-	int          result = (int)gMouseDevice;
 	if (gMouseDevice)
 	{
-		result = gMouseDevice->GetDeviceState(sizeof(DIMOUSESTATE), &state);
-		if (((result != DIERR_INPUTLOST) && (result != DIERR_NOTACQUIRED)) || (result = gMouseDevice->Acquire()) >= 0)
+		DIMOUSESTATE state;
+		HRESULT      result;
+		do
 		{
-			if (result >= 0)
+			result = gMouseDevice->GetDeviceState(sizeof(state), &state);
+			if (result == DIERR_INPUTLOST || result == DIERR_NOTACQUIRED)
 			{
-				if (MouseWheelSkip)
-				{
-					MouseWheelSkip = 0;
-				}
-				else
-				{
-					if ((int16_t)state.lZ < 2000)
-						MouseWheelAccum += (int16_t)state.lZ;
-					if (state.lZ)
-						IsWheelPresent = 1;
-				}
-				AccumDelta.x += state.lX;
-				AccumDelta.y += state.lY;
+				result = gMouseDevice->Acquire();
+				if (FAILED(result))
+					return;
 			}
+			else
+				break;
+		} while (result == DIERR_NOTACQUIRED);
+
+		if (SUCCEEDED(result))
+		{
+			if (MouseWheelSkip)
+				MouseWheelSkip = false;
+			else
+			{
+				if ((int16_t)state.lZ < 2000)
+					LHSys::GetMouse().MouseWheelAccum += (int16_t)state.lZ;
+				if (state.lZ)
+					IsWheelPresent = true;
+			}
+			AccumDelta.Add(state.lX, state.lY);
 		}
 	}
-	return result;
 }
 
 int LHMouse::InitDirectInput()
 {
-	if (DirectInputCreateA(LHSys::GetInstance(), DIRECTINPUT_VERSION, &gDirectInput, NULL) < 0)
+	if (FAILED(DirectInputCreateA(LHSys::GetInstance(), DIRECTINPUT_VERSION, &gDirectInput, NULL)))
 		return 2;
-	if (gDirectInput->CreateDevice(GUID_SysMouse, (LPDIRECTINPUTDEVICEA*)&gMouseDevice, NULL) < 0)
+	if (FAILED(gDirectInput->CreateDevice(GUID_SysMouse, &gMouseDevice, NULL)))
 		return 2;
-	if (gMouseDevice->SetDataFormat(&c_dfDIMouse) < 0)
+	if (FAILED(gMouseDevice->SetDataFormat(&c_dfDIMouse)))
 		return 2;
-	if (gMouseDevice->SetCooperativeLevel(LHSys::GetScreen().MsWindowHandle, DISCL_NONEXCLUSIVE | DISCL_FOREGROUND) >=
-	    0)
-		return gMouseDevice->Acquire() >= 0 ? 0 : 2;
-	return 2;
+	HWND window = LHSys::GetScreen().MsWindowHandle;
+	if (FAILED(gMouseDevice->SetCooperativeLevel(window, DISCL_NONEXCLUSIVE | DISCL_FOREGROUND)))
+		return 2;
+	return FAILED(gMouseDevice->Acquire()) ? 2 : 0;
 }
 
 int LHMouse::ShutdownDirectInput()
@@ -174,66 +180,54 @@ void LHMouse::SetMouseMargin(LHCoord margin)
 
 void LHMouse::SetButtons(uint8_t button)
 {
-	// TODO(nonmatching): pressed/held masks allocated to different registers than the original.
 	EnterCriticalSection(&LHScreen::CriticalSection);
-	uint8_t pressed = ButtonPressed | button;
-	uint8_t held = Buttons | button;
-	ButtonPressed = pressed;
-	Buttons = held;
+	ButtonPressed |= button;
+	Buttons |= button;
 	switch (button)
 	{
-	case 2:
-		ButtonPos[1].x = DefaultPos.x;
-		ButtonPos[1].y = DefaultPos.y;
-		ButtonPressed = pressed & 0xF7;
-		Buttons = held & 0xF7;
+	case LH_MOUSE_BUTTON_RIGHT_DOWN:
+		ButtonPos[1] = DefaultPos;
+		ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_UP;
+		Buttons &= ~LH_MOUSE_BUTTON_RIGHT_UP;
 		LeaveCriticalSection(&LHScreen::CriticalSection);
 		break;
-	case 8:
-		ButtonPos[4].x = DefaultPos.x;
-		ButtonPos[4].y = DefaultPos.y;
-		Buttons = held & 0xFD;
+	case LH_MOUSE_BUTTON_RIGHT_UP:
+		ButtonPos[4] = DefaultPos;
+		Buttons &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
 		LeaveCriticalSection(&LHScreen::CriticalSection);
 		break;
-	case 0x40:
-		ButtonPos[2].x = DefaultPos.x;
-		ButtonPos[2].y = DefaultPos.y;
-		ButtonPressed = pressed & 0x7F;
-		Buttons = held & 0x7F;
+	case LH_MOUSE_BUTTON_MIDDLE_DOWN:
+		ButtonPos[2] = DefaultPos;
+		ButtonPressed &= ~LH_MOUSE_BUTTON_MIDDLE_UP;
+		Buttons &= ~LH_MOUSE_BUTTON_MIDDLE_UP;
 		LeaveCriticalSection(&LHScreen::CriticalSection);
 		break;
-	case 0x80:
-		ButtonPos[5].x = DefaultPos.x;
-		ButtonPos[5].y = DefaultPos.y;
-		Buttons = held & 0xBF;
+	case LH_MOUSE_BUTTON_MIDDLE_UP:
+		ButtonPos[5] = DefaultPos;
+		Buttons &= ~LH_MOUSE_BUTTON_MIDDLE_DOWN;
 		LeaveCriticalSection(&LHScreen::CriticalSection);
 		break;
-	case 1:
-		ButtonPos[0].x = DefaultPos.x;
-		ButtonPos[0].y = DefaultPos.y;
-		ButtonPressed = pressed & 0xFB;
-		Buttons = held & 0xFB;
+	case LH_MOUSE_BUTTON_LEFT_DOWN:
+		ButtonPos[0] = DefaultPos;
+		ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_UP;
+		Buttons &= ~LH_MOUSE_BUTTON_LEFT_UP;
 		LeaveCriticalSection(&LHScreen::CriticalSection);
 		break;
-	case 4:
-		ButtonPos[3].x = DefaultPos.x;
-		ButtonPos[3].y = DefaultPos.y;
-		Buttons = held & 0xFE;
+	case LH_MOUSE_BUTTON_LEFT_UP:
+		ButtonPos[3] = DefaultPos;
+		Buttons &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
 		LeaveCriticalSection(&LHScreen::CriticalSection);
 		break;
-	case 0x10:
-		ButtonPos[6].x = DefaultPos.x;
-		ButtonPos[6].y = DefaultPos.y;
+	case LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK:
+		ButtonPos[6] = DefaultPos;
 		LeaveCriticalSection(&LHScreen::CriticalSection);
 		break;
-	case 0x20:
-		ButtonPos[7].x = DefaultPos.x;
-		ButtonPos[7].y = DefaultPos.y;
+	case LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK:
+		ButtonPos[7] = DefaultPos;
 		LeaveCriticalSection(&LHScreen::CriticalSection);
 		break;
 	case 0:
-		ButtonPos[8].x = DefaultPos.x;
-		ButtonPos[8].y = DefaultPos.y;
+		ButtonPos[8] = DefaultPos;
 		// fallthrough to the shared unlock
 	default:
 		LeaveCriticalSection(&LHScreen::CriticalSection);
@@ -483,13 +477,11 @@ int LHMouse::SetCursor(void* image, LH_MOUSE_IMAGE_TYPE imageType, bool32_t real
 
 void LHMouse::PinImage(int16_t x, int16_t y)
 {
-	// TODO(nonmatching)
 	EnterCriticalSection(&LHScreen::CriticalSection);
 	Pinned = 1;
-	if (x == (int16_t)0x8000)
+	if (x == SHRT_MIN)
 	{
-		PinPos.x = DefaultPos.x;
-		PinPos.y = DefaultPos.y;
+		PinPos = DefaultPos;
 	}
 	else
 	{
@@ -714,68 +706,46 @@ void LHMouse::Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE eventType)
 
 void LHMouse::SetCurrentCursorAnimFrame(unsigned long frame)
 {
-	// TODO(nonmatching)
 	CurrentFrame = frame;
 }
 
-int LHMouse::SetAnimFrame()
+void LHMouse::SetAnimFrame()
 {
-	// TODO(nonmatching)
-	if (AnimType == 1)
+	switch (AnimType)
 	{
-		unsigned int frame = CurrentFrame;
-		if (frame < (uint16_t)(FrameCount - 1))
+	case LH_ANIMATE_TYPE_0x1:
+		if ((unsigned int)CurrentFrame < (uint16_t)(FrameCount - 1))
+			++CurrentFrame;
+		else
 		{
-			CurrentFrame = frame + 1;
-			return CurrentFrame;
+			CurrentFrame = 0;
+			PostMessageA(LHSys::GetScreen().MsWindowHandle, WM_APP + 6, 0, 0);
 		}
-		CurrentFrame = 0;
-		return PostMessageA(LHSys::GetScreen().MsWindowHandle, 0x8006, 0, 0);
-	}
-	if (AnimType != 2)
-	{
-		int result = AnimType - 3;
-		if (AnimType == 3)
+		break;
+	case LH_ANIMATE_TYPE_0x2:
+		if (!AnimReverse)
 		{
-			int frame = CurrentFrame;
-			if (FrameCount16)
+			if ((unsigned int)CurrentFrame < (uint16_t)(FrameCount - 1))
+				++CurrentFrame;
+			else if (!(Buttons & LH_MOUSE_BUTTON_LEFT_DOWN))
 			{
-				unsigned int count = FrameCount16;
-				result = (unsigned int)(frame + 1) / count;
-				CurrentFrame = (unsigned int)(frame + 1) % count;
-			}
-			else
-			{
-				result = (unsigned int)(frame + 1) / (unsigned int)FrameCount;
-				CurrentFrame = (unsigned int)(frame + 1) % (unsigned int)FrameCount;
+				if (CurrentFrame)
+					--CurrentFrame;
+				AnimReverse = true;
 			}
 		}
-		return result;
+		else if (CurrentFrame)
+			--CurrentFrame;
+		else
+			PostMessageA(LHSys::GetScreen().MsWindowHandle, WM_APP + 6, 0, 0);
+		break;
+	case LH_ANIMATE_TYPE_0x3:
+		if (FrameCount16)
+			CurrentFrame = ((unsigned int)CurrentFrame + 1) % FrameCount16;
+		else
+			CurrentFrame = ((unsigned int)CurrentFrame + 1) % (unsigned int)FrameCount;
+		break;
 	}
-	int result = CurrentFrame;
-	if (AnimReverse)
-	{
-		if (result)
-		{
-			CurrentFrame = --result;
-			return result;
-		}
-		return PostMessageA(LHSys::GetScreen().MsWindowHandle, 0x8006, 0, 0);
-	}
-	if ((unsigned int)result >= (uint16_t)(FrameCount - 1))
-	{
-		if ((Buttons & 1) == 0)
-		{
-			if (result)
-				CurrentFrame = --result;
-			AnimReverse = 1;
-		}
-	}
-	else
-	{
-		CurrentFrame = ++result;
-	}
-	return result;
 }
 
 void LHMouse::SetAnimateImages(LH_ANIMATE_IMAGE_TYPE imageType, void* images, unsigned long index)
