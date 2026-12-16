@@ -81,6 +81,41 @@ public:
 	uint32_t field_0x54;
 	long     field_0x58[8];
 
+	CPDesireNodeInfo(char*                            name,
+	                 float (GComputerPlayer::*find_function)(CPDesireNode& node),
+	                 float (GComputerPlayer::*cheat_function)(CPDesireNode& node),
+	                 bool32_t (GComputerPlayer::*perform_function)(CPDesireNode& node),
+	                 float    field_0x48_value,
+	                 float    field_0x4c_value,
+	                 float    field_0x50_value,
+	                 uint32_t field_0x54_value,
+	                 long     child0,
+	                 long     child1,
+	                 long     child2,
+	                 long     child3,
+	                 long     child4,
+	                 long     child5,
+	                 long     child6,
+	                 long     child7)
+	{
+		Name              = name;
+		FindFunction      = find_function;
+		CheatFunction     = cheat_function;
+		PerformFunction   = perform_function;
+		field_0x48        = field_0x48_value;
+		field_0x4c        = field_0x4c_value;
+		field_0x50        = field_0x50_value;
+		field_0x54        = field_0x54_value;
+		field_0x58[0]     = child0;
+		field_0x58[1]     = child1;
+		field_0x58[2]     = child2;
+		field_0x58[3]     = child3;
+		field_0x58[4]     = child4;
+		field_0x58[5]     = child5;
+		field_0x58[6]     = child6;
+		field_0x58[7]     = child7;
+	}
+
 	// Override methods
 
 	// BW1W120 00655b70 BW1M119 014b2f20
@@ -395,6 +430,8 @@ public:
 	float CheatFindAnyObjectToAttachLeashTo(CPDesireNode& node);
 	// BW1W120 0065dad0 BW1M119 015df5d0
 	float CheatFindAnyOldAbode(CPDesireNode& node);
+	// BW1W120 00664b40 BW1M119 014c6fe0
+	float FindPlayerToDefeatAndReturnHowSensibleToDefeat(CPDesireNode& node);
 	// BW1W120 006642b0 BW1M119 014c5ba0
 	void LoadPersonalltyTree(char* file_name);
 	// BW1W120 00664000 BW1M119 014c6210
