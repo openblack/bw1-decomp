@@ -12,7 +12,6 @@
 #define ISLE_ONE_PREFIX      "Isle01."
 #define LAND_AVOID_TYPE_MASK 7
 #define UNASSIGNED_ISLAND    31
-#define ISLAND_MASK          (UNASSIGNED_ISLAND << 3)
 #define MAX_ISLANDS          25
 
 #undef ORIGINAL_LINE
@@ -61,7 +60,7 @@ static inline uint8_t LandAvoidType(uint8_t cell)
 static inline void SetLandAvoidType(uint8_t& cell, LAND_AVOID_TYPE type)
 {
 #ifdef VERSION_BW1WCI
-	cell = (cell & ISLAND_MASK) | type;
+	cell = (cell & (UNASSIGNED_ISLAND << 3)) | type;
 #else
 	cell = type;
 #endif
@@ -181,7 +180,7 @@ void ValidateLandAvoid()
 			{
 #ifdef VERSION_BW1WCI
 				const int index = z * LAND_MAP_SIZE + x;
-				cells[index] = (cells[index] & ISLAND_MASK) | LAND_AVOID_TYPE_UNREACHED;
+				cells[index] = (cells[index] & (UNASSIGNED_ISLAND << 3)) | LAND_AVOID_TYPE_UNREACHED;
 				cells[index] = WithIslandNumber(cells[index], UNASSIGNED_ISLAND);
 #else
 				LandAvoid[z][x] = LAND_AVOID_TYPE_UNREACHED;
@@ -193,7 +192,7 @@ void ValidateLandAvoid()
 			{
 #ifdef VERSION_BW1WCI
 				const int index = z * LAND_MAP_SIZE + x;
-				cells[index] = (cells[index] & ISLAND_MASK) | LAND_AVOID_TYPE_EDGE;
+				cells[index] = (cells[index] & (UNASSIGNED_ISLAND << 3)) | LAND_AVOID_TYPE_EDGE;
 				cells[index] =
 					submerged ? WithIslandNumber(cells[index], 0) : WithIslandNumber(cells[index], UNASSIGNED_ISLAND);
 #else
@@ -313,8 +312,8 @@ void FloodAnalyse(int x, int z)
 	}
 
 #ifdef VERSION_BW1WCI
-	bool32_t changed;
-	do
+	bool32_t changed = true;
+	while (changed)
 	{
 		changed = false;
 		avoid = reinterpret_cast<uint8_t*>(&LandAvoid);
@@ -337,7 +336,7 @@ void FloodAnalyse(int x, int z)
 				}
 			}
 		}
-	} while (changed);
+	}
 #endif
 }
 
@@ -415,8 +414,8 @@ void FillIsland(int z, int x, int island)
 	const int seed = z * LAND_MAP_SIZE + x;
 	int       islandSize = 1;
 	cells[seed] = WithIslandNumber(cells[seed], island);
-	bool32_t changed;
-	do
+	bool32_t changed = true;
+	while (changed)
 	{
 		changed = false;
 		for (int row = 0; row < LAND_MAP_SIZE; row++)
@@ -424,7 +423,8 @@ void FillIsland(int z, int x, int island)
 			for (int column = 0; column < LAND_MAP_SIZE; column++)
 			{
 				const int index = row * LAND_MAP_SIZE + column;
-				if ((cells[index] & ISLAND_MASK) == ISLAND_MASK && HasIslandNeighbour(row, column, island))
+				if ((cells[index] & (UNASSIGNED_ISLAND << 3)) == (UNASSIGNED_ISLAND << 3) &&
+				    HasIslandNeighbour(row, column, island))
 				{
 					islandSize++;
 					cells[index] = WithIslandNumber(cells[index], island);
@@ -432,7 +432,7 @@ void FillIsland(int z, int x, int island)
 				}
 			}
 		}
-	} while (changed);
+	}
 }
 
 void CreateMultiIsland()
@@ -464,11 +464,12 @@ void CreateMultiIsland()
 	}
 
 	const uint8_t* cells = reinterpret_cast<const uint8_t*>(&LandAvoid);
-	do
+	while (found)
 	{
 		island++;
 		int index = 0;
-		while (index < LAND_MAP_SIZE * LAND_MAP_SIZE && (cells[index] & ISLAND_MASK) != ISLAND_MASK)
+		while (index < LAND_MAP_SIZE * LAND_MAP_SIZE &&
+		       (cells[index] & (UNASSIGNED_ISLAND << 3)) != (UNASSIGNED_ISLAND << 3))
 		{
 			index++;
 		}
@@ -480,6 +481,10 @@ void CreateMultiIsland()
 		{
 			FillIsland(index / LAND_MAP_SIZE, index & LAND_MAP_MAX, island);
 		}
-	} while (island != MAX_ISLANDS && found);
+		if (island == MAX_ISLANDS)
+		{
+			break;
+		}
+	}
 }
 #endif
