@@ -3104,6 +3104,10 @@
 0x0066FED8 padding_bytes cedc00e99bffffff  # PlayerMessage
 0x0066FF02 padding_bytes 0000e87f761d0083c4188bc65ec3  # PlayerMessage
 0x0066FF23 padding_bytes 5ec38bcee892731d008bc65ec3  # PlayerMessage
+0x00662982 padding_bytes d90598f38a005d5b83c410c20400  # PlayerComputerInfo
+0x00663836 padding_bytes cedc00a3a4e942f1ffff  # PlayerComputerInfo
+0x00666019 padding_bytes a3d4e916d8ffff  # PlayerComputerInfo
+0x00668422 padding_bytes dc00a3e8c2dc00a3ecc2dc005bc3  # PlayerComputerInfo
 0x00671433 jmp_run 0x006713D3  # Pot
 0x0067145B jmp_run 0x00671433  # Pot
 0x00671487 copy_run 0x0067145B  # Pot
