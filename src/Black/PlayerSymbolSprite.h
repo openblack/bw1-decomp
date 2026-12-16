@@ -5,11 +5,22 @@
 
 // Forward Declares
 
+struct LH3DSprite;
 struct LHPoint;
+
+#define PLAYER_SYMBOL_HALO_SCALE 1.5f
 
 class PlayerSymbolSprite
 {
 public:
+	LH3DSprite* Halo; /* 0x0 */
+	LH3DSprite* Symbol;
+
+	// Destructor
+
+	// BW1W120 0069d600 BW1M119 inlined
+	~PlayerSymbolSprite();
+
 	// BW1W120 0069d540 BW1M119 0142e770
 	static PlayerSymbolSprite* Create(uint8_t player_number);
 
