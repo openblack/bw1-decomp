@@ -21,13 +21,16 @@ struct LHCoord;
 struct LHPoint;
 struct MapCoords;
 
+#define HELP_SPIRIT_POINT_SIDE_OFFSET   8.0f
+#define HELP_SPIRIT_POINT_HEIGHT_OFFSET 5.0f
+
 class HelpSpirit : public Object
 {
 public:
 	HELP_SPIRIT_TYPE  Type;
 	GameThingWithPos* PointObject;
 	GameThingWithPos* LookObject;
-	uint32_t          field_0x60;
+	bool32_t          FlyToPoint;
 
 	// Override methods
 

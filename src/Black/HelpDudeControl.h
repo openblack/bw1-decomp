@@ -63,6 +63,8 @@ struct HelpDudeControl
 	int Init(const char* good_file, const char* evil_file, LH_AudioSystem* audio_system);
 	// BW1W120 005c2e40 BW1M119 013524f0
 	void Uninit();
+	// BW1W120 005c32c0 BW1M119 01351ca0
+	void EmitDude(HELPDUDE_ENUM dude);
 #ifdef VERSION_BW1WCI
 	// BW1WCI 005d8c00 BW1MCI119 01374210
 	void Talk(HELPDUDE_ENUM dude, unsigned long text, int delay);
