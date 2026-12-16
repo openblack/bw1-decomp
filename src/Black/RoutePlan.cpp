@@ -12,8 +12,13 @@
 
 #define ISLE_ONE_PREFIX      "Isle01."
 #define LAND_AVOID_TYPE_MASK 0x07
-#define UNASSIGNED_ISLAND    0x1f
 #define MAX_ISLANDS          25
+
+enum LAND_AVOID_ISLAND
+{
+	NO_ISLAND = 0,
+	UNASSIGNED_ISLAND = 0x1f,
+};
 
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) - 38)
@@ -45,6 +50,15 @@ static inline uint8_t LandAvoidType(uint8_t cell)
 #endif
 }
 
+static inline uint8_t WithLandAvoidType(uint8_t cell, LAND_AVOID_TYPE type)
+{
+#ifdef VERSION_BW1WCI
+	return (cell & (UNASSIGNED_ISLAND << 3)) | type;
+#else
+	return type;
+#endif
+}
+
 #ifdef VERSION_BW1WCI
 static inline int IslandNumber(uint8_t cell)
 {
@@ -62,15 +76,6 @@ bool32_t IsBlockedOrEdge(int z, int x, uint8_t map[][LAND_MAP_SIZE])
 	return type == LAND_AVOID_TYPE_BLOCKED || type == LAND_AVOID_TYPE_EDGE;
 }
 #endif
-
-static inline void SetLandAvoidType(uint8_t& cell, LAND_AVOID_TYPE type)
-{
-#ifdef VERSION_BW1WCI
-	cell = (cell & (UNASSIGNED_ISLAND << 3)) | type;
-#else
-	cell = type;
-#endif
-}
 
 void ReflectDirections()
 {
@@ -167,34 +172,33 @@ void ValidateLandAvoid()
 			{
 #ifdef VERSION_BW1WCI
 				const int index = z * LAND_MAP_SIZE + x;
-				cells[index] = (cells[index] & (UNASSIGNED_ISLAND << 3)) | LAND_AVOID_TYPE_UNREACHED;
+				cells[index] = WithLandAvoidType(cells[index], LAND_AVOID_TYPE_UNREACHED);
 				cells[index] = WithIslandNumber(cells[index], UNASSIGNED_ISLAND);
 #else
 				LandAvoid[z][x] = LAND_AVOID_TYPE_UNREACHED;
 #endif
 				runLength++;
 				inWalkableRun = true;
+				continue;
 			}
-			else
-			{
+
 #ifdef VERSION_BW1WCI
-				const int index = z * LAND_MAP_SIZE + x;
-				cells[index] = (cells[index] & (UNASSIGNED_ISLAND << 3)) | LAND_AVOID_TYPE_EDGE;
-				cells[index] =
-					submerged ? WithIslandNumber(cells[index], 0) : WithIslandNumber(cells[index], UNASSIGNED_ISLAND);
+			const int index = z * LAND_MAP_SIZE + x;
+			cells[index] = WithLandAvoidType(cells[index], LAND_AVOID_TYPE_EDGE);
+			cells[index] = submerged ? WithIslandNumber(cells[index], NO_ISLAND)
+			                         : WithIslandNumber(cells[index], UNASSIGNED_ISLAND);
 #else
-				LandAvoid[z][x] = LAND_AVOID_TYPE_EDGE;
+			LandAvoid[z][x] = LAND_AVOID_TYPE_EDGE;
 #endif
-				if (inWalkableRun)
+			if (inWalkableRun)
+			{
+				if (runLength > 0)
 				{
-					if (runLength > 0)
-					{
-						floodSeedX = x - 1;
-						floodSeedZ = z;
-					}
-					inWalkableRun = false;
-					runLength = 0;
+					floodSeedX = x - 1;
+					floodSeedZ = z;
 				}
+				inWalkableRun = false;
+				runLength = 0;
 			}
 		}
 	}
@@ -208,7 +212,7 @@ void ValidateLandAvoid()
 		{
 			if (LandAvoidType(*avoidCell) == LAND_AVOID_TYPE_CLEAR && LH3DIsland::IsWater(cellX, cellZ))
 			{
-				SetLandAvoidType(*avoidCell, LAND_AVOID_TYPE_WATER);
+				*avoidCell = WithLandAvoidType(*avoidCell, LAND_AVOID_TYPE_WATER);
 			}
 			avoidCell++;
 		}
@@ -241,7 +245,7 @@ void FloodAnalyse(int x, int z)
 	offsetX[3] = 0;
 	offsetZ[3] = 1;
 
-	SetLandAvoidType(start, LAND_AVOID_TYPE_FLOODING);
+	start = WithLandAvoidType(start, LAND_AVOID_TYPE_FLOODING);
 	FloodPoint* pending = NEW(251) FloodPoint[LAND_MAP_SIZE * LAND_MAP_SIZE];
 	pending[0].x = x;
 	pending[0].z = z;
@@ -262,18 +266,18 @@ void FloodAnalyse(int x, int z)
 			switch (LandAvoidType(*neighbour))
 			{
 			case LAND_AVOID_TYPE_EDGE:
-				SetLandAvoidType(*neighbour, LAND_AVOID_TYPE_EDGE_REACHED);
+				*neighbour = WithLandAvoidType(*neighbour, LAND_AVOID_TYPE_EDGE_REACHED);
 				break;
 			case LAND_AVOID_TYPE_UNREACHED: {
 				FloodPoint* nextPoint = &pending[pendingCount++];
 				nextPoint->x = neighbourX;
 				nextPoint->z = neighbourZ;
-				SetLandAvoidType(*neighbour, LAND_AVOID_TYPE_FLOODING);
+				*neighbour = WithLandAvoidType(*neighbour, LAND_AVOID_TYPE_FLOODING);
 				break;
 			}
 			}
 		}
-		SetLandAvoidType(*currentCell, LAND_AVOID_TYPE_CLEAR);
+		*currentCell = WithLandAvoidType(*currentCell, LAND_AVOID_TYPE_CLEAR);
 		pendingCount--;
 		pending[0] = pending[pendingCount];
 	}
@@ -286,16 +290,16 @@ void FloodAnalyse(int x, int z)
 		{
 		case LAND_AVOID_TYPE_UNREACHED:
 #ifdef VERSION_BW1WCI
-			SetLandAvoidType(*cell, LAND_AVOID_TYPE_CLEAR);
+			*cell = WithLandAvoidType(*cell, LAND_AVOID_TYPE_CLEAR);
 #else
-			SetLandAvoidType(*cell, LAND_AVOID_TYPE_BLOCKED);
+			*cell = WithLandAvoidType(*cell, LAND_AVOID_TYPE_BLOCKED);
 #endif
 			break;
 		case LAND_AVOID_TYPE_EDGE:
-			SetLandAvoidType(*cell, LAND_AVOID_TYPE_BLOCKED);
+			*cell = WithLandAvoidType(*cell, LAND_AVOID_TYPE_BLOCKED);
 			break;
 		case LAND_AVOID_TYPE_EDGE_REACHED:
-			SetLandAvoidType(*cell, LAND_AVOID_TYPE_EDGE);
+			*cell = WithLandAvoidType(*cell, LAND_AVOID_TYPE_EDGE);
 			break;
 		}
 	}
@@ -322,7 +326,7 @@ void FloodAnalyse(int x, int z)
 				{
 					continue;
 				}
-				SetLandAvoidType(*cell, LAND_AVOID_TYPE_EDGE);
+				*cell = WithLandAvoidType(*cell, LAND_AVOID_TYPE_EDGE);
 				edgeAdded = true;
 			}
 		}
