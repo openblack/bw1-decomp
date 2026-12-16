@@ -574,7 +574,7 @@ void LHMouse::UpdateDrawRegions(LHSurface* surface)
 	{
 		if (region->end.Y() >= LHSys::GetScreen().Height())
 			region->end.YSet(LHSys::GetScreen().Height() - 1);
-		SavedRegion = *region;
+		SavedRegion = DrawRegion;
 		OffsetRegion(SavedRegion, -position.X(), -position.Y());
 		return;
 	}
