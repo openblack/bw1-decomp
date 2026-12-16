@@ -9,6 +9,13 @@
 
 #include "MultiMapFixed.h" /* For struct MultiMapFixed */
 
+#ifdef VERSION_BW1WCI
+#define BOWLING_ROUTE_WIDTH      29.0f
+#define BOWLING_ROUTE_HALF_WIDTH 14.5f
+#define BOWLING_ROUTE_LENGTH     24.5f
+#define BOWLING_ROUTE_FRONT      19.5f
+#endif
+
 // Forward Declares
 
 class Base;

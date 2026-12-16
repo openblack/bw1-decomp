@@ -8,7 +8,6 @@
 
 #include "FeatureInfo.h" /* For GFeatureInfo */
 #include "Flowers.h"
-#include "FlowersInfo.h"
 #include "Game.h"         /* For GGame */
 #include "Game3DObject.h" /* For class Game3DObject */
 #include "GameOSFile.h"   /* For class GameOSFile */
@@ -16,12 +15,8 @@
 #include "Setup.h" /* For GSetup */
 
 #ifdef VERSION_BW1WCI
+#include "FlowersInfo.h"
 #include "LandscapeConstants.h"
-
-#define BOWLING_ROUTE_WIDTH      29.0f
-#define BOWLING_ROUTE_HALF_WIDTH 14.5f
-#define BOWLING_ROUTE_LENGTH     24.5f
-#define BOWLING_ROUTE_FRONT      19.5f
 
 static int   BowlingRoutePoints = 7;
 static float BowlingRouteRadius = 7.0f;
@@ -31,6 +26,10 @@ static float BowlingRouteRadius = 7.0f;
 #endif
 
 GFeatureInfo GFeatureInfo::Infos[FEATURE_INFO_LAST];
+
+#ifndef VERSION_BW1WCI
+#include "FlowersInfo.h"
+#endif
 
 Feature* Feature::Create(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale,
                          float percent_built, bool32_t under_construction)
@@ -113,7 +112,7 @@ uint32_t Feature::SaveObject(LHOSFile& file, const MapCoords* coords)
 	char coordText[100];
 	char infoText[100];
 
-	uint32_t saved = CheckAndSetSaved();
+	bool32_t saved = CheckAndSetSaved();
 	if (saved)
 	{
 		MapCoords relative = (coords != NULL) ? (Pos - *coords) : Pos;
@@ -224,7 +223,7 @@ uint32_t Flowers::SaveObject(LHOSFile& file, const MapCoords* coords)
 	char coordText[100];
 	char infoText[100];
 
-	uint32_t saved = CheckAndSetSaved();
+	bool32_t saved = CheckAndSetSaved();
 	if (saved)
 	{
 		MapCoords relative = (coords != NULL) ? (Pos - *coords) : Pos;

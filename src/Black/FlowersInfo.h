@@ -32,10 +32,9 @@ public:
 	// BW1W120 00cc9748
 	static GFlowersInfo Infos[FLOWERS_INFO_LAST];
 
-#ifdef VERSION_BW1WCI
+	// BW1W120 inlined BW1M119 010d4ae0
 	// BW1WCI inlined BW1MCI119 010e6780
 	static GFlowersInfo* GetInfo() { return Infos; }
-#endif
 
 	// TODO(#377): The original declared this class in Feature.h.
 	INFO_DATA_BLOCK(GrowthSpeed, GrowthSpeed)
