@@ -8,12 +8,166 @@
 #include "LH3DColor.h"        /* For LH3D_SCALE_COLOR */
 #include "LH3DGJAnimVolFX.h"  /* For LH3DGJAnimVolFX */
 #include "LH3DMath.h"         /* For PI_F */
+#include "LH3DMem.h"          /* For LH3DMem */
 #include "LH3DMesh.h"         /* For LH3DMesh */
 #include "LH3DObject.h"       /* For LH3DObject */
 #include "LH3DOrientSprite.h" /* For LH3DOrientSprite */
 #include "LH3DRender.h"       /* For LH3DRender */
+#include "LH3DSprite.h"       /* For LH3DSprite */
 #include "LH3DTech.h"         /* For LH3DTech */
+#include "LH3DTechHelpers.h"  /* For SetClipFlags */
 #include "LH3DZSorter.h"      /* For LH3DZSorter */
+#include "LHMatrix.h"         /* For LHMatrix */
+
+#include "Glow.h"
+#include "LH3DSprite.h"
+
+#include "LH3DMem.h"         /* For LH3DMem */
+#include "LH3DRender.h"      /* For LH3DRender */
+#include "LH3DTech.h"        /* For LH3DTech */
+#include "LH3DTechHelpers.h" /* For SetClipFlags */
+#include "LHMatrix.h"        /* For LHMatrix */
+
+#ifndef VERSION_BW1W100
+inline void AllocateChurchLight()
+{
+	new AEChurchLight[1];
+}
+
+inline AEChurchLight::~AEChurchLight()
+{
+	operator delete(Colours);
+	operator delete(Points);
+	operator delete(Indices);
+	operator delete(UVs);
+	LH3DMaterial* material = Material;
+	if (material != NULL)
+	{
+		LH3DMaterial::g_count--;
+		material->texture = NULL;
+		operator delete(material);
+	}
+}
+#endif
+
+LH3DOrientSprite* __fastcall LH3DOrientSprite::Create(long count, bool32_t use_material)
+{
+	LH3DOrientSprite* sprites = (LH3DOrientSprite*)LH3DMem::Alloc(count * sizeof(LH3DOrientSprite));
+	for (long i = 0; i < count; i++)
+	{
+		sprites[i].pos.x = sprites[i].pos.y = sprites[i].pos.z = 0.0f;
+		sprites[i].Size = sprites[i].Aspect = 1.0f;
+		sprites[i].angle = 0.0f;
+		sprites[i].colour = LH3DColor(LH3D_COLOR_WHITE);
+		sprites[i].specular = LH3DColor(0);
+		sprites[i].Flags = 0;
+		sprites[i].FramesPerRow = LH3D_SPRITE_DEFAULT_FRAMES_PER_ROW;
+		sprites[i].OffsetX = 0.0f;
+		sprites[i].OffsetY = 0.0f;
+		if (use_material)
+		{
+			sprites[i].Flags |= LH3D_ORIENT_SPRITE_FLAG_USE_MATERIAL;
+		}
+	}
+	return sprites;
+}
+
+static inline void TransformOrientSpriteToClipping(Vertex3D* out, const LHPoint* in, const LHMatrix* matrix)
+{
+	out->x = in->x * matrix->_11 + (in->y * matrix->_21) + (in->z * matrix->_31) + matrix->_41;
+	out->y = in->x * matrix->_12 + in->y * matrix->_22 + in->z * matrix->_32 + matrix->_42;
+	out->rhw = in->x * matrix->_13 + in->y * matrix->_23 + in->z * matrix->_33 + matrix->_43;
+}
+
+void LH3DOrientSprite::Draw()
+{
+	if (!(Flags & LH3D_ORIENT_SPRITE_FLAG_USE_MATRIX))
+	{
+		((LH3DSprite*)this)->Draw();
+		return;
+	}
+
+	LH3DTech::g_local_to_clipping.Set(matrix);
+	LH3DTech::g_local_to_clipping.PostMultiply(LH3DTech::g_world_to_clipping);
+
+	float   height = Size * Aspect;
+	LHPoint corners[LH3D_SPRITE_CORNER_COUNT];
+	corners[0].x = corners[3].x = -Size - OffsetX;
+	corners[1].x = corners[2].x = Size - OffsetX;
+	if (!(Flags & LH3D_ORIENT_SPRITE_FLAG_VERTICAL))
+	{
+		corners[0].y = corners[1].y = corners[2].y = corners[3].y = 0.0f;
+		corners[0].z = corners[1].z = -height - OffsetY;
+		corners[2].z = corners[3].z = height - OffsetY;
+	}
+	else
+	{
+		corners[0].z = corners[1].z = corners[2].z = corners[3].z = 0.0f;
+		corners[0].y = corners[1].y = height - OffsetY;
+		corners[2].y = corners[3].y = -height - OffsetY;
+	}
+
+	Vertex3D*      vertex = LH3DTech::g_cache_t_points;
+	LHPoint*       corner = corners;
+	unsigned long* clip = LH3DTech::g_cache_flags;
+	float          framesPerRow = FramesPerRow;
+	float          cornerScale = LH3D_SPRITE_DEFAULT_FRAMES_PER_ROW / framesPerRow;
+	float          frameU = ((float)((Flags & LH3D_ORIENT_SPRITE_FLAG_FRAME_MASK) % FramesPerRow)) / framesPerRow;
+	float          frameV = ((float)((Flags & LH3D_ORIENT_SPRITE_FLAG_FRAME_MASK) / FramesPerRow)) / framesPerRow;
+	for (uint32_t i = 0; i < LH3D_SPRITE_CORNER_COUNT; i++)
+	{
+		TransformOrientSpriteToClipping(vertex, corner, &LH3DTech::g_local_to_clipping);
+		SetClipFlags(clip, vertex);
+		if (*clip == LH3DTech::CLIP_CODE_NONE)
+		{
+			vertex->rhw = 1.0f / vertex->rhw;
+			vertex->x = (vertex->rhw * vertex->x + 1.0f) * LH3DTech::g_info_transform.HalfRes.x;
+			vertex->y = (1.0f - vertex->rhw * vertex->y) * LH3DTech::g_info_transform.HalfRes.y;
+			vertex->rhw = LH3DTech::g_info_transform.NearClip * vertex->rhw;
+			vertex->z = 1.0f - vertex->rhw;
+		}
+		vertex->uv.x = utex[i] * cornerScale + frameU;
+		vertex->uv.y = vtex[i] * cornerScale + frameV;
+		vertex->color = colour.GetColor();
+		vertex->specular = specular.GetColor();
+		clip++;
+		vertex++;
+		corner++;
+	}
+
+	LH3DTech::g_index_count = 0;
+	LH3DTech::g_points_count = LH3D_SPRITE_CORNER_COUNT;
+	LH3DTech::g_clip_with_double_sided = true;
+	if (LH3DTech::g_cache_flags[3] | LH3DTech::g_cache_flags[2] | LH3DTech::g_cache_flags[1] |
+	    LH3DTech::g_cache_flags[0])
+	{
+		if (!(LH3DTech::g_cache_flags[3] & LH3DTech::g_cache_flags[2] & LH3DTech::g_cache_flags[1] &
+		      LH3DTech::g_cache_flags[0]))
+		{
+			LH3DTech::ClipTriangle(0, 1, 2, LH3DTech::CLIP_CODE_NEAR);
+			LH3DTech::ClipTriangle(0, 2, 3, LH3DTech::CLIP_CODE_NEAR);
+		}
+	}
+	else
+	{
+		LH3DTech::g_list_indices[LH3DTech::g_index_count++] = 0;
+		LH3DTech::g_list_indices[LH3DTech::g_index_count++] = 1;
+		LH3DTech::g_list_indices[LH3DTech::g_index_count++] = 2;
+		LH3DTech::g_list_indices[LH3DTech::g_index_count++] = 0;
+		LH3DTech::g_list_indices[LH3DTech::g_index_count++] = 2;
+		LH3DTech::g_list_indices[LH3DTech::g_index_count++] = 3;
+	}
+
+	if (LH3DTech::g_index_count != 0)
+	{
+		if (Flags & LH3D_ORIENT_SPRITE_FLAG_USE_MATERIAL)
+		{
+			LH3DRender::SetMaterial(material, 0);
+		}
+		LH3DRender::DrawTriangle(LH3DTech::g_cache_t_points, LH3DTech::g_points_count, LH3DTech::g_list_indices,
+		                         LH3DTech::g_index_count);
+	}
+}
 
 void LightSheet::Update(float time)
 {
