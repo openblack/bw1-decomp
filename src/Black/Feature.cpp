@@ -18,9 +18,6 @@
 #include "FlowersInfo.h"
 #include "LandscapeConstants.h"
 
-static int   BowlingRoutePoints = 7;
-static float BowlingRouteRadius = 7.0f;
-
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) + ((line) < 37 ? 2 : (line) < 211 ? 7 : 8))
 #endif
@@ -77,10 +74,10 @@ const GFeatureInfo* PlannedFeature::GetInfo()
 
 MultiMapFixed* PlannedFeature::CreatePlanned(float percent_built)
 {
-	float placementAngle = YAngle;
+	const float placementAngle = YAngle;
 	if (GetInfo()->IsOkToCreateAtPos(Pos, placementAngle, GetScale()))
 	{
-		float creationAngle = YAngle;
+		const float creationAngle = YAngle;
 		return Feature::Create(Pos, GetInfo(), creationAngle, GetScale(), percent_built, true);
 	}
 	return NULL;
@@ -115,9 +112,9 @@ uint32_t Feature::SaveObject(LHOSFile& file, const MapCoords* coords)
 	const bool32_t shouldSave = CheckAndSetSaved();
 	if (shouldSave)
 	{
-		MapCoords relative = (coords != NULL) ? (Pos - *coords) : Pos;
-		float     scale = GetScale();
-		float     yAngle = GetYAngle();
+		MapCoords   relative = (coords != NULL) ? (Pos - *coords) : Pos;
+		const float scale = GetScale();
+		const float yAngle = GetYAngle();
 		sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_NEW_FEATURE),
 		        relative.ConvertToText(coordText), GetInfoText(infoText), (int)(yAngle * SCRIPT_SAVE_FLOAT_SCALE),
 		        (int)(scale * SCRIPT_SAVE_FLOAT_SCALE), UnderConstruction);
@@ -226,9 +223,9 @@ uint32_t Flowers::SaveObject(LHOSFile& file, const MapCoords* coords)
 	const bool32_t shouldSave = CheckAndSetSaved();
 	if (shouldSave)
 	{
-		MapCoords relative = (coords != NULL) ? (Pos - *coords) : Pos;
-		float     scale = GetScale();
-		float     yAngle = GetYAngle();
+		MapCoords   relative = (coords != NULL) ? (Pos - *coords) : Pos;
+		const float scale = GetScale();
+		const float yAngle = GetYAngle();
 		sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_FLOWERS),
 		        relative.ConvertToText(coordText), GetInfoText(infoText), (int)(yAngle * SCRIPT_SAVE_FLOAT_SCALE),
 		        (int)(scale * SCRIPT_SAVE_FLOAT_SCALE));
@@ -267,20 +264,20 @@ float Feature::GetRoutePlanRadius(Creature* creature)
 
 bool32_t Feature::IsEggTree()
 {
-	int type = GetInfo() - GFeatureInfo::Infos;
-	if (type == FEATURE_INFO_EGG_TREE)
+	const int featureIndex = GetInfo() - GFeatureInfo::Infos;
+	if (featureIndex == FEATURE_INFO_EGG_TREE)
 	{
 		return true;
 	}
-	if (type == FEATURE_INFO_EGG_TREE_2)
+	if (featureIndex == FEATURE_INFO_EGG_TREE_2)
 	{
 		return true;
 	}
-	if (type == FEATURE_INFO_EGG_TREE_3)
+	if (featureIndex == FEATURE_INFO_EGG_TREE_3)
 	{
 		return true;
 	}
-	return type == FEATURE_INFO_EGG_TREE_4;
+	return featureIndex == FEATURE_INFO_EGG_TREE_4;
 }
 
 void Feature::AddToRoutePlan(RPHolder* holder, Creature* creature, bool32_t update,
@@ -288,54 +285,61 @@ void Feature::AddToRoutePlan(RPHolder* holder, Creature* creature, bool32_t upda
 {
 	if (GetMesh() == MSH_BOWLINGTHING)
 	{
-		const int objectId = reinterpret_cast<int>(this);
+		static int   BowlingRoutePointsPerEdge = 7;
+		static float BowlingRouteRadius = 7.0f;
+
+		const int objectAddress = reinterpret_cast<int>(this);
 		float     radius = Game3dObject->scale;
 		radius *= BowlingRouteRadius;
+
 		LHMatrix matrix;
 		GetWorldMatrix(&matrix);
-		int     i;
-		LHPoint edgeStep(BOWLING_ROUTE_WIDTH / BowlingRoutePoints, 0.0f, 0.0f);
-		for (i = 0; i < BowlingRoutePoints; i++)
+
+		int     sample;
+		LHPoint edgeStep(BOWLING_ROUTE_WIDTH / BowlingRoutePointsPerEdge, 0.0f, 0.0f);
+		for (sample = 0; sample < BowlingRoutePointsPerEdge; sample++)
 		{
 			LHPoint frontPoint(-BOWLING_ROUTE_HALF_WIDTH, 0.0f, BOWLING_ROUTE_FRONT);
-			frontPoint += edgeStep * i;
+			frontPoint += edgeStep * sample;
 			matrix.TransformPoint(frontPoint);
 			if (add_function != NULL)
 			{
-				add_function(objectId, Point2D(frontPoint.x, frontPoint.z), radius, update);
+				add_function(objectAddress, Point2D(frontPoint.x, frontPoint.z), radius, update);
 			}
 			else
 			{
-				holder->AddObject(objectId, Point2D(frontPoint.x, frontPoint.z), radius, update);
+				holder->AddObject(objectAddress, Point2D(frontPoint.x, frontPoint.z), radius, update);
 			}
 		}
-		edgeStep.Set(0.0f, 0.0f, -(BOWLING_ROUTE_LENGTH / BowlingRoutePoints));
-		for (i = 0; i < BowlingRoutePoints; i++)
+
+		edgeStep.Set(0.0f, 0.0f, -(BOWLING_ROUTE_LENGTH / BowlingRoutePointsPerEdge));
+		for (sample = 0; sample < BowlingRoutePointsPerEdge; sample++)
 		{
 			LHPoint leftPoint(-BOWLING_ROUTE_HALF_WIDTH, 0.0f, BOWLING_ROUTE_FRONT);
-			leftPoint += edgeStep * i;
+			leftPoint += edgeStep * sample;
 			matrix.TransformPoint(leftPoint);
 			if (add_function != NULL)
 			{
-				add_function(objectId, Point2D(leftPoint.x, leftPoint.z), radius, update);
+				add_function(objectAddress, Point2D(leftPoint.x, leftPoint.z), radius, update);
 			}
 			else
 			{
-				holder->AddObject(objectId, Point2D(leftPoint.x, leftPoint.z), radius, update);
+				holder->AddObject(objectAddress, Point2D(leftPoint.x, leftPoint.z), radius, update);
 			}
 		}
-		for (i = 0; i < BowlingRoutePoints; i++)
+
+		for (sample = 0; sample < BowlingRoutePointsPerEdge; sample++)
 		{
 			LHPoint rightPoint(BOWLING_ROUTE_HALF_WIDTH, 0.0f, BOWLING_ROUTE_FRONT);
-			rightPoint += edgeStep * i;
+			rightPoint += edgeStep * sample;
 			matrix.TransformPoint(rightPoint);
 			if (add_function != NULL)
 			{
-				add_function(objectId, Point2D(rightPoint.x, rightPoint.z), radius, update);
+				add_function(objectAddress, Point2D(rightPoint.x, rightPoint.z), radius, update);
 			}
 			else
 			{
-				holder->AddObject(objectId, Point2D(rightPoint.x, rightPoint.z), radius, update);
+				holder->AddObject(objectAddress, Point2D(rightPoint.x, rightPoint.z), radius, update);
 			}
 		}
 	}

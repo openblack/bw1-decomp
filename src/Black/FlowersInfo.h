@@ -33,7 +33,6 @@ public:
 	static GFlowersInfo Infos[FLOWERS_INFO_LAST];
 
 	// BW1W120 inlined BW1M119 010d4ae0
-	// BW1WCI inlined BW1MCI119 010e6780
 	static GFlowersInfo* GetInfo() { return Infos; }
 
 	// TODO(#377): The original declared this class in Feature.h.
