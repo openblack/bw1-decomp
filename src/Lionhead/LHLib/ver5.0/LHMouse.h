@@ -204,11 +204,7 @@ struct LHMouse
 	// BW1W120 inlined BW1M119 010621e0 (LHCombined Release)
 	LHCoord LButtonPressedPos() { return ButtonPos[0]; }
 	// BW1W120 inlined BW1M119 010141f0
-	void ClearDeltaPos()
-	{
-		AccumDelta.x = 0;
-		AccumDelta.y = 0;
-	}
+	void ClearDeltaPos() { AccumDelta.Set(0, 0); }
 
 	// BW1W120 007e4810 BW1M119 0103ca00 (LHCombined Release)
 	void UpdateDeltaPos();

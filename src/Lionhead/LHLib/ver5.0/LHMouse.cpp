@@ -16,7 +16,7 @@
 #include <Lionhead/LH3DLib/development/LHRegion.h>
 #include <Lionhead/LHLib/ver5.0/LHDraw.h>
 #include <Lionhead/LHLib/ver5.0/LHMem.h>
-#include <Lionhead/LHLib/ver5.0/LHScreenInline.h>
+#include <Lionhead/LHLib/ver5.0/LHScreen.h>
 #include <Lionhead/LHLib/ver5.0/LHSpriteBank.h>
 #include <Lionhead/LHLib/ver5.0/LHSurface.h>
 #include <Lionhead/LHLib/ver5.0/LHText.h>
@@ -58,6 +58,11 @@ static inline LH_RETURN BlitToScreen(LHSurface* source, LHRegion* region, LHCoor
 	IDirectDrawSurface7* surface =
 		buffer == LH_SCREEN_BUFFER_0x1 ? LHSys::GetScreen().PPrimarySurface : LHSys::GetScreen().PBackSurface;
 	return source->CopySurface(region, &coord, surface, LH_COPY_DIRECTION_0x0, 0);
+}
+
+inline LHCoord* LHRegion::GetStartCoord()
+{
+	return &start;
 }
 
 inline void LHMouse::UnDraw()
