@@ -148,28 +148,30 @@ int LHMouse::ShutdownDirectInput()
 
 int LHMouse::UpdateCurrentPos(LHCoord coord)
 {
-	const float x = (float)coord.x;
-	const float y = (float)coord.y;
-	EffectivePos.x =
-		(int)(x * LHSys::GetScreen().Width() / ((float)LHSys::GetScreen().Width() - 2 * Margin.x) - Margin.x);
-	EffectivePos.y =
-		(int)(y * LHSys::GetScreen().Height() / ((float)LHSys::GetScreen().Height() - 2 * Margin.y) - Margin.y);
+	const float width = LHSys::GetScreen().Width();
+	const float x = (float)coord.X();
+	EffectivePos.XSet((int)(x * width / (width - 2 * Margin.X()) - Margin.X()));
+	const float y = (float)coord.Y();
+	const float height = LHSys::GetScreen().Height();
+	EffectivePos.YSet((int)(y * height / (height - 2 * Margin.Y()) - Margin.Y()));
 	if (UsePadding)
 	{
-		if (coord.x < Margin.x)
-			DefaultPos.x = 0;
-		else if (coord.x > LHSys::GetScreen().Width() - Margin.x)
-			DefaultPos.x = LHSys::GetScreen().Width();
+		if (coord.X() < Margin.X())
+			DefaultPos.XSet(0);
+		else if (coord.X() > LHSys::GetScreen().Width() - Margin.X())
+			DefaultPos.XSet(LHSys::GetScreen().Width());
 		else
-			DefaultPos.x =
-				(int)(x * LHSys::GetScreen().Width() / ((float)LHSys::GetScreen().Width() - 2 * Margin.x) - Margin.x);
-		if (coord.y < Margin.y)
-			DefaultPos.y = 0;
-		else if (coord.y > LHSys::GetScreen().Height() - Margin.y)
-			DefaultPos.y = LHSys::GetScreen().Height();
+			DefaultPos.XSet(
+				(int)(x * LHSys::GetScreen().Width() / ((float)LHSys::GetScreen().Width() - 2 * Margin.X()) -
+			          Margin.X()));
+		if (coord.Y() < Margin.Y())
+			DefaultPos.YSet(0);
+		else if (coord.Y() > LHSys::GetScreen().Height() - Margin.Y())
+			DefaultPos.YSet(LHSys::GetScreen().Height());
 		else
-			DefaultPos.y =
-				(int)(y * LHSys::GetScreen().Height() / ((float)LHSys::GetScreen().Height() - 2 * Margin.y) - Margin.y);
+			DefaultPos.YSet(
+				(int)(y * LHSys::GetScreen().Height() / ((float)LHSys::GetScreen().Height() - 2 * Margin.Y()) -
+			          Margin.Y()));
 	}
 	else
 		DefaultPos = coord;
@@ -631,12 +633,14 @@ void LHMouse::Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE event_type)
 				LHSurface* scratch = ScratchSurface;
 				scratch->Lock();
 				scratch->Unlock();
-				LHSurface* cur = ScratchSurface;
+				LHSurface*    cur = ScratchSurface;
+				void*         pixels = cur->LockedAddress;
+				unsigned long pitch = cur->BitDepth;
+				unsigned long flags = SpriteFlags;
 				if (LHSys::GetScreen().depth == 16)
-					LHSys::GetDraw().Sprite16(0, 0, sprite, SpriteFlags, SpriteColor16, (LHPixel16*)cur->LockedAddress,
-					                          cur->BitDepth);
+					LHSys::GetDraw().Sprite16(0, 0, sprite, flags, SpriteColor16, (LHPixel16*)pixels, pitch);
 				else
-					LHSys::GetDraw().Sprite24(0, 0, sprite, SpriteFlags, (LHColor*)cur->LockedAddress, cur->BitDepth);
+					LHSys::GetDraw().Sprite24(0, 0, sprite, flags, (LHColor*)pixels, pitch);
 				image = ScratchSurface;
 			}
 			GetScreenUnderCursorNoSetup(SaveSurface[BufferToggle == 0], image);
