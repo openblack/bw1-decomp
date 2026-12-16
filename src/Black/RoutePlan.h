@@ -11,6 +11,21 @@ struct LHPoint;
 
 #define LAND_AVOID_MAX_HEIGHT_DIFFERENCE 10.0f
 
+struct LandAvoidCell
+{
+#ifdef VERSION_BW1WCI
+	uint8_t Type : 3;
+	uint8_t Island : 5;
+#else
+	uint8_t Type;
+#endif
+};
+
+#ifdef VERSION_BW1WCI
+#define LAND_AVOID_MAX_ISLANDS       25
+#define LAND_AVOID_UNASSIGNED_ISLAND 31
+#endif
+
 enum LAND_AVOID_TYPE
 {
 	LAND_AVOID_TYPE_CLEAR = 0,
@@ -23,7 +38,7 @@ enum LAND_AVOID_TYPE
 };
 
 // BW1W120 00d559b0
-extern uint8_t LandAvoid[512][512];
+extern LandAvoidCell LandAvoid[];
 // BW1W120 00d959b0
 extern bool32_t LandAvoidValid;
 
@@ -51,5 +66,12 @@ float sqr_range_2d(LHPoint& point);
 float y_of_vector_product_2d(LHPoint& a, LHPoint& b);
 // BW1W120 006e8230 BW1M119 null
 float scalar_product_2d(LHPoint& a, LHPoint& b);
+
+#ifdef VERSION_BW1WCI
+// BW1WCI 006fcfe0 BW1MCI119 0115a4b0
+void FillIsland(int z, int x, int island);
+// BW1WCI 006fd080 BW1MCI119 0115a260
+void CreateMultiIsland();
+#endif
 
 #endif /* BW1_DECOMP_ROUTE_PLAN_INCLUDED_H */

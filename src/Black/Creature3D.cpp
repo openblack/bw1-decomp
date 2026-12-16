@@ -2004,27 +2004,27 @@ bool32_t LH3DCreature::ValidPosGivenRadiusToEncloseSquare(const LHPoint* pos, fl
 {
 	int x = (int)(pos->x * 0.1f);
 	int z = (int)(pos->z * 0.1f);
-	if (x < 0 || x >= 512 || z < 0 || z >= 512)
+	if (x < 0 || x >= LAND_MAP_SIZE || z < 0 || z >= LAND_MAP_SIZE)
 	{
 		return false;
 	}
-	int type = LandAvoid[z][x];
-	if (type != 0 && type != 6)
+	int type = LandAvoid[z * LAND_MAP_SIZE + x].Type;
+	if (type != LAND_AVOID_TYPE_CLEAR && type != LAND_AVOID_TYPE_WATER)
 	{
 		return false;
 	}
 	for (int j = -1; j < 2; j++)
 	{
 		int cellZ = z + j;
-		if (cellZ >= 0 && cellZ < 512)
+		if (cellZ >= 0 && cellZ < LAND_MAP_SIZE)
 		{
 			for (int i = -1; i < 2; i++)
 			{
 				int cellX = x + i;
-				if (cellX >= 0 && cellX < 512)
+				if (cellX >= 0 && cellX < LAND_MAP_SIZE)
 				{
-					type = LandAvoid[cellZ][cellX];
-					if (type != 0 && type != 6)
+					type = LandAvoid[cellZ * LAND_MAP_SIZE + cellX].Type;
+					if (type != LAND_AVOID_TYPE_CLEAR && type != LAND_AVOID_TYPE_WATER)
 					{
 						float dx = cellX * 10.0f + 5.0f - pos->x;
 						float dz = cellZ * 10.0f + 5.0f - pos->z;
