@@ -28,6 +28,11 @@ GFeatureInfo GFeatureInfo::Infos[FEATURE_INFO_LAST];
 #include "FlowersInfo.h"
 #endif
 
+static inline int GetFeatureInfoIndex(const GFeatureInfo* info)
+{
+	return info - GFeatureInfo::GetInfo();
+}
+
 Feature* Feature::Create(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale,
                          float percent_built, bool32_t under_construction)
 {
@@ -37,7 +42,7 @@ Feature* Feature::Create(const MapCoords& coords, const GFeatureInfo* info, floa
 		feature->CallVirtualFunctionsForCreation(coords);
 	}
 #ifdef VERSION_BW1WCI
-	if (info - GFeatureInfo::Infos == FEATURE_INFO_CRATER)
+	if (GetFeatureInfoIndex(info) == FEATURE_INFO_CRATER)
 	{
 		feature->SetIndestructable(true);
 	}
@@ -74,10 +79,10 @@ const GFeatureInfo* PlannedFeature::GetInfo()
 
 MultiMapFixed* PlannedFeature::CreatePlanned(float percent_built)
 {
-	const float placementAngle = YAngle;
+	const float placementAngle = GetAngle();
 	if (GetInfo()->IsOkToCreateAtPos(Pos, placementAngle, GetScale()))
 	{
-		const float creationAngle = YAngle;
+		const float creationAngle = GetAngle();
 		return Feature::Create(Pos, GetInfo(), creationAngle, GetScale(), percent_built, true);
 	}
 	return NULL;
@@ -135,7 +140,7 @@ SCRIPT_OBJECT_TYPE Feature::GetScriptObjectType()
 
 bool32_t Feature::IsMushroom(Creature* creature)
 {
-	return GetInfo() - GFeatureInfo::Infos == FEATURE_INFO_MAGIC_MUSHROOM;
+	return GetFeatureInfoIndex(GetInfo()) == FEATURE_INFO_MAGIC_MUSHROOM;
 }
 
 const char* GFeatureInfo::GetInfoText() const
@@ -165,7 +170,7 @@ int Feature::GetInfoFromText(char* text)
 
 bool32_t Feature::IsDrawBuilding()
 {
-	if (GetInfo() - GFeatureInfo::Infos == FEATURE_INFO_ARK_DRY_DOCK)
+	if (GetFeatureInfoIndex(GetInfo()) == FEATURE_INFO_ARK_DRY_DOCK)
 	{
 		return !IsBuilt();
 	}
@@ -174,7 +179,7 @@ bool32_t Feature::IsDrawBuilding()
 
 HELP_TEXT Feature::GetQueryFirstEnumText()
 {
-	if (GetInfo() - GFeatureInfo::Infos == FEATURE_INFO_ARK_DRY_DOCK && GetPercentBuilt() >= 1.0f)
+	if (GetFeatureInfoIndex(GetInfo()) == FEATURE_INFO_ARK_DRY_DOCK && GetPercentBuilt() >= 1.0f)
 	{
 		return (HELP_TEXT)HELP_TEXT_QUESTION_FEATURE_INFO_ARK_DRY_DOCK_01;
 	}
@@ -183,7 +188,7 @@ HELP_TEXT Feature::GetQueryFirstEnumText()
 
 HELP_TEXT Feature::GetQueryLastEnumText()
 {
-	if (GetInfo() - GFeatureInfo::Infos == FEATURE_INFO_ARK_DRY_DOCK && GetPercentBuilt() >= 1.0f)
+	if (GetFeatureInfoIndex(GetInfo()) == FEATURE_INFO_ARK_DRY_DOCK && GetPercentBuilt() >= 1.0f)
 	{
 		return (HELP_TEXT)HELP_TEXT_QUESTION_FEATURE_INFO_ARK_DRY_DOCK_01;
 	}
@@ -269,7 +274,7 @@ float Feature::GetRoutePlanRadius(Creature* creature)
 
 bool32_t Feature::IsEggTree()
 {
-	const int featureIndex = GetInfo() - GFeatureInfo::Infos;
+	const int featureIndex = GetFeatureInfoIndex(GetInfo());
 	if (featureIndex == FEATURE_INFO_EGG_TREE)
 	{
 		return true;
@@ -286,15 +291,16 @@ bool32_t Feature::IsEggTree()
 }
 
 void Feature::AddToRoutePlan(RPHolder* holder, Creature* creature, bool32_t update,
-                             void(__cdecl* add_function)(int object_id, Point2D position, float radius, int update))
+                             void(__cdecl* add_function)(intptr_t object_id, Point2D position, float radius,
+                                                         bool32_t update))
 {
 	if (GetMesh() == MSH_BOWLINGTHING)
 	{
 		static int   BowlingRoutePointsPerEdge = 7;
 		static float BowlingRouteRadius = 7.0f;
 
-		const int objectAddress = reinterpret_cast<int>(this);
-		float     radius = Game3dObject->scale;
+		const intptr_t objectId = reinterpret_cast<intptr_t>(this);
+		float          radius = Game3dObject->scale;
 		radius *= BowlingRouteRadius;
 
 		LHMatrix matrix;
@@ -309,11 +315,11 @@ void Feature::AddToRoutePlan(RPHolder* holder, Creature* creature, bool32_t upda
 			matrix.TransformPoint(frontPoint);
 			if (add_function != NULL)
 			{
-				add_function(objectAddress, Point2D(frontPoint.x, frontPoint.z), radius, update);
+				add_function(objectId, Point2D(frontPoint.x, frontPoint.z), radius, update);
 			}
 			else
 			{
-				holder->AddObject(objectAddress, Point2D(frontPoint.x, frontPoint.z), radius, update);
+				holder->AddObject(objectId, Point2D(frontPoint.x, frontPoint.z), radius, update);
 			}
 		}
 
@@ -325,11 +331,11 @@ void Feature::AddToRoutePlan(RPHolder* holder, Creature* creature, bool32_t upda
 			matrix.TransformPoint(leftPoint);
 			if (add_function != NULL)
 			{
-				add_function(objectAddress, Point2D(leftPoint.x, leftPoint.z), radius, update);
+				add_function(objectId, Point2D(leftPoint.x, leftPoint.z), radius, update);
 			}
 			else
 			{
-				holder->AddObject(objectAddress, Point2D(leftPoint.x, leftPoint.z), radius, update);
+				holder->AddObject(objectId, Point2D(leftPoint.x, leftPoint.z), radius, update);
 			}
 		}
 
@@ -340,11 +346,11 @@ void Feature::AddToRoutePlan(RPHolder* holder, Creature* creature, bool32_t upda
 			matrix.TransformPoint(rightPoint);
 			if (add_function != NULL)
 			{
-				add_function(objectAddress, Point2D(rightPoint.x, rightPoint.z), radius, update);
+				add_function(objectId, Point2D(rightPoint.x, rightPoint.z), radius, update);
 			}
 			else
 			{
-				holder->AddObject(objectAddress, Point2D(rightPoint.x, rightPoint.z), radius, update);
+				holder->AddObject(objectId, Point2D(rightPoint.x, rightPoint.z), radius, update);
 			}
 		}
 	}
