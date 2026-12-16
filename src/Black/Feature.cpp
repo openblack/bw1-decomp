@@ -75,7 +75,7 @@ PlannedFeature::PlannedFeature(const MapCoords& coords, const GFeatureInfo* info
 
 const GFeatureInfo* PlannedFeature::GetInfo()
 {
-	return (const GFeatureInfo*)info.Get();
+	return static_cast<const GFeatureInfo*>(info.Get());
 }
 
 MultiMapFixed* PlannedFeature::CreatePlanned(float percent_built)
@@ -114,7 +114,7 @@ static inline int EncodeScriptFloat(float value)
 	return static_cast<int>(value * SCRIPT_SAVE_FLOAT_SCALE);
 }
 
-uint32_t Feature::SaveObject(LHOSFile& file, const MapCoords* coords)
+uint32_t Feature::SaveObject(LHOSFile& file, const MapCoords* origin)
 {
 	char text[200];
 	char coordText[100];
@@ -123,11 +123,11 @@ uint32_t Feature::SaveObject(LHOSFile& file, const MapCoords* coords)
 	const bool32_t shouldSave = CheckAndSetSaved();
 	if (shouldSave)
 	{
-		MapCoords   relative = (coords != NULL) ? (Pos - *coords) : Pos;
+		MapCoords   relativePos = (origin != NULL) ? (Pos - *origin) : Pos;
 		const float scale = GetScale();
 		const float yAngle = GetYAngle();
 		sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_NEW_FEATURE),
-		        relative.ConvertToText(coordText), GetInfoText(infoText), EncodeScriptFloat(yAngle),
+		        relativePos.ConvertToText(coordText), GetInfoText(infoText), EncodeScriptFloat(yAngle),
 		        EncodeScriptFloat(scale), UnderConstruction);
 		GSetup::WriteToFile(this, file, text, strlen(text));
 	}
@@ -178,9 +178,14 @@ bool32_t Feature::IsDrawBuilding()
 	return MultiMapFixed::IsDrawBuilding();
 }
 
+static inline bool32_t ShowDryDockHelp(Feature* feature)
+{
+	return GetFeatureInfoIndex(feature->GetInfo()) == FEATURE_INFO_ARK_DRY_DOCK && feature->GetPercentBuilt() >= 1.0f;
+}
+
 HELP_TEXT Feature::GetQueryFirstEnumText()
 {
-	if (GetFeatureInfoIndex(GetInfo()) == FEATURE_INFO_ARK_DRY_DOCK && GetPercentBuilt() >= 1.0f)
+	if (ShowDryDockHelp(this))
 	{
 		return (HELP_TEXT)HELP_TEXT_QUESTION_FEATURE_INFO_ARK_DRY_DOCK_01;
 	}
@@ -189,7 +194,7 @@ HELP_TEXT Feature::GetQueryFirstEnumText()
 
 HELP_TEXT Feature::GetQueryLastEnumText()
 {
-	if (GetFeatureInfoIndex(GetInfo()) == FEATURE_INFO_ARK_DRY_DOCK && GetPercentBuilt() >= 1.0f)
+	if (ShowDryDockHelp(this))
 	{
 		return (HELP_TEXT)HELP_TEXT_QUESTION_FEATURE_INFO_ARK_DRY_DOCK_01;
 	}
@@ -225,7 +230,7 @@ void Flowers::CallVirtualFunctionsForCreation(const MapCoords& coords)
 	}
 }
 
-uint32_t Flowers::SaveObject(LHOSFile& file, const MapCoords* coords)
+uint32_t Flowers::SaveObject(LHOSFile& file, const MapCoords* origin)
 {
 	char text[200];
 	char coordText[100];
@@ -234,11 +239,11 @@ uint32_t Flowers::SaveObject(LHOSFile& file, const MapCoords* coords)
 	const bool32_t shouldSave = CheckAndSetSaved();
 	if (shouldSave)
 	{
-		MapCoords   relative = (coords != NULL) ? (Pos - *coords) : Pos;
+		MapCoords   relativePos = (origin != NULL) ? (Pos - *origin) : Pos;
 		const float scale = GetScale();
 		const float yAngle = GetYAngle();
 		sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_FLOWERS),
-		        relative.ConvertToText(coordText), GetInfoText(infoText), EncodeScriptFloat(yAngle),
+		        relativePos.ConvertToText(coordText), GetInfoText(infoText), EncodeScriptFloat(yAngle),
 		        EncodeScriptFloat(scale));
 		GSetup::WriteToFile(this, file, text, strlen(text));
 	}

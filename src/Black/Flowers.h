@@ -35,7 +35,7 @@ public:
 	// BW1W120 00527a30 BW1M119 010d4850
 	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
 	// BW1W120 00527a80 BW1M119 010d46b0
-	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* coords);
+	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* origin);
 
 	// BW1W120 00560fa0 BW1M119 inlined
 	Flowers() {}

@@ -78,7 +78,7 @@ public:
 	// BW1W120 00518690 BW1M119 01026430
 	virtual void Draw();
 	// BW1W120 005275b0 BW1M119 010d57e0
-	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* coords);
+	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* origin);
 #ifdef VERSION_BW1WCI
 	// BW1WCI 0053c520 BW1MCI119 010e61f0
 	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
