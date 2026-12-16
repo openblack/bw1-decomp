@@ -148,12 +148,12 @@ int LHMouse::ShutdownDirectInput()
 
 int LHMouse::UpdateCurrentPos(LHCoord coord)
 {
-	const float width = LHSys::GetScreen().Width();
-	const float x = (float)coord.X();
-	EffectivePos.XSet((int)(x * width / (width - 2 * Margin.X()) - Margin.X()));
-	const float y = (float)coord.Y();
-	const float height = LHSys::GetScreen().Height();
-	EffectivePos.YSet((int)(y * height / (height - 2 * Margin.Y()) - Margin.Y()));
+	EffectivePos.XSet(
+		(int)((float)coord.X() * LHSys::GetScreen().Width() / ((float)LHSys::GetScreen().Width() - 2 * Margin.X()) -
+	          Margin.X()));
+	EffectivePos.YSet(
+		(int)((float)coord.Y() * LHSys::GetScreen().Height() / ((float)LHSys::GetScreen().Height() - 2 * Margin.Y()) -
+	          Margin.Y()));
 	if (UsePadding)
 	{
 		if (coord.X() < Margin.X())
@@ -161,17 +161,17 @@ int LHMouse::UpdateCurrentPos(LHCoord coord)
 		else if (coord.X() > LHSys::GetScreen().Width() - Margin.X())
 			DefaultPos.XSet(LHSys::GetScreen().Width());
 		else
-			DefaultPos.XSet(
-				(int)(x * LHSys::GetScreen().Width() / ((float)LHSys::GetScreen().Width() - 2 * Margin.X()) -
-			          Margin.X()));
+			DefaultPos.XSet((int)((float)coord.X() * LHSys::GetScreen().Width() /
+			                          ((float)LHSys::GetScreen().Width() - 2 * Margin.X()) -
+			                      Margin.X()));
 		if (coord.Y() < Margin.Y())
 			DefaultPos.YSet(0);
 		else if (coord.Y() > LHSys::GetScreen().Height() - Margin.Y())
 			DefaultPos.YSet(LHSys::GetScreen().Height());
 		else
-			DefaultPos.YSet(
-				(int)(y * LHSys::GetScreen().Height() / ((float)LHSys::GetScreen().Height() - 2 * Margin.Y()) -
-			          Margin.Y()));
+			DefaultPos.YSet((int)((float)coord.Y() * LHSys::GetScreen().Height() /
+			                          ((float)LHSys::GetScreen().Height() - 2 * Margin.Y()) -
+			                      Margin.Y()));
 	}
 	else
 		DefaultPos = coord;
