@@ -825,7 +825,6 @@ void LHMouse::Animate(LH_ANIMATE_TYPE anim_type, uint16_t param, unsigned long f
 			SetDoubleBuffered(false);
 			PostMessageA(LHSys::GetScreen().MsWindowHandle, WM_APP + 7, 0, 0);
 		}
-		LeaveCriticalSection(&LHScreen::CriticalSection);
 		break;
 	}
 	case 1:
@@ -837,7 +836,6 @@ void LHMouse::Animate(LH_ANIMATE_TYPE anim_type, uint16_t param, unsigned long f
 		FrameCount = FrameCount16 ? FrameCount16 : frame_count;
 		CurrentFrame = 0;
 		Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_0x100);
-		LeaveCriticalSection(&LHScreen::CriticalSection);
 		break;
 	case 3:
 		if (FrameBank)
@@ -847,12 +845,11 @@ void LHMouse::Animate(LH_ANIMATE_TYPE anim_type, uint16_t param, unsigned long f
 		FrameCount = FrameCount16 ? FrameCount16 : frame_count;
 		Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_0x100);
 		PostMessageA(LHSys::GetScreen().MsWindowHandle, WM_APP + 5, 0, 0);
-		LeaveCriticalSection(&LHScreen::CriticalSection);
 		break;
 	default:
-		LeaveCriticalSection(&LHScreen::CriticalSection);
 		break;
 	}
+	LeaveCriticalSection(&LHScreen::CriticalSection);
 }
 #endif
 
