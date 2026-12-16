@@ -44,8 +44,7 @@ struct LHScreen
 	IDirectDrawSurface7* PBackSurface;    /* 0x34 */
 	LHRegion             GraphicsWindow;  /* 0x38 3D/graphics viewport rect */
 	LHRegion             TextWindow;      /* 0x48 text/UI viewport rect */
-	int                  MsClientOffsetX; /* 0x58 screen-X of windowed client area */
-	int                  MsClientOffsetY; /* 0x5c screen-Y of windowed client area */
+	LHCoord              MsClientOffset;  /* 0x58 screen position of windowed client area */
 	IDirectDrawClipper*  PClipper;        /* 0x60 windowed-mode clipper */
 	int                  windowed;        /* 0x64 1 = run in window, 0 = fullscreen */
 	uint32_t             RedMask;         /* 0x68 pixel-format R bit mask */
@@ -88,6 +87,8 @@ struct LHScreen
 	uint16_t Width() { return width; }
 	// BW1W120 inlined BW1M119 01008310
 	uint16_t Height() { return height; }
+	// BW1W120 inlined BW1M119 01145130 (LHCombined Release)
+	LHCoord GetMSWindowClientOffset() { return MsClientOffset; }
 	// BW1W120 inlined BW1M119 01145840 (LHCombined Release)
 	IDirectDrawSurface7* GetBackSurface() { return PBackSurface; }
 	// BW1W120 inlined BW1M119 01131f10 (LHCombined Release)

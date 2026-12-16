@@ -4628,6 +4628,13 @@
 0x007E05B1 jmp_run 0x007E04E4  # LHSystem
 0x007E05E3 copy_run 0x007E05B1  # LHSystem
 0x007E0652 jmp_run 0x007E05E3  # LHSystem
+0x007E9AC4 padding_bytes 62f00033c05b83c43cc21000  # LHMouse: InitDirectInput
+0x007E9CE2 padding_bytes d285c00f9dc24a83e2028bc2c3  # LHMouse: SetMouseMargin
+0x007EA08B padding_bytes e86994c1ff  # LHMouse: SetPositionRel
+0x007EA411 padding_bytes 5281155ce88a0033c083e96bfcffff  # LHMouse: SetWorkingArea
+0x007EA92B padding_bytes e8c98bc1ff  # LHMouse: UpdateDrawRegions
+0x007EAC9A padding_bytes 5fe98bfcffff  # LHMouse: SetCurrentCursorAnimFrame
+0x007EB006 padding_bytes 8b442404894160c20400  # LHMouse: SetAnimateImages
 0x007EBB97 jmp_run 0x007EBB1A  # LHMem
 0x007EBBB2 jmp_run 0x007EBB97  # LHMem
 0x007EBBEA copy_run 0x007EBBB2  # LHMem

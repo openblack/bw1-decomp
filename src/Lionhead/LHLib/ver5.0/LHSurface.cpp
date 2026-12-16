@@ -252,10 +252,10 @@ LH_RETURN LHSurface::GetScreenSurface(LHRegion* rect, LHCoord* coord, LH_SCREEN_
 	IDirectDrawSurface7* surface;
 	if (screenBuffer == LH_SCREEN_BUFFER_0x1)
 	{
-		region.start.x += LHSys::GetScreen().MsClientOffsetX;
-		region.start.y += LHSys::GetScreen().MsClientOffsetY;
-		region.end.x += LHSys::GetScreen().MsClientOffsetX;
-		region.end.y += LHSys::GetScreen().MsClientOffsetY;
+		region.start.x += LHSys::GetScreen().MsClientOffset.x;
+		region.start.y += LHSys::GetScreen().MsClientOffset.y;
+		region.end.x += LHSys::GetScreen().MsClientOffset.x;
+		region.end.y += LHSys::GetScreen().MsClientOffset.y;
 		surface = LHSys::GetScreen().PPrimarySurface;
 	}
 	else

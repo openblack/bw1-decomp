@@ -697,9 +697,9 @@ int LHScreen::ChangeMode(uint16_t width, uint16_t height, uint8_t depth)
 		if (windowed)
 		{
 			RECT dst;
-			dst.left = MsClientOffsetX;
-			int v20 = MsClientOffsetY + this->height;
-			dst.top = MsClientOffsetY;
+			dst.left = MsClientOffset.x;
+			int v20 = MsClientOffset.y + this->height;
+			dst.top = MsClientOffset.y;
 			dst.bottom = v20;
 			dst.right = dst.left + this->width;
 			PPrimarySurface->Blt(&dst, PBackSurface, NULL, DDBLT_WAIT, NULL);
@@ -767,7 +767,7 @@ int LHScreen::Flip(bool32_t clear)
 
 	EnterCriticalSection(&LHScreen::CriticalSection);
 	EnterCriticalSection(&LHScreen::CriticalSection);
-	LHSys::GetMouse().Locked = 1;
+	LHSys::GetMouse().Locked = true;
 	LeaveCriticalSection(&LHScreen::CriticalSection);
 	LHSys::GetMouse().Draw(LH_SCREEN_BUFFER_0x0, LH_MOUSE_EVENT_TYPE_0x1);
 	int flipResult = LHFlip(clear);
@@ -882,10 +882,10 @@ int LHScreen::LHFlip(bool32_t clear)
 	if (windowed)
 	{
 		RECT dst;
-		dst.left = MsClientOffsetX;
-		dst.right = MsClientOffsetX + width;
-		dst.top = MsClientOffsetY;
-		dst.bottom = MsClientOffsetY + height;
+		dst.left = MsClientOffset.x;
+		dst.right = MsClientOffset.x + width;
+		dst.top = MsClientOffset.y;
+		dst.bottom = MsClientOffset.y + height;
 		PPrimarySurface->Blt(&dst, PBackSurface, NULL, DDBLT_WAIT, NULL);
 	}
 	else
@@ -917,8 +917,8 @@ int LHScreen::BlitToMSWindow(LHRegion* region, LHCoord* coord, int param_3)
 	RECT src;
 	region->GetRect(&src);
 	RECT dst;
-	dst.left = MsClientOffsetX + coord->x;
-	dst.top = MsClientOffsetY + coord->y;
+	dst.left = MsClientOffset.x + coord->x;
+	dst.top = MsClientOffset.y + coord->y;
 	dst.right = dst.left - src.left + src.right;
 	dst.bottom = dst.top - src.top + src.bottom;
 	PPrimarySurface->Blt(&dst, PBackSurface, &src, DDBLT_WAIT, NULL);
@@ -994,16 +994,16 @@ int LHScreen::SetMSOffset()
 	{
 		if (ClientToScreen(MsWindowHandle, &point))
 		{
-			MsClientOffsetX = (int16_t)point.x;
-			MsClientOffsetY = (int16_t)point.y;
+			MsClientOffset.x = (int16_t)point.x;
+			MsClientOffset.y = (int16_t)point.y;
 			// Byte address of the window client origin within the primary surface.
 			DrawAddress = FrontAddress + (((unsigned int)depth * (point.x + point.y * FrontPixelPitch)) >> 3);
 			return 0;
 		}
 		return 2;
 	}
-	MsClientOffsetX = 0;
-	MsClientOffsetY = 0;
+	MsClientOffset.x = 0;
+	MsClientOffset.y = 0;
 	return 0;
 }
 
@@ -1049,7 +1049,7 @@ int LHScreen::SaveBitmap()
 
 	EnterCriticalSection(&LHScreen::CriticalSection);
 	EnterCriticalSection(&LHScreen::CriticalSection);
-	LHSys::GetMouse().Locked = 1;
+	LHSys::GetMouse().Locked = true;
 	LeaveCriticalSection(&LHScreen::CriticalSection);
 	LHSys::GetMouse().Draw(LH_SCREEN_BUFFER_0x0, LH_MOUSE_EVENT_TYPE_0x1);
 	LeaveCriticalSection(&LHScreen::CriticalSection);

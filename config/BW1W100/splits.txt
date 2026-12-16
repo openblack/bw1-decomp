@@ -4391,7 +4391,7 @@ Lionhead/LHLib/ver5.0/LHMouse.cpp:
 	.text       start:0x0074BB40 end:0x0074CFF0
 	.text$x     start:0x007E99D0 end:0x007E9A00 align:4
 	.xdata$x    start:0x008EF130 end:0x008EF158 align:4
-	.data       start:0x00B562F4 end:0x00B56328
+	.data       start:0x00B562F4 end:0x00B56322
 	.bss        start:0x00D67480 end:0x00D674A0
 
 Lionhead/LHLib/ver5.0/LHSurface.cpp:
