@@ -52,6 +52,15 @@ struct LHSurface
 	LHSurface*            Next;                /* 0x28 next node in gLHSurfaceList */
 	int                   Valid;               /* 0x2c */
 
+	// Inliner IL size: 31
+	// BW1W120 inlined
+	static void* operator new(size_t size, const char* file_name, uint32_t line);
+	// Inliner IL size: 29
+	// BW1W120 inlined
+	static void operator delete(void* surface);
+	// BW1W120 007e5320
+	static void operator delete(void* surface, const char* file_name, uint32_t line);
+
 	// Constructors
 
 	// Inliner IL size: 77
@@ -66,6 +75,10 @@ struct LHSurface
 	LHSurface(LHSpriteFrame* frame, unsigned long flags);
 
 	// Non-virtual methods
+	// BW1W120 inlined BW1M119 01145f20 (LHCombined Release)
+	uint16_t GetWidth() { return Width; }
+	// BW1W120 inlined BW1M119 01145f60 (LHCombined Release)
+	uint16_t GetHeight() { return Height; }
 
 	// BW1W120 007e6330 BW1M119 0115d790 (LHCombined Release)
 	LH_RETURN Initialise();
@@ -96,8 +109,10 @@ struct LHSurface
 	// BW1W120 007e67e0 BW1M119 0115cb60 (LHCombined Release)
 	LH_RETURN CopySurface(LHRegion* region, LHCoord* coord, IDirectDrawSurface7* dest, LH_COPY_DIRECTION direction,
 	                      int useColorKey);
-	// BW1W120 007dc8b0
-	LH_RETURN CopyRegionFromScreen(LHRegion* region, LHCoord* pos, int from_primary);
+	// BW1W120 007dc8b0 BW1M119 01145740 (LHCombined Release)
+	LH_RETURN Blit(LHRegion* region, LHRegion* position, LH_SCREEN_BUFFER buffer);
+	// BW1W120 007e52b0 BW1M119 01144fe0 (LHCombined Release)
+	LH_RETURN Blit(LHRegion* region, LHCoord* position, LH_SCREEN_BUFFER buffer);
 	// BW1W120 007e68e0 BW1M119 0115caf0 (LHCombined Release)
 	void Add();
 	// BW1W120 007e6920 BW1M119 0115ca70 (LHCombined Release)

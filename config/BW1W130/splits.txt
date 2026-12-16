@@ -3065,6 +3065,7 @@ Black/TerrainMaterialInfo.cpp:
 
 Black/TerrainMapInfo.cpp:
 	.text       start:0x0073A220 end:0x0073A670
+	.rdata      start:0x00A19404 end:0x00A19408
 	.CRT$XCU    start:0x00A478B8 end:0x00A478BC align:4
 
 Black/TOMnavigator.cpp:
@@ -3074,7 +3075,7 @@ Black/TOMnavigator.cpp:
 
 Black/Totem.cpp:
 	.text       start:0x0073C120 end:0x0073C770
-	.rdata      start:0x00A19404 end:0x00A19424
+	.rdata      start:0x00A19408 end:0x00A19424
 	.CRT$XCU    start:0x00A478C4 end:0x00A478D0 align:4
 	.data       start:0x00CA38C4 end:0x00CA3908
 	.bss        start:0x00E22EA8 end:0x00E22EBC
@@ -4673,13 +4674,14 @@ Lionhead/LHLib/ver5.0/LHDraw.cpp:
 
 Lionhead/LHLib/ver5.0/LHText.cpp:
 	.text       start:0x007E8D90 end:0x007E9980
+	.data       start:0x00CB5080 end:0x00CB508C
 	.bss        start:0x00F117C0 end:0x00F11808
 
 Lionhead/LHLib/ver5.0/LHMouse.cpp:
 	.text       start:0x007E9980 end:0x007EB400
 	.text$x     start:0x008ACBF0 end:0x008ACC60 align:4
 	.xdata$x    start:0x00A3E888 end:0x00A3E8E0 align:4
-	.data       start:0x00CB5080 end:0x00CB50D0
+	.data       start:0x00CB508C end:0x00CB50CD
 	.bss        start:0x00F11808 end:0x00F11828 align:8
 
 Lionhead/LHLib/ver5.0/LHSurface.cpp:

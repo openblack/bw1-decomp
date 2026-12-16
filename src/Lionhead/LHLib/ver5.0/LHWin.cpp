@@ -259,15 +259,15 @@ void MouseMoveHandler(int hwnd, int lparam, int msg_time)
 	LHCoord pos;
 	pos.x = (short)LOWORD(lparam);
 	pos.y = (short)HIWORD(lparam);
-	if (LHSys::GetMouse().ImageMode == 4)
+	if (LHSys::GetMouse().ImageMode == LH_MOUSE_IMAGE_TYPE_0x04)
 		SetCursor(LHSys::TheSystem.ArrowCursor);
-	else if (LHSys::GetMouse().ImageMode == 2)
+	else if (LHSys::GetMouse().ImageMode == LH_MOUSE_IMAGE_TYPE_ARROW)
 		SetCursor(LHSys::TheSystem.ArrowCursor);
 	else
 		SetCursor(NULL);
 	LHSys::GetMouse().UpdateCurrentPos(pos);
-	LHSys::GetMouse().DoubleBuffered = 1;
-	LHSys::GetMouse().Draw((LH_SCREEN_BUFFER)1, LH_MOUSE_EVENT_TYPE_0x4);
+	LHSys::GetMouse().DoubleBuffered = true;
+	LHSys::GetMouse().Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_0x4);
 }
 
 // Reset all key-down state and the modifier flags.
@@ -523,7 +523,7 @@ int CreateGameWindow(HINSTANCE inst, int cmd_show, int windowed)
 	LHSys::TheSystem.TrackMouseEventInfo.hwndTrack = LHSys::GetWindow();
 	TrackMouseEvent(&LHSys::TheSystem.TrackMouseEventInfo);
 	gTrackingMouse = 1;
-	if (LHSys::GetMouse().AnimType == 3)
+	if (LHSys::GetMouse().AnimType == LH_ANIMATE_TYPE_ONCE)
 		SendMessageA(LHSys::GetWindow(), 0x8005, 0, 0);
 	TurnOnMenu();
 	LHSys::TheSystem.TbIME = NEW(193) slim::TbIME();
@@ -667,7 +667,7 @@ LRESULT CALLBACK GameWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 	case WM_RBUTTONDOWN:
 		SetCapture(hWnd);
 		LHSys::GetMouse().SetButtons(2);
-		LHSys::GetMouse().Draw((LH_SCREEN_BUFFER)1, (LH_MOUSE_EVENT_TYPE)64);
+		LHSys::GetMouse().Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_BUTTON);
 		break;
 	case WM_LBUTTONDBLCLK:
 		LHSys::GetMouse().SetButtons(0x10);
@@ -675,36 +675,37 @@ LRESULT CALLBACK GameWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 	case WM_LBUTTONDOWN:
 		SetCapture(hWnd);
 		LHSys::GetMouse().SetButtons(1);
-		if (LHSys::GetMouse().AnimType != 1 && LHSys::GetMouse().AnimType != 2)
+		if (LHSys::GetMouse().AnimType != LH_ANIMATE_TYPE_LOOP &&
+		    LHSys::GetMouse().AnimType != LH_ANIMATE_TYPE_PING_PONG)
 		{
-			LHSys::GetMouse().Draw((LH_SCREEN_BUFFER)1, (LH_MOUSE_EVENT_TYPE)64);
+			LHSys::GetMouse().Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_BUTTON);
 			break;
 		}
 		KillTimer(hWnd, 1);
 		SetTimer(hWnd, 1, (unsigned short)LHSys::GetMouse().AnimParam, 0);
-		if (LHSys::GetMouse().AnimType == 1)
+		if (LHSys::GetMouse().AnimType == LH_ANIMATE_TYPE_LOOP)
 			LHSys::GetMouse().SetCurrentCursorAnimFrame(0);
-		LHSys::GetMouse().AnimReverse = 0;
+		LHSys::GetMouse().AnimReverse = false;
 		// fall through to the shared Draw(1,2)
 	case WM_TIMER:
-		LHSys::GetMouse().Draw((LH_SCREEN_BUFFER)1, (LH_MOUSE_EVENT_TYPE)2);
+		LHSys::GetMouse().Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_TIMER);
 		break;
 	case WM_LBUTTONUP:
 		LHSys::GetMouse().SetButtons(4);
-		LHSys::GetMouse().Draw((LH_SCREEN_BUFFER)1, (LH_MOUSE_EVENT_TYPE)64);
+		LHSys::GetMouse().Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_BUTTON);
 		if ((LHSys::GetMouse().Buttons & 0x42) == 0)
 			ReleaseCapture();
 		break;
 	case WM_RBUTTONUP:
 		LHSys::GetMouse().SetButtons(8);
-		LHSys::GetMouse().Draw((LH_SCREEN_BUFFER)1, (LH_MOUSE_EVENT_TYPE)64);
+		LHSys::GetMouse().Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_BUTTON);
 		if ((LHSys::GetMouse().Buttons & 0x41) == 0)
 			ReleaseCapture();
 		break;
 	case WM_MBUTTONDOWN:
 		SetCapture(hWnd);
 		LHSys::GetMouse().SetButtons(0x40);
-		LHSys::GetMouse().Draw((LH_SCREEN_BUFFER)1, (LH_MOUSE_EVENT_TYPE)64);
+		LHSys::GetMouse().Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_BUTTON);
 		break;
 	case WM_MBUTTONDBLCLK:
 		LHSys::GetMouse().SetButtons(0);
@@ -714,7 +715,7 @@ LRESULT CALLBACK GameWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 		break;
 	case WM_MBUTTONUP:
 		LHSys::GetMouse().SetButtons(0x80);
-		LHSys::GetMouse().Draw((LH_SCREEN_BUFFER)1, (LH_MOUSE_EVENT_TYPE)64);
+		LHSys::GetMouse().Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_BUTTON);
 		if ((LHSys::GetMouse().Buttons & 3) == 0)
 			ReleaseCapture();
 		break;
@@ -732,12 +733,12 @@ LRESULT CALLBACK GameWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 				EnterCriticalSection(&LHScreen::CriticalSection);
 				if (!LHSys::GetMouse().Locked)
 				{
-					GetMouseSurface()->CopyRegionFromScreen(&LHSys::GetMouse().PrevSavedRegion,
-					                                        &LHSys::GetMouse().PrevDrawRegion.start, 1);
-					LHSys::GetMouse().Locked = 1;
+					GetMouseSurface()->Blit(&LHSys::GetMouse().PrevSavedRegion, &LHSys::GetMouse().PrevDrawRegion,
+					                        LH_SCREEN_BUFFER_0x1);
+					LHSys::GetMouse().Locked = true;
 				}
 				LeaveCriticalSection(&LHScreen::CriticalSection);
-				LHSys::GetMouse().DoubleBuffered = 0;
+				LHSys::GetMouse().DoubleBuffered = false;
 			}
 			LeaveCriticalSection(&LHScreen::CriticalSection);
 		}
@@ -787,9 +788,9 @@ LRESULT CALLBACK GameWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 		}
 		break;
 	case WM_APP + 7:
-		if (LHSys::GetMouse().ImageMode == 4)
+		if (LHSys::GetMouse().ImageMode == LH_MOUSE_IMAGE_TYPE_0x04)
 			SetCursor(LHSys::TheSystem.ArrowCursor);
-		else if (LHSys::GetMouse().ImageMode == 2)
+		else if (LHSys::GetMouse().ImageMode == LH_MOUSE_IMAGE_TYPE_ARROW)
 			SetCursor(LHSys::TheSystem.ArrowCursor);
 		else
 			SetCursor(NULL);
@@ -803,31 +804,13 @@ LRESULT CALLBACK GameWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 	return DefWindowProcA(hWnd, msg, wParam, lParam);
 }
 
-// Add the windowed-mode client offset to a coordinate. Inlined into
-// CopyRegionFromScreen; the local LHCoord temp (not scalars, which MSVC would DCE) is what
-// produces the target's extra 8-byte stack slot.
-// BW1W120 007e5af0
-inline void LHCoord::AddMSWindowOffset()
+LH_RETURN LHSurface::Blit(LHRegion* region, LHRegion* position, LH_SCREEN_BUFFER buffer)
 {
-	LHCoord offset;
-	offset.x = LHSys::GetScreen().MsClientOffsetX;
-	offset.y = LHSys::GetScreen().MsClientOffsetY;
-	x += offset.x;
-	y += offset.y;
-}
-
-// Blit a saved region back onto the screen (primary or back buffer),
-// applying the windowed-mode client offset when copying to the primary surface.
-// BW1W120 007dc8b0
-LH_RETURN LHSurface::CopyRegionFromScreen(LHRegion* region, LHCoord* pos, int from_primary)
-{
-	LHCoord coord;
-	coord.x = pos->x;
-	coord.y = pos->y;
+	LHCoord              coord = position->start;
 	IDirectDrawSurface7* surface;
-	if (from_primary == 1)
+	if (buffer == LH_SCREEN_BUFFER_0x1)
 	{
-		coord.AddMSWindowOffset();
+		coord.Add(LHSys::GetScreen().GetMSWindowClientOffset().X(), LHSys::GetScreen().GetMSWindowClientOffset().Y());
 		surface = LHSys::GetScreen().PPrimarySurface;
 	}
 	else

@@ -104,7 +104,8 @@ enum LIVING_SET_STATE_RESULT
 {
 	LIVING_SET_STATE_SUCCESS = 0x1,
 	LIVING_SET_STATE_EXIT_REFUSED = 0x2e,
-	LIVING_SET_STATE_ENTRY_REFUSED = 0x2f
+	LIVING_SET_STATE_ENTRY_REFUSED = 0x2f,
+	LIVING_SET_STATE_REDIRECTED = 0x23
 };
 
 enum LIVING_STATUS
@@ -113,6 +114,7 @@ enum LIVING_STATUS
 	LIVING_STATUS_CONTROLLED_BY_CREATURE = 0x4,
 	LIVING_STATUS_FOOTPATH_BACKWARDS = 0x8,
 	LIVING_STATUS_SKELETON = 0x40,
+	LIVING_STATUS_DOWNED = 0x80,
 	LIVING_STATUS_SHOW_INFO = 0x200,
 	LIVING_STATUS_SPECIAL = 0x400,
 };
@@ -139,6 +141,7 @@ public:
 	ForgetfulLinkedList() {}
 };
 
+#define LIVING_BEING_EATEN_TURNS        50
 #define LIVING_DOMAIN_FULL_RADIUS_SCALE 1.0f
 #define LIVING_RANDOM_POS_MIN_DISTANCE  0.0f
 
@@ -184,7 +187,7 @@ public:
 	GFootpath*              footpath;
 	GFootpathNode*          footpath_node;
 	LH3DColor               SpecularColor;
-	uint32_t                field_0xd4;
+	uint8_t                 FlockRank;
 	LHPTR<DanceGroup>       dance_group;
 	uint8_t                 DanceIndex;
 
@@ -227,7 +230,7 @@ public:
 	// BW1W120 005ed2f0 BW1M119 013886c0
 	virtual void GetBoundingSphere(LHPoint& param_1, float& param_2);
 	// BW1W120 005ed3e0 BW1M119 01388410
-	virtual void ReactToPhysicsImpact(PhysicsObject* param_1, bool param_2);
+	virtual void ReactToPhysicsImpact(PhysicsObject* physics_object, bool transferred_damage);
 	// BW1W120 005ed4f0 BW1M119 013883d0
 	virtual bool32_t CanBecomeAPhysicsObject();
 	// BW1W120 005ed370 BW1M119 013885b0
@@ -766,7 +769,7 @@ public:
 	// BW1W120 005eca80 BW1M119 inlined
 	void SetTopStateToFinal();
 	// BW1W120 005ecac0 BW1M119 01093df0
-	void PlayAnimThenSetState(unsigned char param_1, unsigned long param_2);
+	void PlayAnimThenSetState(uint8_t state, unsigned long flags);
 	// BW1W120 005ecb10 BW1M119 010560e0
 	void SetStateAnim();
 	// BW1W120 005ecc20 BW1M119 0101bbd0

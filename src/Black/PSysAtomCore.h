@@ -59,7 +59,7 @@ public:
 	bool32_t                   TransmitsTransform;
 	uint8_t                    Alpha;
 
-	// BW1W120 00674890 BW1M119 013eac80
+	// BW1W120 006749a0 BW1M119 013eac80
 	virtual ~AtomCollection();
 	// BW1W120 00674880 BW1M119 0142cb40
 	virtual char* GetDebugText();
@@ -83,6 +83,8 @@ public:
 	const LHPoint* GetCurrentParentPos();
 	// BW1W120 00674bb0 BW1M119 0108c7a0
 	const LHPoint* GetCurrentParentVel();
+	// BW1W120 00674b10 BW1M119 013eaa50
+	void GetCurrentParentPosInLocals(LHPoint* pos);
 	// BW1W120 006751d0 BW1M119 013e8b70
 	void LocalToGlobal(LHPoint* pos) const;
 	// BW1W120 00675410 BW1M119 0101bd00
@@ -103,6 +105,14 @@ public:
 	void SetParentAtom(AtomCore* parent);
 	// BW1W120 006798b0 BW1M119 01054310
 	void DoDrawLoopDrawing(float interpolation);
+	// BW1W120 006751a0 BW1M119 010544a0
+	void CalculateDrawPos(const CalculateDrawPosInfo* parent_info);
+	// BW1W120 00674e50 BW1M119 01065520
+	bool IsThereAModifierOfType(long flags);
+	// BW1W120 00674970 BW1M119 inlined
+	void Init();
+	// BW1W120 00675010 BW1M119 inlined
+	void RemoveAllModifiers();
 
 	template <class T> void FindModifier(const T*& modifier) const
 	{
@@ -137,6 +147,8 @@ static_assert(offsetof(AtomCollection, ModifierData) == 0x24, "Data member is at
 static_assert(offsetof(AtomCollection, Manager) == 0x30, "Data member is at wrong offset");
 static_assert(offsetof(AtomCollection, Atoms) == 0x40, "Data member is at wrong offset");
 static_assert(sizeof(AtomCollection) == 0x54, "Data type is of wrong size");
+
+#define ATOM_CORE_RANDOM_SEED_COUNT 0x100
 
 enum DRAW_POS_STATE
 {
@@ -187,7 +199,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 006739f0 BW1M119 010941f0
+	// BW1W120 00673a20 BW1M119 010941f0
 	virtual ~AtomCore();
 	// BW1W120 00673c70 BW1M119 013ed030
 	virtual float GetRadius();
@@ -210,6 +222,16 @@ public:
 
 	// Non-virtual methods
 
+	// BW1W120 00673db0 BW1M119 01054b70
+	void CompLocalMatrix(LHMatrix* matrix) const;
+	// BW1W120 00673ea0 BW1M119 01054540
+	void CalculateDrawPos(const CalculateDrawPosInfo* parent_info);
+	// BW1W120 00673b20 BW1M119 01094520
+	void DeleteSubCollections();
+	// BW1W120 00673ca0 BW1M119 013ecfc0
+	long GetIndexInCollection();
+	// BW1W120 00673d20 BW1M119 010899a0
+	void PostMultTransToTop(LHMatrix* matrix) const;
 	// BW1W120 00673af0 BW1M119 013ed2e0
 	void SetDrawOffset(DrawOffset* offset);
 	// BW1W120 00673b70 BW1M119 0108aa60
@@ -237,6 +259,7 @@ public:
 	void CalculateGlobalPos(LHMatrix* matrix) const;
 	// BW1W120 00673e60 BW1M119 013ec4c0
 	void GetRandomSurfacePos(LHPoint* pos) const;
+	// BW1W120 006740e0 BW1M119 013ec210
 	long GetFrame() const;
 	// BW1W120 00674100 BW1M119 0101d050
 	void SetFrame(long frame);
@@ -244,6 +267,8 @@ public:
 	void SetRotationMatrix(const LHMatrix& matrix);
 	// BW1W120 00674150 BW1M119 013ebc30
 	void SetMatrix(const LHMatrix& matrix);
+	// BW1W120 00674200 BW1M119 013eb940
+	void SetAngleXYZ(float angle_x, float angle_y, float angle_z);
 	// BW1W120 00674360 BW1M119 013eb870
 	void SetAngleY(float angle);
 	// BW1W120 006743a0 BW1M119 013eb7a0

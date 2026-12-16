@@ -10,7 +10,28 @@
 #include "Pot.h"
 #include "Tree.h"
 
+#include <Lionhead/LHLib/ver5.0/LHWin.h> /* For NEW */
+
 GGuidance::~GGuidance() {}
+
+uint32_t GGuidance::GetTimeSinceDesiresFirstPlayedForThisThing(GameThingWithPos* thing)
+{
+	for (LHLinkedNode<LastThings*>* node = LastThingsList.GetStart(); node != NULL; node = node->next.Get())
+	{
+		LastThings* last = node->payload;
+		if (last->Thing == thing)
+		{
+			if (GGame::g_game->data.GetGameTurn() - last->Turn > GAME_TURNS_PER_MINUTE)
+			{
+				last->Turn = GGame::g_game->data.GetGameTurn();
+			}
+			return GGame::g_game->data.GetGameTurn() - last->Turn;
+		}
+	}
+
+	LastThingsList.Add(NEW(303) LastThings(thing));
+	return 0;
+}
 
 GGuidance::LastThings::LastThings(GameThingWithPos* thing) : Thing(thing), Turn(GGame::g_game->data.GetGameTurn()) {}
 

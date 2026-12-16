@@ -14,6 +14,33 @@ bool32_t HelpSpirit::ValidForPlaceInHand(GInterfaceStatus* param_1)
 	return false;
 }
 
+void HelpSpirit::Look(const LHPoint& point)
+{
+	HELPDUDE_ENUM dude = GetDudeType();
+	GGame::g_game->help_system->DudeControl->EmitDude(dude);
+	GGame::g_game->help_system->DudeControl->SetLookPoint(dude, point);
+	LookObject = NULL;
+}
+
+void HelpSpirit::Point(const LHPoint& point, bool32_t in_world)
+{
+	HELPDUDE_ENUM dude = GetDudeType();
+	GGame::g_game->help_system->DudeControl->EmitDude(dude);
+	GGame::g_game->help_system->DudeControl->SetPoint(dude, point, in_world, HELP_SPIRIT_POINT_SIDE_OFFSET,
+	                                                  HELP_SPIRIT_POINT_HEIGHT_OFFSET);
+	FlyToPoint = in_world;
+	PointObject = NULL;
+}
+
+void HelpSpirit::Point(const LHCoord& coord)
+{
+	HELPDUDE_ENUM dude = GetDudeType();
+	GGame::g_game->help_system->DudeControl->EmitDude(dude);
+	GGame::g_game->help_system->DudeControl->SetPoint(dude, coord);
+	FlyToPoint = false;
+	PointObject = NULL;
+}
+
 void HelpSpirit::ClearPointing()
 {
 	PointObject = NULL;

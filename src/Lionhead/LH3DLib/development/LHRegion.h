@@ -28,6 +28,8 @@ struct LHRegion
 	}
 
 	// Non-virtual methods
+	// BW1W120 inlined BW1M119 01144cd0 (LHCombined Release)
+	LHCoord* GetStartCoord();
 
 	// BW1W120 inlined BW1M119 0142d050
 	long X1() const { return start.x; }

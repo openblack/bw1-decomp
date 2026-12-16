@@ -17,15 +17,15 @@ class Base;
 class TerrainMapInfo : public GBaseInfo
 {
 public:
-	TerrainMapTypeInfo type_info[0xe]; /* 0x10 */
+	TerrainMapTypeInfo TypeInfo[ATMOS_TYPE_WIND + 1]; /* 0x10 */
 
 	// Override methods
 
 	// BW1W120 0054bd80 BW1M119 0136d370
 	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
 	{
-		info_count = ARRAY_SIZE(type_info);
-		return type_info;
+		info_count = ARRAY_SIZE(TypeInfo);
+		return TypeInfo;
 	}
 
 	// Constructors
@@ -37,8 +37,12 @@ public:
 	void Clear();
 	// BW1W120 00735440 BW1M119 0154b5a0
 	void Init(uint32_t x, uint32_t z);
+#ifndef VERSION_BW1W100
+	// BW1W120 007354c0 BW1M119 null
+	void AddWeighted(TerrainMapInfo& source, float weight);
+#endif // VERSION_BW1W100
 	// BW1W120 inlined BW1M119 0154b4e0
-	TerrainMapTypeInfo* GetInfo(ATMOS_TYPE type) { return &type_info[type]; }
+	TerrainMapTypeInfo* GetInfo(ATMOS_TYPE type) { return &TypeInfo[type]; }
 };
 
 #endif /* BW1_DECOMP_TERRAIN_MAP_INFO_INCLUDED_H */

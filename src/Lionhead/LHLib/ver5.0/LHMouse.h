@@ -13,12 +13,12 @@ enum LH_MOUSE_IMAGE_TYPE
 {
 	LH_MOUSE_IMAGE_TYPE_0x00 = 0x0,
 	LH_MOUSE_IMAGE_TYPE_HIDDEN = 0x1,
-	LH_MOUSE_IMAGE_TYPE_0x02 = 0x2,
+	LH_MOUSE_IMAGE_TYPE_ARROW = 0x2,
 	LH_MOUSE_IMAGE_TYPE_0x03 = 0x3,
 	LH_MOUSE_IMAGE_TYPE_0x04 = 0x4,
 	LH_MOUSE_IMAGE_TYPE_0x05 = 0x5,
 	LH_MOUSE_IMAGE_TYPE_0x06 = 0x6,
-	LH_MOUSE_IMAGE_TYPE_0x07 = 0x7,
+	LH_MOUSE_IMAGE_TYPE_SYSTEM_MASK = LH_MOUSE_IMAGE_TYPE_HIDDEN | LH_MOUSE_IMAGE_TYPE_ARROW | LH_MOUSE_IMAGE_TYPE_0x04,
 	LH_MOUSE_IMAGE_TYPE_SURFACE = 0x8,
 	LH_MOUSE_IMAGE_TYPE_0x09 = 0x9,
 	LH_MOUSE_IMAGE_TYPE_0x0a = 0xa,
@@ -43,7 +43,7 @@ enum LH_MOUSE_IMAGE_TYPE
 	LH_MOUSE_IMAGE_TYPE_0x1d = 0x1d,
 	LH_MOUSE_IMAGE_TYPE_0x1e = 0x1e,
 	LH_MOUSE_IMAGE_TYPE_0x1f = 0x1f,
-	LH_MOUSE_IMAGE_TYPE_0x20 = 0x20,
+	LH_MOUSE_IMAGE_TYPE_SPRITE = 0x20,
 	LH_MOUSE_IMAGE_TYPE_0x21 = 0x21,
 	LH_MOUSE_IMAGE_TYPE_0x22 = 0x22,
 	LH_MOUSE_IMAGE_TYPE_0x23 = 0x23,
@@ -75,28 +75,32 @@ enum LH_MOUSE_IMAGE_TYPE
 	LH_MOUSE_IMAGE_TYPE_0x3d = 0x3d,
 	LH_MOUSE_IMAGE_TYPE_0x3e = 0x3e,
 	LH_MOUSE_IMAGE_TYPE_0x3f = 0x3f,
-	LH_MOUSE_IMAGE_TYPE_0x40 = 0x40,
+	LH_MOUSE_IMAGE_TYPE_ANIMATED = 0x40,
 	_LH_MOUSE_IMAGE_TYPE_COUNT = 0x41
 };
 
 enum LH_MOUSE_EVENT_TYPE
 {
 	LH_MOUSE_EVENT_TYPE_0x1 = 0x1,
-	LH_MOUSE_EVENT_TYPE_0x2 = 0x2,
+	LH_MOUSE_EVENT_TYPE_TIMER = 0x2,
 	LH_MOUSE_EVENT_TYPE_0x4 = 0x4,
 	LH_MOUSE_EVENT_TYPE_0x8 = 0x8,
+	LH_MOUSE_EVENT_TYPE_BUTTON = 0x40,
 	LH_MOUSE_EVENT_TYPE_0x80 = 0x80,
 	LH_MOUSE_EVENT_TYPE_0x100 = 0x100,
 	LH_MOUSE_EVENT_TYPE_0x200 = 0x200,
+	LH_MOUSE_EVENT_TYPE_DEFAULT_MASK = LH_MOUSE_EVENT_TYPE_0x1 | LH_MOUSE_EVENT_TYPE_TIMER | LH_MOUSE_EVENT_TYPE_0x4,
+	LH_MOUSE_EVENT_TYPE_CALLBACK_MASK = LH_MOUSE_EVENT_TYPE_DEFAULT_MASK | LH_MOUSE_EVENT_TYPE_BUTTON,
+	LH_MOUSE_EVENT_TYPE_REDRAW_MASK = 0x3FF & ~(LH_MOUSE_EVENT_TYPE_TIMER | LH_MOUSE_EVENT_TYPE_BUTTON),
 };
 
 // Playback mode passed to LHMouse::Animate.
 enum LH_ANIMATE_TYPE
 {
-	LH_ANIMATE_TYPE_0x0 = 0x0, /* stop, restore the previous image */
-	LH_ANIMATE_TYPE_0x1 = 0x1, /* loop forward */
-	LH_ANIMATE_TYPE_0x2 = 0x2, /* ping-pong */
-	LH_ANIMATE_TYPE_0x3 = 0x3, /* one shot */
+	LH_ANIMATE_TYPE_STOP = 0x0,      /* stop, restore the previous image */
+	LH_ANIMATE_TYPE_LOOP = 0x1,      /* loop forward */
+	LH_ANIMATE_TYPE_PING_PONG = 0x2, /* ping-pong */
+	LH_ANIMATE_TYPE_ONCE = 0x3,      /* one shot */
 };
 
 // Source-image kind passed to LHMouse::SetAnimateImages.
@@ -125,61 +129,61 @@ struct LHSurface;
 
 struct LHMouse
 {
-	int ScreenBuffer;
+	LH_SCREEN_BUFFER ScreenBuffer;
 	uint32_t(__cdecl* DrawCallback)(void*, LH_MOUSE_EVENT_TYPE, unsigned long, unsigned long);
-	int          Locked;
-	int          DoubleBuffered;
-	int          field_10;
-	int          ImageMode;
-	int          field_18;
-	uint32_t     SpriteFlags;
-	uint16_t     SpriteColor16;
-	uint16_t     field_22;
-	unsigned int EventMask;
-	uint8_t      BufferToggle;
-	uint8_t      _pad0x29[3];
-	LHSurface*   SaveSurface[2];
-	LHSurface*   CurrentSurface;
-	LHSprite*    SingleSprite;
-	LHSurface*   SingleSurface;
-	LHSurface*   Mode8Surface;
-	bool32_t     IsWheelPresent;
-	uint32_t     NumButtons;
-	int          IsMultiFrame;
-	void*        FrameBank;
-	int*         FramePartOffsets;
-	LHSurface**  FrameSurfaces;
-	uint16_t     FrameCount16;
-	uint16_t     field_5e;
-	int          CurrentFrame;
-	int          FrameCount;
-	uint16_t     AnimParam;
-	uint16_t     field_6a;
-	int          AnimType;
-	int          AnimReverse;
-	LHRegion     SavedRegion;
-	LHRegion     PrevSavedRegion;
-	LHRegion     DrawRegion;
-	LHRegion     PrevDrawRegion;
-	LHCoord      Hotspot;
-	LHCoord      DefaultPos;
-	LHCoord      PinPos;
-	int          Pinned;
-	LHCoord      CurrentPos;
-	LHCoord      field_d8;
-	LHCoord      AccumDelta;
-	LHCoord      EffectivePos;
-	LHCoord      Margin;
-	int          UsePadding;
-	int          MouseWheelAccum;
-	uint8_t      Buttons;
-	uint8_t      _pad0x101[3];
-	LHCoord      ButtonPos[9];
-	uint8_t      ButtonPressed;
-	uint8_t      _pad0x14d[3];
-	void*        CallbackArg1;
-	uint8_t      gap_154[16];
-	int          CallbackArg2;
+	bool32_t            Locked;
+	bool32_t            DoubleBuffered;
+	bool32_t            FixedWorkingArea;
+	LH_MOUSE_IMAGE_TYPE ImageMode;
+	LH_MOUSE_IMAGE_TYPE DefaultImageMode;
+	uint32_t            SpriteFlags;
+	uint16_t            SpriteColor16;
+	uint16_t            field_22;
+	unsigned int        EventMask;
+	uint8_t             BufferToggle;
+	uint8_t             _pad0x29[3];
+	LHSurface*          SaveSurface[2];
+	LHSurface*          ScratchSurface;
+	LHSprite*           SingleSprite;
+	LHSurface*          SingleSurface;
+	LHSurface*          SurfaceCursor;
+	bool32_t            IsWheelPresent;
+	uint32_t            NumButtons;
+	bool32_t            UsesSpriteList;
+	void*               FrameBank;
+	LHCoord*            FramePartOffsets;
+	LHSurface**         FrameSurfaces;
+	uint16_t            FrameCount16;
+	uint16_t            field_5e;
+	int                 CurrentFrame;
+	int                 FrameCount;
+	uint16_t            AnimParam;
+	uint16_t            field_6a;
+	LH_ANIMATE_TYPE     AnimType;
+	bool32_t            AnimReverse;
+	LHRegion            SavedRegion;
+	LHRegion            PrevSavedRegion;
+	LHRegion            DrawRegion;
+	LHRegion            PrevDrawRegion;
+	LHCoord             Hotspot;
+	LHCoord             DefaultPos;
+	LHCoord             PinPos;
+	bool32_t            Pinned;
+	LHCoord             CurrentPos;
+	LHCoord             field_d8;
+	LHCoord             AccumDelta;
+	LHCoord             EffectivePos;
+	LHCoord             Margin;
+	bool32_t            UsePadding;
+	int                 MouseWheelAccum;
+	uint8_t             Buttons;
+	uint8_t             _pad0x101[3];
+	LHCoord             ButtonPos[9];
+	uint8_t             ButtonPressed;
+	uint8_t             _pad0x14d[3];
+	void*               CallbackArg1;
+	uint8_t             gap_154[16];
+	int                 CallbackArg2;
 
 	// Constructors
 
@@ -197,14 +201,10 @@ struct LHMouse
 	// BW1W120 inlined BW1M119 010621e0 (LHCombined Release)
 	LHCoord LButtonPressedPos() { return ButtonPos[0]; }
 	// BW1W120 inlined BW1M119 010141f0
-	void ClearDeltaPos()
-	{
-		AccumDelta.x = 0;
-		AccumDelta.y = 0;
-	}
+	void ClearDeltaPos() { AccumDelta.Set(0, 0); }
 
-	// BW1W120 007e4810 BW1M119 011c9478 (LHCombined Release)
-	int UpdateDeltaPos();
+	// BW1W120 007e4810 BW1M119 0103ca00 (LHCombined Release)
+	void UpdateDeltaPos();
 	// BW1W120 007e48c0 BW1M119 01146b10 (LHCombined Release)
 	int InitDirectInput();
 	// BW1W120 007e49a0 BW1M119 01007030 (LHCombined Release)
@@ -217,28 +217,37 @@ struct LHMouse
 	int SetPosition(LHCoord* position);
 	// BW1W120 007e4ed0 BW1M119 01146790 (LHCombined Release)
 	int SetPositionRel(LHCoord* delta);
+	// Inliner IL size: 71
+	// BW1W120 inlined BW1M119 01144f40 (LHCombined Release)
+	void UnDraw();
+	// Inliner IL size: 37
+	// BW1W120 inlined BW1M119 01145180 (LHCombined Release)
+	void Lock();
+	// Inliner IL size: 62
+	// BW1W120 inlined
+	void SetDoubleBuffered(bool32_t double_buffered);
 	// BW1W120 007e4f90 BW1M119 011462b0 (LHCombined Release)
 	int SetWorkingArea(uint16_t width, uint16_t height);
 	// BW1W120 007e5330 BW1M119 011461d0 (LHCombined Release)
 	int SetSpriteFlags(unsigned long flags);
 	// BW1W120 007e53b0 BW1M119 01146000 (LHCombined Release)
-	int SetCursor(void* image, LH_MOUSE_IMAGE_TYPE imageType, bool32_t reallocSurface);
+	int SetCursor(void* image, LH_MOUSE_IMAGE_TYPE image_type, bool32_t realloc_surface);
 	// BW1W120 007e5550 BW1M119 01145fa0 (LHCombined Release)
 	void PinImage(int16_t x, int16_t y);
 	// BW1W120 007e55c0 BW1M119 01145a30 (LHCombined Release)
 	void UpdateDrawRegions(LHSurface* surface);
 	// BW1W120 007e57c0 BW1M119 0103f460 (LHCombined Release)
-	void Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE eventType);
+	void Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE event_type);
 	// BW1W120 007e5b20 BW1M119 01145690 (LHCombined Release)
 	void SetCurrentCursorAnimFrame(unsigned long frame);
 	// BW1W120 007e5b30 BW1M119 011454e0 (LHCombined Release)
-	int SetAnimFrame();
+	void SetAnimFrame();
 	// BW1W120 007e5bf0 BW1M119 011451b0 (LHCombined Release)
-	void SetAnimateImages(LH_ANIMATE_IMAGE_TYPE imageType, void* images, unsigned long index);
+	void SetAnimateImages(LH_ANIMATE_IMAGE_TYPE image_type, void* images, unsigned long index);
 	// BW1W120 007e5ea0 BW1M119 01144d10 (LHCombined Release)
-	void Animate(LH_ANIMATE_TYPE animType, uint16_t param, unsigned long frameCount);
+	void Animate(LH_ANIMATE_TYPE anim_type, uint16_t param, unsigned long frame_count);
 	// BW1W120 007e6070 BW1M119 01144740 (LHCombined Release)
-	int GetScreenUnderCursorNoSetup(LHSurface* surface, LHSurface* prevSurface);
+	int GetScreenUnderCursorNoSetup(LHSurface* surface, LHSurface* prev_surface);
 
 	// Static methods
 

@@ -56,7 +56,7 @@ public:
 	};
 	LH_SamplePlayOptions*     PlayOptions; /* 0x8 */
 	int                       field_0xc[0x21];
-	LHLinkedList<LastThings*> lastThings; /* 0x90 */
+	LHLinkedList<LastThings*> LastThingsList;
 	uint32_t                  field_0x98;
 	uint32_t                  field_0x9c;
 	uint32_t                  field_0xa0;
@@ -104,6 +104,8 @@ public:
 
 	// BW1W120 0071ac70 BW1M119 01519d90
 	void Init(GInterfaceStatus& status);
+	// BW1W120 0071ae10 BW1M119 015199b0
+	uint32_t GetTimeSinceDesiresFirstPlayedForThisThing(GameThingWithPos* thing);
 	// BW1W120 0071c960 BW1M119 015167f0
 	void HelpSpritesCreatureAttackingThem(Creature* creature, EffectValues& values);
 	// BW1W120 0071c9f0 BW1M119 01516560

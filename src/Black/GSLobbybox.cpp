@@ -27,13 +27,18 @@
 #include <Lionhead/LHMultiplayer/ver4.0/LHTransportInfo.h> /* For LHTransportInfo */
 #include <zlib/zlib.h>                                     /* For compress, uncompress */
 
-#include "alexmfc.h"               /* For SetupBox */
-#include "FrontEnd.h"              /* For FrontEnd, WCHAR2CHAR */
-#include "Game.h"                  /* For GGame::g_game */
-#include "GSFunctions.h"           /* For ENCODE_NAME, DECODE_NAME */
+#include "alexmfc.h"  /* For SetupBox */
+#include "FrontEnd.h" /* For FrontEnd, WCHAR2CHAR */
+#ifdef VERSION_BW1WCI
+#include "GSFunctions.h" /* For ENCODE_NAME, DECODE_NAME */
+#endif
+#include "LHNetBase.h" /* For LHNetBase::Instance */
+#include "Game.h"      /* For GGame::g_game */
+#ifndef VERSION_BW1WCI
+#include "GSFunctions.h" /* For ENCODE_NAME, DECODE_NAME */
+#endif
 #include "HelpText.h"              /* For HelpTextDataBase */
 #include "LandscapeDetails.h"      /* For struct LandscapeDetails */
-#include "LHNetBase.h"             /* For LHNetBase::Instance */
 #include "LobbyBox.h"              /* For LOBBY_BOX_CONTROL_ID */
 #include "MapList.h"               /* For MapList */
 #include "ServerLandscapeMap.h"    /* For ServerLandscapeMap, CopyMapList */
