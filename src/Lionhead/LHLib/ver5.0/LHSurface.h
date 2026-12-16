@@ -75,6 +75,10 @@ struct LHSurface
 	LHSurface(LHSpriteFrame* frame, unsigned long flags);
 
 	// Non-virtual methods
+	// BW1W120 inlined BW1M119 01145f20 (LHCombined Release)
+	uint16_t GetWidth() { return Width; }
+	// BW1W120 inlined BW1M119 01145f60 (LHCombined Release)
+	uint16_t GetHeight() { return Height; }
 
 	// BW1W120 007e6330 BW1M119 0115d790 (LHCombined Release)
 	LH_RETURN Initialise();

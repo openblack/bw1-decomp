@@ -64,7 +64,8 @@ inline void LHMouse::UnDraw()
 {
 	if (!Locked)
 	{
-		SaveSurface[BufferToggle]->Blit(&PrevSavedRegion, &PrevDrawRegion.start, LH_SCREEN_BUFFER_0x1);
+		LHSurface* surface = SaveSurface[BufferToggle];
+		surface->Blit(&PrevSavedRegion, PrevDrawRegion.GetStartCoord(), LH_SCREEN_BUFFER_0x1);
 		Locked = true;
 	}
 }
@@ -325,11 +326,6 @@ inline void LHSurface::operator delete(void* surface, const char* file_name, uin
 	LHSys::TheSystem.mem.Free(surface);
 }
 
-static inline LHSurface* AllocWorkSurface(uint16_t width, uint16_t height)
-{
-	return ::new (LHSys::TheSystem.mem.Alloc(sizeof(LHSurface))) LHSurface(width, height);
-}
-
 int LHMouse::SetWorkingArea(uint16_t width, uint16_t height)
 {
 	EnterCriticalSection(&LHScreen::CriticalSection);
@@ -346,7 +342,7 @@ int LHMouse::SetWorkingArea(uint16_t width, uint16_t height)
 	}
 	if (FixedWorkingArea)
 	{
-		SingleSurface = AllocWorkSurface(width, height);
+		SingleSurface = ::new (LHSys::TheSystem.mem.Alloc(sizeof(LHSurface))) LHSurface(width, height);
 	}
 	else if (ImageMode == LH_MOUSE_IMAGE_TYPE_0x20)
 	{
@@ -383,37 +379,36 @@ int LHMouse::SetWorkingArea(uint16_t width, uint16_t height)
 
 	if (!width || !height)
 	{
-		width = 0;
 		height = 0;
-		if (FrameSurfaces && FrameCount16)
+		width = 0;
+		if (FrameSurfaces)
 		{
-			LHSurface** frames = FrameSurfaces;
-			for (int i = FrameCount16; i; --i)
+			for (uint16_t i = 0; i < FrameCount16; ++i)
 			{
-				width = max(width, (*frames)->Width);
-				height = max(height, (*frames)->Height);
-				++frames;
+				LHSurface* frame = FrameSurfaces[i];
+				width = max(width, frame->GetWidth());
+				height = max(height, frame->GetHeight());
 			}
 		}
 		if (SingleSurface)
 		{
-			width = max(width, SingleSurface->Width);
-			height = max(height, SingleSurface->Height);
+			width = max(width, SingleSurface->GetWidth());
+			height = max(height, SingleSurface->GetHeight());
 		}
 		if (SurfaceCursor)
 		{
-			width = max(width, SurfaceCursor->Width);
-			height = max(height, SurfaceCursor->Height);
+			width = max(width, SurfaceCursor->GetWidth());
+			height = max(height, SurfaceCursor->GetHeight());
 		}
 	}
 
 	if (width && height)
 	{
-		SaveSurface[0] = AllocWorkSurface(width, height);
-		SaveSurface[1] = AllocWorkSurface(width, height);
+		SaveSurface[0] = ::new (LHSys::TheSystem.mem.Alloc(sizeof(LHSurface))) LHSurface(width, height);
+		SaveSurface[1] = ::new (LHSys::TheSystem.mem.Alloc(sizeof(LHSurface))) LHSurface(width, height);
 		SaveSurface[0]->Initialise();
 		SaveSurface[1]->Initialise();
-		ScratchSurface = AllocWorkSurface(width, height);
+		ScratchSurface = ::new (LHSys::TheSystem.mem.Alloc(sizeof(LHSurface))) LHSurface(width, height);
 		ScratchSurface->Initialise();
 	}
 
@@ -562,7 +557,7 @@ void LHMouse::UpdateDrawRegions(LHSurface* surface)
 		}
 	}
 	LHRegion* region = &DrawRegion;
-	DrawRegion.Set(position.X(), position.Y(), surface->Width, surface->Height);
+	DrawRegion.Set(position.X(), position.Y(), surface->GetWidth(), surface->GetHeight());
 	if (region->start.x < 0)
 		region->start.x = 0;
 	else if (region->start.x >= LHSys::GetScreen().Width())
