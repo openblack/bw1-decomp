@@ -556,24 +556,24 @@ void LHMouse::UpdateDrawRegions(LHSurface* surface)
 			break;
 		}
 	}
-	LHRegion* region = &DrawRegion;
 	DrawRegion.Set(position.X(), position.Y(), surface->GetWidth(), surface->GetHeight());
-	if (region->start.x < 0)
-		region->start.x = 0;
-	else if (region->start.x >= LHSys::GetScreen().Width())
+	LHRegion* region = &DrawRegion;
+	if (region->start.X() < 0)
+		region->start.XSet(0);
+	else if (region->start.X() >= LHSys::GetScreen().Width())
 		goto offScreen;
-	if (region->start.y < 0)
-		region->start.y = 0;
-	else if (region->start.y >= LHSys::GetScreen().Height())
+	if (region->start.Y() < 0)
+		region->start.YSet(0);
+	else if (region->start.Y() >= LHSys::GetScreen().Height())
 		goto offScreen;
-	if (region->end.x < 0)
+	if (region->end.X() < 0)
 		goto offScreen;
-	if (region->end.x >= LHSys::GetScreen().Width())
-		region->end.x = LHSys::GetScreen().Width() - 1;
-	if (region->end.y >= 0)
+	if (region->end.X() >= LHSys::GetScreen().Width())
+		region->end.XSet(LHSys::GetScreen().Width() - 1);
+	if (region->end.Y() >= 0)
 	{
-		if (region->end.y >= LHSys::GetScreen().Height())
-			region->end.y = LHSys::GetScreen().Height() - 1;
+		if (region->end.Y() >= LHSys::GetScreen().Height())
+			region->end.YSet(LHSys::GetScreen().Height() - 1);
 		SavedRegion = *region;
 		OffsetRegion(SavedRegion, -position.X(), -position.Y());
 		return;
@@ -877,8 +877,9 @@ static inline LH_RETURN ClipRegion(LHRegion& region, const LHRegion& draw)
 int LHMouse::GetScreenUnderCursorNoSetup(LHSurface* surface, LHSurface* prev_surface)
 {
 	EnterCriticalSection(&LHScreen::CriticalSection);
-	int      result = surface->GetScreenSurface(&DrawRegion, &SavedRegion.start, (LH_SCREEN_BUFFER)ScreenBuffer);
-	LHRegion overlap = PrevDrawRegion;
+	LH_SCREEN_BUFFER buffer = (LH_SCREEN_BUFFER)ScreenBuffer;
+	int              result = surface->GetScreenSurface(&DrawRegion, SavedRegion.GetStartCoord(), buffer);
+	LHRegion         overlap = PrevDrawRegion;
 	if (result != LH_OK || ClipRegion(overlap, DrawRegion) != LH_OK)
 		goto finished;
 
@@ -904,8 +905,9 @@ int LHMouse::GetScreenUnderCursorNoSetup(LHSurface* surface, LHSurface* prev_sur
 			y = SavedRegion.Y1() - DrawRegion.Y1();
 			x = SavedRegion.X1() - DrawRegion.X1();
 			OffsetRegion(cursorOverlap, x, y);
-			result = SaveSurface[BufferToggle]->CopySurface(&cursorOverlap, &position, prev_surface->Surface,
-			                                                LH_COPY_DIRECTION_0x1, prev_surface->HasTransparentColor);
+			LHSurface* saved = SaveSurface[BufferToggle];
+			result = saved->CopySurface(&cursorOverlap, &position, prev_surface->Surface, LH_COPY_DIRECTION_0x1,
+			                            prev_surface->HasTransparentColor);
 		}
 	}
 
