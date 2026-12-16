@@ -112,8 +112,8 @@ uint32_t Feature::SaveObject(LHOSFile& file, const MapCoords* coords)
 	char coordText[100];
 	char infoText[100];
 
-	bool32_t saved = CheckAndSetSaved();
-	if (saved)
+	const bool32_t shouldSave = CheckAndSetSaved();
+	if (shouldSave)
 	{
 		MapCoords relative = (coords != NULL) ? (Pos - *coords) : Pos;
 		float     scale = GetScale();
@@ -123,7 +123,7 @@ uint32_t Feature::SaveObject(LHOSFile& file, const MapCoords* coords)
 		        (int)(scale * SCRIPT_SAVE_FLOAT_SCALE), UnderConstruction);
 		GSetup::WriteToFile(this, file, text, strlen(text));
 	}
-	return saved;
+	return shouldSave;
 }
 
 SCRIPT_OBJECT_TYPE Feature::GetScriptObjectType()
@@ -149,14 +149,14 @@ char* Feature::GetInfoText(char* buffer)
 
 int Feature::GetInfoFromText(char* text)
 {
-	int index = 0;
+	int featureIndex = 0;
 	for (GFeatureInfo* info = GFeatureInfo::Infos; info < &GFeatureInfo::Infos[FEATURE_INFO_LAST]; info++)
 	{
 		if (_stricmp(text, info->GetInfoText()) == 0)
 		{
-			return index;
+			return featureIndex;
 		}
-		index++;
+		featureIndex++;
 	}
 	return FEATURE_INFO_LAST;
 }
@@ -223,8 +223,8 @@ uint32_t Flowers::SaveObject(LHOSFile& file, const MapCoords* coords)
 	char coordText[100];
 	char infoText[100];
 
-	bool32_t saved = CheckAndSetSaved();
-	if (saved)
+	const bool32_t shouldSave = CheckAndSetSaved();
+	if (shouldSave)
 	{
 		MapCoords relative = (coords != NULL) ? (Pos - *coords) : Pos;
 		float     scale = GetScale();
@@ -234,7 +234,7 @@ uint32_t Flowers::SaveObject(LHOSFile& file, const MapCoords* coords)
 		        (int)(scale * SCRIPT_SAVE_FLOAT_SCALE));
 		GSetup::WriteToFile(this, file, text, strlen(text));
 	}
-	return saved;
+	return shouldSave;
 }
 
 #ifdef VERSION_BW1WCI
@@ -288,7 +288,8 @@ void Feature::AddToRoutePlan(RPHolder* holder, Creature* creature, bool32_t upda
 {
 	if (GetMesh() == MSH_BOWLINGTHING)
 	{
-		float radius = Game3dObject->scale;
+		const int objectId = reinterpret_cast<int>(this);
+		float     radius = Game3dObject->scale;
 		radius *= BowlingRouteRadius;
 		LHMatrix matrix;
 		GetWorldMatrix(&matrix);
@@ -301,11 +302,11 @@ void Feature::AddToRoutePlan(RPHolder* holder, Creature* creature, bool32_t upda
 			matrix.TransformPoint(frontPoint);
 			if (add_function != NULL)
 			{
-				add_function((int)this, Point2D(frontPoint.x, frontPoint.z), radius, update);
+				add_function(objectId, Point2D(frontPoint.x, frontPoint.z), radius, update);
 			}
 			else
 			{
-				holder->AddObject((int)this, Point2D(frontPoint.x, frontPoint.z), radius, update);
+				holder->AddObject(objectId, Point2D(frontPoint.x, frontPoint.z), radius, update);
 			}
 		}
 		edgeStep.Set(0.0f, 0.0f, -(BOWLING_ROUTE_LENGTH / BowlingRoutePoints));
@@ -316,11 +317,11 @@ void Feature::AddToRoutePlan(RPHolder* holder, Creature* creature, bool32_t upda
 			matrix.TransformPoint(leftPoint);
 			if (add_function != NULL)
 			{
-				add_function((int)this, Point2D(leftPoint.x, leftPoint.z), radius, update);
+				add_function(objectId, Point2D(leftPoint.x, leftPoint.z), radius, update);
 			}
 			else
 			{
-				holder->AddObject((int)this, Point2D(leftPoint.x, leftPoint.z), radius, update);
+				holder->AddObject(objectId, Point2D(leftPoint.x, leftPoint.z), radius, update);
 			}
 		}
 		for (i = 0; i < BowlingRoutePoints; i++)
@@ -330,11 +331,11 @@ void Feature::AddToRoutePlan(RPHolder* holder, Creature* creature, bool32_t upda
 			matrix.TransformPoint(rightPoint);
 			if (add_function != NULL)
 			{
-				add_function((int)this, Point2D(rightPoint.x, rightPoint.z), radius, update);
+				add_function(objectId, Point2D(rightPoint.x, rightPoint.z), radius, update);
 			}
 			else
 			{
-				holder->AddObject((int)this, Point2D(rightPoint.x, rightPoint.z), radius, update);
+				holder->AddObject(objectId, Point2D(rightPoint.x, rightPoint.z), radius, update);
 			}
 		}
 	}
