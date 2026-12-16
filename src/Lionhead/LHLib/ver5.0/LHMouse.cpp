@@ -130,6 +130,7 @@ int LHMouse::InitDirectInput()
 	return FAILED(gMouseDevice->Acquire()) ? LH_FAIL : LH_OK;
 }
 
+#if !defined(VERSION_BW1W100)
 int LHMouse::ShutdownDirectInput()
 {
 	if (gMouseDevice)
@@ -145,6 +146,7 @@ int LHMouse::ShutdownDirectInput()
 	}
 	return 0;
 }
+#endif
 
 int LHMouse::UpdateCurrentPos(LHCoord coord)
 {
@@ -270,6 +272,7 @@ int LHMouse::SetPosition(LHCoord* position)
 	return 0;
 }
 
+#if !defined(VERSION_BW1W100)
 int LHMouse::SetPositionRel(LHCoord* delta)
 {
 	POINT point;
@@ -279,6 +282,7 @@ int LHMouse::SetPositionRel(LHCoord* delta)
 	SetCursorPos(point.x, point.y);
 	return 0;
 }
+#endif
 
 inline void* LHSurface::operator new(size_t size, const char* file_name, uint32_t line)
 {
@@ -408,6 +412,7 @@ LH_RETURN LHSurface::Blit(LHRegion* region, LHCoord* position, LH_SCREEN_BUFFER 
 	return CopySurface(region, &coord, surface, LH_COPY_DIRECTION_0x0, 0);
 }
 
+#if !defined(VERSION_BW1W100)
 int LHMouse::SetSpriteFlags(unsigned long flags)
 {
 	EnterCriticalSection(&LHScreen::CriticalSection);
@@ -424,6 +429,7 @@ int LHMouse::SetSpriteFlags(unsigned long flags)
 	LeaveCriticalSection(&LHScreen::CriticalSection);
 	return result;
 }
+#endif
 
 int LHMouse::SetCursor(void* image, LH_MOUSE_IMAGE_TYPE image_type, bool32_t realloc_surface)
 {
@@ -721,6 +727,7 @@ void LHMouse::SetAnimFrame()
 	}
 }
 
+#if !defined(VERSION_BW1W100)
 void LHMouse::SetAnimateImages(LH_ANIMATE_IMAGE_TYPE image_type, void* images, unsigned long index)
 {
 	EnterCriticalSection(&LHScreen::CriticalSection);
@@ -854,6 +861,7 @@ void LHMouse::Animate(LH_ANIMATE_TYPE anim_type, uint16_t param, unsigned long f
 		break;
 	}
 }
+#endif
 
 static inline LH_RETURN ClipRegion(LHRegion& region, const LHRegion& draw)
 {
