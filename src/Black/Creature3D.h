@@ -153,13 +153,6 @@ enum LH3D_CREATURE_STATE
 // BW1W120 009d06f4
 extern char PhysicalActionNames[LH3D_CREATURE_STATE_LAST][64];
 
-enum LH3D_CREATURE_MOVE_RESULT
-{
-	LH3D_CREATURE_MOVE_RESULT_INVALID_DESTINATION = 0,
-	LH3D_CREATURE_MOVE_RESULT_DEFERRED = 1,
-	LH3D_CREATURE_MOVE_RESULT_MOVING = 4,
-};
-
 enum LH3D_CREATURE_EYE_STATE
 {
 	LH3D_CREATURE_EYE_STATE_FRIGHTENED = 0,
@@ -638,9 +631,9 @@ public:
 	// BW1W120 00483ed0 BW1M119 011fc870
 	LHPoint* GetDestination();
 	// BW1W120 00483f40 BW1M119 011fc720
-	int StartMovingToObject(Object* object, float arrive_distance, float end_clearance, float max_length);
+	bool32_t StartMovingToObject(Object* object, float param_2, float param_3, float param_4);
 	// BW1W120 00483fe0 BW1M119 011fc3a0
-	int StartMovingToPoint(const LHPoint& pos, float arrive_distance, float end_clearance, float max_length);
+	bool32_t StartMovingToPoint(const LHPoint& pos, float param_2, float param_3, float param_4);
 	// BW1W120 00484260 BW1M119 011fc260
 	bool32_t StopMoving();
 	// BW1W120 004842b0 BW1M119 011fc210
@@ -891,7 +884,7 @@ public:
 	// BW1W120 00483870
 	static bool32_t IsDestinationValidForCreature(const LHPoint* pos);
 	// BW1W120 00483aa0
-	bool32_t AlwaysTrue(long);
+	bool32_t AlwaysTrue(long param_1);
 	// BW1W120 004846c0
 	void SetField49a8(float value);
 	// BW1W120 004846d0

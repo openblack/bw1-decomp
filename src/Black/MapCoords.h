@@ -360,7 +360,7 @@ struct MapCoords : public LH3DMapCoords
 	// BW1W120 00605250 BW1M119 011ab0a0
 	MultiMapFixed* IsWithinBuilingSite();
 	// BW1W120 00605fb0 BW1M119 01034c00
-	float GetMetresDistanceSq(const MapCoords& other) const;
+	float GetMetresDistanceSq(const MapCoords& param_2) const;
 	// BW1W120 inlined BW1M119 010ea620
 	MapCoords* operator=(const MapCoords* other);
 	// BW1W120 inlined BW1M119 0104cb80
