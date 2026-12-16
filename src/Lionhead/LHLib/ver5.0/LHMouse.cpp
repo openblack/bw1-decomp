@@ -896,9 +896,7 @@ int LHMouse::GetScreenUnderCursorNoSetup(LHSurface* surface, LHSurface* prev_sur
 	LH_SCREEN_BUFFER buffer = ScreenBuffer;
 	int              result = surface->GetScreenSurface(&DrawRegion, SavedRegion.GetStartCoord(), buffer);
 	LHRegion         overlap = PrevDrawRegion;
-	if (result != LH_OK || ClipRegion(overlap, DrawRegion) != LH_OK)
-		goto finished;
-
+	if (result == LH_OK && ClipRegion(overlap, DrawRegion) == LH_OK)
 	{
 		LHRegion cursorOverlap;
 		cursorOverlap.start.Set(overlap.X1(), overlap.Y1());
@@ -911,10 +909,8 @@ int LHMouse::GetScreenUnderCursorNoSetup(LHSurface* surface, LHSurface* prev_sur
 			LHSurface* saved = SaveSurface[BufferToggle];
 			result = surface->CopySurface(&overlap, &position, saved->Surface, LH_COPY_DIRECTION_0x1,
 			                              saved->HasTransparentColor);
-			if (result != LH_OK)
-				goto finished;
 		}
-		if (prev_surface)
+		if (result == LH_OK && prev_surface)
 		{
 			position.Set(PrevSavedRegion.X1() + (cursorOverlap.X1() - PrevDrawRegion.X1()),
 			             PrevSavedRegion.Y1() + (cursorOverlap.Y1() - PrevDrawRegion.Y1()));
@@ -925,7 +921,6 @@ int LHMouse::GetScreenUnderCursorNoSetup(LHSurface* surface, LHSurface* prev_sur
 		}
 	}
 
-finished:
 	LeaveCriticalSection(&LHScreen::CriticalSection);
 	return result;
 }
