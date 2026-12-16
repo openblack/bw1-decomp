@@ -803,15 +803,13 @@ LRESULT CALLBACK GameWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 	return DefWindowProcA(hWnd, msg, wParam, lParam);
 }
 
-#include "LHWindowSurface.inl"
-
 LH_RETURN LHSurface::Blit(LHRegion* region, LHRegion* position, LH_SCREEN_BUFFER buffer)
 {
 	LHCoord              coord = position->start;
 	IDirectDrawSurface7* surface;
 	if (buffer == LH_SCREEN_BUFFER_0x1)
 	{
-		coord.AddMSWindowOffset();
+		coord.Add(LHSys::GetScreen().GetMSWindowClientOffset().X(), LHSys::GetScreen().GetMSWindowClientOffset().Y());
 		surface = LHSys::GetScreen().PPrimarySurface;
 	}
 	else

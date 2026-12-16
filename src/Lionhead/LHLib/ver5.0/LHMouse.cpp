@@ -32,7 +32,33 @@ CRITICAL_SECTION            LHScreen::CriticalSection;
 static IDirectInputA*       gDirectInput;
 static IDirectInputDeviceA* gMouseDevice;
 
-#include "LHWindowSurface.inl"
+static inline LH_RETURN BlitToScreen(LHSurface* source, LHRegion* region, LHRegion* position, LH_SCREEN_BUFFER buffer)
+{
+	LHCoord              coord = position->start;
+	IDirectDrawSurface7* surface;
+	if (buffer == LH_SCREEN_BUFFER_0x1)
+	{
+		coord.AddMSWindowOffset();
+		surface = LHSys::GetScreen().PPrimarySurface;
+	}
+	else
+	{
+		surface = LHSys::GetScreen().PBackSurface;
+	}
+	return source->CopySurface(region, &coord, surface, LH_COPY_DIRECTION_0x0, 0);
+}
+
+static inline LH_RETURN BlitToScreen(LHSurface* source, LHRegion* region, LHCoord* position, LH_SCREEN_BUFFER buffer)
+{
+	LHCoord coord = *position;
+	if (buffer == LH_SCREEN_BUFFER_0x1)
+	{
+		coord.Add(LHSys::GetScreen().GetMSWindowClientOffset().X(), LHSys::GetScreen().GetMSWindowClientOffset().Y());
+	}
+	IDirectDrawSurface7* surface =
+		buffer == LH_SCREEN_BUFFER_0x1 ? LHSys::GetScreen().PPrimarySurface : LHSys::GetScreen().PBackSurface;
+	return source->CopySurface(region, &coord, surface, LH_COPY_DIRECTION_0x0, 0);
+}
 
 inline void LHMouse::UnDraw()
 {
@@ -398,18 +424,7 @@ int LHMouse::SetWorkingArea(uint16_t width, uint16_t height)
 
 LH_RETURN LHSurface::Blit(LHRegion* region, LHCoord* position, LH_SCREEN_BUFFER buffer)
 {
-	LHCoord              coord = *position;
-	IDirectDrawSurface7* surface;
-	if (buffer == LH_SCREEN_BUFFER_0x1)
-	{
-		coord.AddMSWindowOffset();
-		surface = LHSys::GetScreen().PPrimarySurface;
-	}
-	else
-	{
-		surface = LHSys::GetScreen().PBackSurface;
-	}
-	return CopySurface(region, &coord, surface, LH_COPY_DIRECTION_0x0, 0);
+	return BlitToScreen(this, region, position, buffer);
 }
 
 #if !defined(VERSION_BW1W100)
@@ -617,9 +632,6 @@ void LHMouse::Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE event_type)
 		if (UsesSpriteList == 1)
 			sprite = (LHSprite*)((char*)FrameBank + 8 * CurrentFrame);
 		break;
-	default:
-		image = (LHSurface*)event_type;
-		break;
 	}
 	UpdateDrawRegions(image);
 	if (DoubleBuffered && LHSys::GetScreen().opened)
@@ -635,8 +647,8 @@ void LHMouse::Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE event_type)
 				scratch->Lock();
 				scratch->Unlock();
 				LHSurface*    cur = ScratchSurface;
-				void*         pixels = cur->LockedAddress;
 				unsigned long pitch = cur->BitDepth;
+				void*         pixels = cur->LockedAddress;
 				unsigned long flags = SpriteFlags;
 				if (LHSys::GetScreen().depth == 16)
 					LHSys::GetDraw().Sprite16(0, 0, sprite, flags, SpriteColor16, (LHPixel16*)pixels, pitch);
@@ -648,30 +660,11 @@ void LHMouse::Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE event_type)
 			EnterCriticalSection(&LHScreen::CriticalSection);
 			if (!Locked)
 			{
-				LHCoord coord;
-				coord.x = PrevDrawRegion.start.x;
-				coord.y = PrevDrawRegion.start.y;
-				LHSurface* prev = SaveSurface[BufferToggle];
-				coord.AddMSWindowOffset();
-				prev->CopySurface(&PrevSavedRegion, &coord, LHSys::GetScreen().PPrimarySurface, LH_COPY_DIRECTION_0x0,
-				                  0);
+				BlitToScreen(SaveSurface[BufferToggle], &PrevSavedRegion, &PrevDrawRegion, LH_SCREEN_BUFFER_0x1);
 				Locked = 1;
 			}
 			LeaveCriticalSection(&LHScreen::CriticalSection);
-			LHCoord coord;
-			coord.x = DrawRegion.start.x;
-			coord.y = DrawRegion.start.y;
-			IDirectDrawSurface7* dest;
-			if (buffer == 1)
-			{
-				coord.AddMSWindowOffset();
-				dest = LHSys::GetScreen().PPrimarySurface;
-			}
-			else
-			{
-				dest = LHSys::GetScreen().PBackSurface;
-			}
-			image->CopySurface(&SavedRegion, &coord, dest, LH_COPY_DIRECTION_0x0, 0);
+			BlitToScreen(image, &SavedRegion, &DrawRegion.start, buffer);
 			Locked = 0;
 			PrevSavedRegion = SavedRegion;
 			PrevDrawRegion = DrawRegion;
@@ -681,6 +674,11 @@ void LHMouse::Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE event_type)
 		}
 	}
 	LeaveCriticalSection(&LHScreen::CriticalSection);
+}
+
+void LHCoord::AddMSWindowOffset()
+{
+	Add(LHSys::GetScreen().GetMSWindowClientOffset().X(), LHSys::GetScreen().GetMSWindowClientOffset().Y());
 }
 
 void LHMouse::SetCurrentCursorAnimFrame(unsigned long frame)
