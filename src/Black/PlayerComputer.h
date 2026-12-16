@@ -64,6 +64,7 @@ class GComputerPlayer;
 
 typedef float (GComputerPlayer::*BestSpellToCastFunction)(MAGIC_TYPE type, const MapCoords& pos);
 
+#pragma pack(push, 4)
 class CPDesireNodeInfo
 {
 public:
@@ -110,6 +111,7 @@ public:
 	// BW1W120 00655b70 BW1M119 014b2f20
 	virtual int GetNumChildren();
 };
+#pragma pack(pop)
 
 class GComputerPlayer : public GameThingWithPos
 {
