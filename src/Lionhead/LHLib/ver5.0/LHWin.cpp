@@ -13,7 +13,7 @@
 #include <Lionhead/LH3DLib/development/LHCoord.h>  /* For struct LHCoord */
 #include <Lionhead/LH3DLib/development/LHRegion.h> /* For struct LHRegion */
 #include <Lionhead/LHLib/ver5.0/LHMouse.h>         /* For struct LHMouse */
-#include <Lionhead/LHLib/ver5.0/LHScreen.h>        /* For struct LHScreen */
+#include <Lionhead/LHLib/ver5.0/LHScreenInline.h>  /* For LHScreen::GetMSWindowClientOffset */
 #include <Lionhead/LHLib/ver5.0/LHSurface.h>       /* For struct LHSurface */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>           /* For operator new(size_t, const char*, uint32_t) */
 

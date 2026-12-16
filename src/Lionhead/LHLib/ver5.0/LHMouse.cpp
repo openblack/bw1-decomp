@@ -16,7 +16,7 @@
 #include <Lionhead/LH3DLib/development/LHRegion.h>
 #include <Lionhead/LHLib/ver5.0/LHDraw.h>
 #include <Lionhead/LHLib/ver5.0/LHMem.h>
-#include <Lionhead/LHLib/ver5.0/LHScreen.h>
+#include <Lionhead/LHLib/ver5.0/LHScreenInline.h>
 #include <Lionhead/LHLib/ver5.0/LHSpriteBank.h>
 #include <Lionhead/LHLib/ver5.0/LHSurface.h>
 #include <Lionhead/LHLib/ver5.0/LHText.h>
