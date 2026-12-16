@@ -36,17 +36,17 @@ public:
 	// Override methods
 
 	// BW1W120 0050b330 BW1M119 010c3750
-	virtual bool InteractsWithPhysicsObjects();
+	virtual bool InteractsWithPhysicsObjects() { return false; }
 	// BW1W120 0050b340 BW1M119 010c3790
-	virtual bool32_t CanBecomeAPhysicsObject();
+	virtual bool32_t CanBecomeAPhysicsObject() { return false; }
 	// BW1W120 0050b350 BW1M119 010c37d0
-	virtual uint32_t GetSaveType();
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_CREED; }
 	// BW1W120 0050b360 BW1M119 010c3800
-	virtual char* GetDebugText();
+	virtual char* GetDebugText() { return "Creed:"; }
 	// BW1W120 0050b3a0 BW1M119 010c3b80
 	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
 	// BW1W120 0050b3d0 BW1M119 010c3ae0
-	virtual void ToBeDeleted(int delete_now);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 0050b420 BW1M119 010c39b0
 	virtual void Create3DObject();
 	// BW1W120 0050b4a0 BW1M119 010c3950

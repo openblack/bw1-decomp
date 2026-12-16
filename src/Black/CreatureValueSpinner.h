@@ -1,7 +1,7 @@
 #ifndef BW1_DECOMP_CREATURE_VALUE_SPINNER_INCLUDED_H
 #define BW1_DECOMP_CREATURE_VALUE_SPINNER_INCLUDED_H
 
-#include "ValueSpinner.h" /* For struct ValueSpinner */
+#include <Lionhead/LH3DLib/development/ValueSpinner.h> /* For struct ValueSpinner */
 
 struct CreatureValueSpinner : public ValueSpinner
 {

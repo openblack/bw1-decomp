@@ -68,7 +68,7 @@
 #include "TreeInfo.h"
 #include "TribeInfo.h"
 #include "Utils.h"
-#include "ValueSpinner.h"
+#include <Lionhead/LH3DLib/development/ValueSpinner.h>
 #include "VillagerInfo.h"
 #include "VillagerStateTableInfo.h"
 #include "WorshipSite.h"

@@ -929,10 +929,9 @@ Black/CreditText.cpp:
 Black/Creed.cpp:
 	.text       start:0x0050D6A0 end:0x0050D8D0
 	.rdata      start:0x008D7000 end:0x008D7860
-	.rdata$r    start:0x00A2B768 end:0x00A2B7C8
+	.rdata$r    start:0x00A2B768 end:0x00A2B7C4
 	.CRT$XCU    start:0x00A466C0 end:0x00A466C4 align:4
 	.data       start:0x00C66EB8 end:0x00C66EF8
-	.bss        start:0x00D2EB2C end:0x00D45B30
 
 Black/Dance.cpp:
 	.text       start:0x0050D8D0 end:0x0050EF60
@@ -940,7 +939,7 @@ Black/Dance.cpp:
 	.rdata$r    start:0x00A2B7C8 end:0x00A2B8D8
 	.CRT$XCU    start:0x00A466C4 end:0x00A466DC align:4
 	.data       start:0x00C66EF8 end:0x00C68A7C
-	.bss        start:0x00D45B30 end:0x00D46C70
+	.bss        start:0x00D2EB30 end:0x00D46C70 align:8
 
 Black/DanceGroup.cpp:
 	.text       start:0x0050EF60 end:0x005106A0
@@ -1635,7 +1634,7 @@ Black/Interface.cpp:
 	.rdata      start:0x00958388 end:0x00958920
 	.rdata$r    start:0x00A31760 end:0x00A318F4
 	.CRT$XCU    start:0x00A46C40 end:0x00A46C68 align:4
-	.data       start:0x00C72440 end:0x00C7330C
+	.data       start:0x00C72440 end:0x00C72560
 	.bss        start:0x00D98CD0 end:0x00D98CF8
 
 Black/InterfaceAction.cpp:
@@ -1646,23 +1645,43 @@ Black/InterfaceAction.cpp:
 
 Black/InterfaceActionStates.cpp:
 	.text       start:0x005D80B0 end:0x005D9060
-	.rdata      start:0x00958938 end:0x00958950
+	.rdata      start:0x00958938 end:0x00958944
 	.CRT$XCU    start:0x00A46C94 end:0x00A46CB4 align:4
 	.bss        start:0x00D9920C end:0x00D99230
 
 Black/InterfaceCollide.cpp:
-	.text       start:0x005D9060 end:0x005DBB70
-	.rdata      start:0x00958950 end:0x0095896C
-	.CRT$XCU    start:0x00A46CB4 end:0x00A46CDC align:4
-	.bss        start:0x00D99230 end:0x00D99568
+	.text       start:0x005D9060 end:0x005D9E60
+	.rdata      start:0x00958944 end:0x0095894C
+	.CRT$XCU    start:0x00A46CB4 end:0x00A46CB8 align:4
+
+Black/InterfaceConstants.cpp:
+	.text       start:0x005D9E60 end:0x005D9EE0
+	.rdata      start:0x0095894C end:0x00958958
+	.CRT$XCU    start:0x00A46CB8 end:0x00A46CC4 align:4
+	.bss        start:0x00D99230 end:0x00D99240
+
+Black/InterfaceFlags.cpp:
+	.text       start:0x005D9EE0 end:0x005D9F50
+	.CRT$XCU    start:0x00A46CC4 end:0x00A46CC8 align:4
+
+Black/InterfaceHand.cpp:
+	.text       start:0x005D9F50 end:0x005DA140
+	.CRT$XCU    start:0x00A46CC8 end:0x00A46CCC align:4
+
+Black/InterfaceHandState.cpp:
+	.text       start:0x005DA140 end:0x005DBB70
+	.rdata      start:0x00958958 end:0x0095896C
+	.CRT$XCU    start:0x00A46CCC end:0x00A46CDC align:4
+	.data       start:0x00C72560 end:0x00C72C6B
+	.bss        start:0x00D99240 end:0x00D99550
 
 Black/InterfaceImmersion.cpp:
 	.text       start:0x005DBB70 end:0x005DD040
 	.rdata      start:0x0095896C end:0x009589B4
 	.rdata$r    start:0x00A318F8 end:0x00A3195C
 	.CRT$XCU    start:0x00A46CDC end:0x00A46CEC align:4
-	.data       start:0x00C7330C end:0x00C7333C
-	.bss        start:0x00D99568 end:0x00D99578
+	.data       start:0x00C72C6C end:0x00C7333C
+	.bss        start:0x00D99550 end:0x00D99578
 
 Black/InterfaceMessage.cpp:
 	.text       start:0x005DD040 end:0x005DF1B0
@@ -4813,7 +4832,7 @@ Lionhead/LH3DLib/development/LH3DText.cpp:
 
 Lionhead/LH3DLib/development/ValueSpinner.cpp:
 	.text       start:0x00838B90 end:0x00838E80
-	.bss        start:0x00F5A4A0 end:0x00F5A4A8
+	.bss        start:0x00F5A4A0 end:0x00F5A4A4
 
 Lionhead/LH3DLib/development/LH3DWeather.cpp:
 	.text       start:0x00838E80 end:0x0083C490

@@ -18,6 +18,7 @@ class Base;
 class EffectValues;
 class GInterfaceStatus;
 class GMagicInfo;
+class GSpellSeedInfo;
 class GameOSFile;
 class GameThing;
 class GameThingWithPos;
@@ -165,6 +166,8 @@ public:
 
 	// Non-virtual methods
 
+	// BW1W120 007290e0 BW1M119 01532850
+	GSpellSeedInfo* GetSpellSeedInfo() const;
 	// BW1W120 007290f0 BW1M119 015327e0
 	GMagicInfo* GetMagicInfo() const;
 	// BW1W120 007285e0 BW1M119 01534330
