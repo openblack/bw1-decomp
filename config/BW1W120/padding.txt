@@ -650,6 +650,8 @@
 0x005F895A call_indirect 0x008A97AC  # logo: __imp__ShellExecuteA@24
 0x005FA06B call_rel32 0x004017F9  # logo
 0x005FA35A call_indirect 0x008A999C  # logo: __imp__Disconnect_Dialup...
+0x005FA78B call_rel32 0x004017F9
+0x005FA82B call_rel32 0x004017F9
 0x005FABCB call_rel32 0x004017F9  # MagicFoodInfo
 0x005FAD5B call_rel32 0x004017F9  # MagicForestInfo
 0x005FB9FB call_rel32 0x004017F9  # MagicObjectInfo

@@ -1811,6 +1811,7 @@ Black/logo.cpp:
 
 Black/MagicCreatureSpellInfo.cpp:
 	.text       start:0x005F5400 end:0x005F5510
+	.rdata      start:0x0091B6D8 end:0x0091B6E0
 	.CRT$XCU    start:0x009B6A2C end:0x009B6A34 align:4
 	.data       start:0x00BE3194 end:0x00BE31BC
 	.bss        start:0x00D26AF0 end:0x00D26AFC
