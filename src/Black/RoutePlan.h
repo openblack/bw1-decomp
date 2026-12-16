@@ -53,6 +53,8 @@ float y_of_vector_product_2d(LHPoint& a, LHPoint& b);
 float scalar_product_2d(LHPoint& a, LHPoint& b);
 
 #ifdef VERSION_BW1WCI
+// BW1WCI 006fcfe0 BW1MCI119 0115a4b0
+void FillIsland(int z, int x, int island);
 // BW1WCI 006fd080 BW1MCI119 0115a260
 void CreateMultiIsland();
 #endif
