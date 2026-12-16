@@ -81,39 +81,28 @@ public:
 	uint32_t field_0x54;
 	long     field_0x58[8];
 
-	CPDesireNodeInfo(char*                            name,
-	                 float (GComputerPlayer::*find_function)(CPDesireNode& node),
+	CPDesireNodeInfo(char* name, float (GComputerPlayer::*find_function)(CPDesireNode& node),
 	                 float (GComputerPlayer::*cheat_function)(CPDesireNode& node),
-	                 bool32_t (GComputerPlayer::*perform_function)(CPDesireNode& node),
-	                 float    field_0x48_value,
-	                 float    field_0x4c_value,
-	                 float    field_0x50_value,
-	                 uint32_t field_0x54_value,
-	                 long     child0,
-	                 long     child1,
-	                 long     child2,
-	                 long     child3,
-	                 long     child4,
-	                 long     child5,
-	                 long     child6,
-	                 long     child7)
+	                 bool32_t (GComputerPlayer::*perform_function)(CPDesireNode& node), float field_0x48_value,
+	                 float field_0x4c_value, float field_0x50_value, uint32_t field_0x54_value, long child0,
+	                 long child1, long child2, long child3, long child4, long child5, long child6, long child7)
 	{
-		Name              = name;
-		FindFunction      = find_function;
-		CheatFunction     = cheat_function;
-		PerformFunction   = perform_function;
-		field_0x48        = field_0x48_value;
-		field_0x4c        = field_0x4c_value;
-		field_0x50        = field_0x50_value;
-		field_0x54        = field_0x54_value;
-		field_0x58[0]     = child0;
-		field_0x58[1]     = child1;
-		field_0x58[2]     = child2;
-		field_0x58[3]     = child3;
-		field_0x58[4]     = child4;
-		field_0x58[5]     = child5;
-		field_0x58[6]     = child6;
-		field_0x58[7]     = child7;
+		Name = name;
+		FindFunction = find_function;
+		CheatFunction = cheat_function;
+		PerformFunction = perform_function;
+		field_0x48 = field_0x48_value;
+		field_0x4c = field_0x4c_value;
+		field_0x50 = field_0x50_value;
+		field_0x54 = field_0x54_value;
+		field_0x58[0] = child0;
+		field_0x58[1] = child1;
+		field_0x58[2] = child2;
+		field_0x58[3] = child3;
+		field_0x58[4] = child4;
+		field_0x58[5] = child5;
+		field_0x58[6] = child6;
+		field_0x58[7] = child7;
 	}
 
 	// Override methods
@@ -158,6 +147,10 @@ public:
 	void Draw();
 	// BW1W120 00657420 BW1M119 01057350
 	void NewProcess();
+	// BW1W120 00658040 BW1M119 014ae0b0
+	bool32_t GiveChildGameThingToGameThing(CPDesireNode& node);
+	// BW1W120 00658110 BW1M119 014adf40
+	bool32_t GiveChildObjectToRelevantObject(CPDesireNode& node);
 	// BW1W120 006581d0 BW1M119 01070c50
 	void ValidateLookAndLearn();
 	// BW1W120 006588d0 BW1M119 014ace40
@@ -212,6 +205,44 @@ public:
 	bool32_t ValidateObject(bool32_t valid, char* failure_text);
 	// BW1W120 00658bc0 BW1M119 014ac450
 	float GetDesireToUseCreature();
+	// BW1W120 00664790 BW1M119 014c4dd0
+	bool32_t DirectPerformPickupAndDropObject(CPDesireNode& node);
+	// BW1W120 00664b50 BW1M119 014c6e60
+	float FindPlayerToDefeatAndReturnHowSensibleToDefeatPlayer(CPDesireNode& node);
+	// BW1W120 00664d30 BW1M119 014c6dd0
+	bool32_t ThrowSomethingAtPlayer(CPDesireNode& node);
+	// BW1W120 00664d50 BW1M119 014c6d50
+	float FindPlayerToGiveToAndReturnHowSensibleToGivePlayer(CPDesireNode& node);
+	// BW1W120 00664d60 BW1M119 014c6cd0
+	float FindPlayerToTalkToAndReturnHowSensibleToTalkToPlayer(CPDesireNode& node);
+	// BW1W120 00664d70 BW1M119 014c6c50
+	float FindPlayerToThrowToAndReturnHowSensibleToThrowToPlayer(CPDesireNode& node);
+	// BW1W120 00664da0 BW1M119 014c6b20
+	float FindPlayerToDefeatAndReturnHowSensibleToDefeatPlayerBasedOnSuperiorCreature(CPDesireNode& node);
+	// BW1W120 00664e10 BW1M119 014c6a80
+	float FindPlayerToDefeatAndReturnHowSensibleToDefeatPlayerBasedOnNumberOfSpells(CPDesireNode& node);
+	// BW1W120 00664e20 BW1M119 014c68a0
+	float FindPlayerToDefeatAndReturnHowSensibleToDefeatPlayerBasedOnNumberOfWorshippers(CPDesireNode& node);
+	// BW1W120 00664fa0 BW1M119 015e1690
+	float FindOtherPlayerAndReturnHowMuchStuffHeIsThrowingAtMe(CPDesireNode& node);
+	// BW1W120 00665030 BW1M119 015e1610
+	float FindOtherPlayerAndReturnHowMuchAggressiveMagicHeIsChuckingAtMe(CPDesireNode& node);
+	// BW1W120 00665040 BW1M119 015e13c0
+	float FindOtherCreatureAndReturnHowAggressiveAndNear(CPDesireNode& node);
+	// BW1W120 00665200 BW1M119 015e1270
+	float FindSpellIconAndReturnHowMuchMannaForPhysicalShieldSpell(CPDesireNode& node);
+	// BW1W120 00665290 BW1M119 015e1040
+	float FindThingToThrowAtTownAndReturnNearnessAndSizeOfObject(CPDesireNode& node);
+	// BW1W120 00665500 BW1M119 015e0c00
+	float FindThingToThrowAndReturnNearnessAndSizeOfObject(CPDesireNode& node);
+	// BW1W120 00665660 BW1M119 015e08b0
+	bool32_t CastShieldToProtect(CPDesireNode& node);
+	// BW1W120 00665870 BW1M119 015e0840
+	bool32_t UseCreatureAsDiversionAgainstPlayer(CPDesireNode& node);
+	// BW1W120 00665880 BW1M119 015e0660
+	bool32_t ThrowRockAtCreature(CPDesireNode& node);
+	// BW1W120 00665a00 BW1M119 014c8ed0
+	bool32_t CastSpellOnObject(CPDesireNode& node);
 	// BW1W120 00666850 BW1M119 014c7700
 	float FindSpellIconAndReturnDesireToCast(BestSpellToCastFunction best_spell, const MapCoords& pos,
 	                                         WorshipSpellIcon** icon);
@@ -436,6 +467,142 @@ public:
 	void LoadPersonalltyTree(char* file_name);
 	// BW1W120 00664000 BW1M119 014c6210
 	void SetPersonality(char* name, float value);
+	// BW1W120 00666c50 BW1M119 014d11f0
+	float FindTownToLookAfterAndReturnHowMuchTownNeedsFood(CPDesireNode& node);
+	// BW1W120 00666cf0 BW1M119 014d0f00
+	float FindTreeAndReturnWoodDesireAndNearness(CPDesireNode& node);
+	// BW1W120 00666eb0 BW1M119 014d0de0
+	float FindTownToLookAfterAndReturnHowMuchTownNeedsWood(CPDesireNode& node);
+	// BW1W120 00666f20 BW1M119 014d0c80
+	float FindFieldAndReturnHowNearIsField(CPDesireNode& node);
+	// BW1W120 00667030 BW1M119 014d0b30
+	float FindFishFarmAndReturnHowNearIsFishFarm(CPDesireNode& node);
+	// BW1W120 00667120 BW1M119 014d0a90
+	float FindPotOfOtherTownAndReturnOneMinusHowMuchTownDesiresFood(CPDesireNode& node);
+	// BW1W120 00667130 BW1M119 014d09f0
+	float FindPotOfOtherTownAndReturnOneMinusHowMuchTownDesiresWood(CPDesireNode& node);
+	// BW1W120 006672e0 BW1M119 014d0630
+	float FindSpellIconAndReturnHowMuchMannaForFoodSpell(CPDesireNode& node);
+	// BW1W120 00667360 BW1M119 014d0460
+	float FindSpellIconAndReturnHowMuchMannaForWoodSpell(CPDesireNode& node);
+	// BW1W120 00667460 BW1M119 014d0280
+	bool32_t GiveObjectToStoragePit(CPDesireNode& node);
+	// BW1W120 00667560 BW1M119 014cffa0
+	bool32_t GetFoodFromOtherTownForStoragePit(CPDesireNode& node);
+	// BW1W120 00667730 BW1M119 014cfd10
+	bool32_t GetFoodFromOtherTownForObject(CPDesireNode& node);
+	// BW1W120 006678c0 BW1M119 014cfb80
+	bool32_t CastSpellInStoragePit(CPDesireNode& node);
+	// BW1W120 006679a0 BW1M119 014cf900
+	bool32_t RaiseTotemInTown(CPDesireNode& node);
+	// BW1W120 00667b20 BW1M119 014cf7d0
+	float FindWorshipSiteAndReturnHowHungryIsWorshipSite(CPDesireNode& node);
+	// BW1W120 00667bb0 BW1M119 014cf660
+	bool32_t GiveObjectToWorshipSite(CPDesireNode& node);
+	// BW1W120 00667c90 BW1M119 014cf410
+	float FindBuildingSiteAndReturnHowMuchBuildingSiteNeedsWood(CPDesireNode& node);
+	// BW1W120 00667e20 BW1M119 014cf1a0
+	float FindBuildingSiteAndReturnHowMuchBuildingSiteNeedsWorkers(CPDesireNode& node);
+	// BW1W120 00667fc0 BW1M119 014cefb0
+	bool32_t GiveObjectToBuildingSite(CPDesireNode& node);
+	// BW1W120 006680f0 BW1M119 014ced80
+	bool32_t GiveWoodToBuildingSite(CPDesireNode& node);
+	// BW1W120 00668210 BW1M119 014ceaa0
+	bool32_t DropObjectByObject(CPDesireNode& node);
+	// BW1W120 006683d0 BW1M119 014ce960
+	bool32_t CastSpellOnWorshipSite(CPDesireNode& node);
+	// BW1W120 00668480 BW1M119 014ce7f0
+	bool32_t CastSpellOnBuildingSite(CPDesireNode& node);
+	// BW1W120 00668650 BW1M119 014ce360
+	float FindFreeVillagerInTownAndReturnDesireToPickup(CPDesireNode& node);
+	// BW1W120 00668900 BW1M119 014cdfb0
+	float FindFreeVillagerInAreaAndReturnDesireToPickup(CPDesireNode& node);
+	// BW1W120 006689c0 BW1M119 014cde80
+	float FindTownToDefendAndReturnHowMuchTownNeedsDefending(CPDesireNode& node);
+	// BW1W120 00668a50 BW1M119 014cdcd0
+	float FindSpellIconAndReturnHowMuchMannaForShieldSpell(CPDesireNode& node);
+	// BW1W120 00668b30 BW1M119 014cdb10
+	bool32_t CastShieldOnTownObject(CPDesireNode& node);
+	// BW1W120 00668c30 BW1M119 014cd980
+	bool32_t CastShieldOnObject(CPDesireNode& node);
+	// BW1W120 00668d10 BW1M119 014cd890
+	float FindTownAndReturnHowMuchIWantToTakeOver(CPDesireNode& node);
+	// BW1W120 00668d70 BW1M119 014cd740
+	float FindAnyPlayersTownAndReturnHowMuchIWantToTakeOver(CPDesireNode& node);
+	// BW1W120 00668e10 BW1M119 014cd6c0
+	float FindTownAndReturnHowMuchIWantToDestroy(CPDesireNode& node);
+	// BW1W120 00669080 BW1M119 014cd220
+	float FindAbodeAndReturnDesireToRepair(CPDesireNode& node);
+	// BW1W120 00669150 BW1M119 014cd120
+	float FindBurningAbodeAndReturnHowSensibleToReact(CPDesireNode& node);
+	// BW1W120 006691b0 BW1M119 014cd030
+	float FindDamagedAbodeAndReturnHowSensibleToReact(CPDesireNode& node);
+	// BW1W120 00669200 BW1M119 014ccef0
+	float FindUnprotectedAbodeAndReturnHowSensibleToReact(CPDesireNode& node);
+	// BW1W120 00669270 BW1M119 014ccd70
+	float FindSpellIconAndReturnHowPosibleIsShieldSpell(CPDesireNode& node);
+	// BW1W120 00669310 BW1M119 014ccc60
+	float FindSpellIconAndReturnHowMuchMannaForWaterSpell(CPDesireNode& node);
+	// BW1W120 00669350 BW1M119 014ccb20
+	float FindScaffoldAndReturnHowSensibleToCombine(CPDesireNode& node);
+	// BW1W120 00669400 BW1M119 014cca20
+	float FindScaffoldAndReturnHowSuitibleToCombine(CPDesireNode& node);
+	// BW1W120 00669470 BW1M119 014cc890
+	bool32_t CombineTwoScaffolds(CPDesireNode& node);
+	// BW1W120 00669540 BW1M119 014cc7d0
+	float FindScaffoldAndReturnHowSensibleToUse(CPDesireNode& node);
+	// BW1W120 00669790 BW1M119 014cc1f0
+	float FindLocationAndReturnHowSuitibleToApply(CPDesireNode& node);
+	// BW1W120 00669a30 BW1M119 014cc010
+	bool32_t DropObjectAtPos(CPDesireNode& node);
+	// BW1W120 00669b50 BW1M119 014cbe70
+	float FindWorkShopAndReturnHowSensibleToFillWithWood(CPDesireNode& node);
+	// BW1W120 00669c00 BW1M119 014cbbd0
+	bool32_t PickupWoodFromPile(CPDesireNode& node);
+	// BW1W120 00669da0 BW1M119 014cba30
+	float FindSpellIconAndReturnHowSutibleToCastToImpress(CPDesireNode& node);
+	// BW1W120 00669e90 BW1M119 014cb890
+	float FindSpellIconAndReturnHowMuchMannaForAggressiveSpell(CPDesireNode& node);
+	// BW1W120 00669fb0 BW1M119 014cb5e0
+	bool32_t AttackTownWithSpells(CPDesireNode& node);
+	// BW1W120 0066a0d0 BW1M119 014cb3c0
+	float FindSpellIconAndReturnHowMuchItNeedsCharging(CPDesireNode& node);
+	// BW1W120 0066a220 BW1M119 014cb120
+	bool32_t ChargeUpSpellIcon(CPDesireNode& node);
+	// BW1W120 0066a3b0 BW1M119 014caff0
+	float FindWorshipSiteAndReturnHowMuchWorshipSiteNeedsVillagers(CPDesireNode& node);
+	// BW1W120 0066a420 BW1M119 014caf80
+	float FindTotemAndReturnDesireToRaise(CPDesireNode& node);
+	// BW1W120 0066a430 BW1M119 014cad30
+	float FindVillagerAndReturnDesireToBeTakenToWorshipSite(CPDesireNode& node);
+	// BW1W120 0066a5f0 BW1M119 014caa20
+	bool32_t PerformTakeVillagerToWorshipSite(CPDesireNode& node);
+	// BW1W120 0066a7f0 BW1M119 014ca8b0
+	float FindWorshipSiteAndReturnHowMuchWorshipSiteNeedsRest(CPDesireNode& node);
+	// BW1W120 0066a8a0 BW1M119 014ca720
+	float FindVillagerAndReturnDesireToBeTakenToTown(CPDesireNode& node);
+	// BW1W120 0066a980 BW1M119 014ca3e0
+	bool32_t PerformTakeVillagerToTown(CPDesireNode& node);
+	// BW1W120 0066aba0 BW1M119 014ca280
+	float FindTownAndReturnDesireToDefendAgainstBeliefAttack(CPDesireNode& node);
+	// BW1W120 0066ac60 BW1M119 014ca120
+	float FindSpellIconAndReturnDesireToUseAgainsBeliefAttack(CPDesireNode& node);
+	// BW1W120 0066ad70 BW1M119 014c9e30
+	bool32_t CastShieldToDefendAgainstBeliefAttack(CPDesireNode& node);
+	// BW1W120 0066ae60 BW1M119 014c9d00
+	float FindParentTownAndReturnDesireToFulfillFoodDesire(CPDesireNode& node);
+	// BW1W120 0066aee0 BW1M119 014c9bd0
+	float FindParentTownAndReturnDesireToFulfillWoodDesire(CPDesireNode& node);
+	// BW1W120 0066af60 BW1M119 014c97d0
+	float FindVillagerAndReturnDesireToMakeDisciple(CPDesireNode& node);
+	// BW1W120 0066b150 BW1M119 014c95e0
+	bool32_t MakeVillagerDisciple(CPDesireNode& node);
+	// BW1W120 0066b290 BW1M119 014c9430
+	bool32_t CastSpellOnWorshippers(CPDesireNode& node);
+	// BW1W120 0066b390 BW1M119 014c92d0
+	float FindTownAndReturnDesireToProtect(CPDesireNode& node);
+	// BW1W120 0066b470 BW1M119 014c9140
+	float FindTownAndReturnHowMuchTownNeedsPopulation(CPDesireNode& node);
 };
 
 class GComputerPlayerQueue : public GameThing
