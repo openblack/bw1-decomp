@@ -30,7 +30,8 @@ GFeatureInfo GFeatureInfo::Infos[FEATURE_INFO_LAST];
 
 static inline int GetFeatureInfoIndex(const GFeatureInfo* info)
 {
-	return info - GFeatureInfo::GetInfo();
+	const intptr_t offset = reinterpret_cast<intptr_t>(info) - reinterpret_cast<intptr_t>(GFeatureInfo::GetInfo());
+	return offset / static_cast<intptr_t>(sizeof(GFeatureInfo));
 }
 
 Feature* Feature::Create(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale,
@@ -52,7 +53,7 @@ Feature* Feature::Create(const MapCoords& coords, const GFeatureInfo* info, floa
 
 GPlayer* Feature::GetPlayer()
 {
-	return &GGame::g_game->players[GGame::g_game->NeutralPlayerIndex];
+	return GGame::g_game->GetNeutralPlayer();
 }
 
 PlannedMultiMapFixed* Feature::ConvertToPlanned()
