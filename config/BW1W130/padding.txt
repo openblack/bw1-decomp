@@ -4183,6 +4183,10 @@
 0x00739EE4 copy_run 0x00739E47  # StreetLight
 0x00739F17 jmp_run 0x00739EE4  # StreetLight
 0x00739F33 jmp_run 0x00739F17  # StreetLight
+0x007484A3 padding_bytes 00005ec204005f33c05ec20400  # TownAttitudeToCreature
+0x007484CB padding_bytes e829b0cbff  # TownAttitudeToCreature
+0x007484FA padding_bytes 00e9cbffffff  # TownAttitudeToCreature
+0x007487D8 padding_bytes 40048be91afdffff  # TownAttitudeToCreature
 0x007517D3 jmp_run 0x00751774  # Utils
 0x007518C3 copy_run 0x007517D3  # Utils
 0x00751A71 jmp_run 0x007518C3  # Utils
