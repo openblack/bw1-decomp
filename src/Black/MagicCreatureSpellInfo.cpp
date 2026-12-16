@@ -6,6 +6,7 @@
 #include "CreatureReceiveSpell.h"
 #include "SpellCreature.h"
 
+// BW1W120 00d37ce0
 static int Unused = 0;
 
 Spell* GMagicCreatureSpellInfo::AllocSpell(GameThing* caster) const

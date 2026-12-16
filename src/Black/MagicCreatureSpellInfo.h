@@ -19,7 +19,7 @@ class GMagicCreatureSpellInfo : public GMagicInfo
 {
 public:
 	CREATURE_RECEIVE_SPELL_TYPE SpellType;
-	char                        Text[48];
+	char                        Text[0x30];
 	float                       FadeInTime;
 	float                       FadeOutTime;
 	float                       TotalDuration;
