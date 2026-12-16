@@ -2366,6 +2366,10 @@
 0x005FDE6A copy_run 0x005FDD69  # logo
 0x005FE039 jmp_run 0x005FDE6A  # logo
 0x005FE216 jmp_run 0x005FE039  # logo
+0x005FE273 padding_bytes 74078b780485ff75e996ffffff
+0x005FE29B padding_bytes e9d3ffffff
+0x005FE2F5 padding_bytes c705b08cdb00e99bffffff
+0x005FE353 padding_bytes 8ddb00c390909090e995ffffff
 0x005FE6DB padding_bytes e9a1ffffff  # MagicFoodInfo
 0x005FE705 padding_bytes c705c48cdb000000003ec3  # MagicFoodInfo
 0x005FE725 padding_bytes b4f38a00d91dc88cdb00c3  # MagicFoodInfo
@@ -4190,6 +4194,10 @@
 0x00739EE4 copy_run 0x00739E47  # StreetLight
 0x00739F17 jmp_run 0x00739EE4  # StreetLight
 0x00739F33 jmp_run 0x00739F17  # StreetLight
+0x007484A3 padding_bytes 00005ec204005f33c05ec20400  # TownAttitudeToCreature
+0x007484CB padding_bytes e829b0cbff  # TownAttitudeToCreature
+0x007484FA padding_bytes 00e9cbffffff  # TownAttitudeToCreature
+0x007487D8 padding_bytes 40048be91afdffff  # TownAttitudeToCreature
 0x007517D3 jmp_run 0x00751774  # Utils
 0x007518C3 copy_run 0x007517D3  # Utils
 0x00751A71 jmp_run 0x007518C3  # Utils
