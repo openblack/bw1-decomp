@@ -66,8 +66,6 @@
 
 #define CLIMATE_MAX_DISTANCE 999999
 
-#define LAND_AVOID_TYPE_MASK 7
-
 #define LAND_CELL_CLOSED_TO_BUILDING_BIT 14
 
 enum NEAREST_TOWN
@@ -1785,9 +1783,9 @@ bool32_t MapCoords::IsSquareClearForActivity(Creature* creature, long x, long z,
 			}
 		}
 #ifdef VERSION_BW1WCI
-		return (LandAvoid[z][x] & LAND_AVOID_TYPE_MASK) == 0;
+		return (LandAvoid[z][x] & LAND_AVOID_TYPE_MASK) == LAND_AVOID_TYPE_CLEAR;
 #else
-		return LandAvoid[z][x] == 0;
+		return LandAvoid[z][x] == LAND_AVOID_TYPE_CLEAR;
 #endif
 	}
 	return false;

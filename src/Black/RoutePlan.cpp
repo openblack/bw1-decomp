@@ -10,15 +10,7 @@
 #ifdef VERSION_BW1WCI
 #include <string.h>
 
-#define ISLE_ONE_PREFIX      "Isle01."
-#define LAND_AVOID_TYPE_MASK 0x07
-#define MAX_ISLANDS          25
-
-enum LAND_AVOID_ISLAND
-{
-	NO_ISLAND = 0,
-	UNASSIGNED_ISLAND = 0x1f,
-};
+#define ISLE_ONE_PREFIX "Isle01."
 
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) - 38)
@@ -53,7 +45,7 @@ static inline uint8_t LandAvoidType(uint8_t cell)
 static inline uint8_t WithLandAvoidType(uint8_t cell, LAND_AVOID_TYPE type)
 {
 #ifdef VERSION_BW1WCI
-	return (cell & (UNASSIGNED_ISLAND << 3)) | type;
+	return (cell & (LAND_AVOID_UNASSIGNED_ISLAND << LAND_AVOID_TYPE_BITS)) | type;
 #else
 	return type;
 #endif
@@ -62,12 +54,12 @@ static inline uint8_t WithLandAvoidType(uint8_t cell, LAND_AVOID_TYPE type)
 #ifdef VERSION_BW1WCI
 static inline int IslandNumber(uint8_t cell)
 {
-	return cell >> 3;
+	return cell >> LAND_AVOID_TYPE_BITS;
 }
 
 static inline uint8_t WithIslandNumber(uint8_t cell, int island)
 {
-	return (cell & LAND_AVOID_TYPE_MASK) | (island << 3);
+	return (cell & LAND_AVOID_TYPE_MASK) | (island << LAND_AVOID_TYPE_BITS);
 }
 
 bool32_t IsBlockedOrEdge(int z, int x, uint8_t map[][LAND_MAP_SIZE])
@@ -173,7 +165,7 @@ void ValidateLandAvoid()
 #ifdef VERSION_BW1WCI
 				const int index = z * LAND_MAP_SIZE + x;
 				cells[index] = WithLandAvoidType(cells[index], LAND_AVOID_TYPE_UNREACHED);
-				cells[index] = WithIslandNumber(cells[index], UNASSIGNED_ISLAND);
+				cells[index] = WithIslandNumber(cells[index], LAND_AVOID_UNASSIGNED_ISLAND);
 #else
 				LandAvoid[z][x] = LAND_AVOID_TYPE_UNREACHED;
 #endif
@@ -185,8 +177,8 @@ void ValidateLandAvoid()
 #ifdef VERSION_BW1WCI
 			const int index = z * LAND_MAP_SIZE + x;
 			cells[index] = WithLandAvoidType(cells[index], LAND_AVOID_TYPE_EDGE);
-			cells[index] = submerged ? WithIslandNumber(cells[index], NO_ISLAND)
-			                         : WithIslandNumber(cells[index], UNASSIGNED_ISLAND);
+			cells[index] = submerged ? WithIslandNumber(cells[index], LAND_AVOID_NO_ISLAND)
+			                         : WithIslandNumber(cells[index], LAND_AVOID_UNASSIGNED_ISLAND);
 #else
 			LandAvoid[z][x] = LAND_AVOID_TYPE_EDGE;
 #endif
@@ -414,7 +406,8 @@ void FillIsland(int z, int x, int island)
 			for (int column = 0; column < LAND_MAP_SIZE; column++)
 			{
 				const int index = row * LAND_MAP_SIZE + column;
-				if (IslandNumber(cells[index]) == UNASSIGNED_ISLAND && HasIslandNeighbour(row, column, island))
+				if (IslandNumber(cells[index]) == LAND_AVOID_UNASSIGNED_ISLAND &&
+				    HasIslandNeighbour(row, column, island))
 				{
 					islandSize++;
 					cells[index] = WithIslandNumber(cells[index], island);
@@ -427,12 +420,12 @@ void FillIsland(int z, int x, int island)
 
 static inline void ExcludeFromIslandFill(uint8_t& cell)
 {
-	cell = WithIslandNumber(cell, NO_ISLAND);
+	cell = WithIslandNumber(cell, LAND_AVOID_NO_ISLAND);
 }
 
 void CreateMultiIsland()
 {
-	int          island = 0;
+	int          island = LAND_AVOID_NO_ISLAND;
 	bool32_t     searchForSeed = true;
 	const char*  landscapePath = LH3DIsland::g_name_mnt_to_load;
 	const size_t pathLength = strlen(landscapePath);
@@ -463,7 +456,8 @@ void CreateMultiIsland()
 	{
 		island++;
 		int seedIndex = 0;
-		while (seedIndex < LAND_MAP_SIZE * LAND_MAP_SIZE && IslandNumber(cells[seedIndex]) != UNASSIGNED_ISLAND)
+		while (seedIndex < LAND_MAP_SIZE * LAND_MAP_SIZE &&
+		       IslandNumber(cells[seedIndex]) != LAND_AVOID_UNASSIGNED_ISLAND)
 		{
 			seedIndex++;
 		}
@@ -477,7 +471,7 @@ void CreateMultiIsland()
 			const int seedX = seedIndex & LAND_MAP_MAX;
 			FillIsland(seedZ, seedX, island);
 		}
-		if (island == MAX_ISLANDS)
+		if (island == LAND_AVOID_MAX_ISLANDS)
 		{
 			break;
 		}
