@@ -767,7 +767,7 @@ int LHScreen::Flip(bool32_t clear)
 
 	EnterCriticalSection(&LHScreen::CriticalSection);
 	EnterCriticalSection(&LHScreen::CriticalSection);
-	LHSys::GetMouse().Locked = 1;
+	LHSys::GetMouse().Locked = true;
 	LeaveCriticalSection(&LHScreen::CriticalSection);
 	LHSys::GetMouse().Draw(LH_SCREEN_BUFFER_0x0, LH_MOUSE_EVENT_TYPE_0x1);
 	int flipResult = LHFlip(clear);
@@ -1049,7 +1049,7 @@ int LHScreen::SaveBitmap()
 
 	EnterCriticalSection(&LHScreen::CriticalSection);
 	EnterCriticalSection(&LHScreen::CriticalSection);
-	LHSys::GetMouse().Locked = 1;
+	LHSys::GetMouse().Locked = true;
 	LeaveCriticalSection(&LHScreen::CriticalSection);
 	LHSys::GetMouse().Draw(LH_SCREEN_BUFFER_0x0, LH_MOUSE_EVENT_TYPE_0x1);
 	LeaveCriticalSection(&LHScreen::CriticalSection);

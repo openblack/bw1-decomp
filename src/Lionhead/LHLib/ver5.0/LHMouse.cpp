@@ -91,16 +91,16 @@ inline void LHMouse::SetDoubleBuffered(bool32_t double_buffered)
 LHMouse::LHMouse()
 {
 	InitializeCriticalSection(&LHScreen::CriticalSection);
-	DefaultImageMode = 2;
-	ImageMode = 2;
-	DoubleBuffered = 1;
-	Pinned = 0;
-	Locked = 1;
-	AnimType = 0;
-	FixedWorkingArea = 0;
-	EventMask = 7;
+	DefaultImageMode = LH_MOUSE_IMAGE_TYPE_ARROW;
+	ImageMode = LH_MOUSE_IMAGE_TYPE_ARROW;
+	DoubleBuffered = true;
+	Pinned = false;
+	Locked = true;
+	AnimType = LH_ANIMATE_TYPE_STOP;
+	FixedWorkingArea = false;
+	EventMask = LH_MOUSE_EVENT_TYPE_DEFAULT_MASK;
 	BufferToggle = 0;
-	UsePadding = 0;
+	UsePadding = false;
 	MouseWheelAccum = 0;
 	NumButtons = GetSystemMetrics(SM_CMOUSEBUTTONS);
 	IsWheelPresent = GetSystemMetrics(SM_MOUSEWHEELPRESENT);
@@ -214,11 +214,11 @@ void LHMouse::SetMouseMargin(LHCoord margin)
 	{
 		Margin.x = margin.x;
 		Margin.y = margin.y;
-		UsePadding = 1;
+		UsePadding = true;
 	}
 	else
 	{
-		UsePadding = 0;
+		UsePadding = false;
 	}
 }
 
@@ -344,7 +344,7 @@ int LHMouse::SetWorkingArea(uint16_t width, uint16_t height)
 	{
 		SingleSurface = ::new (LHSys::TheSystem.mem.Alloc(sizeof(LHSurface))) LHSurface(width, height);
 	}
-	else if (ImageMode == LH_MOUSE_IMAGE_TYPE_0x20)
+	else if (ImageMode == LH_MOUSE_IMAGE_TYPE_SPRITE)
 	{
 		SingleSurface = NEW(330) LHSurface(SingleSprite, 0);
 	}
@@ -444,28 +444,28 @@ int LHMouse::SetSpriteFlags(unsigned long flags)
 int LHMouse::SetCursor(void* image, LH_MOUSE_IMAGE_TYPE image_type, bool32_t realloc_surface)
 {
 	EnterCriticalSection(&LHScreen::CriticalSection);
-	int prevMode = ImageMode;
+	LH_MOUSE_IMAGE_TYPE prevMode = ImageMode;
 	DefaultImageMode = image_type;
-	if (prevMode != LH_MOUSE_IMAGE_TYPE_0x40)
+	if (prevMode != LH_MOUSE_IMAGE_TYPE_ANIMATED)
 		ImageMode = image_type;
 	SingleSprite = NULL;
 	SurfaceCursor = NULL;
-	if (ImageMode == LH_MOUSE_IMAGE_TYPE_0x20)
+	if (ImageMode == LH_MOUSE_IMAGE_TYPE_SPRITE)
 		SingleSprite = (LHSprite*)image;
 	if (ImageMode == LH_MOUSE_IMAGE_TYPE_SURFACE)
 		SurfaceCursor = (LHSurface*)image;
 	if (realloc_surface)
 		SetWorkingArea(0, 0);
-	if (ImageMode == LH_MOUSE_IMAGE_TYPE_0x20)
+	if (ImageMode == LH_MOUSE_IMAGE_TYPE_SPRITE)
 	{
 		LHSurface* surface = SingleSurface;
 		if (surface->Image != SingleSprite || surface->ImageType != LH_SURFACE_IMAGE_TYPE_0x1)
 			surface->SetImage(SingleSprite, LH_SURFACE_IMAGE_TYPE_0x1);
 	}
-	int mode2 = ImageMode;
-	if (mode2 != LH_MOUSE_IMAGE_TYPE_0x40)
+	LH_MOUSE_IMAGE_TYPE currentMode = ImageMode;
+	if (currentMode != LH_MOUSE_IMAGE_TYPE_ANIMATED)
 	{
-		if ((mode2 & ~7) == 0)
+		if ((currentMode & ~LH_MOUSE_SYSTEM_CURSOR_MASK) == 0)
 		{
 			EnterCriticalSection(&LHScreen::CriticalSection);
 			if (DoubleBuffered)
@@ -486,7 +486,7 @@ int LHMouse::SetCursor(void* image, LH_MOUSE_IMAGE_TYPE image_type, bool32_t rea
 			LeaveCriticalSection(&LHScreen::CriticalSection);
 			PostMessageA(LHSys::GetScreen().MsWindowHandle, WM_APP + 7, 0, 0);
 		}
-		if ((ImageMode & ~7) != 0)
+		if ((ImageMode & ~LH_MOUSE_SYSTEM_CURSOR_MASK) != 0)
 		{
 			Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_0x8);
 			LeaveCriticalSection(&LHScreen::CriticalSection);
@@ -502,7 +502,7 @@ int LHMouse::SetCursor(void* image, LH_MOUSE_IMAGE_TYPE image_type, bool32_t rea
 void LHMouse::PinImage(int16_t x, int16_t y)
 {
 	EnterCriticalSection(&LHScreen::CriticalSection);
-	Pinned = 1;
+	Pinned = true;
 	if (x == SHRT_MIN)
 	{
 		PinPos = DefaultPos;
@@ -546,15 +546,15 @@ static inline LH_RETURN ClipToScreen(LHRegion& region)
 
 void LHMouse::UpdateDrawRegions(LHSurface* surface)
 {
-	const int mode = ImageMode;
-	if ((mode & ~7) == 0)
+	const LH_MOUSE_IMAGE_TYPE mode = ImageMode;
+	if ((mode & ~LH_MOUSE_SYSTEM_CURSOR_MASK) == 0)
 		return;
 	if (!Pinned)
 	{
 		PinPos = DefaultPos;
 	}
 	LHCoord position;
-	if (ImageMode == LH_MOUSE_IMAGE_TYPE_0x40 && !UsesSpriteList)
+	if (ImageMode == LH_MOUSE_IMAGE_TYPE_ANIMATED && !UsesSpriteList)
 	{
 		position.Set(PinPos.X() - Hotspot.X() - FramePartOffsets[CurrentFrame].X(),
 		             PinPos.Y() - Hotspot.Y() - FramePartOffsets[CurrentFrame].Y());
@@ -571,10 +571,10 @@ void LHMouse::UpdateDrawRegions(LHSurface* surface)
 		case LH_MOUSE_IMAGE_TYPE_SURFACE:
 			surface = SurfaceCursor;
 			break;
-		case LH_MOUSE_IMAGE_TYPE_0x20:
+		case LH_MOUSE_IMAGE_TYPE_SPRITE:
 			surface = SingleSurface;
 			break;
-		case LH_MOUSE_IMAGE_TYPE_0x40:
+		case LH_MOUSE_IMAGE_TYPE_ANIMATED:
 			surface = FrameSurfaces[CurrentFrame];
 			break;
 		}
@@ -593,7 +593,7 @@ void LHMouse::UpdateDrawRegions(LHSurface* surface)
 
 void LHMouse::Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE event_type)
 {
-	if ((ImageMode & ~7) == 0)
+	if ((ImageMode & ~LH_MOUSE_SYSTEM_CURSOR_MASK) == 0)
 	{
 		if (DrawCallback)
 		{
@@ -608,17 +608,18 @@ void LHMouse::Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE event_type)
 
 	EnterCriticalSection(&LHScreen::CriticalSection);
 	LHSprite* sprite = NULL;
-	if (event_type == 2 && !AnimType)
+	if (event_type == LH_MOUSE_EVENT_TYPE_0x2 && !AnimType)
 	{
 		LeaveCriticalSection(&LHScreen::CriticalSection);
 		return;
 	}
-	int suppress;
+	bool32_t suppress;
 	ScreenBuffer = buffer;
-	if (DrawCallback && (event_type & 0x47) != 0)
+	if (DrawCallback && (event_type & LH_MOUSE_EVENT_TYPE_CALLBACK_MASK) != 0)
 		suppress = DrawCallback(CallbackArg1, event_type, CurrentFrame, CallbackArg2);
 	else
-		suppress = (event_type & 0x3BD) == 0 && ((event_type & 2) == 0 || !AnimType);
+		suppress = (event_type & LH_MOUSE_EVENT_TYPE_REDRAW_MASK) == 0 &&
+		           ((event_type & LH_MOUSE_EVENT_TYPE_0x2) == 0 || !AnimType);
 
 	LHSurface* image;
 	switch (ImageMode)
@@ -626,24 +627,24 @@ void LHMouse::Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE event_type)
 	case LH_MOUSE_IMAGE_TYPE_SURFACE:
 		image = SurfaceCursor;
 		break;
-	case LH_MOUSE_IMAGE_TYPE_0x20:
+	case LH_MOUSE_IMAGE_TYPE_SPRITE:
 		image = SingleSurface;
 		sprite = SingleSprite;
 		break;
-	case LH_MOUSE_IMAGE_TYPE_0x40:
+	case LH_MOUSE_IMAGE_TYPE_ANIMATED:
 		image = FrameSurfaces[CurrentFrame];
-		if (UsesSpriteList == 1)
-			sprite = (LHSprite*)((char*)FrameBank + 8 * CurrentFrame);
+		if (UsesSpriteList == true)
+			sprite = &((LHSprite*)FrameBank)[CurrentFrame];
 		break;
 	}
 	UpdateDrawRegions(image);
 	if (DoubleBuffered && LHSys::GetScreen().opened)
 	{
-		const int mode = ImageMode;
-		if ((mode & ~7) != 0 && !suppress)
+		const LH_MOUSE_IMAGE_TYPE mode = ImageMode;
+		if ((mode & ~LH_MOUSE_SYSTEM_CURSOR_MASK) != 0 && !suppress)
 		{
-			if ((mode == LH_MOUSE_IMAGE_TYPE_0x20 || mode == LH_MOUSE_IMAGE_TYPE_0x40) &&
-			    ((SpriteFlags & 0xE) != 0 || SpriteColor16))
+			if ((mode == LH_MOUSE_IMAGE_TYPE_SPRITE || mode == LH_MOUSE_IMAGE_TYPE_ANIMATED) &&
+			    ((SpriteFlags & LH_MOUSE_SPRITE_SCRATCH_MASK) != 0 || SpriteColor16))
 			{
 				GetScreenUnderCursorNoSetup(ScratchSurface, 0);
 				LHSurface* scratch = ScratchSurface;
@@ -664,15 +665,15 @@ void LHMouse::Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE event_type)
 			if (!Locked)
 			{
 				BlitToScreen(SaveSurface[BufferToggle], &PrevSavedRegion, &PrevDrawRegion, LH_SCREEN_BUFFER_0x1);
-				Locked = 1;
+				Locked = true;
 			}
 			LeaveCriticalSection(&LHScreen::CriticalSection);
 			BlitToScreen(image, &SavedRegion, &DrawRegion.start, buffer);
-			Locked = 0;
+			Locked = false;
 			PrevSavedRegion = SavedRegion;
 			PrevDrawRegion = DrawRegion;
 			BufferToggle = BufferToggle == 0;
-			if (event_type == 2)
+			if (event_type == LH_MOUSE_EVENT_TYPE_0x2)
 				SetAnimFrame();
 		}
 	}
@@ -693,7 +694,7 @@ void LHMouse::SetAnimFrame()
 {
 	switch (AnimType)
 	{
-	case LH_ANIMATE_TYPE_0x1:
+	case LH_ANIMATE_TYPE_LOOP:
 		if ((unsigned int)CurrentFrame < (uint16_t)(FrameCount - 1))
 			++CurrentFrame;
 		else
@@ -702,7 +703,7 @@ void LHMouse::SetAnimFrame()
 			PostMessageA(LHSys::GetScreen().MsWindowHandle, WM_APP + 6, 0, 0);
 		}
 		break;
-	case LH_ANIMATE_TYPE_0x2:
+	case LH_ANIMATE_TYPE_PING_PONG:
 		if (!AnimReverse)
 		{
 			if ((unsigned int)CurrentFrame < (uint16_t)(FrameCount - 1))
@@ -719,7 +720,7 @@ void LHMouse::SetAnimFrame()
 		else
 			PostMessageA(LHSys::GetScreen().MsWindowHandle, WM_APP + 6, 0, 0);
 		break;
-	case LH_ANIMATE_TYPE_0x3:
+	case LH_ANIMATE_TYPE_ONCE:
 		if (FrameCount16)
 			CurrentFrame = ((unsigned int)CurrentFrame + 1) % FrameCount16;
 		else
@@ -788,7 +789,7 @@ void LHMouse::SetAnimateImages(LH_ANIMATE_IMAGE_TYPE image_type, void* images, u
 		for (uint16_t j = 0; j < FrameCount16; ++j)
 		{
 			FrameSurfaces[j]->Initialise();
-			if ((SpriteFlags & 0xE) == 0 && !SpriteColor16)
+			if ((SpriteFlags & LH_MOUSE_SPRITE_SCRATCH_MASK) == 0 && !SpriteColor16)
 			{
 				LHColor transparent;
 				transparent.b = 0;
@@ -800,7 +801,7 @@ void LHMouse::SetAnimateImages(LH_ANIMATE_IMAGE_TYPE image_type, void* images, u
 	}
 	else
 	{
-		Animate(LH_ANIMATE_TYPE_0x0, 0, 0xFFFFFFFF);
+		Animate(LH_ANIMATE_TYPE_STOP, 0, 0xFFFFFFFF);
 	}
 	if (FixedWorkingArea)
 		SetWorkingArea(SingleSurface->Width, SingleSurface->Height);
@@ -818,13 +819,13 @@ void LHMouse::Animate(LH_ANIMATE_TYPE anim_type, uint16_t param, unsigned long f
 	AnimType = anim_type;
 	switch (anim_type)
 	{
-	case 0: {
+	case LH_ANIMATE_TYPE_STOP: {
 		PostMessageA(LHSys::GetScreen().MsWindowHandle, WM_APP + 6, 0, 0);
-		int savedMode = DefaultImageMode;
+		LH_MOUSE_IMAGE_TYPE savedMode = DefaultImageMode;
 		FrameCount = 0;
 		CurrentFrame = 0;
 		ImageMode = savedMode;
-		if ((ImageMode & ~7) != 0)
+		if ((ImageMode & ~LH_MOUSE_SYSTEM_CURSOR_MASK) != 0)
 		{
 			Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_0x200);
 		}
@@ -835,20 +836,20 @@ void LHMouse::Animate(LH_ANIMATE_TYPE anim_type, uint16_t param, unsigned long f
 		}
 		break;
 	}
-	case 1:
-	case 2:
+	case LH_ANIMATE_TYPE_LOOP:
+	case LH_ANIMATE_TYPE_PING_PONG:
 		PostMessageA(LHSys::GetScreen().MsWindowHandle, WM_APP + 6, 0, 0);
 		if (FrameBank)
-			ImageMode = 64;
-		AnimReverse = 0;
+			ImageMode = LH_MOUSE_IMAGE_TYPE_ANIMATED;
+		AnimReverse = false;
 		FrameCount = FrameCount16 ? FrameCount16 : frame_count;
 		CurrentFrame = 0;
 		Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_0x100);
 		break;
-	case 3:
+	case LH_ANIMATE_TYPE_ONCE:
 		if (FrameBank)
-			ImageMode = 64;
-		AnimReverse = 0;
+			ImageMode = LH_MOUSE_IMAGE_TYPE_ANIMATED;
+		AnimReverse = false;
 		CurrentFrame = 0;
 		FrameCount = FrameCount16 ? FrameCount16 : frame_count;
 		Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_0x100);
@@ -885,7 +886,7 @@ static inline LH_RETURN ClipRegion(LHRegion& region, const LHRegion& draw)
 int LHMouse::GetScreenUnderCursorNoSetup(LHSurface* surface, LHSurface* prev_surface)
 {
 	EnterCriticalSection(&LHScreen::CriticalSection);
-	LH_SCREEN_BUFFER buffer = (LH_SCREEN_BUFFER)ScreenBuffer;
+	LH_SCREEN_BUFFER buffer = ScreenBuffer;
 	int              result = surface->GetScreenSurface(&DrawRegion, SavedRegion.GetStartCoord(), buffer);
 	LHRegion         overlap = PrevDrawRegion;
 	if (result != LH_OK || ClipRegion(overlap, DrawRegion) != LH_OK)
