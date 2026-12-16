@@ -265,7 +265,7 @@ uint32_t Creature::ProcessState()
 			    (!GoingBackToConfinedArea ||
 			     GUtils::GetDistanceInMetres(mind->agenda.Destination, ConfinementCentre) >
 			         max(CREATURE_MIN_CONFINEMENT_RETURN_DISTANCE, ConfinementRadius * 0.5f)) &&
-			    !LandAvoid[ConfinementCentre.MapZ()][ConfinementCentre.MapX()])
+			    LandAvoid[ConfinementCentre.MapZ()][ConfinementCentre.MapX()].type == LAND_AVOID_TYPE_CLEAR)
 			{
 				if (leashStatus != NULL && leashStatus->LeashStatus->ObjectAttachedTo != NULL)
 				{

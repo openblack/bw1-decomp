@@ -1782,11 +1782,7 @@ bool32_t MapCoords::IsSquareClearForActivity(Creature* creature, long x, long z,
 				return false;
 			}
 		}
-#ifdef VERSION_BW1WCI
-		return (LandAvoid[z][x] & LAND_AVOID_TYPE_MASK) == LAND_AVOID_TYPE_CLEAR;
-#else
-		return LandAvoid[z][x] == LAND_AVOID_TYPE_CLEAR;
-#endif
+		return LandAvoid[z][x].type == LAND_AVOID_TYPE_CLEAR;
 	}
 	return false;
 }

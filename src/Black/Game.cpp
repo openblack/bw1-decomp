@@ -768,7 +768,7 @@ void CheckSquareFunction(int x, int z, RPHolder* holder)
 						int cellZ = z + dz;
 						if (cellZ >= 0 && cellZ < LAND_MAP_SIZE)
 						{
-							int type = LandAvoid[cellZ][cellX];
+							int type = LandAvoid[cellZ][cellX].type;
 							if (type == LAND_AVOID_TYPE_EDGE || (avoidWater && type == LAND_AVOID_TYPE_WATER))
 							{
 								Point2D centre(cellX * 10.0f + 5.0f, cellZ * 10.0f + 5.0f);

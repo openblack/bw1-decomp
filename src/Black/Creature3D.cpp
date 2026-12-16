@@ -2008,8 +2008,8 @@ bool32_t LH3DCreature::ValidPosGivenRadiusToEncloseSquare(const LHPoint* pos, fl
 	{
 		return false;
 	}
-	int type = LandAvoid[z][x];
-	if (type != 0 && type != 6)
+	int type = LandAvoid[z][x].type;
+	if (type != LAND_AVOID_TYPE_CLEAR && type != LAND_AVOID_TYPE_WATER)
 	{
 		return false;
 	}
@@ -2023,8 +2023,8 @@ bool32_t LH3DCreature::ValidPosGivenRadiusToEncloseSquare(const LHPoint* pos, fl
 				int cellX = x + i;
 				if (cellX >= 0 && cellX < 512)
 				{
-					type = LandAvoid[cellZ][cellX];
-					if (type != 0 && type != 6)
+					type = LandAvoid[cellZ][cellX].type;
+					if (type != LAND_AVOID_TYPE_CLEAR && type != LAND_AVOID_TYPE_WATER)
 					{
 						float dx = cellX * 10.0f + 5.0f - pos->x;
 						float dz = cellZ * 10.0f + 5.0f - pos->z;

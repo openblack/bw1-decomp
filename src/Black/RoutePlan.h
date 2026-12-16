@@ -11,14 +11,19 @@ struct LHPoint;
 
 #define LAND_AVOID_MAX_HEIGHT_DIFFERENCE 10.0f
 
+struct LandAvoidCell
+{
 #ifdef VERSION_BW1WCI
-#define LAND_AVOID_TYPE_BITS   3
-#define LAND_AVOID_ISLAND_BITS 5
-#define LAND_AVOID_TYPE_MASK   ((1 << LAND_AVOID_TYPE_BITS) - 1)
+	uint8_t type : 3;
+	uint8_t island : 5;
+#else
+	uint8_t type;
+#endif
+};
 
-#define LAND_AVOID_NO_ISLAND         0
+#ifdef VERSION_BW1WCI
 #define LAND_AVOID_MAX_ISLANDS       25
-#define LAND_AVOID_UNASSIGNED_ISLAND ((1 << LAND_AVOID_ISLAND_BITS) - 1)
+#define LAND_AVOID_UNASSIGNED_ISLAND 31
 #endif
 
 enum LAND_AVOID_TYPE
@@ -33,7 +38,7 @@ enum LAND_AVOID_TYPE
 };
 
 // BW1W120 00d559b0
-extern uint8_t LandAvoid[512][512];
+extern LandAvoidCell LandAvoid[512][512];
 // BW1W120 00d959b0
 extern bool32_t LandAvoidValid;
 
