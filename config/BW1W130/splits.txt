@@ -4680,7 +4680,7 @@ Lionhead/LHLib/ver5.0/LHMouse.cpp:
 	.text       start:0x007E9980 end:0x007EB400
 	.text$x     start:0x008ACBF0 end:0x008ACC60 align:4
 	.xdata$x    start:0x00A3E888 end:0x00A3E8E0 align:4
-	.data       start:0x00CB508C end:0x00CB50D0
+	.data       start:0x00CB508C end:0x00CB50CD
 	.bss        start:0x00F11808 end:0x00F11828 align:8
 
 Lionhead/LHLib/ver5.0/LHSurface.cpp:
