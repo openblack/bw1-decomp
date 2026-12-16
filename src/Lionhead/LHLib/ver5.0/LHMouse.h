@@ -129,9 +129,9 @@ struct LHMouse
 	uint32_t(__cdecl* DrawCallback)(void*, LH_MOUSE_EVENT_TYPE, unsigned long, unsigned long);
 	int          Locked;
 	int          DoubleBuffered;
-	int          field_10;
+	int          FixedWorkingArea;
 	int          ImageMode;
-	int          field_18;
+	int          DefaultImageMode;
 	uint32_t     SpriteFlags;
 	uint16_t     SpriteColor16;
 	uint16_t     field_22;
@@ -139,15 +139,15 @@ struct LHMouse
 	uint8_t      BufferToggle;
 	uint8_t      _pad0x29[3];
 	LHSurface*   SaveSurface[2];
-	LHSurface*   CurrentSurface;
+	LHSurface*   ScratchSurface;
 	LHSprite*    SingleSprite;
 	LHSurface*   SingleSurface;
-	LHSurface*   Mode8Surface;
+	LHSurface*   SurfaceCursor;
 	bool32_t     IsWheelPresent;
 	uint32_t     NumButtons;
-	int          IsMultiFrame;
+	int          UsesSpriteList;
 	void*        FrameBank;
-	int*         FramePartOffsets;
+	LHCoord*     FramePartOffsets;
 	LHSurface**  FrameSurfaces;
 	uint16_t     FrameCount16;
 	uint16_t     field_5e;
@@ -217,28 +217,37 @@ struct LHMouse
 	int SetPosition(LHCoord* position);
 	// BW1W120 007e4ed0 BW1M119 01146790 (LHCombined Release)
 	int SetPositionRel(LHCoord* delta);
+	// Inliner IL size: 71
+	// BW1W120 inlined BW1M119 01144f40 (LHCombined Release)
+	void UnDraw();
+	// Inliner IL size: 37
+	// BW1W120 inlined BW1M119 01145180 (LHCombined Release)
+	void Lock();
+	// Inliner IL size: 62
+	// BW1W120 inlined
+	void SetDoubleBuffered(bool32_t double_buffered);
 	// BW1W120 007e4f90 BW1M119 011462b0 (LHCombined Release)
 	int SetWorkingArea(uint16_t width, uint16_t height);
 	// BW1W120 007e5330 BW1M119 011461d0 (LHCombined Release)
 	int SetSpriteFlags(unsigned long flags);
 	// BW1W120 007e53b0 BW1M119 01146000 (LHCombined Release)
-	int SetCursor(void* image, LH_MOUSE_IMAGE_TYPE imageType, bool32_t reallocSurface);
+	int SetCursor(void* image, LH_MOUSE_IMAGE_TYPE image_type, bool32_t realloc_surface);
 	// BW1W120 007e5550 BW1M119 01145fa0 (LHCombined Release)
 	void PinImage(int16_t x, int16_t y);
 	// BW1W120 007e55c0 BW1M119 01145a30 (LHCombined Release)
 	void UpdateDrawRegions(LHSurface* surface);
 	// BW1W120 007e57c0 BW1M119 0103f460 (LHCombined Release)
-	void Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE eventType);
+	void Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE event_type);
 	// BW1W120 007e5b20 BW1M119 01145690 (LHCombined Release)
 	void SetCurrentCursorAnimFrame(unsigned long frame);
 	// BW1W120 007e5b30 BW1M119 011454e0 (LHCombined Release)
 	void SetAnimFrame();
 	// BW1W120 007e5bf0 BW1M119 011451b0 (LHCombined Release)
-	void SetAnimateImages(LH_ANIMATE_IMAGE_TYPE imageType, void* images, unsigned long index);
+	void SetAnimateImages(LH_ANIMATE_IMAGE_TYPE image_type, void* images, unsigned long index);
 	// BW1W120 007e5ea0 BW1M119 01144d10 (LHCombined Release)
-	void Animate(LH_ANIMATE_TYPE animType, uint16_t param, unsigned long frameCount);
+	void Animate(LH_ANIMATE_TYPE anim_type, uint16_t param, unsigned long frame_count);
 	// BW1W120 007e6070 BW1M119 01144740 (LHCombined Release)
-	int GetScreenUnderCursorNoSetup(LHSurface* surface, LHSurface* prevSurface);
+	int GetScreenUnderCursorNoSetup(LHSurface* surface, LHSurface* prev_surface);
 
 	// Static methods
 

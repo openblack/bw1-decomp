@@ -463,7 +463,7 @@ void CHand::ToggleMouseSprite()
 		else
 		{
 			void* mem = LHSys::TheSystem.mem.Alloc(sizeof(LHSurface));
-			MouseSprite = mem ? new (mem) LHSurface(CHAND_MOUSE_SPRITE_SIZE, CHAND_MOUSE_SPRITE_SIZE) : NULL;
+			MouseSprite = mem ? ::new (mem) LHSurface(CHAND_MOUSE_SPRITE_SIZE, CHAND_MOUSE_SPRITE_SIZE) : NULL;
 		}
 		if (mouse != NULL || MouseSprite->Initialise() == LH_OK)
 		{
