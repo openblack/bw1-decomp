@@ -5,7 +5,7 @@
 #include <stddef.h> /* For size_t */
 #include <stdint.h> /* For uint32_t */
 
-#include <chlasm/Enum.h> /* For enum POWER_UP_TYPE, enum SPELL_SEED_TYPE */
+#include <chlasm/Enum.h> /* For enum PARTICLE_TYPE, enum POWER_UP_TYPE, enum SPELL_SEED_TYPE */
 
 #include <Lionhead/LH3DLib/development/LHPoint.h> /* For struct LHPoint */
 
@@ -37,7 +37,7 @@ public:
 	float           BandSpinAngle;
 	float           BandAngle;
 	SPELL_SEED_TYPE SeedType;
-	uint32_t        field_0x4c;
+	GPlayer*        Player;
 	PSysInterface*  PSys;
 	float           Size;
 	float           BandScale;
@@ -100,6 +100,12 @@ public:
 	bool32_t IsSpellG3DObjectDrawn();
 	// BW1W120 00727700 BW1M119 015299f0
 	GSpellSeedInfo* GetSpellSeedInfo() const;
+	// BW1W120 007276e0 BW1M119 01529a70
+	PARTICLE_TYPE GetParticleType();
+	// BW1W120 007270e0 BW1M119 0152a530
+	void ConvertFromCentrePos(const MapCoords& centre, MapCoords* coords, LHPoint* point);
+	// BW1W120 007274d0 BW1M119 01529e80
+	void Update(const LHPoint& point, float scale, long time);
 	// BW1W120 00727630 BW1M119 01529cb0
 	void DrawUpdateAtPos(const LHMatrix& matrix, float scale);
 	// BW1W120 00519ad0 BW1M119 010c9140

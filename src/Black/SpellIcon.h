@@ -26,6 +26,7 @@ class GSpellSeedInfo;
 class GameOSFile;
 class GameThing;
 class GameThingWithPos;
+class LH3DObject;
 class Object;
 class SpellSeedGraphic;
 class WorshipSite;
@@ -36,16 +37,23 @@ class SpellIcon : public MultiMapFixed
 public:
 	struct TChargingData
 	{
-		uint8_t    field_0x0;
-		LightSheet light_sheet;
-		uint32_t   field_0x6c;
-		int        field_0x70;
-		uint32_t   field_0x74;
+		bool        SheetInitialised; /* 0x0 */
+		LightSheet  Sheet;            /* 0x4 */
+		LH3DObject* PulseObject;      /* 0x6c */
+		int         field_0x70;
+		uint32_t    field_0x74;
 
 		// Constructors
 
 		// BW1W120 00726690 BW1M119 0152bae0
 		TChargingData();
+		// BW1W120 007266b0 BW1M119 0152ba10
+		~TChargingData();
+
+		// Non-virtual methods
+
+		// BW1W120 007267a0 BW1M119 0152b170
+		void Draw(SpellIcon* icon);
 	};
 
 	LHFastPointer<SpellSeedGraphic> graphic;
@@ -60,7 +68,7 @@ public:
 	// BW1W120 00726080 BW1M119 0152ccb0
 	virtual ~SpellIcon();
 	// BW1W120 007260a0 BW1M119 0152cbe0
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 00726540 BW1M119 0152bd70
 	virtual GPlayer* GetPlayer();
 	// BW1W120 00726570 BW1M119 0152bce0
@@ -144,6 +152,8 @@ public:
 
 	// Non-virtual methods
 
+	// BW1W120 00725fe0 BW1M119 010179f0
+	static void UpdateChargingData();
 	// BW1W120 007260f0 BW1M119 0152caf0
 	void SetToZero();
 	// BW1W120 00726d20 BW1M119 0152b110

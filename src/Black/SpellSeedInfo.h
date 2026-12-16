@@ -4,7 +4,7 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t, uint8_t */
 
-#include <chlasm/Enum.h> /* For enum MAGIC_TYPE, enum POWER_UP_TYPE, enum SPELL_SEED_TYPE */
+#include <chlasm/Enum.h> /* For enum MAGIC_TYPE, enum PARTICLE_TYPE, enum POWER_UP_TYPE, enum SPELL_SEED_TYPE */
 
 #include "ObjectInfo.h"  /* For struct GObjectInfo */
 #include "InfoLoaders.h" /* For INFO_DATA_BLOCK */
@@ -18,14 +18,21 @@ class GMagicInfo;
 class GSpellSeedInfo : public GObjectInfo
 {
 public:
-	GESTURE_TYPE Gesture;
-	uint8_t      field_0x104[0x20];
-	MAGIC_TYPE   MagicTypes[POWER_UP_TYPE_LAST + 1];
-	uint8_t      field_0x134[0x10];
-	float        DrawScale;
-	uint8_t      field_0x148[0x34];
-	bool32_t     Enabled; /* 0x17c */
-	uint8_t      field_0x180[0x10];
+	GESTURE_TYPE  Gesture;
+	uint8_t       field_0x104[0x20];
+	MAGIC_TYPE    MagicTypes[POWER_UP_TYPE_LAST + 1];
+	uint8_t       field_0x134[0x10];
+	float         DrawScale;
+	uint8_t       field_0x148[0x18];
+	float         MapHeightOffset;       /* 0x160 */
+	float         LandscapeHeightOffset; /* 0x164 */
+	uint8_t       field_0x168[0xc];
+	PARTICLE_TYPE ParticleType; /* 0x174 */
+	bool32_t      DrawsMesh;    /* 0x178 */
+	bool32_t      Enabled;      /* 0x17c */
+	uint32_t      field_0x180;
+	HELP_TEXT     PickUpToolTip; /* 0x184 */
+	uint8_t       field_0x188[0x8];
 
 	// Static data
 
@@ -70,7 +77,7 @@ public:
 	GMagicInfo* GetMagicInfo(GESTURE_TYPE gesture) const;
 
 	// Out of line: LoadBinary at 0042f620, Load at 0042f5b0.
-	INFO_DATA_BLOCK(Gesture, field_0x180)
+	INFO_DATA_BLOCK(Gesture, field_0x188)
 	INFO_DERIVED_LOADERS(43, "SpellSeedInfo.h", GObjectInfo)
 
 	// BW1W120 0072b170 BW1M119 01535af0
