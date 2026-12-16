@@ -514,20 +514,16 @@ void LHMouse::UpdateDrawRegions(LHSurface* surface)
 	{
 		PinPos = DefaultPos;
 	}
-	int x;
-	int y;
-	if (mode == LH_MOUSE_IMAGE_TYPE_0x40 && !UsesSpriteList)
+	LHCoord position;
+	if (ImageMode == LH_MOUSE_IMAGE_TYPE_0x40 && !UsesSpriteList)
 	{
-		LHCoord* offset = &FramePartOffsets[CurrentFrame];
-		x = PinPos.x - Hotspot.x - offset->x;
-		y = PinPos.y - offset->y;
+		position.Set(PinPos.X() - Hotspot.X() - FramePartOffsets[CurrentFrame].X(),
+		             PinPos.Y() - Hotspot.Y() - FramePartOffsets[CurrentFrame].Y());
 	}
 	else
 	{
-		x = PinPos.x - Hotspot.x;
-		y = PinPos.y;
+		position.Set(PinPos.X() - Hotspot.X(), PinPos.Y() - Hotspot.Y());
 	}
-	y -= Hotspot.y;
 
 	if (!surface)
 	{
@@ -545,8 +541,7 @@ void LHMouse::UpdateDrawRegions(LHSurface* surface)
 		}
 	}
 	LHRegion* region = &DrawRegion;
-	LHRegion  bounds(x, y, surface->Width, surface->Height);
-	*region = bounds;
+	DrawRegion.Set(position.X(), position.Y(), surface->Width, surface->Height);
 	if (region->start.x < 0)
 		region->start.x = 0;
 	else if (region->start.x >= LHSys::GetScreen().Width())
@@ -564,7 +559,7 @@ void LHMouse::UpdateDrawRegions(LHSurface* surface)
 		if (region->end.y >= LHSys::GetScreen().Height())
 			region->end.y = LHSys::GetScreen().Height() - 1;
 		SavedRegion = *region;
-		OffsetRegion(SavedRegion, -x, -y);
+		OffsetRegion(SavedRegion, -position.X(), -position.Y());
 		return;
 	}
 
@@ -860,25 +855,25 @@ void LHMouse::Animate(LH_ANIMATE_TYPE anim_type, uint16_t param, unsigned long f
 	}
 }
 
-static inline bool ClipRegion(LHRegion& region, const LHRegion& draw)
+static inline LH_RETURN ClipRegion(LHRegion& region, const LHRegion& draw)
 {
 	if (region.X1() < draw.X1())
 		region.start.XSet(draw.X1());
 	else if (region.X1() > draw.X2())
-		return false;
+		return LH_FAIL;
 	if (region.Y1() < draw.Y1())
 		region.start.YSet(draw.Y1());
 	else if (region.Y1() > draw.Y2())
-		return false;
+		return LH_FAIL;
 	if (region.X2() > draw.X2())
 		region.end.XSet(draw.X2());
 	else if (region.X2() < draw.X1())
-		return false;
+		return LH_FAIL;
 	if (region.Y2() > draw.Y2())
 		region.end.YSet(draw.Y2());
 	else if (region.Y2() < draw.Y1())
-		return false;
-	return true;
+		return LH_FAIL;
+	return LH_OK;
 }
 
 int LHMouse::GetScreenUnderCursorNoSetup(LHSurface* surface, LHSurface* prev_surface)
@@ -886,16 +881,15 @@ int LHMouse::GetScreenUnderCursorNoSetup(LHSurface* surface, LHSurface* prev_sur
 	EnterCriticalSection(&LHScreen::CriticalSection);
 	int      result = surface->GetScreenSurface(&DrawRegion, &SavedRegion.start, (LH_SCREEN_BUFFER)ScreenBuffer);
 	LHRegion overlap = PrevDrawRegion;
-	if (result != LH_OK || !ClipRegion(overlap, DrawRegion))
+	if (result != LH_OK || ClipRegion(overlap, DrawRegion) != LH_OK)
 		goto finished;
 
 	{
-		LHCoord  position;
 		LHRegion cursorOverlap = overlap;
-		position.Set(overlap.X1() + (SavedRegion.X1() - DrawRegion.X1()),
-		             overlap.Y1() + (SavedRegion.Y1() - DrawRegion.Y1()));
-		int x = PrevSavedRegion.X1() - PrevDrawRegion.X1();
-		int y = PrevSavedRegion.Y1() - PrevDrawRegion.Y1();
+		LHCoord  position(SavedRegion.X1() + (overlap.X1() - DrawRegion.X1()),
+		                  SavedRegion.Y1() + (overlap.Y1() - DrawRegion.Y1()));
+		int      y = PrevSavedRegion.Y1() - PrevDrawRegion.Y1();
+		int      x = PrevSavedRegion.X1() - PrevDrawRegion.X1();
 		OffsetRegion(overlap, x, y);
 		if (!Locked)
 		{
@@ -907,10 +901,10 @@ int LHMouse::GetScreenUnderCursorNoSetup(LHSurface* surface, LHSurface* prev_sur
 		}
 		if (prev_surface)
 		{
-			position.Set(cursorOverlap.X1() + (PrevSavedRegion.X1() - PrevDrawRegion.X1()),
-			             cursorOverlap.Y1() + (PrevSavedRegion.Y1() - PrevDrawRegion.Y1()));
-			x = SavedRegion.X1() - DrawRegion.X1();
+			position.Set(PrevSavedRegion.X1() + (cursorOverlap.X1() - PrevDrawRegion.X1()),
+			             PrevSavedRegion.Y1() + (cursorOverlap.Y1() - PrevDrawRegion.Y1()));
 			y = SavedRegion.Y1() - DrawRegion.Y1();
+			x = SavedRegion.X1() - DrawRegion.X1();
 			OffsetRegion(cursorOverlap, x, y);
 			result = SaveSurface[BufferToggle]->CopySurface(&cursorOverlap, &position, prev_surface->Surface,
 			                                                LH_COPY_DIRECTION_0x1, prev_surface->HasTransparentColor);
