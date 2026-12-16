@@ -319,10 +319,12 @@ void FloodAnalyse(int x, int z)
 				{
 					continue;
 				}
-				if (IsBlockedOrEdge(row - 1, column - 1, LandAvoid) && IsBlockedOrEdge(row - 1, column, LandAvoid) &&
-				    IsBlockedOrEdge(row - 1, column + 1, LandAvoid) && IsBlockedOrEdge(row, column - 1, LandAvoid) &&
-				    IsBlockedOrEdge(row, column + 1, LandAvoid) && IsBlockedOrEdge(row + 1, column - 1, LandAvoid) &&
-				    IsBlockedOrEdge(row + 1, column, LandAvoid) && IsBlockedOrEdge(row + 1, column + 1, LandAvoid))
+				const bool32_t surroundedByBlockedOrEdge =
+					IsBlockedOrEdge(row - 1, column - 1, LandAvoid) && IsBlockedOrEdge(row - 1, column, LandAvoid) &&
+					IsBlockedOrEdge(row - 1, column + 1, LandAvoid) && IsBlockedOrEdge(row, column - 1, LandAvoid) &&
+					IsBlockedOrEdge(row, column + 1, LandAvoid) && IsBlockedOrEdge(row + 1, column - 1, LandAvoid) &&
+					IsBlockedOrEdge(row + 1, column, LandAvoid) && IsBlockedOrEdge(row + 1, column + 1, LandAvoid);
+				if (surroundedByBlockedOrEdge)
 				{
 					continue;
 				}
@@ -423,6 +425,11 @@ void FillIsland(int z, int x, int island)
 	}
 }
 
+static inline void ExcludeFromIslandFill(uint8_t& cell)
+{
+	cell = WithIslandNumber(cell, NO_ISLAND);
+}
+
 void CreateMultiIsland()
 {
 	int          island = 0;
@@ -434,21 +441,21 @@ void CreateMultiIsland()
 	const size_t fileNameLength = prefixLength + lndExtensionLength;
 	if (strncmp(landscapePath + pathLength - fileNameLength, ISLE_ONE_PREFIX, prefixLength) == 0)
 	{
-		LandAvoid[260][328] &= LAND_AVOID_TYPE_MASK;
-		LandAvoid[261][327] &= LAND_AVOID_TYPE_MASK;
-		LandAvoid[263][327] &= LAND_AVOID_TYPE_MASK;
-		LandAvoid[262][327] &= LAND_AVOID_TYPE_MASK;
-		LandAvoid[261][328] &= LAND_AVOID_TYPE_MASK;
-		LandAvoid[260][329] &= LAND_AVOID_TYPE_MASK;
-		LandAvoid[263][326] &= LAND_AVOID_TYPE_MASK;
-		LandAvoid[264][326] &= LAND_AVOID_TYPE_MASK;
-		LandAvoid[265][326] &= LAND_AVOID_TYPE_MASK;
-		LandAvoid[266][326] &= LAND_AVOID_TYPE_MASK;
-		LandAvoid[267][326] &= LAND_AVOID_TYPE_MASK;
-		LandAvoid[255][331] &= LAND_AVOID_TYPE_MASK;
-		LandAvoid[255][332] &= LAND_AVOID_TYPE_MASK;
-		LandAvoid[255][333] &= LAND_AVOID_TYPE_MASK;
-		LandAvoid[255][334] &= LAND_AVOID_TYPE_MASK;
+		ExcludeFromIslandFill(LandAvoid[260][328]);
+		ExcludeFromIslandFill(LandAvoid[261][327]);
+		ExcludeFromIslandFill(LandAvoid[263][327]);
+		ExcludeFromIslandFill(LandAvoid[262][327]);
+		ExcludeFromIslandFill(LandAvoid[261][328]);
+		ExcludeFromIslandFill(LandAvoid[260][329]);
+		ExcludeFromIslandFill(LandAvoid[263][326]);
+		ExcludeFromIslandFill(LandAvoid[264][326]);
+		ExcludeFromIslandFill(LandAvoid[265][326]);
+		ExcludeFromIslandFill(LandAvoid[266][326]);
+		ExcludeFromIslandFill(LandAvoid[267][326]);
+		ExcludeFromIslandFill(LandAvoid[255][331]);
+		ExcludeFromIslandFill(LandAvoid[255][332]);
+		ExcludeFromIslandFill(LandAvoid[255][333]);
+		ExcludeFromIslandFill(LandAvoid[255][334]);
 	}
 
 	const uint8_t* cells = reinterpret_cast<const uint8_t*>(&LandAvoid);
