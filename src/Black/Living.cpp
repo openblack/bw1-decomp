@@ -422,14 +422,8 @@ void Living::ReactToPhysicsImpact(PhysicsObject* physics_object, bool transferre
 	{
 		if (!(Flags & GAME_THING_WITH_POS_FLAG_IN_PHYSICS))
 		{
-			LHPoint angular_velocity;
-			angular_velocity.x = 1.0f;
-			angular_velocity.y = 0.0f;
-			angular_velocity.z = 1.0f;
-			LHPoint velocity;
-			velocity.x = 0.0f;
-			velocity.y = 30.0f;
-			velocity.z = 0.0f;
+			LHPoint angular_velocity(1.0f, 0.0f, 1.0f);
+			LHPoint velocity(0.0f, 30.0f, 0.0f);
 			InitialisePhysics(velocity, angular_velocity, NULL, true, NULL);
 		}
 		return;
