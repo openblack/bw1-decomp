@@ -1068,6 +1068,12 @@ add_relocations:
     type: x86_abs32
     target: '_InterfaceMessageSets'
     addend: 0x38
+
+# CalculateHandState indexes the array of member function pointers by action state.
+  - source: 0x005ED37A
+    type: x86_abs32
+    target: '?HandStates@@3PAUActionToHandState@@A'
+
 # Game code calls wcsnicmp by its old name (OLDNAMES maps it onto _wcsnicmp): libcmt's wcsnicmp comes in its second pass,
 # after AMaths.
   - source: 0x0063A185

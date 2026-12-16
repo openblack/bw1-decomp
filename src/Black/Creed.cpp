@@ -3,6 +3,8 @@
 #include <chlasm/AudioSFX.h> /* For AUDIO_SFX_BANK_TYPE_IN_GAME */
 #include <chlasm/LHSample.h> /* For LH_SAMPLE_G_CREED_01 */
 
+#include <Lionhead/LHAudio/ver7.0/LH_SamplePlayOptions.h>
+
 #include "Game3DObject.h"
 #include "ObjectInfo.h"
 #include "PSysHandFX.h"
@@ -13,26 +15,6 @@ Creed::Creed()
 	SetToZero();
 }
 
-bool Creed::InteractsWithPhysicsObjects()
-{
-	return false;
-}
-
-bool32_t Creed::CanBecomeAPhysicsObject()
-{
-	return false;
-}
-
-uint32_t Creed::GetSaveType()
-{
-	return GAME_THING_TYPE_CREED;
-}
-
-char* Creed::GetDebugText()
-{
-	return "Creed:";
-}
-
 void Creed::SetToZero()
 {
 	Glow = NULL;
@@ -41,10 +23,11 @@ void Creed::SetToZero()
 void Creed::CallVirtualFunctionsForCreation(const MapCoords& coords)
 {
 	MobileObject::CallVirtualFunctionsForCreation(coords);
-	SoundTag::Create(this, LH_SAMPLE_G_CREED_01, true, 2, -1, 0, 1, AUDIO_SFX_BANK_TYPE_IN_GAME, 0);
+	SoundTag::Create(this, LH_SAMPLE_G_CREED_01, true, LH_SAMPLE_PLAY_TYPE_ONCE, LH_SAMPLE_LOOP_FOREVER, false, true,
+	                 AUDIO_SFX_BANK_TYPE_IN_GAME, 0);
 }
 
-void Creed::ToBeDeleted(int delete_now)
+void Creed::ToBeDeleted(bool32_t delete_now)
 {
 	if (Glow != NULL)
 	{

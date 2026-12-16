@@ -1627,6 +1627,13 @@
 0x0050D3C9 copy_run 0x0050D324  # CreditText
 0x0050D632 jmp_run 0x0050D3C9  # CreditText
 0x0050D663 copy_run 0x0050D632  # CreditText
+0x0050D6F6 jmp_run 0x0050D663
+0x0050D72A copy_run 0x0050D6F6
+0x0050D7A3 copy_run 0x0050D728
+0x0050D82B call_rel32 0x00403C49
+0x0050D844 copy_run 0x0050D82B
+0x0050D863 copy_run 0x0050D844
+0x0050D898 jmp_run 0x0050D863
 0x00511D2B call_rel32 0x00403C49  # DanceShape
 0x00511E01 copy_run 0x00511D2B  # DanceShape
 0x00511E72 jmp_run 0x00511E01  # DanceShape
@@ -2301,6 +2308,34 @@
 0x005D0747 copy_run 0x005D06C7  # HelpText
 0x005D0773 jmp_run 0x005D0747  # HelpText
 0x005D07B1 jmp_run 0x005D0773  # HelpText
+0x005D931B jmp_run 0x005D9021  # InterfaceCollide
+0x005D9409 copy_run 0x005D931B  # InterfaceCollide
+0x005D9781 copy_run 0x005D9409  # InterfaceCollide
+0x005D97AA call_filler 0x004034F9 0xC3  # InterfaceCollide
+0x005D97F5 jmp_run 0x005D97AA  # InterfaceCollide
+0x005D9DCB copy_run 0x005D97F5  # InterfaceCollide
+0x005D9DEB copy_run 0x005D9DCB  # InterfaceCollide
+0x005D9E29 copy_run 0x005D9DEB  # InterfaceCollide
+0x005D9E83 copy_run 0x005D9E29  # InterfaceConstants
+0x005D9EAB copy_run 0x005D9E83  # InterfaceConstants
+0x005D9EFA call_filler 0x004034F9 0xFF  # InterfaceFlags
+0x005D9F1A call_filler 0x004034F9 0xFF  # InterfaceFlags
+0x005D9FA1 copy_run 0x005D9F1A  # InterfaceHand
+0x005DA107 copy_run 0x005D9FA1  # InterfaceHand
+0x005DA163 copy_run 0x005DA107  # InterfaceHandState
+0x005DA18B copy_run 0x005DA163  # InterfaceHandState
+0x005DA5C7 copy_run 0x005DA18B  # InterfaceHandState
+0x005DA721 copy_run 0x005DA5C7  # InterfaceHandState
+0x005DA8F5 jmp_run 0x005DA721  # InterfaceHandState
+0x005DAB41 copy_run 0x005DA8F5  # InterfaceHandState
+0x005DB079 jmp_run 0x005DAB41  # InterfaceHandState
+0x005DB17B jmp_run 0x005DB079  # InterfaceHandState
+0x005DB284 copy_run 0x005DB17B  # InterfaceHandState
+0x005DB314 jmp_run 0x005DB284  # InterfaceHandState
+0x005DB7F5 jmp_run 0x005DB314  # InterfaceHandState
+0x005DB936 jmp_run 0x005DB7F5  # InterfaceHandState
+0x005DBAAB copy_run 0x005DB936  # InterfaceHandState
+0x005DBB18 jmp_run 0x005DBAAB  # InterfaceHandState
 0x005E5507 padding_bytes 490266894802c20800  # KeyBuffer
 0x005E62D1 padding_bytes 5df00f82cbfdffff5f5ee9a4ffffff  # LandBalance
 0x005E630F padding_bytes c3  # LandBalance
@@ -4839,6 +4874,10 @@
 0x00837349 copy_run 0x00836F72  # LH3DText
 0x00837DE2 copy_run 0x00837349  # LH3DText
 0x00838647 copy_run 0x00837DE2  # LH3DText
+0x00838BD5 padding_bytes ddd85f5e5b8be967faffff  # ValueSpinner
+0x00838C68 padding_bytes ff83c4085ec20c00  # ValueSpinner
+0x00838D15 padding_bytes cee82dffffffe948ffffff  # ValueSpinner
+0x00838E3B padding_bytes e8b9a6bcff  # ValueSpinner
 0x00838E91 jmp_run 0x00838E3B  # LH3DWeather
 0x00838F28 padding_bytes 90909090909090c3  # LH3DWeather
 0x00838F49 padding_bytes 93feffd91e5ec3  # LH3DWeather

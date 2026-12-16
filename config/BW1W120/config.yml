@@ -1170,6 +1170,11 @@ add_relocations:
     target: '_InterfaceMessageSets'
     addend: 0x38
 
+# CalculateHandState indexes the array of member function pointers by action state.
+  - source: 0x005D7E8A
+    type: x86_abs32
+    target: '?HandStates@@3PAUActionToHandState@@A'
+
   - source: 0x00869D55
     type: x86_abs32
     target: '__real@4@3ff6a3d70a0000000000'

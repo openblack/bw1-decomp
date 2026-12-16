@@ -29,7 +29,7 @@ char* const GGame::NetworkPassword = "Password";
 #include "Spell.h"
 #include <Lionhead/LH3DLib/development/TemporaryShadow.h>
 #include "TownCentre.h"
-#include "ValueSpinner.h"
+#include <Lionhead/LH3DLib/development/ValueSpinner.h>
 #include "VillagerNames.h"
 #include <Lionhead/LH3DLib/development/LH3DComplexObject.h>
 #include <Lionhead/LH3DLib/development/LH3DSky.h>

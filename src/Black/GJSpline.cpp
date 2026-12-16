@@ -19,9 +19,11 @@ static int Unused = 0;
 #define SPLINE_NATURAL_BOUNDARY 0.99e30
 
 // BW1W120 005900f0 BW1M119 null
-void spline(const GJArray<float>& x, const GJArray<float>& y, long n, float yp1, float ypn, GJArray<float>& y2);
+void spline(const GJArray<float>& x, const GJArray<float>& y, long count, float firstSlope, float lastSlope,
+            GJArray<float>& secondDerivatives);
 // BW1W120 005902f0 BW1M119 null
-void splint(const GJArray<float>& xa, const GJArray<float>& ya, const GJArray<float>& y2a, long n, float x, float* y);
+void splint(const GJArray<float>& keys, const GJArray<float>& values, const GJArray<float>& secondDerivatives,
+            long count, float x, float* y);
 
 float GJUtils::Spline(float t, int count, float* keys)
 {
@@ -37,78 +39,84 @@ float GJUtils::Spline(float t, int count, float* keys)
 	float p1 = keys[index + 1];
 	float p2 = keys[index + 2];
 	float p3 = keys[index + 3];
-	return fraction * (p2 * 0.5f - p0 * 0.5f +
-	                   fraction * ((p2 * 2.0f - p3 * 0.5f - p1 * 2.5f + p0) +
-	                               fraction * (p3 * 0.5f - p2 * 1.5f + p1 * 1.5f - p0 * 0.5f))) +
-	       p1;
+	float constant = p1;
+	float linear = p2 * 0.5f - p0 * 0.5f;
+	float quadratic = p2 * 2.0f - p3 * 0.5f - p1 * 2.5f + p0;
+	float cubic = p3 * 0.5f - p2 * 1.5f + p1 * 1.5f - p0 * 0.5f;
+	return fraction * (linear + fraction * (quadratic + fraction * cubic)) + constant;
 }
 
-void spline(const GJArray<float>& x, const GJArray<float>& y, long n, float yp1, float ypn, GJArray<float>& y2)
+void spline(const GJArray<float>& x, const GJArray<float>& y, long count, float firstSlope, float lastSlope,
+            GJArray<float>& secondDerivatives)
 {
-	GJArray<float> u;
-	u.SetSize(n - 1);
-	if (yp1 > SPLINE_NATURAL_BOUNDARY)
+	GJArray<float> work;
+	work.SetSize(count - 1);
+	if (firstSlope > SPLINE_NATURAL_BOUNDARY)
 	{
-		y2.Entry(0) = u.Entry(0) = 0.0f;
+		secondDerivatives.Entry(0) = work.Entry(0) = 0.0f;
 	}
 	else
 	{
-		y2.Entry(0) = -0.5f;
-		u.Entry(0) = (3.0f / (x.Entry(1) - x.Entry(0))) * ((y.Entry(1) - y.Entry(0)) / (x.Entry(1) - x.Entry(0)) - yp1);
+		secondDerivatives.Entry(0) = -0.5f;
+		work.Entry(0) =
+			(3.0f / (x.Entry(1) - x.Entry(0))) * ((y.Entry(1) - y.Entry(0)) / (x.Entry(1) - x.Entry(0)) - firstSlope);
 	}
-	for (long i = 1; i < n - 1; i++)
+	for (long i = 1; i < count - 1; i++)
 	{
-		float sig = (x.Entry(i) - x.Entry(i - 1)) / (x.Entry(i + 1) - x.Entry(i - 1));
-		float p = sig * y2.Entry(i - 1) + 2.0f;
-		y2.Entry(i) = (sig - 1.0f) / p;
-		u.Entry(i) = (y.Entry(i + 1) - y.Entry(i)) / (x.Entry(i + 1) - x.Entry(i)) -
-		             (y.Entry(i) - y.Entry(i - 1)) / (x.Entry(i) - x.Entry(i - 1));
-		u.Entry(i) = (6.0f * u.Entry(i) / (x.Entry(i + 1) - x.Entry(i - 1)) - sig * u.Entry(i - 1)) / p;
+		float ratio = (x.Entry(i) - x.Entry(i - 1)) / (x.Entry(i + 1) - x.Entry(i - 1));
+		float pivot = ratio * secondDerivatives.Entry(i - 1) + 2.0f;
+		secondDerivatives.Entry(i) = (ratio - 1.0f) / pivot;
+		work.Entry(i) = (y.Entry(i + 1) - y.Entry(i)) / (x.Entry(i + 1) - x.Entry(i)) -
+		                (y.Entry(i) - y.Entry(i - 1)) / (x.Entry(i) - x.Entry(i - 1));
+		work.Entry(i) = (6.0f * work.Entry(i) / (x.Entry(i + 1) - x.Entry(i - 1)) - ratio * work.Entry(i - 1)) / pivot;
 	}
-	float qn;
-	float un;
-	if (ypn > SPLINE_NATURAL_BOUNDARY)
+	float endWeight;
+	float endValue;
+	if (lastSlope > SPLINE_NATURAL_BOUNDARY)
 	{
-		qn = un = 0.0f;
+		endWeight = endValue = 0.0f;
 	}
 	else
 	{
-		qn = 0.5f;
-		un = (3.0f / (x.Entry(n - 1) - x.Entry(n - 2))) *
-		     (ypn - (y.Entry(n - 1) - y.Entry(n - 2)) / (x.Entry(n - 1) - x.Entry(n - 2)));
+		endWeight = 0.5f;
+		endValue = (3.0f / (x.Entry(count - 1) - x.Entry(count - 2))) *
+		           (lastSlope - (y.Entry(count - 1) - y.Entry(count - 2)) / (x.Entry(count - 1) - x.Entry(count - 2)));
 	}
-	y2.Entry(n - 1) = (un - qn * u.Entry(n - 2)) / (qn * y2.Entry(n - 2) + 1.0f);
-	for (long k = n - 2; k >= 0; k--)
+	secondDerivatives.Entry(count - 1) =
+		(endValue - endWeight * work.Entry(count - 2)) / (endWeight * secondDerivatives.Entry(count - 2) + 1.0f);
+	for (long k = count - 2; k >= 0; k--)
 	{
-		y2.Entry(k) = y2.Entry(k) * y2.Entry(k + 1) + u.Entry(k);
+		secondDerivatives.Entry(k) = secondDerivatives.Entry(k) * secondDerivatives.Entry(k + 1) + work.Entry(k);
 	}
 }
 
-void splint(const GJArray<float>& xa, const GJArray<float>& ya, const GJArray<float>& y2a, long n, float x, float* y)
+void splint(const GJArray<float>& keys, const GJArray<float>& values, const GJArray<float>& secondDerivatives,
+            long count, float x, float* y)
 {
-	long klo = 0;
-	long khi = n - 1;
-	while (khi - klo > 1)
+	long lower = 0;
+	long upper = count - 1;
+	while (upper - lower > 1)
 	{
-		long k = (khi + klo) / 2;
-		if (xa.Entry(k) > x)
+		long k = (upper + lower) / 2;
+		if (keys.Entry(k) > x)
 		{
-			khi = k;
+			upper = k;
 		}
 		else
 		{
-			klo = k;
+			lower = k;
 		}
 	}
-	float h = xa.Entry(khi) - xa.Entry(klo);
-	if (h == 0.0)
+	float interval = keys.Entry(upper) - keys.Entry(lower);
+	if (interval == 0.0)
 	{
 		return;
 	}
-	float a = (xa.Entry(khi) - x) / h;
-	float b = (x - xa.Entry(klo)) / h;
-	*y = ((a * a * a - a) * y2a.Entry(klo) + (b * b * b - b) * y2a.Entry(khi)) * (h * h) * (1.0f / 6.0f) +
-	     a * ya.Entry(klo) + b * ya.Entry(khi);
+	float a = (keys.Entry(upper) - x) / interval;
+	float b = (x - keys.Entry(lower)) / interval;
+	*y = ((a * a * a - a) * secondDerivatives.Entry(lower) + (b * b * b - b) * secondDerivatives.Entry(upper)) *
+	         (interval * interval) * (1.0f / 6.0f) +
+	     a * values.Entry(lower) + b * values.Entry(upper);
 }
 
 void GJUtils::Linterp(const MapCoords& from, const MapCoords& to, float t, MapCoords* result)

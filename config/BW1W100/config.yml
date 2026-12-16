@@ -627,6 +627,9 @@ add_relocations:
     type: x86_abs32
     target: '?Table@CreatureReceiveSpellEntry@@2PAU1@A'
     addend: 0x6E0
+  - source: 0x004E9C0D
+    type: x86_rel32
+    target: '?SetScale@HandGlow@@QAEXM@Z'
 # GData::InitialiseShapes tests for MakeShape::LoadShape (folded into Animal::SetStateSpeed) and compares against
 # DanceShapeInfos' function pointer field one past the end.
   - source: 0x004ED28F
@@ -810,6 +813,17 @@ add_relocations:
     type: x86_abs32
     target: '_MonthEndDay'
     addend: -0x2
+
+# CalculateHandState indexes the array of member function pointers by action state.
+  - source: 0x005983AA
+    type: x86_abs32
+    target: '?HandStates@@3PAUActionToHandState@@A'
+
+# InGameEditor shares the false-returning body at 0x00404E60 in the 1.00 ICF link.
+  - source: 0x00598624
+    type: x86_rel32
+    target: '?InGameEditor@GInterface@@QBEHXZ'
+
 # Landscape.cpp: GLandscape::Open clears LH3DIsland::g_index_block up to its end, and GLandscape::Draw's two loops
 # over GWater::g_circle stop at its end (the first one tests the Flags member of each entry).
   - source: 0x005A4EE8

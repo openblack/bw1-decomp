@@ -1686,6 +1686,12 @@ add_relocations:
     type: x86_abs32
     target: '_InterfaceMessageSets'
     addend: 0x38
+
+# CalculateHandState indexes the array of member function pointers by action state.
+  - source: 0x005DB84A
+    type: x86_abs32
+    target: '?HandStates@@3PAUActionToHandState@@A'
+
 # Landscape.cpp: GLandscape::Open clears LH3DIsland::g_index_block up to its end, and GLandscape::Draw's two loops
 # over GWater::g_circle stop at its end (the first one tests the Flags member of each entry).
   - source: 0x005E8EB8

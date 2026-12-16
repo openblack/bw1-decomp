@@ -11,8 +11,10 @@
 // Forward Declares
 
 struct Bubble;
-struct Leash;
 class Object;
+
+#define INTERFACE_LANDSCAPE_DEPTH_BIAS    2.3f
+#define INTERFACE_SECONDS_PER_MILLISECOND 0.001f
 
 class GInterfaceCollide : public Base
 {
@@ -23,17 +25,33 @@ public:
 	float     ObjectDistance;
 	Bubble*   bubble; /* 0x20 */
 	float     BubbleDistance;
-	Leash*    leash;
+	bool32_t  LeashHit;
 	float     LeashDistance;
 
 	// Non-virtual methods
 
+	// BW1W120 005d5dd0
+	bool32_t IsObjectInteractable() const;
+	// BW1W120 005d5df0 BW1M119 0107b200
+	void Validate();
+	// BW1W120 005d5e40 BW1M119 010a07f0
+	void SetObject(Object* obj, float distance);
+	void SetPos(const MapCoords& coords, float distance)
+	{
+		pos = coords;
+		PosDistance = distance;
+	}
+	// BW1W120 inlined BW1M119 01360480
+	void ClearPos();
 	// BW1W120 inlined BW1M119 0100f810
 	MapCoords& GetPos() { return pos; }
 	// BW1W120 inlined BW1M119 010b9c30
 	Object* GetObjectA() { return object; }
 	// BW1W120 inlined BW1M119 01095120
 	Bubble* GetBubble() { return bubble; }
+	// BW1W120 inlined BW1M119 010a29b0
+	float GetObjectDistance() const;
+	float GetPosDistance() const;
 	// BW1W120 inlined BW1M119 01344a30
 	float GetBubbleDistance() const { return BubbleDistance; }
 	// BW1W120 inlined BW1M119 01360430
@@ -43,15 +61,12 @@ public:
 		ObjectDistance = FLT_MAX;
 	}
 	// BW1W120 inlined BW1M119 013603e0
-	void ClearBubble()
-	{
-		bubble = NULL;
-		BubbleDistance = FLT_MAX;
-	}
+	void ClearBubble();
+	void SetLeash(float distance);
 	// BW1W120 inlined BW1M119 01360390
 	void ClearLeash()
 	{
-		leash = NULL;
+		LeashHit = false;
 		LeashDistance = FLT_MAX;
 	}
 
