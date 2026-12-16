@@ -19,6 +19,13 @@
 #define FLOOD_DIRECTIONS    4
 #define DIRECTION_ROTATIONS 4
 
+#ifdef VERSION_BW1WCI
+// BW1WCI 006fc5c0 BW1MCI119 null
+bool32_t IsBlockedOrEdge(int z, int x, LandAvoidCell* map);
+// BW1WCI 006fcf40 BW1MCI119 null
+bool32_t HasIslandNeighbour(int z, int x, int island);
+#endif
+
 struct FloodPoint
 {
 	uint16_t x;
@@ -31,12 +38,12 @@ static int DirectionZ[FLOOD_DIRECTIONS] = {-1, -1, 0, 1};
 static int    Unused = 0;
 static int    DirectionIndex;
 bool32_t      LandAvoidValid;
-LandAvoidCell LandAvoid[LAND_MAP_SIZE][LAND_MAP_SIZE];
+LandAvoidCell LandAvoid[LAND_MAP_SIZE * LAND_MAP_SIZE];
 
 #ifdef VERSION_BW1WCI
-bool32_t IsBlockedOrEdge(int z, int x, LandAvoidCell map[][LAND_MAP_SIZE])
+bool32_t IsBlockedOrEdge(int z, int x, LandAvoidCell* map)
 {
-	const uint8_t type = map[z][x].type;
+	const uint8_t type = map[z * LAND_MAP_SIZE + x].Type;
 	return type == LAND_AVOID_TYPE_BLOCKED || type == LAND_AVOID_TYPE_EDGE;
 }
 #endif
@@ -91,9 +98,6 @@ void ValidateLandAvoid()
 	}
 	LandAvoidValid = true;
 
-#ifdef VERSION_BW1WCI
-	LandAvoidCell* cells = &LandAvoid[0][0];
-#endif
 	int floodSeedX = 0;
 	int floodSeedZ = 0;
 	for (int z = 0; z < LAND_MAP_SIZE; z++)
@@ -134,31 +138,27 @@ void ValidateLandAvoid()
 			    (altitude00 != 0 || altitude01 != 0 || altitude10 != 0 || altitude11 != 0))
 #endif
 			{
-#ifdef VERSION_BW1WCI
 				const int index = z * LAND_MAP_SIZE + x;
-				cells[index].type = LAND_AVOID_TYPE_UNREACHED;
-				cells[index].island = LAND_AVOID_UNASSIGNED_ISLAND;
-#else
-				LandAvoid[z][x].type = LAND_AVOID_TYPE_UNREACHED;
+				LandAvoid[index].Type = LAND_AVOID_TYPE_UNREACHED;
+#ifdef VERSION_BW1WCI
+				LandAvoid[index].Island = LAND_AVOID_UNASSIGNED_ISLAND;
 #endif
 				runLength++;
 				inWalkableRun = true;
 				continue;
 			}
 
-#ifdef VERSION_BW1WCI
 			const int index = z * LAND_MAP_SIZE + x;
-			cells[index].type = LAND_AVOID_TYPE_EDGE;
+			LandAvoid[index].Type = LAND_AVOID_TYPE_EDGE;
+#ifdef VERSION_BW1WCI
 			if (submerged)
 			{
-				cells[index].island = 0;
+				LandAvoid[index].Island = 0;
 			}
 			else
 			{
-				cells[index].island = LAND_AVOID_UNASSIGNED_ISLAND;
+				LandAvoid[index].Island = LAND_AVOID_UNASSIGNED_ISLAND;
 			}
-#else
-			LandAvoid[z][x].type = LAND_AVOID_TYPE_EDGE;
 #endif
 			if (inWalkableRun)
 			{
@@ -175,14 +175,14 @@ void ValidateLandAvoid()
 
 	FloodAnalyse(floodSeedX, floodSeedZ);
 
-	LandAvoidCell* avoidCell = &LandAvoid[0][0];
+	LandAvoidCell* avoidCell = LandAvoid;
 	for (int cellZ = 0; cellZ < LAND_MAP_SIZE; cellZ++)
 	{
 		for (int cellX = 0; cellX < LAND_MAP_SIZE; cellX++)
 		{
-			if (avoidCell->type == LAND_AVOID_TYPE_CLEAR && LH3DIsland::IsWater(cellX, cellZ))
+			if (avoidCell->Type == LAND_AVOID_TYPE_CLEAR && LH3DIsland::IsWater(cellX, cellZ))
 			{
-				avoidCell->type = LAND_AVOID_TYPE_WATER;
+				avoidCell->Type = LAND_AVOID_TYPE_WATER;
 			}
 			avoidCell++;
 		}
@@ -198,8 +198,8 @@ void FloodAnalyse(int x, int z)
 	{
 		return;
 	}
-	LandAvoidCell& start = LandAvoid[z][x];
-	if (start.type != LAND_AVOID_TYPE_UNREACHED)
+	LandAvoidCell& start = LandAvoid[z * LAND_MAP_SIZE + x];
+	if (start.Type != LAND_AVOID_TYPE_UNREACHED)
 	{
 		return;
 	}
@@ -215,14 +215,14 @@ void FloodAnalyse(int x, int z)
 	offsetX[3] = 0;
 	offsetZ[3] = 1;
 
-	start.type = LAND_AVOID_TYPE_FLOODING;
+	start.Type = LAND_AVOID_TYPE_FLOODING;
 	FloodPoint* pending = NEW(251) FloodPoint[LAND_MAP_SIZE * LAND_MAP_SIZE];
 	pending[0].x = x;
 	pending[0].z = z;
 	int pendingCount = 1;
 	while (pendingCount != 0)
 	{
-		LandAvoidCell* currentCell = &LandAvoid[pending[0].z][pending[0].x];
+		LandAvoidCell* currentCell = &LandAvoid[pending[0].z * LAND_MAP_SIZE + pending[0].x];
 		for (int i = 0; i < FLOOD_DIRECTIONS; i++)
 		{
 			int neighbourX = offsetX[i] + pending[0].x;
@@ -232,44 +232,44 @@ void FloodAnalyse(int x, int z)
 				continue;
 			}
 
-			LandAvoidCell* neighbour = &LandAvoid[neighbourZ][neighbourX];
-			switch (neighbour->type)
+			LandAvoidCell* neighbour = &LandAvoid[neighbourZ * LAND_MAP_SIZE + neighbourX];
+			switch (neighbour->Type)
 			{
 			case LAND_AVOID_TYPE_EDGE:
-				neighbour->type = LAND_AVOID_TYPE_EDGE_REACHED;
+				neighbour->Type = LAND_AVOID_TYPE_EDGE_REACHED;
 				break;
 			case LAND_AVOID_TYPE_UNREACHED: {
 				FloodPoint* nextPoint = &pending[pendingCount++];
 				nextPoint->x = neighbourX;
 				nextPoint->z = neighbourZ;
-				neighbour->type = LAND_AVOID_TYPE_FLOODING;
+				neighbour->Type = LAND_AVOID_TYPE_FLOODING;
 				break;
 			}
 			}
 		}
-		currentCell->type = LAND_AVOID_TYPE_CLEAR;
+		currentCell->Type = LAND_AVOID_TYPE_CLEAR;
 		pendingCount--;
 		pending[0] = pending[pendingCount];
 	}
 	delete[] pending;
 
-	LandAvoidCell* cell = &LandAvoid[0][0];
+	LandAvoidCell* cell = LandAvoid;
 	for (int i = 0; i < LAND_MAP_SIZE * LAND_MAP_SIZE; i++, cell++)
 	{
-		switch (cell->type)
+		switch (cell->Type)
 		{
 		case LAND_AVOID_TYPE_UNREACHED:
 #ifdef VERSION_BW1WCI
-			cell->type = LAND_AVOID_TYPE_CLEAR;
+			cell->Type = LAND_AVOID_TYPE_CLEAR;
 #else
-			cell->type = LAND_AVOID_TYPE_BLOCKED;
+			cell->Type = LAND_AVOID_TYPE_BLOCKED;
 #endif
 			break;
 		case LAND_AVOID_TYPE_EDGE:
-			cell->type = LAND_AVOID_TYPE_BLOCKED;
+			cell->Type = LAND_AVOID_TYPE_BLOCKED;
 			break;
 		case LAND_AVOID_TYPE_EDGE_REACHED:
-			cell->type = LAND_AVOID_TYPE_EDGE;
+			cell->Type = LAND_AVOID_TYPE_EDGE;
 			break;
 		}
 	}
@@ -279,12 +279,12 @@ void FloodAnalyse(int x, int z)
 	while (edgeAdded)
 	{
 		edgeAdded = false;
-		cell = &LandAvoid[0][0];
+		cell = LandAvoid;
 		for (int row = 0; row < LAND_MAP_SIZE; row++)
 		{
 			for (int column = 0; column < LAND_MAP_SIZE; cell++, column++)
 			{
-				if (cell->type != LAND_AVOID_TYPE_BLOCKED || row == 0 || column == 0 || row >= LAND_MAP_MAX ||
+				if (cell->Type != LAND_AVOID_TYPE_BLOCKED || row == 0 || column == 0 || row >= LAND_MAP_MAX ||
 				    column >= LAND_MAP_MAX)
 				{
 					continue;
@@ -298,7 +298,7 @@ void FloodAnalyse(int x, int z)
 				{
 					continue;
 				}
-				cell->type = LAND_AVOID_TYPE_EDGE;
+				cell->Type = LAND_AVOID_TYPE_EDGE;
 				edgeAdded = true;
 			}
 		}
@@ -350,19 +350,19 @@ float scalar_product_2d(LHPoint& a, LHPoint& b)
 #ifdef VERSION_BW1WCI
 bool32_t HasIslandNeighbour(int z, int x, int island)
 {
-	if (z > 1 && LandAvoid[z - 1][x].island == island)
+	if (z > 1 && LandAvoid[(z - 1) * LAND_MAP_SIZE + x].Island == island)
 	{
 		return true;
 	}
-	if (x > 1 && LandAvoid[z][x - 1].island == island)
+	if (x > 1 && LandAvoid[z * LAND_MAP_SIZE + (x - 1)].Island == island)
 	{
 		return true;
 	}
-	if (z < LAND_MAP_MAX && LandAvoid[z + 1][x].island == island)
+	if (z < LAND_MAP_MAX && LandAvoid[(z + 1) * LAND_MAP_SIZE + x].Island == island)
 	{
 		return true;
 	}
-	if (x < LAND_MAP_MAX && LandAvoid[z][x + 1].island == island)
+	if (x < LAND_MAP_MAX && LandAvoid[z * LAND_MAP_SIZE + (x + 1)].Island == island)
 	{
 		return true;
 	}
@@ -371,10 +371,10 @@ bool32_t HasIslandNeighbour(int z, int x, int island)
 
 void FillIsland(int z, int x, int island)
 {
-	LandAvoidCell* cells = &LandAvoid[0][0];
-	const int      seedIndex = z * LAND_MAP_SIZE + x;
-	int            islandSize = 1;
-	cells[seedIndex].island = island;
+
+	const int seedIndex = z * LAND_MAP_SIZE + x;
+	int       islandSize = 1;
+	LandAvoid[seedIndex].Island = island;
 	bool32_t islandGrew = true;
 	while (islandGrew)
 	{
@@ -384,10 +384,10 @@ void FillIsland(int z, int x, int island)
 			for (int column = 0; column < LAND_MAP_SIZE; column++)
 			{
 				const int index = row * LAND_MAP_SIZE + column;
-				if (cells[index].island == LAND_AVOID_UNASSIGNED_ISLAND && HasIslandNeighbour(row, column, island))
+				if (LandAvoid[index].Island == LAND_AVOID_UNASSIGNED_ISLAND && HasIslandNeighbour(row, column, island))
 				{
 					islandSize++;
-					cells[index].island = island;
+					LandAvoid[index].Island = island;
 					islandGrew = true;
 				}
 			}
@@ -407,21 +407,21 @@ static inline void ApplyIsleOneExclusions()
 		return;
 	}
 
-	LandAvoid[260][328].island = 0;
-	LandAvoid[261][327].island = 0;
-	LandAvoid[263][327].island = 0;
-	LandAvoid[262][327].island = 0;
-	LandAvoid[261][328].island = 0;
-	LandAvoid[260][329].island = 0;
-	LandAvoid[263][326].island = 0;
-	LandAvoid[264][326].island = 0;
-	LandAvoid[265][326].island = 0;
-	LandAvoid[266][326].island = 0;
-	LandAvoid[267][326].island = 0;
-	LandAvoid[255][331].island = 0;
-	LandAvoid[255][332].island = 0;
-	LandAvoid[255][333].island = 0;
-	LandAvoid[255][334].island = 0;
+	LandAvoid[260 * LAND_MAP_SIZE + 328].Island = 0;
+	LandAvoid[261 * LAND_MAP_SIZE + 327].Island = 0;
+	LandAvoid[263 * LAND_MAP_SIZE + 327].Island = 0;
+	LandAvoid[262 * LAND_MAP_SIZE + 327].Island = 0;
+	LandAvoid[261 * LAND_MAP_SIZE + 328].Island = 0;
+	LandAvoid[260 * LAND_MAP_SIZE + 329].Island = 0;
+	LandAvoid[263 * LAND_MAP_SIZE + 326].Island = 0;
+	LandAvoid[264 * LAND_MAP_SIZE + 326].Island = 0;
+	LandAvoid[265 * LAND_MAP_SIZE + 326].Island = 0;
+	LandAvoid[266 * LAND_MAP_SIZE + 326].Island = 0;
+	LandAvoid[267 * LAND_MAP_SIZE + 326].Island = 0;
+	LandAvoid[255 * LAND_MAP_SIZE + 331].Island = 0;
+	LandAvoid[255 * LAND_MAP_SIZE + 332].Island = 0;
+	LandAvoid[255 * LAND_MAP_SIZE + 333].Island = 0;
+	LandAvoid[255 * LAND_MAP_SIZE + 334].Island = 0;
 }
 
 void CreateMultiIsland()
@@ -431,12 +431,11 @@ void CreateMultiIsland()
 
 	ApplyIsleOneExclusions();
 
-	const LandAvoidCell* cells = &LandAvoid[0][0];
 	while (searchForSeed)
 	{
 		island++;
 		int seedIndex = 0;
-		while (seedIndex < LAND_MAP_SIZE * LAND_MAP_SIZE && cells[seedIndex].island != LAND_AVOID_UNASSIGNED_ISLAND)
+		while (seedIndex < LAND_MAP_SIZE * LAND_MAP_SIZE && LandAvoid[seedIndex].Island != LAND_AVOID_UNASSIGNED_ISLAND)
 		{
 			seedIndex++;
 		}

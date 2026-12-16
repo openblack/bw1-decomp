@@ -1782,7 +1782,7 @@ bool32_t MapCoords::IsSquareClearForActivity(Creature* creature, long x, long z,
 				return false;
 			}
 		}
-		return LandAvoid[z][x].type == LAND_AVOID_TYPE_CLEAR;
+		return LandAvoid[z * LAND_MAP_SIZE + x].Type == LAND_AVOID_TYPE_CLEAR;
 	}
 	return false;
 }

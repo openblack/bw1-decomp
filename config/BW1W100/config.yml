@@ -786,7 +786,7 @@ add_relocations:
 # CheckSquareFunction's row pointer starts at LandAvoid[z - 1], one row before the array.
   - source: 0x0051E345
     type: x86_abs32
-    target: '?LandAvoid@@3PAY0CAA@ULandAvoidCell@@A'
+    target: '?LandAvoid@@3PAULandAvoidCell@@A'
     addend: -0x200
 # GWater::InitialiseCircles's loop ends one past GWater::g_circle, inside LH3DExtraDotLight::g_list.
   - source: 0x0051ED0F
@@ -2281,17 +2281,17 @@ add_relocations:
 # ValidateLandAvoid's row loop ends at the end of LandAvoid, not at LandAvoidValid.
   - source: 0x00682BDD
     type: x86_abs32
-    target: '?LandAvoid@@3PAY0CAA@ULandAvoidCell@@A'
+    target: '?LandAvoid@@3PAULandAvoidCell@@A'
     addend: 0x40000
   - source: 0x00682CD9
     type: x86_abs32
-    target: '?LandAvoid@@3PAY0CAA@ULandAvoidCell@@A'
+    target: '?LandAvoid@@3PAULandAvoidCell@@A'
   - source: 0x00682D47
     type: x86_abs32
-    target: '?LandAvoid@@3PAY0CAA@ULandAvoidCell@@A'
+    target: '?LandAvoid@@3PAULandAvoidCell@@A'
   - source: 0x00682D8D
     type: x86_abs32
-    target: '?LandAvoid@@3PAY0CAA@ULandAvoidCell@@A'
+    target: '?LandAvoid@@3PAULandAvoidCell@@A'
 # GScript::Save and Load: the loop bound is the end of ScriptManage::VariableTable; dtk leaves the cmp immediate unrelocated.
   - source: 0x006866A8
     type: x86_abs32

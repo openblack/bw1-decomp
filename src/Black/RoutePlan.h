@@ -14,10 +14,10 @@ struct LHPoint;
 struct LandAvoidCell
 {
 #ifdef VERSION_BW1WCI
-	uint8_t type : 3;
-	uint8_t island : 5;
+	uint8_t Type : 3;
+	uint8_t Island : 5;
 #else
-	uint8_t type;
+	uint8_t Type;
 #endif
 };
 
@@ -38,7 +38,7 @@ enum LAND_AVOID_TYPE
 };
 
 // BW1W120 00d559b0
-extern LandAvoidCell LandAvoid[512][512];
+extern LandAvoidCell LandAvoid[];
 // BW1W120 00d959b0
 extern bool32_t LandAvoidValid;
 
