@@ -103,6 +103,11 @@ bool32_t PlannedFeature::Load(GameOSFile& file)
 	return false;
 }
 
+static inline int EncodeScriptFloat(float value)
+{
+	return static_cast<int>(value * SCRIPT_SAVE_FLOAT_SCALE);
+}
+
 uint32_t Feature::SaveObject(LHOSFile& file, const MapCoords* coords)
 {
 	char text[200];
@@ -116,8 +121,8 @@ uint32_t Feature::SaveObject(LHOSFile& file, const MapCoords* coords)
 		const float scale = GetScale();
 		const float yAngle = GetYAngle();
 		sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_NEW_FEATURE),
-		        relative.ConvertToText(coordText), GetInfoText(infoText), (int)(yAngle * SCRIPT_SAVE_FLOAT_SCALE),
-		        (int)(scale * SCRIPT_SAVE_FLOAT_SCALE), UnderConstruction);
+		        relative.ConvertToText(coordText), GetInfoText(infoText), EncodeScriptFloat(yAngle),
+		        EncodeScriptFloat(scale), UnderConstruction);
 		GSetup::WriteToFile(this, file, text, strlen(text));
 	}
 	return shouldSave;
@@ -147,13 +152,13 @@ char* Feature::GetInfoText(char* buffer)
 int Feature::GetInfoFromText(char* text)
 {
 	int featureIndex = 0;
-	for (GFeatureInfo* info = GFeatureInfo::Infos; info < &GFeatureInfo::Infos[FEATURE_INFO_LAST]; info++)
+	for (GFeatureInfo* info = GFeatureInfo::Infos; info < &GFeatureInfo::Infos[FEATURE_INFO_LAST];
+	     ++info, ++featureIndex)
 	{
 		if (_stricmp(text, info->GetInfoText()) == 0)
 		{
 			return featureIndex;
 		}
-		featureIndex++;
 	}
 	return FEATURE_INFO_LAST;
 }
@@ -227,8 +232,8 @@ uint32_t Flowers::SaveObject(LHOSFile& file, const MapCoords* coords)
 		const float scale = GetScale();
 		const float yAngle = GetYAngle();
 		sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_FLOWERS),
-		        relative.ConvertToText(coordText), GetInfoText(infoText), (int)(yAngle * SCRIPT_SAVE_FLOAT_SCALE),
-		        (int)(scale * SCRIPT_SAVE_FLOAT_SCALE));
+		        relative.ConvertToText(coordText), GetInfoText(infoText), EncodeScriptFloat(yAngle),
+		        EncodeScriptFloat(scale));
 		GSetup::WriteToFile(this, file, text, strlen(text));
 	}
 	return shouldSave;
