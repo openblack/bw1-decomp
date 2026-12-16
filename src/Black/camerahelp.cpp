@@ -205,25 +205,22 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 			}
 		}
 		break;
-	case CH_CLICKTYPE_GLOVE_INTERACT:
-		frame = CAMERA_HELP_GLOVE_FRAME_INTERACT;
-		if (!on)
+	case CH_CLICKTYPE_MIDDLE:
+		if (LHSys::TheSystem.GloveActive)
 		{
-			frame = CAMERA_HELP_GLOVE_FRAME_RELEASED;
+			frame = CAMERA_HELP_GLOVE_FRAME_ROTATE;
+			if (!on)
+			{
+				frame = CAMERA_HELP_GLOVE_FRAME_RELEASED;
+			}
 		}
-		break;
-	case CH_CLICKTYPE_GLOVE_PICK_UP:
-		frame = CAMERA_HELP_GLOVE_FRAME_PICK_UP;
-		if (!on)
+		else
 		{
-			frame = CAMERA_HELP_GLOVE_FRAME_RELEASED;
-		}
-		break;
-	case CH_CLICKTYPE_GLOVE_THROW:
-		frame = CAMERA_HELP_GLOVE_FRAME_THROW;
-		if (!on)
-		{
-			frame = CAMERA_HELP_GLOVE_FRAME_RELEASED;
+			frame = CAMERA_HELP_MOUSE_FRAME_MIDDLE;
+			if (!on)
+			{
+				frame = CAMERA_HELP_MOUSE_FRAME_RELEASED;
+			}
 		}
 		break;
 	case CH_CLICKTYPE_BOTH:
@@ -244,22 +241,25 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 			}
 		}
 		break;
-	case CH_CLICKTYPE_MIDDLE:
-		if (LHSys::TheSystem.GloveActive)
+	case CH_CLICKTYPE_GLOVE_INTERACT:
+		frame = CAMERA_HELP_GLOVE_FRAME_INTERACT;
+		if (!on)
 		{
-			frame = CAMERA_HELP_GLOVE_FRAME_ROTATE;
-			if (!on)
-			{
-				frame = CAMERA_HELP_GLOVE_FRAME_RELEASED;
-			}
+			frame = CAMERA_HELP_GLOVE_FRAME_RELEASED;
 		}
-		else
+		break;
+	case CH_CLICKTYPE_GLOVE_PICK_UP:
+		frame = CAMERA_HELP_GLOVE_FRAME_PICK_UP;
+		if (!on)
 		{
-			frame = CAMERA_HELP_MOUSE_FRAME_MIDDLE;
-			if (!on)
-			{
-				frame = CAMERA_HELP_MOUSE_FRAME_RELEASED;
-			}
+			frame = CAMERA_HELP_GLOVE_FRAME_RELEASED;
+		}
+		break;
+	case CH_CLICKTYPE_GLOVE_THROW:
+		frame = CAMERA_HELP_GLOVE_FRAME_THROW;
+		if (!on)
+		{
+			frame = CAMERA_HELP_GLOVE_FRAME_RELEASED;
 		}
 		break;
 	case CH_CLICKTYPE_WHEEL_DOWN_LEFT:
