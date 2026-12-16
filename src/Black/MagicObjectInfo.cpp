@@ -1,3 +1,7 @@
+#include <stdint.h>
+
+static uint32_t UnusedStatic[2] = {0};
+
 #include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
 #include "MagicObjectInfo.h"
 
