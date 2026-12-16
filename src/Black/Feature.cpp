@@ -3,6 +3,9 @@
 #include <stdio.h>  /* For sprintf */
 #include <string.h> /* For _stricmp, strlen */
 
+#include <Lionhead/LH3DLib/development/LH3DMesh.h>
+#include <Lionhead/LH3DLib/development/RPHolder.h>
+
 #include "FeatureInfo.h" /* For GFeatureInfo */
 #include "Flowers.h"
 #include "FlowersInfo.h"
@@ -11,6 +14,21 @@
 #include "GameOSFile.h"   /* For class GameOSFile */
 #include "PlannedFeature.h"
 #include "Setup.h" /* For GSetup */
+
+#ifdef VERSION_BW1WCI
+#include "LandscapeConstants.h"
+
+#define BOWLING_ROUTE_WIDTH      29.0f
+#define BOWLING_ROUTE_HALF_WIDTH 14.5f
+#define BOWLING_ROUTE_LENGTH     24.5f
+#define BOWLING_ROUTE_FRONT      19.5f
+
+static int   BowlingRoutePoints = 7;
+static float BowlingRouteRadius = 7.0f;
+
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + ((line) < 37 ? 2 : (line) < 211 ? 7 : 8))
+#endif
 
 GFeatureInfo GFeatureInfo::Infos[FEATURE_INFO_LAST];
 
@@ -22,6 +40,12 @@ Feature* Feature::Create(const MapCoords& coords, const GFeatureInfo* info, floa
 	{
 		feature->CallVirtualFunctionsForCreation(coords);
 	}
+#ifdef VERSION_BW1WCI
+	if (info - GFeatureInfo::Infos == FEATURE_INFO_CRATER)
+	{
+		feature->SetIndestructable(true);
+	}
+#endif
 	return feature;
 }
 
@@ -47,18 +71,6 @@ PlannedFeature::PlannedFeature(const MapCoords& coords, const GFeatureInfo* info
 	Owner = owner;
 }
 
-#ifdef VERSION_BW1WCI
-uint32_t PlannedFeature::GetSaveType()
-{
-	return GAME_THING_TYPE_PLANNED_FEATURE;
-}
-
-char* PlannedFeature::GetDebugText()
-{
-	return "PlannedFeature:";
-}
-#endif
-
 const GFeatureInfo* PlannedFeature::GetInfo()
 {
 	return (const GFeatureInfo*)info.Get();
@@ -66,11 +78,11 @@ const GFeatureInfo* PlannedFeature::GetInfo()
 
 MultiMapFixed* PlannedFeature::CreatePlanned(float percent_built)
 {
-	float yAngle = YAngle;
-	if (GetInfo()->IsOkToCreateAtPos(Pos, yAngle, GetScale()))
+	float placementAngle = YAngle;
+	if (GetInfo()->IsOkToCreateAtPos(Pos, placementAngle, GetScale()))
 	{
-		float angle = YAngle;
-		return Feature::Create(Pos, GetInfo(), angle, GetScale(), percent_built, true);
+		float creationAngle = YAngle;
+		return Feature::Create(Pos, GetInfo(), creationAngle, GetScale(), percent_built, true);
 	}
 	return NULL;
 }
@@ -132,7 +144,7 @@ const char* GFeatureInfo::GetInfoText() const
 
 char* Feature::GetInfoText(char* buffer)
 {
-	sprintf(buffer, "%s", ((const GFeatureInfo*)info)->GetInfoText());
+	sprintf(buffer, "%s", GetInfo()->GetInfoText());
 	return buffer;
 }
 
@@ -177,26 +189,6 @@ HELP_TEXT Feature::GetQueryLastEnumText()
 	return Object::GetQueryLastEnumText();
 }
 
-#ifdef VERSION_BW1WCI
-bool32_t Feature::IsEggTree()
-{
-	int type = GetInfo() - GFeatureInfo::Infos;
-	if (type == FEATURE_INFO_EGG_TREE)
-	{
-		return true;
-	}
-	if (type == FEATURE_INFO_EGG_TREE_2)
-	{
-		return true;
-	}
-	if (type == FEATURE_INFO_EGG_TREE_3)
-	{
-		return true;
-	}
-	return type == FEATURE_INFO_EGG_TREE_4;
-}
-#endif
-
 GFlowersInfo GFlowersInfo::Infos[FLOWERS_INFO_LAST];
 
 Flowers::Flowers(const MapCoords& coords, const GFlowersInfo* info, float y_angle, float scale)
@@ -216,7 +208,7 @@ Flowers* Flowers::Create(const MapCoords& coords, const GFlowersInfo* info, floa
 
 void Flowers::CallVirtualFunctionsForCreation(const MapCoords& coords)
 {
-	MultiMapFixed::CallVirtualFunctionsForCreation(coords);
+	Feature::CallVirtualFunctionsForCreation(coords);
 	if (Game3dObject != NULL)
 	{
 		Game3dObject->UpdateMelting();
@@ -245,3 +237,115 @@ uint32_t Flowers::SaveObject(LHOSFile& file, const MapCoords* coords)
 	}
 	return saved;
 }
+
+#ifdef VERSION_BW1WCI
+void Feature::CallVirtualFunctionsForCreation(const MapCoords& coords)
+{
+	MultiMapFixed::CallVirtualFunctionsForCreation(coords);
+	if (Game3dObject->GetMesh() == LH3DMesh::GetPackedMesh(MSH_O_EGGTREE))
+	{
+		Game3dObject->SetShadowOnTextureChroma(true);
+	}
+	if (Game3dObject->GetMesh() == LH3DMesh::GetPackedMesh(MSH_B_CREATURE_RACE_PILLER))
+	{
+		Game3dObject->SetDisappear(false);
+	}
+}
+
+SCRIPT_OBJECT_TYPE Flowers::GetScriptObjectType()
+{
+	return SCRIPT_OBJECT_TYPE_FLOWERS;
+}
+
+float Feature::GetRoutePlanRadius(Creature* creature)
+{
+	if (IsEggTree())
+	{
+		return 1.0f;
+	}
+	return Object::GetRoutePlanRadius(creature);
+}
+
+bool32_t Feature::IsEggTree()
+{
+	int type = GetInfo() - GFeatureInfo::Infos;
+	if (type == FEATURE_INFO_EGG_TREE)
+	{
+		return true;
+	}
+	if (type == FEATURE_INFO_EGG_TREE_2)
+	{
+		return true;
+	}
+	if (type == FEATURE_INFO_EGG_TREE_3)
+	{
+		return true;
+	}
+	return type == FEATURE_INFO_EGG_TREE_4;
+}
+
+void Feature::AddToRoutePlan(RPHolder* holder, Creature* creature, bool32_t update,
+                             void(__cdecl* add_function)(int object_id, Point2D position, float radius, int update))
+{
+	if (GetMesh() == MSH_BOWLINGTHING)
+	{
+		float radius = Game3dObject->scale;
+		radius *= BowlingRouteRadius;
+		LHMatrix matrix;
+		GetWorldMatrix(&matrix);
+		int     i;
+		LHPoint edgeStep(BOWLING_ROUTE_WIDTH / BowlingRoutePoints, 0.0f, 0.0f);
+		for (i = 0; i < BowlingRoutePoints; i++)
+		{
+			LHPoint frontPoint(-BOWLING_ROUTE_HALF_WIDTH, 0.0f, BOWLING_ROUTE_FRONT);
+			frontPoint += edgeStep * i;
+			matrix.TransformPoint(frontPoint);
+			if (add_function != NULL)
+			{
+				add_function((int)this, Point2D(frontPoint.x, frontPoint.z), radius, update);
+			}
+			else
+			{
+				holder->AddObject((int)this, Point2D(frontPoint.x, frontPoint.z), radius, update);
+			}
+		}
+		edgeStep.Set(0.0f, 0.0f, -(BOWLING_ROUTE_LENGTH / BowlingRoutePoints));
+		for (i = 0; i < BowlingRoutePoints; i++)
+		{
+			LHPoint leftPoint(-BOWLING_ROUTE_HALF_WIDTH, 0.0f, BOWLING_ROUTE_FRONT);
+			leftPoint += edgeStep * i;
+			matrix.TransformPoint(leftPoint);
+			if (add_function != NULL)
+			{
+				add_function((int)this, Point2D(leftPoint.x, leftPoint.z), radius, update);
+			}
+			else
+			{
+				holder->AddObject((int)this, Point2D(leftPoint.x, leftPoint.z), radius, update);
+			}
+		}
+		for (i = 0; i < BowlingRoutePoints; i++)
+		{
+			LHPoint rightPoint(BOWLING_ROUTE_HALF_WIDTH, 0.0f, BOWLING_ROUTE_FRONT);
+			rightPoint += edgeStep * i;
+			matrix.TransformPoint(rightPoint);
+			if (add_function != NULL)
+			{
+				add_function((int)this, Point2D(rightPoint.x, rightPoint.z), radius, update);
+			}
+			else
+			{
+				holder->AddObject((int)this, Point2D(rightPoint.x, rightPoint.z), radius, update);
+			}
+		}
+	}
+	else if (IsEggTree())
+	{
+		SimpleAddToRoutePlan(holder, creature, update, add_function);
+	}
+	else
+	{
+		Object::AddToRoutePlan(holder, creature, update, add_function);
+	}
+}
+#endif

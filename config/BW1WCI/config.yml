@@ -918,6 +918,18 @@ add_relocations:
   - source: 0x00523833
     type: x86_rel32
     target: '?MoveFromObjectToObject@FireEffect@@SAXPAVObject@@0@Z'
+  - source: 0x0053BC77
+    type: x86_abs32
+    target: '?Infos@GFeatureInfo@@2PAV1@A'
+    addend: 0x6F00
+  - source: 0x0053C10C
+    type: x86_abs32
+    target: '?Infos@GFeatureInfo@@2PAV1@A'
+    addend: 0x6F00
+  - source: 0x0053C287
+    type: x86_abs32
+    target: '?Infos@GFlowersInfo@@2PAV1@A'
+    addend: 0x384
 # MOV ESI is the end of GSingleMapFixedInfo::Infos for its destructor loop, not the next unit's data.
   - source: 0x00542AF7
     type: x86_abs32
