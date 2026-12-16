@@ -1,6 +1,11 @@
-#include "CitadelPart.h"
-#include "FootpathFinder.h"
+#if defined(VERSION_BW1W100)
 #include "WorshipSiteInfo.h"
+#include "CitadelPart.h"
+#else
+#include "CitadelPart.h"
+#include "WorshipSiteInfo.h"
+#endif
+#include "FootpathFinder.h"
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>
 #include "PotInfo.h"
 #include "PhysicsObject.h"

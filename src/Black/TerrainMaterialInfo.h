@@ -25,10 +25,8 @@ public:
 
 	// Override methods
 
-	// BW1W120 00735290 BW1M119 0154b010
-	virtual ~GTerrainMaterialInfo();
 	// BW1W120 00735230 BW1M119 0154b260
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count);
 
 	// Static data
 

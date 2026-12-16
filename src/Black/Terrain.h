@@ -3,6 +3,10 @@
 
 #include <stdint.h> /* For uint16_t */
 
+#include <chlasm/Enum.h>
+
+#define TERRAIN_SNOW_THRESHOLD 27.0f
+
 enum ATMOS_TYPE
 {
 	ATMOS_TYPE_NONE = 0,
@@ -34,6 +38,8 @@ public:
 	static ATMOS_TYPE GetAtmosType(uint16_t x, uint16_t z);
 	// BW1W120 00735330 BW1M119 0106a3b0
 	static GTerrainMaterialInfo* GetMaterialInfo(uint16_t x, uint16_t z);
+	// BW1W120 00735380 BW1M119 01062200
+	static TERRAIN_MATERIAL_TYPE GetTerrainMaterial(uint16_t x, uint16_t z);
 };
 
 #endif /* BW1_DECOMP_TERRAIN_INCLUDED_H */

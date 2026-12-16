@@ -4194,6 +4194,13 @@
 0x00739EE4 copy_run 0x00739E47  # StreetLight
 0x00739F17 jmp_run 0x00739EE4  # StreetLight
 0x00739F33 jmp_run 0x00739F17  # StreetLight
+0x0073A275 padding_bytes 2dffffff8b40e96affffff  # TerrainMapInfo
+0x0073A295 padding_bytes 241475c95f5ee9d5ffffff  # TerrainMapInfo
+0x0073A2D4 padding_bytes 000000000083c0e9b5ffffff  # TerrainMapInfo
+0x0073A317 padding_bytes c2144e75e9b4ffffff  # TerrainMapInfo
+0x0073A378 padding_bytes 9f3ca0e997ffffff  # TerrainMapInfo
+0x0073A4BB padding_bytes e83990ccff  # TerrainMapInfo
+0x0073A637 padding_bytes 00def983e97bfeffff  # TerrainMapInfo
 0x007484A3 padding_bytes 00005ec204005f33c05ec20400  # TownAttitudeToCreature
 0x007484CB padding_bytes e829b0cbff  # TownAttitudeToCreature
 0x007484FA padding_bytes 00e9cbffffff  # TownAttitudeToCreature
