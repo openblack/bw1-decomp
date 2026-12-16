@@ -923,9 +923,8 @@ Black/CreditText.cpp:
 Black/Creed.cpp:
 	.text       start:0x0051E400 end:0x0051E600
 	.rdata      start:0x009002CC end:0x00900B7C
-	.rdata$r    start:0x00A1BD60 end:0x00A1BDC0
-	.data       start:0x00C57318 end:0x00C57350
-	.bss        start:0x00D25C4C end:0x00D3CC50
+	.rdata$r    start:0x00A1BD60 end:0x00A1BDBC
+	.data       start:0x00C57318 end:0x00C5734E
 
 Black/Dance.cpp:
 	.text       start:0x0051E600 end:0x0051FC40
@@ -933,7 +932,7 @@ Black/Dance.cpp:
 	.rdata$r    start:0x00A1BDC0 end:0x00A1BED0
 	.CRT$XCU    start:0x00A364E4 end:0x00A364F4 align:4
 	.data       start:0x00C57350 end:0x00C58ECC
-	.bss        start:0x00D3CC50 end:0x00D3DD90
+	.bss        start:0x00D25C50 end:0x00D3DD90 align:8
 
 Black/DanceGroup.cpp:
 	.text       start:0x0051FC40 end:0x005212C0

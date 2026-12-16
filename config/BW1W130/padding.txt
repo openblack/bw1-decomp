@@ -1627,6 +1627,13 @@
 0x0050D3C9 copy_run 0x0050D324  # CreditText
 0x0050D632 jmp_run 0x0050D3C9  # CreditText
 0x0050D663 copy_run 0x0050D632  # CreditText
+0x0050D6F6 jmp_run 0x0050D663
+0x0050D72A copy_run 0x0050D6F6
+0x0050D7A3 copy_run 0x0050D728
+0x0050D82B call_rel32 0x00403C49
+0x0050D844 copy_run 0x0050D82B
+0x0050D863 copy_run 0x0050D844
+0x0050D898 jmp_run 0x0050D863
 0x00511D2B call_rel32 0x00403C49  # DanceShape
 0x00511E01 copy_run 0x00511D2B  # DanceShape
 0x00511E72 jmp_run 0x00511E01  # DanceShape

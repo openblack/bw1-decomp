@@ -627,6 +627,9 @@ add_relocations:
     type: x86_abs32
     target: '?Table@CreatureReceiveSpellEntry@@2PAU1@A'
     addend: 0x6E0
+  - source: 0x004E9C0D
+    type: x86_rel32
+    target: '?SetScale@HandGlow@@QAEXM@Z'
 # GData::InitialiseShapes tests for MakeShape::LoadShape (folded into Animal::SetStateSpeed) and compares against
 # DanceShapeInfos' function pointer field one past the end.
   - source: 0x004ED28F
