@@ -353,6 +353,42 @@ public:
 	float MaxDistanceToAttackOtherCreature();
 	// BW1W120 0065d2e0 BW1M119 014b3690
 	GameThingWithPos* GetObjectCreatureLeashedTo();
+	// BW1W120 0065d3c0 BW1M119 015e0560
+	float CheatFindAnyOldTown(CPDesireNode& node);
+	// BW1W120 0065d470 BW1M119 015e0400
+	float CheatFindAnyOldTownToTakeOver(CPDesireNode& node);
+	// BW1W120 0065d550 BW1M119 015e0330
+	float CheatFindAnyOldPlayer(CPDesireNode& node);
+	// BW1W120 0065d5b0 BW1M119 015e0290
+	float CheatFindMyCreature(CPDesireNode& node);
+	// BW1W120 0065d5e0 BW1M119 015e0160
+	float CheatFindAnyOldWorshipSite(CPDesireNode& node);
+	// BW1W120 0065d6b0 BW1M119 015e0070
+	float CheatFindAnyOldOtherCreature(CPDesireNode& node);
+	// BW1W120 0065d720 BW1M119 015dff80
+	float CheatFindAnyOldSpellIcon(CPDesireNode& node);
+	// BW1W120 0065d790 BW1M119 015dfea0
+	float CheatFindAnyOldField(CPDesireNode& node);
+	// BW1W120 0065d7f0 BW1M119 015dfdc0
+	float CheatFindAnyOldFishFarm(CPDesireNode& node);
+	// BW1W120 0065d850 BW1M119 015dfd50
+	float CheatFindAnyOldFoodPotFromOtherTown(CPDesireNode& node);
+	// BW1W120 0065d860 BW1M119 015dfc40
+	float CheatFindAnyOldTree(CPDesireNode& node);
+	// BW1W120 0065d8c0 BW1M119 015dfbd0
+	float CheatFindAnyOldWoodPotFromOtherTown(CPDesireNode& node);
+	// BW1W120 0065d8d0 BW1M119 015dfb00
+	float CheatFindAnyOldVillager(CPDesireNode& node);
+	// BW1W120 0065d930 BW1M119 015dfa10
+	float CheatFindAnyOldThingToThrow(CPDesireNode& node);
+	// BW1W120 0065d990 BW1M119 015df8a0
+	float CheatFindAnyOldAggressiveSpellIcon(CPDesireNode& node);
+	// BW1W120 0065da40 BW1M119 015df770
+	float CheatFindAnyOldImpressiveSpellIcon(CPDesireNode& node);
+	// BW1W120 0065dac0 BW1M119 015df6f0
+	float CheatFindAnyObjectToAttachLeashTo(CPDesireNode& node);
+	// BW1W120 0065dad0 BW1M119 015df5d0
+	float CheatFindAnyOldAbode(CPDesireNode& node);
 	// BW1W120 006642b0 BW1M119 014c5ba0
 	void LoadPersonalltyTree(char* file_name);
 	// BW1W120 00664000 BW1M119 014c6210
