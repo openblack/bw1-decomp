@@ -2778,8 +2778,8 @@ uint32_t GGame::MouseHandler(void* context, LH_MOUSE_EVENT_TYPE event_type, unsi
 {
 	if (event_type != LH_MOUSE_EVENT_TYPE_0x4)
 	{
-		return (event_type & 0x3bd) == 0 &&
-		       ((event_type & LH_MOUSE_EVENT_TYPE_0x2) == 0 || !LHSys::TheSystem.mouse.AnimType);
+		return (event_type & LH_MOUSE_EVENT_TYPE_REDRAW_MASK) == 0 &&
+		       ((event_type & LH_MOUSE_EVENT_TYPE_TIMER) == 0 || !LHSys::TheSystem.mouse.AnimType);
 	}
 	static long MouseMoveTime = 0;
 	if ((long)time_delta > 0)
@@ -2791,8 +2791,8 @@ uint32_t GGame::MouseHandler(void* context, LH_MOUSE_EVENT_TYPE event_type, unsi
 			MouseMoveTime = 0;
 			g_game->Mouse.ProcessPosition();
 		}
-		return (event_type & 0x3bd) == 0 &&
-		       ((event_type & LH_MOUSE_EVENT_TYPE_0x2) == 0 || !LHSys::TheSystem.mouse.AnimType);
+		return (event_type & LH_MOUSE_EVENT_TYPE_REDRAW_MASK) == 0 &&
+		       ((event_type & LH_MOUSE_EVENT_TYPE_TIMER) == 0 || !LHSys::TheSystem.mouse.AnimType);
 	}
 	return true;
 }

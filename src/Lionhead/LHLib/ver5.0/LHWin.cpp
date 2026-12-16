@@ -688,7 +688,7 @@ LRESULT CALLBACK GameWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 		LHSys::GetMouse().AnimReverse = false;
 		// fall through to the shared Draw(1,2)
 	case WM_TIMER:
-		LHSys::GetMouse().Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_0x2);
+		LHSys::GetMouse().Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_TIMER);
 		break;
 	case WM_LBUTTONUP:
 		LHSys::GetMouse().SetButtons(4);

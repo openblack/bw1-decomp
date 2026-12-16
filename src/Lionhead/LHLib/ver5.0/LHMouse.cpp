@@ -470,7 +470,7 @@ int LHMouse::SetCursor(void* image, LH_MOUSE_IMAGE_TYPE image_type, bool32_t rea
 	LH_MOUSE_IMAGE_TYPE currentMode = ImageMode;
 	if (currentMode != LH_MOUSE_IMAGE_TYPE_ANIMATED)
 	{
-		if ((currentMode & ~LH_MOUSE_SYSTEM_CURSOR_MASK) == 0)
+		if ((currentMode & ~LH_MOUSE_IMAGE_TYPE_SYSTEM_MASK) == 0)
 		{
 			EnterCriticalSection(&LHScreen::CriticalSection);
 			if (DoubleBuffered)
@@ -491,7 +491,7 @@ int LHMouse::SetCursor(void* image, LH_MOUSE_IMAGE_TYPE image_type, bool32_t rea
 			LeaveCriticalSection(&LHScreen::CriticalSection);
 			PostMessageA(LHSys::GetScreen().MsWindowHandle, WM_APP + 7, 0, 0);
 		}
-		if ((ImageMode & ~LH_MOUSE_SYSTEM_CURSOR_MASK) != 0)
+		if ((ImageMode & ~LH_MOUSE_IMAGE_TYPE_SYSTEM_MASK) != 0)
 		{
 			Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_0x8);
 			LeaveCriticalSection(&LHScreen::CriticalSection);
@@ -552,7 +552,7 @@ static inline LH_RETURN ClipToScreen(LHRegion& region)
 void LHMouse::UpdateDrawRegions(LHSurface* surface)
 {
 	const LH_MOUSE_IMAGE_TYPE mode = ImageMode;
-	if ((mode & ~LH_MOUSE_SYSTEM_CURSOR_MASK) == 0)
+	if ((mode & ~LH_MOUSE_IMAGE_TYPE_SYSTEM_MASK) == 0)
 		return;
 	if (!Pinned)
 	{
@@ -598,7 +598,7 @@ void LHMouse::UpdateDrawRegions(LHSurface* surface)
 
 void LHMouse::Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE event_type)
 {
-	if ((ImageMode & ~LH_MOUSE_SYSTEM_CURSOR_MASK) == 0)
+	if ((ImageMode & ~LH_MOUSE_IMAGE_TYPE_SYSTEM_MASK) == 0)
 	{
 		if (DrawCallback)
 		{
@@ -613,7 +613,7 @@ void LHMouse::Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE event_type)
 
 	EnterCriticalSection(&LHScreen::CriticalSection);
 	LHSprite* sprite = NULL;
-	if (event_type == LH_MOUSE_EVENT_TYPE_0x2 && !AnimType)
+	if (event_type == LH_MOUSE_EVENT_TYPE_TIMER && !AnimType)
 	{
 		LeaveCriticalSection(&LHScreen::CriticalSection);
 		return;
@@ -624,7 +624,7 @@ void LHMouse::Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE event_type)
 		suppress = DrawCallback(CallbackArg1, event_type, CurrentFrame, CallbackArg2);
 	else
 		suppress = (event_type & LH_MOUSE_EVENT_TYPE_REDRAW_MASK) == 0 &&
-		           ((event_type & LH_MOUSE_EVENT_TYPE_0x2) == 0 || !AnimType);
+		           ((event_type & LH_MOUSE_EVENT_TYPE_TIMER) == 0 || !AnimType);
 
 	LHSurface* image;
 	switch (ImageMode)
@@ -646,10 +646,11 @@ void LHMouse::Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE event_type)
 	if (DoubleBuffered && LHSys::GetScreen().opened)
 	{
 		const LH_MOUSE_IMAGE_TYPE mode = ImageMode;
-		if ((mode & ~LH_MOUSE_SYSTEM_CURSOR_MASK) != 0 && !suppress)
+		if ((mode & ~LH_MOUSE_IMAGE_TYPE_SYSTEM_MASK) != 0 && !suppress)
 		{
 			if ((mode == LH_MOUSE_IMAGE_TYPE_SPRITE || mode == LH_MOUSE_IMAGE_TYPE_ANIMATED) &&
-			    ((SpriteFlags & LH_MOUSE_SPRITE_SCRATCH_MASK) != 0 || SpriteColor16))
+			    ((SpriteFlags & (LH_DRAW_STYLE_BLEND | LH_DRAW_STYLE_ADD | LH_DRAW_STYLE_SUBTRACT)) != 0 ||
+			     SpriteColor16))
 			{
 				GetScreenUnderCursorNoSetup(ScratchSurface, 0);
 				LHSurface* scratch = ScratchSurface;
@@ -678,7 +679,7 @@ void LHMouse::Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE event_type)
 			PrevSavedRegion = SavedRegion;
 			PrevDrawRegion = DrawRegion;
 			BufferToggle = BufferToggle == 0;
-			if (event_type == LH_MOUSE_EVENT_TYPE_0x2)
+			if (event_type == LH_MOUSE_EVENT_TYPE_TIMER)
 				SetAnimFrame();
 		}
 	}
@@ -794,7 +795,8 @@ void LHMouse::SetAnimateImages(LH_ANIMATE_IMAGE_TYPE image_type, void* images, u
 		for (uint16_t j = 0; j < FrameCount16; ++j)
 		{
 			FrameSurfaces[j]->Initialise();
-			if ((SpriteFlags & LH_MOUSE_SPRITE_SCRATCH_MASK) == 0 && !SpriteColor16)
+			if ((SpriteFlags & (LH_DRAW_STYLE_BLEND | LH_DRAW_STYLE_ADD | LH_DRAW_STYLE_SUBTRACT)) == 0 &&
+			    !SpriteColor16)
 			{
 				LHColor transparent;
 				transparent.b = 0;
@@ -830,7 +832,7 @@ void LHMouse::Animate(LH_ANIMATE_TYPE anim_type, uint16_t param, unsigned long f
 		FrameCount = 0;
 		CurrentFrame = 0;
 		ImageMode = savedMode;
-		if ((ImageMode & ~LH_MOUSE_SYSTEM_CURSOR_MASK) != 0)
+		if ((ImageMode & ~LH_MOUSE_IMAGE_TYPE_SYSTEM_MASK) != 0)
 		{
 			Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_0x200);
 		}
