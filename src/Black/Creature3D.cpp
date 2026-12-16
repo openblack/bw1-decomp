@@ -2004,7 +2004,7 @@ bool32_t LH3DCreature::ValidPosGivenRadiusToEncloseSquare(const LHPoint* pos, fl
 {
 	int x = (int)(pos->x * 0.1f);
 	int z = (int)(pos->z * 0.1f);
-	if (x < 0 || x >= 512 || z < 0 || z >= 512)
+	if (x < 0 || x >= LAND_MAP_SIZE || z < 0 || z >= LAND_MAP_SIZE)
 	{
 		return false;
 	}
@@ -2016,12 +2016,12 @@ bool32_t LH3DCreature::ValidPosGivenRadiusToEncloseSquare(const LHPoint* pos, fl
 	for (int j = -1; j < 2; j++)
 	{
 		int cellZ = z + j;
-		if (cellZ >= 0 && cellZ < 512)
+		if (cellZ >= 0 && cellZ < LAND_MAP_SIZE)
 		{
 			for (int i = -1; i < 2; i++)
 			{
 				int cellX = x + i;
-				if (cellX >= 0 && cellX < 512)
+				if (cellX >= 0 && cellX < LAND_MAP_SIZE)
 				{
 					type = LandAvoid[cellZ * LAND_MAP_SIZE + cellX].Type;
 					if (type != LAND_AVOID_TYPE_CLEAR && type != LAND_AVOID_TYPE_WATER)
@@ -2066,9 +2066,9 @@ void LH3DCreature::SpiralCheckForValidPoint(LHPoint* pos, LHPoint* result)
 	}
 }
 
-bool32_t LH3DCreature::AlwaysTrue(long param_1)
+bool32_t LH3DCreature::AlwaysTrue(long)
 {
-	return 1;
+	return true;
 }
 
 long LH3DCreature::GetStartState(LHPoint& param_1, LHPoint& param_2)
@@ -2148,33 +2148,33 @@ LHPoint* LH3DCreature::GetDestination()
 	return &destination;
 }
 
-bool32_t LH3DCreature::StartMovingToObject(Object* object, float param_2, float param_3, float param_4)
+int LH3DCreature::StartMovingToObject(Object* object, float arrive_distance, float end_clearance, float max_length)
 {
 	if (!IsMovingOrStanding())
 	{
-		return true;
+		return LH3D_CREATURE_MOVE_RESULT_DEFERRED;
 	}
 	LHPoint pos;
 	GLandscape::ConvertMapCoordToLandscapePoint(object->Pos, pos);
 	float range = GetNavRadius() + object->GetRoutePlanRadius(creature);
-	param_2 += range;
-	param_3 += range;
-	return StartMovingToPoint(pos, param_2, param_3, param_4);
+	arrive_distance += range;
+	end_clearance += range;
+	return StartMovingToPoint(pos, arrive_distance, end_clearance, max_length);
 }
 
-bool32_t LH3DCreature::StartMovingToPoint(const LHPoint& pos, float param_2, float param_3, float param_4)
+int LH3DCreature::StartMovingToPoint(const LHPoint& pos, float arrive_distance, float end_clearance, float max_length)
 {
 	if (!IsMovingOrStanding())
 	{
-		return 1;
+		return LH3D_CREATURE_MOVE_RESULT_DEFERRED;
 	}
 	if (!IsDestinationValid(&pos))
 	{
-		return 0;
+		return LH3D_CREATURE_MOVE_RESULT_INVALID_DESTINATION;
 	}
 	if (InHand)
 	{
-		return 1;
+		return LH3D_CREATURE_MOVE_RESULT_DEFERRED;
 	}
 	if (MoveState != LH3D_CREATURE_STATE_MOVING)
 	{
@@ -2201,30 +2201,30 @@ bool32_t LH3DCreature::StartMovingToPoint(const LHPoint& pos, float param_2, flo
 		Point2D offset = target - RpFollow->Dest;
 		if (offset.DotProduct(&offset) < 0.01f)
 		{
-			return 4;
+			return LH3D_CREATURE_MOVE_RESULT_MOVING;
 		}
 		field_0x519c = 0;
 	}
 	float distance = position.GetDistance2D(pos) - 0.05f;
-	param_3 = min(param_3, distance);
-	if (param_2 < param_3 + 0.001f)
+	end_clearance = min(end_clearance, distance);
+	if (arrive_distance < end_clearance + 0.001f)
 	{
-		param_2 = param_3 + 0.001f;
+		arrive_distance = end_clearance + 0.001f;
 	}
 	LHPoint dest = pos;
 	if (!GetAnim(C_MOVE_WALK, 0) || !GetAnim(C_MOVE_RUN, 0))
 	{
-		return 1;
+		return LH3D_CREATURE_MOVE_RESULT_DEFERRED;
 	}
 	Point2D destPoint(dest.x, dest.z);
-	RpFollow->SetDest(destPoint, param_3, param_2, GetNavRadius(), param_4);
+	RpFollow->SetDest(destPoint, end_clearance, arrive_distance, GetNavRadius(), max_length);
 	MoveState = LH3D_CREATURE_STATE_MOVING;
 	if (creature)
 	{
 		GLandscape::ConvertLandscapePointToMapCoord(dest, creature->DestPos);
 		creature->Moving = true;
 	}
-	return 4;
+	return LH3D_CREATURE_MOVE_RESULT_MOVING;
 }
 
 bool32_t LH3DCreature::StopMoving()
@@ -7529,7 +7529,9 @@ void LH3DCreature::UpdateMotion()
 						SpiralCheckForValidPoint(&position, &validPos);
 						SetPos(validPos);
 						ResetLook();
-						if (StartMovingToPoint(dest, lastParam2, lastParam3, lastParam4) != 4 && creature)
+						if (StartMovingToPoint(dest, lastParam2, lastParam3, lastParam4) !=
+						        LH3D_CREATURE_MOVE_RESULT_MOVING &&
+						    creature)
 						{
 							creature->CantFindRoute();
 						}
@@ -7639,7 +7641,8 @@ void LH3DCreature::ProcessMoveStraight()
 				SpiralCheckForValidPoint(&position, &validPos);
 				SetPos(validPos);
 				ResetLook();
-				if (StartMovingToPoint(dest, lastParam2, lastParam3, lastParam4) != 4 && creature)
+				if (StartMovingToPoint(dest, lastParam2, lastParam3, lastParam4) != LH3D_CREATURE_MOVE_RESULT_MOVING &&
+				    creature)
 				{
 					creature->CantFindRoute();
 				}

@@ -28,8 +28,8 @@ bool32_t HasIslandNeighbour(int z, int x, int island);
 
 struct FloodPoint
 {
-	uint16_t x;
-	uint16_t z;
+	uint16_t X;
+	uint16_t Z;
 };
 
 static int DirectionX[FLOOD_DIRECTIONS] = {0, -1, -1, -1};
@@ -217,16 +217,16 @@ void FloodAnalyse(int x, int z)
 
 	start.Type = LAND_AVOID_TYPE_FLOODING;
 	FloodPoint* pending = NEW(251) FloodPoint[LAND_MAP_SIZE * LAND_MAP_SIZE];
-	pending[0].x = x;
-	pending[0].z = z;
+	pending[0].X = x;
+	pending[0].Z = z;
 	int pendingCount = 1;
 	while (pendingCount != 0)
 	{
-		LandAvoidCell* currentCell = &LandAvoid[pending[0].z * LAND_MAP_SIZE + pending[0].x];
+		LandAvoidCell* currentCell = &LandAvoid[pending[0].Z * LAND_MAP_SIZE + pending[0].X];
 		for (int i = 0; i < FLOOD_DIRECTIONS; i++)
 		{
-			int neighbourX = offsetX[i] + pending[0].x;
-			int neighbourZ = offsetZ[i] + pending[0].z;
+			int neighbourX = offsetX[i] + pending[0].X;
+			int neighbourZ = offsetZ[i] + pending[0].Z;
 			if (neighbourX < 0 || neighbourX >= LAND_MAP_SIZE || neighbourZ < 0 || neighbourZ >= LAND_MAP_SIZE)
 			{
 				continue;
@@ -240,8 +240,8 @@ void FloodAnalyse(int x, int z)
 				break;
 			case LAND_AVOID_TYPE_UNREACHED: {
 				FloodPoint* nextPoint = &pending[pendingCount++];
-				nextPoint->x = neighbourX;
-				nextPoint->z = neighbourZ;
+				nextPoint->X = neighbourX;
+				nextPoint->Z = neighbourZ;
 				neighbour->Type = LAND_AVOID_TYPE_FLOODING;
 				break;
 			}

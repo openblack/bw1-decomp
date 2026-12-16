@@ -923,6 +923,10 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@GSingleMapFixedInfo@@2PAV1@A'
     addend: 0x420
+  - source: 0x0055FA05
+    type: x86_abs32
+    target: '?LandAvoid@@3PAULandAvoidCell@@A'
+    addend: -0x200
 # Game code calls wcsicmp by its old name (OLDNAMES maps it onto _wcsicmp): libcmt's wcsicmp comes in its second pass,
 # after AMaths.
   - source: 0x00553696
