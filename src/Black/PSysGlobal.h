@@ -89,6 +89,8 @@ public:
 	static void StartAVISequence(SCRIPT_AVI_SEQUENCE sequence);
 	// BW1W120 0068f4f0 BW1M119 01418af0
 	static void StopAVISequence(SCRIPT_AVI_SEQUENCE sequence);
+	// BW1W120 00693a80 BW1M119 014199f0
+	static void AddLightningStrike(const LHPoint& pos, float radius);
 	// BW1W120 0068f510 BW1M119 01418a60
 	static void FakeGestureOnLandscape(GESTURE_TYPE gesture, const LHPoint& pos, float scale, GInterfaceStatus* status);
 	// BW1W120 0068f8c0 BW1M119 014184d0
