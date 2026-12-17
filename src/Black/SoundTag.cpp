@@ -24,6 +24,15 @@ LH_AudioBank* SoundTag::GetBank() const
 	return GGlobal::Global.audio->GetBank((AUDIO_SFX_BANK_TYPE)BankIndex);
 }
 
+void SoundTag::SetActive(bool32_t active)
+{
+	if (Active == true && !active)
+	{
+		GGlobal::Global.audio->StopPlayingSoundEffect(Sample, (unsigned long)this, (AUDIO_SFX_BANK_TYPE)BankIndex);
+	}
+	Active = active;
+}
+
 void SoundTag::Remove(GameThingWithPos* thing, unsigned long sample, AUDIO_SFX_BANK_TYPE bank_type)
 {
 	FOREACH_LH_LIST_HEAD_SAFE(SoundTag, tag, GGame::g_game->GameLists.SoundTags)

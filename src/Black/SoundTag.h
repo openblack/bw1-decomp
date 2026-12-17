@@ -32,7 +32,7 @@ public:
 	bool32_t             IsAtmospheric;
 	uint32_t             field_0x38[0x2];
 	int                  field_0x40[0x3];
-	uint32_t             field_0x4c;
+	bool32_t             Active;
 	uint16_t             field_0x50;
 
 	// Override methods
@@ -91,6 +91,8 @@ public:
 	void CheckDelay();
 	// BW1W120 0071e610 BW1M119 01001e60
 	LH_AudioBank* GetBank() const;
+	// BW1W120 0071e640 BW1M119 0151c060
+	void SetActive(bool32_t active);
 	// BW1W120 0071e680 BW1M119 01031190
 	void Process();
 	// BW1W120 0071ed60 BW1M119 inlined
