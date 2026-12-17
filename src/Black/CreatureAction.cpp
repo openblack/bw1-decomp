@@ -9,6 +9,8 @@
 
 #include <limits.h> /* For ULONG_MAX */
 
+#include <LH3DDivers.h> /* For class FishRush */
+
 #include <Lionhead/LH3DLib/development/LH3DAtmos.h>  /* For LH3DAtmos::GetMoonPos */
 #include <Lionhead/LH3DLib/development/LH3DObject.h> /* For struct LH3DObject */
 #include <chlasm/Enum.h>                             /* For NUM_CREATURE_DESIRES */
@@ -3049,7 +3051,7 @@ int CreatureAgenda::ConstructSubActionsForFishAndEat(unsigned long param_1)
 		FishFarm* farm = FishFarm::FindClosestFishFarm(creature->Pos, 600.0f);
 		if (farm != NULL)
 		{
-			LHPoint pos = farm->field_0x88 != NULL ? farm->field_0x88->field_0x48 : farm->Pos.GetLHPoint();
+			LHPoint pos = farm->Rush != NULL ? farm->Rush->Center : farm->Pos.GetLHPoint();
 			if (!creature->GetCreature3D()->IsDestinationValid(&pos))
 			{
 				LHPoint validPos;
@@ -3086,7 +3088,7 @@ int CreatureAgenda::ConstructSubActionsForGiveFishToStoragePit(unsigned long par
 		FishFarm* farm = FishFarm::FindClosestFishFarm(creature->Pos, 600.0f);
 		if (farm != NULL)
 		{
-			LHPoint pos = farm->field_0x88 != NULL ? farm->field_0x88->field_0x48 : farm->Pos.GetLHPoint();
+			LHPoint pos = farm->Rush != NULL ? farm->Rush->Center : farm->Pos.GetLHPoint();
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
 			                             NEW(2582) SubArgumentPointAndFloat(pos, max(creature->GetHeight(), 15.0f)),
 			                             &Creature::LookWhileGoingTowardsPoint, NULL);
@@ -5262,7 +5264,7 @@ int CreatureAgenda::ConstructSubActionsForPutFishByWorshipSite(unsigned long par
 		FishFarm* farm = FishFarm::FindClosestFishFarm(creature->Pos, 600.0f);
 		if (farm != NULL)
 		{
-			LHPoint pos = farm->field_0x88 != NULL ? farm->field_0x88->field_0x48 : farm->Pos.GetLHPoint();
+			LHPoint pos = farm->Rush != NULL ? farm->Rush->Center : farm->Pos.GetLHPoint();
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
 			                             NEW(4267) SubArgumentPointAndFloat(pos, max(creature->GetHeight(), 15.0f)),
 			                             &Creature::LookWhileGoingTowardsPoint, NULL);
@@ -5545,7 +5547,7 @@ int CreatureAgenda::ConstructSubActionsForTakeFishHome(unsigned long param_1)
 		FishFarm* farm = FishFarm::FindClosestFishFarm(creature->Pos, 600.0f);
 		if (farm != NULL)
 		{
-			LHPoint pos = farm->field_0x88 != NULL ? farm->field_0x88->field_0x48 : farm->Pos.GetLHPoint();
+			LHPoint pos = farm->Rush != NULL ? farm->Rush->Center : farm->Pos.GetLHPoint();
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
 			                             NEW(4489) SubArgumentPointAndFloat(pos, max(creature->GetHeight(), 15.0f)),
 			                             &Creature::LookWhileGoingTowardsPoint, NULL);

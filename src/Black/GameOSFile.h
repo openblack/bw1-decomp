@@ -63,6 +63,8 @@ class TSphere;
 struct MapCoords;
 struct PSysProcessInfo;
 
+#define TEMPORARY_FILE_EXTENSION ".tmp"
+
 enum
 {
 	GAME_OS_FILE_MAX_LOAD_ATTEMPTS = 2,

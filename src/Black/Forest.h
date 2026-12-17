@@ -25,7 +25,16 @@ class GameThingWithPos;
 class Living;
 class Object;
 struct MapCoords;
-class SortTreesOnDistanceFromForest;
+
+class SortTreesOnDistanceFromForest : public Tree
+{
+public:
+	// BW1W120 0053a890 BW1M119 010fa3b0
+	float DistanceToForest();
+
+	// BW1W120 inlined BW1M119 010f9ef0
+	bool operator<(SortTreesOnDistanceFromForest& other) { return DistanceToForest() < other.DistanceToForest(); }
+};
 
 class Forest : public Container
 {
@@ -35,7 +44,16 @@ public:
 	// BW1W120 00539d70 BW1M119 01027fe0
 	static void ProcessForests();
 
-	uint8_t                                            field_0x30[0x8];
+	// Static data
+
+	// BW1W120 00bea238
+	static uint32_t NextId;
+	// BW1W120 00cd04c8
+	static uint32_t LastTreeCreatedTurn;
+
+	GFootpathLink*                                     FootpathLink;
+	uint16_t                                           EmptyCountdown;
+	uint16_t                                           TurnsSinceTreeCreated;
 	BigForest*                                         BigForestObject;
 	bool32_t                                           IsScenic;
 	uint32_t                                           id;
@@ -45,16 +63,14 @@ public:
 
 	// Override methods
 
-	// BW1W120 00539b20 BW1M119 010f8680
-	virtual ~Forest();
 	// BW1W120 00539c60 BW1M119 010fb5d0
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 00539ae0 BW1M119 010f8aa0
 	virtual bool32_t IsFootpathLink();
 	// BW1W120 00539af0 BW1M119 010f8ae0
 	virtual GFootpathLink* GetFootpathLink();
 	// BW1W120 0053acf0 BW1M119 010f9bf0
-	virtual uint32_t GetNearestPathTo(const MapCoords& param_1, float param_2, int param_3);
+	virtual uint32_t GetNearestPathTo(const MapCoords& coords, float max_distance, bool32_t backwards);
 	// BW1W120 0053ad60 BW1M119 010f99b0
 	virtual void UseFootpathIfNecessary(Living* living, const MapCoords& coords, unsigned char state);
 	// BW1W120 0053ac50 BW1M119 010f9cf0
@@ -89,7 +105,9 @@ public:
 	// BW1W120 inlined BW1M119 inlined
 	Forest() {}
 	// BW1W120 00539bd0 BW1M119 010fb8f0
-	Forest(const MapCoords& coords, uint32_t param_2);
+	Forest(const MapCoords& coords, uint32_t forest_id = 0);
+	// BW1W120 005399e0 BW1M119 010fba30
+	Forest(const MapCoords& coords, GameThing* creator);
 
 	// Non-virtual methods
 
@@ -99,10 +117,22 @@ public:
 	void RemoveTree(Tree* tree);
 	// BW1W120 0053a310 BW1M119 010fab00
 	void AddTree(Tree* tree);
-	// BW1W120 null BW1M119 010fa5f0
+	// BW1W120 0053a740 BW1M119 010fa5f0
 	float GetHeightHighestTree();
+	// BW1W120 00539fd0 BW1M119 010fb290
+	Tree* CreateNewTreeIfPossible();
 	// BW1W120 0053a010 BW1M119 010fb080
 	Tree* TryToCreateTreeAt(Tree* tree);
+	// BW1W120 0053a520 BW1M119 010fa900
+	float GrowTrees(long max_trees, float amount);
+	// BW1W120 0053a490 BW1M119 010faa00
+	float DecayTrees(long max_trees, float amount);
+	// BW1W120 0053a650 BW1M119 null
+	void StartTreeGrowing(Tree* tree);
+	// BW1W120 0053a8d0 BW1M119 null
+	void MoveTo(const MapCoords& coords);
+	// BW1W120 inlined BW1M119 010f88d0
+	uint32_t GetCount() { return Trees0.GetSize() + Trees1.GetSize(); }
 	// BW1W120 0053abf0 BW1M119 010f9e00
 	Tree* GetForestCentreTree();
 	// BW1W120 0053ad00 BW1M119 010f9aa0

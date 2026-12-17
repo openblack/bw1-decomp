@@ -232,7 +232,7 @@ struct LH3DMesh
 
 	// BW1W120 inlined BW1M119 010d8d40 (LHCombined Release)
 	void AddReference() { size++; }
-	// BW1W120 inlined BW1M119 0102dc80
+	// BW1W120 00533bb0 BW1M119 0102dc80
 	LH3DBoundingBox& GetBoundingBox() { return BoundingBox; }
 	// BW1W120 inlined BW1M119 0112d9b0 (LHCombined Release)
 	LH3DSubMesh** GetListPtrSubmesh() { return submeshes; }
