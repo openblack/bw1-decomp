@@ -16,6 +16,7 @@
 #include "GJBaseUtils.h"          /* For class GJArray */
 #include "GJUtils.h"              /* For boundf */
 #include "Game.h"                 /* For GGame */
+#include "Game3DObject.h"         /* For class Game3DObject */
 #include "Global.h"               /* For GGlobal */
 #include "HalfLifeConstants.h"    /* For OneOverLogHalf */
 #include "Influence.h"            /* For Influence::CalculatePlayerInfluence */
@@ -77,6 +78,7 @@ static float OneOverCharingLifeThreshold = 1.0f / CharingLifeThreshold;
 
 static EffectValues BurnValues(EFFECT_TYPE_BURN, 100.0f, NULL, 1.0f, NULL);
 
+static uint8_t CurrentProcessSlot;
 static uint8_t NextProcessSlot;
 
 FireEffect::FireEffect()
@@ -943,4 +945,144 @@ void FireEffect::Draw()
 bool32_t FireEffect::IsOnFire()
 {
 	return Temperature >= GetObjectCombustionTemperature();
+}
+
+void FireEffect::SetOnFire(Object* object, float temperature)
+{
+	FireEffect* fire = object->GetFireEffect();
+	if (fire == NULL)
+	{
+		fire = Create(object, object->GetPlayer(), NULL);
+		if (fire == NULL)
+		{
+			return;
+		}
+	}
+	fire->Temperature = fire->GetObjectCombustionTemperature() + fire->GetObjectCombustionCeiling() * temperature;
+}
+
+Object* FireEffect::GetObjectA()
+{
+	return BurningObject;
+}
+
+float FireEffect::GetObjectsTotalHeat()
+{
+	return (GetObjectTemperature() - GetObjectMapTemperature()) * GetObjectHeatCapacity();
+}
+
+void FireEffect::ProcessList()
+{
+	CurrentProcessSlot = 0;
+	for (int i = 0; i < BurnSounds.Sounds.GetSize(); i++)
+	{
+		BurnSFX& sound = BurnSounds.Sounds[i];
+		if (sound.Owner != NULL)
+		{
+			sound.MaxDist =
+				GUtils::GetDistanceInMetres(sound.Owner->GetObjectA()->Pos, GGame::g_game->GetCamera()->Pos);
+		}
+	}
+	BurnSounds.FindMaxDist();
+	FOREACH_LH_LIST_HEAD_SAFE(FireEffect, fire, GGame::g_game->GameLists.FireEffects)
+	{
+		if (!(fire->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE) && fire->ProcessSlot == CurrentProcessSlot)
+		{
+			fire->Process();
+		}
+	}
+	for (int j = 0; j < BurnSounds.Sounds.GetSize(); j++)
+	{
+		if (BurnSounds.Sounds[j].Owner != NULL)
+		{
+			BurnSounds.Sounds[j].Owner->PlayBurnSound();
+		}
+	}
+}
+
+void FireEffect::DebugDraw() {}
+
+void FireEffect::CheckToSeeIfObjectIsNearOnFireObject(Object* object)
+{
+	if (!object->IsEffectReceiver(&BurnValues))
+	{
+		return;
+	}
+	MapCoords pos;
+	object->GetDefaultFireCentrePos(&pos);
+	if (!pos.InBounds())
+	{
+		return;
+	}
+	for (Object* other = pos.FindType(OBJECT_TYPE_ANY, NULL); other != NULL;
+	     other = pos.FindType(OBJECT_TYPE_ANY, other))
+	{
+		if (other != object && other->GetFireEffect() != NULL)
+		{
+			other->GetFireEffect()->ApplyHeatToCloseObject(object);
+		}
+	}
+}
+
+void FireEffect::MoveFromObjectToObject(Object* from, Object* to)
+{
+	if (from == NULL || to == NULL)
+	{
+		return;
+	}
+	FireEffect* fire = from->GetFireEffect();
+	if (fire == NULL)
+	{
+		return;
+	}
+	to->fire_effect = fire;
+	from->fire_effect = NULL;
+	if (fire->FireReaction != NULL)
+	{
+		fire->FireReaction->SetInitiatingObject(to);
+	}
+	fire->BurningObject = to;
+}
+
+bool32_t FireEffect::IsHeadOfGroup()
+{
+	return GetFirstCaused() == this;
+}
+
+void FireEffect::ResolveLoad()
+{
+	CreateSprites();
+#ifdef VERSION_BW1WCI
+	SetDiseapearFlag();
+#endif
+}
+
+bool Object::GetPSysFireFlameMatrix(LHMatrix* matrix)
+{
+	if (!Game3dObject)
+	{
+		return false;
+	}
+	*matrix = Game3dObject->matrix;
+	return true;
+}
+
+void FireEffect::SetNextCaused(FireEffect* fire)
+{
+	NextCaused = fire;
+}
+
+void FireEffect::SetFirstCaused(FireEffect* fire)
+{
+	FirstCaused = fire;
+}
+
+FireEffect* FireEffect::GetNextCaused()
+{
+	return NextCaused;
+}
+
+FireEffect* FireEffect::GetFirstCaused()
+{
+	return FirstCaused;
 }
