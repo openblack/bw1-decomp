@@ -64,6 +64,12 @@ block_relocations:
   - source: 0x00522CCD
 # DialogBoxKeyBinding::ListBoxDraw's 0xffffff colour mask reads as an address inside NewCols.
   - source: 0x005257FF
+# FallingSpell::Draw's 0xff0000 colour channel masks read as addresses inside NewCols.
+  - source: 0x0053B344
+  - source: 0x0053B35E
+# FallingSpell::Update's 0xffffff Temple::FadeColour reads as an address inside NewCols.
+  - source: 0x0053BAD8
+  - source: 0x0053BB89
 # SetupOnlineLandscapes::ControlCallback's map-list colour 0xff0000 reads as an address inside NewCols.
   - source: 0x0055DAA7
 # GGame::Loop's DrawBg colour 0xffffff reads as an address inside NewCols.

@@ -809,7 +809,7 @@ void MPFEChannelSelector::RefreshChannelList()
 		ChannelList->ScrollPosition = scrollPosition;
 	}
 	list = ChannelList;
-	list->ScrollPosition = list->ScrollPosition > 0 ? min(list->ScrollPosition, list->MaxScrollPosition) : 0;
+	list->ScrollPosition = CLAMPED(list->ScrollPosition, 0, list->MaxScrollPosition);
 	if (Instance.ChannelList->SelectedIndex == -1)
 	{
 		Instance.PlayerList->DeleteAll();

@@ -111,6 +111,12 @@ block_relocations:
   - source: 0x0051F860
 # Workshop::DrawScaffold's 0xffffff is an immediate, not an address in 1.30's larger image.
   - source: 0x0051FCBD
+# FallingSpell::Draw's 0xff0000 colour channel masks and FallingSpell::Update's 0xffffff Temple::FadeColour
+# read as addresses inside NewCols.
+  - source: 0x00529AF4
+  - source: 0x00529B0E
+  - source: 0x0052A2A8
+  - source: 0x0052A359
 # TattooEditor::ControlCallback's 0xff0000 is an immediate, not an address in 1.30's larger image.
   - source: 0x00546B41
   - source: 0x00546B66

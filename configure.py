@@ -1174,7 +1174,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/ExclusionEditor.cpp"),
             GameCodeObject(NonMatching, "Black/ExtraFeatures.cpp"),
             GameCodeObject(Matching, "Black/ExtraFeaturesData.cpp"),
-            GameCodeObject(NonMatching, "Black/fallingspell.cpp"),
+            GameCodeObject(Matching, "Black/fallingspell.cpp"),
             GameCodeObject(Matching, "Black/Feature.cpp"),
             GameCodeObject(NonMatching, "Black/Field.cpp"),
             GameCodeObject(NonMatching, "Black/FireFly.cpp"),

@@ -208,7 +208,7 @@ VillagerName* VillagerName::Add(float scale, LHPoint point, wchar_t* text, LH3DC
 
 void VillagerName::Draw()
 {
-	Scale = Scale > 0.0f ? min(Scale, 1.0f) : 0.0f;
+	Scale = CLAMPED(Scale, 0.0f, 1.0f);
 	int   alpha = (int)(Scale * VILLAGER_NAME_BUBBLE_ALPHA);
 	float z = AdjustBubbleZForPitch(Depth);
 	GatheringText::DrawBubble(Left, Top, Right, Bottom, z, (Bottom - Top) * VILLAGER_NAME_CORNER_FRACTION, 0.0f, false,

@@ -312,17 +312,7 @@ void FireEffect::Process()
 				{
 					long type = GAME_RAND(632, 3) != 0 ? 0 : 6;
 					long cuts = GAME_RAND(633, 8);
-					if (cuts > 0)
-					{
-						if (cuts >= CREATURE_MAX_CUTS)
-						{
-							cuts = CREATURE_MAX_CUTS;
-						}
-					}
-					else
-					{
-						cuts = 0;
-					}
+					cuts = CLAMPED(cuts, 0, CREATURE_MAX_CUTS);
 					creature3d->BeCut(pos, direction, type, cuts);
 				}
 			}

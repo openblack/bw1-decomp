@@ -55,6 +55,8 @@ struct HandGlows
 	static HandGlows* Create();
 	// BW1W120 0068e260 BW1M119 01415e00
 	void Release();
+	// BW1W120 0068e300 BW1M119 01415cd0
+	void Start(HAND_GLOW_TYPE type);
 	// BW1W120 0068e340 BW1M119 01415af0
 	void SetScalePowerTime(HAND_GLOW_TYPE type, float scale, float power, float time);
 	// BW1W120 0068e3a0 BW1M119 01415a60

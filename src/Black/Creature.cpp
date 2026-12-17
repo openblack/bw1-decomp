@@ -2418,17 +2418,7 @@ void Creature::BeCutAndScarredByEffect(EffectValues& values)
 			if (direction.GetNorm() > CREATURE_CUT_MIN_DISTANCE_SQUARED)
 			{
 				long cuts = GAME_RAND(2835, 5) - 2 - (long)(damage * CREATURE_MAX_CUTS - CREATURE_MAX_CUTS);
-				if (cuts > 0)
-				{
-					if (cuts >= CREATURE_MAX_CUTS)
-					{
-						cuts = CREATURE_MAX_CUTS;
-					}
-				}
-				else
-				{
-					cuts = 0;
-				}
+				cuts = CLAMPED(cuts, 0, CREATURE_MAX_CUTS);
 				creature3d->BeCut(pos, direction, type, cuts);
 			}
 		}
@@ -2445,17 +2435,7 @@ void Creature::BeCutAndScarredByEffect(EffectValues& values)
 				if (direction.GetNorm() > CREATURE_CUT_MIN_DISTANCE_SQUARED)
 				{
 					long cuts = GAME_RAND(2861, 5) - 2 - (long)(damage * CREATURE_MAX_CUTS - CREATURE_MAX_CUTS);
-					if (cuts > 0)
-					{
-						if (cuts >= CREATURE_MAX_CUTS)
-						{
-							cuts = CREATURE_MAX_CUTS;
-						}
-					}
-					else
-					{
-						cuts = 0;
-					}
+					cuts = CLAMPED(cuts, 0, CREATURE_MAX_CUTS);
 					creature3d->BeCut(pos, direction, type, cuts);
 				}
 			}

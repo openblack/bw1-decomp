@@ -65,8 +65,6 @@ struct TextRangeArray;
 #define SETUP_MP3_ICON_FIRST_ROW    1
 #define SETUP_MP3_ICON_PRESS_OFFSET 1
 
-#define SETUP_CLAMP(value, low, high) ((value) > (low) ? min((value), (high)) : (low))
-
 #define SETUP_GRAPH_GRID_MIN_STEP       0.25f
 #define SETUP_GRAPH_GRID_MIN_SPACING    4
 #define SETUP_GRAPH_GRID_MAJOR_INTERVAL 4
@@ -630,7 +628,7 @@ struct SetupSlider : public SetupControl
 	// BW1W120 inlined BW1M119 inlined
 	void SetValue(float new_value, float min_value, float max_value)
 	{
-		new_value = new_value > min_value ? min(new_value, max_value) : min_value;
+		new_value = CLAMPED(new_value, min_value, max_value);
 		if (max_value > min_value)
 			value = (new_value - min_value) / (max_value - min_value);
 		else
@@ -961,8 +959,8 @@ inline void SetupEdit::FixSelect()
 inline void SetupEdit::DeleteRange(int start, int end)
 {
 	int len = wcslen(label);
-	start = start > 0 ? min(start, len) : 0;
-	end = end > 0 ? min(end, len) : 0;
+	start = CLAMPED(start, 0, len);
+	end = CLAMPED(end, 0, len);
 	memmove(&label[start], &label[end], (len - end) * sizeof(char16_t));
 	label[len - (end - start)] = 0;
 }
@@ -974,7 +972,7 @@ inline void SetupEdit::InsertChar(int position, char16_t character)
 	int len = wcslen(label);
 	if (len < MaxLength)
 	{
-		position = position > 0 ? min(position, len) : 0;
+		position = CLAMPED(position, 0, len);
 		memmove(&label[position + 1], &label[position], (len - position) * sizeof(char16_t));
 		label[position] = character;
 		label[len + 1] = 0;

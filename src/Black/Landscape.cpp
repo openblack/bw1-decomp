@@ -262,8 +262,8 @@ void DrawHandGlowOnWater(LHPoint pos, unsigned long colour)
 	long minZ = (long)(pos.z - HAND_GLOW_SIZE - HAND_GLOW_MARGIN) / (long)LAND_CELL_SIZE;
 	long maxX = (long)(HAND_GLOW_MARGIN + (pos.x + HAND_GLOW_SIZE)) / (long)LAND_CELL_SIZE;
 	long maxZ = (long)(pos.z + HAND_GLOW_SIZE + HAND_GLOW_MARGIN) / (long)LAND_CELL_SIZE;
-	minX = minX > 0 ? min(minX, LAND_MAP_MAX) : 0;
-	minZ = minZ > 0 ? min(minZ, LAND_MAP_MAX) : 0;
+	minX = CLAMPED(minX, 0, LAND_MAP_MAX);
+	minZ = CLAMPED(minZ, 0, LAND_MAP_MAX);
 	bool       overWater = false;
 	long       lastBlockX = -1;
 	long       lastBlockZ = -1;

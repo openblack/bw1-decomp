@@ -229,6 +229,8 @@ class LH3DCreature : public Morphable
 public:
 	// BW1W120 009d06ec
 	static float FightSpeed;
+	// BW1W120 00c64204 BW1M119 null
+	static LH3DCreature* SparklingCreature;
 
 	Creature* creature;
 	float     CurrentSpeed;

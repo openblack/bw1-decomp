@@ -905,7 +905,7 @@ void KMIcon::Draw(float time_inc)
 	Alpha = EndAlpha;
 	if (FadeTime > 0.0f)
 		Alpha = StartAlpha + (EndAlpha - StartAlpha) * (Time / FadeTime);
-	float alpha = Alpha > 0.0f ? min(Alpha, 1.0f) : 0.0f;
+	float alpha = CLAMPED(Alpha, 0.0f, 1.0f);
 	Colour2.a = Colour1.a = (int)(alpha * LH3D_COLOR_CHANNEL_MAX);
 	if (SetupBox::GetCurrentActiveBox() == NULL ||
 	    SetupBox::GetCurrentActiveBox()->BackgroundStyle == SETUP_BACKGROUND_NONE)

@@ -1010,13 +1010,7 @@ void PlayLogoScreens()
 			LH3DRender::StartFrame();
 			fade.Update(LH3DTech::g_delta_time * 0.001f);
 			int alpha = (int)(fade.GetCurrentValue() * LH3D_COLOR_CHANNEL_MAX);
-			if (alpha > 0)
-			{
-				if (alpha >= LH3D_COLOR_CHANNEL_MAX)
-					alpha = LH3D_COLOR_CHANNEL_MAX;
-			}
-			else
-				alpha = 0;
+			alpha = CLAMPED(alpha, 0, LH3D_COLOR_CHANNEL_MAX);
 			if (SkipLogoPressed())
 			{
 				if (state < LOGO_FADE_OUT)

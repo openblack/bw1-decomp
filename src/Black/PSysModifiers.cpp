@@ -1172,7 +1172,7 @@ bool LightningForkFlicker::ModifyAtomCollection(AtomCollection* collection) cons
 	if (collection->Manager->GetAge() > data->NextFlickerTime)
 	{
 		long index = PSysManager::PSysRand(LIGHTNING_FORK_FLICKER_NUM_ALPHAS);
-		index = index > 0 ? min(index, LIGHTNING_FORK_FLICKER_NUM_ALPHAS - 1) : 0;
+		index = CLAMPED(index, 0, LIGHTNING_FORK_FLICKER_NUM_ALPHAS - 1);
 		uint8_t alpha = LightningForkFlickerAlphas[index];
 		data->NextFlickerTime = collection->Manager->GetAge() + PSysManager::PSysFloatRand(1.0f) / FlickerFreq;
 		for (GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms); !it.IsFinished(); it++)
