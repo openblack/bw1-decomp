@@ -66,28 +66,28 @@ public:
 	virtual void ToBeDeleted(int delete_now);
 	// BW1W120 0050c250 BW1M119 012ac440
 	virtual int Get3DSoundPos(LHPoint* param_1);
+	// BW1W120 0050b710 BW1M119 012ab1d0
+	virtual bool32_t IsScriptContainer() const { return true; }
 	// BW1W120 0050b720 BW1M119 012ab210
-	virtual GFootpathLink* GetFootpathLink();
+	virtual GFootpathLink* GetFootpathLink() { return FootpathLink; }
+	// BW1W120 0050b730 BW1M119 012ab250
+	virtual bool32_t IsDance() const { return true; }
+	// BW1W120 0050b740 BW1M119 012ab280
+	virtual const char* GetText() { return "Dance"; }
+	// BW1W120 0050b750 BW1M119 012ab2b0
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_DANCE; }
+	// BW1W120 0050b760 BW1M119 012ab2e0
+	virtual char* GetDebugText() { return "Dance:"; }
 	// BW1W120 0050ca60 BW1M119 012ab4c0
 	virtual bool32_t AddFootpath(GFootpath* footpath);
 	// BW1W120 0050cb10 BW1M119 012ab420
 	virtual bool32_t RemoveFootpath(GFootpath* footpath);
-	// BW1W120 0050b760 BW1M119 012ab2e0
-	virtual char* GetDebugText();
 	// BW1W120 0050c760 BW1M119 012ab680
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 0050c480 BW1M119 012aba40
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 0050b750 BW1M119 012ab2b0
-	virtual uint32_t GetSaveType();
 	// BW1W120 0050cb40 BW1M119 inlined
 	virtual MapCoords GetArrivePos();
-	// BW1W120 0050b730 BW1M119 012ab250
-	virtual bool32_t IsDance() const;
-	// BW1W120 0050b710 BW1M119 012ab1d0
-	virtual bool32_t IsScriptContainer() const;
-	// BW1W120 0050b740 BW1M119 012ab280
-	virtual const char* GetText();
 	// BW1W120 0050c3c0 BW1M119 012ac1e0
 	virtual SCRIPT_OBJECT_TYPE GetScriptObjectType();
 	// BW1W120 0050bb30 BW1M119 012acd30
@@ -135,8 +135,22 @@ public:
 	// BW1W120 0050c3d0 BW1M119 012ac0d0
 	Living* FindLiving(int(__cdecl* callback)(GameThingWithPos*, SCRIPT_OBJECT_TYPE, uint32_t), SCRIPT_OBJECT_TYPE type,
 	                   uint32_t subtype);
+#ifndef VERSION_BW1W100
 	// BW1W120 0050c150 BW1M119 null
 	void ValidateDancers(WorshipSite* site);
+	// BW1W120 0050bd90 BW1M119 null
+	bool32_t AreMostDancersMoving();
+	// BW1W120 0050be20 BW1M119 null
+	float CalculateAverageFoodDesireByDancers();
+	// BW1W120 0050bfb0 BW1M119 null
+	void CallFunctionOnDancersWithLife(void (Living::*function)(), float life);
+	// BW1W120 0050c030 BW1M119 null
+	void CallFunctionOnDancers(void (Living::*function)());
+	// BW1W120 0050c1a0 BW1M119 null
+	bool32_t GetRandomVillagerDancer(Living** dancer);
+	// BW1W120 0050c220 BW1M119 null
+	static void LoadDanceForAllDances(const char* file_name);
+#endif
 };
 
 #endif /* BW1_DECOMP_DANCE_INCLUDED_H */

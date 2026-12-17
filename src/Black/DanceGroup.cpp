@@ -5,9 +5,7 @@
 #include "DanceGroup.h"
 #include "GroupBehaviour.h"
 
-int DanceGroup::NextUntitledNumber = 1;
-
-#include "ColourConstants.h" /* For White */
+#include "ColourConstants.h"         /* For White */
 
 #include <math.h>  /* For atan, sqrt */
 #include <stdio.h> /* For sprintf */
@@ -15,10 +13,6 @@ int DanceGroup::NextUntitledNumber = 1;
 #include <Lionhead/LH3DLib/development/LH3DMath.h> /* For LHSinTable, PI_F, HALF_PI_F, TWO_PI */
 
 #include "GameOSFile.h"      /* For class GameOSFile */
-#include "Living.h"          /* For class Living */
-#include "MapCoordsMeters.h" /* For MapCoords::MetersX */
-#include "Utils.h"           /* For class GUtils */
-#include "VillagerInfo.h"    /* For class GVillagerInfo */
 
 DanceEditState::DanceEditState() {}
 
@@ -30,15 +24,15 @@ void DanceEditState::UpdateEveryRender() {}
 
 void DanceEditState::UpdateEveryGameTurn() {}
 
-uint32_t DanceGroup::GetSaveType()
-{
-	return GAME_THING_TYPE_DANCE_GROUP;
-}
+#include "DanceGroupTimeConstants.h"
+#include "StandardColourConstants.h" /* For StandardWhiteColor */
+#include "WhiteColour.h"             /* For white */
+#include "Living.h"          /* For class Living */
+#include "MapCoordsMeters.h" /* For MapCoords::MetersX */
+#include "Utils.h"           /* For class GUtils */
+#include "VillagerInfo.h"    /* For class GVillagerInfo */
 
-char* DanceGroup::GetDebugText()
-{
-	return "DanceGroup:";
-}
+int DanceGroup::NextUntitledNumber = 1;
 
 DanceGroup::DanceGroup()
 {
@@ -48,6 +42,16 @@ DanceGroup::DanceGroup()
 	Initialise();
 	NumLights = 0;
 	sprintf(Name, "Untitled %d", NextUntitledNumber++);
+}
+
+uint32_t DanceGroup::GetSaveType()
+{
+	return GAME_THING_TYPE_DANCE_GROUP;
+}
+
+char* DanceGroup::GetDebugText()
+{
+	return "DanceGroup:";
 }
 
 void DanceGroup::Initialise()
@@ -253,6 +257,16 @@ float DanceGroup::GetAngleFromPosToGroupCentre(const MapCoords& pos)
 {
 	MapCoords centre = CalculateActualPos();
 	return (float)GUtils::GetAngleFromXZ(pos, centre);
+}
+
+// BW1W120 0050d490 BW1M119 012af440
+void DanceGroup::ReassignIndices()
+{
+	uint32_t index = 0;
+	for (LHLinkedNode<Living*>* node = Dancers.head.Get(); node != NULL; node = node->next.Get())
+	{
+		node->payload->DanceIndex = index++;
+	}
 }
 
 void DanceGroup::ReassignChildGroupIndices()
