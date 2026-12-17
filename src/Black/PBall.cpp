@@ -15,7 +15,7 @@ GPBallInfo GPBallInfo::Infos[1];
 PBall::PBall(const MapCoords& coords, const GPBallInfo* info) : MobileObject(coords, info, NULL, 0.0f, 1.0f)
 {
 	SetLife(1.0f);
-	field_0x6c = 0;
+	State = PBALL_STATE_FREE;
 	UnusedList.AddToFirst(this);
 }
 
@@ -23,7 +23,7 @@ PBall::~PBall() {}
 
 void PBall::Draw()
 {
-	if (field_0x6c != 2)
+	if (State != PBALL_STATE_HIDDEN)
 	{
 		MobileObject::Draw();
 	}
