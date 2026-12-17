@@ -3458,17 +3458,17 @@ Black/PathCreator.cpp:
 
 Black/PictureRoom.cpp:
 	.text       start:0x007A7B40 end:0x007A80F0
-	.rdata      start:0x00A0E8A4 end:0x00A0E924
+	.rdata      start:0x00A0E8A4 end:0x00A0E920
 	.rdata$r    start:0x00A2B3E8 end:0x00A2B46C
-	.data       start:0x00C9BBE4 end:0x00C9BE68
+	.data       start:0x00C9BBE4 end:0x00C9BC2C
 	.bss        start:0x00E8A7E8 end:0x00E8A810
 
 Black/SaveGameRoom.cpp:
 	.text       start:0x007A80F0 end:0x007AC1B0
-	.rdata      start:0x00A0E924 end:0x00A0E970
+	.rdata      start:0x00A0E920 end:0x00A0E970
 	.rdata$r    start:0x00A2B470 end:0x00A2B4BC
 	.CRT$XCU    start:0x00A373E4 end:0x00A373F0 align:4
-	.data       start:0x00C9BE68 end:0x00C9D748
+	.data       start:0x00C9BC2C end:0x00C9D748
 	.bss        start:0x00E8A810 end:0x00E8E900
 
 Black/Temple.cpp:
