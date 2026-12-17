@@ -6,13 +6,14 @@
 #include <dmusici.h>  /* For IDirectMusicPerformance, IDirectMusicTool */
 #include <dmksctrl.h> /* For IKsControl */
 
+#include "LHAudioLog.h"
+
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>  /* For LHFileLength */
 #include <Lionhead/LHLog/ver4.0/ErrorCodes.h> /* For LH_DX_Errors */
 
 #include "LH_ListenerInfo.h"
 #include "LH_MidiInfo.h"
 #include "LH_MidiPlayOptions.h"
-#include "LHAudioLog.h"
 #include "LHAudioMidi.h"
 
 #define LH_LOG_DX_ERROR(line, result)                                                                                  \

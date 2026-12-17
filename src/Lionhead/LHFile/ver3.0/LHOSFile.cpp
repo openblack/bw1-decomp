@@ -1,3 +1,7 @@
+#include <Lionhead/LHLog/ver4.0/LHLogMacros.h>
+
+static char* LHLogLibraryName;
+
 #include "LHOSFile.h"
 
 #include <stdio.h>
@@ -8,7 +12,6 @@
 #include <zlib/zlib.h>
 
 #include <Lionhead/LHFile/ver3.0/LHDir.h>
-#include <Lionhead/LHFile/ver3.0/LHFileLogMacros.h>
 #include <Lionhead/LHFile/ver3.0/LHFilePath.h>
 #include <Lionhead/LHFile/ver3.0/LHReleasedOSFile.h>
 
@@ -30,8 +33,6 @@
 #define DOS_TIME_SECOND(time) (((time) & 0x1f) * 2)
 #define DOS_TIME_MINUTE(time) (((time) >> 5) & 0x3f)
 #define DOS_TIME_HOUR(time)   (((time) >> 11) & 0x1f)
-
-static char* LHLogLibraryName;
 
 LHOSFile::LHOSFile()
 {
