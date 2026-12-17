@@ -2391,6 +2391,8 @@
 0x005FE8F3 padding_bytes d80db4f38a00d91de993ffffff  # MagicForestInfo
 0x005FE982 padding_bytes 5f8bc65ec204005f33c05ec20400  # MagicForestInfo
 0x005FE9D4 padding_bytes c40cc35f5e33c0e9a2ffffff  # MagicForestInfo
+0x005FF50B padding_bytes c65ec20400  # MagicObjectInfo
+0x005FF525 padding_bytes c705b491db000000003ec3  # MagicObjectInfo
 0x006048F6 padding_bytes c204005f33e918ffffff  # MagicWood
 0x0060492A padding_bytes b8684bc700c3  # MagicWood
 0x006049B6 padding_bytes ff83c4088be963ffffff  # MagicWood
