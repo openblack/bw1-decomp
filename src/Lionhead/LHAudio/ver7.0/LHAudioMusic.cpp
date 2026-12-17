@@ -3,9 +3,10 @@
 #include <stdlib.h>  /* For atol, malloc, free */
 #include <string.h>  /* For memset, strcpy */
 
-#include <Lionhead/LHFile/ver3.0/LHReleasedFile.h> /* For LHReleasedFile */
-
 #include "LHAudioLog.h"
+
+#include <LHReleasedFile.h> /* For LHReleasedFile */
+
 #include "LH_AudioBank.h"
 #include "LH_BankSample.h"
 #include "LH_MusicPlayOptions.h"

@@ -76,6 +76,9 @@ class Object:
             # Executable to invoke, relative to the compiler directory. Defaults
             # to cl.exe; hand-supplied compilers may keep their own name/layout.
             "compiler_exe": None,
+            # MSVC 6 path map entries of this unit alone, {checkout directory: original path},
+            # replacing config.cl6_map's entry for the same directory (tools/cl6_paths.py).
+            "cl6_map": None,
             # MSVC precompiled header: {"header": header to precompile, "source":
             # .cpp that only includes it, "forced": optional, default True}. The PCH
             # is built once, at the source's path under the build directory, with the
@@ -314,7 +317,7 @@ class ProjectConfig:
         # the most specific first. C++ units compiled by cl6_compilers get their source and include
         # directories as original paths, and the compiler opens them in the checkout.
         self.cl6_map: List[Tuple[Path, str]] = []
-        self.cl6_compilers: Tuple[str, ...] = ("MSVC/6.4", "MSVC/6.5")
+        self.cl6_compilers: Tuple[str, ...] = ("MSVC/6.4", "MSVC/6.5", "MSVC/7.0")
 
     def validate(self) -> None:
         required_attrs = [
@@ -391,14 +394,29 @@ def cl6_windows_path(path: Path) -> str:
 
 
 # config.cl6_map as CL6_MAP's value: "checkout=original|...".
-def cl6_map_value(config: "ProjectConfig") -> str:
-    return "|".join(f"{cl6_windows_path(checkout)}={original}" for checkout, original in config.cl6_map)
+def cl6_map_value(config: "ProjectConfig", overrides: Optional[Dict[Path, str]] = None) -> str:
+    return "|".join(f"{cl6_windows_path(checkout)}={original}" for checkout, original in cl6_pairs(config, overrides))
+
+
+# config.cl6_map with a unit's own entries (its cl6_map option) in place of those for the same
+# directories, the most specific first. A unit's entry goes ahead of an equally specific one of
+# config.cl6_map: cl6_paths opens a file through the first entry whose original path matches, and
+# a unit's own original can be another entry's in another case (a project's released headers in
+# the same tree as the game's).
+def cl6_pairs(config: "ProjectConfig", overrides: Optional[Dict[Path, str]] = None) -> List[Tuple[Path, str]]:
+    pairs = list(config.cl6_map)
+    if overrides:
+        pairs = list(overrides.items()) + [(c, o) for c, o in pairs if c not in overrides]
+        pairs.sort(key=lambda pair: -len(pair[0].parts) if pair[0] != Path(".") else 1)
+    return pairs
 
 
 # The original path of a checkout path (tools/cl6_paths.py), or None outside config.cl6_map.
-def cl6_original(config: "ProjectConfig", path: Union[str, Path]) -> Optional[str]:
+def cl6_original(
+    config: "ProjectConfig", path: Union[str, Path], overrides: Optional[Dict[Path, str]] = None
+) -> Optional[str]:
     full = Path(os.path.abspath(path))
-    for checkout, original in config.cl6_map:
+    for checkout, original in cl6_pairs(config, overrides):
         checkout = Path(os.path.abspath(checkout))
         if full == checkout or checkout in full.parents:
             rest = full.relative_to(checkout)
@@ -407,11 +425,11 @@ def cl6_original(config: "ProjectConfig", path: Union[str, Path]) -> Optional[st
 
 
 # cl flags with every /I directory replaced by its original path.
-def cl6_flags(config: "ProjectConfig", flags: List[str]) -> List[str]:
+def cl6_flags(config: "ProjectConfig", flags: List[str], overrides: Optional[Dict[Path, str]] = None) -> List[str]:
     result = list(flags)
     for i, flag in enumerate(result[:-1]):
         if flag == "/I":
-            result[i + 1] = cl6_original(config, result[i + 1]) or result[i + 1]
+            result[i + 1] = cl6_original(config, result[i + 1], overrides) or result[i + 1]
     return result
 
 
@@ -1496,13 +1514,15 @@ def generate_build_ninja(
                 and file_is_cpp(src_path)
             )
 
+            cl6_overrides = obj.options["cl6_map"] if cl6 else None
+
             def cl_source(path: Union[str, Path]) -> str:
-                original = cl6_original(config, path) if cl6 else None
+                original = cl6_original(config, path, cl6_overrides) if cl6 else None
                 return make_flags_str([original or serialize_path(Path(path))])
 
             if cl6:
-                cflags = cl6_flags(config, cflags)
-                all_cflags = cflags + cl6_flags(config, extra_cflags)
+                cflags = cl6_flags(config, cflags, cl6_overrides)
+                all_cflags = cflags + cl6_flags(config, extra_cflags, cl6_overrides)
                 cflags_str = make_flags_str(all_cflags)
 
             if config.platform == "pe":
@@ -1512,6 +1532,9 @@ def generate_build_ninja(
                     "env": obj.options["env"] or "",
                     "cl_exe": obj.options["compiler_exe"] or "cl.exe",
                 }
+                cl6_map_variable = {}
+                if cl6_overrides:
+                    cl6_map_variable["cl6_map"] = cl6_map_value(config, cl6_overrides).replace("$", "$$")
                 unit_implicit = list(cl_implicit)
                 unit_order_only: List[Union[str, Path]] = ["pre-compile"]
                 pdb = Path(f"{obj.src_obj_path}.pdb")
@@ -1536,6 +1559,7 @@ def generate_build_ninja(
                             implicit_outputs=[pch_out.with_suffix(".pch.o"), *([pch_pdb] if pch_pdb else [])],
                             variables={
                                 **cl_variables,
+                                **cl6_map_variable,
                                 "cflags": pch_cflags_str,
                                 "cl_src": cl_source(pch["source"]),
                                 "pch_header": header,
@@ -1553,11 +1577,17 @@ def generate_build_ninja(
                     unit_implicit.append(pch_out)
                     cflags_str = make_flags_str(all_cflags + pch_flags)
                 n.comment(f"{obj.name}: {lib_name} (linked {obj.completed})")
-                unit_variables = {**cl_variables, "cflags": cflags_str, "cl_src": cl_source(src_path), "pdb": pdb}
+                unit_variables = {
+                    **cl_variables,
+                    **cl6_map_variable,
+                    "cflags": cflags_str,
+                    "cl_src": cl_source(src_path),
+                    "pdb": pdb,
+                }
                 cl_dir = obj.options["cl_dir"]
                 if cl_dir is not None:
-                    if pch is not None or cl6:
-                        sys.exit(f"{obj.name}: cl_dir does not support a precompiled header or CL6_MAP")
+                    if pch is not None:
+                        sys.exit(f"{obj.name}: cl_dir does not support a precompiled header")
                     cl_dir = serialize_path(Path(cl_dir))
                     if wrapper is not None and wrapper.name == "wibo":
                         unit_variables["cl_chdir"] = f"-C {cl_dir} "
@@ -1568,7 +1598,9 @@ def generate_build_ninja(
                     unit_variables["cl_up"] = os.path.join(os.path.relpath(".", cl_dir), "")
                     dir_cflags = list(all_cflags)
                     for i, flag in enumerate(dir_cflags[:-1]):
-                        if flag == "/I" and not Path(dir_cflags[i + 1]).is_absolute():
+                        # An original path (cl6) stays as it is.
+                        original = re.match(r"[A-Za-z]:\\", dir_cflags[i + 1])
+                        if flag == "/I" and not original and not Path(dir_cflags[i + 1]).is_absolute():
                             dir_cflags[i + 1] = os.path.relpath(dir_cflags[i + 1], cl_dir)
                     unit_variables["cflags"] = make_flags_str(dir_cflags)
                     unit_variables["cl_src"] = make_flags_str([Path(src_path).name])

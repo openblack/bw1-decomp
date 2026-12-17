@@ -1,4 +1,6 @@
-#include "LHTemplate.h"
+#include <LHTemplate.h>
+
+static char* LHLogLibraryName;
 
 #include <Lionhead/LHFile/ver3.0/LHFile.h>
 
@@ -41,7 +43,6 @@ static LHErrorCode LHFileErrors[] = {
 	{0, NULL},
 };
 static LHErrorCode* LHLogErrorCodes = LHFileErrors;
-static char*        LHLogLibraryName;
 
 LHSegmentDesc::LHSegmentDesc(char* name, int offset, int size)
 {

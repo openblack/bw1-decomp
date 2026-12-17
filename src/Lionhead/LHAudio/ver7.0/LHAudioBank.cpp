@@ -1,11 +1,17 @@
 #include <stdio.h> /* For sprintf */
 
-#include <Lionhead/LHFile/ver3.0/LHReleasedFile.h> /* For LHReleasedFile */
+#include <Lionhead/LHLib/ver5.0/LHReturn.h> /* For LH_ERROR */
 
 #include "LHAudioLog.h"
+
+#include <LHReleasedFile.h> /* For LHReleasedFile */
+
 #include "LH_AudioBank.h"
 #include "LH_BankSample.h"
 #include "MPGAudioDecoder.h"
+
+static int Unused1 = 0;
+static int Unused2 = 0;
 
 LH_AudioBank::LH_AudioBank()
 {

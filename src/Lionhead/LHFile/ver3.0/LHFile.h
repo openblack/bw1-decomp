@@ -7,7 +7,10 @@
 
 #include <re_common.h> /* For bool32_t */
 
-#ifndef BW1_DECOMP_LH_FILE_LH_TEMPLATE_INCLUDED_H
+#include <Lionhead/LHLib/ver5.0/LHReturn.h>    /* For LH_ERROR */
+#include <Lionhead/LHLog/ver4.0/LHLogMacros.h> /* For LH_ASSERT_CORRECTIVE */
+
+#ifndef BW1_DECOMP_LH_TEMPLATE_INCLUDED_H
 #include <Lionhead/LHLib/ver5.0/LHLinkedList.h> /* For LHLinkedList */
 #endif
 
@@ -129,7 +132,12 @@ public:
 	// BW1W120 007bdd60 BW1M119 01168fe0 (LHCombined Release)
 	uint32_t GetSegmentSize(char* segment_name);
 	// BW1W120 inlined BW1M119 inlined
-	uint32_t GetSegmentSize() { return SegmentOpenFlag ? GetSegmentSize(SegmentName) : LH_FILE_RESULT_ERROR; }
+	uint32_t GetSegmentSize()
+	{
+		LH_ASSERT_CORRECTIVE(101, SegmentOpenFlag, "Tim: GetSegmentSize on a segment which was not open",
+		                     return LH_ERROR;);
+		return GetSegmentSize(SegmentName);
+	}
 	// BW1W120 007bddd0 BW1M119 01168df0 (LHCombined Release)
 	uint32_t GetSegment(char* name, LHSegment* seg, bool32_t allocate_memory);
 	// BW1W120 007bdec0 BW1M119 01004fd0 (LHCombined Release)
