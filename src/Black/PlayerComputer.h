@@ -64,15 +64,10 @@ class GComputerPlayer;
 
 typedef float (GComputerPlayer::*BestSpellToCastFunction)(MAGIC_TYPE type, const MapCoords& pos);
 
-#pragma pack(push, 4)
 class CPDesireNodeInfo
 {
 public:
-	uint32_t field_0x4;
-	char*    Name; /* 0x8 */
-	uint32_t field_0xc;
-	uint32_t field_0x10;
-	uint32_t field_0x14;
+	char* Name;                                                       /* 0x8 */
 	float (GComputerPlayer::*FindFunction)(CPDesireNode& node);       /* 0x18 */
 	float (GComputerPlayer::*CheatFunction)(CPDesireNode& node);      /* 0x28 */
 	bool32_t (GComputerPlayer::*PerformFunction)(CPDesireNode& node); /* 0x38 */
@@ -111,7 +106,6 @@ public:
 	// BW1W120 00655b70 BW1M119 014b2f20
 	virtual int GetNumChildren();
 };
-#pragma pack(pop)
 
 class GComputerPlayer : public GameThingWithPos
 {
