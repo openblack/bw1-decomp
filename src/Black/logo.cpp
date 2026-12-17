@@ -20,7 +20,7 @@
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>           /* For LHLoadData */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>               /* For NEW */
 
-#include "alexmfc.h"    /* For SETUP_CLAMP, class SetupThing */
+#include "alexmfc.h"    /* For class SetupThing */
 #include "Game.h"       /* For class GGame */
 #include "GJUtils.h"    /* For class GJUtils */
 #include "Interface.h"  /* For class GInterface */
@@ -361,18 +361,18 @@ void RunAlexFX(int stage)
 	{
 		fade = 255.0f - (33.0f - logoTime) * 127.5f;
 	}
-	LH3DFade::g_color = LH3DColor(0, 0, 0, SETUP_CLAMP(fade, 0, 255));
+	LH3DFade::g_color = LH3DColor(0, 0, 0, CLAMPED(fade, 0, 255));
 
-	float approach = SETUP_CLAMP((logoTime - 15.0f) * (1.0f / 11.0f), 0.0f, 1.0f);
+	float approach = CLAMPED((logoTime - 15.0f) * (1.0f / 11.0f), 0.0f, 1.0f);
 	float zoom = CosineEase(approach);
 	float distance =
-		GJUtils::Linterp(SETUP_CLAMP((15.0f - logoTime) * (1.0f / 15.0f), 0.0f, 1.0f) * 15.0f + 10.0f, 100.0f, zoom);
+		GJUtils::Linterp(CLAMPED((15.0f - logoTime) * (1.0f / 15.0f), 0.0f, 1.0f) * 15.0f + 10.0f, 100.0f, zoom);
 	LHPoint pos;
 	pos = LHPoint(sin(logoTime * 0.352532 + 2.0), cos(3.0 - logoTime * 0.26793), sin(logoTime * 0.15161 + 7.0)) *
 	      distance;
 	pos += (cameraPos - pos) * zoom;
 	float flash = 1.0f - (logoTime - 30.0f) * 0.5f;
-	flash = SETUP_CLAMP(flash, -2.0f, 1.0f);
+	flash = CLAMPED(flash, -2.0f, 1.0f);
 	if (flash < 1.0f)
 	{
 		focus -= pos * (1.0f - flash);
@@ -388,15 +388,15 @@ void RunAlexFX(int stage)
 	sky->SetDrawWithGlobalAlpha(true);
 	float fadeIn = logoTime - 22.0f;
 	float fadeOut = 1.0f - (logoTime - 33.0f);
-	fadeIn = SETUP_CLAMP(logoTime > 33.0f ? fadeOut : fadeIn, 0.0f, 1.0f);
+	fadeIn = CLAMPED(logoTime > 33.0f ? fadeOut : fadeIn, 0.0f, 1.0f);
 	int skyFade = (logoTime - 22.0f) * 50.0f;
-	skyFade = SETUP_CLAMP(skyFade, 0, 190);
+	skyFade = CLAMPED(skyFade, 0, 190);
 	sky->SetColorSpecular(LH3D_BLEND_COLOR(0xffffff, 0, skyFade) + ((160 + 95 * skyFade / 256) << 24), 0);
 	sky->SetPosition(0.0f, 0.0f, 0.0f);
 	sky->Draw();
 	LHSys::TheSystem.mouse.SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, 0);
 	int alpha = (flash + 1.0f) * 255.0f;
-	alpha = SETUP_CLAMP(alpha, 0, 255);
+	alpha = CLAMPED(alpha, 0, 255);
 	if (flash <= -2.0f)
 	{
 		Finished = true;
@@ -423,9 +423,9 @@ void RunAlexFX(int stage)
 #endif
 	mouseMove.x = (delta.x - mouseMove.x) * 0.1f + mouseMove.x;
 	mouseMove.y = (delta.y - mouseMove.y) * 0.1f + mouseMove.y;
-	wheel = SETUP_CLAMP(wheel, -240, 240);
+	wheel = CLAMPED(wheel, -240, 240);
 	speed *= exp(wheel * (1.0f / 1500.0f));
-	speed = SETUP_CLAMP(speed, 0.1f, 1.0f);
+	speed = CLAMPED(speed, 0.1f, 1.0f);
 	float dt = LH3DTech::g_delta_time * 0.001f;
 	float damping = exp(LH3DTech::g_delta_time * -0.001f);
 
@@ -440,8 +440,8 @@ void RunAlexFX(int stage)
 			float depth;
 			if (LH3DTech::ProjectPoint(&sprites[i].pos, &x, &y, &depth) == 2)
 			{
-				mouseMove.x = SETUP_CLAMP(mouseMove.x, -20, 20);
-				mouseMove.y = SETUP_CLAMP(mouseMove.y, -20, 20);
+				mouseMove.x = CLAMPED(mouseMove.x, -20, 20);
+				mouseMove.y = CLAMPED(mouseMove.y, -20, 20);
 				int dx = x - mouse.x;
 				if (abs(dx) < radius)
 				{

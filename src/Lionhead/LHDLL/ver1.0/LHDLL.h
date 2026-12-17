@@ -5,10 +5,19 @@
 
 #include <Lionhead/LHLib/ver5.0/LHReturn.h> /* For enum LH_RETURN */
 
+enum LH_DLL_MESSAGE_TYPE
+{
+	LH_DLL_MESSAGE_TYPE_STRING = 1,
+	LH_DLL_MESSAGE_TYPE_ULONG = 2,
+	LH_DLL_MESSAGE_TYPE_FLOAT = 3,
+};
+
 // Forward Declares
 
 class LHNetEvent;
 class LHTransport;
+struct LHNetMessageFormatDescriptor;
+template <class T> class LHLinkedList;
 
 class LHDLL
 {
@@ -21,6 +30,11 @@ public:
 	LH_RETURN(__cdecl* _lookin)(LHTransport* library_end, ...);
 	LH_RETURN(__cdecl* _uninitialise)(LHTransport* library_end);
 	char* LibraryPath; /* 0x20 */
+
+	// BW1W120 00c2ab28 BW1M119 011d1834 (LHCombined Release)
+	static LHNetMessageFormatDescriptor _message[];
+	// BW1W120 00e83a48 BW1M119 0135644c (LHCombined Release)
+	static LHLinkedList<LHDLL*> _first_library;
 
 	// BW1W120 007ad1a0 BW1M119 010dac10 (LHCombined Release)
 	static LHDLL* Create(const char* library_path);

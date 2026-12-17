@@ -7,6 +7,7 @@
 #include "GestureConstants.h"
 #include "CellSize.h"
 #include "GestureSystemData.h"
+#include "GestureTolerance.h"
 
 void GestureSystemDataList::Reset()
 {

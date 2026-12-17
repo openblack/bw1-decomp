@@ -2902,17 +2902,7 @@ void __stdcall TattooEditor::ControlCallback(int message, SetupBox* box, SetupCo
 		float distance = (float)sqrt(position.x * position.x + position.z * position.z);
 		position.y += PitchSpeed * distance * time;
 		float lowest = distance * 0.125f;
-		if (position.y > lowest)
-		{
-			if (position.y >= distance)
-			{
-				position.y = distance;
-			}
-		}
-		else
-		{
-			position.y = lowest;
-		}
+		position.y = CLAMPED(position.y, lowest, distance);
 		position.Add(focus);
 		float damping = (float)exp(time * TATTOO_EDITOR_CAMERA_DAMPING);
 		YawSpeed *= damping;

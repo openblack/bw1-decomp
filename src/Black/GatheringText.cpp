@@ -192,12 +192,12 @@ bool ProcessGestureOrKey(wchar_t* text, float text_scale, float scale, float tex
 				if (iconTop < fade_top)
 				{
 					float frac = (iconTop - top) / (fade_top - top);
-					alpha *= frac > 0.0f ? min(frac, 1.0f) : 0.0f;
+					alpha *= CLAMPED(frac, 0.0f, 1.0f);
 				}
 				if (iconBottom > fade_bottom)
 				{
 					float frac = (iconBottom - box_bottom) / (fade_bottom - box_bottom);
-					alpha *= frac > 0.0f ? min(frac, 1.0f) : 0.0f;
+					alpha *= CLAMPED(frac, 0.0f, 1.0f);
 				}
 				LH3DColor keyColour(0xff, 0xff, 0xff, alpha * LH3D_COLOR_CHANNEL_MAX);
 				CameraHelp::DrawKeyOrMouse(animType, key, mouseType, L"", size * 0.5f + centre,
@@ -289,7 +289,7 @@ float AdjustBubbleZForPitch(float z)
 	float   heading;
 	float   pitch;
 	GCamera::GetHeadingAndPitchFromPoints(pos, focus, &heading, &pitch);
-	pitch = (fabs(pitch) > 0.0f ? min(fabs(pitch), HALF_PI_F) : 0.0f) / HALF_PI_F;
+	pitch = CLAMPED(fabs(pitch), 0.0f, HALF_PI_F) / HALF_PI_F;
 	z -= BUBBLE_Z_BIAS;
 	float minZ = LH3DTech::GetNearClipping() * 2.0f;
 	if (z < minZ)

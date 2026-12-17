@@ -103,8 +103,6 @@ class CImmMouse;
 
 // BW1W120 00bec284
 extern TempleRoomsEnum CurrentRoom;
-// BW1W120 00c221cc
-extern bool32_t CreatureInTemple;
 // BW1W120 00d18588
 extern CImmMouse* ImmersionMouse;
 

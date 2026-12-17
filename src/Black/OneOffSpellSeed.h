@@ -33,12 +33,13 @@ public:
 	SPELL_SEED_TYPE         SeedType;
 	float                   DurationMultiplier;
 	LHPTR<SpellSeedGraphic> Graphic;
-	uint8_t                 field_0x74[0x8];
+	float                   FramePhase;
+	POWER_UP_TYPE           PowerUp;
 
 	// Override methods
 
 	// BW1W120 0072a420 BW1M119 015300e0
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 0055d140 BW1M119 0152eb30
 	virtual GComputerSeen* GetComputerSeen() { return (GComputerSeen*)this; }
 	// BW1W120 0055d130 BW1M119 0152eaf0

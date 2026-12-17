@@ -18,6 +18,19 @@ class GameThingWithPos;
 
 class Creature;
 
+const float LeashHalfLengthBase = 22.0f;
+const float LeashHalfLengthScale = 0.7f;
+const float LeashLengthBase = 32.0f;
+const float LeashLengthScale = 3.0f;
+
+#define LEASH_CREATURE_SIZE_SCALE         15.0f
+#define LEASH_TREE_MAX_LENGTH             40.0f
+#define LEASH_TREE_HEIGHT_SCALE           6.0f
+#define LEASH_OBJECT_DISTANCE_SCALE       1.5f
+#define LEASH_OBJECT_MIN_LENGTH           180.0f
+#define LEASH_OBJECT_MAX_LENGTH           360.0f
+#define LEASH_TOWN_CENTRE_IMPRESS_SECONDS 120.0f
+
 class GLeashStatus : public GameThing
 {
 public:
@@ -29,7 +42,7 @@ public:
 	float             HalfLeashLength;
 	float             LeashLength;
 	uint8_t           player_number;
-	uint32_t          field_0x34;
+	uint32_t          TimeAttached;
 	GInterfaceStatus* InterfaceStatus;
 
 	// Override methods
@@ -51,6 +64,21 @@ public:
 
 	// Non-virtual methods
 
+	// BW1W120 005e6940 BW1M119 01384450
+	void SetToZero();
+	// BW1W120 005e6970 BW1M119 inlined
+	void ClearLeashLength();
+	// BW1W120 005e69e0 BW1M119 013841e0
+	void UpdateLeashLengthWhenAttachedToObject(Creature* creature, GameThingWithPos* object);
+	// BW1W120 005e6b00 BW1M119 01383f90
+	void DoConsequencesOfTypeChange(LEASH_TYPE type, GPlayer* player);
+	// BW1W120 005e6b90 BW1M119 01070940
+	void Validate();
+	// BW1W120 005e7140 BW1M119 01383360
+	void Toggle(Creature* creature);
+	// BW1W120 005e7660 BW1M119 01382b40
+	void ResolveLoadForCreature();
+
 	// BW1W120 005e6980 BW1M119 01384380
 	void CalculateLeashLengthFromCreature(Creature* creature);
 	// BW1W120 005e6f70 BW1M119 01383450
@@ -65,6 +93,8 @@ public:
 	GameThingWithPos* GetObjectAttachedTo() const { return ObjectAttachedTo; }
 	// BW1W120 inlined BW1M119 inlined
 	float GetLeashLength() const { return LeashLength; }
+	// BW1W120 inlined BW1M119 inlined
+	GInterfaceStatus* GetInterfaceStatus() const { return InterfaceStatus; }
 };
 
 #endif /* BW1_DECOMP_LEASH_STATUS_INCLUDED_H */

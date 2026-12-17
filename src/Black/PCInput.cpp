@@ -390,8 +390,9 @@ void GGame::ProcessKey(LH_KEY key, unsigned short modifier)
 				RequestorBox->Callback = GameOverBoxCallback;
 				handled = true;
 				SetupBox::SetCurrentActiveBox(RequestorBox);
-				RequestorBox->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_DETAIL_00),
-				                          MSGBOXSTYLE_YES_NO, 0);
+				RequestorBox->MessageBoxA(
+					HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_AREYOUSURESTART),
+					MSGBOXSTYLE_YES_NO, 0);
 			}
 		}
 		else if (!g_game->IsMultiplayerGame() && g_game->LandNumber == GAME_LAND_NUMBER_PLAYGROUND)
@@ -416,7 +417,7 @@ void GGame::ProcessKey(LH_KEY key, unsigned short modifier)
 				else
 				{
 					DoAreYoSureLeaveLand0Requestor(
-						HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_NEWEST_GET_CREATURE_30));
+						HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_TUTORIAL_LAND_117));
 					PauseGame(true);
 				}
 			}
@@ -450,7 +451,7 @@ void GGame::ProcessKey(LH_KEY key, unsigned short modifier)
 			{
 				g_game->LeaveInsideCitadel();
 			}
-			DoAreYouSureLand0Requestor(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_PAUSE_STATS_131));
+			DoAreYouSureLand0Requestor(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_TUTORIAL_LAND_116));
 			PauseGame(true);
 		}
 		handled = true;
@@ -1330,13 +1331,13 @@ void GGame::ProcessGeorgeKey(LH_KEY key, unsigned short modifier)
 	case KB_S:
 		if (modifier & LH_MOD_ALT)
 		{
-			wchar_t*      title = HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_130);
+			wchar_t*      title = HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_148);
 			StartGameBox* box = FrontEnd::StartGameDialog;
 			DialogBoxBase::HideAll();
 			wcscpy(box->text->label, title);
 			box->list->DeleteAll();
 			box->Show();
-			AddStartGameLine(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_62));
+			AddStartGameLine(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_80));
 		}
 		else if (modifier & LH_MOD_SHIFT)
 		{

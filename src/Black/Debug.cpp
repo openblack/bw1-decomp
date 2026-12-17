@@ -78,7 +78,7 @@ const char GDebug::AnimalTypeNames[ANIMAL_INFO_LAST][64] = {
 GDebug::GDebug()
 {
 	field_0x0.Start();
-	field_0x2d294 = 1;
+	FineCollide = true;
 	field_0x13c = 1;
 	field_0x12c = 0;
 	ShowVillagerDebugText = false;

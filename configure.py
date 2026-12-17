@@ -719,11 +719,15 @@ cflags_icc = lh3dlib_includes(cflags_icc)
 # The game code (Black/) was compiled for Pentium Pro (/G6); the static
 # libraries other than LH3DLib (LHLib, zlib, ...) were not. Black/ objects are
 # declared with GameCodeObject (below), which compiles them with these flags.
-cflags_gamecode = [*cflags_base, "/G6"]
+# Lionhead's Gold configuration, as LH3DP3's command line shows for LH3DLib: the log and assert
+# macros of LHLogMacros.h (included by the released LHFile.h) compile to their Gold forms.
+cflags_gold = ["/D_GOLD", "/D_GOLD_"]
+cflags_runblack = [*cflags_base, *cflags_gold]
+cflags_gamecode = [*cflags_runblack, "/G6"]
 # LH3DLib was also compiled for Pentium Pro, like LH3DP3.cpp's ICC banner says:
 # without /G6, LH3DMath::GetYAngle and the LH3DObjectCollide functions schedule
 # their integer instructions differently around the x87 code.
-cflags_lh3dlib = lh3dlib_includes([*cflags_base, "/G6"])
+cflags_lh3dlib = lh3dlib_includes([*cflags_runblack, "/G6"])
 # 1.00 was built with function-level linking: every function is its own COMDAT,
 # so the link folds identical bodies (/OPT:ICF) and drops unreferenced ones
 # (/OPT:REF, lld's default without /debug).
@@ -736,8 +740,11 @@ cflags_route_planner = ["/Gy"] if config.version == "BW1W100" else []
 # SetListPtrFrame onto identical functions of other units.
 cflags_lh3d_animation = ["/GX", "/Gy"] if config.version == "BW1W100" else ["/GX"]
 # LHDLL was built without RTTI: its vftable has no locator in front. 1.00 drops its unreferenced
-# Read, Write and LookIn, and folds ResetAPI, GetAPI and Valid.
-cflags_lhdll = ["/GX", "/GR-", "/Gy"] if config.version == "BW1W100" else ["/GX", "/GR-"]
+# Read, Write and LookIn, and folds ResetAPI, GetAPI and Valid. It is not Gold (runblack keeps its
+# asserts), and its asserts call LHLog's older LHAssertStatement, without a priority.
+cflags_lhdll = [*cflags_base, "/GX", "/GR-", "/DTARGET_LHDLL"]
+if config.version == "BW1W100":
+    cflags_lhdll.append("/Gy")
 
 cflags_lhdialog = [
     "/nologo",
@@ -847,12 +854,12 @@ def AudioObject(completed, name, pch=True, **options):
 # handling and defines LH3DP3's command line shows. Like LHDLL it was built without RTTI: the
 # LHOSFile vftable has no locator in front. 1.00's was built with /Gy too, like LHDLL's: its
 # link dropped the unreferenced LHOSFile::Position.
-cflags_lhfile_gold = ["/GX", "/GR-", "/D_GOLD", "/D_GOLD_"]
+cflags_lhfile_gold = ["/GX", "/GR-", "/D_GOLD", "/D_GOLD_", "/DTARGET_LHFILE"]
 if config.version == "BW1W100":
     cflags_lhfile_gold.append("/Gy")
 
 # The LHFile library objects LHaudiodllR.dll links.
-cflags_lhfile_audio = [f for f in cflags_lhaudio if f != "/DLH_AUDIO_EXPORTS"]
+cflags_lhfile_audio = [*(f for f in cflags_lhaudio if f != "/DLH_AUDIO_EXPORTS"), "/DTARGET_LHFILE"]
 # Creature Isle's was built with /Gy: the DLL's /OPT:REF link dropped every LHOSFile function
 # nothing calls (Position, Seek, Write, the directory functions, LHLoadData and LHSaveData).
 if config.version == "BW1WCI":
@@ -871,6 +878,8 @@ cflags_lhlog = [
     *(f.replace(config.linker_version, lhlog_compiler_version) for f in cflags_base if f != "/GR"),
     "/GX",
     "/DLH_LOG_EXPORTS",
+    # Artificial, like VERSION_*: the project LHLogR.dll was built by.
+    "/DTARGET_LHLOG",
 ]
 # cl 7.0's PDB writer (mspdb70.dll) delay-loads RPCRT4!UuidCreate, which wibo does not
 # provide, so /Zi aborts the compile on Linux. /Z7 keeps the debug info in the object
@@ -1011,7 +1020,7 @@ config.libs = [
     {
         "lib": "runblack",
         "compiler_version": config.linker_version,
-        "cflags": cflags_base,
+        "cflags": cflags_runblack,
         "progress_category": "game",
         "objects": [
             GameCodeObject(Matching, "Black/Abode.cpp"),
@@ -1169,12 +1178,12 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/EditorIconPDM.cpp"),
             GameCodeObject(Matching, "Black/EditorIconPlace.cpp", pch=PCH_PENDING),
             GameCodeObject(NonMatching, "Black/EditorIconStrip.cpp"),
-            GameCodeObject(NonMatching, "Black/EditorPhysics.cpp"),
+            GameCodeObject(Matching, "Black/EditorPhysics.cpp"),
             GameCodeObject(NonMatching, "Black/Effect.cpp"),
             GameCodeObject(Matching, "Black/ExclusionEditor.cpp"),
             GameCodeObject(NonMatching, "Black/ExtraFeatures.cpp"),
             GameCodeObject(Matching, "Black/ExtraFeaturesData.cpp"),
-            GameCodeObject(NonMatching, "Black/fallingspell.cpp"),
+            GameCodeObject(Matching, "Black/fallingspell.cpp"),
             GameCodeObject(Matching, "Black/Feature.cpp"),
             GameCodeObject(NonMatching, "Black/Field.cpp"),
             GameCodeObject(NonMatching, "Black/FireFly.cpp"),
@@ -1261,17 +1270,19 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/InterfaceMessage.cpp"),
             GameCodeObject(NonMatching, "Black/InterfaceStatus.cpp"),
             GameCodeObject(NonMatching, "Black/IpSpecialDialog.cpp"),
-            GameCodeObject(NonMatching, "Black/JCGameBlock.cpp"),
+            GameCodeObject(Matching, "Black/JCGameBlock.cpp"),
             GameCodeObject(NonMatching, "Black/JCMisc.cpp"),
-            GameCodeObject(NonMatching, "Black/JobInfo.cpp"),
+            GameCodeObject(Matching, "Black/JobInfo.cpp"),
+            GameCodeObject(NonMatching, "Black/Joypad.cpp"),
+            GameCodeObject(NonMatching, "Black/JustMapXZ.cpp"),
             GameCodeObject(Matching, "Black/KeyBuffer.cpp"),
             GameCodeObject(NonMatching, "Black/LandAlignement.cpp"),
             GameCodeObject(Matching, "Black/LandBalance.cpp"),
-            GameCodeObject(NonMatching, "Black/LandFeature.cpp"),
+            GameCodeObject(Matching, "Black/LandFeature.cpp"),
             GameCodeObject(NonMatching, "Black/Landscape.cpp"),
-            GameCodeObject(NonMatching, "Black/Language.cpp", pch=False),
-            GameCodeObject(NonMatching, "Black/LeashStatus.cpp"),
-            GameCodeObject(NonMatching, "Black/LevelOfDetail.cpp"),
+            GameCodeObject(Matching, "Black/Language.cpp", pch=False),
+            GameCodeObject(Matching, "Black/LeashStatus.cpp"),
+            GameCodeObject(Matching, "Black/LevelOfDetail.cpp"),
             GameCodeObject(NonMatching, "Black/LHInetWeather.cpp"),
             GameCodeObject(NonMatching, "Black/LHNetBase.cpp"),
             GameCodeObject(NonMatching, "Black/Living.cpp"),
@@ -1281,7 +1292,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/LoaderAnon.cpp"),
             GameCodeObject(NonMatching, "Black/LoadingScreen.cpp", pch=PCH_EXCEPT_NO_STRING),
             GameCodeObject(NonMatching, "Black/Lobbybox.cpp"),
-            GameCodeObject(NonMatching, "Black/LocalBase.cpp"),
+            GameCodeObject(Matching, "Black/LocalBase.cpp"),
             GameCodeObject(Matching, "Black/logo.cpp"),
             GameCodeObject(Matching, "Black/MagicCreatureSpellInfo.cpp"),
             GameCodeObject(NonMatching, "Black/MagicFood.cpp"),
@@ -1290,7 +1301,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/MagicHand.cpp"),
             GameCodeObject(NonMatching, "Black/MagicInfo.cpp"),
             GameCodeObject(NonMatching, "Black/MagicLivingInfo.cpp"),
-            GameCodeObject(NonMatching, "Black/MagicObjectInfo.cpp", pch=PCH_EXCEPT_NO_STRING),
+            GameCodeObject(Matching, "Black/MagicObjectInfo.cpp", pch=PCH_EXCEPT_NO_STRING),
             GameCodeObject(NonMatching, "Black/MagicShieldInfo.cpp"),
             GameCodeObject(NonMatching, "Black/MagicTeleport.cpp"),
             GameCodeObject(NonMatching, "Black/MagicTree.cpp"),
@@ -1341,7 +1352,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/PCMain.cpp"),
             GameCodeObject(NonMatching, "Black/PFootball.cpp"),
             GameCodeObject(Matching, "Black/PhysicsObject.cpp"),
-            GameCodeObject(NonMatching, "Black/PictureRoom.cpp"),
+            GameCodeObject(Matching, "Black/PictureRoom.cpp"),
             GameCodeObject(NonMatching, "Black/PlaceSupport.cpp"),
             GameCodeObject(NonMatching, "Black/PlannedMultiMapFixed.cpp"),
             GameCodeObject(NonMatching, "Black/Player.cpp"),
@@ -1356,7 +1367,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/PlayerComputerReact.cpp"),
             GameCodeObject(NonMatching, "Black/PlayerComputerSpell.cpp"),
             GameCodeObject(NonMatching, "Black/PlayerComputerTown.cpp"),
-            GameCodeObject(NonMatching, "Black/PlayerMessage.cpp", pch=False),
+            GameCodeObject(Matching, "Black/PlayerMessage.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/PlayerProfile.cpp"),
             GameCodeObject(Matching, "Black/Playtime.cpp"),
             GameCodeObject(NonMatching, "Black/PlaytimeDance.cpp"),
@@ -1438,7 +1449,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/SetupGameData.cpp"),
             GameCodeObject(NonMatching, "Black/ShowNeeds.cpp"),
             GameCodeObject(NonMatching, "Black/SoundConfirmation.cpp"),
-            GameCodeObject(NonMatching, "Black/SoundGuidance.cpp", objdiff_options=slow_report_options),
+            GameCodeObject(Matching, "Black/SoundGuidance.cpp", objdiff_options=slow_report_options),
             GameCodeObject(NonMatching, "Black/SoundMap.cpp"),
             GameCodeObject(NonMatching, "Black/SoundTag.cpp"),
             GameCodeObject(NonMatching, "Black/SpecialVillager.cpp"),
@@ -1536,7 +1547,7 @@ config.libs = [
             # "Intel(R) C++ Compiler for 32-bit applications, Version 5.0 Build 001120  : C:\\Dev\\libs\\LIONHEAD\\LH3DLIB\\DEVELOPMENT\\LH3DP3.cpp : -Qvc6 -Qlocation,link,C:\\Program Files\\Microsoft Visual Studio\\VC98\\bin -nologo -G6 -MT -W3 -GX -Zi -O2 -Ob1 -D NDEBUG -D _LH_LIB_RELEASE -D WIN32 -D _WINDOWS -D _LH_3D_LIB_ -D _GOLD -D _GOLD_ -D _USE_INTEL_COMPILER -FAcs -FaGold/ -FoGold/ -FdGold/ -FD -QxiW -G7 -c"
             IntelObject(NonMatching, "Lionhead/LH3DLib/development/LH3DP3.cpp", progress_category="sdk"),
 
-            Object(NonMatching, "Lionhead/LHDLL/ver1.0/LHDLL.cpp", progress_category="sdk", extra_cflags=cflags_lhdll),
+            Object(NonMatching, "Lionhead/LHDLL/ver1.0/LHDLL.cpp", progress_category="sdk", cflags=cflags_lhdll),
 
             Object(Matching, "Lionhead/LHFile/ver3.0/LHFile.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
             Object(Matching, "Lionhead/LHFile/ver3.0/LHOSFile.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
@@ -2028,7 +2039,7 @@ config.libs = [
         "progress_category": "sdk",
         "objects": [
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioAtmos.cpp"),
-            AudioObject(NonMatching, "Lionhead/LHAudio/ver7.0/LHAudioBank.cpp"),
+            AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioBank.cpp"),
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioDebug.cpp"),
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioErrors.cpp"),
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioHeap.cpp"),
@@ -2665,17 +2676,20 @@ config.libs = [
 # Where each version's build machine compiled a src/ directory from, as the __FILE__ strings of
 # the executable and DLLs spell it (debug new, asserts, logging, MFC's THIS_FILE). Each unit
 # compiled from one of these gets:
-#   SOURCE_DIRECTORY            that directory with a trailing backslash, which a header next to
-#                               the unit puts before its include name for the calls inlined from it
-#   RELEASED_HEADERS_DIRECTORY  where its project found the released Lionhead headers (LHALL),
-#                               likewise for those headers, where known
+#   SOURCE_DIRECTORY  that directory with a trailing backslash, which a header next to the unit
+#                     puts before its include name for the calls inlined from it
+# and, where its project found the released Lionhead headers (LHALL, `headers`) elsewhere than the
+# game, its own map of the released headers directory onto that path (cl6_map).
 # __FILE__ itself cannot be redefined (C4117) and would name our paths.
 class OriginalDirectory:
-    def __init__(self, sources, headers=None, relative=()):
+    def __init__(self, sources, headers=None, relative=(), released=()):
         self.sources = sources
         self.headers = headers or {}
         # Versions whose build passed cl the file names alone, from within the directory.
         self.relative = relative
+        # Library directories whose headers the project included from its released headers
+        # (`headers`), through that include directory: __FILE__ in them names it.
+        self.released = released
 
 
 # Lionhead's source trees. Each holds the game in Black, every library in
@@ -2749,6 +2763,7 @@ ORIGINAL_SOURCE_DIRECTORIES = {
     "Lionhead/LHAudio/ver7.0": OriginalDirectory(
         paths(library(r"LHAUDIO\VER7.0"), "shared", r"C:\dev\LIBS\LIONHEAD\LHAUDIO\VER7.0", BW1WCI=None),
         headers=paths(released_headers, "shared", str.upper),
+        released=("Lionhead/LHFile/ver3.0",),
     ),
     "LHAudio/LHFile/ver3.0": OriginalDirectory(
         paths(library(r"LHFile\VER3.0"), "shared", r"C:\Dev\Libs\LIONHEAD\LHFILE\VER3.0", BW1WCI=None),
@@ -2817,7 +2832,15 @@ def add_original_source_paths(libs):
             prefix = "" if relative else original.sources[config.version] + "\\"
             defines = {"SOURCE_DIRECTORY": prefix}
             if config.version in original.headers:
-                defines["RELEASED_HEADERS_DIRECTORY"] = original.headers[config.version] + "\\"
+                # The project's released headers directory is its own, and holds the released
+                # libraries' headers, which it finds there first.
+                headers = original.headers[config.version]
+                src_root = Path(obj.options["src_dir"] or config.src_dir)
+                overrides = {src_root / d: headers for d in original.released}
+                if headers != ORIGINAL_SOURCE_DIRECTORIES["Black"].headers[config.version]:
+                    overrides[Path(released_headers_directory)] = headers
+                if overrides:
+                    obj.options["cl6_map"] = overrides
             if relative:
                 obj.options["cl_dir"] = Path(obj.options["src_dir"] or config.src_dir) / directory
             elif not (obj.name.endswith(".cpp") and uses_patched_msvc6(obj)):

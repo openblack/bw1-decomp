@@ -98,9 +98,9 @@ void UniverseRoom::Draw()
 	PictureRoomBase::Draw();
 }
 
-void UniverseRoom::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message)
+bool32_t UniverseRoom::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message)
 {
-	PictureRoomBase::UpdateMouse(coord, message);
+	return PictureRoomBase::UpdateMouse(coord, message);
 }
 
 void UniverseRoom::UpdateKeyboard(LH_KEY key, uint16_t modifiers)

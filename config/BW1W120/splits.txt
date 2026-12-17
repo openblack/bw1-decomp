@@ -1093,17 +1093,17 @@ Black/EditorIconStrip.cpp:
 	.data       start:0x00BE9370 end:0x00BE93AC
 
 Black/EditorPhysics.cpp:
-	.text       start:0x00524740 end:0x00524D30
+	.text       start:0x00524740 end:0x00524C40
 	.rdata      start:0x008D8B10 end:0x008D8B40
-	.CRT$XCU    start:0x009C67F4 end:0x009C680C align:4
+	.CRT$XCU    start:0x009C67F4 end:0x009C67F8 align:4
 	.data       start:0x00BE93AC end:0x00BE9638
 	.bss        start:0x00CC63E0 end:0x00CC6628
 
 Black/Effect.cpp:
-	.text       start:0x00524D30 end:0x005259A0
+	.text       start:0x00524C40 end:0x005259A0
 	.rdata      start:0x008D8B40 end:0x008D8BC4
 	.rdata$r    start:0x009ABEC8 end:0x009ABFBC
-	.CRT$XCU    start:0x009C680C end:0x009C6818 align:4
+	.CRT$XCU    start:0x009C67F8 end:0x009C6818 align:4
 	.data       start:0x00BE9638 end:0x00BE9693
 	.bss        start:0x00CC6628 end:0x00CC9738
 
@@ -1715,37 +1715,43 @@ Black/IpSpecialDialog.cpp:
 	.rdata$r    start:0x009B1788 end:0x009B17D4
 	.CRT$XCU    start:0x009C6D20 end:0x009C6D2C align:4
 	.data       start:0x00BF2AB0 end:0x00BF2AD4
-	.bss        start:0x00D18880 end:0x00D199F8
+	.bss        start:0x00D18880 end:0x00D189D8
 
 Black/JCGameBlock.cpp:
 	.text       start:0x005DDB20 end:0x005DDF40
 	.CRT$XCU    start:0x009C6D2C end:0x009C6D34 align:4
-	.data       start:0x00BF2AD4 end:0x00BF3248
+	.data       start:0x00BF2AD4 end:0x00BF2AF4
+	.bss        start:0x00D189D8 end:0x00D199F8
 
 Black/JCMisc.cpp:
 	.text       start:0x005DDF40 end:0x005E1650
 	.rdata      start:0x0092B204 end:0x0092B22C
 	.CRT$XCU    start:0x009C6D34 end:0x009C6D58 align:4
-	.data       start:0x00BF3248 end:0x00BF3358
+	.data       start:0x00BF2AF4 end:0x00BF3328
 	.bss        start:0x00D199F8 end:0x00D19CC0
 
 Black/JobInfo.cpp:
-	.text       start:0x005E1650 end:0x005E1A90
+	.text       start:0x005E1650 end:0x005E17C0
 	.rdata      start:0x0092B22C end:0x0092B264
 	.rdata$r    start:0x009B17D8 end:0x009B1824
-	.CRT$XCU    start:0x009C6D58 end:0x009C6D68 align:4
+	.CRT$XCU    start:0x009C6D58 end:0x009C6D64 align:4
+	.data       start:0x00BF3328 end:0x00BF3340
 	.bss        start:0x00D19CC0 end:0x00D1A250
+
+Black/JustMapXZ.cpp:
+	.text       start:0x005E17C0 end:0x005E1A90
+	.CRT$XCU    start:0x009C6D64 end:0x009C6D68 align:4
 
 Black/KeyBuffer.cpp:
 	.text       start:0x005E1A90 end:0x005E1C60
 	.rdata      start:0x0092B264 end:0x0092B284
 	.rdata$r    start:0x009B1828 end:0x009B1874
 	.CRT$XCU    start:0x009C6D68 end:0x009C6D6C align:4
-	.data       start:0x00BF3358 end:0x00BF3376
+	.data       start:0x00BF3340 end:0x00BF3376
 
 Black/LandAlignement.cpp:
 	.text       start:0x005E1C60 end:0x005E2870
-	.rdata      start:0x0092B284 end:0x0092B2D0
+	.rdata      start:0x0092B284 end:0x0092B2CC
 	.CRT$XCU    start:0x009C6D6C end:0x009C6D7C align:4
 	.data       start:0x00BF3378 end:0x00BF33F0
 	.bss        start:0x00D1A250 end:0x00D1A280
@@ -1758,6 +1764,7 @@ Black/LandBalance.cpp:
 
 Black/LandFeature.cpp:
 	.text       start:0x005E2A60 end:0x005E3E80
+	.rdata      start:0x0092B2CC end:0x0092B2D0
 	.CRT$XCU    start:0x009C6D84 end:0x009C6D8C align:4
 	.data       start:0x00BF34BC end:0x00BF3578
 	.bss        start:0x00D1A2A0 end:0x00D1A340
@@ -1774,27 +1781,28 @@ Black/Language.cpp:
 	.rdata      start:0x0092B340 end:0x0092B360
 	.rdata$r    start:0x009B1878 end:0x009B18C4
 	.CRT$XCU    start:0x009C6DA4 end:0x009C6DAC align:4
-	.data       start:0x00BF3600 end:0x00BF3638
+	.data       start:0x00BF3600 end:0x00BF362A
 	.bss        start:0x00D201A4 end:0x00D201A8
 
 Black/LeashStatus.cpp:
 	.text       start:0x005E6820 end:0x005E76C0
 	.rdata      start:0x0092B360 end:0x0092B384
 	.CRT$XCU    start:0x009C6DAC end:0x009C6DCC align:4
-	.bss        start:0x00D201A8 end:0x00D201C8
+	.data       start:0x00BF362C end:0x00BF3634
+	.bss        start:0x00D201A8 end:0x00D201C4
 
 Black/LevelOfDetail.cpp:
 	.text       start:0x005E76C0 end:0x005E79C0
 	.rdata      start:0x0092B384 end:0x0092B3A8
 	.rdata$r    start:0x009B18C8 end:0x009B1914
 	.CRT$XCU    start:0x009C6DCC end:0x009C6DD0 align:4
-	.data       start:0x00BF3638 end:0x00BF36A0
+	.data       start:0x00BF3638 end:0x00BF3698
 
 Black/LHInetWeather.cpp:
 	.text       start:0x005E79C0 end:0x005EA4E0
 	.rdata      start:0x0092B3A8 end:0x0092B3C8
 	.CRT$XCU    start:0x009C6DD0 end:0x009C6DD8 align:4
-	.data       start:0x00BF36A0 end:0x00BF39B0
+	.data       start:0x00BF3698 end:0x00BF39B0
 	.bss        start:0x00D201C8 end:0x00D201D0
 
 Black/LHNetBase.cpp:
@@ -1947,7 +1955,7 @@ Black/MagicVortex.cpp:
 	.rdata      start:0x0092D2A4 end:0x0092F7A0
 	.rdata$r    start:0x009B1C60 end:0x009B1E7C
 	.CRT$XCU    start:0x009C6ED0 end:0x009C6EF0 align:4
-	.data       start:0x00BF3F5C end:0x00BF4178
+	.data       start:0x00BF3F5C end:0x00BF4140
 	.bss        start:0x00D38218 end:0x00D38310
 
 Black/MagicWood.cpp:
@@ -1961,6 +1969,7 @@ Black/Map.cpp:
 	.rdata      start:0x00930018 end:0x0093004C
 	.rdata$r    start:0x009B1EF0 end:0x009B1F3C
 	.CRT$XCU    start:0x009C6EF4 end:0x009C6F08 align:4
+	.data       start:0x00BF4140 end:0x00BF4178
 	.bss        start:0x00D38310 end:0x00D38324
 
 Black/MapCoords.cpp:
@@ -2369,7 +2378,7 @@ Black/PlayerComputerTown.cpp:
 	.text       start:0x00666AB0 end:0x0066B560
 	.rdata      start:0x00932D7C end:0x00932D90
 	.CRT$XCU    start:0x009C725C end:0x009C7264 align:4
-	.data       start:0x00C01D04 end:0x00C01EEC
+	.data       start:0x00C01D04 end:0x00C01EC8
 	.bss        start:0x00D4BD2C end:0x00D4BD30
 
 Black/PlayerMessage.cpp:
@@ -2377,7 +2386,7 @@ Black/PlayerMessage.cpp:
 	.rdata      start:0x00932D90 end:0x00932DB0
 	.rdata$r    start:0x009B32A8 end:0x009B32F4
 	.CRT$XCU    start:0x009C7264 end:0x009C726C align:4
-	.data       start:0x00C01EEC end:0x00C01F10
+	.data       start:0x00C01EC8 end:0x00C01F10
 	.bss        start:0x00D4BD30 end:0x00D4BD38
 
 Black/PlayerProfile.cpp:
@@ -2931,16 +2940,16 @@ Black/SoundConfirmation.cpp:
 	.rdata      start:0x00957304 end:0x0096BA28
 	.rdata$r    start:0x009B90B8 end:0x009B9104
 	.CRT$XCU    start:0x009C7740 end:0x009C7754 align:4
-	.data       start:0x00C221A4 end:0x00C22218
-	.bss        start:0x00D99B8C end:0x00D99BCC
+	.data       start:0x00C221A4 end:0x00C221CC
+	.bss        start:0x00D99B8C end:0x00D99BC8
 
 Black/SoundGuidance.cpp:
 	.text       start:0x0071A960 end:0x0071D4C0
 	.rdata      start:0x0096BA28 end:0x009804D8
 	.rdata$r    start:0x009B9108 end:0x009B91A4
 	.CRT$XCU    start:0x009C7754 end:0x009C7764 align:4
-	.data       start:0x00C22218 end:0x00C22270
-	.bss        start:0x00D99BCC end:0x00D9A8F0
+	.data       start:0x00C221CC end:0x00C22270
+	.bss        start:0x00D99BC8 end:0x00D9A8E8
 
 Black/SoundMap.cpp:
 	.text       start:0x0071D4C0 end:0x0071E2D0

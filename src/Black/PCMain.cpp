@@ -97,8 +97,6 @@ void LHClearFPUExceptions(unsigned int mask);
 
 // BW1W120 00bea970
 extern char CountryCodes[GAME_LANGUAGE_LAST][3];
-// BW1W120 00cd3b14
-extern UniqueKeyHeap* LocalObjectHeap;
 // BW1W120 00d01984
 extern bool VideoUnskippable;
 // BW1W120 00c37c00
@@ -1010,13 +1008,7 @@ void PlayLogoScreens()
 			LH3DRender::StartFrame();
 			fade.Update(LH3DTech::g_delta_time * 0.001f);
 			int alpha = (int)(fade.GetCurrentValue() * LH3D_COLOR_CHANNEL_MAX);
-			if (alpha > 0)
-			{
-				if (alpha >= LH3D_COLOR_CHANNEL_MAX)
-					alpha = LH3D_COLOR_CHANNEL_MAX;
-			}
-			else
-				alpha = 0;
+			alpha = CLAMPED(alpha, 0, LH3D_COLOR_CHANNEL_MAX);
 			if (SkipLogoPressed())
 			{
 				if (state < LOGO_FADE_OUT)

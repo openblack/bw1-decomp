@@ -3,7 +3,7 @@
 #include <time.h>   /* For time */
 
 #include "LHAudioAtmos.h"
-#include "LHAudioLogMacros.h"
+#include <Lionhead/LHLog/ver4.0/LHLogMacros.h>
 #include "LH_AudioBank.h"
 #include "LH_BankSample.h"
 #include "LH_SamplePlayOptions.h"

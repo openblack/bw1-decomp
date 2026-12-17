@@ -6,7 +6,15 @@
 #include <string.h> /* For memset */
 #include <wchar.h>  /* For wchar_t */
 
-#include <re_common.h> /* For bool32_t */
+#include <Lionhead/LHLib/ver5.0/LHWin.h> /* For NEW */
+#include <re_common.h>                   /* For bool32_t */
+
+#include "PlayerSymbol.h" /* For PlayerSymbol::UserSymbols */
+
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 1)
+#endif
 
 #define PLAYER_PROFILE_DEFAULT_IMMERSION_LEVEL 1
 
@@ -14,6 +22,11 @@ const char* const HandOrientationKey = "HAND_ORIENTATION";
 
 #define PLAYER_PROFILE_NAME_LENGTH 64
 #define PLAYER_SYMBOL_COUNT        16
+
+enum PLAYER_PROFILE_USER_DATA_FLAG
+{
+	PLAYER_PROFILE_USER_DATA_FLAG_SYMBOL = 0x2,
+};
 
 struct PlayerProfile
 {
@@ -48,7 +61,35 @@ struct PlayerProfile
 		IMMERSION_KEY = PLAYER_PROFILE_DEFAULT_IMMERSION_LEVEL;
 	}
 
-	// Static methods
+	// BW1W120 inlined BW1M119 inlined
+	PlayerProfile* CreateUserData()
+	{
+		PlayerProfile* data = (PlayerProfile*)NEW(158) uint8_t[sizeof(PlayerProfile) + PLAYER_SYMBOL_COMPRESSED_SIZE];
+		memcpy(data, this, sizeof(PlayerProfile));
+		data->UserDataFlags = 0;
+		if (::PlayerSymbol::UserSymbols[PlayerSymbol] != NULL)
+		{
+			data->UserDataFlags |= PLAYER_PROFILE_USER_DATA_FLAG_SYMBOL;
+		}
+		uint8_t* symbol = (uint8_t*)(data + 1);
+		if (data->UserDataFlags & PLAYER_PROFILE_USER_DATA_FLAG_SYMBOL)
+		{
+			memset(symbol, 0xff, PLAYER_SYMBOL_COMPRESSED_SIZE);
+			::PlayerSymbol::GetCompressData(symbol, PlayerSymbol);
+		}
+		return data;
+	}
+	// BW1W120 inlined BW1M119 0137d3c0
+	uint32_t GetPlayerSymbolSize()
+	{
+		return (UserDataFlags & PLAYER_PROFILE_USER_DATA_FLAG_SYMBOL) ? PLAYER_SYMBOL_COMPRESSED_SIZE : 0;
+	}
+	// BW1W120 inlined BW1M119 inlined
+	uint8_t* GetPlayerSymbolData()
+	{
+		return (UserDataFlags & PLAYER_PROFILE_USER_DATA_FLAG_SYMBOL) ? (uint8_t*)(this + 1) : NULL;
+	}
+
 	// BW1W120 0066bfb0 BW1M119 014d1590
 	// Both Windows callers consume AL; the DLL int result is normalized by this bool wrapper.
 	static bool ProfileExists(wchar_t* name);
@@ -76,5 +117,8 @@ static_assert(sizeof(PlayerProfile) == 0x82c, "PlayerProfile size is incorrect")
 #else
 static_assert(sizeof(PlayerProfile) == 0x828, "PlayerProfile size is incorrect");
 #endif
+
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) (line)
 
 #endif /* BW1_DECOMP_PLAYER_PROFILE_INCLUDED_H */

@@ -8,31 +8,27 @@
 
 #include "LHDLLTransport.h"
 
-#include "LHDLLLogMacros.h"
-#include "LHTemplate.h"
+#include <Lionhead/LHLog/ver4.0/LHLogMacros.h>
+
+static char* LHLogLibraryName;
+
+#include <LHTemplate.h>
 
 #include <Black/ColourConstants.h> /* For White */
 
 #define LH_DLL_PATH_SEPARATOR '\\'
 #define LH_DLL_RELEASE_SUFFIX "R"
 
-enum LH_DLL_MESSAGE_TYPE
-{
-	LH_DLL_MESSAGE_TYPE_STRING = 1,
-	LH_DLL_MESSAGE_TYPE_ULONG = 2,
-	LH_DLL_MESSAGE_TYPE_FLOAT = 3,
-};
-
 static char* RegistryKey = "Software\\Lionhead Studios Ltd\\BWSetup";
 
-static LHNetMessageFormatDescriptor _message[] = {
+LHNetMessageFormatDescriptor LHDLL::_message[] = {
 	{LH_DLL_MESSAGE_TYPE_STRING, "S"}, //
 	{LH_DLL_MESSAGE_TYPE_ULONG, "U"},  //
 	{LH_DLL_MESSAGE_TYPE_FLOAT, "F"},  //
 	{0, NULL},                         //
 };
 
-static LHLinkedList<LHDLL*> _first_library;
+LHLinkedList<LHDLL*> LHDLL::_first_library;
 
 LHDLL* LHDLL::Create(const char* library_path)
 {

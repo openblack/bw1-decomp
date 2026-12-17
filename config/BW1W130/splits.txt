@@ -1090,32 +1090,34 @@ Black/EditorIconStrip.cpp:
 	.rdata      start:0x008DDACC end:0x008DDB18
 	.rdata$r    start:0x00A2C0F8 end:0x00A2C144
 	.CRT$XCU    start:0x00A467E8 end:0x00A467FC align:4
-	.data       start:0x00C69B90 end:0x00C6A40C
+	.data       start:0x00C69B90 end:0x00C69BD4
 
 Black/EditorPhysics.cpp:
-	.text       start:0x00527890 end:0x00527E80
+	.text       start:0x00527890 end:0x00527D90
 	.rdata      start:0x008DDB18 end:0x008DDB48
-	.CRT$XCU    start:0x00A467FC end:0x00A46814 align:4
+	.CRT$XCU    start:0x00A467FC end:0x00A46800 align:4
+	.data       start:0x00C69BD4 end:0x00C69E60
 	.bss        start:0x00D473A0 end:0x00D475E8
 
 Black/Effect.cpp:
-	.text       start:0x00527E80 end:0x00528B20
+	.text       start:0x00527D90 end:0x00528B20
 	.rdata      start:0x008DDB48 end:0x008DDBCC
 	.rdata$r    start:0x00A2C148 end:0x00A2C23C
-	.CRT$XCU    start:0x00A46814 end:0x00A46824 align:4
+	.CRT$XCU    start:0x00A46800 end:0x00A46824 align:4
+	.data       start:0x00C69E60 end:0x00C6A40C
 	.bss        start:0x00D475E8 end:0x00D4A6F8
 
 Black/ExtraFeatures.cpp:
 	.text       start:0x00528B20 end:0x00528DD0
 	.CRT$XCU    start:0x00A46824 end:0x00A4682C align:4
-	.data       start:0x00C6A40C end:0x00C6A484
+	.data       start:0x00C6A40C end:0x00C6A448
 
 Black/fallingspell.cpp:
 	.text       start:0x00528DD0 end:0x0052A3E0
 	.rdata      start:0x008DDBCC end:0x008DDC14
 	.rdata$r    start:0x00A2C240 end:0x00A2C294
 	.CRT$XCU    start:0x00A4682C end:0x00A46838 align:4
-	.data       start:0x00C6A484 end:0x00C6A4C8
+	.data       start:0x00C6A448 end:0x00C6A4C8
 	.bss        start:0x00D4A6F8 end:0x00D4A700
 
 Black/Feature.cpp:
@@ -1704,33 +1706,39 @@ Black/IpSpecialDialog.cpp:
 	.rdata$r    start:0x00A31A08 end:0x00A31A54
 	.CRT$XCU    start:0x00A46D28 end:0x00A46D34 align:4
 	.data       start:0x00C73418 end:0x00C73444
-	.bss        start:0x00D99858 end:0x00D9A9D0
+	.bss        start:0x00D99858 end:0x00D999B0
 
 Black/JCGameBlock.cpp:
 	.text       start:0x005E1570 end:0x005E1990
 	.CRT$XCU    start:0x00A46D34 end:0x00A46D3C align:4
-	.data       start:0x00C73444 end:0x00C73BC0
+	.data       start:0x00C73444 end:0x00C7346C
+	.bss        start:0x00D999B0 end:0x00D9A9D0
 
 Black/JCMisc.cpp:
 	.text       start:0x005E1990 end:0x005E50A0
 	.rdata      start:0x00959004 end:0x0095902C
 	.CRT$XCU    start:0x00A46D3C end:0x00A46D60 align:4
-	.data       start:0x00C73BC0 end:0x00C73CE0
+	.data       start:0x00C7346C end:0x00C73CB0
 	.bss        start:0x00D9A9D0 end:0x00D9AC98
 
 Black/JobInfo.cpp:
-	.text       start:0x005E50A0 end:0x005E54E0
+	.text       start:0x005E50A0 end:0x005E5210
 	.rdata      start:0x0095902C end:0x00959064
 	.rdata$r    start:0x00A31A58 end:0x00A31AA4
-	.CRT$XCU    start:0x00A46D60 end:0x00A46D70 align:4
+	.CRT$XCU    start:0x00A46D60 end:0x00A46D6C align:4
+	.data       start:0x00C73CB0 end:0x00C73CC8
 	.bss        start:0x00D9AC98 end:0x00D9B228
+
+Black/JustMapXZ.cpp:
+	.text       start:0x005E5210 end:0x005E54E0
+	.CRT$XCU    start:0x00A46D6C end:0x00A46D70 align:4
 
 Black/KeyBuffer.cpp:
 	.text       start:0x005E54E0 end:0x005E56B0
 	.rdata      start:0x00959064 end:0x00959084
 	.rdata$r    start:0x00A31AA8 end:0x00A31AF4
 	.CRT$XCU    start:0x00A46D70 end:0x00A46D74 align:4
-	.data       start:0x00C73CE0 end:0x00C73D06
+	.data       start:0x00C73CC8 end:0x00C73D06
 
 Black/LandAlignement.cpp:
 	.text       start:0x005E56B0 end:0x005E62C0
@@ -1759,25 +1767,32 @@ Black/Landscape.cpp:
 	.bss        start:0x00D9B318 end:0x00DA117C
 
 Black/Language.cpp:
-	.text       start:0x005EA1D0 end:0x005EB160
-	.rdata      start:0x00959140 end:0x00959184
+	.text       start:0x005EA1D0 end:0x005EA2C0
+	.rdata      start:0x00959140 end:0x00959160
 	.rdata$r    start:0x00A31AF8 end:0x00A31B44
-	.CRT$XCU    start:0x00A46DAC end:0x00A46DD4 align:4
-	.data       start:0x00C73FA8 end:0x00C73FE0
-	.bss        start:0x00DA117C end:0x00DA11A0
+	.CRT$XCU    start:0x00A46DAC end:0x00A46DB4 align:4
+	.data       start:0x00C73FA8 end:0x00C73FD2
+	.bss        start:0x00DA117C end:0x00DA1180
+
+Black/LeashStatus.cpp:
+	.text       start:0x005EA2C0 end:0x005EB160
+	.rdata      start:0x00959160 end:0x00959184
+	.CRT$XCU    start:0x00A46DB4 end:0x00A46DD4 align:4
+	.data       start:0x00C73FD4 end:0x00C73FDC
+	.bss        start:0x00DA1180 end:0x00DA119C
 
 Black/LevelOfDetail.cpp:
 	.text       start:0x005EB160 end:0x005EB460
 	.rdata      start:0x00959184 end:0x009591A8
 	.rdata$r    start:0x00A31B48 end:0x00A31B94
 	.CRT$XCU    start:0x00A46DD4 end:0x00A46DD8 align:4
-	.data       start:0x00C73FE0 end:0x00C74050
+	.data       start:0x00C73FE0 end:0x00C74048
 
 Black/LHInetWeather.cpp:
 	.text       start:0x005EB460 end:0x005EDF80
 	.rdata      start:0x009591A8 end:0x009591C8
 	.CRT$XCU    start:0x00A46DD8 end:0x00A46DE0 align:4
-	.data       start:0x00C74050 end:0x00C7436C
+	.data       start:0x00C74048 end:0x00C7436C
 	.bss        start:0x00DA11A0 end:0x00DA11A8
 
 Black/LHNetBase.cpp:
@@ -2352,7 +2367,7 @@ Black/PlayerComputerTown.cpp:
 	.text       start:0x0066B3B0 end:0x0066FE60
 	.rdata      start:0x00960B90 end:0x00960BA0
 	.CRT$XCU    start:0x00A47278 end:0x00A47280 align:4
-	.data       start:0x00C8289C end:0x00C82A8C
+	.data       start:0x00C8289C end:0x00C82A68
 	.bss        start:0x00DCCED4 end:0x00DCCED8
 
 Black/PlayerMessage.cpp:
@@ -2360,7 +2375,7 @@ Black/PlayerMessage.cpp:
 	.rdata      start:0x00960BA0 end:0x00960BC0
 	.rdata$r    start:0x00A33528 end:0x00A33574
 	.CRT$XCU    start:0x00A47280 end:0x00A47288 align:4
-	.data       start:0x00C82A8C end:0x00C82AB8
+	.data       start:0x00C82A68 end:0x00C82AB8
 	.bss        start:0x00DCCED8 end:0x00DCCEE0
 
 Black/PlayerProfile.cpp:
@@ -2898,18 +2913,19 @@ Black/ShowNeeds.cpp:
 
 Black/SoundConfirmation.cpp:
 	.text       start:0x0071EE00 end:0x0071F3E0
-	.rdata      start:0x0099980C end:0x009ADF14
+	.rdata      start:0x0099980C end:0x009C2628
+	.rdata$r    start:0x00A39338 end:0x00A39384
 	.CRT$XCU    start:0x00A4775C end:0x00A47770 align:4
-	.data       start:0x00CA2EB4 end:0x00CA2F30
-	.bss        start:0x00E1AD3C end:0x00E1AD7C
+	.data       start:0x00CA2EB4 end:0x00CA2EE4
+	.bss        start:0x00E1AD3C end:0x00E1AD78
 
 Black/SoundGuidance.cpp:
 	.text       start:0x0071F3E0 end:0x00721F60
-	.rdata      start:0x009ADF14 end:0x009EB7D0
-	.rdata$r    start:0x00A39338 end:0x00A39424
+	.rdata      start:0x009C2628 end:0x009EB7D0
+	.rdata$r    start:0x00A39388 end:0x00A39424
 	.CRT$XCU    start:0x00A47770 end:0x00A47780 align:4
-	.data       start:0x00CA2F30 end:0x00CA2F90
-	.bss        start:0x00E1AD7C end:0x00E1BAA0
+	.data       start:0x00CA2EE4 end:0x00CA2F90
+	.bss        start:0x00E1AD78 end:0x00E1BA98
 
 Black/SoundMap.cpp:
 	.text       start:0x00721F60 end:0x00722D70
@@ -3013,7 +3029,7 @@ Black/SpellWater.cpp:
 	.text       start:0x00732800 end:0x00732ED0
 	.rdata      start:0x009F0028 end:0x00A18E24
 	.CRT$XCU    start:0x00A4784C end:0x00A47868 align:4
-	.bss        start:0x00E219B8 end:0x00E21A04
+	.bss        start:0x00E219B8 end:0x00E219E0
 
 Black/SpookyVoices.cpp:
 	.text       start:0x00732ED0 end:0x00733690
@@ -3021,7 +3037,7 @@ Black/SpookyVoices.cpp:
 	.rdata$r    start:0x00A39A08 end:0x00A39AA4
 	.CRT$XCU    start:0x00A47868 end:0x00A47878 align:4
 	.data       start:0x00CA364C end:0x00CA36DC
-	.bss        start:0x00E21A04 end:0x00E21B10
+	.bss        start:0x00E219E0 end:0x00E21B10
 
 Black/SpreadEffect.cpp:
 	.text       start:0x00733690 end:0x00737940
@@ -3528,7 +3544,7 @@ Black/PictureRoom.cpp:
 	.rdata      start:0x00A1E764 end:0x00A1E7DC
 	.rdata$r    start:0x00A3AD40 end:0x00A3ADC4
 	.CRT$XCU    start:0x00A47BC8 end:0x00A47BCC align:4
-	.data       start:0x00CA949C end:0x00CA9728
+	.data       start:0x00CA949C end:0x00CA94EC
 	.bss        start:0x00E83080 end:0x00E830A8
 
 Black/SaveGameRoom.cpp:
@@ -3536,7 +3552,7 @@ Black/SaveGameRoom.cpp:
 	.rdata      start:0x00A1E7DC end:0x00A1E82C
 	.rdata$r    start:0x00A3ADC8 end:0x00A3AE14
 	.CRT$XCU    start:0x00A47BCC end:0x00A47BDC align:4
-	.data       start:0x00CA9728 end:0x00CAB038
+	.data       start:0x00CA94EC end:0x00CAB038
 	.bss        start:0x00E830A8 end:0x00E87198
 
 Black/SaveGameRoomCamera.cpp:

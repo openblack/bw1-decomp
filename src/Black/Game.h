@@ -277,7 +277,8 @@ public:
 		{
 			uint32_t : 2;
 			uint32_t Paused : 1;
-			uint32_t : 10;
+			uint32_t : 9;
+			uint32_t ControlMapDirty : 1;
 			uint32_t Gathering : 1;
 			uint32_t ShowBeliefValues : 1;
 			uint32_t : 1;

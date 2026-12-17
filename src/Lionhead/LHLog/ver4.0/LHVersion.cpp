@@ -8,7 +8,7 @@
 #include "LHVersion.h"
 #include "LHLogMacros.h"
 #include "LHRegistry.h"
-#include "LHTemplate.h"
+#include <LHTemplate.h>
 
 #define IDD_VERSION          103
 #define IDD_COPYRIGHT        104

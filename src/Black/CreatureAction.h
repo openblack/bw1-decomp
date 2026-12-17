@@ -273,9 +273,10 @@ public:
 class CreatureFalling : public LH3DCreature
 {
 public:
-	// Override methods
+	CreatureFalling(LH3DCreature& other, const LHPoint& pos, void* data);
 
-	// The Windows table uses LH3DCreature::SetAnimTime, not a separate override.
+	// BW1W120 00526490 BW1M119 010d4520
+	virtual float GetAltitude(const LHPoint& pos);
 };
 
 #endif /* BW1_DECOMP_CREATURE_ACTION_INCLUDED_H */

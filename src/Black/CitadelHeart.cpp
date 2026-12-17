@@ -1155,7 +1155,7 @@ void CitadelHeart::DrawDestruction()
 	if (DestructionStarted && GetDestructionTime() > DestructionSpecularStartTime)
 	{
 		float fade = (GetDestructionTime() - DestructionSpecularStartTime) / DestructionSpecularFadeInDuration;
-		fade = (fade > 0.0f ? min(fade, 1.0f) : 0.0f) * pulse;
+		fade = CLAMPED(fade, 0.0f, 1.0f) * pulse;
 		uint8_t       level = (uint8_t)GJUtils::Linterp(DestructionMinSpecular, DestructionMaxSpecular, fade);
 		unsigned long colour = GetPlayer()->GetPlayerColour();
 		SetSpecularColor((colour & 0xff000000) | ((((colour & 0xff0000) * level) >> 8) & 0xff0000) |
@@ -1203,8 +1203,7 @@ void CitadelHeart::DrawNow()
 		props.cull = false;
 		GJUtils::SetMaterialProperties(object->GetMesh(), props);
 		object->SetDrawWithGlobalAlpha(true);
-		object->SetSnowlevel(
-			((alpha - 128) * object->SnowLevel) >> 7 > 0 ? min(((alpha - 128) * object->SnowLevel) >> 7, 255) : 0);
+		object->SetSnowlevel(CLAMPED(((alpha - 128) * object->SnowLevel) >> 7, 0, 255));
 	}
 	DrawDestruction();
 	if (!DestructionStarted || DestructionTime <= DestructionFlashEndTime)

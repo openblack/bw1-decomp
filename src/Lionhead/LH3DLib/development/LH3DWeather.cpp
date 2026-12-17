@@ -170,7 +170,7 @@ void RainCell::Draw()
 		return;
 	}
 	int splashAlpha = alpha * 255 / 88;
-	splashAlpha = splashAlpha > 0 ? min(splashAlpha, 255) : 0;
+	splashAlpha = CLAMPED(splashAlpha, 0, 255);
 	unsigned long color = (splashAlpha << 24) + RGBA_TORGB(LandCell::g_darkness_to_color[200]);
 	for (unsigned long i = 0; i < LH3DLevelOfDetail::g_num_rainsplash; i++)
 	{
@@ -696,9 +696,8 @@ void LH3DAtmos::Update3D(float time)
 		cloudheight += (LH3D_ATMOS_CLOUD_HEIGHT - cloudheight) * LH3D_ATMOS_BLEND_RATE;
 		speed += (LH3D_ATMOS_FALL_SPEED - speed) * LH3D_ATMOS_BLEND_RATE;
 	}
-	speed = speed > LH3D_ATMOS_FALL_SPEED_MIN ? min(speed, LH3D_ATMOS_FALL_SPEED_MAX) : LH3D_ATMOS_FALL_SPEED_MIN;
-	cloudheight = cloudheight > LH3D_ATMOS_CLOUD_HEIGHT_MIN ? min(cloudheight, LH3D_ATMOS_CLOUD_HEIGHT_MAX)
-	                                                        : LH3D_ATMOS_CLOUD_HEIGHT_MIN;
+	speed = CLAMPED(speed, LH3D_ATMOS_FALL_SPEED_MIN, LH3D_ATMOS_FALL_SPEED_MAX);
+	cloudheight = CLAMPED(cloudheight, LH3D_ATMOS_CLOUD_HEIGHT_MIN, LH3D_ATMOS_CLOUD_HEIGHT_MAX);
 	if (superglow > 0.0f)
 	{
 		superglow -= time;
@@ -717,7 +716,7 @@ void LH3DAtmos::Update3D(float time)
 		int level = (int)((alignment - 0.6f) * 225.0f);
 		glowlevel = max(level, glowlevel);
 	}
-	glowlevel = glowlevel > 0 ? min(glowlevel, 90) : 0;
+	glowlevel = CLAMPED(glowlevel, 0, 90);
 	if (rc != NULL && needrainupdate)
 	{
 		needrainupdate = false;
@@ -1129,12 +1128,9 @@ void LH3DAtmos::UpdateGlow()
 					glow[GLOW_CHANNEL_BLUE] += (blue - glow[GLOW_CHANNEL_BLUE]) / 8;
 					glow[GLOW_CHANNEL_GREEN] += (green - glow[GLOW_CHANNEL_GREEN]) / 8;
 					glow[GLOW_CHANNEL_RED] += (red - glow[GLOW_CHANNEL_RED]) / 8;
-					glow[GLOW_CHANNEL_BLUE] =
-						glow[GLOW_CHANNEL_BLUE] > 0 ? min(glow[GLOW_CHANNEL_BLUE], maxGlowChannel) : 0;
-					glow[GLOW_CHANNEL_GREEN] =
-						glow[GLOW_CHANNEL_GREEN] > 0 ? min(glow[GLOW_CHANNEL_GREEN], maxGlowChannel) : 0;
-					glow[GLOW_CHANNEL_RED] =
-						glow[GLOW_CHANNEL_RED] > 0 ? min(glow[GLOW_CHANNEL_RED], maxGlowChannel) : 0;
+					glow[GLOW_CHANNEL_BLUE] = CLAMPED(glow[GLOW_CHANNEL_BLUE], 0, maxGlowChannel);
+					glow[GLOW_CHANNEL_GREEN] = CLAMPED(glow[GLOW_CHANNEL_GREEN], 0, maxGlowChannel);
+					glow[GLOW_CHANNEL_RED] = CLAMPED(glow[GLOW_CHANNEL_RED], 0, maxGlowChannel);
 					*dest++ = opaqueAlpha | (((glow[GLOW_CHANNEL_RED] + 0x80) >> 8) & 0xff00) |
 					          (((glow[GLOW_CHANNEL_GREEN] + 0x800) >> 12) & 0xf0) |
 					          ((glow[GLOW_CHANNEL_BLUE] + 0x8000) >> 16);
@@ -1165,12 +1161,9 @@ void LH3DAtmos::UpdateGlow()
 					glow[GLOW_CHANNEL_BLUE] += (blue - glow[GLOW_CHANNEL_BLUE]) / 8;
 					glow[GLOW_CHANNEL_GREEN] += (green - glow[GLOW_CHANNEL_GREEN]) / 8;
 					glow[GLOW_CHANNEL_RED] += (red - glow[GLOW_CHANNEL_RED]) / 8;
-					glow[GLOW_CHANNEL_BLUE] =
-						glow[GLOW_CHANNEL_BLUE] > 0 ? min(glow[GLOW_CHANNEL_BLUE], maxGlowChannel) : 0;
-					glow[GLOW_CHANNEL_GREEN] =
-						glow[GLOW_CHANNEL_GREEN] > 0 ? min(glow[GLOW_CHANNEL_GREEN], maxGlowChannel) : 0;
-					glow[GLOW_CHANNEL_RED] =
-						glow[GLOW_CHANNEL_RED] > 0 ? min(glow[GLOW_CHANNEL_RED], maxGlowChannel) : 0;
+					glow[GLOW_CHANNEL_BLUE] = CLAMPED(glow[GLOW_CHANNEL_BLUE], 0, maxGlowChannel);
+					glow[GLOW_CHANNEL_GREEN] = CLAMPED(glow[GLOW_CHANNEL_GREEN], 0, maxGlowChannel);
+					glow[GLOW_CHANNEL_RED] = CLAMPED(glow[GLOW_CHANNEL_RED], 0, maxGlowChannel);
 					*dest++ = opaqueAlpha | (((glow[GLOW_CHANNEL_RED] + 0x80) >> 8) & 0xff00) |
 					          (((glow[GLOW_CHANNEL_GREEN] + 0x800) >> 12) & 0xf0) |
 					          ((glow[GLOW_CHANNEL_BLUE] + 0x8000) >> 16);

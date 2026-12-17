@@ -284,8 +284,8 @@ void CameraExclusion::Adjust(CameraExclusion* exclusion, LHPoint pos, float radi
 		return;
 	}
 	exclusion->pos = pos;
-	exclusion->Radius = radius > 0.0f ? min(radius, 10000.0f) : 0.0f;
-	exclusion->Height = height > 0.0f ? min(height, 10000.0f) : 0.0f;
+	exclusion->Radius = CLAMPED(radius, 0.0f, 10000.0f);
+	exclusion->Height = CLAMPED(height, 0.0f, 10000.0f);
 }
 
 // BW1W120 00454b40 BW1M119 null
@@ -1113,7 +1113,7 @@ void CameraModeNew3::TriconDraw()
 		}
 		x = x > 16 ? (x < LHSys::TheSystem.screen.width - 16 ? x : LHSys::TheSystem.screen.width - 16) : 16;
 		int top = (screenHeight - visibleHeight) / 2;
-		y = y > top + 16 ? min(y, top + visibleHeight - 16) : top + 16;
+		y = CLAMPED(y, top + 16, top + visibleHeight - 16);
 		LHCoord screen;
 		screen.x = x;
 		screen.y = y;
@@ -1454,12 +1454,12 @@ void CameraModeNew3::ProcessKeyMovement(uint16_t key)
 	if (originY < focusY)
 	{
 		float height = (focusY - originY) * 3.0f;
-		speed = height > EdgeScrollMinSpeed ? min(height, EdgeScrollMinSpeed * 4.0f) : EdgeScrollMinSpeed;
+		speed = CLAMPED(height, EdgeScrollMinSpeed, EdgeScrollMinSpeed * 4.0f);
 	}
 	else
 	{
 		float height = (originY - focusY) * 3.0f;
-		speed = height > EdgeScrollMinSpeed ? min(height, EdgeScrollMaxSpeed) : EdgeScrollMinSpeed;
+		speed = CLAMPED(height, EdgeScrollMinSpeed, EdgeScrollMaxSpeed);
 	}
 	speed = speed * 0.5;
 
@@ -1692,7 +1692,7 @@ float CameraModeNew3::FindBestAngle(float heading, float distance, LHPoint& focu
 	normalPitch *= 0.5f;
 	float oldPitch = pitch * 0.2f;
 	pitch = oldPitch + normalPitch * 0.2 + 0.37699114390179034;
-	pitch = pitch > EIGHTH_PI_F ? min(pitch, PI_F / 3) : EIGHTH_PI_F;
+	pitch = CLAMPED(pitch, EIGHTH_PI_F, PI_F / 3);
 	if (best_score != NULL)
 	{
 		*best_score = bestScore;
@@ -1921,7 +1921,7 @@ void CameraModeNew3::UpdateClickParams(LHPoint& pos, LHPoint& focus, bool grab)
 	float pitch;
 	GCamera::GetHeadingAndPitchFromPoints(pos, focus, &heading, &pitch);
 	float t = pitch / PI_F / 6.0f;
-	t = t > 0.0f ? min(t, 1.0f) : 0.0f;
+	t = CLAMPED(t, 0.0f, 1.0f);
 	Length0x1c0 += (HeadingDistance - Length0x1c0) * t;
 }
 
@@ -2025,7 +2025,7 @@ bool CameraModeNew3::UpdateStrafe(LHPoint& pos, LHPoint& focus, float& yaw, floa
 			CameraHelp::CameraHelpCallback(CameraHelpReason_Dragging, pos, param_6);
 		}
 		double slope = tan(pitch);
-		slope = slope > 0.2f ? min(slope, 2.0) : 0.2f;
+		slope = CLAMPED(slope, 0.2f, 2.0);
 		LHPoint  move(dx * -0.16f, 0.0f, dy * 0.16f / slope);
 		LHMatrix rotation;
 		rotation.SetRotationY(-yaw);
@@ -2727,7 +2727,7 @@ void CameraModeNew3::Update()
 	else
 	{
 		float height = (originDest.y - focusDest.y) * 3.0f;
-		speed = height > EdgeScrollMinSpeed ? min(height, EdgeScrollMaxSpeed) : EdgeScrollMinSpeed;
+		speed = CLAMPED(height, EdgeScrollMinSpeed, EdgeScrollMaxSpeed);
 	}
 	zoom = speed * zoom;
 	Distance0x1a8 = max(CameraExclusion::Margin + 0.1f, zoom + Distance0x1a8);
@@ -2834,7 +2834,7 @@ void CameraModeNew3::Update()
 			}
 			float tilt = MouseTiltRate * Global_00c5b0c4;
 			float newPitch = pitch - tilt;
-			pitch = newPitch > -(PI_F / 6) ? min(newPitch, maxPitch) : -(PI_F / 6);
+			pitch = CLAMPED(newPitch, -(PI_F / 6), maxPitch);
 			Pitch0 -= tilt;
 			SmoothStrafeSpeedZ(tilt, dt);
 			local_bc = 1;
@@ -2868,7 +2868,7 @@ void CameraModeNew3::Update()
 			{
 				// Mac evaluates tan(pitch) once per use, so this clamp was probably a macro.
 				double slope = tan(pitch);
-				slope = slope > 0.2f ? min(slope, 2.0) : 0.2f;
+				slope = CLAMPED(slope, 0.2f, 2.0);
 				float    scale = speed * 0.001f;
 				LHPoint  move(-(scale * Global_00c5b0d4), 0.0f, scale * Global_00c5b0d0 / slope);
 				LHMatrix rotation;
@@ -3204,10 +3204,10 @@ void CameraModeNew3::Update()
 						    (Distance0x1a8 < GrabZoomMaxDistance && MouseDelta.y < 0))
 						{
 							double steepness = GrabZoomPitch - fabs(pitch);
-							steepness = steepness > 0.0 ? min(steepness, GrabZoomPitch) : 0.0;
+							steepness = CLAMPED(steepness, 0.0, GrabZoomPitch);
 							float factor =
 								exp((float)-MouseDelta.y / LHSys::TheSystem.screen.height * GrabZoomScale * steepness);
-							factor = factor > (1 / 1.03f) ? min(factor, 1.13f) : (1 / 1.03f);
+							factor = CLAMPED(factor, (1 / 1.03f), 1.13f);
 							float change = dt * 200.0f;
 							float minDistance = Distance0x1a8 - change;
 							float maxDistance2 = change + Distance0x1a8;
@@ -3367,7 +3367,7 @@ void CameraModeNew3::Update()
 						flyHeading = FindBestAngle(flyHeading, flyDistance, target, flyPitch, NULL);
 					}
 					focusDest = target;
-					flyPitch = flyPitch > EIGHTH_PI_F ? min(flyPitch, PI_F / 2.1f) : EIGHTH_PI_F;
+					flyPitch = CLAMPED(flyPitch, EIGHTH_PI_F, PI_F / 2.1f);
 					GCamera::SetPointFromPointDistanceHeadingAndPitch(&originDest, focusDest, flyDistance, flyHeading,
 					                                                  flyPitch);
 					local_b4 = 3;
@@ -3460,13 +3460,13 @@ void CameraModeNew3::Update()
 		}
 		break;
 	case 1: {
-		pitch = pitch > -(PI_F / 6) ? min(pitch, maxPitch) : -(PI_F / 6);
+		pitch = CLAMPED(pitch, -(PI_F / 6), maxPitch);
 		LHPoint direction = focusDest - originDest;
 		direction.FastNormalizeInline();
 		direction *= Length0x1c0;
 		direction.Add(originDest);
 		GCamera::SetPointFromPointDistanceHeadingAndPitch(&originDest, Heading0x12c, distance, yaw,
-		                                                  pitch > -(PI_F / 6) ? min(pitch, maxPitch) : -(PI_F / 6));
+		                                                  CLAMPED(pitch, -(PI_F / 6), maxPitch));
 		focusDest = Heading0x12c;
 		if (zoom == 0.0f)
 		{
@@ -3490,7 +3490,7 @@ void CameraModeNew3::Update()
 		float tanHalfFov = tan(LH3DTech::g_camera.fov * 0.5f);
 		float aspect = LHSys::TheSystem.screen.height * tanHalfFov / LHSys::TheSystem.screen.width;
 		GCamera::SetPointFromPointDistanceHeadingAndPitch(&originDest, Heading0x12c, distance, yaw,
-		                                                  pitch > -(PI_F / 6) ? min(pitch, maxPitch) : -(PI_F / 6));
+		                                                  CLAMPED(pitch, -(PI_F / 6), maxPitch));
 		LHPoint forward = originDest - Heading0x12c;
 		forward.FastNormalizeInline();
 		LHPoint up(0.0f, 1.0f, 0.0f);

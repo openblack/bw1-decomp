@@ -481,11 +481,15 @@ public:
 			return NULL;
 		}
 		uint32_t block = g_index_block[x >> 4][z >> 4];
+#ifdef VERSION_BW1WCI
+		return block != 0 ? &g_ptr_blocks[block]->Cells[x & LAND_BLOCK_MASK][z & LAND_BLOCK_MASK] : NULL;
+#else
 		if (block == 0)
 		{
 			return NULL;
 		}
 		return &g_ptr_blocks[block]->Cells[x & LAND_BLOCK_MASK][z & LAND_BLOCK_MASK];
+#endif
 	}
 	// Inliner IL size: 92
 	// BW1W120 inlined BW1M119 inlined
