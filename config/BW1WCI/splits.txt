@@ -1740,41 +1740,43 @@ Black/LandBalance.cpp:
 Black/LandFeature.cpp:
 	.text       start:0x005F9F80 end:0x005FB460
 	.CRT$XCU    start:0x00A369CC end:0x00A369D0 align:4
-	.data       start:0x00C640EC end:0x00C64240
-	.bss        start:0x00D98680 end:0x00D98740
+	.data       start:0x00C640EC end:0x00C641A8
+	.bss        start:0x00D98680 end:0x00D98720
 
 Black/Landscape.cpp:
 	.text       start:0x005FB460 end:0x005FE940
 	.rdata      start:0x0098293C end:0x009829F0
 	.CRT$XCU    start:0x00A369D0 end:0x00A369E8 align:4
-	.data       start:0x00C64240 end:0x00C6439C
-	.bss        start:0x00D98740 end:0x00D9E708
+	.data       start:0x00C641A8 end:0x00C64348
+	.bss        start:0x00D98720 end:0x00D9E708
 
 Black/Language.cpp:
-	.text       start:0x005FE940 end:0x005FEA30
+	.text       start:0x005FE940 end:0x005FEA00
 	.rdata      start:0x009829F0 end:0x00982A10
 	.rdata$r    start:0x00A22330 end:0x00A2237C
-	.CRT$XCU    start:0x00A369E8 end:0x00A369F0 align:4
+	.CRT$XCU    start:0x00A369E8 end:0x00A369EC align:4
+	.data       start:0x00C64348 end:0x00C64372
 	.bss        start:0x00D9E708 end:0x00D9E70C
 
 Black/LeashStatus.cpp:
-	.text       start:0x005FEA30 end:0x005FF850
+	.text       start:0x005FEA00 end:0x005FF850
 	.rdata      start:0x00982A10 end:0x00982A34
-	.CRT$XCU    start:0x00A369F0 end:0x00A36A08 align:4
-	.bss        start:0x00D9E70C end:0x00D9E724
+	.CRT$XCU    start:0x00A369EC end:0x00A36A08 align:4
+	.data       start:0x00C64374 end:0x00C6437C
+	.bss        start:0x00D9E70C end:0x00D9E728
 
 Black/LevelOfDetail.cpp:
 	.text       start:0x005FF850 end:0x005FFB20
 	.rdata      start:0x00982A34 end:0x00982A58
 	.rdata$r    start:0x00A22380 end:0x00A223CC
-	.data       start:0x00C6439C end:0x00C643E4
+	.data       start:0x00C64380 end:0x00C643DC
 
 Black/LHInetWeather.cpp:
 	.text       start:0x005FFB20 end:0x00602610
 	.rdata      start:0x00982A58 end:0x00982A78
 	.CRT$XCU    start:0x00A36A08 end:0x00A36A0C align:4
-	.data       start:0x00C643E4 end:0x00C646EC
-	.bss        start:0x00D9E724 end:0x00D9E738
+	.data       start:0x00C643DC end:0x00C646EC
+	.bss        start:0x00D9E728 end:0x00D9E738
 
 Black/LHNetBase.cpp:
 	.text       start:0x00602610 end:0x00603D00

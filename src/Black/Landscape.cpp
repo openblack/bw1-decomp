@@ -148,8 +148,11 @@ class Desintegration;
 #define DESINTEGRATION_V_SPEED        0.7
 #define DESINTEGRATION_V_SCALE        1.7f
 
-float           HandRadius = 1.0f;
-static int      LightHandSize = 12;
+float      HandRadius = 1.0f;
+static int LightHandSize = 12;
+#ifdef VERSION_BW1WCI
+bool ShowInfluence = true;
+#endif
 static int      Unused = 0;
 bool32_t        HandHoldingAbove = false;
 static bool32_t HandIsOverLand = false;

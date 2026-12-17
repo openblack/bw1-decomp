@@ -48,18 +48,37 @@ struct AnonGroup
 	}
 };
 #else
+struct AnonField;
+
+#define ANON_INSTANCE_STRING_SIZE 0x200
+
 struct AnonInstance
 {
-	uint8_t       field_0x0[0x2e4];
+	char Name[0x60];
+	union {
+		unsigned long ULong;
+		float         Float;
+		char          String[ANON_INSTANCE_STRING_SIZE];
+	} Value;
+	char          TypeInstance[0x80];
+	AnonField*    Field;
 	AnonInstance* Next;
 
 	// BW1W120 0042fc40 BW1M119 0118c4d0
 	~AnonInstance() { delete Next; }
 };
+static_assert(sizeof(AnonInstance) == 0x2e8, "Data type is of wrong size");
 
 struct AnonField
 {
-	uint8_t       field_0x0[0x11c];
+	char          Name[0x80];
+	char          TypeName[0x80];
+	char          Detail[12];
+	unsigned long NumInstances;
+	uint16_t      field_0x110;
+	uint16_t      Size;
+	uint8_t       Index;
+	bool32_t      HasDetail;
 	AnonInstance* Instances;
 	AnonField*    Next;
 
@@ -69,13 +88,22 @@ struct AnonField
 		delete Instances;
 		delete Next;
 	}
+
+	// BW1W120 005f2d80 BW1M119 01109c30
+	AnonInstance* AddInstance(char* name, unsigned long value);
+	// BW1W120 005f2e20 BW1M119 01109b20
+	AnonInstance* AddInstance(char* name, float value);
+	// BW1W120 005f2ec0 BW1M119 011099e0
+	AnonInstance* AddInstance(char* name, char* value);
 };
+static_assert(sizeof(AnonField) == 0x124, "Data type is of wrong size");
 
 struct AnonGroup
 {
-	uint8_t    field_0x0[0x88];
+	char       Name[0x88];
 	AnonField* Fields;
 	AnonGroup* Next;
+	uint32_t   field_0x90;
 
 	// BW1W120 0042fcc0 BW1M119 0118c400
 	~AnonGroup()
@@ -83,7 +111,11 @@ struct AnonGroup
 		delete Fields;
 		delete Next;
 	}
+
+	// BW1W120 005f2d40 BW1M119 inlined
+	void AddField(AnonField* field);
 };
+static_assert(sizeof(AnonGroup) == 0x94, "Data type is of wrong size");
 #endif
 
 struct LoaderAnon
@@ -117,6 +149,16 @@ struct LoaderAnon
 	// BW1W120 0042fbb0 BW1M119 inlined
 	~LoaderAnon() { delete Groups; }
 
+#ifndef VERSION_BW1WCI
+	// BW1W120 005f2bb0 BW1M119 inlined
+	AnonGroup* AddGroup(char* name);
+	// BW1W120 005f2c10 BW1M119 01109d40
+	AnonField* AddField(char* group_name, char* field_name, unsigned long index, unsigned long size, char* detail);
+	// BW1W120 005f2d00 BW1M119 inlined
+	AnonGroup* FindGroup(char* name);
+	// BW1W120 005f2f90 BW1M119 011096d0
+	unsigned long LoadData(char* info_str, char* id, unsigned long* buffer);
+#endif
 	// BW1W120 005f32f0 BW1M119 011090c0
 	void ReadVariableFile(char* file_name);
 #ifdef VERSION_BW1WCI
@@ -127,6 +169,24 @@ struct LoaderAnon
 #else
 	// BW1W120 005f3120 BW1M119 01109630
 	unsigned long LoadData(char* info_str, unsigned long index, unsigned long* buffer);
+	// BW1W120 005f3160 BW1M119 inlined
+	bool32_t IsDetailIncluded(AnonField* field);
+	// BW1W120 005f3210 BW1M119 01109530
+	char* IdFromPos(char* info_str, unsigned long index);
+	// BW1W120 005f3250 BW1M119 inlined
+	void SetValue(void* dest, unsigned long size, unsigned long value);
+	// BW1W120 005f3290 BW1M119 011093d0
+	void SetValue(void* dest, unsigned long size, char* value);
+	// BW1W120 005f35b0 BW1M119 01108f30
+	char* ReadLineFromBuffer(char* line, long max_length, char* source);
+	// BW1W120 005f3680 BW1M119 01108b90
+	void StoreFieldNames(char* line);
+	// BW1W120 005f39b0 BW1M119 01108860
+	void StoreInstances(char* line);
+	// BW1W120 005f3bb0 BW1M119 inlined
+	AnonField* FindField(AnonGroup* group, uint8_t index);
+	// BW1W120 005f3be0 BW1M119 inlined
+	void RemoveChar(char* dest, char* src, char c);
 #endif
 };
 #ifdef VERSION_BW1WCI

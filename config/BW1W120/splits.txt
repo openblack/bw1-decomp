@@ -1751,7 +1751,7 @@ Black/KeyBuffer.cpp:
 
 Black/LandAlignement.cpp:
 	.text       start:0x005E1C60 end:0x005E2870
-	.rdata      start:0x0092B284 end:0x0092B2D0
+	.rdata      start:0x0092B284 end:0x0092B2CC
 	.CRT$XCU    start:0x009C6D6C end:0x009C6D7C align:4
 	.data       start:0x00BF3378 end:0x00BF33F0
 	.bss        start:0x00D1A250 end:0x00D1A280
@@ -1764,6 +1764,7 @@ Black/LandBalance.cpp:
 
 Black/LandFeature.cpp:
 	.text       start:0x005E2A60 end:0x005E3E80
+	.rdata      start:0x0092B2CC end:0x0092B2D0
 	.CRT$XCU    start:0x009C6D84 end:0x009C6D8C align:4
 	.data       start:0x00BF34BC end:0x00BF3578
 	.bss        start:0x00D1A2A0 end:0x00D1A340
@@ -1780,27 +1781,28 @@ Black/Language.cpp:
 	.rdata      start:0x0092B340 end:0x0092B360
 	.rdata$r    start:0x009B1878 end:0x009B18C4
 	.CRT$XCU    start:0x009C6DA4 end:0x009C6DAC align:4
-	.data       start:0x00BF3600 end:0x00BF3638
+	.data       start:0x00BF3600 end:0x00BF362A
 	.bss        start:0x00D201A4 end:0x00D201A8
 
 Black/LeashStatus.cpp:
 	.text       start:0x005E6820 end:0x005E76C0
 	.rdata      start:0x0092B360 end:0x0092B384
 	.CRT$XCU    start:0x009C6DAC end:0x009C6DCC align:4
-	.bss        start:0x00D201A8 end:0x00D201C8
+	.data       start:0x00BF362C end:0x00BF3634
+	.bss        start:0x00D201A8 end:0x00D201C4
 
 Black/LevelOfDetail.cpp:
 	.text       start:0x005E76C0 end:0x005E79C0
 	.rdata      start:0x0092B384 end:0x0092B3A8
 	.rdata$r    start:0x009B18C8 end:0x009B1914
 	.CRT$XCU    start:0x009C6DCC end:0x009C6DD0 align:4
-	.data       start:0x00BF3638 end:0x00BF36A0
+	.data       start:0x00BF3638 end:0x00BF3698
 
 Black/LHInetWeather.cpp:
 	.text       start:0x005E79C0 end:0x005EA4E0
 	.rdata      start:0x0092B3A8 end:0x0092B3C8
 	.CRT$XCU    start:0x009C6DD0 end:0x009C6DD8 align:4
-	.data       start:0x00BF36A0 end:0x00BF39B0
+	.data       start:0x00BF3698 end:0x00BF39B0
 	.bss        start:0x00D201C8 end:0x00D201D0
 
 Black/LHNetBase.cpp:

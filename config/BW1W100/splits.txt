@@ -1671,23 +1671,24 @@ Black/Language.cpp:
 	.rdata      start:0x00869158 end:0x00869178
 	.rdata$r    start:0x008E52B0 end:0x008E52FC
 	.CRT$XCU    start:0x008F6958 end:0x008F695C align:4
-	.data       start:0x00B20440 end:0x00B20474
+	.data       start:0x00B20440 end:0x00B2046A
 	.bss        start:0x00C412B4 end:0x00C412B8
 
 Black/LeashStatus.cpp:
 	.text       start:0x005A6220 end:0x005A7020
 	.rdata      start:0x00869178 end:0x0086919C
 	.CRT$XCU    start:0x008F695C end:0x008F6978 align:4
-	.bss        start:0x00C412B8 end:0x00C412D8
+	.data       start:0x00B2046C end:0x00B20474
+	.bss        start:0x00C412B8 end:0x00C412D4
 
 Black/LevelOfDetail.cpp:
-	.data       start:0x00B20474 end:0x00B2048C
+	.data       start:0x00B20474 end:0x00B20482
 
 Black/LHInetWeather.cpp:
 	.text       start:0x005A7020 end:0x005A9410
 	.rdata      start:0x0086919C end:0x008691BC
 	.CRT$XCU    start:0x008F6978 end:0x008F697C align:4
-	.data       start:0x00B2048C end:0x00B20654
+	.data       start:0x00B20484 end:0x00B20654
 	.bss        start:0x00C412D8 end:0x00C412E0
 
 Black/LHNetBase.cpp:
