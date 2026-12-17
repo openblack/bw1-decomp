@@ -84,8 +84,8 @@ public:
 	                 float (GComputerPlayer::*cheat_function)(CPDesireNode& node),
 	                 bool32_t (GComputerPlayer::*perform_function)(CPDesireNode& node), float intensity_multiplier,
 	                 float suppression_on_success, float suppression_recovery_factor,
-	                 unsigned long process_interval_turns, long child0, long child1, long child2, long child3,
-	                 long child4, long child5, long child6, long child7)
+	                 unsigned long process_interval_turns, long child0 = -1, long child1 = -1, long child2 = -1,
+	                 long child3 = -1, long child4 = -1, long child5 = -1, long child6 = -1, long child7 = -1)
 	{
 		Name = name;
 		FindFunction = find_function;
