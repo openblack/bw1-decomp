@@ -2082,13 +2082,13 @@ Black/OnMapTrajectory.cpp:
 	.text       start:0x005ED6F0 end:0x005ED9A0
 	.rdata      start:0x0086EB88 end:0x0086EB9C
 	.CRT$XCU    start:0x008F6B94 end:0x008F6B9C align:4
-	.bss        start:0x00C65140 end:0x00C6514C
+	.bss        start:0x00C65140 end:0x00C65148
 
 Black/OOSDebug.cpp:
 	.text       start:0x005ED9A0 end:0x005EDAD0
 	.rdata      start:0x0086EB9C end:0x0086EBA8
 	.CRT$XCU    start:0x008F6B9C end:0x008F6BAC align:4
-	.bss        start:0x00C6514C end:0x00C65184
+	.bss        start:0x00C65148 end:0x00C65184
 
 Black/Packet.cpp:
 	.text       start:0x005EDAD0 end:0x005EF6C0
