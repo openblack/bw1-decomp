@@ -4973,6 +4973,9 @@
 0x0083FD8A copy_run 0x0083FCFB  # LH3DAnimation
 0x0084000B call_rel32 0x004034F9  # LandCell
 0x00840405 copy_run 0x0084000B  # LandCell
+0x00841A51 padding_bytes 5f5e5d33c05b81c49c00e951ffffff  # LH3DOrientSprite
+0x00841AA9 padding_bytes 8bc65e5bc20400  # LH3DOrientSprite
+0x00841F89 padding_bytes f7ff83c4045ec3  # LH3DOrientSprite
 0x00844577 jmp_run 0x00844437  # LH3DZSorter
 0x00844662 copy_run 0x00844577  # LH3DStorm
 0x00844936 jmp_run 0x00844662  # LH3DStorm
