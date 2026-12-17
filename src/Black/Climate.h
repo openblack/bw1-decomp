@@ -20,6 +20,11 @@ class LH3DStorm;
 struct LHPoint;
 struct WeatherInfo;
 
+enum RAIN_INFO_FLAGS
+{
+	RAIN_INFO_FLAG_RAINING = 1 << 0,
+};
+
 struct RainInfo
 {
 	float   Rain;
@@ -68,8 +73,28 @@ struct WindInfo
 	// BW1W120 00774a90 BW1M119 015ac210
 	void Init();
 	// BW1W120 00774aa0 BW1M119 01011750
-	void Process(float param_1, float param_2, float param_3);
+	void Process(float calm_speed, float storm_speed, float rain);
 };
+
+#define CLIMATE_METRES_PER_CELL   10
+#define CLIMATE_WIND_ARROW_HEIGHT 300.0f
+
+#define CLIMATE_PERCENT                  100
+#define CLIMATE_TO_FRACTION              0.01
+#define CLIMATE_STORM_SPACING            1000.0f
+#define CLIMATE_STORM_FALL_SPEED_SCALE   (1.0 / 30.0)
+#define CLIMATE_STORM_MIN_FALL_SPEED     0.5
+#define CLIMATE_STORM_MIN_RADIUS         160
+#define CLIMATE_STORM_MAX_RADIUS         900
+#define CLIMATE_STORM_RANDOM_RADIUS      1000
+#define CLIMATE_STORM_OUTER_RADIUS_SCALE 1.1
+#define CLIMATE_STORM_HEIGHT             300.0f
+#define CLIMATE_STORM_FADE               10.0f
+#define CLIMATE_STORM_TIME_PER_TURN      10.0f
+#define CLIMATE_STORM_MIN_TIME           20.0f
+#define CLIMATE_STORM_SHORT_TIME         8.0f
+#define CLIMATE_STORM_WIND_DRIFT         0.01f
+#define CLIMATE_SNOW_TEMPERATURE_SCALE   0.2
 
 enum CLIMATE_FLAGS
 {
@@ -98,21 +123,32 @@ public:
 	static LHPoint GetWindAtPoint(const LHPoint* point, bool recalc);
 
 	LH3DMapCoords            Pos;
-	uint8_t                  field_0x20[0x14];
+	float                    InnerRadius;
+	float                    OuterRadius;
+	long                     Id;
+	const GClimateInfo*      Info;
+	uint32_t                 field_0x30;
 	RainInfo                 Rain;
 	TempInfo                 Temp;
 	WindInfo                 Wind;
-	uint32_t                 field_0x58;
+	uint32_t                 MaxStorms;
 	LHLinkedList<LH3DStorm*> Storms;
-	uint32_t                 Flags;
-	uint8_t                  field_0x68[0x20];
+	uint8_t                  Flags;
+	uint32_t                 StormHeight;
+	float                    StormFallSpeed;
+	float                    field_0x70;
+	float                    StormSheetLightningMin;
+	float                    StormSheetLightningMax;
+	float                    StormForkLightningMin;
+	float                    StormForkLightningMax;
+	bool                     StormShade;
 
 	// Override methods
 
 	// BW1W120 007713d0 BW1M119 015a9660
 	virtual ~GClimate();
 	// BW1W120 007713e0 BW1M119 015a9410
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 0055ded0 BW1M119 015a5f10
 	virtual char* GetDebugText() { return "Climate:"; }
 	// BW1W120 007736e0 BW1M119 015a5f50
@@ -124,6 +160,11 @@ public:
 
 	// BW1W120 0055de80 BW1M119 inlined
 	GClimate() {}
+	// BW1W120 00771020 BW1M119 015a9c90
+	GClimate(long id);
+	// BW1W120 00771170 BW1M119 015a9970
+	GClimate(const MapCoords& coords, const GClimateInfo* info, float inner_radius, float outer_radius, float rotation,
+	         long id);
 	// BW1W120 007715b0 BW1M119 010675f0
 	static float GetSnow(const LHPoint& pos);
 	// BW1W120 007714f0 BW1M119 010843b0
@@ -138,14 +179,18 @@ public:
 	static void MoveStormByWind(LH3DStorm* storm, float time);
 	// BW1W120 00772670 BW1M119 0108ee70
 	static void DrawCircles(bool force);
+	// BW1W120 00771530 BW1M119 inlined
+	static bool IsSnowCovered(const LHPoint& point);
+	// BW1W120 00771b60 BW1M119 null
+	static void ForceRain();
 	// BW1W120 00771570 BW1M119 0108e620
 	static float GetRain(const LHPoint& pos);
 	// BW1W120 00772e00 BW1M119 015a7540
 	void CreateStorm();
 	// BW1W120 00772330 BW1M119 0107aa40
-	void Process(bool param_1);
+	void Process(bool update_weather);
 	// BW1W120 007727a0 BW1M119 015a7fe0
-	void SaveClimate(LHOSFile& file, const MapCoords& coords);
+	void SaveClimate(LHOSFile& file, const MapCoords& origin);
 
 	// BW1W120 00771300 BW1M119 015a96f0
 	static GClimate* Create(const MapCoords& coords, const GClimateInfo* info, float inner_radius, float outer_radius,
@@ -159,7 +204,7 @@ public:
 	// BW1W120 007731b0 BW1M119 015a7480
 	static GClimate* GetClimateWithId(long id);
 	// BW1W120 00772b80 BW1M119 015a7f00
-	static void SaveAllObjectTextFile(LHOSFile& file, const MapCoords& coords);
+	static bool32_t SaveAllObjectTextFile(LHOSFile& file, const MapCoords& origin);
 	// BW1W120 00771490 BW1M119 01033540
 	static WeatherInfo GetWeather(const LHPoint& point, bool recalc);
 	// BW1W120 00771640 BW1M119 010496b0
