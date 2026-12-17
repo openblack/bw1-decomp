@@ -177,7 +177,7 @@ TU **matched** only when `configure.py` entry is `Matching`; matching functions 
 
 ### Directory structure mirrors game libraries
 
-Game ships as `runblack.exe` plus few runtime DLLs. Remaining `LH*` directories, `zlib`, `jpeg` = static libraries linked into executable. `src/zlib`, `src/jpeg`, `src/mpg123`, `src/bink` = unmodified upstream releases: never edit, format, lint them.
+Game ships as `runblack.exe` plus few runtime DLLs. Remaining `LH*` directories, `zlib`, `jpeg` = static libraries linked into executable. `src/zlib`, `src/jpeg`, `src/mpg123`, `src/bink`, `src/IFC` = unmodified upstream releases: never edit, format, lint them. Where each comes from, and every other outside source: [`docs/reference_sources.md`](docs/reference_sources.md).
 
 | Directory | Module |
 |-----------|--------|
@@ -193,7 +193,8 @@ Game ships as `runblack.exe` plus few runtime DLLs. Remaining `LH*` directories,
 | `src/zlib` | static lib: zlib |
 | `src/jpeg` | static lib: IJG libjpeg 6b. Executable links compression side for `LHJpeg`'s screenshots; Creature Isle's links decoder too. `jconfig.h` is `jconfig.vc`, copied into build include directory as `install.doc` directs. |
 | `src/mpg123` | reference: mpg123 0.59k (Michael Hipp). LHAudio's `MPGAudioDecoder` is Lionhead's C++ port, includes its `huffman.h` and `tables.h`. |
-| `src/bink` | reference: RAD Game Tools' Bink SDK 1.0q headers (`bink.h`, `rad.h`, 2000-07-10, from Oni's source release). The game ships `binkw32.dll` 1.0w, whose exports are the same; LH3DLib's `LHVideoPlayer.h` includes it. |
+| `src/bink` | reference: RAD Game Tools' Bink SDK 1.0q headers (`bink.h`, `rad.h`, 2000-07-10). The game ships `binkw32.dll` 1.0w, whose exports are the same; LH3DLib's `LHVideoPlayer.h` includes it. |
+| `src/IFC` | reference: Immersion Foundation Classes 2.2 SDK headers. The game ships `IFC22.dll` 2.2.5, whose exports are the same; `InterfaceImmersion.cpp` includes it. |
 
 Mac build put Lionhead libraries in separate module, `LHCombined Release`; class whose BW1M119 symbols carry that tag belongs to library: header and source go under `src/Lionhead/` (usually `LH3DLib/development/`), never `src/Black/`. Game-side headers include it by full path (`<Lionhead/LH3DLib/development/...>`).
 
@@ -288,6 +289,8 @@ Target inlines different subset of calls than our build (helper stays `call` on 
 - Nested inline share = remaining/count, so number of inline candidates in function (even ones that end up calls) decides whether mid-size helper like `SetRenderState` stays call.
 - `tools/inline-budget.py callsets --all --target-only` lists which helpers stay calls in every target function; callers sharing body but different patterns show which helper cost differs.
 - Change helper's IL size without changing bytes: ternary instead of `if`, compound or chained assignment. Do not reach for `__forceinline` or invented layouts.
+
+Only difference = scratch registers rotated (target `eax`/`ecx`/`edx`, ours `ecx`/`edx`/`eax`) across one call's argument loads → usually direct member read where original called non-static inline accessor: `register-rotation-matching` skill.
 
 Only remaining difference = operand order of equal-cost x87 operations inside inlined bodies → c2 tie-break depending on how much IL inliner built earlier in function, not source's meaning. `tools/tiebreak-probe.py --dummies` confirms in one batch (some counts of unused locals match, others not). Don't hunt further; leave function nonmatching or ask human about fakematch. Other c2 behaviours (folded `__real@` constants, dead struct-member frame slots, inert slot ordering): [`docs/msvc6_matching_tips.md`](docs/msvc6_matching_tips.md).
 

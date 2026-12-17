@@ -1636,16 +1636,21 @@ Black/InterfaceHandState.cpp:
 	.bss        start:0x00D07080 end:0x00D07390
 
 Black/InterfaceImmersion.cpp:
-	.text       start:0x005D3620 end:0x005D4B00
-	.rdata      start:0x0091AB34 end:0x0091AB7C
+	.text       start:0x005D3620 end:0x005D42F0
+	.rdata      start:0x0091AB34 end:0x0091AB6C
 	.rdata$r    start:0x009A1528 end:0x009A158C
-	.CRT$XCU    start:0x009B6910 end:0x009B6918 align:4
 	.data       start:0x00BE1744 end:0x00BE1E08
-	.bss        start:0x00D07390 end:0x00D073B8
+	.bss        start:0x00D07390 end:0x00D073A8
+
+Black/InterfaceLeash.cpp:
+	.text       start:0x005D42F0 end:0x005D4A90
+	.rdata      start:0x0091AB6C end:0x0091AB78
+	.CRT$XCU    start:0x009B6910 end:0x009B6918 align:4
+	.bss        start:0x00D073A8 end:0x00D073B8
 
 Black/InterfaceMessage.cpp:
-	.text       start:0x005D4B00 end:0x005D6B30
-	.rdata      start:0x0091AB7C end:0x0091AB84
+	.text       start:0x005D4A90 end:0x005D6B30
+	.rdata      start:0x0091AB78 end:0x0091AB84
 	.CRT$XCU    start:0x009B6918 end:0x009B692C align:4
 	.data       start:0x00BE1E08 end:0x00BE1E5B
 	.bss        start:0x00D073B8 end:0x00D07678

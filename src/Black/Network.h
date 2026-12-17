@@ -96,4 +96,7 @@ struct GNetwork
 	bool32_t Close();
 };
 
+// BW1W120 006347e0 BW1M119 011165b0
+void SpecialMessageCallback(wchar_t* text);
+
 #endif /* BW1_DECOMP_NETWORK_INCLUDED_H */

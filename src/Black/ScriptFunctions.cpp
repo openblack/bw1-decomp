@@ -99,12 +99,8 @@
 #include "WeatherThing.h"
 #include "WorshipSite.h"
 
-class CImmMouse;
-
 // BW1W120 00bec284
 extern TempleRoomsEnum CurrentRoom;
-// BW1W120 00d18588
-extern CImmMouse* ImmersionMouse;
 
 static uint32_t UnusedStatic = 0;
 bool32_t        CreatureRoom::CreatureInTemple = false;
@@ -3203,8 +3199,7 @@ void GScript::SetHurtByFire()
 
 void GScript::ImmersionExists()
 {
-	GGame::g_game->MyInterface();
-	g_scriptDLL->PUSH((void*)(ImmersionMouse != NULL), VMType_BOOLEAN);
+	g_scriptDLL->PUSH((void*)GGame::g_game->MyInterface()->IsImmersionInstalled(), VMType_BOOLEAN);
 }
 
 void GScript::SetIntroBuilding()

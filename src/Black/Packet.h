@@ -333,4 +333,11 @@ public:
 	GameThingWithPos* GetObjectFromIndex();
 };
 
+#define PACKET_SEND_TIMES_COUNT 0x20
+
+// BW1W120 00d443d4
+extern uint32_t PacketSendTimes[PACKET_SEND_TIMES_COUNT];
+// BW1W120 00d44454
+extern uint32_t PacketLatency;
+
 #endif /* BW1_DECOMP_PACKET_INCLUDED_H */
