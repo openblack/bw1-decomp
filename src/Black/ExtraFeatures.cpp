@@ -9,6 +9,11 @@
 
 #include "Game.h" /* For GGame */
 
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 4)
+#endif
+
 #define BWSETUP_REGISTRY_KEY         "Software\\Lionhead Studios Ltd\\Black & White\\BWSetup"
 #define CURRENT_VERSION_REGISTRY_KEY "Software\\Microsoft\\Windows\\CurrentVersion"
 #define FEATURE_NAME_LENGTH          0x100
@@ -82,10 +87,8 @@ static bool BWCheckFeatureIsEnabled(FeatureTableEntry* entry)
 	{
 		return true;
 	}
-	uint32_t* keys = (uint32_t*)NEW(88) uint8_t[FEATURE_KEY_BUFFER_SIZE];
-#else
-	uint32_t* keys = (uint32_t*)NEW(84) uint8_t[FEATURE_KEY_BUFFER_SIZE];
 #endif
+	uint32_t*     keys = (uint32_t*)NEW(84) uint8_t[FEATURE_KEY_BUFFER_SIZE];
 	unsigned long keysSize = FEATURE_KEY_BUFFER_SIZE;
 	if (keysSize == 0)
 	{
