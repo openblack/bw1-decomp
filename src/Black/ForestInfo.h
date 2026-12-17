@@ -15,10 +15,15 @@ class GForestInfo : public GContainerInfo
 public:
 	uint32_t DefaultNoTrees;
 
-	// Override methods
+	// Static data
 
-	// BW1W120 005399c0 BW1M119 010fbc00
-	virtual ~GForestInfo();
+	// BW1W120 00cd04a8
+	static GForestInfo Info;
+
+	// Static methods
+
+	// BW1W120 inlined BW1M119 010fbb70
+	static GForestInfo* GetInfo() { return &Info; }
 };
 
 #endif /* BW1_DECOMP_FOREST_INFO_INCLUDED_H */

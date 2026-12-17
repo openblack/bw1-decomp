@@ -484,6 +484,8 @@
 0x0052754B call_rel32 0x00401879  # Feature
 0x0052781B call_rel32 0x00401879  # Feature
 0x0052786B call_rel32 0x00401879  # Feature
+0x0052B59A call_indirect 0x008A9888  # FireFly: __imp__mmioAscend@12
+0x0052C16A call_indirect 0x008A991C  # FireFly: __imp__ioctlsocket@4
 0x0052DB8B call_rel32 0x00401879  # Fixed
 0x0052E3FA call_indirect 0x008A901C  # Fixed: __imp__TrackMouseEvent@4
 0x0052EE0A call_indirect 0x008A97AC  # Fixed: __imp__ShellExecuteA@4
@@ -491,6 +493,12 @@
 0x0052F0CB call_rel32 0x00401879  # Fixed
 0x0052F1EB call_rel32 0x00401879  # Fixed
 0x0052F50B call_rel32 0x00401879  # Fixed
+0x00539A5B call_rel32 0x00401879  # Forest
+0x00539D6A call_indirect 0x008A901C  # Forest: __imp__TrackMouseEvent@4
+0x0053A00B call_rel32 0x00401879  # Forest
+0x0053AC4A call_indirect 0x008A97AC  # Forest: __imp__ShellExecuteA@4
+0x0053ACEB call_rel32 0x00401879  # Forest
+0x0053B3BA call_indirect 0x008A99A0  # Forest: __imp_?Connect@Dialup@@QAEHHP6GXHPAX@ZPAG20@Z
 0x0054624B call_rel32 0x00401879  # FrontEndSetupGame
 0x00546CFB call_rel32 0x00401879  # FrontEndSetupGame
 0x0054885A call_indirect 0x008A98DC  # FrontEndSetupGame

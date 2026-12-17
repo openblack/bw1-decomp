@@ -267,7 +267,7 @@ public:
 		{
 			bool            FootballSubStateDone;
 			uint8_t         FootballSubStateTurns;
-			uint8_t         field_0x11a;
+			uint8_t         FootballPositionIndex;
 			LHPTR<Football> football; // Football states: current match.
 		};
 		struct

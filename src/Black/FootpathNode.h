@@ -59,6 +59,8 @@ public:
 
 	// BW1W120 00534d90 BW1M119 inlined
 	float GetDistance(const MapCoords& pos) const;
+	// BW1W120 00534db0 BW1M119 null
+	void Draw(uint32_t colour);
 	// BW1W120 inlined BW1M119 inlined
 	bool IsHidden() const { return Hidden || InsideObstacle; }
 	// BW1W120 005389d0 BW1M119 010ed1c0

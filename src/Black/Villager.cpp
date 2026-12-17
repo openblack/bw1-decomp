@@ -2767,7 +2767,7 @@ bool32_t Villager::SaveFootball(GameOSFile& file)
 {
 	file.WriteIt(FootballSubStateDone);
 	file.WriteIt(FootballSubStateTurns);
-	file.WriteIt(field_0x11a);
+	file.WriteIt(FootballPositionIndex);
 	file.WritePtr(football.Get());
 	return true;
 }
@@ -2776,7 +2776,7 @@ bool32_t Villager::LoadFootball(GameOSFile& file)
 {
 	file.ReadIt(FootballSubStateDone);
 	file.ReadIt(FootballSubStateTurns);
-	file.ReadIt(field_0x11a);
+	file.ReadIt(FootballPositionIndex);
 	file.ReadPtr((GameThing**)&football);
 	return true;
 }

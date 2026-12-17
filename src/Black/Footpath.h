@@ -58,8 +58,22 @@ public:
 
 	// BW1W120 00535550 BW1M119 010f2f20
 	static bool32_t SaveAll(LHOSFile& file, const MapCoords* offset);
+	// BW1W120 00535360 BW1M119 null
+	static void DrawAll();
+	// BW1W120 005353a0 BW1M119 null
+	static GFootpath* FindNearestFootpath(const MapCoords& pos, float max_distance);
+	// BW1W120 00535440 BW1M119 null
+	static bool RemoveNearestNode(GFootpath* footpath, const MapCoords& pos, float max_distance);
+	// BW1W120 005354b0 BW1M119 null
+	static bool RemoveNearestNode(const MapCoords& pos, float max_distance);
+	// BW1W120 00535540 BW1M119 null
+	static bool ValidateAll();
+	// BW1W120 00535720 BW1M119 null
+	static void AddPosToCurrentFootpath(const MapCoords& coords);
 	// BW1W120 00535850 BW1M119 010f21f0
 	static void GenerateRoutesBetween(GameThingWithPos* from, GameThingWithPos* to);
+	// BW1W120 00535cd0 BW1M119 null
+	static bool GenerateRoutesFrom(Town* town, GameThingWithPos* from, int max_routes);
 	// BW1W120 00535df0 BW1M119 010f2140
 	static bool32_t FindPathAsRoute(const MapCoords& from, const MapCoords& to, GFootpath** footpath,
 	                                bool32_t& backwards);
@@ -86,6 +100,8 @@ public:
 
 	// BW1W120 00534dc0 BW1M119 010f3e00
 	GFootpath();
+	// BW1W120 00534e50 BW1M119 null
+	GFootpath(const MapCoords& start);
 	// BW1W120 00534eb0 BW1M119 010f3b20
 	GFootpath(GameThingWithPos* from, GameThingWithPos* to);
 
@@ -97,6 +113,12 @@ public:
 	int GetID();
 	// BW1W120 00534fc0 BW1M119 010f3630
 	void AddPos(const MapCoords& coords);
+	// BW1W120 00535010 BW1M119 null
+	void AddUnrealPos(const MapCoords& coords);
+	// BW1W120 00535060 BW1M119 null
+	void RemovePos(const MapCoords& coords);
+	// BW1W120 005350d0 BW1M119 null
+	bool32_t ContainsPos(const MapCoords& coords);
 	// BW1W120 00535120 BW1M119 010f3510
 	GFootpathNode* GetEndNonHiddenNode(MapCoords& pos, bool32_t backwards);
 	// BW1W120 005351a0 BW1M119 010f3400
@@ -108,6 +130,12 @@ public:
 	FOOTPATH_POS GetNextPos(GFootpathNode*& next_node, MapCoords& next_pos, bool32_t backwards);
 	// BW1W120 005352c0 BW1M119 010f3110
 	GFootpathNode* GetNearestPos(const MapCoords& pos, bool32_t backwards);
+	// BW1W120 00535380 BW1M119 null
+	void Draw();
+	// BW1W120 00535390 BW1M119 null
+	void DrawNodes(uint32_t colour);
+	// BW1W120 005353f0 BW1M119 null
+	GFootpathNode* GetNearestNode(const MapCoords& pos, float& distance);
 	// BW1W120 005355c0 BW1M119 010f2d00
 	bool32_t SaveObject(LHOSFile& file, const MapCoords* offset);
 	// BW1W120 00538eb0 BW1M119 010ec330
@@ -121,6 +149,8 @@ public:
 	static char LinkFilename[];
 	// BW1W120 00cd0488
 	static bool32_t LinksLoaded;
+	// BW1W120 00cd0494
+	static GFootpath* CurrentFootpath;
 };
 
 // BW1W120 00535780 BW1M119 010f2bf0
