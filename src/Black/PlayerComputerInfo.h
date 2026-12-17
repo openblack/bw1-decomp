@@ -63,8 +63,10 @@ public:
 		PLAYER_OBJECT_LAST,
 	};
 
+	// BW1W120 inlined BW1M119 014baf20
 	static CPDesireNodeInfo* GetInfo();
 
+	// BW1W120 00d48088
 	static CPDesireNodeInfo Infos[PLAYER_OBJECT_LAST];
 };
 
@@ -130,8 +132,10 @@ public:
 		PLAYER_ACTION_LAST,
 	};
 
+	// BW1W120 inlined BW1M119 014beb90
 	static CPDesireNodeInfo* GetInfo();
 
+	// BW1W120 00d497f8
 	static CPDesireNodeInfo Infos[PLAYER_ACTION_LAST];
 };
 
@@ -162,8 +166,10 @@ public:
 		PLAYER_DESIRE_LAST,
 	};
 
+	// BW1W120 inlined BW1M119 014c2d90
 	static CPDesireNodeInfo* GetInfo();
 
+	// BW1W120 00d4b148
 	static CPDesireNodeInfo Infos[PLAYER_DESIRE_LAST];
 };
 
@@ -181,8 +187,10 @@ public:
 		PLAYER_INTERACTS_WITH_LAST,
 	};
 
+	// BW1W120 inlined BW1M119 014c4550
 	static CPDesireNodeInfo* GetInfo();
 
+	// BW1W120 00d4ba30
 	static CPDesireNodeInfo Infos[PLAYER_INTERACTS_WITH_LAST];
 };
 

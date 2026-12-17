@@ -2,6 +2,7 @@
 
 #include "PlayerComputer.h"
 
+// BW1W120 00d4bd00
 static uint32_t UnusedStatic = 0;
 
 CPDesireNodeInfo CDesireTopLayerInfo::Infos[] = {
