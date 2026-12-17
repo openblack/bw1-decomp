@@ -15,9 +15,6 @@ inline GBaseInfo* GTribeInfo::GetBaseInfo(uint32_t& info_count)
 	return Infos;
 }
 
-// Fabricated: an unreferenced 4-byte static at the start of .bss in every Windows
-// build, just ahead of Infos' initializer guard. Nothing names it; this name
-// hashes ahead of the guard.
 static float spare;
 
 GTribeInfo GTribeInfo::Infos[TRIBE_TYPE_LAST];
