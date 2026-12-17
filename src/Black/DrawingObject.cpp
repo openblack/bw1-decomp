@@ -622,7 +622,7 @@ static void DrawStatBar(unsigned long colour, int x_min, int y_min, int x_max, i
 	SetupThing::DrawBevBox(x_min, y_min, x_max, y_max, STAT_BAR_BEVEL_STYLE, STAT_BAR_OUTLINE_THICKNESS, -1,
 	                       0xffffffff);
 	int fillEnd = (int)(x_min + STAT_BAR_BORDER + (x_max - x_min - 2 * STAT_BAR_BORDER) * fraction);
-	fillEnd = fillEnd > x_min ? min(fillEnd, x_max) : x_min;
+	fillEnd = CLAMPED(fillEnd, x_min, x_max);
 	if (centred)
 	{
 		int centre = (x_min + x_max) / 2;
@@ -658,7 +658,7 @@ void DrawCreatureFightStats(float life1, float energy1, wchar_t* name1, float li
 	float    lives[FIGHT_STATS_FIGHTERS] = {life1, life2};
 	float    energies[FIGHT_STATS_FIGHTERS] = {energy1, energy2};
 
-	int drawAlpha = alpha > 0 ? min(alpha, MAX_DRAW_ALPHA) : 0;
+	int drawAlpha = CLAMPED(alpha, 0, MAX_DRAW_ALPHA);
 	if (drawAlpha < 1)
 	{
 		return;
@@ -680,8 +680,8 @@ void DrawCreatureFightStats(float life1, float energy1, wchar_t* name1, float li
 	int y = yMin + unit;
 	for (int i = 0; i < FIGHT_STATS_FIGHTERS; i++)
 	{
-		lives[i] = lives[i] > 0.0f ? min(lives[i], 1.0f) : 0.0f;
-		energies[i] = energies[i] > 0.0f ? min(energies[i], 1.0f) : 0.0f;
+		lives[i] = CLAMPED(lives[i], 0.0f, 1.0f);
+		energies[i] = CLAMPED(energies[i], 0.0f, 1.0f);
 
 		DrawStatBar(LH3D_BLEND_COLOR(0xff2080ff, 0xff8080ff, (long)(energies[i] * 255.0f)), x,
 		            (int)(y + unit * FIGHT_STATS_ENERGY_BAR_TOP), x + unit * FIGHT_STATS_BAR_WIDTH,
@@ -727,16 +727,16 @@ void DrawCreatureStats(float life_loss, float energy_loss, float exhaustion, flo
 		return;
 	}
 
-	int drawAlpha = alpha > 0 ? min(alpha, MAX_DRAW_ALPHA) : 0;
+	int drawAlpha = CLAMPED(alpha, 0, MAX_DRAW_ALPHA);
 	if (drawAlpha < 1)
 	{
 		return;
 	}
 
-	life_loss = life_loss > 0.0f ? min(life_loss, 1.0f) : 0.0f;
-	energy_loss = energy_loss > 0.0f ? min(energy_loss, 1.0f) : 0.0f;
-	exhaustion = exhaustion > 0.0f ? min(exhaustion, 1.0f) : 0.0f;
-	hand_value = hand_value > -1.0f ? min(hand_value, 1.0f) : -1.0f;
+	life_loss = CLAMPED(life_loss, 0.0f, 1.0f);
+	energy_loss = CLAMPED(energy_loss, 0.0f, 1.0f);
+	exhaustion = CLAMPED(exhaustion, 0.0f, 1.0f);
+	hand_value = CLAMPED(hand_value, -1.0f, 1.0f);
 
 	int oldDrawAlpha = SetupThing::DrawAlpha;
 	SetupThing::DrawAlpha = drawAlpha;
@@ -2146,7 +2146,7 @@ void PileFood::Draw()
 		if (potType == POT_INFO_MAGIC_FOOD || potType == POT_INFO_STORAGE_PIT_FOOD_PILE)
 		{
 			float raised = altitude / GetHeight() + 1.0f;
-			raised = raised > 0.0f ? min(raised, 1.0f) : 0.0f;
+			raised = CLAMPED(raised, 0.0f, 1.0f);
 			static float uvSpeed = 0.25f;
 			static_cast<LH3DObject*>(Game3dObject)->SetAnimatedUV(0.0f, (1.0f - raised) * uvSpeed);
 		}

@@ -1420,15 +1420,11 @@ int Town::GetNumPlayersWithBelief()
 
 int Town::GetBeliefOrderForPlayer(unsigned long player_number)
 {
-	float playerBelief = GetBeliefInPlayer(GGame::g_game->GetPlayer(player_number)) > 0.0f
-	                         ? min(GetBeliefInPlayer(GGame::g_game->GetPlayer(player_number)), 1.0f)
-	                         : 0.0f;
+	float playerBelief = CLAMPED(GetBeliefInPlayer(GGame::g_game->GetPlayer(player_number)), 0.0f, 1.0f);
 	int   order = 0;
 	for (unsigned long i = 0; i < _PLAYER_NAME_COUNT; i++)
 	{
-		float otherBelief = GetBeliefInPlayer(GGame::g_game->GetPlayer(i)) > 0.0f
-		                        ? min(GetBeliefInPlayer(GGame::g_game->GetPlayer(i)), 1.0f)
-		                        : 0.0f;
+		float otherBelief = CLAMPED(GetBeliefInPlayer(GGame::g_game->GetPlayer(i)), 0.0f, 1.0f);
 		if (i != player_number)
 		{
 			if (playerBelief < otherBelief || (playerBelief == otherBelief && i > player_number))

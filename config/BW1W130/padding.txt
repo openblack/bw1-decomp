@@ -1727,6 +1727,16 @@
 0x0052688B call_rel32 0x00403C49  # EditorIconPlace
 0x005268E4 padding_bytes 8b068bceff10db005f5e5bc3  # EditorIconPlace
 0x0052691B call_rel32 0x00403C49  # EditorIconPlace
+0x00528DF3 padding_bytes 5e8d042b5d5b81c4e96affffff  # fallingspell
+0x00528E1B call_rel32 0x00403C49  # fallingspell
+0x00528E45 padding_bytes c705f8a6d400ffffffffc3  # fallingspell
+0x00528E72 padding_bytes 04d80dd4038b00d805e9c2ffffff  # fallingspell
+0x005291A6 padding_bytes 038b00d805b4f38a00c3  # fallingspell
+0x005295E9 padding_bytes 5b83c438c21c00  # fallingspell
+0x00529679 padding_bytes 98f3e969ffffff  # fallingspell
+0x00529913 padding_bytes 83c404895e3c5f5ee959fdffff  # fallingspell
+0x00529F48 padding_bytes ff5f5b5e83c448c3  # fallingspell
+0x0052A3AB call_rel32 0x00403C49  # fallingspell
 0x0052A463 copy_run 0x0052A3AB  # Feature
 0x0052A493 jmp_run 0x0052A463  # Feature
 0x0052A4F6 jmp_run 0x0052A493  # Feature

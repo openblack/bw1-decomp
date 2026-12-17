@@ -30,7 +30,7 @@ struct LH3DCamera
 	LH3DCameraKey Keys[];   /* 0xc */
 
 	// BW1W120 0086d4a0 BW1M119 011690a0 (LHCombined Release)
-	static LH3DCamera* Create(void* data, bool with_matrices);
+	static LH3DCamera* Create(void* data);
 
 	// BW1W120 0086d760 BW1M119 01168860 (LHCombined Release)
 	void __fastcall GetCamera(LH3DObject* object, unsigned long time, LHPoint* position, LHPoint* focus,

@@ -478,6 +478,8 @@
 0x005256CA call_indirect 0x008A903C  # Effect: __imp__DirectXSetupGetVersion
 0x0052573A call_indirect 0x008A9874  # Effect: __imp__IsWindow@4
 0x00525C1A call_indirect 0x008A94D0  # ExtraFeatures: __imp_?Open@LHHttp2@@QAE?AW4LH_RETURN@@PADG@Z
+0x00525CCB call_rel32 0x00401879  # fallingspell
+0x0052725B call_rel32 0x00401879  # fallingspell
 0x0052754B call_rel32 0x00401879  # Feature
 0x0052781B call_rel32 0x00401879  # Feature
 0x0052786B call_rel32 0x00401879  # Feature

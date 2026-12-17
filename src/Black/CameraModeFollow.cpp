@@ -76,17 +76,7 @@ CameraModeFollow::CameraModeFollow(GCamera* camera, GameThingWithPos* target, fl
 			float   distance = sqrt(delta.z * delta.z + delta.x * delta.x + delta.y * delta.y);
 			float   maxDistance = GCamera::GetThingViewingDistance(Target);
 			float   minDistance = Target->GetHeight() * 2.0f;
-			if (distance > minDistance)
-			{
-				if (distance >= maxDistance)
-				{
-					distance = maxDistance;
-				}
-			}
-			else
-			{
-				distance = minDistance;
-			}
+			distance = CLAMPED(distance, minDistance, maxDistance);
 			ViewingDistance = distance;
 		}
 	}
@@ -267,8 +257,7 @@ void CameraModeFollow::SetToDestinationPosition()
 
 void CameraModeFollow::Update()
 {
-	ViewingDistance = ViewingDistance > CameraFollowMinViewingDistance ? min(ViewingDistance, 1500.0f)
-	                                                                   : CameraFollowMinViewingDistance;
+	ViewingDistance = CLAMPED(ViewingDistance, CameraFollowMinViewingDistance, 1500.0f);
 
 	float time = camera->time > CameraFollowBlendDuration ? CameraFollowEndZoomTime
 	                                                      : (CameraFollowEndZoomTime - CameraFollowStartZoomTime) *
@@ -472,17 +461,7 @@ void CameraModeFollow::ProcessKeyMovement(uint16_t key)
 		{
 			Heading -= KeyMoveX * PI_F / LHSys::TheSystem.screen.width;
 			float pitch = Pitch - KeyMoveY * CameraFollowKeySpeed;
-			if (pitch > CameraFollowMinPitch)
-			{
-				if (pitch >= CameraFollowMaxPitch)
-				{
-					pitch = CameraFollowMaxPitch;
-				}
-			}
-			else
-			{
-				pitch = CameraFollowMinPitch;
-			}
+			pitch = CLAMPED(pitch, CameraFollowMinPitch, CameraFollowMaxPitch);
 			Pitch = pitch;
 		}
 		else
@@ -492,17 +471,7 @@ void CameraModeFollow::ProcessKeyMovement(uint16_t key)
 	}
 
 	float distance = zoom * ViewingDistance;
-	if (distance > CameraFollowMinViewingDistance)
-	{
-		if (distance >= 1000.0f)
-		{
-			distance = 1000.0f;
-		}
-	}
-	else
-	{
-		distance = CameraFollowMinViewingDistance;
-	}
+	distance = CLAMPED(distance, CameraFollowMinViewingDistance, 1000.0f);
 	ViewingDistance = distance;
 
 	if (UseOffsets)

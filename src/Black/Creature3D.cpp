@@ -220,10 +220,10 @@ void AddToVectorOfMovingLiving(Living* living, float time, LHPoint* pos)
 	}
 }
 
-static LH3DColor     BruiseColours[3];
-static LH3DColor     BloodColours[3];
-static LH3DCreature* SparklingCreature;
-bool32_t             AlwaysSetLookPoint;
+static LH3DColor BruiseColours[3];
+static LH3DColor BloodColours[3];
+LH3DCreature*    LH3DCreature::SparklingCreature;
+bool32_t         AlwaysSetLookPoint;
 // fabricated name. Set when AddFightIntersection(long, MeshIntersect&) records a hit, cleared by
 // ValidateLastFightIntersection and ReceivedFightImpact3d. Interface.cpp and InterfaceAction.cpp write it too, so the
 // original has external linkage.
@@ -3650,7 +3650,7 @@ void LH3DCreature::StateAction()
 				lineIn->DanceBeat += (long)(lineIn->LineBeat + 0.5f) - (long)(lineIn->DanceBeat + 0.5f);
 			}
 			float pull = dt * 10.0f;
-			pull = pull > -1.0f ? min(pull, 1.0f) : -1.0f;
+			pull = CLAMPED(pull, -1.0f, 1.0f);
 			lineIn->DanceBeat += pull * drift;
 			// The animation's own tempo, folded into 81..162 bpm.
 			float animTempo = 60000.0f / (long)anim->Duration;

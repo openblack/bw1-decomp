@@ -1037,15 +1037,12 @@ Black/Effect.cpp:
 	.CRT$XCU    start:0x008F6538 end:0x008F6540 align:4
 	.bss        start:0x00BE7988 end:0x00BEAA98
 
-Black/ExtraFeatures.cpp:
-	.data       start:0x00B16E58 end:0x00B16E94
-
 Black/fallingspell.cpp:
 	.text       start:0x004FCB40 end:0x004FE110
 	.rdata      start:0x00817318 end:0x00817360
 	.rdata$r    start:0x008DFB40 end:0x008DFB94
 	.CRT$XCU    start:0x008F6540 end:0x008F6548 align:4
-	.data       start:0x00B16E94 end:0x00B16ED0
+	.data       start:0x00B16E58 end:0x00B16ED0
 	.bss        start:0x00BEAA98 end:0x00BEAAA0
 
 Black/Feature.cpp:

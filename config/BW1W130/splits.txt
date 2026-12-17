@@ -1108,14 +1108,14 @@ Black/Effect.cpp:
 Black/ExtraFeatures.cpp:
 	.text       start:0x00528B20 end:0x00528DD0
 	.CRT$XCU    start:0x00A46824 end:0x00A4682C align:4
-	.data       start:0x00C6A40C end:0x00C6A484
+	.data       start:0x00C6A40C end:0x00C6A448
 
 Black/fallingspell.cpp:
 	.text       start:0x00528DD0 end:0x0052A3E0
 	.rdata      start:0x008DDBCC end:0x008DDC14
 	.rdata$r    start:0x00A2C240 end:0x00A2C294
 	.CRT$XCU    start:0x00A4682C end:0x00A46838 align:4
-	.data       start:0x00C6A484 end:0x00C6A4C8
+	.data       start:0x00C6A448 end:0x00C6A4C8
 	.bss        start:0x00D4A6F8 end:0x00D4A700
 
 Black/Feature.cpp:

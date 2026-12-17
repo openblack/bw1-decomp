@@ -23,7 +23,7 @@ struct LH3DMatrixCamera
 	LH3DCameraMatrixKey Keys[];   /* 0xc */
 };
 
-LH3DCamera* LH3DCamera::Create(void* data, bool with_matrices)
+LH3DCamera* LH3DCamera::Create(void* data)
 {
 	LH3DCamera* camera = (LH3DCamera*)LH3DMem::Alloc(((LH3DCamera*)data)->Size);
 	memcpy(camera, data, ((LH3DCamera*)data)->Size);

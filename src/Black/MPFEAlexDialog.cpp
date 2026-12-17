@@ -118,11 +118,11 @@ uint32_t __stdcall pingdraw(SetupList* list, int index, int x_min, int y_min, in
 					int ping = player->Ping;
 					if (ping >= 0)
 					{
-						ping = ping > 0 ? min(ping, 500) : 0;
+						ping = CLAMPED(ping, 0, 500);
 						int bars = (ping + 99) / 100;
-						bars = bars > 1 ? min(bars, 5) : 1;
+						bars = CLAMPED(bars, 1, 5);
 						int level = 0xff - (ping << 8) / 500;
-						level = level > 0 ? min(level, 0x100) : 0;
+						level = CLAMPED(level, 0, 0x100);
 						unsigned long colour;
 						if (level < 0x80)
 						{
@@ -135,8 +135,8 @@ uint32_t __stdcall pingdraw(SetupList* list, int index, int x_min, int y_min, in
 						int size = (clip_max - clip_min) / 2;
 						clip_min += size / 2;
 						clip_max -= size / 2;
-						clip_min = clip_min > y_min ? min(clip_min, y_max) : y_min;
-						clip_max = clip_max > y_min ? min(clip_max, y_max) : y_min;
+						clip_min = CLAMPED(clip_min, y_min, y_max);
+						clip_max = CLAMPED(clip_max, y_min, y_max);
 						if (clip_max > clip_min + 2 && LH3DAtmos::mat0 != NULL)
 						{
 							int x = x_min + 4;
@@ -1461,7 +1461,7 @@ void __stdcall ChannelBox::LandCallback(int message, SetupBox* box, SetupControl
 		if (progress == -1.0f)
 		{
 			progress = (GetTickCount() & 0xfff) * 100 / 4096;
-			progress = progress > 1.0f ? min(progress, 100.0f) : 1.0f;
+			progress = CLAMPED(progress, 1.0f, 100.0f);
 		}
 		if (progress == 0.0f)
 		{
@@ -1472,14 +1472,13 @@ void __stdcall ChannelBox::LandCallback(int message, SetupBox* box, SetupControl
 		int right = SelectLandButton->rect.end.x;
 		int bottom = SelectLandButton->rect.end.y;
 		SetupThing::DrawBevBox(left, top, right, bottom, 0, 16, -1, LH3D_COLOR_WHITE);
-		float fraction = Data->DownloadPercentage > 0.0f ? min(Data->DownloadPercentage, 1.0f) : 0.0f;
+		float fraction = CLAMPED(Data->DownloadPercentage, 0.0f, 1.0f);
 		SetupThing::DrawBox(left + 3, top + 3, left + 3 + (int)((right - left - 6) * fraction), bottom - 3, 0x400000ff,
 		                    0xff0000ff, 0xff0000ff, 0x400000ff, 0, 1);
 		wchar_t text[0x40];
 		if (percent > 0)
 		{
-			swprintf(text, L"%d%%",
-			         (int)((Data->DownloadPercentage > 0.0f ? min(Data->DownloadPercentage, 1.0f) : 0.0f) * 100.0f));
+			swprintf(text, L"%d%%", (int)(CLAMPED(Data->DownloadPercentage, 0.0f, 1.0f) * 100.0f));
 			SetupThing::DrawTextWrap(left, top, right, bottom, top, true, text, GetSmallTextSize(),
 			                         &LH3DColor(255, 255, 255, 255), true, false);
 		}

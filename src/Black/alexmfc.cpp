@@ -479,8 +479,7 @@ void SetupBox::DrawAll(int x, int y, int left_button, int double_clicked, bool n
 							candidates->SetCol(candidates->NumItems - 1, 0);
 						}
 						candidates->SetSelected(LHSys::TheSystem.TbIME->CandidateList_GetSelectIdx());
-						candidates->ScrollPosition =
-							scroll > 0.0f ? min(scroll, (float)candidates->MaxScrollPosition) : 0.0f;
+						candidates->ScrollPosition = CLAMPED(scroll, 0.0f, (float)candidates->MaxScrollPosition);
 						candidates->AutoScroll(false);
 					}
 				}
@@ -856,7 +855,7 @@ void SetupSlider::KeyDown(int key, int mod)
 		changed = true;
 		break;
 	}
-	value = value > 0.0f ? min(value, 1.0f) : 0.0f;
+	value = CLAMPED(value, 0.0f, 1.0f);
 	DragStartValue = value;
 	if (changed && setup_box->Callback != NULL)
 		setup_box->Callback(SETUP_MESSAGE_DRAG, setup_box, this, 0, 0);
@@ -911,7 +910,7 @@ void SetupSlider::Drag(int x, int y)
 		if (DragStart.x >= thumbLeft + height)
 			value = DragStartValue + 0.1f;
 	}
-	value = value > 0.0f ? min(value, 1.0f) : 0.0f;
+	value = CLAMPED(value, 0.0f, 1.0f);
 }
 
 void SetupSlider::MouseDown(int x, int y, bool button_event)
@@ -947,13 +946,13 @@ void SetupList::AutoScroll(bool to_bottom)
 			if (top < (float)ScrollPosition)
 			{
 				ScrollPosition = (int)top;
-				ScrollPosition = ScrollPosition > 0 ? min(ScrollPosition, MaxScrollPosition) : 0;
+				ScrollPosition = CLAMPED(ScrollPosition, 0, MaxScrollPosition);
 				return;
 			}
 			if (top > (float)ScrollPosition + visibleHeight)
 			{
 				ScrollPosition = (int)(top - visibleHeight);
-				ScrollPosition = ScrollPosition > 0 ? min(ScrollPosition, MaxScrollPosition) : 0;
+				ScrollPosition = CLAMPED(ScrollPosition, 0, MaxScrollPosition);
 				return;
 			}
 		}
@@ -1022,7 +1021,7 @@ void SetupList::Drag(int x, int y)
 				}
 				else
 					ScrollPosition = (int)((y - DragStart.y) * scrollDistance / height + startScroll);
-				ScrollPosition = ScrollPosition > 0 ? min(ScrollPosition, MaxScrollPosition) : 0;
+				ScrollPosition = CLAMPED(ScrollPosition, 0, MaxScrollPosition);
 			}
 			else
 			{
@@ -1145,8 +1144,8 @@ void SetupList::Draw(bool hovered, bool selected)
 			drawText = ListBoxDraw[i](this, i, rect.start.x, rect.start.y, right, rect.end.y, top, bottom);
 		if (IsSelected(i) && DrawHighlightBox)
 		{
-			top = top > rect.start.y ? min(top, rect.end.y) : rect.start.y;
-			bottom = bottom > rect.start.y ? min(bottom, rect.end.y) : rect.start.y;
+			top = CLAMPED(top, rect.start.y, rect.end.y);
+			bottom = CLAMPED(bottom, rect.start.y, rect.end.y);
 			SelectionRect.start.x = rect.start.x;
 			SelectionRect.end.x = right;
 			SelectionRect.start.y = top;
@@ -1242,7 +1241,7 @@ void SetupList::UpdateHeights()
 		}
 		MaxScrollPosition = ScrollDistance - rect.end.y + rect.start.y + 8;
 	}
-	ScrollPosition = ScrollPosition > 0 ? min(ScrollPosition, MaxScrollPosition) : 0;
+	ScrollPosition = CLAMPED(ScrollPosition, 0, MaxScrollPosition);
 }
 
 void SetupList::DeleteString(int index)
@@ -1437,10 +1436,10 @@ void SetupEdit::Char(int character)
 			SelectStart = SelectEnd = ++CursorPosition;
 		}
 		len = wcslen(label);
-		SelectStart = SelectStart > 0 ? min(SelectStart, len) : 0;
-		SelectEnd = SelectEnd > 0 ? min(SelectEnd, len) : 0;
-		CursorPosition = CursorPosition > 0 ? min(CursorPosition, len) : 0;
-		ScrollOffset = ScrollOffset > 0 ? min(ScrollOffset, len) : 0;
+		SelectStart = CLAMPED(SelectStart, 0, len);
+		SelectEnd = CLAMPED(SelectEnd, 0, len);
+		CursorPosition = CLAMPED(CursorPosition, 0, len);
+		ScrollOffset = CLAMPED(ScrollOffset, 0, len);
 		FixCursor();
 		FixSelect();
 		if (ScrollOffset > CompositionEnd)
@@ -1526,10 +1525,10 @@ void SetupEdit::KeyDown(int key, int mod)
 		break;
 	}
 	len = wcslen(label);
-	SelectStart = SelectStart > 0 ? min(SelectStart, len) : 0;
-	SelectEnd = SelectEnd > 0 ? min(SelectEnd, len) : 0;
-	CursorPosition = CursorPosition > 0 ? min(CursorPosition, len) : 0;
-	ScrollOffset = ScrollOffset > 0 ? min(ScrollOffset, len) : 0;
+	SelectStart = CLAMPED(SelectStart, 0, len);
+	SelectEnd = CLAMPED(SelectEnd, 0, len);
+	CursorPosition = CLAMPED(CursorPosition, 0, len);
+	ScrollOffset = CLAMPED(ScrollOffset, 0, len);
 	FixCursor();
 	FixSelect();
 	if (ScrollOffset > CompositionEnd)
@@ -1637,7 +1636,7 @@ void SetupEdit::Draw(bool hovered, bool selected)
 		                                          1.0f) < rect.end.x - rect.start.x - 9)
 			break;
 	}
-	ScrollOffset = ScrollOffset > 0 ? min(ScrollOffset, maxScroll) : 0;
+	ScrollOffset = CLAMPED(ScrollOffset, 0, maxScroll);
 	if (ScrollOffset > CompositionEnd)
 		ScrollOffset = CompositionEnd;
 	while ((int)SetupThing::Font->GetStringWidth(&DisplayText[ScrollOffset], CompositionEnd - ScrollOffset,
@@ -1837,7 +1836,7 @@ void SetupHSBarGraph::Draw(bool hovered, bool selected)
 		int           barRight =
 			(int)(rect.start.x + 2 + (rect.end.x - rect.start.x - 4) * (total * zoomer.GetCurrentValue() / max_point));
 		int middle = (rect.start.y + rect.end.y) / 2;
-		barRight = SETUP_CLAMP(barRight, rect.start.x + 2, rect.end.x - 2);
+		barRight = CLAMPED(barRight, rect.start.x + 2, rect.end.x - 2);
 		if (bar->value < 0.0f)
 		{
 			solid ^= faded;
@@ -1868,7 +1867,7 @@ void SetupHSBarGraph::Draw(bool hovered, bool selected)
 		int mouseY = LHSys::GetMouse().Pos().y;
 		SetupThing::unadjust(mouseX, mouseY);
 		float mouseValue = (float)(mouseX - (rect.start.x + 2)) / (rect.end.x - rect.start.x - 4) * max_point;
-		mouseValue = SETUP_CLAMP(mouseValue, 0.0f, max_point);
+		mouseValue = CLAMPED(mouseValue, 0.0f, max_point);
 		if (max_point <= SETUP_GRAPH_DECIMAL_LIMIT)
 			swprintf(text, L"%0.1f", mouseValue);
 		else
@@ -1976,25 +1975,25 @@ void SetupHLineGraph::Draw(bool hovered, bool selected)
 				float step = (float)(rect.end.x - rect.start.x - 4) / (line->PointCount - 1);
 				int   y =
 					(int)((rect.end.y - 2) - (rect.end.y - rect.start.y - 4) * ((line->points[0] - min_point) / range));
-				y = SETUP_CLAMP(y, rect.start.y + 4, rect.end.y - 4);
+				y = CLAMPED(y, rect.start.y + 4, rect.end.y - 4);
 				int index;
 				for (index = 1; index < line->PointCount; index++)
 				{
 					int nextY = (int)((rect.end.y - 2) -
 					                  (rect.end.y - rect.start.y - 4) * ((line->points[index] - min_point) / range));
-					nextY = SETUP_CLAMP(nextY, rect.start.y + 4, rect.end.y - 4);
+					nextY = CLAMPED(nextY, rect.start.y + 4, rect.end.y - 4);
 					SetupThing::DrawLine((int)x, y, (int)(x + step), nextY, solid, true, 0.0f, 100.0f);
 					x += step;
 					y = nextY;
 				}
 				x = rect.start.x + 2;
 				y = (int)((rect.end.y - 2) - (rect.end.y - rect.start.y - 4) * ((line->points[0] - min_point) / range));
-				y = SETUP_CLAMP(y, rect.start.y + 4, rect.end.y - 4);
+				y = CLAMPED(y, rect.start.y + 4, rect.end.y - 4);
 				for (index = 1; index < line->PointCount; index++)
 				{
 					int nextY = (int)((rect.end.y - 2) -
 					                  (rect.end.y - rect.start.y - 4) * ((line->points[index] - min_point) / range));
-					nextY = SETUP_CLAMP(nextY, rect.start.y + 4, rect.end.y - 4);
+					nextY = CLAMPED(nextY, rect.start.y + 4, rect.end.y - 4);
 					SetupThing::DrawQuad((int)x, y - 2, (int)(x + step), nextY - 2, (int)(x + step), nextY, (int)x, y,
 					                     clear, clear, solid, solid, 0, 1);
 					SetupThing::DrawQuad((int)x, y + 2, (int)(x + step), nextY + 2, (int)(x + step), nextY, (int)x, y,
@@ -2036,12 +2035,12 @@ void SetupHLineGraph::Draw(bool hovered, bool selected)
 		if (percent_mode)
 		{
 			mouseValue = (float)(rect.end.y - 2 - mouseY) / (rect.end.y - rect.start.y - 4);
-			mouseValue = SETUP_CLAMP(mouseValue, 0.0f, 1.0f);
+			mouseValue = CLAMPED(mouseValue, 0.0f, 1.0f);
 		}
 		else
 		{
 			mouseValue = (float)(rect.end.y - 2 - mouseY) / (rect.end.y - rect.start.y - 4) * range + min_point;
-			mouseValue = SETUP_CLAMP(mouseValue, min_point, max_point);
+			mouseValue = CLAMPED(mouseValue, min_point, max_point);
 		}
 		if (percent_mode)
 			swprintf(text, L"%d%%", (int)(mouseValue * 100.0f));
@@ -2145,7 +2144,7 @@ void SetupVBarGraph::Draw(bool hovered, bool selected)
 		                                                 ((bar->value - min_point) * zoomer.GetCurrentValue() / range));
 		int zeroY = (int)((rect.end.y - 2) -
 		                  (rect.end.y - rect.start.y - 4) * ((0.0f - min_point) * zoomer.GetCurrentValue() / range));
-		top = SETUP_CLAMP(top, rect.start.y + 2, rect.end.y - 2);
+		top = CLAMPED(top, rect.start.y + 2, rect.end.y - 2);
 		SetupThing::DrawBox((int)(barLeft + 2.0f), top, (int)(barLeft + barWidth - 2.0f), zeroY - 2, solid, solid,
 		                    faded, faded, 0, 1);
 		barLeft += barWidth;
@@ -2162,7 +2161,7 @@ void SetupVBarGraph::Draw(bool hovered, bool selected)
 		                                                                               : SETUP_GRAPH_GRID_MAJOR_COLOUR;
 		gridLine++;
 		int y = (int)((rect.end.y - 2) - (rect.end.y - rect.start.y - 4) * ((value - min_point) / range));
-		y = SETUP_CLAMP(y, rect.start.y + 2, rect.end.y - 2);
+		y = CLAMPED(y, rect.start.y + 2, rect.end.y - 2);
 		SetupThing::DrawBox(rect.start.x + 2, y, rect.end.x - 2, y + 1, colour, colour, colour, colour, 0, 1);
 	}
 
@@ -2172,7 +2171,7 @@ void SetupVBarGraph::Draw(bool hovered, bool selected)
 		int mouseY = LHSys::GetMouse().Pos().y;
 		SetupThing::unadjust(mouseX, mouseY);
 		float mouseValue = (float)(rect.end.y - 2 - mouseY) / (rect.end.y - rect.start.y - 4) * range + min_point;
-		mouseValue = SETUP_CLAMP(mouseValue, min_point, max_point);
+		mouseValue = CLAMPED(mouseValue, min_point, max_point);
 		if (fabs(range) <= SETUP_GRAPH_DECIMAL_LIMIT)
 			swprintf(text, L"%0.1f", mouseValue);
 		else
@@ -2352,7 +2351,7 @@ void SetupPicture::Draw(bool hovered, bool selected)
 		                    hovered ? &SetupThing::HighlightColour : &colour, true, -SETUP_NO_CLIP, SETUP_NO_CLIP,
 		                    false, 100.0f);
 		float zoom = zoomer.GetCurrentValue() * 255.0f;
-		int   zoomAlpha = (int)(zoom > 0.0f ? min(zoom, 255.0f) : 0.0f);
+		int   zoomAlpha = (int)CLAMPED(zoom, 0.0f, 255.0f);
 		float spin = (255 - zoomAlpha) * (HALF_PI_F / 255);
 		if (zoomAlpha > SETUP_PICTURE_RING_MIN_ALPHA)
 		{
@@ -2514,7 +2513,7 @@ void SetupColourPicker::MouseUp(int x, int y, bool button_event)
 void SetupColourPicker::Drag(int x, int y)
 {
 	SliderPosition = (float)(y - rect.start.y) / (float)(rect.end.y - rect.start.y);
-	SliderPosition = SliderPosition > 0.0f ? min(SliderPosition, 1.0f) : 0.0f;
+	SliderPosition = CLAMPED(SliderPosition, 0.0f, 1.0f);
 }
 
 void SetupColourPicker::Draw(bool hovered, bool selected)
@@ -2524,7 +2523,7 @@ void SetupColourPicker::Draw(bool hovered, bool selected)
 	SetupThing::unadjust(mouseX, mouseY);
 	SetupThing::DrawBevBox(rect.start.x + 14, rect.start.y - 2, rect.end.x - 14, rect.end.y + 2, hovered ? 2 : 1,
 	                       SETUP_BEVEL_THICKNESS_BOX, SETUP_BEVEL_OUTLINE_ALL, LH3D_COLOR_WHITE);
-	SliderPosition = SliderPosition > 0.0f ? min(SliderPosition, 1.0f) : 0.0f;
+	SliderPosition = CLAMPED(SliderPosition, 0.0f, 1.0f);
 	int y = (int)(SliderPosition * (rect.end.y - rect.start.y) + rect.start.y);
 	if (brightness_slider)
 	{
