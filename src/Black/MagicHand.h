@@ -16,8 +16,8 @@ class Object;
 class GMagicHand : public GameThing
 {
 public:
-	bool    HasObjectInHand; /* 0x14 */
-	Object* ObjectInHand;
+	uint8_t HasObjectInHand; /* 0x14 */
+	Object* Objects[1];
 
 	// Override methods
 
@@ -39,6 +39,8 @@ public:
 
 	// Non-virtual methods
 
+	// BW1W120 005faf70 BW1M119 inlined
+	void SetToZero();
 	// BW1W120 005fb040 BW1M119 01077ae0
 	Object* GetObjectFromHand() const;
 	// BW1W120 005faf80 BW1M119 01019fb0
