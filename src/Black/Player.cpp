@@ -144,11 +144,11 @@ GPlayer::~GPlayer()
 			for (Villager* villager = abode->villagers.head; villager != NULL;)
 			{
 				Villager* nextVillager = villager->next;
-				villager->ToBeDeleted(0);
+				villager->ToBeDeleted(false);
 				villager = nextVillager;
 			}
 			abode->villagers.Clear();
-			abode->ToBeDeleted(0);
+			abode->ToBeDeleted(false);
 			abode = nextAbode;
 		}
 		town->Delete();
@@ -231,7 +231,7 @@ void GPlayer::Uninit()
 {
 	if (ComputerPlayer != NULL)
 	{
-		ComputerPlayer->ToBeDeleted(0);
+		ComputerPlayer->ToBeDeleted(false);
 		ComputerPlayer = NULL;
 	}
 	if (StartGameData != NULL)
@@ -241,14 +241,14 @@ void GPlayer::Uninit()
 	}
 	if (game_stats != NULL)
 	{
-		game_stats->ToBeDeleted(0);
+		game_stats->ToBeDeleted(false);
 		game_stats = NULL;
 	}
 	for (int i = 0; i < MAX_PLAYER_INTERFACES; i++)
 	{
 		if (interfaces[i] != NULL)
 		{
-			interfaces[i]->ToBeDeleted(0);
+			interfaces[i]->ToBeDeleted(false);
 			interfaces[i] = NULL;
 		}
 	}
@@ -655,7 +655,7 @@ void GPlayer::ProcessPlayers()
 					CreatureMindDataLength = player->creature->SaveMindToMemory(&CreatureMindData);
 				}
 #endif
-				player->creature->ToBeDeleted(0);
+				player->creature->ToBeDeleted(false);
 			}
 			for (player = GGame::g_game->GetNextActivePlayer(NULL); player != NULL;
 			     player = GGame::g_game->GetNextActivePlayer(player))
@@ -1196,7 +1196,7 @@ void GPlayer::DeleteAllTowns()
 	for (Town* town = towns.head; town != NULL;)
 	{
 		Town* next = town->next;
-		town->ToBeDeleted(0);
+		town->ToBeDeleted(false);
 		town = next;
 	}
 }
@@ -2307,7 +2307,7 @@ bool GPlayer::IsAllied(GPlayer* other)
 	return false;
 }
 
-bool32_t GPlayer::CanAllyUseInfluence(GPlayer* other)
+bool GPlayer::CanAllyUseInfluence(GPlayer* other)
 {
 	return Allies[other->GetPlayerNumber()].Value > 0.1;
 }

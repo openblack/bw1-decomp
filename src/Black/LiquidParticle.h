@@ -2,6 +2,7 @@
 #define BW1_DECOMP_LIQUID_PARTICLE_INCLUDED_H
 
 #include <assert.h> /* For static_assert */
+#include <stddef.h> /* For NULL */
 #include <stdint.h> /* For uint32_t */
 
 #include <Lionhead/LH3DLib/development/LHPoint.h> /* For struct LHPoint */
@@ -33,7 +34,40 @@ struct LiquidParticleGroup
 	struct LHPoint              point;
 	struct LiquidParticleGroup* next; /* 0xb010 */
 	GInterface*                 iface;
-	void(__cdecl* sparkle_func)(struct LiquidParticleGroup* param_0, GInterface* param_1);
+	void(__stdcall* sparkle_func)(struct LiquidParticleGroup* group, unsigned long data);
+
+	// BW1W120 00ef7538 BW1M119 011ff11c (LHCombined Release)
+	static LiquidParticleGroup* first;
+
+	// BW1W120 inlined BW1M119 inlined
+	LiquidParticleGroup()
+	{
+		sparkle_func = NULL;
+		iface = NULL;
+		next = first;
+		first = this;
+		point = LHPoint(0.0f, 0.0f, 0.0f);
+		ParticleCount = 0;
+	}
+	// BW1W120 inlined BW1M119 inlined
+	~LiquidParticleGroup()
+	{
+		if (this == first)
+		{
+			first = next;
+		}
+		else
+		{
+			for (LiquidParticleGroup* group = first; group != NULL; group = group->next)
+			{
+				if (group->next == this)
+				{
+					group->next = next;
+					break;
+				}
+			}
+		}
+	}
 
 	// BW1W120 00845d30 BW1M119 01043690 (LHCombined Release)
 	void AddLiquidParticle(LHPoint& pos, LHPoint& velocity, unsigned long colour, float size, long type);
@@ -43,7 +77,7 @@ struct LiquidParticleGroup
 static_assert(sizeof(LiquidParticleGroup) == 0xb01c, "Data type is of wrong size");
 
 // BW1W120 005cdfc0 BW1M119 01364360
-void __cdecl sparklecbstub__FP19LiquidParticleGroupUl(struct LiquidParticleGroup* param_1, GInterface* param_2);
+void __stdcall sparklecbstub(struct LiquidParticleGroup* group, unsigned long data);
 
 // Existing extracted free APIs.
 void UpdateLiquidParticles(float time); // 00845d00

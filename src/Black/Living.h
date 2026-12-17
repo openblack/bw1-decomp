@@ -695,7 +695,7 @@ public:
 	// BW1W120 005ec810 BW1M119 0104e4c0
 	static void ProcessLiving();
 	// BW1W120 inlined BW1M119 010e8380
-	static bool FlockOrder(Living* a, Living* b);
+	static bool32_t FlockOrder(Living* a, Living* b) { return a->FlockRank <= b->FlockRank; }
 
 	// Constructors
 

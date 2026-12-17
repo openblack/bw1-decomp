@@ -617,7 +617,7 @@ Object* Tree::EndPhysics(PhysicsObject* physics_object, bool insert_back_into_ma
 			}
 			else if (!NonScenic)
 			{
-				forest = NEW(859) Forest(Pos, 0);
+				forest = NEW(859) Forest(Pos);
 				forest->AddTree(this);
 			}
 			if (!NonScenic)

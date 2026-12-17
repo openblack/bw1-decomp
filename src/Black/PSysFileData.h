@@ -8,32 +8,43 @@
 #include <chlasm/Enum.h> /* For enum PARTICLE_TYPE */
 #include <re_common.h>   /* For bool32_t */
 
-#include "Persistent.h" /* For class PersistentOwner */
+#include <Lionhead/LHLib/ver5.0/LHLinkedList.h> /* For class LHLinkedList */
+
+#include "GJBaseUtils.h" /* For class GJDoubleLinkList */
+#include "Persistent.h"  /* For class PersistentOwner */
 
 // Forward Declares
 
+class AtomCollectionModifier;
+class FloatProvider;
+class ParticleCreator;
 class PropertyList;
+class TEventCondition;
+
+#define PSYS_FILE_DATA_TRANSFORM_HIERARCHY (-2)
+#define PSYS_FILE_DATA_MAX_GROUPS          25
 
 struct PSysFileDataGroup
 {
-	long     Parent;
-	bool     InitiallyCreated;
-	uint32_t field_0x8;
-	uint32_t field_0xc;
+	LHLinkedList<const AtomCollectionModifier*> Modifiers;
+	long                                        TransformHierarchy;
+	bool                                        InitiallyCreated;
 };
 static_assert(sizeof(PSysFileDataGroup) == 0x10, "Data type is of wrong size");
 
 class PSysFileData : public PersistentOwner
 {
 public:
+	// BW1W120 00672310 BW1M119 013e6620
+	PSysFileData();
+
 	// Override methods
 
 	// BW1W120 00672620 BW1M119 013e5f70
 	virtual void OnLoaded();
-#ifdef VERSION_BW1WCI
+	// BW1W120 00672750 BW1M119 013e5eb0
 	// BW1WCI 00687740 BW1MCI119 0140fb80
 	void PreLoadData();
-#endif
 	// BW1W120 006724b0 BW1M119 013e63a0
 	virtual ~PSysFileData();
 	// BW1W120 006aaf80 BW1M119 01474480
@@ -63,15 +74,20 @@ public:
 	// BW1W120 006725f0 BW1M119 013e61c0
 	void SetTransformHierarchy(unsigned long group, bool transform_hierarchy);
 
-	uint32_t          field_0x14;
-	uint32_t          field_0x18;
-	bool              DeleteOnCloseDown;
-	float             MaxSpellAge;
-	PARTICLE_TYPE     ParticleType;
-	uint32_t          field_0x28;
-	uint32_t          field_0x2c;
-	PSysFileDataGroup Groups[25];
+	// BW1W120 00d4e0c8
+	static GJDoubleLinkList<PSysFileData> List;
+
+	PSysFileData*                  Previous;
+	PSysFileData*                  Next;
+	bool                           DeleteOnCloseDown;
+	float                          MaxSpellAge;
+	PARTICLE_TYPE                  ParticleType;
+	PSysFileDataGroup              Groups[PSYS_FILE_DATA_MAX_GROUPS];
+	LHLinkedList<FloatProvider*>   FloatProviders;
+	LHLinkedList<ParticleCreator*> ParticleCreators;
+	LHLinkedList<TEventCondition*> EventConditions;
 };
-static_assert(offsetof(PSysFileData, Groups) == 0x30, "Data member at wrong offset");
+static_assert(offsetof(PSysFileData, Groups) == 0x28, "Data member at wrong offset");
+static_assert(sizeof(PSysFileData) == 0x1d0, "Data type is of wrong size");
 
 #endif /* BW1_DECOMP_P_SYS_FILE_DATA_INCLUDED_H */

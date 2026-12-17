@@ -67,7 +67,7 @@ bool32_t PSysManager::Save(GameOSFile& file)
 		SaveSafe(file, OwnerSpell);
 		SaveIt(file, UseGameRand);
 		SaveIt(file, field_0xad);
-		SaveSafe(file, field_0xb4);
+		SaveSafe(file, (Persistent*&)FileData);
 		file.WriteSafe(Targets);
 		return true;
 	}

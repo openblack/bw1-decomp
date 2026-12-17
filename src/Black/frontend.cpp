@@ -58,11 +58,6 @@ static void EmptyFrontend(int arg0, int arg1, int arg2, int arg3, int arg4, int 
 #include "GameVideo.h" /* For PauseGame */
 #include <stdio.h>     /* For sprintf, swprintf */
 
-class CImmMouse;
-
-// BW1W120 00d18588
-extern CImmMouse* ImmersionMouse;
-
 #include "ChannelBox.h"
 #include "NewProfileBox.h"
 #include "TattooEditor.h"
@@ -1504,7 +1499,7 @@ void AddOptionsTabs(int selected)
 	int width = SetupBox::CurrentInitBox->BackgroundWidth;
 	int height = SetupBox::CurrentInitBox->BackgroundHeight;
 	int numTabs = OPTIONS_TAB_COUNT - 1;
-	if (ImmersionMouse != NULL)
+	if (GInterface::IsImmersionInstalled())
 	{
 		numTabs = OPTIONS_TAB_COUNT;
 	}
@@ -2256,18 +2251,14 @@ void LoginBox::InitControls()
 			DIALUP_PROPERTIES properties;
 			if (defaultEntry != -1 && DialupConnection->GetDialupProperties(defaultEntry, &properties))
 			{
-				wchar_t* text;
-				if (properties.AlreadyConnected)
-				{
-					text = LHSPrintfW(
-						L"%d.%s %s %s", 1, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_CONNECTED),
-						properties.EntryName, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_DEFAULT));
-				}
-				else
-				{
-					text = LHSPrintfW(L"%d. %s %s", 1, properties.EntryName,
-					                  HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_DEFAULT));
-				}
+				wchar_t* text =
+					properties.AlreadyConnected
+						? LHSPrintfW(L"%d.%s %s %s", 1,
+				                     HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_CONNECTED),
+				                     properties.EntryName,
+				                     HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_DEFAULT))
+						: LHSPrintfW(L"%d. %s %s", 1, properties.EntryName,
+				                     HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_DEFAULT));
 				ConnectionList->AddString(text, 0, 0, 0);
 				ConnectionList->SetItemData(0, defaultEntry);
 				number = 2;
@@ -2315,11 +2306,7 @@ void LoginBox::InitControls()
 	}
 
 	wchar_t selected[200];
-	if (Instance->ConnectionList->GetSelected() >= 0 &&
-	    Instance->ConnectionList->GetSelected() < Instance->ConnectionList->NumItems)
-	{
-		wcscpy(selected, Instance->ConnectionList->item_labels[Instance->ConnectionList->GetSelected()]);
-	}
+	Instance->ConnectionList->GetString(Instance->ConnectionList->GetSelected(), selected);
 	ShowInternetControls(wcsstr(selected, LocalNetworkName) == NULL);
 	InternetCheckBox->Hide(wcsstr(selected, LocalNetworkName) == NULL);
 	NameEdit->SetText(PlayerProfile::Profile.LoginName);
@@ -2338,14 +2325,13 @@ void LoginBox::InitControls()
 		ServerEdit->SetText(L"lobby.bwgame.com");
 	}
 
-	unsigned long value;
-	if (RegistryRetrieveULong((char*)LH_NET_REGISTRY_KEY, "BypassLogin", &value) == LH_OK)
+	if (RegistryRetrieveULong((char*)LH_NET_REGISTRY_KEY, "BypassLogin", &size) == LH_OK)
 	{
-		BypassLoginCheckBox->style = value;
+		BypassLoginCheckBox->style = size;
 	}
-	if (RegistryRetrieveULong((char*)LH_NET_REGISTRY_KEY, "FullChecksum", &value) == LH_OK)
+	if (RegistryRetrieveULong((char*)LH_NET_REGISTRY_KEY, "FullChecksum", &size) == LH_OK)
 	{
-		FullChecksumCheckBox->style = value;
+		FullChecksumCheckBox->style = size;
 		LHLobby::SendFullChecksum = FullChecksumCheckBox->style;
 	}
 	ServerEdit->Editable = true;
@@ -2438,11 +2424,7 @@ void __stdcall LoginBox::ControlCallback(int message, SetupBox* box, SetupContro
 					break;
 				}
 			}
-			if (Instance->ConnectionList->GetSelected() >= 0 &&
-			    Instance->ConnectionList->GetSelected() < Instance->ConnectionList->NumItems)
-			{
-				wcscpy(selected, Instance->ConnectionList->item_labels[Instance->ConnectionList->GetSelected()]);
-			}
+			Instance->ConnectionList->GetString(Instance->ConnectionList->GetSelected(), selected);
 			if (wcsstr(selected, LocalNetworkName) != NULL)
 			{
 				LHNetBase::Instance.State = Instance->InternetCheckBox->style == BBSTYLE_CHECK_BOX_OFF
@@ -2482,11 +2464,7 @@ void __stdcall LoginBox::ControlCallback(int message, SetupBox* box, SetupContro
 		}
 		if (control->id == LOGIN_BOX_CONTROL_ID_CONNECTIONS)
 		{
-			if (Instance->ConnectionList->GetSelected() >= 0 &&
-			    Instance->ConnectionList->GetSelected() < Instance->ConnectionList->NumItems)
-			{
-				wcscpy(selected, Instance->ConnectionList->item_labels[Instance->ConnectionList->GetSelected()]);
-			}
+			Instance->ConnectionList->GetString(Instance->ConnectionList->GetSelected(), selected);
 			Instance->ShowInternetControls(wcsstr(selected, LocalNetworkName) == NULL);
 			Instance->InternetCheckBox->Hide(wcsstr(selected, LocalNetworkName) == NULL);
 		}

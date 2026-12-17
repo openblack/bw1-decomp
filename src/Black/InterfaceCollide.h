@@ -28,6 +28,11 @@ public:
 	bool32_t  LeashHit;
 	float     LeashDistance;
 
+	// Constructors
+
+	// BW1W120 inlined BW1M119 01374260
+	GInterfaceCollide() : object(NULL) {}
+
 	// Non-virtual methods
 
 	// BW1W120 005d5dd0
@@ -68,6 +73,15 @@ public:
 	{
 		LeashHit = false;
 		LeashDistance = FLT_MAX;
+	}
+
+	// BW1W120 inlined BW1M119 01081a50
+	void Clear()
+	{
+		ClearPos();
+		ClearObject();
+		ClearBubble();
+		ClearLeash();
 	}
 
 	// Implicit destructor, only Base is destroyed.

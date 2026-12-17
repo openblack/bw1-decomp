@@ -51,6 +51,20 @@ enum FOOTBALL_SUBSTATES_GOALIE
 	_FOOTBALL_SUBSTATES_GOALIE_COUNT = 0x7
 };
 
+#define FOOTBALL_ATTACKERS_PER_ROW  5
+#define FOOTBALL_DEFENDERS_PER_ROW  3
+#define FOOTBALL_SUB_STATE_TURNS    20
+#define FOOTBALL_PLAY_STATE_SECONDS 15.0f
+#define FOOTBALL_ATTACKER_ROW_WIDTH 0.8f
+#define FOOTBALL_DEFENDER_ROW_WIDTH 0.5f
+#define FOOTBALL_ATTACKER_LINE      0.33f
+#define FOOTBALL_DEFENDER_LINE      -0.76f
+#define FOOTBALL_ROW_SPACING        0.1f
+#define FOOTBALL_DOOR_DISTANCE      -8.0f
+#define FOOTBALL_TEAM_SIZE          5
+#define FOOTBALL_MIN_PLAYER_AGE     15
+#define FOOTBALL_DESIRE_TURNS       1800
+
 // Forward Declares
 
 class Ball;
@@ -89,9 +103,9 @@ public:
 	uint32_t             Functional;
 	uint32_t             field_0x1e0;
 	uint8_t              field_0x1e4;
-	uint32_t             field_0x1e8;
+	uint32_t             MatchTicks;
 #if !defined(VERSION_BW1W100)
-	uint32_t field_0x1ec;
+	uint32_t LastMatchTurn;
 #endif
 	uint8_t                 field_0x1f0;
 	uint32_t                field_0x1f4;
@@ -104,15 +118,14 @@ public:
 	uint32_t                field_0x210;
 	uint8_t                 HomeScore;
 	uint8_t                 AwayScore;
-	uint32_t                field_0x218;
+	uint32_t                NumInMexicanWave;
 	uint32_t                field_0x21c;
 	Villager*               Referee;
 	LHLinkedList<Villager*> HomeTeam;
 	LHLinkedList<Villager*> AwayTeam;
 	LHLinkedList<Villager*> NearestToEnemyGoal[2];
 	Object*                 MarkTargets[2];
-	uint32_t                field_0x24c;
-	uint32_t                field_0x250;
+	Villager*               NearestDefenderToBall[2];
 	Villager*               BallChaser;
 	Ball*                   TheBall;
 	LHPTR<Villager>         MexicanWave[40];
@@ -120,9 +133,7 @@ public:
 	uint32_t                GoalTimer;
 	int                     ScoringSide;
 	uint32_t                PlayStateTimer;
-	float                   field_0x30c;
-	uint32_t                field_0x310;
-	uint32_t                field_0x314;
+	LHPoint                 BallDirection;
 
 	// Override methods
 
@@ -214,20 +225,48 @@ public:
 	{
 		return GetNumberOfPeopleInHomeTeam() + GetNumberOfPeopleInAwayTeam();
 	}
+	// BW1W120 005322e0 BW1M119 012bf110
+	MapCoords GetSpectatorPositionInWorld(Villager* villager);
+	// BW1W120 00532400 BW1M119 012befb0
+	MapCoords GetPlayerPositionInWorld(Villager* villager);
+	// BW1W120 00532760 BW1M119 012be8c0
+	bool32_t AddSpectator(Villager* villager);
+	// BW1W120 005326a0 BW1M119 012beb20
+	bool32_t AddVillagerToMexicanWave(Villager* villager);
 	// BW1W120 005326e0 BW1M119 012be9e0
 	bool32_t RemoveVillagerFromMexicanWave(Villager* villager);
 	// BW1W120 00532eb0 BW1M119 012bdc40
 	void PerturbTarget(MapCoords* target, Villager* player);
+	// BW1W120 00532900 BW1M119 012be570
+	bool32_t HasMostPlayersGotIntoPosition();
 	// BW1W120 00532960 BW1M119 012be4d0
 	bool32_t IsPlayerOnHomeTeam(Villager* villager);
 	// BW1W120 00532c80 BW1M119 012bdfa0
 	MapCoords GetGoalPosition(unsigned long home_team);
+	// BW1W120 00532f60 BW1M119 012bdaf0
+	MapCoords GetHomePos(Villager* villager, unsigned long side);
+	// BW1W120 00533000 BW1M119 012bd970
+	MapCoords GetAttackerHomePos(unsigned long index, unsigned long side);
+	// BW1W120 00533090 BW1M119 012bd7f0
+	MapCoords GetDefenderHomePos(unsigned long index, unsigned long side);
+	// BW1W120 00533120 BW1M119 inlined
+	float GetPosAcrossRow(unsigned long index, unsigned long count, float width);
+	// BW1W120 005331a0 BW1M119 012bd610
+	MapCoords GetPosFromCentre(float across, float along, unsigned long side);
+	// BW1W120 005346f0 BW1M119 012c1b60
+	void AssignTeamMembersTasks(LHLinkedList<Villager*>& team);
+	// BW1W120 005347a0 BW1M119 012c1ac0
+	void AssignTeamMembersSubTasks(LHLinkedList<Villager*>& team);
 	// BW1W120 005347c0 BW1M119 012c19c0
 	int GetHowCloseToBallIndex(Villager* villager);
 	// BW1W120 00534820 BW1M119 012c18f0
 	int GetHowCloseToGoalIndex(Villager* villager);
 	// BW1W120 00534860 BW1M119 012c1840
 	void SetPlayState(FOOTBALL_STATES state);
+	// BW1W120 00534910 BW1M119 012c1620
+	void SortList(LHLinkedList<Villager*>& list, unsigned long side);
+	// BW1W120 00534aa0 BW1M119 012c1240
+	void SortNearestToEnemyGoal();
 	// BW1W120 00531ce0 BW1M119 012bfa80
 	void SetToZero();
 	// BW1W120 00531940 BW1M119 012c0370

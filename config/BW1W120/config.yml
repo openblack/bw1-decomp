@@ -1377,6 +1377,11 @@ add_relocations:
     type: x86_abs32
     target: '?UDPSend@LHNetBase@@QAEXPAVLHNetEvent@@@Z'
     addend: 0x2A1
+# The destructor walks back from the end of GMagicLivingInfo::Infos.
+  - source: 0x005FB957
+    type: x86_abs32
+    target: '?Infos@GMagicLivingInfo@@2PAV1@A'
+    addend: 0x410
 # MOV ESI is the end of GMobileObjectInfo::InfoList for its destructor loop, not g_MobileObjectCheckSum.
   - source: 0x00606DE7
     type: x86_abs32
@@ -3141,6 +3146,10 @@ add_relocations:
   - source: 0x008A6591
     type: x86_abs32
     target: '$T104037'
+# CImmMouse's local vtable: deleting destructor.
+  - source: 0x0092AB70
+    type: x86_abs32
+    target: '??_ECImmMouse@@UAEPAXI@Z'
 # WorshipSpellIcon vtable entries.
   - source: 0x0099D87C
     type: x86_abs32

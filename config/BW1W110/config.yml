@@ -2821,6 +2821,10 @@ add_relocations:
     type: x86_abs32
     target: '_jinit_color_converter'
     addend: 0x19d
+# CImmMouse's local vtable: deleting destructor.
+  - source: 0x0091AB38
+    type: x86_abs32
+    target: '??_ECImmMouse@@UAEPAXI@Z'
 # WorshipSpellIcon vtable entries.
   - source: 0x0098D784
     type: x86_abs32

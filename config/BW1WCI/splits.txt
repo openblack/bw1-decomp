@@ -1660,18 +1660,23 @@ Black/InterfaceHandState.cpp:
 	.bss        start:0x00D964E0 end:0x00D967F0
 
 Black/InterfaceImmersion.cpp:
-	.text       start:0x005ED610 end:0x005EEB40
-	.rdata      start:0x0098215C end:0x009821A4
+	.text       start:0x005ED610 end:0x005EE380
+	.rdata      start:0x0098215C end:0x00982194
 	.rdata$r    start:0x00A22130 end:0x00A22194
+	.data       start:0x00C62DF4 end:0x00C6353C
+	.bss        start:0x00D967F0 end:0x00D96808
+
+Black/InterfaceLeash.cpp:
+	.text       start:0x005EE380 end:0x005EEB40
+	.rdata      start:0x00982194 end:0x009821A0
 	.CRT$XCU    start:0x00A36940 end:0x00A36948 align:4
-	.data       start:0x00C62DF4 end:0x00C63518
-	.bss        start:0x00D967F0 end:0x00D96818
+	.bss        start:0x00D96808 end:0x00D96818
 
 Black/InterfaceMessage.cpp:
 	.text       start:0x005EEB40 end:0x005F0C10
-	.rdata      start:0x009821A4 end:0x009821AC
+	.rdata      start:0x009821A0 end:0x009821AC
 	.CRT$XCU    start:0x00A36948 end:0x00A36960 align:4
-	.data       start:0x00C63518 end:0x00C63593
+	.data       start:0x00C6353C end:0x00C63593
 	.bss        start:0x00D96818 end:0x00D96AF8
 
 Black/InterfaceStatus.cpp:
@@ -1884,7 +1889,7 @@ Black/MagicHand.cpp:
 
 Black/MagicInfo.cpp:
 	.text       start:0x00613500 end:0x006139B0
-	.data       start:0x00C64BC8 end:0x00C64C08
+	.data       start:0x00C64BC8 end:0x00C64BE8
 	.bss        start:0x00DB6350 end:0x00DB6408
 
 Black/MagicLivingInfo.cpp:
@@ -1892,6 +1897,7 @@ Black/MagicLivingInfo.cpp:
 	.rdata      start:0x009837E4 end:0x00983824
 	.rdata$r    start:0x00A225E8 end:0x00A22644
 	.CRT$XCU    start:0x00A36A90 end:0x00A36A94 align:4
+	.data       start:0x00C64BE8 end:0x00C64C08
 	.bss        start:0x00DB6408 end:0x00DB682C
 
 Black/MagicObjectInfo.cpp:

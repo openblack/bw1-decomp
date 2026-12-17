@@ -484,6 +484,8 @@
 0x0052754B call_rel32 0x00401879  # Feature
 0x0052781B call_rel32 0x00401879  # Feature
 0x0052786B call_rel32 0x00401879  # Feature
+0x0052B59A call_indirect 0x008A9888  # FireFly: __imp__mmioAscend@12
+0x0052C16A call_indirect 0x008A991C  # FireFly: __imp__ioctlsocket@4
 0x0052DB8B call_rel32 0x00401879  # Fixed
 0x0052E3FA call_indirect 0x008A901C  # Fixed: __imp__TrackMouseEvent@4
 0x0052EE0A call_indirect 0x008A97AC  # Fixed: __imp__ShellExecuteA@4
@@ -491,6 +493,12 @@
 0x0052F0CB call_rel32 0x00401879  # Fixed
 0x0052F1EB call_rel32 0x00401879  # Fixed
 0x0052F50B call_rel32 0x00401879  # Fixed
+0x00539A5B call_rel32 0x00401879  # Forest
+0x00539D6A call_indirect 0x008A901C  # Forest: __imp__TrackMouseEvent@4
+0x0053A00B call_rel32 0x00401879  # Forest
+0x0053AC4A call_indirect 0x008A97AC  # Forest: __imp__ShellExecuteA@4
+0x0053ACEB call_rel32 0x00401879  # Forest
+0x0053B3BA call_indirect 0x008A99A0  # Forest: __imp_?Connect@Dialup@@QAEHHP6GXHPAX@ZPAG20@Z
 0x0054624B call_rel32 0x00401879  # FrontEndSetupGame
 0x00546CFB call_rel32 0x00401879  # FrontEndSetupGame
 0x0054885A call_indirect 0x008A98DC  # FrontEndSetupGame
@@ -630,6 +638,12 @@
 0x005C98DA call_indirect 0x008A939C  # HelpSystemQuery: __imp_?GetModuleChecksum@LHVersion@@SAKXZ
 0x005CAACB call_rel32 0x004017F9  # HelpText
 0x005CB00B call_rel32 0x004017F9  # HelpText
+0x005CD3FA call_indirect 0x008A90FC  # Influence: __imp__ImmSetCompositionWindow@4
+0x005CD48A call_indirect 0x008A9074  # Influence: __imp__DeleteDC@4
+0x005CD980 padding_bytes c3  # Influence
+0x005CDA5A call_indirect 0x008A9328  # Influence
+0x005CDB3B call_rel32 0x004017F9  # Influence
+0x005CDB4A call_indirect 0x008A901C  # Influence: __imp__TrackMouseEvent@4
 0x005D597B call_rel32 0x004017F9  # InterfaceCollide
 0x005D5DEA call_indirect 0x008A98FC  # InterfaceCollide
 0x005D640B call_rel32 0x004017F9  # InterfaceCollide
@@ -640,6 +654,14 @@
 0x005D67CB call_rel32 0x004017F9  # InterfaceHandState
 0x005D77BB call_rel32 0x004017F9  # InterfaceHandState
 0x005D808B call_rel32 0x004017F9  # InterfaceHandState
+0x005D81DA call_indirect 0x008A9050  # InterfaceImmersion
+0x005D890A call_indirect 0x008A9328  # InterfaceImmersion
+0x005D8A0B call_rel32 0x004017F9  # InterfaceImmersion
+0x005D8E9B call_rel32 0x004017F9  # InterfaceLeash
+0x005D95EA call_indirect 0x008A901C  # InterfaceLeash
+0x005DD33B call_rel32 0x004017F9  # IpSpecialDialog
+0x005DD45A call_indirect 0x008A97AC  # IpSpecialDialog: __imp__ShellExecuteA@4
+0x005DD66A call_indirect 0x008A9990  # IpSpecialDialog: __imp_??1Dialup@@QAE@XZ
 0x005DDB7B call_rel32 0x004017F9  # JCGameBlock
 0x005E2C2A call_indirect 0x008A96C4  # LandFeature: __imp_?LHWaveGetQMixerDirectSoundObject@LH_AudioSystem@@QAEPAXXZ
 0x005E2FEA call_indirect 0x008A9948  # LandFeature: __imp__BinkSetSoundSystem@8

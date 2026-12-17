@@ -19,13 +19,6 @@
 #define SPELL_DOVE_OPAQUE_ALPHA          0xff
 #define DOVE_SLEEP_TURNS                 200
 
-enum FLOCK_FORMATION
-{
-	FLOCK_FORMATION_CHAIN = 2,
-	FLOCK_FORMATION_TRIANGLE = 3,
-	FLOCK_FORMATION_LANDING = 7,
-};
-
 class Base;
 class Creature;
 class GameOSFile;
