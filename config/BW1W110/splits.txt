@@ -1061,22 +1061,24 @@ Black/EditorIconPlace.cpp:
 	.bss        start:0x00CB520C end:0x00CB5214
 
 Black/EditorIconStrip.cpp:
-	.text       start:0x005216F0 end:0x005227D0
+	.text       start:0x005216F0 end:0x00522540
 	.rdata      start:0x008C8AB4 end:0x008C8B00
 	.rdata$r    start:0x0099BD78 end:0x0099BDC4
-	.data       start:0x00BD88A8 end:0x00BD911C
+	.data       start:0x00BD88A8 end:0x00BD88E4
 
 Black/EditorPhysics.cpp:
-	.text       start:0x005227D0 end:0x00522A10
+	.text       start:0x00522540 end:0x00522A10
 	.rdata      start:0x008C8B00 end:0x008C8B30
-	.bss        start:0x00CB5218 end:0x00CB5458
+	.data       start:0x00BD88E4 end:0x00BD8B70
+	.bss        start:0x00CB5218 end:0x00CB5460
 
 Black/Effect.cpp:
 	.text       start:0x00522A10 end:0x00523640
 	.rdata      start:0x008C8B30 end:0x008C8BB4
 	.rdata$r    start:0x0099BDC8 end:0x0099BEBC
 	.CRT$XCU    start:0x009B657C end:0x009B6584 align:4
-	.bss        start:0x00CB5458 end:0x00CB8570
+	.data       start:0x00BD8B70 end:0x00BD911C
+	.bss        start:0x00CB5460 end:0x00CB8570
 
 Black/ExtraFeatures.cpp:
 	.text       start:0x00523640 end:0x00523890

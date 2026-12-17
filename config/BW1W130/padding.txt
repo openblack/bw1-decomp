@@ -1727,6 +1727,9 @@
 0x0052688B call_rel32 0x00403C49  # EditorIconPlace
 0x005268E4 padding_bytes 8b068bceff10db005f5e5bc3  # EditorIconPlace
 0x0052691B call_rel32 0x00403C49  # EditorIconPlace
+0x00527B1A call_indirect 0x008AE934  # EditorPhysics: __imp__DeleteObject@4
+0x00527C96 padding_bytes 00005f5e5de97afeffff  # EditorPhysics
+0x00527D59 padding_bytes 5d5be936ffffff  # EditorPhysics
 0x00528DF3 padding_bytes 5e8d042b5d5b81c4e96affffff  # fallingspell
 0x00528E1B call_rel32 0x00403C49  # fallingspell
 0x00528E45 padding_bytes c705f8a6d400ffffffffc3  # fallingspell

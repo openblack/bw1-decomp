@@ -474,6 +474,7 @@
 0x005237CB call_rel32 0x00401879  # EditorIconPlace
 0x0052385A call_indirect 0x008A935C  # EditorIconStrip
 0x0052404A call_indirect 0x008A90FC  # EditorIconStrip
+0x005249CA call_indirect 0x008A906C  # EditorPhysics: __imp__DeleteObject@4
 0x0052566A call_indirect 0x008A9328  # Effect: __imp_?LHEditBox@@YAHPBDKKKK0HPAD@Z
 0x005256CA call_indirect 0x008A903C  # Effect: __imp__DirectXSetupGetVersion
 0x0052573A call_indirect 0x008A9874  # Effect: __imp__IsWindow@4

@@ -1178,7 +1178,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/EditorIconPDM.cpp"),
             GameCodeObject(Matching, "Black/EditorIconPlace.cpp", pch=PCH_PENDING),
             GameCodeObject(NonMatching, "Black/EditorIconStrip.cpp"),
-            GameCodeObject(NonMatching, "Black/EditorPhysics.cpp"),
+            GameCodeObject(Matching, "Black/EditorPhysics.cpp"),
             GameCodeObject(NonMatching, "Black/Effect.cpp"),
             GameCodeObject(Matching, "Black/ExclusionEditor.cpp"),
             GameCodeObject(NonMatching, "Black/ExtraFeatures.cpp"),
