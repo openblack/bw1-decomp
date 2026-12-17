@@ -5,7 +5,6 @@
 #include <stdint.h> /* For uint32_t */
 
 #include "BaseInfo.h" /* For struct GBaseInfo */
-#include "Climate.h"  /* For CLIMATE_HOURS_PER_DAY, CLIMATE_MONTHS_PER_YEAR */
 
 // Forward Declares
 
@@ -14,8 +13,8 @@ class Base;
 class GClimateRainInfo : public GBaseInfo
 {
 public:
-	float RainMonthAdjustment[CLIMATE_MONTHS_PER_YEAR];
-	float RainHourAdjustment[CLIMATE_HOURS_PER_DAY];
+	float RainMonthAdjustment[12];
+	float RainHourAdjustment[24];
 	float RainGain;
 
 	// Static data
