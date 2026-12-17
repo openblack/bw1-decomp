@@ -3379,20 +3379,21 @@ Black/Weather.cpp:
 	.rdata$r    start:0x00A3A258 end:0x00A3A35C
 	.CRT$XCU    start:0x00A47AA0 end:0x00A47AB0 align:4
 	.data       start:0x00CA55F8 end:0x00CA57D8
-	.bss        start:0x00E4C34C end:0x00E4CB2C
+	.bss        start:0x00E4C34C end:0x00E4CA80
 
 Black/WeatherRain.cpp:
 	.text       start:0x00778A10 end:0x00778C70
 	.rdata      start:0x00A1B430 end:0x00A1B470
 	.rdata$r    start:0x00A3A360 end:0x00A3A3AC
 	.CRT$XCU    start:0x00A47AB0 end:0x00A47ABC align:4
-	.data       start:0x00CA57D8 end:0x00CA58B8
-	.bss        start:0x00E4CB2C end:0x00E4CB30
+	.data       start:0x00CA57D8 end:0x00CA5800
+	.bss        start:0x00E4CA80 end:0x00E4CB30
 
 Black/WeatherThing.cpp:
 	.text       start:0x00778C70 end:0x00779830
 	.rdata      start:0x00A1B470 end:0x00A1B478
 	.CRT$XCU    start:0x00A47ABC end:0x00A47AC8 align:4
+	.data       start:0x00CA5800 end:0x00CA58B8
 	.bss        start:0x00E4CB30 end:0x00E4CB34
 
 Black/Whale.cpp:
