@@ -4362,6 +4362,9 @@
 0x007484CB padding_bytes e829b0cbff  # TownAttitudeToCreature
 0x007484FA padding_bytes 00e9cbffffff  # TownAttitudeToCreature
 0x007487D8 padding_bytes 40048be91afdffff  # TownAttitudeToCreature
+0x0075162B padding_bytes e8c91ecbff  # TribeInfo
+0x00751655 padding_bytes c7055c6ae200e9cbffffff  # TribeInfo
+0x00751774 padding_bytes 0db4f38a00d91de9d3feffff  # TribeInfo
 0x007517D3 jmp_run 0x00751774  # Utils
 0x007518C3 copy_run 0x007517D3  # Utils
 0x00751A71 jmp_run 0x007518C3  # Utils
