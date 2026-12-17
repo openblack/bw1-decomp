@@ -146,6 +146,10 @@ public:
 	virtual ~DanceEditState();
 	// BW1W120 0050cc90 BW1M119 inlined
 	virtual void ToBeDeleted(int delete_now);
+	// BW1W120 0050cca0 BW1M119 null
+	void fn_0050CCA0();
+	// BW1W120 0050ccb0 BW1M119 null
+	void fn_0050CCB0();
 
 	// Constructors
 

@@ -13,41 +13,12 @@
 #include <Lionhead/LH3DLib/development/LH3DMath.h> /* For LHSinTable, PI_F, HALF_PI_F, TWO_PI */
 
 #include "GameOSFile.h"      /* For class GameOSFile */
-
-DanceEditState::DanceEditState() {}
-
-DanceEditState::~DanceEditState() {}
-
-void DanceEditState::ToBeDeleted(int delete_now) {}
-
-void DanceEditState::UpdateEveryRender() {}
-
-void DanceEditState::UpdateEveryGameTurn() {}
-
-static int DanceGroupUnusedA;
-
-const float  DanceGroupNumDaysInYearA = 365.25f;
-const float  DanceGroupSecondsInDayA  = 86400.0f;
-static float DanceGroupSecondsPerYearA = DanceGroupNumDaysInYearA * DanceGroupSecondsInDayA;
-
-#include "StandardColourConstants.h" /* For StandardWhiteColor */
-
-const float  DanceGroupNumDaysInYearB = 365.25f;
-const float  DanceGroupSecondsInDayB  = 86400.0f;
-static float DanceGroupSecondsPerYearB = DanceGroupNumDaysInYearB * DanceGroupSecondsInDayB;
-
-static int DanceGroupUnusedB;
-
-const float  DanceGroupNumDaysInYearC = 365.25f;
-const float  DanceGroupSecondsInDayC  = 86400.0f;
-static float DanceGroupSecondsPerYearC = DanceGroupNumDaysInYearC * DanceGroupSecondsInDayC;
-
-#include "WhiteColour.h" /* For white */
-
 #include "Living.h"          /* For class Living */
 #include "MapCoordsMeters.h" /* For MapCoords::MetersX */
 #include "Utils.h"           /* For class GUtils */
 #include "VillagerInfo.h"    /* For class GVillagerInfo */
+
+
 
 int DanceGroup::NextUntitledNumber = 1;
 
@@ -300,6 +271,26 @@ MapCoords DanceGroup::CalculateActualPos()
 long DanceGroup::GetTime()
 {
 	return (int32_t)behaviour->Time;
+}
+
+bool32_t DanceGroup::fn_0050D5B0(int param_1, int param_2)
+{
+	return false;
+}
+
+bool32_t DanceGroup::fn_0050D5C0(int param_1, int param_2)
+{
+	return false;
+}
+
+bool32_t DanceGroup::fn_0050D5D0(int param_1, int param_2)
+{
+	return !IsPath;
+}
+
+bool32_t DanceGroup::fn_0050D5E0(int param_1, int param_2)
+{
+	return true;
 }
 
 MapCoords* DanceGroup::GetParentCentre()

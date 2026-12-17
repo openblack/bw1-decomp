@@ -292,6 +292,14 @@ public:
 	MapCoords CalculateActualPos();
 	// BW1W120 0050d5a0 BW1M119 012af190
 	long GetTime();
+	// BW1W120 0050d5b0 BW1M119 null
+	bool32_t fn_0050D5B0(int param_1, int param_2);
+	// BW1W120 0050d5c0 BW1M119 null
+	bool32_t fn_0050D5C0(int param_1, int param_2);
+	// BW1W120 0050d5d0 BW1M119 null
+	bool32_t fn_0050D5D0(int param_1, int param_2);
+	// BW1W120 0050d5e0 BW1M119 null
+	bool32_t fn_0050D5E0(int param_1, int param_2);
 	// BW1W120 0050d5f0 BW1M119 012af150
 	MapCoords* GetParentCentre();
 	// BW1W120 0050d600 BW1M119 012af0f0

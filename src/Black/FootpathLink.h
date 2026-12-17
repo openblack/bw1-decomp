@@ -33,14 +33,14 @@ public:
 	virtual bool32_t AddFootpath(GFootpath* footpath);
 	// BW1W120 005360b0 BW1M119 010f1850
 	virtual bool32_t RemoveFootpath(GFootpath* footpath);
-	// BW1W120 0050cae0 BW1M119 010f4300
-	virtual char* GetDebugText() { return "FootpathLink:"; }
+	// BW1W120 0050cad0 BW1M119 010f42c0
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_GFOOTPATH_LINK; }
 	// BW1W120 005365a0 BW1M119 010f0bd0
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 005364f0 BW1M119 010f0f00
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 0050cad0 BW1M119 010f42c0
-	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_GFOOTPATH_LINK; }
+	// BW1W120 0050cae0 BW1M119 010f4300
+	virtual char* GetDebugText() { return "FootpathLink:"; }
 
 	// BW1W120 00536c80 BW1M119 010efa10
 	static bool32_t LoadAll(char* filename);

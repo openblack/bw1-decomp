@@ -934,20 +934,45 @@ Black/Creed.cpp:
 	.data       start:0x00BE6838 end:0x00BE6871
 
 Black/Dance.cpp:
-	.text       start:0x0050B540 end:0x0050CBD0
-	.rdata      start:0x008D2858 end:0x008D3F90
+	.text       start:0x0050B540 end:0x0050CBA0
+	.rdata      start:0x008D2858 end:0x008D3F84
 	.rdata$r    start:0x009AB548 end:0x009AB658
-	.CRT$XCU    start:0x009C66BC end:0x009C66D4 align:4
-	.data       start:0x00BE6878 end:0x00BE8270
+	.CRT$XCU    start:0x009C66BC end:0x009C66D0 align:4
+	.data       start:0x00BE6878 end:0x00BE68F0
 	.bss        start:0x00CADB70 end:0x00CC5CB0 align:8
 
+Black/DanceAnimEntry.cpp:
+	.text       start:0x0050CBA0 end:0x0050CBD0
+	.CRT$XCU    start:0x009C66D0 end:0x009C66D4 align:4
+	.data       start:0x00BE68F0 end:0x00BE8270
+
+Black/DanceEditState.cpp:
+	.text       start:0x0050CBD0 end:0x0050CD10
+	.rdata      start:0x008D3F84 end:0x008D44AC
+	.rdata$r    start:0x009AB658 end:0x009AB6B0
+	.CRT$XCU    start:0x009C66D4 end:0x009C66E0 align:4
+	.data       start:0x00BE8270 end:0x00BE8290
+	.bss        start:0x00CC5CB0 end:0x00CC5CB8
+
+Black/DanceGameTime.cpp:
+	.text       start:0x0050CD10 end:0x0050CD70
+	.rdata      start:0x008D44AC end:0x008D44B4
+	.CRT$XCU    start:0x009C66E0 end:0x009C66E8 align:4
+	.bss        start:0x00CC5CB8 end:0x00CC5CC0
+
+Black/DanceGameTime2.cpp:
+	.text       start:0x0050CD70 end:0x0050CDF0
+	.rdata      start:0x008D44B4 end:0x008D44BC
+	.CRT$XCU    start:0x009C66E8 end:0x009C66F4 align:4
+	.bss        start:0x00CC5CC0 end:0x00CC5CC8
+
 Black/DanceGroup.cpp:
-	.text       start:0x0050CBD0 end:0x0050E310
-	.rdata      start:0x008D3F90 end:0x008D45E4
-	.rdata$r    start:0x009AB658 end:0x009AB700
-	.CRT$XCU    start:0x009C66D4 end:0x009C6700 align:4
-	.data       start:0x00BE8270 end:0x00BE82D0
-	.bss        start:0x00CC5CB0 end:0x00CC5CD4
+	.text       start:0x0050CDF0 end:0x0050E310
+	.rdata      start:0x008D44BC end:0x008D45E4
+	.rdata$r    start:0x009AB6B0 end:0x009AB700
+	.CRT$XCU    start:0x009C66F4 end:0x009C6700 align:4
+	.data       start:0x00BE8290 end:0x00BE82D0
+	.bss        start:0x00CC5CC8 end:0x00CC5CD4
 
 Black/DanceKey.cpp:
 	.text       start:0x0050E310 end:0x0050F4E0
