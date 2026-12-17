@@ -4825,16 +4825,12 @@ Lionhead/LH3DLib/development/LH3DRender.cpp:
 	.bss        start:0x00F3AC78 end:0x00F4B848 align:8
 
 Lionhead/LH3DLib/development/LH3DText.cpp:
-	.text       start:0x00835230 end:0x00838B90
+	.text       start:0x00835230 end:0x00838E80
 	.text$x     start:0x008AD1F0 end:0x008AD220 align:4
 	.rdata      start:0x00A23378 end:0x00A23484
 	.xdata$x    start:0x00A3EF80 end:0x00A3EFB0 align:4
 	.data       start:0x00CB9CD4 end:0x00CB9D48
-	.bss        start:0x00F4B848 end:0x00F5A4A0 align:8
-
-Lionhead/LH3DLib/development/ValueSpinner.cpp:
-	.text       start:0x00838B90 end:0x00838E80
-	.bss        start:0x00F5A4A0 end:0x00F5A4A4
+	.bss        start:0x00F4B848 end:0x00F5A4A4 align:8
 
 Lionhead/LH3DLib/development/LH3DWeather.cpp:
 	.text       start:0x00838E80 end:0x0083C490

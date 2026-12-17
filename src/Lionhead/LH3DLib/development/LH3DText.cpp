@@ -10,11 +10,12 @@
 #include <string.h> /* For memmove, memset, strcat, strcpy */
 #include <wchar.h>  /* For wcslen */
 
-#include "LH3DAtmos.h"  /* For LH3DAtmos */
-#include "LH3DRender.h" /* For LH3DRender */
-#include "LH3DTech.h"   /* For LH3DTech */
-#include "LHCoord.h"    /* For LHCoord */
-#include "LHPoint.h"    /* For LHPoint */
+#include "LH3DAtmos.h"    /* For LH3DAtmos */
+#include "LH3DRender.h"   /* For LH3DRender */
+#include "LH3DTech.h"     /* For LH3DTech */
+#include "LHCoord.h"      /* For LHCoord */
+#include "LHPoint.h"      /* For LHPoint */
+#include "ValueSpinner.h" /* For ValueSpinner */
 
 #include <LHALL/Released/Headers/LHReleasedOSFile.h> /* For class LHReleasedOSFile */
 
@@ -1542,4 +1543,90 @@ void GatheringText::DrawBubble(float left, float top, float right, float bottom,
 	LH3DTech::Draw3DWorldTriangle(draw_tail ? BUBBLE_VERTICES : BUBBLE_GRID_VERTICES, points, colors, uvs,
 	                              draw_tail ? BUBBLE_GRID_TRIANGLES + BUBBLE_TAIL_TRIANGLES : BUBBLE_GRID_TRIANGLES,
 	                              (long*)bubble_indices, bubmat, false);
+}
+
+ValueSpinner* ValueSpinner::first = NULL;
+
+void ValueSpinner::Init(const LHPoint& position, wchar_t* message, const LH3DColor& colour)
+{
+	point = position;
+	TimeRemaining = VALUE_SPINNER_LIFETIME;
+	Font = GatheringText::gamefont[GAME_FONT_DEFAULT];
+	color = colour;
+	wcscpy(text, message);
+}
+
+void ValueSpinner::Init(const LHPoint& position, int value, TEXTTYPE_ENUM type)
+{
+	wchar_t prefix;
+	switch (type)
+	{
+	case TEXTTYPE_BELIEF:
+		color = value >= 0 ? VALUE_SPINNER_BELIEF_GAIN_COLOR : VALUE_SPINNER_BELIEF_LOSS_COLOR;
+		prefix = L'B';
+		break;
+	case TEXTTYPE_ALIGNMENT:
+		color = value >= 0 ? LH3D_COLOR_WHITE : LH3D_COLOR_BLACK;
+		prefix = L'A';
+		break;
+	}
+	text[0] = prefix;
+	text[1] = L' ';
+	text[2] = 0;
+	_itow(value, text + 2, 10);
+	Init(position, text, color);
+}
+
+void ValueSpinner::Init(const LHPoint& position, float value, TEXTTYPE_ENUM type)
+{
+	wchar_t prefix;
+	switch (type)
+	{
+	case TEXTTYPE_BELIEF:
+		color = value >= 0 ? VALUE_SPINNER_BELIEF_GAIN_COLOR : VALUE_SPINNER_BELIEF_LOSS_COLOR;
+		prefix = L'B';
+		break;
+	case TEXTTYPE_ALIGNMENT:
+		color = value >= 0 ? LH3D_COLOR_WHITE : LH3D_COLOR_BLACK;
+		prefix = L'A';
+		break;
+	}
+	text[0] = prefix;
+	text[1] = L' ';
+	text[2] = 0;
+	_itow((int)value, text + 2, 10);
+	Init(position, text, color);
+}
+
+void ValueSpinner::Draw()
+{
+	int   x, y;
+	float depth;
+	if (LH3DTech::ProjectPoint(&point, &x, &y, &depth) == LH3D_PROJECT_ON_SCREEN)
+	{
+		float width = Font->GetStringWidth(text, wcslen(text), VALUE_SPINNER_TEXT_SIZE);
+		int   alpha = (int)(TimeRemaining * LH3D_COLOR_OPAQUE);
+		if (alpha > LH3D_COLOR_OPAQUE)
+			alpha = LH3D_COLOR_OPAQUE;
+		else if (alpha <= 0)
+			return;
+		color.a = alpha;
+		LH3DColor shadow(0, 0, 0, alpha);
+		Font->DrawTextRaw(text, wcslen(text), x - width - 1.0f, y + 1.0f, depth + VALUE_SPINNER_SHADOW_DEPTH,
+		                  VALUE_SPINNER_TEXT_SIZE, &shadow, true, NULL, 0.0f, VALUE_SPINNER_CLIP_BOTTOM);
+		Font->DrawTextRaw(text, wcslen(text), x - width, (float)y, depth, VALUE_SPINNER_TEXT_SIZE, &color, true, NULL,
+		                  0.0f, VALUE_SPINNER_CLIP_BOTTOM);
+	}
+}
+
+ValueSpinner* ValueSpinner::Update(float time)
+{
+	UpdatePosition(time);
+	TimeRemaining -= time;
+	if (TimeRemaining < 0.0f)
+	{
+		delete this;
+		return NULL;
+	}
+	return this;
 }
