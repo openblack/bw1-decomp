@@ -45234,6 +45234,7 @@ lbl_00C6EB80 = .data:0x00C6EB80; // type:object size:0x23 data:string
 ??_R0?AVPBall@@@8 = .data:0x00C6EBC8; // type:object size:0x14 comdat
 ??_C@_0BH@EGO@C?3?2dev?2black?2PBall?4cpp?$AA@ = .data:0x00C6EBDC; // type:object size:0x17 scope:global data:string comdat
 lbl_00C6EBF6 = .data:0x00C6EBF6; // type:object size:0x126
+lbl_00C6ED1C = .data:0x00C6ED1C; // type:object size:0x20
 lbl_00C6ED3C = .data:0x00C6ED3C; // type:object size:0x94
 ??_R0?AVSpecialField@@@8 = .data:0x00C6EDD0; // type:object size:0x1B
 lbl_00C6EDEB = .data:0x00C6EDEB; // type:object size:0x471
