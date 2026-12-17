@@ -2955,6 +2955,13 @@
 0x0063FEB3 jmp_run 0x0063FE54  # OOSDebug
 0x0063FFD8 jmp_run 0x0063FEB3  # OOSDebug
 0x0064004B copy_run 0x0063FFD8  # OOSDebug
+0x00643111 padding_bytes 010000005ec204005f33e981ffffff  # PBall
+0x006431C3 padding_bytes 00e8a776180059c390909090c3  # PBall
+0x00643228 padding_bytes c4088bc65ec20400  # PBall
+0x00643277 padding_bytes 66dc008be9a8ffffff  # PBall
+0x006432D2 padding_bytes 80edffc390909090b8e996ffffff  # PBall
+0x00643399 padding_bytes 5ec3e932ffffff  # PBall
+0x006433D2 padding_bytes c420c20c0033c05e83e9b9ffffff  # PBall
 0x00648B5B jmp_run 0x0064892B  # PhysicsObject
 0x00648B83 copy_run 0x00648B5B  # PhysicsObject
 0x00648BA1 copy_run 0x00648B83  # PhysicsObject

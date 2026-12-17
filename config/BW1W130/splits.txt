@@ -2253,14 +2253,14 @@ Black/PBall.cpp:
 	.rdata      start:0x0095F180 end:0x0095FA20
 	.rdata$r    start:0x00A33150 end:0x00A3320C
 	.CRT$XCU    start:0x00A47138 end:0x00A47144 align:4
-	.data       start:0x00C7EBA4 end:0x00C7EE08
+	.data       start:0x00C7EBA4 end:0x00C7EBC8
 	.bss        start:0x00DC6688 end:0x00DC67B8
 
 Black/PCInput.cpp:
 	.text       start:0x00643410 end:0x00646150
 	.rdata      start:0x0095FA20 end:0x0095FA40
 	.CRT$XCU    start:0x00A47144 end:0x00A4717C align:4
-	.data       start:0x00C7EE08 end:0x00C7F330
+	.data       start:0x00C7EBC8 end:0x00C7F330
 	.bss        start:0x00DC67B8 end:0x00DC7C30
 
 Black/PCMain.cpp:
