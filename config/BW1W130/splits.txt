@@ -4872,21 +4872,10 @@ Lionhead/LH3DLib/development/Route.cpp:
 	.CRT$XCU    start:0x00A47E08 end:0x00A47E10 align:4
 	.bss        start:0x00F5EEC4 end:0x00F5EED4
 
-Lionhead/LH3DLib/development/LH3DOrientSprite.cpp:
-	.text       start:0x008419C0 end:0x00841F90
-
-Lionhead/LH3DLib/development/Glow.cpp:
-	.text       start:0x00841F90 end:0x00843680
-	.text$x     start:0x008AD2D0 end:0x008AD2F0 align:16
-	.xdata$x    start:0x00A3F078 end:0x00A3F0A0 align:4
-
 Lionhead/LH3DLib/development/LightSheet.cpp:
-	.text       start:0x00843680 end:0x00844170
-
-Lionhead/LH3DLib/development/LH3DGJAnimVolFX.cpp:
-	.text       start:0x00844170 end:0x00844440
-	.text$x     start:0x008AD2F0 end:0x008AD305 align:4
-	.xdata$x    start:0x00A3F0A0 end:0x00A3F0C8 align:4
+	.text       start:0x008419C0 end:0x00844440
+	.text$x     start:0x008AD2D0 end:0x008AD305 align:16
+	.xdata$x    start:0x00A3F078 end:0x00A3F0C8 align:4
 	.data       start:0x00CB9FD4 end:0x00CBA004
 	.bss        start:0x00F5EED4 end:0x00F5EEE4
 
