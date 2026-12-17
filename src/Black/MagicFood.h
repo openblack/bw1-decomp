@@ -12,6 +12,7 @@
 
 class Base;
 class Creature;
+class GPotInfo;
 class GPlayer;
 class GameOSFile;
 class GameThing;
@@ -38,20 +39,20 @@ public:
 
 	// BW1W120 005fa9c0 BW1M119 013b3fa0
 	virtual ~MagicFood();
-	// BW1W120 005fa980 BW1M119 013b3cd0
-	virtual GPlayer* GetPlayer();
 	// BW1W120 005fa970 BW1M119 013b3c90
-	virtual void SetPlayer(GPlayer* player);
+	virtual void SetPlayer(GPlayer* player) { Player = player; }
+	// BW1W120 005fa980 BW1M119 013b3cd0
+	virtual GPlayer* GetPlayer() { return Player; }
+	// BW1W120 005fa990 BW1M119 013b3d10
+	virtual IMPRESSIVE_TYPE GetImpressiveType() { return IMPRESSIVE_TYPE_MAGIC_FOOD; }
+	// BW1W120 005fa9a0 BW1M119 013b3d50
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_MAGIC_FOOD; }
 	// BW1W120 005fa9b0 BW1M119 013b3d90
-	virtual char* GetDebugText();
-	// BW1W120 005fab40 BW1M119 013b3dd0
-	virtual bool32_t Load(GameOSFile& file);
+	virtual char* GetDebugText() { return "MagicFood:"; }
 	// BW1W120 005fab00 BW1M119 013b3e60
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 005fa9a0 BW1M119 013b3d50
-	virtual uint32_t GetSaveType();
-	// BW1W120 005fa990 BW1M119 013b3d10
-	virtual IMPRESSIVE_TYPE GetImpressiveType();
+	// BW1W120 005fab40 BW1M119 013b3dd0
+	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 004e4a20 BW1M119 015ec0b0
 	virtual bool32_t IsAFoodPileOutsideStoragePit(Creature* creature);
 	// BW1W120 005faab0 BW1M119 013b3ef0
@@ -62,6 +63,12 @@ public:
 	// BW1W120 005fa9f0 BW1M119 013b4030
 	MagicFood(const MapCoords& coords, GPlayer* player, uint32_t resource, MultiMapFixed* parent,
 	          bool32_t create_reaction);
+	// BW1W120 005faa80 BW1M119 inlined
+	void SetToZero();
+	// BW1W120 005faa90 BW1M119 inlined
+	static const GPotInfo* GetInfo();
+	// BW1W120 005faae0 BW1M119 inlined
+	float GetMagicFoodScale();
 };
 
 #endif /* BW1_DECOMP_MAGIC_FOOD_INCLUDED_H */
