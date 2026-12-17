@@ -24,9 +24,26 @@ void DanceEditState::UpdateEveryRender() {}
 
 void DanceEditState::UpdateEveryGameTurn() {}
 
-#include "DanceGroupTimeConstants.h"
+static int DanceGroupUnusedA;
+
+const float  DanceGroupNumDaysInYearA = 365.25f;
+const float  DanceGroupSecondsInDayA  = 86400.0f;
+static float DanceGroupSecondsPerYearA = DanceGroupNumDaysInYearA * DanceGroupSecondsInDayA;
+
 #include "StandardColourConstants.h" /* For StandardWhiteColor */
-#include "WhiteColour.h"             /* For white */
+
+const float  DanceGroupNumDaysInYearB = 365.25f;
+const float  DanceGroupSecondsInDayB  = 86400.0f;
+static float DanceGroupSecondsPerYearB = DanceGroupNumDaysInYearB * DanceGroupSecondsInDayB;
+
+static int DanceGroupUnusedB;
+
+const float  DanceGroupNumDaysInYearC = 365.25f;
+const float  DanceGroupSecondsInDayC  = 86400.0f;
+static float DanceGroupSecondsPerYearC = DanceGroupNumDaysInYearC * DanceGroupSecondsInDayC;
+
+#include "WhiteColour.h" /* For white */
+
 #include "Living.h"          /* For class Living */
 #include "MapCoordsMeters.h" /* For MapCoords::MetersX */
 #include "Utils.h"           /* For class GUtils */
@@ -42,16 +59,6 @@ DanceGroup::DanceGroup()
 	Initialise();
 	NumLights = 0;
 	sprintf(Name, "Untitled %d", NextUntitledNumber++);
-}
-
-uint32_t DanceGroup::GetSaveType()
-{
-	return GAME_THING_TYPE_DANCE_GROUP;
-}
-
-char* DanceGroup::GetDebugText()
-{
-	return "DanceGroup:";
 }
 
 void DanceGroup::Initialise()

@@ -253,14 +253,14 @@ public:
 
 	// Override methods
 
+	// BW1W120 0050cee0 BW1M119 012adc40
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_DANCE_GROUP; }
 	// BW1W120 0050cef0 BW1M119 012adc80
-	virtual char* GetDebugText();
+	virtual char* GetDebugText() { return "DanceGroup:"; }
 	// BW1W120 0050d9c0 BW1M119 012add40
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 0050d640 BW1M119 012ae700
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 0050cee0 BW1M119 012adc40
-	virtual uint32_t GetSaveType();
 
 	// Constructors
 
