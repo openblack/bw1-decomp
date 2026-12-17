@@ -1,8 +1,20 @@
 #include "GameTimeConstants.h"
 #include "JobInfo.h"
 
-GBaseInfo* GJobInfo::GetBaseInfo(uint32_t& info_count)
+#include "GameInfo.h"     /* For GGameInfo::Info */
+#include "Villager.h"     /* For class Villager */
+#include "VillagerInfo.h" /* For class GVillagerInfo */
+
+GJobInfo GJobInfo::InfoList[JOB_INFO_LAST];
+
+uint32_t GJobInfo::GetJobActivity() const
 {
-	info_count = JOB_INFO_LAST;
-	return InfoList;
+	return Activity[GGameInfo::Info.GetSeason()];
 }
+
+#ifndef VERSION_BW1W100
+uint32_t GJobInfo::GetJobTime(const Villager* villager) const
+{
+	return (uint32_t)(JobTime * villager->GetInfo()->JobEfficency);
+}
+#endif

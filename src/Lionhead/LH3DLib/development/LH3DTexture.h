@@ -250,6 +250,10 @@ extern bool32_t g_b_banshee;
 extern LHReleasedFile g_cached_tex_file;
 // BW1W120 00e9cd94 BW1M119 01200484 (LHCombined Release)
 extern bool32_t g_b_dont_do_d3d_activated_texture;
+// BW1W120 00edd490 BW1M119 0133fc78 (LHCombined Release)
+extern long g_rotate_tattoo;
+// BW1W120 00edd48c BW1M119 0133fc7c (LHCombined Release)
+extern long g_flip_tattoo;
 
 // BW1W120 00871170 BW1M119 010b4fb0 (LHCombined Release)
 HRESULT GLock(IDirectDrawSurface7* surface, RECT* rect, DDSURFACEDESC2* desc, unsigned long flags, HANDLE event);

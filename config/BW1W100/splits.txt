@@ -1606,35 +1606,42 @@ Black/InterfaceStatus.cpp:
 	.bss        start:0x00C39970 end:0x00C39990
 
 Black/IpSpecialDialog.cpp:
-	.text       start:0x0059D1B0 end:0x0059D980
+	.text       start:0x0059D1B0 end:0x0059D970
 	.rdata      start:0x00868FE4 end:0x00869014
 	.rdata$r    start:0x008E51C0 end:0x008E520C
-	.CRT$XCU    start:0x008F68FC end:0x008F6908 align:4
-	.bss        start:0x00C39990 end:0x00C3AB08
+	.CRT$XCU    start:0x008F68FC end:0x008F6904 align:4
+	.data       start:0x00B1F908 end:0x00B1F92C
+	.bss        start:0x00C39990 end:0x00C39AE8
 
 Black/JCGameBlock.cpp:
-	.text       start:0x0059D980 end:0x0059DD60
-	.data       start:0x00B1F908 end:0x00B2009C
+	.text       start:0x0059D970 end:0x0059DD60
+	.CRT$XCU    start:0x008F6904 end:0x008F6908 align:4
+	.data       start:0x00B1F92C end:0x00B1F94C
+	.bss        start:0x00C39AE8 end:0x00C3AB08
 
 Black/JCMisc.cpp:
 	.text       start:0x0059DD60 end:0x005A1430
 	.rdata      start:0x00869014 end:0x0086903C
 	.CRT$XCU    start:0x008F6908 end:0x008F6928 align:4
-	.data       start:0x00B2009C end:0x00B201A8
+	.data       start:0x00B1F94C end:0x00B20178
 	.bss        start:0x00C3AB08 end:0x00C3ADD0
 
 Black/JobInfo.cpp:
-	.text       start:0x005A1430 end:0x005A1650
+	.text       start:0x005A1430 end:0x005A1520
 	.rdata      start:0x0086903C end:0x00869074
 	.rdata$r    start:0x008E5210 end:0x008E525C
 	.CRT$XCU    start:0x008F6928 end:0x008F6930 align:4
+	.data       start:0x00B20178 end:0x00B20190
 	.bss        start:0x00C3ADD0 end:0x00C3B360
+
+Black/JustMapXZ.cpp:
+	.text       start:0x005A1520 end:0x005A1650
 
 Black/KeyBuffer.cpp:
 	.text       start:0x005A1650 end:0x005A17F0
 	.rdata      start:0x00869074 end:0x00869094
 	.rdata$r    start:0x008E5260 end:0x008E52AC
-	.data       start:0x00B201A8 end:0x00B201C3
+	.data       start:0x00B20190 end:0x00B201C3
 
 Black/LandAlignement.cpp:
 	.text       start:0x005A17F0 end:0x005A23C0
