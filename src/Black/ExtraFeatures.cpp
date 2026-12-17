@@ -18,17 +18,28 @@ struct FeatureTableEntry
 {
 	char Name[FEATURE_NAME_LENGTH];
 	bool AllowedInMultiplayer;
+#ifdef VERSION_BW1WCI
+	bool Enabled;
+#endif
 };
 
 static char* BWSetupRegistryKey = BWSETUP_REGISTRY_KEY;
 static char* CurrentVersionRegistryKey = CURRENT_VERSION_REGISTRY_KEY;
 
 static FeatureTableEntry FeatureTable[] = {
+#ifdef VERSION_BW1WCI
+	{"BWMP3Player", true, true},          //
+	{"CreatureMusicMood", false, true},   //
+	{"CreatureDanceLineIn", false, true}, //
+	{"football", true, true},             //
+	{"IntelP4", true, true},              //
+#else
 	{"BWMP3Player", true},          //
 	{"CreatureMusicMood", false},   //
 	{"CreatureDanceLineIn", false}, //
 	{"football", false},            //
 	{"IntelP4", true},              //
+#endif
 };
 
 // BW1W120 00525a40 BW1M119 015f0560
@@ -65,9 +76,21 @@ static bool BWCheckFeatureIsEnabled(FeatureTableEntry* entry)
 		return false;
 	}
 	LHRegistrySetCurrentKey(previousKey);
-	uint32_t      productHash = HashString(productID);
-	uint32_t*     keys = (uint32_t*)NEW(84) uint8_t[FEATURE_KEY_BUFFER_SIZE];
+	uint32_t productHash = HashString(productID);
+#ifdef VERSION_BW1WCI
+	if (entry->Enabled)
+	{
+		return true;
+	}
+	uint32_t* keys = (uint32_t*)NEW(88) uint8_t[FEATURE_KEY_BUFFER_SIZE];
+#else
+	uint32_t* keys = (uint32_t*)NEW(84) uint8_t[FEATURE_KEY_BUFFER_SIZE];
+#endif
 	unsigned long keysSize = FEATURE_KEY_BUFFER_SIZE;
+	if (keysSize == 0)
+	{
+		return false;
+	}
 	if (RegistryRetrieveVal(BWSetupRegistryKey, "BWFeatureKey", (uint8_t*)keys, &keysSize, REG_BINARY) == LH_OK)
 	{
 		uint32_t numKeys = keysSize / sizeof(uint32_t);
