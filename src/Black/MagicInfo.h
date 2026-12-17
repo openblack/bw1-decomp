@@ -38,7 +38,7 @@ public:
 	uint32_t              field_0x34;
 	bool32_t              SpellSeedDrawnInHand;
 	bool32_t              CanReclaimShortfall;
-	uint32_t              field_0x40;
+	bool32_t              CreatureCastsFromAbove;
 	bool32_t              OneOffSpellIsPlayful;
 	bool32_t              OneOffSpellIsAggressive;
 	bool32_t              OneOffSpellIsCompassionate;
