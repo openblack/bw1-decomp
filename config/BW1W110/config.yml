@@ -194,6 +194,13 @@ add_relocations:
   - source: 0x0043D84E
     type: x86_rel32
     target: '_strnicmp'
+  - source: 0x00523689
+    type: x86_abs32
+    target: _FeatureTable
+    addend: 0x505
+  - source: 0x0052369E
+    type: x86_abs32
+    target: _FeatureTable
   - source: 0x005EE184
     type: x86_rel32
     target: '_strnicmp'
