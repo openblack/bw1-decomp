@@ -2,8 +2,6 @@
 #include "CellSize.h"
 #include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
-// Needed for matching .bss: Game.h moves the $S counter so that Infos' initializer
-// guard lands on a number whose name hashes ahead of Infos in every Windows build.
 #include "Game.h"
 #include "TribeInfo.h"
 
