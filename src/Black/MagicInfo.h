@@ -4,6 +4,7 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t, uint8_t */
 
+#include <chlasm/AllMeshes.h>
 #include <chlasm/Enum.h> /* For enum GESTURE_TYPE, enum MAGIC_TYPE, enum POWER_UP_TYPE, enum SPELL_SEED_TYPE */
 
 #include "BaseInfo.h"    /* For struct GBaseInfo */
@@ -15,6 +16,7 @@ class Base;
 class GameThing;
 class GMagicCreatureSpellInfo;
 class GMagicEffectInfo;
+class GPlayer;
 class GSpellSeedInfo;
 class Object;
 class Spell;
@@ -25,15 +27,27 @@ struct SpellCastData;
 class GMagicInfo : public GBaseInfo
 {
 public:
-	MAGIC_TYPE      MagicType;
-	uint8_t         field_0x14[0x14];
-	SPELL_SEED_TYPE SpellSeedType;
-	GESTURE_TYPE    GestureType;
-	POWER_UP_TYPE   PowerUpType;
-	uint8_t         field_0x34[0x24];
+	MAGIC_TYPE            MagicType;
+	IMMERSION_EFFECT_TYPE Immersion;
+	bool32_t              StopImmersion;
+	float                 PerceivedPower;
+	PARTICLE_TYPE         ParticleType;
+	IMPRESSIVE_TYPE       ImpressiveType;
+	SPELL_SEED_TYPE       SpellSeedType;
+	GESTURE_TYPE          GestureType;
+	POWER_UP_TYPE         PowerUpType;
+	CAST_RULE_TYPE        CastRule;
+	bool32_t              SpellSeedDrawnInHand;
+	bool32_t              SpellRecharged;
+	bool32_t              CreatureCastsFromAbove;
+	bool32_t              OneOffSpellIsPlayful;
+	bool32_t              OneOffSpellIsAggressive;
+	bool32_t              OneOffSpellIsCompassionate;
+	bool32_t              OneOffSpellRestoresHealth;
+	PARTICLE_TYPE         ParticleTypeInHand;
 
 	// Out of line: LoadBinary at 0042d6b0, Load at 0042d670.
-	INFO_DATA_BLOCK(MagicType, field_0x34)
+	INFO_DATA_BLOCK(MagicType, ParticleTypeInHand)
 	INFO_ROOT_LOADERS(37, "MagicInfo.h")
 
 	// Override methods
@@ -77,23 +91,37 @@ public:
 	// BW1W120 005fb400 BW1M119 013b6250
 	GSpellSeedInfo* GetSpellSeedInfo() const;
 	// BW1W120 005fb490 BW1M119 013b5f80
-	void Cast(const MapCoords& coords, GameThing* creator, SpellCastData* data, Spell** spell,
-	          const PSysProcessInfo& info) const;
+	bool32_t Cast(const MapCoords& coords, GameThing* creator, SpellCastData* data, Spell** spell,
+	              const PSysProcessInfo& info) const;
 	// BW1W120 005fb520 BW1M119 013b5e00
-	void Cast(Object* object, GameThing* creator, SpellCastData* data, Spell** spell,
-	          const PSysProcessInfo& info) const;
+	bool32_t Cast(Object* object, GameThing* creator, SpellCastData* data, Spell** spell,
+	              const PSysProcessInfo& info) const;
+	// BW1W120 005fb5d0 BW1M119 013b5ca0
+	bool32_t IsCastRuleOKAtPos(const MapCoords& coords, GPlayer* player) const;
 	// BW1W120 005fb680 BW1M119 013b5c30
 	GMagicEffectInfo* GetMagicEffectInfo() const;
+	// BW1W120 005fb7a0 BW1M119 013b5920
+	float GetTimerWhenPlayerCasting() const;
 	// BW1W120 005fb7b0 BW1M119 013b58b0
 	float GetTimerWhenCreatureCasting() const;
+	// BW1W120 005fb7c0 BW1M119 null
+	float GetTimerWhenOneShot() const;
+	// BW1W120 005fb7d0 BW1M119 013b5840
+	float GetTimerWhenComputerPlayerCasting() const;
 	// BW1W120 005fb7e0 BW1M119 013b57f0
 	bool IsCreatureCastsFromAbove() const;
+	// BW1W120 005fb7f0 BW1M119 null
+	MESH_LIST GetSpellSeedMesh() const;
 	// BW1W120 005fb800 BW1M119 013b5790
 	float GetCreateCost() const;
 	// BW1W120 inlined BW1M119 013b4610
 	MAGIC_TYPE GetMagicType() const { return MagicType; }
+	// BW1W120 005fb810 BW1M119 013b5720
+	bool IsMaintainedSpell() const;
 	// BW1W120 005fb830 BW1M119 013b56b0
 	float GetChantsRequiredToCreate() const;
+	// BW1W120 005fb840 BW1M119 null
+	float GetAggressiveRangeFactor(float distance) const;
 };
 static_assert(sizeof(GMagicInfo) == 0x58, "Data type is of wrong size");
 

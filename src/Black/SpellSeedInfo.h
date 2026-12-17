@@ -4,6 +4,7 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t, uint8_t */
 
+#include <chlasm/AllMeshes.h>
 #include <chlasm/Enum.h> /* For enum MAGIC_TYPE, enum PARTICLE_TYPE, enum POWER_UP_TYPE, enum SPELL_SEED_TYPE */
 
 #include "ObjectInfo.h"  /* For struct GObjectInfo */
@@ -21,12 +22,15 @@ public:
 	GESTURE_TYPE  Gesture;
 	GESTURE_TYPE  SecondGesture; /* 0x104 */
 	GESTURE_TYPE  ThirdGesture;  /* 0x108 */
-	uint8_t       field_0x10c[0x4];
+	GESTURE_TYPE  CastGesture;
 	bool32_t      ThrownSpell; /* 0x110 */
-	uint8_t       field_0x114[0x10];
+	bool32_t      KeptInHand;
+	bool32_t      CastOnObject;
+	uint8_t       field_0x11c[0x4];
+	bool32_t      DrawFromSpell;
 	MAGIC_TYPE    MagicTypes[POWER_UP_TYPE_LAST + 1];
 	GESTURE_TYPE  PowerUpGestures[POWER_UP_TYPE_LAST]; /* 0x134 */
-	uint8_t       field_0x140[0x4];
+	MESH_LIST     Mesh;
 	float         DrawScale;
 	uint8_t       field_0x148[0x18];
 	float         MapHeightOffset;       /* 0x160 */
@@ -49,7 +53,7 @@ public:
 	// BW1W120 0072aee0 BW1M119 01535870
 	virtual ~GSpellSeedInfo();
 	// BW1W120 0072ae70 BW1M119 015367e0
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count);
 	// BW1W120 0072ae60 BW1M119 015367a0
 	virtual MESH_LIST GetMesh() const;
 

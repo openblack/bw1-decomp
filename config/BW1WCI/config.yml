@@ -460,6 +460,10 @@ add_relocations:
   - source: 0x0060BB5A
     type: x86_rel32
     target: '_strnicmp'
+  - source: 0x00613529
+    type: x86_abs32
+    target: '?Infos@GMagicInfo@@2PAPAV1@A'
+    addend: 0xB0
   - source: 0x00644083
     type: x86_rel32
     target: '_strnicmp'

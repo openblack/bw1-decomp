@@ -801,6 +801,10 @@ add_relocations:
   - source: 0x005F73DA
     type: x86_rel32
     target: '_strnicmp'
+  - source: 0x005FEEE9
+    type: x86_abs32
+    target: '?Infos@GMagicInfo@@2PAPAV1@A'
+    addend: 0xA8
   - source: 0x00631B03
     type: x86_rel32
     target: '_strnicmp'

@@ -248,6 +248,10 @@ add_relocations:
   - source: 0x005F393A
     type: x86_rel32
     target: '_strnicmp'
+  - source: 0x005FB3D9
+    type: x86_abs32
+    target: '?Infos@GMagicInfo@@2PAPAV1@A'
+    addend: 0xA8
   - source: 0x0062DE03
     type: x86_rel32
     target: '_strnicmp'

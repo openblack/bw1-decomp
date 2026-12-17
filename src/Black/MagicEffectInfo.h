@@ -8,64 +8,58 @@
 
 #include <chlasm/HelpTextEnums.h> /* For enum HELP_TEXT */
 
-#include "EffectInfo.h"  /* For struct GEffectInfo */
+#include "EffectInfo.h" /* For struct GEffectInfo */
+#include "HelpSystemTypes.h"
 #include "InfoLoaders.h" /* For INFO_DATA_BLOCK */
 
 // Forward Declares
 
 class Base;
 class GBaseInfo;
+class GPlayer;
 
 class GMagicEffectInfo : public GEffectInfo
 {
 public:
-	char             name[0x30]; /* 0x34 */
-	uint32_t         field_0x64;
-	uint32_t         field_0x68;
-	uint32_t         field_0x6c;
-	uint32_t         field_0x70;
-	float            Life;
-	float            CostToCreate;
-	float            field_0x7c;
-	float            field_0x80;
-	float            field_0x84;
-	uint32_t         field_0x88;
-	uint32_t         field_0x8c;
-	uint32_t         field_0x90;
-	int              field_0x94;
-	CREATURE_DESIRES PerceivedPlayerDesire;
-	uint32_t         field_0x9c;
-	int              field_0xa0;
-	uint32_t         field_0xa4;
-	float            field_0xa8;
-	float            field_0xac;
-	float            field_0xb0;
-	float            field_0xb4;
-	float            field_0xb8;
-	float            field_0xbc;
-	float            field_0xc0;
-	float            field_0xc4;
-	float            Impressiveness;
-	uint32_t         field_0xcc;
-	uint32_t         field_0xd0;
-	uint32_t         field_0xd4;
-	uint32_t         field_0xd8;
-	uint32_t         field_0xdc;
-	uint32_t         field_0xe0;
-	uint32_t         field_0xe4;
-	uint32_t         field_0xe8;
-	uint32_t         field_0xec;
-	uint32_t         field_0xf0;
-	uint32_t         field_0xf4;
-	HELP_TEXT        HelpEnum;
-	uint32_t         field_0xfc;
-	uint32_t         NearlyLearntHelpText;
-	uint32_t         LearntHelpText;
-	uint32_t         field_0x108;
-	uint32_t         field_0x10c;
-	uint32_t         field_0x110;
-	float            field_0x114;
-	float            field_0x118;
+	char                    name[0x30]; /* 0x34 */
+	float                   TimerWhenOneShot;
+	float                   TimerWhenPlayerCasting;
+	float                   TimerWhenCreatureCasting;
+	float                   TimerWhenComputerPlayerCasting;
+	float                   Life;
+	float                   CostToCreate;
+	float                   CostPerEvent;
+	float                   CostPerGameTurn;
+	float                   CostPerShieldCollision;
+	bool32_t                DivideCostsByTribalPower;
+	bool32_t                CreateReactionOnCast;
+	bool32_t                CreateReactionOnEvent;
+	REACTION                ReactionType;
+	CREATURE_DESIRES        PerceivedPlayerDesire;
+	CREATURE_DESIRES        SecondPerceivedPlayerDesire;
+	TOWN_DESIRE_INFO        TownDesireBeingHelped;
+	float                   AggressiveRangeMin;
+	float                   AggressiveRangeMax;
+	float                   CalculatedCostForOneTurn;
+	float                   CostForOneAppliedEffect;
+	float                   GameTurnsToCreateForOneVillager;
+	float                   TempNumVillagers;
+	float                   CostForTempVillagers;
+	float                   CostInRealTimeToCreate;
+	float                   ImpressiveValue;
+	float                   Impressiveness;
+	bool32_t                UsesTribalPower[TRIBE_TYPE_LAST];
+	uint32_t                field_0xf0;
+	uint32_t                field_0xf4;
+	HELP_TEXT               HelpEnum;
+	HELP_TEXT               HelpEndEnum;
+	uint32_t                NearlyLearntHelpText;
+	uint32_t                LearntHelpText;
+	HELP_SYSTEM_MESSAGE_SET HelpMessage;
+	HELP_SYSTEM_CONDITION   HelpCondition;
+	HELP_TEXT               ToolTip;
+	float                   AggressiveAttackValue;
+	float                   ComputerCastDuration;
 #ifdef VERSION_BW1WCI
 	uint32_t field_0x11c;
 #endif
@@ -73,7 +67,12 @@ public:
 	// Override methods
 
 	// BW1W120 00524e30 BW1M119 010d0e50
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count);
+
+	// BW1W120 005fb6a0 BW1M119 013b5b30
+	float GetTribalPower(GPlayer* player) const;
+	// BW1W120 005fb710 BW1M119 013b5a30
+	TRIBE_TYPE GetTribalPowerTribe(GPlayer* player) const;
 
 	// Static data
 
@@ -89,7 +88,7 @@ public:
 #ifdef VERSION_BW1WCI
 	INFO_DATA_BLOCK(name, field_0x11c)
 #else
-	INFO_DATA_BLOCK(name, field_0x118)
+	INFO_DATA_BLOCK(name, ComputerCastDuration)
 #endif
 	INFO_DERIVED_LOADERS(38, "Effect.h", GEffectInfo)
 };
