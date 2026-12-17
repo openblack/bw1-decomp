@@ -3,6 +3,8 @@
 
 #include "PlayerComputer.h" /* For class CPDesireNodeInfo */
 
+static_assert(sizeof(CPDesireNodeInfo) == 0x78, "Data type is of wrong size");
+
 class CPObjectInfo
 {
 public:
