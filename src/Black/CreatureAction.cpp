@@ -673,9 +673,9 @@ int CreatureAgenda::ConstructSubActionsForFight(unsigned long param_1)
 	creature->DevelopmentPhaseActionDone[DEVELOPMENT_PHASE_LEARN_TO_FIGHT] = true;
 	if (creature->mind->learning.NumTimesActionPerformed[CREATURE_FIGHT] == 0)
 	{
-		creature->mind->learning.field_0x1522c = -creature->alignment->Value;
+		creature->mind->learning.FightStyle = -creature->alignment->Value;
 	}
-	float value = creature->mind->learning.field_0x1522c;
+	float value = creature->mind->learning.FightStyle;
 	creature->GetCreature3D()->field_0x4ab0 = value;
 	creature->FightStarted = true;
 	Creature* other = CurrentPlan.ObjectToActOn->GetPointer()->CastCreature();

@@ -61,6 +61,8 @@ public:
 	static TempleChallenge* GetChallengeAtPosition(unsigned long position);
 	// Static methods
 
+	// BW1W120 00784a30 BW1M119 011b4e70
+	static bool32_t CopyChallengeFiles(char* source_path, char* destination_path);
 	// BW1W120 00784b30 BW1M119 011b4de0
 	static bool32_t CreateChallengeFiles(char* path);
 

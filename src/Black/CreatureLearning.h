@@ -57,7 +57,7 @@ public:
 	PreviousActionContextStack previous_action_context_stack;
 #endif
 	CreaturePreviousLesson PreviousLesson;
-	float                  field_0x1522c;
+	float                  FightStyle;
 	uint32_t               NumTimesNormalActionSeen[CREATURE_ACTION_KNOWN_ABOUT_LAST];
 	uint32_t               GameTurnNormalActionFirstSeen[CREATURE_ACTION_KNOWN_ABOUT_LAST];
 	uint32_t               NumTimesMagicActionSeen[MAGIC_TYPE_LAST];

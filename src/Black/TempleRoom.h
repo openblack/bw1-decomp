@@ -64,7 +64,7 @@ struct InnerRoom
 {
 	LHPoint      Position;
 	float        Radius;
-	uint8_t      field_0x10;
+	bool         HasFloor;
 	LH3DMesh*    Mesh;
 	LH3DObject*  Object;
 	uint32_t     field_0x1c;
@@ -102,6 +102,12 @@ public:
 	static KEYALIGN ToolTipAlign;
 	// BW1W120 00e36138
 	static GatheringText* ScrollFont;
+	// BW1W120 00e36120
+	static bool32_t RotateNameScrolls;
+	// BW1W120 00e360b8
+	static LHPoint HandUp;
+	// BW1W120 00e360c8
+	static LHPoint HandPos;
 
 	// Virtual methods
 

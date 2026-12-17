@@ -2,6 +2,7 @@
 #define BW1_DECOMP_INNER_CAMERA_INCLUDED_H
 
 #include <assert.h> /* For static_assert */
+#include <stddef.h> /* For NULL */
 #include <stdint.h> /* For int32_t, uint32_t, uint8_t */
 
 #include <Lionhead/LH3DLib/development/LHCoord.h> /* For struct LHCoord */
@@ -89,7 +90,13 @@ struct InnerCamera
 	// BW1W120 00797140 BW1M119 015422d0
 	virtual void Init(char* param_1);
 	// BW1W120 007885f0 BW1M119 0128b780
-	virtual void Reinit();
+	virtual void Reinit()
+	{
+		if (lh3dcamera == NULL)
+		{
+			ReloadCamera(filename);
+		}
+	}
 	// BW1W120 007974a0 BW1M119 01542160
 	virtual void Close();
 	// BW1W120 007969e0 BW1M119 01542890

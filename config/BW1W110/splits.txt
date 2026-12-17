@@ -3435,14 +3435,14 @@ Black/SaveGameRoom.cpp:
 	.rdata      start:0x0098ECF4 end:0x0098ED44
 	.rdata$r    start:0x009AA758 end:0x009AA7A4
 	.CRT$XCU    start:0x009B738C end:0x009B7398 align:4
-	.data       start:0x00C17454 end:0x00C18F70
+	.data       start:0x00C17454 end:0x00C18F50
 	.bss        start:0x00DF08B8 end:0x00DF49A8
 
 Black/Temple.cpp:
 	.text       start:0x007833C0 end:0x007846F0
 	.rdata      start:0x0098ED44 end:0x0098ED58
 	.CRT$XCU    start:0x009B7398 end:0x009B73B0 align:4
-	.data       start:0x00C18F70 end:0x00C18F8C
+	.data       start:0x00C18F50 end:0x00C18F8C
 	.bss        start:0x00DF49A8 end:0x00E24A80
 
 Black/TempleEngine.cpp:

@@ -17,14 +17,10 @@
 #include "Game.h"            /* For GGame */
 #include "GJUtils.h"         /* For boundf */
 #include "Interface.h"       /* For GInterface */
+#include "TempleRoom.h"      /* For TempleRoom */
 #include "Utils.h"           /* For GUtils */
 
 static int Unused = 0;
-
-// BW1W120 00e360b8
-extern LHPoint TempleHandUp;
-// BW1W120 00e360c8
-extern LHPoint TempleHandPos;
 
 HandStateCitadel::HandStateCitadel(CHand* hand) : HandState(hand)
 {
@@ -44,8 +40,8 @@ void HandStateCitadel::Update(float dt, LHMatrix* buffer)
 	LHPoint cameraPos;
 	GGame::g_game->GetCamera()->GetPosition(cameraPos);
 
-	LHPoint normal = TempleHandUp;
-	float   distance = LHPoint(TempleHandPos).GetRange(cameraPos) - 5.0f;
+	LHPoint normal = TempleRoom::HandUp;
+	float   distance = LHPoint(TempleRoom::HandPos).GetRange(cameraPos) - 5.0f;
 	if (distance < 1.0f)
 	{
 		distance = 1.0f;

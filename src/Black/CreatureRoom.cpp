@@ -3,46 +3,132 @@
 #include "CreatureRoom.h"
 
 #include <math.h>    /* For fabs */
-#include <string.h>  /* For strcpy */
+#include <stdio.h>   /* For sprintf */
+#include <string.h>  /* For _stricmp, memset, strcpy */
 #include <wchar.h>   /* For wcscpy */
 #include <windows.h> /* For GetTickCount */
 
+#include <chlasm/AudioSFX.h>
+#include <chlasm/LHSample.h>
 #include <chlasm/CreatureSpec.h>  /* For C_STATIC_SIT, C_STATIC_SLEEP */
 #include <chlasm/HelpTextEnums.h> /* For HELP_TEXT */
 
-#include <Lionhead/LH3DLib/development/LH3DColor.h>         /* For struct LH3DColor */
-#include <Lionhead/LH3DLib/development/LH3DLevelOfDetail.h> /* For struct LH3DLevelOfDetail */
-#include <Lionhead/LH3DLib/development/LH3DMaterial.h>      /* For LH3D_MATERIAL_ENV_MAP_ADDITIVE */
-#include <Lionhead/LH3DLib/development/LH3DMath.h>          /* For TWO_PI, heading_from_direction_vector */
-#include <Lionhead/LH3DLib/development/LH3DMesh.h>          /* For struct LH3DMesh */
-#include <Lionhead/LH3DLib/development/LH3DPrimitive.h>     /* For struct LH3DPrimitive */
-#include <Lionhead/LH3DLib/development/LH3DRender.h>        /* For LH3D_2ND_TEX_MODE */
-#include <Lionhead/LH3DLib/development/LH3DSmoke.h>         /* For struct LH3DSmoke */
-#include <Lionhead/LH3DLib/development/LH3DStaticObject.h>  /* For class LH3DStaticObject */
-#include <Lionhead/LH3DLib/development/LH3DTech.h>          /* For struct LH3DTech */
-#include <Lionhead/LH3DLib/development/LH3DTechHelpers.h>   /* For SetGameTimeInc */
-#include <Lionhead/LH3DLib/development/LHMatrix.h>          /* For struct LHMatrix */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>                 /* For struct LHSys */
+#include <Lionhead/LHAudio/ver7.0/LH_AudioSystem.h>          /* For class LH_AudioSystem */
+#include <Lionhead/LH3DLib/development/LH3DColor.h>          /* For struct LH3DColor */
+#include <Lionhead/LH3DLib/development/LH3DComplexObject.h>  /* For class LH3DComplexObject */
+#include <Lionhead/LH3DLib/development/LH3DLevelOfDetail.h>  /* For struct LH3DLevelOfDetail */
+#include <Lionhead/LH3DLib/development/LH3DMaterial.h>       /* For LH3D_MATERIAL_ENV_MAP_ADDITIVE */
+#include <Lionhead/LH3DLib/development/LH3DMath.h>           /* For TWO_PI, heading_from_direction_vector */
+#include <Lionhead/LH3DLib/development/LH3DMesh.h>           /* For struct LH3DMesh */
+#include <Lionhead/LH3DLib/development/LH3DPrimitive.h>      /* For struct LH3DPrimitive */
+#include <Lionhead/LH3DLib/development/LH3DRender.h>         /* For LH3D_2ND_TEX_MODE */
+#include <Lionhead/LH3DLib/development/LH3DSmoke.h>          /* For struct LH3DSmoke */
+#include <Lionhead/LH3DLib/development/LH3DStaticObject.h>   /* For class LH3DStaticObject */
+#include <Lionhead/LH3DLib/development/LH3DTech.h>           /* For struct LH3DTech */
+#include <Lionhead/LH3DLib/development/LH3DTechHelpers.h>    /* For SetGameTimeInc */
+#include <Lionhead/LH3DLib/development/LHMatrix.h>           /* For struct LHMatrix */
+#include <Lionhead/LH3DLib/development/LHRandom.h>           /* For Random */
+#include <Lionhead/LH3DLib/development/LH3DSprite.h>         /* For struct LH3DSprite */
+#include <Lionhead/LH3DLib/development/LH3DSubMesh.h>        /* For struct LH3DSubMesh */
+#include <Lionhead/LH3DLib/development/LH3DTexture.h>        /* For struct LH3DTexture */
+#include <Lionhead/LH3DLib/development/ScriptedScreenShot.h> /* For struct ScriptedScreenShot */
+#include <Lionhead/LHLib/ver5.0/LHJpeg.h>                    /* For class LHJpeg */
+#include <Lionhead/LHLog/ver4.0/LHSPrintf.h>                 /* For UNICODE_sprintf */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>                  /* For struct LHSys */
+#include <Lionhead/LHLib/ver5.0/LHWin.h>                     /* For NEW */
 
-#include "alexmfc.h"                 /* For class SetupThing, struct SetupBox */
-#include "CitadelPeople.h"           /* For class CPController */
-#include "Creature3D.h"              /* For class LH3DCreature */
-#include "CreatureCitadel.h"         /* For class CreatureCitadel */
-#include "CreatureRoomCamera.h"      /* For class CreatureRoomCamera */
-#include "CreatureRoomScreenShots.h" /* For struct CreatureRoomScreenShots */
-#include "DialogBoxBase.h"           /* For class DialogBoxBase */
-#include "FrontEnd.h"                /* For class FrontEnd */
-#include "Game.h"                    /* For class GGame */
-#include "GJUtils.h"                 /* For class GJUtils */
-#include "HelpText.h"                /* For struct HelpTextDataBase */
-#include "Rand.h"                    /* For class GRand */
-#include "SpellSeedGraphic.h"        /* For class SpellSeedGraphic */
-#include "TattooEditor.h"            /* For class TattooEditor */
-#include "Temple.h"                  /* For struct Temple */
+#include "alexmfc.h"                    /* For class SetupThing, struct SetupBox */
+#include "CitadelPeople.h"              /* For class CPController */
+#include "Creature3D.h"                 /* For class LH3DCreature */
+#include "CreatureCitadel.h"            /* For class CreatureCitadel */
+#include "CreatureRoomCamera.h"         /* For struct CreatureRoomCamera */
+#include "CreatureRoomScreenShots.h"    /* For struct CreatureRoomScreenShots */
+#include "DialogBoxBase.h"              /* For class DialogBoxBase */
+#include "FrontEnd.h"                   /* For class FrontEnd */
+#include "Audio.h"                      /* For class GAudio */
+#include "Creature.h"                   /* For class Creature */
+#include "CreatureAttitudeToCreature.h" /* For class CreatureAttitudeToCreature */
+#include "CreatureMental.h"             /* For struct CreatureMental */
+#include "CreaturePhysical.h"           /* For class CreaturePhysical */
+#include "Game.h"                       /* For class GGame */
+#include "Global.h"                     /* For struct GGlobal */
+#include "Player.h"                     /* For class GPlayer */
+#include "GJUtils.h"                    /* For class GJUtils */
+#include "HelpText.h"                   /* For struct HelpTextDataBase */
+#include "MagicEffectInfo.h"            /* For class GMagicEffectInfo */
+#include "MagicInfo.h"                  /* For class GMagicInfo */
+#include "Rand.h"                       /* For class GRand */
+#include "SpellSeedGraphic.h"           /* For class SpellSeedGraphic */
+#include "TattooEditor.h"               /* For class TattooEditor */
+#include "Temple.h"                     /* For struct Temple */
+#include "WorldRoom.h"                  /* For class WorldRoom */
 
 #include "ColourConstants.h"   /* For White */
 #include "GameTimeConstants.h" /* For SecondsPerYear */
 #include "HalfLifeConstants.h" /* For OneOverLogHalf */
+
+char* CreatureRoom::IconNames[CREATURE_ROOM_NUM_ICON_MESHES] = {
+	"I_BELT_WHITE_01.l3d",  //
+	"I_BELT_WHITE_02.l3d",  //
+	"I_BELT_WHITE_03.l3d",  //
+	"I_BELT_WHITE_04.l3d",  //
+	"I_BELT_YELLOW_01.l3d", //
+	"I_BELT_YELLOW_02.l3d", //
+	"I_BELT_YELLOW_03.l3d", //
+	"I_BELT_YELLOW_04.l3d", //
+	"I_BELT_BLUE_01.l3d",   //
+	"I_BELT_BLUE_02.l3d",   //
+	"I_BELT_BLUE_03.l3d",   //
+	"I_BELT_BLUE_04.l3d",   //
+	"I_BELT_GREEN_01.l3d",  //
+	"I_BELT_GREEN_02.l3d",  //
+	"I_BELT_GREEN_03.l3d",  //
+	"I_BELT_GREEN_04.l3d",  //
+	"I_BELT_RED_01.l3d",    //
+	"I_BELT_RED_02.l3d",    //
+	"I_BELT_RED_03.l3d",    //
+	"I_BELT_RED_04.l3d",    //
+	"I_BELT_PURPLE_01.l3d", //
+	"I_BELT_PURPLE_02.l3d", //
+	"I_BELT_PURPLE_03.l3d", //
+	"I_BELT_PURPLE_04.l3d", //
+	"I_BELT_BLACK_01.l3d",  //
+	"I_BELT_BLACK_02.l3d",  //
+	"I_BELT_BLACK_03.l3d",  //
+	"I_BELT_BLACK_04.l3d",  //
+	"I_MEDAL_WOOD01.l3d",   //
+	"I_MEDAL_WOOD02.l3d",   //
+	"I_MEDAL_WOOD03.l3d",   //
+	"I_MEDAL_WOOD04.l3d",   //
+	"I_MEDAL_WOOD05.l3d",   //
+	"I_MEDAL_BRONZE01.l3d", //
+	"I_MEDAL_BRONZE02.l3d", //
+	"I_MEDAL_BRONZE03.l3d", //
+	"I_MEDAL_BRONZE04.l3d", //
+	"I_MEDAL_BRONZE05.l3d", //
+	"I_MEDAL_SILVER01.l3d", //
+	"I_MEDAL_SILVER02.l3d", //
+	"I_MEDAL_SILVER03.l3d", //
+	"I_MEDAL_SILVER04.l3d", //
+	"I_MEDAL_SILVER05.l3d", //
+	"I_MEDAL_GOLD01.l3d",   //
+	"I_MEDAL_GOLD02.l3d",   //
+	"I_MEDAL_GOLD03.l3d",   //
+	"I_MEDAL_GOLD04.l3d",   //
+	"I_MEDAL_GOLD05.l3d",   //
+	"I_MEDAL_GEM01.l3d",    //
+	"I_MEDAL_GEM02.l3d",    //
+	"I_MEDAL_GEM03.l3d",    //
+	"I_MEDAL_GEM04.l3d",    //
+	"I_MEDAL_GEM05.l3d",    //
+};
+
+static char* SignNames[] = {
+	"SIGN ATTRIBUTES", //
+	"SIGN LEARNING",   //
+	"SIGN MIND",       //
+	"SIGN MIRACLES",   //
+};
 
 LHPoint CreatureRoom::CameraPosition;
 LHPoint CreatureRoom::CameraFocus;
@@ -50,6 +136,46 @@ LHPoint CreatureRoom::CameraFocus;
 bool32_t             CreatureRoom::ScrollToolTipSet;
 CREATURE_ROOM_SCROLL CreatureRoom::SelectedScroll;
 bool32_t             CreatureRoom::ScrollZoomedIn;
+
+char         CreatureRoom::ScreenShotFilename[MAX_PATH];
+char*        CreatureRoom::ScreenShotBuffer;
+LH3DTexture* CreatureRoom::IconsTexture;
+bool         CreatureRoom::HandOnCreature;
+char         CreatureRoom::IconPath[0x200];
+
+wchar_t       CreatureRoom::CreatureScrollText[CREATURE_ROOM_SCROLL_TEXT_SIZE];
+unsigned long CreatureRoom::CreatureScrollNumLines;
+long          CreatureRoom::CreatureScrollOffset;
+LH3DTexture*  CreatureRoom::CreatureScrollTexture;
+LH3DMaterial* CreatureRoom::CreatureScrollMaterial;
+SubmeshName*  CreatureRoom::CreatureScrollSubMesh;
+wchar_t       CreatureRoom::FightScrollText[CREATURE_ROOM_SCROLL_TEXT_SIZE];
+unsigned long CreatureRoom::FightScrollNumLines;
+long          CreatureRoom::FightScrollOffset;
+LH3DTexture*  CreatureRoom::FightScrollTexture;
+LH3DMaterial* CreatureRoom::FightScrollMaterial;
+SubmeshName*  CreatureRoom::FightScrollSubMesh;
+wchar_t       CreatureRoom::LikesScrollText[CREATURE_ROOM_SCROLL_TEXT_SIZE];
+unsigned long CreatureRoom::LikesScrollNumLines;
+long          CreatureRoom::LikesScrollOffset;
+LH3DTexture*  CreatureRoom::LikesScrollTexture;
+LH3DMaterial* CreatureRoom::LikesScrollMaterial;
+SubmeshName*  CreatureRoom::LikesScrollSubMesh;
+wchar_t       CreatureRoom::MagicScrollText[CREATURE_ROOM_SCROLL_TEXT_SIZE];
+unsigned long CreatureRoom::MagicScrollNumLines;
+long          CreatureRoom::MagicScrollOffset;
+LH3DTexture*  CreatureRoom::MagicScrollTexture;
+LH3DMaterial* CreatureRoom::MagicScrollMaterial;
+SubmeshName*  CreatureRoom::MagicScrollSubMesh;
+
+SPELL_SEED_TYPE CreatureRoom::MagicSpells[CREATURE_ROOM_NUM_MAGIC_SPELLS];
+float           CreatureRoom::MagicSpellStrengths[CREATURE_ROOM_NUM_MAGIC_SPELLS];
+float           CreatureRoom::MagicTotal;
+
+const double BeltLevels = 34.0;
+
+// BW1W120 00789bb0 BW1M119 inlined
+void SetScrollToolTip(bool32_t highlighted, bool32_t zoomed_in, bool32_t selected);
 
 wchar_t CreatureRoomScreenShots::Names[CREATURE_ROOM_NUM_SCREEN_SHOTS][250];
 
@@ -355,53 +481,53 @@ void CreatureRoom::Draw()
 			switch (lastScroll)
 			{
 			case CREATURE_ROOM_SCROLL_CREATURE:
-				MakeCreatureScrollText(0);
+				MakeCreatureScrollText(false);
 				break;
 			case CREATURE_ROOM_SCROLL_LIKES:
-				MakePersonalityScrollText(0);
+				MakePersonalityScrollText(false);
 				break;
 			case CREATURE_ROOM_SCROLL_FIGHT:
-				MakeActionsLearntScrollText(0);
+				MakeActionsLearntScrollText(false);
 				break;
 			case CREATURE_ROOM_SCROLL_MAGIC:
-				MakeMagicScrollText(0);
+				MakeMagicScrollText(false);
 				break;
 			}
 		}
 		switch (SelectedScroll)
 		{
 		case CREATURE_ROOM_SCROLL_CREATURE:
-			MakeCreatureScrollText(1);
+			MakeCreatureScrollText(true);
 			if (activeCamera->ZoomProgress <= CREATURE_ROOM_SCROLL_ZOOM)
 			{
-				MakeCreatureScrollText(0);
+				MakeCreatureScrollText(false);
 				SelectedScroll = CREATURE_ROOM_SCROLL_NONE;
 				ScrollZoomedIn = false;
 			}
 			break;
 		case CREATURE_ROOM_SCROLL_LIKES:
-			MakePersonalityScrollText(1);
+			MakePersonalityScrollText(true);
 			if (activeCamera->ZoomProgress <= CREATURE_ROOM_SCROLL_ZOOM)
 			{
-				MakePersonalityScrollText(0);
+				MakePersonalityScrollText(false);
 				SelectedScroll = CREATURE_ROOM_SCROLL_NONE;
 				ScrollZoomedIn = false;
 			}
 			break;
 		case CREATURE_ROOM_SCROLL_FIGHT:
-			MakeActionsLearntScrollText(1);
+			MakeActionsLearntScrollText(true);
 			if (activeCamera->ZoomProgress <= CREATURE_ROOM_SCROLL_ZOOM)
 			{
-				MakeActionsLearntScrollText(0);
+				MakeActionsLearntScrollText(false);
 				SelectedScroll = CREATURE_ROOM_SCROLL_NONE;
 				ScrollZoomedIn = false;
 			}
 			break;
 		case CREATURE_ROOM_SCROLL_MAGIC:
-			MakeMagicScrollText(1);
+			MakeMagicScrollText(true);
 			if (activeCamera->ZoomProgress <= CREATURE_ROOM_SCROLL_ZOOM)
 			{
-				MakeMagicScrollText(0);
+				MakeMagicScrollText(false);
 				SelectedScroll = CREATURE_ROOM_SCROLL_NONE;
 				ScrollZoomedIn = false;
 			}
@@ -411,4 +537,1106 @@ void CreatureRoom::Draw()
 	}
 
 	SetGameTimeInc(gameTimeInc);
+}
+
+void CreatureRoom::Update()
+{
+	TempleRoom::Update();
+	if (Temple::LeaveCitadel)
+	{
+		GGame::g_game->LeaveInsideCitadel();
+		Temple::LeaveCitadel = false;
+	}
+	else
+	{
+		UpdateBeltsAndMedals();
+	}
+}
+
+bool32_t CreatureRoom::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message)
+{
+	return TempleRoom::UpdateMouse(coord, message);
+}
+
+void CreatureRoom::UpdateKeyboard(LH_KEY key, uint16_t modifiers)
+{
+	TempleRoom::UpdateKeyboard(key, modifiers);
+}
+
+void CreatureRoom::CloseEngine()
+{
+	if (EngineInitialised)
+	{
+		TempleRoom::CloseEngine();
+		GGlobal::Global.audio->AudioSystem->LHSampleStop(GGlobal::Global.audio->GetBank(AUDIO_SFX_BANK_TYPE_IN_GAME), 0,
+		                                                 LH_SAMPLE_G_FIRECREATURECAVE_01);
+		GGlobal::Global.audio->AudioSystem->LHSampleStop(GGlobal::Global.audio->GetBank(AUDIO_SFX_BANK_TYPE_IN_GAME), 0,
+		                                                 LH_SAMPLE_G_WATERCREATURECAVE_01);
+		if (C3D != NULL)
+		{
+			delete C3D;
+			C3D = NULL;
+		}
+		WaterMesh->Release();
+		WaterObject->Release();
+		Sparkles->Release();
+		SparkleMaterial->texture = NULL;
+		int i;
+		for (i = 0; i < CREATURE_ROOM_NUM_SPELL_SEEDS; i++)
+		{
+			if (SpellSeeds[i] != NULL)
+			{
+				SpellSeeds[i]->ToBeDeleted(false);
+			}
+			SpellSeeds[i] = NULL;
+		}
+		for (i = 0; i < CREATURE_ROOM_NUM_ICON_MESHES; i++)
+		{
+			if (IconMeshes[i] != NULL)
+			{
+				IconMeshes[i]->Release();
+			}
+			IconMeshes[i] = NULL;
+		}
+		for (i = 0; i < CREATURE_ROOM_NUM_OBJECTS; i++)
+		{
+			if (Objects[i] != NULL)
+			{
+				Objects[i]->SetMesh(NULL, NULL, NULL);
+				Objects[i]->Release();
+				Objects[i] = NULL;
+			}
+		}
+		for (i = 0; i < CREATURE_ROOM_NUM_SMOKES; i++)
+		{
+			Smokes[i]->Release();
+		}
+		for (i = 0; i < CREATURE_ROOM_NUM_FIRE_SMOKES; i++)
+		{
+			FireSmokes[i]->Release();
+		}
+		for (i = 0; i < CREATURE_ROOM_NUM_MISTS; i++)
+		{
+			Mists[i]->Release();
+		}
+		CreatureScrollTexture->Release();
+		CreatureScrollMaterial->texture = NULL;
+		FightScrollTexture->Release();
+		FightScrollMaterial->texture = NULL;
+		LikesScrollTexture->Release();
+		LikesScrollMaterial->texture = NULL;
+		MagicScrollTexture->Release();
+		MagicScrollMaterial->texture = NULL;
+	}
+}
+
+LH3DMesh* CreatureRoom::GetIconMesh(int index)
+{
+	if (IconsTexture == NULL)
+	{
+		IconsTexture = LH3DTexture::Create(CREATURE_ROOM_ICONS_TEXTURE,
+		                                   LH3D_TEXTURE_TYPE_FILE | LH3D_TEXTURE_FLAGS_ALPHA, (unsigned long)-1, NULL);
+	}
+	if (index < 0 || index >= CREATURE_ROOM_NUM_ICON_MESHES)
+	{
+		return NULL;
+	}
+	if (IconMeshes[index] == NULL)
+	{
+		sprintf(IconPath, CREATURE_ROOM_ICONS_PATH "%s", IconNames[index]);
+		IconMeshes[index] = LH3DMesh::CreateFromHD(IconPath, true);
+		if (IconMeshes[index] != NULL)
+		{
+			for (int i = 0; i < IconMeshes[index]->GetSubmeshCount(); i++)
+			{
+				LH3DSubMesh* subMesh = IconMeshes[index]->GetListPtrSubmesh()[i];
+				for (int j = 0; j < subMesh->GetPrimitiveCount(); j++)
+				{
+					subMesh->GetListPtrPrimitive()[j]->Material.texture = IconsTexture;
+				}
+			}
+		}
+	}
+	return IconMeshes[index];
+}
+
+void CreatureRoom::UpdateBeltsAndMedals()
+{
+	Creature* creature = GGame::g_game->MyPlayer()->GetCreature();
+	for (int belt = CREATURE_ROOM_FIRST_BELT_OBJECT; belt <= CREATURE_ROOM_LAST_BELT_OBJECT; belt++)
+	{
+		int column = (belt - CREATURE_ROOM_FIRST_BELT_OBJECT) % CREATURE_ROOM_BELTS_PER_ROW;
+		int level = CREATURE_ROOM_BELT_DEFAULT_LEVEL;
+		switch ((belt - CREATURE_ROOM_FIRST_BELT_OBJECT) / CREATURE_ROOM_BELTS_PER_ROW)
+		{
+		case 0:
+			level = (int)(BeltLevels * ((creature->mind->learning.FightStyle + 1.0f) * 0.5f));
+			break;
+		case 1:
+			level = (int)(BeltLevels * (1.0 - (creature->mind->learning.FightStyle + 1.0f) * 0.5f));
+			break;
+		case 2:
+			level = level;
+			break;
+		case 3:
+			level = (int)(float)(BeltLevels * GGame::g_game->MyPlayer()->GetCreature()->physical->GetStrength());
+			break;
+		}
+		int icon = CLAMPED(level - column * CREATURE_ROOM_LEVELS_PER_BELT, 0, CREATURE_ROOM_ICONS_PER_BELT);
+		if (icon == 0)
+		{
+			Objects[belt]->SetMesh(NULL, NULL, NULL);
+		}
+		else
+		{
+			Objects[belt]->SetMesh(GetIconMesh(icon + column * CREATURE_ROOM_ICONS_PER_BELT - 1), NULL, NULL);
+		}
+		Colours[belt] = CREATURE_ROOM_BELT_COLOUR;
+	}
+
+	for (int medal = CREATURE_ROOM_FIRST_MEDAL_OBJECT; medal <= CREATURE_ROOM_LAST_MEDAL_OBJECT; medal += 2)
+	{
+		int   spell = (medal - CREATURE_ROOM_FIRST_MEDAL_OBJECT) / 2;
+		float strength = spell == 0 ? MagicTotal : MagicSpellStrengths[spell - 1];
+		int   icon = (int)(strength / 100.0f * CREATURE_ROOM_MEDAL_LEVELS);
+		if (icon > 0)
+		{
+			icon = min(icon, CREATURE_ROOM_NUM_MEDAL_ICONS);
+			Objects[medal]->SetMesh(GetIconMesh(icon + CREATURE_ROOM_NUM_BELT_ICONS - 1), NULL, NULL);
+			EnvMaps[medal] = icon > CREATURE_ROOM_MEDAL_ENV_MAP_LEVEL ? LH3DObject::ENV_MAP_TYPE_DEFAULT
+			                                                          : LH3DObject::ENV_MAP_TYPE_NONE;
+		}
+		else
+		{
+			Objects[medal]->SetMesh(NULL, NULL, NULL);
+		}
+		Colours[medal] = CREATURE_ROOM_MEDAL_COLOUR;
+	}
+
+	int meshes[CREATURE_ROOM_LAST_SPIN_OBJECT] = {0, 0, 0, 0};
+	for (int spin = 0; spin < CREATURE_ROOM_LAST_SPIN_OBJECT; spin++)
+	{
+		if (meshes[spin] > 0)
+		{
+			LH3DMesh* mesh = LH3DMesh::GetPackedMesh(meshes[spin]);
+			if (mesh->flags & LH3D_MESH_FLAGS_BONE_COUNT_MASK)
+			{
+				if (!Objects[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT]->IsAnimated())
+				{
+					Objects[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT]->Release();
+					Objects[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT] = LH3DObject::Create(LH3DObject::ANIMATED);
+					Objects[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT]->SetCurrentAnim(NULL);
+				}
+			}
+			else if (Objects[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT]->IsAnimated())
+			{
+				Objects[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT]->Release();
+				Objects[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT] = LH3DObject::Create(LH3DObject::STATIC);
+			}
+			Objects[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT]->SetMesh(mesh, NULL, NULL);
+		}
+		else
+		{
+			Objects[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT]->SetMesh(NULL, NULL, NULL);
+		}
+		inner_room->Object->GetExtraPos(spin + CREATURE_ROOM_FIRST_SPIN_OBJECT,
+		                                &Objects[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT]->matrix);
+		Objects[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT]->matrix.NormaliseMatrixOnly();
+		Objects[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT]->matrix.RotateX(-HALF_PI_F);
+		Objects[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT]->matrix._42 += CREATURE_ROOM_SPIN_OBJECT_HEIGHT;
+		Colours[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT] = CREATURE_ROOM_BELT_COLOUR;
+	}
+
+	for (int seed = 0; seed < CREATURE_ROOM_NUM_SPELL_SEEDS; seed++)
+	{
+		MapCoords coords;
+		LHPoint   pos;
+		inner_room->Object->GetExtraPos(CREATURE_ROOM_FIRST_SPELL_SEED_POSITION + seed * 2, &pos);
+		coords.SetWholeX((long)(MAP_COORDS_UNITS_PER_CELL * pos.x / MAP_COORDS_METRES_PER_CELL));
+		coords.SetWholeZ((long)(MAP_COORDS_UNITS_PER_CELL * pos.z / MAP_COORDS_METRES_PER_CELL));
+		coords.SetAltitude(0.0f);
+		coords.altitude = pos.y - LH3DIsland::GetAltitude(pos);
+		if (SpellSeeds[seed] == NULL && MagicSpells[seed] != -1)
+		{
+			SpellSeeds[seed] = SpellSeedGraphic::Create(coords, (SPELL_SEED_TYPE)MagicSpells[seed],
+			                                            GGame::g_game->MyPlayer(), 1.0f, POWER_UP_TYPE_NONE);
+			SpellSeeds[seed]->SetAutoUpdate(false);
+		}
+	}
+}
+
+void CreatureRoom::InitEngine()
+{
+	if (EngineInitialised)
+	{
+		return;
+	}
+	TempleRoom::InitEngine(!LH3DLevelOfDetail::g_citadellod.Lightmaps ? CREATURE_ROOM_INIT_PATH "creaturelo.l3d"
+	                                                                  : CREATURE_ROOM_INIT_PATH "creature.l3d",
+	                       NULL, CREATURE_ROOM_INIT_PATH "creature.glw", CREATURE_ROOM_INIT_PATH "creature.cam");
+	inner_room->Position = LHPoint(CREATURE_ROOM_INNER_ROOM_X, 0.0f, CREATURE_ROOM_INNER_ROOM_Z);
+	inner_room->Radius = CREATURE_ROOM_INNER_ROOM_RADIUS;
+
+	Sparkles = LH3DSprite::Create(CREATURE_ROOM_NUM_SPARKLES, true);
+	SparkleMaterial =
+		LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA_ADDITIF_NZ,
+	                               GJUtils::CreateSharedTexture(CREATURE_ROOM_SPARKLE_TEXTURE_PATH));
+	for (int sparkle = 0; sparkle < CREATURE_ROOM_NUM_SPARKLES; sparkle++)
+	{
+		Sparkles[sparkle].SetMaterial(SparkleMaterial);
+		Sparkles[sparkle].colour = LH3DColor(CREATURE_ROOM_SPARKLE_COLOUR);
+		Sparkles[sparkle].pos = CPController::MovementMatrices[1].GetPos() +
+		                        LHPoint(Random(-CREATURE_ROOM_SPARKLE_SPREAD, CREATURE_ROOM_SPARKLE_SPREAD),
+		                                Random(CREATURE_ROOM_SPARKLE_MIN_HEIGHT, CREATURE_ROOM_SPARKLE_MAX_HEIGHT),
+		                                Random(-CREATURE_ROOM_SPARKLE_SPREAD, CREATURE_ROOM_SPARKLE_SPREAD));
+		Sparkles[sparkle].SetSize(Random(CREATURE_ROOM_SPARKLE_MIN_SIZE, CREATURE_ROOM_SPARKLE_MAX_SIZE) +
+		                          sparkle * CREATURE_ROOM_SPARKLE_SIZE_STEP + CREATURE_ROOM_SPARKLE_BASE_SIZE);
+		Sparkles[sparkle].FramesPerRow = LH3D_SPRITE_DEFAULT_FRAMES_PER_ROW;
+	}
+
+	WaterMesh = LH3DMesh::CreateFromHD(!LH3DLevelOfDetail::g_citadellod.Lightmaps
+	                                       ? CREATURE_ROOM_INIT_PATH "creaturewaterlo.l3d"
+	                                       : CREATURE_ROOM_INIT_PATH "creaturewater.l3d",
+	                                   false);
+	WaterObject = LH3DObject::Create(LH3DObject::STATIC);
+	WaterObject->SetMesh(WaterMesh, NULL, NULL);
+	WaterObject->SetDynamicLighting(true);
+	WaterObject->SetPosition(LHPoint(0.0f, 0.0f, 0.0f), 0.0f, 1.0f);
+
+	if (GGame::g_game->MyPlayer()->GetCreature() != NULL &&
+	    GGame::g_game->MyPlayer()->GetCreature()->GetCreature3D() != NULL && CreatureInTemple)
+	{
+		CreaturePos = CPController::MovementMatrices[0].GetPos();
+		C3D = NEW(941) CreatureCitadel(*GGame::g_game->MyPlayer()->GetCreature()->GetCreature3D(), CreaturePos, NULL);
+		C3D->SetSize(GGame::g_game->MyPlayer()->GetCreature()->physical->Size);
+		CreatureAsleep = GRand::LocalRand(2);
+		if (C3D->GetSize() >= CREATURE_ROOM_MAX_SLEEPING_SIZE)
+		{
+			CreatureAsleep = false;
+		}
+		LHPoint target = CPController::MovementMatrices[2].GetPos();
+		float   amount = (CREATURE_ROOM_MAX_CREATURE_SIZE - C3D->GetSize()) * 0.5f;
+		if (CreatureAsleep)
+		{
+			amount = (amount - 0.5f) * 2.0f;
+		}
+		CreaturePos += (target - CreaturePos) * CLAMPED(amount, 0.0f, 1.0f);
+		CreaturePos.y = C3D->GetAltitude(CreaturePos);
+		C3D->position = CreaturePos;
+		C3D->UpdateTime(1);
+		if (CreatureAsleep)
+		{
+			C3D->StartStaticAction(C_STATIC_SLEEP, GRand::LocalRand(2) != 0);
+		}
+		else
+		{
+			C3D->StartStaticAction(C_STATIC_SIT, GRand::LocalRand(2) != 0);
+			C3D->SetLookPoint(&CPController::MovementMatrices[1].GetPos());
+		}
+		float heading = heading_from_direction_vector(CPController::MovementMatrices[1].GetPos() - CreaturePos);
+		C3D->Heading = angle_correct(heading);
+		C3D->UpdateTime(1);
+		C3D->MorphTexture();
+		C3D->PrepareForDrawing();
+		CameraFocus = C3D->position + LHPoint(0.0f, CREATURE_ROOM_CAMERA_FOCUS_Y, 0.0f) *
+		                                  CLAMPED(C3D->GetStandingHeight(), CREATURE_ROOM_MIN_CAMERA_SCALE,
+		                                          CREATURE_ROOM_MAX_CAMERA_SCALE);
+		CameraPosition =
+			C3D->position +
+			LHPoint(CREATURE_ROOM_CAMERA_POSITION_X, CREATURE_ROOM_CAMERA_POSITION_Y, 0.0f) *
+				CLAMPED(C3D->GetStandingHeight(), CREATURE_ROOM_MIN_CAMERA_SCALE, CREATURE_ROOM_MAX_CAMERA_SCALE);
+	}
+	else
+	{
+		C3D = NULL;
+	}
+
+	for (int smoke = 0; smoke < CREATURE_ROOM_NUM_SMOKES; smoke++)
+	{
+		Smokes[smoke] = LH3DSmoke::Create(NULL);
+		Smokes[smoke]->color =
+			LH3DColor(LH3D_BLEND_COLOR(CREATURE_ROOM_SMOKE_START_COLOUR, CREATURE_ROOM_SMOKE_END_COLOUR,
+		                               smoke * LH3D_COLOR_CHANNEL_MAX / CREATURE_ROOM_NUM_SMOKES));
+		Smokes[smoke]->pos =
+			LHPoint(CREATURE_ROOM_SMOKE_START_X + GRand::LocalFloatRand(CREATURE_ROOM_SMOKE_START_SPREAD) -
+		                CREATURE_ROOM_SMOKE_START_SPREAD / 2,
+		            CREATURE_ROOM_SMOKE_START_Y - GRand::LocalFloatRand(CREATURE_ROOM_SMOKE_START_Y_SPREAD),
+		            CREATURE_ROOM_SMOKE_START_Z + GRand::LocalFloatRand(CREATURE_ROOM_SMOKE_START_SPREAD) -
+		                CREATURE_ROOM_SMOKE_START_SPREAD / 2);
+		Smokes[smoke]->SetOffset(
+			LHPoint(GRand::LocalFloatRand(CREATURE_ROOM_SMOKE_DRIFT) - CREATURE_ROOM_SMOKE_DRIFT / 2,
+		            GRand::LocalFloatRand(CREATURE_ROOM_SMOKE_DRIFT),
+		            GRand::LocalFloatRand(CREATURE_ROOM_SMOKE_DRIFT) - CREATURE_ROOM_SMOKE_DRIFT / 2));
+		Smokes[smoke]->IgnoreWind = true;
+		Smokes[smoke]->Turbulent = true;
+		Smokes[smoke]->Scale = CREATURE_ROOM_SMOKE_SCALE;
+		Smokes[smoke]->SetMaterial(g_smoke_mat);
+	}
+	for (int fireSmoke = 0; fireSmoke < CREATURE_ROOM_NUM_FIRE_SMOKES; fireSmoke++)
+	{
+		FireSmokes[fireSmoke] = LH3DSmoke::Create(NULL);
+		FireSmokes[fireSmoke]->color = LH3DColor(CREATURE_ROOM_FIRE_SMOKE_COLOUR);
+		LHPoint pos = CPController::MovementMatrices[1].GetPos();
+		FireSmokes[fireSmoke]->pos =
+			pos +
+			LHPoint(Random(-CREATURE_ROOM_FIRE_SMOKE_SPREAD, CREATURE_ROOM_FIRE_SMOKE_SPREAD),
+		            Random(-CREATURE_ROOM_FIRE_SMOKE_SPREAD, CREATURE_ROOM_FIRE_SMOKE_SPREAD),
+		            Random(-CREATURE_ROOM_FIRE_SMOKE_SPREAD, CREATURE_ROOM_FIRE_SMOKE_SPREAD)) +
+			LHPoint(0.0f, CREATURE_ROOM_FIRE_SMOKE_HEIGHT, 0.0f);
+		FireSmokes[fireSmoke]->IgnoreWind = true;
+		FireSmokes[fireSmoke]->Turbulent = false;
+		FireSmokes[fireSmoke]->Scale = CREATURE_ROOM_FIRE_SMOKE_SCALE;
+		FireSmokes[fireSmoke]->SetMaterial(g_smoke_mat);
+	}
+	for (int mist = 0; mist < CREATURE_ROOM_NUM_MISTS; mist++)
+	{
+		Mists[mist] = LH3DObject::Create(LH3DObject::MIST);
+		LHPoint pos(
+			CREATURE_ROOM_MIST_X + GRand::LocalFloatRand(CREATURE_ROOM_MIST_SPREAD) - CREATURE_ROOM_MIST_SPREAD / 2,
+			CREATURE_ROOM_MIST_Y - GRand::LocalFloatRand(CREATURE_ROOM_MIST_Y_SPREAD),
+			CREATURE_ROOM_MIST_Z + GRand::LocalFloatRand(CREATURE_ROOM_MIST_SPREAD) - CREATURE_ROOM_MIST_SPREAD / 2);
+		Mists[mist]->SetPosition(pos, 0.0f, 1.0f);
+		Mists[mist]->scale = (mist + CREATURE_ROOM_MIST_FIRST_SIZE) * CREATURE_ROOM_MIST_SIZE_STEP;
+		unsigned long colour = CREATURE_ROOM_MIST_COLOUR;
+		unsigned long specular = 0;
+		ApplyCitadelColoring(colour, specular);
+		Mists[mist]->SetColorSpecular(colour, specular);
+	}
+
+	memset(IconMeshes, 0, sizeof(IconMeshes));
+	for (int object = 0; object < CREATURE_ROOM_NUM_OBJECTS; object++)
+	{
+		Colours[object] = CREATURE_ROOM_OBJECT_COLOUR;
+		EnvMaps[object] = LH3DObject::ENV_MAP_TYPE_DEFAULT;
+		Objects[object] = LH3DObject::Create(LH3DObject::STATIC);
+		inner_room->Object->GetExtraPos(object, &Objects[object]->matrix);
+		Objects[object]->matrix.NormaliseMatrixOnly();
+		Objects[object]->matrix.RotateX(-HALF_PI_F);
+		Objects[object]->SetMesh(NULL, NULL, NULL);
+		Objects[object]->SetDynamicLighting(false);
+	}
+
+	camera->Close();
+	delete camera;
+	camera = NEW(1054) CreatureRoomCamera;
+	camera->Init(CREATURE_ROOM_INIT_PATH "creature.cam");
+	inner_room->HasFloor = false;
+
+	CreatureScrollTexture = LH3DTexture::Create(CREATURE_ROOM_SCROLL_TEXTURE_PATH,
+	                                            LH3D_TEXTURE_TYPE_SYSTEM_MEMORY | LH3D_TEXTURE_FLAGS_ALPHA, 0, NULL);
+	CreatureScrollMaterial =
+		LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA, CreatureScrollTexture);
+	FightScrollTexture = LH3DTexture::Create(CREATURE_ROOM_SCROLL_TEXTURE_PATH,
+	                                         LH3D_TEXTURE_TYPE_SYSTEM_MEMORY | LH3D_TEXTURE_FLAGS_ALPHA, 0, NULL);
+	FightScrollMaterial =
+		LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA, FightScrollTexture);
+	LikesScrollTexture = LH3DTexture::Create(CREATURE_ROOM_SCROLL_TEXTURE_PATH,
+	                                         LH3D_TEXTURE_TYPE_SYSTEM_MEMORY | LH3D_TEXTURE_FLAGS_ALPHA, 0, NULL);
+	LikesScrollMaterial =
+		LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA, LikesScrollTexture);
+	MagicScrollTexture = LH3DTexture::Create(CREATURE_ROOM_SCROLL_TEXTURE_PATH,
+	                                         LH3D_TEXTURE_TYPE_SYSTEM_MEMORY | LH3D_TEXTURE_FLAGS_ALPHA, 0, NULL);
+	MagicScrollMaterial =
+		LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA, MagicScrollTexture);
+
+	for (int spell = 0; spell < CREATURE_ROOM_NUM_MAGIC_SPELLS; spell++)
+	{
+		MagicSpells[spell] = SPELL_SEED_TYPE_NONE;
+		SpellSeeds[spell] = NULL;
+	}
+
+	SubmeshNameData* submeshNames = reinterpret_cast<SubmeshNameData*>(inner_room->Mesh->GetNameData());
+	for (int submeshIndex = 0; submeshIndex < (int)submeshNames->Count; submeshIndex++)
+	{
+		if (!_stricmp("LH_SCROLL_CREATURE", submeshNames->Names[submeshIndex].Name))
+		{
+			CreatureScrollSubMesh = &submeshNames->Names[submeshIndex];
+		}
+		if (!_stricmp("LH_SCROLL_FIGHT", submeshNames->Names[submeshIndex].Name))
+		{
+			FightScrollSubMesh = &submeshNames->Names[submeshIndex];
+		}
+		if (!_stricmp("LH_SCROLL_LIKES", submeshNames->Names[submeshIndex].Name))
+		{
+			LikesScrollSubMesh = &submeshNames->Names[submeshIndex];
+		}
+		if (!_stricmp("LH_SCROLL_MAGIC", submeshNames->Names[submeshIndex].Name))
+		{
+			MagicScrollSubMesh = &submeshNames->Names[submeshIndex];
+		}
+	}
+	MakeCreatureScrollText(false);
+	MakeActionsLearntScrollText(false);
+	MakePersonalityScrollText(false);
+	MakeMagicScrollText(false);
+	UpdateBeltsAndMedals();
+	InitNameScrolls(SignNames, ARRAY_SIZE(SignNames));
+}
+
+void CreatureRoom::DrawAdditional(bool reflection)
+{
+	LH_SamplePlayOptions options;
+	options.Bank = GGlobal::Global.audio->AudioBanks[AUDIO_SFX_BANK_TYPE_IN_GAME];
+	options.SampleNumber = LH_SAMPLE_G_FIRECREATURECAVE_01;
+	options.Follow = false;
+	LHPoint pos = CPController::MovementMatrices[1].GetPos();
+	options.XPos = pos.x;
+	options.YPos = pos.y;
+	options.ZPos = pos.z;
+	options.AttachedObject = NULL;
+	options.Positional = true;
+	GGlobal::Global.audio->PlaySoundEffect(&options);
+	options.Bank = GGlobal::Global.audio->AudioBanks[AUDIO_SFX_BANK_TYPE_IN_GAME];
+	options.SampleNumber = LH_SAMPLE_G_WATERCREATURECAVE_01;
+	options.Follow = false;
+	pos = LHPoint(CREATURE_ROOM_WATER_SOUND_X, CREATURE_ROOM_WATER_SOUND_Y, CREATURE_ROOM_WATER_SOUND_Z);
+	options.XPos = pos.x;
+	options.YPos = pos.y;
+	options.ZPos = pos.z;
+	options.AttachedObject = NULL;
+	options.Positional = true;
+	GGlobal::Global.audio->PlaySoundEffect(&options);
+	if (!reflection)
+	{
+		static wchar_t* signTexts[] = {
+			HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_TEMPLE_SCROLLS_11),
+			HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_TEMPLE_SCROLLS_08),
+			HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_TEMPLE_SCROLLS_10),
+			HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_TEMPLE_SCROLLS_09),
+		};
+		RotateNameScrolls = true;
+		DrawNameScrolls(CREATURE_ROOM_NUM_NAME_SCROLLS, CREATURE_ROOM_NAME_SCROLL_FADE, -1, signTexts, NULL,
+		                CREATURE_ROOM_NAME_SCROLL_SIZE, 1.0f);
+		RotateNameScrolls = false;
+		if (C3D != NULL)
+		{
+			if (!CreatureAsleep && GRand::LocalRand(CREATURE_ROOM_YAWN_CHANCE) == CREATURE_ROOM_YAWN_ROLL)
+			{
+				C3D->StartConcurrentAction(C_CONCURRENT_YAWN);
+			}
+			C3D->UpdateTime(min(CREATURE_ROOM_MAX_DELTA_TIME, LH3DTech::g_delta_time));
+			C3D->PrepareForDrawing();
+			C3D->DynamicShadow->SetNeedClipping(true);
+			unsigned long specular = 0;
+			unsigned long colour = CREATURE_ROOM_CREATURE_COLOUR;
+			ApplyCitadelColoring(colour, specular);
+			LH3DPrimitive::ApplyFog(C3D->position, (LH3DColor*)&colour);
+			specular = 0;
+			C3D->DynamicShadow->SetColorSpecular(colour, specular);
+			LHPoint sun = LH3DTech::GetSun();
+			LH3DTech::SetSun(CPController::MovementMatrices[1].GetPos());
+			LHCoord mouse = LHSys::TheSystem.mouse.Pos();
+			special_jc_x = mouse.x;
+			special_jc_y = mouse.y;
+			C3D->DrawNow();
+			int selectedX = LH3DObject::g_selected_px;
+			int selectedY = LH3DObject::g_selected_py;
+			LH3DObject::g_last_selected_box = 0;
+			LH3DObject::g_selected_px = special_jc_x;
+			LH3DObject::g_selected_py = special_jc_y;
+			C3D->GetMesh()->BoundingBox.CheckRegionOnScreen(C3D->DynamicShadow);
+			LH3DObject::g_selected_px = selectedX;
+			LH3DObject::g_selected_py = selectedY;
+			bool32_t selected = LH3DObject::g_last_selected_box;
+			LH3DTech::SetSun(sun);
+			HandOnCreature = false;
+			if (LH3DObject::g_b_last_on_screen && selected && C3D->DynamicShadow->CheckTriangleCollide())
+			{
+				LHPoint pos;
+				mouse = LHSys::TheSystem.mouse.Pos();
+				LH3DTech::Get3DPointFromScreen(mouse, pos, LH3DObject::g_last_distance);
+				HandOnCreature = true;
+				TempleRoom::HandPos = pos;
+			}
+		}
+		for (int i = 0; i < CREATURE_ROOM_NUM_SPARKLES; i++)
+		{
+			Sparkles[i].SetFrame(
+				CREATURE_ROOM_SPARKLE_FRAMES - 1 -
+				((GetTickCount() >> 5) + i * (CREATURE_ROOM_SPARKLE_FRAMES / CREATURE_ROOM_NUM_SPARKLES)) %
+					CREATURE_ROOM_SPARKLE_FRAMES);
+			Sparkles[i].Draw();
+		}
+	}
+	TempleRoom::DrawAdditional(reflection);
+}
+
+void CreatureRoom::MakeCreatureScrollText(bool32_t use_scroll_submesh)
+{
+	ClearText(CreatureScrollText);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_TITLE, 0);
+	AddNewLine(CreatureScrollText);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_NAME, 0);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_AGE, 0);
+	AddNewLine(CreatureScrollText);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_HEALTH, 0);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_ALIGNMENT, 0);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_ENERGY, 0);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_STRENGTH, 0);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_FATNESS, 0);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_EXHAUSTION, 0);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_DEHYDRATION, 0);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_WARMTH, 0);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_ILLNESS, 0);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_SPELLS_RECEIVED, 0);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_AMOUNTOFPOO, 0);
+	AddNewLine(CreatureScrollText);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_NUMBEROFPEOPLEKILLED, 0);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_NUMBEROFANIMALSKILLED, 0);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_NUMBEROFCREATURESKILLED, 0);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_NUMBEROFBATTLESFOUGHT, 0);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_NUMBEROFBATTLESWON, 0);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_NUMBEROFPOOS, 0);
+	AddText(CreatureScrollText, HELP_TEXT_ROOM_CREATURE_SCROLL_NUMBEROFMUSHROOMSEATEN, 0);
+	EndText(CreatureScrollText);
+	if (use_scroll_submesh)
+	{
+		CreatureScrollNumLines = FormatTextureForScroll(CreatureScrollTexture, ScrollFont, CreatureScrollText,
+		                                                CreatureScrollOffset, CreatureScrollSubMesh);
+	}
+	else
+	{
+		CreatureScrollNumLines =
+			FormatTextureForScroll(CreatureScrollTexture, ScrollFont, CreatureScrollText, CreatureScrollOffset, NULL);
+	}
+	LH3DTexture* texture = CreatureScrollMaterial->texture;
+	uint32_t     textureType = texture->GetType();
+	if (textureType == LH3D_TEXTURE_TYPE_NAMED || textureType == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
+	{
+		texture->ReloadPending = true;
+	}
+}
+
+void CreatureRoom::MakeActionsLearntScrollText(bool32_t use_scroll_submesh)
+{
+	Creature* creature = GGame::g_game->MyPlayer()->GetCreature();
+	if (creature != NULL)
+	{
+		ClearText(FightScrollText);
+		AddText(FightScrollText, HELP_TEXT_ROOM_ACTIONS_LEARNT_SCROLL_TITLE, 0);
+		AddNewLine(FightScrollText);
+		for (unsigned long action = CREATURE_ACTION_KNOWN_ABOUT_USE_FIELD; action < CREATURE_ACTION_KNOWN_ABOUT_LAST;
+		     action++)
+		{
+			CreatureMental* mind = creature->mind;
+			AddText(FightScrollText,
+			        mind->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_NORMAL, action)
+			            ? HELP_TEXT_CREATURE_LESSON_LEARN_NORMAL_ACTION_01 + action
+			            : HELP_TEXT_CREATURE_LESSON_HASNT_LEARN_NORMAL_ACTION_01 + action,
+			        0);
+			AddNewLine(FightScrollText);
+		}
+		EndText(FightScrollText);
+		if (use_scroll_submesh)
+		{
+			FightScrollNumLines = FormatTextureForScroll(FightScrollTexture, ScrollFont, FightScrollText,
+			                                             FightScrollOffset, FightScrollSubMesh);
+		}
+		else
+		{
+			FightScrollNumLines =
+				FormatTextureForScroll(FightScrollTexture, ScrollFont, FightScrollText, FightScrollOffset, NULL);
+		}
+		LH3DTexture* texture = FightScrollMaterial->texture;
+		uint32_t     textureType = texture->GetType();
+		if (textureType == LH3D_TEXTURE_TYPE_NAMED || textureType == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
+		{
+			texture->ReloadPending = true;
+		}
+	}
+}
+
+void CreatureRoom::MakePersonalityScrollText(bool32_t use_scroll_submesh)
+{
+	Creature* creature = GGame::g_game->MyPlayer()->GetCreature();
+	if (creature != NULL)
+	{
+		ClearText(LikesScrollText);
+		AddText(LikesScrollText, HELP_TEXT_ROOM_LIKES_SCROLL_TITLE, 0);
+		AddNewLine(LikesScrollText);
+		if (creature->mind->desires.IsActivated(CREATURE_DESIRE_HUNGER))
+		{
+			AddText(LikesScrollText, HELP_TEXT_ROOM_PERSONALITY_GREEDY, 0);
+		}
+		if (creature->mind->desires.IsActivated(CREATURE_DESIRE_TIREDNESS))
+		{
+			AddText(LikesScrollText, HELP_TEXT_ROOM_PERSONALITY_LETHARGIC, 0);
+		}
+		if (creature->mind->desires.IsActivated(CREATURE_DESIRE_ANGER) &&
+		    creature->mind->desires.GetDesire(CREATURE_DESIRE_ANGER) >
+		        creature->mind->desires.GetDesire(CREATURE_DESIRE_COMPASSION))
+		{
+			AddText(LikesScrollText, HELP_TEXT_ROOM_PERSONALITY_ANGRY, 0);
+		}
+		if (creature->mind->desires.IsActivated(CREATURE_DESIRE_COMPASSION) &&
+		    creature->mind->desires.GetDesire(CREATURE_DESIRE_COMPASSION) >
+		        creature->mind->desires.GetDesire(CREATURE_DESIRE_ANGER))
+		{
+			AddText(LikesScrollText, HELP_TEXT_ROOM_PERSONALITY_COMPASSIONATE, 0);
+		}
+		if (creature->mind->desires.IsActivated(CREATURE_DESIRE_FEAR))
+		{
+			AddText(LikesScrollText, HELP_TEXT_ROOM_PERSONALITY_TERRIFIED, 0);
+		}
+		if (creature->mind->desires.IsActivated(CREATURE_DESIRE_TO_PLAY))
+		{
+			AddText(LikesScrollText, HELP_TEXT_ROOM_PERSONALITY_PLAYFUL, 0);
+		}
+		AddNewLine(LikesScrollText);
+		float attention = creature->physical->NumGameTicksAlive != 0
+		                      ? (float)creature->mind->AttitudeToPlayer.TotalNumGameTicksPlayerHasBeenWatchingMe /
+		                            (float)creature->physical->NumGameTicksAlive
+		                      : 0.0f;
+		if (attention > 0.0f)
+		{
+			AddText(LikesScrollText, HELP_TEXT_ROOM_PERSONALITY_ATTITUDE_TO_PLAYER, 0);
+		}
+		AddText(LikesScrollText, HELP_TEXT_ROOM_PERSONALITY_HOW_MUCH_ATTENTION_PLAYER_HAS_GIVEN_ME, 0);
+		if (creature->mind->AttitudeToPlayer.PerceivedPlayerDesires.GetDominantDesire(creature) < NUM_CREATURE_DESIRES)
+		{
+			AddText(LikesScrollText, HELP_TEXT_ROOM_PERSONALITY_PERCEIVED_PLAYER_DESIRE, 0);
+		}
+		AddNewLine(LikesScrollText);
+		int index = 0;
+		for (LHLinkedNode<CreatureAttitudeToCreature*>* node = creature->mind->AttitudesToCreatures.GetStart();
+		     node != NULL; node = node->next.Get())
+		{
+			CreatureAttitudeToCreature* attitude = node->payload;
+			AddText(LikesScrollText, HELP_TEXT_ROOM_PERSONALITY_ATTITUDE_TO_CREATURE_START, index);
+			AddText(LikesScrollText, HELP_TEXT_ROOM_PERSONALITY_ATTITUDE_TO_CREATURE_END, index);
+			if (attitude->HowMuchAttentionPaidToMe > 0.0f)
+			{
+				AddText(LikesScrollText, HELP_TEXT_ROOM_PERSONALITY_ATTITUDE_TO_CREATURE_HOW_WELL_I_KNOW_HIM, index);
+			}
+			index++;
+		}
+		AddNewLine(LikesScrollText);
+		AddText(LikesScrollText, HELP_TEXT_ROOM_PERSONALITY_BELIEFS_ABOUT_CREATURES, 0);
+		AddText(LikesScrollText, HELP_TEXT_ROOM_PERSONALITY_BELIEFS_ABOUT_CITADELS, 0);
+		AddText(LikesScrollText, HELP_TEXT_ROOM_PERSONALITY_BELIEFS_ABOUT_FLOCKS, 0);
+		AddText(LikesScrollText, HELP_TEXT_ROOM_PERSONALITY_BELIEFS_ABOUT_FORESTS, 0);
+		if (use_scroll_submesh)
+		{
+			LikesScrollNumLines = FormatTextureForScroll(LikesScrollTexture, ScrollFont, LikesScrollText,
+			                                             LikesScrollOffset, LikesScrollSubMesh);
+		}
+		else
+		{
+			LikesScrollNumLines =
+				FormatTextureForScroll(LikesScrollTexture, ScrollFont, LikesScrollText, LikesScrollOffset, NULL);
+		}
+		LH3DTexture* texture = LikesScrollMaterial->texture;
+		uint32_t     textureType = texture->GetType();
+		if (textureType == LH3D_TEXTURE_TYPE_NAMED || textureType == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
+		{
+			texture->ReloadPending = true;
+		}
+	}
+}
+
+void CreatureRoom::MakeMagicScrollText(bool32_t use_scroll_submesh)
+{
+	wchar_t text[10];
+	char    debugText[0x800];
+
+	MagicTotal = 0.0f;
+	ClearText(MagicScrollText);
+	AddText(MagicScrollText, HELP_TEXT_ROOM_MAGIC_SCROLL_TITLE, 0);
+	AddNewLine(MagicScrollText);
+	memset(MagicSpellStrengths, 0, sizeof(MagicSpellStrengths));
+	memset(MagicSpells, SPELL_SEED_TYPE_NONE, sizeof(MagicSpells));
+	if (GGame::g_game->MyPlayer()->GetCreature() != NULL)
+	{
+		for (int magic = MAGIC_TYPE_NONE + 1; magic < MAGIC_TYPE_LAST; magic++)
+		{
+			CreatureMental* mind = GGame::g_game->MyPlayer()->GetCreature()->mind;
+			if (mind->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_MAGIC, magic))
+			{
+				Creature::GetCreatureActionFromMagicType((MAGIC_TYPE)magic);
+				float strength =
+					min(1.0f,
+				        (float)GGame::g_game->MyPlayer()->GetCreature()->mind->learning.NumTimesMagicActionSeen[magic] /
+				            GGame::g_game->MyPlayer()->GetCreature()->NumTimesMagicActionMustBeSeenBeforeItIsLearnt(
+								magic)) *
+					100.0f;
+				UNICODE_sprintf(text, L"%i%%", (int)strength);
+				if (GMagicEffectInfo::GetInfo()[magic].LearntHelpText != 0)
+				{
+					AddText(MagicScrollText, GMagicEffectInfo::GetInfo()[magic].LearntHelpText, 0);
+					AddRawText(MagicScrollText, text);
+					AddNewLine(MagicScrollText);
+					MagicTotal += strength;
+					if (strength > MagicSpellStrengths[CREATURE_ROOM_NUM_MAGIC_SPELLS - 1])
+					{
+						static int sort;
+						MagicSpellStrengths[CREATURE_ROOM_NUM_MAGIC_SPELLS - 1] = strength;
+						MagicSpells[CREATURE_ROOM_NUM_MAGIC_SPELLS - 1] = GMagicInfo::Infos[magic]->SpellSeedType;
+						for (sort = CREATURE_ROOM_NUM_MAGIC_SPELLS - 1; sort != 0; sort--)
+						{
+							sprintf(debugText, "Sorting %i\n", sort);
+							OutputDebugStringA(debugText);
+							if (MagicSpellStrengths[sort] > MagicSpellStrengths[sort - 1])
+							{
+								float           swapStrength = MagicSpellStrengths[sort];
+								SPELL_SEED_TYPE swapSpell = MagicSpells[sort];
+								MagicSpellStrengths[sort] = MagicSpellStrengths[sort - 1];
+								MagicSpells[sort] = MagicSpells[sort - 1];
+								MagicSpellStrengths[sort - 1] = swapStrength;
+								MagicSpells[sort - 1] = swapSpell;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	EndText(MagicScrollText);
+	if (use_scroll_submesh)
+	{
+		MagicScrollNumLines = FormatTextureForScroll(MagicScrollTexture, ScrollFont, MagicScrollText, MagicScrollOffset,
+		                                             MagicScrollSubMesh);
+	}
+	else
+	{
+		MagicScrollNumLines =
+			FormatTextureForScroll(MagicScrollTexture, ScrollFont, MagicScrollText, MagicScrollOffset, NULL);
+	}
+	LH3DTexture* texture = MagicScrollMaterial->texture;
+	uint32_t     textureType = texture->GetType();
+	if (textureType == LH3D_TEXTURE_TYPE_NAMED || textureType == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
+	{
+		texture->ReloadPending = true;
+	}
+	MagicTotal /= MAGIC_TYPE_LAST;
+}
+
+bool32_t CreatureRoom::CreatureScrollCreatureSet(CallbackData& data)
+{
+	GGame::g_game->temple->SetCameraToLookAtSubMesh(data.SubMesh, CREATURE_ROOM_SCROLL_PITCH, 0.0f, 0.0f);
+	SelectedScroll = CREATURE_ROOM_SCROLL_CREATURE;
+	if (!GGame::g_game->temple->HelpSuppressed)
+	{
+		Temple::StartTempleScript(CREATURE_ROOM_CREATURE_SCROLL_HELP_SCRIPT);
+	}
+	return true;
+}
+
+bool32_t CreatureRoom::CreatureScrollCreatureGet(CallbackData& data)
+{
+	static bool32_t scrollSoundPlayed = false;
+
+	data.Visible = true;
+	data.V0 = 0.0f;
+	data.U0 = 0.0f;
+	data.U1 = data.V1 = 1.0f;
+	InnerCamera* camera = GGame::g_game->temple->ActiveRoom->camera;
+	if (data.ScrollAmount != 0)
+	{
+		long previousOffset = CreatureScrollOffset;
+		CreatureScrollOffset -= data.ScrollAmount;
+		CreatureScrollOffset = FindProperTextOffset(CreatureScrollNumLines, CreatureScrollOffset);
+		if (!ScrollZoomedIn)
+		{
+			MakeCreatureScrollText(false);
+		}
+		if (CreatureScrollOffset != previousOffset)
+		{
+			if (!scrollSoundPlayed)
+			{
+				GGlobal::Global.audio->PlaySoundEffect(NULL, LH_SAMPLE_G_SCROLLSQUEAK_01 + GetTickCount() % 6,
+				                                       LH_SAMPLE_PLAY_TYPE_ONCE, 0, false, false,
+				                                       AUDIO_SFX_BANK_TYPE_IN_GAME);
+				scrollSoundPlayed = true;
+			}
+		}
+		else
+		{
+			scrollSoundPlayed = false;
+		}
+	}
+	else
+	{
+		scrollSoundPlayed = false;
+	}
+	data.Material = CreatureScrollMaterial;
+	if (data.Highlighted)
+	{
+		ToolTipAction = BINDABLE_ACTION_MOVE;
+		ToolTipText = HELP_TEXT_ROOM_CREATURE_SCROLL_TITLE;
+		ScrollToolTipSet = true;
+	}
+	SetScrollToolTip(data.Highlighted, camera->ZoomProgress == 1.0, SelectedScroll == CREATURE_ROOM_SCROLL_CREATURE);
+	return true;
+}
+
+bool32_t CreatureRoom::CreatureScrollFightSet(CallbackData& data)
+{
+	GGame::g_game->temple->SetCameraToLookAtSubMesh(data.SubMesh, CREATURE_ROOM_SCROLL_PITCH, 0.0f, 0.0f);
+	SelectedScroll = CREATURE_ROOM_SCROLL_FIGHT;
+	if (!GGame::g_game->temple->HelpSuppressed)
+	{
+		Temple::StartTempleScript(CREATURE_ROOM_FIGHT_SCROLL_HELP_SCRIPT);
+	}
+	return true;
+}
+
+bool32_t CreatureRoom::CreatureScrollFightGet(CallbackData& data)
+{
+	static bool32_t scrollSoundPlayed = false;
+
+	data.Visible = true;
+	data.V0 = 0.0f;
+	data.U0 = 0.0f;
+	data.U1 = data.V1 = 1.0f;
+	InnerCamera* camera = GGame::g_game->temple->ActiveRoom->camera;
+	if (data.ScrollAmount != 0)
+	{
+		long previousOffset = FightScrollOffset;
+		FightScrollOffset -= data.ScrollAmount;
+		FightScrollOffset = FindProperTextOffset(FightScrollNumLines, FightScrollOffset);
+		if (!ScrollZoomedIn)
+		{
+			MakeActionsLearntScrollText(false);
+		}
+		if (FightScrollOffset != previousOffset)
+		{
+			if (!scrollSoundPlayed)
+			{
+				GGlobal::Global.audio->PlaySoundEffect(NULL, LH_SAMPLE_G_SCROLLSQUEAK_01 + GetTickCount() % 6,
+				                                       LH_SAMPLE_PLAY_TYPE_ONCE, 0, false, false,
+				                                       AUDIO_SFX_BANK_TYPE_IN_GAME);
+				scrollSoundPlayed = true;
+			}
+		}
+		else
+		{
+			scrollSoundPlayed = false;
+		}
+	}
+	else
+	{
+		scrollSoundPlayed = false;
+	}
+	data.Material = FightScrollMaterial;
+	if (data.Highlighted)
+	{
+		ToolTipAction = BINDABLE_ACTION_MOVE;
+		ToolTipText = HELP_TEXT_ROOM_ACTIONS_LEARNT_SCROLL_TITLE;
+		ScrollToolTipSet = true;
+	}
+	SetScrollToolTip(data.Highlighted, camera->ZoomProgress == 1.0, SelectedScroll == CREATURE_ROOM_SCROLL_FIGHT);
+	return true;
+}
+
+bool32_t CreatureRoom::CreatureScrollLikesSet(CallbackData& data)
+{
+	GGame::g_game->temple->SetCameraToLookAtSubMesh(data.SubMesh, CREATURE_ROOM_SCROLL_PITCH, 0.0f, 0.0f);
+	SelectedScroll = CREATURE_ROOM_SCROLL_LIKES;
+	if (!GGame::g_game->temple->HelpSuppressed)
+	{
+		Temple::StartTempleScript(CREATURE_ROOM_LIKES_SCROLL_HELP_SCRIPT);
+	}
+	return true;
+}
+
+bool32_t CreatureRoom::CreatureScrollLikesGet(CallbackData& data)
+{
+	static bool32_t scrollSoundPlayed = false;
+
+	data.Visible = true;
+	data.V0 = 0.0f;
+	data.U0 = 0.0f;
+	data.U1 = data.V1 = 1.0f;
+	InnerCamera* camera = GGame::g_game->temple->ActiveRoom->camera;
+	if (data.ScrollAmount != 0)
+	{
+		long previousOffset = LikesScrollOffset;
+		LikesScrollOffset -= data.ScrollAmount;
+		LikesScrollOffset = FindProperTextOffset(LikesScrollNumLines, LikesScrollOffset);
+		if (!ScrollZoomedIn)
+		{
+			MakePersonalityScrollText(false);
+		}
+		if (LikesScrollOffset != previousOffset)
+		{
+			if (!scrollSoundPlayed)
+			{
+				GGlobal::Global.audio->PlaySoundEffect(NULL, LH_SAMPLE_G_SCROLLSQUEAK_01 + GetTickCount() % 6,
+				                                       LH_SAMPLE_PLAY_TYPE_ONCE, 0, false, false,
+				                                       AUDIO_SFX_BANK_TYPE_IN_GAME);
+				scrollSoundPlayed = true;
+			}
+		}
+		else
+		{
+			scrollSoundPlayed = false;
+		}
+	}
+	else
+	{
+		scrollSoundPlayed = false;
+	}
+	data.Material = LikesScrollMaterial;
+	if (data.Highlighted)
+	{
+		ToolTipAction = BINDABLE_ACTION_MOVE;
+		ToolTipText = HELP_TEXT_ROOM_LIKES_SCROLL_TITLE;
+		ScrollToolTipSet = true;
+	}
+	SetScrollToolTip(data.Highlighted, camera->ZoomProgress == 1.0, SelectedScroll == CREATURE_ROOM_SCROLL_LIKES);
+	return true;
+}
+
+bool32_t CreatureRoom::CreatureScrollMagicSet(CallbackData& data)
+{
+	GGame::g_game->temple->SetCameraToLookAtSubMesh(data.SubMesh, CREATURE_ROOM_SCROLL_PITCH, 0.0f, 0.0f);
+	SelectedScroll = CREATURE_ROOM_SCROLL_MAGIC;
+	if (!GGame::g_game->temple->HelpSuppressed)
+	{
+		Temple::StartTempleScript(CREATURE_ROOM_MAGIC_SCROLL_HELP_SCRIPT);
+	}
+	return true;
+}
+
+bool32_t CreatureRoom::CreatureScrollMagicGet(CallbackData& data)
+{
+	static bool32_t scrollSoundPlayed = false;
+
+	data.Visible = true;
+	data.V0 = 0.0f;
+	data.U0 = 0.0f;
+	data.U1 = data.V1 = 1.0f;
+	InnerCamera* camera = GGame::g_game->temple->ActiveRoom->camera;
+	if (data.ScrollAmount != 0)
+	{
+		long previousOffset = MagicScrollOffset;
+		MagicScrollOffset -= data.ScrollAmount;
+		MagicScrollOffset = FindProperTextOffset(MagicScrollNumLines, MagicScrollOffset);
+		if (!ScrollZoomedIn)
+		{
+			MakeMagicScrollText(false);
+		}
+		if (MagicScrollOffset != previousOffset)
+		{
+			if (!scrollSoundPlayed)
+			{
+				GGlobal::Global.audio->PlaySoundEffect(NULL, LH_SAMPLE_G_SCROLLSQUEAK_01 + GetTickCount() % 6,
+				                                       LH_SAMPLE_PLAY_TYPE_ONCE, 0, false, false,
+				                                       AUDIO_SFX_BANK_TYPE_IN_GAME);
+				scrollSoundPlayed = true;
+			}
+		}
+		else
+		{
+			scrollSoundPlayed = false;
+		}
+	}
+	else
+	{
+		scrollSoundPlayed = false;
+	}
+	data.Material = MagicScrollMaterial;
+	if (data.Highlighted)
+	{
+		ToolTipAction = BINDABLE_ACTION_MOVE;
+		ToolTipText = HELP_TEXT_ROOM_MAGIC_SCROLL_TITLE;
+		ScrollToolTipSet = true;
+	}
+	SetScrollToolTip(data.Highlighted, camera->ZoomProgress == 1.0, SelectedScroll == CREATURE_ROOM_SCROLL_MAGIC);
+	return true;
+}
+
+void CreatureRoom::ProcessScreenShot()
+{
+	if (ScriptedScreenShot::g_b_fullscreen_ready == true)
+	{
+		LHJpeg jpeg;
+		jpeg.SetFilename(ScreenShotFilename);
+		jpeg.SetImageHeader(CREATURE_ROOM_SCREEN_SHOT_WIDTH, CREATURE_ROOM_SCREEN_SHOT_HEIGHT);
+		jpeg.SetSourceBuffer(ScreenShotBuffer);
+		jpeg.Compress();
+		delete ScreenShotBuffer;
+		ScreenShotBuffer = NULL;
+		ScriptedScreenShot::g_b_fullscreen_ready = false;
+	}
+}
+
+void CreatureRoom::TakeScreenShot(uint8_t index, wchar_t* name)
+{
+	ScreenShotBuffer = NEW(1837) char[CREATURE_ROOM_SCREEN_SHOT_SIZE];
+	ScriptedScreenShot::Shot shot;
+	shot.FullScreen = (uint8_t*)ScreenShotBuffer;
+	GGame::g_game->path_creator.GetCurrentUserPath(ScreenShotFilename);
+	sprintf(ScreenShotFilename, CREATURE_ROOM_SCREEN_SHOT_PATH, ScreenShotFilename, index);
+	ScriptedScreenShot::Request(&shot, true, NULL, NULL);
+	wcscpy(CreatureRoomScreenShots::Names[index], name);
+}
+
+bool32_t CreatureRoom::IsAvailable()
+{
+	if ((GGame::g_game->IsMultiplayerGame() || GGame::g_game->SkirmishGame) &&
+	    GGame::g_game->MyPlayer()->GetCreature() != NULL)
+	{
+		return true;
+	}
+	if (GGame::g_game->MyPlayer()->GetCreature() != NULL && WorldRoom::RoomsAvailable)
+	{
+		return true;
+	}
+	return false;
+}
+
+void SetScrollToolTip(bool32_t highlighted, bool32_t zoomed_in, bool32_t selected)
+{
+	if (highlighted)
+	{
+		if (zoomed_in && selected)
+		{
+			TempleRoom::ToolTipAction = BINDABLE_ACTION_MOVE;
+			TempleRoom::ToolTipText = HELP_TEXT_TOOLTIP_SCROLL;
+			TempleRoom::ToolTipAlign = static_cast<KEYALIGN>(KEYALIGN_ARROW_UP | KEYALIGN_ARROW_DOWN);
+			CreatureRoom::ScrollToolTipSet = true;
+		}
+	}
+	else if (zoomed_in && !CreatureRoom::ScrollToolTipSet)
+	{
+		TempleRoom::ToolTipAction = BINDABLE_ACTION_MOVE;
+		TempleRoom::ToolTipText = HELP_TEXT_TOOLTIP_ZOOM_OUT;
+	}
+}
+
+void CreatureRoom::Clear()
+{
+	memset(CreatureScrollText, 0, sizeof(CreatureScrollText));
+	CreatureScrollNumLines = 0;
+	memset(FightScrollText, 0, sizeof(FightScrollText));
+	FightScrollNumLines = 0;
+	memset(LikesScrollText, 0, sizeof(LikesScrollText));
+	LikesScrollNumLines = 0;
+	memset(MagicScrollText, 0, sizeof(MagicScrollText));
+	MagicScrollNumLines = 0;
+	ScreenShotBuffer = NULL;
+	memset(ScreenShotFilename, 0, sizeof(ScreenShotFilename));
+	CreatureScrollOffset = 0;
+	FightScrollOffset = 0;
+	LikesScrollOffset = 0;
+	MagicScrollOffset = 0;
+	CreatureScrollTexture = NULL;
+	CreatureScrollMaterial = NULL;
+	FightScrollTexture = NULL;
+	FightScrollMaterial = NULL;
+	LikesScrollTexture = NULL;
+	LikesScrollMaterial = NULL;
+	MagicScrollTexture = NULL;
+	MagicScrollMaterial = NULL;
+	memset(MagicSpells, 0, sizeof(MagicSpells));
+	memset(MagicSpellStrengths, 0, sizeof(MagicSpellStrengths));
+	MagicTotal = 0.0f;
+	ScrollToolTipSet = false;
+	FightScrollSubMesh = NULL;
+	LikesScrollSubMesh = NULL;
+	MagicScrollSubMesh = NULL;
+	CreatureScrollSubMesh = NULL;
+	SelectedScroll = CREATURE_ROOM_SCROLL_NONE;
+	ScrollZoomedIn = false;
 }

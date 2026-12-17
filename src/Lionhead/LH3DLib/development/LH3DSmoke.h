@@ -30,8 +30,10 @@ struct LH3DSmoke
 	LHPoint       field_0x7c[0xa];
 	LH3DMaterial* material; /* 0xf4 */
 	LHPoint       offset;
-	float         field_0x104;
-	uint32_t      field_0x108;
+	float         Scale;
+	bool          IgnoreWind;
+	bool          Turbulent;
+	uint8_t       field_0x10a[2];
 	LH3DColor     color;
 
 	// Static methods
