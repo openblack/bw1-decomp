@@ -2144,14 +2144,14 @@ Black/OnMapTrajectory.cpp:
 	.text       start:0x006328F0 end:0x00632C10
 	.rdata      start:0x00921288 end:0x0092129C
 	.CRT$XCU    start:0x009B6BDC end:0x009B6BE4 align:4
-	.bss        start:0x00D33070 end:0x00D3307C
+	.bss        start:0x00D33070 end:0x00D33078
 
 Black/OOSDebug.cpp:
 	.text       start:0x00632C10 end:0x00633390
 	.rdata      start:0x0092129C end:0x009212A8
 	.CRT$XCU    start:0x009B6BE4 end:0x009B6BF4 align:4
 	.data       start:0x00BED0C8 end:0x00BED0EC
-	.bss        start:0x00D3307C end:0x00D330B4
+	.bss        start:0x00D33078 end:0x00D330B4
 
 Black/Packet.cpp:
 	.text       start:0x00633390 end:0x00634FA0
