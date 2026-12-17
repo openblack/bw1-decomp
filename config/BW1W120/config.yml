@@ -1367,6 +1367,16 @@ add_relocations:
     type: x86_abs32
     target: '?g_circle@GWater@@2PAUCircle@1@A'
     addend: 0xE000
+# LHNetBase::UDPSend: the catch funclet's continuation address and the catch handler entry in its .xdata$x handler
+# table point inside the function (dtk leaves both unrelocated).
+  - source: 0x005EB789
+    type: x86_abs32
+    target: '?UDPSend@LHNetBase@@QAEXPAVLHNetEvent@@@Z'
+    addend: 0x2AE
+  - source: 0x009BC34C
+    type: x86_abs32
+    target: '?UDPSend@LHNetBase@@QAEXPAVLHNetEvent@@@Z'
+    addend: 0x2A1
 # MOV ESI is the end of GMobileObjectInfo::InfoList for its destructor loop, not g_MobileObjectCheckSum.
   - source: 0x00606DE7
     type: x86_abs32

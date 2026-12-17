@@ -653,6 +653,13 @@
 0x005E8C5B call_rel32 0x004017F9  # LHInetWeather
 0x005E93EB call_rel32 0x004017F9  # LHInetWeather
 0x005E96CA call_indirect 0x008A901C  # LHInetWeather: __imp__TrackMouseEvent@4
+0x005EA4FB call_rel32 0x004017F9  # LHNetBase
+0x005EA8FA call_indirect 0x008A97AC  # LHNetBase: __imp__ShellExecuteA@24
+0x005EAB5A call_indirect 0x008A9998  # LHNetBase: __imp_?Release@Dialup@@QAEXXZ
+0x005EABDA call_indirect 0x008A91A0  # LHNetBase: __imp__SetErrorMode@4
+0x005EB01A call_indirect 0x008A9754  # LHNetBase: __imp_?LHSampleSet3DPosition@LH_AudioSystem@@QAEPAULH_SampleInfo@@PAU2@MMMH@Z
+0x005EB46B call_rel32 0x004017F9  # LHNetBase
+0x005EB88B call_rel32 0x004017F9  # LHNetBase
 0x005F51CB call_rel32 0x004017F9  # Lobbybox
 0x005F5B4A call_indirect 0x008A9328  # Lobbybox: __imp_?LHEditBox@@YAHPBDKKKK0HPAD@Z
 0x005F5D9B call_rel32 0x004017F9  # Lobbybox

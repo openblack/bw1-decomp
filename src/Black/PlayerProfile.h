@@ -11,6 +11,11 @@
 
 #include "PlayerSymbol.h" /* For PlayerSymbol::UserSymbols */
 
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 1)
+#endif
+
 #define PLAYER_PROFILE_DEFAULT_IMMERSION_LEVEL 1
 
 const char* const HandOrientationKey = "HAND_ORIENTATION";
@@ -74,6 +79,11 @@ struct PlayerProfile
 		}
 		return data;
 	}
+	// BW1W120 inlined BW1M119 0137d3c0
+	uint32_t GetPlayerSymbolSize()
+	{
+		return (UserDataFlags & PLAYER_PROFILE_USER_DATA_FLAG_SYMBOL) ? PLAYER_SYMBOL_COMPRESSED_SIZE : 0;
+	}
 	// BW1W120 inlined BW1M119 inlined
 	uint8_t* GetPlayerSymbolData()
 	{
@@ -107,5 +117,8 @@ static_assert(sizeof(PlayerProfile) == 0x82c, "PlayerProfile size is incorrect")
 #else
 static_assert(sizeof(PlayerProfile) == 0x828, "PlayerProfile size is incorrect");
 #endif
+
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) (line)
 
 #endif /* BW1_DECOMP_PLAYER_PROFILE_INCLUDED_H */
