@@ -2378,7 +2378,7 @@ Black/PlayerComputerTown.cpp:
 	.text       start:0x00666AB0 end:0x0066B560
 	.rdata      start:0x00932D7C end:0x00932D90
 	.CRT$XCU    start:0x009C725C end:0x009C7264 align:4
-	.data       start:0x00C01D04 end:0x00C01EEC
+	.data       start:0x00C01D04 end:0x00C01EC8
 	.bss        start:0x00D4BD2C end:0x00D4BD30
 
 Black/PlayerMessage.cpp:
@@ -2386,7 +2386,7 @@ Black/PlayerMessage.cpp:
 	.rdata      start:0x00932D90 end:0x00932DB0
 	.rdata$r    start:0x009B32A8 end:0x009B32F4
 	.CRT$XCU    start:0x009C7264 end:0x009C726C align:4
-	.data       start:0x00C01EEC end:0x00C01F10
+	.data       start:0x00C01EC8 end:0x00C01F10
 	.bss        start:0x00D4BD30 end:0x00D4BD38
 
 Black/PlayerProfile.cpp:
