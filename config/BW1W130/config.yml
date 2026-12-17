@@ -111,6 +111,12 @@ block_relocations:
   - source: 0x0051F860
 # Workshop::DrawScaffold's 0xffffff is an immediate, not an address in 1.30's larger image.
   - source: 0x0051FCBD
+# FallingSpell::Draw's 0xff0000 colour channel masks and FallingSpell::Update's 0xffffff Temple::FadeColour
+# read as addresses inside NewCols.
+  - source: 0x00529AF4
+  - source: 0x00529B0E
+  - source: 0x0052A2A8
+  - source: 0x0052A359
 # TattooEditor::ControlCallback's 0xff0000 is an immediate, not an address in 1.30's larger image.
   - source: 0x00546B41
   - source: 0x00546B66
@@ -1706,6 +1712,16 @@ add_relocations:
     type: x86_abs32
     target: '?g_circle@GWater@@2PAUCircle@1@A'
     addend: 0xE000
+# LHNetBase::UDPSend: the catch funclet's continuation address and the catch handler entry in its .xdata$x handler
+# table point inside the function (dtk leaves both unrelocated).
+  - source: 0x005EF229
+    type: x86_abs32
+    target: '?UDPSend@LHNetBase@@QAEXPAVLHNetEvent@@@Z'
+    addend: 0x2AE
+  - source: 0x00A3C5CC
+    type: x86_abs32
+    target: '?UDPSend@LHNetBase@@QAEXPAVLHNetEvent@@@Z'
+    addend: 0x2A1
 # MOV ESI is the end of GMobileObjectInfo::InfoList for its destructor loop, not g_MobileObjectCheckSum.
   - source: 0x0060A8F7
     type: x86_abs32
@@ -3014,6 +3030,15 @@ add_relocations:
   - source: 0x008380E5
     type: x86_abs32
     target: '?bits@FontCache@@2PAEA'
+# LH3DOrientSprite::Draw indexes utex and vtex from one element before each array, inside utex's data.
+  - source: 0x00841DDF
+    type: x86_abs32
+    target: '?utex@@3PAMA'
+    addend: -0x4
+  - source: 0x00841DFC
+    type: x86_abs32
+    target: '?vtex@@3PAMA'
+    addend: -0x4
 # LH3DSprite::Draw and DrawSpecial1 index utex from one element before it, inside the previous unit's data.
   - source: 0x00845C4A
     type: x86_abs32

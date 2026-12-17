@@ -9,6 +9,8 @@
 #include "BaseInfo.h"    /* For struct GBaseInfo */
 #include "InfoLoaders.h" /* For INFO_DATA_BLOCK */
 
+#define HELP_SPRITES_GUIDANCE_MAX_SAMPLES 34
+
 // Forward Declares
 
 class Base;
@@ -16,19 +18,25 @@ class Base;
 class GHelpSpritesGuidance : public GBaseInfo
 {
 public:
-	uint8_t field_0x10[0x88];
+	uint32_t Samples[HELP_SPRITES_GUIDANCE_MAX_SAMPLES];
 
 	// Override methods
 
-	// BW1W120 0071aa60 BW1M119 01515320
-	virtual ~GHelpSpritesGuidance();
 	// BW1W120 0071a9f0 BW1M119 0151a3b0
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
+	{
+		info_count = 1;
+		return GetInfo();
+	}
 
 	// Non-virtual methods
 
+	// BW1W120 0071d390 BW1M119 inlined
+	uint32_t GetNumSamples() const;
 	// BW1W120 0071d300 BW1M119 01514c60
 	uint32_t GetRandomSample() const;
+	// BW1W120 0071d320 BW1M119 01514b40
+	uint32_t GetRandomSampleBasedOnValue(float value) const;
 
 	// Static data
 
@@ -40,8 +48,7 @@ public:
 	// BW1W120 inlined BW1M119 0151a300
 	static GHelpSpritesGuidance* GetInfo() { return Infos; }
 
-	// TODO(#377): The original declared this class in SoundGuidance.h.
-	INFO_DATA_BLOCK(field_0x10, field_0x10)
+	INFO_DATA_BLOCK(Samples, Samples)
 	INFO_ROOT_LOADERS(27, "SoundGuidance.h")
 };
 

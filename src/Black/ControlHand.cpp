@@ -356,7 +356,7 @@ void CHand::EndGiveToCreature()
 
 void CHand::SetDistanceFromView(float distance)
 {
-	DistanceFromView = distance > MinDistanceFromView ? min(distance, MaxDistanceFromUser) : MinDistanceFromView;
+	DistanceFromView = CLAMPED(distance, MinDistanceFromView, MaxDistanceFromUser);
 	if (DistanceFromView < DefaultDistanceFromView)
 	{
 		DistanceScale = pow(DistanceFromView / DefaultDistanceFromView, CHAND_DISTANCE_SCALE_EXPONENT);
@@ -584,15 +584,11 @@ void CHand::PrepareForDrawing()
 		if (LaggedScreenPosValid)
 		{
 			LaggedScreenPosX += LaggedScreenVelocityX * seconds;
-			LaggedScreenPosX = LaggedScreenPosX > ScreenPos.X() - MaxHandLagX
-			                       ? min(LaggedScreenPosX, ScreenPos.X() + MaxHandLagX)
-			                       : ScreenPos.X() - MaxHandLagX;
+			LaggedScreenPosX = CLAMPED(LaggedScreenPosX, ScreenPos.X() - MaxHandLagX, ScreenPos.X() + MaxHandLagX);
 			LaggedScreenVelocityX += (ScreenPos.X() - LaggedScreenPosX) * HandLagStiffness * seconds;
 			LaggedScreenVelocityX *= pow(HandLagDamping, seconds);
 			LaggedScreenPosY += LaggedScreenVelocityY * seconds;
-			LaggedScreenPosY = LaggedScreenPosY > ScreenPos.Y() - MaxHandLagY
-			                       ? min(LaggedScreenPosY, ScreenPos.Y() + MaxHandLagY)
-			                       : ScreenPos.Y() - MaxHandLagY;
+			LaggedScreenPosY = CLAMPED(LaggedScreenPosY, ScreenPos.Y() - MaxHandLagY, ScreenPos.Y() + MaxHandLagY);
 			LaggedScreenVelocityY += (ScreenPos.Y() - LaggedScreenPosY) * HandLagStiffness * seconds;
 			LaggedScreenVelocityY *= pow(HandLagDamping, seconds);
 		}
@@ -805,7 +801,7 @@ HAND_STATES CHand::GetActualState(long required_state)
 		if (InteractCreature != NULL && InteractCreature->IsReadyForNetworkUnfriendlyEndLockedSelect() != true)
 		{
 			GGame::g_game->SetPacket(PACKET_TYPE_PLAYER_FEEDBACK, InteractCreature->GetIndexOffset(),
-			                         creature->HandValue > -1.0f ? min(creature->HandValue, 1.0f) : -1.0f);
+			                         CLAMPED(creature->HandValue, -1.0f, 1.0f));
 			InteractCreature = NULL;
 			InteractCreature3d = NULL;
 		}
@@ -1238,7 +1234,7 @@ float CHand::WorkOutStandardDistanceFromView(bool32_t keep_clear_of_land)
 	{
 		distance = cameraPos.GetDistance(position);
 	}
-	return distance > MinDistanceFromView ? min(distance, MaxDistanceFromUser) : MinDistanceFromView;
+	return CLAMPED(distance, MinDistanceFromView, MaxDistanceFromUser);
 }
 
 void CHand::FillStandardPositionMatrix(LHMatrix& matrix, const LHPoint& pos, const LHPoint& up)

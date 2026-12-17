@@ -63,6 +63,8 @@ extern LH3DVideo::Col lred;
 extern LH3DVideo::Col grey;
 // BW1W120 00ef6504 BW1M119 013421b4 (LHCombined Release)
 extern LH3DVideo::Col white;
+// BW1W120 00ef6510 BW1M119 013421c0 (LHCombined Release)
+extern LH3DVideo::Col blue;
 // BW1W120 00ef6514 BW1M119 013421c4 (LHCombined Release)
 extern LH3DVideo::Col yellow;
 // BW1W120 00ef6518 BW1M119 013421c8 (LHCombined Release)

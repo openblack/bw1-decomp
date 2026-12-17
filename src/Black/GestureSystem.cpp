@@ -10,6 +10,7 @@
 #include "MaxFloat.h" /* For MaxFloat */
 #include "GestureConstants.h"
 #include "GestureSystemResult.h"
+#include "GestureTolerance.h"
 
 int GestureSystem::FindNearestSample(LHPoint* point)
 {

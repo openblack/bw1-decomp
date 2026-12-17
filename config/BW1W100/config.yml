@@ -838,6 +838,16 @@ add_relocations:
     type: x86_abs32
     target: '?g_circle@GWater@@2PAUCircle@1@A'
     addend: 0xE000
+# LHNetBase::UDPSend: the catch funclet's continuation address and the catch handler entry in its .xdata$x handler
+# table point inside the function (dtk leaves both unrelocated).
+  - source: 0x005AA477
+    type: x86_abs32
+    target: '?UDPSend@LHNetBase@@QAEXPAVLHNetEvent@@@Z'
+    addend: 0x27C
+  - source: 0x008EE7BC
+    type: x86_abs32
+    target: '?UDPSend@LHNetBase@@QAEXPAVLHNetEvent@@@Z'
+    addend: 0x26F
 # MOV ESI is the end of GMobileObjectInfo::InfoList for its destructor loop, not g_MobileObjectCheckSum.
   - source: 0x005C22F7
     type: x86_abs32
@@ -2911,6 +2921,15 @@ add_relocations:
   - source: 0x0078BF45
     type: x86_abs32
     target: '?bits@FontCache@@2PAEA'
+# LH3DOrientSprite::Draw indexes utex and vtex from one element before each array, inside utex's data.
+  - source: 0x00791B1F
+    type: x86_abs32
+    target: '?utex@@3PAMA'
+    addend: -0x4
+  - source: 0x00791B3C
+    type: x86_abs32
+    target: '?vtex@@3PAMA'
+    addend: -0x4
 # LH3DSprite::Draw and DrawSpecial1 index utex from one element before it, inside the previous unit's data.
   - source: 0x007956C8
     type: x86_abs32

@@ -4,7 +4,7 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t */
 
-#include "LHFile.h" /* For enum LH_FILE_MODE, struct LHFile */
+#include "lhfile.h" /* For enum LH_FILE_MODE, struct LHFile */
 
 class LHReleasedFile : public LHFile
 {

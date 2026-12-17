@@ -474,10 +474,13 @@
 0x005237CB call_rel32 0x00401879  # EditorIconPlace
 0x0052385A call_indirect 0x008A935C  # EditorIconStrip
 0x0052404A call_indirect 0x008A90FC  # EditorIconStrip
+0x005249CA call_indirect 0x008A906C  # EditorPhysics: __imp__DeleteObject@4
 0x0052566A call_indirect 0x008A9328  # Effect: __imp_?LHEditBox@@YAHPBDKKKK0HPAD@Z
 0x005256CA call_indirect 0x008A903C  # Effect: __imp__DirectXSetupGetVersion
 0x0052573A call_indirect 0x008A9874  # Effect: __imp__IsWindow@4
 0x00525C1A call_indirect 0x008A94D0  # ExtraFeatures: __imp_?Open@LHHttp2@@QAE?AW4LH_RETURN@@PADG@Z
+0x00525CCB call_rel32 0x00401879  # fallingspell
+0x0052725B call_rel32 0x00401879  # fallingspell
 0x0052754B call_rel32 0x00401879  # Feature
 0x0052781B call_rel32 0x00401879  # Feature
 0x0052786B call_rel32 0x00401879  # Feature
@@ -637,12 +640,27 @@
 0x005D67CB call_rel32 0x004017F9  # InterfaceHandState
 0x005D77BB call_rel32 0x004017F9  # InterfaceHandState
 0x005D808B call_rel32 0x004017F9  # InterfaceHandState
+0x005DDB7B call_rel32 0x004017F9  # JCGameBlock
+0x005E2C2A call_indirect 0x008A96C4  # LandFeature: __imp_?LHWaveGetQMixerDirectSoundObject@LH_AudioSystem@@QAEPAXXZ
+0x005E2FEA call_indirect 0x008A9948  # LandFeature: __imp__BinkSetSoundSystem@8
+0x005E674B call_rel32 0x004017F9  # Language
+0x005E67EA call_indirect 0x008A910C  # Language: __imp__ImmAssociateContext@4
+0x005E686B call_rel32 0x004017F9  # LeashStatus
+0x005E696B call_rel32 0x004017F9  # LeashStatus
+0x005E6E9A call_indirect 0x008A9074  # LeashStatus: __imp__DeleteDC@4
 0x005E79DB call_rel32 0x004017F9  # LHInetWeather
 0x005E7AAB call_rel32 0x004017F9  # LHInetWeather
 0x005E7FAA call_indirect 0x008A9328  # LHInetWeather: __imp_LHEditBox...
 0x005E8C5B call_rel32 0x004017F9  # LHInetWeather
 0x005E93EB call_rel32 0x004017F9  # LHInetWeather
 0x005E96CA call_indirect 0x008A901C  # LHInetWeather: __imp__TrackMouseEvent@4
+0x005EA4FB call_rel32 0x004017F9  # LHNetBase
+0x005EA8FA call_indirect 0x008A97AC  # LHNetBase: __imp__ShellExecuteA@24
+0x005EAB5A call_indirect 0x008A9998  # LHNetBase: __imp_?Release@Dialup@@QAEXXZ
+0x005EABDA call_indirect 0x008A91A0  # LHNetBase: __imp__SetErrorMode@4
+0x005EB01A call_indirect 0x008A9754  # LHNetBase: __imp_?LHSampleSet3DPosition@LH_AudioSystem@@QAEPAULH_SampleInfo@@PAU2@MMMH@Z
+0x005EB46B call_rel32 0x004017F9  # LHNetBase
+0x005EB88B call_rel32 0x004017F9  # LHNetBase
 0x005F51CB call_rel32 0x004017F9  # Lobbybox
 0x005F5B4A call_indirect 0x008A9328  # Lobbybox: __imp_?LHEditBox@@YAHPBDKKKK0HPAD@Z
 0x005F5D9B call_rel32 0x004017F9  # Lobbybox
@@ -763,6 +781,7 @@
 0x0064438B call_rel32 0x004017F9  # PhysicsObject
 0x00644C3B call_rel32 0x004017F9  # PhysicsObject
 0x00644EFB call_rel32 0x004017F9  # PhysicsObject
+0x0066B57B call_rel32 0x004017F9  # PlayerMessage
 0x0066CB5B call_rel32 0x004017F9  # Pot
 0x0066D0FB call_rel32 0x004017F9  # Pot
 0x0066D69B call_rel32 0x004017F9  # Pot

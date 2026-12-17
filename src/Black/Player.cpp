@@ -1072,7 +1072,7 @@ void PlayTauntSample(int taunt)
 	GInterface* iface = GGame::g_game->MyInterface();
 	if (iface != NULL)
 	{
-		iface->status->guidance->HelpSpiritSay(taunt + 0x859, (GGuidance::GUIDANCE_SFX_TYPE)0);
+		iface->status->guidance->HelpSpiritSay(taunt + 0x859, GGuidance::GUIDANCE_SFX_TYPE_TOWN_DESIRE);
 	}
 }
 

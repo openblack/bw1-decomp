@@ -56,6 +56,8 @@ public:
 	bool32_t IsInInfluence(const MapCoords& coords) const;
 	// BW1W120 null BW1M119 010442b0
 	void Process();
+	// BW1W120 005cdb40 BW1M119 01105890
+	void UpdateInfluence(float influence);
 
 	BaseInfo                  info;
 	LHPTR<GPlayer>            player;

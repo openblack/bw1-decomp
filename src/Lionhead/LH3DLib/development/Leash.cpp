@@ -7,10 +7,9 @@
 #include "LH3DTech.h"
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>
 
-#define LEASH_CLAMP(value, low, high) ((value) > (low) ? min((value), (high)) : (low))
-#define LEASH_MAX_SPEED               300.0f
-#define LEASH_WORLD_MIN               -1000.0f
-#define LEASH_MOTION_STEP             0.005f
+#define LEASH_MAX_SPEED   300.0f
+#define LEASH_WORLD_MIN   -1000.0f
+#define LEASH_MOTION_STEP 0.005f
 
 static const float LEASH_GRAVITY = -9.81f;
 static const float LEASH_NODE_MASS = 0.8f;
@@ -145,11 +144,10 @@ void Leash::UpdateMotion(float dt)
 
 void Leash::Update(LHPoint* start, LHPoint* end, float dt)
 {
-	LHPoint newStart(LEASH_CLAMP(start->x, LEASH_WORLD_MIN, LEASH_WORLD_MAX),
-	                 LEASH_CLAMP(start->y, 0.0f, LEASH_WORLD_MAX),
-	                 LEASH_CLAMP(start->z, LEASH_WORLD_MIN, LEASH_WORLD_MAX));
-	LHPoint newEnd(LEASH_CLAMP(end->x, LEASH_WORLD_MIN, LEASH_WORLD_MAX), LEASH_CLAMP(end->y, 0.0f, LEASH_WORLD_MAX),
-	               LEASH_CLAMP(end->z, LEASH_WORLD_MIN, LEASH_WORLD_MAX));
+	LHPoint newStart(CLAMPED(start->x, LEASH_WORLD_MIN, LEASH_WORLD_MAX), CLAMPED(start->y, 0.0f, LEASH_WORLD_MAX),
+	                 CLAMPED(start->z, LEASH_WORLD_MIN, LEASH_WORLD_MAX));
+	LHPoint newEnd(CLAMPED(end->x, LEASH_WORLD_MIN, LEASH_WORLD_MAX), CLAMPED(end->y, 0.0f, LEASH_WORLD_MAX),
+	               CLAMPED(end->z, LEASH_WORLD_MIN, LEASH_WORLD_MAX));
 	if (dt < 0.0f)
 		dt = 0.0f;
 	int     steps = 1 - (int)(dt * LEASH_STEP_RATE);
@@ -168,7 +166,7 @@ void Leash::Update(LHPoint* start, LHPoint* end, float dt)
 	float tension = RestLength * LEASH_NODE_SPACING;
 	float length = (Nodes[0].Pos - newStart).GetNorme();
 	Tautness = (length - tension) / (TautLength * LEASH_NODE_SPACING - tension);
-	Tautness = LEASH_CLAMP(Tautness, 0.0f, 1.0f);
+	Tautness = CLAMPED(Tautness, 0.0f, 1.0f);
 }
 
 LH3DColor Leash::GetNodeColour(int index)

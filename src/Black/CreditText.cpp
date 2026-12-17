@@ -90,7 +90,7 @@ void CreditTextItem::Draw()
 	if (Alpha > 0.001f)
 	{
 		int alpha = (int)(Alpha * 255.0f);
-		Color.a = alpha > 0 ? min(alpha, LH3D_COLOR_CHANNEL_MAX) : 0;
+		Color.a = CLAMPED(alpha, 0, LH3D_COLOR_CHANNEL_MAX);
 		GatheringText* font = GatheringText::GetGameFont(GAME_FONT_DEFAULT);
 		LH3DColor      shadow(Color.GetColor() & LH3D_COLOR_RGB_MASK);
 		font->DrawTextA(Text, X + CREDIT_TEXT_SHADOW_OFFSET, Y + CREDIT_TEXT_SHADOW_OFFSET,
@@ -166,7 +166,7 @@ void CreditTextItem::DrawClip()
 	{
 		int oldAlpha = SetupThing::DrawAlpha;
 		int alpha = (int)(ClipAlpha * 255.0f);
-		SetupThing::DrawAlpha = alpha > 0 ? min(alpha, LH3D_COLOR_CHANNEL_MAX) : 0;
+		SetupThing::DrawAlpha = CLAMPED(alpha, 0, LH3D_COLOR_CHANNEL_MAX);
 		int width = LHSys::TheSystem.screen.Width();
 		int height = LHSys::TheSystem.screen.Height();
 		SetupThing::DrawBox(-1, -1, width, (int)ClipY, LH3D_COLOR_BLACK, LH3D_COLOR_BLACK, LH3D_COLOR_BLACK,

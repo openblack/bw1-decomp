@@ -148,8 +148,11 @@ class Desintegration;
 #define DESINTEGRATION_V_SPEED        0.7
 #define DESINTEGRATION_V_SCALE        1.7f
 
-float           HandRadius = 1.0f;
-static int      LightHandSize = 12;
+float      HandRadius = 1.0f;
+static int LightHandSize = 12;
+#ifdef VERSION_BW1WCI
+bool ShowInfluence = true;
+#endif
 static int      Unused = 0;
 bool32_t        HandHoldingAbove = false;
 static bool32_t HandIsOverLand = false;
@@ -262,8 +265,8 @@ void DrawHandGlowOnWater(LHPoint pos, unsigned long colour)
 	long minZ = (long)(pos.z - HAND_GLOW_SIZE - HAND_GLOW_MARGIN) / (long)LAND_CELL_SIZE;
 	long maxX = (long)(HAND_GLOW_MARGIN + (pos.x + HAND_GLOW_SIZE)) / (long)LAND_CELL_SIZE;
 	long maxZ = (long)(pos.z + HAND_GLOW_SIZE + HAND_GLOW_MARGIN) / (long)LAND_CELL_SIZE;
-	minX = minX > 0 ? min(minX, LAND_MAP_MAX) : 0;
-	minZ = minZ > 0 ? min(minZ, LAND_MAP_MAX) : 0;
+	minX = CLAMPED(minX, 0, LAND_MAP_MAX);
+	minZ = CLAMPED(minZ, 0, LAND_MAP_MAX);
 	bool       overWater = false;
 	long       lastBlockX = -1;
 	long       lastBlockZ = -1;
@@ -1033,9 +1036,9 @@ void ProcessAllObjectsOnCells()
 					AddDrawObject(gameBlock->array[i]);
 				}
 			}
-			for (int j = 0; j < (int)GameBlockEverywhere.size; j++)
+			for (int j = 0; j < (int)GameBlock::Everywhere.size; j++)
 			{
-				AddDrawObject(GameBlockEverywhere.array[j]);
+				AddDrawObject(GameBlock::Everywhere.array[j]);
 			}
 		}
 	}

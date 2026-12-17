@@ -63,6 +63,8 @@ block_relocations:
   - source: 0x00574398
 # HelpDude::Draw's evil smoke tint 0x7F1F1F is an immediate, not a pointer into LHDraw::ScaledSprite24.
   - source: 0x005C0C26
+# LoadBMPSymbol's BitBlt raster operation SRCCOPY 0xcc0020 is an immediate, not a pointer into DanceShapePoints.
+  - source: 0x005DE54D
 
 # pingdraw's colour arithmetic subtracts 0x600000, an immediate, not a pointer into LandscapeVortex::Save.
   - source: 0x0061A8DF
@@ -1175,6 +1177,149 @@ add_relocations:
     type: x86_abs32
     target: '?HandStates@@3PAUActionToHandState@@A'
 
+# Intro::Create's switch jump table follows a cmp/fmul/ja sequence that dtk does not trace, so neither the table
+# nor the case blocks it alone reaches get relocations.
+  - source: 0x005DFA7E
+    type: x86_abs32
+    target: '?State@Intro@@2JA'
+  - source: 0x005DFA8C
+    type: x86_abs32
+    target: '?FireBallPos@Intro@@2ULHPoint@@A'
+    addend: 0x4
+  - source: 0x005DFA91
+    type: x86_abs32
+    target: '?FireBallPos@Intro@@2ULHPoint@@A'
+  - source: 0x005DFA97
+    type: x86_abs32
+    target: '?FireBallPos@Intro@@2ULHPoint@@A'
+    addend: 0x8
+  - source: 0x005DFA9D
+    type: x86_abs32
+    target: '?grosse_merde_foc@@3ULHPoint@@A'
+    addend: 0x4
+  - source: 0x005DFAA3
+    type: x86_abs32
+    target: '?FireBall@Intro@@2PAVCheveauxDeFeu@@A'
+  - source: 0x005DFAA8
+    type: x86_abs32
+    target: '?grosse_merde_pos@@3ULHPoint@@A'
+  - source: 0x005DFAAE
+    type: x86_abs32
+    target: '?CameraFollowFireBall@Intro@@2HA'
+  - source: 0x005DFAB8
+    type: x86_abs32
+    target: '?g_b_grosse_merde@@3HA'
+  - source: 0x005DFAC1
+    type: x86_abs32
+    target: '?grosse_merde_foc@@3ULHPoint@@A'
+  - source: 0x005DFAC7
+    type: x86_abs32
+    target: '?grosse_merde_foc@@3ULHPoint@@A'
+    addend: 0x8
+  - source: 0x005DFAD6
+    type: x86_abs32
+    target: '?State@Intro@@2JA'
+  - source: 0x005DFAE6
+    type: x86_abs32
+    target: '?CameraFollowFireBall@Intro@@2HA'
+  - source: 0x005DFAEC
+    type: x86_abs32
+    target: '?g_b_grosse_merde@@3HA'
+  - source: 0x005DFAF6
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005DFB0C
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005DFB1E
+    type: x86_abs32
+    target: '??_C@_0BJ@GPMP@Data?2MISC?2hand_intro?4l3d?$AA@'
+  - source: 0x005DFB29
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005DFB32
+    type: x86_abs32
+    target: '?HandMesh@Intro@@2PAULH3DMesh@@A'
+  - source: 0x005DFB46
+    type: x86_abs32
+    target: '?HandAnim@Intro@@2PAULH3DAnim@@A'
+  - source: 0x005DFB51
+    type: x86_abs32
+    target: '?HandAnim@Intro@@2PAULH3DAnim@@A'
+  - source: 0x005DFB56
+    type: x86_abs32
+    target: '??_C@_0BJ@CCEB@Data?2MISC?2hand_intro?4anm?$AA@'
+  - source: 0x005DFB61
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005DFB66
+    type: x86_abs32
+    target: '?HandAnim@Intro@@2PAULH3DAnim@@A'
+  - source: 0x005DFB79
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005DFB89
+    type: x86_abs32
+    target: '?HandScale@Intro@@2MA'
+  - source: 0x005DFB8F
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005DFB9C
+    type: x86_abs32
+    target: '?HandPos@Intro@@2ULHPoint@@A'
+  - source: 0x005DFBA5
+    type: x86_abs32
+    target: '?State@Intro@@2JA'
+  - source: 0x005DFBB4
+    type: x86_abs32
+    target: '?State@Intro@@2JA'
+  - source: 0x005DFBBC
+    type: x86_abs32
+    target: '?HandActivated@Intro@@2HA'
+  - source: 0x005DFBC8
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005DFBDB
+    type: x86_abs32
+    target: '?IntroActive@@3HA'
+  - source: 0x005DFBEA
+    type: x86_abs32
+    target: '?HandActivated@Intro@@2HA'
+  - source: 0x005DFBEF
+    type: x86_abs32
+    target: '?IntroActive@@3HA'
+  - source: 0x005DFBFE
+    type: x86_abs32
+    target: '??_C@_0BL@JBKC@C?3?2dev?2MP?2Black?2JCMisc?4cpp?$AA@'
+  - source: 0x005DFC20
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x2E
+  - source: 0x005DFC24
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0xBD
+  - source: 0x005DFC28
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x115
+  - source: 0x005DFC2C
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x25A
+  - source: 0x005DFC30
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x135
+  - source: 0x005DFC34
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x1F2
+  - source: 0x005DFC38
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x238
+
   - source: 0x00869D55
     type: x86_abs32
     target: '__real@4@3ff6a3d70a0000000000'
@@ -1222,6 +1367,16 @@ add_relocations:
     type: x86_abs32
     target: '?g_circle@GWater@@2PAUCircle@1@A'
     addend: 0xE000
+# LHNetBase::UDPSend: the catch funclet's continuation address and the catch handler entry in its .xdata$x handler
+# table point inside the function (dtk leaves both unrelocated).
+  - source: 0x005EB789
+    type: x86_abs32
+    target: '?UDPSend@LHNetBase@@QAEXPAVLHNetEvent@@@Z'
+    addend: 0x2AE
+  - source: 0x009BC34C
+    type: x86_abs32
+    target: '?UDPSend@LHNetBase@@QAEXPAVLHNetEvent@@@Z'
+    addend: 0x2A1
 # MOV ESI is the end of GMobileObjectInfo::InfoList for its destructor loop, not g_MobileObjectCheckSum.
   - source: 0x00606DE7
     type: x86_abs32
@@ -2578,6 +2733,15 @@ add_relocations:
   - source: 0x00832F55
     type: x86_abs32
     target: '?bits@FontCache@@2PAEA'
+# LH3DOrientSprite::Draw indexes utex and vtex from one element before each array, inside utex's data.
+  - source: 0x0083CC4F
+    type: x86_abs32
+    target: '?utex@@3PAMA'
+    addend: -0x4
+  - source: 0x0083CC6C
+    type: x86_abs32
+    target: '?vtex@@3PAMA'
+    addend: -0x4
 # LH3DSprite::Draw and DrawSpecial1 index utex from one element before it, inside the previous unit's data.
   - source: 0x00840ABA
     type: x86_abs32

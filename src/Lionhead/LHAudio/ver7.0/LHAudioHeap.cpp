@@ -1,7 +1,8 @@
-#include <Lionhead/LHFile/ver3.0/LHReleasedFile.h> /* For LHReleasedFile */
+#include "LHAudioLog.h"
+
+#include <LHReleasedFile.h> /* For LHReleasedFile */
 
 #include "LHAudioHeap.h"
-#include "LHAudioLog.h"
 #include "LH_AudioBank.h"
 #include "LH_BankSample.h"
 #include "LH_SamplePlayOptions.h"

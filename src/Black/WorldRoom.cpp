@@ -662,9 +662,9 @@ void WorldRoom::Draw()
 	InfluenceCircle::g_scale_inside_citadel = Map->Scale / WORLD_ROOM_INFLUENCE_SCALE_DIVISOR;
 }
 
-void WorldRoom::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message)
+bool32_t WorldRoom::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message)
 {
-	TempleRoom::UpdateMouse(coord, message);
+	return TempleRoom::UpdateMouse(coord, message);
 }
 
 void WorldRoom::UpdateKeyboard(LH_KEY key, uint16_t modifiers)

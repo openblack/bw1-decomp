@@ -18,6 +18,9 @@ typedef int32_t bool32_t;
 #define CLAMP(value, low, high) if (value < low) { value = low; } else if (value > high) { value = high; }
 // clang-format on
 
+// Value limited to the range [low, high]
+#define CLAMPED(value, low, high) ((value) > (low) ? min(value, high) : (low))
+
 inline void WrapScaled(float& value, float range, float inv_range)
 {
 	float t = value;

@@ -1,3 +1,7 @@
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+#include <string>
+#endif
+
 #include "Language.h"
 
 #include <Lionhead/LHDLL/ver1.0/LHDLL.h>

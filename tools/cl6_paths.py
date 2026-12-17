@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make the MSVC 6 compilers (the 6.4 and 6.5 builds) keep the original build's path names.
+"""Make the MSVC 6 compilers (the 6.4 and 6.5 builds) and MSVC 7.0 keep the original build's path names.
 
 The game was compiled from C:\\dev\\MP\\Black\\ and similar directories, and the compiler kept those
 paths: `__FILE__` expands to them, and the memory their strings take in the front end decides some
@@ -44,10 +44,11 @@ SECTION = b".cl6"
 MAP_VARIABLE = "CL6_MAP"
 CODE_FILE = Path(__file__).with_name("cl6_paths_code.json")
 
-# c1xx.dll identifies the compiler; cl.exe and mspdb60.dll are the same files in both.
+# c1xx.dll identifies the compiler; cl.exe and mspdb60.dll are the same files in 6.4 and 6.5.
 C1XX_SHA256 = {
     "71718c2ba17a0e8c030ce4e29c7904661b513e3937dd701de79fc2af50a28a52": "6.4",
     "f014b3bee650224adf6cb44e51f0eeac5abbf5da666fa299d5250b2f3d1937c6": "6.5",
+    "30c3affd786752b4a037c4b4f035b7962d1fb5a335366e093bc73d0eb02e5558": "7.0",
 }
 
 # Call sites whose result the compiler only keeps as a name: (address, kind). call_fp/call_gc are
@@ -74,6 +75,21 @@ COMPILERS = {
             + [(a, "call_helper") for a in (0x10425748, 0x1044587C, 0x10454667, 0x1045FA0A, 0x10474A8C, 0x10489D3B, 0x104907C6, 0x1049B9AF)],
         },
     },
+    # The units MSVC 7.0 builds (LHLogR.dll in 1.20 and 1.30) are passed their file names alone, as
+    # the original build passed them, and their include directories as original paths.
+    # Its _fullpath canonicalises each include it finds: every call returns an original path.
+    "7.0": {
+        "modules": ("c1xx.dll", "mspdb70.dll"),
+        "wrapped": ("c1xx.dll", "mspdb70.dll"),
+        "helper": 0,
+        "sites": {
+            "c1xx.dll": [
+                (a, "call_fp")
+                for a in (0x10417E59, 0x1041A2AE, 0x1046F5E8, 0x104D0F1A, 0x104DDF36, 0x104EA7E2, 0x104F7562, 0x1053E504, 0x1053E624)
+            ]
+            + [(0x104F7B01, "mov_edi_fp")],
+        },
+    },
 }
 # Not patched: the helper's own _fullpath (c1xx 6.5 0x10429139, 6.4 0x104252F8) and the helper call
 # that names the PDB (6.5 0x10444EC1, 6.4 0x1044581A): the compiler opens those paths.
@@ -87,6 +103,11 @@ OPENERS = [
 ]
 WRAPPED_MODULES = ("c1xx.dll", "mspdb60.dll")
 MODULES = ("cl.exe", "c1xx.dll", "mspdb60.dll")
+
+
+def _modules(table: dict) -> Tuple[Tuple[str, ...], Tuple[str, ...]]:
+    """The modules a compiler's patch changes, and those of them whose file accesses it wraps."""
+    return table.get("modules", MODULES), table.get("wrapped", WRAPPED_MODULES)
 
 
 def _pe(data: bytes):
@@ -455,16 +476,20 @@ def _assemble(source: str, clang: Path) -> Tuple[bytes, Dict[str, int]]:
     return code, {k: v for k, v in labels.items() if k in ("init", "fp_hook", "gc_hook", "h_hook")}
 
 
-def generate(compilers: Path, clang: Path) -> None:
-    """Assemble the .cl6 code of every module of every known compiler into CODE_FILE."""
-    out = {}
+def generate(compilers: Path, clang: Path, versions: List[str]) -> None:
+    """Assemble the .cl6 code of every module of the given compilers (all known by default) into
+    CODE_FILE, keeping the code of the others."""
+    out = json.loads(CODE_FILE.read_text()) if CODE_FILE.exists() else {}
     for version, table in COMPILERS.items():
-        for module in MODULES:
+        if versions and version not in versions:
+            continue
+        modules, wrapped = _modules(table)
+        for module in modules:
             pe = _pe((compilers / version / module).read_bytes())
             rva, imports, entry = _layout(pe)
             base = pe.OPTIONAL_HEADER.ImageBase
-            wraps = [w for w in OPENERS if w[0] in imports] if module in WRAPPED_MODULES else []
-            kinds = {k for _, k in table["sites"][module]}
+            wraps = [w for w in OPENERS if w[0] in imports] if module in wrapped else []
+            kinds = {k for _, k in table["sites"].get(module, [])}
             code, labels = _assemble(_source(base + rva, imports, kinds, table["helper"], entry, wraps), clang)
             out[f"{version}/{module}"] = {"rva": rva, "code": code.hex(), "labels": labels}
     CODE_FILE.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
@@ -513,7 +538,7 @@ def _patch_module(path: Path, version: str, code_table: dict) -> bool:
     offset = lambda va: pe.get_offset_from_rva(va - base)
 
     relocations: Dict[int, object] = {}
-    for at, kind in table["sites"][path.name]:
+    for at, kind in table["sites"].get(path.name, []):
         if kind == "call_fp":
             old = b"\xff\x15" + struct.pack("<I", imports["_fullpath"])
             new = b"\xe8" + struct.pack("<i", sec_va + labels["fp_hook"] - (at + 5)) + b"\x90"
@@ -558,7 +583,7 @@ def _patch_module(path: Path, version: str, code_table: dict) -> bool:
 
 
 def apply(compiler_dir: Path) -> None:
-    """Patch a downloaded MSVC 6 directory in place. Other compilers and patched copies are left alone."""
+    """Patch a downloaded MSVC 6 or 7.0 directory in place. Other compilers and patched copies are left alone."""
     c1xx = compiler_dir / "c1xx.dll"
     if not c1xx.exists():
         return
@@ -566,7 +591,7 @@ def apply(compiler_dir: Path) -> None:
     if version is None:
         return  # patched already, or a compiler this patch does not cover
     code_table = json.loads(CODE_FILE.read_text())
-    for module in MODULES:
+    for module in _modules(COMPILERS[version])[0]:
         _patch_module(compiler_dir / module, version, code_table)
 
 
@@ -675,13 +700,14 @@ def main() -> None:
     a = sub.add_parser("apply", help="patch a compiler directory in place")
     a.add_argument("compiler_dir", type=Path)
     g = sub.add_parser("generate", help=f"assemble {CODE_FILE.name} from unpatched compilers")
-    g.add_argument("--compilers", type=Path, default=Path("build/compilers/MSVC"), help="directory holding 6.4/ and 6.5/ unpatched")
+    g.add_argument("--compilers", type=Path, default=Path("build/compilers/MSVC"), help="directory holding 6.4/, 6.5/ and 7.0/ unpatched")
     g.add_argument("--clang", type=Path, default=Path("build/tools/llvm/bin/clang"))
+    g.add_argument("versions", nargs="*", help="compilers to assemble (default: all)")
     args = parser.parse_args()
     if args.command == "apply":
         apply(args.compiler_dir)
     else:
-        generate(args.compilers, args.clang)
+        generate(args.compilers, args.clang, args.versions)
 
 
 if __name__ == "__main__":

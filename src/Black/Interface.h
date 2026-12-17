@@ -197,10 +197,14 @@ public:
 	static void SetPeriodAndDurationKeepingRatio(IMMERSION_EFFECT_TYPE type, float period);
 	// BW1W120 005d8320 BW1M119 010935d0
 	void UpdateCollideImmersion();
+	// BW1W120 005d81c0 BW1M119 0136f7f0
+	void ResetImmersion();
 	// BW1W120 005d8af0 BW1M119 0136f110
 	void StopAllImmersion();
 	// BW1W120 005d8a80 BW1M119 0136f1a0
 	void StopImmersion(IMMERSION_EFFECT_TYPE type);
+	// BW1W120 005d8ea0 BW1M119 0136ffa0
+	void GetLeashStartPoint(LHPoint* point, bool use_safe_buffer);
 	// BW1W120 005d8610 BW1M119 0136f3c0
 	bool32_t IsImmersionPlaying(IMMERSION_EFFECT_TYPE type);
 	// BW1W120 005d0460 BW1M119 01360640
@@ -360,6 +364,8 @@ public:
 	bool32_t LoadFiles();
 	// BW1W120 005d9130 BW1M119 01033f60
 	void UpdateAllLeashes();
+	// BW1W120 005d9a20 BW1M119 01074d60
+	void ProcessMessageBuffer();
 	// BW1W120 005d94a0 BW1M119 01033e80
 	void UpdateLocalLeashesFromInterfaceStatus();
 	// BW1W120 005d9d80 BW1M119 010042e0

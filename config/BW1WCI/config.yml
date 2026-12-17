@@ -64,6 +64,12 @@ block_relocations:
   - source: 0x00522CCD
 # DialogBoxKeyBinding::ListBoxDraw's 0xffffff colour mask reads as an address inside NewCols.
   - source: 0x005257FF
+# FallingSpell::Draw's 0xff0000 colour channel masks read as addresses inside NewCols.
+  - source: 0x0053B344
+  - source: 0x0053B35E
+# FallingSpell::Update's 0xffffff Temple::FadeColour reads as an address inside NewCols.
+  - source: 0x0053BAD8
+  - source: 0x0053BB89
 # SetupOnlineLandscapes::ControlCallback's map-list colour 0xff0000 reads as an address inside NewCols.
   - source: 0x0055DAA7
 # GGame::Loop's DrawBg colour 0xffffff reads as an address inside NewCols.
@@ -1090,6 +1096,16 @@ add_relocations:
     type: x86_abs32
     target: '?HandStates@@3PAUActionToHandState@@A'
 
+# LHNetBase::UDPSend: the catch funclet's continuation address and the catch handler entry in its .xdata$x handler
+# table point inside the function (dtk leaves both unrelocated).
+  - source: 0x00603707
+    type: x86_abs32
+    target: '?UDPSend@LHNetBase@@QAEXPAVLHNetEvent@@@Z'
+    addend: 0x27C
+  - source: 0x00A2CD7C
+    type: x86_abs32
+    target: '?UDPSend@LHNetBase@@QAEXPAVLHNetEvent@@@Z'
+    addend: 0x26F
 # Game code calls wcsnicmp by its old name (OLDNAMES maps it onto _wcsnicmp): libcmt's wcsnicmp comes in its second pass,
 # after AMaths.
   - source: 0x0063A185
@@ -2372,6 +2388,15 @@ add_relocations:
   - source: 0x00850325
     type: x86_abs32
     target: '?bits@FontCache@@2PAEA'
+# LH3DOrientSprite::Draw indexes utex and vtex from one element before each array, inside utex's data.
+  - source: 0x0085A32F
+    type: x86_abs32
+    target: '?utex@@3PAMA'
+    addend: -0x4
+  - source: 0x0085A34C
+    type: x86_abs32
+    target: '?vtex@@3PAMA'
+    addend: -0x4
 # LH3DSprite::Draw and DrawSpecial1 index utex from one element before it, inside the previous unit's data.
   - source: 0x0085E19A
     type: x86_abs32
