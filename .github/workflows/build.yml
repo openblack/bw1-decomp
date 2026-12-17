@@ -53,7 +53,7 @@ jobs:
     # and the pull request and the post-merge push to main produce one anyway.
     - name: Progress report
       if: github.event_name != 'merge_group'
-      run: ninja progress build/${{ matrix.version }}/report.json
+      run: timeout 15 ninja progress build/${{ matrix.version }}/report.json
 
     # Upload progress report
     - name: Upload report
