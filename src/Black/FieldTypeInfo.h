@@ -21,7 +21,11 @@ struct MapCoords;
 class GFieldTypeInfo : public GMultiMapFixedInfo
 {
 public:
-	uint8_t  field_0x120[0x14];
+	uint32_t field_0x120;
+	float    RipenessForFood;
+	float    MaxCrops;
+	uint32_t field_0x12c;
+	float    MaxFood;
 	uint32_t Capacity;
 	uint8_t  field_0x138[0x1c];
 #ifdef VERSION_BW1WCI

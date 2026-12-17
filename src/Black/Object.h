@@ -328,7 +328,7 @@ public:
 	// BW1W120 00637ce0 BW1M119 013de220
 	virtual float GetHeatCapacity();
 	// BW1W120 00639a80 BW1M119 013da040
-	virtual void GetFireGPHXDrawn(bool* param_1, bool* param_2, bool* param_3, bool* param_4);
+	virtual void GetFireGPHXDrawn(bool* draw_flames, bool* draw_smoke, bool* draw_steam, bool* draw_light);
 	// BW1W120 00639a90 BW1M119 013d9ff0
 	virtual float GetRainCoolingMultiplier();
 	// BW1W120 00639aa0 BW1M119 0101cf20

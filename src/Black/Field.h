@@ -40,7 +40,7 @@ class Field : public Abode
 public:
 	LHListNode<Field>       next;
 	uint32_t                field_0xc8;
-	uint8_t                 field_0xcc;
+	uint8_t                 CropsPlanted;
 	float                   Ripeness;
 	LHLinkedList<Villager*> Farmers;
 	float                   FoodAmount;
@@ -128,7 +128,7 @@ public:
 	// BW1W120 0052a050 BW1M119 010d6700
 	virtual float ReduceLifeDueToBurning(float param_1, GPlayer* param_2);
 	// BW1W120 005288d0 BW1M119 010d9600
-	virtual void GetFireGPHXDrawn(bool* param_1, bool* param_2, bool* param_3, bool* param_4);
+	virtual void GetFireGPHXDrawn(bool* draw_flames, bool* draw_smoke, bool* draw_steam, bool* draw_light);
 	// BW1W120 0052a010 BW1M119 010d6770
 	virtual uint32_t DestroyedByEffect(GPlayer* param_1, float param_2);
 	// BW1W120 00529020 BW1M119 01055d40
