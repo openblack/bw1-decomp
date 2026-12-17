@@ -64,6 +64,8 @@ class GComputerPlayer;
 
 typedef float (GComputerPlayer::*BestSpellToCastFunction)(MAGIC_TYPE type, const MapCoords& pos);
 
+#define CP_DESIRE_NODE_MAX_CHILDREN 8
+
 class CPDesireNodeInfo
 {
 public:
@@ -71,35 +73,36 @@ public:
 	float (GComputerPlayer::*FindFunction)(CPDesireNode& node);       /* 0x18 */
 	float (GComputerPlayer::*CheatFunction)(CPDesireNode& node);      /* 0x28 */
 	bool32_t (GComputerPlayer::*PerformFunction)(CPDesireNode& node); /* 0x38 */
-	float    field_0x48;
-	float    field_0x4c;
-	float    field_0x50;
-	uint32_t field_0x54;
-	long     field_0x58[8];
+	float         IntensityMultiplier;
+	float         SuppressionOnSuccess;
+	float         SuppressionRecoveryFactor;
+	unsigned long ProcessIntervalTurns;
+	long          ChildIndices[CP_DESIRE_NODE_MAX_CHILDREN];
 
 	// BW1W120 inlined BW1M119 014b31c0
 	CPDesireNodeInfo(char* name, float (GComputerPlayer::*find_function)(CPDesireNode& node),
 	                 float (GComputerPlayer::*cheat_function)(CPDesireNode& node),
-	                 bool32_t (GComputerPlayer::*perform_function)(CPDesireNode& node), float field_0x48_value,
-	                 float field_0x4c_value, float field_0x50_value, uint32_t field_0x54_value, long child0,
-	                 long child1, long child2, long child3, long child4, long child5, long child6, long child7)
+	                 bool32_t (GComputerPlayer::*perform_function)(CPDesireNode& node), float intensity_multiplier,
+	                 float suppression_on_success, float suppression_recovery_factor,
+	                 unsigned long process_interval_turns, long child0, long child1, long child2, long child3,
+	                 long child4, long child5, long child6, long child7)
 	{
 		Name = name;
 		FindFunction = find_function;
 		CheatFunction = cheat_function;
 		PerformFunction = perform_function;
-		field_0x48 = field_0x48_value;
-		field_0x4c = field_0x4c_value;
-		field_0x50 = field_0x50_value;
-		field_0x54 = field_0x54_value;
-		field_0x58[0] = child0;
-		field_0x58[1] = child1;
-		field_0x58[2] = child2;
-		field_0x58[3] = child3;
-		field_0x58[4] = child4;
-		field_0x58[5] = child5;
-		field_0x58[6] = child6;
-		field_0x58[7] = child7;
+		IntensityMultiplier = intensity_multiplier;
+		SuppressionOnSuccess = suppression_on_success;
+		SuppressionRecoveryFactor = suppression_recovery_factor;
+		ProcessIntervalTurns = process_interval_turns;
+		ChildIndices[0] = child0;
+		ChildIndices[1] = child1;
+		ChildIndices[2] = child2;
+		ChildIndices[3] = child3;
+		ChildIndices[4] = child4;
+		ChildIndices[5] = child5;
+		ChildIndices[6] = child6;
+		ChildIndices[7] = child7;
 	}
 
 	// Override methods
