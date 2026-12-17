@@ -21,7 +21,8 @@ public:
 	{
 		PICKUP_TYPE_FOOD = 0,
 		PICKUP_TYPE_POISONED_FOOD = 1,
-		PICKUP_TYPE_WOOD = 2
+		PICKUP_TYPE_WOOD = 2,
+		PICKUP_TYPE_FOOD_FISH = 3
 	};
 
 	// Static data

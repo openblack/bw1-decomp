@@ -8,11 +8,11 @@
 #include <chlasm/GStates.h>     /* For enum ANIMAL_STATES */
 #include <chlasm/ScriptEnums.h> /* For enum SCRIPT_OBJECT_TYPE */
 
-#include "Container.h" /* For struct Container */
-#include "LHPTR.h"     /* For class LHPTR */
-#include "Living.h"    /* For struct Living */
-#include "MapCoords.h" /* For struct MapCoords */
-#include "SLL.h"       /* For class SLL */
+#include "Container.h"   /* For struct Container */
+#include "LHPTR.h"       /* For class LHPTR */
+#include "Living.h"      /* For struct Living */
+#include "MapCoords.h"   /* For struct MapCoords */
+#include "SLLTemplate.h" /* For class SLL */
 
 // Forward Declares
 
@@ -36,6 +36,13 @@ class Town;
 #define FLOCK_SCRIPT_ANIMAL_DOMAIN_RADIUS 2
 #define FLOCK_SCRIPT_ANIMAL_DISTANCE      1
 
+enum FLOCK_FORMATION
+{
+	FLOCK_FORMATION_CHAIN = 2,
+	FLOCK_FORMATION_TRIANGLE = 3,
+	FLOCK_FORMATION_LANDING = 7,
+};
+
 class Flock : public Container
 {
 public:
@@ -51,17 +58,15 @@ public:
 	bool32_t                         FeedingDisabled;
 	MapCoords                        SavedDomainCentre;
 	MapCoords                        LandingPos;
-	uint32_t                         FormationState;
+	ANIMAL_STATES                    FormationState;
 	ANIMAL_STATES                    DestinationState;
-	uint32_t                         Formation;
+	FLOCK_FORMATION                  Formation;
 	GameThing*                       SavedThing;
 	uint32_t                         MaxMembers;
 	uint32_t                         ID;
 
 	// Override methods
 
-	// BW1W120 0052f920 BW1M119 010e7890
-	virtual ~Flock();
 	// BW1W120 0052ffb0 BW1M119 010e9bf0
 	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 0052f870 BW1M119 010e7950
@@ -102,7 +107,7 @@ public:
 	// BW1W120 0052f780 BW1M119 010eb000
 	Flock(const MapCoords& coords, const GFlockInfo* info, GPlayer* player, uint32_t magic);
 	// BW1W120 0052f950 BW1M119 010ead80
-	Flock(Living* param_1);
+	Flock(Living* living);
 
 	// Non-virtual methods
 
@@ -118,15 +123,15 @@ public:
 	// BW1W120 0052fa50 BW1M119 010ea8a0
 	bool32_t AddLivingToFlock(Living* living);
 	// BW1W120 0052fb50 BW1M119 010ea6c0
-	void RemoveLivingFromFlock(Living* living, bool32_t delete_if_empty);
+	bool32_t RemoveLivingFromFlock(Living* living, bool32_t delete_if_empty);
 	// BW1W120 0052fc20 BW1M119 010ea580
 	void SetDomainCentrePos(const MapCoords& pos);
 	// BW1W120 00530510 BW1M119 010e8d70
 	Living* FindLiving(int(__cdecl* callback)(GameThingWithPos*, SCRIPT_OBJECT_TYPE, uint32_t), SCRIPT_OBJECT_TYPE type,
 	                   uint32_t subtype);
 	// BW1W120 005304a0 BW1M119 010e8ea0
-	Animal* FindAnimal(int(__cdecl* param_1)(GameThingWithPos*, SCRIPT_OBJECT_TYPE, uint32_t),
-	                   SCRIPT_OBJECT_TYPE param_2, uint32_t param_3);
+	Animal* FindAnimal(int(__cdecl* callback)(GameThingWithPos*, SCRIPT_OBJECT_TYPE, uint32_t), SCRIPT_OBJECT_TYPE type,
+	                   uint32_t subtype);
 	// BW1W120 0052fe10 BW1M119 010ea170
 	Flock* SeperateLivingIntoNewFlock(Living* living, bool32_t delete_if_empty);
 	// BW1W120 0052fe60 BW1M119 010e9c60
@@ -150,6 +155,14 @@ public:
 	bool32_t AllMembersWithinFlockDistance();
 	// BW1W120 0052ffd0 BW1M119 010e99e0
 	static Flock* FindClosestFlock(const MapCoords& coords, float max_distance);
+	// BW1W120 00530050 BW1M119 0100fde0
+	Living* FindClosestFlockMember(const MapCoords& coords, float max_distance, Living* exclude);
+	// BW1W120 inlined BW1M119 010ea670
+	Living* GetLeader() { return Members.GetLast(); }
+	// BW1W120 inlined BW1M119 010ea260
+	uint16_t GetFlockDistance() { return FlockDistance; }
+	// BW1W120 inlined BW1M119 010ea2a0
+	uint16_t GetDomainRadius() { return DomainRadius; }
 };
 
 #endif /* BW1_DECOMP_FLOCK_INCLUDED_H */

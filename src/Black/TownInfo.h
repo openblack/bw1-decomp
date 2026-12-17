@@ -46,8 +46,8 @@ public:
 	float    ResourceBeliefMultiplier;
 	float    ForeignResourceBeliefMultiplier;
 	uint32_t ResourceRemovedRecoveryTurns;
-	uint32_t field_0x104;
-	uint32_t field_0x108;
+	float    FootballMatchDuration;
+	float    FootballBeliefMultiplier;
 	float    RepairDesireThreshold;
 	uint32_t EmergencyDurationInTurns;
 	uint8_t  field_0x114[0x10];

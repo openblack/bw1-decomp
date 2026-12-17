@@ -31,7 +31,7 @@ BigForest::BigForest(const MapCoords& coords, const GBigForestInfo* info, uint32
 	: MultiMapFixed(coords, info, y_angle, scale, 0.0f, 0)
 {
 	GGame::g_game->GameLists.BigForests.AddToFirst(this);
-	forest = NEW(51) Forest(Pos, 0);
+	forest = NEW(51) Forest(Pos);
 	forest->BigForestObject = this;
 }
 

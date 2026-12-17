@@ -25,6 +25,7 @@ class Villager;
 class Base;
 struct ControlHandUpdateInfo;
 class Creature;
+class FishRush;
 class GFishFarmInfo;
 class GInterfaceStatus;
 class GPlayer;
@@ -38,24 +39,19 @@ class Object;
 class PlannedMultiMapFixed;
 class Town;
 
-struct FishFarm_field_0x88_t
-{
-	uint8_t field_0x0[0x48];
-	LHPoint field_0x48;
-};
-
 class FishFarm : public MultiMapFixed
 {
 public:
 	LHListNode<FishFarm>    next;
 	LHLinkedList<Villager*> villagers;
-	FishFarm_field_0x88_t*  field_0x88;
+	FishRush*               Rush;
 	LHPTR<Town>             town;
-	float                   field_0x90[0x2];
+	float                   field_0x90;
+	float                   FoodAmount;
 
 	// Override methods
 
-	// BW1W120 0052c5c0 BW1M119 010e25a0
+	// BW1W120 0052c5f0 BW1M119 010e25a0
 	virtual ~FishFarm();
 	// BW1W120 0052c690 BW1M119 010e2530
 	virtual void ToBeDeleted(bool32_t delete_now);
@@ -66,7 +62,7 @@ public:
 	// BW1W120 0052c470 BW1M119 010e1630
 	virtual float Get2DRadius();
 	// BW1W120 0052cf20 BW1M119 010e09f0
-	virtual uint32_t RemoveResource(RESOURCE_TYPE param_1, uint32_t param_2, GInterfaceStatus* param_3, bool* param_4);
+	virtual uint32_t RemoveResource(RESOURCE_TYPE type, uint32_t amount, GInterfaceStatus* status, bool* poisoned);
 	// BW1W120 0052c5b0 BW1M119 010e2fa0
 	virtual char* GetDebugText();
 	// BW1W120 0052d4f0 BW1M119 010dfcb0
@@ -106,7 +102,7 @@ public:
 	// BW1W120 0052cad0 BW1M119 0109c180
 	virtual Object* GetMapChild(const MapCell& cell);
 	// BW1W120 0052cb70 BW1M119 010e0ef0
-	virtual void SetMapChild(Object* param_1, MapCell* param_2);
+	virtual void SetMapChild(Object* child, MapCell* cell);
 	// BW1W120 0052ca10 BW1M119 010e12e0
 	virtual void InsertMapObject();
 	// BW1W120 0052ca70 BW1M119 010e1230
@@ -118,13 +114,13 @@ public:
 	// BW1W120 0052c830 BW1M119 010285d0
 	virtual void Draw();
 	// BW1W120 0052d720 BW1M119 010dfa20
-	virtual uint32_t GetDiscipleStateIfInteractedWith(GInterfaceStatus* param_1, Villager* param_2);
+	virtual uint32_t GetDiscipleStateIfInteractedWith(GInterfaceStatus* status, Villager* villager);
 	// BW1W120 0052c840 BW1M119 010e1710
 	virtual float GetHeightForHandAboveInteractObject();
 	// BW1W120 0052cc10 BW1M119 010e0ae0
 	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
 	// BW1W120 0052d1e0 BW1M119 01064e40
-	virtual float GetFoodValue(FOOD_TYPE param_1);
+	virtual float GetFoodValue(FOOD_TYPE type);
 	// BW1W120 0052d760 BW1M119 010df980
 	virtual RESOURCE_TYPE GetResourceType();
 	// BW1W120 0052c590 BW1M119 010e2f20
@@ -132,25 +128,25 @@ public:
 	// BW1W120 0052d750 BW1M119 010df9c0
 	virtual bool32_t ValidForLockedSelectProcess(GInterfaceStatus* param_1);
 	// BW1W120 0052d770 BW1M119 010df6c0
-	virtual bool32_t NetworkFriendlyStartLockedSelect(GInterfaceStatus* param_1);
+	virtual bool32_t NetworkFriendlyStartLockedSelect(GInterfaceStatus* status);
 	// BW1W120 0052d880 BW1M119 010df660
 	virtual bool32_t NetworkUnfriendlyLockedSelect(ControlHandUpdateInfo* param_1);
 	// BW1W120 0052d890 BW1M119 010df610
 	virtual bool32_t NetworkUnfriendlyEndLockedSelect();
 	// BW1W120 0052d8a0 BW1M119 010df4f0
-	virtual bool32_t NetworkFriendlyEndLockedSelect(GInterfaceStatus* param_1);
+	virtual bool32_t NetworkFriendlyEndLockedSelect(GInterfaceStatus* status);
 	// BW1W120 0052d670 BW1M119 010dfc00
-	virtual bool32_t ValidForPlaceInHand(GInterfaceStatus* param_1);
+	virtual bool32_t ValidForPlaceInHand(GInterfaceStatus* status);
 	// BW1W120 0052d6b0 BW1M119 010dfaf0
-	virtual bool32_t InterfaceSetInMagicHand(GInterfaceStatus* param_1);
+	virtual bool32_t InterfaceSetInMagicHand(GInterfaceStatus* status);
 	// BW1W120 0052c4b0 BW1M119 010e2b10
 	virtual bool InteractsWithPhysicsObjects();
 	// BW1W120 0052c460 BW1M119 010e29e0
 	virtual bool32_t CreatureMustAvoid(Creature* param_1);
 	// BW1W120 0052d950 BW1M119 010df200
-	virtual uint32_t ProcessInInteract(GInterfaceStatus* param_1);
+	virtual uint32_t ProcessInInteract(GInterfaceStatus* status);
 	// BW1W120 0052cf90 BW1M119 010e0750
-	virtual uint32_t SaveObject(LHOSFile& param_1, const MapCoords* param_2);
+	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* origin);
 	// BW1W120 0052cf40 BW1M119 010e0950
 	virtual MapCoords GetDoorPos();
 	// BW1W120 0052c4c0 BW1M119 010e2b60
@@ -160,6 +156,10 @@ public:
 
 	// BW1W120 0052d360 BW1M119 010e01a0
 	static FishFarm* FindClosestFishFarm(const MapCoords& pos, float max_distance);
+	// BW1W120 0052cf60 BW1M119 null
+	static bool32_t IsFishFarmAtPos(const MapCoords& pos);
+	// BW1W120 0052cf80 BW1M119 null
+	static FishFarm* GetFishFarmAtPos(const MapCoords& pos);
 
 	// Non-virtual methods
 	// BW1W120 0052d250 BW1M119 010e0400
@@ -175,6 +175,16 @@ public:
 	void RemoveFisherman(Villager* villager);
 	// BW1W120 0052d2f0 BW1M119 010e0270
 	uint32_t GetDesireToBeFished();
+	// BW1W120 0052ced0 BW1M119 inlined
+	uint32_t RemoveFood(int amount);
+	// BW1W120 0052d0e0 BW1M119 null
+	float GetFoodValueForVillager(Villager* villager);
+	// BW1W120 0052d0f0 BW1M119 null
+	float GetWoodValueForVillager(Villager* villager);
+	// BW1W120 0052d230 BW1M119 inlined
+	int GetNumFishermenSpaces();
+	// BW1W120 0052d940 BW1M119 inlined
+	uint32_t GetHandPotInfoType() const;
 
 	// Constructors
 
@@ -186,7 +196,7 @@ public:
 	// BW1W120 0052c7b0 BW1M119 010e1820
 	static FishFarm* Create(const MapCoords& coords, const GFishFarmInfo* info, Town* town);
 	// BW1W120 0052c940 BW1M119 01007120
-	bool32_t GetNextPos(MapCoords& pos, uint32_t& index);
+	bool32_t GetNextPos(MapCoords& pos, unsigned long& index);
 };
 
 #endif /* BW1_DECOMP_FISH_FARM_INCLUDED_H */

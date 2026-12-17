@@ -208,7 +208,6 @@
 #include <Lionhead/LHMultiplayer/ver4.0/LHNetUtils.h>
 #include "Creed.h"
 
-#define TEMPORARY_FILE_EXTENSION    ".tmp"
 #define LOAD_SAVE_BOX_HALF_HEIGHT   30
 #define LOAD_SAVE_BOX_SHADOW_HEIGHT 15
 #define LOAD_SAVE_BOX_EDGE_FRACTION 0.4f
