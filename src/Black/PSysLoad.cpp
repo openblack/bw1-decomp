@@ -68,7 +68,7 @@ bool32_t PSysManager::Load(GameOSFile& file)
 		LoadSafe(file, OwnerSpell);
 		LoadIt(file, UseGameRand);
 		LoadIt(file, field_0xad);
-		LoadSafe(file, field_0xb4);
+		LoadSafe(file, (Persistent*&)FileData);
 		file.ReadSafe(Targets);
 		return true;
 	}

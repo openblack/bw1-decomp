@@ -21,6 +21,7 @@ class Base;
 class GPlayer;
 class GameOSFile;
 class GameThing;
+class PSysFileData;
 class Persistent;
 class Spell;
 struct SpellEventInfo;
@@ -59,7 +60,7 @@ public:
 	bool                          UseZSorter;
 	uint8_t                       field_0xaf;
 	float                         DrawInterpolation;
-	Persistent*                   field_0xb4;
+	PSysFileData*                 FileData;
 	SpellTargets                  Targets;
 
 	// Override methods
@@ -103,6 +104,10 @@ public:
 	void SetState(const unsigned long& state);
 	// BW1W120 00673050 BW1M119 01070800
 	bool IsInState(const unsigned long& state) const;
+	// BW1W120 00673070 BW1M119 0109d650
+	void Start();
+	// BW1W120 00673110 BW1M119 0109b110
+	AtomCollection* CreateCollection(long group, AtomCore* parent_atom);
 	// BW1W120 006731f0 BW1M119 013e4c30
 	AtomCore* CreateAtomInBaseGroup(long group, const GJArray<long>& next_groups);
 	// BW1W120 006734c0 BW1M119 013e4b20
@@ -119,6 +124,8 @@ public:
 	float GetCurrentGestureAngularVel();
 	// BW1W120 inlined BW1M119 inlined
 	float GetInitialSpeed() const { return InitialSpeed; }
+	// BW1W120 00673300 BW1M119 01058e80
+	uint32_t DoOneUpdate(const PSysProcessInfo& info, unsigned long milliseconds);
 	// BW1W120 006797d0 BW1M119 010299d0
 	void AddDrawing(float interpolation, const LHPoint& pos);
 	// BW1W120 00679840 BW1M119 01069f50

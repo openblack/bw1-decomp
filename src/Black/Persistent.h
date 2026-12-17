@@ -53,6 +53,9 @@ static_assert(sizeof(Persistent) == 0xc, "Data type is of wrong size");
 class PersistentOwner : public Persistent
 {
 public:
+	// BW1W120 inlined BW1M119 inlined
+	PersistentOwner(PersistentOwner* owner) : Persistent(owner) {}
+
 	// BW1W120 00580af0 BW1M119 null
 	bool32_t IsNameUsed(const char* name);
 
