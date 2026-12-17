@@ -2919,16 +2919,22 @@ Black/ShowNeeds.cpp:
 	.rdata      start:0x009997CC end:0x0099980C
 	.rdata$r    start:0x00A392E0 end:0x00A39334
 	.CRT$XCU    start:0x00A47754 end:0x00A4775C align:4
-	.data       start:0x00CA2E50 end:0x00CA2EB4
+	.data       start:0x00CA2E50 end:0x00CA2E98
 	.bss        start:0x00E1A8E0 end:0x00E1AD3C
 
+Black/SLLTemplate.cpp:
+	.text       start:0x0071EE00 end:0x0071EE80
+	.rdata      start:0x0099980C end:0x00999814
+	.CRT$XCU    start:0x00A4775C end:0x00A47768 align:4
+	.bss        start:0x00E1AD3C end:0x00E1AD44
+
 Black/SoundConfirmation.cpp:
-	.text       start:0x0071EE00 end:0x0071F3E0
-	.rdata      start:0x0099980C end:0x009C2628
+	.text       start:0x0071EE80 end:0x0071F3E0
+	.rdata      start:0x00999818 end:0x009C2628
 	.rdata$r    start:0x00A39338 end:0x00A39384
-	.CRT$XCU    start:0x00A4775C end:0x00A47770 align:4
-	.data       start:0x00CA2EB4 end:0x00CA2EE4
-	.bss        start:0x00E1AD3C end:0x00E1AD78
+	.CRT$XCU    start:0x00A47768 end:0x00A47770 align:4
+	.data       start:0x00CA2E98 end:0x00CA2EE1
+	.bss        start:0x00E1AD48 end:0x00E1AD74
 
 Black/SoundGuidance.cpp:
 	.text       start:0x0071F3E0 end:0x00721F60

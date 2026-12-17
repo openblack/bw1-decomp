@@ -2757,16 +2757,22 @@ Black/ShowNeeds.cpp:
 	.rdata      start:0x0088E43C end:0x0088E47C
 	.rdata$r    start:0x008EC198 end:0x008EC1EC
 	.CRT$XCU    start:0x008F7068 end:0x008F706C align:4
-	.data       start:0x00B45218 end:0x00B45274
+	.data       start:0x00B45218 end:0x00B45258
 	.bss        start:0x00CBA3C4 end:0x00CBA824
 
+Black/SLLTemplate.cpp:
+	.text       start:0x006B1BE0 end:0x006B1C30
+	.rdata      start:0x0088E47C end:0x0088E484
+	.CRT$XCU    start:0x008F706C end:0x008F7074 align:4
+	.bss        start:0x00CBA824 end:0x00CBA82C
+
 Black/SoundConfirmation.cpp:
-	.text       start:0x006B1BE0 end:0x006B1FD0
-	.rdata      start:0x0088E47C end:0x008A2BA0
+	.text       start:0x006B1C30 end:0x006B1FD0
+	.rdata      start:0x0088E488 end:0x008A2BA0
 	.rdata$r    start:0x008EC1F0 end:0x008EC23C
-	.CRT$XCU    start:0x008F706C end:0x008F7078 align:4
-	.data       start:0x00B45274 end:0x00B45298
-	.bss        start:0x00CBA824 end:0x00CBA860
+	.CRT$XCU    start:0x008F7074 end:0x008F7078 align:4
+	.data       start:0x00B45258 end:0x00B45297
+	.bss        start:0x00CBA830 end:0x00CBA85C
 
 Black/SoundGuidance.cpp:
 	.text       start:0x006B1FD0 end:0x006B48B0
