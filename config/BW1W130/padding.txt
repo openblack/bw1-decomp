@@ -4292,6 +4292,13 @@
 0x0071E2B9 jmp_run 0x0071E299  # SetupGameData
 0x0071E2F6 jmp_run 0x0071E2B9  # SetupGameData
 0x0071E336 jmp_run 0x0071E2F6  # SetupGameData
+0x0071EE1B call_rel32 0x004034F9  # SLLTemplate
+0x0071EE43 copy_run 0x0071EE1B  # SLLTemplate
+0x0071EF98 jmp_run 0x0071EE43  # SoundConfirmation
+0x0071EFFB call_rel32 0x004034F9  # SoundConfirmation
+0x0071F0D2 jmp_run 0x0071EFFB  # SoundConfirmation
+0x0071F2DA jmp_run 0x0071F0D2  # SoundConfirmation
+0x0071F369 copy_run 0x0071F2DA  # SoundConfirmation
 0x0071F403 padding_bytes 561cb8010000005ec333c05ec3  # SoundGuidance
 0x0071F42B padding_bytes e8c940ceff  # SoundGuidance
 0x0071F4D5 jmp_run 0x0071F42B  # SoundGuidance
