@@ -1919,7 +1919,7 @@ Black/MagicHand.cpp:
 Black/MagicInfo.cpp:
 	.text       start:0x005FB3B0 end:0x005FB8B0
 	.CRT$XCU    start:0x009C6E9C end:0x009C6EA0 align:4
-	.data       start:0x00BF3E80 end:0x00BF3EC0
+	.data       start:0x00BF3E80 end:0x00BF3EA0
 	.bss        start:0x00D37D10 end:0x00D37DC0 align:16
 
 Black/MagicLivingInfo.cpp:
@@ -1927,7 +1927,8 @@ Black/MagicLivingInfo.cpp:
 	.rdata      start:0x0092C0BC end:0x0092C0FC
 	.rdata$r    start:0x009B1B30 end:0x009B1B8C
 	.CRT$XCU    start:0x009C6EA0 end:0x009C6EA8 align:4
-	.bss        start:0x00D37DC0 end:0x00D381DC
+	.data       start:0x00BF3EA0 end:0x00BF3EC0
+	.bss        start:0x00D37DC0 end:0x00D381DC align:8
 
 Black/MagicObjectInfo.cpp:
 	.text       start:0x005FB9E0 end:0x005FBA20
