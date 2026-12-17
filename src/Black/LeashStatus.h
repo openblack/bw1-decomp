@@ -51,6 +51,8 @@ public:
 
 	// Non-virtual methods
 
+	// BW1W120 005e7660 BW1M119 01382b40
+	void ResolveLoadForCreature();
 	// BW1W120 005e6980 BW1M119 01384380
 	void CalculateLeashLengthFromCreature(Creature* creature);
 	// BW1W120 005e6f70 BW1M119 01383450
