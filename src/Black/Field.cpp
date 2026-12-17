@@ -199,10 +199,10 @@ void Field::AddFarmer(Villager* farmer)
 	Farmers.Add(farmer);
 }
 
-void Field::GetFireGPHXDrawn(bool* param_1, bool* param_2, bool* param_3, bool* param_4)
+void Field::GetFireGPHXDrawn(bool* draw_flames, bool* draw_smoke, bool* draw_steam, bool* draw_light)
 {
-	Object::GetFireGPHXDrawn(param_1, param_2, param_3, param_4);
-	*param_4 = false;
+	Object::GetFireGPHXDrawn(draw_flames, draw_smoke, draw_steam, draw_light);
+	*draw_light = false;
 }
 
 bool32_t Field::IsEffectReceiver(EffectValues* effect)

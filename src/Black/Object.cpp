@@ -1788,7 +1788,7 @@ void Object::SetTemperature(float temperature, GameThing* source)
 	FireEffect::SetTemperature(this, temperature, source);
 }
 
-void Object::GetFireGPHXDrawn(bool* param_1, bool* param_2, bool* param_3, bool* param_4) {}
+void Object::GetFireGPHXDrawn(bool* draw_flames, bool* draw_smoke, bool* draw_steam, bool* draw_light) {}
 
 float Object::GetRainCoolingMultiplier()
 {
