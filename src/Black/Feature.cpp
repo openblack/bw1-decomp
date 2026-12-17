@@ -28,7 +28,7 @@ GFeatureInfo GFeatureInfo::Infos[FEATURE_INFO_LAST];
 #include "FlowersInfo.h"
 #endif
 
-static inline int GetFeatureInfoIndex(const GFeatureInfo* info)
+static inline int GetFeatureTableOffsetInRecords(const GFeatureInfo* info)
 {
 	const intptr_t byteOffset = reinterpret_cast<intptr_t>(info) - reinterpret_cast<intptr_t>(GFeatureInfo::GetInfo());
 	return byteOffset / static_cast<intptr_t>(sizeof(GFeatureInfo));
@@ -43,7 +43,7 @@ Feature* Feature::Create(const MapCoords& coords, const GFeatureInfo* info, floa
 		feature->CallVirtualFunctionsForCreation(coords);
 	}
 #ifdef VERSION_BW1WCI
-	if (GetFeatureInfoIndex(info) == FEATURE_INFO_CRATER)
+	if (GetFeatureTableOffsetInRecords(info) == FEATURE_INFO_CRATER)
 	{
 		feature->SetIndestructable(true);
 	}
@@ -141,7 +141,7 @@ SCRIPT_OBJECT_TYPE Feature::GetScriptObjectType()
 
 bool32_t Feature::IsMushroom(Creature* creature)
 {
-	return GetFeatureInfoIndex(GetInfo()) == FEATURE_INFO_MAGIC_MUSHROOM;
+	return GetFeatureTableOffsetInRecords(GetInfo()) == FEATURE_INFO_MAGIC_MUSHROOM;
 }
 
 const char* GFeatureInfo::GetInfoText() const
@@ -169,9 +169,14 @@ int Feature::GetInfoFromText(char* text)
 	return FEATURE_INFO_LAST;
 }
 
+static inline bool32_t IsArkDryDock(Feature* feature)
+{
+	return GetFeatureTableOffsetInRecords(feature->GetInfo()) == FEATURE_INFO_ARK_DRY_DOCK;
+}
+
 bool32_t Feature::IsDrawBuilding()
 {
-	if (GetFeatureInfoIndex(GetInfo()) == FEATURE_INFO_ARK_DRY_DOCK)
+	if (IsArkDryDock(this))
 	{
 		return !IsBuilt();
 	}
@@ -180,7 +185,7 @@ bool32_t Feature::IsDrawBuilding()
 
 static inline bool32_t ShowDryDockHelp(Feature* feature)
 {
-	return GetFeatureInfoIndex(feature->GetInfo()) == FEATURE_INFO_ARK_DRY_DOCK && feature->GetPercentBuilt() >= 1.0f;
+	return IsArkDryDock(feature) && feature->GetPercentBuilt() >= 1.0f;
 }
 
 HELP_TEXT Feature::GetQueryFirstEnumText()
@@ -280,20 +285,20 @@ float Feature::GetRoutePlanRadius(Creature* creature)
 
 bool32_t Feature::IsEggTree()
 {
-	const int featureIndex = GetFeatureInfoIndex(GetInfo());
-	if (featureIndex == FEATURE_INFO_EGG_TREE)
+	const int offset = GetFeatureTableOffsetInRecords(GetInfo());
+	if (offset == FEATURE_INFO_EGG_TREE)
 	{
 		return true;
 	}
-	if (featureIndex == FEATURE_INFO_EGG_TREE_2)
+	if (offset == FEATURE_INFO_EGG_TREE_2)
 	{
 		return true;
 	}
-	if (featureIndex == FEATURE_INFO_EGG_TREE_3)
+	if (offset == FEATURE_INFO_EGG_TREE_3)
 	{
 		return true;
 	}
-	return featureIndex == FEATURE_INFO_EGG_TREE_4;
+	return offset == FEATURE_INFO_EGG_TREE_4;
 }
 
 void Feature::AddToRoutePlan(RPHolder* holder, Creature* creature, bool32_t update,
