@@ -1353,7 +1353,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/Packet.cpp"),
             GameCodeObject(NonMatching, "Black/ParticleContainer.cpp"),
             GameCodeObject(NonMatching, "Black/PathCreator.cpp"),
-            GameCodeObject(NonMatching, "Black/PBall.cpp"),
+            GameCodeObject(Matching, "Black/PBall.cpp"),
             GameCodeObject(NonMatching, "Black/PCInput.cpp"),
             GameCodeObject(NonMatching, "Black/PCMain.cpp"),
             GameCodeObject(NonMatching, "Black/PFootball.cpp"),
