@@ -145,7 +145,7 @@ LHAudio/LHFile/ver3.0/Version.cpp:
 	.text       start:0x100135C0 end:0x10013610
 	.CRT$XCU    start:0x10024014 end:0x10024018 align:4
 	.data       start:0x1002A048 end:0x1002A1DC
-	.bss        start:0x10042790 end:0x10042930
+	.bss        start:0x10042790 end:0x10042938
 
 LHAudio/lib/libcmt64/delete.obj:
 	.text       start:0x10013610 end:0x1001361B align:1

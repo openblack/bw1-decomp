@@ -145,7 +145,7 @@ LHAudio/LHFile/ver3.0/Version.cpp:
 	.text       start:0x1001B630 end:0x1001B680
 	.CRT$XCU    start:0x10037014 end:0x10037018 align:4
 	.data       start:0x1003D718 end:0x1003D8AC
-	.bss        start:0x10056628 end:0x100567C8
+	.bss        start:0x10056628 end:0x100567D0
 
 LHAudio/zlib/uncompr.c:
 	.text       start:0x1001B680 end:0x1001B720

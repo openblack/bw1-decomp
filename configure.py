@@ -164,7 +164,7 @@ if not config.non_matching:
 
 # Tool versions
 config.binutils_tag = "2.42-2"
-config.dtk_tag = "v0.0.36"
+config.dtk_tag = "v0.0.39"
 config.objdiff_tag = "v3.7.2"
 config.sjiswrap_tag = "v1.2.2"
 config.wibo_tag = "1.2.0"
@@ -179,7 +179,7 @@ config.compilers_tag = {
     "BW1WCI": "6.5",
 }[config.version]
 config.linker_version = f"MSVC/{config.compilers_tag}"
-config.lld_link_tag = "bw1-decomp-028"
+config.lld_link_tag = "bw1-decomp-029"
 # Static libraries to pull verbatim CRT objects from (see LibObject). They are
 # not committed and not downloaded — you must supply them yourself: place each
 # .lib at orig/libs/<package>/<lib>.lib. See the README for how to obtain them.
@@ -196,11 +196,11 @@ config.lld_link_tag = "bw1-decomp-028"
 # from in 1.00, 1.10 and Creature Isle; 1.20 and 1.30 took them from libcmt.
 lhlog_eh = "..\\build\\intel\\mt_obj\\" if config.version in ("BW1W120", "BW1W130") else "build\\intel\\mt_obj\\"
 config.static_libs = {
-    "BW1W100": {"msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libc": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.4", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.0", "amaths": "amaths-2.0"},
-    "BW1W110": {"msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libc": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.4", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.0", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "libircmt": "icc-5.0.115"},
-    "BW1W120": {"msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libcmt_lhlog": "msvc7.0:libcmt", "libcmt": "msvc6.5", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.5", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "libircmt": "icc-5.0.115"},
-    "BW1W130": {"msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libcmt_lhlog": "msvc7.0:libcmt", "libcmt": "msvc6.5", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.5", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "libircmt": "icc-5.0.115"},
-    "BW1WCI": {"msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libc": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.5", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.5", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "libircmt": "icc-5.0.115"},
+    "BW1W100": {"msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libc": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.4", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.0", "amaths": "amaths-2.0", "dinput": "directx7.0/lib", "dxguid": "directx7.0/lib"},
+    "BW1W110": {"msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libc": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.4", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.0", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "dxguid": "directx7.0/lib", "dinput": "directx7.0/lib", "libircmt": "icc-5.0.115"},
+    "BW1W120": {"msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libcmt_lhlog": "msvc7.0:libcmt", "libcmt": "msvc6.5", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.5", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "dxguid": "directx7.0/lib", "dinput": "directx7.0/lib", "libircmt": "icc-5.0.115"},
+    "BW1W130": {"msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libcmt_lhlog": "msvc7.0:libcmt", "libcmt": "msvc6.5", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.5", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "dxguid": "directx7.0/lib", "dinput": "directx7.0/lib", "libircmt": "icc-5.0.115"},
+    "BW1WCI": {"msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libc": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.5", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.5", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "dxguid": "directx7.0/lib", "dinput": "directx7.0/lib", "libircmt": "icc-5.0.115"},
 }[config.version]
 # OLDNAMES maps the CRT's old names (fileno, chdir, ...) onto the underscored ones. The original
 # link searched it after LIBCMT: libcmt's functions the game called only by those names come in
@@ -265,9 +265,7 @@ if config.version == "BW1W100":
         "__imp__TlsFree@4",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_import}=__imp__ExitProcess@4")
-    # Same for C++ library code: ios.obj's ios_base::register_callback and
-    # _Findarr were dropped by /OPT:REF, but still name std::_Nomemory, whose
-    # nomemory.obj 1.00 never linked at all. Likewise GJProperty's
+    # Same for functions /OPT:REF dropped the only users of: GJProperty's
     # Persistent::SetUniqueName and PersistenceStreamer writers: 1.00 has no
     # PSysFileData::SaveToFile, so they were dropped too, and with them the only
     # users of PersistentOwner::IsNameUsed and typeid's ___RTtypeid. Nothing
@@ -280,7 +278,6 @@ if config.version == "BW1W100":
     # BrushSizeCommandProcess has no callers in 1.00 either, and it is the only
     # user of RandomBuildingPlacement's brush settings.
     for _dead_function in [
-        "?_Nomemory@std@@YAXXZ",
         "?IsNameUsed@PersistentOwner@@QAEHPBD@Z",
         "___RTtypeid",
         "?HousewifeAskForMeal@Villager@@QAEHXZ",
@@ -317,11 +314,13 @@ if config.version == "BW1W100":
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
     # libcpmt's locale.obj: _Locimp::_Makeloc and codecvt<char>'s constructor have no callers in
-    # 1.00, so /OPT:REF dropped them with what only they call, wlocale.obj's _Makewloc,
-    # xlocale.obj's _Makexloc and _Getcvt.
+    # 1.00, so /OPT:REF dropped them with what only they call: xlocale.obj's _Makexloc and
+    # _Getcvt, and of wlocale.obj all but two basic_string<wchar_t> members and its facet ids,
+    # so what that object calls in xstrcoll.obj and xwctomb.obj went with them.
     for _dead_function in [
-        "?_Makewloc@_Locimp@locale@std@@CAXABV_Locinfo@3@HPAV123@PBV23@@Z",
-        "?_Makexloc@_Locimp@locale@std@@CAXABV_Locinfo@3@HPAV123@PBV23@@Z",
+        "__Getcoll",
+        "__Wcrtomb",
+        "_wctob",
         "__Getcvt",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
@@ -1021,12 +1020,51 @@ config.warn_missing_config = True
 # (tools/label-objects.py), which symbols.txt gives after their address.
 config.label_objects = True
 config.warn_missing_source = False
+# The libraries runblack links with, in the order the original link searched them: the static
+# libraries, and the import libraries whose thunks the image places between them.
+runblack_libraries = [
+    "LH3DP3",
+    "LHDLL",
+    *("WSOCK32.dll", "KERNEL32.dll", "USER32.dll", "GDI32.dll", "comdlg32.dll", "ADVAPI32.dll"),
+    *("SHELL32.dll", "ole32.dll", "IFC22", "LHLogR.dll"),
+    "libcpmt",
+    "LHFileLib",
+    "COMCTL32.dll",
+    # 1.00 searches dinput after DSETUP's import library.
+    *(["dinput"] if config.version != "BW1W100" else []),
+    *("LHaudiodllR.dll", "LHMultiplayerR.dll"),
+    "libcmt",
+    "OLDNAMES",
+    "LHLib",
+    "slim",
+    "LH3DLib",
+    "LHDialogLib.dll",
+    # Creature Isle searches LIBCIMT ahead of GameSpy's library, has LHRedirectFileAccess and
+    # does not import from binkw32.dll.
+    *(["libcimt"] if config.version == "BW1WCI" else []),
+    "GameSpy",
+    "dxguid",
+    *("DDRAW.dll", "WINMM.dll", "wearasr.dll"),
+    "LHJpeg",
+    *(["LHRedirectFileAccess"] if config.version == "BW1WCI" else []),
+    "DSETUP.dll",
+    *(["dinput"] if config.version == "BW1W100" else []),
+    *(["libcimt"] if config.version != "BW1WCI" else []),
+    "libircmt",
+    # 1.30 also imports from P5DLL.dll, whose thunks sit just ahead of IMM32's.
+    *(["P5DLL.dll"] if config.version == "BW1W130" else []),
+    "IMM32.dll",
+    "amaths",
+    *(["binkw32.dll"] if config.version != "BW1WCI" else []),
+]
+
 config.libs = [
     {
         "lib": "runblack",
         "compiler_version": config.linker_version,
         "cflags": cflags_runblack,
         "progress_category": "game",
+        "libraries": runblack_libraries,
         "objects": [
             GameCodeObject(Matching, "Black/Abode.cpp"),
             GameCodeObject(Matching, "Black/alexmfc.cpp"),
@@ -1546,37 +1584,55 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/WorldRoomCamera.cpp"),
             GameCodeObject(Matching, "Black/WorldRoomInfo.cpp"),
             GameCodeObject(Matching, "Black/ZipData.cpp", pch=False),
-
+        ],
+    },
+    {
+        "lib": "LH3DP3",
+        "static_library": True,
+        "title": "LH3DP3",
+        "compiler_version": config.linker_version,
+        "cflags": cflags_runblack,
+        "progress_category": "game",
+        "objects": [
             # Contains SSE instructions, could be result of compiling with intel compiler
             # P3 suggests pentium III. Instructions are for P3 and P4.
             # Contains the segment .data1 exclusively. That name is also likely to be generated by the intel compiler.
             # The biggest clue is the .drectve comment in the PE header which says:
             # "Intel(R) C++ Compiler for 32-bit applications, Version 5.0 Build 001120  : C:\\Dev\\libs\\LIONHEAD\\LH3DLIB\\DEVELOPMENT\\LH3DP3.cpp : -Qvc6 -Qlocation,link,C:\\Program Files\\Microsoft Visual Studio\\VC98\\bin -nologo -G6 -MT -W3 -GX -Zi -O2 -Ob1 -D NDEBUG -D _LH_LIB_RELEASE -D WIN32 -D _WINDOWS -D _LH_3D_LIB_ -D _GOLD -D _GOLD_ -D _USE_INTEL_COMPILER -FAcs -FaGold/ -FoGold/ -FdGold/ -FD -QxiW -G7 -c"
             IntelObject(NonMatching, "Lionhead/LH3DLib/development/LH3DP3.cpp", progress_category="sdk"),
-
+        ],
+    },
+    {
+        "lib": "LHDLL",
+        "static_library": True,
+        "title": "LHDLL",
+        "compiler_version": config.linker_version,
+        "cflags": cflags_runblack,
+        "progress_category": "game",
+        "objects": [
             Object(NonMatching, "Lionhead/LHDLL/ver1.0/LHDLL.cpp", progress_category="sdk", cflags=cflags_lhdll),
-
-            Object(Matching, "Lionhead/LHFile/ver3.0/LHFile.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
-            Object(Matching, "Lionhead/LHFile/ver3.0/LHOSFile.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
-
-            Object(Matching, "zlib/compress.c", progress_category="sdk"),
-            Object(Matching, "zlib/uncompr.c", progress_category="sdk"),
-
-            Object(NonMatching, "Lionhead/LHFile/ver3.0/LHParseFile.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
-            Object(Matching, "Lionhead/LHFile/ver3.0/Version.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
-
-            Object(Matching, "zlib/deflate.c", progress_category="sdk"),
-            Object(Matching, "zlib/inflate.c", progress_category="sdk"),
-            # TODO: 1.1 seems to bump .bss address space
-            Object(Matching, "zlib/zutil.c", progress_category="sdk"),
-            Object(Matching, "zlib/adler32.c", progress_category="sdk"),
-            Object(Matching, "zlib/trees.c", progress_category="sdk"),
-            Object(Matching, "zlib/infblock.c", progress_category="sdk"),
-            Object(Matching, "zlib/infcodes.c", progress_category="sdk"),
-            Object(Matching, "zlib/inftrees.c", progress_category="sdk"),
-            Object(Matching, "zlib/infutil.c", progress_category="sdk"),
-            Object(Matching, "zlib/inffast.c", progress_category="sdk"),
-
+        ],
+    },
+    {
+        "lib": "IFC22",
+        "static_library": True,
+        "title": "IFC22",
+        "imports": ["IFC22.dll"],
+        "compiler_version": config.linker_version,
+        "cflags": cflags_runblack,
+        "progress_category": "sdk",
+        "objects": [
+            LibObject(NonMatching, "IFC22", "\\Dev\\FEELIt\\FEELitAPI\\FEELitPrivate\\ObjectFiles\\FeelitGuid\\Release\\FeelitGuid.obj"),
+        ],
+    },
+    {
+        "lib": "libcpmt",
+        "static_library": True,
+        "title": "LIBCPMT",
+        "compiler_version": config.linker_version,
+        "cflags": cflags_runblack,
+        "progress_category": "game",
+        "objects": [
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\delop.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\xlock.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\string.obj", progress_category="sdk"),
@@ -1596,7 +1652,58 @@ config.libs = [
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\wiostrea.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\wlocale.obj", progress_category="sdk"),
             LibObject(Matching, "libcpmt", "build\\intel\\mt_obj\\xlocale.obj", progress_category="sdk"),
-
+        ],
+    },
+    {
+        "lib": "LHFileLib",
+        "static_library": True,
+        "title": "LHFileLib",
+        "compiler_version": config.linker_version,
+        "cflags": cflags_runblack,
+        "progress_category": "game",
+        "objects": [
+            Object(Matching, "Lionhead/LHFile/ver3.0/LHFile.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
+            Object(Matching, "Lionhead/LHFile/ver3.0/LHOSFile.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
+            Object(Matching, "zlib/compress.c", progress_category="sdk"),
+            Object(Matching, "zlib/uncompr.c", progress_category="sdk"),
+            Object(NonMatching, "Lionhead/LHFile/ver3.0/LHParseFile.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
+            Object(Matching, "Lionhead/LHFile/ver3.0/Version.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
+            Object(Matching, "zlib/deflate.c", progress_category="sdk"),
+            Object(Matching, "zlib/inflate.c", progress_category="sdk"),
+            # TODO: 1.1 seems to bump .bss address space
+            Object(Matching, "zlib/zutil.c", progress_category="sdk"),
+            Object(Matching, "zlib/adler32.c", progress_category="sdk"),
+            Object(Matching, "zlib/trees.c", progress_category="sdk"),
+            Object(Matching, "zlib/infblock.c", progress_category="sdk"),
+            Object(Matching, "zlib/infcodes.c", progress_category="sdk"),
+            Object(Matching, "zlib/inftrees.c", progress_category="sdk"),
+            Object(Matching, "zlib/infutil.c", progress_category="sdk"),
+            Object(Matching, "zlib/inffast.c", progress_category="sdk"),
+            Object(NonMatching, "Lionhead/LHFile/ver3.0/BitmapInfo.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
+        ],
+    },
+    {
+        "lib": "dinput",
+        "static_library": True,
+        "title": "dinput",
+        "imports": ["DINPUT.dll"],
+        "compiler_version": config.linker_version,
+        "cflags": cflags_runblack,
+        "progress_category": "game",
+        "objects": [
+            # 1.00 took an earlier SDK's dinput.lib, whose object differs.
+            LibObject(NonMatching, "dinput", "obj\\i386\\dilib1.obj", progress_category="sdk"),
+            LibObject(Matching, "dinput", "obj\\i386\\dilib3.obj", progress_category="sdk"),
+        ],
+    },
+    {
+        "lib": "libcmt",
+        "static_library": True,
+        "title": "LIBCMT",
+        "compiler_version": config.linker_version,
+        "cflags": cflags_runblack,
+        "progress_category": "game",
+        "objects": [
             LibObject(Matching, "libcmt", "..\\build\\intel\\mt_obj\\fpinit.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\typinfo.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\onexit.obj", progress_category="sdk"),
@@ -1714,7 +1821,6 @@ config.libs = [
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\ctype.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\nlsdata1.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\strftime.obj", progress_category="sdk"),
-
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\cmiscdat.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\a_cmp.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\fp8.obj", progress_category="sdk"),
@@ -1831,7 +1937,39 @@ config.libs = [
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\w_loc.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\a_loc.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\setmode.obj", progress_category="sdk"),
-
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcsdup.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcsicmp.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\flength.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\fileno.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcsnicmp.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\chdir.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\strlwr.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\getpid.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\ehvecdtr.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\strspn.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcschr.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcsrchr.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcspbrk.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcsspn.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\ehvecctr.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\clock.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\longjmp.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\setjmp3.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\mbtoupr.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\sehsupp.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\typname.obj", progress_category="sdk"),
+            # Creature Isle's is not the one of the libcmt.lib the rest of its CRT comes from.
+            LibObject(NonMatching, "libcmt", "build\\intel\\mt_obj\\undname.obj", progress_category="sdk"),
+        ],
+    },
+    {
+        "lib": "LHLib",
+        "static_library": True,
+        "title": "LHLib",
+        "compiler_version": config.linker_version,
+        "cflags": cflags_runblack,
+        "progress_category": "game",
+        "objects": [
             # TODO(#298): It's likely that LH3DLib was compiled with `/Gr` that sets __thiscall as __fastcall (e.g. first argument is in edx)
             Object(Matching, "Lionhead/LHLib/ver5.0/LHSystem.cpp", progress_category="sdk"),
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHWin.cpp", progress_category="sdk", extra_cflags=["/GX"]),
@@ -1854,8 +1992,28 @@ config.libs = [
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHSelfMod.cpp", progress_category="sdk"),
             Object(Matching, "Lionhead/LHLib/ver5.0/LHConvert.cpp", progress_category="sdk"),
             Object(Matching, "Lionhead/LHLib/ver5.0/LHSprite.cpp", progress_category="sdk"),
+        ],
+    },
+    {
+        "lib": "slim",
+        "static_library": True,
+        "title": "slim",
+        "compiler_version": config.linker_version,
+        "cflags": cflags_runblack,
+        "progress_category": "game",
+        "objects": [
             Object(Matching, "Lionhead/LHLib/ver5.0/TbIME.cpp", progress_category="sdk", extra_cflags=["/GX"]),
             Object(Matching, "Lionhead/LHLib/ver5.0/TbIMEImpl.cpp", progress_category="sdk", extra_cflags=["/GX", "/GR-"]),
+        ],
+    },
+    {
+        "lib": "LH3DLib",
+        "static_library": True,
+        "title": "LH3DLib",
+        "compiler_version": config.linker_version,
+        "cflags": cflags_runblack,
+        "progress_category": "game",
+        "objects": [
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DFragMesh.cpp", extra_cflags=["/GX"]),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DSmoke.cpp", extra_cflags=["/GX"]),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LHMatrix.cpp"),
@@ -1918,7 +2076,16 @@ config.libs = [
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DCitadel.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DEye.cpp", pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DVB.cpp", pch=True),
-
+        ],
+    },
+    {
+        "lib": "GameSpy",
+        "static_library": True,
+        "title": "GameSpy SDK",
+        "compiler_version": config.linker_version,
+        "cflags": cflags_runblack,
+        "progress_category": "game",
+        "objects": [
             GameSpyObject(Matching, "GameSpy/Peer/peerMain.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/CEngine/gserver.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/Chat/chatMain.c", progress_category="sdk"),
@@ -1942,9 +2109,29 @@ config.libs = [
             GameSpyObject(Matching, "GameSpy/Chat/chatHandlers.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/CEngine/gserverlist.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/pinger/pingerMain.c", progress_category="sdk"),
-
+        ],
+    },
+    {
+        "lib": "dxguid",
+        "static_library": True,
+        "title": "dxguid",
+        "compiler_version": config.linker_version,
+        "cflags": cflags_runblack,
+        "progress_category": "game",
+        "objects": [
+            # 1.30 took a later SDK's dxguid.lib, and 1.00's link kept only the GUIDs it used.
+            LibObject(NonMatching, "dxguid", "obj\\i386\\dxguid.obj", progress_category="sdk"),
+        ],
+    },
+    {
+        "lib": "LHJpeg",
+        "static_library": True,
+        "title": "LHJpeg (libjpeg)",
+        "compiler_version": config.linker_version,
+        "cflags": cflags_runblack,
+        "progress_category": "game",
+        "objects": [
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHJpeg.cpp", progress_category="sdk", extra_cflags=["/GR-"]),
-
             Object(Matching, "jpeg/jcapimin.c", progress_category="sdk"),
             Object(Matching, "jpeg/jerror.c", progress_category="sdk"),
             Object(Matching, "jpeg/jdatadst.c", progress_category="sdk"),
@@ -1990,9 +2177,27 @@ config.libs = [
             Object(Matching, "jpeg/jidctfst.c", progress_category="sdk"),
             Object(Matching, "jpeg/jidctflt.c", progress_category="sdk"),
             Object(Matching, "jpeg/jidctred.c", progress_category="sdk"),
-
+        ],
+    },
+    {
+        "lib": "LHRedirectFileAccess",
+        "static_library": True,
+        "title": "LHRedirectFileAccess",
+        "compiler_version": config.linker_version,
+        "cflags": cflags_runblack,
+        "progress_category": "game",
+        "objects": [
             Object(NonMatching, "Lionhead/LHRedirectFileAccess/LHRedirectFileAccess.cpp", progress_category="sdk"),
-
+        ],
+    },
+    {
+        "lib": "libcimt",
+        "static_library": True,
+        "title": "LIBCIMT",
+        "compiler_version": config.linker_version,
+        "cflags": cflags_runblack,
+        "progress_category": "game",
+        "objects": [
             LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\_ios.obj", progress_category="sdk"),
             LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\fstream.obj", progress_category="sdk"),
             LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\istrget.obj", progress_category="sdk"),
@@ -2009,33 +2214,28 @@ config.libs = [
             LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\ostruint.obj", progress_category="sdk"),
             LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\ofstream.obj", progress_category="sdk"),
             LibObject(Matching, "libcimt", "build\\intel\\mt_obj\\ostrint.obj", progress_category="sdk"),
-
+        ],
+    },
+    {
+        "lib": "libircmt",
+        "static_library": True,
+        "title": "LIBIRCMT",
+        "compiler_version": config.linker_version,
+        "cflags": cflags_runblack,
+        "progress_category": "game",
+        "objects": [
             LibObject(Matching, "libircmt", "cpu_disp_mt.obj", progress_category="sdk"),
-
+        ],
+    },
+    {
+        "lib": "amaths",
+        "static_library": True,
+        "title": "AMaths",
+        "compiler_version": config.linker_version,
+        "cflags": cflags_runblack,
+        "progress_category": "game",
+        "objects": [
             LibObject(Matching, "amaths", ".\\Release\\AMaths.obj", progress_category="sdk"),
-
-            Object(NonMatching, "Lionhead/LHFile/ver3.0/BitmapInfo.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
-
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcsdup.obj", progress_category="sdk"),
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcsicmp.obj", progress_category="sdk"),
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\flength.obj", progress_category="sdk"),
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\fileno.obj", progress_category="sdk"),
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcsnicmp.obj", progress_category="sdk"),
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\chdir.obj", progress_category="sdk"),
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\strlwr.obj", progress_category="sdk"),
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\getpid.obj", progress_category="sdk"),
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\ehvecdtr.obj", progress_category="sdk"),
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\strspn.obj", progress_category="sdk"),
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcschr.obj", progress_category="sdk"),
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcsrchr.obj", progress_category="sdk"),
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcspbrk.obj", progress_category="sdk"),
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\wcsspn.obj", progress_category="sdk"),
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\ehvecctr.obj", progress_category="sdk"),
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\clock.obj", progress_category="sdk"),
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\longjmp.obj", progress_category="sdk"),
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\setjmp3.obj", progress_category="sdk"),
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\mbtoupr.obj", progress_category="sdk"),
-            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\sehsupp.obj", progress_category="sdk"),
         ],
     },
     {
@@ -2891,180 +3091,13 @@ def link_order_callback(module_id: int, objects: List[str]) -> List[str]:
 # config.link_order_callback = link_order_callback
 
 
-RUNBLACK_STATIC_LIBRARIES = [
-    ("LH3DP3", "LH3DP3", ["Lionhead/LH3DLib/development/LH3DP3.cpp"]),
-    ("LHDLL", "LHDLL", ["Lionhead/LHDLL/"]),
-    ("libcpmt", "LIBCPMT", ["lib/libcpmt/"]),
-    ("LHFileLib", "LHFileLib", ["Lionhead/LHFile/", "zlib/"]),
-    ("libcmt", "LIBCMT", ["lib/libcmt/"]),
-    ("LHLib", "LHLib", ["Lionhead/LHLib/"]),
-    ("slim", "slim", ["Lionhead/LHLib/ver5.0/TbIME"]),
-    ("LH3DLib", "LH3DLib", ["Lionhead/LH3DLib/"]),
-    ("GameSpy", "GameSpy SDK", ["GameSpy/"]),
-    ("LHJpeg", "LHJpeg (libjpeg)", ["Lionhead/LHLib/ver5.0/LHJpeg.cpp", "jpeg/"]),
-    ("LHRedirectFileAccess", "LHRedirectFileAccess", ["Lionhead/LHRedirectFileAccess/"]),
-]
-
-
-def runblack_static_library(obj):
-    matches = [
-        (len(prefix), id)
-        for id, _, prefixes in RUNBLACK_STATIC_LIBRARIES
-        for prefix in prefixes
-        if obj.name.startswith(prefix)
-    ]
-    return max(matches)[1] if matches else None
-
-
-# Reports each runblack.exe unit from a static library under that library as well.
-def add_static_library_categories(libs):
-    for lib in libs:
-        if lib["lib"] != "runblack":
-            continue
-        for obj in lib["objects"]:
-            library = runblack_static_library(obj)
-            if library is None:
-                continue
-            category = obj.options["progress_category"] or lib.get("progress_category")
-            categories = category if isinstance(category, list) else [category] if category else []
-            obj.options["progress_category"] = [*categories, library]
-
-
-add_static_library_categories(config.libs)
-
-# The order runblack's link searched its libraries in: the static libraries, and the import
-# libraries whose thunks the image places between them. `ninja archive_link` links from them.
-ARCHIVE_LINK_ORDER = {
-    "BW1W120": [
-        "LH3DP3",
-        "LHDLL",
-        *("WSOCK32.dll", "KERNEL32.dll", "USER32.dll", "GDI32.dll", "comdlg32.dll", "ADVAPI32.dll"),
-        *("SHELL32.dll", "ole32.dll", "IFC22.dll", "LHLogR.dll"),
-        "libcpmt",
-        "LHFileLib",
-        *("COMCTL32.dll", "DINPUT.dll", "LHaudiodllR.dll", "LHMultiplayerR.dll"),
-        "libcmt",
-        "OLDNAMES",
-        "LHLib",
-        "slim",
-        "LH3DLib",
-        "LHDialogLib.dll",
-        "GameSpy",
-        *("DDRAW.dll", "WINMM.dll", "wearasr.dll"),
-        "LHJpeg",
-        "DSETUP.dll",
-        "libcimt",
-        "libircmt",
-        "IMM32.dll",
-        "amaths",
-        "binkw32.dll",
-    ],
-}
-if config.version in ARCHIVE_LINK_ORDER:
-    config.archive_link = {"runblack": ARCHIVE_LINK_ORDER[config.version]}
-    config.archive_link_sha_path = Path("config") / config.version / "archive.sha1"
-# What `ninja archive_link` needs told about the objects dtk writes for bytes no unit claims
-# yet. Each goes away as its bytes get an owner in splits.txt.
-if config.version == "BW1W120":
-    # Bytes between two members of a library, archived with that library so a reference to
-    # the member before them brings them along.
-    config.archive_link_members = {
-        "runblack": {
-            "libcmt": [
-                "auto_02_009C7E74_CRT_XTZ",
-                "auto_00_008A645B_text",
-                "auto_01_009A62D4_rdata",
-            ],
-            "LHDLL": [
-                "auto_01_0099F01C_rdata",
-            ],
-            "libcpmt": [
-                "auto_00_008A78E8_text_x",
-            ],
-            "LHFileLib": [
-                "auto_02_00C2BA7A_data",
-                "auto_02_00E83FE4_bss",
-                "auto_01_0099F874_rdata",
-                "auto_02_00E84188_bss",
-                "auto_00_008A8945_text_x",
-            ],
-            "LHLib": [
-                "auto_01_009A161C_rdata",
-            ],
-            "slim": [
-                "auto_01_009A19E8_rdata",
-            ],
-            "LH3DLib": [
-                "auto_02_00ED92E8_bss",
-                "auto_01_009A3AD4_rdata",
-                "auto_00_008A8185_text_x",
-                "auto_02_00EF655C_bss",
-                "auto_02_00EF74EC_bss",
-                "auto_02_00C391A9_data",
-                "auto_00_008A81E5_text_x",
-                "auto_02_00EF7544_bss",
-                "auto_02_00F0518C_bss",
-                "auto_02_00F05624_bss",
-                "auto_02_00FA250C_bss",
-            ],
-            "GameSpy": [
-                "auto_01_009A3F6C_rdata",
-            ],
-            "libcimt": [
-                "auto_00_008A892C_text_x",
-                "auto_01_009BBCBC_rdata_r",
-            ],
-            "DINPUT.dll": [
-                "fn_008A5A90",
-            ],
-            "libircmt": [
-                "auto_01_009A6280_rdata",
-            ],
-        }
-    }
-    config.archive_link_omit = {
-        "runblack": [
-            # Alignment padding ahead of a member the libraries held: the member's own
-            # alignment makes the linker put it there.
-            "auto_02_00C2D428_data",
-            "auto_02_00E841B2_bss",
-            "auto_02_00C2D438_data",
-            "auto_02_00C2D4FC_data",
-            "auto_02_00E84234_bss",
-            "auto_02_00C2DD2A_data",
-            "auto_02_00E842D4_bss",
-            "auto_02_00E84394_bss",
-            "auto_00_007D2BE2_text",
-            "auto_02_00C30054_data",
-            "auto_01_009A0B37_rdata",
-            "fn_007D8991",
-            "auto_01_009A1584_rdata",
-            "auto_00_007DA70E_text",
-            "auto_01_009A15FC_rdata",
-            "auto_01_009A160C_rdata",
-            "auto_01_009BB9B4_rdata_r",
-            "auto_02_00FAC7F4_bss",
-            "auto_02_00FAC834_bss",
-            # The end of .bss, where the linker lays out the COMMON symbols the objects declare.
-            "auto_02_00FAC888_bss",
-            "auto_02_00FAC924_bss",
-            "auto_02_00FAC925_bss",
-            "auto_02_00FAC92C_bss",
-            "auto_02_00FAC92D_bss",
-            "auto_02_00FAC92E_bss",
-            "auto_02_00FAC92F_bss",
-            "auto_02_00FAC934_bss",
-            "auto_02_00FAC935_bss",
-        ]
-    }
-config.archive_library = runblack_static_library
 
 # Optional extra categories for progress tracking
 # Adjust as desired for your project
 config.progress_categories = [
     ProgressCategory("game", "Game Code"),
     ProgressCategory("sdk", "Engine Code"),
-    *(ProgressCategory(id, name) for id, name, _ in RUNBLACK_STATIC_LIBRARIES),
+    *(ProgressCategory(lib["lib"], lib["title"]) for lib in config.libs if lib.get("static_library")),
 ]
 config.progress_base_name = "runblack"
 config.progress_modules_name = "DLLs"

@@ -595,6 +595,17 @@ add_relocations:
   - source: 0x004675B2
     type: x86_abs32
     target: '?GoToLastSpecifiedPos@Creature@@QAEXPAVCreatureBelief@@J@Z'
+# Creature3D: references from code no function symbol covers.
+  - source: 0x004746F1
+    type: x86_abs32
+    target: '__imp_??0LH_SamplePlayOptions@@QAE@XZ'
+  - source: 0x00474852
+    type: x86_abs32
+    target: '__imp_??1LH_SamplePlayOptions@@QAE@XZ'
+  - source: 0x0047576D
+    type: x86_abs32
+    target: '?CreatureList@Creature@@2V?$LHLinkedList@PAVCreature@@@@A'
+
 # AttributeCreatureWhatHeIsCarrying::ValueName indexes GDebug::ObjectTypeNames by an immediate.
   - source: 0x004B73B8
     type: x86_abs32
@@ -694,6 +705,26 @@ add_relocations:
   - source: 0x004EE033
     type: x86_rel32
     target: '?MoveFromObjectToObject@FireEffect@@SAXPAVObject@@0@Z'
+# fallingspell: references from code no function symbol covers.
+  - source: 0x004FCD00
+    type: x86_abs32
+    target: '?v_idx@LH3DAtmos@@2PAPAJA'
+  - source: 0x004FCD06
+    type: x86_abs32
+    target: '?v_pnt@LH3DAtmos@@2PAPAULHPoint@@A'
+  - source: 0x004FCD0C
+    type: x86_abs32
+    target: '?v_col@LH3DAtmos@@2PAPAULH3DColor@@A'
+  - source: 0x004FCD14
+    type: x86_abs32
+    target: '?v_uv@LH3DAtmos@@2PAPAMA'
+  - source: 0x004FCEDF
+    type: x86_abs32
+    target: '?mat1@LH3DAtmos@@2PAULH3DMaterial@@A'
+  - source: 0x004FD51E
+    type: x86_abs32
+    target: '?g_info_transform@LH3DTech@@2UInfoTransform@@A'
+
 # GFeatureInfo::Infos' destructor loop and Feature::GetInfoFromText end at the end of the array, the end of the unit's
 # .bss, not at the next unit's data. GFlowersInfo::Infos' destructor loop starts from its end, not at the guard of
 # GFeatureInfo::Infos.
@@ -714,6 +745,17 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@GSingleMapFixedInfo@@2PAV1@A'
     addend: 0x410
+# frontend: references from code no function symbol covers.
+  - source: 0x0050FD71
+    type: x86_abs32
+    target: '?Instance@ChannelBox@@2PAV1@A'
+  - source: 0x0050FE51
+    type: x86_abs32
+    target: '?Instance@StatsBox@@2PAV1@A'
+  - source: 0x0050FE81
+    type: x86_abs32
+    target: '?Instance@EndGameBox@@2PAV1@A'
+
 # Game code calls wcsicmp by its old name (OLDNAMES maps it onto _wcsicmp): libcmt's wcsicmp comes in its second pass,
 # after AMaths.
   - source: 0x00512656
@@ -814,6 +856,16 @@ add_relocations:
     target: '_MonthEndDay'
     addend: -0x2
 
+# GatheringInterface: references from code no function symbol covers.
+  - source: 0x0053F06D
+    type: x86_abs32
+    target: '?mat0@LH3DAtmos@@2PAULH3DMaterial@@A'
+
+# HelpDudeControl: references from code no function symbol covers.
+  - source: 0x00585A66
+    type: x86_abs32
+    target: '?g_delta_time@LH3DTech@@2HA'
+
 # CalculateHandState indexes the array of member function pointers by action state.
   - source: 0x005983AA
     type: x86_abs32
@@ -823,6 +875,57 @@ add_relocations:
   - source: 0x00598624
     type: x86_rel32
     target: '?InGameEditor@GInterface@@QBEHXZ'
+
+# InterfaceImmersion compares against Immersion's GUIDs.
+  - source: 0x00598ACB
+    type: x86_abs32
+    target: '_GUID_Feelit_Square'
+  - source: 0x00598A88
+    type: x86_abs32
+    target: '_GUID_Feelit_Sine'
+  - source: 0x005989FA
+    type: x86_abs32
+    target: '_GUID_Feelit_SawtoothUp'
+  - source: 0x00598A41
+    type: x86_abs32
+    target: '_GUID_Feelit_SawtoothDown'
+# IpSpecialDialog: references from code no function symbol covers.
+  - source: 0x0059D533
+    type: x86_abs32
+    target: '?MouseCaptured@SetupThing@@2HA'
+  - source: 0x0059D540
+    type: x86_abs32
+    target: '?RightClicked@SetupThing@@2HA'
+  - source: 0x0059D680
+    type: x86_abs32
+    target: '__imp__gethostname@8'
+  - source: 0x0059D696
+    type: x86_abs32
+    target: '__imp_?Login@LHNetUser@@QAE?AW4LH_RETURN@@PAD0@Z'
+  - source: 0x0059D6EA
+    type: x86_abs32
+    target: '__imp_??_7LHTransportInfo@@6B@'
+  - source: 0x0059D6F9
+    type: x86_abs32
+    target: '__imp_??_7LHPacketisableObject@@6B@'
+  - source: 0x0059D70F
+    type: x86_abs32
+    target: '__imp_?ClearAllData@LHTransportInfo@@QAEXXZ'
+  - source: 0x0059D736
+    type: x86_abs32
+    target: '__imp_??_7LHLocalLobbyInfo@@6B@'
+  - source: 0x0059D747
+    type: x86_abs32
+    target: '__imp_?ClearAllData@LHLocalLobbyInfo@@QAEXXZ'
+  - source: 0x0059D862
+    type: x86_abs32
+    target: '__imp_?Initialise@LHLocalLobbyInfo@@QAEXPADPAVLHTransportInfo@@1PAV?$LHLinkedList@PAVLHPlayer@@@@W4CATEGORY@LH_USER_ID@@H@Z'
+  - source: 0x0059D89E
+    type: x86_abs32
+    target: '__imp_?ModuleChecksum@LHVersion@@0KA'
+  - source: 0x0059D8F3
+    type: x86_abs32
+    target: '?Connected@LayerCommunication@@2_NA'
 
 # Landscape.cpp: GLandscape::Open clears LH3DIsland::g_index_block up to its end, and GLandscape::Draw's two loops
 # over GWater::g_circle stop at its end (the first one tests the Flags member of each entry).
@@ -838,6 +941,11 @@ add_relocations:
     type: x86_abs32
     target: '?g_circle@GWater@@2PAUCircle@1@A'
     addend: 0xE000
+# LHNetBase: references from code no function symbol covers.
+  - source: 0x005A95EE
+    type: x86_abs32
+    target: '?WantKey@SetupBox@@2_NA'
+
 # LHNetBase::UDPSend: the catch funclet's continuation address and the catch handler entry in its .xdata$x handler
 # table point inside the function (dtk leaves both unrelocated).
   - source: 0x005AA477
@@ -879,11 +987,58 @@ add_relocations:
     type: x86_abs32
     target: '?g_circle@GWater@@2PAUCircle@1@A'
     addend: 0xE00C
+# PlayerComputerReact: references from code no function symbol covers.
+  - source: 0x0060F903
+    type: x86_abs32
+    target: '?g_game@GGame@@2PAV1@A'
+  - source: 0x0060F98A
+    type: x86_abs32
+    target: '?CreatureList@Creature@@2V?$LHLinkedList@PAVCreature@@@@A'
+
+# PlayerComputerSpell: references from code no function symbol covers.
+  - source: 0x00610427
+    type: x86_abs32
+    target: '?g_game@GGame@@2PAV1@A'
+
+# PlayerMessage: references from code no function symbol covers.
+  - source: 0x006112EB
+    type: x86_abs32
+    target: '?g_game@GGame@@2PAV1@A'
+
 # MOV ESI is the end of GPotInfo::InfoList for its destructor loop, not PowerSpin's data.
   - source: 0x00616987
     type: x86_abs32
     target: '?InfoList@GPotInfo@@2PAV1@A'
     addend: 0x180c
+# PSysGesture: references from code no function symbol covers.
+  - source: 0x00632DD6
+    type: x86_abs32
+    target: '?g_b_do_update_material@LH3DRender@@2HA'
+  - source: 0x00632DE6
+    type: x86_abs32
+    target: '?g_current_active_material@LH3DRender@@2PAULH3DMaterial@@A'
+  - source: 0x00632DF0
+    type: x86_abs32
+    target: '?g_list_render_func@LH3DMaterial@@2PAURenderFuncEntry@1@A'
+  - source: 0x00632DFA
+    type: x86_abs32
+    target: '?g_b_need_tilling@LH3DRender@@2HA'
+  - source: 0x00632E42
+    type: x86_abs32
+    target: '?D3DDevice@LH3DRender@@2PAUIDirect3DDevice7@@A'
+  - source: 0x00633B85
+    type: x86_abs32
+    target: '?g_sun_light@LH3DTech@@2ULHPoint@@A'
+  - source: 0x00633BEA
+    type: x86_abs32
+    target: '?g_offset_x@LH3DIcon@@2MA'
+  - source: 0x00633BFF
+    type: x86_abs32
+    target: '?g_b_activated@LH3DIcon@@2HA'
+  - source: 0x00633C0D
+    type: x86_abs32
+    target: '?g_offset_y@LH3DIcon@@2MA'
+
 # PSysProperties shared callback aliases and istream exception boundaries.
   - source: 0x006511C0
     type: x86_abs32
@@ -2345,6 +2500,20 @@ add_relocations:
   - source: 0x006AD473
     type: x86_rel32
     target: '_strlwr'
+# SpreadEffect: references from code no function symbol covers.
+  - source: 0x006C84F5
+    type: x86_abs32
+    target: '?g_b_do_update_material@LH3DRender@@2HA'
+  - source: 0x006C8507
+    type: x86_abs32
+    target: '?g_current_active_material@LH3DRender@@2PAULH3DMaterial@@A'
+  - source: 0x006C8511
+    type: x86_abs32
+    target: '?g_list_render_func@LH3DMaterial@@2PAURenderFuncEntry@1@A'
+  - source: 0x006C851E
+    type: x86_abs32
+    target: '?g_b_need_tilling@LH3DRender@@2HA'
+
 # CMP is the end of GMagicInfo::Infos for Town::SaveObject's loop over the town's magic types.
   - source: 0x006CEF58
     type: x86_abs32
@@ -2668,6 +2837,15 @@ add_relocations:
   - source: 0x00735A05
     type: x86_abs32
     target: '__half'
+# trnsctrl.obj's _UnwindNestedFrames and _CallSETranslator store the address of a label of their own.
+  - source: 0x00735F74
+    type: x86_abs32
+    target: '?_UnwindNestedFrames@@YGXPAUEHRegistrationNode@@PAUEHExceptionRecord@@@Z'
+    addend: 0x28
+  - source: 0x0073609D
+    type: x86_abs32
+    target: '?_CallSETranslator@@YAHPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAX2PBU_s_FuncInfo@@H1@Z'
+    addend: 0x88
 # woutput.obj: references the object relocates but dtk leaves unrelocated.
   - source: 0x0073A726
     type: x86_rel32
@@ -2777,6 +2955,16 @@ add_relocations:
     type: x86_abs32
     target: '___pioinfo'
     addend: 0x4
+# LHWin: references from code no function symbol covers.
+  - source: 0x007474FC
+    type: x86_abs32
+    target: '__imp__RegisterWindowMessageA@4'
+
+# LHScreen: references from code no function symbol covers.
+  - source: 0x00748AA6
+    type: x86_abs32
+    target: '?Process@LayerCommunication@@UAEXXZ'
+
 # LH3DIsland: loop bounds one past the end of an array (dtk reads them as the next symbol).
   - source: 0x0075DB60
     type: x86_abs32
@@ -2921,6 +3109,10 @@ add_relocations:
   - source: 0x0078BF45
     type: x86_abs32
     target: '?bits@FontCache@@2PAEA'
+# Route: references from code no function symbol covers.
+  - source: 0x007917D3
+    type: x86_abs32
+    target: '?g_count@LH3DMaterial@@2HA'
 # LH3DOrientSprite::Draw indexes utex and vtex from one element before each array, inside utex's data.
   - source: 0x00791B1F
     type: x86_abs32
@@ -4769,12 +4961,148 @@ add_relocations:
   - source: 0x00B5271A
     type: x86_abs32
     target: 'label63'
+
+
 dead_strip: true
 # The original 1.0 link used /OPT:REF, which only collects COMDATs. Until the
 # reference graph is fully recovered, keep function sections plain so it cannot
 # strip code nothing has been shown to reach yet.
 function_comdat: false
 # map: orig/BW1W1001/files/runblack.map
+common_symbols:
+  - '?_Stinit@?1??_Init@?$basic_filebuf@DU?$char_traits@D@std@@@std@@IAEXPAU_iobuf@@W4_Initfl@23@@Z@4HA'
+  - '??_B?1???id@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@$D@@9@51'
+  - '??_B?1???id@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@$D@@9@51'
+  - '??_B?1???id@?$numpunct@D@std@@$D@@9@51'
+  - '?_Stz@?$fpos@H@std@@0HA'
+  - '??_B?1???id@?$ctype@G@std@@$D@@9@51'
+add_references:
+  - unit: 'Black/GJPersistent.cpp'
+    symbol: '?_Init_cnt@Init@ios_base@std@@0HA'
+  - unit: 'Black/GJPersistent.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/Game.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/LHNetBase.cpp'
+    symbol: '__imp_?Destroy@LHTransport@@SAXPAV1@@Z'
+  - unit: 'lib/libcpmt/locale.obj'
+    symbol: '__FPinit'
+  - unit: 'lib/libcpmt/locale.obj'
+    symbol: '__FPmtinit'
+  - unit: 'lib/libcpmt/locale0.obj'
+    symbol: '__FPinit'
+  - unit: 'lib/libcpmt/locale0.obj'
+    symbol: '__FPmtinit'
+  - unit: 'lib/libcpmt/string.obj'
+    symbol: '__FPinit'
+  - unit: 'lib/libcpmt/string.obj'
+    symbol: '__FPmtinit'
+  - unit: 'Black/TempleRoomAddText.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/TempleRoomAddText.cpp'
+    symbol: '__FPmtinit'
+  - unit: 'Black/PCMain.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/PCInput.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/OOSDebug.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/MPFEConnectionStatus.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/MPFEChannelSelector.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/LoaderAnon.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/LHInetWeather.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/GSLobbybox.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/GJBaseUtils.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/GenerateCreatureHTML.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/frontend.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/FireFly.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/DrawingObject.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/ControlHand.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/ControlHand.cpp'
+    symbol: '?atof@?$LHStringOps@D@@SAMPBD@Z'
+  - unit: 'Black/CameraModeNew2.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/CameraModeNew1.cpp'
+    symbol: '__FPinit'
+  - unit: 'lib/libcmt/malloc.obj'
+    symbol: '__amblksiz'
+  - unit: 'lib/libcmt/trnsctrl.obj'
+    symbol: '___initmbctable'
+  - unit: 'Lionhead/LHLib/ver5.0/LHMouse.cpp'
+    symbol: 'fn_007E8800'
+  - unit: 'Black/ControlHand.cpp'
+    symbol: '??0LHReleasedOSFile@@QAE@XZ'
+  - unit: 'Black/Creature3D.cpp'
+    symbol: '??0LH3DHair@@QAE@XZ'
+  - unit: 'Black/ControlHand.cpp'
+    symbol: '??0LH3DHair@@QAE@XZ'
+  - unit: 'Black/citadelpeople.cpp'
+    symbol: '??0LH3DHair@@QAE@XZ'
+  - unit: 'Black/CitadelHeart.cpp'
+    symbol: '??0LH3DHair@@QAE@XZ'
+  - unit: 'Black/CameraModeNew1.cpp'
+    symbol: '__CIasin'
+  - unit: 'Black/CameraModeNew2.cpp'
+    symbol: '_fread'
+  - unit: 'Black/CameraModeNew2.cpp'
+    symbol: '_fwrite'
+  - unit: 'Black/CameraModeNew2.cpp'
+    symbol: '__CIacos'
+  - unit: 'Black/GJBaseUtils.cpp'
+    symbol: '_floor'
+  - unit: 'Black/GSLobbybox.cpp'
+    symbol: '_strncmp'
+  - unit: 'Black/GSLobbybox.cpp'
+    symbol: '_strchr'
+  - unit: 'Black/GSLobbybox.cpp'
+    symbol: '_calloc'
+  - unit: 'Black/PCInput.cpp'
+    symbol: '_strrchr'
+  - unit: 'Black/PCMain.cpp'
+    symbol: '__controlfp'
+  - unit: 'Black/camerahelp.cpp'
+    symbol: '?StringWidth@LHText@@QAEHPAD0@Z'
+  - unit: 'Black/ControlHand.cpp'
+    symbol: '?Alloc@LHMem@@QAEPAXI@Z'
+  - unit: 'Black/ControlHand.cpp'
+    symbol: '?g_surface_mouse@LH3DVRAMTex@@2PAULHSurface@@A'
+  - unit: 'Black/OOSDebug.cpp'
+    symbol: '_realloc'
+  - unit: 'Black/DanceLight.cpp'
+    symbol: '?AddLight@DynamicLightAndShadow@@SIXPAULHPoint@@PAEJHMW4LightType@1@H@Z'
+  - unit: 'Black/CameraModeNew3.cpp'
+    symbol: '?AMat@@3PAULH3DMaterial@@A'
+  - unit: 'Black/CameraEditor.cpp'
+    symbol: '?BMan_Btn@@YAXPAVPrss@@HHHPAUCol@LH3DVideo@@PADK@Z'
+  - unit: 'Black/GSLobbybox.cpp'
+    symbol: '_inet_ntoa@4'
+  - unit: 'lib/libcpmt/wlocale.obj'
+    symbol: '___lc_time_curr'
+  - unit: 'lib/libcpmt/wlocale.obj'
+    symbol: '___crtCompareStringA'
+  - unit: 'Black/GestureSystemResult.cpp'
+    symbol: '?TransparentColor16@LHSprite@@2VLHPixel16@@A'
+  - unit: 'Black/GestureSystemResult.cpp'
+    symbol: '?FreeSpriteList@LHSpriteList@@QAEHH@Z'
+  - unit: 'Lionhead/LHLib/ver5.0/LHStringOps.cpp'
+    symbol: '_strspn'
+  - unit: 'Lionhead/LHLib/ver5.0/LHSprite.cpp'
+    symbol: 'pad_02_00B56F88_data'
+  - unit: 'lib/libcmt/fpexcept.obj'
+    symbol: 'pad_02_00B53140_data'
+  - unit: 'Lionhead/LHLib/ver5.0/LHMouse.cpp'
+    symbol: 'pad_02_00B5DF34_data'
 force_size: 0x0081b58f
 linker_version: "6.0"
 safe_disc_version: "2.10.30"
