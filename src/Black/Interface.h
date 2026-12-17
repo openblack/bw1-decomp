@@ -203,6 +203,8 @@ public:
 	void StopAllImmersion();
 	// BW1W120 005d8a80 BW1M119 0136f1a0
 	void StopImmersion(IMMERSION_EFFECT_TYPE type);
+	// BW1W120 005d8ea0 BW1M119 0136ffa0
+	void GetLeashStartPoint(LHPoint* point, bool use_safe_buffer);
 	// BW1W120 005d8610 BW1M119 0136f3c0
 	bool32_t IsImmersionPlaying(IMMERSION_EFFECT_TYPE type);
 	// BW1W120 005d0460 BW1M119 01360640

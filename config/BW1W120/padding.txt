@@ -640,6 +640,13 @@
 0x005D77BB call_rel32 0x004017F9  # InterfaceHandState
 0x005D808B call_rel32 0x004017F9  # InterfaceHandState
 0x005DDB7B call_rel32 0x004017F9  # JCGameBlock
+0x005E2C2A call_indirect 0x008A96C4  # LandFeature: __imp_?LHWaveGetQMixerDirectSoundObject@LH_AudioSystem@@QAEPAXXZ
+0x005E2FEA call_indirect 0x008A9948  # LandFeature: __imp__BinkSetSoundSystem@8
+0x005E674B call_rel32 0x004017F9  # Language
+0x005E67EA call_indirect 0x008A910C  # Language: __imp__ImmAssociateContext@4
+0x005E686B call_rel32 0x004017F9  # LeashStatus
+0x005E696B call_rel32 0x004017F9  # LeashStatus
+0x005E6E9A call_indirect 0x008A9074  # LeashStatus: __imp__DeleteDC@4
 0x005E79DB call_rel32 0x004017F9  # LHInetWeather
 0x005E7AAB call_rel32 0x004017F9  # LHInetWeather
 0x005E7FAA call_indirect 0x008A9328  # LHInetWeather: __imp_LHEditBox...

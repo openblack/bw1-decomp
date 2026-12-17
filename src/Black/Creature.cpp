@@ -121,9 +121,7 @@
 #include "CreatureDevelopment.h"                            /* For CreatureDevelopmentPhaseEntry */
 #include "CreatureLessonChooser.h"
 #include <Lionhead/LH3DLib/development/LH3DJustFootPrint.h>
-
-// BW1W120 00bf34d4 BW1M119 01979acc
-extern float CameraFieldOfView;
+#include "LandFeature.h"
 
 static Creature* CreatureBeingLogged;
 

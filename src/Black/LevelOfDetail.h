@@ -7,7 +7,15 @@
 
 #include <Lionhead/LH3DLib/development/Prss.h>
 
-#define LEVEL_OF_DETAIL_REGISTRY_UNITS 10000.0f
+#define LEVEL_OF_DETAIL_REGISTRY_UNITS           10000.0f
+#define LEVEL_OF_DETAIL_BOX_WIDTH_SCALE          0.4f
+#define LEVEL_OF_DETAIL_BOX_HEIGHT               46
+#define LEVEL_OF_DETAIL_TITLE_OFFSET_Y           16
+#define LEVEL_OF_DETAIL_TITLE_HEIGHT             22
+#define LEVEL_OF_DETAIL_SLIDER_WIDTH_SCALE       0.38f
+#define LEVEL_OF_DETAIL_SLIDER_HEIGHT            10
+#define LEVEL_OF_DETAIL_SLIDER_MARGIN            4
+#define LEVEL_OF_DETAIL_SLIDER_HANDLE_HALF_WIDTH 3
 
 class LevelOfDetail : public Prss
 {
@@ -15,6 +23,11 @@ public:
 	float    DragStartDetail;
 	int      DragStartX;
 	bool32_t Dragging;
+
+	LevelOfDetail() { Dragging = false; }
+
+	// BW1W120 005e76c0 BW1M119 null
+	static LevelOfDetail* Create(Prss* parent);
 
 	// BW1W120 005e7720 BW1M119 null
 	virtual Prss* ProcessTurn();

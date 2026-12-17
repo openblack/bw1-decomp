@@ -15,7 +15,7 @@
 #include <chlasm/HelpTextEnums.h> /* For HELP_TEXT_* */
 #include <Lionhead/LH3DLib/development/LH3DAtmos.h>
 
-#if !defined(VERSION_BW1W100) && !defined(VERSION_BW1W110)
+#ifndef VERSION_BW1W100
 #include "ColourConstants.h" /* For White */
 #endif
 #include "FrontEnd.h"

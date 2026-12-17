@@ -13,8 +13,8 @@
 #include "Audio.h"
 #include "HelpDude.h"
 #include <Lionhead/LHLib/ver5.0/LHWin.h> /* For NEW */
-#include <chlasm/HitRegions.h>
-#include <chlasm/ScriptEnumstwo.h>
+#include <chlasm/LHAction.h>
+#include <chlasm/LHSample.h>
 #include <chlasm/SoundObject.h>
 
 #define AUDIO_TAG_GROW_COUNT    8

@@ -97,8 +97,6 @@ void LHClearFPUExceptions(unsigned int mask);
 
 // BW1W120 00bea970
 extern char CountryCodes[GAME_LANGUAGE_LAST][3];
-// BW1W120 00cd3b14
-extern UniqueKeyHeap* LocalObjectHeap;
 // BW1W120 00d01984
 extern bool VideoUnskippable;
 // BW1W120 00c37c00

@@ -10,6 +10,7 @@
 
 #include "GestureConstants.h"
 #include "GestureSystem.h"
+#include "GestureTolerance.h"
 
 #define GESTURE_NORMALISED_SIZE       1.0f
 #define GESTURE_MIN_NORMALISED_HEIGHT 0.1f

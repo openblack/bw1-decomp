@@ -12,6 +12,7 @@ const float GESTURE_MIN_SAMPLE_DISTANCE = 4.0f;
 const float GESTURE_MAX_JUNCTION_DISTANCE = 12.0f;
 
 #include "GestureConstants.h"
+#include "GestureTolerance.h"
 
 const float GESTURE_MAX_JUNCTION_REGION = 50.0f;
 
