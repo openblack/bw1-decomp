@@ -32033,7 +32033,6 @@ lbl_0091B280 = .rdata:0x0091B280; // type:object size:0x40
 ??_7GStreetLantern@@6B@ = .rdata:0x0091B2C8; // type:object size:0x860
 lbl_0091BB28 = .rdata:0x0091BB28; // type:object size:0x48
 ??_7GStreetLight@@6B@ = .rdata:0x0091BB70; // type:object size:0x544 comdat
-lbl_0091C0B4 = .rdata:0x0091C0B4; // type:object size:0x4
 ??_7Mist@@6B@ = .rdata:0x0091C0B8; // type:object size:0x508
 lbl_0091C5C0 = .rdata:0x0091C5C0; // type:object size:0x40
 ??_7GStream@@6B@ = .rdata:0x0091C600; // type:object size:0x100
