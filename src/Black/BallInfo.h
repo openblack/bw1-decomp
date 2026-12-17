@@ -49,10 +49,12 @@ public:
 
 	// Override methods
 
-	// BW1W120 0063e8c0 BW1M119 0111a820
-	virtual ~GPBallInfo();
 	// BW1W120 0063e870 BW1M119 0111a8c0
-	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
+	{
+		info_count = ARRAY_SIZE(Infos);
+		return Infos;
+	}
 
 	// Static data
 
