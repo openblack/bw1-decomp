@@ -16,11 +16,17 @@ class Base;
 class GPBallInfo;
 class Object;
 
+enum PBALL_STATE
+{
+	PBALL_STATE_FREE = 0x0,
+	PBALL_STATE_HIDDEN = 0x2,
+};
+
 class PBall : public MobileObject
 {
 public:
 	uint32_t          field_0x68;
-	uint32_t          field_0x6c;
+	PBALL_STATE       State;
 	LHListNode<PBall> next;
 
 	// BW1W120 0063e8f0 BW1M119 inlined
