@@ -44,8 +44,33 @@ public:
 	float         TextureScale;
 	LH3DMaterial* Material;
 
+	// BW1W120 inlined BW1M119 inlined
+	Leash() { Material = NULL; }
 	// BW1W120 008485c0 BW1M119 01060220 (LHCombined Release)
 	~Leash();
+
+	// BW1W120 inlined BW1M119 inlined
+	void CopyStyle(const Leash* other)
+	{
+		TextureScale = other->TextureScale;
+		TextureV0 = other->TextureV0;
+		TextureV1 = other->TextureV1;
+		Radius = other->Radius;
+		UnusedStyleFlag = other->UnusedStyleFlag;
+	}
+	// BW1W120 inlined BW1M119 inlined
+	void SetStyle(float texture_scale, float texture_v0, float texture_v1, float radius, bool unused_style_flag)
+	{
+		TextureScale = texture_scale;
+		TextureV0 = texture_v0;
+		TextureV1 = texture_v1;
+		Radius = radius;
+		UnusedStyleFlag = unused_style_flag;
+	}
+	// BW1W120 inlined BW1M119 inlined
+	void SetRestLength(float rest_length) { RestLength = rest_length; }
+	// BW1W120 inlined BW1M119 inlined
+	void SetTautLength(float taut_length) { TautLength = taut_length; }
 
 	// BW1W120 00848600 BW1M119 0105ffa0 (LHCombined Release)
 	void Init(LHPoint* start, LHPoint* end);

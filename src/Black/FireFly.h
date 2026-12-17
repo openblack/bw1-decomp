@@ -21,6 +21,8 @@ class PhysicsObject;
 class FireFly : public Object
 {
 public:
+	// BW1W120 0052b600 BW1M119 010dcb20
+	static void CheckForFireFly(const MapCoords& pos);
 	// BW1W120 0052b790 BW1M119 010152e0
 	static void DrawAll();
 	// BW1W120 0052a1e0 BW1M119 010deda0

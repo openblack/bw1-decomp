@@ -31,7 +31,7 @@ GMagicHand::~GMagicHand() {}
 
 void GMagicHand::SetToZero()
 {
-	ObjectCount = 0;
+	HasObjectInHand = 0;
 	Objects[0] = NULL;
 }
 
@@ -47,10 +47,10 @@ void GMagicHand::DrawContents() const
 
 bool32_t GMagicHand::AddToHand(Object* object, GInterfaceStatus* status)
 {
-	if (ObjectCount < ARRAY_SIZE(Objects))
+	if (HasObjectInHand < ARRAY_SIZE(Objects))
 	{
-		Objects[ObjectCount] = object;
-		++ObjectCount;
+		Objects[HasObjectInHand] = object;
+		++HasObjectInHand;
 		const LHPoint& pos = status->GetHandPos();
 		GLandscape::ConvertLandscapePointToMapCoord(pos, object->Pos);
 		object->Flags |= GAME_THING_WITH_POS_FLAG_UNAVAILABLE_FOR_STATE_CHANGE;
@@ -62,9 +62,9 @@ bool32_t GMagicHand::AddToHand(Object* object, GInterfaceStatus* status)
 
 Object* GMagicHand::GetObjectFromHand() const
 {
-	if (ObjectCount > 0)
+	if (HasObjectInHand > 0)
 	{
-		return Objects[ObjectCount - 1];
+		return Objects[HasObjectInHand - 1];
 	}
 	return NULL;
 }
@@ -81,9 +81,9 @@ static inline void ReleaseFromMagicHand(Object* object, GInterfaceStatus* status
 
 Object* GMagicHand::RemoveFromHand(GInterfaceStatus* status)
 {
-	if (ObjectCount > 0)
+	if (HasObjectInHand > 0)
 	{
-		Object* object = Objects[--ObjectCount];
+		Object* object = Objects[--HasObjectInHand];
 		ReleaseFromMagicHand(object, status);
 		return object;
 	}
@@ -92,15 +92,15 @@ Object* GMagicHand::RemoveFromHand(GInterfaceStatus* status)
 
 bool32_t GMagicHand::RemoveFromHand(Object* object, GInterfaceStatus* status)
 {
-	for (int i = 0; i < ObjectCount; ++i)
+	for (int i = 0; i < HasObjectInHand; ++i)
 	{
 		if (object == Objects[i])
 		{
-			for (; i < ObjectCount - 1; ++i)
+			for (; i < HasObjectInHand - 1; ++i)
 			{
 				Objects[i] = Objects[i + 1];
 			}
-			--ObjectCount;
+			--HasObjectInHand;
 			ReleaseFromMagicHand(object, status);
 			return true;
 		}
@@ -110,7 +110,7 @@ bool32_t GMagicHand::RemoveFromHand(Object* object, GInterfaceStatus* status)
 
 bool32_t GMagicHand::Validate(GInterfaceStatus* status)
 {
-	for (int i = 0; i < ObjectCount; ++i)
+	for (int i = 0; i < HasObjectInHand; ++i)
 	{
 		Object* object = Objects[i];
 		if (!object->IsInteractable())
@@ -126,7 +126,7 @@ bool32_t GMagicHand::Validate(GInterfaceStatus* status)
 bool32_t GMagicHand::Process(GInterfaceStatus* status)
 {
 	bool32_t changed = false;
-	for (int i = 0; i < ObjectCount; ++i)
+	for (int i = 0; i < HasObjectInHand; ++i)
 	{
 		Object* object = Objects[i];
 		if (object != NULL)
@@ -147,7 +147,7 @@ bool32_t GMagicHand::Process(GInterfaceStatus* status)
 void GMagicHand::CleanUpForSerialisation()
 {
 	const int capacity = ARRAY_SIZE(Objects);
-	for (int i = ObjectCount; i < capacity; ++i)
+	for (int i = HasObjectInHand; i < capacity; ++i)
 	{
 		Objects[i] = NULL;
 	}
@@ -156,14 +156,14 @@ void GMagicHand::CleanUpForSerialisation()
 bool32_t GMagicHand::Save(GameOSFile& file)
 {
 	CleanUpForSerialisation();
-	file.WriteSafe(ObjectCount);
+	file.WriteSafe(HasObjectInHand);
 	file.WritePtrArray((GameThing**)Objects, ARRAY_SIZE(Objects));
 	return true;
 }
 
 bool32_t GMagicHand::Load(GameOSFile& file)
 {
-	file.ReadSafe(ObjectCount);
+	file.ReadSafe(HasObjectInHand);
 	file.ReadPtrArray((GameThing**)Objects);
 	return true;
 }

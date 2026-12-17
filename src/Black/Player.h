@@ -371,7 +371,7 @@ public:
 	// BW1W120 0064d5d0 BW1M119 0105f0d0
 	bool IsAllied(GPlayer* other);
 	// BW1W120 0064d610 BW1M119 014977c0
-	bool32_t CanAllyUseInfluence(GPlayer* other);
+	bool CanAllyUseInfluence(GPlayer* other);
 	// BW1W120 0064d640 BW1M119 01497720
 	void SetAllyValue(GPlayer* other, float value);
 	// BW1W120 0064d680 BW1M119 014976b0

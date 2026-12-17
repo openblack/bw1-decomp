@@ -157,7 +157,7 @@ public:
 	int32_t          field_0xc8;
 	uint8_t          field_0xcc[0x4];
 	LHPoint          field_0xd0;
-	uint32_t         field_0xdc;
+	bool32_t         HandOverControl;
 	bool32_t         EngineInitialised;
 	float            FogMin;
 	float            FogMax;

@@ -3467,6 +3467,10 @@ add_relocations:
   - source: 0x00814864
     type: x86_abs32
     target: '?LoadShape@MakeShape@@SAXK@Z'
+# CImmMouse's local vtable: deleting destructor.
+  - source: 0x00868980
+    type: x86_abs32
+    target: '??_ECImmMouse@@UAEPAXI@Z'
 # Preserve the typed vtable targets where DTK picks a folded alias or leaves a raw pointer.
   - source: 0x008D3B18
     type: x86_abs32

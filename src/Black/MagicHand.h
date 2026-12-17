@@ -9,14 +9,14 @@
 // Forward Declares
 
 class Base;
-class GameOSFile;
 class GInterfaceStatus;
+class GameOSFile;
 class Object;
 
 class GMagicHand : public GameThing
 {
 public:
-	uint8_t ObjectCount; /* 0x14 */
+	uint8_t HasObjectInHand; /* 0x14 */
 	Object* Objects[1];
 
 	// Override methods
@@ -25,14 +25,14 @@ public:
 	virtual ~GMagicHand();
 	// BW1W120 005fb2a0 BW1M119 013b4e50
 	virtual void CleanUpForSerialisation();
-	// BW1W120 005faf20 BW1M119 013b4c10
-	virtual uint32_t GetSaveType();
 	// BW1W120 005faf30 BW1M119 013b4c50
 	virtual char* GetDebugText();
 	// BW1W120 005fb320 BW1M119 013b4c90
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 005fb2c0 BW1M119 013b4d60
 	virtual bool32_t Save(GameOSFile& file);
+	// BW1W120 005faf20 BW1M119 013b4c10
+	virtual uint32_t GetSaveType();
 
 	// BW1W120 005faf00 BW1M119 013b5640
 	GMagicHand();
@@ -41,12 +41,12 @@ public:
 
 	// BW1W120 005faf70 BW1M119 inlined
 	void SetToZero();
+	// BW1W120 005fb040 BW1M119 01077ae0
+	Object* GetObjectFromHand() const;
 	// BW1W120 005faf80 BW1M119 01019fb0
 	void DrawContents() const;
 	// BW1W120 005fafc0 BW1M119 013b53f0
 	bool32_t AddToHand(Object* object, GInterfaceStatus* status);
-	// BW1W120 005fb040 BW1M119 01077ae0
-	Object* GetObjectFromHand() const;
 	// BW1W120 005fb060 BW1M119 013b5280
 	Object* RemoveFromHand(GInterfaceStatus* status);
 	// BW1W120 005fb0b0 BW1M119 013b5150

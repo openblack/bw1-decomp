@@ -106,7 +106,7 @@ void HelpSystem::SetToZero()
 	ContinueIcon = NULL;
 	KeyIcon = NULL;
 	TooltipLevel = TOOLTIP_LEVEL_INTELLIGENT;
-	SetImmersionLevel(IMMERSION_LEVEL_1);
+	SetImmersionLevel(IMMERSION_LEVEL_MEDIUM);
 	LastMessageSet = HELP_SYSTEM_MESSAGE_SET_NONE;
 	LastMessageTime = 0;
 	field_0x56c = 0;

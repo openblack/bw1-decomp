@@ -52,6 +52,8 @@ public:
 	static void ProcessSpells();
 	// BW1W120 007217a0 BW1M119 0151d960
 	static Spell* FindSpellWithinRadius(MAGIC_TYPE type, const MapCoords& pos, float radius);
+	// BW1W120 00721480 BW1M119 0100cd40
+	static bool SpellsNeedContinualPackets(GInterfaceStatus* status);
 	// BW1W120 007202e0 BW1M119 01520310
 	void SetSpellMagnitude(float magnitude);
 	// BW1W120 inlined BW1M119 01505670

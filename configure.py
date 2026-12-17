@@ -349,6 +349,11 @@ if config.version == "BW1W100":
         "__imp_?LHSampleSet3DPosition@LH_AudioSystem@@QAEPAULH_SampleInfo@@PAVLH_AudioBank@@KKMMMH@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_import}=__imp__ExitProcess@4")
+    # GInterface's ChangeImmersionBaseParams and ChangeImmersionStrength have no callers in
+    # 1.00; /OPT:REF dropped them and the IFC import only they call.
+    config.base_ldflags.append(
+        "/alternatename:__imp_?ChangeBaseParamsPolar@CImmEffect@@QAEHJKPAUFEELIT_ENVELOPE@@KKKKK@Z=__imp__ExitProcess@4"
+    )
     # LHVideoPlayer::InitAudio has no callers in 1.00; /OPT:REF dropped it and the Bink
     # and LHAudio imports only it calls.
     for _dead_import in [
@@ -1266,7 +1271,8 @@ config.libs = [
             GameCodeObject(Matching, "Black/InterfaceHand.cpp"),
             GameCodeObject(Matching, "Black/InterfaceHandState.cpp"),
             GameCodeObject(Matching, "Black/InterfaceHelp.cpp"),
-            GameCodeObject(NonMatching, "Black/InterfaceImmersion.cpp"),
+            GameCodeObject(Matching, "Black/InterfaceImmersion.cpp"),
+            GameCodeObject(Matching, "Black/InterfaceLeash.cpp"),
             GameCodeObject(NonMatching, "Black/InterfaceMessage.cpp"),
             GameCodeObject(NonMatching, "Black/InterfaceStatus.cpp"),
             GameCodeObject(NonMatching, "Black/IpSpecialDialog.cpp"),

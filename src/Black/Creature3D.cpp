@@ -407,7 +407,7 @@ void LH3DCreature::Init(LHPoint& pos, void* param_2)
 	LookRelativePitch = 0.0f;
 	field_0x4ab8 = (int)Const_8cf0a8;
 	MaxFightQueueSize = 12;
-	field_0x4b30 = 0;
+	NumFightIntersections = 0;
 	FightQueueSize = 0;
 	field_0x5188 = 0;
 	IsBear = false;
@@ -563,7 +563,7 @@ void LH3DCreature::Init(LHPoint& pos, void* param_2)
 	IdleActionDone = false;
 	IdleActionTimer = 0;
 	RPLookPoint.SetNull();
-	field_0x5794 = 1;
+	HandOrientation = true;
 	FightStamina = 1.0f;
 	FightHealth = 1.0f;
 }
@@ -992,7 +992,7 @@ bool32_t LH3DCreature::StartPickUpFromHandAction(Object* object)
 	}
 	ActionObject = object;
 	CycleTime[0] = 0;
-	ReverseAnim = field_0x5794 == 0;
+	ReverseAnim = HandOrientation == false;
 	StateSet(0xf);
 	return true;
 }
@@ -1431,13 +1431,13 @@ void LH3DCreature::UpdateTime(int time)
 	{
 		AnimTimeInc *= 2;
 	}
-	if (LastFightIntersectionPending && field_0x4b30)
+	if (LastFightIntersectionPending && NumFightIntersections)
 	{
-		long last = field_0x4b30 - 1;
-		field_0x4b64[last] += IntTimeInc;
-		if (field_0x4b64[last] > 1200)
+		long last = NumFightIntersections - 1;
+		FightIntersectionAges[last] += IntTimeInc;
+		if (FightIntersectionAges[last] > 1200)
 		{
-			field_0x4b64[last] = 1200;
+			FightIntersectionAges[last] = 1200;
 		}
 	}
 	if (FightCreature && creature && creature == GGame::g_game->MyPlayer()->GetCreature())
@@ -1445,16 +1445,19 @@ void LH3DCreature::UpdateTime(int time)
 		LHMatrix rotation;
 		rotation.SetRotationY(Heading);
 		rotation.SetTranslateOnly(position);
-		for (int i = 0; i < field_0x4b30; i++)
+		for (int i = 0; i < NumFightIntersections; i++)
 		{
-			if (field_0x4b34[i] == 2)
+			if (FightIntersectionTypes[i] == 2)
 			{
 				// Written out: LHMatrix::operator* leaves a `+ 0.0` for the known-zero _21/_23 entries and copies through
 				// a temporary, which the target does not do.
-				LHPoint& p = field_0x4da4[i];
-				field_0x4e34[i].x = p.z * rotation.m[6] + p.y * rotation.m[3] + p.x * rotation.m[0] + rotation.m[9];
-				field_0x4e34[i].y = p.z * rotation.m[7] + p.y * rotation.m[4] + p.x * rotation.m[1] + rotation.m[10];
-				field_0x4e34[i].z = p.z * rotation.m[8] + p.y * rotation.m[5] + p.x * rotation.m[2] + rotation.m[11];
+				LHPoint& p = FightIntersectionLocalPositions[i];
+				FightIntersectionPositions[i].x =
+					p.z * rotation.m[6] + p.y * rotation.m[3] + p.x * rotation.m[0] + rotation.m[9];
+				FightIntersectionPositions[i].y =
+					p.z * rotation.m[7] + p.y * rotation.m[4] + p.x * rotation.m[1] + rotation.m[10];
+				FightIntersectionPositions[i].z =
+					p.z * rotation.m[8] + p.y * rotation.m[5] + p.x * rotation.m[2] + rotation.m[11];
 			}
 		}
 	}
@@ -2304,7 +2307,7 @@ bool32_t LH3DCreature::StartFighting(LH3DCreature* other, LHPoint& pos, float pa
 	FightCreature = other;
 	FightQueueSize = 0;
 	field_0x4b24 = 0;
-	field_0x4b30 = 0;
+	NumFightIntersections = 0;
 	if (FightCreature)
 	{
 		TurningCompleted = 0;
@@ -4739,17 +4742,17 @@ void LH3DCreature::ShuntFightQueue()
 		FightQueue[i] = FightQueue[i + 1];
 		FightQueueTimes[i] = FightQueueTimes[i + 1];
 	}
-	if (field_0x4b30 > 0)
+	if (NumFightIntersections > 0)
 	{
-		field_0x4b30--;
-		for (i = 0; i < field_0x4b30; i++)
+		NumFightIntersections--;
+		for (i = 0; i < NumFightIntersections; i++)
 		{
-			field_0x4b34[i] = field_0x4b34[i + 1];
-			field_0x4b64[i] = field_0x4b64[i + 1];
-			field_0x4b94[i] = field_0x4b94[i + 1];
-			field_0x4bc4[i] = field_0x4bc4[i + 1];
-			field_0x4da4[i] = field_0x4da4[i + 1];
-			field_0x4e34[i] = field_0x4e34[i + 1];
+			FightIntersectionTypes[i] = FightIntersectionTypes[i + 1];
+			FightIntersectionAges[i] = FightIntersectionAges[i + 1];
+			FightIntersectionFrames[i] = FightIntersectionFrames[i + 1];
+			FightIntersectionMeshes[i] = FightIntersectionMeshes[i + 1];
+			FightIntersectionLocalPositions[i] = FightIntersectionLocalPositions[i + 1];
+			FightIntersectionPositions[i] = FightIntersectionPositions[i + 1];
 		}
 	}
 }
@@ -4764,14 +4767,14 @@ void LH3DCreature::AddToFightQueue(unsigned long action, bool param_2)
 	if (param_2)
 	{
 		FightQueueSize = 0;
-		if (field_0x4b30 > 1)
+		if (NumFightIntersections > 1)
 		{
-			field_0x4bc4[0] = field_0x4bc4[field_0x4b30 - 1];
-			field_0x4b34[0] = field_0x4b34[field_0x4b30 - 1];
-			field_0x4da4[0] = field_0x4da4[field_0x4b30 - 1];
-			field_0x4e34[0] = field_0x4e34[field_0x4b30 - 1];
-			field_0x4b64[0] = field_0x4b64[field_0x4b30 - 1];
-			field_0x4b30 = 1;
+			FightIntersectionMeshes[0] = FightIntersectionMeshes[NumFightIntersections - 1];
+			FightIntersectionTypes[0] = FightIntersectionTypes[NumFightIntersections - 1];
+			FightIntersectionLocalPositions[0] = FightIntersectionLocalPositions[NumFightIntersections - 1];
+			FightIntersectionPositions[0] = FightIntersectionPositions[NumFightIntersections - 1];
+			FightIntersectionAges[0] = FightIntersectionAges[NumFightIntersections - 1];
+			NumFightIntersections = 1;
 		}
 		FightQueue[FightQueueSize] = action;
 		FightQueueTimes[FightQueueSize] = -1;
@@ -5041,29 +5044,29 @@ void LH3DCreature::DecFightQueueSize()
 	GGlobal::Global.AddPlayerTextMessage(-1, text);
 }
 
-void LH3DCreature::AddFightIntersection(long param_1, MeshIntersect& intersect)
+void LH3DCreature::AddFightIntersection(long type, MeshIntersect& intersect)
 {
-	if (field_0x4b30 < 12)
+	if (NumFightIntersections < LH3D_CREATURE_MAX_FIGHT_INTERSECTIONS)
 	{
-		field_0x4bc4[field_0x4b30] = intersect;
-		field_0x4b34[field_0x4b30] = param_1;
-		field_0x4b64[field_0x4b30] = 0;
-		field_0x4b94[field_0x4b30] = 0;
+		FightIntersectionMeshes[NumFightIntersections] = intersect;
+		FightIntersectionTypes[NumFightIntersections] = type;
+		FightIntersectionAges[NumFightIntersections] = 0;
+		FightIntersectionFrames[NumFightIntersections] = 0;
 		LastFightIntersectionPending = true;
-		field_0x4b30++;
+		NumFightIntersections++;
 	}
 }
 
-void LH3DCreature::AddFightIntersection(LHPoint& param_1, LHPoint& param_2)
+void LH3DCreature::AddFightIntersection(LHPoint& position, LHPoint& local_position)
 {
-	if (field_0x4b30 < 12)
+	if (NumFightIntersections < LH3D_CREATURE_MAX_FIGHT_INTERSECTIONS)
 	{
-		field_0x4e34[field_0x4b30] = param_1;
-		field_0x4da4[field_0x4b30] = param_2;
-		field_0x4b34[field_0x4b30] = 2;
-		field_0x4b64[field_0x4b30] = 0;
-		field_0x4b94[field_0x4b30] = 0;
-		field_0x4b30++;
+		FightIntersectionPositions[NumFightIntersections] = position;
+		FightIntersectionLocalPositions[NumFightIntersections] = local_position;
+		FightIntersectionTypes[NumFightIntersections] = 2;
+		FightIntersectionAges[NumFightIntersections] = 0;
+		FightIntersectionFrames[NumFightIntersections] = 0;
+		NumFightIntersections++;
 	}
 }
 
@@ -5430,9 +5433,9 @@ void LH3DCreature::ReceivedFightImpact3d(long param_1, float param_2, Creature* 
 	{
 		FightQueueSize--;
 		field_0x4b24 = false;
-		if (creature == GGame::g_game->players[GGame::g_game->PlayerIndex].creature.Get() && field_0x4b30)
+		if (creature == GGame::g_game->players[GGame::g_game->PlayerIndex].creature.Get() && NumFightIntersections)
 		{
-			field_0x4b30--;
+			NumFightIntersections--;
 			LastFightIntersectionPending = false;
 		}
 	}
@@ -6367,18 +6370,18 @@ void LH3DCreature::DrawFightSparkles()
 		LHMatrix matrix;
 		matrix.SetRotationY(Heading);
 		matrix.SetTranslateOnly(position);
-		for (int i = 0; i < field_0x4b30; i++)
+		for (int i = 0; i < NumFightIntersections; i++)
 		{
 			LHPoint pos;
 			LHPoint normal;
 			long    frame = 0;
-			switch (field_0x4b34[i])
+			switch (FightIntersectionTypes[i])
 			{
 			case 0:
-				field_0x4bc4[i].GetWorldPositionAndInwardNormal(FightCreature->GetMesh(),
-				                                                FightCreature->GetMatrixBuffer(), &pos, &normal);
-				field_0x4b94[i] = (field_0x4b94[i] + field_0x4b64[i] * 8 / 1200) & 15;
-				frame = field_0x4b94[i];
+				FightIntersectionMeshes[i].GetWorldPositionAndInwardNormal(
+					FightCreature->GetMesh(), FightCreature->GetMatrixBuffer(), &pos, &normal);
+				FightIntersectionFrames[i] = (FightIntersectionFrames[i] + FightIntersectionAges[i] * 8 / 1200) & 15;
+				frame = FightIntersectionFrames[i];
 				if (LastFightIntersectionPending)
 				{
 					// TODO: the target stores pos to an undeclared LHPoint global at 0x00d13f70 (HandStateHolding.cpp
@@ -6388,13 +6391,15 @@ void LH3DCreature::DrawFightSparkles()
 				}
 				break;
 			case 1:
-				field_0x4bc4[i].GetWorldPositionAndInwardNormal(GetMesh(), GetMatrixBuffer(), &pos, &normal);
+				FightIntersectionMeshes[i].GetWorldPositionAndInwardNormal(GetMesh(), GetMatrixBuffer(), &pos, &normal);
 				break;
 			case 2:
-				pos = field_0x4e34[i] + (matrix * field_0x4da4[i] - field_0x4e34[i]) * GGame::g_game->TurnFraction;
+				pos = FightIntersectionPositions[i] +
+				      (matrix * FightIntersectionLocalPositions[i] - FightIntersectionPositions[i]) *
+				          GGame::g_game->TurnFraction;
 				break;
 			case 3:
-				pos = field_0x4da4[i];
+				pos = FightIntersectionLocalPositions[i];
 				break;
 			}
 			float fraction = (float)(MaxFightQueueSize - i) / MaxFightQueueSize;
