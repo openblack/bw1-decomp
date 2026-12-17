@@ -2215,18 +2215,18 @@ Black/ParticleContainer.cpp:
 	.bss        start:0x00DC57E8 end:0x00DC6860
 
 Black/PBall.cpp:
-	.text       start:0x006548C0 end:0x00654BF0
+	.text       start:0x006548C0 end:0x00654BC0
 	.rdata      start:0x00989584 end:0x00989E74
 	.rdata$r    start:0x00A238A0 end:0x00A2395C
-	.CRT$XCU    start:0x00A36C4C end:0x00A36C5C align:4
-	.data       start:0x00C6EBDC end:0x00C6ED1C
+	.CRT$XCU    start:0x00A36C4C end:0x00A36C54 align:4
+	.data       start:0x00C6EBDC end:0x00C6EBF4
 	.bss        start:0x00DC6860 end:0x00DC6990
 
 Black/PCInput.cpp:
-	.text       start:0x00654BF0 end:0x00657C40
+	.text       start:0x00654BC0 end:0x00657C40
 	.rdata      start:0x00989E78 end:0x00989E94
-	.CRT$XCU    start:0x00A36C5C end:0x00A36C84 align:4
-	.data       start:0x00C6ED1C end:0x00C6F25C
+	.CRT$XCU    start:0x00A36C54 end:0x00A36C84 align:4
+	.data       start:0x00C6EBF4 end:0x00C6F25C
 	.bss        start:0x00DC6990 end:0x00DC7E08
 
 Black/PCMain.cpp:
