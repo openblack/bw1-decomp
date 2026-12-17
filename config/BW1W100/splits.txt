@@ -2227,13 +2227,11 @@ Black/PlayerComputerSpell.cpp:
 	.CRT$XCU    start:0x008F6C9C end:0x008F6CA4 align:4
 	.bss        start:0x00C6CAC0 end:0x00C6CACC
 
-Black/PlayerMessage.cpp:
+Black/PlayerComputerTown.cpp:
 	.text       start:0x00611280 end:0x00615CE0
 	.CRT$XCU    start:0x008F6CA4 end:0x008F6CAC align:4
-	.bss        start:0x00C6CACC end:0x00C6CAD8
-
-Black/PlayerComputerTown.cpp:
 	.data       start:0x00B25534 end:0x00B256F0
+	.bss        start:0x00C6CACC end:0x00C6CAD8
 
 Black/PlayerProfile.cpp:
 	.text       start:0x00615CE0 end:0x00616590
