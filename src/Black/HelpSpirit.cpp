@@ -85,7 +85,51 @@ void HelpSpirit::ClearLooking()
 	dudeControl->ClearLookPoint(GetDudeType());
 }
 
+void HelpSpirit::ProcessPointAtObject()
+{
+	if (PointObject != NULL)
+	{
+		if (!PointObject->IsAvailable())
+		{
+			ClearPointing();
+			return;
+		}
+
+		LHPoint point;
+		GLandscape::ConvertMapCoordToLandscapePoint(PointObject->Pos, point);
+		point.y += PointObject->GetHeight();
+		HelpDudeControl* dudeControl = GGame::g_game->help_system->DudeControl;
+		dudeControl->SetPoint(GetDudeType(), point, FlyToPoint, HELP_SPIRIT_POINT_SIDE_OFFSET,
+		                      HELP_SPIRIT_POINT_HEIGHT_OFFSET);
+	}
+}
+
+void HelpSpirit::ProcessLookAtObject()
+{
+	if (LookObject != NULL)
+	{
+		if (!LookObject->IsAvailable())
+		{
+			ClearLooking();
+			return;
+		}
+
+		LHPoint point;
+		GLandscape::ConvertMapCoordToLandscapePoint(LookObject->Pos, point);
+		HelpDudeControl* dudeControl = GGame::g_game->help_system->DudeControl;
+		dudeControl->SetPoint(GetDudeType(), point, false, HELP_SPIRIT_POINT_SIDE_OFFSET,
+		                      HELP_SPIRIT_POINT_HEIGHT_OFFSET);
+	}
+}
+
 HELPDUDE_ENUM HelpSpirit::GetDudeType() const
 {
 	return Type == HELP_SPIRIT_TYPE_GOOD ? HELPDUDE_GOOD : HELPDUDE_EVIL;
+}
+
+uint32_t HelpSpirit::Process()
+{
+	ProcessPointAtObject();
+	ProcessLookAtObject();
+	return true;
 }

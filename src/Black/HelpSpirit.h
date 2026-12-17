@@ -89,6 +89,10 @@ public:
 	void ClearPointing();
 	// BW1W120 005c5090 BW1M119 013540a0
 	void ClearLooking();
+	// BW1W120 005c50c0 BW1M119 010857a0
+	void ProcessPointAtObject();
+	// BW1W120 005c5170 BW1M119 010855a0
+	void ProcessLookAtObject();
 	// BW1W120 005c5200 BW1M119 01353d60
 	void Home(bool32_t disappear);
 	// BW1W120 005c5250 BW1M119 inlined
