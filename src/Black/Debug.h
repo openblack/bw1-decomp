@@ -56,7 +56,7 @@ struct GDebug
 	uint32_t               field_0x2d288;
 	uint32_t               field_0x2d28c;
 	uint8_t                Mode;
-	uint32_t               field_0x2d294;
+	bool32_t               FineCollide;
 	uint32_t               field_0x2d298;
 	bool                   field_0x2d29c;
 	LHLinkedList<CellBox*> CellBoxes; /* 0x2d2a0 */
