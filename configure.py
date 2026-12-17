@@ -1920,7 +1920,6 @@ config.libs = [
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DVB.cpp", pch=True),
 
             GameSpyObject(Matching, "GameSpy/Peer/peerMain.c", progress_category="sdk"),
-            GameSpyObject(Matching, "GameSpy/gcdkey/gcdkeyc.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/CEngine/gserver.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/Chat/chatMain.c", progress_category="sdk"),
             GameSpyObject(Matching, "GameSpy/darray.c", progress_category="sdk", extra_cflags=["/D_NO_NOPORT_H_"]),

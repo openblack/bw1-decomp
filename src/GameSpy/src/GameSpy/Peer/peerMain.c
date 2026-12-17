@@ -2013,3 +2013,7 @@ void piSendPlayerUTM
 	///////////
 	chatSendUserMessage(connection->chat, nick, buffer, CHAT_MESSAGE);
 }
+
+#if defined(GAMESPY_RUNBLACK)
+#include "../gcdkey/gcdkeyc.c"
+#endif

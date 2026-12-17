@@ -5198,12 +5198,8 @@ Lionhead/LH3DLib/development/LH3DVB.cpp:
 	.bss        start:0x00FAA7F4 end:0x00FAA818
 
 GameSpy/Peer/peerMain.c:
-	.text       start:0x008848C0 end:0x00886190
-	.data       start:0x00C3A360 end:0x00C3A384
-
-GameSpy/gcdkey/gcdkeyc.c:
-	.text       start:0x00886190 end:0x008862B0
-	.data       start:0x00C3A384 end:0x00C3A3B4
+	.text       start:0x008848C0 end:0x008862B0
+	.data       start:0x00C3A360 end:0x00C3A3B4
 
 GameSpy/CEngine/gserver.c:
 	.text       start:0x008862B0 end:0x00886A50

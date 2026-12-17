@@ -5140,12 +5140,8 @@ lib/libcimt/istream.obj:
 	.data       start:0x00CADA18 end:0x00CADA39
 
 GameSpy/Peer/peerMain.c:
-	.text       start:0x008A6010 end:0x008A78E0
-	.data       start:0x00CADA3C end:0x00CADA60
-
-GameSpy/gcdkey/gcdkeyc.c:
-	.text       start:0x008A78E0 end:0x008A7A00
-	.data       start:0x00CADA60 end:0x00CADA90
+	.text       start:0x008A6010 end:0x008A7A00
+	.data       start:0x00CADA3C end:0x00CADA90
 
 GameSpy/CEngine/gserver.c:
 	.text       start:0x008A7A00 end:0x008A81A0
