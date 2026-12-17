@@ -16,12 +16,10 @@
 
 #define BWSETUP_REGISTRY_KEY         "Software\\Lionhead Studios Ltd\\Black & White\\BWSetup"
 #define CURRENT_VERSION_REGISTRY_KEY "Software\\Microsoft\\Windows\\CurrentVersion"
-#define FEATURE_NAME_LENGTH          0x100
-#define FEATURE_KEY_BUFFER_SIZE      0x4b0
 
 struct FeatureTableEntry
 {
-	char Name[FEATURE_NAME_LENGTH];
+	char Name[0x100];
 	bool AllowedInMultiplayer;
 #ifdef VERSION_BW1WCI
 	bool Enabled;
@@ -88,8 +86,8 @@ static bool BWCheckFeatureIsEnabled(FeatureTableEntry* entry)
 		return true;
 	}
 #endif
-	uint32_t*     keys = (uint32_t*)NEW(84) uint8_t[FEATURE_KEY_BUFFER_SIZE];
-	unsigned long keysSize = FEATURE_KEY_BUFFER_SIZE;
+	uint32_t*     keys = (uint32_t*)NEW(84) uint8_t[0x4b0];
+	unsigned long keysSize = 0x4b0;
 	if (keysSize == 0)
 	{
 		return false;
@@ -116,7 +114,7 @@ static bool BWCheckFeatureIsEnabled(FeatureTableEntry* entry)
 static uint32_t HashString(char* string)
 {
 	uint32_t hash = 0;
-	char     buffer[FEATURE_NAME_LENGTH] = {0};
+	char     buffer[0x100] = {0};
 	uint32_t length = strlen(string);
 	strcpy(buffer, string);
 	LHVersion::EncryptBlock((uint8_t*)buffer, length);
