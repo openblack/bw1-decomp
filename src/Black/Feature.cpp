@@ -3,16 +3,36 @@
 #include <stdio.h>  /* For sprintf */
 #include <string.h> /* For _stricmp, strlen */
 
+#include <Lionhead/LH3DLib/development/LH3DMesh.h>
+#include <Lionhead/LH3DLib/development/RPHolder.h>
+
 #include "FeatureInfo.h" /* For GFeatureInfo */
 #include "Flowers.h"
-#include "FlowersInfo.h"
 #include "Game.h"         /* For GGame */
 #include "Game3DObject.h" /* For class Game3DObject */
 #include "GameOSFile.h"   /* For class GameOSFile */
 #include "PlannedFeature.h"
 #include "Setup.h" /* For GSetup */
 
+#ifdef VERSION_BW1WCI
+#include "FlowersInfo.h"
+#include "LandscapeConstants.h"
+
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + ((line) < 37 ? 2 : (line) < 211 ? 7 : 8))
+#endif
+
 GFeatureInfo GFeatureInfo::Infos[FEATURE_INFO_LAST];
+
+#ifndef VERSION_BW1WCI
+#include "FlowersInfo.h"
+#endif
+
+static inline int GetFeatureTableOffsetInRecords(const GFeatureInfo* info)
+{
+	const intptr_t byteOffset = reinterpret_cast<intptr_t>(info) - reinterpret_cast<intptr_t>(GFeatureInfo::GetInfo());
+	return byteOffset / static_cast<intptr_t>(sizeof(GFeatureInfo));
+}
 
 Feature* Feature::Create(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale,
                          float percent_built, bool32_t under_construction)
@@ -22,12 +42,18 @@ Feature* Feature::Create(const MapCoords& coords, const GFeatureInfo* info, floa
 	{
 		feature->CallVirtualFunctionsForCreation(coords);
 	}
+#ifdef VERSION_BW1WCI
+	if (GetFeatureTableOffsetInRecords(info) == FEATURE_INFO_CRATER)
+	{
+		feature->SetIndestructable(true);
+	}
+#endif
 	return feature;
 }
 
 GPlayer* Feature::GetPlayer()
 {
-	return &GGame::g_game->players[GGame::g_game->NeutralPlayerIndex];
+	return GGame::g_game->GetNeutralPlayer();
 }
 
 PlannedMultiMapFixed* Feature::ConvertToPlanned()
@@ -47,30 +73,18 @@ PlannedFeature::PlannedFeature(const MapCoords& coords, const GFeatureInfo* info
 	Owner = owner;
 }
 
-#ifdef VERSION_BW1WCI
-uint32_t PlannedFeature::GetSaveType()
-{
-	return GAME_THING_TYPE_PLANNED_FEATURE;
-}
-
-char* PlannedFeature::GetDebugText()
-{
-	return "PlannedFeature:";
-}
-#endif
-
 const GFeatureInfo* PlannedFeature::GetInfo()
 {
-	return (const GFeatureInfo*)info.Get();
+	return static_cast<const GFeatureInfo*>(info.Get());
 }
 
 MultiMapFixed* PlannedFeature::CreatePlanned(float percent_built)
 {
-	float yAngle = YAngle;
-	if (GetInfo()->IsOkToCreateAtPos(Pos, yAngle, GetScale()))
+	const float placementAngle = GetAngle();
+	if (GetInfo()->IsOkToCreateAtPos(Pos, placementAngle, GetScale()))
 	{
-		float angle = YAngle;
-		return Feature::Create(Pos, GetInfo(), angle, GetScale(), percent_built, true);
+		const float creationAngle = GetAngle();
+		return Feature::Create(Pos, GetInfo(), creationAngle, GetScale(), percent_built, true);
 	}
 	return NULL;
 }
@@ -95,24 +109,29 @@ bool32_t PlannedFeature::Load(GameOSFile& file)
 	return false;
 }
 
-uint32_t Feature::SaveObject(LHOSFile& file, const MapCoords* coords)
+static inline int EncodeScriptFloat(float value)
 {
-	char text[200];
-	char coordText[100];
-	char infoText[100];
+	return static_cast<int>(value * SCRIPT_SAVE_FLOAT_SCALE);
+}
 
-	uint32_t saved = CheckAndSetSaved();
-	if (saved)
+uint32_t Feature::SaveObject(LHOSFile& file, const MapCoords* origin)
+{
+	const bool32_t shouldSave = CheckAndSetSaved();
+	if (shouldSave)
 	{
-		MapCoords relative = (coords != NULL) ? (Pos - *coords) : Pos;
-		float     scale = GetScale();
-		float     yAngle = GetYAngle();
-		sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_NEW_FEATURE),
-		        relative.ConvertToText(coordText), GetInfoText(infoText), (int)(yAngle * SCRIPT_SAVE_FLOAT_SCALE),
-		        (int)(scale * SCRIPT_SAVE_FLOAT_SCALE), UnderConstruction);
-		GSetup::WriteToFile(this, file, text, strlen(text));
+		char commandText[200];
+		char coordText[100];
+		char infoText[100];
+
+		MapCoords   relativePos = (origin != NULL) ? (Pos - *origin) : Pos;
+		const float scale = GetScale();
+		const float yAngle = GetYAngle();
+		sprintf(commandText, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_NEW_FEATURE),
+		        relativePos.ConvertToText(coordText), GetInfoText(infoText), EncodeScriptFloat(yAngle),
+		        EncodeScriptFloat(scale), UnderConstruction);
+		GSetup::WriteToFile(this, file, commandText, strlen(commandText));
 	}
-	return saved;
+	return shouldSave;
 }
 
 SCRIPT_OBJECT_TYPE Feature::GetScriptObjectType()
@@ -122,7 +141,7 @@ SCRIPT_OBJECT_TYPE Feature::GetScriptObjectType()
 
 bool32_t Feature::IsMushroom(Creature* creature)
 {
-	return GetInfo() - GFeatureInfo::Infos == FEATURE_INFO_MAGIC_MUSHROOM;
+	return GetFeatureTableOffsetInRecords(GetInfo()) == FEATURE_INFO_MAGIC_MUSHROOM;
 }
 
 const char* GFeatureInfo::GetInfoText() const
@@ -132,36 +151,46 @@ const char* GFeatureInfo::GetInfoText() const
 
 char* Feature::GetInfoText(char* buffer)
 {
-	sprintf(buffer, "%s", ((const GFeatureInfo*)info)->GetInfoText());
+	sprintf(buffer, "%s", GetInfo()->GetInfoText());
 	return buffer;
 }
 
 int Feature::GetInfoFromText(char* text)
 {
-	int index = 0;
-	for (GFeatureInfo* info = GFeatureInfo::Infos; info < &GFeatureInfo::Infos[FEATURE_INFO_LAST]; info++)
+	int featureIndex = 0;
+	for (const GFeatureInfo* info = GFeatureInfo::Infos; info < &GFeatureInfo::Infos[FEATURE_INFO_LAST];
+	     ++info, ++featureIndex)
 	{
 		if (_stricmp(text, info->GetInfoText()) == 0)
 		{
-			return index;
+			return featureIndex;
 		}
-		index++;
 	}
 	return FEATURE_INFO_LAST;
 }
 
+static inline bool32_t IsArkDryDock(Feature* feature)
+{
+	return GetFeatureTableOffsetInRecords(feature->GetInfo()) == FEATURE_INFO_ARK_DRY_DOCK;
+}
+
 bool32_t Feature::IsDrawBuilding()
 {
-	if (GetInfo() - GFeatureInfo::Infos == FEATURE_INFO_ARK_DRY_DOCK)
+	if (IsArkDryDock(this))
 	{
 		return !IsBuilt();
 	}
 	return MultiMapFixed::IsDrawBuilding();
 }
 
+static inline bool32_t ShowDryDockHelp(Feature* feature)
+{
+	return IsArkDryDock(feature) && feature->GetPercentBuilt() >= 1.0f;
+}
+
 HELP_TEXT Feature::GetQueryFirstEnumText()
 {
-	if (GetInfo() - GFeatureInfo::Infos == FEATURE_INFO_ARK_DRY_DOCK && GetPercentBuilt() >= 1.0f)
+	if (ShowDryDockHelp(this))
 	{
 		return (HELP_TEXT)HELP_TEXT_QUESTION_FEATURE_INFO_ARK_DRY_DOCK_01;
 	}
@@ -170,32 +199,12 @@ HELP_TEXT Feature::GetQueryFirstEnumText()
 
 HELP_TEXT Feature::GetQueryLastEnumText()
 {
-	if (GetInfo() - GFeatureInfo::Infos == FEATURE_INFO_ARK_DRY_DOCK && GetPercentBuilt() >= 1.0f)
+	if (ShowDryDockHelp(this))
 	{
 		return (HELP_TEXT)HELP_TEXT_QUESTION_FEATURE_INFO_ARK_DRY_DOCK_01;
 	}
 	return Object::GetQueryLastEnumText();
 }
-
-#ifdef VERSION_BW1WCI
-bool32_t Feature::IsEggTree()
-{
-	int type = GetInfo() - GFeatureInfo::Infos;
-	if (type == FEATURE_INFO_EGG_TREE)
-	{
-		return true;
-	}
-	if (type == FEATURE_INFO_EGG_TREE_2)
-	{
-		return true;
-	}
-	if (type == FEATURE_INFO_EGG_TREE_3)
-	{
-		return true;
-	}
-	return type == FEATURE_INFO_EGG_TREE_4;
-}
-#endif
 
 GFlowersInfo GFlowersInfo::Infos[FLOWERS_INFO_LAST];
 
@@ -216,7 +225,7 @@ Flowers* Flowers::Create(const MapCoords& coords, const GFlowersInfo* info, floa
 
 void Flowers::CallVirtualFunctionsForCreation(const MapCoords& coords)
 {
-	MultiMapFixed::CallVirtualFunctionsForCreation(coords);
+	Feature::CallVirtualFunctionsForCreation(coords);
 	if (Game3dObject != NULL)
 	{
 		Game3dObject->UpdateMelting();
@@ -226,22 +235,145 @@ void Flowers::CallVirtualFunctionsForCreation(const MapCoords& coords)
 	}
 }
 
-uint32_t Flowers::SaveObject(LHOSFile& file, const MapCoords* coords)
+uint32_t Flowers::SaveObject(LHOSFile& file, const MapCoords* origin)
 {
-	char text[200];
-	char coordText[100];
-	char infoText[100];
-
-	uint32_t saved = CheckAndSetSaved();
-	if (saved)
+	const bool32_t shouldSave = CheckAndSetSaved();
+	if (shouldSave)
 	{
-		MapCoords relative = (coords != NULL) ? (Pos - *coords) : Pos;
-		float     scale = GetScale();
-		float     yAngle = GetYAngle();
-		sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_FLOWERS),
-		        relative.ConvertToText(coordText), GetInfoText(infoText), (int)(yAngle * SCRIPT_SAVE_FLOAT_SCALE),
-		        (int)(scale * SCRIPT_SAVE_FLOAT_SCALE));
-		GSetup::WriteToFile(this, file, text, strlen(text));
+		char commandText[200];
+		char coordText[100];
+		char infoText[100];
+
+		MapCoords   relativePos = (origin != NULL) ? (Pos - *origin) : Pos;
+		const float scale = GetScale();
+		const float yAngle = GetYAngle();
+		sprintf(commandText, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_FLOWERS),
+		        relativePos.ConvertToText(coordText), GetInfoText(infoText), EncodeScriptFloat(yAngle),
+		        EncodeScriptFloat(scale));
+		GSetup::WriteToFile(this, file, commandText, strlen(commandText));
 	}
-	return saved;
+	return shouldSave;
 }
+
+#ifdef VERSION_BW1WCI
+void Feature::CallVirtualFunctionsForCreation(const MapCoords& coords)
+{
+	MultiMapFixed::CallVirtualFunctionsForCreation(coords);
+	if (Game3dObject->GetMesh() == LH3DMesh::GetPackedMesh(MSH_O_EGGTREE))
+	{
+		Game3dObject->SetShadowOnTextureChroma(true);
+	}
+	if (Game3dObject->GetMesh() == LH3DMesh::GetPackedMesh(MSH_B_CREATURE_RACE_PILLER))
+	{
+		Game3dObject->SetDisappear(false);
+	}
+}
+
+SCRIPT_OBJECT_TYPE Flowers::GetScriptObjectType()
+{
+	return SCRIPT_OBJECT_TYPE_FLOWERS;
+}
+
+float Feature::GetRoutePlanRadius(Creature* creature)
+{
+	if (IsEggTree())
+	{
+		return 1.0f;
+	}
+	return Object::GetRoutePlanRadius(creature);
+}
+
+bool32_t Feature::IsEggTree()
+{
+	const int offset = GetFeatureTableOffsetInRecords(GetInfo());
+	if (offset == FEATURE_INFO_EGG_TREE)
+	{
+		return true;
+	}
+	if (offset == FEATURE_INFO_EGG_TREE_2)
+	{
+		return true;
+	}
+	if (offset == FEATURE_INFO_EGG_TREE_3)
+	{
+		return true;
+	}
+	return offset == FEATURE_INFO_EGG_TREE_4;
+}
+
+void Feature::AddToRoutePlan(RPHolder* holder, Creature* creature, bool32_t update,
+                             void(__cdecl* add_function)(intptr_t object_id, Point2D position, float radius,
+                                                         bool32_t update))
+{
+	if (GetMesh() == MSH_BOWLINGTHING)
+	{
+		static int   BowlingRoutePointsPerEdge = 7;
+		static float BowlingRouteRadius = 7.0f;
+
+		const intptr_t objectId = reinterpret_cast<intptr_t>(this);
+		float          scaledRadius = Game3dObject->scale;
+		scaledRadius *= BowlingRouteRadius;
+
+		LHMatrix matrix;
+		GetWorldMatrix(&matrix);
+
+		int         sample;
+		const float frontStepX = BOWLING_ROUTE_WIDTH / BowlingRoutePointsPerEdge;
+		LHPoint     edgeStep(frontStepX, 0.0f, 0.0f);
+		for (sample = 0; sample < BowlingRoutePointsPerEdge; sample++)
+		{
+			LHPoint frontEdgePoint(-BOWLING_ROUTE_HALF_WIDTH, 0.0f, BOWLING_ROUTE_FRONT);
+			frontEdgePoint += edgeStep * sample;
+			matrix.TransformPoint(frontEdgePoint);
+			if (add_function != NULL)
+			{
+				add_function(objectId, Point2D(frontEdgePoint.x, frontEdgePoint.z), scaledRadius, update);
+			}
+			else
+			{
+				holder->AddObject(objectId, Point2D(frontEdgePoint.x, frontEdgePoint.z), scaledRadius, update);
+			}
+		}
+
+		const float sideStepZ = -(BOWLING_ROUTE_LENGTH / BowlingRoutePointsPerEdge);
+		edgeStep.Set(0.0f, 0.0f, sideStepZ);
+		for (sample = 0; sample < BowlingRoutePointsPerEdge; sample++)
+		{
+			LHPoint leftEdgePoint(-BOWLING_ROUTE_HALF_WIDTH, 0.0f, BOWLING_ROUTE_FRONT);
+			leftEdgePoint += edgeStep * sample;
+			matrix.TransformPoint(leftEdgePoint);
+			if (add_function != NULL)
+			{
+				add_function(objectId, Point2D(leftEdgePoint.x, leftEdgePoint.z), scaledRadius, update);
+			}
+			else
+			{
+				holder->AddObject(objectId, Point2D(leftEdgePoint.x, leftEdgePoint.z), scaledRadius, update);
+			}
+		}
+
+		for (sample = 0; sample < BowlingRoutePointsPerEdge; sample++)
+		{
+			LHPoint rightEdgePoint(BOWLING_ROUTE_HALF_WIDTH, 0.0f, BOWLING_ROUTE_FRONT);
+			rightEdgePoint += edgeStep * sample;
+			matrix.TransformPoint(rightEdgePoint);
+			if (add_function != NULL)
+			{
+				add_function(objectId, Point2D(rightEdgePoint.x, rightEdgePoint.z), scaledRadius, update);
+			}
+			else
+			{
+				holder->AddObject(objectId, Point2D(rightEdgePoint.x, rightEdgePoint.z), scaledRadius, update);
+			}
+		}
+	}
+	else if (IsEggTree())
+	{
+		SimpleAddToRoutePlan(holder, creature, update, add_function);
+	}
+	else
+	{
+		Object::AddToRoutePlan(holder, creature, update, add_function);
+	}
+}
+#endif

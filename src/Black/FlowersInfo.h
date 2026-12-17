@@ -20,7 +20,7 @@ class GObjectInfo;
 class GFlowersInfo : public GFeatureInfo
 {
 public:
-	uint32_t field_0x124;
+	float GrowthSpeed;
 
 	// Override methods
 
@@ -32,8 +32,11 @@ public:
 	// BW1W120 00cc9748
 	static GFlowersInfo Infos[FLOWERS_INFO_LAST];
 
+	// BW1W120 inlined BW1M119 010d4ae0
+	static GFlowersInfo* GetInfo() { return Infos; }
+
 	// TODO(#377): The original declared this class in Feature.h.
-	INFO_DATA_BLOCK(field_0x124, field_0x124)
+	INFO_DATA_BLOCK(GrowthSpeed, GrowthSpeed)
 	INFO_DERIVED_LOADERS(106, "Feature.h", GFeatureInfo)
 };
 

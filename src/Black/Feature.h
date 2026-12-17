@@ -9,6 +9,13 @@
 
 #include "MultiMapFixed.h" /* For struct MultiMapFixed */
 
+#ifdef VERSION_BW1WCI
+#define BOWLING_ROUTE_WIDTH      29.0f
+#define BOWLING_ROUTE_HALF_WIDTH (BOWLING_ROUTE_WIDTH * 0.5f)
+#define BOWLING_ROUTE_LENGTH     24.5f
+#define BOWLING_ROUTE_FRONT      19.5f
+#endif
+
 // Forward Declares
 
 class Base;
@@ -71,13 +78,14 @@ public:
 	// BW1W120 00518690 BW1M119 01026430
 	virtual void Draw();
 	// BW1W120 005275b0 BW1M119 010d57e0
-	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* coords);
+	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* origin);
 #ifdef VERSION_BW1WCI
 	// BW1WCI 0053c520 BW1MCI119 010e61f0
 	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
 	// BW1WCI 0053c630 BW1MCI119 010e5b10
 	virtual void AddToRoutePlan(RPHolder* holder, Creature* creature, bool32_t update,
-	                            void(__cdecl* add_function)(int, Point2D, float, int));
+	                            void(__cdecl* add_function)(intptr_t object_id, Point2D position, float radius,
+	                                                        bool32_t update));
 	// BW1WCI 0053c5b0 BW1MCI119 010e6110
 	virtual float GetRoutePlanRadius(Creature* creature);
 #endif

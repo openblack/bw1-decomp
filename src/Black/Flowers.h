@@ -22,6 +22,10 @@ class Flowers : public Feature
 public:
 	// Override methods
 
+#ifdef VERSION_BW1WCI
+	// BW1WCI 0053c5a0 BW1MCI119 010e61b0
+	virtual SCRIPT_OBJECT_TYPE GetScriptObjectType();
+#endif
 	// BW1W120 00527980 BW1M119 010d4600
 	virtual LH3DObject::ObjectType Get3DType() { return LH3DObject::MORPHABLE; }
 	// BW1W120 00527990 BW1M119 010d4630
@@ -29,9 +33,9 @@ public:
 	// BW1W120 005279a0 BW1M119 010d4670
 	virtual char* GetDebugText() { return "Flowers:"; }
 	// BW1W120 00527a30 BW1M119 010d4850
-	virtual void CallVirtualFunctionsForCreation(const MapCoords& param_1);
+	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
 	// BW1W120 00527a80 BW1M119 010d46b0
-	virtual uint32_t SaveObject(LHOSFile& param_1, const MapCoords* param_2);
+	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* origin);
 
 	// BW1W120 00560fa0 BW1M119 inlined
 	Flowers() {}
