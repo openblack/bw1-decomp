@@ -77,6 +77,7 @@ public:
 	uint32_t field_0x54;
 	long     field_0x58[8];
 
+	// BW1W120 inlined BW1M119 014b31c0
 	CPDesireNodeInfo(char* name, float (GComputerPlayer::*find_function)(CPDesireNode& node),
 	                 float (GComputerPlayer::*cheat_function)(CPDesireNode& node),
 	                 bool32_t (GComputerPlayer::*perform_function)(CPDesireNode& node), float field_0x48_value,
