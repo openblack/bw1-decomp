@@ -2387,6 +2387,16 @@
 0x005EB0C3 padding_bytes 50518bcee8affdffff5ec20400  # LeashStatus
 0x005EB124 padding_bytes 005ec204005f33c05ec20400  # LeashStatus
 0x005EB233 padding_bytes 4e1451508bcee8eee9e4feffff  # LevelOfDetail
+0x005EDFC5 padding_bytes c7052c15da00ffffffffc3  # LHNetBase
+0x005EE166 padding_bytes 919500d91d2815da00c3  # LHNetBase
+0x005EE245 padding_bytes ffc6052ddccc0000c21400  # LHNetBase
+0x005EE415 padding_bytes 0089025f8bc6e97affffff  # LHNetBase
+0x005EE9F5 padding_bytes 833823750383e97afcffff  # LHNetBase
+0x005EEBB7 padding_bytes c75f5e5de9fafeffff  # LHNetBase
+0x005EF2F5 padding_bytes 7c000000e897e90bfcffff  # LHNetBase
+0x005EF406 padding_bytes d800e88895f6ffc21400  # LHNetBase
+0x005EF557 padding_bytes 1de2ff33e9a6feffff  # LHNetBase
+0x005EF796 padding_bytes c95e74058be9b7fdffff  # LHNetBase
 0x005F8C6B copy_run 0x005F88D5  # Lobbybox
 0x005F8C95 jmp_run 0x005F8C6B  # Lobbybox
 0x005F95EA copy_run 0x005F8C93  # Lobbybox
