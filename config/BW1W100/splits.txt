@@ -1023,11 +1023,12 @@ Black/EditorIconStrip.cpp:
 	.text       start:0x004FB9A0 end:0x004FC1C0
 	.rdata      start:0x00817218 end:0x00817264
 	.rdata$r    start:0x008DF9F8 end:0x008DFA44
-	.data       start:0x00B16B98 end:0x00B16E58
+	.data       start:0x00B16B98 end:0x00B16BD4
 
 Black/EditorPhysics.cpp:
 	.text       start:0x004FC1C0 end:0x004FC340
 	.rdata      start:0x00817264 end:0x00817294
+	.data       start:0x00B16BD4 end:0x00B16DF8
 	.bss        start:0x00BE7740 end:0x00BE7988
 
 Black/Effect.cpp:
@@ -1035,6 +1036,7 @@ Black/Effect.cpp:
 	.rdata      start:0x00817294 end:0x00817318
 	.rdata$r    start:0x008DFA48 end:0x008DFB3C
 	.CRT$XCU    start:0x008F6538 end:0x008F6540 align:4
+	.data       start:0x00B16DF8 end:0x00B16E58
 	.bss        start:0x00BE7988 end:0x00BEAA98
 
 Black/fallingspell.cpp:

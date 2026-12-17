@@ -1090,19 +1090,21 @@ Black/EditorIconStrip.cpp:
 	.rdata      start:0x008DDACC end:0x008DDB18
 	.rdata$r    start:0x00A2C0F8 end:0x00A2C144
 	.CRT$XCU    start:0x00A467E8 end:0x00A467FC align:4
-	.data       start:0x00C69B90 end:0x00C6A40C
+	.data       start:0x00C69B90 end:0x00C69BD4
 
 Black/EditorPhysics.cpp:
-	.text       start:0x00527890 end:0x00527E80
+	.text       start:0x00527890 end:0x00527D90
 	.rdata      start:0x008DDB18 end:0x008DDB48
-	.CRT$XCU    start:0x00A467FC end:0x00A46814 align:4
+	.CRT$XCU    start:0x00A467FC end:0x00A46800 align:4
+	.data       start:0x00C69BD4 end:0x00C69E60
 	.bss        start:0x00D473A0 end:0x00D475E8
 
 Black/Effect.cpp:
-	.text       start:0x00527E80 end:0x00528B20
+	.text       start:0x00527D90 end:0x00528B20
 	.rdata      start:0x008DDB48 end:0x008DDBCC
 	.rdata$r    start:0x00A2C148 end:0x00A2C23C
-	.CRT$XCU    start:0x00A46814 end:0x00A46824 align:4
+	.CRT$XCU    start:0x00A46800 end:0x00A46824 align:4
+	.data       start:0x00C69E60 end:0x00C6A40C
 	.bss        start:0x00D475E8 end:0x00D4A6F8
 
 Black/ExtraFeatures.cpp:
