@@ -58,11 +58,6 @@ static void EmptyFrontend(int arg0, int arg1, int arg2, int arg3, int arg4, int 
 #include "GameVideo.h" /* For PauseGame */
 #include <stdio.h>     /* For sprintf, swprintf */
 
-class CImmMouse;
-
-// BW1W120 00d18588
-extern CImmMouse* ImmersionMouse;
-
 #include "ChannelBox.h"
 #include "NewProfileBox.h"
 #include "TattooEditor.h"
@@ -1504,7 +1499,7 @@ void AddOptionsTabs(int selected)
 	int width = SetupBox::CurrentInitBox->BackgroundWidth;
 	int height = SetupBox::CurrentInitBox->BackgroundHeight;
 	int numTabs = OPTIONS_TAB_COUNT - 1;
-	if (ImmersionMouse != NULL)
+	if (GInterface::IsImmersionInstalled())
 	{
 		numTabs = OPTIONS_TAB_COUNT;
 	}

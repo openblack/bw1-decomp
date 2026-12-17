@@ -23,7 +23,8 @@ public:
 			uint8_t field_0x8_6 : 2;
 			uint8_t Select : 1;
 			uint8_t Apply : 1;
-			uint8_t field_0x9_2 : 2;
+			uint8_t Drop : 1;
+			uint8_t DoubleApply : 1;
 			uint8_t RSystemStopped : 1;
 			uint8_t SelectLockOff : 1;
 			uint8_t ApplyLockOff : 1;
@@ -37,9 +38,10 @@ public:
 		struct
 		{
 			uint8_t Zoom : 1;
-			uint8_t field_0x10_1 : 1;
+			uint8_t SelectHeld : 1;
 			uint8_t DoubleClicked : 1;
-			uint8_t field_0x10_3 : 5;
+			uint8_t ContinuousRecognition : 1;
+			uint8_t field_0x10_4 : 4;
 		};
 	};
 	uint8_t field_0x11[3];
@@ -58,6 +60,14 @@ public:
 	bool32_t IsApply() const { return Apply == 1; }
 	// BW1W120 inlined BW1M119 011f7580
 	void ClearWaitForGive() { WaitForGive = 0; }
+	// BW1W120 inlined BW1M119 inlined
+	void SetZoom() { Zoom = 1; }
+	// BW1W120 inlined BW1M119 01369050
+	void SetLocked() { Locked = 1; }
+	// BW1W120 inlined BW1M119 01370b80
+	void SetApply() { Apply = 1; }
+	// BW1W120 inlined BW1M119 inlined
+	bool32_t IsLandscapeLocked() const { return LandscapeLocked; }
 	// BW1W120 005d6520
 	void SetSelectLock();
 	// BW1W120 005d6540 BW1M119 015e1820
@@ -66,7 +76,7 @@ public:
 	// Override methods
 
 	// BW1W120 005ce340 BW1M119 01364290
-	virtual ~GInterfaceFlags();
+	virtual ~GInterfaceFlags() {}
 };
 
 #endif /* BW1_DECOMP_INTERFACE_FLAGS_INCLUDED_H */

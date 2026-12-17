@@ -121,10 +121,6 @@ static SafeDiscRecord Record = {
 };
 #endif
 
-class CImmMouse;
-
-// BW1W120 00d18588
-extern CImmMouse* ImmersionMouse;
 // BW1W120 00c37c00 BW1M119 null
 extern bool32_t g_b_p4_improvement;
 // BW1W120 00ea1aa4 BW1M119 null
@@ -510,7 +506,7 @@ void RunAlexFX(int stage)
 			                    100.0f);
 		}
 #endif
-		if (GatheringText::bubmat != NULL && ImmersionMouse != NULL)
+		if (GatheringText::bubmat != NULL && GInterface::IsImmersionInstalled())
 		{
 			static bool32_t immersionStarted = false;
 			if (!immersionStarted)

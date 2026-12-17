@@ -2938,9 +2938,11 @@ enum     IMMERSION_EFFECT_TYPE
     IMMERSION_EFFECT_TYPE_HANOI                     =  45 ,
     IMMERSION_EFFECT_TYPE_PLANT_OBJECT              =  46 ,
     IMMERSION_EFFECT_TYPE_HAND_OVER_TELEPORT        =  47 ,
+#ifdef VERSION_BW1WCI
     IMMERSION_EFFECT_TYPE_HAND_OVER_SPECIAL_CROPS   =  48 ,
     IMMERSION_EFFECT_TYPE_CANNON_FIRE               =  49 ,
-    IMMERSION_EFFECT_TYPE_LAST                      =  50 ,
+#endif // VERSION_BW1WCI
+    IMMERSION_EFFECT_TYPE_LAST
 };
 
 //*****************************************************************************

@@ -191,8 +191,9 @@ enum LH3D_CREATURE_DRAW_MODE
 #define LH3D_CREATURE_NUM_TATTOOS  8
 #endif
 
-#define LH3D_CREATURE_BLEND_EPSILON 0.0001f
-#define LH3D_CREATURE_NUM_FORCES    2
+#define LH3D_CREATURE_BLEND_EPSILON           0.0001f
+#define LH3D_CREATURE_NUM_FORCES              2
+#define LH3D_CREATURE_MAX_FIGHT_INTERSECTIONS 12
 
 #define LH3D_CREATURE_RELEASE_VELOCITY_SAMPLE_TIME 100
 #define LH3D_CREATURE_RELEASE_VELOCITY_SCALE       10.0f
@@ -332,13 +333,13 @@ public:
 	uint8_t                 field_0x4b25[0x3];
 	int                     field_0x4b28;
 	int                     field_0x4b2c;
-	int                     field_0x4b30;
-	long                    field_0x4b34[12];
-	uint32_t                field_0x4b64[12];
-	int                     field_0x4b94[12];
-	MeshIntersect           field_0x4bc4[12];
-	LHPoint                 field_0x4da4[12];
-	LHPoint                 field_0x4e34[12];
+	int                     NumFightIntersections;
+	long                    FightIntersectionTypes[LH3D_CREATURE_MAX_FIGHT_INTERSECTIONS];
+	uint32_t                FightIntersectionAges[LH3D_CREATURE_MAX_FIGHT_INTERSECTIONS];
+	int                     FightIntersectionFrames[LH3D_CREATURE_MAX_FIGHT_INTERSECTIONS];
+	MeshIntersect           FightIntersectionMeshes[LH3D_CREATURE_MAX_FIGHT_INTERSECTIONS];
+	LHPoint                 FightIntersectionLocalPositions[LH3D_CREATURE_MAX_FIGHT_INTERSECTIONS];
+	LHPoint                 FightIntersectionPositions[LH3D_CREATURE_MAX_FIGHT_INTERSECTIONS];
 	LHPoint                 AttackPositions[12];
 	DestructionBone         DestructionBones[12];
 	int                     field_0x5044;
@@ -444,7 +445,7 @@ public:
 	LHPoint                 RPLookPoint;
 	char                    FileName[32];
 	char                    SoundBankName[32];
-	int                     field_0x5794;
+	bool32_t                HandOrientation;
 	int                     field_0x5798;
 	FIGHT_CONTROL_AI        AutoFightStatus;
 	int                     field_0x57a0;
@@ -781,9 +782,9 @@ public:
 	// BW1W120 0048a3d0 BW1M119 011f4070
 	void DecFightQueueSize();
 	// BW1W120 0048a420 BW1M119 011f3f60
-	void AddFightIntersection(long param_1, MeshIntersect& intersect);
+	void AddFightIntersection(long type, MeshIntersect& intersect);
 	// BW1W120 0048a490 BW1M119 011f3e80
-	void AddFightIntersection(LHPoint& param_1, LHPoint& param_2);
+	void AddFightIntersection(LHPoint& position, LHPoint& local_position);
 	// BW1W120 0048a580 BW1M119 011f3cb0
 	bool IsBlocking();
 	// BW1W120 0048a5e0 BW1M119 011f2b30

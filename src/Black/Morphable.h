@@ -116,6 +116,8 @@ public:
 	uint32_t AddHairGroup();
 	// BW1W120 00617620 BW1M119 01112090
 	void SelectMesh(int param_1);
+	// BW1W120 006177e0 BW1M119 01112010
+	void SetActive();
 	// BW1W120 00617860 BW1M119 null
 	void SetCycleAnim(long anim_index);
 	// BW1W120 00617ae0 BW1M119 011116d0

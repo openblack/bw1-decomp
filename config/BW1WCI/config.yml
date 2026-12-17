@@ -1386,7 +1386,7 @@ add_relocations:
 # WorshipSpellIcon::PutFullyChargedPowerUpSeedInHand calls PlaceObjectInMagicHand.
   - source: 0x00797FC0
     type: x86_rel32
-    target: '?PlaceObjectInMagicHand@GInterface@@QAEXPAVObject@@@Z'
+    target: '?PlaceObjectInMagicHand@GInterface@@QAEHPAVObject@@@Z'
 # UniverseRoom::~UniverseRoom's jump to PictureRoomBase::~PictureRoomBase (dtk leaves it unrelocated).
   - source: 0x007B5067
     type: x86_rel32
@@ -2846,6 +2846,10 @@ add_relocations:
   - source: 0x008D1621
     type: x86_abs32
     target: '$T104261'
+# CImmMouse's local vtable: deleting destructor.
+  - source: 0x00982160
+    type: x86_abs32
+    target: '??_ECImmMouse@@UAEPAXI@Z'
 # WorshipSpellIcon vtable entries.
   - source: 0x00A0D310
     type: x86_abs32

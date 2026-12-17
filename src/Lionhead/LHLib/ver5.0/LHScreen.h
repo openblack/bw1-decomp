@@ -89,6 +89,8 @@ struct LHScreen
 	uint16_t Height() { return height; }
 	// BW1W120 inlined BW1M119 01145130 (LHCombined Release)
 	LHCoord GetMSWindowClientOffset() { return MsClientOffset; }
+	// BW1W120 inlined BW1M119 inlined
+	HWND GetMSWindowHandle() { return MsWindowHandle; }
 	// BW1W120 inlined BW1M119 01145840 (LHCombined Release)
 	IDirectDrawSurface7* GetBackSurface() { return PBackSurface; }
 	// BW1W120 inlined BW1M119 01131f10 (LHCombined Release)

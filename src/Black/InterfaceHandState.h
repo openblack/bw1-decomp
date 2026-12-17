@@ -52,7 +52,7 @@ public:
 	// Override methods
 
 	// BW1W120 005ce360 BW1M119 01364200
-	virtual ~InterfaceHandState();
+	virtual ~InterfaceHandState() {}
 
 	// Non-virtual methods
 

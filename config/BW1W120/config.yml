@@ -3141,6 +3141,10 @@ add_relocations:
   - source: 0x008A6591
     type: x86_abs32
     target: '$T104037'
+# CImmMouse's local vtable: deleting destructor.
+  - source: 0x0092AB70
+    type: x86_abs32
+    target: '??_ECImmMouse@@UAEPAXI@Z'
 # WorshipSpellIcon vtable entries.
   - source: 0x0099D87C
     type: x86_abs32

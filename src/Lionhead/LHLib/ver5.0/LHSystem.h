@@ -245,10 +245,10 @@ struct LHSys
 	TRACKMOUSEEVENT TrackMouseEventInfo; /* 0x7098 */
 	HACCEL          Accel;               /* 0x70a8 */
 	uint8_t         field_0x70ac[4];
-	HMENU           Menu;         /* 0x70b0 */
-	HWND            Window;       /* 0x70b4 the game's top-level window */
-	uint8_t         field_0x70b8; /* 256-colour failure marker (byte store in LHScreen::ChangeMode) */
-	uint8_t         field_0x70b9;
+	HMENU           Menu;               /* 0x70b0 */
+	HWND            Window;             /* 0x70b4 the game's top-level window */
+	uint8_t         field_0x70b8;       /* 256-colour failure marker (byte store in LHScreen::ChangeMode) */
+	bool            InterfaceRecording; /* 0x70b9 */
 	bool            TurnOffMouseMove;   /* 0x70ba */
 	uint8_t         AltTabPending;      /* 0x70bb */
 	int             AppMinimized;       /* 0x70bc */

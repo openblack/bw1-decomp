@@ -4,7 +4,7 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t, uint8_t */
 
-#include <chlasm/Enum.h> /* For enum HOLD_TYPE, enum IMMERSION_EFFECT_TYPE, enum PARTICLE_TYPE, enum POWER_UP_TYPE */
+#include <chlasm/Enum.h> /* For enum GESTURE_TYPE, enum HOLD_TYPE, enum IMMERSION_EFFECT_TYPE, enum PARTICLE_TYPE, enum POWER_UP_TYPE */
 #include <chlasm/ScriptEnums.h> /* For enum SCRIPT_OBJECT_TYPE */
 
 #include <Lionhead/LHLib/ver5.0/LHListNode.h> /* For LHListNode */
@@ -58,8 +58,8 @@ public:
 	uint8_t                 DrawnInHand;        /* 0x90 */
 	uint8_t                 field_0x91[0x3];
 	uint32_t                HandFrames;
-	uint32_t                field_0x98;
-	LHListNode<SpellSeed>   next; /* 0x9c */
+	uint32_t                CastLock; /* 0x98 */
+	LHListNode<SpellSeed>   next;     /* 0x9c */
 
 	// Override methods
 
@@ -183,6 +183,10 @@ public:
 	float GetChantRequiredForSpellSeed(POWER_UP_TYPE power_up);
 	// BW1W120 00729900 BW1M119 015317a0
 	void SetWaitBeforeActive(bool wait);
+	// BW1W120 00729af0 BW1M119 01531220
+	bool32_t GestureWillCast(uint8_t gesture) const;
+	// BW1W120 00729ac0 BW1M119 01531350
+	GESTURE_TYPE GetCastGesture() const;
 	// BW1W120 00729a30 BW1M119 015314e0
 	float AddToChantStore(float amount);
 	// BW1W120 007289c0 BW1M119 01533820

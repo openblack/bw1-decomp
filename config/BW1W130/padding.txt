@@ -2349,6 +2349,24 @@
 0x005DB936 jmp_run 0x005DB7F5  # InterfaceHandState
 0x005DBAAB copy_run 0x005DB936  # InterfaceHandState
 0x005DBB18 jmp_run 0x005DBAAB  # InterfaceHandState
+0x005DBBA5 copy_run 0x005DBB18  # InterfaceImmersion
+0x005DBBFA call_filler 0x004034F9 0xFF  # InterfaceImmersion
+0x005DBC65 copy_run 0x005DBBFA  # InterfaceImmersion
+0x005DBEB2 jmp_run 0x005DBC65  # InterfaceImmersion
+0x005DC0B2 jmp_run 0x005DBEB2  # InterfaceImmersion
+0x005DC32A call_filler 0x004034F9 0x00  # InterfaceImmersion
+0x005DC42B copy_run 0x005DC32A  # InterfaceImmersion
+0x005DC499 jmp_run 0x005DC42B  # InterfaceImmersion
+0x005DC502 copy_run 0x005DC499  # InterfaceImmersion
+0x005DC5C8 copy_run 0x005DC502  # InterfaceImmersion
+0x005DC661 copy_run 0x005DC5C8  # InterfaceImmersion
+0x005DC717 jmp_run 0x005DC661  # InterfaceImmersion
+0x005DC7E6 copy_run 0x005DC717  # InterfaceImmersion
+0x005DC893 jmp_run 0x005DC7E6  # InterfaceLeash
+0x005DC8BB jmp_run 0x005DC893  # InterfaceLeash
+0x005DCB45 copy_run 0x005DC8BB  # InterfaceLeash
+0x005DCF22 copy_run 0x005DCB45  # InterfaceLeash
+0x005DD00A call_filler 0x004034F9 0xC3  # InterfaceLeash
 0x005E15CB padding_bytes 80e2ff5ec3  # JCGameBlock
 0x005E1612 padding_bytes 00c39033c089018941e9abffffff  # JCGameBlock
 0x005E1647 padding_bytes 10000000008bc65ec3  # JCGameBlock
