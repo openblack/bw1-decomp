@@ -62,10 +62,8 @@ static_assert(sizeof(ControlDescriptionData) == 0x40, "Data type is of wrong siz
 
 struct InnerRoom
 {
-	uint32_t     field_0x0;
-	uint32_t     field_0x4;
-	uint32_t     field_0x8;
-	float        field_0xc;
+	LHPoint      Position;
+	float        Radius;
 	uint8_t      field_0x10;
 	LH3DMesh*    Mesh;
 	LH3DObject*  Object;
@@ -120,7 +118,7 @@ public:
 	// BW1W120 00799e60 BW1M119 015468c0
 	virtual void Update();
 	// BW1W120 0079a3a0 BW1M119 01545990
-	virtual void UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message);
+	virtual bool32_t UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message);
 	// BW1W120 0079a5a0 BW1M119 01545900
 	virtual void UpdateKeyboard(LH_KEY key, uint16_t modifiers);
 	// BW1W120 0079a290 BW1M119 015461a0

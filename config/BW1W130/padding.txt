@@ -4606,6 +4606,11 @@
 0x00792776 jmp_run 0x007926E2  # GameOptionsRoom
 0x007927C6 copy_run 0x00792776  # GameOptionsRoom
 0x00792897 jmp_run 0x007927C6  # InterfaceHelp
+0x00794066 padding_bytes 00005e81c404010000c3  # PictureRoom
+0x0079443a padding_bytes b8e926fcffff  # PictureRoom
+0x007944a2 padding_bytes 059c94ca00ffffffff5b83c40cc3  # PictureRoom
+0x007944e4 padding_bytes 24045052e8e1b00000c20800  # PictureRoom
+0x00794534 padding_bytes 00c7059c30e800e9a4ffffff  # PictureRoom
 0x007A1CDB call_rel32 0x004034F9  # UniverseRoom
 0x007A1D05 copy_run 0x007A1CDB  # UniverseRoom
 0x007A1E63 copy_run 0x007A1D03  # UniverseRoom

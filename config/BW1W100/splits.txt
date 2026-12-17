@@ -3338,7 +3338,7 @@ Black/PictureRoom.cpp:
 	.text       start:0x00716130 end:0x00716680
 	.rdata      start:0x008D5014 end:0x008D508C
 	.rdata$r    start:0x008ED9D0 end:0x008EDA54
-	.data       start:0x00B4B174 end:0x00B4B3F8
+	.data       start:0x00B4B174 end:0x00B4B1BC
 	.bss        start:0x00D22858 end:0x00D22880
 
 Black/SaveGameRoom.cpp:
@@ -3346,7 +3346,7 @@ Black/SaveGameRoom.cpp:
 	.rdata      start:0x008D508C end:0x008D50DC
 	.rdata$r    start:0x008EDA58 end:0x008EDAA4
 	.CRT$XCU    start:0x008F733C end:0x008F7348 align:4
-	.data       start:0x00B4B3F8 end:0x00B4CCB8
+	.data       start:0x00B4B1BC end:0x00B4CCB8
 	.bss        start:0x00D22880 end:0x00D26970
 
 Black/Temple.cpp:
