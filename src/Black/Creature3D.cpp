@@ -4676,9 +4676,9 @@ void LH3DCreature::CheckFightQueue()
 			ShuntFightQueue();
 			if (creature)
 			{
-				creature->mind->learning.field_0x1522c *= 0.98f;
-				creature->mind->learning.field_0x1522c -= 0.02f;
-				CLAMP(creature->mind->learning.field_0x1522c, -1.0f, 1.0f);
+				creature->mind->learning.FightStyle *= 0.98f;
+				creature->mind->learning.FightStyle -= 0.02f;
+				CLAMP(creature->mind->learning.FightStyle, -1.0f, 1.0f);
 			}
 		}
 		else if (action & 0x4000)
@@ -4701,18 +4701,18 @@ void LH3DCreature::CheckFightQueue()
 					GGame::g_game->help_profile->Trigger(HELP_EVENT_TYPE_36);
 					if (creature)
 					{
-						creature->mind->learning.field_0x1522c *= 0.98f;
-						creature->mind->learning.field_0x1522c -= 0.02f;
-						CLAMP(creature->mind->learning.field_0x1522c, -1.0f, 1.0f);
+						creature->mind->learning.FightStyle *= 0.98f;
+						creature->mind->learning.FightStyle -= 0.02f;
+						CLAMP(creature->mind->learning.FightStyle, -1.0f, 1.0f);
 					}
 				}
 				else
 				{
 					if (creature)
 					{
-						creature->mind->learning.field_0x1522c *= 0.98f;
-						creature->mind->learning.field_0x1522c += 0.02f;
-						CLAMP(creature->mind->learning.field_0x1522c, -1.0f, 1.0f);
+						creature->mind->learning.FightStyle *= 0.98f;
+						creature->mind->learning.FightStyle += 0.02f;
+						CLAMP(creature->mind->learning.FightStyle, -1.0f, 1.0f);
 					}
 					GGame::g_game->help_profile->Trigger(HELP_EVENT_TYPE_37);
 				}

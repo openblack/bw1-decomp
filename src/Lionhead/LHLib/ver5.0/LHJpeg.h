@@ -3,6 +3,10 @@
 
 #include <stdio.h> /* For FILE */
 
+#ifdef _BASETSD_H_
+#define XMD_H
+#endif
+
 extern "C"
 {
 #include <jpeg/jpeglib.h>

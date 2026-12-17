@@ -17,8 +17,8 @@ uint32_t      PictureRoomBase::HiResPictureIndex = PICTURE_ROOM_NO_HI_RES_PICTUR
 bool32_t      PictureRoomBase::HiResPictureShown;
 LH3DMaterial* PictureRoomBase::HiResPictureMaterial;
 LH3DTexture*  PictureRoomBase::HiResPictureTexture;
-float         PictureRoomBase::HiResPicturePosition[3];
-float         PictureRoomBase::HiResPictureSize[3];
+LH3DTexture*  PictureRoomBase::LoResPictureTextures[PICTURE_ROOM_LO_RES_PICTURE_COUNT];
+LH3DMaterial* PictureRoomBase::LoResPictureMaterials[PICTURE_ROOM_LO_RES_PICTURE_COUNT];
 int           GetScrollTextSize()
 {
 	return NeedsBiggerText() ? PICTURE_ROOM_SCROLL_TEXT_SIZE_LARGE_GLYPHS : PICTURE_ROOM_SCROLL_TEXT_SIZE_NORMAL;
@@ -176,8 +176,8 @@ void PictureRoomBase::ClearHiResPicture()
 {
 	HiResPictureTexture = NULL;
 	HiResPictureMaterial = NULL;
-	memset(HiResPicturePosition, 0, sizeof(HiResPicturePosition));
-	memset(HiResPictureSize, 0, sizeof(HiResPictureSize));
+	memset(LoResPictureTextures, 0, sizeof(LoResPictureTextures));
+	memset(LoResPictureMaterials, 0, sizeof(LoResPictureMaterials));
 	HiResPictureIndex = PICTURE_ROOM_NO_HI_RES_PICTURE;
 	HiResPictureShown = false;
 }

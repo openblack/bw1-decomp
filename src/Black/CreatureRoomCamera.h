@@ -21,7 +21,7 @@ enum CREATURE_ROOM_GROUP
 struct InnerRoom;
 struct LHCoord;
 
-class CreatureRoomCamera : public InnerCamera
+struct CreatureRoomCamera : public InnerCamera
 {
 public:
 	float               field_0x46c;

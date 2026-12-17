@@ -18,7 +18,8 @@ enum PICTURE_ROOM_SCROLL_TEXT_SIZE
 	PICTURE_ROOM_SCROLL_TEXT_SIZE_LARGE_GLYPHS = 33,
 };
 
-#define PICTURE_ROOM_NO_HI_RES_PICTURE 0xffffffff
+#define PICTURE_ROOM_NO_HI_RES_PICTURE    0xffffffff
+#define PICTURE_ROOM_LO_RES_PICTURE_COUNT 3
 
 #define PICTURE_ROOM_RADIUS                 37.0f
 #define PICTURE_ROOM_FLOOR_ALPHA            0xff
@@ -32,9 +33,9 @@ public:
 	// BW1W120 00e01ee8
 	static bool32_t HiResPictureShown;
 	// BW1W120 00e01ed4
-	static float HiResPicturePosition[3];
+	static LH3DTexture* LoResPictureTextures[PICTURE_ROOM_LO_RES_PICTURE_COUNT];
 	// BW1W120 00e01ec8
-	static float HiResPictureSize[3];
+	static LH3DMaterial* LoResPictureMaterials[PICTURE_ROOM_LO_RES_PICTURE_COUNT];
 	// BW1W120 00e01ee0
 	static LH3DTexture* HiResPictureTexture;
 	// BW1W120 00e01ee4

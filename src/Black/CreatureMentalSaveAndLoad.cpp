@@ -675,7 +675,7 @@ void CreatureMental::SaveMind(Archive& archive)
 		archive << (unsigned long)learning.ObjectEatenNoFoodCounts[i];
 	}
 	archive << creature.Get()->GetCreature3D()->FightHealth;
-	archive << learning.field_0x1522c;
+	archive << learning.FightStyle;
 #ifndef VERSION_BW1W100
 	archive << (int)creature.Get()->ConfinedToObject;
 	archive << (long)creature.Get()->ConfinementPlayerNumber;
@@ -1009,7 +1009,7 @@ void CreatureMental::LoadMind(Archive& archive)
 	}
 	if (MindVersion >= CREATURE_MIND_VERSION_LESSON_FEEDBACK)
 	{
-		archive >> learning.field_0x1522c;
+		archive >> learning.FightStyle;
 	}
 #ifndef VERSION_BW1W100
 	if (MindVersion >= CREATURE_MIND_VERSION_CONFINEMENT)

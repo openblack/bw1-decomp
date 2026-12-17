@@ -96,7 +96,7 @@ CreatureLearning::CreatureLearning(Creature* creature)
 		GameTurnMagicActionLastSeen[magic] = 0;
 		NumTimesMagicActionSeen[magic] = 0;
 	}
-	field_0x1522c = 0.0f;
+	FightStyle = 0.0f;
 	for (int type = 0; type < OBJECT_TYPE_LAST; type++)
 	{
 		HeldObjectActionCounts[type] = 0;

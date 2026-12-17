@@ -11,34 +11,118 @@
 
 #include "TempleRoom.h" /* For class TempleRoom */
 
-#define CREATURE_ROOM_ENGINE_PATH "Data\\Citadel\\engine\\"
+#define CREATURE_ROOM_ENGINE_PATH          "Data\\Citadel\\engine\\"
+#define CREATURE_ROOM_INIT_PATH            "data\\citadel\\engine\\"
+#define CREATURE_ROOM_SPARKLE_TEXTURE_PATH ".\\data\\textures\\S_Fire.raw"
+#define CREATURE_ROOM_SCROLL_TEXTURE_PATH  "Data\\Textures\\ChallengeScroll.raw"
 
-#define CREATURE_ROOM_CONTROL_COUNT     4
-#define CREATURE_ROOM_NUM_SPELL_SEEDS   4
-#define CREATURE_ROOM_NUM_ICON_MESHES   53
-#define CREATURE_ROOM_NUM_OBJECTS       54
-#define CREATURE_ROOM_NUM_SMOKES        16
-#define CREATURE_ROOM_NUM_FIRE_SMOKES   2
-#define CREATURE_ROOM_NUM_MISTS         4
-#define CREATURE_ROOM_FOG_MIN           40.0f
-#define CREATURE_ROOM_FOG_MAX           150.0f
-#define CREATURE_ROOM_WATER_SPEED       2.1e-05f
-#define CREATURE_ROOM_WATER_V_SPEED     10.0f
-#define CREATURE_ROOM_SMOKE_X           160.0f
-#define CREATURE_ROOM_SMOKE_X_SPREAD    5.0f
-#define CREATURE_ROOM_SMOKE_Y           -30.0f
-#define CREATURE_ROOM_SMOKE_Y_SPREAD    23.0f
-#define CREATURE_ROOM_SMOKE_Z           -16.0f
-#define CREATURE_ROOM_SMOKE_Z_SPREAD    1.0f
-#define CREATURE_ROOM_SPIN_SPEED        0.001f
-#define CREATURE_ROOM_FIRST_SPIN_OBJECT 1
-#define CREATURE_ROOM_LAST_SPIN_OBJECT  4
-#define CREATURE_ROOM_SPIN_OBJECT_SIZE  5.0f
-#define CREATURE_ROOM_LOOK_DISTANCE     3.0f
-#define CREATURE_ROOM_HEADING_TOLERANCE 0.01f
-#define CREATURE_ROOM_SCROLL_ZOOM       0.5
-#define CREATURE_ROOM_CAMERA_FOCUS      49
-#define CREATURE_ROOM_CAMERA_POSITION   44
+#define CREATURE_ROOM_CONTROL_COUNT               4
+#define CREATURE_ROOM_NUM_SPELL_SEEDS             4
+#define CREATURE_ROOM_NUM_ICON_MESHES             53
+#define CREATURE_ROOM_NUM_OBJECTS                 54
+#define CREATURE_ROOM_NUM_SMOKES                  16
+#define CREATURE_ROOM_NUM_FIRE_SMOKES             2
+#define CREATURE_ROOM_NUM_MISTS                   4
+#define CREATURE_ROOM_FOG_MIN                     40.0f
+#define CREATURE_ROOM_FOG_MAX                     150.0f
+#define CREATURE_ROOM_WATER_SPEED                 2.1e-05f
+#define CREATURE_ROOM_WATER_V_SPEED               10.0f
+#define CREATURE_ROOM_SMOKE_X                     160.0f
+#define CREATURE_ROOM_SMOKE_X_SPREAD              5.0f
+#define CREATURE_ROOM_SMOKE_Y                     -30.0f
+#define CREATURE_ROOM_SMOKE_Y_SPREAD              23.0f
+#define CREATURE_ROOM_SMOKE_Z                     -16.0f
+#define CREATURE_ROOM_SMOKE_Z_SPREAD              1.0f
+#define CREATURE_ROOM_SPIN_SPEED                  0.001f
+#define CREATURE_ROOM_FIRST_SPIN_OBJECT           1
+#define CREATURE_ROOM_LAST_SPIN_OBJECT            4
+#define CREATURE_ROOM_SPIN_OBJECT_SIZE            5.0f
+#define CREATURE_ROOM_LOOK_DISTANCE               3.0f
+#define CREATURE_ROOM_HEADING_TOLERANCE           0.01f
+#define CREATURE_ROOM_SCROLL_ZOOM                 0.5
+#define CREATURE_ROOM_CAMERA_FOCUS                49
+#define CREATURE_ROOM_CAMERA_POSITION             44
+#define CREATURE_ROOM_SCROLL_TEXT_SIZE            0x2000
+#define CREATURE_ROOM_SCROLL_PITCH                -30.0f
+#define CREATURE_ROOM_CREATURE_SCROLL_HELP_SCRIPT "CitadelCreatureRoomAttributesScroll"
+#define CREATURE_ROOM_FIGHT_SCROLL_HELP_SCRIPT    "CitadelCreatureRoomActionsLearntScroll"
+#define CREATURE_ROOM_LIKES_SCROLL_HELP_SCRIPT    "CitadelCreatureRoomLikesScroll"
+#define CREATURE_ROOM_MAGIC_SCROLL_HELP_SCRIPT    "CitadelCreatureRoomMagicScroll"
+#define CREATURE_ROOM_SCREEN_SHOT_PATH            "%s\\creatureshot_%i.jpg"
+#define CREATURE_ROOM_NUM_MAGIC_SPELLS            4
+#define CREATURE_ROOM_ICONS_TEXTURE               ".\\data\\Textures\\icons.raw"
+#define CREATURE_ROOM_ICONS_PATH                  "data\\citadel\\icons\\"
+#define CREATURE_ROOM_SCREEN_SHOT_WIDTH           400
+#define CREATURE_ROOM_SCREEN_SHOT_HEIGHT          300
+#define CREATURE_ROOM_SCREEN_SHOT_SIZE          (CREATURE_ROOM_SCREEN_SHOT_WIDTH * CREATURE_ROOM_SCREEN_SHOT_HEIGHT * 3)
+#define CREATURE_ROOM_FIRST_BELT_OBJECT         16
+#define CREATURE_ROOM_LAST_BELT_OBJECT          29
+#define CREATURE_ROOM_BELTS_PER_ROW             7
+#define CREATURE_ROOM_BELT_DEFAULT_LEVEL        24
+#define CREATURE_ROOM_LEVELS_PER_BELT           5
+#define CREATURE_ROOM_ICONS_PER_BELT            4
+#define CREATURE_ROOM_NUM_BELT_ICONS            (CREATURE_ROOM_BELTS_PER_ROW * CREATURE_ROOM_ICONS_PER_BELT)
+#define CREATURE_ROOM_BELT_COLOUR               0xffa0a0a0
+#define CREATURE_ROOM_FIRST_MEDAL_OBJECT        6
+#define CREATURE_ROOM_LAST_MEDAL_OBJECT         14
+#define CREATURE_ROOM_NUM_MEDAL_ICONS           25
+#define CREATURE_ROOM_MEDAL_LEVELS              25.0
+#define CREATURE_ROOM_MEDAL_ENV_MAP_LEVEL       5
+#define CREATURE_ROOM_MEDAL_COLOUR              0xff808080
+#define CREATURE_ROOM_SPIN_OBJECT_HEIGHT        1.5f
+#define CREATURE_ROOM_FIRST_SPELL_SEED_POSITION 7
+#define CREATURE_ROOM_NUM_NAME_SCROLLS          4
+#define CREATURE_ROOM_NAME_SCROLL_FADE          (0xff * 4)
+#define CREATURE_ROOM_NAME_SCROLL_SIZE          1.3f
+#define CREATURE_ROOM_WATER_SOUND_X             160.0f
+#define CREATURE_ROOM_WATER_SOUND_Y             -45.0f
+#define CREATURE_ROOM_WATER_SOUND_Z             -30.0f
+#define CREATURE_ROOM_YAWN_CHANCE               1000
+#define CREATURE_ROOM_YAWN_ROLL                 23
+#define CREATURE_ROOM_MAX_DELTA_TIME            200
+#define CREATURE_ROOM_CREATURE_COLOUR           0xffe0e0e0
+#define CREATURE_ROOM_NUM_SPARKLES              4
+#define CREATURE_ROOM_SPARKLE_FRAMES            32
+#define CREATURE_ROOM_INNER_ROOM_X              120.0f
+#define CREATURE_ROOM_INNER_ROOM_Z              -120.0f
+#define CREATURE_ROOM_INNER_ROOM_RADIUS         45.0f
+#define CREATURE_ROOM_SPARKLE_COLOUR            0x80ff8040
+#define CREATURE_ROOM_SPARKLE_SPREAD            1.0f
+#define CREATURE_ROOM_SPARKLE_MIN_HEIGHT        1.0f
+#define CREATURE_ROOM_SPARKLE_MAX_HEIGHT        2.0f
+#define CREATURE_ROOM_SPARKLE_MIN_SIZE          0.8f
+#define CREATURE_ROOM_SPARKLE_MAX_SIZE          1.2f
+#define CREATURE_ROOM_SPARKLE_SIZE_STEP         0.5f
+#define CREATURE_ROOM_SPARKLE_BASE_SIZE         2.0f
+#define CREATURE_ROOM_MAX_SLEEPING_SIZE         1.25f
+#define CREATURE_ROOM_MAX_CREATURE_SIZE         2.0f
+#define CREATURE_ROOM_MIN_CAMERA_SCALE          1.0f
+#define CREATURE_ROOM_MAX_CAMERA_SCALE          20.0f
+#define CREATURE_ROOM_CAMERA_FOCUS_Y            0.5f
+#define CREATURE_ROOM_CAMERA_POSITION_X         -1.5f
+#define CREATURE_ROOM_CAMERA_POSITION_Y         0.75f
+#define CREATURE_ROOM_SMOKE_START_COLOUR        0xd0efff
+#define CREATURE_ROOM_SMOKE_END_COLOUR          0xffffff
+#define CREATURE_ROOM_SMOKE_START_X             115.0f
+#define CREATURE_ROOM_SMOKE_START_Y             -25.0f
+#define CREATURE_ROOM_SMOKE_START_Y_SPREAD      18.0f
+#define CREATURE_ROOM_SMOKE_START_Z             -123.0f
+#define CREATURE_ROOM_SMOKE_START_SPREAD        1.0f
+#define CREATURE_ROOM_SMOKE_DRIFT               1.0f
+#define CREATURE_ROOM_SMOKE_SCALE               4.0f
+#define CREATURE_ROOM_FIRE_SMOKE_COLOUR         0x404040
+#define CREATURE_ROOM_FIRE_SMOKE_SPREAD         1.0f
+#define CREATURE_ROOM_FIRE_SMOKE_HEIGHT         2.0f
+#define CREATURE_ROOM_FIRE_SMOKE_SCALE          2.0f
+#define CREATURE_ROOM_MIST_X                    -30.0f
+#define CREATURE_ROOM_MIST_Y                    -45.0f
+#define CREATURE_ROOM_MIST_Y_SPREAD             8.0f
+#define CREATURE_ROOM_MIST_Z                    160.0f
+#define CREATURE_ROOM_MIST_SPREAD               1.0f
+#define CREATURE_ROOM_MIST_FIRST_SIZE           10
+#define CREATURE_ROOM_MIST_SIZE_STEP            0.5f
+#define CREATURE_ROOM_MIST_COLOUR               0x204080c0
+#define CREATURE_ROOM_OBJECT_COLOUR             0xff808080
 
 enum CREATURE_ROOM_SCROLL
 {
@@ -54,9 +138,12 @@ enum CREATURE_ROOM_SCROLL
 struct CallbackData;
 struct ControlDescriptionData;
 class LH3DCreature;
+struct LH3DMaterial;
 struct LH3DMesh;
 struct LH3DSmoke;
+struct LH3DSprite;
 struct LH3DTexture;
+struct SubmeshName;
 class SpellSeedGraphic;
 
 class CreatureRoom : public TempleRoom
@@ -74,6 +161,75 @@ public:
 	static CREATURE_ROOM_SCROLL SelectedScroll;
 	// BW1W120 00de1004
 	static bool32_t ScrollZoomedIn;
+	// BW1W120 00dd0c10
+	static char ScreenShotFilename[0x104];
+	// BW1W120 00de0fc4
+	static char* ScreenShotBuffer;
+	// BW1W120 00de0f88
+	static LH3DTexture* IconsTexture;
+	// BW1W120 00de0f8c
+	static bool HandOnCreature;
+	// BW1W120 00de0d48
+	static char IconPath[0x200];
+
+	// BW1W120 00ddcd24
+	static wchar_t CreatureScrollText[CREATURE_ROOM_SCROLL_TEXT_SIZE];
+	// BW1W120 00ddcd20
+	static unsigned long CreatureScrollNumLines;
+	// BW1W120 00de0fb4
+	static long CreatureScrollOffset;
+	// BW1W120 00de0fc8
+	static LH3DTexture* CreatureScrollTexture;
+	// BW1W120 00de0fcc
+	static LH3DMaterial* CreatureScrollMaterial;
+	// BW1W120 00de0ffc
+	static SubmeshName* CreatureScrollSubMesh;
+	// BW1W120 00dd8d20
+	static wchar_t FightScrollText[CREATURE_ROOM_SCROLL_TEXT_SIZE];
+	// BW1W120 00dd8d1c
+	static unsigned long FightScrollNumLines;
+	// BW1W120 00de0fb8
+	static long FightScrollOffset;
+	// BW1W120 00de0fd0
+	static LH3DTexture* FightScrollTexture;
+	// BW1W120 00de0fd4
+	static LH3DMaterial* FightScrollMaterial;
+	// BW1W120 00de0ff0
+	static SubmeshName* FightScrollSubMesh;
+	// BW1W120 00dd4d1c
+	static wchar_t LikesScrollText[CREATURE_ROOM_SCROLL_TEXT_SIZE];
+	// BW1W120 00dd4d18
+	static unsigned long LikesScrollNumLines;
+	// BW1W120 00de0fbc
+	static long LikesScrollOffset;
+	// BW1W120 00de0fd8
+	static LH3DTexture* LikesScrollTexture;
+	// BW1W120 00de0fdc
+	static LH3DMaterial* LikesScrollMaterial;
+	// BW1W120 00de0ff4
+	static SubmeshName* LikesScrollSubMesh;
+	// BW1W120 00dd0d18
+	static wchar_t MagicScrollText[CREATURE_ROOM_SCROLL_TEXT_SIZE];
+	// BW1W120 00dd0d14
+	static unsigned long MagicScrollNumLines;
+	// BW1W120 00de0fc0
+	static long MagicScrollOffset;
+	// BW1W120 00de0fe0
+	static LH3DTexture* MagicScrollTexture;
+	// BW1W120 00de0fe4
+	static LH3DMaterial* MagicScrollMaterial;
+	// BW1W120 00de0ff8
+	static SubmeshName* MagicScrollSubMesh;
+
+	// BW1W120 00de0d28
+	static SPELL_SEED_TYPE MagicSpells[CREATURE_ROOM_NUM_MAGIC_SPELLS];
+	// BW1W120 00de0d38
+	static float MagicSpellStrengths[CREATURE_ROOM_NUM_MAGIC_SPELLS];
+	// BW1W120 00de0fe8
+	static float MagicTotal;
+
+	// BW1W120 00c26f38
+	static char* IconNames[CREATURE_ROOM_NUM_ICON_MESHES];
 
 	// BW1W120 00c27838
 	static bool32_t (*ControlSetCallbacks[CREATURE_ROOM_CONTROL_COUNT])(CallbackData& data);
@@ -115,10 +271,10 @@ public:
 	LH3DObject::ENV_MAP_TYPE EnvMaps[CREATURE_ROOM_NUM_OBJECTS];        /* 0x2bc */
 	unsigned long            Colours[CREATURE_ROOM_NUM_OBJECTS];        /* 0x394 */
 	uint32_t                 field_0x46c;
-	LH3DMesh*                WaterMesh;   /* 0x470 */
-	LH3DObject*              WaterObject; /* 0x474 */
-	uint32_t                 field_0x478;
-	uint32_t                 field_0x47c;
+	LH3DMesh*                WaterMesh;                                 /* 0x470 */
+	LH3DObject*              WaterObject;                               /* 0x474 */
+	LH3DSprite*              Sparkles;                                  /* 0x478 */
+	LH3DMaterial*            SparkleMaterial;                           /* 0x47c */
 	LH3DSmoke*               Smokes[CREATURE_ROOM_NUM_SMOKES];          /* 0x480 */
 	LH3DSmoke*               FireSmokes[CREATURE_ROOM_NUM_FIRE_SMOKES]; /* 0x4c0 */
 	LH3DObject*              Mists[CREATURE_ROOM_NUM_MISTS];            /* 0x4c8 */
@@ -138,13 +294,13 @@ public:
 	// BW1W120 00787340 BW1M119 0128a1b0
 	LH3DMesh* GetIconMesh(int index);
 	// BW1W120 00788a10 BW1M119 012883b0
-	static void MakeCreatureScrollText(int param_1);
+	static void MakeCreatureScrollText(bool32_t use_scroll_submesh);
 	// BW1W120 00788c10 BW1M119 01288210
-	static void MakeActionsLearntScrollText(int param_1);
+	static void MakeActionsLearntScrollText(bool32_t use_scroll_submesh);
 	// BW1W120 00788d20 BW1M119 01287e30
-	static void MakePersonalityScrollText(int param_1);
+	static void MakePersonalityScrollText(bool32_t use_scroll_submesh);
 	// BW1W120 00789070 BW1M119 01287a60
-	static void MakeMagicScrollText(int param_1);
+	static void MakeMagicScrollText(bool32_t use_scroll_submesh);
 	// BW1W120 007893c0 BW1M119 01287990
 	static bool32_t CreatureScrollCreatureSet(CallbackData& data);
 	// BW1W120 00789420 BW1M119 01287730
