@@ -2931,16 +2931,16 @@ Black/SoundConfirmation.cpp:
 	.rdata      start:0x00957304 end:0x0096BA28
 	.rdata$r    start:0x009B90B8 end:0x009B9104
 	.CRT$XCU    start:0x009C7740 end:0x009C7754 align:4
-	.data       start:0x00C221A4 end:0x00C22218
-	.bss        start:0x00D99B8C end:0x00D99BCC
+	.data       start:0x00C221A4 end:0x00C221CC
+	.bss        start:0x00D99B8C end:0x00D99BC8
 
 Black/SoundGuidance.cpp:
 	.text       start:0x0071A960 end:0x0071D4C0
 	.rdata      start:0x0096BA28 end:0x009804D8
 	.rdata$r    start:0x009B9108 end:0x009B91A4
 	.CRT$XCU    start:0x009C7754 end:0x009C7764 align:4
-	.data       start:0x00C22218 end:0x00C22270
-	.bss        start:0x00D99BCC end:0x00D9A8F0
+	.data       start:0x00C221CC end:0x00C22270
+	.bss        start:0x00D99BC8 end:0x00D9A8E8
 
 Black/SoundMap.cpp:
 	.text       start:0x0071D4C0 end:0x0071E2D0

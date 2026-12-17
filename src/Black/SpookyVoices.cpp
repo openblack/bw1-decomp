@@ -1,11 +1,13 @@
 #include "SpookyVoices.h"
 
 #include <ctype.h>
+#include <time.h>
 
 #include "ColourConstants.h" /* For White */
 #include "SpookyVoiceInfo.h"
 
 GSpookyVoiceInfo GSpookyVoiceInfo::Infos[NUM_SPOOKY_NAMES];
+GSpookyVoices    GSpookyVoices::Voices;
 
 GBaseInfo* GSpookyVoiceInfo::GetBaseInfo(uint32_t& info_count)
 {
@@ -14,6 +16,19 @@ GBaseInfo* GSpookyVoiceInfo::GetBaseInfo(uint32_t& info_count)
 }
 
 GSpookyVoices::~GSpookyVoices() {}
+
+bool32_t GSpookyVoices::RightTime()
+{
+	time_t now;
+	time(&now);
+	tm* local = localtime(&now);
+	if (local->tm_hour < 23 && local->tm_hour > 5 &&
+	    (local->tm_hour < 20 || local->tm_min < 45 || local->tm_hour >= 21))
+	{
+		return false;
+	}
+	return true;
+}
 
 int GSpookyVoices::SoundExCode(wchar_t* text)
 {

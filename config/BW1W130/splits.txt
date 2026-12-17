@@ -2898,18 +2898,19 @@ Black/ShowNeeds.cpp:
 
 Black/SoundConfirmation.cpp:
 	.text       start:0x0071EE00 end:0x0071F3E0
-	.rdata      start:0x0099980C end:0x009ADF14
+	.rdata      start:0x0099980C end:0x009C2628
+	.rdata$r    start:0x00A39338 end:0x00A39384
 	.CRT$XCU    start:0x00A4775C end:0x00A47770 align:4
-	.data       start:0x00CA2EB4 end:0x00CA2F30
-	.bss        start:0x00E1AD3C end:0x00E1AD7C
+	.data       start:0x00CA2EB4 end:0x00CA2EE4
+	.bss        start:0x00E1AD3C end:0x00E1AD78
 
 Black/SoundGuidance.cpp:
 	.text       start:0x0071F3E0 end:0x00721F60
-	.rdata      start:0x009ADF14 end:0x009EB7D0
-	.rdata$r    start:0x00A39338 end:0x00A39424
+	.rdata      start:0x009C2628 end:0x009EB7D0
+	.rdata$r    start:0x00A39388 end:0x00A39424
 	.CRT$XCU    start:0x00A47770 end:0x00A47780 align:4
-	.data       start:0x00CA2F30 end:0x00CA2F90
-	.bss        start:0x00E1AD7C end:0x00E1BAA0
+	.data       start:0x00CA2EE4 end:0x00CA2F90
+	.bss        start:0x00E1AD78 end:0x00E1BA98
 
 Black/SoundMap.cpp:
 	.text       start:0x00721F60 end:0x00722D70
@@ -3013,7 +3014,7 @@ Black/SpellWater.cpp:
 	.text       start:0x00732800 end:0x00732ED0
 	.rdata      start:0x009F0028 end:0x00A18E24
 	.CRT$XCU    start:0x00A4784C end:0x00A47868 align:4
-	.bss        start:0x00E219B8 end:0x00E21A04
+	.bss        start:0x00E219B8 end:0x00E219E0
 
 Black/SpookyVoices.cpp:
 	.text       start:0x00732ED0 end:0x00733690
@@ -3021,7 +3022,7 @@ Black/SpookyVoices.cpp:
 	.rdata$r    start:0x00A39A08 end:0x00A39AA4
 	.CRT$XCU    start:0x00A47868 end:0x00A47878 align:4
 	.data       start:0x00CA364C end:0x00CA36DC
-	.bss        start:0x00E21A04 end:0x00E21B10
+	.bss        start:0x00E219E0 end:0x00E21B10
 
 Black/SpreadEffect.cpp:
 	.text       start:0x00733690 end:0x00737940
