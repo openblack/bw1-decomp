@@ -1685,32 +1685,44 @@ Black/IpSpecialDialog.cpp:
 	.rdata$r    start:0x00A22240 end:0x00A2228C
 	.CRT$XCU    start:0x00A36974 end:0x00A3697C align:4
 	.data       start:0x00C63608 end:0x00C6362C
-	.bss        start:0x00D96AF8 end:0x00D97C90
+	.bss        start:0x00D96AF8 end:0x00D96C50
 
 Black/JCGameBlock.cpp:
 	.text       start:0x005F2F50 end:0x005F3340
 	.CRT$XCU    start:0x00A3697C end:0x00A36980 align:4
-	.data       start:0x00C6362C end:0x00C63DB8
+	.data       start:0x00C6362C end:0x00C6364C
+	.bss        start:0x00D96C50 end:0x00D97C70
 
 Black/JCMisc.cpp:
 	.text       start:0x005F3340 end:0x005F7670
 	.rdata      start:0x00982844 end:0x00982880
 	.CRT$XCU    start:0x00A36980 end:0x00A369A8 align:4
-	.data       start:0x00C63DB8 end:0x00C63F90
-	.bss        start:0x00D97C90 end:0x00D97F60
+	.data       start:0x00C6364C end:0x00C63F08
+	.bss        start:0x00D97C70 end:0x00D97F60
 
 Black/JobInfo.cpp:
-	.text       start:0x005F7670 end:0x005F9040
-	.rdata      start:0x00982880 end:0x009828D0
+	.text       start:0x005F7670 end:0x005F77B0
+	.rdata      start:0x00982880 end:0x009828B8
 	.rdata$r    start:0x00A22290 end:0x00A222DC
-	.CRT$XCU    start:0x00A369A8 end:0x00A369BC align:4
-	.bss        start:0x00D97F60 end:0x00D98630
+	.CRT$XCU    start:0x00A369A8 end:0x00A369B0 align:4
+	.data       start:0x00C63F08 end:0x00C63F20
+	.bss        start:0x00D97F60 end:0x00D984F0
+
+Black/Joypad.cpp:
+	.text       start:0x005F77B0 end:0x005F8DA0
+	.rdata      start:0x009828B8 end:0x009828D0
+	.CRT$XCU    start:0x00A369B0 end:0x00A369BC align:4
+	.data       start:0x00C63F20 end:0x00C63F78
+	.bss        start:0x00D984F0 end:0x00D98630
+
+Black/JustMapXZ.cpp:
+	.text       start:0x005F8DA0 end:0x005F9040
 
 Black/KeyBuffer.cpp:
 	.text       start:0x005F9040 end:0x005F91E0
 	.rdata      start:0x009828D0 end:0x009828F0
 	.rdata$r    start:0x00A222E0 end:0x00A2232C
-	.data       start:0x00C63F90 end:0x00C63FAA
+	.data       start:0x00C63F78 end:0x00C63FAA
 
 Black/LandAlignement.cpp:
 	.text       start:0x005F91E0 end:0x005F9DC0

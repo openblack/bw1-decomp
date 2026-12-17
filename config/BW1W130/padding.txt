@@ -2346,6 +2346,17 @@
 0x005DB936 jmp_run 0x005DB7F5  # InterfaceHandState
 0x005DBAAB copy_run 0x005DB936  # InterfaceHandState
 0x005DBB18 jmp_run 0x005DBAAB  # InterfaceHandState
+0x005E15CB padding_bytes 80e2ff5ec3  # JCGameBlock
+0x005E1612 padding_bytes 00c39033c089018941e9abffffff  # JCGameBlock
+0x005E1647 padding_bytes 10000000008bc65ec3  # JCGameBlock
+0x005E1725 padding_bytes 7e04897e0c897e105f5ec3  # JCGameBlock
+0x005E1794 padding_bytes 81feb0a9d9007ce985ffffff  # JCGameBlock
+0x005E1804 padding_bytes 5bc353e8800000005f5e5bc3  # JCGameBlock
+0x005E18A7 padding_bytes e8b00000005f5e5bc3  # JCGameBlock
+0x005E1914 padding_bytes 0c82ff03894b0ce987ffffff  # JCGameBlock
+0x005E1953 padding_bytes 8914b8ff09895910e9b4ffffff  # JCGameBlock
+0x005E50C3 padding_bytes 260083c4045b81c414040000c3  # JobInfo
+0x005E51A3 padding_bytes d80d2c909500d91d20b2d900c3  # JobInfo
 0x005E5507 padding_bytes 490266894802c20800  # KeyBuffer
 0x005E62D1 padding_bytes 5df00f82cbfdffff5f5ee9a4ffffff  # LandBalance
 0x005E630F padding_bytes c3  # LandBalance

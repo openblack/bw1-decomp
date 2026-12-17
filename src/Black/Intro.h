@@ -6,13 +6,58 @@
 
 #include <re_common.h> /* For bool32_t */
 
-struct LHPoint;
+#include <Lionhead/LH3DLib/development/LHPoint.h> /* For struct LHPoint */
+
+#define INTRO_MISC_PATH       "Data\\MISC\\"
+#define INTRO_HAND_MESH_PATH  INTRO_MISC_PATH "hand_intro.l3d"
+#define INTRO_HAND_ANIM_PATH  INTRO_MISC_PATH "hand_intro.anm"
+#define INTRO_HAND_ANIM2_PATH INTRO_MISC_PATH "hand_intro2.anm"
+
+#define INTRO_STATE_NONE              -1
+#define INTRO_HAND_RELEASE_CYCLE_TIME 2379
+#define INTRO_HAND_DELAY              1000
+
+class CheveauxDeFeu;
+class LH3DObject;
+struct LH3DAnim;
+struct LH3DDynamicShadow;
+struct LH3DMaterial;
+struct LH3DMesh;
+struct LH3DSprite;
 
 class Intro
 {
 public:
 	// BW1W120 00d19c94
 	static bool32_t HandAnimFinished;
+	// BW1W120 00bf2af4 BW1M119 null
+	static float HandScale;
+	// BW1W120 00bf2afc BW1M119 null
+	static long State;
+	// BW1W120 00d19a28 BW1M119 null
+	static LHPoint FireBallPos;
+	// BW1W120 00d19a38 BW1M119 null
+	static LHPoint HandPos;
+	// BW1W120 00d19c88 BW1M119 null
+	static CheveauxDeFeu* FireBall;
+	// BW1W120 00d19c8c BW1M119 null
+	static LH3DMaterial* FireBallMaterial;
+	// BW1W120 00d19c90 BW1M119 null
+	static bool32_t CameraFollowFireBall;
+	// BW1W120 00d19c98 BW1M119 null
+	static LH3DObject* Hand;
+	// BW1W120 00d19c9c BW1M119 null
+	static LH3DMesh* HandMesh;
+	// BW1W120 00d19ca0 BW1M119 null
+	static LH3DAnim* HandAnim;
+	// BW1W120 00d19ca4 BW1M119 null
+	static bool32_t HandActivated;
+	// BW1W120 00d19ca8 BW1M119 null
+	static float HandAngle;
+	// BW1W120 00d19cac BW1M119 null
+	static long HandTime;
+	// BW1W120 00d19cb0 BW1M119 null
+	static long HandDelay;
 
 	// BW1W120 005df640 BW1M119 01018e00
 	static void Process();
@@ -34,7 +79,37 @@ enum PETIT_NAVIRE_TYPE
 	PETIT_NAVIRE_TYPE_BOAT_CRASH = 12,
 	PETIT_NAVIRE_TYPE_BOAT_CRASH2 = 13,
 };
+#else
+enum PETIT_NAVIRE_TYPE
+{
+	PETIT_NAVIRE_TYPE_LAUNCH = 0,
+	PETIT_NAVIRE_TYPE_SAIL_AWAY = 1,
+};
 #endif
+
+#define PETIT_NAVIRE_SAILOR_ANIM_COUNT 3
+#define PETIT_NAVIRE_ANIM_COUNT        (PETIT_NAVIRE_SAILOR_ANIM_COUNT + 6)
+#define PETIT_NAVIRE_SMOKE_COUNT       5
+
+#define PETIT_NAVIRE_LAUNCH_ANIM_PATH    INTRO_MISC_PATH "Boat1.anm"
+#define PETIT_NAVIRE_SAIL_AWAY_ANIM_PATH INTRO_MISC_PATH "Boat2.anm"
+
+#define PETIT_NAVIRE_PUSH_TIME               3000
+#define PETIT_NAVIRE_LAUNCH_END_FRAMES       400
+#define PETIT_NAVIRE_SAIL_AWAY_TIME          60000
+#define PETIT_NAVIRE_SAIL_SPEED              5.0f
+#define PETIT_NAVIRE_MILLISECONDS_PER_SECOND 1000.0f
+#define PETIT_NAVIRE_SMOKE_INTERVAL          200
+#define PETIT_NAVIRE_SPLASH_SMOKE_START      3900
+#define PETIT_NAVIRE_SPLASH_SMOKE_END        6500
+#define PETIT_NAVIRE_DUST_SMOKE_START        1130
+#define PETIT_NAVIRE_SMOKE_PUFF_COUNT        2
+#define PETIT_NAVIRE_SAILOR_COUNT            5
+#define PETIT_NAVIRE_SAILOR_RELEASE_FRAME    850
+#define PETIT_NAVIRE_SMOKE_PERIOD            6000
+#define PETIT_NAVIRE_SMOKE_FRAME             49
+#define PETIT_NAVIRE_BOAT_COLOR              0xff303070
+#define PETIT_NAVIRE_SMOKY_STUFF_TYPE        0
 
 class PetitNavire
 {
@@ -43,7 +118,33 @@ public:
 	// BW1WCI 00d97f4c BW1MCI119 null
 	static PetitNavire* Current;
 
-#ifdef VERSION_BW1WCI
+#ifndef VERSION_BW1WCI
+	LH3DAnim*          LaunchAnim;                                  /* 0x00 */
+	LH3DAnim*          SailAwayAnim;                                /* 0x04 */
+	LH3DAnim*          PushAnim;                                    /* 0x08 */
+	LH3DAnim*          SailorAnims[PETIT_NAVIRE_SAILOR_ANIM_COUNT]; /* 0x0c */
+	LH3DAnim*          TitanicAnim;                                 /* 0x18 */
+	LH3DAnim*          SittingAnim;                                 /* 0x1c */
+	LH3DAnim*          ScrubbingAnim;                               /* 0x20 */
+	long               Frame;                                       /* 0x24 */
+	LH3DObject*        Boat;                                        /* 0x28 */
+	LH3DDynamicShadow* Shadow;                                      /* 0x2c */
+	long               Type;                                        /* 0x30 */
+	long               Timer;                                       /* 0x34 */
+	long               SmokeTimer;                                  /* 0x38 */
+	LH3DObject*        Sailor;                                      /* 0x3c */
+	LH3DObject*        Cow;                                         /* 0x40 */
+	LH3DObject*        GrainPile;                                   /* 0x44 */
+	bool32_t           Pushing;                                     /* 0x48 */
+	LH3DSprite*        Smoke;                                       /* 0x4c */
+	long               SmokeTimes[PETIT_NAVIRE_SMOKE_COUNT];        /* 0x50 */
+	long               LastFrame;                                   /* 0x64 */
+
+	// BW1W120 005e1020 BW1M119 01377830
+	PetitNavire(long type);
+	// BW1W120 005e13c0 BW1M119 013776a0
+	~PetitNavire();
+#else
 	uint8_t field_0x0[0x70];
 
 	// BW1WCI 005f68a0 BW1MCI119 0139c630
@@ -58,6 +159,10 @@ public:
 	// BW1WCI 005f5ab0 BW1MCI119 0139ccf0
 	void PostDraw();
 };
+
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+static_assert(sizeof(PetitNavire) == 0x68, "Data type is of wrong size");
+#endif
 
 #ifdef VERSION_BW1WCI
 static_assert(sizeof(PetitNavire) == 0x70, "Data type is of wrong size");

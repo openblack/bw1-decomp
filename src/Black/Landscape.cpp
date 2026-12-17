@@ -1033,9 +1033,9 @@ void ProcessAllObjectsOnCells()
 					AddDrawObject(gameBlock->array[i]);
 				}
 			}
-			for (int j = 0; j < (int)GameBlockEverywhere.size; j++)
+			for (int j = 0; j < (int)GameBlock::Everywhere.size; j++)
 			{
-				AddDrawObject(GameBlockEverywhere.array[j]);
+				AddDrawObject(GameBlock::Everywhere.array[j]);
 			}
 		}
 	}

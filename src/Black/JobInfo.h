@@ -12,6 +12,7 @@
 // Forward Declares
 
 class Base;
+class Villager;
 
 #define JOB_INFO_VILLAGER_JOB_COUNT 6
 
@@ -20,7 +21,8 @@ class GJobInfo : public GBaseInfo
 public:
 	VILLAGER_JOB VillagerJobs[JOB_INFO_VILLAGER_JOB_COUNT];
 	JOB_ACTIVITY Activity[SEASON_LAST];
-	uint32_t     field_0x38[8];
+	uint32_t     JobTime;
+	uint32_t     field_0x3c[7];
 
 	// Static data
 
@@ -29,10 +31,12 @@ public:
 
 	// Override methods
 
-	// BW1W120 005e1720 BW1M119 011082e0
-	virtual ~GJobInfo();
 	// BW1W120 005e16c0 BW1M119 011083e0
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
+	{
+		info_count = JOB_INFO_LAST;
+		return InfoList;
+	}
 
 	// Static methods
 
@@ -43,9 +47,13 @@ public:
 
 	// BW1W120 005e1740 BW1M119 01108170
 	uint32_t GetJobActivity() const;
+#ifndef VERSION_BW1W100
+	// BW1W120 005e1760 BW1M119 null
+	uint32_t GetJobTime(const Villager* villager) const;
+#endif
 
 	// TODO(#377): The original declared this class in Job.h.
-	INFO_DATA_BLOCK(VillagerJobs, field_0x38)
+	INFO_DATA_BLOCK(VillagerJobs, field_0x3c)
 	INFO_ROOT_LOADERS(15, "Job.h")
 };
 
