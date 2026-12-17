@@ -2758,16 +2758,16 @@ Black/SoundConfirmation.cpp:
 	.rdata      start:0x0088E47C end:0x008A2BA0
 	.rdata$r    start:0x008EC1F0 end:0x008EC23C
 	.CRT$XCU    start:0x008F706C end:0x008F7078 align:4
-	.data       start:0x00B45274 end:0x00B452E0
-	.bss        start:0x00CBA824 end:0x00CBA864
+	.data       start:0x00B45274 end:0x00B45298
+	.bss        start:0x00CBA824 end:0x00CBA860
 
 Black/SoundGuidance.cpp:
 	.text       start:0x006B1FD0 end:0x006B48B0
 	.rdata      start:0x008A2BA0 end:0x008B7650
 	.rdata$r    start:0x008EC240 end:0x008EC2DC
 	.CRT$XCU    start:0x008F7078 end:0x008F7084 align:4
-	.data       start:0x00B452E0 end:0x00B45334
-	.bss        start:0x00CBA864 end:0x00CBB588
+	.data       start:0x00B45298 end:0x00B45334
+	.bss        start:0x00CBA860 end:0x00CBB580
 
 Black/SoundMap.cpp:
 	.text       start:0x006B48B0 end:0x006B5690
@@ -2775,7 +2775,7 @@ Black/SoundMap.cpp:
 	.rdata$r    start:0x008EC2E0 end:0x008EC32C
 	.CRT$XCU    start:0x008F7084 end:0x008F708C align:4
 	.data       start:0x00B45334 end:0x00B455B8
-	.bss        start:0x00CBB588 end:0x00CBB5DC
+	.bss        start:0x00CBB580 end:0x00CBB5DC
 
 Black/SoundTag.cpp:
 	.text       start:0x006B5690 end:0x006B6150

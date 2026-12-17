@@ -103,8 +103,6 @@ static void* CrtPad[15] = {0};
 	((line) - ((line) < 1019 ? 1 : (line) < 1359 ? 13 : (line) < 1856 ? 71 : (line) < 2210 ? 78 : 83))
 #endif
 
-// BW1W120 00980188 BW1M119 01699580
-extern const float DestroyBuildingGuidanceFraction;
 // BW1W120 00404ab0 BW1M119 null
 uint32_t GetMaxInfosPerTribe();
 // BW1W120 00405040 BW1M119 null
