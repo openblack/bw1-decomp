@@ -274,8 +274,6 @@ int f;
 #endif
 }
 
-#ifndef VERSION_BW1W100
-
 int ZEXPORT inflateSetDictionary(z, dictionary, dictLength)
 z_streamp z;
 const Bytef *dictionary;
@@ -365,5 +363,3 @@ z_streamp z;
     return Z_STREAM_ERROR;
   return inflate_blocks_sync_point(z->state->blocks);
 }
-
-#endif // VERSION_BW1W100
