@@ -8,8 +8,6 @@
 
 #include "Abode.h" /* For struct Abode */
 
-// Forward Declares
-
 class Base;
 class Creature;
 class GAbodeInfo;
@@ -19,14 +17,13 @@ class GameThingWithPos;
 struct MapCoords;
 class MultiMapFixed;
 class Object;
+class PhysicsObject;
 class Town;
 
 class Wonder : public Abode
 {
 public:
-	float power; /* 0xc4 */
-
-	// Override methods
+	float Power; /* 0xc4 */
 
 	// BW1W120 00778e60 BW1M119 01169df0
 	virtual void DeleteDependancys();
@@ -37,7 +34,7 @@ public:
 	// BW1W120 00779040 BW1M119 01169930
 	virtual GTribeInfo* GetTribe();
 	// BW1W120 00778e40 BW1M119 01169e60
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 00561210 BW1M119 01169570
 	virtual char* GetDebugText() { return "Wonder:"; }
 	// BW1W120 007790f0 BW1M119 01169710
@@ -59,19 +56,19 @@ public:
 	// BW1W120 00778f30 BW1M119 01169bc0
 	virtual bool32_t Built();
 	// BW1W120 00779070 BW1M119 011698c0
-	virtual void SetPower(float param_1);
+	virtual void SetPower(float power);
 	// BW1W120 00778fc0 BW1M119 011699a0
 	virtual void AddToPlayer();
 	// BW1W120 00778f50 BW1M119 01169ab0
 	virtual void RemoveFromPlayer();
-
-	// Static methods
+#ifdef VERSION_BW1WCI
+	// BW1WCI 00791580 BW1MCI119 0117f070
+	virtual uint32_t GetOverwriteTapToolTip();
+#endif
 
 	// BW1W120 00778e80 BW1M119 01169c80
 	static Wonder* Create(const MapCoords& coords, const GAbodeInfo* info, Town* town, float y_angle, float scale,
 	                      float food, int wood);
-
-	// Constructors
 
 	// BW1W120 inlined BW1M119 inlined
 	Wonder() { SetToZero(); }
@@ -79,10 +76,14 @@ public:
 	Wonder(const MapCoords& coords, const GAbodeInfo* info, Town* town, float y_angle, float scale, float food,
 	       int wood);
 
-	// Non-virtual methods
-
 	// BW1W120 00779060 BW1M119 inlined
 	void SetToZero();
+	// BW1W120 00778f10 BW1M119 null
+	void fn_00778F10(int param_1);
+	// BW1W120 00779030 BW1M119 inlined
+	float GetPower();
+	// BW1W120 007791d0 BW1M119 null
+	void fn_007791D0(PhysicsObject* physics_object);
 };
 
 #endif /* BW1_DECOMP_WONDER_INCLUDED_H */
