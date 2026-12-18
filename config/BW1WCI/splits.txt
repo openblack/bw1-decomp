@@ -3508,14 +3508,14 @@ Black/TempleRoom.cpp:
 	.rdata      start:0x00A0E9DC end:0x00A0EA48
 	.rdata$r    start:0x00A2B4EC end:0x00A2B51C
 	.CRT$XCU    start:0x00A37408 end:0x00A37428 align:4
-	.data       start:0x00C9D794 end:0x00C9D8F0
+	.data       start:0x00C9D794 end:0x00C9D8F4
 	.bss        start:0x00EBE9D8 end:0x00EBEA64
 
 Black/TempleRoomAddText.cpp:
 	.text       start:0x007B3090 end:0x007B4E80
 	.rdata      start:0x00A0EA48 end:0x00A0EA5C
 	.CRT$XCU    start:0x00A37428 end:0x00A37430 align:4
-	.data       start:0x00C9D8F0 end:0x00C9D948
+	.data       start:0x00C9D8F4 end:0x00C9D948
 	.bss        start:0x00EBEA64 end:0x00EBEA70
 
 Black/UniverseRoom.cpp:
