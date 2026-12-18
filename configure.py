@@ -1318,7 +1318,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/JCMisc.cpp"),
             GameCodeObject(Matching, "Black/JobInfo.cpp"),
             GameCodeObject(NonMatching, "Black/Joypad.cpp"),
-            GameCodeObject(NonMatching, "Black/JustMapXZ.cpp"),
+            GameCodeObject(Matching, "Black/JustMapXZ.cpp"),
             GameCodeObject(Matching, "Black/KeyBuffer.cpp"),
             GameCodeObject(NonMatching, "Black/LandAlignement.cpp"),
             GameCodeObject(Matching, "Black/LandBalance.cpp"),
