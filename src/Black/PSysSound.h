@@ -46,6 +46,9 @@ public:
 
 	// BW1W120 006d0ee0 BW1M119 0148f690
 	PSysSound();
+
+	// BW1W120 006d0ea0 BW1M119 inlined
+	static void ProcessAll();
 };
 
 static_assert(offsetof(PSysSound, Core) == 0x38, "PSysSound core offset is incorrect");

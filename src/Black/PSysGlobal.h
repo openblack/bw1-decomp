@@ -6,6 +6,9 @@
 
 #include <re_common.h> /* For bool32_t */
 
+#define PSYS_PRELOAD_INTERVAL   20
+#define PSYS_PRELOAD_TYPE_COUNT 7
+
 // Forward Declares
 
 class GInterfaceStatus;
@@ -59,12 +62,18 @@ public:
 	static bool32_t DrawAtoms;
 	// BW1W120 00c029cc
 	static bool32_t InterpolateAtoms;
+	// BW1W120 00c02980
+	static PARTICLE_TYPE PreloadTypes[PSYS_PRELOAD_TYPE_COUNT];
 	// BW1W120 00c029d0 BW1M119 0198a910
 	static bool32_t ApplyLightningEffect;
 	// BW1W120 00c029e4 BW1M119 0198a924
 	static bool32_t ProcessLightningStrikes;
 	// BW1W120 00c029e8 BW1M119 0198a928
 	static bool32_t ProcessObjectArcs;
+	// BW1W120 00c029f0
+	static bool32_t RunGameLoop;
+	// BW1W120 00c029f4
+	static bool32_t RunDrawLoop;
 	// BW1W120 00d4ec00
 	static bool32_t WireframeMeshes;
 	// BW1W120 00d4ec08
@@ -76,13 +85,20 @@ public:
 
 	// Static methods
 
-	static void DrawLoop(); // 0068f5e0
+	// BW1W120 0068f5e0 BW1M119 01020a90
+	static void DrawLoop();
+	// BW1W120 0068f660 BW1M119 inlined
+	static void ResetTimer();
+	// BW1W120 0068f680 BW1M119 inlined
+	static void UpdateTimer();
 	// BW1W120 0069b550 BW1M119 0142ff90
 	static void CreateBeliefSprite(GameThingWithPos* thing, const LHPoint& point, long value, unsigned long color);
 	// BW1W120 0068f750 BW1M119 01418710
 	static void InitializeOneTimeOnly();
 	// BW1W120 0068f7e0 BW1M119 01418680
 	static void CloseOneTimeOnly();
+	// BW1W120 0068f540 BW1M119 inlined
+	static void LoadNextFileData();
 	// BW1W120 0068f590 BW1M119 01091210
 	static void GameLoopStart();
 	// BW1W120 0068f5b0 BW1M119 01085520
