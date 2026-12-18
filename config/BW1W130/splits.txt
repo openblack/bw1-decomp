@@ -2640,25 +2640,25 @@ Black/Rand.cpp:
 	.CRT$XCU    start:0x00A47588 end:0x00A4758C align:4
 
 Black/RandomBuildingPlacement.cpp:
-	.text       start:0x006E2F10 end:0x006E4940
+	.text       start:0x006E2F10 end:0x006E4970
 	.rdata      start:0x0096F548 end:0x0096F558
-	.CRT$XCU    start:0x00A4758C end:0x00A4759C align:4
+	.CRT$XCU    start:0x00A4758C end:0x00A475A0 align:4
 	.data       start:0x00C8A6FC end:0x00C8A834
-	.bss        start:0x00DD00C8 end:0x00DD0758
+	.bss        start:0x00DD00C8 end:0x00DD0748
 
 Black/RandomBuildingPlacementDefence.cpp:
-	.text       start:0x006E4940 end:0x006E5000
+	.text       start:0x006E4970 end:0x006E5000
 	.rdata      start:0x0096F558 end:0x0096F564
-	.CRT$XCU    start:0x00A4759C end:0x00A475B0 align:4
-	.data       start:0x00C8A834 end:0x00C8A8A8
-	.bss        start:0x00DD0758 end:0x00DD0760
+	.CRT$XCU    start:0x00A475A0 end:0x00A475B0 align:4
+	.data       start:0x00C8A834 end:0x00C8A870
+	.bss        start:0x00DD0748 end:0x00DD0760
 
 Black/Rank.cpp:
 	.text       start:0x006E5000 end:0x006E5680
 	.rdata      start:0x0096F564 end:0x0096F5E4
 	.rdata$r    start:0x00A38DD8 end:0x00A38EC4
 	.CRT$XCU    start:0x00A475B0 end:0x00A475BC align:4
-	.data       start:0x00C8A8A8 end:0x00C8A8E0
+	.data       start:0x00C8A870 end:0x00C8A8E0
 	.bss        start:0x00DD0760 end:0x00DD0858
 
 Black/Reaction.cpp:
