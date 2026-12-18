@@ -27694,6 +27694,7 @@ fn_00890078 = .text:0x00890078; // type:function size:0x38
 ?Release@LH3DDynamicShadow@@QAEXXZ = .text:0x00893700; // type:function size:0x20
 ?GetAlphaForShadow@@YAMPAVLH3DObject@@@Z = .text:0x00893720; // type:function size:0x250
 ?Prepare@LH3DDynamicShadow@@QAEXPAVLH3DObject@@@Z = .text:0x00893970; // type:function size:0x240
+?SetVisible@LH3DDynamicShadow@@QAEXH@Z = .text:0x00893BB0; // type:function size:0x10 scope:global
 ?Draw@LandBlock@@QAEHXZ = .text:0x00893BC0; // type:function size:0x11C0 scope:global
 ?CreateListPoly@LandBlock@@QAIXW4LandMeshLOD@1@@Z = .text:0x00894D80; // type:function size:0xCB0 scope:global
 ?CreateListPolyUnclipped@LandBlock@@QAIXW4LandMeshLOD@1@@Z = .text:0x00895A30; // type:function size:0x900 scope:global

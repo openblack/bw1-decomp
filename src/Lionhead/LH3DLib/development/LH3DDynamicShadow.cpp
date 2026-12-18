@@ -1,9 +1,11 @@
 #include "LH3DDynamicShadow.h"
 
+#include <string.h> /* For memset */
+
 #include "LH3DAnim.h"      /* For LH3DAnim */
 #include "LH3DIsland.h"    /* For LH3DIsland, LandBlock */
 #include "LH3DMapCoords.h" /* For LH3DMapCoords */
-#include "LH3DMath.h"      /* For FloatToInt */
+#include "LH3DMath.h"      /* For FloatToInt, SquareRoot */
 #include "LH3DMesh.h"      /* For LH3DMesh */
 #include "LH3DMem.h"       /* For LH3DMem */
 #include "LH3DObject.h"    /* For LH3DObject */
@@ -24,30 +26,30 @@ float LH3DTShadow::VMAX = 255.0f;
 static float g_shadow_fade_start = 50.0f;
 static float g_shadow_fade_end = 80.0f;
 
-LH3DTShadow::ScanLine LH3DTShadow::g_list_scan_line[LH3D_T_SHADOW_SIZE];
-uint8_t*              LH3DTShadow::g_buffer;
 uint8_t*              LH3DTShadow::g_bitmap;
+uint8_t*              LH3DTShadow::g_buffer;
+LH3DTShadow::ScanLine LH3DTShadow::g_list_scan_line[LH3D_T_SHADOW_SIZE];
 
 #define LH3D_DYNAMIC_SHADOW_LIGHT_HEIGHT 15000.0f
 
 void LH3DTShadow::DrawAlpha()
 {
+#ifndef VERSION_BW1W100
 	if (LH3DTech::g_b_P3)
 	{
 		LH3DP3::DrawTShadowAlphaWrapper();
 		return;
 	}
+#endif
 	int vmax = (int)VMAX;
 	for (int i = 0; i < g_pitch; i++)
 	{
 		ScanLine& line = g_list_scan_line[i];
 		if (line.Used)
 		{
-			int   end = line.Max;
-			int   x = line.Min;
+			float width = line.Max - line.Min;
 			float du;
 			float dv;
-			float width = (float)(end - x);
 			if (width == 0.0f)
 			{
 				du = dv = 0.0f;
@@ -60,12 +62,13 @@ void LH3DTShadow::DrawAlpha()
 			}
 			float    u = line.MinU;
 			float    v = line.MinV;
-			uint8_t* dest = g_buffer + i * g_pitch + x;
+			uint8_t* dest = g_buffer + i * g_pitch + line.Min;
+			int      end = line.Max;
 			if (end > vmax)
 			{
 				end = vmax;
 			}
-			for (; x <= end; x++, dest++)
+			for (int x = line.Min; x <= end; x++, dest++)
 			{
 				if (x >= 0)
 				{
@@ -78,6 +81,29 @@ void LH3DTShadow::DrawAlpha()
 			line.Used = false;
 		}
 	}
+}
+
+LH3DDynamicShadow* LH3DDynamicShadow::Create()
+{
+	LH3DDynamicShadow* shadow = (LH3DDynamicShadow*)LH3DMem::Alloc(sizeof(LH3DDynamicShadow));
+	if (shadow != NULL)
+	{
+		memset(shadow, 0, sizeof(LH3DDynamicShadow));
+	}
+	shadow->ShadowInfo = TShadowInfo::Create();
+	shadow->UseDefaultSun = false;
+	shadow->ShadowInfo->DynamicShadow = true;
+	return shadow;
+}
+
+void LH3DDynamicShadow::Release()
+{
+	if (ShadowInfo != NULL)
+	{
+		ShadowInfo->Release();
+		ShadowInfo = NULL;
+	}
+	LH3DMem::Free(this);
 }
 
 float GetAlphaForShadow(LH3DObject* object)
@@ -100,9 +126,12 @@ float GetAlphaForShadow(LH3DObject* object)
 			if (block != NULL && (block->Flags & LAND_BLOCK_VISIBLE) && block->Distance < LH3DIsland::g_distance_vanish)
 			{
 				position.y = LH3DIsland::GetAltitude(position);
-				float scale = object->scale;
-				float ratio = position.GetDistance(LH3DTech::g_camera.pos) /
-				              (scale * object->GetMesh()->BoundingBox.DiagonalLength);
+				float     dx = position.x - LH3DTech::g_camera.pos.x;
+				float     dy = position.y - LH3DTech::g_camera.pos.y;
+				float     dz = position.z - LH3DTech::g_camera.pos.z;
+				float     scale = object->scale;
+				LH3DMesh* mesh = object->GetMesh();
+				float     ratio = SquareRoot(dx * dx + dy * dy + dz * dz) / (scale * mesh->BoundingBox.DiagonalLength);
 				if (ratio < g_shadow_fade_start)
 				{
 					return LH3D_SHADOW_ALPHA_MAX;
@@ -117,30 +146,6 @@ float GetAlphaForShadow(LH3DObject* object)
 		}
 	}
 	return 0.0f;
-}
-
-LH3DDynamicShadow* LH3DDynamicShadow::Create()
-{
-	LH3DDynamicShadow* shadow = (LH3DDynamicShadow*)LH3DMem::Alloc(sizeof(LH3DDynamicShadow));
-	if (shadow != NULL)
-	{
-		shadow->ShadowInfo = NULL;
-		shadow->UseDefaultSun = false;
-	}
-	shadow->ShadowInfo = TShadowInfo::Create();
-	shadow->UseDefaultSun = false;
-	shadow->ShadowInfo->DynamicShadow = true;
-	return shadow;
-}
-
-void LH3DDynamicShadow::Release()
-{
-	if (ShadowInfo != NULL)
-	{
-		ShadowInfo->Release();
-		ShadowInfo = NULL;
-	}
-	LH3DMem::Free(this);
 }
 
 void LH3DDynamicShadow::Prepare(LH3DObject* object)
@@ -180,7 +185,7 @@ void LH3DDynamicShadow::Prepare(LH3DObject* object)
 	ShadowInfo->MinDepth = LH3D_SHADOW_FAR;
 	ShadowInfo->GroundHeight = 0.0f;
 	LH3DMesh::g_current_lod = 1;
-	LH3DTech::g_current_matrix = NULL;
+	LH3DTech::g_current_matrix = &LH3DTech::g_local_to_clipping;
 	LH3DTech::g_local_to_clipping.Set(object->matrix);
 	LH3DObject::g_current_object_in_draw = object;
 	object->GetMesh()->CalculateShadow(&object->matrix, ShadowInfo);
@@ -190,3 +195,13 @@ void LH3DDynamicShadow::Prepare(LH3DObject* object)
 	ShadowInfo->Bounds.MinZ = ShadowInfo->MinZ;
 	ShadowInfo->Bounds.MaxZ = ShadowInfo->MaxZ;
 }
+
+#ifndef VERSION_BW1W100
+void LH3DDynamicShadow::SetVisible(bool32_t visible)
+{
+	if (ShadowInfo != NULL)
+	{
+		ShadowInfo->Enabled = visible;
+	}
+}
+#endif
