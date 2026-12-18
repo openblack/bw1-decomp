@@ -17,6 +17,7 @@
 
 LHLinkedList<RandomBuildingPlacementDefence*> RandomBuildingPlacementDefence::Defences;
 
+#ifndef VERSION_BW1W100
 void RandomBuildingPlacementDefence::ProcessAll()
 {
 	for (RandomBuildingPlacementDefence* defence = Defences.FindNext(NULL); defence != NULL;
@@ -121,3 +122,4 @@ void RandomBuildingPlacementDefence::CheckPositions()
 	LH3DIsland::GetAltitude(LowGroundPos);
 	LH3DIsland::GetAltitude(TownEdgePos);
 }
+#endif
