@@ -4,7 +4,7 @@
 #include "LH3DRender.h"
 #include "LH3DTech.h"
 
-LH3DMaterial* LH3DFade::g_material;
+LH3DMaterial* LH3DFade::g_material = NULL;
 LH3DColor     LH3DFade::g_color(0, 0, 0, 0);
 
 void LH3DFade::Draw()
@@ -33,14 +33,14 @@ void LH3DFade::Draw()
 	LH3DTech::g_cache_t_points[1].specular = 0;
 	LH3DTech::g_cache_t_points[1].uv.Set(1.0f, 0.0f);
 	LH3DTech::g_cache_t_points[2].x = (float)LH3DTech::g_info_transform.resolution.x - 1.0f;
-	LH3DTech::g_cache_t_points[2].y = (float)LH3DTech::g_info_transform.resolution.y - 1.0f - (float)height;
+	LH3DTech::g_cache_t_points[2].y = (LH3DTech::g_info_transform.resolution.y - 1.0f) - height;
 	LH3DTech::g_cache_t_points[2].z = 0.0f;
 	LH3DTech::g_cache_t_points[2].rhw = 1.0f;
 	LH3DTech::g_cache_t_points[2].color = g_color.GetColor();
 	LH3DTech::g_cache_t_points[2].specular = 0;
 	LH3DTech::g_cache_t_points[2].uv.Set(1.0f, 1.0f);
 	LH3DTech::g_cache_t_points[3].x = 0.0f;
-	LH3DTech::g_cache_t_points[3].y = (float)LH3DTech::g_info_transform.resolution.y - 1.0f - (float)height;
+	LH3DTech::g_cache_t_points[3].y = (LH3DTech::g_info_transform.resolution.y - 1.0f) - height;
 	LH3DTech::g_cache_t_points[3].z = 0.0f;
 	LH3DTech::g_cache_t_points[3].rhw = 1.0f;
 	LH3DTech::g_cache_t_points[3].color = g_color.GetColor();

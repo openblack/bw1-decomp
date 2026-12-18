@@ -13,8 +13,6 @@ public:
 	// BW1W120 00fa51d8 BW1M119 011f6178 (LHCombined Release)
 	static LH3DColor g_color;
 
-	// Static methods
-
 	// BW1W120 0086fee0 BW1M119 0100a600 (LHCombined Release)
 	static void Draw();
 	// BW1W120 0053ce60 BW1M119 inlined
