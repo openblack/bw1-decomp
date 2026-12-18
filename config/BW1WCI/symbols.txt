@@ -34047,6 +34047,7 @@ lbl_00A08E5C = .rdata:0x00A08E5C; // type:object size:0x4
 data_0x00a08eac = .rdata:0x00A08EAC; // type:object size:0x4 scope:local
 data_0x00a08eb0 = .rdata:0x00A08EB0; // type:object size:0x4 scope:local
 lbl_00A08EB4 = .rdata:0x00A08EB4; // type:object size:0x4
+_MaxReactionTemperature = .rdata:0x00A08EE0; // type:object size:0x4 scope:local
 lbl_00A08F6C = .rdata:0x00A08F6C; // type:object size:0xC
 ??_7FireEffect@@6B@ = .rdata:0x00A08F78; // type:object size:0x100
 lbl_00A09078 = .rdata:0x00A09078; // type:object size:0x10
