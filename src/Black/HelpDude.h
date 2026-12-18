@@ -39,6 +39,7 @@ class LH3DObject;
 #define HELPDUDE_EMOTIONS       8
 #define HELPDUDE_SMOKE_PUFFS    16
 #define HELPDUDE_EYE_BONES      3
+#define HELPDUDE_HOME_EDGES     4
 
 enum HELPDUDE_LOOK
 {
