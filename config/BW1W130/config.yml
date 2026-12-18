@@ -498,6 +498,8 @@ block_relocations:
 # LHSurface::CopySurface's 0x1000000 is an immediate, not an address in 1.30's larger image.
   - source: 0x007EB9E8
   - source: 0x007EBA15
+# LH3DSmoke: the 0x01000000 immediate in LH3DObject::IsPreSetup reads as an address inside NewCols.
+  - source: 0x007FE82C
 # LH3DIsland::GetColorAndSpecular's 0xff0000 is an immediate, not an address in 1.30's larger image.
   - source: 0x00806F7F
   - source: 0x00806F87
