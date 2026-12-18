@@ -6,6 +6,7 @@
 
 #include "EditorIconPDM.h"
 #include "EditorIconStrip.h"
+#include "HelpSystem.h"
 
 #define HELP_EDITOR_EDIT_BOX_BUFFER_SIZE 300
 
@@ -36,9 +37,9 @@ HelpEditor::~HelpEditor()
 	}
 }
 
-void HelpEditor::fn_005C4430() {}
+void HelpEditor::InitialiseIcons() {}
 
-void HelpEditor::fn_005C4440() {}
+void HelpEditor::ReleaseIcons() {}
 
 void HelpEditor::Process()
 {
@@ -56,9 +57,9 @@ void HelpEditor::Draw()
 	Strip->Draw(false);
 }
 
-int HelpEditor::fn_005C44C0(int param_1, int param_2, int param_3)
+int HelpEditor::ProcessHand(const MapCoords& coords, int, int)
 {
-	return 20;
+	return HELP_INTERFACE_RESULT_RESET;
 }
 
 EditorIconPDM* HelpEditor::GetPDM(int index)

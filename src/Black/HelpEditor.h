@@ -8,11 +8,12 @@
 
 class EditorIconPDM;
 class PDMStrip;
+struct MapCoords;
 
 class HelpEditor
 {
 public:
-	uint32_t  field_0x0; /* 0x0 */
+	uint32_t  Unused; /* 0x0 */
 	bool32_t  Changed;
 	PDMStrip* Strip;
 	bool32_t  SetHelp;
@@ -23,15 +24,15 @@ public:
 	~HelpEditor();
 
 	// BW1W120 005c4430 BW1M119 null
-	void fn_005C4430();
+	void InitialiseIcons();
 	// BW1W120 005c4440 BW1M119 null
-	void fn_005C4440();
+	void ReleaseIcons();
 	// BW1W120 005c4450 BW1M119 null
 	void Process();
 	// BW1W120 005c44b0 BW1M119 null
 	void Draw();
 	// BW1W120 005c44c0 BW1M119 null
-	int fn_005C44C0(int param_1, int param_2, int param_3);
+	int ProcessHand(const MapCoords& coords, int, int);
 	// BW1W120 005c44d0 BW1M119 null
 	EditorIconPDM* GetPDM(int index);
 };
