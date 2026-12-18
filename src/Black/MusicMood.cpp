@@ -13,7 +13,8 @@
 #include "MusicMood.h"
 #include "Serialise.h"
 
-static unsigned int RedbookKeys[] = {
+// BW1W120 00bfddf4
+static uint32_t RedbookDiscIDKeys[] = {
 	0xb16eade1, //
 	0x471f295a, //
 	0x38bca4d5, //
@@ -34,13 +35,15 @@ static MusicMood* Moods;
 static MusicEmotion NullEmotion;
 
 // BW1W120 00633c20 BW1M119 null
-unsigned int fn_00633C20(unsigned int device_id, int track, unsigned int* start, unsigned int* end);
+unsigned int redbook_tracklength(unsigned int device_id, int track, unsigned int* start, unsigned int* end);
 // BW1W120 00633ca0 BW1M119 null
-unsigned int fn_00633CA0(unsigned int device_id);
+unsigned int redbook_discid(unsigned int device_id);
+#ifndef VERSION_BW1W100
 // BW1W120 00634360 BW1M119 null
 void fn_00634360();
 // BW1W120 006343a0 BW1M119 null
-void fn_006343A0(unsigned long* music_id, unsigned int* track);
+void GetCurrentMusicTrack(unsigned long* music_id, unsigned int* track);
+#endif
 
 void(__stdcall* MusicMoodCallbacks::SendPacket)(MusicMoodPacket packet);
 void(__stdcall* MusicMoodCallbacks::UpdateEmotion)(MusicEmotion& emotion);
@@ -103,7 +106,7 @@ unsigned int redbook_numtracks(unsigned int device_id)
 	return status.dwReturn;
 }
 
-unsigned int fn_00633C20(unsigned int device_id, int track, unsigned int* start, unsigned int* end)
+unsigned int redbook_tracklength(unsigned int device_id, int track, unsigned int* start, unsigned int* end)
 {
 	MCI_STATUS_PARMS status;
 	status.dwItem = MCI_STATUS_POSITION;
@@ -120,22 +123,22 @@ unsigned int fn_00633C20(unsigned int device_id, int track, unsigned int* start,
 	return length;
 }
 
-unsigned int fn_00633CA0(unsigned int device_id)
+unsigned int redbook_discid(unsigned int device_id)
 {
 	unsigned int numTracks = redbook_numtracks(device_id);
 	unsigned int key = 1;
-	unsigned int hash = RedbookKeys[key] ^ numTracks;
+	unsigned int hash = RedbookDiscIDKeys[key] ^ numTracks;
 	hash = (hash << 8) | (hash >> 24);
 	for (unsigned int track = 0; track < numTracks; track++)
 	{
 		unsigned int start;
 		unsigned int end;
-		fn_00633C20(device_id, track + 1, &start, &end);
+		redbook_tracklength(device_id, track + 1, &start, &end);
 		key++;
-		hash ^= RedbookKeys[key % ARRAY_SIZE(RedbookKeys)] ^ start;
+		hash ^= RedbookDiscIDKeys[key % ARRAY_SIZE(RedbookDiscIDKeys)] ^ start;
 		hash = (hash << 8) | (hash >> 24);
 		key++;
-		hash ^= RedbookKeys[key % ARRAY_SIZE(RedbookKeys)] ^ end;
+		hash ^= RedbookDiscIDKeys[key % ARRAY_SIZE(RedbookDiscIDKeys)] ^ end;
 		hash = (hash << 8) | (hash >> 24);
 	}
 	return hash;
@@ -384,11 +387,13 @@ void MusicMoodController::CleanMem()
 	CurrentTrack = 0;
 }
 
+#ifndef VERSION_BW1W100
 void fn_00634360()
 {
 	if (CurrentMood != NULL)
 		MusicMoodController::GetCurrentMusicEmotion();
 }
+#endif
 
 MusicEmotion* MusicMoodController::GetCurrentMusicEmotion()
 {
@@ -401,10 +406,12 @@ MusicEmotion* MusicMoodController::GetCurrentMusicEmotion()
 	return NULL;
 }
 
-void fn_006343A0(unsigned long* music_id, unsigned int* track)
+#ifndef VERSION_BW1W100
+void GetCurrentMusicTrack(unsigned long* music_id, unsigned int* track)
 {
 	if (music_id != NULL)
 		*music_id = CurrentMusicID;
 	if (track != NULL)
 		*track = CurrentTrack;
 }
+#endif

@@ -2130,7 +2130,7 @@ Black/MusicMood.cpp:
 	.text       start:0x0062AC40 end:0x0062B5B0
 	.rdata      start:0x00920994 end:0x009209A0
 	.CRT$XCU    start:0x009B6BA0 end:0x009B6BAC align:4
-	.data       start:0x00BECF7C end:0x00BECFA8
+	.data       start:0x00BECF7C end:0x00BECFA7
 	.bss        start:0x00D2FDA8 end:0x00D2FDD4
 
 Black/Network.cpp:
