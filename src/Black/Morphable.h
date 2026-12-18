@@ -26,7 +26,9 @@ class LHFile;
 struct LHMatrix;
 struct Morphable_field_0x4314_t;
 
-#define MORPHABLE_ANIM_SET_COUNT 6
+#define MORPHABLE_ANIM_SET_COUNT      6
+#define CREATURE_HAIR_TEXTURE_PATH    "data\\c_ape_hair.raw"
+#define HAIR_MATERIAL_ALPHA_REFERENCE 0x32
 
 struct MorphableSoundEffect
 {
@@ -89,7 +91,7 @@ public:
 	// Override methods
 
 	// BW1W120 00617eb0 BW1M119 01111500
-	virtual void SetAnimTime(int param_1, int param_2);
+	virtual void SetAnimTime(int anim_index, int duration);
 	// BW1W120 00618360 BW1M119 01110b70
 	virtual uint32_t LoadBase(char* param_1);
 	virtual void     SetSize(float size) = 0;
