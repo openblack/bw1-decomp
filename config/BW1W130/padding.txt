@@ -2440,6 +2440,15 @@
 0x005E1953 padding_bytes 8914b8ff09895910e9b4ffffff  # JCGameBlock
 0x005E50C3 padding_bytes 260083c4045b81c414040000c3  # JobInfo
 0x005E51A3 padding_bytes d80d2c909500d91d20b2d900c3  # JobInfo
+0x005E5228 padding_bytes f7ff8b4486285ec3  # JustMapXZ
+0x005E52A5 padding_bytes 668b490666894802c20400  # JustMapXZ
+0x005E5306 padding_bytes 005f5e5d33c05bc20c00  # JustMapXZ
+0x005E5346 padding_bytes 06b801000000c333c0c3  # JustMapXZ
+0x005E5361 padding_bytes 06668b400266890166895102c20400  # JustMapXZ
+0x005E5392 padding_bytes 048b1089118b400489e9c1ffffff  # JustMapXZ
+0x005E53F8 padding_bytes 668946e992ffffff  # JustMapXZ
+0x005E5458 padding_bytes e8abffe998ffffff  # JustMapXZ
+0x005E54A5 padding_bytes 99f7fe8941045f5ec20800  # JustMapXZ
 0x005E5507 padding_bytes 490266894802c20800  # KeyBuffer
 0x005E62D1 padding_bytes 5df00f82cbfdffff5f5ee9a4ffffff  # LandBalance
 0x005E630F padding_bytes c3  # LandBalance

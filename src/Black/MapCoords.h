@@ -143,6 +143,16 @@ struct JustMapXZ
 	bool32_t InExplorationMapBounds();
 	// BW1W120 005e1950 BW1M119 0102d000
 	MapCell* ToMap() const;
+	// BW1W120 005e18c0 BW1M119 null
+	void StepByAngle(unsigned short angle);
+	// BW1W120 005e1990 BW1M119 null
+	Object* GetFirstObjectFixed() const;
+	// BW1W120 005e19a0 BW1M119 null
+	Object* GetFirstObjectMobile() const;
+	// BW1W120 005e19b0 BW1M119 null
+	MapCellIterator GetFirstIterator() const;
+	// BW1W120 005e1a30 BW1M119 null
+	JustMapXZ operator=(const MapCoords& coords);
 	// BW1W120 inlined BW1M119 inlined
 	bool IsSet() const { return x != 0 || z != 0; }
 };
@@ -177,6 +187,10 @@ struct JustWholeMapXZ
 	}
 	// BW1W120 005e1900 BW1M119 011085d0
 	void Init(const MapCoords& coords);
+	// BW1W120 005e19e0 BW1M119 null
+	void Divide(int div_x, int div_z);
+	// BW1W120 005e1a10 BW1M119 null
+	void Divide(int divisor);
 	// BW1W120 inlined BW1M119 inlined
 	bool IsSet() const { return x != 0 || z != 0; }
 	// BW1W120 inlined BW1M119 inlined

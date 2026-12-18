@@ -3,11 +3,29 @@
 #include "CreatureExplorationMap.h" /* For EXPLORATION_MAP_REGIONS */
 #include "Game.h"                   /* For GGame::g_game */
 #include "Map.h"                    /* For struct MapCell, struct MapCellIterator */
+#include "Utils.h"                  /* For struct GUtils */
+
+struct MapBox
+{
+	uint32_t Depth;
+	int32_t  Height;
+	uint32_t Width;
+
+	// BW1W120 005e17e0 BW1M119 null
+	bool32_t Overlaps(const MapBox& other, const MapCoords& pos, const MapCoords& other_pos) const;
+};
 
 JustMapXZ::JustMapXZ(const MapCoords& coords)
 {
 	x = coords.CellX;
 	z = coords.CellZ;
+}
+
+bool32_t MapBox::Overlaps(const MapBox& other, const MapCoords& pos, const MapCoords& other_pos) const
+{
+	return pos.x + Width >= other_pos.x && pos.x <= other_pos.x + other.Width && pos.z + Depth >= other_pos.z &&
+	       pos.z <= other_pos.z + other.Depth && pos.Altitude() + Height >= other_pos.Altitude() &&
+	       pos.Altitude() <= other_pos.Altitude() + other.Height;
 }
 
 bool32_t JustMapXZ::InBounds()
@@ -18,6 +36,11 @@ bool32_t JustMapXZ::InBounds()
 bool32_t JustMapXZ::InExplorationMapBounds()
 {
 	return x >= 0 && z >= 0 && (uint16_t)x < EXPLORATION_MAP_REGIONS && (uint16_t)z < EXPLORATION_MAP_REGIONS;
+}
+
+void JustMapXZ::StepByAngle(unsigned short angle)
+{
+	GUtils::StepXZByAngle(angle, &x, &z);
 }
 
 void JustMapXZ::Init(const MapCoords& coords)
@@ -40,4 +63,44 @@ void JustMapXZ::Init(MapCell* cell)
 MapCell* JustMapXZ::ToMap() const
 {
 	return GGame::g_game->map.ToMap(x, z);
+}
+
+Object* JustMapXZ::GetFirstObjectFixed() const
+{
+	return ToMap()->GetFirstObjectFixed();
+}
+
+Object* JustMapXZ::GetFirstObjectMobile() const
+{
+	return ToMap()->GetFirstObjectMobile();
+}
+
+MapCellIterator JustMapXZ::GetFirstIterator() const
+{
+	return ToMap()->GetFirstIterator();
+}
+
+void JustWholeMapXZ::Divide(int div_x, int div_z)
+{
+	if (div_x != 0 && div_z != 0)
+	{
+		x /= div_x;
+		z /= div_z;
+	}
+}
+
+void JustWholeMapXZ::Divide(int divisor)
+{
+	if (divisor != 0)
+	{
+		x /= divisor;
+		z /= divisor;
+	}
+}
+
+JustMapXZ JustMapXZ::operator=(const MapCoords& coords)
+{
+	x = coords.CellX;
+	z = coords.CellZ;
+	return *this;
 }
