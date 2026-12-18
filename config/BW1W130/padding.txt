@@ -3170,6 +3170,7 @@
 0x00682577 jmp_run 0x0068253B  # PSysEvents
 0x006826C9 copy_run 0x00682577  # PSysEvents
 0x00682733 jmp_run 0x006826C2  # PSysEvents
+0x00693E81 padding_bytes 02750b8b0d1c29d800e9fe2fecffc3  # PSysInterface
 0x00698CF3 jmp_run 0x00698C4B  # PSysLoad
 0x00698DA7 copy_run 0x00698CF3  # PSysLoad
 0x00698DC3 copy_run 0x00698DA7  # PSysLoad
