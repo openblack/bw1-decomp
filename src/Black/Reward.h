@@ -15,6 +15,8 @@
 
 class Town;
 class Base;
+class SpellSeedGraphic;
+struct LH3DSprite;
 class GInterfaceStatus;
 class GPlayer;
 class GRewardInfo;
@@ -24,6 +26,17 @@ class GameThingWithPos;
 struct MapCoords;
 class Object;
 
+#define REWARD_WEIGHT            789.0f
+#define REWARD_LAND_SHAKE_RADIUS 200.0f
+#define REWARD_LAND_SHAKE_TIME   400
+
+enum REWARD_STATE
+{
+	REWARD_STATE_FALLING = 0,
+	REWARD_STATE_LANDED = 1,
+	REWARD_STATE_OPENED = 2,
+};
+
 class Reward : public MobileObject
 {
 public:
@@ -32,29 +45,32 @@ public:
 	// BW1W120 006e6770 BW1M119 01019ed0
 	static void DrawAll();
 
-	GameThing* field_0x68;
-	GPlayer*   Player;
-	uint8_t    field_0x70[0x4];
-	Town*      town;
-	float      Alignment;
-	uint32_t   Active;
-	uint32_t   field_0x80;
-	uint32_t   field_0x84;
-	uint32_t   field_0x88;
-	uint32_t   field_0x8c;
-	uint32_t   field_0x90;
-	uint8_t    field_0x94[0x4];
-	uint32_t   field_0x98;
-	float      field_0x9c;
-	uint8_t    field_0xa0[0x4];
-	uint32_t   field_0xa4;
+	// BW1W120 00d559a0
+	static Reward* FirstDrawn;
+
+	SpellSeedGraphic* SeedGraphic;
+	GPlayer*          Player;
+	int               OpenTimeLeft;
+	Town*             town;
+	float             Alignment;
+	uint32_t          Active;
+	uint32_t          field_0x80;
+	REWARD_STATE      State;
+	bool32_t          Landed;
+	bool32_t          InsertPending;
+	uint32_t          field_0x90;
+	Reward*           NextDrawn;
+	uint32_t          field_0x98;
+	float             field_0x9c;
+	LH3DSprite*       DustSprites;
+	uint32_t          field_0xa4;
 
 	// Override methods
 
 	// BW1W120 006e5690 BW1M119 01144bf0
 	virtual ~Reward();
 	// BW1W120 006e5c10 BW1M119 011440d0
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 006e5cb0 BW1M119 01144060
 	virtual GPlayer* GetPlayer();
 	// BW1W120 006e5680 BW1M119 01141c20
@@ -88,7 +104,7 @@ public:
 	// BW1W120 006e69a0 BW1M119 01142420
 	virtual bool32_t ValidForPlaceInHand(GInterfaceStatus* param_1);
 	// BW1W120 006e5cc0 BW1M119 01143f90
-	virtual uint32_t InterfaceValidToTap(GInterfaceStatus* param_1);
+	virtual uint32_t InterfaceValidToTap(GInterfaceStatus* status);
 	// BW1W120 006e5d00 BW1M119 011431a0
 	virtual uint32_t InterfaceTap(GInterfaceStatus* param_1);
 	// BW1W120 006e6980 BW1M119 011424b0
@@ -98,6 +114,10 @@ public:
 	Reward();
 	// BW1W120 006e64c0 BW1M119 01142a60
 	void ProcessDrawing();
+	// BW1W120 006e6390 BW1M119 inlined
+	float GetAngleFalling(float time);
+	// BW1W120 006e63c0 BW1M119 01143050
+	void ProcessReachFloor();
 	// BW1W120 inlined BW1M119 014f8190
 	const GRewardInfo* GetInfo() { return (const GRewardInfo*)info; }
 	// BW1W120 006e58c0 BW1M119 01144650
