@@ -1,5 +1,7 @@
 #include "Mist.h"
-#include "GameOSFile.h" /* For class GameOSFile */
+#include "Game.h"                                  /* For class GGame */
+#include "GameOSFile.h"                            /* For class GameOSFile */
+#include <Lionhead/LH3DLib/development/LH3DMist.h> /* For class LH3DMist */
 
 SCRIPT_OBJECT_TYPE Mist::GetScriptObjectType()
 {
@@ -28,4 +30,33 @@ bool32_t Mist::Save(GameOSFile& file)
 		return true;
 	}
 	return false;
+}
+
+Mist* Mist::Create(const MapCoords& coords, float scale, uint8_t red, uint8_t blue, uint8_t green, uint8_t alpha,
+                   float height_scale)
+{
+	unsigned long colour = alpha;
+	colour = (colour << 8) + red;
+	colour = (colour << 8) + green;
+	colour = (colour << 8) + blue;
+	return Create(coords, scale, colour, height_scale);
+}
+
+void Mist::ResolveLoad()
+{
+	CallVirtualFunctionsForCreation(Pos);
+#ifdef VERSION_BW1WCI
+	SetDiseapearFlag();
+#endif
+}
+
+void Mist::ToBeDeleted(bool32_t delete_now)
+{
+	if (MistObject.Get() != NULL)
+	{
+		MistObject->Release();
+		MistObject = NULL;
+	}
+	GGame::g_game->GameLists.mist.Remove(this);
+	GameThingWithPos::ToBeDeleted(delete_now);
 }
