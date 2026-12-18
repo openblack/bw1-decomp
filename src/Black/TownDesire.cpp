@@ -595,7 +595,7 @@ int Town::CalculateFoodSpareForWorship()
 	return spareFood;
 }
 
-int Town::CalculateActualAmountOfFood()
+uint32_t Town::CalculateActualAmountOfFood()
 {
 	const int townFood = static_cast<int>(stats.TotalFood);
 	uint32_t  availableFood = static_cast<uint32_t>(townFood);
@@ -607,7 +607,7 @@ int Town::CalculateActualAmountOfFood()
 	{
 		availableFood += TemporaryResourceStorePots[RESOURCE_TYPE_FOOD]->GetResource(RESOURCE_TYPE_FOOD);
 	}
-	return static_cast<int>(availableFood);
+	return availableFood;
 }
 
 uint32_t Town::CalculateActualAmountForSupplyWorship()
@@ -694,7 +694,7 @@ uint32_t Town::CalculateDesiredNumberOfCivicBuildings()
 
 float Town::CalculateDesireForFood()
 {
-	float actual = static_cast<float>(static_cast<uint32_t>(CalculateActualAmountOfFood())) + RESOURCE_RATIO_EPSILON;
+	float actual = static_cast<float>(CalculateActualAmountOfFood()) + RESOURCE_RATIO_EPSILON;
 	float need = 1.0f - actual / (CalculateFoodNeededForWholeTown() + RESOURCE_RATIO_EPSILON);
 	if (need >= LOW_RESOURCE_WARNING_DESIRE)
 	{
