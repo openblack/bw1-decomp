@@ -29,6 +29,8 @@ public:
 	                             const PSysProcessInfo& process_info);
 
 	// BW1W120 inlined BW1M119 inlined
+	SpellHeal(MAGIC_TYPE type, GameThing* creator) : Spell(type, creator) {}
+	// BW1W120 inlined BW1M119 inlined
 	SpellHeal() {}
 
 	// BW1W120 0072d860 BW1M119 inlined

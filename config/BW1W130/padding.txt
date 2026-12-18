@@ -2548,6 +2548,12 @@
 0x005FF4B3 padding_bytes 8bcee8e374e3ff4fe9c3ffffff  # MagicLivingInfo
 0x005FF50B padding_bytes c65ec20400  # MagicObjectInfo
 0x005FF525 padding_bytes c705b491db000000003ec3  # MagicObjectInfo
+0x005FF54B padding_bytes f7d8c20800  # MagicShieldInfo
+0x005FF575 padding_bytes c705c091db00e9cbffffff  # MagicShieldInfo
+0x005FF5B5 padding_bytes b4f38a00d91de9b3ffffff  # MagicShieldInfo
+0x005FF604 padding_bytes 13005ec2040033c05ec20400  # MagicShieldInfo
+0x005FF82C padding_bytes d94158c3  # MagicShieldInfo
+0x005FF892 padding_bytes c085db5e0f95c05b8be986ffffff  # MagicShieldInfo
 0x006048F6 padding_bytes c204005f33e918ffffff  # MagicWood
 0x0060492A padding_bytes b8684bc700c3  # MagicWood
 0x006049B6 padding_bytes ff83c4088be963ffffff  # MagicWood
