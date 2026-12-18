@@ -490,7 +490,7 @@ bool32_t GInterface::InitPowerUpSystem()
 bool32_t GInterface::IsPowerUpSystem()
 {
 	SpellSeed* seed = GetSpellSeedInHand();
-	return seed != NULL && seed->DrawnInHand && seed->CastLock == 0 && seed->Icon.Get() != NULL;
+	return seed != NULL && seed->DrawnInHand && seed->CastMagicType == MAGIC_TYPE_NONE && seed->Icon.Get() != NULL;
 }
 
 bool32_t GInterface::StartLeashSelectionSystem()

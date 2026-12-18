@@ -20,8 +20,9 @@ public:
 	GESTURE_TYPE FirstSpellSelectionGesture;
 	GESTURE_TYPE SecondSpellSelectionGesture;
 	float        SpellSelectionTimeOut; /* 0x1c */
-	uint8_t      field_0x20[0x8];
-	uint32_t     SpecialMoveGesture; /* 0x28 */
+	uint8_t      field_0x20[0x4];
+	float        SeedWaitBeforeActiveTime; /* 0x24 */
+	uint32_t     SpecialMoveGesture;       /* 0x28 */
 	float        LeashSelectionTimeOut;
 	GESTURE_TYPE LeashGesture;
 	GESTURE_TYPE LeashTypeGestures[LEASH_TYPE_LAST + 1]; /* 0x34 */
@@ -29,10 +30,12 @@ public:
 
 	// Override methods
 
-	// BW1W120 0072ae00 BW1M119 015366a0
-	virtual ~GSpellSystemInfo();
 	// BW1W120 0072adb0 BW1M119 01536740
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
+	{
+		info_count = SPELL_SYSTEM_INFO_LAST;
+		return Infos;
+	}
 
 	// Static data
 

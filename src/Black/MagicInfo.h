@@ -28,7 +28,7 @@ class GMagicInfo : public GBaseInfo
 {
 public:
 	MAGIC_TYPE            MagicType;
-	IMMERSION_EFFECT_TYPE Immersion;
+	IMMERSION_EFFECT_TYPE ImmersionEffectType;
 	bool32_t              StopImmersion;
 	float                 PerceivedPower;
 	PARTICLE_TYPE         ParticleType;
@@ -38,16 +38,16 @@ public:
 	POWER_UP_TYPE         PowerUpType;
 	CAST_RULE_TYPE        CastRule;
 	bool32_t              SpellSeedDrawnInHand;
-	bool32_t              SpellRecharged;
+	bool32_t              CanReclaimShortfall;
 	bool32_t              CreatureCastsFromAbove;
 	bool32_t              OneOffSpellIsPlayful;
 	bool32_t              OneOffSpellIsAggressive;
 	bool32_t              OneOffSpellIsCompassionate;
-	bool32_t              OneOffSpellRestoresHealth;
-	PARTICLE_TYPE         ParticleTypeInHand;
+	bool32_t              OneOffSpellIsToRestoreHealth;
+	PARTICLE_TYPE         InHandParticleType;
 
 	// Out of line: LoadBinary at 0042d6b0, Load at 0042d670.
-	INFO_DATA_BLOCK(MagicType, ParticleTypeInHand)
+	INFO_DATA_BLOCK(MagicType, InHandParticleType)
 	INFO_ROOT_LOADERS(37, "MagicInfo.h")
 
 	// Override methods
@@ -96,8 +96,6 @@ public:
 	// BW1W120 005fb520 BW1M119 013b5e00
 	bool32_t Cast(Object* object, GameThing* creator, SpellCastData* data, Spell** spell,
 	              const PSysProcessInfo& info) const;
-	// BW1W120 005fb5d0 BW1M119 013b5ca0
-	bool32_t IsCastRuleOKAtPos(const MapCoords& coords, GPlayer* player) const;
 	// BW1W120 005fb680 BW1M119 013b5c30
 	GMagicEffectInfo* GetMagicEffectInfo() const;
 	// BW1W120 005fb7a0 BW1M119 013b5920
@@ -116,6 +114,8 @@ public:
 	float GetCreateCost() const;
 	// BW1W120 inlined BW1M119 013b4610
 	MAGIC_TYPE GetMagicType() const { return MagicType; }
+	// BW1W120 005fb5d0 BW1M119 013b5ca0
+	bool32_t IsCastRuleOKAtPos(const MapCoords& pos, GPlayer* player) const;
 	// BW1W120 005fb810 BW1M119 013b5720
 	bool IsMaintainedSpell() const;
 	// BW1W120 005fb830 BW1M119 013b56b0

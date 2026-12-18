@@ -75,7 +75,7 @@ public:
 	// BW1W120 0068c9d0 BW1M119 01417a90
 	static HandFX* CreateHandFX();
 	// BW1W120 0068def0 BW1M119 014166a0
-	static void CreateTribalPowerColumn(TRIBE_TYPE type, const LHPoint& param_2, uint32_t param_3);
+	static void CreateTribalPowerColumn(TRIBE_TYPE type, const LHPoint& pos, unsigned long colour);
 };
 
 class PHandFX : public PSysHandFX

@@ -8,8 +8,7 @@
 
 #include <chlasm/HelpTextEnums.h> /* For enum HELP_TEXT */
 
-#include "EffectInfo.h" /* For struct GEffectInfo */
-#include "HelpSystemTypes.h"
+#include "EffectInfo.h"  /* For struct GEffectInfo */
 #include "InfoLoaders.h" /* For INFO_DATA_BLOCK */
 
 // Forward Declares
@@ -29,15 +28,15 @@ public:
 	float            Life;
 	float            CostToCreate;
 	float            CostPerEvent;
-	float            CostPerGameTurn;
-	float            CostPerShieldCollision;
-	bool32_t         DivideCostsByTribalPower;
-	bool32_t         CreateReactionOnCast;
-	bool32_t         CreateReactionOnEvent;
+	float            CostToMaintain;
+	float            StruckSpellCostMultiplier;
+	bool32_t         CostDividedByTribalPower;
+	bool32_t         CreatesReactionOnCast;
+	bool32_t         CreatesReactionOnEvent;
 	REACTION         ReactionType;
 	CREATURE_DESIRES PerceivedPlayerDesire;
 	CREATURE_DESIRES SecondPerceivedPlayerDesire;
-	TOWN_DESIRE_INFO TownDesireBeingHelped;
+	TOWN_DESIRE_INFO PerceivedPlayerTownDesire;
 	float            AggressiveRangeMin;
 	float            AggressiveRangeMax;
 	float            CalculatedCostForOneTurn;
@@ -46,33 +45,28 @@ public:
 	float            TempNumVillagers;
 	float            CostForTempVillagers;
 	float            CostInRealTimeToCreate;
-	float            ImpressiveValue;
+	float            ImpressiveMultiplier;
 	float            Impressiveness;
 	bool32_t         UsesTribalPower[TRIBE_TYPE_LAST];
 	bool32_t         AggressiveInCreatureFight;
 	bool32_t         DefensiveInCreatureFight;
 	HELP_TEXT        HelpEnum;
-	HELP_TEXT        HelpEndEnum;
+	HELP_TEXT        LastHelpEnum;
 	HELP_TEXT        NearlyLearntHelpText;
 	HELP_TEXT        LearntHelpText;
 #ifdef VERSION_BW1WCI
 	HELP_TEXT TykeLearntHelpText;
 #endif
-	HELP_SYSTEM_MESSAGE_SET HelpMessage;
-	HELP_SYSTEM_CONDITION   HelpCondition;
-	HELP_TEXT               ToolTip;
-	float                   AggressiveAttackValue;
-	float                   ComputerCastDuration;
+	uint32_t FOVHelpMessageSet;
+	uint32_t FOVHelpCondition;
+	uint32_t ToolTip;
+	float    AggressiveAttackValue;
+	float    ComputerCastDuration;
 
 	// Override methods
 
 	// BW1W120 00524e30 BW1M119 010d0e50
 	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count);
-
-	// BW1W120 005fb6a0 BW1M119 013b5b30
-	float GetTribalPower(GPlayer* player) const;
-	// BW1W120 005fb710 BW1M119 013b5a30
-	TRIBE_TYPE GetTribalPowerTribe(GPlayer* player) const;
 
 	// Static data
 
@@ -83,6 +77,11 @@ public:
 
 	// BW1W120 inlined BW1M119 010d0ba0
 	static GMagicEffectInfo* GetInfo() { return Infos; }
+
+	// BW1W120 005fb6a0 BW1M119 013b5b30
+	float GetTribalPower(GPlayer* player) const;
+	// BW1W120 005fb710 BW1M119 013b5a30
+	TRIBE_TYPE GetTribalPowerTribe(GPlayer* player) const;
 
 	// Out of line: LoadBinary at 0042d5e0, Load at 0042d570.
 	INFO_DATA_BLOCK(name, ComputerCastDuration)

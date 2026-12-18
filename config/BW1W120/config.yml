@@ -1625,6 +1625,20 @@ add_relocations:
   - source: 0x00714FE3
     type: x86_rel32
     target: '_strlwr'
+# CMP is the end of GSpellSeedInfo::Infos for the loops over the seed types.
+  - source: 0x0072B0F0
+    type: x86_abs32
+    target: '?Infos@GSpellSeedInfo@@2PAV1@A'
+    addend: 0x3060
+  - source: 0x0072B1EC
+    type: x86_abs32
+    target: '?Infos@GSpellSeedInfo@@2PAV1@A'
+    addend: 0x3008
+# The map shield destructor walks backward from one past the array.
+  - source: 0x0072BDC7
+    type: x86_abs32
+    target: '?Infos@GMapShieldInfo@@2PAV1@A'
+    addend: 0x210
 # The terrain material destructor walks backward from one past the array.
   - source: 0x00735277
     type: x86_abs32

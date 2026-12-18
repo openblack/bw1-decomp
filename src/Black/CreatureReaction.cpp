@@ -133,7 +133,7 @@ uint32_t Creature::NumGameTurnsBeforeReactingAgainToCreatureFunction(GameThingWi
 uint8_t Creature::FleeFromSpellPriority(Reaction* reaction, Reaction* current_reaction)
 {
 	Spell* spell = dynamic_cast<Spell*>(reaction->GetInitiatingObject());
-	if (spell != NULL && spell->creator == this)
+	if (spell != NULL && spell->creator.Get() == this)
 	{
 		return 0;
 	}
@@ -309,11 +309,12 @@ void Creature::SetupReactToNiceMagic(Reaction* reaction, MAGIC_TYPE magic_type, 
 	bool32_t learn = true;
 	if (spell != NULL)
 	{
-		if (spell->creator != NULL && spell->creator->CastSpellIcon() != NULL && spell->SpellSeedLink == NULL)
+		if (spell->creator.Get() != NULL && spell->creator->CastSpellIcon() != NULL &&
+		    spell->SpellSeedLink.Get() == NULL)
 		{
 			return;
 		}
-		if (spell->creator != NULL && spell->creator->IsCreature() == false && spell->GetPlayer() != NULL &&
+		if (spell->creator.Get() != NULL && spell->creator->IsCreature() == false && spell->GetPlayer() != NULL &&
 		    spell->GetPlayer()->type == PLAYER_TYPE_COMPUTER)
 		{
 			learn = false;
@@ -369,11 +370,12 @@ void Creature::SetupReactToNastyMagic(Reaction* reaction, MAGIC_TYPE magic_type,
 	bool32_t learn = true;
 	if (spell != NULL)
 	{
-		if (spell->creator != NULL && spell->creator->CastSpellIcon() != NULL && spell->SpellSeedLink == NULL)
+		if (spell->creator.Get() != NULL && spell->creator->CastSpellIcon() != NULL &&
+		    spell->SpellSeedLink.Get() == NULL)
 		{
 			return;
 		}
-		if (spell->creator != NULL && spell->creator->IsCreature() == false && spell->GetPlayer() != NULL &&
+		if (spell->creator.Get() != NULL && spell->creator->IsCreature() == false && spell->GetPlayer() != NULL &&
 		    (spell->GetPlayer()->type == PLAYER_TYPE_COMPUTER || spell->GetPlayer()->type == PLAYER_TYPE_NEUTRAL))
 		{
 			learn = false;
