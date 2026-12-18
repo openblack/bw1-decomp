@@ -5,7 +5,7 @@
 #include "LH3DAnim.h"      /* For LH3DAnim */
 #include "LH3DIsland.h"    /* For LH3DIsland, LandBlock */
 #include "LH3DMapCoords.h" /* For LH3DMapCoords */
-#include "LH3DMath.h"      /* For FloatToInt, SquareRoot */
+#include "LH3DMath.h"      /* For FloatToInt */
 #include "LH3DMesh.h"      /* For LH3DMesh */
 #include "LH3DMem.h"       /* For LH3DMem */
 #include "LH3DObject.h"    /* For LH3DObject */
@@ -126,12 +126,10 @@ float GetAlphaForShadow(LH3DObject* object)
 			if (block != NULL && (block->Flags & LAND_BLOCK_VISIBLE) && block->Distance < LH3DIsland::g_distance_vanish)
 			{
 				position.y = LH3DIsland::GetAltitude(position);
-				float     dx = position.x - LH3DTech::g_camera.pos.x;
-				float     dy = position.y - LH3DTech::g_camera.pos.y;
-				float     dz = position.z - LH3DTech::g_camera.pos.z;
+				float     distance = position.GetDistance(LH3DTech::g_camera.pos);
 				float     scale = object->scale;
 				LH3DMesh* mesh = object->GetMesh();
-				float     ratio = SquareRoot(dx * dx + dy * dy + dz * dz) / (scale * mesh->BoundingBox.DiagonalLength);
+				float     ratio = distance / (scale * mesh->BoundingBox.DiagonalLength);
 				if (ratio < g_shadow_fade_start)
 				{
 					return LH3D_SHADOW_ALPHA_MAX;
