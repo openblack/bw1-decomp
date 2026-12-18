@@ -10,6 +10,7 @@
 
 class GInterfaceStatus;
 class GameThingWithPos;
+struct LH3DColor;
 struct LHPoint;
 struct MapCoords;
 class Object;
@@ -102,6 +103,8 @@ public:
 	static void StopMultiPickup(GInterfaceStatus* status);
 	// BW1W120 0068fae0 BW1M119 01418160
 	static void StartMultiPutdown(GInterfaceStatus* status, RESOURCE_TYPE type, bool poisoned, float scale);
+	// BW1W120 0068fb20 BW1M119 01417f60
+	static void AddManaPathSprite(const MapCoords& from, const MapCoords& to, LH3DColor color, float strength);
 };
 
 #endif /* BW1_DECOMP_P_SYS_GLOBAL_INCLUDED_H */

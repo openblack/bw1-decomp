@@ -19,7 +19,9 @@ public:
 	uint16_t PrayerSiteAngle;
 	uint8_t  field_0x42[2];
 	float    PrayerSiteDistance;
-	uint8_t  field_0x48[0xc];
+	float    VirtualInfluenceDistance;
+	uint32_t VirtualInfluenceTime;
+	float    VirtualInfluenceChantScale;
 
 	// Override methods
 
@@ -42,7 +44,7 @@ public:
 
 	// TODO(#377): The original declared this class in Citadel.h.
 	// Out of line: LoadBinary at 0042ed50, Load at 0042ecf0.
-	INFO_DATA_BLOCK(field_0x14, field_0x48)
+	INFO_DATA_BLOCK(field_0x14, VirtualInfluenceChantScale)
 	INFO_DERIVED_LOADERS(45, "Citadel.h", GContainerInfo)
 };
 

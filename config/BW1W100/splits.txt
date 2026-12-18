@@ -3184,7 +3184,7 @@ Black/VirtualInfluence.cpp:
 	.rdata$r    start:0x008ECF60 end:0x008ECFAC
 	.CRT$XCU    start:0x008F7288 end:0x008F7290 align:4
 	.data       start:0x00B474E0 end:0x00B47500
-	.bss        start:0x00CEBE0C end:0x00CEBE1C
+	.bss        start:0x00CEBE10 end:0x00CEBE18
 
 Black/ViscousLiquid.cpp:
 	.text       start:0x006FB200 end:0x006FD510
@@ -3192,7 +3192,7 @@ Black/ViscousLiquid.cpp:
 	.rdata$r    start:0x008ECFB0 end:0x008ED014
 	.CRT$XCU    start:0x008F7290 end:0x008F7298 align:4
 	.data       start:0x00B47500 end:0x00B4754C
-	.bss        start:0x00CEBE1C end:0x00CEBE2C
+	.bss        start:0x00CEBE18 end:0x00CEBE2C
 
 Black/VortexSave.cpp:
 	.text       start:0x006FD510 end:0x006FDD70
