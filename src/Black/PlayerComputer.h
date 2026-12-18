@@ -505,7 +505,7 @@ public:
 	// BW1W120 0055e290 BW1M119 014a4e30
 	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_PLAYER_ACTION_STATE; }
 	// BW1W120 00651d20 BW1M119 014a02f0
-	virtual void SaveExtraData(GameOSFile& param_1);
+	virtual void SaveExtraData(GameOSFile& file);
 	// BW1W120 0055e280 BW1M119 014a4df0
 	virtual const char* GetText() { return "Player Action"; }
 
