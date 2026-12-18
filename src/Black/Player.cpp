@@ -1942,7 +1942,7 @@ void GPlayer::SetVirtualInfluence(int enable)
 			status->influence->Disabled = !enable;
 			if (status->influence->Disabled)
 			{
-				status->influence->field_0x30 = 0;
+				status->influence->Strength = 0;
 			}
 		}
 	}
