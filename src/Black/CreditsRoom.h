@@ -9,11 +9,14 @@ class GameOSFile;
 class CreditsRoom : public PictureRoomBase
 {
 public:
-	// TODO: Instance members are not recovered. Do not instantiate using this partial declaration.
 	// BW1W120 00e01e44
 	static int HistoryPage;
 	// BW1W120 00e01e6c
 	static uint32_t NumDidYouKnowSeen[DYK_LAST];
+
+	// BW1W120 0078b0b0 BW1M119 012aa830
+	CreditsRoom();
+
 	// BW1W120 0078ce70 BW1M119 012a79e0
 	static void DYKSave(GameOSFile& file);
 	// BW1W120 0078d150 BW1M119 012a7540
