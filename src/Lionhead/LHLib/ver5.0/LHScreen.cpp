@@ -16,6 +16,7 @@
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>           /* For LHSys::TheSystem */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>              /* For operator new(size_t, const char*, uint32_t) */
 #include <Lionhead/LHLog/ver4.0/LHRegistry.h>         /* For RegistryRetrieveULong */
+#include <Lionhead/LHLog/ver4.0/LHSPrintf.h>          /* For LHSPrintf */
 
 // -----------------------------------------------------------------------------
 // External symbols this translation unit depends on that have not been
@@ -36,7 +37,6 @@ void LH3DVRAMTexReleaseAll();
 void LH3DVRAMTexAllocAllVRAM();
 void LHMouseInitDirectInput();
 void LHSurfaceRestoreAll(int restore);
-void LHSPrintfSetString(void* self, const char* fmt, ...);
 void LHPixel16Set(uint16_t value);
 
 // Fixed-address globals (MEMORY[...] in the dump).
@@ -74,14 +74,6 @@ void       sub_7DECE0();             // restore/reset window state
 void       sub_7DC9A0(int a, int b); // windowed window fit-up
 void       sub_7DED10();             // fullscreen cooperative level setup
 void       sub_7DB8F0();             // windowed extra setup
-
-// Flip() overlay + present pump.
-extern uint8_t unk_E8C5B1;      // Flip atexit-registered bit
-extern char    byte_E8C1B0[64]; // FPS overlay text buffer (LHSPrintf)
-void           nullsub_92();
-void           sub_7E45F0(int x, int y, int text, int colour, int flags); // draw text
-int            sub_7DB910();                                              // window-message pending?
-void           sub_7DB940();                                              // pump window messages
 
 // RunInMSWindow().
 extern char unk_E8C5E4;   // re-entrancy guard (accessed as a byte)
@@ -747,22 +739,16 @@ int LHScreen::Flip(bool32_t clear)
 	++flipCount;
 	if (ShowTimingStats)
 	{
-		if ((unk_E8C5B1 & 1) == 0)
-		{
-			byte_E8C1B0[0] = 0;
-			unk_E8C5B1 |= 1u;
-			atexit(nullsub_92);
-		}
+		static LHSPrintf fps;
 		if (SetTimingStats())
 		{
 			if (TargetPercent != 0.0f)
-				LHSPrintfSetString(byte_E8C1B0, "%5.1f<%d%%> fps", MeasuredFPS, (int)TargetPercent);
+				fps.SetString("%5.1f<%d%%> fps", MeasuredFPS, (int)TargetPercent);
 			else
-				LHSPrintfSetString(byte_E8C1B0, "%5.1f fps", MeasuredFPS);
+				fps.SetString("%5.1f fps", MeasuredFPS);
 		}
-		short v7 = -1; // {0xFFFF, 0xFF} passed by address
-		char  v8 = -1;
-		sub_7E45F0(width - 7 * strlen(byte_E8C1B0), 0, (int)byte_E8C1B0, (int)&v7, 0);
+		LHColor white(0xff, 0xff, 0xff);
+		LHSys::TheSystem.text.DrawSimple(width - 7 * strlen(fps.Text), 0, fps.Text, &white, 0);
 	}
 
 	EnterCriticalSection(&LHScreen::CriticalSection);
@@ -773,8 +759,8 @@ int LHScreen::Flip(bool32_t clear)
 	int flipResult = LHFlip(clear);
 	LeaveCriticalSection(&LHScreen::CriticalSection);
 
-	if ((unsigned char)sub_7DB910())
-		sub_7DB940();
+	if (AnyWindowMessages())
+		ProcessWindowMessages();
 	return flipResult;
 }
 
@@ -1059,6 +1045,11 @@ int LHScreen::SaveBitmap()
 	return result;
 }
 
+int LHRegion::CoordInRegion(const LHCoord& coord) const
+{
+	return coord.x >= start.x && coord.x <= end.x && coord.y >= start.y && coord.y <= end.y;
+}
+
 // BW1W120 007dec80 BW1M119 0114c650 (LHCombined Release)
 int LHScreen::GetAvailableVidMem()
 {
@@ -1084,4 +1075,12 @@ void LHScreen::SetDriver(unsigned long driver) {}
 int LHScreen::IsAppMinimized()
 {
 	return LHSys::TheSystem.AppMinimized;
+}
+
+void LHRegion::GetRect(tagRECT* out) const
+{
+	out->top = start.y;
+	out->bottom = end.y + 1;
+	out->left = start.x;
+	out->right = end.x + 1;
 }
