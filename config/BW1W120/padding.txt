@@ -428,6 +428,11 @@
 0x0050AB3A call_indirect 0x008A9570  # Creche: __imp__db_free_data__YAXPAPAD_Z@4
 0x0050ABFB call_rel32 0x00401879  # CreditText
 0x0050B49B call_rel32 0x00401879
+0x0050B58B padding_bytes e8e962efff  # Dance
+0x0050BB3B padding_bytes e8395defff  # Dance
+0x0050BB8B padding_bytes e8e95cefff  # Dance
+0x0050CC1B padding_bytes e8594cefff  # DanceEditState
+0x0050CDBB padding_bytes e8b94aefff  # DanceGameTime2
 0x0050F99B call_rel32 0x00401879  # DanceShape
 0x005104FB call_rel32 0x00401879  # Data
 0x0051060A call_indirect 0x008A9970  # Data: __imp__GetOpenFileNameA@4
