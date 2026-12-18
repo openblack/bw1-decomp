@@ -24,6 +24,8 @@ class Creature;
 class DefensiveSphere;
 class FloatProvider;
 class GameThingWithPos;
+class GLightSheet;
+class LH3DGJAnimVolFX;
 class LH3DStorm;
 class LandscapeVortex;
 class MagicFireBall;
@@ -2310,8 +2312,13 @@ public:
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
-		uint8_t  field_0x20[0xc];
-		uint32_t field_0x2c;
+		AtomData*    Previous;
+		AtomData*    Next;
+		GLightSheet* Sheet;
+		uint32_t     Colour;
+
+		// BW1W120 0069c890 BW1M119 inlined
+		static void DrawAll();
 
 		// BW1W120 0069c820 BW1M119 inlined
 		virtual ~AtomData();
@@ -2324,7 +2331,7 @@ public:
 		// BW1W120 0069c800 BW1M119 inlined
 		virtual uint32_t GetSaveType();
 
-		// BW1W120 inlined BW1M119 0142fa70
+		// BW1W120 0069c7a0 BW1M119 0142fa70
 		AtomData(const AtomCollectionModifier* modifier);
 	};
 
@@ -2349,8 +2356,10 @@ public:
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
-		uint8_t           field_0x20[0xc];
-		GTPointer<Object> field_0x2c;
+		AtomData*         Previous;
+		AtomData*         Next;
+		LH3DGJAnimVolFX*  VolFX;
+		GTPointer<Object> Target;
 
 		// BW1W120 0069ccf0 BW1M119 inlined
 		virtual ~AtomData();
@@ -2363,7 +2372,7 @@ public:
 		// BW1W120 0069ccd0 BW1M119 inlined
 		virtual uint32_t GetSaveType();
 
-		// BW1W120 inlined BW1M119 0142f340
+		// BW1W120 0069cc90 BW1M119 0142f340
 		AtomData(const AtomCollectionModifier* modifier);
 	};
 
