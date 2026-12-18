@@ -2379,6 +2379,9 @@ public:
 	// BW1W120 0069cda0 BW1M119 0142f170
 	UR_VolFXOnObject(PersistentOwner* owner);
 
+	// BW1W120 0069ce50 BW1M119 01018b70
+	static void DrawVolFXs();
+
 	// BW1W120 006b0460 BW1M119 01469c70
 	virtual void DefineProperties(PropertyList* list);
 	// BW1W120 0069cee0 BW1M119 0142ebb0
@@ -2405,6 +2408,9 @@ public:
 	class AtomData
 	{
 	public:
+		// BW1W120 006883c0 BW1M119 inlined
+		static void DrawAllLightSheets();
+
 		// BW1W120 00688200 BW1M119 014129f0
 		virtual ~AtomData();
 	};

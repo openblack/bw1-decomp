@@ -70,8 +70,8 @@ public:
 
 	// Non-virtual methods
 
-	// BW1W120 inlined BW1M119 010910c0
-	void ValidateRefs();
+	// BW1W120 00691430 BW1M119 010910c0
+	static void ValidateRefs();
 	// BW1W120 00691ad0 BW1M119 0141ba90
 	void SetCommonHelper(UR_Lightning_CollectionData* helper, long index);
 };
