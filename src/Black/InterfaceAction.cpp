@@ -33,6 +33,8 @@
 #include "CreaturePhysical.h"
 #include "Creature3D.h"
 #include "DialogBoxBase.h"
+#include "FishFarm.h" /* For FishFarm */
+#include "Fragment.h" /* For Fragment */
 #include "FrontEnd.h"
 #include "Game.h"
 #include "Game3DObject.h"
@@ -46,6 +48,7 @@
 #include "Influence.h"
 #include "LeashStatus.h"
 #include "Landscape.h"
+#include "MapCoordsMeters.h" /* For MapCoords::MetersX */
 #include "OneOffSpellSeed.h"
 #include "Player.h"
 #include "PSysEditor.h"
@@ -53,6 +56,13 @@
 #include "SoundTag.h"
 #include "SpellSeed.h"
 #include "Villager.h"
+
+// BW1W120 00bf3578
+extern float HandRadius;
+// BW1W120 00d1a3a0
+extern LHPoint HandPosOnLand;
+// BW1W120 00d2017c
+extern bool32_t HandIsOverLand;
 
 // clang-format off
 InterfaceActionStateTableEntry InterfaceActionStateTableEntry::StateTable[INTERFACE_ACTION_STATE_LAST] = {
@@ -1227,6 +1237,80 @@ bool32_t GInterface::InterfaceActionTappedObject(Object* object)
 		return true;
 	}
 	return InterfaceActionActualTap(object);
+}
+
+Object* GInterface::InterfaceActionCheckPosForApplyObject(const MapCoords& pos)
+{
+	if (!HandIsOverLand)
+	{
+		return NULL;
+	}
+	MapCoords handCoords(HandPosOnLand);
+	if (handCoords.IsZero())
+	{
+		return NULL;
+	}
+	if (handCoords.IsWater())
+	{
+		LHPoint point;
+		GLandscape::ConvertMapCoordToLandscapePoint(Collide.GetPos(), point);
+		FishRush* fish = FishRush::CollideWithFish(&point);
+		if (fish != NULL)
+		{
+			FishFarm* farm = NULL;
+			while ((farm = GGame::g_game->GameLists.FishFarms.GetNext(farm)) != NULL)
+			{
+				if (farm->Rush == fish)
+				{
+					break;
+				}
+			}
+			if (farm != NULL)
+			{
+				Collide.SetObject(farm, FLT_MAX);
+				return farm;
+			}
+		}
+	}
+	MapCoords minCoords = handCoords;
+	MapCoords maxCoords = handCoords;
+	MapCoords current;
+	float     bestDistance = INTERFACE_APPLY_OBJECT_SEARCH_RADIUS;
+	Object*   best = NULL;
+	minCoords.SetMetersX(minCoords.MetersX() - INTERFACE_APPLY_OBJECT_SEARCH_RADIUS);
+	minCoords.SetMetersZ(minCoords.MetersZ() - INTERFACE_APPLY_OBJECT_SEARCH_RADIUS);
+	maxCoords.SetMetersX(maxCoords.MetersX() + INTERFACE_APPLY_OBJECT_SEARCH_RADIUS);
+	maxCoords.SetMetersZ(maxCoords.MetersZ() + INTERFACE_APPLY_OBJECT_SEARCH_RADIUS);
+	for (short x = minCoords.MapX(); x <= (short)maxCoords.MapX(); x++)
+	{
+		for (short z = minCoords.MapZ(); z <= (short)maxCoords.MapZ(); z++)
+		{
+			current.SetupMapXZ(x, z);
+			if (current.InBounds())
+			{
+				for (MapCellIterator it = current.GetFirstIterator(); it.object != NULL;
+				     it.object = it.object->GetMapChild(*it.cell), it.MoveToMobileObsIfNeededAndPoss())
+				{
+					if (dynamic_cast<Fragment*>(it.object) == NULL)
+					{
+						float distance = handCoords.GetDistance(it.object->Pos);
+						if (distance < bestDistance)
+						{
+							bestDistance = distance;
+							best = it.object;
+						}
+					}
+				}
+			}
+		}
+	}
+	HandRadius = pos.GetDistance(handCoords);
+	if (best != NULL && bestDistance <= HandRadius)
+	{
+		Collide.SetObject(best, FLT_MAX);
+		return best;
+	}
+	return NULL;
 }
 
 bool32_t GInterface::InterfaceActionApplyMapPos(const MapCoords& pos)
