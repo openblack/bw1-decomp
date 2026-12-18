@@ -304,9 +304,8 @@ void FallingSpell::Draw()
 			else
 				alpha = 0;
 			alpha = CLAMPED(alpha, 0, LH3D_COLOR_CHANNEL_MAX);
-			uint32_t colour =
-				((((((LH3D_COLOR_OPAQUE << 8) + GRand::LocalRand(32) + 0x20) << 8) + GRand::LocalRand(8) + 8) << 8) +
-			     GRand::LocalRand(4));
+			uint32_t colour = LH3D_PACK_COLOR(GRand::LocalRand(32) + 0x20, GRand::LocalRand(8) + 8, GRand::LocalRand(4),
+			                                  LH3D_COLOR_OPAQUE);
 			Creature->DynamicShadow->SetColorSpecular(LH3D_BLEND_COLOR(LH3D_COLOR_WHITE, 0xff804000, alpha),
 			                                          LH3D_SCALE_COLOR(colour, alpha));
 
