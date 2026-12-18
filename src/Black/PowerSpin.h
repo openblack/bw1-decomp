@@ -29,6 +29,8 @@ class PowerSpinRunner : public PowerSpin
 {
 public:
 	PowerSpinRunner* Next; // 0x9b4; do not allocate this partial type using sizeof
+	// BW1W120 0066f800 BW1M119 011277f0
+	PowerSpinRunner();
 	// Descriptive list-head name; destructor unlinks itself.
 	// BW1W120 00d4de74
 	static PowerSpinRunner* First;
