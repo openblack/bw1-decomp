@@ -404,7 +404,10 @@ public:
 class GComputerPlayerQueue : public GameThing
 {
 public:
-	uint8_t                          field_0x14[0x110];
+	char                             Name[0x104];
+	GameThing*                       Target;
+	GameThing*                       Target2;
+	uint32_t                         field_0x120;
 	LHListNode<GComputerPlayerQueue> next;
 
 	// Override methods
@@ -422,6 +425,11 @@ public:
 
 	// BW1W120 00561bf0 BW1M119 inlined
 	GComputerPlayerQueue() {}
+
+	// BW1W120 00664470 BW1M119 014c5680
+	void Destroy(GComputerPlayer& player);
+	// BW1W120 006644d0 BW1M119 01070f80
+	static void ValidateAll(GComputerPlayer& player);
 };
 
 class GComputerSeen : public GameThing
