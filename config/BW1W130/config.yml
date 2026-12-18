@@ -64,6 +64,8 @@ block_relocations:
   - source: 0x00457011
 # CameraModeNew3::TriconDraw's 0xffffff is an immediate, not an address in 1.30's larger image.
   - source: 0x004577BC
+# CitadelHeart: the 0x00FFFFFF immediate in CitadelHeart::GetRandomSurfacePos read as addresses inside NewCols.
+  - source: 0x00466910
 # CitadelHeart::DrawCreaturePen's 0xc18119 and 0xffffff are immediates, not addresses in 1.30's larger image.
   - source: 0x004674D4
   - source: 0x0046761A
@@ -85,6 +87,9 @@ block_relocations:
   - source: 0x004EF55E
   - source: 0x004EF566
   - source: 0x004EF5A5
+# CreaturePhysical: stale bytes in the padding after a function read as a reference.
+  - source: 0x004F1EE3
+  - source: 0x004F206C
 # CreditTextItem::Draw's 0xffffff colour mask is an immediate, not an address in 1.30's larger image.
   - source: 0x0050D236
 # MakeShape::NonCentredHorizontalLine's 0xe00000 loop bound is an immediate, not an address in 1.30's larger image.
@@ -105,18 +110,26 @@ block_relocations:
   - source: 0x0051D0DD
   - source: 0x0051D11B
   - source: 0x0051D20F
+# DrawingObject: the 0x00FF0000 and 0x00FFFFFF immediates in SpellSeedGraphic::DrawSpellGraphic, SpellWolf::Draw read as addresses inside NewCols.
+  - source: 0x0051CF8F
+  - source: 0x0051CFD6
+  - source: 0x0051D4EE
+  - source: 0x0051F8C1
 # Villager::DrawVillagerInfo's 0xff0000 is an immediate, not an address in 1.30's larger image.
   - source: 0x0051E9D0
 # SpellWolf::Draw's 0xffffff is an immediate, not an address in 1.30's larger image.
   - source: 0x0051F860
 # Workshop::DrawScaffold's 0xffffff is an immediate, not an address in 1.30's larger image.
   - source: 0x0051FCBD
-# FallingSpell::Draw's 0xff0000 colour channel masks and FallingSpell::Update's 0xffffff Temple::FadeColour
-# read as addresses inside NewCols.
+# fallingspell: the 0x00FF0000 and 0x00FFFFFF immediates in FallingSpell::Draw read as addresses inside NewCols.
   - source: 0x00529AF4
   - source: 0x00529B0E
   - source: 0x0052A2A8
   - source: 0x0052A359
+# Field: the 0x00FF0000 immediate in Field::Draw read as addresses inside NewCols.
+  - source: 0x0052B967
+# FireFly: the 0x00FFFFFF immediate in FireFly::Draw read as addresses inside NewCols.
+  - source: 0x0052DCCB
 # TattooEditor::ControlCallback's 0xff0000 is an immediate, not an address in 1.30's larger image.
   - source: 0x00546B41
   - source: 0x00546B66
@@ -139,6 +152,18 @@ block_relocations:
   - source: 0x0055040F
 # GGame::Init's RAND_SEED 0x88f89f is an immediate, not a pointer into the GameSpy SDK's code.
   - source: 0x00552850
+# Game: the 0x00FF0000 and 0x00FFFFFF immediates in GGame::AddPlayerSparkles read as addresses inside NewCols.
+  - source: 0x00555B24
+  - source: 0x00555B2C
+  - source: 0x00555B50
+  - source: 0x00555B88
+  - source: 0x00555BB1
+  - source: 0x00555BDD
+  - source: 0x00555C21
+  - source: 0x00555C4A
+  - source: 0x00555C8E
+  - source: 0x00555CB4
+  - source: 0x00555CF8
 # GatheringBox::UpdateMP3's 0xff0000 is an immediate, not an address in 1.30's larger image.
   - source: 0x005743B9
   - source: 0x005743C1
@@ -175,8 +200,27 @@ block_relocations:
 # HelpDude::Draw's evil smoke tint 0x7F1F1F is an immediate, not a pointer into LHDraw::ScaledSprite24.
   - source: 0x005C41F6
 
+# InterfaceAction: the 0x00FFFFFF immediate in GInterface::InterfaceActionSetLandscapeMovement read as addresses inside NewCols.
+  - source: 0x005D59DC
+# JCMisc: the 0x00FFFFFF immediate in PetitNavire::PostDraw read as addresses inside NewCols.
+  - source: 0x005E430A
+# LandAlignement: the 0x00FF0000 and 0x00FFFFFF immediates in GLandAlignement::Close, CloudInSky::Draw,  read as addresses inside NewCols.
+  - source: 0x005E5899
+  - source: 0x005E58A6
+  - source: 0x005E58BE
+  - source: 0x005E5980
+  - source: 0x005E59D8
+  - source: 0x005E61A6
+  - source: 0x00C73D2C
+# LandFeature: the 0x00FFFFFF immediate in DesignedWaterFall read as addresses inside NewCols.
+  - source: 0x005E7437
+# Landscape: the 0x00FF0000 immediate in GLandscape::Draw read as addresses inside NewCols.
+  - source: 0x005E885B
 # ProcessAllObjectsOnCells's colour mask 0xffffff is an immediate, not a pointer.
   - source: 0x005E9D77
+# Lobbybox: the 0x00FF0000 immediate in LobbyBox::SetUserColours, LobbyBox::ResetUsers read as addresses inside NewCols.
+  - source: 0x005F9A11
+  - source: 0x005FC09C
 # RunAlexFX's sky colour masks 0xff0000 and 0xffffff are immediates, not code pointers.
   - source: 0x005FCF8A
   - source: 0x005FD562
@@ -230,6 +274,12 @@ block_relocations:
   - source: 0x00647939
 # start_system's object heap size 0xc00000 is an immediate, not a pointer into AttributeAbodeType::ValueNames.
   - source: 0x00647A47
+# PlayerProfile: stale bytes in the padding after a function read as a reference.
+  - source: 0x00670067
+# PSysBaseModifiers: the 0x00FFFFFF immediate in UR_Plasma::CreateArc read as addresses inside NewCols.
+  - source: 0x0067B1F2
+# PSysCreature: the 0x00FFFFFF immediate in UR_CreatureSpellGeneric::ModifyAtomCollection read as addresses inside NewCols.
+  - source: 0x0067DFD9
 # The 0x00FF0000 colour masks in PSysDraw.cpp's RenderParticleMist, Particle3DSprite and RenderParticleGJMesh::DrawAt
 # read as addresses inside NewCols.
   - source: 0x0067EFFA
@@ -240,16 +290,60 @@ block_relocations:
   - source: 0x00680F6F
   - source: 0x00681187
   - source: 0x006811A1
+# PSysGeom: the 0x00FF0000 immediate in , TestFunnelSpout::Eval read as addresses inside NewCols.
+  - source: 0x0068A4F0
+  - source: 0x0068A504
+  - source: 0x0068BAB6
+  - source: 0x0068BABE
+  - source: 0x0068BB04
+  - source: 0x0068BB8E
+  - source: 0x0068BB96
+  - source: 0x0068BBDC
+# PSysGesture: the 0x00FF0000 and 0x00FFFFFF immediates in UR_GesturingRecognised::ModifyAtomCollection, UR_GesturingRecognised::ModifySubCollection, DisplayGesture::DisplayGesture read as addresses inside NewCols.
+  - source: 0x0068D0DB
+  - source: 0x0068D188
+  - source: 0x0068DA66
+  - source: 0x0068F918
+  - source: 0x0068F949
+  - source: 0x0069094E
+  - source: 0x00690972
+# PSysHandFX: the 0x00FF0000 and 0x00FFFFFF immediates in PHandFX::Draw, PHandFX::Band::Draw read as addresses inside NewCols.
+  - source: 0x00691DFF
+  - source: 0x006920D2
+  - source: 0x006920DA
+  - source: 0x0069211F
+  - source: 0x00692195
+# PSysInterface: the 0x00FF0000 immediate in PSysGlobal::AddManaPathSprite read as addresses inside NewCols.
+  - source: 0x006944AF
+# PSysLightning: the 0x00FFFFFF immediate in UR_Lightning::UpdateForkStructure read as addresses inside NewCols.
+  - source: 0x00696E76
+# PSysMagicSystem: the 0x00FF0000 and 0x00FFFFFF immediates in UR_BeliefSprite::ModifyAtomCollection, TownCentre::DrawPSys, UR_LightSheetOnObject::ModifyAtomCollection and others read as addresses inside NewCols.
+  - source: 0x006A01A2
+  - source: 0x006A044F
+  - source: 0x006A07D9
+  - source: 0x006A14A7
+  - source: 0x006A1A71
+  - source: 0x006A1A9F
+  - source: 0x006A1D3E
+  - source: 0x006A1D60
+  - source: 0x006A1D71
+  - source: 0x006A1FB1
+  - source: 0x006A2008
+  - source: 0x006A21AE
 # CreateRule_GameObjectRef::ModifyAtomCollection's 0xffffff is an immediate, not an address in 1.30's larger image.
   - source: 0x006A282C
 # UR_FireWorkSimple::ModifyAtomCore's 0xffffff is an immediate, not an address in 1.30's larger image.
   - source: 0x006A4414
+# PSysModifiers: stale bytes in the padding after a function read as a reference.
+  - source: 0x006A499C
 # UR_HealSpellChakra::ModifySubCollection's 0xffffff is an immediate, not an address in 1.30's larger image.
   - source: 0x006A5816
 # LightningForkFlicker::ModifyAtomCollection's 0xffffff is an immediate, not an address in 1.30's larger image.
   - source: 0x006A59B6
 # SetAtomAlpha::ModifyAtomCore's 0xffffff is an immediate, not an address in 1.30's larger image.
   - source: 0x006A70B8
+# PSysModifiers: the 0x00FFFFFF immediate in UpdateRuleShieldSpark::ModifySubCollection read as addresses inside NewCols.
+  - source: 0x006A7B5D
 # UR_SphereSurfaceTracer::ModifyAtomCore's 0xffffff is an immediate, not an address in 1.30's larger image.
   - source: 0x006A7DFE
 # UR_VapourEndEffect::ModifyAtomCore's 0xffffff is an immediate, not an address in 1.30's larger image.
@@ -272,18 +366,47 @@ block_relocations:
   - source: 0x006AA3B4
 # AR_FadeOutOnceConditionTrue::ModifyAtomCore's 0xffffff is an immediate, not an address in 1.30's larger image.
   - source: 0x006AC6F1
+# PSysPCreator: the 0x00FF0000 immediate in SpriteBank::ReleaseSprite read as addresses inside NewCols.
+  - source: 0x006ACF6C
+  - source: 0x006ACF72
+  - source: 0x006ACF8F
+  - source: 0x006ACFED
+# PSysRenderParticle: the 0x00FFFFFF immediate in GoldenShower::Draw read as addresses inside NewCols.
+  - source: 0x006CF408
+# PSysTornado: the 0x00FF0000 and 0x00FFFFFF immediates in UR_Tornado::UpdateDebrisAtoms, UR_CloudGather::ModifyAtomCollection read as addresses inside NewCols.
+  - source: 0x006D752C
+  - source: 0x006D9AAB
+# Reward: the 0x00FFFFFF immediate in Reward::ProcessDrawing, Reward::DrawAll read as addresses inside NewCols.
+  - source: 0x006EAE8C
+  - source: 0x006EB104
+# Scaffold: the 0x00FFFFFF immediate in Scaffold::Draw read as addresses inside NewCols.
+  - source: 0x006EF010
 # ScriptHighlight::Draw's 0x00FFFF00 and 0x00FFFFFF colours read as addresses inside NewCols.
   - source: 0x0070E9D2
   - source: 0x0070ED2D
 # SecretCreature's TIMER_VALUE_KEY 0x00440041004E0044 is a pair of immediates, not pointers into code.
   - source: 0x007163B3
   - source: 0x007163B9
+# SpellIcon: the 0x00FF0000 and 0x00FFFFFF immediates in SpellIcon::TChargingData::Draw read as addresses inside NewCols.
+  - source: 0x0072B44D
+  - source: 0x0072B461
+  - source: 0x0072B493
+  - source: 0x0072B4C0
+  - source: 0x0072B5CB
+  - source: 0x0072B776
+# SpreadEffect: the 0x00FF0000 and 0x00FF713C and 0x00FFFFFF immediates in FireEffect::GetFireEffectSpecularColor, FireGraphic::SteamGetOffsetFromAge read as addresses inside NewCols.
+  - source: 0x0073532B
+  - source: 0x00737185
+  - source: 0x00737285
 # Tree::Draw's 0xff0000 is an immediate, not an address in 1.30's larger image.
   - source: 0x0074FE67
   - source: 0x0074FE7B
 # Tree::DrawOutOfMap's 0xff0000 is an immediate, not an address in 1.30's larger image.
   - source: 0x00750117
   - source: 0x0075012B
+# Tree: the 0x00FF0000 immediate in Tree::SpecialDrawOnFire read as addresses inside NewCols.
+  - source: 0x00750276
+  - source: 0x0075028A
 # build_inv_sqrt_table's mantissa mask 0x7fe000 is an immediate, not a pointer into code.
   - source: 0x007543CF
   - source: 0x007543DA
@@ -291,9 +414,42 @@ block_relocations:
   - source: 0x00767880
   - source: 0x0076788B
   - source: 0x007678B4
+# ViscousLiquid: the 0x00FF0000 and 0x00FFFFFF immediates in Fragment::SetUpPhysOb read as addresses inside NewCols.
+  - source: 0x00773D74
+  - source: 0x00773D9F
+  - source: 0x00773DBA
+# WorshipTotem: the 0x00FF0000 immediate in WorshipTotem::TChargingData::Draw read as addresses inside NewCols.
+  - source: 0x00785BF1
 # WorshipTotem::TChargingData::Draw's 0xff0000 and 0xffffff are immediates, not addresses in 1.30's larger image.
   - source: 0x00785C05
   - source: 0x00785C2A
+# CreatureRoom: stale bytes in the padding after a function read as a reference.
+  - source: 0x0078B347
+# CreatureRoom: the 0x00FF0000 immediate in ApplyCitadelColoring, CreatureRoom::InitEngine read as addresses inside NewCols.
+  - source: 0x0078B606
+  - source: 0x0078CDC5
+# SaveGameRoom: the 0x01000000 immediate in SaveGameRoom::CreateSaveGameFiles read as addresses inside NewCols.
+  - source: 0x0079743B
+  - source: 0x00797499
+# Temple: the 0x00FF0000 and 0x00FFFFFF immediates in Temple::UpdateFade, Temple::Draw read as addresses inside NewCols.
+  - source: 0x007991F7
+  - source: 0x0079937D
+  - source: 0x00799383
+  - source: 0x00799398
+  - source: 0x007993DB
+  - source: 0x007993EF
+# TempleEngine: the 0x00FF0000 and 0x00FFFFFF immediates in InnerRoom::DrawFloor, MiniMap::DrawMap read as addresses inside NewCols.
+  - source: 0x0079A353
+  - source: 0x0079C985
+  - source: 0x0079C98B
+  - source: 0x0079C99D
+  - source: 0x0079C9E2
+  - source: 0x0079CA04
+  - source: 0x0079CA44
+  - source: 0x0079CA58
+  - source: 0x0079CA95
+# TempleRoom: the 0x00FFFFFF immediate in TempleRoom::LoadOptionData read as addresses inside NewCols.
+  - source: 0x0079E156
 # WorldRoom::DrawCitadel's 0xff0000 and 0xffffff are immediates, not addresses in 1.30's larger image.
   - source: 0x007A28FF
   - source: 0x007A292B
@@ -1689,6 +1845,11 @@ add_relocations:
   - source: 0x0087008D
     type: x86_abs32
     target: '__real@4@bffc860a920000000000'
+# HelpEditor calls the second LHEditBox through its import slot.
+  - source: 0x005C7A6B
+    type: x86_abs32
+    target: '__imp__LHEditBox__YAHPBD00HPAD_Z@4'
+
 # HelpProfile::Draw compares against the end of HelpEventNames, which is the start of its first string.
   - source: 0x005C7DBD
     type: x86_abs32
@@ -1705,6 +1866,19 @@ add_relocations:
     type: x86_abs32
     target: '?HandStates@@3PAUActionToHandState@@A'
 
+# InterfaceImmersion compares against Immersion's GUIDs.
+  - source: 0x005DBF2A
+    type: x86_abs32
+    target: '_GUID_Feelit_SawtoothUp'
+  - source: 0x005DBF71
+    type: x86_abs32
+    target: '_GUID_Feelit_SawtoothDown'
+  - source: 0x005DBFB8
+    type: x86_abs32
+    target: '_GUID_Feelit_Sine'
+  - source: 0x005DBFFB
+    type: x86_abs32
+    target: '_GUID_Feelit_Square'
 # Landscape.cpp: GLandscape::Open clears LH3DIsland::g_index_block up to its end, and GLandscape::Draw's two loops
 # over GWater::g_circle stop at its end (the first one tests the Flags member of each entry).
   - source: 0x005E8EB8
@@ -2636,6 +2810,15 @@ add_relocations:
   - source: 0x007CCD05
     type: x86_abs32
     target: '__half'
+# trnsctrl.obj's _UnwindNestedFrames and _CallSETranslator store the address of a label of their own.
+  - source: 0x007CD28B
+    type: x86_abs32
+    target: '?_UnwindNestedFrames@@YGXPAUEHRegistrationNode@@PAUEHExceptionRecord@@@Z'
+    addend: 0x28
+  - source: 0x007CD3CE
+    type: x86_abs32
+    target: '?_CallSETranslator@@YAHPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAX2PBU_s_FuncInfo@@H1@Z'
+    addend: 0x88
 # woutput.obj: references the object relocates but dtk leaves unrelocated.
   - source: 0x007D2C2A
     type: x86_rel32
@@ -2774,6 +2957,10 @@ add_relocations:
     type: x86_abs32
     target: '___pioinfo'
     addend: 0x100
+# LHWin jumps to CP5DLL's destructor through its import slot.
+  - source: 0x007E08F7
+    type: x86_abs32
+    target: '__imp_??1CP5DLL@@QAE@XZ'
 # LH3DIsland: loop bounds one past the end of an array (dtk reads them as the next symbol).
   - source: 0x008046D0
     type: x86_abs32
@@ -3422,6 +3609,115 @@ add_relocations:
   - source: 0x00CB10DA
     type: x86_abs32
     target: 'label63'
+
+
+common_symbols:
+  - '__setjmpexused'
+  - 'lbl_0102DA60'
+  - '??_B?1???id@?$codecvt@DDH@std@@$D@@9@51'
+  - '?_Stinit@?1??_Init@?$basic_filebuf@DU?$char_traits@D@std@@@std@@IAEXPAU_iobuf@@W4_Initfl@23@@Z@4HA'
+  - '??_B?1???id@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@$D@@9@51'
+  - '??_B?1???id@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@$D@@9@51'
+  - '??_B?1???id@?$numpunct@D@std@@$D@@9@51'
+  - '?_Stz@?$fpos@H@std@@0HA'
+  - '??_B?1???id@?$ctype@G@std@@$D@@9@51'
+  - 'lbl_0102DB00'
+  - '?Pram@?$LHScriptX@G@@2U?$LHScriptPramX@G@@A'
+  - '?Pram@?$LHScriptX@D@@2U?$LHScriptPramX@D@@A'
+  - '_g_sortserverlist'
+add_references:
+  - unit: 'Black/Wonder.cpp'
+    symbol: '__setjmpexused'
+  - unit: 'Black/Wonder.cpp'
+    symbol: 'lbl_0102DA60'
+  - unit: 'Lionhead/LHFile/ver3.0/LHParseFile.cpp'
+    symbol: 'lbl_0102DB00'
+  - unit: 'Black/InterfaceImmersion.cpp'
+    symbol: '__imp___ChangeBaseParamsPolar_CImmEffect__QAEHJKPAUFEELIT_ENVELOPE__KKKKK_Z@4'
+  - unit: 'Black/GJPersistent.cpp'
+    symbol: '?_Init_cnt@Init@ios_base@std@@0HA'
+  - unit: 'Black/GJPersistent.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/Game.cpp'
+    symbol: '__imp__SavesCompleteForMGJ_LHSession__QAEXXZ@4'
+  - unit: 'Black/Game.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/LHNetBase.cpp'
+    symbol: '__imp_?Destroy@LHTransport@@SAXPAV1@@Z'
+  - unit: 'Black/LHNetBase.cpp'
+    symbol: '__imp_?CheckForEvent@LHConnection@@QAEHW4LH_NETEVENT_TYPE@@@Z'
+  - unit: 'lib/libcpmt/locale.obj'
+    symbol: '__FPinit'
+  - unit: 'lib/libcpmt/locale.obj'
+    symbol: '__FPmtinit'
+  - unit: 'lib/libcpmt/locale0.obj'
+    symbol: '__FPinit'
+  - unit: 'lib/libcpmt/locale0.obj'
+    symbol: '__FPmtinit'
+  - unit: 'lib/libcpmt/string.obj'
+    symbol: '__FPinit'
+  - unit: 'lib/libcpmt/string.obj'
+    symbol: '__FPmtinit'
+  - unit: 'Black/TempleRoomAddText.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/TempleRoomAddText.cpp'
+    symbol: '__FPmtinit'
+  - unit: 'Black/PCMain.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/PCInput.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/OOSDebug.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/MPFEConnectionStatus.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/MPFEChannelSelector.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/LoaderAnon.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/LHInetWeather.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/GSLobbybox.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/GJBaseUtils.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/GenerateCreatureHTML.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/frontend.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/FireFly.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/DrawingObject.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/ControlHand.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/ControlHand.cpp'
+    symbol: '?atof@?$LHStringOps@D@@SAMPBD@Z'
+  - unit: 'Black/CameraModeNew2.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/CameraModeNew1.cpp'
+    symbol: '__FPinit'
+  - unit: 'lib/libcmt/malloc.obj'
+    symbol: '__amblksiz'
+  - unit: 'lib/libcmt/trnsctrl.obj'
+    symbol: '___initmbctable'
+  - unit: 'Black/GestureSystemResult.cpp'
+    symbol: '?FreeSprite@LHSpriteList@@QAEHJ@Z'
+  - unit: 'Black/GestureSystemResult.cpp'
+    symbol: '??_C@_0DM@COOK@C?3?2dev?2branches?2P5New?2Libs?2LIONH@'
+  - unit: 'Black/Landscape.cpp'
+    symbol: '??_7LH3DPolygonIsland@@6B@'
+  - unit: 'Black/ControlHand.cpp'
+    symbol: '??0LHReleasedOSFile@@QAE@XZ'
+  - unit: 'Lionhead/LH3DLib/development/LH3DP3.cpp'
+    symbol: 'pad_02_00CB5D4C_data'
+  - unit: 'Black/Creature3D.cpp'
+    symbol: '??0LH3DHair@@QAE@XZ'
+  - unit: 'Black/ControlHand.cpp'
+    symbol: '??0LH3DHair@@QAE@XZ'
+  - unit: 'Black/citadelpeople.cpp'
+    symbol: '??0LH3DHair@@QAE@XZ'
+  - unit: 'Black/CitadelHeart.cpp'
+    symbol: '??0LH3DHair@@QAE@XZ'
 timestamp: "2003-03-06T21:30:42+00:00"
 force_size: 0x008C4000
 linker_version: "6.0"

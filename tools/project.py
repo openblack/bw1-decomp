@@ -65,6 +65,7 @@ class Object:
             "extra_cflags": [],
             "extra_clang_flags": [],
             "lib": None,
+            "static_library": None,
             # For objects pulled from a downloaded static library: the archive
             # id (lib_archive) and the member path inside it (lib_member).
             "lib_archive": None,
@@ -129,6 +130,12 @@ class Object:
         set_default("scratch_preset_id", config.scratch_preset_id)
         set_default("shift_jis", config.shift_jis)
         set_default("src_dir", config.src_dir)
+
+        # A static library's objects are reported under it as well.
+        if lib.get("static_library"):
+            category = obj.options["progress_category"]
+            categories = category if isinstance(category, list) else [category] if category else []
+            obj.options["progress_category"] = [*categories, lib["lib"]]
 
         # Validate progress categories
         def check_category(category: str):
@@ -348,6 +355,25 @@ class ProjectConfig:
                 out[obj.name] = obj.resolve(self, lib)
         return out
 
+    # A library (config.libs entry) by name.
+    def library(self, name: str) -> Optional[Library]:
+        return next((lib for lib in self.libs or [] if lib["lib"] == name), None)
+
+    # The libraries a link searches after its own objects, in order (its `libraries`), or None
+    # for a link of objects alone.
+    def link_libraries(self, name: str) -> Optional[List[str]]:
+        lib = self.library(name)
+        return lib.get("libraries") if lib is not None else None
+
+    # The link a library's objects end up in: the one that lists it among its `libraries`.
+    def library_link(self, name: str) -> str:
+        return next((lib["lib"] for lib in self.libs or [] if name in lib.get("libraries", [])), name)
+
+    # The static library whose import members bring in a DLL's thunks (its `imports`), or the
+    # DLL's own name for an import library the project does not describe.
+    def import_library(self, dll: Optional[str]) -> Optional[str]:
+        return next((lib["lib"] for lib in self.libs or [] if dll in lib.get("imports", [])), dll)
+
     # Gets the output path for build-related files.
     def out_path(self) -> Path:
         return self.build_dir / str(self.version)
@@ -488,7 +514,8 @@ def lib_extracted_path(config: "ProjectConfig", obj: Object) -> Optional[Path]:
     # None for ordinary (compiled/committed) objects.
     archive = obj.options["lib_archive"]
     member = obj.options["lib_member"]
-    if archive is None or member is None:
+    # None too for a member of a library the user does not have (config.static_libs).
+    if archive is None or member is None or archive not in (config.static_libs or {}):
         return None
     member_path = member.replace("\\", "/").lstrip("./")
     return config.build_dir / "lib" / archive / member_path
@@ -544,12 +571,13 @@ def make_flags_str(flags: Optional[List[str]], windows: bool = os.name == "nt") 
     return " ".join(quote_flag(flag, windows) for flag in flags)
 
 
-# Writes dtk's link response file `src` to `dst` without /includeglob:*, for a
-# module linked with /OPT:REF (see module_ldflags) or a link that searches
-# libraries (see link_libs).
-def write_dead_strip_rsp(src: str, dst: str) -> None:
+# Writes dtk's link response file `src` to `dst` without the lines starting with any of
+# `drop`: /includeglob:* for a module linked with /OPT:REF (see module_ldflags) or a link that
+# searches libraries (link_libs, a link's `libraries`), and /ENTRY for a link that searches
+# them in the original's order, whose entry point the search has to come to in its own time.
+def write_filtered_rsp(src: str, dst: str, *drop: str) -> None:
     lines = Path(src).read_text(encoding="utf-8").splitlines()
-    Path(dst).write_text("".join(f"{l}\n" for l in lines if l != "/includeglob:*"), encoding="utf-8")
+    Path(dst).write_text("".join(f"{l}\n" for l in lines if not l.upper().startswith(drop)), encoding="utf-8")
 
 
 def get_pch_out_name(config: ProjectConfig, pch: PrecompiledHeader) -> str:
@@ -950,7 +978,9 @@ def generate_build_ninja(
             # "<package>:<lib>" reads another file name than the lib id
             package, _, lib_file = package.partition(":")
             lib_file = lib_file or lib_id
-            directory = Path("orig") / "libs" / package
+            # A package with a directory in it is one the user keeps elsewhere under orig
+            # (the DirectX SDK's lib directory).
+            directory = Path("orig") / package if "/" in package else Path("orig") / "libs" / package
             local = next((p for p in (directory / f"{lib_file}{e}" for e in (".lib", ".LIB")) if p.exists()), None)
             if local is None:
                 sys.exit(
@@ -1071,16 +1101,29 @@ def generate_build_ninja(
             rspfile_content="$in_newline $rspflags",
         )
         n.newline()
-        n.comment("Link response file of a module linked with /OPT:REF (see module_ldflags)")
+        n.comment("Link response file without some of dtk's flags (see write_filtered_rsp)")
         n.rule(
-            name="dead_strip_rsp",
-            command='$python -c "import sys;from tools.project import write_dead_strip_rsp;'
-            'write_dead_strip_rsp(*sys.argv[1:])" $in $out',
+            name="filtered_rsp",
+            command='$python -c "import sys;from tools.project import write_filtered_rsp;'
+            'write_filtered_rsp(*sys.argv[1:])" $in $out $drop',
             description="RSP $out",
         )
         n.newline()
-        # CL (MSVC-compatible: MSVC cl.exe or clang-cl)
+        n.comment("Archive of a link from libraries")
         compiler_path = compilers / "$compiler_version" if compilers is not None else None
+        # The librarian the originals were made with. lib.exe adds to an archive that is there:
+        # start from none.
+        lib_exe = (compiler_path / "lib.exe") if compiler_path is not None else Path("lib.exe")
+        n.rule(
+            name="archive",
+            command='$python -c "import os,sys;os.path.exists(sys.argv[1]) and os.remove(sys.argv[1])" $out && '
+            f"{wrapper_cmd}{lib_exe} /nologo /ignore:4078 /out:$out @$out.rsp",
+            description="LIB $out",
+            rspfile="$out.rsp",
+            rspfile_content="$in_newline",
+        )
+        n.newline()
+        # CL (MSVC-compatible: MSVC cl.exe or clang-cl)
         cl = (compiler_path / "${cl_exe}") if compiler_path is not None else Path("${cl_exe}")
         cl_implicit: List[Optional[Path]] = [compilers_implicit or cl if compilers is not None else None, wrapper_implicit]
         cl_implicit += local_compiler_dirs
@@ -1309,9 +1352,28 @@ def generate_build_ninja(
             self.ldscript: Optional[Path] = Path(config["ldscript"])
             self.entry = config["entry"]
             self.inputs: List[str] = []
+            # Per input: its unit, the object an archive link takes for it and its library.
+            self.entries: List[Dict[str, Any]] = []
 
-        def add(self, obj: Path) -> None:
+        def add(
+            self,
+            obj: Path,
+            unit: str,
+            archive_obj: Optional[Path] = None,
+            lib: Optional[str] = None,
+            linker_made: bool = False,
+            member: bool = False,
+        ) -> None:
             self.inputs.append(serialize_path(obj))
+            self.entries.append(
+                {
+                    "unit": unit,
+                    "object": serialize_path(archive_obj or obj),
+                    "lib": lib,
+                    "linker_made": linker_made,
+                    "member": member,
+                }
+            )
 
         def output(self) -> Path:
             if config.platform == "pe":
@@ -1335,6 +1397,48 @@ def generate_build_ninja(
             else:
                 return build_path / self.name / f"{self.name}.plf"
 
+        # The inputs of a link with libraries (the link's `libraries`): its own objects, then
+        # each library in the order searched. A library the project builds is archived from
+        # its objects with lib.exe; one it does not is the user's file.
+        def library_link_inputs(self, n: ninja_syntax.Writer) -> List[str]:
+            directory = build_path / "lib" / self.name
+            objects: List[str] = []
+            members: Dict[str, List[str]] = {}
+            # A library the user has is linked as it is. It is put together from the link's
+            # objects instead where they are not all its own members: the split writes its
+            # import members, one of its members is not the image's (another build of the
+            # library), or the link folds its objects first (icf_links).
+            whole = {
+                lib
+                for lib in lib_archives
+                if self.name not in config.icf_links
+                and not (config.library(lib) or {}).get("imports")
+                and all(e["member"] for e in self.entries if e["lib"] == lib)
+            }
+            # lib.exe indexes a symbol several members define under the last of them it is given.
+            # The split's object standing in for a member carries copies of the strings and
+            # constants it uses: it goes after the library's own members, as the image shows
+            # the search found them.
+            for e in sorted(self.entries, key=lambda e: e["lib"] in lib_archives and not e["member"]):
+                if e["linker_made"] or e["lib"] in whole:
+                    continue
+                if e["lib"] is None:
+                    objects.append(e["object"])
+                else:
+                    members.setdefault(e["lib"], []).append(e["object"])
+            order = config.link_libraries(self.name) or []
+            unplaced = sorted(set(members) - set(order))
+            if unplaced:
+                sys.exit(f"{self.name} does not list {unplaced} among its libraries")
+            archives: List[Path] = []
+            for lib in order:
+                if lib in members:
+                    archives.append(directory / f"{lib}.lib")
+                    n.build(outputs=archives[-1], rule="archive", inputs=members[lib], implicit=lld_link_implicit, order_only="post-compile")
+                elif lib in lib_archives:
+                    archives.append(lib_archives[lib])
+            return [*objects, *map(serialize_path, archives)]
+
         def write(self, n: ninja_syntax.Writer) -> None:
             n.comment(f"Link {self.name}")
             if config.platform == "pe":
@@ -1353,26 +1457,35 @@ def generate_build_ninja(
                 ldscript = self.ldscript
                 if self.module_id != 0:
                     pe_ldflags.extend(config.module_ldflags.get(self.name, []))
-                    if "/OPT:REF" in (f.upper() for f in pe_ldflags) and ldscript is not None:
-                        ldscript = ldscript.with_name(f"{ldscript.stem}_ref{ldscript.suffix}")
-                        n.build(
-                            outputs=ldscript,
-                            rule="dead_strip_rsp",
-                            inputs=self.ldscript,
-                            implicit=python_lib,
-                        )
-                if self.name in config.link_libs and ldscript is not None:
-                    ldscript = ldscript.with_name(f"{ldscript.stem}_libs{ldscript.suffix}")
+                searches_libraries = config.link_libraries(self.name) is not None
+                drop = [
+                    # The original link named no entry point: the linker infers it, and the
+                    # startup code comes in where the search reaches it.
+                    *(["/ENTRY:"] if searches_libraries else []),
+                    *(
+                        ["/INCLUDEGLOB:"]
+                        if searches_libraries
+                        or self.name in config.link_libs
+                        or (self.module_id != 0 and "/OPT:REF" in (f.upper() for f in pe_ldflags))
+                        else []
+                    ),
+                ]
+                if drop and ldscript is not None:
+                    filtered = ldscript.with_name(f"{ldscript.stem}_filtered{ldscript.suffix}")
                     n.build(
-                        outputs=ldscript,
-                        rule="dead_strip_rsp",
-                        inputs=self.ldscript,
+                        outputs=filtered,
+                        rule="filtered_rsp",
+                        inputs=ldscript,
                         implicit=python_lib,
+                        variables={"drop": " ".join(drop)},
                     )
+                    ldscript = filtered
                 n.build(
                     outputs=exe_path,
                     rule="link",
-                    inputs=[*self.inputs, *(serialize_path(lib_archives[lib]) for lib in config.link_libs.get(self.name, []))],
+                    inputs=self.library_link_inputs(n)
+                    if searches_libraries
+                    else [*self.inputs, *(serialize_path(lib_archives[lib]) for lib in config.link_libs.get(self.name, []))],
                     implicit=[
                         ldscript,
                         *lld_link_implicit,
@@ -1767,14 +1880,21 @@ def generate_build_ninja(
                 return
             if (link_step.name, obj_name) in linker_padding_units:
                 linker_padding_units.remove((link_step.name, obj_name))
-                link_step.add(Path(obj_path))
+                link_step.add(Path(obj_path), unit=obj_name)
                 return
             obj = objects.get(obj_name)
             if obj is None:
                 if not build_obj["autogenerated"]:
                     missing_config.append(f"  {obj_name}")
                 if obj_path is not None:
-                    link_step.add(Path(obj_path))
+                    # dtk marks what it wrote for bytes the linker makes itself when it searches
+                    # libraries (alignment padding, the COMMON symbols): such a link leaves it out.
+                    link_step.add(
+                        Path(obj_path),
+                        unit=obj_name,
+                        lib=config.import_library(build_obj.get("import_library")),
+                        linker_made=build_obj.get("linker_made", False),
+                    )
                 return
 
             if obj.options["lib_member"] is None and obj.src_path is not None and not obj.src_path.exists():
@@ -1789,15 +1909,19 @@ def generate_build_ninja(
                 # the member's archive path under build/lib/<archive>/.
                 archive_id = obj.options["lib_archive"]
                 archive = lib_archives.get(archive_id)
-                if archive is None:
+                if archive is None and obj.completed:
                     sys.exit(
                         f"Object {obj.name}: unknown lib_archive '{archive_id}' "
                         f"(known: {sorted(lib_archives)})"
                     )
-                extracted = lib_extracted_path(config, obj)
-                if obj.options["add_to_all"]:
-                    source_inputs.append(extracted)
-                built_obj_path = extracted
+                if archive is None:
+                    # A member of a library the user does not have: the split's object stands in.
+                    link_built_obj = False
+                else:
+                    extracted = lib_extracted_path(config, obj)
+                    if obj.options["add_to_all"]:
+                        source_inputs.append(extracted)
+                    built_obj_path = extracted
             elif obj.src_path is not None and obj.src_path.exists():
                 check_path_case(obj.src_path)
                 if file_is_c_cpp(obj.src_path):
@@ -1857,11 +1981,19 @@ def generate_build_ninja(
                     for name in config.icf_static_folds.get(link_step.name, []):
                         quoted = subprocess.list2cmdline([name]) if is_windows() else shlex.quote(name)
                         fold_args += f" --fold-static {quoted.replace('$', '$$')}"
+                    # A link from libraries loads members in the order objects list what
+                    # they need. A recompiled unit lacks the references its original had
+                    # from code the link dropped, and a library member the ones the
+                    # configuration adds: both take their split object's list.
+                    needs = []
+                    if obj_path is not None and config.link_libraries(link_step.name) is not None:
+                        needs = [Path(obj_path)]
+                        fold_args += f" --needs {serialize_path(Path(obj_path))}"
                     n.build(
                         outputs=folded,
                         rule="fold",
                         inputs=built_obj_path,
-                        implicit=[dtk, config.config_path, config_dir / "symbols.txt", config_dir / "splits.txt"],
+                        implicit=[dtk, config.config_path, config_dir / "symbols.txt", config_dir / "splits.txt", *needs],
                         variables={
                             "unit": obj.name,
                             "config": serialize_path(config.config_path),
@@ -1869,11 +2001,20 @@ def generate_build_ninja(
                         },
                     )
                     built_obj_path = folded
+            # An archive link takes dtk's object, or the member the libraries held.
+            entry: Dict[str, Any] = {
+                "unit": obj_name,
+                "archive_obj": built_obj_path if link_built_obj and built_obj_path is not None else Path(obj_path) if obj_path else None,
+                "lib": obj.options["lib"] if obj.options["static_library"] else None,
+                # The library's own member, as its file holds it.
+                "member": lib_member is not None and link_built_obj and built_obj_path is not None,
+            }
+            if link_built_obj and built_obj_path is not None:
                 # Use the source-built object
-                link_step.add(built_obj_path)
+                link_step.add(built_obj_path, **entry)
             elif obj_path is not None:
                 # Use the original (extracted) object
-                link_step.add(Path(obj_path))
+                link_step.add(Path(obj_path), **entry)
 
         # Add DOL link step
         link_step = LinkStep(build_config)
@@ -2299,7 +2440,7 @@ def generate_build_ninja(
         # dtk skips any whose unit isn't present in the splits before opening it.
         if extracted is None or obj.options["lib_archive"] not in static_libs:
             continue
-        lib_object_entries.append((obj.options["lib"], obj.name, extracted.as_posix()))
+        lib_object_entries.append((config.library_link(obj.options["lib"]), obj.name, extracted.as_posix()))
         if extracted in lib_extracted_added:
             lib_object_paths.append(extracted)
     # Rewrite the top-level `object:` to a lexically-absolute path. The source

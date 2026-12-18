@@ -1182,6 +1182,19 @@ add_relocations:
     type: x86_abs32
     target: '?HandStates@@3PAUActionToHandState@@A'
 
+# InterfaceImmersion compares against Immersion's GUIDs.
+  - source: 0x005D850A
+    type: x86_abs32
+    target: '_GUID_Feelit_SawtoothUp'
+  - source: 0x005D8551
+    type: x86_abs32
+    target: '_GUID_Feelit_SawtoothDown'
+  - source: 0x005D8598
+    type: x86_abs32
+    target: '_GUID_Feelit_Sine'
+  - source: 0x005D85DB
+    type: x86_abs32
+    target: '_GUID_Feelit_Square'
 # Intro::Create's switch jump table follows a cmp/fmul/ja sequence that dtk does not trace, so neither the table
 # nor the case blocks it alone reaches get relocations.
   - source: 0x005DFA7E
@@ -2360,6 +2373,15 @@ add_relocations:
   - source: 0x007C7475
     type: x86_rel32
     target: '__fast_exit'
+# trnsctrl.obj's _UnwindNestedFrames and _CallSETranslator store the address of a label of their own.
+  - source: 0x007C826B
+    type: x86_abs32
+    target: '?_UnwindNestedFrames@@YGXPAUEHRegistrationNode@@PAUEHExceptionRecord@@@Z'
+    addend: 0x28
+  - source: 0x007C83AE
+    type: x86_abs32
+    target: '?_CallSETranslator@@YAHPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAX2PBU_s_FuncInfo@@H1@Z'
+    addend: 0x88
 # woutput.obj: calls to its static helpers, its jump table and its data references (dtk leaves them unrelocated).
   - source: 0x007CDC0A
     type: x86_rel32
@@ -3456,6 +3478,113 @@ add_relocations:
     type: x86_abs32
     target: 'lbl_009A1622'
     addend: 0x16
+common_symbols:
+  - '__setjmpexused'
+  - 'lbl_00FAC8A0'
+  - '??_B?1???id@?$codecvt@DDH@std@@$D@@9@51'
+  - '?_Stinit@?1??_Init@?$basic_filebuf@DU?$char_traits@D@std@@@std@@IAEXPAU_iobuf@@W4_Initfl@23@@Z@4HA'
+  - '??_B?1???id@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@$D@@9@51'
+  - '??_B?1???id@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@$D@@9@51'
+  - '??_B?1???id@?$numpunct@D@std@@$D@@9@51'
+  - '?_Stz@?$fpos@H@std@@0HA'
+  - '??_B?1???id@?$ctype@G@std@@$D@@9@51'
+  - 'lbl_00FAC940'
+  - '?Pram@?$LHScriptX@G@@2U?$LHScriptPramX@G@@A'
+  - '?Pram@?$LHScriptX@D@@2U?$LHScriptPramX@D@@A'
+  - '_g_sortserverlist'
+add_references:
+  - unit: 'Black/Wonder.cpp'
+    symbol: '__setjmpexused'
+  - unit: 'Black/Wonder.cpp'
+    symbol: 'lbl_00FAC8A0'
+  - unit: 'Lionhead/LHFile/ver3.0/LHParseFile.cpp'
+    symbol: 'lbl_00FAC940'
+  - unit: 'Black/InterfaceImmersion.cpp'
+    symbol: '__imp___ChangeBaseParamsPolar_CImmEffect__QAEHJKPAUFEELIT_ENVELOPE__KKKKK_Z@4'
+  - unit: 'Black/GJPersistent.cpp'
+    symbol: '?_Init_cnt@Init@ios_base@std@@0HA'
+  - unit: 'Black/GJPersistent.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/Game.cpp'
+    symbol: '__imp__SavesCompleteForMGJ_LHSession__QAEXXZ@4'
+  - unit: 'Black/Game.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/LHNetBase.cpp'
+    symbol: '__imp_?Destroy@LHTransport@@SAXPAV1@@Z'
+  - unit: 'Black/LHNetBase.cpp'
+    symbol: '__imp_?CheckForEvent@LHConnection@@QAEHW4LH_NETEVENT_TYPE@@@Z'
+  - unit: 'lib/libcpmt/locale.obj'
+    symbol: '__FPinit'
+  - unit: 'lib/libcpmt/locale.obj'
+    symbol: '__FPmtinit'
+  - unit: 'lib/libcpmt/locale0.obj'
+    symbol: '__FPinit'
+  - unit: 'lib/libcpmt/locale0.obj'
+    symbol: '__FPmtinit'
+  - unit: 'lib/libcpmt/string.obj'
+    symbol: '__FPinit'
+  - unit: 'lib/libcpmt/string.obj'
+    symbol: '__FPmtinit'
+  - unit: 'Black/TempleRoomAddText.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/TempleRoomAddText.cpp'
+    symbol: '__FPmtinit'
+  - unit: 'Black/PCMain.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/PCInput.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/OOSDebug.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/MPFEConnectionStatus.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/MPFEChannelSelector.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/LoaderAnon.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/LHInetWeather.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/GSLobbybox.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/GJBaseUtils.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/GenerateCreatureHTML.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/frontend.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/FireFly.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/DrawingObject.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/ControlHand.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/ControlHand.cpp'
+    symbol: '?atof@?$LHStringOps@D@@SAMPBD@Z'
+  - unit: 'Black/CameraModeNew2.cpp'
+    symbol: '__FPinit'
+  - unit: 'Black/CameraModeNew1.cpp'
+    symbol: '__FPinit'
+  - unit: 'lib/libcmt/malloc.obj'
+    symbol: '__amblksiz'
+  - unit: 'lib/libcmt/trnsctrl.obj'
+    symbol: '___initmbctable'
+  - unit: 'Black/GestureSystemResult.cpp'
+    symbol: '?FreeSprite@LHSpriteList@@QAEHJ@Z'
+  - unit: 'Black/GestureSystemResult.cpp'
+    symbol: '??_C@_0CN@GPPD@C?3?2Dev?2Libs?2lionhead?2lhlib?2VER5?4@'
+  - unit: 'Black/Landscape.cpp'
+    symbol: '??_7LH3DPolygonIsland@@6B@'
+  - unit: 'Black/ControlHand.cpp'
+    symbol: '??0LHReleasedOSFile@@QAE@XZ'
+  - unit: 'Lionhead/LH3DLib/development/LH3DP3.cpp'
+    symbol: 'pad_02_00C34E20_data'
+  - unit: 'Black/Creature3D.cpp'
+    symbol: '??0LH3DHair@@QAE@XZ'
+  - unit: 'Black/ControlHand.cpp'
+    symbol: '??0LH3DHair@@QAE@XZ'
+  - unit: 'Black/citadelpeople.cpp'
+    symbol: '??0LH3DHair@@QAE@XZ'
+  - unit: 'Black/CitadelHeart.cpp'
+    symbol: '??0LH3DHair@@QAE@XZ'
 timestamp: "2002-06-18T06:13:22+00:00"
 force_size: 0x00843000
 linker_version: "6.0"

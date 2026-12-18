@@ -217,8 +217,6 @@ voidpf zcalloc (opaque, items, size)
     return (voidpf)calloc(items, size);
 }
 
-#ifndef VERSION_BW1W100
-
 void  zcfree (opaque, ptr)
     voidpf opaque;
     voidpf ptr;
@@ -226,7 +224,5 @@ void  zcfree (opaque, ptr)
     free(ptr);
     if (opaque) return; /* make compiler happy */
 }
-
-#endif // VERSION_BW1W100
 
 #endif /* MY_ZCALLOC */
