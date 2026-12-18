@@ -20,10 +20,12 @@ public:
 
 	// Override methods
 
-	// BW1W120 0072e220 BW1M119 01151080
-	virtual ~GSpookyVoiceInfo();
 	// BW1W120 0072e1c0 BW1M119 011511a0
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
+	{
+		info_count = NUM_SPOOKY_NAMES;
+		return Infos;
+	}
 
 	// Static data
 
