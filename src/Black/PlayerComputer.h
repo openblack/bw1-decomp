@@ -633,16 +633,18 @@ public:
 class CPDesireNode
 {
 public:
-	float                   field_0x0;
-	float                   field_0x4;
-	CPDesireNodeInfo*       Info;   /* 0x8 */
-	CPDesireNode*           Parent; /* 0xc */
-	uint8_t                 field_0x10[0xc];
-	PlayerSubActionArgument Argument; /* 0x1c */
-	float                   field_0x90;
-	GameThing*              RelevantObject; /* 0x94 */
-	uint8_t                 field_0x98[0x10];
-	CPDesireNode*           RelevantChild; /* 0xa8 */
+	float                       Suppression;
+	float                       Personality;
+	CPDesireNodeInfo*           Info;   /* 0x8 */
+	CPDesireNode*               Parent; /* 0xc */
+	uint8_t                     field_0x10[0xc];
+	PlayerSubActionArgument     Argument; /* 0x1c */
+	float                       field_0x90;
+	GameThing*                  RelevantObject; /* 0x94 */
+	uint32_t                    field_0x98;
+	LHLinkedList<CPDesireNode*> Children; /* 0x9c */
+	uint32_t                    field_0xa4;
+	CPDesireNode*               RelevantChild; /* 0xa8 */
 
 	// BW1W120 00655c20 BW1M119 014b2c20
 	~CPDesireNode();
