@@ -44,7 +44,7 @@ bool32_t GComputerSeen::Load(GameOSFile& file)
 {
 	if (GameThing::Load(file))
 	{
-		file.ReadPtr((GameThing**)&field_0x14);
+		file.ReadPtr((GameThing**)&Target);
 		file.ReadIt(field_0x18);
 		return true;
 	}
@@ -55,9 +55,40 @@ bool32_t GComputerSeen::Save(GameOSFile& file)
 {
 	if (GameThing::Save(file))
 	{
-		file.WritePtr(field_0x14);
+		file.WritePtr(Target);
 		file.WriteIt(field_0x18);
 		return true;
 	}
 	return false;
+}
+
+bool32_t GComputerSeen::IsTargetAvailable()
+{
+	return Target->IsAvailable();
+}
+
+MapCoords GComputerPlayer::GetHandPos()
+{
+	return ActionState->Pos;
+}
+
+void GComputerPlayer::ValidateLookAndLearn()
+{
+	GComputerLookAndLearn* learn = LookAndLearn.head;
+	while (learn != NULL)
+	{
+		GComputerLookAndLearn* next = learn->next;
+		if (!learn->UpdateAndValidate())
+		{
+			LookAndLearn.Remove(learn);
+			delete learn;
+		}
+		learn = next;
+	}
+}
+
+void GComputerPlayer::OnEndOfClearMap()
+{
+	Reset();
+	Init();
 }

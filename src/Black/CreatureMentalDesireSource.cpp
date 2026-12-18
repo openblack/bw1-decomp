@@ -1,20 +1,21 @@
 #include <limits.h> /* For ULONG_MAX */
 
+const float MinimumUsefulness = 0.1f;
+
 #include "MapCellConstants.h"
 #include "CreatureAttitudeConstants.h"
-#include "GameTimeConstants.h"
 #include "CreatureDesireSourceEntry.h"
 #include "CreatureMentalDesireSource.h"
-
-#include "ColourConstants.h" /* For White */
 
 #include "Creature.h"
 #include "CreatureInfo.h"
 #include "CreatureInitialDesireInfo.h"
-#include "CreatureInitialSourceInfo.h"
 #include "CreatureMental.h"
 #include "CreatureMentalDesire.h"
+#include "CreatureInitialSourceInfo.h"
 #include "CreatureSourceBoundsInfo.h"
+#include "GameTimeConstants.h"
+#include "ColourConstants.h" /* For White */
 #include "GameInfo.h"
 #include "Global.h"
 #include "HelpText.h"
@@ -22,13 +23,11 @@
 
 #define MIN_THRESHOLD_CHANGE              -1.0f
 #define MAX_THRESHOLD_CHANGE              1.0f
-#define HELP_TEXT_CREATURE_ATTITUDE_FIRST 1120
-#define HELP_TEXT_CREATURE_ATTITUDE_LAST  1129
+#define HELP_TEXT_CREATURE_ATTITUDE_FIRST HELP_TEXT_CREATURE_ATTITUDE_01
+#define HELP_TEXT_CREATURE_ATTITUDE_LAST  HELP_TEXT_CREATURE_ATTITUDE_10
 #define NUM_CREATURE_ATTITUDE_TEXTS       (HELP_TEXT_CREATURE_ATTITUDE_LAST - HELP_TEXT_CREATURE_ATTITUDE_FIRST + 1)
 #define SOURCE_CHANGE_FROM_BELIEF         0.5f
 #define DESIRE_TO_IMPRESS_DECAY           0.99f
-
-const float MinimumUsefulness = 0.1f;
 
 CreatureDesireSourceTable CreatureDesireSourceTable::Table[NUM_CREATURE_DESIRE_SOURCES];
 CreatureInitialSourceInfo CreatureInitialSourceInfo::InitialValue[NUM_CREATURE_DESIRE_SOURCES];
@@ -114,7 +113,7 @@ CreatureDesireSource::CreatureDesireSource(CREATURE_DESIRE_SOURCE type, Creature
 		CLAMP(Value, MIN_SOURCE_VALUE, MAX_SOURCE_VALUE);
 	}
 
-	Threshold = CreatureInitialSourceInfo::GetInitialThreshold()[type].ByCreatureType[creatureType];
+	Threshold = CreatureInitialSourceInfo::InitialThreshold[type].ByCreatureType[creatureType];
 	if (GGlobal::Global.RandomiseCreatureMinds)
 	{
 		float variation = CreatureDesireSourceTable::GetTable()[type].ThresholdVariation;
@@ -129,17 +128,7 @@ void CreatureDesires::InitialiseSources()
 {
 	for (uint32_t i = 0; i < NUM_CREATURE_DESIRES; i++)
 	{
-		for (;;)
-		{
-			LHLinkedNode<CreatureDesireSource*>* node = SourceLists[i].head.Get();
-			if (node == NULL)
-			{
-				break;
-			}
-			CreatureDesireSource* source = node->payload;
-			SourceLists[i].Remove(source);
-			delete source;
-		}
+		SourceLists[i].DeleteAll();
 
 		for (uint32_t j = 0; j < MAX_NUM_SOURCES_FOR_EACH_DESIRE; j++)
 		{
@@ -181,8 +170,9 @@ float CreatureDesires::GetOverallThresholdChange(CREATURE_DESIRES desire)
 	{
 		CreatureDesireSource* source = node->payload;
 		float                 threshold = source->Threshold;
-		change += threshold - CreatureInitialSourceInfo::GetInitialThreshold()[source->Type]
-		                          .ByCreatureType[creature->GetInfo()->CreatureType];
+		change +=
+			threshold -
+			CreatureInitialSourceInfo::InitialThreshold[source->Type].ByCreatureType[creature->GetInfo()->CreatureType];
 	}
 	return change;
 }

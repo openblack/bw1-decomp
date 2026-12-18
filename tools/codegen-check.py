@@ -48,9 +48,13 @@ def load_verify():
     return module
 
 
+def edges_of(verify):
+    """Every unit's compile edge, from each Ninja rule that compiles one (`cl`, `cl_label`)."""
+    return verify.compile_edges(json.loads(verify.capture(["ninja", "-t", "compdb", *verify.CL_RULES], ROOT)), ROOT)
+
+
 def select(verify, args):
-    records = json.loads(verify.capture(["ninja", "-t", "compdb", "cl"], ROOT))
-    edges = verify.compile_edges(records, ROOT)
+    edges = edges_of(verify)
     if args.changed:
         selected, _, problems = verify.select_edges(edges, ROOT, changed=verify.changed_paths(ROOT))
         for problem in problems:
@@ -64,16 +68,47 @@ def select(verify, args):
     return selected
 
 
+def steps(verify, edge):
+    """The edge's command as (env, cwd, cl words, label-objects words or None).
+
+    Ninja chains steps with `&&` under `cmd /c`: an optional `cd /d DIR` (a unit with cl_dir),
+    the compiler, then for `cl_label` tools/label-objects.py on the object cl wrote.
+    """
+    env, words = cl6_paths.split_env(verify.command_words(edge.command))
+    segments = [[]]
+    for word in words:
+        if word == "&&":
+            segments.append([])
+        else:
+            segments[-1].append(word)
+    cwd, compile_words, label = edge.directory, None, None
+    for segment in segments:
+        if [w.lower() for w in segment[:2]] == ["cmd", "/c"]:
+            segment = segment[2:]
+        if [w.lower() for w in segment[:2]] == ["cd", "/d"] and len(segment) == 3 and compile_words is None:
+            cwd = verify.absolute_path(segment[2], cwd)
+        elif any(Path(w).name == "label-objects.py" for w in segment) and compile_words is not None:
+            label = segment
+        elif segment and compile_words is None:
+            compile_words = segment
+        else:
+            raise SystemExit("Unexpected step in the compile command of %s: %s" % (edge.target, " ".join(segment)))
+    if compile_words is None:
+        raise SystemExit("No compiler step in the compile command of %s" % edge.target)
+    return env, cwd, compile_words, label
+
+
 def redirected(verify, edge, outdir, pchs):
-    """The edge's exact command with /Fo and /Fd pointing into outdir.
+    """The edge's exact command with /Fo and /Fd pointing into outdir, as (object, cwd, argvs).
 
     A /Yu compile reads the copy of its precompiled header in pchs; with /Zi it keeps the
-    name of its PDB, which must be a copy of the one that built the header.
+    name of its PDB, which must be a copy of the one that built the header. A `cl_label` edge's
+    label-objects step renames the private object, never Ninja's.
     """
     digest = hashlib.md5(str(edge.output).encode()).hexdigest()[:8]
     obj = outdir / (edge.output.stem + "-" + digest + ".o")
     # A patched MSVC 6 command sets CL6_MAP (tools/cl6_paths.py): run it through the launcher.
-    env, words = cl6_paths.split_env(verify.command_words(edge.command))
+    env, cwd, words, label = steps(verify, edge)
     pch, pch_pdb = pchs.get(edge.pch, (None, None))
     result = []
     for word in words:
@@ -89,7 +124,13 @@ def redirected(verify, edge, outdir, pchs):
         elif word.startswith(("/Fp", "-Fp")) and pch:
             word = "/Fp" + str(pch)
         result.append(word)
-    return obj, cl6_paths.launcher(env, result)
+    argvs = [cl6_paths.launcher(env, result)]
+    if label:
+        # label-objects.py <target .o> <compiled .o>: Ninja's object is the last word.
+        if len(label) < 2 or verify.canonical(label[-1], cwd) != edge.output:
+            raise SystemExit("Unexpected label-objects step for %s: %s" % (edge.target, " ".join(label)))
+        argvs.append([*label[:-1], str(obj)])
+    return obj, cwd, argvs
 
 
 def compile_all(verify, edges, outdir):
@@ -104,11 +145,15 @@ def compile_all(verify, edges, outdir):
         pchs[pch] = (ROOT / private, ROOT / pdb if pdb else None)
 
     def one(edge):
-        obj, words = redirected(verify, edge, outdir, pchs)
-        argv = words if os.name == "nt" else ["/bin/sh", "-c", " ".join(shlex.quote(w) for w in words)]
-        result = subprocess.run(argv, cwd=edge.directory, capture_output=True, text=True, errors="replace")
-        errors = [line for line in (result.stdout + result.stderr).splitlines() if "error" in line]
-        return str(edge.source), (str(obj) if result.returncode == 0 else None), errors
+        obj, cwd, argvs = redirected(verify, edge, outdir, pchs)
+        for words in argvs:
+            argv = words if os.name == "nt" else ["/bin/sh", "-c", " ".join(shlex.quote(w) for w in words)]
+            result = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, errors="replace")
+            if result.returncode:
+                output = (result.stdout + result.stderr).splitlines()
+                errors = [line for line in output if "error" in line.lower()] or output[-5:]
+                return str(edge.source), None, errors
+        return str(edge.source), str(obj), []
 
     with ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as pool:
         return list(pool.map(one, edges))
@@ -212,8 +257,7 @@ def main(argv=None):
     if not manifest.is_file():
         raise SystemExit("No snapshot named %r; run `snapshot` before editing." % args.name)
     reference = json.loads(manifest.read_text())
-    edges = [e for e in verify.compile_edges(json.loads(verify.capture(["ninja", "-t", "compdb", "cl"], ROOT)), ROOT)
-             if str(e.source) in reference]
+    edges = [e for e in edges_of(verify) if str(e.source) in reference]
     bad = False
     for source, obj, errors in compile_all(verify, edges, base / "new"):
         label = os.path.relpath(source, ROOT)

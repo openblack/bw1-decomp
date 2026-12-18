@@ -460,7 +460,7 @@ bool32_t UR_VolFXOnObject::AtomData::Load(GameOSFile& file)
 {
 	if (BaseAtomModifierData::Load(file))
 	{
-		file.ReadSafe(field_0x2c);
+		file.ReadSafe(Target);
 		return true;
 	}
 	return false;
@@ -470,7 +470,7 @@ bool32_t UR_LightSheetOnObject::AtomData::Load(GameOSFile& file)
 {
 	if (BaseAtomModifierData::Load(file))
 	{
-		LoadIt(file, field_0x2c);
+		LoadIt(file, Colour);
 		return true;
 	}
 	return false;

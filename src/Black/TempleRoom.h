@@ -14,6 +14,10 @@
 #include "CameraHelpTypes.h"  /* For enum KEYALIGN */
 #include "InterfaceMessage.h" /* For enum INTERFACE_MESSAGE_TYPES */
 
+#define TEMPLE_ROOM_MAX_TEXT 7000
+#define TEMPLE_ROOM_END_TEXT L"<E>"
+#define TEMPLE_ROOM_NEW_LINE L"<N>"
+
 enum TempleRoomsEnum
 {
 	TEMPLE_ROOM_WORLD = 0x0,
@@ -128,7 +132,7 @@ public:
 	// BW1W120 0079a5a0 BW1M119 01545900
 	virtual void UpdateKeyboard(LH_KEY key, uint16_t modifiers);
 	// BW1W120 0079a290 BW1M119 015461a0
-	virtual void TriggerIntroCamera(bool param_1, Zoomer3d* param_2, Zoomer3d* param_3);
+	virtual void TriggerIntroCamera(bool snap, Zoomer3d* position, Zoomer3d* focus);
 	// BW1W120 007989e0 BW1M119 01547fe0
 	virtual void InitEngine(char* mesh_name, char* floor_mesh_name, char* lights_name, char* camera_name);
 	// BW1W120 00798990 BW1M119 01540910

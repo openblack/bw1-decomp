@@ -1907,7 +1907,7 @@ Black/MagicForestInfo.cpp:
 	.rdata      start:0x0092BFB4 end:0x0092BFBC
 	.CRT$XCU    start:0x009C6E8C end:0x009C6E98 align:4
 	.data       start:0x00BF3E34 end:0x00BF3E58
-	.bss        start:0x00D37D00 end:0x00D37D08 align:4
+	.bss        start:0x00D37D00 end:0x00D37D10 align:4
 
 Black/MagicHand.cpp:
 	.text       start:0x005FAF00 end:0x005FB3B0
@@ -1919,8 +1919,8 @@ Black/MagicHand.cpp:
 Black/MagicInfo.cpp:
 	.text       start:0x005FB3B0 end:0x005FB8B0
 	.CRT$XCU    start:0x009C6E9C end:0x009C6EA0 align:4
-	.data       start:0x00BF3E80 end:0x00BF3EA0
-	.bss        start:0x00D37D10 end:0x00D37DC0 align:16
+	.data       start:0x00BF3E80 end:0x00BF3E9E
+	.bss        start:0x00D37D10 end:0x00D37DC0 align:4
 
 Black/MagicLivingInfo.cpp:
 	.text       start:0x005FB8B0 end:0x005FB9E0
@@ -3383,7 +3383,7 @@ Black/VirtualInfluence.cpp:
 	.rdata$r    start:0x009B9E78 end:0x009B9EC4
 	.CRT$XCU    start:0x009C7A58 end:0x009C7A64 align:4
 	.data       start:0x00C24658 end:0x00C24678
-	.bss        start:0x00DCB174 end:0x00DCB188
+	.bss        start:0x00DCB178 end:0x00DCB180
 
 Black/ViscousLiquid.cpp:
 	.text       start:0x0076D460 end:0x0076F840
@@ -3391,7 +3391,7 @@ Black/ViscousLiquid.cpp:
 	.rdata$r    start:0x009B9EC8 end:0x009B9F2C
 	.CRT$XCU    start:0x009C7A64 end:0x009C7A70 align:4
 	.data       start:0x00C24678 end:0x00C246C4
-	.bss        start:0x00DCB188 end:0x00DCB190
+	.bss        start:0x00DCB180 end:0x00DCB190
 
 Black/VortexSave.cpp:
 	.text       start:0x0076F840 end:0x007700B0
@@ -3462,7 +3462,7 @@ Black/Wonder.cpp:
 	.text       start:0x00778DD0 end:0x00779210
 	.rdata      start:0x0099BB0C end:0x0099BB14
 	.CRT$XCU    start:0x009C7AD0 end:0x009C7AD8 align:4
-	.data       start:0x00C24CA0 end:0x00C24CC8
+	.data       start:0x00C24CA0 end:0x00C24CBB
 	.bss        start:0x00DCBC90 end:0x00DCBC94
 
 Black/Workshop.cpp:
@@ -3470,7 +3470,7 @@ Black/Workshop.cpp:
 	.rdata      start:0x0099BB14 end:0x0099C44C
 	.rdata$r    start:0x009BA240 end:0x009BA2BC
 	.CRT$XCU    start:0x009C7AD8 end:0x009C7AE4 align:4
-	.data       start:0x00C24CC8 end:0x00C24CE8
+	.data       start:0x00C24CBC end:0x00C24CE8
 	.bss        start:0x00DCBC94 end:0x00DCBC98
 
 Black/Worship.cpp:

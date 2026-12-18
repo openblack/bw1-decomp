@@ -44,6 +44,9 @@ SOURCE_SUFFIXES = {'.c', '.cc', '.cp', '.cpp', '.cxx', '.c++'}
 HEADER_SUFFIXES = {'.h', '.hh', '.hp', '.hpp', '.hxx', '.h++', '.inl', '.inc', '.ipp', '.tpp', '.pch', '.pch++'}
 DIRECTIVE = re.compile(r'^\s*#\s*(include|include_next|import)\s+([^\r\n]+)', re.M)
 COMMENTS = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|/\*.*?\*/|//[^\r\n]*', re.S)
+# Ninja rules that compile one unit: `cl_label` is `cl` followed by tools/label-objects.py,
+# which renames the object's compiler-numbered labels after the target's (tools/project.py).
+CL_RULES = ('cl', 'cl_label')
 
 
 def absolute_path(path, directory):
@@ -403,7 +406,7 @@ def prerequisites(ninja, edge, root):
     inputs, in_inputs = [], False
     for line in text.splitlines():
         if line.startswith('  input:'):
-            if line.strip() != 'input: cl':
+            if line.strip() not in {f'input: {rule}' for rule in CL_RULES}:
                 raise RuntimeError(f'Compiler rule changed for {edge.target}')
             in_inputs = True
         elif line.startswith('  outputs:'):
@@ -603,7 +606,7 @@ def main(argv=None):
         args.baseline = canonical(args.baseline, root)
     if args.log_dir:
         args.log_dir = canonical(args.log_dir, root)
-    edges = compile_edges(json.loads(capture([args.ninja, '-t', 'compdb', 'cl'], root)), root)
+    edges = compile_edges(json.loads(capture([args.ninja, '-t', 'compdb', *CL_RULES], root)), root)
     pchs = pch_sources(json.loads(capture([args.ninja, '-t', 'compdb', 'cl_pch'], root)), root)
     changed = None if args.unit or args.source else changed_paths(root, args.since)
     selected, inputs, problems = select_edges(edges, root, changed, args.unit, args.source, pchs)

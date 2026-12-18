@@ -23,6 +23,8 @@ public:
 	static void ProcessAll();
 	// BW1W120 00775120 BW1M119 01091d60
 	static void PreDrawAll();
+	// BW1W120 00774e30 BW1M119 01168680
+	void PreDraw();
 	// BW1W120 00774c50 BW1M119 01168ea0
 	static Whale* Create(const MapCoords& coords, const GMobileObjectInfo* info, Object* parent, float y_angle,
 	                     float scale);
@@ -33,7 +35,7 @@ public:
 	// Override methods
 
 	// BW1W120 00774c00 BW1M119 01168fc0
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 005612b0 BW1M119 01168220
 	virtual char* GetDebugText() { return "Whale:"; }
 	// BW1W120 007752c0 BW1M119 011682b0

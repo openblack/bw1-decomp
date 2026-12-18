@@ -4,6 +4,7 @@
 
 #include "Game.h"             /* For GGame */
 #include "GameThingWithPos.h" /* For GameThingWithPos::IsSpellSeed */
+#include "PSysAtomCore.h"     /* For class AtomCollection */
 #include "PSysRules.h"        /* For class UR_Lightning */
 
 GJDoubleLinkList<UR_Lightning_CollectionData> UR_Lightning_CollectionData::List;
@@ -94,3 +95,19 @@ float UR_Lightning::GetSearchRadius() const
 	}
 	return DefaultSearchRadius;
 }
+
+bool UR_Lightning::ModifyAtomCollection(AtomCollection* collection) const
+{
+	return ActualModify(collection);
+}
+
+void UR_ObjectArcer::ModifySubCollection(AtomCollection* collection, AtomData* data) const
+{
+	if (collection->Atoms.Count == 0)
+	{
+		CreateArc(collection);
+	}
+	UpdateArc(collection, data);
+}
+
+UR_LightningStrike::UR_LightningStrike(PersistentOwner* owner) : AtomCreateRule(owner) {}

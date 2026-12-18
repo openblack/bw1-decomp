@@ -39,8 +39,6 @@ public:
 
 	// BW1W120 inlined BW1M119 01262b90
 	static CreatureInitialSourceInfo* GetInitialValue() { return InitialValue; }
-	// BW1W120 inlined BW1M119 01262ad0
-	static CreatureInitialSourceInfo* GetInitialThreshold() { return InitialThreshold; }
 
 	// TODO(#377): The original declared this class in CreatureMentalDesireSource.h.
 	INFO_DATA_BLOCK(ByCreatureType, ByCreatureType)

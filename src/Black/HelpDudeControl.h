@@ -63,8 +63,16 @@ struct HelpDudeControl
 	int Init(const char* good_file, const char* evil_file, LH_AudioSystem* audio_system);
 	// BW1W120 005c2e40 BW1M119 013524f0
 	void Uninit();
+	// BW1W120 005c32a0 BW1M119 01351e70
+	bool32_t IsHome(HELPDUDE_ENUM dude);
 	// BW1W120 005c32c0 BW1M119 01351ca0
 	void EmitDude(HELPDUDE_ENUM dude);
+	// BW1W120 005c3400 BW1M119 01351b00
+	void MakeAppear(HELPDUDE_ENUM dude);
+	// BW1W120 005c3540 BW1M119 01351a30
+	void MakeDisappear(HELPDUDE_ENUM dude);
+	// BW1W120 005c3590 BW1M119 01351950
+	void SendHome(HELPDUDE_ENUM dude);
 #ifdef VERSION_BW1WCI
 	// BW1WCI 005d8c00 BW1MCI119 01374210
 	void Talk(HELPDUDE_ENUM dude, unsigned long text, int delay);

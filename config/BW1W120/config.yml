@@ -248,6 +248,10 @@ add_relocations:
   - source: 0x005F393A
     type: x86_rel32
     target: '_strnicmp'
+  - source: 0x005FB3D9
+    type: x86_abs32
+    target: '?Infos@GMagicInfo@@2PAPAV1@A'
+    addend: 0xA8
   - source: 0x0062DE03
     type: x86_rel32
     target: '_strnicmp'
@@ -807,6 +811,11 @@ add_relocations:
     type: x86_abs32
     target: '?SetCheatDominantDesire@CreatureMental@@QAEXW4CREATURE_DESIRES@@MH@Z'
     addend: 0x6B
+# CreatureDesires::InitialiseSources walks the Sources field one entry past g_CreatureInitialDesireInfos.
+  - source: 0x004DE35A
+    type: x86_abs32
+    target: '?g_CreatureInitialDesireInfos@CreatureInitialDesireInfo@@2PAV1@A'
+    addend: 0x4610
 # The atexit thunks of CreatureMentalMisc's static arrays start from one past their last entry.
   - source: 0x004E2D97
     type: x86_abs32
@@ -1639,6 +1648,11 @@ add_relocations:
   - source: 0x00714FE3
     type: x86_rel32
     target: '_strlwr'
+# GSpellIconInfo::Infos + 0x258
+  - source: 0x00725F87
+    type: x86_abs32
+    target: '?Infos@GSpellIconInfo@@2PAV1@A'
+    addend: 0x258
 # CMP is the end of GSpellSeedInfo::Infos for the loops over the seed types.
   - source: 0x0072B0F0
     type: x86_abs32
@@ -3493,9 +3507,9 @@ common_symbols:
   - '?Pram@?$LHScriptX@D@@2U?$LHScriptPramX@D@@A'
   - '_g_sortserverlist'
 add_references:
-  - unit: 'Black/Wonder.cpp'
+  - unit: 'Black/Workshop.cpp'
     symbol: '__setjmpexused'
-  - unit: 'Black/Wonder.cpp'
+  - unit: 'Black/Workshop.cpp'
     symbol: 'lbl_00FAC8A0'
   - unit: 'Lionhead/LHFile/ver3.0/LHParseFile.cpp'
     symbol: 'lbl_00FAC940'

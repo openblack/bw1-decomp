@@ -846,6 +846,14 @@ add_relocations:
   - source: 0x0044439E
     type: x86_rel32
     target: '_strnicmp'
+  - source: 0x005F89F2
+    type: x86_abs32
+    target: '?Infos@GMagicInfo@@2PAPAV1@A'
+    addend: 0xB0
+  - source: 0x005F8D37
+    type: x86_abs32
+    target: '?Infos@GMagicInfo@@2PAPAV1@A'
+    addend: 0xB0
   - source: 0x0060B4DC
     type: x86_rel32
     target: '_strnicmp'
@@ -882,6 +890,10 @@ add_relocations:
   - source: 0x0060BB5A
     type: x86_rel32
     target: '_strnicmp'
+  - source: 0x00613529
+    type: x86_abs32
+    target: '?Infos@GMagicInfo@@2PAPAV1@A'
+    addend: 0xB0
   - source: 0x00644083
     type: x86_rel32
     target: '_strnicmp'
@@ -1280,6 +1292,11 @@ add_relocations:
     type: x86_abs32
     target: '?SetCheatDominantDesire@CreatureMental@@QAEXW4CREATURE_DESIRES@@MH@Z'
     addend: 0x6B
+# CreatureDesires::InitialiseSources walks the Sources field one entry past g_CreatureInitialDesireInfos.
+  - source: 0x004EEB4A
+    type: x86_abs32
+    target: '?g_CreatureInitialDesireInfos@CreatureInitialDesireInfo@@2PAV1@A'
+    addend: 0x4610
 # The atexit thunks of CreatureMentalMisc's static arrays start from one past their last entry.
   - source: 0x004F35B7
     type: x86_abs32
@@ -1935,6 +1952,11 @@ add_relocations:
   - source: 0x0073056B
     type: x86_rel32
     target: '_strlwr'
+# GSpellIconInfo::Infos + 0x260
+  - source: 0x00741927
+    type: x86_abs32
+    target: '?Infos@GSpellIconInfo@@2PAV1@A'
+    addend: 0x260
 # SpellWater: references from code no function symbol covers.
   - source: 0x007497A2
     type: x86_abs32
@@ -3797,9 +3819,9 @@ common_symbols:
   - '?Pram@?$LHScriptX@D@@2U?$LHScriptPramX@D@@A'
   - '_g_sortserverlist'
 add_references:
-  - unit: 'Black/Wonder.cpp'
+  - unit: 'Black/Workshop.cpp'
     symbol: '__setjmpexused'
-  - unit: 'Black/Wonder.cpp'
+  - unit: 'Black/Workshop.cpp'
     symbol: 'lbl_010313E0'
   - unit: 'Black/InterfaceImmersion.cpp'
     symbol: '__imp___ChangeBaseParamsPolar_CImmEffect__QAEHJKPAUFEELIT_ENVELOPE__KKKKK_Z@4'

@@ -22,14 +22,7 @@ void __fastcall DynamicLightAndShadow::FillStoreInfo(StoreInfo* info, LHPoint* p
                                                      bool32_t interpolate)
 {
 	float scaled = intensity * DYNAMIC_LIGHT_FRAC_ONE;
-	if (scaled < 0.0f)
-	{
-		scaled = 0.0f;
-	}
-	else if (scaled > DYNAMIC_LIGHT_FRAC_ONE)
-	{
-		scaled = DYNAMIC_LIGHT_FRAC_ONE;
-	}
+	CLAMP(scaled, 0.0f, DYNAMIC_LIGHT_FRAC_ONE);
 	info->Pos = *pos;
 	info->Map = map;
 	info->Pitch = size;
@@ -54,27 +47,26 @@ void __fastcall DynamicLightAndShadow::AddLight(LHPoint* pos, uint8_t* map, long
 	}
 }
 
-static inline int GetPitchScale(DynamicLightAndShadow::LightType type)
-{
-	switch (type)
-	{
-	case DynamicLightAndShadow::LIGHT_TYPE_LIGHT:
-		return DYNAMIC_LIGHT_PIXEL_SIZE_3;
-	case DynamicLightAndShadow::LIGHT_TYPE_SHADOW:
-		return DYNAMIC_LIGHT_PIXEL_SIZE_1;
-	case DynamicLightAndShadow::LIGHT_TYPE_4:
-		return DYNAMIC_LIGHT_PIXEL_SIZE_1;
-	case DynamicLightAndShadow::LIGHT_TYPE_8:
-		return DYNAMIC_LIGHT_PIXEL_SIZE_4;
-	}
-	return DYNAMIC_LIGHT_PIXEL_SIZE_1;
-}
-
 void __fastcall DynamicLightAndShadow::Draw(StoreInfo* info)
 {
 	uint8_t* map = info->Map;
 	info->Visible = true;
-	int   pitchScale = GetPitchScale(info->Type);
+	int pitchScale = DYNAMIC_LIGHT_PIXEL_SIZE_1;
+	switch (info->Type)
+	{
+	case LIGHT_TYPE_LIGHT:
+		pitchScale = DYNAMIC_LIGHT_PIXEL_SIZE_3;
+		break;
+	case LIGHT_TYPE_SHADOW:
+		pitchScale = DYNAMIC_LIGHT_PIXEL_SIZE_1;
+		break;
+	case LIGHT_TYPE_4:
+		pitchScale = DYNAMIC_LIGHT_PIXEL_SIZE_1;
+		break;
+	case LIGHT_TYPE_8:
+		pitchScale = DYNAMIC_LIGHT_PIXEL_SIZE_4;
+		break;
+	}
 	float fx = info->Pos.x / LAND_CELL_SIZE;
 	float fz = info->Pos.z / LAND_CELL_SIZE;
 	info->SizeZ = info->Pitch - 1;
@@ -113,14 +105,13 @@ void __fastcall DynamicLightAndShadow::Draw(StoreInfo* info)
 	}
 	else if (info->X < 0)
 	{
-		int sizeX = info->SizeX + info->X;
-		if (sizeX < 0)
+		if (info->X + info->SizeX < 0)
 		{
 			info->Visible = false;
 		}
+		info->SizeX += info->X;
 		map -= info->X * info->Pitch * pitchScale;
-		info->SizeX = sizeX;
-		info->X = info->Visible - info->Visible;
+		info->X = 0;
 	}
 	if (info->Z > DYNAMIC_LIGHT_MAP_SIZE - info->Pitch)
 	{
@@ -132,13 +123,12 @@ void __fastcall DynamicLightAndShadow::Draw(StoreInfo* info)
 	}
 	else if (info->Z < 0)
 	{
-		int sizeZ = info->SizeZ + info->Z;
-		if (sizeZ < 0)
+		if (info->Z + info->SizeZ < 0)
 		{
 			info->Visible = false;
 		}
+		info->SizeZ += info->Z;
 		map -= info->Z * pitchScale;
-		info->SizeZ = sizeZ;
 		info->Z = 0;
 	}
 	if (info->Visible)

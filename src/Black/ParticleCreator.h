@@ -29,6 +29,8 @@ struct LH3DSprite;
 class PropertyList;
 class RenderParticle;
 
+#define PARTICLE_ANIM_CAMERA_DEFAULT_PAUSE 4.0f
+
 class ParticleCreator : public Persistent
 {
 public:

@@ -13,6 +13,8 @@
 #include "ScriptDLL.h"        /* For enum VMType */
 #include "TempleRoom.h"       /* For class TempleRoom, enum TempleRoomsEnum */
 
+#define TEMPLE_FADE_START_LEVEL 1.2f
+
 // Forward Declares
 
 enum BINDABLE_ACTIONS;
@@ -51,8 +53,8 @@ struct Temple
 
 	TempleRoom* rooms[0x7];
 	TempleRoom* ActiveRoom;
-	uintptr_t   field_0x20;
-	uint32_t    field_0x24;
+	TempleRoom* NextRoom;
+	bool32_t    EngineInitialised;
 	float       fov;
 	float       field_0x2c;
 	float       field_0x30;
@@ -108,7 +110,7 @@ struct Temple
 	// BW1W120 inlined BW1M119 015aef90
 	TempleRoom*& GetRoom(TempleRoomsEnum room) { return rooms[room]; }
 	// BW1W120 00793c60 BW1M119 01540790
-	void InitEngine(TempleRoomsEnum room, int start_in_room, int unused);
+	void InitEngine(TempleRoomsEnum room, bool32_t start_in_room, bool32_t wide_screen);
 	// BW1W120 00793d00 BW1M119 01540680
 	void CloseEngine();
 };

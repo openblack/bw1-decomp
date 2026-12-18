@@ -71,6 +71,9 @@ struct LH3DColor
 	uint8_t GetA() { return a; }
 };
 
+// Packs four 8-bit channels into one 0xAARRGGBB value.
+#define LH3D_PACK_COLOR(red, green, blue, alpha) (((((((alpha) << 8) + (red)) << 8) + (green)) << 8) + (blue))
+
 // Moves each channel of from amount/256 of the way towards to; alpha is taken from to.
 #define LH3D_BLEND_COLOR(from, to, amount)                                                                             \
 	((((((to) & 0xff0000) - ((from) & 0xff0000)) * (amount) >> 8) + ((from) & 0xff0000)) & 0xff0000 |                  \

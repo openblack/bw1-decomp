@@ -4,6 +4,7 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t, uint8_t */
 
+#include <chlasm/AllMeshes.h>
 #include <chlasm/Enum.h> /* For enum GESTURE_TYPE, enum MAGIC_TYPE, enum POWER_UP_TYPE, enum SPELL_SEED_TYPE */
 
 #include "BaseInfo.h"    /* For struct GBaseInfo */
@@ -29,16 +30,16 @@ public:
 	MAGIC_TYPE            MagicType;
 	IMMERSION_EFFECT_TYPE ImmersionEffectType;
 	bool32_t              StopImmersion;
-	uint32_t              field_0x1c;
+	float                 PerceivedPower;
 	PARTICLE_TYPE         ParticleType;
 	IMPRESSIVE_TYPE       ImpressiveType;
 	SPELL_SEED_TYPE       SpellSeedType;
 	GESTURE_TYPE          GestureType;
 	POWER_UP_TYPE         PowerUpType;
-	uint32_t              field_0x34;
+	CAST_RULE_TYPE        CastRule;
 	bool32_t              SpellSeedDrawnInHand;
 	bool32_t              CanReclaimShortfall;
-	uint32_t              field_0x40;
+	bool32_t              CreatureCastsFromAbove;
 	bool32_t              OneOffSpellIsPlayful;
 	bool32_t              OneOffSpellIsAggressive;
 	bool32_t              OneOffSpellIsCompassionate;
@@ -97,12 +98,20 @@ public:
 	              const PSysProcessInfo& info) const;
 	// BW1W120 005fb680 BW1M119 013b5c30
 	GMagicEffectInfo* GetMagicEffectInfo() const;
+	// BW1W120 005fb760 BW1M119 null
+	GMagicEffectInfo* GetEffectInfo() const;
 	// BW1W120 005fb7a0 BW1M119 013b5920
 	float GetTimerWhenPlayerCasting() const;
 	// BW1W120 005fb7b0 BW1M119 013b58b0
 	float GetTimerWhenCreatureCasting() const;
+	// BW1W120 005fb7c0 BW1M119 null
+	float GetTimerWhenOneShot() const;
+	// BW1W120 005fb7d0 BW1M119 013b5840
+	float GetTimerWhenComputerPlayerCasting() const;
 	// BW1W120 005fb7e0 BW1M119 013b57f0
 	bool IsCreatureCastsFromAbove() const;
+	// BW1W120 005fb7f0 BW1M119 null
+	MESH_LIST GetSpellSeedMesh() const;
 	// BW1W120 005fb800 BW1M119 013b5790
 	float GetCreateCost() const;
 	// BW1W120 inlined BW1M119 013b4610
@@ -113,6 +122,8 @@ public:
 	bool IsMaintainedSpell() const;
 	// BW1W120 005fb830 BW1M119 013b56b0
 	float GetChantsRequiredToCreate() const;
+	// BW1W120 005fb840 BW1M119 null
+	float GetAggressiveRangeFactor(float distance) const;
 };
 static_assert(sizeof(GMagicInfo) == 0x58, "Data type is of wrong size");
 

@@ -1,6 +1,8 @@
 #include "GameTimeConstants.h"
 #include "MagicTree.h"
+#include "Game.h"       /* For class GGame */
 #include "GameOSFile.h" /* For class GameOSFile */
+#include "Reaction.h"   /* For class Reaction */
 
 uint32_t MagicTree::GetSaveType()
 {
@@ -21,7 +23,7 @@ bool32_t MagicTree::Load(GameOSFile& file)
 {
 	if (Tree::Load(file))
 	{
-		file.ReadIt(field_0x6c);
+		file.ReadIt(PlayerNumber);
 		file.ReadIt(field_0x70);
 		return true;
 	}
@@ -32,9 +34,27 @@ bool32_t MagicTree::Save(GameOSFile& file)
 {
 	if (Tree::Save(file))
 	{
-		file.WriteIt(field_0x6c);
+		file.WriteIt(PlayerNumber);
 		file.WriteIt(field_0x70);
 		return true;
 	}
 	return false;
+}
+
+GPlayer* MagicTree::GetPlayer()
+{
+	return GGame::g_game->GetPlayer(PlayerNumber);
+}
+
+void MagicTree::StartOnFire()
+{
+	Reaction::RemoveAllReactionsOfTypeInitiatedByObject(this, REACTION_REACT_TO_MAGIC_TREE);
+}
+
+void MagicTree::EndOnFire()
+{
+	if (!(GGame::g_game->GameFlags & GAME_FLAG_CLEARING_MAP))
+	{
+		Reaction::CreateReaction(this, REACTION_REACT_TO_MAGIC_TREE, GetPlayer(), false);
+	}
 }

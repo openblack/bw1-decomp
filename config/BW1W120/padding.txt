@@ -329,6 +329,10 @@
 0x004DC3CB call_rel32 0x00401879  # CreatureMentalDesire
 0x004DC42B call_rel32 0x00401879  # CreatureMentalDesire
 0x004DC7FB call_rel32 0x00401879  # CreatureMentalDesire
+0x004DD13B call_rel32 0x00401879  # CreatureMentalDesireSource
+0x004DE26B call_rel32 0x00401879  # CreatureMentalDesireSource
+0x004DE5CA call_indirect 0x008A9048  # CreatureMentalDesireSource: __imp__TextOutA@20
+0x004DE7BB call_rel32 0x00401879  # CreatureMentalDesireSource
 0x004DE8DB call_rel32 0x00401879  # CreatureMentalDesireSourceValues
 0x004DE94A call_indirect 0x008A9328  # CreatureMentalDesireSourceValues: __imp_LHEditBox...
 0x004DE96A call_indirect 0x008A901C  # CreatureMentalDesireSourceValues: __imp__TrackMouseEvent@4
@@ -697,6 +701,8 @@
 0x005FA82B call_rel32 0x004017F9
 0x005FABCB call_rel32 0x004017F9  # MagicFoodInfo
 0x005FAD5B call_rel32 0x004017F9  # MagicForestInfo
+0x005FB5CB call_rel32 0x004017F9  # MagicInfo
+0x005FB87B call_rel32 0x004017F9  # MagicInfo
 0x005FB9FB call_rel32 0x004017F9  # MagicObjectInfo
 0x00600ECB call_rel32 0x004017F9  # MagicWood
 0x00600EDB call_rel32 0x004017F9  # MagicWood

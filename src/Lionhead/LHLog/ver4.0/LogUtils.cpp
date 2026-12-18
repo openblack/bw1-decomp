@@ -94,14 +94,22 @@ LH_RETURN RegistryRetrieveVal(char* key, char* value, uint8_t* data, unsigned lo
 	LH_ASSERT_FORCED(125, *val_size<10000, "Tim: Have you passed an uninitialised length to a registry routine?");
 	// clang-format on
 
-	uint8_t*      buffer = (uint8_t*)malloc(*val_size);
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+	uint8_t* buffer = (uint8_t*)malloc(*val_size);
+#else
+	uint8_t* buffer = new uint8_t[*val_size];
+#endif
 	unsigned long dataSize = *val_size;
 	memset(buffer, 0, dataSize);
 
 	HKEY hkey = OpenRegistryKey(key);
 	if (hkey == NULL)
 	{
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 		free(buffer);
+#else
+		delete[] buffer;
+#endif
 		return LH_FAIL;
 	}
 
@@ -159,7 +167,11 @@ LH_RETURN RegistryRetrieveVal(char* key, char* value, uint8_t* data, unsigned lo
 		memcpy(data, buffer, dataSize);
 		*val_size = dataSize;
 	}
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	free(buffer);
+#else
+	delete[] buffer;
+#endif
 	return result;
 }
 

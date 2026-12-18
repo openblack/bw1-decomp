@@ -7,9 +7,8 @@
 #include "SpellForest.h"
 #include "Utils.h"
 
-#ifndef VERSION_BW1W120
-static float unused[2];
-#endif
+// BW1W120 00d37d08
+static float unused[2] = {0};
 
 Spell* GMagicForestInfo::AllocSpell(GameThing* caster) const
 {

@@ -1,7 +1,3 @@
-static void EmptyFrontend(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8,
-                          int arg9, int arg10)
-{
-}
 #include "ColourConstants.h"   /* For White */
 #include "GameTimeConstants.h" /* For SecondsPerYear */
 
@@ -124,7 +120,7 @@ int                        ProfileEditor::LastProfileIndex = -1;
 #define FRONT_END_CURSOR_SIZE         32
 #define FRONT_END_CURSOR_FRAMES       8
 #define FRONT_END_CURSOR_GRID         8
-#define FRONT_END_CURSOR_FRAME_SHIFT  5
+#define FRONT_END_CURSOR_FRAME_MS     32
 #define FRONT_END_TOOL_TIP_MIN_ALPHA  4
 #define FRONT_END_TOOL_TIP_TEXT_DEPTH 10.0f
 #define FRONT_END_TOOL_TIP_FADE       4096.0f
@@ -253,7 +249,7 @@ void FrontEnd::SetToolTip(wchar_t* text, unsigned long id)
 
 void FrontEnd::DrawMouse()
 {
-	int   frame = CursorFrames[(GetTickCount() >> FRONT_END_CURSOR_FRAME_SHIFT) % FRONT_END_CURSOR_FRAMES];
+	int   frame = CursorFrames[(GetTickCount() / FRONT_END_CURSOR_FRAME_MS) % FRONT_END_CURSOR_FRAMES];
 	float u = (frame & (FRONT_END_CURSOR_GRID - 1)) * (1.0f / FRONT_END_CURSOR_GRID);
 	float v = (frame / FRONT_END_CURSOR_GRID) * (1.0f / FRONT_END_CURSOR_GRID);
 

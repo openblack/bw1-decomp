@@ -1913,7 +1913,7 @@ Black/MagicHand.cpp:
 Black/MagicInfo.cpp:
 	.text       start:0x005FEEC0 end:0x005FF3C0
 	.CRT$XCU    start:0x00A46EA4 end:0x00A46EA8 align:4
-	.data       start:0x00C74898 end:0x00C748C0
+	.data       start:0x00C74898 end:0x00C748BD
 	.bss        start:0x00DB8CE8 end:0x00DB8D98
 
 Black/MagicLivingInfo.cpp:
@@ -3158,11 +3158,14 @@ Black/TownDesire.cpp:
 	.bss        start:0x00E23AE4 end:0x00E24B78
 
 Black/TownSpellIcon.cpp:
-	.text       start:0x0074D820 end:0x0074EAB0
+	.text       start:0x0074D820 end:0x0074DFD0
 	.rdata      start:0x00A19AF4 end:0x00A19AFC
 	.CRT$XCU    start:0x00A4792C end:0x00A47938 align:4
 	.data       start:0x00CA3CC4 end:0x00CA3D88
 	.bss        start:0x00E24B78 end:0x00E24B80
+
+Black/TownStats.cpp:
+	.text       start:0x0074DFD0 end:0x0074EAB0
 
 Black/Tree.cpp:
 	.text       start:0x0074EAB0 end:0x00751610
@@ -3358,7 +3361,7 @@ Black/VirtualInfluence.cpp:
 	.rdata$r    start:0x00A3A0F8 end:0x00A3A144
 	.CRT$XCU    start:0x00A47A78 end:0x00A47A84 align:4
 	.data       start:0x00CA5480 end:0x00CA54A0
-	.bss        start:0x00E4C32C end:0x00E4C340
+	.bss        start:0x00E4C330 end:0x00E4C338
 
 Black/ViscousLiquid.cpp:
 	.text       start:0x00772240 end:0x00774620
@@ -3366,7 +3369,7 @@ Black/ViscousLiquid.cpp:
 	.rdata$r    start:0x00A3A148 end:0x00A3A1AC
 	.CRT$XCU    start:0x00A47A84 end:0x00A47A90 align:4
 	.data       start:0x00CA54A0 end:0x00CA54F4
-	.bss        start:0x00E4C340 end:0x00E4C34C
+	.bss        start:0x00E4C338 end:0x00E4C34C
 
 Black/VortexSave.cpp:
 	.text       start:0x00774620 end:0x00774E90
@@ -3437,7 +3440,7 @@ Black/Wonder.cpp:
 	.text       start:0x0077DBB0 end:0x0077DFF0
 	.rdata      start:0x00A1B4FC end:0x00A1B504
 	.CRT$XCU    start:0x00A47AF0 end:0x00A47AF8 align:4
-	.data       start:0x00CA5B00 end:0x00CA5B30
+	.data       start:0x00CA5B00 end:0x00CA5B22
 	.bss        start:0x00E4CE48 end:0x00E4CE4C
 
 Black/Workshop.cpp:
@@ -3445,7 +3448,7 @@ Black/Workshop.cpp:
 	.rdata      start:0x00A1B504 end:0x00A1BE3C
 	.rdata$r    start:0x00A3A4C0 end:0x00A3A53C
 	.CRT$XCU    start:0x00A47AF8 end:0x00A47B04 align:4
-	.data       start:0x00CA5B30 end:0x00CA5B54
+	.data       start:0x00CA5B24 end:0x00CA5B54
 	.bss        start:0x00E4CE4C end:0x00E4CE50
 
 Black/Worship.cpp:

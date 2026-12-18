@@ -174,13 +174,4 @@ public:
 };
 static_assert(sizeof(DrawOffsetLT) == 0x28, "Data type is of wrong size");
 
-class GJAnimVolFX : public PSysBase
-{
-public:
-	// Override methods
-
-	// BW1W120 0069d2d0 BW1M119 inlined
-	virtual ~GJAnimVolFX();
-};
-
 #endif /* BW1_DECOMP_P_SYS_MODIFIERS_INCLUDED_H */

@@ -1852,14 +1852,14 @@ Black/MagicForestInfo.cpp:
 	.bss        start:0x00D26B18 end:0x00D26B28
 
 Black/MagicHand.cpp:
-	.text       start:0x005F5B00 end:0x005F5FC0
+	.text       start:0x005F5B00 end:0x005F5F80
 	.rdata      start:0x0091BF84 end:0x0091C084
 	.rdata$r    start:0x009A1990 end:0x009A19DC
 	.data       start:0x00BE3228 end:0x00BE3250
 
 Black/MagicInfo.cpp:
-	.text       start:0x005F5FC0 end:0x005F6450
-	.data       start:0x00BE3250 end:0x00BE3270
+	.text       start:0x005F5F80 end:0x005F6450
+	.data       start:0x00BE3250 end:0x00BE326B
 	.bss        start:0x00D26B28 end:0x00D26BD8
 
 Black/MagicLivingInfo.cpp:
@@ -1867,7 +1867,7 @@ Black/MagicLivingInfo.cpp:
 	.rdata      start:0x0091C084 end:0x0091C0C4
 	.rdata$r    start:0x009A19E0 end:0x009A1A3C
 	.CRT$XCU    start:0x009B6A48 end:0x009B6A4C align:4
-	.data       start:0x00BE3270 end:0x00BE3290
+	.data       start:0x00BE3270 end:0x00BE3290 align:8
 	.bss        start:0x00D26BD8 end:0x00D26FF4
 
 Black/MagicObjectInfo.cpp:
@@ -3267,7 +3267,7 @@ Black/VirtualInfluence.cpp:
 	.rdata$r    start:0x009A9B98 end:0x009A9BE4
 	.CRT$XCU    start:0x009B72D8 end:0x009B72E0 align:4
 	.data       start:0x00C136B0 end:0x00C136D0
-	.bss        start:0x00DB9E44 end:0x00DB9E54
+	.bss        start:0x00DB9E48 end:0x00DB9E50
 
 Black/ViscousLiquid.cpp:
 	.text       start:0x00761000 end:0x007633D0
@@ -3275,7 +3275,7 @@ Black/ViscousLiquid.cpp:
 	.rdata$r    start:0x009A9BE8 end:0x009A9C4C
 	.CRT$XCU    start:0x009B72E0 end:0x009B72E8 align:4
 	.data       start:0x00C136D0 end:0x00C1371C
-	.bss        start:0x00DB9E54 end:0x00DB9E64
+	.bss        start:0x00DB9E50 end:0x00DB9E64
 
 Black/VortexSave.cpp:
 	.text       start:0x007633D0 end:0x007645F0
@@ -3310,7 +3310,7 @@ Black/WeatherRain.cpp:
 
 Black/WeatherThing.cpp:
 	.text       start:0x007678D0 end:0x00768430
-	.rdata      start:0x0098B9F8 end:0x0098BA20
+	.rdata      start:0x0098B9F8 end:0x0098BA14
 	.CRT$XCU    start:0x009B72FC end:0x009B7300 align:4
 	.data       start:0x00C13A00 end:0x00C13AB0
 	.bss        start:0x00DBA648 end:0x00DBA64C
@@ -3323,16 +3323,17 @@ Black/Whale.cpp:
 
 Black/Wonder.cpp:
 	.text       start:0x00768CA0 end:0x007690B0
+	.rdata      start:0x0098BA14 end:0x0098BA1C
 	.CRT$XCU    start:0x009B7308 end:0x009B730C align:4
-	.data       start:0x00C13AC8 end:0x00C13AEC
+	.data       start:0x00C13AC8 end:0x00C13AE0
 	.bss        start:0x00DBA658 end:0x00DBA65C
 
 Black/Workshop.cpp:
 	.text       start:0x007690B0 end:0x0076A5F0
-	.rdata      start:0x0098BA20 end:0x0098C354
+	.rdata      start:0x0098BA1C end:0x0098C354
 	.rdata$r    start:0x009A9E50 end:0x009A9ECC
 	.CRT$XCU    start:0x009B730C end:0x009B7310 align:4
-	.data       start:0x00C13AEC end:0x00C13B08
+	.data       start:0x00C13AE0 end:0x00C13B08
 	.bss        start:0x00DBA65C end:0x00DBA660
 
 Black/Worship.cpp:

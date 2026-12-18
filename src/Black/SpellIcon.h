@@ -140,7 +140,7 @@ public:
 	// Virtual methods
 
 	// BW1W120 00726130 BW1M119 0152ca60
-	virtual bool IsDrawSeedGraphic() { return true; }
+	virtual bool IsDrawSeedGraphic();
 	// BW1W120 00726120 BW1M119 0152caa0
 	virtual int GetSpellIconPlacementIndex();
 	// BW1W120 purecall BW1M119 purecall
@@ -189,5 +189,8 @@ public:
 	// BW1W120 00726210 BW1M119 0152c650
 	void Create3DSpellObject();
 };
+
+// BW1W120 00727e50 BW1M119 inlined
+inline bool operator==(LHPTR<const GSpellSeedInfo> lhs, LHPTR<const GSpellSeedInfo> rhs);
 
 #endif /* BW1_DECOMP_SPELL_ICON_INCLUDED_H */

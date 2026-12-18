@@ -459,7 +459,7 @@ bool32_t UR_VolFXOnObject::AtomData::Save(GameOSFile& file)
 {
 	if (BaseAtomModifierData::Save(file))
 	{
-		file.WriteSafe(field_0x2c);
+		file.WriteSafe(Target);
 		return true;
 	}
 	return false;
@@ -469,7 +469,7 @@ bool32_t UR_LightSheetOnObject::AtomData::Save(GameOSFile& file)
 {
 	if (BaseAtomModifierData::Save(file))
 	{
-		SaveIt(file, field_0x2c);
+		SaveIt(file, Colour);
 		return true;
 	}
 	return false;

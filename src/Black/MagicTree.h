@@ -24,7 +24,7 @@ struct MapCoords;
 class MagicTree : public Tree
 {
 public:
-	uint32_t field_0x6c;
+	uint32_t PlayerNumber;
 	uint32_t field_0x70;
 
 	// Override methods

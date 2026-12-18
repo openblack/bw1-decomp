@@ -15,6 +15,33 @@ bool32_t HelpSpirit::ValidForPlaceInHand(GInterfaceStatus* param_1)
 	return false;
 }
 
+void HelpSpirit::Eject(bool32_t appear)
+{
+	LookObject = NULL;
+	PointObject = NULL;
+	if (appear)
+	{
+		HelpDudeControl* dudeControl = GGame::g_game->help_system->DudeControl;
+		dudeControl->MakeAppear(GetDudeType());
+	}
+	else
+	{
+		HelpDudeControl* dudeControl = GGame::g_game->help_system->DudeControl;
+		dudeControl->EmitDude(GetDudeType());
+	}
+}
+
+bool32_t HelpSpirit::IsEjected() const
+{
+	return !IsHome();
+}
+
+bool32_t HelpSpirit::IsHome() const
+{
+	HelpDudeControl* dudeControl = GGame::g_game->help_system->DudeControl;
+	return dudeControl->IsHome(GetDudeType());
+}
+
 void HelpSpirit::Look(const LHPoint& point)
 {
 	HELPDUDE_ENUM dude = GetDudeType();
@@ -119,6 +146,22 @@ void HelpSpirit::ProcessLookAtObject()
 		HelpDudeControl* dudeControl = GGame::g_game->help_system->DudeControl;
 		dudeControl->SetPoint(GetDudeType(), point, false, HELP_SPIRIT_POINT_SIDE_OFFSET,
 		                      HELP_SPIRIT_POINT_HEIGHT_OFFSET);
+	}
+}
+
+void HelpSpirit::Home(bool32_t disappear)
+{
+	PointObject = NULL;
+	LookObject = NULL;
+	if (disappear)
+	{
+		HelpDudeControl* dudeControl = GGame::g_game->help_system->DudeControl;
+		dudeControl->MakeDisappear(GetDudeType());
+	}
+	else
+	{
+		HelpDudeControl* dudeControl = GGame::g_game->help_system->DudeControl;
+		dudeControl->SendHome(GetDudeType());
 	}
 }
 

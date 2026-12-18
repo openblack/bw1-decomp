@@ -11,6 +11,7 @@
 #include <Lionhead/LHLib/ver5.0/LHListHead.h>     /* For struct LHListHead */
 #include <Lionhead/LHLib/ver5.0/LHListNode.h>     /* For struct LHListNode */
 
+#include "LHPTR.h"
 #include "GameThingWithPos.h" /* For struct GameThingWithPos */
 
 // Forward Declares
@@ -43,7 +44,7 @@ public:
 	float                        BandSpinAngle;
 	float                        BandAngle;
 	SPELL_SEED_TYPE              SeedType;
-	GPlayer*                     Player;
+	LHPTR<GPlayer>               Player;
 	PSysInterface*               PSys;
 	float                        Size;
 	float                        BandScale;
@@ -54,28 +55,27 @@ public:
 
 	// Override methods
 
-	// BW1W120 00726e50 BW1M119 01528be0
-	virtual ~SpellSeedGraphic();
+	// BW1W120 00726e20 BW1M119 01528c80
+	virtual const char* GetText() { return "Seed Graphics"; }
+	// BW1W120 00726e30 BW1M119 01528cc0
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_SPELL_SEED_GRAPHIC; }
+	// BW1W120 00726e40 BW1M119 01528d00
+	virtual char* GetDebugText() { return "SpellSeedGraphic:"; }
+
 	// BW1W120 00726fe0 BW1M119 0152a830
 	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 007276a0 BW1M119 01529ba0
 	virtual GPlayer* GetPlayer();
 	// BW1W120 007276b0 BW1M119 01529af0
 	virtual void SetPlayer(GPlayer* player);
-	// BW1W120 00726e40 BW1M119 01528d00
-	virtual char* GetDebugText();
 	// BW1W120 00727ac0 BW1M119 01529070
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 00727c70 BW1M119 01528db0
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 00726e30 BW1M119 01528cc0
-	virtual uint32_t GetSaveType();
 	// BW1W120 00727e30 BW1M119 01528d50
 	virtual void ResolveLoad();
 	// BW1W120 00727340 BW1M119 0152a280
 	virtual float GetScale();
-	// BW1W120 00726e20 BW1M119 01528c80
-	virtual const char* GetText();
 	// BW1W120 007277b0 BW1M119 01529770
 	virtual int ForDrawFXGetNumVertices();
 	// BW1W120 00727800 BW1M119 01529580
@@ -139,13 +139,13 @@ public:
 	// BW1W120 007270e0 BW1M119 0152a530
 	void ConvertFromCentrePos(const MapCoords& centre, MapCoords* coords, LHPoint* point);
 	// BW1W120 007274d0 BW1M119 01529e80
-	void Update(const LHPoint& point, float scale, long time);
+	void Update(const LHPoint& point, float scale, long elapsed_milliseconds);
 	// BW1W120 00727630 BW1M119 01529cb0
 	void DrawUpdateAtPos(const LHMatrix& matrix, float scale);
 	// BW1W120 00519ad0 BW1M119 010c9140
 	void DrawSpellGraphic(Object* object, bool draw_now, bool selectable, unsigned char alpha);
 	// BW1W120 00727590 BW1M119 01529d70
-	void UpdateOnly(long time);
+	void UpdateOnly(long elapsed_milliseconds);
 
 	// BW1W120 00d9d3d0
 	static LHListHead<SpellSeedGraphic> SpellSeedGraphics;
