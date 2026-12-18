@@ -1330,7 +1330,7 @@ Black/GJPersistent.cpp:
 	.xdata$x    start:0x009ABA90 end:0x009ABB48 align:4
 	.CRT$XCU    start:0x009B6770 end:0x009B677C align:4
 	.data       start:0x00BDEB00 end:0x00BDEE70
-	.bss        start:0x00CF53D8 end:0x00CF5408
+	.bss        start:0x00CF53D8 end:0x00CF5400
 
 Black/GJProperty.cpp:
 	.text       start:0x0057FF70 end:0x0058BFB0
@@ -1340,7 +1340,7 @@ Black/GJProperty.cpp:
 	.xdata$x    start:0x009ABB48 end:0x009ABFC0 align:4
 	.CRT$XCU    start:0x009B677C end:0x009B679C align:4
 	.data       start:0x00BDEE70 end:0x00BDF22C
-	.bss        start:0x00CF5408 end:0x00CF54F0
+	.bss        start:0x00CF5400 end:0x00CF54F0
 
 Black/GJSpline.cpp:
 	.text       start:0x0058BFB0 end:0x0058C7B0

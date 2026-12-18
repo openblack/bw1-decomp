@@ -1366,7 +1366,7 @@ Black/GJPersistent.cpp:
 	.xdata$x    start:0x009BBDC8 end:0x009BBE80 align:4
 	.CRT$XCU    start:0x009C6A7C end:0x009C6A88 align:4
 	.data       start:0x00BEF668 end:0x00BEF9D8
-	.bss        start:0x00D065B0 end:0x00D065E0
+	.bss        start:0x00D065B0 end:0x00D065D8
 
 Black/GJProperty.cpp:
 	.text       start:0x00583E50 end:0x0058FFE0
@@ -1376,7 +1376,7 @@ Black/GJProperty.cpp:
 	.xdata$x    start:0x009BBE80 end:0x009BC2F8 align:4
 	.CRT$XCU    start:0x009C6A88 end:0x009C6AA8 align:4
 	.data       start:0x00BEF9D8 end:0x00BEFD9C
-	.bss        start:0x00D065E0 end:0x00D066C8
+	.bss        start:0x00D065D8 end:0x00D066C8
 
 Black/GJSpline.cpp:
 	.text       start:0x0058FFE0 end:0x00590810
