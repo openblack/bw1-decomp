@@ -42838,6 +42838,7 @@ lbl_00BECEF2 = .data:0x00BECEF2; // type:object size:0x2
 lbl_00BECF3F = .data:0x00BECF3F; // type:object size:0x21
 ??_R0?AVStatsDatabase@@@8 = .data:0x00BECF60; // type:object size:0x1C
 lbl_00BECF7C = .data:0x00BECF7C; // type:object size:0x10
+lbl_00BECF8C = .data:0x00BECF8C; // type:object size:0x1B data:string
 _NetworkRegistryKey = .data:0x00BECFA8; // type:object size:0x4 scope:local
 ??_C@_0L@DEGN@PingServer?$AA@ = .data:0x00BECFAC; // type:object size:0xB scope:global data:string comdat
 ??_C@_0BJ@EBNG@C?3?2dev?2Black?2Network?4cpp?$AA@ = .data:0x00BECFB8; // type:object size:0x19 scope:global data:string comdat
