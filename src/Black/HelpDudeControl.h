@@ -18,6 +18,8 @@ class LH_AudioBank;
 class LH_AudioSystem;
 
 #define HELPDUDE_FRONT_POINT_BLEND 0.5f
+#define HELPDUDE_HOME_NEAR_RADIUS  8
+#define HELPDUDE_HOME_FAR_RADIUS   100
 
 enum HELPDUDE_ENUM
 {

@@ -49,12 +49,12 @@ LHCoord HelpDudeControl::GetHomePos(HELPDUDE_ENUM dude)
 {
 	int     width = LHSys::TheSystem.screen.width;
 	int     height = LHSys::TheSystem.screen.height;
-	int     bestDistance = 10000;
+	int     bestDistance = HELPDUDE_HOME_FAR_RADIUS * HELPDUDE_HOME_FAR_RADIUS;
 	LHCoord best;
 	LHCoord pos;
 	pos.x = (int)GetPosX(dude);
 	pos.y = (int)GetPosY(dude);
-	for (int i = 0; i < 4; i++)
+	for (int i = 0; i < HELPDUDE_HOME_EDGES; i++)
 	{
 		LHCoord home = HelpDude::GetHomeIdx(i);
 		int     dy = home.y - pos.y;
@@ -66,7 +66,7 @@ LHCoord HelpDudeControl::GetHomePos(HELPDUDE_ENUM dude)
 			best = home;
 		}
 	}
-	if (bestDistance < 64)
+	if (bestDistance < HELPDUDE_HOME_NEAR_RADIUS * HELPDUDE_HOME_NEAR_RADIUS)
 	{
 		best = LHCoord(dude != HELPDUDE_GOOD ? -(width / 2) : width * 3 / 2, -(height / 2));
 	}
@@ -159,11 +159,7 @@ void HelpDudeControl::FlyToPos(HELPDUDE_ENUM dude, float x, float y)
 
 bool32_t HelpDudeControl::IsHome(HELPDUDE_ENUM dude)
 {
-	if (States[dude] == HELPDUDE_CONTROL_STATE_HOME || States[dude] == HELPDUDE_CONTROL_STATE_LEAVING)
-	{
-		return true;
-	}
-	return false;
+	return States[dude] == HELPDUDE_CONTROL_STATE_HOME || States[dude] == HELPDUDE_CONTROL_STATE_LEAVING;
 }
 
 void HelpDudeControl::EmitDude(HELPDUDE_ENUM dude)
@@ -538,5 +534,7 @@ void HelpDudeControl::Update(float time_inc, float alignment)
 	}
 }
 
+// BW1W120 00d15abc BW1M119 null
 static uint32_t UnusedStatic = 0;
+// BW1W120 00d15ac0 BW1M119 null
 static uint32_t UnusedStatic2 = 0;
