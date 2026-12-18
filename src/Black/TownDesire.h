@@ -8,6 +8,11 @@
 
 #include "Base.h" /* For struct Base */
 
+#define RESOURCE_RATIO_EPSILON        0.0001f
+#define LOW_RESOURCE_WARNING_DESIRE   0.95f
+#define LOW_RESOURCE_MAXIMUM_STRENGTH 2.0f
+#define LOW_FOOD_STRENGTH_OFFSET      0.9f
+
 // Forward Declares
 
 class GTownDesireInfo;
