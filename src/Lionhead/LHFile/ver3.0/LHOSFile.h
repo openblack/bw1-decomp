@@ -12,7 +12,8 @@ struct LHDir;
 class LHOSFile
 {
 private:
-	void* Handle; /* 0x4 */
+	void* Handle;           /* 0x4 */
+	char  field_0x8[0x104]; /* 0x8 */
 public:
 	// BW1W120 007bc680 BW1M119 01166020 (LHCombined Release)
 	virtual ~LHOSFile();

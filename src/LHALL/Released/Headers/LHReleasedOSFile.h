@@ -10,8 +10,6 @@
 class LHReleasedOSFile : public LHOSFile
 {
 public:
-	char field_0x8[0x104]; /* 0x8 */
-
 	// Override methods
 
 	// BW1W120 007bc7e0 BW1M119 01165b70 (LHCombined Release)
