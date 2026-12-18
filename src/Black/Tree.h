@@ -31,6 +31,13 @@ struct RPHolder;
 class SpellWater;
 class Villager;
 
+#define TREE_NUM_ANGLES 16
+
+// BW1W120 00da3a0c BW1M119 01a6aca8
+extern float SwayX[TREE_NUM_ANGLES];
+// BW1W120 00da39cc BW1M119 01a6ac68
+extern float SwayZ[TREE_NUM_ANGLES];
+
 class Tree : public SingleMapFixed
 {
 public:

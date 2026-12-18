@@ -54,8 +54,6 @@
 #include <string.h>  /* For strlen */
 #include <windows.h> /* For max, min */
 
-#define TREE_NUM_ANGLES 16
-
 #define TREE_WIND_ANGLE             0.0
 #define TREE_SWAY_SPEED_CHANGE_TIME 2000
 #define TREE_SWAY_PHASE_PER_FRAME   0.035f
@@ -82,8 +80,8 @@ GTreeInfo GTreeInfo::Infos[TREE_INFO_LAST];
 static int   SwayTimer;
 static float SwayPhase[TREE_NUM_ANGLES];
 static float SwaySpeed[TREE_NUM_ANGLES];
-static float SwayX[TREE_NUM_ANGLES];
-static float SwayZ[TREE_NUM_ANGLES];
+float        SwayX[TREE_NUM_ANGLES];
+float        SwayZ[TREE_NUM_ANGLES];
 static int   Brightness = -1;
 static float ForestSearchRadius = 25.0f;
 static float FireAlpha;
