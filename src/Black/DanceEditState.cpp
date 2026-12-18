@@ -3,6 +3,7 @@
 #include "WhiteColour.h"    /* For white */
 #include "GroupBehaviour.h" /* For class DanceEditState */
 
+#ifndef VERSION_BW1W100
 DanceEditState::DanceEditState() {}
 
 DanceEditState::~DanceEditState() {}
@@ -16,3 +17,4 @@ void DanceEditState::fn_0050CCB0() {}
 void DanceEditState::UpdateEveryRender() {}
 
 void DanceEditState::UpdateEveryGameTurn() {}
+#endif

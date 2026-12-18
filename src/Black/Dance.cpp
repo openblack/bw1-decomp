@@ -379,7 +379,11 @@ float Dance::CalculateFoodNeededByDancers()
 			Villager* villager = dynamic_cast<Villager*>(dancer->payload);
 			if (villager != NULL)
 			{
+#if defined(VERSION_BW1W100)
+				food += (float)((const GVillagerInfo*)villager->info)->FoodReqiredForDinner;
+#else
 				food += (1.0f - villager->food) * ((const GVillagerInfo*)villager->info)->FoodReqiredForDinner;
+#endif
 			}
 		}
 	}
