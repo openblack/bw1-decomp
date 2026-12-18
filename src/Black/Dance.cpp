@@ -41,77 +41,74 @@ const float MaxDanceSpeed = 4.0f;
 #define MAP_COORDS_HALF_CELL 0x8000
 
 extern const char DanceGroupActionNames[][64] = {
-	"SetShape",                    //
-	"SetPos",                      //
-	"SetSize",                     //
-	"SetAction",                   //
-	"AddPath",                     //
-	"RemovePath",                  //
-	"Proportion",                  //
-	"ChangeGroup",                 //
-	"WaitForSignal",               //
-	"SetState",                    //
-	"SetStateOfProportion",        //
-	"SetAngle",                    //
-	"ShowGroup",                   //
-	"HideGroup",                   //
-	"SetPath",                     //
-	"SetLivingType",               //
-	"SetVillagerType",             //
-	"OffsetAngle",                 //
-	"SetCamera",                   //
-	"SetCameraTravelTime",         //
-	"SetLightOnOrOff",             //
-	"AttachLightToGroup",          //
-	"SetLightBitmap",              //
+	"SetShape",                       //
+	"SetPos",                         //
+	"SetSize",                        //
+	"SetAction",                      //
+	"AddPath",                        //
+	"RemovePath",                     //
+	"Proportion",                     //
+	"ChangeGroup",                    //
+	"WaitForSignal",                  //
+	"SetState",                       //
+	"SetStateOfProportion",           //
+	"SetAngle",                       //
+	"ShowGroup",                      //
+	"HideGroup",                      //
+	"SetPath",                        //
+	"SetLivingType",                  //
+	"SetVillagerType",                //
+	"OffsetAngle",                    //
+	"SetCamera",                      //
+	"SetCameraTravelTime",            //
+	"SetLightOnOrOff",                //
+	"AttachLightToGroup",             //
+	"SetLightBitmap",                 //
 	"SetLightSynchronisationOnOrOff", //
-	"StandStill",                  //
-	"RotateDancers",               //
-	"LookAt",                      //
-	"SpinAround",                  //
-	"RandomDance",                 //
-	"Pray",                        //
-	"Funky",                       //
-	"FaceIn",                      //
-	"FaceOut",                     //
-	"RotateShape",                 //
-	"PlayAnim",                    //
-	"ChangeSize",                  //
-	"MoveToPos",                   //
-	"FaceDirection",               //
-	"Impressed",                   //
-	"Sad",                         //
-	"Happy",                       //
-	"LookingForSomething",         //
-	"Sex",                         //
-	"Mourning",                    //
-	"Talk",                        //
-	"TalkAndPoint",                //
-	"WorshipCreature",             //
-	"DanceX",                      //
-	"DanceXPartner",               //
-	"FemaleA",                     //
-	"FemaleB",                     //
-	"FemaleC",                     //
-	"MaleA",                       //
-	"MaleB",                     //
-	"MaleC",                       //
-	"CreatureFaceIn",              //
-	"CreatureFaceOut",             //
-	"CreatureFaceDirection",       //
-	"CreatureDance",               //
-	"CreatureIndividual",          //
-	"CreatureStatic",              //
-	"CreatureLookAt",              //
-	"CreatureFacial",              //
-	"CreatureGesture",             //
-	"CreaturePoint",               //
-	"",                            //
-	"",                            //
+	"StandStill",                     //
+	"RotateDancers",                  //
+	"LookAt",                         //
+	"SpinAround",                     //
+	"RandomDance",                    //
+	"Pray",                           //
+	"Funky",                          //
+	"FaceIn",                         //
+	"FaceOut",                        //
+	"RotateShape",                    //
+	"PlayAnim",                       //
+	"ChangeSize",                     //
+	"MoveToPos",                      //
+	"FaceDirection",                  //
+	"Impressed",                      //
+	"Sad",                            //
+	"Happy",                          //
+	"LookingForSomething",            //
+	"Sex",                            //
+	"Mourning",                       //
+	"Talk",                           //
+	"TalkAndPoint",                   //
+	"WorshipCreature",                //
+	"DanceX",                         //
+	"DanceXPartner",                  //
+	"FemaleA",                        //
+	"FemaleB",                        //
+	"FemaleC",                        //
+	"MaleA",                          //
+	"MaleB",                          //
+	"MaleC",                          //
+	"CreatureFaceIn",                 //
+	"CreatureFaceOut",                //
+	"CreatureFaceDirection",          //
+	"CreatureDance",                  //
+	"CreatureIndividual",             //
+	"CreatureStatic",                 //
+	"CreatureLookAt",                 //
+	"CreatureFacial",                 //
+	"CreatureGesture",                //
+	"CreaturePoint",                  //
+	"",                               //
+	"",                               //
 };
-
-
-
 
 inline GBaseInfo* GDanceInfo::GetBaseInfo(uint32_t& num_infos)
 {
@@ -120,14 +117,6 @@ inline GBaseInfo* GDanceInfo::GetBaseInfo(uint32_t& num_infos)
 }
 
 GDanceInfo GDanceInfo::Infos[DANCE_INFO_LAST];
-
-
-
-
-
-
-
-
 
 // BW1W120 0050b6a0 BW1M119 012ad5a0
 Dance::Dance(const MapCoords& pos, const GDanceInfo* info, const GameThingWithPos* target, uint32_t duration,
@@ -353,7 +342,6 @@ float Dance::CalculateAverageFoodDesireByDancers()
 }
 #endif
 
-
 float Dance::CalculateAverageLifeDesiredByDancers()
 {
 	float    total = 0.0f;
@@ -431,7 +419,6 @@ void Dance::CallFunctionOnDancers(void (Living::*function)())
 	}
 }
 #endif
-
 
 void Dance::SetStateOfEveryVillagerDancing(VILLAGER_STATES state)
 {
@@ -523,7 +510,6 @@ void Dance::LoadDanceForAllDances(const char* file_name)
 	}
 }
 #endif
-
 
 int Dance::Get3DSoundPos(LHPoint* pos)
 {
@@ -672,7 +658,6 @@ bool32_t Dance::AddFootpath(GFootpath* footpath)
 	GetFootpathLink()->AddFootpath(footpath);
 	return true;
 }
-
 
 bool32_t Dance::RemoveFootpath(GFootpath* footpath)
 {

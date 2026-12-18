@@ -5,7 +5,7 @@
 #include "DanceGroup.h"
 #include "GroupBehaviour.h"
 
-#include "ColourConstants.h"         /* For White */
+#include "ColourConstants.h" /* For White */
 
 #include <math.h>  /* For atan, sqrt */
 #include <stdio.h> /* For sprintf */
@@ -17,8 +17,6 @@
 #include "MapCoordsMeters.h" /* For MapCoords::MetersX */
 #include "Utils.h"           /* For class GUtils */
 #include "VillagerInfo.h"    /* For class GVillagerInfo */
-
-
 
 int DanceGroup::NextUntitledNumber = 1;
 
