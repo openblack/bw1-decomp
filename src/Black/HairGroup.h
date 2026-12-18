@@ -4,30 +4,41 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t */
 
+#include <re_common.h> /* For bool32_t */
+
 // Forward Declares
 
 struct LH3DHair;
 class LHFile;
 
+enum HAIR_GROUP_ALIGNMENT
+{
+	HAIR_GROUP_ALIGNMENT_NEUTRAL = 0,
+	HAIR_GROUP_ALIGNMENT_EVIL = 1,
+	HAIR_GROUP_ALIGNMENT_GOOD = 2,
+};
+
+#define HAIR_GROUP_ALIGNMENT_THRESHOLD 0.95
+
 struct HairGroup
 {
-	bool      field_0x0;
-	int       HairCount;
-	uint32_t  field_0x8[0x3];
-	uint32_t  field_0x14[0x3];
-	uint32_t  field_0x20[0x3];
-	float     field_0x2c[0x3];
-	float     field_0x38[0x3];
-	float     field_0x44[0x3];
-	float     field_0x50[0x3];
-	uint32_t  Count0x5c;
-	uint32_t  field_0x60;
-	uint32_t  field_0x64;
-	uint32_t  field_0x68;
-	uint32_t  field_0x6c;
-	uint32_t  field_0x70;
-	LH3DHair* hairs;
-	uint32_t  field_0x78;
+	bool32_t             Visible;
+	int                  HairCount;
+	uint32_t             field_0x8[0x3];
+	uint32_t             field_0x14[0x3];
+	uint32_t             field_0x20[0x3];
+	float                field_0x2c[0x3];
+	float                field_0x38[0x3];
+	float                field_0x44[0x3];
+	float                field_0x50[0x3];
+	long                 NumSegments;
+	long                 MappingIndex;
+	float                Alignment;
+	uint32_t             field_0x68;
+	HAIR_GROUP_ALIGNMENT AlignmentType;
+	uint32_t             field_0x70;
+	LH3DHair*            hairs;
+	uint32_t             field_0x78;
 
 	// Non-virtual methods
 

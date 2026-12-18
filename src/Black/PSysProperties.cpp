@@ -19,7 +19,6 @@
 
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>         /* For LHFileLength, LHLoadData */
 #include <LHALL/Released/Headers/LHReleasedOSFile.h> /* For class LHReleasedOSFile */
-#include <chlasm/LHAction.h>
 #include <chlasm/ScriptEnums.h>
 
 void PSysFileData::DefineProperties(PropertyList* list)

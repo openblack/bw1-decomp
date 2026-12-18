@@ -48,9 +48,6 @@
 #define ORIGINAL_LINE(line) ((line) + ((line) < 100 ? 1 : 9))
 #endif
 
-// BW1W120 00d3f008
-extern LH3DMaterial* HairMaterial;
-
 // BW1W120 00f05620 BW1M119 011e3b58 (LHCombined Release)
 extern bool32_t canim_bodge_for_bear;
 

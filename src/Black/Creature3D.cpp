@@ -77,6 +77,8 @@
 #include "PileFood.h"
 #include "MobileObject.h"
 
+#define LH3D_CREATURE_FIGHT_QUEUE_ACTION_MASK 0x3fff
+
 // Size of a route-planner square in world units.
 const float RouteSquareSize = 80.0f;
 // Fraction of the arena radius beyond which stepping further out is refused.
@@ -633,7 +635,7 @@ void LH3DCreature::StartUnknownAction6A()
 	StateSet(0x1e);
 }
 
-void LH3DCreature::SetAnimTime(int anim, int time)
+void LH3DCreature::SetAnimTime(long anim, long time)
 {
 	int i;
 	switch (anim)
@@ -1872,9 +1874,9 @@ void LH3DCreature::PlayASoundEffect(long param_1, long param_2, bool param_3)
 		if (param_3 || GGame::g_game->script->PlayCreatureSounds ||
 		    creature == GGame::g_game->MyPlayer()->GetCreature())
 		{
-			LH_SampleInfo* sample = GGlobal::Global.audio->SamplePlayAnimEffect((void*)field_0x4, distance, sound,
-			                                                                    param_2, bank, 1, 0.0f, 0.0f);
-			if (sample && !field_0x4)
+			LH_SampleInfo* sample =
+				GGlobal::Global.audio->SamplePlayAnimEffect(Owner, distance, sound, param_2, bank, 1, 0.0f, 0.0f);
+			if (sample && Owner == NULL)
 			{
 				GGlobal::Global.audio->SampleSet3DPosition(sample, position.x, position.y, position.z, false);
 			}

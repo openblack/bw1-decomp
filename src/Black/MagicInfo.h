@@ -98,6 +98,8 @@ public:
 	              const PSysProcessInfo& info) const;
 	// BW1W120 005fb680 BW1M119 013b5c30
 	GMagicEffectInfo* GetMagicEffectInfo() const;
+	// BW1W120 005fb760 BW1M119 null
+	GMagicEffectInfo* GetEffectInfo() const;
 	// BW1W120 005fb7a0 BW1M119 013b5920
 	float GetTimerWhenPlayerCasting() const;
 	// BW1W120 005fb7b0 BW1M119 013b58b0

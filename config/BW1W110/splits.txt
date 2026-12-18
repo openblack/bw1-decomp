@@ -42,9 +42,9 @@ lib/libcmt/crt0init.obj:
 Black/Abode.cpp:
 	.text       start:0x00401000 end:0x00407610
 	.rdata      start:0x008999DC end:0x0089B250
-	.rdata$r    start:0x009961D8 end:0x00996470
+	.rdata$r    start:0x009961D8 end:0x00996470 align:8
 	.CRT$XCU    start:0x009B6004 end:0x009B604C align:4
-	.data       start:0x009B7640 end:0x009B7820
+	.data       start:0x009B7640 end:0x009B7820 align:32
 	.bss        start:0x00C2B4C0 end:0x00C3BAC0
 
 Black/alexmfc.cpp:
@@ -1169,7 +1169,7 @@ Black/frontend.cpp:
 	.text$x     start:0x00896280 end:0x00896290 align:4
 	.rdata      start:0x008CE90C end:0x008CECA4
 	.rdata$r    start:0x0099C6E0 end:0x0099CD6C
-	.xdata$x    start:0x009AB988 end:0x009AB9E0 align:4
+	.xdata$x    start:0x009AB988 end:0x009AB9E0 align:8
 	.CRT$XCU    start:0x009B6614 end:0x009B6620 align:4
 	.data       start:0x00BD9794 end:0x00BD9CA0
 	.bss        start:0x00CBF308 end:0x00CBF9C4
@@ -1330,7 +1330,7 @@ Black/GJPersistent.cpp:
 	.xdata$x    start:0x009ABA90 end:0x009ABB48 align:4
 	.CRT$XCU    start:0x009B6770 end:0x009B677C align:4
 	.data       start:0x00BDEB00 end:0x00BDEE70
-	.bss        start:0x00CF53D8 end:0x00CF5408
+	.bss        start:0x00CF53D8 end:0x00CF5400
 
 Black/GJProperty.cpp:
 	.text       start:0x0057FF70 end:0x0058BFB0
@@ -1340,7 +1340,7 @@ Black/GJProperty.cpp:
 	.xdata$x    start:0x009ABB48 end:0x009ABFC0 align:4
 	.CRT$XCU    start:0x009B677C end:0x009B679C align:4
 	.data       start:0x00BDEE70 end:0x00BDF22C
-	.bss        start:0x00CF5408 end:0x00CF54F0
+	.bss        start:0x00CF5400 end:0x00CF54F0
 
 Black/GJSpline.cpp:
 	.text       start:0x0058BFB0 end:0x0058C7B0
@@ -1859,7 +1859,7 @@ Black/MagicHand.cpp:
 
 Black/MagicInfo.cpp:
 	.text       start:0x005F5F80 end:0x005F6450
-	.data       start:0x00BE3250 end:0x00BE3270
+	.data       start:0x00BE3250 end:0x00BE326B
 	.bss        start:0x00D26B28 end:0x00D26BD8
 
 Black/MagicLivingInfo.cpp:
@@ -1867,7 +1867,7 @@ Black/MagicLivingInfo.cpp:
 	.rdata      start:0x0091C084 end:0x0091C0C4
 	.rdata$r    start:0x009A19E0 end:0x009A1A3C
 	.CRT$XCU    start:0x009B6A48 end:0x009B6A4C align:4
-	.data       start:0x00BE3270 end:0x00BE3290
+	.data       start:0x00BE3270 end:0x00BE3290 align:8
 	.bss        start:0x00D26BD8 end:0x00D26FF4
 
 Black/MagicObjectInfo.cpp:
@@ -3526,6 +3526,9 @@ lib/libcpmt/xlock.obj:
 	.text       start:0x0079E5CD end:0x0079E67E align:1
 	.bss        start:0x00E72420 end:0x00E7243C align:8
 
+lib/IFC22/FeelitGuid.obj:
+	.rdata      start:0x0098EF28 end:0x0098F158 align:8
+
 lib/libcpmt/string.obj:
 	.text       start:0x0079E67E end:0x0079E9DD align:1
 	.text$x     start:0x008963C8 end:0x00896452 align:4
@@ -3635,8 +3638,8 @@ lib/libcpmt/xstrcoll.obj:
 	.text       start:0x007AC31F end:0x007AC46C align:1
 
 Lionhead/LHFile/ver3.0/LHOSFile.cpp:
-	.text       start:0x007AC470 end:0x007AD150
-	.text$x     start:0x00897770 end:0x008977D0 align:4
+	.text       start:0x007AC470 end:0x007AD150 align:8
+	.text$x     start:0x00897770 end:0x008977D0 align:16
 	.rdata      start:0x0098F774 end:0x0098F77C
 	.xdata$x    start:0x009AE0E0 end:0x009AE158 align:4
 	.data       start:0x00C1A828 end:0x00C1A82F
@@ -3664,11 +3667,11 @@ Lionhead/LHFile/ver3.0/Version.cpp:
 	.text       start:0x007AEFE0 end:0x007AF030
 	.CRT$XCU    start:0x009B74AC end:0x009B74B0 align:4
 	.data       start:0x00C1AC10 end:0x00C1ADA4
-	.bss        start:0x00E729B0 end:0x00E72B50
+	.bss        start:0x00E729B0 end:0x00E72B58 align:8
 
 zlib/deflate.c:
 	.text       start:0x007AF030 end:0x007B06F0
-	.rdata      start:0x0098F780 end:0x0098F830
+	.rdata      start:0x0098F780 end:0x0098F830 align:8
 	.data       start:0x00C1ADA4 end:0x00C1ADA8
 
 zlib/inflate.c:
@@ -3741,7 +3744,7 @@ lib/libcmt/purevirt.obj:
 
 lib/libcmt/memmove.obj:
 	.text       start:0x007B58E0 end:0x007B5C15 align:1
-	.data       start:0x00C1C210 end:0x00C1C210 align:1
+	.data       start:0x00C1C210 end:0x00C1C210 align:16
 
 lib/libcmt/wcsncpy.obj:
 	.text       start:0x007B5C15 end:0x007B5C52 align:1
@@ -3825,7 +3828,7 @@ lib/libcmt/fwrite.obj:
 
 lib/libcmt/acos.obj:
 	.text       start:0x007B74F0 end:0x007B75BB align:1
-	.data       start:0x00C1C280 end:0x00C1C288
+	.data       start:0x00C1C280 end:0x00C1C288 align:16
 
 lib/libcmt/asctime.obj:
 	.text       start:0x007B75BB end:0x007B76AD align:1
@@ -3836,11 +3839,11 @@ lib/libcmt/localtim.obj:
 
 lib/libcmt/time.obj:
 	.text       start:0x007B780D end:0x007B78F0 align:1
-	.bss        start:0x00E72B80 end:0x00E72B98
+	.bss        start:0x00E72B80 end:0x00E72B98 align:8
 
 lib/libcmt/pow.obj:
 	.text       start:0x007B78F0 end:0x007B7B10 align:1
-	.data       start:0x00C1C290 end:0x00C1C2A0
+	.data       start:0x00C1C290 end:0x00C1C2A0 align:16
 
 lib/libcmt/lldiv.obj:
 	.text       start:0x007B7B10 end:0x007B7BBA align:1
@@ -3930,7 +3933,7 @@ lib/libcmt/strtol.obj:
 
 lib/libcmt/dosmap.obj:
 	.text       start:0x007B8E1E end:0x007B8EB0 align:1
-	.data       start:0x00C1C350 end:0x00C1C4B8
+	.data       start:0x00C1C350 end:0x00C1C4B8 align:8
 
 lib/libcmt/strncpy.obj:
 	.text       start:0x007B8EB0 end:0x007B8FB0 align:1
@@ -4079,7 +4082,7 @@ lib/libcmt/fgetwc.obj:
 lib/libcmt/mlock.obj:
 	.text       start:0x007BB432 end:0x007BB555 align:1
 	.data       start:0x00C1C8B0 end:0x00C1C970
-	.bss        start:0x00E72C00 end:0x00E72C60
+	.bss        start:0x00E72C00 end:0x00E72C60 align:8
 
 lib/libcmt/nlsdata2.obj:
 	.bss        start:0x00E72C60 end:0x00E72C80 align:8
@@ -4099,7 +4102,7 @@ lib/libcmt/ctype.obj:
 	.data       start:0x00C1C970 end:0x00C1CB7A align:1
 
 lib/libcmt/nlsdata1.obj:
-	.data       start:0x00C1CB7C end:0x00C1CB88 align:1
+	.data       start:0x00C1CB7C end:0x00C1CB88 align:4
 
 lib/libcmt/strftime.obj:
 	.text       start:0x007BB8C3 end:0x007BC4CB align:1
@@ -4245,25 +4248,25 @@ lib/libcmt/tzset.obj:
 	.text       start:0x007C224E end:0x007C2826 align:1
 	.rdata      start:0x00990A34 end:0x00990A37 align:1
 	.data       start:0x00C1EE88 end:0x00C1EEA4 align:1
-	.bss        start:0x00E72CA0 end:0x00E72D5C
+	.bss        start:0x00E72CA0 end:0x00E72D5C align:8
 
 lib/libcmt/gmtime.obj:
 	.text       start:0x007C2826 end:0x007C2930 align:1
-	.bss        start:0x00E72D60 end:0x00E72D84
+	.bss        start:0x00E72D60 end:0x00E72D84 align:8
 
 lib/libcmt/dtoxtime.obj:
 	.text       start:0x007C2930 end:0x007C2A00 align:1
 
 lib/libcmt/87tran.obj:
 	.text       start:0x007C2A00 end:0x007C2C07 align:1
-	.data       start:0x00C1EEB0 end:0x00C1EF0A align:1
+	.data       start:0x00C1EEB0 end:0x00C1EF0A align:16
 
 lib/libcmt/powhlp.obj:
 	.text       start:0x007C2C07 end:0x007C2DA0 align:1
 
 lib/libcmt/87cdisp.obj:
 	.text       start:0x007C2DA0 end:0x007C3010 align:1
-	.rdata      start:0x00990A40 end:0x00990A70
+	.rdata      start:0x00990A40 end:0x00990A70 align:16
 	.data       start:0x00C1EF0A end:0x00C1EF10 align:1
 
 lib/libcmt/adj_fdiv.obj:
@@ -4439,7 +4442,7 @@ lib/libcmt/ullrem.obj:
 
 lib/libcmt/w_str.obj:
 	.text       start:0x007C8E65 end:0x007C902A align:1
-	.rdata      start:0x00991488 end:0x009914A0
+	.rdata      start:0x00991488 end:0x009914A0 align:8
 	.bss        start:0x00E72F18 end:0x00E72F1C
 
 lib/libcmt/setenv.obj:
@@ -4517,12 +4520,12 @@ lib/libcmt/txtmode.obj:
 
 lib/libcmt/w_loc.obj:
 	.text       start:0x007CAF27 end:0x007CB03A align:1
-	.rdata      start:0x00991500 end:0x0099150C align:4
+	.rdata      start:0x00991500 end:0x0099150C align:8
 	.bss        start:0x00E72F38 end:0x00E72F3C align:4
 
 lib/libcmt/a_loc.obj:
 	.text       start:0x007CB03A end:0x007CB158 align:1
-	.rdata      start:0x00991510 end:0x0099151C align:4
+	.rdata      start:0x00991510 end:0x0099151C align:8
 	.bss        start:0x00E72F3C end:0x00E72F40 align:4
 
 lib/libcmt/setmode.obj:
@@ -4532,13 +4535,14 @@ lib/libcmt/constpow.obj:
 	.data       start:0x00C1FB00 end:0x00C1FDBC align:1
 
 Lionhead/LHLib/ver5.0/LHSystem.cpp:
-	.text       start:0x007CB220 end:0x007CB5C0
+	.text       start:0x007CB220 end:0x007CB5C0 align:16
 	.data       start:0x00C1FDBC end:0x00C1FFF2
 	.bss        start:0x00E72F40 end:0x00E73A04 align:4
 
 Lionhead/LHLib/ver5.0/LHWin.cpp:
 	.text       start:0x007CB5C0 end:0x007CCC30
 	.text$x     start:0x008977F0 end:0x00897840 align:16
+	.rdata      start:0x0099151C end:0x00991528
 	.xdata$x    start:0x009AE240 end:0x009AE290 align:4
 	.CRT$XCU    start:0x009B74B0 end:0x009B74B8 align:4
 	.data       start:0x00C1FFF4 end:0x00C2017C
@@ -4547,6 +4551,7 @@ Lionhead/LHLib/ver5.0/LHWin.cpp:
 Lionhead/LHLib/ver5.0/LHScreen.cpp:
 	.text       start:0x007CCC30 end:0x007CED00
 	.text$x     start:0x00897840 end:0x00897860 align:4
+	.rdata      start:0x00991528 end:0x00991530
 	.xdata$x    start:0x009AE290 end:0x009AE2B8 align:4
 	.data       start:0x00C2017C end:0x00C22E0C
 	.bss        start:0x00E7AAF8 end:0x00E7AFB0
@@ -4563,6 +4568,7 @@ Lionhead/LHLib/ver5.0/LHMemoryLeak.cpp:
 Lionhead/LHLib/ver5.0/LHHeap2.cpp:
 	.text       start:0x007D0DB0 end:0x007D2620
 	.text$x     start:0x00897860 end:0x008978F0 align:4
+	.rdata      start:0x00991530 end:0x009918E8
 	.xdata$x    start:0x009AE2B8 end:0x009AE358 align:4
 	.data       start:0x00C22EE8 end:0x00C22FC8
 	.bss        start:0x00E7EFC4 end:0x00E7EFD0
@@ -4603,7 +4609,7 @@ Lionhead/LHLib/ver5.0/LHScript.cpp:
 	.text       start:0x007D7070 end:0x007D9EC0
 	.text$x     start:0x00897980 end:0x00897A40 align:16
 	.xdata$x    start:0x009AE3D8 end:0x009AE488 align:4
-	.data       start:0x00C23010 end:0x00C23C40
+	.data       start:0x00C23010 end:0x00C23C40 align:8
 
 Lionhead/LHLib/ver5.0/LHDrawSprite.cpp:
 	.text       start:0x007D9EC0 end:0x007DE350
@@ -4625,6 +4631,7 @@ Lionhead/LHLib/ver5.0/LHSprite.cpp:
 
 Lionhead/LHLib/ver5.0/LHDrawScaledSprite.cpp:
 	.text       start:0x007E17A0 end:0x007E3990
+	.rdata      start:0x009918E8 end:0x009921BC
 
 Lionhead/LHLib/ver5.0/TbIME.cpp:
 	.text       start:0x007E3990 end:0x007E4380
@@ -4755,7 +4762,7 @@ Lionhead/LH3DLib/development/LH3DLine.cpp:
 Lionhead/LH3DLib/development/LH3DAnimation.cpp:
 	.text       start:0x008296D0 end:0x0082ABF0
 	.text$x     start:0x00897FA0 end:0x00897FD0 align:4
-	.rdata      start:0x009939D8 end:0x009939E0
+	.rdata      start:0x009939D8 end:0x009939E0 align:8
 	.xdata$x    start:0x009AEB10 end:0x009AEB48 align:4
 	.CRT$XCU    start:0x009B757C end:0x009B7580 align:4
 	.data       start:0x00C27E90 end:0x00C27EEC
@@ -4784,7 +4791,7 @@ Lionhead/LH3DLib/development/LH3DZSorter.cpp:
 
 Lionhead/LH3DLib/development/LH3DStorm.cpp:
 	.text       start:0x0082F200 end:0x008302B0
-	.text$x     start:0x00898010 end:0x00898050 align:4
+	.text$x     start:0x00898010 end:0x00898050 align:16
 	.rdata      start:0x00993A00 end:0x00993A1C
 	.xdata$x    start:0x009AEB98 end:0x009AEBE8 align:4
 	.bss        start:0x00ED8704 end:0x00ED8D54
@@ -4792,9 +4799,11 @@ Lionhead/LH3DLib/development/LH3DStorm.cpp:
 Lionhead/LH3DLib/development/LH3DSprite.cpp:
 	.text       start:0x008302B0 end:0x00830F80
 	.data       start:0x00C27F1C end:0x00C27F3C
+	.bss        start:0x00ED8D54 end:0x00ED8D5C
 
 Lionhead/LH3DLib/development/LH3DMath.cpp:
 	.text       start:0x00830F80 end:0x008310C0
+	.bss        start:0x00ED8D5C end:0x00ED8D60
 
 Lionhead/LH3DLib/development/LH3DMenu.cpp:
 	.text       start:0x008310C0 end:0x00832760
@@ -4824,23 +4833,23 @@ Lionhead/LH3DLib/development/Font.cpp:
 	.text$x     start:0x00898050 end:0x00898065 align:4
 	.xdata$x    start:0x009AEBE8 end:0x009AEC10 align:4
 	.data       start:0x00C27FB4 end:0x00C27FF9
-	.bss        start:0x00EE4F28 end:0x00EE5EB4
+	.bss        start:0x00EE4F28 end:0x00EE5EB4 align:8
 
 Lionhead/LH3DLib/development/LHVideoPlayer.cpp:
 	.text       start:0x00834A70 end:0x00835940
-	.data       start:0x00C28000 end:0x00C2808C
-	.bss        start:0x00EE5EB8 end:0x00EE5EE4
+	.data       start:0x00C28000 end:0x00C2808C align:8
+	.bss        start:0x00EE5EB8 end:0x00EE5EE4 align:8
 
 Lionhead/LH3DLib/development/Blob.cpp:
-	.text       start:0x00835940 end:0x008364C0
+	.text       start:0x00835940 end:0x00836490
 	.rdata      start:0x00993A74 end:0x00993A78
 	.CRT$XCU    start:0x009B759C end:0x009B75A4 align:4
 	.data       start:0x00C2808C end:0x00C2809C
 	.bss        start:0x00EE5EE4 end:0x00EE5F08
 
 Lionhead/LH3DLib/development/LH3DHair.cpp:
-	.text       start:0x008364C0 end:0x008381D0
-	.text$x     start:0x00898070 end:0x008980D0 align:4
+	.text       start:0x00836490 end:0x008381D0
+	.text$x     start:0x00898070 end:0x008980D0 align:16
 	.xdata$x    start:0x009AEC10 end:0x009AEC88 align:4
 
 Lionhead/LH3DLib/development/Leash.cpp:
@@ -4858,12 +4867,12 @@ Lionhead/LH3DLib/development/LH3DPrimitive.cpp:
 	.rdata      start:0x00993A98 end:0x00993AB0
 	.CRT$XCU    start:0x009B75A4 end:0x009B75B8 align:4
 	.data       start:0x00C280B4 end:0x00C28110
-	.bss        start:0x00EE5F10 end:0x00EF3B54
+	.bss        start:0x00EE5F10 end:0x00EF3B54 align:8
 
 Lionhead/LH3DLib/development/LH3DVRAMTex.cpp:
 	.text       start:0x0084D600 end:0x0084E290
 	.data       start:0x00C28110 end:0x00C28320
-	.bss        start:0x00EF3B58 end:0x00EF3BE8
+	.bss        start:0x00EF3B58 end:0x00EF3BE8 align:8
 
 Lionhead/LH3DLib/development/CAnim.cpp:
 	.text       start:0x0084E290 end:0x008527E0
@@ -4873,7 +4882,7 @@ Lionhead/LH3DLib/development/LH3DHand.cpp:
 	.text       start:0x008527E0 end:0x00853790
 	.rdata      start:0x00993AB0 end:0x00993AB4
 	.data       start:0x00C28320 end:0x00C28334
-	.bss        start:0x00EF3FF0 end:0x00EF4D80
+	.bss        start:0x00EF3FF0 end:0x00EF4D80 align:8
 
 Lionhead/LH3DLib/development/RPFollow.cpp:
 	.text       start:0x00853790 end:0x00854DD0
@@ -4908,7 +4917,7 @@ Lionhead/LH3DLib/development/LH3DSky.cpp:
 	.rdata      start:0x00993AD0 end:0x00993B00
 	.CRT$XCU    start:0x009B75D8 end:0x009B75E4 align:4
 	.data       start:0x00C283F8 end:0x00C284C8
-	.bss        start:0x00F90ED8 end:0x00F91144
+	.bss        start:0x00F90ED8 end:0x00F91144 align:8
 
 Lionhead/LH3DLib/development/SnowCover.cpp:
 	.text       start:0x0085C0E0 end:0x0085CD60
@@ -5018,12 +5027,8 @@ Lionhead/LH3DLib/development/LH3DVB.cpp:
 	.bss        start:0x00F991BC end:0x00F991E0
 
 GameSpy/Peer/peerMain.c:
-	.text       start:0x008746D0 end:0x00875FA0
-	.data       start:0x00C291B0 end:0x00C291D4
-
-GameSpy/gcdkey/gcdkeyc.c:
-	.text       start:0x00875FA0 end:0x008760C0
-	.data       start:0x00C291D4 end:0x00C29204
+	.text       start:0x008746D0 end:0x008760C0
+	.data       start:0x00C291B0 end:0x00C29204
 
 GameSpy/CEngine/gserver.c:
 	.text       start:0x008760C0 end:0x00876860
@@ -5117,6 +5122,9 @@ GameSpy/pinger/pingerMain.c:
 	.data       start:0x00C29CCC end:0x00C29CD0
 	.bss        start:0x00F9B190 end:0x00F9B1BC
 
+lib/dxguid/dxguid.obj:
+	.rdata      start:0x00993E70 end:0x009958B0 align:8
+
 Lionhead/LHLib/ver5.0/LHJpeg.cpp:
 	.text       start:0x00888260 end:0x008883D0
 	.rdata      start:0x009958B0 end:0x009958B4
@@ -5202,9 +5210,9 @@ jpeg/jfdctflt.c:
 lib/libcimt/_ios.obj:
 	.text       start:0x00890306 end:0x0089053C align:1
 	.rdata      start:0x00996084 end:0x00996098
-	.rdata$r    start:0x009AB680 end:0x009AB6C4
+	.rdata$r    start:0x009AB680 end:0x009AB6C4 align:8
 	.data       start:0x00C2AF7C end:0x00C2AF9A
-	.bss        start:0x00F9B1C0 end:0x00F9B1FC
+	.bss        start:0x00F9B1C0 end:0x00F9B1FC align:8
 
 lib/libcimt/fstream.obj:
 	.text       start:0x0089053C end:0x0089098B align:1
@@ -5212,7 +5220,7 @@ lib/libcimt/fstream.obj:
 	.rdata      start:0x00996098 end:0x009960B0
 	.rdata$r    start:0x009AB6C8 end:0x009AB7A0
 	.xdata$x    start:0x009AF0B0 end:0x009AF178
-	.data       start:0x00C2AFA0 end:0x00C2B000
+	.data       start:0x00C2AFA0 end:0x00C2B000 align:8
 
 lib/libcimt/istrget.obj:
 	.text       start:0x0089098B end:0x00890A97 align:1
@@ -5266,8 +5274,8 @@ lib/libcimt/ostream.obj:
 	.data       start:0x00C2B058 end:0x00C2B080
 
 lib/libircmt/cpu_disp_mt.obj:
-	.text       start:0x008923C0 end:0x00892520
-	.bss        start:0x00F9B200 end:0x00F9B220
+	.text       start:0x008923C0 end:0x00892520 align:16
+	.bss        start:0x00F9B200 end:0x00F9B220 align:32
 
 lib/amaths/AMaths.obj:
 	.text       start:0x00892580 end:0x00894E40 align:1
@@ -5276,8 +5284,12 @@ lib/amaths/AMaths.obj:
 
 Lionhead/LHFile/ver3.0/BitmapInfo.cpp:
 	.text       start:0x00895250 end:0x00895890
-	.text$x     start:0x008987B0 end:0x008987C5
+	.text$x     start:0x008987B0 end:0x008987DD align:16
 	.xdata$x    start:0x009AF410 end:0x009AF438 align:4
+
+lib/dinput/dilib1.obj:
+	.text       start:0x008958A0 end:0x00895910 align:16
+	.rdata      start:0x00996180 end:0x00996198 align:4
 
 lib/libcmt/wcsdup.obj:
 	.text       start:0x0089591C end:0x0089594A align:1

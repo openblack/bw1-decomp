@@ -1,5 +1,6 @@
 #include "MagicInfo.h"
 
+#include <stdint.h>
 #include <string.h>
 #include <windows.h>
 
@@ -14,6 +15,9 @@
 #include "SpellSeedInfo.h"
 
 GMagicInfo* GMagicInfo::Infos[MAGIC_TYPE_LAST];
+
+// BW1W120 00d37db8
+static uint32_t UnusedStatic[2] = {0};
 
 MAGIC_TYPE GMagicInfo::GetInfoFromText(const char* text)
 {
@@ -165,6 +169,11 @@ TRIBE_TYPE GMagicEffectInfo::GetTribalPowerTribe(GPlayer* player) const
 		}
 	}
 	return TRIBE_TYPE_NONE;
+}
+
+GMagicEffectInfo* GMagicInfo::GetEffectInfo() const
+{
+	return &GMagicEffectInfo::GetInfo()[GetMagicType()];
 }
 
 const GMagicCreatureSpellInfo* GMagicInfo::AsMagicCreatureSpellInfo() const
