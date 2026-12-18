@@ -37,6 +37,7 @@ const float TemperatureChangeRate = 0.1f;
 const float FireSizeScale = 1.25f;
 const float FireDamageScale = 0.1f;
 const float MinCombustionTemperature = 40.0f;
+const float MaxReactionTemperature = 100.0f;
 const float CharingDecrease = 0.02f;
 const float CharingIncrease = 0.04f;
 const float CharingLifeThreshold = 0.6f;
@@ -945,6 +946,16 @@ void FireEffect::Draw()
 bool32_t FireEffect::IsOnFire()
 {
 	return Temperature >= GetObjectCombustionTemperature();
+}
+
+bool32_t FireEffect::IsAboveReactionTemperature()
+{
+	return Temperature >= MaxReactionTemperature || GetObjectCombustionTemperature() <= Temperature;
+}
+
+bool32_t FireEffect::IsLessThanReactionTemperature()
+{
+	return Temperature < MaxReactionTemperature && GetObjectCombustionTemperature() > Temperature;
 }
 
 void FireEffect::SetOnFire(Object* object, float temperature)
