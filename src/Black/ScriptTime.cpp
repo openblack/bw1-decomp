@@ -404,7 +404,7 @@ void GScript::DrawCountDownTimer()
 			green = LH3D_COLOR_CHANNEL_MAX;
 			red = LH3D_COLOR_CHANNEL_MAX;
 		}
-		unsigned long colour = (((((LH3D_COLOR_OPAQUE << 8) + red) << 8) + green) << 8) + blue;
+		unsigned long colour = LH3D_PACK_COLOR(red, green, blue, LH3D_COLOR_OPAQUE);
 		DrawStopWatch(CountDownTimerDraw, remaining, colour, SCRIPT_COUNTDOWN_TIMER_SIZE);
 	}
 }

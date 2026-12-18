@@ -37,7 +37,7 @@ public:
 	// Override methods
 
 	// BW1W120 00606300 BW1M119 0110ef00
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 0055eb70 BW1M119 0110e0f0
 	virtual GPlayer* GetPlayer() { return NULL; }
 	// BW1W120 0055ebc0 BW1M119 0110e1f0
