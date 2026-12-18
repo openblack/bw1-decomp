@@ -15,7 +15,6 @@
 #define SPOOKY_VOICES_VOLUME_VARIATION         0.8f
 #define SPOOKY_VOICES_MAX_PAN                  180
 #define SPOOKY_VOICES_PITCH_NORMAL             100.0f
-#define SPOOKY_VOICES_USER_NAME_LENGTH         0x200
 #define SPOOKY_VOICES_USER_INFO_REGISTRY_KEY   "Software\\Microsoft\\MS Setup (ACME)\\User Info"
 #define SPOOKY_VOICES_USER_NAME_REGISTRY_VALUE "DefName"
 

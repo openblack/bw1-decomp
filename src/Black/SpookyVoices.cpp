@@ -329,8 +329,8 @@ unsigned long GSpookyVoices::GetName()
 		wchar_t* netName = LHNetBase::Instance.User->GetName();
 		if (!TrySoundex(netName, sample))
 		{
-			unsigned long size = SPOOKY_VOICES_USER_NAME_LENGTH;
-			char*         userName = NEW(340) char[SPOOKY_VOICES_USER_NAME_LENGTH];
+			unsigned long size = 0x200;
+			char*         userName = NEW(340) char[0x200];
 			if (RegistryRetrieveString(SPOOKY_VOICES_USER_INFO_REGISTRY_KEY, SPOOKY_VOICES_USER_NAME_REGISTRY_VALUE,
 			                           userName, &size) == LH_OK)
 			{
