@@ -32,10 +32,17 @@ public:
 	GESTURE_TYPE  PowerUpGestures[POWER_UP_TYPE_LAST]; /* 0x134 */
 	MESH_LIST     Mesh;
 	float         DrawScale;
-	uint8_t       field_0x148[0x18];
+	uint8_t       field_0x148[0x4];
+	float         HoldLoweringMultiplier;
+	float         HoldRadiusMultiplier;
+	float         HoldYRotate;
+	HOLD_TYPE     HoldType;
+	bool32_t      DrawAtGraspPos;
 	float         MapHeightOffset;       /* 0x160 */
 	float         LandscapeHeightOffset; /* 0x164 */
-	uint8_t       field_0x168[0xc];
+	bool32_t      DeletedOnceCast;
+	uint32_t      field_0x16c;
+	uint32_t      field_0x170;
 	PARTICLE_TYPE ParticleType; /* 0x174 */
 	bool32_t      DrawsMesh;    /* 0x178 */
 	bool32_t      Enabled;      /* 0x17c */
@@ -79,7 +86,7 @@ public:
 	// BW1W120 0072afe0 BW1M119 01536070
 	GMagicInfo* GetMagicInfoFromPULevel(POWER_UP_TYPE power_type) const;
 	// BW1W120 0072b060 BW1M119 inlined
-	bool SpellSeedIsOfMagicType(MAGIC_TYPE type) const;
+	bool32_t SpellSeedIsOfMagicType(MAGIC_TYPE type) const;
 	// BW1W120 0072b230 BW1M119 01535610
 	MAGIC_TYPE GetFirstMagicType() const;
 	// BW1W120 0072af10 BW1M119 01536360

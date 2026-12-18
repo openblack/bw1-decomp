@@ -21,48 +21,48 @@ class GPlayer;
 class GMagicEffectInfo : public GEffectInfo
 {
 public:
-	char                    name[0x30]; /* 0x34 */
-	float                   TimerWhenOneShot;
-	float                   TimerWhenPlayerCasting;
-	float                   TimerWhenCreatureCasting;
-	float                   TimerWhenComputerPlayerCasting;
-	float                   Life;
-	float                   CostToCreate;
-	float                   CostPerEvent;
-	float                   CostPerGameTurn;
-	float                   CostPerShieldCollision;
-	bool32_t                DivideCostsByTribalPower;
-	bool32_t                CreateReactionOnCast;
-	bool32_t                CreateReactionOnEvent;
-	REACTION                ReactionType;
-	CREATURE_DESIRES        PerceivedPlayerDesire;
-	CREATURE_DESIRES        SecondPerceivedPlayerDesire;
-	TOWN_DESIRE_INFO        TownDesireBeingHelped;
-	float                   AggressiveRangeMin;
-	float                   AggressiveRangeMax;
-	float                   CalculatedCostForOneTurn;
-	float                   CostForOneAppliedEffect;
-	float                   GameTurnsToCreateForOneVillager;
-	float                   TempNumVillagers;
-	float                   CostForTempVillagers;
-	float                   CostInRealTimeToCreate;
-	float                   ImpressiveValue;
-	float                   Impressiveness;
-	bool32_t                UsesTribalPower[TRIBE_TYPE_LAST];
-	uint32_t                field_0xf0;
-	uint32_t                field_0xf4;
-	HELP_TEXT               HelpEnum;
-	HELP_TEXT               HelpEndEnum;
-	uint32_t                NearlyLearntHelpText;
-	uint32_t                LearntHelpText;
+	char             name[0x30]; /* 0x34 */
+	float            TimerWhenOneShot;
+	float            TimerWhenPlayerCasting;
+	float            TimerWhenCreatureCasting;
+	float            TimerWhenComputerPlayerCasting;
+	float            Life;
+	float            CostToCreate;
+	float            CostPerEvent;
+	float            CostPerGameTurn;
+	float            CostPerShieldCollision;
+	bool32_t         DivideCostsByTribalPower;
+	bool32_t         CreateReactionOnCast;
+	bool32_t         CreateReactionOnEvent;
+	REACTION         ReactionType;
+	CREATURE_DESIRES PerceivedPlayerDesire;
+	CREATURE_DESIRES SecondPerceivedPlayerDesire;
+	TOWN_DESIRE_INFO TownDesireBeingHelped;
+	float            AggressiveRangeMin;
+	float            AggressiveRangeMax;
+	float            CalculatedCostForOneTurn;
+	float            CostForOneAppliedEffect;
+	float            GameTurnsToCreateForOneVillager;
+	float            TempNumVillagers;
+	float            CostForTempVillagers;
+	float            CostInRealTimeToCreate;
+	float            ImpressiveValue;
+	float            Impressiveness;
+	bool32_t         UsesTribalPower[TRIBE_TYPE_LAST];
+	bool32_t         AggressiveInCreatureFight;
+	bool32_t         DefensiveInCreatureFight;
+	HELP_TEXT        HelpEnum;
+	HELP_TEXT        HelpEndEnum;
+	HELP_TEXT        NearlyLearntHelpText;
+	HELP_TEXT        LearntHelpText;
+#ifdef VERSION_BW1WCI
+	uint32_t field_0x108;
+#endif
 	HELP_SYSTEM_MESSAGE_SET HelpMessage;
 	HELP_SYSTEM_CONDITION   HelpCondition;
 	HELP_TEXT               ToolTip;
 	float                   AggressiveAttackValue;
 	float                   ComputerCastDuration;
-#ifdef VERSION_BW1WCI
-	uint32_t field_0x11c;
-#endif
 
 	// Override methods
 
@@ -85,11 +85,7 @@ public:
 	static GMagicEffectInfo* GetInfo() { return Infos; }
 
 	// Out of line: LoadBinary at 0042d5e0, Load at 0042d570.
-#ifdef VERSION_BW1WCI
-	INFO_DATA_BLOCK(name, field_0x11c)
-#else
 	INFO_DATA_BLOCK(name, ComputerCastDuration)
-#endif
 	INFO_DERIVED_LOADERS(38, "Effect.h", GEffectInfo)
 };
 #ifdef VERSION_BW1WCI

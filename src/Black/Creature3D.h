@@ -7,9 +7,10 @@
 #include <Lionhead/LH3DLib/development/MeshIntersect.h> /* For struct TextureRef */
 #include <Lionhead/LH3DLib/development/LHPoint.h>       /* For struct LHPoint */
 #include <Lionhead/LH3DLib/development/Zoomer.h>        /* For struct Zoomer3d */
-#include <chlasm/HitRegions.h>                          /* For enum FIGHT_CONTROL_AI */
-#include <chlasm/SoundAction.h>                         /* For enum LHSoundAction */
-#include <re_common.h>                                  /* For bool32_t */
+#include <chlasm/Enum.h>
+#include <chlasm/HitRegions.h>  /* For enum FIGHT_CONTROL_AI */
+#include <chlasm/SoundAction.h> /* For enum LHSoundAction */
+#include <re_common.h>          /* For bool32_t */
 
 #include "Morphable.h" /* For struct Morphable */
 
@@ -201,8 +202,9 @@ enum LH3D_CREATURE_DRAW_MODE
 #define LH3D_CREATURE_ATTACK_VELOCITY_SCALE        20.0f
 #define LH3D_CREATURE_THROW_SPEED_SCALE            0.707
 
-#define LH3D_CREATURE_FIGHT_QUEUE_SPELL     0x4000
-#define LH3D_CREATURE_FIGHT_QUEUE_SIDE_STEP 0x8000
+#define LH3D_CREATURE_FIGHT_QUEUE_ACTION_MASK 0x3fff
+#define LH3D_CREATURE_FIGHT_QUEUE_SPELL       0x4000
+#define LH3D_CREATURE_FIGHT_QUEUE_SIDE_STEP   0x8000
 
 #define LH3D_CREATURE_MILLISECONDS_PER_SECOND 1000.0f
 #define LH3D_CREATURE_MAX_DRAW_WEIGHT         2.0
@@ -331,7 +333,7 @@ public:
 	uint32_t                FightQueueTimes[12];
 	bool                    field_0x4b24;
 	uint8_t                 field_0x4b25[0x3];
-	int                     field_0x4b28;
+	MAGIC_TYPE              FightSpell;
 	int                     field_0x4b2c;
 	int                     NumFightIntersections;
 	long                    FightIntersectionTypes[LH3D_CREATURE_MAX_FIGHT_INTERSECTIONS];
