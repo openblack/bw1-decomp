@@ -114,6 +114,24 @@ void SpellTargets::AddTarget(const LHPoint& point)
 float PSysManager::TimeStep = 0.0f;
 float PSysManager::OneOverTimeStep = 0.0f;
 
+long (*PSysManager::RandFunction)(long range);
+float (*PSysManager::FloatRandFunction)(float range);
+
+float PSysManager::PSysFloatRand(float range)
+{
+	return FloatRandFunction(range);
+}
+
+float PSysManager::PSysFloatRand(float min, float max)
+{
+	return FloatRandFunction(max - min) + min;
+}
+
+long PSysManager::PSysRand(long range)
+{
+	return RandFunction(range);
+}
+
 PSysManager::~PSysManager()
 {
 	Collections.DeleteAll();
