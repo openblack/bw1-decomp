@@ -10,7 +10,7 @@ AtomCollectionModifier::AtomCollectionModifier(PersistentOwner* owner) : Persist
 	ReferenceCount = 0;
 	RemoveOnCloseDown = false;
 	Group = -1;
-	Flags = 1;
+	Flags = PSYS_MODIFIER_FLAGS_ATOM_COLLECTION_MODIFIER;
 }
 
 void AtomCollectionModifier::AddReference(AtomCollection* collection) const
