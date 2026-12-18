@@ -16,11 +16,6 @@ class GMapShieldInfo : public GSingleMapFixedInfo
 public:
 	uint32_t field_0x104;
 
-	// Override methods
-
-	// BW1W120 0072bdf0 BW1M119 0153aa00
-	virtual ~GMapShieldInfo();
-
 	// Static data
 
 	// BW1W120 00da05d0

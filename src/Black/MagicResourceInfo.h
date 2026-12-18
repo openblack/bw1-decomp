@@ -16,7 +16,11 @@ class Spell;
 class GMagicResourceInfo : public GMagicObjectInfo
 {
 public:
-	uint8_t field_0x5c[0x14];
+	RESOURCE_TYPE ResourceType;
+	int32_t       Amount;
+	int32_t       RecastAmount;
+	int32_t       CostPerUnit;
+	bool32_t      SpeedUp;
 
 	// Override methods
 
@@ -30,7 +34,7 @@ public:
 	// TODO(#377): The original declared this class in MagicFoodInfo.h. GMagicObjectInfo has no loaders of
 	// its own, so this level loads straight after GMagicInfo.
 	// Out of line: LoadBinary at 0042d780, Load at 0042d720.
-	INFO_DATA_BLOCK(field_0x5c, field_0x5c)
+	INFO_DATA_BLOCK(ResourceType, SpeedUp)
 	INFO_DERIVED_LOADERS(13, "MagicFoodInfo.h", GMagicObjectInfo)
 };
 static_assert(sizeof(GMagicResourceInfo) == 0x70, "Data type is of wrong size");

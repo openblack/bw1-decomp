@@ -19,23 +19,32 @@ class GSpellSeedInfo : public GObjectInfo
 {
 public:
 	GESTURE_TYPE  Gesture;
-	GESTURE_TYPE  SecondGesture; /* 0x104 */
-	GESTURE_TYPE  ThirdGesture;  /* 0x108 */
-	uint8_t       field_0x10c[0x4];
-	bool32_t      ThrownSpell; /* 0x110 */
-	uint8_t       field_0x114[0x10];
+	GESTURE_TYPE  SecondGesture;   /* 0x104 */
+	GESTURE_TYPE  ThirdGesture;    /* 0x108 */
+	GESTURE_TYPE  CastGesture;     /* 0x10c */
+	bool32_t      ThrownSpell;     /* 0x110 */
+	bool32_t      SpellKeptInHand; /* 0x114 */
+	bool32_t      CastOnObject;    /* 0x118 */
+	uint32_t      field_0x11c;
+	bool32_t      DrawFromSpell; /* 0x120 */
 	MAGIC_TYPE    MagicTypes[POWER_UP_TYPE_LAST + 1];
 	GESTURE_TYPE  PowerUpGestures[POWER_UP_TYPE_LAST]; /* 0x134 */
-	uint8_t       field_0x140[0x4];
+	MESH_LIST     Mesh;                                /* 0x140 */
 	float         DrawScale;
-	uint8_t       field_0x148[0x18];
-	float         MapHeightOffset;       /* 0x160 */
-	float         LandscapeHeightOffset; /* 0x164 */
-	uint8_t       field_0x168[0xc];
+	uint32_t      field_0x148;
+	float         HoldLoweringMultiplier; /* 0x14c */
+	float         HoldRadius;             /* 0x150 */
+	float         HoldYRotate;            /* 0x154 */
+	HOLD_TYPE     HoldType;               /* 0x158 */
+	bool32_t      DrawAtGraspPos;         /* 0x15c */
+	float         MapHeightOffset;        /* 0x160 */
+	float         LandscapeHeightOffset;  /* 0x164 */
+	bool32_t      DeletedOnceCast;        /* 0x168 */
+	uint8_t       field_0x16c[0x8];
 	PARTICLE_TYPE ParticleType; /* 0x174 */
 	bool32_t      DrawsMesh;    /* 0x178 */
 	bool32_t      Enabled;      /* 0x17c */
-	uint32_t      field_0x180;
+	uint32_t      SeedId;
 	HELP_TEXT     PickUpToolTip; /* 0x184 */
 	uint8_t       field_0x188[0x8];
 
@@ -46,12 +55,14 @@ public:
 
 	// Override methods
 
-	// BW1W120 0072aee0 BW1M119 01535870
-	virtual ~GSpellSeedInfo();
-	// BW1W120 0072ae70 BW1M119 015367e0
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
 	// BW1W120 0072ae60 BW1M119 015367a0
-	virtual MESH_LIST GetMesh() const;
+	virtual MESH_LIST GetMesh() const { return Mesh; }
+	// BW1W120 0072ae70 BW1M119 015367e0
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
+	{
+		info_count = SPELL_SEED_TYPE_LAST;
+		return Infos;
+	}
 
 	// Static methods
 
@@ -61,6 +72,8 @@ public:
 	static SPELL_SEED_TYPE GetFirstSpellSeedForMagicType(MAGIC_TYPE magic_type);
 	// BW1W120 0072b1c0 BW1M119 01535980
 	static SPELL_SEED_TYPE GetInfoFromMagicType(MAGIC_TYPE magic_type);
+	// BW1W120 0072b0d0 BW1M119 null
+	static SPELL_SEED_TYPE GetEnabledInfoFromSeedId(uint32_t seed_id);
 	// BW1W120 0072b100 BW1M119 01535bf0
 	static GESTURE_TYPE GetFirstGestureForMagicType(MAGIC_TYPE magic_type, POWER_UP_TYPE* power_up);
 	// BW1W120 0072b200 BW1M119 01535660
@@ -72,10 +85,16 @@ public:
 	POWER_UP_TYPE GetPowerUpFromMagicType(MAGIC_TYPE magic_type) const;
 	// BW1W120 0072afc0 BW1M119 01536110
 	MAGIC_TYPE GetMagicTypeFromPULevel(POWER_UP_TYPE power_type) const;
+	// BW1W120 0072afa0 BW1M119 01536180
+	int GetNumMagicTypes() const;
 	// BW1W120 0072afe0 BW1M119 01536070
-	GMagicInfo* GetMagicInfoFromPULevel(POWER_UP_TYPE power_type) const;
+	GMagicInfo* GetMagicInfoFromPULevel(POWER_UP_TYPE power_up) const;
+	// BW1W120 0072b010 BW1M119 01535fa0
+	GESTURE_TYPE GetGestureForMagic(MAGIC_TYPE magic_type, POWER_UP_TYPE* power_up) const;
 	// BW1W120 0072b060 BW1M119 inlined
-	bool SpellSeedIsOfMagicType(MAGIC_TYPE type) const;
+	bool32_t SpellSeedIsOfMagicType(MAGIC_TYPE magic_type) const;
+	// BW1W120 0072b160 BW1M119 inlined
+	const char* GetText() const;
 	// BW1W120 0072b230 BW1M119 01535610
 	MAGIC_TYPE GetFirstMagicType() const;
 	// BW1W120 0072af10 BW1M119 01536360

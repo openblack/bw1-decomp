@@ -15,7 +15,10 @@ class Spell;
 class GMagicShieldInfo : public GMagicRadiusSpellInfo
 {
 public:
-	uint8_t field_0x64[0x10];
+	float PhysicalShieldImpactCost;        /* 0x64 */
+	float PhysicalShieldBaseHeight;        /* 0x68 */
+	float PhysicalShieldHeightPerScale;    /* 0x6c */
+	float PhysicalShieldBobHeightPerScale; /* 0x70 */
 
 	// Override methods
 
@@ -25,7 +28,7 @@ public:
 	// Non-virtual methods
 
 	// Out of line: LoadBinary at 0042d990, Load at 0042d8f0.
-	INFO_DATA_BLOCK(field_0x64, field_0x64)
+	INFO_DATA_BLOCK(PhysicalShieldImpactCost, PhysicalShieldBobHeightPerScale)
 	INFO_DERIVED_LOADERS(17, "MagicShieldInfo.h", GMagicRadiusSpellInfo)
 };
 static_assert(sizeof(GMagicShieldInfo) == 0x74, "Data type is of wrong size");

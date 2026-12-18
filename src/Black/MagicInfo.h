@@ -15,6 +15,7 @@ class Base;
 class GameThing;
 class GMagicCreatureSpellInfo;
 class GMagicEffectInfo;
+class GPlayer;
 class GSpellSeedInfo;
 class Object;
 class Spell;
@@ -25,15 +26,27 @@ struct SpellCastData;
 class GMagicInfo : public GBaseInfo
 {
 public:
-	MAGIC_TYPE      MagicType;
-	uint8_t         field_0x14[0x14];
-	SPELL_SEED_TYPE SpellSeedType;
-	GESTURE_TYPE    GestureType;
-	POWER_UP_TYPE   PowerUpType;
-	uint8_t         field_0x34[0x24];
+	MAGIC_TYPE            MagicType;
+	IMMERSION_EFFECT_TYPE ImmersionEffectType;
+	bool32_t              StopImmersion;
+	uint32_t              field_0x1c;
+	PARTICLE_TYPE         ParticleType;
+	IMPRESSIVE_TYPE       ImpressiveType;
+	SPELL_SEED_TYPE       SpellSeedType;
+	GESTURE_TYPE          GestureType;
+	POWER_UP_TYPE         PowerUpType;
+	uint32_t              field_0x34;
+	bool32_t              SpellSeedDrawnInHand;
+	bool32_t              CanReclaimShortfall;
+	uint32_t              field_0x40;
+	bool32_t              OneOffSpellIsPlayful;
+	bool32_t              OneOffSpellIsAggressive;
+	bool32_t              OneOffSpellIsCompassionate;
+	bool32_t              OneOffSpellIsToRestoreHealth;
+	PARTICLE_TYPE         InHandParticleType;
 
 	// Out of line: LoadBinary at 0042d6b0, Load at 0042d670.
-	INFO_DATA_BLOCK(MagicType, field_0x34)
+	INFO_DATA_BLOCK(MagicType, InHandParticleType)
 	INFO_ROOT_LOADERS(37, "MagicInfo.h")
 
 	// Override methods
@@ -77,13 +90,15 @@ public:
 	// BW1W120 005fb400 BW1M119 013b6250
 	GSpellSeedInfo* GetSpellSeedInfo() const;
 	// BW1W120 005fb490 BW1M119 013b5f80
-	void Cast(const MapCoords& coords, GameThing* creator, SpellCastData* data, Spell** spell,
-	          const PSysProcessInfo& info) const;
+	bool32_t Cast(const MapCoords& coords, GameThing* creator, SpellCastData* data, Spell** spell,
+	              const PSysProcessInfo& info) const;
 	// BW1W120 005fb520 BW1M119 013b5e00
-	void Cast(Object* object, GameThing* creator, SpellCastData* data, Spell** spell,
-	          const PSysProcessInfo& info) const;
+	bool32_t Cast(Object* object, GameThing* creator, SpellCastData* data, Spell** spell,
+	              const PSysProcessInfo& info) const;
 	// BW1W120 005fb680 BW1M119 013b5c30
 	GMagicEffectInfo* GetMagicEffectInfo() const;
+	// BW1W120 005fb7a0 BW1M119 013b5920
+	float GetTimerWhenPlayerCasting() const;
 	// BW1W120 005fb7b0 BW1M119 013b58b0
 	float GetTimerWhenCreatureCasting() const;
 	// BW1W120 005fb7e0 BW1M119 013b57f0
@@ -92,6 +107,10 @@ public:
 	float GetCreateCost() const;
 	// BW1W120 inlined BW1M119 013b4610
 	MAGIC_TYPE GetMagicType() const { return MagicType; }
+	// BW1W120 005fb5d0 BW1M119 013b5ca0
+	bool32_t IsCastRuleOKAtPos(const MapCoords& pos, GPlayer* player) const;
+	// BW1W120 005fb810 BW1M119 013b5720
+	bool IsMaintainedSpell() const;
 	// BW1W120 005fb830 BW1M119 013b56b0
 	float GetChantsRequiredToCreate() const;
 };

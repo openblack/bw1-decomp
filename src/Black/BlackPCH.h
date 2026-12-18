@@ -143,6 +143,8 @@ inline void BlackPCHCodeAfterObject(float* values)
 	values[0] += values[1];
 	values[0] += values[1];
 	values[0] += values[1];
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 #if defined(VERSION_BW1W110) || defined(VERSION_BW1WCI)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)

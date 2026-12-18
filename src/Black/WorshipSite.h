@@ -345,6 +345,8 @@ public:
 	float UseCreateChants(float amount);
 	// BW1W120 0077cc70 BW1M119 inlined
 	Pot* GetFoodPot();
+	// BW1W120 inlined BW1M119 015b5910
+	Dance* GetDance() { return dance.Get(); }
 	// BW1W120 0077cd90 BW1M119 015b5e60
 	void GetDancePos(MapCoords* pos);
 	// BW1W120 0077cdb0 BW1M119 015b5d10

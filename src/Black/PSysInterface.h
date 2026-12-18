@@ -33,7 +33,7 @@ public:
 	virtual ~PSysInterface() {}
 
 	// BW1W120 purecall BW1M119 purecall
-	virtual void Process(const PSysProcessInfo& info) = 0;
+	virtual uint32_t Process(const PSysProcessInfo& info) = 0;
 	// BW1W120 purecall BW1M119 purecall
 	virtual uint32_t Process(const PSysProcessInfo& info, unsigned long elapsed_milliseconds) = 0;
 	// BW1W120 purecall BW1M119 purecall
@@ -72,6 +72,7 @@ public:
 
 	enum PROCESS_RESULT
 	{
+		PROCESS_CONTINUE = 1,
 		PROCESS_FINISHED = 5,
 	};
 };
