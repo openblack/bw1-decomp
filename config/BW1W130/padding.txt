@@ -3070,6 +3070,8 @@
 0x0064B2F4 jmp_run 0x0064B279  # PhysicsObject
 0x0064B657 jmp_run 0x0064B2F4  # PhysicsObject
 0x0064B6D9 jmp_run 0x0064B657  # PhysicsObject
+0x0065ADA2 padding_bytes c408c3d90590f38a005e83c408c3  # PlayerComputer
+0x0065AE52 padding_bytes 85f675f15fb8010000e942ffffff  # PlayerComputer
 0x0066FE7B padding_bytes e9a2ffffff  # PlayerMessage
 0x0066FED8 padding_bytes cedc00e99bffffff  # PlayerMessage
 0x0066FF02 padding_bytes 0000e87f761d0083c4188bc65ec3  # PlayerMessage
