@@ -3382,21 +3382,21 @@ Black/VortexSave.cpp:
 Black/Wallhug.cpp:
 	.text       start:0x00774E90 end:0x007758B0
 	.CRT$XCU    start:0x00A47A94 end:0x00A47A9C align:4
-	.data       start:0x00CA5524 end:0x00CA5578
+	.data       start:0x00CA5524 end:0x00CA5548
 
 Black/WayPoint.cpp:
 	.text       start:0x007758B0 end:0x00775B40
 	.rdata      start:0x00A1AE98 end:0x00A1B39C
 	.rdata$r    start:0x00A3A200 end:0x00A3A254
 	.CRT$XCU    start:0x00A47A9C end:0x00A47AA0 align:4
-	.data       start:0x00CA5578 end:0x00CA55F8
+	.data       start:0x00CA5548 end:0x00CA559C
 
 Black/Weather.cpp:
 	.text       start:0x00775B40 end:0x00778A10
 	.rdata      start:0x00A1B39C end:0x00A1B430
 	.rdata$r    start:0x00A3A258 end:0x00A3A35C
 	.CRT$XCU    start:0x00A47AA0 end:0x00A47AB0 align:4
-	.data       start:0x00CA55F8 end:0x00CA57D8
+	.data       start:0x00CA559C end:0x00CA57D8
 	.bss        start:0x00E4C34C end:0x00E4CA80
 
 Black/WeatherRain.cpp:
