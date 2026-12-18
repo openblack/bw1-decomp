@@ -3,6 +3,8 @@
 
 #include <chlasm/Enum.h> /* For enum GESTURE_TYPE */
 
+#include <Lionhead/LH3DLib/development/LH3DMaterial.h> /* For LH3DMaterial::RenderMode */
+
 // Forward Declares
 
 struct LH3DMaterial;
@@ -39,6 +41,8 @@ public:
 	static void SetMaterialProperties(LH3DMaterial* material, const MaterialProperties& prop);
 	// BW1W120 0057e1d0 BW1M119 012c2b70
 	static void SetMaterialProperties(LH3DMesh* mesh, const MaterialProperties& prop);
+	// BW1W120 0057e220 BW1M119 012c2a90
+	static void ChangeARenderMode(LH3DMesh* mesh, LH3DMaterial::RenderMode from, LH3DMaterial::RenderMode to);
 	// BW1W120 0057d2b0 BW1M119 012c40a0
 	static void PostRotateByQuaternion(float angle, const LHPoint* axis, LHMatrix* matrix);
 	// BW1W120 005906e0 BW1M119 012ff530

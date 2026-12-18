@@ -17,10 +17,14 @@ struct MapCoords;
 class GMagicForestInfo : public GMagicInfo
 {
 public:
-	uint8_t field_0x58[0x14];
+	long     MaxTrees;
+	uint32_t field_0x5c;
+	float    GrowSpeed;
+	float    DecaySpeed;
+	float    TreeLife;
 
 	// Out of line: LoadBinary at 0042d860, Load at 0042d800.
-	INFO_DATA_BLOCK(field_0x58, field_0x58)
+	INFO_DATA_BLOCK(MaxTrees, TreeLife)
 	INFO_DERIVED_LOADERS(11, "MagicForestInfo.h", GMagicInfo)
 
 	// BW1W120 005fadf0 BW1M119 013b4a10

@@ -106,6 +106,8 @@ public:
 	bool32_t DeleteAndPutIntoSpellSeed(SpellSeed* seed);
 	// BW1W120 00682970 BW1M119 014073b0
 	static MagicFireBall* Create(const MapCoords& coords, const GMagicFireBallInfo* info, AtomCore* atom);
+	// BW1W120 00682950 BW1M119 01017bf0
+	static void DrawCollisions();
 };
 
 #endif /* BW1_DECOMP_MAGIC_FIRE_BALL_INCLUDED_H */

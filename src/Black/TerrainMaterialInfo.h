@@ -4,7 +4,7 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t */
 
-#include <chlasm/Enum.h>          /* For TERRAIN_MATERIAL_TYPE_LAST, enum SOUND_SURFACE_TYPE */
+#include <chlasm/Enum.h>          /* For TERRAIN_MATERIAL_TYPE_LAST, enum SOUND_SURFACE_TYPE, enum TREE_INFO */
 #include <chlasm/HelpTextEnums.h> /* For enum HELP_TEXT */
 
 #include "BaseInfo.h"    /* For struct GBaseInfo */
@@ -21,7 +21,8 @@ public:
 	uint8_t            field_0x14[0x38];
 	HELP_TEXT          QueryFirstEnumText;
 	HELP_TEXT          QueryLastEnumText;
-	uint8_t            field_0x54[0x1c];
+	uint8_t            field_0x54[0xc];
+	TREE_INFO          MagicTreeTypes[MAGIC_TREE_TYPE_LAST];
 
 	// Override methods
 
@@ -40,7 +41,7 @@ public:
 	static GTerrainMaterialInfo* GetInfo() { return Infos; }
 
 	// TODO(#377): The original declared this class in Terrain.h.
-	INFO_DATA_BLOCK(SoundSurfaceType, field_0x54)
+	INFO_DATA_BLOCK(SoundSurfaceType, MagicTreeTypes)
 	INFO_ROOT_LOADERS(15, "Terrain.h")
 };
 

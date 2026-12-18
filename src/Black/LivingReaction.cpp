@@ -298,7 +298,7 @@ uint8_t Living::LookAtSpellPriority(Reaction* reaction, Reaction* current_reacti
 uint8_t Living::LookAtNiceSpellPriority(Reaction* reaction, Reaction* current_reaction)
 {
 	Spell* spell = dynamic_cast<Spell*>(reaction->GetInitiatingObject());
-	if (spell != NULL && spell->creator == this)
+	if (spell != NULL && spell->creator.Get() == this)
 	{
 		return 0;
 	}

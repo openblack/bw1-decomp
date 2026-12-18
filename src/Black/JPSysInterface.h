@@ -67,7 +67,7 @@ public:
 	// BW1W120 0055edc0 BW1M119 01029970
 	virtual void AddDrawing(float interpolation, const LHPoint& pos) { manager->AddDrawing(interpolation, pos); }
 	// BW1W120 00673690 BW1M119 01068bd0
-	virtual void Process(const PSysProcessInfo& info);
+	virtual uint32_t Process(const PSysProcessInfo& info);
 	// BW1W120 006736b0 BW1M119 01064210
 	virtual uint32_t Process(const PSysProcessInfo& info, unsigned long param_2);
 
@@ -81,6 +81,8 @@ public:
 	                               const LHPoint& velocity, float strength, PSysInterface::NET_GAME_TYPE game_type);
 	// BW1W120 0068f200 BW1M119 01419010
 	static PSysFileData* GetOrCreatePSysFileData(PARTICLE_TYPE type);
+	// BW1W120 0068f240 BW1M119 01418ef0
+	static void LoadFileData(PARTICLE_TYPE type);
 };
 
 #endif /* BW1_DECOMP_JP_SYS_INTERFACE_INCLUDED_H */

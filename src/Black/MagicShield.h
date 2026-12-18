@@ -14,8 +14,10 @@ class Base;
 class EffectValues;
 class GameOSFile;
 class GameThing;
+class GMapShieldInfo;
 struct MapCoords;
 class Object;
+class SpellShield;
 
 class MagicShield : public MapShield
 {
@@ -33,13 +35,13 @@ public:
 	// BW1W120 0072c300 BW1M119 01539bd0
 	virtual void Draw();
 	// BW1W120 0072c2a0 BW1M119 01539c80
-	virtual void CallVirtualFunctionsForCreation(const MapCoords& param_1);
+	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
 	// BW1W120 0072c340 BW1M119 01539a80
 	virtual LH3DObject::ObjectType Get3DType();
 	// BW1W120 0072c320 BW1M119 01539b20
 	virtual bool32_t SetDying();
 	// BW1W120 0072c310 BW1M119 01539b80
-	virtual bool32_t IsEffectReceiver(EffectValues* param_1);
+	virtual bool32_t IsEffectReceiver(EffectValues* values);
 	// BW1W120 0072c330 BW1M119 01539ad0
 	virtual bool InteractsWithPhysicsObjects();
 	// BW1W120 0072c2e0 BW1M119 01539c40
@@ -47,8 +49,10 @@ public:
 	// BW1W120 0072c2f0 BW1M119 01539c00
 	virtual void DrawShield();
 	// BW1W120 0072b850 BW1M119 0153b8e0
-	virtual bool IsPointDefinietlyWithinShieldVolume(const MapCoords& param_1);
+	virtual bool IsPointDefinietlyWithinShieldVolume(const MapCoords& pos);
 
+	// BW1W120 0072c250 BW1M119 01539d50
+	MagicShield(const MapCoords& coords, GMapShieldInfo* info, SpellShield* spell, float radius);
 	// BW1W120 0072c1f0 BW1M119 01539e10
 	MagicShield();
 };

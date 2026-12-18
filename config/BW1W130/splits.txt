@@ -2965,21 +2965,23 @@ Black/SpecialVillager.cpp:
 	.rdata      start:0x009EB84C end:0x009EB88C
 	.rdata$r    start:0x00A394C8 end:0x00A39514
 	.CRT$XCU    start:0x00A47794 end:0x00A477A8 align:4
-	.data       start:0x00CA3274 end:0x00CA3310
-	.bss        start:0x00E1BAFC end:0x00E1E524
+	.data       start:0x00CA3274 end:0x00CA32A0
+	.bss        start:0x00E1BAFC end:0x00E1D520
 
 Black/Spell.cpp:
 	.text       start:0x00724430 end:0x00726C30
 	.rdata      start:0x009EB88C end:0x009EBDFC
 	.rdata$r    start:0x00A39518 end:0x00A39554
 	.CRT$XCU    start:0x00A477A8 end:0x00A477B8 align:4
-	.bss        start:0x00E1E524 end:0x00E1E534
+	.data       start:0x00CA32A0 end:0x00CA32C0
+	.bss        start:0x00E1D520 end:0x00E1E534
 
 Black/SpellCreature.cpp:
 	.text       start:0x00726C30 end:0x007270D0
 	.rdata      start:0x009EBDFC end:0x009EC360
 	.rdata$r    start:0x00A39558 end:0x00A395AC
 	.CRT$XCU    start:0x00A477B8 end:0x00A477C4 align:4
+	.data       start:0x00CA32C0 end:0x00CA32EC
 	.bss        start:0x00E1E534 end:0x00E1E540
 
 Black/SpellDispenser.cpp:
@@ -2987,7 +2989,7 @@ Black/SpellDispenser.cpp:
 	.rdata      start:0x009EC360 end:0x009ECC9C
 	.rdata$r    start:0x00A395B0 end:0x00A39614
 	.CRT$XCU    start:0x00A477C4 end:0x00A477CC align:4
-	.data       start:0x00CA3310 end:0x00CA333C
+	.data       start:0x00CA32F0 end:0x00CA333C
 	.bss        start:0x00E1E540 end:0x00E1E548
 
 Black/SpellFlock.cpp:
@@ -3008,7 +3010,7 @@ Black/SpellForest.cpp:
 	.text       start:0x00729F60 end:0x0072A8E0
 	.rdata      start:0x009ECCE4 end:0x009ECCF8
 	.CRT$XCU    start:0x00A477E4 end:0x00A477EC align:4
-	.data       start:0x00CA338C end:0x00CA341C
+	.data       start:0x00CA338C end:0x00CA33B4
 	.bss        start:0x00E1E570 end:0x00E1E578
 
 Black/SpellIcon.cpp:
@@ -3016,36 +3018,38 @@ Black/SpellIcon.cpp:
 	.rdata      start:0x009ECCF8 end:0x009ED2A4
 	.rdata$r    start:0x00A39618 end:0x00A396C4
 	.CRT$XCU    start:0x00A477EC end:0x00A47800 align:4
-	.data       start:0x00CA341C end:0x00CA346C
-	.bss        start:0x00E1E578 end:0x00E1E800
+	.data       start:0x00CA33B8 end:0x00CA3444
+	.bss        start:0x00E1E578 end:0x00E1E7F8
 
 Black/SpellSeed.cpp:
 	.text       start:0x0072C930 end:0x0072F7D0
 	.rdata      start:0x009ED2A4 end:0x009EDB20
 	.rdata$r    start:0x00A396C8 end:0x00A3971C
 	.CRT$XCU    start:0x00A47800 end:0x00A47810 align:4
-	.data       start:0x00CA346C end:0x00CA3528
-	.bss        start:0x00E1E800 end:0x00E1E820
+	.data       start:0x00CA3448 end:0x00CA3494
+	.bss        start:0x00E1E7F8 end:0x00E1E810
 
 Black/SpellSeedInfo.cpp:
 	.text       start:0x0072F7D0 end:0x0072FD10
 	.rdata      start:0x009EDB20 end:0x009EDB98
 	.rdata$r    start:0x00A39720 end:0x00A397C4
 	.CRT$XCU    start:0x00A47810 end:0x00A47824 align:4
-	.bss        start:0x00E1E820 end:0x00E21764
+	.data       start:0x00CA3498 end:0x00CA34D8
+	.bss        start:0x00E1E810 end:0x00E21764
 
 Black/SpellShield.cpp:
 	.text       start:0x0072FD10 end:0x00732800
 	.rdata      start:0x009EDB98 end:0x009F0028
 	.rdata$r    start:0x00A397C8 end:0x00A39A04
 	.CRT$XCU    start:0x00A47824 end:0x00A4784C align:4
-	.data       start:0x00CA3528 end:0x00CA364C
+	.data       start:0x00CA34D8 end:0x00CA35F0
 	.bss        start:0x00E21764 end:0x00E219B8
 
 Black/SpellWater.cpp:
 	.text       start:0x00732800 end:0x00732ED0
 	.rdata      start:0x009F0028 end:0x00A18E24
 	.CRT$XCU    start:0x00A4784C end:0x00A47868 align:4
+	.data       start:0x00CA35F0 end:0x00CA360C
 	.bss        start:0x00E219B8 end:0x00E219E0
 
 Black/SpookyVoices.cpp:
@@ -3053,7 +3057,7 @@ Black/SpookyVoices.cpp:
 	.rdata      start:0x00A18E24 end:0x00A19004
 	.rdata$r    start:0x00A39A08 end:0x00A39AA4
 	.CRT$XCU    start:0x00A47868 end:0x00A47878 align:4
-	.data       start:0x00CA364C end:0x00CA36DC
+	.data       start:0x00CA3610 end:0x00CA36DC
 	.bss        start:0x00E219E0 end:0x00E21B10
 
 Black/SpreadEffect.cpp:
