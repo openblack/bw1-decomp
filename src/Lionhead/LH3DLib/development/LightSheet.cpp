@@ -169,6 +169,15 @@ void LH3DOrientSprite::Draw()
 	}
 }
 
+void GlowManager::DrawGlowAtPoint(LHPoint& point, LH3DColor& colour, float size)
+{
+	((LH3DSprite*)Sprite)->SetSize(size * GLOW_CORE_SIZE_FACTOR);
+	Sprite->Flags &= ~LH3D_ORIENT_SPRITE_FLAG_USE_MATRIX;
+	Sprite->colour = colour;
+	Sprite->pos = point;
+	Sprite->Draw();
+}
+
 void LightSheet::Update(float time)
 {
 	WavePhase += time;
