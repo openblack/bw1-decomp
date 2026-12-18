@@ -56,7 +56,7 @@ public:
 	HELP_TEXT        NearlyLearntHelpText;
 	HELP_TEXT        LearntHelpText;
 #ifdef VERSION_BW1WCI
-	uint32_t field_0x108;
+	HELP_TEXT TykeLearntHelpText;
 #endif
 	HELP_SYSTEM_MESSAGE_SET HelpMessage;
 	HELP_SYSTEM_CONDITION   HelpCondition;
