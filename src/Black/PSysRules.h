@@ -4131,6 +4131,13 @@ public:
 	// BW1W120 006933e0 BW1M119 010821b0
 	virtual bool ModifyAtomCollection(AtomCollection* collection) const;
 
+	// BW1W120 00692ad0 BW1M119 inlined
+	void ModifySubCollection(AtomCollection* collection, AtomData* data) const;
+	// BW1W120 00692b00 BW1M119 0141a610
+	void CreateArc(AtomCollection* collection) const;
+	// BW1W120 00692b80 BW1M119 0141a290
+	void UpdateArc(AtomCollection* collection, AtomData* data) const;
+
 	long             AverageTicksPerUpdate;
 	float            RandomFrac;
 	float            ScaleTangents;
