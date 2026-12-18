@@ -627,6 +627,8 @@
 0x005C405A call_indirect 0x008A903C  # HelpDudeLipSync
 0x005C419B call_rel32 0x004017F9  # HelpDudeLipSync
 0x005C426B call_rel32 0x004017F9  # HelpDudeLipSync
+0x005C442A call_indirect 0x008A97C0  # HelpEditor: __imp__SetWindowTextA@8
+0x005C44BB call_rel32 0x004017F9  # HelpEditor
 0x005C533B call_rel32 0x004017F9  # HelpSystem
 0x005C557B call_rel32 0x004017F9  # HelpSystem
 0x005C577A call_indirect 0x008A95B0  # HelpSystem: __imp__GetNextMail_LHMail__QAEPAULHMailEmail__XZ@4
