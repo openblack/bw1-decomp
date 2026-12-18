@@ -465,7 +465,7 @@ public:
 	// Override methods
 
 	// BW1W120 004803d0 BW1M119 01201a70
-	virtual void SetAnimTime(int time, int anim);
+	virtual void SetAnimTime(long anim, long time);
 	// BW1W120 004eac90 BW1M119 01278470
 	virtual uint32_t LoadBase(char* path);
 	// BW1W120 00480530 BW1M119 012018c0

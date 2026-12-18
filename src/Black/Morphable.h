@@ -24,9 +24,42 @@ struct LH3DMesh;
 struct LH3DObjectHair;
 class LHFile;
 struct LHMatrix;
-struct Morphable_field_0x4314_t;
+struct LH3DMaterial;
 
-#define MORPHABLE_ANIM_SET_COUNT 6
+#define MORPHABLE_ANIM_SET_COUNT       6
+#define MORPHABLE_CYCLE_COUNT          4
+#define MORPHABLE_HAIR_GROUP_COUNT     8
+#define MORPHABLE_SOUND_EFFECT_COUNT   16
+#define MORPHABLE_FILE_VERSION         6
+#define MORPHABLE_HAIR_ALPHA_REFERENCE 50
+
+#define MORPHABLE_MESH_PATH         "data\\creaturemesh\\"
+#define MORPHABLE_MESH_EXTENSION    ".L3D"
+#define MORPHABLE_HAIR_TEXTURE_PATH "data\\c_ape_hair.raw"
+#define MORPHABLE_ANIM_DIRECTORY    "\\creatureanim\\"
+#define MORPHABLE_ANIM_EXTENSION    ".ANM"
+
+enum MORPHABLE_MESH
+{
+	MORPHABLE_MESH_MORPHED = 0,
+	MORPHABLE_MESH_BASE = 1,
+	MORPHABLE_MESH_EVIL = 2,
+	MORPHABLE_MESH_GOOD = 3,
+	MORPHABLE_MESH_THIN = 4,
+	MORPHABLE_MESH_FAT = 5,
+	MORPHABLE_MESH_WEAK = 6,
+	MORPHABLE_MESH_STRONG = 7,
+	MORPHABLE_MESH_COUNT = 8,
+};
+
+#define MORPHABLE_MORPH_THRESHOLD     0.03f
+#define MORPHABLE_TEXTURE_BLEND_SCALE 256.0f
+
+enum MORPHABLE_TYPE
+{
+	MORPHABLE_TYPE_CREATURE = 0,
+	MORPHABLE_TYPE_HAND = 1,
+};
 
 struct MorphableSoundEffect
 {
@@ -36,62 +69,59 @@ struct MorphableSoundEffect
 	bool  Flag;
 };
 
+// BW1W120 00d3f008
+extern LH3DMaterial* HairMaterial;
+
 class Morphable : public DrawingObject
 {
 public:
-	uintptr_t                 field_0x4;
-	uint8_t                   field_0x8;
-	uint8_t                   field_0x9;
-	uint8_t                   field_0xa;
-	uint8_t                   field_0xb;
-	LHReleasedFile            file;
-	LHPoint                   position;
-	float                     Heading;
-	uint8_t                   field_0x88;
-	uint8_t                   field_0x89;
-	uint8_t                   field_0x8a;
-	uint8_t                   field_0x8b;
-	float                     MeshSize;
-	float                     Size1;
-	float                     Size2;
-	int                       CurrentMesh;
-	float                     EvilGood;
-	float                     field_0xa0;
-	float                     ThinFat;
-	float                     field_0xa8;
-	float                     WeakStrong;
-	uint8_t                   field_0xb0;
-	uint8_t                   field_0xb1;
-	uint8_t                   field_0xb2;
-	uint8_t                   field_0xb3;
-	LH3DMesh*                 meshes[0x8];
-	Name                      names[0x8];
-	LH3DAnimSet               AnimSets[MORPHABLE_ANIM_SET_COUNT];
-	Morphable_field_0x4314_t* field_0x4314[LH3D_ANIM_SET_ANIM_COUNT];
-	MorphableSoundEffect      SoundEffects[16];
-	int                       NumSoundEffects;
-	int                       NumBoneMatrices;
-	bool32_t                  Inactive;
-	CAnim*                    CycleAnim[4];
-	long                      CycleTime[4];
-	float                     CycleWeight[4];
-	LHMatrix*                 TransformedMatrices;
-	LHMatrix*                 BaseMatrices;
-	LHMatrix*                 InverseBaseMatrices;
-	CFrame*                   frame;
-	int32_t                   HairGroupCount;
-	HairGroup*                HairGroups[0x8];
-	uint32_t                  field_0x4824;
-	LH3DObjectHair*           L3dHairGroup;
-	LH3DComplexObject*        DynamicShadow;
-	uint32_t                  field_0x4830;
+	void*                Owner;
+	uint8_t              field_0x8;
+	uint8_t              field_0x9;
+	uint8_t              field_0xa;
+	uint8_t              field_0xb;
+	LHReleasedFile       file;
+	LHPoint              position;
+	float                Heading;
+	MORPHABLE_TYPE       Type;
+	float                MeshSize;
+	float                Size1;
+	float                Size2;
+	int                  CurrentMesh;
+	float                EvilGood;
+	float                MorphedEvilGood;
+	float                ThinFat;
+	float                MorphedThinFat;
+	float                WeakStrong;
+	float                MorphedWeakStrong;
+	LH3DMesh*            meshes[MORPHABLE_MESH_COUNT];
+	Name                 names[MORPHABLE_MESH_COUNT];
+	LH3DAnimSet          AnimSets[MORPHABLE_ANIM_SET_COUNT];
+	LH3DAnimSound*       Sounds[LH3D_ANIM_SET_ANIM_COUNT];
+	MorphableSoundEffect SoundEffects[MORPHABLE_SOUND_EFFECT_COUNT];
+	int                  NumSoundEffects;
+	int                  NumBoneMatrices;
+	bool32_t             Inactive;
+	CAnim*               CycleAnim[MORPHABLE_CYCLE_COUNT];
+	long                 CycleTime[MORPHABLE_CYCLE_COUNT];
+	float                CycleWeight[MORPHABLE_CYCLE_COUNT];
+	LHMatrix*            TransformedMatrices;
+	LHMatrix*            BaseMatrices;
+	LHMatrix*            InverseBaseMatrices;
+	CFrame*              frame;
+	int32_t              HairGroupCount;
+	HairGroup*           HairGroups[MORPHABLE_HAIR_GROUP_COUNT];
+	bool32_t             HairVisible;
+	LH3DObjectHair*      L3dHairGroup;
+	LH3DComplexObject*   DynamicShadow;
+	uint32_t             field_0x4830;
 
 	// Override methods
 
 	// BW1W120 00617eb0 BW1M119 01111500
-	virtual void SetAnimTime(int param_1, int param_2);
+	virtual void SetAnimTime(long anim, long time);
 	// BW1W120 00618360 BW1M119 01110b70
-	virtual uint32_t LoadBase(char* param_1);
+	virtual uint32_t LoadBase(char* filename);
 	virtual void     SetSize(float size) = 0;
 	// BW1W120 00619100 BW1M119 0110fba0
 	virtual void MorphAnims();
@@ -114,16 +144,30 @@ public:
 	void MorphInit(LHPoint& point, long param_3, void* param_4);
 	// BW1W120 00617470 BW1M119 01112360
 	uint32_t AddHairGroup();
+#ifndef VERSION_BW1W100
+	// BW1W120 006174f0 BW1M119 null
+	void RemoveHairGroup(int group);
+	// BW1W120 006175c0 BW1M119 null
+	void ToggleHair();
+#endif
 	// BW1W120 00617620 BW1M119 01112090
-	void SelectMesh(int param_1);
+	void SelectMesh(long mesh);
 	// BW1W120 006177e0 BW1M119 01112010
 	void SetActive();
+#ifndef VERSION_BW1W100
+	// BW1W120 00617810 BW1M119 null
+	void SetInactive();
 	// BW1W120 00617860 BW1M119 null
 	void SetCycleAnim(long anim_index);
+	// BW1W120 006178a0 BW1M119 null
+	CAnim* GetCycleAnim(long anim_index);
+#endif
+	// BW1W120 006178c0 BW1M119 01111e80
+	void AddSoundEvent(float fraction, long sound, int param, bool flag);
 	// BW1W120 00617ae0 BW1M119 011116d0
 	uint32_t ReadBinary(LHFile* file, AnimInfo* info_1, AnimInfo* info_2);
 	// BW1W120 00617ee0 BW1M119 01111220
-	void ReadExtraDataBinary(LHFile* param_1, AnimInfo* param_2, AnimInfo* param_3, long param_4);
+	void ReadExtraDataBinary(LHFile* file, AnimInfo* info_1, AnimInfo* info_2, long version);
 	// BW1W120 00617dc0 BW1M119 011115b0
 	void LoadAllAndClose();
 	// BW1W120 00618150 BW1M119 01110fb0
@@ -131,7 +175,9 @@ public:
 	// BW1W120 006186b0 BW1M119 011109f0
 	uint32_t LoadExtraTexture();
 	// BW1W120 00618720 BW1M119 01110510
-	uint32_t LoadMesh(char* param_2, int param_3);
+	uint32_t LoadMesh(char* filename, long mesh);
+	// BW1W120 00618ac0 BW1M119 null
+	uint32_t LoadAnim(char* filename, long set, long anim, AnimInfo* info, long category, long index, bool32_t check);
 	// BW1W120 00618b40 BW1M119 null
 	void ResetAnimSets();
 	// BW1W120 006182f0 BW1M119 01110f20
@@ -142,12 +188,20 @@ public:
 	long AdvanceCyclic(long anim, long time, long delta);
 	// BW1W120 00617a80 BW1M119 01111b50
 	long AdvanceSimple(long anim, long time, long delta);
+#ifndef VERSION_BW1W100
+	// BW1W120 00617ac0 BW1M119 null
+	long AdvanceNone(long anim, long time, long delta);
+	// BW1W120 00617ad0 BW1M119 null
+	long AdvanceReset(long anim, long time, long delta);
+#endif
 	// BW1W120 00618c40 BW1M119 0107bcd0
 	void UpdateMorphing();
+	// BW1W120 00618d10 BW1M119 01110080
+	void MorphVertices();
 	// BW1W120 00619650 BW1M119 01086c40
-	CAnim* GetAnim(long anim_index, long param_3);
+	CAnim* GetAnim(long anim, long option);
 	// BW1W120 00619690 BW1M119 01086830
-	CAnim* GetSetAnim(long param_1, long param_2, long param_3);
+	CAnim* GetSetAnim(long anim, long set, long option);
 	// BW1W120 inlined BW1M119 01095450
 	LHPoint& GetPos() { return position; }
 	// BW1W120 inlined BW1M119 010898e0

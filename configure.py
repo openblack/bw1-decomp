@@ -1357,7 +1357,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/Mist.cpp"),
             GameCodeObject(Matching, "Black/Mobile.cpp"),
             GameCodeObject(Matching, "Black/MobileObject.cpp", pch=PCH_PENDING),
-            GameCodeObject(NonMatching, "Black/MobileStatic.cpp"),
+            GameCodeObject(Matching, "Black/MobileStatic.cpp"),
             GameCodeObject(NonMatching, "Black/MobileWallHug.cpp"),
             GameCodeObject(NonMatching, "Black/MorphableObject.cpp"),
             GameCodeObject(Matching, "Black/Mouse.cpp"),

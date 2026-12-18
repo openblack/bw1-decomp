@@ -13,9 +13,9 @@
 #include "Audio.h"
 #include "HelpDude.h"
 #include <Lionhead/LHLib/ver5.0/LHWin.h> /* For NEW */
-#include <chlasm/CreatureEnum.h>
 #include <chlasm/LHAction.h>
-#include <chlasm/LHSample.h>
+#include <chlasm/ScriptEnumstwo.h>
+#include <chlasm/SoundAction.h>
 
 #define AUDIO_TAG_GROW_COUNT    8
 #define AUDIO_TAG_DEFAULT_VALUE 100
