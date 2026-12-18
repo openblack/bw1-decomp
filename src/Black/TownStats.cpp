@@ -5,6 +5,10 @@
 #include "Villager.h"     /* For class Villager */
 #include "VillagerInfo.h" /* For class GVillagerInfo */
 
+#include "BuildingSite.h"         /* For class BuildingSite */
+#include "MultiMapFixed.h"        /* For class MultiMapFixed */
+#include "PlannedMultiMapFixed.h" /* For class PlannedMultiMapFixed */
+
 void TownStats::SetToZero()
 {
 	int i;
@@ -195,4 +199,58 @@ void TownStats::ProcessBirthday()
 		FoodUsed = 0.0f;
 		WoodUsed = 0.0f;
 	}
+}
+
+void TownStats::Add(PlannedMultiMapFixed* planned)
+{
+	NumPlannedBuildings++;
+	if (planned->IsCivic())
+	{
+		NumPlannedCivicBuildings++;
+	}
+	if (planned->IsWonder())
+	{
+		NumPlannedWonders++;
+	}
+}
+
+void TownStats::Add(BuildingSite* site)
+{
+	NumBuildingSites++;
+	if (site->GetRootBuilding()->IsCivic())
+	{
+		NumCivicBuildingSites++;
+	}
+	if (site->GetRootBuilding()->IsWonder())
+	{
+		NumWonderSites++;
+	}
+	TotalBuildingSiteCost += site->GetWoodForStats();
+}
+
+void TownStats::Remove(PlannedMultiMapFixed* planned)
+{
+	NumPlannedBuildings--;
+	if (planned->IsCivic())
+	{
+		NumPlannedCivicBuildings--;
+	}
+	if (planned->IsWonder())
+	{
+		NumPlannedWonders--;
+	}
+}
+
+void TownStats::Remove(BuildingSite* site)
+{
+	NumBuildingSites--;
+	if (site->GetRootBuilding()->IsCivic())
+	{
+		NumCivicBuildingSites--;
+	}
+	if (site->GetRootBuilding()->IsWonder())
+	{
+		NumWonderSites--;
+	}
+	TotalBuildingSiteCost -= site->GetWoodForStats();
 }
