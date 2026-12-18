@@ -1114,10 +1114,14 @@ def generate_build_ninja(
         # The librarian the originals were made with. lib.exe adds to an archive that is there:
         # start from none.
         lib_exe = (compiler_path / "lib.exe") if compiler_path is not None else Path("lib.exe")
+        archive_rm = (
+            "(if exist $out del $out)"
+            if is_windows()
+            else '$python -c "import os,sys;os.path.exists(sys.argv[1]) and os.remove(sys.argv[1])" $out'
+        )
         n.rule(
             name="archive",
-            command='$python -c "import os,sys;os.path.exists(sys.argv[1]) and os.remove(sys.argv[1])" $out && '
-            f"{wrapper_cmd}{lib_exe} /nologo /ignore:4078 /out:$out @$out.rsp",
+            command=f"{CHAIN}{archive_rm} && {wrapper_cmd}{lib_exe} /nologo /ignore:4078 /out:$out @$out.rsp",
             description="LIB $out",
             rspfile="$out.rsp",
             rspfile_content="$in_newline",
