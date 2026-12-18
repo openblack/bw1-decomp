@@ -417,6 +417,12 @@ struct DecisionTreeCollection
 		DecisionTreeAgenda* agenda = agendas[DECISION_TREE_TYPE_ACTIVITY_OBJECT].contents[desire];
 		return agenda->BestTree.CalculateUtility(belief);
 	}
+	// BW1W120 inlined BW1M119 01271e00
+	float GetActionObjectUtility(CreatureBelief* belief, CREATURE_DESIRES desire)
+	{
+		DecisionTreeAgenda* agenda = agendas[DECISION_TREE_TYPE_ACTION_OBJECT].contents[desire];
+		return agenda->BestTree.CalculateUtility(belief);
+	}
 };
 
 class Attribute : public Base

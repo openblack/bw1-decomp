@@ -37,7 +37,9 @@ class CreatureInfo;
 class GameThingWithPos;
 class GPlayer;
 
-#define CREATURE_MENTAL_YOUNG_MIND_FILE "temp1"
+#define CREATURE_MENTAL_YOUNG_MIND_FILE             "temp1"
+#define CREATURE_MENTAL_CONFINEMENT_RADIUS_SCALE    1.5f
+#define CREATURE_MENTAL_INSPECTED_OBJECT_USEFULNESS 0.01f
 
 enum CREATURE_DECISION_TYPE
 {
@@ -187,6 +189,10 @@ public:
 	                  GameThingWithPos* object_to_act_on, GameThingWithPos* object_to_use);
 	// BW1W120 004e9900 BW1M119 01271ea0
 	float GetActivityObjectUsefulness(CreatureBelief* object, CREATURE_DESIRES desire);
+#ifndef VERSION_BW1W100
+	// BW1W120 004e9ba0 BW1M119 null
+	float GetUsefulnessOfUsingObject(CreatureBelief* object, CREATURE_ACTION action, CreatureBelief* object_to_act_on);
+#endif
 	// BW1W120 004e9bb0 BW1M119 01271b80
 	float GetUsefulnessOfUsingObject(CreatureBelief* object, CREATURE_ACTION action);
 	// BW1W120 004f1ef0 BW1M119 0127aaf0
