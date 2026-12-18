@@ -20,18 +20,18 @@ void __stdcall HelpDudeControl::DrawTrailCallbackStub(void* control)
 
 bool32_t HelpDudeControl::IsHome(HELPDUDE_ENUM dude)
 {
-	return Visible[dude] == 0 || Visible[dude] == 1;
+	return State[dude] == HELPDUDE_STATE_HOME || State[dude] == HELPDUDE_STATE_GOING_HOME;
 }
 
 void HelpDudeControl::SendHome(HELPDUDE_ENUM dude)
 {
-	if (Visible[dude] != 0 && Visible[dude] != 1)
+	if (State[dude] != HELPDUDE_STATE_HOME && State[dude] != HELPDUDE_STATE_GOING_HOME)
 	{
 		ClearPoint(dude);
 		ClearLookPoint(dude);
 		Dudes[dude]->FlyTo2D(GetHomePos(dude), 1.0f, false);
-		Visible[dude] = 1;
-		VisibleTime[dude] = 0.0f;
+		State[dude] = HELPDUDE_STATE_GOING_HOME;
+		StateTime[dude] = 0.0f;
 	}
 }
 
@@ -57,7 +57,7 @@ void HelpDudeControl::DoDraw()
 	Updated = false;
 	for (int i = 0; i < HELPDUDE_LAST; i++)
 	{
-		if (Visible[i] && Dudes[i]->PointBlend < HELPDUDE_FRONT_POINT_BLEND)
+		if (State[i] != HELPDUDE_STATE_HOME && Dudes[i]->PointBlend < HELPDUDE_FRONT_POINT_BLEND)
 		{
 			Dudes[i]->Draw(false);
 		}

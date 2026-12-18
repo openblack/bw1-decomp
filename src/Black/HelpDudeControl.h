@@ -29,12 +29,20 @@ enum HELPDUDE_POINT_MODE
 	HELPDUDE_POINT_MODE_2D = 2,
 };
 
+enum HELPDUDE_STATE
+{
+	HELPDUDE_STATE_HOME = 0,
+	HELPDUDE_STATE_GOING_HOME = 1,
+	HELPDUDE_STATE_OUT = 2,
+	HELPDUDE_STATE_CLINGING = 3,
+};
+
 struct HelpDudeControl
 {
 	LH_AudioSystem*     AudioSystem;
 	HelpDude*           Dudes[HELPDUDE_LAST];
-	int32_t             Visible[HELPDUDE_LAST];
-	float               VisibleTime[HELPDUDE_LAST];
+	HELPDUDE_STATE      State[HELPDUDE_LAST];
+	float               StateTime[HELPDUDE_LAST];
 	float               PointSideOffset[HELPDUDE_LAST];
 	float               PointHeightOffset[HELPDUDE_LAST];
 	bool                FlyToPoint[HELPDUDE_LAST];
@@ -53,7 +61,7 @@ struct HelpDudeControl
 		Updated = true;
 		for (int i = 0; i < HELPDUDE_LAST; i++)
 		{
-			if (Visible[i] && Dudes[i]->PointBlend >= HELPDUDE_FRONT_POINT_BLEND)
+			if (State[i] != HELPDUDE_STATE_HOME && Dudes[i]->PointBlend >= HELPDUDE_FRONT_POINT_BLEND)
 			{
 				Dudes[i]->AddDrawing();
 			}
