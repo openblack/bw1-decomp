@@ -13,11 +13,12 @@
 
 // Forward Declares
 
-struct GSpotVisualInfo;
+class GSpotVisualInfo;
 class Base;
 class GPlayer;
 class GameOSFile;
 class GameThing;
+class PSysInterface;
 struct LHPoint;
 struct MapCoords;
 
@@ -26,21 +27,22 @@ class GParticleContainer : public GameThingWithPos
 public:
 	// BW1W120 0063e090 BW1M119 0106ac90
 	static void ProcessParticleContainers();
-	static void DrawParticleContainers(); // 0063e0d0
+	// BW1W120 0063e0d0 BW1M119 01029870
+	static void DrawParticleContainers();
 
 	LHPTR<GameThingWithPos>        thing;
-	uint32_t                       field_0x2c;
+	PSysInterface*                 ParticleSystem;
 	uint32_t                       field_0x30;
 	float                          ParticleStrength;
-	bool                           field_0x38;
+	bool                           DeferredDrawing;
 	LHListNode<GParticleContainer> next;
 
 	// Override methods
 
 	// BW1W120 0063e1d0 BW1M119 0111a0d0
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 0063e3c0 BW1M119 01000fb0
-	virtual void SetPlayer(GPlayer* param_1);
+	virtual void SetPlayer(GPlayer* player);
 	// BW1W120 00560f70 BW1M119 01119690
 	virtual char* GetDebugText() { return "ParticleContainer:"; }
 	// BW1W120 0063e6d0 BW1M119 011196e0
@@ -50,7 +52,7 @@ public:
 	// BW1W120 00560f60 BW1M119 01119650
 	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_GPARTICLE_CONTAINER; }
 	// BW1W120 0063e3f0 BW1M119 01119d70
-	virtual void SetScale(float param_1);
+	virtual void SetScale(float scale);
 	// BW1W120 00560f40 BW1M119 011195c0
 	virtual const char* GetText() { return "Particle Container"; }
 	// BW1W120 00560f50 BW1M119 01119600
@@ -72,6 +74,8 @@ public:
 	void AddTarget(GameThing* target);
 	// BW1W120 0063e380 BW1M119 01119f60
 	void AddTarget(const LHPoint& target);
+	// BW1W120 0063e240 BW1M119 inlined
+	void Draw();
 	// BW1W120 0063e3e0 BW1M119 01119de0
 	void SetParticleStrength(float strength);
 	// BW1W120 inlined BW1M119 01509340
