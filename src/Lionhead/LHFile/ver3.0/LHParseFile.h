@@ -1,63 +1,88 @@
 #ifndef BW1_DECOMP_LH_PARSE_FILE_INCLUDED_H
 #define BW1_DECOMP_LH_PARSE_FILE_INCLUDED_H
 
-#include <assert.h> /* For static_assert */
-#include <stddef.h> /* For NULL */
-#include <stdint.h> /* For uint16_t, uint32_t */
+#include <re_common.h> /* For bool32_t */
+#include <stddef.h>    /* For NULL */
+#include <stdint.h>    /* For uint16_t, uint32_t */
+#include <stdio.h>     /* For FILE */
+
+#define LH_PARSE_FILE_ENUM_BLOCK_SIZE 200
+
+enum LH_TOKEN_TYPE
+{
+	LH_TOKEN_TYPE_NONE = 0,
+	LH_TOKEN_TYPE_COMMENT = 1,
+	LH_TOKEN_TYPE_COMMA = 2,
+	LH_TOKEN_TYPE_OPEN_BRACE = 3,
+	LH_TOKEN_TYPE_CLOSE_BRACE = 4,
+	LH_TOKEN_TYPE_EQUALS = 5,
+	LH_TOKEN_TYPE_ENUM = 6,
+	LH_TOKEN_TYPE_SEMICOLON = 7,
+	LH_TOKEN_TYPE_NUMBER = 8,
+	LH_TOKEN_TYPE_NAME = 9,
+	LH_TOKEN_TYPE_PLUS = 10,
+};
 
 struct LHEnumPair
 {
 	char* name;
-	int   value;
+	long  value;
 };
 
 struct LHToken
 {
 	LHToken()
 	{
-		Type = 0;
+		Type = LH_TOKEN_TYPE_NONE;
 		Value = 0;
 		Text = NULL;
 	}
 
-	uint32_t Type;
-	uint32_t Value;
-	char*    Text;
+	void Set(LH_TOKEN_TYPE type, long value, char* text)
+	{
+		Type = type;
+		Value = value;
+		Text = text;
+	}
+
+	LH_TOKEN_TYPE Type;
+	long          Value;
+	char*         Text;
 };
 
 class LHParseFile
 {
 public:
-	char     line[0x100];
-	char     word[0x80];
-	char     token[0x80];
-	char     EnumName[0x80];
-	LHToken  Pushback;
-	void*    EnumPairs;
-	void*    EnumSorted;
-	uint16_t EnumCount;
-	uint16_t field_0x296;
-	uint32_t field_0x298;
-	uint32_t line_number;
-	char*    ParsePtr;
-	char*    ScanPtr;
-	char*    filename;
-	void*    file;
-	char*    delimiters;
-	uint16_t LineLength;
-	uint16_t WordLength;
-	uint32_t Unused;
+	char        Line[0x100];
+	char        Word[0x80];
+	char        TokenText[0x80];
+	char        EnumName[0x80];
+	LHToken     Pushback;
+	LHEnumPair* EnumPairs;
+	LHEnumPair* EnumSorted;
+	uint16_t    EnumCount;
+	uint16_t    field_0x296;
+	uint32_t    field_0x298;
+	uint32_t    LineNumber;
+	char*       ParsePtr;
+	char*       ScanPtr;
+	char*       FileName;
+	FILE*       File;
+	const char* Delimiters;
+	uint16_t    LineLength;
+	uint16_t    WordLength;
+	uint32_t    Unused;
 
 	// Inlined everywhere: BW1W120 00585590 and 00585cd0 build it in place.
-	LHParseFile(char* path, const char* delimiter_set)
+	LHParseFile(char* path, const char* delimiters)
 	{
-		filename = path;
-		file = NULL;
+		FileName = path;
+		File = NULL;
 		LineLength = 0;
 		WordLength = 0;
-		delimiters = (char*)delimiter_set;
+		Delimiters = delimiters;
 		Unused = 0;
-		line_number = 0;
+		LineNumber = 0;
 		EnumName[0] = '\0';
 		EnumPairs = NULL;
 		EnumSorted = NULL;
@@ -67,32 +92,32 @@ public:
 	~LHParseFile();
 
 	// BW1W120 007be480 BW1M119 01167750 (LHCombined Release)
-	uint32_t Open();
+	bool32_t Open();
 	// BW1W120 007be4b0 BW1M119 01167640 (LHCombined Release)
-	uint32_t Close();
+	bool32_t Close();
 	// BW1W120 007be510 BW1M119 011675a0 (LHCombined Release)
-	uint32_t GetNextTokenIgnoreComments(int* token_out);
+	bool32_t GetNextTokenIgnoreComments(LHToken* token);
 	// BW1W120 007be530 BW1M119 01167500 (LHCombined Release)
-	uint32_t FindEnumVal(char* key, long* out_value);
+	bool32_t FindEnumVal(char* name, long* value);
 	// BW1W120 007be570 BW1M119 01167430 (LHCombined Release)
-	uint32_t FindEnumValLinear(const char* key, uint32_t* out_value);
+	bool32_t FindEnumValLinear(char* name, long* value);
 	// BW1W120 007be5f0 BW1M119 01167350 (LHCombined Release)
 	void FreeEnumList();
 	// BW1W120 007be670 BW1M119 011672b0 (LHCombined Release)
-	uint32_t ParseEnumList();
-	// BW1W120 007be6a0
-	uint32_t ParseEnumListInternal();
+	bool32_t ParseEnumList();
+	// BW1W120 007be6a0 BW1M119 01166d40 (LHCombined Release)
+	bool32_t _ParseEnumList();
 	// BW1W120 007bea70 BW1M119 011664a0 (LHCombined Release)
-	uint32_t GetNextToken(int* token_out);
+	bool32_t GetNextToken(LHToken* token);
 	// BW1W120 007bf030 BW1M119 01166340 (LHCombined Release)
-	uint32_t GetNextLine();
+	bool32_t GetNextLine();
 	// BW1W120 007bf0d0 BW1M119 01166130 (LHCombined Release)
-	uint32_t GetNextWord();
+	bool32_t GetNextWord();
 };
 
 // BW1W120 007be400 BW1M119 01167850 (LHCombined Release)
-int LHEnumPairCompare(const char** a, const char** b);
+int LHEnumPairCompare(const void* a, const void* b);
 // BW1W120 007be440 BW1M119 011677f0 (LHCombined Release)
-int LHEnumPairCompareWithString(const char* a, const char** b);
+int LHEnumPairCompareWithString(const void* name, const void* pair);
 
 #endif /* BW1_DECOMP_LH_PARSE_FILE_INCLUDED_H */

@@ -5,259 +5,221 @@
 #include <stdlib.h>
 #include <string.h>
 
-// LHSyslog / LHLogger live in the LHLog DLL.
-class __declspec(dllimport) LHLogger
-{
-public:
-	void            ClearError();
-	static uint32_t GetCode();
+#include <Lionhead/LHLog/ver4.0/LHLogger.h>
+#include <Lionhead/LHFile/ver3.0/LHParseFileErrors.h>
+
+static LHErrorCode LHParseFileErrors[] = {
+	{LH_PARSE_FILE_ERROR_NONE, ""},
+	{LH_PARSE_FILE_ERROR_UNTERMINATED_COMMENT, "File %s: Expecting End Comment marker */ before EOF"},
+	{LH_PARSE_FILE_ERROR_NO_ENUM_LIST, "File %s: No enum list found in file"},
+	{LH_PARSE_FILE_ERROR_INCOMPLETE_ENUM, "File %s: enum statement was incomplete and EOF was encountered"},
+	{LH_PARSE_FILE_ERROR_EXPECTING_OPEN_BRACE, "File %s: Expecting '{' found something different: Line %d"},
+	{LH_PARSE_FILE_ERROR_EXPECTING_MEMBER, "File %s: Expecting enum member - found something different: Line %d"},
+	{LH_PARSE_FILE_ERROR_EXPECTING_VALUE,
+     "File %s: Expecting an integer or const value - found something different: Line %d"},
+	{LH_PARSE_FILE_ERROR_EMPTY_ENUM_LIST, "File %s: The enum list was empty: Line %d"},
+	{LH_PARSE_FILE_ERROR_INVALID_ENUM_LIST, "File %s: The enum list was invalid: Line %d"},
+	{LH_PARSE_FILE_ERROR_EXPECTING_COMMA, "File %s: Expecting comma found '%s': Line %d"},
+	{LH_PARSE_FILE_ERROR_LINE_TOO_LONG, "File %s: The input line exceeded the maximum allowed length: Line %d"},
+	{LH_PARSE_FILE_ERROR_OPEN_FAILED, "File %s: Input file could not be opened"},
+	{LH_PARSE_FILE_ERROR_DUPLICATE_ENUM, "File %s: Duplicate enum %s in the enum list"},
+	{LH_PARSE_FILE_ERROR_UNKNOWN_ENUM_VALUE, "File %s: Line %d An unknown enum value %s was specified"},
 };
-extern __declspec(dllimport) LHLogger LHSyslog;
+static LHErrorCode* LHLogErrorCodes = LHParseFileErrors;
 
-// BW1W120 007be400 BW1M119 01167850 (LHCombined Release)
-int LHEnumPairCompare(const char** a, const char** b)
+int LHEnumPairCompare(const void* a, const void* b)
 {
-	return strcmp(*a, *b);
+	return strcmp(((LHEnumPair*)a)->name, ((LHEnumPair*)b)->name);
 }
 
-// BW1W120 007be440 BW1M119 011677f0 (LHCombined Release)
-int LHEnumPairCompareWithString(const char* a, const char** b)
+int LHEnumPairCompareWithString(const void* name, const void* pair)
 {
-	return strcmp(a, *b);
+	return strcmp((const char*)name, ((LHEnumPair*)pair)->name);
 }
 
-// BW1W120 007be480 BW1M119 01167750 (LHCombined Release)
-uint32_t LHParseFile::Open()
+bool32_t LHParseFile::Open()
 {
 	Close();
-	file = fopen(filename, "r");
-	return file != 0;
+	File = fopen(FileName, "r");
+	return File != NULL;
 }
 
-// BW1W120 007be4b0 BW1M119 01167640 (LHCombined Release)
-uint32_t LHParseFile::Close()
+bool32_t LHParseFile::Close()
 {
-	uint32_t result;
-	uint32_t v4;
+	bool32_t result;
 
-	if (file)
-		result = fclose((FILE*)file) == 0;
-	else
-		result = v4;
-	file = 0;
+	if (File != NULL)
+		result = fclose(File) == 0;
+	File = NULL;
 	LineLength = 0;
 	WordLength = 0;
 	Unused = 0;
-	line_number = 0;
+	LineNumber = 0;
 	FreeEnumList();
 	return result;
 }
 
-// BW1W120 007be510 BW1M119 011675a0 (LHCombined Release)
-uint32_t LHParseFile::GetNextTokenIgnoreComments(int* token_out)
+bool32_t LHParseFile::GetNextTokenIgnoreComments(LHToken* token)
 {
-	uint32_t result;
+	bool32_t result;
 
 	do
-		result = GetNextToken(token_out);
-	while (result && token_out[0] == 1);
+		result = GetNextToken(token);
+	while (result && token->Type == LH_TOKEN_TYPE_COMMENT);
 	return result;
 }
 
-// BW1W120 007be530 BW1M119 01167500 (LHCombined Release)
-uint32_t LHParseFile::FindEnumVal(char* key, long* out_value)
+bool32_t LHParseFile::FindEnumVal(char* name, long* value)
 {
-	LHEnumPair* v3 = (LHEnumPair*)bsearch(key, EnumSorted, EnumCount, 8,
-	                                      (int(__cdecl*)(const void*, const void*))LHEnumPairCompareWithString);
-	if (v3)
-		*out_value = v3->value;
-	return v3 != 0;
+	LHEnumPair* pair =
+		(LHEnumPair*)bsearch(name, EnumSorted, EnumCount, sizeof(LHEnumPair), LHEnumPairCompareWithString);
+	if (pair != NULL)
+		*value = pair->value;
+	return pair != NULL;
 }
 
-// BW1W120 007be570 BW1M119 01167430 (LHCombined Release)
-uint32_t LHParseFile::FindEnumValLinear(const char* key, uint32_t* out_value)
+bool32_t LHParseFile::FindEnumValLinear(char* name, long* value)
 {
-	int v3 = 0;
-	int v4 = EnumCount;
-	if (!(uint16_t)v4)
-		return 0;
-	const char** pairs = (const char**)EnumPairs;
-	const char** i;
-	for (i = pairs; strcmp(*i, key); i += 2)
+	for (int i = 0; i < EnumCount; i++)
 	{
-		if (++v3 >= v4)
-			return 0;
+		if (strcmp(EnumPairs[i].name, name) == 0)
+		{
+			*value = EnumPairs[i].value;
+			return true;
+		}
 	}
-	*out_value = *(uint32_t*)((char*)pairs + 8 * v3 + 4);
-	return 1;
+	return false;
 }
 
-// BW1W120 007be5f0 BW1M119 01167350 (LHCombined Release)
 void LHParseFile::FreeEnumList()
 {
-	unsigned int i;
-
-	for (i = 0; i < EnumCount; ++i)
-		free(((LHEnumPair*)EnumPairs)[i].name);
-	if (EnumPairs)
+	for (unsigned int i = 0; i < EnumCount; i++)
+		free(EnumPairs[i].name);
+	if (EnumPairs != NULL)
 		free(EnumPairs);
-	if (EnumSorted)
+	if (EnumSorted != NULL)
 		free(EnumSorted);
-	EnumName[0] = 0;
-	EnumSorted = 0;
-	EnumPairs = 0;
+	EnumName[0] = '\0';
+	EnumSorted = NULL;
+	EnumPairs = NULL;
 	EnumCount = 0;
 }
 
-// BW1W120 007be670 BW1M119 011672b0 (LHCombined Release)
-uint32_t LHParseFile::ParseEnumList()
+bool32_t LHParseFile::ParseEnumList()
 {
 	LHSyslog.ClearError();
-	uint32_t v2 = ParseEnumListInternal();
-	if (v2 || LHLogger::GetCode() == 2)
-		return v2;
-	return 0;
+	bool32_t result = _ParseEnumList();
+	if (!result && LHLogger::GetCode() != LH_PARSE_FILE_ERROR_NO_ENUM_LIST)
+		return false;
+	return result;
 }
 
-// BW1W120 007be6a0
-uint32_t LHParseFile::ParseEnumListInternal()
+bool32_t LHParseFile::_ParseEnumList()
 {
-	int         v1;
-	int         v3;
-	int         v5;
-	int         v6;
-	int         v7;
-	int         v19;
-	int         v20;
-	int         v21;
-	int         v22;
-	const char* v23;
+	LHToken token;
+	int     count = 0;
 
-	v1 = 0;
-	v21 = 0;
-	v22 = 0;
-	v23 = 0;
 	FreeEnumList();
-	if (!GetNextTokenIgnoreComments(&v21))
-		return 0;
-	while (1)
+	for (;;)
 	{
-		if (v21 == 6)
+		if (!GetNextTokenIgnoreComments(&token))
+			return false;
+		if (token.Type == LH_TOKEN_TYPE_ENUM)
 		{
-			if (!GetNextTokenIgnoreComments(&v21))
-				return 0;
-			v3 = v21;
-			if (v21 != 9)
-				break;
-			strcpy(EnumName, v23);
-			if (!GetNextTokenIgnoreComments(&v21))
-				return 0;
-			v3 = v21;
-			if (v21 != 7)
-				break;
-		}
-		if (!GetNextTokenIgnoreComments(&v21))
-			return 0;
-	}
-	if (v3 != 3)
-		return 0;
-	v5 = -1;
-	while (1)
-	{
-		if (!(v1 % 200))
-			EnumPairs = realloc(EnumPairs, 1600 * (v1 / 200 + 1));
-		if (!GetNextTokenIgnoreComments(&v21))
-			return 0;
-		if (v21 != 9)
-			return 0;
-		v6 = v5 + 1;
-		((LHEnumPair*)EnumPairs)[v1].name = (char*)malloc(strlen(v23) + 1);
-		((LHEnumPair*)EnumPairs)[v1].value = v6;
-		v19 = v6;
-		strcpy(((LHEnumPair*)EnumPairs)[v1].name, v23);
-		if (!GetNextTokenIgnoreComments(&v21))
-			return 0;
-		v7 = v21;
-		switch (v21)
-		{
-		case 2:
-		LABEL_33:
-			if (!GetNextTokenIgnoreComments(&v21))
-				return 0;
-			v7 = v21;
-			if (v21 != 4)
+			if (!GetNextTokenIgnoreComments(&token))
+				return false;
+			if (token.Type == LH_TOKEN_TYPE_NAME)
 			{
-				Pushback.Type = v21;
-				Pushback.Value = v22;
-				Pushback.Text = (char*)v23;
+				strcpy(EnumName, token.Text);
+				if (!GetNextTokenIgnoreComments(&token))
+					return false;
+				if (token.Type == LH_TOKEN_TYPE_SEMICOLON)
+					continue;
 			}
+			if (token.Type != LH_TOKEN_TYPE_OPEN_BRACE)
+				return false;
 			break;
-		case 4:
-			if (!v1)
-				return 0;
-			break;
-		case 5:
-			((LHEnumPair*)EnumPairs)[v1].value = 0;
-			while (1)
+		}
+	}
+
+	long value = -1;
+	for (;;)
+	{
+		if (count % LH_PARSE_FILE_ENUM_BLOCK_SIZE == 0)
+		{
+			EnumPairs = (LHEnumPair*)realloc(EnumPairs, (count / LH_PARSE_FILE_ENUM_BLOCK_SIZE + 1) *
+			                                                LH_PARSE_FILE_ENUM_BLOCK_SIZE * sizeof(LHEnumPair));
+		}
+		if (!GetNextTokenIgnoreComments(&token))
+			return false;
+		if (token.Type != LH_TOKEN_TYPE_NAME)
+			return false;
+		EnumPairs[count].name = (char*)malloc(strlen(token.Text) + 1);
+		EnumPairs[count].value = ++value;
+		strcpy(EnumPairs[count].name, token.Text);
+		if (!GetNextTokenIgnoreComments(&token))
+			return false;
+		switch (token.Type)
+		{
+		case LH_TOKEN_TYPE_EQUALS:
+			EnumPairs[count].value = 0;
+			do
 			{
-				if (!GetNextTokenIgnoreComments(&v21))
-					return 0;
-				if (v21 != 8)
-					break;
-				((LHEnumPair*)EnumPairs)[v1].value += v22;
-				v19 = ((LHEnumPair*)EnumPairs)[v1].value;
-				if (v21 == 9)
-					goto LABEL_26;
-			LABEL_28:
-				if (!GetNextTokenIgnoreComments(&v21))
-					return 0;
-				if (v21 != 10)
+				if (!GetNextTokenIgnoreComments(&token))
+					return false;
+				if (token.Type != LH_TOKEN_TYPE_NUMBER && token.Type != LH_TOKEN_TYPE_NAME)
+					return false;
+				if (token.Type == LH_TOKEN_TYPE_NUMBER)
 				{
-					Pushback.Type = v21;
-					Pushback.Value = v22;
-					Pushback.Text = (char*)v23;
-					if (!GetNextTokenIgnoreComments(&v21))
-						return 0;
-					v7 = v21;
-					if (v21 == 4)
-						goto LABEL_36;
-					if (v21 != 2)
-						return 0;
-					goto LABEL_33;
+					EnumPairs[count].value += token.Value;
+					value = EnumPairs[count].value;
 				}
-			}
-			if (v21 != 9)
-				return 0;
-		LABEL_26:
-			if (!FindEnumValLinear(v23, (uint32_t*)&v20))
-				return 0;
-			((LHEnumPair*)EnumPairs)[v1].value += v20;
-			v19 = ((LHEnumPair*)EnumPairs)[v1].value;
-			goto LABEL_28;
-		default:
-			return 0;
-		}
-	LABEL_36:
-		++EnumCount;
-		if (v7 == 4)
+				if (token.Type == LH_TOKEN_TYPE_NAME)
+				{
+					long found;
+					if (!FindEnumValLinear(token.Text, &found))
+						return false;
+					EnumPairs[count].value += found;
+					value = EnumPairs[count].value;
+				}
+				if (!GetNextTokenIgnoreComments(&token))
+					return false;
+			} while (token.Type == LH_TOKEN_TYPE_PLUS);
+			Pushback = token;
+			if (!GetNextTokenIgnoreComments(&token))
+				return false;
+			if (token.Type == LH_TOKEN_TYPE_CLOSE_BRACE)
+				break;
+			if (token.Type != LH_TOKEN_TYPE_COMMA)
+				return false;
+		case LH_TOKEN_TYPE_COMMA:
+			if (!GetNextTokenIgnoreComments(&token))
+				return false;
+			if (token.Type != LH_TOKEN_TYPE_CLOSE_BRACE)
+				Pushback = token;
 			break;
-		v5 = v19;
-		++v1;
+		case LH_TOKEN_TYPE_CLOSE_BRACE:
+			if (count == 0)
+				return false;
+			break;
+		default:
+			return false;
+		}
+		EnumCount++;
+		if (token.Type == LH_TOKEN_TYPE_CLOSE_BRACE)
+			break;
+		count++;
 	}
-	EnumSorted = malloc(8 * EnumCount);
-	memcpy(EnumSorted, EnumPairs, 8 * EnumCount);
-	qsort(EnumSorted, EnumCount, 8, (int(__cdecl*)(const void*, const void*))LHEnumPairCompare);
-	v20 = 0;
-	int v17 = EnumCount - 1;
-	if (v17 <= 0)
-		return 1;
-	const char** i;
-	for (i = (const char**)EnumSorted; strcmp(*i, i[2]); i += 2)
+
+	EnumSorted = (LHEnumPair*)malloc(EnumCount * sizeof(LHEnumPair));
+	memcpy(EnumSorted, EnumPairs, EnumCount * sizeof(LHEnumPair));
+	qsort(EnumSorted, EnumCount, sizeof(LHEnumPair), LHEnumPairCompare);
+	for (int i = 0; i < EnumCount - 1; i++)
 	{
-		if (++v20 >= v17)
-			return 1;
+		if (strcmp(EnumSorted[i].name, EnumSorted[i + 1].name) == 0)
+			return false;
 	}
-	return 0;
+	return true;
 }
 
 LHParseFile::~LHParseFile()
@@ -265,280 +227,186 @@ LHParseFile::~LHParseFile()
 	Close();
 }
 
-uint32_t LHParseFile::GetNextToken(int* token_out)
+static inline bool IsNameStart(char c)
 {
-	char*          v4;
-	char           v6;
-	char           v8;
-	int            v9;
-	unsigned short v10;
-	unsigned short v24;
-	unsigned short v25;
-	char           v17;
-	char           v18;
-	char           v19;
-	char           v21;
-	char           v33;
-	char           v38;
-	char*          v39;
+	return isalpha(c) || c == '_';
+}
 
-	uint32_t* v3 = &Pushback.Type;
-	v4 = ScanPtr;
-	if (v3[0])
+static inline bool IsNameChar(char c)
+{
+	return isalnum(c) || c == '_';
+}
+
+static inline bool IsNumberStart(char c)
+{
+	return isdigit(c) || c == '-';
+}
+
+bool32_t LHParseFile::GetNextToken(LHToken* token)
+{
+	char*    start = ScanPtr;
+	uint16_t length;
+	uint16_t i;
+
+	if (Pushback.Type != LH_TOKEN_TYPE_NONE)
 	{
-		token_out[0] = v3[0];
-		token_out[1] = v3[1];
-		token_out[2] = v3[2];
-		v3[0] = 0;
-		v3[1] = 0;
-		v3[2] = 0;
-		return 1;
+		*token = Pushback;
+		Pushback.Set(LH_TOKEN_TYPE_NONE, 0, NULL);
+		return true;
 	}
-	if (!WordLength || (unsigned short)(v4 - line - 256) >= WordLength)
+	if (WordLength == 0 || start - Word >= WordLength)
 	{
 		if (!GetNextWord())
-			return 0;
-		v4 = word;
-		WordLength = strlen(word);
-		ScanPtr = word;
+			return false;
+		WordLength = strlen(Word);
+		start = Word;
+		ScanPtr = start;
 	}
-	v6 = *ScanPtr;
-	if (isalpha((unsigned char)v6) || v6 == '_')
+
+	char c = *ScanPtr;
+	if (IsNameStart(c))
 	{
 		do
+			c = *++ScanPtr;
+		while (IsNameChar(c));
+		length = ScanPtr - start;
+		for (i = 0; i < length; i++)
+			TokenText[i] = start[i];
+		TokenText[i] = '\0';
+		if (strcmp("enum", TokenText) == 0)
 		{
-			do
-			{
-				ScanPtr = ScanPtr + 1;
-				v8 = *ScanPtr;
-				v9 = isalnum((unsigned char)v8);
-			} while (v9);
-		} while (v8 == '_');
-		v10 = (unsigned short)ScanPtr - (unsigned short)v4;
-		if (v10)
-		{
-			char* src = v4;
-			char* dst = token;
-			int   n = v10;
-			do
-			{
-				*dst++ = *src++;
-				--n;
-			} while (n);
-		}
-		token[v10] = 0;
-		token_out[2] = (int)token;
-		token_out[1] = 0;
-		if (!strcmp("enum", token))
-			token_out[0] = 6;
-		else
-			token_out[0] = 9;
-		return 1;
-	}
-
-	char v15 = *ScanPtr;
-	if (isdigit((unsigned char)v15) || v15 == '-')
-	{
-		char v17_hex = 0;
-		if (*ScanPtr == '0' && ((v18 = ScanPtr[1], v18 == 'x') || v18 == 'X') &&
-		    (isdigit((unsigned char)ScanPtr[2]) || (v19 = ScanPtr[2], v19 == 'a') || v19 == 'b' || v19 == 'c' ||
-		     v19 == 'd' || v19 == 'e' || v19 == 'f' || v19 == 'A' || v19 == 'B' || v19 == 'C' || v19 == 'D' ||
-		     v19 == 'E' || v19 == 'F'))
-		{
-			v17_hex = 1;
-			ScanPtr += 2;
-			do
-			{
-				do
-				{
-					ScanPtr = ScanPtr + 1;
-				} while (isdigit((unsigned char)*ScanPtr));
-				v21 = *ScanPtr;
-			} while (v21 == 'a' || v21 == 'b' || v21 == 'c' || v21 == 'd' || v21 == 'e' || v21 == 'f' || v21 == 'A' ||
-			         v21 == 'B' || v21 == 'C' || v21 == 'D' || v21 == 'E' || v21 == 'F');
+			token->Set(LH_TOKEN_TYPE_ENUM, 0, TokenText);
 		}
 		else
 		{
-			ScanPtr = ScanPtr + 1;
-			if (isdigit((unsigned char)*ScanPtr))
-			{
-				do
-				{
-					ScanPtr = ScanPtr + 1;
-				} while (isdigit((unsigned char)*ScanPtr));
-			}
+			token->Set(LH_TOKEN_TYPE_NAME, 0, TokenText);
 		}
-		v24 = 0;
-		v25 = (unsigned short)ScanPtr - (unsigned short)v4;
-		if (v25)
-		{
-			char* src = v4;
-			v24 = v25;
-			char* dst = token;
-			int   n = v25;
-			do
-			{
-				*dst++ = *src++;
-				--n;
-			} while (n);
-		}
-		char* v30 = token;
-		v30[v24] = 0;
-		long v31 = strtol(v30, &v39, v17_hex != 0 ? 16 : 10);
-		token_out[2] = (int)v30;
-		token_out[1] = v31;
-		token_out[0] = 8;
-		return 1;
+		return true;
 	}
 
-	char* v32 = ScanPtr;
-	v33 = *v32;
-	if (*v32 == '/')
+	c = *ScanPtr;
+	if (IsNumberStart(c))
 	{
-		if (v32[1] == '/')
+		char hex = false;
+		if (ScanPtr[0] == '0' && (ScanPtr[1] == 'x' || ScanPtr[1] == 'X') &&
+		    (isdigit(ScanPtr[2]) || ScanPtr[2] == 'a' || ScanPtr[2] == 'b' || ScanPtr[2] == 'c' || ScanPtr[2] == 'd' ||
+		     ScanPtr[2] == 'e' || ScanPtr[2] == 'f' || ScanPtr[2] == 'A' || ScanPtr[2] == 'B' || ScanPtr[2] == 'C' ||
+		     ScanPtr[2] == 'D' || ScanPtr[2] == 'E' || ScanPtr[2] == 'F'))
 		{
-			token_out[0] = 1;
-			token_out[1] = 0;
-			token_out[2] = 0;
-			ParsePtr = &line[LineLength];
-			ScanPtr = &line[WordLength + 256];
-			return 1;
-		}
-		if (v32[1] == '*')
-		{
-			token_out[0] = 1;
-			token_out[1] = 0;
-			token_out[2] = 0;
-			ScanPtr = ScanPtr + 2;
-			ScanPtr = strstr(ScanPtr, "*/");
-			if (!ScanPtr)
-			{
-				while (GetNextWord())
-				{
-					WordLength = strlen(word);
-					ScanPtr = word;
-					ScanPtr = strstr(word, "*/");
-					if (ScanPtr)
-						goto LABEL_65;
-				}
-				return 0;
-			}
-		LABEL_65:
+			hex = true;
 			ScanPtr += 2;
-			token_out[0] = 1;
-			token_out[1] = 0;
-			token_out[2] = 0;
-			return 1;
 		}
+		if (hex)
+		{
+			do
+				ScanPtr++;
+			while (isdigit(*ScanPtr) || *ScanPtr == 'a' || *ScanPtr == 'b' || *ScanPtr == 'c' || *ScanPtr == 'd' ||
+			       *ScanPtr == 'e' || *ScanPtr == 'f' || *ScanPtr == 'A' || *ScanPtr == 'B' || *ScanPtr == 'C' ||
+			       *ScanPtr == 'D' || *ScanPtr == 'E' || *ScanPtr == 'F');
+		}
+		else
+		{
+			while (isdigit(*++ScanPtr))
+				;
+		}
+		length = ScanPtr - start;
+		for (i = 0; i < length; i++)
+			TokenText[i] = start[i];
+		TokenText[i] = '\0';
+		char* end;
+		token->Set(LH_TOKEN_TYPE_NUMBER, strtol(TokenText, &end, hex ? 16 : 10), TokenText);
+		return true;
 	}
 
-	ScanPtr = v32 + 1;
-	switch (v33)
+	if (ScanPtr[0] == '/' && ScanPtr[1] == '/')
 	{
-	case '+':
-		token_out[1] = 0;
-		token_out[2] = 0;
-		token_out[0] = 10;
-		return 1;
+		token->Set(LH_TOKEN_TYPE_COMMENT, 0, NULL);
+		ParsePtr = &Line[LineLength];
+		ScanPtr = &Word[WordLength];
+		return true;
+	}
+	if (ScanPtr[0] == '/' && ScanPtr[1] == '*')
+	{
+		token->Set(LH_TOKEN_TYPE_COMMENT, 0, NULL);
+		ScanPtr += 2;
+		while ((ScanPtr = strstr(ScanPtr, "*/")) == NULL)
+		{
+			if (!GetNextWord())
+				return false;
+			WordLength = strlen(Word);
+			ScanPtr = Word;
+		}
+		ScanPtr += 2;
+		token->Set(LH_TOKEN_TYPE_COMMENT, 0, NULL);
+		return true;
+	}
+
+	switch (*ScanPtr++)
+	{
 	case ',':
-		token_out[1] = 0;
-		token_out[2] = 0;
-		token_out[0] = 2;
-		return 1;
-	case ';':
-		token_out[1] = 0;
-		token_out[2] = 0;
-		token_out[0] = 7;
-		return 1;
+		token->Set(LH_TOKEN_TYPE_COMMA, 0, NULL);
+		break;
 	case '=':
-		token_out[1] = 0;
-		token_out[2] = 0;
-		token_out[0] = 5;
-		return 1;
+		token->Set(LH_TOKEN_TYPE_EQUALS, 0, NULL);
+		break;
 	case '{':
-		token_out[1] = 0;
-		token_out[2] = 0;
-		token_out[0] = 3;
-		return 1;
+		token->Set(LH_TOKEN_TYPE_OPEN_BRACE, 0, NULL);
+		break;
 	case '}':
-		token_out[1] = 0;
-		token_out[2] = 0;
-		token_out[0] = 4;
-		return 1;
+		token->Set(LH_TOKEN_TYPE_CLOSE_BRACE, 0, NULL);
+		break;
+	case ';':
+		token->Set(LH_TOKEN_TYPE_SEMICOLON, 0, NULL);
+		break;
+	case '+':
+		token->Set(LH_TOKEN_TYPE_PLUS, 0, NULL);
+		break;
 	default:
-		v38 = *v4;
-		token[1] = 0;
-		token[0] = v38;
-		token_out[1] = 0;
-		token_out[2] = (int)token;
-		token_out[0] = 9;
-		return 1;
+		TokenText[0] = *start;
+		TokenText[1] = '\0';
+		token->Set(LH_TOKEN_TYPE_NAME, 0, TokenText);
+		break;
 	}
+	return true;
 }
 
-// BW1W120 007bf030 BW1M119 01166340 (LHCombined Release)
-uint32_t LHParseFile::GetNextLine()
+bool32_t LHParseFile::GetNextLine()
 {
-	unsigned int v2;
-
 	LineLength = 0;
-	while (1)
+	while (true)
 	{
-		++line_number;
-		if (!fgets(line, 256, (FILE*)file) || strlen(line) >= 0xFF)
+		LineNumber++;
+		if (fgets(Line, sizeof(Line), File) == NULL || strlen(Line) >= sizeof(Line) - 1)
 			break;
-		if (line[strlen(line) - 1] == '\n')
-			line[strlen(line) - 1] = 0;
-		v2 = strlen(line);
-		ParsePtr = line;
-		LineLength = v2;
-		if ((unsigned short)v2)
-			return 1;
+		if (Line[strlen(Line) - 1] == '\n')
+			Line[strlen(Line) - 1] = '\0';
+		uint32_t length = strlen(Line);
+		ParsePtr = Line;
+		LineLength = length;
+		if (LineLength != 0)
+			return true;
 	}
-	return 0;
+	return false;
 }
 
-// BW1W120 007bf0d0 BW1M119 01166130 (LHCombined Release)
-uint32_t LHParseFile::GetNextWord()
+bool32_t LHParseFile::GetNextWord()
 {
-	char*          v3;
-	const char*    v4;
-	unsigned int   v5;
-	unsigned short v6;
-
-	if (!file)
-		return 0;
-	if ((!LineLength || ParsePtr - line >= LineLength) && !GetNextLine())
-		return 0;
-	v3 = strtok(ParsePtr, delimiters);
-	ParsePtr = v3;
-	if (!v3)
+	if (File == NULL)
+		return false;
+	if ((LineLength == 0 || ParsePtr - Line >= LineLength) && !GetNextLine())
+		return false;
+	char* start = ParsePtr = strtok(ParsePtr, Delimiters);
+	while (start == NULL)
 	{
-		while (GetNextLine())
-		{
-			v3 = strtok(ParsePtr, delimiters);
-			ParsePtr = v3;
-			if (v3)
-				goto LABEL_10;
-		}
-		return 0;
+		if (!GetNextLine())
+			return false;
+		start = ParsePtr = strtok(ParsePtr, Delimiters);
 	}
-LABEL_10:
-	v4 = ParsePtr;
-	v5 = strlen(v4) + 1;
-	v6 = 0;
-	ParsePtr = (char*)&v4[v5];
-	if ((unsigned short)(v5 + (unsigned short)(unsigned int)v4) != (unsigned short)(unsigned int)v3)
-	{
-		char* dst = word;
-		int   n = (unsigned short)(v5 + (unsigned int)v4 - (unsigned int)v3);
-		v6 = v5 + (unsigned int)v4 - (unsigned int)v3;
-		do
-		{
-			*dst++ = *v3++;
-			--n;
-		} while (n);
-	}
-	word[v6] = 0;
-	return 1;
+	ParsePtr += strlen(ParsePtr) + 1;
+	uint16_t length = ParsePtr - start;
+	uint16_t i;
+	for (i = 0; i < length; i++)
+		Word[i] = start[i];
+	Word[i] = '\0';
+	return true;
 }
