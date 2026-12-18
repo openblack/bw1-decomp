@@ -4752,6 +4752,15 @@
 0x0077D716 jmp_run 0x0077D538  # WinConditionTemplate
 0x0077D777 jmp_run 0x0077D716  # WinConditionTemplate
 0x0077DBA1 copy_run 0x0077D777  # WinConditionTemplate
+0x0077DBD3 padding_bytes 00e817cc040059c3e9c1ffffff  # Wonder
+0x0077DC3B padding_bytes e8b958c8ff  # Wonder
+0x0077DC54 padding_bytes 518bcee82950c8e9dbffffff  # Wonder
+0x0077DD2A padding_bytes ae62c8ff5ec3  # Wonder
+0x0077DD92 padding_bytes 068bceff90dc080000e98affffff  # Wonder
+0x0077DE17 padding_bytes 0000d82fe972ffffff  # Wonder
+0x0077DEC9 padding_bytes d981c4000000c3  # Wonder
+0x0077DF32 padding_bytes 0000005ec204005f33e982ffffff  # Wonder
+0x0077DF6A padding_bytes 33c05ec20400  # Wonder
 0x0077F5B3 jmp_run 0x0077F529  # Worship
 0x0077F613 jmp_run 0x0077F5B3  # Worship
 0x0077F647 copy_run 0x0077F613  # Worship

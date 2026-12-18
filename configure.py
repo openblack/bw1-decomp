@@ -1574,7 +1574,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/Whale.cpp"),
             GameCodeObject(Matching, "Black/WinCondition.cpp"),
             GameCodeObject(Matching, "Black/WinConditionTemplate.cpp", pch=False),
-            GameCodeObject(NonMatching, "Black/Wonder.cpp"),
+            GameCodeObject(Matching, "Black/Wonder.cpp"),
             GameCodeObject(NonMatching, "Black/Workshop.cpp"),
             GameCodeObject(Matching, "Black/Worship.cpp"),
             GameCodeObject(Matching, "Black/WorshipSiteUpgrade.cpp"),

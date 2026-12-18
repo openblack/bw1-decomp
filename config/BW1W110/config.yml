@@ -3702,9 +3702,9 @@ common_symbols:
   - '?Pram@?$LHScriptX@D@@2U?$LHScriptPramX@D@@A'
   - '_g_sortserverlist'
 add_references:
-  - unit: 'Black/Wonder.cpp'
+  - unit: 'Black/Workshop.cpp'
     symbol: '__setjmpexused'
-  - unit: 'Black/Wonder.cpp'
+  - unit: 'Black/Workshop.cpp'
     symbol: 'lbl_00F9B260'
   - unit: 'Black/InterfaceImmersion.cpp'
     symbol: '__imp_?ChangeBaseParamsPolar@CImmEffect@@QAEHJKPAUFEELIT_ENVELOPE@@KKKKK@Z'
