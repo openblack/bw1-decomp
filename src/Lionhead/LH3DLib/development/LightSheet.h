@@ -46,8 +46,8 @@ struct LightSheet
 
 	// BW1W120 0083e690 BW1M119 010cd9e0 (LHCombined Release)
 	LightSheet();
-	// BW1W120 0083e6b0 BW1M119 010afde0
-	~LightSheet();
+	// BW1W120 inlined BW1M119 010afde0
+	~LightSheet() { Close(); }
 
 	// Non-virtual methods
 
@@ -55,6 +55,8 @@ struct LightSheet
 	void Update(float time);
 	// BW1W120 0083e8c0 BW1M119 0100fad0 (LHCombined Release)
 	void DoTheDrawing(LH3DMaterial* material);
+	// BW1W120 inlined BW1M119 inlined
+	void SetWaveHeight(float height) { WaveHeight = height; }
 	// BW1W120 inlined BW1M119 011af650
 	void SetScaleFac(float scale_fac) { ScaleFac = scale_fac; }
 	// BW1W120 0083e710 BW1M119 010cd630 (LHCombined Release)

@@ -71,11 +71,6 @@ inline MESH_LIST Object::GetMesh() const
 	return MSH_DUMMY;
 }
 
-inline LightSheet::~LightSheet()
-{
-	Close();
-}
-
 GLightSheet::GLightSheet(const LHPoint& origin, float radius, LH3DColor colour, float wave_height, float scale_fac,
                          uint32_t num_samples)
 {

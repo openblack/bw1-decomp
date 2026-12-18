@@ -18,17 +18,19 @@ class GSpellIconInfo : public GMultiMapFixedInfo
 {
 public:
 	MESH_LIST Mesh;
-	uint32_t  field_0x124;
+	float     RadiusFromCitadel;
 	float     GatheringChantAddPerGameTurn;
 
 	// Override methods
 
-	// BW1W120 00725fb0 BW1M119 0152e340
-	virtual ~GSpellIconInfo();
-	// BW1W120 00725f40 BW1M119 0152e450
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
 	// BW1W120 00725f30 BW1M119 0152c180
-	virtual MESH_LIST GetMesh() const;
+	virtual MESH_LIST GetMesh() const { return Mesh; }
+	// BW1W120 00725f40 BW1M119 0152e450
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
+	{
+		info_count = SPELL_ICON_INFO_LAST;
+		return Infos;
+	}
 
 	// Static data
 

@@ -2151,6 +2151,11 @@ add_relocations:
   - source: 0x00719933
     type: x86_rel32
     target: '_strlwr'
+# GSpellIconInfo::Infos + 0x258
+  - source: 0x0072AA27
+    type: x86_abs32
+    target: '?Infos@GSpellIconInfo@@2PAV1@A'
+    addend: 0x258
 # CMP is the end of GMagicInfo::Infos for Town::SaveObject's loop over the town's magic types.
   - source: 0x00740BD8
     type: x86_abs32

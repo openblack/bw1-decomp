@@ -1777,6 +1777,11 @@ add_relocations:
   - source: 0x00709B13
     type: x86_rel32
     target: '_strlwr'
+# GSpellIconInfo::Infos + 0x258
+  - source: 0x0071A617
+    type: x86_abs32
+    target: '?Infos@GSpellIconInfo@@2PAV1@A'
+    addend: 0x258
 # SpellWater: references from code no function symbol covers.
   - source: 0x00722422
     type: x86_abs32
