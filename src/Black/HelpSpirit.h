@@ -21,8 +21,10 @@ struct LHCoord;
 struct LHPoint;
 struct MapCoords;
 
-#define HELP_SPIRIT_POINT_SIDE_OFFSET   8.0f
-#define HELP_SPIRIT_POINT_HEIGHT_OFFSET 5.0f
+#define HELP_SPIRIT_POINT_SIDE_OFFSET              8.0f
+#define HELP_SPIRIT_POINT_HEIGHT_OFFSET            5.0f
+#define HELP_SPIRIT_INTERRUPT_COUGH_COUNT          5
+#define HELP_SPIRIT_BITTER_INTERRUPT_COMMENT_COUNT 8
 
 class HelpSpirit : public Object
 {
@@ -101,6 +103,8 @@ public:
 	void Home(bool32_t disappear);
 	// BW1W120 005c5250 BW1M119 inlined
 	HELPDUDE_ENUM GetDudeType() const;
+	// BW1W120 005c5260 BW1M119 inlined
+	static HELPDUDE_ENUM GetDudeType(HELP_SPIRIT_TYPE type);
 };
 
 #endif /* BW1_DECOMP_HELP_SPIRIT_INCLUDED_H */

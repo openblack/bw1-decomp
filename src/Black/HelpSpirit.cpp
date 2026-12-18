@@ -1,9 +1,12 @@
 #include "HelpSpirit.h"
 
+#include <chlasm/HelpTextEnums.h> /* For HELP_TEXT_INTERRUPTION_01, HELP_TEXT_INTERRUPTION_06, HELP_TEXT_INTERRUPTION_14, HELP_TEXT_INTERRUPTION_19 */
+
 #include "Game.h"
 #include "HelpDudeControl.h"
 #include "HelpSystem.h"
 #include "Landscape.h"
+#include "Rand.h" /* For struct GRand */
 
 uint32_t HelpSpirit::SaveObject(LHOSFile& param_1, const MapCoords* param_2)
 {
@@ -14,6 +17,8 @@ bool32_t HelpSpirit::ValidForPlaceInHand(GInterfaceStatus* param_1)
 {
 	return false;
 }
+
+void HelpSpirit::Create3DObject() {}
 
 void HelpSpirit::Eject(bool32_t appear)
 {
@@ -29,6 +34,12 @@ void HelpSpirit::Eject(bool32_t appear)
 		HelpDudeControl* dudeControl = GGame::g_game->help_system->DudeControl;
 		dudeControl->EmitDude(GetDudeType());
 	}
+}
+
+void HelpSpirit::InterruptTalking(bool32_t disappear)
+{
+	HelpDudeControl* dudeControl = GGame::g_game->help_system->DudeControl;
+	dudeControl->InterruptTalking(GetDudeType(), disappear);
 }
 
 bool32_t HelpSpirit::IsEjected() const
@@ -170,9 +181,32 @@ HELPDUDE_ENUM HelpSpirit::GetDudeType() const
 	return Type == HELP_SPIRIT_TYPE_GOOD ? HELPDUDE_GOOD : HELPDUDE_EVIL;
 }
 
+HELPDUDE_ENUM HelpSpirit::GetDudeType(HELP_SPIRIT_TYPE type)
+{
+	return type == HELP_SPIRIT_TYPE_GOOD ? HELPDUDE_GOOD : HELPDUDE_EVIL;
+}
+
 uint32_t HelpSpirit::Process()
 {
 	ProcessPointAtObject();
 	ProcessLookAtObject();
 	return true;
+}
+
+uint32_t HelpSpirit::GetBitterInterruptComment(HELP_SPIRIT_TYPE type)
+{
+	if (type == HELP_SPIRIT_TYPE_GOOD)
+	{
+		return HELP_TEXT_INTERRUPTION_06 + GRand::LocalRand(HELP_SPIRIT_BITTER_INTERRUPT_COMMENT_COUNT);
+	}
+	return HELP_TEXT_INTERRUPTION_19 + GRand::LocalRand(HELP_SPIRIT_BITTER_INTERRUPT_COMMENT_COUNT);
+}
+
+uint32_t HelpSpirit::GetInterruptCough(HELP_SPIRIT_TYPE type)
+{
+	if (type == HELP_SPIRIT_TYPE_GOOD)
+	{
+		return HELP_TEXT_INTERRUPTION_01 + GRand::LocalRand(HELP_SPIRIT_INTERRUPT_COUGH_COUNT);
+	}
+	return HELP_TEXT_INTERRUPTION_14 + GRand::LocalRand(HELP_SPIRIT_INTERRUPT_COUGH_COUNT);
 }
