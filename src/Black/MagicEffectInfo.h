@@ -21,10 +21,10 @@ class GMagicEffectInfo : public GEffectInfo
 {
 public:
 	char             name[0x30]; /* 0x34 */
-	uint32_t         field_0x64;
-	uint32_t         field_0x68;
-	uint32_t         field_0x6c;
-	uint32_t         field_0x70;
+	float            TimerWhenOneShot;
+	float            TimerWhenPlayerCasting;
+	float            TimerWhenCreatureCasting;
+	float            TimerWhenComputerPlayerCasting;
 	float            Life;
 	float            CostToCreate;
 	float            CostPerEvent;
@@ -35,46 +35,38 @@ public:
 	bool32_t         CreatesReactionOnEvent;
 	REACTION         ReactionType;
 	CREATURE_DESIRES PerceivedPlayerDesire;
-	uint32_t         field_0x9c;
+	CREATURE_DESIRES SecondPerceivedPlayerDesire;
 	TOWN_DESIRE_INFO PerceivedPlayerTownDesire;
-	uint32_t         field_0xa4;
-	float            field_0xa8;
-	float            field_0xac;
-	float            field_0xb0;
-	float            field_0xb4;
-	float            field_0xb8;
-	float            field_0xbc;
-	float            field_0xc0;
+	float            AggressiveRangeMin;
+	float            AggressiveRangeMax;
+	float            CalculatedCostForOneTurn;
+	float            CostForOneAppliedEffect;
+	float            GameTurnsToCreateForOneVillager;
+	float            TempNumVillagers;
+	float            CostForTempVillagers;
+	float            CostInRealTimeToCreate;
 	float            ImpressiveMultiplier;
 	float            Impressiveness;
-	uint32_t         field_0xcc;
-	uint32_t         field_0xd0;
-	uint32_t         field_0xd4;
-	uint32_t         field_0xd8;
-	uint32_t         field_0xdc;
-	uint32_t         field_0xe0;
-	uint32_t         field_0xe4;
-	uint32_t         field_0xe8;
-	uint32_t         field_0xec;
-	uint32_t         field_0xf0;
-	uint32_t         field_0xf4;
+	bool32_t         UsesTribalPower[TRIBE_TYPE_LAST];
+	bool32_t         AggressiveInCreatureFight;
+	bool32_t         DefensiveInCreatureFight;
 	HELP_TEXT        HelpEnum;
 	HELP_TEXT        LastHelpEnum;
-	uint32_t         NearlyLearntHelpText;
-	uint32_t         LearntHelpText;
+	HELP_TEXT        NearlyLearntHelpText;
+	HELP_TEXT        LearntHelpText;
 #ifdef VERSION_BW1WCI
-	uint32_t field_0x108;
+	HELP_TEXT TykeLearntHelpText;
 #endif
 	uint32_t FOVHelpMessageSet;
 	uint32_t FOVHelpCondition;
 	uint32_t ToolTip;
-	float    field_0x114;
-	float    field_0x118;
+	float    AggressiveAttackValue;
+	float    ComputerCastDuration;
 
 	// Override methods
 
 	// BW1W120 00524e30 BW1M119 010d0e50
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count);
 
 	// Static data
 
@@ -92,7 +84,7 @@ public:
 	TRIBE_TYPE GetTribalPowerTribe(GPlayer* player) const;
 
 	// Out of line: LoadBinary at 0042d5e0, Load at 0042d570.
-	INFO_DATA_BLOCK(name, field_0x118)
+	INFO_DATA_BLOCK(name, ComputerCastDuration)
 	INFO_DERIVED_LOADERS(38, "Effect.h", GEffectInfo)
 };
 #ifdef VERSION_BW1WCI

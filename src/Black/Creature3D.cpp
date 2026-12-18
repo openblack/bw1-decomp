@@ -77,6 +77,8 @@
 #include "PileFood.h"
 #include "MobileObject.h"
 
+#define LH3D_CREATURE_FIGHT_QUEUE_ACTION_MASK 0x3fff
+
 // Size of a route-planner square in world units.
 const float RouteSquareSize = 80.0f;
 // Fraction of the arena radius beyond which stepping further out is refused.
@@ -2857,15 +2859,15 @@ void LH3DCreature::StateSwitch()
 				{
 					if (creature->arena)
 					{
-						creature->arena->SetSpellSelection((MAGIC_TYPE)field_0x4b28, creature, false);
+						creature->arena->SetSpellSelection(FightSpell, creature, false);
 					}
-					if (GMagicEffectInfo::GetInfo()[field_0x4b28].field_0xf0)
+					if (GMagicEffectInfo::GetInfo()[FightSpell].AggressiveInCreatureFight)
 					{
-						creature->CastSpellOnObject((MAGIC_TYPE)field_0x4b28, FightCreature->creature, 2.0f, false);
+						creature->CastSpellOnObject(FightSpell, FightCreature->creature, 2.0f, false);
 					}
-					else if (GMagicEffectInfo::GetInfo()[field_0x4b28].field_0xf4)
+					else if (GMagicEffectInfo::GetInfo()[FightSpell].DefensiveInCreatureFight)
 					{
-						creature->CastSpellOnObject((MAGIC_TYPE)field_0x4b28, creature, 2.0f, false);
+						creature->CastSpellOnObject(FightSpell, creature, 2.0f, false);
 					}
 				}
 				field_0x4b2c = 0;
@@ -4666,9 +4668,9 @@ void LH3DCreature::CheckFightQueue()
 	}
 	else if (MoveState == LH3D_CREATURE_STATE_FIGHT_MAIN && FightQueueSize != 0)
 	{
-		if (action & 0x8000)
+		if (action & LH3D_CREATURE_FIGHT_QUEUE_SIDE_STEP)
 		{
-			StartFightAction(action & 0x3fff, 0.0f);
+			StartFightAction(action & LH3D_CREATURE_FIGHT_QUEUE_ACTION_MASK, 0.0f);
 			if (GGame::g_game->MyPlayer() == creature->GetPlayer())
 			{
 				GGame::g_game->help_profile->Trigger(HELP_EVENT_TYPE_39);
@@ -4681,9 +4683,9 @@ void LH3DCreature::CheckFightQueue()
 				CLAMP(creature->mind->learning.FightStyle, -1.0f, 1.0f);
 			}
 		}
-		else if (action & 0x4000)
+		else if (action & LH3D_CREATURE_FIGHT_QUEUE_SPELL)
 		{
-			field_0x4b28 = action & 0x3fff;
+			FightSpell = static_cast<MAGIC_TYPE>(action & LH3D_CREATURE_FIGHT_QUEUE_ACTION_MASK);
 			StateSet(LH3D_CREATURE_STATE_START_FIGHT_CAST);
 			CurrentAnim = C_FIGHT_EXTRA_CAST;
 			if (GGame::g_game->MyPlayer() == creature->GetPlayer())

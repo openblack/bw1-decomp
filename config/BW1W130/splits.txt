@@ -1913,7 +1913,7 @@ Black/MagicHand.cpp:
 Black/MagicInfo.cpp:
 	.text       start:0x005FEEC0 end:0x005FF3C0
 	.CRT$XCU    start:0x00A46EA4 end:0x00A46EA8 align:4
-	.data       start:0x00C74898 end:0x00C748C0
+	.data       start:0x00C74898 end:0x00C748BD
 	.bss        start:0x00DB8CE8 end:0x00DB8D98
 
 Black/MagicLivingInfo.cpp:

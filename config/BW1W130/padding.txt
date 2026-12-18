@@ -2513,6 +2513,16 @@
 0x005FE8F3 padding_bytes d80db4f38a00d91de993ffffff  # MagicForestInfo
 0x005FE982 padding_bytes 5f8bc65ec204005f33c05ec20400  # MagicForestInfo
 0x005FE9D4 padding_bytes c40cc35f5e33c0e9a2ffffff  # MagicForestInfo
+0x005FEF09 copy_run 0x005FEE89  # MagicInfo
+0x005FEF38 jmp_run 0x005FEF09  # MagicInfo
+0x005FEF55 jmp_run 0x005FEF38  # MagicInfo
+0x005FEF95 jmp_run 0x005FEF55  # MagicInfo
+0x005FF0DB jmp_run 0x005FEF95  # MagicInfo
+0x005FF1A3 copy_run 0x005FF0DB  # MagicInfo
+0x005FF219 jmp_run 0x005FF1A3  # MagicInfo
+0x005FF319 jmp_run 0x005FF219  # MagicInfo
+0x005FF349 copy_run 0x005FF319  # MagicInfo
+0x005FF38B copy_run 0x005FF349  # MagicInfo
 0x005FF483 padding_bytes 00c20400d90598f38a00c20400  # MagicLivingInfo
 0x005FF4B3 padding_bytes 8bcee8e374e3ff4fe9c3ffffff  # MagicLivingInfo
 0x005FF50B padding_bytes c65ec20400  # MagicObjectInfo
