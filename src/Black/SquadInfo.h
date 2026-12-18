@@ -31,10 +31,8 @@ public:
 
 	// Override methods
 
-	// BW1W120 006e07b0 BW1M119 0113c920
-	virtual ~GSquadInfo();
 	// BW1W120 006e0750 BW1M119 0113cb70
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& num_infos);
 };
 
 #endif /* BW1_DECOMP_SQUAD_INFO_INCLUDED_H */
