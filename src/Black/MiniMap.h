@@ -23,6 +23,8 @@ static_assert(sizeof(MiniMapCell) == 0xc, "Data type is of wrong size");
 
 #define MINI_MAP_SIZE 64
 
+#define MINI_MAP_METRES_PER_CELL 80.0f
+
 class MiniMap
 {
 public:
@@ -47,6 +49,8 @@ public:
 	void DrawMap();
 	// BW1W120 00797590 BW1M119 01541c30
 	LHPoint CalcPoint(float x, float z, float* map_height);
+	// BW1W120 00797760 BW1M119 01541b70
+	void CalcPoint(LHPoint& point, float* land_x, float* land_z);
 	// BW1W120 0079da40 BW1M119 015aea20
 	void DrawMarker(const LH3DColor& colour, LHPoint pos, LH3DObject* object, float angle, float scale);
 
