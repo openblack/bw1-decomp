@@ -1,3 +1,5 @@
+static int32_t Unused = 0;
+
 #include "GameTimeConstants.h"
 #include "CreatureAttitudeConstants.h"
 #include "WhiteColour.h"    /* For white */

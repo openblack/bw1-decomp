@@ -1634,6 +1634,40 @@
 0x0050D844 copy_run 0x0050D82B
 0x0050D863 copy_run 0x0050D844
 0x0050D898 jmp_run 0x0050D863
+0x0050D8F8 padding_bytes b80100e998ffffff  # Dance
+0x0050D91B padding_bytes e82963efff  # Dance
+0x0050D945 padding_bytes c705385bd400ffffffffc3  # Dance
+0x0050D9F3 padding_bytes d80df0e98a00d91de943ffffff  # Dance
+0x0050DA23 padding_bytes 8bcee8738ff2ff4f75f05f5ec3  # Dance
+0x0050DAF6 padding_bytes ff83c4088be923ffffff  # Dance
+0x0050DB2A padding_bytes b8146fc600c3  # Dance
+0x0050DF1B padding_bytes e8295defff  # Dance
+0x0050E119 padding_bytes f68be9fbfdffff  # Dance
+0x0050E1A1 padding_bytes 008bcee85eb908005f5e5b83c418c3  # Dance
+0x0050E236 padding_bytes 83c408c333e961ffffff  # Dance
+0x0050E337 padding_bytes f38a005fe9f6feffff  # Dance
+0x0050E3B5 padding_bytes c3d94424085fe977ffffff  # Dance
+0x0050E475 padding_bytes a75f5e5d5b83e935ffffff  # Dance
+0x0050E4D1 padding_bytes c675cf8b3f85ff75bf5ee995ffffff  # Dance
+0x0050E5A4 padding_bytes c675cb8b3f85ff75bb5e5fc3  # Dance
+0x0050E694 padding_bytes 175f5eb8010000e904ffffff  # Dance
+0x0050E756 padding_bytes 06b8010000e934ffffff  # Dance
+0x0050E7E2 padding_bytes 5e83c408c20400  # Dance
+0x0050E7EA padding_bytes b80a000000c3  # Dance
+0x0050E805 padding_bytes 405a20002b8108010000c3  # Dance
+0x0050EAE9 padding_bytes 0405405bd400c3  # Dance
+0x0050EDE4 padding_bytes 005ec204005f33c05ec20400  # Dance
+0x0050EE76 padding_bytes 00007505b8e964ffffff  # Dance
+0x0050EECA padding_bytes b8646fc600c3  # Dance
+0x0050EEF8 padding_bytes 010000e9c8ffffff  # Dance
+0x0050EF83 padding_bytes 890f8957048977085f5ec20400  # DanceEditState
+0x0050EFAB padding_bytes e8994cefff  # DanceEditState
+0x0050EFD7 padding_bytes 706cd400e9cbffffff  # DanceEditState
+0x0050F009 padding_bytes d981ac000000c3  # DanceEditState
+0x0050F061 padding_bytes 56e87679f2ff83c4088bc65ec20400  # DanceEditState
+0x0050F0CF padding_bytes c3  # DanceGameTime
+0x0050F123 padding_bytes d80db4948d00d91d7c6cd400c3  # DanceGameTime2
+0x0050F14B padding_bytes e8f94aefff  # DanceGameTime2
 0x00511D2B call_rel32 0x00403C49  # DanceShape
 0x00511E01 copy_run 0x00511D2B  # DanceShape
 0x00511E72 jmp_run 0x00511E01  # DanceShape

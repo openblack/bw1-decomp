@@ -113,6 +113,12 @@ extern const char DanceGroupActionNames[][64] = {
 
 
 
+inline GBaseInfo* GDanceInfo::GetBaseInfo(uint32_t& num_infos)
+{
+	num_infos = DANCE_INFO_LAST;
+	return Infos;
+}
+
 GDanceInfo GDanceInfo::Infos[DANCE_INFO_LAST];
 
 

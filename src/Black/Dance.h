@@ -66,18 +66,14 @@ public:
 	virtual void ToBeDeleted(int delete_now);
 	// BW1W120 0050c250 BW1M119 012ac440
 	virtual int Get3DSoundPos(LHPoint* param_1);
-#ifndef VERSION_BW1W100
 	// BW1W120 0050b710 BW1M119 012ab1d0
 	virtual bool32_t IsScriptContainer() const { return true; }
-#endif
 	// BW1W120 0050b720 BW1M119 012ab210
 	virtual GFootpathLink* GetFootpathLink() { return FootpathLink; }
-#ifndef VERSION_BW1W100
 	// BW1W120 0050b730 BW1M119 012ab250
 	virtual bool32_t IsDance() const { return true; }
 	// BW1W120 0050b740 BW1M119 012ab280
 	virtual const char* GetText() { return "Dance"; }
-#endif
 	// BW1W120 0050b750 BW1M119 012ab2b0
 	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_DANCE; }
 	// BW1W120 0050b760 BW1M119 012ab2e0
