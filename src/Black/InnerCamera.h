@@ -114,7 +114,7 @@ struct InnerCamera
 	virtual void FocusOnSubMesh(LH3DMesh* param_1, int param_2, float param_3, float param_4, float param_5);
 	// BW1W120 007957c0 BW1M119 01543b70
 	virtual void TriggerIntro(bool param_1, Zoomer3d* param_2, Zoomer3d* param_3);
-	// BW1W120 007974d0 BW1M119 015420d0
+	// BW1W120 007974c0 BW1M119 015420d0
 	virtual ~InnerCamera();
 
 	// Constructors
