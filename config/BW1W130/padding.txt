@@ -3197,6 +3197,8 @@
 0x0064CC73 padding_bytes e400000083c4245fe975ffffff  # PlaceSupport
 0x0064CEA9 padding_bytes 50e8cf98fbffc3  # PlaceSupport
 0x0064CFE5 padding_bytes 1a1f0083c4105e83c418c3  # PlaceSupport
+0x0065ADA2 padding_bytes c408c3d90590f38a005e83c408c3  # PlayerComputer
+0x0065AE52 padding_bytes 85f675f15fb8010000e942ffffff  # PlayerComputer
 0x00662982 padding_bytes d90598f38a005d5b83c410c20400  # PlayerComputerInfo
 0x00663836 padding_bytes cedc00a3a4e942f1ffff  # PlayerComputerInfo
 0x00666019 padding_bytes a3d4e916d8ffff  # PlayerComputerInfo
