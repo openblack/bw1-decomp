@@ -3038,12 +3038,12 @@ Black/StoragePit.cpp:
 	.bss        start:0x00E28928 end:0x00E2892C
 
 Black/Stream.cpp:
-	.text       start:0x00750420 end:0x00751100
+	.text       start:0x00750420 end:0x00751010
 	.data       start:0x00C961A0 end:0x00C961F4
 	.bss        start:0x00E2892C end:0x00E28940
 
 Black/StreetLantern.cpp:
-	.text       start:0x00751100 end:0x00751750
+	.text       start:0x00751010 end:0x00751750
 	.data       start:0x00C961F4 end:0x00C96214
 	.bss        start:0x00E28940 end:0x00E28948
 

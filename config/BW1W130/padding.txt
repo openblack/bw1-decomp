@@ -4558,6 +4558,13 @@
 0x0072F726 copy_run 0x0072F6E2  # SpellSeed
 0x0072F748 copy_run 0x0072F726  # SpellSeed
 0x0072F768 copy_run 0x0072F748  # SpellSeed
+0x00739598 padding_bytes b80100e9a8feffff  # StreetLantern
+0x007395E9 padding_bytes 00005f8bc65ec3  # StreetLantern
+0x00739757 padding_bytes 33c08941e989feffff  # StreetLantern
+0x007397B3 padding_bytes e89399feff5f5e83e995ffffff  # StreetLantern
+0x00739803 padding_bytes 75cd5f5ec3909090909032c0c3  # StreetLantern
+0x00739A66 padding_bytes 8b765485f675e45e5bc3  # StreetLantern
+0x00739B35 padding_bytes 5ec204005f33e926ffffff  # StreetLantern
 0x00739BDB jmp_run 0x00739B35  # StreetLight
 0x00739C36 jmp_run 0x00739BD7  # StreetLight
 0x00739C83 copy_run 0x00739C36  # StreetLight
