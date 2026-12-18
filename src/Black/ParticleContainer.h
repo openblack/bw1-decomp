@@ -67,6 +67,8 @@ public:
 
 	// BW1W120 inlined BW1M119 inlined
 	GParticleContainer() { SetToZero(); }
+	// BW1W120 0063e0f0 BW1M119 0109aa00
+	GParticleContainer(const MapCoords& coords, GameThingWithPos* thing, const GSpotVisualInfo* info, float scale);
 
 	// BW1W120 0063e1b0 BW1M119 010a0640
 	void SetToZero();
@@ -82,6 +84,8 @@ public:
 	float GetParticleStrength() { return ParticleStrength; }
 	// BW1W120 0063e280 BW1M119 0105b480
 	uint32_t Process();
+	// BW1W120 0063e410 BW1M119 01011210
+	bool32_t Init(const MapCoords& coords, PARTICLE_TYPE type, float scale, long duration);
 	// BW1W120 0063e4b0 BW1M119 0109de20
 	static GParticleContainer* Create(const MapCoords& coords, GameThingWithPos* thing, const GSpotVisualInfo* info,
 	                                  float, long);
