@@ -329,6 +329,10 @@
 0x004DC3CB call_rel32 0x00401879  # CreatureMentalDesire
 0x004DC42B call_rel32 0x00401879  # CreatureMentalDesire
 0x004DC7FB call_rel32 0x00401879  # CreatureMentalDesire
+0x004DD13B call_rel32 0x00401879  # CreatureMentalDesireSource
+0x004DE26B call_rel32 0x00401879  # CreatureMentalDesireSource
+0x004DE5CA call_indirect 0x008A9048  # CreatureMentalDesireSource: __imp__TextOutA@20
+0x004DE7BB call_rel32 0x00401879  # CreatureMentalDesireSource
 0x004DE8DB call_rel32 0x00401879  # CreatureMentalDesireSourceValues
 0x004DE94A call_indirect 0x008A9328  # CreatureMentalDesireSourceValues: __imp_LHEditBox...
 0x004DE96A call_indirect 0x008A901C  # CreatureMentalDesireSourceValues: __imp__TrackMouseEvent@4

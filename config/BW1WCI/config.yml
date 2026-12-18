@@ -1292,6 +1292,11 @@ add_relocations:
     type: x86_abs32
     target: '?SetCheatDominantDesire@CreatureMental@@QAEXW4CREATURE_DESIRES@@MH@Z'
     addend: 0x6B
+# CreatureDesires::InitialiseSources walks the Sources field one entry past g_CreatureInitialDesireInfos.
+  - source: 0x004EEB4A
+    type: x86_abs32
+    target: '?g_CreatureInitialDesireInfos@CreatureInitialDesireInfo@@2PAV1@A'
+    addend: 0x4610
 # The atexit thunks of CreatureMentalMisc's static arrays start from one past their last entry.
   - source: 0x004F35B7
     type: x86_abs32
