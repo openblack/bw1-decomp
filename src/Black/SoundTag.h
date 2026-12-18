@@ -53,6 +53,10 @@ public:
 	static SoundTag* Create(GameThingWithPos* thing, unsigned long sample, bool follow, unsigned long play_type,
 	                        unsigned long loop_count, bool32_t doppler, bool32_t positional,
 	                        AUDIO_SFX_BANK_TYPE bank_type, int delay);
+	// BW1W120 0071e8c0 BW1M119 0151bbf0
+	static SoundTag* Create(GameThingWithPos* thing, const LHPoint& offset, unsigned long sample, bool follow,
+	                        unsigned long play_type, unsigned long loop_count, bool32_t doppler, bool32_t positional,
+	                        AUDIO_SFX_BANK_TYPE bank_type, int delay);
 	// BW1W120 0071e920 BW1M119 0151ba70
 	static SoundTag* Create(const LHPoint& pos, unsigned long sample, bool follow, unsigned long play_type,
 	                        unsigned long loop_count, bool32_t doppler, bool32_t positional, ATMOS_TYPE atmos_type,
