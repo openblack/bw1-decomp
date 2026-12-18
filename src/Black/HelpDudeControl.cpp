@@ -440,29 +440,6 @@ void HelpDudeControl::ClearLookPoint(HELPDUDE_ENUM dude)
 	HasLookPoint[dude] = false;
 }
 
-#ifdef VERSION_BW1WCI
-void HelpDudeControl::PlayAnimAtPosFlyIn(HELPDUDE_ENUM dude, const LHPoint& pos, ANIMLIST anim, float speed)
-{
-	if (States[dude] == HELPDUDE_CONTROL_STATE_HOME)
-	{
-		return;
-	}
-	if (anim == ANIM_STAND)
-	{
-		if (Dudes[dude]->IsAnimPlaying())
-		{
-			Dudes[dude]->SetState(HELPDUDESTATE_HOVER, false);
-		}
-		return;
-	}
-	Dudes[dude]->PlayAnimAtPosFlyIn(pos, anim, speed);
-	PointMode[dude] = HELPDUDE_POINT_MODE_NONE;
-	FlyToPoint[dude] = true;
-	PointSideOffset[dude] = 0.0f;
-	PointHeightOffset[dude] = 0.0f;
-}
-#endif
-
 void HelpDudeControl::Update(float time_inc, float alignment)
 {
 	ActiveDude = 0;
