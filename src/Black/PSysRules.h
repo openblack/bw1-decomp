@@ -2147,6 +2147,8 @@ public:
 static_assert(sizeof(ER_EmitFromParentAtom::CollectionData) == 0x2c, "Data type is of wrong size");
 static_assert(sizeof(ER_EmitFromParentAtom) == 0x4c, "Data type is of wrong size");
 
+#define ATOMS_AT_EP_TARGET_DEFAULT_ATOM_COUNT 5
+
 class UR_AtomsAtEPTarget : public AtomCreateRule
 {
 public:
