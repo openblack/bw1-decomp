@@ -914,19 +914,42 @@ Black/Creed.cpp:
 
 Black/Dance.cpp:
 	.text       start:0x005099A0 end:0x0050AFD0
-	.rdata      start:0x008C2848 end:0x008C3F80
+	.rdata      start:0x008C2848 end:0x008C3F74
 	.rdata$r    start:0x0099B448 end:0x0099B554
 	.CRT$XCU    start:0x009B64C4 end:0x009B64D4 align:4
-	.data       start:0x00BD5DE8 end:0x00BD77E0
+	.data       start:0x00BD5DE8 end:0x00BD5E60
 	.bss        start:0x00C9C9A8 end:0x00CB4AE8 align:8
 
+Black/DanceAnimEntry.cpp:
+	.data       start:0x00BD5E60 end:0x00BD77E0
+
+Black/DanceEditState.cpp:
+	.text       start:0x0050AFD0 end:0x0050B0E0
+	.rdata      start:0x008C3F74 end:0x008C449C
+	.rdata$r    start:0x0099B554 end:0x0099B5B0
+	.CRT$XCU    start:0x009B64D4 end:0x009B64DC align:4
+	.data       start:0x00BD77E0 end:0x00BD7800
+	.bss        start:0x00CB4AE8 end:0x00CB4AF0
+
+Black/DanceGameTime.cpp:
+	.text       start:0x0050B0E0 end:0x0050B110
+	.rdata      start:0x008C449C end:0x008C44A4
+	.CRT$XCU    start:0x009B64DC end:0x009B64E0 align:4
+	.bss        start:0x00CB4AF0 end:0x00CB4AF8
+
+Black/DanceGameTime2.cpp:
+	.text       start:0x0050B110 end:0x0050B160
+	.rdata      start:0x008C44A4 end:0x008C44AC
+	.CRT$XCU    start:0x009B64E0 end:0x009B64E8 align:4
+	.bss        start:0x00CB4AF8 end:0x00CB4B00
+
 Black/DanceGroup.cpp:
-	.text       start:0x0050AFD0 end:0x0050C650
-	.rdata      start:0x008C3F80 end:0x008C45D4
-	.rdata$r    start:0x0099B558 end:0x0099B600
-	.CRT$XCU    start:0x009B64D4 end:0x009B64F0 align:4
-	.data       start:0x00BD77E0 end:0x00BD7840
-	.bss        start:0x00CB4AE8 end:0x00CB4B0C
+	.text       start:0x0050B160 end:0x0050C650
+	.rdata      start:0x008C44AC end:0x008C45D4
+	.rdata$r    start:0x0099B5B0 end:0x0099B600
+	.CRT$XCU    start:0x009B64E8 end:0x009B64F0 align:4
+	.data       start:0x00BD7800 end:0x00BD7840
+	.bss        start:0x00CB4B00 end:0x00CB4B0C
 
 Black/DanceKey.cpp:
 	.text       start:0x0050C650 end:0x0050D7F0
