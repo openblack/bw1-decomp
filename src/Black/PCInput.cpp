@@ -259,8 +259,6 @@ extern bool VideoUnskippable;
 extern bool32_t UserPaused;
 // BW1W120 00d019d8
 extern bool FreeMove;
-// BW1W120 00d3f008
-extern LH3DMaterial* HairMaterial;
 // BW1W120 00557f90 BW1M119 01312b40
 void GameLoadingBox(bool finished);
 

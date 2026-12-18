@@ -1196,11 +1196,11 @@ LH_RETURN __cdecl GSetup::FeatureMapCommandProcess(long command, LHScriptPramX<c
 		coords = GetScriptPos(params->text[0]);
 		coords.SetAltitude(params->flt[2]);
 		const GMobileStaticInfo* info = &GMobileStaticInfo::GetInfo()[params->number[1]];
-		float                    yAngle = params->flt[3];
-		float                    scale = params->flt[4];
-		float                    xAngle = params->flt[5];
-		float                    zAngle = params->flt[6];
-		LastDebugObject = MobileStatic::Create(coords, info, NULL, NULL, yAngle, scale, xAngle, zAngle);
+		float                    xAngle = params->flt[3];
+		float                    yAngle = params->flt[4];
+		float                    zAngle = params->flt[5];
+		float                    scale = params->flt[6];
+		LastDebugObject = MobileStatic::Create(coords, info, NULL, NULL, xAngle, yAngle, zAngle, scale);
 		LastObject = LastDebugObject;
 		return LH_OK;
 	}
@@ -1798,7 +1798,7 @@ bool32_t GSetup::SaveAllMap(char* file_name)
 			}
 		}
 	}
-	for (GBaseOnly* base = GBaseOnly::AllBases.Get(); base != NULL; base = base->next)
+	for (GBaseOnly* base = GBaseOnly::AllBases; base != NULL; base = base->next)
 	{
 		base->SaveObject(file, NULL);
 	}

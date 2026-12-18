@@ -159,6 +159,10 @@ public:
 	// BW1W120 007be1f0 BW1M119 011679c0 (LHCombined Release)
 	uint32_t TruncateFromSegment(char* segment_name);
 	// BW1W120 inlined BW1M119 inlined
+	uint32_t GetSegmentPosition();
+	// BW1W120 inlined BW1M119 inlined
+	void SeekSegment(int offset);
+	// BW1W120 inlined BW1M119 inlined
 	long ReadLong()
 	{
 		long value;

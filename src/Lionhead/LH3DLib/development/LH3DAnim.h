@@ -14,6 +14,8 @@
 // Forward Declares
 
 struct AnimInfo;
+struct CAnim;
+struct CFrame;
 struct LH3DAnim;
 struct LH3DMesh;
 class LHFile;
@@ -40,30 +42,44 @@ struct LH3DAnimSet
 
 	// BW1W120 006170e0 BW1M119 01112980
 	LH3DAnimSet();
+	// BW1W120 00617110 BW1M119 011128c0
+	~LH3DAnimSet();
 
 	// Non-virtual methods
 
 	// BW1W120 00619b80 BW1M119 0110f440
-	uint32_t ReadBinaryNew(LHFile* param_2, AnimInfo* param_3, AnimInfo* param_4);
+	uint32_t ReadBinaryNew(LHFile* file, AnimInfo* info, AnimInfo* other_info);
 	// BW1W120 006199f0 BW1M119 0110f640
 	uint32_t ReadBinaryOld(LHFile* file, AnimInfo* info, AnimInfo* other_info);
 	// BW1W120 00619c90 BW1M119 0110f2a0
 	void WriteBinary(LHFile* file, long count, CAnim* anim);
+	// BW1W120 00619da0 BW1M119 null
+	uint32_t LoadAnim(char* filename, long anim, AnimInfo* info, long category, long index, bool32_t check,
+	                  CFrame* stand, LH3DMesh* mesh, LHMatrix* base, LHMatrix* inverse_base, LH3DAnimSet* sets,
+	                  long set, long bone_count);
 };
 
 struct LH3DAnim;
 
+enum LH3D_ANIM_SOUND_TYPE
+{
+	LH3D_ANIM_SOUND_TYPE_SOUND = 0,
+	LH3D_ANIM_SOUND_TYPE_HAIR = 1,
+	LH3D_ANIM_SOUND_TYPE_GENERIC_SOUND = 2,
+};
+
 struct LH3DAnimSound
 {
-	uint32_t       field_0x0;
-	long           Frame;
-	long           Sound;
-	int            Variation;
-	LH3DAnimSound* Next;
+	LH3D_ANIM_SOUND_TYPE Type;
+	long                 Frame;
+	long                 Sound;
+	int                  Variation;
+	LH3DAnimSound*       Next;
 
 	// BW1W120 inlined BW1M119 inlined
-	LH3DAnimSound(long frame, long sound, int variation, LH3DAnimSound* next)
-		: field_0x0(0), Frame(frame), Sound(sound), Variation(variation), Next(next)
+	LH3DAnimSound(long frame, long sound, int variation, LH3DAnimSound* next,
+	              LH3D_ANIM_SOUND_TYPE type = LH3D_ANIM_SOUND_TYPE_SOUND)
+		: Type(type), Frame(frame), Sound(sound), Variation(variation), Next(next)
 	{
 	}
 };
