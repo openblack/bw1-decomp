@@ -103,7 +103,7 @@ public:
 	// BW1W120 00749a60 BW1M119 0156b250
 	void Add(PlannedMultiMapFixed* planned);
 	// BW1W120 00749aa0 BW1M119 0156b140
-	void Add(BuildingSite* param_1);
+	void Add(BuildingSite* site);
 	// BW1W120 00749b10 BW1M119 0156b070
 	void Remove(PlannedMultiMapFixed* planned);
 	// BW1W120 00749b50 BW1M119 0156af60
