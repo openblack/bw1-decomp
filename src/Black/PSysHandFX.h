@@ -20,7 +20,6 @@ class LH3DCreature;
 class LH3DGJAnimVolFX;
 struct LH3DMesh;
 class LH3DObject;
-class PHandFX__Band;
 struct LHMatrix;
 struct LHPoint;
 
@@ -92,11 +91,24 @@ public:
 class PHandFX : public PSysHandFX
 {
 public:
-	LH3DMesh*                       BandMesh; /* 0x4 */
-	uint8_t                         field_0x8[0x3c];
-	GJDoubleLinkList<PHandFX__Band> PermBands; /* 0x44 */
-	GJDoubleLinkList<PHandFX__Band> Bands;
-	uint8_t                         field_0x54[0x20];
+	class Band : public PSysBase
+	{
+	public:
+		Band*   Previous; /* 0x14 */
+		Band*   Next;
+		uint8_t field_0x1c[0x2c];
+
+		// Override methods
+
+		// BW1W120 0068cac0 BW1M119 014177e0
+		virtual ~Band();
+	};
+
+	LH3DMesh*              BandMesh; /* 0x4 */
+	uint8_t                field_0x8[0x3c];
+	GJDoubleLinkList<Band> PermBands; /* 0x44 */
+	GJDoubleLinkList<Band> Bands;
+	uint8_t                field_0x54[0x20];
 
 	// Override methods
 
@@ -135,19 +147,6 @@ public:
 
 	// BW1W120 0068cc70 BW1M119 inlined
 	void LoadBandMesh();
-};
-
-class PHandFX__Band : public PSysBase
-{
-public:
-	PHandFX__Band* Previous; /* 0x14 */
-	PHandFX__Band* Next;
-	uint8_t        field_0x1c[0x2c];
-
-	// Override methods
-
-	// BW1W120 0068cac0 BW1M119 inlined
-	virtual ~PHandFX__Band();
 };
 
 #endif /* BW1_DECOMP_P_SYS_HAND_FX_INCLUDED_H */
