@@ -115,10 +115,16 @@ public:
 
 	// BW1W120 00656d40 BW1M119 014b0ad0
 	GComputerPlayer(GPlayer* player, float param_2, float param_3, unsigned long param_4);
+	// BW1W120 00656e60 BW1M119 014b09b0
+	void Init();
+	// BW1W120 006572c0 BW1M119 014afe20
+	void Reset();
 	// BW1W120 006573c0 BW1M119 01091300
 	void Draw();
 	// BW1W120 00657420 BW1M119 01057350
 	void NewProcess();
+	// BW1W120 006581d0 BW1M119 01070c50
+	void ValidateLookAndLearn();
 	// BW1W120 006588d0 BW1M119 014ace40
 	void OnEndOfClearMap();
 
@@ -421,7 +427,7 @@ public:
 class GComputerSeen : public GameThing
 {
 public:
-	GameThing* field_0x14;
+	GameThing* Target;
 	uint32_t   field_0x18;
 
 	// Override methods
@@ -434,6 +440,9 @@ public:
 	virtual bool32_t Save(GameOSFile& file);
 	// BW1W120 0055e330 BW1M119 014b3610
 	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_GCOMPUTER_SEEN; }
+
+	// BW1W120 00656a20 BW1M119 inlined
+	bool32_t IsTargetAvailable();
 
 	// BW1W120 inlined BW1M119 inlined
 	GComputerSeen() {}
@@ -635,6 +644,8 @@ public:
 	uint8_t                 field_0x98[0x10];
 	CPDesireNode*           RelevantChild; /* 0xa8 */
 
+	// BW1W120 00655c20 BW1M119 014b2c20
+	~CPDesireNode();
 	// BW1W120 00655cb0 BW1M119 014b2bb0
 	GameThing* GetRelevantObject();
 	// BW1W120 00655cc0 BW1M119 014b2b30
@@ -643,6 +654,27 @@ public:
 	CPDesireNode* GetRelevantChild();
 	// BW1W120 00655cf0 BW1M119 014b2a30
 	GameThing* GetChildObject();
+	// BW1W120 00656400 BW1M119 014b1f50
+	bool32_t Save(GameOSFile& file);
+	// BW1W120 006564b0 BW1M119 014b1e10
+	bool32_t Load(GameOSFile& file);
+};
+
+class GComputerLookAndLearn
+{
+public:
+	CPDesireNode*          Node;
+	GameThing*             Object;
+	uint32_t               Duration; /* 0x8 */
+	float*                 Value;
+	float                  field_0x10;
+	float                  LastValue;
+	uint32_t               StartTurn; /* 0x18 */
+	uint32_t               field_0x1c;
+	GComputerLookAndLearn* next; /* 0x20 */
+
+	// BW1W120 00658290 BW1M119 014ad990
+	bool32_t UpdateAndValidate();
 };
 
 #endif /* BW1_DECOMP_PLAYER_COMPUTER_INCLUDED_H */
