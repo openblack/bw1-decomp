@@ -3,6 +3,12 @@
 #include "GameTimeConstants.h"
 #include "TotemStatue.h"
 
+#include <math.h> /* For fabs */
+
+#include "Audio.h"        /* For GAudio */
+#include "Game3DObject.h" /* For Game3DObject */
+#include "Global.h"       /* For GGlobal */
+#include "SoundTag.h"     /* For SoundTag */
 #include "TotemStatueInfo.h"
 #include "Town.h"
 #include "TownCentre.h"
@@ -10,6 +16,15 @@
 #include "ColourConstants.h" /* For White */
 
 GTotemStatueInfo GTotemStatueInfo::Infos[TRIBE_TYPE_LAST];
+
+TotemStatue::~TotemStatue()
+{
+	if (Game3dObject != NULL)
+	{
+		Game3dObject->Release();
+		Game3dObject = NULL;
+	}
+}
 
 void TotemStatue::ToBeDeleted(bool32_t delete_now)
 {
@@ -42,6 +57,17 @@ float TotemStatue::GetWorshipSpeed()
 	return WorshipSpeed;
 }
 
+void TotemStatue::SetWorshipPercentage(float percentage)
+{
+	float moveTime = (float)fabs(WorshipSpeed - percentage) * TOTEM_STATUE_ZOOM_TIME_PER_PERCENTAGE;
+	WorshipSpeed = percentage;
+	zoomer.SetDestination(percentage, moveTime);
+	Moving = true;
+	GGlobal::Global.audio->ReleaseLoopOnSoundEffect(this, LH_SAMPLE_G_VILLAGEBELL, AUDIO_SFX_BANK_TYPE_IN_GAME);
+	SoundTag::Create(this, LH_SAMPLE_G_TOTUMMOVE, false, LH_SAMPLE_PLAY_TYPE_ONCE, 0, false, true,
+	                 AUDIO_SFX_BANK_TYPE_IN_GAME, 0);
+}
+
 Town* TotemStatue::GetTown()
 {
 	if (town_centre.Get() != NULL)
@@ -63,6 +89,20 @@ WorshipSite* TotemStatue::GetWorshipSite()
 bool32_t TotemStatue::NetworkFriendlyEndLockedSelect(GInterfaceStatus* param_1)
 {
 	return true;
+}
+
+void TotemStatue::ResolveLoad()
+{
+	Object::ResolveLoad();
+	SetPlayersCreature();
+#ifdef VERSION_BW1WCI
+	SetDiseapearFlag();
+#endif
+}
+
+MESH_LIST GTotemStatueInfo::GetMesh() const
+{
+	return Mesh;
 }
 
 GBaseInfo* GTotemStatueInfo::GetBaseInfo(uint32_t& info_count)
