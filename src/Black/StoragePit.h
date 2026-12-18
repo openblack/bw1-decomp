@@ -31,6 +31,8 @@ class Villager;
 #define MAX_FOOD_PILES 1
 #define MAX_WOOD_PILES 5
 
+#define TOWN_DESIRE_FLAG_SPECIAL_POS_FIRST 12
+
 class StoragePit : public Abode
 {
 public:
@@ -44,7 +46,7 @@ public:
 	// BW1W120 00732c10 BW1M119 0115b630
 	virtual void Delete();
 	// BW1W120 00732c30 BW1M119 0115b4d0
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 00732f60 BW1M119 01003d50
 	virtual uint32_t AddResource(RESOURCE_TYPE param_1, uint32_t param_2, GInterfaceStatus* param_3, bool param_4,
 	                             const MapCoords* param_5, int param_6);
@@ -85,7 +87,7 @@ public:
 	// BW1W120 00733a20 BW1M119 01159890
 	virtual uint32_t GetDiscipleStateIfInteractedWith(GInterfaceStatus* param_1, Villager* param_2);
 	// BW1W120 00732e80 BW1M119 0115b080
-	virtual void CallVirtualFunctionsForCreation(const MapCoords& param_1);
+	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
 	// BW1W120 0055ccd0 BW1M119 01159650
 	virtual LH3DObject::ObjectType Get3DType() { return LH3DObject::MORPHABLE; }
 	// BW1W120 0055cd20 BW1M119 011597c0
