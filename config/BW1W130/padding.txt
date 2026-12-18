@@ -3836,6 +3836,8 @@
 0x006E4F83 copy_run 0x006E4D74  # RandomBuildingPlacementDefence
 0x006E4FA9 copy_run 0x006E4F83  # RandomBuildingPlacementDefence
 0x006E4FC2 copy_run 0x006E4FA9  # RandomBuildingPlacementDefence
+0x006EACA7 padding_bytes 04005f33c05ec20400  # Reward
+0x006EB088 padding_bytes 0000005e83c418c3  # Reward
 0x006EB853 jmp_run 0x006EB7E4  # Rock
 0x006EB8E6 copy_run 0x006EB853  # Rock
 0x006EB915 jmp_run 0x006EB8E6  # Rock
