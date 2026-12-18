@@ -535,6 +535,10 @@ struct HelpDude : public LocalBase
 	bool IsAnimPlaying();
 	// BW1W120 005bbf30 BW1M119 0134ea90
 	void PlayAnimAtPos(float x, float y, ANIMLIST anim, float speed);
+#ifdef VERSION_BW1WCI
+	// BW1WCI 005d19a0 BW1MCI119 01370750
+	void PlayAnimAtPosFlyIn(const LHPoint& pos, ANIMLIST anim, float speed);
+#endif
 	// BW1W120 005bbfa0 BW1M119 0134e9a0
 	void PointAt2D(const LHCoord& pos);
 	// Looks at where a 3D point projects onto the dude's hover plane. Nothing calls it.
