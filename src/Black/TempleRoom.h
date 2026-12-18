@@ -71,8 +71,8 @@ struct InnerRoom
 	bool         HasFloor;
 	LH3DMesh*    Mesh;
 	LH3DObject*  Object;
-	uint32_t     field_0x1c;
-	uint32_t     field_0x20;
+	LH3DMesh*    FloorMesh;
+	LH3DObject*  FloorObject;
 	GlowManager* Glow;
 	uint32_t     field_0x28;
 
