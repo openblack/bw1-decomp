@@ -71,6 +71,11 @@ public:
 	// BW1W120 00781a60 BW1M119 011bcf60
 	ChallengeRoom();
 
+	// Virtual methods
+
+	// BW1W120 007821b0 BW1M119 011bc600
+	virtual bool32_t UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message);
+
 	// Non-virtual methods
 
 	// BW1W120 00784c10 BW1M119 011b4b90
