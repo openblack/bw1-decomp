@@ -1,11 +1,44 @@
 #include "CellSize.h"
 #include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
 
-#include "ZeroPointConstants.h"
+#include <Lionhead/LH3DLib/development/LHPoint.h> /* For struct LHPoint */
 
-#include <string>
+static LHPoint OriginVector(0.0f, 0.0f, 0.0f);
+
+static double UnusedValue;
+
+enum GJ_PERSISTENT_PADDING
+{
+	GJ_PERSISTENT_PADDING_0,
+	GJ_PERSISTENT_PADDING_1,
+	GJ_PERSISTENT_PADDING_2,
+#if !defined(VERSION_BW1W130)
+	GJ_PERSISTENT_PADDING_3,
+	GJ_PERSISTENT_PADDING_4,
+	GJ_PERSISTENT_PADDING_5,
+	GJ_PERSISTENT_PADDING_6,
+	GJ_PERSISTENT_PADDING_7,
+	GJ_PERSISTENT_PADDING_8,
+	GJ_PERSISTENT_PADDING_9,
+	GJ_PERSISTENT_PADDING_10,
+	GJ_PERSISTENT_PADDING_11,
+	GJ_PERSISTENT_PADDING_12,
+	GJ_PERSISTENT_PADDING_13,
+	GJ_PERSISTENT_PADDING_14,
+	GJ_PERSISTENT_PADDING_15,
+	GJ_PERSISTENT_PADDING_16,
+	GJ_PERSISTENT_PADDING_17,
+	GJ_PERSISTENT_PADDING_18,
+	GJ_PERSISTENT_PADDING_19,
+	GJ_PERSISTENT_PADDING_20,
+	GJ_PERSISTENT_PADDING_21,
+	GJ_PERSISTENT_PADDING_22,
+#endif
+};
 
 #include "Persistent.h"
+
+#include <string>
 
 #include <sstream> /* For std::stringstream */
 
@@ -22,16 +55,8 @@ Persistent::Persistent(PersistentOwner* owner)
 		stream << this;
 		*Name = stream.str();
 	}
-	Owner = owner;
-	if (owner)
-	{
-		owner->Objects.AddToEnd(this);
-	}
+	SetOwner(owner);
 }
-
-void Persistent::VirtualFunc() {}
-
-void Persistent::OnLoaded() {}
 
 Persistent::~Persistent()
 {

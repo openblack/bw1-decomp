@@ -33,18 +33,25 @@ public:
 	void SetName(const char* name);
 	// BW1W120 00583f80 BW1M119 null
 	void SetUniqueName();
+	// Inliner IL size: 50
+	// BW1W120 inlined BW1M119 inlined
+	void SetOwner(PersistentOwner* owner);
 
 	// Override methods
 
 	// BW1W120 00580a10 BW1M119 012ce460
-	virtual void VirtualFunc();
+	virtual void VirtualFunc() {}
 	// BW1W120 00580a20 BW1M119 012ce4a0
-	virtual void OnLoaded();
+	virtual void OnLoaded() {}
 	// BW1W120 00580a40 BW1M119 012cea40
 	virtual ~Persistent();
 	// BW1W120 00580a30 BW1M119 012ce4d0
 	virtual void DefineProperties(PropertyList* list) {}
 
+protected:
+	Persistent() : Owner(NULL), Name(NULL) {}
+
+public:
 	PersistentOwner* Owner;
 	std::string*     Name;
 };
@@ -64,10 +71,30 @@ public:
 	// BW1W120 00672410 BW1M119 013e7ec0
 	virtual void DefineProperties(PropertyList* list);
 
+	// Inliner IL size: 43
+	// BW1W120 inlined BW1M119 inlined
+	void Add(Persistent* object)
+	{
+		if (object != NULL)
+		{
+			Objects.AddToEnd(object);
+		}
+	}
+
 	LHLinkedList<Persistent*> Objects;
 	// BW1W120 006723b0 BW1M119 013e6490
 	void Clear();
 };
+
+inline void Persistent::SetOwner(PersistentOwner* owner)
+{
+	Owner = owner;
+	if (owner != NULL)
+	{
+		owner->Add(this);
+	}
+}
+
 static_assert(sizeof(PersistentOwner) == 0x14, "Data type is of wrong size");
 
 class FloatProvider : public Persistent

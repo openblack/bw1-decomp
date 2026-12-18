@@ -12,7 +12,9 @@ static const LHPoint OriginVector(0.0f, 0.0f, 0.0f);
 
 // fabricated: an unreferenced 8-byte .bss slot after PI_OVER_2 and ahead of the zero-initialised
 // statics. Nothing names it; this name hashes after "PI_OVER_2".
-static double unused;
+static double data_0x00d06660;
+
+static double UnusedDelta;
 
 #include "GJProperty.h"
 

@@ -1260,7 +1260,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/GestureSystemResult.cpp"),
             GameCodeObject(Matching, "Black/GestureSystemSamples.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/GJBaseUtils.cpp"),
-            GameCodeObject(NonMatching, "Black/GJPersistent.cpp"),
+            GameCodeObject(Matching, "Black/GJPersistent.cpp", pch=False),
             GameCodeObject(Matching, "Black/GJProperty.cpp", pch=PCH_PENDING),
             GameCodeObject(NonMatching, "Black/GJSpline.cpp"),
             GameCodeObject(Matching, "Black/GJVnoise.cpp"),
