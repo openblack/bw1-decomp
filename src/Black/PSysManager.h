@@ -83,6 +83,10 @@ public:
 
 	// Static methods
 
+	// BW1W120 00d4e0bc
+	static long (*RandFunction)(long range);
+	// BW1W120 00d4e0c0
+	static float (*FloatRandFunction)(float range);
 	// BW1W120 006729b0 BW1M119 0102d340
 	static float PSysFloatRand(float range);
 	// BW1W120 006729c0 BW1M119 013e5b20
