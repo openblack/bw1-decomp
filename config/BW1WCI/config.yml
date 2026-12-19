@@ -1614,11 +1614,6 @@ add_relocations:
   - source: 0x005EDA51
     type: x86_abs32
     target: '_GUID_Feelit_SawtoothDown'
-# IpSpecialDialog: references from code no function symbol covers.
-  - source: 0x005F2F37
-    type: x86_abs32
-    target: '__imp_??1LHLocalLobbyInfo@@QAE@XZ'
-
 # LHNetBase: references from code no function symbol covers.
   - source: 0x006027EE
     type: x86_abs32
