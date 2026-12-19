@@ -19,10 +19,16 @@ class Villager;
 class GJobInfo : public GBaseInfo
 {
 public:
-	VILLAGER_JOB VillagerJobs[JOB_INFO_VILLAGER_JOB_COUNT];
-	JOB_ACTIVITY Activity[SEASON_LAST];
-	uint32_t     JobTime;
-	uint32_t     field_0x3c[7];
+	VILLAGER_JOB     VillagerJobs[JOB_INFO_VILLAGER_JOB_COUNT];
+	JOB_ACTIVITY     Activity[SEASON_LAST];
+	uint32_t         JobTime;
+	uint32_t         InJobSpiralArea;
+	uint32_t         NurtureValue;
+	float            LookForJobLocationMaxDistance;
+	uint32_t         MaxLookForsPerTurn;
+	EFFECT_INFO      NurtureEffect;
+	EFFECT_INFO      HarvestEffect;
+	TOWN_DESIRE_INFO SatisfyWhichTownDesire;
 
 	// Static data
 
@@ -53,7 +59,7 @@ public:
 #endif
 
 	// TODO(#377): The original declared this class in Job.h.
-	INFO_DATA_BLOCK(VillagerJobs, field_0x3c)
+	INFO_DATA_BLOCK(VillagerJobs, SatisfyWhichTownDesire)
 	INFO_ROOT_LOADERS(15, "Job.h")
 };
 
