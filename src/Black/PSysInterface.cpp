@@ -38,11 +38,11 @@ static GJArray<PSysFileData*> FileData;
 static GJArray<const char*> FileNames;
 // BW1W120 00d4ebec
 static bool32_t ReloadFileData = false;
-// BW1W120 00d4ebf8
+// BW1W120 00d4ebf8 BW1M119 01b42914
 static float PhaseFraction = 0.0f;
-// BW1W120 00d4ebfc
+// BW1W120 00d4ebfc BW1M119 01b42910
 static long TimerCount = 0;
-// BW1W120 00d4ebf4
+// BW1W120 00d4ebf4 BW1M119 01b42918
 static bool32_t DebugDrawFireEffects = false;
 // BW1W120 00d4ebf0
 static long PreloadIndex = 0;
