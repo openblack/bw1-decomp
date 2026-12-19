@@ -12,14 +12,13 @@
 #include <Lionhead/LHLib/ver5.0/LHSpriteBank.h>
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>
 
-// Fixed-address globals
-extern DDBLTFX    gLHSurfaceBltFx; // 0xE90670 scratch DDBLTFX reused by Clear()
-extern LHSurface* gLHSurfaceList;  // 0xE906D8 head of the registered-surface list
-extern uint16_t   gLHSurfaceCount; // 0xE906D4 number of registered surfaces
+DDBLTFX    LHSurface::BltFx;
+uint16_t   LHSurface::NumSurfaces;
+LHSurface* LHSurface::SurfaceList;
 
 LHSurface::LHSurface(LHSprite* sprite, unsigned long flags)
 {
-	ImageType = LH_SURFACE_IMAGE_TYPE_0x1;
+	ImageType = LH_SURFACE_IMAGE_TYPE_SPRITE;
 	Image = sprite;
 	Width = sprite->Width;
 	Height = sprite->Height;
@@ -30,15 +29,15 @@ LHSurface::LHSurface(LHSprite* sprite, unsigned long flags)
 
 LHSurface::LHSurface(LHSpriteFrame* frame, unsigned long flags)
 {
-	ImageType = LH_SURFACE_IMAGE_TYPE_0x0;
-	HasTransparentColor = 0;
-	Next = NULL;
-	Image = frame;
-	SpriteFlags = flags;
 	LHRegion rect;
+	Image = frame;
+	ImageType = LH_SURFACE_IMAGE_TYPE_SPRITE_FRAME;
+	HasTransparentColor = 0;
+	SpriteFlags = flags;
+	Next = NULL;
 	frame->GetBoundingRegion(&rect, 0, 0);
-	Width = rect.end.x - rect.start.x + 1;
-	Height = rect.end.y - rect.start.y + 1;
+	Width = rect.end.X() - rect.start.X() + 1;
+	Height = rect.end.Y() - rect.start.Y() + 1;
 }
 
 LH_RETURN LHSurface::Initialise()
@@ -76,7 +75,7 @@ LH_RETURN LHSurface::Reset()
 	}
 	Pitch = desc.lPitch;
 	LockedAddress = desc.lpSurface;
-	BitDepth = 8 * desc.lPitch / desc.ddpfPixelFormat.dwRGBBitCount;
+	PixelPitch = 8 * desc.lPitch / desc.ddpfPixelFormat.dwRGBBitCount;
 	if (Surface->Unlock(NULL))
 	{
 		result = LH_FAIL;
@@ -101,7 +100,7 @@ LH_RETURN LHSurface::Lock()
 	}
 	Pitch = desc.lPitch;
 	LockedAddress = desc.lpSurface;
-	BitDepth = 8 * desc.lPitch / desc.ddpfPixelFormat.dwRGBBitCount;
+	PixelPitch = 8 * desc.lPitch / desc.ddpfPixelFormat.dwRGBBitCount;
 	return result;
 }
 
@@ -122,8 +121,8 @@ LH_RETURN LHSurface::Clear()
 		return LH_FAIL;
 	}
 	LH_RETURN result = LH_OK;
-	gLHSurfaceBltFx.dwSize = sizeof(DDBLTFX);
-	if (Surface->Blt(NULL, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &gLHSurfaceBltFx))
+	BltFx.dwSize = sizeof(DDBLTFX);
+	if (Surface->Blt(NULL, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &BltFx))
 	{
 		result = LH_FAIL;
 	}
@@ -133,8 +132,7 @@ LH_RETURN LHSurface::Clear()
 LH_RETURN LHSurface::SetTransparentColor(LHColor* color)
 {
 	HasTransparentColor = 1;
-	*(uint16_t*)&TransparentColor.b = *(uint16_t*)&color->b;
-	TransparentColor.r = color->r;
+	TransparentColor = *color;
 	return SetTransparentColorSurface();
 }
 
@@ -149,14 +147,11 @@ LH_RETURN LHSurface::SetTransparentColorSurface()
 	{
 		return LH_OK;
 	}
-	IDirectDrawSurface7* surface = Surface;
-	LHColor*             color = &TransparentColor;
-	DDCOLORKEY           key;
+	DDCOLORKEY key;
 	key.dwColorSpaceLowValue = 0;
-	*(uint16_t*)&key.dwColorSpaceLowValue = *(uint16_t*)&color->b;
-	*((uint8_t*)&key.dwColorSpaceLowValue + 2) = color->r;
+	*(LHColor*)&key.dwColorSpaceLowValue = TransparentColor;
 	key.dwColorSpaceHighValue = key.dwColorSpaceLowValue;
-	if (surface->SetColorKey(DDCKEY_SRCBLT, &key))
+	if (Surface->SetColorKey(DDCKEY_SRCBLT, &key))
 	{
 		result = LH_FAIL;
 	}
@@ -174,52 +169,22 @@ LH_RETURN LHSurface::CopyImageIn()
 	Lock();
 	switch (ImageType)
 	{
-	case LH_SURFACE_IMAGE_TYPE_0x0: {
-		// TODO: This transcribes the original byte-for-byte. The frame path
-		// iterates the parts with a 16-bit part index that decrements past zero
-		// and never terminates (the exit condition is absent in the shipped
-		// code), so it never falls through to the Unlock below. This path appears
-		// to be dead/never-exercised in practice. Flagged for review.
+	case LH_SURFACE_IMAGE_TYPE_SPRITE:
+		result = LHSys::GetDraw().Sprite(0, 0, (LHSprite*)Image, SpriteFlags, (uint32_t)GetAddress(), GetPixelPitch());
+		break;
+	case LH_SURFACE_IMAGE_TYPE_SPRITE_FRAME: {
 		LHRegion rect;
 		((LHSpriteFrame*)Image)->GetBoundingRegion(&rect, 0, 0);
-		int i = ((LHSpriteFrame*)Image)->NoParts - 1;
-		for (;;)
+		long lastPart = ((LHSpriteFrame*)Image)->NoParts - 1;
+		for (uint16_t i = lastPart; i >= 0; i--)
 		{
-			long outX;
-			long outY;
-			((LHSpriteFrame*)Image)->GetSpritePtrOffsets(&outX, &outY, (unsigned short)i);
-			unsigned long flags = SpriteFlags;
-			int           bitDepth = BitDepth;
-			void*         lockedAddress = LockedAddress;
-			int           top = rect.start.y;
-			int           left = rect.start.x;
-			LHSprite*     sprite = ((LHSpriteFrame*)Image)->GetSpritePtr((unsigned short)i);
-			if (LHSys::GetScreen().depth == 16)
-			{
-				LHSys::GetDraw().Sprite16(outX - left, outY - top, sprite, flags, 0, (LHPixel16*)lockedAddress,
-				                          bitDepth);
-			}
-			else
-			{
-				LHSys::GetDraw().Sprite24(outX - left, outY - top, sprite, flags, (LHColor*)lockedAddress, bitDepth);
-			}
-			i += 0xFFFF;
-		}
-	}
-	case LH_SURFACE_IMAGE_TYPE_0x1: {
-		unsigned long flags = SpriteFlags;
-		LHSprite*     sprite = (LHSprite*)Image;
-		int           bitDepth = BitDepth;
-		void*         lockedAddress = LockedAddress;
-		if (LHSys::GetScreen().depth == 16)
-		{
-			result = LHSys::GetDraw().Sprite16(0, 0, sprite, flags, 0, (LHPixel16*)lockedAddress, bitDepth);
-		}
-		else
-		{
-			LH_RETURN r = LHSys::GetDraw().Sprite24(0, 0, sprite, flags, (LHColor*)lockedAddress, bitDepth);
-			Unlock();
-			return r;
+			long x;
+			long y;
+			((LHSpriteFrame*)Image)->GetSpritePtrOffsets(&x, &y, i);
+			long top = rect.start.y;
+			long left = rect.start.x;
+			LHSys::GetDraw().Sprite(x - left, y - top, ((LHSpriteFrame*)Image)->GetSpritePtr(i), SpriteFlags,
+			                        (uint32_t)GetAddress(), GetPixelPitch());
 		}
 		break;
 	}
@@ -238,31 +203,27 @@ LH_RETURN LHSurface::SetSpriteFlags(unsigned long flags)
 	return LH_OK;
 }
 
-LH_RETURN LHSurface::SetImage(void* image, LH_SURFACE_IMAGE_TYPE imageType)
+LH_RETURN LHSurface::SetImage(void* image, LH_SURFACE_IMAGE_TYPE image_type)
 {
-	// The original hard-codes a single-sprite image regardless of imageType.
-	ImageType = LH_SURFACE_IMAGE_TYPE_0x1;
+	ImageType = LH_SURFACE_IMAGE_TYPE_SPRITE;
 	Image = image;
 	return CopyImageIn();
 }
 
-LH_RETURN LHSurface::GetScreenSurface(LHRegion* rect, LHCoord* coord, LH_SCREEN_BUFFER screenBuffer)
+LH_RETURN LHSurface::GetScreenSurface(LHRegion* rect, LHCoord* coord, LH_SCREEN_BUFFER screen_buffer)
 {
-	LHRegion             region = *rect;
-	IDirectDrawSurface7* surface;
-	if (screenBuffer == LH_SCREEN_BUFFER_0x1)
+	LHRegion region = *rect;
+	if (screen_buffer == LH_SCREEN_BUFFER_0x1)
 	{
-		region.start.x += LHSys::GetScreen().MsClientOffset.x;
-		region.start.y += LHSys::GetScreen().MsClientOffset.y;
-		region.end.x += LHSys::GetScreen().MsClientOffset.x;
-		region.end.y += LHSys::GetScreen().MsClientOffset.y;
-		surface = LHSys::GetScreen().PPrimarySurface;
+		region.start.Add(LHSys::GetScreen().GetMSWindowClientOffset().X(),
+		                 LHSys::GetScreen().GetMSWindowClientOffset().Y());
+		region.end.Add(LHSys::GetScreen().GetMSWindowClientOffset().X(),
+		               LHSys::GetScreen().GetMSWindowClientOffset().Y());
 	}
-	else
-	{
-		surface = LHSys::GetScreen().PBackSurface;
-	}
-	return CopySurface(&region, coord, surface, LH_COPY_DIRECTION_0x1, 0);
+	return CopySurface(&region, coord,
+	                   screen_buffer == LH_SCREEN_BUFFER_0x1 ? LHSys::GetScreen().PPrimarySurface
+	                                                         : LHSys::GetScreen().PBackSurface,
+	                   LH_COPY_DIRECTION_IN, 0);
 }
 
 LHSurface::~LHSurface()
@@ -272,7 +233,7 @@ LHSurface::~LHSurface()
 }
 
 LH_RETURN LHSurface::CopySurface(LHRegion* region, LHCoord* coord, IDirectDrawSurface7* dest,
-                                 LH_COPY_DIRECTION direction, int useColorKey)
+                                 LH_COPY_DIRECTION direction, int use_color_key)
 {
 	if (!Valid)
 	{
@@ -280,24 +241,20 @@ LH_RETURN LHSurface::CopySurface(LHRegion* region, LHCoord* coord, IDirectDrawSu
 	}
 	LH_RETURN result = LH_OK;
 	RECT      srcRect;
+	RECT      dstRect;
 	if (region)
 	{
 		region->GetRect(&srcRect);
 	}
-	RECT dstRect;
-	int  x = coord->x;
-	int  y = coord->y;
 	dstRect.left = coord->x;
-	dstRect.top = y;
-	int width = region ? (region->end.x - region->start.x + 1) : Width;
-	dstRect.right = width + x;
-	int height = region ? (region->end.y - region->start.y + 1) : Height;
-	dstRect.bottom = height + y;
-	int hr;
-	if (direction == LH_COPY_DIRECTION_0x1)
+	dstRect.top = coord->y;
+	dstRect.right = coord->x + (region ? region->end.X() - region->start.X() + 1 : Width);
+	dstRect.bottom = coord->y + (region ? region->end.Y() - region->start.Y() + 1 : Height);
+	HRESULT hr;
+	if (direction == LH_COPY_DIRECTION_IN)
 	{
 		hr = Surface->Blt(&dstRect, dest, region ? &srcRect : NULL,
-		                  useColorKey ? (DDBLT_KEYSRC | DDBLT_WAIT) : DDBLT_WAIT, NULL);
+		                  use_color_key ? (DDBLT_KEYSRC | DDBLT_WAIT) : DDBLT_WAIT, NULL);
 	}
 	else
 	{
@@ -313,50 +270,46 @@ LH_RETURN LHSurface::CopySurface(LHRegion* region, LHCoord* coord, IDirectDrawSu
 
 void LHSurface::Add()
 {
-	if (gLHSurfaceList == NULL)
+	if (SurfaceList == NULL)
 	{
-		gLHSurfaceList = this;
-		++gLHSurfaceCount;
+		SurfaceList = this;
+		++NumSurfaces;
 	}
 	else
 	{
-		LHSurface* node = gLHSurfaceList;
+		LHSurface* node = SurfaceList;
 		while (node->Next)
 		{
 			node = node->Next;
 		}
 		node->Next = this;
-		++gLHSurfaceCount;
+		++NumSurfaces;
 	}
 }
 
-LHSurface* LHSurface::Remove()
+void LHSurface::Remove()
 {
-	LHSurface* result;
-	if (gLHSurfaceList == this)
+	if (SurfaceList == this)
 	{
-		result = Next;
-		--gLHSurfaceCount;
-		gLHSurfaceList = result;
+		SurfaceList = Next;
 	}
 	else
 	{
-		LHSurface* prev = gLHSurfaceList;
-		for (result = gLHSurfaceList->Next; result != this; result = result->Next)
+		LHSurface* surface = SurfaceList;
+		while (surface->Next != this)
 		{
-			prev = result;
+			surface = surface->Next;
 		}
-		prev->Next = Next;
-		--gLHSurfaceCount;
+		surface->Next = Next;
 	}
-	return result;
+	NumSurfaces--;
 }
 
 LH_RETURN LHSurface::RestoreAll(int recreate)
 {
-	LHSurface* surface = gLHSurfaceList;
+	LHSurface* surface = SurfaceList;
 	LH_RETURN  result = LH_OK;
-	if (gLHSurfaceList)
+	if (SurfaceList)
 	{
 		do
 		{
@@ -380,7 +333,7 @@ LH_RETURN LHSurface::RestoreAll(int recreate)
 
 void LHSurface::InvalidateAll()
 {
-	for (LHSurface* surface = gLHSurfaceList; surface; surface = surface->Next)
+	for (LHSurface* surface = SurfaceList; surface; surface = surface->Next)
 	{
 		surface->Valid = 0;
 	}

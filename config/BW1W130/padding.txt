@@ -5125,6 +5125,16 @@
 0x007EA92B padding_bytes e8c98bc1ff  # LHMouse: UpdateDrawRegions
 0x007EAC9A padding_bytes 5fe98bfcffff  # LHMouse: SetCurrentCursorAnimFrame
 0x007EB006 padding_bytes 8b442404894160c20400  # LHMouse: SetAnimateImages
+0x007EB431 padding_bytes 5d64890d000000005b83e9c2fbffff  # LHSurface: LHSurface
+0x007EB492 padding_bytes 33c989502489480889e991ffffff  # LHSurface: LHSurface
+0x007EB4BB padding_bytes e83980c1ff  # LHSurface: Initialise
+0x007EB5B1 padding_bytes f675078bcfe89a050000e9fbfeffff  # LHSurface: Reset
+0x007EB694 padding_bytes 0100005f8bc35ee911ffffff  # LHSurface: SetTransparentColor
+0x007EB886 padding_bytes 02e8100000005ec20400  # LHSurface: SetImage
+0x007EB926 padding_bytes 411ce87dfeffffc20800  # LHSurface: GetScreenSurface
+0x007EB942 padding_bytes 145250e83000000083c418c20c00  # LHSurface: ~LHSurface
+0x007EBAC8 padding_bytes 568b06ff50085ec3  # LHSurface: Remove
+0x007EBB1A padding_bytes 0de9a8ffffff  # LHSurface: RestoreAll
 0x007EBB97 jmp_run 0x007EBB1A  # LHMem
 0x007EBBB2 jmp_run 0x007EBB97  # LHMem
 0x007EBBEA copy_run 0x007EBBB2  # LHMem

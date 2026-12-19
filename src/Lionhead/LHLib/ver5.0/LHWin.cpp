@@ -817,7 +817,7 @@ LH_RETURN LHSurface::Blit(LHRegion* region, LHRegion* position, LH_SCREEN_BUFFER
 	{
 		surface = LHSys::GetScreen().PBackSurface;
 	}
-	return CopySurface(region, &coord, surface, LH_COPY_DIRECTION_0x0, 0);
+	return CopySurface(region, &coord, surface, LH_COPY_DIRECTION_OUT, 0);
 }
 
 static int GetCursorPosClient(int param_1, POINT* point)
