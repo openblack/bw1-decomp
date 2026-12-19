@@ -254,3 +254,12 @@ void TownStats::Remove(BuildingSite* site)
 	}
 	TotalBuildingSiteCost -= site->GetWoodForStats();
 }
+
+float TownStats::GetAverageAbodeSize()
+{
+	if (NumAbodes != 0)
+	{
+		return static_cast<float>(GetPopulation()) / NumAbodes;
+	}
+	return 0.0f;
+}
