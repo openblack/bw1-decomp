@@ -49,10 +49,10 @@ WORK = "build/probe-tiebreak"
 
 def build_variant(index, name, edits, ctx):
     slot = ctx["slots"].get()
-    work = mp.make_workdir(f"{WORK}/w{slot}", copy_src=True)
-    rel_src = os.path.relpath(work, ROOT)
     originals = {}
     try:
+        work = mp.make_workdir(f"{WORK}/w{slot}", copy_src=True)
+        rel_src = os.path.relpath(work, ROOT)
         for edit in edits:
             path = work / edit["file"]
             if path not in originals:
