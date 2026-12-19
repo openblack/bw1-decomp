@@ -2424,6 +2424,9 @@ public:
 	// BW1W120 006883e0 BW1M119 014127e0
 	UR_GesturingRecognised(PersistentOwner* owner);
 
+	// BW1W120 006880b0 BW1M119 01412bb0
+	static void OnClearMap();
+
 	// BW1W120 inlined BW1M119 01413180
 	~UR_GesturingRecognised();
 	// BW1W120 006b0560 BW1M119 01469720
@@ -2736,6 +2739,9 @@ public:
 		RandomFactor = 0.3f;
 	}
 
+	// BW1W120 00681200 BW1M119 013feb00
+	static void OnClearMap();
+
 	// BW1W120 006b0c70 BW1M119 014680a0
 	virtual void DefineProperties(PropertyList* list);
 	// BW1W120 006814e0 BW1M119 0108c3b0
@@ -2754,6 +2760,9 @@ public:
 		RandomFactor = 0.3f;
 		MaxDepth = 4;
 	}
+
+	// BW1W120 006811d0 BW1M119 013feb60
+	static void OnClearMap();
 
 	// BW1W120 006b0cb0 BW1M119 01467db0
 	virtual void DefineProperties(PropertyList* list);
@@ -3782,6 +3791,9 @@ public:
 		FadeTimeStart = 1.5f;
 		FadeTimeEnd = 2.5f;
 	}
+
+	// BW1W120 0069b720 BW1M119 0142ff30
+	static void OnClearMap();
 
 	// BW1W120 006b2180 BW1M119 01463390
 	virtual void DefineProperties(PropertyList* list);
