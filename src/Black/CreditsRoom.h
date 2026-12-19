@@ -3,6 +3,20 @@
 
 #include "PictureRoom.h"
 
+#define CREDITS_ROOM_SCROLL_PITCH -30.0f
+
+enum CREDITS_ROOM_SCROLL
+{
+	CREDITS_ROOM_SCROLL_NONE = 0,
+	CREDITS_ROOM_SCROLL_CREDITS = 1,
+	CREDITS_ROOM_SCROLL_NAVIGATION = 2,
+	CREDITS_ROOM_SCROLL_CREATURE = 3,
+	CREDITS_ROOM_SCROLL_VILLAGE_LIFE = 4,
+	CREDITS_ROOM_SCROLL_MIRACLES = 5,
+	CREDITS_ROOM_SCROLL_MISC = 6,
+	CREDITS_ROOM_SCROLL_TEXT_HISTORY = 7,
+};
+
 struct CallbackData;
 class GameOSFile;
 
@@ -11,6 +25,8 @@ class CreditsRoom : public PictureRoomBase
 public:
 	// BW1W120 00e01e44
 	static int HistoryPage;
+	// BW1W120 00e01eb8
+	static CREDITS_ROOM_SCROLL SelectedScroll;
 	// BW1W120 00e01e6c
 	static uint32_t NumDidYouKnowSeen[DYK_LAST];
 

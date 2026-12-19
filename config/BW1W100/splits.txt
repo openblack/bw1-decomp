@@ -3317,17 +3317,19 @@ Black/CreatureRoom.cpp:
 	.bss        start:0x00CF15A0 end:0x00D02370
 
 Black/CreatureRoomCamera.cpp:
-	.text       start:0x00711430 end:0x00714B90
+	.text       start:0x00711430 end:0x00712680
 	.rdata      start:0x008D4E9C end:0x008D4ED4
-	.CRT$XCU    start:0x008F7318 end:0x008F7330 align:4
+	.CRT$XCU    start:0x008F7318 end:0x008F7328 align:4
 	.data       start:0x00B4A380 end:0x00B4A3C8
-	.bss        start:0x00D02370 end:0x00D227D4
+	.bss        start:0x00D02370 end:0x00D02394
 
 Black/CreditsRoom.cpp:
+	.text       start:0x00712680 end:0x00714B90
 	.rdata      start:0x008D4ED4 end:0x008D4F24
 	.rdata$r    start:0x008ED618 end:0x008ED664
+	.CRT$XCU    start:0x008F7328 end:0x008F7330 align:4
 	.data       start:0x00B4A3C8 end:0x00B4AE50
-	.bss        start:0x00D227D4 end:0x00D2284C
+	.bss        start:0x00D02394 end:0x00D2284C
 
 Black/GameOptionsRoom.cpp:
 	.text       start:0x00714B90 end:0x00714E40
