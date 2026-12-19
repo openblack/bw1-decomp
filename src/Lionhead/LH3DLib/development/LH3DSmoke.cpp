@@ -97,13 +97,9 @@ void LH3DObject::SetWindowColor(unsigned long color)
 void LH3DObject::SetNeedSorting(bool32_t value)
 {
 	if (value)
-	{
-		NeedSorting = true;
-	}
+		Flags1 |= LH3D_OBJECT_FLAGS1_NEED_SORTING;
 	else
-	{
-		NeedSorting = false;
-	}
+		Flags1 &= ~LH3D_OBJECT_FLAGS1_NEED_SORTING;
 }
 
 bool32_t LH3DObject::IsNeedSorting()
@@ -119,13 +115,9 @@ bool32_t LH3DObject::IsDynamicLighting()
 void LH3DObject::SetEnumFlag(bool32_t flag)
 {
 	if (flag)
-	{
-		EnumFlag = true;
-	}
+		Flags1 |= LH3D_OBJECT_FLAGS1_ENUM_FLAG;
 	else
-	{
-		EnumFlag = false;
-	}
+		Flags1 &= ~LH3D_OBJECT_FLAGS1_ENUM_FLAG;
 }
 
 bool32_t LH3DObject::GetEnumFlag()
@@ -136,13 +128,9 @@ bool32_t LH3DObject::GetEnumFlag()
 void LH3DObject::SetSpecialLight(bool32_t special_light)
 {
 	if (special_light)
-	{
 		Flags2 |= LH3D_OBJECT_FLAGS2_SPECIAL_LIGHT;
-	}
 	else
-	{
 		Flags2 &= ~LH3D_OBJECT_FLAGS2_SPECIAL_LIGHT;
-	}
 }
 
 bool32_t LH3DObject::GetSpecialLight()
@@ -153,13 +141,9 @@ bool32_t LH3DObject::GetSpecialLight()
 void LH3DObject::SetDontDraw(bool32_t dont_draw)
 {
 	if (dont_draw)
-	{
 		Flags2 |= LH3D_OBJECT_FLAGS2_DONT_DRAW;
-	}
 	else
-	{
 		Flags2 &= ~LH3D_OBJECT_FLAGS2_DONT_DRAW;
-	}
 }
 
 bool32_t LH3DObject::GetDontDraw()
@@ -175,13 +159,9 @@ bool32_t LH3DObject::IsCastDynamicShadow()
 void LH3DObject::SetShadowOnTexture(bool32_t shadow_on_texture)
 {
 	if (shadow_on_texture)
-	{
-		ShadowOnTexture = true;
-	}
+		Flags1 |= LH3D_OBJECT_FLAGS1_SHADOW_ON_TEXTURE;
 	else
-	{
-		ShadowOnTexture = false;
-	}
+		Flags1 &= ~LH3D_OBJECT_FLAGS1_SHADOW_ON_TEXTURE;
 }
 
 bool32_t LH3DObject::IsShadowOnTexture()
@@ -192,13 +172,9 @@ bool32_t LH3DObject::IsShadowOnTexture()
 void LH3DObject::SetShadowOnTextureChroma(bool32_t shadow_on_texture_chroma)
 {
 	if (shadow_on_texture_chroma)
-	{
-		ShadowOnTextureChroma = true;
-	}
+		Flags1 |= LH3D_OBJECT_FLAGS1_SHADOW_ON_TEXTURE_CHROMA;
 	else
-	{
-		ShadowOnTextureChroma = false;
-	}
+		Flags1 &= ~LH3D_OBJECT_FLAGS1_SHADOW_ON_TEXTURE_CHROMA;
 }
 
 bool32_t LH3DObject::IsShadowOnTextureChroma()
@@ -234,13 +210,9 @@ bool32_t LH3DObject::IsHumanShadowed()
 void LH3DObject::SetHumanShadowed(bool32_t human_shadowed)
 {
 	if (human_shadowed)
-	{
-		HumanShadowed = true;
-	}
+		Flags1 |= LH3D_OBJECT_FLAGS1_HUMAN_SHADOWED;
 	else
-	{
-		HumanShadowed = false;
-	}
+		Flags1 &= ~LH3D_OBJECT_FLAGS1_HUMAN_SHADOWED;
 }
 
 bool32_t LH3DObject::IsGlowing()
@@ -266,13 +238,9 @@ bool32_t LH3DObject::IsNeedTilling()
 void LH3DObject::SetAnimatedUV(bool32_t animated)
 {
 	if (animated)
-	{
-		AnimatedUV = true;
-	}
+		Flags1 |= LH3D_OBJECT_FLAGS1_ANIMATED_UV;
 	else
-	{
-		AnimatedUV = false;
-	}
+		Flags1 &= ~LH3D_OBJECT_FLAGS1_ANIMATED_UV;
 }
 
 void LH3DObject::SetAnimatedUV(float u_speed, float v_speed)
