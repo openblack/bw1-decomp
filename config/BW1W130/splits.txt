@@ -1708,7 +1708,7 @@ Black/InterfaceStatus.cpp:
 	.rdata      start:0x009589BC end:0x00958FD4
 	.rdata$r    start:0x00A31960 end:0x00A31A04
 	.CRT$XCU    start:0x00A46D0C end:0x00A46D28 align:4
-	.data       start:0x00C7339C end:0x00C73418
+	.data       start:0x00C7339C end:0x00C733F0
 	.bss        start:0x00D9984C end:0x00D99858
 
 Black/IpSpecialDialog.cpp:
@@ -1716,7 +1716,7 @@ Black/IpSpecialDialog.cpp:
 	.rdata      start:0x00958FD4 end:0x00959004
 	.rdata$r    start:0x00A31A08 end:0x00A31A54
 	.CRT$XCU    start:0x00A46D28 end:0x00A46D34 align:4
-	.data       start:0x00C73418 end:0x00C73444
+	.data       start:0x00C733F0 end:0x00C73444
 	.bss        start:0x00D99858 end:0x00D999B0
 
 Black/JCGameBlock.cpp:
