@@ -12,6 +12,8 @@
 #include "MultiMapFixed.h" /* For struct MultiMapFixed */
 #include "LHPTR.h"         /* For LHPTR */
 
+#define TOTEM_STATUE_ZOOM_TIME_PER_PERCENTAGE 5200.0f
+
 // Forward Declares
 
 class Base;
@@ -45,7 +47,7 @@ public:
 	float             field_0x94;
 	uint32_t          field_0x98;
 	Zoomer            zoomer;
-	uint32_t          field_0xcc;
+	bool32_t          Moving;
 	uint32_t          field_0xd0;
 	uint32_t          field_0xd4;
 
@@ -153,6 +155,8 @@ public:
 	void DeleteDependancys();
 	// BW1W120 00738470 BW1M119 0154e310
 	float GetWorshipPercentage();
+	// BW1W120 007381c0 BW1M119 0154e470
+	void SetPlayersCreature();
 	// BW1W120 00738260 BW1M119 0154e430
 	float GetWorshipSpeed();
 	// BW1W120 00738270 BW1M119 0154e350
