@@ -411,7 +411,8 @@ public:
 		int      written = 0;
 		long     size = stack.Size();
 		WriteIt(size);
-		for (long i = size - 1; i >= 0; i--)
+		long i = size - 1;
+		while (i >= 0)
 		{
 			if (++written > (int)count)
 			{
@@ -424,6 +425,10 @@ public:
 			}
 			T value = stack[i];
 			WriteIt(value);
+			if (--i < 0)
+			{
+				break;
+			}
 		}
 		return true;
 	}
