@@ -1940,7 +1940,7 @@ Black/MagicShieldInfo.cpp:
 	.rdata      start:0x0092C0FC end:0x0092C108
 	.CRT$XCU    start:0x009C6EAC end:0x009C6EB8 align:4
 	.data       start:0x00BF3EC0 end:0x00BF3EE4
-	.bss        start:0x00D381E8 end:0x00D38204
+	.bss        start:0x00D381E8 end:0x00D381F8
 
 Black/MagicTeleport.cpp:
 	.text       start:0x005FBDC0 end:0x005FCE40
@@ -1948,6 +1948,7 @@ Black/MagicTeleport.cpp:
 	.rdata$r    start:0x009B1B90 end:0x009B1BF4
 	.CRT$XCU    start:0x009C6EB8 end:0x009C6EC0 align:4
 	.data       start:0x00BF3EE4 end:0x00BF3F3C
+	.bss        start:0x00D381F8 end:0x00D38204
 
 Black/MagicTree.cpp:
 	.text       start:0x005FCE40 end:0x005FD2A0
