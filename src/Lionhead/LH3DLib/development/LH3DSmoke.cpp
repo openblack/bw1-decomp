@@ -147,7 +147,7 @@ void LH3DObject::SetSpecialLight(bool32_t special_light)
 
 bool32_t LH3DObject::GetSpecialLight()
 {
-	return Flags2 >> LH3D_OBJECT_FLAGS2_SPECIAL_LIGHT_BIT & 1;
+	return (Flags2 & LH3D_OBJECT_FLAGS2_SPECIAL_LIGHT) != 0;
 }
 
 void LH3DObject::SetDontDraw(bool32_t dont_draw)
@@ -164,7 +164,7 @@ void LH3DObject::SetDontDraw(bool32_t dont_draw)
 
 bool32_t LH3DObject::GetDontDraw()
 {
-	return Flags2 >> LH3D_OBJECT_FLAGS2_DONT_DRAW_BIT & 1;
+	return (Flags2 & LH3D_OBJECT_FLAGS2_DONT_DRAW) != 0;
 }
 
 bool32_t LH3DObject::IsCastDynamicShadow()

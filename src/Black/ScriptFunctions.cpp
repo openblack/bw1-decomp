@@ -4178,7 +4178,7 @@ void GScript::SetAffectedBySnow()
 		if (object != NULL)
 		{
 			object->Flags2 = (object->Flags2 & ~LH3D_OBJECT_FLAGS2_NOT_AFFECTED_BY_SNOW) |
-			                 (((affected == false) & 1) << LH3D_OBJECT_FLAGS2_NOT_AFFECTED_BY_SNOW_BIT);
+			                 ((affected == false) & 1) * LH3D_OBJECT_FLAGS2_NOT_AFFECTED_BY_SNOW;
 		}
 	}
 }
