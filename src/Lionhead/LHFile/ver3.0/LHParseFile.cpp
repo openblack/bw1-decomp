@@ -6,17 +6,16 @@
 #include <string.h>
 
 #include <Lionhead/LHLog/ver4.0/LHLogger.h>
-#include <Lionhead/LHFile/ver3.0/LHParseFileErrors.h>
 
-static LHErrorCode LHParseFileErrors[] = {
+// clang-format off
+static LHErrorCode LHParseFileErrors[LH_PARSE_FILE_ERROR_SIZE] = {
 	{LH_PARSE_FILE_ERROR_NONE, ""},
 	{LH_PARSE_FILE_ERROR_UNTERMINATED_COMMENT, "File %s: Expecting End Comment marker */ before EOF"},
 	{LH_PARSE_FILE_ERROR_NO_ENUM_LIST, "File %s: No enum list found in file"},
 	{LH_PARSE_FILE_ERROR_INCOMPLETE_ENUM, "File %s: enum statement was incomplete and EOF was encountered"},
 	{LH_PARSE_FILE_ERROR_EXPECTING_OPEN_BRACE, "File %s: Expecting '{' found something different: Line %d"},
 	{LH_PARSE_FILE_ERROR_EXPECTING_MEMBER, "File %s: Expecting enum member - found something different: Line %d"},
-	{LH_PARSE_FILE_ERROR_EXPECTING_VALUE,
-     "File %s: Expecting an integer or const value - found something different: Line %d"},
+	{LH_PARSE_FILE_ERROR_EXPECTING_VALUE, "File %s: Expecting an integer or const value - found something different: Line %d"},
 	{LH_PARSE_FILE_ERROR_EMPTY_ENUM_LIST, "File %s: The enum list was empty: Line %d"},
 	{LH_PARSE_FILE_ERROR_INVALID_ENUM_LIST, "File %s: The enum list was invalid: Line %d"},
 	{LH_PARSE_FILE_ERROR_EXPECTING_COMMA, "File %s: Expecting comma found '%s': Line %d"},
@@ -25,6 +24,7 @@ static LHErrorCode LHParseFileErrors[] = {
 	{LH_PARSE_FILE_ERROR_DUPLICATE_ENUM, "File %s: Duplicate enum %s in the enum list"},
 	{LH_PARSE_FILE_ERROR_UNKNOWN_ENUM_VALUE, "File %s: Line %d An unknown enum value %s was specified"},
 };
+// clang-format on
 static LHErrorCode* LHLogErrorCodes = LHParseFileErrors;
 
 int LHEnumPairCompare(const void* a, const void* b)
