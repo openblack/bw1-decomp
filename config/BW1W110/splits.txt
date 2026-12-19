@@ -2120,18 +2120,18 @@ Black/MPFEStartGameData.cpp:
 
 Black/MultiplayerDatabase.cpp:
 	.text       start:0x0062A550 end:0x0062AC40
-	.rdata      start:0x00920958 end:0x00920990
+	.rdata      start:0x00920958 end:0x00920994
 	.rdata$r    start:0x009A2A40 end:0x009A2B24
 	.CRT$XCU    start:0x009B6B90 end:0x009B6BA0 align:4
-	.data       start:0x00BECEF4 end:0x00BECF8C
-	.bss        start:0x00D2FD90 end:0x00D2FDB0
+	.data       start:0x00BECEF4 end:0x00BECF7C
+	.bss        start:0x00D2FD90 end:0x00D2FDA8
 
 Black/MusicMood.cpp:
 	.text       start:0x0062AC40 end:0x0062B5B0
-	.rdata      start:0x00920990 end:0x009209A0
+	.rdata      start:0x00920994 end:0x009209A0
 	.CRT$XCU    start:0x009B6BA0 end:0x009B6BAC align:4
-	.data       start:0x00BECF8C end:0x00BECFA8
-	.bss        start:0x00D2FDB0 end:0x00D2FDD4
+	.data       start:0x00BECF7C end:0x00BECFA7
+	.bss        start:0x00D2FDA8 end:0x00D2FDD4
 
 Black/Network.cpp:
 	.text       start:0x0062B5B0 end:0x0062D380
