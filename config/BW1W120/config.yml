@@ -1731,6 +1731,14 @@ add_relocations:
     type: x86_abs32
     target: '_InverseSqrtTable'
     addend: 0x1000
+# WeatherThing::Process scales the storm's position into map units by one folded float constant
+# (65536 / 10), which the analysis leaves unrelocated.
+  - source: 0x00774288
+    type: x86_abs32
+    target: '__real@4@400bccccccccccccd000'
+  - source: 0x00774299
+    type: x86_abs32
+    target: '__real@4@400bccccccccccccd000'
 # Whale.cpp: Whale::Spray's loop stops at the Flags member one past GWater::g_circle.
   - source: 0x007751B8
     type: x86_abs32
