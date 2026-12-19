@@ -3663,7 +3663,7 @@ zlib/uncompr.c:
 
 Lionhead/LHFile/ver3.0/LHParseFile.cpp:
 	.text       start:0x007AE220 end:0x007AEFE0
-	.data       start:0x00C1A8C4 end:0x00C1AC10
+	.data       start:0x00C1A8C8 end:0x00C1AC10 align:8
 
 Lionhead/LHFile/ver3.0/Version.cpp:
 	.text       start:0x007AEFE0 end:0x007AF030

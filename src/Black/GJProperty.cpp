@@ -213,7 +213,7 @@ void SoundActionProperty::MakeLHActionFile()
 		if (!ActionFile->Open())
 		{
 			sprintf(path, "%c:\\Data\\SoundAction.h", g_GameDriveCharacter);
-			ActionFile->filename = path;
+			ActionFile->FileName = path;
 			if (!ActionFile->Open())
 			{
 				delete ActionFile;
@@ -243,9 +243,9 @@ const char* FindEnumName(LHParseFile* file, long value)
 {
 	for (unsigned long i = 0; i < file->EnumCount; i++)
 	{
-		if (((LHEnumPair*)file->EnumPairs)[i].value == value)
+		if (file->EnumPairs[i].value == value)
 		{
-			return ((LHEnumPair*)file->EnumPairs)[i].name;
+			return file->EnumPairs[i].name;
 		}
 	}
 	return NULL;
