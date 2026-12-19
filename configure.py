@@ -1196,7 +1196,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/Credits.cpp"),
             GameCodeObject(Matching, "Black/CreatureRespond.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureScript.cpp"),
-            GameCodeObject(NonMatching, "Black/CreatureSelect.cpp"),
+            GameCodeObject(Matching, "Black/CreatureSelect.cpp"),
             GameCodeObject(Matching, "Black/CreatureShowLesson.cpp"),
             GameCodeObject(Matching, "Black/CreatureSigmoid.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureSpell.cpp"),

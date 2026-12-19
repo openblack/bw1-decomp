@@ -804,46 +804,46 @@ Black/CreatureRespond.cpp:
 
 Black/CreatureScript.cpp:
 	.text       start:0x004D6300 end:0x004D6E20
-	.rdata      start:0x008103E0 end:0x008103FC
+	.rdata      start:0x008103E0 end:0x008103F8
 	.CRT$XCU    start:0x008F6414 end:0x008F641C align:4
 	.data       start:0x00B0EAA0 end:0x00B0EADC
 	.bss        start:0x00BCEE30 end:0x00BCEE38
 
 Black/CreatureSelect.cpp:
 	.text       start:0x004D6E20 end:0x004D6E70
-	.rdata      start:0x008103FC end:0x00810408
+	.rdata      start:0x008103F8 end:0x00810404
 	.CRT$XCU    start:0x008F641C end:0x008F6424 align:4
 	.bss        start:0x00BCEE38 end:0x00BCEE44
 
 Black/CreatureShowLesson.cpp:
 	.text       start:0x004D6E70 end:0x004D6EC0
-	.rdata      start:0x00810408 end:0x00810414
+	.rdata      start:0x00810404 end:0x00810410
 	.CRT$XCU    start:0x008F6424 end:0x008F642C align:4
 	.bss        start:0x00BCEE44 end:0x00BCEE4C
 
 Black/CreatureSigmoid.cpp:
 	.text       start:0x004D6EC0 end:0x004D6F40
-	.rdata      start:0x00810414 end:0x00810420
+	.rdata      start:0x00810410 end:0x0081041C
 	.CRT$XCU    start:0x008F642C end:0x008F6434 align:4
 	.bss        start:0x00BCEE4C end:0x00BCEE54
 
 Black/CreatureSpell.cpp:
 	.text       start:0x004D6F40 end:0x004D8320
-	.rdata      start:0x00810420 end:0x00810444
+	.rdata      start:0x0081041C end:0x00810440
 	.CRT$XCU    start:0x008F6434 end:0x008F643C align:4
 	.data       start:0x00B0EADC end:0x00B0EAF4
 	.bss        start:0x00BCEE54 end:0x00BCEE60
 
 Black/CreatureSubAction.cpp:
 	.text       start:0x004D8320 end:0x004DE9E0
-	.rdata      start:0x00810444 end:0x00810450
+	.rdata      start:0x00810440 end:0x0081044C
 	.CRT$XCU    start:0x008F643C end:0x008F6448 align:4
 	.data       start:0x00B0EAF8 end:0x00B142AC align:8
 	.bss        start:0x00BCEE60 end:0x00BCEE68
 
 Black/SubArgument.cpp:
 	.text       start:0x004DE9E0 end:0x004DEC20
-	.rdata      start:0x00810450 end:0x00810458
+	.rdata      start:0x0081044C end:0x00810458
 	.CRT$XCU    start:0x008F6448 end:0x008F6450 align:4
 	.bss        start:0x00BCEE68 end:0x00BCEE70
 
