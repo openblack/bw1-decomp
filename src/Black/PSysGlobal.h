@@ -59,11 +59,11 @@ public:
 	static bool32_t DrawAtoms;
 	// BW1W120 00c029cc
 	static bool32_t InterpolateAtoms;
-	// BW1W120 00c02980
+	// BW1W120 00c02980 BW1M119 0198a8c0
 	static PARTICLE_TYPE PreloadTypes[PSYS_PRELOAD_TYPE_COUNT];
-	// BW1W120 00c029f0
+	// BW1W120 00c029f0 BW1M119 0198a930
 	static bool32_t RunGameLoop;
-	// BW1W120 00c029f4
+	// BW1W120 00c029f4 BW1M119 0198a934
 	static bool32_t RunDrawLoop;
 	// BW1W120 00d4ec00
 	static bool32_t WireframeMeshes;
