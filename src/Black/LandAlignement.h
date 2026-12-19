@@ -31,7 +31,7 @@ class CloudInSky
 {
 public:
 	LHPoint   Pos;
-	uint32_t  field_0xc;
+	uint32_t  Unused;
 	LH3DMist* Mist;
 
 	// BW1W120 00bf33a8
