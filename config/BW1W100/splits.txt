@@ -2939,20 +2939,21 @@ Black/TerrainMapInfo.cpp:
 
 Black/TOMnavigator.cpp:
 	.text       start:0x006CB0A0 end:0x006CB2F0
+	.rdata      start:0x008D0B8C end:0x008D0B94
 
 Black/Totem.cpp:
 	.text       start:0x006CB2F0 end:0x006CB860
-	.rdata      start:0x008D0B8C end:0x008D0BAC
+	.rdata      start:0x008D0B94 end:0x008D0BA0
 	.CRT$XCU    start:0x008F7160 end:0x008F7168 align:4
-	.data       start:0x00B45B7C end:0x00B45BB7
-	.bss        start:0x00CC2988 end:0x00CC299C
+	.data       start:0x00B45B7C end:0x00B45B93
+	.bss        start:0x00CC2988 end:0x00CC2990
 
 Black/TotemStatue.cpp:
 	.text       start:0x006CB860 end:0x006CCCC0
-	.rdata      start:0x008D0BAC end:0x008D0BBC
+	.rdata      start:0x008D0BA0 end:0x008D0BBC
 	.CRT$XCU    start:0x008F7168 end:0x008F717C align:4
-	.data       start:0x00B45BB8 end:0x00B45BD8
-	.bss        start:0x00CC299C end:0x00CC3400
+	.data       start:0x00B45B98 end:0x00B45BD8
+	.bss        start:0x00CC2990 end:0x00CC3400
 
 Black/Town.cpp:
 	.text       start:0x006CCCC0 end:0x006D5880
