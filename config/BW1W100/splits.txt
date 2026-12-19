@@ -2884,22 +2884,25 @@ Black/SpellShield.cpp:
 	.bss        start:0x00CC124C end:0x00CC14A0
 
 Black/SpellWater.cpp:
-	.rdata      start:0x008BBEA8 end:0x008D05AC
+	.text       start:0x006C43E0 end:0x006C4480
+	.rdata      start:0x008BBEA8 end:0x008BBEB8
+	.CRT$XCU    start:0x008F711C end:0x008F712C align:4
+	.bss        start:0x00CC14A0 end:0x00CC14C0
 
 Black/SpookyVoices.cpp:
-	.text       start:0x006C43E0 end:0x006C4BF0
-	.rdata      start:0x008D05AC end:0x008D078C
+	.text       start:0x006C4480 end:0x006C4BF0
+	.rdata      start:0x008BBEB8 end:0x008D078C
 	.rdata$r    start:0x008EC8C0 end:0x008EC95C
-	.CRT$XCU    start:0x008F711C end:0x008F7138 align:4
-	.data       start:0x00B45930 end:0x00B459F4
-	.bss        start:0x00CC14A0 end:0x00CC15F0
+	.CRT$XCU    start:0x008F712C end:0x008F7138 align:4
+	.data       start:0x00B45930 end:0x00B459C8
+	.bss        start:0x00CC14C0 end:0x00CC15F0
 
 Black/SpreadEffect.cpp:
 	.text       start:0x006C4BF0 end:0x006C8DB0
 	.rdata      start:0x008D078C end:0x008D0B48
 	.rdata$r    start:0x008EC960 end:0x008ECA74
 	.CRT$XCU    start:0x008F7138 end:0x008F7154 align:4
-	.data       start:0x00B459F4 end:0x00B45AA4
+	.data       start:0x00B459C8 end:0x00B45AA4
 	.bss        start:0x00CC15F0 end:0x00CC1690
 
 Black/StoragePit.cpp:

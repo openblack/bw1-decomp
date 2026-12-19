@@ -4602,6 +4602,10 @@
 0x0072F726 copy_run 0x0072F6E2  # SpellSeed
 0x0072F748 copy_run 0x0072F726  # SpellSeed
 0x0072F768 copy_run 0x0072F748  # SpellSeed
+0x00732EEB padding_bytes e80906cdff  # SpookyVoices
+0x007330C7 padding_bytes 041ae200ffffffffc3  # SpookyVoices
+0x007334F9 padding_bytes e200e9c7fbffff  # SpookyVoices
+0x00733597 padding_bytes 005f5eb0e959ffffff  # SpookyVoices
 0x00739598 padding_bytes b80100e9a8feffff  # StreetLantern
 0x007395E9 padding_bytes 00005f8bc65ec3  # StreetLantern
 0x00739757 padding_bytes 33c08941e989feffff  # StreetLantern
