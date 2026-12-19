@@ -31,6 +31,9 @@
 // BW1W120 00869670 BW1M119 inlined
 bool UseBlendedSkyTextures();
 
+// BW1W120 00869770 BW1M119 inlined
+unsigned int ClampSkyChannel(unsigned int channel);
+
 int           LH3DSky::LightningGlow;
 bool32_t      g_b_pre_draw;
 bool32_t      LH3DSky::g_b_we_are_inside_citadel;
@@ -78,6 +81,11 @@ float    LH3DSky::ODAY_FULL_TIME = LH3D_SKY_OLD_DAY_FULL_TIME;
 // BW1W120 00869790 BW1M119 01038270 (LHCombined Release)
 unsigned long BRIGHTENINTERP(unsigned long from, unsigned long to, unsigned long amount);
 
+bool UseBlendedSkyTextures()
+{
+	return LH3DLevelOfDetail::g_b_use_day_and_night && !LH3DTexture::g_b_use_low_res;
+}
+
 LH3DColor LH3DSky::Interpolate444Colour(uint16_t from, uint16_t to, int amount)
 {
 	union Colour444 {
@@ -124,6 +132,11 @@ LH3DColor LH3DSky::Interpolate444Colour(uint16_t from, uint16_t to, int amount)
 	}
 	result.a = LH3D_COLOR_OPAQUE;
 	return result;
+}
+
+unsigned int ClampSkyChannel(unsigned int channel)
+{
+	return channel > LH3D_COLOR_CHANNEL_MAX ? LH3D_COLOR_CHANNEL_MAX : channel;
 }
 
 void LH3DSky::CalculateColours()
