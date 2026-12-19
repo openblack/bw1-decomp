@@ -61,11 +61,12 @@ Lionhead/LHLog/ver4.0/LHGenLog.cpp:
 	.text$x     start:0x10014050 end:0x10014090
 	.text$yc    start:0x100140B0 end:0x100140D0
 	.text$yd    start:0x100140F0 end:0x10014100
-	.rdata      start:0x100180E0 end:0x10018450
+	.rdata      start:0x100180E0 end:0x1001844E align:4
 	.xdata$x    start:0x10019FE4 end:0x1001A02C
 	.CRT$XCU    start:0x1001D008 end:0x1001D00C
 	.data       start:0x1001DD04 end:0x1001DD40
-	.bss        start:0x100279B8 end:0x10028430
+	.bss        start:0x100279B8 end:0x100282FC align:8
+	.bss        start:0x10028300 end:0x1002842C align:8
 
 Lionhead/LHLog/ver4.0/LHLogProps.cpp:
 	.text       start:0x10003C30 end:0x10006300
