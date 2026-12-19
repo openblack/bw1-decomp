@@ -1577,7 +1577,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/VillagerWorshipper.cpp"),
             GameCodeObject(NonMatching, "Black/VirtualInfluence.cpp"),
             GameCodeObject(NonMatching, "Black/ViscousLiquid.cpp"),
-            GameCodeObject(NonMatching, "Black/VortexSave.cpp"),
+            GameCodeObject(Matching, "Black/VortexSave.cpp"),
             GameCodeObject(NonMatching, "Black/Wallhug.cpp"),
             GameCodeObject(NonMatching, "Black/WayPoint.cpp"),
             GameCodeObject(NonMatching, "Black/Weather.cpp"),

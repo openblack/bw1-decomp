@@ -6,26 +6,34 @@
 
 #include "GameThing.h" /* For struct GameThing */
 
+#define VORTEX_SAVE_COPY_PATH "%svor"
+
 // Forward Declares
 
 class Base;
 class GameOSFile;
+class LHOSFile;
+struct MapCoords;
+class Object;
 
 class VortexSave : public GameThing
 {
 public:
-	uint8_t field_0x14[0x10];
+	LHOSFile* File;         /* 0x14 */
+	char*     FileName;     /* 0x18 */
+	bool      Read;         /* 0x1c */
+	uint32_t  NumLinesRead; /* 0x20 */
 
 	// Override methods
 
-	// BW1W120 0076f870 BW1M119 01167650
+	// BW1W120 0076f9c0 BW1M119 01167650
 	virtual ~VortexSave();
 	// BW1W120 0076fdc0 BW1M119 01166a80
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 0076fb40 BW1M119 01166ff0
 	virtual bool32_t Save(GameOSFile& file);
 	// BW1W120 0076f860 BW1M119 01166920
-	virtual uint32_t GetSaveType();
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_VORTEX_SAVE; }
 	// BW1W120 0076ffe0 BW1M119 01166960
 	virtual void ResolveLoad();
 
@@ -37,9 +45,13 @@ public:
 	// Non-virtual methods
 
 	// BW1W120 0076fa00 BW1M119 01167560
-	void Push(Object* object, const MapCoords& coords);
+	bool Push(Object* object, const MapCoords& coords);
 	// BW1W120 0076fa50 BW1M119 01167430
 	bool Pop(const MapCoords& coords, GameThing** thing);
+	// BW1W120 0076fb10 BW1M119 inlined
+	bool OpenFile();
 };
+
+static_assert(sizeof(VortexSave) == 0x24, "Data type is of wrong size");
 
 #endif /* BW1_DECOMP_VORTEX_SAVE_INCLUDED_H */
