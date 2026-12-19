@@ -13,6 +13,7 @@
 // Forward Declares
 
 class Base;
+class GWeather;
 class GWeatherInfo;
 class GameOSFile;
 struct LHPoint;
@@ -23,6 +24,12 @@ struct MapCoords;
 #define WEATHER_SCRIPT_OUTER_RADIUS 300.0f
 #define WEATHER_SCRIPT_HEIGHT       100.0f
 
+#if defined(VERSION_BW1W100)
+#define WEATHER_THING_WIND_SCALE 8.0f
+#else
+#define WEATHER_THING_WIND_SCALE 4.0f
+#endif
+
 class WeatherThing : public GameThingWithPos
 {
 public:
@@ -30,7 +37,7 @@ public:
 	static void ProcessWeatherThings();
 
 	StormInfo                Info;
-	LH3DStorm*               Storm;
+	GWeather*                Storm;
 	int                      AffectedByWind;
 	LHListNode<WeatherThing> next;
 	uint8_t                  field_0x84[0x4];
@@ -38,7 +45,7 @@ public:
 	// Override methods
 
 	// BW1W120 00774130 BW1M119 015abd50
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 0055df50 BW1M119 015aad40
 	virtual char* GetDebugText() { return "WeatherThing:"; }
 	// BW1W120 007747e0 BW1M119 015aad80
@@ -48,15 +55,17 @@ public:
 	// BW1W120 0055df40 BW1M119 015aad00
 	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_WEATHER_THING; }
 	// BW1W120 007742e0 BW1M119 015ab980
-	virtual void SetPos(const MapCoords& param_1);
+	virtual void SetPos(const MapCoords& coords);
 	// BW1W120 00774580 BW1M119 015ab420
 	virtual void SetSpeedInMetres(float speed_in_metres, bool32_t scale_speed);
 	// BW1W120 0055df10 BW1M119 015aac40
 	virtual bool32_t IsWeather() const { return true; }
 	// BW1W120 0055df30 BW1M119 015aacc0
 	virtual const char* GetText() { return "Weather Thing"; }
+#ifndef VERSION_BW1W100
 	// BW1W120 00774360 BW1M119 015ab8e0
 	virtual SCRIPT_OBJECT_TYPE GetScriptObjectType();
+#endif
 	// BW1W120 0055df20 BW1M119 015aac80
 	virtual void SetAffectedByWind(int affected) { AffectedByWind = affected; }
 
@@ -69,6 +78,8 @@ public:
 
 	// Non-virtual methods
 
+	// BW1W120 00774110 BW1M119 inlined
+	void KillStorm();
 	// BW1W120 00774230 BW1M119 010215e0
 	bool32_t Process();
 	// BW1W120 00774400 BW1M119 015ab6e0

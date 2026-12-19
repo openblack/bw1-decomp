@@ -32,7 +32,7 @@ GBaseInfo* GWeatherInfo::GetBaseInfo(uint32_t& info_count)
 
 GWeather::GWeather(StormInfo& info) : LH3DStorm(info)
 {
-	field_0x3c0 = 0;
+	ControlledByScript = false;
 }
 
 GWeather* GWeather::CreateWeather(LHPoint pos, float inner_radius, float outer_radius, float time,
