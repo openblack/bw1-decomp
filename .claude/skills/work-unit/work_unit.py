@@ -1506,7 +1506,7 @@ def build_parser():
     p_rank.add_argument("--buffer", type=int, default=DEFAULT_BUFFER)
     p_rank.add_argument("--cooldown-days", type=int, default=DEFAULT_COOLDOWN_DAYS)
     p_rank.add_argument("--all-libs", action="store_true", help="Include LH* library units as well as Black/")
-    p_rank.add_argument("--include-leftovers", action="store_true", help="Include 1-function >=70% tie-break leftovers")
+    p_rank.add_argument("--include-leftovers", action="store_true", help="Include 1-function >=70%% tie-break leftovers")
     p_rank.add_argument("--include-cooldown", action="store_true", help="Include units with recently closed PRs")
     p_rank.add_argument("--refresh-report", action="store_true", help="Download latest BW1W120_report from GitHub CI")
     p_rank.add_argument("--repo-slug", default=UPSTREAM_REPO)
