@@ -323,9 +323,8 @@ void CloudInSky::Draw()
 		px -= xFromZ;
 		float pz = Clouds[i].Pos.x;
 		pz *= SinWindAngle;
-		float zFromZ = Clouds[i].Pos.z;
-		zFromZ *= CosWindAngle;
-		pz += zFromZ;
+		const float cloudZ = Clouds[i].Pos.z;
+		pz += cloudZ * CosWindAngle;
 		pz += CLOUD_IN_SKY_CENTRE;
 		LHPoint pos(px, 0.0f, pz);
 		Clouds[i].Mist->SetPosition(px, Clouds[i].Pos.y, pz);
