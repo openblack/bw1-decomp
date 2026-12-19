@@ -7,6 +7,7 @@
 #include <Lionhead/LHLib/ver5.0/LHWin.h> /* For operator new(size_t, const char*, uint32_t) */
 #include <math.h>                        /* For sin, cos */
 
+// BW1W120 00d454e8 BW1M119 01a1fcc8
 static LHListHead<PBall> UnusedList;
 
 GPBallInfo GPBallInfo::Infos[1];
