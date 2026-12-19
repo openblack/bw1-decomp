@@ -1058,16 +1058,16 @@ Black/EditorIconBase.cpp:
 	.rdata      start:0x008D895C end:0x008D89A4
 	.rdata$r    start:0x009ABD2C end:0x009ABD5C
 	.CRT$XCU    start:0x009C679C end:0x009C67B8 align:4
-	.data       start:0x00BE9238 end:0x00BE9264
-	.bss        start:0x00CC6368 end:0x00CC63A4
+	.data       start:0x00BE9238 end:0x00BE9260
+	.bss        start:0x00CC6368 end:0x00CC63A0
 
 Black/EditorIconGraph.cpp:
 	.text       start:0x005210D0 end:0x00522090
 	.rdata      start:0x008D89A4 end:0x008D89FC
 	.rdata$r    start:0x009ABD60 end:0x009ABDAC
 	.CRT$XCU    start:0x009C67B8 end:0x009C67C8 align:4
-	.data       start:0x00BE9268 end:0x00BE92B2
-	.bss        start:0x00CC63A4 end:0x00CC63C4
+	.data       start:0x00BE9260 end:0x00BE92B2
+	.bss        start:0x00CC63A0 end:0x00CC63C4
 
 Black/EditorIconPDM.cpp:
 	.text       start:0x00522090 end:0x00522970

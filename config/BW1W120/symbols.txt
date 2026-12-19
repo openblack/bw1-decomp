@@ -52534,7 +52534,6 @@ _SecondsPerYear = .data:0x00CC632C; // type:object size:0x4 scope:local
 ?MouseOverStringBackColor@EditorIconBase@@2ULH3DColor@@A = .data:0x00CC6394; // type:object size:0x4 scope:global
 ?DefaultActiveColor@EditorIconBase@@2ULH3DColor@@A = .data:0x00CC6398; // type:object size:0x4 scope:global
 ?MouseOverText@EditorIconBase@@2PADA = .data:0x00CC639C; // type:object size:0x4 scope:global
-?Spare5@EditorIconBase@@2HA = .data:0x00CC63A0; // type:object size:0x4 scope:global
 _$S_00CC63A4 = .data:0x00CC63A4; // type:object size:0x4 scope:local
 _EighthScale = .data:0x00CC63A8; // type:object size:0x4 scope:local data:float
 _PI_OVER_2 = .data:0x00CC63AC; // type:object size:0x4 scope:local data:float

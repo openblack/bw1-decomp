@@ -20,7 +20,6 @@ LH3DColor      EditorIconBase::MouseOverStringTextColor;
 LH3DColor      EditorIconBase::MouseOverStringBackColor;
 GatheringText* EditorIconBase::MouseOverStringFont;
 uint32_t       EditorIconBase::Unused;
-int            EditorIconBase::Spare5;
 float          EditorIconBase::TextHeight = 14.0f;
 
 EditorIconBase::EditorIconBase()

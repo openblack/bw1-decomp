@@ -46,8 +46,6 @@ public:
 	static LH3DColor MouseOverStringTextColor;
 	// BW1W120 00cc6394
 	static LH3DColor MouseOverStringBackColor;
-	// BW1W120 00cc63a0
-	static int Spare5;
 	// BW1W120 00be9238
 	static float TextHeight;
 
