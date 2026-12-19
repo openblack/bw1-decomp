@@ -15,6 +15,11 @@ char* AtomCore::GetDebugText()
 	return PSYS_DEBUG_TEXT;
 }
 
+uint32_t AtomCollection::GetSaveType()
+{
+	return GAME_THING_TYPE_ATOM_COLLECTION;
+}
+
 char* AtomCollection::GetDebugText()
 {
 	return PSYS_DEBUG_TEXT;
@@ -63,6 +68,14 @@ void AtomCore::SetDrawOffset(DrawOffset* offset)
 	}
 	Offset = offset;
 	offset->AddReference();
+}
+
+void AtomCore::AddSubCollection(long group)
+{
+	if (group != -1)
+	{
+		Collection->Manager->CreateCollection(group, this);
+	}
 }
 
 float AtomCore::GetRadius()
@@ -193,6 +206,20 @@ void AtomCore::SetAngleXYZ(float angle_x, float angle_y, float angle_z)
 void AtomCore::SetAngleY(float angle)
 {
 	RotationMatrix.SetRotationY(angle);
+}
+
+void AtomCore::GetLastGlobalMovement(LHPoint* movement) const
+{
+	if (DrawPosState == DRAW_POS_STATE_READY)
+	{
+		*movement = LHPoint(LastDrawPosInfo.Transform._41 - DrawPosInfo.Transform._41,
+		                    LastDrawPosInfo.Transform._42 - DrawPosInfo.Transform._42,
+		                    LastDrawPosInfo.Transform._43 - DrawPosInfo.Transform._43);
+	}
+	else
+	{
+		*movement = NoParentVelocity;
+	}
 }
 
 void AtomCore::StopSound(PSysSound* sound)
