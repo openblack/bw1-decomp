@@ -1,8 +1,9 @@
 #include "GameTimeConstants.h"
 #include "MagicTree.h"
-#include "Game.h"       /* For class GGame */
-#include "GameOSFile.h" /* For class GameOSFile */
-#include "Reaction.h"   /* For class Reaction */
+#include "Game.h"                        /* For class GGame */
+#include "GameOSFile.h"                  /* For class GameOSFile */
+#include "Reaction.h"                    /* For class Reaction */
+#include <Lionhead/LHLib/ver5.0/LHWin.h> /* For NEW */
 
 uint32_t MagicTree::GetSaveType()
 {
@@ -39,6 +40,17 @@ bool32_t MagicTree::Save(GameOSFile& file)
 		return true;
 	}
 	return false;
+}
+
+MagicTree* MagicTree::Create(const MapCoords& coords, SpellForest* spell, const GTreeInfo* info, Forest* forest,
+                             float y_angle, float scale, float wood_value_multiplier)
+{
+	MagicTree* tree = NEW(39) MagicTree(coords, spell, info, forest, y_angle, scale, wood_value_multiplier);
+	if (tree != NULL)
+	{
+		tree->CallVirtualFunctionsForCreation(coords);
+	}
+	return tree;
 }
 
 GPlayer* MagicTree::GetPlayer()

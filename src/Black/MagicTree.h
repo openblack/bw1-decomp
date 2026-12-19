@@ -52,10 +52,13 @@ public:
 
 	// BW1W120 005fcec0 BW1M119 013baa90
 	MagicTree();
+	// BW1W120 005fcf50 BW1M119 013ba920
+	MagicTree(const MapCoords& coords, SpellForest* spell, const GTreeInfo* info, Forest* forest, float y_angle,
+	          float scale, float wood_value_multiplier);
 
 	// BW1W120 005fd000 BW1M119 013ba7f0
-	static MagicTree* Create(const MapCoords& pos, SpellForest* spell, const GTreeInfo* info, Forest* forest,
-	                         float y_angle, float scale, float life);
+	static MagicTree* Create(const MapCoords& coords, SpellForest* spell, const GTreeInfo* info, Forest* forest,
+	                         float y_angle, float scale, float wood_value_multiplier);
 };
 
 #endif /* BW1_DECOMP_MAGIC_TREE_INCLUDED_H */
