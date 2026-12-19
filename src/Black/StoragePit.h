@@ -32,6 +32,7 @@ class Villager;
 #define MAX_WOOD_PILES 5
 
 #define TOWN_DESIRE_FLAG_SPECIAL_POS_FIRST 12
+#define STORAGE_PIT_MAX_PILE_DISTANCE      9999999.0f
 
 class StoragePit : public Abode
 {
@@ -60,7 +61,7 @@ public:
 	virtual bool32_t Save(GameOSFile& file);
 	// BW1W120 0055cd30 BW1M119 01159810
 	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_STORAGE_PIT; }
-	// BW1W120 0055ccb0 BW1M119 inlined
+	// BW1W120 0055ccb0 BW1M119 01007ec0
 	virtual MapCoords GetArrivePos() { return GetDoorPos(); }
 	// BW1W120 0055ccf0 BW1M119 011596e0
 	virtual bool32_t IsCastShadowAtNight() { return false; }
@@ -102,7 +103,7 @@ public:
 	virtual void SetPoisoned(bool32_t poisoned);
 	// BW1W120 00733730 BW1M119 01159ff0
 	virtual void ReactToPhysicsImpact(PhysicsObject* physics_object, bool transferred_damage);
-	// BW1W120 00733550 BW1M119 inlined
+	// BW1W120 00733550 BW1M119 0115a3e0
 	virtual bool IsPoisonedResource(RESOURCE_TYPE type);
 	// BW1W120 00733400 BW1M119 01002830
 	virtual MapCoords GetResourceNearestEdge(RESOURCE_TYPE type, Object* object, int index);
@@ -137,6 +138,14 @@ public:
 
 	// BW1W120 00732ea0 BW1M119 0115af50
 	void InitDesireFlags();
+#ifndef VERSION_BW1W100
+	// BW1W120 00732f20 BW1M119 null
+	void Unused(int);
+	// BW1W120 007333e0 BW1M119 null
+	MapCoords GetResourceArrivePos();
+	// BW1W120 00733420 BW1M119 null
+	MapCoords GetNearestPilePos(RESOURCE_TYPE type, Object* object);
+#endif
 	// BW1W120 00733350 BW1M119 0115a5e0
 	MapCoords GetResourcePos(RESOURCE_TYPE type, unsigned long index);
 	// BW1W120 007336e0 BW1M119 0115a060
