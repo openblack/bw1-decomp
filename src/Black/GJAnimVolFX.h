@@ -21,7 +21,7 @@ public:
 	GameThing*              Owner;
 	uint32_t                field_0x20;
 
-	// BW1W120 00d4ecd0
+	// BW1W120 00d4ecd0 BW1M119 01b429e0
 	static LHListHead<GJAnimVolFX> List;
 
 	// Override methods
