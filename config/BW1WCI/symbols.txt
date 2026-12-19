@@ -52042,6 +52042,7 @@ _SecondsPerYear = .data:0x00E2B918; // type:object size:0x4 scope:local
 _UnusedStatic = .data:0x00E2B91C; // type:object size:0x4 scope:local
 data_0x00e2ba2c = .data:0x00E2BA2C; // type:object size:0x4 scope:local
 ?Infos@GTreeInfo@@2PAV1@A = .data:0x00E2BA30; // type:object size:0x1D1C scope:global
+_UnusedTribe = .data:0x00E2D758; // type:object size:0x4 scope:local
 _$S_00E2D75C = .data:0x00E2D75C; // type:object size:0x1 scope:local
 ?Infos@GTribeInfo@@2PAV1@A = .data:0x00E2D760; // type:object size:0xFC scope:global
 _EighthScale = .data:0x00E2D85C; // type:object size:0x4 scope:local data:float

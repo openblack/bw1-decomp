@@ -15,7 +15,8 @@ inline GBaseInfo* GTribeInfo::GetBaseInfo(uint32_t& info_count)
 	return Infos;
 }
 
-static float spare;
+// BW1W120 00da57a0
+static int UnusedTribe;
 
 GTribeInfo GTribeInfo::Infos[TRIBE_TYPE_LAST];
 

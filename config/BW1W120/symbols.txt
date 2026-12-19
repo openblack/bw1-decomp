@@ -53914,6 +53914,7 @@ _White = .data:0x00DA3AD0; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00DA3AD4; // type:object size:0x4 scope:local
 ?Infos@GTreeInfo@@2PAV1@A = .data:0x00DA3AD8; // type:object size:0x1CC0 scope:global
 _SwayTimer = .data:0x00DA579C; // type:object size:0x4 scope:local
+_UnusedTribe = .data:0x00DA57A0; // type:object size:0x4 scope:local
 _$S_00DA57A4 = .data:0x00DA57A4; // type:object size:0x1 scope:local
 ?Infos@GTribeInfo@@2PAV1@A = .data:0x00DA57A8; // type:object size:0xFC scope:global
 _EighthScale = .data:0x00DA58A4; // type:object size:0x4 scope:local
