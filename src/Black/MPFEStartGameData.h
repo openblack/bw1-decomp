@@ -45,6 +45,10 @@ struct MPFEStartGameData
 	                                      unsigned long user_data_size, char* bitmap, unsigned long bitmap_size,
 	                                      unsigned long* size);
 #endif
+	// BW1W120 00632c40 BW1M119 013b2560
+	static char* EncodeDataCreatureMemoryForUploading(char* creature, unsigned long creature_size, char* user_data,
+	                                                  unsigned long user_data_size, float alignment,
+	                                                  unsigned long* size);
 	// BW1W120 inlined BW1M119 inlined
 	float GetAlignment() { return Alignment; }
 	// BW1W120 inlined BW1M119 inlined
