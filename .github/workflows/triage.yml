@@ -4,11 +4,15 @@ on:
     branches:
       - main
 
-  # Build runs on every pull request push, including from forks, so this
-  # rechecks a rebased branch without needing pull_request_target
+  # Build and lint run on every pull request push, including from forks, so this
+  # rechecks a rebased branch and bounces failing work-unit PRs back to Draft
+  # without checking out untrusted fork code.
   workflow_run:
-    workflows: [Build]
+    workflows: [Build, lint]
     types: [completed]
+
+  pull_request_target:
+    types: [ready_for_review]
 
 permissions:
   contents: read
@@ -17,6 +21,9 @@ permissions:
 
 jobs:
   merge-conflicts:
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Build')
     runs-on: ubuntu-latest
     steps:
       - uses: mschilde/auto-label-merge-conflicts@master
@@ -25,3 +32,115 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MAX_RETRIES: 5
           WAIT_MS: 5000
+
+  draft-guard:
+    if: >-
+      github.event_name == 'pull_request_target' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'failure')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      EVENT_NAME: ${{ github.event_name }}
+    steps:
+      - name: Return unverified or failing work-unit PRs to Draft
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
+
+          event_name = os.environ["EVENT_NAME"]
+          repo = os.environ["REPO"]
+          owner, name = repo.split("/", 1)
+          with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
+              ev = json.load(f)
+
+          def gh_api_graphql(query, **variables):
+              cmd = ["gh", "api", "graphql", "-f", f"query={query}"]
+              for k, v in variables.items():
+                  flag = "-F" if isinstance(v, int) else "-f"
+                  cmd.extend([flag, f"{k}={v}"])
+              res = subprocess.run(cmd, capture_output=True, text=True)
+              if res.returncode != 0:
+                  print(f"GraphQL call failed: {res.stderr}", file=sys.stderr)
+                  return None
+              return json.loads(res.stdout)
+
+          def is_work_unit(head_ref, body):
+              return head_ref.startswith(("wu/", "wip/")) or ("<!-- bw1-work-unit:" in (body or ""))
+
+          def convert_to_draft(node_id, pr_num, reason):
+              mut = """
+              mutation($id: ID!) {
+                convertPullRequestToDraft(input: {pullRequestId: $id}) {
+                  pullRequest { number isDraft }
+                }
+              }
+              """
+              out = gh_api_graphql(mut, id=node_id)
+              if out:
+                  print(f"Converted PR #{pr_num} back to Draft ({reason}).")
+
+          pr_query = """
+          query($owner: String!, $name: String!, $num: Int!) {
+            repository(owner: $owner, name: $name) {
+              pullRequest(number: $num) {
+                id
+                number
+                isDraft
+                state
+                headRefName
+                body
+                commits(last: 1) {
+                  nodes {
+                    commit {
+                      statusCheckRollup {
+                        state
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+          """
+
+          candidate_numbers = []
+          if event_name == "pull_request_target":
+              pr = ev.get("pull_request") or {}
+              if pr.get("number"):
+                  candidate_numbers.append((pr["number"], "ready_for_review"))
+          elif event_name == "workflow_run":
+              wf = ev.get("workflow_run") or {}
+              wf_name = wf.get("name") or "CI"
+              for pr in wf.get("pull_requests") or []:
+                  if pr.get("number"):
+                      candidate_numbers.append((pr["number"], f"{wf_name} failed"))
+              if not candidate_numbers and wf.get("head_sha"):
+                  # Fork workflow_run payloads often omit pull_requests[]; match open PRs by head SHA.
+                  head_sha = wf["head_sha"]
+                  res = subprocess.run(
+                      ["gh", "api", f"repos/{repo}/pulls?state=open&per_page=100"],
+                      capture_output=True,
+                      text=True,
+                  )
+                  if res.returncode == 0:
+                      for item in json.loads(res.stdout or "[]"):
+                          if ((item.get("head") or {}).get("sha") == head_sha) and item.get("number"):
+                              candidate_numbers.append((item["number"], f"{wf_name} failed"))
+
+          for num, trigger_reason in candidate_numbers:
+              data = gh_api_graphql(pr_query, owner=owner, name=name, num=int(num))
+              pr_node = (((data or {}).get("data") or {}).get("repository") or {}).get("pullRequest")
+              if not pr_node or pr_node.get("state") != "OPEN" or pr_node.get("isDraft"):
+                  continue
+              if not is_work_unit(pr_node.get("headRefName") or "", pr_node.get("body") or ""):
+                  continue
+              commits = ((pr_node.get("commits") or {}).get("nodes") or [])
+              rollup = ((commits[0].get("commit") or {}).get("statusCheckRollup") if commits else None) or {}
+              rollup_state = (rollup.get("state") or "PENDING").upper()
+              if event_name == "workflow_run" or rollup_state != "SUCCESS":
+                  convert_to_draft(pr_node["id"], num, f"{trigger_reason}; status={rollup_state}")
+          PY

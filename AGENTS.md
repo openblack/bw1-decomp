@@ -164,6 +164,7 @@ Keep PRs from colliding (study of 200 merged PRs, Nov 2026: 56 of the 116 that h
 - **Unit PR runs passes scoped to its unit**: `relabel-initializers.py --unit U`, `funclets.py relabel --unit U`, `mark-shared-comdats.py --version V --unit U`, `version-backport` `backport.py apply V --only <file>`. Whole-file runs (no `--unit`, `rdata-r-ranges.py`) go in separate sync PRs: 42% of `symbols.txt` lines a unit PR changed lay outside its units (27% labels, 15% shared COMDATs, flags, neighbours).
 - **Claim shared globals and classes, not only units**, before naming them: 9 PRs named one address two ways (`HandHoldingAbove` #797 vs `HandUnknown` #812).
 - **Keep PRs short-lived**: conflict rate 30% with 1–3 merges landing while open, 61% with 4–9, 82% with 10+. Rebase often; split large work.
+- **Reserve unit before editing (`work-unit` skill)**: `python .claude/skills/work-unit/work_unit.py claim` (`--remote origin` for `@openblack` team `wu/*` branches) picks an unlocked unit outside `±4` lines of open PRs, opens `<Unit>: WIP` Draft PR, installs local edit hooks (`install-hooks`); run `work_unit.py gates` and `work_unit.py sync` before marking Ready.
 
 ## Source Organization
 

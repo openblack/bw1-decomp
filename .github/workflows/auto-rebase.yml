@@ -1,0 +1,106 @@
+name: Auto Rebase Work Units
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: auto-rebase-wu
+  cancel-in-progress: false
+
+jobs:
+  rebase-work-units:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.AUTO_REBASE_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Enable symbols.txt merge driver
+        run: python tools/setup-merge-drivers.py
+
+      - name: Rebase open in-repo wu/* branches onto main
+        env:
+          GH_TOKEN: ${{ secrets.AUTO_REBASE_TOKEN || secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+
+          repo = os.environ["REPO"]
+          res = subprocess.run(
+              ["gh", "api", f"repos/{repo}/pulls?state=open&per_page=100"],
+              capture_output=True,
+              text=True,
+              check=True,
+          )
+          prs = json.loads(res.stdout or "[]")
+          main_sha = subprocess.run(
+              ["git", "rev-parse", "origin/main"],
+              capture_output=True,
+              text=True,
+              check=True,
+          ).stdout.strip()
+
+          rebased = 0
+          skipped = 0
+          for pr in prs:
+              head = pr.get("head") or {}
+              head_ref = head.get("ref") or ""
+              head_repo = ((head.get("repo") or {}).get("full_name") or "").lower()
+              if head_repo != repo.lower() or not head_ref.startswith("wu/"):
+                  continue
+
+              num = pr["number"]
+              fetch = subprocess.run(["git", "fetch", "origin", head_ref], capture_output=True, text=True)
+              if fetch.returncode != 0:
+                  print(f"PR #{num} ({head_ref}): fetch failed, skipping.")
+                  continue
+
+              mb = subprocess.run(
+                  ["git", "merge-base", "FETCH_HEAD", "origin/main"],
+                  capture_output=True,
+                  text=True,
+              ).stdout.strip()
+              if mb == main_sha:
+                  print(f"PR #{num} ({head_ref}): already on latest main.")
+                  continue
+
+              subprocess.run(["git", "checkout", "-B", head_ref, "FETCH_HEAD"], check=True)
+              rb = subprocess.run(["git", "rebase", "origin/main"], capture_output=True, text=True)
+              if rb.returncode != 0:
+                  subprocess.run(["git", "rebase", "--abort"], capture_output=True, text=True)
+                  print(f"PR #{num} ({head_ref}): conflict during rebase; left untouched for worker sync.")
+                  skipped += 1
+                  continue
+
+              push = subprocess.run(
+                  ["git", "push", "origin", f"HEAD:refs/heads/{head_ref}", "--force-with-lease"],
+                  capture_output=True,
+                  text=True,
+              )
+              if push.returncode == 0:
+                  print(f"PR #{num} ({head_ref}): rebased cleanly onto {main_sha[:10]}.")
+                  rebased += 1
+              else:
+                  print(f"PR #{num} ({head_ref}): push skipped ({push.stderr.strip()}).")
+                  skipped += 1
+
+          print(f"Done: {rebased} wu/* branch(es) rebased, {skipped} skipped.")
+          PY

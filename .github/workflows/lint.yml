@@ -26,9 +26,12 @@ on:
       - 'tools/merge-symbols.py'
       - 'tools/symbols_txt.py'
       - 'tools/tests/test_merge_symbols.py'
+      - 'tools/tests/test_work_unit.py'
+      - '.claude/skills/work-unit/**'
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   check-format:
@@ -338,3 +341,22 @@ jobs:
     # The symbols.txt merge driver shares the ordering code.
     - run: python -m unittest discover -s tools/tests -p 'test_merge_symbols.py'
     - run: python -m unittest discover -s tools/tests -p 'test_check_tables.py'
+    - run: python -m unittest discover -s tools/tests -p 'test_work_unit.py'
+
+  check-work-unit:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.x'
+
+    # Verifies PR unit-claim collisions (lowest PR number wins + ±4 neighbour buffer on wu/* PRs)
+    # and enforces strict maintainer rules (mandatory BW1M119 Mac addresses, no placeholders, scoped symbols).
+    - name: Verify work-unit claim & strict PR rules
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: python .claude/skills/work-unit/work_unit.py ci-check --base origin/main
