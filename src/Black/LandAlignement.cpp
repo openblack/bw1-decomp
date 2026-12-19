@@ -237,7 +237,7 @@ void CloudInSky::Open()
 	{
 		NumClouds = CLOUD_IN_SKY_MAX_CLOUDS;
 	}
-	NumCloudsAllocated = NumCloudsToDraw = NumClouds;
+	NumCloudsToDraw = NumCloudsAllocated = NumClouds;
 	Clouds = (CloudInSky*)LH3DMem::Alloc(NumClouds * sizeof(CloudInSky));
 	for (uint32_t i = 0; i < NumClouds; i++)
 	{
