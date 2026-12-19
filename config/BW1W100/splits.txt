@@ -2980,7 +2980,7 @@ Black/TownCentre.cpp:
 
 Black/TownDesire.cpp:
 	.text       start:0x006D68D0 end:0x006DA420
-	.rdata      start:0x008D11F0 end:0x008D1274
+	.rdata      start:0x008D11F0 end:0x008D126C
 	.rdata$r    start:0x008ECCC0 end:0x008ECD5C
 	.CRT$XCU    start:0x008F7194 end:0x008F71AC align:4
 	.data       start:0x00B45D9C end:0x00B45ECC
@@ -2988,6 +2988,7 @@ Black/TownDesire.cpp:
 
 Black/TownSpellIcon.cpp:
 	.text       start:0x006DA420 end:0x006DAAE0
+	.rdata      start:0x008D126C end:0x008D1274
 	.CRT$XCU    start:0x008F71AC end:0x008F71B0 align:4
 	.data       start:0x00B45ECC end:0x00B45EEC
 	.bss        start:0x00CC4658 end:0x00CC4660
