@@ -2095,6 +2095,12 @@
 0x00592E16 jmp_run 0x00592D9B  # GJProperty
 0x005931B6 jmp_run 0x00592E16  # GJProperty
 0x005935A1 copy_run 0x005931B6  # GJProperty
+0x005935D7 padding_bytes 230059c3e9c1ffffff  # GJSpline
+0x005936B1 padding_bytes d9f1d83d90f38a00d91de917ffffff  # GJSpline
+0x005938B6 padding_bytes ccd9c9dec3e9f1fdffff  # GJSpline
+0x005939E2 padding_bytes 06220083c4045f5e5d5b83c408c3  # GJSpline
+0x00593CAA padding_bytes e84af8e6ffc3  # GJSpline
+0x00593DA8 padding_bytes 5e81c4b0000000c3  # GJSpline
 0x00593E29 copy_run 0x00593DA8  # GJVnoise
 0x00593E66 copy_run 0x00593E29  # GJVnoise
 0x00593EA6 copy_run 0x00593E66  # GJVnoise
