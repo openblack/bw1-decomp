@@ -2293,12 +2293,12 @@ Black/PSysAtomCore.cpp:
 	.rdata$r    start:0x008E6CF8 end:0x008E6DA4
 	.CRT$XCU    start:0x008F6D04 end:0x008F6D10 align:4
 	.data       start:0x00B25968 end:0x00B25A48
-	.bss        start:0x00C6EEA0 end:0x00C6EEC4
+	.bss        start:0x00C6EEA0 end:0x00C6EEC0
 
 Black/PSysBase.cpp:
 	.text       start:0x0061E840 end:0x0061EC70
 	.CRT$XCU    start:0x008F6D10 end:0x008F6D18 align:4
-	.bss        start:0x00C6EEC4 end:0x00C6EF10
+	.bss        start:0x00C6EEC0 end:0x00C6EF10
 
 Black/PSysBaseModifiers.cpp:
 	.text       start:0x0061EC70 end:0x00620530

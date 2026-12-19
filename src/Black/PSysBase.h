@@ -15,7 +15,8 @@
 class Base;
 class GameOSFile;
 
-#define PSYS_BASE_POOL_COUNT 5
+#define PSYS_BASE_POOL_COUNT                 5
+#define PSYS_BASE_SMALLEST_POOL_ELEMENT_SIZE 32
 
 class PSysBase : public GameThing
 {
@@ -28,7 +29,7 @@ public:
 		StaticData();
 	};
 
-	// BW1W120 00d4e128
+	// BW1W120 00d4e128 BW1M119 null
 	static StaticData Data;
 
 	// BW1W120 006755b0 BW1M119 null
