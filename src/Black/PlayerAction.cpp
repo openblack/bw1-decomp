@@ -7,6 +7,7 @@
 #include <Lionhead/LHLib/ver5.0/LHWin.h> /* For NEW */
 
 #include "Game.h"
+#include "GameOSFile.h"
 #include "Global.h"
 #include "InterfaceStatus.h"
 #include "Landscape.h"
@@ -235,4 +236,15 @@ PlayerSubAction::PlayerSubAction(PLAYER_SUB_ACTION type, LHLinkedList<PlayerSubA
 	}
 	arguments->RemoveAll();
 	delete arguments;
+}
+
+PlayerSubAction::~PlayerSubAction()
+{
+	Arguments.DeleteAll();
+}
+
+void PlayerActionState::SaveExtraData(GameOSFile& file)
+{
+	uint32_t playerNumber = GetPlayer()->GetPlayerNumber();
+	file.WriteIt(playerNumber);
 }
