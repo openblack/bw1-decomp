@@ -1,4 +1,7 @@
 #include "GameTimeConstants.h"
+#include "CreatureAttitudeConstants.h"
+#include "ColourConstants.h"
+#include "ParticleConstants.h"
 #include "PlayerSubStateTableEntry.h"
 #include "PlayerComputer.h"
 
@@ -14,8 +17,197 @@
 #include "MagicEffectInfo.h"
 #include "MapCoords.h"
 #include "Player.h"
+#include "Interface.h"
+#include "FrontEnd.h"
+#include "GameInfo.h"
+#include "MagicInfo.h"
+#include "AnimatedGesture.h"
+#include "SpellSeedInfo.h"
+#include <stdio.h>
 
-#define PLAYER_ACTION_DEBUG_CATEGORY 4
+PlayerSubStateTableEntry PlayerSubStateTableEntry::SubStateTable[PLAYER_SUB_ACTION_LAST] = {
+	{"PickUpObject",
+     {&PlayerActionState::SubStateInitiatePickUpObject, &PlayerActionState::SubStatePerformPickUpObject,
+      &PlayerActionState::SubStateFinishPickUpObject},
+     &PlayerActionState::EstimateTimeForPickUp,
+     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
+	{"MoveHandToPos",
+     {&PlayerActionState::SubStateInitiateMoveHandToPos, &PlayerActionState::SubStatePerformMoveHandToPos,
+      &PlayerActionState::SubStateFinishMoveHandToPos},
+     &PlayerActionState::EstimateTimeForMoveToPos,
+     PLAYER_SUB_ACTION_LAST}, //
+	{"MoveHandToObject",
+     {&PlayerActionState::SubStateInitiateMoveHandToObject, &PlayerActionState::SubStatePerformMoveHandToObject,
+      &PlayerActionState::SubStateFinishMoveHandToObject},
+     &PlayerActionState::EstimateTimeForMoveToObject,
+     PLAYER_SUB_ACTION_LAST}, //
+	{"MoveHandToCreatureHead",
+     {&PlayerActionState::SubStateInitiateMoveHandToCreatureHead,
+      &PlayerActionState::SubStatePerformMoveHandToCreatureHead,
+      &PlayerActionState::SubStateFinishMoveHandToCreatureHead},
+     &PlayerActionState::EstimateTimeForMoveToCreatureHead,
+     PLAYER_SUB_ACTION_LAST}, //
+	{"MoveHandNearPos",
+     {&PlayerActionState::SubStateInitiateMoveHandNearPos, &PlayerActionState::SubStatePerformMoveHandNearPos,
+      &PlayerActionState::SubStateFinishMoveHandNearPos},
+     &PlayerActionState::EstimateTimeForMoveNearPos,
+     PLAYER_SUB_ACTION_LAST}, //
+	{"MoveHandNearObject",
+     {&PlayerActionState::SubStateInitiateMoveHandNearObject, &PlayerActionState::SubStatePerformMoveHandNearObject,
+      &PlayerActionState::SubStateFinishMoveHandNearObject},
+     &PlayerActionState::EstimateTimeForMoveNearObject,
+     PLAYER_SUB_ACTION_LAST}, //
+	{"MoveHandToPosStopWhenOutOfInfluence",
+     {&PlayerActionState::SubStateInitiateMoveHandToPos, &PlayerActionState::SubStatePerformMoveHandToPosInInfluence,
+      &PlayerActionState::SubStateFinishMoveHandToPos},
+     &PlayerActionState::EstimateTimeForMoveToPos,
+     PLAYER_SUB_ACTION_LAST}, //
+	{"ThrowObjectInHandAtPos",
+     {&PlayerActionState::SubStateInitiateThrowObjectInHandAtPos,
+      &PlayerActionState::SubStatePerformThrowObjectInHandAtPos,
+      &PlayerActionState::SubStateFinishThrowObjectInHandAtPos},
+     &PlayerActionState::EstimateTimeForThrowObjectAtPos,
+     PLAYER_SUB_ACTION_MOVE_HAND_NEAR_POS}, //
+	{"DropObjectInHandAtPos",
+     {&PlayerActionState::SubStateInitiateDropObjectInHand, &PlayerActionState::SubStatePerformDropObjectInHand,
+      &PlayerActionState::SubStateFinishDropObjectInHand},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_MOVE_HAND_TO_POS}, //
+	{"SayText",
+     {NULL, &PlayerActionState::SubStatePerformSayText, &PlayerActionState::SubStateFinishSayText},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_LAST}, //
+	{"GiveObjectInHandToCreature",
+     {&PlayerActionState::SubStateInitiateGiveObjectInHandToCreature,
+      &PlayerActionState::SubStatePerformGiveObjectInHandToCreature,
+      &PlayerActionState::SubStateFinishGiveObjectInHandToCreature},
+     &PlayerActionState::EstimateTimeGiveObjectToCreature,
+     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
+	{"SetLeash",
+     {&PlayerActionState::SubStateInitiateSetLeash, &PlayerActionState::SubStatePerformSetLeash,
+      &PlayerActionState::SubStateFinishPickUpObject},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_LAST}, //
+	{"AttachLeashToObject",
+     {&PlayerActionState::SubStateInitiateAttachLeashToObject, &PlayerActionState::SubStatePerformAttachLeashToObject,
+      &PlayerActionState::SubStateFinishAttachLeashToObject},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_LAST}, //
+	{"SlapCreature",
+     {&PlayerActionState::SubStateInitiateSlapCreature, &PlayerActionState::SubStatePerformSlapCreature,
+      &PlayerActionState::SubStateFinishSlapCreature},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
+	{"StrokeCreature",
+     {&PlayerActionState::SubStateInitiateStrokeCreature, &PlayerActionState::SubStatePerformStrokeCreature,
+      &PlayerActionState::SubStateFinishStrokeCreature},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
+	{"CastSpellAtObject",
+     {&PlayerActionState::SubStateInitiateCastSpellAtObject, &PlayerActionState::SubStatePerformCastSpellAtObject,
+      &PlayerActionState::SubStateFinishCastSpellAtObject},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
+	{"CastSpellAtPos",
+     {&PlayerActionState::SubStateInitiateCastSpellAtPos, &PlayerActionState::SubStatePerformCastSpellAtPos,
+      &PlayerActionState::SubStateFinishCastSpellAtPos},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_MOVE_HAND_TO_POS}, //
+	{"CastSpellTowardPos",
+     {&PlayerActionState::SubStateInitiateCastSpellAtPos, &PlayerActionState::SubStatePerformCastSpellAtPos,
+      &PlayerActionState::SubStateFinishCastSpellAtPos},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_LAST}, //
+	{"CastShieldAtPos",
+     {NULL, &PlayerActionState::SubStatePerformCastShieldAtPos, NULL},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_MOVE_HAND_TO_POS}, //
+	{"CloseDownCurrentSpell",
+     {NULL, &PlayerActionState::SubStatePerformCloseDownCurrentSpell, NULL},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_LAST}, //
+	{"RaiseTotem",
+     {&PlayerActionState::SubStateInitiateRaiseTotem, &PlayerActionState::SubStatePerformRaiseTotem,
+      &PlayerActionState::SubStateFinishRaiseTotem},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
+	{"LowerTotem",
+     {&PlayerActionState::SubStateInitiateLowerTotem, &PlayerActionState::SubStatePerformLowerTotem,
+      &PlayerActionState::SubStateFinishLowerTotem},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
+	{"MakeGesture",
+     {&PlayerActionState::SubStateInitiateMakeGesture, &PlayerActionState::SubStatePerformMakeGesture,
+      &PlayerActionState::SubStateFinishMakeGesture},
+     &PlayerActionState::EstimateTimeForGesture,
+     PLAYER_SUB_ACTION_LAST}, //
+	{"Wait",
+     {&PlayerActionState::SubStateInitiateWait, &PlayerActionState::SubStatePerformWait, NULL},
+     &PlayerActionState::EstimateTimeForWait,
+     PLAYER_SUB_ACTION_LAST}, //
+	{"DropObjectInHandOnObject",
+     {&PlayerActionState::SubStateInitiateDropObjectOnObject, &PlayerActionState::SubStatePerformDropObjectOnObject,
+      &PlayerActionState::SubStateFinishDropObjectOnObject},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
+	{"ForceCreatureToPerformAction",
+     {&PlayerActionState::SubStateInitiateForceCreatureToPerformAction,
+      &PlayerActionState::SubStatePerformForceCreatureToPerformAction,
+      &PlayerActionState::SubStateFinishForceCreatureToPerformAction},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
+	{"ForceCreatureDominantDesire",
+     {&PlayerActionState::SubStateInitiateForceCreatureDominantDesire,
+      &PlayerActionState::SubStatePerformForceCreatureDominantDesire, NULL},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
+	{"WaitForObjectToBeNearPos",
+     {&PlayerActionState::SubStateInitiateWaitForObjectToBeNear,
+      &PlayerActionState::SubStatePerformWaitForObjectToBeNear, NULL},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
+	{"WaitForSpellToWearOff",
+     {NULL, &PlayerActionState::SubStatePerformWaitForSpellToWearOff, NULL},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
+	{"CreateFoodFromContainer",
+     {NULL, &PlayerActionState::SubStatePerformCreateFoodFromContainer, NULL},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
+	{"CreateWoodFromContainer",
+     {NULL, &PlayerActionState::SubStatePerformCreateWoodFromContainer, NULL},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
+	{"SetCreatureSpeedForJourney",
+     {NULL, &PlayerActionState::SubStatePerformSetCreatureSpeedForJourney, NULL},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
+	{"MakeWorshippersChantForSpell",
+     {&PlayerActionState::SubStateInitiateMakeWorshippersChantForSpell,
+      &PlayerActionState::SubStatePerformMakeWorshippersChantForSpell,
+      &PlayerActionState::SubStateFinishMakeWorshippersChantForSpell},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_LAST}, //
+	{"MakeWorshippersChantForSpellNoWait",
+     {&PlayerActionState::SubStateInitiateMakeWorshippersChantForSpell,
+      &PlayerActionState::SubStatePerformMakeWorshippersChantForSpell, NULL},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_LAST}, //
+	{"SetHandToPos",
+     {NULL, &PlayerActionState::SubStatePerformSetHandToPos, NULL},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_LAST}, //
+	{"MoveHandToPosDirectYInterpolation",
+     {&PlayerActionState::SubStateInitiateMoveHandToPos,
+      &PlayerActionState::SubStatePerformMoveHandToPosDirectYInterpolation,
+      &PlayerActionState::SubStateFinishMoveHandToPos},
+     &PlayerActionState::EstimateTimeForMoveToPos,
+     PLAYER_SUB_ACTION_LAST}, //
+	{"SetHandToPosDirectY",
+     {NULL, &PlayerActionState::SubStatePerformSetHandToPosDirectY, NULL},
+     &PlayerActionState::EstimateTimeVeryShort,
+     PLAYER_SUB_ACTION_LAST}, //
+};
 
 PlayerActionState::PlayerActionState(GComputerPlayer* computer_player, unsigned long player_number, float hand_speed)
 	: GameThingWithPos(MapCoords((unsigned short)128, (unsigned short)128))
@@ -218,6 +410,54 @@ GPlayer* PlayerActionState::GetPlayer()
 	return GGame::g_game->GetPlayer(PlayerNumber);
 }
 
+float PlayerActionState::GetProgress()
+{
+	float progress = (float)((GGame::g_game->data.GameTurn - StartTurn) / GGameInfo::Info.NumGameTicksPerSecond());
+	if (EstimatedTime <= 0.0f)
+		return 0.0f;
+	progress /= EstimatedTime;
+	if (progress < 0.0f)
+		return 0.0f;
+	if (progress > 1.0f)
+		return 1.0f;
+	return progress;
+}
+
+void PlayerActionState::UpdateHandPointAltitude()
+{
+	HandPoint.y = LH3DIsland::GetAltitude(HandPoint) + PLAYER_ACTION_HAND_HEIGHT;
+}
+
+void PlayerActionState::GetSpellDirection(LHPoint* points)
+{
+	if (SpellTarget != NULL)
+	{
+		points[1] = HandPoint;
+		GLandscape::ConvertMapCoordToLandscapePoint(SpellTarget->GetInteractPos(), points[0]);
+		points[2] = points[0] - points[1];
+		points[2].Normalise();
+	}
+}
+
+void PlayerActionState::GetGesturePoint(GESTURE_TYPE type, float fraction, LHPoint* point)
+{
+	AnimatedGesture* gesture = AnimatedGestures::GetGesture(type);
+	LHPoint          offset;
+	gesture->GetPointAtFrac(fraction, &offset);
+	LHPoint origin = HandPointBeforeGesture;
+	point->x = offset.x * PLAYER_ACTION_GESTURE_SCALE + origin.x;
+	point->y = offset.z * PLAYER_ACTION_GESTURE_SCALE + origin.y;
+	point->z = origin.z;
+}
+
+GESTURE_TYPE PlayerActionState::GetGesture(MAGIC_TYPE magic, unsigned long index)
+{
+	SPELL_SEED_TYPE seed = GMagicInfo::GetInfo()[magic]->SpellSeedType;
+	if (index == 0)
+		return GSpellSeedInfo::GetInfo()[seed].Gesture;
+	return GSpellSeedInfo::GetInfo()[seed].SecondGesture;
+}
+
 bool32_t PlayerActionState::ValidateSetup(bool32_t valid, char* failure_text)
 {
 	if (!valid)
@@ -243,8 +483,408 @@ PlayerSubAction::~PlayerSubAction()
 	Arguments.DeleteAll();
 }
 
+char* PlayerSubAction::GetText()
+{
+	static char text[1024];
+	sprintf(text, "%s(", PlayerSubStateTableEntry::SubStateTable[Type].Name);
+	for (LHLinkedNode<PlayerSubActionArgument*>* node = Arguments.GetStart(); node; node = node->next.Get())
+	{
+		sprintf(text + strlen(text), "%s", node->payload->GetText());
+		if (node->next.Get())
+			sprintf(text + strlen(text), ", ");
+	}
+	sprintf(text + strlen(text), ")");
+	return text;
+}
+
+LHLinkedList<PlayerSubActionArgument*>* PlayerSubActionArgument::CreateList(PlayerSubActionArgument* first)
+{
+	LHLinkedList<PlayerSubActionArgument*>* list = NEW(432) LHLinkedList<PlayerSubActionArgument*>;
+	list->AddToEnd(first);
+	return list;
+}
+
+LHLinkedList<PlayerSubActionArgument*>* PlayerSubActionArgument::CreateList(PlayerSubActionArgument* first,
+                                                                            PlayerSubActionArgument* second)
+{
+	LHLinkedList<PlayerSubActionArgument*>* list = NEW(439) LHLinkedList<PlayerSubActionArgument*>;
+	list->AddToEnd(first);
+	list->AddToEnd(second);
+	return list;
+}
+
+LHLinkedList<PlayerSubActionArgument*>* PlayerSubActionArgument::CreateList(PlayerSubActionArgument* first,
+                                                                            PlayerSubActionArgument* second,
+                                                                            PlayerSubActionArgument* third)
+{
+	LHLinkedList<PlayerSubActionArgument*>* list = NEW(447) LHLinkedList<PlayerSubActionArgument*>;
+	list->AddToEnd(first);
+	list->AddToEnd(second);
+	list->AddToEnd(third);
+	return list;
+}
+
+LHLinkedList<PlayerSubActionArgument*>* PlayerSubActionArgument::CreateList(PlayerSubActionArgument* first,
+                                                                            PlayerSubActionArgument* second,
+                                                                            PlayerSubActionArgument* third,
+                                                                            PlayerSubActionArgument* fourth)
+{
+	LHLinkedList<PlayerSubActionArgument*>* list = NEW(456) LHLinkedList<PlayerSubActionArgument*>;
+	list->AddToEnd(first);
+	list->AddToEnd(second);
+	list->AddToEnd(third);
+	list->AddToEnd(fourth);
+	return list;
+}
+
+LHLinkedList<PlayerSubActionArgument*>* PlayerSubActionArgument::NullList()
+{
+	return NEW(466) LHLinkedList<PlayerSubActionArgument*>;
+}
+
+PlayerSubActionArgument::PlayerSubActionArgument(GameThingWithPos* thing)
+{
+	SetToZero();
+	Type = PLAYER_SUB_ACTION_ARGUMENT_TYPE_THING;
+	Thing = thing;
+}
+
+PlayerSubActionArgument::PlayerSubActionArgument(const LHPoint& point)
+{
+	SetToZero();
+	Type = PLAYER_SUB_ACTION_ARGUMENT_TYPE_POINT;
+	PointValue = point;
+}
+
+PlayerSubActionArgument::PlayerSubActionArgument(char* text)
+{
+	SetToZero();
+	Type = PLAYER_SUB_ACTION_ARGUMENT_TYPE_TEXT;
+	strcpy(Text, text);
+}
+
+PlayerSubActionArgument::PlayerSubActionArgument(int value)
+{
+	SetToZero();
+	Type = PLAYER_SUB_ACTION_ARGUMENT_TYPE_INT;
+	IntValue = value;
+}
+
+PlayerSubActionArgument::PlayerSubActionArgument(GPlayer* player)
+{
+	SetToZero();
+	Type = PLAYER_SUB_ACTION_ARGUMENT_TYPE_PLAYER;
+	Player = player;
+}
+
+PlayerSubActionArgument::PlayerSubActionArgument(float value)
+{
+	SetToZero();
+	Type = PLAYER_SUB_ACTION_ARGUMENT_TYPE_FLOAT;
+	FloatValue = value;
+}
+
+void PlayerSubActionArgument::SetToZero()
+{
+	Thing = NULL;
+	Player = NULL;
+}
+
+PlayerSubActionArgument& PlayerSubActionArgument::operator=(const PlayerSubActionArgument& other)
+{
+	switch (other.Type)
+	{
+	case PLAYER_SUB_ACTION_ARGUMENT_TYPE_POINT:
+		break;
+	case PLAYER_SUB_ACTION_ARGUMENT_TYPE_TEXT:
+		strncpy(Text, other.Text, sizeof(Text));
+		break;
+	default:
+		break;
+	}
+	Type = other.Type;
+	return *this;
+}
+
+PlayerSubActionArgument& PlayerSubActionArgument::operator=(GameThingWithPos* value)
+{
+	Type = PLAYER_SUB_ACTION_ARGUMENT_TYPE_THING;
+	Thing = value;
+	return *this;
+}
+
+PlayerSubActionArgument& PlayerSubActionArgument::operator=(const LHPoint& value)
+{
+	Type = PLAYER_SUB_ACTION_ARGUMENT_TYPE_POINT;
+	PointValue = value;
+	return *this;
+}
+
+PlayerSubActionArgument& PlayerSubActionArgument::operator=(char* value)
+{
+	Type = PLAYER_SUB_ACTION_ARGUMENT_TYPE_TEXT;
+	strncpy(Text, value, sizeof(Text));
+	return *this;
+}
+
+PlayerSubActionArgument& PlayerSubActionArgument::operator=(int value)
+{
+	Type = PLAYER_SUB_ACTION_ARGUMENT_TYPE_INT;
+	IntValue = value;
+	return *this;
+}
+
+PlayerSubActionArgument& PlayerSubActionArgument::operator=(GPlayer* value)
+{
+	Type = PLAYER_SUB_ACTION_ARGUMENT_TYPE_PLAYER;
+	Player = value;
+	return *this;
+}
+
+PlayerSubActionArgument& PlayerSubActionArgument::operator=(float value)
+{
+	Type = PLAYER_SUB_ACTION_ARGUMENT_TYPE_FLOAT;
+	FloatValue = value;
+	return *this;
+}
+
+bool PlayerSubActionArgument::operator==(const PlayerSubActionArgument& other)
+{
+	if (Type == other.Type)
+	{
+		switch (Type)
+		{
+		case PLAYER_SUB_ACTION_ARGUMENT_TYPE_POINT:
+			if (PointValue.x == other.PointValue.x && PointValue.y == other.PointValue.y &&
+			    PointValue.z == other.PointValue.z)
+				return true;
+			break;
+		case PLAYER_SUB_ACTION_ARGUMENT_TYPE_TEXT:
+			return strcmp(Text, other.Text) == 0;
+		default:
+			return true;
+		}
+	}
+	return false;
+}
+
+bool PlayerSubActionArgument::operator!=(const PlayerSubActionArgument& other)
+{
+	return !(*this == other);
+}
+
+bool PlayerSubActionArgument::operator>=(const PlayerSubActionArgument& other)
+{
+	if (Type != other.Type)
+		return false;
+	switch (Type)
+	{
+	case PLAYER_SUB_ACTION_ARGUMENT_TYPE_POINT:
+		return false;
+	case PLAYER_SUB_ACTION_ARGUMENT_TYPE_TEXT:
+		return strcmp(Text, other.Text) >= 0;
+	default:
+		return IntValue >= other.IntValue;
+	}
+}
+
+bool PlayerSubActionArgument::operator<=(const PlayerSubActionArgument& other)
+{
+	if (Type != other.Type)
+		return false;
+	switch (Type)
+	{
+	case PLAYER_SUB_ACTION_ARGUMENT_TYPE_POINT:
+		return false;
+	case PLAYER_SUB_ACTION_ARGUMENT_TYPE_TEXT:
+		return strcmp(Text, other.Text) <= 0;
+	default:
+		return IntValue <= other.IntValue;
+	}
+}
+
+bool PlayerSubActionArgument::operator<(const PlayerSubActionArgument& other)
+{
+	if (Type != other.Type)
+		return false;
+	switch (Type)
+	{
+	case PLAYER_SUB_ACTION_ARGUMENT_TYPE_POINT:
+		return false;
+	case PLAYER_SUB_ACTION_ARGUMENT_TYPE_TEXT:
+		return strcmp(Text, other.Text) < 0;
+	default:
+		return IntValue < other.IntValue;
+	}
+}
+
+bool PlayerSubActionArgument::operator>(const PlayerSubActionArgument& other)
+{
+	if (Type != other.Type)
+		return false;
+	switch (Type)
+	{
+	case PLAYER_SUB_ACTION_ARGUMENT_TYPE_POINT:
+		return false;
+	case PLAYER_SUB_ACTION_ARGUMENT_TYPE_TEXT:
+		return strcmp(Text, other.Text) > 0;
+	default:
+		return IntValue > other.IntValue;
+	}
+}
+
+char* PlayerSubActionArgument::GetText()
+{
+	static char text[256];
+	switch (Type)
+	{
+	case PLAYER_SUB_ACTION_ARGUMENT_TYPE_THING:
+		sprintf(text, Thing->GetDebugText());
+		break;
+	case PLAYER_SUB_ACTION_ARGUMENT_TYPE_POINT:
+		sprintf(text, "%.1f, %.1f, %.1f", PointValue.x, PointValue.y, PointValue.z);
+		break;
+	case PLAYER_SUB_ACTION_ARGUMENT_TYPE_TEXT:
+		strcpy(text, Text);
+		break;
+	case PLAYER_SUB_ACTION_ARGUMENT_TYPE_INT:
+		sprintf(text, "%d", IntValue);
+		break;
+	case PLAYER_SUB_ACTION_ARGUMENT_TYPE_PLAYER:
+		sprintf(text, "%s", WCHAR2CHAR(Player->name));
+		break;
+	case PLAYER_SUB_ACTION_ARGUMENT_TYPE_FLOAT:
+		sprintf(text, "%.2f", FloatValue);
+		break;
+	default:
+		return "Invalid";
+	}
+	return text;
+}
+
+bool32_t PlayerActionState::Save(GameOSFile& file)
+{
+	if (GameThingWithPos::Save(file))
+	{
+		file.WritePtr((GameThing*)ComputerPlayer);
+		file.WriteSafe(SubActions);
+		file.WriteIt(NeedPreSubAction);
+		file.WriteIt(PreSubActionInserted);
+		file.WriteIt(SubActionPart);
+		file.WriteIt(StartTurn);
+		file.WriteIt(EstimatedTime);
+		file.WriteIt(Timer);
+		file.WriteIt(field_0x48);
+		file.WriteIt(PlayerNumber);
+		file.WriteIt(HandPoint);
+		file.WriteIt(TargetPoint);
+		file.WriteIt(HandSpeed);
+		file.WritePtr((GameThing*)SpellTarget);
+		file.WriteIt(GestureProgress);
+		file.WriteIt(HandPointBeforeGesture);
+		return true;
+	}
+	return false;
+}
+
+bool32_t PlayerActionState::Load(GameOSFile& file)
+{
+	if (GameThingWithPos::Load(file))
+	{
+		file.ReadPtr((GameThing**)&ComputerPlayer);
+		file.ReadSafe(SubActions);
+		file.ReadIt(NeedPreSubAction);
+		file.ReadIt(PreSubActionInserted);
+		file.ReadIt(SubActionPart);
+		file.ReadIt(StartTurn);
+		file.ReadIt(EstimatedTime);
+		file.ReadIt(Timer);
+		file.ReadIt(field_0x48);
+		file.ReadIt(PlayerNumber);
+		file.ReadIt(HandPoint);
+		file.ReadIt(TargetPoint);
+		file.ReadIt(HandSpeed);
+		file.ReadPtr((GameThing**)&SpellTarget);
+		file.ReadIt(GestureProgress);
+		file.ReadIt(HandPointBeforeGesture);
+		return true;
+	}
+	return false;
+}
+
 void PlayerActionState::SaveExtraData(GameOSFile& file)
 {
 	uint32_t playerNumber = GetPlayer()->GetPlayerNumber();
 	file.WriteIt(playerNumber);
+}
+
+bool32_t PlayerSubAction::Save(GameOSFile& file)
+{
+	if (GameThing::Save(file))
+	{
+		file.WriteIt(Type);
+		file.WriteSafe(Arguments);
+		return true;
+	}
+	return false;
+}
+
+bool32_t PlayerSubAction::Load(GameOSFile& file)
+{
+	if (GameThing::Load(file))
+	{
+		file.ReadIt(Type);
+		file.ReadSafe(Arguments);
+		return true;
+	}
+	return false;
+}
+
+bool32_t PlayerSubActionArgument::Save(GameOSFile& file)
+{
+	if (GameThing::Save(file))
+	{
+		file.WriteIt(Type);
+		file.WritePtr((GameThing*)Thing);
+		file.WriteArray(Text, sizeof(Text));
+		file.WriteIt(IntValue);
+		file.WritePtr(Player);
+		file.WriteIt(FloatValue);
+		file.WriteIt(PointValue);
+		return true;
+	}
+	return false;
+}
+
+bool32_t PlayerSubActionArgument::Load(GameOSFile& file)
+{
+	if (GameThing::Load(file))
+	{
+		file.ReadIt(Type);
+		file.ReadPtr((GameThing**)&Thing);
+		file.ReadArray(Text);
+		file.ReadIt(IntValue);
+		file.ReadPtr((GameThing**)&Player);
+		file.ReadIt(FloatValue);
+		file.ReadIt(PointValue);
+		return true;
+	}
+	return false;
+}
+
+void PlayerActionState::DropObjectInHand()
+{
+	if (GetPlayer()->GetLeaderInterfaceStatus() == NULL || GetPlayer()->GetLeaderInterfaceStatus()->IsSpaceInHands())
+	{
+		return;
+	}
+	GestureSystemPacketData data;
+	data.SetCastPosition(MapCoords(HandPoint));
+	GInterfaceStatus* status = GetPlayer()->GetLeaderInterfaceStatus();
+	LHPoint           zero(0.0f, 0.0f, 0.0f);
+	status->HandPhysics.ThrowVelocity = zero;
+	status->HandPhysics.ThrowAngularVelocity.Set(0.0f, 0.0f, 0.0f);
+	status->HandPhysics.HandPos = HandPoint;
+	status->HandPhysics.HandAngles.Set(0.0f, 0.0f, 0.0f);
+	GetPlayer()->GetLeaderInterfaceStatus()->GetInterface()->ApplyCoordToHandObject(&data);
 }

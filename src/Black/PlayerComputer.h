@@ -680,6 +680,10 @@ public:
 	GComputerSpellCast() {}
 };
 
+#define PLAYER_ACTION_DEBUG_CATEGORY 4
+#define PLAYER_ACTION_HAND_HEIGHT    10.0f
+#define PLAYER_ACTION_GESTURE_SCALE  30.0f
+
 class PlayerActionState : public GameThingWithPos
 {
 public:
@@ -746,10 +750,203 @@ public:
 	void AllSubActionsAddedNow();
 	// BW1W120 00650840 BW1M119 014a2740
 	bool32_t IsBusy();
+	// BW1W120 00650850 BW1M119 null
+	float GetProgress();
+	// BW1W120 006508f0 BW1M119 014a2640
+	void UpdateHandPointAltitude();
+	// BW1W120 00650950 BW1M119 null
+	void GetSpellDirection(LHPoint* points);
+	// BW1W120 00650a70 BW1M119 014a2560
+	void GetGesturePoint(GESTURE_TYPE type, float fraction, LHPoint* point);
+	// BW1W120 00650ae0 BW1M119 014a24b0
+	GESTURE_TYPE GetGesture(MAGIC_TYPE magic, unsigned long index);
 	// BW1W120 00650b20 BW1M119 014a2430
 	bool32_t ValidateSetup(bool32_t valid, char* failure_text);
 	// BW1W120 00652300 BW1M119 0149f370
 	void DropObjectInHand();
+
+	// BW1W120 006525b0 BW1M119 014ac150
+	int SubStateInitiatePickUpObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00652620 BW1M119 014abf40
+	int SubStatePerformPickUpObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00652740 BW1M119 014abec0
+	int SubStateFinishPickUpObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00652750 BW1M119 014abe00
+	int SubStateInitiateMoveHandToPos(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00652790 BW1M119 014abba0
+	int SubStatePerformMoveHandToPos(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006528e0 BW1M119 014ab890
+	int SubStatePerformMoveHandToPosInInfluence(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00652a90 BW1M119 014ab650
+	int SubStatePerformMoveHandToPosDirectYInterpolation(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00652bd0 BW1M119 014ab5d0
+	int SubStateFinishMoveHandToPos(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00652be0 BW1M119 014ab500
+	int SubStatePerformSetHandToPos(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00652c40 BW1M119 014ab430
+	int SubStatePerformSetHandToPosDirectY(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00652ca0 BW1M119 014ab340
+	int SubStateInitiateMoveHandToObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00652d10 BW1M119 014ab090
+	int SubStatePerformMoveHandToObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00652e80 BW1M119 014ab010
+	int SubStateFinishMoveHandToObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00652e90 BW1M119 014aaed0
+	int SubStateInitiateMoveHandToCreatureHead(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00652f30 BW1M119 014aab20
+	int SubStatePerformMoveHandToCreatureHead(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006531a0 BW1M119 014aaaa0
+	int SubStateFinishMoveHandToCreatureHead(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006531b0 BW1M119 014aa9e0
+	int SubStateInitiateMoveHandNearPos(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006531f0 BW1M119 014aa670
+	int SubStatePerformMoveHandNearPos(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006533e0 BW1M119 014aa5f0
+	int SubStateFinishMoveHandNearPos(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006533f0 BW1M119 014aa500
+	int SubStateInitiateMoveHandNearObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00653460 BW1M119 014aa180
+	int SubStatePerformMoveHandNearObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00653650 BW1M119 014aa100
+	int SubStateFinishMoveHandNearObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00653660 BW1M119 014aa070
+	int SubStateInitiateThrowObjectInHandAtPos(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00653670 BW1M119 014a9db0
+	int SubStatePerformThrowObjectInHandAtPos(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00653800 BW1M119 014a9d30
+	int SubStateFinishThrowObjectInHandAtPos(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00653810 BW1M119 014a9cb0
+	int SubStateInitiateDropObjectInHand(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00653820 BW1M119 014a9b60
+	int SubStatePerformDropObjectInHand(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006538c0 BW1M119 014a9ae0
+	int SubStateFinishDropObjectInHand(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006538d0 BW1M119 014a99e0
+	int SubStatePerformSayText(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00653940 BW1M119 014a9950
+	int SubStateFinishSayText(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00653960 BW1M119 014a98c0
+	int SubStateInitiateGiveObjectInHandToCreature(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00653970 BW1M119 014a95d0
+	int SubStatePerformGiveObjectInHandToCreature(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00653b10 BW1M119 014a9540
+	int SubStateFinishGiveObjectInHandToCreature(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00653b20 BW1M119 014a94c0
+	int SubStateInitiateSetLeash(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00653b30 BW1M119 014a9350
+	int SubStatePerformSetLeash(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00653bf0 BW1M119 014a9190
+	int SubStateInitiateAttachLeashToObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00653cc0 BW1M119 014a8fa0
+	int SubStatePerformAttachLeashToObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00653de0 BW1M119 014a8e60
+	int SubStateFinishAttachLeashToObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654050 BW1M119 014a8b10
+	int SubStateInitiateSlapCreature(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654060 BW1M119 014a89d0
+	int SubStatePerformSlapCreature(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654100 BW1M119 014a88f0
+	int SubStateFinishSlapCreature(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654140 BW1M119 014a8870
+	int SubStateInitiateStrokeCreature(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654150 BW1M119 014a8720
+	int SubStatePerformStrokeCreature(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006541f0 BW1M119 014a8640
+	int SubStateFinishStrokeCreature(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654230 BW1M119 014a8530
+	int SubStateInitiateCastSpellAtObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006542a0 BW1M119 014a82f0
+	int SubStatePerformCastSpellAtObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654450 BW1M119 014a8200
+	int SubStateFinishCastSpellAtObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006544a0 BW1M119 014a8130
+	int SubStateInitiateCastSpellAtPos(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006544f0 BW1M119 014a7f20
+	int SubStatePerformCastSpellAtPos(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654670 BW1M119 014a7e90
+	int SubStateFinishCastSpellAtPos(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654690 BW1M119 014a7c80
+	int SubStatePerformCastShieldAtPos(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654800 BW1M119 014a7c00
+	int SubStatePerformCloseDownCurrentSpell(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654810 BW1M119 014a7a30
+	int SubStateInitiateRaiseTotem(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654900 BW1M119 014a79b0
+	int SubStatePerformRaiseTotem(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654910 BW1M119 014a7930
+	int SubStateFinishRaiseTotem(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654920 BW1M119 014a77e0
+	int SubStateInitiateLowerTotem(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006549b0 BW1M119 014a7760
+	int SubStatePerformLowerTotem(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006549c0 BW1M119 014a76e0
+	int SubStateFinishLowerTotem(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006549d0 BW1M119 014a7590
+	int SubStateInitiateMakeGesture(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654a70 BW1M119 014a73e0
+	int SubStatePerformMakeGesture(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654b50 BW1M119 014a7290
+	int SubStateFinishMakeGesture(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654be0 BW1M119 014a71a0
+	int SubStateInitiateWait(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654c40 BW1M119 014a7110
+	int SubStatePerformWait(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654c60 BW1M119 014a7090
+	int SubStateInitiateDropObjectOnObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654c70 BW1M119 014a6f40
+	int SubStatePerformDropObjectOnObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654d00 BW1M119 014a6ec0
+	int SubStateFinishDropObjectOnObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654d10 BW1M119 014a6cd0
+	int SubStateInitiateForceCreatureToPerformAction(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654e30 BW1M119 014a6bb0
+	int SubStatePerformForceCreatureToPerformAction(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654ea0 BW1M119 014a6b20
+	int SubStateFinishForceCreatureToPerformAction(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654eb0 BW1M119 014a6990
+	int SubStateInitiateForceCreatureDominantDesire(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654f80 BW1M119 014a6900
+	int SubStatePerformForceCreatureDominantDesire(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654f90 BW1M119 014a6870
+	int SubStateInitiateWaitForObjectToBeNear(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00654fa0 BW1M119 014a6610
+	int SubStatePerformWaitForObjectToBeNear(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006550f0 BW1M119 014a6510
+	int SubStatePerformWaitForSpellToWearOff(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00655150 BW1M119 014a6470
+	int SubStatePerformCreateFoodFromContainer(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00655160 BW1M119 014a63d0
+	int SubStatePerformCreateWoodFromContainer(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00655330 BW1M119 014a5e60
+	int SubStatePerformSetCreatureSpeedForJourney(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00655470 BW1M119 014a5cf0
+	int SubStateInitiateMakeWorshippersChantForSpell(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006554d0 BW1M119 014a5ac0
+	int SubStatePerformMakeWorshippersChantForSpell(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00655600 BW1M119 014a5930
+	int SubStateFinishMakeWorshippersChantForSpell(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006556d0 BW1M119 014a58b0
+	float EstimateTimeForPickUp(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006556e0 BW1M119 014a57b0
+	float EstimateTimeForMoveToPos(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00655750 BW1M119 014a5600
+	float EstimateTimeForMoveToObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 006557f0 BW1M119 014a5560
+	float EstimateTimeForMoveToCreatureHead(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00655800 BW1M119 014a5430
+	float EstimateTimeForMoveNearPos(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00655890 BW1M119 014a5170
+	float EstimateTimeForMoveNearObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00655930 BW1M119 014a50f0
+	float EstimateTimeForThrowObjectAtPos(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00655940 BW1M119 014a5070
+	float EstimateTimeGiveObjectToCreature(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00655950 BW1M119 014a4fc0
+	float EstimateTimeForWait(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00655980 BW1M119 014a4f40
+	float EstimateTimeForGesture(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00655990 BW1M119 014a4ec0
+	float EstimateTimeVeryShort(LHLinkedList<PlayerSubActionArgument*>& arguments);
 };
 
 class PlayerSubAction : public GameThing
@@ -782,7 +979,9 @@ enum PLAYER_SUB_ACTION_ARGUMENT_TYPE
 {
 	PLAYER_SUB_ACTION_ARGUMENT_TYPE_THING = 0,
 	PLAYER_SUB_ACTION_ARGUMENT_TYPE_POINT = 1,
+	PLAYER_SUB_ACTION_ARGUMENT_TYPE_TEXT = 2,
 	PLAYER_SUB_ACTION_ARGUMENT_TYPE_INT = 3,
+	PLAYER_SUB_ACTION_ARGUMENT_TYPE_PLAYER = 4,
 	PLAYER_SUB_ACTION_ARGUMENT_TYPE_FLOAT = 5,
 };
 
@@ -793,7 +992,7 @@ public:
 	GameThingWithPos*               Thing;
 	char                            Text[0x40]; /* 0x1c */
 	long                            IntValue;
-	GameThing*                      field_0x60;
+	GPlayer*                        Player;
 	float                           FloatValue;
 	LHPoint                         PointValue;
 
@@ -823,9 +1022,44 @@ public:
 	// BW1W120 00651210 BW1M119 014a1370
 	PlayerSubActionArgument(float value);
 
+	// BW1W120 00651160 BW1M119 null
+	PlayerSubActionArgument(char* text);
+	// BW1W120 006511e0 BW1M119 null
+	PlayerSubActionArgument(GPlayer* player);
 	// BW1W120 00651240 BW1M119 014a1320
 	void SetToZero();
 
+	// BW1W120 00651250 BW1M119 null
+	PlayerSubActionArgument& operator=(const PlayerSubActionArgument& other);
+	// BW1W120 00651280 BW1M119 null
+	PlayerSubActionArgument& operator=(GameThingWithPos* value);
+	// BW1W120 006512a0 BW1M119 null
+	PlayerSubActionArgument& operator=(const LHPoint& value);
+	// BW1W120 006512d0 BW1M119 null
+	PlayerSubActionArgument& operator=(char* value);
+	// BW1W120 00651300 BW1M119 null
+	PlayerSubActionArgument& operator=(int value);
+	// BW1W120 00651320 BW1M119 null
+	PlayerSubActionArgument& operator=(GPlayer* value);
+	// BW1W120 00651340 BW1M119 null
+	PlayerSubActionArgument& operator=(float value);
+	// BW1W120 00651360 BW1M119 null
+	bool operator==(const PlayerSubActionArgument& other);
+	// BW1W120 00651400 BW1M119 null
+	bool operator!=(const PlayerSubActionArgument& other);
+	// BW1W120 00651420 BW1M119 null
+	bool operator>=(const PlayerSubActionArgument& other);
+	// BW1W120 006514a0 BW1M119 null
+	bool operator<=(const PlayerSubActionArgument& other);
+	// BW1W120 00651520 BW1M119 null
+	bool operator<(const PlayerSubActionArgument& other);
+	// BW1W120 006515a0 BW1M119 null
+	bool operator>(const PlayerSubActionArgument& other);
+
+	// BW1W120 00651620 BW1M119 014a1180
+	char* GetText();
+	// BW1W120 006510c0 BW1M119 014a15e0
+	static LHLinkedList<PlayerSubActionArgument*>* NullList();
 	// BW1W120 00650d70 BW1M119 014a1e60
 	static LHLinkedList<PlayerSubActionArgument*>* CreateList(PlayerSubActionArgument* first);
 	// BW1W120 00650df0 BW1M119 014a1cb0
