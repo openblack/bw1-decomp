@@ -48435,6 +48435,7 @@ _$S219 = .data:0x00D3B320; // type:object size:0x4 scope:local
 _OneOverLogHalf = .data:0x00D3B324; // type:object size:0x4 scope:local
 _White = .data:0x00D3B328; // type:object size:0x4 scope:local
 ?InfoList@GPotInfo@@2PAV1@A = .data:0x00D3B330; // type:object size:0x180C scope:global
+?First@PowerSpinRunner@@2PAV1@A = .data:0x00D3CB44; // type:object size:0x4 scope:global
 _$S_00D3CB50 = .data:0x00D3CB50; // type:object size:0x1 scope:local
 _$S_00D3CB51 = .data:0x00D3CB51; // type:object size:0x1 scope:local
 _SecondsPerYear = .data:0x00D3CB54; // type:object size:0x4 scope:local
