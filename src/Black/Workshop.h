@@ -28,6 +28,7 @@ class Villager;
 
 enum WORKSHOP_SCAFFOLD_SLOT
 {
+	WORKSHOP_SCAFFOLD_SLOT_EMPTY = 0,
 	WORKSHOP_SCAFFOLD_SLOT_MOVED = 1,
 };
 
@@ -35,12 +36,12 @@ class Workshop : public Abode
 {
 public:
 	uint32_t                ProductionTimeLeft;
-	uint32_t                field_0xc8;
+	uint32_t                ScaffoldCount;
 	Game3DObject*           ScaffoldPreview;
 	Pot*                    WoodPile;
 	ShowNeedsVisuals*       NeedsVisuals;
 	LHListNode<Workshop>    next;
-	uint8_t                 ScaffoldSlots[0x4];
+	uint8_t                 ScaffoldSlots[3];
 	LHLinkedList<Scaffold*> Scaffolds;
 
 	// Override methods
@@ -106,6 +107,10 @@ public:
 
 	// Non-virtual methods
 
+	// BW1W120 00779600 BW1M119 inlined
+	uint32_t GetScaffoldCount();
+	// BW1W120 00779610 BW1M119 0116c2e0
+	unsigned long GetNextScaffoldIndex();
 	// BW1W120 00779690 BW1M119 0116c070
 	MapCoords GetResourcePosAndYAngle(RESOURCE_TYPE type, unsigned long index, float* y_angle);
 	// BW1W120 00779af0 BW1M119 0116b890

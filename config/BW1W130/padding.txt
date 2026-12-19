@@ -4936,6 +4936,9 @@
 0x0077DEC9 padding_bytes d981c4000000c3  # Wonder
 0x0077DF32 padding_bytes 0000005ec204005f33e982ffffff  # Wonder
 0x0077DF6A padding_bytes 33c05ec20400  # Wonder
+0x0077E3E7 copy_run 0x0077E361  # Workshop
+0x0077E409 copy_run 0x0077E3E7  # Workshop
+0x0077E8F3 padding_bytes 8b54240889510883e9c1ffffff  # Workshop
 0x0077F5B3 jmp_run 0x0077F529  # Worship
 0x0077F613 jmp_run 0x0077F5B3  # Worship
 0x0077F647 copy_run 0x0077F613  # Worship
