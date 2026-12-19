@@ -71,7 +71,7 @@ struct Temple
 	uint8_t     field_0x4d;
 	uint8_t     field_0x4e;
 	uint8_t     field_0x4f;
-	uint32_t    field_0x50;
+	int         CreatureRoomTime;
 
 	// Static methods
 
@@ -103,6 +103,10 @@ struct Temple
 	void ProcessKey(LH_KEY key, unsigned short modifier);
 	// BW1W120 00794a20 BW1M119 0153f010
 	bool StartScript(unsigned long challenge_id);
+	// BW1W120 007949a0 BW1M119 0153f1d0
+	unsigned long GetNumberOfChallenges();
+	// BW1W120 007949b0 BW1M119 0153f170
+	unsigned long GetNumberOfCompletedChallenges();
 	// BW1W120 00794970 BW1M119 0153f230
 	void UpdateChallenge(SnapShotData& data, unsigned long count, void** values, VMType* types, int take_picture);
 	// BW1W120 007949e0 BW1M119 0153f110

@@ -262,8 +262,11 @@ public:
 	// BW1W120 00787420 BW1M119 01289ad0
 	virtual void UpdateBeltsAndMedals();
 
-	SpellSeedGraphic*        SpellSeeds[CREATURE_ROOM_NUM_SPELL_SEEDS]; /* 0xec */
-	LH3DCreature*            C3D;                                       /* 0xfc */
+	SpellSeedGraphic* SpellSeeds[CREATURE_ROOM_NUM_SPELL_SEEDS]; /* 0xec */
+	LH3DCreature*     C3D;                                       /* 0xfc */
+#ifdef VERSION_BW1WCI
+	LH3DCreature* field_0x100;
+#endif
 	bool32_t                 CreatureAsleep;                            /* 0x100 */
 	LHPoint                  CreaturePos;                               /* 0x104 */
 	LH3DMesh*                IconMeshes[CREATURE_ROOM_NUM_ICON_MESHES]; /* 0x110 */
@@ -318,7 +321,11 @@ public:
 	// BW1W120 007898c0 BW1M119 01286da0
 	static bool32_t CreatureScrollMagicGet(CallbackData& data);
 };
+#ifdef VERSION_BW1WCI
+static_assert(sizeof(CreatureRoom) == 0x4dc, "Data type is of wrong size");
+#else
 static_assert(sizeof(CreatureRoom) == 0x4d8, "Data type is of wrong size");
+#endif
 
 // BW1W120 007867b0 BW1M119 0128b2e0
 void ApplyCitadelColoring(unsigned long& colour, unsigned long& specular);
