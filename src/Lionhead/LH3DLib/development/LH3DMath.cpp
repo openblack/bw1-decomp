@@ -1,28 +1,39 @@
 #include "LH3DMath.h"
 
 #include <math.h> /* For atan2, sqrt */
+#include <string.h>
 
 #include "LH3DMem.h" /* For LH3DMem */
 #include "LHPoint.h" /* For struct LHPoint */
 
-// BW1W120 00eea394
 uint8_t (*LH3DMath::g_inverse_sqrt_lookup_table)[0x80];
 
-// BW1W120 00841170 BW1M119 010d50e0 (LHCombined Release)
 float __cdecl InverseSquareRoot(float x)
 {
-	uint32_t bits = *(uint32_t*)&x;
+	union FloatBits {
+		float    value;
+		uint32_t bits;
+	};
 
-	uint8_t  exponent = (bits >> 23) & 0xff;
-	uint32_t table_entry = (*LH3DMath::g_inverse_sqrt_lookup_table)[(bits >> 17) & 0x7f];
-	uint32_t guess_bits = ((0x5f000000u - ((uint32_t)exponent << 22)) & 0xff800000u) | (uint32_t)(table_entry << 15);
+	uint32_t inputBits;
+	memcpy(&inputBits, &x, sizeof(inputBits));
 
-	float guess = *(float*)&guess_bits;
-	float fx = x;
-	return (3.0f - fx * guess * guess) * guess * 0.5f;
+	const uint32_t exponentMask = 0xff;
+	const uint32_t exponentBias = 127;
+	const uint32_t biasedExponent = (inputBits >> 23) & exponentMask;
+	const uint32_t seedExponent = (3 * exponentBias - 1 - biasedExponent) / 2;
+	const uint32_t lookupIndex = (inputBits >> 17) & (sizeof(*LH3DMath::g_inverse_sqrt_lookup_table) - 1);
+	const uint32_t seedMantissa = (*LH3DMath::g_inverse_sqrt_lookup_table)[lookupIndex];
+
+	FloatBits seed;
+	seed.bits = (seedExponent << 23) | (seedMantissa << 15);
+
+	float scaledSquare = x;
+	scaledSquare *= seed.value;
+	scaledSquare *= seed.value;
+	return (3.0f - scaledSquare) * seed.value * 0.5f;
 }
 
-// BW1W120 008411d0 BW1M119 01060a40 (LHCombined Release)
 void LH3DMath::MakeInverseSqrtLookupTable()
 {
 	union FloatBits {
@@ -47,20 +58,17 @@ void LH3DMath::MakeInverseSqrtLookupTable()
 	(*g_inverse_sqrt_lookup_table)[sizeof(*LH3DMath::g_inverse_sqrt_lookup_table) / 2] = 0xff;
 }
 
-// BW1W120 00841230 BW1M119 010609f0 (LHCombined Release)
 void LH3DMath::Open()
 {
 	MakeInverseSqrtLookupTable();
 }
 
-// BW1W120 00841240 BW1M119 01060990 (LHCombined Release)
 void LH3DMath::Close()
 {
 	LH3DMem::Free(g_inverse_sqrt_lookup_table);
 	g_inverse_sqrt_lookup_table = NULL;
 }
 
-// BW1W120 00841260 BW1M119 01012630 (LHCombined Release)
 float LH3DMath::GetYAngle(LHPoint* from, LHPoint* to)
 {
 	float angle = (float)atan2(to->z - from->z, to->x - from->x);
@@ -71,7 +79,6 @@ float LH3DMath::GetYAngle(LHPoint* from, LHPoint* to)
 	return angle;
 }
 
-// BW1W120 00841290 BW1M119 01060850 (LHCombined Release)
 float LH3DMath::GetYAngle(LHPoint* point)
 {
 	float angle = (float)atan2(point->z, point->x);
