@@ -1,7 +1,7 @@
 #include "CellSize.h"
-#include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
-#include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
 #include "ColourConstants.h"
+#include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
+#include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
 #include "GenerateCreatureHTML.h"
 
 #include <stdio.h>
@@ -21,9 +21,22 @@
 #include "Game.h"
 #include "Rand.h"
 
+#define CREATURE_INET_FILE_NAME  "creature.lhp"
+#define CREATURE_HTML_DIRECTORY  "%s\\html"
+#define CREATURE_SCREENSHOT_PATH "%s\\creatureshot_%d.jpg"
+
+enum CreatureInetFileResult
+{
+	CREATURE_INET_FILE_OK = 0,
+	CREATURE_INET_FILE_ERROR = -1,
+};
+
+static uint32_t spare;
+static uint32_t unusedWords[2] = {0};
+
 char* CreatureInetFileKey = "Lf23KaM02Dl8qdJaSC0v9s2lakF1clWO";
 char* CreatureInetFileSignature = "LHNILD";
-char* CreatureInetFileName = "creature.lhp";
+char* CreatureInetFileName = CREATURE_INET_FILE_NAME;
 
 unsigned long ctempone[4] = {0xaffa, 0x81c4, 0x310f, 0xa022};
 unsigned long cryptkey[4] = {0x429c, 0x1d83, 0x7bca, 0x5d10};
@@ -129,14 +142,16 @@ CreatureInetFile::CreatureInetFile()
 	First = NULL;
 	Last = NULL;
 	memset(this, 0, CREATURE_INET_FILE_HEADER_SIZE);
-	strcpy(Signature, CreatureInetFileSignature);
-	Version = CREATURE_INET_FILE_VERSION;
+	strcpy(reinterpret_cast<char*>(this), CreatureInetFileSignature);
+	static const uint32_t CurrentVersion = 1;
+	Version = CurrentVersion;
 	srand(time(NULL));
 	uint16_t seed = GRand::LocalRand(CREATURE_INET_FILE_SALT_RANGE);
 	EncryptedBuffer = NULL;
 	PlainBuffer = NULL;
-	Salt = seed;
-	SaltHigh = seed >> 8;
+	const char* seedBytes = reinterpret_cast<const char*>(&seed);
+	Salt = seedBytes[0];
+	SaltHigh = seedBytes[1];
 }
 
 CreatureInetFile::~CreatureInetFile()
@@ -149,7 +164,7 @@ CreatureInetFile::~CreatureInetFile()
 			break;
 		}
 		CreatureInetFileEntry* next = entry->Next;
-		delete entry->Data;
+		delete[] entry->Data;
 		delete entry;
 		if (next == NULL)
 		{
@@ -199,7 +214,7 @@ char CreatureInetFile::EncryptString(char* key, char* source, uint32_t length, c
 		destination++;
 		key++;
 	}
-	return 0;
+	return CREATURE_INET_FILE_OK;
 }
 
 char CreatureInetFile::DecryptString(char* key, char* source, uint32_t length, char* destination)
@@ -216,7 +231,7 @@ char CreatureInetFile::DecryptString(char* key, char* source, uint32_t length, c
 		destination++;
 		key++;
 	}
-	return 0;
+	return CREATURE_INET_FILE_OK;
 }
 
 char CreatureInetFile::PackBuffer(char* type, char* data, long size, char* file_name)
@@ -229,9 +244,9 @@ char CreatureInetFile::PackBuffer(char* type, char* data, long size, char* file_
 		memcpy(Last->Data, data, size);
 		strcpy(Last->FileName, file_name);
 		strcpy(Last->Type, type);
-		return 0;
+		return CREATURE_INET_FILE_OK;
 	}
-	return -1;
+	return CREATURE_INET_FILE_ERROR;
 }
 
 char CreatureInetFile::LoadFile(char* path)
@@ -239,18 +254,18 @@ char CreatureInetFile::LoadFile(char* path)
 	CreatureInetFileEntry* previous = First;
 	if (previous != NULL)
 	{
-		return -1;
+		return CREATURE_INET_FILE_ERROR;
 	}
 	FILE* file = fopen(path, "rb");
 	if (file == NULL)
 	{
-		return -1;
+		return CREATURE_INET_FILE_ERROR;
 	}
 	fread(this, CREATURE_INET_FILE_HEADER_SIZE, 1, file);
 	if (memcmp(this, CreatureInetFileSignature, sizeof(Signature)) != 0)
 	{
 		fclose(file);
-		return -1;
+		return CREATURE_INET_FILE_ERROR;
 	}
 	long position = ftell(file);
 	fseek(file, 0, SEEK_END);
@@ -272,9 +287,9 @@ char CreatureInetFile::LoadFile(char* path)
 		previous = entry;
 		if (entry == NULL)
 		{
-			delete EncryptedBuffer;
-			delete PlainBuffer;
-			return -1;
+			delete[] EncryptedBuffer;
+			delete[] PlainBuffer;
+			return CREATURE_INET_FILE_ERROR;
 		}
 		if (offset == 0)
 		{
@@ -289,11 +304,11 @@ char CreatureInetFile::LoadFile(char* path)
 		offset += entry->Size + sizeof(CreatureInetFileEntry);
 	}
 	PlainBuffer = cursor;
-	delete PlainBuffer;
-	delete EncryptedBuffer;
+	delete[] PlainBuffer;
+	delete[] EncryptedBuffer;
 	EncryptedBuffer = NULL;
 	PlainBuffer = NULL;
-	return 0;
+	return CREATURE_INET_FILE_OK;
 }
 
 char CreatureInetFile::SaveFile(char* path)
@@ -301,12 +316,12 @@ char CreatureInetFile::SaveFile(char* path)
 	CreatureInetFileEntry* entry = First;
 	if (entry == NULL)
 	{
-		return -1;
+		return CREATURE_INET_FILE_ERROR;
 	}
 	FILE* file = fopen(path, "wb");
 	if (file == NULL)
 	{
-		return -1;
+		return CREATURE_INET_FILE_ERROR;
 	}
 	fwrite(this, CREATURE_INET_FILE_HEADER_SIZE, 1, file);
 	uint32_t total = 0;
@@ -336,11 +351,11 @@ char CreatureInetFile::SaveFile(char* path)
 	fwrite(&total, sizeof(total), 1, file);
 	fclose(file);
 	PlainBuffer = cursor;
-	delete cursor;
-	delete EncryptedBuffer;
+	delete[] cursor;
+	delete[] EncryptedBuffer;
 	PlainBuffer = NULL;
 	EncryptedBuffer = NULL;
-	return 0;
+	return CREATURE_INET_FILE_OK;
 }
 
 char CreatureInetFile::PackFile(char* type, char* path, char* file_name)
@@ -348,7 +363,7 @@ char CreatureInetFile::PackFile(char* type, char* path, char* file_name)
 	FILE* file = fopen(path, "rb");
 	if (file == NULL)
 	{
-		return -1;
+		return CREATURE_INET_FILE_ERROR;
 	}
 	fseek(file, 0, SEEK_END);
 	long size = ftell(file);
@@ -357,7 +372,7 @@ char CreatureInetFile::PackFile(char* type, char* path, char* file_name)
 	fread(data, 1, size, file);
 	fclose(file);
 	char result = PackBuffer(type, data, size, file_name);
-	delete data;
+	delete[] data;
 	return result;
 }
 
@@ -366,7 +381,7 @@ char CreatureInetFile::Unpack(char* type, char* directory)
 	char path[250];
 	if (First == NULL)
 	{
-		return -1;
+		return CREATURE_INET_FILE_ERROR;
 	}
 	CreatureInetFileEntry* entry = GetNext(First);
 	do
@@ -380,7 +395,7 @@ char CreatureInetFile::Unpack(char* type, char* directory)
 				FILE* file = fopen(path, "wb");
 				if (file == NULL)
 				{
-					return -1;
+					return CREATURE_INET_FILE_ERROR;
 				}
 				fwrite(entry->Data, entry->Size, 1, file);
 				fclose(file);
@@ -388,7 +403,7 @@ char CreatureInetFile::Unpack(char* type, char* directory)
 		}
 		entry = GetNext(entry);
 	} while (entry != NULL);
-	return 0;
+	return CREATURE_INET_FILE_OK;
 }
 
 LH_RETURN HTMLParser::LookUpForKey(char* key, HTMLParserValue** value)
@@ -458,10 +473,10 @@ LH_RETURN HTMLParser::ParseTemplateFileTo(char* template_path, char* output_path
 		return LH_FAIL;
 	}
 	GGame::g_game->path_creator.GetCurrentUserPath(userPath);
-	if (GetFileAttributes(LHSPrintf("%s\\html", userPath)) != FILE_ATTRIBUTE_DIRECTORY &&
-	    GetFileAttributes(LHSPrintf("%s\\html", userPath)) != FILE_ATTRIBUTE_NORMAL)
+	if (GetFileAttributes(LHSPrintf(CREATURE_HTML_DIRECTORY, userPath)) != FILE_ATTRIBUTE_DIRECTORY &&
+	    GetFileAttributes(LHSPrintf(CREATURE_HTML_DIRECTORY, userPath)) != FILE_ATTRIBUTE_NORMAL)
 	{
-		CreateDirectory(LHSPrintf("%s\\html", userPath), NULL);
+		CreateDirectory(LHSPrintf(CREATURE_HTML_DIRECTORY, userPath), NULL);
 	}
 	FILE* outputFile = fopen(output_path, "wt");
 	if (outputFile == NULL)
@@ -538,16 +553,16 @@ LH_RETURN HTMLParser::WriteDataFile(char* name, char* path)
 	file->PackBuffer("CREATURE", buffer, Values.count * sizeof(HTMLParserValue), "creature");
 	for (short i = 0; i < CREATURE_ROOM_NUM_SCREEN_SHOTS; i++)
 	{
-		file->PackFile("PICTURES", LHSPrintf("%s\\creatureshot_%d.jpg", userPath, i), LHSPrintf("_%d.jpg", i));
+		file->PackFile("PICTURES", LHSPrintf(CREATURE_SCREENSHOT_PATH, userPath, i), LHSPrintf("_%d.jpg", i));
 	}
-	if (file->SaveFile(path))
+	if (file->SaveFile(path) != CREATURE_INET_FILE_OK)
 	{
 		delete file;
-		delete buffer;
+		delete[] buffer;
 		return LH_FAIL;
 	}
 	delete file;
-	delete buffer;
+	delete[] buffer;
 	return LH_OK;
 }
 

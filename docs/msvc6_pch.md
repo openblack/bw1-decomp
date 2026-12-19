@@ -485,6 +485,7 @@ shares it) or of our sources.
 |---|---|
 | `Container` | includes of `Creature.h` and `Game.h` to move a `$S` guard's number; filler `spare` |
 | `GameThing`, `GlobalGameList`, `Object3D`, `OnMapTrajectory` | filler `static float unused;` |
+| `GenerateCreatureHTML` | constants header order; provisional storage `spare` and `unusedWords` |
 | `GJProperty` | `OriginVector` and `PersistenceRegistry` named for their hashes; filler `static double unused;` |
 | `PSysProperties` | `ParticleZeroPoint` named for its hash; filler `unused` |
 | `ScriptFind` | `WhiteColour.h`'s lowercase `white`; filler `Unused` |
