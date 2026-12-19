@@ -44,8 +44,6 @@ static float PhaseFraction = 0.0f;
 static long TimerCount = 0;
 // BW1W120 00d4ebf4 BW1M119 01b42918
 static bool32_t DebugDrawFireEffects = false;
-// BW1W120 00d4ebf0
-static long PreloadIndex = 0;
 
 static IMMERSION_EFFECT_TYPE PickupImmersion(bool32_t wood)
 {
@@ -106,10 +104,11 @@ void PSysGlobal::StopAVISequence(SCRIPT_AVI_SEQUENCE sequence)
 
 void PSysGlobal::LoadNextFileData()
 {
-	if (PreloadIndex != ARRAY_SIZE(PreloadTypes) && GGame::g_game->GetGameTurn() % PSYS_PRELOAD_INTERVAL == 0)
+	static long preloadIndex = 0;
+	if (preloadIndex != ARRAY_SIZE(PreloadTypes) && GGame::g_game->GetGameTurn() % PSYS_PRELOAD_INTERVAL == 0)
 	{
-		GJPSysInterface::LoadFileData(PreloadTypes[PreloadIndex]);
-		PreloadIndex++;
+		GJPSysInterface::LoadFileData(PreloadTypes[preloadIndex]);
+		preloadIndex++;
 	}
 }
 
