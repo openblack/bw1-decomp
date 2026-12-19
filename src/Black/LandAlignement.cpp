@@ -315,8 +315,18 @@ void CloudInSky::Draw()
 		alpha = alpha * (GLandAlignement::LightColour >> 24) / 255;
 		Clouds[i].Pos.x = x;
 		Clouds[i].Mist->SetColorSpecular((GLandAlignement::LightColour & LH3D_COLOR_RGB_MASK) | (alpha << 24), 0);
-		float   px = Clouds[i].Pos.x * CosWindAngle + CLOUD_IN_SKY_CENTRE - Clouds[i].Pos.z * SinWindAngle;
-		float   pz = Clouds[i].Pos.x * SinWindAngle + Clouds[i].Pos.z * CosWindAngle + CLOUD_IN_SKY_CENTRE;
+		float px = Clouds[i].Pos.x;
+		px *= CosWindAngle;
+		px += CLOUD_IN_SKY_CENTRE;
+		float xFromZ = Clouds[i].Pos.z;
+		xFromZ *= SinWindAngle;
+		px -= xFromZ;
+		float pz = Clouds[i].Pos.x;
+		pz *= SinWindAngle;
+		float zFromZ = Clouds[i].Pos.z;
+		zFromZ *= CosWindAngle;
+		pz += zFromZ;
+		pz += CLOUD_IN_SKY_CENTRE;
 		LHPoint pos(px, 0.0f, pz);
 		Clouds[i].Mist->SetPosition(px, Clouds[i].Pos.y, pz);
 		if (alpha)
