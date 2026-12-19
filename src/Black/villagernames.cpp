@@ -10,7 +10,6 @@
 #include <Lionhead/LHLib/ver5.0/LHWin.h>           /* For NEW */
 
 #include "Bubble.h"     /* For AdjustBubbleZForPitch */
-#include "CellSize.h"   /* For CellSize */
 #include "Game.h"       /* For GGame::g_game */
 #include "HelpSystem.h" /* For struct HelpSystem */
 #include "alexmfc.h"    /* For struct SetupThing */
