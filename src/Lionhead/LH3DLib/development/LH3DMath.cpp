@@ -1,7 +1,6 @@
 #include "LH3DMath.h"
 
 #include <math.h> /* For atan2, sqrt */
-#include <string.h>
 
 #include "LH3DMem.h" /* For LH3DMem */
 #include "LHPoint.h" /* For struct LHPoint */
@@ -15,8 +14,7 @@ float __cdecl InverseSquareRoot(float x)
 		uint32_t bits;
 	};
 
-	uint32_t inputBits;
-	memcpy(&inputBits, &x, sizeof(inputBits));
+	const uint32_t inputBits = *(uint32_t*)&x;
 
 	const uint32_t exponentMask = 0xff;
 	const uint32_t exponentBias = 127;
