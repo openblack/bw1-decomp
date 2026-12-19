@@ -5,7 +5,8 @@
 #include "Villager.h"     /* For class Villager */
 #include "VillagerInfo.h" /* For class GVillagerInfo */
 
-GJobInfo GJobInfo::InfoList[JOB_INFO_LAST];
+GJobInfo        GJobInfo::InfoList[JOB_INFO_LAST];
+static uint32_t BssPadding = 0;
 
 uint32_t GJobInfo::GetJobActivity() const
 {

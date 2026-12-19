@@ -49,35 +49,6 @@ jobs:
         python configure.py --version ${{ matrix.version }}
         ninja all_source build/${{ matrix.version }}/ok
 
-    - name: Report differing ranges on a failed release hash
-      if: failure()
-      run: |
-        python - <<'PYTHON'
-        import itertools, pathlib, pefile
-        v = "${{ matrix.version }}"
-        path = pathlib.Path("build", v, "runblack.exe")
-        if not path.exists():
-            raise SystemExit(0)
-        original = pathlib.Path("orig", v, "CreatureIsle-decrypted.exe" if v == "BW1WCI" else "runblack-decrypted.exe")
-        a, b = (pefile.PE(str(f), fast_load=True) for f in (original, path))
-        for x, y in zip(a.sections, b.sections):
-            u, w = x.get_data(), y.get_data()
-            start = a.OPTIONAL_HEADER.ImageBase + x.VirtualAddress
-            print(x.Name.rstrip(bytes(1)), hex(start), x.Misc_VirtualSize, y.Misc_VirtualSize, len(u), len(w))
-            if u == w:
-                continue
-            diffs = [i for i, (l, r) in enumerate(zip(u, w)) if l != r]
-            print("different bytes", len(diffs))
-            for k, g in itertools.islice(itertools.groupby(enumerate(diffs), lambda z: z[1]-z[0]), 16):
-                offsets = [i for _, i in g]
-                print(hex(start + offsets[0]), len(offsets))
-            for off in [0x5a17f0, 0x5a1870, 0x5a18a0, 0x5a23c0, 0x869094, 0x8690e0, 0xb201c4, 0xb20238]:
-                i = off - start
-                if 0 <= i < len(u)-16:
-                    found = w.find(u[i:i+16], max(0, i-4096), i+4096)
-                    print(hex(off), "shift", found-i if found >= 0 else "unknown")
-        PYTHON
-
     # Merge queue entries skip the progress report: it dominates the run time,
     # and the pull request and the post-merge push to main produce one anyway.
     - name: Progress report
