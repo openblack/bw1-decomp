@@ -24,8 +24,16 @@
 #include "Audio.h"    /* For GAudio::Alignment */
 #include "GameInfo.h" /* For GGameInfo::Info */
 #include "Global.h"   /* For GGlobal::Global */
+#ifdef VERSION_BW1WCI
+#include "Intro.h"
+#endif
 #include "LandAlignement.h"
 #include "Rand.h" /* For GAME_FLOAT_RAND */
+
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 1)
+#endif
 
 float    GLandAlignement::Alignement = 1.0f;
 float    GLandAlignement::TargetAlignement = 1.0f;
@@ -91,7 +99,8 @@ void GLandAlignement::ComputeLight()
 	int            index = (int)Alignement;
 	int            amount = (int)((Alignement - index) * 256.0f);
 	int            next = min(LAND_ALIGNEMENT_COLOUR_COUNT - 1, index + 1);
-	const uint32_t alphaDelta = (((Colours[next] >> 24) - (Colours[index] >> 24)) * amount & 0xff00) * 0x10000;
+	const uint32_t weightedAlphaDelta = ((Colours[next] >> 24) - (Colours[index] >> 24)) * amount;
+	const uint32_t alphaDelta = (weightedAlphaDelta & 0xff00) * 0x10000;
 	const uint32_t alpha = ((Colours[index] & LH3D_COLOR_ALPHA_MASK) + alphaDelta) & LH3D_COLOR_ALPHA_MASK;
 	LightColour = alpha | (LH3D_BLEND_COLOR(Colours[index], Colours[next], amount) & LH3D_COLOR_RGB_MASK);
 	LH3DColor darkness = LandCell::g_darkness_to_color[LAND_CELL_MAX_DARKNESS];
@@ -246,7 +255,7 @@ void CloudInSky::Open()
 	{
 		Clouds[i].Pos.x = Random(-CLOUD_IN_SKY_RANGE, CLOUD_IN_SKY_RANGE);
 		Clouds[i].Pos.y = Random(CLOUD_IN_SKY_MIN_HEIGHT, CLOUD_IN_SKY_MAX_HEIGHT);
-		Clouds[i].Pos.z = Random(-5000.0f, 5000.0f);
+		Clouds[i].Pos.z = Random(-CLOUD_IN_SKY_DEPTH_RANGE, CLOUD_IN_SKY_DEPTH_RANGE);
 		Clouds[i].Mist = (LH3DMist*)LH3DObject::Create(LH3DObject::MIST);
 		LH3DMist* mist = Clouds[i].Mist;
 		mist->Scale = Random(13.0f, 50.0f);
@@ -255,8 +264,8 @@ void CloudInSky::Open()
 		mist->Flags |= LH3D_MIST_FLAG_ANIMATED;
 		mist->SetDynamicLighting(true);
 	}
-	CosWindAngle = (float)cos(135.0f * DEGREES_TO_RADIANS);
-	SinWindAngle = (float)sin(135.0f * DEGREES_TO_RADIANS);
+	CosWindAngle = (float)cos(CLOUD_IN_SKY_WIND_ANGLE_DEGREES * DEGREES_TO_RADIANS);
+	SinWindAngle = (float)sin(CLOUD_IN_SKY_WIND_ANGLE_DEGREES * DEGREES_TO_RADIANS);
 	uint32_t length;
 	LHFileLength(CLOUD_IN_SKY_SHADOW_MAP_PATH, &length);
 	ShadowMap = (uint8_t*)LH3DMem::Alloc(length);
@@ -283,13 +292,25 @@ void CloudInSky::Close()
 
 void CloudInSky::Draw()
 {
-	if (!LH3DLevelOfDetail::g_b_draw_clouds || !Clouds)
+#ifdef VERSION_BW1WCI
+	if (AndyEye::Current)
 	{
 		return;
 	}
+#endif
+	if (!LH3DLevelOfDetail::g_b_draw_clouds)
+	{
+		return;
+	}
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+	if (!Clouds)
+	{
+		return;
+	}
+#endif
 	for (uint32_t i = 0; i < NumCloudsToDraw; i++)
 	{
-		uint32_t alpha = 0xff;
+		uint32_t alpha = LH3D_COLOR_OPAQUE;
 		Clouds[i].Pos.x += (LH3DTech::GetGameTimeInc() * CLOUD_IN_SKY_WIND_SPEED) / 1000.0f;
 		float x = Clouds[i].Pos.x;
 		if (x > CLOUD_IN_SKY_RANGE)
@@ -315,7 +336,7 @@ void CloudInSky::Draw()
 			Clouds[i].Pos.y = CLOUD_IN_SKY_MAX_HEIGHT;
 			Clouds[i].Pos.z = 0.0f;
 		}
-		alpha = alpha * (GLandAlignement::LightColour >> 24) / 255;
+		alpha = alpha * (GLandAlignement::LightColour >> 24) / LH3D_COLOR_OPAQUE;
 		Clouds[i].Pos.x = x;
 		Clouds[i].Mist->SetColorSpecular((GLandAlignement::LightColour & LH3D_COLOR_RGB_MASK) | (alpha << 24), 0);
 		float px = Clouds[i].Pos.x;
@@ -336,8 +357,8 @@ void CloudInSky::Draw()
 			if (LH3DLevelOfDetail::g_b_draw_clouds_shadow)
 			{
 				DynamicLightAndShadow::AddLight(&pos, ShadowMap, CLOUD_IN_SKY_SHADOW_MAP_SIZE, false,
-				                                alpha * (1.0f / 255.0f), DynamicLightAndShadow::LIGHT_TYPE_SHADOW,
-				                                false);
+				                                alpha * (1.0f / LH3D_COLOR_OPAQUE),
+				                                DynamicLightAndShadow::LIGHT_TYPE_SHADOW, false);
 			}
 			Clouds[i].Mist->AddDrawing();
 		}
