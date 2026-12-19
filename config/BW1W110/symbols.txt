@@ -48502,6 +48502,7 @@ _SecondsPerYear = .data:0x00D87CC8; // type:object size:0x4 scope:local
 _white = .data:0x00D87CCC; // type:object size:0x4 scope:local
 ?TotalReferences@ScriptManage@@2IA = .data:0x00D87CD0; // type:object size:0x4 scope:global
 _white = .data:0x00D87CD4; // type:object size:0x4 scope:local
+_UnusedStatic = .data:0x00D87CD8; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00D87CDC; // type:object size:0x4 scope:local
 _white = .data:0x00D87CE0; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00D87CE8; // type:object size:0x4 scope:local

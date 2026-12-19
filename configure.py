@@ -1478,7 +1478,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/ScriptMagic.cpp"),
             GameCodeObject(Matching, "Black/ScriptManage.cpp"),
             GameCodeObject(Matching, "Black/ScriptMarker.cpp"),
-            GameCodeObject(NonMatching, "Black/ScriptMisc.cpp"),
+            GameCodeObject(Matching, "Black/ScriptMisc.cpp"),
             GameCodeObject(Matching, "Black/ScriptProperty.cpp"),
             GameCodeObject(Matching, "Black/ScriptRelease.cpp"),
             GameCodeObject(Matching, "Black/ScriptSound.cpp"),
