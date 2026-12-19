@@ -114,8 +114,26 @@ void SpellTargets::AddTarget(const LHPoint& point)
 float PSysManager::TimeStep = 0.0f;
 float PSysManager::OneOverTimeStep = 0.0f;
 
+// BW1W120 00672990 BW1M119 013e5c40
+static float NoFunction(float range);
+// BW1W120 006729a0 BW1M119 013e5c10
+static long NoFunction(long range);
+
+static float NoFunction(float range)
+{
+	return 0.0f;
+}
+
+static long NoFunction(long range)
+{
+	return 0;
+}
+
 long (*PSysManager::RandFunction)(long range);
 float (*PSysManager::FloatRandFunction)(float range);
+
+// BW1W120 00d4e0b8
+static float RandScale;
 
 float PSysManager::PSysFloatRand(float range)
 {
@@ -131,6 +149,19 @@ long PSysManager::PSysRand(long range)
 {
 	return RandFunction(range);
 }
+
+class RandInit
+{
+public:
+	RandInit()
+	{
+		PSysManager::FloatRandFunction = NoFunction;
+		PSysManager::RandFunction = NoFunction;
+		RandScale = 1.0f / GDATA_FLOAT_RAND_RANGE;
+	}
+};
+
+static RandInit rand_init;
 
 PSysManager::~PSysManager()
 {
