@@ -88,10 +88,12 @@ bool32_t GLandAlignement::Close()
 
 void GLandAlignement::ComputeLight()
 {
-	int index = (int)Alignement;
-	int amount = (int)((Alignement - index) * 256.0f);
-	int next = min(LAND_ALIGNEMENT_COLOUR_COUNT - 1, index + 1);
-	LightColour = LH3D_BLEND_COLOR_AND_ALPHA(Colours[index], Colours[next], amount);
+	int            index = (int)Alignement;
+	int            amount = (int)((Alignement - index) * 256.0f);
+	int            next = min(LAND_ALIGNEMENT_COLOUR_COUNT - 1, index + 1);
+	const uint32_t alphaDelta = (((Colours[next] >> 24) - (Colours[index] >> 24)) * amount & 0xff00) * 0x10000;
+	const uint32_t alpha = ((Colours[index] & LH3D_COLOR_ALPHA_MASK) + alphaDelta) & LH3D_COLOR_ALPHA_MASK;
+	LightColour = alpha | (LH3D_BLEND_COLOR(Colours[index], Colours[next], amount) & LH3D_COLOR_RGB_MASK);
 	LH3DColor darkness = LandCell::g_darkness_to_color[LAND_CELL_MAX_DARKNESS];
 	LH3DColor colour = LightColour;
 	colour.r = colour.r * darkness.r >> 8;
@@ -238,7 +240,8 @@ void CloudInSky::Open()
 		NumClouds = CLOUD_IN_SKY_MAX_CLOUDS;
 	}
 	NumCloudsToDraw = NumCloudsAllocated = NumClouds;
-	Clouds = (CloudInSky*)LH3DMem::Alloc(NumClouds * sizeof(CloudInSky));
+	const long cloudBytes = NumClouds * sizeof(CloudInSky);
+	Clouds = (CloudInSky*)LH3DMem::Alloc(cloudBytes);
 	for (uint32_t i = 0; i < NumClouds; i++)
 	{
 		Clouds[i].Pos.x = Random(-CLOUD_IN_SKY_RANGE, CLOUD_IN_SKY_RANGE);
