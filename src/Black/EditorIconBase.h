@@ -74,12 +74,21 @@ public:
 	virtual GatheringText* GetTextHandle() { return DefaultIconFont; }
 	// BW1W120 00414be0 BW1M119 010a8150
 	virtual float GetTextHeight() { return TextHeight; }
+#ifdef VERSION_BW1W100
+	// BW1W120 00520300 BW1M119 012ba8f0
+	virtual LH3DColor* GetTextColor();
+	// BW1W120 00520310 BW1M119 012ba930
+	virtual LH3DColor* GetActiveColor();
+	// BW1W120 00520320 BW1M119 012b9a60
+	virtual LH3DColor* GetInactiveColor();
+#else
 	// BW1W120 00520300 BW1M119 012ba8f0
 	virtual LH3DColor* GetTextColor() { return &DefaultTextColor; }
 	// BW1W120 00520310 BW1M119 012ba930
 	virtual LH3DColor* GetActiveColor() { return &DefaultActiveColor; }
 	// BW1W120 00520320 BW1M119 012b9a60
 	virtual LH3DColor* GetInactiveColor() { return &DefaultInactiveColor; }
+#endif
 	// BW1W120 00414bf0 BW1M119 010a8190
 	virtual LH3DColor* GetHiliteColor() { return &DefaultHiliteColor; }
 	// BW1W120 005203e0 BW1M119 012bac60

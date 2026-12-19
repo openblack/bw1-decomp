@@ -9,6 +9,23 @@
 
 #include "EditorIconBase.h"
 
+#ifdef VERSION_BW1W100
+LH3DColor* EditorIconBase::GetTextColor()
+{
+	return &DefaultTextColor;
+}
+
+LH3DColor* EditorIconBase::GetActiveColor()
+{
+	return &DefaultActiveColor;
+}
+
+LH3DColor* EditorIconBase::GetInactiveColor()
+{
+	return &DefaultInactiveColor;
+}
+#endif
+
 GatheringText* EditorIconBase::DefaultIconFont;
 LH3DColor      EditorIconBase::DefaultTextColor(0x00, 0x00, 0x00, LH3D_COLOR_OPAQUE);
 LH3DColor      EditorIconBase::DefaultActiveColor(0xc6, 0xc8, 0xb3, LH3D_COLOR_OPAQUE);
