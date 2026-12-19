@@ -17,19 +17,27 @@ public:
 	bool              Valid;
 	bool              InRange;
 	bool              Hit;
-	long              ForkIndex;
+	long              LightMapTicks;
 
 	// BW1W120 00697b90 BW1M119 01422ec0
 	LightningObjectInfo()
 	{
+		Target = NULL;
 		Position.SetNull();
 		InRange = false;
 		Hit = false;
-		ForkIndex = 0;
+		LightMapTicks = 0;
 		Valid = true;
 	}
 	// BW1W120 inlined BW1M119 inlined
 	~LightningObjectInfo() {}
+
+	// BW1W120 inlined BW1M119 inlined
+	Object* GetTarget() const { return Valid ? Target.Get() : NULL; }
+	// BW1W120 00691470 BW1M119 inlined
+	void ValidateTarget();
+	// BW1W120 00691e00 BW1M119 inlined
+	void GetTargetPos(LHPoint* pos) const;
 };
 
 static_assert(sizeof(LightningObjectInfo) == 0x1c, "LightningObjectInfo size is incorrect");

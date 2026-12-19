@@ -108,6 +108,8 @@ public:
 	void Start();
 	// BW1W120 00673110 BW1M119 0109b110
 	AtomCollection* CreateCollection(long group, AtomCore* parent_atom);
+	// BW1W120 006731b0 BW1M119 013e4d10
+	AtomCore* CreateAtomInBaseGroup(long group, long next_group);
 	// BW1W120 006731f0 BW1M119 013e4c30
 	AtomCore* CreateAtomInBaseGroup(long group, const GJArray<long>& next_groups);
 	// BW1W120 006734c0 BW1M119 013e4b20
@@ -120,6 +122,8 @@ public:
 	LHPoint GetNetUnsafePos();
 	// BW1W120 00673600 BW1M119 0101bae0
 	void GetCurrentGesturePosn(LHPoint* pos);
+	// BW1W120 00673650 BW1M119 013e3e90
+	float GetCurrentHeading();
 	// BW1W120 00673640 BW1M119 013e3f00
 	float GetCurrentGestureAngularVel();
 	// BW1W120 inlined BW1M119 inlined

@@ -748,9 +748,9 @@ bool32_t UR_Lightning_CollectionData::Load(GameOSFile& file)
 	{
 		LoadSafe(file, (PSysBase*&)CommonHelper);
 		LoadSafe(file, (PSysBase*&)CommonHelped);
-		LoadIt(file, field_0x30);
-		LoadIt(file, field_0x3c);
-		LoadIt(file, field_0x48);
+		LoadIt(file, Position);
+		LoadIt(file, LastSearchPosition);
+		LoadIt(file, TargetCentre);
 		LoadIt(file, Heading);
 		LoadIt(file, FirstUpdate);
 		LoadIt(file, CastingFromHand);
@@ -760,15 +760,15 @@ bool32_t UR_Lightning_CollectionData::Load(GameOSFile& file)
 		file.ReadIt(NumTargets);
 		file.ReadIt(NumLightningObjects);
 		file.ReadSafe(Targets);
-		file.ReadSafe(field_0x80);
-		LoadIt(file, field_0x88);
+		file.ReadSafe(ForkTargets);
+		LoadIt(file, NextForkTargets);
 		file.ReadSafe(Collections);
-		LoadIt(file, field_0xa0);
-		LoadSafe(file, field_0xa4);
+		LoadIt(file, NextCollection);
+		LoadSafe(file, SelectedCollection);
 		LoadSafe(file, ParentCollection);
-		LoadIt(file, field_0xac);
+		LoadIt(file, ForkScale);
 		LoadIt(file, CreationTurn);
-		LoadIt(file, field_0xb4);
+		LoadIt(file, CommonForkPosition);
 		return true;
 	}
 	return false;

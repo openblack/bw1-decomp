@@ -16,10 +16,13 @@
 #include "PSysSoundAction.h"      /* For class PSysSoundAction */
 #include "PosScaleRotation.h"     /* For class PosScaleRotation */
 
+#include "SimpleSpline.h"
+
 // Forward Declares
 
 class AtomCollection;
 class AtomCore;
+class CollectionAndOwnership;
 class Creature;
 class DefensiveSphere;
 class FloatProvider;
@@ -33,6 +36,7 @@ class Object;
 class ParticleCreator;
 class PropertyList;
 class TEventCondition;
+class LightningObjectInfo;
 class UR_Lightning_CollectionData;
 
 class RemoveSoundFromAtom : public AppearanceUpdateRule
@@ -3919,6 +3923,18 @@ public:
 static_assert(sizeof(LightningForkFlicker::CollectionData) == 0x24, "Data type is of wrong size");
 static_assert(sizeof(LightningForkFlicker) == 0x24, "Data type is of wrong size");
 
+#define LIGHTNING_MIN_SPLIT             0.2f
+#define LIGHTNING_SPLIT_RANGE           0.4f
+#define LIGHTNING_SHIELD_RADIUS         2.5f
+#define LIGHTNING_COMBINED_STRENGTH     2.0f
+#define LIGHTNING_MIN_ALPHA             128
+#define LIGHTNING_ARC_DELAY             0.2f
+#define LIGHTNING_RANDOM_RADIUS_SCALE   0.6f
+#define LIGHTNING_TARGET_HEIGHT         2.0f
+#define LIGHTNING_COMMON_FORK_FRACTION  0.7f
+#define LIGHTNING_COMMON_ANGLE_FRACTION 0.33f
+#define LIGHTNING_CREATURE_FIZZ_LIMIT   0.5f
+
 class UR_Lightning : public AtomCreateRule
 {
 public:
@@ -3957,6 +3973,27 @@ public:
 	PSysSoundAction  SoundLightning;
 	// BW1W120 006914c0 BW1M119 0141c140
 	bool ActualModify(AtomCollection* collection) const;
+	// BW1W120 006901e0 BW1M119 0141d4a0
+	void FindTargetsInTriangle(AtomCollection* collection, UR_Lightning_CollectionData* data) const;
+	// BW1W120 00690880 BW1M119 0141cfa0
+	void FindTargetsInCircle(AtomCollection* collection, UR_Lightning_CollectionData* data) const;
+	// BW1W120 00690c70 BW1M119 0141cc80
+	void FindTargetsFromManager(AtomCollection* collection, UR_Lightning_CollectionData* data) const;
+	// BW1W120 00691e80 BW1M119 inlined
+	void CreateLightMapAtom(PSysManager* manager, const LHPoint& pos) const;
+	// BW1W120 00691ed0 BW1M119 null
+	void CreateObjectArc(PSysManager* manager, UR_Lightning_CollectionData* data, LightningObjectInfo& info) const;
+	// BW1W120 00691f30 BW1M119 0141a730
+	void RecursiveUpdateForkStructure(long depth, UR_Lightning_CollectionData* data, CollectionAndOwnership& fork,
+	                                  const LHPoint& start, const GJVector<long>& targets, float scale) const;
+	// BW1W120 00690f50 BW1M119 0141c850
+	void CreateTargets(AtomCollection* collection, UR_Lightning_CollectionData* data) const;
+	// BW1W120 00691390 BW1M119 inlined
+	void RenewTargets(AtomCollection* collection, UR_Lightning_CollectionData* data) const;
+	// BW1W120 006916b0 BW1M119 0141bc50
+	void CheckForCommonLightning(AtomCollection* collection, UR_Lightning_CollectionData* data) const;
+	// BW1W120 00691b80 BW1M119 inlined
+	bool IsCastingFromHand(PSysManager* manager) const;
 	// BW1W120 00691190 BW1M119 0141c590
 	void CreateForkStructure(AtomCollection* collection, UR_Lightning_CollectionData* data) const;
 	// BW1W120 00691bb0 BW1M119 0141b700
@@ -3968,17 +4005,50 @@ public:
 };
 static_assert(sizeof(UR_Lightning) == 0x98, "Data type is of wrong size");
 
+#define LIGHTNING_STRIKE_MAX_ATOMS     50
+#define LIGHTNING_STRIKE_MIN_DURATION  0.4f
+#define LIGHTNING_STRIKE_MAX_DURATION  0.8f
+#define LIGHTNING_STRIKE_LOUD_CHANCE   0.3f
+#define LIGHTNING_STRIKE_MEDIUM_CHANCE 0.75f
+enum LIGHTNING_STRIKE_LEVEL
+{
+	LIGHTNING_STRIKE_LEVEL_QUIET = 1,
+	LIGHTNING_STRIKE_LEVEL_MEDIUM,
+	LIGHTNING_STRIKE_LEVEL_LOUD
+};
+
 class UR_LightningStrike : public AtomCreateRule
 {
 public:
+	class LightningStrikeInf
+	{
+	public:
+		LHPoint Position;
+		float   Radius;
+	};
+
+	// BW1W120 00d4ec30 BW1M119 null
+	static GJVector<LightningStrikeInf> LightningStrikes;
+	// BW1W120 00693770 BW1M119 01419af0
+	static void OnClearMap();
+
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
-		// BW1W120 00693a40 BW1M119 inlined
-		virtual ~AtomData();
+		// BW1W120 00d4ec88 BW1M119 null
+		static long NumInstances;
 
-		// BW1W120 inlined BW1M119 inlined
-		AtomData(const AtomCollectionModifier* modifier);
+		LHPoint Position;
+		float   Duration;
+
+		// BW1W120 00693a40 BW1M119 0141e2f0
+		virtual ~AtomData() { NumInstances--; }
+
+		// BW1W120 00693a00 BW1M119 inlined
+		AtomData(const AtomCollectionModifier* modifier) : BaseAtomModifierData(modifier), Position(0, 0, 0)
+		{
+			NumInstances++;
+		}
 	};
 
 	// BW1W120 00693650 BW1M119 01419b50
@@ -4105,17 +4175,51 @@ public:
 };
 static_assert(sizeof(UR_Rope) == 0x38, "Data type is of wrong size");
 
+#define OBJECT_ARCER_POINT_COUNT 5
+
+#define OBJECT_ARCER_MAX_ATOMS 100
+
 class UR_ObjectArcer : public AtomCreateRule
 {
 public:
+	class ObjectArcerInf
+	{
+	public:
+		GTPointer<Object> Target;
+	};
+
+	// BW1W120 00d4ec48 BW1M119 null
+	static GJVector<ObjectArcerInf> ObjectArcers;
+	// BW1W120 00692f30 BW1M119 0141a230
+	static void OnClearMap();
+
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
-		// BW1W120 006935e0 BW1M119 inlined
-		virtual ~AtomData();
+		// BW1W120 00d4ec84 BW1M119 null
+		static long NumInstances;
 
-		// BW1W120 inlined BW1M119 inlined
-		AtomData(const AtomCollectionModifier* modifier);
+		// BW1W120 006935e0 BW1M119 0141e210
+		virtual ~AtomData() { NumInstances--; }
+
+		// BW1W120 00693590 BW1M119 inlined
+		AtomData(const AtomCollectionModifier* modifier) : BaseAtomModifierData(modifier)
+		{
+			NumInstances++;
+			TicksUntilUpdate = 0;
+		}
+
+		// BW1W120 00692f60 BW1M119 inlined
+		void ValidateTarget();
+
+		ObjectArcerInf    Arc;
+		GJVector<LHPoint> Points;
+		GJVector<LHPoint> Tangents;
+		long              TicksUntilUpdate;
+		LHPoint           Start;
+		LHPoint           End;
+		LHPoint           StartTangent;
+		LHPoint           EndTangent;
 	};
 
 	UR_ObjectArcer(PersistentOwner* owner) : AtomCreateRule(owner)
@@ -4139,6 +4243,10 @@ public:
 	void CreateArc(AtomCollection* collection) const;
 	// BW1W120 00692b80 BW1M119 0141a290
 	void UpdateArc(AtomCollection* collection, AtomData* data) const;
+	// BW1W120 006930a0 BW1M119 01419df0
+	void SetUpArcPoints(AtomData* data) const;
+	// BW1W120 00693350 BW1M119 inlined
+	void PickArcPoints(AtomData* data) const;
 
 	long             AverageTicksPerUpdate;
 	float            RandomFrac;

@@ -12,6 +12,7 @@
 
 // Forward Declares
 
+class ParticleBaseChainCreator;
 class Particle3DAnim;
 class Particle3DSprite;
 class RenderParticleMist;
@@ -66,7 +67,7 @@ public:
 	// BW1W120 00670b00 BW1M119 013e7e00
 	virtual GJBitmap* GetBitmap() { return NULL; }
 	// BW1W120 006a88f0 BW1M119 013e7f10
-	virtual bool32_t IsParticleBaseChainCreator() { return false; }
+	virtual ParticleBaseChainCreator* IsParticleBaseChainCreator() { return NULL; }
 
 	// BW1W120 006a85e0 BW1M119 inlined
 	void InitAtomColour(AtomCore* core);
@@ -116,7 +117,7 @@ public:
 	// BW1W120 006aa760 BW1M119 01448f50
 	virtual RenderParticle* CreateParticle(AtomCore* core);
 	// BW1W120 006aa770 BW1M119 01448fa0
-	virtual bool32_t IsParticleBaseChainCreator();
+	virtual ParticleBaseChainCreator* IsParticleBaseChainCreator();
 	// BW1W120 purecall BW1M119 purecall
 	virtual Chain* CreateChain(long index) = 0;
 	// BW1W120 purecall BW1M119 purecall

@@ -747,9 +747,9 @@ bool32_t UR_Lightning_CollectionData::Save(GameOSFile& file)
 	{
 		SaveSafe(file, (PSysBase*&)CommonHelper);
 		SaveSafe(file, (PSysBase*&)CommonHelped);
-		SaveIt(file, field_0x30);
-		SaveIt(file, field_0x3c);
-		SaveIt(file, field_0x48);
+		SaveIt(file, Position);
+		SaveIt(file, LastSearchPosition);
+		SaveIt(file, TargetCentre);
 		SaveIt(file, Heading);
 		SaveIt(file, FirstUpdate);
 		SaveIt(file, CastingFromHand);
@@ -759,15 +759,15 @@ bool32_t UR_Lightning_CollectionData::Save(GameOSFile& file)
 		SaveIt(file, NumTargets);
 		SaveIt(file, NumLightningObjects);
 		file.WriteSafe(Targets);
-		file.WriteSafe(field_0x80);
-		SaveIt(file, field_0x88);
+		file.WriteSafe(ForkTargets);
+		SaveIt(file, NextForkTargets);
 		file.WriteSafe(Collections);
-		SaveIt(file, field_0xa0);
-		SaveSafe(file, field_0xa4);
+		SaveIt(file, NextCollection);
+		SaveSafe(file, SelectedCollection);
 		SaveSafe(file, ParentCollection);
-		SaveIt(file, field_0xac);
+		SaveIt(file, ForkScale);
 		SaveIt(file, CreationTurn);
-		SaveIt(file, field_0xb4);
+		SaveIt(file, CommonForkPosition);
 		return true;
 	}
 	return false;

@@ -15,9 +15,11 @@
 // Forward Declares
 
 class AtomCollection;
+class AtomCore;
 class AtomCollectionModifier;
 class Base;
 class GameOSFile;
+class PSysManager;
 class GameThing;
 
 class UR_Lightning_CollectionData : public BaseCollectionModifierData
@@ -30,9 +32,9 @@ public:
 	UR_Lightning_CollectionData*     CommonHelped;
 	UR_Lightning_CollectionData*     Previous;
 	UR_Lightning_CollectionData*     Next;
-	LHPoint                          field_0x30;
-	LHPoint                          field_0x3c;
-	LHPoint                          field_0x48;
+	LHPoint                          Position;
+	LHPoint                          LastSearchPosition;
+	LHPoint                          TargetCentre;
 	float                            Heading;
 	bool                             FirstUpdate;
 	bool                             CastingFromHand;
@@ -42,15 +44,15 @@ public:
 	long                             NumTargets;
 	long                             NumLightningObjects;
 	GJVector<LightningObjectInfo>    Targets;
-	GJArray<GJVector<long> >         field_0x80;
-	long                             field_0x88;
+	GJArray<GJVector<long> >         ForkTargets;
+	long                             NextForkTargets;
 	GJVector<CollectionAndOwnership> Collections;
-	long                             field_0xa0;
-	PSysBase*                        field_0xa4;
+	long                             NextCollection;
+	PSysBase*                        SelectedCollection;
 	AtomCollection*                  ParentCollection;
-	uint32_t                         field_0xac;
+	float                            ForkScale;
 	uint32_t                         CreationTurn;
-	LHPoint                          field_0xb4;
+	LHPoint                          CommonForkPosition;
 
 	// Override methods
 
@@ -70,8 +72,12 @@ public:
 
 	// Non-virtual methods
 
-	// BW1W120 inlined BW1M119 010910c0
-	void ValidateRefs();
+	// BW1W120 00691430 BW1M119 010910c0
+	static void ValidateRefs();
+	// BW1W120 00690070 BW1M119 inlined
+	PSysManager* GetManager() const;
+	// BW1W120 00691b50 BW1M119 inlined
+	AtomCore* GetLastForkAtom();
 	// BW1W120 00691ad0 BW1M119 0141ba90
 	void SetCommonHelper(UR_Lightning_CollectionData* helper, long index);
 };

@@ -14,11 +14,7 @@ template <class T> inline GJVector<T>::~GJVector()
 
 template <class T> inline void GJVector<T>::Clear()
 {
-	for (T* entry = Data; entry < Data + Size; ++entry)
-	{
-		entry->~T();
-	}
-	Size = 0;
+	DecSizeTo(0);
 }
 
 template <class T> inline void GJVector<T>::PushBack(const T& value)
@@ -27,6 +23,12 @@ template <class T> inline void GJVector<T>::PushBack(const T& value)
 		Grow(Size + GrowthIncrement);
 	MemoryAllocator.Construct(Data + Size, value);
 	++Size;
+}
+
+template <class T> inline void GJVector<T>::Pop(T* value)
+{
+	*value = Data[Size - 1];
+	--Size;
 }
 
 template <class T> inline void GJVector<T>::SetSize(long size)
@@ -61,6 +63,11 @@ template <class T> inline void GJVector<T>::DecSizeTo(long size)
 		entry->~T();
 	}
 	Size = size;
+}
+
+template <class T> inline void GJVector<T>::SetCapacity(long capacity)
+{
+	Grow(capacity);
 }
 
 template <class T> inline void GJVector<T>::Grow(long capacity)

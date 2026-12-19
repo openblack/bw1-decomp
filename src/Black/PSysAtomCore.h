@@ -101,7 +101,7 @@ public:
 	AtomCore* GetParentAtom() const { return ParentAtom; }
 	// BW1W120 inlined BW1M119 013e9d50
 	bool IsInGlobalCoords() { return InGlobalCoords; }
-	// BW1W120 inlined BW1M119 013eabc0
+	// BW1W120 00674a30 BW1M119 013eabc0
 	void SetParentAtom(AtomCore* parent);
 	// BW1W120 006798b0 BW1M119 01054310
 	void DoDrawLoopDrawing(float interpolation);

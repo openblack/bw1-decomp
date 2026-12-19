@@ -45,9 +45,15 @@ public:
 	// (GTPointer<GameThing>).
 	// BW1W120 005647e0
 	void PushBack(const T& value);
+	// BW1W120 inlined BW1M119 0141f640
+	void Pop(T* value);
 	// (LHPoint), BW1M119 01317390 (GTPointer<GameThing>).
 	// BW1W120 00564920
 	void Grow(long capacity);
+	// BW1W120 inlined BW1M119 0141e8e0
+	void SetCapacity(long capacity);
+	// BW1W120 inlined BW1M119 0141e9f0
+	void SetExpandable(bool expandable) {}
 
 	// BW1W120 inlined BW1M119 013fa190
 	void SetSize(long size);
@@ -208,20 +214,6 @@ public:
 	T     Value;
 	float TimeConstant;
 	bool  Initialised;
-};
-
-template <class T> class SimpleSpline
-{
-public:
-	// BW1W120 inlined BW1M119 0130d3a0
-	SimpleSpline() {}
-
-	// BW1W120 inlined BW1M119 013f11a0
-	void InitParams(const T& p0, const T& p1, const T& p2, const T& p3);
-	// BW1W120 inlined BW1M119 013f15e0
-	T EvalAtT(float t);
-
-	T Coefficients[4];
 };
 
 // BW1W120 inlined BW1M119 01442840
