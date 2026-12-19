@@ -4839,6 +4839,10 @@
 0x007667D9 jmp_run 0x00766752  # VillagerHome
 0x0076691B call_rel32 0x004034F9  # VillagerHome
 0x007674CD padding_bytes 33c0c3  # VillagerLeader
+0x007675FB padding_bytes e9c3feffff  # villagernames
+0x00767678 padding_bytes e30000e971ffffff  # villagernames
+0x00767747 padding_bytes 35dcafe3008bc65ec3  # villagernames
+0x00767B99 padding_bytes 048be9a7fbffff  # villagernames
 0x00767EB3 jmp_run 0x00767B99  # VillagerPlaytime
 0x00767F13 jmp_run 0x00767EB3  # VillagerPlaytime
 0x00767F44 copy_run 0x00767F13  # VillagerPlaytime

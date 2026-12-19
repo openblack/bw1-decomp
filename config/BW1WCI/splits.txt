@@ -3262,14 +3262,14 @@ Black/VillagerLeader.cpp:
 
 Black/villagernames.cpp:
 	.text       start:0x0077ECB0 end:0x0077F620
-	.rdata      start:0x00A0A310 end:0x00A0A31C
+	.rdata      start:0x00A0A310 end:0x00A0A318
 	.rdata$r    start:0x00A2A810 end:0x00A2A85C
 	.data       start:0x00C97C50 end:0x00C97C8B
 	.bss        start:0x00E42A24 end:0x00E42A2C
 
 Black/VillagerPlaytime.cpp:
 	.text       start:0x0077F620 end:0x0077F880
-	.rdata      start:0x00A0A31C end:0x00A0A324 align:4
+	.rdata      start:0x00A0A318 end:0x00A0A324 align:4
 	.CRT$XCU    start:0x00A372F0 end:0x00A372F4 align:4
 	.bss        start:0x00E42A2C end:0x00E42A30
 

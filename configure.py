@@ -1565,7 +1565,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/VillagerHome.cpp", extra_cflags=["/vmg"], pch=False),
             GameCodeObject(NonMatching, "Black/VillagerHousewife.cpp"),
             GameCodeObject(Matching, "Black/VillagerLeader.cpp"),
-            GameCodeObject(NonMatching, "Black/villagernames.cpp"),
+            GameCodeObject(Matching, "Black/villagernames.cpp"),
             GameCodeObject(Matching, "Black/VillagerPlaytime.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerReaction.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerReactionToCreature.cpp"),
