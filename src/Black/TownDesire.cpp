@@ -271,6 +271,17 @@ void TownDesire::SortDesires()
 	qsort(sorts, TOWN_DESIRE_INFO_LAST, sizeof(DesireSort), QSortCompare);
 }
 
+void TownDesire::SortRawDesires()
+{
+	for (uint32_t i = 0; i < TOWN_DESIRE_INFO_LAST; i++)
+	{
+		sorts2[i].Modifier = DesireCheat[i];
+		sorts2[i].Desire = RawDesire[i] + DesireBoost[i] + DesireCheat[i];
+		sorts2[i].Type = (TOWN_DESIRE_INFO)i;
+	}
+	qsort(sorts2, TOWN_DESIRE_INFO_LAST, sizeof(DesireSort), QSortCompare);
+}
+
 GTownDesireInfo* DesireSort::GetInfo() const
 {
 	return &GTownDesireInfo::GetInfo()[Type];
@@ -584,7 +595,7 @@ int Town::CalculateFoodSpareForWorship()
 	return spareFood;
 }
 
-int Town::CalculateActualAmountOfFood()
+uint32_t Town::CalculateActualAmountOfFood()
 {
 	const int townFood = static_cast<int>(stats.TotalFood);
 	uint32_t  availableFood = static_cast<uint32_t>(townFood);
@@ -596,7 +607,7 @@ int Town::CalculateActualAmountOfFood()
 	{
 		availableFood += TemporaryResourceStorePots[RESOURCE_TYPE_FOOD]->GetResource(RESOURCE_TYPE_FOOD);
 	}
-	return static_cast<int>(availableFood);
+	return availableFood;
 }
 
 uint32_t Town::CalculateActualAmountForSupplyWorship()
@@ -679,6 +690,34 @@ uint32_t Town::CalculateActualNumberOfCivicBuildings()
 uint32_t Town::CalculateDesiredNumberOfCivicBuildings()
 {
 	return stats.NumPlannedCivicBuildings;
+}
+
+float Town::CalculateDesireForFood()
+{
+	float actual = static_cast<float>(CalculateActualAmountOfFood()) + RESOURCE_RATIO_EPSILON;
+	float need = 1.0f - actual / (CalculateFoodNeededForWholeTown() + RESOURCE_RATIO_EPSILON);
+	if (need >= LOW_RESOURCE_WARNING_DESIRE)
+	{
+		GPlayer* player = GetPlayer();
+		if (player != NULL)
+		{
+			GInterfaceStatus* status = GGame::g_game->MyInterfaceStatus();
+			if (player->IsMemberOfThisPlayer(status))
+			{
+				status->guidance->HelpSpritesLowOnFood(*this, min(need, LOW_RESOURCE_MAXIMUM_STRENGTH) -
+				                                                  LOW_FOOD_STRENGTH_OFFSET);
+			}
+		}
+	}
+	if (need < 0.0f)
+	{
+		return 0.0f;
+	}
+	if (need > 1.0f)
+	{
+		return 1.0f;
+	}
+	return need;
 }
 
 float Town::CalculateDesireToSupplyWorkshop()
