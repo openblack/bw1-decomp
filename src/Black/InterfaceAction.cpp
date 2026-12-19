@@ -56,13 +56,7 @@
 #include "SoundTag.h"
 #include "SpellSeed.h"
 #include "Villager.h"
-
-// BW1W120 00bf3578 BW1M119 01979af4
-extern float HandRadius;
-// BW1W120 00d1a3a0 BW1M119 01b24308
-extern LHPoint HandPosOnLand;
-// BW1W120 00d2017c BW1M119 01b24304
-extern bool32_t HandIsOverLand;
+#include "LandscapeHand.h" /* For HandRadius, HandPosOnLand, HandIsOverLand */
 
 // clang-format off
 InterfaceActionStateTableEntry InterfaceActionStateTableEntry::StateTable[INTERFACE_ACTION_STATE_LAST] = {
