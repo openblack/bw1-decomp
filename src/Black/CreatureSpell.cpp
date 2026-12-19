@@ -1,5 +1,5 @@
-#include "GameTimeConstants.h"
 #include "CreatureAttitudeConstants.h"
+#include "GameTimeConstants.h"
 #include "ColourConstants.h" /* For White */
 
 #include <Lionhead/LHAudio/ver7.0/LH_SamplePlayOptions.h> /* For LH_SAMPLE_PLAY_TYPE_ONCE */

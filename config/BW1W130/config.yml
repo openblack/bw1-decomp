@@ -1539,6 +1539,11 @@ add_relocations:
     type: x86_abs32
     target: '?Table@CreatureReceiveSpellEntry@@2PAU1@A'
     addend: 0x6E0
+# CreatureSelect::Display walks CreatureFileName::Table by its Name members: the loop ends one entry past the table.
+  - source: 0x004F981C
+    type: x86_abs32
+    target: '?Table@CreatureFileName@@2PAU1@A'
+    addend: 0x8C
 # GData::InitialiseShapes compares against DanceShapeInfos' function pointer field one past the end.
   - source: 0x00511D21
     type: x86_abs32

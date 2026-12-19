@@ -827,13 +827,13 @@ Black/CreatureRespond.cpp:
 
 Black/CreatureScript.cpp:
 	.text       start:0x004F4CC0 end:0x004F5810
-	.rdata      start:0x008C15A0 end:0x008C15BC
+	.rdata      start:0x008C15A0 end:0x008C15B8
 	.CRT$XCU    start:0x009B6458 end:0x009B6460 align:4
 	.data       start:0x00BCFFF0 end:0x00BD0028
 
 Black/CreatureSelect.cpp:
 	.text       start:0x004F5810 end:0x004F5D00
-	.rdata      start:0x008C15BC end:0x008C15E8
+	.rdata      start:0x008C15B8 end:0x008C15E4
 	.rdata$r    start:0x0099B2E0 end:0x0099B32C
 	.CRT$XCU    start:0x009B6460 end:0x009B6468 align:4
 	.data       start:0x00BD0028 end:0x00BD010C
@@ -841,33 +841,33 @@ Black/CreatureSelect.cpp:
 
 Black/CreatureShowLesson.cpp:
 	.text       start:0x004F5D00 end:0x004F5ED0
-	.rdata      start:0x008C15E8 end:0x008C15F4
+	.rdata      start:0x008C15E4 end:0x008C15F0
 	.CRT$XCU    start:0x009B6468 end:0x009B6470 align:4
 	.bss        start:0x00C9C91C end:0x00C9C924
 
 Black/CreatureSigmoid.cpp:
 	.text       start:0x004F5ED0 end:0x004F5F50
-	.rdata      start:0x008C15F4 end:0x008C1600
+	.rdata      start:0x008C15F0 end:0x008C15FC
 	.CRT$XCU    start:0x009B6470 end:0x009B6478 align:4
 	.bss        start:0x00C9C924 end:0x00C9C92C
 
 Black/CreatureSpell.cpp:
 	.text       start:0x004F5F50 end:0x004F7320
-	.rdata      start:0x008C1600 end:0x008C1624
+	.rdata      start:0x008C15FC end:0x008C1620
 	.CRT$XCU    start:0x009B6478 end:0x009B6480 align:4
 	.data       start:0x00BD010C end:0x00BD0124
 	.bss        start:0x00C9C92C end:0x00C9C938
 
 Black/CreatureSubAction.cpp:
 	.text       start:0x004F7320 end:0x004FDC10
-	.rdata      start:0x008C1624 end:0x008C1630
+	.rdata      start:0x008C1620 end:0x008C162C
 	.CRT$XCU    start:0x009B6480 end:0x009B648C align:4
 	.data       start:0x00BD0128 end:0x00BD5AB8
 	.bss        start:0x00C9C938 end:0x00C9C940
 
 Black/SubArgument.cpp:
 	.text       start:0x004FDC10 end:0x004FDEB0
-	.rdata      start:0x008C1630 end:0x008C1638
+	.rdata      start:0x008C162C end:0x008C1638
 	.CRT$XCU    start:0x009B648C end:0x009B6494 align:4
 	.bss        start:0x00C9C940 end:0x00C9C948
 

@@ -841,14 +841,14 @@ Black/CreatureRespond.cpp:
 
 Black/CreatureScript.cpp:
 	.text       start:0x00508210 end:0x00508FC0
-	.rdata      start:0x008FF838 end:0x008FF854
+	.rdata      start:0x008FF838 end:0x008FF850
 	.CRT$XCU    start:0x00A36478 end:0x00A36480 align:4
 	.data       start:0x00C50F08 end:0x00C50F40
 	.bss        start:0x00D25BA8 end:0x00D25BB4
 
 Black/CreatureSelect.cpp:
 	.text       start:0x00508FC0 end:0x005094B0
-	.rdata      start:0x008FF854 end:0x008FF880
+	.rdata      start:0x008FF850 end:0x008FF87C
 	.rdata$r    start:0x00A1BC58 end:0x00A1BCA4
 	.CRT$XCU    start:0x00A36480 end:0x00A36488 align:4
 	.data       start:0x00C50F40 end:0x00C51024
@@ -856,33 +856,33 @@ Black/CreatureSelect.cpp:
 
 Black/CreatureShowLesson.cpp:
 	.text       start:0x005094B0 end:0x00509680
-	.rdata      start:0x008FF880 end:0x008FF88C
+	.rdata      start:0x008FF87C end:0x008FF888
 	.CRT$XCU    start:0x00A36488 end:0x00A36490 align:4
 	.bss        start:0x00D25BC0 end:0x00D25BC8
 
 Black/CreatureSigmoid.cpp:
 	.text       start:0x00509680 end:0x00509700
-	.rdata      start:0x008FF88C end:0x008FF898
+	.rdata      start:0x008FF888 end:0x008FF894
 	.CRT$XCU    start:0x00A36490 end:0x00A36498 align:4
 	.bss        start:0x00D25BC8 end:0x00D25BD0
 
 Black/CreatureSpell.cpp:
 	.text       start:0x00509700 end:0x0050AA60
-	.rdata      start:0x008FF898 end:0x008FF8BC
+	.rdata      start:0x008FF894 end:0x008FF8B8
 	.CRT$XCU    start:0x00A36498 end:0x00A364A0 align:4
 	.data       start:0x00C51024 end:0x00C5103C
 	.bss        start:0x00D25BD0 end:0x00D25BDC
 
 Black/CreatureSubAction.cpp:
 	.text       start:0x0050AA60 end:0x00511D40
-	.rdata      start:0x008FF8BC end:0x008FF8C8
+	.rdata      start:0x008FF8B8 end:0x008FF8C4
 	.CRT$XCU    start:0x00A364A0 end:0x00A364AC align:4
 	.data       start:0x00C51040 end:0x00C5701C align:8
 	.bss        start:0x00D25BDC end:0x00D25BE4
 
 Black/SubArgument.cpp:
 	.text       start:0x00511D40 end:0x00511FE0
-	.rdata      start:0x008FF8C8 end:0x008FF8D0
+	.rdata      start:0x008FF8C4 end:0x008FF8D0
 	.CRT$XCU    start:0x00A364AC end:0x00A364B4 align:4
 	.bss        start:0x00D25BE4 end:0x00D25BEC
 

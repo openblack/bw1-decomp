@@ -664,6 +664,11 @@ add_relocations:
     type: x86_abs32
     target: '?Table@CreatureReceiveSpellEntry@@2PAU1@A'
     addend: 0x6E0
+# CreatureSelect::Display walks CreatureFileName::Table by its Name members: the loop ends one entry past the table.
+  - source: 0x004F5B53
+    type: x86_abs32
+    target: '?Table@CreatureFileName@@2PAU1@A'
+    addend: 0x8C
 # DanceLight: references from code no function symbol covers.
   - source: 0x0050DB82
     type: x86_abs32
