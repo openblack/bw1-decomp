@@ -9,7 +9,7 @@
 
 #if !defined(VERSION_BW1W100)
 // BW1W120 00770d00 BW1M119 null
-void fn_00770D00();
+void DeleteAllWayPoints();
 #endif
 
 uint32_t WayPoint::GetSaveType()
@@ -54,7 +54,7 @@ uint32_t WayPoint::SaveObject(LHOSFile& file, const MapCoords& coords)
 }
 
 #if !defined(VERSION_BW1W100)
-void fn_00770D00()
+void DeleteAllWayPoints()
 {
 	GGame::g_game->GameLists.waypoints.ToBeDeletedAvailable();
 }
