@@ -1,3 +1,7 @@
+#include "TimerConstants.h"
+
+const float ClearAreaSearchStep = 10.0f;
+
 #include "GameTimeConstants.h"
 #include "VillagerStates.h"
 #include "Villager.h"
@@ -18,16 +22,13 @@
 #include "VillagerInfo.h"
 #include "Workshop.h"
 
-const float  ClearAreaSearchStep = 10.0f;
 static float BuildingSiteFootpathDistance = 40.0f;
 
-// BW1W120 00758180 BW1M119 01098ee0
 bool32_t Villager::CheckNeededForCivic()
 {
 	return GetTown() != NULL && CheckNeededForTownDesire() == true;
 }
 
-// BW1W120 007581a0 BW1M119 01080060
 uint32_t Villager::CheckNeededForTownDesire()
 {
 	if (GetTown() != NULL)
@@ -58,7 +59,7 @@ float Villager::GetOwnDesiresTrigger()
 	return min(trigger, 1.0f);
 }
 
-// BW1W120 007582f0 BW1M119 0157eeb0
+#ifndef VERSION_BW1W100
 bool32_t Villager::CheckNeededForHarvest()
 {
 	if (!GetTown()->IsHarvestTime())
@@ -68,6 +69,7 @@ bool32_t Villager::CheckNeededForHarvest()
 		return true;
 	return false;
 }
+#endif
 
 bool32_t Villager::CheckNeededForBuilding()
 {
@@ -80,7 +82,6 @@ bool32_t Villager::CheckNeededForBuilding()
 	return false;
 }
 
-// BW1W120 00758390 BW1M119 0157ec70
 bool32_t Villager::RunAwayFromObjectReaction()
 {
 	GameThingWithPos* runFrom = ReactionObject.Get();
@@ -108,7 +109,6 @@ bool32_t Villager::RunAwayFromObjectReaction()
 	return true;
 }
 
-// BW1W120 007584b0 BW1M119 0157eb40
 bool32_t Villager::SetupBuildingObject(BuildingSite* site)
 {
 	if (GetTown() == NULL)
@@ -153,7 +153,6 @@ bool32_t Villager::SetupWaitForWood(BuildingSite* site)
 	return SetupMoveToWithHug(position, VILLAGER_STATE_WAIT_FOR_WOOD);
 }
 
-// BW1W120 007586b0 BW1M119 0157e780
 bool32_t Villager::WaitForWood()
 {
 	const uint32_t animationCyclesBeforeReentry = 1;
@@ -162,7 +161,6 @@ bool32_t Villager::WaitForWood()
 	return true;
 }
 
-// BW1W120 007586e0 BW1M119 0157e5b0
 bool32_t Villager::SetupGetBuildingSupplies(BuildingSite* site)
 {
 	enum WoodSource
@@ -231,15 +229,15 @@ bool32_t Villager::GotoStoragePitForBuildingMaterials(BuildingSite* site)
 	return true;
 }
 
-// BW1W120 00758960 BW1M119 0157e270
+#ifndef VERSION_BW1W100
 bool32_t Villager::GotoWorkshopForBuildingMaterials(BuildingSite* site)
 {
 	if (GetTown() != NULL)
 		(void)GetTown()->IsBuildingSiteValid(site);
 	return false;
 }
+#endif
 
-// BW1W120 00758990 BW1M119 0157e160
 bool32_t Villager::ArrivesAtStoragePitForBuildingMaterials()
 {
 	BuildingSite* site = building_site;
@@ -280,7 +278,6 @@ bool32_t Villager::GotoBuildingSite(BuildingSite* site)
 	return true;
 }
 
-// BW1W120 00758af0 BW1M119 0157dca0
 bool32_t Villager::ArrivesAtBuildingSite()
 {
 	BuildingSite* siteToValidate = building_site;
@@ -367,13 +364,11 @@ bool32_t Villager::Building()
 	return true;
 }
 
-// BW1W120 00758e20 BW1M119 0157d8f0
 float Villager::GetWoodUsedPerBuild()
 {
 	return GetInfo()->WoodUsedPerBuildCycle;
 }
 
-// BW1W120 00758e30 BW1M119 0109a440
 bool32_t Villager::CheckSatisfyAbodesDesire()
 {
 	if (CheckNeededForBuilding() == true)
@@ -384,7 +379,6 @@ bool32_t Villager::CheckSatisfyAbodesDesire()
 	return GetTown()->RequestANewAbode(ABODE_TYPE_LIVING_QUARTERS) == true && CheckNeededForBuilding() == true;
 }
 
-// BW1W120 00758e90 BW1M119 0157d760
 bool32_t Villager::CheckSatisfyCivicBuildings()
 {
 	if (CheckNeededForBuilding() == true)
@@ -395,13 +389,11 @@ bool32_t Villager::CheckSatisfyCivicBuildings()
 	return GetTown()->RequestBestPlanned() == true && CheckNeededForBuilding() == true;
 }
 
-// BW1W120 00758ef0 BW1M119 0157d720
 bool32_t Villager::ArrivesAtRockForWood()
 {
 	return true;
 }
 
-// BW1W120 00758f00 BW1M119 0157d5c0
 bool32_t Villager::GotWoodFromRock()
 {
 	BuildingSite* site = building_site;
@@ -478,7 +470,6 @@ bool32_t Villager::CheckForClearArea(const MapCoords& centre, float radius)
 	return false;
 }
 
-// BW1W120 007591e0 BW1M119 0157d1a0
 bool32_t ClearAreaPoint::ProcessPoint(const LHPoint& point)
 {
 	const float minimumPushForce = 0.05f;
@@ -506,7 +497,6 @@ bool32_t ClearAreaPoint::ProcessPoint(const LHPoint& point)
 	return true;
 }
 
-// BW1W120 007592e0 BW1M119 0157cf30
 bool32_t Villager::ArriveAtPushObject()
 {
 	MapCoords pushPos(&StateMapPos);
@@ -516,7 +506,6 @@ bool32_t Villager::ArriveAtPushObject()
 	return ReenterBuildingState();
 }
 
-// BW1W120 00759330 BW1M119 0157cdc0
 bool32_t Villager::CheckSatisfyToBuild()
 {
 	Town* town = GetTown();
@@ -527,7 +516,6 @@ bool32_t Villager::CheckSatisfyToBuild()
 	return site != NULL && SetupBuildingObject(site) == true;
 }
 
-// BW1W120 00759370 BW1M119 0157cc70
 bool32_t Villager::CheckSatisfyToRepair()
 {
 	Town* town = GetTown();
@@ -537,7 +525,6 @@ bool32_t Villager::CheckSatisfyToRepair()
 	return site != NULL && SetupBuildingObject(site) == true;
 }
 
-// BW1W120 007593a0 BW1M119 0157cb10
 bool32_t Villager::CheckSatisfySupplyWorkshop()
 {
 	Town* town = GetTown();
@@ -562,7 +549,6 @@ bool32_t Villager::CheckSatisfySupplyWorkshop()
 	return true;
 }
 
-// BW1W120 00759450 BW1M119 0157c990
 bool32_t Villager::ArrivesAtStoragePitForWorkshopMaterials()
 {
 	Town* town = GetTown();
@@ -597,7 +583,6 @@ bool32_t Villager::ArrivesAtStoragePitForWorkshopMaterials()
 	return true;
 }
 
-// BW1W120 00759520 BW1M119 0157c800
 bool32_t Villager::ArrivesAtWorkshopForDropOff()
 {
 	Town* town = GetTown();
@@ -622,23 +607,22 @@ bool32_t Villager::ArrivesAtWorkshopForDropOff()
 	return true;
 }
 
-// BW1W120 007595e0 BW1M119 0157c7a0
+#ifndef VERSION_BW1W100
 uint32_t Villager::CheckForScaffoldForBuildingSite(BuildingSite*)
 {
 	return 0x2b;
 }
 
-// BW1W120 007595f0 BW1M119 0157c760
 bool Villager::IsScaffoldValid()
 {
 	return false;
 }
 
-// BW1W120 00759600 BW1M119 0157c710
 bool32_t Villager::ExitBringScaffoldToBuildingSite(unsigned char)
 {
 	return true;
 }
+#endif
 
 #ifndef VERSION_BW1W100
 MapCoords Villager::GetPosForPushObject(Object* object, MapCoords& origin)
