@@ -171,11 +171,11 @@ void EditorIconBase::DrawBubbleBox(LHRegion* region, LH3DColor* color)
 void EditorIconBase::DrawOutlineBox(LHRegion* region, LH3DColor* color)
 {
 	LHRegion box = *region;
-	box.end.x = box.start.x + region->Width();
-	box.end.y = box.start.y + EDITOR_ICON_OUTLINE_WIDTH;
+	box.end.x = box.X1() + region->Width();
+	box.end.y = box.Y1() + EDITOR_ICON_OUTLINE_WIDTH;
 	DrawBox(&box, color, LH3D_COLOR_OPAQUE, false);
-	box.end.x = box.start.x + EDITOR_ICON_OUTLINE_WIDTH;
-	box.end.y = box.start.y + region->Height();
+	box.end.x = box.X1() + EDITOR_ICON_OUTLINE_WIDTH;
+	box.end.y = box.Y1() + region->Height();
 	DrawBox(&box, color, LH3D_COLOR_OPAQUE, false);
 	box.Set(region->X2(), region->Y1(), EDITOR_ICON_OUTLINE_WIDTH, region->Height());
 	DrawBox(&box, color, LH3D_COLOR_OPAQUE, false);
