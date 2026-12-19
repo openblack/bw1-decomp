@@ -24,7 +24,7 @@
 #include "PSysModifiers.h"        /* For DrawOffsetDecay */
 #include "PSysProperties.h"       /* For UR_Lightning_CollectionData */
 #include "PSysRules.h"            /* For UR_GesturingRecognised, UR_LightSheetOnObject, UR_VolFXOnObject */
-#include "PSysSound.h"            /* For PSysSound */
+#include "PSysSound.h"            /* For PSysSoundsInterface */
 #include "PSysUtilityPSys.h"      /* For PSysUtilityPSys */
 
 // BW1W120 0068e8f0 BW1M119 014191c0
@@ -129,7 +129,7 @@ void PSysGlobal::GameLoopEnd()
 		LandscapeVortex::ProcessAll();
 		GJAnimVolFX::ProcessAll();
 		PSysUtilityPSys::Instance->GameLoop();
-		PSysSound::ProcessAll();
+		PSysSoundsInterface::Process();
 		PSysLightMaps::ProcessLightMaps();
 	}
 }
@@ -144,8 +144,8 @@ void PSysGlobal::DrawLoop()
 		GJAnimVolFX::DrawAll();
 		UR_VolFXOnObject::DrawVolFXs();
 		PSysUtilityPSys::Instance->DrawLoop();
-		UR_GesturingRecognised::AtomData::DrawAllLightSheets();
-		UR_LightSheetOnObject::AtomData::DrawAll();
+		UR_GesturingRecognised::AtomData::DrawLightSheets();
+		UR_LightSheetOnObject::DrawLightSheets();
 		DisplayGestures::AddDrawingAll();
 		UpdateTimer();
 		DrawOffsetDecay::ProcessList();
