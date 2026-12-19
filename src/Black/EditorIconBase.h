@@ -33,19 +33,19 @@ public:
 	// BW1W120 00cc6388
 	static LH3DColor DefaultHiliteColor;
 	// BW1W120 00cc6390
-	static GatheringText* Font;
+	static GatheringText* DefaultIconFont;
 	// BW1W120 00cc6398
 	static LH3DColor DefaultActiveColor;
 	// BW1W120 00cc639c
 	static char* MouseOverText;
 	// BW1W120 00cc6380
-	static GatheringText* MouseOverFont;
-	// BW1W120 00cc6384
-	static float Spare2;
+	static GatheringText* MouseOverStringFont;
+	// BW1W120 00cc6384 BW1M119 null
+	static uint32_t Unused;
 	// BW1W120 00cc638c
-	static LH3DColor MouseOverColor;
+	static LH3DColor MouseOverStringTextColor;
 	// BW1W120 00cc6394
-	static LH3DColor MouseOverBackground;
+	static LH3DColor MouseOverStringBackColor;
 	// BW1W120 00cc63a0
 	static int Spare5;
 	// BW1W120 00be9238
@@ -73,7 +73,7 @@ public:
 	// BW1W120 00414bc0 BW1M119 010a80b0
 	virtual LHRegion* GetTextRegion() { return GetRegion(); }
 	// BW1W120 00414bd0 BW1M119 010a8110
-	virtual GatheringText* GetTextHandle() { return Font; }
+	virtual GatheringText* GetTextHandle() { return DefaultIconFont; }
 	// BW1W120 00414be0 BW1M119 010a8150
 	virtual float GetTextHeight() { return TextHeight; }
 	// BW1W120 00520300 BW1M119 012ba8f0
