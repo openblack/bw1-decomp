@@ -12,6 +12,11 @@
 
 #include "MapCoords.h" /* For struct MapCoords */
 
+#define COLLIDE_DESCRIPTOR_CELL_SIZE     10
+#define COLLIDE_DESCRIPTOR_CELL_RADIUS   7.1f
+#define COLLIDE_DESCRIPTOR_RADIUS_MARGIN 1.0f
+#define COLLIDE_DESCRIPTOR_CELL_COLLIDES 0xff
+
 // Forward Declares
 
 class Game3DObject;

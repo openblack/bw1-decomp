@@ -1,28 +1,33 @@
 #include "Collide.h"
 
-#include <Lionhead/LH3DLib/development/LH3DMem.h>
-#include <Lionhead/LH3DLib/development/LH3DMesh.h> /* For LHPoint */
+#include <Lionhead/LH3DLib/development/LH3DMem.h>  /* For LH3DMem */
+#include <Lionhead/LH3DLib/development/LH3DMesh.h> /* For LH3DMesh */
 
 #include "ColourConstants.h" /* For White */
-#include "Game3DObject.h"
-#include "Game.h"
-#include "Landscape.h"
-#include "Object.h"
+#include "Game3DObject.h"    /* For Game3DObject */
+#include "Game.h"            /* For GGame */
+#include "Landscape.h"       /* For GLandscape */
+#include "Object.h"          /* For Object */
 
 NewCollideDescriptor::NewCollideDescriptor(Object* obj)
 {
-	LHMatrix backup = obj->Game3dObject->matrix;
+	Game3DObject* object = obj->Game3dObject;
+	LHMatrix      backup = object->matrix;
 
 	float scale = obj->GetScale();
 	float y_angle = obj->GetYAngle();
 
 	LHPoint point;
+	GLandscape::ConvertMapCoordToLandscapePoint(obj->Pos, point);
+	object->LH3DObject::SetPosition(point, y_angle, scale);
+	Init(object);
 
-	GLandscape::ConvertMapCoordToLandscapePoint(obj->coords, point);
-	obj->Game3dObject->LH3DObject::SetPosition(point, y_angle, scale);
-	Init(obj->Game3dObject);
+	object->matrix = backup;
+}
 
-	obj->Game3dObject->matrix = backup;
+NewCollideDescriptor::NewCollideDescriptor(Game3DObject* obj)
+{
+	Init(obj);
 }
 
 NewCollideDescriptor::~NewCollideDescriptor()
@@ -39,96 +44,103 @@ void NewCollideDescriptor::Init(Game3DObject* obj)
 	count = 0;
 	array = NULL;
 
-	NewCollide collide(obj);
-	LH3DMesh*  mesh = obj->GetMesh();
+	NewCollide* collide = NEW(46) NewCollide(obj);
+	LHPoint     pos = collide->obj->position;
+	float       radius = obj->scale * obj->GetMesh()->BoundingBox.DiagonalLength + COLLIDE_DESCRIPTOR_RADIUS_MARGIN;
 
-	float radius = mesh->BoundingBox.DiagonalLength * obj->scale + 1.0f;
-
-	MinX = (int)((collide.obj->position.x - radius) * 0.1f);
-	MaxX = (int)((collide.obj->position.x + radius) * 0.1f);
-	MinZ = (int)((collide.obj->position.z - radius) * 0.1f);
-	MaxZ = (int)((collide.obj->position.z + radius) * 0.1f);
+	MinX = (int)((pos.x - radius) / MAP_COORDS_METRES_PER_CELL);
+	MaxX = (int)((pos.x + radius) / MAP_COORDS_METRES_PER_CELL);
+	MinZ = (int)((pos.z - radius) / MAP_COORDS_METRES_PER_CELL);
+	MaxZ = (int)((pos.z + radius) / MAP_COORDS_METRES_PER_CELL);
 
 	if (MinX < 0)
 	{
 		MinX = 0;
-		MaxX = max(0, MaxX);
+		if (MaxX < MinX)
+		{
+			MaxX = MinX;
+		}
 	}
 	if (MinZ < 0)
 	{
 		MinZ = 0;
-		MaxZ = max(0, MaxZ);
+		if (MaxZ < MinZ)
+		{
+			MaxZ = MinZ;
+		}
 	}
 
 	ArrayIndex = 0;
 	CurrentX = MinX;
 	CurrentZ = MinZ;
 
-	LHPoint local_c;
-	local_c.SetNull();
-	NewCollide::Obj CollideObj(7.1f, &local_c);
+	GMap*            map = &GGame::g_game->map;
+	NewCollide::Obj* collide_obj = NEW(82) NewCollide::Obj(COLLIDE_DESCRIPTOR_CELL_RADIUS, &LHPoint(0.0f, 0.0f, 0.0f));
 
-	int      extent_x = MaxX - MinX + 1;
-	int      extent_z = MaxZ - MinZ + 1;
-	uint32_t size = (uint32_t)(extent_x * extent_z);
-	array = (uint8_t*)LH3DMem::Alloc(size);
-	// memset(array, 0, size);
+	array = (uint8_t*)LH3DMem::AllocClear((MaxX - MinX + 1) * (MaxZ - MinZ + 1));
 
-	for (int x = 0; x < extent_x; ++x)
+	int index = 0;
+	for (int cell_x = MinX; cell_x <= MaxX; cell_x++)
 	{
-		if (x + MinX >= GGame::g_game->map.CellExtentZx[1])
+		for (int cell_z = MinZ; cell_z <= MaxZ; cell_z++)
 		{
-			continue;
-		}
-
-		CollideObj.position.x = (float)(5 + (x + MinX) * 10);
-
-		for (int z = 0; z < extent_z; ++z)
-		{
-			if (z + MinZ >= GGame::g_game->map.CellExtentZx[0])
+			if (map->InBounds(cell_x, cell_z))
 			{
-				continue;
+				collide_obj->position.x =
+					(float)(cell_x * COLLIDE_DESCRIPTOR_CELL_SIZE + COLLIDE_DESCRIPTOR_CELL_SIZE / 2);
+				collide_obj->position.z =
+					(float)(cell_z * COLLIDE_DESCRIPTOR_CELL_SIZE + COLLIDE_DESCRIPTOR_CELL_SIZE / 2);
+				if (collide_obj->Collide(collide->obj))
+				{
+					array[index] = COLLIDE_DESCRIPTOR_CELL_COLLIDES;
+					count++;
+				}
 			}
-			CollideObj.position.z = (float)(5 + (z + MinZ) * 10);
-
-			if (CollideObj.Collide(collide.obj))
-			{
-				// array[z + x * extent_z] = 0xff;
-				++count;
-			}
+			index++;
 		}
 	}
 
 	if (count == 0)
 	{
-		// array[extent_x / 2 * extent_z + extent_z / 2] = 0xff;
 		count = 1;
+		array[(MaxX - MinX + 1) / 2 * (MaxZ - MinZ + 1) + (MaxZ - MinZ + 1) / 2] = COLLIDE_DESCRIPTOR_CELL_COLLIDES;
 	}
+
+	delete collide_obj;
+	delete collide;
 }
 
 MapCell* NewCollideDescriptor::GetNext()
 {
-	if (ArrayIndex >= count)
+	int size = (MaxX - MinX + 1) * (MaxZ - MinZ + 1);
+	while (true)
 	{
-		return NULL;
-	}
-
-	while (CurrentX <= MaxX)
-	{
-		while (CurrentZ <= MaxZ)
+		if (ArrayIndex >= size)
 		{
-			// if (array[CurrentZ + CurrentX * (MaxZ - MinZ + 1)] != 0)
-			{
-				MapCell* cell = &GGame::g_game->map.cells[CurrentX][CurrentZ];
-				++ArrayIndex;
-				++CurrentZ;
-				return cell;
-			}
-			++CurrentZ;
+			return NULL;
 		}
-		++CurrentX;
-		CurrentZ = MinZ;
+		if (array[ArrayIndex] != 0)
+		{
+			MapCell* cell = GGame::g_game->map.ToMap(CurrentX, CurrentZ);
+			ArrayIndex++;
+			if (++CurrentZ > MaxZ)
+			{
+				CurrentZ = MinZ;
+				if (++CurrentX > MaxX)
+				{
+					CurrentX = MinX;
+				}
+			}
+			return cell;
+		}
+		ArrayIndex++;
+		if (++CurrentZ > MaxZ)
+		{
+			CurrentZ = MinZ;
+			if (++CurrentX > MaxX)
+			{
+				CurrentX = MinX;
+			}
+		}
 	}
-
-	return NULL;
 }
