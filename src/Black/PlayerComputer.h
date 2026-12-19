@@ -404,7 +404,10 @@ public:
 class GComputerPlayerQueue : public GameThing
 {
 public:
-	uint8_t                          field_0x14[0x110];
+	char                             Name[0x104];
+	GameThing*                       Target;
+	GameThing*                       Target2;
+	uint32_t                         field_0x120;
 	LHListNode<GComputerPlayerQueue> next;
 
 	// Override methods
@@ -422,6 +425,11 @@ public:
 
 	// BW1W120 00561bf0 BW1M119 inlined
 	GComputerPlayerQueue() {}
+
+	// BW1W120 00664470 BW1M119 014c5680
+	void Destroy(GComputerPlayer& player);
+	// BW1W120 006644d0 BW1M119 01070f80
+	static void ValidateAll(GComputerPlayer& player);
 };
 
 class GComputerSeen : public GameThing
@@ -505,7 +513,7 @@ public:
 	// BW1W120 0055e290 BW1M119 014a4e30
 	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_PLAYER_ACTION_STATE; }
 	// BW1W120 00651d20 BW1M119 014a02f0
-	virtual void SaveExtraData(GameOSFile& param_1);
+	virtual void SaveExtraData(GameOSFile& file);
 	// BW1W120 0055e280 BW1M119 014a4df0
 	virtual const char* GetText() { return "Player Action"; }
 

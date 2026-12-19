@@ -898,44 +898,6 @@ add_relocations:
   - source: 0x00598A41
     type: x86_abs32
     target: '_GUID_Feelit_SawtoothDown'
-# IpSpecialDialog: references from code no function symbol covers.
-  - source: 0x0059D533
-    type: x86_abs32
-    target: '?MouseCaptured@SetupThing@@2HA'
-  - source: 0x0059D540
-    type: x86_abs32
-    target: '?RightClicked@SetupThing@@2HA'
-  - source: 0x0059D680
-    type: x86_abs32
-    target: '__imp__gethostname@8'
-  - source: 0x0059D696
-    type: x86_abs32
-    target: '__imp_?Login@LHNetUser@@QAE?AW4LH_RETURN@@PAD0@Z'
-  - source: 0x0059D6EA
-    type: x86_abs32
-    target: '__imp_??_7LHTransportInfo@@6B@'
-  - source: 0x0059D6F9
-    type: x86_abs32
-    target: '__imp_??_7LHPacketisableObject@@6B@'
-  - source: 0x0059D70F
-    type: x86_abs32
-    target: '__imp_?ClearAllData@LHTransportInfo@@QAEXXZ'
-  - source: 0x0059D736
-    type: x86_abs32
-    target: '__imp_??_7LHLocalLobbyInfo@@6B@'
-  - source: 0x0059D747
-    type: x86_abs32
-    target: '__imp_?ClearAllData@LHLocalLobbyInfo@@QAEXXZ'
-  - source: 0x0059D862
-    type: x86_abs32
-    target: '__imp_?Initialise@LHLocalLobbyInfo@@QAEXPADPAVLHTransportInfo@@1PAV?$LHLinkedList@PAVLHPlayer@@@@W4CATEGORY@LH_USER_ID@@H@Z'
-  - source: 0x0059D89E
-    type: x86_abs32
-    target: '__imp_?ModuleChecksum@LHVersion@@0KA'
-  - source: 0x0059D8F3
-    type: x86_abs32
-    target: '?Connected@LayerCommunication@@2_NA'
-
 # Landscape.cpp: GLandscape::Open clears LH3DIsland::g_index_block up to its end, and GLandscape::Draw's two loops
 # over GWater::g_circle stop at its end (the first one tests the Flags member of each entry).
   - source: 0x005A4EE8
@@ -2563,6 +2525,11 @@ add_relocations:
   - source: 0x006E86CC
     type: x86_rel32
     target: '?GetDistanceInMetres@GUtils@@SAMABUMapCoords@@0@Z'
+# Whale.cpp: Whale::Spray's loop stops at the Flags member one past GWater::g_circle.
+  - source: 0x007020D8
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE00C
 # libcpmt's string.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list.
   - source: 0x00729250
     type: x86_abs32

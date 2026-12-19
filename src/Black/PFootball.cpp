@@ -4,6 +4,10 @@
 #include "FootballPositionInfo.h"
 #include "Villager.h"
 
+GPFootballInfo GPFootballInfo::Infos[FOOTBALL_INFO_LAST];
+
+GPFootballPositionInfo GPFootballPositionInfo::Infos[PFOOTBALL_POSITION_INFO_LAST];
+
 MESH_LIST GPFootballInfo::GetMesh() const
 {
 	return Mesh;

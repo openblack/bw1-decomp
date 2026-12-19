@@ -1,8 +1,37 @@
 #include "GameTimeConstants.h"
 #include "Villager.h"
 
+#include <Lionhead/LHLib/ver5.0/LHOrderedLinkedList.h>
+
+#include "FishFarm.h"
 #include "Field.h"
+#include "Flock.h"
 #include "Game.h"
+#include "MobileObjectInfo.h"
+#include "Town.h"
+#include "Utils.h"
+#include "VillagerInfo.h"
+
+#define FOOD_DESIRE_EPSILON              0.00001f
+#define FOOD_DESIRE_DROPOFF_MAX_DISTANCE 500.0f
+
+enum GLOCATION_TYPE
+{
+	GLOCATION_TYPE_FISH_FARM,
+	GLOCATION_TYPE_FIELD,
+	GLOCATION_TYPE_FLOCK,
+	GLOCATION_TYPE_LAST
+};
+
+struct Glocation
+{
+	float             Score;
+	GameThingWithPos* Thing;
+	GLOCATION_TYPE    Type;
+
+	// BW1W120 inlined BW1M119 0157fd90
+	bool operator<(Glocation& other) { return Score > other.Score; }
+};
 
 // BW1W120 00759bf0 BW1M119 01580560
 bool32_t Villager::FarmerLookForField()
@@ -11,33 +40,34 @@ bool32_t Villager::FarmerLookForField()
 }
 
 // BW1W120 00759c00 BW1M119 015804a0
-// TODO: deferred -- when field==NULL, target calls GetTown() then Town::FindBestField(this,
-// &outDist) to find one. FindBestField is mangled void (?FindBestField@Town@@QAEXPAVVillager@@PAM@Z)
-// but the caller tests its Field* return in eax (mangled-void-returns-value); needs a dispatcher
-// re-mangle before that branch can be written.
 bool32_t Villager::VillagerBecomesFarmer(Field* field)
 {
+	if (field == NULL)
+	{
+		Town* town = GetTown();
+		if (town != NULL)
+		{
+			float score;
+			field = town->FindBestField(this, &score);
+		}
+	}
 	if (field != NULL)
 		return SetFarmerGotoField(field, 0);
 	return false;
 }
 
 // BW1W120 00759c40 BW1M119 015802c0
-// TODO: deferred (tail) -- after picking the state, target calls the UNNAMED fn_00528970 (a Field
-// member, thiscall, returns MapCoords by value) and stores it into the football/field_0x120/
-// field_0x124 union (same union-as-MapCoords idiom as WanderArea in VillagerScript.cpp). Needs
-// dispatcher naming before the tail can be written for real.
 bool32_t Villager::SetFarmerGotoField(Field* field, int activity)
 {
 	MapCoords arrivePos = field->GetArrivePos();
 	switch (field->GetFieldActivity(activity))
 	{
-	case 1:
+	case FIELD_ACTIVITY_PLANTING:
 		SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
 		TargetThing = field;
 		SetupMoveToOnFootpath(*field, arrivePos, VILLAGER_STATE_FARMER_ARRIVES_AT_FARM);
 		break;
-	case 2:
+	case FIELD_ACTIVITY_HARVESTING:
 		SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
 		TargetThing = field;
 		SetupMoveToOnFootpath(*field, arrivePos, VILLAGER_STATE_FARMER_ARRIVES_AT_FARM);
@@ -45,55 +75,54 @@ bool32_t Villager::SetFarmerGotoField(Field* field, int activity)
 	default:
 		return false;
 	}
-	*(MapCoords*)&football = arrivePos; // fabricated -- real value comes from unnamed fn_00528970
+	FarmPos = ((Field*)TargetThing)->GetRandomFieldPos();
 	return true;
 }
 
 // BW1W120 00759d20 BW1M119 010049e0
-// TODO: deferred (activity==2, and the "arrived" sub-branch of activity==1) -- target calls two
-// UNNAMED Field members: fn_00529240 (capacity check + position-generate; gates activity==2) and
-// fn_00528970 (position generator, same one SetFarmerGotoField needs) to refill football before
-// PlayAnimThenSetState. Neither has a C++ name in symbols.txt. Collapsed activity==2 to the
-// shared "keep moving" fallback.
 bool32_t Villager::FarmerArrivesAtFarm()
 {
-	Field* field = (Field*)TargetThing;
-	switch (field->GetFieldActivity(0))
+	MapCoords harvestPos;
+	switch (((Field*)TargetThing)->GetFieldActivity(0))
 	{
-	case 1:
+	case FIELD_ACTIVITY_PLANTING:
 		CarriedObjectType = CARRIED_OBJECT_NONE;
-		if (AreWeThere(*(MapCoords*)&football, 0.0f))
+		if (AreWeThere(FarmPos, 0.0f))
 		{
-			*(MapCoords*)&football = field->GetArrivePos(); // fabricated -- real value from unnamed fn_00528970
+			FarmPos = ((Field*)TargetThing)->GetRandomFieldPos();
 			PlayAnimThenSetState(VILLAGER_STATE_FARMER_PLANTS_CROP, 1);
 			return true;
 		}
-		break;
-	case 2:
-		break;
-	default:
-		SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
+		SetupMoveToPos(FarmPos, VILLAGER_STATE_FARMER_ARRIVES_AT_FARM);
 		return true;
+	case FIELD_ACTIVITY_HARVESTING:
+		if (((Field*)TargetThing)->GetHarvestCropPos(this, harvestPos))
+		{
+			if (AreWeThere(FarmPos, 0.0f))
+			{
+				FarmPos = ((Field*)TargetThing)->GetRandomFieldPos();
+				PlayAnimThenSetState(VILLAGER_STATE_FARMER_DIGS_UP_CROP, 1);
+				return true;
+			}
+			SetupMoveToPos(FarmPos, VILLAGER_STATE_FARMER_ARRIVES_AT_FARM);
+			return true;
+		}
+		break;
 	}
-	SetupMoveToPos(*(MapCoords*)&football, VILLAGER_STATE_FARMER_ARRIVES_AT_FARM);
+	SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
 	return true;
 }
 
 // BW1W120 00759e40 BW1M119 01580160
-// TODO: deferred -- Field::RemoveFood (cross-unit, Field.cpp @0x5295a0) is mangled `float` via
-// ST0, but its own compiled body also leaves an integer "amount removed" in EAX on every path,
-// which THIS caller reads directly as PickupFood's argument (fpu-leak family, but the leak is in
-// the callee's body in another unit -- not reproducible via the declared float return). Also
-// compares against an UNNAMED global float @0x00d394dc (missing symbol, data not function).
 bool32_t Villager::FarmerDigsUpCrop()
 {
-	Field*  field = (Field*)TargetThing;
-	int16_t foodCapacity = (int16_t)GetFoodCapacity();
-	float   removed = field->RemoveFood((float)foodCapacity);
-	if (removed > 0.0f)
+	Field*   field = (Field*)TargetThing;
+	uint32_t removed = field->RemoveFood(GetFoodCapacity());
+	if (removed > 0)
 	{
-		PickupFood((int16_t)removed);
-		if ((int16_t)GetFoodCapacity() < 0) // fabricated -- real test is vs the unnamed float @0xd394dc
+		PickupFood(removed);
+		float cropFood = GMobileObjectInfo::InfoList[MOBILE_OBJECT_INFO_CROP].FoodValue;
+		if (GetFoodCapacity() < cropFood)
 			return GotoStoragePitForDropOff();
 	}
 	SetTopState(VILLAGER_STATE_FARMER_ARRIVES_AT_FARM);
@@ -118,16 +147,54 @@ bool32_t Villager::FarmerPlantsCrop()
 }
 
 // BW1W120 00759f30 BW1M119 0157f950
-// TODO: deferred -- builds a 3-candidate desire-priority list (kinds 0/1/2, each from a
-// different unnamed/blocked Town|Field query), then picks storage-pit-dropoff vs. becoming a
-// farmer/shepherd/fisherman off the winner. Every path out of the list-building is blocked
-// (2 unnamed fn_0073E750/fn_0073E7F0 queries, Town::FindBestField's void-returns-Field* bug,
-// VillagerBecomesShepherd/Fisherman not yet defined in their own units, and this unit's own
-// fn_0075A310 list-node remover, itself unnamed -- see full writeup in the vsm ledger). Nothing
-// past GetTown() is reachable without that dispatcher work, so left returning false.
 bool32_t Villager::CheckSatisfyFoodDesire()
 {
-	GetTown(); // discarded -- side-effect/cache-refresh only, same pattern as ExitFarming
+	Town*                          town = GetTown();
+	LHOrderedLinkedList<Glocation> locations;
+	Glocation                      candidates[GLOCATION_TYPE_LAST];
+	for (uint32_t type = 0; type < GLOCATION_TYPE_LAST; type++)
+	{
+		candidates[type].Type = (GLOCATION_TYPE)type;
+		switch (type)
+		{
+		case GLOCATION_TYPE_FISH_FARM:
+			candidates[type].Thing = town->FindBestFishFarm(this, &candidates[type].Score);
+			break;
+		case GLOCATION_TYPE_FIELD:
+			candidates[type].Thing = town->FindBestField(this, &candidates[type].Score);
+			break;
+		case GLOCATION_TYPE_FLOCK:
+			candidates[type].Thing = town->FindBestFlock(this, &candidates[type].Score);
+			break;
+		}
+		locations.Insert(&candidates[type]);
+	}
+	float foodNeeded =
+		1.0f - (GetFoodCapacity() + FOOD_DESIRE_EPSILON) / (GetInfo()->MaxFoodCarried + FOOD_DESIRE_EPSILON);
+	MapCoords dropoffPos = GetResourceDropoffPos(RESOURCE_TYPE_FOOD);
+	float     dropoffScore =
+		GUtils::GetDistanceModifier(dropoffPos.GetDistance(Pos), FOOD_DESIRE_DROPOFF_MAX_DISTANCE) * foodNeeded;
+	Glocation* best = locations.GetHead()->GetData();
+	if (dropoffScore > best->Score)
+		return GotoStoragePitForDropOff();
+	if (best->Thing != NULL)
+	{
+		switch (best->Type)
+		{
+		case GLOCATION_TYPE_FIELD:
+			if (VillagerBecomesFarmer((Field*)best->Thing) == true)
+				return true;
+			break;
+		case GLOCATION_TYPE_FISH_FARM:
+			if (VillagerBecomesFisherman((FishFarm*)best->Thing) == true)
+				return true;
+			break;
+		case GLOCATION_TYPE_FLOCK:
+			if (VillagerBecomesShepherd((Flock*)best->Thing) == true)
+				return true;
+			break;
+		}
+	}
 	return false;
 }
 
@@ -145,35 +212,19 @@ bool32_t Villager::EnterFarming(unsigned char current_state, unsigned char previ
 }
 
 // BW1W120 0075a2a0 BW1M119 0109d250
-// TODO: deferred, two blockers. (1) IsStateExitFunctionSameAs (Living vtable slot 0x96c): same
-// cross-hierarchy bool/int mismatch already logged against VillagerScript.cpp's
-// Living::CannotExitState (target treats it as int-returning, Living.h/Villager.h declare
-// `virtual bool`). (2) the removal call is the UNNAMED fn_00528340, a thiscall Field member
-// taking a Villager* -- almost certainly Field::RemoveFarmer, the sibling immediately before the
-// already-named Field::AddFarmer (0x5283e0 - 0xA0 = 0x528340). Needs dispatcher naming.
 bool32_t Villager::ExitFarming(unsigned char state)
 {
 	if (!IsStateExitFunctionSameAs((VILLAGER_STATES)state) && TargetThing != NULL)
 	{
 		GetTown();
+		Field* toField = (Field*)TargetThing;
 		Field* field;
-		for (field = GGame::g_game->GameLists.fields.head; field != NULL; field = field->next)
+		for (field = GGame::g_game->GameLists.fields.Get(); field != NULL && field != toField;
+		     field = field->next.Get())
 		{
-			if (field == (Field*)TargetThing)
-			{
-				// TODO: deferred -- call the UNNAMED fn_00528340 (Field::RemoveFarmer(Villager*)) here.
-				break;
-			}
 		}
+		if (field != NULL)
+			((Field*)TargetThing)->RemoveFarmer(this);
 	}
 	return true;
 }
-
-// BW1W120 0075a310
-// TODO: deferred -- genuinely thiscall-shaped (ECX = list-head {Node* head; int count}, ONE
-// stack arg = int key, `ret 4`, confirmed via raw disassembly) yet has NO class-scoped C++ name
-// in symbols.txt. `extern "C"` can't reproduce it (MSVC hard-errors on explicit __thiscall for a
-// free function), and any class I invent would mangle to a different name -- in-unit twin of the
-// fn_00528970/fn_00528340 blockers above; only the dispatcher can resolve it. Body (from Ghidra):
-// unlink and `delete` the list node whose key == the argument, decrementing count; used by
-// CheckSatisfyFoodDesire's desire list. Left undefined; stays "missing".

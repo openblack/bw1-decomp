@@ -314,6 +314,30 @@ public:
 		return true;
 	}
 	// BW1W120 inlined BW1M119 inlined
+	template <typename T> bool32_t WriteSafeElements(LHListHead<T>& list)
+	{
+		if (!WriteEnabled)
+		{
+			return false;
+		}
+		int      written = 0;
+		uint32_t count = list.count;
+		WriteIt(list.count);
+		for (T* element = NULL; (element = list.GetNext(element)) != NULL;)
+		{
+			if (++written > (int)count)
+			{
+				WriteEnabled = false;
+			}
+			if (!WriteEnabled)
+			{
+				break;
+			}
+			WriteIt(*element);
+		}
+		return true;
+	}
+	// BW1W120 inlined BW1M119 inlined
 	template <typename T> bool32_t WriteSafe(LHListHead<T>& list)
 	{
 		if (!WriteEnabled)
@@ -411,7 +435,8 @@ public:
 		int      written = 0;
 		long     size = stack.Size();
 		WriteIt(size);
-		for (long i = size - 1; i >= 0; i--)
+		long i = size - 1;
+		while (i >= 0)
 		{
 			if (++written > (int)count)
 			{
@@ -424,6 +449,10 @@ public:
 			}
 			T value = stack[i];
 			WriteIt(value);
+			if (--i < 0)
+			{
+				break;
+			}
 		}
 		return true;
 	}

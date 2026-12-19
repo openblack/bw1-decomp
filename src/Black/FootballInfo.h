@@ -20,8 +20,6 @@ public:
 
 	// Override methods
 
-	// BW1W120 00643620 BW1M119 0111aeb0
-	virtual ~GPFootballInfo();
 	// BW1W120 006435d0 BW1M119 0111af50
 	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
 	// BW1W120 006435c0 BW1M119 0111ab50

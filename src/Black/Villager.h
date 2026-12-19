@@ -1206,7 +1206,7 @@ public:
 	// BW1W120 00759c00 BW1M119 015804a0
 	bool32_t VillagerBecomesFarmer(Field* field);
 	// BW1W120 00759c40 BW1M119 015802c0
-	bool32_t SetFarmerGotoField(Field* param_1, int param_2);
+	bool32_t SetFarmerGotoField(Field* field, int activity);
 	// BW1W120 00759d20 BW1M119 010049e0
 	bool32_t FarmerArrivesAtFarm();
 	// BW1W120 00759e40 BW1M119 01580160
@@ -1216,9 +1216,9 @@ public:
 	// BW1W120 00759f30 BW1M119 0157f950
 	bool32_t CheckSatisfyFoodDesire();
 	// BW1W120 0075a250 BW1M119 0109f2c0
-	bool32_t EnterFarming(unsigned char param_1, unsigned char param_2);
+	bool32_t EnterFarming(unsigned char current_state, unsigned char previous_state);
 	// BW1W120 0075a2a0 BW1M119 0109d250
-	bool32_t ExitFarming(unsigned char param_1);
+	bool32_t ExitFarming(unsigned char state);
 	// BW1W120 0075a3d0 BW1M119 015822b0
 	bool32_t DecideHowToPutOutFire(FireEffect* param_1);
 	// BW1W120 0075a760

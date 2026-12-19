@@ -24,8 +24,6 @@ char* LHWCHAR2CHAR(const wchar_t* string)
 	return buffer;
 }
 
-#ifndef VERSION_BW1W100
-
 wchar_t* LHCHAR2WCHAR(char* string)
 {
 	static wchar_t wbuffer[LH_STRING_CONVERT_BUFFER_SIZE];
@@ -39,8 +37,6 @@ wchar_t* LHCHAR2WCHAR(const char* string)
 	wbuffer[MultiByteToWideChar(CP_ACP, 0, string, -1, wbuffer, ARRAY_SIZE(wbuffer) - 1)] = L'\0';
 	return wbuffer;
 }
-
-#endif // VERSION_BW1W100
 
 void LHScriptX<wchar_t>::PostFileOpenStuff(LHOSFile& file)
 {

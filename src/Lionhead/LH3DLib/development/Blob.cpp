@@ -1,9 +1,12 @@
 #include <Lionhead/LH3DLib/development/Blob.h>
 #include <stdlib.h>
 #include <Lionhead/LH3DLib/development/LH3DRender.h>
+#include <Lionhead/LH3DLib/development/LH3DSprite.h>
 #include <Lionhead/LH3DLib/development/LH3DTech.h>
 #include <Lionhead/LH3DLib/development/LH3DZSorter.h>
 #include "Black/LiquidParticle.h"
+
+LH3DSprite* LSprite;
 
 LiquidParticleGroup* LiquidParticleGroup::first;
 LiquidParticleGroup* LiquidParticleGroup::system;
@@ -49,6 +52,19 @@ void UpdateLiquidParticles(float time)
 	for (LiquidParticleGroup* group = LiquidParticleGroup::first; group != NULL; group = group->next)
 	{
 		group->UpdateLiquidParticles_(time);
+	}
+}
+
+void LiquidParticleGroup::UninitialiseLiquidParticles()
+{
+	if (LSprite != NULL)
+	{
+		LSprite->Release();
+	}
+	LSprite = NULL;
+	while (first != NULL)
+	{
+		delete first;
 	}
 }
 

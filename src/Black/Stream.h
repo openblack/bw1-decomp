@@ -8,10 +8,14 @@
 
 #include "GameThing.h" /* For struct GameThing */
 
+#define STREAM_RIVER_MESH_PATH   "data\\river.l3d"
+#define STREAM_RIVER2_MESH_PATH  "data\\river2.l3d"
+#define STREAM_RIVER_MESH_LENGTH 30.0f
+
 // Forward Declares
 
 class Base;
-class GStreamPoint;
+struct GStreamPoint;
 class GameOSFile;
 
 class GStream : public GameThing
@@ -19,13 +23,13 @@ class GStream : public GameThing
 public:
 	LHListHead<GStreamPoint> Points;
 	uint32_t                 ID;
-	uint32_t                 field_0x20;
+	int32_t                  NumSegments;
 	LHListNode<GStream>      next;
 
 	// Override methods
 
 	// BW1W120 00733b10 BW1M119 0115d090
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 0055de10 BW1M119 0115d5b0
 	virtual char* GetDebugText() { return "Stream:"; }
 	// BW1W120 007344e0 BW1M119 0115b8a0
@@ -50,11 +54,13 @@ public:
 	// BW1W120 00733b90 BW1M119 0115cf20
 	void AddPoint(LHPoint point);
 	// BW1W120 00733fb0 BW1M119 0115c9b0
-	static void SaveAll(LHOSFile& file);
+	static bool32_t SaveAll(LHOSFile& file);
 	// BW1W120 00734010 BW1M119 0115c790
 	uint32_t SaveObject(LHOSFile& file, const MapCoords& coords);
+	// BW1W120 00733c90 BW1M119 0115cc60
+	void CallVirtualFunctionsForCreation(const MapCoords& coords);
 	// BW1W120 00733d30 BW1M119 0115ca60
-	static bool32_t FindNearestPosTo(MapCoords& pos, MapCoords& nearest_pos, float max_distance);
+	static GStream* FindNearestPosTo(MapCoords& pos, MapCoords& nearest_pos, float max_distance);
 };
 
 #endif /* BW1_DECOMP_STREAM_INCLUDED_H */

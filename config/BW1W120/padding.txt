@@ -359,6 +359,7 @@
 0x004E4B5B call_rel32 0x00401879  # CreatureMentalObjectTests
 0x004E4B6B call_rel32 0x00401879  # CreatureMentalObjectTests
 0x004E4C8A call_indirect 0x008A9988  # CreatureMentalObjectTests: __imp_?Initialise@Dialup@@QAEHXZ
+0x004E98FB call_rel32 0x00401879  # CreatureMentalUsefulness
 0x004EAC5B call_rel32 0x00401879  # CreatureMorph
 0x004EED7B call_rel32 0x00401879  # CreaturePen
 0x004EEF5B call_rel32 0x00401879  # CreaturePen
@@ -627,6 +628,8 @@
 0x005C405A call_indirect 0x008A903C  # HelpDudeLipSync
 0x005C419B call_rel32 0x004017F9  # HelpDudeLipSync
 0x005C426B call_rel32 0x004017F9  # HelpDudeLipSync
+0x005C442A call_indirect 0x008A97C0  # HelpEditor: __imp__SetWindowTextA@8
+0x005C44BB call_rel32 0x004017F9  # HelpEditor
 0x005C533B call_rel32 0x004017F9  # HelpSystem
 0x005C557B call_rel32 0x004017F9  # HelpSystem
 0x005C577A call_indirect 0x008A95B0  # HelpSystem: __imp__GetNextMail_LHMail__QAEPAULHMailEmail__XZ@4
@@ -704,6 +707,7 @@
 0x005FB5CB call_rel32 0x004017F9  # MagicInfo
 0x005FB87B call_rel32 0x004017F9  # MagicInfo
 0x005FB9FB call_rel32 0x004017F9  # MagicObjectInfo
+0x005FBA3B call_rel32 0x004017F9  # MagicShieldInfo
 0x00600ECB call_rel32 0x004017F9  # MagicWood
 0x00600EDB call_rel32 0x004017F9  # MagicWood
 0x00601F3B call_rel32 0x004017F9  # MapCoords
@@ -790,6 +794,9 @@
 0x006314BB call_rel32 0x004017F9  # MPFEMapMessages
 0x0063173B call_rel32 0x004017F9  # MPFENumberCodec
 0x006317BB call_rel32 0x004017F9  # MPFEPlayerDetails
+0x00633AAB call_rel32 0x004017F9  # MusicMood
+0x00633BEB call_rel32 0x004017F9  # MusicMood
+0x00633DEB call_rel32 0x004017F9  # MusicMood
 0x0063444B call_rel32 0x004017F9  # Network
 0x006345DB call_rel32 0x004017F9  # Network
 0x006347DB call_rel32 0x004017F9  # Network

@@ -25,10 +25,16 @@
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>
 #include <Lionhead/LHLib/ver5.0/LHFastPointer.h>
 
+#include "GestureSystemPacketData.h"
 #include "GJBitmap.h"
 #include "GJPrimitive.h"
 #include "GJUtils.h"
 #include "TSphere.h"
+
+void GestureSystemPacketData::SetCastPosition(const MapCoords& coords)
+{
+	GLandscape::ConvertMapCoordToLandscapePoint(coords, Position);
+}
 
 // BW1W120 0057c9d0 BW1M119 null
 long FloorToLong(float value);

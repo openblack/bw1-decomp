@@ -3,12 +3,20 @@
 #include "Audio.h"           /* For class GAudio */
 #include "ChallengeRoom.h"   /* For class ChallengeRoom, struct SnapShotData */
 #include "ColourConstants.h" /* For White */
+#include "CreatureRoom.h"    /* For class CreatureRoom */
+#include "CreditsRoom.h"     /* For class CreditsRoom */
 #include "Game.h"            /* For class GGame */
+#include "GameOptionsRoom.h" /* For class GameOptionsRoom */
 #include "Global.h"          /* For struct GGlobal */
 #include "HelpSystem.h"      /* For class HelpSystem */
+#include "LoadingScreen.h"   /* For RenderLoadingFrame */
+#include "SaveGameRoom.h"    /* For class SaveGameRoom */
 #include "Script.h"          /* For class GScript */
+#include "UniverseRoom.h"    /* For class UniverseRoom */
+#include "WorldRoom.h"       /* For class WorldRoom */
 
 #include <Lionhead/LH3DLib/development/LH3DTech.h> /* For LH3DTech::g_camera */
+#include <Lionhead/LHLib/ver5.0/LHWin.h>           /* For NEW */
 
 float Temple::FadeLevel = 1.0f;
 float Temple::FadeTarget;
@@ -16,6 +24,16 @@ float Temple::FadeTarget;
 void Temple::UpdateChallenge(SnapShotData& data, unsigned long count, void** values, VMType* types, int take_picture)
 {
 	((ChallengeRoom*)rooms[TEMPLE_ROOM_CHALLENGE])->UpdateChallenge(data, count, values, types, take_picture);
+}
+
+unsigned long Temple::GetNumberOfChallenges()
+{
+	return ((ChallengeRoom*)rooms[TEMPLE_ROOM_CHALLENGE])->GetNumberOfChallenges();
+}
+
+unsigned long Temple::GetNumberOfCompletedChallenges()
+{
+	return ((ChallengeRoom*)rooms[TEMPLE_ROOM_CHALLENGE])->GetNumberOfCompletedChallenges();
 }
 
 void Temple::SetCameraToLookAtSubMesh(unsigned long sub_mesh, float pitch, float yaw, float roll)
@@ -48,6 +66,29 @@ void Temple::StartTempleScript(char* script_name)
 	{
 		GGame::g_game->script->StartScript(script_name);
 	}
+}
+
+Temple::Temple()
+{
+	RenderLoadingFrame(true);
+	rooms[TEMPLE_ROOM_WORLD] = NEW(52) WorldRoom;
+	RenderLoadingFrame(true);
+	rooms[TEMPLE_ROOM_CREATURE] = NEW(54) CreatureRoom;
+	RenderLoadingFrame(true);
+	rooms[TEMPLE_ROOM_CHALLENGE] = NEW(56) ChallengeRoom;
+	RenderLoadingFrame(true);
+	rooms[TEMPLE_ROOM_UNIVERSE] = NEW(58) UniverseRoom;
+	RenderLoadingFrame(true);
+	rooms[TEMPLE_ROOM_GAME_OPTIONS] = NEW(60) GameOptionsRoom;
+	RenderLoadingFrame(true);
+	rooms[TEMPLE_ROOM_SAVE_GAME] = NEW(62) SaveGameRoom;
+	RenderLoadingFrame(true);
+	rooms[TEMPLE_ROOM_CREDITS] = NEW(64) CreditsRoom;
+	RenderLoadingFrame(true);
+	ActiveRoom = rooms[TEMPLE_ROOM_WORLD];
+	NextRoom = NULL;
+	EngineInitialised = false;
+	CreatureRoomTime = 0;
 }
 
 Temple::~Temple()

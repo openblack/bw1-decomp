@@ -45,7 +45,7 @@ static inline LH_RETURN BlitToScreen(LHSurface* source, LHRegion* region, LHRegi
 	{
 		surface = LHSys::GetScreen().PBackSurface;
 	}
-	return source->CopySurface(region, &coord, surface, LH_COPY_DIRECTION_0x0, 0);
+	return source->CopySurface(region, &coord, surface, LH_COPY_DIRECTION_OUT, 0);
 }
 
 static inline LH_RETURN BlitToScreen(LHSurface* source, LHRegion* region, LHCoord* position, LH_SCREEN_BUFFER buffer)
@@ -57,7 +57,7 @@ static inline LH_RETURN BlitToScreen(LHSurface* source, LHRegion* region, LHCoor
 	}
 	IDirectDrawSurface7* surface =
 		buffer == LH_SCREEN_BUFFER_0x1 ? LHSys::GetScreen().PPrimarySurface : LHSys::GetScreen().PBackSurface;
-	return source->CopySurface(region, &coord, surface, LH_COPY_DIRECTION_0x0, 0);
+	return source->CopySurface(region, &coord, surface, LH_COPY_DIRECTION_OUT, 0);
 }
 
 inline LHCoord* LHRegion::GetStartCoord()
@@ -464,8 +464,8 @@ int LHMouse::SetCursor(void* image, LH_MOUSE_IMAGE_TYPE image_type, bool32_t rea
 	if (ImageMode == LH_MOUSE_IMAGE_TYPE_SPRITE)
 	{
 		LHSurface* surface = SingleSurface;
-		if (surface->Image != SingleSprite || surface->ImageType != LH_SURFACE_IMAGE_TYPE_0x1)
-			surface->SetImage(SingleSprite, LH_SURFACE_IMAGE_TYPE_0x1);
+		if (surface->Image != SingleSprite || surface->ImageType != LH_SURFACE_IMAGE_TYPE_SPRITE)
+			surface->SetImage(SingleSprite, LH_SURFACE_IMAGE_TYPE_SPRITE);
 	}
 	LH_MOUSE_IMAGE_TYPE currentMode = ImageMode;
 	if (currentMode != LH_MOUSE_IMAGE_TYPE_ANIMATED)
@@ -657,7 +657,7 @@ void LHMouse::Draw(LH_SCREEN_BUFFER buffer, LH_MOUSE_EVENT_TYPE event_type)
 				scratch->Lock();
 				scratch->Unlock();
 				LHSurface*    cur = ScratchSurface;
-				unsigned long pitch = cur->BitDepth;
+				unsigned long pitch = cur->PixelPitch;
 				void*         pixels = cur->LockedAddress;
 				unsigned long flags = SpriteFlags;
 				if (LHSys::GetScreen().depth == 16)
@@ -907,7 +907,7 @@ int LHMouse::GetScreenUnderCursorNoSetup(LHSurface* surface, LHSurface* prev_sur
 		if (!Locked)
 		{
 			LHSurface* saved = SaveSurface[BufferToggle];
-			result = surface->CopySurface(&overlap, &position, saved->Surface, LH_COPY_DIRECTION_0x1,
+			result = surface->CopySurface(&overlap, &position, saved->Surface, LH_COPY_DIRECTION_IN,
 			                              saved->HasTransparentColor);
 		}
 		if (result == LH_OK && prev_surface)
@@ -916,7 +916,7 @@ int LHMouse::GetScreenUnderCursorNoSetup(LHSurface* surface, LHSurface* prev_sur
 			             PrevSavedRegion.Y1() + (cursorOverlap.Y1() - PrevDrawRegion.Y1()));
 			OffsetRegion(cursorOverlap, SavedRegion.X1() - DrawRegion.X1(), SavedRegion.Y1() - DrawRegion.Y1());
 			LHSurface* saved = SaveSurface[BufferToggle];
-			result = saved->CopySurface(&cursorOverlap, &position, prev_surface->Surface, LH_COPY_DIRECTION_0x1,
+			result = saved->CopySurface(&cursorOverlap, &position, prev_surface->Surface, LH_COPY_DIRECTION_IN,
 			                            prev_surface->HasTransparentColor);
 		}
 	}

@@ -48,10 +48,10 @@ public:
 	// BW1W120 00732c30 BW1M119 0115b4d0
 	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 00732f60 BW1M119 01003d50
-	virtual uint32_t AddResource(RESOURCE_TYPE param_1, uint32_t param_2, GInterfaceStatus* param_3, bool param_4,
-	                             const MapCoords* param_5, int param_6);
+	virtual uint32_t AddResource(RESOURCE_TYPE type, uint32_t amount, GInterfaceStatus* status, bool poisoned,
+	                             const MapCoords* coords, int from_other_player);
 	// BW1W120 007332a0 BW1M119 0115a790
-	virtual uint32_t RemoveResource(RESOURCE_TYPE param_1, uint32_t param_2, GInterfaceStatus* param_3, bool* param_4);
+	virtual uint32_t RemoveResource(RESOURCE_TYPE type, uint32_t amount, GInterfaceStatus* status, bool* poisoned);
 	// BW1W120 0055cd40 BW1M119 01159850
 	virtual char* GetDebugText() { return "StoragePit:"; }
 	// BW1W120 00733920 BW1M119 01159b00
@@ -85,7 +85,7 @@ public:
 	// BW1W120 00519350 BW1M119 0101d500
 	virtual void Draw();
 	// BW1W120 00733a20 BW1M119 01159890
-	virtual uint32_t GetDiscipleStateIfInteractedWith(GInterfaceStatus* param_1, Villager* param_2);
+	virtual uint32_t GetDiscipleStateIfInteractedWith(GInterfaceStatus* status, Villager* villager);
 	// BW1W120 00732e80 BW1M119 0115b080
 	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
 	// BW1W120 0055ccd0 BW1M119 01159650
@@ -93,11 +93,11 @@ public:
 	// BW1W120 0055cd20 BW1M119 011597c0
 	virtual bool32_t IsResourceStore(RESOURCE_TYPE type) { return true; }
 	// BW1W120 00733750 BW1M119 01159ed0
-	virtual bool32_t DeleteObjectAndTakeResource(Object* param_1, GInterfaceStatus* param_2);
+	virtual bool32_t DeleteObjectAndTakeResource(Object* object, GInterfaceStatus* status);
 	// BW1W120 00733810 BW1M119 01159c40
-	virtual bool32_t DoCreatureMimicAfterAddingResource(RESOURCE_TYPE param_1, GInterfaceStatus& param_2);
+	virtual bool32_t DoCreatureMimicAfterAddingResource(RESOURCE_TYPE type, GInterfaceStatus& status);
 	// BW1W120 007335f0 BW1M119 0115a1f0
-	virtual void SetPoisonedResource(RESOURCE_TYPE param_1, int param_2);
+	virtual void SetPoisonedResource(RESOURCE_TYPE type, int poisoned);
 	// BW1W120 007335d0 BW1M119 0115a370
 	virtual void SetPoisoned(bool32_t poisoned);
 	// BW1W120 00733730 BW1M119 01159ff0
@@ -107,15 +107,15 @@ public:
 	// BW1W120 00733400 BW1M119 01002830
 	virtual MapCoords GetResourceNearestEdge(RESOURCE_TYPE type, Object* object, int index);
 	// BW1W120 00733260 BW1M119 0115a910
-	virtual int CalulateAmountOverMaximum(RESOURCE_TYPE param_1);
+	virtual int CalulateAmountOverMaximum(RESOURCE_TYPE type);
 	// BW1W120 007331d0 BW1M119 0115a9e0
-	virtual void RemovePotFromStructure(PotStructure* param_1);
+	virtual void RemovePotFromStructure(PotStructure* pot);
 	// BW1W120 00732cd0 BW1M119 0115b390
 	virtual void DeleteDependancys();
 	// BW1W120 00732f30 BW1M119 0115aeb0
 	virtual void MakeFunctional();
 	// BW1W120 00733960 BW1M119 01159a00
-	virtual void StopBeingFunctional(GPlayer* param_1);
+	virtual void StopBeingFunctional(GPlayer* player);
 	// BW1W120 007339d0 BW1M119 01159920
 	virtual void RestartBeingFunctional();
 	// BW1W120 0055cce0 BW1M119 01159690
@@ -123,6 +123,9 @@ public:
 
 	// BW1W120 inlined BW1M119 inlined
 	StoragePit() {}
+	// BW1W120 00732b90 BW1M119 inlined
+	StoragePit(const MapCoords& coords, const GAbodeInfo* info, Town* town, float y_angle, float scale, float food,
+	           int wood);
 
 	// Static methods
 
@@ -132,6 +135,10 @@ public:
 
 	// Non-virtual methods
 
+	// BW1W120 00732ea0 BW1M119 0115af50
+	void InitDesireFlags();
+	// BW1W120 00733350 BW1M119 0115a5e0
+	MapCoords GetResourcePos(RESOURCE_TYPE type, unsigned long index);
 	// BW1W120 007336e0 BW1M119 0115a060
 	MapCoords GetTownDesireFlagPos(unsigned long index);
 	// BW1W120 007337d0 BW1M119 01159e10

@@ -382,3 +382,10 @@ float UR_Tornado::GetThetaDotAtHeight(FlyingAtomData* data, float height, float 
 	                 data->ThetaDotScale;
 	return thetaDot * Data->Scale1;
 }
+
+UR_CloudMoverNew::UR_CloudMoverNew(PersistentOwner* owner) : UpdateRule(owner)
+{
+	DelayBeforeMove = 0.0f;
+	WindDamping = 0.06f;
+	WindMagnification = 60.0f;
+}

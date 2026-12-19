@@ -1452,6 +1452,10 @@
 0x004E701A call_indirect 0x008AE014  # CreatureMentalObjectTests: __imp__RegCloseKey@4
 0x004E7065 padding_bytes 5ec204005f33c05ec20400  # CreatureMentalObjectTests
 0x004E7118 padding_bytes c20400e945ffffff  # CreatureMentalObjectTests
+0x004EBC63 padding_bytes 8b4608405f8946085e59c20400  # CreatureMentalUsefulness
+0x004EBC8B padding_bytes e8b97ff1ff  # CreatureMentalUsefulness
+0x004EBDF5 padding_bytes c70538c1d200e98bfeffff  # CreatureMentalUsefulness
+0x004EBF49 padding_bytes ff5f5e5bc20800  # CreatureMentalUsefulness
 0x004ECFC3 copy_run 0x004ECF58  # CreatureMorph
 0x004ECFEB call_rel32 0x00403C49  # CreatureMorph
 0x004ED015 jmp_run 0x004ECFEB  # CreatureMorph
@@ -2091,6 +2095,12 @@
 0x00592E16 jmp_run 0x00592D9B  # GJProperty
 0x005931B6 jmp_run 0x00592E16  # GJProperty
 0x005935A1 copy_run 0x005931B6  # GJProperty
+0x005935D7 padding_bytes 230059c3e9c1ffffff  # GJSpline
+0x005936B1 padding_bytes d9f1d83d90f38a00d91de917ffffff  # GJSpline
+0x005938B6 padding_bytes ccd9c9dec3e9f1fdffff  # GJSpline
+0x005939E2 padding_bytes 06220083c4045f5e5d5b83c408c3  # GJSpline
+0x00593CAA padding_bytes e84af8e6ffc3  # GJSpline
+0x00593DA8 padding_bytes 5e81c4b0000000c3  # GJSpline
 0x00593E29 copy_run 0x00593DA8  # GJVnoise
 0x00593E66 copy_run 0x00593E29  # GJVnoise
 0x00593EA6 copy_run 0x00593E66  # GJVnoise
@@ -2275,6 +2285,10 @@
 0x005C7752 jmp_run 0x005C76C3  # HelpDudeLipSync
 0x005C777B jmp_run 0x005C7752  # HelpDudeLipSync
 0x005C784B copy_run 0x005C777B  # HelpDudeLipSync
+0x005C78F1 padding_bytes 83c7103bd87cce5f5e5de94bffffff  # HelpEditor
+0x005C79E9 padding_bytes d90011000000c3  # HelpEditor
+0x005C7A21 padding_bytes 0000ff868c0100005f5e8bc55d5bc3  # HelpEditor
+0x005C7AAF padding_bytes c3  # HelpEditor
 0x005C7B38 padding_bytes b81400e968ffffff  # HelpProfile
 0x005C7B63 padding_bytes 9200e8430000005e8bc75b5fc3  # HelpProfile
 0x005C7C37 padding_bytes 83c4088be923ffffff  # HelpProfile
@@ -2548,6 +2562,12 @@
 0x005FF4B3 padding_bytes 8bcee8e374e3ff4fe9c3ffffff  # MagicLivingInfo
 0x005FF50B padding_bytes c65ec20400  # MagicObjectInfo
 0x005FF525 padding_bytes c705b491db000000003ec3  # MagicObjectInfo
+0x005FF54B padding_bytes f7d8c20800  # MagicShieldInfo
+0x005FF575 padding_bytes c705c091db00e9cbffffff  # MagicShieldInfo
+0x005FF5B5 padding_bytes b4f38a00d91de9b3ffffff  # MagicShieldInfo
+0x005FF604 padding_bytes 13005ec2040033c05ec20400  # MagicShieldInfo
+0x005FF82C padding_bytes d94158c3  # MagicShieldInfo
+0x005FF892 padding_bytes c085db5e0f95c05b8be986ffffff  # MagicShieldInfo
 0x006048F6 padding_bytes c204005f33e918ffffff  # MagicWood
 0x0060492A padding_bytes b8684bc700c3  # MagicWood
 0x006049B6 padding_bytes ff83c4088be963ffffff  # MagicWood
@@ -3079,6 +3099,7 @@
 0x0064B2F4 jmp_run 0x0064B279  # PhysicsObject
 0x0064B657 jmp_run 0x0064B2F4  # PhysicsObject
 0x0064B6D9 jmp_run 0x0064B657  # PhysicsObject
+0x00668E26 padding_bytes c35b5f5ec35f32c05ec3  # PlayerComputerInterface
 0x0066FE7B padding_bytes e9a2ffffff  # PlayerMessage
 0x0066FED8 padding_bytes cedc00e99bffffff  # PlayerMessage
 0x0066FF02 padding_bytes 0000e87f761d0083c4188bc65ec3  # PlayerMessage
@@ -3236,6 +3257,11 @@
 0x0069EA79 jmp_run 0x0069E947  # PSysLoad
 0x0069EB41 copy_run 0x00686D59  # PSysLoad
 0x0069EBC8 copy_run 0x0069675B  # PSysLoad
+0x0069EF97 padding_bytes 77088bc7e928fcffff  # PSysLocal
+0x0069F063 padding_bytes d83d90f38a00d91d60fedc00c3  # PSysLocal
+0x0069F086 padding_bytes 00d84910d9590cc20400  # PSysLocal
+0x0069F25A padding_bytes d9e926feffff  # PSysLocal
+0x0069F448 padding_bytes 5d5b83c424c20400  # PSysLocal
 0x006AF833 jmp_run 0x006AF72B  # PSysProperties
 0x006AF867 copy_run 0x006AF833  # PSysProperties
 0x006AFA8B copy_run 0x006AF867  # PSysProperties
@@ -3809,6 +3835,16 @@
 0x006D5508 copy_run 0x006D54C3  # PSysShield
 0x006D5528 copy_run 0x006D5508  # PSysShield
 0x006E2EDA padding_bytes b8e9e6feffff  # Rand
+0x006E4993 jmp_run 0x006E4744  # RandomBuildingPlacementDefence
+0x006E49BB jmp_run 0x006E4993  # RandomBuildingPlacementDefence
+0x006E4A05 copy_run 0x006E49BB  # RandomBuildingPlacementDefence
+0x006E4A4B copy_run 0x006E4A05  # RandomBuildingPlacementDefence
+0x006E4D74 jmp_run 0x006E4A4B  # RandomBuildingPlacementDefence
+0x006E4F83 copy_run 0x006E4D74  # RandomBuildingPlacementDefence
+0x006E4FA9 copy_run 0x006E4F83  # RandomBuildingPlacementDefence
+0x006E4FC2 copy_run 0x006E4FA9  # RandomBuildingPlacementDefence
+0x006EACA7 padding_bytes 04005f33c05ec20400  # Reward
+0x006EB088 padding_bytes 0000005e83c418c3  # Reward
 0x006EB853 jmp_run 0x006EB7E4  # Rock
 0x006EB8E6 copy_run 0x006EB853  # Rock
 0x006EB915 jmp_run 0x006EB8E6  # Rock
@@ -4257,6 +4293,7 @@
 0x007122B7 jmp_run 0x00712256  # ScriptMarker
 0x007122D3 jmp_run 0x007122B7  # ScriptMarker
 0x007122F3 jmp_run 0x007122D3  # ScriptMarker
+0x0071234B call_rel32 0x004034F9  # ScriptMisc
 0x0071239B call_rel32 0x004034F9  # ScriptProperty
 0x007123C5 copy_run 0x0071239B  # ScriptProperty
 0x00713C63 copy_run 0x007123C3  # ScriptProperty
@@ -4602,6 +4639,10 @@
 0x0072F726 copy_run 0x0072F6E2  # SpellSeed
 0x0072F748 copy_run 0x0072F726  # SpellSeed
 0x0072F768 copy_run 0x0072F748  # SpellSeed
+0x00732EEB padding_bytes e80906cdff  # SpookyVoices
+0x007330C7 padding_bytes 041ae200ffffffffc3  # SpookyVoices
+0x007334F9 padding_bytes e200e9c7fbffff  # SpookyVoices
+0x00733597 padding_bytes 005f5eb0e959ffffff  # SpookyVoices
 0x00739598 padding_bytes b80100e9a8feffff  # StreetLantern
 0x007395E9 padding_bytes 00005f8bc65ec3  # StreetLantern
 0x00739757 padding_bytes 33c08941e989feffff  # StreetLantern
@@ -4626,10 +4667,41 @@
 0x0073A378 padding_bytes 9f3ca0e997ffffff  # TerrainMapInfo
 0x0073A4BB padding_bytes e83990ccff  # TerrainMapInfo
 0x0073A637 padding_bytes 00def983e97bfeffff  # TerrainMapInfo
+0x0073C143 padding_bytes 4c240c894e085e83c40cc20800  # Totem
+0x0073C16B call_rel32 0x004034F9  # Totem
+0x0073C204 copy_run 0x0073C16B  # Totem
+0x0073C22B call_rel32 0x004034F9  # Totem
+0x0073C264 copy_run 0x0073C22B  # Totem
+0x0073C293 jmp_run 0x0073C264  # Totem
+0x0073C347 copy_run 0x0073C293  # Totem
+0x0073C392 jmp_run 0x0073C347  # Totem
+0x0073C3E8 copy_run 0x0073C392  # Totem
+0x0073C477 jmp_run 0x0073C3E8  # Totem
+0x0073C532 jmp_run 0x0073C477  # Totem
+0x0073C5A3 copy_run 0x0073C532  # Totem
+0x0073C5D4 jmp_run 0x0073C5A3  # Totem
+0x0073C687 copy_run 0x0073C5D4  # Totem
+0x0073C737 jmp_run 0x0073C687  # Totem
 0x007484A3 padding_bytes 00005ec204005f33c05ec20400  # TownAttitudeToCreature
 0x007484CB padding_bytes e829b0cbff  # TownAttitudeToCreature
 0x007484FA padding_bytes 00e9cbffffff  # TownAttitudeToCreature
 0x007487D8 padding_bytes 40048be91afdffff  # TownAttitudeToCreature
+0x0074D843 padding_bytes 6e22ddff8b762085f675f25ec3  # TownSpellIcon
+0x0074D8A7 padding_bytes a100d91d784be200c3  # TownSpellIcon
+0x0074D8F5 padding_bytes e8ff46ffff8be9a7ffffff  # TownSpellIcon
+0x0074D964 padding_bytes 508bcee84fd2fdff5ec20400  # TownSpellIcon
+0x0074D9C8 padding_bytes c65ec35f33c05ec3  # TownSpellIcon
+0x0074DA28 padding_bytes b801000000c20800  # TownSpellIcon
+0x0074DA51 padding_bytes 7cbe8e00e8220000008be9c4ffffff  # TownSpellIcon
+0x0074DAF7 padding_bytes 89088948e951ffffff  # TownSpellIcon
+0x0074DC62 padding_bytes 580600005f8bc65ec35f33c05ec3  # TownSpellIcon
+0x0074DC86 padding_bytes 005f5e5b83c418c20400  # TownSpellIcon
+0x0074DCDB padding_bytes e81958cbff  # TownSpellIcon
+0x0074DD03 padding_bytes 7c85c9740656e827defdff5ec3  # TownSpellIcon
+0x0074DD81 padding_bytes 108bc8ff920c0300005ec333c05ec3  # TownSpellIcon
+0x0074DDC1 padding_bytes 010000005ec204005f33c05ec20400  # TownSpellIcon
+0x0074DEB2 padding_bytes 0000005ec204005f33e901ffffff  # TownSpellIcon
+0x0074DF92 padding_bytes 0000005ec204005f33e912ffffff  # TownSpellIcon
 0x007517D3 jmp_run 0x00751774  # Utils
 0x007518C3 copy_run 0x007517D3  # Utils
 0x00751A71 jmp_run 0x007518C3  # Utils
@@ -4767,6 +4839,15 @@
 0x0077198A copy_run 0x00771952  # VillagerWorshipper
 0x007719BA jmp_run 0x0077198A  # VillagerWorshipper
 0x007719DB call_rel32 0x004034F9  # VillagerWorshipper
+0x00774646 padding_bytes 0400e8de73ecffc20400  # VortexSave
+0x00774792 padding_bytes c390909090909090b8e9a6feffff  # VortexSave
+0x007747D7 padding_bytes 81c40002e9b2ffffff  # VortexSave
+0x00774821 padding_bytes f6030083c4048bcee87be8dfff5ec3  # VortexSave
+0x007748E4 padding_bytes d81ac0fec05e83c40cc20800  # VortexSave
+0x00774913 padding_bytes 000032c081c4e803e9c4ffffff  # VortexSave
+0x00774B99 padding_bytes d81ae973fdffff  # VortexSave
+0x00774DB9 padding_bytes 1001e9d9fdffff  # VortexSave
+0x00774E55 padding_bytes c05b81c40c01e959ffffff  # VortexSave
 0x00778A33 padding_bytes 5003c8898e140200e994ffffff  # WeatherRain
 0x00778AE3 padding_bytes d80d30b4a100d91d2ccbe400c3  # WeatherRain
 0x00778B02 padding_bytes e896decbff83c4088bc65ec20400  # WeatherRain
@@ -5078,6 +5159,16 @@
 0x007EA92B padding_bytes e8c98bc1ff  # LHMouse: UpdateDrawRegions
 0x007EAC9A padding_bytes 5fe98bfcffff  # LHMouse: SetCurrentCursorAnimFrame
 0x007EB006 padding_bytes 8b442404894160c20400  # LHMouse: SetAnimateImages
+0x007EB431 padding_bytes 5d64890d000000005b83e9c2fbffff  # LHSurface: LHSurface
+0x007EB492 padding_bytes 33c989502489480889e991ffffff  # LHSurface: LHSurface
+0x007EB4BB padding_bytes e83980c1ff  # LHSurface: Initialise
+0x007EB5B1 padding_bytes f675078bcfe89a050000e9fbfeffff  # LHSurface: Reset
+0x007EB694 padding_bytes 0100005f8bc35ee911ffffff  # LHSurface: SetTransparentColor
+0x007EB886 padding_bytes 02e8100000005ec20400  # LHSurface: SetImage
+0x007EB926 padding_bytes 411ce87dfeffffc20800  # LHSurface: GetScreenSurface
+0x007EB942 padding_bytes 145250e83000000083c418c20c00  # LHSurface: ~LHSurface
+0x007EBAC8 padding_bytes 568b06ff50085ec3  # LHSurface: Remove
+0x007EBB1A padding_bytes 0de9a8ffffff  # LHSurface: RestoreAll
 0x007EBB97 jmp_run 0x007EBB1A  # LHMem
 0x007EBBB2 jmp_run 0x007EBB97  # LHMem
 0x007EBBEA copy_run 0x007EBBB2  # LHMem
@@ -5541,6 +5632,7 @@
 0x0087502A copy_run 0x00874FF2  # LHPoint
 0x00875057 jmp_run 0x0087502A  # LH3DFade
 0x00875366 copy_run 0x00875057  # LH3DFade
+0x00879753 padding_bytes fdffff5f5e5d5b83e958feffff  # LH3DDynamicShadow
 0x00884AC3 copy_run 0x00884842  # LH3DCT
 0x00884AF5 jmp_run 0x00884AC3  # LH3DCT
 0x00884B76 jmp_run 0x00884AF5  # LH3DCT

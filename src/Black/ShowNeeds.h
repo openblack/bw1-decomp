@@ -26,13 +26,13 @@ public:
 	// Override methods
 
 	// BW1W120 00719b20 BW1M119 0114dfc0
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 00719c30 BW1M119 0114dc40
 	virtual GPlayer* GetPlayer();
 	// BW1W120 0055dd30 BW1M119 0114e570
 	virtual char* GetDebugText() { return "ShowNeeds:"; }
 	// BW1W120 00719d30 BW1M119 0114da80
-	virtual uint32_t GetShowNeedsPos(uint32_t param_1, MapCoords* param_2);
+	virtual uint32_t GetShowNeedsPos(uint32_t need, MapCoords* pos);
 	// BW1W120 00719cf0 BW1M119 0114db00
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 00719cb0 BW1M119 0114dba0

@@ -1,16 +1,32 @@
 #ifndef BW1_DECOMP_GLOW_INCLUDED_H
 #define BW1_DECOMP_GLOW_INCLUDED_H
 
+#include <stdint.h> /* For uint32_t, uint8_t */
+
 #include "LHPoint.h" /* For struct LHPoint */
 
 // Forward Declares
 
 struct LH3DColor;
 struct LH3DMaterial;
+struct LH3DOrientSprite;
+
+#define GLOW_CORE_SIZE_FACTOR 2.0f
 
 class GlowManager
 {
 public:
+	LH3DColor*        Colours; /* 0x0 */
+	LHPoint*          Points;
+	long*             Indices;
+	float*            UVs;
+	long              NumVertices; /* 0x10 */
+	long              NumIndices;
+	LH3DOrientSprite* Sprite; /* 0x18 */
+	uint32_t          NumGlows;
+	uint8_t*          Data;
+	float             Time;
+
 	// Non-virtual methods
 
 	// BW1W120 0083d860 BW1M119 010cec40 (LHCombined Release)

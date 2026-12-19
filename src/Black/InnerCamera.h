@@ -15,6 +15,8 @@ struct InnerRoom;
 struct LH3DCamera;
 struct LH3DMesh;
 
+#define INNER_CAMERA_NEAR_CLIP 0.2f
+
 enum INNER_CAMERA_STATE
 {
 	INNER_CAMERA_STATE_INTRO = 0,
@@ -85,7 +87,7 @@ struct InnerCamera
 	// Override methods
 
 	// BW1W120 00797420 BW1M119 015421d0
-	virtual void ReloadCamera(char* param_1);
+	virtual void ReloadCamera(char* file_name);
 	// BW1W120 00796920 BW1M119 01542ac0
 	virtual void PreDraw();
 	// BW1W120 00797140 BW1M119 015422d0

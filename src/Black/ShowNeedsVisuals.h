@@ -8,6 +8,10 @@
 #include <Lionhead/LHLib/ver5.0/LHFastPointer.h> /* For LHFastPointer */
 #include <Lionhead/LH3DLib/development/Zoomer.h> /* For struct Zoomer */
 
+#define SHOW_NEEDS_VISUALS_MAX_SNOW_LEVEL       45
+#define SHOW_NEEDS_VISUALS_SNOW_LEVEL_SCALE     45
+#define SHOW_NEEDS_VISUALS_SHRINK_RANGE_DIVISOR 5.0f
+
 // Forward Declares
 
 class Base;
@@ -24,14 +28,14 @@ class ShowNeedsVisuals : public Object
 public:
 	int                      field_0x54;
 	float                    Scale;
-	uint32_t                 field_0x5c;
+	float                    Need;
 	LHFastPointer<GameThing> game_thing;
 	Zoomer                   ScaleZoomer;
 
 	// Override methods
 
 	// BW1W120 00719dd0 BW1M119 0114d8d0
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 0071a1b0 BW1M119 0114d1e0
 	virtual GPlayer* GetPlayer();
 	// BW1W120 0055ddc0 BW1M119 0114cd60
@@ -67,9 +71,11 @@ public:
 	// Non-virtual methods
 
 	// BW1W120 00719e90 BW1M119 0114d250
-	void Draw(unsigned long param_1);
+	void Draw(unsigned long index);
 	// BW1W120 0071a200 BW1M119 0114d130
 	float GetNeedPercentage();
+	// BW1W120 00719e80 BW1M119 0114d740
+	uint32_t Process(float need);
 };
 
 #endif /* BW1_DECOMP_SHOW_NEEDS_VISUALS_INCLUDED_H */

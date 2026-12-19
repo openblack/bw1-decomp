@@ -394,6 +394,17 @@ if config.version == "BW1W100":
         "?Draw@CameraHelpAccumulator@@QAEXPADHH@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    # HelpEditor's constructor, Process and GetPDM have no callers in 1.00; /OPT:REF
+    # dropped them with the PDMStrip members and LHEditBox overload only they call.
+    for _dead_function in [
+        "??0PDMStrip@@QAE@E@Z",
+        "?AddPDM@PDMStrip@@QAEPAVEditorIconPDM@@PADHK@Z",
+        "?FindPDM@PDMStrip@@QAEPAVEditorIconPDM@@PAD@Z",
+    ]:
+        config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    config.base_ldflags.append(
+        "/alternatename:__imp_?LHEditBox@@YAHPBD00HPAD@Z=__imp__ExitProcess@4"
+    )
     # Network's UpdateLANPlayerList has no callers in any version; /OPT:REF dropped
     # it and its LHLobby::GetLANPlayers import.
     config.base_ldflags.append(
@@ -1169,7 +1180,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/CreatureMentalObjectMultipliers.cpp"),
             GameCodeObject(Matching, "Black/CreatureMentalObjectTests.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureMentalSaveAndLoad.cpp"),
-            GameCodeObject(NonMatching, "Black/CreatureMentalUsefulness.cpp"),
+            GameCodeObject(Matching, "Black/CreatureMentalUsefulness.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureMimic.cpp"),
             GameCodeObject(Matching, "Black/CreatureMorph.cpp"),
             GameCodeObject(Matching, "Black/CreaturePen.cpp"),
@@ -1262,7 +1273,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/GJBaseUtils.cpp"),
             GameCodeObject(Matching, "Black/GJPersistent.cpp", pch=False),
             GameCodeObject(Matching, "Black/GJProperty.cpp", pch=PCH_PENDING),
-            GameCodeObject(NonMatching, "Black/GJSpline.cpp"),
+            GameCodeObject(Matching, "Black/GJSpline.cpp"),
             GameCodeObject(Matching, "Black/GJVnoise.cpp"),
             GameCodeObject(Matching, "Black/Global.cpp"),
             GameCodeObject(NonMatching, "Black/GlobalGameList.cpp", pch=PCH_PENDING),
@@ -1285,7 +1296,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/helpdude.cpp", objdiff_options=slow_report_options),
             GameCodeObject(NonMatching, "Black/HelpDudeControl.cpp", pch=PCH_EXCEPT_NO_STRING),
             GameCodeObject(Matching, "Black/HelpDudeLipSync.cpp", pch=PCH_EXCEPT_NO_STRING),
-            GameCodeObject(NonMatching, "Black/HelpEditor.cpp", pch=PCH_EXCEPT_NO_STRING),
+            GameCodeObject(Matching, "Black/HelpEditor.cpp", pch=PCH_EXCEPT_NO_STRING),
             GameCodeObject(Matching, "Black/HelpProfile.cpp"),
             GameCodeObject(NonMatching, "Black/HelpSpirit.cpp"),
             GameCodeObject(Matching, "Black/HelpSystem.cpp"),
@@ -1346,7 +1357,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/MagicInfo.cpp"),
             GameCodeObject(Matching, "Black/MagicLivingInfo.cpp"),
             GameCodeObject(Matching, "Black/MagicObjectInfo.cpp", pch=PCH_EXCEPT_NO_STRING),
-            GameCodeObject(NonMatching, "Black/MagicShieldInfo.cpp"),
+            GameCodeObject(Matching, "Black/MagicShieldInfo.cpp", pch=PCH_PENDING),
             GameCodeObject(NonMatching, "Black/MagicTeleport.cpp"),
             GameCodeObject(NonMatching, "Black/MagicTree.cpp"),
             GameCodeObject(NonMatching, "Black/MagicVortex.cpp"),
@@ -1478,7 +1489,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/ScriptMagic.cpp"),
             GameCodeObject(Matching, "Black/ScriptManage.cpp"),
             GameCodeObject(Matching, "Black/ScriptMarker.cpp"),
-            GameCodeObject(NonMatching, "Black/ScriptMisc.cpp"),
+            GameCodeObject(Matching, "Black/ScriptMisc.cpp"),
             GameCodeObject(Matching, "Black/ScriptProperty.cpp"),
             GameCodeObject(Matching, "Black/ScriptRelease.cpp"),
             GameCodeObject(Matching, "Black/ScriptSound.cpp"),
@@ -1509,7 +1520,8 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/SpellSeedInfo.cpp"),
             GameCodeObject(NonMatching, "Black/SpellShield.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/SpellWater.cpp"),
-            GameCodeObject(NonMatching, "Black/SpookyVoices.cpp"),
+            GameCodeObject(Matching, "Black/SpookyVoices.cpp"),
+            GameCodeObject(NonMatching, "Black/SpotVisualAlex.cpp"),
             GameCodeObject(NonMatching, "Black/SpreadEffect.cpp"),
             GameCodeObject(NonMatching, "Black/StoragePit.cpp"),
             GameCodeObject(NonMatching, "Black/Stream.cpp"),
@@ -1524,13 +1536,13 @@ config.libs = [
             GameCodeObject(Matching, "Black/TerrainMapInfo.cpp"),
             GameCodeObject(NonMatching, "Black/TerrainMaterialInfo.cpp"),
             GameCodeObject(NonMatching, "Black/TOMnavigator.cpp"),
-            GameCodeObject(NonMatching, "Black/Totem.cpp"),
+            GameCodeObject(Matching, "Black/Totem.cpp"),
             GameCodeObject(NonMatching, "Black/TotemStatue.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/Town.cpp", extra_cflags=["/vmg"], pch=False),
             GameCodeObject(Matching, "Black/TownAttitudeToCreature.cpp"),
             GameCodeObject(NonMatching, "Black/TownCentre.cpp"),
             GameCodeObject(NonMatching, "Black/TownDesire.cpp"),
-            GameCodeObject(NonMatching, "Black/TownSpellIcon.cpp"),
+            GameCodeObject(Matching, "Black/TownSpellIcon.cpp"),
             GameCodeObject(NonMatching, "Black/TownStats.cpp"),
             GameCodeObject(NonMatching, "Black/Tree.cpp"),
             GameCodeObject(NonMatching, "Black/TribeInfo.cpp"),
@@ -1565,7 +1577,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/VillagerWorshipper.cpp"),
             GameCodeObject(NonMatching, "Black/VirtualInfluence.cpp"),
             GameCodeObject(NonMatching, "Black/ViscousLiquid.cpp"),
-            GameCodeObject(NonMatching, "Black/VortexSave.cpp"),
+            GameCodeObject(Matching, "Black/VortexSave.cpp"),
             GameCodeObject(NonMatching, "Black/Wallhug.cpp"),
             GameCodeObject(NonMatching, "Black/WayPoint.cpp"),
             GameCodeObject(NonMatching, "Black/Weather.cpp"),
@@ -1980,7 +1992,7 @@ config.libs = [
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHDraw.cpp", progress_category="sdk"),
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHDrawSprite.cpp", progress_category="sdk"),
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHDrawScaledSprite.cpp", progress_category="sdk"),
-            Object(NonMatching, "Lionhead/LHLib/ver5.0/LHSurface.cpp", progress_category="sdk"),
+            Object(Matching, "Lionhead/LHLib/ver5.0/LHSurface.cpp", progress_category="sdk"),
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHText.cpp", progress_category="sdk"),
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHHeap2.cpp", progress_category="sdk", extra_cflags=["/GX"]),
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHMouse.cpp", progress_category="sdk", extra_cflags=["/GX"]),
@@ -2064,7 +2076,7 @@ config.libs = [
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DFade.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DSRAMTex.cpp", extra_cflags=["/GX"]),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DLandscape.cpp", extra_cflags=["/GX"], pch=True),
-            LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DDynamicShadow.cpp", extra_cflags=["/GX"], pch=True),
+            LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DDynamicShadow.cpp", extra_cflags=["/GX"], pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LandBlock.cpp", extra_cflags=["/GX"], pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DWater.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DPolygonIsland.cpp", extra_cflags=["/GX", "/GR-"], pch=True),
