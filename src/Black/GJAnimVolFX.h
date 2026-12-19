@@ -4,8 +4,9 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t */
 
-#include "GJBaseUtils.h" /* For GJDoubleLinkList */
-#include "PSysBase.h"    /* For struct PSysBase */
+#include <Lionhead/LHLib/ver5.0/LHListHead.h> /* For struct LHListHead */
+
+#include "PSysBase.h" /* For struct PSysBase */
 
 // Forward Declares
 
@@ -15,13 +16,13 @@ class LH3DGJAnimVolFX;
 class GJAnimVolFX : public PSysBase
 {
 public:
-	GJAnimVolFX*     Next;
-	LH3DGJAnimVolFX* VolFX;
-	GameThing*       Owner;
-	uint32_t         field_0x20;
+	LHListNode<GJAnimVolFX> next;
+	LH3DGJAnimVolFX*        VolFX;
+	GameThing*              Owner;
+	uint32_t                field_0x20;
 
-	// BW1W120 00d4ecd0
-	static GJDoubleLinkList<GJAnimVolFX> List;
+	// BW1W120 00d4ecd0 BW1M119 01b429e0
+	static LHListHead<GJAnimVolFX> List;
 
 	// Override methods
 

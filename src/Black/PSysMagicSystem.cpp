@@ -87,34 +87,35 @@ UR_VolFXOnObject::AtomData::~AtomData()
 	}
 }
 
-GJDoubleLinkList<GJAnimVolFX> GJAnimVolFX::List;
+LHListHead<GJAnimVolFX> GJAnimVolFX::List;
+
+#if !defined(VERSION_BW1W100)
+GJAnimVolFX::~GJAnimVolFX()
+{
+	List.Remove(this);
+}
+#endif
 
 void GJAnimVolFX::ProcessAll()
 {
-	GJAnimVolFX* next;
-	for (GJAnimVolFX* node = List.First; node != NULL; node = next)
+	FOREACH_LH_LIST_HEAD_SAFE(GJAnimVolFX, node, List)
 	{
-		next = node->Next;
 		node->Process();
 	}
 }
 
 void GJAnimVolFX::DrawAll()
 {
-	GJAnimVolFX* next;
-	for (GJAnimVolFX* node = List.First; node != NULL; node = next)
+	FOREACH_LH_LIST_HEAD_SAFE(GJAnimVolFX, node, List)
 	{
-		next = node->Next;
 		node->Draw();
 	}
 }
 
 void GJAnimVolFX::Reset()
 {
-	GJAnimVolFX* next;
-	for (GJAnimVolFX* node = List.First; node != NULL; node = next)
+	FOREACH_LH_LIST_HEAD_SAFE(GJAnimVolFX, node, List)
 	{
-		next = node->Next;
 #ifdef VERSION_BW1W120
 		delete node;
 #else
