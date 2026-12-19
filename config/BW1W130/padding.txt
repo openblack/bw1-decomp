@@ -5574,6 +5574,7 @@
 0x0087502A copy_run 0x00874FF2  # LHPoint
 0x00875057 jmp_run 0x0087502A  # LH3DFade
 0x00875366 copy_run 0x00875057  # LH3DFade
+0x00879753 padding_bytes fdffff5f5e5d5b83e958feffff  # LH3DDynamicShadow
 0x00884AC3 copy_run 0x00884842  # LH3DCT
 0x00884AF5 jmp_run 0x00884AC3  # LH3DCT
 0x00884B76 jmp_run 0x00884AF5  # LH3DCT

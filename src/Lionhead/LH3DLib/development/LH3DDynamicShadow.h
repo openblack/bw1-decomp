@@ -24,6 +24,8 @@ struct LH3DDynamicShadow
 	void Release();
 	// BW1W120 00874850 BW1M119 01010930 (LHCombined Release)
 	void Prepare(LH3DObject* object);
+	// BW1W120 00874a90 BW1M119 010ca250 (LHCombined Release)
+	void SetVisible(bool32_t visible);
 };
 
 #endif /* BW1_DECOMP_LH3D_DYNAMIC_SHADOW_INCLUDED_H */
