@@ -1452,6 +1452,10 @@
 0x004E701A call_indirect 0x008AE014  # CreatureMentalObjectTests: __imp__RegCloseKey@4
 0x004E7065 padding_bytes 5ec204005f33c05ec20400  # CreatureMentalObjectTests
 0x004E7118 padding_bytes c20400e945ffffff  # CreatureMentalObjectTests
+0x004EBC63 padding_bytes 8b4608405f8946085e59c20400  # CreatureMentalUsefulness
+0x004EBC8B padding_bytes e8b97ff1ff  # CreatureMentalUsefulness
+0x004EBDF5 padding_bytes c70538c1d200e98bfeffff  # CreatureMentalUsefulness
+0x004EBF49 padding_bytes ff5f5e5bc20800  # CreatureMentalUsefulness
 0x004ECFC3 copy_run 0x004ECF58  # CreatureMorph
 0x004ECFEB call_rel32 0x00403C49  # CreatureMorph
 0x004ED015 jmp_run 0x004ECFEB  # CreatureMorph
