@@ -31970,6 +31970,7 @@ _SpookyNames = .rdata:0x009893AC; // type:object size:0x190 scope:local
 lbl_0098953C = .rdata:0x0098953C; // type:object size:0x4
 ??_7GSpookyVoiceInfo@@6B@ = .rdata:0x00989540; // type:object size:0x30 comdat
 ??_7GSpookyVoices@@6B@ = .rdata:0x00989570; // type:object size:0x1C comdat
+_MaxReactionTemperature = .rdata:0x009895B4; // type:object size:0x4 scope:local
 ??_7FireEffect@@6B@ = .rdata:0x0098964C; // type:object size:0x100
 ??_7FireGraphic@@6B@ = .rdata:0x0098974C; // type:object size:0x100
 ??_7SpritePos@FireGraphic@@6B@ = .rdata:0x0098984C; // type:object size:0xFC
