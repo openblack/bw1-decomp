@@ -21,9 +21,9 @@ struct DBInfo;
 class MultiplayerDatabase
 {
 public:
-	int     Status; /* 0x4 */
-	DBInfo* info;
-	char*   field_0xc;
+	MULTIPLAYER_DATABASE_RESULT Status;      /* 0x4 */
+	DBInfo*                     Info;        /* 0x8 */
+	char*                       Transaction; /* 0xc */
 
 	// Override methods
 
@@ -41,6 +41,10 @@ public:
 
 	// BW1W120 006334c0 BW1M119 011138c0
 	void Stop();
+	// BW1W120 006334f0 BW1M119 inlined
+	void DeleteTransaction();
+	// BW1W120 00633510 BW1M119 inlined
+	void FreeResult(int status);
 	// BW1W120 00633620 BW1M119 011135b0
 	uint32_t Refresh();
 };
