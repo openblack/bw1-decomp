@@ -4284,6 +4284,7 @@
 0x007122B7 jmp_run 0x00712256  # ScriptMarker
 0x007122D3 jmp_run 0x007122B7  # ScriptMarker
 0x007122F3 jmp_run 0x007122D3  # ScriptMarker
+0x0071234B call_rel32 0x004034F9  # ScriptMisc
 0x0071239B call_rel32 0x004034F9  # ScriptProperty
 0x007123C5 copy_run 0x0071239B  # ScriptProperty
 0x00713C63 copy_run 0x007123C3  # ScriptProperty
