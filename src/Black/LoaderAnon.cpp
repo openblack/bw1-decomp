@@ -465,14 +465,15 @@ char* LoaderAnon::ReadLineFromBuffer(char* line, long max_length, char* source)
 void LoaderAnon::StoreFieldNames(char* line)
 {
 	unsigned long index = 0;
+	unsigned long size;
 	CurrentGroup = AddGroup(strtok(line, "\t"));
 	for (char* token = strtok(NULL, "\t"); token != NULL; token = strtok(NULL, "\t"))
 	{
-		unsigned long size = sizeof(unsigned long);
-		int           mode = 0;
-		char          name[100];
-		char          typeName[100];
-		char          detail[100];
+		size = sizeof(unsigned long);
+		int  mode = 0;
+		char name[100];
+		char typeName[100];
+		char detail[100];
 		memset(name, 0, sizeof(name));
 		memset(typeName, 0, sizeof(typeName));
 		memset(detail, 0, sizeof(detail));
