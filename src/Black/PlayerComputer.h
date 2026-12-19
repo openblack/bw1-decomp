@@ -128,14 +128,14 @@ public:
 	uint32_t                          CompassionateMagicNeed; /* 0x118 */
 	uint32_t                          AggressiveMagicNeed;    /* 0x11c */
 	uint8_t                           field_0x120[0x98];
-	bool32_t                          Active;
 #ifdef VERSION_BW1WCI
-	uint8_t field_0x1bc[0x1c];
-#else
-	uint8_t field_0x1bc[0x14];
+	uint8_t field_0x1b8[0x8];
 #endif
-	int8_t  CreatureSizeMode;
-	uint8_t field_0x1d1[0x2b];
+	bool32_t Active;
+	bool32_t Paused;
+	uint8_t  field_0x1c0[0x10];
+	int8_t   CreatureSizeMode;
+	uint8_t  field_0x1d1[0x2b];
 
 	// BW1W120 00656d40 BW1M119 014b0ad0
 	GComputerPlayer(GPlayer* player, float param_2, float param_3, unsigned long param_4);
@@ -198,6 +198,16 @@ public:
 	void ForceComputerPlayerToMoveToPointAndPause(LHPoint& point, float pause_time);
 	// BW1W120 006583f0 BW1M119 inlined
 	void SetSpeed(float speed);
+	// BW1W120 00658410 BW1M119 014ad840
+	void ForceComputerPlayerToPointAndPause(LHPoint& point);
+	// BW1W120 00658490 BW1M119 014ad6f0
+	void ForceComputerPlayerToPointAndPauseDirectY(LHPoint& point);
+	// BW1W120 00658590 BW1M119 014ad420
+	void ForceComputerPlayerToMoveToPointAndPauseDirectYInterpolation(LHPoint& point, float pause_time);
+	// BW1W120 00658610 BW1M119 014ad3d0
+	void Pause(bool32_t paused);
+	// BW1W120 00658b30 BW1M119 014ac700
+	void ClearActionAndQueue();
 
 	// BW1W120 0065ba40 BW1M119 014b5d40
 	void CreateCreatureFromFile(CREATURE_TYPE type, const MapCoords& coords, char* file_name);
@@ -467,6 +477,18 @@ public:
 	void LoadPersonalltyTree(char* file_name);
 	// BW1W120 00664000 BW1M119 014c6210
 	void SetPersonality(char* name, float value);
+	// BW1W120 00664040 BW1M119 014c6140
+	void SetSuppression(char* name, float value);
+	// BW1W120 00664240 BW1M119 014c5c70
+	void SavePersonalltyTree(char* file_name);
+	// BW1W120 00663bb0 BW1M119 014c6820
+	void QueueAction(char* action, GameThing* object, GameThing* target);
+	// BW1W120 00663be0 BW1M119 014c66a0
+	void ForceAction(char* action, GameThing* object, GameThing* target, float value);
+	// BW1W120 00664b00 BW1M119 014c70e0
+	float GetAttitudeToPlayer(GPlayer* player);
+	// BW1W120 00664b20 BW1M119 014c7050
+	void SetAttitudeToPlayer(GPlayer* player, float attitude);
 	// BW1W120 00666c50 BW1M119 014d11f0
 	float FindTownToLookAfterAndReturnHowMuchTownNeedsFood(CPDesireNode& node);
 	// BW1W120 00666cf0 BW1M119 014d0f00
