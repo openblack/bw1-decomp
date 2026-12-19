@@ -2525,6 +2525,14 @@ add_relocations:
   - source: 0x006E86CC
     type: x86_rel32
     target: '?GetDistanceInMetres@GUtils@@SAMABUMapCoords@@0@Z'
+# WeatherThing::Process scales the storm's position into map units by one folded float constant
+# (65536 / 10), which the analysis leaves unrelocated.
+  - source: 0x00701228
+    type: x86_abs32
+    target: '__real@4@400bccccccccccccd000'
+  - source: 0x00701239
+    type: x86_abs32
+    target: '__real@4@400bccccccccccccd000'
 # Whale.cpp: Whale::Spray's loop stops at the Flags member one past GWater::g_circle.
   - source: 0x007020D8
     type: x86_abs32
