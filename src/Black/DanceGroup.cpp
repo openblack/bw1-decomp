@@ -255,6 +255,15 @@ float DanceGroup::GetAngleFromPosToGroupCentre(const MapCoords& pos)
 	return (float)GUtils::GetAngleFromXZ(pos, centre);
 }
 
+void DanceGroup::ReassignIndices()
+{
+	uint32_t index = 0;
+	for (LHLinkedNode<Living*>* node = Dancers.head.Get(); node != NULL; node = node->next.Get())
+	{
+		node->payload->DanceIndex = index++;
+	}
+}
+
 void DanceGroup::ReassignChildGroupIndices()
 {
 	for (uint32_t i = 0; i < ChildGroups.Size(); i++)
