@@ -1,8 +1,3 @@
-#include "CellSize.h"
-#include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
-#include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
-#include "GameTimeConstants.h"
-
 #include <math.h>      /* For cos, sin, fabs */
 #include <re_common.h> /* For CLAMP */
 
@@ -48,17 +43,26 @@ uint32_t GLandAlignement::Colours[LAND_ALIGNEMENT_COLOUR_COUNT] = {0x00ffffff, 0
 uint32_t CloudInSky::NumClouds = 70;
 float    CloudInSky::CosWindAngle = 1.0f;
 
-float       CloudInSky::SinWindAngle;
-uint32_t    CloudInSky::NumCloudsToDraw;
-uint32_t    CloudInSky::NumCloudsAllocated;
-CloudInSky* CloudInSky::Clouds;
-float       GLandAlignement::Overcast;
-float       GLandAlignement::TimeSpeed;
-bool32_t    GLandAlignement::Opened;
-uint8_t*    CloudInSky::ShadowMap;
+static uint32_t UnusedStatic = 0;
+bool32_t        GLandAlignement::Opened = false;
+float           GLandAlignement::TimeSpeed = 0.0f;
+float           GLandAlignement::Overcast = 0.0f;
+CloudInSky*     CloudInSky::Clouds = NULL;
+uint32_t        CloudInSky::NumCloudsAllocated = 0;
+uint32_t        CloudInSky::NumCloudsToDraw = 0;
+float           CloudInSky::SinWindAngle = 0.0f;
+uint8_t*        CloudInSky::ShadowMap;
+
+static inline void OrderLandAlignementConstants()
+{
+	(void)PI_OVER_2;
+	(void)EighthScale;
+	(void)CellSize;
+	(void)SecondsPerYear;
+}
 
 // BW1W120 005e1ce0 BW1M119 0137f6b0
-static float __stdcall AlexRandom(float min, float max)
+float __stdcall AlexRandom(float min, float max)
 {
 	return GAME_FLOAT_RAND(50, max - min) + min;
 }
