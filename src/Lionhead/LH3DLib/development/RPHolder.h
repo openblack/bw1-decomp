@@ -34,8 +34,9 @@ struct RPHolder
 
 	// Static methods
 
-	// win1.41 0083b300 mac 1061e7c4 RPHolder::InitialiseSystem(void (__cdecl *)(int, int, struct RPHolder *), void (__cdecl *)(struct RPHolder *))
-	static void InitialiseSystem(void(__cdecl* param_1)(int, int, RPHolder*), void(__cdecl* param_2)(RPHolder*));
+	// BW1W120 0083b300 BW1M119 010aae90 (LHCombined Release)
+	static void InitialiseSystem(void(__cdecl* search_square)(int, int, RPHolder*),
+	                             void(__cdecl* add_special_objects)(RPHolder*));
 	// BW1W120 00eddd14 BW1M119 012d1f60 (LHCombined Release)
 	static void(__cdecl* SearchSquare)(int x, int z, RPHolder* holder);
 	// BW1W120 00eddd18 BW1M119 012d1f5c (LHCombined Release)
@@ -43,7 +44,7 @@ struct RPHolder
 
 	// Constructors
 
-	// win1.41 0083b2e0 mac 1061b374 RPHolder::RPHolder(void)
+	// BW1W120 0083b2e0 BW1M119 010aaf00 (LHCombined Release)
 	RPHolder();
 
 	// Non-virtual methods
