@@ -6,6 +6,7 @@
 #include <stdint.h> /* For uint32_t */
 
 #include "GameThing.h" /* For struct GameThing */
+#include "Pool.h"      /* For class Pool */
 
 // Forward Declares
 
@@ -14,11 +15,35 @@
 class Base;
 class GameOSFile;
 
+#define PSYS_BASE_POOL_COUNT                 5
+#define PSYS_BASE_SMALLEST_POOL_ELEMENT_SIZE 32
+
 class PSysBase : public GameThing
 {
 public:
+	struct StaticData
+	{
+		Pool Pools[PSYS_BASE_POOL_COUNT];
+
+		// BW1W120 00675660 BW1M119 inlined
+		StaticData();
+	};
+
+	// BW1W120 00d4e128 BW1M119 null
+	static StaticData Data;
+
 	// BW1W120 006755b0 BW1M119 null
 	static void* operator new(size_t size, const char* file_name, uint32_t line);
+#ifndef VERSION_BW1W100
+	// BW1W120 006755c0 BW1M119 null
+	static void* operator new[](size_t size, const char* file_name, uint32_t line);
+	// BW1W120 006755d0 BW1M119 null
+	static void operator delete(void* ptr, size_t size, const char* file_name, uint32_t line);
+	// BW1W120 006755f0 BW1M119 null
+	static void operator delete[](void* ptr, size_t size, const char* file_name, uint32_t line);
+#endif
+	// BW1W120 006756d0 BW1M119 01088d50
+	static void* operator new(size_t size);
 	// BW1W120 00675940 BW1M119 01094370
 	static void operator delete(void* ptr, size_t size);
 
