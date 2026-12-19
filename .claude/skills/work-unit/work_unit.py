@@ -628,7 +628,11 @@ def install_hooks_internal(repo, quiet=False):
             cfg = {}
     hooks_cfg = cfg.setdefault("hooks", {})
     pre_tool = hooks_cfg.setdefault("PreToolUse", [])
-    cmd_str = "python .claude/skills/work-unit/work_unit.py guard --hook claude"
+    cmd_str = (
+        "python -c \"import pathlib,subprocess,sys; "
+        "p=pathlib.Path('.claude/skills/work-unit/work_unit.py'); "
+        "sys.exit(subprocess.call([sys.executable,str(p),'guard','--hook','claude']) if p.is_file() else 0)\""
+    )
     already = any(
         cmd_str in json.dumps(entry)
         for entry in pre_tool
