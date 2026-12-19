@@ -3279,26 +3279,26 @@ Black/ViscousLiquid.cpp:
 	.bss        start:0x00DB9E50 end:0x00DB9E64
 
 Black/VortexSave.cpp:
-	.text       start:0x007633D0 end:0x007645F0
+	.text       start:0x007633D0 end:0x007645A0
 	.rdata      start:0x0098B320 end:0x0098B420
 	.rdata$r    start:0x009A9C50 end:0x009A9C9C
 	.data       start:0x00C1371C end:0x00C13740
 
 Black/Wallhug.cpp:
-	.data       start:0x00C13740 end:0x00C13790
+	.data       start:0x00C13740 end:0x00C13760
 
 Black/WayPoint.cpp:
-	.text       start:0x007645F0 end:0x00764800
+	.text       start:0x007645A0 end:0x00764800
 	.rdata      start:0x0098B420 end:0x0098B924
 	.rdata$r    start:0x009A9CA0 end:0x009A9CF4
-	.data       start:0x00C13790 end:0x00C13807
+	.data       start:0x00C13760 end:0x00C137AC
 
 Black/Weather.cpp:
 	.text       start:0x00764800 end:0x007676A0
 	.rdata      start:0x0098B924 end:0x0098B9B8
 	.rdata$r    start:0x009A9CF8 end:0x009A9DFC
 	.CRT$XCU    start:0x009B72E8 end:0x009B72F4 align:4
-	.data       start:0x00C13808 end:0x00C139E0
+	.data       start:0x00C137AC end:0x00C139E0
 	.bss        start:0x00DB9E64 end:0x00DBA598
 
 Black/WeatherRain.cpp:
