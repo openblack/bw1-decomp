@@ -1273,7 +1273,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/GJBaseUtils.cpp"),
             GameCodeObject(Matching, "Black/GJPersistent.cpp", pch=False),
             GameCodeObject(Matching, "Black/GJProperty.cpp", pch=PCH_PENDING),
-            GameCodeObject(NonMatching, "Black/GJSpline.cpp"),
+            GameCodeObject(Matching, "Black/GJSpline.cpp"),
             GameCodeObject(Matching, "Black/GJVnoise.cpp"),
             GameCodeObject(Matching, "Black/Global.cpp"),
             GameCodeObject(NonMatching, "Black/GlobalGameList.cpp", pch=PCH_PENDING),

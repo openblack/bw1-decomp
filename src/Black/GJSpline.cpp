@@ -14,6 +14,7 @@
 #include <Lionhead/LH3DLib/development/LHMatrix.h>
 #include <Lionhead/LH3DLib/development/LHPoint.h>
 
+// BW1W120 00d066cc BW1M119 null
 static int Unused = 0;
 
 #define SPLINE_NATURAL_BOUNDARY 0.99e30
@@ -185,3 +186,6 @@ void GJUtils::GetRandomSurfacePos(LH3DMesh* mesh, LHMatrix& matrix, LHPoint* pos
 		normal->z *= inverseLength;
 	}
 }
+
+// BW1W120 00d066c4 BW1M119 null
+static int Unused2;

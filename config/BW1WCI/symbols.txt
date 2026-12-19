@@ -51201,6 +51201,7 @@ _?registered@?1???0RegisterPersistent@@QAE@XZ@4_NA = .data:0x00D84850; // type:o
 ?_Nil@?$_Tree@PAPAVPersistent@@U?$pair@QAPAVPersistent@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@U_Kfn@?$map@PAPAVPersistent@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@PAPAVPersistent@@@3@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@3@@3@U?$less@PAPAVPersistent@@@3@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@3@@std@@1PAU_Node@12@A = .data:0x00D848A0; // type:object size:0x4 scope:global comdat
 ?_Facsav@?$_Tidyfac@V?$ctype@D@std@@@std@@0PAV?$ctype@D@2@A = .data:0x00D848A4; // type:object size:0x4 scope:global comdat
 ?_Facsav@?$_Tidyfac@V?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@@std@@0PAV?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@2@A = .data:0x00D848A8; // type:object size:0x4 scope:global comdat
+_Unused2 = .data:0x00D848AC; // type:object size:0x4 scope:local
 _OneOverLogHalf = .data:0x00D848B0; // type:object size:0x4 scope:local
 _Unused = .data:0x00D848B4; // type:object size:0x4 scope:local
 _?material@?1??GetPlayerSymbolMaterial@GlobalTextures2@@SAPAULH3DMaterial@@XZ@4PAU3@A = .data:0x00D848B8; // type:object size:0x4 scope:local
