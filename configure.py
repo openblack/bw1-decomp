@@ -394,6 +394,17 @@ if config.version == "BW1W100":
         "?Draw@CameraHelpAccumulator@@QAEXPADHH@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    # HelpEditor's constructor, Process and GetPDM have no callers in 1.00; /OPT:REF
+    # dropped them with the PDMStrip members and LHEditBox overload only they call.
+    for _dead_function in [
+        "??0PDMStrip@@QAE@E@Z",
+        "?AddPDM@PDMStrip@@QAEPAVEditorIconPDM@@PADHK@Z",
+        "?FindPDM@PDMStrip@@QAEPAVEditorIconPDM@@PAD@Z",
+    ]:
+        config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    config.base_ldflags.append(
+        "/alternatename:__imp_?LHEditBox@@YAHPBD00HPAD@Z=__imp__ExitProcess@4"
+    )
     # Network's UpdateLANPlayerList has no callers in any version; /OPT:REF dropped
     # it and its LHLobby::GetLANPlayers import.
     config.base_ldflags.append(
@@ -1285,7 +1296,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/helpdude.cpp", objdiff_options=slow_report_options),
             GameCodeObject(NonMatching, "Black/HelpDudeControl.cpp", pch=PCH_EXCEPT_NO_STRING),
             GameCodeObject(Matching, "Black/HelpDudeLipSync.cpp", pch=PCH_EXCEPT_NO_STRING),
-            GameCodeObject(NonMatching, "Black/HelpEditor.cpp", pch=PCH_EXCEPT_NO_STRING),
+            GameCodeObject(Matching, "Black/HelpEditor.cpp", pch=PCH_EXCEPT_NO_STRING),
             GameCodeObject(Matching, "Black/HelpProfile.cpp"),
             GameCodeObject(NonMatching, "Black/HelpSpirit.cpp"),
             GameCodeObject(Matching, "Black/HelpSystem.cpp"),

@@ -62,6 +62,11 @@ public:
 	{
 		Items.AddToEnd(NEW(43) EditorIconShow(*GetRegion(), text, 2, NULL, NULL, NULL, NULL));
 	}
+	// BW1W120 inlined BW1M119 null
+	void AddBool(const char* text, bool32_t& value, const char* false_text, unsigned long flags)
+	{
+		Items.AddToEnd(NEW(87) EditorIconBool(*GetRegion(), value, text, false_text, flags));
+	}
 	// BW1W120 00522530 BW1M119 null
 	EditorIconPDM* AddPDM(char* text, int reserved, unsigned long flags);
 	// BW1W120 005225b0 BW1M119 null

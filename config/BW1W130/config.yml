@@ -1857,7 +1857,7 @@ add_relocations:
 # HelpEditor calls the second LHEditBox through its import slot.
   - source: 0x005C7A6B
     type: x86_abs32
-    target: '__imp__LHEditBox__YAHPBD00HPAD_Z@4'
+    target: '__imp_?LHEditBox@@YAHPBD00HPAD@Z'
 
 # HelpProfile::Draw compares against the end of HelpEventNames, which is the start of its first string.
   - source: 0x005C7DBD

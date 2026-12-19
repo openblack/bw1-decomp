@@ -2275,6 +2275,10 @@
 0x005C7752 jmp_run 0x005C76C3  # HelpDudeLipSync
 0x005C777B jmp_run 0x005C7752  # HelpDudeLipSync
 0x005C784B copy_run 0x005C777B  # HelpDudeLipSync
+0x005C78F1 padding_bytes 83c7103bd87cce5f5e5de94bffffff  # HelpEditor
+0x005C79E9 padding_bytes d90011000000c3  # HelpEditor
+0x005C7A21 padding_bytes 0000ff868c0100005f5e8bc55d5bc3  # HelpEditor
+0x005C7AAF padding_bytes c3  # HelpEditor
 0x005C7B38 padding_bytes b81400e968ffffff  # HelpProfile
 0x005C7B63 padding_bytes 9200e8430000005e8bc75b5fc3  # HelpProfile
 0x005C7C37 padding_bytes 83c4088be923ffffff  # HelpProfile
