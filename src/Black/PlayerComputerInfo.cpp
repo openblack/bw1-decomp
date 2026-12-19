@@ -1,6 +1,6 @@
 #include "PlayerComputerInfo.h"
 
-// BW1W120 00d4bd00
+// BW1W120 00d4bd00 BW1M119 null
 static uint32_t UnusedStatic = 0;
 
 #define NODE_NAME(line, name) #name ": " #line " "
