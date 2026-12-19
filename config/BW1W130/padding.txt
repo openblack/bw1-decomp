@@ -3099,6 +3099,10 @@
 0x0064B2F4 jmp_run 0x0064B279  # PhysicsObject
 0x0064B657 jmp_run 0x0064B2F4  # PhysicsObject
 0x0064B6D9 jmp_run 0x0064B657  # PhysicsObject
+0x0064CBF5 padding_bytes 1e1f0083c410e98bffffff  # PlaceSupport
+0x0064CC73 padding_bytes e400000083c4245fe975ffffff  # PlaceSupport
+0x0064CEA9 padding_bytes 50e8cf98fbffc3  # PlaceSupport
+0x0064CFE5 padding_bytes 1a1f0083c4105e83c418c3  # PlaceSupport
 0x00668E26 padding_bytes c35b5f5ec35f32c05ec3  # PlayerComputerInterface
 0x0066FE7B padding_bytes e9a2ffffff  # PlayerMessage
 0x0066FED8 padding_bytes cedc00e99bffffff  # PlayerMessage
