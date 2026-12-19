@@ -6,6 +6,7 @@
 #include <re_common.h> /* For bool32_t */
 
 #include <Lionhead/LH3DLib/development/LHPoint.h> /* For struct LHPoint */
+#include <Lionhead/LHLib/ver5.0/LHLinkedList.h>   /* For class LHLinkedList */
 
 #include "chlasm/ScriptChallengeEnums.h" /* For enum ScriptChallengeEnums */
 #include "PictureRoom.h"                 /* For struct PictureRoomBase */
@@ -44,6 +45,8 @@ struct TempleChallenge
 	void StartScript(int param_1);
 	// BW1W120 007817a0 BW1M119 011bd0c0
 	void LoadChallenge(GameOSFile& param_1);
+	// BW1W120 007814e0 BW1M119 011bd880
+	void SaveChallenge(GameOSFile& file);
 	// BW1W120 007813b0 BW1M119 011be190
 	LHPoint GetPosition() const;
 	// BW1W120 007813f0 BW1M119 011be100
@@ -53,6 +56,9 @@ struct TempleChallenge
 class ChallengeRoom : public PictureRoomBase
 {
 public:
+	// BW1W120 00dd0bd8 BW1M119 01a7dbe8
+	static LHLinkedList<TempleChallenge*> Challenges;
+
 	// BW1W120 00784de0 BW1M119 011b4630
 	static void ChallengeClear();
 	// BW1W120 00784f30 BW1M119 011b4150
