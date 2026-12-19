@@ -1405,12 +1405,12 @@ add_relocations:
 # EditorIconGraph: references from code no function symbol covers.
   - source: 0x005365E5
     type: x86_abs32
-    target: '?Font@EditorIconBase@@2PAUGatheringText@@A'
+    target: '?DefaultIconFont@EditorIconBase@@2PAUGatheringText@@A'
 
 # EditorIconStrip: references from code no function symbol covers.
   - source: 0x00538993
     type: x86_abs32
-    target: '?Font@EditorIconBase@@2PAUGatheringText@@A'
+    target: '?DefaultIconFont@EditorIconBase@@2PAUGatheringText@@A'
 
 # fallingspell: references from code no function symbol covers.
   - source: 0x0053A7F0

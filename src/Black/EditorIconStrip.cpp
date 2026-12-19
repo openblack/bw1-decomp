@@ -124,7 +124,7 @@ float PDMStrip::GetStringWidth(char* text)
 {
 	if (Style & PDM_STRIP_STYLE_BUBBLE)
 	{
-		return Font->GetStringWidth(text, strlen(text), TextHeight);
+		return DefaultIconFont->GetStringWidth(text, strlen(text), TextHeight);
 	}
 	return Fonts[FONT_SIZE_SMALL].Length(text);
 }

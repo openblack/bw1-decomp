@@ -134,7 +134,7 @@ void EditorIconGraph::DrawGraph(bool32_t parent_active)
 		                           : History[0]);
 		LHSys::GetText().Draw(region.start.X() + EDITOR_ICON_GRAPH_MARGIN, region.start.Y() + EDITOR_ICON_GRAPH_MARGIN,
 		                      buffer, 1);
-		DrawText(region, buffer, true, NULL, GetInactiveColor(), Font);
+		DrawText(region, buffer, true, NULL, GetInactiveColor(), DefaultIconFont);
 	}
 	if (IsMouseOver())
 	{
@@ -160,7 +160,7 @@ void EditorIconGraph::DrawGraph(bool32_t parent_active)
 		mouse = LHSys::GetMouse().Pos();
 		region.Set(mouse.X(), mouse.Y(), region.Width(), region.Height());
 		LHSys::GetText().Draw(mouse.X() + EDITOR_ICON_GRAPH_MARGIN, mouse.Y() + EDITOR_ICON_GRAPH_MARGIN, buffer, 1);
-		DrawText(region, buffer, true, NULL, &color, Font);
+		DrawText(region, buffer, true, NULL, &color, DefaultIconFont);
 	}
 }
 

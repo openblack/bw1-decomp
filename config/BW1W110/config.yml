@@ -742,12 +742,12 @@ add_relocations:
 # EditorIconGraph: references from code no function symbol covers.
   - source: 0x0051F875
     type: x86_abs32
-    target: '?Font@EditorIconBase@@2PAUGatheringText@@A'
+    target: '?DefaultIconFont@EditorIconBase@@2PAUGatheringText@@A'
 
 # EditorIconStrip: references from code no function symbol covers.
   - source: 0x00521C23
     type: x86_abs32
-    target: '?Font@EditorIconBase@@2PAUGatheringText@@A'
+    target: '?DefaultIconFont@EditorIconBase@@2PAUGatheringText@@A'
   - source: 0x0052262C
     type: x86_abs32
     target: '?RGB16@LH3DVideo@@2P6AJJJJ@ZA'
