@@ -4,6 +4,7 @@
 #include "ParticleCreator.h"
 #include "ParticleLightMap.h"
 #include "Particle3DSprite.h"
+#include "Particle3DPnt.h"
 #include "GJBaseUtils.h"
 #include "SpriteBank.h"
 #include <Lionhead/LH3DLib/development/LH3DSprite.h>
@@ -49,6 +50,14 @@ LH3DSprite* SpriteBank::CreateSprite(bool32_t use_material)
 	}
 	return LH3DSprite::Create(1, use_material);
 }
+
+RenderParticle* ParticlePointCreator::CreateParticle(AtomCore* core)
+{
+	InitAtomColour(core);
+	return NEW(132) Particle3DPnt();
+}
+
+void ParticleCreator::PreLoadData() {}
 
 ParticleAnimWithCameraCreator::ParticleAnimWithCameraCreator(PersistentOwner* owner) : ParticleAnimCreator(owner)
 {

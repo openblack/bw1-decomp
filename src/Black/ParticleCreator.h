@@ -58,7 +58,7 @@ public:
 	// BW1W120 purecall BW1M119 purecall
 	virtual RenderParticle* CreateParticle(AtomCore* core) = 0;
 	// BW1W120 006a88e0 BW1M119 013e5f30
-	virtual void PreLoadData() {}
+	virtual void PreLoadData();
 	// BW1W120 00670ae0 BW1M119 013e7e80
 	virtual LH3DSprite* CreateSprite() { return NULL; }
 	// BW1W120 00670af0 BW1M119 013e7e40
@@ -67,6 +67,9 @@ public:
 	virtual GJBitmap* GetBitmap() { return NULL; }
 	// BW1W120 006a88f0 BW1M119 013e7f10
 	virtual bool32_t IsParticleBaseChainCreator() { return false; }
+
+	// BW1W120 006a85e0 BW1M119 inlined
+	void InitAtomColour(AtomCore* core);
 
 	bool  LoopAnim;
 	bool  UsePlayerColor;
