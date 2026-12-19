@@ -1,6 +1,6 @@
 #include "MapCellConstants.h"
-#include "GameTimeConstants.h"
 #include "CreatureAttitudeConstants.h"
+#include "GameTimeConstants.h"
 #include "CreatureSubAction.h"
 
 #include "ColourConstants.h" /* For White */

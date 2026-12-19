@@ -1,5 +1,5 @@
-#include "GameTimeConstants.h"
 #include "CreatureAttitudeConstants.h"
+#include "GameTimeConstants.h"
 #include "CreatureSelect.h"
 
 #include "ColourConstants.h" /* For White */
@@ -129,60 +129,59 @@ void CreatureSelect::ClickFunction(int id, int button, int data)
 {
 	switch (id)
 	{
+	case CREATURE_SELECT_BUTTON_CANCEL:
+		Terminate();
+		return;
 	case CREATURE_SELECT_BUTTON_TARGET:
 		ChoosingTarget = false;
 		Target = (CREATURE_SELECT_TARGET)data;
 		return;
-	case CREATURE_SELECT_BUTTON_LOAD_OLD: {
-		short z = GGame::g_game->MyInterfaceStatus()->Pos.CellZ;
-		short x = GGame::g_game->MyInterfaceStatus()->Pos.CellX;
-		GGame::g_game->SetPacket(PACKET_TYPE_LOAD_MY_CREATURE, x, z, -1);
-	}
-	break;
+	case CREATURE_SELECT_BUTTON_LOAD_OLD:
+		GGame::g_game->SetPacket(PACKET_TYPE_LOAD_MY_CREATURE,
+		                         (short)GGame::g_game->MyInterfaceStatus()->GetHandCollide().MapX(),
+		                         (short)GGame::g_game->MyInterfaceStatus()->GetHandCollide().MapZ(), -1);
+		Terminate();
+		return;
 	case CREATURE_SELECT_BUTTON_CREATURE_TYPE:
 		ChooseCreatureType(data);
 		return;
-	case CREATURE_SELECT_BUTTON_REMOVE: {
-		short z = GGame::g_game->MyInterfaceStatus()->Pos.CellZ;
-		short x = GGame::g_game->MyInterfaceStatus()->Pos.CellX;
-		GGame::g_game->SetPacket(PACKET_TYPE_SET_CREATURE, x, z, -1);
-	}
-	break;
-	case CREATURE_SELECT_BUTTON_REMOVE_OTHER: {
-		short z = GGame::g_game->MyInterfaceStatus()->Pos.CellZ;
-		short x = GGame::g_game->MyInterfaceStatus()->Pos.CellX;
-		GGame::g_game->SetPacket(PACKET_TYPE_SET_OTHER_CREATURE, x, z, -1);
-	}
-	break;
-	case CREATURE_SELECT_BUTTON_CANCEL:
-		break;
+	case CREATURE_SELECT_BUTTON_REMOVE:
+		GGame::g_game->SetPacket(PACKET_TYPE_SET_CREATURE,
+		                         (short)GGame::g_game->MyInterfaceStatus()->GetHandCollide().MapX(),
+		                         (short)GGame::g_game->MyInterfaceStatus()->GetHandCollide().MapZ(), -1);
+		Terminate();
+		return;
+	case CREATURE_SELECT_BUTTON_REMOVE_OTHER:
+		GGame::g_game->SetPacket(PACKET_TYPE_SET_OTHER_CREATURE,
+		                         (short)GGame::g_game->MyInterfaceStatus()->GetHandCollide().MapX(),
+		                         (short)GGame::g_game->MyInterfaceStatus()->GetHandCollide().MapZ(), -1);
+		Terminate();
+		return;
 	default:
 		return;
 	}
-	Terminate();
 }
 
 void CreatureSelect::ChooseCreatureType(long creature_type)
 {
 	switch (Target)
 	{
-	case CREATURE_SELECT_TARGET_NEW: {
-		short z = GGame::g_game->MyInterfaceStatus()->Pos.CellZ;
-		short x = GGame::g_game->MyInterfaceStatus()->Pos.CellX;
-		GGame::g_game->SetPacket(PACKET_TYPE_SET_CREATURE, x, z, creature_type);
-	}
-	break;
-	case CREATURE_SELECT_TARGET_OTHER: {
-		short z = GGame::g_game->MyInterfaceStatus()->Pos.CellZ;
-		short x = GGame::g_game->MyInterfaceStatus()->Pos.CellX;
-		GGame::g_game->SetPacket(PACKET_TYPE_SET_OTHER_CREATURE, x, z, creature_type);
-	}
-	break;
+	case CREATURE_SELECT_TARGET_NEW:
+		GGame::g_game->SetPacket(PACKET_TYPE_SET_CREATURE,
+		                         (short)GGame::g_game->MyInterfaceStatus()->GetHandCollide().MapX(),
+		                         (short)GGame::g_game->MyInterfaceStatus()->GetHandCollide().MapZ(), creature_type);
+		Terminate();
+		return;
+	case CREATURE_SELECT_TARGET_OTHER:
+		GGame::g_game->SetPacket(PACKET_TYPE_SET_OTHER_CREATURE,
+		                         (short)GGame::g_game->MyInterfaceStatus()->GetHandCollide().MapX(),
+		                         (short)GGame::g_game->MyInterfaceStatus()->GetHandCollide().MapZ(), creature_type);
+		Terminate();
+		return;
 	case CREATURE_SELECT_TARGET_CONVERT:
 		Terminate();
 		return;
 	default:
 		return;
 	}
-	Terminate();
 }
