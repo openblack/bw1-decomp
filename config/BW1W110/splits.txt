@@ -4558,8 +4558,12 @@ Lionhead/LHLib/ver5.0/LHScreen.cpp:
 	.text$x     start:0x00897840 end:0x00897860 align:4
 	.rdata      start:0x00991528 end:0x00991530
 	.xdata$x    start:0x009AE290 end:0x009AE2B8 align:4
-	.data       start:0x00C2017C end:0x00C22E0C
+	.data       start:0x00C2017C end:0x00C20464
 	.bss        start:0x00E7AAF8 end:0x00E7AFB0
+
+Lionhead/LHLib/ver5.0/LHSin.cpp:
+	.data       start:0x00C20464 end:0x00C22C64
+
 
 Lionhead/LHLib/ver5.0/LHDrawLine.cpp:
 	.text       start:0x007CED00 end:0x007D0250
@@ -4567,6 +4571,7 @@ Lionhead/LHLib/ver5.0/LHDrawLine.cpp:
 Lionhead/LHLib/ver5.0/LHMemoryLeak.cpp:
 	.text       start:0x007D0250 end:0x007D0DB0
 	.CRT$XCU    start:0x009B74B8 end:0x009B74BC align:4
+	.data       start:0x00C22C64 end:0x00C22E0C
 	.data       start:0x00C22E0C end:0x00C22EE8
 	.bss        start:0x00E7AFB0 end:0x00E7EFC4
 
