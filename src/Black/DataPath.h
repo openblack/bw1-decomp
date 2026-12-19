@@ -27,7 +27,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 005ef090 BW1M119 01385280
+	// BW1W120 005ef0b0 BW1M119 01385280
 	virtual ~DataPath();
 	// BW1W120 005ef080 BW1M119 0138ba60
 	virtual char* GetDebugText();

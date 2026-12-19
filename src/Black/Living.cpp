@@ -18,6 +18,11 @@
 #include "Global.h"
 #include "PhysicsObject.h"
 
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) < 2223 ? (line) : (line) + 58)
+#endif
+
 const uint32_t NumTurnsToDieOver = 600;
 const int16_t  NumTurnsDowned = 300;
 
@@ -36,6 +41,13 @@ uint32_t DataForScriptRemind::GetSaveType()
 char* DataForScriptRemind::GetDebugText()
 {
 	return "DataForScriptRemind:";
+}
+
+DataForScriptRemind* DataForScriptRemind::Create()
+{
+	if (GGame::g_game->GameFlags & GAME_FLAG_CLEARING_MAP)
+		return NULL;
+	return NEW(2223) DataForScriptRemind;
 }
 
 uint32_t DataPath::GetSaveType()
@@ -76,6 +88,15 @@ bool32_t DataPath::Save(GameOSFile& file)
 		return true;
 	}
 	return false;
+}
+
+DataPath::~DataPath()
+{
+	if (scripted_camera != NULL)
+	{
+		scripted_camera->Release();
+		scripted_camera = NULL;
+	}
 }
 
 bool32_t Living::CanBecomeAPhysicsObject()
@@ -190,6 +211,15 @@ bool32_t Living::ExitMoveToPos(uint8_t state)
 	return true;
 }
 
+LivingAction::LivingAction()
+{
+	states[LIVING_ACTION_INDEX_TOP] = 0;
+	states[LIVING_ACTION_INDEX_FINAL] = 0;
+	states[LIVING_ACTION_INDEX_PREVIOUS] = 0;
+	field_0x3 = 0;
+	TurnsSinceStateChange = 0;
+}
+
 void LivingAction::SetState(uint32_t index, uint8_t state)
 {
 	states[index] = state;
@@ -293,6 +323,14 @@ bool32_t Living::MoveToPos3D()
 	if (result == MOVE_TO_STATES_REACHED_DESTINATION)
 		SetTopStateToFinal();
 	return result;
+}
+
+void Living::GetFinalDestPos(MapCoords* out)
+{
+	if (footpath != NULL && footpath_node != NULL &&
+	    footpath->GetEndNonHiddenNode(*out, (status & LIVING_STATUS_FOOTPATH_BACKWARDS) != 0) != NULL)
+		return;
+	*out = *GetDestPos();
 }
 
 bool32_t Living::SimpleMoveTo()
@@ -459,4 +497,30 @@ bool32_t Living::EnterDanceInScript(uint8_t current, uint8_t destination)
 	data_for_script_remind->OverrideState = 0;
 	SetupMoveToPos(goal, destination);
 	return LIVING_SET_STATE_REDIRECTED;
+}
+
+bool32_t Living::MoveInFlock()
+{
+	MapCoords pos;
+	pos.Clear();
+	if (flock.Get() == NULL || PosWithinDomain(Pos, LIVING_DOMAIN_FULL_RADIUS_SCALE))
+		return true;
+	if (IAmFlockLeader())
+	{
+		pos = CalcRandomPos(*GetDomainCentrePos(), LIVING_RANDOM_POS_MIN_DISTANCE, (float)GetDomainRadius());
+		SetupMoveToPos(pos, VILLAGER_STATE_MOVE_IN_FLOCK);
+		return LIVING_SET_STATE_REDIRECTED;
+	}
+	float distance = GUtils::GetDistanceInMetres(flock->GetFlockPos(), &Pos);
+	if ((float)GetFlockDistance() < distance)
+	{
+		pos = CalcRandomPos(*flock->GetFlockPos(), LIVING_RANDOM_POS_MIN_DISTANCE, (float)GetFlockDistance());
+		bool32_t flockPosInDomain = PosWithinDomain(*flock->GetFlockPos(), LIVING_DOMAIN_FULL_RADIUS_SCALE);
+		if (PosWithinDomain(pos, LIVING_DOMAIN_FULL_RADIUS_SCALE) || !flockPosInDomain)
+		{
+			SetupMoveToPos(pos, VILLAGER_STATE_MOVE_IN_FLOCK);
+			return LIVING_SET_STATE_REDIRECTED;
+		}
+	}
+	return false;
 }
