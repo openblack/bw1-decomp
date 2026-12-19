@@ -27,6 +27,8 @@ public:
 
 	// BW1W120 00e9a120 BW1M119 012d3604 (LHCombined Release)
 	static LH3DMist* g_first_mist;
+	// BW1W120 00e9a11c BW1M119 012d3608 (LHCombined Release)
+	static LH3DMesh* g_mesh_mist;
 
 	// Constructors
 

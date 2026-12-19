@@ -18,9 +18,7 @@ float   g_wind_hand_power;
 
 LH3DMist* LH3DMist::g_first_mist;
 
-static LH3DMesh* g_mist_mesh;
-
-static char g_mist_path[] = LH3D_MIST_MESH_PATH;
+LH3DMesh* LH3DMist::g_mesh_mist;
 
 void LH3DSmoke::Release()
 {
@@ -30,23 +28,23 @@ void LH3DSmoke::Release()
 
 bool32_t LH3DMist::Close()
 {
-	if (g_mist_mesh != NULL)
+	if (g_mesh_mist != NULL)
 	{
-		g_mist_mesh->Release();
-		g_mist_mesh = NULL;
+		g_mesh_mist->Release();
+		g_mesh_mist = NULL;
 	}
 	return true;
 }
 
 LH3DMist::LH3DMist()
 {
-	if (g_mist_mesh == NULL)
+	if (g_mesh_mist == NULL)
 	{
 		uint32_t length;
-		LHFileLength(g_mist_path, &length);
+		LHFileLength(LH3D_MIST_MESH_PATH, &length);
 		void* buffer = LH3DMem::Alloc(length);
-		LHLoadData(g_mist_path, buffer, length, NULL);
-		g_mist_mesh = LH3DMesh::Create(buffer, true);
+		LHLoadData(LH3D_MIST_MESH_PATH, buffer, length, NULL);
+		g_mesh_mist = LH3DMesh::Create(buffer, true);
 		LH3DMem::Free(buffer);
 	}
 	field_0x98 = 0;
@@ -57,7 +55,7 @@ LH3DMist::LH3DMist()
 	Alpha = LH3D_MIST_DEFAULT_ALPHA;
 	next = g_first_mist;
 	g_first_mist = this;
-	SetMesh(g_mist_mesh, NULL, NULL);
+	SetMesh(g_mesh_mist, NULL, NULL);
 	specular = 0;
 	color = LH3D_PACK_COLOR(LH3D_COLOR_CHANNEL_MAX, LH3D_COLOR_CHANNEL_MAX, LH3D_COLOR_CHANNEL_MAX,
 	                        LH3D_MIST_DEFAULT_ALPHA);
