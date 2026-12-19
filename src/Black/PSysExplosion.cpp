@@ -29,9 +29,12 @@ struct ExplodeObjectInf2 : public ExplodeObjectInf
 {
 };
 
-static GJVector<ExplodeObjectInf>  Explosions;
+// BW1W120 00d4e320 BW1M119 01b420b4
+static GJVector<ExplodeObjectInf> Explosions;
+// BW1W120 00d4e308 BW1M119 01b42094
 static GJVector<ExplodeObjectInf2> SecondaryExplosions;
 
+// BW1W120 006812b0 BW1M119 inlined
 static void AddExplodeObject(LH3DObject* object, const LHMatrix& matrix, const LHPoint& centre, float force,
                              float unused, bool use_second_rule)
 {
