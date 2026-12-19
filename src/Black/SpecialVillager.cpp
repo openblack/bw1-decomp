@@ -1,9 +1,11 @@
 #include "GameTimeConstants.h"
 #include "SpecialVillager.h"
 
+#include "Game.h"
 #include "GameThing.h"
 #include "SpecialVillagerInfo.h"
 #include "GameOSFile.h" /* For class GameOSFile */
+#include "VillagerInfo.h"
 
 GSpecialVillagerInfo GSpecialVillagerInfo::Infos[SPECIAL_VILLAGER_INFO_LAST];
 
@@ -20,6 +22,30 @@ void SpecialVillager::ToBeDeleted(int param_1)
 {
 	MakeHimSpeak(NULL);
 	Villager::ToBeDeleted(param_1);
+}
+
+SpecialVillager* SpecialVillager::Create(const MapCoords& coords, const GVillagerInfo* villager_info, uint32_t age,
+                                         bool32_t skeleton, GSpecialVillagerInfo* info)
+{
+	if (GGame::g_game->IsMultiplayerGame())
+	{
+		return NULL;
+	}
+	if (info == NULL)
+	{
+		info = GSpecialVillagerInfo::GetRandomName(villager_info->sex, VILLAGER_JOB_NONE, true);
+		if (info == NULL)
+		{
+			return NULL;
+		}
+	}
+	SpecialVillager* villager = NEW(137) SpecialVillager(coords, villager_info, age, skeleton, info);
+	if (villager != NULL)
+	{
+		villager->CallVirtualFunctionsForCreation(coords);
+		info->UseCount++;
+	}
+	return villager;
 }
 
 // BW1W120 0071f470 BW1M119 0114f270

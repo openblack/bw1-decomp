@@ -44,6 +44,9 @@ public:
 
 	// BW1W120 inlined BW1M119 inlined
 	SpecialVillager() {}
+	// BW1W120 0071f0e0 BW1M119 0114f640
+	SpecialVillager(const MapCoords& coords, const GVillagerInfo* villager_info, uint32_t age, bool32_t skeleton,
+	                GSpecialVillagerInfo* info);
 
 	// Static methods
 	// BW1W120 0071f8f0 BW1M119 0114e8e0
