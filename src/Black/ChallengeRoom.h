@@ -56,7 +56,7 @@ struct TempleChallenge
 class ChallengeRoom : public PictureRoomBase
 {
 public:
-	// BW1W120 00dd0bd8
+	// BW1W120 00dd0bd8 BW1M119 01a7dbe8
 	static LHLinkedList<TempleChallenge*> Challenges;
 
 	// BW1W120 00784de0 BW1M119 011b4630
