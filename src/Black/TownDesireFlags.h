@@ -96,6 +96,8 @@ public:
 	HELP_TEXT GetToolTipForFlagDesire();
 	// BW1W120 inlined BW1M119 inlined
 	TOWN_DESIRE_INFO GetDesireType() const { return DesireType; }
+	// BW1W120 inlined BW1M119 0115b040
+	long GetSlot() { return Slot; }
 
 	// Static methods
 
