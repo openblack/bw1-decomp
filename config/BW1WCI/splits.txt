@@ -2609,21 +2609,21 @@ Black/RandomBuildingPlacement.cpp:
 	.rdata      start:0x0099A220 end:0x0099A234
 	.CRT$XCU    start:0x00A36FD4 end:0x00A36FE4 align:4
 	.data       start:0x00C7A530 end:0x00C7A660
-	.bss        start:0x00DD0300 end:0x00DD0990
+	.bss        start:0x00DD0300 end:0x00DD0980
 
 Black/RandomBuildingPlacementDefence.cpp:
 	.text       start:0x006F4C70 end:0x006F52D0
 	.rdata      start:0x0099A234 end:0x0099A240
 	.CRT$XCU    start:0x00A36FE4 end:0x00A36FF0 align:4
-	.data       start:0x00C7A660 end:0x00C7A6C8
-	.bss        start:0x00DD0990 end:0x00DD0998
+	.data       start:0x00C7A660 end:0x00C7A690
+	.bss        start:0x00DD0980 end:0x00DD0998
 
 Black/Rank.cpp:
 	.text       start:0x006F52D0 end:0x006F5920
 	.rdata      start:0x0099A240 end:0x0099A2C0
 	.rdata$r    start:0x00A29528 end:0x00A29614
 	.CRT$XCU    start:0x00A36FF0 end:0x00A36FF8 align:4
-	.data       start:0x00C7A6C8 end:0x00C7A6F8
+	.data       start:0x00C7A690 end:0x00C7A6F8
 	.bss        start:0x00DD0998 end:0x00DD0A90
 
 Black/Reaction.cpp:

@@ -2503,15 +2503,15 @@ Black/RandomBuildingPlacementDefence.cpp:
 	.text       start:0x0067BE20 end:0x0067BEC0
 	.rdata      start:0x008788E8 end:0x008788F4
 	.CRT$XCU    start:0x008F6F50 end:0x008F6F5C align:4
-	.data       start:0x00B2D110 end:0x00B2D148
-	.bss        start:0x00C70338 end:0x00C70360
+	.bss        start:0x00C70338 end:0x00C70350
 
 Black/Rank.cpp:
 	.text       start:0x0067BEC0 end:0x0067C000
 	.rdata      start:0x008788F4 end:0x00878954
 	.rdata$r    start:0x008EBCE0 end:0x008EBD7C
 	.CRT$XCU    start:0x008F6F5C end:0x008F6F64 align:4
-	.bss        start:0x00C70360 end:0x00C70448
+	.data       start:0x00B2D110 end:0x00B2D148
+	.bss        start:0x00C70350 end:0x00C70448
 
 Black/Reaction.cpp:
 	.text       start:0x0067C000 end:0x00680560

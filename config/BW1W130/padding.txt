@@ -3809,6 +3809,14 @@
 0x006D5508 copy_run 0x006D54C3  # PSysShield
 0x006D5528 copy_run 0x006D5508  # PSysShield
 0x006E2EDA padding_bytes b8e9e6feffff  # Rand
+0x006E4993 jmp_run 0x006E4744  # RandomBuildingPlacementDefence
+0x006E49BB jmp_run 0x006E4993  # RandomBuildingPlacementDefence
+0x006E4A05 copy_run 0x006E49BB  # RandomBuildingPlacementDefence
+0x006E4A4B copy_run 0x006E4A05  # RandomBuildingPlacementDefence
+0x006E4D74 jmp_run 0x006E4A4B  # RandomBuildingPlacementDefence
+0x006E4F83 copy_run 0x006E4D74  # RandomBuildingPlacementDefence
+0x006E4FA9 copy_run 0x006E4F83  # RandomBuildingPlacementDefence
+0x006E4FC2 copy_run 0x006E4FA9  # RandomBuildingPlacementDefence
 0x006EB853 jmp_run 0x006EB7E4  # Rock
 0x006EB8E6 copy_run 0x006EB853  # Rock
 0x006EB915 jmp_run 0x006EB8E6  # Rock
