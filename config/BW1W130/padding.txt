@@ -3250,6 +3250,11 @@
 0x0069EA79 jmp_run 0x0069E947  # PSysLoad
 0x0069EB41 copy_run 0x00686D59  # PSysLoad
 0x0069EBC8 copy_run 0x0069675B  # PSysLoad
+0x0069EF97 padding_bytes 77088bc7e928fcffff  # PSysLocal
+0x0069F063 padding_bytes d83d90f38a00d91d60fedc00c3  # PSysLocal
+0x0069F086 padding_bytes 00d84910d9590cc20400  # PSysLocal
+0x0069F25A padding_bytes d9e926feffff  # PSysLocal
+0x0069F448 padding_bytes 5d5b83c424c20400  # PSysLocal
 0x006AF833 jmp_run 0x006AF72B  # PSysProperties
 0x006AF867 copy_run 0x006AF833  # PSysProperties
 0x006AFA8B copy_run 0x006AF867  # PSysProperties
