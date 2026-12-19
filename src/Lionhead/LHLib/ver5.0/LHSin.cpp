@@ -1,4 +1,14 @@
+#include <windows.h>
+
+#include <Black/PCMain.h>                          /* For pc_main */
 #include <Lionhead/LH3DLib/development/LH3DMath.h> /* For LHSinTable */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>        /* For LHTerminate */
+#include <Lionhead/LHLog/ver4.0/LHRegistry.h>      /* For LHRegistrySetCurrentKey, RegistryRetrieveULong */
+
+// BW1W120 007db410 BW1M119 null
+void ParseCommandLineToArgv(int* argc, char*** argv);
+// BW1W120 007dbc30 BW1M119 null
+int __stdcall jmp_addr_0x007dbc30(HINSTANCE hInstance, HINSTANCE prev_instance, char* cmd_line, int cmd_show);
 
 long LHSinTable[2560] = {
 	0,      201,    402,    603,    804,    1005,   1206,   1407,   1608,   1809,   2010,   2211,   2412,   2613,
@@ -185,3 +195,36 @@ long LHSinTable[2560] = {
 	65327,  65343,  65358,  65372,  65386,  65400,  65412,  65424,  65436,  65446,  65457,  65466,  65475,  65483,
 	65491,  65498,  65505,  65511,  65516,  65520,  65524,  65528,  65531,  65533,  65534,  65535,
 };
+
+int __stdcall WinMain(HINSTANCE hInstance, HINSTANCE prev_instance, char* cmd_line, int cmd_show)
+{
+#ifndef VERSION_BW1W100
+	unsigned long isDeveloperPatch;
+	LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_CURRENT_USER);
+	if (RegistryRetrieveULong("Software\\Lionhead Studios Ltd\\Black & White", "IsDeveloperPatch", &isDeveloperPatch) !=
+	    LH_OK)
+	{
+		isDeveloperPatch = false;
+	}
+	if (isDeveloperPatch &&
+	    MessageBoxA(NULL,
+	                "This is a developer beta patch. There will be no support from EA regarding this patch for "
+	                "Black & White. When you  install this patch, you will only be able to play multiplayer "
+	                "with those people who have the same patch installed. If you want to report any bugs with "
+	                "this patch, please DO NOT contact EA customer support. Please fill in the  bugreport.txt "
+	                "file included with the patch and email it to bwbeta1@lionhead.com",
+	                "Lionhead", MB_OKCANCEL | MB_DEFBUTTON2) == IDCANCEL)
+	{
+		return 0;
+	}
+#endif
+
+	jmp_addr_0x007dbc30(hInstance, prev_instance, cmd_line, cmd_show);
+
+	int    argc;
+	char** argv;
+	ParseCommandLineToArgv(&argc, &argv);
+	pc_main(argc, argv);
+	LHTerminate();
+	return 0;
+}
