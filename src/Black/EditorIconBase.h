@@ -24,29 +24,29 @@ class EditorIconBase
 public:
 	// Static data
 
-	// BW1W120 00cc6368
+	// BW1W120 00cc6368 BW1M119 01b137bc
 	static LHRegion MouseOverRegion;
-	// BW1W120 00cc6378
+	// BW1W120 00cc6378 BW1M119 01b137d0
 	static LH3DColor DefaultInactiveColor;
-	// BW1W120 00cc637c
+	// BW1W120 00cc637c BW1M119 01b137d8
 	static LH3DColor DefaultTextColor;
-	// BW1W120 00cc6388
+	// BW1W120 00cc6388 BW1M119 01b137cc
 	static LH3DColor DefaultHiliteColor;
-	// BW1W120 00cc6390
+	// BW1W120 00cc6390 BW1M119 01b137dc
 	static GatheringText* DefaultIconFont;
-	// BW1W120 00cc6398
+	// BW1W120 00cc6398 BW1M119 01b137d4
 	static LH3DColor DefaultActiveColor;
-	// BW1W120 00cc639c
+	// BW1W120 00cc639c BW1M119 01b137b8
 	static char* MouseOverText;
-	// BW1W120 00cc6380
+	// BW1W120 00cc6380 BW1M119 01b137ac
 	static GatheringText* MouseOverStringFont;
 	// BW1W120 00cc6384 BW1M119 null
 	static uint32_t Unused;
-	// BW1W120 00cc638c
+	// BW1W120 00cc638c BW1M119 01b137b4
 	static LH3DColor MouseOverStringTextColor;
-	// BW1W120 00cc6394
+	// BW1W120 00cc6394 BW1M119 01b137b0
 	static LH3DColor MouseOverStringBackColor;
-	// BW1W120 00be9238
+	// BW1W120 00be9238 BW1M119 019725b0
 	static float TextHeight;
 
 	// Constructors
