@@ -55,7 +55,7 @@ UR_LightSheetOnObject::AtomData::~AtomData()
 	Previous = NULL;
 }
 
-void UR_LightSheetOnObject::AtomData::DrawAll()
+void UR_LightSheetOnObject::DrawLightSheets()
 {
 	for (AtomData* data = LightSheetOnObjectList.First; data != NULL; data = data->Next)
 	{

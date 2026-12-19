@@ -52,6 +52,8 @@ class DisplayGestures
 public:
 	// BW1W120 0068aba0 BW1M119 010887e0
 	static void SetLookingFor(const LookingForArray& looking_for);
+	// BW1W120 0068aa60 BW1M119 01017f70
+	static void AddDrawingAll();
 };
 
 #endif /* BW1_DECOMP_PSYS_GESTURE_INCLUDED_H */

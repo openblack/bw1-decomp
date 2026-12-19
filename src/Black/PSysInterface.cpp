@@ -3,17 +3,29 @@
 #include "GameTimeConstants.h"
 #include "PSysInterface.h"
 
-#include "Audio.h"           /* For GAudio */
-#include "ColourConstants.h" /* For White */
-#include "Game.h"            /* For GGame */
-#include "Global.h"          /* For GGlobal */
-#include "Interface.h"       /* For GInterface */
-#include "InterfaceStatus.h" /* For GInterfaceStatus */
-#include "JPSysInterface.h"  /* For GJPSysInterface */
-#include "MagicSysPhase.h"   /* For MagicSysPhase */
-#include "PSysFileData.h"    /* For PSysFileData */
-#include "PSysGlobal.h"      /* For PSysGlobal */
-#include "PSysUtilityPSys.h" /* For PSysUtilityPSys */
+#include "Audio.h"                /* For GAudio */
+#include "ColourConstants.h"      /* For White */
+#include "Creature.h"             /* For Creature */
+#include "CreatureReceiveSpell.h" /* For CreatureReceiveSpell */
+#include "FireEffect.h"           /* For FireEffect */
+#include "Game.h"                 /* For GGame */
+#include "GJAnimVolFX.h"          /* For GJAnimVolFX */
+#include "Global.h"               /* For GGlobal */
+#include "Interface.h"            /* For GInterface */
+#include "InterfaceStatus.h"      /* For GInterfaceStatus */
+#include "JPSysInterface.h"       /* For GJPSysInterface */
+#include "MagicSysPhase.h"        /* For MagicSysPhase */
+#include "MagicVortex.h"          /* For LandscapeVortex */
+#include "PSysEditor.h"           /* For PSysEditorInterface */
+#include "PSysFileData.h"         /* For PSysFileData */
+#include "PSysGesture.h"          /* For DisplayGestures */
+#include "PSysGlobal.h"           /* For PSysGlobal */
+#include "PSysLightMaps.h"        /* For PSysLightMaps */
+#include "PSysModifiers.h"        /* For DrawOffsetDecay */
+#include "PSysProperties.h"       /* For UR_Lightning_CollectionData */
+#include "PSysRules.h"            /* For UR_GesturingRecognised, UR_LightSheetOnObject, UR_VolFXOnObject */
+#include "PSysSound.h"            /* For PSysSoundsInterface */
+#include "PSysUtilityPSys.h"      /* For PSysUtilityPSys */
 
 // BW1W120 0068e8f0 BW1M119 014191c0
 void __stdcall GJLightningForkCallback(LH3DStorm* storm, LHPoint& pos, float radius);
@@ -26,8 +38,12 @@ static GJArray<PSysFileData*> FileData;
 static GJArray<const char*> FileNames;
 // BW1W120 00d4ebec
 static bool32_t ReloadFileData = false;
-// BW1W120 00d4ebf8
+// BW1W120 00d4ebf8 BW1M119 01b42914
 static float PhaseFraction = 0.0f;
+// BW1W120 00d4ebfc BW1M119 01b42910
+static long TimerCount = 0;
+// BW1W120 00d4ebf4 BW1M119 01b42918
+static bool32_t DebugDrawFireEffects = false;
 
 static IMMERSION_EFFECT_TYPE PickupImmersion(bool32_t wood)
 {
@@ -84,6 +100,64 @@ void PSysGlobal::StopAVISequence(SCRIPT_AVI_SEQUENCE sequence)
 	{
 		GGame::g_game->EndFallingSpellVideo();
 	}
+}
+
+void PSysGlobal::LoadNextFileData()
+{
+	static long preloadIndex = 0;
+	if (preloadIndex != ARRAY_SIZE(PreloadTypes) && GGame::g_game->GetGameTurn() % PSYS_PRELOAD_INTERVAL == 0)
+	{
+		GJPSysInterface::LoadFileData(PreloadTypes[preloadIndex]);
+		preloadIndex++;
+	}
+}
+
+void PSysGlobal::GameLoopStart()
+{
+	if (RunGameLoop)
+	{
+		LoadNextFileData();
+		UR_Lightning_CollectionData::ValidateRefs();
+	}
+}
+
+void PSysGlobal::GameLoopEnd()
+{
+	if (RunGameLoop)
+	{
+		LandscapeVortex::ProcessAll();
+		GJAnimVolFX::ProcessAll();
+		PSysUtilityPSys::Instance->GameLoop();
+		PSysSoundsInterface::Process();
+		PSysLightMaps::ProcessLightMaps();
+	}
+}
+
+void PSysGlobal::DrawLoop()
+{
+	if (DebugDrawFireEffects)
+		FireEffect::DebugDraw();
+	PSysEditorInterface::Draw3D();
+	if (RunDrawLoop)
+	{
+		GJAnimVolFX::DrawAll();
+		UR_VolFXOnObject::DrawVolFXs();
+		PSysUtilityPSys::Instance->DrawLoop();
+		UR_GesturingRecognised::AtomData::DrawLightSheets();
+		UR_LightSheetOnObject::DrawLightSheets();
+		DisplayGestures::AddDrawingAll();
+		UpdateTimer();
+		DrawOffsetDecay::ProcessList();
+		Creature* creature = GGame::g_game->MyPlayer()->GetCreature();
+		if (creature != NULL)
+			creature->ReceiveSpell->DrawTargetGraphic();
+	}
+}
+
+void PSysGlobal::ResetTimer()
+{
+	PhaseFraction = 0.0f;
+	TimerCount = 0;
 }
 
 float MagicSysPhase::GetPhase()

@@ -2319,9 +2319,6 @@ public:
 		GLightSheet* Sheet;
 		uint32_t     Colour;
 
-		// BW1W120 0069c890 BW1M119 inlined
-		static void DrawAll();
-
 		// BW1W120 0069c820 BW1M119 inlined
 		virtual ~AtomData();
 		// BW1W120 0069c810 BW1M119 inlined
@@ -2339,6 +2336,9 @@ public:
 
 	// BW1W120 0069c8b0 BW1M119 0142f8a0
 	UR_LightSheetOnObject(PersistentOwner* owner);
+
+	// BW1W120 0069c890 BW1M119 010175b0
+	static void DrawLightSheets();
 
 	// BW1W120 006b0300 BW1M119 0146a010
 	virtual void DefineProperties(PropertyList* list);
@@ -2381,6 +2381,9 @@ public:
 	// BW1W120 0069cda0 BW1M119 0142f170
 	UR_VolFXOnObject(PersistentOwner* owner);
 
+	// BW1W120 0069ce50 BW1M119 01018b70
+	static void DrawVolFXs();
+
 	// BW1W120 006b0460 BW1M119 01469c70
 	virtual void DefineProperties(PropertyList* list);
 	// BW1W120 0069cee0 BW1M119 0142ebb0
@@ -2407,6 +2410,9 @@ public:
 	class AtomData
 	{
 	public:
+		// BW1W120 006883c0 BW1M119 01017730
+		static void DrawLightSheets();
+
 		// BW1W120 00688200 BW1M119 014129f0
 		virtual ~AtomData();
 	};

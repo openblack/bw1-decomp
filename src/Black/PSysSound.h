@@ -51,4 +51,11 @@ public:
 static_assert(offsetof(PSysSound, Core) == 0x38, "PSysSound core offset is incorrect");
 static_assert(sizeof(PSysSound) == 0x40, "PSysSound size is incorrect");
 
+class PSysSoundsInterface
+{
+public:
+	// BW1W120 006d0ea0 BW1M119 0108fd10
+	static void Process();
+};
+
 #endif /* BW1_DECOMP_P_SYS_SOUND_INCLUDED_H */
