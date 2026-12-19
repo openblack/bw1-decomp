@@ -50,11 +50,7 @@ public:
 	// Override methods
 
 	// BW1W120 0063e870 BW1M119 0111a8c0
-	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
-	{
-		info_count = ARRAY_SIZE(Infos);
-		return Infos;
-	}
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count);
 
 	// Static data
 

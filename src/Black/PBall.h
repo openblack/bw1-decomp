@@ -8,12 +8,12 @@
 
 #include <Lionhead/LHLib/ver5.0/LHListNode.h> /* For struct LHListNode */
 
+#include "BallInfo.h"     /* For class GPBallInfo */
 #include "MobileObject.h" /* For struct MobileObject */
 
 // Forward Declares
 
 class Base;
-class GPBallInfo;
 class Object;
 
 enum PBALL_STATE
@@ -56,5 +56,11 @@ public:
 	bool32_t KickBall(const MapCoords& destination, float speed, float lift);
 };
 static_assert(sizeof(PBall) == 0x74, "Data type is of wrong size");
+
+inline GBaseInfo* GPBallInfo::GetBaseInfo(uint32_t& info_count)
+{
+	info_count = ARRAY_SIZE(Infos);
+	return Infos;
+}
 
 #endif /* BW1_DECOMP_P_BALL_INCLUDED_H */
