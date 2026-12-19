@@ -1,3 +1,5 @@
+#include <re_common.h>
+
 #include "GameTimeConstants.h"
 #include "Workshop.h"
 
@@ -34,6 +36,28 @@ uint32_t Workshop::GetSaveType()
 char* Workshop::GetDebugText()
 {
 	return "WorkShop:";
+}
+
+uint32_t Workshop::GetScaffoldCount()
+{
+	return ScaffoldCount;
+}
+
+unsigned long Workshop::GetNextScaffoldIndex()
+{
+	for (unsigned long i = 0; i < ARRAY_SIZE(ScaffoldSlots); i++)
+	{
+		if (ScaffoldSlots[i] == WORKSHOP_SCAFFOLD_SLOT_EMPTY)
+		{
+			return i;
+		}
+	}
+	return 0;
+}
+
+int Workshop::GetSpaceInStore()
+{
+	return ARRAY_SIZE(ScaffoldSlots) - (ProductionTimeLeft != 0) - GetScaffoldCount();
 }
 
 bool32_t Workshop::DeleteObjectAndTakeResource(Object* object, GInterfaceStatus* status)
