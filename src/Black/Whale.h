@@ -15,6 +15,16 @@ class GameThing;
 class GameThingWithPos;
 struct MapCoords;
 class Object;
+struct LHPoint;
+
+#define WHALE_COLOUR          0xff303070
+#define WHALE_SCALE           2.0f
+#define WHALE_SPRAY_INTERVAL  50
+#define WHALE_SPRAY_GROWTH    10.0f
+#define WHALE_SPRAY_ASPECT    0.5f
+#define WHALE_SPRAY_AGE_SPEED 0.5f
+#define WHALE_SPRAY_FRAME     49
+#define WHALE_SPRAY_COLOUR    0x90ffffff
 
 class Whale : public MobileObject
 {
@@ -28,8 +38,11 @@ public:
 	// BW1W120 00774c50 BW1M119 01168ea0
 	static Whale* Create(const MapCoords& coords, const GMobileObjectInfo* info, Object* parent, float y_angle,
 	                     float scale);
+	// BW1W120 00775170 BW1M119 011683d0
+	void Spray(LHPoint* pos);
 
-	uint8_t           field_0x68[0x8];
+	float             Speed;
+	float             Heading;
 	LHListNode<Whale> next;
 
 	// Override methods
@@ -53,7 +66,7 @@ public:
 	// BW1W120 00774e10 BW1M119 01168c50
 	virtual void Draw();
 	// BW1W120 00774ca0 BW1M119 01168cd0
-	virtual void CallVirtualFunctionsForCreation(const MapCoords& param_1);
+	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
 	// BW1W120 00561270 BW1M119 01168170
 	virtual bool InteractsWithPhysicsObjects() { return true; }
 	// BW1W120 00561290 BW1M119 01168130
@@ -61,6 +74,8 @@ public:
 
 	// BW1W120 00561250 BW1M119 inlined
 	Whale() {}
+	// BW1W120 00774ba0 BW1M119 01169240
+	Whale(const MapCoords& coords, const GMobileObjectInfo* info, Object* parent, float y_angle, float scale);
 };
 
 #endif /* BW1_DECOMP_WHALE_INCLUDED_H */

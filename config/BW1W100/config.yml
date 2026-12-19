@@ -2563,6 +2563,11 @@ add_relocations:
   - source: 0x006E86CC
     type: x86_rel32
     target: '?GetDistanceInMetres@GUtils@@SAMABUMapCoords@@0@Z'
+# Whale.cpp: Whale::Spray's loop stops at the Flags member one past GWater::g_circle.
+  - source: 0x007020D8
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE00C
 # libcpmt's string.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list.
   - source: 0x00729250
     type: x86_abs32

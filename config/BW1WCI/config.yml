@@ -2037,6 +2037,11 @@ add_relocations:
     type: x86_abs32
     target: '?StateTable@VillagerStateTableEntry@@2PAU1@A'
     addend: 0x70
+# Whale.cpp: Whale::Spray's loop stops at the Flags member one past GWater::g_circle.
+  - source: 0x00791388
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE00C
 # WorshipSpellIcon::PutFullyChargedPowerUpSeedInHand calls PlaceObjectInMagicHand.
   - source: 0x00797FC0
     type: x86_rel32

@@ -2182,6 +2182,11 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@DesireFunctions@@2PAV1@A'
     addend: 0x6E8
+# Whale.cpp: Whale::Spray's loop stops at the Flags member one past GWater::g_circle.
+  - source: 0x00779F98
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE00C
 # WinCondition.cpp's std::getline: the catch funclet's continuation address and the catch handler entry in its
 # .xdata$x handler table point inside the function (dtk leaves both unrelocated).
   - source: 0x0077DAA9
