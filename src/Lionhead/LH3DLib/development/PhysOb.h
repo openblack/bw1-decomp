@@ -182,7 +182,7 @@ struct PhysOb
 	// BW1W120 007fd140 BW1M119 01084510 (LHCombined Release)
 	void FillPositionMatrixGameFriendly(LHMatrix& matrix);
 #ifdef VERSION_BW1WCI
-	// BW1WCI 0081a160 BW1MCI119 null
+	// BW1WCI 0081a160 BW1MCI119 010841c0 (LHCombined Release)
 	bool CheckVGround();
 #else
 	// BW1W120 007fd4d0 BW1M119 01083960 (LHCombined Release)
