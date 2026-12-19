@@ -23,9 +23,10 @@
 #include "MPFEConnectionStatus.h" /* For MPFEConnectionStatus */
 #include "MPFEConnectionType.h"   /* For MPFEConnectionType */
 #include "MPFEData.h"             /* For MPFEData */
-#include "BWLan.h"                /* For BW_LAN_LISTENER_PORT */
 #include "Network.h"              /* For SpecialMessageCallback */
 #include "alexmfc.h"              /* For SetupBox */
+
+#define IP_SPECIAL_DIALOG_CONNECTION_PORT 2613
 
 IPSpecialDialog* IPSpecialDialog::Instance;
 
@@ -96,6 +97,11 @@ void IPSpecialDialog::InitControls()
 	setup_box->SetFocusControl(TextEdit);
 }
 
+static inline wchar_t* GetDialogText()
+{
+	return IPSpecialDialog::Instance->TextEdit->label;
+}
+
 void __stdcall IPSpecialDialog::ControlCallback(int event, SetupBox* box, SetupControl* control, int x, int y)
 {
 	switch (event)
@@ -144,7 +150,7 @@ void __stdcall IPSpecialDialog::ControlCallback(int event, SetupBox* box, SetupC
 	}
 	if (Instance->Mode == IP_SPECIAL_DIALOG_MODE_TEXT_REPLY)
 	{
-		SpecialMessageCallback(Instance->TextEdit->label);
+		SpecialMessageCallback(GetDialogText());
 		DialogBoxBase::Hide();
 		return;
 	}
@@ -160,25 +166,25 @@ void __stdcall IPSpecialDialog::ControlCallback(int event, SetupBox* box, SetupC
 		DialogBoxBase::Hide();
 		DialogBoxBase::HideAll();
 		static LHLocalLobbyInfo lobbyInfo;
-		strcpy(name, WCHAR2CHAR(Instance->TextEdit->label));
+		strcpy(name, WCHAR2CHAR(GetDialogText()));
 		LHTransportInfo broadcastListener((LH_TRANSPORT_TYPE)0);
-		LHTransportInfo connectionAcceptor(WCHAR2CHAR(Instance->TextEdit->label), BW_LAN_LISTENER_PORT);
+		LHTransportInfo connectionAcceptor(WCHAR2CHAR(GetDialogText()), IP_SPECIAL_DIALOG_CONNECTION_PORT);
 		lobbyInfo.Initialise(name, &connectionAcceptor, &broadcastListener, NULL, LH_USER_ID::CATEGORY_LOBBY_SERVER,
 		                     false);
 		static MPFEChannelDetails* channel = NULL;
 		if (channel != NULL)
 			delete channel;
 #if defined(VERSION_BW1W100)
-		channel = NEW(173) MPFEChannelDetails(Instance->TextEdit->label, false, 0, false, NULL,
-		                                      LHVersion::GetModuleChecksum(), &lobbyInfo);
+		channel = NEW(173)
+			MPFEChannelDetails(GetDialogText(), false, 0, false, NULL, LHVersion::GetModuleChecksum(), &lobbyInfo);
 #else
-		channel = NEW(173) MPFEChannelDetails(Instance->TextEdit->label, false, 0, false, NULL,
-		                                      LHVersion::GetModuleChecksum(), &lobbyInfo, MPFE_MAX_PLAYERS_UNKNOWN);
+		channel = NEW(173) MPFEChannelDetails(GetDialogText(), false, 0, false, NULL, LHVersion::GetModuleChecksum(),
+		                                      &lobbyInfo, MPFE_MAX_PLAYERS_UNKNOWN);
 #endif
 		MPFEData::Data.CurrentChannel = channel;
 		Instance->JoinedRoom = false;
 		LayerCommunication::Connected = true;
-		MPFEData::Data.GetLayer()->CreateOrJoinRoom(Instance->TextEdit->label, L"", channel);
+		MPFEData::Data.GetLayer()->CreateOrJoinRoom(GetDialogText(), L"", channel);
 		if (!Instance->JoinedRoom)
 		{
 			DialogBoxBase::HideAll();

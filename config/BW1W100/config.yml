@@ -898,6 +898,12 @@ add_relocations:
   - source: 0x00598A41
     type: x86_abs32
     target: '_GUID_Feelit_SawtoothDown'
+  - source: 0x0059D730
+    type: x86_rel32
+    target: '??0?$LHLinkedList@PAVLHPlayer@@@@QAE@XZ'
+  - source: 0x0059D874
+    type: x86_rel32
+    target: '??1MPFEChannelDetails@@QAE@XZ'
 # Landscape.cpp: GLandscape::Open clears LH3DIsland::g_index_block up to its end, and GLandscape::Draw's two loops
 # over GWater::g_circle stop at its end (the first one tests the Flags member of each entry).
   - source: 0x005A4EE8
