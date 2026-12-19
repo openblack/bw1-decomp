@@ -138,6 +138,11 @@ const GWorshipSiteInfo* WorshipTotem::GetInfo() const
 	return Site->GetInfo();
 }
 
+MESH_LIST WorshipTotem::GetMesh() const
+{
+	return GetInfo()->mesh;
+}
+
 float WorshipTotem::CalculateDesireForFood()
 {
 	return Site->CalculateDesireForFood();
