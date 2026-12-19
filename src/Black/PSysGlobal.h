@@ -15,6 +15,9 @@ struct LHPoint;
 struct MapCoords;
 class Object;
 
+#define PSYS_GLOBAL_EXPLODE_OBJECT_MESH_FORCE  15.0f
+#define PSYS_GLOBAL_EXPLODE_OBJECT_MESH_UNUSED 3.0f
+
 class PSysGlobal
 {
 public:
