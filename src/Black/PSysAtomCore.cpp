@@ -212,9 +212,7 @@ void AtomCore::GetLastGlobalMovement(LHPoint* movement) const
 {
 	if (DrawPosState == DRAW_POS_STATE_READY)
 	{
-		*movement = LHPoint(LastDrawPosInfo.Transform._41 - DrawPosInfo.Transform._41,
-		                    LastDrawPosInfo.Transform._42 - DrawPosInfo.Transform._42,
-		                    LastDrawPosInfo.Transform._43 - DrawPosInfo.Transform._43);
+		*movement = LastDrawPosInfo.Transform.GetPos() - DrawPosInfo.Transform.GetPos();
 	}
 	else
 	{
