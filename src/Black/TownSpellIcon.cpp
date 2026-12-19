@@ -21,6 +21,11 @@
 // BW1W120 00da39c4 BW1M119 null
 static uint32_t UnusedStatic = 0;
 
+#ifndef VERSION_BW1W100
+// BW1W120 00748f60 BW1M119 null
+void fn_00748F60();
+#endif
+
 TownSpellIcon::TownSpellIcon(const MapCoords& coords, const GSpellIconInfo* icon_info, const GSpellSeedInfo* seed_info,
                              Town* town, float y_angle, float scale, float percent_built, int under_construction)
 	: SpellIcon(coords, icon_info, seed_info, y_angle, scale, percent_built, under_construction)
@@ -186,6 +191,10 @@ WorshipSpellIcon* TownSpellIcon::GetWorshipSpellIcon()
 	}
 	return icon;
 }
+
+#ifndef VERSION_BW1W100
+void fn_00748F60() {}
+#endif
 
 bool32_t TownSpellIcon::Save(GameOSFile& file)
 {

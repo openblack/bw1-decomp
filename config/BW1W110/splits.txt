@@ -3068,7 +3068,7 @@ Black/TownCentre.cpp:
 
 Black/TownDesire.cpp:
 	.text       start:0x00738CE0 end:0x0073CC60
-	.rdata      start:0x00989FF8 end:0x0098A084
+	.rdata      start:0x00989FF8 end:0x0098A07C
 	.rdata$r    start:0x009A98F8 end:0x009A9994
 	.CRT$XCU    start:0x009B71E4 end:0x009B71FC align:4
 	.data       start:0x00C11E1C end:0x00C11F94
@@ -3076,19 +3076,21 @@ Black/TownDesire.cpp:
 
 Black/TownSpellIcon.cpp:
 	.text       start:0x0073CC60 end:0x0073D3E0
+	.rdata      start:0x0098A07C end:0x0098A084
 	.CRT$XCU    start:0x009B71FC end:0x009B7200 align:4
-	.data       start:0x00C11F94 end:0x00C12030
+	.data       start:0x00C11F94 end:0x00C11FB4
 	.bss        start:0x00D92690 end:0x00D92698
 
 Black/TownStats.cpp:
 	.text       start:0x0073D3E0 end:0x0073DE90
+	.data       start:0x00C11FB4 end:0x00C1202C
 
 Black/Tree.cpp:
 	.text       start:0x0073DE90 end:0x007409B0
 	.rdata      start:0x0098A084 end:0x0098A0FC
 	.rdata$r    start:0x009A9998 end:0x009A99EC
 	.CRT$XCU    start:0x009B7200 end:0x009B720C align:4
-	.data       start:0x00C12030 end:0x00C12068
+	.data       start:0x00C1202C end:0x00C12068
 	.bss        start:0x00D92698 end:0x00D94474
 
 Black/TribeInfo.cpp:
