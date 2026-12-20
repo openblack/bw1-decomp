@@ -11,10 +11,33 @@ float TempleChallenge::GetSuccess() const
 	return Success;
 }
 
+bool32_t TempleChallenge::IsCompleted() const
+{
+	return Success == 1.0;
+}
+
 bool32_t ChallengeRoom::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message)
 {
 	PictureRoomBase::UpdateMouse(coord, message);
 	return true;
+}
+
+unsigned long ChallengeRoom::GetNumberOfChallenges()
+{
+	return Challenges.count;
+}
+
+unsigned long ChallengeRoom::GetNumberOfCompletedChallenges()
+{
+	unsigned long completed = 0;
+	for (LHLinkedNode<TempleChallenge*>* node = Challenges.GetStart(); node != NULL; node = node->next.Get())
+	{
+		if (node->payload->IsCompleted())
+		{
+			completed++;
+		}
+	}
+	return completed;
 }
 
 bool32_t ChallengeRoom::CreateChallengeFiles(char* path)
@@ -33,4 +56,14 @@ void ChallengeRoom::ChallengeSave(GameOSFile& file)
 	{
 		Challenges.GetAtPosition(i)->SaveChallenge(file);
 	}
+}
+
+unsigned long ChallengeRoom::GetNumOfChallenges()
+{
+	return Challenges.count;
+}
+
+TempleChallenge* ChallengeRoom::GetChallengeAtPosition(unsigned long position)
+{
+	return Challenges.GetAtPosition(position);
 }
