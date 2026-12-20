@@ -8,9 +8,11 @@
 #include <Lionhead/LHLib/ver5.0/LHLinkedList.h>   /* For class LHLinkedList */
 #include <re_common.h>                            /* For bool32_t */
 
-#define DANCE_LIGHT_BITMAP_SIZE        (6 * 6 * 3)
+#define DANCE_LIGHT_BITMAP_WIDTH       6
+#define DANCE_LIGHT_BITMAP_SIZE        (DANCE_LIGHT_BITMAP_WIDTH * DANCE_LIGHT_BITMAP_WIDTH * 3)
 #define DANCE_LIGHT_BITMAP_NAME_LENGTH 256
 #define DANCE_LIGHT_NOT_ATTACHED       0xffffffff
+#define DANCE_LIGHT_BRIGHTNESS_STEPS   10
 
 enum DANCE_LIGHT_BITMAP
 {

@@ -1234,7 +1234,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/Dance.cpp"),
             GameCodeObject(NonMatching, "Black/DanceGroup.cpp"),
             GameCodeObject(NonMatching, "Black/DanceKey.cpp"),
-            GameCodeObject(NonMatching, "Black/DanceLight.cpp"),
+            GameCodeObject(Matching, "Black/DanceLight.cpp"),
             GameCodeObject(Matching, "Black/DanceShape.cpp"),
             GameCodeObject(Matching, "Black/Data.cpp"),
             GameCodeObject(Matching, "Black/DeadTree.cpp"),
