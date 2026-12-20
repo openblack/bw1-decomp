@@ -34,15 +34,26 @@ struct MusicMoodPacket
 };
 
 class Archive;
+#ifdef VERSION_BW1W100
+class LH_AudioSystem;
+#endif
 struct MusicMood;
 
 class MusicMoodController
 {
 public:
 	// BW1W120 00d06438
+#ifdef VERSION_BW1W100
+	static bool CreatureMusicMoodEnabled;
+#else
 	static unsigned int CreatureMusicMoodEnabled;
+#endif
+#ifdef VERSION_BW1W100
+	static void Init(LH_AudioSystem* audio_system);
+#else
 	// BW1W120 00634020 BW1M119 01114300
 	static void Init();
+#endif
 	// BW1W120 00634040 BW1M119 011142a0
 	static void Close();
 	// BW1W120 00633ef0 BW1M119 01090dc0
@@ -51,8 +62,12 @@ public:
 	static MusicEmotion* GetCurrentMusicEmotion();
 	// BW1W120 00634230 BW1M119 01113d80
 	static void WriteDatabase(Archive* archive);
+#ifdef VERSION_BW1W100
+	static void ReadDatabase(Archive* archive);
+#else
 	// BW1W120 006340e0 BW1M119 01113ef0
 	static void ReadDatabase(Archive* archive, bool local_player);
+#endif
 	// BW1W120 00634300 BW1M119 01113c90
 	static void CleanMem();
 	// BW1W120 00634050 BW1M119 01114170

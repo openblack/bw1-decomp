@@ -803,7 +803,11 @@ void Creature::Initialise(const MapCoords& coords, const CreatureInfo* info, GPl
 	smoke = NULL;
 	if (GGame::g_game->MyPlayer() == player)
 	{
+#ifdef VERSION_BW1W100
+		MusicMoodController::ReadDatabase(NULL);
+#else
 		MusicMoodController::ReadDatabase(NULL, true);
+#endif
 		MusicMoodCallbacks::SendPacket = CreatureMusicMoodCallback;
 		MusicMoodCallbacks::UpdateEmotion = CreatureMusicMoodUpdateCallback;
 	}

@@ -456,7 +456,9 @@ void InitStaticsValues()
 	LH3DAtmos::amaptime = 1;
 	LH3DFade::SetColor(LH3DColor(0));
 	CreatureRoom::CreatureInTemple = true;
+#ifndef VERSION_BW1W100
 	MusicMoodController::Init();
+#endif
 	CurrentRoom = TEMPLE_ROOM_COUNT;
 }
 

@@ -3,6 +3,10 @@
 #include <windows.h>
 #include <mmsystem.h>
 #include <time.h>
+#ifdef VERSION_BW1W100
+#include "MusicMoodController.h"
+bool MusicMoodController::CreatureMusicMoodEnabled;
+#endif
 #include "GameTimeConstants.h"
 #include "CreatureAttitudeConstants.h"
 #include "ColourConstants.h"
@@ -12,6 +16,9 @@
 #include "MusicMoodController.h"
 #include "MusicMood.h"
 #include "Serialise.h"
+#ifdef VERSION_BW1W100
+#include <Lionhead/LHAudio/ver7.0/LH_AudioSystem.h>
+#endif
 
 // BW1W120 00bfddf4
 static uint32_t RedbookDiscIDKeys[] = {
@@ -33,6 +40,9 @@ static float UpdateTimer;
 static MusicMood* Moods;
 // BW1W120 00d410d0
 static MusicEmotion NullEmotion;
+#ifdef VERSION_BW1W100
+static LH_AudioSystem* AudioSystem;
+#endif
 
 // BW1W120 00633c20 BW1M119 null
 unsigned int redbook_tracklength(unsigned int device_id, int track, unsigned int* start, unsigned int* end);
@@ -210,6 +220,65 @@ void MusicMoodController::UpdateCallback()
 		MusicMoodCallbacks::UpdateEmotion(*GetCurrentMusicEmotion());
 }
 
+#ifdef VERSION_BW1W100
+void MusicMoodController::UpdateOnGameTurn(float delta_time, bool reset)
+{
+	if (!reset)
+	{
+		if (!CreatureMusicMoodEnabled)
+			return;
+	}
+	else
+		UpdateTimer = MUSIC_MOOD_RESET_TIME;
+	UpdateTimer -= delta_time;
+	if (UpdateTimer < 0.0f)
+	{
+		UpdateTimer = MUSIC_MOOD_INACTIVE_UPDATE_TIME;
+		if (AudioSystem != NULL && AudioSystem->LHRedbookIsActive())
+		{
+			UpdateTimer = MUSIC_MOOD_ACTIVE_UPDATE_TIME;
+			unsigned int device_id = AudioSystem->LHRedbookGetHandle();
+			if (redbook_status(device_id))
+			{
+				unsigned int track = redbook_gettrack(device_id);
+				unsigned int numTracks = redbook_numtracks(device_id);
+				unsigned int discID = redbook_discid(device_id);
+				if (numTracks != 0 && track != 0 && discID != 0)
+				{
+					if (discID != CurrentMusicID || track != CurrentTrack || CurrentMood == NULL ||
+					    CurrentMood->NumTracks != numTracks)
+					{
+						UpdateCallback();
+						CurrentMusicID = discID;
+						CurrentTrack = track;
+						for (CurrentMood = Moods; CurrentMood != NULL; CurrentMood = CurrentMood->Next)
+						{
+							if (CurrentMood->MusicID == discID)
+								break;
+						}
+						if (CurrentMood == NULL)
+						{
+							CurrentMood = GetNewMood();
+							CurrentMood->MusicID = CurrentMusicID;
+						}
+						CurrentMood->SetNumTracks(numTracks);
+						time((time_t*)&CurrentMood->LastPlayed);
+						SendPacket();
+					}
+					return;
+				}
+			}
+			UpdateTimer = MUSIC_MOOD_NO_MUSIC_UPDATE_TIME;
+			SetNullMood();
+		}
+		else
+		{
+			UpdateTimer = MUSIC_MOOD_INACTIVE_UPDATE_TIME;
+			SetNullMood();
+		}
+	}
+}
+#else
 void MusicMoodController::UpdateOnGameTurn(float delta_time, bool reset)
 {
 	if (reset)
@@ -260,12 +329,21 @@ void MusicMoodController::UpdateOnGameTurn(float delta_time, bool reset)
 		}
 	}
 }
+#endif
 
+#ifdef VERSION_BW1W100
+void MusicMoodController::Init(LH_AudioSystem* audio_system)
+{
+	AudioSystem = audio_system;
+	ReadDatabase(NULL);
+}
+#else
 void MusicMoodController::Init()
 {
 	ReadDatabase(NULL, false);
 	CleanMem();
 }
+#endif
 
 void MusicMoodController::Close()
 {
@@ -291,12 +369,47 @@ MusicMood* MusicMoodController::GetNewMood()
 		oldest->SetNumTracks(0);
 		return oldest;
 	}
+#ifdef VERSION_BW1W100
+	MusicMood* newMood = NEW(300) MusicMood;
+#else
 	MusicMood* newMood = NEW(304) MusicMood;
+#endif
 	newMood->Next = Moods;
 	Moods = newMood;
 	return newMood;
 }
 
+#ifdef VERSION_BW1W100
+void MusicMoodController::ReadDatabase(Archive* archive)
+{
+	UpdateCallback();
+	CleanMem();
+	if (archive != NULL)
+	{
+		for (;;)
+		{
+			unsigned long musicID;
+			*archive >> musicID;
+			if (musicID == 0)
+				break;
+			MusicMood* mood = GetNewMood();
+			mood->MusicID = musicID;
+			*archive >> mood->LastPlayed;
+			int numTracks;
+			*archive >> numTracks;
+			mood->SetNumTracks(numTracks);
+			int track;
+			for (*archive >> track; track != 0; *archive >> track)
+			{
+				track--;
+				*archive >> mood->Emotions[track].Mood;
+				*archive >> mood->Emotions[track].Fear;
+			}
+		}
+	}
+	SendPacket();
+}
+#else
 void MusicMoodController::ReadDatabase(Archive* archive, bool local_player)
 {
 	UpdateCallback();
@@ -346,6 +459,7 @@ void MusicMoodController::ReadDatabase(Archive* archive, bool local_player)
 	}
 	SendPacket();
 }
+#endif
 
 void MusicMoodController::WriteDatabase(Archive* archive)
 {

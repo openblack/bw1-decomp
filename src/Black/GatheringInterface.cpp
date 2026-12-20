@@ -65,8 +65,10 @@ char16_t*                 FriendsText;
 LHTimer                   OnlineTimer;
 LH_USER_ID                FriendIDs[GatheringBox::MAX_FRIENDS];
 unsigned int              MP3PlayerEnabled = 0;
-unsigned int              MusicMoodController::CreatureMusicMoodEnabled = 0;
-GatheringBox*             GatheringBox::Instance = NULL;
+#ifndef VERSION_BW1W100
+unsigned int MusicMoodController::CreatureMusicMoodEnabled = 0;
+#endif
+GatheringBox* GatheringBox::Instance = NULL;
 
 uint32_t __stdcall CatDraw(SetupList* list, int index, int x_min, int y_min, int x_max, int y_max, int clip_min,
                            int clip_max)
