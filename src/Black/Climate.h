@@ -61,6 +61,9 @@ struct TempInfo
 	float GetGoalTemp() { return GoalTemp; }
 };
 
+#define CLIMATE_WIND_RAIN_MIDPOINT 0.5
+#define CLIMATE_WIND_RAIN_SPREAD   5.0
+
 struct WindInfo
 {
 	float X;
