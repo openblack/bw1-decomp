@@ -48110,7 +48110,6 @@ lbl_00C02837 = .data:0x00C02837; // type:object size:0x25
 ??_C@_0CF@JAGD@?4?2data?2spells?2meshes?2O_Bibble_up@ = .data:0x00C0285C; // type:object size:0x25 scope:global data:string comdat
 lbl_00C02881 = .data:0x00C02881; // type:object size:0x2F
 _HandGlowMaterialType = .data:0x00C028B0; // type:object size:0x4 scope:local
-??_C@_0BP@NPJK@C?3?2dev?2MP?2Black?2PSysHandFX?4cpp?$AA@ = .data:0x00C028B4; // type:object size:0x1E scope:global data:string comdat
 lbl_00C028B4 = .data:0x00C028B4; // type:object size:0x1F data:string
 ??_R0?AVBand@PHandFX@@@8 = .data:0x00C028D8; // type:object size:0x1B
 ??_R0?AVPSysHandFX@@@8 = .data:0x00C028F8; // type:object size:0x19
