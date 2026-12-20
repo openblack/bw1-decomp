@@ -1186,12 +1186,19 @@ Black/Flock.cpp:
 	.bss        start:0x00D51188 end:0x00D51190
 
 Black/FootBall.cpp:
-	.text       start:0x00533FC0 end:0x00537D90
-	.rdata      start:0x008E2610 end:0x008E2F98
+	.text       start:0x00533FC0 end:0x00536F40
+	.rdata      start:0x008E2610 end:0x008E2F88
 	.rdata$r    start:0x00A2C7B8 end:0x00A2C86C
-	.CRT$XCU    start:0x00A468A0 end:0x00A468BC align:4
-	.data       start:0x00C6A7B8 end:0x00C6A9B0
-	.bss        start:0x00D51190 end:0x00D5131C
+	.CRT$XCU    start:0x00A468A0 end:0x00A468B0 align:4
+	.data       start:0x00C6A7B8 end:0x00C6A844
+	.bss        start:0x00D51190 end:0x00D51308
+
+Black/FootballProcess.cpp:
+	.text       start:0x00536F40 end:0x00537D90
+	.rdata      start:0x008E2F88 end:0x008E2F94
+	.CRT$XCU    start:0x00A468B0 end:0x00A468BC align:4
+	.data       start:0x00C6A844 end:0x00C6A9B0
+	.bss        start:0x00D51308 end:0x00D5131C
 
 Black/Footpath.cpp:
 	.text       start:0x00537D90 end:0x0053CA50
