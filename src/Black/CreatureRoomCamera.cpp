@@ -10,7 +10,6 @@
 #include "CreatureRoom.h"      /* For class CreatureRoom */
 #include "GameTimeConstants.h" /* For SecondsPerYear */
 
-// BW1W120 00c27838
 bool32_t (*CreatureRoom::ControlSetCallbacks[CREATURE_ROOM_CONTROL_COUNT])(CallbackData& data) = {
 	CreatureRoom::CreatureScrollCreatureSet, //
 	CreatureRoom::CreatureScrollFightSet,    //
@@ -18,7 +17,6 @@ bool32_t (*CreatureRoom::ControlSetCallbacks[CREATURE_ROOM_CONTROL_COUNT])(Callb
 	CreatureRoom::CreatureScrollMagicSet,    //
 };
 
-// BW1W120 00c27848
 bool32_t (*CreatureRoom::ControlGetCallbacks[CREATURE_ROOM_CONTROL_COUNT])(CallbackData& data) = {
 	CreatureRoom::CreatureScrollCreatureGet, //
 	CreatureRoom::CreatureScrollFightGet,    //
@@ -26,7 +24,6 @@ bool32_t (*CreatureRoom::ControlGetCallbacks[CREATURE_ROOM_CONTROL_COUNT])(Callb
 	CreatureRoom::CreatureScrollMagicGet,    //
 };
 
-// BW1W120 00c27858
 ControlDescriptionData CreatureRoom::Controls[CREATURE_ROOM_CONTROL_COUNT] = {
 	{"LH_SCROLL_CREATURE"}, //
 	{"LH_SCROLL_FIGHT"},    //
