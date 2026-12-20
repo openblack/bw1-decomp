@@ -5,6 +5,25 @@
 #include "MapCoords.h"
 #include "MapCellConstants.h"
 #include "CreatureAttitudeConstants.h"
+#include "Rand.h"
+#include "Utils.h"
+#include "DataPath.h"
+#include "ScriptedCamera.h"
+#include "Landscape.h"
+#include <Lionhead/LH3DLib/development/LH3DAnim.h>
+#include "Game3DObject.h"
+
+inline JustWholeMapXZ Villager::GetScriptDestinationPos()
+{
+	return ScriptWanderCentre;
+}
+
+#ifndef VERSION_BW1WCI
+inline uint32_t Villager::GetScriptULData2()
+{
+	return WanderArea.z;
+}
+#endif
 
 // BW1W120 00768630 BW1M119 0159e900
 bool32_t Villager::IsReadyForNewScriptAction()
@@ -45,10 +64,17 @@ bool32_t Villager::SetupScriptWanderToPos(const MapCoords& pos, float radius, un
 	return SetupNewScriptWander();
 }
 
-// BW1W120 007686d0 BW1M119 0159e610
 bool32_t Villager::SetupNewScriptWander()
 {
-	return true;
+	MapCoords destination(GetScriptDestinationPos());
+	float     angle = GAME_FLOAT_RAND(60, TWO_PI);
+	float     distance = GAME_FLOAT_RAND(61, ScriptWanderRadius);
+	GUtils::AddDistanceFromAngle(&destination, angle, distance);
+	SetupMoveToWithHug(destination, VILLAGER_STATE_SCRIPT_WANDER_AROUND_POSITION);
+	int minTurns = WanderArea.x;
+	int turns = minTurns + GAME_RAND(65, WanderArea.z - minTurns);
+	TurnsUntilNextStateChange = turns;
+	return turns;
 }
 
 // BW1W120 00768780 BW1M119 inlined
@@ -96,39 +122,33 @@ bool32_t Living::ExitScriptWander(uint8_t state)
 	return ExitInScript(state);
 }
 
-// BW1W120 00768840 BW1M119 inlined
-// TODO: deferred (300B, complex). Reverse-engineered structure (from 0x768840 decompile):
-//     Villager* v = dynamic_cast<Villager*>(this);   // ___RTDynamicCast to Villager::RTTI
-//     if (v != NULL &&
-//         !v->IsStateEntryFunctionSameAs(param_1 & 0xff, param_2 & 0xff) &&
-//         data_for_script_remind != NULL &&
-//         (VILLAGER_STATES)data_for_script_remind->field_0x44 == (param_2 & 0xff)) {
-//         // build a MapCoords (goal), compare via MapCoords::operator!=, AreWeThere(0);
-//         // if not there: data_for_script_remind->field_0x24 = 0; ->field_0x44 = 0;
-//         //               SetupMoveToPos(goal, <retaddr state>); return 0x23;
-//         // else: ->field_0x44 = 0; look up anim index in DAT_00edd508[...] table;
-//         //       if current anim != wanted: game3dobject->SetCurrentAnim / SetCurrentCycleTime
-//     }
-//     return 1;
-// Blockers: (1) IsStateEntryFunctionSameAs is `nonmatching` in Villager.cpp (callee mismatch
-// propagates); (2) references the unnamed global DAT_00edd508 (an animation-index table) — needs a
-// name in symbols.txt; (3) data_for_script_remind->field_0x24/0x44 are placeholder fields;
-// (4) dynamic_cast/RTDynamicCast + MapCoords operator!= + AreWeThere + SetupMoveToPos scheduling.
-bool32_t Living::EnterPlayAnim(uint8_t param_1, uint8_t param_2)
+bool32_t Living::EnterPlayAnim(uint8_t current, uint8_t destination)
 {
-	return 1;
+	Villager* villager = dynamic_cast<Villager*>(this);
+	if (villager == NULL || villager->IsStateEntryFunctionSameAs(current, destination) ||
+	    data_for_script_remind == NULL || data_for_script_remind->OverrideState != destination)
+	{
+		return true;
+	}
+	data_for_script_remind->RememberMe(this);
+	MapCoords coords;
+	if (villager->goal != coords && !AreWeThere(0.0f))
+	{
+		data_for_script_remind->field_0x24 = 0;
+		data_for_script_remind->OverrideState = 0;
+		SetupMoveToPos(goal, destination);
+		return LIVING_SET_STATE_REDIRECTED;
+	}
+	data_for_script_remind->OverrideState = 0;
+	LH3DAnim* anim = LH3DAnim::GetPackedAnim(data_for_script_remind->OverrideAnim);
+	if (anim != Game3dObject->GetCurrentAnim())
+	{
+		Game3dObject->SetCurrentAnim(anim);
+		Game3dObject->SetCurrentCycleTime(0);
+	}
+	return true;
 }
 
-// BW1W120 00768970 BW1M119 01005e50
-// TODO: 84.3% — scheduler tie-break (save-across-call-spill family). Semantics correct: decrement
-// the SCRIPT_PLAY_ANIM frame counter at WanderArea.z (0x120), pick SCRIPT_PLAY_ANIM (0xc8) while
-// >0 else IN_SCRIPT (4), lazily create data_for_script_remind. The two-call if/else below is
-// tail-merged by MSVC into one call with immediate-push branches (matching the target's push
-// 0xc8/push 4). Residual diff: the target emits a redundant `test eax,eax` after `dec eax` and
-// branches with `jbe` (CF-based) with push-1-after-store; our build reuses the dec's ZF (`je`) and
-// puts push-1 before the store. No source shape found (tried ternary-arg [branchless select],
-// state-local-one-call [branchless push eax], inverted <=0, and != vs > vs <= boundaries) to force
-// the redundant test / jbe / store-then-push ordering — it's a regalloc/scheduling artifact.
 #ifndef VERSION_BW1WCI
 bool32_t Villager::ScriptPlayAnim()
 {
@@ -136,7 +156,7 @@ bool32_t Villager::ScriptPlayAnim()
 	if (counter > 0)
 	{
 		WanderArea.z = --counter;
-		if (counter > 0)
+		if (GetScriptULData2() > 0)
 		{
 			PlayAnimThenSetState(VILLAGER_STATE_SCRIPT_PLAY_ANIM, 1);
 		}
@@ -149,7 +169,7 @@ bool32_t Villager::ScriptPlayAnim()
 			data_for_script_remind = DataForScriptRemind::Create();
 		}
 	}
-	return 1;
+	return true;
 }
 #endif
 
@@ -189,24 +209,27 @@ bool32_t Villager::WeakOnGround()
 	return true;
 }
 
-// BW1W120 00768a20 BW1M119 0159dd10
-// TODO: deferred (346B, complex). Reverse-engineered structure (from 0x768a20 decompile):
-//     if (AreWeThere(0.0f)) {                       // MobileWallHug::AreWeThere @ 0x5ee520-ish
-//         // path finished: notify the DataPath's track (data_path->track_no) and return
-//         return 1;
-//     }
-//     DataPath* dp = data_path;                     // base.super.data_path
-//     ScriptedCamera* cam = dp->scripted_camera;
-//     // two branches on dp->field_0x20; both compute a target via round_down() of camera params
-//     // then advance the camera (calls into 0x844280 / 0x8439c0);
-//     MapCoordsFull target; target.x = round_down(...); target.z = round_down(...);
-//     SetupMoveToPos(target, VILLAGER_STATE_SCRIPT_GO_AND_MOVE_ALONG_PATH);   // matched callee
-//     return 1;
-// Blockers: (1) DataPath / ScriptedCamera struct fields (field_0x20, scripted_camera, track_no,
-// field_0x4->field_0x0) are placeholders/unknown layout; (2) `round_down` and the camera-advance
-// helpers at 0x844280/0x8439c0/0x8439c0 are unnamed/unclear; (3) __ftol + float consts + MapCoordsFull.
-// Needs the DataPath/ScriptedCamera layout (dispatcher) before it can be attempted.
 bool32_t Villager::ScriptGoAndMoveAlongPath()
 {
+	if (AreWeThere(0.0f))
+	{
+		SetupMoveAlongPath((SCRIPT_PATH)data_path->TrackNo, VILLAGER_STATE_IN_SCRIPT, GetWalkPathPercentage(),
+		                   data_path->EndPercentage, data_path->Reverse);
+		return true;
+	}
+	LHPoint position;
+	LHPoint focus;
+	if (data_path->Reverse)
+	{
+		data_path->scripted_camera->GetPositionAndFocus((int)data_path->Frame, &focus, &position);
+	}
+	else
+	{
+		data_path->scripted_camera->GetPositionAndFocus(
+			(int)(data_path->scripted_camera->GetDuration() - data_path->Frame), &focus, &position);
+	}
+	MapCoords coords;
+	GLandscape::ConvertLandscapePointToMapCoord(position, coords);
+	SetupMoveToPos(coords, VILLAGER_STATE_SCRIPT_GO_AND_MOVE_ALONG_PATH);
 	return true;
 }

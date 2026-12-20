@@ -61,14 +61,15 @@ static_assert(sizeof(LivingMapCell) == 0x28, "Data type is of wrong size");
 class DataForScriptRemind : public GameThing
 {
 public:
-	uint32_t field_0x14[0x6];
-	uint32_t field_0x2c;
-	uint32_t field_0x30;
-	uint32_t field_0x34;
-	uint32_t field_0x38;
-	uint32_t OverrideAnim;
-	uint32_t field_0x40;
-	uint32_t OverrideState;
+	LHPTR<Object>  Target;
+	MapCoords      Goal;
+	uint32_t       field_0x24;
+	JustWholeMapXZ ReactionPos;
+	float          ScriptWanderRadius;
+	JustWholeMapXZ WanderArea;
+	uint32_t       OverrideAnim;
+	uint32_t       field_0x40;
+	uint32_t       OverrideState;
 
 	// Override methods
 
@@ -82,6 +83,10 @@ public:
 	virtual bool32_t Save(GameOSFile& file);
 	// BW1W120 005ef150 BW1M119 01384550
 	virtual uint32_t GetSaveType();
+	// BW1W120 005ef1c0 BW1M119 01384f60
+	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
+	// BW1W120 inlined BW1M119 013845e0
+	virtual void ResolveLoad();
 
 	// Static methods
 
@@ -97,6 +102,8 @@ public:
 
 	// BW1W120 005ef1d0 BW1M119 01384e10
 	void KeepThatInMind(Living* living);
+	// BW1W120 005ef2a0 BW1M119 01384d30
+	void RememberMe(Living* living);
 };
 
 // fabricated: result codes of Living::SetTopState / SetCurrentAndDestinationState
@@ -776,6 +783,8 @@ public:
 	bool32_t IsBeingUsedInTheDanceEditor();
 	// BW1W120 005ecd00 BW1M119 01389140
 	bool32_t MoveOnStructure();
+	// BW1W120 inlined BW1M119 0104ec70
+	LHPTR<Flock> GetFlock() const;
 	// BW1W120 005ecf40 BW1M119 0106f650
 	MapCoords* GetFlockPos();
 	// BW1W120 005ecf60 BW1M119 01067e30
@@ -794,6 +803,8 @@ public:
 	bool32_t StateInScript();
 	// BW1W120 005edad0 BW1M119 01387b80
 	bool32_t StateInDance();
+	// BW1W120 005edbb0 BW1M119 01387800
+	bool32_t SetupMoveOnCloseFootpath(const MapCoords& coords, uint8_t state);
 	// BW1W120 005edc10 BW1M119 01387610
 	int SetupMoveOnFootpath(GFootpath* footpath, bool32_t backwards, uint8_t state, GFootpathNode* node);
 	// BW1W120 005edbb0 BW1M119 01387800
