@@ -6,36 +6,74 @@
 
 #include <re_common.h> /* For bool32_t */
 
+#ifdef VERSION_BW1WCI
+#include <Lionhead/LHLib/ver5.0/LHWin.h> /* For operator new(size_t, const char *, uint32_t) */
+#endif
+
 // Forward Declares
 
 class LHFile;
 
 #define LOADER_ANON_LOAD_ID_SIZE 12
 
+#define ANON_INSTANCE_STRING_SIZE 0x200
+
 #ifdef VERSION_BW1WCI
 struct AnonField;
 
 struct AnonInstance
 {
-	uint8_t       field_0x0[0x2e0];
+	char Name[0x60];
+	union {
+		unsigned long ULong;
+		float         Float;
+		char          String[ANON_INSTANCE_STRING_SIZE];
+	} Value;
+	char          TypeInstance[0x80];
 	AnonField*    Field;
 	AnonInstance* Next;
 };
+static_assert(sizeof(AnonInstance) == 0x2e8, "Data type is of wrong size");
 
 struct AnonField
 {
-	uint8_t        field_0x0[0x11c];
+	char           Name[0x80];
+	char           TypeName[0x80];
+	char           Detail[12];
+	unsigned long  NumInstances;
+	uint16_t       field_0x110;
+	uint16_t       Size;
+	uint8_t        Index;
+	bool32_t       HasDetail;
 	AnonInstance** Instances;
 	AnonField*     Next;
 	long           NumVersions;
 
+	// BW1WCI inlined BW1MCI119 inlined
+	AnonField(long num_versions)
+	{
+		NumVersions = num_versions;
+		Instances = (AnonInstance**)NEW(72) AnonInstance* [num_versions];
+	}
+
 	// BW1WCI 0060afd0 BW1MCI119 0111bf60
 	~AnonField();
+
+	// BW1WCI 0060afa0 BW1MCI119 inlined
+	void InitInstances();
+
+	// BW1WCI 0060ad70 BW1MCI119 0111c250
+	AnonInstance* AddInstance(char* name, unsigned long value, long version);
+	// BW1WCI 0060ae20 BW1MCI119 0111c130
+	AnonInstance* AddInstance(char* name, float value, long version);
+	// BW1WCI 0060aed0 BW1MCI119 0111bff0
+	AnonInstance* AddInstance(char* name, char* value, long version);
 };
+static_assert(sizeof(AnonField) == 0x128, "Data type is of wrong size");
 
 struct AnonGroup
 {
-	uint8_t    field_0x0[0x88];
+	char       Name[0x88];
 	AnonField* Fields;
 	AnonGroup* Next;
 	uint32_t   field_0x90;
@@ -46,11 +84,13 @@ struct AnonGroup
 		delete Fields;
 		delete Next;
 	}
+
+	// BW1WCI 0060ad30 BW1MCI119 inlined
+	void AddField(AnonField* field);
 };
+static_assert(sizeof(AnonGroup) == 0x94, "Data type is of wrong size");
 #else
 struct AnonField;
-
-#define ANON_INSTANCE_STRING_SIZE 0x200
 
 struct AnonInstance
 {
@@ -162,8 +202,36 @@ struct LoaderAnon
 	// BW1W120 005f32f0 BW1M119 011090c0
 	void ReadVariableFile(char* file_name);
 #ifdef VERSION_BW1WCI
+	// BW1WCI 0060ab70 BW1MCI119 inlined
+	AnonGroup* AddGroup(char* name);
+	// BW1WCI 0060abd0 BW1MCI119 0111c350
+	AnonField* AddField(char* group_name, char* field_name, unsigned long index, unsigned long size, char* detail);
+	// BW1WCI 0060acf0 BW1MCI119 inlined
+	AnonGroup* FindGroup(char* name);
+	// BW1WCI 0060b000 BW1MCI119 0111bc20
+	unsigned long LoadData(char* info_str, char* id, unsigned long* buffer, long& version);
 	// BW1WCI 0060b200 BW1MCI119 0111bb70
 	unsigned long LoadData(char* info_str, unsigned long index, unsigned long* buffer, long& version);
+	// BW1WCI 0060b240 BW1MCI119 inlined
+	bool32_t IsDetailIncluded(AnonField* field);
+	// BW1WCI 0060b2f0 BW1MCI119 0111ba60
+	char* IdFromPos(char* info_str, unsigned long index);
+	// BW1WCI 0060b350 BW1MCI119 inlined
+	void SetValue(void* dest, unsigned long size, unsigned long value);
+	// BW1WCI 0060b390 BW1MCI119 0111b900
+	void SetValue(void* dest, unsigned long size, char* value);
+	// BW1WCI 0060b770 BW1MCI119 inlined
+	long VersionFromName(char* version_name);
+	// BW1WCI 0060b7d0 BW1MCI119 0111b380
+	char* ReadLineFromBuffer(char* line, long max_length, char* source);
+	// BW1WCI 0060b8a0 BW1MCI119 0111afe0
+	void StoreFieldNames(char* line);
+	// BW1WCI 0060bbd0 BW1MCI119 0111ac50
+	void StoreInstances(char* line, long version);
+	// BW1WCI 0060be60 BW1MCI119 inlined
+	AnonField* FindField(AnonGroup* group, uint8_t index);
+	// BW1WCI 0060be90 BW1MCI119 inlined
+	void RemoveChar(char* dest, char* src, char c);
 	// BW1WCI inlined BW1MCI119 011b3bc0
 	uint32_t Error() { return ++ErrorCount; }
 #else
