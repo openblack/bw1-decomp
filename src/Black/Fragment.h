@@ -9,6 +9,8 @@
 
 #include "Rock.h" /* For struct Rock */
 
+#define FRAGMENT_TIME_TO_LIVE_PER_TRIANGLE 100
+
 // Forward Declares
 
 class Base;
@@ -31,9 +33,9 @@ public:
 	void ProcessTimer();
 
 	FragMesh*         frag_mesh; /* 0x94 */
-	uint32_t          field_0x98;
-	uint32_t          field_0x9c;
-	uint32_t          field_0xa0;
+	int32_t           TimeToLive;
+	int32_t           MeshId;
+	float             Area;
 	GameThingWithPos* Owner;
 
 	// Override methods
@@ -65,15 +67,15 @@ public:
 	// BW1W120 0076ec40 BW1M119 01163f80
 	virtual PHYSICS_CONSTANTS_TYPE GetPhysicsConstantsType() { return PHYSICS_CONSTANTS_TYPE_FRAGMENT; }
 	// BW1W120 0076ec50 BW1M119 01163710
-	virtual void SetUpPhysOb(PhysOb* param_1);
+	virtual void SetUpPhysOb(PhysOb* phys_ob);
 	// BW1W120 0076f3f0 BW1M119 01163450
-	virtual Object* EndPhysics(PhysicsObject* param_1, bool param_2);
+	virtual Object* EndPhysics(PhysicsObject* physics_object, bool insert_back_into_map);
 	// BW1W120 0076f3d0 BW1M119 011636c0
 	virtual bool InteractsWithPhysicsObjects();
 	// BW1W120 0076f3e0 BW1M119 01163670
 	virtual void ReactToPhysicsImpact(PhysicsObject* param_1, bool param_2);
 	// BW1W120 0076f7f0 BW1M119 01162fe0
-	virtual bool32_t CreatureMustAvoid(Creature* param_1);
+	virtual bool32_t CreatureMustAvoid(Creature* creature);
 	// BW1W120 0076f7d0 BW1M119 01163090
 	virtual SOUND_COLLISION_TYPE GetCollideSoundType();
 	// BW1W120 0076e970 BW1M119 01162dc0

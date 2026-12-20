@@ -4,6 +4,8 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t, uint8_t */
 
+#include <re_common.h> /* For bool32_t */
+
 #include <Lionhead/LH3DLib/development/LHPoint.h>
 
 // Forward Declares
@@ -38,7 +40,7 @@ struct FragPrimitive
 {
 	LH3DPrimitive* Lh3dPrimitive; /* 0x0 */
 	int            TriangleCount;
-	uint32_t       field_0x8[2];
+	uint32_t       Indices[2];
 	FragTriangle*  triangle; /* 0x10 */
 
 	// Constructors
@@ -50,18 +52,22 @@ struct FragPrimitive
 
 	// BW1W120 0076dae0 BW1M119 01165a70
 	bool GetRandomSurfacePos(LHPoint* pos, float (*rand_func)(float));
+	// BW1W120 0076d980 BW1M119 01165c50
+	void WriteToFile(GameOSFile& file);
 };
 
 struct FragMesh
 {
 	Object*         LastHitter;
 	int             count;
-	uint32_t        field_0x8;
+	int             TriangleCount;
 	FragPrimitive** primitives;
 	uint32_t        Color;
 	uint32_t        Specular;
 	float           FractionRemaining;
-	uint8_t         field_0x1c[0xc];
+	int             SnowLevel;
+	bool32_t        NoSnow;
+	bool32_t        KeepSnowLevel;
 
 	// Constructors
 
@@ -83,6 +89,8 @@ struct FragMesh
 	bool GetRandomSurfacePos(LHPoint* pos, float (*rand_func)(float));
 	// BW1W120 0076d680 BW1M119 011663a0
 	void WriteToFile(GameOSFile& file);
+	// BW1W120 0076dc30 BW1M119 01165010
+	void SplitUnconnectedGroups(bool flag, Object* object, LHPoint& centre);
 	// BW1W120 007f7960 BW1M119 010c1510 (LHCombined Release)
 	void Draw(LHMatrix* matrix, LHPoint& pos);
 	// BW1W120 007f7d40 BW1M119 01162ea0
