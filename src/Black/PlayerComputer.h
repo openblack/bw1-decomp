@@ -751,7 +751,7 @@ public:
 	// BW1W120 00650840 BW1M119 014a2740
 	bool32_t IsBusy();
 	// BW1W120 00650850 BW1M119 null
-	float fn_00650850();
+	float GetProgress();
 	// BW1W120 006508f0 BW1M119 014a2640
 	void UpdateHandPointAltitude();
 	// BW1W120 00650950 BW1M119 null

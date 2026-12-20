@@ -268,7 +268,7 @@ GPlayer* PlayerActionState::GetPlayer()
 	return GGame::g_game->GetPlayer(PlayerNumber);
 }
 
-float PlayerActionState::fn_00650850()
+float PlayerActionState::GetProgress()
 {
 	float progress = (float)((GGame::g_game->data.GameTurn - StartTurn) / GGameInfo::Info.NumGameTicksPerSecond());
 	if (EstimatedTime <= 0.0f)
