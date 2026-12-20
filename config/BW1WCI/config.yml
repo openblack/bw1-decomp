@@ -1275,6 +1275,16 @@ add_relocations:
     type: x86_abs32
     target: '?UpdateMotion@LH3DCreature@@QAEXXZ'
     addend: 0x316
+# CreatureActionOpinions' constructor bounds its loop at g_CreatureActionInfos one past the last entry, an address inside CreatureActionIndices::Index in the following unit's data.
+  - source: 0x004D2BB9
+    type: x86_abs32
+    target: '?g_CreatureActionInfos@CreatureActionInfo@@2PAV1@A'
+    addend: 0x166F4
+# Creature::ComputeActionIndices bounds its loop at g_CreatureDesireActionEntries one past the last entry, an address inside g_CreatureInitialDesireInfos.
+  - source: 0x004D3B33
+    type: x86_abs32
+    target: '?g_CreatureDesireActionEntries@CreatureDesireActionEntry@@2PAV1@A'
+    addend: 0x1550
 # AttributeCreatureWhatHeIsCarrying::ValueName indexes GDebug::ObjectTypeNames by an immediate.
   - source: 0x004E4518
     type: x86_abs32
