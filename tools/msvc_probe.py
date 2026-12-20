@@ -11,6 +11,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import threading
 from pathlib import Path
 
@@ -254,7 +255,10 @@ def make_workdir(path, copy_src=False):
     path = Path(ROOT) / path
     path.mkdir(parents=True, exist_ok=True)
     if copy_src and not (path / "src").exists():
-        if shutil.which("cp"):  # outside the GIL, so parallel slots copy at once; CoW on btrfs/xfs
+        # cp runs outside the GIL, so parallel slots copy at once; CoW on APFS/btrfs/xfs
+        if sys.platform == "darwin":
+            subprocess.run(["/bin/cp", "-R", "-c", str(Path(ROOT) / "src"), str(path / "src")], check=True)
+        elif shutil.which("cp"):
             subprocess.run(["cp", "-R", "--reflink=auto", str(Path(ROOT) / "src"), str(path / "src")], check=True)
         else:
             shutil.copytree(Path(ROOT) / "src", path / "src")
