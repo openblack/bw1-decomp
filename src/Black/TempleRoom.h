@@ -15,9 +15,6 @@
 #include "InterfaceMessage.h" /* For enum INTERFACE_MESSAGE_TYPES */
 
 #define TEMPLE_ROOM_HIGHLIGHT_DURATION 500.0f
-#define TEMPLE_ROOM_MAX_TEXT           7000
-#define TEMPLE_ROOM_END_TEXT           L"<E>"
-#define TEMPLE_ROOM_NEW_LINE           L"<N>"
 
 enum TempleRoomsEnum
 {
