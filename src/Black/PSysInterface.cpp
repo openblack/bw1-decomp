@@ -32,11 +32,11 @@ void __stdcall GJLightningForkCallback(LH3DStorm* storm, LHPoint& pos, float rad
 
 uint32_t PSysInterface::PSysCheckSum;
 
-// BW1W120 00d4ebc0
+// BW1W120 00d4ebc0 BW1M119 01b42938
 static GJArray<PSysFileData*> FileData;
-// BW1W120 00d4ebb0
+// BW1W120 00d4ebb0 BW1M119 01b42924
 static GJArray<const char*> FileNames;
-// BW1W120 00d4ebec
+// BW1W120 00d4ebec BW1M119 01b4291c
 static bool32_t ReloadFileData = false;
 // BW1W120 00d4ebf8 BW1M119 01b42914
 static float PhaseFraction = 0.0f;
