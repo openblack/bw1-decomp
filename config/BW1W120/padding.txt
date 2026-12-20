@@ -834,6 +834,7 @@
 0x0064438B call_rel32 0x004017F9  # PhysicsObject
 0x00644C3B call_rel32 0x004017F9  # PhysicsObject
 0x00644EFB call_rel32 0x004017F9  # PhysicsObject
+0x0065D3BB call_rel32 0x004017F9  # PlayerComputerFind
 0x0066B57B call_rel32 0x004017F9  # PlayerMessage
 0x0066CB5B call_rel32 0x004017F9  # Pot
 0x0066D0FB call_rel32 0x004017F9  # Pot
