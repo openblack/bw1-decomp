@@ -1851,6 +1851,7 @@
 0x00532815 jmp_run 0x00532723  # Fixed
 0x00532845 copy_run 0x00532815  # Fixed
 0x00532865 copy_run 0x00532845  # Fixed
+0x0053D668 padding_bytes 5f5ec38bc75f5ec3  # Forest
 0x0054955B call_rel32 0x00403C49  # FrontEndSetupGame
 0x00549585 copy_run 0x0054955B  # FrontEndSetupGame
 0x00549F32 jmp_run 0x00549583  # FrontEndSetupGame
