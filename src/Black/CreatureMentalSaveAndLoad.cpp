@@ -947,11 +947,19 @@ void CreatureMental::LoadMind(Archive& archive)
 	creature.Get()->Update3DCreatureFromAttributes();
 	if (MindVersion < CREATURE_MIND_VERSION_MUSIC_MOOD)
 	{
+#ifdef VERSION_BW1W100
+		MusicMoodController::ReadDatabase(NULL);
+#else
 		MusicMoodController::ReadDatabase(NULL, false);
+#endif
 	}
 	else
 	{
+#ifdef VERSION_BW1W100
+		MusicMoodController::ReadDatabase(&archive);
+#else
 		MusicMoodController::ReadDatabase(&archive, creature.Get()->GetPlayer() == GGame::g_game->MyPlayer());
+#endif
 	}
 	if (MindVersion >= CREATURE_MIND_VERSION_DIRECT_CONTROL)
 	{
