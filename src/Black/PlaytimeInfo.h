@@ -16,12 +16,14 @@ class Base;
 class GPlaytimeInfo : public GBaseInfo
 {
 public:
-	uint8_t field_0x10[0x14];
+	uint32_t      field_0x10;
+	float         field_0x14;
+	OBJECT_TYPE   ObjectType;
+	ABODE_NUMBER  AbodeNumber;
+	PLAYTIME_INFO DanceType;
 
 	// Override methods
 
-	// BW1W120 0066c330 BW1M119 0111f7f0
-	virtual ~GPlaytimeInfo();
 	// BW1W120 0066c2d0 BW1M119 0111f9b0
 	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
 
@@ -36,7 +38,7 @@ public:
 	static GPlaytimeInfo* GetInfo() { return Infos; }
 
 	// TODO(#377): The original declared this class in PlaytimeDance.h.
-	INFO_DATA_BLOCK(field_0x10, field_0x10)
+	INFO_DATA_BLOCK(field_0x10, DanceType)
 	INFO_ROOT_LOADERS(32, "PlaytimeDance.h")
 };
 
