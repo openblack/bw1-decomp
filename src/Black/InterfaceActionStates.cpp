@@ -220,14 +220,15 @@ bool32_t GInterface::InterfaceActionStateHandObjectLockedApplyToPos()
 	}
 	if (flags.ApplyLockOff)
 	{
+		unsigned long lockGameTurn = flags.LockGameTurn;
 		GGame::g_game->SetPacket(PACKET_TYPE_APPLY_UNLOCK_PROCESS, (unsigned long)object->GetIndexOffset(),
-		                         (unsigned long)(GGame::g_game->data.GameTurn - flags.LockGameTurn));
+		                         (unsigned long)(GGame::g_game->data.GameTurn - lockGameTurn));
 		flags.Flags = 0;
 		ResetActionState();
 		return true;
 	}
 	GesturePacketData.SetCastPosition(Collide.GetPos());
-	if (Collide.GetPos().InBounds() && object->ValidToApplyThisToMapCoord(status, Collide.GetPos()) == true)
+	if (Collide.GetPos().InBounds() && object->ValidToApplyThisToMapCoord(GetStatus(), Collide.GetPos()) == true)
 	{
 		return InterfaceActionHandObjectApplyToPos();
 	}
@@ -239,8 +240,9 @@ bool32_t GInterface::InterfaceActionStateCleanLockedApply()
 	Object* object = status->GetFirstObjectInCurrentHand();
 	if (object && !(object->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
 	{
+		unsigned long lockGameTurn = flags.LockGameTurn;
 		GGame::g_game->SetPacket(PACKET_TYPE_APPLY_UNLOCK_PROCESS, (unsigned long)object->GetIndexOffset(),
-		                         (unsigned long)(GGame::g_game->data.GameTurn - flags.LockGameTurn));
+		                         (unsigned long)(GGame::g_game->data.GameTurn - lockGameTurn));
 	}
 	return true;
 }
@@ -254,8 +256,9 @@ bool32_t GInterface::InterfaceActionStateHandObjectLockedApplyToObject()
 		{
 			return false;
 		}
+		unsigned long lockGameTurn = flags.LockGameTurn;
 		GGame::g_game->SetPacket(PACKET_TYPE_APPLY_UNLOCK_PROCESS, (unsigned long)object->GetIndexOffset(),
-		                         (unsigned long)(GGame::g_game->data.GameTurn - flags.LockGameTurn));
+		                         (unsigned long)(GGame::g_game->data.GameTurn - lockGameTurn));
 		flags.Flags = 0;
 		ResetActionState();
 		return true;
