@@ -776,6 +776,9 @@ block_relocations:
   - source: 0x00A2604C
   - source: 0x00A26058
   - source: 0x00A26104
+# CreatureBeliefTypeName's "Citadel" and "Pot" entries read as pointers into code.
+  - source: 0x008D0FF4
+  - source: 0x008D1370
 # GDebug::ObjectTypeNames' "dry\0" and "Pot\0" and GDebug::AnimalTypeNames' "Pig\0" read as addresses
 # inside .text.
   - source: 0x008DC628
