@@ -3230,6 +3230,8 @@
 0x0066FED8 padding_bytes cedc00e99bffffff  # PlayerMessage
 0x0066FF02 padding_bytes 0000e87f761d0083c4188bc65ec3  # PlayerMessage
 0x0066FF23 padding_bytes 5ec38bcee892731d008bc65ec3  # PlayerMessage
+0x00671103 padding_bytes 8b442404895124894120c20400  # PlaytimeDance
+0x006712C5 padding_bytes b8010000005ec333c05ec3  # PlaytimeDance
 0x00671433 jmp_run 0x006713D3  # Pot
 0x0067145B jmp_run 0x00671433  # Pot
 0x00671487 copy_run 0x0067145B  # Pot
