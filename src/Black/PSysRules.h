@@ -3981,7 +3981,7 @@ public:
 	void FindTargetsFromManager(AtomCollection* collection, UR_Lightning_CollectionData* data) const;
 	// BW1W120 00691e80 BW1M119 inlined
 	void CreateLightMapAtom(PSysManager* manager, const LHPoint& pos) const;
-	// BW1W120 00691ed0 BW1M119 null
+	// BW1W120 00691ed0 BW1M119 inlined
 	void CreateObjectArc(PSysManager* manager, UR_Lightning_CollectionData* data, LightningObjectInfo& info) const;
 	// BW1W120 00691f30 BW1M119 0141a730
 	void RecursiveUpdateForkStructure(long depth, UR_Lightning_CollectionData* data, CollectionAndOwnership& fork,
@@ -4027,7 +4027,7 @@ public:
 		float   Radius;
 	};
 
-	// BW1W120 00d4ec30 BW1M119 null
+	// BW1W120 00d4ec30 BW1M119 01b4295c
 	static GJVector<LightningStrikeInf> LightningStrikes;
 	// BW1W120 00693770 BW1M119 01419af0
 	static void OnClearMap();
@@ -4035,7 +4035,7 @@ public:
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
-		// BW1W120 00d4ec88 BW1M119 null
+		// BW1W120 00d4ec88 BW1M119 01b4297c
 		static long NumInstances;
 
 		LHPoint Position;
@@ -4188,7 +4188,7 @@ public:
 		GTPointer<Object> Target;
 	};
 
-	// BW1W120 00d4ec48 BW1M119 null
+	// BW1W120 00d4ec48 BW1M119 01b42980
 	static GJVector<ObjectArcerInf> ObjectArcers;
 	// BW1W120 00692f30 BW1M119 0141a230
 	static void OnClearMap();
@@ -4196,7 +4196,7 @@ public:
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
-		// BW1W120 00d4ec84 BW1M119 null
+		// BW1W120 00d4ec84 BW1M119 01b429a0
 		static long NumInstances;
 
 		// BW1W120 006935e0 BW1M119 0141e210

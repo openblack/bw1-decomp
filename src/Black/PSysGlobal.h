@@ -59,11 +59,11 @@ public:
 	static bool32_t DrawAtoms;
 	// BW1W120 00c029cc
 	static bool32_t InterpolateAtoms;
-	// BW1W120 00c029d0 BW1M119 null
+	// BW1W120 00c029d0 BW1M119 0198a910
 	static bool32_t ApplyLightningEffect;
-	// BW1W120 00c029e4 BW1M119 null
+	// BW1W120 00c029e4 BW1M119 0198a924
 	static bool32_t ProcessLightningStrikes;
-	// BW1W120 00c029e8 BW1M119 null
+	// BW1W120 00c029e8 BW1M119 0198a928
 	static bool32_t ProcessObjectArcs;
 	// BW1W120 00d4ec00
 	static bool32_t WireframeMeshes;
@@ -102,7 +102,7 @@ public:
 	static void StopAVISequence(SCRIPT_AVI_SEQUENCE sequence);
 	// BW1W120 00693a80 BW1M119 014199f0
 	static void AddLightningStrike(const LHPoint& pos, float radius);
-	// BW1W120 00692fa0 BW1M119 null
+	// BW1W120 00692fa0 BW1M119 inlined
 	static void AddObjectArcer(Object* target);
 	// BW1W120 0068f510 BW1M119 01418a60
 	static void FakeGestureOnLandscape(GESTURE_TYPE gesture, const LHPoint& pos, float scale, GInterfaceStatus* status);
