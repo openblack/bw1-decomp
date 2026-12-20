@@ -4987,14 +4987,8 @@ NewCollide::NewCollide(LH3DObject* object) : obj(NULL)
 	centre.y = 0.0f;
 	float width = mesh->BoundingBox.size.x * object->scale;
 	float depth = mesh->BoundingBox.size.z * object->scale;
-	if (width < NEW_COLLIDE_MIN_SIZE)
-	{
-		width = NEW_COLLIDE_MIN_SIZE;
-	}
-	if (depth < NEW_COLLIDE_MIN_SIZE)
-	{
-		depth = NEW_COLLIDE_MIN_SIZE;
-	}
+	width = max(width, NEW_COLLIDE_MIN_SIZE);
+	depth = max(depth, NEW_COLLIDE_MIN_SIZE);
 	if (width > depth)
 	{
 		if (width / depth > NEW_COLLIDE_MAX_RATIO)
