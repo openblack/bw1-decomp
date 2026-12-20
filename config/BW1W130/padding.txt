@@ -1875,6 +1875,9 @@
 0x00532815 jmp_run 0x00532723  # Fixed
 0x00532845 copy_run 0x00532815  # Fixed
 0x00532865 copy_run 0x00532845  # Fixed
+0x00536F63 padding_bytes ab5f5eb8010000005b59c20400  # FootballProcess
+0x005378E5 padding_bytes c7050813d500ffffffffc3  # FootballProcess
+0x00537D52 padding_bytes 85db75c15f5e5d5b83e986feffff  # FootballProcess
 0x0054955B call_rel32 0x00403C49  # FrontEndSetupGame
 0x00549585 copy_run 0x0054955B  # FrontEndSetupGame
 0x00549F32 jmp_run 0x00549583  # FrontEndSetupGame
