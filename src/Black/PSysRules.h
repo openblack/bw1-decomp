@@ -35,9 +35,12 @@ class MagicFireBall;
 class Object;
 class ParticleCreator;
 class PropertyList;
+class RenderParticleGJMeshRotatingUV;
 class TEventCondition;
 class LightningObjectInfo;
 class UR_Lightning_CollectionData;
+struct LH3DMaterial;
+struct UVCoord;
 
 class RemoveSoundFromAtom : public AppearanceUpdateRule
 {
@@ -492,10 +495,12 @@ public:
 	class CollectionData : public BaseCollectionModifierData
 	{
 	public:
-		// BW1W120 006879d0 BW1M119 inlined
-		virtual ~CollectionData();
+		bool FirstUpdate;
 
-		// BW1W120 inlined BW1M119 inlined
+		// BW1W120 006879d0 BW1M119 0140d270
+		virtual ~CollectionData() {}
+
+		// BW1W120 006879a0 BW1M119 inlined
 		CollectionData(const AtomCollectionModifier* modifier);
 	};
 
@@ -4389,12 +4394,24 @@ public:
 	class CollectionData : public BaseCollectionModifierData
 	{
 	public:
-		// BW1W120 00686180 BW1M119 inlined
+		bool                            FirstUpdate;
+		RenderParticleGJMeshRotatingUV* Particle;
+		LH3DMaterial*                   Material;
+		GJVector<UVCoord>               BaseUVs;
+		GJVector<LHPoint>               BasePositions;
+		long                            NumU;
+		long                            NumV;
+		long                            field_0x5c;
+
+		// BW1W120 00686180 BW1M119 0140ba80
 		virtual ~CollectionData();
 
-		// BW1W120 inlined BW1M119 inlined
+		// BW1W120 00686120 BW1M119 inlined
 		CollectionData(const AtomCollectionModifier* modifier);
 	};
+
+	// BW1W120 006862f0 BW1M119 0140b820
+	virtual ~ZR_SurfRevol();
 
 	// BW1W120 00686200 BW1M119 0140b900
 	ZR_SurfRevol(PersistentOwner* owner);
@@ -4403,6 +4420,9 @@ public:
 	virtual void DefineProperties(PropertyList* list);
 	// BW1W120 00686370 BW1M119 0140afd0
 	virtual bool ModifyAtomCollection(AtomCollection* collection) const;
+	// BW1W120 00685f40 BW1M119 inlined
+	void OffsetUVs(const GJVector<UVCoord>& base_uvs, long num_u, long num_v, GJVector<UVCoord>* uvs,
+	               float phase) const;
 
 	std::string TextureFileName;
 	bool        UseAdditiveAlpha;
