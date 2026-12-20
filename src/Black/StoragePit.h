@@ -140,11 +140,11 @@ public:
 	void InitDesireFlags();
 #ifndef VERSION_BW1W100
 	// BW1W120 00732f20 BW1M119 null
-	void Unused(int);
+	void fn_00732F20(int);
 	// BW1W120 007333e0 BW1M119 null
-	MapCoords GetResourceArrivePos();
+	MapCoords fn_007333E0();
 	// BW1W120 00733420 BW1M119 null
-	MapCoords GetNearestPilePos(RESOURCE_TYPE type, Object* object);
+	MapCoords fn_00733420(RESOURCE_TYPE type, Object* object);
 #endif
 	// BW1W120 00733350 BW1M119 0115a5e0
 	MapCoords GetResourcePos(RESOURCE_TYPE type, unsigned long index);

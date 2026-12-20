@@ -128,7 +128,7 @@ void StoragePit::InitDesireFlags()
 }
 
 #ifndef VERSION_BW1W100
-void StoragePit::Unused(int) {}
+void StoragePit::fn_00732F20(int) {}
 #endif
 
 void StoragePit::MakeFunctional()
@@ -300,7 +300,7 @@ MapCoords StoragePit::GetResourcePos(RESOURCE_TYPE type, unsigned long index)
 }
 
 #ifndef VERSION_BW1W100
-MapCoords StoragePit::GetResourceArrivePos()
+MapCoords StoragePit::fn_007333E0()
 {
 	return GetDoorPos();
 }
@@ -312,7 +312,7 @@ MapCoords StoragePit::GetResourceNearestEdge(RESOURCE_TYPE type, Object* object,
 }
 
 #ifndef VERSION_BW1W100
-MapCoords StoragePit::GetNearestPilePos(RESOURCE_TYPE type, Object* object)
+MapCoords StoragePit::fn_00733420(RESOURCE_TYPE type, Object* object)
 {
 	MapCoords nearest = Pos;
 	float     bestDistance = STORAGE_PIT_MAX_PILE_DISTANCE;
