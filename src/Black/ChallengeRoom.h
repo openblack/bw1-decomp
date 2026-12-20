@@ -51,6 +51,8 @@ struct TempleChallenge
 	LHPoint GetPosition() const;
 	// BW1W120 007813f0 BW1M119 011be100
 	float GetSuccess() const;
+	// BW1W120 00781440 BW1M119 inlined
+	bool32_t IsCompleted() const;
 };
 
 class ChallengeRoom : public PictureRoomBase
