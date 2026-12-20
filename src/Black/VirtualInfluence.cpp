@@ -192,7 +192,7 @@ float GVirtualInfluence::GetMaximumDistance()
 float GVirtualInfluence::GetMaximumTime()
 {
 	return GCitadelInfo::GetInfo()->VirtualInfluenceTime +
-	       InterfaceStatus->GetPlayer()->InfluencePower / VIRTUAL_INFLUENCE_PLAYER_DIVISOR;
+	       (InterfaceStatus->GetPlayer()->InfluencePower) / VIRTUAL_INFLUENCE_PLAYER_DIVISOR;
 }
 
 float GVirtualInfluence::TakeChants()
