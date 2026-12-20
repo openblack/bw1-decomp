@@ -19,8 +19,6 @@ bool DoNotUsePools = true;
 
 Heap::Heap(unsigned char* base, unsigned int size, unsigned int a4)
 {
-	Head = NULL;
-	FreeListCount = 0;
 	Tail = NULL;
 	Size = size;
 	MemoryPool = base;
@@ -34,11 +32,9 @@ void Heap::SetToZero()
 	Head = NULL;
 	FreeListCount = 0;
 	Tail = NULL;
-	unsigned char* memoryPool = MemoryPool;
-	unsigned int   size = Size;
 	Deallocates = 0;
-	InitialFreeNode = (FreeList*)memoryPool;
-	((FreeList*)memoryPool)->Init(size);
+	InitialFreeNode = (FreeList*)MemoryPool;
+	InitialFreeNode->Init(Size);
 	FreeList* tail = Tail;
 	FreeList* initialFreeNode = InitialFreeNode;
 	if (tail)
@@ -54,6 +50,24 @@ void Heap::SetToZero()
 	Tail = initialFreeNode;
 	FreeListCount = FreeListCount + 1;
 	Allocates = 1;
+}
+
+Heap::~Heap()
+{
+	FreeList* node = Head;
+	while (node)
+	{
+		FreeList* next = node->Next;
+		node->Next = NULL;
+		node->Prev = NULL;
+		node = next;
+	}
+	Head = NULL;
+	FreeListCount = 0;
+	if (MemoryPool)
+	{
+		operator delete(MemoryPool);
+	}
 }
 
 Heap* Heap::Create(unsigned int size, unsigned int a2)
@@ -323,24 +337,24 @@ void* FreeList::UseMemory(unsigned int size)
 // HeapWithPools
 // =============================================================================
 
-HeapWithPools::HeapWithPools(unsigned char* base, unsigned int size, unsigned int a4) : Heap(base, size, a4) {}
-
 void* HeapWithPools::New(int size)
 {
-	if (DoNotUsePools || (unsigned int)size >= 0x100)
+	unsigned int blockSize = HEAP_POOL_SIZE_STEP * (((unsigned int)size + HEAP_POOL_SIZE_STEP - 1) >> 3);
+	if (DoNotUsePools || (unsigned int)size >= HEAP_POOL_COUNT * HEAP_POOL_SIZE_STEP)
 	{
 		return Heap::New(size);
 	}
-	return LHPool::AllocateFromPool(Pools[((unsigned int)size - 1) >> 3], 8 * (((unsigned int)size + 7) >> 3), this);
+	return LHPool::AllocateFromPool(Pools[((unsigned int)size - 1) >> 3], blockSize, this);
 }
 
 int HeapWithPools::Delete(void* ptr, unsigned int size)
 {
-	if (DoNotUsePools || size >= 0x100)
+	unsigned int blockSize = HEAP_POOL_SIZE_STEP * ((size + HEAP_POOL_SIZE_STEP - 1) >> 3);
+	if (DoNotUsePools || size >= HEAP_POOL_COUNT * HEAP_POOL_SIZE_STEP)
 	{
 		return Heap::Delete(ptr, size);
 	}
-	return LHPool::ReleaseFromPool(Pools[(size - 1) >> 3], ptr, 8 * ((size + 7) >> 3), this);
+	return LHPool::ReleaseFromPool(Pools[(size - 1) >> 3], ptr, blockSize, this);
 }
 
 // =============================================================================
@@ -361,23 +375,17 @@ void* LHPool::AllocateFromPool(LHPool*& slot, int blockSize, Heap* heap)
 {
 	LHPool** link = &slot;
 	LHPool*  chunk = slot;
+	while (chunk && !chunk->FreeHead)
+	{
+		link = &chunk->Next;
+		chunk = chunk->Next;
+	}
 	if (chunk)
 	{
-		while (!chunk->FreeHead)
-		{
-			link = &chunk->Next;
-			chunk = chunk->Next;
-			if (!chunk)
-			{
-				goto grow;
-			}
-		}
-		void* block = (*link)->FreeHead;
-		(*link)->FreeHead = *(void**)block;
+		void* block = chunk->FreeHead;
+		chunk->FreeHead = *(void**)block;
 		return block;
 	}
-
-grow:
 	int capacity = GetCapacity(blockSize);
 	chunk = (LHPool*)heap->New(blockSize * capacity + 8);
 	if (chunk)
@@ -385,7 +393,7 @@ grow:
 		LHPool* block = chunk + 1;
 		chunk->Next = NULL;
 		int remaining = capacity - 1;
-		chunk[1].Next = NULL;
+		block->Next = NULL;
 		while (remaining)
 		{
 			block->FreeHead = (void*)remaining;
@@ -599,9 +607,9 @@ char* UniqueKeyHeap::GetDebugTextAtAddress(void* addr, char* buf) const
 
 // Win32 heap and failure counter used by the Test/Alloc/Check diagnostic.
 // BW1W120 00e90600
-static HANDLE gTestHeap;
+HANDLE gTestHeap;
 // BW1W120 00e905fc
-static int gTestFailures;
+int gTestFailures;
 
 int UniqueKeyHeap::Check(timcheck* rec)
 {
@@ -659,18 +667,17 @@ void UniqueKeyHeap::Test()
 	while (1)
 	{
 		++iteration;
-		int       index = rand() % 1000;
-		timcheck* rec = &records[index];
-		if (rec->Buffer)
+		int index = rand() % 1000;
+		if (records[index].Buffer)
 		{
-			Check(rec);
-			HeapFree(gTestHeap, 0, rec->Buffer);
-			rec->Buffer = NULL;
-			rec->Size = 0;
+			Check(&records[index]);
+			HeapFree(gTestHeap, 0, records[index].Buffer);
+			records[index].Buffer = NULL;
+			records[index].Size = 0;
 		}
 		else
 		{
-			Alloc(rec);
+			Alloc(&records[index]);
 		}
 		if (iteration % 10000 == 0)
 		{
@@ -737,7 +744,7 @@ void* HeapStore::Restore()
 	{
 		*(void**)((char*)LiveHeap + i) = *(void**)((char*)this + i);
 	}
-	LiveHeap->PoolMap = PoolMap; // deep copy
+	LiveHeap->PoolMap = PoolMap;
 
 	FreeList* tail = LiveHeap->Tail;
 	if (tail)
