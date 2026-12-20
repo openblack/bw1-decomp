@@ -14,8 +14,11 @@ class Base;
 class GScaffoldInfo : public GMobileObjectInfo
 {
 public:
-	float   HandSpinSpeed;
-	uint8_t field_0x118[0xe];
+	float    HandSpinSpeed;
+	uint32_t RecentlyPlacedTurns;
+	float    BeliefRadius;
+	float    BeliefScale;
+	uint16_t MaxCombinedValue;
 
 	// Override methods
 
@@ -33,7 +36,7 @@ public:
 	static GScaffoldInfo* GetInfo() { return Infos; }
 
 	// TODO(#377): The original declared this class in Scaffold.h.
-	INFO_DATA_BLOCK(HandSpinSpeed, field_0x118)
+	INFO_DATA_BLOCK(HandSpinSpeed, MaxCombinedValue)
 	INFO_DERIVED_LOADERS(21, "Scaffold.h", GMobileObjectInfo)
 };
 
