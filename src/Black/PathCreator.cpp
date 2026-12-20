@@ -20,6 +20,8 @@
 #define PATH_CREATOR_CREATURE_ISLE_DIRECTORY_FORMAT "%s\\CreatureIsle"
 #define PATH_CREATOR_REGISTRY_SUBKEY                "Software\\Lionhead Studios Ltd\\Black & White"
 #define PATH_CREATOR_REGISTRY_GAME_DIR_VALUE        "GameDir"
+#define PATH_CREATOR_FILE_PATTERN_FORMAT            "%s\\*.*"
+#define PATH_CREATOR_FILE_PATH_FORMAT               "%s\\%s"
 
 PathCreator::PathCreator()
 {
@@ -111,6 +113,74 @@ bool32_t PathCreator::CheckPathExists(char* path)
 	return true;
 }
 
+#ifndef VERSION_BW1W100
+bool32_t PathCreator::FileExists(char* path)
+{
+	return LHOSFile::Exists(path) == LH_FILE_RESULT_OK;
+}
+#endif
+
+bool32_t PathCreator::CreateDir(char* path)
+{
+	return CreateDirectoryA(path, NULL);
+}
+
+bool32_t PathCreator::DeleteDir(char* path)
+{
+	char pattern[MAX_PATH];
+	sprintf(pattern, PATH_CREATOR_FILE_PATTERN_FORMAT, path);
+	WIN32_FIND_DATAA findData;
+	HANDLE           find = FindFirstFileA(pattern, &findData);
+	do
+	{
+		if (strcmp(findData.cFileName, ".") != 0 && strcmp(findData.cFileName, "..") != 0)
+		{
+			if (findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+			{
+				DeleteDir(findData.cFileName);
+			}
+			else
+			{
+				char file[MAX_PATH];
+				sprintf(file, PATH_CREATOR_FILE_PATH_FORMAT, path, findData.cFileName);
+				DeleteFileA(file);
+			}
+		}
+	} while (FindNextFileA(find, &findData));
+	FindClose(find);
+	RemoveDirectoryA(path);
+	return true;
+}
+
+#ifndef VERSION_BW1W100
+bool32_t PathCreator::CreateBlankFile(char* path, uint32_t size)
+{
+	LHReleasedOSFile file;
+	char*            buffer = NEW(189) char[size];
+	memset(buffer, 0xFF, size);
+	if (file.Open(path, LH_FILE_NEW) != LH_FILE_RESULT_OK)
+	{
+		return false;
+	}
+	uint32_t written;
+	file.Write(buffer, size, &written);
+	if (written != size)
+	{
+		return false;
+	}
+	file.Close();
+	delete[] buffer;
+	return true;
+}
+#endif
+
+bool32_t PathCreator::IsGameDirectoryCurrent()
+{
+	char directory[MAX_PATH];
+	GetCurrentDirectoryA(sizeof(directory), directory);
+	return _stricmp(directory, GameDir) == 0;
+}
+
 bool32_t PathCreator::CheckProfilePath()
 {
 	char path[256];
@@ -155,9 +225,7 @@ bool32_t PathCreator::CheckCurrentAutoSavePath()
 
 bool32_t PathCreator::CheckSaveGamePaths()
 {
-	char  directory[MAX_PATH];
-	DWORD length = GetCurrentDirectoryA(sizeof(directory), directory);
-	if (length == 0 || length >= sizeof(directory) || _stricmp(directory, GameDir) != 0)
+	if (!IsGameDirectoryCurrent())
 	{
 		return false;
 	}
@@ -184,43 +252,42 @@ bool32_t PathCreator::CheckSaveGamePaths()
 	return CheckCurrentAutoSavePath() != false;
 }
 
-bool PathCreator::CheckAndRecreateSaveGamePaths()
+bool32_t PathCreator::CheckAndRecreateSaveGamePaths()
 {
-	char  path[MAX_PATH];
-	DWORD length = GetCurrentDirectoryA(sizeof(path), path);
-	if (length == 0 || length >= sizeof(path) || _stricmp(path, GameDir) != 0)
+	char path[MAX_PATH];
+	if (!IsGameDirectoryCurrent())
 	{
 		SetCurrentDirectoryA(GameDir);
 	}
 	if (!CheckProfilePath())
 	{
 		GetProfilePath(path);
-		CreateDirectoryA(path, NULL);
+		CreateDir(path);
 	}
 	if (!CheckCurrentUserPath())
 	{
 		GetCurrentUserPath(path);
-		CreateDirectoryA(path, NULL);
+		CreateDir(path);
 	}
 	if (!CheckSaveGameDirectory())
 	{
 		GetSaveGamePath(path);
-		CreateDirectoryA(path, NULL);
+		CreateDir(path);
 	}
 	if (!CheckSaveGamePicturesPath())
 	{
 		GetSaveGamePicturesPath(path);
-		CreateDirectoryA(path, NULL);
+		CreateDir(path);
 	}
 	if (!CheckCurrentGameDirectory())
 	{
 		GetCurrentGamePath(path);
-		CreateDirectoryA(path, NULL);
+		CreateDir(path);
 	}
 	if (!CheckCurrentAutoSavePath())
 	{
 		GetAutoSavePath(path);
-		CreateDirectoryA(path, NULL);
+		CreateDir(path);
 	}
 	return true;
 }
