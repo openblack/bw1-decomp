@@ -4,6 +4,15 @@
 #include <Lionhead/LH3DLib/development/LH3DColor.h> /* For LH3D_PACK_COLOR */
 #include <Lionhead/LH3DLib/development/LH3DMist.h>  /* For class LH3DMist */
 
+void Mist::SaveAllMists(LHOSFile& file, const MapCoords& coords)
+{
+	for (Mist* mist = GGame::g_game->GameLists.mist.Get(); mist != NULL;
+	     mist = GGame::g_game->GameLists.mist.GetNext(mist))
+	{
+		mist->SaveObject(file, coords);
+	}
+}
+
 SCRIPT_OBJECT_TYPE Mist::GetScriptObjectType()
 {
 	return SCRIPT_OBJECT_TYPE_MIST;
