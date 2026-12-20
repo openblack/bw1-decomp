@@ -1341,35 +1341,35 @@ public:
 	// BW1W120 0075d2d0 BW1M119 0158a890
 	void FootballAttackerShootProcess(Football* football);
 	// BW1W120 0075d3a0 BW1M119 0158a670
-	void FootballAttackerPassProcess(Football* param_1);
+	void FootballAttackerPassProcess(Football* football);
 	// BW1W120 0075d500 BW1M119 0158a420
 	void FootballAttackerLobNearGoalProcess(Football* football);
 	// BW1W120 0075d670 BW1M119 0158a120
 	void FootballAttackerDribbleProcess(Football* football);
 	// BW1W120 0075d850 BW1M119 01589e90
-	void FootballAttackerMoveToBePassedProcess(Football* param_1);
+	void FootballAttackerMoveToBePassedProcess(Football* football);
 	// BW1W120 0075da90 BW1M119 01589ce0
 	void FootballAttackerGoToBallProcess(Football* football);
 	// BW1W120 0075db80 BW1M119 01589bd0
-	void FootballAttackerGoHomeProcess(Football* param_1);
+	void FootballAttackerGoHomeProcess(Football* football);
 	// BW1W120 0075dbd0 BW1M119 01589b00
 	void FootballAttackerIdleProcess(Football* football);
 	// BW1W120 0075dc20 BW1M119 015898c0
-	float FootballAttackerShootPriority(Football* param_1);
+	float FootballAttackerShootPriority(Football* football);
 	// BW1W120 0075dd80 BW1M119 01589820
 	float FootballAttackerPassPriority(Football* football);
 	// BW1W120 0075ddc0 BW1M119 015897c0
-	float FootballAttackerLobNearGoalPriority(Football* param_1);
+	float FootballAttackerLobNearGoalPriority(Football* football);
 	// BW1W120 0075ddd0 BW1M119 01589680
-	float FootballAttackerDribblePriority(Football* param_1);
+	float FootballAttackerDribblePriority(Football* football);
 	// BW1W120 0075de70 BW1M119 01589590
-	float FootballAttackerMoveToBePassedPriority(Football* param_1);
+	float FootballAttackerMoveToBePassedPriority(Football* football);
 	// BW1W120 0075def0 BW1M119 01589530
-	float FootballAttackerGoToBallPriority(Football* param_1);
+	float FootballAttackerGoToBallPriority(Football* football);
 	// BW1W120 0075df00 BW1M119 015893e0
-	float FootballAttackerGoHomePriority(Football* param_1);
+	float FootballAttackerGoHomePriority(Football* football);
 	// BW1W120 0075dfb0 BW1M119 01589230
-	float FootballAttackerIdlePriority(Football* param_1);
+	float FootballAttackerIdlePriority(Football* football);
 	// BW1W120 0075e0b0 BW1M119 01588040
 	void AssignFootballDefenderSubState();
 	// BW1W120 0075e170 BW1M119 01587680
@@ -1385,25 +1385,25 @@ public:
 	// BW1W120 0075e5a0 BW1M119 01586e70
 	void FootballDefenderGoToBallProcess(Football* football);
 	// BW1W120 0075e690 BW1M119 01586d60
-	void FootballDefenderGoHomeProcess(Football* param_1);
+	void FootballDefenderGoHomeProcess(Football* football);
 	// BW1W120 0075e6e0 BW1M119 01586c90
 	void FootballDefenderIdleProcess(Football* football);
 	// BW1W120 0075e730 BW1M119 01586a70
-	void FootballDefenderPassProcess(Football* param_1);
+	void FootballDefenderPassProcess(Football* football);
 	// BW1W120 0075e890 BW1M119 015869f0
 	float FootballDefenderSavePriority(Football* football);
 	// BW1W120 0075e8b0 BW1M119 01586970
 	float FootballDefenderClearPriority(Football* football);
 	// BW1W120 0075e8d0 BW1M119 01586830
-	float FootballDefenderDribblePriority(Football* param_1);
+	float FootballDefenderDribblePriority(Football* football);
 	// BW1W120 0075e970 BW1M119 015867c0
 	float FootballDefenderMarkPriority(Football* football);
 	// BW1W120 0075e990 BW1M119 01586760
-	float FootballDefenderGoToBallPriority(Football* param_1);
+	float FootballDefenderGoToBallPriority(Football* football);
 	// BW1W120 0075e9a0 BW1M119 015866f0
-	float FootballDefenderGoHomePriority(Football* param_1);
+	float FootballDefenderGoHomePriority(Football* football);
 	// BW1W120 0075e9b0 BW1M119 01586670
-	float FootballDefenderIdlePriority(Football* param_1);
+	float FootballDefenderIdlePriority(Football* football);
 	// BW1W120 0075e9d0 BW1M119 015865d0
 	float FootballDefenderPassPriority(Football* football);
 	// BW1W120 0075ea10 BW1M119 01585df0
@@ -1415,7 +1415,7 @@ public:
 	// BW1W120 0075ec50 BW1M119 01584d90
 	void FootballGoalieClearProcess(Football* football);
 	// BW1W120 0075ec60 BW1M119 01584c90
-	void FootballGoalieLookProcess(Football* param_1);
+	void FootballGoalieLookProcess(Football* football);
 	// BW1W120 0075ecd0 BW1M119 01584ae0
 	void FootballGoalieGoToBallProcess(Football* football);
 	// BW1W120 0075edb0 BW1M119 015849e0
@@ -1423,7 +1423,7 @@ public:
 	// BW1W120 0075ee00 BW1M119 01584970
 	void FootballGoalieIdleProcess(Football* football);
 	// BW1W120 0075ee10 BW1M119 015846c0
-	void FootballGoaliePassProcess(Football* param_1);
+	void FootballGoaliePassProcess(Football* football);
 	// BW1W120 0075efc0 BW1M119 01584650
 	float FootballGoalieSavePriority(Football* football);
 	// BW1W120 0075efe0 BW1M119 015845e0
@@ -1431,29 +1431,29 @@ public:
 	// BW1W120 0075f000 BW1M119 01584570
 	float FootballGoalieLookPriority(Football* football);
 	// BW1W120 0075f020 BW1M119 01584510
-	float FootballGoalieGoToBallPriority(Football* param_1);
+	float FootballGoalieGoToBallPriority(Football* football);
 	// BW1W120 0075f030 BW1M119 015844a0
-	float FootballGoalieGoHomePriority(Football* param_1);
+	float FootballGoalieGoHomePriority(Football* football);
 	// BW1W120 0075f040 BW1M119 01584430
-	float FootballGoalieIdlePriority(Football* param_1);
+	float FootballGoalieIdlePriority(Football* football);
 	// BW1W120 0075f060 BW1M119 01584390
-	float FootballGoaliePassPriority(Football* param_1);
+	float FootballGoaliePassPriority(Football* football);
 	// BW1W120 0075f070 BW1M119 015842c0
-	bool32_t FootballerIsTouchingBallPrecondition(Football* param_1);
+	bool32_t FootballerIsTouchingBallPrecondition(Football* football);
 	// BW1W120 0075f0a0 BW1M119 015841f0
-	bool FootballerIsNotTouchingBallPrecondition(Football* param_1);
+	bool32_t FootballerIsNotTouchingBallPrecondition(Football* football);
 	// BW1W120 0075f0d0 BW1M119 01584150
-	bool FootballerIsNearestBallPrecondition(Football* football);
+	bool32_t FootballerIsNearestBallPrecondition(Football* football);
 	// BW1W120 0075f100 BW1M119 015840a0
-	bool FootballerIsNotNearestBallPrecondition(Football* football);
+	bool32_t FootballerIsNotNearestBallPrecondition(Football* football);
 	// BW1W120 0075f130 BW1M119 01583fa0
-	bool32_t FootballerIsAtHomePrecondition(Football* param_1);
+	bool32_t FootballerIsAtHomePrecondition(Football* football);
 	// BW1W120 0075f190 BW1M119 01583e90
-	bool32_t FootballerIsNotAtHomePrecondition(Football* param_1);
+	bool32_t FootballerIsNotAtHomePrecondition(Football* football);
 	// BW1W120 0075f1f0 BW1M119 01583de0
-	bool32_t FootballerIsQuiteNearBallPrecondition(Football* param_1);
+	bool32_t FootballerIsQuiteNearBallPrecondition(Football* football);
 	// BW1W120 0075f230 BW1M119 01583d30
-	bool32_t FootballerIsNotQuiteNearBallPrecondition(Football* param_1);
+	bool32_t FootballerIsNotQuiteNearBallPrecondition(Football* football);
 	// BW1W120 0075f270 BW1M119 01583c70
 	bool32_t StartMoveToPickUpBallForDeadBall();
 	// BW1W120 0075f2c0 BW1M119 01583bd0

@@ -27,7 +27,7 @@ class Living;
 struct LivingAction
 {
 	uint8_t  states[_LIVING_ACTION_INDEX_COUNT]; /* 0x0 */
-	uint8_t  field_0x3;
+	uint8_t  FootballSubState;
 	uint16_t TurnsSinceStateChange;
 
 	// BW1W120 00d30480 BW1M119 01b34254

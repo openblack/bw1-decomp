@@ -216,7 +216,7 @@ LivingAction::LivingAction()
 	states[LIVING_ACTION_INDEX_TOP] = 0;
 	states[LIVING_ACTION_INDEX_FINAL] = 0;
 	states[LIVING_ACTION_INDEX_PREVIOUS] = 0;
-	field_0x3 = 0;
+	FootballSubState = 0;
 	TurnsSinceStateChange = 0;
 }
 
