@@ -414,12 +414,14 @@ float PlayerActionState::GetProgress()
 {
 	float progress = (float)((GGame::g_game->data.GameTurn - StartTurn) / GGameInfo::Info.NumGameTicksPerSecond());
 	if (EstimatedTime <= 0.0f)
-		return 0.0f;
-	progress /= EstimatedTime;
-	if (progress < 0.0f)
-		return 0.0f;
-	if (progress > 1.0f)
-		return 1.0f;
+	{
+		progress = 0.0f;
+	}
+	else
+	{
+		progress /= EstimatedTime;
+		CLAMP(progress, 0.0f, 1.0f);
+	}
 	return progress;
 }
 
