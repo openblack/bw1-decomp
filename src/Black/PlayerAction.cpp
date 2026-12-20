@@ -25,189 +25,47 @@
 #include "SpellSeedInfo.h"
 #include <stdio.h>
 
+// clang-format off
 PlayerSubStateTableEntry PlayerSubStateTableEntry::SubStateTable[PLAYER_SUB_ACTION_LAST] = {
-	{"PickUpObject",
-     {&PlayerActionState::SubStateInitiatePickUpObject, &PlayerActionState::SubStatePerformPickUpObject,
-      &PlayerActionState::SubStateFinishPickUpObject},
-     &PlayerActionState::EstimateTimeForPickUp,
-     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
-	{"MoveHandToPos",
-     {&PlayerActionState::SubStateInitiateMoveHandToPos, &PlayerActionState::SubStatePerformMoveHandToPos,
-      &PlayerActionState::SubStateFinishMoveHandToPos},
-     &PlayerActionState::EstimateTimeForMoveToPos,
-     PLAYER_SUB_ACTION_LAST}, //
-	{"MoveHandToObject",
-     {&PlayerActionState::SubStateInitiateMoveHandToObject, &PlayerActionState::SubStatePerformMoveHandToObject,
-      &PlayerActionState::SubStateFinishMoveHandToObject},
-     &PlayerActionState::EstimateTimeForMoveToObject,
-     PLAYER_SUB_ACTION_LAST}, //
-	{"MoveHandToCreatureHead",
-     {&PlayerActionState::SubStateInitiateMoveHandToCreatureHead,
-      &PlayerActionState::SubStatePerformMoveHandToCreatureHead,
-      &PlayerActionState::SubStateFinishMoveHandToCreatureHead},
-     &PlayerActionState::EstimateTimeForMoveToCreatureHead,
-     PLAYER_SUB_ACTION_LAST}, //
-	{"MoveHandNearPos",
-     {&PlayerActionState::SubStateInitiateMoveHandNearPos, &PlayerActionState::SubStatePerformMoveHandNearPos,
-      &PlayerActionState::SubStateFinishMoveHandNearPos},
-     &PlayerActionState::EstimateTimeForMoveNearPos,
-     PLAYER_SUB_ACTION_LAST}, //
-	{"MoveHandNearObject",
-     {&PlayerActionState::SubStateInitiateMoveHandNearObject, &PlayerActionState::SubStatePerformMoveHandNearObject,
-      &PlayerActionState::SubStateFinishMoveHandNearObject},
-     &PlayerActionState::EstimateTimeForMoveNearObject,
-     PLAYER_SUB_ACTION_LAST}, //
-	{"MoveHandToPosStopWhenOutOfInfluence",
-     {&PlayerActionState::SubStateInitiateMoveHandToPos, &PlayerActionState::SubStatePerformMoveHandToPosInInfluence,
-      &PlayerActionState::SubStateFinishMoveHandToPos},
-     &PlayerActionState::EstimateTimeForMoveToPos,
-     PLAYER_SUB_ACTION_LAST}, //
-	{"ThrowObjectInHandAtPos",
-     {&PlayerActionState::SubStateInitiateThrowObjectInHandAtPos,
-      &PlayerActionState::SubStatePerformThrowObjectInHandAtPos,
-      &PlayerActionState::SubStateFinishThrowObjectInHandAtPos},
-     &PlayerActionState::EstimateTimeForThrowObjectAtPos,
-     PLAYER_SUB_ACTION_MOVE_HAND_NEAR_POS}, //
-	{"DropObjectInHandAtPos",
-     {&PlayerActionState::SubStateInitiateDropObjectInHand, &PlayerActionState::SubStatePerformDropObjectInHand,
-      &PlayerActionState::SubStateFinishDropObjectInHand},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_MOVE_HAND_TO_POS}, //
-	{"SayText",
-     {NULL, &PlayerActionState::SubStatePerformSayText, &PlayerActionState::SubStateFinishSayText},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_LAST}, //
-	{"GiveObjectInHandToCreature",
-     {&PlayerActionState::SubStateInitiateGiveObjectInHandToCreature,
-      &PlayerActionState::SubStatePerformGiveObjectInHandToCreature,
-      &PlayerActionState::SubStateFinishGiveObjectInHandToCreature},
-     &PlayerActionState::EstimateTimeGiveObjectToCreature,
-     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
-	{"SetLeash",
-     {&PlayerActionState::SubStateInitiateSetLeash, &PlayerActionState::SubStatePerformSetLeash,
-      &PlayerActionState::SubStateFinishPickUpObject},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_LAST}, //
-	{"AttachLeashToObject",
-     {&PlayerActionState::SubStateInitiateAttachLeashToObject, &PlayerActionState::SubStatePerformAttachLeashToObject,
-      &PlayerActionState::SubStateFinishAttachLeashToObject},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_LAST}, //
-	{"SlapCreature",
-     {&PlayerActionState::SubStateInitiateSlapCreature, &PlayerActionState::SubStatePerformSlapCreature,
-      &PlayerActionState::SubStateFinishSlapCreature},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
-	{"StrokeCreature",
-     {&PlayerActionState::SubStateInitiateStrokeCreature, &PlayerActionState::SubStatePerformStrokeCreature,
-      &PlayerActionState::SubStateFinishStrokeCreature},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
-	{"CastSpellAtObject",
-     {&PlayerActionState::SubStateInitiateCastSpellAtObject, &PlayerActionState::SubStatePerformCastSpellAtObject,
-      &PlayerActionState::SubStateFinishCastSpellAtObject},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
-	{"CastSpellAtPos",
-     {&PlayerActionState::SubStateInitiateCastSpellAtPos, &PlayerActionState::SubStatePerformCastSpellAtPos,
-      &PlayerActionState::SubStateFinishCastSpellAtPos},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_MOVE_HAND_TO_POS}, //
-	{"CastSpellTowardPos",
-     {&PlayerActionState::SubStateInitiateCastSpellAtPos, &PlayerActionState::SubStatePerformCastSpellAtPos,
-      &PlayerActionState::SubStateFinishCastSpellAtPos},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_LAST}, //
-	{"CastShieldAtPos",
-     {NULL, &PlayerActionState::SubStatePerformCastShieldAtPos, NULL},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_MOVE_HAND_TO_POS}, //
-	{"CloseDownCurrentSpell",
-     {NULL, &PlayerActionState::SubStatePerformCloseDownCurrentSpell, NULL},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_LAST}, //
-	{"RaiseTotem",
-     {&PlayerActionState::SubStateInitiateRaiseTotem, &PlayerActionState::SubStatePerformRaiseTotem,
-      &PlayerActionState::SubStateFinishRaiseTotem},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
-	{"LowerTotem",
-     {&PlayerActionState::SubStateInitiateLowerTotem, &PlayerActionState::SubStatePerformLowerTotem,
-      &PlayerActionState::SubStateFinishLowerTotem},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
-	{"MakeGesture",
-     {&PlayerActionState::SubStateInitiateMakeGesture, &PlayerActionState::SubStatePerformMakeGesture,
-      &PlayerActionState::SubStateFinishMakeGesture},
-     &PlayerActionState::EstimateTimeForGesture,
-     PLAYER_SUB_ACTION_LAST}, //
-	{"Wait",
-     {&PlayerActionState::SubStateInitiateWait, &PlayerActionState::SubStatePerformWait, NULL},
-     &PlayerActionState::EstimateTimeForWait,
-     PLAYER_SUB_ACTION_LAST}, //
-	{"DropObjectInHandOnObject",
-     {&PlayerActionState::SubStateInitiateDropObjectOnObject, &PlayerActionState::SubStatePerformDropObjectOnObject,
-      &PlayerActionState::SubStateFinishDropObjectOnObject},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
-	{"ForceCreatureToPerformAction",
-     {&PlayerActionState::SubStateInitiateForceCreatureToPerformAction,
-      &PlayerActionState::SubStatePerformForceCreatureToPerformAction,
-      &PlayerActionState::SubStateFinishForceCreatureToPerformAction},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
-	{"ForceCreatureDominantDesire",
-     {&PlayerActionState::SubStateInitiateForceCreatureDominantDesire,
-      &PlayerActionState::SubStatePerformForceCreatureDominantDesire, NULL},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
-	{"WaitForObjectToBeNearPos",
-     {&PlayerActionState::SubStateInitiateWaitForObjectToBeNear,
-      &PlayerActionState::SubStatePerformWaitForObjectToBeNear, NULL},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
-	{"WaitForSpellToWearOff",
-     {NULL, &PlayerActionState::SubStatePerformWaitForSpellToWearOff, NULL},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
-	{"CreateFoodFromContainer",
-     {NULL, &PlayerActionState::SubStatePerformCreateFoodFromContainer, NULL},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
-	{"CreateWoodFromContainer",
-     {NULL, &PlayerActionState::SubStatePerformCreateWoodFromContainer, NULL},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
-	{"SetCreatureSpeedForJourney",
-     {NULL, &PlayerActionState::SubStatePerformSetCreatureSpeedForJourney, NULL},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT}, //
-	{"MakeWorshippersChantForSpell",
-     {&PlayerActionState::SubStateInitiateMakeWorshippersChantForSpell,
-      &PlayerActionState::SubStatePerformMakeWorshippersChantForSpell,
-      &PlayerActionState::SubStateFinishMakeWorshippersChantForSpell},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_LAST}, //
-	{"MakeWorshippersChantForSpellNoWait",
-     {&PlayerActionState::SubStateInitiateMakeWorshippersChantForSpell,
-      &PlayerActionState::SubStatePerformMakeWorshippersChantForSpell, NULL},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_LAST}, //
-	{"SetHandToPos",
-     {NULL, &PlayerActionState::SubStatePerformSetHandToPos, NULL},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_LAST}, //
-	{"MoveHandToPosDirectYInterpolation",
-     {&PlayerActionState::SubStateInitiateMoveHandToPos,
-      &PlayerActionState::SubStatePerformMoveHandToPosDirectYInterpolation,
-      &PlayerActionState::SubStateFinishMoveHandToPos},
-     &PlayerActionState::EstimateTimeForMoveToPos,
-     PLAYER_SUB_ACTION_LAST}, //
-	{"SetHandToPosDirectY",
-     {NULL, &PlayerActionState::SubStatePerformSetHandToPosDirectY, NULL},
-     &PlayerActionState::EstimateTimeVeryShort,
-     PLAYER_SUB_ACTION_LAST}, //
+	{"PickUpObject",                        {&PlayerActionState::SubStateInitiatePickUpObject,                 &PlayerActionState::SubStatePerformPickUpObject,                      &PlayerActionState::SubStateFinishPickUpObject                }, &PlayerActionState::EstimateTimeForPickUp,             PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT},
+	{"MoveHandToPos",                       {&PlayerActionState::SubStateInitiateMoveHandToPos,                &PlayerActionState::SubStatePerformMoveHandToPos,                     &PlayerActionState::SubStateFinishMoveHandToPos               }, &PlayerActionState::EstimateTimeForMoveToPos,          PLAYER_SUB_ACTION_LAST               },
+	{"MoveHandToObject",                    {&PlayerActionState::SubStateInitiateMoveHandToObject,             &PlayerActionState::SubStatePerformMoveHandToObject,                  &PlayerActionState::SubStateFinishMoveHandToObject            }, &PlayerActionState::EstimateTimeForMoveToObject,       PLAYER_SUB_ACTION_LAST               },
+	{"MoveHandToCreatureHead",              {&PlayerActionState::SubStateInitiateMoveHandToCreatureHead,       &PlayerActionState::SubStatePerformMoveHandToCreatureHead,            &PlayerActionState::SubStateFinishMoveHandToCreatureHead      }, &PlayerActionState::EstimateTimeForMoveToCreatureHead, PLAYER_SUB_ACTION_LAST               },
+	{"MoveHandNearPos",                     {&PlayerActionState::SubStateInitiateMoveHandNearPos,              &PlayerActionState::SubStatePerformMoveHandNearPos,                   &PlayerActionState::SubStateFinishMoveHandNearPos             }, &PlayerActionState::EstimateTimeForMoveNearPos,        PLAYER_SUB_ACTION_LAST               },
+	{"MoveHandNearObject",                  {&PlayerActionState::SubStateInitiateMoveHandNearObject,           &PlayerActionState::SubStatePerformMoveHandNearObject,                &PlayerActionState::SubStateFinishMoveHandNearObject          }, &PlayerActionState::EstimateTimeForMoveNearObject,     PLAYER_SUB_ACTION_LAST               },
+	{"MoveHandToPosStopWhenOutOfInfluence", {&PlayerActionState::SubStateInitiateMoveHandToPos,                &PlayerActionState::SubStatePerformMoveHandToPosInInfluence,          &PlayerActionState::SubStateFinishMoveHandToPos               }, &PlayerActionState::EstimateTimeForMoveToPos,          PLAYER_SUB_ACTION_LAST               },
+	{"ThrowObjectInHandAtPos",              {&PlayerActionState::SubStateInitiateThrowObjectInHandAtPos,       &PlayerActionState::SubStatePerformThrowObjectInHandAtPos,            &PlayerActionState::SubStateFinishThrowObjectInHandAtPos      }, &PlayerActionState::EstimateTimeForThrowObjectAtPos,   PLAYER_SUB_ACTION_MOVE_HAND_NEAR_POS },
+	{"DropObjectInHandAtPos",               {&PlayerActionState::SubStateInitiateDropObjectInHand,             &PlayerActionState::SubStatePerformDropObjectInHand,                  &PlayerActionState::SubStateFinishDropObjectInHand            }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_MOVE_HAND_TO_POS   },
+	{"SayText",                             {NULL,                                                             &PlayerActionState::SubStatePerformSayText,                           &PlayerActionState::SubStateFinishSayText                     }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_LAST               },
+	{"GiveObjectInHandToCreature",          {&PlayerActionState::SubStateInitiateGiveObjectInHandToCreature,   &PlayerActionState::SubStatePerformGiveObjectInHandToCreature,        &PlayerActionState::SubStateFinishGiveObjectInHandToCreature  }, &PlayerActionState::EstimateTimeGiveObjectToCreature,  PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT},
+	{"SetLeash",                            {&PlayerActionState::SubStateInitiateSetLeash,                     &PlayerActionState::SubStatePerformSetLeash,                          &PlayerActionState::SubStateFinishPickUpObject                }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_LAST               },
+	{"AttachLeashToObject",                 {&PlayerActionState::SubStateInitiateAttachLeashToObject,          &PlayerActionState::SubStatePerformAttachLeashToObject,               &PlayerActionState::SubStateFinishAttachLeashToObject         }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_LAST               },
+	{"SlapCreature",                        {&PlayerActionState::SubStateInitiateSlapCreature,                 &PlayerActionState::SubStatePerformSlapCreature,                      &PlayerActionState::SubStateFinishSlapCreature                }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT},
+	{"StrokeCreature",                      {&PlayerActionState::SubStateInitiateStrokeCreature,               &PlayerActionState::SubStatePerformStrokeCreature,                    &PlayerActionState::SubStateFinishStrokeCreature              }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT},
+	{"CastSpellAtObject",                   {&PlayerActionState::SubStateInitiateCastSpellAtObject,            &PlayerActionState::SubStatePerformCastSpellAtObject,                 &PlayerActionState::SubStateFinishCastSpellAtObject           }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT},
+	{"CastSpellAtPos",                      {&PlayerActionState::SubStateInitiateCastSpellAtPos,               &PlayerActionState::SubStatePerformCastSpellAtPos,                    &PlayerActionState::SubStateFinishCastSpellAtPos              }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_MOVE_HAND_TO_POS   },
+	{"CastSpellTowardPos",                  {&PlayerActionState::SubStateInitiateCastSpellAtPos,               &PlayerActionState::SubStatePerformCastSpellAtPos,                    &PlayerActionState::SubStateFinishCastSpellAtPos              }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_LAST               },
+	{"CastShieldAtPos",                     {NULL,                                                             &PlayerActionState::SubStatePerformCastShieldAtPos,                   NULL                                                          }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_MOVE_HAND_TO_POS   },
+	{"CloseDownCurrentSpell",               {NULL,                                                             &PlayerActionState::SubStatePerformCloseDownCurrentSpell,             NULL                                                          }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_LAST               },
+	{"RaiseTotem",                          {&PlayerActionState::SubStateInitiateRaiseTotem,                   &PlayerActionState::SubStatePerformRaiseTotem,                        &PlayerActionState::SubStateFinishRaiseTotem                  }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT},
+	{"LowerTotem",                          {&PlayerActionState::SubStateInitiateLowerTotem,                   &PlayerActionState::SubStatePerformLowerTotem,                        &PlayerActionState::SubStateFinishLowerTotem                  }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT},
+	{"MakeGesture",                         {&PlayerActionState::SubStateInitiateMakeGesture,                  &PlayerActionState::SubStatePerformMakeGesture,                       &PlayerActionState::SubStateFinishMakeGesture                 }, &PlayerActionState::EstimateTimeForGesture,            PLAYER_SUB_ACTION_LAST               },
+	{"Wait",                                {&PlayerActionState::SubStateInitiateWait,                         &PlayerActionState::SubStatePerformWait,                              NULL                                                          }, &PlayerActionState::EstimateTimeForWait,               PLAYER_SUB_ACTION_LAST               },
+	{"DropObjectInHandOnObject",            {&PlayerActionState::SubStateInitiateDropObjectOnObject,           &PlayerActionState::SubStatePerformDropObjectOnObject,                &PlayerActionState::SubStateFinishDropObjectOnObject          }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT},
+	{"ForceCreatureToPerformAction",        {&PlayerActionState::SubStateInitiateForceCreatureToPerformAction, &PlayerActionState::SubStatePerformForceCreatureToPerformAction,      &PlayerActionState::SubStateFinishForceCreatureToPerformAction}, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT},
+	{"ForceCreatureDominantDesire",         {&PlayerActionState::SubStateInitiateForceCreatureDominantDesire,  &PlayerActionState::SubStatePerformForceCreatureDominantDesire,       NULL                                                          }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT},
+	{"WaitForObjectToBeNearPos",            {&PlayerActionState::SubStateInitiateWaitForObjectToBeNear,        &PlayerActionState::SubStatePerformWaitForObjectToBeNear,             NULL                                                          }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT},
+	{"WaitForSpellToWearOff",               {NULL,                                                             &PlayerActionState::SubStatePerformWaitForSpellToWearOff,             NULL                                                          }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT},
+	{"CreateFoodFromContainer",             {NULL,                                                             &PlayerActionState::SubStatePerformCreateFoodFromContainer,           NULL                                                          }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT},
+	{"CreateWoodFromContainer",             {NULL,                                                             &PlayerActionState::SubStatePerformCreateWoodFromContainer,           NULL                                                          }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT},
+	{"SetCreatureSpeedForJourney",          {NULL,                                                             &PlayerActionState::SubStatePerformSetCreatureSpeedForJourney,        NULL                                                          }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_MOVE_HAND_TO_OBJECT},
+	{"MakeWorshippersChantForSpell",        {&PlayerActionState::SubStateInitiateMakeWorshippersChantForSpell, &PlayerActionState::SubStatePerformMakeWorshippersChantForSpell,      &PlayerActionState::SubStateFinishMakeWorshippersChantForSpell}, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_LAST               },
+	{"MakeWorshippersChantForSpellNoWait",  {&PlayerActionState::SubStateInitiateMakeWorshippersChantForSpell, &PlayerActionState::SubStatePerformMakeWorshippersChantForSpell,      NULL                                                          }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_LAST               },
+	{"SetHandToPos",                        {NULL,                                                             &PlayerActionState::SubStatePerformSetHandToPos,                      NULL                                                          }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_LAST               },
+	{"MoveHandToPosDirectYInterpolation",   {&PlayerActionState::SubStateInitiateMoveHandToPos,                &PlayerActionState::SubStatePerformMoveHandToPosDirectYInterpolation, &PlayerActionState::SubStateFinishMoveHandToPos               }, &PlayerActionState::EstimateTimeForMoveToPos,          PLAYER_SUB_ACTION_LAST               },
+	{"SetHandToPosDirectY",                 {NULL,                                                             &PlayerActionState::SubStatePerformSetHandToPosDirectY,               NULL                                                          }, &PlayerActionState::EstimateTimeVeryShort,             PLAYER_SUB_ACTION_LAST               },
 };
+// clang-format on
 
 PlayerActionState::PlayerActionState(GComputerPlayer* computer_player, unsigned long player_number, float hand_speed)
 	: GameThingWithPos(MapCoords((unsigned short)128, (unsigned short)128))
