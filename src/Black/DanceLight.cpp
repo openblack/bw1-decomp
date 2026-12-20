@@ -15,6 +15,8 @@
 char DanceLight::BitmapNames[DANCE_LIGHT_BITMAP_LAST][DANCE_LIGHT_BITMAP_NAME_LENGTH] = {
 	"DanceLightRed", "DanceLightGreen", "DanceLightYellow", "DanceLightBlue", "DanceLightWhite",
 };
+
+// BW1W120 00be8914 BW1M119 null
 static float              BrightnessTable[DANCE_LIGHT_BRIGHTNESS_STEPS] = {1.0f, 0.9f, 0.8f, 0.7f, 0.6f,
                                                                            0.5f, 0.6f, 0.7f, 0.8f, 0.9f};
 void*                     DanceLight::Bitmaps[DANCE_LIGHT_BITMAP_LAST];
