@@ -122,6 +122,101 @@
 #include "CreatureLessonChooser.h"
 #include <Lionhead/LH3DLib/development/LH3DJustFootPrint.h>
 #include "LandFeature.h"
+#include "CreatureFileName.h" /* For CreatureFileName::Table */
+
+CreatureFileName CreatureFileName::Table[CREATURE_TYPE_LAST] = {
+	{"bape", "Ape"},             //
+	{"bcow", "Cow"},             //
+	{"btiger", "Tiger"},         //
+	{"bleopard", "Leopard"},     //
+	{"bwolf", "Wolf"},           //
+	{"blion", "Lion"},           //
+	{"bhorse", "Horse"},         //
+	{"btort", "Tortoise"},       //
+	{"bzebra", "Zebra"},         //
+	{"bbear", "Bear"},           //
+	{"bpolarbear", "PolarBear"}, //
+	{"bsheep", "Sheep"},         //
+	{"bchimp", "Chimp"},         //
+	{"bgreek", "Ogre"},          //
+	{"bmandrill", "Mandrill"},   //
+	{"brhino", "Rhino"},         //
+	{"bgorilla", "Gorilla"},     //
+#ifdef VERSION_BW1WCI
+	{"bchicken", "Chicken"}, //
+	{"bcroc", "Crocodile"},  //
+#endif
+};
+
+const char Creature::CreatureBeliefTypeName[CREATURE_BELIEF_TYPE_LAST][64] = {
+	"Town",         //
+	"Forest",       //
+	"Citadel",      //
+	"Abode",        //
+	"CitadelPart",  //
+	"Tree",         //
+	"Villager",     //
+	"Animal",       //
+	"Creature",     //
+	"MagicLiving",  //
+	"Spell",        //
+	"Field",        //
+	"Rock",         //
+	"LumpOfPoo",    //
+	"Food",         //
+	"Feature",      //
+	"Pot",          //
+	"SpellIcon",    //
+	"SpellSeed",    //
+	"MobileObject", //
+	"Context",      //
+	"SmallObject",  //
+	"Flock",        //
+	"Totem",        //
+};
+
+const uint32_t Creature::DesireToSoundTable[NUM_CREATURE_DESIRES][3] = {
+	{SOUND_ACTION_ROAR_LONG, SOUND_ACTION_ROAR_MEDIUM, 0},                         //
+	{0, 0, SOUND_ACTION_BREATHE_IN},                                               //
+	{SOUND_ACTION_ANGRY_SCREAM, SOUND_ACTION_TAUNT_GRUNT, 0},                      //
+	{SOUND_ACTION_PLAYFUL_GRUNT, SOUND_ACTION_PLAYFUL_GRUNT, 0},                   //
+	{SOUND_ACTION_GROWL_SHORT, SOUND_ACTION_GROWL_SHORT, SOUND_ACTION_BREATHE_IN}, //
+	{SOUND_ACTION_SCARED, SOUND_ACTION_SCARED, 0},                                 //
+	{SOUND_ACTION_SNIFF, SOUND_ACTION_SNIFF, SOUND_ACTION_BREATHE_IN},             //
+	{0, 0, SOUND_ACTION_BREATHE_IN},                                               //
+	{SOUND_ACTION_YAWN, SOUND_ACTION_YAWN, SOUND_ACTION_BREATHE_IN},               //
+	{0, 0, SOUND_ACTION_BREATHE_IN},                                               //
+	{0, 0, SOUND_ACTION_BREATHE_IN},                                               //
+	{0, 0, SOUND_ACTION_BREATHE_IN},                                               //
+	{0, 0, SOUND_ACTION_BREATHE_IN},                                               //
+	{0, 0, SOUND_ACTION_BREATHE_IN},                                               //
+	{SOUND_ACTION_PANT, SOUND_ACTION_PANT, SOUND_ACTION_BREATHE_IN},               //
+	{SOUND_ACTION_SCREAM, SOUND_ACTION_SCREAM, 0},                                 //
+	{SOUND_ACTION_HAPPY_GRUNT, SOUND_ACTION_REWARDED_MEDIUM, 0},                   //
+	{SOUND_ACTION_PICK_ME_SCREAM, SOUND_ACTION_PICK_ME_SCREAM, 0},                 //
+	{0, 0, SOUND_ACTION_BREATHE_IN},                                               //
+	{0, 0, SOUND_ACTION_BREATHE_IN},                                               //
+	{SOUND_ACTION_PANT, SOUND_ACTION_PANT, 0},                                     //
+	{0, 0, SOUND_ACTION_BREATHE_IN},                                               //
+	{SOUND_ACTION_SCREAM, SOUND_ACTION_SCREAM, 0},                                 //
+	{SOUND_ACTION_YAWN, SOUND_ACTION_YAWN, SOUND_ACTION_BREATHE_IN},               //
+	{SOUND_ACTION_ACKNOWLEDGE, SOUND_ACTION_GRUNT, 0},                             //
+	{0, 0, SOUND_ACTION_BREATHE_IN},                                               //
+	{SOUND_ACTION_ACKNOWLEDGE, SOUND_ACTION_GRUNT, 0},                             //
+	{SOUND_ACTION_GROWL_MEDIUM, SOUND_ACTION_GROWL_LONG, 0},                       //
+	{0, 0, SOUND_ACTION_BREATHE_IN},                                               //
+	{0, 0, SOUND_ACTION_BREATHE_IN},                                               //
+	{SOUND_ACTION_PLAYFUL_GRUNT, SOUND_ACTION_PLAYFUL_GRUNT, 0},                   //
+	{0, 0, SOUND_ACTION_BREATHE_IN},                                               //
+	{SOUND_ACTION_HAPPY_GRUNT, SOUND_ACTION_REWARDED_MEDIUM, 0},                   //
+	{0, 0, SOUND_ACTION_BREATHE_IN},                                               //
+	{0, 0, SOUND_ACTION_BREATHE_IN},                                               //
+	{0, 0, SOUND_ACTION_BREATHE_IN},                                               //
+	{SOUND_ACTION_PICK_ME_SCREAM, SOUND_ACTION_PICK_ME_SCREAM, 0},                 //
+	{SOUND_ACTION_GROWL_MEDIUM, SOUND_ACTION_GROWL_LONG, 0},                       //
+	{SOUND_ACTION_SNIFF, SOUND_ACTION_SNIFF, SOUND_ACTION_BREATHE_IN},             //
+	{0, 0, SOUND_ACTION_BREATHE_IN},                                               //
+};
 
 static Creature* CreatureBeingLogged;
 
@@ -151,6 +246,17 @@ uint32_t Creature::MentalValueSystemCheckSum;
 uint32_t Creature::MentalDesiresCheckSum;
 uint32_t Creature::MentalBeliefsCheckSum;
 uint32_t Creature::MentalAgendaCheckSum;
+
+float    CreatureMusicFeedback::RecentFeedback;
+bool32_t CreatureForcedAction::InProgress;
+bool32_t CreatureLeashSettings::LeashOverridesScript;
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+uint32_t CreatureImpressiveSpells::DoneWhen[NUM_CREATURE_IMPRESSIVE_SPELLS];
+#elif defined(VERSION_BW1WCI)
+uint32_t Creature::ImpressiveSpellDoneWhen[4];
+#else
+uint32_t Creature::ImpressiveSpellDoneWhen[5];
+#endif
 
 static const float FightStaminaRecoveryRate = 0.0016666f;
 static const float HandOverCreatureDecay = 0.9f;

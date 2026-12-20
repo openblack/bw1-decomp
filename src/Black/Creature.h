@@ -271,7 +271,11 @@ public:
 	static const uint32_t DesireToSoundTable[NUM_CREATURE_DESIRES][3];
 #if !defined(VERSION_BW1W120) && !defined(VERSION_BW1W130)
 	// BW1W120 null BW1M119 01756bac
+#ifdef VERSION_BW1WCI
+	static uint32_t ImpressiveSpellDoneWhen[4];
+#else
 	static uint32_t ImpressiveSpellDoneWhen[5];
+#endif
 	// BW1W120 null BW1M119 01756cf0
 	static char FileName[0x88];
 #endif
