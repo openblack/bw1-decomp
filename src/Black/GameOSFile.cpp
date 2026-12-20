@@ -1613,7 +1613,7 @@ void GameOSFile::WriteSafe(LightningObjectInfo& value)
 		WriteIt(value.Valid);
 		WriteIt(value.InRange);
 		WriteIt(value.Hit);
-		WriteIt(value.ForkIndex);
+		WriteIt(value.LightMapTicks);
 	}
 }
 
@@ -1624,7 +1624,7 @@ void GameOSFile::ReadSafe(LightningObjectInfo& value)
 	ReadIt(value.Valid);
 	ReadIt(value.InRange);
 	ReadIt(value.Hit);
-	ReadIt(value.ForkIndex);
+	ReadIt(value.LightMapTicks);
 }
 
 void GameOSFile::WriteSafe(CreatureReceiveSpell::TPerSpellData& value)
