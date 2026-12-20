@@ -52,7 +52,7 @@ public:
 	// BW1W120 00590010 BW1M119 012ff280
 	static float Spline(float t, int count, float* keys);
 	// BW1W120 0057c9f0 BW1M119 012c4d00
-	static bool32_t PointIsInSphere(const TSphere& sphere, const LHPoint& point, float radius);
+	static bool PointIsInSphere(const TSphere& sphere, const LHPoint& point, float radius);
 	// BW1W120 0057d3d0 BW1M119 012c3fd0
 	static LH3DMesh* LoadMeshFile(const char* path);
 	// BW1W120 0057d420 BW1M119 012c3ed0

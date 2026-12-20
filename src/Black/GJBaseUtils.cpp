@@ -44,7 +44,7 @@ long FloorToLong(float value)
 	return floor(value);
 }
 
-bool32_t GJUtils::PointIsInSphere(const TSphere& sphere, const LHPoint& point, float radius)
+bool GJUtils::PointIsInSphere(const TSphere& sphere, const LHPoint& point, float radius)
 {
 	LHPoint delta = point - sphere.Center;
 	float   total = radius + sphere.Radius;
