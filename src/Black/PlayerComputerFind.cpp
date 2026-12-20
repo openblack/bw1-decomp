@@ -1,3 +1,4 @@
+#include "MaxFloat.h"
 #include "GameTimeConstants.h"
 #include "PlayerComputer.h"
 
