@@ -1,60 +1,130 @@
 #include "GameTimeConstants.h"
 #include "Villager.h"
 
+#include <math.h>
+
+#include <Lionhead/LH3DLib/development/LH3DMath.h>
+
+#include "EffectValues.h"
 #include "FireEffect.h"
 #include "Game.h"
 #include "GameThingWithPos.h"
 #include "MapCoords.h"
+#include "Rand.h"
+#include "Reaction.h"
 #include "Town.h"
+#include "Utils.h"
+#include "VillagerStateTableInfo.h"
+#include "VillagerStates.h"
 
-// ============================================================================
-// UNIT-WIDE BLOCKER (dispatcher): most fire functions call helper functions in
-// FireEffect.cpp / MapCoords.cpp that are UNNAMED in symbols.txt (dtk labelled
-// them fn_XXXXXXXX). The target's calls to them are relocless (dtk baked the VA,
-// no symbol), so our reloc'd call to any C++ name can't match until these get
-// real names in symbols.txt. Once named, the deferred functions below can be
-// written from the logic in their TODOs. The cluster:
-//   fn_00603260 (0x00603260, 0x20B): MapCoords = JustWholeMapXZ assignment
-//       (dst.x=src.x; dst.z=src.z; dst.altitude=0). Likely
-//       MapCoords::operator=(const JustWholeMapXZ&). Callers: FinishBeingOnFire, MoveAroundFire.
-//   fn_0072FEF0 (0x0072FEF0, 0x20B): FireEffect thiscall(MapCoords& out) -> writes the
-//       fire's object position into out. Caller: GetFireFightingPos, fn_0073006E.
-//   fn_0073006E (0x0073006E, 0xF2B): FireEffect thiscall(MapCoords& pos) -> FireEffect*;
-//       walks GetFirstCaused()/next-caused list, returns the nearest safe fire to pos
-//       (uses GetObjectA, GetSafeFireRadius, GUtils::GetDistanceInMetres). Caller: DecideHowToPutOutFire.
-//   fn_007309A0 (0x007309A0, 0x40B): adds a {next,Villager*} node to GetFirstCaused()'s
-//       list at +0x48 (operator new(8)); "add villager to fire's participant list".
-//       Callers: EnterOnFire, EnterPutOutFire.
-//   fn_007309E0 (0x007309E0, 0x50B): removes the villager's node from that list
-//       (operator delete); "remove villager from fire's participant list".
-//       Callers: ExitOnFire, ExitPutOutFire.
-//   fn_00732AD0 (0x00732AD0, 0x10B): "next caused fire" iterator (used inside fn_0073006E).
-//   fn_0075ABA0 (0x0075ABA0, in THIS unit, 0xB0B): unnamed helper for PutOutFireByBeating.
-// ============================================================================
+// BW1W120 0075a440 BW1M119 01581cb0
+float GetViaPoint(const MapCoords& from, const MapCoords& to, const MapCoords& obstacle, float obstacle_radius,
+                  MapCoords& via, float mover_radius, bool* via_found, bool* start_inside, float side);
 
-// BW1W120 0075a3d0 BW1M119 015822b0
-// TODO: deferred — blocked on UNNAMED fn_0073006E (see file-header cluster). Logic:
-//   MapCoords pos;   // {0,0,0}
-//   fire_effect = param_1->fn_0073006E(((GameThingWithPos*)this)->Pos);   // nearest safe fire to my pos
-//   if (fire_effect != NULL && GetFireFightingPos(fire_effect, &pos))
-//   {
-//       SetupMoveAroundFire(pos, VILLAGER_STATE_PUT_OUT_FIRE_BY_BEATING);   // 0xd8
-//       return true;
-//   }
-//   return false;
-bool32_t Villager::DecideHowToPutOutFire(FireEffect* param_1)
+const float FireBeatingValue = -8.0f;
+const float WholePerMetre = 6553.6f;
+
+bool32_t Villager::DecideHowToPutOutFire(FireEffect* fire)
 {
-	return true;
+	MapCoords pos;
+	fire_effect = fire->GetNearestFireTo(Pos);
+	if (fire_effect != NULL && GetFireFightingPos(fire_effect, &pos))
+	{
+		SetupMoveAroundFire(pos, VILLAGER_STATE_PUT_OUT_FIRE_BY_BEATING);
+		return true;
+	}
+	return false;
 }
 
-// BW1W120 0075a760
+float GetViaPoint(const MapCoords& from, const MapCoords& to, const MapCoords& obstacle, float obstacle_radius,
+                  MapCoords& via, float mover_radius, bool* via_found, bool* start_inside, float side)
+{
+	float toObstacleX;
+	float toObstacleZ;
+	float obstacleDistance;
+	float clearance;
+	float sine;
+	float cosine;
+	float obstacleDirX;
+	float obstacleDirZ;
+	float toTargetX;
+	float toTargetZ;
+	float targetDistance;
+	float targetDirX;
+	float targetDirZ;
+	float dot;
+	float negObstacleDirX;
+	float cross;
+	float result;
+	float toViaX;
+	float toViaZ;
+	float viaDistX;
+	float viaDistZ;
+	obstacle_radius = obstacle_radius * WholePerMetre;
+	mover_radius = mover_radius * WholePerMetre;
+	if (via_found != NULL)
+		*via_found = false;
+	if (start_inside != NULL)
+		*start_inside = false;
+	toObstacleX = obstacle.WholeX() - from.WholeX();
+	toObstacleZ = obstacle.WholeZ() - from.WholeZ();
+	obstacleDistance = (float)sqrt(toObstacleZ * toObstacleZ + toObstacleX * toObstacleX);
+	if (obstacleDistance <= obstacle_radius)
+	{
+		if (start_inside != NULL)
+			*start_inside = true;
+		return 0.0f;
+	}
+	clearance = obstacle_radius + mover_radius;
+	sine = clearance / obstacleDistance;
+	cosine = (float)sqrt(1.0f - sine * sine);
+	obstacleDirX = toObstacleX / obstacleDistance;
+	obstacleDirZ = toObstacleZ / obstacleDistance;
+	toTargetX = to.WholeX() - from.WholeX();
+	toTargetZ = to.WholeZ() - from.WholeZ();
+	targetDistance = (float)sqrt(toTargetZ * toTargetZ + toTargetX * toTargetX);
+	if (targetDistance < 0.0001f)
+		return 0.0f;
+	targetDirX = toTargetX / targetDistance;
+	targetDirZ = toTargetZ / targetDistance;
+	dot = targetDirX * obstacleDirX + targetDirZ * obstacleDirZ;
+	if (!(dot > cosine))
+		return 0.0f;
+	negObstacleDirX = -obstacleDirX;
+	cross = negObstacleDirX * targetDirZ + targetDirX * obstacleDirZ;
+	if ((cross < 0.0f && side <= 0.0f) || side < 0.0f)
+	{
+		via.x = (long)((-(cosine * obstacleDirZ) - sine * obstacleDirX) * clearance + obstacle.x);
+		via.z = (long)((cosine * obstacleDirX - sine * obstacleDirZ) * clearance + obstacle.z);
+		result = -(float)acos(dot);
+		if (via_found != NULL)
+			*via_found = true;
+	}
+	else
+	{
+		via.x = (long)((cosine * obstacleDirZ - sine * obstacleDirX) * clearance + obstacle.x);
+		via.z = (long)((-(cosine * obstacleDirX) - sine * obstacleDirZ) * clearance + obstacle.z);
+		result = (float)acos(dot);
+		if (via_found != NULL)
+			*via_found = true;
+	}
+	toViaX = to.WholeX() - obstacle.WholeX();
+	toViaZ = to.WholeZ() - obstacle.WholeZ();
+	if ((float)sqrt(toViaZ * toViaZ + toViaX * toViaX) < obstacle_radius)
+	{
+		if (start_inside != NULL)
+			*start_inside = true;
+		return result;
+	}
+	viaDistX = via.WholeX() - from.WholeX();
+	viaDistZ = via.WholeZ() - from.WholeZ();
+	if ((float)sqrt(viaDistZ * viaDistZ + viaDistX * viaDistX) < targetDistance)
+		return result;
+	return 0.0f;
+}
+
 void Villager::FUN_0075a760() {}
 
-// BW1W120 0075a770 BW1M119 01581b70
-// TODO: 94.9% — the only diff is a scheduler tie-break at the entry SetTopState call: target
-// emits `mov eax,[esi]` (vtable load) BEFORE `push 0xdc` (the state arg); ours pushes the const
-// first. Correct semantics; setup-addreaction-field-sched family (see CHEATSHEET.md). The
-// early-return form regresses to 77.9% (changes the branch structure), so this shape is kept.
 bool32_t Villager::SetupMoveAroundFire(const MapCoords& pos, VILLAGER_STATES state)
 {
 	if (SetTopState(VILLAGER_STATE_MOVE_AROUND_FIRE) == 1)
@@ -66,7 +136,7 @@ bool32_t Villager::SetupMoveAroundFire(const MapCoords& pos, VILLAGER_STATES sta
 			if (GetTown())
 			{
 				GetTown()->AddVillagerOnWayToWorshipSite(this);
-				Flags |= 0x10;
+				Flags |= VILLAGER_FLAG_ON_WAY_TO_WORSHIP_SITE;
 			}
 		}
 		return true;
@@ -74,31 +144,133 @@ bool32_t Villager::SetupMoveAroundFire(const MapCoords& pos, VILLAGER_STATES sta
 	return false;
 }
 
-// BW1W120 0075a7e0 BW1M119 01581830
-// TODO: deferred (675B) — blocked on UNNAMED fn_00603260 (MapCoords=JustWholeMapXZ assign at
-// this+0x80, see file header) plus other helpers. Large state-tick function; write after naming.
 bool32_t Villager::MoveAroundFire()
 {
-	return true;
+	MapCoords pos(&FirePos);
+	if (AreWeThere(pos, 0.0f))
+	{
+		PopFromPrevious();
+		action.SetState(LIVING_ACTION_INDEX_PREVIOUS, VILLAGER_STATE_DECIDE_WHAT_TO_DO);
+		return true;
+	}
+	FireEffect* fire = fire_effect;
+	uint32_t    count = 0;
+	if (fire == NULL || fire->GetObjectA() == NULL)
+		return false;
+	goal = pos;
+	bool      viaFound = false;
+	bool      startInside = false;
+	bool      found = false;
+	MapCoords via;
+	float     side = 0.0f;
+	float     result = GetViaPoint(Pos, *GetDestPos(), fire->GetObjectA()->Pos, fire->GetSafeFireRadius(), via,
+	                               Get2DRadius() + 1.0f, &viaFound, &startInside, 0.0f);
+	if (result != 0.0f)
+	{
+		side = result;
+		pos = via;
+		found = true;
+	}
+	if (viaFound && startInside)
+	{
+		SetState(LIVING_ACTION_INDEX_PREVIOUS, VILLAGER_STATE_DECIDE_WHAT_TO_DO);
+		goal = pos;
+		FirePos.Init(pos);
+		return true;
+	}
+	FireEffect* other = fire->GetFirstCaused();
+	while (other != NULL)
+	{
+		result = GetViaPoint(Pos, pos, other->GetObjectA()->Pos, other->GetSafeFireRadius(), via, Get2DRadius() + 1.0f,
+		                     &viaFound, &startInside, side);
+		if (result == 0.0f && (!viaFound || !startInside))
+		{
+			other = other->GetNextCaused();
+		}
+		else
+		{
+			side = result;
+			pos = via;
+			found = true;
+			other = other->GetFirstCaused();
+			if (++count >= VILLAGER_MOVE_AROUND_FIRE_MAX_ITERATIONS)
+				return false;
+		}
+	}
+	if (!found)
+		pos.Set(&FirePos);
+	if (SetupMoveToWithHug(pos, VILLAGER_STATE_MOVE_AROUND_FIRE))
+	{
+		SetStateSpeed(action.states[LIVING_ACTION_INDEX_PREVIOUS]);
+		return true;
+	}
+	return false;
 }
 
-// BW1W120 0075aa90 BW1M119 01581690
-bool32_t Villager::GetFireFightingPos(FireEffect* param_1, MapCoords* param_2)
+bool32_t Villager::GetFireFightingPos(FireEffect* fire, MapCoords* pos)
 {
-	return true;
+	if (fire != NULL)
+	{
+		Object* object = fire->GetObjectA();
+		if (object != NULL)
+		{
+			MapCoords centre;
+			fire->GetFireCentre(&centre);
+			float angle = GUtils::Get3DAngleFromXZ(centre, Pos);
+			float radius = Get2DRadius() + max(object->Get2DRadius(), fire->GetSafeFireRadius());
+			float random = GAME_FLOAT_RAND(307, 1.0f);
+			float distance = radius + random;
+			*pos = object->Pos + GUtils::GetPosFromAngle(angle, distance);
+			return true;
+		}
+	}
+	return false;
 }
 
-// BW1W120 0075ac50 BW1M119 015812c0
-// TODO: deferred (313B) — blocked on UNNAMED fn_0075ABA0 (in-unit helper, 0xB0B) plus
-// GetFireFightingPos/SetupMoveAroundFire (also blocked). Uses GetObjectA, LookAtObject,
-// IsReadyForNewAnimation, IsAboveReactionTemperature, EffectValues ctor +
-// ApplyEffectToFireEffectIfNecessary. Write after the FireEffect helpers are named.
+bool32_t Villager::AreWeAtFireFightingPos(FireEffect* fire, float extra_distance)
+{
+	if (fire != NULL)
+	{
+		Object* object = fire->GetObjectA();
+		if (object != NULL)
+		{
+			float distance = GUtils::GetDistanceInMetres(Pos, object->Pos);
+			float radius = Get2DRadius() + max(object->Get2DRadius(), fire->GetSafeFireRadius());
+			if (distance > radius && radius + extra_distance > distance)
+				return true;
+		}
+	}
+	return false;
+}
+
 bool32_t Villager::PutOutFireByBeating()
 {
+	if (AreWeAtFireFightingPos(fire_effect, 2.0f))
+	{
+		if (!LookAtObject(fire_effect->GetObjectA(), LIVING_LOOK_AT_SPEED_FAST) || !IsReadyForNewAnimation(1))
+			return true;
+		if (fire_effect != NULL && fire_effect->IsAboveReactionTemperature() && fire_effect->IsAvailable())
+		{
+			if (fire_effect->GetObjectA() == NULL)
+				return false;
+			EffectValues values(EFFECT_TYPE_BURN, FireBeatingValue, NULL, 1.0f, NULL);
+			FireEffect::ApplyEffectToFireEffectIfNecessary(fire_effect->GetObjectA(), values);
+			return true;
+		}
+	}
+	else
+	{
+		MapCoords pos;
+		if (GetFireFightingPos(fire_effect, &pos))
+		{
+			SetupMoveAroundFire(pos, VILLAGER_STATE_PUT_OUT_FIRE_BY_BEATING);
+			return true;
+		}
+	}
+	SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
 	return true;
 }
 
-// BW1W120 0075ad90 BW1M119 01581240
 bool32_t Villager::IsValidFire(FireEffect* fire_effect)
 {
 	FOREACH_LH_LIST_HEAD(FireEffect, fire, GGame::g_game->GameLists.FireEffects)
@@ -109,128 +281,204 @@ bool32_t Villager::IsValidFire(FireEffect* fire_effect)
 	return false;
 }
 
-// BW1W120 0075adc0 BW1M119 015810b0
-// TODO: deferred — blocked on UNNAMED fn_007309A0 (add-to-participant-list, see file header).
-// Guarded by IsStateEntryFunctionSameAs(param_1,param_2); validates fire_effect (IsValidFire,
-// fire_effect->vf, reaction@0x94 checks), walks GetFirstCaused list, calls fn_007309A0(this);
-// on failure clears fire_effect and drives the state table (global 0xdb9f30, vtable+0x998).
-bool32_t Villager::EnterPutOutFire(unsigned char param_1, unsigned char param_2)
+bool32_t Villager::EnterPutOutFire(unsigned char current_state, unsigned char destination_state)
 {
+	if (!IsStateEntryFunctionSameAs(current_state, destination_state))
+	{
+		if (fire_effect != NULL)
+		{
+			if (IsValidFire(fire_effect))
+			{
+				if (fire_effect->IsAvailable() && reaction.Get() != NULL && !reaction->ShuttingDown)
+				{
+					FireEffect* group = fire_effect->GetFirstCaused();
+					if (group->Firemen.IsThisInList(this))
+						return false;
+					fire_effect->AddFireman(this);
+					return true;
+				}
+			}
+			else
+			{
+				fire_effect = NULL;
+			}
+		}
+		if (GVillagerStateTableInfo::Infos[current_state].isReactiveState)
+			StopReacting();
+		return false;
+	}
 	return true;
 }
 
-// BW1W120 0075ae80 BW1M119 01580f10
-// TODO: deferred — blocked on UNNAMED fn_007309E0 (remove-from-participant-list, see file header).
-// vtable+0x96c guard; walks GetFirstCaused list to remove self via fn_007309E0; clears fire_effect;
-// GetTown()->RemoveVillagerOnWayToWorshipSite(this) walking town list at +0xdf4; vtable+0x910.
-bool32_t Villager::ExitPutOutFire(unsigned char param_1)
+bool32_t Villager::ExitPutOutFire(unsigned char state)
 {
+	if (!IsStateExitFunctionSameAs((VILLAGER_STATES)state))
+	{
+		if (fire_effect != NULL)
+		{
+			FireEffect* group = fire_effect->GetFirstCaused();
+			if (!group->Firemen.IsThisInList(this))
+			{
+				fire_effect = NULL;
+				return true;
+			}
+			fire_effect->RemoveFireman(this);
+		}
+		fire_effect = NULL;
+		Town* currentTown = GetTown();
+		if (currentTown != NULL && currentTown->VillagersOnWayToWorshipSite.IsThisInList(this))
+			currentTown->RemoveVillagerOnWayToWorshipSite(this);
+	}
+	ExitReaction(state);
 	return true;
 }
 
-// BW1W120 0075af30 BW1M119 01580e30
-// TODO: deferred — blocked on UNNAMED fn_007309A0 (see file header). Logic:
-//   if (fire_effect && fire_effect->vf0x2c()) {   // fire still valid/burning
-//       walk GetFirstCaused() list (+0x48, ->next via *node, node->villager at [1]);
-//       if any node->villager == this return true;   // already listed
-//       fn_007309A0(this);   // add this to fire's participant list
-//   }
-//   return true;
-bool32_t Villager::EnterOnFire(unsigned char param_1, unsigned char param_2)
+bool32_t Villager::EnterOnFire(unsigned char current_state, unsigned char destination_state)
 {
+	if (fire_effect != NULL && fire_effect->IsAvailable())
+	{
+		FireEffect* group = fire_effect->GetFirstCaused();
+		if (group->Firemen.IsThisInList(this))
+			return false;
+		fire_effect->AddFireman(this);
+	}
 	return true;
 }
 
-// BW1W120 0075af80 BW1M119 01580d40
-// TODO: deferred — blocked on UNNAMED fn_007309E0 (see file header). Logic:
-//   if (fire_effect) {
-//       walk GetFirstCaused() list; if a node->villager == this: fn_007309E0(this); (remove)
-//       else if list ended: fire_effect = NULL; return true;
-//       fire_effect = NULL;
-//   }
-//   return true;
-bool32_t Villager::ExitOnFire(unsigned char param_1)
+bool32_t Villager::ExitOnFire(unsigned char state)
 {
+	if (fire_effect != NULL)
+	{
+		FireEffect* group = fire_effect->GetFirstCaused();
+		for (LHLinkedNode<Villager*>* node = group->Firemen.head.Get(); node != NULL; node = node->next.Get())
+		{
+			if (node->payload == this)
+			{
+				fire_effect->RemoveFireman(this);
+				fire_effect = NULL;
+				return true;
+			}
+		}
+		fire_effect = NULL;
+	}
 	return true;
 }
 
-// BW1W120 0075afe0 BW1M119 01580cd0
 bool32_t Villager::PutOutFireWithWater()
 {
 	SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
 	return true;
 }
 
-// BW1W120 0075b000 BW1M119 01580c60
 bool32_t Villager::GetWaterToPutOutFire()
 {
 	SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
 	return true;
 }
 
-// BW1W120 0075b020 BW1M119 01580a70
-// TODO: deferred (331B) — blocked on an UNNAMED FireEffect helper at ~0x730c20 (relocless call)
-// plus state-table logic (global 0xdb9e98/0xd091b8, vtable ExitPutOutFire@0xb04, +0x904/+0x938).
-// Uses LivingAction::SetState. Write after the FireEffect helper is named.
 bool32_t Villager::StopFireFighting()
 {
-	return true;
+	if (fire_effect != NULL)
+	{
+		if (GetFinalState() == VILLAGER_STATE_MOVE_AROUND_FIRE)
+		{
+			int newState = GVillagerStateTableInfo::Infos[action.states[LIVING_ACTION_INDEX_PREVIOUS]].ReturnState;
+			if (VillagerStateTableEntry::StateTable[newState].ExitState == &Villager::ExitPutOutFire)
+				newState = VILLAGER_STATE_DECIDE_WHAT_TO_DO;
+			if (fire_effect != NULL)
+			{
+				fire_effect->RemoveFireman(this);
+				fire_effect = NULL;
+			}
+			if (action.states[LIVING_ACTION_INDEX_TOP] == VILLAGER_STATE_MOVE_AROUND_FIRE)
+			{
+				SetTopState(newState);
+			}
+			else
+			{
+				CallExitStateFunction(newState);
+				action.SetState(LIVING_ACTION_INDEX_FINAL, newState);
+				action.SetState(LIVING_ACTION_INDEX_PREVIOUS, VILLAGER_STATE_INVALID_STATE);
+			}
+			bool32_t (Villager::*exitState)(uint8_t) =
+				VillagerStateTableEntry::StateTable[action.states[LIVING_ACTION_INDEX_TOP]].ExitState;
+			if (exitState == &Villager::ExitPutOutFire &&
+			    action.states[LIVING_ACTION_INDEX_PREVIOUS] == VILLAGER_STATE_INVALID_STATE)
+			{
+				SetState(LIVING_ACTION_INDEX_PREVIOUS, VILLAGER_STATE_DECIDE_WHAT_TO_DO);
+			}
+		}
+		else
+		{
+			fire_effect->RemoveFireman(this);
+			fire_effect = NULL;
+			return SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
+		}
+	}
 }
 
-// BW1W120 0075b170 BW1M119 01580930
-// TODO: 97.0% — declared bool32_t but the target NEVER sets a clean return value: all paths fall
-// through to one shared pop/ret, leaking whatever eax held (the last SetTopState(0xdb) result on
-// the body path, the failed-condition value on the skip paths). MSVC6 hard-errors (C4716) on a
-// non-void body with no return, so a trailing `return true` is forced — the ONE residual diff is
-// that extra `mov eax,1`. void-call-eax-probed / fpu-leak-void-return family (see CHEATSHEET.md);
-// `return SetTopState(0xdb)` in the body regresses to 90.5% (two epilogues). Everything else matches.
 bool32_t Villager::SetupOnFire(FireEffect* new_fire_effect)
 {
-	if (!(((GameThingWithPos*)this)->Flags & 0x44) && IsAvailable() && (status & 1) != 1)
+	if (!(((GameThingWithPos*)this)->Flags &
+	      (GAME_THING_WITH_POS_FLAG_UNAVAILABLE_FOR_STATE_CHANGE | GAME_THING_WITH_POS_FLAG_IN_PHYSICS)) &&
+	    IsAvailable() && (status & LIVING_STATUS_DYING) != LIVING_STATUS_DYING)
 	{
 		StorePreviousState();
 		FirePos.Init(*GetDestPos());
 		SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
 		fire_effect = new_fire_effect;
-		SetTopState(VILLAGER_STATE_ON_FIRE);
+		return SetTopState(VILLAGER_STATE_ON_FIRE);
 	}
-	return true;
 }
 
-// BW1W120 0075b1e0 BW1M119 01580710
-// TODO: deferred (489B) — blocked on an UNNAMED FireEffect helper (relocless call) + calls the
-// deferred FinishBeingOnFire, and has float consts / GameFloatRand (gamerand-file-line-split-tu).
-// Uses GetObjectA, IsOnFire, GetMaxFireRadius, GetFireRadius, GUtils::GetPosFromAngle,
-// MapCoords operator+, SetupMoveToWithHug. Write after the FireEffect helpers are named.
 bool32_t Villager::OnFire()
 {
+	if (Object::fire_effect.Get() == NULL)
+		return FinishBeingOnFire();
+	MapCoords destination;
+	if (fire_effect != NULL)
+	{
+		if (fire_effect->GetObjectA() == NULL)
+			return false;
+		FireEffect* fire = fire_effect;
+		float       distance;
+		if (Object::fire_effect->IsOnFire())
+		{
+			distance = GAME_FLOAT_RAND(616, 10.0f) + fire->GetMaxFireRadius();
+		}
+		else
+		{
+			float fireDistance = GUtils::GetDistanceInMetres(Pos, fire->GetObjectA()->Pos);
+			if (fire->GetMaxFireRadius() < fireDistance)
+				return FinishBeingOnFire();
+			float fireRadius = fire_effect->GetFireRadius();
+			distance = GAME_FLOAT_RAND(626, fire_effect->GetMaxFireRadius() - fireRadius + 1.0f) + fireRadius;
+		}
+		GetFleeingPositionFromStationaryObject(&destination, fire_effect->GetObjectA(), distance);
+	}
+	else
+	{
+		if (!Object::fire_effect->IsOnFire())
+			return FinishBeingOnFire();
+		float angle = GAME_FLOAT_RAND(637, TWO_PI);
+		destination = Pos + GUtils::GetPosFromAngle(angle, GAME_FLOAT_RAND(638, 6.0f) + 4.0f);
+	}
+	SetupMoveToWithHug(destination, VILLAGER_STATE_ON_FIRE);
+	if (action.states[LIVING_ACTION_INDEX_PREVIOUS] == VILLAGER_STATE_INVALID_STATE)
+		SetState(LIVING_ACTION_INDEX_PREVIOUS, VILLAGER_STATE_DECIDE_WHAT_TO_DO);
 	return true;
 }
 
-// BW1W120 0075b3d0 BW1M119 01580650
-// TODO: deferred — the target first calls the UNNAMED fn_00603260 (0x00603260) as a thiscall on
-// the MapCoords at this+0x80 with &FirePos as the arg: it copies x,z (two int32) and zeroes
-// altitude, i.e. a MapCoords = JustWholeMapXZ assignment (likely MapCoords::operator=(const
-// JustWholeMapXZ&)). fn_00603260 has NO name in symbols.txt (only callers are this + MoveAroundFire),
-// so the call reloc can't match until the dispatcher names it. Once named, restore before
-// PopFromPrevious:  ((MapCoords*)&<0x80>) = FirePos;
 bool32_t Villager::FinishBeingOnFire()
 {
+	goal.Set(&FirePos);
 	PopFromPrevious();
 	return true;
 }
 
-// BW1W120 0075b400 BW1M119 015805a0
-// TODO: deferred — double-blocked (dispatcher):
-//  (1) RETURN TYPE: symbols.txt has ?IsFireMan@Villager@@UAEIXZ and ?IsFireMan@Object@@UAEIXZ
-//      (both `I` = bool32_t), but Villager.h:285 and Object.h:533 both declare `virtual bool`.
-//      Both must change to bool32_t together (C2555 blocks changing only one — it overrides
-//      Object::IsFireMan). Until then our stub emits the wrong (_N) mangling ("extra" symbol).
-//  (2) BODY reads UNNAMED globals: the Villager state table at 0x00d091b8 and a table at
-//      0x00db9e98. Logic: s = GetFinalState(); return (state_table[s].EntryFn==ExitPutOutFire
-//      && [s].next3 fields==0) || (uint8_t)s==VILLAGER_STATE_REACT_TO_FIRE (0xd7). Needs the
-//      globals named.
 bool32_t Villager::IsFireMan()
 {
-	return true;
+	uint8_t state = GetFinalState();
+	return VillagerStateTableEntry::StateTable[state].ExitState == &Villager::ExitPutOutFire ||
+	       state == VILLAGER_STATE_REACT_TO_FIRE;
 }
