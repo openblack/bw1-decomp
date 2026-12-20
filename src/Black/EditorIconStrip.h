@@ -126,6 +126,8 @@ public:
 	void RemoveShow(EditorIconShow* show);
 	// BW1W120 005245d0 BW1M119 null
 	void DeleteAllShows(int unused);
+	// BW1W120 00524640 BW1M119 null
+	void fn_00524640(int unused_1, int unused_2);
 };
 static_assert(sizeof(PDMStrip) == 0x64, "Data type is of wrong size");
 

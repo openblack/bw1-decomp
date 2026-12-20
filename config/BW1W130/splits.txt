@@ -1099,11 +1099,27 @@ Black/EditorIconPlace.cpp:
 	.bss        start:0x00D47394 end:0x00D4739C
 
 Black/EditorIconStrip.cpp:
-	.text       start:0x00526950 end:0x00527890
+	.text       start:0x00526950 end:0x005277D0
 	.rdata      start:0x008DDACC end:0x008DDB18
 	.rdata$r    start:0x00A2C0F8 end:0x00A2C144
-	.CRT$XCU    start:0x00A467E8 end:0x00A467FC align:4
+	.CRT$XCU    start:0x00A467E8 end:0x00A467EC align:4
 	.data       start:0x00C69B90 end:0x00C69BD4
+
+Black/EditorIconStripData.cpp:
+	.text       start:0x005277D0 end:0x00527800
+	.CRT$XCU    start:0x00A467EC end:0x00A467F0 align:4
+
+Black/EditorIconStripData2.cpp:
+	.text       start:0x00527800 end:0x00527830
+	.CRT$XCU    start:0x00A467F0 end:0x00A467F4 align:4
+
+Black/EditorIconStripData3.cpp:
+	.text       start:0x00527830 end:0x00527860
+	.CRT$XCU    start:0x00A467F4 end:0x00A467F8 align:4
+
+Black/EditorIconStripData4.cpp:
+	.text       start:0x00527860 end:0x00527890
+	.CRT$XCU    start:0x00A467F8 end:0x00A467FC align:4
 
 Black/EditorPhysics.cpp:
 	.text       start:0x00527890 end:0x00527D90
