@@ -4,24 +4,31 @@
 #include "ColourConstants.h"    /* For White */
 #include "LandscapeConstants.h" /* For LandscapeExtent */
 #include "FootpathLink.h"
-#include "DanceInfo.h"    /* For class GDanceInfo */
-#include "DanceLight.h"   /* For class DanceLight */
-#include "Game.h"         /* For class GGame */
-#include "GameOSFile.h"   /* For class GameOSFile */
-#include "GameInfo.h"     /* For class GGameInfo */
-#include "Landscape.h"    /* For class GLandscape */
-#include "Living.h"       /* For class Living */
-#include "VillagerInfo.h" /* For class GVillagerInfo */
-#include "Villager.h"     /* For class Villager */
-#include "WorshipSite.h"  /* For class WorshipSite */
-#include "Footpath.h"     /* For class GFootpath */
-#include "StoragePit.h"   /* For class StoragePit */
-#include "Town.h"         /* For class Town */
+#include "DanceInfo.h"       /* For class GDanceInfo */
+#include "DanceLight.h"      /* For class DanceLight */
+#include "Game.h"            /* For class GGame */
+#include "GameOSFile.h"      /* For class GameOSFile */
+#include "GameInfo.h"        /* For class GGameInfo */
+#include "Landscape.h"       /* For class GLandscape */
+#include "Living.h"          /* For class Living */
+#include "VillagerInfo.h"    /* For class GVillagerInfo */
+#include "Villager.h"        /* For class Villager */
+#include "WorshipSite.h"     /* For class WorshipSite */
+#include "Footpath.h"        /* For class GFootpath */
+#include "StoragePit.h"      /* For class StoragePit */
+#include "Town.h"            /* For class Town */
+#include "Creature.h"        /* For class Creature */
+#include "Fixed.h"           /* For class Fixed */
+#include "Interface.h"       /* For class GInterface */
+#include "InterfaceStatus.h" /* For class GInterfaceStatus */
 
 #include <float.h>  /* For FLT_MAX */
 #include <string.h> /* For strcpy */
 
 #define MAP_COORDS_HALF_CELL 0x8000
+
+#define FIXED_DANCE_DIAMETER_SMALL  7.0f
+#define FIXED_DANCE_DIAMETER_MEDIUM 10.0f
 
 const float DanceTownMaxDistance = FLT_MAX;
 const float MinDanceSpeed = 0.0f;
@@ -68,6 +75,13 @@ const char* Dance::GetText()
 char* Dance::GetDebugText()
 {
 	return "Dance:";
+}
+
+Dance::Dance(const MapCoords& pos, const GDanceInfo* info, const GameThingWithPos* target, uint32_t duration,
+             bool32_t follow_target, Town* town)
+{
+	Initialise(info->FileName, (DANCE_INFO)(info - GDanceInfo::Infos), pos, (GameThingWithPos*)target, duration,
+	           follow_target, town);
 }
 
 void Dance::Initialise(const char* file_name, DANCE_INFO type, const MapCoords& pos, GameThingWithPos* target,
@@ -181,6 +195,62 @@ void Dance::ProcessDances()
 	}
 }
 
+void Dance::Process()
+{
+	if (Target != NULL && !Target->IsAvailable())
+	{
+		if (!IsAvailable())
+		{
+			return;
+		}
+		Creature* creature = Target->CastCreature();
+		if (creature != NULL)
+		{
+			creature->dance = NULL;
+		}
+		Target = NULL;
+		ToBeDeleted(false);
+		return;
+	}
+	if (FollowTarget)
+	{
+		Pos = Target->Pos;
+	}
+	if (State == DANCE_STATE_WAITING && GDanceInfo::Infos[Type].WaitsForDancers && HasDanceProperlyStarted())
+	{
+		StartDance();
+	}
+	else if (Duration > 0 && GGame::g_game->data.GameTurn - StartTurn > Duration)
+	{
+		State = DANCE_STATE_WAITING;
+	}
+	if (State == DANCE_STATE_DANCING && NumDancers > 0)
+	{
+		LHPoint dancePos;
+		GLandscape::ConvertMapCoordToLandscapePoint(Pos, dancePos);
+		LHPoint handPos = GGame::g_game->MyInterface()->status->ReportedHandPos;
+		float   dx = dancePos.x - handPos.x;
+		float   dy = dancePos.y - handPos.y;
+		float   dz = dancePos.z - handPos.z;
+		if (dx * dx + dy * dy + dz * dz < DANCE_CAMERA_NEAR_DISTANCE_SQUARED)
+		{
+			CameraNearTurns++;
+			if (!DanceCameraDisabled &&
+			    CameraNearTurns > GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(DANCE_CAMERA_NEAR_SECONDS))
+			{
+				UseDanceCamera = true;
+				GroupBehaviour::Process();
+				return;
+			}
+		}
+		else
+		{
+			CameraNearTurns = 0;
+		}
+		GroupBehaviour::Process();
+	}
+}
+
 bool32_t Dance::HasDanceProperlyStarted()
 {
 	if (NumDancers > 0)
@@ -276,6 +346,20 @@ bool32_t Dance::Load(GameOSFile& file)
 	return false;
 }
 
+DANCE_INFO Fixed::GetArtifactDanceInfo()
+{
+	float diameter = Get2DRadius() * 2.0f;
+	if (diameter < FIXED_DANCE_DIAMETER_SMALL)
+	{
+		return DANCE_INFO_DANCE_AROUND_OBJECT_DIAMETER_LESS_7;
+	}
+	if (diameter < FIXED_DANCE_DIAMETER_MEDIUM)
+	{
+		return DANCE_INFO_DANCE_AROUND_OBJECT_DIAMETER_LESS_10;
+	}
+	return DANCE_INFO_DANCE_AROUND_OBJECT_DIAMETER_GREATER_20;
+}
+
 float Dance::CalculateAverageLifeDesiredByDancers()
 {
 	float    total = 0.0f;
@@ -343,6 +427,21 @@ void Dance::SetStateOfEveryVillagerDancingToDecideWhatToDo()
 			if (villager != NULL)
 			{
 				villager->SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
+			}
+		}
+	}
+}
+
+void Dance::ValidateDancers(WorshipSite* site)
+{
+	if (site->GetFoodPot() != NULL)
+	{
+		for (LHLinkedNode<DanceGroup*>* group = DanceGroups.GetStart(); group != NULL; group = group->next.Get())
+		{
+			for (LHLinkedNode<Living*>* dancer = group->payload->Dancers.GetStart(); dancer != NULL;
+			     dancer = dancer->next.Get())
+			{
+				Villager* villager = dynamic_cast<Villager*>(dancer->payload);
 			}
 		}
 	}
