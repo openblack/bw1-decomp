@@ -830,6 +830,7 @@ Black/CreatureScript.cpp:
 	.rdata      start:0x008C15A0 end:0x008C15B8
 	.CRT$XCU    start:0x009B6458 end:0x009B6460 align:4
 	.data       start:0x00BCFFF0 end:0x00BD0028
+	.bss        start:0x00C9C908 end:0x00C9C910
 
 Black/CreatureSelect.cpp:
 	.text       start:0x004F5810 end:0x004F5D00
