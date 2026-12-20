@@ -1435,12 +1435,9 @@ void GFootpath::ConvertCreaturePlanToFootpath(RPHolder& holder, RPlan& plan, GFo
 			Point2D  start = routeNode->Start;
 			Point2D  end = routeNode->End;
 			Point2D  from = start - avoid.Centre;
-			Point2D  centre = avoid.Centre;
 			Point2D  to = end - avoid.Centre;
-			if (to.x != 0.0f || to.y != 0.0f)
-			{
-				to *= 1.0f / (float)sqrt(to.x * to.x + to.y * to.y);
-			}
+			Point2D  centre = avoid.Centre;
+			to.Normalize();
 			to *= from.GetSize();
 			float stepSq = (avoid.Radius * ArcStepScale) * (avoid.Radius * ArcStepScale);
 			if (previous->Side == ROUTE_NODE_SIDE_CLOCKWISE)
