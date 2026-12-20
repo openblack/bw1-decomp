@@ -4770,6 +4770,8 @@
 0x007484CB padding_bytes e829b0cbff  # TownAttitudeToCreature
 0x007484FA padding_bytes 00e9cbffffff  # TownAttitudeToCreature
 0x007487D8 padding_bytes 40048be91afdffff  # TownAttitudeToCreature
+0x00748833 padding_bytes 8517feffff5f5e5de998ffffff  # TownCentre
+0x007493E7 padding_bytes 59c2040090909090  # TownCentre
 0x0074D843 padding_bytes 6e22ddff8b762085f675f25ec3  # TownSpellIcon
 0x0074D8A7 padding_bytes a100d91d784be200c3  # TownSpellIcon
 0x0074D8F5 padding_bytes e8ff46ffff8be9a7ffffff  # TownSpellIcon
