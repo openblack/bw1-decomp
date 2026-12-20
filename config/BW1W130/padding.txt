@@ -5224,6 +5224,7 @@
 0x007A4406 copy_run 0x007A4224  # WorldRoom
 0x007A4635 jmp_run 0x007A4406  # WorldRoom
 0x007A490B call_rel32 0x004034F9  # WorldRoom
+0x007A4BB6 padding_bytes 005f5e5b83e9c4ffffff  # WorldRoomCamera
 0x007C171A jmp_run 0x007B3BA2  # LHOSFile
 0x007C17F3 jmp_run 0x007C171A  # LHOSFile
 0x007C18F1 jmp_run 0x007C17F3  # LHOSFile
