@@ -11,6 +11,7 @@ class GameOSFile;
 class GameThing;
 struct MapCoords;
 class MultiMapFixed;
+class PlannedMultiMapFixed;
 class Object;
 class Pot;
 class PotStructure;
@@ -47,6 +48,8 @@ public:
 	StandardBuildingSite();
 	// BW1W120 inlined BW1M119 inlined
 	StandardBuildingSite(MultiMapFixed* building) : BuildingSite(building) { SetToZero(); }
+	// BW1W120 inlined BW1M119 inlined
+	StandardBuildingSite(PlannedMultiMapFixed* planned) : BuildingSite(planned) { SetToZero(); }
 
 	// BW1W120 inlined BW1M119 010e33a0
 	void SetToZero() { WoodPile = NULL; }
