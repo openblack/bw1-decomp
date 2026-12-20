@@ -803,8 +803,6 @@ public:
 	bool32_t StateInScript();
 	// BW1W120 005edad0 BW1M119 01387b80
 	bool32_t StateInDance();
-	// BW1W120 005edbb0 BW1M119 01387800
-	bool32_t SetupMoveOnCloseFootpath(const MapCoords& coords, uint8_t state);
 	// BW1W120 005edc10 BW1M119 01387610
 	int SetupMoveOnFootpath(GFootpath* footpath, bool32_t backwards, uint8_t state, GFootpathNode* node);
 	// BW1W120 005edbb0 BW1M119 01387800
