@@ -2256,11 +2256,13 @@ public:
 	class ParentCollectionData : public BaseCollectionModifierData
 	{
 	public:
-		// BW1W120 0068a2d0 BW1M119 inlined
-		virtual ~ParentCollectionData();
+		bool Active;
 
-		// BW1W120 inlined BW1M119 inlined
+		// BW1W120 0068a260 BW1M119 inlined
 		ParentCollectionData(const AtomCollectionModifier* modifier);
+
+		// BW1W120 inlined BW1M119 014130d0
+		virtual ~ParentCollectionData() {}
 	};
 
 	class AtomData : public BaseAtomModifierData
@@ -2289,6 +2291,7 @@ public:
 	bool           InTestMode;
 	uint8_t        field_0x3b;
 };
+static_assert(sizeof(ZR_ChainGesture::ParentCollectionData) == 0x24, "Data type is of wrong size");
 static_assert(sizeof(ZR_ChainGesture) == 0x3c, "Data type is of wrong size");
 
 class UR_LightSheetOnObject : public AtomCreateRule
@@ -2411,11 +2414,19 @@ static_assert(sizeof(UR_VolFXOnObject) == 0x50, "Data type is of wrong size");
 class UR_GesturingRecognised : public AtomCreateRule
 {
 public:
-	class AtomData
+	class AtomData : public BaseAtomModifierData
 	{
 	public:
+		AtomData* Previous;
+		AtomData* Next;
+
+		// BW1W120 00688140 BW1M119 inlined
+		AtomData(const AtomCollectionModifier* modifier);
+
 		// BW1W120 006883c0 BW1M119 01017730
 		static void DrawLightSheets();
+		// BW1W120 00688320 BW1M119 inlined
+		void Draw();
 
 		// BW1W120 00688200 BW1M119 014129f0
 		virtual ~AtomData();
