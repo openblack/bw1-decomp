@@ -1880,6 +1880,8 @@
 0x005378E5 padding_bytes c7050813d500ffffffffc3  # FootballProcess
 0x00537D52 padding_bytes 85db75c15f5e5d5b83e986feffff  # FootballProcess
 0x0053D668 padding_bytes 5f5ec38bc75f5ec3  # Forest
+0x00537E03 padding_bytes d80db4f38a00d91d4014d500c3  # Footpath
+0x00537E33 padding_bytes d80df0e98a00d91de9c3ffffff  # Footpath
 0x0054955B call_rel32 0x00403C49  # FrontEndSetupGame
 0x00549585 copy_run 0x0054955B  # FrontEndSetupGame
 0x00549F32 jmp_run 0x00549583  # FrontEndSetupGame
