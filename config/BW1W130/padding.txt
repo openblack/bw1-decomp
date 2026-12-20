@@ -4321,6 +4321,11 @@
 0x006ECAF8 padding_bytes cbdec1e9d1ffffff
 0x006ECB15 padding_bytes d9c2d8cbdec1e9d8ffffff
 0x006ECB35 padding_bytes 08d809d94108e9d5ffffff
+0x006ECB8B padding_bytes d809dec1c3  # Scaffold
+0x006ECBE3 padding_bytes d80db4f38a00d91d786be100c3  # Scaffold
+0x006ED142 padding_bytes 005ec39090909090b811000000c3  # Scaffold
+0x006EF368 padding_bytes f40000005ec20400  # Scaffold
+0x006EF472 padding_bytes c40cc20400909090b8e9d6ffffff  # Scaffold
 0x006EF9BB jmp_run 0x006EF815  # Script
 0x006EF9E3 copy_run 0x006EF9BB  # Script
 0x006EFA31 jmp_run 0x006EF9E3  # Script
