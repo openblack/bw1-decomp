@@ -1099,11 +1099,31 @@ Black/EditorPhysics.cpp:
 	.data       start:0x00BE93AC end:0x00BE9638
 	.bss        start:0x00CC63E0 end:0x00CC6628
 
+Black/EffectData.cpp:
+	.text       start:0x00524C40 end:0x00524C70
+	.CRT$XCU    start:0x009C67F8 end:0x009C67FC align:4
+
+Black/EffectData2.cpp:
+	.text       start:0x00524C70 end:0x00524CA0
+	.CRT$XCU    start:0x009C67FC end:0x009C6800 align:4
+
+Black/EffectData3.cpp:
+	.text       start:0x00524CA0 end:0x00524CD0
+	.CRT$XCU    start:0x009C6800 end:0x009C6804 align:4
+
+Black/EffectData4.cpp:
+	.text       start:0x00524CD0 end:0x00524D00
+	.CRT$XCU    start:0x009C6804 end:0x009C6808 align:4
+
+Black/EffectData5.cpp:
+	.text       start:0x00524D00 end:0x00524D30
+	.CRT$XCU    start:0x009C6808 end:0x009C680C align:4
+
 Black/Effect.cpp:
-	.text       start:0x00524C40 end:0x005259A0
+	.text       start:0x00524D30 end:0x005259A0
 	.rdata      start:0x008D8B40 end:0x008D8BC4
 	.rdata$r    start:0x009ABEC8 end:0x009ABFBC
-	.CRT$XCU    start:0x009C67F8 end:0x009C6818 align:4
+	.CRT$XCU    start:0x009C680C end:0x009C6818 align:4
 	.data       start:0x00BE9638 end:0x00BE9693
 	.bss        start:0x00CC6628 end:0x00CC9738
 
