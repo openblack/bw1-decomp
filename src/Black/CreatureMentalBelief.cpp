@@ -643,7 +643,11 @@ bool32_t CreatureBelief::HasNavigationBeenBlockedRecently()
 	return false;
 }
 
+#ifdef VERSION_BW1WCI
+void CreatureBeliefs::Initialise(int use_small_belief_pools)
+#else
 void CreatureBeliefs::Initialise()
+#endif
 {
 	int i;
 	for (i = 0; i < NUM_ALLOCATED_TOWN_BELIEFS; i++)

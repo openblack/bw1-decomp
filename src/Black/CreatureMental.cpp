@@ -3,6 +3,28 @@
 
 #include "ColourConstants.h" /* For White */
 
+#if defined(VERSION_BW1W110)
+class CreatureMental;
+class CreatureBeliefList;
+class CreatureMentalDebug;
+class CreatureBeliefs;
+#elif defined(VERSION_BW1W130)
+class CreatureMentalDebug;
+class CreatureBeliefList;
+class CreatureMental;
+class CreatureBeliefs;
+#elif defined(VERSION_BW1WCI)
+class CreatureMental;
+class CreatureBeliefList;
+class CreatureBeliefs;
+class CreatureMentalDebug;
+#else
+class CreatureBeliefList;
+class CreatureBeliefs;
+class CreatureMental;
+class CreatureMentalDebug;
+#endif
+
 #include "Creature.h"
 #include "Creature3D.h"
 #include "CreatureInfo.h"
@@ -16,9 +38,16 @@ bool32_t CreatureMental::DebugDrawMarker = false;
 bool32_t CreatureMental::DebugDrawPath = false;
 bool32_t CreatureMental::DebugDrawObjectToActOn = false;
 
+#ifdef VERSION_BW1WCI
+CreatureMental::CreatureMental(Creature* creature, const CreatureInfo* info, const MapCoords& pos, GPlayer* player,
+                               int use_small_belief_pools)
+	: desires(creature, info), agenda(creature, info), beliefs(use_small_belief_pools), ActionOpinions(info),
+	  learning(creature), ActionsKnownAbout(info), InnatePersonality(info), ExplorationMap(pos), LookState(info)
+#else
 CreatureMental::CreatureMental(Creature* creature, const CreatureInfo* info, const MapCoords& pos, GPlayer* player)
 	: desires(creature, info), agenda(creature, info), ActionOpinions(info), learning(creature),
 	  ActionsKnownAbout(info), InnatePersonality(info), ExplorationMap(pos), LookState(info)
+#endif
 {
 	debug.IsProcessing = true;
 	IsDemobilised = false;
@@ -35,6 +64,9 @@ CreatureMental::CreatureMental(Creature* creature, const CreatureInfo* info, con
 	TownDesireToHelpLevel = 0.0f;
 	NumTimesTownDesireHelped = 0;
 	GameTurnLastReactedToFlyingObject = GameTurnLastReactedToObjectCrushed = 0;
+#ifdef VERSION_BW1WCI
+	UsesSmallBeliefPools = use_small_belief_pools;
+#endif // VERSION_BW1WCI
 }
 
 CreatureMental::~CreatureMental()
@@ -109,3 +141,5 @@ bool32_t CreatureMental::UnreferencedEmptyFunction()
 {
 	return false;
 }
+
+static uint32_t UnusedStatic = 0;

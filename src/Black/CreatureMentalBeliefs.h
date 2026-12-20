@@ -101,8 +101,13 @@ public:
 
 	// Constructors
 
+#ifdef VERSION_BW1WCI
+	// BW1WCI inlined BW1MCI119 inlined
+	CreatureBeliefs(int use_small_belief_pools) { Initialise(use_small_belief_pools); }
+#else
 	// BW1W120 inlined BW1M119 inlined
 	CreatureBeliefs() { Initialise(); }
+#endif
 
 	// Override methods
 
@@ -111,8 +116,13 @@ public:
 
 	// Non-virtual methods
 
+#ifdef VERSION_BW1WCI
+	// BW1WCI 004e9610 BW1MCI119 01271e10
+	void Initialise(int use_small_belief_pools);
+#else
 	// BW1W120 004d8ea0 BW1M119 01255240
 	void Initialise();
+#endif
 	// BW1W120 004d8af0 BW1M119 01256740
 	uint32_t GetNumBeliefsAboutType(CREATURE_BELIEF_TYPE type);
 	// BW1W120 004c7c60 BW1M119 null
