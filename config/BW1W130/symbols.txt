@@ -28085,6 +28085,7 @@ _$E_0082F450 = .text:0x0082F450; // type:function size:0x1 scope:local
 ??1Obj@NewCollide@@QAE@XZ = .text:0x0082FFF0; // type:function size:0x34 scope:global
 ??1NewCollide@@QAE@XZ = .text:0x00830030; // type:function size:0x23 scope:global
 ?ClearAllStuff@@YAXXZ = .text:0x00830060; // type:function size:0x50
+?fn_0082AF20@@YAXXZ = .text:0x008300B0; // type:function size:0x10
 ?ExportTexturePackTGA@@YAXHPAPAD@Z = .text:0x008300C0; // type:function size:0x1C0
 ?FrameRate@@YAXXZ = .text:0x00830280; // type:function size:0xF9 scope:global
 _$E_00830380 = .text:0x00830380; // type:function size:0x10 scope:local
