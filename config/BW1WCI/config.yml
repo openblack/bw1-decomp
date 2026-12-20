@@ -1275,6 +1275,15 @@ add_relocations:
     type: x86_abs32
     target: '?UpdateMotion@LH3DCreature@@QAEXXZ'
     addend: 0x316
+# Creature::CanBeMovedToNextDevelopmentPhase indexes Table[phase - 1] from one element before the array.
+  - source: 0x004D4B3B
+    type: x86_abs32
+    target: '?Table@CreatureDevelopmentPhaseFunctions@@2PAU1@A'
+    addend: -0x1C
+  - source: 0x004D4B43
+    type: x86_abs32
+    target: '?Table@CreatureDevelopmentPhaseFunctions@@2PAU1@A'
+    addend: -0x20
 # AttributeCreatureWhatHeIsCarrying::ValueName indexes GDebug::ObjectTypeNames by an immediate.
   - source: 0x004E4518
     type: x86_abs32
