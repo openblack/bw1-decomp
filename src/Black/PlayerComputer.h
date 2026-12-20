@@ -489,6 +489,12 @@ public:
 	float GetAttitudeToPlayer(GPlayer* player);
 	// BW1W120 00664b20 BW1M119 014c7050
 	void SetAttitudeToPlayer(GPlayer* player, float attitude);
+	// BW1W120 00665460 BW1M119 015e0f50
+	float DesireToThrowObjectToDamageCreature(Object* object);
+	// BW1W120 006654b0 BW1M119 015e0e60
+	float DesireToThrowObjectToImpress(Object* object);
+	// BW1W120 00665d40 BW1M119 014c88d0
+	bool IsSpellAtPos(const MapCoords& pos, MAGIC_TYPE type, float radius);
 	// BW1W120 00666c50 BW1M119 014d11f0
 	float FindTownToLookAfterAndReturnHowMuchTownNeedsFood(CPDesireNode& node);
 	// BW1W120 00666cf0 BW1M119 014d0f00
