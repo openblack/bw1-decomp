@@ -56,8 +56,9 @@ void LevelOfDetail::Display()
 	int bottom = y + LEVEL_OF_DETAIL_SLIDER_HEIGHT;
 	draw_box(centreX - halfWidth, y, centreX + halfWidth, bottom, &grey);
 	halfWidth -= LEVEL_OF_DETAIL_SLIDER_MARGIN;
-	float range;
-	int   x = FloatToInt((range = (float)halfWidth) * LH3DTech::g_level_of_detail * 2) - halfWidth + centreX;
+	float sliderTravelHalfWidth;
+	int   x =
+		FloatToInt((sliderTravelHalfWidth = (float)halfWidth) * LH3DTech::g_level_of_detail * 2) - halfWidth + centreX;
 	draw_box(x - LEVEL_OF_DETAIL_SLIDER_HANDLE_HALF_WIDTH, y + 1, x + LEVEL_OF_DETAIL_SLIDER_HANDLE_HALF_WIDTH,
 	         bottom - 1, &blue);
 	LHSys::GetScreen().Unlock();
@@ -65,7 +66,8 @@ void LevelOfDetail::Display()
 	{
 		if (Dragging)
 		{
-			float detail = (float)(LHSys::GetMouse().Pos().x - DragStartX) / (range * 2) + DragStartDetail;
+			float detail =
+				(float)(LHSys::GetMouse().Pos().x - DragStartX) / (sliderTravelHalfWidth * 2) + DragStartDetail;
 			if (detail > 0.0f)
 			{
 				if (detail < 1.0f)
