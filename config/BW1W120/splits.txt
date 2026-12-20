@@ -2320,15 +2320,15 @@ Black/PlayerAction.cpp:
 	.text       start:0x0064E6A0 end:0x00652500
 	.rdata      start:0x00932CEC end:0x00932CF8
 	.CRT$XCU    start:0x009C71C8 end:0x009C71DC align:4
-	.data       start:0x00BFF240 end:0x00C00A60
-	.bss        start:0x00D47A30 end:0x00D47F48
+	.data       start:0x00BFF240 end:0x00C00A19
+	.bss        start:0x00D47A30 end:0x00D47F44
 
 Black/PlayerActions.cpp:
 	.text       start:0x00652500 end:0x00655A00
 	.rdata      start:0x00932CF8 end:0x00932D14
 	.CRT$XCU    start:0x009C71DC end:0x009C71F0 align:4
-	.data       start:0x00C00A60 end:0x00C00B48
-	.bss        start:0x00D47F48 end:0x00D47F68
+	.data       start:0x00C00A1C end:0x00C00B48
+	.bss        start:0x00D47F48 end:0x00D47F68 align:8
 
 Black/PlayerComputer.cpp:
 	.text       start:0x00655A00 end:0x00658FA0
