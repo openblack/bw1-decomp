@@ -12,9 +12,6 @@
 #include "LocalBase.h" /* For struct LocalBase */
 #include "Terrain.h"   /* For enum ATMOS_TYPE */
 
-// Forward Declares
-
-class Base;
 class GameThingWithPos;
 struct MapCoords;
 class LH_AudioBank;
@@ -30,8 +27,11 @@ public:
 	uint32_t             BankIndex;
 	bool                 Follow;
 	bool32_t             IsAtmospheric;
-	uint32_t             field_0x38[0x2];
-	int                  field_0x40[0x3];
+	uint32_t             PlayType;
+	uint32_t             LoopCount;
+	bool32_t             Doppler;
+	bool32_t             Positional;
+	int                  Delay;
 	bool32_t             Active;
 	uint16_t             TurnsElapsed;
 
@@ -43,8 +43,6 @@ public:
 	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 0071ec90 BW1M119 0151b650
 	virtual bool32_t Get3DSoundPos(LHPoint* pos);
-
-	// Static methods
 
 	// BW1W120 0071e5f0 BW1M119 01031110
 	static void ProcessSoundTags();
@@ -77,12 +75,16 @@ public:
 	// BW1W120 0071ed40 BW1M119 010a05d0
 	static LH_SAMPLE GetRandomSample(LH_SAMPLE first, unsigned long count);
 
-	// Constructors
-
 	// BW1W120 0071e300 BW1M119 0151c580
 	SoundTag(GameThingWithPos* thing, const LHPoint& offset, unsigned long sample, bool follow, unsigned long play_type,
 	         unsigned long loop_count, bool32_t doppler, bool32_t positional, AUDIO_SFX_BANK_TYPE bank_type,
 	         bool32_t delay);
+	// BW1W120 0071e3e0 BW1M119 010a2060
+	SoundTag(const LHPoint& pos, unsigned long sample, bool follow, unsigned long play_type, unsigned long loop_count,
+	         bool32_t doppler, bool32_t positional, AUDIO_SFX_BANK_TYPE bank_type, bool32_t delay);
+	// BW1W120 0071e460 BW1M119 0151c3d0
+	SoundTag(const LHPoint& pos, unsigned long sample, bool follow, unsigned long play_type, unsigned long loop_count,
+	         bool32_t doppler, bool32_t positional, ATMOS_TYPE atmos_type, bool32_t delay);
 
 	// Non-virtual methods
 
