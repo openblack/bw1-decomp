@@ -2323,9 +2323,6 @@ public:
 		GLightSheet* Sheet;
 		uint32_t     Colour;
 
-		// BW1W120 0069c890 BW1M119 inlined
-		static void DrawAll();
-
 		// BW1W120 0069c820 BW1M119 inlined
 		virtual ~AtomData();
 		// BW1W120 0069c810 BW1M119 inlined
@@ -2343,6 +2340,9 @@ public:
 
 	// BW1W120 0069c8b0 BW1M119 0142f8a0
 	UR_LightSheetOnObject(PersistentOwner* owner);
+
+	// BW1W120 0069c890 BW1M119 010175b0
+	static void DrawLightSheets();
 
 	// BW1W120 006b0300 BW1M119 0146a010
 	virtual void DefineProperties(PropertyList* list);
@@ -2385,6 +2385,9 @@ public:
 	// BW1W120 0069cda0 BW1M119 0142f170
 	UR_VolFXOnObject(PersistentOwner* owner);
 
+	// BW1W120 0069ce50 BW1M119 01018b70
+	static void DrawVolFXs();
+
 	// BW1W120 006b0460 BW1M119 01469c70
 	virtual void DefineProperties(PropertyList* list);
 	// BW1W120 0069cee0 BW1M119 0142ebb0
@@ -2411,12 +2414,18 @@ public:
 	class AtomData
 	{
 	public:
+		// BW1W120 006883c0 BW1M119 01017730
+		static void DrawLightSheets();
+
 		// BW1W120 00688200 BW1M119 014129f0
 		virtual ~AtomData();
 	};
 
 	// BW1W120 006883e0 BW1M119 014127e0
 	UR_GesturingRecognised(PersistentOwner* owner);
+
+	// BW1W120 006880b0 BW1M119 01412bb0
+	static void OnClearMap();
 
 	// BW1W120 inlined BW1M119 01413180
 	~UR_GesturingRecognised();
@@ -2730,6 +2739,9 @@ public:
 		RandomFactor = 0.3f;
 	}
 
+	// BW1W120 00681200 BW1M119 013feb00
+	static void OnClearMap();
+
 	// BW1W120 006b0c70 BW1M119 014680a0
 	virtual void DefineProperties(PropertyList* list);
 	// BW1W120 006814e0 BW1M119 0108c3b0
@@ -2748,6 +2760,9 @@ public:
 		RandomFactor = 0.3f;
 		MaxDepth = 4;
 	}
+
+	// BW1W120 006811d0 BW1M119 013feb60
+	static void OnClearMap();
 
 	// BW1W120 006b0cb0 BW1M119 01467db0
 	virtual void DefineProperties(PropertyList* list);
@@ -3776,6 +3791,9 @@ public:
 		FadeTimeStart = 1.5f;
 		FadeTimeEnd = 2.5f;
 	}
+
+	// BW1W120 0069b720 BW1M119 0142ff30
+	static void OnClearMap();
 
 	// BW1W120 006b2180 BW1M119 01463390
 	virtual void DefineProperties(PropertyList* list);
