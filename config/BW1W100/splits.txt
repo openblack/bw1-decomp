@@ -2966,8 +2966,11 @@ Black/TerrainMapInfo.cpp:
 	.text       start:0x006CAF80 end:0x006CB0A0
 
 Black/TOMnavigator.cpp:
-	.text       start:0x006CB0A0 end:0x006CB2F0
+	.text       start:0x006CB0A0 end:0x006CB1C0
 	.rdata      start:0x008D0B8C end:0x008D0B94
+
+Black/SubCollide.cpp:
+	.text       start:0x006CB1C0 end:0x006CB2F0
 
 Black/Totem.cpp:
 	.text       start:0x006CB2F0 end:0x006CB860
