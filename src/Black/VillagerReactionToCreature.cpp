@@ -123,7 +123,10 @@ uint8_t Villager::ReactToCreaturePriority(Reaction* reaction, Reaction* current_
 		}
 		return 0;
 	}
-	return GInfoArrays::ReactionInfos[REACTION_REACT_TO_CREATURE].priority;
+	else
+	{
+		return GInfoArrays::ReactionInfos[REACTION_REACT_TO_CREATURE].priority;
+	}
 }
 
 bool32_t Villager::InspectCreatureReaction()
@@ -147,8 +150,9 @@ bool32_t Villager::PerformInspectCreatureReaction()
 {
 	if (ReactionObject.Get() != NULL && ReactionObject->IsAvailable())
 	{
+		float inspectDistance = InspectDistance;
 		InspectTurnsUntilApproach--;
-		if (InspectDistance < VILLAGER_INSPECT_CREATURE_MIN_DISTANCE)
+		if (inspectDistance < VILLAGER_INSPECT_CREATURE_MIN_DISTANCE)
 		{
 			if (InspectTurnsUntilApproach == 0)
 			{
@@ -434,17 +438,18 @@ void Villager::UpdateReactiveStateFromAttitudeToCreature()
 	if (creature->arena != NULL)
 	{
 		StopReactingAndSetState();
+		GArena*   arena = creature->arena;
 		Reaction* reaction;
 		for (reaction = GGame::g_game->GameLists.reactions.head; reaction != NULL; reaction = reaction->next)
 		{
-			if (reaction->GetInitiatingObject() == creature->arena)
+			if (reaction->GetInitiatingObject() == arena)
 			{
 				break;
 			}
 		}
 		if (reaction != NULL)
 		{
-			SetupReactToFight(creature->arena, reaction);
+			SetupReactToFight(arena, reaction);
 		}
 		return;
 	}
