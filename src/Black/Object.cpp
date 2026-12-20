@@ -269,7 +269,7 @@ void Object::InsertMapObjectToCell(MapCell* cell)
 		}
 		cell->SetFirstObjectMobile(this);
 	}
-	if (Game3dObject != NULL && (Game3dObject->Flags2 & 0x100))
+	if (Game3dObject != NULL && (Game3dObject->Flags2 & LH3D_OBJECT_FLAGS2_UPDATES_LAND_TEXTURE))
 	{
 		RequestChangeTexture(this);
 	}
@@ -326,7 +326,7 @@ void Object::RemoveMapObjectFromCell(MapCell* cell)
 		}
 	}
 	SetMapChild(NULL, cell);
-	if (Game3dObject != NULL && (Game3dObject->Flags2 & 0x100))
+	if (Game3dObject != NULL && (Game3dObject->Flags2 & LH3D_OBJECT_FLAGS2_UPDATES_LAND_TEXTURE))
 	{
 		RequestChangeTexture(this);
 	}
