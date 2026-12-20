@@ -48471,6 +48471,7 @@ _EighthScale = .data:0x00CBF2B4; // type:object size:0x4 scope:local
 _PI_OVER_2 = .data:0x00CBF2B8; // type:object size:0x4 scope:local
 ?LinksLoaded@GFootpath@@2HA = .data:0x00CBF2C0; // type:object size:0x4 scope:global
 _LandscapeExtent = .data:0x00CBF2C4; // type:object size:0x4 scope:local
+?LastTreeCreatedTurn@Forest@@2IA = .data:0x00CBF300; // type:object size:0x4 scope:global
 _?DragStartX@?1??ControlCallback@TattooEditor@@SGXHPAUSetupBox@@PAUSetupControl@@HH@Z@4HA = .data:0x00CBF308; // type:object size:0x4 scope:local
 _?DragStartY@?1??ControlCallback@TattooEditor@@SGXHPAUSetupBox@@PAUSetupControl@@HH@Z@4HA = .data:0x00CBF30C; // type:object size:0x4 scope:local
 _?PitchSpeed@?1??ControlCallback@TattooEditor@@SGXHPAUSetupBox@@PAUSetupControl@@HH@Z@4MA = .data:0x00CBF310; // type:object size:0x4 scope:local
