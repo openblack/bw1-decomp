@@ -7,6 +7,8 @@
 
 #include "DrawingObject.h" /* For struct DrawingObject */
 
+struct LH3DColor;
+
 class PowerSpin : public DrawingObject
 {
 public:
@@ -28,9 +30,14 @@ public:
 class PowerSpinRunner : public PowerSpin
 {
 public:
-	PowerSpinRunner* Next; // 0x9b4; do not allocate this partial type using sizeof
+	PowerSpinRunner* Next;   // 0x9b4; do not allocate this partial type using sizeof
+	float            Time;   /* 0x9b8 */
+	bool             Held;   /* 0x9bc */
+	LHPoint          Target; /* 0x9c0 */
 	// BW1W120 0066f800 BW1M119 011277f0
 	PowerSpinRunner();
+	// BW1W120 0066f730 BW1M119 01127980
+	static PowerSpinRunner* Create(wchar_t* text, const LHPoint& position, const LH3DColor& colour, bool held);
 	// Descriptive list-head name; destructor unlinks itself.
 	// BW1W120 00d4de74
 	static PowerSpinRunner* First;
