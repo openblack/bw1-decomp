@@ -2,6 +2,10 @@
 
 #include "PSysBase.h"
 
+#include <Lionhead/LH3DLib/development/LH3DRender.h>
+
+#include "Landscape.h"
+
 void* PSysBase::operator new(size_t size, const char* file_name, uint32_t line)
 {
 	return operator new(size);
@@ -26,7 +30,7 @@ PSysBase::StaticData PSysBase::Data;
 // BW1W120 00d4e168 BW1M119 null
 static uint32_t UnusedStatic2[2] = {0};
 // BW1W120 00d4e120 BW1M119 null
-static uint32_t UnusedStatic;
+static uint32_t spare;
 
 PSysBase::StaticData::StaticData()
 {
