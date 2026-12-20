@@ -24801,6 +24801,7 @@ fn_007D0260 = .text:0x007D0260; // type:function size:0x10
 ?_Construct@std@@YAXPAU?$pair@QAXPAVLeakNode@LHMemoryLeak@@@1@ABU21@@Z = .text:0x007D0D90; // type:function size:0x20
 ??0Heap@@QAE@PAEII@Z = .text:0x007D0DB0; // type:function size:0x70
 ?SetToZero@Heap@@UAEXXZ = .text:0x007D0E30; // type:function size:0x80
+??1Heap@@QAE@XZ = .text:0x007D0EB0; // type:function size:0x40
 ?New@Heap@@QAEPAXH@Z = .text:0x007D0F70; // type:function size:0x70
 ?Delete@Heap@@QAEHPAXI@Z = .text:0x007D1010; // type:function size:0x20
 ?NewFreeList@Heap@@QAEPAUFreeList@@PBEI@Z = .text:0x007D1050; // type:function size:0x60
