@@ -326,11 +326,8 @@ void LH3DMist::AddDrawing()
 	box.centre.SetNull();
 	if (box.CheckRegionOnScreen(this))
 	{
-		float dz = matrix._43 - LH3DTech::g_camera.pos.z;
-		float dy = matrix._42 - LH3DTech::g_camera.pos.y;
-		float dx = matrix._41 - LH3DTech::g_camera.pos.x;
 		LH3DRender::g_zsorter->NewZObject(this, (LH3DZSorter::DrawCallback)&LH3DObject::Draw,
-		                                  dx * dx + dy * dy + dz * dz, 0);
+		                                  LH3DTech::GetValueForZSorter(matrix.GetPos()), 0);
 	}
 }
 
