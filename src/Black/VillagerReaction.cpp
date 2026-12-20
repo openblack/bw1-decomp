@@ -10,6 +10,17 @@
 #include <Lionhead/LH3DLib/development/LH3DMath.h> /* For EIGHTH_PI_F, LHSinTable, QUARTER_PI_F */
 
 #include "Abode.h"
+#include "Belief.h"
+#include "CreatureMentalEditor.h"
+#include "FireEffect.h"
+#include "FrontEnd.h"
+#include "Global.h"
+#include "Interface.h"
+#include <Lionhead/LHLib/ver5.0/LHDraw.h>
+#include "InterfaceStatus.h"
+#include "Player.h"
+#include "VillagerStates.h"
+#include <string.h>
 #include "Animal.h"
 #include "Arena.h"
 #include "BuildingSite.h"
@@ -57,7 +68,20 @@
 #define VILLAGER_BURNING_OBJECT_STILL_SPEED      3.0f
 #define VILLAGER_SHIELD_INTEREST_RAND_RANGE      4
 #define VILLAGER_SHIELD_INTEREST_RAND_TURNS      50
+#define VILLAGER_HOW_IMPRESSED_TEXT_X            150
+#define VILLAGER_HOW_IMPRESSED_TITLE_Y           80
+#define VILLAGER_HOW_IMPRESSED_TITLE_SIZE        24.0f
+#define VILLAGER_HOW_IMPRESSED_NAME_Y            150
+#define VILLAGER_HOW_IMPRESSED_NAME_SIZE         14.0f
+#define VILLAGER_HOW_IMPRESSED_BAR_X             300
+#define VILLAGER_HOW_IMPRESSED_BAR_LENGTH        400.0f
+#define VILLAGER_HOW_IMPRESSED_BAR_ROWS          12
+#define VILLAGER_HOW_IMPRESSED_ROW_HEIGHT        24
 #define VILLAGER_NUM_GAME_TURNS_FOREVER          LONG_MAX
+#define VILLAGER_FIRE_NEW_REACTION_TURNS         25
+#define VILLAGER_FIRE_RUN_RAND_DISTANCE          2.0f
+#define VILLAGER_FIRE_TOWN_MAX_DISTANCE          400.0f
+#define VILLAGER_FIRE_FIGHT_THRESHOLD            0.1f
 #define VILLAGER_INSPECT_OBJECT_START_DISTANCE   20.0f
 #define VILLAGER_INSPECT_OBJECT_DISTANCE_STEP    8.0f
 #define VILLAGER_INSPECT_OBJECT_MIN_DISTANCE     1.0f
@@ -157,6 +181,61 @@ void Villager::UpdateHowImpressed(Reaction* reaction, int multiplier)
 			float boredom = initiator->GetUpdateOfBoredomValue(reaction, this) * populationScale;
 			town->belief.AddToBoredomMultiplier(reaction, boredom);
 		}
+	}
+}
+
+void Town::DisplayHowImpressed()
+{
+	if (!GGlobal::Global.debug.ShowHowImpressed)
+	{
+		return;
+	}
+	LHPoint   handPos = GGame::g_game->MyInterface()->GetStatus()->GetHandPos();
+	MapCoords coords;
+	GLandscape::ConvertLandscapePointToMapCoord(handPos, coords);
+	Town* town = coords.GetNearestTown(MaxFloat);
+	if (town == NULL)
+	{
+		return;
+	}
+	float    maxBelief = 0.0f;
+	int      maxPlayer = -1;
+	uint32_t player;
+	for (player = 0; player < _PLAYER_NAME_COUNT; player++)
+	{
+		if (!(town->belief.GetBeliefInPlayer(player) < maxBelief))
+		{
+			maxBelief = town->belief.GetBeliefInPlayer(player);
+			maxPlayer = player;
+		}
+	}
+	CreatureMentalEditor::DrawTextA("Religious Belief", VILLAGER_HOW_IMPRESSED_TEXT_X, VILLAGER_HOW_IMPRESSED_TITLE_Y,
+	                                VILLAGER_HOW_IMPRESSED_TITLE_SIZE, 0xff, 0xdc, 0xdc);
+	unsigned long y = VILLAGER_HOW_IMPRESSED_NAME_Y;
+	for (player = 0; player < _PLAYER_NAME_COUNT; player++)
+	{
+		char name[256];
+		strcpy(name, WCHAR2CHAR(GGame::g_game->GetPlayer(player)->name));
+		CreatureMentalEditor::DrawTextA(name, VILLAGER_HOW_IMPRESSED_TEXT_X, y, VILLAGER_HOW_IMPRESSED_NAME_SIZE, 0xff,
+		                                0xdc, 0xdc);
+		float     playerBelief = town->belief.GetBeliefInPlayer(player);
+		LHPixel16 colour;
+		if (player == maxPlayer)
+			colour.Set(0xff, 0, 0);
+		else
+			colour.Set(0, 0xff, 0);
+		float length;
+		if (maxBelief == 0.0f)
+			length = 0.0f;
+		else
+			length = playerBelief / maxBelief;
+		unsigned long end = (long)(length * VILLAGER_HOW_IMPRESSED_BAR_LENGTH + VILLAGER_HOW_IMPRESSED_BAR_X);
+		unsigned long line = y;
+		for (int rows = VILLAGER_HOW_IMPRESSED_BAR_ROWS; rows != 0; rows--, line++)
+		{
+			CreatureMentalEditor::DrawLine(VILLAGER_HOW_IMPRESSED_BAR_X, line, end, line, colour);
+		}
+		y += VILLAGER_HOW_IMPRESSED_ROW_HEIGHT;
 	}
 }
 
@@ -1029,7 +1108,34 @@ bool32_t Villager::PointAtFlyingObjectReaction()
 	return true;
 }
 
-void Villager::SetupReactToFire(GameThingWithPos* thing, Reaction* reaction) {}
+void Villager::SetupReactToFire(GameThingWithPos* thing, Reaction* reaction)
+{
+	Object* object = dynamic_cast<Object*>(thing);
+	ReactionObject = object;
+	if (object == NULL)
+	{
+		return;
+	}
+	if (Flags & VILLAGER_FLAG_ON_WAY_TO_WORSHIP_SITE)
+	{
+		uint8_t state = GetFinalState();
+		if (GVillagerStateTableInfo::Infos[state].isTransientState)
+		{
+			state = action.GetState(LIVING_ACTION_INDEX_PREVIOUS);
+		}
+		AddReaction(reaction, VILLAGER_STATE_REACT_TO_FIRE);
+		FireEffect* fire = object->GetFireEffect();
+		if (fire != NULL)
+		{
+			fire_effect = fire;
+			SetupMoveAroundFire(*GetDestPos(), (VILLAGER_STATES)state);
+		}
+	}
+	else
+	{
+		AddReaction(reaction, VILLAGER_STATE_REACT_TO_FIRE);
+	}
+}
 
 uint8_t Villager::ReactToFirePriority(Reaction* reaction, Reaction* current_reaction)
 {
@@ -1038,7 +1144,74 @@ uint8_t Villager::ReactToFirePriority(Reaction* reaction, Reaction* current_reac
 
 bool32_t Villager::ReactToFire()
 {
-	return false;
+	Object* object = dynamic_cast<Object*>(ReactionObject.Get());
+	if (object == NULL)
+	{
+		return false;
+	}
+	FireEffect* fire = object->GetFireEffect();
+	if (fire == NULL)
+	{
+		return false;
+	}
+	fire_effect = fire;
+	if (LookAtObject(object, LIVING_LOOK_AT_SPEED_FAST))
+	{
+		float distance = GUtils::GetDistanceInMetres(&Pos, &ReactionObject->Pos);
+		int   recentlyStarted =
+			GGame::g_game->data.GetGameTurn() - reaction.Get()->GameTurnStarted < VILLAGER_FIRE_NEW_REACTION_TURNS;
+		if ((recentlyStarted && distance < GetReaction()->GetInfo()->MinDistanceToRunAwayFromObject) ||
+		    fire->GetSafeFireRadius() > distance)
+		{
+			float runDistance;
+			if (recentlyStarted)
+			{
+				runDistance = GAME_FLOAT_RAND(1490, GetReaction()->GetInfo()->MaxDistanceToRunAwayFromObject -
+				                                        GetReaction()->GetInfo()->MinDistanceToRunAwayFromObject) +
+				              GetReaction()->GetInfo()->MinDistanceToRunAwayFromObject;
+			}
+			else
+			{
+				runDistance = GAME_FLOAT_RAND(1494, VILLAGER_FIRE_RUN_RAND_DISTANCE) + fire->GetSafeFireRadius();
+			}
+			MapCoords pos;
+			pos.x = 0;
+			pos.z = 0;
+			pos.altitude = 0.0f;
+			GetFleeingPositionFromStationaryObject(&pos, ReactionObject.Get(), runDistance);
+			SetupMoveToWithHug(pos, VILLAGER_STATE_REACT_TO_FIRE);
+			return true;
+		}
+		if (VillagerStateTableEntry::StateTable[GetFinalState()].ExitState == &Villager::ExitPutOutFire)
+		{
+			StopReactingAndSetState();
+			return true;
+		}
+		Town* town = GetTown();
+		if (town != NULL && !(Flags & VILLAGER_FLAG_ON_WAY_TO_WORSHIP_SITE))
+		{
+			float distanceModifier = GUtils::GetDistanceModifier(GUtils::GetDistanceInMetres(town->Pos, Pos),
+			                                                     VILLAGER_FIRE_TOWN_MAX_DISTANCE);
+			float firemenNeeded = fire->GetTotalGroupRadius() * TWO_PI / (GetRadius() * 4.0f);
+			if (firemenNeeded != 0.0f)
+			{
+				firemenNeeded = (firemenNeeded - (float)fire->GetFirstCaused()->Firemen.count) / firemenNeeded;
+			}
+			else
+			{
+				firemenNeeded = 0.0f;
+			}
+			float importance = fire->GetHighestPriorityValueOfBurningObjects();
+			fire->IsOnFire();
+			if (importance * firemenNeeded * distanceModifier > VILLAGER_FIRE_FIGHT_THRESHOLD &&
+			    DecideHowToPutOutFire(fire))
+			{
+				return true;
+			}
+		}
+		SetupMoveAroundFire(*GetDestPos(), (VILLAGER_STATES)action.GetState(LIVING_ACTION_INDEX_PREVIOUS));
+	}
+	return true;
 }
 
 void Villager::SetupReactToWood(GameThingWithPos* thing, Reaction* reaction)
@@ -1731,7 +1904,18 @@ void Villager::SetupReactToBurningObjectInHand(GameThingWithPos* thing, Reaction
 	AddReaction(reaction, VILLAGER_STATE_FLEEING_FROM_OBJECT_REACTION);
 }
 
-void Villager::SetupReactToMagicShieldStruck(GameThingWithPos* thing, Reaction* reaction) {}
+void Villager::SetupReactToMagicShieldStruck(GameThingWithPos* thing, Reaction* reaction)
+{
+	SpellShield* shield = dynamic_cast<SpellShield*>(thing);
+	if (shield != NULL)
+	{
+		shield->AddVillagerToShieldReaction(this);
+		UpdateHowImpressed(reaction, 1);
+		ReactionObject = shield;
+		this->reaction = shield->ShieldReaction;
+		ReactionPos.Init(shield->Pos);
+	}
+}
 
 void Villager::SetupReactToMagicShieldDestroyed(GameThingWithPos* thing, Reaction* reaction)
 {
