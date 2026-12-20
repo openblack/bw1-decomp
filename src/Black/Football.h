@@ -95,8 +95,8 @@ public:
 
 	GameThing*           SavedThing;
 	Villager*            Players[10];
-	uint32_t             field_0xf0[20];
-	uint32_t             field_0x140;
+	GameThing*           field_0xf0[20];
+	GameThing*           field_0x140;
 	LHListNode<Football> next;
 	uint32_t             field_0x148;
 	LH3DMapCoords        field_0x14c[12];
@@ -112,14 +112,14 @@ public:
 	uint8_t                 field_0x1f8;
 	uint32_t                field_0x1fc;
 	FOOTBALL_STATES         PlayState;
-	uint32_t                field_0x204;
-	uint32_t                field_0x208;
+	uint32_t                ReadyForKickOff;
+	uint32_t                TurnCounter;
 	uint32_t                field_0x20c;
-	uint32_t                field_0x210;
+	uint32_t                MexicanWaveTimer;
 	uint8_t                 HomeScore;
 	uint8_t                 AwayScore;
 	uint32_t                NumInMexicanWave;
-	uint32_t                field_0x21c;
+	uint32_t                MexicanWaveIndex;
 	Villager*               Referee;
 	LHLinkedList<Villager*> HomeTeam;
 	LHLinkedList<Villager*> AwayTeam;
@@ -239,6 +239,10 @@ public:
 	void PerturbTarget(MapCoords* target, Villager* player);
 	// BW1W120 00532900 BW1M119 012be570
 	bool32_t HasMostPlayersGotIntoPosition();
+	// BW1W120 inlined BW1M119 012c2a30
+	bool32_t HasMostHomeTeamPositionsBeenFilled() const { return HomeTeam.count > 2; }
+	// BW1W120 inlined BW1M119 012c29d0
+	bool32_t HasMostAwayTeamPositionsBeenFilled() const { return AwayTeam.count > 2; }
 	// BW1W120 00532960 BW1M119 012be4d0
 	bool32_t IsPlayerOnHomeTeam(Villager* villager);
 	// BW1W120 00532c80 BW1M119 012bdfa0

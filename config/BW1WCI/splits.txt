@@ -1166,18 +1166,25 @@ Black/Flock.cpp:
 	.bss        start:0x00D4A208 end:0x00D4A210
 
 Black/FootBall.cpp:
-	.text       start:0x00545BF0 end:0x00549970
-	.rdata      start:0x0090D868 end:0x0090E238
+	.text       start:0x00545BF0 end:0x00548B20
+	.rdata      start:0x0090D868 end:0x0090E22C
 	.rdata$r    start:0x00A1CEE0 end:0x00A1CF94
-	.CRT$XCU    start:0x00A3660C end:0x00A36628 align:4
-	.data       start:0x00C5AA90 end:0x00C5AC68
-	.bss        start:0x00D4A210 end:0x00D4A39C
+	.CRT$XCU    start:0x00A3660C end:0x00A36618 align:4
+	.data       start:0x00C5AA90 end:0x00C5AAF8
+	.bss        start:0x00D4A210 end:0x00D4A388
+
+Black/FootballProcess.cpp:
+	.text       start:0x00548B20 end:0x00549940
+	.rdata      start:0x0090E22C end:0x0090E238
+	.CRT$XCU    start:0x00A36618 end:0x00A36620 align:4
+	.data       start:0x00C5AAF8 end:0x00C5AC68
+	.bss        start:0x00D4A388 end:0x00D4A39C
 
 Black/Footpath.cpp:
-	.text       start:0x00549970 end:0x0054E590
+	.text       start:0x00549940 end:0x0054E590
 	.rdata      start:0x0090E238 end:0x0090E6C4
 	.rdata$r    start:0x00A1CF98 end:0x00A1D0D4
-	.CRT$XCU    start:0x00A36628 end:0x00A36638 align:4
+	.CRT$XCU    start:0x00A36620 end:0x00A36638 align:4
 	.data       start:0x00C5AC68 end:0x00C5AD58
 	.bss        start:0x00D4A39C end:0x00D4A4E0
 
