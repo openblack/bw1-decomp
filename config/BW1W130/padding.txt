@@ -1879,9 +1879,9 @@
 0x00536F63 padding_bytes ab5f5eb8010000005b59c20400  # FootballProcess
 0x005378E5 padding_bytes c7050813d500ffffffffc3  # FootballProcess
 0x00537D52 padding_bytes 85db75c15f5e5d5b83e986feffff  # FootballProcess
-0x0053D668 padding_bytes 5f5ec38bc75f5ec3  # Forest
 0x00537E03 padding_bytes d80db4f38a00d91d4014d500c3  # Footpath
 0x00537E33 padding_bytes d80df0e98a00d91de9c3ffffff  # Footpath
+0x0053D668 padding_bytes 5f5ec38bc75f5ec3  # Forest
 0x0054955B call_rel32 0x00403C49  # FrontEndSetupGame
 0x00549585 copy_run 0x0054955B  # FrontEndSetupGame
 0x00549F32 jmp_run 0x00549583  # FrontEndSetupGame
@@ -4001,6 +4001,8 @@
 0x006E4F83 copy_run 0x006E4D74  # RandomBuildingPlacementDefence
 0x006E4FA9 copy_run 0x006E4F83  # RandomBuildingPlacementDefence
 0x006E4FC2 copy_run 0x006E4FA9  # RandomBuildingPlacementDefence
+0x006E9159 padding_bytes 0489e9caffffff  # Reaction
+0x006E9276 padding_bytes 0590f38a00e997ffffff  # Reaction
 0x006EACA7 padding_bytes 04005f33c05ec20400  # Reward
 0x006EB088 padding_bytes 0000005e83c418c3  # Reward
 0x006EB853 jmp_run 0x006EB7E4  # Rock
