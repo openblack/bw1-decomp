@@ -3353,12 +3353,16 @@ Black/WeatherRain.cpp:
 	.data       start:0x00C139E0 end:0x00C13A00
 	.bss        start:0x00DBA598 end:0x00DBA648
 
-Black/WeatherThing.cpp:
-	.text       start:0x007678D0 end:0x00768430
+Black/WeatherTemp.cpp:
+	.text       start:0x007678D0 end:0x00767A40
 	.rdata      start:0x0098B9F8 end:0x0098BA00
 	.CRT$XCU    start:0x009B72FC end:0x009B7300 align:4
-	.data       start:0x00C13A00 end:0x00C13AB0
+	.data       start:0x00C13A00 end:0x00C13A90
 	.bss        start:0x00DBA648 end:0x00DBA64C
+
+Black/WeatherThing.cpp:
+	.text       start:0x00767A40 end:0x00768430
+	.data       start:0x00C13A90 end:0x00C13AB0
 
 Black/WeatherWind.cpp:
 	.text       start:0x00768430 end:0x00768520
