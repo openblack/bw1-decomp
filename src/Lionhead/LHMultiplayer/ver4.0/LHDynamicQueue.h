@@ -68,8 +68,8 @@ public:
 				delete node;
 				break;
 			}
-			previous = node;
 			position--;
+			previous = node;
 		}
 		if (--Count == 0)
 			Head = Tail = NULL;
