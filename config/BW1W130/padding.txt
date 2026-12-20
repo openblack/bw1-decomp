@@ -4830,6 +4830,7 @@
 0x00739EE4 copy_run 0x00739E47  # StreetLight
 0x00739F17 jmp_run 0x00739EE4  # StreetLight
 0x00739F33 jmp_run 0x00739F17  # StreetLight
+0x0073A0C3 padding_bytes 058bf0c1fe048a9c321cdbf100  # TerrainMaterialInfo
 0x0073A275 padding_bytes 2dffffff8b40e96affffff  # TerrainMapInfo
 0x0073A295 padding_bytes 241475c95f5ee9d5ffffff  # TerrainMapInfo
 0x0073A2D4 padding_bytes 000000000083c0e9b5ffffff  # TerrainMapInfo

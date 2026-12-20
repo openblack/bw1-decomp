@@ -21463,6 +21463,7 @@ _$E_00735200 = .text:0x00735200; // type:function size:0x30 scope:local
 ?GetBaseInfo@GTerrainMaterialInfo@@UAEPAVGBaseInfo@@AAI@Z = .text:0x00735230; // type:function size:0x20
 _$E_00735250 = .text:0x00735250; // type:function size:0x10 scope:local
 _$E9 = .text:0x00735260; // type:function size:0x30 scope:local
+??_EGTerrainMaterialInfo@@UAEPAXI@Z = .text:0x00735290; // type:label scope:global alias
 ??_GGTerrainMaterialInfo@@UAEPAXI@Z = .text:0x00735290; // type:function size:0x20
 ?GetAtmosType@Terrain@@SA?AW4ATMOS_TYPE@@GG@Z = .text:0x007352B0; // type:function size:0x80
 ?GetMaterialInfo@Terrain@@SAPAVGTerrainMaterialInfo@@GG@Z = .text:0x00735330; // type:function size:0x30
