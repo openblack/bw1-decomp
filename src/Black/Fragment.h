@@ -87,6 +87,8 @@ public:
 	Fragment();
 	// BW1W120 0076e9d0 BW1M119 01164400
 	Fragment(const MapCoords& coords, FragMesh* frag_mesh, GPlayer* player);
+	// BW1W120 0076eb20 BW1M119 01164040
+	static Fragment* Create(const MapCoords& coords, FragMesh* frag_mesh, GPlayer* player, Object* object);
 };
 
 #endif /* BW1_DECOMP_FRAGMENT_INCLUDED_H */
