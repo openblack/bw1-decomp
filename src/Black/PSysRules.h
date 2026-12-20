@@ -4162,6 +4162,9 @@ public:
 	// BW1W120 006760e0 BW1M119 013f03a0
 	virtual bool ModifyAtomCollection(AtomCollection* collection) const;
 
+	// BW1W120 00675d00 BW1M119 013f08b0
+	void ModifiySubCollection(AtomCollection* collection, AtomData* data) const;
+
 	long     MaxJointsPerFork;
 	uint32_t field_0x30;
 	long     NumSplinePoints;
