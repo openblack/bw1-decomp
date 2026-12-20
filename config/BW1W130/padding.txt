@@ -2568,6 +2568,16 @@
 0x005FE8F3 padding_bytes d80db4f38a00d91de993ffffff  # MagicForestInfo
 0x005FE982 padding_bytes 5f8bc65ec204005f33c05ec20400  # MagicForestInfo
 0x005FE9D4 padding_bytes c40cc35f5e33c0e9a2ffffff  # MagicForestInfo
+0x005FEA46 padding_bytes 5ec2080033c05ec20800  # MagicHand
+0x005FEA8A padding_bytes b88c48c700c3  # MagicHand
+0x005FEAC7 padding_bytes 33c0884114894118c3  # MagicHand
+0x005FEB47 padding_bytes ceff92d00000005ec3  # MagicHand
+0x005FEB66 padding_bytes 005bc2080033c0c20800  # MagicHand
+0x005FEBB2 padding_bytes 0a25ff0000008b4481e9a6ffffff  # MagicHand
+0x005FEC3B padding_bytes e972ffffff  # MagicHand
+0x005FEC9A padding_bytes 00e99bffffff  # MagicHand
+0x005FEDA9 padding_bytes 0000005bc20400  # MagicHand
+0x005FEE89 padding_bytes 5b83c420c20400  # MagicHand
 0x005FEF09 copy_run 0x005FEE89  # MagicInfo
 0x005FEF38 jmp_run 0x005FEF09  # MagicInfo
 0x005FEF55 jmp_run 0x005FEF38  # MagicInfo
