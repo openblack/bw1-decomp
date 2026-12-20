@@ -31,6 +31,8 @@
 #include "Town.h"
 #include "Setup.h"
 #include "SoundTag.h"
+#include "SpellWater.h"
+#include "WinCondition.h"
 #include "Alignment.h"
 #include "Audio.h"
 #include "Global.h"
@@ -985,4 +987,60 @@ bool32_t Tree::Load(GameOSFile& file)
 		return true;
 	}
 	return false;
+}
+
+float Tree::ApplyWaterSpell(SpellWater* spell)
+{
+	Object::ApplyWaterSpell(spell);
+	bool raise_target = spell->magic_type == MAGIC_TYPE_WATER_PU_ONE;
+	bool growing = IsGrowing() == true;
+	if (growing || raise_target)
+	{
+		float amount = GetInfo()->WaterSpellAcceleratorMultiplier * GetInfo()->GrowthAmount;
+		if (!growing)
+		{
+			float modifier = GUtils::GetDistanceModifier(GetScale(), 3.0f);
+			amount = modifier * (amount * 0.5f);
+		}
+		if (Grow(amount, true, raise_target) != 0.0f)
+		{
+			LH_SamplePlayOptions options;
+			LHPoint              point;
+			GLandscape::ConvertMapCoordToLandscapePoint(GetPos(), point);
+			options.Bank = GGlobal::Global.audio->AudioBanks[AUDIO_SFX_BANK_TYPE_IN_GAME];
+			options.SampleNumber = LH_SAMPLE_G_TREEGROW_01 + GetTickCount() % 9;
+			options.AttachedObject = this;
+			options.Positional = true;
+			options.XPos = point.x;
+			options.YPos = point.y;
+			options.ZPos = point.z;
+			options.Follow = false;
+			GGlobal::Global.audio->PlaySoundEffect(&options);
+		}
+	}
+	if (!growing)
+	{
+		if (GetForest() != NULL && !raise_target &&
+		    GGame::g_game->data.GetGameTurn() - GetForest()->LastTreeCreatedTurn >
+		        TREE_WATER_SPELL_TREE_CREATION_TURN_GAP)
+		{
+			Tree* tree = GetForest()->TryToCreateTreeAt(this);
+			if (tree != NULL && spell != NULL)
+			{
+				GPlayer* player = spell->GetPlayer();
+				if (player != NULL)
+				{
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+					player->AddToCondition(WC_GROW_TREES, 1);
+#endif
+					player->alignment->Update(player, tree, true);
+				}
+			}
+		}
+	}
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+	return 1.5f;
+#else
+	return 1.0f;
+#endif
 }
