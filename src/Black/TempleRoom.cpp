@@ -51,15 +51,15 @@ void TempleRoom::EndText(wchar_t* text)
 {
 	if (text != NULL)
 	{
-		wcscat(text, TEMPLE_ROOM_END_TEXT);
+		wcscat(text, L"<E>");
 	}
 }
 
 void TempleRoom::AddNewLine(wchar_t* text)
 {
-	if (wcslen(text) + wcslen(TEMPLE_ROOM_NEW_LINE) < TEMPLE_ROOM_MAX_TEXT && text != NULL)
+	if (wcslen(text) + wcslen(L"<N>") < 7000 && text != NULL)
 	{
-		wcscat(text, TEMPLE_ROOM_NEW_LINE);
+		wcscat(text, L"<N>");
 	}
 }
 

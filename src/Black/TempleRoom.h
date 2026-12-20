@@ -14,9 +14,7 @@
 #include "CameraHelpTypes.h"  /* For enum KEYALIGN */
 #include "InterfaceMessage.h" /* For enum INTERFACE_MESSAGE_TYPES */
 
-#define TEMPLE_ROOM_MAX_TEXT 7000
-#define TEMPLE_ROOM_END_TEXT L"<E>"
-#define TEMPLE_ROOM_NEW_LINE L"<N>"
+#define TEMPLE_ROOM_HIGHLIGHT_DURATION 500.0f
 
 enum TempleRoomsEnum
 {
@@ -50,7 +48,10 @@ struct CallbackData
 	bool32_t      Visible;
 	unsigned long SubMesh;
 	bool32_t      Highlighted;
-	float         U0;
+	union {
+		float U0;
+		char* Text;
+	};
 	float         V0;
 	float         U1;
 	float         V1;
@@ -104,6 +105,8 @@ public:
 	static unsigned long ToolTipText;
 	// BW1W120 00e36140
 	static KEYALIGN ToolTipAlign;
+	// BW1W120 00e36134
+	static float HighlightTime;
 	// BW1W120 00e36138
 	static GatheringText* ScrollFont;
 	// BW1W120 00e36120

@@ -4,7 +4,7 @@
 
 void TempleRoom::AddRawText(wchar_t* text, wchar_t* raw_text)
 {
-	if (wcslen(text) + wcslen(raw_text) < TEMPLE_ROOM_MAX_TEXT)
+	if (wcslen(text) + wcslen(raw_text) < 7000)
 	{
 		SeeIfAnyCuttingUpOfTheTextNeedsDoing(raw_text, text);
 		AddNewLine(text);

@@ -2327,6 +2327,45 @@ add_relocations:
   - source: 0x00873BD4
     type: x86_abs32
     target: '??_ESetInitialRandomOrientations@@UAEPAXI@Z'
+  - source: 0x008D4F90
+    type: x86_abs32
+    target: '?UpdateKeyboard@SubOptionEntryButton@@UAEHW4LH_KEY@@G@Z'
+  - source: 0x008D4FA0
+    type: x86_abs32
+    target: '?UpdateKeyboard@SubOptionEntryCheckBoxUnChecked@@UAEHW4LH_KEY@@G@Z'
+  - source: 0x008D4FB0
+    type: x86_abs32
+    target: '?UpdateKeyboard@SubOptionEntryCheckBoxChecked@@UAEHW4LH_KEY@@G@Z'
+  - source: 0x008D4FBC
+    type: x86_abs32
+    target: '?UpdateMouse@SubOptionEntrySlider@@UAEXULHCoord@@W4INTERFACE_MESSAGE_TYPES@@H@Z'
+  - source: 0x008D4FC0
+    type: x86_abs32
+    target: '?UpdateKeyboard@SubOptionEntrySlider@@UAEHW4LH_KEY@@G@Z'
+  - source: 0x008D4FD0
+    type: x86_abs32
+    target: '?UpdateKeyboard@SubOptionEntryPicture@@UAEHW4LH_KEY@@G@Z'
+  - source: 0x008D4FD8
+    type: x86_abs32
+    target: '?GetSubMeshData@SubOptionEntryScroll@@UAEXAAUSubMeshDrawData@@HH@Z'
+  - source: 0x008D4FE0
+    type: x86_abs32
+    target: '?UpdateKeyboard@SubOptionEntryScroll@@UAEHW4LH_KEY@@G@Z'
+  - source: 0x008D4FE8
+    type: x86_abs32
+    target: '?GetSubMeshData@SubOptionEntryText@@UAEXAAUSubMeshDrawData@@HH@Z'
+  - source: 0x008D4FEC
+    type: x86_abs32
+    target: '?UpdateMouse@SubOptionEntryText@@UAEXULHCoord@@W4INTERFACE_MESSAGE_TYPES@@H@Z'
+  - source: 0x008D5000
+    type: x86_abs32
+    target: '?UpdateKeyboard@SubOptionEntryListBox@@UAEHW4LH_KEY@@G@Z'
+  - source: 0x008D500C
+    type: x86_abs32
+    target: '?UpdateMouse@SubOptionEntryFrame@@UAEXULHCoord@@W4INTERFACE_MESSAGE_TYPES@@H@Z'
+  - source: 0x008D5010
+    type: x86_abs32
+    target: '?UpdateKeyboard@SubOptionEntryFrame@@UAEHW4LH_KEY@@G@Z'
   - source: 0x008D52A0
     type: x86_abs32
     target: '??_EWorldRoomCamera@@UAEPAXI@Z'
