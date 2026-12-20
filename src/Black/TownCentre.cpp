@@ -174,14 +174,6 @@ void TownCentre::MakeFunctional()
 	CreatePSys();
 }
 
-MapCoords TownCentre::GetTotemPos()
-{
-	MapCoords pos;
-	pos.Clear();
-	GetSpecialPos(TOWN_CENTRE_SPECIAL_POS_TOTEM, &pos);
-	return pos;
-}
-
 TownCentreSpellIcon* TownCentre::FindSpellIcon(SPELL_SEED_TYPE type)
 {
 	for (int i = 0; i < MAX_TOWN_CENTRE_SPELLS; i++)

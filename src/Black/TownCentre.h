@@ -10,11 +10,10 @@
 #include "Abode.h" /* For struct Abode */
 #include "LHPTR.h" /* For LHPTR */
 
-#define MAX_TOWN_CENTRE_SPELLS        6
-#define TOWN_CENTRE_SPECIAL_POS_TOTEM 6
-#define TOWN_CENTRE_DOOR_OFFSET_X     2.0f
-#define TOWN_CENTRE_DOOR_OFFSET_Z     (-12.0f)
-#define TOWN_CENTRE_SCRIPT_SCALE      1000.0f
+#define MAX_TOWN_CENTRE_SPELLS    6
+#define TOWN_CENTRE_DOOR_OFFSET_X 2.0f
+#define TOWN_CENTRE_DOOR_OFFSET_Z (-12.0f)
+#define TOWN_CENTRE_SCRIPT_SCALE  1000.0f
 
 // Forward Declares
 
@@ -143,7 +142,7 @@ public:
 	// BW1W120 00743da0 BW1M119 015649b0
 	bool CreateTotemIfNecessary();
 	// BW1W120 00743f20 BW1M119 015646c0
-	MapCoords GetTotemPos();
+	MapCoords* GetTotemPos(MapCoords* coords);
 	// BW1W120 00743fa0 BW1M119 015645f0
 	TownCentreSpellIcon* FindSpellIcon(SPELL_SEED_TYPE type);
 	// BW1W120 00743ff0 BW1M119 01564520
