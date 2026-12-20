@@ -33,7 +33,7 @@ public:
 	virtual void     UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message, bool32_t hit) = 0;
 	virtual bool32_t UpdateKeyboard(LH_KEY key, uint16_t modifiers) = 0;
 
-	// BW1W120 0078da40
+	// BW1W120 0078da40 BW1M119 inlined
 	SubOptionEntry(OptionCallback set_callback, OptionCallback get_callback, uint8_t sub_mesh, bool32_t toggle,
 	               bool32_t enabled);
 	// BW1W120 0078da70 BW1M119 01119170
@@ -47,7 +47,7 @@ public:
 
 	// BW1W120 0078db20 BW1M119 01118fd0
 	SubOptionEntryButton(OptionCallback set_callback, OptionCallback get_callback, uint8_t sub_mesh);
-	// BW1W120 0078db50
+	// BW1W120 0078db50 BW1M119 inlined
 	~SubOptionEntryButton();
 
 	// BW1W120 0078db60 BW1M119 01118e50
@@ -65,7 +65,7 @@ public:
 
 	// BW1W120 0078de70 BW1M119 011188e0
 	SubOptionEntryCheckBoxChecked(OptionCallback set_callback, OptionCallback get_callback, uint8_t sub_mesh);
-	// BW1W120 0078dea0
+	// BW1W120 0078dea0 BW1M119 inlined
 	~SubOptionEntryCheckBoxChecked();
 
 	// BW1W120 0078deb0 BW1M119 011187b0
@@ -83,7 +83,7 @@ public:
 
 	// BW1W120 0078dce0 BW1M119 01118c40
 	SubOptionEntryCheckBoxUnChecked(OptionCallback set_callback, OptionCallback get_callback, uint8_t sub_mesh);
-	// BW1W120 0078dd10
+	// BW1W120 0078dd10 BW1M119 inlined
 	~SubOptionEntryCheckBoxUnChecked();
 
 	// BW1W120 0078dd20 BW1M119 01118b00
@@ -99,7 +99,7 @@ class SubOptionEntryFrame : public SubOptionEntry
 public:
 	// BW1W120 0078e760 BW1M119 011175f0
 	SubOptionEntryFrame(OptionCallback set_callback, OptionCallback get_callback, uint8_t sub_mesh);
-	// BW1W120 0078e790
+	// BW1W120 0078e790 BW1M119 inlined
 	~SubOptionEntryFrame();
 
 	// BW1W120 0078e7a0 BW1M119 011174b0
@@ -119,7 +119,7 @@ public:
 
 	// BW1W120 0078e580 BW1M119 01117980
 	SubOptionEntryListBox(OptionCallback set_callback, OptionCallback get_callback, uint8_t sub_mesh);
-	// BW1W120 0078e5c0
+	// BW1W120 0078e5c0 BW1M119 inlined
 	~SubOptionEntryListBox();
 
 	// BW1W120 0078e5d0 BW1M119 01117820
@@ -135,7 +135,7 @@ class SubOptionEntryPicture : public SubOptionEntry
 public:
 	// BW1W120 0078e080 BW1M119 011183f0
 	SubOptionEntryPicture(OptionCallback set_callback, OptionCallback get_callback, uint8_t sub_mesh);
-	// BW1W120 0078e0b0
+	// BW1W120 0078e0b0 BW1M119 inlined
 	~SubOptionEntryPicture();
 
 	// BW1W120 0078e0c0 BW1M119 01118290
@@ -155,7 +155,7 @@ public:
 
 	// BW1W120 0078e200 BW1M119 011180b0
 	SubOptionEntryScroll(OptionCallback set_callback, OptionCallback get_callback, uint8_t sub_mesh);
-	// BW1W120 0078e240
+	// BW1W120 0078e240 BW1M119 inlined
 	~SubOptionEntryScroll();
 
 	// BW1W120 0078e250 BW1M119 01117f50
@@ -174,7 +174,7 @@ public:
 	// BW1W120 0078e000 BW1M119 011185a0
 	SubOptionEntrySlider(OptionCallback set_callback, OptionCallback get_callback, uint8_t sub_mesh,
 	                     uint8_t thumb_sub_mesh);
-	// BW1W120 0078e030
+	// BW1W120 0078e030 BW1M119 inlined
 	~SubOptionEntrySlider();
 
 	// BW1W120 0078e040 BW1M119 01118530
@@ -190,7 +190,7 @@ class SubOptionEntryText : public SubOptionEntry
 public:
 	// BW1W120 0078e3d0 BW1M119 01117d20
 	SubOptionEntryText(OptionCallback set_callback, OptionCallback get_callback, uint8_t sub_mesh);
-	// BW1W120 0078e400
+	// BW1W120 0078e400 BW1M119 inlined
 	~SubOptionEntryText();
 
 	// BW1W120 0078e410 BW1M119 01117bd0
