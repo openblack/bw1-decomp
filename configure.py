@@ -952,7 +952,6 @@ def PrecompiledHeader(header, source, forced=True):
 
 
 gamecode_pch = PrecompiledHeader("BlackPCH.h", "src/Black/BlackPCH.cpp")
-land_alignement_pch = PrecompiledHeader("LandAlignementPCH.h", "src/Black/LandAlignementPCH.cpp")
 
 
 # For a game-code object's `pch`: the precompiled header, except in the versions named, in
@@ -1332,7 +1331,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/Joypad.cpp"),
             GameCodeObject(Matching, "Black/JustMapXZ.cpp"),
             GameCodeObject(Matching, "Black/KeyBuffer.cpp"),
-            Object(Matching, "Black/LandAlignement.cpp", cflags=cflags_gamecode, pch=land_alignement_pch),
+            GameCodeObject(NonMatching, "Black/LandAlignement.cpp"),
             GameCodeObject(Matching, "Black/LandBalance.cpp"),
             GameCodeObject(Matching, "Black/LandFeature.cpp"),
             GameCodeObject(NonMatching, "Black/Landscape.cpp"),

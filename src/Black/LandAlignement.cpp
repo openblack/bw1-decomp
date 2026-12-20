@@ -1,3 +1,8 @@
+#include "CellSize.h"
+#include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
+#include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
+#include "GameTimeConstants.h"
+
 #include <math.h>      /* For cos, sin, fabs */
 #include <re_common.h> /* For CLAMP */
 
@@ -43,6 +48,7 @@ uint32_t GLandAlignement::Colours[LAND_ALIGNEMENT_COLOUR_COUNT] = {0x00ffffff, 0
 uint32_t CloudInSky::NumClouds = 70;
 float    CloudInSky::CosWindAngle = 1.0f;
 
+// BW1W120 00d1a260 BW1M119 null
 static uint32_t UnusedStatic = 0;
 bool32_t        GLandAlignement::Opened = false;
 float           GLandAlignement::TimeSpeed = 0.0f;
@@ -52,14 +58,6 @@ uint32_t        CloudInSky::NumCloudsAllocated = 0;
 uint32_t        CloudInSky::NumCloudsToDraw = 0;
 float           CloudInSky::SinWindAngle = 0.0f;
 uint8_t*        CloudInSky::ShadowMap;
-
-static inline void OrderLandAlignementConstants()
-{
-	(void)PI_OVER_2;
-	(void)EighthScale;
-	(void)CellSize;
-	(void)SecondsPerYear;
-}
 
 // BW1W120 005e1ce0 BW1M119 0137f6b0
 float __stdcall AlexRandom(float min, float max)
@@ -100,13 +98,10 @@ bool32_t GLandAlignement::Close()
 
 void GLandAlignement::ComputeLight()
 {
-	int            index = (int)Alignement;
-	int            amount = (int)((Alignement - index) * 256.0f);
-	int            next = min(LAND_ALIGNEMENT_COLOUR_COUNT - 1, index + 1);
-	const uint32_t weightedAlphaDelta = ((Colours[next] >> 24) - (Colours[index] >> 24)) * amount;
-	const uint32_t alphaDelta = (weightedAlphaDelta & 0xff00) * 0x10000;
-	const uint32_t alpha = ((Colours[index] & LH3D_COLOR_ALPHA_MASK) + alphaDelta) & LH3D_COLOR_ALPHA_MASK;
-	LightColour = alpha | (LH3D_BLEND_COLOR(Colours[index], Colours[next], amount) & LH3D_COLOR_RGB_MASK);
+	int index = (int)Alignement;
+	int amount = (int)((Alignement - index) * 256.0f);
+	int next = min(LAND_ALIGNEMENT_COLOUR_COUNT - 1, index + 1);
+	LightColour = LH3D_BLEND_COLOR_AND_ALPHA(Colours[index], Colours[next], amount);
 	LH3DColor darkness = LandCell::g_darkness_to_color[LAND_CELL_MAX_DARKNESS];
 	LH3DColor colour = LightColour;
 	colour.r = colour.r * darkness.r >> 8;
