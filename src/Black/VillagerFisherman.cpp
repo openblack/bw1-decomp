@@ -77,7 +77,8 @@ bool32_t Villager::Fishing()
 {
 	if (IsReadyForNewAnimation(1))
 	{
-		action.TurnsSinceStateChange = 0;
+		LivingAction& animation = action;
+		animation.TurnsSinceStateChange = 0;
 		FishFarm* fishFarm = (FishFarm*)TargetThing;
 		if (GAME_RAND(98, fishFarm->villagers.count) == 0.0f)
 		{

@@ -46061,6 +46061,7 @@ lbl_00C12694 = .data:0x00C12694; // type:object size:0x8C
 ??_R0?AVMissionaryControl@@@8 = .data:0x00C12720; // type:object size:0x20
 lbl_00C12740 = .data:0x00C12740; // type:object size:0x28
 ??_C@_0BP@IIJC@C?3?2dev?2Black?2VillagerCivic?4cpp?$AA@ = .data:0x00C1278C; // type:object size:0x1F scope:global data:string comdat
+??_C@_0CD@GOHC@C?3?2dev?2Black?2VillagerFisherman?4c@ = .data:0x00C127D0; // type:object size:0x28 scope:global data:string
 _Record = .data:0x00C13500; // type:object size:0x84 scope:local
 lbl_00C13584 = .data:0x00C13584; // type:object size:0x23 data:string
 ??_C@_0BP@MKGP@C?3?2dev?2Black?2villagernames?4cpp?$AA@ = .data:0x00C135A8; // type:object size:0x1F scope:global data:string comdat
