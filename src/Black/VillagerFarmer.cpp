@@ -89,7 +89,8 @@ bool32_t Villager::FarmerArrivesAtFarm()
 		CarriedObjectType = CARRIED_OBJECT_NONE;
 		if (AreWeThere(FarmPos, 0.0f))
 		{
-			FarmPos = ((Field*)TargetThing)->GetRandomFieldPos();
+			Field* field = (Field*)TargetThing;
+			FarmPos = field->GetRandomFieldPos();
 			PlayAnimThenSetState(VILLAGER_STATE_FARMER_PLANTS_CROP, 1);
 			return true;
 		}
