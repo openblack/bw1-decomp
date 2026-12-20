@@ -6,8 +6,11 @@
 
 #include "LH3DStaticObject.h" /* For struct LH3DStaticObject */
 
-#define LH3D_MIST_FLAG_VISIBLE       0x1
-#define LH3D_MIST_FLAG_ANIMATED      0x2
+enum LH3D_MIST_FLAG
+{
+	LH3D_MIST_FLAG_VISIBLE = 0x1,
+	LH3D_MIST_FLAG_ANIMATED = 0x2,
+};
 #define LH3D_MIST_MESH_PATH          ".\\data\\Landscape\\mist.l3d"
 #define LH3D_MIST_ANIMATION_FRAMES   16
 #define LH3D_MIST_DEFAULT_ALPHA      0x80
