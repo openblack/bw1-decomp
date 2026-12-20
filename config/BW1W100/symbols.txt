@@ -12272,6 +12272,7 @@ fn_005FEEA0 = .text:0x005FEEA0; // type:function size:0x50
 ?SubStatePerformWaitForSpellToWearOff@PlayerActionState@@QAEHAAV?$LHLinkedList@PAVPlayerSubActionArgument@@@@@Z = .text:0x00600BF0; // type:function size:0x60 scope:global
 ?SubStatePerformCreateFoodFromContainer@PlayerActionState@@QAEHAAV?$LHLinkedList@PAVPlayerSubActionArgument@@@@@Z = .text:0x00600C50; // type:function size:0x10 scope:global
 ?SubStatePerformCreateWoodFromContainer@PlayerActionState@@QAEHAAV?$LHLinkedList@PAVPlayerSubActionArgument@@@@@Z = .text:0x00600C60; // type:function size:0x10 scope:global
+?SupportSubStatePerformCreateResourceFromContainer@PlayerActionState@@QAEHAAV?$LHLinkedList@PAVPlayerSubActionArgument@@@@W4RESOURCE_TYPE@@@Z = .text:0x00600C70; // type:function size:0x1C0
 ?SubStatePerformSetCreatureSpeedForJourney@PlayerActionState@@QAEHAAV?$LHLinkedList@PAVPlayerSubActionArgument@@@@@Z = .text:0x00600E30; // type:function size:0x140 scope:global
 ?SubStateInitiateMakeWorshippersChantForSpell@PlayerActionState@@QAEHAAV?$LHLinkedList@PAVPlayerSubActionArgument@@@@@Z = .text:0x00600F70; // type:function size:0x60 scope:global
 ?SubStatePerformMakeWorshippersChantForSpell@PlayerActionState@@QAEHAAV?$LHLinkedList@PAVPlayerSubActionArgument@@@@@Z = .text:0x00600FD0; // type:function size:0x130 scope:global
