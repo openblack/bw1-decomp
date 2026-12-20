@@ -2070,6 +2070,18 @@
 0x005268E4 padding_bytes 8b068bceff10db005f5e5bc3  # EditorIconPlace
 0x0052691B call_rel32 0x00403C49  # EditorIconPlace
 0x00527B1A call_indirect 0x008AE934  # EditorPhysics: __imp__bind@12
+0x005269F6 padding_bytes c03bf95f5ee91bffffff  # EditorIconStrip
+0x00526A5A padding_bytes b8e996ffffff  # EditorIconStrip
+0x00526AC6 padding_bytes 820000008bc65ec21400  # EditorIconStrip
+0x00526BF9 padding_bytes ffffe9c6feffff  # EditorIconStrip
+0x00526CC1 padding_bytes 00008956508946545e5d5b59c20400  # EditorIconStrip
+0x00526FC6 padding_bytes c38b465c5f5e83c408c3  # EditorIconStrip
+0x005270F7 padding_bytes c074f78be9c6feffff  # EditorIconStrip
+0x00527164 padding_bytes f68bc675d35e5d5f5bc20400  # EditorIconStrip
+0x0052719A call_indirect 0x008AE104  # EditorIconStrip
+0x00527212 padding_bytes e8fffdffff8bf085f6e97affffff  # EditorIconStrip
+0x00527694 padding_bytes 83c404eb9d5f5ee972fbffff  # EditorIconStrip
+0x00527717 padding_bytes 83c4105fe974ffffff  # EditorIconStrip
 0x00527C96 padding_bytes 00005f5e5de97afeffff  # EditorPhysics
 0x00527D59 padding_bytes 5d5be936ffffff  # EditorPhysics
 0x00528D6A call_indirect 0x008AE7BC  # ExtraFeatures: __imp_??0CP5DLL@@QAE@XZ
