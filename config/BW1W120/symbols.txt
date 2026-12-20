@@ -12879,6 +12879,7 @@ _$E_005FA890 = .text:0x005FA890; // type:function size:0x20 scope:local
 ??1MagicFood@@UAE@XZ = .text:0x005FAA70; // type:function size:0x10
 ?SetToZero@MagicFood@@QAEXXZ = .text:0x005FAA80; // type:function size:0xB
 ?GetInfo@MagicFood@@SAPBVGPotInfo@@XZ = .text:0x005FAA90; // type:function size:0x10
+?GetMagicInfo@MagicFood@@QAEPAVGMagicInfo@@XZ = .text:0x005FAAA0; // type:function size:0x10
 ?CallVirtualFunctionsForCreation@MagicFood@@UAEXABUMapCoords@@@Z = .text:0x005FAAB0; // type:function size:0x30 scope:global
 ?GetMagicFoodScale@MagicFood@@QAEMXZ = .text:0x005FAAE0; // type:function size:0x10
 ?Save@MagicFood@@UAEHAAVGameOSFile@@@Z = .text:0x005FAB00; // type:function size:0x40 scope:global

@@ -11821,6 +11821,7 @@ fn_005F5510 = .text:0x005F5510; // type:function size:0x30
 ??1MagicFood@@UAE@XZ = .text:0x005F5700; // type:function size:0x10
 ?SetToZero@MagicFood@@QAEXXZ = .text:0x005F5710; // type:function size:0x10
 ?GetInfo@MagicFood@@SAPBVGPotInfo@@XZ = .text:0x005F5720; // type:function size:0x10
+?GetMagicInfo@MagicFood@@QAEPAVGMagicInfo@@XZ = .text:0x005F5730; // type:function size:0x10
 ?CallVirtualFunctionsForCreation@MagicFood@@UAEXABUMapCoords@@@Z = .text:0x005F5740; // type:function size:0x30
 ?GetMagicFoodScale@MagicFood@@QAEMXZ = .text:0x005F5770; // type:function size:0x10
 ?Save@MagicFood@@UAEHAAVGameOSFile@@@Z = .text:0x005F5790; // type:function size:0x40
