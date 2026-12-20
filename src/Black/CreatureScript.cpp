@@ -13,6 +13,14 @@
 #include "Creature3D.h"
 #include "Game.h"
 #include "GJUtils.h"
+#ifdef VERSION_BW1WCI
+#include "CreatureReceiveSpell.h"
+#endif
+
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) < 120 ? (line) + 2 : (line) + 8)
+#endif
 
 #ifdef VERSION_BW1WCI
 Creature* Creature::ScriptCreateCreatureRelativeToCreature(Creature* creature, float scale, const MapCoords& coords,
@@ -189,7 +197,18 @@ void Creature::ScriptDoAction(CREATURE_ACTION action, GameThingWithPos* object, 
 void Creature::ScriptReleaseFromScript()
 {
 	mind->LookState.ScriptFocus = false;
+#ifdef VERSION_BW1WCI
+	RightHandOnly = false;
+	Navigation = true;
+#endif
 	FinishActionUnsuccessfully("finishing script", 1, 1);
+#ifdef VERSION_BW1WCI
+	ScriptScale = 0.0f;
+	if (!Dumb)
+	{
+		ReactionsEnabled = true;
+	}
+#endif
 }
 
 void Creature::ScriptLearnEverything()
@@ -224,3 +243,12 @@ void Creature::ScriptSetAgendaPriority(float priority)
 {
 	mind->agenda.CurrentPlan.AgendaPriority = priority;
 }
+
+#ifdef VERSION_BW1WCI
+void Creature::ClearCreatureForScriptActing()
+{
+	ClearFightQueue();
+	ReceiveSpell->TryFinishAllSpells();
+	SetTemperature(Pos.GetTemperature(), NULL);
+}
+#endif
