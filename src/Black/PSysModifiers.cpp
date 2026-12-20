@@ -90,7 +90,7 @@ void StartStopSoundOnCondition::ModifyAtomCore(AtomCore* core) const
 		{
 			if (FadeStep)
 			{
-				sound->FadeStep = FadeStep;
+				sound->SoundAction.FadeStep = FadeStep;
 			}
 			core->StopSound(sound);
 		}
@@ -138,7 +138,7 @@ void RemoveSoundFromAtom::ModifyAtomCore(AtomCore* core) const
 			{
 				if (FadeStep)
 				{
-					sound->FadeStep = FadeStep;
+					sound->SoundAction.FadeStep = FadeStep;
 				}
 				core->StopSound(sound);
 			}

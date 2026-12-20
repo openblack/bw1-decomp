@@ -20,8 +20,6 @@ public:
 
 	// Override methods
 
-	// BW1W120 006d0d00 BW1M119 01420580
-	virtual ~DefensiveSphere();
 	// BW1W120 006d0cf0 BW1M119 01420660
 	virtual char* GetDebugText();
 	// BW1W120 00699cd0 BW1M119 01420a00
