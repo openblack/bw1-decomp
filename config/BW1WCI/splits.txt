@@ -1216,7 +1216,7 @@ Black/FrontEndSetupMultiplayer.cpp:
 
 Black/Furniture.cpp:
 	.text       start:0x0055F120 end:0x0055F300
-	.rdata      start:0x0090F088 end:0x0090F930
+	.rdata      start:0x0090F088 end:0x0090F980
 	.rdata$r    start:0x00A1D908 end:0x00A1D9B4
 	.CRT$XCU    start:0x00A36660 end:0x00A3666C align:4
 	.data       start:0x00C5B430 end:0x00C5B490
@@ -1225,7 +1225,7 @@ Black/Furniture.cpp:
 Black/Game.cpp:
 	.text       start:0x0055F300 end:0x0056B470
 	.text$x     start:0x008D1510 end:0x008D1520 align:4
-	.rdata      start:0x0090F930 end:0x0090FC34
+	.rdata      start:0x0090F980 end:0x0090FC34
 	.rdata$r    start:0x00A1D9B8 end:0x00A1DD28
 	.xdata$x    start:0x00A2C748 end:0x00A2C7A0 align:4
 	.CRT$XCU    start:0x00A3666C end:0x00A366A0 align:4
