@@ -68,7 +68,6 @@ struct LHPoint;
 #define HAND_FX_SHAKE_SAMPLE          LH_SAMPLE_G_SHAKEHAND_01
 
 #define HAND_GLOW_MESH                 525
-#define HAND_GLOW_MATERIAL_TYPE        3
 #define HAND_GLOW_INTENSITY            2.0f
 #define HAND_GLOW_U_SPEED              2.0f
 #define HAND_GLOW_V_SPEED              0.2f

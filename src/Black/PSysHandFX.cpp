@@ -23,7 +23,7 @@
 
 #define MILLISECONDS_TO_SECONDS 0.001f
 // BW1W120 00c028b0 BW1M119 0198a69c
-static GlobalTextures::VOL_FX_MAT_TYPE HandGlowMaterialType = (GlobalTextures::VOL_FX_MAT_TYPE)HAND_GLOW_MATERIAL_TYPE;
+static GlobalTextures::VOL_FX_MAT_TYPE HandGlowMaterialType = GlobalTextures::VOL_FX_MAT_TYPE_3;
 
 static wchar_t* GetTribePowerText(TRIBE_TYPE tribe)
 {
