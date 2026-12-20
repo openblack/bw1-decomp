@@ -94,13 +94,9 @@ uint32_t GParticleContainer::Process()
 		thing = NULL;
 		CloseDown();
 	}
-	if (TurnsRemaining >= 0)
+	if (TurnsRemaining >= 0 && --TurnsRemaining <= 0)
 	{
-		TurnsRemaining--;
-		if (TurnsRemaining <= 0)
-		{
-			CloseDown();
-		}
+		CloseDown();
 	}
 	if (ParticleSystem != NULL)
 	{
