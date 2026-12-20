@@ -1654,7 +1654,7 @@ public:
 	// BW1W120 007624b0 BW1M119 01591370
 	bool32_t HousewifeStartPicketing();
 	// BW1W120 007624c0 BW1M119 01591200
-	bool32_t WillHousewifeGetPregnant(Villager* param_1);
+	bool32_t WillHousewifeGetPregnant(Villager* villager);
 	// BW1W120 00762570 BW1M119 01591170
 	bool32_t HousewifeGetsPregnant(Villager* param_1);
 	// BW1W120 007625a0 BW1M119 01591090
