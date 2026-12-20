@@ -366,20 +366,25 @@ public:
 	class CollectionData : public BaseCollectionModifierData
 	{
 	public:
-		// BW1W120 006855f0 BW1M119 inlined
-		virtual ~CollectionData();
+		bool FirstUpdate;
 
-		// BW1W120 inlined BW1M119 inlined
+		// BW1W120 006855f0 BW1M119 inlined
+		virtual ~CollectionData() {}
+
+		// BW1W120 00685590 BW1M119 inlined
 		CollectionData(const AtomCollectionModifier* modifier);
 	};
 
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
-		// BW1W120 00685620 BW1M119 inlined
-		virtual ~AtomData();
+		LHPoint Gradient;
+		float   AngularSpeed;
 
-		// BW1W120 inlined BW1M119 inlined
+		// BW1W120 00685620 BW1M119 inlined
+		virtual ~AtomData() {}
+
+		// BW1W120 006855c0 BW1M119 inlined
 		AtomData(const AtomCollectionModifier* modifier);
 	};
 
@@ -433,6 +438,10 @@ public:
 	virtual bool ModifyAtomCollection(AtomCollection* collection) const;
 	// BW1W120 00684160 BW1M119 014091b0
 	void UpdateBanking(AtomCore* atom, const LHPoint& velocity, const LHPoint& acceleration) const;
+	// BW1W120 00683520 BW1M119 inlined
+	float GetAccnScale(float distance, long accn_type, bool invert) const;
+	// BW1W120 006840e0 BW1M119 inlined
+	void FaceCamera(AtomCore* atom, const LHPoint& velocity) const;
 
 	// BW1W120 006ac0c0 BW1M119 01472700
 	long GetAccnType() { return AccnType; }
@@ -4176,10 +4185,13 @@ public:
 	class CollectionData : public BaseCollectionModifierData
 	{
 	public:
+		bool    FirstUpdate;
+		LHPoint WindDirection;
+
 		// BW1W120 00684410 BW1M119 inlined
 		virtual ~CollectionData();
 
-		// BW1W120 inlined BW1M119 inlined
+		// BW1W120 006843e0 BW1M119 inlined
 		CollectionData(const AtomCollectionModifier* modifier);
 	};
 
