@@ -16,6 +16,8 @@
 #include "CameraHelpTypes.h" /* For enum CH_ANIMTYPE */
 #include "ScriptConstants.h" /* For enum SCRIPT_TASK */
 
+#define HELP_SYSTEM_SECONDS_PER_MS 0.001f
+
 enum HELP_TEXT_INTERACTION
 {
 	HELP_TEXT_INTERACTION_NONE = 0,
@@ -660,6 +662,15 @@ public:
 	HELP_SYSTEM_MESSAGE_SET GetRandomBanterSet();
 	// BW1W120 005c81c0 BW1M119 0108f5b0
 	void ProcessBanter();
+	// BW1W120 005c8a80 BW1M119 0135bb20
+	void SetSetSent(HELP_SYSTEM_MESSAGE_SET set);
+	// BW1W120 005c8ae0 BW1M119 0135b9d0
+	void GetStartAndEndTextForSet(HELP_SYSTEM_MESSAGE_SET set, unsigned long* start_text, unsigned long* end_text,
+	                              GameThingWithPos* thing);
+	// BW1W120 005c8c10 BW1M119 0135b820
+	unsigned long GetRandomTextFromSet(HELP_SYSTEM_MESSAGE_SET set);
+	// BW1W120 005c8c90 BW1M119 0135b660
+	uint32_t RunMessage(char* script);
 	// BW1W120 005c8b80 BW1M119 0135b8c0
 	uint32_t RunMessageSet(HELP_SYSTEM_MESSAGE_SET set, GameThingWithPos* thing);
 	// BW1W120 005c8c40 BW1M119 0135b770
@@ -670,6 +681,12 @@ public:
 	uint32_t RunMessage(unsigned long start_text, unsigned long end_text, char* script);
 	// BW1W120 005c9490 BW1M119 null
 	uint32_t RunNotInterestedMessage();
+#ifndef VERSION_BW1W100
+	// BW1W120 005c8d90 BW1M119 null
+	uint32_t fn_005C8D90(unsigned long start_text, unsigned long end_text, GameThingWithPos* thing, char* script);
+	// BW1W120 005c8f20 BW1M119 null
+	bool32_t fn_005C8F20(float seconds) const;
+#endif
 	// BW1W120 005c94a0 BW1M119 0135c210
 	void GetHelpQueryOnGameThingWithPos(GameThingWithPos* thing);
 	// BW1W120 005c9780 BW1M119 0135bf60
