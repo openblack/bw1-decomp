@@ -4032,6 +4032,19 @@ add_relocations:
   - source: 0x00868980
     type: x86_abs32
     target: '??_ECImmMouse@@UAEPAXI@Z'
+# SoundTag vtable entries.
+  - source: 0x008B76B0
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x008B76B4
+    type: x86_abs32
+    target: '??_ESoundTag@@UAEPAXI@Z'
+  - source: 0x008B76C4
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x008B76C8
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
 # Preserve the typed vtable targets where DTK picks a folded alias or leaves a raw pointer.
   - source: 0x008D3B18
     type: x86_abs32

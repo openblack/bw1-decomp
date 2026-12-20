@@ -2853,16 +2853,16 @@ Black/SoundTag.cpp:
 	.rdata      start:0x008B76A0 end:0x008B76CC
 	.rdata$r    start:0x008EC330 end:0x008EC37C
 	.CRT$XCU    start:0x008F708C end:0x008F7090 align:4
-	.data       start:0x00B455B8 end:0x00B45614
-	.bss        start:0x00CBB5DC end:0x00CBB5E4
+	.data       start:0x00B455B8 end:0x00B455EA
+	.bss        start:0x00CBB5DC end:0x00CBB5E0
 
 Black/SpecialVillager.cpp:
 	.text       start:0x006B6150 end:0x006B6C90
 	.rdata      start:0x008B76CC end:0x008B770C
 	.rdata$r    start:0x008EC380 end:0x008EC3CC
 	.CRT$XCU    start:0x008F7090 end:0x008F70A0 align:4
-	.data       start:0x00B45614 end:0x00B45638
-	.bss        start:0x00CBB5E4 end:0x00CBD008
+	.data       start:0x00B455F0 end:0x00B45638
+	.bss        start:0x00CBB5E0 end:0x00CBD008
 
 Black/Spell.cpp:
 	.text       start:0x006B6C90 end:0x006B9180

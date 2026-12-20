@@ -3462,6 +3462,10 @@ add_relocations:
   - source: 0x0092AB70
     type: x86_abs32
     target: '??_ECImmMouse@@UAEPAXI@Z'
+# SoundTag vtable entries.
+  - source: 0x0098053C
+    type: x86_abs32
+    target: '??_ESoundTag@@UAEPAXI@Z'
 # WorshipSpellIcon vtable entries.
   - source: 0x0099D87C
     type: x86_abs32
