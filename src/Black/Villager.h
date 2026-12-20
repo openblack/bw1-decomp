@@ -1784,11 +1784,35 @@ public:
 	// BW1W120 00768680 BW1M119 0159e750
 	bool32_t SetupScriptWanderToPos(const MapCoords& pos, float radius, unsigned short min_turns,
 	                                unsigned short max_turns);
+	// BW1W120 inlined BW1M119 0159e700
+	JustWholeMapXZ GetScriptDestinationPos();
+	// BW1W120 inlined BW1M119 015806d0
+	JustWholeMapXZ* GetStoredDestPos();
+	// BW1W120 inlined BW1M119 01593be0
+	JustWholeMapXZ* GetLookingAtPos();
+	// BW1W120 inlined BW1M119 015a2100
+	JustWholeMapXZ* GetDiscipleWaitingPos();
+	// BW1W120 inlined BW1M119 01599c40
+	float GetRequiredDistanceFromObjectToLookAt();
+	// BW1W120 inlined BW1M119 0157f8a0
+	LHPTR<Object> GetToField();
+	// BW1W120 inlined BW1M119 01598da0
+	uint32_t GetWhichTreeToLookAt();
+	// BW1W120 inlined BW1M119 015828f0
+	LHPTR<Object> GetToFishFarm();
+	// BW1W120 inlined BW1M119 015738c0
+	LHPTR<Object> GetToSexPartner();
+	// BW1W120 inlined BW1M119 0157dee0
+	uint32_t GetBuildingPosIndex();
+	// BW1W120 inlined BW1M119 0157df20
+	BuildingSite* GetBuildingSite();
 	// BW1W120 007686d0 BW1M119 0159e610
 	bool32_t SetupNewScriptWander();
 	// BW1W120 007687f0 BW1M119 0159e440
 	bool32_t ScriptWanderAroundPos();
 #ifndef VERSION_BW1WCI
+	// BW1W120 inlined BW1M119 0159e1d0
+	uint32_t GetScriptULData2();
 	// BW1W120 00768970 BW1M119 01005e50
 	bool32_t ScriptPlayAnim();
 	// BW1W120 007689d0 BW1M119 0100cac0
