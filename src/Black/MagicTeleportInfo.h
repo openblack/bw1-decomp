@@ -25,6 +25,9 @@ public:
 	// BW1W120 005fbdf0 BW1M119 013b97a0
 	virtual Spell* AllocSpell(GameThing* caster) const;
 
+	// BW1W120 005fcca0 BW1M119 inlined
+	float GetRadius() const;
+
 	// Non-virtual methods
 
 	// TODO(#377): The original declared this class in MagicTeleport.h.
