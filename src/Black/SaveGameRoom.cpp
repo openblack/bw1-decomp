@@ -449,7 +449,7 @@ void SaveGameRoom::CloseEngine()
 int SaveGameRoom::CountSaveGames()
 {
 	LHReleasedOSFile file;
-	char             searchPath[0x100];
+	char             searchPath[MAX_PATH];
 	char             savePath[MAX_PATH];
 	LHDir            dir;
 	GGame::g_game->path_creator.GetSaveGamePath(savePath);
@@ -730,7 +730,8 @@ bool32_t SaveGameRoom::SaveGamePictureGet(CallbackData& data, unsigned long slot
 	{
 		for (uint32_t i = 0; i < SaveGames.count; i++)
 		{
-			if (SaveGames.GetAtPosition(i)->Slot % SAVE_GAME_ROOM_SLOTS_PER_LAND == slot)
+			TempleSaveGame* current = SaveGames.GetAtPosition(i);
+			if (current->Slot % SAVE_GAME_ROOM_SLOTS_PER_LAND == slot)
 			{
 				saveGame = SaveGames.GetAtPosition(i);
 				data.Material = FindPictureAndUV(slot, data.U0, data.V0, data.U1, data.V1);
@@ -869,23 +870,29 @@ bool32_t SaveGameRoom::SaveGameSaveButtonGet(CallbackData& data, unsigned long s
 	if (slot > SAVE_GAME_ROOM_LAST_NORMAL_SLOT)
 	{
 		data.Visible = false;
-		return true;
-	}
-	TempleRoom* room = GGame::g_game->temple->GetRoom(TEMPLE_ROOM_SAVE_GAME);
-	if (CurrentRoom == TEMPLE_ROOM_COUNT && room->camera->ZoomProgress == 1.0 && HiResPictureShown)
-	{
-		data.Visible = true;
 	}
 	else
 	{
-		data.Visible = false;
-	}
-	if (data.Highlighted)
-	{
-		ButtonHighlighted = true;
-		ToolTipAction = BINDABLE_ACTION_MOVE;
-		ToolTipText = HELP_TEXT_TOOLTIP_42;
-		ToolTipAlign = KEYALIGN_ANCHOR_LEFT;
+		TempleRoom* room = GGame::g_game->temple->GetRoom(TEMPLE_ROOM_SAVE_GAME);
+		if (CurrentRoom != TEMPLE_ROOM_COUNT)
+		{
+			data.Visible = false;
+		}
+		else if (room->camera->ZoomProgress == 1.0 && HiResPictureShown)
+		{
+			data.Visible = true;
+		}
+		else
+		{
+			data.Visible = false;
+		}
+		if (data.Highlighted)
+		{
+			ButtonHighlighted = true;
+			ToolTipAction = BINDABLE_ACTION_MOVE;
+			ToolTipText = HELP_TEXT_TOOLTIP_42;
+			ToolTipAlign = KEYALIGN_ANCHOR_LEFT;
+		}
 	}
 	return true;
 }
@@ -1975,6 +1982,11 @@ void SaveGameRoom::CopyTemporarySavePictureToProperSavePicture(unsigned long slo
 	LH3DCT*  hiRes;
 	LH3DCT*  loRes;
 
+	RECT hiResDestination;
+	RECT loResDestination;
+	RECT hiResSource;
+	RECT loResSource;
+
 	FindTextureFilenameTemporaryWithPath(temporaryPath);
 	FindPictureAndUVHiRes(slot, hiU0, hiV0, hiU1, hiV1, hiResPath);
 	FindPictureAndUVLoRes(slot, loU0, loV0, loU1, loV1, loResPath);
@@ -2019,31 +2031,29 @@ void SaveGameRoom::CopyTemporarySavePictureToProperSavePicture(unsigned long slo
 	}
 	if (loRes != NULL && hiRes != NULL)
 	{
-		RECT hiResDestination;
 		hiResDestination.top = (long)(hiV0 * SAVE_GAME_ROOM_PICTURE_SIZE);
 		hiResDestination.bottom = (long)(hiV1 * SAVE_GAME_ROOM_PICTURE_SIZE);
 		hiResDestination.left = 0;
 		hiResDestination.right = (long)SAVE_GAME_ROOM_PICTURE_SIZE;
-		RECT loResDestination;
+
 		loResDestination.bottom = (long)(loV1 * SAVE_GAME_ROOM_PICTURE_SIZE);
 		loResDestination.left = (long)(loU0 * SAVE_GAME_ROOM_PICTURE_SIZE);
 		loResDestination.right = (long)(loU1 * SAVE_GAME_ROOM_PICTURE_SIZE);
 		loResDestination.top = (long)(loV0 * SAVE_GAME_ROOM_PICTURE_SIZE);
-		RECT hiResSource;
+
 		hiResSource.top = 0;
 		hiResSource.bottom = SAVE_GAME_ROOM_HIRES_SOURCE_HEIGHT;
 		hiResSource.left = 0;
 		hiResSource.right = (long)SAVE_GAME_ROOM_PICTURE_SIZE;
-		RECT loResSource;
+
 		loResSource.bottom = SAVE_GAME_ROOM_LORES_SOURCE_BOTTOM;
 		loResSource.left = 0;
 		loResSource.right = SAVE_GAME_ROOM_LORES_SOURCE_WIDTH;
 		loResSource.top = SAVE_GAME_ROOM_LORES_SOURCE_TOP;
-		IDirectDrawSurface7* surface = hiRes->Surface;
-		surface->Blt(&hiResDestination, temporary->Surface, &hiResSource, DDBLT_WAIT, NULL);
+
+		hiRes->Surface->Blt(&hiResDestination, temporary->Surface, &hiResSource, DDBLT_WAIT, NULL);
 		hiRes->SaveOnDisk(hiResPath);
-		surface = loRes->Surface;
-		surface->Blt(&loResDestination, temporary->Surface, &loResSource, DDBLT_WAIT, NULL);
+		loRes->Surface->Blt(&loResDestination, temporary->Surface, &loResSource, DDBLT_WAIT, NULL);
 		loRes->SaveOnDisk(loResPath);
 	}
 	temporary->Release();
