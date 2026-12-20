@@ -16,16 +16,18 @@ class LH3DMist;
 #define CLOUD_IN_SKY_SHADOW_MAP_PATH ".\\Data\\Textures\\sclouds.raw"
 #define CLOUD_IN_SKY_SHADOW_MAP_SIZE 40
 
-#define CLOUD_IN_SKY_RANGE         8000.0f
-#define CLOUD_IN_SKY_FADE_START    6000.0f
-#define CLOUD_IN_SKY_FADE_RATE     0.1275f
-#define CLOUD_IN_SKY_WIND_SPEED    70.0f
-#define CLOUD_IN_SKY_CENTRE        1280.0f
-#define CLOUD_IN_SKY_MIN_HEIGHT    300.0f
-#define CLOUD_IN_SKY_MAX_HEIGHT    500.0f
-#define CLOUD_IN_SKY_HORIZON_ALPHA 0xc0
-#define CLOUD_IN_SKY_HORIZON_SCALE 300.0f
-#define CLOUD_IN_SKY_HORIZON_RATIO 20.0f
+#define CLOUD_IN_SKY_DEPTH_RANGE        5000.0f
+#define CLOUD_IN_SKY_WIND_ANGLE_DEGREES 135.0f
+#define CLOUD_IN_SKY_RANGE              8000.0f
+#define CLOUD_IN_SKY_FADE_START         6000.0f
+#define CLOUD_IN_SKY_FADE_RATE          0.1275f
+#define CLOUD_IN_SKY_WIND_SPEED         70.0f
+#define CLOUD_IN_SKY_CENTRE             1280.0f
+#define CLOUD_IN_SKY_MIN_HEIGHT         300.0f
+#define CLOUD_IN_SKY_MAX_HEIGHT         500.0f
+#define CLOUD_IN_SKY_HORIZON_ALPHA      0xc0
+#define CLOUD_IN_SKY_HORIZON_SCALE      300.0f
+#define CLOUD_IN_SKY_HORIZON_RATIO      20.0f
 
 class CloudInSky
 {

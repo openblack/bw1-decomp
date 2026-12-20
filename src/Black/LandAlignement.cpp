@@ -24,8 +24,16 @@
 #include "Audio.h"    /* For GAudio::Alignment */
 #include "GameInfo.h" /* For GGameInfo::Info */
 #include "Global.h"   /* For GGlobal::Global */
+#ifdef VERSION_BW1WCI
+#include "Intro.h"
+#endif
 #include "LandAlignement.h"
 #include "Rand.h" /* For GAME_FLOAT_RAND */
+
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 1)
+#endif
 
 float    GLandAlignement::Alignement = 1.0f;
 float    GLandAlignement::TargetAlignement = 1.0f;
@@ -40,17 +48,19 @@ uint32_t GLandAlignement::Colours[LAND_ALIGNEMENT_COLOUR_COUNT] = {0x00ffffff, 0
 uint32_t CloudInSky::NumClouds = 70;
 float    CloudInSky::CosWindAngle = 1.0f;
 
-float       CloudInSky::SinWindAngle;
-uint32_t    CloudInSky::NumCloudsToDraw;
-uint32_t    CloudInSky::NumCloudsAllocated;
-CloudInSky* CloudInSky::Clouds;
-float       GLandAlignement::Overcast;
-float       GLandAlignement::TimeSpeed;
-bool32_t    GLandAlignement::Opened;
-uint8_t*    CloudInSky::ShadowMap;
+// BW1W120 00d1a260 BW1M119 null
+static uint32_t UnusedStatic = 0;
+bool32_t        GLandAlignement::Opened = false;
+float           GLandAlignement::TimeSpeed = 0.0f;
+float           GLandAlignement::Overcast = 0.0f;
+CloudInSky*     CloudInSky::Clouds = NULL;
+uint32_t        CloudInSky::NumCloudsAllocated = 0;
+uint32_t        CloudInSky::NumCloudsToDraw = 0;
+float           CloudInSky::SinWindAngle = 0.0f;
+uint8_t*        CloudInSky::ShadowMap;
 
 // BW1W120 005e1ce0 BW1M119 0137f6b0
-static float __stdcall AlexRandom(float min, float max)
+float __stdcall AlexRandom(float min, float max)
 {
 	return GAME_FLOAT_RAND(50, max - min) + min;
 }
@@ -237,13 +247,14 @@ void CloudInSky::Open()
 	{
 		NumClouds = CLOUD_IN_SKY_MAX_CLOUDS;
 	}
-	NumCloudsAllocated = NumCloudsToDraw = NumClouds;
-	Clouds = (CloudInSky*)LH3DMem::Alloc(NumClouds * sizeof(CloudInSky));
+	NumCloudsToDraw = NumCloudsAllocated = NumClouds;
+	const long cloudBytes = NumClouds * sizeof(CloudInSky);
+	Clouds = (CloudInSky*)LH3DMem::Alloc(cloudBytes);
 	for (uint32_t i = 0; i < NumClouds; i++)
 	{
 		Clouds[i].Pos.x = Random(-CLOUD_IN_SKY_RANGE, CLOUD_IN_SKY_RANGE);
 		Clouds[i].Pos.y = Random(CLOUD_IN_SKY_MIN_HEIGHT, CLOUD_IN_SKY_MAX_HEIGHT);
-		Clouds[i].Pos.z = Random(-5000.0f, 5000.0f);
+		Clouds[i].Pos.z = Random(-CLOUD_IN_SKY_DEPTH_RANGE, CLOUD_IN_SKY_DEPTH_RANGE);
 		Clouds[i].Mist = (LH3DMist*)LH3DObject::Create(LH3DObject::MIST);
 		LH3DMist* mist = Clouds[i].Mist;
 		mist->Scale = Random(13.0f, 50.0f);
@@ -252,8 +263,8 @@ void CloudInSky::Open()
 		mist->Flags |= LH3D_MIST_FLAG_ANIMATED;
 		mist->SetDynamicLighting(true);
 	}
-	CosWindAngle = (float)cos(135.0f * DEGREES_TO_RADIANS);
-	SinWindAngle = (float)sin(135.0f * DEGREES_TO_RADIANS);
+	CosWindAngle = (float)cos(CLOUD_IN_SKY_WIND_ANGLE_DEGREES * DEGREES_TO_RADIANS);
+	SinWindAngle = (float)sin(CLOUD_IN_SKY_WIND_ANGLE_DEGREES * DEGREES_TO_RADIANS);
 	uint32_t length;
 	LHFileLength(CLOUD_IN_SKY_SHADOW_MAP_PATH, &length);
 	ShadowMap = (uint8_t*)LH3DMem::Alloc(length);
@@ -280,13 +291,25 @@ void CloudInSky::Close()
 
 void CloudInSky::Draw()
 {
-	if (!LH3DLevelOfDetail::g_b_draw_clouds || !Clouds)
+#ifdef VERSION_BW1WCI
+	if (AndyEye::Current)
 	{
 		return;
 	}
+#endif
+	if (!LH3DLevelOfDetail::g_b_draw_clouds)
+	{
+		return;
+	}
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+	if (!Clouds)
+	{
+		return;
+	}
+#endif
 	for (uint32_t i = 0; i < NumCloudsToDraw; i++)
 	{
-		uint32_t alpha = 0xff;
+		uint32_t alpha = LH3D_COLOR_OPAQUE;
 		Clouds[i].Pos.x += (LH3DTech::GetGameTimeInc() * CLOUD_IN_SKY_WIND_SPEED) / 1000.0f;
 		float x = Clouds[i].Pos.x;
 		if (x > CLOUD_IN_SKY_RANGE)
@@ -312,11 +335,20 @@ void CloudInSky::Draw()
 			Clouds[i].Pos.y = CLOUD_IN_SKY_MAX_HEIGHT;
 			Clouds[i].Pos.z = 0.0f;
 		}
-		alpha = alpha * (GLandAlignement::LightColour >> 24) / 255;
+		alpha = alpha * (GLandAlignement::LightColour >> 24) / LH3D_COLOR_OPAQUE;
 		Clouds[i].Pos.x = x;
 		Clouds[i].Mist->SetColorSpecular((GLandAlignement::LightColour & LH3D_COLOR_RGB_MASK) | (alpha << 24), 0);
-		float   px = Clouds[i].Pos.x * CosWindAngle + CLOUD_IN_SKY_CENTRE - Clouds[i].Pos.z * SinWindAngle;
-		float   pz = Clouds[i].Pos.x * SinWindAngle + Clouds[i].Pos.z * CosWindAngle + CLOUD_IN_SKY_CENTRE;
+		float px = Clouds[i].Pos.x;
+		px *= CosWindAngle;
+		px += CLOUD_IN_SKY_CENTRE;
+		float xFromZ = Clouds[i].Pos.z;
+		xFromZ *= SinWindAngle;
+		px -= xFromZ;
+		float pz = Clouds[i].Pos.x;
+		pz *= SinWindAngle;
+		const float cloudZ = Clouds[i].Pos.z;
+		pz += cloudZ * CosWindAngle;
+		pz += CLOUD_IN_SKY_CENTRE;
 		LHPoint pos(px, 0.0f, pz);
 		Clouds[i].Mist->SetPosition(px, Clouds[i].Pos.y, pz);
 		if (alpha)
@@ -324,8 +356,8 @@ void CloudInSky::Draw()
 			if (LH3DLevelOfDetail::g_b_draw_clouds_shadow)
 			{
 				DynamicLightAndShadow::AddLight(&pos, ShadowMap, CLOUD_IN_SKY_SHADOW_MAP_SIZE, false,
-				                                alpha * (1.0f / 255.0f), DynamicLightAndShadow::LIGHT_TYPE_SHADOW,
-				                                false);
+				                                alpha * (1.0f / LH3D_COLOR_OPAQUE),
+				                                DynamicLightAndShadow::LIGHT_TYPE_SHADOW, false);
 			}
 			Clouds[i].Mist->AddDrawing();
 		}
