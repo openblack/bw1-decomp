@@ -20,6 +20,7 @@ struct LH3DMesh;
 enum INNER_CAMERA_STATE
 {
 	INNER_CAMERA_STATE_INTRO = 0,
+	INNER_CAMERA_STATE_IDLE = 1,
 	INNER_CAMERA_STATE_THROUGH_DOOR = 3,
 	INNER_CAMERA_STATE_FOCUSED = 4,
 };
@@ -62,7 +63,7 @@ struct InnerCamera
 	LHPoint     Foc0x3a8;
 	uint8_t     field_0x3b4[0x18];
 	float       StateTime;
-	float       field_0x3d0;
+	float       IdleTime;
 	LHPoint     current_pos;
 	LHPoint     CurrentFoc;
 	Point2D     field_0x3ec;
@@ -76,10 +77,10 @@ struct InnerCamera
 	float       field_0x424;
 	uint32_t    field_0x428;
 	LHPoint     field_0x42c;
-	uint32_t    field_0x438;
+	uint32_t    RequestedState;
 	LH3DCamera* lh3dcamera;
 	uint8_t     field_0x440[0xc];
-	int32_t     field_0x44c;
+	int32_t     FocusedSubMesh;
 	float       ZoomProgress;
 	LHPoint     field_0x454;
 	LHPoint     field_0x460;
