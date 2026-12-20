@@ -99,7 +99,7 @@ Lionhead/LHMultiplayer/ver4.0/LHLobbyServer.cpp:
 
 Lionhead/LHMultiplayer/ver4.0/LHMail.cpp:
 	.text       start:0x10011A50 end:0x10013AB0
-	.text$x     start:0x1004F540 end:0x1004F600
+	.text$x     start:0x1004F540 end:0x1004F600 align:16
 	.rdata      start:0x10050688 end:0x100506E8
 	.xdata$x    start:0x10052D08 end:0x10052E18
 	.CRT$XCU    start:0x1006103C end:0x10061040 align:4
