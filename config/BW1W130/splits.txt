@@ -3108,10 +3108,14 @@ Black/TerrainMapInfo.cpp:
 	.CRT$XCU    start:0x00A478B8 end:0x00A478BC align:4
 
 Black/TOMnavigator.cpp:
-	.text       start:0x0073A670 end:0x0073C120
+	.text       start:0x0073A670 end:0x0073BDB0
 	.rdata      start:0x00A19408 end:0x00A1940C
-	.CRT$XCU    start:0x00A478BC end:0x00A478C4 align:4
+	.CRT$XCU    start:0x00A478BC end:0x00A478C0 align:4
 	.data       start:0x00CA389C end:0x00CA38C4
+
+Black/SubCollide.cpp:
+	.text       start:0x0073BDB0 end:0x0073C120
+	.CRT$XCU    start:0x00A478C0 end:0x00A478C4 align:4
 
 Black/Totem.cpp:
 	.text       start:0x0073C120 end:0x0073C770

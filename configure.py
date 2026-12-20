@@ -1528,6 +1528,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/StreetLantern.cpp"),
             GameCodeObject(Matching, "Black/StreetLight.cpp"),
             GameCodeObject(Matching, "Black/SubArgument.cpp"),
+            GameCodeObject(NonMatching, "Black/SubCollide.cpp"),
             GameCodeObject(Matching, "Black/SubOptionEntry.cpp"),
             GameCodeObject(NonMatching, "Black/Temple.cpp"),
             GameCodeObject(NonMatching, "Black/TempleEngine.cpp"),
