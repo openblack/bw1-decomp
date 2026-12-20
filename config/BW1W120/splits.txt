@@ -526,12 +526,25 @@ Black/Creature3D.cpp:
 	.bss        start:0x00C64188 end:0x00C64230
 
 Black/CreatureAction.cpp:
-	.text       start:0x004916C0 end:0x004C4920
-	.rdata      start:0x008CF1C4 end:0x008CF354
+	.text       start:0x004916C0 end:0x004C38E0
+	.rdata      start:0x008CF1C4 end:0x008CF328
 	.rdata$r    start:0x009A9960 end:0x009A9BDC
-	.CRT$XCU    start:0x009C6380 end:0x009C63C0 align:4
-	.data       start:0x009D1678 end:0x009D976C
-	.bss        start:0x00C64230 end:0x00C82640
+	.CRT$XCU    start:0x009C6380 end:0x009C63A8 align:4
+	.data       start:0x009D1678 end:0x009D9744
+	.bss        start:0x00C64230 end:0x00C82110
+
+Black/CreatureActionOpinions.cpp:
+	.text       start:0x004C38E0 end:0x004C4350
+	.rdata      start:0x008CF328 end:0x008CF33C
+	.CRT$XCU    start:0x009C63A8 end:0x009C63B4 align:4
+	.bss        start:0x00C82110 end:0x00C82118
+
+Black/CreatureDecideAction.cpp:
+	.text       start:0x004C4350 end:0x004C4920
+	.rdata      start:0x008CF33C end:0x008CF354
+	.CRT$XCU    start:0x009C63B4 end:0x009C63C0 align:4
+	.data       start:0x009D9744 end:0x009D976C
+	.bss        start:0x00C82118 end:0x00C82640
 
 Black/CreatureAnimInfo.cpp:
 	.text       start:0x004C4920 end:0x004C4C10
