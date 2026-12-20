@@ -3326,6 +3326,9 @@
 0x00682733 jmp_run 0x006826C2  # PSysEvents
 0x00689FBB padding_bytes e986ffffff  # PSysFlying
 0x00689FE3 padding_bytes 9090c705ccf8dc000000003ec3  # PSysFlying
+0x0068A0A3 padding_bytes d80db4f38a00d91dd0f8dc00c3  # PSysGeom
+0x0068A0D7 padding_bytes 9600d91de9c3ffffff  # PSysGeom
+0x0068C2C7 padding_bytes 5d5b81c40c010000c3  # PSysGeom
 0x00693E81 padding_bytes 02750b8b0d1c29d800e9fe2fecffc3  # PSysInterface
 0x00698CF3 jmp_run 0x00698C4B  # PSysLoad
 0x00698DA7 copy_run 0x00698CF3  # PSysLoad
