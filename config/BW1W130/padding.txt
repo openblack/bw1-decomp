@@ -5826,6 +5826,10 @@
 0x0084DEF3 jmp_run 0x0084DEA7  # Leash
 0x0084E335 jmp_run 0x0084DEF3  # Leash
 0x0084EB41 copy_run 0x0084E335  # Leash
+0x0084F018 padding_bytes 8bc35be9c3ffffff  # LH3DObjectCollide
+0x0084F1D3 padding_bytes 909090909051e8dae938feffff  # LH3DObjectCollide
+0x0084F2F7 padding_bytes 085edec9e9d3feffff  # LH3DObjectCollide
+0x0084F4D3 padding_bytes 045f5e5db8010000e917feffff  # LH3DObjectCollide
 0x00862B35 jmp_run 0x00862968  # LH3DVRAMTex
 0x00862B7B call_rel32 0x004034F9  # LH3DVRAMTex
 0x00862D04 copy_run 0x00862B7B  # LH3DVRAMTex
