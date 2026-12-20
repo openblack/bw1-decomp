@@ -24732,6 +24732,7 @@ fn_007CB5D0 = .text:0x007CB5D0; // type:function size:0xE0
 ?jmp_addr_0x007dbc30@@YGHPAUHINSTANCE__@@0PADH@Z = .text:0x007CBA40; // type:function size:0xC0
 ?LHAssertBeforeForce@@YAXXZ = .text:0x007CBB00; // type:function size:0x10
 ?LHTerminate@@YAXXZ = .text:0x007CBCE0; // type:function size:0x50 scope:global
+?fn_007DBF20@@YAXXZ = .text:0x007CBD30; // type:function size:0x10
 ?Blit@LHSurface@@QAE?AW4LH_RETURN@@PAULHRegion@@0W4LH_SCREEN_BUFFER@@@Z = .text:0x007CC6C0; // type:function size:0x70 scope:global
 ?LHResetMSWindow@@YAHGG@Z = .text:0x007CC7B0; // type:function size:0x110
 ?LHResetKeyboard@@YAXXZ = .text:0x007CC8C0; // type:function size:0x20
