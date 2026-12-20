@@ -3,6 +3,8 @@
 #include <stdio.h>  /* For sprintf */
 #include <string.h> /* For strlen */
 
+#include <Lionhead/LHLib/ver5.0/LHWin.h> /* For NEW */
+
 #include "Game.h"
 #include "MapCoords.h"
 #include "Setup.h"
@@ -12,24 +14,33 @@
 void DeleteAllWayPoints();
 #endif
 
-uint32_t WayPoint::GetSaveType()
+inline uint32_t WayPoint::GetSaveType()
 {
 	return GAME_THING_TYPE_WAYPOINT;
 }
 
-char* WayPoint::GetDebugText()
+inline char* WayPoint::GetDebugText()
 {
 	return "WayPoint:";
 }
 
-const char* WayPoint::GetText()
+inline const char* WayPoint::GetText()
 {
 	return "WayPoint";
 }
 
+WayPoint::WayPoint(const MapCoords& coords) : GameThingWithPos(coords) {}
+
 WayPoint::WayPoint() {}
 
 WayPoint::~WayPoint() {}
+
+WayPoint* WayPoint::Create(const MapCoords& coords)
+{
+	WayPoint* wayPoint = NEW(38) WayPoint(coords);
+	GGame::g_game->GameLists.waypoints.AddToFirst(wayPoint);
+	return wayPoint;
+}
 
 void WayPoint::ToBeDeleted(bool32_t delete_now)
 {

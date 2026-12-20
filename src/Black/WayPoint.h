@@ -30,6 +30,8 @@ public:
 
 	// BW1W120 00770b70 BW1M119 01167f50
 	WayPoint();
+	// BW1W120 00770ad0 BW1M119 01167fe0
+	WayPoint(const MapCoords& coords);
 
 	// BW1W120 00770bc0 BW1M119 01167dd0
 	static WayPoint* Create(const MapCoords& coords);

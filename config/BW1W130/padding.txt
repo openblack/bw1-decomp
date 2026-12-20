@@ -4883,6 +4883,11 @@
 0x00774B99 padding_bytes d81ae973fdffff  # VortexSave
 0x00774DB9 padding_bytes 1001e9d9fdffff  # VortexSave
 0x00774E55 padding_bytes c05b81c40c01e959ffffff  # VortexSave
+0x00775926 padding_bytes b8010000005b83c418c3  # WayPoint
+0x0077598A padding_bytes b86c55ca00c3  # WayPoint
+0x00775A36 padding_bytes c7069caea1e942ffffff  # WayPoint
+0x00775AD4 padding_bytes 240850e89ed9dfe956ffffff  # WayPoint
+0x00775B08 padding_bytes c438010000c20800  # WayPoint
 0x00778A33 padding_bytes 5003c8898e140200e994ffffff  # WeatherRain
 0x00778AE3 padding_bytes d80d30b4a100d91d2ccbe400c3  # WeatherRain
 0x00778B02 padding_bytes e896decbff83c4088bc65ec20400  # WeatherRain
