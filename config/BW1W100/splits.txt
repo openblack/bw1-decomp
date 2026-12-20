@@ -363,14 +363,14 @@ Black/CameraModeNew1.cpp:
 Black/CameraModeNew2.cpp:
 	.text       start:0x00441EC0 end:0x00441EE0
 	.rdata      start:0x00806A70 end:0x00806A78
-	.data       start:0x008FC950 end:0x008FCCE4
+	.data       start:0x008FC950 end:0x008FCCC8
 
 Black/CameraModeNew3.cpp:
 	.text       start:0x00441EE0 end:0x0044C890
 	.rdata      start:0x00806A78 end:0x00806BD4
 	.rdata$r    start:0x008DCB38 end:0x008DCB84
 	.CRT$XCU    start:0x008F6150 end:0x008F6164 align:4
-	.data       start:0x008FCCE4 end:0x008FCDEC
+	.data       start:0x008FCCC8 end:0x008FCDEC
 	.bss        start:0x00B7C898 end:0x00B7FA14
 
 Black/CameraModePath.cpp:
