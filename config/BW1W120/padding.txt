@@ -704,6 +704,8 @@
 0x005FA82B call_rel32 0x004017F9
 0x005FABCB call_rel32 0x004017F9  # MagicFoodInfo
 0x005FAD5B call_rel32 0x004017F9  # MagicForestInfo
+0x005FB12B call_rel32 0x004017F9  # MagicHand
+0x005FB18A call_indirect 0x008A92D0  # MagicHand: __imp__TlsAlloc@0
 0x005FB5CB call_rel32 0x004017F9  # MagicInfo
 0x005FB87B call_rel32 0x004017F9  # MagicInfo
 0x005FB9FB call_rel32 0x004017F9  # MagicObjectInfo

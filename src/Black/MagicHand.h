@@ -25,14 +25,14 @@ public:
 	virtual ~GMagicHand();
 	// BW1W120 005fb2a0 BW1M119 013b4e50
 	virtual void CleanUpForSerialisation();
+	// BW1W120 005faf20 BW1M119 013b4c10
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_GMAGIC_HAND_1; }
 	// BW1W120 005faf30 BW1M119 013b4c50
-	virtual char* GetDebugText();
+	virtual char* GetDebugText() { return "MagicHand:"; }
 	// BW1W120 005fb320 BW1M119 013b4c90
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 005fb2c0 BW1M119 013b4d60
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 005faf20 BW1M119 013b4c10
-	virtual uint32_t GetSaveType();
 
 	// BW1W120 005faf00 BW1M119 013b5640
 	GMagicHand();
