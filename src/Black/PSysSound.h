@@ -44,6 +44,8 @@ public:
 	// BW1W120 006d0ee0 BW1M119 0148f690
 	PSysSound();
 
+	// BW1W120 006d0ec0 BW1M119 inlined
+	void AddToList();
 	// BW1W120 006d1090 BW1M119 0148f2b0
 	bool IsActive() const;
 };
@@ -69,7 +71,7 @@ public:
 	void InsertIntoList(PSysSound* sound);
 	// BW1W120 006d1110 BW1M119 inlined
 	void RemoveFromList(PSysSound* sound);
-	// BW1W120 006d1190 BW1M119 inlined
+	// BW1W120 006d1160 BW1M119 inlined
 	void ClearAll();
 	// BW1W120 006d1190 BW1M119 inlined
 	void OnClearMap();

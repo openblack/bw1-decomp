@@ -9,16 +9,16 @@
 static PSysSounds Sounds;
 static long       PSysSoundCount;
 
-static void __fastcall AddSoundToList(PSysSound* sound)
+void PSysSound::AddToList()
 {
-	sound->SoundDelay = 0.0f;
+	SoundDelay = 0.0f;
 	PSysSoundCount++;
-	Sounds.InsertIntoList(sound);
+	Sounds.InsertIntoList(this);
 }
 
 PSysSound::PSysSound() : Previous(NULL), Next(NULL)
 {
-	AddSoundToList(this);
+	AddToList();
 }
 
 PSysSound::~PSysSound()
