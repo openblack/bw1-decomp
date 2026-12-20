@@ -17,16 +17,6 @@ GMagicHand::GMagicHand()
 	SetToZero();
 }
 
-uint32_t GMagicHand::GetSaveType()
-{
-	return GAME_THING_TYPE_GMAGIC_HAND_1;
-}
-
-char* GMagicHand::GetDebugText()
-{
-	return "MagicHand:";
-}
-
 GMagicHand::~GMagicHand() {}
 
 void GMagicHand::SetToZero()
@@ -133,8 +123,7 @@ bool32_t GMagicHand::Process(GInterfaceStatus* status)
 		{
 			LHPoint pos = status->GetHandPos();
 			GLandscape::ConvertLandscapePointToMapCoord(pos, object->Pos);
-			const float height = pos.y - LH3DIsland::GetAltitude(pos);
-			object->Pos.SetAltitude(height + object->Pos.GetAltitude());
+			object->Pos.SetAltitude(pos.y - LH3DIsland::GetAltitude(pos) + object->Pos.altitude);
 			if (object->ProcessInHand() != true || object->IsAvailable() != true)
 			{
 				changed |= Validate(status);
