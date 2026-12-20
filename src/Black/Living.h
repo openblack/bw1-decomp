@@ -796,6 +796,8 @@ public:
 	bool32_t StateInDance();
 	// BW1W120 005edc10 BW1M119 01387610
 	int SetupMoveOnFootpath(GFootpath* footpath, bool32_t backwards, uint8_t state, GFootpathNode* node);
+	// BW1W120 005edbb0 BW1M119 01387800
+	bool32_t SetupMoveOnCloseFootpath(const MapCoords& coords, uint8_t state);
 	// BW1W120 005edd20 BW1M119 0109a030
 	bool32_t SetupMoveToOnFootpath(GameThingWithPos& destination, const MapCoords& arrive_position, uint8_t state);
 	// BW1W120 005edde0 BW1M119 01386ec0

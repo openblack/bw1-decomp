@@ -12594,6 +12594,7 @@ fn_005EC6B0 = .text:0x005EC6B0; // type:function size:0x20
 ?StateInDance@Living@@QAEHXZ = .text:0x005EDAD0; // type:function size:0x40 scope:global
 ?ExitDanceInScript@Living@@UAEHE@Z = .text:0x005EDB10; // type:function size:0x8A scope:global
 ?CreatureMustAvoid@Living@@UAEHPAVCreature@@@Z = .text:0x005EDBA0; // type:function size:0x10 scope:global
+?SetupMoveOnCloseFootpath@Living@@QAEHABUMapCoords@@E@Z = .text:0x005EDBB0; // type:function size:0x60 scope:global
 ?SetupMoveOnFootpath@Living@@QAEHPAVGFootpath@@HEPAVGFootpathNode@@@Z = .text:0x005EDC10; // type:function size:0x110 scope:global
 ?SetupMoveToOnFootpath@Living@@QAEHAAVGameThingWithPos@@ABUMapCoords@@E@Z = .text:0x005EDD20; // type:function size:0x70 scope:global
 ?EnterMoveToPos@Living@@UAEIW4VILLAGER_STATES@@0@Z = .text:0x005EDD90; // type:function size:0x10 scope:global
