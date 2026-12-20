@@ -66,6 +66,8 @@ public:
 	static PARTICLE_TYPE PreloadTypes[PSYS_PRELOAD_TYPE_COUNT];
 	// BW1W120 00c029d0 BW1M119 0198a910
 	static bool32_t ApplyLightningEffect;
+	// BW1W120 00c029e0 BW1M119 0198a920
+	static bool32_t CameraPathsEnabled;
 	// BW1W120 00c029e4 BW1M119 0198a924
 	static bool32_t ProcessLightningStrikes;
 	// BW1W120 00c029e8 BW1M119 0198a928

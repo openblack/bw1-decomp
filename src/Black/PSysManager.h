@@ -116,6 +116,8 @@ public:
 	bool32_t SpellEvent(const SpellEventInfo& info) const;
 	// BW1W120 00673540 BW1M119 0101bb40
 	bool NetUnsafeIsMyInterfaceCasting();
+	// BW1W120 00673500 BW1M119 013e4aa0
+	bool GetNetUnsafeCanTakeCamera();
 	// BW1W120 00673580 BW1M119 013e4190
 	bool IsHumanPlayerCasting();
 	// BW1W120 006735d0 BW1M119 013e4040

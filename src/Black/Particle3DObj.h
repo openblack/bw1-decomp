@@ -15,6 +15,9 @@ class LH3DObject;
 class ParticleCreator;
 class PSysShadow;
 
+#define PARTICLE_3D_OBJ_HIGHEST_POINT        1000000.0f
+#define PARTICLE_3D_OBJ_LOWEST_POINT_CORNERS 6
+
 class Particle3DObj : public RenderParticle
 {
 public:
