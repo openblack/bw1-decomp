@@ -1438,7 +1438,7 @@ def generate_build_ninja(
             for lib in order:
                 if lib in members:
                     archives.append(directory / f"{lib}.lib")
-                    n.build(outputs=archives[-1], rule="archive", inputs=members[lib], implicit=lld_link_implicit, order_only="post-compile")
+                    n.build(outputs=archives[-1], rule="archive", inputs=members[lib], implicit=[*cl_implicit, *lld_link_implicit], order_only="post-compile")
                 elif lib in lib_archives:
                     archives.append(lib_archives[lib])
             return [*objects, *map(serialize_path, archives)]
