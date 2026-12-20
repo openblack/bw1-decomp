@@ -2453,6 +2453,15 @@
 0x005CBEF8 jmp_run 0x005CBE83  # HelpSystemConditions
 0x005CC14B copy_run 0x005CBEF8  # HelpSystemInfo
 0x005CC1D8 jmp_run 0x005CC14B  # HelpSystemLevel
+0x005CC22B padding_bytes 0000005bc3  # HelpSystemMessage
+0x005CC255 padding_bytes c7057873d900e9cbffffff  # HelpSystemMessage
+0x005CC352 padding_bytes 00d80db0829500d91de9f3feffff  # HelpSystemMessage
+0x005CC419 padding_bytes 1089e932ffffff  # HelpSystemMessage
+0x005CC453 padding_bytes 506a110083c40403e9b9ffffff  # HelpSystemMessage
+0x005CC4B1 padding_bytes 0333c0c3e8234c1200b8e993ffffff  # HelpSystemMessage
+0x005CC567 padding_bytes c2040033c05ec20400  # HelpSystemMessage
+0x005CC636 padding_bytes 5e33c05b83e927ffffff  # HelpSystemMessage
+0x005CC755 padding_bytes 5f5e33c05b83e9d6feffff  # HelpSystemMessage
 0x005CC7B3 jmp_run 0x005CC755  # HelpSystemProcess
 0x005CC832 jmp_run 0x005CC7B3  # HelpSystemProcess
 0x005CC863 copy_run 0x005CC832  # HelpSystemProcess
