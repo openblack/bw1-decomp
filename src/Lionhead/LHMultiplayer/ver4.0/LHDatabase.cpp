@@ -453,6 +453,7 @@ DBSTATUS db_execute_transaction_async(DBInfo* info, char* transaction, LHNetUser
 		{
 			if (LH_SQLBWGAMEDATABASE_SERVER_USED[0] == '\0')
 			{
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 				char serverName[LH_DATABASE_SERVER_NAME_LENGTH];
 				memset(serverName, 0, sizeof(serverName));
 				strcpy(serverName, LH_SQLBWGAMEDATABASE_SERVER);
@@ -466,6 +467,11 @@ DBSTATUS db_execute_transaction_async(DBInfo* info, char* transaction, LHNetUser
 				LH_SQLBWGAMEDATABASE_PORT_USED = LH_HTTP_DEFAULT_PORT;
 				strcpy(LH_SQLBWGAMEDATABASE_SERVER_USED, serverName);
 				strcpy(LH_SQLBWGAMEDATABASE_URL_USED, LH_SQLBWGAMEDATABASE_URL);
+#else
+				LH_SQLBWGAMEDATABASE_PORT_USED = LH_HTTP_DEFAULT_PORT;
+				strcpy(LH_SQLBWGAMEDATABASE_SERVER_USED, LH_SQLBWGAMEDATABASE_SERVER);
+				strcpy(LH_SQLBWGAMEDATABASE_URL_USED, LH_SQLBWGAMEDATABASE_URL);
+#endif
 			}
 			server = new LHTransportInfo(LH_SQLBWGAMEDATABASE_SERVER_USED, LH_SQLBWGAMEDATABASE_PORT_USED);
 		}
