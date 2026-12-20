@@ -3237,6 +3237,8 @@
 0x0067C63B jmp_run 0x0067BD51  # PSysBeam
 0x0067C657 jmp_run 0x0067C63B  # PSysBeam
 0x0067C685 copy_run 0x0067C657  # PSysBeam
+0x0067C713 padding_bytes 04d944241cd84c24e965ffffff  # PSysCreature
+0x0067C767 padding_bytes 54f3dc00ffffffffc3  # PSysCreature
 0x00681E6B padding_bytes 5e5bc20400  # PSysEditor
 0x00681E97 padding_bytes 88f4dc00e9cbffffff  # PSysEditor
 0x00681F46 padding_bytes f38a00d91d84f4dc00c3  # PSysEditor
