@@ -3074,7 +3074,7 @@ Black/StoragePit.cpp:
 	.text       start:0x00737940 end:0x00738850
 	.rdata      start:0x00A193C0 end:0x00A193C8
 	.CRT$XCU    start:0x00A47898 end:0x00A478A0 align:4
-	.data       start:0x00CA3794 end:0x00CA37BB
+	.data       start:0x00CA3794 end:0x00CA37BA
 	.bss        start:0x00E21BB0 end:0x00E21BB4
 
 Black/Stream.cpp:

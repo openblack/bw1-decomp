@@ -2907,14 +2907,14 @@ Black/SpreadEffect.cpp:
 	.bss        start:0x00CC15F0 end:0x00CC1690
 
 Black/StoragePit.cpp:
-	.text       start:0x006C8DB0 end:0x006C9B80
+	.text       start:0x006C8DB0 end:0x006C9B30
 	.rdata      start:0x008D0B48 end:0x008D0B50
 	.CRT$XCU    start:0x008F7154 end:0x008F7158 align:4
 	.data       start:0x00B45AA4 end:0x00B45AC0
 	.bss        start:0x00CC1690 end:0x00CC1694
 
 Black/Stream.cpp:
-	.text       start:0x006C9B80 end:0x006CA4E0
+	.text       start:0x006C9B30 end:0x006CA4E0
 	.data       start:0x00B45AC0 end:0x00B45B14
 	.bss        start:0x00CC1694 end:0x00CC16A8
 

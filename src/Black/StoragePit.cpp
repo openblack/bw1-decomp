@@ -16,6 +16,7 @@
 #include "Reaction.h"
 #include "Town.h"
 #include "TownDesireFlags.h"
+#include "Utils.h"
 #include <Lionhead/LHLib/ver5.0/LHWin.h> /* For NEW */
 
 StoragePit::StoragePit(const MapCoords& coords, const GAbodeInfo* info, Town* town, float y_angle, float scale,
@@ -33,11 +34,6 @@ StoragePit::StoragePit(const MapCoords& coords, const GAbodeInfo* info, Town* to
 }
 
 StoragePit::~StoragePit() {}
-
-void StoragePit::ReactToPhysicsImpact(PhysicsObject* physics_object, bool transferred_damage)
-{
-	Abode::ReactToPhysicsImpact(physics_object, transferred_damage);
-}
 
 void StoragePit::Delete()
 {
@@ -131,6 +127,10 @@ void StoragePit::InitDesireFlags()
 	}
 }
 
+#ifndef VERSION_BW1W100
+void StoragePit::fn_00732F20(int) {}
+#endif
+
 void StoragePit::MakeFunctional()
 {
 	Abode::MakeFunctional();
@@ -210,7 +210,8 @@ void StoragePit::RemovePotFromStructure(PotStructure* pot)
 	{
 		if (FoodPiles[i] == pot)
 		{
-			DoResourceRemoving(pot->GetResourceType(), pot->ResourceAmount, NULL, NULL);
+			uint32_t amount = pot->ResourceAmount;
+			DoResourceRemoving(pot->GetResourceType(), amount, NULL, NULL);
 			FoodPiles[i] = NULL;
 		}
 	}
@@ -218,7 +219,8 @@ void StoragePit::RemovePotFromStructure(PotStructure* pot)
 	{
 		if (WoodPiles[j] == pot)
 		{
-			DoResourceRemoving(pot->GetResourceType(), pot->ResourceAmount, NULL, NULL);
+			uint32_t amount = pot->ResourceAmount;
+			DoResourceRemoving(pot->GetResourceType(), amount, NULL, NULL);
 			WoodPiles[j] = NULL;
 		}
 	}
@@ -297,10 +299,58 @@ MapCoords StoragePit::GetResourcePos(RESOURCE_TYPE type, unsigned long index)
 	return Pos;
 }
 
+#ifndef VERSION_BW1W100
+MapCoords StoragePit::fn_007333E0()
+{
+	return GetDoorPos();
+}
+#endif
+
 MapCoords StoragePit::GetResourceNearestEdge(RESOURCE_TYPE type, Object* object, int index)
 {
 	return GetArrivePos();
 }
+
+#ifndef VERSION_BW1W100
+MapCoords StoragePit::fn_00733420(RESOURCE_TYPE type, Object* object)
+{
+	MapCoords nearest = Pos;
+	float     bestDistance = STORAGE_PIT_MAX_PILE_DISTANCE;
+	if (type == RESOURCE_TYPE_FOOD)
+	{
+		for (unsigned long i = 0; i < MAX_FOOD_PILES; i++)
+		{
+			if (FoodPiles[i] != NULL && FoodPiles[i]->GetSpaceLeft() != 0)
+			{
+				MapCoords pos = FoodPiles[i]->Pos;
+				float     distance = GUtils::GetDistanceInMetres(object->Pos, pos);
+				if (distance < bestDistance)
+				{
+					bestDistance = distance;
+					nearest = pos;
+				}
+			}
+		}
+	}
+	else if (type == RESOURCE_TYPE_WOOD)
+	{
+		for (unsigned long i = 0; i < MAX_WOOD_PILES; i++)
+		{
+			if (WoodPiles[i] != NULL && WoodPiles[i]->GetSpaceLeft() != 0)
+			{
+				MapCoords pos = WoodPiles[i]->Pos;
+				float     distance = GUtils::GetDistanceInMetres(object->Pos, pos);
+				if (distance < bestDistance)
+				{
+					bestDistance = distance;
+					nearest = pos;
+				}
+			}
+		}
+	}
+	return nearest;
+}
+#endif
 
 bool StoragePit::IsPoisonedResource(RESOURCE_TYPE type)
 {
@@ -366,6 +416,11 @@ MapCoords StoragePit::GetTownDesireFlagPos(unsigned long index)
 	MapCoords pos;
 	GetSpecialPos(index + TOWN_DESIRE_FLAG_SPECIAL_POS_FIRST, &pos);
 	return pos;
+}
+
+void StoragePit::ReactToPhysicsImpact(PhysicsObject* physics_object, bool transferred_damage)
+{
+	Abode::ReactToPhysicsImpact(physics_object, transferred_damage);
 }
 
 bool32_t StoragePit::DeleteObjectAndTakeResource(Object* object, GInterfaceStatus* status)
