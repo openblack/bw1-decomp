@@ -4874,6 +4874,17 @@
 0x0077198A copy_run 0x00771952  # VillagerWorshipper
 0x007719BA jmp_run 0x0077198A  # VillagerWorshipper
 0x007719DB call_rel32 0x004034F9  # VillagerWorshipper
+0x00771A43 padding_bytes c38b068bceff90c80800005ec3  # VirtualInfluence
+0x00771A77 padding_bytes a100d91de9c3ffffff  # VirtualInfluence
+0x00771AE5 padding_bytes 90f38a00d91d30c3e400c3  # VirtualInfluence
+0x00771D36 padding_bytes 1889481c88e9a5fdffff  # VirtualInfluence
+0x00771D64 padding_bytes 8a005e81c468010000c20400  # VirtualInfluence
+0x00772017 padding_bytes 84cbffc6e944fdffff  # VirtualInfluence
+0x0077203B padding_bytes e8b914c9ff  # VirtualInfluence
+0x00772071 padding_bytes 0000d80dacf38a00d805e9bbffffff  # VirtualInfluence
+0x007720E4 padding_bytes 00000000da44240083c408c3  # VirtualInfluence
+0x0077210B padding_bytes e8e913c9ff  # VirtualInfluence
+0x007721F4 padding_bytes 04d94130c3d905e90bffffff  # VirtualInfluence
 0x00774646 padding_bytes 0400e8de73ecffc20400  # VortexSave
 0x00774792 padding_bytes c390909090909090b8e9a6feffff  # VortexSave
 0x007747D7 padding_bytes 81c40002e9b2ffffff  # VortexSave
