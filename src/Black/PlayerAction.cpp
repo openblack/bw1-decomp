@@ -268,7 +268,7 @@ GPlayer* PlayerActionState::GetPlayer()
 	return GGame::g_game->GetPlayer(PlayerNumber);
 }
 
-float PlayerActionState::GetProgress()
+float PlayerActionState::fn_00650850()
 {
 	float progress = (float)((GGame::g_game->data.GameTurn - StartTurn) / GGameInfo::Info.NumGameTicksPerSecond());
 	if (EstimatedTime <= 0.0f)
@@ -288,7 +288,7 @@ void PlayerActionState::UpdateHandPointAltitude()
 	HandPoint.y = LH3DIsland::GetAltitude(HandPoint) + PLAYER_ACTION_HAND_HEIGHT;
 }
 
-void PlayerActionState::GetSpellDirection(LHPoint* points)
+void PlayerActionState::fn_00650950(LHPoint* points)
 {
 	if (SpellTarget != NULL)
 	{

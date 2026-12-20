@@ -751,11 +751,11 @@ public:
 	// BW1W120 00650840 BW1M119 014a2740
 	bool32_t IsBusy();
 	// BW1W120 00650850 BW1M119 null
-	float GetProgress();
+	float fn_00650850();
 	// BW1W120 006508f0 BW1M119 014a2640
 	void UpdateHandPointAltitude();
 	// BW1W120 00650950 BW1M119 null
-	void GetSpellDirection(LHPoint* points);
+	void fn_00650950(LHPoint* points);
 	// BW1W120 00650a70 BW1M119 014a2560
 	void GetGesturePoint(GESTURE_TYPE type, float fraction, LHPoint* point);
 	// BW1W120 00650ae0 BW1M119 014a24b0
