@@ -35,10 +35,7 @@ bool32_t Villager::CheckSatisfyWoodDesire()
 
 uint32_t Villager::DecideHowToGetWood(int forBuilding, BigForest** bigForest, Forest** forest)
 {
-	MapCoords storagePos;
-	storagePos.x = 0;
-	storagePos.z = 0;
-	storagePos.altitude = 0.0f;
+	MapCoords   storagePos;
 	StoragePit* pit = GetStoragePit();
 	float       maxDistance = GTownInfo::GetInfo()->ForestSearchDistance;
 	uint32_t    woodInPit;
