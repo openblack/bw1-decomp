@@ -126,15 +126,23 @@ public:
 	bool32_t                                  IsDemobilised;
 	uint32_t                                  GameTurnLastReactedToFlyingObject;
 	uint32_t                                  GameTurnLastReactedToObjectCrushed;
-	uint32_t                                  field_0x20d3c;
 #ifdef VERSION_BW1WCI
-	uint32_t ci_field_0xd068;
+	uint32_t UsesSmallBeliefPools;
+	uint32_t ci_field_0xd06c;
+#else
+	uint32_t field_0x20d3c;
 #endif
 
 	// Constructors
 
+#ifdef VERSION_BW1WCI
+	// BW1WCI 004e2a80 BW1MCI119 01267710
+	CreatureMental(Creature* creature, const CreatureInfo* info, const MapCoords& pos, GPlayer* player,
+	               int use_small_belief_pools = 0);
+#else
 	// BW1W120 004d22f0 BW1M119 0124aa30
 	CreatureMental(Creature* creature, const CreatureInfo* info, const MapCoords& pos, GPlayer* player);
+#endif
 
 	// Override methods
 

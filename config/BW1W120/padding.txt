@@ -282,6 +282,7 @@
 0x004CFE8A call_indirect 0x008A97AC  # CreatureLessonChooser: __imp__ShellExecuteA@4
 0x004D021B call_rel32 0x00401879  # CreatureLessonChooser
 0x004D02BB call_rel32 0x00401879  # CreatureLessonChooser
+0x004D22EB call_rel32 0x00401879  # CreatureMental
 0x004D293B call_rel32 0x00401879  # CreatureMentalActionTests
 0x004D2A1A call_indirect 0x008A93CC  # CreatureMentalActionTests: __imp___0LHVersion__QAE_PAULHVersionBlock___Z@4
 0x004D2C7B call_rel32 0x00401879  # CreatureMentalActionTests
