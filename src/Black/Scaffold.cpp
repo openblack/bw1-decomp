@@ -104,8 +104,8 @@ uint32_t Scaffold::ProcessInHand()
 	if ((int)FadeTime <= 0 && !Appearing)
 	{
 		SwapPlannedAbodes();
-		SetPlannedInvalid(PLANNED_TYPE_1);
-		if (IsPlannedValid(PLANNED_TYPE_0))
+		SetPlannedInvalid(PLANNED_TYPE_NEXT);
+		if (IsPlannedValid(PLANNED_TYPE_CURRENT))
 		{
 			HandScale = Planned->GetScale();
 			if (!HandAngleSet)
@@ -117,7 +117,7 @@ uint32_t Scaffold::ProcessInHand()
 	GInterfaceStatus* status = GetInterfaceStatusHoldingThis();
 	if (status->CameraTurns > 0)
 	{
-		if (!IsPlannedValid(PLANNED_TYPE_0) || !HeldAndChecked)
+		if (!IsPlannedValid(PLANNED_TYPE_CURRENT) || !HeldAndChecked)
 		{
 			bool32_t fits = CheckPosAndUpdatePhantomBuilding(GetTownForBuilding());
 			if (!fits && !HeldAndChecked && SpotVisualTimer == 0)
@@ -131,9 +131,9 @@ uint32_t Scaffold::ProcessInHand()
 	}
 	HeldAndChecked = false;
 	Town* town = GetTownForBuilding();
-	if (town == NULL && IsPlannedValid(PLANNED_TYPE_0) && TownCentrePlanned)
+	if (town == NULL && IsPlannedValid(PLANNED_TYPE_CURRENT) && TownCentrePlanned)
 		return true;
-	if (IsPlannedValid(PLANNED_TYPE_0) && HandObject->GetMesh() != NULL &&
+	if (IsPlannedValid(PLANNED_TYPE_CURRENT) && HandObject->GetMesh() != NULL &&
 	    Pos.IsSuitableForAbodeBuildFixed(HandObject, HandAngle, HandScale, NULL) && town != NULL &&
 	    town->IsScaffoldAwayFromWorkshops(this))
 		return true;
@@ -195,8 +195,8 @@ void Scaffold::SwapPlannedAbodes()
 
 void Scaffold::UpdatePhantomBuildingPointers()
 {
-	bool32_t firstValid = IsPlannedValid(PLANNED_TYPE_0);
-	bool32_t secondValid = IsPlannedValid(PLANNED_TYPE_1);
+	bool32_t firstValid = IsPlannedValid(PLANNED_TYPE_CURRENT);
+	bool32_t secondValid = IsPlannedValid(PLANNED_TYPE_NEXT);
 	if (firstValid)
 	{
 		if (secondValid)
@@ -210,7 +210,7 @@ void Scaffold::UpdatePhantomBuildingPointers()
 				SwapPlannedAbodes();
 				if (Planned->GetInfo()->GetAbodeNumber() == ABODE_NUMBER_WONDER)
 					HandScale = Planned->GetScale();
-				SetPlannedInvalid(PLANNED_TYPE_1);
+				SetPlannedInvalid(PLANNED_TYPE_NEXT);
 				return;
 			}
 			if (SecondPlanned->GetInfo()->GetAbodeNumber() != ABODE_NUMBER_TOWN_CENTRE)
@@ -236,13 +236,13 @@ void Scaffold::UpdatePhantomBuildingPointers()
 		FadeTime = SCAFFOLD_APPEAR_FADE_TIME;
 		SwapPlannedAbodes();
 		HandScale = Planned->GetScale();
-		SetPlannedInvalid(PLANNED_TYPE_1);
+		SetPlannedInvalid(PLANNED_TYPE_NEXT);
 		Appearing = 1;
 	}
 	else
 	{
 		SwapPlannedAbodes();
-		SetPlannedInvalid(PLANNED_TYPE_1);
+		SetPlannedInvalid(PLANNED_TYPE_NEXT);
 	}
 }
 
@@ -429,7 +429,7 @@ bool32_t Scaffold::ValidForPlaceInHand(GInterfaceStatus* status)
 bool32_t Scaffold::InterfaceSetOutMagicHand(GInterfaceStatus* status)
 {
 	if (status != NULL && status->GetPlayer() != NULL && status->GetPlayer()->type != PLAYER_TYPE_COMPUTER &&
-	    IsPlannedValid(PLANNED_TYPE_0) && BuildOnLanding &&
+	    IsPlannedValid(PLANNED_TYPE_CURRENT) && BuildOnLanding &&
 	    GetScaffoldValue() - (int)Planned->GetInfo()->ScaffoldsRequired > 0)
 	{
 		int surplus = GetScaffoldValue() - (int)Planned->GetInfo()->ScaffoldsRequired;
@@ -450,7 +450,7 @@ bool32_t Scaffold::InterfaceSetOutMagicHand(GInterfaceStatus* status)
 
 uint32_t Scaffold::GetOverwriteDropToolTip()
 {
-	if (IsPlannedValid(PLANNED_TYPE_0) == true)
+	if (IsPlannedValid(PLANNED_TYPE_CURRENT) == true)
 		return Planned->GetInfo()->ToolTipsForBuild;
 	return HELP_TEXT_TOOLTIP_126;
 }
@@ -555,7 +555,7 @@ void Scaffold::ResolveLoad()
 #endif
 			return;
 		}
-		if (IsPlannedValid(PLANNED_TYPE_0))
+		if (IsPlannedValid(PLANNED_TYPE_CURRENT))
 		{
 			MESH_LIST     mesh = Planned->GetInfo()->GetMesh();
 			LH3DMeshPack& meshPack = *LH3DMesh::g_pack;
@@ -592,7 +592,7 @@ bool32_t Scaffold::CanBecomeAPhysicsObject()
 
 void Scaffold::SetPlannedInvalid(PLANNED_TYPE type)
 {
-	if (type == PLANNED_TYPE_0)
+	if (type == PLANNED_TYPE_CURRENT)
 		Planned->info = NULL;
 	if (SecondPlanned != NULL)
 		SecondPlanned->info = NULL;
@@ -601,7 +601,7 @@ void Scaffold::SetPlannedInvalid(PLANNED_TYPE type)
 void Scaffold::SetPlannedAbode(PlannedAbode* planned)
 {
 	Planned = planned;
-	if (IsPlannedValid(PLANNED_TYPE_0))
+	if (IsPlannedValid(PLANNED_TYPE_CURRENT))
 	{
 		MESH_LIST     mesh = Planned->GetInfo()->GetMesh();
 		LH3DMeshPack& meshPack = *LH3DMesh::g_pack;
@@ -659,7 +659,7 @@ void Scaffold::SetCombinedTown(Scaffold* other)
 
 PlannedAbode* Scaffold::GetPlannedAbodeForBuilding(Town* town)
 {
-	if (IsPlannedValid(PLANNED_TYPE_1))
+	if (IsPlannedValid(PLANNED_TYPE_NEXT))
 	{
 		SwapPlannedAbodes();
 	}

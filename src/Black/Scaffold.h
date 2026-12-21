@@ -35,8 +35,8 @@ class PlannedAbode;
 
 enum PLANNED_TYPE
 {
-	PLANNED_TYPE_0 = 0x0,
-	PLANNED_TYPE_1 = 0x1,
+	PLANNED_TYPE_CURRENT = 0x0,
+	PLANNED_TYPE_NEXT = 0x1,
 };
 
 class Scaffold : public MobileObject
