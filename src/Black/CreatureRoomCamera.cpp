@@ -106,10 +106,7 @@ void CreatureRoomCamera::CalcPosFoc(LHPoint* pos, LHPoint* foc, InnerRoom* room)
 	}
 	if (ZoomProgress > 0.0f)
 	{
-		if (ZoomProgress > 1.0f)
-		{
-			ZoomProgress = 1.0f;
-		}
+		CLAMP(ZoomProgress, 0.0f, 1.0f);
 		float scale = (1.0 - cos(ZoomProgress * PI_F)) * 0.5;
 		positionPoint.Add((ZoomPosition - positionPoint) * scale);
 		focusPoint.Add((ZoomFocus - focusPoint) * scale);
