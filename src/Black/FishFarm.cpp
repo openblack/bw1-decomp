@@ -552,7 +552,7 @@ bool32_t FishFarm::Load(GameOSFile& file)
 	if (MultiMapFixed::Load(file))
 	{
 		file.ReadSafe(villagers);
-		file.ReadPtr((GameThing**)&town);
+		file.ReadSafe(town);
 		file.ReadIt(field_0x90);
 		file.ReadIt(FoodAmount);
 		return true;
