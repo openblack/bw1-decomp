@@ -2427,20 +2427,29 @@ Black/PSysFireball.cpp:
 	.rdata$r    start:0x009A37E8 end:0x009A3894
 	.CRT$XCU    start:0x009B6DE0 end:0x009B6DEC align:4
 	.data       start:0x00BF1540 end:0x00BF15D8
-	.bss        start:0x00D3D068 end:0x00D3D3C4
+	.bss        start:0x00D3D068 end:0x00D3D3A4
 
 Black/PSysFlock.cpp:
+	.text       start:0x006789E0 end:0x0067AC70
 	.rdata      start:0x00926134 end:0x00926468
 	.rdata$r    start:0x009A3898 end:0x009A3A0C
+	.CRT$XCU    start:0x009B6DEC end:0x009B6DF8 align:4
 	.data       start:0x00BF15D8 end:0x00BF1698
+	.bss        start:0x00D3D3A8 end:0x00D3D3E0
+
+Black/PSysFlying.cpp:
+	.text       start:0x0067AC70 end:0x0067ACF0
+	.rdata      start:0x00926468 end:0x00926474
+	.CRT$XCU    start:0x009B6DF8 end:0x009B6E04 align:4
+	.bss        start:0x00D3D3E0 end:0x00D3D3F4
 
 Black/PSysGeom.cpp:
-	.text       start:0x006789E0 end:0x0067D000
-	.rdata      start:0x00926468 end:0x009266E0
+	.text       start:0x0067ACF0 end:0x0067D000
+	.rdata      start:0x00926474 end:0x009266E0
 	.rdata$r    start:0x009A3A10 end:0x009A3C6C
-	.CRT$XCU    start:0x009B6DEC end:0x009B6E14 align:4
+	.CRT$XCU    start:0x009B6E04 end:0x009B6E14 align:4
 	.data       start:0x00BF1698 end:0x00BF1918
-	.bss        start:0x00D3D3C4 end:0x00D3D430
+	.bss        start:0x00D3D400 end:0x00D3D430
 
 Black/PSysGesture.cpp:
 	.text       start:0x0067D000 end:0x00681DC0

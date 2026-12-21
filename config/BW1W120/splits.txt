@@ -2525,7 +2525,7 @@ Black/PSysFlying.cpp:
 	.text       start:0x006856A0 end:0x00685750
 	.rdata      start:0x009364F0 end:0x009364FC
 	.CRT$XCU    start:0x009C73B0 end:0x009C73C0 align:4
-	.bss        start:0x00D4E710 end:0x00D4E730
+	.bss        start:0x00D4E710 end:0x00D4E724
 
 Black/PSysGeom.cpp:
 	.text       start:0x00685750 end:0x00687A60
