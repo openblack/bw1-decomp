@@ -549,17 +549,16 @@ void CreatureMental::SaveMind(Archive& archive)
 	wchar_t name[256];
 	archive << (unsigned long)CREATURE_MIND_VERSION_CURRENT;
 	archive << (int)creature.Get()->GetInfo()->CreatureType;
-	const char* profileName;
 	if (creature.Get()->GetPlayer() != NULL && creature.Get()->GetPlayer()->GetLeaderInterfaceStatus() != NULL &&
 	    creature.Get()->GetPlayer()->GetLeaderInterfaceStatus()->GetInterface()->player != NULL)
 	{
-		profileName = creature.Get()->GetPlayer()->GetLeaderInterfaceStatus()->GetInterface()->player->UserFilename;
+		strcpy((char*)name,
+		       creature.Get()->GetPlayer()->GetLeaderInterfaceStatus()->GetInterface()->player->UserFilename);
 	}
 	else
 	{
-		profileName = "Graeme";
+		strcpy((char*)name, "Graeme");
 	}
-	strcpy((char*)name, profileName);
 	unsigned char length = strlen((char*)name) + 1;
 	LHVersion::EncryptBlock((uint8_t*)name, length);
 	archive << length;
@@ -600,9 +599,10 @@ void CreatureMental::SaveMind(Archive& archive)
 		for (LHLinkedNode<CreatureDesireSource*>* node = desires.SourceLists[i].GetStart(); node != NULL;
 		     node = node->next.Get())
 		{
-			archive << node->payload->Value;
-			archive << node->payload->Threshold;
-			archive << (int)node->payload->Type;
+			CreatureDesireSource* source = node->payload;
+			archive << source->Value;
+			archive << source->Threshold;
+			archive << (int)source->Type;
 		}
 	}
 	decision_tree_collection.Save(archive);
