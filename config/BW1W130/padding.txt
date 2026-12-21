@@ -1075,6 +1075,8 @@
 0x00473F14 jmp_run 0x00473E48  # CPUCheck
 0x004749E2 copy_run 0x00473F14  # CPUCheck
 0x00474A06 copy_run 0x004749E2  # CPUCheck
+0x004C5C93 padding_bytes 005f5e5d33c05b83e9cbf8ffff  # CreatureActionOpinions
+0x004C6703 padding_bytes 00c20400d90598f38a00c20400  # CreatureActionOpinions
 0x004C6CD3 jmp_run 0x004C6B58  # CreatureAnimInfo
 0x004C6CFB call_rel32 0x00403C49  # CreatureAnimInfo
 0x004C6F65 copy_run 0x004C6CFB  # CreatureAnimInfo
@@ -1599,6 +1601,7 @@
 0x004F843B call_rel32 0x00403C49  # CreatureRespond
 0x004F85FB call_rel32 0x00403C49  # CreatureRespond
 0x004F86C3 padding_bytes 5d33c05b81c4ac000000c20800  # CreatureRespond
+0x004F8973 padding_bytes ddd85fb801000000e943fdffff  # CreatureScript
 0x004F94F3 padding_bytes 8b4c24048988740fe993ffffff  # CreatureSelect
 0x004F951B padding_bytes e829a7f0ff  # CreatureSelect
 0x004F95D5 padding_bytes c70598ead200e93bffffff  # CreatureSelect
@@ -1873,6 +1876,10 @@
 0x00532815 jmp_run 0x00532723  # Fixed
 0x00532845 copy_run 0x00532815  # Fixed
 0x00532865 copy_run 0x00532845  # Fixed
+0x00536F63 padding_bytes ab5f5eb8010000005b59c20400  # FootballProcess
+0x005378E5 padding_bytes c7050813d500ffffffffc3  # FootballProcess
+0x00537D52 padding_bytes 85db75c15f5e5d5b83e986feffff  # FootballProcess
+0x0053D668 padding_bytes 5f5ec38bc75f5ec3  # Forest
 0x0054955B call_rel32 0x00403C49  # FrontEndSetupGame
 0x00549585 copy_run 0x0054955B  # FrontEndSetupGame
 0x00549F32 jmp_run 0x00549583  # FrontEndSetupGame
@@ -1897,6 +1904,8 @@
 0x0055A8F6 jmp_run 0x0055A8C4  # GameArea
 0x0055A934 jmp_run 0x0055A8F6  # GameArea
 0x0055A9F4 jmp_run 0x0055A934  # GameArea
+0x0055AE01 padding_bytes c3909090908b442404894144c20400  # GameInfo
+0x0055AF77 padding_bytes dd5920dde981feffff  # GameInfo
 0x00572F83 copy_run 0x00572F23  # GameThing
 0x00572FAB call_rel32 0x00403C49  # GameThing
 0x00572FD3 jmp_run 0x00572FAB  # GameThing
@@ -3199,6 +3208,19 @@
 0x0064CFE5 padding_bytes 1a1f0083c4105e83c418c3  # PlaceSupport
 0x0065ADA2 padding_bytes c408c3d90590f38a005e83c408c3  # PlayerComputer
 0x0065AE52 padding_bytes 85f675f15fb8010000e942ffffff  # PlayerComputer
+0x00661C93 padding_bytes 000085c074048b40e964ffffff  # PlayerComputerFind
+0x00661CBB padding_bytes e9d3ffffff  # PlayerComputerFind
+0x00661D66 padding_bytes 052492dc00ffffffffc3  # PlayerComputerFind
+0x00661E49 padding_bytes 5b83c410c20400  # PlayerComputerFind
+0x00661EA4 padding_bytes 98f38a005f5b83c414c20400  # PlayerComputerFind
+0x00661ED5 padding_bytes 5f89b1940000e9c4ffffff  # PlayerComputerFind
+0x00662017 padding_bytes d90598f3e9b5feffff  # PlayerComputerFind
+0x00662088 padding_bytes 940000005bc20400  # PlayerComputerFind
+0x00662159 padding_bytes 0000e928ffffff  # PlayerComputerFind
+0x006621C9 padding_bytes 98f38a00c20400  # PlayerComputerFind
+0x00662223 padding_bytes 90909090d90598f38a00c20400  # PlayerComputerFind
+0x00662283 padding_bytes 00d90598f38a0083c40cc20400  # PlayerComputerFind
+0x00662496 padding_bytes 98f38a0083e9e3fdffff  # PlayerComputerFind
 0x00662982 padding_bytes d90598f38a005d5b83c410c20400  # PlayerComputerInfo
 0x00663836 padding_bytes cedc00a3a4e942f1ffff  # PlayerComputerInfo
 0x00666019 padding_bytes a3d4e916d8ffff  # PlayerComputerInfo
@@ -3208,6 +3230,8 @@
 0x0066FED8 padding_bytes cedc00e99bffffff  # PlayerMessage
 0x0066FF02 padding_bytes 0000e87f761d0083c4188bc65ec3  # PlayerMessage
 0x0066FF23 padding_bytes 5ec38bcee892731d008bc65ec3  # PlayerMessage
+0x00671103 padding_bytes 8b442404895124894120c20400  # PlaytimeDance
+0x006712C5 padding_bytes b8010000005ec333c05ec3  # PlaytimeDance
 0x00671433 jmp_run 0x006713D3  # Pot
 0x0067145B jmp_run 0x00671433  # Pot
 0x00671487 copy_run 0x0067145B  # Pot
@@ -3286,6 +3310,8 @@
 0x0067C63B jmp_run 0x0067BD51  # PSysBeam
 0x0067C657 jmp_run 0x0067C63B  # PSysBeam
 0x0067C685 copy_run 0x0067C657  # PSysBeam
+0x0067C713 padding_bytes 04d944241cd84c24e965ffffff  # PSysCreature
+0x0067C767 padding_bytes 54f3dc00ffffffffc3  # PSysCreature
 0x00681E6B padding_bytes 5e5bc20400  # PSysEditor
 0x00681E97 padding_bytes 88f4dc00e9cbffffff  # PSysEditor
 0x00681F46 padding_bytes f38a00d91d84f4dc00c3  # PSysEditor
@@ -3302,6 +3328,11 @@
 0x00682733 jmp_run 0x006826C2  # PSysEvents
 0x00689FBB padding_bytes e986ffffff  # PSysFlying
 0x00689FE3 padding_bytes 9090c705ccf8dc000000003ec3  # PSysFlying
+0x0068A0A3 padding_bytes d80db4f38a00d91dd0f8dc00c3  # PSysGeom
+0x0068A0D7 padding_bytes 9600d91de9c3ffffff  # PSysGeom
+0x0068C2C7 padding_bytes 5d5b81c40c010000c3  # PSysGeom
+0x0068EB86 padding_bytes 5db0015b83c40cc20400  # PSysGesture
+0x00690A01 padding_bytes 5914d84920d8442404d95920c20400  # PSysGesture
 0x00693E81 padding_bytes 02750b8b0d1c29d800e9fe2fecffc3  # PSysInterface
 0x00698CF3 jmp_run 0x00698C4B  # PSysLoad
 0x00698DA7 copy_run 0x00698CF3  # PSysLoad
@@ -4810,6 +4841,7 @@
 0x00739EE4 copy_run 0x00739E47  # StreetLight
 0x00739F17 jmp_run 0x00739EE4  # StreetLight
 0x00739F33 jmp_run 0x00739F17  # StreetLight
+0x0073A0C3 padding_bytes 058bf0c1fe048a9c321cdbf100  # TerrainMaterialInfo
 0x0073A275 padding_bytes 2dffffff8b40e96affffff  # TerrainMapInfo
 0x0073A295 padding_bytes 241475c95f5ee9d5ffffff  # TerrainMapInfo
 0x0073A2D4 padding_bytes 000000000083c0e9b5ffffff  # TerrainMapInfo
@@ -5808,6 +5840,10 @@
 0x0084DEF3 jmp_run 0x0084DEA7  # Leash
 0x0084E335 jmp_run 0x0084DEF3  # Leash
 0x0084EB41 copy_run 0x0084E335  # Leash
+0x0084F018 padding_bytes 8bc35be9c3ffffff  # LH3DObjectCollide
+0x0084F1D3 padding_bytes 909090909051e8dae938feffff  # LH3DObjectCollide
+0x0084F2F7 padding_bytes 085edec9e9d3feffff  # LH3DObjectCollide
+0x0084F4D3 padding_bytes 045f5e5db8010000e917feffff  # LH3DObjectCollide
 0x00862B35 jmp_run 0x00862968  # LH3DVRAMTex
 0x00862B7B call_rel32 0x004034F9  # LH3DVRAMTex
 0x00862D04 copy_run 0x00862B7B  # LH3DVRAMTex

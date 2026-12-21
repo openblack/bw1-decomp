@@ -8,10 +8,13 @@
 
 #include "MultiMapFixed.h" /* For struct MultiMapFixed */
 
+#define PRAYER_SITE_SCALE 0.2f
+
 // Forward Declares
 
 class Base;
 class Creature;
+class GPrayerSiteInfo;
 class GPlayer;
 class GameThing;
 class Object;
@@ -20,9 +23,11 @@ class Town;
 class PrayerSite : public MultiMapFixed
 {
 public:
-	uint8_t                field_0x7c[8];
+	uint32_t               field_0x7c;
+	uint32_t               field_0x80;
 	LHListNode<PrayerSite> next;
-	uint8_t                field_0x88[8];
+	uint32_t               field_0x88;
+	uint32_t               field_0x8c;
 
 	// Override methods
 	// BW1W120 00670830 BW1M119 inlined
@@ -37,6 +42,11 @@ public:
 	virtual MESH_LIST GetMesh() const;
 	// BW1W120 00670a10 BW1M119 inlined
 	virtual bool32_t CreatureMustAvoid(Creature* creature);
+
+	// Constructors
+
+	// BW1W120 006707a0 BW1M119 inlined
+	PrayerSite(const MapCoords& coords, const GPrayerSiteInfo* info, float y_angle, float scale);
 };
 
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)

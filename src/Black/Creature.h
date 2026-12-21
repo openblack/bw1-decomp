@@ -342,7 +342,7 @@ public:
 	bool32_t                     RemoteCreature;
 #ifdef VERSION_BW1WCI
 	bool32_t CanDrop;
-	uint32_t ci_field_0x1068;
+	bool32_t Dumb;
 	uint32_t GameTurnLastHealedConfinedCreature;
 	uint32_t GameTurnLastFedConfinedCreature;
 	uint32_t GameTurnLastSleptWithConfinedCreature;

@@ -22,6 +22,9 @@ class TEventCondition;
 enum PSYS_MODIFIER_FLAGS
 {
 	PSYS_MODIFIER_FLAGS_ATOM_COLLECTION_MODIFIER = 0x1,
+	PSYS_MODIFIER_FLAGS_CREATES_ATOMS = 0x4,
+	PSYS_MODIFIER_FLAGS_UPDATE_RULE = 0x8,
+	PSYS_MODIFIER_FLAGS_APPEARANCE_UPDATE_RULE = 0x10,
 	PSYS_MODIFIER_FLAGS_REMOVE_ATOM = 0x20,
 	PSYS_MODIFIER_FLAGS_LANDSCAPE_COLLISION = 0x60,
 };
@@ -44,6 +47,8 @@ public:
 	virtual bool ModifyAtomCollection(AtomCollection* collection) const;
 	// BW1W120 00675b80 BW1M119 013ef070
 	virtual void ModifyAtomCore(AtomCore* core) const {}
+	// BW1W120 00675ad0 BW1M119 01054030
+	bool PossiblyModifyAtomCollection(AtomCollection* collection) const;
 
 	mutable short    ReferenceCount;
 	uint16_t         field_0xe;

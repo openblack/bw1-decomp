@@ -299,6 +299,10 @@ bool32_t MapCell::DoesObjectTypeCountAsFixed(OBJECT_TYPE type)
 		return true;
 	case OBJECT_TYPE_MAP_SHIELD:
 		return true;
+#ifdef VERSION_BW1WCI
+	case OBJECT_TYPE_CREATURE_ISLES_BUILDING:
+		return true;
+#endif
 	}
 	return false;
 }

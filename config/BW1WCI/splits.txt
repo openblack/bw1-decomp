@@ -513,12 +513,25 @@ Black/Creature3D.cpp:
 	.bss        start:0x00CDAF20 end:0x00CDAFE8
 
 Black/CreatureAction.cpp:
-	.text       start:0x0049EAF0 end:0x004D3B40
-	.rdata      start:0x008FCA10 end:0x008FCB90
+	.text       start:0x0049EAF0 end:0x004D2B50
+	.rdata      start:0x008FCA10 end:0x008FCB64
 	.rdata$r    start:0x00A1A1B0 end:0x00A1A42C
-	.CRT$XCU    start:0x00A3628C end:0x00A362C0 align:4
-	.data       start:0x00A413E0 end:0x00A498AC
-	.bss        start:0x00CDAFE8 end:0x00CF9DAC
+	.CRT$XCU    start:0x00A3628C end:0x00A362B0 align:4
+	.data       start:0x00A413E0 end:0x00A49884
+	.bss        start:0x00CDAFE8 end:0x00CF9858
+
+Black/CreatureActionOpinions.cpp:
+	.text       start:0x004D2B50 end:0x004D3590
+	.rdata      start:0x008FCB64 end:0x008FCB78
+	.CRT$XCU    start:0x00A362B0 end:0x00A362B8 align:4
+	.bss        start:0x00CF9858 end:0x00CF9860
+
+Black/CreatureDecideAction.cpp:
+	.text       start:0x004D3590 end:0x004D3B40
+	.rdata      start:0x008FCB78 end:0x008FCB90
+	.CRT$XCU    start:0x00A362B8 end:0x00A362C0 align:4
+	.data       start:0x00A49884 end:0x00A498AC
+	.bss        start:0x00CF9860 end:0x00CF9DAC
 
 Black/CreatureAnimInfo.cpp:
 	.text       start:0x004D3B40 end:0x004D3E00
@@ -1166,18 +1179,25 @@ Black/Flock.cpp:
 	.bss        start:0x00D4A208 end:0x00D4A210
 
 Black/FootBall.cpp:
-	.text       start:0x00545BF0 end:0x00549970
-	.rdata      start:0x0090D868 end:0x0090E238
+	.text       start:0x00545BF0 end:0x00548B20
+	.rdata      start:0x0090D868 end:0x0090E22C
 	.rdata$r    start:0x00A1CEE0 end:0x00A1CF94
-	.CRT$XCU    start:0x00A3660C end:0x00A36628 align:4
-	.data       start:0x00C5AA90 end:0x00C5AC68
-	.bss        start:0x00D4A210 end:0x00D4A39C
+	.CRT$XCU    start:0x00A3660C end:0x00A36618 align:4
+	.data       start:0x00C5AA90 end:0x00C5AAF8
+	.bss        start:0x00D4A210 end:0x00D4A388
+
+Black/FootballProcess.cpp:
+	.text       start:0x00548B20 end:0x00549940
+	.rdata      start:0x0090E22C end:0x0090E238
+	.CRT$XCU    start:0x00A36618 end:0x00A36620 align:4
+	.data       start:0x00C5AAF8 end:0x00C5AC68
+	.bss        start:0x00D4A388 end:0x00D4A39C
 
 Black/Footpath.cpp:
-	.text       start:0x00549970 end:0x0054E590
+	.text       start:0x00549940 end:0x0054E590
 	.rdata      start:0x0090E238 end:0x0090E6C4
 	.rdata$r    start:0x00A1CF98 end:0x00A1D0D4
-	.CRT$XCU    start:0x00A36628 end:0x00A36638 align:4
+	.CRT$XCU    start:0x00A36620 end:0x00A36638 align:4
 	.data       start:0x00C5AC68 end:0x00C5AD58
 	.bss        start:0x00D4A39C end:0x00D4A4E0
 
@@ -1216,7 +1236,7 @@ Black/FrontEndSetupMultiplayer.cpp:
 
 Black/Furniture.cpp:
 	.text       start:0x0055F120 end:0x0055F300
-	.rdata      start:0x0090F088 end:0x0090F930
+	.rdata      start:0x0090F088 end:0x0090F980
 	.rdata$r    start:0x00A1D908 end:0x00A1D9B4
 	.CRT$XCU    start:0x00A36660 end:0x00A3666C align:4
 	.data       start:0x00C5B430 end:0x00C5B490
@@ -1225,7 +1245,7 @@ Black/Furniture.cpp:
 Black/Game.cpp:
 	.text       start:0x0055F300 end:0x0056B470
 	.text$x     start:0x008D1510 end:0x008D1520 align:4
-	.rdata      start:0x0090F930 end:0x0090FC34
+	.rdata      start:0x0090F980 end:0x0090FC34
 	.rdata$r    start:0x00A1D9B8 end:0x00A1DD28
 	.xdata$x    start:0x00A2C748 end:0x00A2C7A0 align:4
 	.CRT$XCU    start:0x00A3666C end:0x00A366A0 align:4
@@ -2417,7 +2437,7 @@ Black/PSysBaseModifiers.cpp:
 	.rdata      start:0x0098DB54 end:0x0098DBC8
 	.rdata$r    start:0x00A24240 end:0x00A24354
 	.CRT$XCU    start:0x00A36DAC end:0x00A36DBC align:4
-	.bss        start:0x00DCF540 end:0x00DCF574
+	.bss        start:0x00DCF540 end:0x00DCF570
 
 Black/PSysBeam.cpp:
 	.text       start:0x0068C3C0 end:0x0068CCD0
@@ -2428,7 +2448,7 @@ Black/PSysCreature.cpp:
 	.rdata$r    start:0x00A24358 end:0x00A243E4
 	.CRT$XCU    start:0x00A36DBC end:0x00A36DCC align:4
 	.data       start:0x00C72DC8 end:0x00C72DE8
-	.bss        start:0x00DCF574 end:0x00DCF590
+	.bss        start:0x00DCF570 end:0x00DCF590
 
 Black/PSysDraw.cpp:
 	.text       start:0x0068E620 end:0x00692380
@@ -3085,9 +3105,12 @@ Black/TerrainMapInfo.cpp:
 	.rdata      start:0x00A092E8 end:0x00A092EC
 
 Black/TOMnavigator.cpp:
-	.text       start:0x007521D0 end:0x00753C20
+	.text       start:0x007521D0 end:0x007538E0
 	.rdata      start:0x00A092EC end:0x00A092F0
 	.data       start:0x00C9625C end:0x00C9627C
+
+Black/SubCollide.cpp:
+	.text       start:0x007538E0 end:0x00753C20
 
 Black/Totem.cpp:
 	.text       start:0x00753C20 end:0x00754240

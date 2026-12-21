@@ -412,6 +412,12 @@ public:
 
 	// BW1W120 purecall BW1M119 null
 	virtual CHESS_PIECE_TYPE GetPieceType() = 0;
+	// BW1W120 006dde40 BW1M119 null
+	virtual void ToBeDeleted(bool32_t delete_now);
+	// BW1W120 006dde50 BW1M119 null
+	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
+	// BW1W120 006de260 BW1M119 null
+	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* coords);
 
 	// BW1W120 inlined BW1M119 null
 	ChessPiece(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
@@ -488,13 +494,6 @@ class ChessPion : public ChessPiece
 {
 public:
 	// Override methods
-
-	// BW1W120 006dde40 BW1M119 null
-	virtual void ToBeDeleted(bool32_t delete_now);
-	// BW1W120 006dde50 BW1M119 null
-	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
-	// BW1W120 006de260 BW1M119 null
-	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* coords);
 
 	// BW1W120 006de270 BW1M119 null
 	virtual CHESS_PIECE_TYPE GetPieceType() { return CHESS_PIECE_TYPE_PION; }
