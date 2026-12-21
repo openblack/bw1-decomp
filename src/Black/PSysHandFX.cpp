@@ -228,14 +228,7 @@ void PHandFX::Draw(float time)
 	{
 		ChargeTimer += time;
 		float fraction = player->GetSpellChargingFraction(status);
-		if (fraction <= 0.0f)
-		{
-			fraction = 0.0f;
-		}
-		else if (fraction >= 1.0f)
-		{
-			fraction = 1.0f;
-		}
+		fraction = CLAMPED(fraction, 0.0f, 1.0f);
 		if (startedCharging || (ChargeIntervalFull - ChargeIntervalWeak) * fraction + ChargeIntervalWeak < ChargeTimer)
 		{
 			ChargeTimer = 0.0f;
@@ -387,14 +380,7 @@ void PHandFX::Band::Draw(PHandFX* fx, float time, const LHMatrix& hand)
 	{
 		fraction = 1.0f - fraction;
 	}
-	if (fraction <= 0.0f)
-	{
-		fraction = 0.0f;
-	}
-	else if (fraction >= 1.0f)
-	{
-		fraction = 1.0f;
-	}
+	fraction = CLAMPED(fraction, 0.0f, 1.0f);
 
 	long     blend = (long)(fraction * HAND_FX_BAND_COLOUR_SCALE);
 	uint32_t specular = LH3D_BLEND_COLOR(StartColour, EndColour, (blend & 0xff));
