@@ -1175,9 +1175,6 @@ bool32_t Villager::ReactToFire()
 				runDistance = GAME_FLOAT_RAND(1494, VILLAGER_FIRE_RUN_RAND_DISTANCE) + fire->GetSafeFireRadius();
 			}
 			MapCoords pos;
-			pos.x = 0;
-			pos.z = 0;
-			pos.altitude = 0.0f;
 			GetFleeingPositionFromStationaryObject(&pos, ReactionObject.Get(), runDistance);
 			SetupMoveToWithHug(pos, VILLAGER_STATE_REACT_TO_FIRE);
 			return true;
