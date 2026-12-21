@@ -428,7 +428,7 @@ LH_RETURN LHSession::ProcessMServeCheckSumFailure(LHNetEvent* net_event)
 			{
 				event->VDecode(LH_NETEVENT_TYPE_MSERVE_CHECKSUM_FAILURE, &fromFile, &checksum, &gameTurn, &user, &size,
 				               &data);
-				player = GetPlayer(user);
+				LHPlayer* player = GetPlayer(user);
 				OOSData[player->GetPlayerID()].Set(data, size, player);
 			}
 		}
