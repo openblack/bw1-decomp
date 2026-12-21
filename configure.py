@@ -1572,7 +1572,6 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/VillagerScript.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerShepherd.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerStates.cpp", pch=False),
-            GameCodeObject(NonMatching, "Black/VillagerStateTableInfo.cpp"),
             GameCodeObject(Matching, "Black/VillagerTrader.cpp"),
             GameCodeObject(Matching, "Black/VillagerWorshipper.cpp"),
             GameCodeObject(Matching, "Black/VirtualInfluence.cpp"),

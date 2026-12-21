@@ -106,8 +106,12 @@ struct DiscipleInfo
 #define VILLAGER_MAX_LOAD_STATE_CHANGE_DELAY    20
 #define VILLAGER_MAX_CREATED_STATE_CHANGE_DELAY 500
 #define VILLAGER_OLD_AGE_CHECK_PERIOD           800
-#define VILLAGER_SKELETON_MESH                  511
-#define VILLAGER_NEIGHBOUR_SPIRAL_CELLS         49
+#ifdef VERSION_BW1WCI
+#define VILLAGER_SKELETON_MESH 593
+#else
+#define VILLAGER_SKELETON_MESH 511
+#endif
+#define VILLAGER_NEIGHBOUR_SPIRAL_CELLS 49
 
 enum VILLAGER_STATE_RESULT
 {
@@ -124,6 +128,28 @@ enum VILLAGER_STATE_RESULT
 #define VILLAGER_DEFAULT_PROMISCUITY       0.5f
 #define VILLAGER_ADULT_SCALE               0.95f
 #define VILLAGER_CHANGE_TRIBE_SMOKE_COLOUR 0xffffffff
+
+#define VILLAGER_DROWNING_TURNS          10
+#define VILLAGER_DROWNING_DAMAGE         0.01f
+#define VILLAGER_VAGRANT_TOWN_DISTANCE   200.0f
+#define VILLAGER_INSPECT_OBJECT_DISTANCE 5.0f
+#define VILLAGER_BREEDER_ABODE_DISTANCE  300.0f
+#define VILLAGER_BREEDER_NO_ABODE_MIN    3.0f
+#define VILLAGER_BREEDER_NO_ABODE_RANGE  2.0f
+#define VILLAGER_CONGREGATE_PER_VILLAGER 0.025f
+#define VILLAGER_CONGREGATE_MAX_SCALE    1.0f
+#define VILLAGER_BREEDER_SEARCH_CELLS    9
+#define VILLAGER_CONGREGATE_RADIUS_RANGE 20.0f
+#define VILLAGER_CONGREGATE_MIN_RADIUS   10.0f
+#define VILLAGER_CHILL_OUT_CLEAR_SCALE   1.2f
+#define VILLAGER_CHILL_OUT_SPIRAL_RADIUS 5.0f
+#define VILLAGER_CHILL_OUT_SPIRAL_STEP   1.0f
+#define VILLAGER_VAGRANT_TENT_DISTANCE   5.0f
+#define VILLAGER_VAGRANT_WANDER_RANGE    20.0f
+#define VILLAGER_VAGRANT_WANDER_MIN      10.0f
+#define VILLAGER_WANDER_RADIUS           8.0f
+#define VILLAGER_WANDER_MIN_TURNS        30
+#define VILLAGER_WANDER_TURNS_RANGE      40
 
 #define BROKEN_HOME_TENT_DISTANCE     5.0f
 #define BROKEN_HOME_TENT_MIN_DISTANCE 5.0f
@@ -1888,7 +1914,7 @@ public:
 	// BW1W120 0076aa70 BW1M119 015a10c0
 	bool32_t EatOutside();
 	// BW1W120 0076aab0 BW1M119 015a0e00
-	bool32_t SetupInspectObject(Object* param_1);
+	bool32_t SetupInspectObject(Object* object);
 	// BW1W120 0076ac40 BW1M119 015a0cf0
 	bool32_t InspectObject();
 	// BW1W120 0076ace0 BW1M119 015a0c40
@@ -1896,7 +1922,7 @@ public:
 	// BW1W120 0076acf0 BW1M119 015a0b50
 	bool32_t SetupWander(JustWholeMapXZ& wander_area, VILLAGER_STATES state);
 	// BW1W120 0076ad80 BW1M119 015a0a50
-	bool32_t ExitSex(unsigned char param_1);
+	bool32_t ExitSex(unsigned char state);
 	// BW1W120 0076b030 BW1M119 0100c660
 	bool32_t IsInACreaturesHand();
 	// BW1W120 0076b060 BW1M119 015a0700
@@ -1906,7 +1932,7 @@ public:
 	// BW1W120 0076b0b0 BW1M119 01011190
 	bool32_t PauseForASecond();
 	// BW1W120 0076b0d0 BW1M119 015a04e0
-	bool32_t SetupPanicReaction(Reaction* param_1, MapCoords& param_2);
+	bool32_t SetupPanicReaction(Reaction* reaction, MapCoords& pos);
 	// BW1W120 0076b1c0 BW1M119 015a0450
 	bool32_t PanicReaction();
 	// BW1W120 0076b200 BW1M119 015a0280
@@ -1922,8 +1948,8 @@ public:
 	// BW1W120 0076b590 BW1M119 0159fd20
 	bool32_t GoAndChilloutInTown();
 	// BW1W120 0076b610 BW1M119 010144b0
-	void GetMeToMyChillOutPos(int (Villager::*callback)(MapCoords&), MapCoords& param_5, float param_6,
-	                          const MapCoords& param_7);
+	void GetMeToMyChillOutPos(int (Villager::*callback)(MapCoords&), MapCoords& centre, float radius,
+	                          const MapCoords& look_at_pos);
 	// BW1W120 0076b7e0 BW1M119 0159fc60
 	bool32_t ArrivesHomeFromWorship();
 	// BW1W120 0076b7f0 BW1M119 0159fc00

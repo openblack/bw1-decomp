@@ -61,7 +61,7 @@ public:
 	float    ChillOutRadius;
 	float    OutsideHouseDistance;
 	float    MaxDistanceThatVillagersWillGoToWorship;
-	float    field_0x14c;
+	float    BreederPopulationMargin;
 	uint32_t MinAdultsForLosingVillagersHelp;
 	float    field_0x154;
 	float    VillagerDissatisfactionDivisor;

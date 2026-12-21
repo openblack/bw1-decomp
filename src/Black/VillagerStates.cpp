@@ -6,13 +6,22 @@
 
 #include <Lionhead/LH3DLib/development/LH3DIsland.h>    /* For LH3DIsland */
 #include <Lionhead/LH3DLib/development/LH3DMapCoords.h> /* For struct LH3DMapCoords */
+#include <Lionhead/LH3DLib/development/LH3DAnim.h>      /* For LH3DAnim::GetPackedAnim */
+#include <Lionhead/LH3DLib/development/LH3DMath.h>      /* For TWO_PI, QUARTER_PI_F, EIGHTH_PI_F */
+#include <Lionhead/LH3DLib/development/LH3DMesh.h>      /* For LH3DMesh::GetPackedMesh */
+#include <Lionhead/LH3DLib/development/EvilOrAngel.h>   /* For EvilOrAngel */
 #include <Lionhead/LH3DLib/development/LHPoint.h>       /* For struct LHPoint */
 
 #include "chlasm/Enum.h"
 
 #include "Abode.h"
 #include "ColourConstants.h" /* For White */
-#include "TownInfo.h"        /* For GTownInfo::field_0x140 */
+#include "TownInfo.h"        /* For GTownInfo */
+#include "MaxFloat.h"        /* For MaxFloat */
+#include "Player.h"          /* For GPlayer::GetTempFirstInterfaceStatus */
+#include "Creature.h"
+#include "CreaturePhysical.h" /* For CreaturePhysical::ObjectCarried */
+#include "Game3DObject.h"
 #include "Game.h"
 #include "GameThing.h"
 #include "GraveYard.h"
@@ -22,6 +31,7 @@
 #include "Object.h"
 #include "Rand.h"
 #include "Reaction.h"
+#include "ReactionInfo.h"
 #include "StoragePit.h"
 #include "Town.h"
 #include "Utils.h"
@@ -342,9 +352,55 @@ bool32_t Villager::SetTraderNothingToDo()
 	return true;
 }
 
-// BW1W120 00769ee0 BW1M119 015a2140
 bool32_t Villager::SetupBreederDisciple()
 {
+	if (IsPregnant())
+	{
+		SetTopState(VILLAGER_STATE_GO_HOME);
+		return true;
+	}
+	Town* town = GetTown();
+	if (town != NULL &&
+	    (float)(int)(town->stats.NumChildren - town->stats.MaxChildrenInAbodes) <
+	        town->GetInfo()->BreederPopulationMargin &&
+	    (float)(int)(town->stats.NumAdults - town->stats.MaxVillagersInAbodes) <
+	        town->GetInfo()->BreederPopulationMargin * 4.0f)
+	{
+		Abode* closestAbode = NULL;
+		float  closestDistance = VILLAGER_BREEDER_ABODE_DISTANCE;
+		for (Abode* abode = town->AbodeList.head; abode != NULL; abode = abode->next)
+		{
+			float distance = GUtils::GetDistanceInMetres(Pos, abode->Pos);
+			if (distance < closestDistance)
+			{
+				closestDistance = distance;
+				closestAbode = abode;
+			}
+		}
+		MapCoords destination;
+		if (closestAbode == NULL)
+		{
+			destination = GetResourceDropoffPos(RESOURCE_TYPE_FOOD);
+			destination = destination + GUtils::GetPosFromAngle(GAME_FLOAT_RAND(345, TWO_PI),
+			                                                    GAME_FLOAT_RAND(345, VILLAGER_BREEDER_NO_ABODE_RANGE) +
+			                                                        VILLAGER_BREEDER_NO_ABODE_MIN);
+			SetupMoveToPos(destination, VILLAGER_STATE_BREEDER_DISCIPLE);
+		}
+		else
+		{
+			destination = closestAbode->GetArrivePos();
+			float angle = GUtils::Get3DAngleFromXZ(closestAbode->Pos, destination);
+			float sign = GAME_RAND(352, 2) != 0 ? 1.0f : -1.0f;
+			angle += GAME_FLOAT_RAND(352, QUARTER_PI_F) * sign;
+			float radius =
+				GAME_FLOAT_RAND(353, closestAbode->Get2DRadius() * 0.5f) + closestAbode->Get2DRadius() * 0.5f;
+			destination = destination + GUtils::GetPosFromAngle(angle, radius);
+			SetupMoveToOnFootpath(*closestAbode, destination, VILLAGER_STATE_BREEDER_DISCIPLE);
+		}
+		Partner = NULL;
+		WanderArea.Init(destination);
+		return true;
+	}
 	return false;
 }
 
@@ -367,12 +423,18 @@ bool32_t Villager::BreederDisciple()
 	return true;
 }
 
-// BW1W120 0076a220 BW1M119 015a1eb0
-// TODO: needs GUtils::FindClosestAbode's declaration fixed (declared thiscall/void; really
-// cdecl returning Abode*) and Town::AddMissionary declared
 bool32_t Villager::MissionaryDisciple()
 {
-	return false;
+	Abode* abode = GUtils::FindClosestAbode(Pos, TRIBE_TYPE_NONE, false, false, false);
+	if (abode != NULL)
+	{
+		abode->GetTown()->AddMissionary(this, GetTown()->GetPlayer());
+		ForceMoveVillagerToAbode(abode);
+		SetTopState(VILLAGER_STATE_GO_HOME_AND_CHANGE);
+		return true;
+	}
+	SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
+	return true;
 }
 
 // BW1W120 0076a2a0 BW1M119 015a1e10
@@ -413,10 +475,6 @@ uint32_t Villager::AtStructureRemoveResource(MultiMapFixed* structure, RESOURCE_
 	return VILLAGER_STATE_GO_HOME;
 }
 
-// BW1W120 0076a3b0 BW1M119 0100b000
-// TODO: needs the GPlayer helper at 0x64a9c0 (returns a GInterfaceStatus*) named and a
-// GPlayer class header — without it the player branch below is dead and collapses; same
-// GetResourceNearestEdge vtable-slot issue as AtStructureRemoveResource
 uint32_t Villager::AtStructureAddResource(MultiMapFixed* structure, RESOURCE_TYPE resourceType, unsigned long& amount,
                                           bool unused)
 {
@@ -429,8 +487,7 @@ uint32_t Villager::AtStructureAddResource(MultiMapFixed* structure, RESOURCE_TYP
 	GInterfaceStatus* status = NULL;
 	if (player != NULL)
 	{
-		// fabricated: should call the unnamed GPlayer helper at 0x64a9c0
-		status = NULL;
+		status = player->GetTempFirstInterfaceStatus();
 	}
 	workingPos = structure->GetResourceNearestEdge(resourceType, this, 0);
 	if (Pos.IsCloseToEqual(workingPos, GetSpeedInMetres()) == 1)
@@ -507,16 +564,67 @@ bool32_t Villager::Dying()
 	return true;
 }
 
-// BW1W120 0076a5e0 BW1M119 015a1670
 bool32_t Villager::Dead()
 {
-	return false;
+	if (this->Object::fire_effect.Get() != NULL)
+	{
+		this->Object::fire_effect->ToBeDeleted(false);
+		this->Object::fire_effect = NULL;
+	}
+	static LH3DMesh* skeletonMesh = LH3DMesh::GetPackedMesh(VILLAGER_SKELETON_MESH);
+	if (!(GameThingWithPos::Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT))
+	{
+		if (Game3dObject->GetMesh() != skeletonMesh)
+		{
+			CreateSmokyStuff(0, 1.0f, VILLAGER_CHANGE_TRIBE_SMOKE_COLOUR);
+			if (!Pos.IsWater())
+			{
+				if (EvilOrAngel::g_list[EVIL_OR_ANGEL_ANIM_ANGEL] == NULL)
+				{
+					EvilOrAngel::g_list[EVIL_OR_ANGEL_ANIM_ANGEL] = LH3DAnim::GetPackedAnim(ANM_P_DEAD1_GOTO_HEAVEN);
+					EvilOrAngel::g_list[EVIL_OR_ANGEL_ANIM_ANGEL_DEAD1] =
+						LH3DAnim::GetPackedAnim(ANM_P_DEAD2_GOTO_HEAVEN);
+					EvilOrAngel::g_list[EVIL_OR_ANGEL_ANIM_EVIL] = LH3DAnim::GetPackedAnim(ANM_P_DEAD1_GOTO_HELL);
+					EvilOrAngel::g_list[EVIL_OR_ANGEL_ANIM_EVIL_DEAD1] = LH3DAnim::GetPackedAnim(ANM_P_DEAD2_GOTO_HELL);
+				}
+				if (GetAge() < GetInfo()->TeenAge)
+				{
+					NEW(568) EvilOrAngel(Game3dObject, GetInfo()->ChildMeshHigh, true);
+				}
+				else
+				{
+					NEW(571) EvilOrAngel(Game3dObject, GetInfo()->GetMesh(), false);
+				}
+			}
+		}
+		Game3dObject->SetMesh(skeletonMesh, skeletonMesh, skeletonMesh);
+		Game3dObject->SetHumanShadowed(false);
+	}
+	return Living::Dead();
 }
 
-// BW1W120 0076a780 BW1M119 015a1580
 bool32_t Villager::Drowning()
 {
-	return false;
+	if (GameThingWithPos::Flags & GAME_THING_WITH_POS_FLAG_INDESTRUCTIBLE)
+	{
+		TurnsUntilNextStateChange = VILLAGER_DROWNING_TURNS;
+	}
+	if (--TurnsUntilNextStateChange == 0)
+	{
+		GPlayer* player = NULL;
+		if (GetPlayerWhoLastDroppedMe() != NULL)
+		{
+			player = GetPlayerWhoLastDroppedMe()->GetPlayer();
+		}
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+		if (player == NULL)
+		{
+			player = LastPlayerToInteract;
+		}
+#endif
+		VillagerDead(DEATH_REASON_PLAYER_INTERACTION_DROWN, player, VILLAGER_DROWNING_DAMAGE, true);
+	}
+	return true;
 }
 
 // BW1W120 0076a7e0 BW1M119 015a1430
@@ -540,10 +648,32 @@ bool32_t Villager::ScaredStiff()
 	return true;
 }
 
-// BW1W120 0076a8d0 BW1M119 015a1150
 bool32_t Villager::VagrantStart()
 {
-	return false;
+	Town* town = Pos.GetNearestTown(VILLAGER_VAGRANT_TOWN_DISTANCE);
+	if (town != NULL && town->GetTribe() == GetTribe() && town->AddVillagerToTown(this))
+	{
+		SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
+		return true;
+	}
+	if (GetLife() < GetInfo()->DamageThresholdToGoHome)
+	{
+		MapCoords tentPos = Pos + GUtils::GetPosFromAngle(GAME_FLOAT_RAND(639, TWO_PI),
+		                                                  GAME_FLOAT_RAND(639, VILLAGER_VAGRANT_TENT_DISTANCE));
+		if (GetTentPos(tentPos))
+		{
+			SetupMoveToWithHug(tentPos, VILLAGER_STATE_SLEEP_IN_TENT);
+		}
+		return true;
+	}
+	float     angle = GetYAngle() + (GAME_FLOAT_RAND(647, QUARTER_PI_F) - EIGHTH_PI_F);
+	MapCoords pos = Pos + GUtils::GetPosFromAngle(angle, GAME_FLOAT_RAND(648, VILLAGER_VAGRANT_WANDER_RANGE) +
+	                                                         VILLAGER_VAGRANT_WANDER_MIN);
+	if (pos.InBounds())
+	{
+		SetupMoveToWithHug(pos, VILLAGER_STATE_VAGRANT_START);
+	}
+	return true;
 }
 
 // BW1W120 0076aa60 BW1M119 015a1100
@@ -564,10 +694,27 @@ float Villager::GetImportance()
 	return (float)GetAge() * 0.001f;
 }
 
-// BW1W120 0076aab0 BW1M119 015a0e00
-bool32_t Villager::SetupInspectObject(Object* param_1)
+bool32_t Villager::SetupInspectObject(Object* object)
 {
-	return false;
+	TargetThing = object;
+	MapCoords inspectPos;
+	if (object->GetInspectObjectPos(this, &inspectPos) != 1)
+	{
+		inspectPos = object->Pos;
+	}
+	float distance = GUtils::GetDistanceInMetres(Pos, inspectPos);
+	if (distance - object->Get2DRadius() > VILLAGER_INSPECT_OBJECT_DISTANCE)
+	{
+		float     angle = (float)GUtils::GetAngleFromXZ(inspectPos, Pos);
+		LHPoint   edgePos = inspectPos.Get3DPoint() +
+		                    GUtils::GetPointFromAngle(angle, object->Get2DRadius() + VILLAGER_INSPECT_OBJECT_DISTANCE);
+		MapCoords moveToPos;
+		moveToPos.SetX(edgePos.x);
+		moveToPos.SetZ(edgePos.z);
+		moveToPos.altitude = edgePos.y - LH3DIsland::GetAltitude(LH3DMapCoords(edgePos.x, edgePos.z));
+		return SetupMoveToWithHug(moveToPos, VILLAGER_STATE_INSPECT_OBJECT);
+	}
+	return SetTopState(VILLAGER_STATE_INSPECT_OBJECT);
 }
 
 // BW1W120 0076ac40 BW1M119 015a0cf0
@@ -613,25 +760,84 @@ bool32_t Villager::EnterSex(unsigned char param_1, unsigned char param_2)
 	return true;
 }
 
-// BW1W120 0076acf0 BW1M119 015a0b50
-// TODO: needs GUtils::AddDistanceFromAngle declared (its target symbol is thiscall but the
-// body is cdecl) and the JustWholeMapXZ class/struct keyword reconciled with the MapCoords
-// ctor (same blockers as SetupNewScriptWander in VillagerScript.cpp)
 bool32_t Villager::SetupWander(JustWholeMapXZ& wander_area, VILLAGER_STATES state)
 {
-	return false;
+	MapCoords pos(wander_area);
+	float     angle = GAME_FLOAT_RAND(756, TWO_PI);
+	float     distance = GAME_FLOAT_RAND(757, VILLAGER_WANDER_RADIUS);
+	GUtils::AddDistanceFromAngle(&pos, angle, distance);
+	SetupMoveToWithHug(pos, state);
+	TurnsUntilNextStateChange = GAME_RAND(761, VILLAGER_WANDER_TURNS_RANGE) + VILLAGER_WANDER_MIN_TURNS;
+	return true;
 }
 
-// BW1W120 0076ad80 BW1M119 015a0a50
-bool32_t Villager::ExitSex(unsigned char param_1)
+bool32_t Villager::ExitSex(unsigned char state)
 {
-	return false;
+	if (!IsStateExitFunctionSameAs(state))
+	{
+		Villager* partner = Partner.Get();
+		Partner = NULL;
+		if (partner != NULL && (void*)partner > (void*)Base::ObjectHeap &&
+		    partner->action.states[LIVING_ACTION_INDEX_TOP] == action.states[LIVING_ACTION_INDEX_TOP])
+		{
+			partner->Partner = NULL;
+			partner->SetTopState(VILLAGER_STATE_STOP_HAVING_SEX);
+		}
+	}
+	return true;
 }
 
-// BW1W120 0076ade0 BW1M119 0100c700
 bool32_t Villager::InHand()
 {
-	return false;
+	if (GetAbode() != NULL)
+	{
+		GetAbode()->VillagerInHand = true;
+	}
+	LHOrderedLinkedList<SortedObject> objects;
+	if (!IsInACreaturesHand())
+	{
+		if (FindCloseObjectsForInteract(&objects, Pos))
+		{
+			for (OrderedNode<SortedObject>* node = objects.GetHead(); node != NULL; node = node->next)
+			{
+				SortedObject*     object = node->data;
+				GInterfaceStatus* status = GetInterfaceStatusHoldingThis();
+				if (status == NULL)
+				{
+					continue;
+				}
+				object->DiscipleInHandNear(*this, *status);
+				VILLAGER_DISCIPLE disciple = (VILLAGER_DISCIPLE)object->GetDiscipleStateIfInteractedWith(status, this);
+				bool32_t          accept = false;
+				if (((uint8_t)((uint16_t)~GameThingWithPos::Flags >>
+				               GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT_BIT) &
+				     1) &&
+				    IsAvailable() && !IsChild() && !IsSkeleton() && !IsDead() &&
+				    !(Flags & VILLAGER_FLAG_PLAYING_FOOTBALL))
+				{
+					accept = true;
+				}
+				if (!accept && disciple == VILLAGER_DISCIPLE_WORSHIP && IsChild())
+				{
+					accept = true;
+				}
+				if (accept)
+				{
+					if (disciple == VILLAGER_DISCIPLE_TRADER)
+					{
+						TradeTown = object->GetTown();
+					}
+					if (disciple != VILLAGER_DISCIPLE_NONE)
+					{
+						SetVillagerDisciple(object, disciple, 0);
+						return true;
+					}
+				}
+			}
+		}
+		SetVillagerDisciple(NULL, DiscipleOnPickUp, 0);
+	}
+	return true;
 }
 
 // BW1W120 0076afe0 BW1M119 inlined
@@ -666,9 +872,15 @@ bool32_t Villager::ExitInHand(uint8_t state)
 	return result;
 }
 
-// BW1W120 0076b030 BW1M119 0100c660
 bool32_t Villager::IsInACreaturesHand()
 {
+	for (LHLinkedNode<Creature*>* node = Creature::CreatureList.GetStart(); node != NULL; node = node->next.Get())
+	{
+		if (node->payload->physical->ObjectCarried == this)
+		{
+			return true;
+		}
+	}
 	return false;
 }
 
@@ -705,22 +917,45 @@ bool32_t Villager::PauseForASecond()
 	return true;
 }
 
-// BW1W120 0076b0d0 BW1M119 015a04e0
-bool32_t Villager::SetupPanicReaction(Reaction* param_1, MapCoords& param_2)
+bool32_t Villager::SetupPanicReaction(Reaction* reaction, MapCoords& pos)
 {
-	return false;
+	if (SetupGoAndHideInNearbyBuilding(NULL) != 1)
+	{
+		ReactionPos.Init(pos);
+		float angle = GUtils::Get3DAngleFromXZ(pos, Pos);
+		angle += GAME_FLOAT_RAND(906, QUARTER_PI_F) - EIGHTH_PI_F;
+		float     distance = GAME_FLOAT_RAND(907, reaction->GetInfo()->MaxDistanceToRunAwayFromObject -
+		                                              reaction->GetInfo()->MinDistanceToRunAwayFromObject) +
+		                     reaction->GetInfo()->MinDistanceToRunAwayFromObject;
+		MapCoords destination = Pos + GUtils::GetPosFromAngle(angle, distance);
+		AddMoveToPosReaction(reaction, destination, VILLAGER_STATE_PANIC_REACTION, true);
+	}
+	return true;
 }
 
-// BW1W120 0076b1c0 BW1M119 015a0450
 bool32_t Villager::PanicReaction()
 {
-	return false;
+	if (LookAtPos(MapCoords(&ReactionPos), LIVING_LOOK_AT_SPEED_FAST))
+	{
+		PlayAnimThenSetState(VILLAGER_STATE_DECIDE_WHAT_TO_DO, 1);
+	}
+	return true;
 }
 
-// BW1W120 0076b200 BW1M119 015a0280
 bool32_t Villager::GotoCongregateInTownAfterEmergency()
 {
-	return false;
+	if (GetTown() == NULL)
+	{
+		return false;
+	}
+	MapCoords pos = GetTown()->GetCongregationPos();
+	float     radius =
+		min((float)GetTown()->GetPopulation() * VILLAGER_CONGREGATE_PER_VILLAGER, VILLAGER_CONGREGATE_MAX_SCALE) *
+			VILLAGER_CONGREGATE_RADIUS_RANGE +
+		VILLAGER_CONGREGATE_MIN_RADIUS;
+	pos += GUtils::GetPosFromAngle(GAME_FLOAT_RAND(929, TWO_PI), radius);
+	SetupMoveToWithHug(pos, VILLAGER_STATE_CONGREGATE_IN_TOWN_AFTER_EMERGENCY);
+	return true;
 }
 
 // BW1W120 0076b300 BW1M119 015a0190
@@ -739,16 +974,42 @@ bool32_t Villager::CongregateInTownAfterEmergency()
 	return true;
 }
 
-// BW1W120 0076b380 BW1M119 015a0090
 bool32_t Villager::BeingEaten()
 {
-	return false;
+	if (--TurnsUntilNextStateChange == 0)
+	{
+		TurnsUntilNextStateChange = LIVING_BEING_EATEN_TURNS;
+		if (GameThingWithPos::Flags & GAME_THING_WITH_POS_FLAG_INDESTRUCTIBLE)
+		{
+			PlayAnimThenSetState(VILLAGER_STATE_LANDED, 1);
+			return true;
+		}
+		float life = GetLife();
+		SetLife(0.0f);
+		VillagerDead(DEATH_REASON_ANIMAL, GetPlayer(), life, true);
+	}
+	return true;
 }
 
-// BW1W120 0076b3f0 BW1M119 0101dfc0
 bool32_t Villager::GoAndChilloutOutsideHome()
 {
-	return false;
+	Abode* abode = GetAbode();
+	if (abode != NULL)
+	{
+		Town* town = GetTown();
+		if (town != NULL)
+		{
+			float     outsideHouseDistance = town->GetInfo()->OutsideHouseDistance;
+			MapCoords arrivePos = abode->GetArrivePos();
+			MapCoords outsidePos = arrivePos;
+			outsidePos +=
+				GUtils::GetPosFromAngle(GUtils::Get3DAngleFromXZ(abode->Pos, arrivePos), outsideHouseDistance * 10.0f);
+			GetMeToMyChillOutPos(&Villager::GetPosOutsideMyHouse, arrivePos, outsideHouseDistance, outsidePos);
+			return true;
+		}
+	}
+	SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
+	return true;
 }
 
 // BW1W120 0076b4e0 BW1M119 010623b0
@@ -809,10 +1070,49 @@ bool32_t Villager::GoAndChilloutInTown()
 	return true;
 }
 
-// BW1W120 0076b610 BW1M119 010144b0
-void Villager::GetMeToMyChillOutPos(int (Villager::*callback)(MapCoords&), MapCoords& param_5, float param_6,
-                                    const MapCoords& param_7)
+void Villager::GetMeToMyChillOutPos(int (Villager::*callback)(MapCoords&), MapCoords& centre, float radius,
+                                    const MapCoords& look_at_pos)
 {
+	float distance = centre.GetDistance(Pos);
+	if (distance > radius)
+	{
+		MapCoords pos;
+		if ((this->*callback)(pos))
+		{
+			SetupMoveToWithHug(pos, GetFinalState());
+			return;
+		}
+		return;
+	}
+	else
+	{
+		MapCoords pos = Pos;
+		float     clearRadius = Get2DRadius() * VILLAGER_CHILL_OUT_CLEAR_SCALE;
+		if (Town::CheckForClearArea(pos, clearRadius, &Object::IsObject, this))
+		{
+			if (&look_at_pos != NULL)
+			{
+				LookAtPos(look_at_pos, LIVING_LOOK_AT_SPEED_FAST);
+			}
+			SetTopState(VILLAGER_STATE_SIT_AND_CHILLOUT);
+			return;
+		}
+		if (radius + VILLAGER_CHILL_OUT_SPIRAL_RADIUS < distance)
+		{
+			float angle = GUtils::Get3DAngleFromXZ(pos, centre);
+			pos += GUtils::GetPosFromAngle(angle, VILLAGER_CHILL_OUT_SPIRAL_RADIUS);
+		}
+		if (Town::FindClearArea(pos, pos, VILLAGER_CHILL_OUT_SPIRAL_RADIUS, VILLAGER_CHILL_OUT_SPIRAL_STEP, clearRadius,
+		                        &Object::IsObject, this))
+		{
+			SetupMoveToWithHug(pos, GetFinalState());
+			return;
+		}
+		if ((this->*callback)(pos))
+		{
+			SetupMoveToWithHug(pos, GetFinalState());
+		}
+	}
 }
 
 // BW1W120 0076b7e0 BW1M119 0159fc60
@@ -827,8 +1127,35 @@ bool32_t Villager::SleepInTentFromWorship()
 	return SleepInTent();
 }
 
-// BW1W120 0076b800 BW1M119 0159fa50
 bool32_t Villager::BreederJustLanded()
 {
-	return false;
+	MapCoords searchPos = Pos;
+	float     closestDistance = MaxFloat;
+	Villager* mate = NULL;
+	SEX_TYPE  mateSex = IsFemaleVillager() ? SEX_MALE : SEX_FEMALE;
+	long      spiralX = 1;
+	long      spiralZ = 1;
+	int       count = VILLAGER_BREEDER_SEARCH_CELLS;
+	do
+	{
+		Villager* candidate = dynamic_cast<Villager*>(searchPos.FindType(OBJECT_TYPE_VILLAGER, NULL));
+		if (candidate != NULL && candidate->IsSexuallyActive() && candidate->GetInfo()->sex == mateSex)
+		{
+			float distance = candidate->Pos.GetDistance(Pos);
+			if (distance < closestDistance)
+			{
+				closestDistance = distance;
+				mate = candidate;
+			}
+		}
+		searchPos += *GUtils::Spiral(spiralX, spiralZ);
+		--count;
+	} while (count != 0);
+	if (mate != NULL)
+	{
+		GoAndHaveSexWith(mate);
+		return true;
+	}
+	SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
+	return true;
 }
