@@ -34,7 +34,7 @@ public:
 class AnimatedGestures
 {
 public:
-	// BW1W120 00d4e760
+	// BW1W120 00d4e760 BW1M119 01b424d8
 	static AnimatedGesture* Gestures[GESTURE_TYPE_LAST];
 
 	// BW1W120 0068c650 BW1M119 0140d950
