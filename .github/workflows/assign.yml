@@ -1,0 +1,45 @@
+name: Assign
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+
+concurrency:
+  group: assign-${{ github.event.issue.number }}
+
+jobs:
+  assign:
+    if: ${{ !github.event.issue.pull_request && (github.event.comment.body == '/assign' || github.event.comment.body == '/unassign') }}
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          MILESTONE: ${{ github.event.issue.milestone.number }}
+          USER_LOGIN: ${{ github.event.comment.user.login }}
+          BODY: ${{ github.event.comment.body }}
+        run: |
+          if [ "$MILESTONE" != "1" ]; then
+            MILESTONE=$(gh api "repos/$REPO/issues/$NUMBER/parent" --jq '.milestone.number' 2>/dev/null || true)
+          fi
+          if [ "$MILESTONE" != "1" ]; then
+            exit 0
+          fi
+          ASSIGNEE=$(gh api "repos/$REPO/issues/$NUMBER" --jq '.assignees[0].login // ""')
+          if [ "$BODY" = "/assign" ]; then
+            if [ -z "$ASSIGNEE" ]; then
+              gh issue edit "$NUMBER" --repo "$REPO" --add-assignee "$USER_LOGIN"
+            elif [ "$ASSIGNEE" != "$USER_LOGIN" ]; then
+              gh issue comment "$NUMBER" --repo "$REPO" --body "This issue is already assigned to \`$ASSIGNEE\`. They can comment \`/unassign\` to release it, or a maintainer can remove them."
+            fi
+          else
+            if [ "$ASSIGNEE" = "$USER_LOGIN" ]; then
+              gh issue edit "$NUMBER" --repo "$REPO" --remove-assignee "$USER_LOGIN"
+            else
+              gh issue comment "$NUMBER" --repo "$REPO" --body "Only the assignee can unassign. A maintainer can remove an assignee from the issue."
+            fi
+          fi
