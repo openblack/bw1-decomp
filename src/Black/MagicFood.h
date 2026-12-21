@@ -76,7 +76,7 @@ public:
 	float GetMagicFoodScale();
 #ifndef VERSION_BW1W100
 	// BW1W120 005faaf0 BW1M119 null
-	uint32_t fn_005FAAF0();
+	uint32_t GetMagicFoodAmount();
 #endif
 };
 
