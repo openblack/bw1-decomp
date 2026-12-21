@@ -110,6 +110,10 @@ LH_RETURN LHSocket::Resolving(char* host)
 			return LH_FAIL;
 		memcpy(&Address.sin_addr, HostEntry->h_addr_list[0], sizeof(Address.sin_addr));
 	}
+#if defined(VERSION_BW1W100)
+	else
+		HostEntry = gethostbyaddr((char*)&Address.sin_addr, sizeof(Address.sin_addr), AF_INET);
+#endif
 	return LH_OK;
 }
 
@@ -817,9 +821,14 @@ LH_RETURN LHSocketTCP::ListenForBroadcastRequests(LHTransportInfo* transport_inf
 	option = -1;
 	if (transport_info != NULL)
 	{
+#if defined(VERSION_BW1W100)
+		if (transport_info->type != LH_TRANSPORT_TYPE_UDP)
+			return LH_ERROR;
+#else
 		LH_TRANSPORT_TYPE type = transport_info->type;
 		if (type != LH_TRANSPORT_TYPE_UDP && type != LH_TRANSPORT_TYPE_TCP)
 			return LH_ERROR;
+#endif
 		port = transport_info->GetPort();
 	}
 
@@ -832,22 +841,42 @@ LH_RETURN LHSocketTCP::ListenForBroadcastRequests(LHTransportInfo* transport_inf
 
 	address.sin_family = AF_INET;
 	address.sin_port = htons(port);
+#if defined(VERSION_BW1W100)
+	address.sin_addr.s_addr = INADDR_ANY;
+#else
 	if (transport_info->type == LH_TRANSPORT_TYPE_TCP && Resolving(transport_info->GetIP()) == LH_OK)
 		address.sin_addr.s_addr = Address.sin_addr.s_addr;
 	else
 		address.sin_addr.s_addr = INADDR_ANY;
+#endif
 	memset(address.sin_zero, 0, sizeof(address.sin_zero));
 
 	u_long non_blocking;
 	if (setsockopt(Socket, SOL_SOCKET, SO_REUSEADDR, (char*)&option, sizeof(option)) != 0)
-		goto fail;
+	{
+		closesocket(Socket);
+		Socket = INVALID_SOCKET;
+		return LH_FAIL;
+	}
 	if (bind(Socket, (sockaddr*)&address, sizeof(address)) == SOCKET_ERROR)
-		goto fail;
+	{
+		closesocket(Socket);
+		Socket = INVALID_SOCKET;
+		return LH_FAIL;
+	}
 	if (setsockopt(Socket, SOL_SOCKET, SO_BROADCAST, (char*)&option, sizeof(option)) != 0)
-		goto fail;
+	{
+		closesocket(Socket);
+		Socket = INVALID_SOCKET;
+		return LH_FAIL;
+	}
 	non_blocking = 1;
 	if (ioctlsocket(Socket, FIONBIO, &non_blocking) == SOCKET_ERROR)
-		goto fail;
+	{
+		closesocket(Socket);
+		Socket = INVALID_SOCKET;
+		return LH_FAIL;
+	}
 	Signal = CreateEvent(NULL, FALSE, FALSE, NULL);
 	if (Signal == NULL)
 	{
@@ -864,11 +893,6 @@ LH_RETURN LHSocketTCP::ListenForBroadcastRequests(LHTransportInfo* transport_inf
 	}
 	SignalCreated = true;
 	return LH_OK;
-
-fail:
-	closesocket(Socket);
-	Socket = INVALID_SOCKET;
-	return LH_FAIL;
 }
 
 LH_RETURN LHSocketTCP::GetSocketInfo(LHTransportInfo* transport_info, bool32_t local)
