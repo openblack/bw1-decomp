@@ -51871,6 +51871,7 @@ lbl_00C24DB4 = .data:0x00C24DB4; // type:object size:0x27 data:string
 lbl_00C24EB4 = .data:0x00C24EB4; // type:object size:0x194
 ??_C@_0CC@HCJC@Data?2Textures?2ChallengeScroll?4ra@ = .data:0x00C25048; // type:object size:0x22 scope:global data:string noreloc comdat
 lbl_00C2506A = .data:0x00C2506A; // type:object size:0xBA
+??_C@_0BP@JOLL@CitadelChallengeRoomScrollHelp?$AA@ = .data:0x00C250A4; // type:object size:0x1F scope:global data:string
 ??_C@_0BP@MPAH@screenshots_hires_?$CFi_map_0?4raw?$AA@ = .data:0x00C250C4; // type:object size:0x1F scope:global data:string
 ??_C@_0CA@OHIF@screenshots_hires_?$CFi_map_0a?4raw?$AA@ = .data:0x00C250E4; // type:object size:0x20 scope:global data:string
 ??_C@_0BP@KABD@screenshots_lores_?$CFi_map_0?4raw?$AA@ = .data:0x00C25104; // type:object size:0x1F scope:global data:string

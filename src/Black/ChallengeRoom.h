@@ -58,8 +58,16 @@ struct TempleChallenge
 	// BW1W120 00781210 BW1M119 011be570
 	TempleChallenge(GameOSFile& param_1);
 
+	// BW1W120 00781230 BW1M119 011be4a0
+	TempleChallenge(uint16_t id, char* script_name, unsigned long help_text, float alignment, float success,
+	                const LHPoint& position, const LHPoint& focus, unsigned long num_values, void** values,
+	                VMType* types);
 	// BW1W120 00781290 BW1M119 011be430
 	~TempleChallenge();
+	// BW1W120 007812a0 BW1M119 011be1e0
+	void SetupValues(char* script_name, unsigned long help_text, float alignment, float success,
+	                 const LHPoint& position, const LHPoint& focus, unsigned long num_values, void** values,
+	                 VMType* types);
 
 	// Non-virtual methods
 
@@ -574,6 +582,20 @@ public:
 	static bool32_t ChallengePictureButton20Get(CallbackData& data);
 	// BW1W120 00784050 BW1M119 011b5f50
 	static bool32_t ChallengePictureButton21Get(CallbackData& data);
+
+	// BW1W120 00784390 BW1M119 011b58e0
+	static bool32_t ChallengeScrollSet(CallbackData& data);
+
+	// Override methods
+
+	// BW1W120 00781d20 BW1M119 011bcc70
+	virtual void PreDraw();
+	// BW1W120 00782170 BW1M119 011bc680
+	virtual void Update();
+	// BW1W120 00781cc0 BW1M119 011bccc0
+	virtual void PreToolTipProcess();
+	// BW1W120 00784f00 BW1M119 011b41a0
+	virtual void OnEnterRoom();
 
 	// Constructors
 

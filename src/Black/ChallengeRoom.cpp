@@ -11,7 +11,11 @@
 #include "ColourConstants.h" /* For White */
 #include "Game.h"            /* For class GGame */
 #include "GameOSFile.h"      /* For class GameOSFile */
+#include "Camera.h"          /* For class GCamera */
+#include "ControlMap.h"      /* For struct ControlMap */
+#include "InnerCamera.h"     /* For struct InnerCamera */
 #include "PathCreator.h"     /* For class PathCreator */
+#include "Temple.h"          /* For struct Temple */
 #include "Script.h"          /* For class GScript */
 
 #define CHALLENGE_ROOM_HI_RES_PICTURE_FORMAT       "screenshots_hires_%i_map_0.raw"
@@ -35,7 +39,47 @@ TempleChallenge::TempleChallenge(GameOSFile& file)
 	LoadChallenge(file);
 }
 
+TempleChallenge::TempleChallenge(uint16_t id, char* script_name, unsigned long help_text, float alignment,
+                                 float success, const LHPoint& position, const LHPoint& focus, unsigned long num_values,
+                                 void** values, VMType* types)
+{
+	Id = id;
+	SetupValues(script_name, help_text, alignment, success, position, focus, num_values, values, types);
+	StartTurn = GGame::g_game->GetGameTurn();
+	Type = 1;
+}
+
 TempleChallenge::~TempleChallenge() {}
+
+void TempleChallenge::SetupValues(char* script_name, unsigned long help_text, float alignment, float success,
+                                  const LHPoint& position, const LHPoint& focus, unsigned long num_values,
+                                  void** values, VMType* types)
+{
+	if (script_name != NULL)
+	{
+		strcpy(ScriptName, script_name);
+	}
+	else
+	{
+		ScriptName[0] = '\0';
+	}
+	HelpText = help_text;
+	Success = success;
+	Alignment = alignment;
+	Position = position;
+	Focus = focus;
+	NumValues = num_values;
+	for (unsigned long i = 0; i < num_values; i++)
+	{
+		Values[i] = reinterpret_cast<uint32_t>(values[i]);
+		Types[i] = types[i];
+	}
+	ChallengeRoom::AddThingReferences(this);
+	if (IsCompleted())
+	{
+		CompletedTurn = GGame::g_game->GetGameTurn();
+	}
+}
 
 LHPoint TempleChallenge::GetPosition() const
 {
@@ -55,6 +99,50 @@ float TempleChallenge::GetSuccess() const
 bool32_t TempleChallenge::IsCompleted() const
 {
 	return Success == 1.0;
+}
+
+void TempleChallenge::StartScript(int set_camera)
+{
+	for (int i = NumValues - 1; i >= 0; i--)
+	{
+		GScript::PUSH(reinterpret_cast<void*>(Values[i]), Types[i]);
+	}
+	if (GGame::g_game->control_map->CameraControlEnabled && set_camera && GGame::g_game->control_map->NormalInterface)
+	{
+		GGame::g_game->GetCamera()->SetPositionAndFocus(Position, Focus);
+	}
+	GGame::g_game->script->StartScript(ScriptName);
+}
+
+void ChallengeRoom::PreToolTipProcess()
+{
+	ToolTipAction = BINDABLE_ACTION_MOVE;
+	ToolTipText = HELP_TEXT_TOOLTIP_MOVE;
+	ToolTipAlign =
+		static_cast<KEYALIGN>(KEYALIGN_ARROW_UP | KEYALIGN_ARROW_DOWN | KEYALIGN_ARROW_LEFT | KEYALIGN_ARROW_RIGHT);
+	ButtonHighlighted = false;
+	if (camera->HighlightedDoor == TEMPLE_ROOM_COUNT && People == NULL)
+	{
+		ToolTipAction = BINDABLE_ACTION_MOVE;
+		ToolTipText = HELP_TEXT_TOOLTIP_41;
+		ToolTipAlign = KEYALIGN_ANCHOR_LEFT;
+	}
+}
+
+void ChallengeRoom::PreDraw()
+{
+	PictureRoomBase::PreDraw();
+}
+
+void ChallengeRoom::Update()
+{
+	PictureRoomBase::Update();
+	if (StartPending && Temple::FadeCount)
+	{
+		GGame::g_game->LeaveInsideCitadel();
+		StartPending = false;
+		PendingChallenge->StartScript(true);
+	}
 }
 
 bool32_t ChallengeRoom::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message)
@@ -1388,6 +1476,17 @@ void ChallengeRoom::DestroyPictureTextures()
 	}
 }
 
+bool32_t ChallengeRoom::ChallengeScrollSet(CallbackData& data)
+{
+	GGame::g_game->temple->SetCameraToLookAtSubMesh(data.SubMesh, -30.0f, 0.0f, 0.0f);
+	if (!GGame::g_game->temple->HelpSuppressed)
+	{
+		Temple::StartTempleScript("CitadelChallengeRoomScrollHelp");
+	}
+	HiResPictureShown = false;
+	return true;
+}
+
 static void FindTextureFilenameHiRes(char* path, unsigned long index)
 {
 	sprintf(path, CHALLENGE_ROOM_HI_RES_PICTURE_FORMAT, index);
@@ -1536,6 +1635,16 @@ void ChallengeRoom::Clear()
 	ButtonHighlighted = false;
 	ScrollSubMeshShown = false;
 	ScrollSubMesh = NULL;
+}
+
+void ChallengeRoom::OnEnterRoom()
+{
+	TempleRoom::OnEnterRoom();
+	DestroyPictureTextures();
+	InitPictureTextures();
+	DestroyHiResPicture();
+	HiResPictureIndex = PICTURE_ROOM_NO_HI_RES_PICTURE;
+	HiResPictureShown = false;
 }
 
 unsigned long ChallengeRoom::GetNumOfChallenges()
