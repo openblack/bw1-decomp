@@ -5676,6 +5676,15 @@
 0x00775A36 padding_bytes c7069caea1e942ffffff  # WayPoint
 0x00775AD4 padding_bytes 240850e89ed9dfe956ffffff  # WayPoint
 0x00775B08 padding_bytes c438010000c20800  # WayPoint
+0x00775C53 padding_bytes d80d9cb3a100d91de903ffffff  # Weather
+0x00775D1B padding_bytes e8d9d7c8ff  # Weather
+0x007760D8 padding_bytes 5e6c5ee96afeffff  # Weather
+0x00776859 padding_bytes 4424e9b1fbffff  # Weather
+0x007768B2 padding_bytes 24148954240cdb4424e9c2ffffff  # Weather
+0x007768E2 padding_bytes 241489442408db44241483c410c3  # Weather
+0x00777449 padding_bytes 44241483c410c3  # Weather
+0x00777573 padding_bytes e89f0700005e5d83e9c9feffff  # Weather
+0x00777956 padding_bytes ffffff5f5ee913fcffff  # Weather
 0x00778A33 padding_bytes 5003c8898e140200e994ffffff  # WeatherRain
 0x00778AE3 padding_bytes d80d30b4a100d91d2ccbe400c3  # WeatherRain
 0x00778B02 padding_bytes e896decbff83c4088bc65ec20400  # WeatherRain
@@ -6074,12 +6083,12 @@
 0x007E05E3 copy_run 0x007E05B1  # LHSystem
 0x007E0652 jmp_run 0x007E05E3  # LHSystem
 0x007E1021 padding_bytes a1acd2f000565081154ce88a005ec3  # LHWin
+0x007E55C5 padding_bytes 5e5d33c05b83c410c22000  # LHMemoryLeak
 0x007E8E86 copy_run 0x007E7F5B  # LHText
 0x007E8F17 jmp_run 0x007E8E86  # LHText
 0x007E8F6A copy_run 0x007E8F17  # LHText
 0x007E8FC2 copy_run 0x007E8F6A  # LHText
 0x007E9756 jmp_run 0x007E8FC2  # LHText
-0x007E55C5 padding_bytes 5e5d33c05b83c410c22000  # LHMemoryLeak
 0x007E9AC4 padding_bytes 62f00033c05b83c43cc21000  # LHMouse: InitDirectInput
 0x007E9CE2 padding_bytes d285c00f9dc24a83e2028bc2c3  # LHMouse: SetMouseMargin
 0x007EA08B padding_bytes e86994c1ff  # LHMouse: SetPositionRel
