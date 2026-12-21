@@ -81,7 +81,7 @@ float MagicFood::GetMagicFoodScale()
 }
 
 #ifndef VERSION_BW1W100
-uint32_t MagicFood::GetMagicFoodAmount()
+uint32_t MagicFood::GetResourceAmount()
 {
 	return ResourceAmount;
 }
