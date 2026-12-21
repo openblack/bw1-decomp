@@ -32,6 +32,9 @@
 #include "PSysAtomCore.h"
 #include <Lionhead/LH3DLib/development/LH3DAnim.h>
 #include "Camera.h"
+#include "CameraModePath.h"
+#include "Game3DObject.h"
+#include "PSysGlobal.h"
 #include "ParticleChainJoint.h"
 #include <Lionhead/LH3DLib/development/LH3DBoundingBox.h> /* For struct LH3DBoundingBox */
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>        /* For struct LH3DMesh */
@@ -219,10 +222,108 @@ LH3DObject* Particle3DObj::GetObject3D()
 
 float Particle3DObj::GetLowestPoint(const LHMatrix& matrix)
 {
-	return 0.0f;
+	float       lowest = PARTICLE_3D_OBJ_HIGHEST_POINT;
+	LH3DObject* object = GetObject3D();
+	if (object != NULL)
+	{
+		LH3DMesh* mesh = object->GetMesh();
+		if (mesh != NULL)
+		{
+			LH3DBoundingBox* box = &mesh->GetBoundingBox();
+			if (box != NULL)
+			{
+				for (int corner = 0; corner < PARTICLE_3D_OBJ_LOWEST_POINT_CORNERS; corner++)
+				{
+					LHPoint point;
+					switch (corner)
+					{
+					case 0:
+						point.x = box->size.x + box->centre.x;
+						point.y = box->size.y + box->centre.y;
+						point.z = box->size.z + box->centre.z;
+						break;
+					case 1:
+						point.x = box->centre.x - box->size.x;
+						point.y = box->size.y + box->centre.y;
+						point.z = box->size.z + box->centre.z;
+						break;
+					case 2:
+						point.x = box->size.x + box->centre.x;
+						point.y = box->size.y + box->centre.y;
+						point.z = box->centre.z - box->size.z;
+						break;
+					case 3:
+						point.x = box->size.x + box->centre.x;
+						point.y = box->centre.y - box->size.y;
+						point.z = box->size.z + box->centre.z;
+						break;
+					case 4:
+						point.x = box->centre.x - box->size.x;
+						point.y = box->size.y + box->centre.y;
+						point.z = box->centre.z - box->size.z;
+						break;
+					case 5:
+						point.x = box->size.x + box->centre.x;
+						point.y = box->centre.y - box->size.y;
+						point.z = box->centre.z - box->size.z;
+						break;
+					case 6:
+						point.x = box->centre.x - box->size.x;
+						point.y = box->centre.y - box->size.y;
+						point.z = box->centre.z - box->size.z;
+						break;
+					default:
+						point.x = box->centre.x - box->size.x;
+						point.y = box->centre.y - box->size.y;
+						point.z = box->size.z + box->centre.z;
+						break;
+					}
+					float height =
+						(point.x * matrix.m[1] + point.z * matrix.m[7]) + point.y * matrix.m[4] + matrix.m[10];
+					if (height < lowest)
+					{
+						lowest = height;
+					}
+				}
+			}
+		}
+	}
+	return lowest;
 }
 
-void Particle3DObj::GetRandomSurfacePos(const LHMatrix& matrix, LHPoint* pos) {}
+void Particle3DObj::GetRandomSurfacePos(const LHMatrix& matrix, LHPoint* pos)
+{
+	LH3DMesh* mesh = GetObject3D()->GetMesh();
+	if (mesh == NULL)
+	{
+		return;
+	}
+	LH3DSubMesh* subMesh = mesh->submeshes[PSysManager::PSysRand(mesh->GetSubmeshCount())];
+	if (subMesh == NULL)
+	{
+		return;
+	}
+	LH3DPrimitive* primitive = subMesh->primitives_[PSysManager::PSysRand(subMesh->GetPrimitiveCount())];
+	if (primitive == NULL)
+	{
+		return;
+	}
+	LH3DTriangle* triangle = &primitive->Triangles[PSysManager::PSysRand(primitive->GetTriangleCount())];
+	LH3DVertex*   vertices = primitive->Vertices;
+	LHPoint*      a = &vertices[triangle->A].position;
+	LHPoint*      b = &vertices[triangle->B].position;
+	LHPoint*      c = &vertices[triangle->C].position;
+	float         u = PSysManager::PSysFloatRand(1.0f);
+	float         v = PSysManager::PSysFloatRand(1.0f);
+	if (u + v > 1.0f)
+	{
+		u = 1.0f - u;
+		v = 1.0f - v;
+	}
+	*pos = *a + (*b - *a) * u + (*c - *a) * v;
+	LHPoint local = *pos;
+	LHMATRIX_TRANSFORM_POINT(*pos, local, matrix);
+}
 
 Particle3DObjAnimTextured::Particle3DObjAnimTextured()
 {
@@ -329,9 +430,84 @@ Object* RenderParticleGameObjectRef::GetGameObject()
 
 void RenderParticleGameObjectRef::DrawAt(const DrawData& data) {}
 
-void RenderParticleGameObjectRef::GetRandomSurfacePosInit() {}
+void RenderParticleGameObjectRef::GetRandomSurfacePosInit()
+{
+	Object* object = GameObject.Pointer;
+	if (object != NULL)
+	{
+		Game3DObject* object3D = object->Game3dObject;
+		if (object3D != NULL && object3D->IsAnimated())
+		{
+			LH3DMesh* mesh = object3D->GetMesh();
+			LH3DAnim* anim = object3D->GetCurrentAnim();
+			if (anim != NULL && mesh != NULL)
+			{
+				LHMatrix* bones = LH3DMesh::g_current_list_matrix;
+				anim->SetTransform(bones, mesh, object3D->GetCurrentCycleTime(), object3D->matrix);
+			}
+		}
+	}
+}
 
-void RenderParticleGameObjectRef::GetRandomSurfacePos(const LHMatrix& matrix, LHPoint* pos) {}
+void RenderParticleGameObjectRef::GetRandomSurfacePos(const LHMatrix& matrix, LHPoint* pos)
+{
+	GetRandomSurfacePosInit();
+	if (GameObject.Pointer == NULL)
+	{
+		*pos = LHPoint(matrix._41, matrix._42, matrix._43);
+		return;
+	}
+	Game3DObject* object3D = GameObject.Get()->Game3dObject;
+	if (object3D == NULL)
+	{
+		return;
+	}
+	if (object3D->IsAnimated())
+	{
+		LH3DMesh* mesh = object3D->GetMesh();
+		if (object3D->GetCurrentAnim() == NULL || mesh == NULL)
+		{
+			return;
+		}
+		LHMatrix bone =
+			LH3DMesh::g_current_list_matrix[PSysManager::PSysRand(mesh->flags & LH3D_MESH_FLAGS_BONE_COUNT_MASK)];
+		pos->x = bone._41;
+		pos->y = bone._42;
+		pos->z = bone._43;
+		return;
+	}
+	LH3DMesh* mesh = object3D->GetMesh();
+	if (mesh == NULL)
+	{
+		return;
+	}
+	LH3DSubMesh* subMesh = mesh->submeshes[PSysManager::PSysRand(mesh->GetSubmeshCount())];
+	if (subMesh == NULL)
+	{
+		return;
+	}
+	LH3DPrimitive* primitive = subMesh->primitives_[PSysManager::PSysRand(subMesh->GetPrimitiveCount())];
+	if (primitive == NULL)
+	{
+		return;
+	}
+	LH3DTriangle* triangle = &primitive->Triangles[PSysManager::PSysRand(primitive->GetTriangleCount())];
+	LH3DVertex*   vertices = primitive->Vertices;
+	LHPoint*      a = &vertices[triangle->A].position;
+	LHPoint*      b = &vertices[triangle->B].position;
+	LHPoint*      c = &vertices[triangle->C].position;
+	float         u = PSysManager::PSysFloatRand(1.0f);
+	float         v = PSysManager::PSysFloatRand(1.0f);
+	if (u + v > 1.0f)
+	{
+		u = 1.0f - u;
+		v = 1.0f - v;
+	}
+	*pos = *a + (*b - *a) * u + (*c - *a) * v;
+	LHMatrix world;
+	GameObject.Pointer->GetWorldMatrix(&world);
+	world.TransformPoint(*pos);
+}
 
 void RenderParticleGameObjectRef::GameUpdate(AtomCore* core)
 {
@@ -421,7 +597,31 @@ void Particle3DAnimWithCamera::StopCamera()
 	}
 }
 
-void Particle3DAnimWithCamera::GameUpdate(AtomCore* core) {}
+void Particle3DAnimWithCamera::GameUpdate(AtomCore* core)
+{
+	CameraEnabled &= PSysGlobal::CameraPathsEnabled && core->Collection->Manager->NetUnsafeIsMyInterfaceCasting();
+	if (!core->Collection->Manager->GetNetUnsafeCanTakeCamera() && CameraActive)
+	{
+		StopCamera();
+	}
+	if (CameraEnabled)
+	{
+		GetObject3D()->matrix = core->LastDrawPosInfo.Transform;
+		if (!CameraActive)
+		{
+			NEW(548) CameraModePath(GGame::g_game->GetCamera(), this);
+			CameraActive = true;
+		}
+		else if (core->GetAtomAge() > PauseBeforePlay)
+		{
+			PauseFinished = true;
+		}
+	}
+	if (core->GetAtomAge() > PauseBeforePlay)
+	{
+		core->AnimInfo.Loop = true;
+	}
+}
 
 Chain::Chain()
 {
