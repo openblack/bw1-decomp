@@ -71,6 +71,12 @@ struct TempleChallenge
 
 	// Non-virtual methods
 
+	// BW1W120 00781400 BW1M119 inlined
+	float GetAlignment() const;
+	// BW1W120 00781410 BW1M119 inlined
+	uint32_t GetHelpText() const;
+	// BW1W120 00781420 BW1M119 inlined
+	uint32_t GetStartTurn() const;
 	// BW1W120 007813d0 BW1M119 011be140
 	LHPoint GetFocus() const;
 	// BW1W120 00781460 BW1M119 011be010
@@ -592,6 +598,11 @@ public:
 	static void MakeHiResPicture(unsigned long index);
 	// BW1W120 00784690 BW1M119 011b55c0
 	static void FindScreenShot(unsigned long index);
+
+	// BW1W120 00784100 BW1M119 011b5c00
+	static void MakeScrollText(bool32_t use_scroll_sub_mesh);
+	// BW1W120 00784210 BW1M119 011b59a0
+	static bool32_t ChallengeScrollGet(CallbackData& data);
 
 	// Override methods
 

@@ -14,7 +14,9 @@
 #include "Game.h"            /* For class GGame */
 #include "GameOSFile.h"      /* For class GameOSFile */
 #include "Camera.h"          /* For class GCamera */
+#include "Audio.h"           /* For class GAudio */
 #include "ControlMap.h"      /* For struct ControlMap */
+#include "Global.h"          /* For struct GGlobal */
 #include "InnerCamera.h"     /* For struct InnerCamera */
 #include "PathCreator.h"     /* For class PathCreator */
 #include "HelpText.h"        /* For HELP_TEXT_TOOLTIP_45 */
@@ -100,6 +102,21 @@ LHPoint TempleChallenge::GetFocus() const
 float TempleChallenge::GetSuccess() const
 {
 	return Success;
+}
+
+float TempleChallenge::GetAlignment() const
+{
+	return Alignment;
+}
+
+uint32_t TempleChallenge::GetHelpText() const
+{
+	return HelpText;
+}
+
+uint32_t TempleChallenge::GetStartTurn() const
+{
+	return StartTurn;
 }
 
 bool32_t TempleChallenge::IsCompleted() const
@@ -1562,6 +1579,100 @@ void ChallengeRoom::DestroyPictureTextures()
 			LoResPictureMaterials[i] = NULL;
 		}
 	}
+}
+
+void ChallengeRoom::MakeScrollText(bool32_t use_scroll_sub_mesh)
+{
+	ClearText(ScrollText);
+	AddText(ScrollText, HELP_TEXT_ROOM_CHALLENGE_TITLE, 0);
+	AddNewLine(ScrollText);
+	AddText(ScrollText, HELP_TEXT_ROOM_CHALLENGE_LIST_NUMBER_OF_DISCOVERED_CHALLENGES, 0);
+	AddText(ScrollText, HELP_TEXT_ROOM_CHALLENGE_LIST_NUMBER_OF_COMPLETED_CHALLENGES, 0);
+	AddNewLine(ScrollText);
+	TempleChallenge* challenge = NULL;
+	while ((challenge = Challenges.FindNext(challenge)) != NULL)
+	{
+		AddText(ScrollText, challenge->GetHelpText(), 0);
+	}
+	EndText(ScrollText);
+	if (use_scroll_sub_mesh)
+	{
+		ScrollLineCount = FormatTextureForScroll(ScrollTexture, ScrollFont, ScrollText, ScrollOffset, ScrollSubMesh);
+	}
+	else
+	{
+		ScrollLineCount = FormatTextureForScroll(ScrollTexture, ScrollFont, ScrollText, ScrollOffset, NULL);
+	}
+	LH3DTexture* texture = ScrollMaterial->texture;
+	if (texture->GetType() == LH3D_TEXTURE_TYPE_NAMED || texture->GetType() == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
+	{
+		texture->ReloadPending = true;
+	}
+}
+
+bool32_t ChallengeRoom::ChallengeScrollGet(CallbackData& data)
+{
+	static bool32_t scrollSoundPlayed = false;
+
+	data.Visible = true;
+	data.V0 = 0.0f;
+	data.U0 = 0.0f;
+	data.U1 = data.V1 = 1.0f;
+	if (data.ScrollAmount != 0)
+	{
+		int previousOffset = ScrollOffset;
+		ScrollOffset -= data.ScrollAmount;
+		ScrollOffset = FindProperTextOffset(ScrollLineCount, ScrollOffset);
+		if (!ScrollSubMeshShown)
+		{
+			MakeScrollText(false);
+		}
+		if (ScrollOffset != previousOffset)
+		{
+			if (!scrollSoundPlayed)
+			{
+				GGlobal::Global.audio->PlaySoundEffect(
+					NULL,
+					LH_SAMPLE_G_SCROLLSQUEAK_01 +
+						GetTickCount() % (LH_SAMPLE_G_SCROLLSQUEAK_06 - LH_SAMPLE_G_SCROLLSQUEAK_01 + 1),
+					LH_SAMPLE_PLAY_TYPE_ONCE, 0, false, false, AUDIO_SFX_BANK_TYPE_IN_GAME);
+				scrollSoundPlayed = true;
+			}
+		}
+		else
+		{
+			scrollSoundPlayed = false;
+		}
+	}
+	else
+	{
+		scrollSoundPlayed = false;
+	}
+	data.Material = ScrollMaterial;
+	TempleRoom* room = GGame::g_game->temple->rooms[TEMPLE_ROOM_CHALLENGE];
+	if (data.Highlighted)
+	{
+		if (room->camera->ZoomProgress == 1.0 && !HiResPictureShown)
+		{
+			ToolTipAction = BINDABLE_ACTION_MOVE;
+			ToolTipText = HELP_TEXT_TOOLTIP_SCROLL;
+			ToolTipAlign = static_cast<KEYALIGN>(KEYALIGN_ARROW_UP | KEYALIGN_ARROW_DOWN);
+		}
+		else if (room->camera->ZoomProgress == 0.0)
+		{
+			ToolTipAction = BINDABLE_ACTION_MOVE;
+			ToolTipText = HELP_TEXT_TOOLTIP_115;
+			ToolTipAlign = KEYALIGN_ANCHOR_LEFT;
+		}
+	}
+	else if (room->camera->State == INNER_CAMERA_STATE_FOCUSED && room->camera->ZoomProgress == 1.0 &&
+	         !HiResPictureShown)
+	{
+		ToolTipAction = BINDABLE_ACTION_MOVE;
+		ToolTipText = HELP_TEXT_TOOLTIP_ZOOM_OUT;
+		ToolTipAlign = KEYALIGN_ANCHOR_LEFT;
+	}
+	return true;
 }
 
 bool32_t ChallengeRoom::ChallengeScrollSet(CallbackData& data)
