@@ -99,9 +99,7 @@ uint32_t Scaffold::ProcessInHand()
 	HandAngle += spin;
 	if (HandAngle > TWO_PI)
 		HandAngle -= TWO_PI;
-	int fadeStep = (int)FadeTime;
-	if (fadeStep > SCAFFOLD_MAX_FADE_STEP)
-		fadeStep = SCAFFOLD_MAX_FADE_STEP;
+	int fadeStep = min(SCAFFOLD_MAX_FADE_STEP, (int)FadeTime);
 	FadeTime -= fadeStep;
 	if ((int)FadeTime <= 0 && !Appearing)
 	{
