@@ -135,7 +135,7 @@ static long NoFunction(long range)
 long (*PSysManager::RandFunction)(long range);
 float (*PSysManager::FloatRandFunction)(float range);
 
-// BW1W120 00d4e0b8 BW1M119 null
+// BW1W120 00d4e0b8 BW1M119 0164e188
 static float RandScale;
 
 float PSysManager::PSysFloatRand(float range)
