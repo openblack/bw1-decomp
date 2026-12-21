@@ -720,7 +720,7 @@ void HandGlows::Draw(LH3DCreature* creature)
 			float spin = glow->Time;
 			matrix.SetRotationY(spin);
 			matrix.SetTranslateOnly(creature->DynamicShadow->matrix.GetPos());
-			matrix._42 += HAND_GLOW_HEAD_HEIGHT * creature->Size1 * HAND_GLOW_HEAD_HEIGHT_PER_SIZE;
+			matrix.GetPos().y += HAND_GLOW_HEAD_HEIGHT * creature->Size1 * HAND_GLOW_HEAD_HEIGHT_PER_SIZE;
 		}
 
 		float scale = HAND_GLOW_SHADOW_SCALE * creature->DynamicShadow->scale;
