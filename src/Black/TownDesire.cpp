@@ -709,7 +709,8 @@ float Town::CalculateDesireForFood()
 			}
 		}
 	}
-	return need < 0.0f ? 0.0f : (need > 1.0f ? 1.0f : need);
+	CLAMP(need, 0.0f, 1.0f);
+	return need;
 }
 
 float Town::CalculateDesireToSupplyWorkshop()
