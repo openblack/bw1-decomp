@@ -12,6 +12,7 @@
 #define LOADER_ANON_DEFAULT_LOAD_ID "DMPJGR"
 #define LOADER_ANON_END_OF_FILE     ((char)0xff)
 
+// BW1W120 00d308b8 BW1M119 null
 static uint32_t UnusedStatic = 0;
 
 #ifdef VERSION_BW1WCI
