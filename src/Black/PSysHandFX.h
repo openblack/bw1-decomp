@@ -56,9 +56,7 @@ struct LHPoint;
 #define HAND_FX_PU_PULSE_DELAY        2.1f
 #define HAND_FX_OPAQUE                0xff000000
 #define HAND_FX_BAND_COLOUR_SCALE     255.0f
-#define HAND_FX_BAND_ROTATED_ROWS     3
 #define HAND_FX_BAND_NEAR_CLIP_MARGIN 0.1f
-#define HAND_FX_MATRIX_ENTRIES        12
 #define HAND_FX_HEART_THRESHOLD       0.1f
 #define HAND_FX_GLOW_TEXTURE_PATH     ".\\data\\textures\\S_Hand_Flow.raw"
 #define HAND_FX_GLOW_FRAMES_PER_ROW   8
