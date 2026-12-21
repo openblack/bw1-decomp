@@ -115,15 +115,12 @@ float PSysManager::TimeStep = 0.0f;
 float PSysManager::OneOverTimeStep = 0.0f;
 
 // BW1W120 00672990 BW1M119 013e5c40
-static float NoFunction(float range);
-// BW1W120 006729a0 BW1M119 013e5c10
-static long NoFunction(long range);
-
 static float NoFunction(float range)
 {
 	return 0.0f;
 }
 
+// BW1W120 006729a0 BW1M119 013e5c10
 static long NoFunction(long range)
 {
 	return 0;
