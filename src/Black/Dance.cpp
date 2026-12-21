@@ -229,10 +229,7 @@ void Dance::Process()
 		LHPoint dancePos;
 		GLandscape::ConvertMapCoordToLandscapePoint(Pos, dancePos);
 		LHPoint handPos = GGame::g_game->MyInterface()->status->ReportedHandPos;
-		float   dx = dancePos.x - handPos.x;
-		float   dy = dancePos.y - handPos.y;
-		float   dz = dancePos.z - handPos.z;
-		if (dx * dx + dy * dy + dz * dz < DANCE_CAMERA_NEAR_DISTANCE_SQUARED)
+		if ((dancePos - handPos).GetNormeSq() < DANCE_CAMERA_NEAR_DISTANCE_SQUARED)
 		{
 			CameraNearTurns++;
 			if (!DanceCameraDisabled &&
