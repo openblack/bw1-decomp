@@ -20,7 +20,6 @@ const float ClearAreaSearchStep = 10.0f;
 #include "Town.h"
 #include "Utils.h"
 #include "VillagerInfo.h"
-#include "WoodSource.h"
 #include "Workshop.h"
 
 static float BuildingSiteFootpathDistance = 40.0f;

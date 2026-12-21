@@ -13,7 +13,6 @@
 #include "Tree.h"
 #include "Utils.h"
 #include "VillagerInfo.h"
-#include "WoodSource.h"
 
 // BW1W120 0075f4a0 BW1M119 0158d960
 bool32_t Villager::CheckSatisfyWoodDesire()
