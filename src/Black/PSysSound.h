@@ -5,7 +5,8 @@
 #include <stddef.h> /* For offsetof */
 #include <stdint.h> /* For uint32_t */
 
-#include "PSysBase.h" /* For struct PSysBase */
+#include "PSysBase.h"        /* For struct PSysBase */
+#include "PSysSoundAction.h" /* For class PSysSoundAction */
 
 // Forward Declares
 
@@ -18,16 +19,12 @@ struct LHPoint;
 class PSysSound : public PSysBase
 {
 public:
-	PSysSound* Previous;
-	PSysSound* Next;
-	long       Action;
-	uint8_t    field_0x20[0xc];
-	long       FadeStep;
-	uint8_t    field_0x30 : 5;
-	uint8_t    UseGroundHeight : 1;
-	uint8_t    field_0x31[7];
-	AtomCore*  Core;
-	uint8_t    field_0x3c[4];
+	PSysSound*      Previous;
+	PSysSound*      Next;
+	PSysSoundAction SoundAction;
+	float           SoundDelay;
+	AtomCore*       Core;
+	uint8_t         SampleStarted;
 
 	// Override methods
 
@@ -46,16 +43,50 @@ public:
 
 	// BW1W120 006d0ee0 BW1M119 0148f690
 	PSysSound();
+
+	// BW1W120 006d0ec0 BW1M119 inlined
+	void AddToList();
+	// BW1W120 006d1090 BW1M119 0148f2b0
+	bool IsActive() const;
 };
 
+static_assert(offsetof(PSysSound, SoundAction) == 0x1c, "PSysSound action offset is incorrect");
 static_assert(offsetof(PSysSound, Core) == 0x38, "PSysSound core offset is incorrect");
 static_assert(sizeof(PSysSound) == 0x40, "PSysSound size is incorrect");
+
+class PSysSounds
+{
+public:
+	struct Node
+	{
+		Node*      Next;
+		PSysSound* Sound;
+	};
+
+	// BW1W120 006d10c0 BW1M119 inlined
+	PSysSounds();
+	// BW1W120 006d10d0 BW1M119 0148f1f0
+	~PSysSounds();
+	// BW1W120 006d10e0 BW1M119 inlined
+	void InsertIntoList(PSysSound* sound);
+	// BW1W120 006d1110 BW1M119 inlined
+	void RemoveFromList(PSysSound* sound);
+	// BW1W120 006d1160 BW1M119 inlined
+	void ClearAll();
+	// BW1W120 006d1190 BW1M119 inlined
+	void OnClearMap();
+
+	Node* First;
+	long  Count;
+};
 
 class PSysSoundsInterface
 {
 public:
 	// BW1W120 006d0ea0 BW1M119 0108fd10
 	static void Process();
+	// BW1W120 006d0eb0 BW1M119 0148f7b0
+	static void OnClearMap();
 };
 
 #endif /* BW1_DECOMP_P_SYS_SOUND_INCLUDED_H */

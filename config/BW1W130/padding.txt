@@ -3990,6 +3990,10 @@
 0x006D5663 copy_run 0x006D5637  # PSysShieldSphere
 0x006D5689 copy_run 0x006D5663  # PSysShieldSphere
 0x006D56A9 copy_run 0x006D5689  # PSysShieldSphere
+0x006D5743 padding_bytes 2051e81da9eaff83c40cc20800  # PSysSound
+0x006D58E2 padding_bytes 4424105f8943385e8bc35bc20800  # PSysSound
+0x006D59FB padding_bytes e97affffff  # PSysSound
+0x006D5A44 padding_bytes 89088906ff46045f5ec20400  # PSysSound
 0x006E2EDA padding_bytes b8e9e6feffff  # Rand
 0x006E4993 jmp_run 0x006E4744  # RandomBuildingPlacementDefence
 0x006E49BB jmp_run 0x006E4993  # RandomBuildingPlacementDefence
