@@ -3,10 +3,12 @@
 #include <stdio.h>  /* For sprintf */
 #include <string.h> /* For memset */
 
-#include <Lionhead/LH3DLib/development/LH3DMaterial.h> /* For struct LH3DMaterial */
-#include <Lionhead/LH3DLib/development/LH3DRender.h>   /* For struct LH3DRender */
-#include <Lionhead/LH3DLib/development/LH3DTexture.h>  /* For struct LH3DTexture */
-#include <Lionhead/LHLib/ver5.0/LHWin.h>               /* For NEW */
+#include <Lionhead/LH3DLib/development/LH3DMaterial.h>       /* For struct LH3DMaterial */
+#include <Lionhead/LH3DLib/development/LH3DRender.h>         /* For struct LH3DRender */
+#include <Lionhead/LH3DLib/development/LH3DTexture.h>        /* For struct LH3DTexture */
+#include <Lionhead/LH3DLib/development/ScriptedScreenShot.h> /* For class ScriptedScreenShot */
+#include <Lionhead/LH3DLib/development/SubMeshDrawData.h>    /* For enum SUB_MESH_DRAW_TYPE */
+#include <Lionhead/LHLib/ver5.0/LHWin.h>                     /* For NEW */
 
 #include "ColourConstants.h" /* For White */
 #include "Game.h"            /* For class GGame */
@@ -15,6 +17,7 @@
 #include "ControlMap.h"      /* For struct ControlMap */
 #include "InnerCamera.h"     /* For struct InnerCamera */
 #include "PathCreator.h"     /* For class PathCreator */
+#include "HelpText.h"        /* For HELP_TEXT_TOOLTIP_45 */
 #include "Temple.h"          /* For struct Temple */
 #include "Script.h"          /* For class GScript */
 
@@ -33,6 +36,9 @@ int                            ChallengeRoom::ScrollLineCount;
 bool32_t                       ChallengeRoom::ButtonHighlighted;
 bool32_t                       ChallengeRoom::ScrollSubMeshShown;
 SubmeshName*                   ChallengeRoom::ScrollSubMesh;
+
+static void FindTextureFilenameHiRes(char* path, unsigned long index);
+static void FindTextureFilenameLoRes(char* path, unsigned long index);
 
 TempleChallenge::TempleChallenge(GameOSFile& file)
 {
@@ -149,6 +155,88 @@ bool32_t ChallengeRoom::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES messa
 {
 	PictureRoomBase::UpdateMouse(coord, message);
 	return true;
+}
+
+void ChallengeRoom::ChallengePicturesSet(CallbackData& data, unsigned long index)
+{
+	if (GGame::g_game->temple->ActiveRoom->camera->ZoomProgress == 1.0)
+	{
+		ChallengeButtonsSet(data, index);
+		return;
+	}
+	GGame::g_game->temple->SetCameraToLookAtSubMesh(data.SubMesh, 0.0f, 0.0f, 25.0f);
+	HiResPictureIndex = index;
+	MakeHiResPicture(index);
+	HiResPictureShown = true;
+}
+
+void ChallengeRoom::ChallengePicturesGet(CallbackData& data, unsigned long index)
+{
+	if (Challenges.count > index)
+	{
+		data.Visible = SUB_MESH_DRAW_TYPE_UV_REMAP;
+		data.Material = FindPictureAndUV(index, data.U0, data.V0, data.U1, data.V1);
+		if (data.Highlighted && GGame::g_game->temple->ActiveRoom->camera->ZoomProgress == 0.0)
+		{
+			ToolTipAction = BINDABLE_ACTION_MOVE;
+			ToolTipText = HELP_TEXT_TOOLTIP_ZOOM_IN;
+			ToolTipAlign = KEYALIGN_ANCHOR_LEFT;
+		}
+		else if (data.Highlighted && GGame::g_game->temple->ActiveRoom->camera->ZoomProgress == 1.0 &&
+		         HiResPictureIndex == index && !ButtonHighlighted)
+		{
+			if (Challenges.GetAtPosition(index)->GetSuccess() != 1.0)
+			{
+				ToolTipAction = BINDABLE_ACTION_MOVE;
+				ToolTipText = HELP_TEXT_TOOLTIP_45;
+				ToolTipAlign = KEYALIGN_ANCHOR_LEFT;
+			}
+			else
+			{
+				ToolTipAction = BINDABLE_ACTION_NONE;
+				ToolTipText = 0;
+				ToolTipAlign = KEYALIGN_ANCHOR_LEFT;
+			}
+		}
+		else if (GGame::g_game->temple->ActiveRoom->camera->ZoomProgress == 1.0 && HiResPictureIndex == index &&
+		         !data.Highlighted && !ButtonHighlighted)
+		{
+			ToolTipAction = BINDABLE_ACTION_MOVE;
+			ToolTipText = HELP_TEXT_TOOLTIP_ZOOM_OUT;
+			ToolTipAlign = KEYALIGN_ANCHOR_LEFT;
+		}
+	}
+	else
+	{
+		data.Visible = false;
+		data.Material = NULL;
+	}
+}
+
+void ChallengeRoom::ChallengeButtonsGet(CallbackData& data, unsigned long index)
+{
+	if (Challenges.count > index)
+	{
+		if (Challenges.GetAtPosition(index)->GetSuccess() != 1.0)
+		{
+			data.Visible = true;
+			if (data.Highlighted)
+			{
+				ToolTipAction = BINDABLE_ACTION_MOVE;
+				ToolTipText = HELP_TEXT_TOOLTIP_45;
+				ToolTipAlign = KEYALIGN_ANCHOR_LEFT;
+				ButtonHighlighted = true;
+			}
+		}
+		else
+		{
+			data.Visible = false;
+		}
+	}
+	else
+	{
+		data.Visible = false;
+	}
 }
 
 void ChallengeRoom::ChallengeFramesSet(CallbackData& data, unsigned long index) {}
@@ -1529,6 +1617,49 @@ void ChallengeRoom::FindTextureFilenameLoResWithPath(char* path, unsigned long i
 	sprintf(path, "%s\\%s", gamePath, fileName);
 }
 
+LH3DMaterial* ChallengeRoom::FindPictureAndUV(unsigned long index, float& u0, float& v0, float& u1, float& v1)
+{
+	if (index == HiResPictureIndex)
+	{
+		u0 = 0.0f;
+		v0 = (index & 1) * 0.5;
+		u1 = u0 + 1.0;
+		v1 = v0 + 0.5;
+		return HiResPictureMaterial;
+	}
+	uint32_t picture = index % 8;
+	u0 = (picture % 2) * 0.5;
+	v0 = (picture / 2) * 0.25;
+	u1 = u0 + 0.5;
+	v1 = v0 + 0.25;
+	return LoResPictureMaterials[index / 8];
+}
+
+void ChallengeRoom::MakeHiResPicture(unsigned long index)
+{
+	DestroyHiResPicture();
+	char path[MAX_PATH];
+	FindTextureFilenameHiResWithPath(path, index / 2);
+	HiResPictureTexture = LH3DTexture::Create(path, LH3D_TEXTURE_TYPE_FILE, 0, NULL);
+	HiResPictureMaterial =
+		LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_TEXTURED_ALPHA, HiResPictureTexture);
+}
+
+void ChallengeRoom::FindScreenShot(unsigned long index)
+{
+	ScriptedScreenShot::Shot shot;
+	shot.Thumbnail = index % 8;
+	shot.FullScreen = NULL;
+	shot.Half = index % 2;
+	FindTextureFilenameHiResWithPath(shot.PictureTexture, index / 2);
+	FindTextureFilenameLoResWithPath(shot.ThumbnailTexture, index / 8);
+	if (index == HiResPictureIndex)
+	{
+		MakeHiResPicture(index);
+	}
+	ScriptedScreenShot::Request(&shot, false, NULL, NULL);
+}
+
 void ChallengeRoom::AddThingReferences(TempleChallenge* challenge)
 {
 	int count = challenge->NumValues;
@@ -1569,6 +1700,35 @@ unsigned long ChallengeRoom::GetNumberOfCompletedChallenges()
 		}
 	}
 	return completed;
+}
+
+bool32_t ChallengeRoom::CopyChallengeFiles(char* source_path, char* destination_path)
+{
+	bool32_t success = true;
+	char     fileName[0x40];
+	char     source[MAX_PATH];
+	char     destination[MAX_PATH];
+	for (unsigned long i = 0; i < 11; i++)
+	{
+		FindTextureFilenameHiRes(fileName, i);
+		sprintf(source, "%s\\%s", source_path, fileName);
+		sprintf(destination, "%s\\%s", destination_path, fileName);
+		if (!CopyFileA(source, destination, FALSE))
+		{
+			success = false;
+		}
+	}
+	for (unsigned long j = 0; j < 3; j++)
+	{
+		FindTextureFilenameLoRes(fileName, j);
+		sprintf(source, "%s\\%s", source_path, fileName);
+		sprintf(destination, "%s\\%s", destination_path, fileName);
+		if (!CopyFileA(source, destination, FALSE))
+		{
+			success = false;
+		}
+	}
+	return success;
 }
 
 bool32_t ChallengeRoom::CreateChallengeFiles(char* path)

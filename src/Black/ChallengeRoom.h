@@ -586,6 +586,13 @@ public:
 	// BW1W120 00784390 BW1M119 011b58e0
 	static bool32_t ChallengeScrollSet(CallbackData& data);
 
+	// BW1W120 00784570 BW1M119 inlined
+	static LH3DMaterial* FindPictureAndUV(unsigned long index, float& u0, float& v0, float& u1, float& v1);
+	// BW1W120 00784640 BW1M119 011b5690
+	static void MakeHiResPicture(unsigned long index);
+	// BW1W120 00784690 BW1M119 011b55c0
+	static void FindScreenShot(unsigned long index);
+
 	// Override methods
 
 	// BW1W120 00781d20 BW1M119 011bcc70
