@@ -445,7 +445,8 @@ LH_RETURN LHLobby::StartInternalMessageServer(LHLobbyChannel* channel, unsigned 
 		else
 			transportInfo = server->GetConnectionAcceptorInfo();
 		channel->InternalMessageServer = server;
-		return SendStartMServeResult(channel->GetName(), true, transportInfo, channel->InternalMessageServer->Mode);
+		LH_OPERATING_MODE serverMode = server->Mode;
+		return SendStartMServeResult(channel->GetName(), true, transportInfo, serverMode);
 	}
 	SendStartMServeResult(channel->GetName(), false, NULL, LH_OPERATING_MODE_NONE);
 	return LH_FAIL;
@@ -653,7 +654,7 @@ restartAdd:
 			bool32_t  found = false;
 			for (LHLinkedListIterator<LHPlayer*> lanIt = LANPlayerList.GetStart(); lanIt; lanIt++)
 			{
-				if (lanIt.Get()->UserId == player->UserId)
+				if (lanIt.Get()->UserId.id == player->UserId.id)
 				{
 					found = true;
 					break;
@@ -678,7 +679,7 @@ restartRemove:
 		{
 			for (LHLinkedListIterator<LHPlayer*> playerIt = lobbyIt.Get()->Players.GetStart(); playerIt; playerIt++)
 			{
-				if (player->UserId == playerIt.Get()->UserId)
+				if (player->UserId.id == playerIt.Get()->UserId.id)
 				{
 					found = true;
 					break;
