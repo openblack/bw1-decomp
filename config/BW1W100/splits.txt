@@ -2577,6 +2577,7 @@ Black/ScriptComputerPlayer.cpp:
 	.rdata      start:0x00879310 end:0x00879314
 	.CRT$XCU    start:0x008F6FA0 end:0x008F6FA4 align:4
 	.data       start:0x00B2F720 end:0x00B2F770
+	.bss        start:0x00CB69C8 end:0x00CB69D0
 
 Black/ScriptContainer.cpp:
 	.text       start:0x00689850 end:0x0068AD10

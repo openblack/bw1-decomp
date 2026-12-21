@@ -4019,6 +4019,7 @@
 0x006F2F18 jmp_run 0x006F2D9B  # ScriptCamera
 0x006F2F88 copy_run 0x006F2F18  # ScriptCamera
 0x006F2FF8 jmp_run 0x006F2F88  # ScriptCamera
+0x006F312B padding_bytes 5e83c410c3  # ScriptComputerPlayer
 0x006F3C7B jmp_run 0x006F3B27  # ScriptContainer
 0x006F3CA3 copy_run 0x006F3C7B  # ScriptContainer
 0x006F3DC8 copy_run 0x006F3CA3  # ScriptContainer
