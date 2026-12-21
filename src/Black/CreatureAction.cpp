@@ -2271,10 +2271,9 @@ int CreatureAgenda::ConstructSubActionsForSleepAtPos(unsigned long param_1)
 {
 	LHPoint home;
 	GLandscape::ConvertMapCoordToLandscapePoint(creature->HomePos, home);
-	SubActionAgenda.AddSubAction(
-		CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
-		NEW(1934) SubArgumentPointAndFloat(home, creature->GetHeight() > 5.0f ? 5.0f : creature->GetHeight()),
-		&Creature::LookWhileGoingTowardsPoint, NULL);
+	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
+	                             NEW(1934) SubArgumentPointAndFloat(home, min(5.0f, creature->GetHeight())),
+	                             &Creature::LookWhileGoingTowardsPoint, NULL);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_FACE_DOWN_SLOPE, NULL, NULL, NULL);
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_SLEEP, NULL, NULL, NULL);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION, NEW(1937) SubArgumentInteger(0x3f),
@@ -3660,10 +3659,9 @@ int CreatureAgenda::ConstructSubActionsForGoHome(unsigned long param_1)
 	LHPoint home;
 	GLandscape::ConvertMapCoordToLandscapePoint(creature->HomePos, home);
 	creature->mind->agenda.Destination = creature->HomePos;
-	SubActionAgenda.AddMainSubAction(
-		CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
-		NEW(3042) SubArgumentPointAndFloat(home, creature->GetHeight() > 5.0f ? 5.0f : creature->GetHeight()),
-		&Creature::LookWhileGoingTowardsPoint, NULL);
+	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
+	                                 NEW(3042) SubArgumentPointAndFloat(home, min(5.0f, creature->GetHeight())),
+	                                 &Creature::LookWhileGoingTowardsPoint, NULL);
 	return 0;
 }
 
@@ -3997,10 +3995,9 @@ int CreatureAgenda::ConstructSubActionsForGoHomeToRecover(unsigned long param_1)
 {
 	LHPoint home;
 	GLandscape::ConvertMapCoordToLandscapePoint(creature->HomePos, home);
-	SubActionAgenda.AddSubAction(
-		CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
-		NEW(3340) SubArgumentPointAndFloat(home, creature->GetHeight() > 5.0f ? 5.0f : creature->GetHeight()),
-		&Creature::LookWhileGoingTowardsPoint, NULL);
+	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
+	                             NEW(3340) SubArgumentPointAndFloat(home, min(5.0f, creature->GetHeight())),
+	                             &Creature::LookWhileGoingTowardsPoint, NULL);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_FACE_DOWN_SLOPE, NULL, NULL, NULL);
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_REST_TO_GET_BETTER, NULL, NULL, NULL);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION, NEW(3343) SubArgumentInteger(0x3f),
@@ -5343,7 +5340,7 @@ int CreatureAgenda::ConstructSubActionsForDanceOutsideWorshipSite(unsigned long 
 
 int CreatureAgenda::ConstructSubActionsForDanceAroundArtefact(unsigned long param_1)
 {
-	float distance = 4.0f * creature->GetHeight() < 50.0f ? 4.0f * creature->GetHeight() : 50.0f;
+	float distance = min(4.0f * creature->GetHeight(), 50.0f);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GO_NEAR_OBJECT,
 	                             NEW(4336) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, distance),
 	                             &Creature::LookWhileGoingTowardsObject, NULL);
@@ -6873,10 +6870,9 @@ int CreatureAgenda::ConstructSubActionsForTakeToyHome(unsigned long param_1)
 	GLandscape::ConvertMapCoordToLandscapePoint(creature->HomePos, home);
 	home.x += (GAME_FLOAT_RAND(5487, 10.0f)) - 5.0f;
 	home.z += (GAME_FLOAT_RAND(5488, 10.0f)) - 5.0f;
-	SubActionAgenda.AddSubAction(
-		CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
-		NEW(5489) SubArgumentPointAndFloat(home, creature->GetHeight() > 5.0f ? 5.0f : creature->GetHeight()),
-		&Creature::LookWhileGoingTowardsPoint, &Creature::SetFaceForActionCompassion);
+	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
+	                             NEW(5489) SubArgumentPointAndFloat(home, min(5.0f, creature->GetHeight())),
+	                             &Creature::LookWhileGoingTowardsPoint, &Creature::SetFaceForActionCompassion);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_DISCARD,
 	                             NEW(5490) SubArgumentInteger(GAME_RAND(5490, 10) > 1 ? 97 : 95), NULL,
 	                             &Creature::SetFaceForActionCompassion);

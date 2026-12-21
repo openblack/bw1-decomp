@@ -14,6 +14,8 @@
 #include "Utils.h"                /* For GUtils::GetDistanceInMetres */
 #include "MapCoordsMeters.h"      /* For MapCoords::MetersX */
 
+#include <minmax.h>
+
 CreatureActionOpinions::CreatureActionOpinions(const CreatureInfo* info)
 {
 	for (uint32_t i = 0; i < NUM_CREATURE_ACTIONS; i++)
@@ -95,10 +97,7 @@ float Creature::HowEdibleIsObjectAfterCrush(CreaturePlan& plan)
 float Creature::HowNearIsHome(CreaturePlan& plan)
 {
 	float distance = GUtils::GetDistanceInMetres(Pos, HomePos);
-	if (distance >= 250.0f)
-	{
-		distance = 250.0f;
-	}
+	distance = min(distance, 250.0f);
 	return (1.0f - distance * InverseHomeRange) * 2.0f - 1.0f;
 }
 
@@ -160,10 +159,7 @@ float Creature::HowNearIsPlayer(CreaturePlan& plan)
 	if (GetPlayer() != NULL)
 	{
 		float distance = GUtils::GetDistanceInMetres(Pos, GetNearestCameraInterfaceStatus()->Pos);
-		if (distance >= 500.0f)
-		{
-			distance = 500.0f;
-		}
+		distance = min(distance, 500.0f);
 		return 1.0f - distance / 500.0f;
 	}
 	return 0.0f;
@@ -177,10 +173,7 @@ float Creature::HowNearIsSea(CreaturePlan& plan)
 	                                     1))
 	{
 		float distance = GUtils::GetDistanceInMetres(Pos, sea);
-		if (distance >= 300.0f)
-		{
-			distance = 300.0f;
-		}
+		distance = min(distance, 300.0f);
 		return (1.0f - distance / 300.0f) * 1.5f - 1.0f;
 	}
 	return -1.0f;
@@ -243,10 +236,7 @@ float Creature::HowNearIsCamera(CreaturePlan& plan)
 		LHPoint   cameraPos = GetNearestCameraInterfaceStatus()->GetCameraPos();
 		MapCoords camera(cameraPos.x, cameraPos.z);
 		float     distance = GUtils::GetDistanceInMetres(Pos, camera);
-		if (distance >= 250.0f)
-		{
-			distance = 250.0f;
-		}
+		distance = min(distance, 250.0f);
 		return 1.0f - distance * InverseHomeRange;
 	}
 	return 0.0f;
@@ -260,7 +250,8 @@ float Creature::HowMuchFriendNeedsToKnowFireball(CreaturePlan& plan)
 		if (friendCreature != NULL)
 		{
 			float skill = friendCreature->mind->learning.GetSkillAtAction(CREATURE_CAST_FIREBALL);
-			return skill < 0.0f ? 0.0f : (skill > 1.0f ? 1.0f : skill);
+			CLAMP(skill, 0.0f, 1.0f);
+			return skill;
 		}
 	}
 	return 0.0f;
@@ -274,7 +265,8 @@ float Creature::HowMuchFriendNeedsToKnowLightning(CreaturePlan& plan)
 		if (friendCreature != NULL)
 		{
 			float skill = friendCreature->mind->learning.GetSkillAtAction(CREATURE_CAST_LIGHTNING_BOLT);
-			return skill < 0.0f ? 0.0f : (skill > 1.0f ? 1.0f : skill);
+			CLAMP(skill, 0.0f, 1.0f);
+			return skill;
 		}
 	}
 	return 0.0f;
@@ -288,7 +280,8 @@ float Creature::HowMuchFriendNeedsToKnowMagicFood(CreaturePlan& plan)
 		if (friendCreature != NULL)
 		{
 			float skill = friendCreature->mind->learning.GetSkillAtAction(CREATURE_CAST_MAGIC_FOOD);
-			return skill < 0.0f ? 0.0f : (skill > 1.0f ? 1.0f : skill);
+			CLAMP(skill, 0.0f, 1.0f);
+			return skill;
 		}
 	}
 	return 0.0f;
@@ -302,7 +295,8 @@ float Creature::HowMuchFriendNeedsToKnowMagicWood(CreaturePlan& plan)
 		if (friendCreature != NULL)
 		{
 			float skill = friendCreature->mind->learning.GetSkillAtAction(CREATURE_CAST_MAGIC_WOOD);
-			return skill < 0.0f ? 0.0f : (skill > 1.0f ? 1.0f : skill);
+			CLAMP(skill, 0.0f, 1.0f);
+			return skill;
 		}
 	}
 	return 0.0f;

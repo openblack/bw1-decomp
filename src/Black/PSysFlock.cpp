@@ -6,6 +6,7 @@
 #include "PSysAtomCore.h"
 #include "PSysManager.h"
 #include "PSysRules.h"
+#include <minmax.h>
 
 enum FLOCK_ACCN_TYPE
 {
@@ -57,7 +58,7 @@ void UR_Rope::OnLoaded()
 {
 	if (AverageDirections < 0.0f || AverageDirections > 1.0f)
 	{
-		AverageDirections = AverageDirections > 0.0f ? (AverageDirections < 1.0f ? AverageDirections : 1.0f) : 0.0f;
+		AverageDirections = CLAMPED(AverageDirections, 0.0f, 1.0f);
 	}
 }
 

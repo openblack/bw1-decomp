@@ -12,6 +12,7 @@
 #include "Landscape.h"
 #include <Lionhead/LH3DLib/development/LH3DAnim.h>
 #include "Game3DObject.h"
+#include <minmax.h>
 
 inline JustWholeMapXZ Villager::GetScriptDestinationPos()
 {
@@ -58,7 +59,7 @@ bool32_t Villager::SetupScriptWanderToPos(const MapCoords& pos, float radius, un
 {
 	ScriptWanderCentre.Init(pos);
 	ScriptWanderRadius = radius;
-	unsigned int max_wander_turns = (min_turns + 1 > max_turns) ? (min_turns + 1) : max_turns;
+	unsigned int max_wander_turns = max(min_turns + 1, max_turns);
 	WanderArea.x = min_turns;
 	WanderArea.z = max_wander_turns;
 	return SetupNewScriptWander();
