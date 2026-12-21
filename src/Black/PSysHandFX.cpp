@@ -394,16 +394,7 @@ void PHandFX::Band::Draw(PHandFX* fx, float time, const LHMatrix& hand)
 	matrix._43 = Index * fx->BandSpacing + fx->BandHeight;
 	if (fraction >= 1.0f)
 	{
-		float cosine = cosf(Angle);
-		float sine = sinf(Angle);
-		for (int row = 0; row < HAND_FX_BAND_ROTATED_ROWS; row++)
-		{
-			float* axes = &matrix.m[row * 3];
-			float  x = axes[0];
-			float  y = axes[1];
-			axes[0] = x * cosine + y * sine;
-			axes[1] = y * cosine - x * sine;
-		}
+		matrix.PostRotateZ(Angle);
 	}
 	matrix.PostMultiply(hand);
 
@@ -415,10 +406,7 @@ void PHandFX::Band::Draw(PHandFX* fx, float time, const LHMatrix& hand)
 		start.PostMultiply(LH3DTech::g_camera_to_world);
 		if (Attached)
 		{
-			for (int i = 0; i < HAND_FX_MATRIX_ENTRIES; i++)
-			{
-				Object->matrix.m[i] = (matrix.m[i] - start.m[i]) * fraction + start.m[i];
-			}
+			Object->matrix.SetBlend(start, matrix, fraction);
 		}
 		else
 		{
@@ -570,16 +558,7 @@ HandGlow::~HandGlow()
 void HandGlow::DrawAt(const LHMatrix& matrix, float scale)
 {
 	Object->matrix = matrix;
-	LHMatrix& objectMatrix = Object->matrix;
-	objectMatrix.m[0] *= Scale;
-	objectMatrix.m[1] *= Scale;
-	objectMatrix.m[2] *= Scale;
-	objectMatrix.m[3] *= Scale;
-	objectMatrix.m[4] *= Scale;
-	objectMatrix.m[5] *= Scale;
-	objectMatrix.m[6] *= Scale;
-	objectMatrix.m[7] *= Scale;
-	objectMatrix.m[8] *= Scale;
+	Object->matrix.ScaleMatrixOnly(Scale);
 	Object->scale = scale * Scale;
 	if (VolFX != NULL)
 	{
@@ -734,39 +713,20 @@ void HandGlows::Draw(LH3DCreature* creature)
 		matrix.NormaliseMatrixOnly();
 		if (type == HAND_GLOW_BODY_PART_LEFT_HAND || type == HAND_GLOW_BODY_PART_RIGHT_HAND)
 		{
-			matrix._41 = grasp.x;
-			matrix._42 = grasp.y;
-			matrix._43 = grasp.z;
+			matrix.SetTranslateOnly(grasp);
 		}
 		else if (type == HAND_GLOW_BODY_PART_HEAD)
 		{
 			glow->Time += (int)LH3DTech::g_game_time_inc * HAND_GLOW_HEAD_SPIN_SPEED * MILLISECONDS_TO_SECONDS;
 			float spin = glow->Time;
-			matrix._11 = cosf(spin);
-			matrix._12 = 0.0f;
-			matrix._13 = sinf(spin);
-			matrix._21 = 0.0f;
-			matrix._22 = 1.0f;
-			matrix._23 = 0.0f;
-			matrix._31 = -sinf(spin);
-			matrix._32 = 0.0f;
-			matrix._33 = cosf(spin);
-			matrix._41 = creature->DynamicShadow->matrix._41;
-			matrix._42 = creature->DynamicShadow->matrix._42;
-			matrix._43 = creature->DynamicShadow->matrix._43;
+			matrix.SetRotationY(spin);
+			matrix.SetTranslateOnly(creature->DynamicShadow->matrix.GetPos());
 			matrix._42 += HAND_GLOW_HEAD_HEIGHT * creature->Size1 * HAND_GLOW_HEAD_HEIGHT_PER_SIZE;
 		}
 
 		float scale = HAND_GLOW_SHADOW_SCALE * creature->DynamicShadow->scale;
-		matrix._11 *= scale;
-		matrix._12 *= scale;
-		matrix._13 *= scale;
-		matrix._21 *= scale;
-		matrix._22 *= scale;
-		matrix._23 *= scale;
-		matrix._31 = matrix._31 * scale * HAND_GLOW_MIRROR;
-		matrix._32 = matrix._32 * scale * HAND_GLOW_MIRROR;
-		matrix._33 = matrix._33 * scale * HAND_GLOW_MIRROR;
+		matrix.ScaleMatrixOnly(scale);
+		matrix.PreScale(1.0f, 1.0f, HAND_GLOW_MIRROR);
 		glow->DrawAt(matrix, scale);
 	}
 }
