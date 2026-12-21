@@ -206,7 +206,7 @@ bool32_t CreatureSubActionAgenda::Save(GameOSFile& file)
 		file.WriteIt(subAction.Point);
 		file.WriteIt((uint32_t&)subAction.Float);
 		file.WriteIt(subAction.Spell);
-		file.WriteIt(subAction.SecondInteger);
+		file.WriteIt((int&)subAction.SecondInteger);
 		if (subAction.OrderTarget != NULL)
 		{
 			file.WritePtr(subAction.OrderTarget);
@@ -222,7 +222,7 @@ bool32_t CreatureSubActionAgenda::Save(GameOSFile& file)
 	return true;
 }
 
-bool32_t CreatureSubActionAgenda::Load(GameOSFile& file)
+bool32_t CreatureSubActionAgenda::Load(GameOSFile& file, Creature* owner)
 {
 	file.ReadIt(IsNewSubAction);
 	IsNewSubAction = true;
@@ -243,7 +243,7 @@ bool32_t CreatureSubActionAgenda::Load(GameOSFile& file)
 		file.ReadIt(subAction.Point);
 		file.ReadIt((uint32_t&)subAction.Float);
 		file.ReadIt(subAction.Spell);
-		file.ReadIt(subAction.SecondInteger);
+		file.ReadIt((int&)subAction.SecondInteger);
 		GameThing* thing;
 		file.ReadPtr(&thing);
 		if (thing != NULL)
@@ -354,7 +354,7 @@ bool32_t Creature::Load(GameOSFile& file)
 			file.ReadPtr((GameThing**)&SavedActivityObject);
 			file.ReadPtr((GameThing**)&SavedObjectToActOn);
 			file.ReadPtr((GameThing**)&SavedObjectToUse);
-			SubActionAgenda.Load(file);
+			SubActionAgenda.Load(file, this);
 		}
 		for (int glow = 0; glow < HAND_GLOW_TYPE_LAST; glow++)
 		{
@@ -487,7 +487,7 @@ bool Creature::CanLoad3D(char* name)
 
 LH3DCreature* Creature::Load3D(char* name)
 {
-	char path[248];
+	char path[256];
 	sprintf(path, CREATURE_PHYSIQUE_PATH, name);
 	Archive archive(path, LH_FILE_READ_ONLY);
 	if (archive.IsOpen())
@@ -495,7 +495,7 @@ LH3DCreature* Creature::Load3D(char* name)
 		unsigned long creatureType;
 		archive >> creatureType;
 		LH3DCreature* creature3d = NEW(577) LH3DCreature(NULL, LHPoint(0.0f, 0.0f, 0.0f), NULL);
-		char          binaryName[MAX_PATH];
+		char          binaryName[256];
 		sprintf(binaryName, "%s", CreatureFileName::Table[creatureType].BinaryName);
 		if (!creature3d->LoadBinary(binaryName, false))
 		{
