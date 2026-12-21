@@ -94,6 +94,8 @@ public:
 	void SetOnHand(Creature* creature);
 	// BW1W120 inlined BW1M119 0108ddc0
 	bool32_t IsActivated() { return Activated; }
+	// BW1W120 inlined BW1M119 inlined
+	LEASH_TYPE GetLeashType() const { return LeashType; }
 	// BW1W120 inlined BW1M119 01244b60
 	GameThingWithPos* GetObjectAttachedTo() const { return ObjectAttachedTo; }
 	// BW1W120 inlined BW1M119 inlined
