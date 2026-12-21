@@ -104,8 +104,6 @@ FragMesh::~FragMesh()
 }
 
 // BW1W120 007f7120 BW1M119 null
-bool32_t TriangleUsesVertex(int vertex_index, LH3DTriangle* triangle);
-
 bool32_t TriangleUsesVertex(int vertex_index, LH3DTriangle* triangle)
 {
 	if (vertex_index != triangle->A && vertex_index != triangle->B && vertex_index != triangle->C)
