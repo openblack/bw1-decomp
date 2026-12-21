@@ -13,29 +13,18 @@
 #include "LH3DTech.h"      /* For LH3DTech */
 #include "SnowCover.h"     /* For SnowCover */
 
-// BW1W120 00c371a8 BW1M119 011ceb04 (LHCombined Release)
-int FragMesh::DoThickness = 1;
-// BW1W120 00c371ac BW1M119 011ceb08 (LHCombined Release)
-int FragMesh::DoBacks = 1;
-// BW1W120 00c371b0 BW1M119 011ceb0c (LHCombined Release)
+int           FragMesh::DoThickness = 1;
+int           FragMesh::DoBacks = 1;
 unsigned long FragPrimitive::g_color = 0xffffffff;
-// BW1W120 00e9a0f8 BW1M119 011f7108 (LHCombined Release)
 unsigned long FragPrimitive::g_color_spec;
 
-// BW1W120 00e920e8 BW1M119 011f710c (LHCombined Release)
-int is_melted;
-// BW1W120 00e920ec BW1M119 011f7110 (LHCombined Release)
-long num_in_old_primitive;
-// BW1W120 00e920f0 BW1M119 011f7114 (LHCombined Release)
-long num_in_new_primitive;
-// BW1W120 00e920f4 BW1M119 011f7118 (LHCombined Release)
-float TempUV[2048];
-// BW1W120 00e940f4 BW1M119 011f9118 (LHCombined Release)
-long TempTriangles[1024];
-// BW1W120 00e950f4 BW1M119 011fa118 (LHCombined Release)
+int       is_melted;
+long      num_in_old_primitive;
+long      num_in_new_primitive;
+float     TempUV[2048];
+long      TempTriangles[1024];
 LH3DColor TempColors[2048];
-// BW1W120 00e970f8 BW1M119 011fc118 (LHCombined Release)
-LHPoint TempWorldPoints[1024];
+LHPoint   TempWorldPoints[1024];
 
 void FragMesh::SetToZero()
 {
@@ -115,6 +104,7 @@ FragMesh::~FragMesh()
 }
 
 // BW1W120 007f7120 BW1M119 null
+bool32_t TriangleUsesVertex(int vertex_index, LH3DTriangle* triangle);
 
 bool32_t TriangleUsesVertex(int vertex_index, LH3DTriangle* triangle)
 {
@@ -246,9 +236,9 @@ FragPrimitive::FragPrimitive(LH3DPrimitive* primitive, LHMatrix* matrix, long su
 			tri->Level = 3;
 		}
 		tri->OriginalLevel = tri->Level;
-		tri->neighbours[0] = -1;
-		tri->neighbours[1] = -1;
-		tri->neighbours[2] = -1;
+		tri->Neighbours[0] = -1;
+		tri->Neighbours[1] = -1;
+		tri->Neighbours[2] = -1;
 	}
 }
 
@@ -297,23 +287,23 @@ void FragTriangle::Fragment(FragTriangle* result)
 	result[0].Level = Level - 1;
 	result[0].OriginalLevel = OriginalLevel - 1;
 	result[0].vertices[0] = vertices[longestEdge];
-	result[0].neighbours[0] = neighbours[longestEdge];
+	result[0].Neighbours[0] = Neighbours[longestEdge];
 	result[0].vertices[1].Pos = midpointPos;
 	result[0].vertices[1].Uv.x = midpointU;
 	result[0].vertices[1].Uv.y = midpointV;
-	result[0].neighbours[1] = -1;
+	result[0].Neighbours[1] = -1;
 	result[0].vertices[2] = vertices[otherVertex];
-	result[0].neighbours[2] = neighbours[otherVertex];
+	result[0].Neighbours[2] = Neighbours[otherVertex];
 	result[1].Level = Level - 1;
 	result[1].vertices[0].Pos = midpointPos;
 	result[1].vertices[0].Uv.x = midpointU;
 	result[1].vertices[0].Uv.y = midpointV;
 	result[1].OriginalLevel = OriginalLevel - 1;
-	result[1].neighbours[0] = neighbours[longestEdge];
+	result[1].Neighbours[0] = Neighbours[longestEdge];
 	result[1].vertices[1] = vertices[nextVertex];
-	result[1].neighbours[1] = neighbours[nextVertex];
+	result[1].Neighbours[1] = Neighbours[nextVertex];
 	result[1].vertices[2] = vertices[otherVertex];
-	result[1].neighbours[2] = -1;
+	result[1].Neighbours[2] = -1;
 }
 
 FragPrimitive::~FragPrimitive()
@@ -444,7 +434,7 @@ void FragPrimitive::FixAttachedEdges()
 	{
 		for (int edge = 0; edge < 3; edge++)
 		{
-			triangle[i].neighbours[edge] = -1;
+			triangle[i].Neighbours[edge] = -1;
 		}
 	}
 	FragTriangle* tri = triangle;
@@ -457,15 +447,15 @@ void FragPrimitive::FixAttachedEdges()
 			{
 				if (triangle_shares_with(&tri->vertices[0], &tri->vertices[1], other))
 				{
-					tri->neighbours[0] = otherIndex;
+					tri->Neighbours[0] = otherIndex;
 				}
 				if (triangle_shares_with(&tri->vertices[1], &tri->vertices[2], other))
 				{
-					tri->neighbours[1] = otherIndex;
+					tri->Neighbours[1] = otherIndex;
 				}
 				if (triangle_shares_with(&tri->vertices[2], &tri->vertices[0], other))
 				{
-					tri->neighbours[2] = otherIndex;
+					tri->Neighbours[2] = otherIndex;
 				}
 			}
 			other++;
