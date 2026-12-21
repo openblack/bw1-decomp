@@ -10,6 +10,7 @@
 #include <Lionhead/LH3DLib/development/LH3DTech.h> /* For LH3DTech::g_camera */
 #include <Lionhead/LH3DLib/development/LHCoord.h>
 #include <Lionhead/LH3DLib/development/LHCoordF.h>
+#include <Lionhead/LH3DLib/development/LHMatrix.h> /* For LHMatrix */
 
 #include "Camera.h"
 #include "Game.h"
@@ -338,13 +339,14 @@ void GestureSystemDataList::CalculateGesturePacket(GestureSystem* system, Gestur
 		GUtils::SetPointFromScreenPointAndDistance(&edgeScreen, distance, &edge);
 		LHPoint camera;
 		GGame::g_game->GetCamera()->GetPosition(camera);
-		LHPoint centreOffset = position - camera;
-		LHPoint edgeOffset = edge - camera;
-		float   angle = GGame::g_game->GetCamera()->CalculateRotationAngleY();
-		float   cosAngle = cos(angle);
-		float   sinAngle = -sin(angle);
-		LHPoint rotatedCentre(centreOffset.x * cosAngle + centreOffset.z * sinAngle, centreOffset.y, centreOffset.z);
-		LHPoint rotatedEdge(edgeOffset.x * cosAngle + edgeOffset.z * sinAngle, edgeOffset.y, edgeOffset.z);
+		LHPoint  centreOffset = position - camera;
+		LHPoint  edgeOffset = edge - camera;
+		LHPoint  rotatedCentre = centreOffset;
+		LHPoint  rotatedEdge = edgeOffset;
+		LHMatrix rotation;
+		rotation.SetRotationY(GGame::g_game->GetCamera()->CalculateRotationAngleY());
+		rotation.TransformPoint(rotatedCentre);
+		rotation.TransformPoint(rotatedEdge);
 		size = (float)fabs(rotatedCentre.x - rotatedEdge.x) * GESTURE_PACKET_SIZE_SCALE;
 		break;
 	}

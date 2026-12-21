@@ -1,3 +1,5 @@
+#include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
+#include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
 #include "GameTimeConstants.h"
 #include "Villager.h"
 
@@ -12,18 +14,59 @@
 #include "Town.h"
 #include "TownCentre.h"
 #include "Tree.h"
+#include "Utils.h"
 #include "VillagerInfo.h"
 
 // BW1W120 00756d30 BW1M119 0157b5f0
 bool32_t Villager::InteractDecideWhatToDoForOtherVillager()
 {
-	return 0;
+	MapCoords pos = Pos;
+	int       count = 9;
+	long      spiralX = 1;
+	long      spiralZ = 1;
+	for (; count != 0;)
+	{
+		for (Object* object = pos.GetFirstObjectFixed(); object != NULL; object = object->GetMapChild(pos))
+		{
+			if (object != this && object->IsAvailable() && object->IsAbode())
+			{
+				Abode* abode = dynamic_cast<Abode*>(object);
+				if (CheckMoveHouse(abode) == true)
+					return true;
+			}
+		}
+		count--;
+		pos += *GUtils::Spiral(spiralX, spiralZ);
+	}
+	return DecideWhatToDo();
 }
 
 // BW1W120 00756e10 BW1M119 0157b580
 bool32_t Villager::InteractDecideWhatToDo()
 {
 	return DecideWhatToDo();
+}
+
+uint32_t Villager::GetDiscipleInteractState()
+{
+	switch (DiscipleType)
+	{
+	case VILLAGER_DISCIPLE_FARMER:
+		return VILLAGER_STATE_CHECK_INTERACT_WITH_FIELD;
+	case VILLAGER_DISCIPLE_FORESTER:
+		return VILLAGER_STATE_CHECK_INTERACT_WITH_TREE;
+	case VILLAGER_DISCIPLE_FISHERMAN:
+		return VILLAGER_STATE_CHECK_INTERACT_WITH_FISH_FARM;
+	case VILLAGER_DISCIPLE_BREEDER:
+		return VILLAGER_STATE_CHECK_INTERACT_WITH_VILLAGER;
+	case VILLAGER_DISCIPLE_BUILDER:
+	case VILLAGER_DISCIPLE_MISSIONARY:
+	case VILLAGER_DISCIPLE_CRAFTSMAN:
+	case VILLAGER_DISCIPLE_CHANGE_HOUSE:
+		return VILLAGER_STATE_CHECK_INTERACT_WITH_ABODE;
+	default:
+		return 0;
+	}
 }
 
 // BW1W120 00757180 BW1M119 0157b170

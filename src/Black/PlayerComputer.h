@@ -40,6 +40,9 @@ class GameOSFile;
 
 #define COMPUTER_PLAYER_SCRIPT_PAUSE_TIME 60.0f
 
+#define PLAYER_ACTION_ESTIMATE_TIME_VERY_SHORT  0.1f
+#define PLAYER_ACTION_ESTIMATE_TIME_FOR_GESTURE 8.0f
+
 class GComputerAttitudeToPlayer : public GameThing
 {
 public:
@@ -939,6 +942,9 @@ public:
 	int SubStatePerformCreateFoodFromContainer(LHLinkedList<PlayerSubActionArgument*>& arguments);
 	// BW1W120 00655160 BW1M119 014a63d0
 	int SubStatePerformCreateWoodFromContainer(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00655170 BW1M119 014a6090
+	int SupportSubStatePerformCreateResourceFromContainer(LHLinkedList<PlayerSubActionArgument*>& arguments,
+	                                                      RESOURCE_TYPE                           type);
 	// BW1W120 00655330 BW1M119 014a5e60
 	int SubStatePerformSetCreatureSpeedForJourney(LHLinkedList<PlayerSubActionArgument*>& arguments);
 	// BW1W120 00655470 BW1M119 014a5cf0
