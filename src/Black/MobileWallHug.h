@@ -290,9 +290,6 @@ template <bool clockwise> struct MobileWallHug_InCircleStuff
 	}
 };
 
-#define SUB_COLLIDE_BLOCK_SHIFT           13
-#define SUB_COLLIDE_BLOCKS_PER_CELL_SHIFT 3
-
 struct SubCollideBlockPos
 {
 	uint16_t x; /* 0x0 */
