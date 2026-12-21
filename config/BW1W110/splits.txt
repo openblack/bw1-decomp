@@ -2549,7 +2549,7 @@ Black/PSysShield.cpp:
 	.data       start:0x00BF8868 end:0x00BF88A8
 	.bss        start:0x00D3DB10 end:0x00D3DB34
 
-Black/DefensiveSphere.cpp:
+Black/PSysShieldSphere.cpp:
 	.text       start:0x006C60E0 end:0x006C6230
 	.rdata      start:0x0092A2C0 end:0x0092A3D0
 	.rdata$r    start:0x009A80B8 end:0x009A810C
