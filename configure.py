@@ -1385,7 +1385,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/MPFEDatabase.cpp", pch=False),
             GameCodeObject(Matching, "Black/MPFEDownloads.cpp"),
             GameCodeObject(Matching, "Black/MPFEFileTransfer.cpp", pch=False),
-            GameCodeObject(NonMatching, "Black/MPFEFindGame.cpp"),
+            GameCodeObject(Matching, "Black/MPFEFindGame.cpp"),
             GameCodeObject(NonMatching, "Black/MPFEGameStartMessages.cpp", pch=False),
             GameCodeObject(Matching, "Black/MPFELogin.cpp"),
             GameCodeObject(Matching, "Black/MPFEMapMessages.cpp", pch=False),

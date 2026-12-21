@@ -27,6 +27,9 @@ static void InternetPressed(SetupBox* box, SetupControl* control);
 
 MPFEFindGame MPFEFindGame::Instance;
 
+static uint32_t UnusedStatic;
+static uint32_t UnusedStatic2 = 0;
+
 MPFEFindGame::MPFEFindGame()
 {
 	BackButton = NULL;
