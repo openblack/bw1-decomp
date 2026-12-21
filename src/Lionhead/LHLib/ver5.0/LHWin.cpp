@@ -63,11 +63,11 @@ char LHKeyToAsciiTable[LH_KEY_TO_ASCII_TABLE_SIZE] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-// BW1W120 009a161c
+// BW1W120 009a161c BW1M119 011b1500 (LHCombined Release)
 const unsigned short LH_MOD_SHIFT = LHKEYMOD_SHIFT;
-// BW1W120 009a161e
+// BW1W120 009a161e BW1M119 011b1502 (LHCombined Release)
 const unsigned short LH_MOD_CTRL = LHKEYMOD_CTRL;
-// BW1W120 009a1620
+// BW1W120 009a1620 BW1M119 011b1504 (LHCombined Release)
 const unsigned short LH_MOD_ALT = LHKEYMOD_ALT;
 
 LHSys::LHSys() {}
