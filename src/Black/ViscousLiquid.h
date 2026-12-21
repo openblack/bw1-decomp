@@ -35,7 +35,7 @@ struct FragTriangle
 {
 	int        Group;
 	FragVertex vertices[0x3];
-	int        neighbours[0x3];
+	int        Neighbours[0x3];
 	int        Index;
 	int        Level;
 	int        OriginalLevel;
