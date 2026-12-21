@@ -726,7 +726,7 @@ long MapCoords::GetCollideStep() const
 	return ToMap()->IsFixed() ? MAP_COORDS_UNITS_PER_BLOCK : MAP_COORDS_FRACTION_MAX + 1;
 }
 
-long MapCoords::GetGlobalCollideStep() const
+long MapCoords::GetGlobalCollideStep()
 {
 	return GMap::GetCollideStep();
 }
