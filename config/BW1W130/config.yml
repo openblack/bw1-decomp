@@ -1526,6 +1526,32 @@ add_relocations:
     type: x86_abs32
     target: '?g_CreatureInitialDesireInfos@CreatureInitialDesireInfo@@2PAV1@A'
     addend: 0x4610
+# CreatureMental::UpdateLessonText walks g_CreatureInitialDesireInfos by its lesson text members.
+  - source: 0x004E3BDC
+    type: x86_abs32
+    target: '?g_CreatureInitialDesireInfos@CreatureInitialDesireInfo@@2PAV1@A'
+    addend: 0xC0
+  - source: 0x004E3C0C
+    type: x86_abs32
+    target: '?g_CreatureInitialDesireInfos@CreatureInitialDesireInfo@@2PAV1@A'
+    addend: 0x140
+  - source: 0x004E3C3C
+    type: x86_abs32
+    target: '?g_CreatureInitialDesireInfos@CreatureInitialDesireInfo@@2PAV1@A'
+    addend: 0x180
+# CreatureMental::HowMuchCreatureKnowsAboutSatisfyingDesire compares against the magic entries' learnt fields one past the end.
+  - source: 0x004E439F
+    type: x86_abs32
+    target: '?MagicActionKnownAboutInfo@CreatureMagicActionKnownAboutEntry@@2PAV1@A'
+    addend: 0x12C4
+  - source: 0x004E441E
+    type: x86_abs32
+    target: '?MagicActionKnownAboutInfo@CreatureMagicActionKnownAboutEntry@@2PAV1@A'
+    addend: 0x12C4
+  - source: 0x004E447F
+    type: x86_abs32
+    target: '?MagicActionKnownAboutInfo@CreatureMagicActionKnownAboutEntry@@2PAV1@A'
+    addend: 0x12C4
 # The atexit thunks of CreatureMentalMisc's static arrays start from one past their last entry.
   - source: 0x004E5127
     type: x86_abs32
