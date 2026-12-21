@@ -9,8 +9,6 @@
 
 #ifdef VERSION_BW1WCI
 // BW1WCI inlined BW1MCI119 inlined
-static inline void FindAgendaCreature(CreatureAgenda* agenda);
-
 static inline void FindAgendaCreature(CreatureAgenda* agenda)
 {
 	if (agenda->creature == NULL)
