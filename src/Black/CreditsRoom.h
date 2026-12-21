@@ -10,7 +10,6 @@
 #define CREDITS_ROOM_DYK_MAX                    48
 #define CREDITS_ROOM_SCROLL_PITCH               -30.0f
 #define CREDITS_ROOM_TEXT_SIZE                  0x2000
-#define CREDITS_ROOM_SUB_MESH_COUNT             9
 #define CREDITS_ROOM_HISTORY_LINES              5
 #define CREDITS_ROOM_NAME_SCROLL_FADE           0x3fc
 #define CREDITS_ROOM_SCROLL_TEXT_ZOOM_THRESHOLD 0.5

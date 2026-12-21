@@ -54948,7 +54948,13 @@ _?scrollSoundPlayed@?1??CreditsScrollMiraclesGet@CreditsRoom@@SAHAAUCallbackData
 _?scrollSoundPlayed@?1??CreditsScrollMiscalaneusGet@CreditsRoom@@SAHAAUCallbackData@@@Z@4HA = .data:0x00E01E3C; // type:object size:0x4 scope:local
 _?scrollSoundPlayed@?1??CreditsScrollTextHistoryGet@CreditsRoom@@SAHAAUCallbackData@@@Z@4HA = .data:0x00E01E40; // type:object size:0x4 scope:local
 ?HistoryPage@CreditsRoom@@2HA = .data:0x00E01E44; // type:object size:0x4 scope:global
-_scrollSubMeshes = .data:0x00E01E48; // type:object size:0x24 scope:local
+_creditsScrollSubMesh = .data:0x00E01E48; // type:object size:0x4 scope:local
+_navigationScrollSubMesh = .data:0x00E01E4C; // type:object size:0x4 scope:local
+_creatureScrollSubMesh = .data:0x00E01E50; // type:object size:0x4 scope:local
+_villageLifeScrollSubMesh = .data:0x00E01E54; // type:object size:0x4 scope:local
+_miraclesScrollSubMesh = .data:0x00E01E58; // type:object size:0x4 scope:local
+_miscScrollSubMesh = .data:0x00E01E5C; // type:object size:0x4 scope:local
+_historyScrollSubMesh = .data:0x00E01E60; // type:object size:0x4 scope:local
 ?NumDidYouKnowSeen@CreditsRoom@@2PAIA = .data:0x00E01E6C; // type:object size:0x14 scope:global
 _creditsScrollOffset = .data:0x00E01E80; // type:object size:0x4 scope:local
 _creditsScrollNumLines = .data:0x00E01E84; // type:object size:0x4 scope:local
