@@ -12,6 +12,7 @@
 #include "ShowNeedsVisuals.h"
 #include "WorshipSite.h"
 #include "WorshipTotem.h"
+#include <Lionhead/LH3DLib/development/LH3DAnim.h>
 #include <Lionhead/LH3DLib/development/LH3DIsland.h>
 #include <Lionhead/LH3DLib/development/LH3DMapCoords.h>
 #include <Lionhead/LH3DLib/development/LH3DMath.h>
@@ -110,6 +111,18 @@ GPlayer* ShowNeeds::GetPlayer()
 	return NULL;
 }
 
+#ifndef VERSION_BW1W100
+void ShowNeeds::GetThingPos(LHPoint* pos)
+{
+	LHPoint point;
+	GLandscape::ConvertMapCoordToLandscapePoint(thing.Get()->Pos, point);
+	point.y += thing.Get()->GetHeight();
+	pos->x = point.x;
+	pos->z = point.z;
+	pos->y = point.y;
+}
+#endif
+
 bool32_t ShowNeeds::Save(GameOSFile& file)
 {
 	if (GameThing::Save(file))
@@ -202,7 +215,6 @@ void ShowNeedsVisuals::Draw(unsigned long index)
 		GGame::g_game->GetCamera()->GetPosition(camera);
 		camera.x -= pos.x;
 		camera.z -= pos.z;
-		camera.y -= pos.y;
 		float angle = (float)atan2(camera.z, camera.x) + HALF_PI_F;
 		SetPositionOnMap(Game3dObject, coords, angle, 1.0f);
 		float threshold = (((const GShowNeedsInfo*)info)->MaxNeed - ((const GShowNeedsInfo*)info)->MinNeed) /
@@ -235,6 +247,14 @@ GPlayer* ShowNeedsVisuals::GetPlayer()
 {
 	return game_thing.Get()->GetPlayer();
 }
+
+#ifndef VERSION_BW1W100
+void ShowNeedsVisuals::SetAnim()
+{
+	Game3dObject->SetCurrentAnim(LH3DAnim::GetPackedAnim(((const GShowNeedsInfo*)info)->Anim));
+	Game3dObject->SetCurrentCycleTime(0);
+}
+#endif
 
 float ShowNeedsVisuals::GetNeedPercentage()
 {
