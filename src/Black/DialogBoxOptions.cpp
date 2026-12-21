@@ -2,12 +2,13 @@
 
 #include <wchar.h> /* For wcscpy */
 
-#include <chlasm/HelpTextEnums.h>                     /* For HELP_TEXT_* */
-#include <chlasm/LHKeyBoard.h>                        /* For KB_ESCAPE */
-#include <Lionhead/LH3DLib/development/LH3DText.h>    /* For struct GatheringText */
-#include <Lionhead/LHLib/ver5.0/LHWin.h>              /* For NEW */
-#include <Lionhead/LHLog/ver4.0/LHRegistry.h>         /* For RegistryRetrieveULong */
-#include <Lionhead/LHMultiplayer/ver4.0/LHNetUtils.h> /* For LHNetGetCurrentProfileUlong */
+#include <chlasm/HelpTextEnums.h>                           /* For HELP_TEXT_* */
+#include <chlasm/LHKeyBoard.h>                              /* For KB_ESCAPE */
+#include <Lionhead/LH3DLib/development/LH3DLevelOfDetail.h> /* For LH3DLevelOfDetail::g_detail_idx */
+#include <Lionhead/LH3DLib/development/LH3DText.h>          /* For struct GatheringText */
+#include <Lionhead/LHLib/ver5.0/LHWin.h>                    /* For NEW */
+#include <Lionhead/LHLog/ver4.0/LHRegistry.h>               /* For RegistryRetrieveULong */
+#include <Lionhead/LHMultiplayer/ver4.0/LHNetUtils.h>       /* For LHNetGetCurrentProfileUlong */
 
 #include "ColourConstants.h"   /* For White */
 #include "GameTimeConstants.h" /* For SecondsPerYear */
@@ -94,12 +95,12 @@ void DialogBoxOptions::Init(uint32_t background_style, uint32_t tall_background,
 		NEW(71) SetupBigButton(DIALOG_BOX_OPTIONS_CONTROL_ID_TEXT_DOWN, 260, 214, L" ", 32, 0, BBSTYLE_LEFT_ARROW);
 	TextLevelUp =
 		NEW(72) SetupBigButton(DIALOG_BOX_OPTIONS_CONTROL_ID_TEXT_UP, 508, 214, L" ", 32, 0, BBSTYLE_RIGHT_ARROW);
-	ToolTipLevelButton = NEW(74) SetupButton(DIALOG_BOX_OPTIONS_CONTROL_ID_TOOL_TIP_BUTTON, 300, 280, 200, 30, L" ", 0);
+	ToolTipLevelButton = NEW(74) SetupButton(DIALOG_BOX_OPTIONS_CONTROL_ID_TOOL_TIP_BUTTON, 300, 280, 200, 30, L"", 0);
 	ToolTipLevelButton->text_size = GetMidTextSize();
 	ToolTipLevelDown =
-		NEW(76) SetupBigButton(DIALOG_BOX_OPTIONS_CONTROL_ID_TOOL_TIP_DOWN, 260, 279, L" ", 32, 0, BBSTYLE_LEFT_ARROW);
+		NEW(76) SetupBigButton(DIALOG_BOX_OPTIONS_CONTROL_ID_TOOL_TIP_DOWN, 260, 279, L"", 32, 0, BBSTYLE_LEFT_ARROW);
 	ToolTipLevelUp =
-		NEW(77) SetupBigButton(DIALOG_BOX_OPTIONS_CONTROL_ID_TOOL_TIP_UP, 508, 279, L" ", 32, 0, BBSTYLE_RIGHT_ARROW);
+		NEW(77) SetupBigButton(DIALOG_BOX_OPTIONS_CONTROL_ID_TOOL_TIP_UP, 508, 279, L"", 32, 0, BBSTYLE_RIGHT_ARROW);
 	HelpTextSpeed = NEW(79) SetupSlider(DIALOG_BOX_OPTIONS_CONTROL_ID_HELP_TEXT_SPEED, 250, 365, 300, 30, 0.0f,
 	                                    HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELPTEXTSPEED));
 	HelpTextSpeed->text_size = GetMidTextSize();
@@ -572,6 +573,8 @@ void DialogBoxOptions::ReadRegistrySettings()
 	{
 		mini->AutoSave->style = 1;
 	}
+	VideoLevel = LH3DLevelOfDetail::g_detail_idx;
+	MaxVideoLevel = LH3DLevelOfDetail::g_max_detail_idx;
 	if (RegistryRetrieveULong(BWSETUP_REGISTRY_KEY, "maxdetailidx", &value) == LH_OK)
 	{
 		MaxVideoLevel = value;
