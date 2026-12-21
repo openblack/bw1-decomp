@@ -28,10 +28,8 @@ struct ChallengeRoomCamera : public InnerCamera
 	int32_t RoomType;
 	LHPoint Points[4];
 	uint8_t Flag;
-	uint8_t field_0x549[0x3];
 	LHPoint EndPosition;
 	bool    FocusExited;
-	uint8_t field_0x559[0x3];
 
 	// Override methods
 
