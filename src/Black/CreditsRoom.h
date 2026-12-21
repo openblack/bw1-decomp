@@ -6,9 +6,15 @@
 #define CREDITS_ROOM_ENGINE_PATH "Data\\Citadel\\engine\\"
 #define CREDITS_ROOM_INIT_PATH   "data\\citadel\\engine\\"
 
-#define CREDITS_ROOM_CONTROL_COUNT 7
-#define CREDITS_ROOM_DYK_MAX       48
-#define CREDITS_ROOM_SCROLL_PITCH  -30.0f
+#define CREDITS_ROOM_CONTROL_COUNT              7
+#define CREDITS_ROOM_DYK_MAX                    48
+#define CREDITS_ROOM_SCROLL_PITCH               -30.0f
+#define CREDITS_ROOM_TEXT_SIZE                  0x2000
+#define CREDITS_ROOM_SUB_MESH_COUNT             9
+#define CREDITS_ROOM_HISTORY_LINES              5
+#define CREDITS_ROOM_NAME_SCROLL_FADE           0x3fc
+#define CREDITS_ROOM_SCROLL_TEXT_ZOOM_THRESHOLD 0.5
+#define CREDITS_ROOM_SCROLL_TEXTURE_PATH        "Data\\Textures\\ChallengeScroll.raw"
 
 enum CREDITS_ROOM_SCROLL
 {
@@ -50,6 +56,23 @@ public:
 	static bool32_t (*ControlGetCallbacks[CREDITS_ROOM_CONTROL_COUNT])(CallbackData& data);
 	// BW1W120 00c28100
 	static ControlDescriptionData Controls[CREDITS_ROOM_CONTROL_COUNT];
+	// Override methods
+
+	// BW1W120 0078cbe0 BW1M119 012a80e0
+	virtual bool32_t IsAvailable();
+	// BW1W120 0078b240 BW1M119 012a71d0
+	virtual void TriggerIntroCamera(bool snap, Zoomer3d* position, Zoomer3d* focus);
+	// BW1W120 0078b280 BW1M119 012aa7a0
+	virtual void PreToolTipProcess();
+	// BW1W120 0078b2d0 BW1M119 012aa510
+	virtual void Draw();
+	// BW1W120 0078b520 BW1M119 012aa490
+	virtual bool32_t UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message);
+	// BW1W120 0078c7d0 BW1M119 012a8360
+	virtual void InitEngine();
+	// BW1W120 0078cab0 BW1M119 012a8170
+	virtual void CloseEngine();
+
 	// BW1W120 0078b0b0 BW1M119 012aa830
 	CreditsRoom();
 
