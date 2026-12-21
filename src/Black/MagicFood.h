@@ -74,6 +74,10 @@ public:
 #endif
 	// BW1W120 005faae0 BW1M119 inlined
 	float GetMagicFoodScale();
+#ifndef VERSION_BW1W100
+	// BW1W120 005faaf0 BW1M119 null
+	uint32_t GetResourceAmount();
+#endif
 };
 
 #endif /* BW1_DECOMP_MAGIC_FOOD_INCLUDED_H */
