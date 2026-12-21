@@ -1478,6 +1478,20 @@
 0x004EBC8B padding_bytes e8b97ff1ff  # CreatureMentalUsefulness
 0x004EBDF5 padding_bytes c70538c1d200e98bfeffff  # CreatureMentalUsefulness
 0x004EBF49 padding_bytes ff5f5e5bc20800  # CreatureMentalUsefulness
+0x004EBFA7 padding_bytes d905a4558d00c20800  # CreatureMimic
+0x004EBFCB call_rel32 0x00403C49  # CreatureMimic
+0x004EC075 padding_bytes c70544c1d200e94bffffff  # CreatureMimic
+0x004EC0A3 padding_bytes 8bcee8f3a8f4ff4f75f05f5ec3  # CreatureMimic
+0x004EC0CA call_indirect 0x008AE03C  # CreatureMimic: __imp__DirectXSetupGetVersion
+0x004EC17B call_rel32 0x00403C49  # CreatureMimic
+0x004EC42B call_rel32 0x00403C49  # CreatureMimic
+0x004EC468 padding_bytes 085f5e5b83c408c3  # CreatureMimic
+0x004EC4B9 padding_bytes ecc1e9a8ffffff  # CreatureMimic
+0x004EC9F8 padding_bytes e82aa3e9b9faffff  # CreatureMimic
+0x004ECC85 padding_bytes 8996680100005e83c408c3  # CreatureMimic
+0x004ECE32 padding_bytes 005f5e5d5b81c4b000e945feffff  # CreatureMimic
+0x004ECF2B call_rel32 0x00403C49  # CreatureMimic
+0x004ECF58 padding_bytes 5f5e5de9cbffffff  # CreatureMimic
 0x004ECFC3 copy_run 0x004ECF58  # CreatureMorph
 0x004ECFEB call_rel32 0x00403C49  # CreatureMorph
 0x004ED015 jmp_run 0x004ECFEB  # CreatureMorph
