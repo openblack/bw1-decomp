@@ -821,33 +821,29 @@ void CreatureMental::LoadMind(Archive& archive)
 	archive >> numDesires;
 	for (i = 0; i < numDesires; i++)
 	{
-		float value;
 		archive >> (int&)desires.Activated[i];
 		archive >> desires.Levels[i];
 		archive >> desires.MaxLevels[i];
 		archive >> desires.IncreaseTime[i];
 		if (MindVersion < CREATURE_MIND_VERSION_DESIRE_SOURCE_LEVELS)
 		{
+			float value;
 			archive >> value;
 		}
 		if (MindVersion >= CREATURE_MIND_VERSION_DESIRE_SOURCE_THRESHOLDS &&
 		    MindVersion < CREATURE_MIND_VERSION_DESIRE_SOURCE_SUMMARY)
 		{
+			float value;
 			archive >> value;
 		}
 		if (MindVersion >= CREATURE_MIND_VERSION_DESIRE_SOURCE_LISTS)
 		{
-			LHLinkedNode<CreatureDesireSource*>* node;
-			while ((node = desires.SourceLists[i].GetStart()) != NULL)
-			{
-				CreatureDesireSource* source = node->payload;
-				desires.SourceLists[i].Remove(source);
-				delete source;
-			}
+			desires.SourceLists[i].DeleteAll();
 			unsigned long numSources;
 			archive >> numSources;
 			for (unsigned long j = 0; j < numSources; j++)
 			{
+				float value;
 				float threshold;
 				long  type;
 				archive >> value;
@@ -924,7 +920,13 @@ void CreatureMental::LoadMind(Archive& archive)
 		archive >> (int&)AvoidOwnPlayersThingsWhenAngry;
 	}
 	AvoidOwnPlayersThingsWhenAngry = true;
-	if (MindVersion < CREATURE_MIND_VERSION_ALIGNMENT)
+	if (MindVersion >= CREATURE_MIND_VERSION_ALIGNMENT)
+	{
+		float alignment;
+		archive >> alignment;
+		creature.Get()->ReceiveSpell->SetAlignmentMentalLoaded(alignment);
+	}
+	else
 	{
 		unsigned long numAlignments;
 		archive >> numAlignments;
@@ -935,30 +937,24 @@ void CreatureMental::LoadMind(Archive& archive)
 		}
 		creature.Get()->alignment->Value = 0.0f;
 	}
-	else
-	{
-		float alignment;
-		archive >> alignment;
-		creature.Get()->ReceiveSpell->SetAlignmentMentalLoaded(alignment);
-	}
 	archive >> (unsigned long&)creature.Get()->GameTurnsInDevelopmentPhase;
 	archive >> (long&)creature.Get()->DevelopmentPhase;
 	creature.Get()->physical->LoadBody(archive);
 	creature.Get()->Update3DCreatureFromAttributes();
-	if (MindVersion < CREATURE_MIND_VERSION_MUSIC_MOOD)
-	{
-#ifdef VERSION_BW1W100
-		MusicMoodController::ReadDatabase(NULL);
-#else
-		MusicMoodController::ReadDatabase(NULL, false);
-#endif
-	}
-	else
+	if (MindVersion >= CREATURE_MIND_VERSION_MUSIC_MOOD)
 	{
 #ifdef VERSION_BW1W100
 		MusicMoodController::ReadDatabase(&archive);
 #else
 		MusicMoodController::ReadDatabase(&archive, creature.Get()->GetPlayer() == GGame::g_game->MyPlayer());
+#endif
+	}
+	else
+	{
+#ifdef VERSION_BW1W100
+		MusicMoodController::ReadDatabase(NULL);
+#else
+		MusicMoodController::ReadDatabase(NULL, false);
 #endif
 	}
 	if (MindVersion >= CREATURE_MIND_VERSION_DIRECT_CONTROL)
@@ -980,11 +976,7 @@ void CreatureMental::LoadMind(Archive& archive)
 		}
 		unsigned long tattooSize;
 		archive >> tattooSize;
-		if (tattooSize == 0)
-		{
-			creature.Get()->TattooData = NULL;
-		}
-		else
+		if (tattooSize != 0)
 		{
 			creature.Get()->TattooData = (uint32_t*)LH3DMem::Alloc(tattooSize);
 			*creature.Get()->TattooData = tattooSize;
@@ -992,6 +984,10 @@ void CreatureMental::LoadMind(Archive& archive)
 			{
 				archive >> ((char*)creature.Get()->TattooData)[i];
 			}
+		}
+		else
+		{
+			creature.Get()->TattooData = NULL;
 		}
 	}
 	if (creature.Get()->GetPlayer() != NULL)
