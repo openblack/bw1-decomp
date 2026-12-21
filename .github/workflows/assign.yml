@@ -8,7 +8,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: assign-${{ github.event.issue.number }}
+  group: assign-${{ github.event.repository.id }}
 
 jobs:
   assign:
@@ -23,23 +23,72 @@ jobs:
           USER_LOGIN: ${{ github.event.comment.user.login }}
           BODY: ${{ github.event.comment.body }}
         run: |
-          if [ "$MILESTONE" != "1" ]; then
-            MILESTONE=$(gh api "repos/$REPO/issues/$NUMBER/parent" --jq '.milestone.number' 2>/dev/null || true)
-          fi
-          if [ "$MILESTONE" != "1" ]; then
-            exit 0
-          fi
-          ASSIGNEE=$(gh api "repos/$REPO/issues/$NUMBER" --jq '.assignees[0].login // ""')
-          if [ "$BODY" = "/assign" ]; then
+          say() {
+            gh issue comment "$1" --repo "$REPO" --body "$2"
+          }
+          refuse_unassign() {
             if [ -z "$ASSIGNEE" ]; then
-              gh issue edit "$NUMBER" --repo "$REPO" --add-assignee "$USER_LOGIN"
-            elif [ "$ASSIGNEE" != "$USER_LOGIN" ]; then
-              gh issue comment "$NUMBER" --repo "$REPO" --body "This issue is already assigned to \`$ASSIGNEE\`. They can comment \`/unassign\` to release it, or a maintainer can remove them."
+              say "$NUMBER" "Nobody is assigned to this issue, so there is nothing to unassign."
+            else
+              say "$NUMBER" "\`/unassign\` only works for the person assigned, and this issue is assigned to \`$ASSIGNEE\`. They can comment \`/unassign\` themselves, or a maintainer can remove them under Assignees on the issue."
+            fi
+          }
+          ASSIGNEE=$(gh api "repos/$REPO/issues/$NUMBER" --jq '.assignees[0].login // ""')
+          if PARENT_JSON=$(gh api "repos/$REPO/issues/$NUMBER/parent" 2>/dev/null); then
+            PARENT_NUMBER=$(jq -r '.number' <<< "$PARENT_JSON")
+            PARENT_MILESTONE=$(jq -r '.milestone.number // ""' <<< "$PARENT_JSON")
+            PARENT_ASSIGNEE=$(jq -r '.assignees[0].login // ""' <<< "$PARENT_JSON")
+            if [ "$PARENT_MILESTONE" != "1" ]; then
+              say "$NUMBER" "Assigning by comment is only available for the tracking issues in the [Fully Link milestone]($GITHUB_SERVER_URL/$REPO/milestone/1) and their sub-issues."
+              exit 0
+            fi
+            if [ "$BODY" = "/assign" ]; then
+              if [ -n "$PARENT_ASSIGNEE" ] && [ "$PARENT_ASSIGNEE" != "$USER_LOGIN" ]; then
+                say "$NUMBER" "The parent issue is assigned to \`$PARENT_ASSIGNEE\`, so only they can take its sub-issues."
+              elif [ -z "$ASSIGNEE" ]; then
+                gh issue edit "$NUMBER" --repo "$REPO" --add-assignee "$USER_LOGIN"
+              elif [ "$ASSIGNEE" != "$USER_LOGIN" ]; then
+                say "$NUMBER" "This issue is already assigned to \`$ASSIGNEE\`. They can comment \`/unassign\` to release it, or a maintainer can remove them."
+              fi
+            else
+              if [ "$ASSIGNEE" = "$USER_LOGIN" ]; then
+                gh issue edit "$NUMBER" --repo "$REPO" --remove-assignee "$USER_LOGIN"
+                if [ "$PARENT_ASSIGNEE" = "$USER_LOGIN" ]; then
+                  gh issue edit "$PARENT_NUMBER" --repo "$REPO" --remove-assignee "$USER_LOGIN"
+                fi
+              else
+                refuse_unassign
+              fi
             fi
           else
-            if [ "$ASSIGNEE" = "$USER_LOGIN" ]; then
-              gh issue edit "$NUMBER" --repo "$REPO" --remove-assignee "$USER_LOGIN"
+            if [ "$MILESTONE" != "1" ]; then
+              say "$NUMBER" "Assigning by comment is only available for the tracking issues in the [Fully Link milestone]($GITHUB_SERVER_URL/$REPO/milestone/1) and their sub-issues."
+              exit 0
+            fi
+            CHILDREN=$(gh api "repos/$REPO/issues/$NUMBER/sub_issues" --paginate --jq '.[] | select(.state == "open") | "\(.number) \(.assignees[0].login // "-")"')
+            if [ "$BODY" = "/assign" ]; then
+              if [ -n "$ASSIGNEE" ]; then
+                if [ "$ASSIGNEE" != "$USER_LOGIN" ]; then
+                  say "$NUMBER" "This issue is already assigned to \`$ASSIGNEE\`. They can comment \`/unassign\` to release it, or a maintainer can remove them."
+                fi
+              elif awk -v u="$USER_LOGIN" '$2 != "-" && $2 != u { found = 1 } END { exit !found }' <<< "$CHILDREN"; then
+                say "$NUMBER" "A sub-issue of this issue is assigned to someone else, so the parent can't be taken."
+              else
+                gh issue edit "$NUMBER" --repo "$REPO" --add-assignee "$USER_LOGIN"
+                while read -r CHILD _; do
+                  [ -n "$CHILD" ] && gh issue edit "$CHILD" --repo "$REPO" --add-assignee "$USER_LOGIN"
+                done <<< "$CHILDREN"
+              fi
             else
-              gh issue comment "$NUMBER" --repo "$REPO" --body "Only the assignee can unassign. A maintainer can remove an assignee from the issue."
+              if [ "$ASSIGNEE" = "$USER_LOGIN" ]; then
+                gh issue edit "$NUMBER" --repo "$REPO" --remove-assignee "$USER_LOGIN"
+                while read -r CHILD CHILD_ASSIGNEE; do
+                  if [ "$CHILD_ASSIGNEE" = "$USER_LOGIN" ]; then
+                    gh issue edit "$CHILD" --repo "$REPO" --remove-assignee "$USER_LOGIN"
+                  fi
+                done <<< "$CHILDREN"
+              else
+                refuse_unassign
+              fi
             fi
           fi
