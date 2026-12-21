@@ -82,8 +82,6 @@ void DanceLight::InitialiseBitmaps()
 
 #ifndef VERSION_BW1W100
 // BW1W120 0050f810 BW1M119 null
-void fn_0050F810();
-
 void fn_0050F810()
 {
 	for (LHLinkedNode<DanceLight*>* node = DanceLight::AllLights.GetStart(); node != NULL; node = node->next.Get())
