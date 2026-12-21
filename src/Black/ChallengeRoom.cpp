@@ -228,6 +228,19 @@ bool32_t ChallengeRoom::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES messa
 	return true;
 }
 
+void ChallengeRoom::ChallengeButtonsSet(CallbackData& data, unsigned long index)
+{
+	PendingChallenge = Challenges.GetAtPosition(index);
+	if (PendingChallenge->GetSuccess() != 1.0)
+	{
+		StartPending = true;
+		StartFadeToOutsideWorld();
+		GGlobal::Global.audio->PlaySoundEffect(
+			NULL, LH_SAMPLE_G_WOOSH_01 + GetTickCount() % (LH_SAMPLE_G_WOOSH_04 - LH_SAMPLE_G_WOOSH_01 + 1),
+			LH_SAMPLE_PLAY_TYPE_RESTART, 0, false, false, AUDIO_SFX_BANK_TYPE_IN_GAME);
+	}
+}
+
 void ChallengeRoom::ChallengePicturesSet(CallbackData& data, unsigned long index)
 {
 	if (GGame::g_game->temple->ActiveRoom->camera->ZoomProgress == 1.0)
