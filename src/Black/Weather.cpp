@@ -22,6 +22,10 @@
 const double StormShadeScale = 1.0 / 15.0;
 const double StormShadeTemperature = 30.0;
 
+bool GWeather::StormCreationActive = true;
+bool GWeather::ClimateActive = true;
+long GClimate::NextId = 1;
+
 GWeatherInfo GWeatherInfo::Infos[WEATHER_INFO_LAST];
 
 GBaseInfo* GWeatherInfo::GetBaseInfo(uint32_t& info_count)
