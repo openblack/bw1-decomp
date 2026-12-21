@@ -64,6 +64,10 @@ struct TempleChallenge
 	                VMType* types);
 	// BW1W120 00781290 BW1M119 011be430
 	~TempleChallenge();
+	// BW1W120 00781370 BW1M119 inlined
+	void UpdateValues(char* script_name, unsigned long help_text, float alignment, float success,
+	                  const LHPoint& position, const LHPoint& focus, unsigned long num_values, void** values,
+	                  VMType* types);
 	// BW1W120 007812a0 BW1M119 011be1e0
 	void SetupValues(char* script_name, unsigned long help_text, float alignment, float success,
 	                 const LHPoint& position, const LHPoint& focus, unsigned long num_values, void** values,

@@ -89,6 +89,13 @@ void TempleChallenge::SetupValues(char* script_name, unsigned long help_text, fl
 	}
 }
 
+void TempleChallenge::UpdateValues(char* script_name, unsigned long help_text, float alignment, float success,
+                                   const LHPoint& position, const LHPoint& focus, unsigned long num_values,
+                                   void** values, VMType* types)
+{
+	SetupValues(script_name, help_text, alignment, success, position, focus, num_values, values, types);
+}
+
 LHPoint TempleChallenge::GetPosition() const
 {
 	return Position;
