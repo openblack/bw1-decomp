@@ -30,7 +30,7 @@ PSysBase::StaticData PSysBase::Data;
 // BW1W120 00d4e168 BW1M119 null
 static uint32_t UnusedStatic2[2] = {0};
 // BW1W120 00d4e120 BW1M119 null
-static uint32_t UnusedData;
+static uint32_t UnusedElementSize;
 
 PSysBase::StaticData::StaticData()
 {
