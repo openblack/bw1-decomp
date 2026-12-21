@@ -28,6 +28,7 @@ struct SnapShotData
 	uint32_t             Type; // SNAPSHOT's quest/challenge keyword
 };
 
+#define CHALLENGE_ROOM_CONTROL_COUNT       106
 #define CHALLENGE_ROOM_SCROLL_TEXTURE_PATH "Data\\Textures\\ChallengeScroll.raw"
 #define CHALLENGE_ROOM_SCRIPT_NAME_LENGTH  0x42
 #define CHALLENGE_ROOM_MAX_SCRIPT_VALUES   0xc
@@ -121,7 +122,7 @@ public:
 	static SubmeshName* ScrollSubMesh;
 
 	// BW1W120 00784ea0 BW1M119 011b4220
-	static void Clear();
+	void Clear();
 	// BW1W120 00784070 BW1M119 011b5e60
 	static void InitPictureTextures();
 	// BW1W120 007840c0 BW1M119 011b5d90
@@ -604,6 +605,13 @@ public:
 	static void MakeScrollText(bool32_t use_scroll_sub_mesh);
 	// BW1W120 00784210 BW1M119 011b59a0
 	static bool32_t ChallengeScrollGet(CallbackData& data);
+
+	// BW1W120 00c25168 BW1M119 inlined
+	static bool32_t (*ControlSetCallbacks[CHALLENGE_ROOM_CONTROL_COUNT])(CallbackData& data);
+	// BW1W120 00c25310 BW1M119 inlined
+	static bool32_t (*ControlGetCallbacks[CHALLENGE_ROOM_CONTROL_COUNT])(CallbackData& data);
+	// BW1W120 00c254b8 BW1M119 inlined
+	static ControlDescriptionData Controls[CHALLENGE_ROOM_CONTROL_COUNT];
 
 	// Override methods
 
