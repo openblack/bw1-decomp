@@ -11,8 +11,8 @@
 
 enum LH3D_HAIR_FLAGS
 {
-	LH3D_HAIR_FLAG_SWEEP = 0x1,
-	LH3D_HAIR_FLAG_SELECTED = 0x2,
+	LH3D_HAIR_FLAGS_SWEEP = 0x1,
+	LH3D_HAIR_FLAGS_SELECTED = 0x2,
 };
 
 LH3DHair::LH3DHair()
@@ -27,22 +27,22 @@ LH3DHair::LH3DHair()
 
 int LH3DHair::UsingSweep()
 {
-	return Flags & LH3D_HAIR_FLAG_SWEEP;
+	return Flags & LH3D_HAIR_FLAGS_SWEEP;
 }
 
 void LH3DHair::ToggleSweep()
 {
-	Flags ^= LH3D_HAIR_FLAG_SWEEP;
+	Flags ^= LH3D_HAIR_FLAGS_SWEEP;
 }
 
 void LH3DHair::SelectOn()
 {
-	Flags |= LH3D_HAIR_FLAG_SELECTED;
+	Flags |= LH3D_HAIR_FLAGS_SELECTED;
 }
 
 void LH3DHair::SelectOff()
 {
-	Flags &= (uint16_t)~LH3D_HAIR_FLAG_SELECTED;
+	Flags &= (uint16_t)~LH3D_HAIR_FLAGS_SELECTED;
 }
 
 float LH3DHair::FloatInterp(float* values)
