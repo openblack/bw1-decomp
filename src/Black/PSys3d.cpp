@@ -132,11 +132,8 @@ static long NoFunction(long range)
 	return 0;
 }
 
-long (*PSysManager::RandFunction)(long range);
 float (*PSysManager::FloatRandFunction)(float range);
-
-// BW1W120 00d4e0b8 BW1M119 0164e188
-static float RandScale;
+long (*PSysManager::RandFunction)(long range);
 
 float PSysManager::PSysFloatRand(float range)
 {
@@ -161,15 +158,18 @@ public:
 	{
 		PSysManager::FloatRandFunction = NoFunction;
 		PSysManager::RandFunction = NoFunction;
-		RandScale = 1.0f / GDATA_FLOAT_RAND_RANGE;
+		Scale = 1.0f / GDATA_FLOAT_RAND_RANGE;
 	}
+
+	float Scale;
 };
 
+// BW1W120 00d4e0b8 BW1M119 0164e188
 static RandInit rand_init;
 
 float PSysManager::FloatRand(float range)
 {
-	return GAME_RAND(1019, GDATA_FLOAT_RAND_RANGE) * RandScale * range;
+	return GAME_RAND(1019, GDATA_FLOAT_RAND_RANGE) * rand_init.Scale * range;
 }
 
 long PSysManager::Rand(long range)
@@ -179,7 +179,7 @@ long PSysManager::Rand(long range)
 
 float PSysManager::LocalFloatRand(float range)
 {
-	return GRand::LocalRand(GDATA_FLOAT_RAND_RANGE) * RandScale * range;
+	return GRand::LocalRand(GDATA_FLOAT_RAND_RANGE) * rand_init.Scale * range;
 }
 
 long PSysManager::LocalRand(long range)
