@@ -102,8 +102,8 @@ void Football::SortList(LHLinkedList<Villager*>& list, unsigned long side)
 	}
 	if (list.count > 0 && ball != NULL)
 	{
-		bool32_t sorted;
-		do
+		bool32_t sorted = false;
+		while (!sorted)
 		{
 			LHLinkedNode<Villager*>* node = list.GetStart();
 			sorted = true;
@@ -120,7 +120,7 @@ void Football::SortList(LHLinkedList<Villager*>& list, unsigned long side)
 				}
 				node = node->next.Get();
 			}
-		} while (!sorted);
+		}
 
 		unsigned long            nearest = 0xffffffff;
 		LHLinkedNode<Villager*>* node;
