@@ -326,11 +326,21 @@ void GInterfaceStatus::Process()
 	if (ObjectInteract)
 	{
 		MultiPickupTicks++;
-		if (!(ObjectInteract->IsAvailable() == true &&
-		      (ObjectInteract->IsCreature() ||
-		       Influence::CalculatePlayerInfluence(MapCoords(GetHandPos()), GetPlayer(), 0, INFL_CALC_TYPE_DEFAULT,
-		                                           true) > 0.0f) &&
-		      ObjectInteract->ProcessInInteract(this) == true))
+		bool32_t canInteract = false;
+		if (ObjectInteract->IsAvailable() == true)
+		{
+			canInteract = true;
+			if (!ObjectInteract->IsCreature())
+			{
+				GPlayer*  player = GetPlayer();
+				MapCoords coords(GetHandPos());
+				canInteract =
+					Influence::CalculatePlayerInfluence(coords, player, 0, INFL_CALC_TYPE_DEFAULT, true) > 0.0f;
+			}
+			if (canInteract && ObjectInteract->ProcessInInteract(this) != true)
+				canInteract = false;
+		}
+		if (!canInteract)
 		{
 			ObjectInteract = NULL;
 			MultiPickupTicks = 0;
