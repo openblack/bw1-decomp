@@ -20,6 +20,7 @@ const float ClearAreaSearchStep = 10.0f;
 #include "Town.h"
 #include "Utils.h"
 #include "VillagerInfo.h"
+#include "WoodSource.h"
 #include "Workshop.h"
 
 static float BuildingSiteFootpathDistance = 40.0f;
@@ -163,13 +164,6 @@ bool32_t Villager::WaitForWood()
 
 bool32_t Villager::SetupGetBuildingSupplies(BuildingSite* site)
 {
-	enum WoodSource
-	{
-		WOOD_SOURCE_STORAGE_PIT = 1,
-		WOOD_SOURCE_BIG_FOREST = 2,
-		WOOD_SOURCE_FOREST = 3
-	};
-
 	BigForest* bigForest;
 	Forest*    forest;
 

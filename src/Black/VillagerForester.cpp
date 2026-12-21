@@ -13,6 +13,7 @@
 #include "Tree.h"
 #include "Utils.h"
 #include "VillagerInfo.h"
+#include "WoodSource.h"
 
 // BW1W120 0075f4a0 BW1M119 0158d960
 bool32_t Villager::CheckSatisfyWoodDesire()
@@ -21,13 +22,13 @@ bool32_t Villager::CheckSatisfyWoodDesire()
 	Forest*    forest;
 	switch (DecideHowToGetWood(0, &bigForest, &forest))
 	{
-	case 1:
+	case WOOD_SOURCE_STORAGE_PIT:
 		return GotoStoragePitForDropOff();
-	case 2: {
+	case WOOD_SOURCE_BIG_FOREST: {
 		SetupMoveToOnFootpath(*bigForest, bigForest->GetArrivePos(this), VILLAGER_STATE_ARRIVES_AT_BIG_FOREST);
 		return 1;
 	}
-	case 3:
+	case WOOD_SOURCE_FOREST:
 		return VillagerGotoForest(forest, VILLAGER_STATE_FORESTER_ARRIVES_AT_FOREST);
 	}
 	return 0;
@@ -90,18 +91,18 @@ uint32_t Villager::DecideHowToGetWood(int forBuilding, BigForest** bigForest, Fo
 	}
 
 	if (pitDesire > forestDesire)
-		return 1;
+		return WOOD_SOURCE_STORAGE_PIT;
 	if (forestDesire != 0.0f && nearest != NULL)
 	{
 		if (nearest->BigForestObject != NULL)
 		{
 			*bigForest = nearest->BigForestObject;
-			return 2;
+			return WOOD_SOURCE_BIG_FOREST;
 		}
 		*forest = nearest;
-		return 3;
+		return WOOD_SOURCE_FOREST;
 	}
-	return 0;
+	return WOOD_SOURCE_NONE;
 }
 
 // BW1W120 0075f710 BW1M119 0158d600
