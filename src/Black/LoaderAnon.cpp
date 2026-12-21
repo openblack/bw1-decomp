@@ -548,9 +548,9 @@ void LoaderAnon::StoreFieldNames(char* line)
 			strcpy(typeName, name);
 		}
 		index++;
-		if (size > ANON_INSTANCE_STRING_SIZE)
+		if (size > 0x200)
 		{
-			size = ANON_INSTANCE_STRING_SIZE;
+			size = 0x200;
 			NumTruncatedStrings++;
 		}
 		AnonField* field = AddField(CurrentGroup->Name, name, index, size, detail);
@@ -623,7 +623,7 @@ void LoaderAnon::StoreInstances(char* line, long version)
 			}
 			else if (*token == '"')
 			{
-				char string[ANON_INSTANCE_STRING_SIZE];
+				char string[0x200];
 				RemoveChar(string, token, '"');
 				field->AddInstance(name, string, version);
 			}
@@ -1150,9 +1150,9 @@ void LoaderAnon::StoreFieldNames(char* line)
 			strcpy(typeName, name);
 		}
 		index++;
-		if (size > ANON_INSTANCE_STRING_SIZE)
+		if (size > 0x200)
 		{
-			size = ANON_INSTANCE_STRING_SIZE;
+			size = 0x200;
 			NumTruncatedStrings++;
 		}
 		AnonField* field = AddField(CurrentGroup->Name, name, index, size, detail);
@@ -1220,7 +1220,7 @@ void LoaderAnon::StoreInstances(char* line)
 			}
 			else if (*token == '"')
 			{
-				char string[ANON_INSTANCE_STRING_SIZE];
+				char string[0x200];
 				RemoveChar(string, token, '"');
 				field->AddInstance(name, string);
 			}

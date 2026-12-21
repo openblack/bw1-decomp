@@ -14,10 +14,6 @@
 
 class LHFile;
 
-#define LOADER_ANON_LOAD_ID_SIZE 12
-
-#define ANON_INSTANCE_STRING_SIZE 0x200
-
 #ifdef VERSION_BW1WCI
 struct AnonField;
 
@@ -27,7 +23,7 @@ struct AnonInstance
 	union {
 		unsigned long ULong;
 		float         Float;
-		char          String[ANON_INSTANCE_STRING_SIZE];
+		char          String[0x200];
 	} Value;
 	char          TypeInstance[0x80];
 	AnonField*    Field;
@@ -98,7 +94,7 @@ struct AnonInstance
 	union {
 		unsigned long ULong;
 		float         Float;
-		char          String[ANON_INSTANCE_STRING_SIZE];
+		char          String[0x200];
 	} Value;
 	char          TypeInstance[0x80];
 	AnonField*    Field;
@@ -167,7 +163,7 @@ struct LoaderAnon
 #ifdef VERSION_BW1WCI
 	char VersionPrefix[0x80];
 #endif
-	char           LoadId[LOADER_ANON_LOAD_ID_SIZE];
+	char           LoadId[12];
 	bool32_t       UseLoadId;
 	unsigned char  TextBuffer[0x2000];
 	unsigned char* Cursor;
