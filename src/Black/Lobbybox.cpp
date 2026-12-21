@@ -1031,8 +1031,7 @@ void LobbyBox::SelectLobby()
 void LobbyBox::ResetUsers(LHLobby* lobby, LHLobbyChannel* channel)
 {
 	LHLinkedList<LHPlayer*>* players = channel->GetPlayerList();
-	LHLinkedNode<LHPlayer*>* last = players->GetLastNode();
-	LHPlayer*                host = last != NULL ? last->payload : NULL;
+	LHPlayer*                host = players->GetLast();
 	LHPlayer*                me = channel->GetPlayer(lobby->GetNetUser()->GetID());
 	PlayerList->DeleteAll();
 	Hosting = me == host;
@@ -1087,9 +1086,8 @@ void LobbyBox::ResetUsers(LHLobby* lobby, LHLobbyChannel* channel)
 		else
 		{
 			PlayerList->SetCol(PlayerList->NumItems - 1, 0xff00);
-			LHLinkedNode<LHPlayer*>* tail;
-			if (maps != NULL && player != ((tail = players->GetLastNode()) != NULL ? tail->payload : NULL) &&
-			    setupgamedata::Current.UseCustomMap && !maps->DoWeHaveInList(&setupgamedata::Current.CustomMap))
+			if (maps != NULL && player != players->GetLast() && setupgamedata::Current.UseCustomMap &&
+			    !maps->DoWeHaveInList(&setupgamedata::Current.CustomMap))
 			{
 				PlayerList->SetCol(PlayerList->NumItems - 1, 0xff0000);
 			}
@@ -1101,17 +1099,20 @@ void LobbyBox::ResetUsers(LHLobby* lobby, LHLobbyChannel* channel)
 	}
 	if (lobby != NULL)
 	{
-		if (lobby->LastJoinEvent == 0)
+		wchar_t*        name;
+		LH_PLAYER_EVENT event;
+		lobby->GetLastJoinChannelInfo(&name, &event);
+		if (event == 0)
 		{
 			ChatList->AddString(
-				LHSPrintfW(L"%s %s", lobby->LastJoinChannelPlayerName,
+				LHSPrintfW(L"%s %s", name,
 			               HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HASJOINEDCHANNEL)),
 				0, 0, 0);
 		}
 		else
 		{
 			ChatList->AddString(
-				LHSPrintfW(L"%s %s", lobby->LastJoinChannelPlayerName,
+				LHSPrintfW(L"%s %s", name,
 			               HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HASLEFTCHANNEL)),
 				0, 0, 0);
 		}
