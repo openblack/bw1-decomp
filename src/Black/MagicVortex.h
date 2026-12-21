@@ -12,6 +12,7 @@
 #include <Lionhead/LHLib/ver5.0/LHListHead.h>     /* For struct LHListHead */
 #include <Lionhead/LHLib/ver5.0/LHListNode.h>     /* For struct LHListNode */
 
+#include "DrawingObject.h"        /* For class DrawingObject */
 #include "GJBaseUtils.h"          /* For class GJArray */
 #include "KPSplineInterpolator.h" /* For class KPSplineInterpolator */
 #include "MapCoords.h"            /* For struct MapCoords */
@@ -63,7 +64,7 @@ struct LHMatrix;
 
 #define MAGIC_VORTEX_SCRIPT_RADIUS 50.0f
 
-class LandscapeVortex : public MobileStatic
+class LandscapeVortex : public MobileStatic, public DrawingObject
 {
 public:
 	LHListNode<LandscapeVortex> next;                   /* 0x88 */
