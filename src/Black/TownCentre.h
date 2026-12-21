@@ -10,7 +10,10 @@
 #include "Abode.h" /* For struct Abode */
 #include "LHPTR.h" /* For LHPTR */
 
-#define MAX_TOWN_CENTRE_SPELLS 6
+#define MAX_TOWN_CENTRE_SPELLS    6
+#define TOWN_CENTRE_DOOR_OFFSET_X 2.0f
+#define TOWN_CENTRE_DOOR_OFFSET_Z (-12.0f)
+#define TOWN_CENTRE_SCRIPT_SCALE  1000.0f
 
 // Forward Declares
 
@@ -49,7 +52,7 @@ public:
 	// BW1W120 00743ae0 BW1M119 015651c0
 	virtual ~TownCentre();
 	// BW1W120 00743b40 BW1M119 01565000
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 0055dba0 BW1M119 01565670
 	virtual char* GetDebugText() { return "TownCentre:"; }
 	// BW1W120 00744880 BW1M119 01563370
@@ -79,7 +82,7 @@ public:
 	// BW1W120 00516450 BW1M119 01021420
 	virtual void Draw();
 	// BW1W120 007448e0 BW1M119 015631d0
-	virtual uint32_t GetDiscipleStateIfInteractedWith(GInterfaceStatus* param_1, Villager* param_2);
+	virtual uint32_t GetDiscipleStateIfInteractedWith(GInterfaceStatus* status, Villager* villager);
 	// BW1W120 00743cf0 BW1M119 01564b10
 	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
 	// BW1W120 0055db20 BW1M119 01565450
@@ -91,7 +94,7 @@ public:
 	// BW1W120 00744380 BW1M119 01563c80
 	virtual void ReactToPhysicsImpact(PhysicsObject* physics_object, bool transferred_damage);
 	// BW1W120 00744140 BW1M119 01563f80
-	virtual uint32_t SaveObject(LHOSFile& param_1, const MapCoords* param_2);
+	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* coords);
 	// BW1W120 00744940 BW1M119 inlined
 	virtual MapCoords GetDoorPos();
 	// BW1W120 007443a0 BW1M119 01563bf0
@@ -103,7 +106,7 @@ public:
 	// BW1W120 00743e80 BW1M119 01564790
 	virtual void MakeFunctional();
 	// BW1W120 00744a00 BW1M119 01562f50
-	virtual void StopBeingFunctional(GPlayer* param_1);
+	virtual void StopBeingFunctional(GPlayer* player);
 	// BW1W120 0055db30 BW1M119 01565490
 	virtual bool32_t CausesTownEmergencyIfDamaged() { return true; }
 	// BW1W120 0055db80 BW1M119 015655f0
@@ -162,7 +165,7 @@ public:
 	// BW1W120 00743b10 BW1M119 01565160
 	void SetToZero();
 
-	// BW1W120 inlined BW1M119 0142fce0
+	// BW1W120 0069bca0 BW1M119 0142fce0
 	void DeletePSys();
 };
 
