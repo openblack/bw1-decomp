@@ -2879,6 +2879,10 @@
 0x00600C1A jmp_run 0x00600A36  # MagicTree
 0x00600CC1 padding_bytes 1c506a0856e84e7a0e0083c4105ec3  # MagicTree
 0x00600D71 jmp_run 0x00600CC1  # MagicTree
+0x006013E5 padding_bytes 8bcee8691000005ec20400  # MagicVortex
+0x00601EB5 padding_bytes 048948088948e95bfbffff  # MagicVortex
+0x006022A9 padding_bytes 25405e5dc20800  # MagicVortex
+0x00603D11 padding_bytes b4000000c390909090  # MagicVortex
 0x006048F6 padding_bytes c204005f33e918ffffff  # MagicWood
 0x0060492A padding_bytes b8684bc700c3  # MagicWood
 0x006049B6 padding_bytes ff83c4088be963ffffff  # MagicWood
