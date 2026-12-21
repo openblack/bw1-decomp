@@ -1,4 +1,5 @@
 #include "MapCellConstants.h"
+#include "CreatureAttitudeConstants.h"
 #include "GameTimeConstants.h"
 #include "ReactionFunction.h"
 #include "Living.h"
@@ -619,19 +620,19 @@ void Living::GetFleeingPositionFromMovingObject(MapCoords* pos, GameThingWithPos
 		side.z = movement.x;
 		side.FastNormalizeInline();
 		LHPoint offset;
-		offset.x = side.x * distance + GAME_FLOAT_RAND(753, LIVING_FLEE_SIDEWAYS_RAND_RANGE) -
+		offset.x = side.x * distance + (GAME_FLOAT_RAND(753, LIVING_FLEE_SIDEWAYS_RAND_RANGE)) -
 		           LIVING_FLEE_SIDEWAYS_RAND_RANGE / 2;
-		offset.z = side.z * distance + GAME_FLOAT_RAND(754, LIVING_FLEE_SIDEWAYS_RAND_RANGE) -
+		offset.z = side.z * distance + (GAME_FLOAT_RAND(754, LIVING_FLEE_SIDEWAYS_RAND_RANGE)) -
 		           LIVING_FLEE_SIDEWAYS_RAND_RANGE / 2;
 		if (side.z * away.z + side.x * away.x >= 0.0f)
 		{
 			pos->SetMetersX(pos->MetersX() + offset.x);
-			pos->SetMetersZ(pos->MetersZ() + offset.z);
+			pos->SetMetersZ((double)pos->MetersZ() + offset.z);
 		}
 		else
 		{
-			pos->SetMetersX(pos->MetersX() - offset.x);
-			pos->SetMetersZ(pos->MetersZ() - offset.z);
+			pos->SetMetersX(pos->MetersX() + (-offset.x));
+			pos->SetMetersZ((double)pos->MetersZ() + (-offset.z));
 		}
 		return;
 	}
