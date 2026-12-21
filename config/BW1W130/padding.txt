@@ -2570,6 +2570,16 @@
 0x005EF406 padding_bytes d800e88895f6ffc21400  # LHNetBase
 0x005EF557 padding_bytes 1de2ff33e9a6feffff  # LHNetBase
 0x005EF796 padding_bytes c95e74058be9b7fdffff  # LHNetBase
+0x005F6792 padding_bytes 81c18c000000e8fba1e998fdffff  # LoaderAnon
+0x005F67D6 padding_bytes 2100005e8be9b2ffffff  # LoaderAnon
+0x005F6BB5 padding_bytes 5ec204005f8be916fcffff  # LoaderAnon
+0x005F6BF1 padding_bytes 1c2100008bc75f5e5d83e9b5ffffff  # LoaderAnon
+0x005F6D88 padding_bytes 005f33c05ec20c00  # LoaderAnon
+0x005F7043 padding_bytes 4424105f885c30ff5e5bc20c00  # LoaderAnon
+0x005F7111 padding_bytes 1f005f5e5d5b81c4d000e923ffffff  # LoaderAnon
+0x005F7645 padding_bytes ff00a18818db005ec20c00  # LoaderAnon
+0x005F7679 padding_bytes d402e9c5ffffff  # LoaderAnon
+0x005F76D4 padding_bytes 01000085c075eee999ffffff  # LoaderAnon
 0x005F8C6B copy_run 0x005F88D5  # Lobbybox
 0x005F8C95 jmp_run 0x005F8C6B  # Lobbybox
 0x005F95EA copy_run 0x005F8C93  # Lobbybox
