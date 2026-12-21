@@ -95,26 +95,6 @@ inline void LHMouse::SetDoubleBuffered(bool32_t double_buffered)
 	LeaveCriticalSection(&LHScreen::CriticalSection);
 }
 
-LHMouse::LHMouse()
-{
-	InitializeCriticalSection(&LHScreen::CriticalSection);
-	DefaultImageMode = LH_MOUSE_IMAGE_TYPE_ARROW;
-	ImageMode = LH_MOUSE_IMAGE_TYPE_ARROW;
-	DoubleBuffered = true;
-	Pinned = false;
-	Locked = true;
-	AnimType = LH_ANIMATE_TYPE_STOP;
-	FixedWorkingArea = false;
-	EventMask = LH_MOUSE_EVENT_TYPE_DEFAULT_MASK;
-	BufferToggle = 0;
-	UsePadding = false;
-	MouseWheelAccum = 0;
-	NumButtons = GetSystemMetrics(SM_CMOUSEBUTTONS);
-	IsWheelPresent = GetSystemMetrics(SM_MOUSEWHEELPRESENT);
-	AccumDelta.x = 0;
-	AccumDelta.y = 0;
-}
-
 void LHMouse::UpdateDeltaPos()
 {
 	if (gMouseDevice)
@@ -318,19 +298,24 @@ int LHMouse::SetPositionRel(LHCoord* delta)
 }
 #endif
 
-inline void* LHSurface::operator new(size_t size, const char* file_name, uint32_t line)
+LHMouse::LHMouse()
 {
-	return LHSys::TheSystem.mem.Alloc(size);
-}
-
-inline void LHSurface::operator delete(void* surface)
-{
-	LHSys::TheSystem.mem.Free(surface);
-}
-
-inline void LHSurface::operator delete(void* surface, const char* file_name, uint32_t line)
-{
-	LHSys::TheSystem.mem.Free(surface);
+	InitializeCriticalSection(&LHScreen::CriticalSection);
+	DefaultImageMode = LH_MOUSE_IMAGE_TYPE_ARROW;
+	ImageMode = LH_MOUSE_IMAGE_TYPE_ARROW;
+	DoubleBuffered = true;
+	Pinned = false;
+	Locked = true;
+	AnimType = LH_ANIMATE_TYPE_STOP;
+	FixedWorkingArea = false;
+	EventMask = LH_MOUSE_EVENT_TYPE_DEFAULT_MASK;
+	BufferToggle = 0;
+	UsePadding = false;
+	MouseWheelAccum = 0;
+	NumButtons = GetSystemMetrics(SM_CMOUSEBUTTONS);
+	IsWheelPresent = GetSystemMetrics(SM_MOUSEWHEELPRESENT);
+	AccumDelta.x = 0;
+	AccumDelta.y = 0;
 }
 
 int LHMouse::SetWorkingArea(uint16_t width, uint16_t height)
@@ -427,6 +412,21 @@ int LHMouse::SetWorkingArea(uint16_t width, uint16_t height)
 LH_RETURN LHSurface::Blit(LHRegion* region, LHCoord* position, LH_SCREEN_BUFFER buffer)
 {
 	return BlitToScreen(this, region, position, buffer);
+}
+
+inline void* LHSurface::operator new(size_t size, const char* file_name, uint32_t line)
+{
+	return LHSys::TheSystem.mem.Alloc(size);
+}
+
+inline void LHSurface::operator delete(void* surface)
+{
+	LHSys::TheSystem.mem.Free(surface);
+}
+
+inline void LHSurface::operator delete(void* surface, const char* file_name, uint32_t line)
+{
+	LHSys::TheSystem.mem.Free(surface);
 }
 
 #if !defined(VERSION_BW1W100)
