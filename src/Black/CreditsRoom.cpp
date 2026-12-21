@@ -636,8 +636,9 @@ void CreditsRoom::MakeCreditsText(int use_sub_mesh)
 	TempleRoom::EndText(creditsScrollText);
 	if (use_sub_mesh)
 	{
-		creditsScrollNumLines = TempleRoom::FormatTextureForScroll(
-			creditsScrollTexture, TempleRoom::ScrollFont, creditsScrollText, creditsScrollOffset, scrollSubMeshes[0]);
+		creditsScrollNumLines =
+			TempleRoom::FormatTextureForScroll(creditsScrollTexture, TempleRoom::ScrollFont, creditsScrollText,
+		                                       creditsScrollOffset, scrollSubMeshes[CREDITS_ROOM_SCROLL_CREDITS - 1]);
 	}
 	else
 	{
@@ -665,9 +666,9 @@ void CreditsRoom::MakeNavigationText(int use_sub_mesh)
 	TempleRoom::EndText(navigationScrollText);
 	if (use_sub_mesh)
 	{
-		navigationScrollNumLines =
-			TempleRoom::FormatTextureForScroll(navigationScrollTexture, TempleRoom::ScrollFont, navigationScrollText,
-		                                       navigationScrollOffset, scrollSubMeshes[1]);
+		navigationScrollNumLines = TempleRoom::FormatTextureForScroll(
+			navigationScrollTexture, TempleRoom::ScrollFont, navigationScrollText, navigationScrollOffset,
+			scrollSubMeshes[CREDITS_ROOM_SCROLL_NAVIGATION - 1]);
 	}
 	else
 	{
@@ -697,7 +698,7 @@ void CreditsRoom::MakeCreatureText(int use_sub_mesh)
 	{
 		creatureScrollNumLines =
 			TempleRoom::FormatTextureForScroll(creatureScrollTexture, TempleRoom::ScrollFont, creatureScrollText,
-		                                       creatureScrollOffset, scrollSubMeshes[2]);
+		                                       creatureScrollOffset, scrollSubMeshes[CREDITS_ROOM_SCROLL_CREATURE - 1]);
 	}
 	else
 	{
@@ -725,9 +726,9 @@ void CreditsRoom::MakeVillageLifeText(int use_sub_mesh)
 	TempleRoom::EndText(villageLifeScrollText);
 	if (use_sub_mesh)
 	{
-		villageLifeScrollNumLines =
-			TempleRoom::FormatTextureForScroll(villageLifeScrollTexture, TempleRoom::ScrollFont, villageLifeScrollText,
-		                                       villageLifeScrollOffset, scrollSubMeshes[3]);
+		villageLifeScrollNumLines = TempleRoom::FormatTextureForScroll(
+			villageLifeScrollTexture, TempleRoom::ScrollFont, villageLifeScrollText, villageLifeScrollOffset,
+			scrollSubMeshes[CREDITS_ROOM_SCROLL_VILLAGE_LIFE - 1]);
 	}
 	else
 	{
@@ -757,7 +758,7 @@ void CreditsRoom::MakeMiraclesText(int use_sub_mesh)
 	{
 		miraclesScrollNumLines =
 			TempleRoom::FormatTextureForScroll(miraclesScrollTexture, TempleRoom::ScrollFont, miraclesScrollText,
-		                                       miraclesScrollOffset, scrollSubMeshes[4]);
+		                                       miraclesScrollOffset, scrollSubMeshes[CREDITS_ROOM_SCROLL_MIRACLES - 1]);
 	}
 	else
 	{
@@ -785,8 +786,9 @@ void CreditsRoom::MakeMiscText(int use_sub_mesh)
 	TempleRoom::EndText(miscScrollText);
 	if (use_sub_mesh)
 	{
-		miscScrollNumLines = TempleRoom::FormatTextureForScroll(miscScrollTexture, TempleRoom::ScrollFont,
-		                                                        miscScrollText, miscScrollOffset, scrollSubMeshes[5]);
+		miscScrollNumLines =
+			TempleRoom::FormatTextureForScroll(miscScrollTexture, TempleRoom::ScrollFont, miscScrollText,
+		                                       miscScrollOffset, scrollSubMeshes[CREDITS_ROOM_SCROLL_MISC - 1]);
 	}
 	else
 	{
@@ -878,7 +880,8 @@ void CreditsRoom::MakeHistoryText(int use_sub_mesh)
 	if (use_sub_mesh)
 	{
 		historyScrollNumLines = TempleRoom::FormatTextureForScroll(
-			historyScrollTexture, TempleRoom::ScrollFont, historyScrollText, historyScrollOffset, scrollSubMeshes[6]);
+			historyScrollTexture, TempleRoom::ScrollFont, historyScrollText, historyScrollOffset,
+			scrollSubMeshes[CREDITS_ROOM_SCROLL_TEXT_HISTORY - 1]);
 	}
 	else
 	{
@@ -935,31 +938,31 @@ void CreditsRoom::InitEngine()
 	{
 		if (!_stricmp("LH_SCROLL_LIB01", submeshNames->Names[submeshIndex].Name))
 		{
-			scrollSubMeshes[0] = &submeshNames->Names[submeshIndex];
+			scrollSubMeshes[CREDITS_ROOM_SCROLL_CREDITS - 1] = &submeshNames->Names[submeshIndex];
 		}
 		if (!_stricmp("LH_SCROLL_LIB02", submeshNames->Names[submeshIndex].Name))
 		{
-			scrollSubMeshes[1] = &submeshNames->Names[submeshIndex];
+			scrollSubMeshes[CREDITS_ROOM_SCROLL_NAVIGATION - 1] = &submeshNames->Names[submeshIndex];
 		}
 		if (!_stricmp("LH_SCROLL_LIB03", submeshNames->Names[submeshIndex].Name))
 		{
-			scrollSubMeshes[2] = &submeshNames->Names[submeshIndex];
+			scrollSubMeshes[CREDITS_ROOM_SCROLL_CREATURE - 1] = &submeshNames->Names[submeshIndex];
 		}
 		if (!_stricmp("LH_SCROLL_LIB04", submeshNames->Names[submeshIndex].Name))
 		{
-			scrollSubMeshes[3] = &submeshNames->Names[submeshIndex];
+			scrollSubMeshes[CREDITS_ROOM_SCROLL_VILLAGE_LIFE - 1] = &submeshNames->Names[submeshIndex];
 		}
 		if (!_stricmp("LH_SCROLL_LIB05", submeshNames->Names[submeshIndex].Name))
 		{
-			scrollSubMeshes[4] = &submeshNames->Names[submeshIndex];
+			scrollSubMeshes[CREDITS_ROOM_SCROLL_MIRACLES - 1] = &submeshNames->Names[submeshIndex];
 		}
 		if (!_stricmp("LH_SCROLL_LIB06", submeshNames->Names[submeshIndex].Name))
 		{
-			scrollSubMeshes[5] = &submeshNames->Names[submeshIndex];
+			scrollSubMeshes[CREDITS_ROOM_SCROLL_MISC - 1] = &submeshNames->Names[submeshIndex];
 		}
 		if (!_stricmp("LH_SCROLL_LIB07", submeshNames->Names[submeshIndex].Name))
 		{
-			scrollSubMeshes[6] = &submeshNames->Names[submeshIndex];
+			scrollSubMeshes[CREDITS_ROOM_SCROLL_TEXT_HISTORY - 1] = &submeshNames->Names[submeshIndex];
 		}
 	}
 	MakeCreditsText(false);
