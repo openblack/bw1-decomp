@@ -3,7 +3,12 @@
 
 #include "PictureRoom.h"
 
-#define CREDITS_ROOM_SCROLL_PITCH -30.0f
+#define CREDITS_ROOM_ENGINE_PATH "Data\\Citadel\\engine\\"
+#define CREDITS_ROOM_INIT_PATH   "data\\citadel\\engine\\"
+
+#define CREDITS_ROOM_CONTROL_COUNT 7
+#define CREDITS_ROOM_DYK_MAX       48
+#define CREDITS_ROOM_SCROLL_PITCH  -30.0f
 
 enum CREDITS_ROOM_SCROLL
 {
@@ -29,7 +34,22 @@ public:
 	static CREDITS_ROOM_SCROLL SelectedScroll;
 	// BW1W120 00e01e6c
 	static uint32_t NumDidYouKnowSeen[DYK_LAST];
-
+	// BW1W120 00df9d1c
+	static uint32_t NavigationSeen[CREDITS_ROOM_DYK_MAX];
+	// BW1W120 00df5c58
+	static uint32_t CreatureSeen[CREDITS_ROOM_DYK_MAX];
+	// BW1W120 00df1b94
+	static uint32_t VillageLifeSeen[CREDITS_ROOM_DYK_MAX];
+	// BW1W120 00dedad0
+	static uint32_t MiraclesSeen[CREDITS_ROOM_DYK_MAX];
+	// BW1W120 00de9a0c
+	static uint32_t MiscSeen[CREDITS_ROOM_DYK_MAX];
+	// BW1W120 00c280c8
+	static bool32_t (*ControlSetCallbacks[CREDITS_ROOM_CONTROL_COUNT])(CallbackData& data);
+	// BW1W120 00c280e4
+	static bool32_t (*ControlGetCallbacks[CREDITS_ROOM_CONTROL_COUNT])(CallbackData& data);
+	// BW1W120 00c28100
+	static ControlDescriptionData Controls[CREDITS_ROOM_CONTROL_COUNT];
 	// BW1W120 0078b0b0 BW1M119 012aa830
 	CreditsRoom();
 
@@ -42,7 +62,7 @@ public:
 	// BW1W120 0078cd20 BW1M119 012a7e30
 	static void AddDidYouKnow(unsigned long script_id, DYK_CATEGORY category);
 	// BW1W120 0078d420 BW1M119 012a7250
-	static void Clear();
+	void Clear();
 	// BW1W120 0078b560 BW1M119 012aa390
 	static bool32_t CreditsScrollCreditsSet(CallbackData& data);
 	// BW1W120 0078b590 BW1M119 012aa1e0
