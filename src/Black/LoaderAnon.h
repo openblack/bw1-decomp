@@ -35,7 +35,7 @@ struct AnonField
 {
 	char           Name[0x80];
 	char           TypeName[0x80];
-	char           Detail[12];
+	char           Detail[0xc];
 	unsigned long  NumInstances;
 	uint16_t       field_0x110;
 	uint16_t       Size;
@@ -109,7 +109,7 @@ struct AnonField
 {
 	char          Name[0x80];
 	char          TypeName[0x80];
-	char          Detail[12];
+	char          Detail[0xc];
 	unsigned long NumInstances;
 	uint16_t      field_0x110;
 	uint16_t      Size;
@@ -163,7 +163,7 @@ struct LoaderAnon
 #ifdef VERSION_BW1WCI
 	char VersionPrefix[0x80];
 #endif
-	char           LoadId[12];
+	char           LoadId[0xc];
 	bool32_t       UseLoadId;
 	unsigned char  TextBuffer[0x2000];
 	unsigned char* Cursor;
