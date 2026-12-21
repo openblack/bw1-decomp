@@ -319,7 +319,7 @@ class SubArgumentObjectAndTwoIntegers : public SubArgument
 public:
 	CreatureBelief* Object;        /* 0x4 */
 	uint32_t        Integer;       /* 0x8 */
-	uint32_t        SecondInteger; /* 0xc */
+	int             SecondInteger; /* 0xc */
 
 	// Override methods
 

@@ -30,7 +30,7 @@ public:
 	LHPoint                    Point;
 	float                      Float;
 	uint32_t                   Spell;
-	uint32_t                   SecondInteger;
+	int                        SecondInteger;
 	GameThing*                 OrderTarget;
 	unsigned long              OrderAction;
 	int (Creature::*LookFunction)(MapCoords* destination);

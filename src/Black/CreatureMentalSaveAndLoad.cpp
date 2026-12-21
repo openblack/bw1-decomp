@@ -206,7 +206,7 @@ bool32_t CreatureSubActionAgenda::Save(GameOSFile& file)
 		file.WriteIt(subAction.Point);
 		file.WriteIt((uint32_t&)subAction.Float);
 		file.WriteIt(subAction.Spell);
-		file.WriteIt((int&)subAction.SecondInteger);
+		file.WriteIt(subAction.SecondInteger);
 		if (subAction.OrderTarget != NULL)
 		{
 			file.WritePtr(subAction.OrderTarget);
@@ -243,7 +243,7 @@ bool32_t CreatureSubActionAgenda::Load(GameOSFile& file, Creature* owner)
 		file.ReadIt(subAction.Point);
 		file.ReadIt((uint32_t&)subAction.Float);
 		file.ReadIt(subAction.Spell);
-		file.ReadIt((int&)subAction.SecondInteger);
+		file.ReadIt(subAction.SecondInteger);
 		GameThing* thing;
 		file.ReadPtr(&thing);
 		if (thing != NULL)
