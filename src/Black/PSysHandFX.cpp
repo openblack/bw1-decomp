@@ -389,8 +389,9 @@ void PHandFX::Band::Draw(PHandFX* fx, float time, const LHMatrix& hand)
 	Object->specular = specular;
 
 	LHMatrix matrix;
-	matrix.SetScale(fx->BandScale);
-	matrix._43 = Index * fx->BandSpacing + fx->BandHeight;
+	matrix.SetIdentity();
+	matrix.ScaleMatrixOnly(fx->BandScale);
+	matrix.GetPos().z += Index * fx->BandSpacing + fx->BandHeight;
 	if (fraction >= 1.0f)
 	{
 		matrix.PostRotateZ(Angle);
@@ -400,31 +401,37 @@ void PHandFX::Band::Draw(PHandFX* fx, float time, const LHMatrix& hand)
 	if (fraction < 1.0f)
 	{
 		LHMatrix start;
-		start.SetScale(fx->BandStartScale);
-		start._43 = max(fx->BandStartDistance, LH3DTech::g_info_transform.NearClip + HAND_FX_BAND_NEAR_CLIP_MARGIN);
+		start.SetIdentity();
+		start.GetPos().z +=
+			max(fx->BandStartDistance, LH3DTech::g_info_transform.NearClip + HAND_FX_BAND_NEAR_CLIP_MARGIN);
+		start.ScaleMatrixOnly(fx->BandStartScale);
 		start.PostMultiply(LH3DTech::g_camera_to_world);
-		if (Attached)
+		if (Attached == true)
 		{
-			Object->matrix.SetBlend(start, matrix, fraction);
+			LHMatrix blended;
+			blended.SetBlend(start, matrix, fraction);
+			Object->matrix.Set(blended);
 		}
 		else
 		{
-			LHPoint startPosition(start._41, start._42, start._43);
-			LHPoint endPosition(matrix._41, matrix._42, matrix._43);
-			float   startScale = LHPoint(start._21, start._22, start._23).GetNorme();
-			float   endScale = LHPoint(matrix._21, matrix._22, matrix._23).GetNorme();
+			LHPoint startPosition(start.GetPos());
+			LHPoint endPosition(matrix.GetPos());
+			float   startScale = start.GetVectorY().GetNorme();
+			float   endScale = matrix.GetVectorY().GetNorme();
 			LHPoint position;
 			GJUtils::Linterp(startPosition, endPosition, fraction, &position);
-			Object->matrix = start;
-			Object->matrix.NormaliseMatrixOnly();
-			Object->matrix.SetTranslateOnly(LHPoint(0.0f, 0.0f, 0.0f));
-			Object->matrix.ScaleMatrixOnly(GJUtils::Linterp(startScale, endScale, fraction));
-			Object->matrix.SetTranslateOnly(position);
+			LHMatrix scaled;
+			scaled.Set(start);
+			scaled.NormaliseMatrixOnly();
+			scaled.SetTranslateOnly(LHPoint(0.0f, 0.0f, 0.0f));
+			scaled.ScaleMatrixOnly(GJUtils::Linterp(startScale, endScale, fraction));
+			scaled.SetTranslateOnly(position);
+			Object->matrix.Set(scaled);
 		}
 	}
 	else
 	{
-		Object->matrix = matrix;
+		Object->matrix.Set(matrix);
 	}
 	Object->DrawWithClipping();
 }
