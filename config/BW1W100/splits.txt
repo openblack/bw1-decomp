@@ -3231,16 +3231,23 @@ Black/WeatherRain.cpp:
 
 Black/WeatherThing.cpp:
 	.text       start:0x00700E60 end:0x007019B0
-	.rdata      start:0x008D2BC0 end:0x008D2BDC
+	.rdata      start:0x008D2BC0 end:0x008D2BC8
 	.CRT$XCU    start:0x008F72AC end:0x008F72B0 align:4
 	.data       start:0x00B47810 end:0x00B478C0
 	.bss        start:0x00CEC610 end:0x00CEC614
 
+Black/WeatherWind.cpp:
+	.text       start:0x007019B0 end:0x00701A90
+	.rdata      start:0x008D2BC8 end:0x008D2BD0
+	.CRT$XCU    start:0x008F72B0 end:0x008F72B4 align:4
+	.bss        start:0x00CEC614 end:0x00CEC618
+
 Black/Whale.cpp:
-	.text       start:0x007019B0 end:0x007021D0
-	.CRT$XCU    start:0x008F72B0 end:0x008F72B8 align:4
+	.text       start:0x00701A90 end:0x007021D0
+	.rdata      start:0x008D2BD0 end:0x008D2BDC
+	.CRT$XCU    start:0x008F72B4 end:0x008F72B8 align:4
 	.data       start:0x00B478C0 end:0x00B478D8
-	.bss        start:0x00CEC614 end:0x00CEC620
+	.bss        start:0x00CEC618 end:0x00CEC620
 
 Black/Wonder.cpp:
 	.text       start:0x007021D0 end:0x007025A0

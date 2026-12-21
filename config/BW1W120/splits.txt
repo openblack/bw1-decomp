@@ -3437,12 +3437,18 @@ Black/WeatherThing.cpp:
 	.data       start:0x00C249A8 end:0x00C24A5C
 	.bss        start:0x00DCB978 end:0x00DCB97C
 
+Black/WeatherWind.cpp:
+	.text       start:0x00774A50 end:0x00774B70
+	.rdata      start:0x0099BA88 end:0x0099BA90
+	.CRT$XCU    start:0x009C7AA8 end:0x009C7AB0 align:4
+	.bss        start:0x00DCB97C end:0x00DCB980
+
 Black/Whale.cpp:
-	.text       start:0x00774A50 end:0x00775320
-	.rdata      start:0x0099BA88 end:0x0099BA9C
-	.CRT$XCU    start:0x009C7AA8 end:0x009C7AB8 align:4
+	.text       start:0x00774B70 end:0x00775320
+	.rdata      start:0x0099BA90 end:0x0099BA9C
+	.CRT$XCU    start:0x009C7AB0 end:0x009C7AB8 align:4
 	.data       start:0x00C24A5C end:0x00C24A78
-	.bss        start:0x00DCB97C end:0x00DCB988
+	.bss        start:0x00DCB980 end:0x00DCB988
 
 Black/WinCondition.cpp:
 	.text       start:0x00775320 end:0x00775890

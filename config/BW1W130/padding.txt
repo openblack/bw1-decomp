@@ -4997,6 +4997,10 @@
 0x00778AE3 padding_bytes d80d30b4a100d91d2ccbe400c3  # WeatherRain
 0x00778B02 padding_bytes e896decbff83c4088bc65ec20400  # WeatherRain
 0x00778C33 padding_bytes d0890a894a04894ae9c2feffff  # WeatherRain
+0x00779853 padding_bytes 5b59c204005e33c0e994ffffff  # WeatherWind
+0x00779871 padding_bytes a100d80d78b4a100d91de9d3ffffff  # WeatherWind
+0x00779917 padding_bytes 894a0489e951ffffff  # WeatherWind
+0x00779973 padding_bytes 442404d95e045edde997ffffff  # Whale
 0x0077A11B call_rel32 0x004034F9  # WinCondition
 0x0077A143 copy_run 0x0077A11B  # WinCondition
 0x0077A161 copy_run 0x0077A143  # WinCondition
