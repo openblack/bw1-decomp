@@ -114,10 +114,15 @@ static void OnClickFewerPlayers(SetupBox* box, SetupControl* control);
 static void OnClickMorePlayers(SetupBox* box, SetupControl* control);
 #endif
 
-static bool     ChannelNameChanged = false;
-static bool     ChannelSelected = false;
-static bool     JoinPending = false;
-static bool     FilterChanged = false;
+// BW1W120 00d40990 BW1M119 null
+static bool ChannelNameChanged = false;
+// BW1W120 00d40991 BW1M119 null
+static bool ChannelSelected = false;
+// BW1W120 00d40992 BW1M119 null
+static bool JoinPending = false;
+// BW1W120 00d40993 BW1M119 null
+static bool FilterChanged = false;
+// BW1W120 00d40994 BW1M119 null
 static uint32_t unreferenced = 0;
 bool            MPFEChooseConnection::AskedForIPAddress = false;
 
