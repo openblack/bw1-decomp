@@ -5,8 +5,6 @@
 #include "DanceGroup.h"
 #include "GroupBehaviour.h"
 
-int DanceGroup::NextUntitledNumber = 1;
-
 #include "ColourConstants.h" /* For White */
 
 #include <math.h>  /* For atan, sqrt */
