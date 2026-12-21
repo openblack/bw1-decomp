@@ -16,6 +16,7 @@
 #include <Lionhead/LHLib/ver5.0/LHKey.h>    /* For LH_MOD_CTRL */
 #include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys::TheSystem */
 
+// BW1W120 00c5e198 BW1M119 null
 static uint32_t UnusedStatic = 0;
 
 const float MinPitch = -QUARTER_PI_F;
