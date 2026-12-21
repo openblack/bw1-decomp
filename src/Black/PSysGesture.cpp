@@ -17,6 +17,7 @@ AnimatedGesture* AnimatedGestures::Gestures[GESTURE_TYPE_LAST];
 
 LHRegionF UR_GesturingRecognised::TransformedRegion;
 
+// BW1W120 00d4eb28 BW1M119 null
 static GJDoubleLinkList<UR_GesturingRecognised::AtomData> GesturingRecognisedList;
 
 void UR_GesturingRecognised::AtomData::DrawLightSheets()
