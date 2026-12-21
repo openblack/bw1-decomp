@@ -28,20 +28,43 @@ struct SnapShotData
 	uint32_t             Type; // SNAPSHOT's quest/challenge keyword
 };
 
+#define CHALLENGE_ROOM_SCRIPT_NAME_LENGTH 0x42
+#define CHALLENGE_ROOM_MAX_SCRIPT_VALUES  0xc
+#define CHALLENGE_ROOM_SCROLL_TEXT_LENGTH 0x2000
+#define CHALLENGE_ROOM_PICTURE_ALPHA_REF  0xfa
+
+struct LH3DMaterial;
+struct LH3DTexture;
+struct SubmeshName;
+
 struct TempleChallenge
 {
-	uint8_t  field_0x0[0x48];
-	float    Success; /* 0x48 */
-	uint8_t  field_0x4c[0x88];
-	uint32_t Type; /* 0xd4 */
+	uint16_t Id;
+	char     ScriptName[CHALLENGE_ROOM_SCRIPT_NAME_LENGTH];
+	uint32_t HelpText;
+	float    Success;
+	float    Alignment;
+	LHPoint  Position;
+	LHPoint  Focus;
+	uint32_t StartTurn;
+	uint32_t CompletedTurn;
+	int      NumValues;
+	uint32_t Values[CHALLENGE_ROOM_MAX_SCRIPT_VALUES];
+	VMType   Types[CHALLENGE_ROOM_MAX_SCRIPT_VALUES];
+	uint32_t Type;
 
 	// Constructors
 
 	// BW1W120 00781210 BW1M119 011be570
 	TempleChallenge(GameOSFile& param_1);
 
+	// BW1W120 00781290 BW1M119 011be430
+	~TempleChallenge();
+
 	// Non-virtual methods
 
+	// BW1W120 007813d0 BW1M119 011be140
+	LHPoint GetFocus() const;
 	// BW1W120 00781460 BW1M119 011be010
 	void StartScript(int param_1);
 	// BW1W120 007817a0 BW1M119 011bd0c0
@@ -61,6 +84,43 @@ class ChallengeRoom : public PictureRoomBase
 public:
 	// BW1W120 00dd0bd8 BW1M119 01a7dbe8
 	static LHLinkedList<TempleChallenge*> Challenges;
+	// BW1W120 00dd0bec BW1M119 01a7dbe4
+	static bool32_t StartPending;
+	// BW1W120 00dd0bf0 BW1M119 01a7dbe0
+	static TempleChallenge* PendingChallenge;
+	// BW1W120 00dd0bf4 BW1M119 01a7dbdc
+	static LH3DTexture* ScrollTexture;
+	// BW1W120 00dd0bf8 BW1M119 01a7dbd8
+	static LH3DMaterial* ScrollMaterial;
+	// BW1W120 00dccbd8 BW1M119 01a79bd8
+	static wchar_t ScrollText[CHALLENGE_ROOM_SCROLL_TEXT_LENGTH];
+	// BW1W120 00dd0bfc BW1M119 01a79bd4
+	static int ScrollOffset;
+	// BW1W120 00dccbd4 BW1M119 01a79bd0
+	static int ScrollLineCount;
+	// BW1W120 00dd0c00 BW1M119 01a79bcc
+	static bool32_t ButtonHighlighted;
+	// BW1W120 00dd0c08 BW1M119 01a79bc4
+	static bool32_t ScrollSubMeshShown;
+	// BW1W120 00dd0c04 BW1M119 01a79bc8
+	static SubmeshName* ScrollSubMesh;
+
+	// BW1W120 00784ea0 BW1M119 011b4220
+	static void Clear();
+	// BW1W120 00784070 BW1M119 011b5e60
+	static void InitPictureTextures();
+	// BW1W120 007840c0 BW1M119 011b5d90
+	static void DestroyPictureTextures();
+	// BW1W120 00784450 BW1M119 011b5810
+	static void FindTextureFilenameHiResWithPath(char* path, unsigned long index);
+	// BW1W120 007844b0 BW1M119 inlined
+	static void FindTextureFilenameHiResAlphaWithPath(char* path, unsigned long index);
+	// BW1W120 00784510 BW1M119 011b5740
+	static void FindTextureFilenameLoResWithPath(char* path, unsigned long index);
+	// BW1W120 00784720 BW1M119 011b54f0
+	static void AddThingReferences(TempleChallenge* challenge);
+	// BW1W120 00784750 BW1M119 011b5420
+	static void ReleaseThingReferences(TempleChallenge* challenge);
 
 	// BW1W120 00784de0 BW1M119 011b4630
 	static void ChallengeClear();
@@ -532,7 +592,7 @@ public:
 	// BW1W120 007849a0 BW1M119 011b5080
 	unsigned long GetNumberOfCompletedChallenges();
 	// BW1W120 00784c10 BW1M119 011b4b90
-	bool StartScript(unsigned long challenge_id);
+	bool32_t StartScript(unsigned long challenge_id);
 	// BW1W120 00784d10 BW1M119 011b4810
 	void ChallengeLoad(GameOSFile& file);
 	// BW1W120 00784780 BW1M119 011b5180

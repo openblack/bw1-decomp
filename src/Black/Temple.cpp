@@ -41,7 +41,7 @@ void Temple::SetCameraToLookAtSubMesh(unsigned long sub_mesh, float pitch, float
 	ActiveRoom->SetCameraToLookAtSubMesh(sub_mesh, pitch, yaw, roll);
 }
 
-bool Temple::StartScript(unsigned long challenge_id)
+bool32_t Temple::StartScript(unsigned long challenge_id)
 {
 	return ((ChallengeRoom*)rooms[TEMPLE_ROOM_CHALLENGE])->StartScript(challenge_id);
 }

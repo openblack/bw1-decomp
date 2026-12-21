@@ -1,10 +1,51 @@
 #include "ChallengeRoom.h"
 
+#include <stdio.h>  /* For sprintf */
+#include <string.h> /* For memset */
+
+#include <Lionhead/LH3DLib/development/LH3DMaterial.h> /* For struct LH3DMaterial */
+#include <Lionhead/LH3DLib/development/LH3DRender.h>   /* For struct LH3DRender */
+#include <Lionhead/LH3DLib/development/LH3DTexture.h>  /* For struct LH3DTexture */
+#include <Lionhead/LHLib/ver5.0/LHWin.h>               /* For NEW */
+
 #include "ColourConstants.h" /* For White */
 #include "Game.h"            /* For class GGame */
 #include "GameOSFile.h"      /* For class GameOSFile */
+#include "PathCreator.h"     /* For class PathCreator */
+#include "Script.h"          /* For class GScript */
+
+#define CHALLENGE_ROOM_HI_RES_PICTURE_FORMAT       "screenshots_hires_%i_map_0.raw"
+#define CHALLENGE_ROOM_HI_RES_ALPHA_PICTURE_FORMAT "screenshots_hires_%i_map_0a.raw"
+#define CHALLENGE_ROOM_LO_RES_PICTURE_FORMAT       "screenshots_lores_%i_map_0.raw"
 
 LHLinkedList<TempleChallenge*> ChallengeRoom::Challenges;
+bool32_t                       ChallengeRoom::StartPending;
+TempleChallenge*               ChallengeRoom::PendingChallenge;
+LH3DTexture*                   ChallengeRoom::ScrollTexture;
+LH3DMaterial*                  ChallengeRoom::ScrollMaterial;
+wchar_t                        ChallengeRoom::ScrollText[CHALLENGE_ROOM_SCROLL_TEXT_LENGTH];
+int                            ChallengeRoom::ScrollOffset;
+int                            ChallengeRoom::ScrollLineCount;
+bool32_t                       ChallengeRoom::ButtonHighlighted;
+bool32_t                       ChallengeRoom::ScrollSubMeshShown;
+SubmeshName*                   ChallengeRoom::ScrollSubMesh;
+
+TempleChallenge::TempleChallenge(GameOSFile& file)
+{
+	LoadChallenge(file);
+}
+
+TempleChallenge::~TempleChallenge() {}
+
+LHPoint TempleChallenge::GetPosition() const
+{
+	return Position;
+}
+
+LHPoint TempleChallenge::GetFocus() const
+{
+	return Focus;
+}
 
 float TempleChallenge::GetSuccess() const
 {
@@ -1317,6 +1358,102 @@ bool32_t ChallengeRoom::ChallengePictureButton21Get(CallbackData& data)
 	return true;
 }
 
+void ChallengeRoom::InitPictureTextures()
+{
+	for (uint32_t i = 0; i < PICTURE_ROOM_LO_RES_PICTURE_COUNT; i++)
+	{
+		char path[MAX_PATH];
+		FindTextureFilenameLoResWithPath(path, i);
+		LoResPictureTextures[i] = LH3DTexture::Create(path, LH3D_TEXTURE_TYPE_FILE, 0, NULL);
+		LoResPictureMaterials[i] =
+			LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_TEXTURED_ALPHA, LoResPictureTextures[i]);
+		LoResPictureMaterials[i]->AlphaReference = CHALLENGE_ROOM_PICTURE_ALPHA_REF;
+	}
+}
+
+void ChallengeRoom::DestroyPictureTextures()
+{
+	for (uint32_t i = 0; i < PICTURE_ROOM_LO_RES_PICTURE_COUNT; i++)
+	{
+		if (LoResPictureTextures[i] != NULL)
+		{
+			LoResPictureTextures[i]->Release();
+			LoResPictureTextures[i] = NULL;
+		}
+		if (LoResPictureMaterials[i] != NULL)
+		{
+			LoResPictureMaterials[i]->Release();
+			LoResPictureMaterials[i] = NULL;
+		}
+	}
+}
+
+static void FindTextureFilenameHiRes(char* path, unsigned long index)
+{
+	sprintf(path, CHALLENGE_ROOM_HI_RES_PICTURE_FORMAT, index);
+}
+
+static void FindTextureFilenameHiResAlpha(char* path, unsigned long index)
+{
+	sprintf(path, CHALLENGE_ROOM_HI_RES_ALPHA_PICTURE_FORMAT, index);
+}
+
+static void FindTextureFilenameLoRes(char* path, unsigned long index)
+{
+	sprintf(path, CHALLENGE_ROOM_LO_RES_PICTURE_FORMAT, index);
+}
+
+void ChallengeRoom::FindTextureFilenameHiResWithPath(char* path, unsigned long index)
+{
+	char gamePath[MAX_PATH];
+	char fileName[0x40];
+	GGame::g_game->path_creator.GetCurrentGamePath(gamePath);
+	FindTextureFilenameHiRes(fileName, index);
+	sprintf(path, "%s\\%s", gamePath, fileName);
+}
+
+void ChallengeRoom::FindTextureFilenameHiResAlphaWithPath(char* path, unsigned long index)
+{
+	char gamePath[MAX_PATH];
+	char fileName[0x40];
+	GGame::g_game->path_creator.GetCurrentGamePath(gamePath);
+	FindTextureFilenameHiResAlpha(fileName, index);
+	sprintf(path, "%s\\%s", gamePath, fileName);
+}
+
+void ChallengeRoom::FindTextureFilenameLoResWithPath(char* path, unsigned long index)
+{
+	char gamePath[MAX_PATH];
+	char fileName[0x40];
+	GGame::g_game->path_creator.GetCurrentGamePath(gamePath);
+	FindTextureFilenameLoRes(fileName, index);
+	sprintf(path, "%s\\%s", gamePath, fileName);
+}
+
+void ChallengeRoom::AddThingReferences(TempleChallenge* challenge)
+{
+	int count = challenge->NumValues;
+	for (int i = 0; i < count; i++)
+	{
+		if (challenge->Types[i] == VMType_OBJECT)
+		{
+			GScript::IncrementScriptReference(challenge->Values[i]);
+		}
+	}
+}
+
+void ChallengeRoom::ReleaseThingReferences(TempleChallenge* challenge)
+{
+	int count = challenge->NumValues;
+	for (int i = 0; i < count; i++)
+	{
+		if (challenge->Types[i] == VMType_OBJECT)
+		{
+			GScript::DecrementScriptReference(challenge->Values[i]);
+		}
+	}
+}
+
 unsigned long ChallengeRoom::GetNumberOfChallenges()
 {
 	return Challenges.count;
@@ -1344,6 +1481,20 @@ bool32_t ChallengeRoom::CreateChallengeFiles(char* path)
 	return true;
 }
 
+bool32_t ChallengeRoom::StartScript(unsigned long challenge_id)
+{
+	TempleChallenge* challenge = NULL;
+	while ((challenge = Challenges.FindNext(challenge)) != NULL)
+	{
+		if (static_cast<uint16_t>(challenge_id) == challenge->Id)
+		{
+			challenge->StartScript(false);
+			return true;
+		}
+	}
+	return false;
+}
+
 void ChallengeRoom::ChallengeSave(GameOSFile& file)
 {
 	file.WriteIt(Challenges.count);
@@ -1351,6 +1502,40 @@ void ChallengeRoom::ChallengeSave(GameOSFile& file)
 	{
 		Challenges.GetAtPosition(i)->SaveChallenge(file);
 	}
+}
+
+void ChallengeRoom::ChallengeLoad(GameOSFile& file)
+{
+	uint32_t count;
+	file.ReadIt(count);
+	for (uint32_t i = 0; i < count; i++)
+	{
+		Challenges.AddToEnd(NEW(3049) TempleChallenge(file));
+	}
+}
+
+void ChallengeRoom::ChallengeClear()
+{
+	for (int i = 0; i < static_cast<int>(Challenges.count); i++)
+	{
+		ReleaseThingReferences(Challenges.GetAtPosition(i));
+	}
+	Challenges.DeleteAll();
+}
+
+void ChallengeRoom::Clear()
+{
+	Challenges = LHLinkedList<TempleChallenge*>(NULL);
+	StartPending = false;
+	PendingChallenge = NULL;
+	ScrollTexture = NULL;
+	ScrollMaterial = NULL;
+	memset(ScrollText, 0, sizeof(ScrollText));
+	ScrollOffset = 0;
+	ScrollLineCount = 0;
+	ButtonHighlighted = false;
+	ScrollSubMeshShown = false;
+	ScrollSubMesh = NULL;
 }
 
 unsigned long ChallengeRoom::GetNumOfChallenges()
