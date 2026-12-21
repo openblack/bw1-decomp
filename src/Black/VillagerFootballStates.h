@@ -17,7 +17,7 @@ class Villager;
 
 struct VillagerFootballStateEntry
 {
-	char Name[64];
+	char Name[0x40];
 	bool32_t (Villager::*Precondition)(Football* football);
 	bool32_t (Villager::*SecondPrecondition)(Football* football);
 	float (Villager::*Priority)(Football* football);
