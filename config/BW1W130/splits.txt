@@ -4717,12 +4717,16 @@ Lionhead/LHLib/ver5.0/LHWin.cpp:
 	.bss        start:0x00F061DC end:0x00F0D2E8
 
 Lionhead/LHLib/ver5.0/LHScreen.cpp:
-	.text       start:0x007E1F60 end:0x007E4030
+	.text       start:0x007E1F60 end:0x007E3F90
 	.text$x     start:0x008ACB40 end:0x008ACB60 align:4
 	.rdata      start:0x00A21018 end:0x00A21020
 	.xdata$x    start:0x00A3E7C0 end:0x00A3E7E8 align:4
-	.data       start:0x00CB2200 end:0x00CB4EA0
+	.data       start:0x00CB2200 end:0x00CB24F8
 	.bss        start:0x00F0D2E8 end:0x00F0D7A0
+
+Lionhead/LHLib/ver5.0/LHSin.cpp:
+	.text       start:0x007E3F90 end:0x007E4030
+	.data       start:0x00CB24F8 end:0x00CB4EA0
 
 Lionhead/LHLib/ver5.0/LHDrawLine.cpp:
 	.text       start:0x007E4030 end:0x007E5580
