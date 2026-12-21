@@ -5727,8 +5727,6 @@ void ClearAllStuff()
 
 #if defined(VERSION_BW1W110) || defined(VERSION_BW1W120) || defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
 // BW1W120 0082af20 BW1M119 null
-void fn_0082AF20();
-
 void fn_0082AF20() {}
 
 void ExportTexturePackTGA(int argc, char** argv)

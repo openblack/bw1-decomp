@@ -191,8 +191,6 @@ void LHTerminate()
 
 #ifndef VERSION_BW1W100
 // BW1W120 007dbf20 BW1M119 null
-void fn_007DBF20();
-
 void fn_007DBF20() {}
 #endif
 
