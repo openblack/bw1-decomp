@@ -20,7 +20,11 @@ public:
 
 	// Imported from LHLogR.
 	// BW1W120 10002160
+#if defined(VERSION_BW1W100)
+	__declspec(dllimport) int Initialise() const;
+#else
 	static __declspec(dllimport) int Initialise();
+#endif
 	// Imported from LHLogR.
 	// BW1W120 100024d0
 	__declspec(dllimport) void UpdateStackInformation();
@@ -30,7 +34,7 @@ public:
 };
 
 // BW1W120 00e8c5e8
-extern LHDebugStack gDebugStack;
+LHDebugStack gDebugStack;
 // BW1W120 00e905e8
 extern int gDebugStackDepth;
 
@@ -127,7 +131,7 @@ void LHMemoryLeak::LogAllocation(const char* file, int line, void* ptr, int size
 	LeakNode* node = NEW(80) LeakNode(file, line, size, ShouldLog, Tag);
 	if (!gDebugStackInitialised)
 	{
-		LHDebugStack::Initialise();
+		gDebugStack.Initialise();
 		gDebugStackInitialised = true;
 	}
 	gDebugStack.UpdateStackInformation();

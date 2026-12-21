@@ -46,10 +46,6 @@ public:
 		// BW1W120 inlined
 		inline LeakNode(const char* file, int line, int size, unsigned char shouldLog, int tag)
 		{
-			AllocStack.count = 0;
-			AllocStack.head.Clear();
-			DeleteStack.count = 0;
-			DeleteStack.head.Clear();
 			strcpy(FileName, file);
 			Line = line;
 			ShouldLog = shouldLog;
