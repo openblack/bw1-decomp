@@ -7,6 +7,33 @@
 #include "GameOSFile.h" /* For class GameOSFile */
 #include "Player.h"     /* For class GPlayer */
 
+CPDesireNode::~CPDesireNode()
+{
+	Children.DeleteAll();
+}
+
+bool32_t CPDesireNode::Save(GameOSFile& file)
+{
+	file.WriteIt(Suppression);
+	file.WriteIt(Personality);
+	for (LHLinkedNode<CPDesireNode*>* node = Children.GetStart(); node != NULL; node = node->next.Get())
+	{
+		node->payload->Save(file);
+	}
+	return true;
+}
+
+bool32_t CPDesireNode::Load(GameOSFile& file)
+{
+	file.ReadIt(Suppression);
+	file.ReadIt(Personality);
+	for (LHLinkedNode<CPDesireNode*>* node = Children.GetStart(); node != NULL; node = node->next.Get())
+	{
+		node->payload->Load(file);
+	}
+	return true;
+}
+
 SCRIPT_OBJECT_TYPE GComputerPlayer::GetScriptObjectType()
 {
 	return SCRIPT_OBJECT_TYPE_COMPUTER_PLAYER;
