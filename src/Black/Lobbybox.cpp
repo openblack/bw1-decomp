@@ -1102,7 +1102,7 @@ void LobbyBox::ResetUsers(LHLobby* lobby, LHLobbyChannel* channel)
 		wchar_t*        name;
 		LH_PLAYER_EVENT event;
 		lobby->GetLastJoinChannelInfo(&name, &event);
-		if (event == 0)
+		if (event == LH_PLAYER_EVENT_JOINED)
 		{
 			ChatList->AddString(
 				LHSPrintfW(L"%s %s", name,
