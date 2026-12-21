@@ -68,7 +68,8 @@ float CreatureMental::CalculateDesirabilityOfProposedActivity(CREATURE_DESIRES  
 	float           distancePriority = CalculateDistancePriority(desire, belief);
 	float           desireLevel = desires.Levels[desire];
 	float           desirability = GetActivityObjectUsefulness(belief, desire) * desireLevel * distancePriority;
-	return desirability < 0.0f ? 0.0f : (desirability > 1.0f ? 1.0f : desirability);
+	CLAMP(desirability, 0.0f, 1.0f);
+	return desirability;
 }
 
 #ifndef VERSION_BW1W100

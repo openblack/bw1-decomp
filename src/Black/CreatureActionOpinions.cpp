@@ -74,7 +74,8 @@ float Creature::HowMuchFasterIsObjectThanMe(CreaturePlan& plan)
 	if (plan.ObjectToActOn != NULL)
 	{
 		float faster = plan.ObjectToActOn->GetPointer()->GetSpeedInMetres() - GetSpeedInMetres();
-		return faster < -1.0f ? -1.0f : (faster > 1.0f ? 1.0f : faster);
+		CLAMP(faster, -1.0f, 1.0f);
+		return faster;
 	}
 	return 0.0f;
 }
@@ -84,7 +85,8 @@ float Creature::HowInterestingIsObject(CreaturePlan& plan)
 	if (plan.ObjectToActOn != NULL)
 	{
 		float interest = mind->GetObjectToActOnUsefulness(plan.ObjectToActOn, CREATURE_DESIRE_CURIOSITY);
-		return interest < -1.0f ? -1.0f : (interest > 1.0f ? 1.0f : interest);
+		CLAMP(interest, -1.0f, 1.0f);
+		return interest;
 	}
 	return 0.0f;
 }
@@ -115,7 +117,8 @@ float Creature::HowMuchStrongerIsOpponentThanMe(CreaturePlan& plan)
 		{
 			float opponentStrength = opponent->physical->strength;
 			float stronger = opponentStrength - physical->strength;
-			return stronger < -1.0f ? -1.0f : (stronger > 1.0f ? 1.0f : stronger);
+			CLAMP(stronger, -1.0f, 1.0f);
+			return stronger;
 		}
 	}
 	return 0.0f;
@@ -130,7 +133,8 @@ float Creature::HowMuchMoreLifeHasOpponentThanMe(CreaturePlan& plan)
 		{
 			float myLife = GetLife();
 			float moreLife = opponent->GetLife() - myLife;
-			return moreLife < -1.0f ? -1.0f : (moreLife > 1.0f ? 1.0f : moreLife);
+			CLAMP(moreLife, -1.0f, 1.0f);
+			return moreLife;
 		}
 	}
 	return 0.0f;
@@ -201,7 +205,8 @@ float Creature::HowImpressedIsObject(CreaturePlan& plan)
 		if (town != NULL)
 		{
 			float belief = town->GetBeliefInPlayer(GetPlayer());
-			return belief < 0.0f ? 0.0f : (belief > 1.0f ? 1.0f : belief);
+			CLAMP(belief, 0.0f, 1.0f);
+			return belief;
 		}
 	}
 	return 0.0f;
@@ -221,7 +226,8 @@ float Creature::HowNeglectfulIsPlayer(CreaturePlan& plan)
 {
 	float neglect =
 		mind->AttitudeToPlayer.TicksSinceAttention / GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(NeglectedTime);
-	return neglect < 0.0f ? 0.0f : (neglect > 1.0f ? 1.0f : neglect);
+	CLAMP(neglect, 0.0f, 1.0f);
+	return neglect;
 }
 
 float Creature::HowMuchDangerNearObject(CreaturePlan& plan)
@@ -310,7 +316,8 @@ float Creature::HowHungryIsFriend(CreaturePlan& plan)
 		if (friendCreature != NULL)
 		{
 			float hunger = friendCreature->mind->desires.Levels[CREATURE_DESIRE_HUNGER];
-			return hunger < 0.0f ? 0.0f : (hunger > 1.0f ? 1.0f : hunger);
+			CLAMP(hunger, 0.0f, 1.0f);
+			return hunger;
 		}
 	}
 	return 0.0f;
