@@ -3927,6 +3927,9 @@
 0x006D54C3 copy_run 0x006D54AB  # PSysShield
 0x006D5508 copy_run 0x006D54C3  # PSysShield
 0x006D5528 copy_run 0x006D5508  # PSysShield
+0x006D5663 copy_run 0x006D5637  # PSysShieldSphere
+0x006D5689 copy_run 0x006D5663  # PSysShieldSphere
+0x006D56A9 copy_run 0x006D5689  # PSysShieldSphere
 0x006E2EDA padding_bytes b8e9e6feffff  # Rand
 0x006E4993 jmp_run 0x006E4744  # RandomBuildingPlacementDefence
 0x006E49BB jmp_run 0x006E4993  # RandomBuildingPlacementDefence
