@@ -8,7 +8,7 @@
 #include "ScriptDLL.h"
 
 // BW1W120 006eec20 BW1M119 inlined
-static void EnableComputerPlayer(GComputerPlayer* computer_player);
+static void fn_006EEC20(GComputerPlayer* computer_player);
 
 void GScript::GetComputerPlayer()
 {
@@ -51,7 +51,7 @@ void GScript::MoveComputerPlayer()
 			ScriptErrorMessage("Jonty - No computer player");
 			return;
 		}
-		EnableComputerPlayer(computer_player);
+		fn_006EEC20(computer_player);
 		if (move_directly)
 		{
 			computer_player->ForceComputerPlayerToMoveToPointAndPause(point, hand_speed);
@@ -127,7 +127,7 @@ void GScript::SetComputerPaused()
 	}
 }
 
-static void EnableComputerPlayer(GComputerPlayer* computer_player)
+static void fn_006EEC20(GComputerPlayer* computer_player)
 {
 	computer_player->Active = true;
 	if (computer_player->Paused)
