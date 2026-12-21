@@ -293,6 +293,7 @@ float Forest::DecayTrees(long max_trees, float amount)
 		if (decayed > 0.0f)
 		{
 			total += decayed;
+			count++;
 		}
 	}
 	return total;
@@ -321,6 +322,7 @@ float Forest::GrowTrees(long max_trees, float amount)
 		if (grown > 0.0f)
 		{
 			total += grown;
+			count++;
 		}
 	}
 	return total;

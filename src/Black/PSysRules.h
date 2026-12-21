@@ -35,9 +35,12 @@ class MagicFireBall;
 class Object;
 class ParticleCreator;
 class PropertyList;
+class RenderParticleGJMeshRotatingUV;
 class TEventCondition;
 class LightningObjectInfo;
 class UR_Lightning_CollectionData;
+struct LH3DMaterial;
+struct UVCoord;
 
 class RemoveSoundFromAtom : public AppearanceUpdateRule
 {
@@ -363,20 +366,25 @@ public:
 	class CollectionData : public BaseCollectionModifierData
 	{
 	public:
-		// BW1W120 006855f0 BW1M119 inlined
-		virtual ~CollectionData();
+		bool FirstUpdate;
 
-		// BW1W120 inlined BW1M119 inlined
+		// BW1W120 006855f0 BW1M119 inlined
+		virtual ~CollectionData() {}
+
+		// BW1W120 00685590 BW1M119 inlined
 		CollectionData(const AtomCollectionModifier* modifier);
 	};
 
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
-		// BW1W120 00685620 BW1M119 inlined
-		virtual ~AtomData();
+		LHPoint Gradient;
+		float   AngularSpeed;
 
-		// BW1W120 inlined BW1M119 inlined
+		// BW1W120 00685620 BW1M119 inlined
+		virtual ~AtomData() {}
+
+		// BW1W120 006855c0 BW1M119 inlined
 		AtomData(const AtomCollectionModifier* modifier);
 	};
 
@@ -430,6 +438,10 @@ public:
 	virtual bool ModifyAtomCollection(AtomCollection* collection) const;
 	// BW1W120 00684160 BW1M119 014091b0
 	void UpdateBanking(AtomCore* atom, const LHPoint& velocity, const LHPoint& acceleration) const;
+	// BW1W120 00683520 BW1M119 inlined
+	float GetAccnScale(float distance, long accn_type, bool invert) const;
+	// BW1W120 006840e0 BW1M119 inlined
+	void FaceCamera(AtomCore* atom, const LHPoint& velocity) const;
 
 	// BW1W120 006ac0c0 BW1M119 01472700
 	long GetAccnType() { return AccnType; }
@@ -492,10 +504,12 @@ public:
 	class CollectionData : public BaseCollectionModifierData
 	{
 	public:
-		// BW1W120 006879d0 BW1M119 inlined
-		virtual ~CollectionData();
+		bool FirstUpdate;
 
-		// BW1W120 inlined BW1M119 inlined
+		// BW1W120 006879d0 BW1M119 0140d270
+		virtual ~CollectionData() {}
+
+		// BW1W120 006879a0 BW1M119 inlined
 		CollectionData(const AtomCollectionModifier* modifier);
 	};
 
@@ -2256,11 +2270,13 @@ public:
 	class ParentCollectionData : public BaseCollectionModifierData
 	{
 	public:
-		// BW1W120 0068a2d0 BW1M119 inlined
-		virtual ~ParentCollectionData();
+		bool Active;
 
-		// BW1W120 inlined BW1M119 inlined
+		// BW1W120 0068a260 BW1M119 inlined
 		ParentCollectionData(const AtomCollectionModifier* modifier);
+
+		// BW1W120 inlined BW1M119 014130d0
+		virtual ~ParentCollectionData() {}
 	};
 
 	class AtomData : public BaseAtomModifierData
@@ -2289,6 +2305,7 @@ public:
 	bool           InTestMode;
 	uint8_t        field_0x3b;
 };
+static_assert(sizeof(ZR_ChainGesture::ParentCollectionData) == 0x24, "Data type is of wrong size");
 static_assert(sizeof(ZR_ChainGesture) == 0x3c, "Data type is of wrong size");
 
 class UR_LightSheetOnObject : public AtomCreateRule
@@ -2411,11 +2428,19 @@ static_assert(sizeof(UR_VolFXOnObject) == 0x50, "Data type is of wrong size");
 class UR_GesturingRecognised : public AtomCreateRule
 {
 public:
-	class AtomData
+	class AtomData : public BaseAtomModifierData
 	{
 	public:
+		AtomData* Previous;
+		AtomData* Next;
+
+		// BW1W120 00688140 BW1M119 inlined
+		AtomData(const AtomCollectionModifier* modifier);
+
 		// BW1W120 006883c0 BW1M119 01017730
 		static void DrawLightSheets();
+		// BW1W120 00688320 BW1M119 inlined
+		void Draw();
 
 		// BW1W120 00688200 BW1M119 014129f0
 		virtual ~AtomData();
@@ -4137,6 +4162,9 @@ public:
 	// BW1W120 006760e0 BW1M119 013f03a0
 	virtual bool ModifyAtomCollection(AtomCollection* collection) const;
 
+	// BW1W120 00675d00 BW1M119 013f08b0
+	void ModifiySubCollection(AtomCollection* collection, AtomData* data) const;
+
 	long     MaxJointsPerFork;
 	uint32_t field_0x30;
 	long     NumSplinePoints;
@@ -4160,10 +4188,13 @@ public:
 	class CollectionData : public BaseCollectionModifierData
 	{
 	public:
+		bool    FirstUpdate;
+		LHPoint WindDirection;
+
 		// BW1W120 00684410 BW1M119 inlined
 		virtual ~CollectionData();
 
-		// BW1W120 inlined BW1M119 inlined
+		// BW1W120 006843e0 BW1M119 inlined
 		CollectionData(const AtomCollectionModifier* modifier);
 	};
 
@@ -4389,12 +4420,24 @@ public:
 	class CollectionData : public BaseCollectionModifierData
 	{
 	public:
-		// BW1W120 00686180 BW1M119 inlined
+		bool                            FirstUpdate;
+		RenderParticleGJMeshRotatingUV* Particle;
+		LH3DMaterial*                   Material;
+		GJVector<UVCoord>               BaseUVs;
+		GJVector<LHPoint>               BasePositions;
+		long                            NumU;
+		long                            NumV;
+		long                            field_0x5c;
+
+		// BW1W120 00686180 BW1M119 0140ba80
 		virtual ~CollectionData();
 
-		// BW1W120 inlined BW1M119 inlined
+		// BW1W120 00686120 BW1M119 inlined
 		CollectionData(const AtomCollectionModifier* modifier);
 	};
+
+	// BW1W120 006862f0 BW1M119 0140b820
+	virtual ~ZR_SurfRevol();
 
 	// BW1W120 00686200 BW1M119 0140b900
 	ZR_SurfRevol(PersistentOwner* owner);
@@ -4403,6 +4446,9 @@ public:
 	virtual void DefineProperties(PropertyList* list);
 	// BW1W120 00686370 BW1M119 0140afd0
 	virtual bool ModifyAtomCollection(AtomCollection* collection) const;
+	// BW1W120 00685f40 BW1M119 inlined
+	void OffsetUVs(const GJVector<UVCoord>& base_uvs, long num_u, long num_v, GJVector<UVCoord>* uvs,
+	               float phase) const;
 
 	std::string TextureFileName;
 	bool        UseAdditiveAlpha;

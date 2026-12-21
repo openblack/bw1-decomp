@@ -507,12 +507,25 @@ Black/Creature3D.cpp:
 	.bss        start:0x00C5302C end:0x00C53068
 
 Black/CreatureAction.cpp:
-	.text       start:0x004906C0 end:0x004C3890
-	.rdata      start:0x008BF1B4 end:0x008BF344
+	.text       start:0x004906C0 end:0x004C28B0
+	.rdata      start:0x008BF1B4 end:0x008BF318
 	.rdata$r    start:0x00999860 end:0x00999ADC
-	.CRT$XCU    start:0x009B6274 end:0x009B62A8 align:4
-	.data       start:0x009C0C78 end:0x009C8D6C
-	.bss        start:0x00C53068 end:0x00C71478
+	.CRT$XCU    start:0x009B6274 end:0x009B6298 align:4
+	.data       start:0x009C0C78 end:0x009C8D44
+	.bss        start:0x00C53068 end:0x00C70F48
+
+Black/CreatureActionOpinions.cpp:
+	.text       start:0x004C28B0 end:0x004C32F0
+	.rdata      start:0x008BF318 end:0x008BF32C
+	.CRT$XCU    start:0x009B6298 end:0x009B62A0 align:4
+	.bss        start:0x00C70F48 end:0x00C70F50
+
+Black/CreatureDecideAction.cpp:
+	.text       start:0x004C32F0 end:0x004C3890
+	.rdata      start:0x008BF32C end:0x008BF344
+	.CRT$XCU    start:0x009B62A0 end:0x009B62A8 align:4
+	.data       start:0x009C8D44 end:0x009C8D6C
+	.bss        start:0x00C70F50 end:0x00C71478
 
 Black/CreatureAnimInfo.cpp:
 	.text       start:0x004C3890 end:0x004C3B50
@@ -830,6 +843,7 @@ Black/CreatureScript.cpp:
 	.rdata      start:0x008C15A0 end:0x008C15B8
 	.CRT$XCU    start:0x009B6458 end:0x009B6460 align:4
 	.data       start:0x00BCFFF0 end:0x00BD0028
+	.bss        start:0x00C9C908 end:0x00C9C910
 
 Black/CreatureSelect.cpp:
 	.text       start:0x004F5810 end:0x004F5D00
@@ -1141,12 +1155,19 @@ Black/Flock.cpp:
 	.bss        start:0x00CBF000 end:0x00CBF008
 
 Black/FootBall.cpp:
-	.text       start:0x0052E910 end:0x00532680
-	.rdata      start:0x008CD5F8 end:0x008CDF80
+	.text       start:0x0052E910 end:0x00531860
+	.rdata      start:0x008CD5F8 end:0x008CDF70
 	.rdata$r    start:0x0099C438 end:0x0099C4EC
-	.CRT$XCU    start:0x009B65DC end:0x009B65F0 align:4
-	.data       start:0x00BD9468 end:0x00BD9658
-	.bss        start:0x00CBF008 end:0x00CBF194
+	.CRT$XCU    start:0x009B65DC end:0x009B65E8 align:4
+	.data       start:0x00BD9468 end:0x00BD94EC
+	.bss        start:0x00CBF008 end:0x00CBF180
+
+Black/FootballProcess.cpp:
+	.text       start:0x00531860 end:0x00532680
+	.rdata      start:0x008CDF70 end:0x008CDF7C
+	.CRT$XCU    start:0x009B65E8 end:0x009B65F0 align:4
+	.data       start:0x00BD94EC end:0x00BD9658
+	.bss        start:0x00CBF180 end:0x00CBF194
 
 Black/Footpath.cpp:
 	.text       start:0x00532680 end:0x00537310
@@ -1796,14 +1817,14 @@ Black/LivingStates.cpp:
 
 Black/LoaderAnon.cpp:
 	.text       start:0x005ED8A0 end:0x005EE9F0
-	.data       start:0x00BE2F48 end:0x00BE2F98
+	.data       start:0x00BE2F48 end:0x00BE2F8C
 	.bss        start:0x00D1F6C8 end:0x00D1F6D4
 
 Black/LoadingScreen.cpp:
 	.text       start:0x005EE9F0 end:0x005EFF00
 	.rdata      start:0x0091B618 end:0x0091B61C
 	.CRT$XCU    start:0x009B6A08 end:0x009B6A10 align:4
-	.data       start:0x00BE2F98 end:0x00BE3018
+	.data       start:0x00BE2F8C end:0x00BE3018
 	.bss        start:0x00D1F6D4 end:0x00D20904
 
 Black/Lobbybox.cpp:
@@ -3043,9 +3064,12 @@ Black/TerrainMapInfo.cpp:
 	.rdata      start:0x0098998C end:0x00989990
 
 Black/TOMnavigator.cpp:
-	.text       start:0x00729C80 end:0x0072B6D0
+	.text       start:0x00729C80 end:0x0072B390
 	.rdata      start:0x00989990 end:0x00989994
 	.data       start:0x00C11BB4 end:0x00C11BD4
+
+Black/SubCollide.cpp:
+	.text       start:0x0072B390 end:0x0072B6D0
 
 Black/Totem.cpp:
 	.text       start:0x0072B6D0 end:0x0072BCF0

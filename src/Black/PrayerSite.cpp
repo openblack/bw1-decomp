@@ -26,6 +26,11 @@ inline GBaseInfo* GPrayerIconInfo::GetBaseInfo(uint32_t& info_count)
 GPrayerIconInfo GPrayerIconInfo::Infos[PRAYER_ICON_INFO_LAST];
 
 #ifndef VERSION_BW1W100
+PrayerSite::PrayerSite(const MapCoords& coords, const GPrayerSiteInfo* info, float y_angle, float scale)
+	: MultiMapFixed(coords, info, 0.0f, PRAYER_SITE_SCALE, 1.0f, 0), field_0x7c(0), field_0x80(0), next(), field_0x88(0)
+{
+}
+
 MESH_LIST PrayerSite::GetMesh() const
 {
 	return info->GetMesh();
@@ -49,11 +54,6 @@ Town* PrayerSite::GetTown()
 	return MultiMapFixed::GetTown();
 }
 
-bool32_t PrayerSite::CreatureMustAvoid(Creature* creature)
-{
-	return false;
-}
-
 uint32_t PrayerIcon::GetCreatureBeliefType()
 {
 	return CREATURE_BELIEF_TYPE_MOBILE_OBJECT;
@@ -69,4 +69,9 @@ MESH_LIST PrayerIcon::GetMesh() const
 uint32_t PrayerIcon::Process()
 {
 	return 3;
+}
+
+bool32_t PrayerSite::CreatureMustAvoid(Creature* creature)
+{
+	return false;
 }

@@ -57,8 +57,8 @@ Lionhead/LHLog/ver4.0/LHGenLog.cpp:
 	.rdata      start:0x100151F4 end:0x100151F8
 	.xdata$x    start:0x100158F8 end:0x10015948
 	.CRT$XCU    start:0x10019004 end:0x10019008
-	.data       start:0x1001CBF8 end:0x1001CFB4
-	.bss        start:0x100298B8 end:0x1002A330
+	.data       start:0x1001CBF8 end:0x1001CFB2 align:8
+	.bss        start:0x100298B8 end:0x1002A32C align:8
 
 Lionhead/LHLog/ver4.0/LHLogProps.cpp:
 	.text       start:0x10003D40 end:0x100065C0

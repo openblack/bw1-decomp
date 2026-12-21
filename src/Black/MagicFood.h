@@ -12,6 +12,7 @@
 
 class Base;
 class Creature;
+class GMagicInfo;
 class GPotInfo;
 class GPlayer;
 class GameOSFile;
@@ -67,6 +68,10 @@ public:
 	void SetToZero();
 	// BW1W120 005faa90 BW1M119 inlined
 	static const GPotInfo* GetInfo();
+#ifndef VERSION_BW1W100
+	// BW1W120 005faaa0 BW1M119 null
+	GMagicInfo* GetMagicInfo();
+#endif
 	// BW1W120 005faae0 BW1M119 inlined
 	float GetMagicFoodScale();
 };

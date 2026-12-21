@@ -351,20 +351,20 @@ bool32_t Football::StopGame()
 
 void Football::SetToZero()
 {
-	field_0x210 = 0xff;
-	field_0x21c = 0;
-	field_0x208 = 0;
+	MexicanWaveTimer = 0xff;
+	MexicanWaveIndex = 0;
+	TurnCounter = 0;
 	NumInMexicanWave = 0;
 	Referee = NULL;
 	for (int i = 0; i < ARRAY_SIZE(MexicanWave); i++)
 	{
 		MexicanWave[i] = NULL;
 	}
-	field_0x204 = 0;
+	ReadyForKickOff = false;
 	AvailableToVillagers = true;
 	HomeScore = 0;
 	AwayScore = 0;
-	field_0x140 = 0;
+	field_0x140 = NULL;
 	field_0x1e0 = 0;
 	field_0x1e4 = 0;
 	MatchTicks = 0;
@@ -373,7 +373,7 @@ void Football::SetToZero()
 	field_0x1f8 = 0;
 	field_0x1fc = 0;
 	field_0x20c = 0;
-	field_0x210 = 0;
+	MexicanWaveTimer = 0;
 	TheBall = NULL;
 #if !defined(VERSION_BW1W100)
 	LastMatchTurn = 0;
@@ -384,7 +384,7 @@ void Football::SetToZero()
 	}
 	for (int k = 0; k < ARRAY_SIZE(field_0xf0); k++)
 	{
-		field_0xf0[k] = 0;
+		field_0xf0[k] = NULL;
 	}
 	MarkTargets[0] = NULL;
 	MarkTargets[1] = NULL;
@@ -491,7 +491,7 @@ uint32_t Football::SetVillagerActivity(Villager* villager)
 	}
 	if (GetNumberOfPeoplePlayingFootball() == 1)
 	{
-		field_0x208 = 0;
+		TurnCounter = 0;
 	}
 	villager->SetInFootballGame(this);
 	return true;
@@ -892,7 +892,7 @@ bool32_t Football::Save(GameOSFile& file)
 		file.WritePtr(SavedThing);
 		file.WritePtrArray((GameThing**)Players, 10);
 		file.WritePtrArray((GameThing**)field_0xf0, 20);
-		file.WritePtr((GameThing*)field_0x140);
+		file.WritePtr(field_0x140);
 		for (int i = 0; i < 12; i++)
 		{
 			file.WriteIt(field_0x14c[i]);
@@ -906,14 +906,14 @@ bool32_t Football::Save(GameOSFile& file)
 		file.WriteIt(field_0x1f8);
 		file.WriteIt(field_0x1fc);
 		file.WriteIt(PlayState);
-		file.WriteIt(field_0x204);
-		file.WriteIt(field_0x208);
+		file.WriteIt(ReadyForKickOff);
+		file.WriteIt(TurnCounter);
 		file.WriteIt(field_0x20c);
-		file.WriteIt(field_0x210);
+		file.WriteIt(MexicanWaveTimer);
 		file.WriteIt(HomeScore);
 		file.WriteIt(AwayScore);
 		file.WriteIt(NumInMexicanWave);
-		file.WriteIt(field_0x21c);
+		file.WriteIt(MexicanWaveIndex);
 		file.WritePtr(Referee);
 		file.WriteSafe(HomeTeam);
 		file.WriteSafe(AwayTeam);
@@ -951,14 +951,14 @@ bool32_t Football::Load(GameOSFile& file)
 		file.ReadIt(field_0x1f8);
 		file.ReadIt(field_0x1fc);
 		file.ReadIt(PlayState);
-		file.ReadIt(field_0x204);
-		file.ReadIt(field_0x208);
+		file.ReadIt(ReadyForKickOff);
+		file.ReadIt(TurnCounter);
 		file.ReadIt(field_0x20c);
-		file.ReadIt(field_0x210);
+		file.ReadIt(MexicanWaveTimer);
 		file.ReadIt(HomeScore);
 		file.ReadIt(AwayScore);
 		file.ReadIt(NumInMexicanWave);
-		file.ReadIt(field_0x21c);
+		file.ReadIt(MexicanWaveIndex);
 		file.ReadPtr((GameThing**)&Referee);
 		file.ReadSafe(HomeTeam);
 		file.ReadSafe(AwayTeam);
@@ -973,178 +973,4 @@ bool32_t Football::Load(GameOSFile& file)
 		return true;
 	}
 	return false;
-}
-
-void Football::AssignTeamMembersTasks(LHLinkedList<Villager*>& team)
-{
-	unsigned long index = 0;
-	for (LHLinkedNode<Villager*>* node = team.GetStart(); node != NULL; node = node->next.Get(), index++)
-	{
-		VILLAGER_STATES state;
-		if (index == team.count - 1)
-		{
-			state = VILLAGER_STATE_FOOTBALL_GOALIE;
-		}
-		else if (index >= team.count / 2)
-		{
-			state = VILLAGER_STATE_FOOTBALL_DEFENDER;
-			node->payload->FootballPositionIndex = index - team.count / 2;
-		}
-		else
-		{
-			state = VILLAGER_STATE_FOOTBALL_ATTACKER;
-			node->payload->FootballPositionIndex = index;
-		}
-		Villager* villager = node->payload;
-		if (villager->GetFinalState() != state)
-		{
-			Villager* player = node->payload;
-			player->SetTopState(state);
-			player->TurnsUntilNextStateChange = FOOTBALL_SUB_STATE_TURNS;
-			player->FootballSubStateDone = true;
-		}
-		villager->AssignFootballSubState();
-	}
-}
-
-void Football::AssignTeamMembersSubTasks(LHLinkedList<Villager*>& team)
-{
-	for (LHLinkedNode<Villager*>* node = team.GetStart(); node != NULL; node = node->next.Get())
-	{
-		node->payload->AssignFootballSubState();
-	}
-}
-
-// BW1W120 inlined BW1M119 inlined
-static inline int GetIndexInList(LHLinkedList<Villager*>& list, Villager* villager);
-
-static inline int GetIndexInList(LHLinkedList<Villager*>& list, Villager* villager)
-{
-	int index = 0;
-	for (LHLinkedNode<Villager*>* node = list.GetStart(); node != NULL; node = node->next.Get(), index++)
-	{
-		if (node->payload == villager)
-		{
-			return index;
-		}
-	}
-	return -1;
-}
-
-int Football::GetHowCloseToBallIndex(Villager* villager)
-{
-	if (IsPlayerOnHomeTeam(villager))
-	{
-		return GetIndexInList(HomeTeam, villager);
-	}
-	return GetIndexInList(AwayTeam, villager);
-}
-
-int Football::GetHowCloseToGoalIndex(Villager* villager)
-{
-	bool32_t onHomeTeam = IsPlayerOnHomeTeam(villager);
-	return GetIndexInList(NearestToEnemyGoal[!onHomeTeam], villager);
-}
-
-void Football::SetPlayState(FOOTBALL_STATES state)
-{
-	PlayState = state;
-	PlayStateTimer = (uint32_t)(FOOTBALL_PLAY_STATE_SECONDS * GGameInfo::Info.NumGameTicksPerSecond());
-}
-
-void Football::SortList(LHLinkedList<Villager*>& list, unsigned long side)
-{
-	Ball* ball = GetBall();
-	if (ball == NULL || !ball->IsAvailable())
-	{
-		CreateBall();
-		ball = GetBall();
-	}
-	if (list.count > 0 && ball != NULL)
-	{
-		bool32_t sorted;
-		do
-		{
-			LHLinkedNode<Villager*>* node = list.GetStart();
-			sorted = true;
-			for (unsigned long i = 0; i < list.count - 1; i++)
-			{
-				Villager*     current = node->payload;
-				Villager*     next = node->next.Get()->payload;
-				unsigned long distance = GUtils::FastDistance(current->Pos, ball->Pos);
-				if (GUtils::FastDistance(next->Pos, ball->Pos) < distance)
-				{
-					node->payload = next;
-					node->next.Get()->payload = current;
-					sorted = false;
-				}
-				node = node->next.Get();
-			}
-		} while (!sorted);
-
-		unsigned long            nearest = 0xffffffff;
-		LHLinkedNode<Villager*>* node;
-		for (node = list.GetStart(); node != NULL; node = node->next.Get())
-		{
-			Villager*     villager = node->payload;
-			unsigned long distance = GUtils::FastDistance(villager->Pos, ball->Pos);
-			if (villager->GetFinalState() == VILLAGER_STATE_FOOTBALL_ATTACKER && distance < nearest)
-			{
-				nearest = distance;
-				MarkTargets[side] = villager;
-			}
-		}
-		for (node = list.GetStart(); node != NULL; node = node->next.Get())
-		{
-			Villager*     villager = node->payload;
-			unsigned long distance = GUtils::FastDistance(villager->Pos, ball->Pos);
-			if (villager->GetFinalState() == VILLAGER_STATE_FOOTBALL_DEFENDER && distance < nearest)
-			{
-				nearest = distance;
-				NearestDefenderToBall[side] = villager;
-			}
-		}
-	}
-}
-
-void Football::SortNearestToEnemyGoal()
-{
-	for (unsigned long side = 0; side < 2; side++)
-	{
-		LHLinkedList<Villager*>& list = NearestToEnemyGoal[side];
-		list.RemoveAll();
-		LHLinkedList<Villager*>& team = side == 0 ? HomeTeam : AwayTeam;
-		MapCoords                goal = GetGoalPosition(!side);
-		for (LHLinkedNode<Villager*>* node = team.GetStart(); node != NULL; node = node->next.Get())
-		{
-			Villager* villager = node->payload;
-			if (NearestToEnemyGoal[side].count == 0)
-			{
-				list.Add(villager);
-				continue;
-			}
-			unsigned long            distance = GUtils::FastDistance(goal, villager->Pos);
-			bool32_t                 inserted = false;
-			LHLinkedNode<Villager*>* other;
-			for (other = list.GetStart(); other != NULL; other = other->next.Get())
-			{
-				if (distance < GUtils::FastDistance(goal, other->payload->Pos))
-				{
-					LHLinkedNode<Villager*>* previous = NULL;
-					for (LHLinkedNode<Villager*>* search = list.GetStart(); search != NULL && search != other;
-					     search = search->next.Get())
-					{
-						previous = search;
-					}
-					list.InsertAfter(villager, previous);
-					inserted = true;
-					break;
-				}
-			}
-			if (!inserted)
-			{
-				list.AddToEnd(villager);
-			}
-		}
-	}
 }

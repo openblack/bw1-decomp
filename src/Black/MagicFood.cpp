@@ -4,6 +4,7 @@
 #include "Game.h"
 #include "Game3DObject.h"
 #include "GameOSFile.h" /* For class GameOSFile */
+#include "MagicInfo.h"  /* For class GMagicInfo */
 #include "MagicWood.h"
 #include "Player.h" /* For class GPlayer */
 #include "PotInfo.h"
@@ -53,6 +54,13 @@ const GPotInfo* MagicFood::GetInfo()
 {
 	return &GPotInfo::GetInfo()[POT_INFO_MAGIC_FOOD];
 }
+
+#ifndef VERSION_BW1W100
+GMagicInfo* MagicFood::GetMagicInfo()
+{
+	return GMagicInfo::GetInfo()[MAGIC_TYPE_FOOD];
+}
+#endif
 
 void MagicFood::CallVirtualFunctionsForCreation(const MapCoords& coords)
 {

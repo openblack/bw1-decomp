@@ -80,6 +80,6 @@ void CameraModeCitadel::ProcessKeyMovement(uint16_t key)
 	if (zoom != 0)
 	{
 		// Zooming hands the camera over to the free-roaming mode.
-		new ("C:\\dev\\MP\\Black\\CameraModeCitadel.cpp", 80) CameraModeNew3(camera);
+		NEW(80) CameraModeNew3(camera);
 	}
 }

@@ -118,8 +118,12 @@ public:
 	bool NetUnsafeIsMyInterfaceCasting();
 	// BW1W120 00673500 BW1M119 013e4aa0
 	bool GetNetUnsafeCanTakeCamera();
+	// BW1W120 00673560 BW1M119 013e4210
+	bool IsCreatureCasting();
 	// BW1W120 00673580 BW1M119 013e4190
 	bool IsHumanPlayerCasting();
+	// BW1W120 006735a0 BW1M119 013e4110
+	bool IsScriptCasting();
 	// BW1W120 006735d0 BW1M119 013e4040
 	LHPoint GetNetUnsafePos();
 	// BW1W120 00673600 BW1M119 0101bae0
@@ -128,6 +132,8 @@ public:
 	float GetCurrentHeading();
 	// BW1W120 00673640 BW1M119 013e3f00
 	float GetCurrentGestureAngularVel();
+	// BW1W120 00673660 BW1M119 013e3e30
+	void GetCurrentHeading(LHPoint* heading);
 	// BW1W120 inlined BW1M119 inlined
 	float GetInitialSpeed() const { return InitialSpeed; }
 	// BW1W120 00673300 BW1M119 01058e80
