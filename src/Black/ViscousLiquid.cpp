@@ -49,9 +49,9 @@ FragMesh::FragMesh(GameOSFile& file, LH3DMesh* mesh)
 FragPrimitive::FragPrimitive(GameOSFile& file, LH3DMesh* mesh)
 {
 	file.ReadSafe(TriangleCount);
-	file.ReadSafe(Indices[0]);
-	file.ReadSafe(Indices[1]);
-	Lh3dPrimitive = mesh->submeshes[Indices[0]]->primitives_[Indices[1]];
+	file.ReadSafe(SubmeshIndex);
+	file.ReadSafe(PrimitiveIndex);
+	Lh3dPrimitive = mesh->submeshes[SubmeshIndex]->primitives_[PrimitiveIndex];
 	triangle = NEW(91) FragTriangle[TriangleCount];
 	file.ReadArray(triangle);
 }
@@ -59,8 +59,8 @@ FragPrimitive::FragPrimitive(GameOSFile& file, LH3DMesh* mesh)
 void FragPrimitive::WriteToFile(GameOSFile& file)
 {
 	file.WriteSafe(TriangleCount);
-	file.WriteSafe(Indices[0]);
-	file.WriteSafe(Indices[1]);
+	file.WriteSafe(SubmeshIndex);
+	file.WriteSafe(PrimitiveIndex);
 	file.WriteArray(triangle, TriangleCount);
 }
 
