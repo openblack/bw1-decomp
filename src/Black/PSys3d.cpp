@@ -8,7 +8,13 @@
 #include "ParticleCreator.h"
 #include "PSysAtomCore.h"
 #include "PSysUtilityPSys.h"
+#include "Rand.h" /* For struct GRand */
 #include "SpellEventInfo.h"
+
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 5)
+#endif
 
 PSysUtilityPSys* PSysUtilityPSys::Instance;
 
@@ -160,6 +166,26 @@ public:
 };
 
 static RandInit rand_init;
+
+float PSysManager::FloatRand(float range)
+{
+	return GAME_RAND(1019, GDATA_FLOAT_RAND_RANGE) * RandScale * range;
+}
+
+long PSysManager::Rand(long range)
+{
+	return GAME_RAND(1024, range);
+}
+
+float PSysManager::LocalFloatRand(float range)
+{
+	return GRand::LocalRand(GDATA_FLOAT_RAND_RANGE) * RandScale * range;
+}
+
+long PSysManager::LocalRand(long range)
+{
+	return GRand::LocalRand(range);
+}
 
 PSysManager::~PSysManager()
 {

@@ -95,6 +95,14 @@ public:
 	static long PSysRand(long range);
 	// BW1W120 006729f0 BW1M119 0101d3f0
 	static void PSysRandR3(LHPoint* point);
+	// BW1W120 00672ab0 BW1M119 0102d3a0
+	static float FloatRand(float range);
+	// BW1W120 00672af0 BW1M119 01022fe0
+	static long Rand(long range);
+	// BW1W120 00672b10 BW1M119 013e5870
+	static float LocalFloatRand(float range);
+	// BW1W120 00672b40 BW1M119 013e5820
+	static long LocalRand(long range);
 
 	// BW1W120 00672e00 BW1M119 01029830
 	const LHPoint* GetOrigin() const;
