@@ -438,12 +438,12 @@ bool32_t Scaffold::InterfaceSetOutMagicHand(GInterfaceStatus* status)
 		if (surplus > 0)
 		{
 			const GScaffoldInfo* scaffoldInfo = (const GScaffoldInfo*)info;
-			Scaffold*            spare = Create(Pos, scaffoldInfo, GetTown(), NULL, 0.0f, 1.0f);
-			if (spare != NULL)
+			Scaffold*            surplusScaffold = Create(Pos, scaffoldInfo, GetTown(), NULL, 0.0f, 1.0f);
+			if (surplusScaffold != NULL)
 			{
-				spare->SetScaffoldValue(surplus);
+				surplusScaffold->SetScaffoldValue(surplus);
 				SetScaffoldValue(GetScaffoldValue() - surplus);
-				status->PlaceObjectInMagicHand(spare);
+				status->PlaceObjectInMagicHand(surplusScaffold);
 			}
 		}
 	}
