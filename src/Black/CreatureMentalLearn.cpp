@@ -1,3 +1,16 @@
+#if defined(VERSION_BW1W100)
+class CreatureLearningContext;
+class CreatureLearning;
+class CreaturePreviousLesson;
+#elif defined(VERSION_BW1WCI)
+class CreatureLearning;
+class CreaturePreviousLesson;
+#else
+class CreatureLearningContext;
+class CreaturePreviousLesson;
+class CreatureLearning;
+#endif
+
 #include "MaxFloat.h"
 #include "CreatureAttitudeConstants.h"
 #include "GameTimeConstants.h"
