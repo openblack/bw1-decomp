@@ -20,18 +20,18 @@ bool32_t Villager::CheckSatisfyWoodDesire()
 {
 	BigForest* bigForest;
 	Forest*    forest;
-	switch (DecideHowToGetWood(0, &bigForest, &forest))
+	switch (DecideHowToGetWood(false, &bigForest, &forest))
 	{
 	case WOOD_SOURCE_STORAGE_PIT:
 		return GotoStoragePitForDropOff();
 	case WOOD_SOURCE_BIG_FOREST: {
 		SetupMoveToOnFootpath(*bigForest, bigForest->GetArrivePos(this), VILLAGER_STATE_ARRIVES_AT_BIG_FOREST);
-		return 1;
+		return true;
 	}
 	case WOOD_SOURCE_FOREST:
 		return VillagerGotoForest(forest, VILLAGER_STATE_FORESTER_ARRIVES_AT_FOREST);
 	}
-	return 0;
+	return false;
 }
 
 uint32_t Villager::DecideHowToGetWood(int forBuilding, BigForest** bigForest, Forest** forest)
@@ -123,9 +123,9 @@ bool32_t Villager::VillagerGotoForest(Forest* forest, VILLAGER_STATES state)
 	if (SetupMoveToWithHug(coords, state))
 	{
 		action.SetState(LIVING_ACTION_INDEX_TOP, VILLAGER_STATE_FORESTER_MOVE_TO_FOREST);
-		return 1;
+		return true;
 	}
-	return 0;
+	return false;
 }
 
 bool32_t Villager::ForesterMoveToForest()
@@ -250,7 +250,7 @@ bool32_t Villager::ForesterChopsTree()
 bool32_t Villager::ForesterChopsTreeForBuilding()
 {
 	SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
-	return 1;
+	return true;
 }
 
 // BW1W120 0075fb60 BW1M119 0158ccf0
@@ -259,7 +259,7 @@ bool32_t Villager::ForesterFinishedForestering()
 	if (ResourceHeld[RESOURCE_TYPE_WOOD] > 0)
 		return GotWoodDecideWhatToDo();
 	SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
-	return 1;
+	return true;
 }
 
 // BW1W120 0075fb90 BW1M119 0158cc90
@@ -277,7 +277,7 @@ bool32_t Villager::TakeWoodFromPotForBuilding()
 // BW1W120 0075fbb0 BW1M119 0158cc00
 bool32_t Villager::TakeWoodFromPot()
 {
-	return 1;
+	return true;
 }
 
 // BW1W120 0075fbc0 BW1M119 0158cb10
@@ -292,7 +292,7 @@ bool32_t Villager::TakeWoodFromTree()
 		return ForesterArrivesAtForest();
 	}
 	SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
-	return 1;
+	return true;
 }
 
 // BW1W120 0075fc30 BW1M119 0158c980
@@ -352,12 +352,12 @@ bool32_t Villager::FindTreeNearVillager(Tree** found_tree)
 		MapCoords bp = bestTree->GetWorkingPos(this);
 		return IsTouching(bp) ? 10 : 1;
 	}
-	return 0;
+	return false;
 }
 
 // BW1W120 0075fe20 BW1M119 0158c6c0
 bool32_t Villager::ExitForesting(unsigned char state)
 {
 	TargetThing = NULL;
-	return 1;
+	return true;
 }
