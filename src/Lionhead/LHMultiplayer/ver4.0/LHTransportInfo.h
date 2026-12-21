@@ -11,6 +11,7 @@
 
 enum LH_TRANSPORT_TYPE
 {
+	LH_TRANSPORT_TYPE_UNSPECIFIED = 0x0,
 	LH_TRANSPORT_TYPE_BASE = 0x1,
 	LH_TRANSPORT_TYPE_SYNC = 0x2,
 	LH_TRANSPORT_TYPE_ASYNC = 0x3,
@@ -55,7 +56,7 @@ public:
 	// BW1W120 10001440 BW1M119 010e2370 (LHCombined Release)
 	void ClearAllData()
 	{
-		type = (LH_TRANSPORT_TYPE)0;
+		type = LH_TRANSPORT_TYPE_UNSPECIFIED;
 		data_len = 0;
 		memset(data, 0, sizeof(data));
 	}

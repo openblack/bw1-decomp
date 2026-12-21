@@ -1682,14 +1682,14 @@ Black/InterfaceMessage.cpp:
 
 Black/InterfaceStatus.cpp:
 	.text       start:0x005F0C10 end:0x005F2780
-	.rdata      start:0x009821AC end:0x009827D4
+	.rdata      start:0x009821AC end:0x00982814
 	.rdata$r    start:0x00A22198 end:0x00A2223C
 	.CRT$XCU    start:0x00A36960 end:0x00A36974 align:4
 	.data       start:0x00C63594 end:0x00C635E0
 
 Black/IpSpecialDialog.cpp:
 	.text       start:0x005F2780 end:0x005F2F50
-	.rdata      start:0x009827D4 end:0x00982844
+	.rdata      start:0x00982814 end:0x00982844
 	.rdata$r    start:0x00A22240 end:0x00A2228C
 	.CRT$XCU    start:0x00A36974 end:0x00A3697C align:4
 	.data       start:0x00C635E0 end:0x00C6362C

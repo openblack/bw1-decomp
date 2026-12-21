@@ -6,6 +6,10 @@
 
 #include "DialogBoxBase.h" /* For struct DialogBoxBase */
 
+#define IP_SPECIAL_DIALOG_CONNECTION_PORT 2613
+#define IP_SPECIAL_DIALOG_MAX_TEXT_LENGTH 100
+#define IP_SPECIAL_DIALOG_HOST_NAME_LIMIT 128
+
 struct SetupButton;
 struct SetupEdit;
 struct SetupStaticText;
