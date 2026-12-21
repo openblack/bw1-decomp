@@ -20,7 +20,7 @@ class GameOSFile;
 
 class PSysBase : public GameThing
 {
-public:
+protected:
 	struct StaticData
 	{
 		Pool Pools[PSYS_BASE_POOL_COUNT];
@@ -32,6 +32,7 @@ public:
 	// BW1W120 00d4e128 BW1M119 null
 	static StaticData Data;
 
+public:
 	// BW1W120 006755b0 BW1M119 null
 	static void* operator new(size_t size, const char* file_name, uint32_t line);
 #ifndef VERSION_BW1W100

@@ -3264,6 +3264,11 @@
 0x00673F11 jmp_run 0x00673ED1  # Pot
 0x00673F82 copy_run 0x00673F11  # Pot
 0x00673FF2 jmp_run 0x00673F82  # Pot
+0x00679EC3 padding_bytes 6418005e81c490000000c20400  # PSysBase
+0x00679FC5 padding_bytes 000083c404c3909033c0c3  # PSysBase
+0x0067A1D5 padding_bytes 34000200005fe9e5fdffff  # PSysBase
+0x0067A232 padding_bytes e103f3aa5f8bc25ec3e995ffffff  # PSysBase
+0x0067A2B6 padding_bytes 0000000089e972ffffff  # PSysBase
 0x0067C63B jmp_run 0x0067BD51  # PSysBeam
 0x0067C657 jmp_run 0x0067C63B  # PSysBeam
 0x0067C685 copy_run 0x0067C657  # PSysBeam
