@@ -195,6 +195,7 @@ int LHMouse::UpdateCurrentPos(LHCoord coord)
 	return DefaultPos.y;
 }
 
+#if !defined(VERSION_BW1W100)
 void LHMouse::SetMouseMargin(LHCoord margin)
 {
 	if (margin.x || margin.y)
@@ -208,6 +209,7 @@ void LHMouse::SetMouseMargin(LHCoord margin)
 		UsePadding = false;
 	}
 }
+#endif
 
 void LHMouse::SetButtons(uint8_t button)
 {
