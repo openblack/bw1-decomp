@@ -7,6 +7,27 @@
 #include "Creature.h"
 #include "CreatureMental.h"
 
+#ifdef VERSION_BW1WCI
+// BW1WCI inlined BW1MCI119 inlined
+static inline void FindAgendaCreature(CreatureAgenda* agenda);
+
+static inline void FindAgendaCreature(CreatureAgenda* agenda)
+{
+	if (agenda->creature == NULL)
+	{
+		for (LHLinkedNode<Creature*>* node = Creature::CreatureList.GetStart(); node != NULL; node = node->next.Get())
+		{
+			Creature* creature = node->payload;
+			if (&creature->mind->agenda == agenda)
+			{
+				agenda->creature = creature;
+				break;
+			}
+		}
+	}
+}
+#endif
+
 CreatureAgenda::CreatureAgenda(Creature* creature, const CreatureInfo* info) : SubActionAgenda(creature)
 {
 	this->creature = creature;
@@ -29,7 +50,13 @@ CreatureAgenda::CreatureAgenda(Creature* creature, const CreatureInfo* info) : S
 bool32_t CreatureAgenda::ConstructSubActionsFromActionAgenda(CREATURE_ACTION action)
 {
 	SubActionAgenda.ClearSubActionAgenda();
+#ifdef VERSION_BW1WCI
+	FindAgendaCreature(this);
+#endif
 	bool32_t failed = (this->*ActionTable[action].ConstructSubActions)(ActionTable[action].MagicType);
+#ifdef VERSION_BW1WCI
+	FindAgendaCreature(this);
+#endif
 	if (!creature->GoingBackToConfinedArea && SubActionAgenda.GoesOutsideConfinedArea)
 	{
 		creature->FinishActionUnsuccessfully("outside area", true, true);
