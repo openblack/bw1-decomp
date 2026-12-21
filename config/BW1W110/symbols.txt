@@ -48025,6 +48025,7 @@ _?lastHeading@?1??Update@CameraModeFollowHeading@@UAEXXZ@4MA = .data:0x00C49E40;
 ?StrafeSpeedZ@CameraModeNew3@@2MA = .data:0x00C4CF94; // type:object size:0x4 scope:global
 ?Dragging@CameraModeNew3@@2_NA = .data:0x00C4CFA0; // type:object size:0x1 scope:global
 _White = .data:0x00C4CFCC; // type:object size:0x4 scope:local
+_UnusedStatic = .data:0x00C4CFD0; // type:object size:0x4 scope:local
 ?Objects@CarriedObject@@2PAPAVLH3DObject@@A = .data:0x00C4CFD4; // type:object size:0x40 scope:global
 _$S_00C4D018 = .data:0x00C4D018; // type:object size:0x8 scope:local
 ?Infos@GCitadelInfo@@2PAV1@A = .data:0x00C4D020; // type:object size:0x54 scope:global

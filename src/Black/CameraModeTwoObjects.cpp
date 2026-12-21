@@ -16,6 +16,9 @@
 #include <Lionhead/LHLib/ver5.0/LHKey.h>    /* For LH_MOD_CTRL */
 #include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys::TheSystem */
 
+// BW1W120 00c5e198 BW1M119 null
+static uint32_t UnusedStatic = 0;
+
 const float MinPitch = -QUARTER_PI_F;
 const float MaxPitch = PI_F * 7 / 16;
 const float PitchSpeed = 0.002f;
@@ -96,7 +99,9 @@ void CameraModeTwoObjects::Update()
 	}
 	else
 	{
-		time = (EndTime - StartTime) * (camera->time / TimeLimit) + StartTime;
+		float timeFactor = camera->time / TimeLimit;
+		float timeSpan = EndTime - StartTime;
+		time = timeSpan * timeFactor + StartTime;
 	}
 
 	LHPoint pos1;
@@ -111,22 +116,51 @@ void CameraModeTwoObjects::Update()
 		pos2 = Point;
 	}
 
+	LHPoint sum = pos1 + pos2;
 	LHPoint focus;
-	focus = (pos1 + pos2) * 0.5f;
-	float height2 = HasThing2 ? Thing2->GetHeight() : 1.0f;
-	float averageHeight = (Thing1->GetHeight() + height2) * 0.5f;
+	focus = sum * 0.5f;
+	float height2;
+	if (HasThing2)
+	{
+		height2 = Thing2->GetHeight();
+	}
+	else
+	{
+		height2 = 1.0f;
+	}
+	float heightSum = Thing1->GetHeight() + height2;
+	float averageHeight = heightSum * 0.5f;
 	float maxHeight = max(Thing1->GetHeight(), HasThing2 ? Thing2->GetHeight() : 0.0f);
-	focus.y += averageHeight * 0.5f;
+	focus.y = focus.y + averageHeight * 0.5f;
 	camera->CameraHeadingZoomer.SetDestinationWithTime(focus, time);
 
-	Pitch = max(Pitch, PI_F / 13);
+	float minimumPitch = PI_F / 13;
+	Pitch = max(Pitch, minimumPitch);
 
 	Object* object1 = dynamic_cast<Object*>(Thing1);
-	float   radius1 = object1 != NULL ? object1->Get2DRadius() : 30.0f;
-	Object* object2;
-	float   radius2 = HasThing2 && (object2 = dynamic_cast<Object*>(Thing2)) != NULL ? object2->Get2DRadius() : 30.0f;
-	float   separation = pos1.GetDistance2D(pos2);
-	float   distance = (separation + radius1 + radius2) * Zoom + maxHeight * 1.4f;
+	float   radius1;
+	if (object1 != NULL)
+	{
+		radius1 = object1->Get2DRadius();
+	}
+	else
+	{
+		radius1 = 30.0f;
+	}
+	Object* object2 = NULL;
+	float   radius2;
+	if (HasThing2 && (object2 = dynamic_cast<Object*>(Thing2)) != NULL)
+	{
+		radius2 = object2->Get2DRadius();
+	}
+	else
+	{
+		radius2 = 30.0f;
+	}
+	float separation = pos1.GetDistance2D(pos2);
+	float totalSeparation = separation + radius1 + radius2;
+	float distance = totalSeparation * Zoom;
+	distance += maxHeight * 1.4f;
 
 	LHPoint direction = pos2 - pos1;
 	float   heading;
