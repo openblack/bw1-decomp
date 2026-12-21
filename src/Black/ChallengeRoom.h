@@ -28,10 +28,11 @@ struct SnapShotData
 	uint32_t             Type; // SNAPSHOT's quest/challenge keyword
 };
 
-#define CHALLENGE_ROOM_SCRIPT_NAME_LENGTH 0x42
-#define CHALLENGE_ROOM_MAX_SCRIPT_VALUES  0xc
-#define CHALLENGE_ROOM_SCROLL_TEXT_LENGTH 0x2000
-#define CHALLENGE_ROOM_PICTURE_ALPHA_REF  0xfa
+#define CHALLENGE_ROOM_SCROLL_TEXTURE_PATH "Data\\Textures\\ChallengeScroll.raw"
+#define CHALLENGE_ROOM_SCRIPT_NAME_LENGTH  0x42
+#define CHALLENGE_ROOM_MAX_SCRIPT_VALUES   0xc
+#define CHALLENGE_ROOM_SCROLL_TEXT_LENGTH  0x2000
+#define CHALLENGE_ROOM_PICTURE_ALPHA_REF   0xfa
 
 struct LH3DMaterial;
 struct LH3DTexture;
@@ -75,12 +76,8 @@ struct TempleChallenge
 
 	// Non-virtual methods
 
-	// BW1W120 00781400 BW1M119 inlined
-	float GetAlignment() const;
 	// BW1W120 00781410 BW1M119 inlined
 	uint32_t GetHelpText() const;
-	// BW1W120 00781420 BW1M119 inlined
-	uint32_t GetStartTurn() const;
 	// BW1W120 007813d0 BW1M119 011be140
 	LHPoint GetFocus() const;
 	// BW1W120 00781460 BW1M119 011be010
@@ -610,6 +607,10 @@ public:
 
 	// Override methods
 
+	// BW1W120 00781b80 BW1M119 011bcec0
+	virtual void CloseEngine();
+	// BW1W120 00781bc0 BW1M119 011bcd60
+	virtual void InitEngine();
 	// BW1W120 00781d20 BW1M119 011bcc70
 	virtual void PreDraw();
 	// BW1W120 00782170 BW1M119 011bc680

@@ -4,6 +4,7 @@
 #include <string.h> /* For memset */
 
 #include <Lionhead/LH3DLib/development/LH3DMaterial.h>       /* For struct LH3DMaterial */
+#include <Lionhead/LH3DLib/development/LH3DMesh.h>           /* For struct SubmeshNameData */
 #include <Lionhead/LH3DLib/development/LH3DRender.h>         /* For struct LH3DRender */
 #include <Lionhead/LH3DLib/development/LH3DTexture.h>        /* For struct LH3DTexture */
 #include <Lionhead/LH3DLib/development/ScriptedScreenShot.h> /* For class ScriptedScreenShot */
@@ -111,19 +112,9 @@ float TempleChallenge::GetSuccess() const
 	return Success;
 }
 
-float TempleChallenge::GetAlignment() const
-{
-	return Alignment;
-}
-
 uint32_t TempleChallenge::GetHelpText() const
 {
 	return HelpText;
-}
-
-uint32_t TempleChallenge::GetStartTurn() const
-{
-	return StartTurn;
 }
 
 bool32_t TempleChallenge::IsCompleted() const
@@ -162,6 +153,42 @@ void ChallengeRoom::PreToolTipProcess()
 void ChallengeRoom::PreDraw()
 {
 	PictureRoomBase::PreDraw();
+}
+
+void ChallengeRoom::CloseEngine()
+{
+	if (EngineInitialised)
+	{
+		PictureRoomBase::CloseEngine();
+		DestroyPictureTextures();
+		ScrollTexture->Release();
+		ScrollTexture = NULL;
+		ScrollMaterial->texture = NULL;
+		ScrollMaterial = NULL;
+	}
+}
+
+void ChallengeRoom::InitEngine()
+{
+	if (EngineInitialised)
+	{
+		return;
+	}
+	PictureRoomBase::InitEngine();
+	ScrollTexture = LH3DTexture::Create(CHALLENGE_ROOM_SCROLL_TEXTURE_PATH,
+	                                    LH3D_TEXTURE_TYPE_SYSTEM_MEMORY | LH3D_TEXTURE_FLAGS_ALPHA, 0, NULL);
+	ScrollMaterial =
+		LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA, ScrollTexture);
+	SubmeshNameData* submeshNames = reinterpret_cast<SubmeshNameData*>(inner_room->Mesh->GetNameData());
+	for (int submeshIndex = 0; submeshIndex < static_cast<int>(submeshNames->Count); submeshIndex++)
+	{
+		if (!_stricmp("LH_Scroll_Challenge", submeshNames->Names[submeshIndex].Name))
+		{
+			ScrollSubMesh = &submeshNames->Names[submeshIndex];
+			break;
+		}
+	}
+	MakeScrollText(false);
 }
 
 void ChallengeRoom::Update()
