@@ -385,7 +385,7 @@ void PHandFX::Band::Draw(PHandFX* fx, float time, const LHMatrix& hand)
 	long     blend = (long)(fraction * HAND_FX_BAND_COLOUR_SCALE);
 	uint32_t specular = LH3D_BLEND_COLOR(StartColour, EndColour, (blend & 0xff));
 	Object->color = GGame::g_game->MyPlayer()->GetPlayerColour();
-	long alpha = (long)(((float)EndAlpha - (float)StartAlpha) * fraction + (float)StartAlpha);
+	long alpha = (long)(GJUtils::Linterp((float)StartAlpha, (float)EndAlpha, fraction));
 	Object->color = ((alpha & 0xff) << 24) | (Object->color & LH3D_COLOR_RGB_MASK);
 	Object->specular = specular;
 
@@ -426,11 +426,12 @@ void PHandFX::Band::Draw(PHandFX* fx, float time, const LHMatrix& hand)
 			LHPoint endPosition(matrix._41, matrix._42, matrix._43);
 			float   startScale = LHPoint(start._21, start._22, start._23).GetNorme();
 			float   endScale = LHPoint(matrix._21, matrix._22, matrix._23).GetNorme();
-			LHPoint position = startPosition + (endPosition - startPosition) * fraction;
+			LHPoint position;
+			GJUtils::Linterp(startPosition, endPosition, fraction, &position);
 			Object->matrix = start;
 			Object->matrix.NormaliseMatrixOnly();
 			Object->matrix.SetTranslateOnly(LHPoint(0.0f, 0.0f, 0.0f));
-			Object->matrix.ScaleMatrixOnly((endScale - startScale) * fraction + startScale);
+			Object->matrix.ScaleMatrixOnly(GJUtils::Linterp(startScale, endScale, fraction));
 			Object->matrix.SetTranslateOnly(position);
 		}
 	}
