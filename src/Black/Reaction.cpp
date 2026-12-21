@@ -35,9 +35,9 @@
 
 #ifndef VERSION_BW1W100
 // BW1W120 006e4840 BW1M119 null
-void fn_006E4840(GameThingWithPos* initiating_object);
+void SetStealthAllReactionsInitiatedByObject(GameThingWithPos* initiating_object);
 // BW1W120 006e4930 BW1M119 null
-bool32_t fn_006E4930(GameThingWithPos* initiating_object, uint8_t reaction, GPlayer* player);
+bool32_t HasReactionOfTypeInitiatedByObject(GameThingWithPos* initiating_object, uint8_t reaction, GPlayer* player);
 #endif
 
 ReactionInfo GInfoArrays::ReactionInfos[NUM_REACTION_FUNCTIONS];
@@ -477,7 +477,7 @@ void Reaction::SetInitiatingObject(GameThingWithPos* initiating_object)
 }
 
 #ifndef VERSION_BW1W100
-void fn_006E4840(GameThingWithPos* initiating_object)
+void SetStealthAllReactionsInitiatedByObject(GameThingWithPos* initiating_object)
 {
 	Reaction* next;
 	for (Reaction* reaction = GGame::g_game->GameLists.reactions.head; reaction != NULL; reaction = next)
@@ -527,7 +527,7 @@ float Reaction::ImpressiveMultiplierForTownDesire(Living* living)
 }
 
 #ifndef VERSION_BW1W100
-bool32_t fn_006E4930(GameThingWithPos* initiating_object, uint8_t reaction, GPlayer* player)
+bool32_t HasReactionOfTypeInitiatedByObject(GameThingWithPos* initiating_object, uint8_t reaction, GPlayer* player)
 {
 	for (Reaction* current = GGame::g_game->GameLists.reactions.head; current != NULL; current = current->next)
 	{
