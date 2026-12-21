@@ -9,6 +9,7 @@
 #include "Player.h" /* For class GPlayer */
 #include "PotInfo.h"
 
+// BW1W120 00d37ce8 BW1M119 null
 static uint32_t UnusedStatic = 0;
 
 Pot* MagicResource::Create(const MapCoords& coords, GPlayer* player, RESOURCE_TYPE type, unsigned long amount,
