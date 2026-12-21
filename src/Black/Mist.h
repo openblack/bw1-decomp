@@ -27,11 +27,15 @@ class Mist : public GameThingWithPos
 {
 public:
 	LHPTR<LH3DMist>  MistObject;
-	float            field_0x2c;
-	uint32_t         field_0x30;
+	float            Scale;
+	uint32_t         Colour;
 	float            HeightScale;
-	uint8_t          field_0x38[0x14];
-	uint32_t         field_0x4c;
+	float            ScalePerTurn;
+	float            AlphaPerTurn;
+	float            FadeDuration;
+	float            FadeElapsed;
+	float            Alpha;
+	uint8_t          Fading : 1;
 	LHListNode<Mist> next;
 
 	// Override methods
@@ -68,7 +72,7 @@ public:
 	// BW1W120 inlined BW1M119 inlined
 	Mist() {}
 	// BW1W120 00606270 BW1M119 0110f140
-	Mist(const MapCoords& coords, float param_3, uint32_t param_4, float param_5);
+	Mist(const MapCoords& coords, float scale, uint32_t colour, float height_scale);
 
 	// Non-virtual methods
 
