@@ -360,7 +360,7 @@ void Football::SetToZero()
 	{
 		MexicanWave[i] = NULL;
 	}
-	ReadyForKickOff = 0;
+	ReadyForKickOff = false;
 	AvailableToVillagers = true;
 	HomeScore = 0;
 	AwayScore = 0;

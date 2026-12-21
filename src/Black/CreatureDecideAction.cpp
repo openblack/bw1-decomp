@@ -49,7 +49,7 @@ void Creature::ForceActivityAndForceAction(CreaturePlan& plan, bool32_t forced_b
 	{
 		CopyPlanToPreviousContext(forced_by_player);
 		mind->desires.SuppressDesiresAfterDecidingOnActivity(mind->agenda.CurrentPlan.CreatureDesire);
-		ActionForced = 1;
+		ActionForced = true;
 	}
 }
 
@@ -57,7 +57,7 @@ void Creature::CommandActivityAndAction(CREATURE_DESIRES desire, CreatureBelief*
                                         CREATURE_ACTION action, CreatureBelief* object_to_act_on,
                                         CreatureBelief* object_to_use)
 {
-	ForceActivityAndForceAction(desire, activity_object, action, object_to_act_on, object_to_use, 1, 1);
+	ForceActivityAndForceAction(desire, activity_object, action, object_to_act_on, object_to_use, true, true);
 	mind->agenda.CommandState.Commanded = true;
 }
 

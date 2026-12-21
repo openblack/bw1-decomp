@@ -11,6 +11,6 @@ UR_CreatureSpell::UR_CreatureSpell(PersistentOwner* owner) : AtomCreateRule(owne
 {
 	Flags ^= PSYS_MODIFIER_FLAGS_CREATES_ATOMS;
 	SoundCreatureSpell.Action = SOUND_SPELL_CREATURE_WHISPS;
-	SoundCreatureSpell.Looping = 1;
-	SoundCreatureSpell.SoftRelease = 1;
+	SoundCreatureSpell.Looping = true;
+	SoundCreatureSpell.SoftRelease = true;
 }

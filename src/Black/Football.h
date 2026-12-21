@@ -112,7 +112,7 @@ public:
 	uint8_t                 field_0x1f8;
 	uint32_t                field_0x1fc;
 	FOOTBALL_STATES         PlayState;
-	uint32_t                ReadyForKickOff;
+	bool32_t                ReadyForKickOff;
 	uint32_t                TurnCounter;
 	uint32_t                field_0x20c;
 	uint32_t                MexicanWaveTimer;
