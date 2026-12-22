@@ -2742,20 +2742,18 @@ public:
 	class CollectionData : public BaseCollectionModifierData
 	{
 	public:
-		uint8_t                      field_0x20;
-		uint8_t                      field_0x21;
-		LHPoint                      field_0x24;
-		uint32_t                     field_0x30;
-		GJVector<GTPointer<Object> > field_0x34;
-		long                         field_0x48;
-		uint32_t                     field_0x4c;
-		uint8_t                      field_0x50;
-		uint8_t                      field_0x51;
-		uint8_t                      field_0x52;
-		GameThing*                   field_0x54;
+		bool                         FirstUpdate;
+		bool                         ObjectsRemain;
+		LHPoint                      Origin;
+		float                        Radius;
+		GJVector<GTPointer<Object> > Objects;
+		long                         NumObjectsExploded;
+		long                         NumObjectsDeleted;
+		bool                         SmokeStarted;
+		bool                         BeamStarted;
+		bool                         Blocked;
+		GameThing*                   Beam;
 
-		// BW1W120 0067e1b0 BW1M119 inlined
-		virtual ~CollectionData();
 		// BW1W120 0067e1a0 BW1M119 inlined
 		virtual char* GetDebugText();
 		// BW1W120 006984d0 BW1M119 inlined
@@ -2765,7 +2763,7 @@ public:
 		// BW1W120 0067e190 BW1M119 inlined
 		virtual uint32_t GetSaveType();
 
-		// BW1W120 inlined BW1M119 01401c10
+		// BW1W120 0067e140 BW1M119 01401c10
 		CollectionData(const AtomCollectionModifier* modifier);
 	};
 
