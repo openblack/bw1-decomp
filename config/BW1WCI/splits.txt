@@ -324,13 +324,20 @@ Black/camerahelp.cpp:
 	.data       start:0x00A3D804 end:0x00A3DAAE
 	.bss        start:0x00CCDA40 end:0x00CCED00
 
+Black/CameraModeCannon.cpp:
+	.text       start:0x00450300 end:0x004517E0
+	.rdata      start:0x008F353C end:0x008F3638
+	.rdata$r    start:0x00A18EA0 end:0x00A18F34
+	.data       start:0x00A3DAB0 end:0x00A3DB08
+	.bss        start:0x00CCED00 end:0x00CCED18
+
 Black/CameraModeCitadel.cpp:
-	.text       start:0x00450300 end:0x00451D20
-	.rdata      start:0x008F353C end:0x008F36B0
-	.rdata$r    start:0x00A18EA0 end:0x00A18F84
+	.text       start:0x004517E0 end:0x00451D20
+	.rdata      start:0x008F3638 end:0x008F36B0
+	.rdata$r    start:0x00A18F38 end:0x00A18F84
 	.CRT$XCU    start:0x00A3618C end:0x00A36190 align:4
-	.data       start:0x00A3DAB0 end:0x00A3DB58
-	.bss        start:0x00CCED00 end:0x00CCED1C
+	.data       start:0x00A3DB08 end:0x00A3DB58
+	.bss        start:0x00CCED18 end:0x00CCED1C
 
 Black/CameraModeCtrInteract.cpp:
 	.text       start:0x00451D20 end:0x00451F90

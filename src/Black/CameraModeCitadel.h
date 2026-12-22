@@ -8,6 +8,8 @@
 
 #include "CameraMode.h" /* For class CameraMode */
 
+#define CAMERA_MODE_CITADEL_KEY_SPEED 400.0f
+
 // Forward Declares
 
 class GCamera;
@@ -15,13 +17,6 @@ class GCamera;
 class CameraModeCitadel : public CameraMode
 {
 public:
-	// BW1W120 008c7684
-	static const float DefaultDistance;
-	// BW1W120 008c7688
-	static const float Pitch;
-	// BW1W120 008c768c
-	static const float ZoomTime;
-
 	LHPoint Focus;
 	float   Heading;
 	float   Distance;
