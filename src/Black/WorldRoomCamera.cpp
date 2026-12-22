@@ -407,8 +407,7 @@ void WorldRoomCamera::UpdateMain(InnerRoom* room, float delta_time, int button_s
 			}
 			if (TargetRoom != TEMPLE_ROOM_COUNT && GGame::g_game->temple->rooms[TargetRoom] != NULL)
 			{
-				TempleRoom* targetRoom =
-					TargetRoom != TEMPLE_ROOM_COUNT ? GGame::g_game->temple->rooms[TargetRoom] : NULL;
+				TempleRoom* targetRoom = GGame::g_game->temple->rooms[TargetRoom];
 				if (!targetRoom->IsAvailable())
 				{
 					NextState = State;
