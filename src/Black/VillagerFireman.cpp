@@ -303,7 +303,7 @@ bool32_t Villager::EnterPutOutFire(unsigned char current_state, unsigned char de
 				fire_effect = NULL;
 			}
 		}
-		if (GVillagerStateTableInfo::Infos[current_state].isReactiveState)
+		if (GVillagerStateTableInfo::Info[current_state].isReactiveState)
 			StopReacting();
 		return false;
 	}
@@ -382,7 +382,7 @@ bool32_t Villager::StopFireFighting()
 	{
 		if (GetFinalState() == VILLAGER_STATE_MOVE_AROUND_FIRE)
 		{
-			int newState = GVillagerStateTableInfo::Infos[action.states[LIVING_ACTION_INDEX_PREVIOUS]].ReturnState;
+			int newState = GVillagerStateTableInfo::Info[action.states[LIVING_ACTION_INDEX_PREVIOUS]].ReturnState;
 			if (VillagerStateTableEntry::StateTable[newState].ExitState == &Villager::ExitPutOutFire)
 				newState = VILLAGER_STATE_DECIDE_WHAT_TO_DO;
 			if (fire_effect != NULL)

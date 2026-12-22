@@ -1389,7 +1389,7 @@ void Town::ValidateWorshippingVillagers()
 					}
 					break;
 				}
-				if (GVillagerStateTableInfo::Infos[state].isFinalState)
+				if (GVillagerStateTableInfo::Info[state].isFinalState)
 				{
 					break;
 				}
