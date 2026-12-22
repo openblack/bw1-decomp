@@ -114,19 +114,19 @@ public:
 	// BW1W120 0078bcb0 BW1M119 012a93f0
 	static bool32_t CreditsScrollTextHistoryGet(CallbackData& data);
 	// BW1W120 0078bda0 BW1M119 012a90f0
-	static void MakeCreditsText(int page);
+	static void MakeCreditsText(bool32_t use_sub_mesh);
 	// BW1W120 0078c040 BW1M119 012a8fa0
-	static void MakeNavigationText(int page);
+	static void MakeNavigationText(bool32_t use_sub_mesh);
 	// BW1W120 0078c110 BW1M119 012a8e50
-	static void MakeCreatureText(int page);
+	static void MakeCreatureText(bool32_t use_sub_mesh);
 	// BW1W120 0078c1e0 BW1M119 012a8d00
-	static void MakeVillageLifeText(int page);
+	static void MakeVillageLifeText(bool32_t use_sub_mesh);
 	// BW1W120 0078c2b0 BW1M119 012a8bb0
-	static void MakeMiraclesText(int page);
+	static void MakeMiraclesText(bool32_t use_sub_mesh);
 	// BW1W120 0078c380 BW1M119 012a8a60
-	static void MakeMiscText(int page);
+	static void MakeMiscText(bool32_t use_sub_mesh);
 	// BW1W120 0078c450 BW1M119 012a8740
-	static void MakeHistoryText(int page);
+	static void MakeHistoryText(bool32_t use_sub_mesh);
 };
 
 #endif /* BW1_DECOMP_CREDITS_ROOM_INCLUDED_H */

@@ -606,7 +606,7 @@ bool32_t CreditsRoom::CreditsScrollTextHistoryGet(CallbackData& data)
 	return true;
 }
 
-void CreditsRoom::MakeCreditsText(int use_sub_mesh)
+void CreditsRoom::MakeCreditsText(bool32_t use_sub_mesh)
 {
 	TempleRoom::ClearText(creditsScrollText);
 	TempleRoom::AddRawText(creditsScrollText, L"Aaron Ludlow");
@@ -664,7 +664,7 @@ void CreditsRoom::MakeCreditsText(int use_sub_mesh)
 	}
 }
 
-void CreditsRoom::MakeNavigationText(int use_sub_mesh)
+void CreditsRoom::MakeNavigationText(bool32_t use_sub_mesh)
 {
 	TempleRoom::ClearText(navigationScrollText);
 	TempleRoom::AddText(navigationScrollText, HELP_TEXT_LIBRARY_ROOM_02, 0);
@@ -694,7 +694,7 @@ void CreditsRoom::MakeNavigationText(int use_sub_mesh)
 	}
 }
 
-void CreditsRoom::MakeCreatureText(int use_sub_mesh)
+void CreditsRoom::MakeCreatureText(bool32_t use_sub_mesh)
 {
 	TempleRoom::ClearText(creatureScrollText);
 	TempleRoom::AddText(creatureScrollText, HELP_TEXT_LIBRARY_ROOM_03, 0);
@@ -724,7 +724,7 @@ void CreditsRoom::MakeCreatureText(int use_sub_mesh)
 	}
 }
 
-void CreditsRoom::MakeVillageLifeText(int use_sub_mesh)
+void CreditsRoom::MakeVillageLifeText(bool32_t use_sub_mesh)
 {
 	TempleRoom::ClearText(villageLifeScrollText);
 	TempleRoom::AddText(villageLifeScrollText, HELP_TEXT_LIBRARY_ROOM_04, 0);
@@ -754,7 +754,7 @@ void CreditsRoom::MakeVillageLifeText(int use_sub_mesh)
 	}
 }
 
-void CreditsRoom::MakeMiraclesText(int use_sub_mesh)
+void CreditsRoom::MakeMiraclesText(bool32_t use_sub_mesh)
 {
 	TempleRoom::ClearText(miraclesScrollText);
 	TempleRoom::AddText(miraclesScrollText, HELP_TEXT_LIBRARY_ROOM_05, 0);
@@ -784,7 +784,7 @@ void CreditsRoom::MakeMiraclesText(int use_sub_mesh)
 	}
 }
 
-void CreditsRoom::MakeMiscText(int use_sub_mesh)
+void CreditsRoom::MakeMiscText(bool32_t use_sub_mesh)
 {
 	TempleRoom::ClearText(miscScrollText);
 	TempleRoom::AddText(miscScrollText, HELP_TEXT_LIBRARY_ROOM_06, 0);
@@ -813,7 +813,7 @@ void CreditsRoom::MakeMiscText(int use_sub_mesh)
 	}
 }
 
-void CreditsRoom::MakeHistoryText(int use_sub_mesh)
+void CreditsRoom::MakeHistoryText(bool32_t use_sub_mesh)
 {
 	TempleRoom::ClearText(historyScrollText);
 	TempleRoom::AddText(historyScrollText, HELP_TEXT_LIBRARY_ROOM_07, 0);
