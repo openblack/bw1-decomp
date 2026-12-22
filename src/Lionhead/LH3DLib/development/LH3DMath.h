@@ -11,6 +11,8 @@
 #define LH3D_BLEND(from, to, t)                 ((from) + ((to) - (from)) * (t))
 #define LH3D_WEIGHTED_BLEND(from, to, t)        ((from) * (1.0f - (t)) + ((to) * (t)))
 #define LH3D_BLEND2(from, to_b, to_c, t_b, t_c) ((from) + ((to_b) - (from)) * (t_b) + ((to_c) - (from)) * (t_c))
+#define LH3D_BLEND3(from, to_b, to_c, to_d, t_b, t_c, t_d)                                                             \
+	((from) + ((to_b) - (from)) * (t_b) + ((to_c) - (from)) * (t_c) + ((to_d) - (from)) * (t_d))
 
 #include <math.h>   /* For sqrt */
 #include <stdint.h> /* For uint8_t */

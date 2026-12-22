@@ -1985,13 +1985,14 @@ Black/MobileStatic.cpp:
 
 Black/MobileWallHug.cpp:
 	.text       start:0x00604080 end:0x00611870
-	.rdata      start:0x0092061C end:0x00920670
+	.rdata      start:0x0092061C end:0x00920658
 	.CRT$XCU    start:0x009B6AB0 end:0x009B6AC4 align:4
 	.data       start:0x00BE3660 end:0x00BE3688
 	.bss        start:0x00D2DC78 end:0x00D2DD14
 
 Black/MorphableObject.cpp:
 	.text       start:0x00611870 end:0x006148C0
+	.rdata      start:0x00920658 end:0x00920670
 	.CRT$XCU    start:0x009B6AC4 end:0x009B6ACC align:4
 	.data       start:0x00BE3688 end:0x00BE3924
 	.bss        start:0x00D2DD14 end:0x00D2DE24

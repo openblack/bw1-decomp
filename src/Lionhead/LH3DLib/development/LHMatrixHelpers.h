@@ -3,6 +3,7 @@
 
 #include <math.h> /* For cos, sin */
 
+#include "LH3DMath.h" /* For LH3D_BLEND2 */
 #include "LHMatrix.h" /* For struct LHMatrix */
 #include "LHPoint.h"  /* For struct LHPoint */
 
@@ -38,6 +39,25 @@ inline float TransformY(const LHPoint& point, const LHMatrix& matrix)
 inline float TransformZ(const LHPoint& point, const LHMatrix& matrix)
 {
 	return point.x * matrix._13 + point.y * matrix._23 + point.z * matrix._33 + matrix._43;
+}
+
+// Inliner IL size: 630
+// BW1W120 inlined BW1M119 inlined
+inline void SetBlend(LHMatrix& matrix, const LHMatrix& from, const LHMatrix& to_b, const LHMatrix& to_c, float t_b,
+                     float t_c)
+{
+	matrix._11 = LH3D_BLEND2(from._11, to_b._11, to_c._11, t_b, t_c);
+	matrix._12 = LH3D_BLEND2(from._12, to_b._12, to_c._12, t_b, t_c);
+	matrix._13 = LH3D_BLEND2(from._13, to_b._13, to_c._13, t_b, t_c);
+	matrix._21 = LH3D_BLEND2(from._21, to_b._21, to_c._21, t_b, t_c);
+	matrix._22 = LH3D_BLEND2(from._22, to_b._22, to_c._22, t_b, t_c);
+	matrix._23 = LH3D_BLEND2(from._23, to_b._23, to_c._23, t_b, t_c);
+	matrix._31 = LH3D_BLEND2(from._31, to_b._31, to_c._31, t_b, t_c);
+	matrix._32 = LH3D_BLEND2(from._32, to_b._32, to_c._32, t_b, t_c);
+	matrix._33 = LH3D_BLEND2(from._33, to_b._33, to_c._33, t_b, t_c);
+	matrix._41 = LH3D_BLEND2(from._41, to_b._41, to_c._41, t_b, t_c);
+	matrix._42 = LH3D_BLEND2(from._42, to_b._42, to_c._42, t_b, t_c);
+	matrix._43 = LH3D_BLEND2(from._43, to_b._43, to_c._43, t_b, t_c);
 }
 
 #endif /* BW1_DECOMP_LH_MATRIX_HELPERS_INCLUDED_H */

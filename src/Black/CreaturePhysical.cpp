@@ -36,6 +36,10 @@
 const float MinShrinkDistance = 14.0f;
 const float MaxShrinkDistance = 16.0f;
 
+#ifdef VERSION_BW1WCI
+bool32_t CreaturePhysical::CreatingFemale;
+#endif
+
 CreaturePhysical::CreaturePhysical(const MapCoords& coords, uint16_t angle, const CreatureInfo* info,
                                    Creature* creature)
 	: creature(NULL), Creature3d(NULL)

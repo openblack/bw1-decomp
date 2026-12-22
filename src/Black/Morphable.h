@@ -34,6 +34,7 @@ struct LH3DMaterial;
 #define MORPHABLE_HAIR_ALPHA_REFERENCE 50
 
 #define MORPHABLE_MESH_PATH         "data\\creaturemesh\\"
+#define MORPHABLE_FEMALE_MESH_PATH  "data\\misc\\bunny.l3d"
 #define MORPHABLE_MESH_EXTENSION    ".L3D"
 #define MORPHABLE_HAIR_TEXTURE_PATH "data\\c_ape_hair.raw"
 #define MORPHABLE_ANIM_DIRECTORY    "\\creatureanim\\"
@@ -114,7 +115,7 @@ public:
 	bool32_t             HairVisible;
 	LH3DObjectHair*      L3dHairGroup;
 	LH3DComplexObject*   DynamicShadow;
-	uint32_t             field_0x4830;
+	uint32_t             SoundHitter;
 
 	// Override methods
 
@@ -130,7 +131,7 @@ public:
 	virtual void     UpdateTime(int time) = 0;
 	virtual void     PrepareForDrawing() = 0;
 	virtual uint32_t AddForDrawing() = 0;
-	virtual uint32_t LoadBinary(char* filename, int param_1) = 0;
+	virtual uint32_t LoadBinary(char* filename, bool32_t start_creation) = 0;
 	virtual uint32_t SaveBinary(char* filename) = 0;
 
 	// Destructor
@@ -141,7 +142,7 @@ public:
 	// Non-virtual methods
 
 	// BW1W120 00617310 BW1M119 01112440
-	void MorphInit(LHPoint& point, long param_3, void* param_4);
+	void MorphInit(LHPoint& point, long type, void* owner);
 	// BW1W120 00617470 BW1M119 01112360
 	uint32_t AddHairGroup();
 #ifndef VERSION_BW1W100

@@ -13,11 +13,13 @@
 #include <Lionhead/LH3DLib/development/LH3DIsland.h>
 #include <Lionhead/LH3DLib/development/LH3DMapCoords.h>
 #include <Lionhead/LH3DLib/development/LH3DMaterial.h>
+#include <Lionhead/LH3DLib/development/LH3DMath.h> /* For LH3D_BLEND3, SquareRoot */
 #include <Lionhead/LH3DLib/development/LH3DMem.h>
 #include <Lionhead/LH3DLib/development/LH3DPrimitive.h>
 #include <Lionhead/LH3DLib/development/LH3DRender.h>
 #include <Lionhead/LH3DLib/development/LH3DSubMesh.h>
 #include <Lionhead/LH3DLib/development/LH3DTexture.h>
+#include <Lionhead/LH3DLib/development/LHMatrixHelpers.h> /* For SetBlend */
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>       /* For struct LH3DMesh */
 #include <Lionhead/LH3DLib/development/LH3DObjectHair.h> /* For LH3DObjectHair */
@@ -27,7 +29,13 @@
 
 #include "Creature3D.h"       /* For LH3DCreature */
 #include "CreatureAnimInfo.h" /* For AnimInfo */
+#include "CreaturePhysical.h" /* For CreaturePhysical::CreatingFemale */
 #include "FrontEnd.h"         /* For FrontEnd::SetCursorOn */
+
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + ((line) < 787 ? 0 : (line) < 965 ? 8 : 16))
+#endif
 
 inline uint32_t LHFile::GetSegmentPosition()
 {
@@ -47,8 +55,6 @@ inline void LHFile::SeekSegment(int offset)
 }
 
 static char MorphableErrorText[256];
-
-LH3DMaterial* HairMaterial;
 
 LH3DAnimSet::LH3DAnimSet()
 {
@@ -135,9 +141,7 @@ void Morphable::MorphInit(LHPoint& point, long type, void* owner)
 	L3dHairGroup->Init(0, NULL);
 	DynamicShadow->hair = L3dHairGroup;
 	NumBoneMatrices = 0;
-	position.x = point.x;
-	position.y = point.y;
-	position.z = point.z;
+	position.Set(point);
 	Type = (MORPHABLE_TYPE)type;
 	Inactive = true;
 	Heading = 0.0f;
@@ -173,7 +177,7 @@ void Morphable::MorphInit(LHPoint& point, long type, void* owner)
 	}
 	NumSoundEffects = 0;
 	CycleWeight[0] = 1.0f;
-	field_0x4830 = 0;
+	SoundHitter = 0;
 }
 
 uint32_t Morphable::AddHairGroup()
@@ -246,7 +250,7 @@ void Morphable::SelectMesh(long mesh)
 		{
 			LHMatrix matrix;
 			matrix.Translation(position);
-			DynamicShadow->SetMesh(meshes[CurrentMesh], NULL, NULL);
+			DynamicShadow->SetMesh(GetMesh(), NULL, NULL);
 			DynamicShadow->matrix = matrix;
 			DynamicShadow->BoneMatrices = TransformedMatrices;
 		}
@@ -255,7 +259,7 @@ void Morphable::SelectMesh(long mesh)
 	{
 		LHMatrix matrix;
 		matrix.SetIdentity();
-		LH3DAnim::SetTransform(BaseMatrices, meshes[CurrentMesh], matrix);
+		LH3DAnim::SetTransform(BaseMatrices, GetMesh(), matrix);
 		for (int bone = 0; bone < NumBoneMatrices; bone++)
 		{
 			InverseBaseMatrices[bone].SetInverse(BaseMatrices[bone]);
@@ -502,7 +506,7 @@ uint32_t Morphable::ReadBinary(LHFile* file, AnimInfo* info_1, AnimInfo* info_2)
 		}
 		if (version > 4)
 		{
-			field_0x4830 = file->ReadLong();
+			SoundHitter = file->ReadLong();
 		}
 		long count = file->ReadLong();
 		for (int group = 0; group < count; group++)
@@ -630,7 +634,7 @@ void Morphable::WriteBinary(LHFile* file, long anim_count)
 			AnimSets[set].WriteBinary(file, anim_count, GetSetAnim(0, set, 0));
 		}
 	}
-	file->WriteLong(field_0x4830);
+	file->WriteLong(SoundHitter);
 	file->WriteLong(HairGroupCount);
 	for (int group = 0; group < HairGroupCount; group++)
 	{
@@ -669,9 +673,18 @@ uint32_t Morphable::LoadBase(char* filename)
 	uint32_t length;
 	uint32_t read;
 
-	strcpy(path, MORPHABLE_MESH_PATH);
-	strcat(path, filename);
-	strcat(path, MORPHABLE_MESH_EXTENSION);
+#ifdef VERSION_BW1WCI
+	if (CreaturePhysical::CreatingFemale)
+	{
+		strcpy(path, MORPHABLE_FEMALE_MESH_PATH);
+	}
+	else
+#endif
+	{
+		strcpy(path, MORPHABLE_MESH_PATH);
+		strcat(path, filename);
+		strcat(path, MORPHABLE_MESH_EXTENSION);
+	}
 	if (LHFileLength(path, &length) != LH_FILE_RESULT_OK)
 	{
 		morphable_error("Can't open town : ", path);
@@ -684,7 +697,7 @@ uint32_t Morphable::LoadBase(char* filename)
 		LH3DMesh* newMesh = LH3DMesh::Create(data, false);
 		if (newMesh != NULL)
 		{
-			if (newMesh->SubmeshCount != 1)
+			if (newMesh->GetSubmeshCount() != 1)
 			{
 				morphable_error("House count not 1 : ", path);
 				LH3DMem::Free(data);
@@ -696,7 +709,7 @@ uint32_t Morphable::LoadBase(char* filename)
 				meshes[mesh]->Release();
 			}
 			meshes[mesh] = newMesh;
-			strcpy(names[1].string, filename);
+			strcpy(names[MORPHABLE_MESH_BASE].string, filename);
 		}
 		else
 		{
@@ -706,7 +719,7 @@ uint32_t Morphable::LoadBase(char* filename)
 		}
 	}
 	LH3DMem::Free(data);
-	NumBoneMatrices = meshes[1]->submeshes[0]->NumBones;
+	NumBoneMatrices = meshes[MORPHABLE_MESH_BASE]->GetListPtrSubmesh()[0]->NumBones;
 	if (TransformedMatrices != NULL)
 	{
 		delete[] TransformedMatrices;
@@ -724,7 +737,7 @@ uint32_t Morphable::LoadBase(char* filename)
 	InverseBaseMatrices = NEW(789) LHMatrix[NumBoneMatrices];
 	LHMatrix matrix;
 	matrix.SetIdentity();
-	MeshSize = LH3DAnim::SetTransform(BaseMatrices, meshes[1], matrix);
+	MeshSize = LH3DAnim::SetTransform(BaseMatrices, meshes[MORPHABLE_MESH_BASE], matrix);
 	for (int bone = 0; bone < NumBoneMatrices; bone++)
 	{
 		InverseBaseMatrices[bone].SetInverse(BaseMatrices[bone]);
@@ -759,17 +772,28 @@ uint32_t Morphable::LoadExtraTexture()
 	return true;
 }
 
+LH3DMaterial* HairMaterial = NULL;
+
 uint32_t Morphable::LoadMesh(char* filename, long mesh)
 {
 	char     path[64];
 	char     message[128];
 	uint32_t length;
 	uint32_t read;
-
-	strcpy(path, MORPHABLE_MESH_PATH);
-	strcat(path, filename);
-	strcat(path, MORPHABLE_MESH_EXTENSION);
 	bool32_t dontCareAboutTexture = false;
+
+#ifdef VERSION_BW1WCI
+	if (CreaturePhysical::CreatingFemale)
+	{
+		strcpy(path, MORPHABLE_FEMALE_MESH_PATH);
+	}
+	else
+#endif
+	{
+		strcpy(path, MORPHABLE_MESH_PATH);
+		strcat(path, filename);
+		strcat(path, MORPHABLE_MESH_EXTENSION);
+	}
 	if (LHFileLength(path, &length) != LH_FILE_RESULT_OK)
 	{
 		morphable_error("Can't open town : ", path);
@@ -777,52 +801,60 @@ uint32_t Morphable::LoadMesh(char* filename, long mesh)
 	}
 	void* data = LH3DMem::Alloc(length);
 	LHLoadData(path, data, length, &read);
-	if (mesh >= 4 && mesh <= 7)
+	switch (mesh)
 	{
+	case MORPHABLE_MESH_THIN:
+	case MORPHABLE_MESH_FAT:
+	case MORPHABLE_MESH_WEAK:
+	case MORPHABLE_MESH_STRONG:
 		dontCareAboutTexture = true;
+		break;
 	}
 	LH3DMesh* newMesh = LH3DMesh::Create(data, dontCareAboutTexture);
 	if (newMesh != NULL)
 	{
-		if (newMesh->SubmeshCount != 1)
+		if (newMesh->GetSubmeshCount() != 1)
 		{
 			morphable_error("House count not 1 : ", path);
 			LH3DMem::Free(data);
 			newMesh->Release();
 			return false;
 		}
-		if (newMesh->submeshes[0]->NumBones != meshes[1]->submeshes[0]->NumBones)
+		if (newMesh->GetListPtrSubmesh()[0]->NumBones != meshes[MORPHABLE_MESH_BASE]->GetListPtrSubmesh()[0]->NumBones)
 		{
 			morphable_error("Bone count does not match base bone count : ", path);
 			LH3DMem::Free(data);
 			newMesh->Release();
 			return false;
 		}
-		if (newMesh->submeshes[0]->NumPrimitives != meshes[1]->submeshes[0]->NumPrimitives)
+		if (newMesh->GetListPtrSubmesh()[0]->GetPrimitiveCount() !=
+		    meshes[MORPHABLE_MESH_BASE]->GetListPtrSubmesh()[0]->GetPrimitiveCount())
 		{
 			morphable_error("Room count does not match base room count : ", path);
 			LH3DMem::Free(data);
 			newMesh->Release();
 			return false;
 		}
-		for (int primitive = 0; primitive < newMesh->submeshes[0]->NumPrimitives; primitive++)
+		for (int primitive = 0; primitive < newMesh->GetListPtrSubmesh()[0]->GetPrimitiveCount(); primitive++)
 		{
-			LH3DPrimitive* basePrimitive = meshes[1]->submeshes[0]->primitives_[primitive];
-			LH3DPrimitive* newPrimitive = newMesh->submeshes[0]->primitives_[primitive];
+			LH3DPrimitive* newPrimitive = newMesh->GetListPtrSubmesh()[0]->GetListPtrPrimitive()[primitive];
+			LH3DPrimitive* basePrimitive =
+				meshes[MORPHABLE_MESH_BASE]->GetListPtrSubmesh()[0]->GetListPtrPrimitive()[primitive];
 			if (dontCareAboutTexture)
 			{
-				newPrimitive->Material.texture = basePrimitive->Material.texture;
+				newPrimitive->GetMaterial()->texture = basePrimitive->GetMaterial()->texture;
 			}
-			if (newPrimitive->NumVertices != basePrimitive->NumVertices)
+			if (newPrimitive->GetVerticesCount() != basePrimitive->GetVerticesCount())
 			{
-				sprintf(message, "Vertex count is %d but base mesh has count of %d : ", newPrimitive->NumVertices,
-				        basePrimitive->NumVertices);
+				sprintf(message,
+				        "Vertex count is %d but base mesh has count of %d : ", newPrimitive->GetVerticesCount(),
+				        basePrimitive->GetVerticesCount());
 				morphable_error(message, path);
 				LH3DMem::Free(data);
 				newMesh->Release();
 				return false;
 			}
-			if (newPrimitive->NumTriangles != basePrimitive->NumTriangles)
+			if (newPrimitive->GetTriangleCount() != basePrimitive->GetTriangleCount())
 			{
 				morphable_error("Triangle count does not match base triangle count : ", path);
 				LH3DMem::Free(data);
@@ -854,6 +886,7 @@ uint32_t Morphable::LoadMesh(char* filename, long mesh)
 	return true;
 }
 
+#ifndef VERSION_BW1W100
 uint32_t Morphable::LoadAnim(char* filename, long set, long anim, AnimInfo* info, long category, long index,
                              bool32_t check)
 {
@@ -891,6 +924,7 @@ void Morphable::ResetAnimSets()
 		}
 	}
 }
+#endif
 
 void Morphable::UpdateMorphing()
 {
@@ -955,56 +989,54 @@ void Morphable::MorphVertices()
 		weakStrongMesh = meshes[MORPHABLE_MESH_STRONG] != NULL ? MORPHABLE_MESH_STRONG : MORPHABLE_MESH_BASE;
 		weakStrong = WeakStrong;
 	}
-	for (int sub = 0; sub < meshes[MORPHABLE_MESH_MORPHED]->SubmeshCount; sub++)
+	for (int sub = 0; sub < meshes[MORPHABLE_MESH_MORPHED]->GetSubmeshCount(); sub++)
 	{
-		LH3DSubMesh* baseSub = meshes[MORPHABLE_MESH_BASE]->submeshes[sub];
-		LH3DSubMesh* evilGoodSub = meshes[evilGoodMesh]->submeshes[sub];
-		LH3DSubMesh* thinFatSub = meshes[thinFatMesh]->submeshes[sub];
-		LH3DSubMesh* weakStrongSub = meshes[weakStrongMesh]->submeshes[sub];
-		LH3DSubMesh* morphedSub = meshes[MORPHABLE_MESH_MORPHED]->submeshes[sub];
-		for (int primitive = 0; primitive < morphedSub->NumPrimitives; primitive++)
+		LH3DSubMesh* baseSub = meshes[MORPHABLE_MESH_BASE]->GetListPtrSubmesh()[sub];
+		LH3DSubMesh* evilGoodSub = meshes[evilGoodMesh]->GetListPtrSubmesh()[sub];
+		LH3DSubMesh* thinFatSub = meshes[thinFatMesh]->GetListPtrSubmesh()[sub];
+		LH3DSubMesh* weakStrongSub = meshes[weakStrongMesh]->GetListPtrSubmesh()[sub];
+		LH3DSubMesh* morphedSub = meshes[MORPHABLE_MESH_MORPHED]->GetListPtrSubmesh()[sub];
+		for (int primitive = 0; primitive < morphedSub->GetPrimitiveCount(); primitive++)
 		{
-			LH3DPrimitive* base = baseSub->primitives_[primitive];
-			LH3DPrimitive* evilGoodPrimitive = evilGoodSub->primitives_[primitive];
-			LH3DPrimitive* thinFatPrimitive = thinFatSub->primitives_[primitive];
-			LH3DPrimitive* weakStrongPrimitive = weakStrongSub->primitives_[primitive];
-			LH3DPrimitive* morphed = morphedSub->primitives_[primitive];
-			for (int vertex = 0; vertex < morphed->NumVertices; vertex++)
+			LH3DPrimitive* base = baseSub->GetListPtrPrimitive()[primitive];
+			LH3DPrimitive* evilGoodPrimitive = evilGoodSub->GetListPtrPrimitive()[primitive];
+			LH3DPrimitive* thinFatPrimitive = thinFatSub->GetListPtrPrimitive()[primitive];
+			LH3DPrimitive* weakStrongPrimitive = weakStrongSub->GetListPtrPrimitive()[primitive];
+			LH3DPrimitive* morphed = morphedSub->GetListPtrPrimitive()[primitive];
+			for (int vertex = 0; vertex < morphed->GetVerticesCount(); vertex++)
 			{
-				morphed->Vertices[vertex].position.x =
-					(evilGoodPrimitive->Vertices[vertex].position.x - base->Vertices[vertex].position.x) * evilGood +
-					(thinFatPrimitive->Vertices[vertex].position.x - base->Vertices[vertex].position.x) * thinFat +
-					(weakStrongPrimitive->Vertices[vertex].position.x - base->Vertices[vertex].position.x) *
-						weakStrong +
-					base->Vertices[vertex].position.x;
-				morphed->Vertices[vertex].position.y =
-					(evilGoodPrimitive->Vertices[vertex].position.y - base->Vertices[vertex].position.y) * evilGood +
-					(thinFatPrimitive->Vertices[vertex].position.y - base->Vertices[vertex].position.y) * thinFat +
-					(weakStrongPrimitive->Vertices[vertex].position.y - base->Vertices[vertex].position.y) *
-						weakStrong +
-					base->Vertices[vertex].position.y;
-				morphed->Vertices[vertex].position.z =
-					(evilGoodPrimitive->Vertices[vertex].position.z - base->Vertices[vertex].position.z) * evilGood +
-					(thinFatPrimitive->Vertices[vertex].position.z - base->Vertices[vertex].position.z) * thinFat +
-					(weakStrongPrimitive->Vertices[vertex].position.z - base->Vertices[vertex].position.z) *
-						weakStrong +
-					base->Vertices[vertex].position.z;
-				morphed->Vertices[vertex].normal.x =
-					(evilGoodPrimitive->Vertices[vertex].normal.x - base->Vertices[vertex].normal.x) * evilGood +
-					(thinFatPrimitive->Vertices[vertex].normal.x - base->Vertices[vertex].normal.x) * thinFat +
-					(weakStrongPrimitive->Vertices[vertex].normal.x - base->Vertices[vertex].normal.x) * weakStrong +
-					base->Vertices[vertex].normal.x;
-				morphed->Vertices[vertex].normal.y =
-					(evilGoodPrimitive->Vertices[vertex].normal.y - base->Vertices[vertex].normal.y) * evilGood +
-					(thinFatPrimitive->Vertices[vertex].normal.y - base->Vertices[vertex].normal.y) * thinFat +
-					(weakStrongPrimitive->Vertices[vertex].normal.y - base->Vertices[vertex].normal.y) * weakStrong +
-					base->Vertices[vertex].normal.y;
-				morphed->Vertices[vertex].normal.z =
-					(evilGoodPrimitive->Vertices[vertex].normal.z - base->Vertices[vertex].normal.z) * evilGood +
-					(thinFatPrimitive->Vertices[vertex].normal.z - base->Vertices[vertex].normal.z) * thinFat +
-					(weakStrongPrimitive->Vertices[vertex].normal.z - base->Vertices[vertex].normal.z) * weakStrong +
-					base->Vertices[vertex].normal.z;
-				morphed->Vertices[vertex].normal *= 1.0f / morphed->Vertices[vertex].normal.GetNorme();
+				morphed->GetListVertex()[vertex].position.x = LH3D_BLEND3(
+					base->GetListVertex()[vertex].position.x, evilGoodPrimitive->GetListVertex()[vertex].position.x,
+					thinFatPrimitive->GetListVertex()[vertex].position.x,
+					weakStrongPrimitive->GetListVertex()[vertex].position.x, evilGood, thinFat, weakStrong);
+				morphed->GetListVertex()[vertex].position.y = LH3D_BLEND3(
+					base->GetListVertex()[vertex].position.y, evilGoodPrimitive->GetListVertex()[vertex].position.y,
+					thinFatPrimitive->GetListVertex()[vertex].position.y,
+					weakStrongPrimitive->GetListVertex()[vertex].position.y, evilGood, thinFat, weakStrong);
+				morphed->GetListVertex()[vertex].position.z = LH3D_BLEND3(
+					base->GetListVertex()[vertex].position.z, evilGoodPrimitive->GetListVertex()[vertex].position.z,
+					thinFatPrimitive->GetListVertex()[vertex].position.z,
+					weakStrongPrimitive->GetListVertex()[vertex].position.z, evilGood, thinFat, weakStrong);
+				morphed->GetListVertex()[vertex].normal.x = LH3D_BLEND3(
+					base->GetListVertex()[vertex].normal.x, evilGoodPrimitive->GetListVertex()[vertex].normal.x,
+					thinFatPrimitive->GetListVertex()[vertex].normal.x,
+					weakStrongPrimitive->GetListVertex()[vertex].normal.x, evilGood, thinFat, weakStrong);
+				morphed->GetListVertex()[vertex].normal.y = LH3D_BLEND3(
+					base->GetListVertex()[vertex].normal.y, evilGoodPrimitive->GetListVertex()[vertex].normal.y,
+					thinFatPrimitive->GetListVertex()[vertex].normal.y,
+					weakStrongPrimitive->GetListVertex()[vertex].normal.y, evilGood, thinFat, weakStrong);
+				morphed->GetListVertex()[vertex].normal.z = LH3D_BLEND3(
+					base->GetListVertex()[vertex].normal.z, evilGoodPrimitive->GetListVertex()[vertex].normal.z,
+					thinFatPrimitive->GetListVertex()[vertex].normal.z,
+					weakStrongPrimitive->GetListVertex()[vertex].normal.z, evilGood, thinFat, weakStrong);
+				float scale =
+					1.0f /
+					SquareRoot(morphed->GetListVertex()[vertex].normal.x * morphed->GetListVertex()[vertex].normal.x +
+				               morphed->GetListVertex()[vertex].normal.y * morphed->GetListVertex()[vertex].normal.y +
+				               morphed->GetListVertex()[vertex].normal.z * morphed->GetListVertex()[vertex].normal.z);
+				morphed->GetListVertex()[vertex].normal.x *= scale;
+				morphed->GetListVertex()[vertex].normal.y *= scale;
+				morphed->GetListVertex()[vertex].normal.z *= scale;
 			}
 		}
 	}
@@ -1043,26 +1075,13 @@ void Morphable::MorphAnims()
 	LH3DAnim::SetTransform(InverseBaseMatrices, meshes[thinFatMesh], identity);
 	for (int bone = 0; bone < NumBoneMatrices; bone++)
 	{
-		LHMatrix& i = InverseBaseMatrices[bone];
-		LHMatrix& b = BaseMatrices[bone];
-		LHMatrix& t = TransformedMatrices[bone];
-		t._11 = (b._11 - t._11) * evilGood + (i._11 - t._11) * thinFat + t._11;
-		t._12 = (b._12 - t._12) * evilGood + (i._12 - t._12) * thinFat + t._12;
-		t._13 = (b._13 - t._13) * evilGood + (i._13 - t._13) * thinFat + t._13;
-		t._21 = (b._21 - t._21) * evilGood + (i._21 - t._21) * thinFat + t._21;
-		t._22 = (b._22 - t._22) * evilGood + (i._22 - t._22) * thinFat + t._22;
-		t._23 = (b._23 - t._23) * evilGood + (i._23 - t._23) * thinFat + t._23;
-		t._31 = (b._31 - t._31) * evilGood + (i._31 - t._31) * thinFat + t._31;
-		t._32 = (b._32 - t._32) * evilGood + (i._32 - t._32) * thinFat + t._32;
-		t._33 = (b._33 - t._33) * evilGood + (i._33 - t._33) * thinFat + t._33;
-		t._41 = (b._41 - t._41) * evilGood + (i._41 - t._41) * thinFat + t._41;
-		t._42 = (b._42 - t._42) * evilGood + (i._42 - t._42) * thinFat + t._42;
-		t._43 = (b._43 - t._43) * evilGood + (i._43 - t._43) * thinFat + t._43;
+		SetBlend(TransformedMatrices[bone], TransformedMatrices[bone], BaseMatrices[bone], InverseBaseMatrices[bone],
+		         evilGood, thinFat);
 	}
 	LH3DAnim::UnFinishTransform(TransformedMatrices, meshes[MORPHABLE_MESH_MORPHED], identity);
-	for (int sub = 0; sub < meshes[MORPHABLE_MESH_MORPHED]->SubmeshCount; sub++)
+	for (int sub = 0; sub < meshes[MORPHABLE_MESH_MORPHED]->GetSubmeshCount(); sub++)
 	{
-		LH3DBone* bones = meshes[MORPHABLE_MESH_MORPHED]->submeshes[sub]->Bones;
+		LH3DBone* bones = meshes[MORPHABLE_MESH_MORPHED]->GetListPtrSubmesh()[sub]->Bones;
 		for (int bone = 0; bone < NumBoneMatrices; bone++)
 		{
 			bones->Matrix = TransformedMatrices[bone];
@@ -1108,12 +1127,14 @@ void Morphable::MorphTexture()
 	}
 	for (int skin = 0; skin < meshes[MORPHABLE_MESH_MORPHED]->SkinCount; skin++)
 	{
-		LH3DTexture* texture = meshes[MORPHABLE_MESH_MORPHED]->skins[skin];
-		LH3DSRAMTex* morphed = texture->GetSRamTex();
-		LH3DSRAMTex* base = meshes[MORPHABLE_MESH_BASE]->skins[skin]->GetSRamTex();
-		LH3DSRAMTex* evilGoodTexture = meshes[evilGoodMesh]->skins[skin]->GetSRamTex();
-		morphed->Blend(evilGood * MORPHABLE_TEXTURE_BLEND_SCALE, base, evilGoodTexture);
-		if (texture->GetType() == LH3D_TEXTURE_TYPE_NAMED || texture->GetType() == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
+		LH3DTexture*  texture = meshes[MORPHABLE_MESH_MORPHED]->skins[skin];
+		LH3DSRAMTex*  morphed = texture->GetSRamTex();
+		LH3DTexture** baseSkins = meshes[MORPHABLE_MESH_BASE]->skins;
+		LH3DSRAMTex*  base = baseSkins[skin]->GetSRamTex();
+		LH3DTexture** evilGoodSkins = meshes[evilGoodMesh]->skins;
+		LH3DSRAMTex*  evilGoodSRamTex = evilGoodSkins[skin]->GetSRamTex();
+		morphed->Blend(evilGood * MORPHABLE_TEXTURE_BLEND_SCALE, base, evilGoodSRamTex);
+		if (texture->GetType() == LH3D_TEXTURE_TYPE_NAMED || texture->IsStatic())
 		{
 			texture->ReloadPending = true;
 		}
@@ -1199,19 +1220,19 @@ CAnim* Morphable::GetSetAnim(long anim, long set, long option)
 			break;
 		}
 		case MORPHABLE_MESH_BASE:
-			if (AnimSets[set].loaded[anim] != LH3D_ANIM_LOAD_STATE_IN_FILE)
+			if (AnimSets[set].loaded[anim] == LH3D_ANIM_LOAD_STATE_IN_FILE)
 			{
-				return NULL;
+				if (!file.OpenFlag)
+				{
+					return NULL;
+				}
+				file.SeekSegment(AnimSets[set].offset[anim]);
+				AnimSets[set].anims[anim] = NEW(1355) CAnim;
+				AnimSets[set].anims[anim]->ReadBinary(&file);
+				AnimSets[set].loaded[anim] = LH3D_ANIM_LOAD_STATE_LOADED;
+				return AnimSets[set].anims[anim];
 			}
-			if (!file.OpenFlag)
-			{
-				return NULL;
-			}
-			file.SeekSegment(AnimSets[set].offset[anim]);
-			AnimSets[set].anims[anim] = NEW(1355) CAnim;
-			AnimSets[set].anims[anim]->ReadBinary(&file);
-			AnimSets[set].loaded[anim] = LH3D_ANIM_LOAD_STATE_LOADED;
-			return AnimSets[set].anims[anim];
+			return NULL;
 		case MORPHABLE_MESH_EVIL:
 		case MORPHABLE_MESH_GOOD:
 		case MORPHABLE_MESH_THIN:
@@ -1357,6 +1378,7 @@ void LH3DAnimSet::WriteBinary(LHFile* file, long count, CAnim* stand)
 	}
 }
 
+#ifndef VERSION_BW1W100
 uint32_t LH3DAnimSet::LoadAnim(char* filename, long anim, AnimInfo* info, long category, long index, bool32_t check,
                                CFrame* stand, LH3DMesh* mesh, LHMatrix* base, LHMatrix* inverse_base, LH3DAnimSet* sets,
                                long set, long bone_count)
@@ -1406,13 +1428,14 @@ uint32_t LH3DAnimSet::LoadAnim(char* filename, long anim, AnimInfo* info, long c
 			return false;
 		}
 		int frameCount = lhAnim->NumFrames;
-		for (int other = 0; other < MORPHABLE_ANIM_SET_COUNT; other++, sets++)
+		for (int other = 0; other < MORPHABLE_ANIM_SET_COUNT; other++)
 		{
-			if (other != set && sets->loaded[anim] != LH3D_ANIM_LOAD_STATE_NONE &&
-			    frameCount != sets->anims[anim]->FrameCount)
+			LH3DAnimSet* animSet = &sets[other];
+			if (other != set && animSet->loaded[anim] != LH3D_ANIM_LOAD_STATE_NONE &&
+			    frameCount != animSet->anims[anim]->FrameCount)
 			{
 				sprintf(message, "Frame count is %d but existing anims have count of %d : ", lhAnim->NumFrames,
-				        sets->anims[anim]->FrameCount);
+				        animSet->anims[anim]->FrameCount);
 				morphable_error(message, path);
 				lhAnim->Release();
 				return false;
@@ -1437,3 +1460,4 @@ uint32_t LH3DAnimSet::LoadAnim(char* filename, long anim, AnimInfo* info, long c
 	loaded[anim] = LH3D_ANIM_LOAD_STATE_LOADED;
 	return true;
 }
+#endif

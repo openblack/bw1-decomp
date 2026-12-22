@@ -88,6 +88,11 @@ public:
 class CreaturePhysical : public Base
 {
 public:
+#ifdef VERSION_BW1WCI
+	// BW1WCI 00d25b60 BW1MCI119 01b5f3a8
+	static bool32_t CreatingFemale;
+
+#endif
 	uint32_t          Age;
 	float             strength;
 	float             Warmth;
