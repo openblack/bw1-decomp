@@ -54715,6 +54715,7 @@ _Log2Table = .data:0x00DA58D8; // type:object size:0x100 scope:local
 _SecondsPerYear = .data:0x00DA5A0C; // type:object size:0x4 scope:local
 _InverseSqrtTable = .data:0x00DA5A10; // type:object size:0x1000 scope:local
 _InverseSqrtTableInitialised = .data:0x00DA6A10; // type:object size:0x4 scope:local
+_UnusedInverseSqrt = .data:0x00DA6A18; // type:object size:0x8 scope:local
 _VersionInformation = .data:0x00DA6A20; // type:object size:0x1A0 scope:local
 _?skeletonMesh@?1??SetSkeleton@Villager@@UAEXH@Z@4PAULH3DMesh@@A = .data:0x00DA6BC0; // type:object size:0x4 scope:local
 _?$S171@?1??SetSkeleton@Villager@@UAEXH@Z@4EA = .data:0x00DA6BC4; // type:object size:0x1 scope:local

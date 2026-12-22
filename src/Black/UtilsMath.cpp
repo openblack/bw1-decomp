@@ -13,6 +13,7 @@
 
 static bool32_t InverseSqrtTableInitialised;
 static uint32_t InverseSqrtTable[1024];
+static double   UnusedInverseSqrt = 0;
 
 static const double SinTableOne = LH_SIN_TABLE_ONE;
 
@@ -37,11 +38,12 @@ void build_inv_sqrt_table()
 
 float FastInverseSqrt(float value)
 {
-	uint32_t bits = *(uint32_t*)&value;
-	uint32_t exponent = bits & FLOAT_EXPONENT_MASK;
-	*(uint32_t*)&value = (((INV_SQRT_EXPONENT_BIAS - exponent) >> 1) & FLOAT_EXPONENT_MASK) |
-	                     InverseSqrtTable[(bits >> 14) & INV_SQRT_TABLE_INDEX_MASK];
-	return value;
+	float     result;
+	uint32_t* in = (uint32_t*)&value;
+	uint32_t* out = (uint32_t*)&result;
+	*out = ((INV_SQRT_EXPONENT_BIAS - (*in & FLOAT_EXPONENT_MASK)) >> 1) & FLOAT_EXPONENT_MASK;
+	*out |= InverseSqrtTable[(*in >> 14) & INV_SQRT_TABLE_INDEX_MASK];
+	return result;
 }
 
 float FastSqrt(float value)
