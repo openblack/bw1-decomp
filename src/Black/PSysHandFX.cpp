@@ -178,14 +178,16 @@ void PHandFX::AddChargeBand(float fraction)
 
 void PHandFX::DoRemoveFromHandVisual()
 {
+	float                duration = ChargeDurationFull;
+	uint8_t              startAlpha = ChargeStartAlphaFull;
+	uint8_t              endAlpha = ChargeEndAlphaFull;
 	LH_SamplePlayOptions options;
 	options.Bank = GGlobal::Global.audio->GetBank(AUDIO_SFX_BANK_TYPE_IN_GAME);
-	options.Positional = false;
-	options.AttachedObject = (Base*)this;
 	options.SampleNumber = HAND_FX_SHAKE_SAMPLE;
+	options.AttachedObject = (Base*)this;
+	options.Positional = false;
 	GGlobal::Global.audio->PlaySoundEffect(&options);
-	Band* band = NEW(304) Band(BandMesh, Bands.Count, 0.0f, false, ChargeDurationFull, ChargeStartAlphaFull,
-	                           ChargeEndAlphaFull, true, 0, 0);
+	Band* band = NEW(304) Band(BandMesh, Bands.Count, 0.0f, false, duration, startAlpha, endAlpha, true, 0, 0);
 	Bands.InsertIntoList(band);
 }
 
