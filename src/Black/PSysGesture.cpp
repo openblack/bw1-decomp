@@ -1059,10 +1059,7 @@ void ZR_ChainGesture::ModifySubCollection(AtomData* data, AtomCollection* collec
 	{
 		moved = (data->LinkPosition - pos).GetNorme() / MinEmitDist;
 	}
-	if (maxMoved <= moved)
-	{
-		moved = maxMoved;
-	}
+	moved = min(maxMoved, moved);
 	if (!data->Emitting)
 	{
 		moved = 0.0f;
@@ -1186,11 +1183,7 @@ void DisplayGestures::AddDrawingAll()
 		if (Fade > 0.0f && GGame::g_game->help_system->IsHelpTextBeingDrawn())
 		{
 			Fade -= LH3DTech::GetGameTimeInc() * FadeOutSpeed * DISPLAY_GESTURE_TIME_SCALE;
-			if (Fade <= 0.0f)
-			{
-				Fade = 0.0f;
-				return;
-			}
+			Fade = max(Fade, 0.0f);
 		}
 		else if (Fade < 1.0f && !GGame::g_game->help_system->IsHelpTextBeingDrawn())
 		{
