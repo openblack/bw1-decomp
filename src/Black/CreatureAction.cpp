@@ -2511,7 +2511,7 @@ int CreatureAgenda::ConstructSubActionsNullFunction(unsigned long param_1)
 
 int CreatureAgenda::ConstructSubActionsForShowFriendDestructiveSpell(unsigned long param_1)
 {
-	if (!creature->CanSeeAnObject(dynamic_cast<Object*>(CurrentPlan.ObjectToActOn->GetPointer())))
+	if (!creature->CanSeeAnObject(CurrentPlan.ObjectToActOn->GetObjectPointer()))
 	{
 		SubActionAgenda.AddSubAction(
 			CREATURE_SUB_STATE_ACTIONS_GO_NEAR_OBJECT,
@@ -2681,7 +2681,7 @@ int CreatureAgenda::ConstructSubActionsForShowFriendMyCitadel(unsigned long para
 		return 1;
 	}
 	belief = CurrentPlan.ObjectToActOn;
-	if (!creature->CanSeeAnObject(dynamic_cast<Object*>(CurrentPlan.ObjectToActOn->GetPointer())))
+	if (!creature->CanSeeAnObject(CurrentPlan.ObjectToActOn->GetObjectPointer()))
 	{
 		SubActionAgenda.AddSubAction(
 			CREATURE_SUB_STATE_ACTIONS_GO_NEAR_OBJECT,
@@ -2982,7 +2982,7 @@ int CreatureAgenda::ConstructSubActionsForSitOnTopOfHillWithFriend(unsigned long
 			float     radius = (creature->Get2DRadius() + other->Get2DRadius()) * 4.0f;
 			if (creature->FindClearArea(&coords, radius, false))
 			{
-				if (!creature->CanSeeAnObject(dynamic_cast<Object*>(CurrentPlan.ObjectToActOn->GetPointer())))
+				if (!creature->CanSeeAnObject(CurrentPlan.ObjectToActOn->GetObjectPointer()))
 				{
 					SubActionAgenda.AddSubAction(
 						CREATURE_SUB_STATE_ACTIONS_GO_NEAR_OBJECT,
