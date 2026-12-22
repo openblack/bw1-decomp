@@ -2866,8 +2866,8 @@ void __stdcall TattooEditor::ControlCallback(int message, SetupBox* box, SetupCo
 	switch (message)
 	{
 	case SETUP_MESSAGE_POST_DRAW: {
-		LHPoint position = CameraPosition;
-		LHPoint focus = CameraFocus;
+		LHPoint position = editor->OwnsC3D ? CameraPosition : CreatureRoom::CameraPosition;
+		LHPoint focus = editor->OwnsC3D ? CameraFocus : CreatureRoom::CameraFocus;
 		position.Sub(focus);
 		float    time = LH3DTech::g_delta_time * TATTOO_EDITOR_CAMERA_TIME_SCALE;
 		LHMatrix rotation;
@@ -2884,9 +2884,14 @@ void __stdcall TattooEditor::ControlCallback(int message, SetupBox* box, SetupCo
 		if (editor->OwnsC3D)
 		{
 			LH3DTech::UpdateCamera(position, focus);
+			CameraPosition = position;
+			CameraFocus = focus;
 		}
-		CameraPosition = position;
-		CameraFocus = focus;
+		else
+		{
+			CreatureRoom::CameraPosition = position;
+			CreatureRoom::CameraFocus = focus;
+		}
 		if (FrontEnd::TattooDialog->C3D != NULL && FrontEnd::TattooDialog->OwnsC3D)
 		{
 			FrontEnd::TattooDialog->UpdateC3D();
