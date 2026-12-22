@@ -46,7 +46,7 @@ inline void t_spline(GJArray<KPSI_Element<T> >& elements, long count, float firs
 		T     slopePrevious = (elements.Entry(i).Value - elements.Entry(i - 1).Value) * (1.0f / hPrevious);
 		u.Entry(i) = slopeNext - slopePrevious;
 		float span = elements.Entry(i + 1).T - elements.Entry(i - 1).T;
-		u.Entry(i) = u.Entry(i) * (6.0f / span) - u.Entry(i - 1) * sig;
+		u.Entry(i) = (u.Entry(i) * (6.0f / span) - u.Entry(i - 1) * sig);
 		T divisor = p;
 		u.Entry(i) *= 1.0f / divisor;
 	}
@@ -66,7 +66,7 @@ inline void t_spline(GJArray<KPSI_Element<T> >& elements, long count, float firs
 		un -= slope;
 		un *= 3.0f / h;
 	}
-	elements.Entry(count - 1).SecondDerivative = elements.Entry(count - 2).SecondDerivative * qn + 1.0f;
+	elements.Entry(count - 1).SecondDerivative = (elements.Entry(count - 2).SecondDerivative * qn + 1.0f);
 	elements[count - 1].SecondDerivative = 1.0f / elements[count - 1].SecondDerivative;
 	elements.Entry(count - 1).SecondDerivative =
 		elements.Entry(count - 1).SecondDerivative * (un - u.Entry(count - 2) * qn);
@@ -121,52 +121,76 @@ public:
 	KPSplineInterpolator() : BCType(BC_TYPE_CLAMPED) {}
 
 	// BW1W120 inlined BW1M119 013c1c50
-	void SetSize(long size) { Elements.SetSize(size); }
+	void SetSize(long size);
 	// BW1W120 inlined BW1M119 013c1dc0
-	void SetSP(long index, float t, float value)
-	{
-		Elements.Entry(index).T = t;
-		Elements.Entry(index).Value = value;
-	}
+	void SetSP(long index, float t, float value);
 	// BW1W120 inlined BW1M119 013c1cb0
-	void Comp() { CompV2(); }
+	void Comp();
 	// BW1W120 inlined BW1M119 01342ad0
-	void CompV2()
-	{
-		float derivative = BCType == BC_TYPE_NATURAL ? 1e30f : 0.0f;
-		t_spline(Elements, Elements.Size, derivative, derivative);
-	}
+	void CompV2();
 
 	// BW1W120 inlined BW1M119 013428f0
-	void EvalAtT(float t, T* value) const { t_splint(Elements, Elements.Size, t, value); }
+	void EvalAtT(float t, T* value) const;
 
 	// BW1W120 inlined BW1M119 01342960
-	void SetFromArray(const GJArray<float>& array)
-	{
-		long size = array.Size / 2 * 2;
-		Elements.SetSize(size / 2);
-		for (long i = 0; i < Elements.Size; i++)
-		{
-			Elements[i].T = array.Data[i * 2];
-			Elements[i].Value = array.Data[i * 2 + 1];
-		}
-		CompV2();
-	}
+	void SetFromArray(const GJArray<float>& array);
 
 	// BW1W120 inlined BW1M119 01442af0
-	void CopyToArray(GJArray<float>* array) const
-	{
-		array->SetSize(Elements.GetSize() * 2);
-		for (long i = 0; i < Elements.GetSize(); i++)
-		{
-			(*array)[i * 2] = Elements.Entry(i).T;
-			(*array)[i * 2 + 1] = Elements.Entry(i).Value;
-		}
-	}
+	void CopyToArray(GJArray<float>* array) const;
 
 	GJArray<KPSI_Element<T> > Elements; /* 0x0 */
 	BC_TYPE                   BCType;   /* 0x8 */
 };
+
+template <class T> inline void KPSplineInterpolator<T>::SetSize(long size)
+{
+	Elements.SetSize(size);
+}
+
+template <class T> inline void KPSplineInterpolator<T>::SetSP(long index, float t, float value)
+{
+	Elements.Entry(index).T = t;
+	Elements.Entry(index).Value = value;
+}
+
+template <class T> inline void KPSplineInterpolator<T>::Comp()
+{
+	CompV2();
+}
+
+template <class T> inline void KPSplineInterpolator<T>::CompV2()
+{
+	float derivative = BCType == BC_TYPE_NATURAL ? 1e30f : 0.0f;
+	t_spline(Elements, Elements.Size, derivative, derivative);
+}
+
+template <class T> inline void KPSplineInterpolator<T>::EvalAtT(float t, T* value) const
+{
+	t_splint(Elements, Elements.Size, t, value);
+}
+
+template <class T> inline void KPSplineInterpolator<T>::SetFromArray(const GJArray<float>& array)
+{
+	long size = array.Size / 2 * 2;
+	SetSize(size / 2);
+	for (long i = 0; i < Elements.Size; i++)
+	{
+		Elements.Data[i].T = array.Data[i * 2];
+		Elements.Data[i].Value = array.Data[i * 2 + 1];
+	}
+	CompV2();
+}
+
+template <class T> inline void KPSplineInterpolator<T>::CopyToArray(GJArray<float>* array) const
+{
+	array->SetSize(Elements.GetSize() * 2);
+	for (long i = 0; i < Elements.GetSize(); i++)
+	{
+		(*array)[i * 2] = Elements.Entry(i).T;
+		(*array)[i * 2 + 1] = Elements.Entry(i).Value;
+	}
+}
+
 static_assert(sizeof(KPSplineInterpolator<float>) == 0xc, "Data type is of wrong size");
 
 #endif /* BW1_DECOMP_KP_SPLINE_INTERPOLATOR_INCLUDED_H */

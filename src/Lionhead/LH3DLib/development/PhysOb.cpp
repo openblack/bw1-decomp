@@ -803,6 +803,6 @@ int PhysOb::UpdateMotion()
 		delta.SetFromVectorAndAngle(rotation, angle);
 		Matrix.PostMultiplyMatrixOnly(delta);
 	}
-	Matrix.GetPos().Add(Velocity * PHYS_OB_TIME_STEP);
+	Matrix.GetPos() += Velocity * PHYS_OB_TIME_STEP;
 	return Frozen ? PHYS_OB_MOTION_FROZEN : PHYS_OB_MOTION_MOVING;
 }

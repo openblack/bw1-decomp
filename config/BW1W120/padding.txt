@@ -631,6 +631,8 @@
 0x005B02AB call_rel32 0x004017F9  # HandStateCamera
 0x005B0BEB call_rel32 0x004017F9  # HandStateCitadel
 0x005B13CB call_rel32 0x004017F9  # HandStateCreature
+0x005B2B4B call_rel32 0x004017F9  # HandStateGrain
+0x005B2FAB call_rel32 0x004017F9  # HandStateGrain
 0x005B3A2B call_rel32 0x004017F9  # HandStateHolding
 0x005B57CB call_rel32 0x004017F9  # HandStateMultiPickUp
 0x005B74EB call_rel32 0x004017F9  # HandStatePlayAnim
