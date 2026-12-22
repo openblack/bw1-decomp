@@ -8,7 +8,13 @@
 #include "ParticleCreator.h"
 #include "PSysAtomCore.h"
 #include "PSysUtilityPSys.h"
+#include "Rand.h" /* For struct GRand */
 #include "SpellEventInfo.h"
+
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 5)
+#endif
 
 PSysUtilityPSys* PSysUtilityPSys::Instance;
 
@@ -113,6 +119,73 @@ void SpellTargets::AddTarget(const LHPoint& point)
 
 float PSysManager::TimeStep = 0.0f;
 float PSysManager::OneOverTimeStep = 0.0f;
+
+// BW1W120 00672990 BW1M119 013e5c40
+static float NoFunction(float range)
+{
+	return 0.0f;
+}
+
+// BW1W120 006729a0 BW1M119 013e5c10
+static long NoFunction(long range)
+{
+	return 0;
+}
+
+float (*PSysManager::FloatRandFunction)(float range);
+long (*PSysManager::RandFunction)(long range);
+
+float PSysManager::PSysFloatRand(float range)
+{
+	return FloatRandFunction(range);
+}
+
+float PSysManager::PSysFloatRand(float min, float max)
+{
+	return FloatRandFunction(max - min) + min;
+}
+
+long PSysManager::PSysRand(long range)
+{
+	return RandFunction(range);
+}
+
+class RandInit
+{
+public:
+	// BW1W120 inlined BW1M119 null
+	RandInit()
+	{
+		PSysManager::FloatRandFunction = NoFunction;
+		PSysManager::RandFunction = NoFunction;
+		Scale = 1.0f / GDATA_FLOAT_RAND_RANGE;
+	}
+
+	float Scale;
+};
+
+// BW1W120 00d4e0b8 BW1M119 0164e188
+static RandInit rand_init;
+
+float PSysManager::FloatRand(float range)
+{
+	return GAME_RAND(1019, GDATA_FLOAT_RAND_RANGE) * rand_init.Scale * range;
+}
+
+long PSysManager::Rand(long range)
+{
+	return GAME_RAND(1024, range);
+}
+
+float PSysManager::LocalFloatRand(float range)
+{
+	return GRand::LocalRand(GDATA_FLOAT_RAND_RANGE) * rand_init.Scale * range;
+}
+
+long PSysManager::LocalRand(long range)
+{
+	return GRand::LocalRand(range);
+}
 
 PSysManager::~PSysManager()
 {
