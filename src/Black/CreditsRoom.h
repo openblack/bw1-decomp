@@ -67,6 +67,8 @@ public:
 	virtual void Draw();
 	// BW1W120 0078b520 BW1M119 012aa490
 	virtual bool32_t UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message);
+	// BW1W120 0078b540 BW1M119 012aa430
+	virtual bool32_t UpdateKeyboard(LH_KEY key, uint16_t modifiers);
 	// BW1W120 0078c7d0 BW1M119 012a8360
 	virtual void InitEngine();
 	// BW1W120 0078cab0 BW1M119 012a8170

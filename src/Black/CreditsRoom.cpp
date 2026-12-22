@@ -270,6 +270,11 @@ bool32_t CreditsRoom::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message
 	return PictureRoomBase::UpdateMouse(coord, message);
 }
 
+bool32_t CreditsRoom::UpdateKeyboard(LH_KEY key, uint16_t modifiers)
+{
+	return PictureRoomBase::UpdateKeyboard(key, modifiers);
+}
+
 bool32_t CreditsRoom::CreditsScrollCreditsSet(CallbackData& data)
 {
 	GGame::g_game->temple->SetCameraToLookAtSubMesh(data.SubMesh, CREDITS_ROOM_SCROLL_PITCH, 0.0f, 0.0f);
