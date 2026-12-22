@@ -1715,7 +1715,7 @@ void GGame::FinishedVideo()
 void GGame::PlayIntro(char* video_path, char* sound_path)
 {
 	ClearTipVideo();
-	field_0x250530 = 0;
+	IntroStartedByScript = false;
 	EnterVideoSection();
 	DeleteVideo(true);
 	LeaveVideoSection();

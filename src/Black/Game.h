@@ -416,7 +416,7 @@ public:
 	DialogBoxKeyBinding*  dialog_box_key_binding;
 	DialogBoxSaveMessage* dialog_box_save_message;
 	PathCreator           path_creator;
-	uint32_t              field_0x250530;
+	bool32_t              IntroStartedByScript;
 	GClimate*             climate;
 	uint32_t              Initialised;
 	uint32_t              RenderTime;

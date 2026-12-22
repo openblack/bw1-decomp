@@ -4,6 +4,8 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t, uint8_t */
 
+#include "GJBaseUtils.h"   /* For class GJArray */
+#include "PSysGlobal.h"    /* For PSYS_3D_SOURCE_FILE */
 #include "PSysInterface.h" /* For struct PSysInterface */
 #include "PSysManager.h"   /* For class PSysManager */
 
@@ -23,6 +25,11 @@ class GJPSysInterface : public PSysInterface
 {
 public:
 	PSysManager* manager; /* 0x14 */
+
+	// BW1W120 00d4ebc0 BW1M119 01b42938
+	static GJArray<PSysFileData*> FileData;
+	// BW1W120 00d4ebb0 BW1M119 01b42924
+	static GJArray<const char*> FileNames;
 
 	// Override methods
 
@@ -73,6 +80,12 @@ public:
 
 	// BW1W120 0055ec90 BW1M119 inlined
 	GJPSysInterface() { manager = NULL; }
+	// BW1W120 inlined BW1M119 inlined
+	GJPSysInterface(const PSysFileData& file_data, Spell* spell)
+	{
+		manager = new (PSYS_3D_SOURCE_FILE, ORIGINAL_LINE(524)) PSysManager(file_data);
+		manager->OwnerSpell = (GameThing*)spell;
+	}
 
 	// Static methods
 

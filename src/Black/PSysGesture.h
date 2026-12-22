@@ -54,6 +54,8 @@ public:
 	static void SetLookingFor(const LookingForArray& looking_for);
 	// BW1W120 0068aa60 BW1M119 01017f70
 	static void AddDrawingAll();
+	// BW1W120 0068aa10 BW1M119 0140ffd0
+	static void OnClearMap();
 };
 
 #endif /* BW1_DECOMP_PSYS_GESTURE_INCLUDED_H */
