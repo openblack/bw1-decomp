@@ -2417,7 +2417,7 @@ Black/PlayerProfile.cpp:
 	.rdata      start:0x00960BC0 end:0x00960BD0
 	.CRT$XCU    start:0x00A47288 end:0x00A47298 align:4
 	.data       start:0x00C82AB8 end:0x00C82B40
-	.bss        start:0x00DCCEE0 end:0x00DCD71C
+	.bss        start:0x00DCCEE0 end:0x00DCD714
 
 Black/Playtime.cpp:
 	.text       start:0x00670900 end:0x00670930
@@ -2429,7 +2429,7 @@ Black/PlaytimeDance.cpp:
 	.rdata$r    start:0x00A33578 end:0x00A33664
 	.CRT$XCU    start:0x00A4729C end:0x00A472C0 align:4
 	.data       start:0x00C82B40 end:0x00C82BE0
-	.bss        start:0x00DCD71C end:0x00DCD800
+	.bss        start:0x00DCD718 end:0x00DCD800
 
 Black/Pot.cpp:
 	.text       start:0x00671410 end:0x00674030
