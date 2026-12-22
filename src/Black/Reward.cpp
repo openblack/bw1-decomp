@@ -566,7 +566,7 @@ void Reward::DrawDust()
 		for (int i = 0; i < REWARD_DUST_SPRITE_COUNT; i++)
 		{
 			LH3DSprite* sprite = &DustSprites[i];
-			sprite->colour = LH3DColor((alpha << 24) | (sprite->colour.GetColor() & LH3D_COLOR_RGB_MASK));
+			sprite->colour = LH3DColor(RGBA_SETALPHA(sprite->colour.GetColor(), alpha));
 			sprite->SetSize((1.0f - fade) * 1.8f + 0.7f);
 			sprite->AddDrawing();
 		}
