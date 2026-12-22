@@ -338,7 +338,9 @@ void GInterfaceStatus::Process()
 					Influence::CalculatePlayerInfluence(coords, player, 0, INFL_CALC_TYPE_DEFAULT, true) > 0.0f;
 			}
 			if (canInteract && ObjectInteract->ProcessInInteract(this) != true)
+			{
 				canInteract = false;
+			}
 		}
 		if (!canInteract)
 		{
