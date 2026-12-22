@@ -26,7 +26,7 @@ public:
 	// BW1W120 00d4ecd0 BW1M119 01b429e0
 	static LHListHead<GJAnimVolFX> List;
 
-	// BW1W120 0069d220 BW1M119 null
+	// BW1W120 0069d220 BW1M119 inlined
 	GJAnimVolFX(GameThing* owner, LH3DObject* object);
 
 	// Override methods
@@ -45,11 +45,11 @@ public:
 	void Process();
 	// BW1W120 0069d3d0 BW1M119 inlined
 	void Draw();
-	// BW1W120 0069d4b0 BW1M119 null
+	// BW1W120 0069d4b0 BW1M119 inlined
 	static GJAnimVolFX* Find(GameThing* owner);
-	// BW1W120 0069d4d0 BW1M119 null
+	// BW1W120 0069d4d0 BW1M119 inlined
 	static void Remove(GameThing* owner);
-	// BW1W120 0069d500 BW1M119 null
+	// BW1W120 0069d500 BW1M119 inlined
 	static void Create(Object* object);
 };
 
