@@ -3793,7 +3793,7 @@ add_relocations:
     type: x86_abs32
     target: '?g_coeff@LH3DLandscape@@2PAY03KA'
     addend: 0x1008
-# GetCharIndex indexes name_characters with a base displacement in lea.
+# PlaceInAlphabet indexes name_characters with a base displacement in lea.
   - source: 0x008806F2
     type: x86_abs32
     target: '_name_characters'

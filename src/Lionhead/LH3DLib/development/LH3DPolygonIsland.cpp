@@ -8,16 +8,15 @@
 #include <string.h>   /* For memset, memcpy, strlen, strcpy */
 #include <windows.h>  /* For DebugBreak */
 
+#include "LH3DHeightField.h"                       /* For LH3DHeightField */
 #include <Lionhead/LH3DLib/development/LH3DMath.h> /* For HALF_PI_F, TWO_PI, DEGREES_TO_RADIANS */
 #include <Lionhead/LH3DLib/development/LHPoint.h>  /* For LHPoint */
 #include <Lionhead/LHFile/ver3.0/LHFile.h>         /* For LHFile, LHSegment */
 
 #define NAME_CHARACTERS_END '\xff'
 
-// BW1W120 0087b4c0 BW1M119 null
-static int GetSeedFromName(char* name);
-// BW1W120 0087b530 BW1M119 null
-static uint8_t GetCharIndex(char c);
+// BW1W120 0087b530 BW1M119 0105b740 (LHCombined Release)
+static uint8_t PlaceInAlphabet(char c);
 // BW1W120 0087d720 BW1M119 inlined
 static bool IsTooSteep(int x, int y, float* heights);
 // Inliner IL size: 114
@@ -47,14 +46,15 @@ static float level_heights[16] = {
 	230.0f, //
 	255.0f, //
 };
-int        add_x[8] = {-1, 0, 1, 1, 1, 0, -1, -1};
-int        add_y[8] = {-1, -1, -1, 0, 1, 1, 1, 0};
-float      LH3DPolygonIsland::knot_scale = 1.0f;
-static int bumps_level_6[8] = {140, 170, 190, 210, 220, 230, 240, 255};
-static int bumps_level_7[8] = {40, 50, 60, 70, 70, 70, 80, 90};
-static int bumps_level_8[8] = {8, 8, 8, 10, 10, 10, 15, 15};
-static int bumps_level_9[8] = {5, 5, 5, 5, 5, 5, 5, 5};
-static int bumps_level_10[8] = {5, 6, 7, 10, 15, 20, 25, 30};
+int            add_x[8] = {-1, 0, 1, 1, 1, 0, -1, -1};
+int            add_y[8] = {-1, -1, -1, 0, 1, 1, 1, 0};
+float          LH3DPolygonIsland::knot_scale = 1.0f;
+static int     bumps_level_6[8] = {140, 170, 190, 210, 220, 230, 240, 255};
+static int     bumps_level_7[8] = {40, 50, 60, 70, 70, 70, 80, 90};
+static int     bumps_level_8[8] = {8, 8, 8, 10, 10, 10, 15, 15};
+static int     bumps_level_9[8] = {5, 5, 5, 5, 5, 5, 5, 5};
+static int     bumps_level_10[8] = {5, 6, 7, 10, 15, 20, 25, 30};
+static uint8_t island_indices[] = {0, 0, 1, 0, 2, 3, 2, 3, 3, 2, 0, 0};
 
 LH3DPolygonIsland::LH3DPolygonIsland()
 {
@@ -242,7 +242,7 @@ void LH3DPolygonIsland::LevelGroup::GenerateHeightMap(float scale)
 
 void LH3DPolygonIsland::Generate(char* name, int complexity, float town_density, float citadel_density, float height)
 {
-	srand(GetSeedFromName(name));
+	srand(LH3DHeightField::GetSeedFromName(name));
 	int   count = rand() % 2 + complexity * 2;
 	float step = (float)complexity;
 	knot_scale = 1.0f - (0.5f - 1.0f / (16.0f / step)) * 0.8f;
@@ -283,19 +283,19 @@ void LH3DPolygonIsland::Generate(char* name, int complexity, float town_density,
 	Group->GenerateMask();
 }
 
-static int GetSeedFromName(char* name)
+int LH3DHeightField::GetSeedFromName(char* name)
 {
 	int     seed = 0;
 	uint8_t i = strlen(name) - 1;
 	do
 	{
-		uint8_t digit = GetCharIndex(name[i]) % 10;
+		uint8_t digit = PlaceInAlphabet(name[i]) % 10;
 		seed = seed * 10 + digit;
 	} while (i--);
 	return seed;
 }
 
-static uint8_t GetCharIndex(char c)
+static uint8_t PlaceInAlphabet(char c)
 {
 	for (uint8_t i = 0; name_characters[i] != NAME_CHARACTERS_END; i++)
 	{
@@ -597,7 +597,7 @@ void LH3DPolygonIsland::Level::GenerateMap()
 			lastY = y;
 			first = false;
 		}
-		t += 3e-5f;
+		t += 3.0000001e-5f;
 	}
 	if (abs(startX - x) > 1 || abs(startY - y) > 1)
 		DebugBreak();

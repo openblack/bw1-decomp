@@ -28,18 +28,21 @@ public:
 		int     Y;
 		uint8_t Used;
 
+		// BW1W120 inlined BW1M119 inlined
 		SPoint()
 		{
 			X = 0;
 			Y = 0;
 			Used = 0;
 		}
+		// BW1W120 inlined BW1M119 inlined
 		SPoint(int x, int y)
 		{
 			X = x;
 			Y = y;
 			Used = 0;
 		}
+		// BW1W120 inlined BW1M119 inlined
 		SPoint(SPoint& point)
 		{
 			X = point.X;
@@ -85,6 +88,7 @@ public:
 		PresenceNode Nodes[N][N];
 		int          Size;
 
+		// BW1W120 inlined BW1M119 inlined
 		PresenceMap()
 		{
 			Reset(false);
@@ -268,6 +272,7 @@ public:
 		{
 			uint8_t* Data;
 
+			// BW1W120 inlined BW1M119 inlined
 			LevelMassAmalgamation() { Data = NULL; }
 			// BW1W120 0087a5e0 BW1M119 01090400 (LHCombined Release)
 			~LevelMassAmalgamation()

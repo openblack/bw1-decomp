@@ -3489,7 +3489,7 @@ add_relocations:
     type: x86_abs32
     target: '_?points@?1??DrawBox@CollideBox@@QAEXPAULH3DColor@@@Z@4PAY02ULHPoint@@A'
     addend: 0x12c
-# GetCharIndex indexes name_characters with a base displacement in lea.
+# PlaceInAlphabet indexes name_characters with a base displacement in lea.
   - source: 0x0086B382
     type: x86_abs32
     target: '_name_characters'
