@@ -68,6 +68,9 @@ void Whale::PreDraw()
 	Game3dObject->SetCurrentCycleTime(anim->IsCyclic() ? (inc + frame) % anim->Duration
 	                                                   : min(anim->Duration - 1, inc + frame));
 
+	float dx = Pos.MetersX() - coords.MetersX();
+	float dz = Pos.MetersZ() - coords.MetersZ();
+	float distance = sqrt(dx * dx + dz * dz);
 	float angle;
 	if (coords == Pos)
 	{
@@ -75,8 +78,7 @@ void Whale::PreDraw()
 	}
 	else
 	{
-		LHPoint delta(Pos.MetersX() - coords.MetersX(), 0.0f, Pos.MetersZ() - coords.MetersZ());
-		angle = LH3DMath::GetYAngle(&delta);
+		angle = LH3DMath::GetYAngle(&LHPoint(Pos.MetersX() - coords.MetersX(), 0.0f, Pos.MetersZ() - coords.MetersZ()));
 	}
 
 	LHPoint from;
@@ -84,7 +86,9 @@ void Whale::PreDraw()
 	GLandscape::ConvertMapCoordToLandscapePoint(coords, from);
 	GLandscape::ConvertMapCoordToLandscapePoint(Pos, to);
 	float   fraction = GGame::g_game->TurnFraction;
-	LHPoint pos = from * (1.0f - fraction) + to * fraction;
+	float   inverse = 1.0f - fraction;
+	LHPoint interpolated = from * inverse + to * fraction;
+	LHPoint pos = from * inverse + to * fraction;
 	((LH3DObject*)Game3dObject)->SetPosition(pos, angle, GetScale());
 	Heading = angle;
 
@@ -98,8 +102,11 @@ void Whale::PreDraw()
 	ExtraBone* bones = (ExtraBone*)object->GetMesh()->GetEBoneData();
 	LHMatrix   matrix = LH3DMesh::GetListMatrix()[bones->BoneIndex[0]];
 	matrix.PreMultiply(bones->Matrix[0]);
-	LHPoint spray = matrix.GetPos();
-	Spray(&spray);
+	{
+		LHPoint spray;
+		spray = LHPoint(&matrix.GetPos());
+		Spray(&spray);
+	}
 	plane.Normal.Set(0.0f, 1.0f, 0.0f);
 	plane.Distance = 0.0f;
 	UpdateClippingPlane(&plane);
