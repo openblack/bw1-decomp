@@ -13,6 +13,8 @@
 #include "LH3DTech.h"      /* For LH3DTech */
 #include "SnowCover.h"     /* For SnowCover */
 
+#define FRAG_MESH_SAME_POSITION_EPSILON 0.01f
+
 int           FragMesh::DoThickness = 1;
 int           FragMesh::DoBacks = 1;
 unsigned long FragPrimitive::g_color = 0xffffffff;
@@ -102,14 +104,19 @@ bool32_t TriangleUsesVertex(int vertex_index, LH3DTriangle* triangle)
 	return true;
 }
 
+static inline bool32_t IsSamePosition(const LHPoint& a, const LHPoint& b)
+{
+	return fabs(a.x - b.x) < FRAG_MESH_SAME_POSITION_EPSILON && fabs(a.y - b.y) < FRAG_MESH_SAME_POSITION_EPSILON &&
+	       fabs(a.z - b.z) < FRAG_MESH_SAME_POSITION_EPSILON;
+}
+
 bool32_t triangle_shares_with(FragVertex* a, FragVertex* b, FragTriangle* triangle)
 {
 	int         matches = 0;
 	FragVertex* vertex = triangle->vertices;
 	for (int i = 0; i < 3; i++)
 	{
-		matches += fabs(a->Pos.x - vertex->Pos.x) < 0.01f && fabs(a->Pos.y - vertex->Pos.y) < 0.01f &&
-		           fabs(a->Pos.z - vertex->Pos.z) < 0.01f;
+		matches += IsSamePosition(a->Pos, vertex->Pos);
 		vertex++;
 	}
 	if (matches == 0)
@@ -119,8 +126,7 @@ bool32_t triangle_shares_with(FragVertex* a, FragVertex* b, FragTriangle* triang
 	vertex = triangle->vertices;
 	for (int j = 0; j < 3; j++)
 	{
-		matches += fabs(b->Pos.x - vertex->Pos.x) < 0.01f && fabs(b->Pos.y - vertex->Pos.y) < 0.01f &&
-		           fabs(b->Pos.z - vertex->Pos.z) < 0.01f;
+		matches += IsSamePosition(b->Pos, vertex->Pos);
 		vertex++;
 	}
 	return matches == 2;
@@ -238,8 +244,7 @@ bool TwoTrisAreConnected(FragTriangle* a, FragTriangle* b)
 		FragVertex* vertexB = b->vertices;
 		for (int j = 0; j < 3; j++)
 		{
-			matches += fabs(vertexA->Pos.x - vertexB->Pos.x) < 0.01f && fabs(vertexA->Pos.y - vertexB->Pos.y) < 0.01f &&
-			           fabs(vertexA->Pos.z - vertexB->Pos.z) < 0.01f;
+			matches += IsSamePosition(vertexA->Pos, vertexB->Pos);
 			vertexB++;
 		}
 		vertexA++;
