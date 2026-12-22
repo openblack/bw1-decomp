@@ -1,5 +1,8 @@
 #include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+#include <string> /* For the std::ctype<unsigned short>::id guard */
+#endif
 #include "SpellResource.h"
 #include "SpellWater.h"
 #include "GameOSFile.h" /* For class GameOSFile */
@@ -19,10 +22,12 @@
 #include <Lionhead/LH3DLib/development/LH3DMath.h>
 #include <Lionhead/LH3DLib/development/Water.h>
 
+static uint32_t Unused[2] = {0};
+
 // BW1W120 00724ce0 BW1M119 inlined
-static uint32_t AddFoodToPos(const MapCoords& pos, GameThing* thing, uint32_t amount, bool poisoned, bool speed_up);
+uint32_t AddFoodToPos(const MapCoords& pos, GameThing* thing, uint32_t amount, bool poisoned, bool speed_up);
 // BW1W120 00724d30 BW1M119 inlined
-static uint32_t AddWoodToPos(const MapCoords& pos, GameThing* thing, uint32_t amount);
+uint32_t AddWoodToPos(const MapCoords& pos, GameThing* thing, uint32_t amount);
 
 GMagicResourceInfo* SpellResource::GetMagicInfo() const
 {
@@ -44,7 +49,7 @@ bool SpellResource::HasEnoughChantsAndLifeForRecast()
 	return true;
 }
 
-static uint32_t AddFoodToPos(const MapCoords& pos, GameThing* thing, uint32_t amount, bool poisoned, bool speed_up)
+uint32_t AddFoodToPos(const MapCoords& pos, GameThing* thing, uint32_t amount, bool poisoned, bool speed_up)
 {
 	if (thing == NULL)
 	{
@@ -58,7 +63,7 @@ static uint32_t AddFoodToPos(const MapCoords& pos, GameThing* thing, uint32_t am
 	return Pot::AddResourceToPos(pos, status, RESOURCE_TYPE_FOOD, amount, poisoned, speed_up);
 }
 
-static uint32_t AddWoodToPos(const MapCoords& pos, GameThing* thing, uint32_t amount)
+uint32_t AddWoodToPos(const MapCoords& pos, GameThing* thing, uint32_t amount)
 {
 	if (thing == NULL)
 	{
@@ -75,7 +80,11 @@ static uint32_t AddWoodToPos(const MapCoords& pos, GameThing* thing, uint32_t am
 bool32_t SpellResource::SpellEvent(const SpellEventInfo& info)
 {
 	bool32_t result = Spell::SpellEvent(info);
+#ifdef VERSION_BW1W100
+	if (info.Type != SPELL_EVENT_TYPE_START)
+#else
 	if (info.Type != SPELL_EVENT_TYPE_START && !ClosedDown)
+#endif
 	{
 		GMagicResourceInfo* magicInfo = GetMagicInfo();
 		MapCoords           pos(info.Pos.x, info.Pos.z);
@@ -116,23 +125,30 @@ uint32_t SpellWater::Process()
 	{
 		PuttingOutFireReaction = NULL;
 	}
-	if (!ClosedDown)
+	if (ClosedDown)
 	{
-		LHPoint pos;
-		GLandscape::ConvertMapCoordToLandscapePoint(SpellCastPos, pos);
-		float radius = GAME_FLOAT_RAND(172, GetMagicInfo()->GetConeRadius()) * SPELL_WATER_DROP_RADIUS_SCALE +
-		               SPELL_WATER_DROP_MIN_RADIUS;
-		float angle = GAME_FLOAT_RAND(173, TWO_PI);
+	}
+	else
+	{
+		LHPoint castPoint;
+		GLandscape::ConvertMapCoordToLandscapePoint(SpellCastPos, castPoint);
+		LHPoint pos = castPoint;
+		float   radius = (GAME_FLOAT_RAND(172, GetMagicInfo()->GetConeRadius())) * SPELL_WATER_DROP_RADIUS_SCALE +
+		                 SPELL_WATER_DROP_MIN_RADIUS;
+		float   angle = (GAME_FLOAT_RAND(173, TWO_PI));
 		pos += LHPoint(cosf(angle), 0.0f, sinf(angle)) * radius;
-		pos.y = LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z)) + SPELL_WATER_DROP_HEIGHT;
+		pos.y = LH3DIsland::GetAltitude(pos);
+		pos.y += SPELL_WATER_DROP_HEIGHT;
 		SpellEvent(SpellEventInfo(SPELL_EVENT_TYPE_ATOM, pos));
-		MapCoords centre(pos.x, pos.z);
-		MapCoords cellPos = centre;
-		long      spiralX = 1;
-		long      spiralZ = 1;
+		MapCoords centre;
+		GLandscape::ConvertLandscapePointToMapCoord(pos, centre);
+		MapCoords cellPos;
+		cellPos = centre;
+		long spiralX = 1;
+		long spiralZ = 1;
 		for (int count = SPELL_WATER_EFFECT_CELLS; count != 0; count--)
 		{
-			for (SafeMapCellIterator it = cellPos.GetFirstSafeIterator(); it.object != NULL;)
+			for (SafeMapCellIterator it = cellPos.GetFirstSafeIterator(); it;)
 			{
 				float distance = it->Pos.GetDistance(centre) - it->GetRadius();
 				if (GetPower() * SPELL_WATER_EFFECT_RADIUS_SCALE > distance)
@@ -140,17 +156,17 @@ uint32_t SpellWater::Process()
 					it->ApplyWaterSpell(this);
 				}
 				it.object = it.next;
-				if (it.object != NULL)
+				if (it)
 				{
-					it.next = it.object->GetMapChild(*it.cell);
+					it.next = it->GetMapChild(*it.cell);
 				}
 				it.SafeMoveToMobileObsIfNeededAndPoss();
 			}
 			cellPos += *GUtils::Spiral(spiralX, spiralZ);
 		}
-		if (Age - LastRippleTime > GetMagicInfo()->GetRippleEvery())
+		if (GetAge() - LastRippleTime > GetMagicInfo()->GetRippleEvery())
 		{
-			LastRippleTime = Age;
+			LastRippleTime = GetAge();
 			unsigned long colours[SPELL_WATER_RIPPLE_COLOUR_COUNT] = {
 				0xff80cbc5, //
 				0xff8599c5, //
@@ -158,27 +174,8 @@ uint32_t SpellWater::Process()
 				0xffb9ca86, //
 				0xffbd9c8a, //
 			};
-			unsigned long colour = colours[GAME_RAND(209, SPELL_WATER_RIPPLE_COLOUR_COUNT)];
-			float         rippleAngle = GAME_FLOAT_RAND(209, TWO_PI);
-			float         growth = GetMagicInfo()->GetSplashScale();
-			for (unsigned long i = 0; i < GWATER_MAX_CIRCLES; i++)
-			{
-				if (!GWater::g_circle[i].IsValid())
-				{
-					GWater::g_circle[i].SetValid(true);
-					GWater::g_circle[i].Pos.Set(pos);
-					GWater::g_circle[i].Growth = growth;
-					GWater::g_circle[i].Age = 0;
-					GWater::g_circle[i].Size = 1.0f;
-					GWater::g_circle[i].Aspect = 1.0f;
-					GWater::g_circle[i].Frame = GWATER_PLOUF_FRAME;
-					GWater::g_circle[i].Angle = rippleAngle;
-					GWater::g_circle[i].Colour = colour;
-					GWater::g_circle[i].AgeSpeed = 1.0f;
-					GWater::g_count_activated_circle++;
-					break;
-				}
-			}
+			GWater::AddCircle(pos, GetMagicInfo()->GetSplashScale(), (GAME_FLOAT_RAND(209, TWO_PI)),
+			                  colours[GAME_RAND(209, SPELL_WATER_RIPPLE_COLOUR_COUNT)]);
 		}
 	}
 	return result;

@@ -4811,6 +4811,12 @@
 0x00727918 jmp_run 0x007276B8  # SpellDispenser
 0x00727A56 jmp_run 0x00727918  # SpellDispenser
 0x00727AE6 copy_run 0x00727A56  # SpellDispenser
+0x007296DB call_rel32 0x004034F9  # SpellFood
+0x00729728 copy_run 0x007296DB  # SpellFood
+0x00729774 jmp_run 0x00729728  # SpellFood
+0x00729817 jmp_run 0x00729774  # SpellFood
+0x00729EB2 jmp_run 0x00729817  # SpellFood
+0x00729F22 copy_run 0x00729EB2  # SpellFood
 0x00729F98 jmp_run 0x00729F22  # SpellForest
 0x00729FD4 jmp_run 0x00729F98  # SpellForest
 0x0072A058 jmp_run 0x00729FD4  # SpellForest
