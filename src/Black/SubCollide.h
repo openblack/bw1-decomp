@@ -1,0 +1,11 @@
+#ifndef BW1_DECOMP_SUB_COLLIDE_INCLUDED_H
+#define BW1_DECOMP_SUB_COLLIDE_INCLUDED_H
+
+#include <re_common.h> /* For bool32_t */
+
+#define IS_SLOPE_TOM_MAX_ALTITUDE_DIFFERENCE 10
+
+// BW1W120 00736fd0 BW1M119 0153ed90
+bool32_t IsSlopeTOM(long x, long z);
+
+#endif /* BW1_DECOMP_SUB_COLLIDE_INCLUDED_H */

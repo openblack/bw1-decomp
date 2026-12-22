@@ -1757,6 +1757,7 @@
 0x00515CF2 jmp_run 0x00515C43  # DialogBoxMain
 0x00518B63 copy_run 0x005189D7  # DialogBoxSaveMessage
 0x00518D2B call_rel32 0x00403C49  # DialogBoxSaveMessage
+0x00522003 padding_bytes 00000083c6044b75de5f5e5bc3  # EditorHug
 0x00522CCB call_rel32 0x00403C49  # Black/EditorIcon.cpp
 0x00522DB2 padding_bytes d78d00e87b0000008be90bffffff  # Black/EditorIcon.cpp
 0x00522E71 padding_bytes 8bcee836010000895e40e932ffffff  # Black/EditorIcon.cpp
@@ -1922,6 +1923,7 @@
 0x0055A9F4 jmp_run 0x0055A934  # GameArea
 0x0055AE01 padding_bytes c3909090908b442404894144c20400  # GameInfo
 0x0055AF77 padding_bytes dd5920dde981feffff  # GameInfo
+0x0055FEE1 padding_bytes c084d20f95c0c39090b801000000c3  # GameOSFile
 0x00572F83 copy_run 0x00572F23  # GameThing
 0x00572FAB call_rel32 0x00403C49  # GameThing
 0x00572FD3 jmp_run 0x00572FAB  # GameThing
@@ -5654,6 +5656,8 @@
 0x007EC385 copy_run 0x007EC324  # LHStringOps
 0x007EC3A8 copy_run 0x007EC385  # LHStringOps
 0x007EC3C8 copy_run 0x007EC3A8  # LHStringOps
+0x007EFCD1 padding_bytes feffff5f5e5d33c05b83e9d9ffffff  # LHDrawSprite
+0x007EFCF1 padding_bytes 00000090909090909090e9d1ffffff  # LHDrawSprite
 0x007F3711 padding_bytes 5f5e5db8020000005b83e98affffff  # LHSpriteList
 0x007F3786 padding_bytes 00b8030000005bc20400  # LHSpriteList
 0x007F3809 padding_bytes 0000005bc20400  # LHSpriteList

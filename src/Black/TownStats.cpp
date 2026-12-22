@@ -5,9 +5,12 @@
 #include "Villager.h"     /* For class Villager */
 #include "VillagerInfo.h" /* For class GVillagerInfo */
 
+#include "Abode.h"                /* For class Abode */
+#include "AbodeInfo.h"            /* For class GAbodeInfo */
 #include "BuildingSite.h"         /* For class BuildingSite */
 #include "MultiMapFixed.h"        /* For class MultiMapFixed */
 #include "PlannedMultiMapFixed.h" /* For class PlannedMultiMapFixed */
+#include "Wonder.h"               /* For class Wonder */
 
 void TownStats::SetToZero()
 {
@@ -82,7 +85,7 @@ void TownStats::Add(Villager* villager)
 	FoodReqiredForDinner += ((const GVillagerInfo*)villager->info)->FoodReqiredForDinner;
 	TotalFood += villager->ResourceHeld[RESOURCE_TYPE_FOOD];
 	TotalWood += villager->ResourceHeld[RESOURCE_TYPE_WOOD];
-	if (villager->Flags & VILLAGER_FLAG_DISCIPLE)
+	if (villager->IsDisciple())
 	{
 		NumDisciples[villager->DiscipleType]++;
 	}
@@ -102,7 +105,7 @@ void TownStats::Remove(Villager* villager)
 	FoodReqiredForDinner -= ((const GVillagerInfo*)villager->info)->FoodReqiredForDinner;
 	TotalFood -= villager->ResourceHeld[RESOURCE_TYPE_FOOD];
 	TotalWood -= villager->ResourceHeld[RESOURCE_TYPE_WOOD];
-	if (villager->Flags & VILLAGER_FLAG_DISCIPLE)
+	if (villager->IsDisciple())
 	{
 		NumDisciples[villager->DiscipleType]--;
 	}
@@ -199,6 +202,51 @@ void TownStats::ProcessBirthday()
 		FoodUsed = 0.0f;
 		WoodUsed = 0.0f;
 	}
+}
+
+void TownStats::Add(Abode* abode)
+{
+	VillagerSpaceLeftInAbodes += abode->GetInfo()->MaxVillagersInAbode;
+	ChildSpaceLeftInAbodes += abode->GetInfo()->MaxChildrenInAbode;
+	TotalSpaceLeftInAbodes += abode->GetInfo()->MaxChildrenInAbode + abode->GetInfo()->MaxVillagersInAbode;
+	NumAbodesAdded++;
+	if (dynamic_cast<Wonder*>(abode) != NULL)
+	{
+		NumWonders++;
+	}
+	if (abode->GetInfo()->MaxChildrenInAbode + abode->GetInfo()->MaxVillagersInAbode != 0)
+	{
+		NumAbodes++;
+		MaxVillagersInAbodes += abode->GetInfo()->MaxVillagersInAbode;
+		MaxChildrenInAbodes += abode->GetInfo()->MaxChildrenInAbode;
+	}
+	if (abode->IsCivic())
+	{
+		NumCivicBuildings++;
+	}
+	NumAbodesOfNumber[abode->GetInfo()->AbodeNumber]++;
+}
+
+void TownStats::Remove(Abode* abode)
+{
+	TotalSpaceLeftInAbodes -= abode->GetInfo()->MaxChildrenInAbode + abode->GetInfo()->MaxVillagersInAbode;
+	VillagerSpaceLeftInAbodes -= abode->GetInfo()->MaxVillagersInAbode;
+	ChildSpaceLeftInAbodes -= abode->GetInfo()->MaxChildrenInAbode;
+	if (dynamic_cast<Wonder*>(abode) != NULL)
+	{
+		NumWonders--;
+	}
+	if (abode->GetInfo()->MaxChildrenInAbode + abode->GetInfo()->MaxVillagersInAbode != 0)
+	{
+		NumAbodes--;
+		MaxVillagersInAbodes -= abode->GetInfo()->MaxVillagersInAbode;
+		MaxChildrenInAbodes -= abode->GetInfo()->MaxChildrenInAbode;
+	}
+	if (abode->IsCivic())
+	{
+		NumCivicBuildings--;
+	}
+	NumAbodesOfNumber[abode->GetInfo()->AbodeNumber]--;
 }
 
 void TownStats::Add(PlannedMultiMapFixed* planned)

@@ -125,9 +125,9 @@ float UR_Lightning::GetSearchRadius() const
 
 void LightningObjectInfo::GetTargetPos(LHPoint* pos) const
 {
+	Object* target = Target.Get();
 	if (Valid)
 	{
-		Object* target = Target.Get();
 		if (target)
 		{
 			GLandscape::ConvertMapCoordToLandscapePoint(target->Pos, *pos);
@@ -169,12 +169,21 @@ void UR_Lightning::FindTargetsInTriangle(AtomCollection* collection, UR_Lightnin
 	coords.SetX(centre.x);
 	coords.SetZ(centre.z);
 	coords.SetAltitude(0.0f);
-	long size = (long)ceil(radius / MetresPerMapCell);
-	long count = 4 * size * size;
-	long spiralX = 1;
-	long spiralZ = 1;
+	long  size = (long)ceil(radius / MetresPerMapCell);
+	long  count = 4 * size * size;
+	float maxDist = 0.0f;
+	long  spiralX = 1;
+	long  spiralZ = 1;
 	while (count != 0)
 	{
+		LHPoint cellPos;
+		cellPos.x = coords.WholeX() * (MAP_COORDS_METRES_PER_CELL / MAP_COORDS_UNITS_PER_CELL);
+		cellPos.z = coords.WholeZ() * (MAP_COORDS_METRES_PER_CELL / MAP_COORDS_UNITS_PER_CELL);
+		float distSq = cellPos.GetDistance2DSq(centre);
+		if (maxDist * maxDist < distSq)
+		{
+			maxDist = sqrt(distSq);
+		}
 		if (data->Targets.GetSize() < maxTargets && coords.InBounds() == true)
 		{
 			MapCellIterator it = coords.ToMap()->GetFirstIterator();
@@ -249,10 +258,11 @@ void UR_Lightning::FindTargetsInCircle(AtomCollection* collection, UR_Lightning_
 	coords.SetX(centre.x);
 	coords.SetZ(centre.z);
 	coords.SetAltitude(0.0f);
-	long size = (long)ceil(radius / MetresPerMapCell);
-	long count = size * size;
-	long spiralX = 1;
-	long spiralZ = 1;
+	long  size = (long)ceil(radius / MetresPerMapCell);
+	float radiusSq = radius * radius;
+	long  count = size * size;
+	long  spiralX = 1;
+	long  spiralZ = 1;
 	while (count != 0)
 	{
 		if (data->Targets.GetSize() < maxTargets && coords.InBounds() == true)
@@ -264,7 +274,7 @@ void UR_Lightning::FindTargetsInCircle(AtomCollection* collection, UR_Lightning_
 				{
 					LHPoint pos;
 					GLandscape::ConvertMapCoordToLandscapePoint(it->Pos, pos);
-					if (pos.GetDistance2DSq(centre) < radius * radius)
+					if (pos.GetDistance2DSq(centre) < radiusSq)
 					{
 						LightningObjectInfo info;
 						info.Target = it.object;

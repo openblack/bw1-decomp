@@ -20,8 +20,8 @@ public:
 	uint32_t      GameTurn;
 	uint32_t      RealGameTurn;
 #if defined(VERSION_BW1W130)
-	uint32_t field_0x18;
-	uint32_t field_0x1c;
+	uint32_t GlovePlayedTurns;
+	uint32_t PlayedTurns;
 #endif
 	uint32_t NumCreatedObjects;
 	uint32_t FrameCount;

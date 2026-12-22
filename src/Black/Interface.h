@@ -489,9 +489,9 @@ public:
 	// BW1W120 005d94a0 BW1M119 01033e80
 	void UpdateLocalLeashesFromInterfaceStatus();
 	// BW1W120 005d9d80 BW1M119 010042e0
-	bool SendMessageA(INTERFACE_MESSAGE_TYPES message, LHCoord* coord);
+	bool32_t SendMessageA(INTERFACE_MESSAGE_TYPES message, LHCoord* coord);
 	// BW1W120 005d9dd0 BW1M119 0109e2e0
-	bool SendMessageA(INTERFACE_MESSAGE_TYPES message);
+	bool32_t SendMessageA(INTERFACE_MESSAGE_TYPES message);
 	// BW1W120 005d98e0 BW1M119 010a0c10
 	bool32_t MessageSetSelect();
 	// BW1W120 005d9900 BW1M119 010a0d50

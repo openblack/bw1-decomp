@@ -38,6 +38,11 @@ const float BeliefStatsScale = 1000.0f;
 #include "Town.h"
 #include "Artifact.h"
 
+#if defined(VERSION_BW1W130)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + ((line) < 1680 ? 16 : (line) == 1680 ? 17 : 22))
+#endif
+
 const uint32_t   GameStats::UpdateInterval = 10;
 uint32_t         GameStats::StatsVersion = 113;
 uint32_t         GameStats::TotalLinesOfCodeExecuted = 0;
@@ -48,6 +53,9 @@ time_t           GameStats::StartTime = 0;
 uint32_t         GameStats::NumTownsAtStart = 0;
 uint32_t         GameStats::NumPlayersThatHaveLeftTheGame = 0;
 GameStatsPackage GameStats::Package;
+#if defined(VERSION_BW1W130)
+bool GameStats::PlayerUsesGlove[4][4];
+#endif
 
 GameStats::GameStats()
 {
@@ -337,6 +345,18 @@ uint32_t GameStats::GetTimePlayed()
 {
 	return GGame::g_game->data.GameTurn / 10;
 }
+
+#if defined(VERSION_BW1W130)
+uint32_t GameStats::GetTimePlayedWithGlove()
+{
+	return GGame::g_game->data.GlovePlayedTurns / 10;
+}
+
+uint32_t GameStats::GetTimePlayedThisSession()
+{
+	return GGame::g_game->data.PlayedTurns / 10;
+}
+#endif
 
 uint32_t GameStats::GetInstructionCount()
 {
@@ -756,6 +776,10 @@ GameStatsPackage* GameStats::GetPackage()
 	Package.MinFrameRate = MinFrameRate;
 	Package.NumBaseAllocations = NumBaseAllocations;
 	Package.TimePlayed = GGame::g_game->MyPlayer()->GetStats()->GetTimePlayed();
+#if defined(VERSION_BW1W130)
+	GameStats* stats = GGame::g_game->MyPlayer()->GetStats();
+	Package.PlayedWithGlove = stats->GetTimePlayedWithGlove() == stats->GetTimePlayedThisSession();
+#endif
 	Package.InstructionCount = GGame::g_game->MyPlayer()->GetStats()->GetInstructionCount();
 	Package.StatsVersion = StatsVersion;
 	Package.DistanceDragged = GGame::g_game->MyPlayer()->GetStats()->GetDistanceDragged();
@@ -1026,6 +1050,9 @@ void GameStatsPackage::SetToZero()
 	MinFrameRate = 0.0f;
 	NumBaseAllocations = 0;
 	TimePlayed = 0;
+#if defined(VERSION_BW1W130)
+	PlayedWithGlove = false;
+#endif
 	InstructionCount = 0;
 	StatsVersion = 0;
 	DistanceDragged = 0;
@@ -1582,6 +1609,15 @@ char* GameStatsPackage::GetDatabaseStatsString()
 			sprintf(string->GetString(), "TimePlayed=%ld;", TimePlayed);
 			list.AddToTail(string);
 			length += strlen(string->GetString());
+
+#if defined(VERSION_BW1W130)
+			string = NEW(1680) GameStatsListString;
+			sprintf(string->GetString(), "GLOVES_%ld_%ld_%ld_%ld:", GameStats::PlayerUsesGlove[i][0],
+			        GameStats::PlayerUsesGlove[i][1], GameStats::PlayerUsesGlove[i][2],
+			        GameStats::PlayerUsesGlove[i][3]);
+			list.AddToTail(string);
+			length += strlen(string->GetString());
+#endif
 
 			string = NEW(1681) GameStatsListString;
 			strcpy(string->GetString(), "EODP:");
