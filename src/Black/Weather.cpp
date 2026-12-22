@@ -267,7 +267,7 @@ WeatherInfo GClimate::ComputeWeather(const LHPoint& point, bool recalc)
 		local.Temperature = other->Temp.ActualTemp;
 		local.WindX = other->Wind.X;
 		local.WindZ = other->Wind.Z;
-		float clamped = weight > 0.0f ? (weight < 1.0f ? weight : 1.0f) : 0.0f;
+		float clamped = CLAMPED(weight, 0.0f, 1.0f);
 		adj.Temperature = local.Temperature * clamped + adj.Temperature;
 		adj.WindX = local.WindX * clamped + adj.WindX;
 		adj.WindZ = local.WindZ * clamped + adj.WindZ;
@@ -686,14 +686,7 @@ void GClimate::CreateStorm()
 	{
 		radius = GAME_RAND(969, CLIMATE_STORM_RANDOM_RADIUS);
 	}
-	if (radius < CLIMATE_STORM_MIN_RADIUS)
-	{
-		radius = CLIMATE_STORM_MIN_RADIUS;
-	}
-	else if (radius > CLIMATE_STORM_MAX_RADIUS)
-	{
-		radius = CLIMATE_STORM_MAX_RADIUS;
-	}
+	CLAMP(radius, CLIMATE_STORM_MIN_RADIUS, CLIMATE_STORM_MAX_RADIUS);
 	StormInfo info(LHPoint((float)(pos.MapX() * CLIMATE_METRES_PER_CELL), CLIMATE_STORM_HEIGHT,
 	                       (float)(pos.MapZ() * CLIMATE_METRES_PER_CELL)),
 	               (float)radius, (float)(uint32_t)(radius * CLIMATE_STORM_OUTER_RADIUS_SCALE));
