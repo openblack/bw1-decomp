@@ -167,7 +167,7 @@ FragPrimitive::FragPrimitive(LH3DPrimitive* primitive, LHMatrix* matrix, long su
 	SubmeshIndex = submesh_index;
 	PrimitiveIndex = primitive_index;
 	Lh3dPrimitive = primitive;
-	LH3DMapCoords coords(matrix->m[9], matrix->m[11]);
+	LH3DMapCoords coords(matrix->GetPos().x, matrix->GetPos().z);
 	float         originAltitude = LH3DIsland::GetAltitude(coords);
 	for (int i = 0; i < TriangleCount; i++)
 	{
@@ -175,16 +175,13 @@ FragPrimitive::FragPrimitive(LH3DPrimitive* primitive, LHMatrix* matrix, long su
 		tri->Level = 2;
 		LH3DVertex& vertexA = primitive->Vertices[primitive->Triangles[i].GetA()];
 		LHMATRIX_TRANSFORM_POINT(tri->vertices[0].Pos, vertexA.position, *matrix);
-		tri->vertices[0].Uv.x = vertexA.uv.x;
-		tri->vertices[0].Uv.y = vertexA.uv.y;
+		tri->vertices[0].Uv = vertexA.uv;
 		LH3DVertex& vertexB = primitive->Vertices[primitive->Triangles[i].GetB()];
 		LHMATRIX_TRANSFORM_POINT(tri->vertices[1].Pos, vertexB.position, *matrix);
-		tri->vertices[1].Uv.x = vertexB.uv.x;
-		tri->vertices[1].Uv.y = vertexB.uv.y;
+		tri->vertices[1].Uv = vertexB.uv;
 		LH3DVertex& vertexC = primitive->Vertices[primitive->Triangles[i].GetC()];
 		LHMATRIX_TRANSFORM_POINT(tri->vertices[2].Pos, vertexC.position, *matrix);
-		tri->vertices[2].Uv.x = vertexC.uv.x;
-		tri->vertices[2].Uv.y = vertexC.uv.y;
+		tri->vertices[2].Uv = vertexC.uv;
 		if (is_melted)
 		{
 			for (int v = 0; v < 3; v++)
@@ -196,11 +193,9 @@ FragPrimitive::FragPrimitive(LH3DPrimitive* primitive, LHMatrix* matrix, long su
 		float minDist2 = 1000000.0f;
 		for (int j = 0; j < 3; j++)
 		{
-			int   other = (j + 1) % 3;
-			float dx = tri->vertices[j].Pos.x - tri->vertices[other].Pos.x;
-			float dy = tri->vertices[j].Pos.y - tri->vertices[other].Pos.y;
-			float dz = tri->vertices[j].Pos.z - tri->vertices[other].Pos.z;
-			float dist2 = dx * dx + dy * dy + dz * dz;
+			int     other = (j + 1) % 3;
+			LHPoint edge = tri->vertices[j].Pos - tri->vertices[other].Pos;
+			float   dist2 = edge * edge;
 			if (dist2 < minDist2)
 			{
 				minDist2 = dist2;
