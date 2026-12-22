@@ -66,7 +66,6 @@ struct CameraExclusion
 	static void ResetExclusionFile(unsigned long id);
 	// BW1W120 00455370 BW1M119 011b08c0
 	static void LoadExclusionFile(LHFile* file, unsigned long id);
-	// fabricated name: the Mac build only kept the loader.
 	// BW1W120 00455520 BW1M119 null
 	static void SaveExclusionFile(LHFile* file, unsigned long id);
 	// BW1W120 00455660 BW1M119 011b01e0

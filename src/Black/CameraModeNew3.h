@@ -60,36 +60,42 @@ enum CAMERA_TRICON_INPUT
 	CAMERA_TRICON_INPUT_HOVER = 0x80,
 };
 
+enum HELP_TRICON_STATE
+{
+	HELP_TRICON_STATE_NONE = 0x0,
+	HELP_TRICON_STATE_OBJECT_UNDER_HAND = 0x1,
+	HELP_TRICON_STATE_ACTION = 0x2,
+};
+
 class CameraModeNew3 : public CameraMode
 {
 public:
-	enum fight_status_t
+	enum FIGHT_STATUS
 	{
-		fight_status_t_0x0 = 0x0,
-		fight_status_t_0x1 = 0x1,
-		fight_status_t_0x2 = 0x2,
-		_fight_status_t_COUNT = 0x3
+		FIGHT_STATUS_FIGHTING = 0x0,
+		FIGHT_STATUS_ENDING = 0x1,
+		FIGHT_STATUS_ENDED = 0x2,
+		_FIGHT_STATUS_COUNT = 0x3
 	};
 
-	uint32_t                 field_0x8;
+	bool32_t                 ZoomedToCitadel;
 	CameraStore              CameraView;
-	LHPoint                  field_0x24;
-	LHPoint                  field_0x30;
+	CameraStore              ViewBeforeZoom;
 	uint32_t                 field_0x3c;
 	uint32_t                 field_0x40;
 	bool32_t                 HasFight;
 	GArena*                  arena;
-	uint8_t                  field_0x4c;
-	uint8_t                  field_0x4d;
-	uint8_t                  field_0x4e;
+	bool                     FightZoomed;
+	bool                     FightRotated;
+	bool                     FightPitched;
 	uint8_t                  field_0x4f;
 	float                    Yaw0;
 	float                    Pitch0;
 	float                    FightDistance;
 	int                      FightTimeLeft;
 	int                      TimeInArena;
-	fight_status_t           FightStatus;
-	LHPoint                  field_0x68;
+	FIGHT_STATUS             FightStatus;
+	LHPoint                  StrafeVelocity;
 	float                    field_0x74;
 	float                    ElapsedTime;
 	LHPoint                  RotatePoint;
@@ -98,7 +104,8 @@ public:
 	uint32_t                 MouseTriconFlags;
 	uint32_t                 KeyTriconFlags;
 	Point2D                  FromScreenCentre;
-	Point2D                  FromScreenCentreAbs;
+	float                    FromScreenCentreAbsX;
+	float                    FromScreenCentreAbsY;
 	LHCoord                  MouseDelta;
 	LHCoord                  MousePosCurrent;
 	LHCoord                  RotateAroundMousePos;
@@ -108,31 +115,31 @@ public:
 	LHPoint                  LastGrabMouseHitPoint;
 	float                    Yaw1;
 	float                    Pitch1;
-	float                    PerpDistance0xec;
+	float                    ClickPerpDistance;
 	LHPoint                  ScreenCentreHitPoint;
-	float                    Distance0xfc;
-	uint8_t                  field_0x100;
-	uint8_t                  field_0x101;
+	float                    HeightAboveLand;
+	bool                     FlyPending;
+	bool                     ViaPending;
 	uint8_t                  field_0x102;
 	uint8_t                  field_0x103;
-	LHPoint                  field_0x104;
-	LHPoint                  field_0x110;
-	LHPoint                  field_0x11c;
-	int                      field_0x128;
-	LHPoint                  Heading0x12c;
-	LHPoint                  field_0x138;
+	LHPoint                  ViaPos;
+	LHPoint                  FlyPos;
+	LHPoint                  FlyFocus;
+	int                      ClickTime;
+	LHPoint                  CurrentFocus;
+	LHPoint                  ClickOrigin;
 	bool32_t                 HandHit;
-	bool32_t                 Hit0x148;
-	LHPoint                  field_0x14c;
-	double                   field_0x158;
-	LHPoint                  field_0x160;
-	LHPoint                  field_0x16c;
-	LHMatrix                 field_0x178;
-	float                    Distance0x1a8;
+	bool32_t                 ClickHandHit;
+	LHPoint                  ClickPlaneNormal;
+	double                   ClickPlaneDistance;
+	LHPoint                  ClickCameraPos;
+	LHPoint                  ClickCameraFocus;
+	LHMatrix                 ClickWorldToCamera;
+	float                    FocusDistance;
 	CAMERA_MODE_HAND_STATUS  HandStatus;
-	Point2D                  field_0x1b0;
-	Point2D                  field_0x1b8;
-	float                    Length0x1c0;
+	Point2D                  ClickFromScreenCentre;
+	Point2D                  ClickDrag;
+	float                    AverageHitDistance;
 	float                    VerticalDistance;
 	LHPoint                  FallbackOrigin;
 	LHPoint                  FallbackHeading;
@@ -140,20 +147,20 @@ public:
 	LHPoint                  GrabStartOrigin;
 	LHPoint                  GrabFocus;
 	LHPoint                  GrabStartFocus;
-	Zoomer                   field_0x210;
-	Zoomer3d                 field_0x240;
-	bool                     field_0x2d0;
+	Zoomer                   FightHeadingZoomer;
+	Zoomer3d                 FightCentreZoomer;
+	bool                     SnapFightZoomers;
 	uint8_t                  field_0x2d1;
 	uint8_t                  field_0x2d2;
 	uint8_t                  field_0x2d3;
 	LHCoord                  MousePosPrevious;
-	LHCoord                  field_0x2dc;
+	LHCoord                  MousePosAccumulated;
 	float                    HeadingDistance;
 	float                    IdleTime;
 	bool32_t                 InputDisabled;
-	int                      field_0x2f0;
+	bool32_t                 WaitForInputRelease;
 	CameraExclusion*         NearbyExclusions;
-	int                      field_0x2f8;
+	int                      LastCitadelZoomTime;
 	uint32_t                 field_0x2fc;
 
 	// Static data
@@ -264,7 +271,7 @@ public:
 	// BW1W120 004572e0 BW1M119 011aed60
 	CameraModeNew3(GCamera* camera);
 	// BW1W120 004573a0 BW1M119 null
-	CameraModeNew3(GCamera* camera, const LHPoint* origin_and_focus);
+	CameraModeNew3(GCamera* camera, const CameraStore& view);
 	// BW1W120 004576c0 BW1M119 null
 	CameraModeNew3(GCamera* camera, const LHPoint& focus, float distance);
 
@@ -273,7 +280,7 @@ public:
 	// BW1W120 00456270 BW1M119 011af7a0
 	void DrawFightText();
 	// BW1W120 00457b60 BW1M119 011ae710
-	void ZoomToCitadel(float x, float z, float distance, float pitch, int param_5);
+	void ZoomToCitadel(float x, float z, float distance, float pitch, int toggle);
 	// BW1W120 00457f20 BW1M119 null
 	void SetHeadingAndPitch(float heading, float pitch);
 	// BW1W120 00457f30 BW1M119 inlined
@@ -293,10 +300,9 @@ public:
 	// BW1W120 00459f10 BW1M119 01080b40
 	void DragFocusOntoLand(LHPoint& pos, LHPoint& focus);
 	// BW1W120 0045a080 BW1M119 011aca20
-	bool UpdateStrafe(LHPoint& param_1, LHPoint& param_2, float& param_3, float& param_4, float param_5,
-	                  unsigned long param_6);
+	bool UpdateStrafe(LHPoint& pos, LHPoint& focus, float& yaw, float& pitch, float time, unsigned long help_flags);
 	// BW1W120 0045a390 BW1M119 0100b400
-	bool WantToQuitFight(LHPoint param_1, LHPoint param_2, float param_3);
+	bool WantToQuitFight(LHPoint pos, LHPoint focus, float scale);
 	// BW1W120 0045a4d0 BW1M119 011ac4f0
 	void StartFight(GArena* arena);
 	// BW1W120 0045a800 BW1M119 011ac470
