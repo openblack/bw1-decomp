@@ -149,12 +149,12 @@ void PHandFX::LoadBandMesh()
 
 uint32_t PHandFX::GetPULevel()
 {
-	return PermBands.Count;
+	return PermBands.GetCount();
 }
 
 void PHandFX::AddPermBand(float delay)
 {
-	Band* band = NEW(269) Band(BandMesh, PermBands.Count + 1, delay, true, BandDuration, PermBandStartAlpha,
+	Band* band = NEW(269) Band(BandMesh, PermBands.GetCount() + 1, delay, true, BandDuration, PermBandStartAlpha,
 	                           PermBandEndAlpha, false, 0, 0);
 	PermBands.InsertIntoList(band);
 }
@@ -162,7 +162,7 @@ void PHandFX::AddPermBand(float delay)
 void PHandFX::AddTempBand(float delay)
 {
 	Band* band = NEW(274)
-		Band(BandMesh, Bands.Count, delay, false, BandDuration, TempBandStartAlpha, TempBandEndAlpha, false, 0, 0);
+		Band(BandMesh, Bands.GetCount(), delay, false, BandDuration, TempBandStartAlpha, TempBandEndAlpha, false, 0, 0);
 	Bands.InsertIntoList(band);
 }
 
@@ -171,7 +171,7 @@ void PHandFX::AddChargeBand(float fraction)
 	float duration = ChargeDurationWeak + (ChargeDurationFull - ChargeDurationWeak) * fraction;
 	float startAlpha = ChargeStartAlphaWeak + (ChargeStartAlphaFull - ChargeStartAlphaWeak) * fraction;
 	float endAlpha = ChargeEndAlphaWeak + (ChargeEndAlphaFull - ChargeEndAlphaWeak) * fraction;
-	Band* band = NEW(283) Band(BandMesh, Bands.Count, 0.0f, false, duration, (uint8_t)(long)startAlpha,
+	Band* band = NEW(283) Band(BandMesh, Bands.GetCount(), 0.0f, false, duration, (uint8_t)(long)startAlpha,
 	                           (uint8_t)(long)endAlpha, false, 0, 0);
 	Bands.InsertIntoList(band);
 }
@@ -187,7 +187,7 @@ void PHandFX::DoRemoveFromHandVisual()
 	options.AttachedObject = (Base*)this;
 	options.Positional = false;
 	GGlobal::Global.audio->PlaySoundEffect(&options);
-	Band* band = NEW(304) Band(BandMesh, Bands.Count, 0.0f, false, duration, startAlpha, endAlpha, true, 0, 0);
+	Band* band = NEW(304) Band(BandMesh, Bands.GetCount(), 0.0f, false, duration, startAlpha, endAlpha, true, 0, 0);
 	Bands.InsertIntoList(band);
 }
 
@@ -197,9 +197,9 @@ void PHandFX::AddReversedBands()
 	for (int band = 0; band < HAND_FX_REVERSED_BAND_COUNT; band++)
 	{
 		Band* newBand =
-			NEW(322) Band(BandMesh, Bands.Count * HAND_FX_REVERSED_BAND_INDEX_STEP, delay, false, ReversedBandDuration,
-		                  HAND_FX_REVERSED_BAND_START_ALPHA, HAND_FX_REVERSED_BAND_END_ALPHA, true,
-		                  HAND_FX_REVERSED_BAND_COLOUR, HAND_FX_REVERSED_BAND_COLOUR);
+			NEW(322) Band(BandMesh, Bands.GetCount() * HAND_FX_REVERSED_BAND_INDEX_STEP, delay, false,
+		                  ReversedBandDuration, HAND_FX_REVERSED_BAND_START_ALPHA, HAND_FX_REVERSED_BAND_END_ALPHA,
+		                  true, HAND_FX_REVERSED_BAND_COLOUR, HAND_FX_REVERSED_BAND_COLOUR);
 		Bands.InsertIntoList(newBand);
 		delay += ReversedBandSpacing;
 	}
@@ -207,7 +207,7 @@ void PHandFX::AddReversedBands()
 
 void PHandFX::RemovePermBand()
 {
-	if (PermBands.Count != 0)
+	if (PermBands.GetCount() != 0)
 	{
 		PermBands.DeleteFromList(PermBands.First);
 	}
@@ -486,7 +486,7 @@ void PHandFX::SetPULevel(long level, bool charging)
 	{
 		for (long added = 0; added < difference; added++)
 		{
-			if (PermBands.Count == HAND_FX_MAX_PU_LEVEL)
+			if (PermBands.GetCount() == HAND_FX_MAX_PU_LEVEL)
 			{
 				break;
 			}
@@ -497,7 +497,7 @@ void PHandFX::SetPULevel(long level, bool charging)
 	{
 		for (long removed = 0; removed < -difference; removed++)
 		{
-			if (PermBands.Count == 0)
+			if (PermBands.GetCount() == 0)
 			{
 				break;
 			}
