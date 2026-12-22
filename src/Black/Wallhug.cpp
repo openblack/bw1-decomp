@@ -107,13 +107,13 @@ int Wallhug::Step(long& x, long& z, long dest_x, long dest_z, int8_t& direction,
 	int back;
 	if (turn)
 	{
-		away = 3;
-		back = 1;
+		away = WALLHUG_DIRECTION_OFFSET_RIGHT;
+		back = WALLHUG_DIRECTION_OFFSET_LEFT;
 	}
 	else
 	{
-		away = 1;
-		back = 3;
+		away = WALLHUG_DIRECTION_OFFSET_LEFT;
+		back = WALLHUG_DIRECTION_OFFSET_RIGHT;
 	}
 	int tryDirection = direction;
 	int i;
