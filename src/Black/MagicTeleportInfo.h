@@ -16,7 +16,7 @@ struct MapCoords;
 class GMagicTeleportInfo : public GMagicInfo
 {
 public:
-	uint32_t field_0x58;
+	float CostPerKilometre;
 
 	// Override methods
 
@@ -26,13 +26,13 @@ public:
 	virtual Spell* AllocSpell(GameThing* caster) const;
 
 	// BW1W120 005fcca0 BW1M119 inlined
-	float GetRadius() const;
+	static float GetRadius();
 
 	// Non-virtual methods
 
 	// TODO(#377): The original declared this class in MagicTeleport.h.
 	// Out of line: LoadBinary at 0042dee0, Load at 0042de80.
-	INFO_DATA_BLOCK(field_0x58, field_0x58)
+	INFO_DATA_BLOCK(CostPerKilometre, CostPerKilometre)
 	INFO_DERIVED_LOADERS(19, "MagicTeleport.h", GMagicInfo)
 };
 static_assert(sizeof(GMagicTeleportInfo) == 0x5c, "Data type is of wrong size");

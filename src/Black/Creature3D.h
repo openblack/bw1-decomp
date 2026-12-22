@@ -503,6 +503,10 @@ public:
 	static float FollowerCallbackGetStopDist(int creature);
 	// BW1W120 00483850 BW1M119 011fd140
 	static bool32_t IsDestinationValid(const LHPoint* pos);
+#if defined(VERSION_BW1WCI)
+	// BW1WCI 0048ed70 BW1MCI119 01217710
+	static bool IsDestinationValidForTeleport(const LHPoint* pos);
+#endif
 	// BW1W120 00483890 BW1M119 011fcf80
 	static bool32_t ValidPosGivenRadiusToEncloseSquare(const LHPoint* pos, float radius);
 	// BW1W120 004839d0 BW1M119 011fce00

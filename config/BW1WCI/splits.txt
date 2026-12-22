@@ -1935,19 +1935,19 @@ Black/MagicShieldInfo.cpp:
 	.bss        start:0x00DB6838 end:0x00DB6848
 
 Black/MagicTeleport.cpp:
-	.text       start:0x00613E50 end:0x00614F10
+	.text       start:0x00613E50 end:0x00614EE0
 	.rdata      start:0x00983830 end:0x0098418C
 	.rdata$r    start:0x00A22648 end:0x00A226AC
-	.CRT$XCU    start:0x00A36AA0 end:0x00A36AAC align:4
-	.data       start:0x00C64C2C end:0x00C64C84
+	.CRT$XCU    start:0x00A36AA0 end:0x00A36AA4 align:4
+	.data       start:0x00C64C2C end:0x00C64C60
 	.bss        start:0x00DB6848 end:0x00DB6854
 
 Black/MagicTree.cpp:
-	.text       start:0x00614F10 end:0x00615300
+	.text       start:0x00614EE0 end:0x00615300
 	.rdata      start:0x0098418C end:0x00984A5C
 	.rdata$r    start:0x00A226B0 end:0x00A22714
-	.CRT$XCU    start:0x00A36AAC end:0x00A36AB0 align:4
-	.data       start:0x00C64C84 end:0x00C64D7C
+	.CRT$XCU    start:0x00A36AA4 end:0x00A36AB0 align:4
+	.data       start:0x00C64C60 end:0x00C64CA0
 	.bss        start:0x00DB6854 end:0x00DB6868
 
 Black/MagicVortex.cpp:
@@ -1955,7 +1955,7 @@ Black/MagicVortex.cpp:
 	.rdata      start:0x00984A5C end:0x00987078
 	.rdata$r    start:0x00A22718 end:0x00A22934
 	.CRT$XCU    start:0x00A36AB0 end:0x00A36ACC align:4
-	.data       start:0x00C64D7C end:0x00C64EB8
+	.data       start:0x00C64CA0 end:0x00C64EB8
 	.bss        start:0x00DB6868 end:0x00DB6960
 
 Black/MagicWood.cpp:

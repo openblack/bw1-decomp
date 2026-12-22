@@ -4,9 +4,13 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t */
 
+#include "LHPTR.h"        /* For class LHPTR */
 #include "MobileStatic.h" /* For struct MobileStatic */
 
-#define MAGIC_TELEPORT_RADIUS_METRES 6.0f
+#define MAGIC_TELEPORT_SCALE                0.01f
+#define MAGIC_TELEPORT_COLLISION_RADIUS     3.0f
+#define MAGIC_TELEPORT_FORCED_MIN_SAVING    (-1000000.0f)
+#define MAGIC_TELEPORT_KILOMETRES_PER_METRE 0.001f
 
 // Forward Declares
 
@@ -26,13 +30,19 @@ class Reaction;
 class SpellTeleport;
 class Villager;
 
-struct LivingMapCoordsPair
+struct LivingDestPosPair
 {
 	Living*   LivingThing;
 	MapCoords Pos;
 
+	// BW1W120 inlined BW1M119 inlined
+	LivingDestPosPair() : LivingThing(NULL), Pos((unsigned short)0, (unsigned short)0) {}
+	// BW1W120 inlined BW1M119 inlined
+	LivingDestPosPair(Living* living) : LivingThing(living), Pos((unsigned short)0, (unsigned short)0) {}
+	// BW1W120 inlined BW1M119 inlined
+	LivingDestPosPair(Living* living, const MapCoords& pos) : LivingThing(living), Pos(pos) {}
 	// BW1W120 inlined BW1M119 013b76d0
-	bool operator==(const LivingMapCoordsPair& other) const { return LivingThing == other.LivingThing; }
+	bool operator==(const LivingDestPosPair& other) const { return other.LivingThing == LivingThing; }
 	// BW1W120 inlined BW1M119 013b8000
 	operator bool() const { return LivingThing != NULL; }
 };
@@ -40,12 +50,12 @@ struct LivingMapCoordsPair
 class MagicTeleport : public MobileStatic
 {
 public:
-	MagicTeleport*                    next;
-	LHLinkedList<LivingMapCoordsPair> LivingMapCoordsPairs; /* 0x8c */
-	Reaction*                         TeleportReaction;
-	PSysInterface*                    PSys;
-	SpellTeleport*                    Spell;
-	GPlayer*                          Player; /* 0xa0 */
+	LHListNode<MagicTeleport>       next;
+	LHLinkedList<LivingDestPosPair> LivingMapCoordsPairs; /* 0x8c */
+	LHPTR<Reaction>                 TeleportReaction;
+	PSysInterface*                  PSys;
+	LHPTR<SpellTeleport>            Spell;
+	LHPTR<GPlayer>                  Player; /* 0xa0 */
 
 	// Override methods
 
@@ -57,34 +67,34 @@ public:
 	virtual GPlayer* GetPlayer();
 	// BW1W120 005fccb0 BW1M119 013b7460
 	virtual float Get2DRadius();
-	// BW1W120 005fc0f0 BW1M119 013b70b0
-	virtual char* GetDebugText();
 	// BW1W120 005fbf50 BW1M119 013b9350
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 005fbfa0 BW1M119 013b92a0
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 005fc0e0 BW1M119 013b7070
-	virtual uint32_t GetSaveType();
 	// BW1W120 005fc040 BW1M119 013b6d40
-	virtual bool32_t CanBePickedUpByCreature(Creature* creature);
+	virtual bool32_t CanBePickedUpByCreature(Creature* creature) { return false; }
 	// BW1W120 005fc050 BW1M119 013b6d90
-	virtual bool32_t CanBeSetOnFire(Creature* creature);
+	virtual bool32_t CanBeSetOnFire(Creature* creature) { return false; }
 	// BW1W120 005fc060 BW1M119 013b6de0
-	virtual bool32_t CanBeStompedOnByCreature(Creature* creature);
+	virtual bool32_t CanBeStompedOnByCreature(Creature* creature) { return false; }
 	// BW1W120 005fc070 BW1M119 013b6e30
-	virtual bool32_t CanBeThrownByCreature(Creature* creature);
+	virtual bool32_t CanBeThrownByCreature(Creature* creature) { return false; }
 	// BW1W120 005fc080 BW1M119 013b6e80
-	virtual bool32_t CanBePutInAStoragePit(Creature* creature);
+	virtual bool32_t CanBePutInAStoragePit(Creature* creature) { return false; }
 	// BW1W120 005fc090 BW1M119 013b6ed0
-	virtual bool32_t CanBeDestroyedByStoning(Creature* creature);
+	virtual bool32_t CanBeDestroyedByStoning(Creature* creature) { return false; }
 	// BW1W120 005fc0a0 BW1M119 013b6f20
-	virtual bool32_t CanBeStonedAndEatenByCreature(Creature* creature);
+	virtual bool32_t CanBeStonedAndEatenByCreature(Creature* creature) { return false; }
 	// BW1W120 005fc0b0 BW1M119 013b6f80
-	virtual bool32_t CanBeExaminedByCreature(Creature* creature);
+	virtual bool32_t CanBeExaminedByCreature(Creature* creature) { return false; }
 	// BW1W120 005fc0c0 BW1M119 013b6fd0
-	virtual bool32_t CanBeFoughtByCreature(Creature* creature);
+	virtual bool32_t CanBeFoughtByCreature(Creature* creature) { return false; }
 	// BW1W120 005fc0d0 BW1M119 013b7020
-	virtual bool32_t CanActAsAContainer(Creature* creature);
+	virtual bool32_t CanActAsAContainer(Creature* creature) { return false; }
+	// BW1W120 005fc0e0 BW1M119 013b7070
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_MAGIC_TELEPORT; }
+	// BW1W120 005fc0f0 BW1M119 013b70b0
+	virtual char* GetDebugText() { return "MagicTeleport:"; }
 	// BW1W120 005fc960 BW1M119 013b7860
 	virtual void ActualMoveMapObject(const MapCoords& coords);
 	// BW1W120 005fccc0 BW1M119 013b7280
@@ -126,7 +136,7 @@ public:
 	// BW1W120 005fc1f0 BW1M119 013b8d30
 	static MagicTeleport* Create(const MapCoords& pos, SpellTeleport* spell);
 	// BW1W120 005fc420 BW1M119 inlined
-	static GMobileStaticInfo* GetMobileStaticInfo();
+	GMobileStaticInfo* GetMobileStaticInfo();
 	// BW1W120 005fc1e0 BW1M119 inlined
 	void SetToZero();
 };
