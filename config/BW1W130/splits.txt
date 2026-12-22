@@ -4857,21 +4857,21 @@ Lionhead/LHLib/ver5.0/TbIMEImpl.cpp:
 	.bss        start:0x00F1309C end:0x00F1329D
 
 Lionhead/LH3DLib/development/LH3DFragMesh.cpp:
-	.text       start:0x007FC010 end:0x007FDCD0
+	.text       start:0x007FC010 end:0x007FDCB0
 	.text$x     start:0x008ACEA0 end:0x008ACF00 align:16
 	.xdata$x    start:0x00A3EB70 end:0x00A3EBE8 align:4
 	.CRT$XCU    start:0x00A47D54 end:0x00A47D5C align:4
-	.data       start:0x00CB80D0 end:0x00CB80E0
-	.bss        start:0x00F132A0 end:0x00F1B2B8
+	.data       start:0x00CB80D0 end:0x00CB80DD
+	.bss        start:0x00F132A0 end:0x00F1B2B4
 
 Lionhead/LH3DLib/development/LH3DSmoke.cpp:
-	.text       start:0x007FDCD0 end:0x007FFB00
+	.text       start:0x007FDCB0 end:0x007FFB00
 	.text$x     start:0x008ACF00 end:0x008ACF60 align:4
 	.rdata      start:0x00A21CCC end:0x00A2259C
 	.xdata$x    start:0x00A3EBE8 end:0x00A3EC60 align:4
 	.CRT$XCU    start:0x00A47D5C end:0x00A47D64 align:4
 	.data       start:0x00CB80E0 end:0x00CB80FC
-	.bss        start:0x00F1B2B8 end:0x00F1B2E0
+	.bss        start:0x00F1B2B8 end:0x00F1B2E0 align:8
 
 Lionhead/LH3DLib/development/LHMatrix.cpp:
 	.text       start:0x007FFB00 end:0x008008A0

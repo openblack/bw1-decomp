@@ -2032,7 +2032,7 @@ config.libs = [
         "cflags": cflags_runblack,
         "progress_category": "game",
         "objects": [
-            LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DFragMesh.cpp", extra_cflags=["/GX"]),
+            LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DFragMesh.cpp", pch=True, extra_cflags=["/GX"]),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DSmoke.cpp", extra_cflags=["/GX"]),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LHMatrix.cpp"),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/PhysOb.cpp"),

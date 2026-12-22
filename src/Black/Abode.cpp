@@ -79,7 +79,7 @@ static void* CrtPad[15] = {0};
 #include "TribeInfo.h"
 #include "Utils.h"
 #include "VillagerInfo.h"
-#include "ViscousLiquid.h"
+#include <Lionhead/LH3DLib/development/LH3DFragMesh.h>
 #include "Windmill.h"
 #include "WinCondition.h"
 #include "Wonder.h"

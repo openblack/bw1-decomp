@@ -36,7 +36,7 @@ static const float UVTextureScale = 1.0f / 256.0f;
 #include "GameInfo.h"
 #include "LandAlignement.h"
 #include "Rand.h"
-#include "ViscousLiquid.h"
+#include <Lionhead/LH3DLib/development/LH3DFragMesh.h>
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>
 #include <Lionhead/LH3DLib/development/LH3DSky.h>
 #include <Lionhead/LH3DLib/development/LH3DSmoke.h>

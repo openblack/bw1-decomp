@@ -25,7 +25,7 @@ const float ParallelTolerance = 0.005f;
 #include "Object.h"
 #include "ObjectInfo.h"
 #include "Utils.h"
-#include "ViscousLiquid.h"
+#include <Lionhead/LH3DLib/development/LH3DFragMesh.h>
 
 // BW1W120 005d5e80 BW1M119 0136cb00
 bool32_t CheckMouseIntersection(Abode* abode);
@@ -308,15 +308,15 @@ bool32_t CheckMouseIntersection(Abode* abode)
 	GUtils::SetUnitDirectionVectorFromScreenPoint(LHSys::GetMouse().Pos(), &direction);
 	bool32_t found = false;
 	float    nearest = 0.0f;
-	for (int i = 0; i < mesh->count; ++i)
+	for (int i = 0; i < mesh->NumPrimitives; ++i)
 	{
-		FragPrimitive* primitive = abode->DestructionMesh->primitives[i];
-		FragTriangle*  triangle = primitive->triangle;
-		for (int j = 0; j < primitive->TriangleCount; ++triangle, ++j)
+		FragPrimitive* primitive = abode->DestructionMesh->Primitives[i];
+		FragTriangle*  triangle = primitive->Triangles;
+		for (int j = 0; j < primitive->NumTriangles; ++triangle, ++j)
 		{
-			LHPoint a = triangle->vertices[0].Pos;
-			LHPoint b = triangle->vertices[1].Pos;
-			LHPoint c = triangle->vertices[2].Pos;
+			LHPoint a = triangle->Vertices[0].Pos;
+			LHPoint b = triangle->Vertices[1].Pos;
+			LHPoint c = triangle->Vertices[2].Pos;
 			LHPoint ab, ac;
 			ab = b - a;
 			ac = c - a;
