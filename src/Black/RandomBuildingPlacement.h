@@ -52,17 +52,17 @@ public:
 	static int CentreY;
 	// BW1W120 00d4f558 BW1M119 null
 	static int CentreX;
-	// BW1W120 00d4f55c
+	// BW1W120 00d4f55c BW1M119 null
 	static float BrushRadius;
-	// BW1W120 00d4f560
+	// BW1W120 00d4f560 BW1M119 null
 	static float BrushDepth;
-	// BW1W120 00d4f564
+	// BW1W120 00d4f564 BW1M119 null
 	static float BrushWidth;
 	// BW1W120 00d4f58c BW1M119 null
 	static int NextTownID;
 	// BW1W120 00d4f590 BW1M119 null
 	static LH3DPolygonIsland::SPoint* CurrentPoint;
-	// BW1W120 00d4f594
+	// BW1W120 00d4f594 BW1M119 01b46990
 	static GPlayer* PlacementPlayer;
 
 #ifndef VERSION_BW1W100
