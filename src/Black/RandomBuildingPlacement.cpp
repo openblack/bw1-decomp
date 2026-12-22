@@ -362,43 +362,7 @@ void RandomBuildingPlacement::CreateTownResources(Town* town, bool owned)
 	float       distanceRatio = GetCitadelDistanceRatio(town);
 	TownCentre* townCentre = town->town_centre;
 	CreateFields(town, 3);
-	if (distanceRatio >= 0.2f && !owned)
-	{
-		if (distanceRatio < 0.25f)
-		{
-			if (setupgamedata::Current.RocksAllowed)
-			{
-				CreateRocks(town, 2);
-			}
-			else if (setupgamedata::Current.any_spell())
-			{
-				AddTribeSpells(town, NULL);
-			}
-		}
-		else if (distanceRatio < 0.65f)
-		{
-			if (setupgamedata::Current.any_spell())
-			{
-				AddTribeSpells(town, NULL);
-			}
-			else if (setupgamedata::Current.RocksAllowed)
-			{
-				CreateRocks(town, 2);
-			}
-		}
-		else if (distanceRatio < 1.0f)
-		{
-			if (setupgamedata::Current.any_spell())
-			{
-				AddTribeSpells(town, NULL);
-			}
-			if (setupgamedata::Current.RocksAllowed)
-			{
-				CreateRocks(town, 3);
-			}
-		}
-	}
-	else
+	if (distanceRatio < 0.2f || owned)
 	{
 		WorshipSite* site = NULL;
 		if (owned && town->GetPlayer() != NULL)
@@ -420,6 +384,39 @@ void RandomBuildingPlacement::CreateTownResources(Town* town, bool owned)
 		if (site != NULL)
 		{
 			site->AddTownSpells(town);
+		}
+	}
+	else if (distanceRatio < 0.25f)
+	{
+		if (setupgamedata::Current.RocksAllowed)
+		{
+			CreateRocks(town, 2);
+		}
+		else if (setupgamedata::Current.any_spell())
+		{
+			AddTribeSpells(town, NULL);
+		}
+	}
+	else if (distanceRatio < 0.65f)
+	{
+		if (setupgamedata::Current.any_spell())
+		{
+			AddTribeSpells(town, NULL);
+		}
+		else if (setupgamedata::Current.RocksAllowed)
+		{
+			CreateRocks(town, 2);
+		}
+	}
+	else if (distanceRatio < 1.0f)
+	{
+		if (setupgamedata::Current.any_spell())
+		{
+			AddTribeSpells(town, NULL);
+		}
+		if (setupgamedata::Current.RocksAllowed)
+		{
+			CreateRocks(town, 3);
 		}
 	}
 }
