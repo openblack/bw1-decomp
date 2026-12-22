@@ -29,14 +29,8 @@ VOID SNMP_FUNC_TYPE SnmpUtilOidFree(AsnObjectIdentifier* pOid)
 SNMPAPI SNMP_FUNC_TYPE SnmpUtilOidNCmp(AsnObjectIdentifier* pOid1, AsnObjectIdentifier* pOid2, UINT nSubIds)
 {
 	UINT length = nSubIds;
-	if (pOid1->idLength < length)
-	{
-		length = pOid1->idLength;
-	}
-	if (pOid2->idLength < length)
-	{
-		length = pOid2->idLength;
-	}
+	length = min(pOid1->idLength, length);
+	length = min(pOid2->idLength, length);
 	for (UINT i = 0; i < length; i++)
 	{
 		int difference = pOid1->ids[i] - pOid2->ids[i];
@@ -180,33 +174,35 @@ LH_RETURN LHSNMPNetworkUtils::GetIPAddress(long* addresses, long* masks, long* c
 
 	UINT                OID_ipAdEntAddr[] = {1, 3, 6, 1, 2, 1, 4, 20, 1, 1};
 	UINT                OID_ipAdEntNetMask[] = {1, 3, 6, 1, 2, 1, 4, 20, 1, 3};
-	AsnObjectIdentifier MIB_ipAdEntAddr = {sizeof(OID_ipAdEntAddr) / sizeof(UINT), OID_ipAdEntAddr};
 	AsnObjectIdentifier MIB_ipAdEntNetMask = {sizeof(OID_ipAdEntNetMask) / sizeof(UINT), OID_ipAdEntNetMask};
-	SnmpVarBind         varBind[2];
-	SnmpVarBindList     varBindList[2];
+	AsnObjectIdentifier MIB_ipAdEntAddr = {sizeof(OID_ipAdEntAddr) / sizeof(UINT), OID_ipAdEntAddr};
+	SnmpVarBind         varBindAddr;
+	SnmpVarBind         varBindNetMask;
+	SnmpVarBindList     varBindListAddr;
+	SnmpVarBindList     varBindListNetMask;
 	AsnInteger32        errorStatus;
 	AsnInteger32        errorIndex;
 	bool                done = false;
 
-	varBindList[0].list = &varBind[0];
-	varBindList[0].len = 1;
-	varBindList[1].list = &varBind[1];
-	varBindList[1].len = 1;
-	varBind[0].name = MibNull;
-	varBind[1].name = MibNull;
-	SnmpUtilOidCpy(&varBind[0].name, &MIB_ipAdEntAddr);
-	SnmpUtilOidCpy(&varBind[1].name, &MIB_ipAdEntNetMask);
+	varBindListAddr.list = &varBindAddr;
+	varBindListAddr.len = 1;
+	varBindAddr.name = MibNull;
+	varBindListNetMask.list = &varBindNetMask;
+	varBindListNetMask.len = 1;
+	varBindNetMask.name = MibNull;
+	SnmpUtilOidCpy(&varBindAddr.name, &MIB_ipAdEntAddr);
+	SnmpUtilOidCpy(&varBindNetMask.name, &MIB_ipAdEntNetMask);
 
 	int entries = 0;
-	while (Snmp->Query(SNMP_PDU_GETNEXT, &varBindList[0], &errorStatus, &errorIndex) && !done)
+	while (Snmp->Query(SNMP_PDU_GETNEXT, &varBindListAddr, &errorStatus, &errorIndex) && !done)
 	{
-		Snmp->Query(SNMP_PDU_GETNEXT, &varBindList[1], &errorStatus, &errorIndex);
-		int ret = SnmpUtilOidNCmp(&varBind[0].name, &MIB_ipAdEntAddr, MIB_ipAdEntAddr.idLength);
-		SnmpUtilOidNCmp(&varBind[1].name, &MIB_ipAdEntNetMask, MIB_ipAdEntNetMask.idLength);
+		Snmp->Query(SNMP_PDU_GETNEXT, &varBindListNetMask, &errorStatus, &errorIndex);
+		int ret = SnmpUtilOidNCmp(&varBindAddr.name, &MIB_ipAdEntAddr, MIB_ipAdEntAddr.idLength);
+		SnmpUtilOidNCmp(&varBindNetMask.name, &MIB_ipAdEntNetMask, MIB_ipAdEntNetMask.idLength);
 		if (ret == 0)
 		{
-			addresses[entries] = *(long*)varBind[0].value.asnValue.address.stream;
-			masks[entries] = *(long*)varBind[1].value.asnValue.address.stream;
+			addresses[entries] = *(long*)varBindAddr.value.asnValue.address.stream;
+			masks[entries] = *(long*)varBindNetMask.value.asnValue.address.stream;
 			entries++;
 		}
 		if (entries >= *count || ret != 0)
@@ -216,8 +212,8 @@ LH_RETURN LHSNMPNetworkUtils::GetIPAddress(long* addresses, long* masks, long* c
 	}
 	*count = entries / 2;
 
-	SnmpUtilVarBindFree(&varBind[1]);
-	SnmpUtilVarBindFree(&varBind[0]);
+	SnmpUtilVarBindFree(&varBindNetMask);
+	SnmpUtilVarBindFree(&varBindAddr);
 	return LH_OK;
 }
 
