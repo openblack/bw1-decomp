@@ -75,7 +75,7 @@ TempleChallenge::TempleChallenge(uint16_t id, char* script_name, unsigned long h
 	Id = id;
 	SetupValues(script_name, help_text, alignment, success, position, focus, num_values, values, types);
 	StartTurn = GGame::g_game->GetGameTurn();
-	Type = 1;
+	Quest = true;
 }
 
 TempleChallenge::~TempleChallenge() {}
@@ -142,7 +142,7 @@ bool32_t TempleChallenge::IsCompleted() const
 	return Success == 1.0;
 }
 
-void TempleChallenge::StartScript(int set_camera)
+void TempleChallenge::StartScript(bool32_t set_camera)
 {
 	for (int i = NumValues - 1; i >= 0; i--)
 	{
@@ -336,7 +336,7 @@ void ChallengeRoom::ChallengeFramesSilverGet(CallbackData& data, unsigned long i
 {
 	if (Challenges.count > index)
 	{
-		data.Visible = Challenges.GetAtPosition(index)->Type == 0;
+		data.Visible = Challenges.GetAtPosition(index)->Quest == false;
 	}
 	else
 	{
@@ -350,7 +350,7 @@ void ChallengeRoom::ChallengeFramesGoldGet(CallbackData& data, unsigned long ind
 {
 	if (Challenges.count > index)
 	{
-		data.Visible = Challenges.GetAtPosition(index)->Type != 0;
+		data.Visible = Challenges.GetAtPosition(index)->Quest != false;
 	}
 	else
 	{
@@ -1886,7 +1886,7 @@ bool32_t ChallengeRoom::CopyChallengeFiles(char* source_path, char* destination_
 	char     fileName[0x40];
 	char     source[MAX_PATH];
 	char     destination[MAX_PATH];
-	for (unsigned long i = 0; i < 11; i++)
+	for (unsigned long i = 0; i < CHALLENGE_ROOM_HI_RES_PICTURE_COUNT; i++)
 	{
 		FindTextureFilenameHiRes(fileName, i);
 		sprintf(source, "%s\\%s", source_path, fileName);
@@ -1896,7 +1896,7 @@ bool32_t ChallengeRoom::CopyChallengeFiles(char* source_path, char* destination_
 			success = false;
 		}
 	}
-	for (unsigned long j = 0; j < 3; j++)
+	for (unsigned long j = 0; j < PICTURE_ROOM_LO_RES_PICTURE_COUNT; j++)
 	{
 		FindTextureFilenameLoRes(fileName, j);
 		sprintf(source, "%s\\%s", source_path, fileName);

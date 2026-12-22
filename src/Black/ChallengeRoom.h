@@ -28,12 +28,13 @@ struct SnapShotData
 	uint32_t             Type; // SNAPSHOT's quest/challenge keyword
 };
 
-#define CHALLENGE_ROOM_CONTROL_COUNT       106
-#define CHALLENGE_ROOM_SCROLL_TEXTURE_PATH "Data\\Textures\\ChallengeScroll.raw"
-#define CHALLENGE_ROOM_SCRIPT_NAME_LENGTH  0x42
-#define CHALLENGE_ROOM_MAX_SCRIPT_VALUES   0xc
-#define CHALLENGE_ROOM_SCROLL_TEXT_LENGTH  0x2000
-#define CHALLENGE_ROOM_PICTURE_ALPHA_REF   0xfa
+#define CHALLENGE_ROOM_CONTROL_COUNT        106
+#define CHALLENGE_ROOM_SCROLL_TEXTURE_PATH  "Data\\Textures\\ChallengeScroll.raw"
+#define CHALLENGE_ROOM_SCRIPT_NAME_LENGTH   0x42
+#define CHALLENGE_ROOM_MAX_SCRIPT_VALUES    0xc
+#define CHALLENGE_ROOM_SCROLL_TEXT_LENGTH   0x2000
+#define CHALLENGE_ROOM_PICTURE_ALPHA_REF    0xfa
+#define CHALLENGE_ROOM_HI_RES_PICTURE_COUNT 11
 
 struct LH3DMaterial;
 struct LH3DTexture;
@@ -53,7 +54,7 @@ struct TempleChallenge
 	int      NumValues;
 	uint32_t Values[CHALLENGE_ROOM_MAX_SCRIPT_VALUES];
 	VMType   Types[CHALLENGE_ROOM_MAX_SCRIPT_VALUES];
-	uint32_t Type;
+	bool32_t Quest;
 
 	// Constructors
 
@@ -82,7 +83,7 @@ struct TempleChallenge
 	// BW1W120 007813d0 BW1M119 011be140
 	LHPoint GetFocus() const;
 	// BW1W120 00781460 BW1M119 011be010
-	void StartScript(int param_1);
+	void StartScript(bool32_t set_camera);
 	// BW1W120 007817a0 BW1M119 011bd0c0
 	void LoadChallenge(GameOSFile& param_1);
 	// BW1W120 007814e0 BW1M119 011bd880
@@ -606,11 +607,11 @@ public:
 	// BW1W120 00784210 BW1M119 011b59a0
 	static bool32_t ChallengeScrollGet(CallbackData& data);
 
-	// BW1W120 00c25168 BW1M119 inlined
+	// BW1W120 00c25168 BW1M119 01750d30
 	static bool32_t (*ControlSetCallbacks[CHALLENGE_ROOM_CONTROL_COUNT])(CallbackData& data);
-	// BW1W120 00c25310 BW1M119 inlined
+	// BW1W120 00c25310 BW1M119 01750ed8
 	static bool32_t (*ControlGetCallbacks[CHALLENGE_ROOM_CONTROL_COUNT])(CallbackData& data);
-	// BW1W120 00c254b8 BW1M119 inlined
+	// BW1W120 00c254b8 BW1M119 01751080
 	static ControlDescriptionData Controls[CHALLENGE_ROOM_CONTROL_COUNT];
 
 	// Override methods
