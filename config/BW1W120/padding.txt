@@ -354,6 +354,11 @@
 0x004E028B call_rel32 0x00401879  # CreatureMentalLearn
 0x004E0FBB call_rel32 0x00401879  # CreatureMentalLearn
 0x004E152A call_indirect 0x008A9024  # CreatureMentalLearn: __imp__DirectDrawCreateEx@4
+0x004E21EB call_rel32 0x00401879  # CreatureMentalLearnAction
+0x004E275B call_rel32 0x00401879  # CreatureMentalLearnAction
+0x004E28BB call_rel32 0x00401879  # CreatureMentalLearnAction
+0x004E2A1A call_indirect 0x008A9034  # CreatureMentalLearnAction: __imp__DirectInputCreateA@4
+0x004E2A5A call_indirect 0x008A90E0  # CreatureMentalLearnAction: __imp___ChangeScreenResolution_CImmMouse__UAEHHKK_Z@4
 0x004E2D0B call_rel32 0x00401879  # CreatureMentalMisc
 0x004E35BB call_rel32 0x00401879  # CreatureMentalObjectMultipliers
 0x004E36BB call_rel32 0x00401879  # CreatureMentalObjectTests
