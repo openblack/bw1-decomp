@@ -2288,6 +2288,11 @@ add_relocations:
   - source: 0x0079F6C9
     type: x86_abs32
     target: '?LeaveCitadel@Temple@@2HA'
+# SaveGameRoom::ReloadPictureTextures stops one past the last low-resolution material.
+  - source: 0x007AB269
+    type: x86_abs32
+    target: '?LoResPictureMaterials@PictureRoomBase@@2PAPAULH3DMaterial@@A'
+    addend: 0xC
 # UniverseRoom::~UniverseRoom's jump to PictureRoomBase::~PictureRoomBase (dtk leaves it unrelocated).
   - source: 0x007B5067
     type: x86_rel32

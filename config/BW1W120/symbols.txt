@@ -55989,6 +55989,7 @@ _$S_00E01EF0 = .data:0x00E01EF0; // type:object size:0x4 scope:local
 ?ToolTipSlotName@SaveGameRoom@@2PAGA = .data:0x00E05EF4; // type:object size:0x24 scope:global
 ?SaveGames@SaveGameRoom@@2V?$LHLinkedList@PAVTempleSaveGame@@@@A = .data:0x00E05F18; // type:object size:0x8 scope:global
 _SecondsPerYear = .data:0x00E05F20; // type:object size:0x4 scope:local
+_White = .data:0x00E05F24; // type:object size:0x4 scope:local
 ?SaveGameName@SaveGameRoom@@2PAGA = .data:0x00E05F28; // type:object size:0x80 scope:global
 _?scrollSoundPlayed@?1??SaveGameScrollGet@SaveGameRoom@@SAHAAUCallbackData@@@Z@4HA = .data:0x00E05FA8; // type:object size:0x4 scope:local
 ?ScrollTexture@SaveGameRoom@@2PAULH3DTexture@@A = .data:0x00E05FAC; // type:object size:0x4 scope:global

@@ -1940,6 +1940,19 @@ add_relocations:
     type: x86_abs32
     target: '?getline@std@@YAAAV?$basic_istream@DU?$char_traits@D@std@@@1@AAV21@AAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@D@Z'
     addend: 0x226
+# SaveGameRoom::MakeHiResPicture and InitPictureTextures: PictureRoomBase statics (dtk leaves them unrelocated).
+  - source: 0x007926E3
+    type: x86_abs32
+    target: '?HiResPictureTexture@PictureRoomBase@@2PAULH3DTexture@@A'
+  - source: 0x007926ED
+    type: x86_abs32
+    target: '?HiResPictureMaterial@PictureRoomBase@@2PAULH3DMaterial@@A'
+  - source: 0x0079287A
+    type: x86_abs32
+    target: '?LoResPictureTextures@PictureRoomBase@@2PAPAULH3DTexture@@A'
+  - source: 0x00792889
+    type: x86_abs32
+    target: '?LoResPictureMaterials@PictureRoomBase@@2PAPAULH3DMaterial@@A'
 # SaveGameRoom::ReloadPictureTextures stops one past the last low-resolution material.
   - source: 0x007928C9
     type: x86_abs32
