@@ -2382,6 +2382,25 @@
 0x005994A1 padding_bytes c8e868901a008bcee8110000005ec3  # GraveYard
 0x00599512 padding_bytes 8bd0ff96d80100005ee981ffffff  # GraveYard
 0x00599582 padding_bytes 0000005ec204005f33c05ec20400  # GraveYard
+0x00599613 jmp_run 0x00599582  # GroupBehaviour
+0x0059963B call_rel32 0x00403C49  # GroupBehaviour
+0x00599785 copy_run 0x0059963B  # GroupBehaviour
+0x005997FA call_filler 0x004034F9 0xFF  # GroupBehaviour
+0x00599A61 copy_run 0x005997FA  # GroupBehaviour
+0x00599B38 jmp_run 0x00599A61  # GroupBehaviour
+0x00599CC7 padding_bytes ff8b3685f675f25ec3  # GroupBehaviour
+0x0059A7F4 jmp_run 0x00599CC7  # GroupBehaviour
+0x0059A8C1 copy_run 0x0059A7F4  # GroupBehaviour
+0x0059A9CA call_filler 0x004034F9 0x00  # GroupBehaviour
+0x0059AB51 jmp_run 0x0059A9CA  # GroupBehaviour
+0x0059B49B call_rel32 0x00403C49  # GroupBehaviour
+0x0059B797 jmp_run 0x0059B49B  # GroupBehaviour
+0x0059B803 copy_run 0x0059B797  # GroupBehaviour
+0x0059BB85 copy_run 0x0059B803  # GroupBehaviour
+0x0059C07A call_filler 0x004034F9 0xFF  # GroupBehaviour
+0x0059C114 jmp_run 0x0059C07A  # GroupBehaviour
+0x0059C164 copy_run 0x0059C114  # GroupBehaviour
+0x0059C3BB call_rel32 0x00403C49  # GroupBehaviour
 0x0059C439 jmp_run 0x0059C3BB  # GSFunctions
 0x0059C4C3 copy_run 0x0059C439  # GSFunctions
 0x0059C664 copy_run 0x0059C4C3  # GSFunctions
