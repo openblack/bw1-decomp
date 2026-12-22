@@ -73,8 +73,8 @@ void GData::Reset()
 	GameTurn = 0;
 	RealGameTurn = 0;
 #if defined(VERSION_BW1W130)
-	field_0x18 = 0;
-	field_0x1c = 0;
+	GlovePlayedTurns = 0;
+	PlayedTurns = 0;
 #endif
 	NumCreatedObjects = 0;
 	FrameCount = 0;
