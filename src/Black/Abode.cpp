@@ -740,7 +740,7 @@ int Abode::NumVillagersOfSex(SEX_TYPE sex)
 	return total;
 }
 
-int Abode::CalculateFoodNeededForDinner()
+uint16_t Abode::CalculateFoodNeededForDinner()
 {
 	int total = 0;
 	FOREACH_LH_LIST_HEAD(Villager, v, villagers)
@@ -752,7 +752,7 @@ int Abode::CalculateFoodNeededForDinner()
 
 bool32_t Abode::IsEnoughFoodForDinner()
 {
-	return (uint16_t)CalculateFoodNeededForDinner() <= GetResource(RESOURCE_TYPE_FOOD);
+	return CalculateFoodNeededForDinner() <= GetResource(RESOURCE_TYPE_FOOD);
 }
 
 Villager* Abode::GetSpouse(Villager* villager)

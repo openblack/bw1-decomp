@@ -307,7 +307,7 @@ public:
 	// BW1W120 00404580 BW1M119 inlined
 	int NumVillagersOfSex(SEX_TYPE sex);
 	// BW1W120 004045d0 BW1M119 010bf930
-	int CalculateFoodNeededForDinner();
+	uint16_t CalculateFoodNeededForDinner();
 	// BW1W120 00404600 BW1M119 0155afa0
 	bool32_t IsEnoughFoodForDinner();
 	// BW1W120 00404630 BW1M119 011a2830

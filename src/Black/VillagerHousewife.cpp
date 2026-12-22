@@ -1,3 +1,5 @@
+#include "TimerConstants.h"
+#include "MapCellConstants.h"
 #include "MapCoords.h"
 #include "GameTimeConstants.h"
 #include "Villager.h"
@@ -15,7 +17,10 @@
 #include "SoundTag.h"
 #include "AbodeInfo.h"
 #include "Utils.h"
-#include "MapCellConstants.h"
+#include "GameStats.h"
+#include "Player.h"
+#include "TribeInfo.h"
+#include "WinCondition.h"
 #include "SafeDisc.h" /* For SafeDiscMarker, SafeDiscRecord */
 
 #if defined(VERSION_BW1W100) || defined(VERSION_BW1W110) || defined(VERSION_BW1WCI)
@@ -110,16 +115,18 @@ static SafeDiscRecord Record = {
 };
 #endif
 
+#ifndef VERSION_BW1W100
 // BW1W120 00761c00 BW1M119 01592550
 bool32_t Villager::HousewifeLookForWork()
 {
 	return GetAbode() != NULL;
 }
+#endif
 
 // BW1W120 00761c10 BW1M119 015924b0
 bool32_t Villager::HousewifeAtHome()
 {
-	if (Flags & 4)
+	if (Flags & VILLAGER_FLAG_AT_HOME)
 	{
 		if (CheckNeededToMakeDinner() == 1)
 		{
@@ -141,7 +148,7 @@ bool32_t Villager::CheckNeededForHouseWork()
 		SetTopState(VILLAGER_STATE_HOUSEWIFE_GOTO_STORAGE_PIT);
 		return true;
 	}
-	if (Flags & 4)
+	if (Flags & VILLAGER_FLAG_AT_HOME)
 	{
 		TurnsUntilNextStateChange = 5;
 		SetTopState(VILLAGER_STATE_HOUSEWIFE_DOES_HOUSEWORK);
@@ -158,7 +165,7 @@ bool32_t Villager::CheckNeededToMakeDinner()
 	{
 		if (villager->IsHungry())
 		{
-			if (villager->Flags & 4)
+			if (villager->Flags & VILLAGER_FLAG_AT_HOME)
 			{
 				return HousewifeMakeDinner();
 			}
@@ -185,8 +192,6 @@ bool32_t Villager::HousewifeGotoStoragePit()
 // BW1W120 00761d60 BW1M119 01592000
 bool32_t Villager::HousewifeArrivesAtStoragePit()
 {
-	// TODO: deferred — best-effort structure; food-required/CalculateFoodNeededForDinner clamp,
-	// GetResource compare, ArrivesAtStoragePitForResource + GetArrivePos retbuf scheduling.
 	StoragePit* storagePit = GetStoragePit();
 	if (storagePit == NULL || storagePit->IsFunctional() != 1)
 	{
@@ -199,10 +204,10 @@ bool32_t Villager::HousewifeArrivesAtStoragePit()
 		TurnsUntilNextStateChange = 1;
 		return HousewifeGossipsAroundStoragePit();
 	}
-	unsigned long amount = GetAmountOfFoodRequiredForMeal();
+	uint32_t amount = GetAmountOfFoodRequiredForMeal();
 	if (GetAbode() != NULL)
 	{
-		amount = (unsigned short)GetAbode()->CalculateFoodNeededForDinner();
+		amount = GetAbode()->CalculateFoodNeededForDinner();
 	}
 	if (amount > storagePit->GetResource(RESOURCE_TYPE_FOOD))
 	{
@@ -263,7 +268,7 @@ bool32_t Villager::HousewifeMakeDinner()
 // BW1W120 00761fa0 BW1M119 01591d10
 bool32_t Villager::HousewifeServesDinner()
 {
-	TurnsUntilNextStateChange = (int16_t)((const GVillagerInfo*)info)->HousewifeWaits;
+	TurnsUntilNextStateChange = (int16_t)GetInfo()->HousewifeWaits;
 	SetTopState(VILLAGER_STATE_HOUSEWIFE_CLEARS_AWAY_DINNER);
 	return true;
 }
@@ -316,14 +321,14 @@ bool32_t Villager::HousewifeGossipsAroundStoragePit()
 		return true;
 	}
 	MapCoords pos = GetStoragePit()->Pos;
-	float     angle = GAME_FLOAT_RAND(271, TWO_PI);
-	float     dist = GAME_FLOAT_RAND(272, MetresPerMapCell * 0.5f) + GetStoragePit()->Get2DRadius();
+	float     angle = (GAME_FLOAT_RAND(271, TWO_PI));
+	float     dist = (GAME_FLOAT_RAND(272, MetresPerMapCell * 0.5f)) + GetStoragePit()->Get2DRadius();
 	pos += GUtils::GetPosFromAngle(angle, dist);
 	if (!pos.Collide((COLLIDE_TYPE)(COLLIDE_TYPE_WATER | COLLIDE_TYPE_FIXED | COLLIDE_TYPE_OFF_MAP)))
 	{
 		SetupMoveToOnFootpath(*GetStoragePit(), pos, VILLAGER_STATE_HOUSEWIFE_GOSSIPS_AROUND_STORAGE_PIT);
 	}
-	TurnsUntilNextStateChange = (int16_t)((double)((const GVillagerInfo*)info)->HousewifeGossipTime + food * 10.0f);
+	TurnsUntilNextStateChange = (int16_t)((double)GetInfo()->HousewifeGossipTime + food * 10.0f);
 	return true;
 }
 
@@ -335,6 +340,61 @@ bool32_t Villager::HousewifeStartsGivingBirth()
 		(int16_t)(GAME_RAND(288, (uint32_t)GGameInfo::Info.TurnsPerDay) + GGameInfo::Info.TurnsPerDay * 0.25f + 1.0f);
 	SetTopState(VILLAGER_STATE_HOUSEWIFE_GIVING_BIRTH);
 	return HousewifeGivingBirth();
+}
+
+Villager* ChildBorn(Villager& mother)
+{
+	uint32_t             roll = GAME_RAND(305, 100);
+	SEX_TYPE             sex = (float)roll <= (float)mother.GetInfo()->BoyGirlChance ? SEX_MALE : SEX_FEMALE;
+	const GVillagerInfo* info = mother.GetInfo();
+	if (sex == SEX_MALE)
+	{
+		info = GVillagerInfo::Find(mother.GetTribe()->type,
+		                           (VILLAGER_NUMBER)(GAME_RAND(311, VILLAGER_NUMBER_LAST - VILLAGER_NUMBER_FORESTER) +
+		                                             VILLAGER_NUMBER_FORESTER));
+		if (info == NULL)
+		{
+			info = mother.GetInfo();
+		}
+	}
+	Villager* child = Villager::Create(mother.Pos, info, 1, mother.IsSkeleton());
+	if (child != NULL)
+	{
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+		if (GGame::g_game->IsMultiplayerGame() && mother.GetPlayer() != NULL)
+		{
+			std::map<int, WinCondition>::iterator it = mother.GetPlayer()->Conditions.find(WC_VILLAGERS_BORN_IN_TOWN);
+			if (it != mother.GetPlayer()->Conditions.end())
+			{
+				it->second.Add(1);
+			}
+		}
+#endif
+		if (mother.GetAbode() != NULL)
+		{
+			mother.GetAbode()->AddVillagerToAbode(child);
+		}
+		else if (mother.GetTown() != NULL)
+		{
+			mother.GetTown()->AddVillagerToTown(child);
+		}
+		else if (GGame::g_game->GameLists.VillagersWithoutTown.Find(child) == NULL)
+		{
+			GGame::g_game->GameLists.VillagersWithoutTown.AddToFirst(child);
+		}
+		child->mother = &mother;
+		if (mother.GetPlayer() != NULL)
+		{
+			mother.GetPlayer()->GetStats()->TotalBirths++;
+		}
+		if (mother.IsPoisoned())
+		{
+			child->SetPoisoned(true);
+		}
+		child->ChildDecideWhatToDo();
+	}
+	CHECK_PROTECTION_MARKER(Record);
+	return child;
 }
 
 // BW1W120 00762430 BW1M119 01591410
@@ -361,10 +421,12 @@ bool32_t Villager::HousewifeGivenBirth()
 	return GoHome();
 }
 
+#ifndef VERSION_BW1W100
 bool32_t Villager::HousewifeStartPicketing()
 {
 	return true;
 }
+#endif
 
 // BW1W120 007624c0 BW1M119 01591200
 bool32_t Villager::WillHousewifeGetPregnant(Villager* villager)
@@ -391,25 +453,23 @@ bool32_t Villager::WillHousewifeGetPregnant(Villager* villager)
 }
 
 // BW1W120 00762570 BW1M119 01591170
-bool32_t Villager::HousewifeGetsPregnant(Villager* param_1)
+bool32_t Villager::HousewifeGetsPregnant(Villager* villager)
 {
-	// void-call-eax-probed: on the (Flags & 4) path the original falls off the end leaving the
-	// `info` load in eax (no explicit return value); its caller CheckGetPregnantAtHome reads that
-	// as the result. Faithful reproduction of the QAEI/void-leftover shape.
-	is_pregnant = (int16_t)((const GVillagerInfo*)info)->TimePregnantFor;
-	if (!(Flags & 4))
+	is_pregnant = (int16_t)GetInfo()->TimePregnantFor;
+	if (!(Flags & VILLAGER_FLAG_AT_HOME))
 	{
 		return GoHome();
 	}
 }
 
+#ifndef VERSION_BW1W100
 // BW1W120 007625a0 BW1M119 01591090
 bool32_t Villager::HousewifeCalledToMakeDinner()
 {
-	uint32_t result = GVillagerStateTableInfo::Infos[(uint8_t)GetFinalState()].field_0xc4;
+	uint32_t result = GVillagerStateTableInfo::GetInfo()[GetFinalState()].CalledToMakeDinner;
 	if (result == 0)
 	{
-		if ((Flags & 4) == 4)
+		if ((Flags & VILLAGER_FLAG_AT_HOME) == VILLAGER_FLAG_AT_HOME)
 		{
 			SetTopState(VILLAGER_STATE_HOUSEWIFE_MAKE_DINNER);
 		}
@@ -433,7 +493,7 @@ bool32_t Villager::HousewifeAskForMeal()
 		}
 		else if (villager->HousewifeCalledToMakeDinner() != 2)
 		{
-			TurnsUntilNextStateChange = (int16_t)((const GVillagerInfo*)info)->waitForDinner;
+			TurnsUntilNextStateChange = (int16_t)GetInfo()->waitForDinner;
 			SetTopState(VILLAGER_STATE_WAIT_FOR_DINNER);
 			return true;
 		}
@@ -447,3 +507,4 @@ bool32_t Villager::CheckSatisfyForChildren()
 {
 	return 0;
 }
+#endif
