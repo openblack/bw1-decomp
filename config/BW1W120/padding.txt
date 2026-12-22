@@ -760,6 +760,11 @@
 0x00608ABB call_rel32 0x004017F9  # MobileStatic
 0x0060922B call_rel32 0x004017F9  # MobileStatic
 0x006094FB call_rel32 0x004017F9  # MobileStatic
+0x006170DB call_rel32 0x004017F9  # MorphableObject
+0x0061713A call_indirect 0x008A96A0  # MorphableObject: __imp_?Reset@LHHttpHeaderStatus@@QAEXXZ
+0x0061785B call_rel32 0x004017F9  # MorphableObject
+0x00617A7A call_indirect 0x008A9978  # MorphableObject: __imp__CoFileTimeToDosDateTime@12
+0x00619D9B call_rel32 0x004017F9  # MorphableObject
 0x0061A14B call_rel32 0x004017F9  # Mouse
 0x0061A65B call_rel32 0x004017F9  # MPFEAlexDialog
 0x0061A7CB call_rel32 0x004017F9  # MPFEAlexDialog

@@ -1865,7 +1865,7 @@ void LH3DCreature::PlayASoundEffect(long param_1, long param_2, bool param_3)
 		sound[0] = size > 1 ? (min(size, 3)) : 1;
 		long alignment = (long)((1.0f - EvilGood) * 1.5f + 1.0f);
 		sound[1] = alignment > 1 ? (min(alignment, 3)) : 1;
-		sound[2] = field_0x4830;
+		sound[2] = SoundHitter;
 		sound[3] = GSoundMap::GetSurfaceType(coords);
 		sound[4] = param_1;
 		LH_AudioBank* bank =
