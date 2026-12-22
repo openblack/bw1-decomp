@@ -48,6 +48,7 @@ enum PACKET_TYPE;
 #define INTERFACE_FIGHT_LOW_HIT_HEIGHT        0.33f
 #define INTERFACE_FIGHT_HIGH_HIT_HEIGHT       0.66f
 #define INTERFACE_LANDSCAPE_MIN_HAND_DISTANCE 10.0f
+#define INTERFACE_APPLY_OBJECT_SEARCH_RADIUS  5.0f
 #define INTERFACE_SPLASH_HEIGHT               0.2f
 #define INTERFACE_SPLASH_CIRCLE_GROWTH        7.0f
 #define INTERFACE_SPLASH_CIRCLE_ALPHA         0xb0000000
@@ -701,5 +702,12 @@ static_assert(offsetof(GInterface, HandState) == 0x3a4, "GInterface hand state o
 static_assert(offsetof(GInterface, interface_collide) == 0x3b0, "GInterface collide offset is incorrect");
 #endif // VERSION_BW1WCI
 static_assert(sizeof(LHFastPointer<CHand>) == 4, "GInterface hand pointer size is incorrect");
+
+// BW1W120 00bf3578 BW1M119 01979af4
+extern float HandRadius;
+// BW1W120 00d1a3a0 BW1M119 01b24308
+extern LHPoint HandPosOnLand;
+// BW1W120 00d2017c BW1M119 01b24304
+extern bool32_t HandIsOverLand;
 
 #endif /* BW1_DECOMP_INTERFACE_INCLUDED_H */
