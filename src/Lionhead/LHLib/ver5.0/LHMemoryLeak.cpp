@@ -35,8 +35,6 @@ public:
 
 // BW1W120 00e8c5e8 BW1M119 01369190 (LHCombined Release)
 LHDebugStack gDebugStack;
-// BW1W120 00e905e8 BW1M119 null
-extern int gDebugStackDepth;
 
 FILE* LHMemoryLeak::LogFile;
 // BW1W120 00e905f8 BW1M119 0136d191 (LHCombined Release)
@@ -158,14 +156,11 @@ void LHMemoryLeak::LogDeletion(const char* file, int line, void* ptr)
 			{
 				fprintf(LogFile, "Second deletion call stack:\n");
 			}
-			for (int i = 1; i < (unsigned char)gDebugStackDepth - 3; ++i)
+			for (int i = 1; i < gDebugStack.GetDepth() - 3; ++i)
 			{
 				if (LogFile)
 				{
-					const char* name = (unsigned char)i < (unsigned char)gDebugStackDepth
-					                       ? (const char*)&gDebugStack + 512 * (unsigned char)i
-					                       : NULL;
-					fprintf(LogFile, "     |->%s\n", name);
+					fprintf(LogFile, "     |->%s\n", gDebugStack.GetFunctionName(i));
 				}
 			}
 			fprintf(LogFile, "\n");
