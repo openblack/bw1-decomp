@@ -30,7 +30,6 @@ enum PLAYER_PROFILE_USER_DATA_FLAG
 
 struct PlayerProfile
 {
-	// Descriptive singleton name.
 	// BW1W120 00d4bd38
 	static PlayerProfile Profile;
 	wchar_t              CreatureName[0x100];   /* 0x0 */
@@ -91,7 +90,6 @@ struct PlayerProfile
 	}
 
 	// BW1W120 0066bfb0 BW1M119 014d1590
-	// Both Windows callers consume AL; the DLL int result is normalized by this bool wrapper.
 	static bool ProfileExists(wchar_t* name);
 	// BW1W120 0066bf20 BW1M119 014d1600
 	static void DeleteProfile(wchar_t* name);

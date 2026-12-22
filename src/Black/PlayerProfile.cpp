@@ -75,7 +75,7 @@ int PlayerProfile::GetProfileIdx(wchar_t* name)
 {
 	LHLinkedList<wchar_t*> list;
 	LHNetGetProfileList(&list);
-	wchar_t* profile = list.count != 0 ? list.GetHead() : NULL;
+	wchar_t* profile = list.count != 0 ? list.FindNext(NULL) : NULL;
 	int      index = 0;
 	for (; profile != NULL && index < list.count; index++)
 	{
