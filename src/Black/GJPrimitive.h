@@ -38,6 +38,8 @@ struct SLONGTriangle
 {
 	// BW1W120 0057d920 BW1M119 013fa990
 	SLONGTriangle() : A(0), B(0), C(0) {}
+	// BW1W120 inlined BW1M119 inlined
+	SLONGTriangle(long a, long b, long c) : A(a), B(b), C(c) {}
 
 	long A; /* 0x0 */
 	long B;
