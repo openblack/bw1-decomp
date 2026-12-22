@@ -2320,6 +2320,7 @@
 0x0059C664 copy_run 0x0059C4C3  # GSFunctions
 0x0059C6B3 jmp_run 0x0059C664  # GSFunctions
 0x0059C7E9 padding_bytes c3b801000000c3  # GSFunctions
+0x0059C83B call_rel32 0x00403C49  # GSLobbybox
 0x0059C863 copy_run 0x0059C83B  # GSLobbybox
 0x0059C8B3 jmp_run 0x0059C863  # GSLobbybox
 0x0059CA69 copy_run 0x0059C8B3  # GSLobbybox
@@ -2337,7 +2338,7 @@
 0x0059EC02 copy_run 0x0059EB99  # GSLobbybox
 0x0059EC23 copy_run 0x0059EC02  # GSLobbybox
 0x0059EC43 copy_run 0x0059EC43  # GSLobbybox
-0x0059F044 copy_run 0x0059EC50  # GSLobbybox
+0x0059F044 copy_run 0x0059EC43  # GSLobbybox
 0x0059F6A3 copy_run 0x0059F044  # GSLobbybox
 0x0059F712 jmp_run 0x0059F6A3  # GSLobbybox
 0x0059F876 jmp_run 0x0059F712  # GSLobbybox

@@ -90,12 +90,12 @@ void Decode(char* in, char* out, int* out_length);
 wchar_t* DecodeUnicode(const char* text)
 {
 	static int     current;
-	static wchar_t decoded[2][0x200];
+	static wchar_t decoded[2][GS_UNICODE_LENGTH];
 	int            length;
 	char           buffer[0x55a];
 	current ^= 1;
 	strncpy(buffer, text, sizeof(buffer) - 1);
-	Decode(buffer + 3, (char*)decoded[current], &length);
+	Decode(buffer + GS_ENCODED_PREFIX_LENGTH, (char*)decoded[current], &length);
 	decoded[current][length / 2] = L'\0';
 	return decoded[current];
 }
@@ -103,8 +103,8 @@ wchar_t* DecodeUnicode(const char* text)
 // BW1W120 00599370 BW1M119 null
 void Decode(char* in, char* out, int* out_length)
 {
-	int   length = strlen(in);
 	int   decoded = -1;
+	int   length = strlen(in);
 	char* start = in;
 	for (; *in != '\0'; in++)
 	{
@@ -113,16 +113,16 @@ void Decode(char* in, char* out, int* out_length)
 			*in = '\0';
 			if (decoded == -1)
 			{
-				decoded = (in - start) / 4 * 3 + (in - start - 1) % 4;
+				decoded = (in - start) / GS_QUARTET_LENGTH * GS_TRIPLET_LENGTH + (in - start - 1) % GS_QUARTET_LENGTH;
 			}
 		}
 		else if (*in >= '0' && *in <= '9')
 		{
-			*in += 4;
+			*in += GS_SEXTET_DIGIT_FIRST - '0';
 		}
 		else if (*in >= 'a' && *in <= 'z')
 		{
-			*in -= 'G';
+			*in -= 'a' - GS_SEXTET_LOWER_FIRST;
 		}
 		else if (*in >= 'A' && *in <= 'Z')
 		{
@@ -130,22 +130,23 @@ void Decode(char* in, char* out, int* out_length)
 		}
 		else if (*in == '[')
 		{
-			*in = 0x3e;
+			*in = GS_SEXTET_BRACKET_OPEN;
 		}
 		else if (*in == ']')
 		{
-			*in = 0x3f;
+			*in = GS_SEXTET_BRACKET_CLOSE;
 		}
 	}
 	if (decoded == -1)
 	{
-		decoded = (in - start) / 4 * 3;
+		decoded = (in - start) / GS_QUARTET_LENGTH * GS_TRIPLET_LENGTH;
 	}
-	for (int remaining = length; remaining > 0; remaining -= 4)
+	in = start;
+	while (length - (in - start) > 0)
 	{
-		DecodeBlock(start, out, remaining);
-		start += 4;
-		out += 3;
+		DecodeBlock(in, out, length - (in - start));
+		in += GS_QUARTET_LENGTH;
+		out += GS_TRIPLET_LENGTH;
 	}
 	if (out_length != NULL)
 	{
@@ -175,12 +176,12 @@ char* EncodeUnicode(wchar_t* text)
 	static int  current;
 	static char encoded[2][0x559];
 	current ^= 1;
-	if (wcslen(text) * 2 > 0x400)
+	if (wcslen(text) * sizeof(wchar_t) > GS_UNICODE_BYTES)
 	{
-		text[0x200] = L'\0';
+		text[GS_UNICODE_LENGTH] = L'\0';
 	}
 	strcpy(encoded[current], "[^]");
-	Encode((char*)text, encoded[current] + 3, wcslen(text) * 2);
+	Encode((char*)text, encoded[current] + GS_ENCODED_PREFIX_LENGTH, wcslen(text) * sizeof(wchar_t));
 	return encoded[current];
 }
 
@@ -188,18 +189,18 @@ char* EncodeUnicode(wchar_t* text)
 void Encode(const char* in, char* out, int length)
 {
 	char* start = out;
-	for (int i = 0; i < length; i += 3)
+	for (int i = 0; i < length; i += GS_TRIPLET_LENGTH)
 	{
-		EncodeBlock(in, out, length >= 3 ? 3 : length);
-		out += 4;
-		in += 3;
+		EncodeBlock(in, out, length >= GS_TRIPLET_LENGTH ? GS_TRIPLET_LENGTH : length);
+		out += GS_QUARTET_LENGTH;
+		in += GS_TRIPLET_LENGTH;
 	}
 	char* padding = out;
-	if (length % 3 == 1)
+	if (length % GS_TRIPLET_LENGTH == 1)
 	{
 		padding = out - 2;
 	}
-	else if (length % 3 == 2)
+	else if (length % GS_TRIPLET_LENGTH == 2)
 	{
 		padding = out - 1;
 	}
@@ -211,23 +212,23 @@ void Encode(const char* in, char* out, int length)
 		{
 			*out = '_';
 		}
-		else if (*out <= 25)
+		else if (*out <= GS_SEXTET_UPPER_LAST)
 		{
 			*out += 'A';
 		}
-		else if (*out <= 51)
+		else if (*out <= GS_SEXTET_LOWER_LAST)
 		{
-			*out += 'G';
+			*out += 'a' - GS_SEXTET_LOWER_FIRST;
 		}
-		else if (*out <= 61)
+		else if (*out <= GS_SEXTET_DIGIT_LAST)
 		{
-			*out -= 4;
+			*out -= GS_SEXTET_DIGIT_FIRST - '0';
 		}
-		else if (*out == 0x3e)
+		else if (*out == GS_SEXTET_BRACKET_OPEN)
 		{
 			*out = '[';
 		}
-		else if (*out == 0x3f)
+		else if (*out == GS_SEXTET_BRACKET_CLOSE)
 		{
 			*out = ']';
 		}
@@ -237,16 +238,16 @@ void Encode(const char* in, char* out, int length)
 // BW1W120 00599610 BW1M119 null
 void EncodeBlock(const char* in, char* out, int count)
 {
-	unsigned char block[3];
-	int           copied = 0;
-	if (count > 0)
+	unsigned char block[GS_TRIPLET_LENGTH];
+	int           i;
+	for (i = 0; i < count; i++)
 	{
-		memcpy(block, in, count);
-		copied = count;
+		block[i] = in[i];
 	}
-	if (copied < 3)
+	while (i < GS_TRIPLET_LENGTH)
 	{
-		memset(block + copied, 0, 3 - copied);
+		block[i] = 0;
+		i++;
 	}
 	out[0] = block[0] >> 2;
 	out[1] = ((block[0] & 3) << 4) | (block[1] >> 4);
@@ -291,15 +292,12 @@ void GSLobbyBox::Init(uint32_t background_style, uint32_t tall_background,
 	GameList = NEW(638) SetupList(LOBBY_BOX_CONTROL_ID_GAME_LIST, 40, 80, 200, 325);
 	ChatList = NEW(639) SetupList(LOBBY_BOX_CONTROL_ID_CHAT_LIST, 250, 80, 400, 360);
 	PlayerList = NEW(640) SetupList(LOBBY_BOX_CONTROL_ID_PLAYER_LIST, 660, 80, 100, 360);
-	GameListText = NEW(641)
-		SetupStaticText(LOBBY_BOX_CONTROL_ID_TEXT, 40, 50, 200, 27,
-	                    HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_GAMELIST), TEXTJUSTIFY_RIGHT);
-	ChatRoomText = NEW(642)
-		SetupStaticText(LOBBY_BOX_CONTROL_ID_TEXT, 250, 50, 400, 27,
-	                    HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_CHATROOM), TEXTJUSTIFY_RIGHT);
-	PlayerListText = NEW(643)
-		SetupStaticText(LOBBY_BOX_CONTROL_ID_TEXT, 660, 50, 100, 27,
-	                    HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_PLAYERLIST), TEXTJUSTIFY_RIGHT);
+	GameListText = NEW(641) SetupStaticText(LOBBY_BOX_CONTROL_ID_TEXT, 40, 50, 200, 27,
+	                                        HelpTextData::GetTextL(HELP_TEXT_DIALOG_GAMELIST), TEXTJUSTIFY_RIGHT);
+	ChatRoomText = NEW(642) SetupStaticText(LOBBY_BOX_CONTROL_ID_TEXT, 250, 50, 400, 27,
+	                                        HelpTextData::GetTextL(HELP_TEXT_DIALOG_CHATROOM), TEXTJUSTIFY_RIGHT);
+	PlayerListText = NEW(643) SetupStaticText(LOBBY_BOX_CONTROL_ID_TEXT, 660, 50, 100, 27,
+	                                          HelpTextData::GetTextL(HELP_TEXT_DIALOG_PLAYERLIST), TEXTJUSTIFY_RIGHT);
 	StatusText = NEW(647) SetupStaticText(LOBBY_BOX_CONTROL_ID_STATUS, 40, 23, 300, 30, L"", TEXTJUSTIFY_LEFT);
 	InfoEdit = NEW(651) SetupEdit(LOBBY_BOX_CONTROL_ID_INFO, 150, 525, 300, 30, L" ", 0);
 	InfoEdit->text_size = 16;
@@ -310,9 +308,8 @@ void GSLobbyBox::Init(uint32_t background_style, uint32_t tall_background,
 	                                     HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_BACK), 40, 0,
 	                                     BBSTYLE_LEFT_ARROW);
 	MessageEdit = NEW(659) SetupEdit(LOBBY_BOX_CONTROL_ID_MESSAGE, 250, 480, 400, 30, L"", 1);
-	TypeMessageText = NEW(660) SetupStaticText(
-		LOBBY_BOX_CONTROL_ID_TEXT, 248, 450, 400, 30,
-		HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_TYPEMESSAGE), TEXTJUSTIFY_RIGHT);
+	TypeMessageText = NEW(660) SetupStaticText(LOBBY_BOX_CONTROL_ID_TEXT, 248, 450, 400, 30,
+	                                           HelpTextData::GetTextL(HELP_TEXT_DIALOG_TYPEMESSAGE), TEXTJUSTIFY_RIGHT);
 	GameSetupButton =
 		NEW(664) SetupButton(LOBBY_BOX_CONTROL_ID_GAME_SETUP, 470, 525, 150, 30,
 	                         HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_122), 0);
@@ -328,9 +325,8 @@ void GSLobbyBox::Init(uint32_t background_style, uint32_t tall_background,
 	GameNameEdit = NEW(679) SetupEdit(LOBBY_BOX_CONTROL_ID_GAME_NAME, 145, 445, 95, 30, L"", 1);
 	PasswordEdit = NEW(680) SetupEdit(LOBBY_BOX_CONTROL_ID_PASSWORD, 145, 480, 95, 30, L"", 1);
 	PasswordEdit->MaskedText = true;
-	PasswordText = NEW(682)
-		SetupStaticText(LOBBY_BOX_CONTROL_ID_TEXT, 40, 480, 100, 30,
-	                    HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_PASSWORD), TEXTJUSTIFY_RIGHT);
+	PasswordText = NEW(682) SetupStaticText(LOBBY_BOX_CONTROL_ID_TEXT, 40, 480, 100, 30,
+	                                        HelpTextData::GetTextL(HELP_TEXT_DIALOG_PASSWORD), TEXTJUSTIFY_RIGHT);
 	SavePacketsCheckBox =
 		NEW(684) SetupCheckBox(LOBBY_BOX_CONTROL_ID_SAVE_PACKETS, 70, 570, false, BBSTYLE_CHECK_BOX_OFF,
 	                           HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_LOBBYSAVEPACKETS), 20);
@@ -471,10 +467,10 @@ void GameStartedCallback(PEER peer, unsigned int ip, const char* message, void* 
 
 void __stdcall GSLobbyBox::ControlCallback(int message, SetupBox* box, SetupControl* control, int x, int y)
 {
-	char    path[0x104];
+	char    path[MAX_PATH];
 	wchar_t text[0x400];
-	char    game_data[0x5a0];
-	if (Instance->PendingMessages.count != 0 && !Instance->OnHold)
+	char    game_data[sizeof(setupgamedata) * 4 / 3 + 8];
+	if (Instance->PendingMessages.count && !Instance->OnHold)
 	{
 		char16_t* pending = Instance->PendingMessages.FindNext(NULL);
 		Instance->OnHold = true;
@@ -488,7 +484,7 @@ void __stdcall GSLobbyBox::ControlCallback(int message, SetupBox* box, SetupCont
 		if (x == SETUP_MESSAGE_BOX_ID_OK && Instance->OnHold == true)
 		{
 			Instance->OnHold = false;
-			if (Instance->PendingMessages.count != 0)
+			if (Instance->PendingMessages.count)
 			{
 				char16_t* pending = Instance->PendingMessages.FindNext(NULL);
 				Instance->OnHold = true;
@@ -522,8 +518,7 @@ void __stdcall GSLobbyBox::ControlCallback(int message, SetupBox* box, SetupCont
 		if (control->id == LOBBY_BOX_CONTROL_ID_GAME_NAME)
 		{
 			Instance->SelectedServer = NULL;
-			Instance->SetCreateButtonText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_43),
-			                              true);
+			Instance->SetCreateButtonText(HelpTextData::GetTextL(HELP_TEXT_DIALOG_ADDITION_43), true);
 		}
 		if (x == VK_RETURN)
 		{
@@ -561,16 +556,16 @@ void __stdcall GSLobbyBox::ControlCallback(int message, SetupBox* box, SetupCont
 		if (control->id == LOBBY_BOX_CONTROL_ID_GAME_LIST)
 		{
 			Instance->SelectGame();
-			if (Instance->GameList->SelectedIndex >= 0)
+			if (Instance->GameList->GetSelected() >= 0)
 			{
-				Instance->PlayerList->SelectedIndex = -1;
+				Instance->PlayerList->SetSelected(-1);
 			}
 		}
 		if (control->id == LOBBY_BOX_CONTROL_ID_PLAYER_LIST)
 		{
-			if (Instance->PlayerList->SelectedIndex >= 0)
+			if (Instance->PlayerList->GetSelected() >= 0)
 			{
-				Instance->GameList->SelectedIndex = -1;
+				Instance->GameList->SetSelected(-1);
 			}
 		}
 		if (control->id == LOBBY_BOX_CONTROL_ID_GAME_SETUP && !control->hidden)
@@ -586,27 +581,27 @@ void __stdcall GSLobbyBox::ControlCallback(int message, SetupBox* box, SetupCont
 				sprintf(path, ".\\Online Maps\\Thumbs\\%s.thm", setupgamedata::Current.CustomMap.FileName);
 				if (!map.LoadThumbnail(path))
 				{
-					box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_42),
-					                 MSGBOXSTYLE_SINGLE_BUTTON, 0);
+					box->MessageBoxA(HelpTextData::GetTextL(HELP_TEXT_DIALOG_ADDITION_42), MSGBOXSTYLE_SINGLE_BUTTON,
+					                 0);
 				}
 				if ((int)map.CitadelPoints.count < Instance->PlayerList->NumItems)
 				{
-					swprintf(text, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_MULTIPLAYER_MAP_43),
+					swprintf(text, HelpTextData::GetTextL(HELP_TEXT_DIALOG_MULTIPLAYER_MAP_43),
 					         map.CitadelPoints.count);
 					box->MessageBoxA(text, MSGBOXSTYLE_SINGLE_BUTTON, 0);
 					break;
 				}
 				if ((int)map.CitadelPoints.count > Instance->PlayerList->NumItems)
 				{
-					swprintf(text, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_MULTIPLAYER_MAP_44),
+					swprintf(text, HelpTextData::GetTextL(HELP_TEXT_DIALOG_MULTIPLAYER_MAP_44),
 					         map.CitadelPoints.count);
 					box->MessageBoxA(text, MSGBOXSTYLE_SINGLE_BUTTON, 0);
 					break;
 				}
 				for (int i = 0; i < Instance->PlayerList->NumItems; i++)
 				{
-					if (!((MapList*)(i >= 0 && i < Instance->PlayerList->NumItems ? Instance->PlayerList->TagData[i]
-					                                                              : NULL))
+					SetupList* players = Instance->PlayerList;
+					if (!((MapList*)(i >= 0 && i < players->NumItems ? players->TagData[i] : NULL))
 					         ->DoWeHaveInList(&setupgamedata::Current.CustomMap))
 					{
 						missing = true;
@@ -614,8 +609,8 @@ void __stdcall GSLobbyBox::ControlCallback(int message, SetupBox* box, SetupCont
 				}
 				if (missing)
 				{
-					box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_21),
-					                 MSGBOXSTYLE_SINGLE_BUTTON, 0);
+					box->MessageBoxA(HelpTextData::GetTextL(HELP_TEXT_DIALOG_ADDITION_21), MSGBOXSTYLE_SINGLE_BUTTON,
+					                 0);
 					break;
 				}
 			}
@@ -629,17 +624,16 @@ void __stdcall GSLobbyBox::ControlCallback(int message, SetupBox* box, SetupCont
 		if (control->id == LOBBY_BOX_CONTROL_ID_CREATE)
 		{
 			Instance->CreatingGame = true;
-			if (Instance->GameNameEdit->label != NULL && wcslen(Instance->GameNameEdit->label) == 0)
+			if (Instance->GameNameEdit->label != NULL && !wcslen(Instance->GameNameEdit->label))
 			{
-				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_PLEASEENTERROOMNAME),
+				box->MessageBoxA(HelpTextData::GetTextL(HELP_TEXT_DIALOG_PLEASEENTERROOMNAME),
 				                 MSGBOXSTYLE_SINGLE_BUTTON, 0);
 				return;
 			}
 			if (Instance->SelectedServer != NULL && ServerGetIntValue(Instance->SelectedServer, "password", 0) == 1 &&
-			    Instance->PasswordEdit->label != NULL && wcslen(Instance->PasswordEdit->label) == 0)
+			    Instance->PasswordEdit->label != NULL && !wcslen(Instance->PasswordEdit->label))
 			{
-				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ROOMPASSWORD),
-				                 MSGBOXSTYLE_SINGLE_BUTTON, 0);
+				box->MessageBoxA(HelpTextData::GetTextL(HELP_TEXT_DIALOG_ROOMPASSWORD), MSGBOXSTYLE_SINGLE_BUTTON, 0);
 				return;
 			}
 			peerLeaveRoom(LHNetBase::Instance.Peer, TitleRoom);
@@ -685,43 +679,43 @@ void __stdcall GSLobbyBox::ControlCallback(int message, SetupBox* box, SetupCont
 			switch (hover->id)
 			{
 			case LOBBY_BOX_CONTROL_ID_GAME_LIST:
-				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELP_01));
+				info->SetText(HelpTextData::GetTextL(HELP_TEXT_DIALOG_HELP_01));
 				break;
 			case LOBBY_BOX_CONTROL_ID_CHAT_LIST:
-				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELP_02));
+				info->SetText(HelpTextData::GetTextL(HELP_TEXT_DIALOG_HELP_02));
 				break;
 			case LOBBY_BOX_CONTROL_ID_PLAYER_LIST:
-				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELP_03));
+				info->SetText(HelpTextData::GetTextL(HELP_TEXT_DIALOG_HELP_03));
 				break;
 			case LOBBY_BOX_CONTROL_ID_JOIN:
 			case LOBBY_BOX_CONTROL_ID_CREATE:
-				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELP_04));
+				info->SetText(HelpTextData::GetTextL(HELP_TEXT_DIALOG_HELP_04));
 				break;
 			case LOBBY_BOX_CONTROL_ID_REFRESH:
-				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELP_05));
+				info->SetText(HelpTextData::GetTextL(HELP_TEXT_DIALOG_HELP_05));
 				break;
 			case LOBBY_BOX_CONTROL_ID_GAME_NAME:
-				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELP_06));
+				info->SetText(HelpTextData::GetTextL(HELP_TEXT_DIALOG_HELP_06));
 				break;
 			case LOBBY_BOX_CONTROL_ID_PASSWORD:
-				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELP_07));
+				info->SetText(HelpTextData::GetTextL(HELP_TEXT_DIALOG_HELP_07));
 				break;
 			case LOBBY_BOX_CONTROL_ID_MESSAGE:
-				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELP_08));
+				info->SetText(HelpTextData::GetTextL(HELP_TEXT_DIALOG_HELP_08));
 				break;
 			case LOBBY_BOX_CONTROL_ID_START_GAME:
-				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELP_09));
-				break;
-			case LOBBY_BOX_CONTROL_ID_BACK:
-				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELP_11));
+				info->SetText(HelpTextData::GetTextL(HELP_TEXT_DIALOG_HELP_09));
 				break;
 			case LOBBY_BOX_CONTROL_ID_GAME_SETUP:
-				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELP_10));
+				info->SetText(HelpTextData::GetTextL(HELP_TEXT_DIALOG_HELP_10));
+				break;
+			case LOBBY_BOX_CONTROL_ID_BACK:
+				info->SetText(HelpTextData::GetTextL(HELP_TEXT_DIALOG_HELP_11));
 				break;
 			case 17:
 				break;
 			case LOBBY_BOX_CONTROL_ID_ONLINE_MAPS:
-				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_92));
+				info->SetText(HelpTextData::GetTextL(HELP_TEXT_DIALOG_ADDITION_92));
 				break;
 			default:
 				info->SetText(L"");
@@ -733,7 +727,7 @@ void __stdcall GSLobbyBox::ControlCallback(int message, SetupBox* box, SetupCont
 		{
 			thinkTimer.Start();
 		}
-		if (thinkTimer.MSeconds() > 100)
+		if ((uint32_t)thinkTimer.MSeconds() > 100)
 		{
 			if (LHNetBase::Instance.Peer != NULL)
 			{
@@ -741,7 +735,7 @@ void __stdcall GSLobbyBox::ControlCallback(int message, SetupBox* box, SetupCont
 			}
 			thinkTimer.Restart(0);
 		}
-		if (Instance->NextSendTime != 0 && GetTickCount() >= Instance->NextSendTime)
+		if (Instance->NextSendTime && Instance->NextSendTime <= GetTickCount())
 		{
 			Instance->SendCharacterFileChunk();
 		}
@@ -751,8 +745,7 @@ void __stdcall GSLobbyBox::ControlCallback(int message, SetupBox* box, SetupCont
 	if (wcslen(Instance->GameNameEdit->label) <= 0)
 	{
 		Instance->SelectedServer = NULL;
-		Instance->SetCreateButtonText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_43),
-		                              true);
+		Instance->SetCreateButtonText(HelpTextData::GetTextL(HELP_TEXT_DIALOG_ADDITION_43), true);
 	}
 }
 
@@ -812,20 +805,24 @@ void GSLobbyBox::CancelButtonClick()
 
 void GSLobbyBox::SelectGame()
 {
-	GServer server = (GServer)GameList->GetItemData(GameList->SelectedIndex);
+	if (GameList->GetSelected() < 0)
+	{
+		return;
+	}
+	GServer server = (GServer)GameList->GetItemData(GameList->GetSelected());
 	if (server == NULL)
 	{
 		return;
 	}
 	if (ServerGetIntValue(server, "gamever", 2) != 2)
 	{
-		GameNameEdit->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_149));
-		SetCreateButtonText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_149), false);
+		GameNameEdit->SetText(HelpTextData::GetTextL(HELP_TEXT_DIALOG_ADDITION_149));
+		SetCreateButtonText(HelpTextData::GetTextL(HELP_TEXT_DIALOG_ADDITION_149), false);
 		SelectedServer = NULL;
 		return;
 	}
 	GameNameEdit->SetText(CHAR2WCHAR(ServerGetStringValue(server, "hostname", "(None)")));
-	SetCreateButtonText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_75), true);
+	SetCreateButtonText(HelpTextData::GetTextL(HELP_TEXT_DIALOG_ADDITION_75), true);
 	SelectedServer = server;
 }
 // BW1W120 0059b540 BW1M119 015d9c40
@@ -892,9 +889,10 @@ void GSLobbyBox::ReceiveChatMessage(const char* nick, char* message, int is_priv
 		if (Instance->Hosting)
 		{
 			LandscapeDetails details;
-			wchar_t          text[0x400];
+			wchar_t          text[0x200];
 			details.TakeFromString(landscape);
-			if (!SetupOnlineLandscapes::Instance->CheckIfWeHaveMap(&details))
+			bool32_t haveMap = SetupOnlineLandscapes::Instance->CheckIfWeHaveMap(&details);
+			if (!haveMap)
 			{
 				swprintf(text, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_24), &details);
 				PendingMessages.AddToEnd(text);
@@ -927,7 +925,7 @@ void GSLobbyBox::ReceiveChatMessage(const char* nick, char* message, int is_priv
 	}
 	else
 	{
-		wchar_t name[0x400];
+		wchar_t name[0x80];
 		wcscpy(name, LHSPrintfW(L"%s", DECODE_NAME(nick)));
 		ChatList->AddString(LHSPrintfW(L"%s: %s", name, (wchar_t*)LHSPrintfW(L"%s", DECODE_NAME(message))),
 		                    is_private ? 0x80 : 0, is_private ? 0xff : 0, is_private ? 0x80 : 0);
@@ -946,15 +944,13 @@ void GSLobbyBox::ListGame(GServer server, PEERBool staging, int message)
 		break;
 	case PEER_ADD:
 		GameList->AddString(
-			LHSPrintfW(L"%s(%d)%s%s%s", CHAR2WCHAR(ServerGetStringValue(server, "hostname", "(None)")),
-		               ServerGetIntValue(server, "numplayers", 0),
-		               staging ? L"" : HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_MPFE_PLAYING),
-		               ServerGetIntValue(server, "gamever", 2) == 2
-		                   ? L""
-		                   : HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_MPFE_WRONGVER),
-		               ServerGetIntValue(server, "password", 0) == 1
-		                   ? HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_MPFE_NEEDS_PASSWORD)
-		                   : L""),
+			LHSPrintfW(
+				L"%s(%d)%s%s%s", CHAR2WCHAR(ServerGetStringValue(server, "hostname", "(none)")),
+				ServerGetIntValue(server, "numplayers", 0),
+				staging ? L"" : HelpTextData::GetTextL(HELP_TEXT_MPFE_PLAYING),
+				ServerGetIntValue(server, "gamever", 2) == 2 ? L"" : HelpTextData::GetTextL(HELP_TEXT_MPFE_WRONGVER),
+				ServerGetIntValue(server, "password", 0) == 1 ? HelpTextData::GetTextL(HELP_TEXT_MPFE_NEEDS_PASSWORD)
+															  : L""),
 			0, 0, 0);
 		GameList->SetItemData(GameList->NumItems - 1, (uint32_t)server);
 		break;
@@ -965,7 +961,7 @@ void GSLobbyBox::ListGame(GServer server, PEERBool staging, int message)
 			{
 				GameList->SetString(
 					i,
-					LHSPrintfW(L"%s(%d)%s%s%s", CHAR2WCHAR(ServerGetStringValue(server, "hostname", "(None)")),
+					LHSPrintfW(L"%s(%d)%s%s%s", CHAR2WCHAR(ServerGetStringValue(server, "hostname", "(none)")),
 				               ServerGetIntValue(server, "numplayers", 0),
 				               staging ? L"" : HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_MPFE_PLAYING),
 				               ServerGetIntValue(server, "gamever", 2) == 2
@@ -1007,7 +1003,7 @@ void GSLobbyBox::SendMessageA()
 		                  NormalMessage);
 		ReceiveChatMessage(nick, LHSPrintf("%s", ENCODE_NAME(MessageEdit->label)), true);
 	}
-	PlayerList->SelectedIndex = -1;
+	PlayerList->SetSelected(-1);
 	MessageEdit->SetText(L"");
 }
 
@@ -1354,7 +1350,7 @@ void GSLobbyBox::LeaveGameState()
 	StartGameButton->Hide(true);
 	ChatList->DeleteAll();
 	PlayerList->DeleteAll();
-	GameList->SelectedIndex = -1;
+	GameList->SetSelected(-1);
 	MessageEdit->SetText(L"");
 	GameNameEdit->SetText(L"");
 	PasswordEdit->SetText(L"");
