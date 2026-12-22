@@ -547,16 +547,20 @@ public:
 	static bool32_t LoadGameInfo(char* path, TempleSaveGame* save_game, long slot);
 	// BW1W120 00790940 BW1M119 inlined
 	static void FindTextureFilenameHiRes(char* name, unsigned long slot);
+#ifndef VERSION_BW1W100
 	// BW1W120 00790960 BW1M119 inlined
 	static void FindTextureFilenameHiResA(char* name, unsigned long slot);
+#endif
 	// BW1W120 00790980 BW1M119 inlined
 	static void FindTextureFilenameLoRes(char* name, unsigned long slot);
 	// BW1W120 007909a0 BW1M119 inlined
 	static void FindTextureFilenameTemporary(char* name);
 	// BW1W120 007909c0 BW1M119 014dacd0
 	static void FindTextureFilenameHiResWithPath(char* path, unsigned long slot);
+#ifndef VERSION_BW1W100
 	// BW1W120 00790a20 BW1M119 inlined
 	static void FindTextureFilenameHiResAWithPath(char* path, unsigned long slot);
+#endif
 	// BW1W120 00790a80 BW1M119 014dac00
 	static void FindTextureFilenameLoResWithPath(char* path, unsigned long slot);
 	// BW1W120 00790ae0 BW1M119 014dab40

@@ -41,26 +41,43 @@
 #include "WorldRoomCamera.h" /* For struct InnerCamera, enum WORLD_ROOM_DOOR */
 #include <Lionhead/LH3DLib/development/ScriptedScreenShot.h>
 
+#if defined(VERSION_BW1W130)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + ((line) < 2695 ? 0 : 2))
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line)                                                                                            \
+	((line) + ((line) < 2695 ? 0 : (line) < 2794 ? 6 : (line) < 2796 ? 13 : (line) < 2798 ? 17 : 19))
+#endif
+
 uint32_t SaveGameRoom::SlotNames[SAVE_GAME_ROOM_SLOT_COUNT] = {
-	0,                     //
-	0,                     //
-	0,                     //
-	0,                     //
-	0,                     //
-	0,                     //
-	0,                     //
-	0,                     //
-	0,                     //
-	0,                     //
-	0,                     //
-	0,                     //
-	0,                     //
-	0,                     //
+	0, //
+	0, //
+	0, //
+	0, //
+	0, //
+	0, //
+	0, //
+	0, //
+	0, //
+	0, //
+	0, //
+	0, //
+	0, //
+	0, //
+#ifdef VERSION_BW1WCI
+	HELP_TEXT_DIALOG_AUTOSAVE, //
+	HELP_TEXT_DIALOG_AUTOSAVE, //
+	HELP_TEXT_DIALOG_AUTOSAVE, //
+	HELP_TEXT_DIALOG_AUTOSAVE, //
+	HELP_TEXT_DIALOG_AUTOSAVE, //
+#else
 	HELP_TEXT_TOOLTIP_157, //
 	HELP_TEXT_TOOLTIP_159, //
 	HELP_TEXT_TOOLTIP_159, //
 	HELP_TEXT_TOOLTIP_159, //
 	HELP_TEXT_TOOLTIP_158, //
+#endif
 	HELP_TEXT_TOOLTIP_155, //
 	HELP_TEXT_TOOLTIP_160, //
 };
@@ -491,6 +508,13 @@ void SaveGameRoom::InitEngine()
 		{
 			sprintf(path, "%s\\%s", savePath, dir.name);
 			TempleSaveGame* saveGame = NEW(288) TempleSaveGame(0);
+#ifdef VERSION_BW1WCI
+			if (!strcmp(dir.name, "14") || !strcmp(dir.name, "15") || !strcmp(dir.name, "16") ||
+			    !strcmp(dir.name, "17") || !strcmp(dir.name, "18"))
+			{
+				sprintf(path, "%s\\%d", path, GGame::g_game->LandNumber);
+			}
+#else
 			if (!strcmp(dir.name, "15") || !strcmp(dir.name, "16") || !strcmp(dir.name, "17"))
 			{
 				sprintf(path, "%s\\%d", path, GGame::g_game->LandNumber);
@@ -504,6 +528,7 @@ void SaveGameRoom::InitEngine()
 			{
 				sprintf(path, "%s\\%d", path, GGame::g_game->LandNumber + 1);
 			}
+#endif
 			if (!LoadGameInfo(path, saveGame, atoi(dir.name)))
 			{
 				delete saveGame;
@@ -658,10 +683,12 @@ void SaveGameRoom::FindTextureFilenameHiRes(char* name, unsigned long slot)
 	sprintf(name, SAVE_GAME_ROOM_HIRES_PICTURE_FILENAME, slot);
 }
 
+#ifndef VERSION_BW1W100
 void SaveGameRoom::FindTextureFilenameHiResA(char* name, unsigned long slot)
 {
 	sprintf(name, SAVE_GAME_ROOM_HIRES_ALPHA_PICTURE_FILENAME, slot);
 }
+#endif
 
 void SaveGameRoom::FindTextureFilenameLoRes(char* name, unsigned long slot)
 {
@@ -682,6 +709,7 @@ void SaveGameRoom::FindTextureFilenameHiResWithPath(char* path, unsigned long sl
 	sprintf(path, "%s\\%s", picturesPath, name);
 }
 
+#ifndef VERSION_BW1W100
 void SaveGameRoom::FindTextureFilenameHiResAWithPath(char* path, unsigned long slot)
 {
 	char name[TEMPLE_SAVE_GAME_TEXT_BUFFER_LENGTH];
@@ -690,6 +718,7 @@ void SaveGameRoom::FindTextureFilenameHiResAWithPath(char* path, unsigned long s
 	FindTextureFilenameHiResA(name, slot);
 	sprintf(path, "%s\\%s", picturesPath, name);
 }
+#endif
 
 void SaveGameRoom::FindTextureFilenameLoResWithPath(char* path, unsigned long slot)
 {
@@ -870,7 +899,11 @@ bool32_t SaveGameRoom::SaveGameSaveButtonGet(CallbackData& data, unsigned long s
 		data.Visible = false;
 		return true;
 	}
+#ifdef VERSION_BW1WCI
+	if (slot >= SAVE_GAME_ROOM_VORTEX_SLOT)
+#else
 	if (slot > SAVE_GAME_ROOM_LAST_NORMAL_SLOT)
+#endif
 	{
 		data.Visible = false;
 	}
@@ -1918,7 +1951,11 @@ void SaveGameRoom::MakeScrollText(bool32_t use_scroll_submesh)
 	AddText(ScrollText, HELP_TEXT_ROOM_SAVEGAME_TITLE, 0);
 	AddNewLine(ScrollText);
 	time(&now);
+#ifdef VERSION_BW1WCI
+	uint32_t playTime = PlayerProfile::Profile.timestarted_creatureisle - GGame::g_game->GameStartTime + now;
+#else
 	uint32_t playTime = PlayerProfile::Profile.timestarted - GGame::g_game->GameStartTime + now;
+#endif
 	uint32_t minutes = playTime / SAVE_GAME_ROOM_SECONDS_PER_MINUTE % SAVE_GAME_ROOM_MINUTES_PER_HOUR;
 	uint32_t hours = playTime / SAVE_GAME_ROOM_SECONDS_PER_HOUR;
 	uint32_t seconds = playTime % SAVE_GAME_ROOM_SECONDS_PER_MINUTE;
@@ -2222,23 +2259,23 @@ void SaveGameRoom::SaveGame()
 	if (CurrentSaveGameExists == true)
 	{
 		GGame::g_game->path_creator.GetSaveGamePath(path);
-		sprintf(path, "%s\\%d", path, CurrentSlot);
+		sprintf(path, "%s\\%i", path, CurrentSlot);
 		if ((unsigned long)CurrentSlot >= SAVE_GAME_ROOM_VORTEX_SLOT &&
 		    (unsigned long)CurrentSlot <= SAVE_GAME_ROOM_NEXT_LAND_SLOT)
 		{
-			sprintf(path, "%s\\%d", path, GGame::g_game->LandNumber);
+			sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber);
 		}
 		PathCreator::CheckPathExists(path);
 	}
 	else
 	{
 		GGame::g_game->path_creator.GetSaveGamePath(path);
-		sprintf(path, "%s\\%d", path, CurrentSlot);
+		sprintf(path, "%s\\%i", path, CurrentSlot);
 		PathCreator::CreateDir(path);
 		if ((unsigned long)CurrentSlot >= SAVE_GAME_ROOM_VORTEX_SLOT &&
 		    (unsigned long)CurrentSlot <= SAVE_GAME_ROOM_NEXT_LAND_SLOT)
 		{
-			sprintf(path, "%s\\%d", path, GGame::g_game->LandNumber);
+			sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber);
 			PathCreator::CreateDir(path);
 		}
 		CurrentSaveGame = NEW(2695) TempleSaveGame(CurrentSlot);
@@ -2289,17 +2326,40 @@ void SaveGameRoom::InstantSaveGame(long slot)
 	ScriptedScreenShot::Request(&shot, false, NULL, NULL);
 	CurrentSlot = slot;
 	float landNumber = GGame::g_game->LandNumber;
-	UNICODE_sprintf(slotName, HelpTextDataBase::HelpTextDatabase.GetHelpText(SlotNames[slot]), landNumber);
-	wcscpy(SaveGameName, slotName);
-	GGame::g_game->path_creator.GetSaveGamePath(path);
-	sprintf(path, "%s\\%d", path, slot);
-	PathCreator::CreateDir(path);
+#ifdef VERSION_BW1WCI
 	if (slot >= SAVE_GAME_ROOM_VORTEX_SLOT && slot <= SAVE_GAME_ROOM_NEXT_LAND_SLOT)
 	{
-		sprintf(path, "%s\\%d", path, GGame::g_game->LandNumber);
+		UNICODE_sprintf(slotName, HelpTextDataBase::HelpTextDatabase.GetHelpText(SlotNames[slot]), landNumber);
+	}
+	else
+	{
+		UNICODE_sprintf(slotName, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_TOOLTIP_42), landNumber);
+	}
+#else
+	UNICODE_sprintf(slotName, HelpTextDataBase::HelpTextDatabase.GetHelpText(SlotNames[slot]), landNumber);
+#endif
+	wcscpy(SaveGameName, slotName);
+	GGame::g_game->path_creator.GetSaveGamePath(path);
+	sprintf(path, "%s\\%i", path, slot);
+	PathCreator::CreateDir(path);
+#ifdef VERSION_BW1WCI
+	if (slot >= SAVE_GAME_ROOM_FIRST_CIRCLE_SLOT && slot <= SAVE_GAME_ROOM_LAST_CIRCLE_SLOT)
+#else
+	if (slot >= SAVE_GAME_ROOM_VORTEX_SLOT && slot <= SAVE_GAME_ROOM_NEXT_LAND_SLOT)
+#endif
+	{
+		sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber);
 		PathCreator::CreateDir(path);
 		CurrentSaveGame = NEW(2794) TempleSaveGame(slot + GGame::g_game->LandNumber * SAVE_GAME_ROOM_SLOTS_PER_LAND);
 	}
+#ifdef VERSION_BW1WCI
+	else if (slot == SAVE_GAME_ROOM_VORTEX_SLOT || slot == SAVE_GAME_ROOM_NEXT_LAND_SLOT)
+	{
+		sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber);
+		PathCreator::CreateDir(path);
+		CurrentSaveGame = NEW(2796) TempleSaveGame(slot);
+	}
+#endif
 	else
 	{
 		CurrentSaveGame = NEW(2798) TempleSaveGame(slot);
@@ -2326,13 +2386,18 @@ void SaveGameRoom::InstantLoadGame(long slot)
 	char currentGamePath[MAX_PATH];
 	CurrentSlot = slot;
 	GGame::g_game->path_creator.GetSaveGamePath(path);
-	sprintf(path, "%s\\%d", path, slot);
+	sprintf(path, "%s\\%i", path, slot);
+#ifdef VERSION_BW1WCI
+	if (slot >= SAVE_GAME_ROOM_VORTEX_SLOT && slot <= SAVE_GAME_ROOM_NEXT_LAND_SLOT)
+		sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber);
+#else
 	if (slot >= SAVE_GAME_ROOM_FIRST_CIRCLE_SLOT && slot <= SAVE_GAME_ROOM_LAST_CIRCLE_SLOT)
-		sprintf(path, "%s\\%d", path, GGame::g_game->LandNumber);
+		sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber);
 	if (slot == SAVE_GAME_ROOM_VORTEX_SLOT)
-		sprintf(path, "%s\\%d", path, GGame::g_game->LandNumber - 1);
+		sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber - 1);
 	else if (slot == SAVE_GAME_ROOM_NEXT_LAND_SLOT)
-		sprintf(path, "%s\\%d", path, GGame::g_game->LandNumber + 1);
+		sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber + 1);
+#endif
 	PathCreator::CheckPathExists(path);
 	GGame::g_game->path_creator.GetCurrentGamePath(currentGamePath);
 	ChallengeRoom::CopyChallengeFiles(path, currentGamePath);
@@ -2346,14 +2411,20 @@ void SaveGameRoom::LoadGame()
 	char path[MAX_PATH];
 	char currentGamePath[MAX_PATH];
 	GGame::g_game->path_creator.GetSaveGamePath(path);
-	sprintf(path, "%s\\%d", path, CurrentSlot);
+	sprintf(path, "%s\\%i", path, CurrentSlot);
+#ifdef VERSION_BW1WCI
+	if ((unsigned long)CurrentSlot >= SAVE_GAME_ROOM_VORTEX_SLOT &&
+	    (unsigned long)CurrentSlot <= SAVE_GAME_ROOM_NEXT_LAND_SLOT)
+		sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber);
+#else
 	if ((unsigned long)CurrentSlot >= SAVE_GAME_ROOM_FIRST_CIRCLE_SLOT &&
 	    (unsigned long)CurrentSlot <= SAVE_GAME_ROOM_LAST_CIRCLE_SLOT)
-		sprintf(path, "%s\\%d", path, GGame::g_game->LandNumber);
+		sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber);
 	if (CurrentSlot == SAVE_GAME_ROOM_VORTEX_SLOT)
-		sprintf(path, "%s\\%d", path, GGame::g_game->LandNumber - 1);
+		sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber - 1);
 	if (CurrentSlot == SAVE_GAME_ROOM_NEXT_LAND_SLOT)
-		sprintf(path, "%s\\%d", path, GGame::g_game->LandNumber + 1);
+		sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber + 1);
+#endif
 	PathCreator::CheckPathExists(path);
 	GGame::g_game->path_creator.GetCurrentGamePath(currentGamePath);
 	ChallengeRoom::CopyChallengeFiles(path, currentGamePath);
@@ -2373,7 +2444,13 @@ void SaveGameRoom::DeleteGame()
 		{
 			GGame::g_game->path_creator.GetSaveGamePath(path);
 			unsigned long slot = saveGame->Slot % SAVE_GAME_ROOM_SLOTS_PER_LAND;
-			sprintf(path, "%s\\%d", path, slot);
+			sprintf(path, "%s\\%i", path, slot);
+#ifdef VERSION_BW1WCI
+			if (slot >= SAVE_GAME_ROOM_VORTEX_SLOT && slot <= SAVE_GAME_ROOM_NEXT_LAND_SLOT)
+			{
+				sprintf(path, "%s\\%d", path, GGame::g_game->LandNumber);
+			}
+#else
 			if (slot >= SAVE_GAME_ROOM_FIRST_CIRCLE_SLOT && slot <= SAVE_GAME_ROOM_LAST_CIRCLE_SLOT)
 			{
 				sprintf(path, "%s\\%d", path, GGame::g_game->LandNumber);
@@ -2388,6 +2465,7 @@ void SaveGameRoom::DeleteGame()
 				if (GGame::g_game->LandNumber < GAME_NUM_CAMPAIGN_LANDS - 1 && GGame::g_game->LandNumber > 0)
 					sprintf(path, "%s\\%d", path, GGame::g_game->LandNumber + 1);
 			}
+#endif
 			PathCreator::DeleteDir(path);
 			SaveGames.Remove(saveGame);
 			delete saveGame;
@@ -2454,6 +2532,7 @@ void __stdcall SaveGameRoom::LoadGameCallback(int message, SetupBox* box, SetupC
 		if (data1 == SETUP_MESSAGE_BOX_ID_YES)
 		{
 			DialogBoxBase::RestoreSetupBox();
+#ifndef VERSION_BW1WCI
 			if (CurrentSlot == SAVE_GAME_ROOM_VORTEX_SLOT)
 			{
 				CurrentSlot = SAVE_GAME_ROOM_NEXT_LAND_SLOT;
@@ -2472,6 +2551,7 @@ void __stdcall SaveGameRoom::LoadGameCallback(int message, SetupBox* box, SetupC
 				SaveGame();
 				CurrentSlot = SAVE_GAME_ROOM_NEXT_LAND_SLOT;
 			}
+#endif
 			LoadGame();
 		}
 		else if (data1 == SETUP_MESSAGE_BOX_ID_NO)

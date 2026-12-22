@@ -2527,6 +2527,11 @@ add_relocations:
   - source: 0x0079F6C9
     type: x86_abs32
     target: '?LeaveCitadel@Temple@@2HA'
+# SaveGameRoom::ReloadPictureTextures stops one past the last low-resolution material.
+  - source: 0x007AB269
+    type: x86_abs32
+    target: '?LoResPictureMaterials@PictureRoomBase@@2PAPAULH3DMaterial@@A'
+    addend: 0xC
 # Temple::Update stops one past the last entry in RoomDoors.
   - source: 0x007AC832
     type: x86_abs32

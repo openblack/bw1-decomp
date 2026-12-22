@@ -2199,6 +2199,11 @@ add_relocations:
     type: x86_abs32
     target: '?g_circle@GWater@@2PAUCircle@1@A'
     addend: 0xE00C
+# SaveGameRoom::ReloadPictureTextures stops one past the last low-resolution material.
+  - source: 0x00782319
+    type: x86_abs32
+    target: '?LoResPictureMaterials@PictureRoomBase@@2PAPAULH3DMaterial@@A'
+    addend: 0xC
 # Temple::Update stops one past the last entry in RoomDoors.
   - source: 0x00783A44
     type: x86_abs32
