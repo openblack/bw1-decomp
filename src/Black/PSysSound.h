@@ -43,6 +43,8 @@ public:
 
 	// BW1W120 006d0ee0 BW1M119 0148f690
 	PSysSound();
+	// BW1W120 006d0f70 BW1M119 0148f550
+	PSysSound(AtomCore* core, const PSysSoundAction& action);
 
 	// BW1W120 006d0ec0 BW1M119 inlined
 	void AddToList();
