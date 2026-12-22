@@ -202,7 +202,7 @@ void TempleRoom::InitEngine(char* mesh_name, char* floor_mesh_name, char* lights
 			file.Close();
 			ScrollTextureLoaded = true;
 		}
-		MouseHeld = 0;
+		MouseHeld = false;
 		ScrollState = 0;
 		ScrollOffset = 0;
 	}
