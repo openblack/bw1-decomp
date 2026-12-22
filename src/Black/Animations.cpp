@@ -160,9 +160,9 @@ uint32_t Villager::WatchFightAnimation()
 	}
 	Creature* loser = winner == firstCreature ? secondCreature : firstCreature;
 	float     winnerSeconds = (float)((GGame::g_game->data.GameTurn - winner->GameTurnOfLastFightImpact) /
-	                                  (1000 / GGameInfo::Info.MillisecondsPerGameTurn));
+	                                  (1000 / GameInfo.MillisecondsPerGameTurn));
 	float     loserSeconds = (float)((GGame::g_game->data.GameTurn - loser->GameTurnOfLastFightImpact) /
-	                                 (1000 / GGameInfo::Info.MillisecondsPerGameTurn));
+	                                 (1000 / GameInfo.MillisecondsPerGameTurn));
 	if (winnerSeconds > VILLAGER_WATCH_FIGHT_BORED_SECONDS && loserSeconds > VILLAGER_WATCH_FIGHT_BORED_SECONDS)
 	{
 		switch (GAME_RAND(129, 3))

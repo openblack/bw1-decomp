@@ -21,27 +21,25 @@ class GGameInfo : public Base
 public:
 	// BW1W120 008df8e4
 	static const float DefaultVisualTimeCycle[3];
-	// BW1W120 00d019f8
-	static GGameInfo Info;
-	uint8_t          NewYear : 1;
-	uint32_t         TimeScale;
-	float            TurnsPerYear;
-	float            TurnsPerDay;
-	float            SecondsPerTurn;
-	uint32_t         CurrentYear;
-	double           StartTurn;
-	uint32_t         StartYear;
-	uint32_t         StartMonth;
-	uint32_t         StartDay;
-	uint32_t         StartHour;
-	uint32_t         StartMinute;
-	uint32_t         StartSecond;
-	uint32_t         MillisecondsPerGameTurn;
-	float            VisualTimeScale;
-	float            VisualTimeCycleDuration;
-	float            VisualTimeCyclePercentageDusk;
-	float            VisualTimeCyclePercentageNight;
-	uint32_t         field_0x54;
+
+	uint8_t  NewYear : 1;
+	uint32_t TimeScale;
+	float    TurnsPerYear;
+	float    TurnsPerDay;
+	float    SecondsPerTurn;
+	uint32_t CurrentYear;
+	double   StartTurn;
+	uint32_t StartYear;
+	uint32_t StartMonth;
+	uint32_t StartDay;
+	uint32_t StartHour;
+	uint32_t StartMinute;
+	uint32_t StartSecond;
+	uint32_t MillisecondsPerGameTurn;
+	float    VisualTimeScale;
+	float    VisualTimeCycleDuration;
+	float    VisualTimeCyclePercentageDusk;
+	float    VisualTimeCyclePercentageNight;
 
 	// Constructors
 
@@ -86,12 +84,14 @@ public:
 	float GetMonth();
 	// BW1W120 005579c0 BW1M119 0107eca0
 	float GetDay();
+#ifndef VERSION_BW1W100
 	// BW1W120 00557a20 BW1M119 null
 	double GetSecond();
 	// BW1W120 00557a40 BW1M119 null
 	double GetMinute();
 	// BW1W120 00557a60 BW1M119 null
 	double GetHour();
+#endif
 	// BW1W120 00557a80 BW1M119 0109bc90
 	uint32_t GetSeason();
 	// BW1W120 00557b60 BW1M119 0108e730
@@ -106,6 +106,9 @@ static_assert(sizeof(GGameInfo) == 0x58, "GGameInfo size is incorrect");
 
 #define GAME_INFO_SECONDS_PER_MILLISECOND 0.001f
 #define GAME_TICKS_TO_REAL_WORLD_SECONDS(ticks)                                                                        \
-	(((float)(ticks)) * GGameInfo::Info.MillisecondsPerGameTurn * GAME_INFO_SECONDS_PER_MILLISECOND)
+	(((float)(ticks)) * GameInfo.MillisecondsPerGameTurn * GAME_INFO_SECONDS_PER_MILLISECOND)
+
+// BW1W120 00d019f8 BW1M119 01b15358
+extern GGameInfo GameInfo;
 
 #endif /* BW1_DECOMP_GAME_INFO_INCLUDED_H */

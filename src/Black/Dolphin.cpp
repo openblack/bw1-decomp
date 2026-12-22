@@ -16,7 +16,7 @@
 #include "Cannon.h"            /* For class Cannon, struct WaterDrop */
 #include "Game.h"              /* For GGame::g_game */
 #include "Game3DObject.h"      /* For SetPositionOnMap */
-#include "GameInfo.h"          /* For GGameInfo::Info */
+#include "GameInfo.h"          /* For GameInfo */
 #include "GameOSFile.h"        /* For class GameOSFile */
 #include "Landscape.h"         /* For GLandscape */
 #include "MobileStatic.h"      /* For class MobileStatic */
@@ -104,7 +104,7 @@ uint32_t Dolphin::Process()
 	{
 		bool processState = true;
 		coords = Pos;
-		AnimationTime += GGameInfo::Info.MillisecondsPerGameTurn;
+		AnimationTime += GameInfo.MillisecondsPerGameTurn;
 		if (Transition == DOLPHIN_TRANSITION_EXIT)
 		{
 			if (!HasFinishedAnimation())

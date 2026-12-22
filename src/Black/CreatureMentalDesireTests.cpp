@@ -22,7 +22,7 @@ bool32_t Creature::IsReadyToExplore()
 bool32_t Creature::IsPlayerIgnoringMe()
 {
 	return mind->AttitudeToPlayer.TicksSinceAttention >
-	       GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(IGNORED_BY_PLAYER_SECONDS);
+	       GameInfo.ConvertRealWorldSecondsToGameTicks(IGNORED_BY_PLAYER_SECONDS);
 }
 
 bool32_t Creature::IsCreatureCold()

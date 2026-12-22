@@ -141,7 +141,7 @@ void Creature::ProcessMimicState()
 	CreatureMimicState* mimic = &mind->agenda.MimicState;
 	if (mimic->StageProgress < mimic->StageLimit && (mimic->Stage != MIMIC_STAGE_NOTICE || mimic->StageProgress < 1) &&
 	    GGame::g_game->data.GameTurn - mimic->GameTurnStageStarted <=
-	        GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(MIMIC_STAGE_TIMEOUT_SECONDS))
+	        GameInfo.ConvertRealWorldSecondsToGameTicks(MIMIC_STAGE_TIMEOUT_SECONDS))
 	{
 		switch (mimic->Stage)
 		{

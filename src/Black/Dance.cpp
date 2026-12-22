@@ -191,7 +191,7 @@ bool32_t Dance::HasDanceProperlyStarted()
 			WaitStartTurn = GGame::g_game->data.GameTurn;
 		}
 		if (NumDancers > NumDancersExpected / 2 ||
-		    (GGame::g_game->data.GameTurn - WaitStartTurn) / GGameInfo::Info.NumGameTicksPerSecond() >=
+		    (GGame::g_game->data.GameTurn - WaitStartTurn) / GameInfo.NumGameTicksPerSecond() >=
 		        DANCE_MAX_SECONDS_WAITING_FOR_DANCERS)
 		{
 			return true;

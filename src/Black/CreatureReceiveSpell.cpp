@@ -297,7 +297,7 @@ void Creature::ProcessSpellsReceived()
 						this, 0.0f, sound, 0, GGlobal::Global.audio->GetBank(AUDIO_SFX_BANK_TYPE_SPELL), true, 0.0f,
 						0.0f);
 				}
-				ticks = GGameInfo::Info.NumGameTicksPerSecond();
+				ticks = GameInfo.NumGameTicksPerSecond();
 				data.StartTime = (int)(ticks * data.GetInfo()->FadeInTime);
 				SendCandidateHelpScript(CREATURE_HELP_TYPE_RECEIVED_SPELL, i, NULL, NULL, 0);
 				break;
@@ -320,7 +320,7 @@ void Creature::ProcessSpellsReceived()
 					if (entry.InitialiseFinish != NULL)
 						(creature->*entry.InitialiseFinish)();
 					data.State = CREATURE_RECEIVE_SPELL_STATE_FINISHING;
-					ticks = GGameInfo::Info.NumGameTicksPerSecond();
+					ticks = GameInfo.NumGameTicksPerSecond();
 					data.StartTime = (int)(ticks * data.GetInfo()->FadeOutTime);
 				}
 				break;
@@ -509,7 +509,7 @@ void CreatureReceiveSpell::AddDurationToSpell(CREATURE_RECEIVE_SPELL_TYPE type, 
 	{
 		oldCaster = spell->Caster;
 		if (intensity >= 0.0f && spell->Duration >= 0)
-			spell->Duration += (int)(GGameInfo::Info.NumGameTicksPerSecond() * intensity);
+			spell->Duration += (int)(GameInfo.NumGameTicksPerSecond() * intensity);
 		else
 			spell->Duration = -1;
 		spell->Caster = caster;
@@ -520,7 +520,7 @@ void CreatureReceiveSpell::AddDurationToSpell(CREATURE_RECEIVE_SPELL_TYPE type, 
 	{
 		oldCaster = spell->Caster;
 		if (intensity >= 0.0f && spell->StartTime >= 0)
-			spell->StartTime += (int)(GGameInfo::Info.NumGameTicksPerSecond() * intensity);
+			spell->StartTime += (int)(GameInfo.NumGameTicksPerSecond() * intensity);
 		else
 			spell->StartTime = -1;
 		spell->Caster = caster;
@@ -534,9 +534,9 @@ void CreatureReceiveSpell::AddDurationToSpell(CREATURE_RECEIVE_SPELL_TYPE type, 
 void CreatureReceiveSpell::ActualReceiveSpell(CREATURE_RECEIVE_SPELL_TYPE type, SpellCreature* caster, float intensity)
 {
 	CreatureReceiveSpell_TPerSpellData& spell = data[type];
-	spell.Duration = (int)(GGameInfo::Info.NumGameTicksPerSecond() * intensity);
+	spell.Duration = (int)(GameInfo.NumGameTicksPerSecond() * intensity);
 	spell.State = CREATURE_RECEIVE_SPELL_STATE_PENDING;
-	spell.StartTime = (int)(GGameInfo::Info.NumGameTicksPerSecond() * CREATURE_RECEIVE_SPELL_PENDING_SECONDS);
+	spell.StartTime = (int)(GameInfo.NumGameTicksPerSecond() * CREATURE_RECEIVE_SPELL_PENDING_SECONDS);
 	spell.Caster = caster;
 }
 
@@ -594,14 +594,14 @@ float CreatureReceiveSpell_TPerSpellData::GetTimeRatio()
 	{
 	case CREATURE_RECEIVE_SPELL_STATE_STARTING: {
 		float    elapsed = (float)StartTime;
-		uint32_t ticks = GGameInfo::Info.NumGameTicksPerSecond();
+		uint32_t ticks = GameInfo.NumGameTicksPerSecond();
 		return 1.0f - elapsed / (ticks * GetInfo()->FadeInTime);
 	}
 	case CREATURE_RECEIVE_SPELL_STATE_ACTIVE:
 		return 1.0f;
 	case CREATURE_RECEIVE_SPELL_STATE_FINISHING: {
 		float    elapsed = (float)StartTime;
-		uint32_t ticks = GGameInfo::Info.NumGameTicksPerSecond();
+		uint32_t ticks = GameInfo.NumGameTicksPerSecond();
 		return elapsed / (ticks * GetInfo()->FadeOutTime);
 	}
 	case CREATURE_RECEIVE_SPELL_STATE_INACTIVE:
@@ -631,15 +631,9 @@ void Creature::ReceiveSpellTransitionFreeze()
 	bool32_t inRange = ratio >= 0.0f && ratio <= 1.0f;
 	if (!inRange)
 	{
-		if (ratio < 0.0f)
-			ratio = 0.0f;
-		else if (ratio > 1.0f)
-			ratio = 1.0f;
+		CLAMP(ratio, 0.0f, 1.0f);
 	}
-	if (ratio < 0.0f)
-		ratio = 0.0f;
-	if (ratio > 1.0f)
-		ratio = 1.0f;
+	CLAMP(ratio, 0.0f, 1.0f);
 	physical->TimeScale = 1.0f - ratio;
 	FrozAmount = ratio;
 }
@@ -779,10 +773,7 @@ void Creature::ReceiveSpellTransitionInvisible()
 	bool32_t inRange = ratio >= 0.0f && ratio <= 1.0f;
 	if (!inRange)
 	{
-		if (ratio < 0.0f)
-			ratio = 0.0f;
-		else if (ratio > 1.0f)
-			ratio = 1.0f;
+		CLAMP(ratio, 0.0f, 1.0f);
 	}
 	SetFizz(InvisibleFizzMin + (InvisibleFizzMax - InvisibleFizzMin) * ratio, 0.0f, false);
 }

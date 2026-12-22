@@ -176,10 +176,7 @@ uint32_t Creature::SubStateInitiatePickUpParameter(CreatureBelief* belief)
 				float objectWeight = object->GetWeight();
 				float ownWeight = GetWeight();
 				float weight = ownWeight != 0.0f ? objectWeight / ownWeight : 0.0f;
-				if (weight < 0.0f)
-					weight = 0.0f;
-				else if (weight > 1.0f)
-					weight = 1.0f;
+				CLAMP(weight, 0.0f, 1.0f);
 				physical->ModifyStrength(CreatureActionInfo::GetInfo()[CREATURE_HURL].StrengthGain * weight);
 			}
 			return CREATURE_SUB_STATE_RESULT_FINISHED;
@@ -497,7 +494,7 @@ int Creature::SubStateInitiateStaticAction()
 	if (physical->Creature3d->StartStaticAction(mind->agenda.SubActionAgenda.GetIntegerArgument()))
 	{
 		TurnsUntilNextStateChange =
-			GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(mind->agenda.SubActionAgenda.GetFloatArgument());
+			GameInfo.ConvertRealWorldSecondsToGameTicks(mind->agenda.SubActionAgenda.GetFloatArgument());
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	}
 	return CREATURE_SUB_STATE_RESULT_CONTINUE;
@@ -548,7 +545,7 @@ int Creature::SubStatePerformCastSpellAtObject()
 				return CREATURE_SUB_STATE_RESULT_FAILURE;
 		}
 		TurnsUntilNextStateChange =
-			GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(mind->agenda.SubActionAgenda.GetFloatArgument());
+			GameInfo.ConvertRealWorldSecondsToGameTicks(mind->agenda.SubActionAgenda.GetFloatArgument());
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	}
 	return CREATURE_SUB_STATE_RESULT_CONTINUE;
@@ -567,7 +564,7 @@ int Creature::SubStatePerformCastSpellAtPos()
 				return CREATURE_SUB_STATE_RESULT_FAILURE;
 		}
 		TurnsUntilNextStateChange =
-			GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(mind->agenda.SubActionAgenda.GetFloatArgument());
+			GameInfo.ConvertRealWorldSecondsToGameTicks(mind->agenda.SubActionAgenda.GetFloatArgument());
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	}
 	return CREATURE_SUB_STATE_RESULT_CONTINUE;
@@ -718,8 +715,7 @@ int Creature::SubStatePerformTurnToFaceObject()
 			return CREATURE_SUB_STATE_RESULT_CONTINUE;
 		}
 		float seconds = mind->agenda.SubActionAgenda.SubActions[mind->agenda.SubActionAgenda.CurrentSubAction].Float;
-		mind->agenda.SubActionAgenda.PotResourcesTransferred =
-			GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(seconds);
+		mind->agenda.SubActionAgenda.PotResourcesTransferred = GameInfo.ConvertRealWorldSecondsToGameTicks(seconds);
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	}
 	return CREATURE_SUB_STATE_RESULT_CONTINUE;
@@ -1300,8 +1296,8 @@ int Creature::SubStatePerformLookAtHand()
 	LookAtPoint(pos, 40.0f, GAME_RAND(1968, 30) + 10);
 	if (!GetCreature3D()->IsMoving())
 	{
-		float turns = mind->agenda.SubActionAgenda.TurnsInPart / GGameInfo::Info.NumGameTicksPerSecond();
-		float limit = min(TurnsUntilNextStateChange / GGameInfo::Info.NumGameTicksPerSecond(), 5.0f);
+		float turns = mind->agenda.SubActionAgenda.TurnsInPart / GameInfo.NumGameTicksPerSecond();
+		float limit = min(TurnsUntilNextStateChange / GameInfo.NumGameTicksPerSecond(), 5.0f);
 		if (turns > limit)
 		{
 			mind->agenda.SubActionAgenda.TurnsInPart = 0;
@@ -1318,7 +1314,7 @@ int Creature::SubStatePerformLookAtCamera()
 	LHPoint                  pos = GetNearestCameraInterfaceStatus()->GetCameraPos();
 	CreatureSubActionAgenda& agenda = mind->agenda.SubActionAgenda;
 	return LookAtPoint(pos, 100.0f,
-	                   agenda.SubActions[agenda.CurrentSubAction].Integer / GGameInfo::Info.NumGameTicksPerSecond());
+	                   agenda.SubActions[agenda.CurrentSubAction].Integer / GameInfo.NumGameTicksPerSecond());
 }
 
 int Creature::SubStatePerformLookAtCameraInWideScreen()
@@ -1340,13 +1336,13 @@ int Creature::LookAtPoint(LHPoint& pos, float max_distance, unsigned long max_se
 	float heading = heading_from_direction_vector(pos - physical->Creature3d->GetPos());
 	if (fabs(angle_correct(heading - physical->Creature3d->GetHeading())) > HALF_PI_F)
 		physical->StartTurning(heading);
-	if (mind->agenda.SubActionAgenda.TurnsInPart / GGameInfo::Info.NumGameTicksPerSecond() > max_seconds ||
+	if (mind->agenda.SubActionAgenda.TurnsInPart / GameInfo.NumGameTicksPerSecond() > max_seconds ||
 	    distance > max_distance)
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	if (GetPlayer() != NULL)
 	{
 		uint32_t cameraTurns = GetNearestCameraInterfaceStatus()->CameraTurns;
-		if (cameraTurns > GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(max_seconds))
+		if (cameraTurns > GameInfo.ConvertRealWorldSecondsToGameTicks(max_seconds))
 			return CREATURE_SUB_STATE_RESULT_FINISHED;
 	}
 	return CREATURE_SUB_STATE_RESULT_CONTINUE;
@@ -1679,8 +1675,7 @@ int Creature::SubStatePerformStopMoving()
 
 int Creature::SubStateInitiateFollowCamera()
 {
-	TurnsUntilNextStateChange =
-		(int16_t)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(CREATURE_FOLLOW_CAMERA_SECONDS);
+	TurnsUntilNextStateChange = (int16_t)GameInfo.ConvertRealWorldSecondsToGameTicks(CREATURE_FOLLOW_CAMERA_SECONDS);
 	return CREATURE_SUB_STATE_RESULT_FINISHED;
 }
 
@@ -1832,7 +1827,7 @@ int Creature::SubStateInitiateCommunicateToPlayer()
 {
 	int action = -1;
 	if (GGame::g_game->data.GameTurn - mind->AttitudeToPlayer.GameTurnOfMostRecentPlayerFeedback <
-	        GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(CREATURE_COMMUNICATE_FEEDBACK_SECONDS) &&
+	        GameInfo.ConvertRealWorldSecondsToGameTicks(CREATURE_COMMUNICATE_FEEDBACK_SECONDS) &&
 	    mind->desires.NumCompletions[CREATURE_DESIRE_TO_MANIFEST_STATE] == 0)
 	{
 		if (mind->AttitudeToPlayer.HowNicePlayerHasBeenToMe >= 0.0f)
@@ -2071,7 +2066,7 @@ int Creature::SubStateInitiatePracticeDance()
 		return CREATURE_SUB_STATE_RESULT_CONTINUE;
 	physical->Creature3d->StartDanceAction(CREATURE_PRACTICE_DANCE_ANIMATION_TIME);
 	float seconds = mind->agenda.SubActionAgenda.GetFloatArgument();
-	TurnsUntilNextStateChange = (int16_t)(seconds * GGameInfo::Info.NumGameTicksPerSecond());
+	TurnsUntilNextStateChange = (int16_t)(seconds * GameInfo.NumGameTicksPerSecond());
 	return CREATURE_SUB_STATE_RESULT_FINISHED;
 }
 
@@ -2099,8 +2094,8 @@ int Creature::SubStatePerformCastSpotVisual()
 		physical->Creature3d->FillAverageHandPos(handPos);
 		MapCoords pos;
 		GLandscape::ConvertLandscapePointToMapCoord(handPos, pos);
-		TurnsUntilNextStateChange = (int16_t)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-			mind->agenda.SubActionAgenda.GetFloatArgument());
+		TurnsUntilNextStateChange =
+			(int16_t)GameInfo.ConvertRealWorldSecondsToGameTicks(mind->agenda.SubActionAgenda.GetFloatArgument());
 		SpotVisual = GParticleContainer::CreateSpotVisualWithSpecifiedDuration(
 			pos, (SPOT_VISUAL_TYPE)mind->agenda.SubActionAgenda.GetIntegerArgument(), 1.0f, TurnsUntilNextStateChange,
 			this);
@@ -2246,7 +2241,7 @@ int Creature::SubStatePerformHealHimself()
 int Creature::SubStateInitialiseInspectCreature()
 {
 	float seconds = GAME_FLOAT_RAND(3347, CREATURE_INSPECT_RANDOM_SECONDS) + CREATURE_INSPECT_MIN_SECONDS;
-	TurnsUntilNextStateChange = (int16_t)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(seconds);
+	TurnsUntilNextStateChange = (int16_t)GameInfo.ConvertRealWorldSecondsToGameTicks(seconds);
 	return CREATURE_SUB_STATE_RESULT_FINISHED;
 }
 
@@ -2438,10 +2433,10 @@ int Creature::SubStatePerformFollowInterestingObject()
 {
 	Object* object = dynamic_cast<Object*>(mind->agenda.SubActionAgenda.GetObjectArgument()->Pointer);
 	if (!object->IsDoingSomethingInteresting(this) ||
-	    (float)(mind->agenda.SubActionAgenda.TurnsInPart / GGameInfo::Info.NumGameTicksPerSecond()) >
+	    (float)(mind->agenda.SubActionAgenda.TurnsInPart / GameInfo.NumGameTicksPerSecond()) >
 	        CREATURE_FOLLOW_INTERESTING_OBJECT_MAX_SECONDS)
 	{
-		TurnsUntilNextStateChange = (int16_t)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
+		TurnsUntilNextStateChange = (int16_t)GameInfo.ConvertRealWorldSecondsToGameTicks(
 			GAME_FLOAT_RAND(3615, CREATURE_FOLLOW_INTERESTING_OBJECT_RANDOM_SECONDS) +
 			CREATURE_FOLLOW_INTERESTING_OBJECT_MIN_SECONDS);
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
@@ -2486,7 +2481,7 @@ int Creature::SubStatePerformLookAtFlyingObject()
 	bool32_t inAir = object->IsActuallyInTheAir();
 	if ((object->Flags & GAME_THING_WITH_POS_FLAG_IN_PHYSICS) && inAir)
 	{
-		if ((float)(mind->agenda.SubActionAgenda.TurnsInPart / GGameInfo::Info.NumGameTicksPerSecond()) < seconds)
+		if ((float)(mind->agenda.SubActionAgenda.TurnsInPart / GameInfo.NumGameTicksPerSecond()) < seconds)
 			return CREATURE_SUB_STATE_RESULT_CONTINUE;
 	}
 	return CREATURE_SUB_STATE_RESULT_FINISHED;
@@ -2494,7 +2489,7 @@ int Creature::SubStatePerformLookAtFlyingObject()
 
 int Creature::SubStateInitiateFollowHand()
 {
-	TurnsUntilNextStateChange = (int16_t)(GGameInfo::Info.NumGameTicksPerSecond() * CREATURE_FOLLOW_HAND_SECONDS);
+	TurnsUntilNextStateChange = (int16_t)(GameInfo.NumGameTicksPerSecond() * CREATURE_FOLLOW_HAND_SECONDS);
 	return CREATURE_SUB_STATE_RESULT_FINISHED;
 }
 
@@ -2668,8 +2663,8 @@ int Creature::SubStateInitiatePointAtPoint()
 	{
 		LHPoint pos = *mind->agenda.SubActionAgenda.GetPositionArgument();
 		physical->Creature3d->PointAt(&pos, false);
-		TurnsUntilNextStateChange = (int16_t)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-			mind->agenda.SubActionAgenda.GetFloatArgument());
+		TurnsUntilNextStateChange =
+			(int16_t)GameInfo.ConvertRealWorldSecondsToGameTicks(mind->agenda.SubActionAgenda.GetFloatArgument());
 		TurnsUntilNextStateChange = max(10, TurnsUntilNextStateChange);
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	}
@@ -2710,8 +2705,8 @@ int Creature::SubStateInitiatePointAtObject()
 		LHPoint           pos;
 		GLandscape::ConvertMapCoordToLandscapePoint(thing->Pos, pos);
 		physical->Creature3d->PointAt(&pos, false);
-		TurnsUntilNextStateChange = (int16_t)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-			mind->agenda.SubActionAgenda.GetFloatArgument());
+		TurnsUntilNextStateChange =
+			(int16_t)GameInfo.ConvertRealWorldSecondsToGameTicks(mind->agenda.SubActionAgenda.GetFloatArgument());
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	}
 	return CREATURE_SUB_STATE_RESULT_CONTINUE;
@@ -2941,7 +2936,7 @@ int Creature::SubStatePerformCreateMagicFood()
 
 int Creature::SubStateInitiateTransportedByTeleport()
 {
-	TurnsUntilNextStateChange = (int16_t)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(TransportSeconds);
+	TurnsUntilNextStateChange = (int16_t)GameInfo.ConvertRealWorldSecondsToGameTicks(TransportSeconds);
 	return CREATURE_SUB_STATE_RESULT_FINISHED;
 }
 
@@ -2950,8 +2945,7 @@ int Creature::SubStatePerformTransportedByTeleport()
 	TurnsUntilNextStateChange--;
 	if (TurnsUntilNextStateChange != 0)
 	{
-		SetFizz(1.0f - 1.0f / GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(TransportSeconds) *
-		                   TurnsUntilNextStateChange,
+		SetFizz(1.0f - 1.0f / GameInfo.ConvertRealWorldSecondsToGameTicks(TransportSeconds) * TurnsUntilNextStateChange,
 		        0.0f, false);
 		return CREATURE_SUB_STATE_RESULT_CONTINUE;
 	}
@@ -2959,7 +2953,7 @@ int Creature::SubStatePerformTransportedByTeleport()
 	SoundTag::Create(destination, LH_SAMPLE_G_SPELLTELEPORTENERGISEARRIVE, false, 2, 0, 0, 1,
 	                 AUDIO_SFX_BANK_TYPE_IN_GAME, 0);
 	ForceMoveMapObjectWithoutWalking(destination);
-	TurnsUntilNextStateChange = (int16_t)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(TransportSeconds);
+	TurnsUntilNextStateChange = (int16_t)GameInfo.ConvertRealWorldSecondsToGameTicks(TransportSeconds);
 	return CREATURE_SUB_STATE_RESULT_FINISHED;
 }
 
@@ -2968,8 +2962,8 @@ int Creature::SubStateFinishTransportedByTeleport()
 	TurnsUntilNextStateChange--;
 	if (TurnsUntilNextStateChange != 0)
 	{
-		SetFizz(1.0f / GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(TransportSeconds) * TurnsUntilNextStateChange,
-		        0.0f, false);
+		SetFizz(1.0f / GameInfo.ConvertRealWorldSecondsToGameTicks(TransportSeconds) * TurnsUntilNextStateChange, 0.0f,
+		        false);
 		return CREATURE_SUB_STATE_RESULT_CONTINUE;
 	}
 	SetFizz(0.0f, 0.0f, false);
@@ -3196,8 +3190,7 @@ int Creature::SubStatePerformKick()
 
 int Creature::SubStateInitiateTransportHome()
 {
-	TurnsUntilNextStateChange =
-		GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(CREATURE_TRANSPORT_HOME_FIZZ_SECONDS);
+	TurnsUntilNextStateChange = GameInfo.ConvertRealWorldSecondsToGameTicks(CREATURE_TRANSPORT_HOME_FIZZ_SECONDS);
 	SetFizz(1.0f, CREATURE_TRANSPORT_HOME_FIZZ_SECONDS, false);
 	return CREATURE_SUB_STATE_RESULT_FINISHED;
 }
@@ -3207,8 +3200,7 @@ int Creature::SubStatePerformTransportHome()
 	if (--TurnsUntilNextStateChange == 0)
 	{
 		ForceMoveMapObjectWithoutWalking(HomePos);
-		TurnsUntilNextStateChange =
-			GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(CREATURE_TRANSPORT_HOME_FIZZ_SECONDS);
+		TurnsUntilNextStateChange = GameInfo.ConvertRealWorldSecondsToGameTicks(CREATURE_TRANSPORT_HOME_FIZZ_SECONDS);
 		SetFizz(0.0f, CREATURE_TRANSPORT_HOME_FIZZ_SECONDS, false);
 		if (physical->Exhaustion >= CREATURE_TRANSPORT_HOME_MAX_NEED)
 			physical->Exhaustion = CREATURE_TRANSPORT_HOME_MAX_NEED;
@@ -3225,8 +3217,7 @@ int Creature::SubStateFinishTransportHome()
 {
 	if (--TurnsUntilNextStateChange == 0)
 	{
-		TurnsUntilNextStateChange =
-			GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(CREATURE_TRANSPORT_HOME_FIZZ_SECONDS);
+		TurnsUntilNextStateChange = GameInfo.ConvertRealWorldSecondsToGameTicks(CREATURE_TRANSPORT_HOME_FIZZ_SECONDS);
 		SetFizz(0.0f, CREATURE_TRANSPORT_HOME_FIZZ_SECONDS, false);
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	}
@@ -3418,8 +3409,8 @@ int Creature::SubStateInitiateSleep()
 
 int Creature::SubStatePerformSleep()
 {
-	float limit = physical->Size * GetInfo()->SleepTimeScale * GGameInfo::Info.VisualTimeCycleDuration *
-	              CREATURE_SLEEP_DURATION_SCALE;
+	float limit =
+		physical->Size * GetInfo()->SleepTimeScale * GameInfo.VisualTimeCycleDuration * CREATURE_SLEEP_DURATION_SCALE;
 	float gain = GetInfo()->RestLifeGain;
 	float life = gain + GetLife();
 	CLAMP(life, 0.0f, 1.0f);
@@ -3428,7 +3419,7 @@ int Creature::SubStatePerformSleep()
 	CLAMP(exhaustion, 0.0f, 1.0f);
 	SetLife(life);
 	physical->Exhaustion = exhaustion;
-	if ((exhaustion == 0.0f && !GGameInfo::Info.IsVisualNight() &&
+	if ((exhaustion == 0.0f && !GameInfo.IsVisualNight() &&
 	     mind->agenda.SubActionAgenda.TurnsInPart > CREATURE_SLEEP_MIN_TURNS) ||
 	    (exhaustion < CREATURE_SLEEP_MIN_EXHAUSTION && (float)mind->agenda.SubActionAgenda.TurnsInPart >= limit &&
 	     mind->agenda.SubActionAgenda.TurnsInPart > CREATURE_SLEEP_MIN_TURNS))

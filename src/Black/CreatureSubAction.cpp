@@ -297,7 +297,7 @@ void Creature::ProcessSubAction()
 	{
 		uint32_t index = mind->agenda.SubActionAgenda.CurrentSubAction;
 		uint32_t state = mind->agenda.SubActionAgenda.SubActionState;
-		uint32_t turnsPerFace = (uint32_t)(GGameInfo::Info.NumGameTicksPerSecond() * mind->FaceState.FaceInterval);
+		uint32_t turnsPerFace = (uint32_t)(GameInfo.NumGameTicksPerSecond() * mind->FaceState.FaceInterval);
 		if (mind->FaceState.TimeSinceFace > turnsPerFace)
 		{
 			void (Creature::*face)() = mind->agenda.SubActionAgenda.SubActions[index].FaceFunction;
@@ -405,7 +405,7 @@ void CreatureSubActionAgenda::AddSubAction(CREATURE_SUB_STATE_ACTIONS action, Su
 	if ((creature->ConfinedToObject || creature->GetPlayer() != NULL) &&
 	    (creature->GameTurnLastCastFastSpell == 0 ||
 	     GGame::g_game->data.GameTurn - creature->GameTurnLastCastFastSpell >
-	         (uint32_t)(GGameInfo::Info.NumGameTicksPerSecond() * CREATURE_FAST_SPELL_INTERVAL)))
+	         (uint32_t)(GameInfo.NumGameTicksPerSecond() * CREATURE_FAST_SPELL_INTERVAL)))
 	{
 		CreatureMental* mental = creature->mind;
 		if (mental->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_MAGIC,

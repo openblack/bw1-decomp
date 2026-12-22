@@ -336,7 +336,7 @@ uint32_t SpellFlockFlying::Process()
 	if (NumCreated < GetNumberToCreate())
 	{
 		float oldNumToCreate = NumToCreate;
-		NumToCreate += GetNumToEmitPerSecond() * GGameInfo::Info.MillisecondsPerGameTurn * 0.001f;
+		NumToCreate += GetNumToEmitPerSecond() * GameInfo.MillisecondsPerGameTurn * 0.001f;
 		MapCoords oldPos = LastPos;
 		GLandscape::ConvertLHPointToMapCoord(ProcessInfo.GesturePosition, LastPos);
 		while (NumCreated < NumToCreate)
@@ -477,7 +477,7 @@ uint32_t SpellFlockGround::Process()
 #endif
 	{
 		float oldNumToCreate = NumToCreate;
-		NumToCreate += GetNumToEmitPerSecond() * GGameInfo::Info.MillisecondsPerGameTurn * 0.001f;
+		NumToCreate += GetNumToEmitPerSecond() * GameInfo.MillisecondsPerGameTurn * 0.001f;
 		MapCoords oldPos = LastPos;
 		GLandscape::ConvertLHPointToMapCoord(ProcessInfo.GesturePosition, LastPos);
 		while (NumCreated < NumToCreate)

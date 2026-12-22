@@ -884,19 +884,13 @@ void Villager::SetSpeed(int base_speed, bool32_t scale_speed)
 		if (GetAge() < GetInfo()->TeenAge)
 		{
 			float slowDown = ((GetInfo()->TeenAge - GetAge()) / 5.0f) / 10.0f;
-			if (slowDown >= 0.4f)
-			{
-				slowDown = 0.4f;
-			}
+			slowDown = min(slowDown, 0.4f);
 			factor = factor - slowDown;
 		}
 		else if (GetAge() > GetInfo()->MiddleAge)
 		{
 			float slowDown = ((GetAge() - GetInfo()->MiddleAge) / 5.0f) / 10.0f;
-			if (slowDown >= 0.4f)
-			{
-				slowDown = 0.4f;
-			}
+			slowDown = min(slowDown, 0.4f);
 			factor = factor - slowDown;
 		}
 		else
@@ -932,7 +926,7 @@ bool32_t Villager::CheckChildGrownUp()
 		}
 		return ChildBecomesAdult();
 	}
-	if (GGame::g_game->data.GameTurn % (GGameInfo::Info.TimeScale / 4) == 0)
+	if (GGame::g_game->data.GameTurn % (GameInfo.TimeScale / 4) == 0)
 	{
 		SetScaleForAge(GetAge());
 	}
@@ -954,10 +948,7 @@ uint32_t GVillagerInfo::GetMaxInfosPerTribe()
 	}
 	for (int i = 0; i < TRIBE_TYPE_LAST; i++)
 	{
-		if (tribeCounts[i] > maxCount)
-		{
-			maxCount = tribeCounts[i];
-		}
+		maxCount = max(tribeCounts[i], maxCount);
 	}
 	return maxCount;
 }
@@ -2333,14 +2324,7 @@ void Villager::SetStateSpeed(uint8_t state)
 			{
 				float base = GetInfo()->BaseForTownNeedsSpeedMod;
 				townNeeds = town->desire.CalculateAverageTownNeeds() / GetInfo()->DivisorForTownNeedsSpeedMod;
-				if (townNeeds < 0.0f)
-				{
-					townNeeds = 0.0f;
-				}
-				else if (townNeeds > 0.5f)
-				{
-					townNeeds = 0.5f;
-				}
+				CLAMP(townNeeds, 0.0f, 0.5f);
 				townNeeds += base;
 			}
 			float maxWood = DiscipleType == VILLAGER_DISCIPLE_TRADER ? (float)GetInfo()->MaxTraderWoodCarried
@@ -2349,22 +2333,8 @@ void Villager::SetStateSpeed(uint8_t state)
 			                                                         : (float)GetInfo()->MaxFoodCarried;
 			float woodLoad = GetInfo()->SpeedModWhenFullLoadOfWood + 1.0f - ResourceHeld[RESOURCE_TYPE_WOOD] / maxWood;
 			float foodLoad = GetInfo()->SpeedModWhenFullLoadOfFood + 1.0f - ResourceHeld[RESOURCE_TYPE_FOOD] / maxFood;
-			if (woodLoad < 0.75f)
-			{
-				woodLoad = 0.75f;
-			}
-			else if (woodLoad > 1.0f)
-			{
-				woodLoad = 1.0f;
-			}
-			if (foodLoad < 0.75f)
-			{
-				foodLoad = 0.75f;
-			}
-			else if (foodLoad > 1.0f)
-			{
-				foodLoad = 1.0f;
-			}
+			CLAMP(woodLoad, 0.75f, 1.0f);
+			CLAMP(foodLoad, 0.75f, 1.0f);
 			speedScale = baseSpeed * foodLoad * woodLoad * townNeeds * speedScale;
 			if (IsFoodSpeedUp())
 			{

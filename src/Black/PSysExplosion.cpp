@@ -418,7 +418,7 @@ bool UR_Explosion::ModifyAtomCollection(AtomCollection* collection) const
 			}
 			GParticleContainer::CreateSpotVisualWithSpecifiedDuration(
 				MapCoords(data->Origin), type, ExplosionSmokeScale,
-				(uint16_t)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(ExplosionSmokeSeconds), NULL);
+				(uint16_t)GameInfo.ConvertRealWorldSecondsToGameTicks(ExplosionSmokeSeconds), NULL);
 		}
 	}
 	else

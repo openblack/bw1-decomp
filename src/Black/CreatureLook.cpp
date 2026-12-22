@@ -321,8 +321,7 @@ bool32_t Creature::LookTowardsPos(LHPoint* pos, MapCoords* destination)
 			break;
 		}
 		mind->LookState.PhaseTurns++;
-		if (mind->LookState.PhaseTurns >
-		    (uint32_t)(GGameInfo::Info.NumGameTicksPerSecond() * CREATURE_LOOK_PHASE_SECONDS))
+		if (mind->LookState.PhaseTurns > (uint32_t)(GameInfo.NumGameTicksPerSecond() * CREATURE_LOOK_PHASE_SECONDS))
 		{
 			mind->LookState.PhaseTurns = 0;
 			mind->LookState.Phase = (CREATURE_LOOK_PHASE)(mind->LookState.Phase + 1);
@@ -343,7 +342,7 @@ bool32_t Creature::LookAtInterestingThingsEnRoute(MapCoords* destination)
 		return true;
 	}
 	if (GGame::g_game->data.GameTurn - mind->LookState.GameTurn <
-	    (uint32_t)(GGameInfo::Info.NumGameTicksPerSecond() * CREATURE_LOOK_PHASE_SECONDS))
+	    (uint32_t)(GameInfo.NumGameTicksPerSecond() * CREATURE_LOOK_PHASE_SECONDS))
 	{
 		*destination = mind->LookState.coords;
 		return true;
@@ -439,7 +438,7 @@ int Creature::LookWhileRunningAwayFromObject(MapCoords* destination)
 	if (mind->LookState.RunAwayLooking)
 	{
 		if (mind->LookState.RunAwayTurns >
-		    (uint32_t)(GGameInfo::Info.NumGameTicksPerSecond() * GetInfo()->RunAwayLookDuration))
+		    (uint32_t)(GameInfo.NumGameTicksPerSecond() * GetInfo()->RunAwayLookDuration))
 		{
 			mind->LookState.RunAwayLooking = false;
 			mind->LookState.RunAwayTurns = 0;
@@ -447,7 +446,7 @@ int Creature::LookWhileRunningAwayFromObject(MapCoords* destination)
 		return LookAtObjectArgument(destination);
 	}
 	if (mind->LookState.RunAwayTurns >
-	    (uint32_t)(GGameInfo::Info.NumGameTicksPerSecond() * GetInfo()->RunAwayLookAwayDuration))
+	    (uint32_t)(GameInfo.NumGameTicksPerSecond() * GetInfo()->RunAwayLookAwayDuration))
 	{
 		mind->LookState.RunAwayLooking = true;
 		mind->LookState.RunAwayTurns = 0;
@@ -461,7 +460,7 @@ int Creature::LookWhileRunningAwayFromHand(MapCoords* destination)
 	if (mind->LookState.RunAwayLooking)
 	{
 		if (mind->LookState.RunAwayTurns >
-		    (uint32_t)(GGameInfo::Info.NumGameTicksPerSecond() * GetInfo()->RunAwayLookDuration))
+		    (uint32_t)(GameInfo.NumGameTicksPerSecond() * GetInfo()->RunAwayLookDuration))
 		{
 			mind->LookState.RunAwayLooking = false;
 			mind->LookState.RunAwayTurns = 0;
@@ -469,7 +468,7 @@ int Creature::LookWhileRunningAwayFromHand(MapCoords* destination)
 		return LookAtHand(destination);
 	}
 	if (mind->LookState.RunAwayTurns >
-	    (uint32_t)(GGameInfo::Info.NumGameTicksPerSecond() * GetInfo()->RunAwayLookAwayDuration))
+	    (uint32_t)(GameInfo.NumGameTicksPerSecond() * GetInfo()->RunAwayLookAwayDuration))
 	{
 		mind->LookState.RunAwayLooking = true;
 		mind->LookState.RunAwayTurns = 0;
@@ -749,7 +748,7 @@ void CreatureInterestingThingToLookAt::ConsiderNewObjectToLookAt(GameThingWithPo
 		float range = sqrt((double)creature->physical->GetVisionRange()) * MetresPerMapCell;
 		float nearness = distance < range * 0.5f ? 1.0f : 1.0f - distance / range;
 		float weight = creature->mind->InnatePersonality.InterestInThingToLookAt[THING_TO_LOOK_AT_TYPE_OBJECT];
-		float seconds = (float)(TurnsLooked / GGameInfo::Info.NumGameTicksPerSecond());
+		float seconds = (float)(TurnsLooked / GameInfo.NumGameTicksPerSecond());
 		CLAMP(seconds, 0, ThingToLookAtMaxSeconds);
 		float candidate = (1.0f - seconds / ThingToLookAtMaxSeconds) * weight * nearness * priority;
 		float current = CalculateOverallPriority(creature);
@@ -775,7 +774,7 @@ void CreatureInterestingThingToLookAt::ConsiderNewMountainsToLookAt(Creature* cr
 		float range = sqrt((double)creature->physical->GetVisionRange()) * MetresPerMapCell;
 		float nearness = distance < range * 0.5f ? 1.0f : 1.0f - distance / range;
 		float weight = creature->mind->InnatePersonality.InterestInThingToLookAt[THING_TO_LOOK_AT_TYPE_MOUNTAIN];
-		float seconds = (float)(TurnsLooked / GGameInfo::Info.NumGameTicksPerSecond());
+		float seconds = (float)(TurnsLooked / GameInfo.NumGameTicksPerSecond());
 		CLAMP(seconds, 0, ThingToLookAtMaxSeconds);
 		float candidate = (1.0f - seconds / ThingToLookAtMaxSeconds) * weight * nearness * priority;
 		float current = CalculateOverallPriority(creature);
@@ -801,7 +800,7 @@ void CreatureInterestingThingToLookAt::ConsiderNewWaterToLookAt(Creature* creatu
 		float range = sqrt((double)creature->physical->GetVisionRange()) * MetresPerMapCell;
 		float nearness = distance < range * 0.5f ? 1.0f : 1.0f - distance / range;
 		float weight = creature->mind->InnatePersonality.InterestInThingToLookAt[THING_TO_LOOK_AT_TYPE_SEA];
-		float seconds = (float)(TurnsLooked / GGameInfo::Info.NumGameTicksPerSecond());
+		float seconds = (float)(TurnsLooked / GameInfo.NumGameTicksPerSecond());
 		CLAMP(seconds, 0, ThingToLookAtMaxSeconds);
 		float candidate = (1.0f - seconds / ThingToLookAtMaxSeconds) * weight * nearness * priority;
 		float current = CalculateOverallPriority(creature);

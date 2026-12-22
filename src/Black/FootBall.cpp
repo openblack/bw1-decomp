@@ -582,9 +582,8 @@ void Football::StopFootballGame()
 	}
 	float multiplier = GetTown()->GetInfo()->FootballBeliefMultiplier;
 	float played =
-		min((float)MatchTicks /
-	            GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-					GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(GetTown()->GetInfo()->FootballMatchDuration)),
+		min((float)MatchTicks / GameInfo.ConvertRealWorldSecondsToGameTicks(GameInfo.ConvertRealWorldSecondsToGameTicks(
+									GetTown()->GetInfo()->FootballMatchDuration)),
 	        2.0f);
 	GetTown()->belief.AddToBelief(GetPlayer(), multiplier * played, this, true, GUIDANCE_ALIGNMENT_GOOD);
 	PlayState = FOOTBALL_STATES_0;

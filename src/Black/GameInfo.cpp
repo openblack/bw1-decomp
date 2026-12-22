@@ -17,7 +17,7 @@ static uint16_t SeasonStartDay[SEASON_LAST] = {79, 171, 263, 354};
 
 const float GGameInfo::DefaultVisualTimeCycle[3] = {1700.0f, 0.083f, 0.07f};
 
-GGameInfo GGameInfo::Info;
+GGameInfo GameInfo;
 
 float GGameInfo::GetVisualTime()
 {
@@ -36,7 +36,7 @@ void GGameInfo::ForceVisualTime(float time)
 
 bool32_t GGameInfo::IsVisualNight()
 {
-	return LH3DSky::Time2SkyType(Info.GetVisualTime()) > 1.2;
+	return LH3DSky::Time2SkyType(GameInfo.GetVisualTime()) > 1.2;
 }
 
 void GGameInfo::SetVisualTimeScale(float scale)
@@ -163,6 +163,7 @@ float GGameInfo::GetDay()
 	return days;
 }
 
+#ifndef VERSION_BW1W100
 double GGameInfo::GetSecond()
 {
 	double seconds = fmod(GetSecondsFromStart(), 60.0);
@@ -178,6 +179,7 @@ double GGameInfo::GetHour()
 {
 	return fmod(GetSecondsFromStart(), 86400.0f) / 3600.0;
 }
+#endif
 
 uint32_t GGameInfo::GetSeason()
 {
@@ -226,13 +228,7 @@ void GGameInfo::Debug() {}
 
 void GGameInfo::SetVisualTimeCycleFromMapEditor(float duration, float percentage_night, float percentage_dusk)
 {
-	if (percentage_night >= 1.0f)
-	{
-		percentage_night = 1.0f;
-	}
-	if (percentage_dusk >= 1.0f - percentage_night)
-	{
-		percentage_dusk = 1.0f - percentage_night;
-	}
+	percentage_night = min(percentage_night, 1.0f);
+	percentage_dusk = min(percentage_dusk, 1.0f - percentage_night);
 	SetVisualTimeCycle(duration, percentage_night, percentage_dusk);
 }

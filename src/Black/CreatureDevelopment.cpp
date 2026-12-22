@@ -55,7 +55,7 @@ inline float Creature::GetSecondsInDevelopmentPhase()
 {
 	float seconds = (float)GameTurnsInDevelopmentPhase;
 
-	seconds *= GGameInfo::Info.MillisecondsPerGameTurn;
+	seconds *= GameInfo.MillisecondsPerGameTurn;
 	seconds *= MILLISECONDS_TO_SECONDS;
 	return seconds;
 }

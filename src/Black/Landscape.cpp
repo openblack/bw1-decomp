@@ -416,7 +416,7 @@ static inline void AddDrawObject(Object* object)
 
 bool32_t IsNight()
 {
-	return GGameInfo::Info.IsVisualNight();
+	return GameInfo.IsVisualNight();
 }
 
 uint32_t GLandscape::PreDraw()
@@ -1192,7 +1192,7 @@ void SetLight()
 	{
 		HandPos[0].y = altitude;
 	}
-	float skyType = LH3DSky::Time2SkyType(GGameInfo::Info.GetVisualTime());
+	float skyType = LH3DSky::Time2SkyType(GameInfo.GetVisualTime());
 	LightHandAlpha = 0.0f;
 	int brightness = (LH3DSky::topcol.r + LH3DSky::topcol.g + LH3DSky::topcol.b) / 3;
 #ifdef VERSION_BW1WCI

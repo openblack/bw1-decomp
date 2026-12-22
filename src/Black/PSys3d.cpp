@@ -51,7 +51,7 @@ void PSysUtilityPSys::CloseOneTimeOnly() {}
 
 uint32_t GJPSysInterface::Process(const PSysProcessInfo& info)
 {
-	return Process(info, GGameInfo::Info.MillisecondsPerGameTurn);
+	return Process(info, GameInfo.MillisecondsPerGameTurn);
 }
 
 uint32_t GJPSysInterface::Process(const PSysProcessInfo& info, unsigned long milliseconds)
