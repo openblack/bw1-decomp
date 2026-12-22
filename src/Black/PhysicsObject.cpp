@@ -84,14 +84,6 @@ static long HitterSounds[] = {
 };
 static float MaxParticleSize = 5.0f;
 
-// BW1W120 007fcb30 BW1M119 inlined
-inline void __fastcall TransformVector(const LHMatrix& matrix, LHPoint& result, const LHPoint& vector)
-{
-	result.x = vector.x * matrix.m[0] + vector.y * matrix.m[3] + vector.z * matrix.m[6];
-	result.y = vector.x * matrix.m[1] + vector.y * matrix.m[4] + vector.z * matrix.m[7];
-	result.z = vector.x * matrix.m[2] + vector.y * matrix.m[5] + vector.z * matrix.m[8];
-}
-
 void PhysicsObject::DeleteAll()
 {
 	for (int i = 0; i < NumObjects; i++)

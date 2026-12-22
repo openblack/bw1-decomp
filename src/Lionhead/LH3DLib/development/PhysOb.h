@@ -207,4 +207,12 @@ static_assert(sizeof(PhysOb) == 0x180, "Data type is of wrong size");
 static_assert(sizeof(PhysOb) == 0x17c, "Data type is of wrong size");
 #endif
 
+// BW1W120 007fcb30 BW1M119 inlined
+inline void __fastcall TransformVector(const LHMatrix& matrix, LHPoint& result, const LHPoint& vector)
+{
+	result.x = vector.x * matrix.m[0] + vector.y * matrix.m[3] + vector.z * matrix.m[6];
+	result.y = vector.x * matrix.m[1] + vector.y * matrix.m[4] + vector.z * matrix.m[7];
+	result.z = vector.x * matrix.m[2] + vector.y * matrix.m[5] + vector.z * matrix.m[8];
+}
+
 #endif /* BW1_DECOMP_PHYS_OB_INCLUDED_H */

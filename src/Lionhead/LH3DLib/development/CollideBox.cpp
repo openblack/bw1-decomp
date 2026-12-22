@@ -4,16 +4,15 @@
 
 #include "LH3DColor.h"       /* For LH3DColor */
 #include "LH3DLine.h"        /* For LH3DLine */
+#include "LH3DMath.h"        /* For PI_F, TransformPoint */
 #include "LH3DMesh.h"        /* For LH3DMesh */
 #include "LH3DPrimitive.h"   /* For LH3DPrimitive */
 #include "LH3DSubMesh.h"     /* For LH3DSubMesh */
 #include "LH3DVertexGroup.h" /* For LH3DVertexGroup */
+#include "PhysOb.h"          /* For TransformVector */
 
 #define COLLIDE_BOX_RING_POINTS 8
 #define COLLIDE_BOX_RINGS       3
-
-// A full turn split between the ring points.
-#define COLLIDE_BOX_RING_ANGLE_STEP (2.0f * 3.14159265358979323846f / COLLIDE_BOX_RING_POINTS)
 
 #define COLLIDE_BOX_NO_IMPACT_DISTANCE 1e20f
 #define COLLIDE_BOX_MIN_HALF_EXTENT    0.0001f
@@ -37,9 +36,11 @@ CollideBox* CollideBox::CreateCollideBoxes(LH3DMesh* mesh)
 
 void CollideBox::UpdateCollideBoxes(LH3DMesh* mesh)
 {
-	for (int i = 0; i < mesh->SubmeshCount; i++)
+	int submeshCount = mesh->SubmeshCount;
+	for (int i = 0; i < submeshCount; i++)
 	{
-		for (int j = 0; j < mesh->submeshes[i]->NumPrimitives; j++)
+		int primitiveCount = mesh->submeshes[i]->NumPrimitives;
+		for (int j = 0; j < primitiveCount; j++)
 		{
 			LH3DPrimitive* primitive = mesh->submeshes[i]->primitives_[j];
 			LH3DVertex*    vertex = primitive->Vertices;
@@ -48,10 +49,11 @@ void CollideBox::UpdateCollideBoxes(LH3DMesh* mesh)
 				for (int g = 0; g < primitive->NumVertexGroups; g++)
 				{
 					LH3DVertexGroup* group = &primitive->VertexGroups[g];
-					CollideBox*      box = &this[group->BoneIndex];
+					int              boneIndex = group->BoneIndex;
 					for (int v = 0; v < group->vertex_count; v++)
 					{
-						LHPoint position = vertex->position;
+						CollideBox* box = &this[boneIndex];
+						LHPoint     position = vertex->position;
 						vertex++;
 						if (position.x < box->Min.x)
 						{
@@ -135,6 +137,41 @@ void CollideBox::InitForCollision(LH3DMesh* mesh, LHMatrix* matrices)
 	}
 }
 
+void CollideBox::DrawBox(LH3DColor* color)
+{
+	static LHPoint points[COLLIDE_BOX_RING_POINTS][COLLIDE_BOX_RINGS];
+	LHPoint        half = (Max - Min) * 0.5f;
+	for (int k = 0; k < COLLIDE_BOX_RING_POINTS; k++)
+	{
+		float angle = k * PI_F / 4.0f;
+		points[k][0] = LHPoint(half.x * float(1.0f + sin(angle)) + Min.x, half.y * float(1.0f + cos(angle)) + Min.y,
+		                       half.z + Min.z);
+		points[k][1] = LHPoint(half.x + Min.x, half.y * float(1.0f + sin(angle)) + Min.y,
+		                       half.z * float(1.0f + cos(angle)) + Min.z);
+		points[k][2] = LHPoint(half.x * float(1.0f + sin(angle)) + Min.x, half.y + Min.y,
+		                       half.z * float(1.0f + cos(angle)) + Min.z);
+		Matrix.TransformPoint(points[k][0]);
+		Matrix.TransformPoint(points[k][1]);
+		Matrix.TransformPoint(points[k][2]);
+	}
+	if (color == NULL)
+	{
+		LH3DColor defaultColor;
+		defaultColor.r = LH3D_COLOR_CHANNEL_MAX;
+		defaultColor.g = LH3D_COLOR_CHANNEL_MAX;
+		defaultColor.b = LH3D_COLOR_CHANNEL_MAX;
+		defaultColor.a = LH3D_COLOR_OPAQUE;
+		color = &defaultColor;
+	}
+	for (int l = 0; l < COLLIDE_BOX_RING_POINTS; l++)
+	{
+		int next = (l + 1) & (COLLIDE_BOX_RING_POINTS - 1);
+		LH3DLine::AddLine(points[l][0], points[next][0], color, NULL);
+		LH3DLine::AddLine(points[l][1], points[next][1], color, NULL);
+		LH3DLine::AddLine(points[l][2], points[next][2], color, NULL);
+	}
+}
+
 void CollideBox::DrawBoxes(LH3DMesh* mesh)
 {
 	int count;
@@ -150,38 +187,6 @@ void CollideBox::DrawBoxes(LH3DMesh* mesh)
 	{
 		LH3DColor color(0, 255, 128, 255);
 		this[i].DrawBox(&color);
-	}
-}
-
-void CollideBox::DrawBox(LH3DColor* color)
-{
-	static LHPoint points[COLLIDE_BOX_RING_POINTS][COLLIDE_BOX_RINGS];
-	LHPoint        half = (Max - Min) * 0.5f;
-	for (int k = 0; k < COLLIDE_BOX_RING_POINTS; k++)
-	{
-		float angle = k * COLLIDE_BOX_RING_ANGLE_STEP;
-		points[k][0] = LHPoint((float)(sin(angle) + 1.0f) * half.x + Min.x, (float)(cos(angle) + 1.0f) * half.y + Min.y,
-		                       half.z + Min.z);
-		points[k][1] = LHPoint(half.x + Min.x, (float)(sin(angle) + 1.0f) * half.y + Min.y,
-		                       (float)(cos(angle) + 1.0f) * half.z + Min.z);
-		points[k][2] = LHPoint((float)(sin(angle) + 1.0f) * half.x + Min.x, half.y + Min.y,
-		                       (float)(cos(angle) + 1.0f) * half.z + Min.z);
-		Matrix.TransformPoint(points[k][0]);
-		Matrix.TransformPoint(points[k][1]);
-		Matrix.TransformPoint(points[k][2]);
-	}
-	if (color == NULL)
-	{
-		LH3DColor defaultColor(LH3D_COLOR_CHANNEL_MAX, LH3D_COLOR_CHANNEL_MAX, LH3D_COLOR_CHANNEL_MAX,
-		                       LH3D_COLOR_OPAQUE);
-		color = &defaultColor;
-	}
-	for (int l = 0; l < COLLIDE_BOX_RING_POINTS; l++)
-	{
-		int next = (l + 1) & (COLLIDE_BOX_RING_POINTS - 1);
-		LH3DLine::AddLine(points[l][0], points[next][0], color, NULL);
-		LH3DLine::AddLine(points[l][1], points[next][1], color, NULL);
-		LH3DLine::AddLine(points[l][2], points[next][2], color, NULL);
 	}
 }
 
@@ -239,37 +244,37 @@ bool32_t CollideBox::GetNearestImpactPoint(LH3DMesh* mesh, LHPoint& start, LHPoi
 
 bool32_t CollideBox::GetImpactPoint(LHPoint& start, LHPoint& direction, LHPoint& impact, LHPoint& normal)
 {
-	LHPoint half((Max.x - Min.x) * 0.5f, (Max.y - Min.y) * 0.5f, (Max.z - Min.z) * 0.5f);
-	LHPoint local;
-	if (half.x > COLLIDE_BOX_MIN_HALF_EXTENT && half.y > COLLIDE_BOX_MIN_HALF_EXTENT &&
-	    half.z > COLLIDE_BOX_MIN_HALF_EXTENT)
+	float halfX = (Max.x - Min.x) * 0.5f;
+	float halfY = (Max.y - Min.y) * 0.5f;
+	float halfZ = (Max.z - Min.z) * 0.5f;
+	if (halfX > COLLIDE_BOX_MIN_HALF_EXTENT && halfY > COLLIDE_BOX_MIN_HALF_EXTENT &&
+	    halfZ > COLLIDE_BOX_MIN_HALF_EXTENT)
 	{
-		local = InverseMatrix * start;
+		LHPoint local;
+		TransformPoint(local, start, InverseMatrix);
 		if (local.x > Min.x && local.x < Max.x && local.y > Min.y && local.y < Max.y && local.z > Min.z &&
 		    local.z < Max.z)
 		{
-			LHPoint offset((local.x - Min.x) / half.x - 1.0f, (local.y - Min.y) / half.y - 1.0f,
-			               (local.z - Min.z) / half.z - 1.0f);
+			LHPoint offset((local.x - Min.x) / halfX - 1.0f, (local.y - Min.y) / halfY - 1.0f,
+			               (local.z - Min.z) / halfZ - 1.0f);
 			float   c = offset * offset;
 			if (c < 1.0f)
 			{
-				LHPoint rotated(direction.x * InverseMatrix.m[0] + direction.y * InverseMatrix.m[3] +
-				                    direction.z * InverseMatrix.m[6],
-				                direction.x * InverseMatrix.m[1] + direction.y * InverseMatrix.m[4] +
-				                    direction.z * InverseMatrix.m[7],
-				                direction.x * InverseMatrix.m[2] + direction.y * InverseMatrix.m[5] +
-				                    direction.z * InverseMatrix.m[8]);
-				LHPoint ray(rotated.x / half.x, rotated.y / half.y, rotated.z / half.z);
+				LHPoint rotated;
+				TransformVector(InverseMatrix, rotated, direction);
+				LHPoint ray(rotated.x / halfX, rotated.y / halfY, rotated.z / halfZ);
 				float   a = ray * ray;
 				float   b = 2.0f * (ray * offset);
 				float   discriminant = b * b - 4.0f * a * (c - 1.0f);
 				if (discriminant >= 0.0f && a >= COLLIDE_BOX_MIN_RAY_LENGTH_SQ)
 				{
-					float   t = (-b - sqrt(discriminant)) / (2.0f * a);
+					float root = sqrt(discriminant);
+					float t = -b - root;
+					t /= 2.0f * a;
 					LHPoint hit = offset + ray * t;
-					impact = LHPoint((hit.x + 1.0f) * half.x + Min.x, (hit.y + 1.0f) * half.y + Min.y,
-					                 (hit.z + 1.0f) * half.z + Min.z);
-					normal = LHPoint(hit.x * half.x, hit.y * half.y, hit.z * half.z);
+					impact = LHPoint((hit.x + 1.0f) * halfX + Min.x, (hit.y + 1.0f) * halfY + Min.y,
+					                 (hit.z + 1.0f) * halfZ + Min.z);
+					normal = LHPoint(hit.x * halfX, hit.y * halfY, hit.z * halfZ);
 					Matrix.TransformPoint(impact);
 					Matrix.TransformVector(normal);
 					normal.FastNormalize();
@@ -284,32 +289,34 @@ bool32_t CollideBox::GetImpactPoint(LHPoint& start, LHPoint& direction, LHPoint&
 bool32_t CollideBox::GetNearestImpactPoint(LHPoint& start, LHPoint& direction, LHPoint& impact, LHPoint& normal,
                                            float& distance)
 {
-	LHPoint half = (Max - Min) * 0.5f;
-	LHPoint local;
-	if (half.x > COLLIDE_BOX_MIN_HALF_EXTENT && half.y > COLLIDE_BOX_MIN_HALF_EXTENT &&
-	    half.z > COLLIDE_BOX_MIN_HALF_EXTENT)
+	float halfX = (Max.x - Min.x) * 0.5f;
+	float halfY = (Max.y - Min.y) * 0.5f;
+	float halfZ = (Max.z - Min.z) * 0.5f;
+	if (halfX > COLLIDE_BOX_MIN_HALF_EXTENT && halfY > COLLIDE_BOX_MIN_HALF_EXTENT &&
+	    halfZ > COLLIDE_BOX_MIN_HALF_EXTENT)
 	{
-		local = InverseMatrix * start;
-		LHPoint offset((local.x - Min.x) / half.x - 1.0f, (local.y - Min.y) / half.y - 1.0f,
-		               (local.z - Min.z) / half.z - 1.0f);
-		LHPoint rotated(
-			direction.x * InverseMatrix.m[0] + direction.y * InverseMatrix.m[3] + direction.z * InverseMatrix.m[6],
-			direction.x * InverseMatrix.m[1] + direction.y * InverseMatrix.m[4] + direction.z * InverseMatrix.m[7],
-			direction.x * InverseMatrix.m[2] + direction.y * InverseMatrix.m[5] + direction.z * InverseMatrix.m[8]);
-		LHPoint ray(rotated.x / half.x, rotated.y / half.y, rotated.z / half.z);
+		LHPoint local;
+		TransformPoint(local, start, InverseMatrix);
+		LHPoint offset((local.x - Min.x) / halfX - 1.0f, (local.y - Min.y) / halfY - 1.0f,
+		               (local.z - Min.z) / halfZ - 1.0f);
+		float   c = offset * offset;
+		LHPoint rotated;
+		TransformVector(InverseMatrix, rotated, direction);
+		LHPoint ray(rotated.x / halfX, rotated.y / halfY, rotated.z / halfZ);
 		float   a = ray * ray;
 		if (a > COLLIDE_BOX_MIN_HALF_EXTENT)
 		{
 			float b = 2.0f * (ray * offset);
-			float discriminant = b * b - 4.0f * a * (offset * offset - 1.0f);
+			float discriminant = b * b - 4.0f * a * (c - 1.0f);
 			if (discriminant >= 0.0f)
 			{
-				float   root = sqrt(discriminant);
-				float   t = (-b - root) / (2.0f * a);
+				float root = sqrt(discriminant);
+				float t = -b - root;
+				t /= 2.0f * a;
 				LHPoint hit = offset + ray * t;
-				impact = LHPoint((hit.x + 1.0f) * half.x + Min.x, (hit.y + 1.0f) * half.y + Min.y,
-				                 (hit.z + 1.0f) * half.z + Min.z);
-				normal = LHPoint(hit.x * half.x, hit.y * half.y, hit.z * half.z);
+				impact = LHPoint((hit.x + 1.0f) * halfX + Min.x, (hit.y + 1.0f) * halfY + Min.y,
+				                 (hit.z + 1.0f) * halfZ + Min.z);
+				normal = LHPoint(hit.x * halfX, hit.y * halfY, hit.z * halfZ);
 				Matrix.TransformPoint(impact);
 				Matrix.TransformVector(normal);
 				normal.FastNormalize();

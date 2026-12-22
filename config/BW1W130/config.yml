@@ -3359,6 +3359,26 @@ add_relocations:
   - source: 0x0086886B
     type: x86_abs32
     target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+# DrawBox reads its static ring points through a base register, and compares against the end of the array.
+  - source: 0x0086D3DD
+    type: x86_abs32
+    target: '_?points@?1??DrawBox@CollideBox@@QAEXPAULH3DColor@@@Z@4PAY02ULHPoint@@A'
+    addend: 0x128
+  - source: 0x0086D420
+    type: x86_abs32
+    target: '_?points@?1??DrawBox@CollideBox@@QAEXPAULH3DColor@@@Z@4PAY02ULHPoint@@A'
+  - source: 0x0086D433
+    type: x86_abs32
+    target: '_?points@?1??DrawBox@CollideBox@@QAEXPAULH3DColor@@@Z@4PAY02ULHPoint@@A'
+    addend: 0xc
+  - source: 0x0086D443
+    type: x86_abs32
+    target: '_?points@?1??DrawBox@CollideBox@@QAEXPAULH3DColor@@@Z@4PAY02ULHPoint@@A'
+    addend: 0x18
+  - source: 0x0086D459
+    type: x86_abs32
+    target: '_?points@?1??DrawBox@CollideBox@@QAEXPAULH3DColor@@@Z@4PAY02ULHPoint@@A'
+    addend: 0x12c
 # LH3DLandscape::BlendCountry128 compares against the end of g_coeff plus 8 (dtk leaves the immediate unrelocated).
   - source: 0x00879590
     type: x86_abs32

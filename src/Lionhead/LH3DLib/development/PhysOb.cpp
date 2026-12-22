@@ -13,14 +13,6 @@
 
 float PhysOb::MaximumVelocity = PHYS_OB_MAXIMUM_VELOCITY;
 
-// BW1W120 007fcb30 BW1M119 inlined
-inline void __fastcall TransformVector(const LHMatrix& matrix, LHPoint& result, const LHPoint& vector)
-{
-	result.x = vector.x * matrix.m[0] + vector.y * matrix.m[3] + vector.z * matrix.m[6];
-	result.y = vector.x * matrix.m[1] + vector.y * matrix.m[4] + vector.z * matrix.m[7];
-	result.z = vector.x * matrix.m[2] + vector.y * matrix.m[5] + vector.z * matrix.m[8];
-}
-
 // BW1W120 inlined BW1M119 inlined
 inline void __fastcall InverseTransformVector(const LHMatrix& matrix, LHPoint& result, const LHPoint& vector)
 {
