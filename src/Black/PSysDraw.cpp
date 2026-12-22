@@ -61,8 +61,10 @@ const float ChainSunLight = 1.0f - CHAIN_AMBIENT_LIGHT;
 extern uint8_t DrawingAlpha;
 // BW1W120 00c0215d
 extern bool DrawingUseZSorter;
+#ifndef VERSION_BW1W100
 // BW1W120 0067c100
 bool AreTriangleIndicesInRange(GJVector<SLONGTriangle>* triangles, long num_vertices);
+#endif
 
 void PSysManager::AddDrawing(float interpolation, const LHPoint& pos)
 {
@@ -153,14 +155,7 @@ void AtomCore::DoDrawLoopDrawing(float interpolation)
 			long  frameIndex = (long)GJUtils::Linterp(PreviousFrameTime, FrameTime, frameFraction);
 			if (frameIndex > 0)
 			{
-				if (frameIndex < lastFrame)
-				{
-					frame = frameIndex;
-				}
-				else
-				{
-					frame = lastFrame;
-				}
+				frame = min(frameIndex, lastFrame);
 			}
 			else
 			{
@@ -271,7 +266,9 @@ void Particle3DObj::DrawAt(const DrawData& data)
 			forward.FastNormalizeInline();
 			LHPoint toCamera = pos - cameraPos;
 			toCamera.FastNormalizeInline();
-			float angle = (float)atan2(toCamera.z, toCamera.x) - (float)atan2(forward.z, forward.x);
+			float forwardYaw = atan2f(forward.z, forward.x);
+			float cameraYaw = atan2f(toCamera.z, toCamera.x);
+			float angle = (cameraYaw - forwardYaw);
 			Object3D->matrix.RotateY(angle);
 			Object3D->matrix.PreScale(1.0f, ((ParticleBaseMeshCreator*)Creator)->HeightStretch, 1.0f);
 			if (((ParticleBaseMeshCreator*)Creator)->UseScriptHightlightPulse)
@@ -290,12 +287,12 @@ void Particle3DObj::DrawAt(const DrawData& data)
 			LHPoint pos;
 			pos.Set(data.DrawPos->Transform.GetPos());
 			LHPoint toCamera = cameraPos - pos;
+			float   yaw = atan2f(toCamera.z, toCamera.x);
+			float   distance = sqrtf(toCamera.x * toCamera.x + toCamera.z * toCamera.z);
+			float   pitch = atan2f(toCamera.y, distance);
 			Object3D->matrix.SetIdentity();
 			PostScale(Object3D->matrix, data.DrawPos->Scale);
-			float pitch =
-				HALF_PI_F - atan2f(toCamera.y, (float)sqrt(toCamera.x * toCamera.x + toCamera.z * toCamera.z));
-			Object3D->matrix.PostRotateZ(pitch);
-			float yaw = atan2f(toCamera.z, toCamera.x);
+			Object3D->matrix.PostRotateZ(HALF_PI_F - pitch);
 			Object3D->matrix.PostRotateY(yaw);
 			Object3D->matrix.PostTranslation(pos);
 			Object3D->scale = data.DrawPos->Scale;
@@ -358,7 +355,7 @@ void Particle3DObjAnimTextured::DrawAt(const DrawData& data)
 
 static inline void boundfRef(float& value, float low, float high)
 {
-	value = value > low ? (value < high ? value : high) : low;
+	value = value > low ? min(value, high) : low;
 }
 
 void RenderParticleMist::DrawAt(const DrawData& data)
@@ -543,7 +540,7 @@ void Particle3DSprite::DrawAt(const DrawData& data)
 			Sprite->specular = LH3DColor(data.Specular);
 		}
 		uint8_t frame = FrameOffset + data.Frame;
-		Sprite->SetFrame(frame);
+		Sprite->SetOffset(frame);
 		if (PSysGlobal::DrawSprites)
 		{
 			if (DrawingUseZSorter)
@@ -701,14 +698,14 @@ void Chain::Draw()
 				long        jointIndex = segment + side;
 				ChainJoint& joint = Joints.Entry(jointIndex);
 				LHPoint&    normal = normals[segment * 2 + side];
-				normal.SetSize(Joints[jointIndex].Scale);
+				normal.SetLength(joint.Scale);
 				points[segment * CHAIN_POINTS_PER_SEGMENT + side * CHAIN_POINTS_PER_SIDE] = joint.Position + normal;
 				points[segment * CHAIN_POINTS_PER_SEGMENT + side * CHAIN_POINTS_PER_SIDE + 1] = joint.Position - normal;
 				if (UseDynamicLighting)
 				{
 					LHPoint segmentVector = Joints[segment + 1].Position - Joints[segment].Position;
 					LHPoint lightNormal = segmentVector ^ normal;
-					lightNormal *= InverseSquareRoot(lightNormal.GetNormeSq());
+					lightNormal *= InverseSquareRoot(lightNormal.GetSquareNorm());
 					float brightness = lightNormal * sun;
 					brightness = boundf(0.0f,
 					                    brightness < 0.0f ? CHAIN_AMBIENT_LIGHT
@@ -778,6 +775,7 @@ void Chain::Draw()
 	}
 }
 
+#ifndef VERSION_BW1W100
 bool AreTriangleIndicesInRange(GJVector<SLONGTriangle>* triangles, long num_vertices)
 {
 	for (long i = 0; i < triangles->GetSize(); i++)
@@ -791,6 +789,7 @@ bool AreTriangleIndicesInRange(GJVector<SLONGTriangle>* triangles, long num_vert
 	}
 	return true;
 }
+#endif
 
 void RenderParticleGJMesh::DrawAt(const DrawData& data)
 {
@@ -858,7 +857,7 @@ void RenderParticleGJMesh::DrawAt(const DrawData& data)
 					LHMatrix inverse;
 					inverse.SetInverse(data.DrawPos->Transform);
 					inverse.TransformPoint(sun);
-					sun.FastNormalizeInline();
+					sun.SetLength(1.0f);
 					for (k = 0; k < colours->GetSize(); k++)
 					{
 						long light =
@@ -874,19 +873,12 @@ void RenderParticleGJMesh::DrawAt(const DrawData& data)
 					LHMatrix inverse;
 					inverse.SetInverse(data.DrawPos->Transform);
 					inverse.TransformVector(view);
-					view.FastNormalizeInline();
+					view.SetLength(1.0f);
 					static float fadeStart = 0.7f;
 					for (k = 0; k < primitive.Colours.GetSize(); k++)
 					{
 						float fade = (float)fabs(-view.DotProductInline(primitive.Normals[k]));
-						if (fade < 0.0f)
-						{
-							fade = 0.0f;
-						}
-						else if (fade > 1.0f)
-						{
-							fade = 1.0f;
-						}
+						CLAMP(fade, 0.0f, 1.0f);
 						fade -= fadeStart;
 						if (fade < 0.0f)
 						{

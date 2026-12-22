@@ -289,13 +289,9 @@ struct LH3DMesh
 	{
 		uint8_t* data;
 		if (!IsContainsUV2())
-		{
 			data = NULL;
-		}
 		else
-		{
 			data = (uint8_t*)FootprintData + GetSizeFootprintData();
-		}
 		return data;
 	}
 	// BW1W120 00403bb0 BW1M119 01010ea0
@@ -378,7 +374,10 @@ struct LH3DMesh
 		{
 			return *(uint32_t*)GetEBoneData();
 		}
-		return 0;
+		else
+		{
+			return 0;
+		}
 	}
 	// BW1W120 0080d9b0 BW1M119 0107d800 (LHCombined Release)
 	uint8_t* GetTnLData()

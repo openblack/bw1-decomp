@@ -207,6 +207,10 @@ add_relocations:
   - source: 0x0052369E
     type: x86_abs32
     target: _FeatureTable
+  - source: 0x0052E9E7
+    type: x86_abs32
+    target: '?Infos@GFootballPositionInfo@@2PAV1@A'
+    addend: 0x168
   - source: 0x005EE184
     type: x86_rel32
     target: '_strnicmp'

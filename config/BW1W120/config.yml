@@ -234,6 +234,10 @@ add_relocations:
   - source: 0x0043E14E
     type: x86_rel32
     target: '_strnicmp'
+  - source: 0x00530F47
+    type: x86_abs32
+    target: '?Infos@GFootballPositionInfo@@2PAV1@A'
+    addend: 0x168
   - source: 0x005F33D4
     type: x86_rel32
     target: '_strnicmp'

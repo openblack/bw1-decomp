@@ -524,6 +524,17 @@
 0x0052F0CB call_rel32 0x00401879  # Fixed
 0x0052F1EB call_rel32 0x00401879  # Fixed
 0x0052F50B call_rel32 0x00401879  # Fixed
+0x00530EBB call_rel32 0x00401879  # FootBall
+0x0053137B call_rel32 0x00401879  # FootBall
+0x005313DB call_rel32 0x00401879  # FootBall
+0x0053142A call_indirect 0x008A9978  # FootBall: __imp__CoFileTimeToDosDateTime@12
+0x00531CDA call_indirect 0x008A900C  # FootBall: __imp__GetUserNameA@8
+0x0053275B call_rel32 0x00401879  # FootBall
+0x0053278A call_indirect 0x008A98B8  # FootBall: __imp__waveInUnprepareHeader@12
+0x00532E4B call_rel32 0x00401879  # FootBall
+0x00532FFA call_indirect 0x008A98FC  # FootBall: __imp__sendto@4
+0x00533B2A call_indirect 0x008A936C  # FootBall: __imp_?RawLogT@LHLogger@@QAEXPAD@Z
+0x00533DBB call_rel32 0x00401879  # FootBall
 0x00539A5B call_rel32 0x00401879  # Forest
 0x00539D6A call_indirect 0x008A901C  # Forest: __imp__TrackMouseEvent@4
 0x0053A00B call_rel32 0x00401879  # Forest
@@ -702,6 +713,10 @@
 0x005DD45A call_indirect 0x008A97AC  # IpSpecialDialog: __imp__ShellExecuteA@4
 0x005DD66A call_indirect 0x008A9990  # IpSpecialDialog: __imp_??1Dialup@@QAE@XZ
 0x005DDB7B call_rel32 0x004017F9  # JCGameBlock
+0x005DDF5B call_rel32 0x004017F9  # JCMisc
+0x005DE00B call_rel32 0x004017F9  # JCMisc
+0x005DE46B call_rel32 0x004017F9  # JCMisc
+0x005DF56B call_rel32 0x004017F9  # JCMisc
 0x005E1C7B call_rel32 0x004017F9  # LandAlignement
 0x005E22DB call_rel32 0x004017F9  # LandAlignement
 0x005E25BA call_indirect 0x008A9194  # LandAlignement: __imp__FindFirstFileA@8
@@ -878,6 +893,8 @@
 0x0066E0FB call_rel32 0x004017F9  # Pot
 0x006755AB call_rel32 0x004017F9  # PSysBase
 0x00677D3B call_rel32 0x004017F9  # PSysBeam
+0x0067A66B call_rel32 0x004017F9  # PSysDraw
+0x0067D49B call_rel32 0x004017F9  # PSysDraw
 0x0067D56B call_rel32 0x004017F9  # PSysEditor
 0x0067D8AB call_rel32 0x004017F9  # PSysEvents
 0x0067DC3B call_rel32 0x004017F9  # PSysEvents

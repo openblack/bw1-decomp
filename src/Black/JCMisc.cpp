@@ -99,14 +99,17 @@ uint32_t* CompressTattoo::Create(Creature* creature)
 	for (int i = 0; i < GTATTOO_SLOTS; i++)
 	{
 		TattooInfo* info = &creature->Tattoos[i];
-		if (info->Slot < GTATTOO_SLOTS && PlayerSymbol::UserSymbols[info->Type] != NULL)
+		if (info->Slot < GTATTOO_SLOTS)
 		{
-			uint32_t bit = 1 << info->Type;
-			if ((usedTypes & bit) == 0)
+			int type = info->Type;
+			if (PlayerSymbol::UserSymbols[type] != NULL)
 			{
-				numBlocks++;
+				if ((usedTypes & (1 << type)) == 0)
+				{
+					numBlocks++;
+				}
+				usedTypes |= 1 << type;
 			}
-			usedTypes |= bit;
 		}
 	}
 
@@ -116,23 +119,22 @@ uint32_t* CompressTattoo::Create(Creature* creature)
 	tattoo->NumBlocks = numBlocks;
 	tattoo->UsedSlots = 0;
 	uint8_t* block = (uint8_t*)(tattoo + 1);
-	uint32_t blockOffsets[PLAYER_SYMBOL_COUNT] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 	usedTypes = 0;
+	uint32_t blockOffsets[PLAYER_SYMBOL_COUNT] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 	for (int slot = 0; slot < GTATTOO_SLOTS; slot++)
 	{
 		TattooInfo* info = &creature->Tattoos[slot];
 		if (info->Slot < GTATTOO_SLOTS)
 		{
-			int       type = info->Type;
-			uint8_t** symbol = &PlayerSymbol::UserSymbols[type];
-			if (*symbol != NULL)
+			int type = info->Type;
+			if (PlayerSymbol::UserSymbols[type] != NULL)
 			{
 				tattoo->UsedSlots |= 1 << slot;
 				uint32_t bit = 1 << type;
 				if ((usedTypes & bit) == 0)
 				{
 					blockOffsets[type] = tattoo->Offsets[slot] = block - (uint8_t*)tattoo;
-					tattoo->CompressBlock(block, *symbol);
+					tattoo->CompressBlock(block, PlayerSymbol::UserSymbols[type]);
 					block += PLAYER_SYMBOL_COMPRESSED_SIZE;
 				}
 				else
@@ -547,7 +549,7 @@ float Intro::HandScale = 0.008f;
 
 void PlayerSymbol::CreateFinalTextureSymbols()
 {
-	char path[MAX_PATH];
+	char path[256];
 	GetTempPath(239, path);
 	strcat(path, PLAYER_SYMBOL_USER_LOGO_FILE);
 	for (uint32_t i = 0; i < _PLAYER_NAME_COUNT; i++)
@@ -567,8 +569,8 @@ void PlayerSymbol::CreateFinalTextureSymbols()
 		}
 		else if (GGame::g_game->GetPlayer(i)->GetLeaderInterfaceStatus() != NULL)
 		{
-			PlayerProfile* profile = (PlayerProfile*)GGame::g_game->network.session->GetUserData(
-				GGame::g_game->GetPlayer(i)->GetLeaderInterfaceStatus()->GetInterface()->player);
+			LHPlayer*      player = GGame::g_game->GetPlayer(i)->GetLeaderInterfaceStatus()->GetInterface()->player;
+			PlayerProfile* profile = (PlayerProfile*)GGame::g_game->network.session->GetUserData(player);
 			PlayerProfile* local = NULL;
 			if (i == GGame::g_game->MyPlayer()->GetPlayerNumber() &&
 			    GGame::g_game->GetPlayer(i)->GetLeaderInterfaceStatus() == GGame::g_game->MyInterfaceStatus())
@@ -580,7 +582,8 @@ void PlayerSymbol::CreateFinalTextureSymbols()
 			}
 			if (profile != NULL)
 			{
-				RebuildLocalTattoo(profile, GGame::g_game->GetPlayer(i)->GetCreature(), i, false,
+				LHPTR<Creature> creature = GGame::g_game->GetPlayer(i)->creature;
+				RebuildLocalTattoo(profile, creature.Get(), i, false,
 				                   GGame::g_game->GetPlayer(i)->GetLeaderInterfaceStatus() ==
 				                           GGame::g_game->MyInterfaceStatus()
 				                       ? path
@@ -665,12 +668,13 @@ static void BuildMipMap(uint8_t* data)
 	{
 		uint8_t* src = data;
 		data += size * size;
+		uint8_t* dest = data;
 		for (long y = 0; y < half; y++)
 		{
 			for (long x = 0; x < half; x++)
 			{
 				long i = y * 2 * size + x * 2;
-				data[y * half + x] = (src[i] + src[i + size + 1] + src[i + 1] + src[i + size]) / 4;
+				dest[y * half + x] = (src[i] + src[i + size + 1] + src[i + 1] + src[i + size]) / 4;
 			}
 		}
 		size /= 2;
@@ -987,7 +991,7 @@ void PetitNavire::PreDraw()
 		SetTransformSpecial(LaunchAnim, &Boat->matrix, Frame, transform);
 		Boat->matrix.RotateY(HALF_PI_F);
 		LHMatrix flip;
-		flip.SetIdentity();
+		flip.SetScale(1.0f);
 		flip._11 = -1.0f;
 		Boat->matrix.PreMultiply(flip);
 		float boatAltitude = LH3DIsland::GetAltitude(Boat->matrix.GetPos());
@@ -1018,13 +1022,12 @@ void PetitNavire::PreDraw()
 		direction *= Timer * PETIT_NAVIRE_SAIL_SPEED / PETIT_NAVIRE_MILLISECONDS_PER_SECOND;
 		pos += direction;
 		LHMatrix transform;
-		transform.SetIdentity();
-		transform.GetPos() = pos;
+		transform.Translation(pos);
 		transform.RotateY(QUARTER_PI_F);
 		SetTransformSpecial(SailAwayAnim, &Boat->matrix, Frame, transform);
 		Boat->matrix.RotateY(HALF_PI_F);
 		LHMatrix flip;
-		flip.SetIdentity();
+		flip.SetScale(1.0f);
 		flip._11 = -1.0f;
 		Boat->matrix.PreMultiply(flip);
 		Boat->color = PETIT_NAVIRE_BOAT_COLOR;
@@ -1076,7 +1079,9 @@ void PetitNavire::PostDraw()
 					for (int i = 0; i < PETIT_NAVIRE_SMOKE_PUFF_COUNT; i++)
 					{
 						LHPoint pos = Boat->matrix.GetPos();
-						pos += LHPoint(Random(-2.0f, 2.0f), 0.0f, Random(-20.0f, 20.0f));
+						float   z = Random(-20.0f, 20.0f);
+						pos.x += Random(-2.0f, 2.0f);
+						pos.z += z;
 						pos.x -= 10.0f;
 						pos.y += 7.0f;
 						SmokyStuff::Create(&pos, PETIT_NAVIRE_SMOKY_STUFF_TYPE, 7.0f,
@@ -1089,7 +1094,9 @@ void PetitNavire::PostDraw()
 				for (int i = 0; i < PETIT_NAVIRE_SMOKE_PUFF_COUNT; i++)
 				{
 					LHPoint pos = Boat->matrix.GetPos();
-					pos += LHPoint(Random(-2.0f, 2.0f), 0.0f, Random(-20.0f, 20.0f));
+					float   z = Random(-20.0f, 20.0f);
+					pos.x += Random(-2.0f, 2.0f);
+					pos.z += z;
 					SmokyStuff::Create(&pos, PETIT_NAVIRE_SMOKY_STUFF_TYPE, 5.0f, LH3DColor(0xb8, 0x8c, 0x38, 0xff));
 				}
 			}
@@ -1113,7 +1120,8 @@ void PetitNavire::PostDraw()
 			pos.z += (i - 2.5f) * 3.0f + 10.0f + SailorZOffsets[i];
 			pos.y = LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z));
 			Sailor->SetPosition(pos, -HALF_PI_F, 1.0f);
-			Sailor->SetCurrentCycleTime((Timer + SailorFrameOffsets[i]) % Sailor->GetCurrentAnim()->Duration);
+			long time = (Timer + SailorFrameOffsets[i]) % Sailor->GetCurrentAnim()->Duration;
+			Sailor->SetCurrentCycleTime(time);
 			LH3DIsland::GetColorAndSpecular(&Sailor->matrix.GetPos(), &Sailor->color, &Sailor->color);
 			Sailor->AddDrawing();
 		}
@@ -1136,8 +1144,7 @@ void PetitNavire::PostDraw()
 			matrix.PostMultiply(Boat->matrix);
 			Smoke[i].pos = matrix.GetPos();
 			Smoke[i].pos.y = 0.2f;
-			Smoke[i].Size = t * 30.0f + SmokeBaseSize;
-			Smoke[i].Aspect = 0.5f;
+			Smoke[i].SetShapeOnly(t * 30.0f + SmokeBaseSize, 0.5f);
 			float fade = t < FadeStart ? FadeStart : (t - FadeStart) / (1.0f - FadeStart);
 			*(uint32_t*)&Smoke[i].colour = (long)((1.0f - fade) * 255.0f) << 24 | 0xffffff;
 			if (fade > 0.2)
@@ -1147,7 +1154,7 @@ void PetitNavire::PostDraw()
 		}
 
 		matrix.SetRotationY(-1.0f);
-		matrix.GetPos().Set(-1.778f, 10.78f, 1.83f);
+		matrix.SetTranslateOnly(LHPoint(-1.778f, 10.78f, 1.83f));
 		matrix.PostMultiply(Boat->matrix);
 		Cow->SetPosition(matrix.GetPos(), 0.0f, 1.0f);
 		Cow->matrix = matrix;
@@ -1156,7 +1163,7 @@ void PetitNavire::PostDraw()
 		Cow->AddDrawing();
 
 		matrix.SetRotationY(-0.7f);
-		matrix.GetPos().Set(-1.778f, 10.78f, 3.83f);
+		matrix.SetTranslateOnly(LHPoint(-1.778f, 10.78f, 3.83f));
 		matrix.PostMultiply(Boat->matrix);
 		Cow->SetPosition(matrix.GetPos(), 0.0f, 1.0f);
 		Cow->matrix = matrix;
@@ -1165,7 +1172,7 @@ void PetitNavire::PostDraw()
 		Cow->AddDrawing();
 
 		matrix.SetScale(0.26f);
-		matrix.GetPos().Set(-5.708f, 10.854f, 3.199f);
+		matrix.SetTranslateOnly(LHPoint(-5.708f, 10.854f, 3.199f));
 		matrix.PostMultiply(Boat->matrix);
 		GrainPile->SetPosition(matrix.GetPos(), 0.0f, 1.0f);
 		GrainPile->matrix = matrix;
@@ -1355,14 +1362,7 @@ void CopyBlockComputerSymbol(LH3DSurfDesc* surface, long symbol, long block)
 		PLAYER_SYMBOL_NEMESIS_LOW_RES_PATH,
 	};
 
-	if (symbol < 0)
-	{
-		symbol = 0;
-	}
-	else if (symbol > PLAYER_SYMBOL_COMPUTER_COUNT - 1)
-	{
-		symbol = PLAYER_SYMBOL_COMPUTER_COUNT - 1;
-	}
+	CLAMP(symbol, 0, PLAYER_SYMBOL_COMPUTER_COUNT - 1);
 	char* name;
 	if (LH3DTexture::g_b_use_low_res)
 	{
