@@ -129,27 +129,28 @@ enum VILLAGER_STATE_RESULT
 #define VILLAGER_ADULT_SCALE               0.95f
 #define VILLAGER_CHANGE_TRIBE_SMOKE_COLOUR 0xffffffff
 
-#define VILLAGER_DROWNING_TURNS          10
-#define VILLAGER_DROWNING_DAMAGE         0.01f
-#define VILLAGER_VAGRANT_TOWN_DISTANCE   200.0f
-#define VILLAGER_INSPECT_OBJECT_DISTANCE 5.0f
-#define VILLAGER_BREEDER_ABODE_DISTANCE  300.0f
-#define VILLAGER_BREEDER_NO_ABODE_MIN    3.0f
-#define VILLAGER_BREEDER_NO_ABODE_RANGE  2.0f
-#define VILLAGER_CONGREGATE_PER_VILLAGER 0.025f
-#define VILLAGER_CONGREGATE_MAX_SCALE    1.0f
-#define VILLAGER_BREEDER_SEARCH_CELLS    9
-#define VILLAGER_CONGREGATE_RADIUS_RANGE 20.0f
-#define VILLAGER_CONGREGATE_MIN_RADIUS   10.0f
-#define VILLAGER_CHILL_OUT_CLEAR_SCALE   1.2f
-#define VILLAGER_CHILL_OUT_SPIRAL_RADIUS 5.0f
-#define VILLAGER_CHILL_OUT_SPIRAL_STEP   1.0f
-#define VILLAGER_VAGRANT_TENT_DISTANCE   5.0f
-#define VILLAGER_VAGRANT_WANDER_RANGE    20.0f
-#define VILLAGER_VAGRANT_WANDER_MIN      10.0f
-#define VILLAGER_WANDER_RADIUS           8.0f
-#define VILLAGER_WANDER_MIN_TURNS        30
-#define VILLAGER_WANDER_TURNS_RANGE      40
+#define VILLAGER_DROWNING_TURNS                  10
+#define VILLAGER_DROWNING_DAMAGE                 0.01f
+#define VILLAGER_VAGRANT_TOWN_DISTANCE           200.0f
+#define VILLAGER_INSPECT_OBJECT_DISTANCE         5.0f
+#define VILLAGER_BREEDER_ABODE_DISTANCE          300.0f
+#define VILLAGER_BREEDER_NO_ABODE_MIN            3.0f
+#define VILLAGER_BREEDER_NO_ABODE_RANGE          2.0f
+#define VILLAGER_CONGREGATE_PER_VILLAGER         0.025f
+#define VILLAGER_CONGREGATE_MAX_SCALE            1.0f
+#define VILLAGER_BREEDER_SEARCH_CELLS            9
+#define VILLAGER_CONGREGATE_RADIUS_RANGE         20.0f
+#define VILLAGER_CONGREGATE_MIN_RADIUS           10.0f
+#define VILLAGER_CHILL_OUT_CLEAR_SCALE           1.2f
+#define VILLAGER_CHILL_OUT_SPIRAL_RADIUS         5.0f
+#define VILLAGER_CHILL_OUT_SPIRAL_STEP           1.0f
+#define VILLAGER_VAGRANT_TENT_DISTANCE           5.0f
+#define VILLAGER_VAGRANT_WANDER_RANGE            20.0f
+#define VILLAGER_VAGRANT_WANDER_MIN              10.0f
+#define VILLAGER_WANDER_RADIUS                   8.0f
+#define VILLAGER_WANDER_MIN_TURNS                30
+#define VILLAGER_WANDER_TURNS_RANGE              40
+#define VILLAGER_MOVE_AROUND_FIRE_MAX_ITERATIONS 1000
 
 #define BROKEN_HOME_TENT_DISTANCE     5.0f
 #define BROKEN_HOME_TENT_MIN_DISTANCE 5.0f
@@ -1246,7 +1247,7 @@ public:
 	// BW1W120 0075a2a0 BW1M119 0109d250
 	bool32_t ExitFarming(unsigned char state);
 	// BW1W120 0075a3d0 BW1M119 015822b0
-	bool32_t DecideHowToPutOutFire(FireEffect* param_1);
+	bool32_t DecideHowToPutOutFire(FireEffect* fire);
 	// BW1W120 0075a760
 	void FUN_0075a760();
 	// BW1W120 0075a770 BW1M119 01581b70
@@ -1254,7 +1255,7 @@ public:
 	// BW1W120 0075a7e0 BW1M119 01581830
 	bool32_t MoveAroundFire();
 	// BW1W120 0075aa90 BW1M119 01581690
-	bool32_t GetFireFightingPos(FireEffect* param_1, MapCoords* param_2);
+	bool32_t GetFireFightingPos(FireEffect* fire, MapCoords* pos);
 	// BW1W120 0075aba0 BW1M119 01581540
 	bool32_t AreWeAtFireFightingPos(FireEffect* fire, float extra_distance);
 	// BW1W120 0075ac50 BW1M119 015812c0
@@ -1262,13 +1263,13 @@ public:
 	// BW1W120 0075ad90 BW1M119 01581240
 	bool32_t IsValidFire(FireEffect* fire_effect);
 	// BW1W120 0075adc0 BW1M119 015810b0
-	bool32_t EnterPutOutFire(unsigned char param_1, unsigned char param_2);
+	bool32_t EnterPutOutFire(unsigned char current_state, unsigned char destination_state);
 	// BW1W120 0075ae80 BW1M119 01580f10
-	bool32_t ExitPutOutFire(unsigned char param_1);
+	bool32_t ExitPutOutFire(unsigned char state);
 	// BW1W120 0075af30 BW1M119 01580e30
-	bool32_t EnterOnFire(unsigned char param_1, unsigned char param_2);
+	bool32_t EnterOnFire(unsigned char current_state, unsigned char destination_state);
 	// BW1W120 0075af80 BW1M119 01580d40
-	bool32_t ExitOnFire(unsigned char fire_effect);
+	bool32_t ExitOnFire(unsigned char state);
 	// BW1W120 0075afe0 BW1M119 01580cd0
 	bool32_t PutOutFireWithWater();
 	// BW1W120 0075b000 BW1M119 01580c60
