@@ -5565,6 +5565,8 @@
 0x007EC385 copy_run 0x007EC324  # LHStringOps
 0x007EC3A8 copy_run 0x007EC385  # LHStringOps
 0x007EC3C8 copy_run 0x007EC3A8  # LHStringOps
+0x007EFCD1 padding_bytes feffff5f5e5d33c05b83e9d9ffffff  # LHDrawSprite
+0x007EFCF1 padding_bytes 00000090909090909090e9d1ffffff  # LHDrawSprite
 0x007F3711 padding_bytes 5f5e5db8020000005b83e98affffff  # LHSpriteList
 0x007F3786 padding_bytes 00b8030000005bc20400  # LHSpriteList
 0x007F3809 padding_bytes 0000005bc20400  # LHSpriteList
