@@ -81,9 +81,19 @@ struct InnerRoom
 
 	// BW1W120 00795030 BW1M119 01544ee0
 	InnerRoom();
+	// BW1W120 00795090 BW1M119 01544df0
+	~InnerRoom();
 
 	// Non-virtual methods
 
+	// BW1W120 007950b0 BW1M119 01544d10
+	void InitLights(char* name);
+	// BW1W120 00795140 BW1M119 01544b70
+	void CloseLights();
+	// BW1W120 00795210 BW1M119 01544980
+	void InitMesh(const LHPoint& position, char* mesh_name, char* floor_mesh_name);
+	// BW1W120 007952c0 BW1M119 015448b0
+	void CloseMesh();
 	// BW1W120 007954a0 BW1M119 015442d0
 	void DrawGlow(bool reflection);
 	// BW1W120 00795430 BW1M119 01544520
@@ -94,6 +104,10 @@ struct InnerRoom
 	static void SetDoorMatrices();
 	// BW1W120 00794f70 BW1M119 01544f90
 	static void FastCloseDoor();
+	// BW1W120 00794d30 BW1M119 01545270
+	static void UpdateDoorState(float delta_time);
+	// BW1W120 00794f30 BW1M119 01545040
+	static void OpenDoor(int door, float position, float speed);
 };
 
 class TempleRoom
@@ -185,8 +199,16 @@ public:
 	static void AddNewLine(wchar_t* text);
 	// BW1W120 0079a680 BW1M119 015456b0
 	static void InitCommon();
+	// BW1W120 0079a690 BW1M119 01545670
+	static void DestroyCommon();
+	// BW1W120 0079a720 BW1M119 01545480
+	static void OnClearMap();
 	// BW1W120 0079a8d0 BW1M119 0154adc0
 	static void AddRawText(wchar_t* text, wchar_t* raw_text);
+	// BW1W120 0079c550 BW1M119 015491e0
+	static void SubstituteInteger(wchar_t* text, wchar_t* source, unsigned long value);
+	// BW1W120 0079c650 BW1M119 01549050
+	static void SubstituteText(wchar_t* text, wchar_t* source, wchar_t* replacement);
 	// BW1W120 0079c770 BW1M119 015489f0
 	static void SeeIfAnyCuttingUpOfTheTextNeedsDoing(wchar_t* text, wchar_t* new_text);
 #ifdef VERSION_BW1WCI
@@ -198,9 +220,13 @@ public:
 #endif
 	// BW1W120 0079a6a0 BW1M119 015455f0
 	static long FindProperTextOffset(unsigned long num_lines, long offset);
+	// BW1W120 00799190 BW1M119 015475d0
+	static void StartFadeToOutsideWorld();
 	// BW1W120 007991c0 BW1M119 015469c0
 	static unsigned long FormatTextureForScroll(LH3DTexture* texture, GatheringText* font, wchar_t* text,
 	                                            unsigned long offset, SubmeshName* sub_mesh);
+	// BW1W120 0079a2c0 BW1M119 01545cf0
+	static void ResetScrollTexture(LH3DTexture* texture, unsigned long offset);
 
 	// Constructors
 
