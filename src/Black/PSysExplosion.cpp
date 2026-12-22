@@ -244,7 +244,7 @@ static inline void AddWaterCircle(const LHPoint& position, float growth)
 			GWater::g_circle[i].Aspect = 1.0f;
 			GWater::g_circle[i].Frame = GWATER_PLOUF_FRAME;
 			GWater::g_circle[i].Angle = 0.0f;
-			GWater::g_circle[i].Colour = 0xffffffff;
+			GWater::g_circle[i].Colour = LH3D_COLOR_WHITE;
 			GWater::g_circle[i].AgeSpeed = 1.0f;
 			GWater::g_count_activated_circle++;
 			return;
@@ -627,7 +627,7 @@ void ClipToPlane(LHPlane& plane, GJMesh* source, GJMesh* front, GJMesh* back)
 						}
 						if (hasColours)
 						{
-							cutColours[cut] = LH3DColor(0xffffffff);
+							cutColours[cut] = LH3DColor(LH3D_COLOR_WHITE);
 						}
 					}
 
