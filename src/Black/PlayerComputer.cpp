@@ -530,6 +530,22 @@ bool32_t GComputerSeen::IsTargetAvailable()
 	return Target->IsAvailable();
 }
 
+void GComputerSeen::ValidateAll(LHLinkedList<GComputerSeen*>& list)
+{
+	LHLinkedNode<GComputerSeen*>* node = list.GetStart();
+	while (node != NULL)
+	{
+		GComputerSeen*                seen = node->payload;
+		LHLinkedNode<GComputerSeen*>* next = node->next.Get();
+		if (!seen->IsTargetAvailable())
+		{
+			list.Remove(seen);
+			seen->ToBeDeleted(false);
+		}
+		node = next;
+	}
+}
+
 MapCoords GComputerPlayer::GetHandPos()
 {
 	return ActionState->Pos;
@@ -548,6 +564,18 @@ void GComputerPlayer::ValidateLookAndLearn()
 		}
 		learn = next;
 	}
+}
+
+bool GComputerAttitudeToPlayer::SaveAttitude(LHOSFile& file)
+{
+	file.Write(&Attitude, sizeof(Attitude), NULL);
+	return true;
+}
+
+bool GComputerAttitudeToPlayer::LoadAttitude(LHOSFile& file)
+{
+	file.Read(&Attitude, sizeof(Attitude), NULL);
+	return true;
 }
 
 void GComputerPlayer::OnEndOfClearMap()
@@ -595,6 +623,42 @@ GComputerSeen::GComputerSeen(GameThing* target)
 	SeenTurn = GGame::g_game->data.GameTurn;
 }
 
+void GComputerSeen::CleanList(LHLinkedList<GComputerSeen*>& list, unsigned long max_age)
+{
+	uint32_t now = GGame::g_game->data.GameTurn;
+	for (LHLinkedNode<GComputerSeen*>* node = list.GetStart(); node != NULL;)
+	{
+		GComputerSeen*                seen = node->payload;
+		LHLinkedNode<GComputerSeen*>* next = node->next.Get();
+		if (now - seen->SeenTurn > max_age)
+		{
+			list.Remove(seen);
+			seen->ToBeDeleted(false);
+		}
+		node = next;
+	}
+}
+
+GComputerSeen* GComputerSeen::GetComputerSeen(LHLinkedList<GComputerSeen*>& list, GameThing* thing)
+{
+	if (thing != NULL && thing->IsAvailable())
+	{
+		GComputerSeen* seen = thing->GetComputerSeen();
+		if (seen != NULL && seen->IsAvailable())
+		{
+			for (LHLinkedNode<GComputerSeen*>* node = list.GetStart(); node != NULL; node = node->next.Get())
+			{
+				if (node->payload->Target == seen)
+				{
+					return NULL;
+				}
+			}
+			return seen;
+		}
+	}
+	return NULL;
+}
+
 GComputerLookAndLearn::GComputerLookAndLearn(CPDesireNode* node, GameThing* object, float& value, int count,
                                              unsigned long time)
 {
@@ -605,4 +669,34 @@ GComputerLookAndLearn::GComputerLookAndLearn(CPDesireNode* node, GameThing* obje
 	LastValue = StartValue = value;
 	StartTurn = GGame::g_game->data.GameTurn;
 	Count = count;
+}
+
+bool32_t GComputerLookAndLearn::UpdateAndValidate()
+{
+	if (GGame::g_game->data.GameTurn - StartTurn > Duration)
+	{
+		if (*Value == StartValue && *Value == LastValue)
+		{
+			Node->LearntValue *= 0.5f;
+		}
+		return false;
+	}
+	if (Object != NULL && Object->IsAvailable())
+	{
+		if (*Value != LastValue)
+		{
+			Node->LearntValue += LastValue - *Value;
+			CLAMP(Node->LearntValue, 0.0f, 1.0f);
+			LastValue = *Value;
+		}
+		return true;
+	}
+	if (Count != 0)
+	{
+		Node->LearntValue += 1.0f;
+		Node->LearntValue = Node->LearntValue < 1.0f ? 1.0f : Node->LearntValue;
+		return false;
+	}
+	Node->LearntValue *= 0.5f;
+	return false;
 }
