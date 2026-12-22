@@ -16769,6 +16769,7 @@ _$E_0068C9B0 = .text:0x0068C9B0; // type:function size:0x20 scope:local
 ?AddTempBand@PHandFX@@QAEXM@Z = .text:0x0068CD30; // type:function size:0x70
 ?AddChargeBand@PHandFX@@QAEXM@Z = .text:0x0068CDA0; // type:function size:0xF0
 ?DoRemoveFromHandVisual@PHandFX@@UAEXXZ = .text:0x0068CE90; // type:function size:0xD0 scope:global
+?AddReversedBands@PHandFX@@QAEXXZ = .text:0x0068CF60; // type:function size:0x96
 ?RemovePermBand@PHandFX@@QAEXXZ = .text:0x0068D000; // type:function size:0x60
 ?RemoveAllPermBands@PHandFX@@UAEXXZ = .text:0x0068D060; // type:function size:0x60
 ?Draw@PHandFX@@QAEXM@Z = .text:0x0068D0C0; // type:function size:0x5F0

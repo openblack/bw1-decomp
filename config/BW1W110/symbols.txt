@@ -15356,6 +15356,7 @@ fn_00681F00 = .text:0x00681F00; // type:function size:0x30
 ?AddTempBand@PHandFX@@QAEXM@Z = .text:0x00682290; // type:function size:0x70
 ?AddChargeBand@PHandFX@@QAEXM@Z = .text:0x00682300; // type:function size:0xF0
 ?DoRemoveFromHandVisual@PHandFX@@UAEXXZ = .text:0x006823F0; // type:function size:0xD0
+?AddReversedBands@PHandFX@@QAEXXZ = .text:0x006824C0; // type:function size:0x96
 ?RemovePermBand@PHandFX@@QAEXXZ = .text:0x00682560; // type:function size:0x60
 ?RemoveAllPermBands@PHandFX@@UAEXXZ = .text:0x006825C0; // type:function size:0x60
 ?Draw@PHandFX@@QAEXM@Z = .text:0x00682620; // type:function size:0x5F0

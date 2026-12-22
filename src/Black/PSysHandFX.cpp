@@ -189,6 +189,20 @@ void PHandFX::DoRemoveFromHandVisual()
 	Bands.InsertIntoList(band);
 }
 
+void PHandFX::AddReversedBands()
+{
+	float delay = 0.0f;
+	for (int band = 0; band < HAND_FX_REVERSED_BAND_COUNT; band++)
+	{
+		Band* newBand =
+			NEW(322) Band(BandMesh, Bands.Count * HAND_FX_REVERSED_BAND_INDEX_STEP, delay, false, ReversedBandDuration,
+		                  HAND_FX_REVERSED_BAND_START_ALPHA, HAND_FX_REVERSED_BAND_END_ALPHA, true,
+		                  HAND_FX_REVERSED_BAND_COLOUR, HAND_FX_REVERSED_BAND_COLOUR);
+		Bands.InsertIntoList(newBand);
+		delay += ReversedBandSpacing;
+	}
+}
+
 void PHandFX::RemovePermBand()
 {
 	if (PermBands.Count != 0)

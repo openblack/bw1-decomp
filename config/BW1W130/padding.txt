@@ -3397,6 +3397,7 @@
 0x0068EB86 padding_bytes 5db0015b83c40cc20400  # PSysGesture
 0x00690A01 padding_bytes 5914d84920d8442404d95920c20400  # PSysGesture
 0x00691405 padding_bytes 0000005f8bc65e5bc22800  # PSysHandFX
+0x006918F6 padding_bytes 83c408c390e9b4fcffff  # PSysHandFX
 0x00691951 padding_bytes 00d8442408d95c240875e996ffffff  # PSysHandFX
 0x006927A7 padding_bytes 81c4e4000000c20c00  # PSysHandFX
 0x00692B24 padding_bytes 171b00c74610000000005ec3  # PSysHandFX

@@ -27,28 +27,33 @@ struct LHPoint;
 #define HAND_FX_HELD_OBJECT_GLOW 0.8f
 #define HAND_FX_GLOW_VISIBLE     0.01f
 
-#define HAND_FX_BAND_SCALE              10.0f
-#define HAND_FX_BAND_FIELD_0X10         100.0f
-#define HAND_FX_BAND_SPIN_SPEED         12.0f
-#define HAND_FX_BAND_HEIGHT             10.0f
-#define HAND_FX_BAND_SPACING            40.0f
-#define HAND_FX_CHARGE_END_ALPHA_WEAK   15
-#define HAND_FX_CHARGE_START_ALPHA_WEAK 3
-#define HAND_FX_CHARGE_END_ALPHA_FULL   50
-#define HAND_FX_CHARGE_START_ALPHA_FULL 5
-#define HAND_FX_CHARGE_DURATION_WEAK    3.5f
-#define HAND_FX_CHARGE_DURATION_FULL    1.0f
-#define HAND_FX_CHARGE_INTERVAL_WEAK    6.0f
-#define HAND_FX_CHARGE_INTERVAL_FULL    0.3f
-#define HAND_FX_TEMP_BAND_END_ALPHA     120
-#define HAND_FX_TEMP_BAND_START_ALPHA   20
-#define HAND_FX_PERM_BAND_END_ALPHA     130
-#define HAND_FX_PERM_BAND_START_ALPHA   20
-#define HAND_FX_BAND_DURATION           0.85f
-#define HAND_FX_BAND_START_DISTANCE     4.0f
-#define HAND_FX_BAND_START_SCALE        0.5f
-#define HAND_FX_GLOW_SCROLL_SPEED       -20.0f
-#define HAND_FX_GLOW_FRAME_COUNT        32
+#define HAND_FX_BAND_SCALE                10.0f
+#define HAND_FX_BAND_FIELD_0X10           100.0f
+#define HAND_FX_BAND_SPIN_SPEED           12.0f
+#define HAND_FX_BAND_HEIGHT               10.0f
+#define HAND_FX_BAND_SPACING              40.0f
+#define HAND_FX_CHARGE_END_ALPHA_WEAK     15
+#define HAND_FX_CHARGE_START_ALPHA_WEAK   3
+#define HAND_FX_CHARGE_END_ALPHA_FULL     50
+#define HAND_FX_CHARGE_START_ALPHA_FULL   5
+#define HAND_FX_CHARGE_DURATION_WEAK      3.5f
+#define HAND_FX_CHARGE_DURATION_FULL      1.0f
+#define HAND_FX_CHARGE_INTERVAL_WEAK      6.0f
+#define HAND_FX_CHARGE_INTERVAL_FULL      0.3f
+#define HAND_FX_TEMP_BAND_END_ALPHA       120
+#define HAND_FX_TEMP_BAND_START_ALPHA     20
+#define HAND_FX_PERM_BAND_END_ALPHA       130
+#define HAND_FX_PERM_BAND_START_ALPHA     20
+#define HAND_FX_REVERSED_BAND_COUNT       10
+#define HAND_FX_REVERSED_BAND_INDEX_STEP  10
+#define HAND_FX_REVERSED_BAND_START_ALPHA 20
+#define HAND_FX_REVERSED_BAND_END_ALPHA   100
+#define HAND_FX_REVERSED_BAND_COLOUR      0x080808
+#define HAND_FX_BAND_DURATION             0.85f
+#define HAND_FX_BAND_START_DISTANCE       4.0f
+#define HAND_FX_BAND_START_SCALE          0.5f
+#define HAND_FX_GLOW_SCROLL_SPEED         -20.0f
+#define HAND_FX_GLOW_FRAME_COUNT          32
 
 #define HAND_FX_BAND_SPIN_STAGGER     0.2f
 #define HAND_FX_OPAQUE                0xff000000
@@ -253,6 +258,8 @@ public:
 	void AddTempBand(float delay);
 	// BW1W120 0068cda0 BW1M119 inlined
 	void AddChargeBand(float fraction);
+	// BW1W120 0068cf60 BW1M119 null
+	void AddReversedBands();
 	// BW1W120 0068d000 BW1M119 inlined
 	void RemovePermBand();
 };
