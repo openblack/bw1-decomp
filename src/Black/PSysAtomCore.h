@@ -97,11 +97,11 @@ public:
 	void LocalToGlobal(LHPoint* pos) const;
 	// BW1W120 006752d0 BW1M119 inlined
 	void LocalToGlobal(LHMatrix* matrix) const;
-	// BW1W120 00675330 BW1M119 null
+	// BW1W120 00675330 BW1M119 inlined
 	void GlobalToLocal(LHMatrix* matrix) const;
 	// BW1W120 00675410 BW1M119 0101bd00
 	void GlobalToLocal(LHPoint* pos) const;
-	// BW1W120 00674b80 BW1M119 null
+	// BW1W120 00674b80 BW1M119 inlined
 	void GetCurrentParentGlobalPos(LHPoint* pos);
 	// BW1W120 00674bd0 BW1M119 inlined
 	void InsertIntoAtomList(AtomCore* core);
@@ -127,7 +127,7 @@ public:
 	void ApplyModifiers();
 	// BW1W120 00674f80 BW1M119 013e9a90
 	void RecursiveMoveAllGlobalAtomsBy(const LHPoint& offset);
-	// BW1W120 00674df0 BW1M119 null
+	// BW1W120 00674df0 BW1M119 inlined
 	long CountModifiersOfType(long flags);
 	// BW1W120 00674e50 BW1M119 01065520
 	bool IsThereAModifierOfType(long flags);
@@ -137,11 +137,11 @@ public:
 	void AddModifiersOfGroup(long group);
 	// BW1W120 00674ef0 BW1M119 inlined
 	void AddModifier(const AtomCollectionModifier* modifier);
-	// BW1W120 00674f30 BW1M119 null
+	// BW1W120 00674f30 BW1M119 inlined
 	void AddModifierToGroup(long group, const AtomCollectionModifier* modifier);
 	// BW1W120 00675010 BW1M119 inlined
 	void RemoveModifiersOfType(long flags);
-	// BW1W120 00675090 BW1M119 null
+	// BW1W120 00675090 BW1M119 inlined
 	void RemoveModifiersOfTypeFromGroup(long group, long flags);
 
 	template <class T> void FindModifier(const T*& modifier) const
@@ -292,7 +292,7 @@ public:
 	void LocalToGlobal(LHMatrix* matrix) const;
 	// BW1W120 00673d40 BW1M119 0101bc90
 	void GlobalToLocal(LHPoint* pos) const;
-	// BW1W120 00673d60 BW1M119 null
+	// BW1W120 00673d60 BW1M119 inlined
 	void GlobalToLocal(LHMatrix* matrix) const;
 	// BW1W120 00673d80 BW1M119 013ec870
 	void CalculateGlobalPos(LHPoint* pos) const;
@@ -324,7 +324,7 @@ public:
 	PSysSound* GetSoundOfAction(long action);
 	// BW1W120 00674570 BW1M119 013eb150
 	bool HasActiveSoundOfAction(long action);
-	// BW1W120 006745b0 BW1M119 null
+	// BW1W120 006745b0 BW1M119 inlined
 	bool HasActiveSound();
 	// BW1W120 006745d0 BW1M119 0109f6c0
 	void StartSound(const PSysSoundAction& action);
