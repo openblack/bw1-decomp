@@ -426,7 +426,7 @@ CPDesireTopLayer::CPDesireTopLayer(PLAYER_INTERACTS_WITH top_layer, CPDesireNode
 	}
 }
 
-// BW1W120 00d47f68 BW1M119 null
+// BW1W120 00d47f68 BW1M119 01b432ac
 static CPDesireNodeInfo CPDecisionPlayerInfo("Master Decision Tree", NULL, NULL, NULL, 1.0f, 1.0f, 1.0f, 0);
 
 CPDecisionPlayer::CPDecisionPlayer() : CPDesireNode(&CPDecisionPlayerInfo, NULL)
