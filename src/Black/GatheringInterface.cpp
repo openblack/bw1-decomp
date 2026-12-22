@@ -280,12 +280,10 @@ void GatheringBox::Init(uint32_t background_style, uint32_t tall_background,
 	PlayerList->ScrollbackWidth = buttonSize - 2;
 	PlayerList->DrawHighlightBox = false;
 	PeopleList = &::PeopleList;
-	int listWidth = 520;
-	if (LHSys::TheSystem.screen.width - 50 <= 520)
-		listWidth = LHSys::TheSystem.screen.width - 50;
+	int listWidth = min(520, LHSys::TheSystem.screen.width - 50);
 	QuickChatList = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 245)
 		SetupList(GATHERING_CONTROL_ID_LIST, SetupThing::unadjustx(width - listWidth), SetupThing::unadjusty(20),
-	              SetupThing::unadjustsize(listWidth), SetupThing::unadjustsize(LHSys::TheSystem.screen.height / 2));
+	              SetupThing::unadjustsize(listWidth), SetupThing::unadjustsize(LHSys::TheSystem.screen.Height() / 2));
 	QuickChatList->text_size = ChatEdit->text_size;
 	QuickChatList->ScrollbackWidth = buttonSize - 2;
 	QuickChatList->UseColorBackground = false;
