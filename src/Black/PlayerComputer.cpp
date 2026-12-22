@@ -1186,7 +1186,7 @@ bool32_t GComputerLookAndLearn::UpdateAndValidate()
 	if (Count != 0)
 	{
 		Node->LearntValue += 1.0f;
-		Node->LearntValue = Node->LearntValue < 1.0f ? 1.0f : Node->LearntValue;
+		Node->LearntValue = max(1.0f, Node->LearntValue);
 		return false;
 	}
 	Node->LearntValue *= 0.5f;
