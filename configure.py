@@ -751,7 +751,7 @@ cflags_gamecode = [*cflags_runblack, "/G6"]
 # LH3DLib was also compiled for Pentium Pro, like LH3DP3.cpp's ICC banner says:
 # without /G6, LH3DMath::GetYAngle and the LH3DObjectCollide functions schedule
 # their integer instructions differently around the x87 code.
-cflags_lh3dlib = lh3dlib_includes([*cflags_runblack, "/G6"])
+cflags_lh3dlib = lh3dlib_includes([*cflags_runblack, "/G6", "/D_LH_3D_LIB_"])
 # 1.00 was built with function-level linking: every function is its own COMDAT,
 # so the link folds identical bodies (/OPT:ICF) and drops unreferenced ones
 # (/OPT:REF, lld's default without /debug).

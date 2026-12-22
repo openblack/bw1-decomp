@@ -3793,6 +3793,10 @@ add_relocations:
     type: x86_abs32
     target: '?g_coeff@LH3DLandscape@@2PAY03KA'
     addend: 0x1008
+# GetCharIndex indexes name_characters with a base displacement in lea.
+  - source: 0x008806F2
+    type: x86_abs32
+    target: '_name_characters'
 # SRTextured.cpp's DrawCollide and DrawMaskForBuildingPos: the triangle corners' g_cache_t_points entries (dtk leaves
 # the lea displacement unrelocated).
   - source: 0x00886611

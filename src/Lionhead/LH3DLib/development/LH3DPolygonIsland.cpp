@@ -1,13 +1,16 @@
 #include "LH3DPolygonIsland.h"
 
-#include <ctype.h>   /* For tolower */
-#include <math.h>    /* For sin, cos, sqrt, asin */
-#include <stdlib.h>  /* For rand */
-#include <string.h>  /* For memset, memcpy, strlen */
-#include <windows.h> /* For DebugBreak */
+#include <ctype.h>    /* For tolower */
+#include <io.h>       /* For _chmod */
+#include <sys/stat.h> /* For _S_IREAD, _S_IWRITE */
+#include <math.h>     /* For sin, cos, sqrt, asin */
+#include <stdlib.h>   /* For rand */
+#include <string.h>   /* For memset, memcpy, strlen, strcpy */
+#include <windows.h>  /* For DebugBreak */
 
 #include <Lionhead/LH3DLib/development/LH3DMath.h> /* For HALF_PI_F, TWO_PI, DEGREES_TO_RADIANS */
 #include <Lionhead/LH3DLib/development/LHPoint.h>  /* For LHPoint */
+#include <Lionhead/LHFile/ver3.0/LHFile.h>         /* For LHFile, LHSegment */
 
 #define NAME_CHARACTERS_END '\xff'
 
@@ -17,6 +20,9 @@ static int GetSeedFromName(char* name);
 static uint8_t GetCharIndex(char c);
 // BW1W120 0087d720 BW1M119 inlined
 static bool IsTooSteep(int x, int y, float* heights);
+// Inliner IL size: 114
+// BW1W120 inlined BW1M119 01057160 (LHCombined Release)
+static inline void GetNormal(LHPoint& here, LHPoint& right, LHPoint& below, LHPoint& normal);
 // BW1W120 0087eeb0 BW1M119 01087310 (LHCombined Release)
 static void SmoothAtPosition(float* dest, float* src, int x, int y, float strength, int radius);
 
@@ -253,7 +259,7 @@ void LH3DPolygonIsland::Generate(char* name, int complexity, float town_density,
 	{
 		LevelGroup group;
 		float      delta = (rand() % (int)(step * 1000.0f)) / 1000.0f + t;
-		Group->Levels.GetAtPosition(0)->SplineAt(delta, &point);
+		Group->GetBase()->SplineAt(delta, &point);
 		t += step;
 		float size = (rand() % 300) / 1000.0f;
 		float radius = (rand() % 6283) / 1000.0f;
@@ -266,67 +272,10 @@ void LH3DPolygonIsland::Generate(char* name, int complexity, float town_density,
 	Group->GenerateBumpyLevels(complexity);
 	Group->GenerateGlobalMap();
 
-	char*                                               map = Group->GlobalMap;
-	PresenceMap<LH3D_POLYGON_ISLAND_PRESENCE_MAP_SIZE>& presence = Group->Presence;
-	int                                                 scale = LH3D_POLYGON_ISLAND_MAP_SIZE / presence.Size;
-	presence.Reset(false);
-	for (int px = 0; px < presence.Size; px++)
-	{
-		for (int py = 0; py < presence.Size; py++)
-		{
-			for (int i = 0; i < scale; i++)
-			{
-				for (int j = 0; j < scale; j++)
-				{
-					if (map[(py * scale + j) * LH3D_POLYGON_ISLAND_MAP_SIZE + px * scale + i])
-						presence.Set(px, py, true, LH3D_POLYGON_ISLAND_PRESENCE_MAP_SIZE);
-				}
-			}
-		}
-	}
-
-	{
-		PresenceMap<LH3D_POLYGON_ISLAND_PRESENCE_MAP_SIZE>& erode = Group->Presence;
-		PresenceNode nodes[LH3D_POLYGON_ISLAND_PRESENCE_MAP_SIZE][LH3D_POLYGON_ISLAND_PRESENCE_MAP_SIZE];
-		for (int pass = 0; pass < 2; pass++)
-		{
-			for (int x = 0; x < erode.Size; x++)
-			{
-				for (int y = 0; y < erode.Size; y++)
-				{
-					nodes[x][y].Present = erode.CountNeighbours(x, y) == 8;
-				}
-			}
-			memcpy(erode.Nodes, nodes, sizeof(nodes));
-		}
-	}
-	{
-		PresenceMap<LH3D_POLYGON_ISLAND_PRESENCE_MAP_SIZE>& grow = Group->Presence;
-		PresenceNode nodes[LH3D_POLYGON_ISLAND_PRESENCE_MAP_SIZE][LH3D_POLYGON_ISLAND_PRESENCE_MAP_SIZE];
-		for (int x = 0; x < grow.Size; x++)
-		{
-			for (int y = 0; y < grow.Size; y++)
-			{
-				nodes[x][y].Present = (char)grow.CountNeighbours(x, y) > 1;
-			}
-		}
-		memcpy(grow.Nodes, nodes, sizeof(nodes));
-	}
-	{
-		PresenceMap<LH3D_POLYGON_ISLAND_PRESENCE_MAP_SIZE>& edge = Group->Presence;
-		PresenceNode nodes[LH3D_POLYGON_ISLAND_PRESENCE_MAP_SIZE][LH3D_POLYGON_ISLAND_PRESENCE_MAP_SIZE];
-		for (int x = 0; x < edge.Size; x++)
-		{
-			for (int y = 0; y < edge.Size; y++)
-			{
-				if (edge.Get(x, y, LH3D_POLYGON_ISLAND_PRESENCE_MAP_SIZE))
-					nodes[x][y].Present = edge.CountNeighbours(x, y) != 8;
-				else
-					nodes[x][y].Present = false;
-			}
-		}
-		memcpy(edge.Nodes, nodes, sizeof(nodes));
-	}
+	Group->Presence.Generate(Group->GetGlobalMap(), LH3D_POLYGON_ISLAND_MAP_SIZE);
+	Group->Presence.Erode(2);
+	Group->Presence.Grow(1);
+	Group->Presence.FindEdges();
 	Group->Presence.RemoveCorners();
 	Group->GenerateHeightMap(height);
 	Group->GenerateCountryMap();
@@ -418,6 +367,40 @@ float LH3DPolygonIsland::GetAngleFromTo(APoint* from, APoint* to)
 	float dy = to->Y - from->Y;
 	float dist = sqrt((dy * dy) * (dx * dx));
 	return asin(dx / dist);
+}
+
+void LH3DPolygonIsland::LevelGroup::Save(char* name)
+{
+	LHSegment height;
+	LHSegment country;
+	LHSegment light;
+	LHSegment mask;
+	uint8_t*  heights = new uint8_t[LH3D_POLYGON_ISLAND_MAP_SIZE * LH3D_POLYGON_ISLAND_MAP_SIZE];
+	for (int i = 0; i < LH3D_POLYGON_ISLAND_MAP_SIZE * LH3D_POLYGON_ISLAND_MAP_SIZE; i++)
+		heights[i] = (uint8_t)Heights[i];
+
+	_chmod(name, _S_IREAD | _S_IWRITE);
+	LHFile file(name);
+
+	height.Size = LH3D_POLYGON_ISLAND_MAP_SIZE * LH3D_POLYGON_ISLAND_MAP_SIZE;
+	height.Data = heights;
+	strcpy(height.Name, "LH_FILE_NEW_HEIGHT_SEGMENT");
+	light.Size = LH3D_POLYGON_ISLAND_MAP_SIZE * LH3D_POLYGON_ISLAND_MAP_SIZE;
+	light.Data = Lightmap;
+	strcpy(light.Name, "LH_FILE_NEW_LIGHT_SEGMENT");
+	country.Size = LH3D_POLYGON_ISLAND_MAP_SIZE * LH3D_POLYGON_ISLAND_MAP_SIZE;
+	country.Data = CountryMap;
+	strcpy(country.Name, "LH_FILE_NEW_COUNTRY_SEGMENT");
+	mask.Size = LH3D_POLYGON_ISLAND_BLOCK_COUNT * LH3D_POLYGON_ISLAND_BLOCK_COUNT;
+	mask.Data = Mask;
+	strcpy(mask.Name, "LH_FILE_NEW_COUNTRY_MASK_SEGMENT");
+
+	file.Open(LH_FILE_APPEND);
+	file.OverwriteSegment(height);
+	file.OverwriteSegment(light);
+	file.OverwriteSegment(country);
+	file.OverwriteSegment(mask);
+	delete[] heights;
 }
 
 LH3DPolygonIsland::APoint::APoint(float x, float y)
@@ -960,6 +943,18 @@ fill:
 	stack.DeleteAll();
 }
 
+static inline void GetNormal(LHPoint& here, LHPoint& right, LHPoint& below, LHPoint& normal)
+{
+	LHPoint across;
+	LHPoint along;
+	across = below - right;
+	along = here - right;
+	across.Normalize();
+	along.Normalize();
+	normal.CrossProduct(along, across);
+	normal.Normalize();
+}
+
 void LH3DPolygonIsland::LevelGroup::GenerateLightmap()
 {
 	LHPoint light(-1.0f, 1.0f, -0.25f);
@@ -974,20 +969,16 @@ void LH3DPolygonIsland::LevelGroup::GenerateLightmap()
 				LHPoint here((float)x, Heights[index] / 4.0f, (float)y);
 				LHPoint right((float)(x + 1), Heights[index + 1] / 4.0f, (float)y);
 				LHPoint below((float)x, Heights[index + LH3D_POLYGON_ISLAND_MAP_SIZE] / 4.0f, (float)(y + 1));
-				LHPoint across;
-				LHPoint along;
-				across = below - right;
-				along = here - right;
-				across.Normalize();
-				along.Normalize();
 				LHPoint normal;
-				normal.CrossProduct(along, across);
-				normal.Normalize();
+				GetNormal(here, right, below, normal);
 				float brightness = normal.DotProductInline(light);
 				if (brightness < 0.3f)
 					Lightmap[index] = 76;
 				else
-					Lightmap[index] = (uint8_t)(brightness * 255.0f * 0.6f + 76.5f);
+				{
+					brightness *= 255.0f;
+					Lightmap[index] = (uint8_t)(brightness * 0.6f + 76.5f);
+				}
 			}
 		}
 	}
@@ -1085,13 +1076,14 @@ void LH3DPolygonIsland::LevelGroup::SmoothLightmap()
 
 void LH3DPolygonIsland::Level::GenerateLevelVectors()
 {
-	int    count = Knots.count;
-	float* knotX = new float[count + 1];
-	float* knotY = new float[count + 1];
-	float* knotZ = new float[count + 1];
-	float* vectorX = new float[count + 1];
-	float* vectorY = new float[count + 1];
-	int    i = 0;
+	int    count = Knots.count + 1;
+	float* knotX = new float[count];
+	float* knotY = new float[count];
+	float* knotZ = new float[count];
+	float* vectorX = new float[count];
+	float* vectorY = new float[count];
+	count--;
+	int i = 0;
 	for (APoint* knot = Knots.GetHead(); knot != NULL; knot = Knots.FindNext(knot))
 	{
 		knotX[i] = knot->X;
@@ -1330,7 +1322,8 @@ void LH3DPolygonIsland::LevelGroup::ThermalErodeHeightmap()
 				{
 					LHPoint here((float)x, height, (float)y);
 					LHPoint low((float)lowestX, lowest, (float)lowestY);
-					LHPoint slope = low - here;
+					LHPoint slope;
+					slope = low - here;
 					slope.Normalize();
 					float dot = up * slope;
 					if (dot < 0.0f)

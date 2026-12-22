@@ -76,7 +76,8 @@ public:
 	// Inliner IL size: 61
 	// BW1W120 0042e110 BW1M119 0118cc20
 	LHFile() { ResetData(); }
-#ifdef VERSION_BW1WCI
+#if defined(_LH_3D_LIB_) || defined(VERSION_BW1WCI)
+	// BW1W120 inlined BW1M119 inlined
 	// BW1WCI inlined BW1MCI119 01537a50
 	LHFile(const char* name)
 	{
