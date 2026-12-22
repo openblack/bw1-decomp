@@ -236,6 +236,8 @@ block_relocations:
   - source: 0x00621233
   - source: 0x00622D0A
   - source: 0x006234F4
+# D2A_IncomingChatString's local-player chat colour 0xc8c8c8 is an immediate, not an address inside Reaction's strings.
+  - source: 0x00623E57
   - source: 0x00623E9F
   - source: 0x00623EC8
   - source: 0x006240B8
