@@ -2347,6 +2347,8 @@ public:
 	virtual void DefineProperties(PropertyList* list);
 	// BW1W120 0068a080 BW1M119 01075350
 	virtual bool ModifyAtomCollection(AtomCollection* collection) const;
+	// BW1W120 0068a330 BW1M119 01410570
+	void ModifySubCollection(AtomData* data, AtomCollection* collection, const LHPoint& position) const;
 
 	float          DieAge;
 	float          MinEmitDist;
