@@ -200,6 +200,12 @@ bool32_t TempleChallenge::IsCompleted() const
 
 void TempleChallenge::StartScript(bool32_t set_camera)
 {
+#ifdef VERSION_BW1WCI
+	if (GGame::g_game->script->StayInFightCamera)
+	{
+		return;
+	}
+#endif
 	for (int i = NumValues - 1; i >= 0; i--)
 	{
 		GScript::PUSH(Values[i], Types[i]);
