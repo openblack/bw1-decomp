@@ -804,6 +804,7 @@ cflags_mfcs42d = [
     "/D_AFXDLL",
     "/D_MBCS",
     "/D_USRDLL",
+    "/D_AFX_NOFORCE_LIBS",
 ]
 
 # Optional numeric ID for decomp.me preset. A preset dictates the compiler.
@@ -1001,6 +1002,10 @@ lh3dlib_pch = PrecompiledHeader("LH3DLibPCH.h", "src/Lionhead/LH3DLib/developmen
 # LHDialogLib's AppWizard precompiled header. Built without it, a /ZI unit's __FILE__ is the
 # compiler's lower-case full name of the file, while its strings keep their case in the image.
 lhdialog_pch = PrecompiledHeader("stdafx.h", "src/Lionhead/LHDialogLib/version_1.0/StdAfx.cpp", forced=False)
+
+# mfcs42d.lib's precompiled header, up to the ATL include: dllmodul.obj's uninitialised statics
+# sit in .bss as only /Yu lays them out, and ATL's selectany data in stdafx.obj.
+mfcs42d_pch = PrecompiledHeader("atlbase.h", "src/MFC/stdafx.cpp", forced=False)
 
 # LHaudiodllR.dll's precompiled header: its units' function-local statics sit in .bss in
 # reverse order of first mention, as only /Yu lays them out.
@@ -2889,9 +2894,12 @@ config.libs = [
             Object(NonMatching, "Lionhead/LHDialogLib/version_1.0/LHProgressDialog.cpp", pch=lhdialog_pch),
             Object(NonMatching, "Lionhead/LHDialogLib/version_1.0/LHSystemSpecDialog.cpp", pch=lhdialog_pch),
             Object(NonMatching, "Lionhead/LHDialogLib/version_1.0/LHSystemSpecSummaryDialog.cpp", pch=lhdialog_pch),
-            Object(NonMatching, "MFC/dllmodul.cpp", cflags=cflags_mfcs42d),
+            Object(Matching, "MFC/dllmodul.cpp", cflags=cflags_mfcs42d, pch=mfcs42d_pch),
+            Object(Matching, "MFC/stdafx.cpp", cflags=cflags_mfcs42d),
             LibObject(Matching, "msvcrtd", "build\\intel\\xdll_obj\\atonexit.obj", module="LHDialog", progress_category="sdk"),
             LibObject(Matching, "msvcrtd", "build\\intel\\xdll_obj\\crtdll.obj", module="LHDialog", progress_category="sdk"),
+            # dllsupp.obj defines __except_list; its empty .data is aligned to 16.
+            LibObject(Matching, "msvcrtd", "build\\intel\\xdll_obj\\dllsupp.obj", module="LHDialog", progress_category="sdk"),
             LibObject(Matching, "msvcrtd", "build\\intel\\xdll_obj\\ti_inst.obj", module="LHDialog", progress_category="sdk"),
             LibObject(Matching, "msvcrtd", "build\\intel\\xdll_obj\\cinitexe.obj", module="LHDialog", progress_category="sdk"),
         ],

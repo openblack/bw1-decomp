@@ -6,7 +6,7 @@
 // DllMain and RawDllMain.
 
 #include <afxwin.h>
-#include <atlbase.h> // MFC's own stdafx.h pulls in ATL; its selectany GUIDs land here
+#include <atlbase.h>
 #ifdef _DEBUG
 #undef THIS_FILE
 // __FILE__ of the original build.
@@ -19,13 +19,13 @@ static char THIS_FILE[] = "dllmodul.cpp";
 
 
 // global data
-
+// BW1W120 1001cd9c BW1M119 null
 // The following symbol used to force inclusion of this module for _USRDLL
 extern "C" { int _afxForceUSRDLL; }
 
 #ifdef _AFXDLL
 
-// BW1W120 1001cd88
+// BW1W120 1001cd88 BW1M119 null
 static AFX_EXTENSION_MODULE controlDLL;
 
 // force initialization early
@@ -40,16 +40,16 @@ LRESULT CALLBACK AfxWndProcDllStatic(HWND, UINT, WPARAM, LPARAM);
 class _AFX_DLL_MODULE_STATE : public AFX_MODULE_STATE
 {
 public:
-	// BW1W120 10005570
+	// BW1W120 10005570 BW1M119 null
 	_AFX_DLL_MODULE_STATE() : AFX_MODULE_STATE(TRUE, AfxWndProcDllStatic, _MFC_VER)
 		{ }
 };
 
-// BW1W120 1001bcf8
+// BW1W120 1001bcf8 BW1M119 null
 static _AFX_DLL_MODULE_STATE afxModuleState;
 
 #undef AfxWndProc
-// BW1W120 10005620
+// BW1W120 10005620 BW1M119 null
 LRESULT CALLBACK
 AfxWndProcDllStatic(HWND hWnd, UINT nMsg, WPARAM wParam, LPARAM lParam)
 {
@@ -57,7 +57,7 @@ AfxWndProcDllStatic(HWND hWnd, UINT nMsg, WPARAM wParam, LPARAM lParam)
 	return AfxWndProc(hWnd, nMsg, wParam, lParam);
 }
 
-// BW1W120 10005690
+// BW1W120 10005690 BW1M119 null
 AFX_MODULE_STATE* AFXAPI AfxGetStaticModuleState()
 {
 	AFX_MODULE_STATE* pModuleState = &afxModuleState;
@@ -69,7 +69,7 @@ AFX_MODULE_STATE* AFXAPI AfxGetStaticModuleState()
 
 // export DllMain for the DLL version
 
-// BW1W120 100056b0
+// BW1W120 100056b0 BW1M119 null
 extern "C"
 BOOL WINAPI DllMain(HINSTANCE hInstance, DWORD dwReason, LPVOID /*lpReserved*/)
 {
@@ -185,10 +185,10 @@ Cleanup:
 // the DLL's module state is current for both.
 
 extern "C" BOOL WINAPI RawDllMain(HINSTANCE, DWORD dwReason, LPVOID);
-// BW1W120 1001b88c
+// BW1W120 1001b88c BW1M119 null
 extern "C" BOOL (WINAPI* _pRawDllMain)(HINSTANCE, DWORD, LPVOID) = &RawDllMain;
 
-// BW1W120 10005910
+// BW1W120 10005910 BW1M119 null
 extern "C"
 BOOL WINAPI RawDllMain(HINSTANCE, DWORD dwReason, LPVOID)
 {

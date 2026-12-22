@@ -3895,3 +3895,14 @@ modules:
   name: LHDialog
   symbols: config/BW1W110/LHDialog/symbols.txt
   splits: config/BW1W110/LHDialog/splits.txt
+  add_relocations:
+  # AfxWndProcDllStatic's fs:[0] loads and stores, which dtk's split leaves without __except_list.
+    - source: 0x1000562C
+      type: x86_abs32
+      target: '__except_list'
+    - source: 0x10005634
+      type: x86_abs32
+      target: '__except_list'
+    - source: 0x1000567F
+      type: x86_abs32
+      target: '__except_list'

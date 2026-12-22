@@ -68,20 +68,28 @@ Lionhead/LHDialogLib/version_1.0/LHSystemSpecSummaryDialog.cpp:
 MFC/dllmodul.cpp:
 	.text       start:0x10005550 end:0x100059B0
 	.text$x     start:0x100076D0 end:0x100076E3
-	.rdata      start:0x1001995C end:0x10019A08
-	.rdata$r    start:0x10019B58 end:0x10019BD8
+	.rdata      start:0x1001995C end:0x10019992
+	.rdata$r    start:0x10019B58 end:0x10019BD4
 	.xdata$x    start:0x1001A4F0 end:0x1001A518
 	.CRT$XCL    start:0x1001B104 end:0x1001B108
-	.data       start:0x1001B87C end:0x1001B910
-	.bss        start:0x1001BCF8 end:0x1001CDC0
+	.data       start:0x1001B87C end:0x1001B8F4
+	.bss        start:0x1001BCF8 end:0x1001CDA0
 
 LHDialog/lib/msvcrtd/atonexit.obj:
 	.text       start:0x100059C0 end:0x10005A18 align:1
+
+MFC/stdafx.cpp:
+	.rdata      start:0x10019998 end:0x10019A08
+	.data       start:0x1001B8F8 end:0x1001B908
+	.bss        start:0x1001CDA0 end:0x1001CDC0
 
 LHDialog/lib/msvcrtd/crtdll.obj:
 	.text       start:0x10005A30 end:0x10005C33 align:1
 	.rdata      start:0x10019A08 end:0x10019A14
 	.bss        start:0x1001CDC0 end:0x1001CDC4
+
+LHDialog/lib/msvcrtd/dllsupp.obj:
+	.data       start:0x1001B908 end:0x1001B910
 
 LHDialog/lib/msvcrtd/ti_inst.obj:
 	.text       start:0x10005C40 end:0x10005CA0 align:1
