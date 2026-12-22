@@ -3520,6 +3520,7 @@ lbl_100533C8 = .rdata:0x100533C8; // type:object size:0x78
 lbl_10053440 = .rdata:0x10053440; // type:object size:0x14
 lbl_10053454 = .rdata:0x10053454; // type:object size:0x78
 ___xc_a = .data:0x10061000; // type:object size:0x4 scope:global
+_$S_1006103C = .data:0x1006103C; // type:object size:0x4 scope:local
 ___xc_z = .data:0x10061094; // type:object size:0x4 scope:global
 ___xi_a = .data:0x10061098; // type:object size:0x4 scope:global
 _pinit = .data:0x1006109C; // type:object size:0x4 scope:local
