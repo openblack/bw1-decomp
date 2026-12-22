@@ -3057,19 +3057,18 @@ Black/SpookyVoices.cpp:
 	.bss        start:0x00E28750 end:0x00E2887C
 
 Black/SpotVisualAlex.cpp:
-	.text       start:0x0074A170 end:0x0074B3A0
+	.text       start:0x0074A170 end:0x0074B1D0
 	.rdata      start:0x00A08EAC end:0x00A08EB8
-	.CRT$XCU    start:0x00A371E0 end:0x00A371F8 align:4
-	.data       start:0x00C9606C end:0x00C960A8
-	.bss        start:0x00E2887C end:0x00E28880
+	.data       start:0x00C9606C end:0x00C960A3
+	.bss        start:0x00E2887C end:0x00E28888
 
 Black/SpreadEffect.cpp:
-	.text       start:0x0074B3A0 end:0x0074F4F0
+	.text       start:0x0074B1D0 end:0x0074F4F0
 	.rdata      start:0x00A08EB8 end:0x00A092A4
 	.rdata$r    start:0x00A2A260 end:0x00A2A374
-	.CRT$XCU    start:0x00A371F8 end:0x00A371FC align:4
+	.CRT$XCU    start:0x00A371E0 end:0x00A371FC align:4
 	.data       start:0x00C960A8 end:0x00C96184
-	.bss        start:0x00E28880 end:0x00E28928
+	.bss        start:0x00E28888 end:0x00E28928
 
 Black/StoragePit.cpp:
 	.text       start:0x0074F4F0 end:0x007503D0

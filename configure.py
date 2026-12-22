@@ -1540,7 +1540,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/SpellShield.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/SpellWater.cpp"),
             GameCodeObject(Matching, "Black/SpookyVoices.cpp"),
-            GameCodeObject(NonMatching, "Black/SpotVisualAlex.cpp"),
+            GameCodeObject(Matching, "Black/SpotVisualAlex.cpp"),
             GameCodeObject(NonMatching, "Black/SpreadEffect.cpp"),
             GameCodeObject(Matching, "Black/StoragePit.cpp"),
             GameCodeObject(NonMatching, "Black/Stream.cpp"),

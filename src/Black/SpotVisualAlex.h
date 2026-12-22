@@ -6,11 +6,18 @@
 #include "GameThingWithPos.h" /* For class GameThingWithPos */
 
 #ifdef VERSION_BW1WCI
-#include <Lionhead/LH3DLib/development/LH3DColor.h> /* For struct LH3DColor */
-#include <Lionhead/LH3DLib/development/LHPoint.h>   /* For struct LHPoint */
-#include <Lionhead/LHFile/ver3.0/LHFile.h>          /* For class LHFile */
+#include <Lionhead/LH3DLib/development/LH3DColor.h>   /* For struct LH3DColor */
+#include <Lionhead/LH3DLib/development/LH3DRender.h>  /* For LH3DRender::g_started_frame, LH3DRender::g_zsorter */
+#include <Lionhead/LH3DLib/development/LH3DTech.h>    /* For LH3DTech::GetValueForZSorter */
+#include <Lionhead/LH3DLib/development/LH3DZSorter.h> /* For LH3DZSorter::NewZObject */
+#include <Lionhead/LH3DLib/development/LHPoint.h>     /* For struct LHPoint */
+#include <Lionhead/LHFile/ver3.0/LHFile.h>            /* For class LHFile */
 
 #include "Game.h" /* For class GGame */
+
+struct LH3DMaterial;
+struct LH3DSprite;
+struct LH3DTexture;
 
 enum ENUM_SPOT_VISUAL_ALEX
 {
@@ -31,6 +38,11 @@ public:
 	LHListNode<SpotVisualAlex> next;
 
 #ifdef VERSION_BW1WCI
+	// BW1WCI 00e28884 BW1MCI119 01c56fa8
+	static LH3DTexture* Texture;
+	// BW1WCI 00e28880 BW1MCI119 01c56fac
+	static LH3DMaterial* Material;
+
 	uint32_t field_0x2c;
 
 	// BW1WCI inlined BW1MCI119 01537780
@@ -46,6 +58,9 @@ public:
 	virtual char* GetDebugText() { return "SpotVisualAlex:"; }
 	// BW1WCI purecall BW1MCI119 purecall
 	virtual void AddDrawing() = 0;
+
+	// BW1WCI 0074a170 BW1MCI119 01627de0
+	static void DrawAll();
 #endif
 };
 
@@ -96,10 +111,16 @@ struct FenceVis : public SpotVisualAlex
 
 	// BW1WCI 0074aaa0 BW1MCI119 01626d20
 	void SetFromFile(LHFile* file, bool32_t fit_to_ground);
+	// BW1WCI 0074adc0 BW1MCI119 01626540
+	static void DrawStreak(LHPoint* points, int num_points, float radius, float time, float streak_size,
+	                       LH3DColor& colour, LH3DMaterial* material);
 };
 
 struct HulaHoopVis : public SpotVisualAlex
 {
+	// BW1WCI 00e2887c BW1MCI119 01c56fb0
+	static LH3DSprite* Sprite;
+
 	LHPoint   Point;   /* 0x30 */
 	float     Height;  /* 0x3c */
 	float     Radius;  /* 0x40 */
@@ -144,8 +165,17 @@ struct HulaHoopVis : public SpotVisualAlex
 	// BW1WCI 0074a730 BW1MCI119 01627410
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1WCI 00576710 BW1MCI119 016281c0
-	virtual void AddDrawing();
+	virtual void AddDrawing()
+	{
+		if (LH3DRender::g_started_frame)
+		{
+			LH3DRender::g_zsorter->NewZObject(this, (LH3DZSorter::DrawCallback)&HulaHoopVis::Draw,
+			                                  LH3DTech::GetValueForZSorter(Point), 0);
+		}
+	}
 
+	// BW1WCI 0074a870 BW1MCI119 01627120
+	void Draw();
 	// BW1WCI 007275f0 BW1MCI119 01537710
 	void Set(LHPoint point, float height, float radius, int density, const LH3DColor& colour)
 	{
