@@ -436,8 +436,8 @@ public:
 	virtual uint32_t DestroyedByEffect(GPlayer* player, float damage);
 	// BW1W120 0055c9c0 BW1M119 0114fdc0
 	virtual MESH_LIST GetMesh() const;
-	// BW1W120 0055c9d0 BW1M119 inlined
-	virtual int GetDetailMesh(int param_1) const;
+	// BW1W120 0055c9d0 BW1M119 0114fe10
+	virtual int GetDetailMesh(int detail) const;
 	// BW1W120 0051b940 BW1M119 0104f050
 	virtual void Draw();
 	// BW1W120 0074ff70 BW1M119 0104dd70
@@ -575,9 +575,9 @@ public:
 	virtual void SetState(uint32_t index, uint8_t state);
 	// BW1W120 0076afe0 BW1M119 inlined
 	virtual bool32_t EnterInHand(uint8_t current, uint8_t destination);
-	// BW1W120 0055c9f0 BW1M119 inlined
+	// BW1W120 0055c9f0 BW1M119 0109cf80
 	virtual bool32_t IsScriptState(unsigned long state) const;
-	// BW1W120 0055ca10 BW1M119 inlined
+	// BW1W120 0055ca10 BW1M119 0114fed0
 	virtual bool32_t IsScriptInterruptableState(unsigned long state) const;
 	// BW1W120 00752530 BW1M119 inlined
 	virtual bool32_t IsStateExitFunctionSameAs(unsigned long state) const;

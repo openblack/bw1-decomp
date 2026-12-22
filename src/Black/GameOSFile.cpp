@@ -192,6 +192,10 @@
 #include "WorshipSite.h"
 #include "WorshipSpellIcon.h"
 #include "WorshipTotem.h"
+#include "TreeInfo.h"
+#include "VillagerInfo.h"
+#include "VillagerStateTableInfo.h"
+#include "WorshipSiteInfo.h"
 #include "alexmfc.h"
 #include "PSysRules.h"
 
@@ -1398,6 +1402,51 @@ void GameOSFile::LoadInstance(GameThing** out_thing)
 		thing->Load(*this);
 		GameThingList.Add(thing);
 	}
+}
+
+MESH_LIST Villager::GetMesh() const
+{
+	return GetInfo()->StdDetail;
+}
+
+int Villager::GetDetailMesh(int detail) const
+{
+	return (&GetInfo()->HighDetail)[detail];
+}
+
+bool32_t Villager::IsScriptState(unsigned long state) const
+{
+	return GVillagerStateTableInfo::GetInfo()[state].isScriptState;
+}
+
+bool32_t Villager::IsScriptInterruptableState(unsigned long state) const
+{
+	return GVillagerStateTableInfo::GetInfo()[state].isScriptInterruptableState;
+}
+
+bool32_t Villager::IsMaleVillager()
+{
+	return GetInfo()->sex == SEX_MALE;
+}
+
+bool32_t Villager::IsFemaleVillager()
+{
+	return GetInfo()->sex == SEX_FEMALE;
+}
+
+MESH_LIST Tree::GetMesh() const
+{
+	return GetInfo()->Mesh;
+}
+
+uint32_t Tree::GetCarriedTreeType()
+{
+	return GetInfo()->CarriedType;
+}
+
+MESH_LIST WorshipSite::GetMesh() const
+{
+	return GetInfo()->BaseMesh;
 }
 
 void GameOSFile::ResolveAllLoads()
