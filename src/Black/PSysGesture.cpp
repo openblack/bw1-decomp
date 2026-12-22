@@ -823,22 +823,10 @@ void UR_GesturingRecognised::CopyRecSystemDataToPSys()
 			const LHPoint& point = landscape.Data[i];
 			float          across = right.x * point.x + right.z * point.z;
 			float          along = forward.z * point.z + forward.x * point.x + forward.y * point.y;
-			if (across < minRight)
-			{
-				minRight = across;
-			}
-			if (across > maxRight)
-			{
-				maxRight = across;
-			}
-			if (along < minForward)
-			{
-				minForward = along;
-			}
-			if (along > maxForward)
-			{
-				maxForward = along;
-			}
+			minRight = min(across, minRight);
+			maxRight = max(across, maxRight);
+			minForward = min(along, minForward);
+			maxForward = max(along, maxForward);
 		}
 		float width = (float)fabs(maxRight - minRight);
 		if (width > 0.0f)
@@ -1207,10 +1195,7 @@ void DisplayGestures::AddDrawingAll()
 		else if (Fade < 1.0f && !GGame::g_game->help_system->IsHelpTextBeingDrawn())
 		{
 			Fade += LH3DTech::GetGameTimeInc() * FadeInSpeed * DISPLAY_GESTURE_TIME_SCALE;
-			if (Fade >= 1.0f)
-			{
-				Fade = 1.0f;
-			}
+			Fade = min(Fade, 1.0f);
 		}
 	}
 	if (Fade == 0.0f)
