@@ -16,6 +16,9 @@ float utex[LH3D_SPRITE_CORNER_COUNT] = {0.0f, 1.0f / LH3D_SPRITE_DEFAULT_FRAMES_
 float vtex[LH3D_SPRITE_CORNER_COUNT] = {0.0f, 0.0f, 1.0f / LH3D_SPRITE_DEFAULT_FRAMES_PER_ROW,
                                         1.0f / LH3D_SPRITE_DEFAULT_FRAMES_PER_ROW};
 
+// BW1W120 00eea38c BW1M119 null
+static uint32_t UnusedStatic[2] = {0};
+
 LH3DSprite* __fastcall LH3DSprite::Create(long count, bool32_t use_material)
 {
 	LH3DSprite* sprites = (LH3DSprite*)LH3DMem::Alloc(count * sizeof(LH3DSprite));

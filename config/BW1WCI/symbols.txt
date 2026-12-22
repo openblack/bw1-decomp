@@ -55430,6 +55430,7 @@ _?$S139@?4??LoadFromHD@LH3DTexture@@SAXPAVLH3DSurfDesc@@PADKH@Z@4EA = .data:0x00
 ?g_randcallback@LH3DStorm@@2P6GMMM@ZA = .data:0x00F6ED00; // type:object size:0x4 scope:global
 ?g_forkcallback@LH3DStorm@@2P6GXPAU1@AAULHPoint@@M@ZA = .data:0x00F6ED04; // type:object size:0x4 scope:global
 ?g_sheetcallback@LH3DStorm@@2P6GXPAU1@AAULHPoint@@M@ZA = .data:0x00F6ED08; // type:object size:0x4 scope:global
+_UnusedStatic = .data:0x00F6ED0C; // type:object size:0x8 scope:local
 ?g_inverse_sqrt_lookup_table@LH3DMath@@2PAY0IA@EA = .data:0x00F6ED14; // type:object size:0x4 scope:global
 ?userwarner@@3VUserWarner@@A = .data:0x00F6ED18; // type:object size:0x20 scope:global
 ?inputmessage@@3VInp@@A = .data:0x00F6ED38; // type:object size:0x68 scope:global
