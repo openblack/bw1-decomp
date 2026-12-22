@@ -1599,7 +1599,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/Workshop.cpp"),
             GameCodeObject(Matching, "Black/Worship.cpp"),
             GameCodeObject(Matching, "Black/WorshipSiteUpgrade.cpp"),
-            GameCodeObject(NonMatching, "Black/WorshipSpellIcon.cpp"),
+            GameCodeObject(Matching, "Black/WorshipSpellIcon.cpp"),
             GameCodeObject(NonMatching, "Black/WorshipTotem.cpp", pch=False),
             GameCodeObject(Matching, "Black/WorldRoom.cpp"),
             GameCodeObject(NonMatching, "Black/WorldRoomCamera.cpp"),

@@ -16,49 +16,19 @@
 #include "SpellSeedInfo.h"
 #include "WorshipSite.h"
 
+// BW1W120 00dccacc BW1M119 null
+static uint32_t UnusedStatic[2] = {0};
+
+#ifndef VERSION_BW1W100
+// BW1W120 0077f830 BW1M119 null
+void __stdcall fn_0077F830(int value);
+// BW1W120 0077ff70 BW1M119 null
+void fn_0077FF70();
+#endif
+
 WorshipSpellIcon::WorshipSpellIcon()
 {
 	SetToZero();
-}
-
-WorshipSpellIcon* WorshipSpellIcon::GetWorshipSpellIcon()
-{
-	return this;
-}
-
-WorshipSite* WorshipSpellIcon::GetWorshipSite()
-{
-	return Site.Get();
-}
-
-bool32_t WorshipSpellIcon::IsEffectReceiver(EffectValues* values)
-{
-	return false;
-}
-
-float WorshipSpellIcon::GetPercentForDrawBuilding()
-{
-	return 0.0f;
-}
-
-uint32_t WorshipSpellIcon::SaveObject(LHOSFile& file, const MapCoords* coords)
-{
-	return 0;
-}
-
-float WorshipSpellIcon::ApplyEffect(EffectValues&, int)
-{
-	return 0.0f;
-}
-
-uint32_t WorshipSpellIcon::GetSaveType()
-{
-	return GAME_THING_TYPE_WORSHIP_SPELL_ICON;
-}
-
-char* WorshipSpellIcon::GetDebugText()
-{
-	return "WorshipSpellIcon:";
 }
 
 WorshipSpellIcon::WorshipSpellIcon(const MapCoords& coords, const GSpellIconInfo* icon_info,
@@ -87,7 +57,7 @@ void WorshipSpellIcon::SetToZero()
 	Slot = 0;
 }
 
-void WorshipSpellIcon::ToBeDeleted(int delete_now)
+void WorshipSpellIcon::ToBeDeleted(bool32_t delete_now)
 {
 	if (GetWorshipSite() != NULL)
 	{
@@ -377,6 +347,10 @@ void WorshipSpellIcon::RemoveSpell(SpellSeed* seed)
 	seed->SpellSeedFlags &= ~SPELL_SEED_FLAG_IN_SPELL_ICON_LIST;
 }
 
+#ifndef VERSION_BW1W100
+void __stdcall fn_0077F830(int value) {}
+#endif
+
 float WorshipSpellIcon::GetChantRequiredForSpellSeed()
 {
 	SpellSeed* seed = GetHeldSpellSeed();
@@ -621,6 +595,7 @@ bool32_t WorshipSpellIcon::IsBuilt()
 	return true;
 }
 
+#ifndef VERSION_BW1W100
 void WorshipSpellIcon::StartRemoveFromPlayer()
 {
 	if (RemoveCountdown == 0)
@@ -629,6 +604,7 @@ void WorshipSpellIcon::StartRemoveFromPlayer()
 		RemoveCountdown = WORSHIP_SPELL_ICON_REMOVE_COUNTDOWN;
 	}
 }
+#endif
 
 void WorshipSpellIcon::StopRemoveFromPlayer()
 {
@@ -638,6 +614,10 @@ void WorshipSpellIcon::StopRemoveFromPlayer()
 		RemoveCountdown = 0;
 	}
 }
+
+#ifndef VERSION_BW1W100
+void fn_0077FF70() {}
+#endif
 
 bool32_t WorshipSpellIcon::Save(GameOSFile& file)
 {
@@ -711,6 +691,7 @@ float WorshipSpellIcon::GetChargeUpSpeedDesire()
 	return chants / (GetMagicEffectInfo(GESTURE_TYPE_NONE)->CostToCreate + WORSHIP_SPELL_ICON_MIN_CHANTS);
 }
 
+#ifndef VERSION_BW1W100
 float WorshipSpellIcon::GetChargeUpProgress()
 {
 	WorshipSite* site = GetWorshipSite();
@@ -721,3 +702,4 @@ float WorshipSpellIcon::GetChargeUpProgress()
 	}
 	return min(chants / (GetMagicEffectInfo(GESTURE_TYPE_NONE)->CostToCreate + WORSHIP_SPELL_ICON_MIN_CHANTS), 1.0f);
 }
+#endif
