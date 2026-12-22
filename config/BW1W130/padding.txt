@@ -4994,6 +4994,9 @@
 0x0074DDC1 padding_bytes 010000005ec204005f33c05ec20400  # TownSpellIcon
 0x0074DEB2 padding_bytes 0000005ec204005f33e901ffffff  # TownSpellIcon
 0x0074DF92 padding_bytes 0000005ec204005f33e912ffffff  # TownSpellIcon
+0x0075162B padding_bytes e8c91ecbff  # TribeInfo
+0x00751655 padding_bytes c7055c6ae200e9cbffffff  # TribeInfo
+0x00751774 padding_bytes 0db4f38a00d91de9d3feffff  # TribeInfo
 0x007517D3 jmp_run 0x00751774  # Utils
 0x007518C3 copy_run 0x007517D3  # Utils
 0x00751A71 jmp_run 0x007518C3  # Utils

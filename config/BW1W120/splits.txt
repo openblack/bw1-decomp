@@ -3230,7 +3230,7 @@ Black/Tree.cpp:
 	.rdata$r    start:0x009B9C78 end:0x009B9CCC
 	.CRT$XCU    start:0x009C7918 end:0x009C7928 align:4
 	.data       start:0x00C22FA0 end:0x00C22FDC
-	.bss        start:0x00DA39C8 end:0x00DA57A4
+	.bss        start:0x00DA39C8 end:0x00DA57A0
 
 Black/TribeInfo.cpp:
 	.text       start:0x0074C830 end:0x0074C9D0
@@ -3238,7 +3238,7 @@ Black/TribeInfo.cpp:
 	.rdata$r    start:0x009B9CD0 end:0x009B9D1C
 	.CRT$XCU    start:0x009C7928 end:0x009C7938 align:4
 	.data       start:0x00C22FDC end:0x00C2307C
-	.bss        start:0x00DA57A4 end:0x00DA58B0
+	.bss        start:0x00DA57A0 end:0x00DA58B0
 
 Black/Utils.cpp:
 	.text       start:0x0074C9D0 end:0x0074F590
