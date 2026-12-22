@@ -42,7 +42,7 @@ struct Temple
 	static LH3DColor FadeColour;
 	// BW1W120 00e06028
 	static int FadeCount;
-	// BW1W120 00e0602c
+	// BW1W120 00e0602c BW1M119 01b5395c
 	static float DoorPosition;
 	// BW1W120 00e06030 BW1M119 01b53958
 	static float DoorSpeed;
