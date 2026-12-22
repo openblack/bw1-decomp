@@ -14,12 +14,14 @@
 
 #define FONT_POINT_SIZE         6
 #define POINTS_PER_INCH_DIVISOR 18
-#define FONT_WEIGHT             100
 #define FONT_FACE               "Arial"
 #define LINE_PITCH              13
 
+// BW1W120 00c3417c BW1M119 null
 bool32_t g_lhTextFontUninit = true;
-HFONT    g_lhTextFont;
+// BW1W120 00e90608 BW1M119 null
+HFONT g_lhTextFont;
+// BW1W120 00e90610 BW1M119 null
 LOGFONTA g_lhTextLogFont;
 
 LH_RETURN LHText::LoadFont(char* file_name, unsigned long flags)
@@ -31,8 +33,7 @@ LH_RETURN LHText::LoadFont(char* file_name, unsigned long flags)
 		for (char c = LH_TEXT_FIRST_GLYPH; (uint8_t)c < (uint32_t)(Count + LH_TEXT_FIRST_GLYPH); ++c)
 		{
 			int width = CharacterWidth(c);
-			if (width > maxWidth)
-				maxWidth = width;
+			maxWidth = max(width, maxWidth);
 		}
 		LineHeight = CharacterHeight(LH_TEXT_CHAR_SPACE);
 		SpaceWidth = CharacterWidth(LH_TEXT_CHAR_SPACE);
@@ -40,7 +41,7 @@ LH_RETURN LHText::LoadFont(char* file_name, unsigned long flags)
 		TabWidth = SpaceWidth * LH_TEXT_DEFAULT_TAB_SIZE;
 		TabSize = LH_TEXT_DEFAULT_TAB_SIZE;
 		LHColor black;
-		black.b = black.g = black.r = 0;
+		black.Set(0, 0, 0);
 		Color = black;
 	}
 	return result;
@@ -184,203 +185,198 @@ int LHText::Draw(long x, long y, char* text, unsigned long flags)
 {
 	char*    lineStart = text;
 	int      spaceCount = 0;
-	LHRegion savedGraphicsWindow = LHSys::GetScreen().GraphicsWindow;
-	LHRegion textWindow = LHSys::GetScreen().GetTextWindow();
-	LHSys::GetScreen().GraphicsWindow = LHSys::GetScreen().TextWindow;
-	int  lineWidth = textWindow.Width();
-	long penX = textWindow.start.x + x;
-	long penY = LHSys::GetScreen().GetTextWindow().Y1() + y;
+	LHRegion savedGraphicsWindow = LHSys::GetScreen().GetGraphicsWindow();
+	LHSys::GetScreen().GraphicsWindow = LHSys::GetScreen().GetTextWindow();
+	int  lineWidth = LHSys::GetScreen().GetTextWindow().Width();
+	long textX = LHSys::GetScreen().GetTextWindow().X1();
+	x += textX;
+	y += LHSys::GetScreen().GetTextWindow().Y1();
 	Flags = flags;
-	long startX = penX;
-	if (*text)
+	long startX = x;
+	for (; *text; ++text)
 	{
-		char* wordStart = text + 1;
-		do
+		switch (*text)
 		{
-			switch (*text)
+		case LH_TEXT_CHAR_TAB:
+			x += TabWidth;
+			if (x + WordWidth(text + 1) > lineWidth)
 			{
-			case LH_TEXT_CHAR_TAB:
-				penX += TabWidth;
-				if (penX + WordWidth(wordStart) > lineWidth)
-				{
-					int  extra = 0;
-					long lineX;
-					if (flags & LH_TEXT_RIGHT)
-						lineX = startX + lineWidth - (penX - TabWidth - startX);
-					else if (flags & LH_TEXT_CENTRE)
-						lineX = startX + (lineWidth - (penX - TabWidth - startX)) / 2;
-					else
-					{
-						if ((flags & LH_TEXT_JUSTIFY) && spaceCount)
-							extra = (lineWidth - (penX - SpaceWidth - startX)) / spaceCount;
-						lineX = startX;
-					}
-					DrawActualTextSprites(lineX, penY, lineStart, text, extra);
-					lineStart = wordStart;
-					penX = startX;
-					penY += LineHeight;
-					spaceCount = 0;
-				}
-				else
-					spaceCount += TabSize;
-				break;
-			case LH_TEXT_CHAR_NEWLINE: {
+				int  extra = 0;
 				long lineX;
 				if (flags & LH_TEXT_RIGHT)
-					lineX = startX + lineWidth - (penX - startX);
+					lineX = startX + lineWidth - (x - TabWidth - startX);
+				else if (flags & LH_TEXT_CENTRE)
+					lineX = startX + (lineWidth - (x - TabWidth - startX)) / 2;
 				else
 				{
+					if ((flags & LH_TEXT_JUSTIFY) && spaceCount)
+						extra = (lineWidth - (x - SpaceWidth - startX)) / spaceCount;
 					lineX = startX;
-					if (flags & LH_TEXT_CENTRE)
-						lineX = startX + (lineWidth - (penX - startX)) / 2;
 				}
-				DrawActualTextSprites(lineX, penY, lineStart, text, 0);
-				lineStart = text;
-				penX = startX;
-				penY += LineHeight;
+				DrawActualTextSprites(lineX, y, lineStart, text, extra);
+				lineStart = text + 1;
+				x = startX;
+				y += LineHeight;
 				spaceCount = 0;
-				break;
 			}
-			case LH_TEXT_CHAR_SPACE:
-				penX += SpaceWidth;
-				if (penX - textWindow.start.x + WordWidth(wordStart) > lineWidth)
-				{
-					int  extra = 0;
-					long lineX;
-					if (flags & LH_TEXT_RIGHT)
-						lineX = startX + lineWidth - (penX - SpaceWidth - startX);
-					else if (flags & LH_TEXT_CENTRE)
-						lineX = startX + (lineWidth - (penX - SpaceWidth - startX)) / 2;
-					else
-					{
-						if ((flags & LH_TEXT_JUSTIFY) && spaceCount)
-							extra = (lineWidth - (penX - SpaceWidth - startX)) / spaceCount;
-						lineX = startX;
-					}
-					if (lineStart == text)
-						DrawActualTextSprites(lineX, penY, lineStart, wordStart, extra);
-					else
-						DrawActualTextSprites(lineX, penY, lineStart, text, extra);
-					lineStart = wordStart;
-					penX = startX;
-					penY += LineHeight;
-					spaceCount = 0;
-				}
+			else
+				spaceCount += TabSize;
+			break;
+		case LH_TEXT_CHAR_NEWLINE: {
+			long lineX;
+			if (flags & LH_TEXT_RIGHT)
+				lineX = startX + lineWidth - (x - startX);
+			else
+			{
+				lineX = startX;
+				if (flags & LH_TEXT_CENTRE)
+					lineX = startX + (lineWidth - (x - startX)) / 2;
+			}
+			DrawActualTextSprites(lineX, y, lineStart, text, 0);
+			lineStart = text;
+			x = startX;
+			y += LineHeight;
+			spaceCount = 0;
+			break;
+		}
+		case LH_TEXT_CHAR_SPACE:
+			x += SpaceWidth;
+			if (x - textX + WordWidth(text + 1) > lineWidth)
+			{
+				int  extra = 0;
+				long lineX;
+				if (flags & LH_TEXT_RIGHT)
+					lineX = startX + lineWidth - (x - SpaceWidth - startX);
+				else if (flags & LH_TEXT_CENTRE)
+					lineX = startX + (lineWidth - (x - SpaceWidth - startX)) / 2;
 				else
-					spaceCount++;
-				break;
-			default:
-				penX += CharacterWidth(*text);
-				if (penX - textWindow.start.x > lineWidth && !(flags & LH_TEXT_NO_BREAK))
 				{
-					long lineX;
-					if (flags & LH_TEXT_RIGHT)
-						lineX = startX + lineWidth - (penX - CharacterWidth(*text) - startX);
-					else if (flags & LH_TEXT_CENTRE)
-						lineX = startX + (lineWidth - (penX - CharacterWidth(*text) - startX)) / 2;
-					else
-						lineX = startX;
-					if (lineStart == text)
-					{
-						++text;
-						++wordStart;
-					}
-					DrawActualTextSprites(lineX, penY, lineStart, text, 0);
-					lineStart = text;
-					--text;
-					--wordStart;
-					penX = startX;
-					penY += LineHeight;
-					spaceCount = 0;
+					if ((flags & LH_TEXT_JUSTIFY) && spaceCount)
+						extra = (lineWidth - (x - SpaceWidth - startX)) / spaceCount;
+					lineX = startX;
 				}
-				break;
+				if (lineStart == text)
+					DrawActualTextSprites(lineX, y, lineStart, text + 1, extra);
+				else
+					DrawActualTextSprites(lineX, y, lineStart, text, extra);
+				lineStart = text + 1;
+				x = startX;
+				y += LineHeight;
+				spaceCount = 0;
 			}
-			++text;
-			++wordStart;
-		} while (*text);
+			else
+				spaceCount++;
+			break;
+		default:
+			x += CharacterWidth(*text);
+			if (x - textX > lineWidth && !(flags & LH_TEXT_NO_BREAK))
+			{
+				long lineX;
+				if (flags & LH_TEXT_RIGHT)
+					lineX = startX + lineWidth - (x - CharacterWidth(*text) - startX);
+				else if (flags & LH_TEXT_CENTRE)
+					lineX = startX + (lineWidth - (x - CharacterWidth(*text) - startX)) / 2;
+				else
+					lineX = startX;
+				if (lineStart == text)
+					++text;
+				DrawActualTextSprites(lineX, y, lineStart, text, 0);
+				lineStart = text;
+				--text;
+				x = startX;
+				y += LineHeight;
+				spaceCount = 0;
+			}
+			break;
+		}
 	}
 	long lineX;
 	if (flags & LH_TEXT_RIGHT)
-		lineX = startX + lineWidth - (penX - startX);
+		lineX = startX + lineWidth - (x - startX);
 	else
 	{
 		lineX = startX;
 		if (flags & LH_TEXT_CENTRE)
-			lineX = startX + (lineWidth - (penX - startX)) / 2;
+			lineX = startX + (lineWidth - (x - startX)) / 2;
 	}
-	DrawActualTextSprites(lineX, penY, lineStart, text, 0);
+	DrawActualTextSprites(lineX, y, lineStart, text, 0);
 	LHSys::GetScreen().GraphicsWindow = savedGraphicsWindow;
 	return 0;
 }
 
 int LHText::DrawSimple(long x, long y, char* text, LHColor* color, int mode)
 {
-	HDC      hdc;
-	uint8_t  b = 0;
-	uint8_t  g = 0;
-	bool32_t done = false;
-	uint8_t  r = 0;
-	if (LHSys::GetScreen().PBackSurface->GetDC(&hdc))
-		return LH_FAIL;
-	if (g_lhTextFontUninit)
+	HDC       hdc;
+	LH_RETURN result = LH_OK;
+	uint8_t   r = 0;
+	uint8_t   g = 0;
+	uint8_t   b = 0;
+	if (LHSys::GetScreen().GetBackSurface()->GetDC(&hdc))
+		result = LH_FAIL;
+	if (result == LH_OK)
 	{
-		g_lhTextFontUninit = false;
-		g_lhTextLogFont.lfHeight = -MulDiv(FONT_POINT_SIZE, GetDeviceCaps(hdc, LOGPIXELSY), POINTS_PER_INCH_DIVISOR);
-		g_lhTextLogFont.lfWidth = 0;
-		g_lhTextLogFont.lfEscapement = 0;
-		g_lhTextLogFont.lfOrientation = 0;
-		g_lhTextLogFont.lfWeight = FONT_WEIGHT;
-		g_lhTextLogFont.lfItalic = 0;
-		g_lhTextLogFont.lfUnderline = 0;
-		g_lhTextLogFont.lfStrikeOut = 0;
-		g_lhTextLogFont.lfCharSet = 0;
-		g_lhTextLogFont.lfOutPrecision = 0;
-		g_lhTextLogFont.lfClipPrecision = 0;
-		g_lhTextLogFont.lfQuality = 0;
-		g_lhTextLogFont.lfPitchAndFamily = 0;
-		strcpy(g_lhTextLogFont.lfFaceName, FONT_FACE);
-		g_lhTextFont = CreateFontIndirectA(&g_lhTextLogFont);
-		if (g_lhTextFont)
-			SelectObject(hdc, g_lhTextFont);
-	}
-	if (color)
-	{
-		g = color->g;
-		r = color->r;
-		b = color->b;
-	}
-	if (mode == 1)
-		SetBkColor(hdc, RGB((uint8_t)(255 - r), (uint8_t)(255 - g), (uint8_t)(255 - b)));
-	else
-		SetBkMode(hdc, TRANSPARENT);
-	SetTextColor(hdc, RGB(r, g, b));
-
-	int lineBreak = -1;
-	do
-	{
-		int i = lineBreak + 1;
-		if (i == -1)
-			i = 0;
-		char* line = &text[i];
-		while (text[i])
+		if (g_lhTextFontUninit)
 		{
-			if (text[i] == LH_TEXT_CHAR_NEWLINE)
-			{
-				lineBreak = i;
-				break;
-			}
-			++i;
+			g_lhTextFontUninit = false;
+			g_lhTextLogFont.lfHeight =
+				-MulDiv(FONT_POINT_SIZE, GetDeviceCaps(hdc, LOGPIXELSY), POINTS_PER_INCH_DIVISOR);
+			g_lhTextLogFont.lfWidth = 0;
+			g_lhTextLogFont.lfEscapement = 0;
+			g_lhTextLogFont.lfOrientation = 0;
+			g_lhTextLogFont.lfWeight = FW_THIN;
+			g_lhTextLogFont.lfItalic = false;
+			g_lhTextLogFont.lfUnderline = false;
+			g_lhTextLogFont.lfStrikeOut = false;
+			g_lhTextLogFont.lfCharSet = ANSI_CHARSET;
+			g_lhTextLogFont.lfOutPrecision = OUT_DEFAULT_PRECIS;
+			g_lhTextLogFont.lfClipPrecision = CLIP_DEFAULT_PRECIS;
+			g_lhTextLogFont.lfQuality = DEFAULT_QUALITY;
+			g_lhTextLogFont.lfPitchAndFamily = DEFAULT_PITCH | FF_DONTCARE;
+			strcpy(g_lhTextLogFont.lfFaceName, FONT_FACE);
+			g_lhTextFont = CreateFontIndirectA(&g_lhTextLogFont);
+			if (g_lhTextFont)
+				SelectObject(hdc, g_lhTextFont);
 		}
-		if (!text[i])
-			done = true;
-		if (lineBreak != -1)
-			text[lineBreak] = 0;
-		TextOutA(hdc, x, y, line, strlen(line));
-		if (lineBreak != -1)
-			text[lineBreak] = LH_TEXT_CHAR_NEWLINE;
-		y += LINE_PITCH;
-	} while (!done);
+		if (color)
+		{
+			r = color->GetR();
+			g = color->GetG();
+			b = color->GetB();
+		}
+		if (mode == 1)
+			SetBkColor(hdc, RGB((uint8_t)(255 - r), (uint8_t)(255 - g), (uint8_t)(255 - b)));
+		else
+			SetBkMode(hdc, TRANSPARENT);
+		SetTextColor(hdc, RGB(r, g, b));
 
-	LHSys::GetScreen().PBackSurface->ReleaseDC(hdc);
-	return 0;
+		int      lineBreak = -1;
+		bool32_t done = false;
+		do
+		{
+			int i = lineBreak + 1;
+			if (i == -1)
+				i = 0;
+			char* line = &text[i];
+			while (text[i])
+			{
+				if (text[i] == LH_TEXT_CHAR_NEWLINE)
+				{
+					lineBreak = i;
+					break;
+				}
+				++i;
+			}
+			if (!text[i])
+				done = true;
+			if (lineBreak != -1)
+				text[lineBreak] = 0;
+			TextOutA(hdc, x, y, line, strlen(line));
+			if (lineBreak != -1)
+				text[lineBreak] = LH_TEXT_CHAR_NEWLINE;
+			y += LINE_PITCH;
+		} while (!done);
+
+		LHSys::GetScreen().GetBackSurface()->ReleaseDC(hdc);
+	}
+	return result;
 }
