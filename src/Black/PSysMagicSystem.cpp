@@ -89,10 +89,10 @@ static const float BeliefSpriteRiseVariation = 0.0249f;
 // BW1W120 00936fe8
 static const float TownBeliefAngleSpeedScale = 0.846f;
 
-// BW1W120 00d4ece0
+// BW1W120 00d4ece0 BW1M119 01b42a18
 static GJDoubleLinkList<UR_VolFXOnObject::AtomData> VolFXOnObjectList;
 
-// BW1W120 00d4ecf0
+// BW1W120 00d4ecf0 BW1M119 01b42a2c
 static GJDoubleLinkList<UR_LightSheetOnObject::AtomData> LightSheetOnObjectList;
 
 SpellPointInf::SpellPointInf(const LHPoint& to, float speed, const LHPoint& from, unsigned long colour)
