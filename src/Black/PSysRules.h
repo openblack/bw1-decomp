@@ -2369,9 +2369,6 @@ public:
 	// BW1W120 0068a330 BW1M119 01410570
 	void ModifySubCollection(AtomData* data, AtomCollection* collection, const LHPoint& position) const;
 
-	// BW1W120 0068a330 BW1M119 01410570
-	void ModifySubCollection(AtomData* data, AtomCollection* collection, const LHPoint& pos) const;
-
 	float          DieAge;
 	float          MinEmitDist;
 	FloatProvider* AdjustInitialScale;
@@ -2555,8 +2552,6 @@ public:
 
 	// BW1W120 00688910 BW1M119 014116b0
 	void ModifySubCollection(AtomCollection* collection, AtomData* data) const;
-	// BW1W120 00689440 BW1M119 014112f0
-	void FakeGestureOnLandscape(GESTURE_TYPE gesture, const LHPoint& pos, float scale, GInterfaceStatus* status);
 	// BW1W120 00689790 BW1M119 01410ad0
 	static void CopyRecSystemDataToPSys();
 	// BW1W120 00689440 BW1M119 014112f0
