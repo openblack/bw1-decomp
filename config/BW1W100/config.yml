@@ -60,6 +60,11 @@ block_relocations:
   - source: 0x006DF9AA
 # VillagerName::Add's colour blend term 0x7f8000 is an immediate, not a pointer into Swallow's vftable.
   - source: 0x006F1334
+# WS_OVERLAPPEDWINDOW (0x00CF0000) is an immediate, not an address inside ChallengeRoom::ScrollText.
+  - source: 0x00747097
+  - source: 0x007470DD
+  - source: 0x00747F85
+  - source: 0x00748ED0
 # LH3DMeshedObject::GetNewEP and HowManyNewEp test the 0x800000 flag, an address inside Wolf's vftable.
   - source: 0x00773936
   - source: 0x00773951
