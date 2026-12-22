@@ -50,6 +50,11 @@
 #include "alexmfc.h"              /* For struct SetupBox */
 #include "CreatureStatsDisplay.h" /* For DrawCreatureFightStats */
 
+#if defined(VERSION_BW1W100)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - ((line) < 2000 ? 1 : 21))
+#endif
+
 // BW1W120 0054a770 BW1M119 0107d6c0
 void SetTurnOffMouseMove(bool turn_off);
 
@@ -228,14 +233,12 @@ CameraExclusion* CameraExclusion::CreateDome(unsigned long id, LHPoint pos, floa
 	{
 		height = radius;
 	}
-	return new ("C:\\dev\\MP\\Black\\CameraModeNew3.cpp", 207)
-		CameraExclusion(id, pos, radius, height, EXCLUSIONTYPE_DOME);
+	return NEW(207) CameraExclusion(id, pos, radius, height, EXCLUSIONTYPE_DOME);
 }
 
 CameraExclusion* CameraExclusion::CreateCylinder(unsigned long id, LHPoint pos, float radius)
 {
-	return new ("C:\\dev\\MP\\Black\\CameraModeNew3.cpp", 213)
-		CameraExclusion(id, pos, radius, 0.0f, EXCLUSIONTYPE_CYLINDER);
+	return NEW(213) CameraExclusion(id, pos, radius, 0.0f, EXCLUSIONTYPE_CYLINDER);
 }
 
 void CameraExclusion::Remove(CameraExclusion* exclusion)
@@ -486,7 +489,7 @@ void CameraExclusion::LoadExclusionFile(LHFile* file, unsigned long id)
 		file->GetSegmentData(&size, sizeof(size), -1);
 		if (size != sizeof(CameraExclusion) && count != 0)
 		{
-			char* buffer = new ("C:\\dev\\MP\\Black\\CameraModeNew3.cpp", 435) char[size];
+			char* buffer = NEW(435) char[size];
 			for (int j = 0; j < count; j++)
 			{
 				file->GetSegmentData(buffer, size, -1);
@@ -573,7 +576,7 @@ void CameraExclusion::LoadExclusionFile(GameOSFile& file)
 		file.ReadIt(size);
 		if (size != sizeof(CameraExclusion))
 		{
-			char* buffer = new ("C:\\dev\\MP\\Black\\CameraModeNew3.cpp", 520) char[size];
+			char* buffer = NEW(520) char[size];
 			for (int j = 0; j < count; j++)
 			{
 				file.ReadArray(buffer);
@@ -979,7 +982,7 @@ void CameraModeNew3::Initialise()
 		TriconSprite->Frame = CAMERA_TRICON_FIRST_FRAME;
 		TriconSprite->FramesPerRow = CAMERA_TRICON_FRAMES_PER_ROW;
 		LH3DRender::RegisterFinishFrameCallback(1000, true, tricondraw, NULL);
-		ForceField = new ("C:\\dev\\MP\\Black\\CameraModeNew3.cpp", 956) LightSheet();
+		ForceField = NEW(956) LightSheet();
 		ForceField->Init(256);
 		ForceField->Colour = 0x808080;
 		ForceField->ResetPulses();
@@ -3382,8 +3385,8 @@ void CameraModeNew3::Update()
 					}
 					if (follow)
 					{
-						new ("C:\\dev\\MP\\Black\\CameraModeNew3.cpp", 3955)
-							CameraModeFollow(GGame::g_game->GetCamera(), object, 1.0f, 0, 0);
+						NEW(3955)
+						CameraModeFollow(GGame::g_game->GetCamera(), object, 1.0f, 0, 0);
 					}
 				}
 			}

@@ -42,8 +42,6 @@ public:
 
 	// Override methods
 
-	// BW1W120 00472d50 BW1M119 011d9c40
-	virtual ~DifferentCreatureInfo();
 	// BW1W120 00472cf0 BW1M119 011ea060
 	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
 

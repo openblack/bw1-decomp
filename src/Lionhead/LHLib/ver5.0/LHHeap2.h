@@ -73,18 +73,28 @@ struct timcheck
 	void*    Buffer; /* 0x4 */
 };
 
+template <class T> class LHListHead2
+{
+public:
+	// BW1W120 inlined BW1M119 0113b9e0 (LHCombined Release)
+	LHListHead2() : Head(NULL), FreeListCount(0) {}
+	// BW1W120 inlined BW1M119 0113b740 (LHCombined Release)
+	~LHListHead2() {}
+
+	T*  Head;          /* 0x0 */
+	int FreeListCount; /* 0x4 */
+};
+
 // A free-list allocator over one fixed, pre-allocated memory region. Foundation
 // of the Heap family; HeapWithPools and UniqueKeyHeap stack on top by single
 // inheritance. Field names MemoryPool/Size/FreeListCount/Allocates/Deallocates
 // are the original identifiers recovered from GetDebugText's format string.
-class Heap
+class Heap : public LHListHead2<FreeList>
 {
 public:
 	// Implicit vptr at 0x0 (Heap::`vftable' = 0x931cc8), emitted by the virtual
 	// methods below.
-	FreeList*      Head;            /* 0x4  first free region (LHListHead2::Head) */
-	int            FreeListCount;   /* 0x8  number of free regions */
-	FreeList*      Tail;            /* 0xc  last free region (LHListHead2::Tail) */
+	FreeList*      Tail;            /* 0xc */
 	unsigned char* MemoryPool;      /* 0x10 base of the managed region */
 	unsigned int   Size;            /* 0x14 region size in bytes */
 	int            Allocates;       /* 0x18 debug counter */
@@ -96,9 +106,11 @@ public:
 	// Constructors
 
 	// BW1W120 inlined BW1M119 013e82f0
-	Heap() : Head(NULL), FreeListCount(0), Tail(NULL) {}
+	Heap() : Tail(NULL) {}
 	// BW1W120 007e0fa0 BW1M119 0113b8c0 (LHCombined Release)
 	Heap(unsigned char* base, unsigned int size, unsigned int a4);
+	// BW1W120 007e10a0 BW1M119 0113b640 (LHCombined Release)
+	~Heap();
 
 	// Static methods
 
@@ -172,7 +184,7 @@ public:
 	// BW1W120 inlined BW1M119 inlined
 	HeapWithPools() { memset(Pools, 0, sizeof(Pools)); }
 	// BW1W120 inlined
-	HeapWithPools(unsigned char* base, unsigned int size, unsigned int a4);
+	HeapWithPools(unsigned char* base, unsigned int size, unsigned int a4) : Heap(base, size, a4) {}
 
 	// Non-virtual methods
 

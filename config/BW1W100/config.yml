@@ -74,6 +74,9 @@ block_relocations:
   - source: 0x007980DE
 # libjpeg rgb_ycc_start's CBCR_OFFSET + ONE_HALF-1 (0x807fff) is an immediate, not a pointer into LH3DPrimitive::ComputeBoundingBox.
   - source: 0x007E6EC8
+# CreatureBeliefTypeName's "Citadel" and "Pot" entries read as pointers into code.
+  - source: 0x0080AEBC
+  - source: 0x0080B238
 # String tails ("Pot\0", "Pit\0", " %s\0"), credit names in wide characters, MPFEData::TeamColors' grey and
 # the puzzle game's character grids read as addresses inside library code.
   - source: 0x0080B238

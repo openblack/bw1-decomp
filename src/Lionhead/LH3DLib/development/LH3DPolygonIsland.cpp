@@ -1255,7 +1255,7 @@ void LH3DPolygonIsland::BumpyLevel::Generate(Level* base, int count, int size)
 		point.X = x;
 		point.Y = y;
 		if (base->Map[y * LH3D_POLYGON_ISLAND_MAP_SIZE + x] &&
-		    !me->Group->GetClosestTownToPoint(&point, spacing * DEGREES_TO_RADIANS) &&
+		    !me->Group->GetClosestTownToPoint(&point, spacing * 13.0f) &&
 		    !me->Group->GetClosestCitadelToPoint(&point, spacing * 15.0f))
 		{
 			APoint* centre = &APoint((float)x, (float)y);
@@ -1519,7 +1519,7 @@ void LH3DPolygonIsland::LevelGroup::PlaceTowns(char* map, float density)
 			{
 				SPoint pos;
 				pos.X = (int)(cos(angle + (rand() % 31) / 1000.0f) * 2.0f + x);
-				pos.Y = (int)(sin(angle) * 2.0 + y);
+				pos.Y = (int)(sin(angle) * 4.0 + y);
 				if (CanBuildHere(pos.X, pos.Y, 21, map) && GetClosestTownToPoint(&pos, spacing) == NULL &&
 				    GetClosestCitadelToPoint(&pos, 28.6f) == NULL)
 				{

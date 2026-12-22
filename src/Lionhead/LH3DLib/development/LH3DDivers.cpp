@@ -4847,13 +4847,11 @@ void LH3DTools::AnimationViewer()
 	LHSys::TheSystem.screen.Open(LH3D_TOOLS_VIEWER_SIZE, LH3D_TOOLS_VIEWER_SIZE, LH3D_TOOLS_VIEWER_DEPTH);
 	LH3DMesh::CreatePack();
 	LH3DAnim::CreatePack();
-	const int openingKey = LHSys::TheSystem.keyboard.CurrentKey;
-	if (openingKey == KB_ESC)
+	if (LHSys::TheSystem.keyboard.CurrentKey == KB_ESC)
 	{
 		return;
 	}
-	const uint32_t terminate = LHSys::TheSystem.system.Terminate;
-	while (!terminate)
+	while (!LHSys::TheSystem.system.Terminate)
 	{
 	}
 }
@@ -5728,6 +5726,9 @@ void ClearAllStuff()
 }
 
 #if defined(VERSION_BW1W110) || defined(VERSION_BW1W120) || defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
+// BW1W120 0082af20 BW1M119 null
+void fn_0082AF20() {}
+
 void ExportTexturePackTGA(int argc, char** argv)
 {
 	char file[0x100];

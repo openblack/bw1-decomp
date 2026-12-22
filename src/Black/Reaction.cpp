@@ -33,6 +33,13 @@
 
 #define REACTION_NEAREST_WORSHIP_SITE_START_DISTANCE 9999999.0f
 
+#ifndef VERSION_BW1W100
+// BW1W120 006e4840 BW1M119 null
+void SetStealthAllReactionsInitiatedByObject(GameThingWithPos* initiating_object);
+// BW1W120 006e4930 BW1M119 null
+bool32_t HasReactionOfTypeInitiatedByObject(GameThingWithPos* initiating_object, uint8_t reaction, GPlayer* player);
+#endif
+
 ReactionInfo GInfoArrays::ReactionInfos[NUM_REACTION_FUNCTIONS];
 
 ReactionFunction ReactionFunction::Functions[NUM_REACTION_FUNCTIONS] = {
@@ -388,8 +395,8 @@ uint8_t Reaction::Priority(const Living* living, float distance, Reaction* curre
 			uint8_t (Living::*priorityFunction)(Reaction*, Reaction*) =
 				ReactionFunction::Functions[type].PriorityFunction;
 			float priority = (float)(((Living*)living)->*priorityFunction)((Reaction*)this, current_reaction);
-			float result =
-				(GetInfo()->HowImportantIsDistance * ((maxDistance - distance) / maxDistance) * 0.5f + 1.0f) * priority;
+			float importance = GetInfo()->HowImportantIsDistance;
+			float result = (importance * ((maxDistance - distance) / maxDistance) * 0.5f + 1.0f) * priority;
 			return (uint8_t)min(result, REACTION_PRIORITY_MAX);
 		}
 	}
@@ -469,6 +476,21 @@ void Reaction::SetInitiatingObject(GameThingWithPos* initiating_object)
 	InitiatingObject = initiating_object;
 }
 
+#ifndef VERSION_BW1W100
+void SetStealthAllReactionsInitiatedByObject(GameThingWithPos* initiating_object)
+{
+	Reaction* next;
+	for (Reaction* reaction = GGame::g_game->GameLists.reactions.head; reaction != NULL; reaction = next)
+	{
+		next = reaction->next;
+		if (reaction->InitiatingObject == initiating_object)
+		{
+			reaction->Stealth = true;
+		}
+	}
+}
+#endif
+
 Reaction* Reaction::GetReactionInitiatedByObject(GameThingWithPos* initiating_object)
 {
 	for (Reaction* reaction = GGame::g_game->GameLists.reactions.head; reaction != NULL; reaction = reaction->next)
@@ -503,6 +525,21 @@ float Reaction::ImpressiveMultiplierForTownDesire(Living* living)
 	}
 	return 1.0f;
 }
+
+#ifndef VERSION_BW1W100
+bool32_t HasReactionOfTypeInitiatedByObject(GameThingWithPos* initiating_object, uint8_t reaction, GPlayer* player)
+{
+	for (Reaction* current = GGame::g_game->GameLists.reactions.head; current != NULL; current = current->next)
+	{
+		if (current->InitiatingObject == initiating_object && current->type == reaction &&
+		    current->GetPlayer() == player)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+#endif
 
 MapCoords Reaction::StandardGetPosFunction()
 {
