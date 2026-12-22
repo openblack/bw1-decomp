@@ -1,5 +1,6 @@
 #include "LH3DSky.h"
 
+#include <ddraw.h> /* For DDSURFACEDESC2 */
 #include <limits.h>
 #include <math.h>
 #include <string.h>
@@ -20,6 +21,7 @@
 #include "LH3DMesh.h"
 #include "LH3DObject.h"
 #include "LH3DRender.h"
+#include "LH3DPrimitive.h"
 #include "LH3DSubMesh.h"
 #include "LH3DTech.h"
 #include "LH3DTexture.h"
@@ -139,7 +141,22 @@ LH3DColor LH3DSky::Interpolate444Colour(uint16_t from, uint16_t to, int amount)
 
 unsigned int ClampSkyChannel(unsigned int channel)
 {
-	return channel > LH3D_COLOR_CHANNEL_MAX ? LH3D_COLOR_CHANNEL_MAX : channel;
+	return min(LH3D_COLOR_CHANNEL_MAX, channel);
+}
+
+unsigned long BRIGHTENINTERP(unsigned long from, unsigned long to, unsigned long amount)
+{
+	unsigned long divisor =
+		(unsigned long)(LH3D_SKY_BRIGHTEN_DIVISOR - LH3DLevelOfDetail::g_colour_boost * LH3D_SKY_BRIGHTEN_BOOST_SCALE);
+	unsigned long inverseAmount = LH3D_COLOR_CHANNEL_MAX - amount;
+	LH3DColor&    fromColour = (LH3DColor&)from;
+	LH3DColor&    toColour = (LH3DColor&)to;
+	LH3DColor     result;
+	result.r = ClampSkyChannel((fromColour.r * inverseAmount + toColour.r * amount) / divisor);
+	result.g = ClampSkyChannel((fromColour.g * inverseAmount + toColour.g * amount) / divisor);
+	result.b = ClampSkyChannel((fromColour.b * inverseAmount + toColour.b * amount) / divisor);
+	result.a = fromColour.a;
+	return result.GetColor();
 }
 
 void LH3DSky::CalculateColours()
@@ -150,7 +167,10 @@ void LH3DSky::CalculateColours()
 	{
 		time = LH3D_SKY_HOURS_PER_DAY - time;
 	}
-	alignment = min(SKY_ALIGNMENT_EVIL, alignment);
+	if (alignment > SKY_ALIGNMENT_EVIL)
+	{
+		alignment = SKY_ALIGNMENT_EVIL;
+	}
 	alignment *= (LH3D_ATMOS_COLOUR_SAMPLES - SKY_COLOUR_KEYS_PER_BLEND) / (float)SKY_ALIGNMENT_EVIL;
 	time *= (LH3D_ATMOS_COLOUR_SAMPLES - SKY_COLOUR_KEYS_PER_BLEND) / LH3D_SKY_HOURS_PER_HALF_DAY;
 	int   i;
@@ -176,17 +196,25 @@ void LH3DSky::CalculateColours()
 	int      amount = (int)(evil * LH3D_SKY_ALPHA_MAX);
 	if (evil < SKY_ALIGNMENT_NEUTRAL)
 	{
-		topcol = LH3DColor(LH3D_BLEND_COLOR(goodColour, neutralColour, amount));
+		*(uint32_t*)&topcol = LH3D_BLEND_COLOR(goodColour, neutralColour, amount);
 	}
 	else
 	{
-		int evilAmount = amount - LH3D_SKY_COLOUR_BLEND_SCALE;
-		topcol = LH3DColor(LH3D_BLEND_COLOR(neutralColour, evilColour, evilAmount));
+		*(uint32_t*)&topcol = LH3D_BLEND_COLOR(neutralColour, evilColour, amount - LH3D_SKY_COLOUR_BLEND_SCALE);
 	}
 	int maxChannel = (int)(LH3D_SKY_ALPHA_MAX - overcast * SKY_OVERCAST_COLOUR_LOSS);
-	topcol.r = min(maxChannel, topcol.r);
-	topcol.g = min(maxChannel, topcol.g);
-	topcol.b = min(maxChannel, topcol.b);
+	if (topcol.r > maxChannel)
+	{
+		topcol.r = maxChannel;
+	}
+	if (topcol.g > maxChannel)
+	{
+		topcol.g = maxChannel;
+	}
+	if (topcol.b > maxChannel)
+	{
+		topcol.b = maxChannel;
+	}
 	int darknessSplit = topcol.g * LAND_CELL_MIN_DARKNESS >> 8;
 	for (i = 0; i < darknessSplit; ++i)
 	{
@@ -237,7 +265,10 @@ void LH3DSky::CalculateColours()
 	}
 	if (overcast > 0.0f)
 	{
-		overcast = min(1.0f, overcast);
+		if (overcast > 1.0f)
+		{
+			overcast = 1.0f;
+		}
 		float overcastFogRed = topcol.r / SKY_FOG_OVERCAST_COLOUR_DIVISOR + SKY_FOG_OVERCAST_OFFSET;
 		fogr += overcast * (overcastFogRed - fogr);
 		float overcastFogGreen = topcol.g / SKY_FOG_OVERCAST_COLOUR_DIVISOR + SKY_FOG_OVERCAST_OFFSET;
@@ -415,6 +446,97 @@ void LH3DSky::Update()
 	cury += SKY_TEXTURE_UPDATE_LINES;
 }
 
+void LH3DSky::Init(float time, float alignment)
+{
+	g_jc_caca_first_init_sky = true;
+	moonsize = 3.0f;
+	SetDayNightTimes(LH3D_SKY_NIGHT_FULL_TIME, LH3D_SKY_DUSK_START_TIME, LH3D_SKY_DUSK_END_TIME,
+	                 LH3D_SKY_DAY_FULL_TIME);
+	moonsize = 4.0f;
+	memset(bitmaps, 0, sizeof(bitmaps));
+	int typeCount = UseBlendedSkyTextures() ? SKY_TYPE_LAST : 1;
+	for (int type = 0; type < typeCount; type++)
+	{
+		for (int alignmentIndex = 0; alignmentIndex < SKY_ALIGNMENT_LAST; alignmentIndex++)
+		{
+			strcpy(g_sky_texture_name, LH3D_SKY_TEXTURE_PATH);
+			strcat(g_sky_texture_name, alignmentIndex == SKY_ALIGNMENT_GOOD      ? "good"
+			                           : alignmentIndex == SKY_ALIGNMENT_NEUTRAL ? "ntrl"
+			                                                                     : "evil");
+			strcat(g_sky_texture_name, type == SKY_TYPE_DAY    ? "_day.555"
+			                           : type == SKY_TYPE_DUSK ? "_dusk.555"
+			                                                   : "_night.555");
+			bitmaps[type][alignmentIndex] = Bitmap16B::CreateFromHD(g_sky_texture_name, false);
+		}
+		if (bitmaps[type][SKY_ALIGNMENT_GOOD] == NULL)
+		{
+			bitmaps[type][SKY_ALIGNMENT_GOOD] = bitmaps[type][SKY_ALIGNMENT_NEUTRAL];
+		}
+		if (bitmaps[type][SKY_ALIGNMENT_EVIL] == NULL)
+		{
+			bitmaps[type][SKY_ALIGNMENT_EVIL] = bitmaps[type][SKY_ALIGNMENT_NEUTRAL];
+		}
+	}
+
+	for (int texture = 0; texture < SKY_ALIGNMENT_LAST; texture++)
+	{
+		TextureFormat format;
+		format.Type = LH3D_TEXTURE_FORMAT_555;
+		g_sky_tex[texture] =
+			LH3DTexture::Create(NULL, LH3D_TEXTURE_FLAGS_HI_COLOUR | LH3D_TEXTURE_TYPE_SYSTEM_MEMORY, 0, &format);
+		g_sky_mat[texture] =
+			LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_TEXTURED, g_sky_tex[texture]);
+	}
+
+	int textureHeight = LH3DTexture::g_b_use_low_res ? SKY_TEXTURE_HEIGHT_LOW : SKY_TEXTURE_HEIGHT;
+	CalculateTextures(Time2SkyType(time), 0, textureHeight);
+	cury = textureHeight;
+	newst = 0.0f;
+	curst = 0.0f;
+	evil = alignment * 2.0f;
+	SetTime(time);
+	overcast = 0.0f;
+	CalculateColours();
+
+	uint32_t length;
+	LHFileLength(LH3D_SKY_MESH_PATH, &length);
+	void* buffer = LH3DMem::Alloc(length);
+	LHLoadData(LH3D_SKY_MESH_PATH, buffer, length, NULL);
+	skymesh = LH3DMesh::Create(buffer, false);
+	LH3DMem::Free(buffer);
+	sky = LH3DObject::Create(LH3DObject::STATIC);
+	sky->SetMesh(skymesh, NULL, NULL);
+	sky->SetDynamicLighting(false);
+	sky->SetPosition(LHPoint(LH3D_SKY_DOME_CENTRE, 0.0f, LH3D_SKY_DOME_CENTRE), 0.0f, LH3D_SKY_DOME_SCALE);
+
+	moon = LH3DMesh::CreateFromHD(LH3D_SKY_MOON_MESH_PATH, true);
+	for (int moonSubmesh = 0; moonSubmesh < moon->GetSubmeshCount(); moonSubmesh++)
+	{
+		LH3DSubMesh* submesh = moon->GetListPtrSubmesh()[moonSubmesh];
+		for (int i = 0; i < submesh->GetPrimitiveCount(); i++)
+		{
+			submesh->GetListPtrPrimitive()[i]->GetMaterial()->texture = g_weather_texture;
+		}
+	}
+	sun = LH3DMesh::CreateFromHD(LH3D_SKY_SUN_MESH_PATH, true);
+	for (int sunSubmesh = 0; sunSubmesh < sun->GetSubmeshCount(); sunSubmesh++)
+	{
+		LH3DSubMesh* submesh = sun->GetListPtrSubmesh()[sunSubmesh];
+		for (int i = 0; i < submesh->GetPrimitiveCount(); i++)
+		{
+			LH3DMaterial* material = submesh->GetListPtrPrimitive()[i]->GetMaterial();
+			material->render_mode = LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA_ADDITIF_NZ;
+			material->texture = g_sun_texture;
+			material->Flags |= LH3DMaterial::FLAG_DOUBLE_SIDED;
+		}
+	}
+	moonobj = LH3DObject::Create(LH3DObject::STATIC);
+	moonobj->SetMesh(moon, NULL, NULL);
+	moonobj->SetDynamicLighting(false);
+	sunobj = LH3DObject::Create(LH3DObject::STATIC);
+	sunobj->SetMesh(sun, NULL, NULL);
+}
+
 void LH3DSky::Close()
 {
 	g_jc_caca_first_init_sky = true;
@@ -565,9 +687,15 @@ void LH3DSky::CalcMoonMat(LHPoint& pos, LHMatrix& matrix, LHMatrix& moon_matrix)
 	right.CrossProduct(up, forward);
 	right.Normalize();
 	up.CrossProduct(forward, right);
-	matrix.GetVectorX() = right;
-	matrix.GetVectorY() = up;
-	matrix.GetVectorZ() = forward;
+	matrix._11 = right.x;
+	matrix._12 = right.y;
+	matrix._13 = right.z;
+	matrix._21 = up.x;
+	matrix._22 = up.y;
+	matrix._23 = up.z;
+	matrix._31 = forward.x;
+	matrix._32 = forward.y;
+	matrix._33 = forward.z;
 	matrix.SetTranslateOnly(cameraPos);
 	LHMatrix inverse;
 	inverse.SetInverse(LH3DTech::g_world_to_camera);
@@ -624,11 +752,20 @@ void LH3DSky::Draw()
 		LH3DColor colour = topcol;
 		float     scale = (SKY_TYPE_NIGHT - newst) * LH3D_SKY_TOP_SCALE;
 		float     redScale = scale + scale + LH3D_SKY_TOP_OFFSET;
-		redScale = min(1.0f, redScale);
+		if (redScale > 1.0f)
+		{
+			redScale = 1.0f;
+		}
 		float greenScale = scale * LH3D_SKY_TOP_GREEN_SCALE + LH3D_SKY_TOP_OFFSET;
-		greenScale = min(1.0f, greenScale);
+		if (greenScale > 1.0f)
+		{
+			greenScale = 1.0f;
+		}
 		float blueScale = scale * LH3D_SKY_TOP_BLUE_SCALE + LH3D_SKY_TOP_OFFSET;
-		blueScale = min(1.0f, blueScale);
+		if (blueScale > 1.0f)
+		{
+			blueScale = 1.0f;
+		}
 		colour.r = (uint8_t)(colour.r * redScale);
 		colour.g = (uint8_t)(colour.g * greenScale);
 		colour.b = (uint8_t)(colour.b * blueScale);
@@ -905,7 +1042,14 @@ void LH3DSky::PostDrawSun()
 	float        newVisibility = GetSunVisibility();
 	float        response = LH3DTech::GetGameTimeInc() / LH3D_SKY_SUN_RESPONSE_TIME;
 	visibility += (newVisibility - visibility) * response;
-	CLAMP(visibility, 0.0f, (float)LH3D_SKY_ALPHA_MAX);
+	if (visibility > LH3D_SKY_ALPHA_MAX)
+	{
+		visibility = LH3D_SKY_ALPHA_MAX;
+	}
+	else if (visibility < 0.0f)
+	{
+		visibility = 0.0f;
+	}
 	int alpha = (int)(visibility * g_alpha_sun * LH3D_SKY_SUN_ALPHA_SCALE);
 	if (overcast > 0.0f && LH3DIsland::g_b_use_fog)
 	{
@@ -922,11 +1066,95 @@ void LH3DSky::PostDrawSun()
 	LH3DRender::SetRenderState(D3DRENDERSTATE_ZFUNC, D3DCMP_LESSEQUAL);
 }
 
+float LH3DSky::GetSunVisibility()
+{
+	static float sampleOffset = 500.0f;
+
+	LHPoint samples[LH3D_SKY_SUN_SAMPLES] = {
+		LHPoint(0.0f, 0.0f, 0.0f),
+		LHPoint(-sampleOffset, -sampleOffset, 0.0f),
+		LHPoint(-sampleOffset, sampleOffset, 0.0f),
+		LHPoint(sampleOffset, -sampleOffset, 0.0f),
+		LHPoint(sampleOffset, sampleOffset, 0.0f),
+	};
+	LHPoint direction = g_sun_pos;
+	direction -= *LH3DTech::GetCameraPosition();
+	direction.SetSize(LH3DTech::GetNearClipping());
+
+	HRESULT  result = DDERR_GENERIC;
+	bool32_t useZBuffer = g_b_zbuffer_16b;
+	if (LH3DLevelOfDetail::g_detail_idx != LH3D_DETAIL_DEFAULT && LH3DLevelOfDetail::g_detail_idx != 4 &&
+	    LH3DLevelOfDetail::g_detail_idx != 6)
+	{
+		useZBuffer = false;
+	}
+	DDSURFACEDESC2 desc;
+	if (useZBuffer)
+	{
+		memset(&desc, 0, sizeof(desc));
+		desc.dwSize = sizeof(desc);
+		result = LH3DRender::ZBufferSurface->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_READONLY | DDLOCK_NOSYSLOCK, NULL);
+	}
+
+	float hiddenSamples = 0.0f;
+	for (int i = 0; i < LH3D_SKY_SUN_SAMPLES; i++)
+	{
+		samples[i] += g_sun_pos;
+		samples[i] += direction;
+		if (samples[i].y < LH3D_SKY_SUN_SAMPLE_MIN_HEIGHT)
+		{
+			samples[i].y = LH3D_SKY_SUN_SAMPLE_MIN_HEIGHT;
+		}
+		float    hitX, hitZ;
+		bool32_t hidden = LH3DIsland::RayCast(*LH3DTech::GetCameraPosition(), samples[i], &hitX, &hitZ);
+		if (!hidden && result == DD_OK && useZBuffer)
+		{
+			int x, y;
+			if (LH3DTech::ProjectPoint(&samples[i], &x, &y) == LH3D_PROJECT_ON_SCREEN)
+			{
+				if (x < 0)
+				{
+					x = 0;
+				}
+				if (y < 0)
+				{
+					y = 0;
+				}
+				if (x >= desc.dwWidth)
+				{
+					x = desc.dwWidth - 1;
+				}
+				if (y >= desc.dwHeight)
+				{
+					y = desc.dwHeight - 1;
+				}
+				if (((uint16_t*)desc.lpSurface)[desc.lPitch * y / 2 + x] < LH3D_SKY_SUN_DEPTH)
+				{
+					hidden = true;
+				}
+			}
+		}
+		hiddenSamples += hidden != false;
+	}
+	if (useZBuffer)
+	{
+		LH3DRender::ZBufferSurface->Unlock(NULL);
+	}
+	return (1.0f - hiddenSamples / LH3D_SKY_SUN_SAMPLES) * LH3D_SKY_ALPHA_MAX;
+}
+
 float LH3DSky::GetSunAltitude()
 {
 	float time = Time2OldSkoolTime(curtime);
 	float foldedTime = time;
-	CLAMP(foldedTime, LH3D_SKY_SUNRISE_TIME, LH3D_SKY_SUNSET_TIME);
+	if (foldedTime > LH3D_SKY_SUNSET_TIME)
+	{
+		foldedTime = LH3D_SKY_SUNSET_TIME;
+	}
+	else if (foldedTime < LH3D_SKY_SUNRISE_TIME)
+	{
+		foldedTime = LH3D_SKY_SUNRISE_TIME;
+	}
 	if (foldedTime > LH3D_SKY_HOURS_PER_HALF_DAY)
 	{
 		foldedTime = LH3D_SKY_HOURS_PER_HALF_DAY - (foldedTime - LH3D_SKY_HOURS_PER_HALF_DAY);

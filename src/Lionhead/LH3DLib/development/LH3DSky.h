@@ -40,6 +40,11 @@ struct LHPoint;
 #define LH3D_SKY_PUBLIC_LIGHTS_DAWN   7.0f
 #define LH3D_SKY_PUBLIC_LIGHTS_FADE   1.0f
 
+#define LH3D_SKY_NIGHT_FULL_TIME 4.5f
+#define LH3D_SKY_DUSK_START_TIME 7.0f
+#define LH3D_SKY_DUSK_END_TIME   7.5f
+#define LH3D_SKY_DAY_FULL_TIME   8.25f
+
 #define LH3D_SKY_OLD_NIGHT_FULL_TIME 3.5f
 #define LH3D_SKY_OLD_DUSK_START_TIME 7.5f
 #define LH3D_SKY_OLD_DUSK_END_TIME   8.0f
@@ -67,6 +72,21 @@ struct LHPoint;
 #define LH3D_SKY_TOP_BLUE_SCALE      1.5f
 #define LH3D_ATMOS_ALIGNMENT_FADE    150
 #define LH3D_SKY_ALPHA_MAX           0xff
+
+#define LH3D_SKY_TEXTURE_PATH   "Data\\WeatherSystem\\sky_"
+#define LH3D_SKY_MESH_PATH      "data\\weathersystem\\sky.l3d"
+#define LH3D_SKY_MOON_MESH_PATH "Data\\WeatherSystem\\moon.l3d"
+#define LH3D_SKY_SUN_MESH_PATH  "Data\\WeatherSystem\\sun.l3d"
+
+#define LH3D_SKY_DOME_CENTRE 2560.0f
+#define LH3D_SKY_DOME_SCALE  5.0f
+
+#define LH3D_SKY_BRIGHTEN_DIVISOR     200.0f
+#define LH3D_SKY_BRIGHTEN_BOOST_SCALE 130.0f
+
+#define LH3D_SKY_SUN_SAMPLES           5
+#define LH3D_SKY_SUN_SAMPLE_MIN_HEIGHT 10.0f
+#define LH3D_SKY_SUN_DEPTH             65000
 
 #define LH3D_SKY_SUN_ALPHA_SCALE    (1.0f / LH3D_SKY_ALPHA_MAX)
 #define LH3D_SKY_SUN_GLOW_COLOUR    0x00a06a35
@@ -269,5 +289,10 @@ public:
 	// BW1W120 0086c220 BW1M119 010af360 (LHCombined Release)
 	static float ComputeAlphaEclairagePublique();
 };
+
+// BW1W120 00eb9954 BW1M119 011f24b4 (LHCombined Release)
+extern LH3DTexture* g_weather_texture;
+// BW1W120 00eb9958 BW1M119 011f24b0 (LHCombined Release)
+extern LH3DTexture* g_sun_texture;
 
 #endif /* BW1_DECOMP_LH3D_SKY_INCLUDED_H */

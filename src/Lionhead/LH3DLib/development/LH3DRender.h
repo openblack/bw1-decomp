@@ -435,6 +435,8 @@ inline void LH3DRender::SetAnimUV(float delta_u, float delta_v)
 extern bool g_enable_callbacks;
 // BW1W120 00c386e0 BW1M119 011d0df8 (LHCombined Release)
 extern int g_frame_rate_stats;
+// BW1W120 00c386d8 BW1M119 011d0df0 (LHCombined Release)
+extern int g_b_zbuffer_16b;
 // BW1W120 00eca5f0 BW1M119 012d1f58 (LHCombined Release)
 extern bool32_t g_b_any_kyro;
 // BW1W120 00ec81bc BW1M119 012d1f4c (LHCombined Release)
@@ -451,8 +453,6 @@ void __cdecl DrawAndClip2D(D3DPRIMITIVETYPE primitive_type, unsigned long fvf, V
 // BW1W120 0082a830 BW1M119 0100ec80 (LHCombined Release)
 void __cdecl DrawAndClip(D3DPRIMITIVETYPE primitive_type, unsigned long fvf, Vertex3DMT* vertices,
                          unsigned long vertex_count, uint16_t* indices, unsigned long index_count);
-// BW1W120 006419f0 BW1M119 01370680
-void __cdecl stop_draw_sprite_to_screen();
 // BW1W120 0054c160 BW1M119 inlined
 void __cdecl RenderLoadingFrame(char* text);
 // BW1W120 00841c20 BW1M119 010622b0 (LHCombined Release)
