@@ -4177,6 +4177,14 @@
 0x00673F11 jmp_run 0x00673ED1  # Pot
 0x00673F82 copy_run 0x00673F11  # Pot
 0x00673FF2 jmp_run 0x00673F82  # Pot
+0x00674085 copy_run 0x00673FF2  # PowerSpin
+0x006740F5 jmp_run 0x00674085  # PowerSpin
+0x0067411A jmp_run 0x006740F5  # PowerSpin
+0x00674181 copy_run 0x0067411A  # PowerSpin
+0x006745A5 copy_run 0x00674181  # PowerSpin
+0x00674676 jmp_run 0x006745A5  # PowerSpin
+0x00674772 jmp_run 0x00674676  # PowerSpin
+0x00674EAA copy_run 0x00674772  # PowerSpin
 0x00679EC3 padding_bytes 6418005e81c490000000c20400  # PSysBase
 0x00679FC5 padding_bytes 000083c404c3909033c0c3  # PSysBase
 0x0067A1D5 padding_bytes 34000200005fe9e5fdffff  # PSysBase
