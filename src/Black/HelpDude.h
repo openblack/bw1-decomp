@@ -130,6 +130,11 @@ struct HelpDudeTrail
 	float           Timer;
 	int             Head;
 
+	// Constructors
+
+	// BW1W120 005c2df0 BW1M119 01352cc0
+	HelpDudeTrail() {}
+
 	// Non-virtual methods
 
 	// BW1W120 005b8f00 BW1M119 01052b40
@@ -230,7 +235,7 @@ struct DudeInterest
 
 	// Constructors
 
-	// BW1W120 inlined BW1M119 01347800
+	// BW1W120 005c2e00 BW1M119 01347800
 	DudeInterest() {}
 };
 static_assert(sizeof(DudeInterest) == 0x1c, "Data type is of wrong size");
@@ -467,6 +472,8 @@ struct HelpDude : public LocalBase
 
 	// BW1W120 005c1e20 BW1M119 null
 	HelpDude(char* mesh_file, int anim_count, char** anim_files, bool32_t is_evil);
+	// BW1W120 inlined BW1M119 inlined
+	HelpDude(bool32_t is_evil) { Init(is_evil, NULL); }
 
 	// Override methods
 
@@ -502,8 +509,13 @@ struct HelpDude : public LocalBase
 	// BW1W120 005bb2c0 BW1M119 0134fb30
 	void FreeSentenceBank();
 #endif
+#ifdef VERSION_BW1WCI
+	// BW1WCI 005d04a0 BW1MCI119 013721c0
+	void SaySentence(unsigned long sample, bool32_t dont_interrupt, int delay);
+#else
 	// BW1W120 005bb340 BW1M119 0134fa00
 	void SaySentence(int sample, bool32_t dont_interrupt, int delay);
+#endif
 	// BW1W120 005bb610 BW1M119 010182c0
 	void UpdateSaySentence();
 	// BW1W120 005bb730 BW1M119 010189e0
@@ -536,6 +548,12 @@ struct HelpDude : public LocalBase
 	bool IsAnimPlaying();
 	// BW1W120 005bbf30 BW1M119 0134ea90
 	void PlayAnimAtPos(float x, float y, ANIMLIST anim, float speed);
+#ifdef VERSION_BW1WCI
+	// BW1WCI 005d19a0 BW1MCI119 01370750
+	void PlayAnimAtPosFlyIn(const LHPoint& pos, ANIMLIST anim, float speed);
+	// BW1WCI 005d1ba0 BW1MCI119 null
+	void StopAnimAtPosFlyIn();
+#endif
 	// BW1W120 005bbfa0 BW1M119 0134e9a0
 	void PointAt2D(const LHCoord& pos);
 	// Looks at where a 3D point projects onto the dude's hover plane. Nothing calls it.

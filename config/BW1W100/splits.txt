@@ -1467,7 +1467,7 @@ Black/HelpDudeControl.cpp:
 	.text       start:0x00584D10 end:0x00585F30
 	.rdata      start:0x0083EB50 end:0x00853258
 	.data       start:0x00B1D6A4 end:0x00B1D6E4
-	.bss        start:0x00C36BE4 end:0x00C36BF8
+	.bss        start:0x00C36BE4 end:0x00C36BF4
 
 Black/HelpEditor.cpp:
 	.text       start:0x00585F30 end:0x00585F90
