@@ -942,7 +942,7 @@ bool32_t Villager::ExitGoHomeAndChange(uint8_t state)
 	{
 		Town*      town = GetTown();
 		TRIBE_TYPE tribe = town != NULL ? town->tribe_type : GetInfo()->TribeType;
-		ChangeTribeIfRequired(tribe, !GVillagerStateTableInfo::Infos[state].IsHomeState);
+		ChangeTribeIfRequired(tribe, !GVillagerStateTableInfo::Info[state].IsHomeState);
 	}
 	if (DiscipleType == VILLAGER_DISCIPLE_CHANGE_HOUSE)
 	{
@@ -994,7 +994,7 @@ bool32_t Villager::SleepInTent()
 
 bool32_t Villager::ExitAtHome(uint8_t state)
 {
-	if (!GVillagerStateTableInfo::Infos[state].IsHomeState)
+	if (!GVillagerStateTableInfo::Info[state].IsHomeState)
 	{
 		LeaveHome();
 	}
