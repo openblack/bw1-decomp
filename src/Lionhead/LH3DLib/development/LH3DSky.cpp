@@ -30,11 +30,26 @@
 #include "LHPoint.h"
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>
 
+#ifdef VERSION_BW1WCI
+#define LH3D_SKY_AVERAGE(from, to) (((from) + (to)) / 2 & 0x1f)
+#define LH3D_SKY_AVERAGE_555(from, to)                                                                                 \
+	((LH3D_SKY_AVERAGE((from) >> 10, (to) >> 10) << 5 | LH3D_SKY_AVERAGE((from) >> 5 & 0x1f, (to) >> 5 & 0x1f)) << 5 | \
+	 LH3D_SKY_AVERAGE((from) & 0x1f, (to) & 0x1f))
+#define LH3D_SKY_AVERAGE_565(from, to)                                                                                 \
+	((LH3D_SKY_AVERAGE((from) >> 11, (to) >> 11) << 5 | LH3D_SKY_AVERAGE((from) >> 6 & 0x1f, (to) >> 6 & 0x1f)) << 6 | \
+	 LH3D_SKY_AVERAGE((from) & 0x1f, (to) & 0x1f))
+#endif
+
 // BW1W120 00869670 BW1M119 inlined
 bool UseBlendedSkyTextures();
 
 // BW1W120 00869770 BW1M119 inlined
 unsigned int ClampSkyChannel(unsigned int channel);
+
+#ifdef VERSION_BW1WCI
+// BW1WCI inlined BW1MCI119 inlined
+inline void BlendSkyTextureEdges(Bitmap16B* bitmap);
+#endif
 
 int      LH3DSky::LightningGlow;
 float    LH3DSky::g_alpha_eclairage_publique;
@@ -446,6 +461,45 @@ void LH3DSky::Update()
 	cury += SKY_TEXTURE_UPDATE_LINES;
 }
 
+#ifdef VERSION_BW1WCI
+inline void BlendSkyTextureEdges(Bitmap16B* bitmap)
+{
+	int       width = bitmap->Width;
+	int       height = bitmap->Height / 2;
+	uint16_t* pixels = bitmap->Data;
+	if (!LH3DTexture::g_b_use_565)
+	{
+		for (int y = 0; y < height; y++)
+		{
+			for (int x = 0; x < width; x++)
+			{
+				uint16_t topLeft = pixels[y * width];
+				uint16_t bottomRight = pixels[(y + height + 1) * width - 1];
+				pixels[y * width] = pixels[(y + height + 1) * width - 1] = LH3D_SKY_AVERAGE_555(topLeft, bottomRight);
+				uint16_t topRight = pixels[(y + 1) * width - 1];
+				uint16_t bottomLeft = pixels[(y + height) * width];
+				pixels[(y + 1) * width - 1] = pixels[(y + height) * width] = LH3D_SKY_AVERAGE_555(topRight, bottomLeft);
+			}
+		}
+	}
+	else
+	{
+		for (int y = 0; y < height; y++)
+		{
+			for (int x = 0; x < width; x++)
+			{
+				uint16_t topLeft = pixels[y * width];
+				uint16_t bottomRight = pixels[(y + height + 1) * width - 1];
+				pixels[y * width] = pixels[(y + height + 1) * width - 1] = LH3D_SKY_AVERAGE_565(topLeft, bottomRight);
+				uint16_t topRight = pixels[(y + 1) * width - 1];
+				uint16_t bottomLeft = pixels[(y + height) * width];
+				pixels[(y + 1) * width - 1] = pixels[(y + height) * width] = LH3D_SKY_AVERAGE_565(topRight, bottomLeft);
+			}
+		}
+	}
+}
+#endif
+
 void LH3DSky::Init(float time, float alignment)
 {
 	g_jc_caca_first_init_sky = true;
@@ -466,7 +520,13 @@ void LH3DSky::Init(float time, float alignment)
 			strcat(g_sky_texture_name, type == SKY_TYPE_DAY    ? "_day.555"
 			                           : type == SKY_TYPE_DUSK ? "_dusk.555"
 			                                                   : "_night.555");
+#ifdef VERSION_BW1WCI
+			Bitmap16B* bitmap = Bitmap16B::CreateFromHD(g_sky_texture_name, false);
+			bitmaps[type][alignmentIndex] = bitmap;
+			BlendSkyTextureEdges(bitmap);
+#else
 			bitmaps[type][alignmentIndex] = Bitmap16B::CreateFromHD(g_sky_texture_name, false);
+#endif
 		}
 		if (bitmaps[type][SKY_ALIGNMENT_GOOD] == NULL)
 		{
