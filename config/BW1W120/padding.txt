@@ -224,6 +224,19 @@
 0x0044AC8B call_rel32 0x00401879  # CameraModeDance
 0x0044ACCA call_indirect 0x008A96C4  # CameraModeDance: __imp_?LHWaveGetQMixerDirectSoundObject@LH_AudioSystem@@QAEPAXXZ
 0x0044D89B call_rel32 0x00401879  # CameraModeFollowHeading
+0x0045489B call_rel32 0x00401879  # CameraModeNew3
+0x004548DB call_rel32 0x00401879  # CameraModeNew3
+0x00454B3A call_indirect 0x008A903C  # CameraModeNew3: __imp__DirectXSetupGetVersion
+0x00454B4A call_indirect 0x008A901C  # CameraModeNew3: __imp__TrackMouseEvent@4
+0x00454BDA call_indirect 0x008A97AC  # CameraModeNew3: __imp__ShellExecuteA@24
+0x00454C0A call_indirect 0x008A9980  # CameraModeNew3: __imp_??0Dialup@@QAE@XZ
+0x00455A0B call_rel32 0x00401879  # CameraModeNew3
+0x00456DEB call_rel32 0x00401879  # CameraModeNew3
+0x0045732B call_rel32 0x00401879  # CameraModeNew3
+0x00458E4B call_rel32 0x00401879  # CameraModeNew3
+0x00459BDB call_rel32 0x00401879  # CameraModeNew3
+0x0045A38B call_rel32 0x00401879  # CameraModeNew3
+0x0045A4CB call_rel32 0x00401879  # CameraModeNew3
 0x00460ECA call_indirect 0x008A9310  # CameraModePath
 0x00460F4B call_rel32 0x00401879  # CameraModePath
 0x0046113B call_rel32 0x00401879  # CameraModeScript

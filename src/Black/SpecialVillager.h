@@ -34,6 +34,11 @@ class SpecialVillager : public Villager
 public:
 	uint32_t InfoIndex; /* 0x130 */
 
+	// Static data
+
+	// BW1W120 00d9c36c BW1M119 01a6986c
+	static SpecialVillager* Speaker;
+
 	// Override methods
 
 	// BW1W120 0071f170 BW1M119 0114f530
