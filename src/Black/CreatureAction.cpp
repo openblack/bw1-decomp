@@ -1150,8 +1150,10 @@ int CreatureAgenda::ConstructSubActionsForCastImpressiveSpell(unsigned long para
 		{
 			oldest = Creature::ImpressiveSpellDoneWhen[i];
 #else
-		if (mind->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_MAGIC, type))
+		if (mind->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_MAGIC, type) &&
+		    CreatureImpressiveSpells::DoneWhen[i] <= oldest)
 		{
+			oldest = CreatureImpressiveSpells::DoneWhen[i];
 #endif
 			spell = type;
 			which = i;
@@ -1159,6 +1161,8 @@ int CreatureAgenda::ConstructSubActionsForCastImpressiveSpell(unsigned long para
 	}
 #if !defined(VERSION_BW1W120) && !defined(VERSION_BW1W130)
 	Creature::ImpressiveSpellDoneWhen[which] = GGame::g_game->data.GameTurn;
+#else
+	CreatureImpressiveSpells::DoneWhen[which] = GGame::g_game->data.GameTurn;
 #endif
 	if (spell != MAGIC_TYPE_NONE)
 	{
