@@ -83,9 +83,7 @@ Football::Football(const MapCoords& coords, const GAbodeInfo* info, Town* town, 
 	BallChaser = NULL;
 	GoalTimer = 0;
 	PlayStateTimer = 0;
-	BallDirection.x = 1.0f;
-	BallDirection.y = 0.0f;
-	BallDirection.z = 0.0f;
+	BallDirection.Set(1.0f, 0.0f, 0.0f);
 	TheBall = NULL;
 }
 
@@ -229,6 +227,122 @@ void Football::Draw()
 	MultiMapFixed::Draw();
 }
 
+#if !defined(VERSION_BW1W100)
+int Football::AddPlayer(Villager* villager)
+{
+	if (villager->reaction.Get() != NULL)
+	{
+		return -1;
+	}
+	int i;
+	for (i = 0; i < ARRAY_SIZE(Players); i++)
+	{
+		if (GetPlayersStatus() == FOOTBALL_PLAYERS_STATUS_READY)
+		{
+			SetFunctional(3);
+		}
+		if (villager == Players[i])
+		{
+			return i;
+		}
+	}
+	for (i = 0; i < ARRAY_SIZE(Players); i++)
+	{
+		if (Players[i] == NULL)
+		{
+			Players[i] = villager;
+			if (GetPlayersStatus() == FOOTBALL_PLAYERS_STATUS_READY)
+			{
+				SetFunctional(3);
+			}
+			return i;
+		}
+	}
+	return -1;
+}
+
+int Football::GetPlayerIndex(Villager* villager)
+{
+	for (int i = 0; i < ARRAY_SIZE(Players); i++)
+	{
+		if (villager == Players[i])
+		{
+			return i;
+		}
+	}
+	return -1;
+}
+
+FOOTBALL_PLAYERS_STATUS Football::GetPlayersStatus()
+{
+	for (int i = 0; i < ARRAY_SIZE(Players); i++)
+	{
+		Villager* player = Players[i];
+		if (player == NULL)
+		{
+			return FOOTBALL_PLAYERS_STATUS_MISSING;
+		}
+		if (!player->IsAvailable())
+		{
+			return FOOTBALL_PLAYERS_STATUS_MISSING;
+		}
+		if (player->action.GetState(LIVING_ACTION_INDEX_TOP) != VILLAGER_STATE_FOOTBALL_WAIT_FOR_KICK_OFF)
+		{
+			return FOOTBALL_PLAYERS_STATUS_WAITING;
+		}
+	}
+	return FOOTBALL_PLAYERS_STATUS_READY;
+}
+
+MapCoords Football::GetPlayerStartPos(Villager* villager)
+{
+	int index = GetPlayerIndex(villager);
+	return Pos +
+	       MapCoords(GFootballPositionInfo::Infos[index].XOffset, GFootballPositionInfo::Infos[index].ZOffset, 0.0f);
+}
+
+MapCoords Football::AddSpectatorAtEdge(Villager* villager)
+{
+	MapCoords pos;
+	float     angle;
+	if (NumSpectators < ARRAY_SIZE(Spectators))
+	{
+		angle = NumSpectators * (TWO_PI / ARRAY_SIZE(Spectators));
+		Spectators[NumSpectators] = villager;
+		NumSpectators++;
+	}
+	else
+	{
+		angle = GAME_FLOAT_RAND(312, TWO_PI);
+	}
+	pos = GetNearestEdge(angle, 2.0f);
+	float dx = GAME_FLOAT_RAND(319, 4.0f) - 2.0f;
+	pos.SetMetersX(pos.MetersX() + dx);
+	float dz = GAME_FLOAT_RAND(320, 4.0f) - 2.0f;
+	pos.SetMetersZ(pos.MetersZ() + dz);
+	return pos;
+}
+
+MapCoords Football::GetCentrePos()
+{
+	return Pos;
+}
+
+LH3DMapCoords Football::GetMeshPointForSide(bool home_team)
+{
+	LH3DMapCoords pos;
+	if (!home_team)
+	{
+		pos = MeshPoints[1];
+	}
+	else
+	{
+		pos = MeshPoints[0];
+	}
+	return pos;
+}
+#endif
+
 bool Football::InteractsWithPhysicsObjects()
 {
 	return false;
@@ -368,7 +482,7 @@ void Football::SetToZero()
 	field_0x1e0 = 0;
 	field_0x1e4 = 0;
 	MatchTicks = 0;
-	field_0x1f0 = 0;
+	NumSpectators = 0;
 	field_0x1f4 = 0;
 	field_0x1f8 = 0;
 	field_0x1fc = 0;
@@ -382,9 +496,9 @@ void Football::SetToZero()
 	{
 		Players[j] = NULL;
 	}
-	for (int k = 0; k < ARRAY_SIZE(field_0xf0); k++)
+	for (int k = 0; k < ARRAY_SIZE(Spectators); k++)
 	{
-		field_0xf0[k] = NULL;
+		Spectators[k] = NULL;
 	}
 	MarkTargets[0] = NULL;
 	MarkTargets[1] = NULL;
@@ -463,7 +577,7 @@ void Football::StopFootballGame()
 	{
 		if (MexicanWave[i].Get() != NULL)
 		{
-			MexicanWave[i]->GoHome();
+			MexicanWave[i].Get()->GoHome();
 		}
 	}
 	float multiplier = GetTown()->GetInfo()->FootballBeliefMultiplier;
@@ -629,6 +743,30 @@ bool32_t Football::RemoveVillagerFromTeam(Villager* villager)
 	return true;
 }
 
+#if !defined(VERSION_BW1W100)
+bool32_t Football::MoveSpectatorToTeam()
+{
+	for (uint32_t i = 0; i < ARRAY_SIZE(MexicanWave); i++)
+	{
+		if (MexicanWave[i].Get() != NULL)
+		{
+			if (AddVillagerToTeam(MexicanWave[i].Get(), 1) == true)
+			{
+				RemoveVillagerFromMexicanWave(MexicanWave[i].Get());
+				return true;
+			}
+			if (AddVillagerToTeam(MexicanWave[i].Get(), 0) == true)
+			{
+				RemoveVillagerFromMexicanWave(MexicanWave[i].Get());
+				return true;
+			}
+			break;
+		}
+	}
+	return false;
+}
+#endif
+
 bool32_t Football::RemovePlayerFromSide(int side)
 {
 	if (GetNumberOfPeopleInHomeTeam() == 0 && GetNumberOfPeopleInAwayTeam() == 0)
@@ -686,7 +824,7 @@ bool32_t Football::IsInsideGoal(Ball* ball, unsigned long side)
 	matrix.TransformPoint(prevPos);
 	matrix.TransformPoint(pos);
 	LHPoint dir = pos - prevPos;
-	float   length = sqrt(dir.y * dir.y + dir.x * dir.x + dir.z * dir.z);
+	float   length = SquareRoot(dir.y * dir.y + dir.x * dir.x + dir.z * dir.z);
 	if (length >= 0.0001f)
 	{
 		dir *= 1.0f / length;
@@ -742,7 +880,9 @@ bool32_t Football::IsInsideGoal(Ball* ball, unsigned long side)
 			return false;
 		}
 	}
+#ifndef VERSION_BW1WCI
 	GGlobal::Global.AddPlayerTextMessage(-1, "GOAL!!!!!");
+#endif
 	return true;
 }
 
@@ -760,15 +900,25 @@ MapCoords Football::GetGoalPosition(unsigned long home_team)
 	{
 		box = home_team == 0 ? &mesh->BoundingBox : NULL;
 	}
+#ifndef VERSION_BW1W100
 	if (box == NULL)
 	{
 		return Pos;
 	}
+#endif
 	LHPoint point;
-	Game3dObject->matrix.TransformPoint(point, box->centre);
+	TransformPoint(point, box->centre, Game3dObject->matrix);
 	MapCoords coords(point);
 	return coords;
 }
+
+#if !defined(VERSION_BW1W100)
+bool32_t Football::IsNearestToBall(Villager* villager)
+{
+	return (HomeTeam.count > 0 && HomeTeam.GetHead() == villager) ||
+	       (AwayTeam.count > 0 && AwayTeam.GetHead() == villager);
+}
+#endif
 
 bool32_t Villager::IsPlayingFootball(Creature* creature)
 {
@@ -891,17 +1041,17 @@ bool32_t Football::Save(GameOSFile& file)
 	{
 		file.WritePtr(SavedThing);
 		file.WritePtrArray((GameThing**)Players, 10);
-		file.WritePtrArray((GameThing**)field_0xf0, 20);
+		file.WritePtrArray((GameThing**)Spectators, 20);
 		file.WritePtr(field_0x140);
 		for (int i = 0; i < 12; i++)
 		{
-			file.WriteIt(field_0x14c[i]);
+			file.WriteIt(MeshPoints[i]);
 		}
 		file.WriteIt(Functional);
 		file.WriteIt(field_0x1e0);
 		file.WriteIt(field_0x1e4);
 		file.WriteIt(MatchTicks);
-		file.WriteIt(field_0x1f0);
+		file.WriteIt(NumSpectators);
 		file.WriteIt(field_0x1f4);
 		file.WriteIt(field_0x1f8);
 		file.WriteIt(field_0x1fc);
@@ -936,17 +1086,17 @@ bool32_t Football::Load(GameOSFile& file)
 	{
 		file.ReadPtr((GameThing**)&SavedThing);
 		file.ReadPtrArray((GameThing**)Players);
-		file.ReadPtrArray((GameThing**)field_0xf0);
+		file.ReadPtrArray((GameThing**)Spectators);
 		file.ReadPtr((GameThing**)&field_0x140);
 		for (int i = 0; i < 12; i++)
 		{
-			file.ReadIt(field_0x14c[i]);
+			file.ReadIt(MeshPoints[i]);
 		}
 		file.ReadIt(Functional);
 		file.ReadIt(field_0x1e0);
 		file.ReadIt(field_0x1e4);
 		file.ReadIt(MatchTicks);
-		file.ReadIt(field_0x1f0);
+		file.ReadIt(NumSpectators);
 		file.ReadIt(field_0x1f4);
 		file.ReadIt(field_0x1f8);
 		file.ReadIt(field_0x1fc);

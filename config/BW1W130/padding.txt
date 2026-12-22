@@ -1891,6 +1891,50 @@
 0x00532815 jmp_run 0x00532723  # Fixed
 0x00532845 copy_run 0x00532815  # Fixed
 0x00532865 copy_run 0x00532845  # Fixed
+0x00533FE3 copy_run 0x00510604  # FootBall
+0x0053400B call_rel32 0x00403C49  # FootBall
+0x005342D6 jmp_run 0x0053400B  # FootBall
+0x005343DA jmp_run 0x005342D6  # FootBall
+0x0053447A jmp_run 0x005343D6  # FootBall
+0x005344AA padding_bytes b808a8c600c3  # FootBall
+0x005344CB call_rel32 0x00403C49  # FootBall
+0x0053452B call_rel32 0x00403C49  # FootBall
+0x00534552 jmp_run 0x0053452B  # FootBall
+0x0053457A call_indirect 0x008AE914  # FootBall: __imp__closesocket@4
+0x005346E3 copy_run 0x0053457A  # FootBall
+0x00534752 jmp_run 0x005346E3  # FootBall
+0x005347F9 jmp_run 0x00534752  # FootBall
+0x00534866 copy_run 0x005347F9  # FootBall
+0x005348E1 copy_run 0x00534866  # FootBall
+0x00534A14 jmp_run 0x005348E1  # FootBall
+0x00534A83 copy_run 0x00534A14  # FootBall
+0x00534B47 copy_run 0x00534A83  # FootBall
+0x00534E2A call_indirect 0x008AE004  # FootBall: __imp__RegOpenKeyExA@20
+0x00534F99 jmp_run 0x00534E2A  # FootBall
+0x0053511A jmp_run 0x00534F99  # FootBall
+0x00535366 padding_bytes 5d5b8bc183c448c20400  # FootBall
+0x00535547 copy_run 0x00535366  # FootBall
+0x00535824 padding_bytes 8972088bc15e83c418c20800  # FootBall
+0x00535871 jmp_run 0x00535824  # FootBall
+0x005358AB call_rel32 0x00403C49  # FootBall
+0x005358DA call_indirect 0x008AE524  # FootBall: __imp_?CreateSimple@LHNetEvent@@SAPAV1@W4LH_NETEVENT_TYPE@@ULH_USER_ID@@KPAX@Z
+0x00535952 jmp_run 0x005358DA  # FootBall
+0x00535AA2 copy_run 0x00535952  # FootBall
+0x00535AD7 jmp_run 0x00535AA2  # FootBall
+0x00535DC5 copy_run 0x00535AD7  # FootBall
+0x00535F9B call_rel32 0x00403C49  # FootBall
+0x00535FF4 jmp_run 0x00535F9B  # FootBall
+0x005360A4 copy_run 0x00535FF4  # FootBall
+0x0053614A call_indirect 0x008AE03C  # FootBall: __imp__DirectXSetupGetVersion
+0x005361D3 jmp_run 0x0053614A  # FootBall
+0x00536263 copy_run 0x00536263  # FootBall
+0x005362E6 copy_run 0x0047C197  # FootBall
+0x005363E2 padding_bytes d80db4f38a00dee983c408c20c00  # FootBall
+0x00536C7A call_indirect 0x008AE7BC  # FootBall: __imp_??0CP5DLL@@QAE@XZ
+0x00536D04 copy_run 0x00536C7A  # FootBall
+0x00536D54 jmp_run 0x00536D04  # FootBall
+0x00536DA4 copy_run 0x00536D54  # FootBall
+0x00536F0B call_rel32 0x00403C49  # FootBall
 0x00536F63 padding_bytes ab5f5eb8010000005b59c20400  # FootballProcess
 0x005378E5 padding_bytes c7050813d500ffffffffc3  # FootballProcess
 0x00537D52 padding_bytes 85db75c15f5e5d5b83e986feffff  # FootballProcess

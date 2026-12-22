@@ -6,11 +6,11 @@
 #include <stdint.h> /* For uint32_t, uint8_t */
 
 #include <Lionhead/LH3DLib/development/LH3DObject.h> /* For enum LH3DObject__ObjectType */
+#include <Lionhead/LHLib/ver5.0/LHFastPointer.h>     /* For class LHFastPointer */
 #include <Lionhead/LHLib/ver5.0/LHLinkedList.h>      /* For struct LHLinkedList */
 #include <Lionhead/LHLib/ver5.0/LHListNode.h>        /* For struct LHListNode */
 
 #include "Abode.h"     /* For struct Abode */
-#include "LHPTR.h"     /* For class LHPTR */
 #include "MapCoords.h" /* For struct MapCoords */
 
 enum FOOTBALL_SUBSTATES_ATTACKER
@@ -65,6 +65,13 @@ enum FOOTBALL_SUBSTATES_GOALIE
 #define FOOTBALL_MIN_PLAYER_AGE     15
 #define FOOTBALL_DESIRE_TURNS       1800
 
+enum FOOTBALL_PLAYERS_STATUS
+{
+	FOOTBALL_PLAYERS_STATUS_WAITING = 0x0,
+	FOOTBALL_PLAYERS_STATUS_READY = 0x1,
+	FOOTBALL_PLAYERS_STATUS_MISSING = 0x25,
+};
+
 // Forward Declares
 
 class Ball;
@@ -95,11 +102,11 @@ public:
 
 	GameThing*           SavedThing;
 	Villager*            Players[10];
-	GameThing*           field_0xf0[20];
+	GameThing*           Spectators[20];
 	GameThing*           field_0x140;
 	LHListNode<Football> next;
 	uint32_t             field_0x148;
-	LH3DMapCoords        field_0x14c[12];
+	LH3DMapCoords        MeshPoints[12];
 	uint32_t             Functional;
 	uint32_t             field_0x1e0;
 	uint8_t              field_0x1e4;
@@ -107,7 +114,7 @@ public:
 #if !defined(VERSION_BW1W100)
 	uint32_t LastMatchTurn;
 #endif
-	uint8_t                 field_0x1f0;
+	uint8_t                 NumSpectators;
 	uint32_t                field_0x1f4;
 	uint8_t                 field_0x1f8;
 	uint32_t                field_0x1fc;
@@ -128,7 +135,7 @@ public:
 	Villager*               NearestDefenderToBall[2];
 	Villager*               BallChaser;
 	Ball*                   TheBall;
-	LHPTR<Villager>         MexicanWave[40];
+	LHFastPointer<Villager> MexicanWave[40];
 	bool32_t                AvailableToVillagers;
 	uint32_t                GoalTimer;
 	int                     ScoringSide;
@@ -146,9 +153,9 @@ public:
 	// BW1W120 00531360 BW1M119 012c0c20
 	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 00532220 BW1M119 012bf2b0
-	virtual float GetVillagerActivityDesire(Villager* param_1);
+	virtual float GetVillagerActivityDesire(Villager* villager);
 	// BW1W120 00532190 BW1M119 012bf3e0
-	virtual uint32_t SetVillagerActivity(Villager* param_1);
+	virtual uint32_t SetVillagerActivity(Villager* villager);
 	// BW1W120 00531320 BW1M119 012bc200
 	virtual char* GetDebugText();
 	// BW1W120 005336e0 BW1M119 012bc370
@@ -174,7 +181,7 @@ public:
 	// BW1W120 00531930 BW1M119 012c0490
 	virtual bool InteractsWithPhysicsObjects();
 	// BW1W120 005312f0 BW1M119 012bc130
-	virtual bool32_t CreatureMustAvoid(Creature* param_1);
+	virtual bool32_t CreatureMustAvoid(Creature* creature);
 	// BW1W120 00533b30 BW1M119 012bc240
 	virtual MapCoords GetDoorPos();
 	// BW1W120 00531290 BW1M119 012bbfe0
@@ -200,6 +207,26 @@ public:
 
 	// Non-virtual methods
 
+#if !defined(VERSION_BW1W100)
+	// BW1W120 00531620 BW1M119 null
+	int AddPlayer(Villager* villager);
+	// BW1W120 005316b0 BW1M119 null
+	int GetPlayerIndex(Villager* villager);
+	// BW1W120 005316d0 BW1M119 null
+	FOOTBALL_PLAYERS_STATUS GetPlayersStatus();
+	// BW1W120 00531720 BW1M119 null
+	MapCoords GetPlayerStartPos(Villager* villager);
+	// BW1W120 005317a0 BW1M119 null
+	MapCoords AddSpectatorAtEdge(Villager* villager);
+	// BW1W120 005318d0 BW1M119 null
+	MapCoords GetCentrePos();
+	// BW1W120 005318f0 BW1M119 null
+	LH3DMapCoords GetMeshPointForSide(bool home_team);
+	// BW1W120 00532790 BW1M119 null
+	bool32_t MoveSpectatorToTeam();
+	// BW1W120 00532d60 BW1M119 null
+	bool32_t IsNearestToBall(Villager* villager);
+#endif
 	// BW1W120 005313e0 BW1M119 012c0aa0
 	void CreateBall();
 	// BW1W120 00531410 BW1M119 012c0a10

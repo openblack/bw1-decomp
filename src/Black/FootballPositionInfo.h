@@ -17,7 +17,9 @@ class Base;
 class GFootballPositionInfo : public GBaseInfo
 {
 public:
-	uint8_t field_0x10[0x14];
+	float   XOffset;
+	float   ZOffset;
+	uint8_t field_0x18[0xc];
 
 	// Override methods
 
@@ -39,7 +41,7 @@ public:
 	static GFootballPositionInfo* GetInfo() { return Infos; }
 
 	// TODO(#377): The original declared this class in Football.h.
-	INFO_DATA_BLOCK(field_0x10, field_0x10)
+	INFO_DATA_BLOCK(XOffset, field_0x18)
 	INFO_ROOT_LOADERS(58, "Football.h")
 };
 

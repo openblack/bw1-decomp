@@ -203,6 +203,10 @@ add_relocations:
   - source: 0x0043701E
     type: x86_rel32
     target: '_strnicmp'
+  - source: 0x00506DE7
+    type: x86_abs32
+    target: '?Infos@GFootballPositionInfo@@2PAV1@A'
+    addend: 0x168
   - source: 0x005B18E4
     type: x86_rel32
     target: '_strnicmp'

@@ -509,6 +509,17 @@
 0x0052F0CB call_rel32 0x00401879  # Fixed
 0x0052F1EB call_rel32 0x00401879  # Fixed
 0x0052F50B call_rel32 0x00401879  # Fixed
+0x00530EBB call_rel32 0x00401879  # FootBall
+0x0053137B call_rel32 0x00401879  # FootBall
+0x005313DB call_rel32 0x00401879  # FootBall
+0x0053142A call_indirect 0x008A9978  # FootBall: __imp__CoFileTimeToDosDateTime@12
+0x00531CDA call_indirect 0x008A900C  # FootBall: __imp__GetUserNameA@8
+0x0053275B call_rel32 0x00401879  # FootBall
+0x0053278A call_indirect 0x008A98B8  # FootBall: __imp__waveInUnprepareHeader@12
+0x00532E4B call_rel32 0x00401879  # FootBall
+0x00532FFA call_indirect 0x008A98FC  # FootBall: __imp__sendto@4
+0x00533B2A call_indirect 0x008A936C  # FootBall: __imp_?RawLogT@LHLogger@@QAEXPAD@Z
+0x00533DBB call_rel32 0x00401879  # FootBall
 0x00539A5B call_rel32 0x00401879  # Forest
 0x00539D6A call_indirect 0x008A901C  # Forest: __imp__TrackMouseEvent@4
 0x0053A00B call_rel32 0x00401879  # Forest
