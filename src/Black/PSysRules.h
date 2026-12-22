@@ -28,8 +28,10 @@ class DefensiveSphere;
 class FloatProvider;
 class GameThingWithPos;
 class GLightSheet;
+class GMagicStormAndTornadoInfo;
 class LH3DGJAnimVolFX;
 class LH3DStorm;
+struct StormInfo;
 class LandscapeVortex;
 class MagicFireBall;
 class Object;
@@ -992,6 +994,12 @@ public:
 static_assert(sizeof(UR_CloudMoverNew::CollectionData) == 0x24, "Data type is of wrong size");
 static_assert(sizeof(UR_CloudMoverNew) == 0x2c, "Data type is of wrong size");
 
+#define CLOUD_MOVER_MIN_CLIMB         0.0001f
+#define CLOUD_GATHER_FORM_TIME        10.0f
+#define CLOUD_GATHER_NUM_LAND_SAMPLES 9.0f
+#define CLOUD_GATHER_STORM_TIME       1.0e9f
+#define CLOUD_GATHER_MIN_RAIN         100
+
 class UR_CloudGather : public AtomCreateRule
 {
 public:
@@ -1030,6 +1038,8 @@ public:
 		virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
 		// BW1W120 006d4900 BW1M119 014916e0
 		virtual ~CollectionData();
+		// BW1W120 006d4950 BW1M119 inlined
+		void KillStorm();
 		// BW1W120 00698b30 BW1M119 01421a70
 		virtual bool32_t Load(GameOSFile& file);
 		// BW1W120 006cf610 BW1M119 01488b60
@@ -1068,6 +1078,17 @@ public:
 
 	// BW1W120 006acd70 BW1M119 0146f940
 	virtual void DefineProperties(PropertyList* list);
+	// BW1W120 006d4880 BW1M119 inlined
+	void InitAtom(AtomCore* core, AtomData* data, const LHPoint& centre) const;
+	// BW1W120 006d4970 BW1M119 inlined
+	void CreateAllAtoms(AtomCollection* collection, CollectionData* data, const LHPoint& centre) const;
+	// BW1W120 006d56f0 BW1M119 inlined
+	GMagicStormAndTornadoInfo* GetMagicInfo(AtomCollection* collection) const;
+	// BW1W120 006d5730 BW1M119 01490170
+	void FillStormInfo(StormInfo* info, AtomCollection* collection, CollectionData* data, const LHPoint& centre) const;
+	// BW1W120 006d5950 BW1M119 inlined
+	void UpdateStormInfo(StormInfo* info, AtomCollection* collection, CollectionData* data,
+	                     const LHPoint& centre) const;
 	// BW1W120 006d4a70 BW1M119 01490460
 	virtual bool ModifyAtomCollection(AtomCollection* collection) const;
 
@@ -1111,6 +1132,9 @@ public:
 static_assert(sizeof(UR_CloudGather::CollectionData) == 0x58, "Data type is of wrong size");
 static_assert(sizeof(UR_CloudGather::AtomData) == 0x38, "Data type is of wrong size");
 static_assert(sizeof(UR_CloudGather) == 0xc4, "Data type is of wrong size");
+
+#define VORTEX_ATTRACT_THETA_SPEED_SCALE 30.0f
+#define VORTEX_ATTRACT_OBJECT_IMPORTANCE 10.0f
 
 class UR_VortexAttract : public AtomCreateRule
 {
@@ -1173,20 +1197,35 @@ public:
 	{
 	public:
 		// BW1W120 006d5fa0 BW1M119 inlined
-		virtual ~CollectionData();
+		virtual ~CollectionData() {}
 
-		// BW1W120 inlined BW1M119 inlined
-		CollectionData(const AtomCollectionModifier* modifier);
+		// BW1W120 006d5f40 BW1M119 inlined
+		CollectionData(const AtomCollectionModifier* modifier) : BaseCollectionModifierData(modifier)
+		{
+			FirstUpdate = true;
+		}
+
+		bool    FirstUpdate;
+		LHPoint Origin;
+		LHPoint Velocity;
+		float   Radius;
 	};
 
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
 		// BW1W120 006d5fd0 BW1M119 inlined
-		virtual ~AtomData();
+		virtual ~AtomData() {}
 
-		// BW1W120 inlined BW1M119 inlined
-		AtomData(const AtomCollectionModifier* modifier);
+		// BW1W120 006d5f70 BW1M119 inlined
+		AtomData(const AtomCollectionModifier* modifier)
+			: BaseAtomModifierData(modifier), Theta(0), ThetaDotScale(0), RadiusScale(0)
+		{
+		}
+
+		float Theta;
+		float ThetaDotScale;
+		float RadiusScale;
 	};
 
 	UR_StormCast(PersistentOwner* owner) : AtomCreateRule(owner)
@@ -1238,8 +1277,8 @@ public:
 	class FlyingCollectionData : public BaseCollectionModifierData
 	{
 	public:
-		long NumEmitted;
-		long EmitTime;
+		float NumEmitted;
+		float EmitTime;
 
 		// BW1W120 005609a0 BW1M119 inlined
 		FlyingCollectionData(const AtomCollectionModifier* modifier)
@@ -1285,8 +1324,8 @@ public:
 	class DebrisCollectionData : public BaseCollectionModifierData
 	{
 	public:
-		long NumEmitted;
-		long EmitTime;
+		float NumEmitted;
+		float EmitTime;
 
 		// BW1W120 00560950 BW1M119 inlined
 		DebrisCollectionData(const AtomCollectionModifier* modifier)
@@ -1371,6 +1410,16 @@ public:
 	float GetRadiusAtHeight(float height) const;
 	// BW1W120 006d2910 BW1M119 inlined
 	void GetCentrePointAtHeight(float height, LHPoint* point) const;
+	// BW1W120 006d27e0 BW1M119 inlined
+	void GetVelocityAtHeight(float height, LHPoint* velocity) const;
+	// BW1W120 006d2860 BW1M119 inlined
+	float GetScaleAtHeight(float height) const;
+	// BW1W120 006d28b0 BW1M119 inlined
+	float GetRadialSpeed(float radius, float distance, float time_step) const;
+	// BW1W120 006d28e0 BW1M119 inlined
+	float GetHeightAcceleration(FlyingAtomData* data, float y, float stiffness) const;
+	// BW1W120 006d2a30 BW1M119 inlined
+	void fn_006D2A30(AtomCollection* collection) const;
 	// BW1W120 006d2a40 BW1M119 inlined
 	void UpdateMeshAtoms(AtomCollection* collection) const;
 	// BW1W120 006d2af0 BW1M119 01493930
@@ -1379,6 +1428,9 @@ public:
 	// BW1W120 006d31f0 BW1M119 01492ad0
 	// BW1WCI 006e7e80 BW1MCI119 014bf730
 	void UpdateFlyingAtoms(AtomCollection* collection) const;
+	// BW1W120 006d2e70 BW1M119 01493440
+	// BW1WCI 006e7b00 BW1MCI119 014c00a0
+	void CreatePretendObjects(AtomCollection* collection) const;
 
 	float            TopHeight;
 	long             WiggleCount;
@@ -1441,10 +1493,6 @@ public:
 	ParticleCreator* PretendObjectCreatorMedium;
 	ParticleCreator* PretendObjectCreatorLarge;
 	PSysSoundAction  SoundTornado;
-#ifdef VERSION_BW1WCI
-	// BW1WCI 006e7b00 BW1MCI119 014c00a0
-	void CreatePretendObjects(AtomCollection* collection) const;
-#endif
 };
 static_assert(sizeof(UR_Tornado::CollectionData) == 0x74, "Data type is of wrong size");
 static_assert(sizeof(UR_Tornado::DebrisCollectionData) == 0x28, "Data type is of wrong size");
@@ -1453,6 +1501,9 @@ static_assert(sizeof(UR_Tornado::FlyingAtomData) == 0x2c, "Data type is of wrong
 static_assert(sizeof(UR_Tornado) == 0x11c, "Data type is of wrong size");
 
 #define TORNADO_GAME_OBJECT_SEARCH_TURNS 3
+#define TORNADO_MAX_DEBRIS_ATOMS         50
+#define TORNADO_PRETEND_MIN_ALPHA        250
+#define TORNADO_MIN_ATOM_SCALE           0.0001f
 #define TORNADO_MIN_TRIBAL_POWER_SCALE   1.0f
 #define TORNADO_MAX_TRIBAL_POWER_SCALE   5.0f
 
