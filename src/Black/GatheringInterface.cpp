@@ -1515,9 +1515,9 @@ void GatheringBox::SendIAmHereToFriends()
 
 void GatheringBox::SendPacketToPlayers(PACKET_TYPE type, unsigned long size, void* data, bool selected_only)
 {
+	unsigned int  count = 0;
 	unsigned char players[32];
 	memset(players, 0, sizeof(players));
-	unsigned int count = 0;
 	if (CurrentPlayers == NULL)
 		return;
 	data = LHNetBase::Instance.AdjustMessage((char16_t*)data);
