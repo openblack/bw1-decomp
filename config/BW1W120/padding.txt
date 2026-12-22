@@ -561,6 +561,14 @@
 0x00532FFA call_indirect 0x008A98FC  # FootBall: __imp__sendto@24
 0x00533B2A call_indirect 0x008A936C  # FootBall: __imp_?RawLogT@LHLogger@@QAEXPAD@Z
 0x00533DBB call_rel32 0x00401879  # FootBall
+0x00534C5B call_rel32 0x00401879  # Footpath
+0x00534FBA call_indirect 0x008A9114  # Footpath: __imp__ImmReleaseContext@4
+0x0053543B call_rel32 0x00401879  # Footpath
+0x00535CCB call_rel32 0x00401879  # Footpath
+0x005362DA call_indirect 0x008A9074  # Footpath: __imp__DeleteDC@4
+0x00538FCB call_rel32 0x00401879  # Footpath
+0x005392EA call_indirect 0x008A9328  # Footpath: __imp_?LHEditBox@@YAHPBDKKKK0HPAD@Z
+0x0053976B call_rel32 0x00401879  # Footpath
 0x00539A5B call_rel32 0x00401879  # Forest
 0x00539D6A call_indirect 0x008A901C  # Forest: __imp___TrackMouseEvent@4
 0x0053A00B call_rel32 0x00401879  # Forest

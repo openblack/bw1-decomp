@@ -441,6 +441,13 @@ if config.version == "BW1W100":
         "?Sprite24To16@LHDraw@@QAE?AW4LH_RETURN@@JJPAULHSprite@@KPAVLHPixel16@@K@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    # Footpath's GFootpath::GenerateRoutesFrom has no callers left in 1.00; /OPT:REF dropped it
+    # and the Town members that only it calls.
+    for _dead_function in [
+        "?CreateAllPlannedNoFixedCheck@Town@@QAEXXZ",
+        "?ConvertUnstartedAbodesToPlanned@Town@@QAEXXZ",
+    ]:
+        config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
     # Only ieeemisc.obj's _isnan and _fpclass are called in 1.00; /OPT:REF dropped
     # its _scalb, the only user of ldexp, which the link does not take.
     config.base_ldflags.append("/alternatename:_ldexp=_abort")
@@ -1263,7 +1270,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/Flock.cpp"),
             GameCodeObject(NonMatching, "Black/FootBall.cpp"),
             GameCodeObject(NonMatching, "Black/FootballProcess.cpp"),
-            GameCodeObject(NonMatching, "Black/Footpath.cpp"),
+            GameCodeObject(Matching, "Black/Footpath.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/Forest.cpp"),
             GameCodeObject(NonMatching, "Black/frontend.cpp"),
             GameCodeObject(Matching, "Black/FrontEndSetupGame.cpp"),
