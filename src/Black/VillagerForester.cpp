@@ -164,17 +164,17 @@ bool32_t Villager::ForesterArrivesAtForest()
 	Tree* tree;
 	switch (FindTreeNearVillager(&tree))
 	{
-	case 0: {
+	case FOUND_TREE_NONE: {
 		Forest* empty = Forest::FindClosestForest(Pos, FORESTER_EMPTY_FOREST_SEARCH_DISTANCE, true);
 		if (empty != NULL)
 			empty->ToBeDeleted(false);
 		break;
 	}
-	case 1: {
+	case FOUND_TREE_NEARBY: {
 		MapCoords coords = tree->GetWorkingPos(this);
 		return SetupMoveToWithHug(coords, VILLAGER_STATE_FORESTER_ARRIVES_AT_FOREST) != 0;
 	}
-	case 10:
+	case FOUND_TREE_TOUCHING:
 		TargetThing = NULL;
 		SetGameAngle(GameAngle - 0x124);
 		PlayAnimThenSetState(VILLAGER_STATE_FORESTER_CHOPS_TREE, 1);
@@ -321,7 +321,7 @@ bool32_t Villager::GotWoodDecideWhatToDo()
 }
 
 // BW1W120 0075fd00 BW1M119 0158c730
-bool32_t Villager::FindTreeNearVillager(Tree** found_tree)
+int Villager::FindTreeNearVillager(Tree** found_tree)
 {
 	float     bestDist = 99999.0f;
 	Tree*     bestTree = NULL;
@@ -349,9 +349,9 @@ bool32_t Villager::FindTreeNearVillager(Tree** found_tree)
 	{
 		*found_tree = bestTree;
 		MapCoords bp = bestTree->GetWorkingPos(this);
-		return IsTouching(bp) ? 10 : 1;
+		return IsTouching(bp) ? FOUND_TREE_TOUCHING : FOUND_TREE_NEARBY;
 	}
-	return false;
+	return FOUND_TREE_NONE;
 }
 
 // BW1W120 0075fe20 BW1M119 0158c6c0

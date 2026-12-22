@@ -1504,7 +1504,7 @@ public:
 	// BW1W120 0075fc30 BW1M119 0158c980
 	bool32_t GotWoodDecideWhatToDo();
 	// BW1W120 0075fd00 BW1M119 0158c730
-	bool32_t FindTreeNearVillager(Tree** found_tree);
+	int FindTreeNearVillager(Tree** found_tree);
 	// BW1W120 0075fe20 BW1M119 0158c6c0
 	bool32_t ExitForesting(unsigned char state);
 	// BW1W120 0075fea0 BW1M119 01099070
