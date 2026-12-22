@@ -91,8 +91,10 @@ public:
 	void UpdateChannel(wchar_t* name, int num_players, bool closed, unsigned long game_version, bool has_password,
 	                   GServer server, char* host, int max_players);
 #endif
+#if !defined(VERSION_BW1W100)
 	// BW1W120 006299c0 BW1M119 null
 	void SetHostPing(char* host, unsigned long ping);
+#endif
 	// BW1W120 00629c50 BW1M119 013a43e0
 	void RefreshChannelList();
 	// BW1W120 0062a100 BW1M119 013a4190

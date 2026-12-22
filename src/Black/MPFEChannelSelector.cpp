@@ -114,11 +114,17 @@ static void OnClickFewerPlayers(SetupBox* box, SetupControl* control);
 static void OnClickMorePlayers(SetupBox* box, SetupControl* control);
 #endif
 
+// BW1W120 00d40990 BW1M119 016d4bf3
 static bool ChannelNameChanged = false;
+// BW1W120 00d40991 BW1M119 016d4bf2
 static bool ChannelSelected = false;
+// BW1W120 00d40992 BW1M119 016d4bf1
 static bool JoinPending = false;
+// BW1W120 00d40993 BW1M119 016d4bf0
 static bool FilterChanged = false;
-bool        MPFEChooseConnection::AskedForIPAddress = false;
+// BW1W120 00d40994 BW1M119 null
+static uint32_t unreferenced = 0;
+bool            MPFEChooseConnection::AskedForIPAddress = false;
 
 MPFEChannelSelector MPFEChannelSelector::Instance;
 
@@ -682,6 +688,7 @@ void MPFEChannelSelector::AddChannel(wchar_t* name, int num_players, bool closed
 	RefreshChannelList();
 }
 
+#if !defined(VERSION_BW1W100)
 void MPFEChannelSelector::SetHostPing(char* host, unsigned long ping)
 {
 	wchar_t name[0x80];
@@ -704,6 +711,8 @@ void MPFEChannelSelector::SetHostPing(char* host, unsigned long ping)
 		}
 	}
 }
+
+#endif
 
 #if defined(VERSION_BW1W100)
 void MPFEChannelSelector::UpdateChannel(wchar_t* name, int num_players, bool closed, unsigned long game_version,
