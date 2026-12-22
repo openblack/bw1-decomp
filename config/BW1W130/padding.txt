@@ -6291,6 +6291,12 @@
 0x008712B8 jmp_run 0x00871193
 0x00871399 jmp_run 0x008712B8
 0x00871447 copy_run 0x00871399
+0x00871742 copy_run 0x00871447  # SnowCover
+0x00871AD6 jmp_run 0x00871742  # SnowCover
+0x00871BB6 jmp_run 0x00871AD6  # SnowCover
+0x00871BFB call_rel32 0x004034F9  # SnowCover
+0x00871CF2 jmp_run 0x00871BFB  # SnowCover
+0x00871D13 jmp_run 0x00871CF2  # SnowCover
 0x008721B5 jmp_run 0x00871D13  # DynamicLightAndShadow
 0x008721D1 jmp_run 0x008721B5  # DynamicLightAndShadow
 0x0087261B jmp_run 0x008721D1  # DynamicLightAndShadow
