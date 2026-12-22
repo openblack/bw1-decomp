@@ -218,18 +218,9 @@ void LH3DSky::CalculateColours()
 		*(uint32_t*)&topcol = LH3D_BLEND_COLOR(neutralColour, evilColour, amount - LH3D_SKY_COLOUR_BLEND_SCALE);
 	}
 	int maxChannel = (int)(LH3D_SKY_ALPHA_MAX - overcast * SKY_OVERCAST_COLOUR_LOSS);
-	if (topcol.r > maxChannel)
-	{
-		topcol.r = maxChannel;
-	}
-	if (topcol.g > maxChannel)
-	{
-		topcol.g = maxChannel;
-	}
-	if (topcol.b > maxChannel)
-	{
-		topcol.b = maxChannel;
-	}
+	CLAMP(topcol.r, 0, maxChannel);
+	CLAMP(topcol.g, 0, maxChannel);
+	CLAMP(topcol.b, 0, maxChannel);
 	int darknessSplit = topcol.g * LAND_CELL_MIN_DARKNESS >> 8;
 	for (i = 0; i < darknessSplit; ++i)
 	{
@@ -280,10 +271,7 @@ void LH3DSky::CalculateColours()
 	}
 	if (overcast > 0.0f)
 	{
-		if (overcast > 1.0f)
-		{
-			overcast = 1.0f;
-		}
+		CLAMP(overcast, 0.0f, 1.0f);
 		float overcastFogRed = topcol.r / SKY_FOG_OVERCAST_COLOUR_DIVISOR + SKY_FOG_OVERCAST_OFFSET;
 		fogr += overcast * (overcastFogRed - fogr);
 		float overcastFogGreen = topcol.g / SKY_FOG_OVERCAST_COLOUR_DIVISOR + SKY_FOG_OVERCAST_OFFSET;
