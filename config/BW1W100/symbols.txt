@@ -34682,7 +34682,6 @@ lbl_00907D4F = .data:0x00907D4F; // type:object size:0x29
 lbl_00907DAB = .data:0x00907DAB; // type:object size:0x69
 ??_C@_02MMAH@rt?$AA@ = .data:0x00907E14; // type:object size:0x3 scope:global data:string
 ??_R0?AVFishFarm@@@8 = .data:0x00907E48; // type:object size:0x17
-lbl_00907E5F = .data:0x00907E5F; // type:object size:0x1
 ??_C@_0CH@JPPO@C?3?2dev?2black?2CreatureDirectContr@ = .data:0x00907E60; // type:object size:0x27 data:string comdat
 ??_C@_06BNOL@Desire?$AA@ = .data:0x00907E90; // type:object size:0x8 scope:global data:string
 lbl_00907E98 = .data:0x00907E98; // type:object size:0xF0

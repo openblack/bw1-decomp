@@ -260,6 +260,7 @@
 0x004C5C6A call_indirect 0x008A93CC  # CreatureDevelopment: __imp_??0LHVersion@@QAE@PAULHVersionBlock@@@Z
 0x004C5EDA call_indirect 0x008A911C  # CreatureDevelopment: __imp__ImmSetCompositionStringA@4
 0x004C5F4A call_indirect 0x008A9070  # CreatureDevelopment: __imp__SelectObject@8
+0x004C5FDB call_rel32 0x00401879  # CreatureDirectControl
 0x004C765B call_rel32 0x00401879  # CreatureDump
 0x004C7E2B call_rel32 0x00401879  # CreatureEmpathy
 0x004C80EA call_indirect 0x008A9328  # CreatureEmpathy: __imp_LHEditBox...

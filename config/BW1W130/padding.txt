@@ -1103,6 +1103,10 @@
 0x004C81E3 copy_run 0x004C8191  # CreatureDevelopment
 0x004C826A call_indirect 0x008AE934  # CreatureDevelopment
 0x004C82DA call_indirect 0x008AE004  # CreatureDevelopment
+0x004C8343 copy_run 0x004C82DA  # CreatureDirectControl
+0x004C87E9 copy_run 0x004C8343  # CreatureDirectControl
+0x004C9917 jmp_run 0x004C87E9  # CreatureDirectControl
+0x004C9966 copy_run 0x004C9917  # CreatureDirectControl
 0x004C99C3 copy_run 0x004C9966  # CreatureDump
 0x004C99EB call_rel32 0x00403C49  # CreatureDump
 0x004C9A51 jmp_run 0x004C99EB  # CreatureDump
