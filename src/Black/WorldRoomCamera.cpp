@@ -39,6 +39,33 @@ void WorldRoomCamera::Close()
 	InnerCamera::Close();
 }
 
+void WorldRoomCamera::TriggerIntro(bool snap, Zoomer3d* position, Zoomer3d* focus)
+{
+	LeavingCitadel = false;
+	InnerCamera::TriggerIntro(snap, position, focus);
+	if (snap)
+	{
+		float         closestTime = 0.0f;
+		float         closestDistance = 1e20f;
+		const LHPoint start = position != NULL ? position->GetCurrentValue() : LHPoint(LH3DTech::GetCameraPosition());
+		for (float time = 0.0f; time < 3.0f; time += 0.1f)
+		{
+			LHPoint cameraPos;
+			LHPoint cameraFoc;
+			InnerCamera::ReloadCamera(NULL);
+			lh3dcamera->GetCamera(NULL, (int)(time * 1000.0f), &cameraPos, &cameraFoc);
+			LHPoint offset = cameraPos - start;
+			float   distance = offset.GetNormeSq();
+			if (distance < closestDistance)
+			{
+				closestTime = time;
+				closestDistance = distance;
+			}
+		}
+		StateTime = closestTime;
+	}
+}
+
 void WorldRoomCamera::Update(InnerRoom* room, float delta_time, int button_state, int right_button,
                              const LHCoord& coord, bool pressed_outside_control)
 {
