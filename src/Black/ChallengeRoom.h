@@ -28,13 +28,19 @@ struct SnapShotData
 	uint32_t             Type; // SNAPSHOT's quest/challenge keyword
 };
 
-#define CHALLENGE_ROOM_CONTROL_COUNT        106
-#define CHALLENGE_ROOM_SCROLL_TEXTURE_PATH  "Data\\Textures\\ChallengeScroll.raw"
-#define CHALLENGE_ROOM_SCRIPT_NAME_LENGTH   0x42
-#define CHALLENGE_ROOM_MAX_SCRIPT_VALUES    0xc
-#define CHALLENGE_ROOM_SCROLL_TEXT_LENGTH   0x2000
-#define CHALLENGE_ROOM_PICTURE_ALPHA_REF    0xfa
-#define CHALLENGE_ROOM_HI_RES_PICTURE_COUNT 11
+#define CHALLENGE_ROOM_CONTROL_COUNT         106
+#define CHALLENGE_ROOM_SCROLL_TEXTURE_PATH   "Data\\Textures\\ChallengeScroll.raw"
+#define CHALLENGE_ROOM_SCRIPT_NAME_LENGTH    0x42
+#define CHALLENGE_ROOM_MAX_SCRIPT_VALUES     0xc
+#define CHALLENGE_ROOM_SCROLL_TEXT_LENGTH    0x2000
+#define CHALLENGE_ROOM_PICTURE_ALPHA_REF     0xfa
+#define CHALLENGE_ROOM_HI_RES_PICTURE_COUNT  11
+#define CHALLENGE_ROOM_TEXT_LENGTH           0x40
+#define CHALLENGE_ROOM_TEXT_TOP              10
+#define CHALLENGE_ROOM_TEXT_SHADOW_OFFSET    2
+#define CHALLENGE_ROOM_TEXT_Z                10.0f
+#define CHALLENGE_ROOM_TEXT_CLIP_BOTTOM      4096.0f
+#define CHALLENGE_ROOM_SCROLL_ZOOM_THRESHOLD 0.5
 
 struct LH3DMaterial;
 struct LH3DTexture;
@@ -94,6 +100,10 @@ struct TempleChallenge
 	float GetSuccess() const;
 	// BW1W120 00781440 BW1M119 inlined
 	bool32_t IsCompleted() const;
+	// BW1W120 00781420 BW1M119 inlined
+	uint32_t GetStartTurn() const;
+	// BW1W120 00781430 BW1M119 inlined
+	uint32_t GetCompletedTurn() const;
 };
 
 class ChallengeRoom : public PictureRoomBase
@@ -616,6 +626,12 @@ public:
 
 	// Override methods
 
+	// BW1W120 00784b60 BW1M119 011b4d20
+	virtual bool32_t IsAvailable();
+	// BW1W120 00781d30 BW1M119 011bc720
+	virtual void Draw();
+	// BW1W120 007821d0 BW1M119 011bc580
+	virtual bool32_t UpdateKeyboard(LH_KEY key, uint16_t modifiers);
 	// BW1W120 00781b80 BW1M119 011bcec0
 	virtual void CloseEngine();
 	// BW1W120 00781bc0 BW1M119 011bcd60

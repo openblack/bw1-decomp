@@ -1,16 +1,20 @@
 #include "ChallengeRoom.h"
 
 #include <stdio.h>  /* For sprintf */
-#include <string.h> /* For memset */
+#include <string.h> /* For memset, wcscpy, wcslen */
 
 #include <Lionhead/LH3DLib/development/LH3DLevelOfDetail.h>  /* For struct LH3DLevelOfDetail */
 #include <Lionhead/LH3DLib/development/LH3DMaterial.h>       /* For struct LH3DMaterial */
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>           /* For struct SubmeshNameData */
 #include <Lionhead/LH3DLib/development/LH3DRender.h>         /* For struct LH3DRender */
+#include <Lionhead/LH3DLib/development/LH3DText.h>           /* For struct GatheringText */
 #include <Lionhead/LH3DLib/development/LH3DTexture.h>        /* For struct LH3DTexture */
 #include <Lionhead/LH3DLib/development/ScriptedScreenShot.h> /* For class ScriptedScreenShot */
 #include <Lionhead/LH3DLib/development/SubMeshDrawData.h>    /* For enum SUB_MESH_DRAW_TYPE */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>                  /* For struct LHSys */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>                     /* For NEW */
+#include <Lionhead/LHLog/ver4.0/LHSPrintf.h>                 /* For UNICODE_sprintf */
+#include <Lionhead/LHMultiplayer/ver4.0/LHSession.h>         /* For class LHSession */
 
 #include "ColourConstants.h" /* For White */
 #include "Game.h"            /* For class GGame */
@@ -24,6 +28,10 @@
 #include "HelpText.h"        /* For HELP_TEXT_TOOLTIP_45 */
 #include "Temple.h"          /* For struct Temple */
 #include "Script.h"          /* For class GScript */
+#include "GameInfo.h"        /* For class GGameInfo */
+#include "GameTimeConstants.h"
+#include "HelpTextDataBase.h" /* For struct HelpTextDataBase */
+#include "WorldRoom.h"        /* For class WorldRoom */
 
 #define CHALLENGE_ROOM_HI_RES_PICTURE_FORMAT       "screenshots_hires_%i_map_0.raw"
 #define CHALLENGE_ROOM_HI_RES_ALPHA_PICTURE_FORMAT "screenshots_hires_%i_map_0a.raw"
@@ -137,6 +145,16 @@ uint32_t TempleChallenge::GetHelpText() const
 	return HelpText;
 }
 
+uint32_t TempleChallenge::GetStartTurn() const
+{
+	return StartTurn;
+}
+
+uint32_t TempleChallenge::GetCompletedTurn() const
+{
+	return CompletedTurn;
+}
+
 bool32_t TempleChallenge::IsCompleted() const
 {
 	return Success == 1.0;
@@ -167,6 +185,94 @@ void ChallengeRoom::PreToolTipProcess()
 		ToolTipAction = BINDABLE_ACTION_MOVE;
 		ToolTipText = HELP_TEXT_TOOLTIP_41;
 		ToolTipAlign = KEYALIGN_ANCHOR_LEFT;
+	}
+}
+
+bool32_t ChallengeRoom::IsAvailable()
+{
+	if (GGame::g_game->SkirmishGame || GGame::g_game->IsMultiplayerGame())
+	{
+		return false;
+	}
+	if (GGame::g_game->network.session->Players.count == 1 && WorldRoom::RoomsAvailable)
+	{
+		return true;
+	}
+	return false;
+}
+
+bool32_t ChallengeRoom::UpdateKeyboard(LH_KEY key, uint16_t modifiers)
+{
+	PictureRoomBase::UpdateKeyboard(key, modifiers);
+	return key == KB_TAB;
+}
+
+void ChallengeRoom::Draw()
+{
+	PictureRoomBase::Draw();
+	if (camera->ZoomProgress != 0.0f && HiResPictureShown)
+	{
+		LH3DColor yellow;
+		LH3DColor black;
+		yellow.Set(camera->ZoomProgress * LH3D_COLOR_CHANNEL_MAX, 0xff, 0xff, 0x00);
+		black.Set(camera->ZoomProgress * LH3D_COLOR_CHANNEL_MAX, 0x00, 0x00, 0x00);
+		wchar_t text[CHALLENGE_ROOM_TEXT_LENGTH];
+		memset(text, 0, sizeof(text));
+		TempleChallenge* challenge = Challenges.GetAtPosition(HiResPictureIndex);
+		wcscpy(text, HelpTextDataBase::HelpTextDatabase.GetHelpText(challenge->GetHelpText()));
+		uint32_t textWidth = ScrollFont->GetStringWidth(text, wcslen(text), GetScrollTextSize());
+		uint32_t x = (LHSys::GetScreen().Width() - textWidth) / 2;
+		ScrollFont->DrawTextRaw(text, wcslen(text), x, CHALLENGE_ROOM_TEXT_TOP, CHALLENGE_ROOM_TEXT_Z,
+		                        GetScrollTextSize(), &black, false, NULL, 0.0f, CHALLENGE_ROOM_TEXT_CLIP_BOTTOM);
+		ScrollFont->DrawTextRaw(text, wcslen(text), x + CHALLENGE_ROOM_TEXT_SHADOW_OFFSET,
+		                        CHALLENGE_ROOM_TEXT_TOP + CHALLENGE_ROOM_TEXT_SHADOW_OFFSET, CHALLENGE_ROOM_TEXT_Z,
+		                        GetScrollTextSize(), &yellow, false, NULL, 0.0f, CHALLENGE_ROOM_TEXT_CLIP_BOTTOM);
+		int      percent = challenge->GetSuccess() * 100.0;
+		uint32_t turns;
+		if (challenge->IsCompleted())
+		{
+			uint32_t startTurn = challenge->GetStartTurn();
+			turns = challenge->GetCompletedTurn() - startTurn;
+		}
+		else
+		{
+			turns = GGame::g_game->GetGameTurn() - challenge->GetStartTurn();
+		}
+		uint32_t seconds = turns / GGameInfo::Info.NumGameTicksPerSecond();
+		uint32_t hours = seconds / 3600;
+		uint32_t minutes = seconds / 60 % 60;
+		seconds %= 60;
+		UNICODE_sprintf(
+			text, L"%s %.2d:%.2d:%.2d  %s %i%%",
+			HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_ROOM_CITADEL_CHALLENGE_ROOM_TIME), hours, minutes,
+			seconds,
+			HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_ROOM_CITADEL_CHALLENGE_ROOM_PERCENTCOMPLETE),
+			percent);
+		textWidth = ScrollFont->GetStringWidth(text, wcslen(text), GetScrollTextSize());
+		x = (LHSys::GetScreen().Width() - textWidth) / 2;
+		uint32_t y = GetScrollTextSize() + CHALLENGE_ROOM_TEXT_TOP;
+		ScrollFont->DrawTextRaw(text, wcslen(text), x, y, CHALLENGE_ROOM_TEXT_Z, GetScrollTextSize(), &black, false,
+		                        NULL, 0.0f, CHALLENGE_ROOM_TEXT_CLIP_BOTTOM);
+		ScrollFont->DrawTextRaw(text, wcslen(text), x + CHALLENGE_ROOM_TEXT_SHADOW_OFFSET,
+		                        y + CHALLENGE_ROOM_TEXT_SHADOW_OFFSET, CHALLENGE_ROOM_TEXT_Z, GetScrollTextSize(),
+		                        &yellow, false, NULL, 0.0f, CHALLENGE_ROOM_TEXT_CLIP_BOTTOM);
+	}
+	TempleRoom* room = GGame::g_game->temple->GetRoom(TEMPLE_ROOM_CHALLENGE);
+	if (!ScrollSubMeshShown)
+	{
+		if (room->camera->ZoomProgress > CHALLENGE_ROOM_SCROLL_ZOOM_THRESHOLD)
+		{
+			ScrollSubMeshShown = true;
+		}
+	}
+	else
+	{
+		MakeScrollText(true);
+		if (room->camera->ZoomProgress <= CHALLENGE_ROOM_SCROLL_ZOOM_THRESHOLD)
+		{
+			ScrollSubMeshShown = false;
+			MakeScrollText(false);
+		}
 	}
 }
 
