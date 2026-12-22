@@ -2095,6 +2095,15 @@ add_relocations:
     type: x86_abs32
     target: '?StateTable@VillagerStateTableEntry@@2PAU1@A'
     addend: 0x70
+# TempInfo::Init and Process index TempMonthAdjustment from one month before it, inside the previous unit's data.
+  - source: 0x0079017D
+    type: x86_abs32
+    target: '_TempMonthAdjustment'
+    addend: -0x4
+  - source: 0x007901ED
+    type: x86_abs32
+    target: '_TempMonthAdjustment'
+    addend: -0x4
 # WeatherThing::Process scales the storm's position into map units by one folded float constant
 # (65536 / 10), which the analysis leaves unrelocated.
   - source: 0x007904B8

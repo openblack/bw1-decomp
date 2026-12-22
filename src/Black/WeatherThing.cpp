@@ -1,4 +1,3 @@
-#include "GameTimeConstants.h"
 #include "WeatherThing.h"
 
 #include <limits.h> /* For SCHAR_MAX */
