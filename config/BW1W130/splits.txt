@@ -1570,7 +1570,7 @@ Black/HelpProfile.cpp:
 
 Black/HelpSpirit.cpp:
 	.text       start:0x005C7F90 end:0x005C8900
-	.rdata      start:0x0092EB74 end:0x0092F418
+	.rdata      start:0x0092EB74 end:0x0092F414
 	.rdata$r    start:0x00A31518 end:0x00A315CC
 	.CRT$XCU    start:0x00A46BB0 end:0x00A46BB8 align:4
 	.data       start:0x00C71510 end:0x00C71574

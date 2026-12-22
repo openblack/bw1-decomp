@@ -19,10 +19,12 @@ public:
 
 	// Override methods
 
-	// BW1W120 005c4a70 BW1M119 01354ff0
-	virtual ~HelpSpiritInfo();
 	// BW1W120 005c4a00 BW1M119 01355100
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
+	{
+		info_count = HELP_SPIRIT_TYPE_LAST;
+		return Infos;
+	}
 
 	// Static data
 

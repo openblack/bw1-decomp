@@ -36,18 +36,16 @@ public:
 
 	// Override methods
 
-	// BW1W120 005c4b10 BW1M119 01353a90
-	virtual ~HelpSpirit();
+	// BW1W120 005c4ae0 BW1M119 01353b20
+	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* coords) { return 0; }
+	// BW1W120 005c4af0 BW1M119 01353b70
+	virtual bool32_t ValidForPlaceInHand(GInterfaceStatus* status) { return false; }
 	// BW1W120 005c4b00 BW1M119 01353bc0
-	virtual void Create3DObject();
+	virtual void Create3DObject() {}
+	// BW1W120 005c4b90 BW1M119 01354c80
+	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
 	// BW1W120 005c5270 BW1M119 01085730
 	virtual uint32_t Process();
-	// BW1W120 005c4b90 BW1M119 01354c80
-	virtual void CallVirtualFunctionsForCreation(const MapCoords& param_1);
-	// BW1W120 005c4af0 BW1M119 01353b70
-	virtual bool32_t ValidForPlaceInHand(GInterfaceStatus* param_1);
-	// BW1W120 005c4ae0 BW1M119 01353b20
-	virtual uint32_t SaveObject(LHOSFile& param_1, const MapCoords* param_2);
 
 	// Constructors
 
