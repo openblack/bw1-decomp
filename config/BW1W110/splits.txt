@@ -3329,7 +3329,7 @@ Black/VortexSave.cpp:
 
 Black/Wallhug.cpp:
 	.text       start:0x00763BE0 end:0x007645A0
-	.data       start:0x00C13740 end:0x00C13760
+	.data       start:0x00C13740 end:0x00C13759
 
 Black/WayPoint.cpp:
 	.text       start:0x007645A0 end:0x00764800

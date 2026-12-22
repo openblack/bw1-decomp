@@ -3433,7 +3433,7 @@ Black/VortexSave.cpp:
 Black/Wallhug.cpp:
 	.text       start:0x00774E90 end:0x007758B0
 	.CRT$XCU    start:0x00A47A94 end:0x00A47A9C align:4
-	.data       start:0x00CA5524 end:0x00CA5548
+	.data       start:0x00CA5524 end:0x00CA5547
 
 Black/WayPoint.cpp:
 	.text       start:0x007758B0 end:0x00775B40

@@ -5143,6 +5143,11 @@
 0x00774B99 padding_bytes d81ae973fdffff  # VortexSave
 0x00774DB9 padding_bytes 1001e9d9fdffff  # VortexSave
 0x00774E55 padding_bytes c05b81c40c01e959ffffff  # VortexSave
+0x00774F1B padding_bytes e8d9e5c8ff  # Wallhug
+0x00775106 padding_bytes b8010000005b59c21000  # Wallhug
+0x00775186 padding_bytes 00008908895004c21000  # Wallhug
+0x00775302 padding_bytes e863ffffff8bc75f5e5b59c21000  # Wallhug
+0x00775842 padding_bytes 83fd045d0f95c05b83c408c22000  # Wallhug
 0x00775926 padding_bytes b8010000005b83c418c3  # WayPoint
 0x0077598A padding_bytes b86c55ca00c3  # WayPoint
 0x00775A36 padding_bytes c7069caea1e942ffffff  # WayPoint

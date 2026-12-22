@@ -315,7 +315,7 @@ struct MapCoords : public LH3DMapCoords
 	// BW1W120 006033f0 BW1M119 null
 	long GetCollideStep() const;
 	// BW1W120 00603420 BW1M119 null
-	long GetGlobalCollideStep() const;
+	static long GetGlobalCollideStep();
 	// BW1W120 00603470 BW1M119 null
 	unsigned long GetCellIndex() const;
 	// BW1W120 00603550 BW1M119 null
