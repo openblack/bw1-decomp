@@ -8,6 +8,9 @@
 #include <chlasm/AllMeshes.h> /* For enum MESH_LIST */
 #include <re_common.h>        /* For bool32_t */
 
+#include <Lionhead/LH3DLib/development/LH3DMaterial.h> /* For struct MaterialProperties */
+
+#include "GJBitmap.h"   /* For class GJBitmap */
 #include "Persistent.h" /* For class Persistent */
 
 // Forward Declares
@@ -20,33 +23,30 @@ class ParticleLightMap;
 class AtomCore;
 class Chain;
 class FloatProvider;
-class GJBitmap;
+struct LH3DAnim;
 struct LH3DCamera;
 struct LH3DMesh;
 class LH3DObject;
 class LH3DMist;
-struct LH3DMaterial;
 struct LH3DSprite;
+struct LH3DTexture;
 class PropertyList;
 class RenderParticle;
 
 #define PARTICLE_ANIM_CAMERA_DEFAULT_PAUSE 4.0f
+#define PARTICLE_SLIDE_FRAMES              1000
+#define PARTICLE_CHAIN_TEXTURE_PER_JOINT   -1
 
 class ParticleCreator : public Persistent
 {
 public:
 	ParticleCreator(PersistentOwner* owner) : Persistent(owner)
 	{
-		UsePlayerColorBlend = 1.0f;
-		ColorB = 255;
-		ColorG = 255;
-		ColorR = 255;
-		ColorA = 255;
 		UsePlayerColor = false;
-		SpecColorB = 0;
-		SpecColorG = 0;
-		SpecColorR = 0;
+		UsePlayerColorBlend = 1.0f;
 		LoopAnim = true;
+		ColorA = ColorR = ColorG = ColorB = 255;
+		SpecColorR = SpecColorG = SpecColorB = 0;
 		InitialScale = 1.0f;
 	}
 
@@ -89,10 +89,11 @@ static_assert(sizeof(ParticleCreator) == 0x34, "Data type is of wrong size");
 class ParticleBaseMeshCreator : public ParticleCreator
 {
 public:
+	// BW1W120 006a87c0 BW1M119 inlined
+	ParticleBaseMeshCreator(PersistentOwner* owner);
+
 	// Override methods
 
-	// BW1W120 006a8900 BW1M119 014484c0
-	virtual ~ParticleBaseMeshCreator();
 	// BW1W120 006b37a0 BW1M119 01460250
 	virtual void DefineProperties(PropertyList* list);
 
@@ -103,17 +104,17 @@ public:
 	bool        FaceCamera;
 	bool        UseScriptHightlightPulse;
 	uint8_t     field_0x4f;
-	uint32_t    field_0x50;
 };
-static_assert(sizeof(ParticleBaseMeshCreator) == 0x54, "Data type is of wrong size");
+static_assert(sizeof(ParticleBaseMeshCreator) == 0x50, "Data type is of wrong size");
 
 class ParticleBaseChainCreator : public ParticleCreator
 {
 public:
+	// BW1W120 inlined BW1M119 inlined
+	ParticleBaseChainCreator(PersistentOwner* owner) : ParticleCreator(owner) {}
+
 	// Override methods
 
-	// BW1W120 inlined BW1M119 014443a0
-	virtual ~ParticleBaseChainCreator() {}
 	// BW1W120 006aa760 BW1M119 01448f50
 	virtual RenderParticle* CreateParticle(AtomCore* core);
 	// BW1W120 006aa770 BW1M119 01448fa0
@@ -122,11 +123,8 @@ public:
 	virtual Chain* CreateChain(long index) = 0;
 	// BW1W120 purecall BW1M119 purecall
 	virtual RenderParticle* CreateChainParticle(AtomCore* core, Chain* chain, long index) = 0;
-
-	uint32_t field_0x34;
-	uint32_t field_0x38;
 };
-static_assert(sizeof(ParticleBaseChainCreator) == 0x3c, "Data type is of wrong size");
+static_assert(sizeof(ParticleBaseChainCreator) == 0x34, "Data type is of wrong size");
 
 class ParticlePointCreator : public ParticleCreator
 {
@@ -150,28 +148,22 @@ public:
 	virtual void DefineProperties(PropertyList* list);
 	// BW1W120 006aad00 BW1M119 014432c0
 	virtual RenderParticle* CreateParticle(AtomCore* core);
-	// BW1W120 inlined BW1M119 null
-	virtual void CreateChain(long index);
-	// BW1W120 inlined BW1M119 null
-	virtual void CreateChainParticle(AtomCore* core, Chain* chain, long index);
+	// BW1W120 006aac10 BW1M119 01443720
+	virtual ~ParticleVolBlendMeshCreator();
 
 	// BW1W120 006aacb0 BW1M119 01443650
 	void ForceMeshLoad(std::string file_name, LH3DMesh** mesh);
 
-	uint32_t    field_0x34;
-	uint32_t    field_0x38;
-	std::string MeshFileName1;
-	std::string MeshFileName2;
-	bool        UseAdditiveAlpha;
-	bool        MaterialUpdateZBuffer;
-	bool        MaterialSetDoubleSided;
-	bool        MeshChangeMaterialProps;
-	uint8_t     field_0x60;
-	bool        PlayAnim;
-	uint8_t     field_0x62;
-	uint8_t     field_0x63;
-	float       FrameRate;
-	long        NumFrames;
+	LH3DMesh*          Mesh1;
+	LH3DMesh*          Mesh2;
+	std::string        MeshFileName1;
+	std::string        MeshFileName2;
+	MaterialProperties MaterialProps;
+	bool               PlayAnim;
+	uint8_t            field_0x62;
+	uint8_t            field_0x63;
+	float              FrameRate;
+	long               NumFrames;
 };
 static_assert(sizeof(ParticleVolBlendMeshCreator) == 0x6c, "Data type is of wrong size");
 
@@ -189,20 +181,22 @@ public:
 	virtual void PreLoadData();
 	// BW1W120 006a8aa0 BW1M119 01448890
 	virtual LH3DObject* CreateLH3DObject();
+	// BW1W120 006a89d0 BW1M119 01448a70
+	virtual ~ParticleMeshCreator();
 
-	uint8_t  field_0x54;
-	bool     UseAdditiveAlpha;
-	bool     MaterialUpdateZBuffer;
-	bool     MaterialSetDoubleSided;
-	bool     MeshChangeMaterialProps;
-	uint8_t  field_0x59;
-	bool     UseGlobalAlpha;
-	bool     NeverClip;
-	bool     UseDynamicLighting;
-	bool     CastHumanShadow;
-	bool     DrawWithLandscapeColor;
-	bool     DrawCutByPlane;
-	uint32_t field_0x60;
+	// BW1W120 006a8a40 BW1M119 inlined
+	void ForceMeshLoad();
+
+	LH3DMesh*          Mesh;
+	bool               CastShadow;
+	MaterialProperties MaterialProps;
+	bool               UseGlobalAlpha;
+	bool               NeverClip;
+	bool               UseDynamicLighting;
+	bool               CastHumanShadow;
+	bool               DrawWithLandscapeColor;
+	bool               DrawCutByPlane;
+	uint32_t           field_0x60;
 };
 static_assert(sizeof(ParticleMeshCreator) == 0x64, "Data type is of wrong size");
 
@@ -220,37 +214,37 @@ public:
 	virtual void PreLoadData();
 	// BW1W120 006a8d20 BW1M119 01448020
 	virtual LH3DObject* CreateLH3DObject();
-	// BW1W120 inlined BW1M119 null
-	virtual void CreateChain(long index);
+	// BW1W120 006a8c50 BW1M119 01448240
+	virtual ~ParticleMeshCreatorAnimTextured();
 
-	uint8_t field_0x54;
-	bool    UseAdditiveAlpha;
-	bool    MaterialUpdateZBuffer;
-	bool    MaterialSetDoubleSided;
-	bool    MeshChangeMaterialProps;
-	uint8_t field_0x59;
-	bool    UseGlobalAlpha;
-	uint8_t field_0x5b;
-	uint8_t field_0x5c;
-	bool    NeverClip;
-	bool    PlayAnim;
-	bool    UseDynamicLighting;
-	float   FrameRate;
-	long    NumFrames;
-	long    TextureHeight;
-	long    TextureWidth;
-	bool    SlideU;
-	bool    SlideV;
-	bool    RandomiseInitFrame;
-	bool    RandomiseFrameRate;
-	bool    DrawMelted;
-	float   FrameRateMax;
-	float   InitialOffsetFrac;
-	float   StretchY;
-	bool    DrawWithLandscapeColor;
-	uint8_t field_0x85;
-	uint8_t field_0x86;
-	uint8_t field_0x87;
+	// BW1W120 006a8cc0 BW1M119 inlined
+	void ForceMeshLoad();
+
+	LH3DMesh*          Mesh;
+	bool               CastShadow;
+	MaterialProperties MaterialProps;
+	bool               UseGlobalAlpha;
+	uint8_t            field_0x5b;
+	uint8_t            field_0x5c;
+	bool               NeverClip;
+	bool               PlayAnim;
+	bool               UseDynamicLighting;
+	float              FrameRate;
+	long               NumFrames;
+	long               TextureHeight;
+	long               TextureWidth;
+	bool               SlideU;
+	bool               SlideV;
+	bool               RandomiseInitFrame;
+	bool               RandomiseFrameRate;
+	bool               DrawMelted;
+	float              FrameRateMax;
+	float              InitialOffsetFrac;
+	float              StretchY;
+	bool               DrawWithLandscapeColor;
+	uint8_t            field_0x85;
+	uint8_t            field_0x86;
+	uint8_t            field_0x87;
 };
 static_assert(sizeof(ParticleMeshCreatorAnimTextured) == 0x88, "Data type is of wrong size");
 
@@ -265,13 +259,15 @@ public:
 	// BW1W120 006a9120 BW1M119 01447750
 	virtual RenderParticle* CreateParticle(AtomCore* core);
 
-	uint32_t    field_0x34;
-	std::string MeshFileName;
-	bool        UseAdditiveAlpha;
-	bool        MaterialUpdateZBuffer;
-	bool        MaterialSetDoubleSided;
-	uint8_t     field_0x4b;
-	uint32_t    field_0x4c;
+	// BW1W120 006a9090 BW1M119 014479d0
+	virtual ~ParticleGJMeshCreator();
+
+	// BW1W120 006a90f0 BW1M119 inlined
+	void ForceMeshLoad();
+
+	LH3DMesh*          Mesh;
+	std::string        MeshFileName;
+	MaterialProperties MaterialProps;
 };
 static_assert(sizeof(ParticleGJMeshCreator) == 0x50, "Data type is of wrong size");
 
@@ -291,14 +287,7 @@ public:
 	// BW1W120 006aa5a0 BW1M119 01444760
 	LH3DMist* CreateLH3DMist();
 
-	uint32_t    field_0x34;
-	uint32_t    field_0x38;
-	uint32_t    field_0x3c;
-	uint32_t    field_0x40;
-	uint32_t    field_0x44;
-	uint32_t    field_0x48;
-	uint32_t    field_0x4c;
-	uint32_t    field_0x50;
+	GJBitmap    Bitmap;
 	long        Pitch;
 	long        NumFramesInFile;
 	long        NumFramesInUse;
@@ -329,35 +318,38 @@ public:
 	// BW1W120 006a9760 BW1M119 01446f80
 	virtual LH3DObject* CreateLH3DObject();
 
+	// BW1W120 006a9440 BW1M119 01447450
+	virtual ~ParticleAnimCreator();
+
+	// BW1W120 006a9570 BW1M119 inlined
+	void ForceAnimLoad();
+	// BW1W120 006a95e0 BW1M119 inlined
+	void ForceMeshLoad();
 	// BW1W120 006a97f0 BW1M119 01446c70
 	void InitAnimParticle(Particle3DAnim* particle, AtomCore* core);
 
-	uint32_t    field_0x34;
-	LH3DMesh*   Mesh1;
-	LH3DMesh*   Mesh2;
-	uint32_t    field_0x40;
-	float       SpeedUpFactor;
-	MESH_LIST   MeshEnum;
-	std::string MeshFileName;
-	std::string MeshFileName1;
-	std::string MeshFileName2;
-	ANIM_LIST   AnimEnum;
-	std::string AnimFileName;
-	bool        UseAdditiveAlpha;
-	bool        MaterialUpdateZBuffer;
-	bool        MaterialSetDoubleSided;
-	uint8_t     field_0x93;
-	uint32_t    field_0x94;
-	float       FrameToStartBlend;
-	float       FrameToEndBlend;
-	bool        UseSuperSortedPolys;
-	bool        PlayAnim;
-	bool        RandomiseInitFrame;
-	bool        NeverClip;
-	bool        UseDynamicLighting;
-	bool        UseGlobalAlpha;
-	uint8_t     field_0xa6;
-	uint8_t     field_0xa7;
+	LH3DMesh*          Mesh;
+	LH3DMesh*          Mesh1;
+	LH3DMesh*          Mesh2;
+	LH3DAnim*          Anim;
+	float              SpeedUpFactor;
+	MESH_LIST          MeshEnum;
+	std::string        MeshFileName;
+	std::string        MeshFileName1;
+	std::string        MeshFileName2;
+	ANIM_LIST          AnimEnum;
+	std::string        AnimFileName;
+	MaterialProperties MaterialProps;
+	float              FrameToStartBlend;
+	float              FrameToEndBlend;
+	bool               UseSuperSortedPolys;
+	bool               PlayAnim;
+	bool               RandomiseInitFrame;
+	bool               NeverClip;
+	bool               UseDynamicLighting;
+	bool               UseGlobalAlpha;
+	uint8_t            field_0xa6;
+	uint8_t            field_0xa7;
 };
 static_assert(sizeof(ParticleAnimCreator) == 0xa8, "Data type is of wrong size");
 
@@ -371,6 +363,9 @@ public:
 	virtual void DefineProperties(PropertyList* list);
 	// BW1W120 006aaa00 BW1M119 01443990
 	virtual RenderParticle* CreateParticle(AtomCore* core);
+
+	// BW1W120 006aa9f0 BW1M119 01443a80
+	virtual ~ParticleGoodEvilCreator();
 
 	ParticleCreator* PCreatorEvil;
 	ParticleCreator* PCreatorGood;
@@ -393,6 +388,12 @@ public:
 	// BW1W120 006a9ae0 BW1M119 01446270
 	virtual LH3DObject* CreateLH3DObject();
 
+	// BW1W120 006a9990 BW1M119 014468b0
+	virtual ~ParticleAnimWithCameraCreator();
+
+	// BW1W120 006a9a20 BW1M119 inlined
+	void ForceCameraLoad();
+
 	LH3DCamera* Camera;
 	std::string CameraFileName;
 	float       PauseBeforePlay;
@@ -414,35 +415,37 @@ public:
 	// BW1W120 006aa070 BW1M119 0101d0b0
 	virtual LH3DSprite* CreateSprite();
 
-	uint32_t    field_0x34;
-	uint32_t    field_0x38;
-	std::string TextureFileName;
-	long        NumFrames;
-	bool        UseAdditiveAlpha;
-	bool        MaterialUpdateZBuffer;
-	bool        MaterialSetDoubleSided;
-	uint8_t     field_0x53;
-	uint32_t    field_0x54;
-	float       FrameRate;
-	float       StretchVertically;
-	float       SpriteOriginX;
-	float       SpriteOriginY;
-	long        NumSpritesPerRow;
-	long        ScaleAlpha;
-	long        InitFrame;
-	long        FileOffset;
-	bool        PlayAnim;
-	bool        UseLandscapeColor;
-	bool        RandomiseScale;
-	bool        RandomiseInitFrame;
-	bool        SetHorozontal;
-	bool        SetVertical;
-	bool        CentreAtBase;
-	bool        RandomiseFrameDirection;
-	bool        RandomiseAngleY;
-	bool        IgnoreRotation;
-	uint8_t     field_0x82;
-	uint8_t     field_0x83;
+	// BW1W120 006a9fc0 BW1M119 01445770
+	virtual ~ParticleSpriteCreator();
+
+	// BW1W120 006aa030 BW1M119 inlined
+	void ForceTextureLoad();
+
+	LH3DTexture*       Texture;
+	LH3DMaterial*      Material;
+	std::string        TextureFileName;
+	long               NumFrames;
+	MaterialProperties MaterialProps;
+	float              FrameRate;
+	float              StretchVertically;
+	float              SpriteOriginX;
+	float              SpriteOriginY;
+	long               NumSpritesPerRow;
+	long               ScaleAlpha;
+	long               InitFrame;
+	long               FileOffset;
+	bool               PlayAnim;
+	bool               UseLandscapeColor;
+	bool               RandomiseScale;
+	bool               RandomiseInitFrame;
+	bool               SetHorozontal;
+	bool               SetVertical;
+	bool               CentreAtBase;
+	bool               RandomiseFrameDirection;
+	bool               RandomiseAngleY;
+	bool               IgnoreRotation;
+	uint8_t            field_0x82;
+	uint8_t            field_0x83;
 	// BW1W120 006aa0d0 BW1M119 0101e9f0
 	Particle3DSprite* CreateParticle3DSprite(AtomCore* core);
 };
@@ -458,6 +461,8 @@ public:
 	virtual void DefineProperties(PropertyList* list);
 	// BW1W120 006aa300 BW1M119 01444b00
 	virtual RenderParticle* CreateParticle(AtomCore* core);
+	// BW1W120 006aa2f0 BW1M119 01444db0
+	virtual ~ParticleSymbolSpriteCreator();
 };
 static_assert(sizeof(ParticleSymbolSpriteCreator) == 0x34, "Data type is of wrong size");
 
@@ -473,15 +478,10 @@ public:
 	virtual RenderParticle* CreateParticle(AtomCore* core);
 	// BW1W120 006a9d40 BW1M119 01445c90
 	virtual GJBitmap* GetBitmap();
+	// BW1W120 006a9cd0 BW1M119 01445db0
+	virtual ~ParticleLightMapCreator();
 
-	uint32_t    field_0x34;
-	uint32_t    field_0x38;
-	uint32_t    field_0x3c;
-	uint32_t    field_0x40;
-	uint32_t    field_0x44;
-	uint32_t    field_0x48;
-	uint32_t    field_0x4c;
-	uint32_t    field_0x50;
+	GJBitmap    Bitmap;
 	std::string TextureFileName;
 	long        Pitch;
 	long        NumFramesInFile;
@@ -521,21 +521,25 @@ public:
 	// BW1W120 006aa860 BW1M119 01444010
 	LH3DMaterial* GetMaterial();
 
-	std::string TextureFileName;
-	bool        UseAdditiveAlpha;
-	bool        MaterialUpdateZBuffer;
-	bool        MaterialSetDoubleSided;
-	uint8_t     field_0x4f;
-	uint8_t     field_0x50;
-	bool        UseDynamicLighting;
-	uint8_t     field_0x52;
-	uint8_t     field_0x53;
-	long        FileOffset;
-	long        FrameOfHead;
-	long        FrameOfTail;
-	long        FrameHeight;
-	long        FrameWidth;
-	long        NumTexturesForWholeChain;
+	// BW1W120 006aa7a0 BW1M119 014441a0
+	virtual ~ParticleChainCreator();
+
+	// BW1W120 006aa800 BW1M119 inlined
+	void ForceTextureLoad();
+
+	LH3DTexture*       Texture;
+	LH3DMaterial*      Material;
+	std::string        TextureFileName;
+	MaterialProperties MaterialProps;
+	bool               UseDynamicLighting;
+	uint8_t            field_0x52;
+	uint8_t            field_0x53;
+	long               FileOffset;
+	long               FrameOfHead;
+	long               FrameOfTail;
+	long               FrameHeight;
+	long               FrameWidth;
+	long               NumTexturesForWholeChain;
 };
 static_assert(sizeof(ParticleChainCreator) == 0x6c, "Data type is of wrong size");
 
