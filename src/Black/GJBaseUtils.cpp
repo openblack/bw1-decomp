@@ -3,8 +3,6 @@
 
 #include "Landscape.h"
 
-#include "HalfLifeConstants.h"
-
 #include <d3dtypes.h> /* For RGB_GETRED, RGB_GETGREEN, RGB_GETBLUE */
 #include <math.h>     /* For exp, floor, log, sqrt */
 #include <string.h>   /* For memcpy */
@@ -12,6 +10,7 @@
 #include <map>
 #include <string>
 
+#include <Lionhead/LH3DLib/development/LH3DMath.h>
 #include <Lionhead/LH3DLib/development/LH3DMaterial.h>
 #include <Lionhead/LH3DLib/development/LH3DMem.h>
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>
@@ -35,6 +34,9 @@ void GestureSystemPacketData::SetCastPosition(const MapCoords& coords)
 {
 	GLandscape::ConvertMapCoordToLandscapePoint(coords, Position);
 }
+
+// BW1W120 00d06540 BW1M119 016d493c
+static float OneOverLogHalf = 1.0f / (float)log(0.5);
 
 // BW1W120 0057c9d0 BW1M119 null
 long FloorToLong(float value);
@@ -97,7 +99,7 @@ void GJBitmap::CopyFromOrigData()
 {
 	uint8_t* destination = Data;
 	uint8_t* source = OrigData;
-	uint32_t gridSize = (int)sqrt((float)FileFrames);
+	uint32_t gridSize = (int)SquareRoot(FileFrames);
 	for (uint16_t frame = 0; frame < Frames; frame++)
 	{
 		for (uint16_t y = 0; y < Width; y++)
@@ -142,9 +144,9 @@ bool GJUtils::FindIntersect(const TSphere& sphere, const LHPoint& from, const LH
                             LHPoint* intersect)
 {
 	*intersect = to;
-	LHPoint        direction = to - from;
 	const LHPoint& centre = sphere.Center;
-	float          length = direction.Normalize();
+	LHPoint        direction = to - from;
+	double         distance = direction.Normalize();
 	LHPoint        offset = from - centre;
 	float          a = direction * direction;
 	float          b = 2.0f * (offset * direction);
@@ -158,6 +160,7 @@ bool GJUtils::FindIntersect(const TSphere& sphere, const LHPoint& from, const LH
 	float root = sqrt(discriminant);
 	float enterDistance = (-b - root) * a / 2.0f;
 	float leaveDistance = (-b + root) * a / 2.0f;
+	float length = distance;
 	if (leaveDistance < 0.0f || length < enterDistance)
 	{
 		return false;
@@ -304,8 +307,8 @@ LH3DMesh* GJUtils::LoadMeshFile(const char* path, const MaterialProperties& prop
 
 LH3DMaterial* GlobalTextures::GetLightSheetMaterial()
 {
-	static LH3DTexture*  texture;
-	static LH3DMaterial* material;
+	static LH3DTexture*  texture = NULL;
+	static LH3DMaterial* material = NULL;
 	if (!material)
 	{
 		texture = GJUtils::CreateSharedTexture(".\\data\\textures\\S_LightSheetStars.raw");
@@ -319,8 +322,8 @@ LH3DMaterial* GlobalTextures::GetLightSheetMaterial()
 
 LH3DMaterial* GlobalTextures::GetAdditiveSmokeMaterial()
 {
-	static LH3DTexture*  texture;
-	static LH3DMaterial* material;
+	static LH3DTexture*  texture = NULL;
+	static LH3DMaterial* material = NULL;
 	if (!material)
 	{
 		texture = GJUtils::CreateSharedTexture(".\\data\\textures\\S_SpriteSheet3.raw");
@@ -352,8 +355,8 @@ LH3DMaterial* GlobalTextures::GetFrozMaterial(FROZ_MAT_TYPE type)
 
 LH3DMaterial* GlobalTextures::GetFizzMaterial()
 {
-	static LH3DTexture*  texture;
-	static LH3DMaterial* material;
+	static LH3DTexture*  texture = NULL;
+	static LH3DMaterial* material = NULL;
 	if (!material)
 	{
 		texture = GJUtils::CreateSharedTexture(".\\data\\textures\\S_Static.raw");
@@ -385,8 +388,8 @@ LH3DMaterial* GlobalTextures::GetAnimVolFXMaterial(VOL_FX_MAT_TYPE type)
 
 LH3DMaterial* GlobalTextures::GetHighlightMaterial()
 {
-	static LH3DTexture*  texture;
-	static LH3DMaterial* material;
+	static LH3DTexture*  texture = NULL;
+	static LH3DMaterial* material = NULL;
 	if (!material)
 	{
 		texture = GJUtils::CreateSharedTexture(".\\data\\textures\\S_SpriteSheet3.raw");
@@ -608,6 +611,25 @@ void GJUtils::SetMaterialProperties(LH3DMesh* mesh, const MaterialProperties& pr
 			for (int j = 0; j < submesh->NumPrimitives; j++)
 			{
 				SetMaterialProperties(&submesh->primitives_[j]->Material, props);
+			}
+		}
+	}
+}
+
+void GJUtils::ChangeARenderMode(LH3DMesh* mesh, LH3DMaterial::RenderMode from, LH3DMaterial::RenderMode to)
+{
+	if (mesh)
+	{
+		for (int i = 0; i < mesh->SubmeshCount; i++)
+		{
+			LH3DSubMesh* submesh = mesh->submeshes[i];
+			for (int j = 0; j < submesh->NumPrimitives; j++)
+			{
+				LH3DMaterial* material = &submesh->primitives_[j]->Material;
+				if (material->render_mode == from)
+				{
+					material->render_mode = to;
+				}
 			}
 		}
 	}
