@@ -2075,7 +2075,7 @@ bool32_t ChallengeRoom::CopyChallengeFiles(char* source_path, char* destination_
 		FindTextureFilenameHiRes(fileName, i);
 		sprintf(source, "%s\\%s", source_path, fileName);
 		sprintf(destination, "%s\\%s", destination_path, fileName);
-		if (!CopyFileA(source, destination, FALSE))
+		if (!CopyFileA(source, destination, false))
 		{
 			success = false;
 		}
@@ -2085,7 +2085,7 @@ bool32_t ChallengeRoom::CopyChallengeFiles(char* source_path, char* destination_
 		FindTextureFilenameLoRes(fileName, j);
 		sprintf(source, "%s\\%s", source_path, fileName);
 		sprintf(destination, "%s\\%s", destination_path, fileName);
-		if (!CopyFileA(source, destination, FALSE))
+		if (!CopyFileA(source, destination, false))
 		{
 			success = false;
 		}
