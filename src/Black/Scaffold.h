@@ -192,6 +192,8 @@ public:
 	void RemoveOldBuildingSite();
 	// BW1W120 inlined BW1M119 010c7770
 	uint8_t GetWorkshopPosition() { return WorkshopPosition; }
+	// BW1W120 006e9200 BW1M119 0114a5d0
+	void RemoveFromWorkshop();
 	// BW1W120 006e8b10 BW1M119 0114b420
 	bool32_t IsAvailableToBeBuiltWith();
 	// BW1W120 006e8890 BW1M119 0114b470

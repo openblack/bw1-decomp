@@ -14,6 +14,7 @@
 
 class Base;
 class Creature;
+class GScaffoldInfo;
 class GInterfaceStatus;
 class GameOSFile;
 class GameThing;
@@ -22,6 +23,7 @@ struct MapCoords;
 class Object;
 class Game3DObject;
 class Pot;
+class PotStructure;
 class Scaffold;
 class ShowNeedsVisuals;
 class Villager;
@@ -30,6 +32,15 @@ enum WORKSHOP_SCAFFOLD_SLOT
 {
 	WORKSHOP_SCAFFOLD_SLOT_EMPTY = 0,
 	WORKSHOP_SCAFFOLD_SLOT_MOVED = 1,
+	WORKSHOP_SCAFFOLD_SLOT_OCCUPIED = 2,
+};
+
+enum WORKSHOP_SPECIAL_POS
+{
+	WORKSHOP_SPECIAL_POS_WOOD_PILE = 4,
+	WORKSHOP_SPECIAL_POS_SCAFFOLD_EP_FIRST = 6,
+	WORKSHOP_SPECIAL_POS_SHOW_NEEDS = 9,
+	WORKSHOP_SPECIAL_POS_CENTRE = 10,
 };
 
 class Workshop : public Abode
@@ -46,19 +57,19 @@ public:
 
 	// Override methods
 
-	// BW1W120 00779320 BW1M119 0116c830
+	// BW1W120 007793b0 BW1M119 0116c830
 	virtual ~Workshop();
 	// BW1W120 00779480 BW1M119 0116c610
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 00779e00 BW1M119 0116b220
-	virtual uint32_t AddResource(RESOURCE_TYPE param_1, uint32_t param_2, GInterfaceStatus* param_3, bool param_4,
-	                             const MapCoords* param_5, int param_6);
+	virtual uint32_t AddResource(RESOURCE_TYPE type, uint32_t amount, GInterfaceStatus* status, bool poisoned,
+	                             const MapCoords* coords, int from_other_player);
 	// BW1W120 00779ec0 BW1M119 0116b100
-	virtual uint32_t RemoveResource(RESOURCE_TYPE param_1, uint32_t param_2, GInterfaceStatus* param_3, bool* param_4);
+	virtual uint32_t RemoveResource(RESOURCE_TYPE type, uint32_t amount, GInterfaceStatus* status, bool* poisoned);
 	// BW1W120 00779310 BW1M119 0116cc90
 	virtual char* GetDebugText();
 	// BW1W120 0077a630 BW1M119 0116a1c0
-	virtual uint32_t GetShowNeedsPos(uint32_t param_1, MapCoords* param_2);
+	virtual uint32_t GetShowNeedsPos(uint32_t need, MapCoords* pos);
 	// BW1W120 0077a130 BW1M119 0116a880
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 00779f40 BW1M119 0116ad10
@@ -78,26 +89,29 @@ public:
 	// BW1W120 0077a6d0 BW1M119 01169f70
 	virtual BuildingSite* CreateBuildingSite();
 	// BW1W120 0077a610 BW1M119 0116a230
-	virtual void ScaffoldMoved(Scaffold* param_1);
+	virtual void ScaffoldMoved(Scaffold* scaffold);
 	// BW1W120 007797f0 BW1M119 0116bd90
 	virtual uint32_t Process();
 	// BW1W120 0051cbf0 BW1M119 010c72e0
 	virtual void Draw();
 	// BW1W120 0077a340 BW1M119 0116a700
-	virtual uint32_t GetDiscipleStateIfInteractedWith(GInterfaceStatus* param_1, Villager* param_2);
+	virtual uint32_t GetDiscipleStateIfInteractedWith(GInterfaceStatus* status, Villager* villager);
 	// BW1W120 007793e0 BW1M119 0116c700
-	virtual void CallVirtualFunctionsForCreation(const MapCoords& param_1);
+	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
 	// BW1W120 007792b0 BW1M119 0116cb00
 	virtual LH3DObject::ObjectType Get3DType();
 	// BW1W120 0077a650 BW1M119 0116a130
-	virtual bool32_t IsResourceStore(RESOURCE_TYPE param_1);
+	virtual bool32_t IsResourceStore(RESOURCE_TYPE type);
 	// BW1W120 00779f20 BW1M119 0116b080
 	virtual bool32_t DeleteObjectAndTakeResource(Object* object, GInterfaceStatus* status);
 	// BW1W120 0077a680 BW1M119 0116a030
-	virtual bool32_t DoCreatureMimicAfterAddingResource(RESOURCE_TYPE param_1, GInterfaceStatus& param_2);
+	virtual bool32_t DoCreatureMimicAfterAddingResource(RESOURCE_TYPE type, GInterfaceStatus& status);
 
 	// BW1W120 00779240 BW1M119 0116ca00
 	Workshop();
+	// BW1W120 00779350 BW1M119 0116c8e0
+	Workshop(const MapCoords& coords, const GAbodeInfo* info, Town* town, float y_angle, float scale, float food,
+	         int wood);
 
 	// Static methods
 
@@ -129,6 +143,30 @@ public:
 	MapCoords GetScaffoldCreatePos(unsigned long position, float& x_angle, float& y_angle, float& z_angle);
 	// BW1W120 0051ca10 BW1M119 010c7410
 	void DrawScaffold();
+	// BW1W120 00779450 BW1M119 inlined
+	void SetToZero();
+	// BW1W120 007794f0 BW1M119 0116c490
+	void DeleteDependancys();
+	// BW1W120 00779630 BW1M119 0116c1d0
+	void CreatePileWood();
+	// BW1W120 00779750 BW1M119 0116bfa0
+	void RemovePotFromStructure(PotStructure* pot);
+	// BW1W120 007797b0 BW1M119 0116bee0
+	void MakeFunctional();
+	// BW1W120 007798a0 BW1M119 0116bc90
+	void StartProduction();
+	// BW1W120 00779910 BW1M119 0116ba50
+	void CompleteProduction();
+	// BW1W120 00779a50 BW1M119 0116ba00
+	GScaffoldInfo* GetProduceInfo();
+	// BW1W120 00779c10 BW1M119 0116b560
+	void AddScaffold(Scaffold* scaffold);
+	// BW1W120 00779c60 BW1M119 0116b3b0
+	void RemoveScaffold(Scaffold* scaffold);
+	// BW1W120 0077a420 BW1M119 0116a530
+	bool32_t IsCloseToEP(unsigned long index, MapCoords& pos, float dist);
+	// BW1W120 0077a530 BW1M119 0116a280
+	void SnapToEP(Scaffold* scaffold);
 };
 
 #endif /* BW1_DECOMP_WORKSHOP_INCLUDED_H */
