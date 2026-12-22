@@ -1,12 +1,15 @@
-#include "GameTimeConstants.h"
 #include "CreatureAttitudeConstants.h"
+#include "GameTimeConstants.h"
 #include "CreatureMental.h"
+
+#include <math.h> /* For floor */
 
 #include "ColourConstants.h" /* For White */
 
 #include "Creature.h"
 #include "CreatureActionInfo.h"
 #include "CreatureActionPrerequisite.h"
+#include "CreatureInfo.h"
 #include "CreatureMentalLearnAction.h"
 #include "Game.h"
 #include "GameInfo.h"
@@ -14,7 +17,13 @@
 #include "LeashStatus.h"
 #include "MagicEffectInfo.h"
 #include "MagicInfo.h"
+#include "Reaction.h"
 #include "SpellSeedInfo.h"
+
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 30)
+#endif
 
 #define MAGIC_ACTION_SEEN_AGAIN_GAME_TURNS      50
 #define MAGIC_ACTION_RECENTLY_LEARNT_SIGHTINGS  3.0f
@@ -22,6 +31,7 @@
 #define NEARLY_LEARNT_NORMAL_ACTION_LIGHTBULB   0.5f
 #define ROPE_LEASH_EXTRA_MAGIC_ACTION_SIGHTINGS 2
 #define MIN_NORMAL_ACTION_SIGHTINGS             1
+#define CONFINED_CREATURE_TIMES_TO_SEE_SCALE    0.3f
 
 // clang-format off
 CreatureActionPrerequisite CreatureActionPrerequisite::Table[CREATURE_ACTION_LEARNING_TYPE_LAST][MAGIC_TYPE_LAST] = {
@@ -120,13 +130,37 @@ float CreatureLearning::GetSkillAtAction(CREATURE_ACTION action)
 	return skill;
 }
 
+#ifndef VERSION_BW1W100
 void CreatureLearning::SetSkillAtAction(CREATURE_ACTION action, float skill)
 {
 	NumTimesActionPerformed[action] = (uint32_t)(skill * CreatureActionInfo::GetInfo()[action].FullSkillCount);
 }
+#endif
 
 bool32_t CreatureMental::ConsiderLearningAction(CREATURE_ACTION_LEARNING_TYPE type, unsigned long action)
 {
+#ifdef VERSION_BW1WCI
+	if (creature.Get()->ConfinedCreatures.count > 0)
+	{
+		Creature* confined = creature.Get()->ConfinedCreatures.GetStart()->payload;
+		if (confined != NULL && confined->IsFacingObject(creature.Get()) && !confined->IsControlledByScript())
+		{
+			GameThingWithPos* object = NULL;
+			if (creature.Get()->reaction.Get() != NULL)
+			{
+				object = creature.Get()->reaction.Get()->GetInitiatingObject();
+			}
+			if (object != NULL)
+			{
+				confined->mind->ConsiderLearningAction(type, action);
+				confined->mind->agenda.PosToRunAwayFrom = object->Pos;
+				CreatureBelief* belief = confined->mind->GetBeliefAboutObject(confined);
+				confined->ForceActivityAndForceAction(CREATURE_DESIRE_CURIOSITY, NULL, CREATURE_EXAMINE_POS, belief,
+				                                      NULL, false, true);
+			}
+		}
+	}
+#endif
 	if (!debug.IsProcessing)
 	{
 		return false;
@@ -143,6 +177,12 @@ bool32_t CreatureMental::ConsiderLearningAction(CREATURE_ACTION_LEARNING_TYPE ty
 	switch (type)
 	{
 	case CREATURE_ACTION_LEARNING_TYPE_NORMAL:
+#ifdef VERSION_BW1WCI
+		if (!learning.CanLearn[action])
+		{
+			break;
+		}
+#endif
 		if (creature.Get()->DevelopmentPhase >=
 		    CreatureActionKnownAboutEntry::GetNormalActionKnownAboutInfo()[action].DevelopmentPhase)
 		{
@@ -180,6 +220,11 @@ bool32_t CreatureMental::ConsiderLearningAction(CREATURE_ACTION_LEARNING_TYPE ty
 		if (creature.Get()->DevelopmentPhase >=
 		    CreatureMagicActionKnownAboutEntry::MagicActionKnownAboutInfo[action].DevelopmentPhase)
 		{
+#ifdef VERSION_BW1WCI
+			float previousProgress =
+				min(1.0f, learning.NumTimesMagicActionSeen[action] /
+			                  creature.Get()->NumTimesMagicActionMustBeSeenBeforeItIsLearnt(action));
+#endif
 			if (GGame::g_game->data.GameTurn - learning.GameTurnMagicActionLastSeen[action] >
 			        MAGIC_ACTION_SEEN_AGAIN_GAME_TURNS ||
 			    learning.GameTurnMagicActionLastSeen[action] == 0)
@@ -187,7 +232,7 @@ bool32_t CreatureMental::ConsiderLearningAction(CREATURE_ACTION_LEARNING_TYPE ty
 				learning.NumTimesMagicActionSeen[action]++;
 				if (creature.Get()->GetInterfaceStatusLeashOn() != NULL &&
 				    creature.Get()->GetInterfaceStatusLeashOn()->LeashStatus != NULL &&
-				    creature.Get()->GetInterfaceStatusLeashOn()->LeashStatus->LeashType == LEASH_TYPE_ROPE)
+				    creature.Get()->GetInterfaceStatusLeashOn()->LeashStatus->GetLeashType() == LEASH_TYPE_ROPE)
 				{
 					learning.NumTimesMagicActionSeen[action] += ROPE_LEASH_EXTRA_MAGIC_ACTION_SIGHTINGS;
 				}
@@ -199,6 +244,14 @@ bool32_t CreatureMental::ConsiderLearningAction(CREATURE_ACTION_LEARNING_TYPE ty
 			    creature.Get()->NumTimesMagicActionMustBeSeenBeforeItIsLearnt(action))
 			{
 				learnt = true;
+#ifdef VERSION_BW1WCI
+				if (previousProgress < 1.0f)
+				{
+					creature.Get()->SendCandidateHelpScript(CREATURE_HELP_TYPE_SHOW_LESSON_LEARN_MAGIC_ACTION, action,
+					                                        NULL, NULL, 0);
+					creature.Get()->CreateLightbulb(1.0f);
+				}
+#else
 				creature.Get()->SendCandidateHelpScript(CREATURE_HELP_TYPE_SHOW_LESSON_LEARN_MAGIC_ACTION, action, NULL,
 				                                        NULL, 0);
 				if (learning.NumTimesMagicActionSeen[action] -
@@ -207,6 +260,7 @@ bool32_t CreatureMental::ConsiderLearningAction(CREATURE_ACTION_LEARNING_TYPE ty
 				{
 					creature.Get()->CreateLightbulb(1.0f);
 				}
+#endif
 			}
 			else
 			{
@@ -230,6 +284,7 @@ bool32_t CreatureMental::ConsiderLearningAction(CREATURE_ACTION_LEARNING_TYPE ty
 	return learnt;
 }
 
+#ifndef VERSION_BW1W100
 void CreatureActionsKnownAbout::ToggleKnowsAction(Creature* creature, CREATURE_ACTION_LEARNING_TYPE type,
                                                   unsigned long action)
 {
@@ -245,6 +300,7 @@ void CreatureActionsKnownAbout::ToggleKnowsAction(Creature* creature, CREATURE_A
 	}
 	AddActionLearnt(creature, type, action, true);
 }
+#endif
 
 void CreatureActionsKnownAbout::SetKnowsAction(Creature* creature, CREATURE_ACTION_LEARNING_TYPE type,
                                                unsigned long action, bool32_t knows)
@@ -320,10 +376,12 @@ CreatureActionKnownAbout* CreatureActionsKnownAbout::AddActionLearnt(Creature*  
 	return learnt;
 }
 
+#ifndef VERSION_BW1W100
 bool32_t Creature::PossibilityOfErrorFromLackOfSkill(CREATURE_ACTION action)
 {
 	return false;
 }
+#endif
 
 uint32_t CreatureMental::GetNumNormalActionsLeftToLearnWhichCanBeTaughtByComputerPlayer()
 {
@@ -339,6 +397,7 @@ uint32_t CreatureMental::GetNumNormalActionsLeftToLearnWhichCanBeTaughtByCompute
 	return count;
 }
 
+#ifndef VERSION_BW1W100
 uint32_t CreatureMental::GetNumMagicActionsLeftToLearnWhichCanBeTaughtByComputerPlayer()
 {
 	uint32_t count = 0;
@@ -352,6 +411,7 @@ uint32_t CreatureMental::GetNumMagicActionsLeftToLearnWhichCanBeTaughtByComputer
 	}
 	return count;
 }
+#endif
 
 bool32_t CreatureMental::FillInFirstNormalActionLeftToLearn(CREATURE_ACTION_LEARNING_TYPE* type, unsigned long* action)
 {
@@ -429,3 +489,29 @@ bool32_t CreatureMental::FillInFirstImpressiveMagicActionLeftToLearn(CREATURE_AC
 	}
 	return false;
 }
+
+#ifdef VERSION_BW1WCI
+float Creature::NumTimesMagicActionMustBeSeenBeforeItIsLearnt(unsigned long magic_type)
+{
+	if (magic_type < MAGIC_TYPE_LAST)
+	{
+		float timesToSee =
+			CreatureMagicActionKnownAboutEntry::MagicActionKnownAboutInfo[magic_type].NumTimesToSeeBeforeLearnt;
+		float timesNeeded = timesToSee * GetInfo()->TimesToSeeBeforeLearntScale;
+		if (ConfinedToObject)
+		{
+			if (CreatureActionPrerequisite::Table[CREATURE_ACTION_LEARNING_TYPE_MAGIC][magic_type].Type ==
+			    CREATURE_ACTION_LEARNING_TYPE_NONE)
+			{
+				timesNeeded = timesToSee * CONFINED_CREATURE_TIMES_TO_SEE_SCALE;
+			}
+			else
+			{
+				timesNeeded = timesToSee;
+			}
+		}
+		return floor(timesNeeded);
+	}
+	return 0.0f;
+}
+#endif

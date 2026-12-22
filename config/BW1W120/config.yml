@@ -877,6 +877,31 @@ add_relocations:
     type: x86_abs32
     target: '?MagicActionKnownAboutInfo@CreatureMagicActionKnownAboutEntry@@2PAV1@A'
     addend: 0x12C4
+# CreatureMentalLearnAction.cpp's searches compare against CanBeTaughtByComputerPlayer one past the last entry.
+  - source: 0x004E2A0D
+    type: x86_abs32
+    target: '?NormalActionKnownAboutInfo@CreatureActionKnownAboutEntry@@2PAV1@A'
+    addend: 0x2D4
+  - source: 0x004E2A4D
+    type: x86_abs32
+    target: '?MagicActionKnownAboutInfo@CreatureMagicActionKnownAboutEntry@@2PAV1@A'
+    addend: 0x12C4
+  - source: 0x004E2A89
+    type: x86_abs32
+    target: '?NormalActionKnownAboutInfo@CreatureActionKnownAboutEntry@@2PAV1@A'
+    addend: 0x2D4
+  - source: 0x004E2B2E
+    type: x86_abs32
+    target: '?MagicActionKnownAboutInfo@CreatureMagicActionKnownAboutEntry@@2PAV1@A'
+    addend: 0x12C4
+  - source: 0x004E2BCE
+    type: x86_abs32
+    target: '?MagicActionKnownAboutInfo@CreatureMagicActionKnownAboutEntry@@2PAV1@A'
+    addend: 0x12C4
+  - source: 0x004E2C57
+    type: x86_abs32
+    target: '?MagicActionKnownAboutInfo@CreatureMagicActionKnownAboutEntry@@2PAV1@A'
+    addend: 0x12C4
 # The atexit thunks of CreatureMentalMisc's static arrays start from one past their last entry.
   - source: 0x004E2D97
     type: x86_abs32
