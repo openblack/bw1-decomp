@@ -3444,7 +3444,7 @@ Black/ViscousLiquid.cpp:
 	.rdata      start:0x00A1A47C end:0x00A1AD98
 	.rdata$r    start:0x00A3A148 end:0x00A3A1AC
 	.CRT$XCU    start:0x00A47A84 end:0x00A47A90 align:4
-	.data       start:0x00CA54A0 end:0x00CA54F4
+	.data       start:0x00CA54A0 end:0x00CA54D8
 	.bss        start:0x00E4C338 end:0x00E4C34C
 
 Black/VortexSave.cpp:
@@ -3452,7 +3452,7 @@ Black/VortexSave.cpp:
 	.rdata      start:0x00A1AD98 end:0x00A1AE98
 	.rdata$r    start:0x00A3A1B0 end:0x00A3A1FC
 	.CRT$XCU    start:0x00A47A90 end:0x00A47A94 align:4
-	.data       start:0x00CA54F4 end:0x00CA5524
+	.data       start:0x00CA54D8 end:0x00CA5524
 
 Black/Wallhug.cpp:
 	.text       start:0x00774E90 end:0x007758B0
