@@ -90,6 +90,42 @@ TempleChallenge::TempleChallenge(uint16_t id, char* script_name, unsigned long h
 
 TempleChallenge::~TempleChallenge() {}
 
+void TempleChallenge::LoadChallenge(GameOSFile& file)
+{
+	file.ReadSafe(Id);
+	file.ReadArray(ScriptName);
+	file.ReadIt(HelpText);
+	file.ReadIt(Success);
+	file.ReadIt(Alignment);
+	file.ReadIt(Position);
+	file.ReadIt(Focus);
+	file.ReadIt(StartTurn);
+	file.ReadIt(StartTurn);
+	file.ReadIt(CompletedTurn);
+	file.ReadIt(NumValues);
+	file.ReadArray(Values);
+	file.ReadArray(Types);
+	file.ReadIt(Quest);
+}
+
+void TempleChallenge::SaveChallenge(GameOSFile& file)
+{
+	file.WriteSafe(Id);
+	file.WriteArray(ScriptName, CHALLENGE_ROOM_SCRIPT_NAME_LENGTH);
+	file.WriteIt(HelpText);
+	file.WriteIt(Success);
+	file.WriteIt(Alignment);
+	file.WriteIt(Position);
+	file.WriteIt(Focus);
+	file.WriteIt(StartTurn);
+	file.WriteIt(StartTurn);
+	file.WriteIt(CompletedTurn);
+	file.WriteIt(NumValues);
+	file.WriteArray(Values, NumValues);
+	file.WriteArray(Types, NumValues);
+	file.WriteIt(Quest);
+}
+
 void TempleChallenge::SetupValues(char* script_name, unsigned long help_text, float alignment, float success,
                                   const LHPoint& position, const LHPoint& focus, unsigned long num_values,
                                   void** values, VMType* types)
@@ -110,7 +146,7 @@ void TempleChallenge::SetupValues(char* script_name, unsigned long help_text, fl
 	NumValues = num_values;
 	for (unsigned long i = 0; i < num_values; i++)
 	{
-		Values[i] = reinterpret_cast<uint32_t>(values[i]);
+		Values[i] = values[i];
 		Types[i] = types[i];
 	}
 	ChallengeRoom::AddThingReferences(this);
@@ -166,7 +202,7 @@ void TempleChallenge::StartScript(bool32_t set_camera)
 {
 	for (int i = NumValues - 1; i >= 0; i--)
 	{
-		GScript::PUSH(reinterpret_cast<void*>(Values[i]), Types[i]);
+		GScript::PUSH(Values[i], Types[i]);
 	}
 	if (GGame::g_game->control_map->CameraControlEnabled && set_camera && GGame::g_game->control_map->NormalInterface)
 	{
@@ -1953,7 +1989,7 @@ void ChallengeRoom::AddThingReferences(TempleChallenge* challenge)
 	{
 		if (challenge->Types[i] == VMType_OBJECT)
 		{
-			GScript::IncrementScriptReference(challenge->Values[i]);
+			GScript::IncrementScriptReference(reinterpret_cast<unsigned long>(challenge->Values[i]));
 		}
 	}
 }
@@ -1965,7 +2001,7 @@ void ChallengeRoom::ReleaseThingReferences(TempleChallenge* challenge)
 	{
 		if (challenge->Types[i] == VMType_OBJECT)
 		{
-			GScript::DecrementScriptReference(challenge->Values[i]);
+			GScript::DecrementScriptReference(reinterpret_cast<unsigned long>(challenge->Values[i]));
 		}
 	}
 }

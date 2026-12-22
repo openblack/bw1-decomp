@@ -30,7 +30,7 @@ struct SnapShotData
 
 #define CHALLENGE_ROOM_CONTROL_COUNT         106
 #define CHALLENGE_ROOM_SCROLL_TEXTURE_PATH   "Data\\Textures\\ChallengeScroll.raw"
-#define CHALLENGE_ROOM_SCRIPT_NAME_LENGTH    0x42
+#define CHALLENGE_ROOM_SCRIPT_NAME_LENGTH    0x40
 #define CHALLENGE_ROOM_MAX_SCRIPT_VALUES     0xc
 #define CHALLENGE_ROOM_SCROLL_TEXT_LENGTH    0x2000
 #define CHALLENGE_ROOM_PICTURE_ALPHA_REF     0xfa
@@ -58,7 +58,7 @@ struct TempleChallenge
 	uint32_t StartTurn;
 	uint32_t CompletedTurn;
 	int      NumValues;
-	uint32_t Values[CHALLENGE_ROOM_MAX_SCRIPT_VALUES];
+	void*    Values[CHALLENGE_ROOM_MAX_SCRIPT_VALUES];
 	VMType   Types[CHALLENGE_ROOM_MAX_SCRIPT_VALUES];
 	bool32_t Quest;
 
