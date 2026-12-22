@@ -1055,6 +1055,11 @@
 0x0046A135 jmp_run 0x0046A0D2  # CitadelPart
 0x0046A1B4 jmp_run 0x0046A135  # CitadelPart
 0x0046A22A call_indirect 0x008AE03C  # CitadelPart: __imp__DirectXSetupGetVersion
+0x0046A457 jmp_run 0x0046A22A  # citadelpeople
+0x0046A481 copy_run 0x0046A457  # citadelpeople
+0x0046A8CA call_indirect 0x008AE01C  # citadelpeople: __imp__TrackMouseEvent@4
+0x0046AAE2 copy_run 0x0046A8CA  # citadelpeople
+0x0046ACD7 jmp_run 0x0046AAE2  # citadelpeople
 0x0046B973 jmp_run 0x0046B917  # Config
 0x0046B99B call_rel32 0x00403C49  # Config
 0x0046BB75 jmp_run 0x0046B99B  # Config

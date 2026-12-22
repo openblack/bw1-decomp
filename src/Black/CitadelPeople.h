@@ -32,6 +32,7 @@ struct LH3DMesh;
 #define CITADEL_PERSON_UNDERWATER_COLOR        0xff606060
 #define CITADEL_TRIANGLE_SIDES                 3
 #define CITADEL_MOVEMENT_MATRICES              3
+#define CITADEL_MOVEMENT_MESH_PATH             "data\\citadel\\engine\\movement.l3d"
 
 enum CITADEL_PERSON_STATE
 {
@@ -59,6 +60,7 @@ struct CitadelPerson
 	int                  AnimTime;
 	CitadelPerson*       Next;
 
+	// BW1W120 inlined BW1M119 inlined
 	CitadelPerson(CitadelPerson** list)
 	{
 		Next = *list;
@@ -105,13 +107,15 @@ static_assert(sizeof(CitadelPerson) == 0x54, "CitadelPerson size");
 class CPController
 {
 public:
-	// BW1W120 00c5e400
+	// BW1W120 00c5e400 BW1M119 01a7dde0
 	static LHMatrix MovementMatrices[CITADEL_MOVEMENT_MATRICES];
 
 	CitadelPerson* People;
 	int            NumPeople;
 
+	// BW1W120 inlined BW1M119 inlined
 	CPController() : People(NULL), NumPeople(0) {}
+	// BW1W120 inlined BW1M119 inlined
 	~CPController()
 	{
 		while (People != NULL)
