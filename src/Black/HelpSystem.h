@@ -683,9 +683,9 @@ public:
 	uint32_t RunNotInterestedMessage();
 #ifndef VERSION_BW1W100
 	// BW1W120 005c8d90 BW1M119 null
-	uint32_t fn_005C8D90(unsigned long start_text, unsigned long end_text, GameThingWithPos* thing, char* script);
+	uint32_t RunMessage(unsigned long start_text, unsigned long end_text, GameThingWithPos* thing, char* script);
 	// BW1W120 005c8f20 BW1M119 null
-	bool32_t fn_005C8F20(float seconds) const;
+	bool32_t HasTimeElapsedSinceLastMessage(float seconds) const;
 #endif
 	// BW1W120 005c94a0 BW1M119 0135c210
 	void GetHelpQueryOnGameThingWithPos(GameThingWithPos* thing);

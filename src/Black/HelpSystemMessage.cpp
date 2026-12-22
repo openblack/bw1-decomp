@@ -407,8 +407,7 @@ uint32_t HelpSystem::RunMessage(unsigned long start_text, unsigned long end_text
 }
 
 #ifndef VERSION_BW1W100
-uint32_t HelpSystem::fn_005C8D90(unsigned long start_text, unsigned long end_text, GameThingWithPos* thing,
-                                 char* script)
+uint32_t HelpSystem::RunMessage(unsigned long start_text, unsigned long end_text, GameThingWithPos* thing, char* script)
 {
 	if (start_text > end_text || !StopRunningScripts())
 	{
@@ -439,7 +438,7 @@ bool32_t HelpSystem::HasTimeElapsedSinceCategoryTriggered(HELP_SET_CATEGORY cate
 #endif
 
 #ifndef VERSION_BW1W100
-bool32_t HelpSystem::fn_005C8F20(float seconds) const
+bool32_t HelpSystem::HasTimeElapsedSinceLastMessage(float seconds) const
 {
 	int turns = GGame::g_game->data.GetGameTurn() - LastMessageTime;
 	return ((float)turns) * GGameInfo::Info.MillisecondsPerGameTurn * HELP_SYSTEM_SECONDS_PER_MS > seconds;
