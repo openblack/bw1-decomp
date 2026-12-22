@@ -8,9 +8,23 @@
 #define GJ_BITMAP_GREY_DEPTH 1
 #define GJ_BITMAP_RGB_DEPTH  3
 
+#define GJ_BITMAP_DEFAULT_WIDTH 12
+
 class GJBitmap
 {
 public:
+	// BW1W120 inlined BW1M119 inlined
+	GJBitmap()
+	{
+		Data = NULL;
+		OrigData = NULL;
+		Width = GJ_BITMAP_DEFAULT_WIDTH;
+		Frames = 1;
+		FileFrames = 1;
+		Depth = GJ_BITMAP_RGB_DEPTH;
+		Colour = 0xffffffff;
+		PixelCount = 0;
+	}
 	// BW1W120 0057ca40 BW1M119 012c4c50
 	~GJBitmap();
 
