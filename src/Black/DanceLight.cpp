@@ -81,10 +81,9 @@ void DanceLight::InitialiseBitmaps()
 }
 
 #ifndef VERSION_BW1W100
-// BW1W120 0050f810 BW1M119 null
-void fn_0050F810()
+void DanceLight::DrawAll()
 {
-	for (LHLinkedNode<DanceLight*>* node = DanceLight::AllLights.GetStart(); node != NULL; node = node->next.Get())
+	for (LHLinkedNode<DanceLight*>* node = AllLights.GetStart(); node != NULL; node = node->next.Get())
 	{
 		DanceLight* light = node->payload;
 		if (light->On)
@@ -107,9 +106,8 @@ void fn_0050F810()
 			LHPoint point = light->LastPos + (light->Pos - light->LastPos) * GGame::g_game->TurnFraction;
 			point.x += 10.0f;
 			point.z += 10.0f;
-			DynamicLightAndShadow::AddLight(&point, (uint8_t*)DanceLight::Bitmaps[light->Bitmap],
-			                                DANCE_LIGHT_BITMAP_WIDTH, true, light->Brightness,
-			                                DynamicLightAndShadow::LIGHT_TYPE_LIGHT, false);
+			DynamicLightAndShadow::AddLight(&point, (uint8_t*)Bitmaps[light->Bitmap], DANCE_LIGHT_BITMAP_WIDTH, true,
+			                                light->Brightness, DynamicLightAndShadow::LIGHT_TYPE_LIGHT, false);
 		}
 	}
 }
