@@ -213,7 +213,7 @@ bool32_t GInterface::ProcessMessage(GInterfaceMessage* message)
 	return false;
 }
 
-bool GInterface::SendMessageA(INTERFACE_MESSAGE_TYPES message, LHCoord* coord)
+bool32_t GInterface::SendMessageA(INTERFACE_MESSAGE_TYPES message, LHCoord* coord)
 {
 	if (GInterfaceMessageProcess::Table[message].Process != NULL)
 	{
@@ -226,7 +226,7 @@ bool GInterface::SendMessageA(INTERFACE_MESSAGE_TYPES message, LHCoord* coord)
 	return true;
 }
 
-bool GInterface::SendMessageA(INTERFACE_MESSAGE_TYPES message)
+bool32_t GInterface::SendMessageA(INTERFACE_MESSAGE_TYPES message)
 {
 	if (GInterfaceMessageProcess::Table[message].Process != NULL)
 	{
@@ -668,7 +668,7 @@ void GInterface::StartPlayBack(char* path, uint32_t task, bool32_t without_hand_
 			InterfaceActionSetEmptyHandPacket();
 		GetPlayer()->CancelAllSpellsCharging(GetStatus());
 		if (GetStatus()->LeashStatus->IsActivated() && GetStatus()->LeashStatus->ObjectAttachedTo == NULL)
-			GetStatus()->LeashStatus->SetOn(GetPlayer()->creature.Get(), false);
+			GetStatus()->LeashStatus->SetOn(GetPlayer()->GetCreature(), false);
 	}
 	if (PlayBack)
 		EndPlayBack();
