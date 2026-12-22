@@ -541,6 +541,24 @@ void GatheringBox::InitControls()
 	setup_box->SetFocusControl(ChatEdit);
 }
 
+inline void GatheringBox::RemoveTopIncoming()
+{
+	if (NumIncoming > 0)
+	{
+		NumIncoming--;
+		IncomingBubbleInfo* info = GetTopIncoming();
+		if (info != NULL)
+		{
+			IncomingList.Remove(info);
+			delete info;
+			info = GetTopIncoming();
+			if (info != NULL)
+				info->Time = GetTickCount();
+		}
+	}
+	UpdateIncomingText();
+}
+
 void GatheringBox::UpdateShow()
 {
 	int flashStyle = 0;
@@ -594,20 +612,7 @@ void GatheringBox::UpdateShow()
 		IncomingBubbleInfo* top = GetTopIncoming();
 		if (top != NULL && GetTickCount() - top->Time > INCOMING_TEXT_DISPLAY_TIME)
 		{
-			if (NumIncoming > 0)
-			{
-				NumIncoming--;
-				IncomingBubbleInfo* info = GetTopIncoming();
-				if (info != NULL)
-				{
-					IncomingList.Remove(info);
-					delete info;
-					top = GetTopIncoming();
-					if (top != NULL)
-						top->Time = GetTickCount();
-				}
-			}
-			UpdateIncomingText();
+			RemoveTopIncoming();
 		}
 	}
 }
@@ -879,19 +884,7 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 				}
 				break;
 			}
-			if (gatheringBox->NumIncoming > 0)
-			{
-				gatheringBox->NumIncoming--;
-				IncomingBubbleInfo* info = gatheringBox->GetTopIncoming();
-				if (info != NULL)
-				{
-					gatheringBox->IncomingList.Remove(info);
-					delete info;
-					if (gatheringBox->GetTopIncoming() != NULL)
-						gatheringBox->GetTopIncoming()->Time = GetTickCount();
-				}
-			}
-			gatheringBox->UpdateIncomingText();
+			gatheringBox->RemoveTopIncoming();
 		}
 		if (control == gatheringBox->FriendButton)
 			MakeFriends();

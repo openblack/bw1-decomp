@@ -432,6 +432,8 @@ public:
 	}
 	// BW1W120 inlined BW1M119 0132e1d0
 	IncomingBubbleInfo* GetTopIncoming() { return IncomingList.GetHead(); }
+	// BW1W120 inlined BW1M119 inlined
+	void RemoveTopIncoming();
 
 	// BW1W120 inlined
 	GatheringBox()
