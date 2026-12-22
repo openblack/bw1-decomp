@@ -51,16 +51,62 @@ float LH3DCitadel::GetCoeffFlatten(long x, long z)
 	return (distance - LH3D_CITADEL_FLATTEN_INNER) / (LH3D_CITADEL_FLATTEN_OUTER - LH3D_CITADEL_FLATTEN_INNER);
 }
 
-LH3DMesh* LH3DCitadel::GetMeshFromDisk(long stage, long level)
+void LH3DCitadel::InitTemple(LHPoint* point, float percent_built, unsigned long player)
 {
-	char name[0x400];
-	sprintf(name, LH3D_CITADEL_PATH "B_TEMPLE%d%d.l3d", stage, level);
-	return LH3DMesh::CreateFromHD(name, true);
-}
-
-LH3DMesh* LH3DCitadel::CreateFirstMesh()
-{
-	return LH3DMesh::CreateFromHD(LH3D_CITADEL_PATH "B_FIRST_TEMPLE.l3d", false);
+	Player = player & LH3D_CITADEL_PLAYER_MASK;
+	SetMesh(CreateFirstMesh(), NULL, NULL);
+	SetDynamicLighting(true);
+	SetCastDynamicShadow(false);
+	SetFootPrintOnTexture(true);
+	SetDisappear(false);
+	AppliedAlignment = Alignment = Nasty = LH3D_CITADEL_NEUTRAL_ALIGNMENT;
+	AppliedLevel = Level = Stage = 0.0f;
+	Life = 0.0f;
+	SetTempleLife(percent_built);
+	ForceAlignement = true;
+	CellZ = (long)(matrix._43 / MAP_COORDS_METRES_PER_CELL);
+	CellX = (long)(matrix._41 / MAP_COORDS_METRES_PER_CELL);
+	uint8_t   centreHeight;
+	LandCell* centreCell = LH3DIsland::GetCell(CellX, CellZ);
+	if (centreCell != NULL)
+	{
+		centreHeight = centreCell->GetAltitude();
+	}
+	else
+	{
+		centreHeight = 0;
+	}
+	float centreAltitude = centreHeight;
+	for (long x = CellX - LH3D_CITADEL_FLATTEN_RADIUS; x <= CellX + LH3D_CITADEL_FLATTEN_RADIUS; x++)
+	{
+		for (long z = CellZ - LH3D_CITADEL_FLATTEN_RADIUS; z <= CellZ + LH3D_CITADEL_FLATTEN_RADIUS; z++)
+		{
+			float     coeff = GetCoeffFlatten(x - CellX, z - CellZ);
+			uint8_t   height;
+			LandCell* cell = LH3DIsland::GetCell(x, z);
+			if (cell != NULL)
+			{
+				height = cell->GetAltitude();
+			}
+			else
+			{
+				height = 0;
+			}
+			float altitude = height;
+			altitude *= coeff;
+			altitude += (1.0f - coeff) * centreAltitude;
+			LH3DIsland::SetHeightAsByte(x, z, (uint8_t)altitude);
+		}
+	}
+	UpdateMelting();
+	if (g_mesh_entrance == NULL)
+	{
+		g_mesh_entrance = LH3DMesh::CreateFromHD(LH3D_CITADEL_PATH "Entrance.l3d", false);
+	}
+	GetMesh()->ComputeBoundingBox();
+	CitadelMesh = NULL;
+	CreateWorship();
+	ProcessAlignement();
 }
 
 void LH3DCitadel::CreateWorship()
@@ -78,72 +124,6 @@ void LH3DCitadel::CreateWorship()
 			submesh->primitives_[j]->GetMaterial()->texture = skin;
 		}
 	}
-}
-
-LH3DCitadel::~LH3DCitadel()
-{
-	g_count_static_object--;
-}
-
-void LH3DCitadel::Release()
-{
-	delete this;
-}
-
-void LH3DCitadel::InitTemple(LHPoint* point, float percent_built, unsigned long player)
-{
-	Player = player & LH3D_CITADEL_PLAYER_MASK;
-	SetMesh(CreateFirstMesh(), NULL, NULL);
-	SetDynamicLighting(true);
-	SetCastDynamicShadow(false);
-	SetFootPrintOnTexture(true);
-	SetDisappear(false);
-	AppliedAlignment = Alignment = Nasty = LH3D_CITADEL_NEUTRAL_ALIGNMENT;
-	AppliedLevel = Level = Stage = 0.0f;
-	Life = 0.0f;
-	SetTempleLife(percent_built);
-	ForceAlignement = true;
-	CellZ = (long)(matrix._43 / MAP_COORDS_METRES_PER_CELL);
-	CellX = (long)(matrix._41 / MAP_COORDS_METRES_PER_CELL);
-	uint8_t   centre;
-	LandCell* centreCell = LH3DIsland::GetCell(CellX, CellZ);
-	if (centreCell != NULL)
-	{
-		centre = centreCell->altitude;
-	}
-	else
-	{
-		centre = 0;
-	}
-	float centreAltitude = centre;
-	for (long x = CellX - LH3D_CITADEL_FLATTEN_RADIUS; x <= CellX + LH3D_CITADEL_FLATTEN_RADIUS; x++)
-	{
-		for (long z = CellZ - LH3D_CITADEL_FLATTEN_RADIUS; z <= CellZ + LH3D_CITADEL_FLATTEN_RADIUS; z++)
-		{
-			float     coeff = GetCoeffFlatten(x - CellX, z - CellZ);
-			uint8_t   altitude;
-			LandCell* cell = LH3DIsland::GetCell(x, z);
-			if (cell != NULL)
-			{
-				altitude = cell->altitude;
-			}
-			else
-			{
-				altitude = 0;
-			}
-			LH3DIsland::SetHeightAsByte(
-				x, z, (long)(centreAltitude * (1.0f - coeff) + altitude * coeff) & LAND_CELL_MAX_ALTITUDE);
-		}
-	}
-	UpdateMelting();
-	if (g_mesh_entrance == NULL)
-	{
-		g_mesh_entrance = LH3DMesh::CreateFromHD(LH3D_CITADEL_PATH "Entrance.l3d", false);
-	}
-	GetMesh()->ComputeBoundingBox();
-	CitadelMesh = NULL;
-	CreateWorship();
-	ProcessAlignement();
 }
 
 void LH3DCitadel::Draw()
@@ -168,6 +148,11 @@ void LH3DCitadel::Draw()
 	}
 }
 
+LH3DMesh* LH3DCitadel::CreateFirstMesh()
+{
+	return LH3DMesh::CreateFromHD(LH3D_CITADEL_PATH "B_FIRST_TEMPLE.l3d", false);
+}
+
 bool32_t LH3DCitadel::IsChangedSize()
 {
 	if (fabs(AppliedAlignment - Alignment) > LH3D_CITADEL_CHANGE_THRESHOLD ||
@@ -176,6 +161,159 @@ bool32_t LH3DCitadel::IsChangedSize()
 		return true;
 	}
 	return false;
+}
+
+bool32_t LH3DCitadel::ProcessAlignement()
+{
+	bool32_t changed = false;
+	if (IsChangedSize() || ForceAlignement)
+	{
+		ForceAlignement = false;
+		changed = true;
+		long stage = GetStage(Level);
+		long nextStage = stage + 1;
+		if (stage > LH3D_CITADEL_LAST_STAGE)
+		{
+			stage = LH3D_CITADEL_LAST_STAGE;
+		}
+		else if (stage < 0)
+		{
+			stage = 0;
+		}
+		if (nextStage > LH3D_CITADEL_LAST_STAGE)
+		{
+			nextStage = LH3D_CITADEL_LAST_STAGE;
+		}
+		else if (nextStage < 0)
+		{
+			nextStage = 0;
+		}
+		float stageBlend = nextStage - Level * LH3D_CITADEL_STAGES;
+		CLAMP(stageBlend, 0.0f, 1.0f);
+		long level = (long)(Alignment * LH3D_CITADEL_LAST_ALIGNMENT);
+		long nextLevel = level + 1;
+		if (level > LH3D_CITADEL_LAST_ALIGNMENT)
+		{
+			level = LH3D_CITADEL_LAST_ALIGNMENT;
+		}
+		else if (level < 0)
+		{
+			level = 0;
+		}
+		if (nextLevel > LH3D_CITADEL_LAST_ALIGNMENT)
+		{
+			nextLevel = LH3D_CITADEL_LAST_ALIGNMENT;
+		}
+		else if (nextLevel < 0)
+		{
+			nextLevel = 0;
+		}
+		float     levelBlend = nextLevel - Alignment * LH3D_CITADEL_LAST_ALIGNMENT;
+		LH3DMesh* from = GetMeshFromDisk(stage, level);
+		LH3DMesh* to = GetMeshFromDisk(nextStage, level);
+		float     stageFraction = 1.0f - stageBlend;
+		GetMesh()->Blend(from, to, stageFraction, false);
+		from->Release();
+		to->Release();
+		if (level != nextLevel)
+		{
+			LH3DMesh* nextFrom = GetMeshFromDisk(stage, nextLevel);
+			LH3DMesh* nextTo = GetMeshFromDisk(nextStage, nextLevel);
+			nextFrom->Blend(nextFrom, nextTo, stageFraction, false);
+			float levelFraction = 1.0f - levelBlend;
+			GetMesh()->Blend(GetMesh(), nextFrom, levelFraction, false);
+			nextFrom->Release();
+			nextTo->Release();
+		}
+		for (int i = 0; i < GetMesh()->GetSubmeshCount(); i++)
+		{
+			LH3DSubMesh* submesh = GetMesh()->GetListPtrSubmesh()[i];
+			for (int j = 0; j < submesh->GetPrimitiveCount(); j++)
+			{
+				LH3DPrimitive* primitive = submesh->GetListPtrPrimitive()[j];
+				for (int k = 0; k < primitive->GetVerticesCount(); k++)
+				{
+					LH3DVertex* vertex = &primitive->GetListVertex()[k];
+					LHPoint     position = vertex->position;
+					matrix.TransformPoint(position);
+					float altitude = LH3DIsland::GetAltitude(position);
+					vertex->position.y -= matrix._42 - altitude;
+				}
+			}
+		}
+		GetMesh()->ComputeBoundingBox();
+		AppliedLevel = Level;
+		AppliedAlignment = Alignment;
+		{
+			LH3DTexture* texture = GetMesh()->skins[0];
+			LH3DSurfDesc desc;
+			texture->Lock(&desc);
+			char* lowName;
+			char* highName;
+			long  weight;
+			if (Alignment <= LH3D_CITADEL_NEUTRAL_ALIGNMENT)
+			{
+				lowName = g_texture_names[Player & LH3D_CITADEL_TEXTURE_PLAYER_MASK][0];
+				highName = g_texture_names[Player & LH3D_CITADEL_TEXTURE_PLAYER_MASK][1];
+				weight = (long)(Alignment * LH3D_CITADEL_ALIGNMENT_BLEND_SCALE);
+			}
+			else
+			{
+				lowName = g_texture_names[Player & LH3D_CITADEL_TEXTURE_PLAYER_MASK][1];
+				highName = g_texture_names[Player & LH3D_CITADEL_TEXTURE_PLAYER_MASK][2];
+				weight = (long)((Alignment - LH3D_CITADEL_NEUTRAL_ALIGNMENT) * LH3D_CITADEL_ALIGNMENT_BLEND_SCALE);
+			}
+			CLAMP(weight, 0, LH3D_CITADEL_BLEND_MAX);
+			Bitmap16B* lowBitmap = Bitmap16B::CreateFromHD(lowName, true);
+			Bitmap16B* highBitmap = Bitmap16B::CreateFromHD(highName, true);
+			uint16_t*  lowPixels = lowBitmap->Data;
+			uint16_t*  highPixels = highBitmap->Data;
+			long       stride = desc.Pitch / 2;
+			uint32_t   inverse = LH3D_CITADEL_BLEND_MAX - weight;
+			if (desc.Surface != NULL)
+			{
+				long offset = 0;
+				for (long y = 0; y < desc.Height; y++)
+				{
+					for (long x = 0; x < desc.Width; x++, lowPixels++, highPixels++)
+					{
+						uint32_t low = *lowPixels;
+						uint32_t high = *highPixels;
+						((uint16_t*)desc.Surface)[offset + x] =
+							LH3D_CITADEL_BLEND_CHANNEL(low, high, inverse, weight, 0xf0) |
+							LH3D_CITADEL_BLEND_CHANNEL(low, high, inverse, weight, 0xf) |
+							LH3D_CITADEL_BLEND_CHANNEL(low, high, inverse, weight, 0xf00) | (low & 0xf000);
+					}
+					offset += stride;
+				}
+			}
+			texture->Unlock();
+			if (texture->GetType() == LH3D_TEXTURE_TYPE_NAMED || texture->GetType() == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
+			{
+				texture->ReloadPending = true;
+			}
+			lowBitmap->Release();
+			highBitmap->Release();
+		}
+	}
+	return changed;
+}
+
+void LH3DCitadel::Release()
+{
+	delete this;
+}
+
+LH3DCitadel::~LH3DCitadel()
+{
+	g_count_static_object--;
+}
+
+LH3DMesh* LH3DCitadel::GetMeshFromDisk(long stage, long level)
+{
+	char name[0x400];
+	sprintf(name, LH3D_CITADEL_PATH "B_TEMPLE%d%d.l3d", stage, level);
+	return LH3DMesh::CreateFromHD(name, true);
 }
 
 void LH3DCitadel::SetTempleLife(float life)
@@ -213,11 +351,12 @@ bool32_t __fastcall LH3DCitadel::GetExtraPos(long index, LHPoint* point) const
 	}
 	if (index < metrics->Count)
 	{
-		point->Set(metrics->Matrices[index]._41, metrics->Matrices[index]._42, metrics->Matrices[index]._43);
+		const LHMatrix& extraMatrix = metrics->Matrices[index];
+		point->Set(extraMatrix._41, extraMatrix._42, extraMatrix._43);
 		matrix.TransformPoint(*point);
 		if (IsStaticMorphable())
 		{
-			point->y += LH3DIsland::GetAltitude(*point) - LH3DIsland::GetAltitude(matrix.GetPos());
+			point->y += LH3DIsland::GetAltitude(point) - LH3DIsland::GetAltitude(*(LHPoint*)&matrix.m[9]);
 		}
 		return true;
 	}
@@ -239,7 +378,7 @@ bool32_t __fastcall LH3DCitadel::GetExtraPos(long index, LHMatrix* result)
 		result->PostMultiply(matrix);
 		if (IsStaticMorphable())
 		{
-			result->GetPos().y += LH3DIsland::GetAltitude(result->GetPos()) - LH3DIsland::GetAltitude(matrix.GetPos());
+			result->GetPos().y += LH3DIsland::GetAltitude(&result->GetPos()) - LH3DIsland::GetAltitude(matrix.GetPos());
 		}
 		return true;
 	}
@@ -247,148 +386,6 @@ bool32_t __fastcall LH3DCitadel::GetExtraPos(long index, LHMatrix* result)
 	return false;
 }
 
-bool32_t LH3DCitadel::ProcessAlignement()
-{
-	if (IsChangedSize() || ForceAlignement)
-	{
-		ForceAlignement = false;
-		long stage = GetStage(Level);
-		long nextStage = stage + 1;
-		if (stage > LH3D_CITADEL_LAST_STAGE)
-		{
-			stage = LH3D_CITADEL_LAST_STAGE;
-		}
-		else if (stage < 0)
-		{
-			stage = 0;
-		}
-		if (nextStage > LH3D_CITADEL_LAST_STAGE)
-		{
-			nextStage = LH3D_CITADEL_LAST_STAGE;
-		}
-		else if (nextStage < 0)
-		{
-			nextStage = 0;
-		}
-		float stageBlend = nextStage - Level * 2.0f;
-		if (stageBlend < 0.0f)
-		{
-			stageBlend = 0.0f;
-		}
-		else if (stageBlend > 1.0f)
-		{
-			stageBlend = 1.0f;
-		}
-		long level = (long)(Alignment * LH3D_CITADEL_LAST_ALIGNMENT);
-		long nextLevel = level + 1;
-		if (level > LH3D_CITADEL_LAST_ALIGNMENT)
-		{
-			level = LH3D_CITADEL_LAST_ALIGNMENT;
-		}
-		else if (level < 0)
-		{
-			level = 0;
-		}
-		if (nextLevel > LH3D_CITADEL_LAST_ALIGNMENT)
-		{
-			nextLevel = LH3D_CITADEL_LAST_ALIGNMENT;
-		}
-		else if (nextLevel < 0)
-		{
-			nextLevel = 0;
-		}
-		float     levelBlend = nextLevel - Alignment * LH3D_CITADEL_LAST_ALIGNMENT;
-		LH3DMesh* meshes[2];
-		meshes[0] = GetMeshFromDisk(stage, level);
-		meshes[1] = GetMeshFromDisk(nextStage, level);
-		GetMesh()->Blend(meshes[0], meshes[1], 1.0f - stageBlend, false);
-		meshes[0]->Release();
-		meshes[1]->Release();
-		if (level != nextLevel)
-		{
-			LH3DMesh* nextFrom = GetMeshFromDisk(stage, nextLevel);
-			LH3DMesh* nextTo = GetMeshFromDisk(nextStage, nextLevel);
-			nextFrom->Blend(nextFrom, nextTo, stageBlend, false);
-			GetMesh()->Blend(GetMesh(), nextFrom, 1.0f - levelBlend, false);
-			nextFrom->Release();
-			nextTo->Release();
-		}
-		for (int i = 0; i < GetMesh()->SubmeshCount; i++)
-		{
-			LH3DSubMesh* submesh = GetMesh()->submeshes[i];
-			for (int j = 0; j < submesh->NumPrimitives; j++)
-			{
-				LH3DPrimitive* primitive = submesh->primitives_[j];
-				for (int k = 0; k < primitive->NumVertices; k++)
-				{
-					LH3DVertex* vertex = &primitive->Vertices[k];
-					LHPoint     position = vertex->position;
-					matrix.TransformPoint(position);
-					LH3DMapCoords coords(position.x, position.z);
-					vertex->position.y -= matrix._42 - LH3DIsland::GetAltitude(coords);
-				}
-			}
-		}
-		GetMesh()->ComputeBoundingBox();
-		AppliedLevel = Level;
-		AppliedAlignment = Alignment;
-		LH3DTexture* texture = GetMesh()->skins[0];
-		LH3DSurfDesc desc;
-		texture->Lock(&desc);
-		char* lowName;
-		char* highName;
-		float weightSource;
-		if (Alignment > LH3D_CITADEL_NEUTRAL_ALIGNMENT)
-		{
-			weightSource = Alignment - LH3D_CITADEL_NEUTRAL_ALIGNMENT;
-			lowName = g_texture_names[Player & LH3D_CITADEL_TEXTURE_PLAYER_MASK][1];
-			highName = g_texture_names[Player & LH3D_CITADEL_TEXTURE_PLAYER_MASK][2];
-		}
-		else
-		{
-			weightSource = Alignment;
-			lowName = g_texture_names[Player & LH3D_CITADEL_TEXTURE_PLAYER_MASK][0];
-			highName = g_texture_names[Player & LH3D_CITADEL_TEXTURE_PLAYER_MASK][1];
-		}
-		long weightValue = (long)(weightSource * LH3D_CITADEL_ALIGNMENT_BLEND_SCALE);
-		if (weightValue < 0)
-		{
-			weightValue = 0;
-		}
-		else if (weightValue > LH3D_CITADEL_BLEND_MAX)
-		{
-			weightValue = LH3D_CITADEL_BLEND_MAX;
-		}
-		uint32_t   weight = weightValue;
-		Bitmap16B* lowBitmap = Bitmap16B::CreateFromHD(lowName, true);
-		Bitmap16B* highBitmap = Bitmap16B::CreateFromHD(highName, true);
-		uint16_t*  lowPixels = lowBitmap->Data;
-		uint16_t*  highPixels = highBitmap->Data;
-		uint32_t   inverse = LH3D_CITADEL_BLEND_MAX - weight;
-		long       stride = desc.Pitch / 2;
-		if (desc.Surface != NULL)
-		{
-			for (long y = 0; y < desc.Height; y++)
-			{
-				for (long x = 0; x < desc.Width; x++, lowPixels++, highPixels++)
-				{
-					uint32_t low = *lowPixels;
-					uint32_t high = *highPixels;
-					((uint16_t*)desc.Surface)[y * stride + x] =
-						LH3D_CITADEL_BLEND_CHANNEL(low, high, weight, inverse, 0xf0) |
-						LH3D_CITADEL_BLEND_CHANNEL(low, high, weight, inverse, 0xf) |
-						LH3D_CITADEL_BLEND_CHANNEL(low, high, weight, inverse, 0xf00) | (high & 0xf000);
-				}
-			}
-		}
-		texture->Unlock();
-		if (texture->GetType() == LH3D_TEXTURE_TYPE_NAMED || texture->GetType() == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
-		{
-			texture->ReloadPending = true;
-		}
-		lowBitmap->Release();
-		highBitmap->Release();
-		return true;
-	}
-	return false;
-}
+#ifndef VERSION_BW1W100
+void LH3DCitadel::CreateCreatureRoom() {}
+#endif

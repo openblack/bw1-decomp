@@ -3588,6 +3588,23 @@ add_relocations:
   - source: 0x007B7DBB
     type: x86_abs32
     target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+# LH3DCitadel.cpp's ProcessAlignement: the leas of the texture names of the player's alignments (dtk leaves the
+# displacements unrelocated).
+  - source: 0x007CE0DB
+    type: x86_abs32
+    target: '?g_texture_names@LH3DCitadel@@2PAY12IA@DA'
+  - source: 0x007CE0E1
+    type: x86_abs32
+    target: '?g_texture_names@LH3DCitadel@@2PAY12IA@DA'
+    addend: 0x80
+  - source: 0x007CE0FE
+    type: x86_abs32
+    target: '?g_texture_names@LH3DCitadel@@2PAY12IA@DA'
+    addend: 0x80
+  - source: 0x007CE104
+    type: x86_abs32
+    target: '?g_texture_names@LH3DCitadel@@2PAY12IA@DA'
+    addend: 0x100
 # libjpeg jinit_color_converter: the in_color_space jump table and the forward method pointers (dtk leaves them unrelocated).
   - source: 0x007E6D90
     type: x86_abs32

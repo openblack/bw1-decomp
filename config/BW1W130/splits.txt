@@ -5206,7 +5206,7 @@ Lionhead/LH3DLib/development/LHIlib.cpp:
 Lionhead/LH3DLib/development/LH3DShadow.cpp:
 	.text       start:0x00884ED0 end:0x008861D0
 	.text$x     start:0x008AD7B0 end:0x008AD7C8 align:4
-	.rdata      start:0x00A2365C end:0x00A23770
+	.rdata      start:0x00A2365C end:0x00A23764
 	.xdata$x    start:0x00A3F5B8 end:0x00A3F5E0 align:4
 	.data       start:0x00CBAA00 end:0x00CBAA60
 	.bss        start:0x0102A57C end:0x0102B99C
@@ -5216,11 +5216,13 @@ Lionhead/LH3DLib/development/SRTextured.cpp:
 
 Lionhead/LH3DLib/development/LH3DCitadel.cpp:
 	.text       start:0x00887840 end:0x008886E0
+	.rdata      start:0x00A23764 end:0x00A23768
 	.data       start:0x00CBAA60 end:0x00CBB110
 	.bss        start:0x0102B99C end:0x0102B9A0
 
 Lionhead/LH3DLib/development/LH3DEye.cpp:
 	.text       start:0x008886E0 end:0x00889730
+	.rdata      start:0x00A23768 end:0x00A23770
 	.data       start:0x00CBB110 end:0x00CBB298
 	.bss        start:0x0102B9A0 end:0x0102B9AC
 
