@@ -152,6 +152,8 @@ public:
 	// BW1W120 00442b00 BW1M119 01026b60
 	void ClipToCameraRadius(LHPoint* point);
 	// BW1W120 inlined BW1M119 inlined
+	void SetTime(float time) { this->time = time; }
+	// BW1W120 inlined BW1M119 inlined
 	CameraMode* GetCurrentMode() { return ModeCurrentIndex < 0 ? NULL : modes[ModeCurrentIndex]; }
 };
 

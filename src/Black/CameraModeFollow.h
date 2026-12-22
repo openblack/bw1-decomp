@@ -15,6 +15,20 @@
 class GCamera;
 class GameOSFile;
 
+#ifdef VERSION_BW1WCI
+#define CAMERA_FOLLOW_GAME_TURNS_PER_SECOND 10.0f
+#define CAMERA_FOLLOW_HEADING_TURN_RATE     0.0002f
+#define CAMERA_FOLLOW_HEADING_MIN_TURN      0.01f
+
+enum CAMERA_FOLLOW_HEADING
+{
+	CAMERA_FOLLOW_HEADING_ABSOLUTE = 0x0,
+	CAMERA_FOLLOW_HEADING_WALL_HUG = 0x1,
+	CAMERA_FOLLOW_HEADING_VELOCITY = 0x2,
+	CAMERA_FOLLOW_HEADING_BEST_POSITION = 0x3,
+};
+#endif
+
 class CameraModeFollow : public CameraMode
 {
 public:
@@ -99,6 +113,9 @@ public:
 #ifdef VERSION_BW1WCI
 	// BW1WCI inlined BW1MCI119 0150c170
 	float GetHeading() const { return Heading; }
+#else
+	// BW1W120 inlined BW1M119 inlined
+	float GetHeading() const;
 #endif
 };
 static_assert(sizeof(CameraModeFollow) == 0x48, "Data type is of wrong size");

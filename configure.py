@@ -418,6 +418,9 @@ if config.version == "BW1W100":
         "?SetHeadingAndPitch@CameraModeNew3@@QAEXMM@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    # Nothing creates a CameraModeFlyAndClick in 1.00; /OPT:REF dropped its functions and the
+    # CameraModeNew3 constructor only its Update calls.
+    config.base_ldflags.append("/alternatename:??0CameraModeNew3@@QAE@PAVGCamera@@ABULHPoint@@M@Z=_abort")
     # LHSystem's MemProfile_BeginEntry and MemProfile_EndEntry have no callers in
     # any version; 1.00's /OPT:REF dropped them and QueryProcessWorkingSet, the
     # only user of _getpid and OpenProcess.

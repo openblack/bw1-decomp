@@ -87,16 +87,12 @@ CameraMode* CreateModeFromSaveID(int save_id, GCamera* camera)
 bool32_t CameraMode::Arrived()
 {
 	LHPoint originDestination = GGame::g_game->GetCamera()->CameraOriginZoomer.GetDestination();
-	LHPoint originCurrent = GGame::g_game->GetCamera()->CameraOriginZoomer.GetCurrentValue();
-	float   originDistanceSq = originCurrent.GetDistanceSq(originDestination);
+	float   originDistanceSq =
+		GGame::g_game->GetCamera()->CameraOriginZoomer.GetCurrentValue().GetDistanceSq(originDestination);
 	LHPoint headingDestination = GGame::g_game->GetCamera()->CameraHeadingZoomer.GetDestination();
-	LHPoint headingCurrent = GGame::g_game->GetCamera()->CameraHeadingZoomer.GetCurrentValue();
-	float   headingDistanceSq = headingCurrent.GetDistanceSq(headingDestination);
-	if (originDistanceSq < CAMERA_ARRIVED_TOLERANCE_SQ && headingDistanceSq < CAMERA_ARRIVED_TOLERANCE_SQ)
-	{
-		return true;
-	}
-	return false;
+	float   headingDistanceSq =
+		GGame::g_game->GetCamera()->CameraHeadingZoomer.GetCurrentValue().GetDistanceSq(headingDestination);
+	return originDistanceSq < CAMERA_ARRIVED_TOLERANCE_SQ && headingDistanceSq < CAMERA_ARRIVED_TOLERANCE_SQ;
 }
 
 void CameraStore::Set(LHPoint& position, LHPoint& focus)
