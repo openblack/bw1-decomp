@@ -1,6 +1,10 @@
 #ifndef BW1_DECOMP_GAME_INCLUDED_H
 #define BW1_DECOMP_GAME_INCLUDED_H
 
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+#include <string> /* For the std::ctype<unsigned short>::id guard */
+#endif
+
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For int32_t, uint32_t, uint8_t */
 #include <stdio.h>

@@ -955,7 +955,7 @@ gamecode_pch = PrecompiledHeader("BlackPCH.h", "src/Black/BlackPCH.cpp")
 
 
 # For a game-code object's `pch`: the precompiled header, except in the versions named, in
-# which the unit's target has no <string> while ours brings it in through GameThingWithPos.h
+# which the unit's target has no <string> while ours brings it in through BlackPCH.h
 # (1.20 and 1.30; the original PCH did not carry it, docs/msvc6_pch.md §3). The target shows
 # this by lacking the std::ctype<unsigned short> guard or, LoadingScreen, by calling iswspace
 # as compiled before the standard library. These units used the PCH and get it back once
@@ -1263,7 +1263,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/GameOSFile.cpp", objdiff_options=slow_report_options),
             GameCodeObject(NonMatching, "Black/GameStats.cpp"),
             GameCodeObject(NonMatching, "Black/GameStatsFrontEnd.cpp"),
-            GameCodeObject(Matching, "Black/GameThing.cpp", pch=PCH_PENDING),
+            GameCodeObject(Matching, "Black/GameThing.cpp"),
             GameCodeObject(NonMatching, "Black/GatheringInterface.cpp", pch=PCH_PENDING),
             GameCodeObject(Matching, "Black/GatheringText.cpp"),
             GameCodeObject(Matching, "Black/GenerateCreatureHTML.cpp", pch=PCH_PENDING),
@@ -1279,7 +1279,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/GJSpline.cpp"),
             GameCodeObject(Matching, "Black/GJVnoise.cpp"),
             GameCodeObject(Matching, "Black/Global.cpp"),
-            GameCodeObject(NonMatching, "Black/GlobalGameList.cpp", pch=PCH_PENDING),
+            GameCodeObject(NonMatching, "Black/GlobalGameList.cpp"),
             GameCodeObject(Matching, "Black/GraveYard.cpp"),
             GameCodeObject(NonMatching, "Black/GroupBehaviour.cpp"),
             GameCodeObject(Matching, "Black/GSFunctions.cpp"),
@@ -1346,7 +1346,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/Living.cpp"),
             GameCodeObject(NonMatching, "Black/LivingProjectile.cpp"),
             GameCodeObject(NonMatching, "Black/LivingReaction.cpp"),
-            GameCodeObject(NonMatching, "Black/LivingStates.cpp", pch=PCH_EXCEPT_NO_STRING),
+            GameCodeObject(Matching, "Black/LivingStates.cpp", pch=False),
             GameCodeObject(Matching, "Black/LoaderAnon.cpp"),
             GameCodeObject(NonMatching, "Black/LoadingScreen.cpp", pch=PCH_EXCEPT_NO_STRING),
             GameCodeObject(NonMatching, "Black/Lobbybox.cpp"),

@@ -31,6 +31,10 @@
 #include "LandAlignement.h"
 #include "Rand.h" /* For GAME_FLOAT_RAND */
 
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+#include <string> /* For the std::ctype<unsigned short>::id guard */
+#endif
+
 #ifdef VERSION_BW1WCI
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) + 1)

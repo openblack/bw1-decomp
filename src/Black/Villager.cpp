@@ -1,6 +1,6 @@
-#include "MapCellConstants.h"   /* For MetresPerMapCell */
-#include "GameTimeConstants.h"  /* For SecondsPerYear */
-#include "LandscapeConstants.h" /* For LandscapeExtent */
+#include "MapCellConstants.h"  /* For MetresPerMapCell */
+#include "GameTimeConstants.h" /* For SecondsPerYear */
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 #include "VillagerStates.h"
 #include "Villager.h"
 

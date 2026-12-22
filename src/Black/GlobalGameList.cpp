@@ -4,8 +4,8 @@
 #include <Lionhead/LH3DLib/development/LH3DMapCoords.h> /* For struct LH3DMapCoords */
 #include <Lionhead/LH3DLib/development/LH3DStorm.h>     /* For LH3DStorm::ReallyKillAll */
 
-#include "ColourConstants.h"    /* For White */
-#include "LandscapeConstants.h" /* For LandscapeExtent */
+#include "ColourConstants.h" /* For White */
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 
 #include "FootpathFinder.h" /* For GFootpathFinder::GameTurnProcess */
 #include "Game.h"           /* For GGame */
@@ -26,7 +26,8 @@
 #include "SpotVisualAlex.h" /* For class SpotVisualAlex */
 #endif
 
-static float unused;
+// BW1W120 00d06ae8 BW1M119 null
+static float unused = 0.0f;
 
 void GlobalGameLists::DeleteAll() {}
 

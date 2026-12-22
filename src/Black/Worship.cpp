@@ -5,7 +5,6 @@
 #include "CitadelPart.h"
 #include "WorshipSiteInfo.h"
 #endif
-#include "FootpathFinder.h"
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>
 #include "PotInfo.h"
 #include "PhysicsObject.h"
@@ -22,7 +21,7 @@
 
 static LHPoint ZeroPoint(0.0f, 0.0f, 0.0f);
 
-#include "LandscapeConstants.h" /* For LandscapeExtent */
+#include "FootpathFinder.h"
 #include "MagicEffectInfo.h"
 
 static float OneOverLogHalf = 1.0f / (float)log(0.5);

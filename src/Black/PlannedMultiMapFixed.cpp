@@ -1,7 +1,7 @@
 #include "GameTimeConstants.h"
 #include "PlannedMultiMapFixed.h"
 
-#include "LandscapeConstants.h" /* For LandscapeExtent */
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 #include "MapCellConstants.h"
 #include "CreatureAttitudeConstants.h"
 #include "Game.h"

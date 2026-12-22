@@ -13,7 +13,7 @@ LH3DObject* BalistaPivot;
 LH3DObject* Balista;
 #endif
 
-#include "LandscapeConstants.h" /* For LandscapeExtent */
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 #include "Feature.h"
 #include "Game.h"               /* For class GGame */
 #include "Object.h"             /* For class Object */
@@ -27,7 +27,6 @@ LH3DObject* Balista;
 #include <Lionhead/LH3DLib/development/LH3DTech.h>        /* For LH3DTech::g_game_time_inc */
 #include <Lionhead/LH3DLib/development/PhysOb.h>          /* For struct PhysOb */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>                  /* For NEW */
-#include <Lionhead/LH3DLib/development/RPHolder.h>        /* For RPHolder::AddObject */
 
 #include <stdio.h>  /* For sprintf */
 #include <string.h> /* For strlen */

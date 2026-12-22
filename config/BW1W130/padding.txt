@@ -2586,6 +2586,15 @@
 0x005EF406 padding_bytes d800e88895f6ffc21400  # LHNetBase
 0x005EF557 padding_bytes 1de2ff33e9a6feffff  # LHNetBase
 0x005EF796 padding_bytes c95e74058be9b7fdffff  # LHNetBase
+0x005F622B padding_bytes 0000c20c00  # LivingStates
+0x005F6255 padding_bytes c7057818db00e9cbffffff  # LivingStates
+0x005F6297 padding_bytes 8a00d91de9b3ffffff  # LivingStates
+0x005F62C9 padding_bytes 8a818c000000c3  # LivingStates
+0x005F6322 padding_bytes dc08000048f7d81bc0405ec20800  # LivingStates
+0x005F6379 padding_bytes 33c0e9a2ffffff  # LivingStates
+0x005F64C7 padding_bytes 080033c05e59c20800  # LivingStates
+0x005F6516 padding_bytes 5eb82e0000e9a7ffffff  # LivingStates
+0x005F6538 padding_bytes 0c0033e9d6ffffff  # LivingStates
 0x005F6792 padding_bytes 81c18c000000e8fba1e998fdffff  # LoaderAnon
 0x005F67D6 padding_bytes 2100005e8be9b2ffffff  # LoaderAnon
 0x005F6BB5 padding_bytes 5ec204005f8be916fcffff  # LoaderAnon

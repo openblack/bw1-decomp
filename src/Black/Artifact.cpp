@@ -3,7 +3,7 @@
 #include "Artifact.h"
 
 #include "ZeroPointConstants.h" /* For ZeroPoint */
-#include "LandscapeConstants.h" /* For LandscapeExtent */
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 
 #include <stdio.h>  /* For sprintf */
 #include <string.h> /* For strlen */

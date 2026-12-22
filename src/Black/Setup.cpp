@@ -5,8 +5,8 @@
 #include "Setup.h"
 #include "SetupCommands.h"
 
-#include "ColourConstants.h"    /* For White */
-#include "LandscapeConstants.h" /* For LandscapeExtent */
+#include "ColourConstants.h" /* For White */
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 
 #include <math.h>   /* For fabsf */
 #include <stdio.h>  /* For sprintf, sscanf */

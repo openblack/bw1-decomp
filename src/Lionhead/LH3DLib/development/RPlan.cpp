@@ -2,10 +2,9 @@
 
 void(__cdecl* RPlan::BlockingObjectsFunction)(int owner_id, int object_id);
 
-#include <Black/LandscapeConstants.h>
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
 #include <Lionhead/LH3DLib/development/RPAvoid.h>
-#include <Lionhead/LH3DLib/development/RPHolder.h>
 #include <Lionhead/LH3DLib/development/Route.h>
 
 #define RPLAN_POS_EPSILON          0.001f

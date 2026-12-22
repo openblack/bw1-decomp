@@ -5,8 +5,8 @@
 #include <chlasm/CreatureSpec.h> /* For enum CREATURE_ANIMATIONS */
 #include "Creature.h"
 
-#include "ColourConstants.h"    /* For White */
-#include "LandscapeConstants.h" /* For LandscapeExtent */
+#include "ColourConstants.h" /* For White */
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 #include "ZeroPointConstants.h" /* For ZeroPoint */
 #include "GestureConstants.h"   /* For GS_HALF_SECTOR_ANGLE */
 #include "HalfLifeConstants.h"  /* For OneOverLogHalf */

@@ -2,8 +2,8 @@
 #include "GameTimeConstants.h"
 #include "CreatureMorph.h"
 
-#include "ColourConstants.h"    /* For White */
-#include "LandscapeConstants.h" /* For LandscapeExtent */
+#include "ColourConstants.h" /* For White */
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 
 #include <math.h>    /* For fabs, sqrt */
 #include <stdio.h>   /* For sprintf */

@@ -207,7 +207,7 @@ the offsets of what follows them (§1).
   headers took 1.10 under the window with 448; 456 to 504 put it back in 1.10 and Creature Isle,
   and `BlackPCHCodeAfterObject` gives up the 24 added in those versions so that `Camera`'s window
   does not move. In 1.20 and 1.30 the `<string>` of
-  `GameThingWithPos.h` gives that code, after `LH3DObject.h`'s (`Object.h` includes it first). The
+  `BlackPCH.h` gives that code, after `LH3DObject.h`'s. The
   stand-in follows `LH3DObject.h` too: ahead of it, `LHPoint(float, float, float)` comes after
   `Zoomer::Update` in `Camera`, not before it as in the image.
 - `BlackPCHCodeAfterObject` and `BlackPCHPointArray`, after `Object.h` in 1.00: 4096 statements
@@ -321,7 +321,7 @@ shape: most game units were compiled with `/Yu`, a few without.
 
 A unit runs the dynamic initializers of its statics in definition order, its `.CRT$XCU`
 order. For the header statics many units define (`SecondsPerYear`, `White`,
-`LandscapeExtent`, `OneOverLogHalf`, `GS_ANGLE_TOLERANCE`, ...) the first mention is the
+`LandscapeSize`, `OneOverLogHalf`, `GS_ANGLE_TOLERANCE`, ...) the first mention is the
 definition, so `/Yu` lays them out in `.bss` in reverse `.CRT$XCU` order, while a compile
 without a PCH (or with `/Yc`) lays them out by name hash, the same in every unit whatever the
 include order. `SecondsPerYear` and `White` in 1.20:
@@ -338,8 +338,11 @@ include order. `SecondsPerYear` and `White` in 1.20:
 Over every pair of these statics (`comdat-scan.py initializers`), the units in reverse
 `.CRT$XCU` order are 47 of 48 in 1.00, 52 of 54 in 1.10, 192 of 204 in 1.20, 151 of 162 in
 1.30 and 111 of 113 in Creature Isle. Two LH3DLib constants, `EighthScale` and `PI_OVER_2`, are
-left out: in about twenty units they come first in `.bss` although they are initialised
-first, and nothing explains that yet.
+left out: the units that hold both were compiled without the PCH, and hold their header statics in
+hash order (`SecondsPerYear`, `White`, `EighthScale`, `PI_OVER_2`). `LivingStates` holds the two
+before `LandscapeSize`, the route planner's map size. `RPHolder.h` defines that one: every unit that calls
+`RPHolder` holds it, and `Feature` holds it only in Creature Isle, the one version in which it calls
+`RPHolder::AddObject`.
 
 Statics named after the Mac symbols, whose names were not picked, give the same answer without
 the header statics: `Alignment`, `Creature`, `Field`, `GatheringInterface`, `PrayerSite`,
@@ -352,9 +355,8 @@ of them from 1.00 to 1.30, and seven in Creature Isle, among them `$S166`, the g
 compiler names for a local static.
 
 The sources fitted before the PCH was modeled reproduce the `/Yu` layout with names instead:
-`LandscapeExtent` was picked among 22 candidates for its hash, `WhiteColour.h` defines a
-lowercase twin of `White` for the units that include the colours first, `Object.cpp` declared
-fabricated static members to move `$S` guard names into the right hash buckets (it is built with
+`WhiteColour.h` defines a lowercase twin of `White` for the units that include the colours first,
+`Object.cpp` declared fabricated static members to move `$S` guard names into the right hash buckets (it is built with
 the PCH now), and several units define an unused `static float` to fill a slot.
 
 ### The `std::ctype<unsigned short>` guard [measured]
@@ -367,9 +369,10 @@ with a testable pair of header statics (`RandomBuildingPlacement` in 1.20, `Game
 in 1.30) hold them in reverse `.CRT$XCU` order, as `/Yu` lays them out.
 So the PCH did not carry the standard library; a header most units include after it did, which
 the sources do not show yet (no header of the tree is included by the 429 units and not by the
-18 without the guard). Until it is found, `GameThingWithPos.h` includes `<string>` in 1.20 and
-1.30 to give the guard, and the units without it stay off the PCH there (§4). In 1.00, 1.10 and
-Creature Isle only units that include the standard library themselves have it (8, 9 and 12
+18 without the guard). It is not `GameThingWithPos.h`: `LivingStates` includes that without the
+PCH and has no guard. Until it is found, `Game.h` includes `<string>` in 1.20 and 1.30 to give
+the guard, the units built without the PCH that do not reach `Game.h` include it themselves, and
+the units without it stay off the PCH there (§4). In 1.00, 1.10 and Creature Isle only units that include the standard library themselves have it (8, 9 and 12
 targets).
 
 ### COMDAT order [measured]
@@ -445,22 +448,22 @@ shares it) or of our sources.
 - **The target contradicts `/Yu`** (header statics not in reverse `.CRT$XCU` order, or
   Mac-named statics or the unit's own, placed by the executable, in hash order): `Base`,
   `Belief`, `CPUCheck`, `EditorIconBase`, `GestureSystem`, `GestureSystemData`,
-  `GestureSystemDataList`, `GestureSystemMatch`, `GestureSystemSamples`, `Language`,
+  `GestureSystemDataList`, `GestureSystemMatch`, `GestureSystemSamples`, `Language`, `LivingStates`,
   `MPFEConditionMessages`, `MPFECreatureDownload`, `MPFEDatabase`, `PlayerMessage`,
   `SpellShield`, `TotemStatue`, `VillagerStates`, `WorshipTotem`. Either mechanism gives
-  this. `/YX` needs no nineteen overrides set by hand (and `CPUCheck`'s leading includes, DirectDraw's, are its own), and it
+  this. `/YX` needs no twenty overrides set by hand (and `CPUCheck`'s leading includes, DirectDraw's, are its own), and it
   fits the GestureSystem files: five are in
   hash order, and `GestureSystemResult`, which follows `GestureSystemMatch` in link order and
   would reuse the PCH it had rebuilt, is the only one of the six in `/Yu` order.
 - **The `<string>` in our PCH** (`PCH_EXCEPT_NO_STRING`, `PCHExceptNoStringIn`): `AudioAnalyse`,
   `CarriedObject`, `DialogBoxKeyBinding`, `HelpDudeControl`, `HelpEditor`,
-  `LivingStates`, `MagicObjectInfo`, `PSysBase`, `PSysBeam` and `ScriptDLL`
+  `MagicObjectInfo`, `PSysBase`, `PSysBeam` and `ScriptDLL`
   have no ctype guard in 1.20 and 1.30, `RandomBuildingPlacement` none in 1.20
   and `GameOptionsRoom` and `MPFEConnectionStatus` none in 1.30 (an include that changed between
   versions). `LoadingScreen` has the guard but calls `_iswspace`, which `<ctype.h>` gives only
   before the standard library (after it, `iswspace` is an inline `iswctype` call). Their targets
   show the PCH where they can be tested, and it did not carry `<string>` (§3); ours reaches it
-  through `GameThingWithPos.h` in 1.20 and 1.30, which would give them the guard or the inline
+  through `BlackPCH.h` in 1.20 and 1.30, which would give them the guard or the inline
   call, so they are built without it in those two versions and with it in 1.00, 1.10 and
   Creature Isle. They get it back once `<string>` moves to the header that gave the other units
   the guard.
@@ -484,7 +487,7 @@ shares it) or of our sources.
 | Unit | Construct fitted to the hash order |
 |---|---|
 | `Container` | includes of `Creature.h` and `Game.h` to move a `$S` guard's number; filler `spare` |
-| `GameThing`, `GlobalGameList`, `Object3D`, `OnMapTrajectory` | filler `static float unused;` |
+| `Object3D`, `OnMapTrajectory` | filler `static float unused;` |
 | `GenerateCreatureHTML` | constants header order; provisional storage `spare` and `unusedWords` |
 | `GJProperty` | `OriginVector` and `PersistenceRegistry` named for their hashes; filler `static double unused;` |
 | `PSysProperties` | `ParticleZeroPoint` named for its hash; filler `unused` |
@@ -494,8 +497,7 @@ shares it) or of our sources.
 | `MobileObject` | the definition order of `InfoList` and the header statics |
 | `Alignment`, `BWGameSpy`, `CreatureMentalDesireSource`, `GatheringInterface`, `PCMain` | definition order |
 
-`LandscapeConstants.h`'s `LandscapeExtent`, picked among 22 names for its hash, and
-`WhiteColour.h` serve units both with and without the PCH, and stay.
+`WhiteColour.h` serves units both with and without the PCH, and stays.
 
 ## 5. Results [measured]
 
@@ -528,9 +530,8 @@ an added function.
 ## 6. Open questions
 
 - Whether the original used `/Yu` with per-file overrides or `/YX`.
-- `EighthScale` and `PI_OVER_2` (§3).
-- The header that gave 429 of 1.20's units the ctype guard, for which `GameThingWithPos.h`'s
-  `<string>` stands in (§3); with it found, the units of §4's second group return to the PCH.
+- The header that gave 429 of 1.20's units the ctype guard, for which the `<string>` of `Game.h`
+  and `BlackPCH.h` stands in (§3); with it found, the units of §4's second group return to the PCH.
 - The edge of the PCH's contents: `BaseInfo.h` and `ObjectInfo.h`, which the base-class headers
   being reworked will settle.
 - The inline code `BlackPCH.h` stands in for (§2): which headers held it, and what built 1.00's

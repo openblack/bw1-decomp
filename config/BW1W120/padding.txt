@@ -707,6 +707,7 @@
 0x005EB01A call_indirect 0x008A9754  # LHNetBase: __imp_?LHSampleSet3DPosition@LH_AudioSystem@@QAEPAULH_SampleInfo@@PAU2@MMMH@Z
 0x005EB46B call_rel32 0x004017F9  # LHNetBase
 0x005EB88B call_rel32 0x004017F9  # LHNetBase
+0x005F278B call_rel32 0x004017F9  # LivingStates
 0x005F51CB call_rel32 0x004017F9  # Lobbybox
 0x005F5B4A call_indirect 0x008A9328  # Lobbybox: __imp_?LHEditBox@@YAHPBDKKKK0HPAD@Z
 0x005F5D9B call_rel32 0x004017F9  # Lobbybox
