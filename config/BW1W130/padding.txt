@@ -1757,6 +1757,7 @@
 0x00515CF2 jmp_run 0x00515C43  # DialogBoxMain
 0x00518B63 copy_run 0x005189D7  # DialogBoxSaveMessage
 0x00518D2B call_rel32 0x00403C49  # DialogBoxSaveMessage
+0x00522003 padding_bytes 00000083c6044b75de5f5e5bc3  # EditorHug
 0x00522CCB call_rel32 0x00403C49  # Black/EditorIcon.cpp
 0x00522DB2 padding_bytes d78d00e87b0000008be90bffffff  # Black/EditorIcon.cpp
 0x00522E71 padding_bytes 8bcee836010000895e40e932ffffff  # Black/EditorIcon.cpp
