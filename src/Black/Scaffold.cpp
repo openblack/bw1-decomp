@@ -97,8 +97,7 @@ uint32_t Scaffold::ProcessInHand()
 		SpotVisualTimer++;
 	float spin = HandAngleSet ? 0.0f : ((const GScaffoldInfo*)info)->HandSpinSpeed;
 	HandAngle += spin;
-	if (HandAngle > TWO_PI)
-		HandAngle -= TWO_PI;
+	WRAP_ABOVE(HandAngle, TWO_PI, TWO_PI);
 	int fadeStep = min(SCAFFOLD_MAX_FADE_STEP, (int)FadeTime);
 	FadeTime -= fadeStep;
 	if ((int)FadeTime <= 0 && !Appearing)
