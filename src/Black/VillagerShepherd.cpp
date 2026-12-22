@@ -10,7 +10,6 @@
 #include "Utils.h"
 #include "chlasm/GStates.h"
 
-// BW1W120 00768be0 BW1M119 0159f940
 bool32_t Villager::VillagerBecomesShepherd(Flock* new_flock)
 {
 	if (new_flock == NULL)
@@ -28,7 +27,6 @@ bool32_t Villager::VillagerBecomesShepherd(Flock* new_flock)
 	return false;
 }
 
-// BW1W120 00768c30 BW1M119 0159f810
 bool32_t Villager::ShepherdLookForFlock()
 {
 	if (GetTown() != NULL)
@@ -46,7 +44,6 @@ bool32_t Villager::ShepherdLookForFlock()
 	return false;
 }
 
-// BW1W120 00768c90 BW1M119 0159f770
 Living* Villager::FindClosestFlockAnimal()
 {
 	Flock*  closestFlock = Flock::FindClosestFlock(Pos, VILLAGER_FLOCK_ANIMAL_SEARCH_DISTANCE);
@@ -57,10 +54,9 @@ Living* Villager::FindClosestFlockAnimal()
 	return animal;
 }
 
-// BW1W120 00768cc0 BW1M119 0159f5d0
 bool32_t Villager::ShepherdMoveFlockToWater()
 {
-	GetJobInfo(10); // result discarded
+	GetJobInfo(10);
 	Flock*    my_flock = flock.Get();
 	Abode*    abode = GetAbode();
 	MapCoords waterPos;
@@ -88,7 +84,6 @@ bool32_t Villager::ShepherdMoveFlockToWater()
 	return false;
 }
 
-// BW1W120 00768dd0 BW1M119 01005f20
 bool32_t Villager::ShepherdWaitForFlock()
 {
 	ShepherdWaitTurns--;
@@ -107,7 +102,6 @@ bool32_t Villager::ShepherdWaitForFlock()
 	return 1;
 }
 
-// BW1W120 00768e30 BW1M119 0159f480
 bool32_t Villager::ShepherdGotoFlock()
 {
 	MapCoords flockPos;
@@ -126,13 +120,12 @@ bool32_t Villager::ShepherdGotoFlock()
 	return false;
 }
 
-// BW1W120 00768ec0 BW1M119 0159f370
 bool32_t Villager::ShepherdTakesControlOfFlock()
 {
 	Flock* my_flock = flock.Get();
 	if (GetJobInfo(10)->GetJobActivity() != 0 && my_flock != NULL)
 	{
-		my_flock->GetFlockPos(); // result unused
+		my_flock->GetFlockPos();
 		Living* leader = my_flock->Members.GetLast();
 		my_flock->AddLivingToFlock(this);
 		ShepherdWaitTurns = 50;
@@ -142,7 +135,6 @@ bool32_t Villager::ShepherdTakesControlOfFlock()
 	return 0;
 }
 
-// BW1W120 00768f20 BW1M119 0159f2a0
 bool32_t Villager::ShepherdReleasesControlOfFlock()
 {
 	if (flock.Get() != NULL)
@@ -155,7 +147,6 @@ bool32_t Villager::ShepherdReleasesControlOfFlock()
 	return 0;
 }
 
-// BW1W120 00768f50 BW1M119 0159f1e0
 bool32_t Villager::ExitShepherding(unsigned char state)
 {
 	if (!IsStateExitFunctionSameAs((VILLAGER_STATES)state))
@@ -172,7 +163,6 @@ bool32_t Villager::ExitShepherding(unsigned char state)
 	return 1;
 }
 
-// BW1W120 00768fb0 BW1M119 0159f050
 bool32_t Villager::ShepherdDecideWhatToDoWithFlock()
 {
 	ShepherdWaitTurns--;
@@ -196,7 +186,6 @@ bool32_t Villager::ShepherdDecideWhatToDoWithFlock()
 	return 1;
 }
 
-// BW1W120 00769070 BW1M119 0159ef90
 bool32_t Villager::ShepherdMoveFlockBack()
 {
 	Flock* my_flock = flock.Get();
@@ -216,13 +205,11 @@ bool32_t Villager::ShepherdMoveFlockBack()
 	return 0;
 }
 
-// BW1W120 007690d0 BW1M119 0159ef50
 bool32_t Villager::ShepherdMoveFlockToFood()
 {
 	return 1;
 }
 
-// BW1W120 007690e0 BW1M119 0159edb0
 bool32_t Villager::ShepherdTakeAnimalForSlaughter()
 {
 	Flock* my_flock = flock.Get();
@@ -248,7 +235,6 @@ bool32_t Villager::ShepherdTakeAnimalForSlaughter()
 	return false;
 }
 
-// BW1W120 007691a0 BW1M119 01029220
 bool32_t Villager::ShepherdCheckAnimalForSlaughter()
 {
 	ShepherdWaitTurns--;
@@ -308,7 +294,6 @@ bool32_t Villager::ShepherdCheckAnimalForSlaughter()
 	return false;
 }
 
-// BW1W120 00769390 BW1M119 0159eaf0
 bool32_t Villager::ShepherdSlaughterAnimal()
 {
 	ShepherdWaitTurns--;
@@ -330,7 +315,6 @@ bool32_t Villager::ShepherdSlaughterAnimal()
 	return 1;
 }
 
-// BW1W120 00769430 BW1M119 01006670
 Living* Villager::SlaughterAnimalIsClose(float max_dist, Living* exclude)
 {
 	if (flock.Get() != NULL)
@@ -338,7 +322,6 @@ Living* Villager::SlaughterAnimalIsClose(float max_dist, Living* exclude)
 	return NULL;
 }
 
-// BW1W120 00769460 BW1M119 0159e970
 bool32_t Villager::ShepherdFetchStray()
 {
 	return 1;
