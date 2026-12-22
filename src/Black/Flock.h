@@ -163,6 +163,14 @@ public:
 	uint16_t GetFlockDistance() { return FlockDistance; }
 	// BW1W120 inlined BW1M119 010ea2a0
 	uint16_t GetDomainRadius() { return DomainRadius; }
+	// BW1W120 inlined BW1M119 01181af0
+	uint32_t GetCount();
+	// BW1W120 inlined BW1M119 014e4fd0
+	bool32_t IsFlockMember(Living* living);
+	// BW1W120 inlined BW1M119 0117ddf0
+	MapCoords* GetFlockDestPos();
+	// BW1W120 inlined BW1M119 010e9240
+	MapCoords* GetDomainCentrePos();
 };
 
 #endif /* BW1_DECOMP_FLOCK_INCLUDED_H */

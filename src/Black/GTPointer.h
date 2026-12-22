@@ -27,12 +27,17 @@ public:
 	// BW1W120 inlined BW1M119 0130d090
 	GTPointer operator=(T* pointer)
 	{
+		Set(pointer);
+		return *this;
+	}
+	// BW1W120 00677110 BW1M119 01422fd0
+	void Set(T* pointer)
+	{
 		Pointer = pointer;
 		if (Pointer)
 		{
 			SetGameTurnValidated();
 		}
-		return *this;
 	}
 	// BW1W120 inlined BW1M119 01407c20
 	void SetGameTurnValidated();
