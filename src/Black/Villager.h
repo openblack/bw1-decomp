@@ -62,14 +62,6 @@ class WorshipSite;
 
 #define VILLAGER_SCRIPT_CHILD_AGE 10
 
-enum WOOD_SOURCE
-{
-	WOOD_SOURCE_NONE = 0,
-	WOOD_SOURCE_STORAGE_PIT = 1,
-	WOOD_SOURCE_BIG_FOREST = 2,
-	WOOD_SOURCE_FOREST = 3
-};
-
 class SortedObject : public Object
 {
 };

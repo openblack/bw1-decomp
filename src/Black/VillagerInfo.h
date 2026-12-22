@@ -24,6 +24,14 @@ struct DiscipleInfo;
 #define ORIGINAL_LINE(line) ((line) - 1)
 #endif
 
+enum WOOD_SOURCE
+{
+	WOOD_SOURCE_NONE = 0,
+	WOOD_SOURCE_STORAGE_PIT = 1,
+	WOOD_SOURCE_BIG_FOREST = 2,
+	WOOD_SOURCE_FOREST = 3
+};
+
 class GVillagerInfo : public GLivingInfo
 {
 public:
