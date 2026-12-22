@@ -3964,7 +3964,7 @@ add_references:
   - unit: 'Black/ControlHand.cpp'
     symbol: '??0LHReleasedOSFile@@QAE@XZ'
   - unit: 'Lionhead/LH3DLib/development/LH3DP3.cpp'
-    symbol: 'pad_02_00C23C70_data'
+    symbol: '?SelfModPixelConverter@@3P6AXXZA'
   - unit: 'Black/Creature3D.cpp'
     symbol: '??0LH3DHair@@QAE@XZ'
   - unit: 'Black/ControlHand.cpp'
