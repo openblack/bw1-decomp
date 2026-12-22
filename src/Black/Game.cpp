@@ -9,7 +9,7 @@ char* const GGame::NetworkPassword = "Password";
 #include "TimerConstants.h"            /* For MillisecondsPerSecond */
 #include "GameTimeConstants.h"         /* For SecondsPerYear */
 #include "CreatureAttitudeConstants.h" /* For AttitudeFeedbackDecay */
-#include "LandscapeConstants.h"        /* For LandscapeExtent */
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 #include "GestureConstants.h"
 #include "TerrainMapTypeInfo.h"
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>
@@ -171,7 +171,6 @@ char* const GGame::NetworkPassword = "Password";
 #include <Lionhead/LHLib/ver5.0/LHWin.h>
 #include <Lionhead/LHLib/ver5.0/LHHeap2.h>
 #include <Lionhead/LHLib/ver5.0/LHScreen.h>
-#include <Lionhead/LH3DLib/development/RPHolder.h>
 #include <Lionhead/LHMultiplayer/ver4.0/LHSession.h>
 #include <Lionhead/LHMultiplayer/ver4.0/LHNetUtils.h>
 #include <chlasm/LHSample.h>

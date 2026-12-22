@@ -1,10 +1,19 @@
+#include "CellSize.h"
 #include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
-#include "LandscapeConstants.h" /* For LandscapeExtent */
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 #include "Living.h"
 
 #include "LivingInfo.h"
 #include "MapCoords.h"
+#include "MapCoordsMeters.h"
+
+static float unused;
+
+#ifndef VERSION_BW1W100
+// BW1W120 005f2ae0 BW1M119 null
+void fn_005F2AE0();
+#endif
 
 uint8_t Living::GetTopState() const
 {
@@ -119,3 +128,17 @@ void Living::SetState(uint32_t index, uint8_t state)
 {
 	action.SetState(index, state);
 }
+
+#ifndef VERSION_BW1W100
+void LivingAction::AddDebugState(uint8_t state)
+{
+	DebugStates[StateDebugCount] = state;
+	if (StateDebugCount < sizeof(DebugStates))
+	{
+		StateDebugCount++;
+	}
+	StateCheckSum += state;
+}
+
+void fn_005F2AE0() {}
+#endif

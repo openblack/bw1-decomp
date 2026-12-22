@@ -1,8 +1,7 @@
 #include <Lionhead/LH3DLib/development/RPAvoid.h>
 
-#include <Black/LandscapeConstants.h>
-#include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
 #include <Lionhead/LH3DLib/development/RPHolder.h>
+#include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
 #include <Lionhead/LH3DLib/development/Route.h>
 
 #include <math.h>   /* For atan2 */

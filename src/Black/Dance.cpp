@@ -1,8 +1,8 @@
 #include "GameTimeConstants.h"
 #include "Dance.h"
 
-#include "ColourConstants.h"    /* For White */
-#include "LandscapeConstants.h" /* For LandscapeExtent */
+#include "ColourConstants.h" /* For White */
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 #include "FootpathLink.h"
 #include "DanceInfo.h"    /* For class GDanceInfo */
 #include "DanceLight.h"   /* For class DanceLight */

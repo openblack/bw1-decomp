@@ -13,7 +13,7 @@
 
 #include "Game.h"
 #include "Landscape.h"
-#include "LandscapeConstants.h" /* For LandscapeExtent */
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 #include "MobileWallHug.h"
 #include "Villager.h"
 #include "VillagerInfo.h"

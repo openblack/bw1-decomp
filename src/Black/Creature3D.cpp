@@ -19,14 +19,13 @@
 #include <Lionhead/LH3DLib/development/LH3DTech.h>          /* For LH3DTech::g_camera */
 #include <Lionhead/LH3DLib/development/LH3DVertex.h>        /* For LH3DVertex */
 #include <Lionhead/LH3DLib/development/LH3DWetFeet.h>       /* For LH3DWetFeet */
-#include <Lionhead/LH3DLib/development/RPFollow.h>          /* For RPFollow */
 #include <Lionhead/LH3DLib/development/RPlan.h>             /* For RPlan */
 #include <Lionhead/LH3DLib/development/Route.h>             /* For Route */
 #include <Lionhead/LHLog/ver4.0/LHDebugStack.h>             /* For GetCurrentStackString */
 
 #include "ColourConstants.h"        /* For White */
 #include "CreatureFightConstants.h" /* For FightLifeLossScale */
-#include "LandscapeConstants.h"     /* For LandscapeExtent */
+#include <Lionhead/LH3DLib/development/RPFollow.h>
 
 #include "Abode.h"
 #include "AnimalDove.h"

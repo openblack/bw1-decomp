@@ -1,5 +1,5 @@
 #include "GameTimeConstants.h"
-#include "LandscapeConstants.h"
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 #include "Forest.h"
 
 #include <stdio.h>  /* For sprintf */

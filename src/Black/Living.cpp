@@ -3,8 +3,8 @@
 #include "GameTimeConstants.h"
 #include "Living.h"
 
-#include "ColourConstants.h"    /* For White */
-#include "LandscapeConstants.h" /* For LandscapeExtent */
+#include "ColourConstants.h" /* For White */
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 #include "DataPath.h"
 #include "GameOSFile.h" /* For class GameOSFile */
 #include "Game3DObject.h"
@@ -27,6 +27,7 @@ const uint32_t NumTurnsToDieOver = 600;
 const int16_t  NumTurnsDowned = 300;
 
 uint32_t LivingAction::StateDebugCount;
+uint8_t  LivingAction::DebugStates[1000];
 uint32_t LivingAction::StateCheckSum;
 uint32_t LivingAction::PosCheckSum;
 uint32_t LivingAction::DestPosCheckSum;

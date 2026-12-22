@@ -32,6 +32,7 @@ class GFootpath;
 class GFootpathNode;
 class GInterfaceStatus;
 class GLivingInfo;
+class GPlayer;
 class GameOSFile;
 struct GestureSystemPacketData;
 struct JustMapXZ;
@@ -725,6 +726,8 @@ public:
 	bool32_t RemoveFromFlock();
 	// BW1W120 null BW1M119 0138a4f0
 	bool32_t CanSee(Object* object);
+	// BW1W120 null BW1M119 0138a630
+	bool32_t CreateCreatureFromLiving(GPlayer* player, const MapCoords& coords);
 	// BW1W120 005ec600 BW1M119 0138a6c0
 	void SpinAround();
 	// BW1W120 005ef8d0 BW1M119 0138c530
@@ -852,6 +855,8 @@ public:
 	bool32_t SetupMoveToWithHug(const MapCoords& coords, uint8_t state);
 	// BW1W120 005f2a30 BW1M119 01391940
 	bool32_t SetupMoveOnStructure(Object* structure, const MapCoords& coords, uint8_t end_state);
+	// BW1W120 006e4340 BW1M119 01002420
+	bool32_t CheckIfIShouldReact(REACTION reaction, uint32_t min_game_turns);
 	// BW1W120 006e44a0 BW1M119 0113e540
 	void SetReactionDoneWhen(REACTION reaction);
 	// BW1W120 00768640 BW1M119 0159e860

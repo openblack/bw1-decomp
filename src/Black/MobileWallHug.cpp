@@ -1,7 +1,8 @@
 #include "MobileWallHug.h"
 #include "ObjectMovementConstants.h"
 
-#include "LandscapeConstants.h" /* For LandscapeExtent */
+#include "MaxFloat.h"
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 #include "Landscape.h"
 #include "EditorHug.h"
 #include "Footpath.h"

@@ -4,7 +4,6 @@
 #include <string.h> /* For _stricmp, strlen */
 
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>
-#include <Lionhead/LH3DLib/development/RPHolder.h>
 
 #include "FeatureInfo.h" /* For GFeatureInfo */
 #include "Flowers.h"
@@ -16,7 +15,7 @@
 
 #ifdef VERSION_BW1WCI
 #include "FlowersInfo.h"
-#include "LandscapeConstants.h"
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) + ((line) < 37 ? 2 : (line) < 211 ? 7 : 8))

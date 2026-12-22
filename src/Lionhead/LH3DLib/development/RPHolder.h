@@ -8,7 +8,11 @@
 
 #include "RPAvoid.h" /* For struct RPAvoid */
 
-#define RPHOLDER_BLOCKED -2
+#define RPHOLDER_BLOCKED     -2
+#define RPHOLDER_MAP_SQUARES 512.0f
+
+const float  RP_SQUARE_SIZE = 10.0f;
+static float LandscapeSize = RPHOLDER_MAP_SQUARES * RP_SQUARE_SIZE;
 
 // Forward Declares
 

@@ -2,6 +2,9 @@
 #include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
 #include "GameTimeConstants.h"
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+#include <string> /* For the std::ctype<unsigned short>::id guard */
+#endif
 #include "WorshipTotem.h"
 
 #include <math.h> /* For cos, log, sin */

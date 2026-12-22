@@ -3,8 +3,7 @@
 #include "CreatureAttitudeConstants.h"
 #include "GameTimeConstants.h"
 #include "ColourConstants.h"
-#include "CellSize.h"
-#include "LandscapeConstants.h"
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 #include "ZeroPointConstants.h"
 
 #include "CreatureSubAction.h"
@@ -2751,10 +2750,10 @@ int Creature::SubStateInitiateTurnToFaceHand()
 	if (GetPlayer() == NULL)
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	LHPoint direction;
-	float   x = (Pos.WholeX() * CellSize / MAP_COORDS_UNITS_PER_CELL);
+	float   x = (Pos.WholeX() * MetresPerMapCell / MAP_COORDS_UNITS_PER_CELL);
 	direction.x = GetNearestHandInterfaceStatus()->GetHandPos().x - x;
 	direction.y = 0.0f;
-	float z = (Pos.WholeZ() * CellSize / MAP_COORDS_UNITS_PER_CELL);
+	float z = (Pos.WholeZ() * MetresPerMapCell / MAP_COORDS_UNITS_PER_CELL);
 	direction.z = GetNearestHandInterfaceStatus()->GetHandPos().z - z;
 	if (range_2d(direction) < 0.1f)
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
@@ -2769,10 +2768,10 @@ int Creature::SubStatePerformTurnToFaceHand()
 	if (!physical->Creature3d->IsPerformingBodyAction())
 	{
 		LHPoint direction;
-		float   x = (Pos.WholeX() * CellSize / MAP_COORDS_UNITS_PER_CELL);
+		float   x = (Pos.WholeX() * MetresPerMapCell / MAP_COORDS_UNITS_PER_CELL);
 		direction.x = GetNearestHandInterfaceStatus()->GetHandPos().x - x;
 		direction.y = 0.0f;
-		float z = (Pos.WholeZ() * CellSize / MAP_COORDS_UNITS_PER_CELL);
+		float z = (Pos.WholeZ() * MetresPerMapCell / MAP_COORDS_UNITS_PER_CELL);
 		direction.z = GetNearestHandInterfaceStatus()->GetHandPos().z - z;
 		if (range_2d(direction) < 0.1f)
 			return CREATURE_SUB_STATE_RESULT_FINISHED;

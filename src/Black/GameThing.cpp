@@ -16,9 +16,10 @@
 #include "MapCoords.h"
 #include "Utils.h"
 #include "BeliefInfo.h"
-#include "LandscapeConstants.h" /* For LandscapeExtent */
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 
-static float unused;
+// BW1W120 00d0607c BW1M119 null
+static float unused = 0.0f;
 
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 static_assert(offsetof(Town, belief) == 0x798, "Town belief offset is incorrect");
@@ -28,8 +29,8 @@ static_assert(offsetof(Town, belief) == 0x794, "Town belief offset is incorrect"
 static_assert(offsetof(Town, belief) == 0x790, "Town belief offset is incorrect");
 #endif
 
-uint16_t GameThing::NumActiveGameThings;
-uint16_t GameThing::NumCreatedGameThings;
+uint16_t GameThing::NumActiveGameThings = 0;
+uint16_t GameThing::NumCreatedGameThings = 0;
 
 GameThing::GameThing() : Base()
 {

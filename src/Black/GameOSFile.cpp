@@ -1,6 +1,6 @@
 #include "GameTimeConstants.h"
-#include "LandscapeConstants.h" /* For LandscapeExtent */
-#include "ColourConstants.h"    /* For White */
+#include <Lionhead/LH3DLib/development/RPHolder.h>
+#include "ColourConstants.h" /* For White */
 #include "ParticleConstants.h"
 #include "HalfLifeConstants.h"
 #include "GameOSFile.h"

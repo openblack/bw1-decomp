@@ -12,7 +12,7 @@
 
 #include "GameTimeConstants.h"
 #include "ColourConstants.h"
-#include "LandscapeConstants.h"
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 #include "EditorIconBase.h" /* For EditorIconBase::DrawBox */
 #include "Game.h"           /* For GGame::g_game */
 #include "MapCoords.h"      /* For struct MapCoords */

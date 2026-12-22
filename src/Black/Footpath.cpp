@@ -1,7 +1,7 @@
 #include "MaxFloat.h"
 #include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
-#include "LandscapeConstants.h"
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 #include "GameTimeConstants.h"
 #include "Footpath.h"
 

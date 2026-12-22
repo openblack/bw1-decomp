@@ -4,7 +4,7 @@
 #include "CreatureAttitudeConstants.h"
 #include "GameTimeConstants.h"
 #include "ColourConstants.h"
-#include "LandscapeConstants.h"
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 #include "GestureConstants.h"
 #include "TimerConstants.h"
 #include "PCInput.h"

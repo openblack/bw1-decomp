@@ -46,7 +46,7 @@ static void* CrtPad[15] = {0};
 #endif
 #include "MapCellConstants.h"
 #include "GameTimeConstants.h"
-#include "LandscapeConstants.h"
+#include <Lionhead/LH3DLib/development/RPHolder.h>
 #include "TimerConstants.h"
 #include "HelpTextDataBase.h"
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)

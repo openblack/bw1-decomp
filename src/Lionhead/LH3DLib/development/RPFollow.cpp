@@ -1,6 +1,5 @@
 #include <Lionhead/LH3DLib/development/RPFollow.h>
 
-#include <Black/LandscapeConstants.h>
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
 #include <Lionhead/LH3DLib/development/RPlan.h>
 #include <Lionhead/LH3DLib/development/Route.h>
@@ -655,19 +654,19 @@ void RPFollow::CheckIfAnyRoutesAreBlockedByObject(RPAvoid* avoid)
 	{
 		return;
 	}
-	if (avoid->Centre.x + avoid->Radius < MinSquareX * CellSize)
+	if (avoid->Centre.x + avoid->Radius < MinSquareX * RP_SQUARE_SIZE)
 	{
 		return;
 	}
-	if (avoid->Centre.x - avoid->Radius > (MaxSquareX + 1) * CellSize)
+	if (avoid->Centre.x - avoid->Radius > (MaxSquareX + 1) * RP_SQUARE_SIZE)
 	{
 		return;
 	}
-	if (avoid->Centre.y + avoid->Radius < MinSquareZ * CellSize)
+	if (avoid->Centre.y + avoid->Radius < MinSquareZ * RP_SQUARE_SIZE)
 	{
 		return;
 	}
-	if (avoid->Centre.y - avoid->Radius > (MaxSquareZ + 1) * CellSize)
+	if (avoid->Centre.y - avoid->Radius > (MaxSquareZ + 1) * RP_SQUARE_SIZE)
 	{
 		return;
 	}

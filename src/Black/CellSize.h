@@ -5,7 +5,6 @@
 
 const float CellSize = 10.0f;
 
-// fabricated: stands in for the unknown uncalled header inline that forces CellSize into .rdata without LandscapeExtent.
 inline float GetCellSize()
 {
 	return CellSize;
