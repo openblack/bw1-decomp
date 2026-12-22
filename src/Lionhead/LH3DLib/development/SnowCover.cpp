@@ -49,19 +49,13 @@ void SnowCover::AddSnow(float x, float z, float inner_radius, float outer_radius
 	{
 		return;
 	}
-	if (startX < 0)
-	{
-		startX = 0;
-	}
+	CLAMP(startX, 0, SNOW_COVER_SIZE);
 	int startZ = (int)(z - outer_radius);
 	if (startZ >= SNOW_COVER_SIZE)
 	{
 		return;
 	}
-	if (startZ < 0)
-	{
-		startZ = 0;
-	}
+	CLAMP(startZ, 0, SNOW_COVER_SIZE);
 	int endX = (int)(x + outer_radius + SNOW_COVER_EDGE_MARGIN);
 	if (endX <= 0)
 	{
