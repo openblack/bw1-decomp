@@ -34,9 +34,9 @@
 #include "HelpSystem.h"                                                  /* For class HelpSystem */
 #include "InterfaceStatus.h"                                             /* For class GInterfaceStatus */
 #include "LeashStatus.h"
-#include "LiquidParticle.h" /* For struct LiquidParticleGroup */
-#include "MagicInfo.h"      /* For class GMagicInfo */
-#include "Player.h"         /* For class GPlayer */
+#include <Lionhead/LH3DLib/development/LiquidParticle.h> /* For struct LiquidParticleGroup */
+#include "MagicInfo.h"                                   /* For class GMagicInfo */
+#include "Player.h"                                      /* For class GPlayer */
 #include "Packet.h"
 #include "PSysGesture.h"
 #include "PSysHandFX.h"
@@ -102,7 +102,7 @@ void __stdcall sparklecbstub(LiquidParticleGroup* group, unsigned long data)
 	sprite->FramesPerRow = INTERFACE_SPARKLE_FRAMES_PER_ROW;
 	sprite->SetOffset((uint8_t)iface->status->GetPlayer()->GetPlayerNumber());
 	sprite->SetMaterial(GlobalTextures2::GetPlayerSymbolMaterialMultiplicative());
-	sprite->pos = group->point;
+	sprite->pos = group->Position;
 	sprite->colour = LH3DColor(INTERFACE_SPARKLE_COLOUR);
 	sprite->SetSize(INTERFACE_SPARKLE_SIZE);
 	sprite->Draw();
@@ -224,8 +224,8 @@ void GInterface::Init(uint8_t player_number)
 	if (liquid_particle_group == NULL)
 	{
 		liquid_particle_group = NEW(196) LiquidParticleGroup;
-		liquid_particle_group->iface = this;
-		liquid_particle_group->sparkle_func = sparklecbstub;
+		liquid_particle_group->SparkleData = (unsigned long)this;
+		liquid_particle_group->SparkleCallback = sparklecbstub;
 	}
 }
 

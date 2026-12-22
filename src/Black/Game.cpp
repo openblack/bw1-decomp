@@ -22,7 +22,7 @@ char* const GGame::NetworkPassword = "Password";
 #include "FireFly.h"
 #include <Lionhead/LH3DLib/development/LH3DZSorter.h>
 #include <Lionhead/LH3DLib/development/LightSheet.h>
-#include "LiquidParticle.h"
+#include <Lionhead/LH3DLib/development/LiquidParticle.h>
 #include "MagicHand.h"
 #include "ParticleContainer.h"
 #include "PSysLightMaps.h"
@@ -3970,7 +3970,7 @@ void GGame::RemoveAllPlayerSparkles()
 		     status = player->GetNextInterfaceStatus(status))
 		{
 			if (status != MyInterface()->status && status->GetInterface()->liquid_particle_group != NULL)
-				status->GetInterface()->liquid_particle_group->ParticleCount = 0;
+				status->GetInterface()->liquid_particle_group->NumParticles = 0;
 		}
 	}
 }
