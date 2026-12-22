@@ -434,7 +434,7 @@ float UR_Tornado::GetMeshThetaDot() const
 float UR_Tornado::GetThetaDotAtHeight(FlyingAtomData* data, float height, float distance_outside_funnel) const
 {
 	float& bias = ThetaBias;
-	bias = bias > 0.0f ? (bias < 1.0f ? bias : 1.0f) : 0.0f;
+	bias = bias > 0.0f ? min(bias, 1.0f) : 0.0f;
 	float thetaDot = GJUtils::Linterp(BaseThetaDot, TopThetaDot, pow(height, logf(ThetaBias) * OneOverLogHalf)) *
 	                 data->ThetaDotScale;
 	return thetaDot * Data->Scale1;
