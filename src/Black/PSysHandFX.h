@@ -51,9 +51,6 @@ struct LHPoint;
 #define HAND_FX_GLOW_FRAME_COUNT        32
 
 #define HAND_FX_BAND_SPIN_STAGGER     0.2f
-#define HAND_FX_BAND_PULSE_SPACING    0.1f
-#define HAND_FX_PU_PULSE_DURATION     2.4f
-#define HAND_FX_PU_PULSE_DELAY        2.1f
 #define HAND_FX_OPAQUE                0xff000000
 #define HAND_FX_BAND_COLOUR_SCALE     255.0f
 #define HAND_FX_BAND_NEAR_CLIP_MARGIN 0.2f
@@ -66,13 +63,7 @@ struct LHPoint;
 #define HAND_FX_SHAKE_SAMPLE          LH_SAMPLE_G_SHAKEHAND_01
 
 #define HAND_GLOW_MESH                 525
-#define HAND_GLOW_INTENSITY            2.0f
-#define HAND_GLOW_U_SPEED              2.0f
-#define HAND_GLOW_V_SPEED              0.2f
-#define HAND_GLOW_HEAD_SPIN_SPEED      1.0f
-#define HAND_GLOW_HEAD_HEIGHT          1.3f
 #define HAND_GLOW_HEAD_HEIGHT_PER_SIZE 15.0f
-#define HAND_GLOW_SHADOW_SCALE         1.0f
 #define HAND_GLOW_MIRROR               -1.0f
 #define HAND_GLOW_FULL_SCALE           1.0f
 #define HAND_GLOW_FULL_TIME            1.0f

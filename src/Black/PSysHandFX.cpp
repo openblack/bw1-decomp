@@ -22,6 +22,19 @@
 #include "PSysGlobal.h" /* For PSysGlobal */
 
 #define MILLISECONDS_TO_SECONDS 0.001f
+
+const float PUPulseDuration = 2.4f;
+const float PUPulseDelay = 2.1f;
+const float ReversedBandDuration = 1.0f;
+const float ReversedBandSpacing = 0.1f;
+const float TempBandSpacing = 0.1f;
+const float HandGlowUSpeed = 2.0f;
+const float HandGlowVSpeed = 0.2f;
+const float HandGlowIntensity = 2.0f;
+const float HandGlowHeadHeight = 1.3f;
+const float HandGlowHeadSpinSpeed = 1.0f;
+const float HandGlowShadowScale = 1.0f;
+
 // BW1W120 00c028b0 BW1M119 0198a69c
 static GlobalTextures::VOL_FX_MAT_TYPE HandGlowMaterialType = GlobalTextures::VOL_FX_MAT_TYPE_3;
 
@@ -482,7 +495,7 @@ void PHandFX::AddSpellToHandVisuals(bool charging)
 	float delay = charging ? PSysHandFX::GetPUPulseDuration() : 0.0f;
 	for (int band = 0; band < HAND_FX_MAX_PU_LEVEL; band++)
 	{
-		AddTempBand((band + 1) * HAND_FX_BAND_PULSE_SPACING + delay);
+		AddTempBand((band + 1) * TempBandSpacing + delay);
 	}
 	GGlobal::Global.audio->PlaySoundEffect(NULL, LH_SAMPLE_G_SPELLPOWERUPBAND, LH_SAMPLE_PLAY_TYPE_RESTART, 0, false,
 	                                       false, AUDIO_SFX_BANK_TYPE_IN_GAME);
@@ -490,12 +503,12 @@ void PHandFX::AddSpellToHandVisuals(bool charging)
 
 float PSysHandFX::GetPUPulseDuration()
 {
-	return HAND_FX_PU_PULSE_DURATION;
+	return PUPulseDuration;
 }
 
 float PSysHandFX::GetPUPulseDelay()
 {
-	return HAND_FX_PU_PULSE_DELAY;
+	return PUPulseDelay;
 }
 
 void PSysHandFX::CreateTribalPowerColumn(TRIBE_TYPE type, const LHPoint& position, unsigned long colour)
@@ -568,9 +581,9 @@ void HandGlow::DrawAt(const LHMatrix& matrix, float scale)
 	Object->scale = scale * Scale;
 	if (VolFX != NULL)
 	{
-		VolFX->Intensity = HAND_GLOW_INTENSITY * Power;
-		VolFX->USpeed = HAND_GLOW_U_SPEED;
-		VolFX->VSpeed = HAND_GLOW_V_SPEED;
+		VolFX->Intensity = HandGlowIntensity * Power;
+		VolFX->USpeed = HandGlowUSpeed;
+		VolFX->VSpeed = HandGlowVSpeed;
 		VolFX->Material = GlobalTextures::GetAnimVolFXMaterial(HandGlowMaterialType);
 		VolFX->Update(LH3DTech::g_delta_time * MILLISECONDS_TO_SECONDS);
 		VolFX->AddDrawing();
@@ -723,14 +736,14 @@ void HandGlows::Draw(LH3DCreature* creature)
 		}
 		else if (type == HAND_GLOW_BODY_PART_HEAD)
 		{
-			glow->Time += (int)LH3DTech::g_game_time_inc * HAND_GLOW_HEAD_SPIN_SPEED * MILLISECONDS_TO_SECONDS;
+			glow->Time += (int)LH3DTech::g_game_time_inc * HandGlowHeadSpinSpeed * MILLISECONDS_TO_SECONDS;
 			float spin = glow->Time;
 			matrix.SetRotationY(spin);
 			matrix.SetTranslateOnly(creature->DynamicShadow->matrix.GetPos());
-			matrix.GetPos().y += HAND_GLOW_HEAD_HEIGHT * creature->Size1 * HAND_GLOW_HEAD_HEIGHT_PER_SIZE;
+			matrix.GetPos().y += HandGlowHeadHeight * creature->Size1 * HAND_GLOW_HEAD_HEIGHT_PER_SIZE;
 		}
 
-		float scale = HAND_GLOW_SHADOW_SCALE * creature->DynamicShadow->scale;
+		float scale = HandGlowShadowScale * creature->DynamicShadow->scale;
 		matrix.ScaleMatrixOnly(scale);
 		matrix.PreScale(1.0f, 1.0f, HAND_GLOW_MIRROR);
 		glow->DrawAt(matrix, scale);
