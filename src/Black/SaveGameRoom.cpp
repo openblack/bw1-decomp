@@ -548,7 +548,7 @@ void SaveGameRoom::PreToolTipProcess()
 #ifdef VERSION_BW1W130
 	CHand::GloveHelpCue = CHAND_GLOVE_HELP_CUE_DEFAULT;
 #endif
-	if (camera->HighlightedDoor == WORLD_ROOM_DOOR_SAVE_GAME && People == NULL)
+	if (camera->HighlightedDoor == WORLD_ROOM_DOOR_SAVE_GAME && MouseState == TEMPLE_ROOM_MOUSE_IDLE)
 	{
 		ToolTipAction = BINDABLE_ACTION_MOVE;
 		ToolTipText = HELP_TEXT_TOOLTIP_41;

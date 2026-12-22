@@ -206,7 +206,7 @@ void CreatureRoom::PreToolTipProcess()
 	ToolTipAction = BINDABLE_ACTION_MOVE;
 	ToolTipText = HELP_TEXT_TOOLTIP_MOVE;
 	ScrollToolTipSet = false;
-	if (camera->HighlightedDoor == 0 && People == NULL)
+	if (camera->HighlightedDoor == 0 && MouseState == TEMPLE_ROOM_MOUSE_IDLE)
 	{
 		ToolTipAction = BINDABLE_ACTION_MOVE;
 		ToolTipText = HELP_TEXT_TOOLTIP_41;

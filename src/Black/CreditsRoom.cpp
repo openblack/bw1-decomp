@@ -190,7 +190,7 @@ void CreditsRoom::PreToolTipProcess()
 	ToolTipText = HELP_TEXT_TOOLTIP_MOVE;
 	ToolTipAlign =
 		static_cast<KEYALIGN>(KEYALIGN_ARROW_UP | KEYALIGN_ARROW_DOWN | KEYALIGN_ARROW_LEFT | KEYALIGN_ARROW_RIGHT);
-	if (camera->HighlightedDoor == WORLD_ROOM_DOOR_CREDITS && People == NULL)
+	if (camera->HighlightedDoor == WORLD_ROOM_DOOR_CREDITS && MouseState == TEMPLE_ROOM_MOUSE_IDLE)
 	{
 		ToolTipAction = BINDABLE_ACTION_MOVE;
 		ToolTipText = HELP_TEXT_TOOLTIP_41;

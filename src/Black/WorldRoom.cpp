@@ -983,7 +983,7 @@ void WorldRoom::PreToolTipProcess()
 			SetWorldRoomToolTip(HELP_TEXT_TOOLTIP_ZOOM_IN, KEYALIGN_ANCHOR_LEFT);
 		}
 	}
-	if (camera->HighlightedDoor == -1 || People != NULL)
+	if (camera->HighlightedDoor == -1 || MouseState != TEMPLE_ROOM_MOUSE_IDLE)
 	{
 		return;
 	}
