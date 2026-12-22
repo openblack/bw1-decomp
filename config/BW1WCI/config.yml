@@ -755,6 +755,41 @@ block_relocations:
     end: 0x00A35B6C
   - source: 0x00A35B70
     end: 0x00A35EB5
+# File names ending in "txt\0" read as 0x00747874, inside MapShield::GetNextShieldAtPos.
+  - source: 0x00A3B184
+  - source: 0x00A3B1E8
+  - source: 0x00A3B24C
+  - source: 0x00A3B2B0
+  - source: 0x00A3B31C
+  - source: 0x00C5B2A8
+  - source: 0x00C734D0
+  - source: 0x00C73848
+  - source: 0x00C739D0
+  - source: 0x00C73A04
+  - source: 0x00C73A6C
+  - source: 0x00C73BA8
+  - source: 0x00C73C88
+  - source: 0x00C73D18
+  - source: 0x00C73D7C
+  - source: 0x00C73EDC
+  - source: 0x00C74044
+  - source: 0x00C74158
+  - source: 0x00C74248
+  - source: 0x00C742E4
+  - source: 0x00C74314
+  - source: 0x00C74380
+  - source: 0x00C74414
+  - source: 0x00C744EC
+  - source: 0x00C74560
+  - source: 0x00C74614
+  - source: 0x00C746B0
+  - source: 0x00C746E0
+  - source: 0x00C74778
+  - source: 0x00C74C04
+  - source: 0x00C74C64
+  - source: 0x00C74C94
+  - source: 0x00C74CC0
+  - source: 0x00C7A65C
 # BWGameSpy's L"Username already in use." and MPFEMessageObject's type descriptor name contain
 # words that read as code addresses; they are text, not pointers.
   - source: 0x00A3D3AC
@@ -805,7 +840,6 @@ block_relocations:
 # LHSystem's IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
   - source: 0x00CA45D4
     end: 0x00CA47D6
-# GInfoFileTable::InfoFiles entries ending in "txt\0" read as 0x00747874, inside Town::ProcessTownEmergency.
 # The script keyword "..._DEPTH" ends in "PTH\0", which reads as 0x00485450, inside LH3DCreature::StateSwitch.
   - source: 0x00CA81D4
 # MeshLodInfo's triangle tables (LH3DIsland) hold pairs of vertex indices that read as code addresses.
@@ -2020,6 +2054,11 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@GSpellIconInfo@@2PAV1@A'
     addend: 0x260
+# The map shield destructor walks backward from one past the array.
+  - source: 0x00747747
+    type: x86_abs32
+    target: '?Infos@GMapShieldInfo@@2PAV1@A'
+    addend: 0x218
 # SpellWater: references from code no function symbol covers.
   - source: 0x007497A2
     type: x86_abs32
