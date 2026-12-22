@@ -31,6 +31,8 @@
 CRITICAL_SECTION            LHScreen::CriticalSection;
 static IDirectInputA*       gDirectInput;
 static IDirectInputDeviceA* gMouseDevice;
+// BW1W120 00c34188 BW1M119 null
+static uint32_t UnusedStatic = 1;
 
 static inline LH_RETURN BlitToScreen(LHSurface* source, LHRegion* region, LHRegion* position, LH_SCREEN_BUFFER buffer)
 {

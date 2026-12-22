@@ -372,11 +372,19 @@ if config.version == "BW1W100":
     for _dead_function in ["_GetSaveFileNameA@4", "_GetOpenFileNameA@4"]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
     # Utils's GUtils::DrawTextBox has no callers in 1.00; /OPT:REF dropped it and the
-    # LHText and LHDraw members that only it calls.
+    # LHDraw member that only it calls.
+    config.base_ldflags.append(
+        "/alternatename:?EmbossedBox16@LHDraw@@QAE?AW4LH_RETURN@@JJJJVLHPixel16@@0EEK@Z=_abort"
+    )
+    # LHText's LHText::Draw has no callers in 1.00; /OPT:REF dropped it with
+    # LHText::DrawActualTextSprites and the LHDraw members only that calls.
     for _dead_function in [
-        "?StringHeight@LHText@@QAEHPAD0@Z",
-        "?Draw@LHText@@QAEHJJPADK@Z",
-        "?EmbossedBox16@LHDraw@@QAE?AW4LH_RETURN@@JJJJVLHPixel16@@0EEK@Z",
+        "?OneColorSprite16@LHDraw@@QAE?AW4LH_RETURN@@JJPAULHSprite@@VLHPixel16@@K@Z",
+        "?OneColorSprite24@LHDraw@@QAE?AW4LH_RETURN@@JJPAULHSprite@@ULHColor@@K@Z",
+        "?Sprite16@LHDraw@@QAEHJJPAULHSprite@@@Z",
+        "?Sprite24@LHDraw@@QAEHJJPAULHSprite@@@Z",
+        "?HVLine16@LHDraw@@QAE?AW4LH_RETURN@@JJJJVLHPixel16@@K@Z",
+        "?HVLine24@LHDraw@@QAE?AW4LH_RETURN@@JJJJULHColor@@K@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
     # camerahelp's CameraHelp::DrawStats has no callers in 1.00; /OPT:REF dropped it and
@@ -2002,7 +2010,7 @@ config.libs = [
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHDrawSprite.cpp", progress_category="sdk"),
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHDrawScaledSprite.cpp", progress_category="sdk"),
             Object(Matching, "Lionhead/LHLib/ver5.0/LHSurface.cpp", progress_category="sdk"),
-            Object(NonMatching, "Lionhead/LHLib/ver5.0/LHText.cpp", progress_category="sdk"),
+            Object(Matching, "Lionhead/LHLib/ver5.0/LHText.cpp", progress_category="sdk"),
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHHeap2.cpp", progress_category="sdk", extra_cflags=["/GX"]),
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHMouse.cpp", progress_category="sdk", extra_cflags=["/GX"]),
             Object(Matching, "Lionhead/LHLib/ver5.0/LHString.cpp", progress_category="sdk", extra_cflags=["/GX", "/Ob0"]),
