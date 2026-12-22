@@ -148,7 +148,7 @@ void HandStateGrain::PStartTimedPour(bool clamp_hand, float total_time, float he
 	Pouring = true;
 	PourProgress = 0.0f;
 	ClampHand = clamp_hand;
-	ClampedHandPos = Hand->GetPos();
+	ClampedHandPos = Hand->position;
 }
 
 void HandStateGrain::PSetCtr(Creature* creature)
@@ -209,7 +209,7 @@ static LHPoint LastHandPos;
 
 void HandStateGrain::Update(float dt, LHMatrix* buffer)
 {
-	LHPoint oldPos = Hand->GetPos();
+	LHPoint oldPos = Hand->position;
 	LHPoint oldMovement = HandMovement;
 
 	if (Hand->HeldObject == NULL)
@@ -219,26 +219,27 @@ void HandStateGrain::Update(float dt, LHMatrix* buffer)
 
 	HandStateHolding::Update(dt, buffer);
 
-	Hand->HandPhysics.HandPos = Hand->GetPos();
-	LastHandPos = Hand->GetPos();
-	HandMovement = Hand->GetPos() - oldPos;
+	Hand->HandPhysics.HandPos = Hand->position;
+	LastHandPos = Hand->position;
+	HandMovement = Hand->position - oldPos;
 
-	float   invDt = 1.0f / dt;
-	LHPoint velocity = (Hand->GetPos() - oldPos) * invDt;
+	float   invDt = (1.0f / dt);
+	LHPoint velocity = (Hand->position - oldPos) * invDt;
 	HandVelocity.Update(dt, velocity);
 	Hand->HandPhysics.ThrowVelocity = HandVelocity.GetValue();
 
-	LHPoint sideways(oldMovement.z, 0.0f, -oldMovement.x);
+	LHPoint sideways = LHPoint(oldMovement.z, 0.0f, -oldMovement.x);
 	float   lateral = 0.0f;
 	if (sideways.Normalize() != 0.0f)
 	{
 		lateral = HandMovement * sideways;
 	}
-	LateralAcceleration.Update(dt, lateral * invDt * invDt);
+	lateral *= invDt * invDt;
+	LateralAcceleration.Update(dt, lateral);
 
 	float   angle = 0.0f;
-	LHPoint oldDirection(oldMovement.x, 0.0f, oldMovement.z);
-	LHPoint direction(HandMovement.x, 0.0f, HandMovement.z);
+	LHPoint oldDirection = LHPoint(oldMovement.x, 0.0f, oldMovement.z);
+	LHPoint direction = LHPoint(HandMovement.x, 0.0f, HandMovement.z);
 	if (oldDirection.GetNormeSq() > 0.0001f && direction.GetNormeSq() > 0.0001f)
 	{
 		angle = acos(direction * oldDirection / (direction.GetNorme() * oldDirection.GetNorme()));
@@ -251,16 +252,10 @@ void HandStateGrain::Update(float dt, LHMatrix* buffer)
 
 	static bool spinFromTurnRate = false;
 	if (spinFromTurnRate)
-	{
 		spin.y = -TurnRate.GetValue();
-	}
 	else if (speed > 0.0001f)
-	{
 		spin.y = -LateralAcceleration.GetValue() / speed;
-	}
 	else
-	{
 		spin.y = 0.0f;
-	}
 	Hand->HandPhysics.ThrowAngularVelocity = spin;
 }
