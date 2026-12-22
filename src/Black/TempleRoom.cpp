@@ -371,7 +371,8 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 		widthScale = (float)fabs(localHigh.z - localLow.z) / ((256.0f / ScrollTextAreaWidth) * 256.0f);
 		heightScale = (float)fabs(localHigh.y - localLow.y) / ((256.0f / ScrollTextAreaHeight) * 256.0f);
 	}
-	do
+	bool32_t done = false;
+	while (!done)
 	{
 		memset(ScrollLine, 0, sizeof(ScrollLine));
 		text = GetNextScrollLine(text);
@@ -481,7 +482,11 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 				}
 			}
 		}
-	} while (text != NULL);
+		else
+		{
+			done = true;
+		}
+	}
 	texture->GetSRamTex()->UnlockLock256x256();
 	return ScrollLineCounter * ScrollLineHeight;
 }
