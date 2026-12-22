@@ -1379,10 +1379,10 @@ void ZR_SurfRevol::DefineProperties(PropertyList* list)
 	AtomCreateRule::DefineProperties(list);
 	list->AddIntegerProperty("FunctionIndex", &FunctionIndex, 0, 2);
 	list->AddFileNameProperty("TextureFileName", &TextureFileName, "raw");
-	list->AddBoolProperty("UseAdditiveAlpha", &UseAdditiveAlpha);
-	list->AddBoolProperty("MaterialUpdateZBuffer", &MaterialUpdateZBuffer);
-	list->AddBoolProperty("MaterialSetDoubleSided", &MaterialSetDoubleSided);
-	list->AddBoolProperty("MaterialUseTextureAlpha", &MaterialUseTextureAlpha);
+	list->AddBoolProperty("UseAdditiveAlpha", &MaterialProps.Additive);
+	list->AddBoolProperty("MaterialUpdateZBuffer", &MaterialProps.AlphaBlend);
+	list->AddBoolProperty("MaterialSetDoubleSided", &MaterialProps.cull);
+	list->AddBoolProperty("MaterialUseTextureAlpha", &MaterialProps.Transparent);
 	list->AddIntegerProperty("TextureHeight", &TextureHeight, 0, 256);
 	list->AddIntegerProperty("TextureWidth", &TextureWidth, 0, 256);
 	list->AddFloatProperty("SpeedU", &SpeedU, 0.0f, 2.0f);

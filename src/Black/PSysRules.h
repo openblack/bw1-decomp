@@ -7,8 +7,9 @@
 
 #include <chlasm/AllMeshes.h> /* For enum MESH_LIST, enum ANIM_LIST */
 
-#include <Lionhead/LH3DLib/development/LHPoint.h>   /* For LHPoint */
-#include <Lionhead/LH3DLib/development/LHRegionF.h> /* For LHRegionF */
+#include <Lionhead/LH3DLib/development/LH3DMaterial.h> /* For struct MaterialProperties */
+#include <Lionhead/LH3DLib/development/LHPoint.h>      /* For LHPoint */
+#include <Lionhead/LH3DLib/development/LHRegionF.h>    /* For LHRegionF */
 
 #include "GTPointer.h"            /* For GTPointer */
 #include "KPSplineInterpolator.h" /* For KPSplineInterpolator */
@@ -4548,7 +4549,7 @@ public:
 		GJVector<LHPoint>               BasePositions;
 		long                            NumU;
 		long                            NumV;
-		long                            field_0x5c;
+		float                           field_0x5c;
 
 		// BW1W120 006861a0 BW1M119 0140ba80
 		virtual ~CollectionData();
@@ -4571,52 +4572,49 @@ public:
 	void OffsetVertices(const GJVector<LHPoint>& base_positions, long num_u, long num_v, GJVector<LHPoint>* positions,
 	                    float phase) const;
 	// BW1W120 00685f40 BW1M119 inlined
-	void        OffsetUVs(const GJVector<UVCoord>& base_uvs, long num_u, long num_v, GJVector<UVCoord>* uvs,
-	                      float phase) const;
-	std::string TextureFileName;
-	bool        UseAdditiveAlpha;
-	bool        MaterialUpdateZBuffer;
-	bool        MaterialSetDoubleSided;
-	uint8_t     field_0x3f;
-	bool        MaterialUseTextureAlpha;
-	uint8_t     field_0x41;
-	uint8_t     field_0x42;
-	uint8_t     field_0x43;
-	long        TextureHeight;
-	long        TextureWidth;
-	float       SpeedU;
-	float       SpeedV;
-	long        NumU;
-	long        NumV;
-	bool        UseSphere;
-	bool        FadeAlphas;
-	bool        ChangeSpecColor;
-	uint8_t     field_0x5f;
-	float       MaxUVChange;
-	float       MaxVertexChange;
-	uint32_t    field_0x68;
-	bool        ClampToLandscape;
-	bool        DoRaiseAboveLandscape;
-	uint8_t     field_0x6e;
-	uint8_t     field_0x6f;
-	float       HeightAboveLandscape;
-	float       RaiseAboveLandscapeRadius;
-	float       AlphaFadeIn;
-	float       AlphaFadeOut;
-	uint32_t    field_0x80;
-	float       Scale;
-	bool        UseLighting;
-	uint8_t     field_0x89;
-	uint8_t     field_0x8a;
-	uint8_t     field_0x8b;
-	long        FunctionIndex;
-	long        ColorA;
-	long        ColorR;
-	long        ColorG;
-	long        ColorB;
-	long        SpecColorR;
-	long        SpecColorG;
-	long        SpecColorB;
+	void OffsetUVs(const GJVector<UVCoord>& base_uvs, long num_u, long num_v, GJVector<UVCoord>* uvs,
+	               float phase) const;
+
+	std::string        TextureFileName;
+	MaterialProperties MaterialProps;
+	uint8_t            field_0x41;
+	uint8_t            field_0x42;
+	uint8_t            field_0x43;
+	long               TextureHeight;
+	long               TextureWidth;
+	float              SpeedU;
+	float              SpeedV;
+	long               NumU;
+	long               NumV;
+	bool               UseSphere;
+	bool               FadeAlphas;
+	bool               ChangeSpecColor;
+	uint8_t            field_0x5f;
+	float              MaxUVChange;
+	float              MaxVertexChange;
+	float              ChangeFrequency;
+	bool               ClampToLandscape;
+	bool               DoRaiseAboveLandscape;
+	uint8_t            field_0x6e;
+	uint8_t            field_0x6f;
+	float              HeightAboveLandscape;
+	float              RaiseAboveLandscapeRadius;
+	float              AlphaFadeIn;
+	float              AlphaFadeOut;
+	float              field_0x80;
+	float              Scale;
+	bool               UseLighting;
+	uint8_t            field_0x89;
+	uint8_t            field_0x8a;
+	uint8_t            field_0x8b;
+	long               FunctionIndex;
+	long               ColorA;
+	long               ColorR;
+	long               ColorG;
+	long               ColorB;
+	long               SpecColorR;
+	long               SpecColorG;
+	long               SpecColorB;
 };
 static_assert(sizeof(ZR_SurfRevol) == 0xac, "Data type is of wrong size");
 
