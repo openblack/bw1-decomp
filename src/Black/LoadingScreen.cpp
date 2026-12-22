@@ -6,6 +6,8 @@
 #include <windows.h>
 #include <mmsystem.h> /* For timeGetTime */
 
+#include <re_common.h> /* For CLAMPED */
+
 #include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
 
@@ -15,7 +17,7 @@
 #include <Lionhead/LH3DLib/development/LH3DText.h>      /* For GatheringText */
 #include <Lionhead/LH3DLib/development/LHVideoPlayer.h> /* For LHVideoPlayer */
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>             /* For LHSys */
-#include <Lionhead/LHLib/ver5.0/LHWin.h>                /* For operator new(size_t, const char*, uint32_t) */
+#include <Lionhead/LHLib/ver5.0/LHWin.h>                /* For NEW */
 #include <Lionhead/LHLog/ver4.0/LHRegistry.h>           /* For RegistryRetrieveULong */
 #include <Lionhead/LHLog/ver4.0/LHSPrintf.h>            /* For LHSPrintfW */
 
@@ -23,6 +25,7 @@
 #include "Game.h"          /* For GGame */
 #include "HelpText.h"      /* For HelpTextDataBase */
 #include "PlayerProfile.h" /* For PlayerProfile */
+#include "Setup.h"         /* For SCRIPT_TEXT_NON_BREAKING_SPACE */
 
 // Loading screen palette, as 0xAARRGGBB.
 #define TIP_PANEL_COLOUR          0xA0808080 // Translucent grey band behind the tip text
@@ -40,13 +43,32 @@
 #define TEXT_RGB        255, 255, 255 // Tip text, video and "please wait" text
 #define TEXT_SHADOW_RGB 0, 0, 0
 
-// Tip n is help text HELP_TEXT_TOTD_01 + n, for n in 1..NUM_TIPS.
-#define NUM_TIPS 34
+#ifdef VERSION_BW1WCI
+#define FIRST_TIP_TEXT HELP_TEXT_CREATURE_ISLE_TOTD_01
+#define NUM_TIPS       (HELP_TEXT_CREATURE_ISLE_TOTD_19 - HELP_TEXT_CREATURE_ISLE_TOTD_01 + 1)
+#else
+#define FIRST_TIP_TEXT HELP_TEXT_TOTD_01
+#define NUM_TIPS       34
+#endif
+#define TIP_NUMBER(text) ((text) - FIRST_TIP_TEXT)
+
+#ifdef VERSION_BW1WCI
+#define ALL_TIPS_PLAY_COUNT 5
+#endif
+
+#define LOADING_BAR_SWEEP_WIDTH     120
+#define LOADING_FRAME_MIN_INTERVAL  150
+#define LOADING_FRAME_MAX_TIME_STEP 350
+
+#ifdef VERSION_BW1W100
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - 2)
+#endif
 
 static int LoadingBarDuration = 15000;
 bool       LoadingScreen::Active = true;
 
-static char16_t      TipText[0x800];
+static wchar_t       TipText[0x800];
 static float         unused;
 int                  LoadingScreen::Time = 0;
 static int           unused2 = 0;
@@ -68,13 +90,17 @@ void MakeTipVideo()
 		delete GGame::TipVideo;
 		GGame::TipVideo = NULL;
 	}
-	GGame::TipVideo = new ("C:\\dev\\MP\\Black\\LoadingScreen.cpp", 68) LHVideoPlayer;
-	GGame::TipVideo->Init(".\\data\\tips.bik", true, true);
+	GGame::TipVideo = NEW(68) LHVideoPlayer;
+	GGame::TipVideo->Init(LOADING_SCREEN_TIP_VIDEO_PATH, true, true);
 	GGame::TipVideo->CurrentFrame = -1;
+#ifdef VERSION_BW1WCI
+	GGame::TipVideo->CurrentFrame = TipNumber + 1;
+#else
 	if (GGame::TipVideo->Bink != NULL)
 	{
 		BinkGoto(GGame::TipVideo->Bink, TipNumber + 1, 0);
 	}
+#endif
 	GGame::TipVideo->UnpackNextFrame();
 	LH3DRender::StartFrame();
 	GGame::TipVideo->CopyToTextures();
@@ -94,6 +120,11 @@ void ClearTipVideo()
 
 void DrawLoading(float fade, float progress)
 {
+	int left;
+	int top;
+	int right;
+	int bottom;
+
 	if (fade > 0.0f)
 	{
 		if (GGame::TipVideo == NULL)
@@ -102,27 +133,11 @@ void DrawLoading(float fade, float progress)
 		}
 		if (GGame::TipVideo != NULL)
 		{
-			float videoFade;
-			if ((fade - 0.5f) * 2.0f > 0.0f)
-			{
-				videoFade = min((fade - 0.5f) * 2.0f, 1.0f);
-			}
-			else
-			{
-				videoFade = 0.0f;
-			}
-			float alpha;
-			if (fade * 2.0f > 1.0f)
-			{
-				alpha = 1.0f;
-			}
-			else
-			{
-				alpha = fade * 2.0f;
-			}
+			float videoFade = CLAMPED((fade - 0.5f) * 2.0f, 0.0f, 1.0f);
+			float alpha = fade * 2.0f > 1.0f ? 1.0f : fade * 2.0f;
 
-			int screenWidth = LHSys::TheSystem.screen.width;
-			int screenHeight = LHSys::TheSystem.screen.height;
+			int screenWidth = LHSys::TheSystem.screen.Width();
+			int screenHeight = LHSys::TheSystem.screen.Height();
 			int textLeft = screenWidth * 0.125f;
 			int textRight = screenWidth * 0.875f;
 			int textTop = screenWidth * 0.6f;
@@ -176,15 +191,17 @@ void DrawLoading(float fade, float progress)
 			                    TIP_PANEL_COLOUR, 0, 0);
 
 			int   fontSize = screenWidth / 20 - 2;
-			float textHeight = font->DrawTextA(TipText, textLeft, textTop, textTop, textRight, textBottom, textBottom,
-			                                   textTop, LH3DTech::g_info_transform.NearClip * 1.5f, fontSize,
-			                                   &LH3DColor(TEXT_RGB, alphaByte), 1, 0, 1);
-			while (textHeight >= textBottom - textTop && fontSize > 8)
+			float textHeight;
+			for (;;)
 			{
-				fontSize -= 2;
 				textHeight = font->DrawTextA(TipText, textLeft, textTop, textTop, textRight, textBottom, textBottom,
 				                             textTop, LH3DTech::g_info_transform.NearClip * 1.5f, fontSize,
 				                             &LH3DColor(TEXT_RGB, alphaByte), 1, 0, 1);
+				if (textHeight < textBottom - textTop || fontSize <= 8)
+				{
+					break;
+				}
+				fontSize -= 2;
 			}
 
 			float textOffset = ((textBottom - textTop) - textHeight) * 0.5f;
@@ -195,19 +212,20 @@ void DrawLoading(float fade, float progress)
 			                textTop + textOffset, LH3DTech::g_info_transform.NearClip * 1.5f, fontSize,
 			                &LH3DColor(TEXT_RGB, alphaByte), 1, 1, 1);
 
-			float                versionSize = LHSys::TheSystem.screen.width * 0.02f;
-			static char16_t      versionText[0x100] = {0};
+#ifndef VERSION_BW1W100
+			float                versionSize = LHSys::TheSystem.screen.Width() * 0.02f;
+			static wchar_t       versionText[0x100] = {0};
 			static unsigned long gameVersion = 0;
 			static unsigned long developerPatch = 0;
 			if (versionText[0] == 0)
 			{
 				LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_CURRENT_USER);
-				if (RegistryRetrieveULong("Software\\Lionhead Studios Ltd\\Black & White", "GameVersion",
+				if (RegistryRetrieveULong(LOADING_SCREEN_REGISTRY_KEY, LOADING_SCREEN_GAME_VERSION_VALUE,
 				                          &gameVersion) != LH_OK)
 				{
 					gameVersion = 100;
 				}
-				if (RegistryRetrieveULong("Software\\Lionhead Studios Ltd\\Black & White", "IsDeveloperPatch",
+				if (RegistryRetrieveULong(LOADING_SCREEN_REGISTRY_KEY, LOADING_SCREEN_DEVELOPER_PATCH_VALUE,
 				                          &developerPatch) != LH_OK)
 				{
 					developerPatch = 0;
@@ -215,61 +233,58 @@ void DrawLoading(float fade, float progress)
 				swprintf(versionText, L"V%01d.%02d%s", gameVersion / 100, gameVersion % 100,
 				         developerPatch ? LHSPrintfW(L" Beta %d", developerPatch).Text : L"");
 			}
-			uint16_t  versionScreenWidth = LHSys::TheSystem.screen.width;
-			LH3DColor versionColor(BACKDROP_RGB, alphaByte);
-			uint16_t  versionScreenHeight = LHSys::TheSystem.screen.height;
-			float     versionWidth = font->GetStringWidth(versionText, wcslen(versionText), versionSize);
-			font->DrawTextRaw(versionText, wcslen(versionText), versionScreenWidth - versionWidth - 2.0f,
-			                  versionScreenHeight - versionSize - 2.0f, LH3DTech::g_info_transform.NearClip * 1.5f,
-			                  versionSize, &versionColor, 0, NULL, 0.0f, 4096.0f);
+			font->DrawTextRaw(versionText, wcslen(versionText),
+			                  LHSys::TheSystem.screen.Width() -
+			                      font->GetStringWidth(versionText, wcslen(versionText), versionSize, 1.0f) - 2.0f,
+			                  LHSys::TheSystem.screen.Height() - versionSize - 2.0f,
+			                  LH3DTech::g_info_transform.NearClip * 1.5f, versionSize,
+			                  &LH3DColor(BACKDROP_RGB, alphaByte), 0, NULL, 0.0f, 4096.0f);
+#endif
 
-			int left = videoX - 1;
-			int top = videoY - 1;
-			int right = videoWidth + videoX + 1;
-			int bottom = videoHeight + videoY + 1;
-			int border = LHSys::TheSystem.screen.width / 50;
+			left = videoX - 1;
+			top = videoY - 1;
+			right = videoWidth + videoX + 1;
+			bottom = videoHeight + videoY + 1;
+			int border = LHSys::TheSystem.screen.Width() / 50;
 			SetupThing::unadjust(left, top);
 			SetupThing::unadjust(right, bottom);
 			SetupThing::unadjustsize(border);
-			float barBottom = border * 2.5f;
-			float barTop = border * 1.5f;
-			SetupThing::DrawBevBox(left, bottom + barTop, right, bottom + barBottom, 1, 16, -1, -1);
+			SetupThing::DrawBevBox(left, bottom + border * 1.5f, right, bottom + border * 2.5f, 1, 16, -1, -1);
 
 			float phase = progress - (int)progress;
 			float phaseA = phase * 2.0f;
 			float phaseB = (phase - 0.5f) * 2.0f;
 
-			int barWidth = right - left + 120;
-			int sweepStart = phaseA * barWidth + left - 60.0f;
-			int sweepEnd = sweepStart + 120;
-			sweepStart = sweepStart > left + 3 ? (min(sweepStart, right - 3)) : left + 3;
-			sweepEnd = sweepEnd > left + 3 ? (min(sweepEnd, right - 3)) : left + 3;
-			SetupThing::DrawBox(left + 3, bottom + barTop + 3.0f, sweepStart, bottom + barBottom - 4.0f,
+			int sweepStart = phaseA * (right - left + LOADING_BAR_SWEEP_WIDTH) + left - 60.0f;
+			int sweepEnd = sweepStart + LOADING_BAR_SWEEP_WIDTH;
+			sweepStart = CLAMPED(sweepStart, left + 3, right - 3);
+			sweepEnd = CLAMPED(sweepEnd, left + 3, right - 3);
+			SetupThing::DrawBox(left + 3, bottom + border * 1.5f + 3.0f, sweepStart, bottom + border * 2.5f - 4.0f,
 			                    LOADING_BAR_SWEEP_COLOUR, LOADING_BAR_SWEEP_COLOUR, LOADING_BAR_SWEEP_COLOUR,
 			                    LOADING_BAR_SWEEP_COLOUR, 0, 1);
-			SetupThing::DrawBox(sweepStart, bottom + barTop + 3.0f, sweepEnd, bottom + barBottom - 4.0f,
+			SetupThing::DrawBox(sweepStart, bottom + border * 1.5f + 3.0f, sweepEnd, bottom + border * 2.5f - 4.0f,
 			                    LOADING_BAR_SWEEP_COLOUR, 0, 0, LOADING_BAR_SWEEP_COLOUR, 0, 1);
 
-			barWidth = right - left + 120;
-			sweepStart = phaseB * barWidth + left - 60.0f;
-			sweepEnd = sweepStart + 120;
-			sweepStart = sweepStart > left + 3 ? (min(sweepStart, right - 3)) : left + 3;
-			sweepEnd = sweepEnd > left + 3 ? (min(sweepEnd, right - 3)) : left + 3;
-			SetupThing::DrawBox(left + 3, bottom + barTop + 3.0f, sweepStart, bottom + barBottom - 3.0f,
+			sweepStart = phaseB * (right - left + LOADING_BAR_SWEEP_WIDTH) + left - 60.0f;
+			sweepEnd = sweepStart + LOADING_BAR_SWEEP_WIDTH;
+			sweepStart = CLAMPED(sweepStart, left + 3, right - 3);
+			sweepEnd = CLAMPED(sweepEnd, left + 3, right - 3);
+			SetupThing::DrawBox(left + 3, bottom + border * 1.5f + 3.0f, sweepStart, bottom + border * 2.5f - 3.0f,
 			                    LOADING_BAR_SHADOW_COLOUR, LOADING_BAR_SHADOW_COLOUR, LOADING_BAR_SHADOW_COLOUR,
 			                    LOADING_BAR_SHADOW_COLOUR, 0, 1);
-			SetupThing::DrawBox(sweepStart, bottom + barTop + 3.0f, sweepEnd, bottom + barBottom - 3.0f,
+			SetupThing::DrawBox(sweepStart, bottom + border * 1.5f + 3.0f, sweepEnd, bottom + border * 2.5f - 3.0f,
 			                    LOADING_BAR_SHADOW_COLOUR, 0, 0, LOADING_BAR_SHADOW_COLOUR, 0, 1);
-			SetupThing::DrawBox(left + 3, bottom + barTop + 3.0f, right - 4, bottom + border * 1.8f + 3.0f,
+			SetupThing::DrawBox(left + 3, bottom + border * 1.5f + 3.0f, right - 4, bottom + border * 1.8f + 3.0f,
 			                    LOADING_BAR_SHADOW_COLOUR, LOADING_BAR_SHADOW_COLOUR, 0, 0, 0, 1);
-			SetupThing::DrawBox(left + 3, bottom + barTop + 3.0f, border * 0.3f + (left + 3), bottom + barBottom - 4.0f,
-			                    LOADING_BAR_SHADOW_COLOUR, 0, 0, LOADING_BAR_SHADOW_COLOUR, 0, 1);
+			SetupThing::DrawBox(left + 3, bottom + border * 1.5f + 3.0f, border * 0.3f + (left + 3),
+			                    bottom + border * 2.5f - 4.0f, LOADING_BAR_SHADOW_COLOUR, 0, 0,
+			                    LOADING_BAR_SHADOW_COLOUR, 0, 1);
 
-			SetupThing::DrawAlpha = alphaByte / 2;
 			left -= border;
 			right += border;
 			top -= border;
 			bottom += border;
+			SetupThing::DrawAlpha = alphaByte / 2;
 			SetupThing::DrawBox(left, top, left + border, top + border, 48 / 256.0f, 0 / 256.0f, 54 / 256.0f,
 			                    6 / 256.0f, SetupThing::ButtonMaterial, NULL, 1, -SETUP_NO_CLIP, SETUP_NO_CLIP, false,
 			                    100.0f);
@@ -315,23 +330,48 @@ void StartTipOfTheDayText()
 {
 	static bool firstTip = true;
 	float       fade = 0.0f;
-	int         tip = (timeGetTime() >> 4) % NUM_TIPS;
+#ifdef VERSION_BW1WCI
+	LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_CURRENT_USER);
+	unsigned long playCount = 0;
+	if (RegistryRetrieveULong(LOADING_SCREEN_REGISTRY_KEY, LOADING_SCREEN_PLAY_COUNT_VALUE, &playCount) != LH_OK)
+	{
+		playCount = 0;
+	}
+	playCount++;
+	RegistrySetULong(LOADING_SCREEN_REGISTRY_KEY, LOADING_SCREEN_PLAY_COUNT_VALUE, playCount);
+	TipNumber = -1;
+	while (TipNumber < 0)
+	{
+		TipNumber = (timeGetTime() >> 4) % NUM_TIPS;
+		if (playCount < ALL_TIPS_PLAY_COUNT && (TipNumber == TIP_NUMBER(HELP_TEXT_CREATURE_ISLE_TOTD_02) ||
+		                                        TipNumber == TIP_NUMBER(HELP_TEXT_CREATURE_ISLE_TOTD_12) ||
+		                                        TipNumber == TIP_NUMBER(HELP_TEXT_CREATURE_ISLE_TOTD_13) ||
+		                                        TipNumber == TIP_NUMBER(HELP_TEXT_CREATURE_ISLE_TOTD_19)))
+		{
+			TipNumber = -1;
+		}
+	}
+#else
+	int tip = (timeGetTime() >> 4) % NUM_TIPS;
 	if (PlayerProfile::GetNumberOfProfiles() == 0)
 	{
 		TipNumber = 0;
 	}
 	else
 	{
-		for (TipNumber = tip + 1; TipNumber == 29 || TipNumber == 32; TipNumber = TipNumber % NUM_TIPS + 1)
+		for (TipNumber = tip + 1;
+		     TipNumber == TIP_NUMBER(HELP_TEXT_TOTD_30) || TipNumber == TIP_NUMBER(HELP_TEXT_TOTD_33);
+		     TipNumber = TipNumber % NUM_TIPS + 1)
 		{
 		}
 	}
+#endif
 	if (GGame::TipVideo == NULL)
 	{
 		MakeTipVideo();
 	}
 	TipShowing = true;
-	TipHelpTextIndex = TipNumber + HELP_TEXT_TOTD_01;
+	TipHelpTextIndex = TipNumber + FIRST_TIP_TEXT;
 	wcscpy(TipText, HelpTextDataBase::HelpTextDatabase.GetHelpText(TipHelpTextIndex));
 	for (int i = 0; i < (int)wcslen(TipText); i++)
 	{
@@ -339,7 +379,7 @@ void StartTipOfTheDayText()
 		{
 			for (; TipText[i] != 0; i++)
 			{
-				if (iswspace(TipText[i]) || TipText[i] == 0xF8FE)
+				if (iswspace(TipText[i]) || TipText[i] == SCRIPT_TEXT_NON_BREAKING_SPACE)
 				{
 					break;
 				}
@@ -352,10 +392,13 @@ void StartTipOfTheDayText()
 	{
 		while (fade < 1.0)
 		{
-			if (GGame::TipVideo->Bink != NULL)
+#ifndef VERSION_BW1WCI
+			LHVideoPlayer* video = GGame::TipVideo;
+			if (video->Bink != NULL)
 			{
-				BinkService(GGame::TipVideo->Bink);
+				BinkService(video->Bink);
 			}
+#endif
 			if (fade > 1.0f)
 			{
 				fade = 1.0f;
@@ -383,18 +426,18 @@ void RenderLoadingFrame(bool flip)
 			lastTime = now;
 			LoadingScreen::Time = 1;
 		}
-		if (now - lastTime >= 150)
+		if (now - lastTime >= LOADING_FRAME_MIN_INTERVAL)
 		{
-			int loadingTime = LoadingScreen::Time;
-			if (GGame::LoadingFrameEnabled == LOADING_FRAME_ANIMATED && now - lastTime > 350)
+			if (GGame::LoadingFrameEnabled == LOADING_FRAME_ANIMATED)
 			{
-				loadingTime += 350;
+				LoadingScreen::Time = now - lastTime > LOADING_FRAME_MAX_TIME_STEP
+				                          ? LoadingScreen::Time + LOADING_FRAME_MAX_TIME_STEP
+				                          : LoadingScreen::Time + (now - lastTime);
 			}
 			else
 			{
-				loadingTime += now - lastTime;
+				LoadingScreen::Time += now - lastTime;
 			}
-			LoadingScreen::Time = loadingTime;
 			lastTime = now;
 			if (!LHSys::TheSystem.screen.IsAppMinimized())
 			{
@@ -406,9 +449,9 @@ void RenderLoadingFrame(bool flip)
 				{
 					LH3DRender::StartFrame();
 					int alpha = (LoadingScreen::Time - PleaseWaitDelay) / 2;
-					SetupThing::DrawAlpha = alpha > 0 ? (min(alpha, 255)) : 0;
-					int screenWidth = LHSys::TheSystem.screen.width;
-					int middle = LHSys::TheSystem.screen.height >> 1;
+					SetupThing::DrawAlpha = CLAMPED(alpha, 0, 255);
+					int screenWidth = LHSys::TheSystem.screen.Width();
+					int middle = LHSys::TheSystem.screen.Height() >> 1;
 					int top = middle - 30;
 					int bottom = middle + 30;
 					int edge = screenWidth * 0.4f;
@@ -426,7 +469,7 @@ void RenderLoadingFrame(bool flip)
 					                    0);
 					SetupThing::DrawLine(-1, top, screenWidth, top, PLEASE_WAIT_LINE_COLOUR, 0, 0.0f, 100.0f);
 					SetupThing::DrawLine(-1, bottom, screenWidth, bottom, PLEASE_WAIT_LINE_COLOUR, 0, 0.0f, 100.0f);
-					char16_t* text = HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_85);
+					wchar_t* text = HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_85);
 					SetupThing::DrawTextWrap(101, 201, 701, 401, 401, true, text, GetBigTextSize(),
 					                         &LH3DColor(TEXT_SHADOW_RGB, 255), true, false);
 					SetupThing::DrawTextWrap(100, 200, 700, 400, 400, true, text, GetBigTextSize(),

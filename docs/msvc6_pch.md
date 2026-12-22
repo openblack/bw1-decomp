@@ -449,7 +449,7 @@ shares it) or of our sources.
   Mac-named statics or the unit's own, placed by the executable, in hash order): `Base`,
   `Belief`, `CPUCheck`, `EditorIconBase`, `GestureSystem`, `GestureSystemData`,
   `GestureSystemDataList`, `GestureSystemMatch`, `GestureSystemSamples`, `Language`, `LivingStates`,
-  `MPFEConditionMessages`, `MPFECreatureDownload`, `MPFEDatabase`, `PlayerMessage`,
+  `LoadingScreen`, `MPFEConditionMessages`, `MPFECreatureDownload`, `MPFEDatabase`, `PlayerMessage`,
   `SpellShield`, `TotemStatue`, `VillagerStates`, `WorshipTotem`. Either mechanism gives
   this. `/YX` needs no twenty overrides set by hand (and `CPUCheck`'s leading includes, DirectDraw's, are its own), and it
   fits the GestureSystem files: five are in
@@ -460,11 +460,9 @@ shares it) or of our sources.
   `MagicObjectInfo`, `PSysBase`, `PSysBeam` and `ScriptDLL`
   have no ctype guard in 1.20 and 1.30, `RandomBuildingPlacement` none in 1.20
   and `GameOptionsRoom` and `MPFEConnectionStatus` none in 1.30 (an include that changed between
-  versions). `LoadingScreen` has the guard but calls `_iswspace`, which `<ctype.h>` gives only
-  before the standard library (after it, `iswspace` is an inline `iswctype` call). Their targets
-  show the PCH where they can be tested, and it did not carry `<string>` (§3); ours reaches it
-  through `BlackPCH.h` in 1.20 and 1.30, which would give them the guard or the inline
-  call, so they are built without it in those two versions and with it in 1.00, 1.10 and
+  versions). Their targets show the PCH where they can be tested, and it did not carry
+  `<string>` (§3); ours reaches it through `BlackPCH.h` in 1.20 and 1.30, which would give them
+  the guard, so they are built without it in those two versions and with it in 1.00, 1.10 and
   Creature Isle. They get it back once `<string>` moves to the header that gave the other units
   the guard.
 
