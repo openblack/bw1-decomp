@@ -1978,6 +1978,15 @@ add_relocations:
     type: x86_abs32
     target: '?g_circle@GWater@@2PAUCircle@1@A'
     addend: 0xE00C
+# CreatureRoomCamera::UpdateMain indexes HighlightSizes from its first focus point (0x31): the displacement is HighlightSizes - 0x188.
+  - source: 0x0077A65C
+    type: x86_abs32
+    target: _HighlightSizes
+    addend: -0x188
+  - source: 0x0077A663
+    type: x86_abs32
+    target: _HighlightSizes
+    addend: -0x184
 # UniverseRoom::~UniverseRoom's jump to PictureRoomBase::~PictureRoomBase (dtk leaves it unrelocated).
   - source: 0x0078C6E7
     type: x86_rel32

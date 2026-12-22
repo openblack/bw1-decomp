@@ -2770,6 +2770,15 @@ add_relocations:
     type: x86_abs32
     target: '?g_circle@GWater@@2PAUCircle@1@A'
     addend: 0xE00C
+# CreatureRoomCamera::UpdateMain indexes HighlightSizes from its first focus point (0x31): the displacement is HighlightSizes - 0x188.
+  - source: 0x007120AC
+    type: x86_abs32
+    target: _HighlightSizes
+    addend: -0x188
+  - source: 0x007120B3
+    type: x86_abs32
+    target: _HighlightSizes
+    addend: -0x184
 # libcpmt's string.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list.
   - source: 0x00729250
     type: x86_abs32

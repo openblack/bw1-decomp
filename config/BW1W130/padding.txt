@@ -6769,7 +6769,12 @@
 0x00789786 copy_run 0x00789478  # ChallengeRoom
 0x007897B6 jmp_run 0x00789786  # ChallengeRoom
 0x00789D26 copy_run 0x00789CE6  # ChallengeRoom
+0x0078EC0B call_rel32 0x004034F9  # CreatureRoomCamera
+0x0078EC35 jmp_run 0x0078EC0B  # CreatureRoomCamera
+0x0078EC92 jmp_run 0x0078EC33  # CreatureRoomCamera
+0x0078ECD6 jmp_run 0x0078EC92  # CreatureRoomCamera
 0x0078F27A padding_bytes cde956faffff  # CreatureRoomCamera
+0x0078FE41 copy_run 0x0078F27A  # CreatureRoomCamera
 0x0078FEFB padding_bytes e8f935c7ff  # CreditsRoom
 0x0078FF25 copy_run 0x0078FEFB  # CreditsRoom
 0x007900B3 padding_bytes d80d24e6a100d91de963feffff  # CreditsRoom
