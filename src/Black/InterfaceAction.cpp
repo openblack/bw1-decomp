@@ -56,7 +56,6 @@
 #include "SoundTag.h"
 #include "SpellSeed.h"
 #include "Villager.h"
-#include "LandscapeHand.h" /* For HandRadius, HandPosOnLand, HandIsOverLand */
 
 // clang-format off
 InterfaceActionStateTableEntry InterfaceActionStateTableEntry::StateTable[INTERFACE_ACTION_STATE_LAST] = {

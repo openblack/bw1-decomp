@@ -703,4 +703,11 @@ static_assert(offsetof(GInterface, interface_collide) == 0x3b0, "GInterface coll
 #endif // VERSION_BW1WCI
 static_assert(sizeof(LHFastPointer<CHand>) == 4, "GInterface hand pointer size is incorrect");
 
+// BW1W120 00bf3578 BW1M119 01979af4
+extern float HandRadius;
+// BW1W120 00d1a3a0 BW1M119 01b24308
+extern LHPoint HandPosOnLand;
+// BW1W120 00d2017c BW1M119 01b24304
+extern bool32_t HandIsOverLand;
+
 #endif /* BW1_DECOMP_INTERFACE_INCLUDED_H */
