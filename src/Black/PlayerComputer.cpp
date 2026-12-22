@@ -470,6 +470,24 @@ GComputerPlayer::GComputerPlayer(GPlayer* player, float hand_speed, float seen_r
 	}
 }
 
+void GComputerPlayer::Init()
+{
+	if (DecisionPlayer == NULL)
+	{
+		DecisionPlayer = NEW(789) CPDecisionPlayer;
+	}
+	if (ActionState == NULL)
+	{
+		ActionState = NEW(804) PlayerActionState(this, Player->GetPlayerNumber(), GetHandSpeed());
+	}
+	ProcessAllDesires = false;
+	WasBusy = true;
+	field_0x1d4 = 0;
+	NothingToDoTurn = 0;
+	ProcessMode = COMPUTER_PLAYER_PROCESS_MODE_INTERRUPTIBLE;
+	CreatureSizeMode = -1;
+}
+
 SCRIPT_OBJECT_TYPE GComputerPlayer::GetScriptObjectType()
 {
 	return SCRIPT_OBJECT_TYPE_COMPUTER_PLAYER;
@@ -481,6 +499,17 @@ void GComputerPlayer::SaveExtraData(GameOSFile& file)
 {
 	uint32_t playerNumber = GetPlayer()->GetPlayerNumber();
 	file.WriteIt(playerNumber);
+}
+
+float GComputerPlayer::ActionEffectivenessAtPosTowards(const MapCoords& towards, const MapCoords& pos)
+{
+	float angle = pos.GetAngle(towards);
+	return ActionEffectivenessAtPos(pos + GUtils::GetPosFromAngle(angle, HandSpeed * 2.0f));
+}
+
+void GComputerPlayer::ClearAction()
+{
+	ActionState->Clear();
 }
 
 bool32_t GComputerAttitudeToPlayer::Load(GameOSFile& file)
@@ -551,6 +580,67 @@ MapCoords GComputerPlayer::GetHandPos()
 	return ActionState->Pos;
 }
 
+float GComputerPlayer::GetDesireDistanceModifier(float distance, float max_distance)
+{
+	return GUtils::SigmoidThreshold(-0.9f, -(distance / max_distance));
+}
+
+float GComputerPlayer::GetDesireDistanceModifier(GameThingWithPos* object)
+{
+	return GetDesireDistanceModifier(GetHandPos().GetDistance(object->Pos), GetMaxDistance());
+}
+
+float GComputerPlayer::GetDesireDistanceModifier(const MapCoords& pos)
+{
+	return GetDesireDistanceModifier(GetHandPos().GetDistance(pos), GetMaxDistance());
+}
+
+float GComputerPlayer::GetMaxDistance()
+{
+	return GetPlayer()->InfluencePower;
+}
+
+void GComputerPlayer::DropObjectInHand(CPDesireNode& node)
+{
+	ActionState->DropObjectInHand();
+}
+
+void GComputerPlayer::SetCastRequested(MAGIC_TYPE type)
+{
+	CastRequestCount[type]++;
+}
+
+void GComputerPlayer::ClearCastRequested(MAGIC_TYPE type)
+{
+	CastRequestCount[type] = 0;
+}
+
+float GComputerPlayer::ActionEffectivenessAtPos(const MapCoords& pos)
+{
+	if (Influence::CalculatePlayerInfluence(pos, GetPlayer(), 0, INFL_CALC_TYPE_DEFAULT, 1) > 0.0f)
+	{
+		return 1.0f;
+	}
+	MapCoords nearest;
+	nearest.Clear();
+	if (GetPlayer()->FindNearestPosInsideInfluence(pos, nearest))
+	{
+		float distance = pos.GetDistance(nearest);
+		float modifier = GUtils::GetDistanceModifier(
+			distance, GetPlayer()->GetTempFirstInterfaceStatus()->influence->GetMaximumDistance());
+		if (modifier >= 0.01)
+		{
+			return modifier * modifier;
+		}
+	}
+	return 0.0f;
+}
+
+float GComputerPlayer::CastEffectivenessAtPos(const MapCoords& pos, MAGIC_TYPE type)
+{
+	return ActionEffectivenessAtPos(pos);
+}
+
 void GComputerPlayer::ValidateLookAndLearn()
 {
 	GComputerLookAndLearn* learn = LookAndLearn.head;
@@ -566,6 +656,177 @@ void GComputerPlayer::ValidateLookAndLearn()
 	}
 }
 
+void GComputerPlayer::Reset()
+{
+	Active = false;
+	if (Player != NULL && Player->type == PLAYER_TYPE_COMPUTER)
+	{
+		Player->type = PLAYER_TYPE_0;
+	}
+	Initialised = false;
+	if (ActionState != NULL)
+	{
+		ActionState->OnClearMap();
+	}
+	Seen.ToBeDeletedAll();
+	SpellCasts.ToBeDeletedAll();
+	NothingToDoTurn = 0;
+	LookAndLearn.DeleteEach();
+	Queue.DeleteAll();
+}
+
+void GComputerPlayer::NewProcess()
+{
+	Pos = GetHandPos();
+	ValidateSpells();
+	ValidateLookAndLearn();
+	GComputerSeen::ValidateAll(Seen);
+	GComputerPlayerQueue::ValidateAll(*this);
+	if (ActionState != NULL)
+	{
+		ActionState->CheckForDeletedObjectsInAgenda();
+	}
+	if (!Active || Paused || IsGameInPause())
+	{
+		return;
+	}
+	if (!Initialised)
+	{
+		InGameInit();
+	}
+	ProcessSeen();
+	ProcessLeashes();
+	fn_006573D0();
+	if (ProcessMode == COMPUTER_PLAYER_PROCESS_MODE_SIMPLE)
+	{
+		if (ActionState->IsBusy())
+		{
+			ProcessActionState();
+			return;
+		}
+		if (!DecisionsPaused)
+		{
+			return;
+		}
+		if (GComputerPlayerQueue::ForceNext(*this))
+		{
+			return;
+		}
+		if (DecisionPlayer->ProcessOneGameTurn(this) < COMPUTER_PLAYER_MIN_DESIRE)
+		{
+			return;
+		}
+		DecisionPlayer->PerformDecidedAction(this);
+	}
+	else if (ProcessMode == COMPUTER_PLAYER_PROCESS_MODE_INTERRUPTIBLE)
+	{
+		if (ActionState->IsBusy() || DecisionsPaused)
+		{
+			ProcessActionState();
+			WasBusy = true;
+			if (!DecisionsPaused)
+			{
+				float desire = DecisionPlayer->NewProcessOneGameTurn(this);
+				if (!ActionState->Uninterruptible)
+				{
+					if (desire - DecisionPlayer->PerformedDesire > DecisionPlayer->PerformedDesire)
+					{
+						DecisionPlayer->PerformDecidedAction(this);
+					}
+				}
+			}
+			return;
+		}
+		if (GComputerPlayerQueue::ForceNext(*this))
+		{
+			return;
+		}
+		uint32_t nothingToDoTurn = NothingToDoTurn;
+		if ((nothingToDoTurn != 0 &&
+		     GGame::g_game->data.GameTurn - nothingToDoTurn < COMPUTER_PLAYER_THOUGHT_DELAY_TURNS) ||
+		    WasBusy)
+		{
+			WasBusy = false;
+			return;
+		}
+		if (DecisionPlayer->ProcessOneGameTurn(this) > 0.0f)
+		{
+			ActionState->Uninterruptible = false;
+			DecisionPlayer->PerformDecidedAction(this);
+			NothingToDoTurn = 0;
+		}
+		else
+		{
+			NothingToDoTurn = GGame::g_game->data.GameTurn;
+		}
+	}
+}
+
+// BW1W120 00c00b08 BW1M119 019992e0
+static int ComputerPlayerSaveMarker = -1;
+
+bool32_t GComputerPlayer::Save(GameOSFile& file)
+{
+	if (GameThingWithPos::Save(file))
+	{
+		file.WritePtr(Player);
+		file.WritePtr(ActionState);
+		file.WriteSafe(SpellCasts);
+		file.WriteSafe(Seen);
+		file.WriteSafe(Queue);
+		file.WriteIt(HandSpeed);
+		file.WriteIt(SeenRadius);
+		file.WriteIt(MaxSeen);
+		file.WriteIt(Initialised);
+		file.WriteIt(ComputerPlayerSaveMarker);
+		file.WriteArray(CastRequestCount, MAGIC_TYPE_LAST);
+		file.WriteIt(MaxRequestedCastCost);
+		file.WriteIt(Active);
+		file.WriteIt(Paused);
+		file.WriteIt(DecisionsPaused);
+		file.WriteIt(CreatureSizeMode);
+		file.WritePtrArray((GameThing**)AttitudeToPlayer, _PLAYER_NAME_COUNT);
+		if (DecisionPlayer != NULL)
+		{
+			DecisionPlayer->Save(file);
+		}
+		return true;
+	}
+	return false;
+}
+
+bool32_t GComputerPlayer::Load(GameOSFile& file)
+{
+	if (GameThingWithPos::Load(file))
+	{
+		file.ReadPtr((GameThing**)&Player);
+		DecisionPlayer = NULL;
+		file.ReadPtr((GameThing**)&ActionState);
+		file.ReadSafe(SpellCasts);
+		file.ReadSafe(Seen);
+		file.ReadSafe(Queue);
+		file.ReadIt(HandSpeed);
+		file.ReadIt(SeenRadius);
+		file.ReadIt(MaxSeen);
+		file.ReadIt(Initialised);
+		file.ReadIt(ComputerPlayerSaveMarker);
+		file.ReadArray(CastRequestCount);
+		file.ReadIt(MaxRequestedCastCost);
+		file.ReadIt(Active);
+		file.ReadIt(Paused);
+		file.ReadIt(DecisionsPaused);
+		file.ReadIt(CreatureSizeMode);
+		file.ReadPtrArray((GameThing**)AttitudeToPlayer);
+		Init();
+		if (DecisionPlayer != NULL)
+		{
+			DecisionPlayer->Load(file);
+		}
+		return true;
+	}
+	return false;
+}
+
 bool GComputerAttitudeToPlayer::SaveAttitude(LHOSFile& file)
 {
 	file.Write(&Attitude, sizeof(Attitude), NULL);
@@ -576,6 +837,60 @@ bool GComputerAttitudeToPlayer::LoadAttitude(LHOSFile& file)
 {
 	file.Read(&Attitude, sizeof(Attitude), NULL);
 	return true;
+}
+
+float GComputerPlayer::GetMyCreaturesDesireToLearnSpell(MAGIC_TYPE magic_type)
+{
+	if (GetPlayer() != NULL && GetPlayer()->GetCreature() != NULL)
+	{
+		float progress =
+			min(1.0f, (float)GetPlayer()->GetCreature()->mind->learning.NumTimesMagicActionSeen[magic_type] /
+		                  GetPlayer()->GetCreature()->NumTimesMagicActionMustBeSeenBeforeItIsLearnt(magic_type));
+		return (1.0f - progress) * GetDesireToUseCreature();
+	}
+	return 0.0f;
+}
+
+void GComputerPlayer::ToBeDeleted(bool32_t delete_now)
+{
+	if (DecisionPlayer != NULL)
+	{
+		delete DecisionPlayer;
+		DecisionPlayer = NULL;
+	}
+	if (ActionState != NULL)
+	{
+		ActionState->ToBeDeleted(delete_now);
+		ActionState = NULL;
+	}
+	Seen.ToBeDeletedAll();
+	for (int i = 0; i < _PLAYER_NAME_COUNT; i++)
+	{
+		if (AttitudeToPlayer[i] != NULL)
+		{
+			AttitudeToPlayer[i]->ToBeDeleted(false);
+			AttitudeToPlayer[i] = NULL;
+		}
+	}
+	if (GetPlayer() != NULL)
+	{
+		GetPlayer()->ComputerPlayer = NULL;
+	}
+	for (GComputerSpellCast* spellCast = SpellCasts.GetHead(); spellCast != NULL;)
+	{
+		GComputerSpellCast* next = SpellCasts.FindNext(spellCast);
+		spellCast->ToBeDeleted(false);
+		spellCast = next;
+	}
+	for (GComputerLookAndLearn* learn = LookAndLearn.Get(); learn != NULL;)
+	{
+		GComputerLookAndLearn* next = learn->next;
+		delete learn;
+		learn = next;
+	}
+	LookAndLearn.Clear();
+	Queue.DeleteAll();
+	GameThingWithPos::ToBeDeleted(delete_now);
 }
 
 void GComputerPlayer::OnEndOfClearMap()
@@ -659,6 +974,166 @@ GComputerSeen* GComputerSeen::GetComputerSeen(LHLinkedList<GComputerSeen*>& list
 	return NULL;
 }
 
+void GComputerPlayer::ProcessSeen()
+{
+	if (Seen.count > MaxSeen && GGame::g_game->data.GameTurn % 500 == 0)
+	{
+		GComputerSeen::CleanList(Seen, 8000);
+	}
+	MapCoords handPos = GetHandPos();
+	MapCoords coords = handPos;
+	long      spiralX = 1;
+	long      spiralZ = 1;
+	int       count = 99999;
+	while (count != 0)
+	{
+		if (coords.InBounds() && coords.ToMap() != NULL)
+		{
+			if (!(GUtils::GetDistanceInMetres(handPos, coords) < 10.0f + SeenRadius))
+			{
+				return;
+			}
+			for (Object* object = coords.FindType(OBJECT_TYPE_ANY, NULL); object != NULL;
+			     object = coords.FindType(OBJECT_TYPE_ANY, object))
+			{
+				OneOffSpellSeed* seed = dynamic_cast<OneOffSpellSeed*>(object);
+				if (seed != NULL)
+				{
+					object = seed;
+				}
+				GComputerSeen* toSee = GComputerSeen::GetComputerSeen(Seen, object);
+				if (toSee != NULL)
+				{
+					GComputerSeen* seen = NEW(1248) GComputerSeen(toSee);
+					Seen.Add(seen);
+				}
+			}
+		}
+		count--;
+		coords += *GUtils::Spiral(spiralX, spiralZ);
+	}
+}
+
+bool32_t GComputerPlayer::GiveChildGameThingToGameThing(CPDesireNode& node)
+{
+	GameThingWithPos* relevant = dynamic_cast<GameThingWithPos*>(node.GetRelevantObject());
+	GameThingWithPos* child = dynamic_cast<GameThingWithPos*>(node.GetChildObject());
+	if (!ValidateObject(child != NULL, "No from object") || !ValidateObject(relevant != NULL, "No to object"))
+	{
+		return false;
+	}
+	if (ActionPickupObject(child))
+	{
+		PlayerSubActionArgument* argument = NEW(1322) PlayerSubActionArgument(relevant);
+		ActionState->AddSubAction(PLAYER_SUB_ACTION_DROP_OBJECT_IN_HAND_ON_OBJECT,
+		                          PlayerSubActionArgument::CreateList(argument));
+	}
+	return true;
+}
+
+bool32_t GComputerPlayer::GiveChildObjectToRelevantObject(CPDesireNode& node)
+{
+	GameThingWithPos* child = dynamic_cast<GameThingWithPos*>(node.GetChildObject());
+	GameThingWithPos* relevant = dynamic_cast<GameThingWithPos*>(node.GetRelevantObject());
+	if (child != NULL && relevant != NULL && ActionPickupObject(child))
+	{
+		PlayerSubActionArgument* argument = NEW(1341) PlayerSubActionArgument(relevant);
+		ActionState->AddSubAction(PLAYER_SUB_ACTION_DROP_OBJECT_IN_HAND_ON_OBJECT,
+		                          PlayerSubActionArgument::CreateList(argument));
+		return true;
+	}
+	return false;
+}
+
+float GComputerPlayer::FindSeenSpellSeed(MAGIC_TYPE magic_type, OneOffSpellSeed** seed)
+{
+	MapCoords        handPos = GetHandPos();
+	float            best = 0.0f;
+	OneOffSpellSeed* found = NULL;
+	for (LHLinkedNode<GComputerSeen*>* node = Seen.GetStart(); node != NULL; node = node->next.Get())
+	{
+		OneOffSpellSeed* spellSeed = dynamic_cast<OneOffSpellSeed*>(node->payload);
+		if (spellSeed != NULL && (magic_type == MAGIC_TYPE_NONE || magic_type == spellSeed->GetMagicInfo()->MagicType))
+		{
+			if (ActionEffectivenessAtPos(spellSeed->Pos) > 0.9f)
+			{
+				float modifier = GUtils::GetDistanceModifier(handPos.GetDistance(spellSeed->Pos), GetMaxDistance());
+				if (modifier > best)
+				{
+					best = modifier;
+					found = spellSeed;
+				}
+			}
+		}
+	}
+	if (found != NULL)
+	{
+		*seed = found;
+	}
+	return best;
+}
+
+void GComputerPlayer::fn_006573D0() {}
+
+void GComputerPlayer::InGameInit()
+{
+	Initialised = true;
+	GPlayer* player = GetPlayer();
+	if (player != NULL && player->citadel.Get() != NULL)
+	{
+		ActionState->HandPoint = player->citadel.Get()->Pos.GetLHPoint();
+		if (player->citadel.Get() != NULL && player->citadel.Get()->GetCitadelHeart() != NULL &&
+		    GetPlayer()->creature.Get() == NULL && GGame::g_game->SkirmishGame != 0 &&
+		    !GGame::g_game->IsMultiplayerGame())
+		{
+			MapCoords coords;
+			coords.Clear();
+			coords = player->citadel.Get()->GetCitadelHeart()->Pos;
+			coords.SetMetersX(coords.MetersX() + 50.0f);
+			if (player->citadel.Get()->GetCitadelHeart() != NULL)
+			{
+				LHPoint position;
+				player->citadel.Get()->GetCitadelHeart()->Game3dObject->GetExtraPos(CITADEL_HEART_ENTRANCE_EXTRA_POS,
+				                                                                    &position);
+				GLandscape::ConvertLandscapePointToMapCoord(position, coords);
+			}
+			CreateCreatureFromFile((CREATURE_TYPE)GAME_RAND(897, CREATURE_TYPE_LAST), coords,
+			                       "ComputerControlledCreature");
+		}
+	}
+	else
+	{
+		ActionState->HandPoint.Set(2150.0f, 0.0f, 2620.0f);
+	}
+	if (player != NULL && player != GGame::g_game->MyPlayer() && player->creature.Get() != NULL)
+	{
+		if (CreatureSizeMode >= 0 && GGame::g_game->MyPlayer()->creature.Get() != NULL)
+		{
+			float size = GGame::g_game->MyPlayer()->creature.Get()->GetCreature3D()->Size1;
+			size = (GAME_FLOAT_RAND(914, 0.3f) + 0.9f) * size;
+			player->creature.Get()->GetCreature3D()->SetSize(size);
+			player->creature.Get()->physical->Size = size;
+		}
+		if (GetCreature() != NULL && player->type == PLAYER_TYPE_COMPUTER)
+		{
+			GetCreature()->BalanceKnowlegeForComputerPlayer();
+		}
+	}
+	NothingToDoTurn = 0;
+}
+
+void GComputerPlayer::ProcessActionState()
+{
+	if (!ActionState->Process() && DecisionPlayer->RelevantChild != NULL)
+	{
+		DecisionPlayer->RelevantChild->Suppression *= 0.5f;
+	}
+	if (!ActionState->IsBusy())
+	{
+		PerformingForcedAction = false;
+	}
+}
+
 GComputerLookAndLearn::GComputerLookAndLearn(CPDesireNode* node, GameThing* object, float& value, int count,
                                              unsigned long time)
 {
@@ -669,6 +1144,23 @@ GComputerLookAndLearn::GComputerLookAndLearn(CPDesireNode* node, GameThing* obje
 	LastValue = StartValue = value;
 	StartTurn = GGame::g_game->data.GameTurn;
 	Count = count;
+}
+
+GComputerLookAndLearn* GComputerPlayer::FindLookAndLearn(GameThing* object)
+{
+	for (GComputerLookAndLearn* learn = LookAndLearn.head; learn != NULL; learn = learn->next)
+	{
+		if (learn->Object == object)
+		{
+			return learn;
+		}
+	}
+	return NULL;
+}
+
+void GComputerPlayer::AddLookAndLearn(CPDesireNode* node, GameThing* object, float& value, int count,
+                                      unsigned long time)
+{
 }
 
 bool32_t GComputerLookAndLearn::UpdateAndValidate()
@@ -699,4 +1191,192 @@ bool32_t GComputerLookAndLearn::UpdateAndValidate()
 	}
 	Node->LearntValue *= 0.5f;
 	return false;
+}
+
+bool32_t GComputerPlayer::ValidateObject(bool32_t valid, char* failure_text)
+{
+	return ActionState->ValidateSetup(valid, failure_text);
+}
+
+void GComputerPlayer::SetSpeed(float speed)
+{
+	HandSpeed = speed;
+	if (ActionState != NULL)
+	{
+		ActionState->HandSpeed = speed;
+	}
+}
+
+void GComputerPlayer::ForceComputerPlayerToPointAndPause(LHPoint& point)
+{
+	if (ActionState != NULL)
+	{
+		ClearAction();
+		ActionState->HandSpeed = HandSpeed;
+		ActionState->DropObjectInHand();
+		PlayerSubActionArgument* argument = NEW(1475) PlayerSubActionArgument(point);
+		ActionState->AddSubAction(PLAYER_SUB_ACTION_SET_HAND_TO_POS, PlayerSubActionArgument::CreateList(argument));
+		ActionState->AllSubActionsAddedNow();
+		PerformingForcedAction = true;
+		DecisionsPaused = true;
+	}
+}
+
+void GComputerPlayer::ForceComputerPlayerToPointAndPauseDirectY(LHPoint& point)
+{
+	if (ActionState != NULL)
+	{
+		ClearAction();
+		ActionState->HandSpeed = HandSpeed;
+		ActionState->DropObjectInHand();
+		PlayerSubActionArgument* argument = NEW(1490) PlayerSubActionArgument(point);
+		ActionState->AddSubAction(PLAYER_SUB_ACTION_SET_HAND_TO_POS_DIRECT_Y,
+		                          PlayerSubActionArgument::CreateList(argument));
+		ActionState->AllSubActionsAddedNow();
+		PerformingForcedAction = true;
+		DecisionsPaused = true;
+	}
+}
+
+void GComputerPlayer::ForceComputerPlayerToMoveToPointAndPause(LHPoint& point, float hand_speed)
+{
+	if (ActionState != NULL)
+	{
+		ClearAction();
+		ActionState->HandSpeed = hand_speed;
+		ActionState->DropObjectInHand();
+		PlayerSubActionArgument* argument = NEW(1505) PlayerSubActionArgument(point);
+		ActionState->AddSubAction(PLAYER_SUB_ACTION_MOVE_HAND_TO_POS, PlayerSubActionArgument::CreateList(argument));
+		ActionState->AllSubActionsAddedNow();
+		PerformingForcedAction = true;
+		DecisionsPaused = true;
+	}
+}
+
+void GComputerPlayer::ForceComputerPlayerToMoveToPointAndPauseDirectYInterpolation(LHPoint& point, float hand_speed)
+{
+	if (ActionState != NULL)
+	{
+		ClearAction();
+		ActionState->HandSpeed = hand_speed;
+		ActionState->DropObjectInHand();
+		PlayerSubActionArgument* argument = NEW(1520) PlayerSubActionArgument(point);
+		ActionState->AddSubAction(PLAYER_SUB_ACTION_MOVE_HAND_TO_POS_DIRECT_Y_INTERPOLATION,
+		                          PlayerSubActionArgument::CreateList(argument));
+		ActionState->AllSubActionsAddedNow();
+		PerformingForcedAction = true;
+		DecisionsPaused = true;
+	}
+}
+
+void GComputerPlayer::Pause(bool32_t paused)
+{
+	Paused = paused;
+	DecisionsPaused = paused;
+	SetSpeed(HandSpeed);
+}
+
+void GComputerPlayer::ClearActionAndQueue()
+{
+	ClearAction();
+	Queue.DeleteAll();
+}
+
+void GComputerPlayer::RequestCast(MAGIC_TYPE type)
+{
+	SetCastRequested(type);
+	float cost = GMagicInfo::Infos[type]->GetCreateCost();
+	MaxRequestedCastCost = max(MaxRequestedCastCost, cost);
+}
+
+void GComputerPlayer::ProcessLeashes()
+{
+	Creature* creature = GetCreature();
+	if (creature == NULL)
+	{
+		return;
+	}
+	GameThingWithPos* leashedTo = GetObjectCreatureLeashedTo();
+	if (leashedTo == NULL)
+	{
+		return;
+	}
+	GLeashStatus* leash = GetCreature()->GetPlayer()->GetLeaderInterfaceStatus()->LeashStatus;
+	if (leash->LeashType != LEASH_TYPE_EVIL)
+	{
+		return;
+	}
+	Creature* target = leashedTo->CastCreature();
+	if (target == NULL)
+	{
+		return;
+	}
+	if (Influence::CalculatePlayerInfluence(target->Pos, GetPlayer(), 0, INFL_CALC_TYPE_DEFAULT, 1) <= 0.0f ||
+	    GetCreature()->mind->agenda.CurrentPlan.CreatureDesire == CREATURE_DESIRE_TO_RESTORE_HEALTH)
+	{
+		leash->ObjectAttachedTo = NULL;
+		leash->SetOn(creature, 0);
+	}
+}
+
+bool GComputerPlayer::ActionPickupObject(GameThingWithPos* object)
+{
+	if (!(object->Flags &
+	      (GAME_THING_WITH_POS_FLAG_UNAVAILABLE_FOR_STATE_CHANGE | GAME_THING_WITH_POS_FLAG_IN_CREATURE_HAND)))
+	{
+		ActionState->AddSubAction(PLAYER_SUB_ACTION_PICK_UP_OBJECT,
+		                          PlayerSubActionArgument::CreateList(NEW(1712) PlayerSubActionArgument(object),
+		                                                              NEW(1713)
+		                                                                  PlayerSubActionArgument(GetHandSpeed())));
+		return true;
+	}
+	return false;
+}
+
+bool GComputerPlayer::IsGameInPause()
+{
+	HelpSystem* help = GGame::g_game->help_system;
+	bool32_t    widescreen = help->WideScreen && help->WideScreenControl;
+	if (Queue.count == 0 && !PerformingForcedAction)
+	{
+		if (help->WideScreen | widescreen)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+float GComputerPlayer::GetDesireToUseCreature()
+{
+	Creature* creature = GetCreature();
+	if (creature != NULL)
+	{
+		GInterfaceStatus* interfaceStatus = creature->GetInterfaceStatusLeashOn();
+		if (interfaceStatus != NULL)
+		{
+			float leashedTime =
+				(float)(uint32_t)(GGame::g_game->data.GameTurn - interfaceStatus->LeashStatus->TimeAttached);
+			if (leashedTime > 450.0f && !creature->IsFighting())
+			{
+				leashedTime = (leashedTime - 450.0f) * (1.0f / 450.0f);
+				float             life = creature->GetLife() > 0.5f ? 1.0f : creature->GetLife();
+				CreaturePhysical* body = creature->physical;
+				float             rest = body->Exhaustion < 0.5f ? 1.0f : 1.0f - body->Exhaustion;
+				float             energy = body->Energy > 0.5f ? 1.0f : body->Energy;
+				float             desire = life * energy * rest;
+				if (creature->mind->agenda.CurrentPlan.CreatureDesire == CREATURE_DESIRE_TO_RESTORE_HEALTH)
+				{
+					desire = 0.0f;
+				}
+				desire *= leashedTime;
+				return min(desire, 1.0f);
+			}
+		}
+		else
+		{
+			return 1.0f;
+		}
+	}
+	return 0.0f;
 }
