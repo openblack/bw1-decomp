@@ -3430,13 +3430,13 @@ public:
 	class CollectionData : public BaseCollectionModifierData
 	{
 	public:
-		bool FirstUpdate;
-		long NumEmitted;
-		long EmitTime;
+		bool  FirstUpdate;
+		float EmitTime;
+		long  NumEmitted;
 
 		// BW1W120 00560660 BW1M119 inlined
 		CollectionData(const AtomCollectionModifier* modifier)
-			: BaseCollectionModifierData(modifier), NumEmitted(0), EmitTime(0)
+			: BaseCollectionModifierData(modifier), EmitTime(0.0f), NumEmitted(0)
 		{
 			FirstUpdate = true;
 		}
@@ -3482,12 +3482,12 @@ public:
 		LHPoint Start;
 		LHPoint End;
 		bool    FirstUpdate;
+		float   EmitTime;
 		long    NumEmitted;
-		long    EmitTime;
 
 		// BW1W120 005606e0 BW1M119 inlined
 		CollectionData(const AtomCollectionModifier* modifier)
-			: BaseCollectionModifierData(modifier), NumEmitted(0), EmitTime(0)
+			: BaseCollectionModifierData(modifier), EmitTime(0.0f), NumEmitted(0)
 		{
 			Start = End = LHPoint(0.0f, 0.0f, 0.0f);
 			FirstUpdate = true;
@@ -3567,13 +3567,13 @@ public:
 	class CollectionData : public BaseCollectionModifierData
 	{
 	public:
-		bool FirstUpdate;
-		long NumEmitted;
-		long EmitTime;
+		bool  FirstUpdate;
+		float EmitTime;
+		long  NumEmitted;
 
 		// BW1W120 00560820 BW1M119 inlined
 		CollectionData(const AtomCollectionModifier* modifier)
-			: BaseCollectionModifierData(modifier), NumEmitted(0), EmitTime(0)
+			: BaseCollectionModifierData(modifier), EmitTime(0.0f), NumEmitted(0)
 		{
 			FirstUpdate = true;
 		}
