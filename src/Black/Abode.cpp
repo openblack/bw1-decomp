@@ -5,7 +5,6 @@
 #include <Lionhead/LH3DLib/development/LH3DMesh.h> /* For struct LH3DMesh */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>           /* For operator new(size_t, const char*, uint32_t) */
 #include <Lionhead/LH3DLib/development/PhysOb.h>   /* For struct PhysOb */
-#include <Lionhead/LH3DLib/development/LH3DTech.h>
 #include <math.h>
 #include "Alignment.h"
 #include "MapCoords.h"

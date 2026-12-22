@@ -190,7 +190,7 @@ public:
 	// BW1W120 00819690 BW1M119 01011e40 (LHCombined Release)
 	static void __fastcall UpdateWorldToCamera(LHMatrix& matrix, LHPoint& position, LHPoint& focus, bool set_look_at);
 	// BW1W120 inlined BW1M119 01095480
-	static uint32_t GetDeltaTime();
+	static int GetDeltaTime() { return g_delta_time; }
 	// BW1W120 inlined BW1M119 01038930
 	static int GetGameTimeInc() { return g_game_time_inc; }
 	// BW1W120 inlined BW1M119 01049620

@@ -31,6 +31,21 @@
 #include "GameOSFile.h"
 #include "Object.h"
 
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + ((line) < 363 ? 2 : (line) < 479 ? 59 : 81))
+
+// BW1WCI 00452ef0 BW1MCI119 011bc830
+static float GetRelativeHeadingFromVelocity(float heading, Object* object, float* pitch);
+#endif
+
+#ifndef VERSION_BW1WCI
+inline float CameraModeFollow::GetHeading() const
+{
+	return Heading;
+}
+#endif
+
 CameraModeFollow* CameraModeFollow::Create(GCamera* camera, GameThingWithPos* target, float zoom_time_scale,
                                            bool32_t relative_heading, bool32_t use_offsets)
 {
@@ -42,8 +57,7 @@ CameraModeFollow* CameraModeFollow::Create(GCamera* camera, GameThingWithPos* ta
 	{
 		return NULL;
 	}
-	return new ("C:\\dev\\MP\\Black\\CameraModeFollow.cpp", 30)
-		CameraModeFollow(camera, target, zoom_time_scale, relative_heading, use_offsets);
+	return NEW(30) CameraModeFollow(camera, target, zoom_time_scale, relative_heading, use_offsets);
 }
 
 CameraModeFollow::CameraModeFollow(GCamera* camera, GameThingWithPos* target, float zoom_time_scale,
@@ -69,11 +83,8 @@ CameraModeFollow::CameraModeFollow(GCamera* camera, GameThingWithPos* target, fl
 		Object* object = dynamic_cast<Object*>(target);
 		if (object && object->Game3dObject)
 		{
-			LHPoint origin(camera->CameraOriginZoomer.x.GetCurrentValue(),
-			               camera->CameraOriginZoomer.y.GetCurrentValue(),
-			               camera->CameraOriginZoomer.z.GetCurrentValue());
-			LHPoint delta = object->Game3dObject->matrix.GetPos() - origin;
-			float   distance = sqrt(delta.z * delta.z + delta.x * delta.x + delta.y * delta.y);
+			LHPoint origin = camera->CameraOriginZoomer.GetCurrentValue();
+			float   distance = object->Game3dObject->matrix.GetPos().GetDistance(origin);
 			float   maxDistance = GCamera::GetThingViewingDistance(Target);
 			float   minDistance = Target->GetHeight() * 2.0f;
 			distance = CLAMPED(distance, minDistance, maxDistance);
@@ -156,6 +167,37 @@ void CameraModeFollow::Save(GameOSFile* file)
 	WRITE_IT(*file, AutoReposition);
 }
 
+#ifdef VERSION_BW1WCI
+static float GetRelativeHeadingFromVelocity(float heading, Object* object, float* pitch)
+{
+	heading = angle_correct(heading);
+	LHPoint velocity(0.0f, 0.0f, 0.0f);
+	if (object->InPhysics)
+	{
+		object->GetPhysicsMovementDirection(&velocity);
+	}
+	else
+	{
+		velocity = (object->GetPos().Get3DPoint() - object->coords.Get3DPoint()) * CAMERA_FOLLOW_GAME_TURNS_PER_SECOND;
+	}
+
+	float turn = velocity.GetNorme() * LH3DTech::GetGameTimeInc() * CAMERA_FOLLOW_HEADING_TURN_RATE;
+	turn = CLAMPED(turn, 0.0f, 1.0f);
+	if (turn > CAMERA_FOLLOW_HEADING_MIN_TURN)
+	{
+		float velocityHeading = GCamera::GetHeadingFromPoints(LHPoint(0.0f, 0.0f, 0.0f), velocity);
+		float velocityPitch;
+		GCamera::GetHeadingAndPitchFromPoints(LHPoint(0.0f, 0.0f, 0.0f), velocity, &velocityHeading, &velocityPitch);
+		heading = angle_correct(angle_correct(velocityHeading - heading) * turn + heading);
+		if (pitch && velocityPitch > *pitch)
+		{
+			*pitch = angle_correct(angle_correct(velocityPitch - *pitch) * turn + *pitch);
+		}
+	}
+	return heading;
+}
+#endif
+
 void CameraModeFollow::SetToDestinationPosition()
 {
 	GameThingWithPos* focus = GetFocusThing();
@@ -168,7 +210,7 @@ void CameraModeFollow::SetToDestinationPosition()
 			pos = object->Game3dObject->matrix.GetPos();
 			camera->CameraHeadingZoomer.SetDestinationWithTime(pos + FocusOffset, 0.0f);
 			camera->CameraOriginZoomer.SetDestinationWithTime(pos + OriginOffset, 0.0f);
-			camera->time = CameraFollowBlendDuration;
+			camera->SetTime(CameraFollowBlendDuration);
 			return;
 		}
 	}
@@ -185,19 +227,22 @@ void CameraModeFollow::SetToDestinationPosition()
 			GLandscape::ConvertMapCoordToLandscapePoint(flockPos, point);
 			if (leader)
 			{
-				point.y += leader->GetHeight() * 0.5f;
+				float height = leader->GetHeight();
+				point.y += height * 0.5f;
 			}
 		}
 		else
 		{
 			GLandscape::ConvertMapCoordToLandscapePoint(focus->Pos, point);
-			point.y += focus->GetHeight() * 0.5f;
+			float height = focus->GetHeight();
+			point.y += height * 0.5f;
 		}
 		camera->CameraHeadingZoomer.SetPosition(point);
 	}
 	else if (GetComputerPlayerFocus() != -1)
 	{
-		GComputerPlayer* computer = GGame::g_game->GetPlayer(GetComputerPlayerFocus())->ComputerPlayer;
+		GPlayer*         player = GGame::g_game->GetPlayer(GetComputerPlayerFocus());
+		GComputerPlayer* computer = player->ComputerPlayer;
 		GLandscape::ConvertMapCoordToLandscapePoint(computer->GetHandPos(), point);
 		camera->CameraHeadingZoomer.SetPosition(point);
 	}
@@ -212,18 +257,21 @@ void CameraModeFollow::SetToDestinationPosition()
 			GLandscape::ConvertMapCoordToLandscapePoint(flockPos, targetPoint);
 			if (leader)
 			{
-				targetPoint.y += leader->GetHeight() * 0.5f;
+				float height = leader->GetHeight();
+				targetPoint.y += height * 0.5f;
 			}
 		}
 		else
 		{
 			GLandscape::ConvertMapCoordToLandscapePoint(Target->Pos, targetPoint);
-			targetPoint.y += Target->GetHeight() * 0.5f;
+			float height = Target->GetHeight();
+			targetPoint.y += height * 0.5f;
 		}
 	}
 	else if (GetComputerPlayerFollow() != -1)
 	{
-		GComputerPlayer* computer = GGame::g_game->GetPlayer(GetComputerPlayerFollow())->ComputerPlayer;
+		GPlayer*         player = GGame::g_game->GetPlayer(GetComputerPlayerFollow());
+		GComputerPlayer* computer = player->ComputerPlayer;
 		GLandscape::ConvertMapCoordToLandscapePoint(computer->GetHandPos(), targetPoint);
 	}
 	else
@@ -233,14 +281,41 @@ void CameraModeFollow::SetToDestinationPosition()
 
 	if (Target)
 	{
-		Pitch = Pitch > (PI_F / 13) ? Pitch : PI_F / 13;
+		Pitch = max(Pitch, PI_F / 13);
 		float heading = Heading;
 		if (RelativeHeading)
 		{
-			MobileWallHug* wallHug = dynamic_cast<MobileWallHug*>(Target);
-			if (wallHug)
+#ifdef VERSION_BW1WCI
+			if (RelativeHeading == CAMERA_FOLLOW_HEADING_BEST_POSITION)
 			{
-				heading -= wallHug->GameAngle * 2 * (PI_F / 2048) - HALF_PI_F;
+				LHPoint bestOrigin;
+				LHPoint bestFocus;
+				CameraModeNew3::SuggestBestCameraPos(GGame::g_game->GetCamera()->CameraOriginZoomer.GetDestination(),
+				                                     GGame::g_game->GetCamera()->CameraHeadingZoomer.GetDestination(),
+				                                     bestOrigin, bestFocus);
+				float bestHeading;
+				float bestPitch;
+				GCamera::GetHeadingAndPitchFromPoints(bestOrigin, bestFocus, &bestHeading, &bestPitch);
+				Heading = angle_correct(bestHeading);
+				heading = Heading;
+			}
+			else if (RelativeHeading == CAMERA_FOLLOW_HEADING_VELOCITY)
+			{
+				Object* object = dynamic_cast<Object*>(Target);
+				if (object)
+				{
+					Heading = GetRelativeHeadingFromVelocity(heading, object, &Pitch);
+					heading = Heading;
+				}
+			}
+			else
+#endif
+			{
+				MobileWallHug* wallHug = dynamic_cast<MobileWallHug*>(Target);
+				if (wallHug)
+				{
+					heading -= wallHug->GameAngle * 2 * PI_F / 2048 - HALF_PI_F;
+				}
 			}
 		}
 		GCamera::SetPointFromPointDistanceHeadingAndPitch(&point, targetPoint, ViewingDistance, heading, Pitch);
@@ -248,11 +323,11 @@ void CameraModeFollow::SetToDestinationPosition()
 	}
 	else if (GetComputerPlayerFollow() != -1)
 	{
-		Pitch = Pitch > (PI_F / 13) ? Pitch : PI_F / 13;
-		GCamera::SetPointFromPointDistanceHeadingAndPitch(&point, targetPoint, ViewingDistance, Heading, Pitch);
+		Pitch = max(Pitch, PI_F / 13);
+		GCamera::SetPointFromPointDistanceHeadingAndPitch(&point, targetPoint, ViewingDistance, GetHeading(), Pitch);
 		camera->CameraOriginZoomer.SetPosition(point);
 	}
-	camera->time = CameraFollowBlendDuration;
+	camera->SetTime(CameraFollowBlendDuration);
 }
 
 void CameraModeFollow::Update()
@@ -269,20 +344,23 @@ void CameraModeFollow::Update()
 	if (focus && focus->IsCreature())
 	{
 		Creature* creature = (Creature*)focus;
-		CreatureStatsDisplay::Interacting = FALSE;
-		CreatureStatsDisplay::Alpha = 0xff;
-		CreatureStatsDisplay::LifeLoss = 1.0f - creature->GetLife();
-		CreatureStatsDisplay::EnergyLoss = 1.0f - creature->physical->GetEnergy();
-		CreatureStatsDisplay::Exhaustion = creature->physical->GetExhaustion();
+#ifdef VERSION_BW1WCI
+		if (creature->GetPlayer() == GGame::g_game->MyPlayer() ||
+		    (creature->ConfinedToObject && creature->ConfinementObject->GetPlayer() == GGame::g_game->MyPlayer()))
+#endif
+		{
+			CreatureStatsDisplay::Interacting = false;
+			CreatureStatsDisplay::Alpha = 0xff;
+			CreatureStatsDisplay::LifeLoss = 1.0f - creature->GetLife();
+			CreatureStatsDisplay::EnergyLoss = 1.0f - creature->physical->GetEnergy();
+			CreatureStatsDisplay::Exhaustion = creature->physical->GetExhaustion();
+		}
 	}
 
 	if (UseOffsets && focus)
 	{
 		Object* object = dynamic_cast<Object*>(focus);
-		float   dx = FocusOffset.x - OriginOffset.x;
-		float   dy = FocusOffset.y - OriginOffset.y;
-		float   dz = FocusOffset.z - OriginOffset.z;
-		ViewingDistance = sqrt(dz * dz + dy * dy + dx * dx);
+		ViewingDistance = FocusOffset.GetDistance(OriginOffset);
 		if (object && object->Game3dObject)
 		{
 			LHPoint pos;
@@ -297,7 +375,7 @@ void CameraModeFollow::Update()
 			{
 				origin = closest;
 				camera->CameraOriginZoomer.SetDestinationWithTime(origin, time);
-				new ("C:\\dev\\MP\\Black\\CameraModeFollow.cpp", 363) CameraModeNew3(camera);
+				NEW(363) CameraModeNew3(camera);
 			}
 			return;
 		}
@@ -314,7 +392,8 @@ void CameraModeFollow::Update()
 			GLandscape::ConvertMapCoordToLandscapePoint(flockPos, point);
 			if (leader)
 			{
-				point.y += leader->GetHeight() * 0.5f;
+				float height = leader->GetHeight();
+				point.y += height * 0.5f;
 			}
 		}
 		else
@@ -325,13 +404,15 @@ void CameraModeFollow::Update()
 			{
 				point = object->Game3dObject->matrix.GetPos();
 			}
-			point.y += focus->GetHeight() * 0.5f;
+			float height = focus->GetHeight();
+			point.y += height * 0.5f;
 		}
 		camera->CameraHeadingZoomer.SetDestinationWithTime(point, time);
 	}
 	else if (GetComputerPlayerFocus() != -1)
 	{
-		GComputerPlayer* computer = GGame::g_game->GetPlayer(GetComputerPlayerFocus())->ComputerPlayer;
+		GPlayer*         player = GGame::g_game->GetPlayer(GetComputerPlayerFocus());
+		GComputerPlayer* computer = player->ComputerPlayer;
 		GLandscape::ConvertMapCoordToLandscapePoint(computer->GetHandPos(), point);
 		camera->CameraHeadingZoomer.SetDestinationWithTime(point, time);
 	}
@@ -347,7 +428,8 @@ void CameraModeFollow::Update()
 			GLandscape::ConvertMapCoordToLandscapePoint(flockPos, point);
 			if (leader)
 			{
-				point.y += leader->GetHeight() * 0.5f;
+				float height = leader->GetHeight();
+				point.y += height * 0.5f;
 			}
 		}
 		else
@@ -358,17 +440,47 @@ void CameraModeFollow::Update()
 			{
 				point = object->Game3dObject->matrix.GetPos();
 			}
-			point.y += Target->GetHeight() * 0.5f;
+			float height = Target->GetHeight();
+			point.y += height * 0.5f;
 		}
 
-		Pitch = Pitch > (PI_F / 13) ? Pitch : PI_F / 13;
-		float heading = Heading;
+		Pitch = max(Pitch, PI_F / 13);
+		float heading = GetHeading();
 		if (RelativeHeading)
 		{
-			MobileWallHug* wallHug = dynamic_cast<MobileWallHug*>(Target);
-			if (wallHug)
+#ifdef VERSION_BW1WCI
+			if (RelativeHeading == CAMERA_FOLLOW_HEADING_BEST_POSITION)
 			{
-				heading -= wallHug->GameAngle * 2 * (PI_F / 2048) - HALF_PI_F;
+				LHPoint bestOrigin;
+				LHPoint bestFocus;
+				CameraModeNew3::SuggestBestCameraPos(GGame::g_game->GetCamera()->CameraOriginZoomer.GetDestination(),
+				                                     GGame::g_game->GetCamera()->CameraHeadingZoomer.GetDestination(),
+				                                     bestOrigin, bestFocus);
+				float bestHeading;
+				float bestPitch;
+				GCamera::GetHeadingAndPitchFromPoints(bestOrigin, bestFocus, &bestHeading, &bestPitch);
+				Heading +=
+					angle_correct(bestHeading - Heading) * LH3DTech::GetDeltaTime() * CAMERA_FOLLOW_HEADING_TURN_RATE;
+				Heading = angle_correct(Heading);
+				heading = Heading;
+			}
+			else if (RelativeHeading == CAMERA_FOLLOW_HEADING_VELOCITY)
+			{
+				Object* object = dynamic_cast<Object*>(Target);
+				if (object)
+				{
+					heading = GetRelativeHeadingFromVelocity(heading, object, &Pitch);
+					Heading = heading;
+				}
+			}
+			else
+#endif
+			{
+				MobileWallHug* wallHug = dynamic_cast<MobileWallHug*>(Target);
+				if (wallHug)
+				{
+					heading -= wallHug->GameAngle * 2 * PI_F / 2048 - HALF_PI_F;
+				}
 			}
 		}
 		GCamera::SetPointFromPointDistanceHeadingAndPitch(&origin, point, ViewingDistance, heading, Pitch);
@@ -380,16 +492,17 @@ void CameraModeFollow::Update()
 			LHPoint bestFocus;
 			CameraModeNew3::SuggestBestCameraPos(origin, point, bestOrigin, bestFocus);
 			GCamera::GetHeadingAndPitchFromPoints(bestOrigin, bestFocus, &Heading, &Pitch);
-			Pitch = Pitch > (PI_F / 13) ? Pitch : PI_F / 13;
+			Pitch = max(Pitch, PI_F / 13);
 			GCamera::SetPointFromPointDistanceHeadingAndPitch(&origin, point, ViewingDistance, heading, Pitch);
 		}
 		camera->CameraOriginZoomer.SetDestinationWithTime(origin, time);
 	}
 	else if (GetComputerPlayerFollow() != -1)
 	{
-		Pitch = Pitch > (PI_F / 13) ? Pitch : PI_F / 13;
-		float            heading = Heading;
-		GComputerPlayer* computer = GGame::g_game->GetPlayer(GetComputerPlayerFollow())->ComputerPlayer;
+		Pitch = max(Pitch, PI_F / 13);
+		float            heading = GetHeading();
+		GPlayer*         player = GGame::g_game->GetPlayer(GetComputerPlayerFollow());
+		GComputerPlayer* computer = player->ComputerPlayer;
 		GLandscape::ConvertMapCoordToLandscapePoint(computer->GetHandPos(), origin);
 		GCamera::SetPointFromPointDistanceHeadingAndPitch(&origin, point, ViewingDistance, heading, Pitch);
 		camera->CameraOriginZoomer.SetDestinationWithTime(origin, time);
@@ -401,7 +514,7 @@ void CameraModeFollow::Update()
 	{
 		origin = closest;
 		camera->CameraOriginZoomer.SetDestinationWithTime(origin, time);
-		new ("C:\\dev\\MP\\Black\\CameraModeFollow.cpp", 479) CameraModeNew3(camera);
+		NEW(479) CameraModeNew3(camera);
 	}
 }
 
@@ -466,7 +579,7 @@ void CameraModeFollow::ProcessKeyMovement(uint16_t key)
 		}
 		else
 		{
-			new ("C:\\dev\\MP\\Black\\CameraModeFollow.cpp", 548) CameraModeNew3(camera);
+			NEW(548) CameraModeNew3(camera);
 		}
 	}
 
@@ -477,22 +590,13 @@ void CameraModeFollow::ProcessKeyMovement(uint16_t key)
 	if (UseOffsets)
 	{
 		OriginOffset.Sub(FocusOffset);
-		float px = OriginOffset.x;
-		float py = OriginOffset.y;
-		float pz = OriginOffset.z;
-		if (px != 0.0f || py != 0.0f || pz != 0.0f)
-		{
-			float inv = 1.0f / (float)sqrt(px * px + py * py + pz * pz);
-			OriginOffset.x = px * inv;
-			OriginOffset.y = py * inv;
-			OriginOffset.z = pz * inv;
-		}
+		OriginOffset.Normalise();
 		OriginOffset *= ViewingDistance;
 		OriginOffset.Add(FocusOffset);
 	}
 
 	if (GGame::g_game->MyInterface()->HandState.hand_state == HAND_STATE_GRIP_LANDSCAPE)
 	{
-		new ("C:\\dev\\MP\\Black\\CameraModeFollow.cpp", 565) CameraModeNew3(camera);
+		NEW(565) CameraModeNew3(camera);
 	}
 }
