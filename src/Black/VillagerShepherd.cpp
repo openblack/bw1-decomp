@@ -46,12 +46,16 @@ bool32_t Villager::ShepherdLookForFlock()
 
 Living* Villager::FindClosestFlockAnimal()
 {
-	Flock*  closestFlock = Flock::FindClosestFlock(Pos, VILLAGER_FLOCK_ANIMAL_SEARCH_DISTANCE);
-	Living* animal;
-	if (closestFlock == NULL ||
-	    (animal = closestFlock->FindClosestFlockMember(Pos, VILLAGER_FLOCK_MEMBER_SEARCH_DISTANCE, this)) == NULL)
-		return NULL;
-	return animal;
+	Flock* closestFlock = Flock::FindClosestFlock(Pos, VILLAGER_FLOCK_ANIMAL_SEARCH_DISTANCE);
+	if (closestFlock != NULL)
+	{
+		Living* animal = closestFlock->FindClosestFlockMember(Pos, VILLAGER_FLOCK_MEMBER_SEARCH_DISTANCE, this);
+		if (animal != NULL)
+		{
+			return animal;
+		}
+	}
+	return NULL;
 }
 
 bool32_t Villager::ShepherdMoveFlockToWater()
@@ -89,17 +93,17 @@ bool32_t Villager::ShepherdWaitForFlock()
 	ShepherdWaitTurns--;
 	if (ShepherdWaitTurns == 0)
 	{
-		unsigned int pending_state = ShepherdNextState;
-		if ((unsigned short)pending_state != 0)
+		unsigned int nextState = ShepherdNextState;
+		if ((uint16_t)nextState != 0)
 		{
-			SetTopState((VILLAGER_STATES)pending_state);
+			SetTopState((VILLAGER_STATES)nextState);
 			ShepherdNextState = 0;
-			return 1;
+			return true;
 		}
 		ShepherdWaitTurns = 20;
 		SetTopState(VILLAGER_STATE_SHEPHERD_DECIDE_WHAT_TO_DO_WITH_FLOCK);
 	}
-	return 1;
+	return true;
 }
 
 bool32_t Villager::ShepherdGotoFlock()
@@ -130,9 +134,9 @@ bool32_t Villager::ShepherdTakesControlOfFlock()
 		my_flock->AddLivingToFlock(this);
 		ShepherdWaitTurns = 50;
 		SetupMoveToObject(leader, VILLAGER_STATE_SHEPHERD_DECIDE_WHAT_TO_DO_WITH_FLOCK);
-		return 1;
+		return true;
 	}
-	return 0;
+	return false;
 }
 
 bool32_t Villager::ShepherdReleasesControlOfFlock()
@@ -142,9 +146,9 @@ bool32_t Villager::ShepherdReleasesControlOfFlock()
 		ShepherdWaitTurns = 20;
 		ShepherdNextState = VILLAGER_STATE_GO_HOME;
 		SetTopState(VILLAGER_STATE_SHEPHERD_WAIT_FOR_FLOCK);
-		return 1;
+		return true;
 	}
-	return 0;
+	return false;
 }
 
 bool32_t Villager::ExitShepherding(unsigned char state)
@@ -160,7 +164,7 @@ bool32_t Villager::ExitShepherding(unsigned char state)
 		}
 		flock = NULL;
 	}
-	return 1;
+	return true;
 }
 
 bool32_t Villager::ShepherdDecideWhatToDoWithFlock()
@@ -171,7 +175,7 @@ bool32_t Villager::ShepherdDecideWhatToDoWithFlock()
 		if (flock->Members.GetSize() < 2)
 		{
 			SetTopState(VILLAGER_STATE_SHEPHERD_RELEASES_CONTROL_OF_FLOCK);
-			return 0;
+			return false;
 		}
 		GTownDesireInfo* info = GetTown()->desire.GetInfo(TOWN_DESIRE_INFO_FOR_FOOD);
 		float            desire = GetTown()->GetDesire(TOWN_DESIRE_INFO_FOR_FOOD);
@@ -179,11 +183,11 @@ bool32_t Villager::ShepherdDecideWhatToDoWithFlock()
 		    (flock->Members.GetSize() > 2 || desire > 0.5f))
 		{
 			SetTopState(VILLAGER_STATE_SHEPHERD_TAKE_ANIMAL_FOR_SLAUGHTER);
-			return 1;
+			return true;
 		}
 		SetTopState(VILLAGER_STATE_SHEPHERD_MOVE_FLOCK_TO_WATER);
 	}
-	return 1;
+	return true;
 }
 
 bool32_t Villager::ShepherdMoveFlockBack()
@@ -200,14 +204,14 @@ bool32_t Villager::ShepherdMoveFlockBack()
 		SetSpeed(animal->speed, false);
 #endif
 		SetStateAnim();
-		return 1;
+		return true;
 	}
-	return 0;
+	return false;
 }
 
 bool32_t Villager::ShepherdMoveFlockToFood()
 {
-	return 1;
+	return true;
 }
 
 bool32_t Villager::ShepherdTakeAnimalForSlaughter()
@@ -312,7 +316,7 @@ bool32_t Villager::ShepherdSlaughterAnimal()
 		}
 		ShepherdWaitTurns = 20;
 	}
-	return 1;
+	return true;
 }
 
 Living* Villager::SlaughterAnimalIsClose(float max_dist, Living* exclude)
@@ -324,5 +328,5 @@ Living* Villager::SlaughterAnimalIsClose(float max_dist, Living* exclude)
 
 bool32_t Villager::ShepherdFetchStray()
 {
-	return 1;
+	return true;
 }
