@@ -598,8 +598,8 @@ void HandGlow::DrawAt(const LHMatrix& matrix, float scale)
 	if (VolFX != NULL)
 	{
 		VolFX->Intensity = HandGlowIntensity * Power;
-		VolFX->USpeed = HandGlowUSpeed;
-		VolFX->VSpeed = HandGlowVSpeed;
+		VolFX->SetUSpeed(HandGlowUSpeed);
+		VolFX->SetVSpeed(HandGlowVSpeed);
 		VolFX->Material = GlobalTextures::GetAnimVolFXMaterial(HandGlowMaterialType);
 		VolFX->Update(LH3DTech::g_delta_time * MILLISECONDS_TO_SECONDS);
 		VolFX->AddDrawing();
