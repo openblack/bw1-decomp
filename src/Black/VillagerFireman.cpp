@@ -22,7 +22,7 @@ float GetViaPoint(const MapCoords& from, const MapCoords& to, const MapCoords& o
                   MapCoords& via, float mover_radius, bool* via_found, bool* start_inside, float side);
 
 const float FireBeatingValue = -8.0f;
-const float WholePerMetre = 6553.6f;
+const float WholePerMetre = MAP_COORDS_UNITS_PER_CELL / MAP_COORDS_METRES_PER_CELL;
 
 bool32_t Villager::DecideHowToPutOutFire(FireEffect* fire)
 {
