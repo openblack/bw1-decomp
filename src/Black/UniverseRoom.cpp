@@ -103,9 +103,9 @@ bool32_t UniverseRoom::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES messag
 	return PictureRoomBase::UpdateMouse(coord, message);
 }
 
-void UniverseRoom::UpdateKeyboard(LH_KEY key, uint16_t modifiers)
+bool32_t UniverseRoom::UpdateKeyboard(LH_KEY key, uint16_t modifiers)
 {
-	PictureRoomBase::UpdateKeyboard(key, modifiers);
+	return PictureRoomBase::UpdateKeyboard(key, modifiers);
 }
 
 bool32_t UniverseRoom::AlwaysAvailable()

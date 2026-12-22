@@ -153,9 +153,9 @@ bool32_t PictureRoomBase::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES mes
 	return true;
 }
 
-void PictureRoomBase::UpdateKeyboard(LH_KEY key, uint16_t modifiers)
+bool32_t PictureRoomBase::UpdateKeyboard(LH_KEY key, uint16_t modifiers)
 {
-	TempleRoom::UpdateKeyboard(key, modifiers);
+	return TempleRoom::UpdateKeyboard(key, modifiers);
 }
 
 void PictureRoomBase::DestroyHiResPicture()

@@ -33,7 +33,7 @@ public:
 	// BW1W120 0078d820 BW1M119 01301d20
 	virtual bool32_t UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message);
 	// BW1W120 0078d840 BW1M119 01301cc0
-	virtual void UpdateKeyboard(LH_KEY key, uint16_t modifiers);
+	virtual bool32_t UpdateKeyboard(LH_KEY key, uint16_t modifiers);
 	// BW1W120 0078d7e0 BW1M119 01301a90
 	virtual void InitEngine();
 	// BW1W120 0078d7d0 BW1M119 01301a40

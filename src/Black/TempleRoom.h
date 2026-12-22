@@ -133,7 +133,7 @@ public:
 	// BW1W120 0079a3a0 BW1M119 01545990
 	virtual bool32_t UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message);
 	// BW1W120 0079a5a0 BW1M119 01545900
-	virtual void UpdateKeyboard(LH_KEY key, uint16_t modifiers);
+	virtual bool32_t UpdateKeyboard(LH_KEY key, uint16_t modifiers);
 	// BW1W120 0079a290 BW1M119 015461a0
 	virtual void TriggerIntroCamera(bool snap, Zoomer3d* position, Zoomer3d* focus);
 	// BW1W120 007989e0 BW1M119 01547fe0
