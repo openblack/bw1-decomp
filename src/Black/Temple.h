@@ -44,6 +44,8 @@ struct Temple
 	static int FadeCount;
 	// BW1W120 00e0602c
 	static float DoorPosition;
+	// BW1W120 00e06030 BW1M119 01b53958
+	static float DoorSpeed;
 	// BW1W120 00e06000
 	static LHPoint ExitCameraPos;
 	// BW1W120 00e05ff0
