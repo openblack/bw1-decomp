@@ -132,11 +132,13 @@ enum VILLAGER_STATE_RESULT
 #define VILLAGER_DROWNING_TURNS                  10
 #define VILLAGER_DROWNING_DAMAGE                 0.01f
 #define VILLAGER_VAGRANT_TOWN_DISTANCE           200.0f
+#define VILLAGER_TRADE_DISTANCE                  5000.0f
+#define VILLAGER_IMPORTANCE_AGE_SCALE            1000.0f
 #define VILLAGER_INSPECT_OBJECT_DISTANCE         5.0f
 #define VILLAGER_BREEDER_ABODE_DISTANCE          300.0f
 #define VILLAGER_BREEDER_NO_ABODE_MIN            3.0f
 #define VILLAGER_BREEDER_NO_ABODE_RANGE          2.0f
-#define VILLAGER_CONGREGATE_PER_VILLAGER         0.025f
+#define VILLAGER_CONGREGATE_FULL_POPULATION      40.0f
 #define VILLAGER_CONGREGATE_MAX_SCALE            1.0f
 #define VILLAGER_BREEDER_SEARCH_CELLS            9
 #define VILLAGER_CONGREGATE_RADIUS_RANGE         20.0f
@@ -577,13 +579,13 @@ public:
 	virtual uint32_t CallEntryStateFunction(uint8_t state);
 	// BW1W120 007527a0 BW1M119 015748b0
 	virtual bool32_t ExitReaction(uint8_t state);
-	// BW1W120 0076b000 BW1M119 inlined
+	// BW1W120 0076b000 BW1M119 015a08c0
 	virtual bool32_t ExitInHand(uint8_t state);
-	// BW1W120 0076acb0 BW1M119 inlined
+	// BW1W120 0076acb0 BW1M119 015a0c80
 	virtual bool32_t ExitInFlying(uint8_t state);
 	// BW1W120 00753690 BW1M119 0106cc30
 	virtual void SetState(uint32_t index, uint8_t state);
-	// BW1W120 0076afe0 BW1M119 inlined
+	// BW1W120 0076afe0 BW1M119 015a0950
 	virtual bool32_t EnterInHand(uint8_t current, uint8_t destination);
 	// BW1W120 0055c9f0 BW1M119 0109cf80
 	virtual bool32_t IsScriptState(unsigned long state) const;
@@ -1904,14 +1906,16 @@ public:
 	// BW1W120 007698b0 BW1M119 015a3030
 	bool32_t ArrivesAtStoragePitForFood();
 	// BW1W120 007698d0 BW1M119 015a2c50
-	bool32_t ArrivesAtStoragePitForResource(RESOURCE_TYPE param_1, unsigned long param_2, VILLAGER_STATES param_3,
-	                                        VILLAGER_STATES param_4);
+	bool32_t ArrivesAtStoragePitForResource(RESOURCE_TYPE resource_type, unsigned long amount,
+	                                        VILLAGER_STATES arrive_state, VILLAGER_STATES fail_state);
 	// BW1W120 00769b30 BW1M119 015a2b80
 	bool32_t ArrivesAtHomeWithFood();
 	// BW1W120 00769b80 BW1M119 015a2a60
 	bool32_t CheckTrader();
+#ifndef VERSION_BW1W100
 	// BW1W120 00769c10 BW1M119 015a2a20
 	bool32_t CheckMissionary();
+#endif
 	// BW1W120 00769c20 BW1M119 015a2810
 	bool32_t CheckTraderPickUpOrDropOff(RESOURCE_TYPE resource_type);
 	// BW1W120 00769d20 BW1M119 015a26e0
@@ -1927,15 +1931,15 @@ public:
 	// BW1W120 0076a220 BW1M119 015a1eb0
 	bool32_t MissionaryDisciple();
 	// BW1W120 0076a2a0 BW1M119 015a1e10
-	bool32_t EnterBreeder(unsigned char param_1, unsigned char param_2);
+	bool32_t EnterBreeder(uint8_t current, uint8_t destination);
 	// BW1W120 0076a2d0 BW1M119 015a1db0
 	bool32_t ExitBreeder(unsigned char state);
 	// BW1W120 0076a2f0 BW1M119 015a1c40
-	uint32_t AtStructureRemoveResource(MultiMapFixed* param_1, RESOURCE_TYPE param_2, unsigned long param_3,
-	                                   bool* param_4);
+	uint32_t AtStructureRemoveResource(MultiMapFixed* structure, RESOURCE_TYPE resource_type, unsigned long amount,
+	                                   bool* unused);
 	// BW1W120 0076a3b0 BW1M119 0100b000
-	uint32_t AtStructureAddResource(MultiMapFixed* param_1, RESOURCE_TYPE param_2, unsigned long& param_3,
-	                                bool param_4);
+	uint32_t AtStructureAddResource(MultiMapFixed* structure, RESOURCE_TYPE resource_type, unsigned long& amount,
+	                                bool unused);
 	// BW1W120 0076a780 BW1M119 015a1580
 	bool32_t Drowning();
 	// BW1W120 0076a7e0 BW1M119 015a1430
@@ -1953,9 +1957,9 @@ public:
 	// BW1W120 0076ac40 BW1M119 015a0cf0
 	bool32_t InspectObject();
 	// BW1W120 0076ace0 BW1M119 015a0c40
-	bool32_t EnterSex(unsigned char param_1, unsigned char param_2);
+	bool32_t EnterSex(uint8_t current, uint8_t destination);
 	// BW1W120 0076acf0 BW1M119 015a0b50
-	bool32_t SetupWander(JustWholeMapXZ& wander_area, VILLAGER_STATES state);
+	void SetupWander(JustWholeMapXZ& wander_area, VILLAGER_STATES state);
 	// BW1W120 0076ad80 BW1M119 015a0a50
 	bool32_t ExitSex(unsigned char state);
 	// BW1W120 0076b030 BW1M119 0100c660
@@ -1967,7 +1971,7 @@ public:
 	// BW1W120 0076b0b0 BW1M119 01011190
 	bool32_t PauseForASecond();
 	// BW1W120 0076b0d0 BW1M119 015a04e0
-	bool32_t SetupPanicReaction(Reaction* reaction, MapCoords& pos);
+	void SetupPanicReaction(Reaction* reaction, MapCoords& pos);
 	// BW1W120 0076b1c0 BW1M119 015a0450
 	bool32_t PanicReaction();
 	// BW1W120 0076b200 BW1M119 015a0280
@@ -1979,7 +1983,7 @@ public:
 	// BW1W120 0076b4e0 BW1M119 010623b0
 	bool32_t SitAndChillout();
 	// BW1W120 0076b570 BW1M119 01005570
-	bool32_t EnterSitAndChillOut(unsigned char param_1, unsigned char param_2);
+	bool32_t EnterSitAndChillOut(uint8_t current, uint8_t destination);
 	// BW1W120 0076b590 BW1M119 0159fd20
 	bool32_t GoAndChilloutInTown();
 	// BW1W120 0076b610 BW1M119 010144b0

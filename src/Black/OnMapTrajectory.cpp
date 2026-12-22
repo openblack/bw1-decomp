@@ -44,7 +44,7 @@ void Villager::CalculateWhereIWillBeAfterNSeconds(float seconds, LHPoint* outPos
 	float     height = GetHeight() * 0.5f;
 	coords.altitude = height;
 	GLandscape::ConvertMapCoordToLandscapePoint(coords, *outPos);
-	if (!GVillagerStateTableInfo::Infos[action.states[LIVING_ACTION_INDEX_TOP]].isFinalState)
+	if (!GVillagerStateTableInfo::Info[action.states[LIVING_ACTION_INDEX_TOP]].isFinalState)
 	{
 		float stepX = step.x * MetresPerMapCell / MAP_COORDS_UNITS_PER_CELL;
 		float stepZ = step.z * MetresPerMapCell / MAP_COORDS_UNITS_PER_CELL;

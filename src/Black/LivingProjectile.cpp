@@ -537,7 +537,7 @@ Object* Villager::EndPhysics(PhysicsObject* physics_object, bool insert_back_int
 		uint8_t previousState = action.states[LIVING_ACTION_INDEX_PREVIOUS];
 		SetTopState(VILLAGER_STATE_LANDED);
 		if ((GameThingWithPos::Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT) ||
-		    GVillagerStateTableInfo::Infos[previousState].ResumeAfterLanding)
+		    GVillagerStateTableInfo::Info[previousState].ResumeAfterLanding)
 		{
 			SetTopState(previousState);
 		}

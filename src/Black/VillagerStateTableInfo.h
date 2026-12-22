@@ -23,7 +23,7 @@ public:
 	// Static data
 
 	// BW1W120 00db9e68 BW1M119 01b9a988
-	static GVillagerStateTableInfo Infos[VILLAGER_STATE_LAST_STATE];
+	static GVillagerStateTableInfo Info[VILLAGER_STATE_LAST_STATE];
 
 	int                         Anim;
 	int                         TownDesireType;
@@ -62,15 +62,17 @@ public:
 
 	// Override methods
 
-	// BW1W120 007695f0 BW1M119 015a3490
-	virtual ~GVillagerStateTableInfo();
 	// BW1W120 00769580 BW1M119 015a35b0
-	virtual GBaseInfo* GetBaseInfo(uint32_t& count);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& count)
+	{
+		count = VILLAGER_STATE_LAST_STATE;
+		return Info;
+	}
 
 	// Static methods
 
 	// BW1W120 inlined BW1M119 0104d9a0
-	static GVillagerStateTableInfo* GetInfo() { return Infos; }
+	static GVillagerStateTableInfo* GetInfo() { return Info; }
 
 	// TODO(#377): The original declared this class in VillagerStates.h.
 	INFO_DATA_BLOCK(Anim, QueryHelpText)

@@ -348,7 +348,7 @@ uint32_t Villager::ForesteringAnimation()
 
 uint32_t Villager::LookAtFlyingObjectAnimation()
 {
-	if (GVillagerStateTableInfo::Infos[action.states[LIVING_ACTION_INDEX_PREVIOUS]].Anim == ANM_DONT_DRAW)
+	if (GVillagerStateTableInfo::Info[action.states[LIVING_ACTION_INDEX_PREVIOUS]].Anim == ANM_DONT_DRAW)
 	{
 		return ANM_DONT_DRAW;
 	}

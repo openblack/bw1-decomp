@@ -124,7 +124,7 @@ bool32_t Villager::IsAvailableForReaction(REACTION reaction)
 {
 	VILLAGER_STATES state = (VILLAGER_STATES)(GetFinalState() & VILLAGER_STATE_LAST_STATE);
 	uint16_t        flags = Flags;
-	if (!(flags & VILLAGER_FLAG_AT_WORSHIP_SITE) && GVillagerStateTableInfo::Infos[state].canReact &&
+	if (!(flags & VILLAGER_FLAG_AT_WORSHIP_SITE) && GVillagerStateTableInfo::Info[state].canReact &&
 	    !(flags & VILLAGER_FLAG_PLAYING_FOOTBALL) && !IsDeathState(state))
 	{
 		const GVillagerInfo* villagerInfo = (const GVillagerInfo*)info;
@@ -155,7 +155,7 @@ void Villager::StorePreviousState()
 {
 	VILLAGER_STATES state = (VILLAGER_STATES)(GetFinalState() & VILLAGER_STATE_LAST_STATE);
 	VILLAGER_STATES stateToStore = state;
-	if (GVillagerStateTableInfo::Infos[state].isTransientState || GVillagerStateTableInfo::Infos[state].isReactiveState)
+	if (GVillagerStateTableInfo::Info[state].isTransientState || GVillagerStateTableInfo::Info[state].isReactiveState)
 	{
 		stateToStore = (VILLAGER_STATES)action.states[LIVING_ACTION_INDEX_PREVIOUS];
 	}
@@ -934,7 +934,7 @@ bool32_t Villager::IsInterestedInFoodObject(Object* food)
 	{
 		float distanceScale = CalculateDesireChangeByDistance(
 			food, GInfoArrays::ReactionInfos[REACTION_REACT_TO_FOOD].MaxReactionDistance);
-		float stateScale = GVillagerStateTableInfo::Infos[GetFinalState()].FoodInterestMultiplier;
+		float stateScale = GVillagerStateTableInfo::Info[GetFinalState()].FoodInterestMultiplier;
 		float desire = GetDesireForFood();
 		float capacityScale = (float)GetFoodCapacity() / ((const GVillagerInfo*)info)->MaxFoodCarried;
 		float speedUpScale = food->IsSpeedUp() ? VILLAGER_SPEED_UP_FOOD_INTEREST_SCALE : 1.0f;
@@ -979,7 +979,7 @@ bool32_t Villager::IsInterestedInWoodObject(Object* wood)
 		}
 		float distanceScale = CalculateDesireChangeByDistance(
 			wood, GInfoArrays::ReactionInfos[REACTION_REACT_TO_WOOD].MaxReactionDistance);
-		float stateScale = GVillagerStateTableInfo::Infos[GetFinalState()].WoodInterestMultiplier;
+		float stateScale = GVillagerStateTableInfo::Info[GetFinalState()].WoodInterestMultiplier;
 		float capacityScale = (float)GetWoodCapacity() / ((const GVillagerInfo*)info)->MaxWoodCarried;
 		if (town->GetRawDesire(TOWN_DESIRE_INFO_FOR_WOOD) * capacityScale * stateScale * distanceScale +
 		        GGame::g_game->data.InteractDesire >
@@ -1119,7 +1119,7 @@ void Villager::SetupReactToFire(GameThingWithPos* thing, Reaction* reaction)
 	if (Flags & VILLAGER_FLAG_ON_WAY_TO_WORSHIP_SITE)
 	{
 		uint8_t state = GetFinalState();
-		if (GVillagerStateTableInfo::Infos[state].isTransientState)
+		if (GVillagerStateTableInfo::Info[state].isTransientState)
 		{
 			state = action.GetState(LIVING_ACTION_INDEX_PREVIOUS);
 		}
