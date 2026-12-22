@@ -43,7 +43,7 @@
 #define CREATURE_LOW_LIFE                                 0.4f
 #define CREATURE_LOW_LIFE_DESIRE_SECONDS                  10.0f
 #define CREATURE_TOWN_ON_FIRE_RANGE                       150.0f
-#define CREATURE_MUSIC_MOOD_ARGUMENT_SCALE                5.0f
+#define CREATURE_MUSIC_MOOD_ARGUMENT_SCALE                10.0f
 #define CREATURE_LIGHTBULB_SIZE_DIVISOR                   10.0f
 #define CREATURE_LIGHTBULB_HEIGHT_ABOVE_HEAD              1.0f
 #define CREATURE_STUCK_SECONDS                            15.0f
