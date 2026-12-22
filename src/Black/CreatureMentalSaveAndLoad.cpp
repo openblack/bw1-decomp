@@ -42,6 +42,21 @@
 #include "Serialise.h"
 #include "Utils.h"
 
+#if defined(VERSION_BW1W100)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line)                                                                                            \
+	((line) - ((line) < 577 ? 8 : (line) < 882 ? 12 : (line) < 1264 ? 24 : (line) < 1484 ? 30 : 39))
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line)                                                                                            \
+	((line) + ((line) < 577    ? 26                                                                                    \
+	           : (line) < 882  ? 101                                                                                   \
+	           : (line) < 890  ? 142                                                                                   \
+	           : (line) < 1056 ? 143                                                                                   \
+	           : (line) < 1264 ? 160                                                                                   \
+	                           : 221))
+#endif
+
 #define NO_SAVED_CREATURE (-1)
 #define NO_SAVED_PLAYER   0xff
 
@@ -87,7 +102,7 @@ bool32_t Creature::Save(GameOSFile& file)
 			playerNumber = NO_SAVED_PLAYER;
 		}
 		file.WriteIt(playerNumber);
-		char path[256];
+		char path[0x100];
 		char mindPath[MAX_PATH];
 		GGame::g_game->path_creator.GetSaveGamePath(path);
 		sprintf(path, SAVE_SLOT_PATH, path, SaveGameRoom::CurrentSlot);
@@ -222,7 +237,7 @@ bool32_t CreatureSubActionAgenda::Save(GameOSFile& file)
 	return true;
 }
 
-bool32_t CreatureSubActionAgenda::Load(GameOSFile& file)
+bool32_t CreatureSubActionAgenda::Load(GameOSFile& file, Creature* owner)
 {
 	file.ReadIt(IsNewSubAction);
 	IsNewSubAction = true;
@@ -354,7 +369,7 @@ bool32_t Creature::Load(GameOSFile& file)
 			file.ReadPtr((GameThing**)&SavedActivityObject);
 			file.ReadPtr((GameThing**)&SavedObjectToActOn);
 			file.ReadPtr((GameThing**)&SavedObjectToUse);
-			SubActionAgenda.Load(file);
+			SubActionAgenda.Load(file, this);
 		}
 		for (int glow = 0; glow < HAND_GLOW_TYPE_LAST; glow++)
 		{
@@ -377,8 +392,8 @@ void Creature::ResolveLoad()
 	{
 		player = GGame::g_game->GetPlayer(SavedPlayerNumber);
 	}
-	char path[248];
-	char mindPath[MAX_PATH];
+	char path[0x100];
+	char mindPath[0x100];
 	GGame::g_game->path_creator.GetSaveGamePath(path);
 	sprintf(path, SAVE_SLOT_PATH, path, SaveGameRoom::CurrentSlot);
 	if (SaveGameRoom::CurrentSlot > SAVE_GAME_ROOM_VORTEX_SLOT &&
@@ -476,7 +491,7 @@ void Creature::Save3D(char* path)
 
 bool Creature::CanLoad3D(char* name)
 {
-	char path[256];
+	char path[0x100];
 	sprintf(path, CREATURE_PHYSIQUE_PATH, name);
 	if (LHOSFile::Exists(path) == LH_FILE_RESULT_OK)
 	{
@@ -487,7 +502,7 @@ bool Creature::CanLoad3D(char* name)
 
 LH3DCreature* Creature::Load3D(char* name)
 {
-	char path[248];
+	char path[0x100];
 	sprintf(path, CREATURE_PHYSIQUE_PATH, name);
 	Archive archive(path, LH_FILE_READ_ONLY);
 	if (archive.IsOpen())
@@ -495,7 +510,7 @@ LH3DCreature* Creature::Load3D(char* name)
 		unsigned long creatureType;
 		archive >> creatureType;
 		LH3DCreature* creature3d = NEW(577) LH3DCreature(NULL, LHPoint(0.0f, 0.0f, 0.0f), NULL);
-		char          binaryName[MAX_PATH];
+		char          binaryName[0x100];
 		sprintf(binaryName, "%s", CreatureFileName::Table[creatureType].BinaryName);
 		if (!creature3d->LoadBinary(binaryName, false))
 		{
@@ -549,17 +564,16 @@ void CreatureMental::SaveMind(Archive& archive)
 	wchar_t name[256];
 	archive << (unsigned long)CREATURE_MIND_VERSION_CURRENT;
 	archive << (int)creature.Get()->GetInfo()->CreatureType;
-	const char* profileName;
 	if (creature.Get()->GetPlayer() != NULL && creature.Get()->GetPlayer()->GetLeaderInterfaceStatus() != NULL &&
 	    creature.Get()->GetPlayer()->GetLeaderInterfaceStatus()->GetInterface()->player != NULL)
 	{
-		profileName = creature.Get()->GetPlayer()->GetLeaderInterfaceStatus()->GetInterface()->player->UserFilename;
+		strcpy((char*)name,
+		       creature.Get()->GetPlayer()->GetLeaderInterfaceStatus()->GetInterface()->player->UserFilename);
 	}
 	else
 	{
-		profileName = "Graeme";
+		strcpy((char*)name, "Graeme");
 	}
-	strcpy((char*)name, profileName);
 	unsigned char length = strlen((char*)name) + 1;
 	LHVersion::EncryptBlock((uint8_t*)name, length);
 	archive << length;
@@ -600,9 +614,10 @@ void CreatureMental::SaveMind(Archive& archive)
 		for (LHLinkedNode<CreatureDesireSource*>* node = desires.SourceLists[i].GetStart(); node != NULL;
 		     node = node->next.Get())
 		{
-			archive << node->payload->Value;
-			archive << node->payload->Threshold;
-			archive << (int)node->payload->Type;
+			CreatureDesireSource* source = node->payload;
+			archive << source->Value;
+			archive << source->Threshold;
+			archive << (int)source->Type;
 		}
 	}
 	decision_tree_collection.Save(archive);
@@ -684,7 +699,7 @@ void CreatureMental::SaveMind(Archive& archive)
 
 Creature* Creature::Load(char* name, const MapCoords& coords, GPlayer* player, MPFEStartGameData* data)
 {
-	char path[256];
+	char path[0x100];
 	sprintf(path, CREATURE_MIND_FILE_PATH, name);
 	return LoadFullyQualified(path, coords, player, data);
 }
@@ -821,33 +836,29 @@ void CreatureMental::LoadMind(Archive& archive)
 	archive >> numDesires;
 	for (i = 0; i < numDesires; i++)
 	{
-		float value;
 		archive >> (int&)desires.Activated[i];
 		archive >> desires.Levels[i];
 		archive >> desires.MaxLevels[i];
 		archive >> desires.IncreaseTime[i];
 		if (MindVersion < CREATURE_MIND_VERSION_DESIRE_SOURCE_LEVELS)
 		{
+			float value;
 			archive >> value;
 		}
 		if (MindVersion >= CREATURE_MIND_VERSION_DESIRE_SOURCE_THRESHOLDS &&
 		    MindVersion < CREATURE_MIND_VERSION_DESIRE_SOURCE_SUMMARY)
 		{
+			float value;
 			archive >> value;
 		}
 		if (MindVersion >= CREATURE_MIND_VERSION_DESIRE_SOURCE_LISTS)
 		{
-			LHLinkedNode<CreatureDesireSource*>* node;
-			while ((node = desires.SourceLists[i].GetStart()) != NULL)
-			{
-				CreatureDesireSource* source = node->payload;
-				desires.SourceLists[i].Remove(source);
-				delete source;
-			}
+			desires.SourceLists[i].DeleteAll();
 			unsigned long numSources;
 			archive >> numSources;
 			for (unsigned long j = 0; j < numSources; j++)
 			{
+				float value;
 				float threshold;
 				long  type;
 				archive >> value;
@@ -924,7 +935,13 @@ void CreatureMental::LoadMind(Archive& archive)
 		archive >> (int&)AvoidOwnPlayersThingsWhenAngry;
 	}
 	AvoidOwnPlayersThingsWhenAngry = true;
-	if (MindVersion < CREATURE_MIND_VERSION_ALIGNMENT)
+	if (MindVersion >= CREATURE_MIND_VERSION_ALIGNMENT)
+	{
+		float alignment;
+		archive >> alignment;
+		creature.Get()->ReceiveSpell->SetAlignmentMentalLoaded(alignment);
+	}
+	else
 	{
 		unsigned long numAlignments;
 		archive >> numAlignments;
@@ -935,30 +952,24 @@ void CreatureMental::LoadMind(Archive& archive)
 		}
 		creature.Get()->alignment->Value = 0.0f;
 	}
-	else
-	{
-		float alignment;
-		archive >> alignment;
-		creature.Get()->ReceiveSpell->SetAlignmentMentalLoaded(alignment);
-	}
 	archive >> (unsigned long&)creature.Get()->GameTurnsInDevelopmentPhase;
 	archive >> (long&)creature.Get()->DevelopmentPhase;
 	creature.Get()->physical->LoadBody(archive);
 	creature.Get()->Update3DCreatureFromAttributes();
-	if (MindVersion < CREATURE_MIND_VERSION_MUSIC_MOOD)
-	{
-#ifdef VERSION_BW1W100
-		MusicMoodController::ReadDatabase(NULL);
-#else
-		MusicMoodController::ReadDatabase(NULL, false);
-#endif
-	}
-	else
+	if (MindVersion >= CREATURE_MIND_VERSION_MUSIC_MOOD)
 	{
 #ifdef VERSION_BW1W100
 		MusicMoodController::ReadDatabase(&archive);
 #else
 		MusicMoodController::ReadDatabase(&archive, creature.Get()->GetPlayer() == GGame::g_game->MyPlayer());
+#endif
+	}
+	else
+	{
+#ifdef VERSION_BW1W100
+		MusicMoodController::ReadDatabase(NULL);
+#else
+		MusicMoodController::ReadDatabase(NULL, false);
 #endif
 	}
 	if (MindVersion >= CREATURE_MIND_VERSION_DIRECT_CONTROL)
@@ -980,11 +991,7 @@ void CreatureMental::LoadMind(Archive& archive)
 		}
 		unsigned long tattooSize;
 		archive >> tattooSize;
-		if (tattooSize == 0)
-		{
-			creature.Get()->TattooData = NULL;
-		}
-		else
+		if (tattooSize != 0)
 		{
 			creature.Get()->TattooData = (uint32_t*)LH3DMem::Alloc(tattooSize);
 			*creature.Get()->TattooData = tattooSize;
@@ -992,6 +999,10 @@ void CreatureMental::LoadMind(Archive& archive)
 			{
 				archive >> ((char*)creature.Get()->TattooData)[i];
 			}
+		}
+		else
+		{
+			creature.Get()->TattooData = NULL;
 		}
 	}
 	if (creature.Get()->GetPlayer() != NULL)

@@ -30,7 +30,7 @@ public:
 	LHPoint                    Point;
 	float                      Float;
 	uint32_t                   Spell;
-	uint32_t                   SecondInteger;
+	int                        SecondInteger;
 	GameThing*                 OrderTarget;
 	unsigned long              OrderAction;
 	int (Creature::*LookFunction)(MapCoords* destination);
@@ -111,7 +111,7 @@ public:
 	// BW1W120 004e5940 BW1M119 012702f0
 	bool32_t Save(GameOSFile& file);
 	// BW1W120 004e5c80 BW1M119 0126fdf0
-	bool32_t Load(GameOSFile& file);
+	bool32_t Load(GameOSFile& file, Creature* owner);
 #ifdef VERSION_BW1WCI
 	// BW1WCI inlined BW1MCI119 inlined
 	bool32_t CheckGoesOutsideConfinedArea(SubArgument* argument);
