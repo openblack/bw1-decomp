@@ -477,11 +477,6 @@ void GGuidance::ResourceDropSFX(GInterfaceStatus& status, const MapCoords& pos, 
 	}
 }
 
-static inline float GetTotalRawDesire(TownDesire& desire, TOWN_DESIRE_INFO type)
-{
-	return desire.RawDesire[type] + desire.DesireBoost[type] + desire.DesireCheat[type];
-}
-
 unsigned long GGuidance::GetResourceDropSample(Town& town, RESOURCE_RAIN_TYPE type)
 {
 	switch (type)

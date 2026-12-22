@@ -13,15 +13,27 @@ class Villager;
 class DesireFunctions
 {
 public:
-	char*   Name;
-	uint8_t field_0x4[0xc];
+	char* Name;
 	float (Town::*CalculateDesire)();
 	uint32_t (Town::*CalculateActualAmount)();
 	uint32_t (Town::*CalculateDesiredAmount)();
 	bool32_t (Villager::*CheckSatisfyDesire)();
 	float (Town::*GetVillagerModification)(TOWN_DESIRE_INFO);
 	bool32_t AllowChildren;
-	int32_t  field_0x64;
+	int      VillagerJob;
+
+	// Constructors
+
+	// BW1W120 inlined BW1M119 01567fe0
+	DesireFunctions(char* name, float (Town::*calculate_desire)(), uint32_t (Town::*calculate_actual_amount)(),
+	                uint32_t (Town::*calculate_desired_amount)(), bool32_t (Villager::*check_satisfy_desire)(),
+	                float (Town::*get_villager_modification)(TOWN_DESIRE_INFO), bool32_t allow_children,
+	                int villager_job)
+		: Name(name), CalculateDesire(calculate_desire), CalculateActualAmount(calculate_actual_amount),
+		  CalculateDesiredAmount(calculate_desired_amount), CheckSatisfyDesire(check_satisfy_desire),
+		  GetVillagerModification(get_villager_modification), AllowChildren(allow_children), VillagerJob(villager_job)
+	{
+	}
 
 	// Static data
 

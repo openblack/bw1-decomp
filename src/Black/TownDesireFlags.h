@@ -88,6 +88,8 @@ public:
 
 	// Non-virtual methods
 
+	// BW1W120 00746d50 BW1M119 01038850
+	bool32_t IsShowing();
 	// BW1W120 00746ee0 BW1M119 01565f90
 	unsigned long GetQueryStatEnumText();
 	// BW1W120 00746db0 BW1M119 0102cf40

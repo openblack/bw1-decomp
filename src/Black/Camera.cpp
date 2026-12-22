@@ -21,7 +21,6 @@
 #ifdef VERSION_BW1WCI
 #include "HelpSystem.h" /* For HelpSystem::IsInScriptWideScreen */
 #endif
-#include "Interface.h"
 #include "Landscape.h"
 #include "LandAlignement.h"
 #include "Utils.h"
@@ -128,6 +127,8 @@ GCamera::GCamera(MapCoords& coords)
 	SetCameraFov(GetDefaultFov(), 0.0f);
 	NEW(116) CameraModeNew3(this);
 }
+
+#include "Interface.h" /* For GInterface::IsPlayBack */
 
 bool32_t GCamera::CantExitCurrentMode()
 {
