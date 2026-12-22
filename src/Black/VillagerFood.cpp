@@ -103,8 +103,8 @@ float Villager::GetDesireForLife()
 float Villager::GetLifeDesireFromLife(float life)
 {
 	const GVillagerInfo* villagerInfo = (const GVillagerInfo*)info;
-	float minLife = (villagerInfo->DamageThresholdToGoHome < life) ? villagerInfo->DamageThresholdToGoHome : life;
-	float t = (life - minLife) / (1.0f - villagerInfo->DamageThresholdToGoHome);
+	float                minLife = min(villagerInfo->DamageThresholdToGoHome, life);
+	float                t = (life - minLife) / (1.0f - villagerInfo->DamageThresholdToGoHome);
 	return 1.0f - t * t;
 }
 
@@ -207,10 +207,7 @@ float Villager::EatFoodHeld()
 	uint32_t foodToEat = GetAmountOfFoodToEat();
 	float    foodToEatF = (float)foodToEat;
 	float    amountToEat;
-	if (foodToEatF < (float)ResourceHeld[RESOURCE_TYPE_FOOD])
-		amountToEat = foodToEatF;
-	else
-		amountToEat = (float)ResourceHeld[RESOURCE_TYPE_FOOD];
+	amountToEat = min(foodToEatF, (float)ResourceHeld[RESOURCE_TYPE_FOOD]);
 	DropFood((uint16_t)amountToEat);
 	food += amountToEat / foodToEatF * ((const GVillagerInfo*)info)->FoodNurishmentMultiplier;
 	CLAMP(food, 0.0f, 1.0f);
