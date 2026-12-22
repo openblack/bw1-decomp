@@ -1121,8 +1121,8 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 	         control->id != FRONT_END_TAB_FIRST_ID + OPTIONS_TAB_PROFILE)
 	{
 		MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_4;
-		box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(FRONT_END_TEXT_RESTART_WARNING), (MSGBOXSTYLE)3,
-		                 0);
+		box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(FRONT_END_TEXT_RESTART_WARNING),
+		                 MSGBOXSTYLE_YES_NO, 0);
 	}
 
 	switch (message)
@@ -1266,7 +1266,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 			{
 				MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_4;
 				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(FRONT_END_TEXT_RESTART_WARNING),
-				                 (MSGBOXSTYLE)3, 0);
+				                 MSGBOXSTYLE_YES_NO, 0);
 			}
 			else if (playerSymbol != PlayerProfile::Profile.PlayerSymbol && GGame::g_game->IsMultiplayerGame())
 			{
@@ -1346,13 +1346,13 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 			char16_t text[0x400];
 			swprintf(text, HelpTextDataBase::HelpTextDatabase.GetHelpText(FRONT_END_TEXT_DELETE_PLAYER_QUESTION),
 			         PlayerProfile::Profile.CurrentProfile);
-			box->MessageBoxA(text, (MSGBOXSTYLE)3, 0);
+			box->MessageBoxA(text, MSGBOXSTYLE_YES_NO, 0);
 		}
 		if (control->id == PROFILE_EDITOR_CONTROL_ID_QUIT)
 		{
 			MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_QUIT;
 			box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_20),
-			                 (MSGBOXSTYLE)3, 0);
+			                 MSGBOXSTYLE_YES_NO, 0);
 		}
 		break;
 	case SETUP_MESSAGE_MESSAGE_BOX_RESULT:
