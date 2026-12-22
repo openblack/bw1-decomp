@@ -22,6 +22,7 @@ enum EDITOR_PHYSICS_PADDING
 	EDITOR_PHYSICS_PADDING_5,
 	EDITOR_PHYSICS_PADDING_6,
 	EDITOR_PHYSICS_PADDING_7,
+#ifdef VERSION_BW1W120
 	EDITOR_PHYSICS_PADDING_8,
 	EDITOR_PHYSICS_PADDING_9,
 	EDITOR_PHYSICS_PADDING_10,
@@ -30,7 +31,6 @@ enum EDITOR_PHYSICS_PADDING
 	EDITOR_PHYSICS_PADDING_13,
 	EDITOR_PHYSICS_PADDING_14,
 	EDITOR_PHYSICS_PADDING_15,
-#ifdef VERSION_BW1W120
 	EDITOR_PHYSICS_PADDING_16,
 	EDITOR_PHYSICS_PADDING_17,
 	EDITOR_PHYSICS_PADDING_18,
@@ -58,15 +58,6 @@ enum EDITOR_PHYSICS_PADDING
 	EDITOR_PHYSICS_PADDING_40,
 	EDITOR_PHYSICS_PADDING_41,
 	EDITOR_PHYSICS_PADDING_42,
-	EDITOR_PHYSICS_PADDING_43,
-	EDITOR_PHYSICS_PADDING_44,
-	EDITOR_PHYSICS_PADDING_45,
-	EDITOR_PHYSICS_PADDING_46,
-	EDITOR_PHYSICS_PADDING_47,
-	EDITOR_PHYSICS_PADDING_48,
-	EDITOR_PHYSICS_PADDING_49,
-	EDITOR_PHYSICS_PADDING_50,
-	EDITOR_PHYSICS_PADDING_51,
 #endif
 };
 
@@ -119,24 +110,12 @@ PhysicsData EditorPhysics::PhysicsConstants[NUM_PHYSICS_CONSTANTS_TYPES];
 #if !defined(VERSION_BW1W100)
 void EditorPhysics::Draw()
 {
-	LH3DVideo::Col green;
-	green.r = 0x64;
-	green.g = 0xFA;
-	green.b = 0x64;
-	green.a = 0;
-	LH3DVideo::Col yellow;
-	yellow.r = 0xFF;
-	yellow.g = 0xFF;
-	yellow.b = 0x32;
-	yellow.a = 0;
-	LH3DVideo::Col black;
-	black.r = 0;
-	black.g = 0;
-	black.b = 0;
-	black.a = 0;
-	int textY = 0;
-	int height = Fonts[0].Height;
-	int type;
+	LH3DVideo::Col green(0x64, 0xfa, 0x64, 0x00);
+	LH3DVideo::Col yellow(0xff, 0xff, 0x32, 0x00);
+	LH3DVideo::Col black(0x00, 0x00, 0x00, 0x00);
+	int            textY = 0;
+	int            height = Fonts[0].Height;
+	int            type;
 	for (type = 0; type < NUM_PHYSICS_CONSTANTS_TYPES; type++)
 	{
 		char* name = PhysicsConstantsTypeNames[type];
@@ -221,9 +200,8 @@ void EditorPhysics::Load()
 			float* value = (float*)data;
 			for (int index = 0; index < NUM_PHYSICS_DATA_VALUES; index++)
 			{
-				*value = PhysicsDataMinimums[index] < *value
-				             ? (PhysicsDataMaximums[index] > *value ? *value : PhysicsDataMaximums[index])
-				             : PhysicsDataMinimums[index];
+				*value = PhysicsDataMinimums[index] < *value ? min(*value, PhysicsDataMaximums[index])
+				                                             : PhysicsDataMinimums[index];
 				value++;
 			}
 			data++;

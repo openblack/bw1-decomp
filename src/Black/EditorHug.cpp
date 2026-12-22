@@ -66,16 +66,8 @@ void EditorHug::Display()
 {
 	if (Sub == NULL)
 	{
-		LH3DVideo::Col foreground;
-		foreground.r = 0xff;
-		foreground.g = 0xff;
-		foreground.b = 0x00;
-		foreground.a = 0x00;
-		LH3DVideo::Col background;
-		background.r = 0x00;
-		background.g = 0x00;
-		background.b = 0x00;
-		background.a = 0x00;
+		LH3DVideo::Col foreground(0xff, 0xff, 0x00, 0x00);
+		LH3DVideo::Col background(0x00, 0x00, 0x00, 0x00);
 		Fonts[FONT_SIZE_MEDIUM].Mess(LHSPrintf("Of %d moving, %d footpath", MovingCount, FootpathCount), 0, 0,
 		                             &foreground, &background, FONT_NO_CURSOR);
 		for (std::map<MapCoords, int>::iterator cell = DebugCells.begin(); cell != DebugCells.end(); ++cell)
