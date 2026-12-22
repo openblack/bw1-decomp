@@ -182,7 +182,7 @@ struct GUtils
 	static Abode* FindClosestAbode(const MapCoords& pos, TRIBE_TYPE tribe_type, bool32_t need_room,
 	                               bool32_t need_villagers, bool32_t need_built);
 	// BW1W120 0074e290 BW1M119 015682c0
-	static uint32_t ConvertScawenAngleToGameAngle(float angle);
+	static uint16_t ConvertScawenAngleToGameAngle(float angle);
 	// BW1W120 0074e2b0 BW1M119 013e5570
 	static float ConvertGameAngleToScawenAngle(uint16_t angle);
 	// BW1W120 0074e2e0 BW1M119 015836b0

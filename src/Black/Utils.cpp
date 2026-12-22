@@ -864,7 +864,7 @@ float GUtils::ShapePosToMeters(float pos)
 	return half * (1.0f / LH_SIN_TABLE_ONE);
 }
 
-uint32_t GUtils::ConvertScawenAngleToGameAngle(float angle)
+uint16_t GUtils::ConvertScawenAngleToGameAngle(float angle)
 {
 	return ConvertAngle3DToGame(angle - HALF_PI_F);
 }

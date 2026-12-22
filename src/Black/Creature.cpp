@@ -2018,9 +2018,9 @@ bool32_t Creature::CanSeeAnObject(Object* object)
 
 bool32_t Creature::CanSeePos(const MapCoords& pos)
 {
-	uint32_t lookAngle = GUtils::ConvertScawenAngleToGameAngle(physical->Creature3d->GetLookDirection());
-	long     angle = GUtils::GetAngleFromXZ(Pos, pos);
-	uint32_t diff = abs((uint16_t)lookAngle - (uint16_t)angle);
+	uint16_t lookAngle = GUtils::ConvertScawenAngleToGameAngle(physical->Creature3d->GetLookDirection());
+	uint16_t angle = GUtils::GetAngleFromXZ(Pos, pos);
+	uint32_t diff = abs(lookAngle - angle);
 	if (diff > GAME_ANGLE_FULL_TURN / 2)
 	{
 		diff = GAME_ANGLE_FULL_TURN - diff;
@@ -2173,7 +2173,7 @@ float Creature::CalculateEnergyUnitsFromFoodValue(unsigned long food_value)
 
 void Creature::GetMovementDirection(LHPoint* direction)
 {
-	uint32_t angle = GUtils::ConvertScawenAngleToGameAngle(physical->Creature3d->GetHeading());
+	uint16_t angle = GUtils::ConvertScawenAngleToGameAngle(physical->Creature3d->GetHeading());
 	direction->x = GUtils::GetXByAngleMetersDistance(angle, CREATURE_MOVEMENT_DIRECTION_DISTANCE);
 	direction->y = 0.0f;
 	direction->z = GUtils::GetXByAngleMetersDistance(angle, CREATURE_MOVEMENT_DIRECTION_DISTANCE);

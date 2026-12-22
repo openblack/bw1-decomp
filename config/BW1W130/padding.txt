@@ -1240,6 +1240,40 @@
 0x004D2461 copy_run 0x004D23B2  # CreatureLessonChooser
 0x004D25AB call_rel32 0x00403C49  # CreatureLessonChooser
 0x004D264B call_rel32 0x00403C49  # CreatureLessonChooser
+0x004D26A3 copy_run 0x004D264B  # CreatureLook
+0x004D26CB call_rel32 0x00403C49  # CreatureLook
+0x004D2735 jmp_run 0x004D26CB  # CreatureLook
+0x004D29D5 jmp_run 0x004D2732  # CreatureLook
+0x004D2B29 copy_run 0x004D29D5  # CreatureLook
+0x004D2CB6 jmp_run 0x004D2B29  # CreatureLook
+0x004D2F06 copy_run 0x004D2CB6  # CreatureLook
+0x004D2F58 jmp_run 0x004D2F06  # CreatureLook
+0x004D300A call_indirect 0x008AE934  # CreatureLook: __imp__bind@4
+0x004D3057 jmp_run 0x004D300A  # CreatureLook
+0x004D32BB call_rel32 0x00403C49  # CreatureLook
+0x004D3422 copy_run 0x004D32BB  # CreatureLook
+0x004D345A call_indirect 0x008AE004  # CreatureLook: __imp__RegOpenKeyExA@20
+0x004D3482 copy_run 0x004D345A  # CreatureLook
+0x004D34C3 copy_run 0x004D3482  # CreatureLook
+0x004D3521 copy_run 0x004D34C3  # CreatureLook
+0x004D35A5 copy_run 0x004D3521  # CreatureLook
+0x004D35D2 jmp_run 0x004D35A5  # CreatureLook
+0x004D3602 copy_run 0x004D35D2  # CreatureLook
+0x004D37A7 copy_run 0x004D3602  # CreatureLook
+0x004D37E3 copy_run 0x004D37A7  # CreatureLook
+0x004D3896 jmp_run 0x004D37E3  # CreatureLook
+0x004D39CA call_indirect 0x008AE6A4  # CreatureLook: __imp_?Reset@DBInfo@@QAEXXZ
+0x004D3A52 jmp_run 0x004D39CA  # CreatureLook
+0x004D3B67 copy_run 0x004D3A52  # CreatureLook
+0x004D3C4B call_rel32 0x00403C49  # CreatureLook
+0x004D3DB5 jmp_run 0x004D3C4B  # CreatureLook
+0x004D3F17 jmp_run 0x004D3DB5  # CreatureLook
+0x004D3F39 jmp_run 0x004D3F17  # CreatureLook
+0x004D3FAA call_indirect 0x008AE03C  # CreatureLook: __imp__DirectXSetupGetVersion
+0x004D425A call_indirect 0x008AE01C  # CreatureLook: __imp__TrackMouseEvent@4
+0x004D43D1 jmp_run 0x004D425A  # CreatureLook
+0x004D4551 jmp_run 0x004D43D1  # CreatureLook
+0x004D45F6 jmp_run 0x004D4551  # CreatureLook
 0x004D4653 jmp_run 0x004D45F6  # CreatureMental
 0x004D467B call_rel32 0x00403C49  # CreatureMental
 0x004D4875 jmp_run 0x004D467B  # CreatureMental
