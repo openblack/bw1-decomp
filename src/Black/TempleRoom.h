@@ -231,7 +231,7 @@ public:
 	InnerCamera*            camera;
 	int32_t                 HitSubMesh;
 	int32_t                 CurrentHitSubMesh;
-	LHPoint                 field_0xd0;
+	LHPoint                 HitLocalPoint;
 	bool32_t                HandOverControl;
 	bool32_t                EngineInitialised;
 	float                   FogMin;

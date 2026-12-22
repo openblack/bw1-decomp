@@ -163,7 +163,7 @@ TempleRoom::TempleRoom(const char* name)
 	strcpy(this->name, name);
 	SelectedControl = -1;
 	HitSubMesh = -1;
-	field_0xd0 = LHPoint(0.0f, 0.0f, 0.0f);
+	HitLocalPoint = LHPoint(0.0f, 0.0f, 0.0f);
 	Controls = NULL;
 	NumControls = 0;
 	field_0x30 = 0;
@@ -587,7 +587,7 @@ void TempleRoom::Draw()
 		}
 		HitSubMesh = CurrentHitSubMesh;
 	}
-	field_0xd0 = LH3DMesh::g_local_point;
+	HitLocalPoint = LH3DMesh::g_local_point;
 	HandPos = LH3DMesh::g_world_point;
 	LHCoord cursor = LHSys::GetMouse().Pos();
 	float   distance;
