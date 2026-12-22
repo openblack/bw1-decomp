@@ -27,6 +27,7 @@ class Creature;
 class DefensiveSphere;
 class FloatProvider;
 class GameThingWithPos;
+class GInterfaceStatus;
 class GLightSheet;
 class GMagicStormAndTornadoInfo;
 class LH3DGJAnimVolFX;
@@ -4477,6 +4478,8 @@ public:
 	float            ForkScaleMax;
 	// BW1W120 006767f0 BW1M119 013efaa0
 	void CreateArc(AtomCollection* collection, long index, AtomData* data) const;
+	// BW1W120 inlined BW1M119 013ef460
+	void UpdateArc(AtomCollection* collection, AtomData* data) const;
 };
 static_assert(sizeof(UR_Plasma::SubCollectionData) == 0x34, "Data type is of wrong size");
 static_assert(sizeof(UR_Plasma::AtomData) == 0x5c, "Data type is of wrong size");
@@ -4517,6 +4520,9 @@ public:
 	// BW1W120 00685f40 BW1M119 inlined
 	void OffsetUVs(const GJVector<UVCoord>& base_uvs, long num_u, long num_v, GJVector<UVCoord>* uvs,
 	               float phase) const;
+	// BW1W120 00685fc0 BW1M119 0140c7e0
+	void OffsetVertices(const GJVector<LHPoint>& base_positions, long num_u, long num_v, GJVector<LHPoint>* positions,
+	                    float phase) const;
 
 	std::string TextureFileName;
 	bool        UseAdditiveAlpha;
