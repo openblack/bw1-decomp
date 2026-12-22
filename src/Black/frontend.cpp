@@ -1034,6 +1034,22 @@ void ProfileEditor::RebuildList()
 	ProfileList->AutoScroll(false);
 }
 
+#ifdef VERSION_BW1WCI
+#define FRONT_END_TEXT_QUIT_QUESTION          HELP_TEXT_DIALOG_CI_QUIT_QUESTION
+#define FRONT_END_TEXT_RESTART                HELP_TEXT_DIALOG_CI_RESTART
+#define FRONT_END_TEXT_RESTART_WARNING        HELP_TEXT_DIALOG_CI_RESTART_WARNING
+#define FRONT_END_TEXT_DELETE_PLAYER_QUESTION HELP_TEXT_CI_DELETE
+#define FRONT_END_TEXT_WELCOME                HELP_TEXT_DIALOG_CI_WELCOME
+#define FRONT_END_TEXT_QUIT                   HELP_TEXT_CI_QUIT
+#else
+#define FRONT_END_TEXT_QUIT_QUESTION          HELP_TEXT_DIALOG_QUIT_QUESTION
+#define FRONT_END_TEXT_RESTART                HELP_TEXT_DIALOG_RESTART
+#define FRONT_END_TEXT_RESTART_WARNING        HELP_TEXT_DIALOG_RESTART_WARNING
+#define FRONT_END_TEXT_DELETE_PLAYER_QUESTION HELP_TEXT_DIALOG_AERYOUSUREDELETE
+#define FRONT_END_TEXT_WELCOME                HELP_TEXT_DIALOG_WELCOME
+#define FRONT_END_TEXT_QUIT                   HELP_TEXT_DIALOG_QUIT
+#endif
+
 void ProfileEditor::MakeRestartBox()
 {
 	wcscpy(FrontEnd::ProfileEditorDialog->CloseButton->label,
@@ -1071,8 +1087,8 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 	         control->id != FRONT_END_TAB_FIRST_ID + OPTIONS_TAB_PROFILE)
 	{
 		MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_4;
-		box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_RESTART_WARNING),
-		                 (MSGBOXSTYLE)3, 0);
+		box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(FRONT_END_TEXT_RESTART_WARNING), (MSGBOXSTYLE)3,
+		                 0);
 	}
 
 	switch (message)
@@ -1209,13 +1225,13 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 			if (FrontEnd::ProfileEditorDialog->ProfileAdded)
 			{
 				MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_3;
-				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_RESTART),
+				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(FRONT_END_TEXT_RESTART),
 				                 MSGBOXSTYLE_SINGLE_BUTTON, 0);
 			}
 			else if (RestartRequired)
 			{
 				MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_4;
-				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_RESTART_WARNING),
+				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(FRONT_END_TEXT_RESTART_WARNING),
 				                 (MSGBOXSTYLE)3, 0);
 			}
 			else if (playerSymbol != PlayerProfile::Profile.PlayerSymbol && GGame::g_game->IsMultiplayerGame())
@@ -1294,7 +1310,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 		{
 			MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_DELETE;
 			char16_t text[0x400];
-			swprintf(text, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_AERYOUSUREDELETE),
+			swprintf(text, HelpTextDataBase::HelpTextDatabase.GetHelpText(FRONT_END_TEXT_DELETE_PLAYER_QUESTION),
 			         PlayerProfile::Profile.CurrentProfile);
 			box->MessageBoxA(text, (MSGBOXSTYLE)3, 0);
 		}
@@ -1640,7 +1656,7 @@ void MainMenu::Destroy()
 
 void MMQuitButton(SetupBox* box, SetupControl* control)
 {
-	box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_QUIT_QUESTION), MSGBOXSTYLE_YES_NO,
+	box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(FRONT_END_TEXT_QUIT_QUESTION), MSGBOXSTYLE_YES_NO,
 	                 0);
 	MainMenu::QuitPending = true;
 }
@@ -1652,7 +1668,7 @@ void MainMenu::InitControls()
 	PlayerProfile::SetCurrentProfile(LHNetGetCurrentProfileNameFromRegistry());
 	PlayerProfile::GetCurrentProfile(currentProfile);
 	PlayerProfile::GetProfileByName(currentProfile, PlayerProfile::Profile);
-	UNICODE_sprintf(ProfileText->label, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_WELCOME),
+	UNICODE_sprintf(ProfileText->label, HelpTextDataBase::HelpTextDatabase.GetHelpText(FRONT_END_TEXT_WELCOME),
 	                PlayerProfile::Profile.CurrentProfile);
 	SelectedButton = -1;
 	GGame::g_game->path_creator.UpdateCurrentProfile();
@@ -1698,7 +1714,7 @@ void MainMenu::InitControls()
 			button->ContinueButtonCallback = MMOptionsButton;
 			break;
 		case MAIN_MENU_BUTTON_QUIT:
-			wcscpy(button->label, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_QUIT));
+			wcscpy(button->label, HelpTextDataBase::HelpTextDatabase.GetHelpText(FRONT_END_TEXT_QUIT));
 			button->ContinueButtonCallback = MMQuitButton;
 			break;
 		}
