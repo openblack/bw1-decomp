@@ -88,7 +88,8 @@ void AltitudeRange::Calculate(const MapCoords& centre, float radius)
 	float total = 0.0f;
 	Highest = 0.0f;
 	Lowest = 255.0f;
-	do
+	bool32_t done = false;
+	while (!done)
 	{
 		for (float angle = 0.0f; angle < TWO_PI; angle += PI_F / 10.0f)
 		{
@@ -108,7 +109,8 @@ void AltitudeRange::Calculate(const MapCoords& centre, float radius)
 			}
 		}
 		radius -= 2.0f;
-	} while (radius > 0.0f);
+		done = radius <= 0.0f;
+	}
 	Range = Highest - Lowest;
 	Average = total / count;
 }
