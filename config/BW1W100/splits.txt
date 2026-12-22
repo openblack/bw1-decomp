@@ -4893,7 +4893,7 @@ Lionhead/LH3DLib/development/LHIlib.cpp:
 
 Lionhead/LH3DLib/development/LH3DShadow.cpp:
 	.text       start:0x007CC8C0 end:0x007CD130
-	.rdata      start:0x008D99A8 end:0x008D9AB8
+	.rdata      start:0x008D99A8 end:0x008D9AB0
 	.data       start:0x00B5BA54 end:0x00B5BAB4
 	.bss        start:0x00EC921C end:0x00ECA63C
 
@@ -4906,11 +4906,13 @@ Lionhead/LH3DLib/development/SRTextured.cpp:
 
 Lionhead/LH3DLib/development/LH3DCitadel.cpp:
 	.text       start:0x007CD910 end:0x007CE7A0
+	.rdata      start:0x008D9AB0 end:0x008D9AB4
 	.data       start:0x00B5BAB4 end:0x00B5C164
 	.bss        start:0x00ECA644 end:0x00ECA648
 
 Lionhead/LH3DLib/development/LH3DEye.cpp:
 	.text       start:0x007CE7A0 end:0x007CF7F0
+	.rdata      start:0x008D9AB4 end:0x008D9AB8
 	.data       start:0x00B5C164 end:0x00B5C2EC
 	.bss        start:0x00ECA648 end:0x00ECA654
 
