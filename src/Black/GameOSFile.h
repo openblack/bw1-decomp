@@ -622,10 +622,10 @@ public:
 	// BW1W120 inlined BW1M119 inlined
 	template <typename T> void WriteSafe(SimpleSpline<T>& spline)
 	{
-		WriteSafe(spline.Coefficients[0]);
-		WriteSafe(spline.Coefficients[1]);
-		WriteSafe(spline.Coefficients[2]);
-		WriteSafe(spline.Coefficients[3]);
+		WriteSafe(spline.A);
+		WriteSafe(spline.B);
+		WriteSafe(spline.C);
+		WriteSafe(spline.D);
 	}
 	// BW1W120 inlined BW1M119 inlined
 	template <typename T> void WriteSafe(GJLowPassFilterVariableStep<T>& filter)
@@ -708,10 +708,10 @@ public:
 	// BW1W120 inlined BW1M119 inlined
 	template <typename T> void ReadSafe(SimpleSpline<T>& spline)
 	{
-		ReadSafe(spline.Coefficients[0]);
-		ReadSafe(spline.Coefficients[1]);
-		ReadSafe(spline.Coefficients[2]);
-		ReadSafe(spline.Coefficients[3]);
+		ReadSafe(spline.A);
+		ReadSafe(spline.B);
+		ReadSafe(spline.C);
+		ReadSafe(spline.D);
 	}
 	// BW1W120 inlined BW1M119 inlined
 	template <typename T> void ReadSafe(GJLowPassFilterVariableStep<T>& filter)

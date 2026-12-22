@@ -40,6 +40,7 @@ class TEventCondition;
 class LightningObjectInfo;
 class UR_Lightning_CollectionData;
 struct LH3DMaterial;
+struct StormInfo;
 struct UVCoord;
 
 class RemoveSoundFromAtom : public AppearanceUpdateRule
@@ -1107,6 +1108,8 @@ public:
 	PSysSoundAction SoundLightning;
 	float           MaxRadiusSmallSound;
 	float           MaxRadiusMediumSound;
+	// BW1W120 006d5730 BW1M119 01490170
+	void FillStormInfo(StormInfo* info, AtomCollection* collection, CollectionData* data, const LHPoint& pos) const;
 };
 static_assert(sizeof(UR_CloudGather::CollectionData) == 0x58, "Data type is of wrong size");
 static_assert(sizeof(UR_CloudGather::AtomData) == 0x38, "Data type is of wrong size");
@@ -4114,12 +4117,13 @@ public:
 	public:
 		KPSplineInterpolator<LHPoint> Spline;
 		long                          Index;
-		bool32_t                      Active;
+		long                          NumBeams;
 
 		// BW1W120 0055f160 BW1M119 inlined
-		SubCollectionData(const AtomCollectionModifier* modifier) : BaseCollectionModifierData(modifier), Index(0)
+		SubCollectionData(const AtomCollectionModifier* modifier) : BaseCollectionModifierData(modifier)
 		{
-			Active = true;
+			Index = 0;
+			NumBeams = 1;
 		}
 
 		// BW1W120 0055f1a0 BW1M119 01429620
@@ -4138,8 +4142,8 @@ public:
 	{
 	public:
 		GTPointer<GameThingWithPos> Target;
-		LHPoint                     field_0x28;
-		LHPoint                     field_0x34;
+		LHPoint                     TargetPos;
+		LHPoint                     StartPos;
 
 		// BW1W120 0055f110 BW1M119 inlined
 		AtomData(const AtomCollectionModifier* modifier) : BaseAtomModifierData(modifier) {}
@@ -4340,12 +4344,13 @@ public:
 	public:
 		KPSplineInterpolator<LHPoint> Spline;
 		long                          Index;
-		bool32_t                      Active;
+		long                          NumBeams;
 
 		// BW1W120 0055f2f0 BW1M119 inlined
-		SubCollectionData(const AtomCollectionModifier* modifier) : BaseCollectionModifierData(modifier), Index(0)
+		SubCollectionData(const AtomCollectionModifier* modifier) : BaseCollectionModifierData(modifier)
 		{
-			Active = true;
+			Index = 0;
+			NumBeams = 1;
 		}
 
 		// BW1W120 0055f330 BW1M119 0142b640
@@ -4363,13 +4368,13 @@ public:
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
-		LHPoint  field_0x20;
-		LHPoint  field_0x2c;
-		LHPoint  field_0x38;
-		LHPoint  field_0x44;
-		uint32_t field_0x50;
-		uint32_t field_0x54;
-		uint8_t  field_0x58;
+		LHPoint Start;
+		LHPoint End;
+		LHPoint StartNormal;
+		LHPoint EndNormal;
+		float   Duration;
+		float   Speed;
+		uint8_t Alpha;
 
 		// BW1W120 0055f350 BW1M119 inlined
 		AtomData(const AtomCollectionModifier* modifier) : BaseAtomModifierData(modifier) {}
@@ -4409,6 +4414,10 @@ public:
 	float            ForkScaleMax;
 	// BW1W120 006767f0 BW1M119 013efaa0
 	void CreateArc(AtomCollection* collection, long index, AtomData* data) const;
+	// BW1W120 00676980 BW1M119 013ef460
+	void UpdateArc(AtomCollection* collection, AtomData* data) const;
+	// BW1W120 006767d0 BW1M119 inlined
+	void ModifySubCollection(AtomCollection* collection, AtomData* data) const;
 };
 static_assert(sizeof(UR_Plasma::SubCollectionData) == 0x34, "Data type is of wrong size");
 static_assert(sizeof(UR_Plasma::AtomData) == 0x5c, "Data type is of wrong size");

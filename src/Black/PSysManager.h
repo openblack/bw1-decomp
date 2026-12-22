@@ -112,6 +112,8 @@ public:
 	void SetOriginAndMoveAllAtoms(const LHPoint& origin);
 	// BW1W120 inlined BW1M119 inlined
 	float GetAge() const { return Age; }
+	// BW1W120 inlined BW1M119 inlined
+	float GetMagnitude() const { return Magnitude; }
 	// BW1W120 00672ff0 BW1M119 010a2890
 	void SetState(const unsigned long& state);
 	// BW1W120 00673050 BW1M119 01070800

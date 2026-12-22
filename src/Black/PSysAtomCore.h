@@ -99,6 +99,10 @@ public:
 	void InitNewAtom(AtomCore* core, const GJArray<long>& groups);
 	// BW1W120 inlined BW1M119 010a1c60
 	AtomCore* GetParentAtom() const { return ParentAtom; }
+	// BW1W120 inlined BW1M119 inlined
+	PSysManager* GetManager() const { return Manager; }
+	// BW1W120 inlined BW1M119 inlined
+	GJDoubleLinkList<AtomCore>& GetAtoms() { return Atoms; }
 	// BW1W120 inlined BW1M119 013e9d50
 	bool IsInGlobalCoords() { return InGlobalCoords; }
 	// BW1W120 00674a30 BW1M119 013eabc0
@@ -337,6 +341,19 @@ public:
 		}
 		data = NEW(506) T(modifier);
 		ModifierData.InsertIntoList(data);
+	}
+
+	template <class T> void FindModifierData(const AtomCollectionModifier* modifier, T*& data)
+	{
+		for (GJDoubleLinkList<BaseAtomModifierData>::Iterator it(ModifierData); !it.IsFinished(); it++)
+		{
+			if (it->Modifier == modifier)
+			{
+				data = (T*)it.GetRef();
+				return;
+			}
+		}
+		data = NULL;
 	}
 };
 static_assert(offsetof(AtomCore, Velocity) == 0x34, "Data member is at wrong offset");

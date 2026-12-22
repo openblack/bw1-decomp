@@ -19,6 +19,12 @@ class PropertyList;
 class PSysManager;
 class TEventCondition;
 
+#define BEAM_NOISE_SPEED_Z  0.7f
+#define BEAM_NOISE_SPEED_Y  1.3f
+#define BEAM_NOISE_HEIGHT   0.5f
+#define PLASMA_REMOVE_DELAY 0.2f
+#define PLASMA_COLOUR_MASK  0xffffff
+
 enum PSYS_MODIFIER_FLAGS
 {
 	PSYS_MODIFIER_FLAGS_ATOM_COLLECTION_MODIFIER = 0x1,
