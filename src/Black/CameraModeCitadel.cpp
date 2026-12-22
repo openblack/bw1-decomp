@@ -15,9 +15,9 @@
 
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>
 
-const float CameraModeCitadel::DefaultDistance = 100.0f;
-const float CameraModeCitadel::Pitch = PI_F / 10;
-const float CameraModeCitadel::ZoomTime = 0.8f;
+const float DefaultDistance = 100.0f;
+const float Pitch = PI_F / 10;
+const float ZoomTime = 0.8f;
 
 CameraModeCitadel::CameraModeCitadel(GCamera* camera) : CameraMode(camera)
 {
@@ -26,9 +26,7 @@ CameraModeCitadel::CameraModeCitadel(GCamera* camera) : CameraMode(camera)
 		delete this;
 		return;
 	}
-	CameraMode* currentMode =
-		this->camera->ModeCurrentIndex < 0 ? NULL : this->camera->modes[this->camera->ModeCurrentIndex];
-	if (dynamic_cast<CameraModeCitadel*>(currentMode))
+	if (dynamic_cast<CameraModeCitadel*>(this->camera->GetCurrentMode()))
 	{
 		// Selecting the citadel view again toggles it off.
 		this->camera->PopViewMode();
@@ -58,19 +56,19 @@ void CameraModeCitadel::ProcessKeyMovement(uint16_t key)
 	int   rotate = 0;
 	if (GGame::g_game->control_map->IsActionPerformed(BINDABLE_ACTION_MOVE_FORWARDS))
 	{
-		zoom = timeDelta * -400.0f;
+		zoom = timeDelta * -CAMERA_MODE_CITADEL_KEY_SPEED;
 	}
 	else if (GGame::g_game->control_map->IsActionPerformed(BINDABLE_ACTION_MOVE_BACKWARDS))
 	{
-		zoom = timeDelta * 400.0f;
+		zoom = timeDelta * CAMERA_MODE_CITADEL_KEY_SPEED;
 	}
 	if (GGame::g_game->control_map->IsActionPerformed(BINDABLE_ACTION_MOVE_LEFT))
 	{
-		rotate = timeDelta * -400.0f;
+		rotate = timeDelta * -CAMERA_MODE_CITADEL_KEY_SPEED;
 	}
 	else if (GGame::g_game->control_map->IsActionPerformed(BINDABLE_ACTION_MOVE_RIGHT))
 	{
-		rotate = timeDelta * 400.0f;
+		rotate = timeDelta * CAMERA_MODE_CITADEL_KEY_SPEED;
 	}
 	if (rotate != 0)
 	{
