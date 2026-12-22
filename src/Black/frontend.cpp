@@ -104,6 +104,35 @@
 #include "PlayerProfile.h" /* For PlayerProfile */
 #include "TimerConstants.h"
 
+#if defined(VERSION_BW1W100)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line)                                                                                            \
+	((line) - ((line) < 125    ? 2                                                                                     \
+	           : (line) < 133  ? 3                                                                                     \
+	           : (line) < 200  ? 4                                                                                     \
+	           : (line) < 1600 ? 7                                                                                     \
+	           : (line) < 1640 ? 8                                                                                     \
+	           : (line) < 3500 ? 10                                                                                    \
+	                           : 119))
+#elif defined(VERSION_BW1W110)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - ((line) < 133 ? 2 : (line) < 200 ? 3 : (line) < 1600 ? 4 : (line) < 1640 ? 5 : 7))
+#elif defined(VERSION_BW1W130)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + ((line) < 200 ? 0 : (line) < 2000 ? 62 : (line) < 3800 ? 31 : 48))
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line)                                                                                            \
+	((line) + ((line) < 133    ? -2                                                                                    \
+	           : (line) < 136  ? -3                                                                                    \
+	           : (line) < 1000 ? -1                                                                                    \
+	           : (line) < 1600 ? 3                                                                                     \
+	           : (line) < 1640 ? 2                                                                                     \
+	           : (line) < 2000 ? 0                                                                                     \
+	           : (line) < 3700 ? 2                                                                                     \
+	                           : 17))
+#endif
+
 NewProfileBox*             NewProfileBox::Instance;
 LoadingBox*                LoadingBox::Instance;
 EditingDebugBox*           EditingDebugBox::Instance;
