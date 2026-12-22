@@ -170,110 +170,94 @@ GJVector<DisplayGesture*> DisplayGestures::Gestures;
 
 // BW1W120 00d4eb28 BW1M119 01b428b0
 static GJDoubleLinkList<UR_GesturingRecognised::AtomData> GesturingRecognisedList;
-
-// BW1W120 00d4eb60 BW1M119 null
+// BW1W120 00d4eb60 BW1M119 016d4d80
 static bool32_t UseFixedGestureScale;
-
-// BW1W120 00d4eb10 BW1M119 null
+// BW1W120 00d4eb10 BW1M119 01b42890
 static GJVector<UR_GesturingRecognised::GRQueueInf*> RecognisedGestures;
-
-// BW1W120 00d4e7c8 BW1M119 null
+// BW1W120 00d4e7c8 BW1M119 01b42540
 static DisplayGestureLeash DisplayGestureLeashes[LEASH_TYPE_LAST + 1];
-
-// BW1W120 00d4e898 BW1M119 null
+// BW1W120 00d4e898 BW1M119 01b4261c
 static SpellSeedGraphic* DisplayGestureSeeds[MAGIC_TYPE_LAST];
-
-// BW1W120 00c02648 BW1M119 null
+// BW1W120 00c02648 BW1M119 016d4d88
 static float GestureSparkleAgeScale = 2.0f;
-// BW1W120 00c0264c BW1M119 null
+// BW1W120 00c0264c BW1M119 016d4d78
 static long GestureFitMaxPasses = 15;
-// BW1W120 00c02650 BW1M119 null
+// BW1W120 00c02650 BW1M119 016d4d70
 static float GestureFitScaleStep = 0.75f;
-// BW1W120 00c02654 BW1M119 null
+// BW1W120 00c02654 BW1M119 016d4cdc
 static float DisplayGestureSize = 0.035f;
-// BW1W120 00c02658 BW1M119 null
+// BW1W120 00c02658 BW1M119 016d4ce0
 static float DisplayGestureGap = 0.005f;
-// BW1W120 00c0265c BW1M119 null
+// BW1W120 00c0265c BW1M119 016d4ce4
 static float DisplayGestureMargin = 0.015f;
-// BW1W120 00c02660 BW1M119 null
+// BW1W120 00c02660 BW1M119 016d4ce8
 static float DisplayGestureDurationScale = 2.0f;
-// BW1W120 00c02664 BW1M119 null
+// BW1W120 00c02664 BW1M119 016d4cec
 static float DisplayGestureDotHalfSize = 0.05f;
-// BW1W120 00c02668 BW1M119 null
+// BW1W120 00c02668 BW1M119 016d4cf0
 static uint8_t DisplayGestureAlpha = 0xff;
-// BW1W120 00c02669 BW1M119 null
+// BW1W120 00c02669 BW1M119 016d4cf1
 static uint8_t DisplayGestureDotAlpha = 0x96;
-// BW1W120 00c0266c BW1M119 null
+// BW1W120 00c0266c BW1M119 016d4cf4
 static float DisplayGestureDotPeak = 1.0f;
-// BW1W120 00c02670 BW1M119 null
+// BW1W120 00c02670 BW1M119 016d4cf8
 static float DisplayGestureDotOverlap = 0.1f;
-// BW1W120 00c02674 BW1M119 null
+// BW1W120 00c02674 BW1M119 016d4cfc
 static float DisplayGestureSpriteSize = 0.2f;
-
-// BW1W120 00c02680 BW1M119 null
+// BW1W120 00c02680 BW1M119 0198a12c
 static Vertex3D DisplayGestureBackgroundVertices[4] = {
 	{0.0f, 0.0f, 0.0f, 1.0f},
 	{0.0f, 0.0f, 0.0f, 1.0f},
 	{0.0f, 0.0f, 0.0f, 1.0f},
 	{0.0f, 0.0f, 0.0f, 1.0f},
 };
-// BW1W120 00c02700 BW1M119 null
+// BW1W120 00c02700 BW1M119 0198a1ac
 static uint16_t DisplayGestureBackgroundIndices[6] = {0, 1, 3, 1, 2, 3};
-// BW1W120 00c0270c BW1M119 null
+// BW1W120 00c0270c BW1M119 016d4d5c
 static float DisplayGestureBackgroundDepth = 0.999f;
 
 float DisplayGestures::Fade = 1.0f;
 float DisplayGestures::FadeInSpeed = 2.0f;
 float DisplayGestures::FadeOutSpeed = 2.0f;
-
-// BW1W120 00c0271c BW1M119 null
+// BW1W120 00c0271c BW1M119 016d4d34
 static float DisplayGestureCameraHeight = 0.2f;
-// BW1W120 00c02720 BW1M119 null
+// BW1W120 00c02720 BW1M119 016d4d31
 static bool DisplayGestureBackgroundEnabled = true;
-// BW1W120 00c02724 BW1M119 null
+// BW1W120 00c02724 BW1M119 016d4d2c
 static float DisplayGestureDepth = 10.0f;
-// BW1W120 00c02728 BW1M119 null
+// BW1W120 00c02728 BW1M119 016d4d24
 static float DisplayGestureLeashScale = 0.15f;
-// BW1W120 00c0272c BW1M119 null
+// BW1W120 00c0272c BW1M119 016d4d1c
 static float DisplayGestureSpinRate = 1.0f;
-// BW1W120 00c02730 BW1M119 null
+// BW1W120 00c02730 BW1M119 016d4d14
 static float DisplayGestureSeedScale = 0.12f;
-// BW1W120 00c02734 BW1M119 null
+// BW1W120 00c02734 BW1M119 016d4d04
 static float DisplayGestureBibbleScale = 0.1f;
-// BW1W120 00c02884 BW1M119 null
+// BW1W120 00c02884 BW1M119 016d4d48
 static uint8_t DisplayGestureBandAlpha = 120;
-// BW1W120 00c02888 BW1M119 null
+// BW1W120 00c02888 BW1M119 016d4d4c
 static float DisplayGestureBandScale = 0.5f;
-
-// BW1W120 00936ac8 BW1M119 null
+// BW1W120 00936ac8 BW1M119 0164eeb4
 static const float DisplayGestureSpinZRate = 0.79543f;
-// BW1W120 00936acc BW1M119 null
+// BW1W120 00936acc BW1M119 0164eeb0
 static const float DisplayGestureSpinXRate = 0.65823f;
-// BW1W120 00936774 BW1M119 null
+// BW1W120 00936774 BW1M119 0164eef0
 static const float GestureSheetSampleInterval = 0.03f;
-
-// BW1W120 00d4eafc BW1M119 null
+// BW1W120 00d4eafc BW1M119 016d4d68
 static float DisplayGestureDotSize = DisplayGestureDotHalfSize + DisplayGestureDotHalfSize;
-
-// BW1W120 00d4eb64 BW1M119 null
+// BW1W120 00d4eb64 BW1M119 016d4d64
 static uint32_t DisplayGestureBackgroundColour;
-
-// BW1W120 00d4eb68 BW1M119 null
+// BW1W120 00d4eb68 BW1M119 016d4d54
 static LH3DMaterial* DisplayGestureBackgroundMaterial;
-
-// BW1W120 00d4eb6c BW1M119 null
+// BW1W120 00d4eb6c BW1M119 01b4253c
 static LH3DMaterial* DisplayGestureSpriteSheetMaterial;
-
-// BW1W120 00d4eb70 BW1M119 null
+// BW1W120 00d4eb70 BW1M119 01b42538
 static LH3DMaterial* DisplayGesturePlainMaterial;
-
-// BW1W120 00d4eb74 BW1M119 null
+// BW1W120 00d4eb74 BW1M119 016d4d0c
 static LH3DObject* DisplayGestureBibble;
-
-// BW1W120 00d4eaf0 BW1M119 null
+// BW1W120 00d4eaf0 BW1M119 01b42874
 static LHPoint DisplayGestureSavedPosition;
-
-// BW1W120 00d4eae0 BW1M119 null
+// BW1W120 00d4eae0 BW1M119 01b42868
 static LHPoint DisplayGestureSavedFocus;
 
 LookingForArray DisplayGestures::CurrentLookingFor;
@@ -1201,6 +1185,7 @@ void DisplayGestures::AddDrawingAll()
 	}
 }
 
+// BW1W120 inlined BW1M119 01414280
 static inline void AddGestureAt(GJVector<DisplayGesture*>& gestures, long index, DisplayGesture* const& gesture)
 {
 	gestures.Grow(gestures.Size + 1);

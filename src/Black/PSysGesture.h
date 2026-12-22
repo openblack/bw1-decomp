@@ -128,15 +128,15 @@ public:
 class DisplayGestures
 {
 public:
-	// BW1W120 00c02710 BW1M119 null
+	// BW1W120 00c02710 BW1M119 0198a1b8
 	static float Fade;
-	// BW1W120 00c02714 BW1M119 null
+	// BW1W120 00c02714 BW1M119 016d4d44
 	static float FadeInSpeed;
-	// BW1W120 00c02718 BW1M119 null
+	// BW1W120 00c02718 BW1M119 016d4d3c
 	static float FadeOutSpeed;
-	// BW1W120 00d4eac8 BW1M119 null
+	// BW1W120 00d4eac8 BW1M119 01b42848
 	static GJVector<DisplayGesture*> Gestures;
-	// BW1W120 00d4e940 BW1M119 null
+	// BW1W120 00d4e940 BW1M119 01b426c8
 	static LookingForArray CurrentLookingFor;
 
 	// BW1W120 0068aba0 BW1M119 010887e0
