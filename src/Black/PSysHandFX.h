@@ -28,7 +28,6 @@ struct LHPoint;
 #define HAND_FX_GLOW_VISIBLE     0.01f
 
 #define HAND_FX_BAND_SCALE                10.0f
-#define HAND_FX_BAND_FIELD_0X10           100.0f
 #define HAND_FX_BAND_SPIN_SPEED           12.0f
 #define HAND_FX_BAND_HEIGHT               10.0f
 #define HAND_FX_BAND_SPACING              40.0f

@@ -97,7 +97,7 @@ PHandFX::Band::~Band()
 }
 
 PHandFX::PHandFX()
-	: BandMesh(NULL), TribalPowerRing(NULL), BandScale(HAND_FX_BAND_SCALE), field_0x10(HAND_FX_BAND_FIELD_0X10),
+	: BandMesh(NULL), TribalPowerRing(NULL), BandScale(HAND_FX_BAND_SCALE), field_0x10(100.0f),
 	  BandSpinSpeed(HAND_FX_BAND_SPIN_SPEED), BandHeight(HAND_FX_BAND_HEIGHT), BandSpacing(HAND_FX_BAND_SPACING),
 	  ChargeEndAlphaWeak(HAND_FX_CHARGE_END_ALPHA_WEAK), ChargeStartAlphaWeak(HAND_FX_CHARGE_START_ALPHA_WEAK),
 	  ChargeEndAlphaFull(HAND_FX_CHARGE_END_ALPHA_FULL), ChargeStartAlphaFull(HAND_FX_CHARGE_START_ALPHA_FULL),
