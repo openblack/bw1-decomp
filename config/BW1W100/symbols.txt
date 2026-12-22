@@ -41358,6 +41358,7 @@ _GS_WIDE_ANGLE_TOLERANCE = .data:0x00C2760C; // type:object size:0x4 scope:local
 _GS_SECTOR_TOLERANCE = .data:0x00C27610; // type:object size:0x4 scope:local data:float
 _GS_SECTOR_ANGLE = .data:0x00C27614; // type:object size:0x4 scope:local data:float
 _GS_ANGLE_TOLERANCE = .data:0x00C27618; // type:object size:0x4 scope:local data:float
+_UnusedStatic = .data:0x00C2761C; // type:object size:0x4 scope:local
 ?_Psave@?1??use_facet@std@@YAABV?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B = .data:0x00C276F8; // type:object size:0x4 scope:global
 ?_Psave@?1??use_facet@std@@YAABV?$numpunct@D@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B = .data:0x00C276FC; // type:object size:0x4 scope:global
 ?_Facsav@?$_Tidyfac@V?$numpunct@D@std@@@std@@0PAV?$numpunct@D@2@A = .data:0x00C27700; // type:object size:0x4 scope:global
