@@ -80,7 +80,7 @@ uint8_t Lion::FleeFromPredatorPriority(Reaction* reaction, Reaction* current_rea
 
 void Animal::SetupFleeFromPredator(GameThingWithPos* thing, Reaction* reaction)
 {
-	AddReaction(reaction, (VILLAGER_STATES)ANIMAL_STATE_FLEEING_FROM_PREDATOR_REACTION);
+	AddReaction(reaction, ANIMAL_STATE_FLEEING_FROM_PREDATOR_REACTION);
 	ReactionObject = thing;
 }
 
@@ -107,7 +107,7 @@ void Animal::SetupReactToFlyingObject(GameThingWithPos* thing, Reaction* reactio
 		float speed = physicsObject->Physics.Velocity.GetNorme();
 		if (GUtils::GetDistanceInMetres(Pos, thing->Pos) < speed * ANIMAL_FLEE_FLYING_OBJECT_SPEED_FACTOR)
 		{
-			AddReaction(reaction, (VILLAGER_STATES)ANIMAL_STATE_FLEEING_FROM_OBJECT_REACTION);
+			AddReaction(reaction, ANIMAL_STATE_FLEEING_FROM_OBJECT_REACTION);
 			ReactionObject = thing;
 		}
 	}

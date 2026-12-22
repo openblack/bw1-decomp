@@ -603,8 +603,8 @@ public:
 	virtual bool32_t IsAvailableForBeliefButNotReaction(REACTION reaction);
 	// BW1W120 007634c0 BW1M119 010071b0
 	virtual void UpdateHowImpressed(Reaction* reaction, int multiplier);
-	// BW1W120 00763440 BW1M119 inlined
-	virtual void AddReaction(Reaction* reaction, VILLAGER_STATES state);
+	// BW1W120 00763440 BW1M119 0159bde0
+	virtual void AddReaction(Reaction* reaction, uint8_t state);
 	// BW1W120 007637d0 BW1M119 0159ba30
 	virtual void StopReacting();
 	// BW1W120 00751e10 BW1M119 01575df0

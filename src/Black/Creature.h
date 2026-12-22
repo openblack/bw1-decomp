@@ -745,7 +745,7 @@ public:
 	// BW1W120 004f2780 BW1M119 01281a20
 	virtual void UpdateHowImpressed(Reaction* param_1, int param_2);
 	// BW1W120 004f2680 BW1M119 01281c80
-	virtual void AddReaction(Reaction* reaction, VILLAGER_STATES state);
+	virtual void AddReaction(Reaction* reaction, uint8_t state);
 	// BW1W120 004f26d0 BW1M119 01281b70
 	virtual void StartReacting(REACTION type, GameThingWithPos* thing, Reaction* reaction);
 	// BW1W120 00477f20 BW1M119 011e1850

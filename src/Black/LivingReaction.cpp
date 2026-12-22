@@ -38,7 +38,7 @@
 #define LIVING_TRAVELLING_TOWARDS_MIN_DOT            0.8f
 #define LIVING_FLEE_SIDEWAYS_RAND_RANGE              8.0f
 
-void Living::AddReaction(Reaction* reaction, VILLAGER_STATES state)
+void Living::AddReaction(Reaction* reaction, uint8_t state)
 {
 	if (this->reaction.Get() == NULL)
 	{

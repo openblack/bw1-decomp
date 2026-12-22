@@ -417,8 +417,8 @@ public:
 	virtual bool32_t IsAvailableForBeliefButNotReaction(REACTION param_1) { return false; }
 	// BW1W120 004170a0 BW1M119 01138760
 	virtual void UpdateHowImpressed(Reaction* param_1, int param_2) {}
-	// BW1W120 005f0f30 BW1M119 inlined
-	virtual void AddReaction(Reaction* reaction, VILLAGER_STATES state);
+	// BW1W120 005f0f30 BW1M119 01391750
+	virtual void AddReaction(Reaction* reaction, uint8_t state);
 	// BW1W120 006e4590 BW1M119 0113e4b0
 	virtual void StartReacting(REACTION param_1, GameThingWithPos* param_2, Reaction* param_3);
 	// BW1W120 005f1140 BW1M119 01391330
