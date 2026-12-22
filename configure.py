@@ -2219,7 +2219,7 @@ config.libs = [
         "cflags": cflags_runblack,
         "progress_category": "game",
         "objects": [
-            Object(NonMatching, "Lionhead/LHRedirectFileAccess/LHRedirectFileAccess.cpp", progress_category="sdk"),
+            Object(Matching, "Lionhead/LHRedirectFileAccess/LHRedirectFileAccess.cpp", progress_category="sdk"),
         ],
     },
     {
