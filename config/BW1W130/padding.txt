@@ -5233,6 +5233,11 @@
 0x00779871 padding_bytes a100d80d78b4a100d91de9d3ffffff  # WeatherWind
 0x00779917 padding_bytes 894a0489e951ffffff  # WeatherWind
 0x00779973 padding_bytes 442404d95e045edde997ffffff  # Whale
+0x007799DA jmp_run 0x00779973  # Whale
+0x00779EF6 jmp_run 0x007799DA  # Whale
+0x00779F43 padding_bytes 0a0083c4045f5e5d5b83c47cc3  # Whale
+0x0077A093 jmp_run 0x00779F43  # Whale
+0x0077A0B3 jmp_run 0x0077A093  # Whale
 0x0077A11B call_rel32 0x004034F9  # WinCondition
 0x0077A143 copy_run 0x0077A11B  # WinCondition
 0x0077A161 copy_run 0x0077A143  # WinCondition

@@ -50945,6 +50945,7 @@ lbl_00C24987 = .data:0x00C24987; // type:object size:0x1
 _TempMonthAdjustment = .data:0x00C249A8; // type:object size:0x30 scope:local data:float
 _TempHourAdjustment = .data:0x00C249D8; // type:object size:0x60 scope:local data:float
 ??_C@_0CB@IOMG@C?3?2dev?2MP?2Black?2WeatherThing?4cpp@ = .data:0x00C24A38; // type:object size:0x21 data:string comdat
+??_C@_0BK@BOPP@C?3?2dev?2MP?2Black?2Whale?4cpp?$AA@ = .data:0x00C24A5C; // type:object size:0x1A scope:global data:string comdat
 ??_C@_0O@JKFG@WC_GROW_TREES?$AA@ = .data:0x00C24A78; // type:object size:0xE scope:global data:string comdat
 ??_C@_0BH@CFFC@WC_VILLAGERS_CONVERTED?$AA@ = .data:0x00C24A88; // type:object size:0x17 scope:global data:string comdat
 ??_C@_0BL@MNDH@WC_BUILD_COMPLETE_NEW_TOWN?$AA@ = .data:0x00C24AA0; // type:object size:0x1B scope:global data:string comdat
