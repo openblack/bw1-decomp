@@ -698,6 +698,10 @@
 0x005DD45A call_indirect 0x008A97AC  # IpSpecialDialog: __imp__ShellExecuteA@4
 0x005DD66A call_indirect 0x008A9990  # IpSpecialDialog: __imp_??1Dialup@@QAE@XZ
 0x005DDB7B call_rel32 0x004017F9  # JCGameBlock
+0x005DDF5B call_rel32 0x004017F9  # JCMisc
+0x005DE00B call_rel32 0x004017F9  # JCMisc
+0x005DE46B call_rel32 0x004017F9  # JCMisc
+0x005DF56B call_rel32 0x004017F9  # JCMisc
 0x005E1C7B call_rel32 0x004017F9  # LandAlignement
 0x005E22DB call_rel32 0x004017F9  # LandAlignement
 0x005E25BA call_indirect 0x008A9194  # LandAlignement: __imp__FindFirstFileA@8
