@@ -272,7 +272,6 @@ struct LHSys
 	// Static inline accessors — the binary has no getters (neighbour TUs compile to
 	// direct absolute loads), so these are source-level style only and must inline.
 	// NB /Ob0 TUs (LHScript.cpp) must use TheSystem.<member> directly instead.
-	static LHSys&      Get() { return TheSystem; }
 	static LHSystem&   GetSystem() { return TheSystem.system; }
 	static LHScreen&   GetScreen() { return TheSystem.screen; }
 	static LHMouse&    GetMouse() { return TheSystem.mouse; }
@@ -362,44 +361,41 @@ inline uint8_t LHPixel16::GetB()
 
 inline uint32_t LHPixel16::GetRShifted()
 {
-	return (uint8_t)(value & LHSys::GetScreen().RedMask);
+	return (uint8_t)(value & LHSys::TheSystem.screen.GetRedMask());
 }
 
 inline uint32_t LHPixel16::GetGShifted()
 {
-	return (uint8_t)(value & LHSys::GetScreen().GreenMask);
+	return (uint8_t)(value & LHSys::TheSystem.screen.GetGreenMask());
 }
 
 inline uint32_t LHPixel16::GetBShifted()
 {
-	return (uint8_t)(value & LHSys::GetScreen().BlueMask);
+	return (uint8_t)(value & LHSys::TheSystem.screen.GetBlueMask());
 }
 
 inline void LHPixel16::Fade(LHPixel16 color)
 {
-	uint32_t red = GetRShifted() - color.GetRShifted() > 0 ? GetRShifted() - color.GetRShifted() : 0;
-	uint32_t green = GetGShifted() - color.GetGShifted() > 0 ? GetGShifted() - color.GetGShifted() : 0;
-	uint32_t blue = GetBShifted() - color.GetBShifted() > 0 ? GetBShifted() - color.GetBShifted() : 0;
-	value = red + green + blue;
+	value = max(GetRShifted() - color.GetRShifted(), 0) + max(GetGShifted() - color.GetGShifted(), 0) +
+	        max(GetBShifted() - color.GetBShifted(), 0);
 }
 
 inline void LHPixel16::Brighten(LHPixel16 color)
 {
-	value = (color.GetRShifted() + GetRShifted() < LHSys::GetScreen().RedMask ? color.GetRShifted() + GetRShifted()
-	                                                                          : LHSys::GetScreen().RedMask) +
-	        (color.GetGShifted() + GetGShifted() < LHSys::GetScreen().GreenMask ? color.GetGShifted() + GetGShifted()
-	                                                                            : LHSys::GetScreen().GreenMask) +
-	        (color.GetBShifted() + GetBShifted() < LHSys::GetScreen().BlueMask ? color.GetBShifted() + GetBShifted()
-	                                                                           : LHSys::GetScreen().BlueMask);
+	value = min(color.GetRShifted() + GetRShifted(), LHSys::TheSystem.screen.GetRedMask()) +
+	        min(color.GetGShifted() + GetGShifted(), LHSys::TheSystem.screen.GetGreenMask()) +
+	        min(color.GetBShifted() + GetBShifted(), LHSys::TheSystem.screen.GetBlueMask());
 }
 
 inline void LHPixel16::Glass(LHPixel16 color)
 {
-	value = ((value & LHSys::GetScreen().ColorLSBMask) + (color.value & LHSys::GetScreen().ColorLSBMask)) >> 1;
+	value = ((color.value & LHSys::TheSystem.screen.GetColorLSBMask()) +
+	         (value & LHSys::TheSystem.screen.GetColorLSBMask())) >>
+	        1;
 }
 
-inline LH_RETURN LHDraw::Line(long x0, long y0, long x1, long y1, LHColor color, unsigned long mode,
-                              uint32_t drawBuffer, unsigned long pixelPitch)
+inline LH_RETURN LHDraw::Line(long x0, long y0, long x1, long y1, LHColor color, unsigned long mode, void* drawBuffer,
+                              unsigned long pixelPitch)
 {
 	if (LHSys::GetScreen().depth == 16)
 	{
@@ -465,25 +461,6 @@ inline int LHDraw::Sprite(long x, long y, LHSprite* sprite)
 	if (LHSys::GetScreen().depth == 16)
 		return Sprite16(x, y, sprite);
 	return Sprite24(x, y, sprite);
-}
-
-inline LH_RETURN LHDraw::Sprite(long x, long y, LHSprite* sprite, unsigned long flags, uint32_t drawBuffer,
-                                unsigned long pixelPitch)
-{
-	if (LHSys::GetScreen().depth == 16)
-		return Sprite16(x, y, sprite, flags, 0, (LHPixel16*)drawBuffer, pixelPitch);
-	return Sprite24(x, y, sprite, flags, (LHColor*)drawBuffer, pixelPitch);
-}
-
-inline LH_RETURN LHDraw::OneColorSprite(long x, long y, LHSprite* sprite, LHColor color, unsigned long flags)
-{
-	if (LHSys::GetScreen().depth == 16)
-	{
-		LHPixel16 pixel;
-		pixel.Set(color);
-		return OneColorSprite16(x, y, sprite, pixel, flags);
-	}
-	return OneColorSprite24(x, y, sprite, color, flags);
 }
 
 #endif /* BW1_DECOMP_LH_SYSTEM_INCLUDED_H */

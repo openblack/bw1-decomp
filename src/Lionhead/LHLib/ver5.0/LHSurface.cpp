@@ -8,6 +8,7 @@
 #include <Lionhead/LH3DLib/development/LHCoord.h>
 #include <Lionhead/LH3DLib/development/LHRegion.h>
 #include <Lionhead/LHLib/ver5.0/LHDraw.h>
+#include <Lionhead/LHLib/ver5.0/LHDrawInline.h>
 #include <Lionhead/LHLib/ver5.0/LHScreen.h>
 #include <Lionhead/LHLib/ver5.0/LHSpriteBank.h>
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>
@@ -170,7 +171,7 @@ LH_RETURN LHSurface::CopyImageIn()
 	switch (ImageType)
 	{
 	case LH_SURFACE_IMAGE_TYPE_SPRITE:
-		result = LHSys::GetDraw().Sprite(0, 0, (LHSprite*)Image, SpriteFlags, (uint32_t)GetAddress(), GetPixelPitch());
+		result = LHSys::GetDraw().Sprite(0, 0, (LHSprite*)Image, SpriteFlags, GetAddress(), GetPixelPitch());
 		break;
 	case LH_SURFACE_IMAGE_TYPE_SPRITE_FRAME: {
 		LHRegion rect;
@@ -184,7 +185,7 @@ LH_RETURN LHSurface::CopyImageIn()
 			long top = rect.start.y;
 			long left = rect.start.x;
 			LHSys::GetDraw().Sprite(x - left, y - top, ((LHSpriteFrame*)Image)->GetSpritePtr(i), SpriteFlags,
-			                        (uint32_t)GetAddress(), GetPixelPitch());
+			                        GetAddress(), GetPixelPitch());
 		}
 		break;
 	}

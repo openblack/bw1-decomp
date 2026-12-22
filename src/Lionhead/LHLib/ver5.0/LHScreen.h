@@ -35,9 +35,9 @@ struct LHScreen
 	uint8_t              depth;           /* 0x14 bits per pixel */
 	uint8_t              _pad0x15[0x3];
 	int                  isLocked;        /* 0x18 Lock() sets 1, Unlock() clears */
-	uint32_t             FrontAddress;    /* 0x1c front lpSurface, swapped on flip */
-	uint32_t             DrawAddress;     /* 0x20 FrontAddress + windowed client offset */
-	uint32_t             backAddress;     /* 0x24 back lpSurface, swapped on flip */
+	void*                FrontAddress;    /* 0x1c front lpSurface, swapped on flip */
+	void*                DrawAddress;     /* 0x20 FrontAddress + windowed client offset */
+	void*                backAddress;     /* 0x24 back lpSurface, swapped on flip */
 	HWND                 MsWindowHandle;  /* 0x28 windowed-mode HWND */
 	IDirectDraw7*        PDirectDraw;     /* 0x2c */
 	IDirectDrawSurface7* PPrimarySurface; /* 0x30 */
@@ -93,10 +93,22 @@ struct LHScreen
 	HWND GetMSWindowHandle() { return MsWindowHandle; }
 	// BW1W120 inlined BW1M119 01145840 (LHCombined Release)
 	IDirectDrawSurface7* GetBackSurface() { return PBackSurface; }
+	// BW1W120 inlined BW1M119 0115bb00 (LHCombined Release)
+	void* BackAddress() { return backAddress; }
+	// BW1W120 inlined BW1M119 0115bb40 (LHCombined Release)
+	int BackPixelPitch() { return backPixelPitch; }
 	// BW1W120 inlined BW1M119 01131f10 (LHCombined Release)
 	LHRegion GetGraphicsWindow() { return GraphicsWindow; }
 	// BW1W120 inlined BW1M119 0115ed90 (LHCombined Release)
 	LHRegion GetTextWindow() { return TextWindow; }
+	// BW1W120 inlined BW1M119 0113fb70 (LHCombined Release)
+	uint32_t GetRedMask() { return RedMask; }
+	// BW1W120 inlined BW1M119 0113fae0 (LHCombined Release)
+	uint32_t GetGreenMask() { return GreenMask; }
+	// BW1W120 inlined BW1M119 0113fc00 (LHCombined Release)
+	uint32_t GetBlueMask() { return BlueMask; }
+	// BW1W120 inlined BW1M119 0113fc90 (LHCombined Release)
+	uint32_t GetColorLSBMask() { return ColorLSBMask; }
 	// BW1W120 inlined BW1M119 01131c70 (LHCombined Release)
 	uint8_t GetMaxRed() { return maxRed; }
 	// BW1W120 inlined BW1M119 01131ce0 (LHCombined Release)

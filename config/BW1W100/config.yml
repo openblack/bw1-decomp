@@ -5165,6 +5165,8 @@ add_references:
     symbol: '_strrchr'
   - unit: 'Black/PCMain.cpp'
     symbol: '__controlfp'
+  - unit: 'Black/AudioAnalyse.cpp'
+    symbol: '?Set@LHColor@@QAEXEEE@Z'
   - unit: 'Black/camerahelp.cpp'
     symbol: '?StringWidth@LHText@@QAEHPAD0@Z'
   - unit: 'Black/ControlHand.cpp'

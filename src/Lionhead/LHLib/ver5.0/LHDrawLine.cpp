@@ -1,48 +1,49 @@
 #include <Lionhead/LHLib/ver5.0/LHDraw.h>
 
+#include <stdlib.h>
+
 #include <Lionhead/LH3DLib/development/LHColor.h>
+#include <Lionhead/LHLib/ver5.0/LHColorInline.h>
 #include <Lionhead/LHLib/ver5.0/LHScreen.h>
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>
 
 LH_RETURN LHDraw::HVLine16(long x0, long y0, long x1, long y1, LHPixel16 color)
 {
-	long left = x0;
-	long right = x1;
-	long top, bottom;
-	if (x0 <= x1)
+	if (x0 > x1)
 	{
-		top = y0;
-		bottom = y1;
-		if (y0 > y1)
+		x0 ^= x1;
+		x1 ^= x0;
+		x0 ^= x1;
+	}
+	else if (y0 > y1)
+	{
+		y0 ^= y1;
+		y1 ^= y0;
+		y0 ^= y1;
+	}
+
+	LHPixel16* p = (LHPixel16*)LHSys::TheSystem.screen.BackAddress();
+	if (y0 == y1)
+	{
+		uint16_t value = color.value;
+		long     count = x1 - x0 + 1;
+		p += x0 + y0 * LHSys::TheSystem.screen.BackPixelPitch();
+		__asm
 		{
-			bottom = y0;
-			top = y1;
+			mov edi, p
+			mov ecx, count
+			mov ax, value
+			rep stosw
 		}
-	}
-	else
-	{
-		bottom = y1;
-		top = y0;
-		right = x0;
-		left = x1;
-	}
-	if (top == bottom)
-	{
-		uint16_t* p =
-			(uint16_t*)(LHSys::GetScreen().backAddress + 2 * (left + top * LHSys::GetScreen().backPixelPitch));
-		for (long i = right - left + 1; i; --i)
-			*p++ = color.value;
 		return LH_OK;
 	}
-	else if (left == right)
+	else if (x0 == x1)
 	{
-		long n = bottom - top + 1;
-		for (uint16_t* p =
-		         (uint16_t*)(LHSys::GetScreen().backAddress + 2 * (left + top * LHSys::GetScreen().backPixelPitch));
-		     n; p += LHSys::GetScreen().backPixelPitch)
+		p += x0 + y0 * LHSys::TheSystem.screen.BackPixelPitch();
+		for (long n = y1 - y0 + 1; n; --n)
 		{
-			*p = color.value;
-			--n;
+			*p = color;
+			p += LHSys::TheSystem.screen.BackPixelPitch();
 		}
 		return LH_OK;
 	}
@@ -51,53 +52,37 @@ LH_RETURN LHDraw::HVLine16(long x0, long y0, long x1, long y1, LHPixel16 color)
 
 LH_RETURN LHDraw::HVLine24(long x0, long y0, long x1, long y1, LHColor color)
 {
-	long right = x1;
-	long left = x0;
-	long top, bottom;
-	if (x0 <= x1)
+	if (x0 > x1)
 	{
-		top = y0;
-		bottom = y1;
-		if (y0 > y1)
-		{
-			bottom = y0;
-			top = y1;
-		}
+		x0 ^= x1;
+		x1 ^= x0;
+		x0 ^= x1;
 	}
-	else
+	else if (y0 > y1)
 	{
-		bottom = y1;
-		top = y0;
-		right = x0;
-		left = x1;
+		y0 ^= y1;
+		y1 ^= y0;
+		y0 ^= y1;
 	}
-	if (top == bottom)
+
+	LHColor* p = (LHColor*)LHSys::TheSystem.screen.BackAddress();
+	if (y0 == y1)
 	{
-		long     n = right - left + 1;
-		uint8_t* p = (uint8_t*)(left + top * LHSys::GetScreen().backPixelPitch + LHSys::GetScreen().backAddress +
-		                        2 * (left + top * LHSys::GetScreen().backPixelPitch));
-		while (n)
+		p += x0 + y0 * LHSys::TheSystem.screen.BackPixelPitch();
+		for (long n = x1 - x0 + 1; n; --n)
 		{
-			p[2] = color.r;
-			p[1] = color.r; // NOTE: original writes red into the green slot too
-			*p = color.b;
-			p += 3;
-			--n;
+			p->Set(color);
+			++p;
 		}
 		return LH_OK;
 	}
-	else if (left == right)
+	else if (x0 == x1)
 	{
-		long     n = bottom - top + 1;
-		uint8_t* p = (uint8_t*)(left + top * LHSys::GetScreen().backPixelPitch + LHSys::GetScreen().backAddress +
-		                        2 * (left + top * LHSys::GetScreen().backPixelPitch));
-		while (n)
+		p += x0 + y0 * LHSys::TheSystem.screen.BackPixelPitch();
+		for (long n = y1 - y0 + 1; n; --n)
 		{
-			p[2] = color.r;
-			p[1] = color.r;
-			*p = color.b;
-			--n;
-			p += 3 * LHSys::GetScreen().backPixelPitch;
+			p->Set(color);
+			p += LHSys::TheSystem.screen.BackPixelPitch();
 		}
 		return LH_OK;
 	}
@@ -106,342 +91,462 @@ LH_RETURN LHDraw::HVLine24(long x0, long y0, long x1, long y1, LHColor color)
 
 LH_RETURN LHDraw::HVLine16(long x0, long y0, long x1, long y1, LHPixel16 color, unsigned long mode)
 {
-	long left = x0;
-	long right = x1;
-	long top, bottom;
-	if (x0 <= x1)
+	LHRegion window = LHSys::TheSystem.screen.GetGraphicsWindow();
+
+	if (x0 > x1)
 	{
-		top = y0;
-		bottom = y1;
-		if (y0 > y1)
-		{
-			bottom = y0;
-			top = y1;
-		}
+		x0 ^= x1;
+		x1 ^= x0;
+		x0 ^= x1;
 	}
-	else
+	else if (y0 > y1)
 	{
-		bottom = y1;
-		top = y0;
-		right = x0;
-		left = x1;
+		y0 ^= y1;
+		y1 ^= y0;
+		y0 ^= y1;
 	}
 
-	if (top != bottom)
+	LHPixel16* p = (LHPixel16*)LHSys::TheSystem.screen.BackAddress();
+	if (y0 == y1)
 	{
-		// Vertical run.
-		if (left != right)
-			return LH_ERROR;
-		if (left > LHSys::GetScreen().GraphicsWindow.end.x || left < LHSys::GetScreen().GraphicsWindow.start.x ||
-		    top > LHSys::GetScreen().GraphicsWindow.end.y || bottom < LHSys::GetScreen().GraphicsWindow.start.y)
+		if (y0 > window.Y2() || y0 < window.Y1() || x0 > window.X2() || x1 < window.X1())
 			return LH_FAIL;
-		if (top < LHSys::GetScreen().GraphicsWindow.start.y)
-			top = LHSys::GetScreen().GraphicsWindow.start.y;
-		if (bottom > LHSys::GetScreen().GraphicsWindow.end.y)
-			bottom = LHSys::GetScreen().GraphicsWindow.end.y;
-		long      n = bottom - top + 1;
-		uint16_t* p =
-			(uint16_t*)(LHSys::GetScreen().backAddress + 2 * (left + top * LHSys::GetScreen().backPixelPitch));
-		if (!n)
-			return LH_OK;
-		while (true)
+		if (x0 < window.X1())
+			x0 = window.X1();
+		if (x1 > window.X2())
+			x1 = window.X2();
+		p += x0 + y0 * LHSys::TheSystem.screen.BackPixelPitch();
+		for (long n = x1 - x0 + 1; n; --n)
 		{
-			if ((mode & 0x580E) == 0)
-			{
-				*p = color.value;
-			}
-			else if ((mode & 2) != 0)
-			{
-				*p = (uint16_t)(((uint16_t)(LHSys::GetScreen().ColorLSBMask & *p) +
-				                 (uint16_t)(LHSys::GetScreen().ColorLSBMask & color.value)) >>
-				                1);
-			}
-			else if ((mode & 4) != 0)
-			{
-				uint16_t r = LHSys::GetScreen().RedMask;
-				uint8_t  d = *(uint8_t*)p;
-				int      rr =
-					(uint8_t)(LHSys::GetScreen().RedMask & color.value) + (uint8_t)(LHSys::GetScreen().RedMask & d);
-				if (rr < (int)LHSys::GetScreen().RedMask)
-					r = (uint16_t)rr;
-				uint16_t g =
-					(uint8_t)(LHSys::GetScreen().GreenMask & color.value) + (uint8_t)(d & LHSys::GetScreen().GreenMask);
-				if ((unsigned)((uint8_t)(LHSys::GetScreen().GreenMask & color.value) +
-				               (uint8_t)(d & LHSys::GetScreen().GreenMask)) >= LHSys::GetScreen().GreenMask)
-					g = LHSys::GetScreen().GreenMask;
-				unsigned b =
-					(uint8_t)(d & LHSys::GetScreen().BlueMask) + (uint8_t)(LHSys::GetScreen().BlueMask & color.value);
-				if (b >= LHSys::GetScreen().BlueMask)
-					b = LHSys::GetScreen().BlueMask;
-				*p = (uint16_t)(r + g + b);
-			}
-			else if ((mode & 8) != 0)
-			{
-				uint8_t d = *(uint8_t*)p;
-				*p = ((uint8_t)(LHSys::GetScreen().RedMask & d) != (uint8_t)(LHSys::GetScreen().RedMask & color.value)
-				          ? (uint8_t)(LHSys::GetScreen().RedMask & d) -
-				                (uint8_t)(LHSys::GetScreen().RedMask & color.value)
-				          : 0) +
-				     ((uint8_t)(d & LHSys::GetScreen().GreenMask) !=
-				              (uint8_t)(LHSys::GetScreen().GreenMask & color.value)
-				          ? (uint8_t)(d & LHSys::GetScreen().GreenMask) -
-				                (uint8_t)(LHSys::GetScreen().GreenMask & color.value)
-				          : 0) +
-				     ((uint8_t)(d & LHSys::GetScreen().BlueMask) != (uint8_t)(LHSys::GetScreen().BlueMask & color.value)
-				          ? (uint8_t)(d & LHSys::GetScreen().BlueMask) -
-				                (uint8_t)(LHSys::GetScreen().BlueMask & color.value)
-				          : 0);
-			}
+			if (!(mode & LH_DRAW_EFFECT_MASK))
+				*p = color;
+			else if (mode & LH_DRAW_STYLE_BLEND)
+				p->Glass(color);
+			else if (mode & LH_DRAW_STYLE_ADD)
+				p->Brighten(color);
+			else if (mode & LH_DRAW_STYLE_SUBTRACT)
+				p->Fade(color);
 			else
-			{
-				*p = color.value;
-			}
-			p += LHSys::GetScreen().backPixelPitch;
-			if (!--n)
-				return LH_OK;
+				*p = color;
+			++p;
 		}
-	}
-
-	// Horizontal run.
-	if (top > LHSys::GetScreen().GraphicsWindow.end.y || top < LHSys::GetScreen().GraphicsWindow.start.y ||
-	    left > LHSys::GetScreen().GraphicsWindow.end.x || right < LHSys::GetScreen().GraphicsWindow.start.x)
-		return LH_FAIL;
-	if (left < LHSys::GetScreen().GraphicsWindow.start.x)
-		left = LHSys::GetScreen().GraphicsWindow.start.x;
-	if (right > LHSys::GetScreen().GraphicsWindow.end.x)
-		right = LHSys::GetScreen().GraphicsWindow.end.x;
-	long      n = right - left + 1;
-	uint16_t* p = (uint16_t*)(LHSys::GetScreen().backAddress + 2 * (left + top * LHSys::GetScreen().backPixelPitch));
-	if (!n)
 		return LH_OK;
-	while (true)
-	{
-		if ((mode & 0x580E) == 0)
-		{
-			*p = color.value;
-		}
-		else if ((mode & 2) != 0)
-		{
-			*p = (uint16_t)(((uint16_t)(LHSys::GetScreen().ColorLSBMask & color.value) +
-			                 (uint16_t)(LHSys::GetScreen().ColorLSBMask & *p)) >>
-			                1);
-		}
-		else if ((mode & 4) != 0)
-		{
-			uint16_t r = LHSys::GetScreen().RedMask;
-			uint8_t  d = *(uint8_t*)p;
-			int rr = (uint8_t)(LHSys::GetScreen().RedMask & color.value) + (uint8_t)(LHSys::GetScreen().RedMask & d);
-			if (rr < (int)LHSys::GetScreen().RedMask)
-				r = (uint16_t)rr;
-			uint16_t g =
-				(uint8_t)(LHSys::GetScreen().GreenMask & color.value) + (uint8_t)(d & LHSys::GetScreen().GreenMask);
-			if ((unsigned)((uint8_t)(LHSys::GetScreen().GreenMask & color.value) +
-			               (uint8_t)(d & LHSys::GetScreen().GreenMask)) >= LHSys::GetScreen().GreenMask)
-				g = LHSys::GetScreen().GreenMask;
-			unsigned b =
-				(uint8_t)(d & LHSys::GetScreen().BlueMask) + (uint8_t)(LHSys::GetScreen().BlueMask & color.value);
-			if (b >= LHSys::GetScreen().BlueMask)
-				b = LHSys::GetScreen().BlueMask;
-			*p = (uint16_t)(r + g + b);
-		}
-		else if ((mode & 8) != 0)
-		{
-			uint8_t d = *(uint8_t*)p;
-			*p =
-				((uint8_t)(LHSys::GetScreen().RedMask & d) != (uint8_t)(LHSys::GetScreen().RedMask & color.value)
-			         ? (uint8_t)(LHSys::GetScreen().RedMask & d) - (uint8_t)(LHSys::GetScreen().RedMask & color.value)
-			         : 0) +
-				((uint8_t)(d & LHSys::GetScreen().GreenMask) != (uint8_t)(LHSys::GetScreen().GreenMask & color.value)
-			         ? (uint8_t)(d & LHSys::GetScreen().GreenMask) -
-			               (uint8_t)(LHSys::GetScreen().GreenMask & color.value)
-			         : 0) +
-				((uint8_t)(d & LHSys::GetScreen().BlueMask) != (uint8_t)(LHSys::GetScreen().BlueMask & color.value)
-			         ? (uint8_t)(d & LHSys::GetScreen().BlueMask) - (uint8_t)(LHSys::GetScreen().BlueMask & color.value)
-			         : 0);
-		}
-		else
-		{
-			*p = color.value;
-		}
-		++p;
-		if (!--n)
-			return LH_OK;
 	}
+	else if (x0 == x1)
+	{
+		if (x0 > window.X2() || x0 < window.X1() || y0 > window.Y2() || y1 < window.Y1())
+			return LH_FAIL;
+		if (y0 < window.Y1())
+			y0 = window.Y1();
+		if (y1 > window.Y2())
+			y1 = window.Y2();
+		p += x0 + y0 * LHSys::TheSystem.screen.BackPixelPitch();
+		for (long n = y1 - y0 + 1; n; --n)
+		{
+			if (!(mode & LH_DRAW_EFFECT_MASK))
+				*p = color;
+			else if (mode & LH_DRAW_STYLE_BLEND)
+				p->Glass(color);
+			else if (mode & LH_DRAW_STYLE_ADD)
+				p->Brighten(color);
+			else if (mode & LH_DRAW_STYLE_SUBTRACT)
+				p->Fade(color);
+			else
+				*p = color;
+			p += LHSys::TheSystem.screen.BackPixelPitch();
+		}
+		return LH_OK;
+	}
+	return LH_ERROR;
 }
 
 LH_RETURN LHDraw::HVLine24(long x0, long y0, long x1, long y1, LHColor color, unsigned long mode)
 {
-	long right = x1;
-	long left = x0;
-	long top, bottom;
-	if (x0 <= x1)
+	LHRegion window = LHSys::TheSystem.screen.GetGraphicsWindow();
+
+	if (x0 > x1)
 	{
-		top = y0;
-		bottom = y1;
-		if (y0 > y1)
-		{
-			bottom = y0;
-			top = y1;
-		}
+		x0 ^= x1;
+		x1 ^= x0;
+		x0 ^= x1;
 	}
-	else
+	else if (y0 > y1)
 	{
-		bottom = y1;
-		top = y0;
-		right = x0;
-		left = x1;
+		y0 ^= y1;
+		y1 ^= y0;
+		y0 ^= y1;
 	}
 
-	if (top != bottom)
+	LHColor* p = (LHColor*)LHSys::TheSystem.screen.BackAddress();
+	if (y0 == y1)
 	{
-		if (left != right)
-			return LH_ERROR;
-		if (left > LHSys::GetScreen().GraphicsWindow.end.x || left < LHSys::GetScreen().GraphicsWindow.start.x ||
-		    top > LHSys::GetScreen().GraphicsWindow.end.y || bottom < LHSys::GetScreen().GraphicsWindow.start.y)
+		if (y0 > window.Y2() || y0 < window.Y1() || x0 > window.X2() || x1 < window.X1())
 			return LH_FAIL;
-		if (top < LHSys::GetScreen().GraphicsWindow.start.y)
-			top = LHSys::GetScreen().GraphicsWindow.start.y;
-		if (bottom > LHSys::GetScreen().GraphicsWindow.end.y)
-			bottom = LHSys::GetScreen().GraphicsWindow.end.y;
-		uint8_t* p = (uint8_t*)(left + top * LHSys::GetScreen().backPixelPitch + LHSys::GetScreen().backAddress +
-		                        2 * (left + top * LHSys::GetScreen().backPixelPitch));
-		long     n = bottom - top + 1;
-		while (n)
+		if (x0 < window.X1())
+			x0 = window.X1();
+		if (x1 > window.X2())
+			x1 = window.X2();
+		p += x0 + y0 * LHSys::TheSystem.screen.BackPixelPitch();
+		for (long n = x1 - x0 + 1; n; --n)
 		{
-			if ((mode & 0x580E) == 0)
-			{
-				p[2] = color.r;
-				p[1] = color.r;
-				*p = color.b;
-			}
-			else if ((mode & 2) != 0)
-			{
-				p[2] = (uint8_t)((color.r + p[2]) / 2);
-				p[1] = (uint8_t)((p[1] + color.g) / 2);
-				*p = (uint8_t)((*p + color.b) / 2);
-			}
-			else if ((mode & 4) != 0)
-			{
-				int bch = *p + color.b;
-				if (bch >= LHSys::GetScreen().MaxBlue)
-					bch = LHSys::GetScreen().MaxBlue;
-				int gch = color.g + p[1];
-				if (gch >= LHSys::GetScreen().MaxGreen)
-					gch = LHSys::GetScreen().MaxGreen;
-				uint8_t rch = LHSys::GetScreen().maxRed;
-				if (color.r + p[2] < LHSys::GetScreen().maxRed)
-					rch = (uint8_t)(color.r + p[2]);
-				p[2] = rch;
-				p[1] = (uint8_t)gch;
-				*p = (uint8_t)bch;
-			}
-			else if ((mode & 8) != 0)
-			{
-				int rr = p[2] - color.r;
-				p[2] = (uint8_t)((rr <= 0) ? 0 : rr);
-				int gg = p[1] - color.g;
-				p[1] = (uint8_t)((gg <= 0) ? 0 : gg);
-				int bb = *p - color.b;
-				*p = (uint8_t)((bb <= 0) ? 0 : bb);
-			}
+			if (!(mode & LH_DRAW_EFFECT_MASK))
+				p->Set(color);
+			else if (mode & LH_DRAW_STYLE_BLEND)
+				p->Glass(color);
+			else if (mode & LH_DRAW_STYLE_ADD)
+				p->Brighten(color);
+			else if (mode & LH_DRAW_STYLE_SUBTRACT)
+				p->Fade(color);
 			else
-			{
-				p[2] = color.r;
-				p[1] = color.r;
-				*p = color.b;
-			}
-			p += 3 * LHSys::GetScreen().backPixelPitch;
-			--n;
+				p->Set(color);
+			++p;
 		}
 		return LH_OK;
 	}
-
-	if (top > LHSys::GetScreen().GraphicsWindow.end.y || top < LHSys::GetScreen().GraphicsWindow.start.y ||
-	    left > LHSys::GetScreen().GraphicsWindow.end.x || right < LHSys::GetScreen().GraphicsWindow.start.x)
-		return LH_FAIL;
-	if (left < LHSys::GetScreen().GraphicsWindow.start.x)
-		left = LHSys::GetScreen().GraphicsWindow.start.x;
-	if (right > LHSys::GetScreen().GraphicsWindow.end.x)
-		right = LHSys::GetScreen().GraphicsWindow.end.x;
-	uint8_t* p = (uint8_t*)(left + top * LHSys::GetScreen().backPixelPitch + LHSys::GetScreen().backAddress +
-	                        2 * (left + top * LHSys::GetScreen().backPixelPitch));
-	long     n = right - left + 1;
-	while (n)
+	else if (x0 == x1)
 	{
-		if ((mode & 0x580E) == 0)
+		if (x0 > window.X2() || x0 < window.X1() || y0 > window.Y2() || y1 < window.Y1())
+			return LH_FAIL;
+		if (y0 < window.Y1())
+			y0 = window.Y1();
+		if (y1 > window.Y2())
+			y1 = window.Y2();
+		p += x0 + y0 * LHSys::TheSystem.screen.BackPixelPitch();
+		for (long n = y1 - y0 + 1; n; --n)
 		{
-			p[2] = color.r;
-			p[1] = color.r;
-			*p = color.b;
+			if (!(mode & LH_DRAW_EFFECT_MASK))
+				p->Set(color);
+			else if (mode & LH_DRAW_STYLE_BLEND)
+				p->Glass(color);
+			else if (mode & LH_DRAW_STYLE_ADD)
+				p->Brighten(color);
+			else if (mode & LH_DRAW_STYLE_SUBTRACT)
+				p->Fade(color);
+			else
+				p->Set(color);
+			p += LHSys::TheSystem.screen.BackPixelPitch();
 		}
-		else if ((mode & 2) != 0)
-		{
-			p[2] = (uint8_t)((color.r + p[2]) / 2);
-			p[1] = (uint8_t)((p[1] + color.g) / 2);
-			*p = (uint8_t)((*p + color.b) / 2);
-		}
-		else if ((mode & 4) != 0)
-		{
-			int bch = color.b + *p;
-			if (bch >= LHSys::GetScreen().MaxBlue)
-				bch = LHSys::GetScreen().MaxBlue;
-			int gch = color.g + p[1];
-			if (gch >= LHSys::GetScreen().MaxGreen)
-				gch = LHSys::GetScreen().MaxGreen;
-			int rch = p[2] + color.r;
-			if (rch >= LHSys::GetScreen().maxRed)
-				rch = LHSys::GetScreen().maxRed;
-			p[2] = (uint8_t)rch;
-			p[1] = (uint8_t)gch;
-			*p = (uint8_t)bch;
-		}
-		else if ((mode & 8) != 0)
-		{
-			int     bb = *p - color.b;
-			uint8_t nb = (uint8_t)((bb <= 0) ? 0 : bb);
-			int     rv = p[2];
-			int     gg = p[1] - color.g;
-			p[1] = (uint8_t)((gg <= 0) ? 0 : gg);
-			*p = nb;
-			int rr = rv - color.r;
-			p[2] = (uint8_t)((rr <= 0) ? 0 : rr);
-		}
-		else
-		{
-			p[2] = color.r;
-			p[1] = color.r;
-			*p = color.b;
-		}
-		p += 3;
-		--n;
+		return LH_OK;
 	}
-	return LH_OK;
+	return LH_ERROR;
 }
 
 LH_RETURN LHDraw::Line24(long x0, long y0, long x1, long y1, LHColor color, unsigned long mode, LHColor* drawBuffer,
                          unsigned long pixelPitch)
 {
-	(void)x0;
-	(void)y0;
-	(void)x1;
-	(void)y1;
-	(void)color;
-	(void)mode;
-	(void)drawBuffer;
-	(void)pixelPitch;
-	return LH_OK;
+	LHRegion window = LHSys::TheSystem.screen.GetGraphicsWindow();
+
+	if (x0 < window.X1())
+	{
+		if (x1 < window.X1())
+			return LH_FAIL;
+		long startDelta = (y0 - y1) * (x0 - window.X1()) / (x0 - x1);
+		x0 = window.X1();
+		y0 -= startDelta;
+		if (x1 >= window.X2())
+		{
+			long endDelta = (y1 - y0) * (x1 - (window.X2() - 1)) / (x1 - x0);
+			x1 = window.X2() - 1;
+			y1 -= endDelta;
+		}
+	}
+	else if (x0 > window.X2())
+	{
+		if (x1 > window.X2())
+			return LH_FAIL;
+		long startDelta = (y0 - y1) * (x0 - window.X2()) / (x0 - x1);
+		x0 = window.X2();
+		y0 -= startDelta;
+		if (x1 < window.X1())
+		{
+			long endDelta = (y1 - y0) * (x1 - window.X1()) / (x1 - x0);
+			x1 = window.X1();
+			y1 -= endDelta;
+		}
+	}
+	else
+	{
+		if (x1 < window.X1())
+		{
+			long endDelta = (y1 - y0) * (x1 - window.X1()) / (x1 - x0);
+			x1 = window.X1();
+			y1 -= endDelta;
+		}
+		else if (x1 > window.X2())
+		{
+			long endDelta = (y1 - y0) * (x1 - window.X2()) / (x1 - x0);
+			x1 = window.X2();
+			y1 -= endDelta;
+		}
+	}
+
+	if (y0 < window.Y1())
+	{
+		if (y1 < window.Y1())
+			return LH_FAIL;
+		long startDelta = (x0 - x1) * (y0 - window.Y1()) / (y0 - y1);
+		y0 = window.Y1();
+		x0 -= startDelta;
+		if (y1 > window.Y2())
+		{
+			long endDelta = (x1 - x0) * (y1 - window.Y2()) / (y1 - y0);
+			y1 = window.Y2();
+			x1 -= endDelta;
+		}
+	}
+	else if (y0 > window.Y2())
+	{
+		if (y1 > window.Y2())
+			return LH_FAIL;
+		long startDelta = (x0 - x1) * (y0 - window.Y2()) / (y0 - y1);
+		y0 = window.Y2();
+		x0 -= startDelta;
+		if (y1 < window.Y1())
+		{
+			long endDelta = (x1 - x0) * (y1 - window.Y1()) / (y1 - y0);
+			y1 = window.Y1();
+			x1 -= endDelta;
+		}
+	}
+	else
+	{
+		if (y1 < window.Y1())
+		{
+			long endDelta = (x1 - x0) * (y1 - window.Y1()) / (y1 - y0);
+			y1 = window.Y1();
+			x1 -= endDelta;
+		}
+		else if (y1 > window.Y2())
+		{
+			long endDelta = (x1 - x0) * (y1 - window.Y2()) / (y1 - y0);
+			y1 = window.Y2();
+			x1 -= endDelta;
+		}
+	}
+
+	long     dx = x1 - x0;
+	long     dx2 = abs(dx) << 1;
+	long     xinc = dx > 0 ? 1 : -1;
+	long     dy = y1 - y0;
+	long     dy2 = abs(dy) << 1;
+	long     yinc = dy > 0 ? 1 : -1;
+	long     rowStep = pixelPitch * yinc;
+	LHColor* p = &drawBuffer[y0 * pixelPitch + x0];
+	long     x = x0;
+	long     y = y0;
+	long     err;
+	if (dx2 > dy2)
+	{
+		err = dy2 - (dx2 >> 1);
+		for (;;)
+		{
+			if (!(mode & LH_DRAW_EFFECT_MASK))
+				p->Set(color);
+			else if (mode & LH_DRAW_STYLE_BLEND)
+				p->Glass(color);
+			else if (mode & LH_DRAW_STYLE_ADD)
+				p->Brighten(color);
+			else if (mode & LH_DRAW_STYLE_SUBTRACT)
+				p->Fade(color);
+			else
+				p->Set(color);
+			if (x == x1)
+				return LH_OK;
+			if (err >= 0)
+			{
+				p += rowStep;
+				err -= dx2;
+			}
+			x += xinc;
+			p += xinc;
+			err += dy2;
+		}
+	}
+	else
+	{
+		err = dx2 - (dy2 >> 1);
+		for (;;)
+		{
+			if (!(mode & LH_DRAW_EFFECT_MASK))
+				p->Set(color);
+			else if (mode & LH_DRAW_STYLE_BLEND)
+				p->Glass(color);
+			else if (mode & LH_DRAW_STYLE_ADD)
+				p->Brighten(color);
+			else if (mode & LH_DRAW_STYLE_SUBTRACT)
+				p->Fade(color);
+			else
+				p->Set(color);
+			if (y == y1)
+				return LH_OK;
+			if (err >= 0)
+			{
+				p += xinc;
+				err -= dy2;
+			}
+			y += yinc;
+			p += rowStep;
+			err += dx2;
+		}
+	}
 }
 
 LH_RETURN LHDraw::Line16(long x0, long y0, long x1, long y1, LHPixel16 color, unsigned long mode, LHPixel16* drawBuffer,
                          unsigned long pixelPitch)
 {
-	(void)x0;
-	(void)y0;
-	(void)x1;
-	(void)y1;
-	(void)color;
-	(void)mode;
-	(void)drawBuffer;
-	(void)pixelPitch;
-	return LH_OK;
+	LHRegion window = LHSys::TheSystem.screen.GetGraphicsWindow();
+
+	if (x0 < window.X1())
+	{
+		if (x1 < window.X1())
+			return LH_FAIL;
+		long startDelta = (y0 - y1) * (x0 - window.X1()) / (x0 - x1);
+		x0 = window.X1();
+		y0 -= startDelta;
+		if (x1 >= window.X2())
+		{
+			long endDelta = (y1 - y0) * (x1 - (window.X2() - 1)) / (x1 - x0);
+			x1 = window.X2() - 1;
+			y1 -= endDelta;
+		}
+	}
+	else if (x0 > window.X2())
+	{
+		if (x1 > window.X2())
+			return LH_FAIL;
+		long startDelta = (y0 - y1) * (x0 - window.X2()) / (x0 - x1);
+		x0 = window.X2();
+		y0 -= startDelta;
+		if (x1 < window.X1())
+		{
+			long endDelta = (y1 - y0) * (x1 - window.X1()) / (x1 - x0);
+			x1 = window.X1();
+			y1 -= endDelta;
+		}
+	}
+	else
+	{
+		if (x1 < window.X1())
+		{
+			long endDelta = (y1 - y0) * (x1 - window.X1()) / (x1 - x0);
+			x1 = window.X1();
+			y1 -= endDelta;
+		}
+		else if (x1 > window.X2())
+		{
+			long endDelta = (y1 - y0) * (x1 - window.X2()) / (x1 - x0);
+			x1 = window.X2();
+			y1 -= endDelta;
+		}
+	}
+
+	if (y0 < window.Y1())
+	{
+		if (y1 < window.Y1())
+			return LH_FAIL;
+		long startDelta = (x0 - x1) * (y0 - window.Y1()) / (y0 - y1);
+		y0 = window.Y1();
+		x0 -= startDelta;
+		if (y1 > window.Y2())
+		{
+			long endDelta = (x1 - x0) * (y1 - window.Y2()) / (y1 - y0);
+			y1 = window.Y2();
+			x1 -= endDelta;
+		}
+	}
+	else if (y0 > window.Y2())
+	{
+		if (y1 > window.Y2())
+			return LH_FAIL;
+		long startDelta = (x0 - x1) * (y0 - window.Y2()) / (y0 - y1);
+		y0 = window.Y2();
+		x0 -= startDelta;
+		if (y1 < window.Y1())
+		{
+			long endDelta = (x1 - x0) * (y1 - window.Y1()) / (y1 - y0);
+			y1 = window.Y1();
+			x1 -= endDelta;
+		}
+	}
+	else
+	{
+		if (y1 < window.Y1())
+		{
+			long endDelta = (x1 - x0) * (y1 - window.Y1()) / (y1 - y0);
+			y1 = window.Y1();
+			x1 -= endDelta;
+		}
+		else if (y1 > window.Y2())
+		{
+			long endDelta = (x1 - x0) * (y1 - window.Y2()) / (y1 - y0);
+			y1 = window.Y2();
+			x1 -= endDelta;
+		}
+	}
+
+	long       dx = x1 - x0;
+	long       dx2 = abs(dx) << 1;
+	long       xinc = dx > 0 ? 1 : -1;
+	long       dy = y1 - y0;
+	long       dy2 = abs(dy) << 1;
+	long       yinc = dy > 0 ? 1 : -1;
+	long       rowStep = pixelPitch * yinc;
+	LHPixel16* p = &drawBuffer[y0 * pixelPitch + x0];
+	long       x = x0;
+	long       y = y0;
+	long       err;
+	if (dx2 > dy2)
+	{
+		err = dy2 - (dx2 >> 1);
+		for (;;)
+		{
+			if (!(mode & LH_DRAW_EFFECT_MASK))
+				*p = color;
+			else if (mode & LH_DRAW_STYLE_BLEND)
+				p->Glass(color);
+			else if (mode & LH_DRAW_STYLE_ADD)
+				p->Brighten(color);
+			else if (mode & LH_DRAW_STYLE_SUBTRACT)
+				p->Fade(color);
+			else
+				*p = color;
+			if (x == x1)
+				return LH_OK;
+			if (err >= 0)
+			{
+				p += rowStep;
+				err -= dx2;
+			}
+			x += xinc;
+			p += xinc;
+			err += dy2;
+		}
+	}
+	else
+	{
+		err = dx2 - (dy2 >> 1);
+		for (;;)
+		{
+			if (!(mode & LH_DRAW_EFFECT_MASK))
+				*p = color;
+			else if (mode & LH_DRAW_STYLE_BLEND)
+				p->Glass(color);
+			else if (mode & LH_DRAW_STYLE_ADD)
+				p->Brighten(color);
+			else if (mode & LH_DRAW_STYLE_SUBTRACT)
+				p->Fade(color);
+			else
+				*p = color;
+			if (y == y1)
+				return LH_OK;
+			if (err >= 0)
+			{
+				p += xinc;
+				err -= dy2;
+			}
+			y += yinc;
+			p += rowStep;
+			err += dx2;
+		}
+	}
 }
