@@ -3270,21 +3270,21 @@ Black/VillagerReaction.cpp:
 	.rdata      start:0x0098A944 end:0x0098A958
 	.CRT$XCU    start:0x009B729C end:0x009B72A4 align:4
 	.data       start:0x00C135E4 end:0x00C1361C
-	.bss        start:0x00DA8B00 end:0x00DA8B0C
+	.bss        start:0x00DA8B00 end:0x00DA8B08
 
 Black/VillagerReactionToCreature.cpp:
 	.text       start:0x0075B2D0 end:0x0075C2A0
 	.rdata      start:0x0098A958 end:0x0098A978
 	.CRT$XCU    start:0x009B72A4 end:0x009B72AC align:4
 	.data       start:0x00C1361C end:0x00C13648
-	.bss        start:0x00DA8B0C end:0x00DA8B18
+	.bss        start:0x00DA8B08 end:0x00DA8B14
 
 Black/VillagerScript.cpp:
 	.text       start:0x0075C2A0 end:0x0075C840
 	.rdata      start:0x0098A978 end:0x0098A984
 	.CRT$XCU    start:0x009B72AC end:0x009B72B4 align:4
 	.data       start:0x00C13648 end:0x00C13668
-	.bss        start:0x00DA8B18 end:0x00DA8B24
+	.bss        start:0x00DA8B14 end:0x00DA8B20
 
 Black/VillagerStates.cpp:
 	.text       start:0x0075C840 end:0x0075F580
@@ -3292,7 +3292,7 @@ Black/VillagerStates.cpp:
 	.rdata$r    start:0x009A9B48 end:0x009A9B94
 	.CRT$XCU    start:0x009B72B4 end:0x009B72CC align:4
 	.data       start:0x00C13668 end:0x00C136B0
-	.bss        start:0x00DA8B24 end:0x00DB9E38
+	.bss        start:0x00DA8B20 end:0x00DB9E38
 
 Black/VillagerTrader.cpp:
 	.text       start:0x0075F580 end:0x0075F610

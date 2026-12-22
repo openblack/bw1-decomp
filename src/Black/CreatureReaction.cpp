@@ -39,7 +39,7 @@
 #define CREATURE_LOOK_AT_HAND_RANDOM_SECONDS      60.0f
 #define CREATURE_SADNESS_FROM_DEATH               1.0f
 
-void Creature::AddReaction(Reaction* reaction, VILLAGER_STATES state)
+void Creature::AddReaction(Reaction* reaction, uint8_t state)
 {
 	this->reaction = reaction;
 	reaction->ReactingLivings.Push(this);

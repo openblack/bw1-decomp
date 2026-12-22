@@ -2621,6 +2621,10 @@ add_relocations:
   - source: 0x006E86CC
     type: x86_rel32
     target: '?GetDistanceInMetres@GUtils@@SAMABUMapCoords@@0@Z'
+# VillagerReaction.cpp's Villager::SetupReactToNewBuilding: the lea of the dance info in GDanceInfo::Infos.
+  - source: 0x006F473A
+    type: x86_abs32
+    target: '?Infos@GDanceInfo@@2PAV1@A'
 # TempInfo::Init and Process index TempMonthAdjustment from one month before it, inside the previous unit's data.
   - source: 0x00700EED
     type: x86_abs32

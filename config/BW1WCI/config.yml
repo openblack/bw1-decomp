@@ -2100,6 +2100,10 @@ add_relocations:
     type: x86_abs32
     target: '?StateTable@VillagerStateTableEntry@@2PAU1@A'
     addend: 0x70
+# VillagerReaction.cpp's Villager::SetupReactToNewBuilding: the lea of the dance info in GDanceInfo::Infos.
+  - source: 0x007825DA
+    type: x86_abs32
+    target: '?Infos@GDanceInfo@@2PAV1@A'
 # TempInfo::Init and Process index TempMonthAdjustment from one month before it, inside the previous unit's data.
   - source: 0x0079017D
     type: x86_abs32

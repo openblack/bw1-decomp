@@ -7,6 +7,7 @@
 #include "ColourConstants.h" /* For White */
 
 #include <limits.h>                                /* For LONG_MAX, UINT_MAX */
+#include <Lionhead/LH3DLib/development/LH3DAnim.h> /* For struct LH3DAnim */
 #include <Lionhead/LH3DLib/development/LH3DMath.h> /* For EIGHTH_PI_F, LHSinTable, QUARTER_PI_F */
 
 #include "Abode.h"
@@ -30,6 +31,7 @@
 #include "DanceGroup.h"
 #include "DanceInfo.h"
 #include "Game.h"
+#include "Game3DObject.h"
 #include "GameInfo.h"
 #include "Graveyard.h"
 #include "GroupBehaviour.h"
@@ -68,6 +70,16 @@
 #define VILLAGER_BURNING_OBJECT_STILL_SPEED      3.0f
 #define VILLAGER_SHIELD_INTEREST_RAND_RANGE      4
 #define VILLAGER_SHIELD_INTEREST_RAND_TURNS      50
+#define VILLAGER_FIRE_PRIORITY_MIN_SCALE         1.0f
+#define VILLAGER_FIRE_PRIORITY_RADIUS_SCALE      0.5f
+#define VILLAGER_FIRE_PRIORITY_MAX               255.0f
+#define VILLAGER_FIRE_GROUP_DISTANCE_SCALE       2.0f
+#define VILLAGER_SHIELD_LOOK_RAND_RANGE          4
+#define VILLAGER_SHIELD_ANIMATION_MIN_SPEED      20.0f
+#define VILLAGER_SHIELD_ANIMATION_RAND_SPEED     10.0f
+#define VILLAGER_SHIELD_ANIMATION_DURATION_SCALE 1000.0f
+#define VILLAGER_SHIELD_WAIT_MIN_TURNS           20.0f
+#define VILLAGER_SHIELD_WAIT_RAND_TURNS          60
 #define VILLAGER_HOW_IMPRESSED_TEXT_X            150
 #define VILLAGER_HOW_IMPRESSED_TITLE_Y           80
 #define VILLAGER_HOW_IMPRESSED_TITLE_SIZE        24.0f
@@ -116,9 +128,34 @@
 #define VILLAGER_FIGHT_WATCH_RADIUS_SCALE        1.4f
 #define VILLAGER_GAME_ANGLE_FULL_TURN            0x800
 #define VILLAGER_CROWD_DISTANCE                  20.0f
-#define VILLAGER_SHIELD_EDGE_SCALE               0.2f
+#define VILLAGER_SHIELD_EDGE_DIVISOR             5.0f
 #define VILLAGER_SHIELD_LOOK_DISTANCE            1.0f
 #define VILLAGER_LOOK_AT_OBJECT_MAX_DISTANCE     100.0f
+
+inline JustWholeMapXZ* Villager::GetLookingAtPos()
+{
+	return &ReactionPos;
+}
+
+inline float Villager::GetRequiredDistanceFromObjectToLookAt()
+{
+	return InspectDistance;
+}
+
+inline uint32_t Villager::GetWhichTreeToLookAt()
+{
+	return BewilderedTreeIndex;
+}
+
+static inline bool IsNotInMagicHand(const GameThingWithPos* thing)
+{
+	return ((uint16_t)~thing->Flags >> GAME_THING_WITH_POS_FLAG_UNAVAILABLE_FOR_STATE_CHANGE_BIT) & 1;
+}
+
+static inline bool IsNotControlledByScript(const GameThingWithPos* thing)
+{
+	return ((uint16_t)~thing->Flags >> GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT_BIT) & 1;
+}
 
 bool32_t Villager::IsAvailableForReaction(REACTION reaction)
 {
@@ -145,7 +182,7 @@ bool32_t Villager::IsAvailableForBeliefButNotReaction(REACTION reaction)
 	return true;
 }
 
-void Villager::AddReaction(Reaction* reaction, VILLAGER_STATES state)
+void Villager::AddReaction(Reaction* reaction, uint8_t state)
 {
 	UpdateHowImpressed(reaction, 1);
 	Living::AddReaction(reaction, state);
@@ -172,9 +209,10 @@ void Villager::UpdateHowImpressed(Reaction* reaction, int multiplier)
 		{
 			GameThingWithPos* initiator = reaction->GetInitiatingObject();
 			float             impressiveValue = initiator->GetImpressiveValue(this, reaction);
-			float populationScale = (((const GTownInfo*)town->info.Get())->PopulationForUnmodifiedBelief +
-			                         VILLAGER_BELIEF_POPULATION_EPSILON) /
-			                        ((float)town->stats.GetPopulation() + VILLAGER_BELIEF_POPULATION_EPSILON);
+			float             population = town->GetPopulation();
+			float             populationScale =
+				(town->GetInfo()->PopulationForUnmodifiedBelief + VILLAGER_BELIEF_POPULATION_EPSILON) /
+				(population + VILLAGER_BELIEF_POPULATION_EPSILON);
 			town->belief.AddToBelief(player, populationScale * impressiveValue, this, multiplier,
 			                         reaction->GetInfo()->AlignmentForSFX);
 			(reaction->*ReactionFunction::Functions[reaction->GetFunctionIndex()].ModifyAlignmentFunction)(this);
@@ -589,7 +627,8 @@ uint32_t Villager::NumGameTurnsBeforeReactingToShieldAgainFunction(GameThingWith
 
 bool32_t Villager::LookingAtObjectReaction()
 {
-	if (ReactionObject.Get() == NULL || GetReaction() == NULL)
+	bool32_t valid = ReactionObject.Get() != NULL && GetReaction() != NULL;
+	if (!valid)
 	{
 		StopReactingAndSetState();
 		return true;
@@ -664,21 +703,25 @@ bool32_t Villager::ApproachObjectReaction()
 	float distance = GUtils::GetDistanceInMetres(&Pos, &ReactionObject->Pos);
 	if (distance - InspectDistance > VILLAGER_INSPECT_OBJECT_MIN_DISTANCE)
 	{
-		long      angle = GUtils::GetAngleFromXZ(Pos, ReactionObject->Pos);
-		long      dx = GUtils::GetXByAngleHugeDistance(angle, GUtils::MetersToWholeX(distance - InspectDistance));
-		long      dz = GUtils::GetZByAngleHugeDistance(angle, GUtils::MetersToWholeZ(distance - InspectDistance));
+		long angle = GUtils::GetAngleFromXZ(Pos, ReactionObject->Pos);
+		long dx = GUtils::GetXByAngleHugeDistance(
+			angle, GUtils::MetersToWholeX(distance - GetRequiredDistanceFromObjectToLookAt()));
+		long dz = GUtils::GetZByAngleHugeDistance(
+			angle, GUtils::MetersToWholeZ(distance - GetRequiredDistanceFromObjectToLookAt()));
 		MapCoords destination = Pos;
 		destination.x += dx;
 		destination.z += dz;
 		SetupMoveToWithHug(destination, VILLAGER_STATE_APPROACH_OBJECT_REACTION);
-		return true;
 	}
-	uint32_t minTurns = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_INSPECT_OBJECT_MIN_SECONDS);
-	uint32_t extraTurns =
-		GAME_RAND(665, GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_INSPECT_OBJECT_RAND_SECONDS));
-	InspectTurnsUntilApproach = minTurns + extraTurns;
-	InspectDistance -= VILLAGER_INSPECT_OBJECT_DISTANCE_STEP;
-	SetTopState(VILLAGER_STATE_PERFORM_INSPECTION_REACTION);
+	else
+	{
+		uint32_t minTurns = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_INSPECT_OBJECT_MIN_SECONDS);
+		uint32_t extraTurns =
+			GAME_RAND(665, GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_INSPECT_OBJECT_RAND_SECONDS));
+		InspectTurnsUntilApproach = minTurns + extraTurns;
+		InspectDistance = GetRequiredDistanceFromObjectToLookAt() - VILLAGER_INSPECT_OBJECT_DISTANCE_STEP;
+		SetTopState(VILLAGER_STATE_PERFORM_INSPECTION_REACTION);
+	}
 	return true;
 }
 
@@ -743,47 +786,46 @@ bool32_t Villager::GotoWoodReaction()
 bool32_t Villager::ArrivesAtWoodReaction()
 {
 	Object* wood = dynamic_cast<Object*>(ReactionObject.Get());
-	if (wood != NULL && wood->IsAvailable() && !wood->IsInMagicHand() && !wood->IsOnFire())
+	if (wood == NULL || !wood->IsAvailable() || wood->IsInMagicHand() || wood->IsOnFire())
 	{
-		if (wood->Flags & GAME_THING_WITH_POS_FLAG_IN_PHYSICS)
+		SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
+		return true;
+	}
+	if (wood->IsFlying())
+	{
+		if (GGame::g_game->data.GameTurn - GetGameTurnReactionStarted(reaction->GetFunctionIndex()) >
+		    GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_WOOD_IN_PHYSICS_WAIT_SECONDS))
 		{
-			REACTION reactionType = reaction->GetFunctionIndex();
-			uint32_t maxTurns =
-				GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_WOOD_IN_PHYSICS_WAIT_SECONDS);
-			if (GGame::g_game->data.GameTurn - GetGameTurnReactionStarted(reactionType) <= maxTurns)
+			SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
+			return true;
+		}
+		MapCoords pos = wood->GetWorkingPos(this);
+		if (AreWeThere(pos, VILLAGER_WOOD_ARRIVE_DISTANCE))
+		{
+			if (LookAtObject(wood, LIVING_LOOK_AT_SPEED_NORMAL))
 			{
-				MapCoords pos = wood->GetWorkingPos(this);
-				if (AreWeThere(pos, VILLAGER_WOOD_ARRIVE_DISTANCE))
-				{
-					if (LookAtObject(wood, LIVING_LOOK_AT_SPEED_NORMAL))
-					{
-						SetupWaitForCounter(VILLAGER_WOOD_WAIT_TURNS, (VILLAGER_STATES)GetFinalState());
-					}
-					return true;
-				}
-				SetupMoveToWithHug(pos, GetFinalState());
-				return true;
+				SetupWaitForCounter(VILLAGER_WOOD_WAIT_TURNS, (VILLAGER_STATES)GetFinalState());
 			}
 		}
 		else
 		{
-			if (wood->GetResourceType() == RESOURCE_TYPE_WOOD)
+			SetupMoveToWithHug(pos, GetFinalState());
+		}
+		return true;
+	}
+	if (wood->GetResourceType() == RESOURCE_TYPE_WOOD)
+	{
+		int capacity = GetWoodCapacity();
+		if (capacity > 0)
+		{
+			int amount = wood->RemoveResource(RESOURCE_TYPE_WOOD, capacity, NULL, NULL);
+			if (amount > 0)
 			{
-				int capacity = GetWoodCapacity();
-				if (capacity > 0)
-				{
-					int amount = wood->RemoveResource(RESOURCE_TYPE_WOOD, capacity, NULL, NULL);
-					if (amount > 0)
-					{
-						PickupWood(amount, wood->GetCarriedTreeType());
-					}
-				}
+				PickupWood(amount, wood->GetCarriedTreeType());
 			}
-			return GotWoodDecideWhatToDo();
 		}
 	}
-	SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
-	return true;
+	return GotWoodDecideWhatToDo();
 }
 
 uint32_t Villager::StandardNumGameTurnsBeforeReactingToWoodAgainFunction(GameThingWithPos* thing, uint32_t reaction,
@@ -822,10 +864,8 @@ bool32_t Villager::ArrivesAtFoodReaction()
 #endif // VERSION_BW1W100
 			{
 				MapCoords dropoffPos = GetResourceDropoffPos(RESOURCE_TYPE_FOOD);
-				float     distanceScale =
-					CalculateDesireChangeByDistance(dropoffPos, ((const GVillagerInfo*)info)->MaxDistCarryFoodPit);
-				float loadScale =
-					(float)ResourceHeld[RESOURCE_TYPE_FOOD] / ((const GVillagerInfo*)info)->MaxFoodCarried;
+				float     distanceScale = CalculateDesireChangeByDistance(dropoffPos, GetInfo()->MaxDistCarryFoodPit);
+				float     loadScale = (float)ResourceHeld[RESOURCE_TYPE_FOOD] / GetInfo()->MaxFoodCarried;
 				if (GetTown() != NULL &&
 				    GetTown()->CalculateDesireForFood() * loadScale * distanceScale > VILLAGER_DROP_OFF_FOOD_THRESHOLD)
 				{
@@ -851,7 +891,7 @@ bool32_t Villager::InitialiseBewilderedByMagicTreeReaction()
 			return true;
 		}
 		Forest* forest = tree->GetForest();
-		BewilderedTreeIndex = GAME_RAND(1057, forest->Trees0.count + forest->Trees1.count - 1);
+		BewilderedTreeIndex = GAME_RAND(1057, forest->GetCount() - 1);
 		BewilderedTreesSeen = 0;
 		SetTopState(VILLAGER_STATE_PERFORM_BEWILDERED_BY_MAGIC_TREE_REACTION);
 		return true;
@@ -865,25 +905,37 @@ bool32_t Villager::PerformBewilderedByMagicTreeReaction()
 	if (ReactionObject.Get() != NULL && ReactionObject->IsAvailable())
 	{
 		MagicTree* tree = dynamic_cast<MagicTree*>(ReactionObject.Get());
-		if (tree != NULL)
+		if (tree == NULL)
+		{
+			StopReactingAndSetState();
+			return true;
+		}
+		else
 		{
 			Forest*   forest = tree->GetForest();
 			MapCoords pos;
-			uint32_t  numTrees = forest->Trees1.count + forest->Trees0.count;
-			if (BewilderedTreesSeen < numTrees - GAME_RAND(1080, numTrees / 2))
+			uint32_t  numTrees = forest->GetCount();
+			uint32_t  treesSeen = BewilderedTreesSeen;
+			if (treesSeen >= numTrees - GAME_RAND(1080, numTrees / 2))
 			{
-				ReactionObject = forest->GetTree(BewilderedTreeIndex);
+				StopReactingAndSetState();
+				return true;
+			}
+			else
+			{
+				ReactionObject = forest->GetTree(GetWhichTreeToLookAt());
 				BewilderedTreesSeen++;
-				BewilderedTreeIndex = (BewilderedTreeIndex + 1) % numTrees;
+				BewilderedTreeIndex = (GetWhichTreeToLookAt() + 1) % numTrees;
 				LHPoint edge;
 				edge = tree->GetNearestEdgeOfObject(this);
 				pos.SetX(edge.x);
 				pos.SetZ(edge.z);
 				pos.SetAltitude(0.0f);
 				SetupMoveToWithHug(pos, VILLAGER_STATE_TURN_TO_FACE_MAGIC_TREE);
-				uint8_t turns = GAME_RAND(
-					1092, GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_MAGIC_TREE_LOOK_RAND_SECONDS));
-				turns -= GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(-VILLAGER_MAGIC_TREE_LOOK_MIN_SECONDS);
+				uint8_t turns =
+					GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_MAGIC_TREE_LOOK_MIN_SECONDS) +
+					GAME_RAND(1092, GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
+										VILLAGER_MAGIC_TREE_LOOK_RAND_SECONDS));
 				StateTurnsTotal = turns;
 				StateTurnsLeft = turns;
 				return true;
@@ -930,13 +982,13 @@ bool32_t Villager::LookAtMagicTree()
 
 bool32_t Villager::IsInterestedInFoodObject(Object* food)
 {
-	if (food->IsAvailable() && !(food->Flags & GAME_THING_WITH_POS_FLAG_IN_PHYSICS) && !food->IsInMagicHand())
+	if (food->IsAvailable() && food->IsNotInPhysics() && !food->IsInMagicHand())
 	{
-		float distanceScale = CalculateDesireChangeByDistance(
-			food, GInfoArrays::ReactionInfos[REACTION_REACT_TO_FOOD].MaxReactionDistance);
+		float maxDistance = GInfoArrays::ReactionInfos[REACTION_REACT_TO_FOOD].MaxReactionDistance;
+		float distanceScale = CalculateDesireChangeByDistance(food, maxDistance);
 		float stateScale = GVillagerStateTableInfo::Infos[GetFinalState()].FoodInterestMultiplier;
 		float desire = GetDesireForFood();
-		float capacityScale = (float)GetFoodCapacity() / ((const GVillagerInfo*)info)->MaxFoodCarried;
+		float capacityScale = (float)GetFoodCapacity() / GetInfo()->MaxFoodCarried;
 		float speedUpScale = food->IsSpeedUp() ? VILLAGER_SPEED_UP_FOOD_INTEREST_SCALE : 1.0f;
 		if (speedUpScale * capacityScale * desire * stateScale * distanceScale + GGame::g_game->data.InteractDesire >
 		    VILLAGER_FOOD_INTEREST_THRESHOLD)
@@ -946,9 +998,9 @@ bool32_t Villager::IsInterestedInFoodObject(Object* food)
 		Town* town = GetTown();
 		if (town != NULL)
 		{
-			float townDesire = town->GetDesire(TOWN_DESIRE_INFO_FOR_FOOD) * capacityScale * stateScale * distanceScale +
-			                   GGame::g_game->data.InteractDesire;
-			if (townDesire > town->desire.GetInfo(TOWN_DESIRE_INFO_FOR_FOOD)->DesireTriggersVillagerAction)
+			float interest = (town->GetDesire(TOWN_DESIRE_INFO_FOR_FOOD)) * capacityScale * stateScale * distanceScale;
+			interest = interest + (GGame::g_game->data.InteractDesire);
+			if (interest > town->desire.GetInfo(TOWN_DESIRE_INFO_FOR_FOOD)->DesireTriggersVillagerAction)
 			{
 				return true;
 			}
@@ -960,12 +1012,16 @@ bool32_t Villager::IsInterestedInFoodObject(Object* food)
 bool32_t Villager::IsInterestedInWoodObject(Object* wood)
 {
 	Town* town = GetTown();
-	if (wood->IsAvailable() && !wood->IsInMagicHand() && GetWoodCapacity() != 0 && town != NULL &&
-	    GetLife() > ((const GVillagerInfo*)info)->DamageThresholdToGoHome)
+	if (wood->IsAvailable() && IsNotInMagicHand(wood) && GetWoodCapacity() != 0 && town != NULL &&
+	    GetLife() > GetInfo()->DamageThresholdToGoHome)
 	{
-		if (wood->IsDeadTree() && ResourceHeld[RESOURCE_TYPE_WOOD] < GetWoodCapacity() && IsVillagerAvailable())
+		if (wood->IsDeadTree())
 		{
-			return true;
+			int16_t woodHeld = ResourceHeld[RESOURCE_TYPE_WOOD];
+			if (woodHeld < GetWoodCapacity() && IsVillagerAvailable())
+			{
+				return true;
+			}
 		}
 		BuildingSite* site = building_site;
 		if (site != NULL && town->IsBuildingSiteValid(site) && site->GetWoodNeededToBuild() <= 0.0f)
@@ -977,13 +1033,13 @@ bool32_t Villager::IsInterestedInWoodObject(Object* wood)
 		{
 			return true;
 		}
-		float distanceScale = CalculateDesireChangeByDistance(
-			wood, GInfoArrays::ReactionInfos[REACTION_REACT_TO_WOOD].MaxReactionDistance);
+		float maxDistance = GInfoArrays::ReactionInfos[REACTION_REACT_TO_WOOD].MaxReactionDistance;
+		float distanceScale = CalculateDesireChangeByDistance(wood, maxDistance);
 		float stateScale = GVillagerStateTableInfo::Infos[GetFinalState()].WoodInterestMultiplier;
-		float capacityScale = (float)GetWoodCapacity() / ((const GVillagerInfo*)info)->MaxWoodCarried;
-		if (town->GetRawDesire(TOWN_DESIRE_INFO_FOR_WOOD) * capacityScale * stateScale * distanceScale +
-		        GGame::g_game->data.InteractDesire >
-		    town->desire.GetInfo(TOWN_DESIRE_INFO_FOR_WOOD)->DesireTriggersVillagerAction)
+		float capacityScale = (float)GetWoodCapacity() / GetInfo()->MaxWoodCarried;
+		float interest = (town->GetRawDesire(TOWN_DESIRE_INFO_FOR_WOOD)) * capacityScale * stateScale * distanceScale;
+		interest = interest + (GGame::g_game->data.InteractDesire);
+		if (interest > town->desire.GetInfo(TOWN_DESIRE_INFO_FOR_WOOD)->DesireTriggersVillagerAction)
 		{
 			return true;
 		}
@@ -1139,7 +1195,61 @@ void Villager::SetupReactToFire(GameThingWithPos* thing, Reaction* reaction)
 
 uint8_t Villager::ReactToFirePriority(Reaction* reaction, Reaction* current_reaction)
 {
-	return 0;
+	Object* object = dynamic_cast<Object*>(reaction->GetInitiatingObject());
+	if (object == NULL)
+	{
+		return 0;
+	}
+	FireEffect* fire = object->GetFireEffect();
+	if (fire == NULL)
+	{
+		return 0;
+	}
+	if ((uint8_t)GetFinalState() == VILLAGER_STATE_ON_FIRE)
+	{
+		return 0;
+	}
+	float   distance = GUtils::GetDistanceInMetres(&Pos, &object->Pos);
+	uint8_t priority = min(GInfoArrays::ReactionInfos[REACTION_REACT_TO_FIRE].priority *
+	                           (fire->GetFireRadius() / fire->GetMaxFireRadius() * VILLAGER_FIRE_PRIORITY_RADIUS_SCALE +
+	                            VILLAGER_FIRE_PRIORITY_MIN_SCALE),
+	                       VILLAGER_FIRE_PRIORITY_MAX);
+	if ((GGame::g_game->data.GetGameTurn() - reaction->GameTurnStarted < VILLAGER_FIRE_NEW_REACTION_TURNS &&
+	     distance < reaction->GetInfo()->MinDistanceToRunAwayFromObject) ||
+	    distance < fire->GetSafeFireRadius())
+	{
+		return priority;
+	}
+	uint32_t state = GetFinalState();
+	if (current_reaction == NULL || current_reaction->GetFunctionIndex() == REACTION_REACT_TO_FIRE)
+	{
+		if (VillagerStateTableEntry::StateTable[state].ExitState == &Villager::ExitPutOutFire ||
+		    (uint8_t)GetFinalState() == VILLAGER_STATE_MOVE_AROUND_FIRE)
+		{
+			if (fire_effect == NULL || fire_effect->GetObjectA() == NULL)
+			{
+				return priority;
+			}
+			FireEffect* currentFire = fire_effect;
+			if (fire->IsInSameFireGroupAs(currentFire))
+			{
+				return 0;
+			}
+			float groupDistance =
+				GInfoArrays::ReactionInfos[REACTION_REACT_TO_FIRE].MaxReactionDistance + MetresPerMapCell;
+			if (fire_effect->IsAvailable())
+			{
+				FireEffect* fireToPutOut = fire_effect;
+				if (GUtils::GetDistanceInMetres(fireToPutOut->GetObjectA()->Pos, fire->GetObjectA()->Pos) <=
+				    groupDistance * VILLAGER_FIRE_GROUP_DISTANCE_SCALE)
+				{
+					fire_effect->AddToMyFireGroup(fire);
+					return 0;
+				}
+			}
+		}
+	}
+	return priority;
 }
 
 bool32_t Villager::ReactToFire()
@@ -1249,11 +1359,11 @@ void Villager::SetupReactToMagicShield(GameThingWithPos* thing, Reaction* reacti
 	{
 		AddReaction(reaction, VILLAGER_STATE_AMAZED_BY_MAGIC_SHIELD_REACTION);
 		ReactionObject = shield;
-		float edge = shield->GetRadius() * VILLAGER_SHIELD_EDGE_SCALE;
+		float edge = shield->GetRadius() / VILLAGER_SHIELD_EDGE_DIVISOR;
 		if (!shield->IsUnder(Pos, edge))
 		{
 			float angle = GUtils::Get3DAngleFromXZ(reaction->GetPos(), Pos);
-			angle += GAME_FLOAT_RAND(1577, QUARTER_PI_F) - EIGHTH_PI_F;
+			angle += (GAME_FLOAT_RAND(1577, QUARTER_PI_F)) - EIGHTH_PI_F;
 			float     inside = shield->GetRadius() - edge;
 			float     distance = inside - POWER(GAME_FLOAT_RAND(1579, 1.0f), 3) * inside;
 			MapCoords pos = reaction->GetPos() + GUtils::GetPosFromAngle(angle, distance);
@@ -1267,7 +1377,41 @@ void Villager::SetupReactToMagicShield(GameThingWithPos* thing, Reaction* reacti
 
 bool32_t Villager::AmazedByMagicShieldReaction()
 {
-	return false;
+	Town* town = GetTown();
+	if (town != NULL)
+	{
+		SpellShield* shield = dynamic_cast<SpellShield*>(ReactionObject.Get());
+		if (shield != NULL && shield->IsAvailable() &&
+		    town->desire.GetDesireSignificanceToVillager(TOWN_DESIRE_INFO_FOR_PROTECTION) > 0.0f)
+		{
+			if (LookAtPos(MapCoords(GetLookingAtPos()), LIVING_LOOK_AT_SPEED_SLOW) &&
+			    GAME_RAND(1600, VILLAGER_SHIELD_LOOK_RAND_RANGE) == 0)
+			{
+				float angle = GUtils::Get3DAngleFromXZ(reaction->GetPos(), Pos) +
+				              (GAME_FLOAT_RAND(1602, QUARTER_PI_F) - EIGHTH_PI_F);
+				ReactionPos.Init(Pos + GUtils::GetPosFromAngle(angle, VILLAGER_SHIELD_LOOK_DISTANCE));
+			}
+			float speed =
+				(GAME_FLOAT_RAND(1605, VILLAGER_SHIELD_ANIMATION_RAND_SPEED)) + VILLAGER_SHIELD_ANIMATION_MIN_SPEED;
+			float frames = VILLAGER_SHIELD_ANIMATION_DURATION_SCALE / Game3dObject->GetCurrentAnim()->Duration * speed;
+			ANIM_LIST anim = GetAnimId();
+			LH3DAnim* pointing = LH3DAnim::GetPackedAnim(ANM_P_INTO_POINTING);
+			if (Game3dObject->GetCurrentAnim() == pointing)
+			{
+				anim = ANM_P_TALKING_AND_POINTING;
+				frames = 1.0f;
+			}
+			if (IsReadyForNewAnimation(frames))
+			{
+				SetAnim(anim, 1);
+				action.TurnsSinceStateChange = 0;
+			}
+			return true;
+		}
+	}
+	SetupWaitForCounter(GAME_RAND(1623, VILLAGER_SHIELD_WAIT_RAND_TURNS) + VILLAGER_SHIELD_WAIT_MIN_TURNS,
+	                    VILLAGER_STATE_DECIDE_WHAT_TO_DO);
+	return true;
 }
 
 void Villager::SetupReactToNewBuilding(GameThingWithPos* thing, Reaction* reaction)
@@ -1337,19 +1481,26 @@ void Villager::SetupReactToTeleport(GameThingWithPos* thing, Reaction* reaction)
 		GetFinalDestPos(&pos);
 		((MagicTeleport*)thing)->AddLivingMapCoordsPair(this, pos);
 		ReactionObject = thing;
-		AddReaction(reaction, speed > ((const GMobileWallHugInfo*)info)->FastSpeedThreshold
-		                          ? VILLAGER_STATE_GO_TOWARDS_TELEPORT_REACTION_QUICKLY
-		                          : VILLAGER_STATE_GO_TOWARDS_TELEPORT_REACTION);
+#ifdef VERSION_BW1WCI
+		VILLAGER_STATES state = GetSpeed() > GetInfo()->FastSpeedThreshold
+		                            ? VILLAGER_STATE_GO_TOWARDS_TELEPORT_REACTION_QUICKLY
+		                            : VILLAGER_STATE_GO_TOWARDS_TELEPORT_REACTION;
+#else
+		VILLAGER_STATES state = speed > GetInfo()->FastSpeedThreshold
+		                            ? VILLAGER_STATE_GO_TOWARDS_TELEPORT_REACTION_QUICKLY
+		                            : VILLAGER_STATE_GO_TOWARDS_TELEPORT_REACTION;
+#endif // VERSION_BW1WCI
+		AddReaction(reaction, state);
 	}
 }
 
 bool32_t Villager::GoToTeleportReaction()
 {
-	GameThingWithPos* teleport = GetReaction()->GetInitiatingObject();
-	MapCoords         coords;
-	coords.x = teleport->Pos.x;
-	coords.z = teleport->Pos.z;
-	coords.altitude = teleport->Pos.Altitude();
+	const MapCoords& teleportPos = GetReaction()->GetInitiatingObject()->Pos;
+	MapCoords        coords;
+	coords.SetWholeX(teleportPos.WholeX());
+	coords.SetWholeZ(teleportPos.WholeZ());
+	coords.SetAltitude(teleportPos.Altitude());
 	if (AreWeThere(coords, 0.0f))
 	{
 		SetTopState(VILLAGER_STATE_TELEPORT_REACTION);
@@ -1422,8 +1573,7 @@ uint8_t Villager::ReactToDroppedByHandPriority(Reaction* reaction, Reaction* cur
 	Villager* dropped = dynamic_cast<Villager*>(reaction->GetInitiatingObject());
 	if (dropped != NULL && dropped->IsAvailable() && !IsDisciple() && GetTown() == dropped->GetTown() &&
 	    GUtils::GetDistanceInMetres(Pos, dropped->Pos) < VILLAGER_DROPPED_BY_HAND_DISTANCE && IsVillagerAvailable() &&
-	    !(GameThingWithPos::Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT) && IsAvailable() && !IsChild() &&
-	    !IsSkeleton() && !IsDead()
+	    IsNotControlledByScript(this) && IsAvailable() && !IsChild() && !IsSkeleton() && !IsDead()
 #ifndef VERSION_BW1W100
 	    && !(Flags & VILLAGER_FLAG_PLAYING_FOOTBALL)
 #endif // VERSION_BW1W100
@@ -1468,7 +1618,7 @@ bool32_t Villager::PointAtDeadPerson()
 	{
 		TurnsUntilNextStateChange++;
 		if (TurnsUntilNextStateChange > (int)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-											GAME_FLOAT_RAND(1860, VILLAGER_DEAD_PERSON_POINT_RAND_SECONDS) +
+											(GAME_FLOAT_RAND(1860, VILLAGER_DEAD_PERSON_POINT_RAND_SECONDS)) +
 											VILLAGER_DEAD_PERSON_POINT_MIN_SECONDS))
 		{
 			SetTopState(VILLAGER_STATE_GO_TOWARDS_DEAD_PERSON);
@@ -1483,16 +1633,17 @@ bool32_t Villager::GoTowardsDeadPerson()
 	{
 		return false;
 	}
+	float distance;
 	float lookDistance = GetReaction()->GetInfo()->MaxDistanceToRunAwayFromObject;
-	float distance = GUtils::GetDistanceInMetres(&Pos, &ReactionObject->Pos);
-	if (distance > lookDistance * VILLAGER_DEAD_PERSON_APPROACH_SCALE)
+	if ((distance = GUtils::GetDistanceInMetres(&Pos, &ReactionObject->Pos)) >
+	    lookDistance * VILLAGER_DEAD_PERSON_APPROACH_SCALE)
 	{
-		long angle = GUtils::GetAngleFromXZ(Pos, ReactionObject->Pos);
-		distance -= lookDistance;
-		if (distance > VILLAGER_DEAD_PERSON_MIN_MOVE_DISTANCE)
+		long  angle = GUtils::GetAngleFromXZ(Pos, ReactionObject->Pos);
+		float moveDistance = distance - lookDistance;
+		if (moveDistance > VILLAGER_DEAD_PERSON_MIN_MOVE_DISTANCE)
 		{
-			long      dx = GUtils::GetXByAngleHugeDistance(angle, GUtils::MetersToWholeX(distance));
-			long      dz = GUtils::GetZByAngleHugeDistance(angle, GUtils::MetersToWholeZ(distance));
+			long      dx = GUtils::GetXByAngleHugeDistance(angle, GUtils::MetersToWholeX(moveDistance));
+			long      dz = GUtils::GetZByAngleHugeDistance(angle, GUtils::MetersToWholeZ(moveDistance));
 			MapCoords destination = Pos;
 			destination.x += dx;
 			destination.z += dz;
@@ -1520,7 +1671,7 @@ bool32_t Villager::MournDeadPerson()
 	TurnsUntilNextStateChange++;
 	if (TurnsUntilNextStateChange >
 	    (int)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-			GAME_FLOAT_RAND(1914, VILLAGER_DEAD_PERSON_MOURN_RAND_SECONDS) + VILLAGER_DEAD_PERSON_MOURN_MIN_SECONDS))
+			(GAME_FLOAT_RAND(1914, VILLAGER_DEAD_PERSON_MOURN_RAND_SECONDS)) + VILLAGER_DEAD_PERSON_MOURN_MIN_SECONDS))
 	{
 		StopReactingAndSetState();
 	}
@@ -1546,7 +1697,8 @@ void Villager::SetupReactToConfused(GameThingWithPos* thing, Reaction* reaction)
 
 bool32_t Villager::StartConfusedReaction()
 {
-	action.TurnsSinceStateChange = 0;
+	LivingAction& animation = action;
+	animation.TurnsSinceStateChange = 0;
 	SetTopState(VILLAGER_STATE_CONFUSED_REACTION);
 	return true;
 }
@@ -1621,8 +1773,11 @@ bool32_t Villager::MoveTowardsObjectToLookAt()
 		StopReactingAndSetState();
 		return true;
 	}
-	MapCoords destPos;
-	destPos = *GetDestPos();
+	const MapCoords& currentDestPos = *GetDestPos();
+	MapCoords        destPos;
+	destPos.SetWholeX(currentDestPos.WholeX());
+	destPos.SetWholeZ(currentDestPos.WholeZ());
+	destPos.SetAltitude(currentDestPos.Altitude());
 	if (GUtils::GetDistanceInMetres(ReactionObject->Pos, destPos) > VILLAGER_LOOK_AT_OBJECT_MAX_DISTANCE)
 	{
 		SetTopState(VILLAGER_STATE_CROWD_REACTION);
