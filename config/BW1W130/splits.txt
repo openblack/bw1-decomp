@@ -2555,7 +2555,7 @@ Black/PSysGesture.cpp:
 	.rdata      start:0x00964578 end:0x009648E0
 	.rdata$r    start:0x00A341D0 end:0x00A34384
 	.CRT$XCU    start:0x00A473EC end:0x00A47434 align:4
-	.data       start:0x00C83390 end:0x00C834B4
+	.data       start:0x00C83390 end:0x00C834B0
 	.bss        start:0x00DCF910 end:0x00DCFD44
 
 Black/PSysHandFX.cpp:
@@ -2563,7 +2563,7 @@ Black/PSysHandFX.cpp:
 	.rdata      start:0x009648E0 end:0x00964A54
 	.rdata$r    start:0x00A34388 end:0x00A34444
 	.CRT$XCU    start:0x00A47434 end:0x00A47448 align:4
-	.data       start:0x00C834B4 end:0x00C84E34
+	.data       start:0x00C834B0 end:0x00C84E34
 	.bss        start:0x00DCFD44 end:0x00DCFD60
 
 Black/PSysInterface.cpp:

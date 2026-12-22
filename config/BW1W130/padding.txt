@@ -3408,6 +3408,11 @@
 0x0068C2C7 padding_bytes 5d5b81c40c010000c3  # PSysGeom
 0x0068EB86 padding_bytes 5db0015b83c40cc20400  # PSysGesture
 0x00690A01 padding_bytes 5914d84920d8442404d95920c20400  # PSysGesture
+0x00691405 padding_bytes 0000005f8bc65e5bc22800  # PSysHandFX
+0x006918F6 padding_bytes 83c408c390e9b4fcffff  # PSysHandFX
+0x00691951 padding_bytes 00d8442408d95c240875e996ffffff  # PSysHandFX
+0x006927A7 padding_bytes 81c4e4000000c20c00  # PSysHandFX
+0x00692B24 padding_bytes 171b00c74610000000005ec3  # PSysHandFX
 0x00693E81 padding_bytes 02750b8b0d1c29d800e9fe2fecffc3  # PSysInterface
 0x00698CF3 jmp_run 0x00698C4B  # PSysLoad
 0x00698DA7 copy_run 0x00698CF3  # PSysLoad

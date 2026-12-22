@@ -168,7 +168,7 @@ bool32_t Creature::Save(GameOSFile& file)
 			}
 			mind->agenda.SubActionAgenda.Save(file);
 		}
-		for (int glow = HAND_GLOW_TYPE_0; glow < HAND_GLOW_TYPE_LAST; glow++)
+		for (int glow = 0; glow < HAND_GLOW_TYPE_LAST; glow++)
 		{
 			float scale;
 			float power;
@@ -356,7 +356,7 @@ bool32_t Creature::Load(GameOSFile& file)
 			file.ReadPtr((GameThing**)&SavedObjectToUse);
 			SubActionAgenda.Load(file);
 		}
-		for (int glow = HAND_GLOW_TYPE_0; glow < HAND_GLOW_TYPE_LAST; glow++)
+		for (int glow = 0; glow < HAND_GLOW_TYPE_LAST; glow++)
 		{
 			float scale;
 			float power;

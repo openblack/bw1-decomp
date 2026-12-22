@@ -151,6 +151,7 @@ public:
 
 	enum VOL_FX_MAT_TYPE
 	{
+		VOL_FX_MAT_TYPE_3 = 0x3,
 		VOL_FX_MAT_TYPE_6 = 0x6,
 		VOL_FX_MAT_TYPE_COUNT = 0x7,
 	};
