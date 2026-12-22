@@ -39,7 +39,7 @@ public:
 	int                         AvailableState;
 	uint32_t                    field_0xbc;
 	bool32_t                    CanBeCalledToDinner;
-	uint32_t                    field_0xc4;
+	uint32_t                    CalledToMakeDinner;
 	bool32_t                    isReactiveState;
 	uint32_t                    field_0xcc;
 	bool32_t                    IsHomeState;

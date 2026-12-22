@@ -5219,6 +5219,17 @@
 0x00766752 jmp_run 0x00766691  # VillagerHome
 0x007667D9 jmp_run 0x00766752  # VillagerHome
 0x0076691B call_rel32 0x004034F9  # VillagerHome
+0x00766A1A jmp_run 0x0076691B  # VillagerHousewife
+0x00766AB8 jmp_run 0x00766A1A  # VillagerHousewife
+0x00766B3A jmp_run 0x00766AB8  # VillagerHousewife
+0x00766CE4 copy_run 0x00766B3A  # VillagerHousewife
+0x00766D39 jmp_run 0x00766CE4  # VillagerHousewife
+0x00766DC8 copy_run 0x00766D39  # VillagerHousewife
+0x00766FF2 jmp_run 0x00766DC8  # VillagerHousewife
+0x00767296 jmp_run 0x00766FF2  # VillagerHousewife
+0x00767372 jmp_run 0x00767296  # VillagerHousewife
+0x007673D4 jmp_run 0x00767372  # VillagerHousewife
+0x00767453 jmp_run 0x007673D4  # VillagerHousewife
 0x007674CD padding_bytes 33c0c3  # VillagerLeader
 0x007675FB padding_bytes e9c3feffff  # villagernames
 0x00767678 padding_bytes e30000e971ffffff  # villagernames
