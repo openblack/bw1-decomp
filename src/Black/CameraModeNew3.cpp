@@ -1996,7 +1996,7 @@ void CameraModeNew3::DragFocusOntoLand(LHPoint& pos, LHPoint& focus)
 	focus.Sub(pos);
 	focus.Normalise();
 	focus *= distance;
-	focus.Add(pos);
+	focus += pos;
 	Heading0x12c = focus;
 }
 
@@ -2033,9 +2033,9 @@ bool CameraModeNew3::UpdateStrafe(LHPoint& pos, LHPoint& focus, float& yaw, floa
 		LHMatrix rotation;
 		rotation.SetRotationY(-yaw);
 		rotation.TransformPoint(move);
-		pos.Add(move);
-		focus.Add(move);
-		Heading0x12c.Add(move);
+		pos += move;
+		focus += move;
+		Heading0x12c += move;
 	}
 	if (dz != 0.0f && (GetCameraFeatures() & CAMERA_FEATURE_ROTATE))
 	{
@@ -2877,9 +2877,9 @@ void CameraModeNew3::Update()
 				LHMatrix rotation;
 				rotation.SetRotationY(-yaw);
 				rotation.TransformPoint(move);
-				originDest.Add(move);
-				focusDest.Add(move);
-				Heading0x12c.Add(move);
+				originDest += move;
+				focusDest += move;
+				Heading0x12c += move;
 				if (Global_00c5b0d4 != 0.0f || Global_00c5b0d0 != 0.0f)
 				{
 					local_cf = true;
@@ -3227,7 +3227,7 @@ void CameraModeNew3::Update()
 					originDest.z -= focusDest.z;
 					originDest.Normalise();
 					originDest *= Distance0x1a8;
-					originDest.Add(focusDest);
+					originDest += focusDest;
 					LHPoint hitPoint;
 					if (LH3DIsland::RayCast(field_0x160, originDest, &hitPoint.x, &hitPoint.z))
 					{
@@ -3467,7 +3467,7 @@ void CameraModeNew3::Update()
 		LHPoint direction = focusDest - originDest;
 		direction.FastNormalizeInline();
 		direction *= Length0x1c0;
-		direction.Add(originDest);
+		direction += originDest;
 		GCamera::SetPointFromPointDistanceHeadingAndPitch(&originDest, Heading0x12c, distance, yaw,
 		                                                  CLAMPED(pitch, -(PI_F / 6), maxPitch));
 		focusDest = Heading0x12c;
@@ -3476,10 +3476,10 @@ void CameraModeNew3::Update()
 			LHPoint newTarget = focusDest - originDest;
 			newTarget.FastNormalizeInline();
 			newTarget *= Length0x1c0;
-			newTarget.Add(originDest);
+			newTarget += originDest;
 			direction.Sub(newTarget);
-			Heading0x12c.Add(direction);
-			originDest.Add(direction);
+			Heading0x12c += direction;
+			originDest += direction;
 			focusDest = Heading0x12c;
 		}
 		break;
@@ -3619,12 +3619,12 @@ void CameraModeNew3::Update()
 					depth = maxDepth;
 				}
 				LHPoint push = normal * depth;
-				originDest.Add(push);
+				originDest += push;
 				pushed = true;
 				float along = push.DotProduct(forward);
 				if (along > 0.0f)
 				{
-					focusDest.Add(push * along);
+					focusDest += push * along;
 					local_4b = true;
 				}
 			}
@@ -3674,8 +3674,8 @@ void CameraModeNew3::Update()
 			originDest.x = closest.x;
 			originDest.z = closest.z;
 			pushed = true;
-			Heading0x12c.Add(originDest);
-			focusDest.Add(originDest);
+			Heading0x12c += originDest;
+			focusDest += originDest;
 			local_4b = true;
 			CameraExclusion::DistanceFromInclusionEdge = 0.0f;
 			if (Dragging)
@@ -3728,9 +3728,9 @@ void CameraModeNew3::Update()
 		if (fabs(direction.y) > 0.01)
 		{
 			direction.Mul(-over / direction.y);
-			originDest.Add(direction);
-			focusDest.Add(direction);
-			Heading0x12c.Add(direction);
+			originDest += direction;
+			focusDest += direction;
+			Heading0x12c += direction;
 		}
 		pushed = true;
 		local_4b = true;
@@ -3744,7 +3744,7 @@ void CameraModeNew3::Update()
 		focusDest = focusDest - originDest;
 		focusDest.Normalise();
 		focusDest.Mul(HeadingDistance);
-		focusDest.Add(originDest);
+		focusDest += originDest;
 	}
 	if (!GGlobal::Global.EditorMode)
 	{
@@ -3762,8 +3762,8 @@ void CameraModeNew3::Update()
 				CameraHelp::CameraHelpCallback(CameraHelpReason_CollideWithEdgeOfAllowedArea, originDest, 0);
 			}
 		}
-		originDest.Add(MapCentre);
-		focusDest.Add(MapCentre);
+		originDest += MapCentre;
+		focusDest += MapCentre;
 	}
 	LHPoint move = originDest - pos;
 	float   moveSq = move.GetNormeSq();

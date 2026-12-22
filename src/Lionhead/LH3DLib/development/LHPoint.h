@@ -130,14 +130,14 @@ struct LHPoint
 		z *= rhs;
 		return *this;
 	}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 0044ea40 BW1M119 inlined
 	void operator+=(const LHPoint& other)
 	{
 		x += other.x;
 		y += other.y;
 		z += other.z;
 	}
-	// BW1W120 0044ea40 BW1M119 010c8ba0 (LHCombined Release)
+	// BW1W120 inlined BW1M119 010c8ba0 (LHCombined Release)
 	void Add(const LHPoint& other)
 	{
 		x += other.x;

@@ -62,15 +62,15 @@ void CameraModeFree::Update()
 	}
 
 	LHPoint move = dir * Speed * 5.0f;
-	pos.Add(move);
-	focus.Add(move);
+	pos += move;
+	focus += move;
 
 	if (KeyModifiers & LH_MOD_CTRL)
 	{
 		LHPoint delta = side * (float)KeyMoveX - up * (float)KeyMoveY;
 		delta.Mul(0.05f);
-		pos.Add(delta);
-		focus.Add(delta);
+		pos += delta;
+		focus += delta;
 	}
 	else if (KeyModifiers & LH_MOD_SHIFT)
 	{
@@ -82,8 +82,8 @@ void CameraModeFree::Update()
 	{
 		LHPoint delta = side * (float)KeyMoveX - dir * (float)KeyMoveY;
 		delta.Mul(0.05f);
-		pos.Add(delta);
-		focus.Add(delta);
+		pos += delta;
+		focus += delta;
 	}
 
 	KeyMoveY = 0;
