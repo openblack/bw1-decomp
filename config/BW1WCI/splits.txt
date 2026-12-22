@@ -2938,7 +2938,7 @@ Black/SoundGuidance.cpp:
 	.rdata$r    start:0x00A29AD8 end:0x00A29B74
 	.CRT$XCU    start:0x00A3711C end:0x00A37128 align:4
 	.data       start:0x00C958F0 end:0x00C9598C
-	.bss        start:0x00E20FB8 end:0x00E21CD8
+	.bss        start:0x00E20FB8 end:0x00E21CDC
 
 Black/SoundMap.cpp:
 	.text       start:0x007388D0 end:0x007396B0
