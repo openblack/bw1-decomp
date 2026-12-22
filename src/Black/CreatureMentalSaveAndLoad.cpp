@@ -102,7 +102,7 @@ bool32_t Creature::Save(GameOSFile& file)
 			playerNumber = NO_SAVED_PLAYER;
 		}
 		file.WriteIt(playerNumber);
-		char path[256];
+		char path[0x100];
 		char mindPath[MAX_PATH];
 		GGame::g_game->path_creator.GetSaveGamePath(path);
 		sprintf(path, SAVE_SLOT_PATH, path, SaveGameRoom::CurrentSlot);
@@ -392,8 +392,8 @@ void Creature::ResolveLoad()
 	{
 		player = GGame::g_game->GetPlayer(SavedPlayerNumber);
 	}
-	char path[248];
-	char mindPath[MAX_PATH];
+	char path[0x100];
+	char mindPath[0x100];
 	GGame::g_game->path_creator.GetSaveGamePath(path);
 	sprintf(path, SAVE_SLOT_PATH, path, SaveGameRoom::CurrentSlot);
 	if (SaveGameRoom::CurrentSlot > SAVE_GAME_ROOM_VORTEX_SLOT &&
@@ -491,7 +491,7 @@ void Creature::Save3D(char* path)
 
 bool Creature::CanLoad3D(char* name)
 {
-	char path[256];
+	char path[0x100];
 	sprintf(path, CREATURE_PHYSIQUE_PATH, name);
 	if (LHOSFile::Exists(path) == LH_FILE_RESULT_OK)
 	{
@@ -502,7 +502,7 @@ bool Creature::CanLoad3D(char* name)
 
 LH3DCreature* Creature::Load3D(char* name)
 {
-	char path[256];
+	char path[0x100];
 	sprintf(path, CREATURE_PHYSIQUE_PATH, name);
 	Archive archive(path, LH_FILE_READ_ONLY);
 	if (archive.IsOpen())
@@ -510,7 +510,7 @@ LH3DCreature* Creature::Load3D(char* name)
 		unsigned long creatureType;
 		archive >> creatureType;
 		LH3DCreature* creature3d = NEW(577) LH3DCreature(NULL, LHPoint(0.0f, 0.0f, 0.0f), NULL);
-		char          binaryName[256];
+		char          binaryName[0x100];
 		sprintf(binaryName, "%s", CreatureFileName::Table[creatureType].BinaryName);
 		if (!creature3d->LoadBinary(binaryName, false))
 		{
@@ -699,7 +699,7 @@ void CreatureMental::SaveMind(Archive& archive)
 
 Creature* Creature::Load(char* name, const MapCoords& coords, GPlayer* player, MPFEStartGameData* data)
 {
-	char path[256];
+	char path[0x100];
 	sprintf(path, CREATURE_MIND_FILE_PATH, name);
 	return LoadFullyQualified(path, coords, player, data);
 }
