@@ -5606,6 +5606,12 @@
 0x007E05E3 copy_run 0x007E05B1  # LHSystem
 0x007E0652 jmp_run 0x007E05E3  # LHSystem
 0x007E1021 padding_bytes a1acd2f000565081154ce88a005ec3  # LHWin
+0x007E40D5 jmp_run 0x007E3F5B  # LHDrawLine
+0x007E4566 copy_run 0x007E40D5  # LHDrawLine
+0x007E4984 copy_run 0x007E4566  # LHDrawLine
+0x007E49A7 copy_run 0x007E4984  # LHDrawLine
+0x007E4FAA copy_run 0x007E49A7  # LHDrawLine
+0x007E5575 jmp_run 0x007E4FAA  # LHDrawLine
 0x007E9AC4 padding_bytes 62f00033c05b83c43cc21000  # LHMouse: InitDirectInput
 0x007E9CE2 padding_bytes d285c00f9dc24a83e2028bc2c3  # LHMouse: SetMouseMargin
 0x007EA08B padding_bytes e86994c1ff  # LHMouse: SetPositionRel

@@ -53,9 +53,9 @@ extern void (*WindowedNotifyAltTabCallbackFunction)(int active);
 extern GUID* PreferredDDrawGUID;
 
 // Lock/Unlock bookkeeping and the mouse/render back-buffer publish target.
-extern int unk_E8C5D8;                       // Lock() double-lock marker
-extern int unk_E8C5DC;                       // Unlock() not-locked marker
-void       sub_FC1285(uint32_t backAddress); // notify mouse/render of new back address
+extern int unk_E8C5D8;                    // Lock() double-lock marker
+extern int unk_E8C5DC;                    // Unlock() not-locked marker
+void       sub_FC1285(void* backAddress); // notify mouse/render of new back address
 
 // Clear() statics.
 extern uint8_t unk_E8C1AB; // "atexit registered" bit
@@ -86,7 +86,7 @@ int LHScreen::AltTabbedAway;
 
 // SaveBitmap().
 void sub_8A5440(char* scopeGuard);
-int  sub_8A5590(const char* fileName, uint32_t backAddress);
+int  sub_8A5590(const char* fileName, void* backAddress);
 void nullsub_203(char* scopeGuard);
 
 // BW1W120 007dce20 BW1M119 0114f160 (LHCombined Release)
@@ -461,8 +461,8 @@ int LHScreen::Lock(unsigned long flags)
 	if (hr)
 		return (hr != 0x8876021C) + 2; // soft (2) unless surface lost -> hard (3)
 
-	uint32_t newBackAddr = (uint32_t)desc.lpSurface;
-	bool     same = (backAddress == newBackAddr);
+	void* newBackAddr = desc.lpSurface;
+	bool  same = (backAddress == newBackAddr);
 	isLocked = 1;
 	if (!same)
 	{
@@ -470,8 +470,8 @@ int LHScreen::Lock(unsigned long flags)
 		backPixelPitch = 8 * desc.lPitch / depth;
 		sub_FC1285(newBackAddr);
 	}
-	uint32_t addr = backAddress;
-	int      pitch = backPixelPitch;
+	void* addr = backAddress;
+	int   pitch = backPixelPitch;
 	LHSys::GetDraw().pixelPitch = pitch;
 	LHSys::GetDraw().drawAddress = addr;
 	return 0;
@@ -680,7 +680,7 @@ int LHScreen::ChangeMode(uint16_t width, uint16_t height, uint8_t depth)
 	frontPitchBytes = desc.lPitch;
 	this->depth = (uint8_t)desc.ddpfPixelFormat.dwRGBBitCount;
 	FrontPixelPitch = 8 * frontPitchBytes / (unsigned int)this->depth;
-	FrontAddress = (uint32_t)desc.lpSurface;
+	FrontAddress = desc.lpSurface;
 	PPrimarySurface->Unlock(NULL);
 
 	if (windowed)
@@ -710,7 +710,7 @@ int LHScreen::ChangeMode(uint16_t width, uint16_t height, uint8_t depth)
 	// Read the back surface pitch/address + pixel format.
 	PBackSurface->Lock(NULL, &desc, DDLOCK_WAIT, NULL);
 	backPitchBytes = desc.lPitch;
-	backAddress = (uint32_t)desc.lpSurface;
+	backAddress = desc.lpSurface;
 	backPixelPitch = 8 * backPitchBytes / this->depth;
 	PBackSurface->Unlock(NULL);
 	SetRGBInfo(&desc.ddpfPixelFormat);
@@ -883,8 +883,8 @@ int LHScreen::LHFlip(bool32_t clear)
 	{
 		if (!windowed)
 		{
-			uint32_t oldFront = FrontAddress;
-			int      oldBackPixelPitch = backPixelPitch;
+			void* oldFront = FrontAddress;
+			int   oldBackPixelPitch = backPixelPitch;
 			FrontAddress = backAddress;
 			int oldFrontPixelPitch = FrontPixelPitch;
 			backAddress = oldFront;
@@ -983,7 +983,7 @@ int LHScreen::SetMSOffset()
 			MsClientOffset.x = (int16_t)point.x;
 			MsClientOffset.y = (int16_t)point.y;
 			// Byte address of the window client origin within the primary surface.
-			DrawAddress = FrontAddress + (((unsigned int)depth * (point.x + point.y * FrontPixelPitch)) >> 3);
+			DrawAddress = (uint8_t*)FrontAddress + (((unsigned int)depth * (point.x + point.y * FrontPixelPitch)) >> 3);
 			return 0;
 		}
 		return 2;

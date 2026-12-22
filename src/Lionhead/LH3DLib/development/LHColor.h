@@ -15,13 +15,21 @@ struct LHColor
 	// BW1W120 inlined BW1M119 011855a0
 	LHColor(uint8_t red, uint8_t green, uint8_t blue) : b(blue), g(green), r(red) {}
 
-	// BW1W120 inlined BW1M119 011408c0 (LHCombined Release)
+	// BW1W120 007df850 BW1M119 011408c0 (LHCombined Release)
 	void Set(uint8_t red, uint8_t green, uint8_t blue)
 	{
 		r = red;
 		g = green;
 		b = blue;
 	}
+	// BW1W120 inlined BW1M119 inlined
+	void Set(LHColor color);
+	// BW1W120 inlined BW1M119 inlined
+	void Glass(LHColor color);
+	// BW1W120 inlined BW1M119 inlined
+	void Brighten(LHColor color);
+	// BW1W120 inlined BW1M119 inlined
+	void Fade(LHColor color);
 	// BW1W120 007ea410 BW1M119 011486f0 (LHCombined Release)
 	int FadeColor(long amount);
 	// BW1W120 inlined BW1M119 inlined

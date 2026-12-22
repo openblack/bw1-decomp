@@ -5,11 +5,12 @@
 #include <windows.h>
 
 #include <Lionhead/LH3DLib/development/LHRegion.h>
+#include <Lionhead/LHLib/ver5.0/LHDrawInline.h>
 #include <Lionhead/LHLib/ver5.0/LHScreen.h>
 #include <Lionhead/LHLib/ver5.0/LHSpriteBank.h>
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>
 
-inline LH_RETURN Sprite24Col(long x, long y, LHSprite* sprite, unsigned long flags, uint32_t drawBuffer,
+inline LH_RETURN Sprite24Col(long x, long y, LHSprite* sprite, unsigned long flags, void* drawBuffer,
                              unsigned long pixelPitch)
 {
 	if (LHSys::GetScreen().depth == LH_SCREEN_DEPTH_16)
