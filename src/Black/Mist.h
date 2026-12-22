@@ -35,7 +35,7 @@ public:
 	float            FadeDuration;
 	float            FadeElapsed;
 	float            Alpha;
-	uint8_t          Fading : 1;
+	bool             Fading : 1;
 	LHListNode<Mist> next;
 
 	// Override methods
