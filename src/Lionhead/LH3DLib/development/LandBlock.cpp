@@ -23,6 +23,16 @@
 #define LAND_LIGHTING_SAMPLE_OFFSET 0.1f
 #define LAND_LIGHT_AXES             3.0
 
+// Inliner IL size: 48
+// BW1W120 inlined BW1M119 inlined
+static inline void AddFrontFacingTriangle(uint16_t v0, uint16_t v1, uint16_t v2);
+// Inliner IL size: 119
+// BW1W120 inlined BW1M119 inlined
+static inline void AddClippedTriangle(uint16_t v0, uint16_t v1, uint16_t v2);
+// Inliner IL size: 42
+// BW1W120 inlined BW1M119 inlined
+static inline void AddCell(uint16_t a, uint16_t b, uint16_t c, uint16_t d);
+
 inline float Reciprocal(float value)
 {
 	return 1.0f / value;
@@ -45,47 +55,54 @@ inline void AddTriangle(uint16_t a, uint16_t b, uint16_t c)
 	LH3DTech::g_list_indices[LH3DTech::g_index_count++] = c;
 }
 
-#define ADD_TRIANGLE(v0, v1, v2) AddTriangle(v0, v1, v2);
-
-#define ADD_TRIANGLE_IF_FRONT(v0, v1, v2)                                                                              \
-	if (IsFrontFacing(v0, v1, v2))                                                                                     \
-	{                                                                                                                  \
-		ADD_TRIANGLE(v0, v1, v2)                                                                                       \
+static inline void AddFrontFacingTriangle(uint16_t v0, uint16_t v1, uint16_t v2)
+{
+	if (IsFrontFacing(v0, v1, v2))
+	{
+		AddTriangle(v0, v1, v2);
 	}
+}
 
-#define ADD_TRIANGLE_CLIPPED(v0, v1, v2)                                                                               \
-	if (LH3DTech::g_cache_flags[v0] | LH3DTech::g_cache_flags[v1] | LH3DTech::g_cache_flags[v2])                       \
-	{                                                                                                                  \
-		if ((LH3DTech::g_cache_flags[v0] & LH3DTech::g_cache_flags[v1] & LH3DTech::g_cache_flags[v2]) == 0)            \
-		{                                                                                                              \
-			LH3DTech::ClipTriangle(v0, v1, v2, LH3DTech::CLIP_CODE_NEAR);                                              \
-		}                                                                                                              \
-	}                                                                                                                  \
-	else                                                                                                               \
-	{                                                                                                                  \
-		ADD_TRIANGLE_IF_FRONT(v0, v1, v2)                                                                              \
+static inline void AddClippedTriangle(uint16_t v0, uint16_t v1, uint16_t v2)
+{
+	if (LH3DTech::g_cache_flags[v0] | LH3DTech::g_cache_flags[v1] | LH3DTech::g_cache_flags[v2])
+	{
+		if ((LH3DTech::g_cache_flags[v0] & LH3DTech::g_cache_flags[v1] & LH3DTech::g_cache_flags[v2]) ==
+		    LH3DTech::CLIP_CODE_NONE)
+		{
+			LH3DTech::ClipTriangle(v0, v1, v2, LH3DTech::CLIP_CODE_NEAR);
+		}
 	}
+	else
+	{
+		AddFrontFacingTriangle(v0, v1, v2);
+	}
+}
 
-#define ADD_CELL(a, b, c, d)                                                                                           \
-	ADD_TRIANGLE_IF_FRONT(a, b, d)                                                                                     \
-	ADD_TRIANGLE_IF_FRONT(a, d, c)
+static inline void AddCell(uint16_t a, uint16_t b, uint16_t c, uint16_t d)
+{
+	AddFrontFacingTriangle(a, b, d);
+	AddFrontFacingTriangle(a, d, c);
+}
 
 #define ADD_CELL_CLIPPED(a, b, c, d)                                                                                   \
 	if (LH3DTech::g_cache_flags[a] | LH3DTech::g_cache_flags[b] | LH3DTech::g_cache_flags[c] |                         \
 	    LH3DTech::g_cache_flags[d])                                                                                    \
 	{                                                                                                                  \
-		if ((LH3DTech::g_cache_flags[a] & LH3DTech::g_cache_flags[b] & LH3DTech::g_cache_flags[d]) == 0)               \
+		if ((LH3DTech::g_cache_flags[a] & LH3DTech::g_cache_flags[b] & LH3DTech::g_cache_flags[d]) ==                  \
+		    LH3DTech::CLIP_CODE_NONE)                                                                                  \
 		{                                                                                                              \
 			LH3DTech::ClipTriangle(a, b, d, LH3DTech::CLIP_CODE_NEAR);                                                 \
 		}                                                                                                              \
-		if ((LH3DTech::g_cache_flags[a] & LH3DTech::g_cache_flags[c] & LH3DTech::g_cache_flags[d]) == 0)               \
+		if ((LH3DTech::g_cache_flags[a] & LH3DTech::g_cache_flags[c] & LH3DTech::g_cache_flags[d]) ==                  \
+		    LH3DTech::CLIP_CODE_NONE)                                                                                  \
 		{                                                                                                              \
 			LH3DTech::ClipTriangle(a, d, c, LH3DTech::CLIP_CODE_NEAR);                                                 \
 		}                                                                                                              \
 	}                                                                                                                  \
 	else                                                                                                               \
 	{                                                                                                                  \
-		ADD_CELL(a, b, c, d)                                                                                           \
+		AddCell(a, b, c, d);                                                                                           \
 	}
 
 #define SELECT_BORDER(list, count)                                                                                     \
@@ -872,7 +889,7 @@ void __fastcall LandBlock::CreateListPoly(LandMeshLOD lod)
 				uint16_t a = list[0];
 				uint16_t b = list[2];
 				uint16_t c = list[1];
-				ADD_TRIANGLE_CLIPPED(a, b, c)
+				AddClippedTriangle(a, b, c);
 				list += 3;
 			}
 		}
@@ -883,7 +900,7 @@ void __fastcall LandBlock::CreateListPoly(LandMeshLOD lod)
 				uint16_t a = list[0];
 				uint16_t b = list[1];
 				uint16_t c = list[2];
-				ADD_TRIANGLE_CLIPPED(a, b, c)
+				AddClippedTriangle(a, b, c);
 				list += 3;
 			}
 		}
@@ -979,11 +996,11 @@ void __fastcall LandBlock::CreateListPolyUnclipped(LandMeshLOD lod)
 				{
 					if (flags & LAND_CELL_SPLIT)
 					{
-						ADD_CELL(v01, v11, v00, v10)
+						AddCell(v01, v11, v00, v10);
 					}
 					else
 					{
-						ADD_CELL(v00, v01, v10, v11)
+						AddCell(v00, v01, v10, v11);
 					}
 				}
 				v00++;
@@ -1005,11 +1022,11 @@ void __fastcall LandBlock::CreateListPolyUnclipped(LandMeshLOD lod)
 			{
 				if (cell->Flags & LAND_CELL_SPLIT)
 				{
-					ADD_CELL(v01, v11, v00, v10)
+					AddCell(v01, v11, v00, v10);
 				}
 				else
 				{
-					ADD_CELL(v00, v01, v10, v11)
+					AddCell(v00, v01, v10, v11);
 				}
 				v00++;
 				v01++;
@@ -1036,7 +1053,7 @@ void __fastcall LandBlock::CreateListPolyUnclipped(LandMeshLOD lod)
 				uint16_t a = list[0];
 				uint16_t b = list[2];
 				uint16_t c = list[1];
-				ADD_TRIANGLE_IF_FRONT(a, b, c)
+				AddFrontFacingTriangle(a, b, c);
 				list += 3;
 			}
 		}
@@ -1047,7 +1064,7 @@ void __fastcall LandBlock::CreateListPolyUnclipped(LandMeshLOD lod)
 				uint16_t a = list[0];
 				uint16_t b = list[1];
 				uint16_t c = list[2];
-				ADD_TRIANGLE_IF_FRONT(a, b, c)
+				AddFrontFacingTriangle(a, b, c);
 				list += 3;
 			}
 		}
