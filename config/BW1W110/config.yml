@@ -125,6 +125,9 @@ block_relocations:
   - source: 0x00BDF340
 # The "rip" of Interface.cpp's "Bubble Grip" reads as a pointer into SecretCreature::IsCreaturePresent.
   - source: 0x00BE13A4
+# The "dll" ending of LHInetWeather's "wininet.dll" strings reads as an address inside UR_Tornado's deleting destructor.
+  - source: 0x00BE2BD4
+  - source: 0x00BE2BE0
 # Utils' arctangent and sigmoid tables hold 16-bit and float values that read as addresses.
   - source: 0x00C1210C
     end: 0x00C123B8
