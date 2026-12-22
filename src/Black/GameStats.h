@@ -233,6 +233,10 @@ public:
 	static uint32_t NumPlayersThatHaveLeftTheGame;
 	// BW1W120 00d01ab0
 	static GameStatsPackage Package;
+#if defined(VERSION_BW1W130)
+	// BW1W120 null BW1M119 null
+	static bool PlayerUsesGlove[4][4];
+#endif
 
 #if defined(VERSION_BW1WCI)
 	bool32_t KeepPreviousStats;         /* 0x14 */
@@ -402,6 +406,12 @@ public:
 	float GetCreatureAlignmentChange();
 	// BW1W120 00565170 BW1M119 01323000
 	uint32_t GetTimePlayed();
+#if defined(VERSION_BW1W130)
+	// BW1W120 null BW1M119 null
+	uint32_t GetTimePlayedWithGlove();
+	// BW1W120 null BW1M119 null
+	uint32_t GetTimePlayedThisSession();
+#endif
 	// BW1W120 00565190 BW1M119 inlined
 	uint32_t GetInstructionCount();
 	// BW1W120 005651a0 BW1M119 01322f60
