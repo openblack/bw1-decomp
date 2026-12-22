@@ -803,21 +803,21 @@ Black/CreaturePreviousContext.cpp:
 
 Black/CreatureReaction.cpp:
 	.text       start:0x004D2590 end:0x004D3AA0
-	.rdata      start:0x008103B0 end:0x008103C0
+	.rdata      start:0x008103B0 end:0x008103BC
 	.CRT$XCU    start:0x008F63F4 end:0x008F63FC align:4
 	.data       start:0x00B0E378 end:0x00B0E3EC
-	.bss        start:0x00BCEE0C end:0x00BCEE18
+	.bss        start:0x00BCEE0C end:0x00BCEE14
 
 Black/CreatureReceiveSpell.cpp:
 	.text       start:0x004D3AA0 end:0x004D5DD0
-	.rdata      start:0x008103C0 end:0x008103D8
+	.rdata      start:0x008103BC end:0x008103D4
 	.CRT$XCU    start:0x008F63FC end:0x008F640C align:4
 	.data       start:0x00B0E3F0 end:0x00B0EAA0 align:8
 	.bss        start:0x00BCEE18 end:0x00BCEE24
 
 Black/CreatureRespond.cpp:
 	.text       start:0x004D5DD0 end:0x004D6300
-	.rdata      start:0x008103D8 end:0x008103E0
+	.rdata      start:0x008103D4 end:0x008103E0
 	.CRT$XCU    start:0x008F640C end:0x008F6414 align:4
 	.bss        start:0x00BCEE28 end:0x00BCEE30
 

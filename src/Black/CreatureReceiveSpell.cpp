@@ -1,4 +1,5 @@
 #include "MapCellConstants.h"
+#include "CreatureAttitudeConstants.h"
 #include "GameTimeConstants.h"
 #include "CreatureReceiveSpell.h"
 #include "CreatureReceiveSpellEntry.h"
@@ -29,8 +30,6 @@
 static const float CheatDominantDesireSeconds = 20000.0f;
 static const float InvisibleFizzMin = 0.0f;
 static const float InvisibleFizzMax = 0.75f;
-
-#include "CreatureAttitudeConstants.h"
 
 #ifdef VERSION_BW1WCI
 #undef ORIGINAL_LINE
