@@ -729,6 +729,8 @@
 0x005FB87B call_rel32 0x004017F9  # MagicInfo
 0x005FB9FB call_rel32 0x004017F9  # MagicObjectInfo
 0x005FBA3B call_rel32 0x004017F9  # MagicShieldInfo
+0x005FCE5B call_rel32 0x004017F9  # MagicTree
+0x005FCEFA call_indirect 0x008A9794  # MagicTree: __imp_?LHMusicGetStatus@LH_AudioSystem@@QAEKPAULH_MusicInfo@@@Z
 0x00600ECB call_rel32 0x004017F9  # MagicWood
 0x00600EDB call_rel32 0x004017F9  # MagicWood
 0x00601F3B call_rel32 0x004017F9  # MapCoords

@@ -1963,7 +1963,7 @@ Black/MagicTeleport.cpp:
 	.rdata      start:0x00959F08 end:0x0095A81C
 	.rdata$r    start:0x00A31E10 end:0x00A31E74
 	.CRT$XCU    start:0x00A46EC0 end:0x00A46EC8 align:4
-	.data       start:0x00C7490C end:0x00C7496C
+	.data       start:0x00C7490C end:0x00C74948
 	.bss        start:0x00DB91D0 end:0x00DB91DC
 
 Black/MagicTree.cpp:
@@ -1971,7 +1971,7 @@ Black/MagicTree.cpp:
 	.rdata      start:0x0095A81C end:0x0095B0A4
 	.rdata$r    start:0x00A31E78 end:0x00A31EDC
 	.CRT$XCU    start:0x00A46EC8 end:0x00A46ED8 align:4
-	.data       start:0x00C7496C end:0x00C74994
+	.data       start:0x00C74948 end:0x00C74994
 	.bss        start:0x00DB91DC end:0x00DB91F0
 
 Black/MagicVortex.cpp:
