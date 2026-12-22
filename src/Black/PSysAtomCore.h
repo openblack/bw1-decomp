@@ -74,6 +74,14 @@ public:
 
 	// BW1W120 00674830 BW1M119 013eaf30
 	AtomCollection();
+	// BW1W120 006748b0 BW1M119 0109b230
+	AtomCollection(AtomCore* parent_atom, PSysManager* manager, long group);
+
+	// BW1W120 inlined BW1M119 inlined
+	static AtomCollection* Create(AtomCore* parent_atom, PSysManager* manager, long group)
+	{
+		return NEW(123) AtomCollection(parent_atom, manager, group);
+	}
 
 	// Non-virtual methods
 
@@ -109,6 +117,16 @@ public:
 	void CalculateDrawPos(const CalculateDrawPosInfo* parent_info);
 	// BW1W120 00674e50 BW1M119 01065520
 	bool IsThereAModifierOfType(long flags);
+	// BW1W120 006750e0 BW1M119 01054130
+	void ApplyModifiers();
+	// BW1W120 00674f80 BW1M119 013e9a90
+	void RecursiveMoveAllGlobalAtomsBy(const LHPoint& offset);
+	// BW1W120 00674df0 BW1M119 null
+	long CountModifiersOfType(long flags);
+	// BW1W120 00674f30 BW1M119 null
+	void AddModifierToGroup(long group, const AtomCollectionModifier* modifier);
+	// BW1W120 00675090 BW1M119 null
+	void RemoveModifiersOfTypeFromGroup(long group, long flags);
 	// BW1W120 00674970 BW1M119 inlined
 	void Init();
 	// BW1W120 00675010 BW1M119 inlined

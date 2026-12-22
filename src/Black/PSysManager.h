@@ -16,6 +16,7 @@
 // Forward Declares
 
 class AtomCollection;
+class AtomCollectionModifier;
 class AtomCore;
 class Base;
 class GPlayer;
@@ -40,6 +41,11 @@ public:
 	// BW1W120 00d4e0f0 BW1M119 null
 	static float OneOverTimeStep;
 
+	// BW1W120 00d4e0f4 BW1M119 null
+	static long NumManagers;
+	// BW1W120 00d4e0f8 BW1M119 null
+	static long NumUpdates;
+
 	long                          NumAtoms;
 	GPlayer*                      Player;
 	LHLinkedList<AtomCollection*> Collections;
@@ -48,7 +54,7 @@ public:
 	uint8_t                       Alpha;
 	float                         Age;
 	uint32_t                      State;
-	LHPoint                       field_0x78;
+	LHPoint                       LastGesturePosition;
 	LHPoint                       InitialVelocity;
 	LHPoint                       InitialDirection;
 	float                         InitialSpeed;
@@ -56,7 +62,7 @@ public:
 	float                         CloseDownAge;
 	GameThing*                    OwnerSpell;
 	bool                          UseGameRand;
-	bool                          field_0xad;
+	bool                          FirstUpdate;
 	bool                          UseZSorter;
 	uint8_t                       field_0xaf;
 	float                         DrawInterpolation;
@@ -80,8 +86,13 @@ public:
 
 	// BW1W120 00672c10 BW1M119 013e5670
 	PSysManager();
+	// BW1W120 00672ce0 BW1M119 01008520
+	PSysManager(const PSysFileData& file_data);
 
 	// Static methods
+
+	// BW1W120 00672aa0 BW1M119 013e5a50
+	static void OnClearMap();
 
 	// BW1W120 00d4e0bc BW1M119 01987ff0
 	static long (*RandFunction)(long range);
@@ -116,20 +127,32 @@ public:
 	void SetState(const unsigned long& state);
 	// BW1W120 00673050 BW1M119 01070800
 	bool IsInState(const unsigned long& state) const;
+	// BW1W120 00672ec0 BW1M119 0109d500
+	void SetInitialVelocity(const LHPoint& velocity);
+	// BW1W120 00672f90 BW1M119 null
+	void AddModifierToGroup(long group, const AtomCollectionModifier* modifier);
+	// BW1W120 00672fc0 BW1M119 null
+	void RemoveModifiersOfTypeFromGroup(long group, long flags);
 	// BW1W120 00673070 BW1M119 0109d650
 	void Start();
 	// BW1W120 00673110 BW1M119 0109b110
 	AtomCollection* CreateCollection(long group, AtomCore* parent_atom);
+	// BW1W120 00673180 BW1M119 013e4df0
+	AtomCollection* FindBaseCollection(long group);
 	// BW1W120 006731b0 BW1M119 013e4d10
 	AtomCore* CreateAtomInBaseGroup(long group, long next_group);
 	// BW1W120 006731f0 BW1M119 013e4c30
 	AtomCore* CreateAtomInBaseGroup(long group, const GJArray<long>& next_groups);
 	// BW1W120 006734c0 BW1M119 013e4b20
 	bool32_t SpellEvent(const SpellEventInfo& info) const;
+	// BW1W120 00673530 BW1M119 inlined
+	Spell* GetOwnerSpell();
 	// BW1W120 00673540 BW1M119 0101bb40
 	bool NetUnsafeIsMyInterfaceCasting();
 	// BW1W120 00673500 BW1M119 013e4aa0
 	bool GetNetUnsafeCanTakeCamera();
+	// BW1W120 00673510 BW1M119 013e4a30
+	long GetPowerUpLevel();
 	// BW1W120 00673560 BW1M119 013e4210
 	bool IsCreatureCasting();
 	// BW1W120 00673580 BW1M119 013e4190
@@ -140,6 +163,8 @@ public:
 	LHPoint GetNetUnsafePos();
 	// BW1W120 00673600 BW1M119 0101bae0
 	void GetCurrentGesturePosn(LHPoint* pos);
+	// BW1W120 00673620 BW1M119 null
+	void GetCurrentHandVelocity(LHPoint* velocity);
 	// BW1W120 00673650 BW1M119 013e3e90
 	float GetCurrentHeading();
 	// BW1W120 00673640 BW1M119 013e3f00
@@ -150,6 +175,20 @@ public:
 	float GetInitialSpeed() const { return InitialSpeed; }
 	// BW1W120 00673300 BW1M119 01058e80
 	uint32_t DoOneUpdate(const PSysProcessInfo& info, unsigned long milliseconds);
+	// BW1W120 00673340 BW1M119 inlined
+	uint32_t UpdateOnce(const PSysProcessInfo& info, unsigned long milliseconds);
+	// BW1W120 00673290 BW1M119 inlined
+	bool IsFinished();
+	// BW1W120 00673230 BW1M119 null
+	long CountModifiersOfType(long flags);
+	// BW1W120 00673260 BW1M119 inlined
+	bool IsThereAModifierOfType(long flags);
+	// BW1W120 00672b50 BW1M119 inlined
+	void Init();
+	// BW1W120 00672d90 BW1M119 inlined
+	void DeInit();
+	// BW1W120 00672da0 BW1M119 inlined
+	void DeleteAllCollections();
 	// BW1W120 006797d0 BW1M119 010299d0
 	void AddDrawing(float interpolation, const LHPoint& pos);
 	// BW1W120 00679840 BW1M119 01069f50
