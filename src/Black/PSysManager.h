@@ -126,6 +126,8 @@ public:
 	AtomCore* CreateAtomInBaseGroup(long group, const GJArray<long>& next_groups);
 	// BW1W120 006734c0 BW1M119 013e4b20
 	bool32_t SpellEvent(const SpellEventInfo& info) const;
+	// BW1W120 00673510 BW1M119 013e4a30
+	long GetPowerUpLevel();
 	// BW1W120 00673540 BW1M119 0101bb40
 	bool NetUnsafeIsMyInterfaceCasting();
 	// BW1W120 00673500 BW1M119 013e4aa0

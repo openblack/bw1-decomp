@@ -21,7 +21,9 @@ public:
 	uint8_t            field_0x14[0x38];
 	HELP_TEXT          QueryFirstEnumText;
 	HELP_TEXT          QueryLastEnumText;
-	uint8_t            field_0x54[0xc];
+	uint32_t           ColourRed;
+	uint32_t           ColourGreen;
+	uint32_t           ColourBlue;
 	TREE_INFO          MagicTreeTypes[MAGIC_TREE_TYPE_LAST];
 
 	// Override methods
