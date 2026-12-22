@@ -33,12 +33,30 @@ class GComputerPlayerQueue;
 class GComputerSeen;
 class GComputerSpellCast;
 class GPlayer;
+class Scaffold;
+class Town;
+class Villager;
 class PlayerActionState;
 class PlayerSubAction;
 class PlayerSubActionArgument;
 class GameOSFile;
 
 #define COMPUTER_PLAYER_SCRIPT_PAUSE_TIME 60.0f
+
+#define COMPUTER_PLAYER_MIN_FIELD_DESIRE           0.1f
+#define COMPUTER_PLAYER_FOOD_RATIO_BIAS            0.001f
+#define COMPUTER_PLAYER_NEAR_RESOURCE_DISTANCE     250.0f
+#define COMPUTER_PLAYER_REPAIR_LIFE_THRESHOLD      0.9f
+#define COMPUTER_PLAYER_CHARGE_UP_MAX_DISTANCE     200.0f
+#define COMPUTER_PLAYER_TAKE_VILLAGER_MIN_DISTANCE 50.0f
+#define COMPUTER_PLAYER_TAKE_VILLAGER_HAND_SPEED   900.0f
+#define COMPUTER_PLAYER_MIN_REST_DESIRE            0.2f
+#define COMPUTER_PLAYER_SHIELD_DESIRE              1.0f
+#define COMPUTER_PLAYER_PHYSICAL_SHIELD_DESIRE     0.9f
+#define COMPUTER_PLAYER_SHIELD_RADIUS_SCALE        1.2f
+#define COMPUTER_PLAYER_TAKE_VILLAGER_MIN_REST     0.25f
+#define COMPUTER_PLAYER_TAKE_VILLAGER_MAX_DESIRE   0.75
+#define COMPUTER_PLAYER_TOWN_DROP_RADIUS_SCALE     1.25
 
 class GComputerAttitudeToPlayer : public GameThing
 {
@@ -489,12 +507,38 @@ public:
 	float GetAttitudeToPlayer(GPlayer* player);
 	// BW1W120 00664b20 BW1M119 014c7050
 	void SetAttitudeToPlayer(GPlayer* player, float attitude);
+	// BW1W120 00657f30 BW1M119 014ae430
+	float GetDesireDistanceModifier(float distance, float max_distance);
+	// BW1W120 00657f50 BW1M119 014ae360
+	float GetDesireDistanceModifier(GameThingWithPos* object);
+	// BW1W120 00657fd0 BW1M119 014ae2f0
+	float GetMaxDistance();
+	// BW1W120 inlined BW1M119 inlined
+	float GetHandSpeed() { return HandSpeed; }
+	// BW1W120 00658630 BW1M119 014ad270
+	float ActionEffectivenessAtPos(const MapCoords& pos);
 	// BW1W120 00665460 BW1M119 015e0f50
 	float DesireToThrowObjectToDamageCreature(Object* object);
 	// BW1W120 006654b0 BW1M119 015e0e60
 	float DesireToThrowObjectToImpress(Object* object);
 	// BW1W120 00665d40 BW1M119 014c88d0
 	bool IsSpellAtPos(const MapCoords& pos, MAGIC_TYPE type, float radius);
+	// BW1W120 00665dd0 BW1M119 014c8670
+	bool CastSpellFromGestureOrIcon(WorshipSpellIcon* icon);
+	// BW1W120 00665fc0 BW1M119 014c7f20
+	bool CastSpell(Object* object, WorshipSpellIcon* icon, float amount);
+	// BW1W120 00666410 BW1M119 014c7930
+	bool CastSpell(const MapCoords& pos, WorshipSpellIcon* icon, float amount);
+	// BW1W120 006668f0 BW1M119 014c7550
+	float FindSpellIconAndReturnDesireToCast(MAGIC_TYPE type, const MapCoords& pos, WorshipSpellIcon** icon);
+	// BW1W120 00666ae0 BW1M119 014d1340
+	float FindTownThatHasBeedAttacked(GPlayer** attacker, Town** town);
+	// BW1W120 00667140 BW1M119 014d07b0
+	float FindOtherTownToGetResourceFrom(CPDesireNode& node, TOWN_DESIRE_INFO desire_type);
+	// BW1W120 00668510 BW1M119 014ce5a0
+	bool32_t GetVillagersDesireToBePickedUp(Villager* villager, float& distance);
+	// BW1W120 00669580 BW1M119 014cc4f0
+	float FindScaffoldAndDesireToUse(Scaffold** scaffold);
 	// BW1W120 00666c50 BW1M119 014d11f0
 	float FindTownToLookAfterAndReturnHowMuchTownNeedsFood(CPDesireNode& node);
 	// BW1W120 00666cf0 BW1M119 014d0f00
@@ -591,6 +635,8 @@ public:
 	float FindSpellIconAndReturnHowSutibleToCastToImpress(CPDesireNode& node);
 	// BW1W120 00669e90 BW1M119 014cb890
 	float FindSpellIconAndReturnHowMuchMannaForAggressiveSpell(CPDesireNode& node);
+	// BW1W120 00669f90 BW1M119 014cb800
+	float BestAggressiveSpellToCast(MAGIC_TYPE type, const MapCoords& pos);
 	// BW1W120 00669fb0 BW1M119 014cb5e0
 	bool32_t AttackTownWithSpells(CPDesireNode& node);
 	// BW1W120 0066a0d0 BW1M119 014cb3c0
@@ -615,6 +661,8 @@ public:
 	float FindTownAndReturnDesireToDefendAgainstBeliefAttack(CPDesireNode& node);
 	// BW1W120 0066ac60 BW1M119 014ca120
 	float FindSpellIconAndReturnDesireToUseAgainsBeliefAttack(CPDesireNode& node);
+	// BW1W120 0066ad20 BW1M119 014ca020
+	float BestShieldSpellToCast(MAGIC_TYPE type, const MapCoords& pos);
 	// BW1W120 0066ad70 BW1M119 014c9e30
 	bool32_t CastShieldToDefendAgainstBeliefAttack(CPDesireNode& node);
 	// BW1W120 0066ae60 BW1M119 014c9d00
