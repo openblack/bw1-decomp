@@ -225,27 +225,35 @@ void FrontEnd::Init()
 	LoadingDialog = NEW(121) LoadingBox;
 	GatheringDialog = NEW(122) GatheringBox;
 	CDDialog = NEW(123) CDBox;
+#ifndef VERSION_BW1W100
 	SkipDialog = NEW(124) SkipBox;
+#endif
 	OnlineLandscapesDialog = NEW(126) SetupOnlineLandscapes;
 	SetupMultiplayerDialog = NEW(127) SetupMultiplayerMain;
 	EditingDebugDialog = NEW(128) EditingDebugBox;
 	ChannelDialog = NEW(129) ChannelBox;
 	StatsDialog = NEW(130) StatsBox;
 	EndGameDialog = NEW(131) EndGameBox;
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	MultiplayerConditionDialog = NEW(132) MultiplayerConditionBox;
+#endif
 	StartGameDialog = NEW(133) StartGameBox;
 	HistoryDialog = NEW(134) HistoryBox;
 	HistoryDialog->Init(780, 500, HistoryBox::ControlCallback);
 	SkirmishDialog = NEW(136) SkirmishGameBox;
 	StatsDialog->Init(780, 500, StatsBox::ControlCallback);
 	EndGameDialog->Init(780, 500, EndGameBox::ControlCallback);
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	MultiplayerConditionDialog->Init(780, 500, MultiplayerConditionBox::ControlCallback);
+#endif
 	StartGameDialog->Init(780, 580, StartGameBox::ControlCallback);
 	SkirmishDialog->Init(780, 580, SkirmishGameBox::ControlCallback);
 	SetupMultiplayerDialog->Init(748, 548, SetupMultiplayerMain::ControlCallback);
 	SetupMultiplayerDialog->CurrentData = &setupgamedata::Current;
 	OnlineLandscapesDialog->Init(748, 548, SetupOnlineLandscapes::ControlCallback);
+#ifndef VERSION_BW1W100
 	SkipDialog->Init(400, 290, SkipBox::ControlCallback);
+#endif
 	CDDialog->Init(400, 300, CDBox::ControlCallback);
 	ProfileEditorDialog->Init(780, 500, ProfileEditor::ControlCallback);
 	NewProfileDialog->Init(600, 400, NewProfileBox::ControlCallback);
@@ -1622,9 +1630,11 @@ void AddMainMenuTabs(int selected)
 		case MAIN_MENU_TAB_STATS:
 			label = HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_PAUSE_STATS_151);
 			break;
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 		case MAIN_MENU_TAB_CONDITIONS:
 			label = HelpTextDataBase::MultiplayerTextDatabase.GetHelpText(19);
 			break;
+#endif
 		default:
 			label = L"";
 			break;
@@ -1632,10 +1642,12 @@ void AddMainMenuTabs(int selected)
 		SetupTabButton* tab = NEW(1630)
 			SetupTabButton(FRONT_END_TAB_FIRST_ID + i, (int)x, 300 - height / 2 - 40, (int)(x + tabWidth) - (int)x, 40,
 		                   label, i == selected, i == 0, i == MAIN_MENU_TAB_COUNT - 1);
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 		if (i == MAIN_MENU_TAB_CONDITIONS)
 		{
 			FrontEnd::MultiplayerTab = tab;
 		}
+#endif
 		x += tabWidth;
 	}
 }
