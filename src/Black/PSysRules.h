@@ -4478,7 +4478,7 @@ public:
 	float            ForkScaleMax;
 	// BW1W120 006767f0 BW1M119 013efaa0
 	void CreateArc(AtomCollection* collection, long index, AtomData* data) const;
-	// BW1W120 inlined BW1M119 013ef460
+	// BW1W120 00676980 BW1M119 013ef460
 	void UpdateArc(AtomCollection* collection, AtomData* data) const;
 };
 static_assert(sizeof(UR_Plasma::SubCollectionData) == 0x34, "Data type is of wrong size");
