@@ -51,4 +51,16 @@ inline void MapCoords::SetMapMetersZ(float z)
 	SetMapZ((short)(z / MetresPerMapCell));
 }
 
+// BW1W120 inlined BW1M119 null
+inline void AddMetersX(MapCoords& coords, float meters)
+{
+	coords.SetMetersX(meters + coords.MetersX());
+}
+
+// BW1W120 inlined BW1M119 null
+inline void AddMetersZ(MapCoords& coords, float meters)
+{
+	coords.SetMetersZ(meters + coords.MetersZ());
+}
+
 #endif /* BW1_DECOMP_MAP_COORDS_METERS_INCLUDED_H */
