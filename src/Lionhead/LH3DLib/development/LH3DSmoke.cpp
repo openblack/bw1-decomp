@@ -74,7 +74,7 @@ LH3DSmoke* LH3DSmoke::Create(const LHPoint* position)
 		smoke->sprite[i].SetFrame(0);
 		smoke->Invisible[i] = true;
 		smoke->Age[i] = (int)(i * (float)LH3D_SMOKE_PUFF_LIFETIME / LH3D_SMOKE_PUFF_COUNT);
-		smoke->Angle[i] = Random(0.0f, 3.1415927f);
+		smoke->Angle[i] = Random(0.0f, PI_F);
 		smoke->SpinsForward[i] = (int)Random(1.0f, 100.0f) & 1;
 		smoke->Velocity[i].Set(0.0f, 0.0f, 0.0f);
 	}
