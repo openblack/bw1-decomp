@@ -467,14 +467,7 @@ uint32_t FishFarm::Process()
 	{
 		FoodAmount += 1.0f;
 	}
-	if (FoodAmount < 0.0f)
-	{
-		FoodAmount = 0.0f;
-	}
-	else if (FoodAmount > GetFoodValue(FOOD_TYPE_RESOURCE))
-	{
-		FoodAmount = GetFoodValue(FOOD_TYPE_RESOURCE);
-	}
+	CLAMP(FoodAmount, 0.0f, GetFoodValue(FOOD_TYPE_RESOURCE));
 	if (Rush != NULL)
 	{
 		Rush->Density = FoodAmount / GetFoodValue(FOOD_TYPE_RESOURCE);
