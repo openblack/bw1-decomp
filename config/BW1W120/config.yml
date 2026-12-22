@@ -3307,6 +3307,16 @@ add_relocations:
     type: x86_abs32
     target: '_?points@?1??DrawBox@CollideBox@@QAEXPAULH3DColor@@@Z@4PAY02ULHPoint@@A'
     addend: 0x12c
+# LH3DLandscape::BlendCountry and BlendCountry128 compare against the end of g_coeff plus 8 (dtk leaves the
+# immediate unrelocated).
+  - source: 0x00871AB3
+    type: x86_abs32
+    target: '?g_coeff@LH3DLandscape@@2PAY03KA'
+    addend: 0x1008
+  - source: 0x00874410
+    type: x86_abs32
+    target: '?g_coeff@LH3DLandscape@@2PAY03KA'
+    addend: 0x1008
 # SRTextured.cpp's DrawCollide and DrawMaskForBuildingPos: the triangle corners' g_cache_t_points entries (dtk leaves
 # the lea displacement unrelocated).
   - source: 0x00881491

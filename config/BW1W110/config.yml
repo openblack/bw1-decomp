@@ -3486,6 +3486,16 @@ add_relocations:
     type: x86_abs32
     target: '_?points@?1??DrawBox@CollideBox@@QAEXPAULH3DColor@@@Z@4PAY02ULHPoint@@A'
     addend: 0x12c
+# LH3DLandscape::BlendCountry and BlendCountry128 compare against the end of g_coeff plus 8 (dtk leaves the
+# immediate unrelocated).
+  - source: 0x008618C3
+    type: x86_abs32
+    target: '?g_coeff@LH3DLandscape@@2PAY03KA'
+    addend: 0x1008
+  - source: 0x00864220
+    type: x86_abs32
+    target: '?g_coeff@LH3DLandscape@@2PAY03KA'
+    addend: 0x1008
 # LH3DShadow: references from code no function symbol covers.
   - source: 0x00870870
     type: x86_abs32
