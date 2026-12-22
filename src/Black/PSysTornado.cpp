@@ -16,6 +16,7 @@
 #include <Lionhead/LH3DLib/development/LH3DMath.h>   /* For PI_F, TWO_PI, FloatToInt */
 #include <Lionhead/LH3DLib/development/LH3DObject.h> /* For class LH3DObject */
 #include <Lionhead/LH3DLib/development/LH3DStorm.h>  /* For class LH3DStorm, struct StormInfo */
+#include <chlasm/Enum.h>                             /* For enum POWER_UP_TYPE */
 
 #include "Climate.h"                  /* For GClimate::GetWindAtPoint */
 #include "Creature.h"                 /* For class Creature */
@@ -940,7 +941,7 @@ bool UR_CloudMoverNew::ModifyAtomCollection(AtomCollection* collection) const
 		{
 			spell->Pos.Set(atom->LocalPos);
 		}
-		if (collection->Manager->GetPowerUpLevel() == 1)
+		if (collection->Manager->GetPowerUpLevel() == POWER_UP_TYPE_TWO)
 		{
 			UpdateRuleGravityWithFloor::DoAnyShieldDeflections(atom, previousPosition);
 		}
@@ -1051,7 +1052,7 @@ bool UR_CloudGather::ModifyAtomCollection(AtomCollection* collection) const
 		{
 			return false;
 		}
-		data->LightningEnabled = powerUpLevel != -1;
+		data->LightningEnabled = powerUpLevel != POWER_UP_TYPE_NONE;
 		data->RainEnabled = true;
 		data->StormEnabled = false;
 		manager->GetCurrentHeading(&data->Heading);
@@ -1059,7 +1060,7 @@ bool UR_CloudGather::ModifyAtomCollection(AtomCollection* collection) const
 		if (parent != NULL && parent->GetIndexInCollection() == 0 && StormsAllowed)
 		{
 			data->StormEnabled = true;
-			if (powerUpLevel == 1)
+			if (powerUpLevel == POWER_UP_TYPE_TWO)
 			{
 				parent->AddSubCollection(TornadoGroup);
 			}
@@ -1250,7 +1251,7 @@ bool UR_CloudGather::ModifyAtomCollection(AtomCollection* collection) const
 		}
 	}
 	float landHeight = 0.0f;
-	if (AverageLandHeight && powerUpLevel != 1)
+	if (AverageLandHeight && powerUpLevel != POWER_UP_TYPE_TWO)
 	{
 		float spacing = RadiusFloatProvider->GetValue() * 0.33f;
 		for (long x = -1; x < 2; x++)
