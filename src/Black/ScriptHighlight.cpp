@@ -49,12 +49,9 @@
 #include <stdio.h>  /* For sprintf */
 #include <string.h> /* For strlen */
 
-#include <Lionhead/LH3DLib/development/LH3DOrientSprite.h>  /* For struct LH3DOrientSprite */
-#include <Lionhead/LH3DLib/development/LH3DRender.h>        /* For LH3DRender::CreateMaterial */
-#include <Lionhead/LH3DLib/development/LHMatrixOperators.h> /* For operator*= on LHMatrix */
-#include <Lionhead/LH3DLib/development/LH3DTexture.h>       /* For struct LH3DTexture */
-
-#include "ScriptHighlightScoreBoard.h" /* For ScriptHighlight::IsScoreBoard */
+#include <Lionhead/LH3DLib/development/LH3DOrientSprite.h> /* For struct LH3DOrientSprite */
+#include <Lionhead/LH3DLib/development/LH3DRender.h>       /* For LH3DRender::CreateMaterial */
+#include <Lionhead/LH3DLib/development/LH3DTexture.h>      /* For struct LH3DTexture */
 #endif
 
 static float UnusedStatic = 0.0f;
@@ -63,6 +60,25 @@ static float BeamPulseValue = 0.0f;
 static float LastBeamPulseValue = 0.0f;
 
 GScriptHighlightInfo GScriptHighlightInfo::Infos[SCRIPT_HIGHLIGHT_INFO_LAST];
+
+#ifdef VERSION_BW1WCI
+inline bool32_t ScriptHighlight::IsScoreBoard()
+{
+	return GetInfo()->GetType() == SCRIPT_HIGHLIGHT_INFO_SCOREBOARD ||
+	       GetInfo()->GetType() == SCRIPT_HIGHLIGHT_INFO_SCOREBOARD_BIG;
+}
+
+static inline bool32_t IsSignPost(ScriptHighlight* highlight)
+{
+	return highlight->IsDidYouKnow() || highlight->IsScoreBoard();
+}
+
+static inline bool32_t IsSwapOrFightCreature(ScriptHighlight* highlight)
+{
+	return highlight->GetInfo()->GetType() == SCRIPT_HIGHLIGHT_INFO_SCRIPT_SWAP_CREATURE ||
+	       highlight->GetInfo()->GetType() == SCRIPT_HIGHLIGHT_INFO_SCRIPT_FIGHT_CREATURE;
+}
+#endif
 
 void ScriptHighlight::OnClearMap()
 {
@@ -156,7 +172,7 @@ ScriptHighlight* ScriptHighlight::Create(const MapCoords& coords, const GScriptH
 	{
 		highlight->CallVirtualFunctionsForCreation(coords);
 #ifdef VERSION_BW1WCI
-		if (highlight->IsDidYouKnow() || highlight->IsScoreBoard())
+		if (IsSignPost(highlight))
 		{
 			highlight->SetDrawHeight(0.0f);
 		}
@@ -170,7 +186,7 @@ void ScriptHighlight::CallVirtualFunctionsForCreation(const MapCoords& coords)
 	SingleMapFixed::CallVirtualFunctionsForCreation(coords);
 	Game3dObject->SetEnvMap(LH3DObject::ENV_MAP_TYPE_DEFAULT);
 #ifdef VERSION_BW1WCI
-	if (!IsDidYouKnow() && !IsScoreBoard())
+	if (!IsSignPost(this))
 #else
 	if (!IsDidYouKnow())
 #endif
@@ -262,24 +278,24 @@ void ScriptHighlight::DrawSignPostText(int value, float angle, float scale)
 					{
 						digits = count;
 					}
-					int      spare = count - digits;
-					bool32_t odd = spare & 1;
+					bool32_t odd = (count - digits) & 1;
 					for (int i = 0; i < digits; i++)
 					{
 						LHMatrix matrix;
-						object->GetExtraPos(count - spare / 2 - i - 1, &matrix);
+						object->GetExtraPos(count - (count - digits) / 2 - i - 1, &matrix);
 						if (odd)
 						{
 							LHMatrix other;
-							object->GetExtraPos(count - (spare + 1) / 2 - i - 1, &other);
+							object->GetExtraPos(count - (count - digits + 1) / 2 - i - 1, &other);
 							matrix += other;
-							matrix *= 0.5f;
+							matrix.ScaleMatrixOnly(0.5f);
+							matrix.GetPos() *= 0.5f;
 						}
 						matrix.RotateZ(angle - HALF_PI_F);
 						matrix.RotateY(PI_F);
 						matrix.GetPos() += matrix.GetVectorY() * SCRIPT_HIGHLIGHT_DIGIT_LIFT;
-						LHPoint pos = matrix.GetPos();
 						matrix.ScaleMatrixOnly(scale * SCRIPT_HIGHLIGHT_DIGIT_SCALE);
+						LHPoint pos = matrix.GetPos();
 						DigitSprite->SetPosition(pos);
 						DigitSprite->SetMatrix(matrix);
 						DigitSprite->SetColour(colour);
@@ -327,10 +343,9 @@ void ScriptHighlight::Draw()
 
 	MapCoords coords = Pos;
 #ifdef VERSION_BW1WCI
-	if (!Hidden && (IsDidYouKnow() || GetInfo()->GetType() == SCRIPT_HIGHLIGHT_INFO_SCRIPT_SWAP_CREATURE ||
-	                GetInfo()->GetType() == SCRIPT_HIGHLIGHT_INFO_SCRIPT_FIGHT_CREATURE ||
-	                (IsScoreBoard() && GGame::g_game->script->DrawScoreboard) ||
-	                (!IsScoreBoard() && GGame::g_game->script->DrawHighlight)))
+	if (!Hidden &&
+	    (IsDidYouKnow() || IsSwapOrFightCreature(this) || (IsScoreBoard() && GGame::g_game->script->DrawScoreboard) ||
+	     (!IsScoreBoard() && GGame::g_game->script->DrawHighlight)))
 	{
 		bool32_t drawn = false;
 		if (Game3dObject == NULL)
@@ -373,7 +388,7 @@ void ScriptHighlight::Draw()
 		distance = distance > SCRIPT_HIGHLIGHT_FAR_DISTANCE ? SCRIPT_HIGHLIGHT_FAR_DISTANCE
 		                                                    : max(SCRIPT_HIGHLIGHT_NEAR_DISTANCE, distance);
 #ifdef VERSION_BW1WCI
-		if (!IsDidYouKnow() && !IsScoreBoard())
+		if (!IsSignPost(this))
 #else
 		if (!IsDidYouKnow())
 #endif
@@ -394,7 +409,7 @@ void ScriptHighlight::Draw()
 #endif
 		bool32_t onScreen = LH3DObject::g_b_last_on_screen;
 #ifdef VERSION_BW1WCI
-		if ((Active || type == SCRIPT_HIGHLIGHT_INFO_BROTHERHOOD) && !IsDidYouKnow() && !IsScoreBoard())
+		if ((Active || type == SCRIPT_HIGHLIGHT_INFO_BROTHERHOOD) && !IsSignPost(this))
 #else
 		if (Active && !IsDidYouKnow())
 #endif
@@ -425,10 +440,15 @@ void ScriptHighlight::Draw()
 			Beam->AddDrawing();
 			drawn = true;
 		}
+#ifdef VERSION_BW1WCI
+		LHPoint top = centre;
+		top.y += radius;
+#else
 		LHPoint top;
 		top.x = centre.x;
 		top.y = centre.y + radius;
 		top.z = centre.z;
+#endif
 		if (Particle != NULL)
 		{
 			PSysProcessInfo processInfo;
@@ -448,11 +468,11 @@ void ScriptHighlight::Draw()
 			Shower->AddDrawing();
 			drawn = true;
 		}
-		if (onScreen || drawn)
+		LH3DObject::g_b_last_on_screen = onScreen || drawn;
+		if (LH3DObject::g_b_last_on_screen)
 		{
-			LH3DObject::g_b_last_on_screen = true;
 #ifdef VERSION_BW1WCI
-			if (!IsDidYouKnow() && !IsScoreBoard())
+			if (!IsSignPost(this))
 #else
 			if (!IsDidYouKnow())
 #endif
@@ -460,11 +480,7 @@ void ScriptHighlight::Draw()
 				GInterface::SendInvisibleDrawCollision(this, &centre, radius + CollisionRadiusMargin);
 			}
 			LHPoint toCamera = *LH3DTech::GetCameraPosition() - centre;
-			float   norm = toCamera.GetNorm();
-			float   inverse = InverseSquareRoot(norm);
-			toCamera.x *= inverse;
-			toCamera.y *= inverse;
-			toCamera.z *= inverse;
+			toCamera *= InverseSquareRoot(toCamera.GetSquareNorm());
 			Sprite->pos = centre + toCamera * radius * SCRIPT_HIGHLIGHT_SPRITE_RADIUS_SCALE;
 			Sprite->SetSize(SpriteSizeScale * radius);
 			uint8_t alpha = 0;
@@ -484,7 +500,7 @@ void ScriptHighlight::Draw()
 				break;
 			}
 #ifdef VERSION_BW1WCI
-			if ((!IsDidYouKnow() && !IsScoreBoard()) || !Active)
+			if (!IsSignPost(this) || !Active)
 #else
 			if (!IsDidYouKnow() || !Active)
 #endif
@@ -492,10 +508,6 @@ void ScriptHighlight::Draw()
 				Sprite->colour = LH3DColor(RGBA_MAKE(0xff, 0xff, 0xff, alpha));
 				Sprite->AddDrawing();
 			}
-		}
-		else
-		{
-			LH3DObject::g_b_last_on_screen = false;
 		}
 	}
 }
@@ -570,7 +582,7 @@ void ScriptHighlight::SetActivated(bool32_t activated)
 	else
 	{
 #ifdef VERSION_BW1WCI
-		if (!IsDidYouKnow() && !IsScoreBoard())
+		if (!IsSignPost(this))
 #else
 		if (!IsDidYouKnow())
 #endif
