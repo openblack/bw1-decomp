@@ -280,12 +280,10 @@ void GatheringBox::Init(uint32_t background_style, uint32_t tall_background,
 	PlayerList->ScrollbackWidth = buttonSize - 2;
 	PlayerList->DrawHighlightBox = false;
 	PeopleList = &::PeopleList;
-	int listWidth = 520;
-	if (LHSys::TheSystem.screen.width - 50 <= 520)
-		listWidth = LHSys::TheSystem.screen.width - 50;
+	int listWidth = min(520, LHSys::TheSystem.screen.width - 50);
 	QuickChatList = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 245)
 		SetupList(GATHERING_CONTROL_ID_LIST, SetupThing::unadjustx(width - listWidth), SetupThing::unadjusty(20),
-	              SetupThing::unadjustsize(listWidth), SetupThing::unadjustsize(LHSys::TheSystem.screen.height / 2));
+	              SetupThing::unadjustsize(listWidth), SetupThing::unadjustsize(LHSys::TheSystem.screen.Height() / 2));
 	QuickChatList->text_size = ChatEdit->text_size;
 	QuickChatList->ScrollbackWidth = buttonSize - 2;
 	QuickChatList->UseColorBackground = false;
@@ -541,6 +539,24 @@ void GatheringBox::InitControls()
 	setup_box->SetFocusControl(ChatEdit);
 }
 
+inline void GatheringBox::RemoveTopIncoming()
+{
+	if (NumIncoming > 0)
+	{
+		NumIncoming--;
+		IncomingBubbleInfo* info = GetTopIncoming();
+		if (info != NULL)
+		{
+			IncomingList.Remove(info);
+			delete info;
+			info = GetTopIncoming();
+			if (info != NULL)
+				info->Time = GetTickCount();
+		}
+	}
+	UpdateIncomingText();
+}
+
 void GatheringBox::UpdateShow()
 {
 	int flashStyle = 0;
@@ -594,20 +610,7 @@ void GatheringBox::UpdateShow()
 		IncomingBubbleInfo* top = GetTopIncoming();
 		if (top != NULL && GetTickCount() - top->Time > INCOMING_TEXT_DISPLAY_TIME)
 		{
-			if (NumIncoming > 0)
-			{
-				NumIncoming--;
-				IncomingBubbleInfo* info = GetTopIncoming();
-				if (info != NULL)
-				{
-					IncomingList.Remove(info);
-					delete info;
-					top = GetTopIncoming();
-					if (top != NULL)
-						top->Time = GetTickCount();
-				}
-			}
-			UpdateIncomingText();
+			RemoveTopIncoming();
 		}
 	}
 }
@@ -879,19 +882,7 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 				}
 				break;
 			}
-			if (gatheringBox->NumIncoming > 0)
-			{
-				gatheringBox->NumIncoming--;
-				IncomingBubbleInfo* info = gatheringBox->GetTopIncoming();
-				if (info != NULL)
-				{
-					gatheringBox->IncomingList.Remove(info);
-					delete info;
-					if (gatheringBox->GetTopIncoming() != NULL)
-						gatheringBox->GetTopIncoming()->Time = GetTickCount();
-				}
-			}
-			gatheringBox->UpdateIncomingText();
+			gatheringBox->RemoveTopIncoming();
 		}
 		if (control == gatheringBox->FriendButton)
 			MakeFriends();
@@ -906,8 +897,8 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 					GBCategory* category = (GBCategory*)gatheringBox->PlayerList->GetItemData(selected);
 					if (category == NULL)
 						goto done;
-					int right = control->rect.end.x - 2;
 					int left = control->rect.end.x - size - 2;
+					int right = control->rect.end.x - 2;
 					if (((SetupList*)control)->ShowScrollbar)
 					{
 						left -= ((SetupList*)control)->ScrollbackWidth + 2;
@@ -962,8 +953,8 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 		if (x == '\r')
 		{
 			gatheringBox->SendMessageA(true, -1);
-			LHSys::TheSystem.keyboard.ClearKey();
 			LHSys::TheSystem.charRing.Clear();
+			LHSys::TheSystem.keyboard.ClearKey();
 		}
 		break;
 	case SETUP_MESSAGE_KEY:
@@ -974,8 +965,8 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 				gatheringBox->HideMP3Controls(true);
 #endif
 			gatheringBox->Open = false;
-			LHSys::TheSystem.keyboard.ClearKey();
 			LHSys::TheSystem.charRing.Clear();
+			LHSys::TheSystem.keyboard.ClearKey();
 		}
 		break;
 	case SETUP_MESSAGE_ACTIVATE:
@@ -983,9 +974,8 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 		break;
 	case SETUP_MESSAGE_PRE_DRAW: {
 		float textSize = (float)gatheringBox->ChatEdit->text_size;
-		int   width = (int)(SetupThing::Font->GetStringWidth(gatheringBox->ChatEdit->label,
-		                                                     wcslen(gatheringBox->ChatEdit->label), textSize) +
-		                    20.0f);
+		int   length = wcslen(gatheringBox->ChatEdit->label);
+		int   width = (int)(SetupThing::Font->GetStringWidth(gatheringBox->ChatEdit->label, length, textSize) + 20.0f);
 		int   maxWidth = SetupThing::unadjustsize(LHSys::TheSystem.screen.width >> 1);
 		int   minWidth = SetupThing::unadjustsize(90);
 		width = width > minWidth ? (min(width, maxWidth)) : minWidth;
@@ -1525,9 +1515,9 @@ void GatheringBox::SendIAmHereToFriends()
 
 void GatheringBox::SendPacketToPlayers(PACKET_TYPE type, unsigned long size, void* data, bool selected_only)
 {
+	unsigned int  count = 0;
 	unsigned char players[32];
 	memset(players, 0, sizeof(players));
-	unsigned int count = 0;
 	if (CurrentPlayers == NULL)
 		return;
 	data = LHNetBase::Instance.AdjustMessage((char16_t*)data);
