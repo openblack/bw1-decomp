@@ -193,7 +193,7 @@ bool32_t CreatureMental::ConsiderLearningAction(CREATURE_ACTION_LEARNING_TYPE ty
 			learning.NumTimesNormalActionSeen[action]++;
 			if (learning.NumTimesNormalActionSeen[action] >= MIN_NORMAL_ACTION_SIGHTINGS &&
 			    (GGame::g_game->data.GameTurn - learning.GameTurnNormalActionFirstSeen[action]) /
-			            GGameInfo::Info.NumGameTicksPerSecond() >=
+			            GameInfo.NumGameTicksPerSecond() >=
 			        CreatureActionKnownAboutEntry::GetNormalActionKnownAboutInfo()[action].SecondsToLearn)
 			{
 				learnt = true;

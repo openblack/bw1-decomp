@@ -317,8 +317,7 @@ void CreatureBeliefAboutTown::UpdateAttributes(Creature* creature, GameThingWith
 	if (!(creature->GameThingWithPos::Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT))
 	{
 		Town* town = dynamic_cast<Town*>(thing);
-		float change =
-			1.0f / GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(CREATURE_BELIEF_TOWN_COMPASSION_SECONDS);
+		float change = 1.0f / GameInfo.ConvertRealWorldSecondsToGameTicks(CREATURE_BELIEF_TOWN_COMPASSION_SECONDS);
 		if (town->desire.GetMostSignificantRawDesire(0.0f) != TOWN_DESIRE_INFO_NONE)
 		{
 			creature->mind->desires.ChangeSource(COMPASSION_FROM_SEEING_OBJECTS_WHICH_DESERVE_IT, change);
@@ -626,11 +625,11 @@ bool32_t CreatureBelief::HasNavigationBeenBlockedRecently()
 	uint32_t turns;
 	if (Pointer->IsFixed())
 	{
-		turns = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(CREATURE_BELIEF_FIXED_NAVIGATION_BLOCKED_SECONDS);
+		turns = GameInfo.ConvertRealWorldSecondsToGameTicks(CREATURE_BELIEF_FIXED_NAVIGATION_BLOCKED_SECONDS);
 	}
 	else
 	{
-		turns = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(CREATURE_BELIEF_MOBILE_NAVIGATION_BLOCKED_SECONDS);
+		turns = GameInfo.ConvertRealWorldSecondsToGameTicks(CREATURE_BELIEF_MOBILE_NAVIGATION_BLOCKED_SECONDS);
 	}
 	if (NavigationBlocked)
 	{

@@ -95,7 +95,7 @@ uint32_t GPotInfo::GetMaxMultiPickupAmount() const
 
 int GPotInfo::GetTicksToChangeOver() const
 {
-	return (int)(GGameInfo::Info.NumGameTicksPerSecond() * ChangeOverSeconds);
+	return (int)(GameInfo.NumGameTicksPerSecond() * ChangeOverSeconds);
 }
 
 int GPotInfo::GetAmountToPickUpDuringMultiPickup(long ticks) const

@@ -48,8 +48,8 @@ void Villager::CalculateWhereIWillBeAfterNSeconds(float seconds, LHPoint* outPos
 	{
 		float stepX = step.x * MetresPerMapCell / MAP_COORDS_UNITS_PER_CELL;
 		float stepZ = step.z * MetresPerMapCell / MAP_COORDS_UNITS_PER_CELL;
-		outPos->x += stepX * (uint32_t)(seconds * GGameInfo::Info.NumGameTicksPerSecond());
-		outPos->z += stepZ * (uint32_t)(seconds * GGameInfo::Info.NumGameTicksPerSecond());
+		outPos->x += stepX * (uint32_t)(seconds * GameInfo.NumGameTicksPerSecond());
+		outPos->z += stepZ * (uint32_t)(seconds * GameInfo.NumGameTicksPerSecond());
 	}
 }
 

@@ -155,7 +155,7 @@ void CreatureDesires::SuppressDesiresAfterDecidingOnActivity(unsigned long desir
 
 void CreatureDesires::SuppressDesire(unsigned long desire, float seconds)
 {
-	uint32_t turns = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(seconds);
+	uint32_t turns = GameInfo.ConvertRealWorldSecondsToGameTicks(seconds);
 	if (turns > SuppressedTurns[desire])
 	{
 		SuppressedTurns[desire] = turns;

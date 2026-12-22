@@ -1271,7 +1271,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/Furniture.cpp"),
             GameCodeObject(NonMatching, "Black/Game.cpp"),
             GameCodeObject(Matching, "Black/GameArea.cpp"),
-            GameCodeObject(NonMatching, "Black/GameInfo.cpp"),
+            GameCodeObject(Matching, "Black/GameInfo.cpp"),
             GameCodeObject(Matching, "Black/GameOptionsRoom.cpp"),
             GameCodeObject(Matching, "Black/GameOptionsRoomCamera.cpp"),
             GameCodeObject(NonMatching, "Black/GameOSFile.cpp", objdiff_options=slow_report_options),

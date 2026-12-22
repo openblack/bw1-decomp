@@ -133,7 +133,7 @@ void GInterfaceStatus::ProcessHandInfo()
 		CameraTurns = 0;
 		HandMoveAccumulated.SetNull();
 	}
-	float   scale = HAND_INFO_VELOCITY_SCALE / GGameInfo::Info.MillisecondsPerGameTurn;
+	float   scale = HAND_INFO_VELOCITY_SCALE / GameInfo.MillisecondsPerGameTurn;
 	LHPoint velocity = HandMoveDelta * scale;
 	HandVelocity += (velocity - HandVelocity) * HAND_INFO_SMOOTHING;
 	LHPoint side(oldDelta.z, 0.0f, -oldDelta.x);

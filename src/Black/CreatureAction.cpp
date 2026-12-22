@@ -622,7 +622,7 @@ int CreatureAgenda::ConstructSubActionsForDeath(unsigned long param_1)
 {
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_FAINT, NEW(527) SubArgumentInteger(0x6a), NULL, NULL);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                             NEW(528) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
+	                             NEW(528) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(
 									 creature->GetCreature3D()->GetSize() * 4.0f + 8.0f)),
 	                             NULL, NULL);
 	if (creature->GetPlayer() != NULL)
@@ -630,8 +630,8 @@ int CreatureAgenda::ConstructSubActionsForDeath(unsigned long param_1)
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TRANPORT_HOME, NULL, NULL, NULL);
 	}
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                             NEW(533) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(3.0f)),
-	                             NULL, NULL);
+	                             NEW(533) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(3.0f)), NULL,
+	                             NULL);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT_FOR_SPELLS_TO_WEAR_OFF, NULL, NULL, NULL);
 	if (creature->physical->Exhaustion > 0.3f || creature->GetLife() < 0.4)
 	{
@@ -660,7 +660,7 @@ int CreatureAgenda::ConstructSubActionsForExamineByLooking(unsigned long param_1
 	                             NEW(557) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f),
 	                             &Creature::LookAtObjectArgument, NULL);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                             NEW(558) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.1f)),
+	                             NEW(558) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.1f)),
 	                             &Creature::LookAtObjectArgumentBottom, NULL);
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_OBSERVE_OBJECT,
 	                                 NEW(559) SubArgumentInteger(CurrentPlan.ObjectToActOn->GetType()), NULL, NULL);
@@ -1233,18 +1233,18 @@ int CreatureAgenda::ConstructSubActionsForLookAtReflection(unsigned long param_1
 	                             NEW(1073) SubArgumentPointAndFloat(seaPos, 2.0f * creature->GetHeight()),
 	                             &Creature::LookWhileGoingTowardsPoint, NULL);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                             NEW(1074) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)),
+	                             NEW(1074) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)),
 	                             &Creature::LookAtFeet, &Creature::SetFaceForActionPuzzled);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION, NEW(1075) SubArgumentInteger(0x3f), NULL,
 	                             &Creature::SetFaceForActionAmazed);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                             NEW(1076) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(2.1f)),
+	                             NEW(1076) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(2.1f)),
 	                             &Creature::LookAtFeet, &Creature::SetFaceForActionPuzzled);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
 	                             NEW(1077) SubArgumentPointAndFloat(coastPos, 2.0f * creature->GetHeight()),
 	                             &Creature::LookWhileGoingTowardsPoint, &Creature::SetFaceForActionAmazed);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                             NEW(1078) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.2f)),
+	                             NEW(1078) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.2f)),
 	                             &Creature::LookAtFeet, &Creature::SetFaceForActionCuriosity);
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION, NEW(1079) SubArgumentInteger(0x3f),
 	                                 NULL, &Creature::SetFaceForActionAmazed);
@@ -1252,10 +1252,10 @@ int CreatureAgenda::ConstructSubActionsForLookAtReflection(unsigned long param_1
 	                             NEW(1080) SubArgumentPointAndFloat(seaPos, 2.0f * creature->GetHeight()),
 	                             &Creature::LookWhileGoingTowardsPoint, &Creature::SetFaceForActionAmazed);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                             NEW(1081) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.1f)),
+	                             NEW(1081) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.1f)),
 	                             &Creature::LookAtFeet, &Creature::SetFaceForActionCuriosity);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                             NEW(1082) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(2.1f)),
+	                             NEW(1082) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(2.1f)),
 	                             &Creature::LookAtFeet, &Creature::SetFaceForActionAmazed);
 	return 0;
 }
@@ -1494,11 +1494,10 @@ int CreatureAgenda::ConstructSubActionsForThrowStonesInTheSeaWithFriend(unsigned
 		                         NEW(1258) SubArgumentObjectAndFloat(otherBelief, 0.1f),
 		                         &Creature::LookAtObjectArgument, &Creature::SetFaceForActionGrimace);
 		SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_WAIT,
-		                         NEW(1259) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)),
+		                         NEW(1259) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)),
 		                         &Creature::LookAtFeet, &Creature::SetFaceForActionGrimace);
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-		                             NEW(1260)
-		                                 SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)),
+		                             NEW(1260) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)),
 		                             NULL, &Creature::SetFaceForActionSmile);
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION, NEW(1261) SubArgumentInteger(0x37),
 		                             NULL, NULL);
@@ -1789,10 +1788,10 @@ int CreatureAgenda::ConstructSubActionsForHoldObject(unsigned long param_1)
 			creature->mind->learning.HeldObjectActionCounts[type]++;
 		}
 	}
-	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                             NEW(1504) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-									 40.0f + GAME_FLOAT_RAND(1504, 10.0f))),
-	                             &Creature::LookAtCamera, &Creature::SetFaceForActionReflectAttitudeToPlayer);
+	SubActionAgenda.AddSubAction(
+		CREATURE_SUB_STATE_ACTIONS_WAIT,
+		NEW(1504) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(40.0f + GAME_FLOAT_RAND(1504, 10.0f))),
+		&Creature::LookAtCamera, &Creature::SetFaceForActionReflectAttitudeToPlayer);
 	return 0;
 }
 
@@ -1929,8 +1928,7 @@ int CreatureAgenda::ConstructSubActionsForGiveToCreature(unsigned long param_1)
 		                             NEW(1619) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
 		                             &Creature::LookAtObjectArgument, &Creature::SetFaceForActionCompassion);
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-		                             NEW(1620)
-		                                 SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(5.0f)),
+		                             NEW(1620) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(5.0f)),
 		                             NULL, &Creature::SetFaceForActionSmile);
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT_FOR_CREATURE_TO_BE_FREE,
 		                             NEW(1621) SubArgumentObjectAndInteger(CurrentPlan.ObjectToActOn, 4), NULL, NULL);
@@ -2151,8 +2149,7 @@ int CreatureAgenda::ConstructSubActionsForSitDown(unsigned long param_1)
 int CreatureAgenda::ConstructSubActionsForLookAtCamera(unsigned long param_1)
 {
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
-	                                 NEW(1840)
-	                                     SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(5.0f)),
+	                                 NEW(1840) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(5.0f)),
 	                                 &Creature::LookAtCamera, &Creature::SetFaceForActionCuriosity);
 	return 0;
 }
@@ -2171,8 +2168,7 @@ int CreatureAgenda::ConstructSubActionsForLookAtCameraInWideScreen(unsigned long
 		}
 	}
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA_IN_WIDE_SCREEN,
-	                                 NEW(1857)
-	                                     SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(5.0f)),
+	                                 NEW(1857) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(5.0f)),
 	                                 &Creature::LookAtCamera, &Creature::SetFaceForActionCuriosity);
 	if (GAME_RAND(1858, 2) == 0)
 	{
@@ -2192,8 +2188,7 @@ int CreatureAgenda::ConstructSubActionsForLookAtCameraInWideScreen(unsigned long
 		                             &Creature::SetFaceForActionCuriosity);
 	}
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA_IN_WIDE_SCREEN,
-	                                 NEW(1871)
-	                                     SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(5.0f)),
+	                                 NEW(1871) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(5.0f)),
 	                                 &Creature::LookAtCamera, &Creature::SetFaceForActionCuriosity);
 	return 0;
 }
@@ -2650,14 +2645,14 @@ int CreatureAgenda::ConstructSubActionsForShowFriendMyHome(unsigned long param_1
 	                             NEW(2250) SubArgumentObjectAndInteger(CurrentPlan.ObjectToActOn, 4), NULL, NULL);
 	SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_POS, NEW(2251) SubArgumentPoint(pos),
 	                         &Creature::LookAtPosition, NULL);
-	SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                         NEW(2253) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-								 5.0f + GAME_FLOAT_RAND(2253, 20.0f))),
-	                         &Creature::LookAround, &Creature::SetFaceForActionPuzzled);
-	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                             NEW(2254) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-									 5.0f + GAME_FLOAT_RAND(2254, 20.0f))),
-	                             &Creature::LookAtFeet, &Creature::SetFaceForActionCompassion);
+	SubActionAgenda.AddOrder(
+		other, CREATURE_SUB_STATE_ACTIONS_WAIT,
+		NEW(2253) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(5.0f + GAME_FLOAT_RAND(2253, 20.0f))),
+		&Creature::LookAround, &Creature::SetFaceForActionPuzzled);
+	SubActionAgenda.AddSubAction(
+		CREATURE_SUB_STATE_ACTIONS_WAIT,
+		NEW(2254) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(5.0f + GAME_FLOAT_RAND(2254, 20.0f))),
+		&Creature::LookAtFeet, &Creature::SetFaceForActionCompassion);
 	return 0;
 }
 
@@ -2707,14 +2702,14 @@ int CreatureAgenda::ConstructSubActionsForShowFriendMyCitadel(unsigned long para
 	                             NEW(2286) SubArgumentObjectAndInteger(CurrentPlan.ObjectToActOn, 4), NULL, NULL);
 	SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_POS, NEW(2287) SubArgumentPoint(pos),
 	                         &Creature::LookAtPosition, NULL);
-	SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                         NEW(2289) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-								 5.0f + GAME_FLOAT_RAND(2289, 20.0f))),
-	                         &Creature::LookAround, &Creature::SetFaceForActionPuzzled);
-	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                             NEW(2290) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-									 5.0f + GAME_FLOAT_RAND(2290, 20.0f))),
-	                             &Creature::LookAtFeet, &Creature::SetFaceForActionCompassion);
+	SubActionAgenda.AddOrder(
+		other, CREATURE_SUB_STATE_ACTIONS_WAIT,
+		NEW(2289) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(5.0f + GAME_FLOAT_RAND(2289, 20.0f))),
+		&Creature::LookAround, &Creature::SetFaceForActionPuzzled);
+	SubActionAgenda.AddSubAction(
+		CREATURE_SUB_STATE_ACTIONS_WAIT,
+		NEW(2290) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(5.0f + GAME_FLOAT_RAND(2290, 20.0f))),
+		&Creature::LookAtFeet, &Creature::SetFaceForActionCompassion);
 	return 0;
 }
 
@@ -2771,8 +2766,8 @@ int CreatureAgenda::ConstructSubActionsForGoToTeleport(unsigned long param_1)
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_DO_TELEPORT, NEW(2334) SubArgumentObject(teleport),
 	                                 NULL, NULL);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                             NEW(2335) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(0.4f)),
-	                             NULL, &Creature::SetFaceForActionPuzzled);
+	                             NEW(2335) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(0.4f)), NULL,
+	                             &Creature::SetFaceForActionPuzzled);
 	return 0;
 }
 
@@ -2933,13 +2928,12 @@ int CreatureAgenda::ConstructSubActionsForPlayGameOfThrowingStonesAtCan(unsigned
 			                         NEW(2454) SubArgumentObjectAndFloat(otherBelief, 0.1f),
 			                         &Creature::LookAtObjectArgument, &Creature::SetFaceForActionGrimace);
 			SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_WAIT,
-			                         NEW(2455)
-			                             SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)),
+			                         NEW(2455) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)),
 			                         &Creature::LookAtFeet, &Creature::SetFaceForActionGrimace);
-			SubActionAgenda.AddSubAction(
-				CREATURE_SUB_STATE_ACTIONS_WAIT,
-				NEW(2456) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)), NULL,
-				&Creature::SetFaceForActionSmile);
+			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
+			                             NEW(2456)
+			                                 SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)),
+			                             NULL, &Creature::SetFaceForActionSmile);
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION,
 			                             NEW(2457) SubArgumentInteger(0x37), NULL, NULL);
 			SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION,
@@ -3108,8 +3102,7 @@ int CreatureAgenda::ConstructSubActionsForGiveFishToStoragePit(unsigned long par
 int CreatureAgenda::ConstructSubActionsForBehaveStrangely(unsigned long param_1)
 {
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
-	                                 NEW(2602)
-	                                     SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(5.0f)),
+	                                 NEW(2602) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(5.0f)),
 	                                 &Creature::LookStoned, &Creature::SetFaceForActionCuriosity);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION, NEW(2603) SubArgumentInteger(0x37),
 	                             &Creature::LookStoned, NULL);
@@ -3118,7 +3111,7 @@ int CreatureAgenda::ConstructSubActionsForBehaveStrangely(unsigned long param_1)
 		SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_FAINT, NEW(2606) SubArgumentInteger(0x6a),
 		                                 &Creature::LookStoned, NULL);
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-		                             NEW(2607) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
+		                             NEW(2607) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(
 										 5.0f + GAME_FLOAT_RAND(2607, 5.0f))),
 		                             &Creature::LookStoned, NULL);
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_RESURRECT, NULL, NULL, NULL);
@@ -3175,8 +3168,8 @@ int CreatureAgenda::ConstructSubActionsForCastTeleportAndUseItToGetToMarker(unsi
 	                             NEW(2645) SubArgumentPointAndFloat(pos, creature->GetHeight()),
 	                             &Creature::LookAtPosition, NULL);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                             NEW(2646) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(0.4f)),
-	                             NULL, &Creature::SetFaceForActionPuzzled);
+	                             NEW(2646) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(0.4f)), NULL,
+	                             &Creature::SetFaceForActionPuzzled);
 	LHPoint markerPos;
 	GLandscape::ConvertMapCoordToLandscapePoint(marker->Pos, markerPos);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_SET_POS, NEW(2649) SubArgumentPoint(markerPos), NULL,
@@ -3189,9 +3182,9 @@ int CreatureAgenda::ConstructSubActionsForCastTeleportAndUseItToGetToMarker(unsi
 int CreatureAgenda::ConstructSubActionsForDiePermanently(unsigned long param_1)
 {
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_FAINT, NEW(2657) SubArgumentInteger(0x6a), NULL, NULL);
-	SubActionAgenda.AddSubAction(
-		CREATURE_SUB_STATE_ACTIONS_WAIT,
-		NEW(2658) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(999999.0f)), NULL, NULL);
+	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
+	                             NEW(2658) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(999999.0f)),
+	                             NULL, NULL);
 	return 0;
 }
 
@@ -3470,8 +3463,7 @@ int CreatureAgenda::ConstructSubActionsForExaminePos(unsigned long param_1)
 		return 0;
 	}
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                                 NEW(2887)
-	                                     SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(2.1f)),
+	                                 NEW(2887) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(2.1f)),
 	                                 NULL, &Creature::SetFaceForActionPuzzled);
 	return 0;
 }
@@ -3614,10 +3606,10 @@ int CreatureAgenda::ConstructSubActionsForSmashStoneInHalf(unsigned long param_1
 
 int CreatureAgenda::ConstructSubActionsForBeSad(unsigned long param_1)
 {
-	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                             NEW(3013) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-									 2.0f + GAME_FLOAT_RAND(3013, 3.0f))),
-	                             &Creature::LookDown, &Creature::SetFaceForMoodSad);
+	SubActionAgenda.AddSubAction(
+		CREATURE_SUB_STATE_ACTIONS_WAIT,
+		NEW(3013) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(2.0f + GAME_FLOAT_RAND(3013, 3.0f))),
+		&Creature::LookDown, &Creature::SetFaceForMoodSad);
 	if (GAME_RAND(3014, 2) == 0)
 	{
 		SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION,
@@ -3636,7 +3628,7 @@ int CreatureAgenda::ConstructSubActionsForBeingIdle(unsigned long param_1)
 	for (int i = 0; i < 2; i++)
 	{
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-		                             NEW(3030) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
+		                             NEW(3030) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(
 										 1.0f + GAME_FLOAT_RAND(3030, 1.0f))),
 		                             &Creature::LookAround, &Creature::SetFaceForActionIdle);
 		SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION,
@@ -3698,10 +3690,10 @@ int CreatureAgenda::ConstructSubActionsForHangAroundAtHome(unsigned long param_1
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
 	                             NEW(3079) SubArgumentPointAndFloat(homePos, min(5.0f, creature->GetHeight())),
 	                             &Creature::LookWhileGoingTowardsPoint, NULL);
-	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                             NEW(3080) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-									 2.0f + GAME_FLOAT_RAND(3080, 3.0f))),
-	                             &Creature::LookAround, &Creature::SetFaceForActionIdle);
+	SubActionAgenda.AddSubAction(
+		CREATURE_SUB_STATE_ACTIONS_WAIT,
+		NEW(3080) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(2.0f + GAME_FLOAT_RAND(3080, 3.0f))),
+		&Creature::LookAround, &Creature::SetFaceForActionIdle);
 	if (creature->GetPlayer() != NULL && creature->GetPlayer()->GetCitadel() != NULL &&
 	    creature->GetPlayer()->GetCitadel()->GetCitadelHeart() != NULL)
 	{
@@ -3946,8 +3938,8 @@ int CreatureAgenda::ConstructSubActionsForBeFrightenedOnTheSpot(unsigned long pa
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION, NEW(3299) SubArgumentInteger(0x3d),
 	                             &Creature::LookFrightened, NULL);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                             NEW(3300) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(3.0f)),
-	                             NULL, &Creature::SetFaceForMoodFrightened);
+	                             NEW(3300) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(3.0f)), NULL,
+	                             &Creature::SetFaceForMoodFrightened);
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION, NEW(3301) SubArgumentInteger(0x3d),
 	                                 &Creature::LookFrightened, NULL);
 	return 0;
@@ -3975,10 +3967,10 @@ int CreatureAgenda::ConstructSubActionsForFart(unsigned long action_argument)
 
 int CreatureAgenda::ConstructSubActionsForRestOnTheSpot(unsigned long param_1)
 {
-	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                                 NEW(3331) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-										 3.0f + GAME_FLOAT_RAND(3331, 8.0f))),
-	                                 &Creature::LookDown, &Creature::SetFaceForMoodExhausted);
+	SubActionAgenda.AddMainSubAction(
+		CREATURE_SUB_STATE_ACTIONS_WAIT,
+		NEW(3331) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(3.0f + GAME_FLOAT_RAND(3331, 8.0f))),
+		&Creature::LookDown, &Creature::SetFaceForMoodExhausted);
 	return 0;
 }
 
@@ -4034,10 +4026,10 @@ int CreatureAgenda::ConstructSubActionsForLookButDontApproach(unsigned long para
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 	                             NEW(3379) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f),
 	                             &Creature::LookAtObjectArgument, NULL);
-	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                                 NEW(3380) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-										 1.1f + GAME_FLOAT_RAND(3380, 1.2f))),
-	                                 &Creature::LookAtObjectArgumentBottom, NULL);
+	SubActionAgenda.AddMainSubAction(
+		CREATURE_SUB_STATE_ACTIONS_WAIT,
+		NEW(3380) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.1f + GAME_FLOAT_RAND(3380, 1.2f))),
+		&Creature::LookAtObjectArgumentBottom, NULL);
 	return 0;
 }
 
@@ -4074,10 +4066,10 @@ int CreatureAgenda::ConstructSubActionsForLookForever(unsigned long param_1)
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 	                             NEW(3409) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f),
 	                             &Creature::LookAtObjectArgument, NULL);
-	SubActionAgenda.AddMainSubAction(
-		CREATURE_SUB_STATE_ACTIONS_WAIT,
-		NEW(3410) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(86400.0f)),
-		&Creature::LookAtObjectArgument, NULL);
+	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
+	                                 NEW(3410)
+	                                     SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(86400.0f)),
+	                                 &Creature::LookAtObjectArgument, NULL);
 	return 0;
 }
 
@@ -4087,8 +4079,7 @@ int CreatureAgenda::ConstructSubActionsForLookAtCitadel(unsigned long param_1)
 	                             NEW(3417) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f),
 	                             &Creature::LookAtObjectArgument, NULL);
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                                 NEW(3418)
-	                                     SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(3.0f)),
+	                                 NEW(3418) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(3.0f)),
 	                                 &Creature::LookAtObjectArgumentTop, NULL);
 	if (GAME_RAND(3419, 3) == 0)
 	{
@@ -4097,12 +4088,10 @@ int CreatureAgenda::ConstructSubActionsForLookAtCitadel(unsigned long param_1)
 		                             &Creature::LookAtFlyingObject, &Creature::SetFaceForActionAmazed);
 	}
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                                 NEW(3423)
-	                                     SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(3.0f)),
+	                                 NEW(3423) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(3.0f)),
 	                                 &Creature::LookAtObjectArgumentBottom, NULL);
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-	                                 NEW(3424)
-	                                     SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(2.0f)),
+	                                 NEW(3424) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(2.0f)),
 	                                 &Creature::LookAtObjectArgumentTop, NULL);
 	return 0;
 }
@@ -4626,18 +4615,18 @@ int CreatureAgenda::ConstructSubActionsForArgueWithFriend(unsigned long param_1)
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION, NEW(3814) SubArgumentInteger(0x35),
 		                             NULL, &Creature::SetFaceForActionAnger);
 		SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_WAIT,
-		                         NEW(3815) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(5.0f)),
-		                         NULL, &Creature::SetFaceForActionAnger);
-		SubActionAgenda.AddSubAction(
-			CREATURE_SUB_STATE_ACTIONS_WAIT,
-			NEW(3816) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(5.0f)), NULL, NULL);
+		                         NEW(3815) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(5.0f)), NULL,
+		                         &Creature::SetFaceForActionAnger);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
+		                             NEW(3816) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(5.0f)),
+		                             NULL, NULL);
 		SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_WAIT,
-		                         NEW(3817) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(2.0f)),
-		                         NULL, &Creature::SetFaceForActionSmile);
-		SubActionAgenda.AddMainSubAction(
-			CREATURE_SUB_STATE_ACTIONS_WAIT,
-			NEW(3818) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(2.0f)), NULL,
-			&Creature::SetFaceForActionSmile);
+		                         NEW(3817) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(2.0f)), NULL,
+		                         &Creature::SetFaceForActionSmile);
+		SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
+		                                 NEW(3818)
+		                                     SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(2.0f)),
+		                                 NULL, &Creature::SetFaceForActionSmile);
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 		                             NEW(3819) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
 		                             &Creature::LookAtObjectFlutteringEyelids, NULL);
@@ -4977,9 +4966,8 @@ int CreatureAgenda::ConstructSubActionsForPickUpAndCastOneOffSpellToRestoreHealt
 				                             &Creature::LookWhileGoingTowardsObject, NULL);
 			}
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-			                             NEW(4059)
-			                                 SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-												 10.0f + GAME_FLOAT_RAND(4059, 20.0f))),
+			                             NEW(4059) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(
+											 10.0f + GAME_FLOAT_RAND(4059, 20.0f))),
 			                             NULL, NULL);
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_HIDE_OBJECT_IN_HAND, NULL, NULL, NULL);
 			LH3DCreature* creature3D = creature->GetCreature3D();
@@ -5085,7 +5073,7 @@ int CreatureAgenda::ConstructSubActionsForPlayThrowingGameWithFriend(unsigned lo
 				                                 NEW(4135) SubArgumentPoint(pos), NULL, NULL);
 				SubActionAgenda.AddSubAction(
 					CREATURE_SUB_STATE_ACTIONS_WAIT,
-					NEW(4136) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(3.0f)), NULL, NULL);
+					NEW(4136) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(3.0f)), NULL, NULL);
 				pos = creature->Pos.GetLHPoint();
 				pos.y += 0.82f * creature->GetCreature3D()->GetStandingHeight();
 				CreatureBelief* toyBelief = other->mind->AddBeliefAboutObject(other, toy->GetPointer());
@@ -5142,12 +5130,10 @@ int CreatureAgenda::ConstructSubActionsForNoticeHelpfulAction(unsigned long para
 	}
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_CAMERA, NULL, &Creature::LookAtCamera, NULL);
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
-	                                 NEW(4181)
-	                                     SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)),
+	                                 NEW(4181) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)),
 	                                 &Creature::LookAtCamera, &Creature::SetFaceForActionCuriosity);
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
-	                                 NEW(4183)
-	                                     SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)),
+	                                 NEW(4183) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)),
 	                                 &Creature::LookAtCamera, &Creature::SetFaceForActionCompassion);
 	if (GAME_RAND(4184, 2) == 0)
 	{
@@ -5172,8 +5158,7 @@ int CreatureAgenda::ConstructSubActionsForNoticeAggressiveAction(unsigned long p
 	}
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_CAMERA, NULL, &Creature::LookAtCamera, NULL);
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
-	                                 NEW(4204)
-	                                     SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)),
+	                                 NEW(4204) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)),
 	                                 &Creature::LookAtCamera, &Creature::SetFaceForActionAnger);
 	if (GAME_RAND(4205, 3) == 0)
 	{
@@ -5195,12 +5180,10 @@ int CreatureAgenda::ConstructSubActionsForNoticeAction(unsigned long param_1)
 	}
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_CAMERA, NULL, &Creature::LookAtCamera, NULL);
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
-	                                 NEW(4221)
-	                                     SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)),
+	                                 NEW(4221) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)),
 	                                 &Creature::LookAtCamera, &Creature::SetFaceForActionCuriosity);
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
-	                                 NEW(4223)
-	                                     SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)),
+	                                 NEW(4223) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)),
 	                                 &Creature::LookAtCamera, &Creature::SetFaceForActionCuriosity);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION, NEW(4224) SubArgumentInteger(0xdc), NULL,
 	                             NULL);
@@ -5320,9 +5303,9 @@ int CreatureAgenda::ConstructSubActionsForDanceOutsideWorshipSite(unsigned long 
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 		                             NEW(4324) SubArgumentObjectAndFloat(heart, 2.0f), &Creature::LookAtObjectArgument,
 		                             NULL);
-		SubActionAgenda.AddSubAction(
-			CREATURE_SUB_STATE_ACTIONS_DANCE,
-			NEW(4325) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(60.0f)), NULL, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_DANCE,
+		                             NEW(4325) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(60.0f)),
+		                             NULL, NULL);
 		return 0;
 	}
 	creature->FinishActionUnsuccessfully("failed to construct subactions", 1, 1);
@@ -5336,9 +5319,9 @@ int CreatureAgenda::ConstructSubActionsForDanceAroundArtefact(unsigned long para
 	                             NEW(4336) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, distance),
 	                             &Creature::LookWhileGoingTowardsObject, NULL);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_START_THE_DANCE, NULL, NULL, NULL);
-	SubActionAgenda.AddSubAction(
-		CREATURE_SUB_STATE_ACTIONS_DANCE,
-		NEW(4338) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(60.0f)), NULL, NULL);
+	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_DANCE,
+	                             NEW(4338) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(60.0f)), NULL,
+	                             NULL);
 	return 0;
 }
 
@@ -5585,9 +5568,9 @@ int CreatureAgenda::ConstructSubActionsForWaveAtFriend(unsigned long param_1)
 int CreatureAgenda::ConstructSubActionsForDeadForever(unsigned long param_1)
 {
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_FAINT, NEW(4523) SubArgumentInteger(0x6a), NULL, NULL);
-	SubActionAgenda.AddSubAction(
-		CREATURE_SUB_STATE_ACTIONS_WAIT,
-		NEW(4524) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(864000.0f)), NULL, NULL);
+	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
+	                             NEW(4524) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(864000.0f)),
+	                             NULL, NULL);
 	return 0;
 }
 
@@ -5685,12 +5668,10 @@ int CreatureAgenda::ConstructSubActionsForNoticeStealingAction(unsigned long par
 	}
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_CAMERA, NULL, &Creature::LookAtCamera, NULL);
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
-	                                 NEW(4616)
-	                                     SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)),
+	                                 NEW(4616) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)),
 	                                 &Creature::LookAtCamera, &Creature::SetFaceForActionCuriosity);
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
-	                                 NEW(4618)
-	                                     SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)),
+	                                 NEW(4618) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)),
 	                                 &Creature::LookAtCamera, &Creature::SetFaceForActionCuriosity);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION, NEW(4619) SubArgumentInteger(0x3c), NULL,
 	                             NULL);
@@ -5707,12 +5688,10 @@ int CreatureAgenda::ConstructSubActionsForNoticePlayfulAction(unsigned long para
 	}
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_CAMERA, NULL, &Creature::LookAtCamera, NULL);
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
-	                                 NEW(4631)
-	                                     SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)),
+	                                 NEW(4631) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)),
 	                                 &Creature::LookAtCamera, &Creature::SetFaceForActionCuriosity);
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
-	                                 NEW(4633)
-	                                     SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)),
+	                                 NEW(4633) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)),
 	                                 &Creature::LookAtCamera, &Creature::SetFaceForActionCuriosity);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION, NEW(4634) SubArgumentInteger(0x37), NULL,
 	                             NULL);
@@ -5805,7 +5784,7 @@ int CreatureAgenda::ConstructSubActionsForGetFriendToGiveMeFoodFromField(unsigne
 				                             NEW(4700) SubArgumentObjectAndInteger(friendBelief, 4), NULL, NULL);
 				SubActionAgenda.AddSubAction(
 					CREATURE_SUB_STATE_ACTIONS_WAIT,
-					NEW(4701) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)), NULL, NULL);
+					NEW(4701) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)), NULL, NULL);
 				SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 				                         NEW(4702) SubArgumentObjectAndFloat(field, 0.1f), NULL, NULL);
 				SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
@@ -5817,20 +5796,20 @@ int CreatureAgenda::ConstructSubActionsForGetFriendToGiveMeFoodFromField(unsigne
 				                         NEW(4705) SubArgumentObjectAndInteger(fieldBelief, 0x11), NULL, NULL);
 				SubActionAgenda.AddSubAction(
 					CREATURE_SUB_STATE_ACTIONS_WAIT,
-					NEW(4706) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(2.0f)), NULL, NULL);
+					NEW(4706) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(2.0f)), NULL, NULL);
 				SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_GO_NEAR_OBJECT,
 				                         NEW(4707) SubArgumentObjectAndFloat(otherBelief, 0.0f),
 				                         &Creature::LookWhileGoingTowardsObject, NULL);
 				SubActionAgenda.AddSubAction(
 					CREATURE_SUB_STATE_ACTIONS_WAIT,
-					NEW(4708) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)), NULL, NULL);
+					NEW(4708) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)), NULL, NULL);
 				SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 				                         NEW(4709) SubArgumentObjectAndFloat(otherBelief, 0.1f),
 				                         &Creature::LookAtObjectFlutteringEyelids,
 				                         &Creature::SetFaceForActionCompassion);
 				SubActionAgenda.AddSubAction(
 					CREATURE_SUB_STATE_ACTIONS_WAIT,
-					NEW(4710) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)), NULL, NULL);
+					NEW(4710) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)), NULL, NULL);
 				SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_DISCARD, NEW(4711) SubArgumentInteger(0x61),
 				                         NULL, NULL);
 				SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT_FOR_CREATURE_TO_BE_FREE,
@@ -5952,7 +5931,7 @@ int CreatureAgenda::ConstructSubActionsForGetFriendToGiveMeFish(unsigned long pa
 			                         &Creature::LookAtObjectFlutteringEyelids, &Creature::SetFaceForActionCompassion);
 			SubActionAgenda.AddSubAction(
 				CREATURE_SUB_STATE_ACTIONS_WAIT,
-				NEW(4796) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)), NULL, NULL);
+				NEW(4796) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)), NULL, NULL);
 			SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_DISCARD, NEW(4797) SubArgumentInteger(0x61),
 			                         NULL, NULL);
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT_FOR_CREATURE_TO_BE_FREE,
@@ -6256,8 +6235,7 @@ int CreatureAgenda::ConstructSubActionsForSetFireToObject(unsigned long param_1)
 		                             NEW(5030) SubArgumentObject(CurrentPlan.ObjectToUse),
 		                             &Creature::LookAtObjectArgument, NULL);
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-		                             NEW(5031)
-		                                 SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)),
+		                             NEW(5031) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)),
 		                             NULL, &Creature::SetFaceForActionAnger);
 		return 0;
 	}
@@ -6381,9 +6359,8 @@ int CreatureAgenda::ConstructSubActionsForKickBallAround(unsigned long param_1)
 		else
 		{
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
-			                             NEW(5133)
-			                                 SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-												 0.4f + GAME_FLOAT_RAND(5133, 0.6f))),
+			                             NEW(5133) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(
+											 0.4f + GAME_FLOAT_RAND(5133, 0.6f))),
 			                             NULL, NULL);
 		}
 	}
@@ -6830,20 +6807,20 @@ int CreatureAgenda::ConstructSubActionsForPointOutHighlight(unsigned long param_
 		LHPoint cameraPos = status->GetCameraPos();
 		if (PointDistance(cameraPos, creature->Pos.GetLHPoint()) > 30.0f)
 		{
-			SubActionAgenda.AddMainSubAction(
-				CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
-				NEW(5470) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)),
-				&Creature::LookAtCamera, &Creature::SetFaceForActionCuriosity);
+			SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
+			                                 NEW(5470)
+			                                     SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f)),
+			                                 &Creature::LookAtCamera, &Creature::SetFaceForActionCuriosity);
 			SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION,
 			                                 NEW(5471) SubArgumentInteger(0x45), NULL, NULL);
 		}
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_POINT_AT_OBJECT,
 		                             NEW(5473) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 1.0f),
 		                             &Creature::LookAtObjectArgument, &Creature::SetFaceForActionAmazed);
-		SubActionAgenda.AddMainSubAction(
-			CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
-			NEW(5474) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(2.0f)),
-			&Creature::LookAtCamera, &Creature::SetFaceForActionCuriosity);
+		SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
+		                                 NEW(5474)
+		                                     SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(2.0f)),
+		                                 &Creature::LookAtCamera, &Creature::SetFaceForActionCuriosity);
 		return 0;
 	}
 	creature->FinishActionUnsuccessfully("no camera", 1, 1);

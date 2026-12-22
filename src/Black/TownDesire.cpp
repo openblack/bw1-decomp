@@ -1018,10 +1018,10 @@ uint32_t TownDesire::SaveObject(LHOSFile& file, const MapCoords&)
 
 float Town::CalculateDesireForRelaxation()
 {
-	float       visualTime = GGameInfo::Info.GetVisualTime();
+	float       visualTime = GameInfo.GetVisualTime();
 	float       skyType = LH3DSky::Time2SkyType(visualTime);
-	float       beforeDusk = GGameInfo::Info.GetIndexBeforeDusk(GetInfo()->RelaxationTimeBeforeDusk * 0.5f,
-	                                                            GetInfo()->RelaxationTimeBeforeDusk * 0.5f);
+	float       beforeDusk = GameInfo.GetIndexBeforeDusk(GetInfo()->RelaxationTimeBeforeDusk * 0.5f,
+	                                                     GetInfo()->RelaxationTimeBeforeDusk * 0.5f);
 	const float daylightWeight = max(static_cast<float>(SKY_TYPE_DUSK) - skyType, 0.0f);
 	float       relaxationDesire = beforeDusk * daylightWeight;
 	CLAMP(relaxationDesire, 0.1f, 1.0f);
@@ -1030,9 +1030,9 @@ float Town::CalculateDesireForRelaxation()
 
 float Town::CalculateDesireForSleep()
 {
-	float visualTime = GGameInfo::Info.GetVisualTime();
+	float visualTime = GameInfo.GetVisualTime();
 	float skyType = LH3DSky::Time2SkyType(visualTime);
-	float beforeDusk = GGameInfo::Info.GetIndexBeforeDusk(1.0f, 0.0f);
+	float beforeDusk = GameInfo.GetIndexBeforeDusk(1.0f, 0.0f);
 	float sleepSignal = skyType + beforeDusk - GetInfo()->SleepDesireThreshold;
 	float sleepDesire = max(sleepSignal, 0.0f);
 	return POWER(sleepDesire, 2);

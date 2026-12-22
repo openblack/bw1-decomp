@@ -93,8 +93,7 @@ void Town::UpdateAttitudeToCreature()
 			case TOWN_ATTITUDE_TO_CREATURE_NONE:
 				break;
 			default: {
-				float elapsed =
-					(GGame::g_game->GetGameTurn() - info->AttitudeTurn) / GGameInfo::Info.NumGameTicksPerSecond();
+				float elapsed = (GGame::g_game->GetGameTurn() - info->AttitudeTurn) / GameInfo.NumGameTicksPerSecond();
 				float duration = 0.0f;
 				if (info->Attitude < (int)ARRAY_SIZE(durations))
 					duration = durations[info->Attitude];

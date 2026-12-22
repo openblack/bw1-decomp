@@ -1207,7 +1207,7 @@ Black/GameInfo.cpp:
 	.rdata$r    start:0x008E0E58 end:0x008E0EA4
 	.CRT$XCU    start:0x008F6630 end:0x008F6638 align:4
 	.data       start:0x00B19A88 end:0x00B19AC0
-	.bss        start:0x00C22D38 end:0x00C22D98
+	.bss        start:0x00C22D38 end:0x00C22D94
 
 Black/GameOSFile.cpp:
 	.text       start:0x005294C0 end:0x005343A0

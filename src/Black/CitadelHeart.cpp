@@ -828,7 +828,7 @@ void CitadelHeart::DestructionSequenceProcess()
 	}
 
 	float lastTime = DestructionTime;
-	float time = DestructionTime += GGameInfo::Info.MillisecondsPerGameTurn * MILLISECONDS_TO_SECONDS;
+	float time = DestructionTime += GameInfo.MillisecondsPerGameTurn * MILLISECONDS_TO_SECONDS;
 	float frequency = LinterpTable(HeartBeatTimes, HeartBeatFrequencies, HEART_BEAT_STAGES, time);
 	if (GetPlayer() == GGame::g_game->MyPlayer())
 	{
@@ -871,7 +871,7 @@ void CitadelHeart::DestructionSequenceProcess()
 			{
 				DestructionPlasmaContainer = GParticleContainer::CreateSpotVisualWithSpecifiedDuration(
 					Pos, SPOT_VISUAL_MAGIC_BEAM_ON_CITADEL, 1.0f,
-					GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(DestructionPlasmaDuration), NULL);
+					GameInfo.ConvertRealWorldSecondsToGameTicks(DestructionPlasmaDuration), NULL);
 				if (DestructionPlasmaContainer != NULL)
 				{
 					DestructionPlasmaContainer->SetPlayer(GetPlayer());
@@ -901,7 +901,7 @@ void CitadelHeart::DestructionSequenceProcess()
 		{
 			DestructionMagicContainer = GParticleContainer::CreateSpotVisualWithSpecifiedDuration(
 				Pos, SPOT_VISUAL_MAGIC_FX_ON_CITADEL, 1.0f,
-				GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(DestructionMagicFXDuration), NULL);
+				GameInfo.ConvertRealWorldSecondsToGameTicks(DestructionMagicFXDuration), NULL);
 			if (DestructionMagicContainer != NULL)
 			{
 				DestructionMagicContainer->SetPlayer(GetPlayer());
@@ -927,7 +927,7 @@ void CitadelHeart::DestructionSequenceProcess()
 		                 0);
 		GParticleContainer* explosion = GParticleContainer::CreateSpotVisualWithSpecifiedDuration(
 			Pos, SPOT_VISUAL_EXPLOSION_CITADEL, 1.0f,
-			GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(DestructionExplosionDuration), NULL);
+			GameInfo.ConvertRealWorldSecondsToGameTicks(DestructionExplosionDuration), NULL);
 		if (explosion != NULL)
 		{
 			explosion->SetPlayer(GetPlayer());
@@ -937,7 +937,7 @@ void CitadelHeart::DestructionSequenceProcess()
 	{
 		GParticleContainer* smoke = GParticleContainer::CreateSpotVisualWithSpecifiedDuration(
 			Pos, SPOT_VISUAL_EVIL_SMOKE, 1.0f,
-			GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
+			GameInfo.ConvertRealWorldSecondsToGameTicks(
 				(GAME_FLOAT_RAND(1046, DESTRUCTION_SMOKE_RANDOM_DURATION) + DESTRUCTION_SMOKE_MIN_DURATION) *
 				DestructionSmokeDuration),
 			NULL);
@@ -1669,7 +1669,7 @@ void CitadelHeart::SetTransferedEffectSelf(bool show_effect)
 			LastTransferTurn = 0;
 		}
 		if (GGame::g_game->data.GameTurn >
-		    LastTransferTurn + GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(TransferedEffectPlasmaWidth))
+		    LastTransferTurn + GameInfo.ConvertRealWorldSecondsToGameTicks(TransferedEffectPlasmaWidth))
 		{
 			LastTransferTurn = GGame::g_game->data.GameTurn;
 			if (TransferContainer == NULL)
@@ -1703,7 +1703,7 @@ void CitadelHeart::SetTransferedEffectObject(Object* object, bool show_effect)
 		}
 		if (TransferObject != NULL &&
 		    GGame::g_game->data.GameTurn >
-		        LastTransferTurn + GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(TransferedEffectPlasmaWidth))
+		        LastTransferTurn + GameInfo.ConvertRealWorldSecondsToGameTicks(TransferedEffectPlasmaWidth))
 		{
 			LastTransferTurn = GGame::g_game->data.GameTurn;
 			if (TransferContainer == NULL)
@@ -1774,7 +1774,7 @@ void CitadelHeart::ProcessTransferedDamageEffect()
 		return;
 	}
 	float interval = GJUtils::Linterp(TransferedDamagePlasmaStartWidth, TransferedDamagePlasmaEndWidth, life);
-	if (GGame::g_game->data.GameTurn > LastTransferTurn + GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(interval))
+	if (GGame::g_game->data.GameTurn > LastTransferTurn + GameInfo.ConvertRealWorldSecondsToGameTicks(interval))
 	{
 		LastTransferTurn = GGame::g_game->data.GameTurn;
 		if (TransferContainer == NULL)

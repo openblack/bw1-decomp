@@ -281,10 +281,7 @@ float Particle3DObj::GetLowestPoint(const LHMatrix& matrix)
 					}
 					float height = (point.x * matrix.GetVectorX().y + point.z * matrix.GetVectorZ().y) +
 					               point.y * matrix.GetVectorY().y + matrix.GetPos().y;
-					if (height < lowest)
-					{
-						lowest = height;
-					}
+					lowest = min(height, lowest);
 				}
 			}
 		}
@@ -1318,7 +1315,7 @@ void LightMapList::UpdateBlur()
 {
 	if (BlurState == LIGHT_MAP_BLUR_STATE_DECREASING)
 	{
-		BlurAmount -= GGameInfo::Info.MillisecondsPerGameTurn * LIGHT_MAP_BLUR_SPEED;
+		BlurAmount -= GameInfo.MillisecondsPerGameTurn * LIGHT_MAP_BLUR_SPEED;
 		if (BlurAmount <= 0.0f)
 		{
 			BlurAmount = 0.0f;
@@ -1327,7 +1324,7 @@ void LightMapList::UpdateBlur()
 	}
 	else if (BlurState == LIGHT_MAP_BLUR_STATE_INCREASING)
 	{
-		BlurAmount += GGameInfo::Info.MillisecondsPerGameTurn * LIGHT_MAP_BLUR_SPEED;
+		BlurAmount += GameInfo.MillisecondsPerGameTurn * LIGHT_MAP_BLUR_SPEED;
 		if (BlurAmount > LIGHT_MAP_BLUR_MAX)
 		{
 			BlurAmount = LIGHT_MAP_BLUR_MAX;

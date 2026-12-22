@@ -2248,8 +2248,14 @@
 0x0055A8F6 jmp_run 0x0055A8C4  # GameArea
 0x0055A934 jmp_run 0x0055A8F6  # GameArea
 0x0055A9F4 jmp_run 0x0055A934  # GameArea
+0x0055AA5B padding_bytes e994ffffff  # GameInfo
+0x0055AAA7 padding_bytes 8e00d91d182ad800c3  # GameInfo
+0x0055AB1A call_filler 0x004034F9 0xFF  # GameInfo
 0x0055AE01 padding_bytes c3909090908b442404894144c20400  # GameInfo
 0x0055AF77 padding_bytes dd5920dde981feffff  # GameInfo
+0x0055AFD6 jmp_run 0x0055AF77  # GameInfo
+0x0055B058 jmp_run 0x0055AFD6  # GameInfo
+0x0055B0A1 copy_run 0x0055B058  # GameInfo
 0x0055FEE1 padding_bytes c084d20f95c0c39090b801000000c3  # GameOSFile
 0x00572F83 copy_run 0x00572F23  # GameThing
 0x00572FAB call_rel32 0x00403C49  # GameThing

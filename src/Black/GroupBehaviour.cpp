@@ -154,8 +154,8 @@ void GroupBehaviour::Process()
 		}
 	}
 	Time += 1.0f;
-	if ((uint32_t)Time >= GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f) / DANCE_KEY_FRAMES_PER_SECOND *
-	                          Length * GROUP_BEHAVIOUR_SECONDS_PER_MINUTE * DANCE_KEY_FRAMES_PER_SECOND)
+	if ((uint32_t)Time >= GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f) / DANCE_KEY_FRAMES_PER_SECOND * Length *
+	                          GROUP_BEHAVIOUR_SECONDS_PER_MINUTE * DANCE_KEY_FRAMES_PER_SECOND)
 	{
 		Time = 0.0f;
 	}

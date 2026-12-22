@@ -928,10 +928,7 @@ float SpellSeed::GetPower() const
 {
 	float store = ChantStore;
 	float power = store / GetSpellSeedInfo()->GetMagicInfoFromPULevel(PowerUp)->GetChantsRequiredToCreate();
-	if (1.0f < power)
-	{
-		power = 1.0f;
-	}
+	power = min(1.0f, power);
 	return power;
 }
 
@@ -961,7 +958,7 @@ uint32_t SpellSeed::ProcessInHand()
 		GetInterfaceStatus()->GetInterface()->StartPowerUpSystem();
 	}
 	HandFrames++;
-	if (!DrawnInHand && (float)HandFrames * GGameInfo::Info.MillisecondsPerGameTurn * 0.001f >
+	if (!DrawnInHand && (float)HandFrames * GameInfo.MillisecondsPerGameTurn * 0.001f >
 	                        GSpellSystemInfo::GetInfo()->SeedWaitBeforeActiveTime)
 	{
 		DrawnInHand = true;

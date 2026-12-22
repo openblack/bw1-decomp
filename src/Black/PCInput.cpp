@@ -1041,7 +1041,7 @@ bool32_t SaveCreatureSnapshot()
 	GGame::g_game->GetCamera()->GetFocus(focus);
 	fwrite(&position, 1, sizeof(position), file);
 	fwrite(&focus, 1, sizeof(focus), file);
-	float time = GGameInfo::Info.GetVisualTime();
+	float time = GameInfo.GetVisualTime();
 	float skyType = LH3DSky::Time2SkyType(time);
 	float alignment = GLandAlignement::TargetAlignement * 0.5f;
 	fwrite(&time, 1, sizeof(time), file);

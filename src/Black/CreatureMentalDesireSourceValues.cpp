@@ -56,9 +56,9 @@ float Creature::GetTirednessSourceFromExhaustion()
 float Creature::GetTirednessSourceFromNightTime()
 {
 #ifdef VERSION_BW1WCI
-	if (!ConfinedToObject && GGameInfo::Info.IsVisualNight())
+	if (!ConfinedToObject && GameInfo.IsVisualNight())
 #else
-	if (GGameInfo::Info.IsVisualNight())
+	if (GameInfo.IsVisualNight())
 #endif // VERSION_BW1WCI
 	{
 		return MAX_SOURCE_VALUE;
@@ -98,8 +98,7 @@ void Creature::SetLifeFromRestoreHealthSource(float value)
 
 float Creature::GetAttractPlayerSourceFromLoneliness()
 {
-	float source =
-		(mind->AttitudeToPlayer.TicksSinceAttention / GGameInfo::Info.NumGameTicksPerSecond()) / LONELINESS_SECONDS;
+	float source = (mind->AttitudeToPlayer.TicksSinceAttention / GameInfo.NumGameTicksPerSecond()) / LONELINESS_SECONDS;
 	CLAMP(source, MIN_SOURCE_VALUE, MAX_SOURCE_VALUE);
 	return source;
 }
@@ -107,13 +106,13 @@ float Creature::GetAttractPlayerSourceFromLoneliness()
 void Creature::SetLonelinessFromAttractPlayerSource(float value)
 {
 	mind->AttitudeToPlayer.TicksSinceAttention =
-		GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(value * LONELINESS_SECONDS);
+		GameInfo.ConvertRealWorldSecondsToGameTicks(value * LONELINESS_SECONDS);
 }
 
 float Creature::GetAttractPlayerSourceFromLackOfInteraction()
 {
-	float source = (mind->AttitudeToPlayer.TicksSinceInteraction / GGameInfo::Info.NumGameTicksPerSecond()) /
-	               LACK_OF_INTERACTION_SECONDS;
+	float source =
+		(mind->AttitudeToPlayer.TicksSinceInteraction / GameInfo.NumGameTicksPerSecond()) / LACK_OF_INTERACTION_SECONDS;
 	CLAMP(source, MIN_SOURCE_VALUE, MAX_SOURCE_VALUE);
 	return source;
 }
@@ -121,7 +120,7 @@ float Creature::GetAttractPlayerSourceFromLackOfInteraction()
 void Creature::SetAmountOfInteractionFromAttractPlayerSource(float value)
 {
 	mind->AttitudeToPlayer.TicksSinceInteraction =
-		GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(value * LACK_OF_INTERACTION_SECONDS);
+		GameInfo.ConvertRealWorldSecondsToGameTicks(value * LACK_OF_INTERACTION_SECONDS);
 }
 
 float Creature::GetManifestStateSourceFromUnsatisfiedDesires()

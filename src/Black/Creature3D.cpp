@@ -6054,7 +6054,7 @@ void LH3DCreature::DoThrowingAction()
 		}
 		ReleaseHeldObject();
 		// TODO: CreatureMentalDebug 0x24 and 0x30 are LHPoints (throw start and target), 0x3c how long to show them.
-		creature->mind->debug.LineTurnsLeft = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(15.0f);
+		creature->mind->debug.LineTurnsLeft = GameInfo.ConvertRealWorldSecondsToGameTicks(15.0f);
 		creature->mind->debug.LineStart = handPos;
 		creature->mind->debug.LineEnd = ThrowTarget;
 	}
@@ -7276,8 +7276,8 @@ inline float LH3DCreature::GetBreathTime()
 void LH3DCreature::ProcessBreath()
 {
 	float    difference = RequiredBreathTime - BreathTime;
-	uint32_t ticks = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-		GetRequiredBreathTime() == GetStandardBreathTime() ? 10.0f : 0.5f);
+	uint32_t ticks =
+		GameInfo.ConvertRealWorldSecondsToGameTicks(GetRequiredBreathTime() == GetStandardBreathTime() ? 10.0f : 0.5f);
 	BreathTime = difference / ticks + GetBreathTime();
 }
 

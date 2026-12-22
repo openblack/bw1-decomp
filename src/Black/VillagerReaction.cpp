@@ -664,9 +664,9 @@ bool32_t Villager::InspectObjectReaction()
 		return true;
 	}
 	InspectDistance = VILLAGER_INSPECT_OBJECT_START_DISTANCE;
-	uint32_t minTurns = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_INSPECT_OBJECT_MIN_SECONDS);
+	uint32_t minTurns = GameInfo.ConvertRealWorldSecondsToGameTicks(VILLAGER_INSPECT_OBJECT_MIN_SECONDS);
 	uint32_t extraTurns =
-		GAME_RAND(601, GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_INSPECT_OBJECT_RAND_SECONDS));
+		GAME_RAND(601, GameInfo.ConvertRealWorldSecondsToGameTicks(VILLAGER_INSPECT_OBJECT_RAND_SECONDS));
 	InspectTurnsUntilApproach = minTurns + extraTurns;
 	SetTopState(VILLAGER_STATE_PERFORM_INSPECTION_REACTION);
 	return true;
@@ -715,9 +715,9 @@ bool32_t Villager::ApproachObjectReaction()
 	}
 	else
 	{
-		uint32_t minTurns = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_INSPECT_OBJECT_MIN_SECONDS);
+		uint32_t minTurns = GameInfo.ConvertRealWorldSecondsToGameTicks(VILLAGER_INSPECT_OBJECT_MIN_SECONDS);
 		uint32_t extraTurns =
-			GAME_RAND(665, GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_INSPECT_OBJECT_RAND_SECONDS));
+			GAME_RAND(665, GameInfo.ConvertRealWorldSecondsToGameTicks(VILLAGER_INSPECT_OBJECT_RAND_SECONDS));
 		InspectTurnsUntilApproach = minTurns + extraTurns;
 		InspectDistance = GetRequiredDistanceFromObjectToLookAt() - VILLAGER_INSPECT_OBJECT_DISTANCE_STEP;
 		SetTopState(VILLAGER_STATE_PERFORM_INSPECTION_REACTION);
@@ -794,7 +794,7 @@ bool32_t Villager::ArrivesAtWoodReaction()
 	if (wood->IsFlying())
 	{
 		if (GGame::g_game->data.GameTurn - GetGameTurnReactionStarted(reaction->GetFunctionIndex()) >
-		    GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_WOOD_IN_PHYSICS_WAIT_SECONDS))
+		    GameInfo.ConvertRealWorldSecondsToGameTicks(VILLAGER_WOOD_IN_PHYSICS_WAIT_SECONDS))
 		{
 			SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
 			return true;
@@ -933,9 +933,8 @@ bool32_t Villager::PerformBewilderedByMagicTreeReaction()
 				pos.SetAltitude(0.0f);
 				SetupMoveToWithHug(pos, VILLAGER_STATE_TURN_TO_FACE_MAGIC_TREE);
 				uint8_t turns =
-					GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_MAGIC_TREE_LOOK_MIN_SECONDS) +
-					GAME_RAND(1092, GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-										VILLAGER_MAGIC_TREE_LOOK_RAND_SECONDS));
+					GameInfo.ConvertRealWorldSecondsToGameTicks(VILLAGER_MAGIC_TREE_LOOK_MIN_SECONDS) +
+					GAME_RAND(1092, GameInfo.ConvertRealWorldSecondsToGameTicks(VILLAGER_MAGIC_TREE_LOOK_RAND_SECONDS));
 				StateTurnsTotal = turns;
 				StateTurnsLeft = turns;
 				return true;
@@ -1617,7 +1616,7 @@ bool32_t Villager::PointAtDeadPerson()
 	if (LookAtObject(ReactionObject.Get(), LIVING_LOOK_AT_SPEED_NORMAL))
 	{
 		TurnsUntilNextStateChange++;
-		if (TurnsUntilNextStateChange > (int)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
+		if (TurnsUntilNextStateChange > (int)GameInfo.ConvertRealWorldSecondsToGameTicks(
 											GAME_FLOAT_RAND(1860, VILLAGER_DEAD_PERSON_POINT_RAND_SECONDS) +
 											VILLAGER_DEAD_PERSON_POINT_MIN_SECONDS))
 		{
@@ -1670,7 +1669,7 @@ bool32_t Villager::MournDeadPerson()
 {
 	TurnsUntilNextStateChange++;
 	if (TurnsUntilNextStateChange >
-	    (int)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
+	    (int)GameInfo.ConvertRealWorldSecondsToGameTicks(
 			GAME_FLOAT_RAND(1914, VILLAGER_DEAD_PERSON_MOURN_RAND_SECONDS) + VILLAGER_DEAD_PERSON_MOURN_MIN_SECONDS))
 	{
 		StopReactingAndSetState();
@@ -1810,8 +1809,7 @@ bool32_t Villager::PerformImpressedReaction()
 		return true;
 	}
 	TurnsUntilNextStateChange++;
-	if (TurnsUntilNextStateChange >
-	    (int)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_IMPRESSED_LOOK_SECONDS))
+	if (TurnsUntilNextStateChange > (int)GameInfo.ConvertRealWorldSecondsToGameTicks(VILLAGER_IMPRESSED_LOOK_SECONDS))
 	{
 		if (LookAtObject(ReactionObject.Get(), LIVING_LOOK_AT_SPEED_FAST) == true)
 		{

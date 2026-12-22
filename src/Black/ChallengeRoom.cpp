@@ -287,7 +287,7 @@ void ChallengeRoom::Draw()
 		{
 			turns = GGame::g_game->GetGameTurn() - challenge->GetStartTurn();
 		}
-		uint32_t seconds = turns / GGameInfo::Info.NumGameTicksPerSecond();
+		uint32_t seconds = turns / GameInfo.NumGameTicksPerSecond();
 		uint32_t hours = seconds / 3600;
 		uint32_t minutes = seconds / 60 % 60;
 		seconds %= 60;
