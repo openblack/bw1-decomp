@@ -287,6 +287,14 @@
 0x004CFE8A call_indirect 0x008A97AC  # CreatureLessonChooser: __imp__ShellExecuteA@4
 0x004D021B call_rel32 0x00401879  # CreatureLessonChooser
 0x004D02BB call_rel32 0x00401879  # CreatureLessonChooser
+0x004D033B call_rel32 0x00401879  # CreatureLook
+0x004D0C7A call_indirect 0x008A998C  # CreatureLook: __imp_?GetNoDialUpConnections@Dialup@@QAEKXZ
+0x004D0F2B call_rel32 0x00401879  # CreatureLook
+0x004D10CA call_indirect 0x008A92D0  # CreatureLook: __imp__TlsAlloc@0
+0x004D163A call_indirect 0x008A9794  # CreatureLook: __imp_?LHMusicGetStatus@LH_AudioSystem@@QAEKPAULH_MusicInfo@@@Z
+0x004D18BB call_rel32 0x00401879  # CreatureLook
+0x004D1C1A call_indirect 0x008A9890  # CreatureLook: __imp__timeKillEvent@4
+0x004D1ECA call_indirect 0x008A991C  # CreatureLook: __imp__ioctlsocket@4
 0x004D22EB call_rel32 0x00401879  # CreatureMental
 0x004D293B call_rel32 0x00401879  # CreatureMentalActionTests
 0x004D2A1A call_indirect 0x008A93CC  # CreatureMentalActionTests: __imp___0LHVersion__QAE_PAULHVersionBlock___Z@4
