@@ -899,8 +899,8 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 					GBCategory* category = (GBCategory*)gatheringBox->PlayerList->GetItemData(selected);
 					if (category == NULL)
 						goto done;
-					int right = control->rect.end.x - 2;
 					int left = control->rect.end.x - size - 2;
+					int right = control->rect.end.x - 2;
 					if (((SetupList*)control)->ShowScrollbar)
 					{
 						left -= ((SetupList*)control)->ScrollbackWidth + 2;
@@ -955,8 +955,8 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 		if (x == '\r')
 		{
 			gatheringBox->SendMessageA(true, -1);
-			LHSys::TheSystem.keyboard.ClearKey();
 			LHSys::TheSystem.charRing.Clear();
+			LHSys::TheSystem.keyboard.ClearKey();
 		}
 		break;
 	case SETUP_MESSAGE_KEY:
@@ -967,8 +967,8 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 				gatheringBox->HideMP3Controls(true);
 #endif
 			gatheringBox->Open = false;
-			LHSys::TheSystem.keyboard.ClearKey();
 			LHSys::TheSystem.charRing.Clear();
+			LHSys::TheSystem.keyboard.ClearKey();
 		}
 		break;
 	case SETUP_MESSAGE_ACTIVATE:
@@ -976,9 +976,8 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 		break;
 	case SETUP_MESSAGE_PRE_DRAW: {
 		float textSize = (float)gatheringBox->ChatEdit->text_size;
-		int   width = (int)(SetupThing::Font->GetStringWidth(gatheringBox->ChatEdit->label,
-		                                                     wcslen(gatheringBox->ChatEdit->label), textSize) +
-		                    20.0f);
+		int   length = wcslen(gatheringBox->ChatEdit->label);
+		int   width = (int)(SetupThing::Font->GetStringWidth(gatheringBox->ChatEdit->label, length, textSize) + 20.0f);
 		int   maxWidth = SetupThing::unadjustsize(LHSys::TheSystem.screen.width >> 1);
 		int   minWidth = SetupThing::unadjustsize(90);
 		width = width > minWidth ? (min(width, maxWidth)) : minWidth;
