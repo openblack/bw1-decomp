@@ -10,6 +10,7 @@
 
 class Base;
 class GameThing;
+class GMagicTeleportInfo;
 struct MapCoords;
 struct PSysProcessInfo;
 class Spell;
@@ -30,6 +31,15 @@ public:
 
 	// BW1W120 inlined BW1M119 inlined
 	SpellTeleport() {}
+	// BW1W120 inlined BW1M119 inlined
+	SpellTeleport(MAGIC_TYPE type, GameThing* creator) : SpellWithObjects(type, creator) {}
+
+	// Non-virtual methods
+
+	// BW1W120 005fbf20 BW1M119 013b9400
+	GMagicTeleportInfo* GetMagicInfo() const;
+	// BW1W120 005fbf10 BW1M119 inlined
+	float PayForTeleport(float cost);
 };
 
 #endif /* BW1_DECOMP_SPELL_TELEPORT_INCLUDED_H */
