@@ -204,6 +204,17 @@ public:
 	}
 	// BW1W120 inlined BW1M119 010f41d0 (LHCombined Release)
 	LH_USER_ID GetUserID() { return NetUser.GetID(); }
+	// BW1W120 inlined BW1M119 inlined
+	unsigned long GetIdleTime() { return IdleTime; }
+	// BW1W120 inlined BW1M119 inlined
+	void SetUnsolicitedProcessing(bool32_t enable)
+	{
+		if (enable)
+			Timer.Start();
+		else
+			Timer.Stop();
+		UnsolicitedProcessing = enable;
+	}
 
 protected:
 	// BW1W120 10005650 BW1M119 010e2600 (LHCombined Release)

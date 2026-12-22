@@ -17,13 +17,6 @@
 #include "LHPlayer.h"
 #include "LHTransportInfo.h"
 
-struct LHMessageServerAuthContext
-{
-	LHMessageServer* Server;
-	LHConnection*    Connection;
-};
-static LHMessageServerAuthContext AuthContext;
-
 // BW1W120 10014d70 BW1M119 null
 void MessageServerAuthCallback(int local_id, int authenticated, char* error_message, void* instance);
 
@@ -64,8 +57,7 @@ LH_RETURN LHMessageServer::Start(LHMPServerStartInfo* start_info, char* name, un
 	if (WaitUntilStarted() != LH_OK)
 		return LH_FAIL;
 
-	Timer.Start();
-	UnsolicitedProcessing = true;
+	SetUnsolicitedProcessing(true);
 	return LH_OK;
 }
 
@@ -225,7 +217,7 @@ LH_RETURN LHMessageServer::AddConnection(LHServerPlayer* player)
 		GameFilePlayer = player;
 		GameFileTurn = GameTurn;
 		player->Connection->Write(
-			LHNetEvent::VCreate(LH_NETEVENT_TYPE_MSERVE_GAME_LOOP_STARTED, GetUserID(), IdleTime));
+			LHNetEvent::VCreate(LH_NETEVENT_TYPE_MSERVE_GAME_LOOP_STARTED, GetUserID(), GetIdleTime()));
 		event = LHNetEvent::VCreate(LH_NETEVENT_TYPE_MSERVE_MGJ, GetUserID(), player->GetUserID());
 		SendEventCopyToAllPlayersOnServerExceptOne(event, player);
 		FullChecksumsEnabled = false;
@@ -244,6 +236,7 @@ bool LHMessageServer::WeHaveNoBananas(unsigned long& min_turn, unsigned long& ma
 	if (GameTurn == 0)
 		return true;
 
+	void*         data = NULL;
 	void*         lastData = NULL;
 	void*         catchupData = NULL;
 	unsigned long catchupSize = 0;
@@ -294,7 +287,6 @@ bool LHMessageServer::WeHaveNoBananas(unsigned long& min_turn, unsigned long& ma
 			return false;
 	}
 
-	void* data;
 	if (catchupData != NULL && lastData != NULL)
 	{
 		data = malloc(catchupSize + lastSize);
@@ -389,21 +381,20 @@ LH_RETURN LHMessageServer::CheckReadyToGo()
 		if (!WeHaveNoBananas(minTurn, maxTurn))
 			return LH_OK;
 
-		Timer.Stop();
-		UnsolicitedProcessing = false;
+		SetUnsolicitedProcessing(false);
 		ChecksumsEnabled = true;
 		FullChecksumsEnabled = true;
 		Checksums.DeleteAll();
 		FullChecksums.DeleteAll();
 
-		LHNetEvent* event = LHNetEvent::VCreate(LH_NETEVENT_TYPE_MSERVE_GAME_LOOP_STARTED, GetUserID(), IdleTime);
-		Timer.Stop();
-		UnsolicitedProcessing = false;
+		LHNetEvent* event = LHNetEvent::VCreate(LH_NETEVENT_TYPE_MSERVE_GAME_LOOP_STARTED, GetUserID(), GetIdleTime());
+		SetUnsolicitedProcessing(false);
 		SendEventCopyToAllPlayersOnServer(event);
 		delete event;
 
-		if (NumPlayers < NumExpectedPlayers)
-			GeneratePlayerLeftEvents(NumExpectedPlayers - NumPlayers);
+		unsigned long numExpectedPlayers = NumExpectedPlayers;
+		if (NumPlayers < numExpectedPlayers)
+			GeneratePlayerLeftEvents(numExpectedPlayers - NumPlayers);
 		GameStarted = true;
 		InitialiseChecksumLNGT();
 		if (minTurn != maxTurn)
@@ -446,8 +437,7 @@ LH_RETURN LHMessageServer::ProcessMServeClientRestartGameLoop(bool32_t notify)
 {
 	if (!UnsolicitedProcessing)
 	{
-		Timer.Start();
-		UnsolicitedProcessing = true;
+		SetUnsolicitedProcessing(true);
 		if (notify)
 		{
 			LHNetEvent* event =
@@ -462,8 +452,8 @@ LH_RETURN LHMessageServer::ProcessMServeClientRestartGameLoop(bool32_t notify)
 
 void MessageServerAuthCallback(int local_id, int authenticated, char* error_message, void* instance)
 {
-	LHMessageServer* server = ((LHMessageServerAuthContext*)instance)->Server;
-	LHConnection*    connection = ((LHMessageServerAuthContext*)instance)->Connection;
+	LHMessageServer* server = (LHMessageServer*)((void**)instance)[0];
+	LHConnection*    connection = (LHConnection*)((void**)instance)[1];
 	if (!authenticated)
 	{
 		connection->IsInternal();
@@ -476,13 +466,15 @@ void MessageServerAuthCallback(int local_id, int authenticated, char* error_mess
 
 LH_RETURN LHMessageServer::ProcessMServeClientChallengeResponse(LHConnection* connection, LHNetEvent* event)
 {
+	static void* authParams[2];
+
 	LHTransportInfo transportInfo;
 	char            response[LH_MSERVE_CHALLENGE_RESPONSE_SIZE];
 
 	strncpy(response, (char*)event->GetPacket()->GetDataPtr() + LH_NETEVENT_HEADER_SIZE, sizeof(response) - 1);
 	connection->GetTransportInfo(&transportInfo, false);
-	AuthContext.Server = this;
-	AuthContext.Connection = connection;
+	authParams[0] = this;
+	authParams[1] = connection;
 	return LH_OK;
 }
 
@@ -507,8 +499,7 @@ LH_RETURN LHMessageServer::ProcessMServeClientStopGameLoop()
 
 	LHNetEvent* event = LHNetEvent::CreateSimple(LH_NETEVENT_TYPE_MSERVE_STOP_GAME_LOOP, GetUserID(), 0, NULL);
 	SendEventCopyToAllPlayersOnServer(event);
-	Timer.Stop();
-	UnsolicitedProcessing = false;
+	SetUnsolicitedProcessing(false);
 	delete event;
 	return LH_OK;
 }
@@ -604,27 +595,27 @@ restart:
 
 LH_RETURN LHMessageServer::ProcessMServeClientChecksumData(LHConnection* connection, LHNetEvent* event)
 {
-	static unsigned long received;
-	static OOSInfo       oosInfo[LH_MAX_GAME_PLAYERS];
+	static unsigned long receivedCount;
+	static OOSInfo       oosInfoList[LH_MAX_GAME_PLAYERS];
 
 	unsigned long size;
 	void*         data;
 	event->VDecode(LH_NETEVENT_TYPE_MSERVE_CLIENT_CHECKSUM_DATA, &size, &data);
-	received++;
+	receivedCount++;
 
 	long            index = GetConnectedPlayer(connection)->GetPlayerID();
 	LHServerPlayer* player = GetConnectedPlayer(connection);
-	oosInfo[index].Set(data, size, player);
+	oosInfoList[index].Set(data, size, player);
 
-	if (received == NumPlayers)
+	if (receivedCount == NumPlayers)
 	{
 		for (long i = 0; i < LH_MAX_GAME_PLAYERS; i++)
 		{
-			if (oosInfo[i].Data != NULL)
+			if (oosInfoList[i].Data != NULL)
 			{
 				LHNetEvent* checksumData =
 					LHNetEvent::VCreate(LH_NETEVENT_TYPE_MSERVE_CHECKSUM_DATA, GetUserID(),
-				                        oosInfo[i].Player->GetUserID(), oosInfo[i].Size, oosInfo[i].Data);
+				                        oosInfoList[i].Player->GetUserID(), oosInfoList[i].Size, oosInfoList[i].Data);
 				SendEventCopyToAllPlayersOnServer(checksumData);
 				delete checksumData;
 			}
@@ -659,11 +650,7 @@ LH_RETURN LHMessageServer::ProcessMServeClientChecksum(LHConnection* connection,
 	if (!ChecksumsEnabled && !full)
 		return LH_OK;
 
-	LHOrderedLinkedList<LHChecksumInfo>* list;
-	if (full)
-		list = &FullChecksums;
-	else
-		list = &Checksums;
+	LHOrderedLinkedList<LHChecksumInfo>* list = full ? &FullChecksums : &Checksums;
 
 	LHChecksumInfo* info = new LHChecksumInfo();
 	LH_USER_ID      userId;
