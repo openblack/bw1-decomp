@@ -206,27 +206,21 @@ FragPrimitive::FragPrimitive(LH3DPrimitive* primitive, LHMatrix* matrix, long su
 				minDist2 = dist2;
 			}
 		}
-		if (minDist2 <= 32.0f)
+		if (minDist2 > 32.0f)
 		{
-			if (minDist2 <= 8.0f)
-			{
-				if (minDist2 <= 2.0f)
-				{
-					tri->Level = 0;
-				}
-				else
-				{
-					tri->Level = 1;
-				}
-			}
-			else
-			{
-				tri->Level = 2;
-			}
+			tri->Level = 3;
+		}
+		else if (minDist2 > 8.0f)
+		{
+			tri->Level = 2;
+		}
+		else if (minDist2 > 2.0f)
+		{
+			tri->Level = 1;
 		}
 		else
 		{
-			tri->Level = 3;
+			tri->Level = 0;
 		}
 		tri->OriginalLevel = tri->Level;
 		tri->Neighbours[0] = -1;
