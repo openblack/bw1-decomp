@@ -46,8 +46,8 @@ public:
 	bool32_t                    CanPauseForASecond;
 	float                       FoodInterestMultiplier;
 	float                       WoodInterestMultiplier;
-	uint32_t                    field_0xe0;
-	uint32_t                    field_0xe4;
+	bool32_t                    CanFindFoodWhenHungry;
+	bool32_t                    CanFindFoodWhenStarving;
 	bool32_t                    IsWorshipState;
 	int                         CarriedObject;
 	CREATURE_ACTION_KNOWN_ABOUT ActionKnownAbout;

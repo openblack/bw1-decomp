@@ -591,11 +591,6 @@ Town* BuildingSite::GetTown()
 	return NULL;
 }
 
-inline float GPlayer::GetTribePowerValue(unsigned long tribe)
-{
-	return TribalPower[tribe];
-}
-
 float BuildingSite::GetWoodValue()
 {
 	MultiMapFixed* building = GetBuilding();
