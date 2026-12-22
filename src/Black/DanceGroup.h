@@ -216,7 +216,7 @@ struct MapCoords;
 class DanceGroup : public GameThing
 {
 public:
-	// BW1W120 00be8290
+	// BW1W120 00be8290 BW1M119 019701a4
 	static int NextUntitledNumber;
 
 	Dance*          Dancer; /* 0x14 */
