@@ -2256,20 +2256,33 @@ Black/OOSDebug.cpp:
 	.data       start:0x00C7EA40 end:0x00C7EA6C
 	.bss        start:0x00DC5378 end:0x00DC53B4
 
+P5/P5Bend.cpp:
+	.text       start:0x00640080 end:0x006402D0
+	.CRT$XCU    start:0x00A47110 end:0x00A47118 align:4
+	.data       start:0x00C7EA6C end:0x00C7EA78
+	.bss        start:0x00DC53B4 end:0x00DC53FC
+
+P5/P5Motion.cpp:
+	.text       start:0x006402D0 end:0x00640C40
+	.rdata      start:0x0095F128 end:0x0095F144
+	.CRT$XCU    start:0x00A47118 end:0x00A47124 align:4
+	.data       start:0x00C7EA78 end:0x00C7EA8C
+	.bss        start:0x00DC53FC end:0x00DC5580
+
 Black/Packet.cpp:
-	.text       start:0x00640080 end:0x006428C0
-	.rdata      start:0x0095F128 end:0x0095F150
-	.CRT$XCU    start:0x00A47110 end:0x00A47130 align:4
-	.data       start:0x00C7EA6C end:0x00C7EB40
-	.bss        start:0x00DC53B4 end:0x00DC5610
+	.text       start:0x00640C40 end:0x006428C0
+	.rdata      start:0x0095F144 end:0x0095F150
+	.CRT$XCU    start:0x00A47124 end:0x00A47130 align:4
+	.data       start:0x00C7EA8C end:0x00C7EB20
+	.bss        start:0x00DC5580 end:0x00DC560C
 
 Black/ParticleContainer.cpp:
 	.text       start:0x006428C0 end:0x006430E0
 	.rdata      start:0x0095F150 end:0x0095F180
 	.rdata$r    start:0x00A33100 end:0x00A3314C
 	.CRT$XCU    start:0x00A47130 end:0x00A47138 align:4
-	.data       start:0x00C7EB40 end:0x00C7EBA4
-	.bss        start:0x00DC5610 end:0x00DC6688
+	.data       start:0x00C7EB20 end:0x00C7EBA4
+	.bss        start:0x00DC560C end:0x00DC6688
 
 Black/PBall.cpp:
 	.text       start:0x006430E0 end:0x00643410

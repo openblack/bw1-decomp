@@ -844,6 +844,7 @@
 0x0063BBEB call_rel32 0x004017F9  # OOSDebug
 0x0063BE1B call_rel32 0x004017F9  # OOSDebug
 0x0063C34B call_rel32 0x004017F9  # OOSDebug
+0x0063C39B call_rel32 0x004017F9  # Packet
 0x0064425B call_rel32 0x004017F9  # PhysicsObject
 0x0064432B call_rel32 0x004017F9  # PhysicsObject
 0x0064438B call_rel32 0x004017F9  # PhysicsObject

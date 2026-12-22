@@ -3280,6 +3280,10 @@
 0x0063FEB3 jmp_run 0x0063FE54  # OOSDebug
 0x0063FFD8 jmp_run 0x0063FEB3  # OOSDebug
 0x0064004B copy_run 0x0063FFD8  # OOSDebug
+0x00640C5B jmp_run 0x00640C0A  # Packet
+0x00640C83 copy_run 0x00640C5B  # Packet
+0x00640CD9 jmp_run 0x00640C83  # Packet
+0x00642886 copy_run 0x0041419A  # Packet
 0x00642A81 padding_bytes 043bc174055f33c05ec38bc65f5ec3  # ParticleContainer
 0x00643111 padding_bytes 010000005ec204005f33e981ffffff  # PBall
 0x006431C3 padding_bytes 00e8a776180059c390909090c3  # PBall
