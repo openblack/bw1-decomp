@@ -12,6 +12,7 @@
 #include <windows.h>
 #include <ras.h>
 
+#include <Lionhead/LHLib/ver5.0/LHLinkedListIterator.h>
 #include <Lionhead/LHLog/ver4.0/LHRegistry.h>
 #include <Lionhead/LHLog/ver4.0/LHSPrintf.h>
 #include <Lionhead/LHLog/ver4.0/LHVersion.h>
@@ -25,31 +26,40 @@
 static LHErrorCode* LHLogErrorCodes = LH_NET_Errors;
 static char*        LHLogLibraryName = "MultiplayerLib";
 
-enum
-{
-	LH_NET_PROFILE_KEY_LENGTH = LH_MAX_NAME_LENGTH * 4,
-	LH_NET_PROFILE_KEY_BUFFER_SIZE = 256,
-	LH_NET_PROFILE_NAME_BUFFER_SIZE = 128,
-	LH_NET_CONVERSION_BUFFER_SIZE = 1024,
-	LH_NET_MAX_RAS_CONNECTIONS = 1024,
-	LH_NET_MAX_RAS_DEVICES = 128,
-};
-
 const char* LH_NET_REGISTRY_KEY = "Software\\Lionhead Studios Ltd\\Black & White\\LHMultiplayer";
+#ifdef VERSION_BW1WCI
+char  ProfileKeyStringDefault[] = "Software\\Lionhead Studios Ltd\\Black & White\\LHMultiplayer\\Profiles";
+char  ProfileKeyStringEditable[256];
+char* LH_NET_PROFILES_KEY = ProfileKeyStringDefault;
+#else
 const char* LH_NET_PROFILES_KEY = "Software\\Lionhead Studios Ltd\\Black & White\\LHMultiplayer\\Profiles";
+#endif
 const char* LH_NET_MACHINE_DEFAULT_BROWSER = "SOFTWARE\\Classes\\htmlfile\\shell\\opennew\\command";
 const char* LH_NET_BW_CURRENT_VERSION = "Software\\Lionhead Studios Ltd\\Black & White";
+#ifdef VERSION_BW1WCI
+char  ProfileStringDefault[] = "Profile";
+char  ProfileStringEditable[256];
+char* LH_NET_PROFILE = ProfileStringDefault;
+#else
 const char* LH_NET_PROFILE = "Profile";
+#endif
 const char* LH_NET_PROFILE_FILE_NAME = "file";
 const char* LH_NET_PROFILE_LOGIN_NAME = "login name";
 const char* LH_NET_REGISTRY_LOBBY = "lobby";
 const char* LH_NET_REGISTRY_LOGIN_SERVER = "login";
+#ifdef VERSION_BW1WCI
+// BW1WCI 1006b77c BW1MCI119 011d6628 (LHCombined Release)
+char ProfilePostfixCode[32] = "";
+// BW1WCI 1006b79c BW1MCI119 0135c38a (LHCombined Release)
+bool UsingPostfix = false;
+#endif
 
-static char* InternetTestHosts[] = {"www.bwgame.com", "www.lionhead.com", "www.ea.com", NULL};
-char         CheckInternetConnectionOptions = -1;
+// BW1W120 1006271c BW1M119 011d2d38 (LHCombined Release)
+char* hostnamestocheck[] = {"www.bwgame.com", "www.lionhead.com", "www.ea.com", NULL};
+char  CheckInternetConnectionOptions = -1;
 
 static wchar_t CurrentProfile[LH_MAX_NAME_LENGTH + 1];
-static char    CurrentProfileKey[LH_NET_PROFILE_KEY_LENGTH + 1];
+static char    CurrentProfileKey[LH_MAX_NAME_LENGTH * 4 + 1];
 
 // BW1W120 10019340 BW1M119 01103e00 (LHCombined Release)
 int HEX2INT(char c);
@@ -127,12 +137,6 @@ inline unsigned char* LHNetDecodeData(unsigned char* buffer, unsigned long* leng
 	return buffer;
 }
 
-bool32_t LHNetIsDisconnectionStatus(LH_NET_LOG_ERROR_LIST status)
-{
-	return status == LH_NET_LOG_ERROR_ALREADY_CONNECTED || status == LH_NET_LOG_ERROR_UNSUPPORTED_PROTOCOL ||
-	       status == LH_NET_LOG_ERROR_UNSUPPORTED_APPLICATION;
-}
-
 LHLocalLobbyInfo* LHNetFindLocalLobby(LHLinkedList<LHLocalLobbyInfo*>* list, LHTransportInfo* transport_info)
 {
 	for (LHLinkedNode<LHLocalLobbyInfo*>* node = list->GetStart(); node != NULL; node = node->next.Get())
@@ -153,6 +157,12 @@ LHLocalLobbyInfo* LHNetFindLocalLobby(LHLinkedList<LHLocalLobbyInfo*>* list, cha
 			return lobby;
 	}
 	return NULL;
+}
+
+bool32_t LHNetIsDisconnectionStatus(LH_NET_LOG_ERROR_LIST status)
+{
+	return status == LH_NET_LOG_ERROR_ALREADY_CONNECTED || status == LH_NET_LOG_ERROR_UNSUPPORTED_PROTOCOL ||
+	       status == LH_NET_LOG_ERROR_UNSUPPORTED_APPLICATION;
 }
 
 unsigned long LHNetGetEncodedStringListLength(LHLinkedList<char*>* list)
@@ -346,11 +356,24 @@ wchar_t* LHNetCreateDefaultProfile(wchar_t* profile)
 			return NULL;
 		profile = DefaultProfileName;
 	}
+#ifdef VERSION_BW1WCI
+	if (LHNetCheckProfileExists(profile) && !UsingPostfix)
+	{
+		LHNetUseProfile(profile);
+		return profile;
+	}
+	if (UsingPostfix && LHNetCheckPostfixProfileExists(profile))
+	{
+		LHNetUseProfile(profile);
+		return profile;
+	}
+#else
 	if (LHNetCheckProfileExists(profile))
 	{
 		LHNetUseProfile(profile);
 		return profile;
 	}
+#endif
 
 	seed = GetTickCount();
 	LHVersion::EncryptBlock((unsigned char*)&seed, sizeof(seed));
@@ -370,6 +393,50 @@ void LHNetUseProfile(wchar_t* profile)
 	if (profile != CurrentProfile)
 		wcsncpy(CurrentProfile, profile, LH_MAX_NAME_LENGTH);
 	strcpy(CurrentProfileKey, ProfileNameToKey(CurrentProfile));
+
+#ifdef VERSION_BW1WCI
+	if (UsingPostfix && !LHNetCheckPostfixProfileExists(profile))
+	{
+		char postfixKeyName[256];
+		char keyName[256];
+		HKEY key;
+		HKEY postfixKey;
+
+		strcpy(postfixKeyName, LHSPrintf("%s%s\\%s", LH_NET_PROFILES_KEY, ProfilePostfixCode, CurrentProfileKey));
+		strcpy(keyName, LHSPrintf("%s\\%s", LH_NET_PROFILES_KEY, CurrentProfileKey));
+		if (RegOpenKey(HKEY_CURRENT_USER, keyName, &key) != ERROR_SUCCESS)
+			return;
+		if (RegOpenKey(HKEY_CURRENT_USER, postfixKeyName, &postfixKey) != ERROR_SUCCESS)
+		{
+			postfixKey = OpenOrCreateRegistryKey(postfixKeyName);
+			if (postfixKey != NULL)
+			{
+				char  valueName[256];
+				DWORD valueNameSize;
+				DWORD type;
+				DWORD dataSize;
+				DWORD i = 0;
+
+				memset(valueName, 0, sizeof(valueName));
+				valueNameSize = sizeof(valueName);
+				while (RegEnumValue(key, i, valueName, &valueNameSize, NULL, &type, NULL, &dataSize) !=
+				       ERROR_NO_MORE_ITEMS)
+				{
+					unsigned char* data = new unsigned char[dataSize];
+					valueNameSize = sizeof(valueName);
+					RegEnumValue(key, i, valueName, &valueNameSize, NULL, &type, data, &dataSize);
+					RegSetValueEx(postfixKey, valueName, 0, type, data, dataSize);
+					memset(valueName, 0, sizeof(valueName));
+					valueNameSize = sizeof(valueName);
+					i++;
+					delete[] data;
+				}
+				RegCloseKey(postfixKey);
+			}
+		}
+		RegCloseKey(key);
+	}
+#endif
 }
 
 wchar_t* LHNetGetCurrentProfileNameFromRegistry()
@@ -380,8 +447,25 @@ wchar_t* LHNetGetCurrentProfileNameFromRegistry()
 	LH_REG_KEY_TYPE key = LHRegistryGetCurrentKey();
 	LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_USER);
 	unsigned long size = LH_MAX_NAME_LENGTH;
-	LH_RETURN     result =
+#ifdef VERSION_BW1WCI
+	LH_RETURN result;
+	if (UsingPostfix)
+	{
+		char profileValue[256];
+		strcpy(profileValue, LH_NET_PROFILE);
+		strcat(profileValue, ProfilePostfixCode);
+		result = RegistryRetrieveWString((char*)LH_NET_REGISTRY_KEY, profileValue, RegistryProfileName, &size);
+		if (result != LH_OK)
+			result = RegistryRetrieveWString((char*)LH_NET_REGISTRY_KEY, LH_NET_PROFILE, RegistryProfileName, &size);
+	}
+	else
+	{
+		result = RegistryRetrieveWString((char*)LH_NET_REGISTRY_KEY, LH_NET_PROFILE, RegistryProfileName, &size);
+	}
+#else
+	LH_RETURN result =
 		RegistryRetrieveWString((char*)LH_NET_REGISTRY_KEY, (char*)LH_NET_PROFILE, RegistryProfileName, &size);
+#endif
 	LHRegistrySetCurrentKey(key);
 	if (result == LH_OK)
 		return wcslen(RegistryProfileName) != 0 ? RegistryProfileName : NULL;
@@ -392,7 +476,15 @@ LH_RETURN LHNetSaveDefaultProfileNameInRegistry(wchar_t* profile)
 {
 	LH_REG_KEY_TYPE key = LHRegistryGetCurrentKey();
 	LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_USER);
+#ifdef VERSION_BW1WCI
+	char profileValue[256];
+	strcpy(profileValue, LH_NET_PROFILE);
+	if (UsingPostfix)
+		strcat(profileValue, ProfilePostfixCode);
+	LH_RETURN result = RegistrySetWString((char*)LH_NET_REGISTRY_KEY, profileValue, profile);
+#else
 	LH_RETURN result = RegistrySetWString((char*)LH_NET_REGISTRY_KEY, (char*)LH_NET_PROFILE, profile);
+#endif
 	LHRegistrySetCurrentKey(key);
 	return result;
 }
@@ -405,15 +497,39 @@ bool32_t LHNetCheckProfileExists(wchar_t* profile)
 	LH_REG_KEY_TYPE key = LHRegistryGetCurrentKey();
 	LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_USER);
 	bool32_t exists = RegistryCheckKey(LHSPrintf("%s\\%s", LH_NET_PROFILES_KEY, profileKey));
+#ifdef VERSION_BW1WCI
+	if (exists != true && UsingPostfix)
+		exists = RegistryCheckKey(LHSPrintf("%s%s\\%s", LH_NET_PROFILES_KEY, ProfilePostfixCode, profileKey));
+#endif
 	LHRegistrySetCurrentKey(key);
 	return exists;
 }
+
+#ifdef VERSION_BW1WCI
+bool32_t LHNetCheckPostfixProfileExists(wchar_t* profile)
+{
+	if (profile == NULL || profile[0] == 0)
+		return false;
+	char*           profileKey = ProfileNameToKey(profile);
+	LH_REG_KEY_TYPE key = LHRegistryGetCurrentKey();
+	LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_USER);
+	bool32_t exists = RegistryCheckKey(LHSPrintf("%s%s\\%s", LH_NET_PROFILES_KEY, ProfilePostfixCode, profileKey));
+	LHRegistrySetCurrentKey(key);
+	return exists;
+}
+#endif
 
 LH_RETURN LHNetGetCurrentProfileUlong(char* name, unsigned long* value)
 {
 	LH_REG_KEY_TYPE key = LHRegistryGetCurrentKey();
 	LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_USER);
+#ifdef VERSION_BW1WCI
+	LH_RETURN result = RegistryRetrieveULong(
+		LHSPrintf("%s%s\\%s", LH_NET_PROFILES_KEY, UsingPostfix ? ProfilePostfixCode : "", CurrentProfileKey), name,
+		value);
+#else
 	LH_RETURN result = RegistryRetrieveULong(LHSPrintf("%s\\%s", LH_NET_PROFILES_KEY, CurrentProfileKey), name, value);
+#endif
 	LHRegistrySetCurrentKey(key);
 	return result;
 }
@@ -422,8 +538,14 @@ LH_RETURN LHNetGetCurrentProfileString(char* name, char* value, unsigned long* s
 {
 	LH_REG_KEY_TYPE key = LHRegistryGetCurrentKey();
 	LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_USER);
+#ifdef VERSION_BW1WCI
+	LH_RETURN result = RegistryRetrieveString(
+		LHSPrintf("%s%s\\%s", LH_NET_PROFILES_KEY, UsingPostfix ? ProfilePostfixCode : "", CurrentProfileKey), name,
+		value, size);
+#else
 	LH_RETURN result =
 		RegistryRetrieveString(LHSPrintf("%s\\%s", LH_NET_PROFILES_KEY, CurrentProfileKey), name, value, size);
+#endif
 	LHRegistrySetCurrentKey(key);
 	return result;
 }
@@ -432,8 +554,14 @@ LH_RETURN LHNetGetCurrentProfileWString(char* name, wchar_t* value, unsigned lon
 {
 	LH_REG_KEY_TYPE key = LHRegistryGetCurrentKey();
 	LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_USER);
+#ifdef VERSION_BW1WCI
+	LH_RETURN result = RegistryRetrieveWString(
+		LHSPrintf("%s%s\\%s", LH_NET_PROFILES_KEY, UsingPostfix ? ProfilePostfixCode : "", CurrentProfileKey), name,
+		value, size);
+#else
 	LH_RETURN result =
 		RegistryRetrieveWString(LHSPrintf("%s\\%s", LH_NET_PROFILES_KEY, CurrentProfileKey), name, value, size);
+#endif
 	LHRegistrySetCurrentKey(key);
 	return result;
 }
@@ -442,7 +570,13 @@ LH_RETURN LHNetGetCurrentProfileDouble(char* name, double* value)
 {
 	LH_REG_KEY_TYPE key = LHRegistryGetCurrentKey();
 	LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_USER);
+#ifdef VERSION_BW1WCI
+	LH_RETURN result = RegistryRetrieveDouble(
+		LHSPrintf("%s%s\\%s", LH_NET_PROFILES_KEY, UsingPostfix ? ProfilePostfixCode : "", CurrentProfileKey), name,
+		value);
+#else
 	LH_RETURN result = RegistryRetrieveDouble(LHSPrintf("%s\\%s", LH_NET_PROFILES_KEY, CurrentProfileKey), name, value);
+#endif
 	LHRegistrySetCurrentKey(key);
 	return result;
 }
@@ -451,8 +585,14 @@ LH_RETURN LHNetGetCurrentProfileData(char* name, unsigned char* data, unsigned l
 {
 	LH_REG_KEY_TYPE key = LHRegistryGetCurrentKey();
 	LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_USER);
+#ifdef VERSION_BW1WCI
+	LH_RETURN result = RegistryRetrieveData(
+		LHSPrintf("%s%s\\%s", LH_NET_PROFILES_KEY, UsingPostfix ? ProfilePostfixCode : "", CurrentProfileKey), name,
+		data, size);
+#else
 	LH_RETURN result =
 		RegistryRetrieveData(LHSPrintf("%s\\%s", LH_NET_PROFILES_KEY, CurrentProfileKey), name, data, size);
+#endif
 	LHRegistrySetCurrentKey(key);
 	return result;
 }
@@ -461,7 +601,13 @@ LH_RETURN LHNetSetCurrentProfileUlong(char* name, unsigned long value)
 {
 	LH_REG_KEY_TYPE key = LHRegistryGetCurrentKey();
 	LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_USER);
+#ifdef VERSION_BW1WCI
+	LH_RETURN result = RegistrySetULong(
+		LHSPrintf("%s%s\\%s", LH_NET_PROFILES_KEY, UsingPostfix ? ProfilePostfixCode : "", CurrentProfileKey), name,
+		value);
+#else
 	LH_RETURN result = RegistrySetULong(LHSPrintf("%s\\%s", LH_NET_PROFILES_KEY, CurrentProfileKey), name, value);
+#endif
 	LHRegistrySetCurrentKey(key);
 	return result;
 }
@@ -470,7 +616,13 @@ LH_RETURN LHNetSetCurrentProfileString(char* name, char* value)
 {
 	LH_REG_KEY_TYPE key = LHRegistryGetCurrentKey();
 	LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_USER);
+#ifdef VERSION_BW1WCI
+	LH_RETURN result = RegistrySetString(
+		LHSPrintf("%s%s\\%s", LH_NET_PROFILES_KEY, UsingPostfix ? ProfilePostfixCode : "", CurrentProfileKey), name,
+		value);
+#else
 	LH_RETURN result = RegistrySetString(LHSPrintf("%s\\%s", LH_NET_PROFILES_KEY, CurrentProfileKey), name, value);
+#endif
 	LHRegistrySetCurrentKey(key);
 	return result;
 }
@@ -479,7 +631,13 @@ LH_RETURN LHNetSetCurrentProfileWString(char* name, wchar_t* value)
 {
 	LH_REG_KEY_TYPE key = LHRegistryGetCurrentKey();
 	LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_USER);
+#ifdef VERSION_BW1WCI
+	LH_RETURN result = RegistrySetWString(
+		LHSPrintf("%s%s\\%s", LH_NET_PROFILES_KEY, UsingPostfix ? ProfilePostfixCode : "", CurrentProfileKey), name,
+		value);
+#else
 	LH_RETURN result = RegistrySetWString(LHSPrintf("%s\\%s", LH_NET_PROFILES_KEY, CurrentProfileKey), name, value);
+#endif
 	LHRegistrySetCurrentKey(key);
 	return result;
 }
@@ -488,7 +646,13 @@ LH_RETURN LHNetSetCurrentProfileDouble(char* name, double value)
 {
 	LH_REG_KEY_TYPE key = LHRegistryGetCurrentKey();
 	LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_USER);
+#ifdef VERSION_BW1WCI
+	LH_RETURN result = RegistrySetDouble(
+		LHSPrintf("%s%s\\%s", LH_NET_PROFILES_KEY, UsingPostfix ? ProfilePostfixCode : "", CurrentProfileKey), name,
+		value);
+#else
 	LH_RETURN result = RegistrySetDouble(LHSPrintf("%s\\%s", LH_NET_PROFILES_KEY, CurrentProfileKey), name, value);
+#endif
 	LHRegistrySetCurrentKey(key);
 	return result;
 }
@@ -497,7 +661,13 @@ LH_RETURN LHNetSetCurrentProfileData(char* name, unsigned char* data, unsigned l
 {
 	LH_REG_KEY_TYPE key = LHRegistryGetCurrentKey();
 	LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_USER);
+#ifdef VERSION_BW1WCI
+	LH_RETURN result = RegistrySetData(
+		LHSPrintf("%s%s\\%s", LH_NET_PROFILES_KEY, UsingPostfix ? ProfilePostfixCode : "", CurrentProfileKey), name,
+		data, size);
+#else
 	LH_RETURN result = RegistrySetData(LHSPrintf("%s\\%s", LH_NET_PROFILES_KEY, CurrentProfileKey), name, data, size);
+#endif
 	LHRegistrySetCurrentKey(key);
 	return result;
 }
@@ -508,6 +678,79 @@ LH_RETURN LHNetGetProfileList(LHLinkedList<wchar_t*>* list)
 	DWORD subKeyCount;
 	DWORD maxSubKeyLength;
 
+#ifdef VERSION_BW1WCI
+	DWORD i;
+
+	if (RegOpenKey(HKEY_CURRENT_USER, LH_NET_PROFILES_KEY, &key) != ERROR_SUCCESS)
+	{
+		if (!UsingPostfix)
+			return LH_ERROR;
+		goto PostfixProfiles;
+	}
+	if (RegQueryInfoKey(key, NULL, NULL, NULL, &subKeyCount, &maxSubKeyLength, NULL, NULL, NULL, NULL, NULL, NULL) !=
+	    ERROR_SUCCESS)
+	{
+		if (!UsingPostfix)
+			return LH_ERROR;
+		goto PostfixProfiles;
+	}
+	for (i = 0; i < subKeyCount; i++)
+	{
+		wchar_t* profile = new wchar_t[maxSubKeyLength + 1];
+		if (profile == NULL)
+		{
+			if (!UsingPostfix)
+				return LH_ERROR;
+			goto PostfixProfiles;
+		}
+		if (RegEnumKey(key, i, (char*)profile, maxSubKeyLength + 1) != ERROR_SUCCESS)
+		{
+			if (!UsingPostfix)
+				return LH_ERROR;
+			goto PostfixProfiles;
+		}
+		wcscpy(profile, KeyToProfileName((char*)profile));
+		list->Add(profile);
+	}
+	RegCloseKey(key);
+	if (!UsingPostfix)
+		return LH_OK;
+
+PostfixProfiles:
+	char  postfixKeyName[256];
+	DWORD postfixSubKeyCount;
+	DWORD postfixMaxSubKeyLength;
+
+	strcpy(postfixKeyName, LHSPrintf("%s%s", LH_NET_PROFILES_KEY, ProfilePostfixCode));
+	if (RegOpenKey(HKEY_CURRENT_USER, postfixKeyName, &key) != ERROR_SUCCESS)
+		return LH_ERROR;
+	if (RegQueryInfoKey(key, NULL, NULL, NULL, &postfixSubKeyCount, &postfixMaxSubKeyLength, NULL, NULL, NULL, NULL,
+	                    NULL, NULL) != ERROR_SUCCESS)
+		return LH_ERROR;
+	for (i = 0; i < postfixSubKeyCount; i++)
+	{
+		wchar_t* profile = new wchar_t[postfixMaxSubKeyLength + 1];
+		if (profile == NULL)
+			return LH_ERROR;
+		if (RegEnumKey(key, i, (char*)profile, postfixMaxSubKeyLength + 1) != ERROR_SUCCESS)
+			return LH_ERROR;
+		wcscpy(profile, KeyToProfileName((char*)profile));
+
+		bool listed = false;
+		for (LHLinkedListIterator<wchar_t*> it = list->GetStart(); it; it++)
+		{
+			if (wcscmp(it.Get(), profile) == 0)
+			{
+				listed = true;
+				break;
+			}
+		}
+		if (!listed)
+			list->Add(profile);
+	}
+	RegCloseKey(key);
+	return LH_OK;
+#else
 	if (RegOpenKey(HKEY_CURRENT_USER, LH_NET_PROFILES_KEY, &key) != ERROR_SUCCESS)
 		return LH_ERROR;
 	if (RegQueryInfoKey(key, NULL, NULL, NULL, &subKeyCount, &maxSubKeyLength, NULL, NULL, NULL, NULL, NULL, NULL) !=
@@ -525,6 +768,7 @@ LH_RETURN LHNetGetProfileList(LHLinkedList<wchar_t*>* list)
 	}
 	RegCloseKey(key);
 	return LH_OK;
+#endif
 }
 
 LH_RETURN LHNetFreeProfileList(LHLinkedList<wchar_t*>* list)
@@ -542,18 +786,25 @@ LH_RETURN LHNetFreeProfileList(LHLinkedList<wchar_t*>* list)
 LH_RETURN LHNetDeleteProfile(wchar_t* profile)
 {
 	LHRegistryGetCurrentKey();
+#ifdef VERSION_BW1WCI
+	char* profileKey = ProfileNameToKey(profile);
+	if (UsingPostfix)
+		RegDeleteKey(HKEY_CURRENT_USER, LHSPrintf("%s%s\\%s", LH_NET_PROFILES_KEY, ProfilePostfixCode, profileKey));
+	RegDeleteKey(HKEY_CURRENT_USER, LHSPrintf("%s\\%s", LH_NET_PROFILES_KEY, profileKey));
+#else
 	if (RegDeleteKey(HKEY_CURRENT_USER, LHSPrintf("%s\\%s", LH_NET_PROFILES_KEY, ProfileNameToKey(profile))) !=
 	    ERROR_SUCCESS)
 	{
 		LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_USER);
 		return LH_FAIL;
 	}
+#endif
 	return LH_OK;
 }
 
 char* ProfileNameToKey(wchar_t* profile)
 {
-	static char ProfileKey[LH_NET_PROFILE_KEY_BUFFER_SIZE];
+	static char ProfileKey[256];
 	char*       hexDigits = "0123456789abcdef";
 	int         length = 0;
 
@@ -571,7 +822,7 @@ char* ProfileNameToKey(wchar_t* profile)
 			ProfileKey[length++] = hexDigits[(profile[i] >> 4) & 0xf];
 			ProfileKey[length] = hexDigits[profile[i] & 0xf];
 		}
-		if (++length >= LH_NET_PROFILE_KEY_BUFFER_SIZE - 4)
+		if (++length >= (int)sizeof(ProfileKey) - 4)
 			break;
 	}
 	ProfileKey[length] = '\0';
@@ -590,7 +841,7 @@ int HEX2INT(char c)
 
 wchar_t* KeyToProfileName(char* key)
 {
-	static wchar_t ProfileName[LH_NET_PROFILE_NAME_BUFFER_SIZE];
+	static wchar_t ProfileName[128];
 	int            length;
 
 	if (!isxdigit(key[0]) && key[0] != '_')
@@ -615,7 +866,7 @@ wchar_t* KeyToProfileName(char* key)
 				(HEX2INT(key[i]) << 12) + (HEX2INT(key[i + 1]) << 8) + (HEX2INT(key[i + 2]) << 4) + HEX2INT(key[i + 3]);
 			i += 4;
 		}
-		if (length >= LH_NET_PROFILE_NAME_BUFFER_SIZE - 1)
+		if (length >= (int)ARRAY_SIZE(ProfileName) - 1)
 			break;
 	}
 	ProfileName[length] = 0;
@@ -638,6 +889,9 @@ void ICQinttoLHTransportInfo(unsigned long address, LHTransportInfo* transport_i
 
 unsigned long LHTransportInfotoICQint(LHTransportInfo* transport_info)
 {
+#ifdef VERSION_BW1W100
+	return 0;
+#else
 	unsigned long a;
 	unsigned long b;
 	unsigned long c;
@@ -648,18 +902,19 @@ unsigned long LHTransportInfotoICQint(LHTransportInfo* transport_info)
 	if (sscanf(transport_info->GetIP(), "%d.%d.%d.%d", &a, &b, &c, &d) != 4)
 		return 0;
 	return (d << 24) + (c << 16) + (b << 8) + a;
+#endif
 }
 
 wchar_t* LIBCHAR2WCHAR(char* string)
 {
-	static wchar_t WideString[LH_NET_CONVERSION_BUFFER_SIZE];
+	static wchar_t WideString[1024];
 	WideString[MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, string, -1, WideString, ARRAY_SIZE(WideString) - 1)] = 0;
 	return WideString;
 }
 
 char* LIBWCHAR2CHAR(wchar_t* string)
 {
-	static char MultiByteString[LH_NET_CONVERSION_BUFFER_SIZE];
+	static char MultiByteString[1024];
 	MultiByteString[WideCharToMultiByte(CP_ACP, 0, string, -1, MultiByteString, sizeof(MultiByteString) - 1, NULL,
 	                                    NULL)] = '\0';
 	return MultiByteString;
@@ -694,10 +949,9 @@ bool LHCheckForInternetConnection(char options)
 	DWORD         deviceCount;
 	DWORD         devicesSize;
 	DWORD         connectionsSize;
-	int           isModem;
 	OSVERSIONINFO version;
-	RASDEVINFO    devices[LH_NET_MAX_RAS_DEVICES];
-	RASCONN       connections[LH_NET_MAX_RAS_CONNECTIONS];
+	RASDEVINFO    devices[128];
+	RASCONN       connections[1024];
 
 	CheckInternetConnectionOptions = options;
 	if (options == 1)
@@ -738,8 +992,12 @@ bool LHCheckForInternetConnection(char options)
 			enumDevices(devices, &devicesSize, &deviceCount);
 			if (deviceCount != 0)
 			{
+				int modemCount = 0;
 				for (DWORD i = 0; i < deviceCount; i++)
-					isModem = strcmp(devices[i].szDeviceType, RASDT_Modem);
+				{
+					if (strcmp(devices[i].szDeviceType, RASDT_Modem) == 0)
+						modemCount++;
+				}
 			}
 		}
 	}
@@ -750,9 +1008,9 @@ bool LHCheckForInternetConnection(char options)
 		LH_RETURN result = networkUtils->IsDefaultGatewayPrivate();
 		if (result != LH_OK && result != LH_ERROR)
 		{
-			for (char i = 0; InternetTestHosts[i] != NULL; i++)
+			for (char i = 0; hostnamestocheck[i] != NULL; i++)
 			{
-				if (gethostbyname(InternetTestHosts[i]) != NULL)
+				if (gethostbyname(hostnamestocheck[i]) != NULL)
 					return true;
 			}
 		}
@@ -760,3 +1018,12 @@ bool LHCheckForInternetConnection(char options)
 	}
 	return false;
 }
+
+#ifdef VERSION_BW1WCI
+void LHNetSetProfileSubtype(char* subtype)
+{
+	UsingPostfix = true;
+	strcpy(ProfilePostfixCode, subtype);
+	LHNetUseProfile(LHNetGetCurrentProfileNameFromRegistry());
+}
+#endif

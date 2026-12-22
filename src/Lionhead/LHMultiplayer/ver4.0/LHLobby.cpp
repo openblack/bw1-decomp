@@ -34,24 +34,24 @@ static unsigned long LobbyListenerPort = LH_TRANSPORT_DEFAULT_PORT;
 
 LHTransportInfo LH_LIONHEAD_DEFAULT_LISTNER_ADDRESS(LH_TRANSPORT_TYPE_UDP, sizeof(unsigned short), &LobbyListenerPort);
 
-bool          LHLobby::GameRunning;
-void*         LHLobby::UserData;
-unsigned long LHLobby::UserDataLen;
-void*         LHLobby::MGJCallbackParam;
-LH_MGJ_CALLBACK_RETURN (*LHLobby::MGJCallback)(void* param);
-LH_OPERATING_MODE               LHLobby::MessageServerMode;
-bool32_t                        LHLobby::SendFullChecksum;
-bool32_t                        LHLobby::RunMessageServerOnThisHost;
-char                            LHLobby::GameFile[_MAX_PATH];
-char                            LHLobby::UserFile[_MAX_PATH];
-char                            LHLobby::ConnectedLobbyName[LH_MAX_LOBBY_NAME_LENGTH + 1];
 LHLinkedList<LHLocalLobbyInfo*> LHLobby::LocalLobbyList;
 LHTransportInfo                 LHLobby::MSAcceptorInfo;
-LHLinkedList<LHPlayer*>         LHLobby::LANPlayerList;
+char                            LHLobby::ConnectedLobbyName[LH_MAX_LOBBY_NAME_LENGTH + 1];
 LHLobby*                        LHLobby::InternalLobbyServerConnection;
-LHLobbyServer*                  LHLobby::InternalLobbyServer;
-bool32_t                        LHLobby::InternalLobbyServerRunning;
 unsigned long                   LHLobby::OpenLobbyCount;
+bool32_t                        LHLobby::InternalLobbyServerRunning;
+LHLobbyServer*                  LHLobby::InternalLobbyServer;
+LHLinkedList<LHPlayer*>         LHLobby::LANPlayerList;
+char                            LHLobby::UserFile[_MAX_PATH + 1];
+char                            LHLobby::GameFile[_MAX_PATH + 1];
+bool32_t                        LHLobby::RunMessageServerOnThisHost;
+bool32_t                        LHLobby::SendFullChecksum;
+LH_OPERATING_MODE               LHLobby::MessageServerMode;
+LH_MGJ_CALLBACK_RETURN (*LHLobby::MGJCallback)(void* param);
+void*         LHLobby::MGJCallbackParam;
+unsigned long LHLobby::UserDataLen;
+void*         LHLobby::UserData;
+bool          LHLobby::GameRunning;
 
 void LHLobby::ClearAllData()
 {

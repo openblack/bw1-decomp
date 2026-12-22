@@ -856,8 +856,8 @@ def LibObject(completed, archive, member, module=None, **options):
 cflags_multiplayer = [*(f for f in cflags_base if f != "/GR"), "/GX", "/D_LH_MULTIPLAYER_LIB_"]
 
 
-def MultiplayerObject(completed, name, **options):
-    return Object(completed, name, cflags=cflags_multiplayer, **options)
+def MultiplayerObject(completed, name, pch=True, **options):
+    return Object(completed, name, cflags=cflags_multiplayer, pch=lhmultiplayer_pch if pch else None, **options)
 
 
 # LHaudiodllR.dll is the same file in 1.00, 1.10, 1.20 and 1.30: its Rich header lists 19
@@ -1023,6 +1023,10 @@ lhaudio_pch = PrecompiledHeader("LHAudioPCH.h", "src/Lionhead/LHAudio/ver7.0/LHA
 # (MSVC 7.0), whose name hashes differ. MSVC 7.0's /Yc does not run under wibo, so the units
 # 1.20 and 1.30 build from within their directory (cl_dir) go without it.
 lhlog_pch = PrecompiledHeader("LHLogPCH.h", "src/Lionhead/LHLog/ver4.0/LHLogPCH.cpp") if lhlog_compiler_version != msvc70_version else None
+
+# LHMultiplayerR.dll's precompiled header, the StdAfx.h of a Win32 DLL project: its units'
+# uninitialised statics sit in .bss in reverse order of first mention, as only /Yu lays them out.
+lhmultiplayer_pch = PrecompiledHeader("StdAfx.h", "src/Lionhead/LHMultiplayer/ver4.0/StdAfx.cpp")
 
 
 # An LH3DLib object, compiled with cflags_lh3dlib (Pentium Pro, /G6) and counted
@@ -2653,7 +2657,7 @@ config.libs = [
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHNetEvent.cpp"),
             MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHNetTypes.cpp"),
             MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHNetUser.cpp"),
-            MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHNetUtils.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHNetUtils.cpp"),
             MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHPacketisableObject.cpp"),
             MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHPlayer.cpp"),
             MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHPOP3.cpp"),

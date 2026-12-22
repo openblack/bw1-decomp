@@ -16,28 +16,46 @@ struct LH_USER_ID;
 template <typename T> class LHLinkedList;
 enum LH_NET_LOG_ERROR_LIST;
 
-// BW1W120 100626f8
+// BW1W120 100626f8 BW1M119 011d2d14 (LHCombined Release)
 LH_MULTIPLAYER_API extern const char* LH_NET_REGISTRY_KEY;
-// BW1W120 100626fc
+#ifdef VERSION_BW1WCI
+// BW1WCI 100636f4 BW1MCI119 011d65bc (LHCombined Release)
+LH_MULTIPLAYER_API extern char ProfileKeyStringDefault[];
+// BW1WCI 1006b678 BW1MCI119 0135c48c (LHCombined Release)
+LH_MULTIPLAYER_API extern char ProfileKeyStringEditable[256];
+// BW1WCI 10063738 BW1MCI119 011d6600 (LHCombined Release)
+LH_MULTIPLAYER_API extern char* LH_NET_PROFILES_KEY;
+#else
+// BW1W120 100626fc BW1M119 011d2d18 (LHCombined Release)
 LH_MULTIPLAYER_API extern const char* LH_NET_PROFILES_KEY;
-// BW1W120 10062700
+#endif
+// BW1W120 10062700 BW1M119 011d2d1c (LHCombined Release)
 LH_MULTIPLAYER_API extern const char* LH_NET_MACHINE_DEFAULT_BROWSER;
-// BW1W120 10062704
+// BW1W120 10062704 BW1M119 011d2d20 (LHCombined Release)
 LH_MULTIPLAYER_API extern const char* LH_NET_BW_CURRENT_VERSION;
-// BW1W120 10062708
+#ifdef VERSION_BW1WCI
+// BW1WCI 10063744 BW1MCI119 011d660c (LHCombined Release)
+LH_MULTIPLAYER_API extern char ProfileStringDefault[];
+// BW1WCI 1006b578 BW1MCI119 0135c38c (LHCombined Release)
+LH_MULTIPLAYER_API extern char ProfileStringEditable[256];
+// BW1WCI 1006374c BW1MCI119 011d6614 (LHCombined Release)
+LH_MULTIPLAYER_API extern char* LH_NET_PROFILE;
+#else
+// BW1W120 10062708 BW1M119 011d2d24 (LHCombined Release)
 LH_MULTIPLAYER_API extern const char* LH_NET_PROFILE;
-// BW1W120 1006270c
+#endif
+// BW1W120 1006270c BW1M119 011d2d28 (LHCombined Release)
 LH_MULTIPLAYER_API extern const char* LH_NET_PROFILE_FILE_NAME;
-// BW1W120 10062710
+// BW1W120 10062710 BW1M119 011d2d2c (LHCombined Release)
 LH_MULTIPLAYER_API extern const char* LH_NET_PROFILE_LOGIN_NAME;
-// BW1W120 10062714
+// BW1W120 10062714 BW1M119 011d2d30 (LHCombined Release)
 LH_MULTIPLAYER_API extern const char* LH_NET_REGISTRY_LOBBY;
-// BW1W120 10062718
+// BW1W120 10062718 BW1M119 011d2d34 (LHCombined Release)
 LH_MULTIPLAYER_API extern const char* LH_NET_REGISTRY_LOGIN_SERVER;
-// BW1W120 1006272c
+// BW1W120 1006272c BW1M119 011d2d48 (LHCombined Release)
 LH_MULTIPLAYER_API extern char CheckInternetConnectionOptions;
 
-// BW1W120 100139d0
+// BW1W120 100139d0 BW1M119 010f7970 (LHCombined Release)
 LH_MULTIPLAYER_API LHMail* LHLoadInGameEmailSystem(char* address_book);
 // BW1W120 10019270 BW1M119 01103e80 (LHCombined Release)
 LH_MULTIPLAYER_API char* ProfileNameToKey(wchar_t* profile);
@@ -79,6 +97,10 @@ LH_MULTIPLAYER_API wchar_t* LHNetGetCurrentProfileNameFromRegistry();
 LH_MULTIPLAYER_API LH_RETURN LHNetSaveDefaultProfileNameInRegistry(wchar_t* profile);
 // BW1W120 10018bf0 BW1M119 01104d80 (LHCombined Release)
 LH_MULTIPLAYER_API bool32_t LHNetCheckProfileExists(wchar_t* profile);
+#ifdef VERSION_BW1WCI
+// BW1WCI 10018f80 BW1MCI119 01107900 (LHCombined Release)
+LH_MULTIPLAYER_API bool32_t LHNetCheckPostfixProfileExists(wchar_t* profile);
+#endif
 // BW1W120 10018c60 BW1M119 01104cb0 (LHCombined Release)
 LH_MULTIPLAYER_API LH_RETURN LHNetGetCurrentProfileUlong(char* name, unsigned long* value);
 // BW1W120 10018cd0 BW1M119 01104bd0 (LHCombined Release)
@@ -120,5 +142,9 @@ LH_MULTIPLAYER_API char* LIBWCHAR2CHAR(wchar_t* string);
 LH_MULTIPLAYER_API LH_RETURN LHGetInstalledBWVersion(unsigned long* version, char* country);
 // BW1W120 100196f0 BW1M119 01103800 (LHCombined Release)
 LH_MULTIPLAYER_API bool LHCheckForInternetConnection(char options);
+#ifdef VERSION_BW1WCI
+// BW1WCI 10019ec0 BW1MCI119 01105e70 (LHCombined Release)
+LH_MULTIPLAYER_API void LHNetSetProfileSubtype(char* subtype);
+#endif
 
 #endif /* BW1_DECOMP_LH_NET_UTILS_INCLUDED_H */
