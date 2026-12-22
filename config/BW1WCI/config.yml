@@ -2717,6 +2717,15 @@ add_relocations:
   - source: 0x0079F6C9
     type: x86_abs32
     target: '?LeaveCitadel@Temple@@2HA'
+# CreatureRoomCamera::UpdateMain indexes HighlightSizes from its first focus point (0x31): the displacement is HighlightSizes - 0x188.
+  - source: 0x007A35A8
+    type: x86_abs32
+    target: _HighlightSizes
+    addend: -0x188
+  - source: 0x007A35AF
+    type: x86_abs32
+    target: _HighlightSizes
+    addend: -0x184
 # SaveGameRoom::ReloadPictureTextures stops one past the last low-resolution material.
   - source: 0x007AB269
     type: x86_abs32
