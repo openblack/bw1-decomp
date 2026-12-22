@@ -313,10 +313,7 @@ void FrontEnd::DrawMouse()
 	int alpha = (int)(ToolTipZoomer.GetCurrentValue() * 255.0f);
 	if (alpha > FRONT_END_TOOL_TIP_MIN_ALPHA)
 	{
-		if (alpha > LH3D_COLOR_CHANNEL_MAX)
-		{
-			alpha = LH3D_COLOR_CHANNEL_MAX;
-		}
+		alpha = min(LH3D_COLOR_CHANNEL_MAX, alpha);
 		float     size = (float)(bottom - top - 8);
 		LH3DColor shadow(0, 0, 0, alpha);
 		font->DrawTextRaw(ToolTipText, wcslen(ToolTipText), (float)(right + 2), (float)(top + 6),
@@ -536,7 +533,7 @@ void FrontEnd::Run()
 		else if (fade != 0)
 		{
 			int alpha = fade * 255 / FRONT_END_FADE_TIME;
-			LH3DFade::SetColor(LH3DColor((alpha > 0 ? (alpha < 255 ? alpha : 255) : 0) << 24));
+			LH3DFade::SetColor(LH3DColor(CLAMPED(alpha, 0, LH3D_COLOR_CHANNEL_MAX) << 24));
 		}
 		static float time = 0.0f;
 		time += LH3DTech::g_delta_time * 0.001f;
@@ -2985,10 +2982,8 @@ void __stdcall TattooEditor::ControlCallback(int message, SetupBox* box, SetupCo
 			             (control->rect.end.x - control->rect.start.x);
 			int row = ((data2 - control->rect.start.y) * TATTOO_EDITOR_COLOUR_ROWS) /
 			          (control->rect.end.y - control->rect.start.y);
-			column = column > 0
-			             ? (column < TATTOO_EDITOR_COLOUR_COLUMNS - 1 ? column : TATTOO_EDITOR_COLOUR_COLUMNS - 1)
-			             : 0;
-			row = row > 0 ? (row < TATTOO_EDITOR_COLOUR_ROWS - 1 ? row : TATTOO_EDITOR_COLOUR_ROWS - 1) : 0;
+			column = CLAMPED(column, 0, TATTOO_EDITOR_COLOUR_COLUMNS - 1);
+			row = CLAMPED(row, 0, TATTOO_EDITOR_COLOUR_ROWS - 1);
 			int       index = row * TATTOO_EDITOR_COLOUR_COLUMNS + column;
 			LH3DColor colour;
 			colour.r = editor->ColourData[index * 3];
@@ -3315,7 +3310,7 @@ void SkipBox::Destroy()
 
 void SkipBox::InitControls()
 {
-	Selected = Selected > 0 ? (Selected < SKIP_BOX_NUM_OPTIONS - 1 ? Selected : SKIP_BOX_NUM_OPTIONS - 1) : 0;
+	Selected = CLAMPED(Selected, 0, SKIP_BOX_NUM_OPTIONS - 1);
 	for (int i = 0; i < SKIP_BOX_NUM_OPTIONS; i++)
 	{
 		Options[i]->style = i == Selected;
@@ -3614,7 +3609,7 @@ void FrontEnd::JustDoABox(DialogBoxBase* box)
 		if (fade != 0)
 		{
 			int alpha = fade * 255 / FRONT_END_FADE_TIME;
-			LH3DFade::SetColor(LH3DColor((alpha > 0 ? (alpha < 255 ? alpha : 255) : 0) << 24));
+			LH3DFade::SetColor(LH3DColor(CLAMPED(alpha, 0, LH3D_COLOR_CHANNEL_MAX) << 24));
 		}
 		static float time = 0.0f;
 		time += LH3DTech::g_delta_time * 0.001f;
