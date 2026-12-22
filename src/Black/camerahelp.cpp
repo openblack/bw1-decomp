@@ -75,7 +75,8 @@ KMIcon*             KMIcon::First = NULL;
 
 void CameraHelp::SetAutoPitch(float pitch, float height, bool enable)
 {
-	EnableCameraFeatures(enable ? CAMERA_FEATURE_AUTO_PITCH : 0, enable ? 0 : CAMERA_FEATURE_AUTO_PITCH);
+	EnableCameraFeatures(enable ? CAMERA_FEATURE_AUTO_PITCH : CAMERA_FEATURE_NONE,
+	                     enable ? CAMERA_FEATURE_NONE : CAMERA_FEATURE_AUTO_PITCH);
 	AutoPitch = pitch;
 	AutoPitchHeight = height;
 }
@@ -92,7 +93,6 @@ LH3DMaterial* CameraHelp::GloveHelpMaterial;
 LH3DTexture*  CameraHelp::GloveHelpTexture;
 #endif
 
-#ifdef VERSION_BW1W130
 void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_ANIMTYPE anim_type, int x, int y,
                            int size, unsigned long colour)
 {
@@ -118,31 +118,39 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 		break;
 	}
 	int frame;
+#ifdef VERSION_BW1W130
+	bool32_t blink = false;
+#endif
 	switch (click_type)
 	{
 	case CH_CLICKTYPE_WHEEL_SPIN:
+#ifdef VERSION_BW1W130
 		if (LHSys::TheSystem.GloveActive)
 		{
 			frame = CAMERA_HELP_GLOVE_FRAME_BOTH;
 		}
 		else
+#endif
 		{
 			frame = phase > CAMERA_HELP_MOUSE_WHEEL_LAST_PHASE ? CAMERA_HELP_MOUSE_FRAME_WHEEL_REST
 			                                                   : CAMERA_HELP_MOUSE_FRAME_WHEEL_SPIN_FIRST - phase;
 		}
 		break;
 	case CH_CLICKTYPE_WHEEL_DOWN:
+#ifdef VERSION_BW1W130
 		if (LHSys::TheSystem.GloveActive)
 		{
 			frame = CAMERA_HELP_GLOVE_FRAME_BOTH;
 		}
 		else
+#endif
 		{
 			frame = phase > CAMERA_HELP_MOUSE_WHEEL_LAST_PHASE ? CAMERA_HELP_MOUSE_FRAME_WHEEL_REST
 			                                                   : phase + CAMERA_HELP_MOUSE_FRAME_WHEEL_DOWN_FIRST;
 		}
 		break;
 	case CH_CLICKTYPE_NONE:
+#ifdef VERSION_BW1W130
 		if (LHSys::TheSystem.GloveActive)
 		{
 			switch (CHand::GloveHelpCue)
@@ -163,11 +171,13 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 			}
 		}
 		else
+#endif
 		{
 			frame = CAMERA_HELP_MOUSE_FRAME_RELEASED;
 		}
 		break;
 	case CH_CLICKTYPE_RIGHT:
+#ifdef VERSION_BW1W130
 		if (LHSys::TheSystem.GloveActive)
 		{
 			switch (CHand::GloveHelpCue)
@@ -196,6 +206,7 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 			}
 		}
 		else
+#endif
 		{
 			mirror = false;
 			frame = CAMERA_HELP_MOUSE_FRAME_BUTTON;
@@ -205,34 +216,29 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 			}
 		}
 		break;
-	case CH_CLICKTYPE_MIDDLE:
-		if (LHSys::TheSystem.GloveActive)
-		{
-			frame = CAMERA_HELP_GLOVE_FRAME_ROTATE;
-			if (!on)
-			{
-				frame = CAMERA_HELP_GLOVE_FRAME_RELEASED;
-			}
-		}
-		else
-		{
-			frame = CAMERA_HELP_MOUSE_FRAME_MIDDLE;
-			if (!on)
-			{
-				frame = CAMERA_HELP_MOUSE_FRAME_RELEASED;
-			}
-		}
+#ifdef VERSION_BW1W130
+	case CH_CLICKTYPE_GLOVE_INTERACT:
+		frame = CAMERA_HELP_GLOVE_FRAME_INTERACT;
+		blink = true;
 		break;
+	case CH_CLICKTYPE_GLOVE_PICK_UP:
+		frame = CAMERA_HELP_GLOVE_FRAME_PICK_UP;
+		blink = true;
+		break;
+	case CH_CLICKTYPE_GLOVE_THROW:
+		frame = CAMERA_HELP_GLOVE_FRAME_THROW;
+		blink = true;
+		break;
+#endif
 	case CH_CLICKTYPE_BOTH:
+#ifdef VERSION_BW1W130
 		if (LHSys::TheSystem.GloveActive)
 		{
 			frame = CAMERA_HELP_GLOVE_FRAME_BOTH;
-			if (!on)
-			{
-				frame = CAMERA_HELP_GLOVE_FRAME_RELEASED;
-			}
+			blink = true;
 		}
 		else
+#endif
 		{
 			frame = CAMERA_HELP_MOUSE_FRAME_BOTH;
 			if (!on)
@@ -241,27 +247,24 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 			}
 		}
 		break;
-	case CH_CLICKTYPE_GLOVE_INTERACT:
-		frame = CAMERA_HELP_GLOVE_FRAME_INTERACT;
-		if (!on)
+	case CH_CLICKTYPE_MIDDLE:
+#ifdef VERSION_BW1W130
+		if (LHSys::TheSystem.GloveActive)
 		{
-			frame = CAMERA_HELP_GLOVE_FRAME_RELEASED;
+			frame = CAMERA_HELP_GLOVE_FRAME_ROTATE;
+			blink = true;
+		}
+		else
+#endif
+		{
+			frame = CAMERA_HELP_MOUSE_FRAME_MIDDLE;
+			if (!on)
+			{
+				frame = CAMERA_HELP_MOUSE_FRAME_RELEASED;
+			}
 		}
 		break;
-	case CH_CLICKTYPE_GLOVE_PICK_UP:
-		frame = CAMERA_HELP_GLOVE_FRAME_PICK_UP;
-		if (!on)
-		{
-			frame = CAMERA_HELP_GLOVE_FRAME_RELEASED;
-		}
-		break;
-	case CH_CLICKTYPE_GLOVE_THROW:
-		frame = CAMERA_HELP_GLOVE_FRAME_THROW;
-		if (!on)
-		{
-			frame = CAMERA_HELP_GLOVE_FRAME_RELEASED;
-		}
-		break;
+#ifdef VERSION_BW1W130
 	case CH_CLICKTYPE_WHEEL_DOWN_LEFT:
 		frame = CAMERA_HELP_GLOVE_FRAME_WHEEL_DOWN_LEFT;
 		break;
@@ -271,29 +274,35 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 	case CH_CLICKTYPE_WHEEL_DOWN_SPIN_RIGHT:
 		frame = CAMERA_HELP_GLOVE_FRAME_WHEEL_DOWN_SPIN_RIGHT;
 		break;
+#endif
 	case CH_CLICKTYPE_LEFT:;
 	default:
+#ifdef VERSION_BW1W130
 		if (LHSys::TheSystem.GloveActive)
 		{
 			switch (CHand::GloveHelpCue)
 			{
 			case CHAND_GLOVE_HELP_CUE_INTERACT:
 				frame = CAMERA_HELP_GLOVE_FRAME_INTERACT;
+				mirror = false;
 				break;
 			case CHAND_GLOVE_HELP_CUE_ROTATE:
 				frame = CAMERA_HELP_GLOVE_FRAME_ROTATE;
+				mirror = false;
 				break;
 			case CHAND_GLOVE_HELP_CUE_ZOOM:
 				frame = CAMERA_HELP_GLOVE_FRAME_ZOOM;
+				mirror = false;
 				break;
 			case CHAND_GLOVE_HELP_CUE_DEFAULT:;
 			default:
 				frame = CAMERA_HELP_GLOVE_FRAME_RELEASED;
+				mirror = false;
 				break;
 			}
-			mirror = false;
 		}
 		else
+#endif
 		{
 			frame = CAMERA_HELP_MOUSE_FRAME_BUTTON;
 			mirror = true;
@@ -304,28 +313,42 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 		}
 		break;
 	}
-	if (!LHSys::TheSystem.GloveActive && click_type != CH_CLICKTYPE_WHEEL_SPIN &&
-	    click_type != CH_CLICKTYPE_WHEEL_DOWN && frame >= 0)
+#ifdef VERSION_BW1W130
+	if (blink && !on)
 	{
-		frame += mouse_type * CAMERA_HELP_MOUSE_FRAMES_PER_ROW;
+		frame = CAMERA_HELP_GLOVE_FRAME_RELEASED;
 	}
+	if (!LHSys::TheSystem.GloveActive)
+#endif
+	{
+		if (click_type != CH_CLICKTYPE_WHEEL_SPIN && click_type != CH_CLICKTYPE_WHEEL_DOWN && frame >= 0)
+		{
+			frame += mouse_type * CAMERA_HELP_MOUSE_FRAMES_PER_ROW;
+		}
+	}
+#ifdef VERSION_BW1W130
 	if (LHSys::TheSystem.GloveActive)
 	{
 		if (!GloveHelpMaterial)
 		{
-			GloveHelpTexture = LH3DTexture::Create("data\\textures\\S_P5glove.raw",
+			GloveHelpTexture = LH3DTexture::Create(CAMERA_HELP_TEXTURE_PATH "S_P5glove.raw",
 			                                       LH3D_TEXTURE_TYPE_FILE | LH3D_TEXTURE_FLAGS_ALPHA, 0, NULL);
 			GloveHelpMaterial = LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA,
 			                                               GloveHelpTexture);
 		}
 	}
-	else if (!MouseHelpMaterial)
+	else
+#endif
 	{
-		MouseHelpTexture = LH3DTexture::Create("data\\textures\\mousehelp.raw",
-		                                       LH3D_TEXTURE_TYPE_FILE | LH3D_TEXTURE_FLAGS_ALPHA, 0, NULL);
-		MouseHelpMaterial =
-			LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA, MouseHelpTexture);
+		if (!MouseHelpMaterial)
+		{
+			MouseHelpTexture = LH3DTexture::Create(CAMERA_HELP_TEXTURE_PATH "mousehelp.raw",
+			                                       LH3D_TEXTURE_TYPE_FILE | LH3D_TEXTURE_FLAGS_ALPHA, 0, NULL);
+			MouseHelpMaterial = LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA,
+			                                               MouseHelpTexture);
+		}
 	}
+#ifdef VERSION_BW1W130
 	if (LHSys::TheSystem.GloveActive)
 	{
 		if (!GloveHelpMaterial || frame < 0 || colour == 0)
@@ -378,6 +401,7 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 		LH3DRender::SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, true);
 	}
 	else
+#endif
 	{
 		if (!MouseHelpMaterial || frame < 0 || colour == 0)
 		{
@@ -419,128 +443,6 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 		LH3DRender::SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, true);
 	}
 }
-#else
-void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_ANIMTYPE anim_type, int x, int y,
-                           int size, unsigned long colour)
-{
-	if (mouse_type == CH_MOUSETYPE_NONE)
-	{
-		return;
-	}
-	bool32_t mirror = false;
-	int      phase = GetTickCount() / CAMERA_HELP_MOUSE_PHASE_MS % CAMERA_HELP_MOUSE_PHASE_COUNT;
-	bool32_t on = true;
-	switch (anim_type)
-	{
-	case CH_ANIMTYPE_CLICK:
-		on = phase < CAMERA_HELP_MOUSE_PRESS_PHASES;
-		break;
-	case CH_ANIMTYPE_DOUBLE_CLICK:
-		phase = GetTickCount() / CAMERA_HELP_MOUSE_DOUBLE_CLICK_PHASE_MS % CAMERA_HELP_MOUSE_DOUBLE_CLICK_PHASE_COUNT;
-		on = phase < CAMERA_HELP_MOUSE_PRESS_PHASES ||
-		     (phase >= CAMERA_HELP_MOUSE_SECOND_PRESS_START && phase < CAMERA_HELP_MOUSE_SECOND_PRESS_END);
-		break;
-	case CH_ANIMTYPE_HOLD:
-		phase = GetTickCount() / CAMERA_HELP_MOUSE_PHASE_MS % CAMERA_HELP_MOUSE_PHASE_COUNT;
-		break;
-	}
-	int frame;
-	switch (click_type)
-	{
-	case CH_CLICKTYPE_WHEEL_SPIN:
-		frame = phase > CAMERA_HELP_MOUSE_WHEEL_LAST_PHASE ? CAMERA_HELP_MOUSE_FRAME_WHEEL_REST
-		                                                   : CAMERA_HELP_MOUSE_FRAME_WHEEL_SPIN_FIRST - phase;
-		break;
-	case CH_CLICKTYPE_WHEEL_DOWN:
-		frame = phase > CAMERA_HELP_MOUSE_WHEEL_LAST_PHASE ? CAMERA_HELP_MOUSE_FRAME_WHEEL_REST
-		                                                   : phase + CAMERA_HELP_MOUSE_FRAME_WHEEL_DOWN_FIRST;
-		break;
-	case CH_CLICKTYPE_RIGHT:
-		mirror = false;
-		frame = CAMERA_HELP_MOUSE_FRAME_BUTTON;
-		if (!on)
-		{
-			frame = CAMERA_HELP_MOUSE_FRAME_RELEASED;
-		}
-		break;
-	case CH_CLICKTYPE_BOTH:
-		frame = CAMERA_HELP_MOUSE_FRAME_BOTH;
-		if (!on)
-		{
-			frame = CAMERA_HELP_MOUSE_FRAME_RELEASED;
-		}
-		break;
-	case CH_CLICKTYPE_MIDDLE:
-		frame = CAMERA_HELP_MOUSE_FRAME_MIDDLE;
-		if (!on)
-		{
-			frame = CAMERA_HELP_MOUSE_FRAME_RELEASED;
-		}
-		break;
-	case CH_CLICKTYPE_NONE:
-		frame = CAMERA_HELP_MOUSE_FRAME_RELEASED;
-		break;
-	case CH_CLICKTYPE_LEFT:;
-	default:
-		frame = CAMERA_HELP_MOUSE_FRAME_BUTTON;
-		mirror = true;
-		if (!on)
-		{
-			frame = CAMERA_HELP_MOUSE_FRAME_RELEASED;
-		}
-		break;
-	}
-	if (click_type != CH_CLICKTYPE_WHEEL_SPIN && click_type != CH_CLICKTYPE_WHEEL_DOWN && frame >= 0)
-	{
-		frame += mouse_type * CAMERA_HELP_MOUSE_FRAMES_PER_ROW;
-	}
-	if (!MouseHelpMaterial)
-	{
-		MouseHelpTexture = LH3DTexture::Create("data\\textures\\mousehelp.raw",
-		                                       LH3D_TEXTURE_TYPE_FILE | LH3D_TEXTURE_FLAGS_ALPHA, 0, NULL);
-		MouseHelpMaterial =
-			LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA, MouseHelpTexture);
-	}
-	if (!MouseHelpMaterial || frame < 0 || colour == 0)
-	{
-		return;
-	}
-	float u = (frame & (CAMERA_HELP_MOUSE_FRAMES_PER_ROW - 1)) * CAMERA_HELP_MOUSE_FRAME_UV;
-	float v = (frame / CAMERA_HELP_MOUSE_FRAMES_PER_ROW) * CAMERA_HELP_MOUSE_FRAME_UV;
-	float du = CAMERA_HELP_MOUSE_FRAME_UV;
-	int   x2 = x + size;
-	int   y2 = y + size;
-	if (mirror)
-	{
-		u += CAMERA_HELP_MOUSE_FRAME_UV;
-		du = -CAMERA_HELP_MOUSE_FRAME_UV;
-	}
-	LHVideoPlayer::g_list_vertex[0].x = x;
-	LHVideoPlayer::g_list_vertex[0].uv.x = u;
-	LHVideoPlayer::g_list_vertex[0].y = y;
-	LHVideoPlayer::g_list_vertex[0].uv.y = v;
-	LHVideoPlayer::g_list_vertex[1].x = x2;
-	LHVideoPlayer::g_list_vertex[1].uv.x = u + du;
-	LHVideoPlayer::g_list_vertex[1].y = y;
-	LHVideoPlayer::g_list_vertex[1].uv.y = v;
-	LHVideoPlayer::g_list_vertex[2].x = x2;
-	LHVideoPlayer::g_list_vertex[2].uv.x = u + du;
-	LHVideoPlayer::g_list_vertex[2].y = y2;
-	LHVideoPlayer::g_list_vertex[2].uv.y = v + CAMERA_HELP_MOUSE_FRAME_UV;
-	LHVideoPlayer::g_list_vertex[3].x = x;
-	LHVideoPlayer::g_list_vertex[3].uv.x = u;
-	LHVideoPlayer::g_list_vertex[3].y = y2;
-	LHVideoPlayer::g_list_vertex[3].uv.y = v + CAMERA_HELP_MOUSE_FRAME_UV;
-	LHVideoPlayer::g_list_vertex[0].color = LHVideoPlayer::g_list_vertex[1].color =
-		LHVideoPlayer::g_list_vertex[2].color = LHVideoPlayer::g_list_vertex[3].color = colour;
-	LH3DRender::SetMaterial(MouseHelpMaterial, 0);
-	LH3DRender::SetRenderState(D3DRENDERSTATE_ZFUNC, D3DCMP_ALWAYS);
-	LH3DRender::SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, false);
-	DrawAndClip2D(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, LHVideoPlayer::g_list_vertex, 4, LHVideoPlayer::g_index, 6);
-	LH3DRender::SetRenderState(D3DRENDERSTATE_ZFUNC, D3DCMP_LESSEQUAL);
-	LH3DRender::SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, true);
-}
-#endif
 
 void CameraHelp::DrawMouseCallback()
 {
@@ -799,26 +701,28 @@ void CameraHelp::DrawKeyOrMouse(CH_ANIMTYPE anim_type, int key, int mouse_type, 
 	if (LHSys::TheSystem.GloveActive)
 	{
 		if (arrowLeft)
-			SetupThing::DrawBox((int)(iconX - size / 2 + border), (int)(y + size + border), (int)(iconX - border),
-			                    (int)(y + 3 * size / 2 - border), CAMERA_HELP_ARROW_U0, CAMERA_HELP_ARROW_V2,
-			                    CAMERA_HELP_ARROW_U1, CAMERA_HELP_ARROW_V3, LH3DAtmos::mat0, iconColour, false,
-			                    -SETUP_NO_CLIP, SETUP_NO_CLIP, false, CAMERA_HELP_BOX_DISTANCE);
+			SetupThing::DrawBox((int)(iconX - CAMERA_HELP_ARROW_LENGTH(size) + border), (int)(y + size + border),
+			                    (int)(iconX - border), (int)(y + 3 * size / 2 - border), CAMERA_HELP_ARROW_U0,
+			                    CAMERA_HELP_ARROW_V2, CAMERA_HELP_ARROW_U1, CAMERA_HELP_ARROW_V3, LH3DAtmos::mat0,
+			                    iconColour, false, -SETUP_NO_CLIP, SETUP_NO_CLIP, false, CAMERA_HELP_BOX_DISTANCE);
 		if (arrowRight)
 			SetupThing::DrawBox((int)(iconX + border + iconWidth * 2), (int)(y + size + border),
-			                    (int)(iconX - border + size / 2 + iconWidth * 2), (int)(y + 3 * size / 2 - border),
-			                    CAMERA_HELP_ARROW_U2, CAMERA_HELP_ARROW_V0, CAMERA_HELP_ARROW_U3, CAMERA_HELP_ARROW_V1,
-			                    LH3DAtmos::mat0, iconColour, false, -SETUP_NO_CLIP, SETUP_NO_CLIP, false,
-			                    CAMERA_HELP_BOX_DISTANCE);
+			                    (int)(iconX - border + CAMERA_HELP_ARROW_LENGTH(size) + iconWidth * 2),
+			                    (int)(y + 3 * size / 2 - border), CAMERA_HELP_ARROW_U2, CAMERA_HELP_ARROW_V0,
+			                    CAMERA_HELP_ARROW_U3, CAMERA_HELP_ARROW_V1, LH3DAtmos::mat0, iconColour, false,
+			                    -SETUP_NO_CLIP, SETUP_NO_CLIP, false, CAMERA_HELP_BOX_DISTANCE);
 		if (align & KEYALIGN_ARROW_UP)
-			SetupThing::DrawBox((int)(iconX + size / 2 - border), (int)(y - size / 2 + border), iconX + 3 * size / 2,
+			SetupThing::DrawBox((int)(iconX + CAMERA_HELP_ARROW_LENGTH(size) - border),
+			                    (int)(y - CAMERA_HELP_ARROW_LENGTH(size) + border), iconX + 3 * size / 2,
 			                    (int)(y - border), CAMERA_HELP_ARROW_U0, CAMERA_HELP_ARROW_V0, CAMERA_HELP_ARROW_U1,
 			                    CAMERA_HELP_ARROW_V1, LH3DAtmos::mat0, iconColour, false, -SETUP_NO_CLIP, SETUP_NO_CLIP,
 			                    false, CAMERA_HELP_BOX_DISTANCE);
 		if (align & KEYALIGN_ARROW_DOWN)
-			SetupThing::DrawBox((int)(iconX + size / 2 - border), (int)(y + size * 2 - border * 3),
-			                    iconX + 3 * size / 2, (int)(y + size * 3 - border * 2), CAMERA_HELP_ARROW_U2,
-			                    CAMERA_HELP_ARROW_V2, CAMERA_HELP_ARROW_U3, CAMERA_HELP_ARROW_V3, LH3DAtmos::mat0,
-			                    iconColour, false, -SETUP_NO_CLIP, SETUP_NO_CLIP, false, CAMERA_HELP_BOX_DISTANCE);
+			SetupThing::DrawBox((int)(iconX + CAMERA_HELP_ARROW_LENGTH(size) - border),
+			                    (int)(y + size * 2 - border * 3), iconX + 3 * size / 2,
+			                    (int)(y + size * 3 - border * 2), CAMERA_HELP_ARROW_U2, CAMERA_HELP_ARROW_V2,
+			                    CAMERA_HELP_ARROW_U3, CAMERA_HELP_ARROW_V3, LH3DAtmos::mat0, iconColour, false,
+			                    -SETUP_NO_CLIP, SETUP_NO_CLIP, false, CAMERA_HELP_BOX_DISTANCE);
 	}
 	else
 #endif
@@ -965,7 +869,7 @@ void CameraHelpAccumulator::Reset()
 	TriggerTimeCount = 0;
 	TriggerTimeHead = 0;
 	SmoothedRate = 0;
-	TriggeredThisFrame = 0;
+	TriggeredThisFrame = false;
 }
 
 float CameraHelpAccumulator::GetTimeSinceLastUsed()
@@ -1061,7 +965,7 @@ void CameraHelp::CameraHelpCallback(CameraHelpReason reason, LHPoint& point, uns
 	CAMERA_HELP_REASON_GROUP group = static_cast<CAMERA_HELP_REASON_GROUP>(reason & CAMERA_HELP_REASON_GROUP_MASK);
 	if (group == CAMERA_HELP_REASON_GROUP_ACTION)
 	{
-		GGame::g_game->help_profile->Trigger(static_cast<HELP_EVENT_TYPE>(HELP_EVENT_TYPE_25 + index));
+		GGame::g_game->help_profile->Trigger(static_cast<HELP_EVENT_TYPE>(HELP_EVENT_TYPE_ROTATE + index));
 		for (int i = 0; i < CAMERA_HELP_INPUT_COUNT; i++)
 		{
 			if (input_mask & (1 << i))
@@ -1103,21 +1007,21 @@ void CameraHelp::ResetTriggers()
 		CameraHelpAccumulator& accumulator = ErrorAccumulators[i];
 		float blend = accumulator.TriggeredThisFrame ? CAMERA_HELP_SMOOTHED_RATE_RISE : CAMERA_HELP_SMOOTHED_RATE_FALL;
 		accumulator.SmoothedRate += (accumulator.TriggeredThisFrame - accumulator.SmoothedRate) * blend;
-		accumulator.TriggeredThisFrame = 0;
+		accumulator.TriggeredThisFrame = false;
 	}
 	for (int j = 0; j < CAMERA_HELP_COLLISION_REASON_COUNT; j++)
 	{
 		CameraHelpAccumulator& accumulator = CollisionAccumulators[j];
 		float blend = accumulator.TriggeredThisFrame ? CAMERA_HELP_SMOOTHED_RATE_RISE : CAMERA_HELP_SMOOTHED_RATE_FALL;
 		accumulator.SmoothedRate += (accumulator.TriggeredThisFrame - accumulator.SmoothedRate) * blend;
-		accumulator.TriggeredThisFrame = 0;
+		accumulator.TriggeredThisFrame = false;
 	}
 	for (int k = 0; k < CAMERA_HELP_INPUT_COUNT; k++)
 	{
 		CameraHelpAccumulator& accumulator = InputAccumulators[k];
 		float blend = accumulator.TriggeredThisFrame ? CAMERA_HELP_SMOOTHED_RATE_RISE : CAMERA_HELP_SMOOTHED_RATE_FALL;
 		accumulator.SmoothedRate += (accumulator.TriggeredThisFrame - accumulator.SmoothedRate) * blend;
-		accumulator.TriggeredThisFrame = 0;
+		accumulator.TriggeredThisFrame = false;
 	}
 }
 
@@ -1318,7 +1222,7 @@ void CEMarker::Draw()
 				int   screenX;
 				int   screenY;
 				float depth;
-				if (LH3DTech::ProjectPoint(&Pos, &screenX, &screenY, &depth))
+				if (LH3DTech::ProjectPoint(&Pos, &screenX, &screenY, &depth) != LH3D_PROJECT_BEHIND_CAMERA)
 				{
 					DrawTextRawChar(font, Name, strlen(Name), screenX - CEMARKER_LABEL_SHADOW_OFFSET,
 					                screenY + CEMARKER_LABEL_SHADOW_OFFSET - CEMARKER_LABEL_HEIGHT / depth,

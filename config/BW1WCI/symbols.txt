@@ -41680,6 +41680,7 @@ _$S_00A36164 = .data:0x00A36164; // type:object size:0x4 scope:local
 _$S_00A36168 = .data:0x00A36168; // type:object size:0x4 scope:local
 _$S_00A36170 = .data:0x00A36170; // type:object size:0x4 scope:local
 _$S_00A36174 = .data:0x00A36174; // type:object size:0x4 scope:local
+_$S_00A36178 = .data:0x00A36178; // type:object size:0x4 scope:local
 _$S_00A3617C = .data:0x00A3617C; // type:object size:0x4 scope:local
 _$S_00A36180 = .data:0x00A36180; // type:object size:0x4 scope:local
 _$S_00A36184 = .data:0x00A36184; // type:object size:0x4 scope:local

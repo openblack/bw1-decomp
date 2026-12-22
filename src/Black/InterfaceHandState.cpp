@@ -137,7 +137,7 @@ void GInterface::CalculateMoveToolTip(BINDABLE_ACTIONS* action, unsigned long* t
 	{
 		*text = HELP_TEXT_TOOLTIP_04;
 		*align = (KEYALIGN)(KEYALIGN_ARROW_UP | KEYALIGN_ARROW_DOWN);
-		*event = HELP_EVENT_TYPE_28;
+		*event = HELP_EVENT_TYPE_PITCH;
 		ToolTips::SubmitToolTips(*text, *action, *align, false, event);
 		return;
 	}
@@ -145,7 +145,7 @@ void GInterface::CalculateMoveToolTip(BINDABLE_ACTIONS* action, unsigned long* t
 	{
 		*text = HELP_TEXT_TOOLTIP_05;
 		*align = (KEYALIGN)(KEYALIGN_ARROW_UP | KEYALIGN_ARROW_DOWN | KEYALIGN_ARROW_LEFT | KEYALIGN_ARROW_RIGHT);
-		*event = HELP_EVENT_TYPE_25;
+		*event = HELP_EVENT_TYPE_ROTATE;
 		ToolTips::SubmitToolTips(*text, *action, *align, false, event);
 		return;
 	}
@@ -171,14 +171,14 @@ void GInterface::CalculateMoveToolTip(BINDABLE_ACTIONS* action, unsigned long* t
 		{
 			*action = BINDABLE_ACTION_ZOOM_IN;
 			*text = HELP_TEXT_TOOLTIP_ZOOM_OUT;
-			*event = HELP_EVENT_TYPE_29;
+			*event = HELP_EVENT_TYPE_ZOOM;
 			ToolTips::SubmitToolTips(*text, *action, *align, false, event);
 			return;
 		}
 	}
 	*text = HELP_TEXT_TOOLTIP_MOVE;
 	*align = (KEYALIGN)(KEYALIGN_ARROW_UP | KEYALIGN_ARROW_DOWN | KEYALIGN_ARROW_LEFT | KEYALIGN_ARROW_RIGHT);
-	*event = HELP_EVENT_TYPE_33;
+	*event = HELP_EVENT_TYPE_DRAG;
 	ToolTips::SubmitToolTips(*text, *action, *align, false, event);
 }
 
