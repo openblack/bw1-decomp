@@ -7,8 +7,10 @@
 
 #include <chlasm/AllMeshes.h> /* For enum MESH_LIST, enum ANIM_LIST */
 
-#include <Lionhead/LH3DLib/development/LHPoint.h>   /* For LHPoint */
-#include <Lionhead/LH3DLib/development/LHRegionF.h> /* For LHRegionF */
+#include <Lionhead/LH3DLib/development/LH3DColor.h>  /* For struct LH3DColor */
+#include <Lionhead/LH3DLib/development/LHPoint.h>    /* For LHPoint */
+#include <Lionhead/LH3DLib/development/LHRegionF.h>  /* For LHRegionF */
+#include <Lionhead/LH3DLib/development/LightSheet.h> /* For struct LightSheet */
 
 #include "GTPointer.h"            /* For GTPointer */
 #include "KPSplineInterpolator.h" /* For KPSplineInterpolator */
@@ -2342,8 +2344,16 @@ public:
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
+		LHPoint LinkPosition;
+		LHPoint LastPosition;
+		float   Progress;
+		float   LinksEmitted;
+		float   InactiveSince;
+		bool    Emitting;
+		bool    FirstUpdate;
+
 		// BW1W120 0068a300 BW1M119 01413020
-		virtual ~AtomData();
+		virtual ~AtomData() {}
 
 		// BW1W120 0068a290 BW1M119 inlined
 		AtomData(const AtomCollectionModifier* modifier);
@@ -2358,6 +2368,9 @@ public:
 	virtual bool ModifyAtomCollection(AtomCollection* collection) const;
 	// BW1W120 0068a330 BW1M119 01410570
 	void ModifySubCollection(AtomData* data, AtomCollection* collection, const LHPoint& position) const;
+
+	// BW1W120 0068a330 BW1M119 01410570
+	void ModifySubCollection(AtomData* data, AtomCollection* collection, const LHPoint& pos) const;
 
 	float          DieAge;
 	float          MinEmitDist;
@@ -2495,11 +2508,23 @@ static_assert(sizeof(UR_VolFXOnObject) == 0x50, "Data type is of wrong size");
 class UR_GesturingRecognised : public AtomCreateRule
 {
 public:
+	struct GRQueueInf;
+
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
-		AtomData* Previous;
-		AtomData* Next;
+		AtomData*     Previous;
+		AtomData*     Next;
+		bool          SheetInitialised;
+		LightSheet    Sheet;
+		GRQueueInf*   Gesture;
+		GJArray<long> Order;
+		float         StartAge;
+		float         Scale;
+		LHPoint       Min;
+		LHPoint       Max;
+		LH3DColor     Colour;
+		bool          Initialised;
 
 		// BW1W120 00688140 BW1M119 inlined
 		AtomData(const AtomCollectionModifier* modifier);
@@ -2508,6 +2533,8 @@ public:
 		static void DrawLightSheets();
 		// BW1W120 00688320 BW1M119 inlined
 		void Draw();
+		// BW1W120 006882f0 BW1M119 inlined
+		GInterfaceStatus* GetLocalStatus() const;
 
 		// BW1W120 00688200 BW1M119 014129f0
 		virtual ~AtomData();
@@ -2520,7 +2547,7 @@ public:
 	static void OnClearMap();
 
 	// BW1W120 006884b0 BW1M119 01413180
-	~UR_GesturingRecognised();
+	~UR_GesturingRecognised() {}
 	// BW1W120 006b0560 BW1M119 01469720
 	virtual void DefineProperties(PropertyList* list);
 	// BW1W120 006884f0 BW1M119 0107ef00
@@ -2532,6 +2559,8 @@ public:
 	void FakeGestureOnLandscape(GESTURE_TYPE gesture, const LHPoint& pos, float scale, GInterfaceStatus* status);
 	// BW1W120 00689790 BW1M119 01410ad0
 	static void CopyRecSystemDataToPSys();
+	// BW1W120 00689440 BW1M119 014112f0
+	static void FakeGestureOnLandscape(GESTURE_TYPE gesture, const LHPoint& pos, float scale, GInterfaceStatus* status);
 
 	float            LightSheetHeightScale;
 	float            TimeToIdeal;
