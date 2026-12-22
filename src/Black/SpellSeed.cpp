@@ -1233,7 +1233,7 @@ void OneOffSpellSeed::UpdateFrame()
 
 const GSpellSeedInfo* OneOffSpellSeed::GetSeedInfo() const
 {
-	return &GSpellSeedInfo::Infos[SeedType];
+	return &GSpellSeedInfo::GetInfo()[SeedType];
 }
 
 GMagicInfo* OneOffSpellSeed::GetMagicInfo() const
