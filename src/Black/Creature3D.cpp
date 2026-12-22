@@ -240,7 +240,7 @@ LH3DCreature::LH3DCreature(LH3DCreature& other, const LHPoint& pos, void* param_
 	creature = NULL;
 	RpFollow = NEW(465) RPFollow;
 	field_0x571c = 0x10;
-	RpFollow->Init((int)creature, FollowerCallbackFunction, FollowerCallbackPrepareAnims, FollowerCallbackGetStopDist,
+	RpFollow->Init(0, FollowerCallbackFunction, FollowerCallbackPrepareAnims, FollowerCallbackGetStopDist,
 	               field_0x571c);
 	Init((LHPoint&)pos, param_3);
 	DynamicShadow->CreateDynamicShadow();
@@ -256,7 +256,7 @@ LH3DCreature::LH3DCreature(LH3DCreature& other, const LHPoint& pos, void* param_
 	field_0x57a0 = 1;
 	strcpy(FileName, other.FileName);
 	LoadBinary(FileName, false);
-	SetSize(other.Size1);
+	SetSize(other.GetSize());
 	float value = other.GetThinFat();
 	ThinFat = value > -1.0f ? (min(value, 1.0f)) : -1.0f;
 	value = other.GetWeakStrong();
@@ -264,6 +264,11 @@ LH3DCreature::LH3DCreature(LH3DCreature& other, const LHPoint& pos, void* param_
 	value = other.GetEvilGood();
 	EvilGood = value > -1.0f ? (min(value, 1.0f)) : -1.0f;
 	creature = NULL;
+}
+
+float LH3DCreature::GetAltitude(const LHPoint& pos)
+{
+	return LH3DIsland::GetAltitude(pos);
 }
 
 LH3DCreature::LH3DCreature(Creature* creature, const LHPoint& pos, void* param_3)
@@ -5390,17 +5395,14 @@ void LH3DCreature::DoFightPullApart()
 		float   extent = GetForwardExtent() + FightCreature->GetForwardExtent();
 		if (distance < extent)
 		{
-			// TODO: 90%. The target shares one stack slot between dir and newPos, keeps x/y of the second sum on
-			// the FPU and computes push as dir.x * overlap (not overlap * dir.x). It matches 100% with
-			// `LHPoint push(dir.x * overlap, dir.y * overlap, dir.z * overlap)` plus a field-wise
-			// LHPoint::operator=, but that operator breaks ten matched functions (they need bitwise copies).
-			LHPoint push = dir * ((extent - distance) * 0.5f);
+			float   overlap = (extent - distance) * 0.5f;
+			LHPoint push(dir.x * overlap, dir.y * overlap, dir.z * overlap);
 			LHPoint newPos = position - push;
 			if (newPos.GetDistance2D(ArenaCentre) < ArenaEdgeFraction * ArenaRadius)
 			{
 				SetPos(newPos);
 			}
-			newPos = FightCreature->position + push;
+			newPos.Set(FightCreature->position + push);
 			if (newPos.GetDistance2D(ArenaCentre) < ArenaEdgeFraction * ArenaRadius)
 			{
 				FightCreature->SetPos(newPos);
@@ -6386,10 +6388,8 @@ void LH3DCreature::DrawFightSparkles()
 				frame = FightIntersectionFrames[i];
 				if (LastFightIntersectionPending)
 				{
-					// TODO: the target stores pos to an undeclared LHPoint global at 0x00d13f70 (HandStateHolding.cpp
-					// .bss) and sets an undeclared flag global at 0x00d1404c (HandStateNormal.cpp .bss) to 1;
-					// HandStateHolding::Update then moves the hand to that point and clears the flag. Restore as
-					// `<FightHitPos> = pos; <FightHitPending> = true;` once their owner declares them.
+					FightIntersectionPos = pos;
+					FightIntersectionPosPending = true;
 				}
 				break;
 			case 1:
@@ -6437,18 +6437,14 @@ uint32_t LH3DCreature::AddForDrawing()
 	LH3DComplexObject* object = DynamicShadow;
 	LH3DIsland::GetColorAndSpecularWithFog(&object->matrix.GetPos(), (unsigned long*)&object->color,
 	                                       (unsigned long*)&object->specular);
-	// TODO: LH3DObject::g_selected_px/g_selected_py (BW1W120 00ea1ac8/00ea1acc) are saved, replaced by
-	// special_jc_x/special_jc_y around the bounding box check, and restored here. Declaring the two static members in
-	// LH3DObject.h renumbers the static initialisers of Object.cpp and WorldRoom.cpp (both matching), so the uses stay
-	// commented out until the header set accounts for them.
-	// int selectedX = LH3DObject::g_selected_px;
-	// int selectedY = LH3DObject::g_selected_py;
-	// LH3DObject::g_selected_px = special_jc_x;
+	int selectedX = LH3DObject::g_selected_px;
+	int selectedY = LH3DObject::g_selected_py;
+	LH3DObject::g_selected_px = special_jc_x;
 	LH3DObject::g_last_selected_box = 0;
-	// LH3DObject::g_selected_py = special_jc_y;
+	LH3DObject::g_selected_py = special_jc_y;
 	GetMesh()->BoundingBox.CheckRegionOnScreen(DynamicShadow);
-	// LH3DObject::g_selected_px = selectedX;
-	// LH3DObject::g_selected_py = selectedY;
+	LH3DObject::g_selected_px = selectedX;
+	LH3DObject::g_selected_py = selectedY;
 	DrawNow();
 	return LH3DObject::g_last_selected_box;
 }
