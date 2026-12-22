@@ -490,14 +490,7 @@ void BuildingSite::CheckBuildingSites(LHLinkedList<BuildingSite*>& sites)
 float BuildingSite::GetDesireForVillagers()
 {
 	float desire = (float)GetBuildersNeeded() / (float)GetMaxVillagersNeededToBuild() + ForcedDesire;
-	if (desire < 0.0f)
-	{
-		return 0.0f;
-	}
-	if (desire > 1.0f)
-	{
-		return 1.0f;
-	}
+	CLAMP(desire, 0.0f, 1.0f);
 	return desire;
 }
 
