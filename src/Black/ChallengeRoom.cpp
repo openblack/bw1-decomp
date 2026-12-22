@@ -18,6 +18,8 @@
 
 #include "ColourConstants.h" /* For White */
 #include "Game.h"            /* For class GGame */
+#include "Alignment.h"       /* For class GAlignment */
+#include "Player.h"          /* For class GPlayer */
 #include "GameOSFile.h"      /* For class GameOSFile */
 #include "Camera.h"          /* For class GCamera */
 #include "Audio.h"           /* For class GAudio */
@@ -1966,6 +1968,46 @@ void ChallengeRoom::ReleaseThingReferences(TempleChallenge* challenge)
 			GScript::DecrementScriptReference(challenge->Values[i]);
 		}
 	}
+}
+
+void ChallengeRoom::UpdateChallenge(SnapShotData& data, unsigned long count, void** values, VMType* types,
+                                    int take_picture)
+{
+	uint32_t i;
+	for (i = 0; i < Challenges.count; i++)
+	{
+		TempleChallenge* challenge = Challenges.GetAtPosition(i);
+		if (static_cast<uint16_t>(data.Challenge) == challenge->Id)
+		{
+			ReleaseThingReferences(challenge);
+			float alignment = data.Alignment;
+			CLAMP(alignment, -1.0f, 1.0f);
+			GGame::g_game->MyPlayer()->GetAlignment()->ScriptUpdate(alignment, GGame::g_game->MyPlayer(),
+			                                                        data.Challenge);
+			if (challenge->GetSuccess() >= 1.0f)
+			{
+				data.Success = 1.0f;
+			}
+			if (take_picture)
+			{
+				FindScreenShot(i);
+				challenge->UpdateValues(data.ScriptName, data.HelpText, data.Alignment, data.Success, data.Position,
+				                        data.Focus, count, values, types);
+			}
+			else
+			{
+				challenge->UpdateValues(data.ScriptName, data.HelpText, data.Alignment, data.Success,
+				                        challenge->GetPosition(), challenge->GetFocus(), count, values, types);
+			}
+			return;
+		}
+	}
+	FindScreenShot(i);
+	TempleChallenge* challenge =
+		NEW(2853) TempleChallenge(data.Challenge, data.ScriptName, data.HelpText, data.Alignment, data.Success,
+	                              data.Position, data.Focus, count, values, types);
+	challenge->Quest = data.Type;
+	Challenges.AddToEnd(challenge);
 }
 
 unsigned long ChallengeRoom::GetNumberOfChallenges()
