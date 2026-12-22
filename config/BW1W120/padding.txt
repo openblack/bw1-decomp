@@ -954,3 +954,8 @@
 0x00699D7B call_rel32 0x004017F9  # PSysLoad
 0x00699D9B call_rel32 0x004017F9  # PSysLoad
 0x00699DBB call_rel32 0x004017F9  # PSysLoad
+0x0069CE0B call_rel32 0x004017F9  # PSysMagicSystem
+0x0069CE8B call_rel32 0x004017F9  # PSysMagicSystem
+0x0069D35B call_rel32 0x004017F9  # PSysMagicSystem
+0x0069D37B call_rel32 0x004017F9  # PSysMagicSystem
+0x0069D72B call_rel32 0x004017F9  # PSysMagicSystem
