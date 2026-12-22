@@ -708,9 +708,9 @@ LHVersion::~LHVersion()
 
 LHVersion* LHVersion::FindKey(char* name)
 {
-	for (LHLinkedNode<LHVersion*>* node = VersionInfo[LH_VERSION_LIST_ALL].GetStart(); node; node = node->Next.Get())
+	for (LHLinkedListIterator<LHVersion*> it(VersionInfo[LH_VERSION_LIST_ALL]); it.MoreToDo(); it++)
 	{
-		LHVersion* version = node->Data;
+		LHVersion* version = it.Get();
 		if (!_stricmp(version->Block->Name, name))
 		{
 			return version;
@@ -749,21 +749,21 @@ void LHVersion::ShowVersionDialog(bool32_t show_all)
 
 void LHVersion::RepopulateList(HWND__* hwnd, unsigned long state)
 {
-	LHSPrintf                 text;
-	LHLinkedNode<LHVersion*>* node;
+	LHSPrintf                        text;
+	LHLinkedListIterator<LHVersion*> it(NULL);
 	if (state == IDC_VERSION_CHANGES)
 	{
-		node = VersionInfo[LH_VERSION_LIST_CHANGES].GetStart();
+		it = VersionInfo[LH_VERSION_LIST_CHANGES];
 	}
 	else
 	{
-		node = VersionInfo[LH_VERSION_LIST_ALL].GetStart();
+		it = VersionInfo[LH_VERSION_LIST_ALL];
 	}
 
 	SendDlgItemMessage(hwnd, IDC_VERSION_LIST, LB_RESETCONTENT, 0, 0);
-	for (; node; node = node->Next.Get())
+	for (; it.MoreToDo(); it++)
 	{
-		LHVersion* version = node->Data;
+		LHVersion* version = it.Get();
 		text.SetString("%s (", version->Block->Name);
 		if (state == IDC_VERSION_CHANGES && version->RegistryBlock.Major[0])
 		{

@@ -37,11 +37,11 @@ LHLog/lib/libcmt_lhlog/crt0init.obj:
 	.CRT$XTZ    start:0x1001903C end:0x10019040
 
 Lionhead/LHLog/ver4.0/ErrorCodes.cpp:
-	.text       start:0x10001000 end:0x10001220
+	.text       start:0x10001000 end:0x10001180
 	.data       start:0x10019040 end:0x1001CA8A
 
 Lionhead/LHLog/ver4.0/LHAssert.cpp:
-	.text       start:0x10001220 end:0x10002190
+	.text       start:0x10001180 end:0x10002190
 	.data       start:0x1001CA90 end:0x1001CBCF align:8
 	.bss        start:0x10020C80 end:0x10024CEC
 

@@ -570,6 +570,10 @@ if config.version == "BW1W100":
     ]
     # The other way round in LHLogR.dll: ehvecdtr.obj's ArrayUnwindFilter folded onto frame.obj's.
     config.icf_static_folds["LHLog"] = ["?ArrayUnwindFilter@@YAHPAU_EXCEPTION_POINTERS@@@Z"]
+if config.version in ("BW1W120", "BW1W130"):
+    # Built with /Gy, LHVersion.cpp's static LHLogDebugBreak is a COMDAT too: the fold kept
+    # LogUtils.cpp's, the later of the two.
+    config.icf_static_folds["LHLog"] = ["?LHLogDebugBreak@@YAXXZ"]
 if config.version == "BW1WCI":
     config.icf_links.append("LHAudio")
     # Built with /Gy, the LHFile and LHAudio units' static LHLogDebugBreak copies are COMDATs:
@@ -2462,7 +2466,7 @@ config.libs = [
             Object(Matching, "Lionhead/LHLog/ver4.0/LHDebugStack.cpp", pch=lhlog_pch),
             Object(NonMatching, "Lionhead/LHLog/ver4.0/LHGenLog.cpp", pch=lhlog_pch),
             Object(Matching, "Lionhead/LHLog/ver4.0/LHLogProps.cpp", pch=lhlog_pch),
-            Object(NonMatching, "Lionhead/LHLog/ver4.0/LHVersion.cpp", pch=lhlog_pch),
+            Object(Matching, "Lionhead/LHLog/ver4.0/LHVersion.cpp", pch=lhlog_pch),
             Object(NonMatching, "Lionhead/LHLog/ver4.0/LogUtils.cpp", pch=lhlog_pch),
             # libcmt_lhlog: SP4's libcmt in 1.00 and 1.10, Visual Studio .NET 2002's in 1.20.
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\new.obj", module="LHLog", progress_category="sdk"),

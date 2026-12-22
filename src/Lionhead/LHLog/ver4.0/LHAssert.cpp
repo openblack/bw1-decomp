@@ -3,8 +3,8 @@
 #include <string.h>
 
 #include "LHAssert.h"
-#include "LHDebugStack.h"
 #include "LHLogProps.h"
+#include "LHDebugStack.h"
 #include "LHLogger.h"
 #include "LHLogMacros.h"
 

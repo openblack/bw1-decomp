@@ -40,12 +40,12 @@ LHLog/lib/libcmt_lhlog/crt0init.obj:
 	.CRT$XTZ    start:0x1001D040 end:0x1001D044
 
 Lionhead/LHLog/ver4.0/ErrorCodes.cpp:
-	.text       start:0x10001000 end:0x10001220
+	.text       start:0x10001000 end:0x10001180
 	.rdata      start:0x100151F0 end:0x10017FAB
 	.data       start:0x1001D050 end:0x1001DCE0
 
 Lionhead/LHLog/ver4.0/LHAssert.cpp:
-	.text       start:0x10001220 end:0x10002110
+	.text       start:0x10001180 end:0x10002110
 	.rdata      start:0x10017FAC end:0x100180A6 align:4
 	.data       start:0x1001DCE0 end:0x1001DD00
 	.bss        start:0x1001ED80 end:0x10022DF0
@@ -78,7 +78,7 @@ Lionhead/LHLog/ver4.0/LHLogProps.cpp:
 
 Lionhead/LHLog/ver4.0/LHVersion.cpp:
 	.text       start:0x10006300 end:0x10008D00
-	.text$x     start:0x10014090 end:0x100140B0
+	.text$x     start:0x10014090 end:0x100140A8
 	.text$yc    start:0x100140D0 end:0x100140F0
 	.text$yd    start:0x10014110 end:0x10014120
 	.rdata      start:0x10018644 end:0x10018E43 align:4
