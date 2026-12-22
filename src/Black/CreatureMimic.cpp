@@ -1,5 +1,6 @@
 #include "MaxFloat.h"
 #include "CreatureAttitudeConstants.h"
+#include "CreatureMimicInfo.h"
 #include "GameTimeConstants.h"
 #include "CreatureMimic.h"
 
@@ -13,7 +14,6 @@
 #include "CreatureMental.h"
 #include "CreatureMentalBelief.h"
 #include "CreatureMentalLearnAction.h"
-#include "CreatureMimicInfo.h"
 #include "CreaturePhysical.h"
 #include "CreaturePlan.h"
 #include "Game.h"
@@ -40,6 +40,11 @@
 #define MIMIC_LESSON_FEEDBACK                0.5f
 #define MIMIC_DESIRE_SOURCE_CHANGE           0.1f
 #define MIMIC_FOLLOW_SOURCE_CHANGE           0.3f
+
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + ((line) < 237 ? 0 : (line) < 282 ? 5 : (line) < 320 ? 6 : 7))
+#endif // VERSION_BW1WCI
 
 CreatureMimicInfo CreatureMimicInfo::Infos[DETECTED_PLAYER_ACTION_LAST];
 
@@ -147,7 +152,12 @@ void Creature::ProcessMimicState()
 			MimicForceCopyingAction();
 			break;
 		case MIMIC_STAGE_COPY_DESIRE:
-			MimicForceDesire();
+#ifdef VERSION_BW1WCI
+			if (!ConfinedToObject)
+#endif // VERSION_BW1WCI
+			{
+				MimicForceDesire();
+			}
 			break;
 		}
 
@@ -200,7 +210,10 @@ void Creature::MimicForceNoticingAction()
 
 void Creature::MimicForceCopyingAction()
 {
-	CreatureMental*  mental = mind;
+	CreatureMental* mental = mind;
+#ifdef VERSION_BW1WCI
+	bool32_t actionForced = false;
+#endif // VERSION_BW1WCI
 	CREATURE_DESIRES desire = CreatureMimicInfo::GetInfo()[mental->agenda.MimicState.DetectedPlayerAction].Desire;
 	unsigned long    i;
 
@@ -239,6 +252,9 @@ void Creature::MimicForceCopyingAction()
 						if (FindBestObjectToUseIfNecessary(plan) && plan.IsValid())
 						{
 							ForceActivityAndForceAction(plan, true, true);
+#ifdef VERSION_BW1WCI
+							actionForced = true;
+#endif // VERSION_BW1WCI
 							if (GAME_RAND(237, 2) == 0)
 							{
 								return;
@@ -272,6 +288,9 @@ void Creature::MimicForceCopyingAction()
 				if (FindBestObjectToUseIfNecessary(plan) && plan.IsValid())
 				{
 					ForceActivityAndForceAction(plan, true, true);
+#ifdef VERSION_BW1WCI
+					actionForced = true;
+#endif // VERSION_BW1WCI
 					if (GAME_RAND(282, 2) == 0)
 					{
 						return;
@@ -303,6 +322,9 @@ void Creature::MimicForceCopyingAction()
 				if (FindBestObjectToUseIfNecessary(plan) && plan.IsValid())
 				{
 					ForceActivityAndForceAction(plan, true, true);
+#ifdef VERSION_BW1WCI
+					actionForced = true;
+#endif // VERSION_BW1WCI
 					if (GAME_RAND(320, 2) == 0)
 					{
 						return;
@@ -311,6 +333,14 @@ void Creature::MimicForceCopyingAction()
 			}
 		}
 	}
+#ifdef VERSION_BW1WCI
+	if (ConfinedToObject && !actionForced)
+	{
+		mind->agenda.ForcedActionFunction = &Creature::LookCurious;
+		SendCandidateHelpScript(CREATURE_HELP_TYPE_MISCELLANEOUS_STACKED,
+		                        CREATURE_MISCELLANEOUS_HELP_STACKED_TYKE_CANNOT_MIMIC, NULL, NULL, 0);
+	}
+#endif // VERSION_BW1WCI
 }
 
 void Creature::MimicForceDesire()
@@ -332,6 +362,7 @@ void Creature::MimicForceDesire()
 	mind->desires.SetDesire(CREATURE_DESIRE_TIREDNESS, tiredness);
 }
 
+#ifndef VERSION_BW1W100
 void Creature::MimicPlayer(DETECTED_PLAYER_ACTION action, GameThingWithPos* object, MAGIC_TYPE magic_type)
 {
 	if (magic_type != MAGIC_TYPE_NONE)
@@ -343,6 +374,12 @@ void Creature::MimicPlayer(DETECTED_PLAYER_ACTION action, GameThingWithPos* obje
 		if (timesStillToSee > 0)
 		{
 			mind->ConsiderLearningAction(CREATURE_ACTION_LEARNING_TYPE_MAGIC, magic_type);
+#ifdef VERSION_BW1WCI
+			if (timesStillToSee >= 1)
+			{
+				return;
+			}
+#else
 			if (timesStillToSee > 1)
 			{
 				return;
@@ -351,6 +388,7 @@ void Creature::MimicPlayer(DETECTED_PLAYER_ACTION action, GameThingWithPos* obje
 			{
 				return;
 			}
+#endif // VERSION_BW1WCI
 		}
 	}
 
@@ -390,6 +428,7 @@ void Creature::MimicPlayer(DETECTED_PLAYER_ACTION action, GameThingWithPos* obje
 		mind->ActionsKnownAbout.AddActionLearnt(this, CREATURE_ACTION_LEARNING_TYPE_MAGIC, magic_type, true);
 	}
 }
+#endif // VERSION_BW1W100
 
 void GPlayer::ConsiderMakingCreatureMimicPlayer(GInterfaceStatus* status, DETECTED_PLAYER_ACTION action,
                                                 GameThingWithPos* thing, MAGIC_TYPE magic)
@@ -408,6 +447,9 @@ void GPlayer::ConsiderMakingCreatureMimicPlayer(GInterfaceStatus* status, DETECT
 	{
 		return;
 	}
+#ifdef VERSION_BW1W100
+	CREATURE_DESIRES desire = CreatureMimicInfo::GetInfo()[action].Desire;
+#endif // VERSION_BW1W100
 	if (creature->GetPlayer() == NULL || creature->GetPlayer()->type == PLAYER_TYPE_COMPUTER)
 	{
 		return;
@@ -417,8 +459,8 @@ void GPlayer::ConsiderMakingCreatureMimicPlayer(GInterfaceStatus* status, DETECT
 		return;
 	}
 	if (!(creature->GetInterfaceStatusLeashOn() != NULL &&
-	      creature->GetInterfaceStatusLeashOn()->LeashStatus->LeashType == LEASH_TYPE_ROPE &&
-	      creature->GetInterfaceStatusLeashOn()->LeashStatus->ObjectAttachedTo == NULL &&
+	      creature->GetInterfaceStatusLeashOn()->LeashStatus->GetLeashType() == LEASH_TYPE_ROPE &&
+	      creature->GetInterfaceStatusLeashOn()->LeashStatus->GetObjectAttachedTo() == NULL &&
 	      creature->GetInterfaceStatusLeashOn() == status) &&
 	    CreatureMimicInfo::GetInfo()[action].MimickedOnlyOnLeash)
 	{
@@ -438,28 +480,92 @@ void GPlayer::ConsiderMakingCreatureMimicPlayer(GInterfaceStatus* status, DETECT
 		return;
 	}
 
-	CreatureMental* mind = creature->mind;
-	float           priority = CreatureMimicInfo::GetInfo()[action].Priority;
-	if (!mind->agenda.MimicState.Mimicking)
+	float    priority = CreatureMimicInfo::GetInfo()[action].Priority;
+	bool32_t mimic = false;
+	if (!creature->mind->agenda.MimicState.Mimicking)
 	{
-		if (priority <= 0.0f)
+		if (priority > 0.0f)
 		{
-			return;
+			mimic = true;
 		}
 	}
-	else if (mind->agenda.MimicState.Stage != MIMIC_STAGE_COPY_DESIRE)
+	else if (creature->mind->agenda.MimicState.Stage == MIMIC_STAGE_COPY_DESIRE)
 	{
-		float currentPriority = CreatureMimicInfo::GetInfo()[mind->agenda.MimicState.DetectedPlayerAction].Priority;
-		if (priority < currentPriority)
+		mimic = true;
+	}
+	else
+	{
+		DETECTED_PLAYER_ACTION current = creature->mind->agenda.MimicState.DetectedPlayerAction;
+		float                  currentPriority = CreatureMimicInfo::GetInfo()[current].Priority;
+		if (priority >= currentPriority && action != current)
 		{
-			return;
-		}
-		if (action == mind->agenda.MimicState.DetectedPlayerAction)
-		{
-			return;
+			mimic = true;
 		}
 	}
-	creature->MimicPlayer(action, thing, magic);
+	if (mimic)
+	{
+#ifdef VERSION_BW1W100
+		if (magic != MAGIC_TYPE_NONE)
+		{
+			int   timesStillToSee = (int)(creature->NumTimesMagicActionMustBeSeenBeforeItIsLearnt(magic) -
+			                              creature->mind->learning.NumTimesMagicActionSeen[magic]);
+			float progress = min(1.0f, creature->mind->learning.NumTimesMagicActionSeen[magic] /
+			                               creature->NumTimesMagicActionMustBeSeenBeforeItIsLearnt(magic));
+			if (timesStillToSee > 0)
+			{
+				creature->mind->ConsiderLearningAction(CREATURE_ACTION_LEARNING_TYPE_MAGIC, magic);
+				if (timesStillToSee > 1)
+				{
+					return;
+				}
+				if (GAME_RAND(428, 2) == 0)
+				{
+					return;
+				}
+			}
+		}
+
+		CreatureBelief* belief = creature->mind->AddBeliefAboutObject(creature, thing);
+		CreatureBelief* associatedBelief = creature->AddBeliefAboutAssociatedObject(belief);
+		unsigned long   lessonCount = 0;
+		CREATURE_ACTION mimickingAction = creature->GetMimickingAction(action, 0, magic);
+		CreaturePlan    plan(desire, mimickingAction, associatedBelief, belief, belief, 1.0f);
+		CreatureContext context(creature, plan, INVALID_CREATURE_DESIRE_SOURCE, 0, creature->mind->ContextBelief);
+		for (int lessonType = LESSON_TYPE_ACTIVITY_OBJECT; lessonType <= LESSON_TYPE_ACTION_OBJECT; lessonType++)
+		{
+			creature->mind->LearnParticularLessonFromFeedback(context, MIMIC_LESSON_FEEDBACK, (LESSON_TYPE)lessonType,
+			                                                  1, &lessonCount,
+			                                                  LESSON_ORIGIN_TYPE_DIRECT_PLAYER_FEEDBACK);
+		}
+		context.CleanUp();
+
+		if (desire == CREATURE_DESIRE_ANGER && thing != NULL && thing->GetPlayer() == creature->GetPlayer())
+		{
+			creature->mind->AvoidOwnPlayersThingsWhenAngry = false;
+		}
+
+		creature->FinishActionUnsuccessfully("mimicking", true, true);
+		creature->RecentTrees.Clear();
+		creature->mind->agenda.MimicState.SetCreatureIntoStateOfMimicking(action, thing, magic);
+		creature->mind->AttitudeToPlayer.ObservedAction.Action = action;
+		creature->mind->AttitudeToPlayer.ObservedAction.Object = thing;
+		creature->mind->AttitudeToPlayer.ObservedAction.MagicType = magic;
+		if (associatedBelief != NULL)
+		{
+			creature->mind->AttitudeToPlayer.ObservedAction.AssociatedObject = associatedBelief->GetPointer();
+		}
+		creature->mind->desires.ChangeSource(CreatureInitialDesireInfo::GetInfo()[desire].Sources[0],
+		                                     MIMIC_DESIRE_SOURCE_CHANGE);
+		creature->mind->desires.ChangeSource(TO_FOLLOW_PLAYER_DESIRE, MIMIC_FOLLOW_SOURCE_CHANGE);
+		if (magic != MAGIC_TYPE_NONE)
+		{
+			creature->mind->ActionsKnownAbout.AddActionLearnt(creature, CREATURE_ACTION_LEARNING_TYPE_MAGIC, magic,
+			                                                  true);
+		}
+#else
+		creature->MimicPlayer(action, thing, magic);
+#endif // VERSION_BW1W100
+	}
 }
 
 void Object::ConsiderCreatureMimickingWhenObjectLands()

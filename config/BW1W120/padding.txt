@@ -366,6 +366,11 @@
 0x004E4B6B call_rel32 0x00401879  # CreatureMentalObjectTests
 0x004E4C8A call_indirect 0x008A9988  # CreatureMentalObjectTests: __imp_?Initialise@Dialup@@QAEHXZ
 0x004E98FB call_rel32 0x00401879  # CreatureMentalUsefulness
+0x004E9C3B call_rel32 0x00401879  # CreatureMimic
+0x004E9D3A call_indirect 0x008A9794  # CreatureMimic: __imp_?LHMusicGetStatus@LH_AudioSystem@@QAEKPAULH_MusicInfo@@@Z
+0x004E9DEB call_rel32 0x00401879  # CreatureMimic
+0x004EA09B call_rel32 0x00401879  # CreatureMimic
+0x004EAB9B call_rel32 0x00401879  # CreatureMimic
 0x004EAC5B call_rel32 0x00401879  # CreatureMorph
 0x004EED7B call_rel32 0x00401879  # CreaturePen
 0x004EEF5B call_rel32 0x00401879  # CreaturePen
