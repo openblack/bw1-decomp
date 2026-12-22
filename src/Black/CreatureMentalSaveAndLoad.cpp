@@ -42,6 +42,21 @@
 #include "Serialise.h"
 #include "Utils.h"
 
+#if defined(VERSION_BW1W100)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line)                                                                                            \
+	((line) - ((line) < 577 ? 8 : (line) < 882 ? 12 : (line) < 1264 ? 24 : (line) < 1484 ? 30 : 39))
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line)                                                                                            \
+	((line) + ((line) < 577    ? 26                                                                                    \
+	           : (line) < 882  ? 101                                                                                   \
+	           : (line) < 890  ? 142                                                                                   \
+	           : (line) < 1056 ? 143                                                                                   \
+	           : (line) < 1264 ? 160                                                                                   \
+	                           : 221))
+#endif
+
 #define NO_SAVED_CREATURE (-1)
 #define NO_SAVED_PLAYER   0xff
 
