@@ -68,7 +68,7 @@ public:
 	float    VillagerUnhappyGuidanceThreshold;
 	float    DiscipleAlignmentChange;
 	float    ForestSearchDistance;
-	uint32_t field_0x168;
+	uint32_t ShuffleVillagersIntervalInTurns;
 	float    SkirmishBeliefSpeedModifier;
 	float    LandBeliefSpeedModifier[GAME_NUM_CAMPAIGN_LANDS];
 	float    field_0x188;

@@ -65,6 +65,8 @@ public:
 	TownDesire();
 
 	// Non-virtual methods
+	// BW1W120 00745780 BW1M119 inlined
+	void SetToZero();
 	// BW1W120 00745ca0 BW1M119 010613c0
 	void ProcessDesire(unsigned long desire);
 
@@ -101,6 +103,24 @@ public:
 	float CalculateAverageTownNeeds();
 	// BW1W120 00745ea0 BW1M119 01567770
 	TOWN_DESIRE_INFO GetMostSignificantRawDesire(float minimum);
+	// BW1W120 00745e80 BW1M119 null
+	TOWN_DESIRE_INFO GetMostSignificantDesire(float minimum);
+	// BW1W120 00745ec0 BW1M119 null
+	void ShowDebugText(char* text);
+	// BW1W120 00745fa0 BW1M119 null
+	bool32_t IsAnyDesireShowing();
+	// BW1W120 007461e0 BW1M119 null
+	GTownDesireInfo* GetMostSignificantBirthDesire(float minimum);
+	// BW1W120 00746220 BW1M119 null
+	GTownDesireInfo* GetOtherBirthDesire(VILLAGER_BASIC_INFO excluded);
+	// BW1W120 007465f0 BW1M119 null
+	float GetBeliefChange(unsigned long desire);
+	// BW1W120 007466b0 BW1M119 null
+	int IsVillagerJob(unsigned long desire);
+	// BW1W120 007468c0 BW1M119 null
+	bool32_t HasWorshipSiteSlot(unsigned long desire);
+	// BW1W120 007468e0 BW1M119 null
+	TOWN_DESIRE_INFO GetMostSignificantWorshipSiteDesire(float& amount);
 
 	// Static methods
 
