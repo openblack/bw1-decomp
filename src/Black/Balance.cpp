@@ -571,7 +571,7 @@ void load_variables(void)
 #define LOAD_INFO_ARRAY(info_str, info_array)                                                                          \
 	LoadIt(loader, (char*)info_str, info_array, ARRAY_SIZE(info_array), use_binary, &file)
 	LOAD_INFO_ARRAY("DETAIL_MAGIC_EFFECT_INFO", GMagicEffectInfo::Infos);
-	LOAD_INFO_ARRAY("DETAIL_SPELL_SEEDS", GSpellSeedInfo::Infos);
+	LOAD_INFO_ARRAY("DETAIL_SPELL_SEEDS", GSpellSeedInfo::Info);
 	LOAD_INFO_ARRAY("DETAIL_ANIMAL_INFO", GAnimalInfo::Infos);
 	LOAD_INFO_ARRAY("DETAIL_CREATURE_INFO", CreatureInfo::Infos);
 	LOAD_INFO_ARRAY("DETAIL_CREATURE_BALANCE", DifferentCreatureInfo::Infos);
@@ -708,7 +708,7 @@ void load_variables(void)
 	LOAD_INFO_ARRAY("DETAIL_FURNITURE_INFO", GFurnitureInfo::Infos);
 	LOAD_INFO_ARRAY("DETAIL_WEATHER_INFO", GWeatherInfo::Infos);
 	LOAD_INFO_ARRAY("DETAIL_CLIMATE_INFO", GClimateInfo::Infos);
-	LOAD_INFO_ARRAY("DETAIL_SPELL_SYSTEM_INFO", GSpellSystemInfo::Infos);
+	LOAD_INFO_ARRAY("DETAIL_SPELL_SYSTEM_INFO", GSpellSystemInfo::Info);
 	LOAD_INFO_ARRAY("DETAIL_VORTEX_TYPE", GVortexInfo::Infos);
 	LOAD_INFO_ARRAY("DETAIL_MAGIC_FIREBALL_TYPE", GMagicFireBallInfo::Infos);
 	LOAD_INFO_ARRAY("DETAIL_REWARD_INFO", GRewardInfo::Infos);

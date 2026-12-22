@@ -1100,7 +1100,7 @@ add_relocations:
     addend: 0x3180
   - source: 0x0042D815
     type: x86_abs32
-    target: '?Infos@GSpellSeedInfo@@2PAV1@A'
+    target: '?Info@GSpellSeedInfo@@2PAV1@A'
     addend: 0x3280
   - source: 0x0042D8A6
     type: x86_abs32
@@ -1108,7 +1108,7 @@ add_relocations:
     addend: 0x3180
   - source: 0x0042D93C
     type: x86_abs32
-    target: '?Infos@GSpellSeedInfo@@2PAV1@A'
+    target: '?Info@GSpellSeedInfo@@2PAV1@A'
     addend: 0x3280
   - source: 0x0042D9CF
     type: x86_abs32

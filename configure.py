@@ -1540,7 +1540,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/SpellForest.cpp"),
             GameCodeObject(Matching, "Black/SpellIcon.cpp"),
             GameCodeObject(Matching, "Black/SpellSeed.cpp"),
-            GameCodeObject(NonMatching, "Black/SpellSeedInfo.cpp"),
+            GameCodeObject(Matching, "Black/SpellSeedInfo.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/SpellShield.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/SpellWater.cpp"),
             GameCodeObject(Matching, "Black/SpookyVoices.cpp"),

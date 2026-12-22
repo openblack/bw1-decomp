@@ -928,10 +928,7 @@ float SpellSeed::GetPower() const
 {
 	float store = ChantStore;
 	float power = store / GetSpellSeedInfo()->GetMagicInfoFromPULevel(PowerUp)->GetChantsRequiredToCreate();
-	if (1.0f < power)
-	{
-		power = 1.0f;
-	}
+	power = min(1.0f, power);
 	return power;
 }
 
@@ -1236,7 +1233,7 @@ void OneOffSpellSeed::UpdateFrame()
 
 const GSpellSeedInfo* OneOffSpellSeed::GetSeedInfo() const
 {
-	return &GSpellSeedInfo::Infos[SeedType];
+	return &GSpellSeedInfo::GetInfo()[SeedType];
 }
 
 GMagicInfo* OneOffSpellSeed::GetMagicInfo() const

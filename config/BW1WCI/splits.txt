@@ -3057,20 +3057,20 @@ Black/SpellSeed.cpp:
 	.bss        start:0x00E251C8 end:0x00E251E0
 
 Black/SpellSeedInfo.cpp:
-	.text       start:0x007466C0 end:0x00746D50
+	.text       start:0x007466C0 end:0x00746BD0
 	.rdata      start:0x009EC730 end:0x009EC7A8
 	.rdata$r    start:0x00A29ED8 end:0x00A29F7C
-	.CRT$XCU    start:0x00A37190 end:0x00A371BC align:4
+	.CRT$XCU    start:0x00A37190 end:0x00A371A0 align:4
 	.data       start:0x00C95E68 end:0x00C95EA8
-	.bss        start:0x00E251E0 end:0x00E284D4
+	.bss        start:0x00E251E0 end:0x00E284D0
 
 Black/SpellShield.cpp:
-	.text       start:0x00746D50 end:0x007496B0
+	.text       start:0x00746BD0 end:0x007496B0
 	.rdata      start:0x009EC7A8 end:0x009EED90
 	.rdata$r    start:0x00A29F80 end:0x00A2A1BC
-	.CRT$XCU    start:0x00A371BC end:0x00A371C4 align:4
+	.CRT$XCU    start:0x00A371A0 end:0x00A371C4 align:4
 	.data       start:0x00C95EA8 end:0x00C95FB8
-	.bss        start:0x00E284D4 end:0x00E28740
+	.bss        start:0x00E284D0 end:0x00E28740
 
 Black/SpellWater.cpp:
 	.text       start:0x007496B0 end:0x00749A00

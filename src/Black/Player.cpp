@@ -1934,7 +1934,7 @@ void GPlayer::SetSpellSeedTypeEnabled(SPELL_SEED_TYPE type, int enable)
 {
 	if (type != SPELL_SEED_TYPE_NONE)
 	{
-		MAGIC_TYPE magicType = GSpellSeedInfo::Infos[type].GetMagicType(GESTURE_TYPE_NONE);
+		MAGIC_TYPE magicType = GSpellSeedInfo::GetInfo()[type].GetMagicType(GESTURE_TYPE_NONE);
 		if (magicType != MAGIC_TYPE_NONE)
 		{
 			SetMagicTypeEnabled(magicType, enable);

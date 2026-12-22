@@ -6,11 +6,17 @@
 
 #include <string.h> /* For _stricmp */
 
+#include "Camera.h"
+#include "Game.h"
+#include "HelpText.h"
 #include "MagicInfo.h"
 
-GSpellSystemInfo GSpellSystemInfo::Infos[SPELL_SYSTEM_INFO_LAST];
+// BW1W120 00d9d660 BW1M119 null
+static uint32_t UnusedSpellStatic[3];
 
-GSpellSeedInfo GSpellSeedInfo::Infos[SPELL_SEED_TYPE_LAST];
+GSpellSystemInfo GSpellSystemInfo::Info[SPELL_SYSTEM_INFO_LAST];
+
+GSpellSeedInfo GSpellSeedInfo::Info[SPELL_SEED_TYPE_LAST];
 
 MAGIC_TYPE GSpellSeedInfo::GetMagicType(GESTURE_TYPE gesture) const
 {
