@@ -7,8 +7,9 @@
 
 #include "ColourConstants.h" /* For White */
 
-#include <math.h>  /* For atan, sqrt */
-#include <stdio.h> /* For sprintf */
+#include <math.h>   /* For atan, sqrt */
+#include <minmax.h> /* For max */
+#include <stdio.h>  /* For sprintf */
 
 #include <Lionhead/LH3DLib/development/LH3DMath.h> /* For LHSinTable, PI_F, HALF_PI_F, TWO_PI */
 
@@ -102,11 +103,7 @@ void DanceGroup::Process()
 			float angle = DancerAngle + Change.DancerRotation;
 			if (angle >= DANCE_DANCER_ANGLE_FULL_TURN)
 			{
-				angle = Change.DancerRotation - (DANCE_DANCER_ANGLE_FULL_TURN - DancerAngle);
-				if (angle <= 0.0f)
-				{
-					angle = 0.0f;
-				}
+				angle = max(Change.DancerRotation - (DANCE_DANCER_ANGLE_FULL_TURN - DancerAngle), 0.0f);
 			}
 			DancerAngle = angle;
 		}
