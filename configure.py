@@ -1563,7 +1563,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/Temple.cpp"),
             GameCodeObject(NonMatching, "Black/TempleEngine.cpp"),
             GameCodeObject(NonMatching, "Black/TempleRoom.cpp"),
-            GameCodeObject(NonMatching, "Black/TempleRoomAddText.cpp"),
+            GameCodeObject(NonMatching, "Black/TempleRoomAddText.cpp", pch=PCH_EXCEPT_NO_STRING),
             GameCodeObject(Matching, "Black/TerrainMapInfo.cpp"),
             GameCodeObject(NonMatching, "Black/TerrainMaterialInfo.cpp"),
             GameCodeObject(NonMatching, "Black/TOMnavigator.cpp"),
