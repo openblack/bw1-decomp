@@ -844,7 +844,7 @@ void UR_ExplodeObject::ExplodeMesh(AtomCollection* collection, const GJArray<lon
 				long count = 0;
 				long current = first;
 				bool found;
-				do
+				for (;;)
 				{
 					found = false;
 					fragment.AddPoly(primitive, current);
@@ -868,7 +868,11 @@ void UR_ExplodeObject::ExplodeMesh(AtomCollection* collection, const GJArray<lon
 							}
 						}
 					}
-				} while (found && count <= max_trigs_per_frag);
+					if (!found || count > max_trigs_per_frag)
+					{
+						break;
+					}
+				}
 				while (first < numTriangles && used[first])
 				{
 					first++;
