@@ -23,7 +23,11 @@ class Living;
 struct MapCoords;
 class ReactionInfo;
 
-#define REACTION_PRIORITY_MAX 255
+#define REACTION_PRIORITY_MAX                 255
+#define REACTION_PRIORITY_RATIO_SCALE         20.0f
+#define REACTION_PRIORITY_RATIO_OFFSET        10.0f
+#define REACTION_MIN_SECONDS_BEFORE_SWITCH    10.0f
+#define REACTION_MIN_SECONDS_BEFORE_INTERRUPT 1.0f
 
 class Reaction : public GameThing
 {

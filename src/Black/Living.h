@@ -40,6 +40,7 @@ struct LHPoint;
 struct MapCoords;
 class PhysicsObject;
 class Reaction;
+struct ReactionDoneWhen;
 
 #define LIVING_MAP_CELL_SUBCELLS 20
 
@@ -134,12 +135,6 @@ enum LIVING_LOOK_AT_SPEED
 	LIVING_LOOK_AT_SPEED_FAST,
 };
 
-struct ReactionDoneWhen
-{
-	REACTION ReactionType;
-	uint32_t GameTurn;
-};
-
 template <class T, int N> class ForgetfulLinkedList
 {
 public:
@@ -147,9 +142,50 @@ public:
 
 	// BW1W120 inlined BW1M119 011e8200
 	ForgetfulLinkedList() {}
+	// BW1W120 inlined BW1M119 inlined
+	void Add(T val)
+	{
+		uint32_t         count = 0;
+		LHLinkedNode<T>* last = NULL;
+		for (LHLinkedNode<T>* node = Head.Get(); node != NULL; node = node->next.Get())
+		{
+			last = node;
+			count++;
+		}
+		if (count >= N)
+		{
+			LHLinkedNode<T>* first = Head.Get();
+			Head.Set(first->next.Get());
+			delete first->payload;
+			delete first;
+		}
+		LHLinkedNode<T>* added = NEW(134) LHLinkedNode<T>(val, NULL);
+		if (count == 0)
+		{
+			Head.Set(added);
+		}
+		else
+		{
+			last->next.Set(added);
+		}
+	}
+	// BW1W120 inlined BW1M119 inlined
+	void Remove(LHLinkedNode<T>* node, LHLinkedNode<T>* previous)
+	{
+		if (previous != NULL)
+		{
+			previous->next.Set(node->next.Get());
+		}
+		else
+		{
+			Head.Set(node->next.Get());
+		}
+		delete node;
+	}
 };
 
 #define LIVING_BEING_EATEN_TURNS        50
+#define LIVING_REACTION_FORGET_TURNS    1800
 #define LIVING_DOMAIN_FULL_RADIUS_SCALE 1.0f
 #define LIVING_RANDOM_POS_MIN_DISTANCE  0.0f
 

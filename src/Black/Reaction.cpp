@@ -3,6 +3,7 @@
 #include "GameTimeConstants.h"
 #include "ReactionFunction.h"
 #include "Reaction.h"
+#include "ReactionDoneWhen.h" /* For struct ReactionDoneWhen */
 #include "ReactionInfo.h"
 
 #include "Alignment.h"
@@ -11,6 +12,7 @@
 #include "Dance.h"
 #include "Game.h"
 #include "GameInfo.h"
+#include "GameOSFile.h"
 #include "Global.h"
 #include "Interface.h"
 #include "InterfaceStatus.h"
@@ -18,14 +20,22 @@
 #include "LivingInfo.h"
 #include "Map.h"
 #include "MapCoords.h"
+#include "MapCoordsMeters.h"
 #include "Player.h"
 #include "Rand.h"
 #include "Spell.h"
+#include "SpellShield.h"
 #include "Town.h"
 #include "Utils.h"
 #include "WorshipSite.h"
 
+#include <math.h>   /* For fabsf */
 #include <windef.h> /* For min */
+
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 7)
+#endif
 
 #define REACTION_DEBUG_CATEGORY 4
 
@@ -271,6 +281,12 @@ void Reaction::ProcessReactions()
 					CurrentReaction = NULL;
 				}
 			}
+#ifdef VERSION_BW1WCI
+			else if (reaction->type == REACTION_REACT_TO_TELEPORT)
+			{
+				reaction->Process();
+			}
+#endif
 		}
 		if (CurrentReaction == NULL)
 		{
@@ -377,6 +393,120 @@ void Reaction::SpreadReaction(const MapCoords& pos, uint16_t spiral_size, uint8_
 void Living::StartReacting(REACTION reaction, GameThingWithPos* thing, Reaction* new_reaction)
 {
 	(this->*ReactionFunction::Functions[reaction].SetupFunction)(thing, new_reaction);
+}
+
+void Reaction::ApplyReactionToLivingObjectsAtSquare(long x, long z, GameThingWithPos* initiating_object,
+                                                    Reaction* spreading_reaction, uint8_t reaction)
+{
+	MapCell* cell = GGame::g_game->map.ToMap(x, z);
+	REACTION reactionType = (REACTION)reaction;
+	for (Object* object = cell->FirstObjectMobile; object != NULL; object = object->GetMapChild(*cell))
+	{
+		Living* living = dynamic_cast<Living*>(object);
+		if (living != NULL && living->IsAvailableForReaction(reactionType) &&
+		    !SpellShield::IsThingShieldedFromReactionInitiator(living, initiating_object))
+		{
+			float    distance = (fabsf(living->Pos.MetersX() - spreading_reaction->InitiatingObject->Pos.MetersX()) +
+			                     fabsf(living->Pos.MetersZ() - spreading_reaction->InitiatingObject->Pos.MetersZ())) *
+			                    0.5f;
+			uint32_t turnsBeforeReactingAgain =
+				(living->*ReactionFunction::Functions[reactionType].NumGameTurnsBeforeReactingAgainFunction)(
+					initiating_object, reactionType, distance);
+			if (living->IsAvailableForBeliefButNotReaction(reactionType))
+			{
+				if (living->CheckIfIShouldReact(spreading_reaction->type, turnsBeforeReactingAgain))
+				{
+					living->UpdateHowImpressed(spreading_reaction, 1);
+				}
+				return;
+			}
+			if (living->reaction.Get() == NULL)
+			{
+				if (spreading_reaction->Priority(living, distance, NULL) > 0 &&
+				    living->CheckIfIShouldReact(spreading_reaction->type, turnsBeforeReactingAgain))
+				{
+					if (spreading_reaction->GameTurnStarted == 0)
+					{
+						spreading_reaction->GameTurnStarted = GGame::g_game->data.GameTurn;
+					}
+					living->StartReacting(reactionType, initiating_object, spreading_reaction);
+				}
+			}
+			else
+			{
+				JustMapXZ reactionPos(living->GetReaction()->GetPos());
+				float     reactionDistance = GUtils::GetDistanceInMetres(living->Pos, reactionPos);
+				float currentPriority = living->GetReaction()->Priority(living, reactionDistance, spreading_reaction);
+				float newPriority = spreading_reaction->Priority(living, distance, NULL);
+				if (spreading_reaction->type != living->GetReaction()->type ||
+				    (ReactionFunction::Functions[spreading_reaction->type].CanSwitchToSameType &&
+				     living->reaction.Get() != spreading_reaction))
+				{
+					if (currentPriority < newPriority)
+					{
+						float secondsNeeded = max(REACTION_MIN_SECONDS_BEFORE_SWITCH,
+						                          currentPriority / newPriority * REACTION_PRIORITY_RATIO_SCALE -
+						                              REACTION_PRIORITY_RATIO_OFFSET);
+						float secondsReacting = (GGame::g_game->data.GameTurn -
+						                         living->GetGameTurnReactionStarted(living->reaction->type)) /
+						                        GGameInfo::Info.NumGameTicksPerSecond();
+						if (secondsReacting >= secondsNeeded ||
+						    (secondsReacting >= REACTION_MIN_SECONDS_BEFORE_INTERRUPT &&
+						     living->reaction->type == REACTION_REACT_TO_HAND_PICK_UP))
+						{
+							living->SetReactionDoneWhen(reactionType);
+							living->reaction->ReactingLivings.Remove(living);
+							living->StartReacting(reactionType, initiating_object, spreading_reaction);
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+bool32_t Living::CheckIfIShouldReact(REACTION reaction, uint32_t min_game_turns)
+{
+	LHLinkedNode<ReactionDoneWhen*>* previous = NULL;
+	LHLinkedNode<ReactionDoneWhen*>* next;
+	for (LHLinkedNode<ReactionDoneWhen*>* node = reaction_done_when.Head.Get(); node != NULL; node = next)
+	{
+		ReactionDoneWhen* done = node->payload;
+		if (done->ReactionType == reaction)
+		{
+			if (GGame::g_game->data.GameTurn - done->GameTurn > min_game_turns)
+			{
+				done->GameTurn = GGame::g_game->data.GameTurn;
+				return true;
+			}
+			return false;
+		}
+		next = node->next.Get();
+		if (GGame::g_game->data.GameTurn - done->GameTurn > LIVING_REACTION_FORGET_TURNS)
+		{
+			reaction_done_when.Remove(node, previous);
+		}
+		else
+		{
+			previous = node;
+		}
+	}
+	reaction_done_when.Add(NEW(443) ReactionDoneWhen(reaction, GGame::g_game->data.GameTurn));
+	return true;
+}
+
+void Living::SetReactionDoneWhen(REACTION reaction)
+{
+	for (LHLinkedNode<ReactionDoneWhen*>* node = reaction_done_when.Head.Get(); node != NULL; node = node->next.Get())
+	{
+		ReactionDoneWhen* done = node->payload;
+		if (done->ReactionType == reaction)
+		{
+			done->GameTurn = GGame::g_game->data.GameTurn;
+			return;
+		}
+	}
+	reaction_done_when.Add(NEW(462) ReactionDoneWhen(reaction, GGame::g_game->data.GameTurn));
 }
 
 MapCoords Reaction::GetPos()
@@ -540,6 +670,86 @@ bool32_t HasReactionOfTypeInitiatedByObject(GameThingWithPos* initiating_object,
 	return false;
 }
 #endif
+
+template <class T> static inline void LoadPtr(GameOSFile& file, T& ptr)
+{
+	file.ReadPtr((GameThing**)&ptr);
+}
+
+static inline void ReadSafe(GameOSFile& file, LHDynamicStack<Living*>& stack)
+{
+	if (file.ReadEnabled)
+	{
+		long count;
+		file.ReadIt(count);
+		while (count > 0)
+		{
+			Living* living;
+			file.ReadSafe((GameThing*&)living);
+			stack.Push(living);
+			count--;
+		}
+	}
+}
+
+static inline void WriteSafe(GameOSFile& file, LHDynamicStack<Living*>& stack)
+{
+	if (file.WriteEnabled)
+	{
+		int      written = 0;
+		uint32_t count = stack.GetSize();
+		file.WriteIt(stack.GetSizeRef());
+		for (long i = stack.GetSize() - 1; i >= 0; i--)
+		{
+			if (++written > (int)count)
+			{
+				file.WriteEnabled = false;
+			}
+			if (!file.WriteEnabled)
+			{
+				break;
+			}
+			Living* living = stack.GetNthMember(i);
+			file.WriteSafe((GameThing* const&)living);
+		}
+	}
+}
+
+bool32_t Reaction::Save(GameOSFile& file)
+{
+	if (GameThing::Save(file))
+	{
+		file.WritePtr(InitiatingObject);
+		WriteSafe(file, ReactingLivings);
+		file.WriteIt(Stealth);
+		file.WriteIt(type);
+		file.WritePtr(ReactionDance.Get());
+		file.WriteIt(GameTurnStarted);
+		file.WriteIt(Active);
+		file.WritePtr(player);
+		file.WriteIt(Radius);
+		return true;
+	}
+	return false;
+}
+
+bool32_t Reaction::Load(GameOSFile& file)
+{
+	if (GameThing::Load(file))
+	{
+		LoadPtr(file, InitiatingObject);
+		ReadSafe(file, ReactingLivings);
+		LoadIt(file, Stealth);
+		LoadIt(file, type);
+		LoadPtr(file, ReactionDance);
+		LoadIt(file, GameTurnStarted);
+		LoadIt(file, Active);
+		LoadPtr(file, player);
+		LoadIt(file, Radius);
+		return true;
+	}
+	return false;
+}
 
 MapCoords Reaction::StandardGetPosFunction()
 {
