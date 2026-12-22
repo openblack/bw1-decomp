@@ -399,6 +399,7 @@
 0x004F5D9A call_indirect 0x008A90B8  # CreatureReceiveSpell
 0x004F60AB call_rel32 0x00401879  # CreatureRespond
 0x004F626B call_rel32 0x00401879  # CreatureRespond
+0x004F660B call_rel32 0x00401879  # CreatureScript
 0x004F718B call_rel32 0x00401879  # CreatureSelect
 0x004F76BB call_rel32 0x00401879  # CreatureShowLesson
 0x004F78BB call_rel32 0x00401879  # CreatureSigmoid
