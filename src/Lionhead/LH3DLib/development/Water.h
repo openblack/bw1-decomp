@@ -175,6 +175,28 @@ public:
 		long alpha = (long)((GWATER_PLOUF_MAX_ALPHA - time * GWATER_PLOUF_MAX_ALPHA / GWATER_PLOUF_LIFE) * tint.a) >> 8;
 		return ((alpha << 8 | tint.r) << 8 | tint.g) << 8 | tint.b;
 	}
+	// BW1W120 inlined BW1M119 inlined
+	static void AddCircle(const LHPoint& pos, float growth, float angle, unsigned long colour)
+	{
+		for (unsigned long i = 0; i < GWATER_MAX_CIRCLES; i++)
+		{
+			if (!g_circle[i].IsValid())
+			{
+				g_circle[i].SetValid(true);
+				g_circle[i].Pos.Set(pos);
+				g_circle[i].Growth = growth;
+				g_circle[i].Age = 0;
+				g_circle[i].Size = 1.0f;
+				g_circle[i].Aspect = 1.0f;
+				g_circle[i].Frame = GWATER_PLOUF_FRAME;
+				g_circle[i].Angle = angle;
+				g_circle[i].Colour = colour;
+				g_circle[i].AgeSpeed = 1.0f;
+				g_count_activated_circle++;
+				break;
+			}
+		}
+	}
 	// Inliner IL size: 93
 	// BW1W120 0054ba40 BW1M119 inlined
 	static void InitialiseCircles()
