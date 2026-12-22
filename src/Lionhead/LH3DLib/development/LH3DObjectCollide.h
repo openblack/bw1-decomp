@@ -51,6 +51,18 @@ public:
 
 	// Non-virtual methods
 
+	// BW1W120 inlined BW1M119 inlined
+	void ExtendRange(const LHPoint& point)
+	{
+		if (MinX > point.x)
+			MinX = point.x;
+		if (MaxX < point.x)
+			MaxX = point.x;
+		if (MinZ > point.z)
+			MinZ = point.z;
+		if (MaxZ < point.z)
+			MaxZ = point.z;
+	}
 	// BW1W120 00849e80 BW1M119 01082030 (LHCombined Release)
 	void Release();
 	// BW1W120 0084a0e0 BW1M119 01081b50 (LHCombined Release)

@@ -7512,6 +7512,7 @@
 0x0084DEF3 jmp_run 0x0084DEA7  # Leash
 0x0084E335 jmp_run 0x0084DEF3  # Leash
 0x0084EB41 copy_run 0x0084E335  # Leash
+0x0084EFE3 copy_run 0x0084EB41  # LH3DObjectCollide
 0x0084F018 padding_bytes 8bc35be9c3ffffff  # LH3DObjectCollide
 0x0084F1D3 padding_bytes 909090909051e8dae938feffff  # LH3DObjectCollide
 0x0084F2F7 padding_bytes 085edec9e9d3feffff  # LH3DObjectCollide
