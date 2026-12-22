@@ -380,7 +380,8 @@ void LH3DPolygonIsland::LevelGroup::Save(char* name)
 		heights[i] = (uint8_t)Heights[i];
 
 	_chmod(name, _S_IREAD | _S_IWRITE);
-	LHFile file(name);
+	LHFile file;
+	file.SetName(name);
 
 	height.Size = LH3D_POLYGON_ISLAND_MAP_SIZE * LH3D_POLYGON_ISLAND_MAP_SIZE;
 	height.Data = heights;
@@ -574,7 +575,7 @@ void LH3DPolygonIsland::Level::GenerateMap()
 		x = (int)(Spline(t, KnotCount + 2, KnotX) + 256.5f);
 		y = (int)(fy + 256.5f);
 		int index = y * LH3D_POLYGON_ISLAND_MAP_SIZE + x;
-		if (index != last || first)
+		if (last != index || first)
 		{
 			if (index == start)
 			{
@@ -723,8 +724,10 @@ static inline void AddRandomAreas(uint8_t* map, uint8_t type0, uint8_t type1, ui
 		{
 			for (float angle = 0.0f; angle < TWO_PI; angle += DEGREES_TO_RADIANS)
 			{
-				int x = (int)(sin(angle) * radius + cx);
-				int y = (int)(cos(angle) * radius + cy);
+				float dx = sin(angle) * radius;
+				float dy = cos(angle) * radius;
+				int   x = (int)(dx + cx);
+				int   y = (int)(dy + cy);
 				if (x > 0 && x < LH3D_POLYGON_ISLAND_MAP_SIZE && y > 0 && y < LH3D_POLYGON_ISLAND_MAP_SIZE)
 				{
 					int index = y * LH3D_POLYGON_ISLAND_MAP_SIZE + x;
