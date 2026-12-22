@@ -28,7 +28,7 @@ public:
 	// BW1W120 0071f900 BW1M119 inlined
 	static uint32_t GetNumInfos();
 	// BW1W120 0071f530 BW1M119 null
-	static bool32_t fn_0071F530();
+	static bool32_t AreAllNamesUsed();
 	// BW1W120 0071f930 BW1M119 0114e750
 	static void OnClearMap();
 	// BW1W120 0071f4b0 BW1M119 0114f0c0

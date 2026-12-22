@@ -101,7 +101,7 @@ void SpecialVillager::MakeHimSpeak(wchar_t* text)
 	}
 }
 
-void SpecialVillager::fn_0071F090(DEATH_REASON reason, GPlayer* player, float damage)
+void SpecialVillager::SpecialVillagerDead(DEATH_REASON reason, GPlayer* player, float damage)
 {
 	MakeHimSpeak(NULL);
 	VillagerDead(reason, player, damage, true);
@@ -242,7 +242,7 @@ GSpecialVillagerInfo* GSpecialVillagerInfo::GetRandomName(SEX_TYPE sex, VILLAGER
 	return NULL;
 }
 
-bool32_t GSpecialVillagerInfo::fn_0071F530()
+bool32_t GSpecialVillagerInfo::AreAllNamesUsed()
 {
 	GSpecialVillagerInfo* info = InfoList;
 	uint32_t              count = GetNumInfos();

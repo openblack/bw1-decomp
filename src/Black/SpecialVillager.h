@@ -72,7 +72,7 @@ public:
 	// Non-virtual methods
 
 	// BW1W120 0071f090 BW1M119 null
-	void fn_0071F090(DEATH_REASON reason, GPlayer* player, float damage);
+	void SpecialVillagerDead(DEATH_REASON reason, GPlayer* player, float damage);
 	// BW1W120 0071ef70 BW1M119 0114f7f0
 	void MakeHimSpeak(wchar_t* text);
 	// BW1W120 0071eee0 BW1M119 0114fa50
