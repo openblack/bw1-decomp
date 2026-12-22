@@ -16,6 +16,8 @@
 class Town;
 class Base;
 class SpellSeedGraphic;
+struct LH3DAnim;
+struct LH3DMesh;
 struct LH3DSprite;
 class GInterfaceStatus;
 class GPlayer;
@@ -26,7 +28,19 @@ class GameThingWithPos;
 struct MapCoords;
 class Object;
 
+#define REWARD_ANIM_PATH         "Data\\MISC\\coffre.anm"
+#define REWARD_CLOSED_MESH_PATH  "Data\\MISC\\chest0.l3d"
+#define REWARD_OPEN_MESH_PATH    "Data\\MISC\\coffre.l3d"
+#define REWARD_GLOW_PRIMITIVE    7
+#define REWARD_OPEN_DURATION     200
+#define REWARD_DUST_SPRITE_COUNT 27
+#define REWARD_DUST_TIME         2500
+#define REWARD_SEED_HEIGHT       2.0f
+#define REWARD_GESTURE_SCALE     30.0f
+#define REWARD_MAX_TOWN_SPELLS   6
 #define REWARD_WEIGHT            789.0f
+#define REWARD_FALL_HEIGHT       150.0f
+#define REWARD_FALL_SPEED        50.0f
 #define REWARD_LAND_SHAKE_RADIUS 200.0f
 #define REWARD_LAND_SHAKE_TIME   400
 
@@ -45,6 +59,12 @@ public:
 	// BW1W120 006e6770 BW1M119 01019ed0
 	static void DrawAll();
 
+	// BW1W120 00d55994
+	static LH3DAnim* OpenAnim;
+	// BW1W120 00d55998
+	static LH3DMesh* ClosedMesh;
+	// BW1W120 00d5599c
+	static LH3DMesh* OpenMesh;
 	// BW1W120 00d559a0
 	static Reward* FirstDrawn;
 
@@ -58,12 +78,12 @@ public:
 	REWARD_STATE      State;
 	bool32_t          Landed;
 	bool32_t          InsertPending;
-	uint32_t          field_0x90;
+	float             FallTime;
 	Reward*           NextDrawn;
-	uint32_t          field_0x98;
-	float             field_0x9c;
+	int               LastDrawnFrame;
+	float             SavedValue;
 	LH3DSprite*       DustSprites;
-	uint32_t          field_0xa4;
+	int               DustTimeLeft;
 
 	// Override methods
 
@@ -112,8 +132,16 @@ public:
 
 	// BW1W120 006e5620 BW1M119 01144cd0
 	Reward();
+	// BW1W120 006e5830 BW1M119 011447f0
+	Reward(const MapCoords& coords, const GRewardInfo* info, GPlayer* player, float y_angle, float scale, Town* town);
+	// BW1W120 006e5710 BW1M119 011449b0
+	void Swap3DObject();
 	// BW1W120 006e64c0 BW1M119 01142a60
 	void ProcessDrawing();
+	// BW1W120 006e67a0 BW1M119 011427c0
+	void DrawDust();
+	// BW1W120 006e6470 BW1M119 01142fb0
+	float GetAltitutdFalling(float time);
 	// BW1W120 006e6390 BW1M119 inlined
 	float GetAngleFalling(float time);
 	// BW1W120 006e63c0 BW1M119 01143050
@@ -121,7 +149,7 @@ public:
 	// BW1W120 inlined BW1M119 014f8190
 	const GRewardInfo* GetInfo() { return (const GRewardInfo*)info; }
 	// BW1W120 006e58c0 BW1M119 01144650
-	static Reward* Create(const MapCoords& coords, const GRewardInfo* info, GPlayer* player, bool32_t from_sky,
+	static Reward* Create(const MapCoords& coords, const GRewardInfo* info, GPlayer* player, bool32_t landed,
 	                      float saved_value, float unused, Town* town);
 };
 
@@ -143,8 +171,6 @@ public:
 
 	// Override methods
 
-	// BW1W120 006e5580 BW1M119 01143d00
-	virtual ~GRewardProgress();
 	// BW1W120 006e5520 BW1M119 01145010
 	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
 
