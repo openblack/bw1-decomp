@@ -1538,23 +1538,23 @@ bool32_t ProcessMainMenuTabs(int message, SetupBox* box, SetupControl* control, 
 	{
 		return false;
 	}
-	if (message == SETUP_MESSAGE_CLICK)
+	if (message == SETUP_MESSAGE_CLICK && control->id >= FRONT_END_TAB_FIRST_ID &&
+	    control->id < FRONT_END_TAB_FIRST_ID + FRONT_END_MAX_TABS)
 	{
 		int id = control->id;
-		if (id >= FRONT_END_TAB_FIRST_ID && id < FRONT_END_TAB_FIRST_ID + FRONT_END_MAX_TABS)
+		DialogBoxBase::HideAll();
+		FrontEnd::MainMenuDialog->Show();
+		switch (id - FRONT_END_TAB_FIRST_ID)
 		{
-			DialogBoxBase::HideAll();
-			FrontEnd::MainMenuDialog->Show();
-			switch (id - FRONT_END_TAB_FIRST_ID)
-			{
-			case MAIN_MENU_TAB_STATS:
-				FrontEnd::StatsDialog->ShowCurrentGame = false;
-				FrontEnd::StatsDialog->Show();
-				break;
-			case MAIN_MENU_TAB_CONDITIONS:
-				FrontEnd::MultiplayerConditionDialog->Show();
-				return false;
-			}
+		case MAIN_MENU_TAB_STATS:
+			FrontEnd::StatsDialog->ShowCurrentGame = false;
+			FrontEnd::StatsDialog->Show();
+			break;
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+		case MAIN_MENU_TAB_CONDITIONS:
+			FrontEnd::MultiplayerConditionDialog->Show();
+			break;
+#endif
 		}
 	}
 	return false;
