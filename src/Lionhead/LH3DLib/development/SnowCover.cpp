@@ -7,17 +7,23 @@
 #include "LH3DIsland.h" /* For struct LandBlock, class LH3DIsland */
 #include "LHPoint.h"    /* For struct LHPoint */
 
-#define SNOW_COVER_MELT_INTERVAL  0.3f
-#define SNOW_COVER_MELT_AMOUNT    2.0f
-#define SNOW_COVER_GRID_CELL_SIZE 40.0f
-#define SNOW_COVER_FIXED_ONE      65536.0f
-#define SNOW_COVER_DRAW_THRESHOLD 0x50000
-#define SNOW_COVER_MAP_CELL_SIZE  (SNOW_COVER_MAP_SIZE / SNOW_COVER_BLOCK_SIZE)
-#define SNOW_COVER_WHITE_SCALE    0x110
-#define SNOW_COVER_MIN_ALPHA      14
-#define SNOW_COVER_MAP_FILE       "data\\WeatherSystem\\snowmap.raw"
+#define SNOW_COVER_MELT_INTERVAL    0.3f
+#define SNOW_COVER_MELT_AMOUNT      2.0f
+#define SNOW_COVER_GRID_CELL_SIZE   40.0f
+#define SNOW_COVER_CELLS_PER_METRE  0.025f
+#define SNOW_COVER_MIN_RADIUS_GAP   0.01f
+#define SNOW_COVER_EDGE_MARGIN      2.0f
+#define SNOW_COVER_MAX_DEPTH        255.0f
+#define SNOW_COVER_UPDATE_THRESHOLD 96.0f
+#define SNOW_COVER_FIXED_ONE        65536.0f
+#define SNOW_COVER_DRAW_THRESHOLD   0x50000
+#define SNOW_COVER_MAP_CELL_SIZE    (SNOW_COVER_MAP_SIZE / SNOW_COVER_BLOCK_SIZE)
+#define SNOW_COVER_WHITE_SCALE      0x110
+#define SNOW_COVER_MIN_ALPHA        14
+#define SNOW_COVER_MAP_FILE         "data\\WeatherSystem\\snowmap.raw"
 
-static const float SNOW_UPDATE_THRESHOLD = 96.0f;
+// BW1W120 inlined BW1M119 inlined
+static float GetCellDepth(const SnowCover* snow, int x, int z);
 
 int        SnowCover::numinq;
 SnowCover* SnowCover::g_snowcover;
@@ -27,6 +33,94 @@ uint8_t*   SnowCover::shademap;
 uint8_t    SnowCover::multab[SNOW_COVER_MUL_LEVELS + 1][SNOW_COVER_MUL_LEVELS];
 LandBlock* SnowCover::topblock[SNOW_COVER_MAX_TOP];
 float      SnowCover::topblockn[SNOW_COVER_MAX_TOP];
+
+void SnowCover::AddSnow(float x, float z, float inner_radius, float outer_radius, float amount)
+{
+	x *= SNOW_COVER_CELLS_PER_METRE;
+	z *= SNOW_COVER_CELLS_PER_METRE;
+	inner_radius *= SNOW_COVER_CELLS_PER_METRE;
+	outer_radius *= SNOW_COVER_CELLS_PER_METRE;
+	if (outer_radius <= inner_radius)
+	{
+		outer_radius = inner_radius + SNOW_COVER_MIN_RADIUS_GAP;
+	}
+	int startX = (int)(x - outer_radius);
+	if (startX >= SNOW_COVER_SIZE)
+	{
+		return;
+	}
+	if (startX < 0)
+	{
+		startX = 0;
+	}
+	int startZ = (int)(z - outer_radius);
+	if (startZ >= SNOW_COVER_SIZE)
+	{
+		return;
+	}
+	if (startZ < 0)
+	{
+		startZ = 0;
+	}
+	int endX = (int)(x + outer_radius + SNOW_COVER_EDGE_MARGIN);
+	if (endX <= 0)
+	{
+		return;
+	}
+	endX = min(SNOW_COVER_SIZE, endX);
+	int endZ = (int)(z + outer_radius + SNOW_COVER_EDGE_MARGIN);
+	if (endZ <= 0)
+	{
+		return;
+	}
+	endZ = min(SNOW_COVER_SIZE, endZ);
+	float innerRadiusSq = inner_radius * inner_radius;
+	float outerRadiusSq = outer_radius * outer_radius;
+	float falloff = amount / (outerRadiusSq - innerRadiusSq);
+	for (int cellZ = startZ; cellZ < endZ; cellZ++)
+	{
+		float* melt = &BlockMelt[(cellZ >> 2) * SNOW_COVER_BLOCKS_SIDE + (startX >> 2)];
+		float* depth = &Depth[cellZ * SNOW_COVER_SIZE + startX];
+		for (int cellX = startX; cellX < endX; cellX++)
+		{
+			float distance = (cellX - x) * (cellX - x) + (cellZ - z) * (cellZ - z);
+			if (distance < outerRadiusSq)
+			{
+				float value;
+				if (distance <= innerRadiusSq)
+				{
+					value = amount;
+				}
+				else
+				{
+					value = (outerRadiusSq - distance - innerRadiusSq) * falloff;
+				}
+				value += *depth;
+				CLAMP(value, 0.0f, SNOW_COVER_MAX_DEPTH);
+				float change = value - *depth;
+				*melt += change;
+				if ((cellX & (SNOW_COVER_BLOCK_SIZE - 1)) == 0 && cellX > 0)
+				{
+					melt[-1] += change;
+					if ((cellZ & (SNOW_COVER_BLOCK_SIZE - 1)) == 0 && cellZ > 1)
+					{
+						melt[-1 - SNOW_COVER_BLOCKS_SIDE] += change;
+					}
+				}
+				else if ((cellZ & (SNOW_COVER_BLOCK_SIZE - 1)) == 0 && cellZ > 1)
+				{
+					melt[-SNOW_COVER_BLOCKS_SIDE] += change;
+				}
+				*depth = value;
+			}
+			if ((cellX & (SNOW_COVER_BLOCK_SIZE - 1)) == SNOW_COVER_BLOCK_SIZE - 1)
+			{
+				melt++;
+			}
+			depth++;
+		}
+	}
+}
 
 void SnowCover::Reset()
 {
@@ -62,7 +156,7 @@ void SnowCover::UpdateTextures(int start_row, int row_count)
 		for (int x = 0; x < LAND_BLOCKS_SIDE; melt++, x++)
 		{
 			float amount = fabsf(*melt);
-			if (amount > SNOW_UPDATE_THRESHOLD)
+			if (amount > SNOW_COVER_UPDATE_THRESHOLD)
 			{
 				for (int slot = 0; slot < SNOW_COVER_MAX_TOP; slot++)
 				{
@@ -199,9 +293,14 @@ float SnowCover::GetDepth(LHPoint& point)
 	return GetDepth(point.x, point.z);
 }
 
-#define DEPTH_AT(x, z)                                                                                                 \
-	(((x) < 0 || (z) < 0 || (x) >= SNOW_COVER_SIZE || (z) >= SNOW_COVER_SIZE) ? 0.0f                                   \
-	                                                                          : Depth[(x) + (z) * SNOW_COVER_SIZE])
+static inline float GetCellDepth(const SnowCover* snow, int x, int z)
+{
+	if (x < 0 || z < 0 || x >= SNOW_COVER_SIZE || z >= SNOW_COVER_SIZE)
+	{
+		return 0.0f;
+	}
+	return snow->Depth[z * SNOW_COVER_SIZE + x];
+}
 
 void SnowCover::DrawSnowLoc(int grid_z, int grid_x, uint16_t* dest, int size)
 {
@@ -213,14 +312,14 @@ void SnowCover::DrawSnowLoc(int grid_z, int grid_x, uint16_t* dest, int size)
 	int step = SNOW_COVER_MAP_SIZE / size;
 	for (int i = 0; i < SNOW_COVER_BLOCK_SIZE; i++)
 	{
-		int x = grid_x * SNOW_COVER_BLOCK_SIZE + i;
 		for (int k = 0; k < SNOW_COVER_BLOCK_SIZE; k++)
 		{
+			int x = grid_x * SNOW_COVER_BLOCK_SIZE + i;
 			int y = grid_z * SNOW_COVER_BLOCK_SIZE + k;
-			int h00 = (int)(DEPTH_AT(x, y) * SNOW_COVER_FIXED_ONE);
-			int h01 = (int)(DEPTH_AT(x, y + 1) * SNOW_COVER_FIXED_ONE);
-			int h10 = (int)(DEPTH_AT(x + 1, y) * SNOW_COVER_FIXED_ONE);
-			int h11 = (int)(DEPTH_AT(x + 1, y + 1) * SNOW_COVER_FIXED_ONE);
+			int h00 = (int)(GetCellDepth(this, x, y) * SNOW_COVER_FIXED_ONE);
+			int h01 = (int)(GetCellDepth(this, x, y + 1) * SNOW_COVER_FIXED_ONE);
+			int h10 = (int)(GetCellDepth(this, x + 1, y) * SNOW_COVER_FIXED_ONE);
+			int h11 = (int)(GetCellDepth(this, x + 1, y + 1) * SNOW_COVER_FIXED_ONE);
 			if (h00 > SNOW_COVER_DRAW_THRESHOLD || h01 > SNOW_COVER_DRAW_THRESHOLD || h10 > SNOW_COVER_DRAW_THRESHOLD ||
 			    h11 > SNOW_COVER_DRAW_THRESHOLD)
 			{
@@ -231,8 +330,8 @@ void SnowCover::DrawSnowLoc(int grid_z, int grid_x, uint16_t* dest, int size)
 				uint8_t*  alpha = alphamap + (i * SNOW_COVER_MAP_SIZE + k) * SNOW_COVER_MAP_CELL_SIZE;
 				for (int r = 0; r < quarter; r++)
 				{
-					int across = (h01 - h00) / quarter;
 					int height = h00;
+					int across = (h01 - h00) / quarter;
 					h00 += left;
 					h01 += right;
 					for (int c = 0; c < quarter; c++)
@@ -263,8 +362,8 @@ void SnowCover::DrawSnowLoc(int grid_z, int grid_x, uint16_t* dest, int size)
 						alpha += step;
 						pixel++;
 					}
-					shade += step * SNOW_COVER_MAP_SIZE - SNOW_COVER_MAP_CELL_SIZE;
 					alpha += step * SNOW_COVER_MAP_SIZE - SNOW_COVER_MAP_CELL_SIZE;
+					shade += step * SNOW_COVER_MAP_SIZE - SNOW_COVER_MAP_CELL_SIZE;
 					pixel += size - quarter;
 				}
 			}
