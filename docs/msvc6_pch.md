@@ -218,10 +218,11 @@ the offsets of what follows them (§1).
   versions: about 11200 statements in all, with `LH3DMapCoords`'s default constructor
   (`LH3DMapCoordsInline.h`) held back between them. `Camera` emits it after `??_GGCamera` and
   before `CantExitCurrentMode`, as the image has it, only with the right number of statements
-  ahead of it: 1401 in 1.20 and 1.30 (LHTimer's functions ahead of `Object.h` give the code of the other 64),
-  2425 in 1.10 and 2497 in Creature Isle, since the game and LH3DLib
+  ahead of it: 1408 in 1.20 and 1.30 (LHTimer's functions ahead of `Object.h` give the code of the other 64),
+  2432 in 1.10 and 2504 in Creature Isle, since the game and LH3DLib
   share one `LHMatrix.h` and one `LHPoint.h` (1497, 2496 and 2568 before), where `Camera.cpp` also includes
-  `HelpSystem.h` (without it the constructor comes out after `GCamera::Save`). `MapCoords`'s two-float
+  `HelpSystem.h` (without it the constructor comes out after `GCamera::Save`). The inline code of `Player.h` and `GameOSFile.h`
+  counts too: `GPlayer::GetTribePowerValue` and the `NEW` in `ReadSafeElements` moved the window up by about 6 statements. `MapCoords`'s two-float
   constructor, defined in its class in `MapCoords.h`, took 8 statements off in 1.20 and 1.30 and 32 in 1.10 and
   Creature Isle, where the windows (about 1 to 22 and 28 to 32 statements off; lines count too, so sweep whole `REPEAT_8`
   lines) do not overlap. The rest follows it, so that nothing else moves. `LH3DObject::SetPosition` and
