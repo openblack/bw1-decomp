@@ -46,17 +46,31 @@ public:
 
 	// Static methods
 
+	// BW1W120 00733d00 BW1M119 null
+	static void ProcessAll();
 	// BW1W120 00733ff0 BW1M119 0115c920
 	static void CreateAll();
+	// BW1W120 00733e60 BW1M119 null
+	static bool RemoveNearestPoint(const MapCoords& pos, float max_distance);
+	// BW1W120 00733f10 BW1M119 null
+	static bool IsPointNear(const MapCoords& pos, float max_distance);
 
+	// BW1W120 00733a70 BW1M119 null
+	GStream(const MapCoords& coords);
 	// BW1W120 00733ac0 BW1M119 0115d3e0
 	GStream(unsigned long id);
 	// BW1W120 00733b90 BW1M119 0115cf20
 	void AddPoint(LHPoint point);
+	// BW1W120 00733c30 BW1M119 null
+	void RemovePoint(GStreamPoint* point);
+	// BW1W120 00733d20 BW1M119 null
+	void fn_00733D20();
 	// BW1W120 00733fb0 BW1M119 0115c9b0
 	static bool32_t SaveAll(LHOSFile& file);
 	// BW1W120 00734010 BW1M119 0115c790
 	uint32_t SaveObject(LHOSFile& file, const MapCoords& coords);
+	// BW1W120 00733c80 BW1M119 null
+	void CallVirtualFunctionsForCreation();
 	// BW1W120 00733c90 BW1M119 0115cc60
 	void CallVirtualFunctionsForCreation(const MapCoords& coords);
 	// BW1W120 00733d30 BW1M119 0115ca60

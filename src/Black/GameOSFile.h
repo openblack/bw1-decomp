@@ -11,6 +11,7 @@
 #include <Lionhead/LHLib/ver5.0/LHLinkedList.h>      /* For struct LHLinkedList */
 #include <Lionhead/LHLib/ver5.0/LHListHead.h>        /* For struct LHListHead */
 #include <Lionhead/LHLib/ver5.0/LHStack.h>           /* For class LHStack */
+#include <Lionhead/LHLib/ver5.0/LHWin.h>             /* For NEW */
 
 #include <re_common.h> /* For bool32_t */
 
@@ -62,6 +63,11 @@ class TownDesire;
 class TSphere;
 struct MapCoords;
 struct PSysProcessInfo;
+
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 1)
+#endif
 
 #define TEMPORARY_FILE_EXTENSION ".tmp"
 
@@ -310,6 +316,25 @@ public:
 			element->next = NULL;
 			list.AddToLast(element);
 			count = count - 1;
+		}
+		return true;
+	}
+	// BW1W120 inlined BW1M119 inlined
+	template <typename T> bool32_t ReadSafeElements(LHListHead<T>& list)
+	{
+		if (!ReadEnabled)
+		{
+			return false;
+		}
+		long count;
+		ReadIt(count);
+		while (count > 0)
+		{
+			T* element = NEW(244) T;
+			ReadIt(*element);
+			element->next = NULL;
+			list.AddToLast(element);
+			count--;
 		}
 		return true;
 	}
@@ -1088,5 +1113,8 @@ template <class T> inline void LoadList(GameOSFile& file, LHLinkedList<T>& list)
 		}
 	}
 }
+
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) (line)
 
 #endif /* BW1_DECOMP_GAME_OS_FILE_INCLUDED_H */
