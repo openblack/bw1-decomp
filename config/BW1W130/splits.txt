@@ -3000,7 +3000,7 @@ Black/SoundGuidance.cpp:
 	.rdata$r    start:0x00A39388 end:0x00A39424
 	.CRT$XCU    start:0x00A47770 end:0x00A47780 align:4
 	.data       start:0x00CA2EE4 end:0x00CA2F90
-	.bss        start:0x00E1AD78 end:0x00E1BA98
+	.bss        start:0x00E1AD78 end:0x00E1BA9C
 
 Black/SoundMap.cpp:
 	.text       start:0x00721F60 end:0x00722D70

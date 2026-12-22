@@ -34,11 +34,12 @@ struct AtmosMapInfo
 	// BW1W120 inlined BW1M119 0102b5d0
 	AtmosMapTypeInfo* GetInfo(ATMOS_TYPE type)
 	{
-		if (type >= ATMOS_TYPE_NONE && type < NUM_ATMOS_TYPES)
+		bool32_t valid = type >= ATMOS_TYPE_NONE && type < NUM_ATMOS_TYPES;
+		if (!valid)
 		{
-			return &Types[type];
+			return Types;
 		}
-		return Types;
+		return &Types[type];
 	}
 };
 

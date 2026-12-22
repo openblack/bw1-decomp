@@ -4961,6 +4961,15 @@
 0x00721E45 copy_run 0x00721DB7  # SoundGuidance
 0x00721E87 copy_run 0x00721E45  # SoundGuidance
 0x00721F22 copy_run 0x00721E87  # SoundGuidance
+0x00721FA9 copy_run 0x00721F22  # SoundMap
+0x00722056 jmp_run 0x00721FA9  # SoundMap
+0x007220C5 copy_run 0x00722056  # SoundMap
+0x00722186 copy_run 0x007220C5  # SoundMap
+0x007221B2 jmp_run 0x00722186  # SoundMap
+0x00722295 jmp_run 0x007221B2  # SoundMap
+0x0072255B call_rel32 0x004034F9  # SoundMap
+0x00722CFB call_rel32 0x004034F9  # SoundMap
+0x00722D3B call_rel32 0x004034F9  # SoundMap
 0x00726C53 jmp_run 0x00726BF4  # SpellCreature
 0x00726C7B call_rel32 0x004034F9  # SpellCreature
 0x00726CD6 jmp_run 0x00726C7B  # SpellCreature
