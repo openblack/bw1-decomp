@@ -62,7 +62,7 @@ bool32_t Villager::CheckWorshipActivity(int num_needed)
 				SetReactionDoneWhen(REACTION_REACT_TO_TELEPORT);
 				if (reaction.Get() != NULL)
 					reaction->ReactingLivings.Remove(this);
-				StartReacting(REACTION_REACT_TO_TELEPORT, teleport, teleport->TeleportReaction);
+				StartReacting(REACTION_REACT_TO_TELEPORT, teleport, teleport->TeleportReaction.Get());
 			}
 		}
 	}
