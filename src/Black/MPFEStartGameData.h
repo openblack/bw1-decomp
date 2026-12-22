@@ -24,6 +24,8 @@ struct MPFEStartGameData
 	MPFEStartGameData();
 	// BW1W120 00632880 BW1M119 013b2e00
 	~MPFEStartGameData();
+	// BW1W120 00632890 BW1M119 inlined
+	void Clear();
 	// BW1W120 006328e0 BW1M119 013b2c80
 	void DecodeData(char* data);
 	// BW1W120 006329a0 BW1M119 013b2af0

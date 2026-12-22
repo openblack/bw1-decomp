@@ -820,6 +820,8 @@
 0x006314BB call_rel32 0x004017F9  # MPFEMapMessages
 0x0063173B call_rel32 0x004017F9  # MPFENumberCodec
 0x006317BB call_rel32 0x004017F9  # MPFEPlayerDetails
+0x0063285B call_rel32 0x004017F9  # MPFEStartGameData
+0x00632CCB call_rel32 0x004017F9  # MPFETeamMessages
 0x00633AAB call_rel32 0x004017F9  # MusicMood
 0x00633BEB call_rel32 0x004017F9  # MusicMood
 0x00633DEB call_rel32 0x004017F9  # MusicMood

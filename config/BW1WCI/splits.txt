@@ -2161,22 +2161,36 @@ Black/MPFEPlayerDetails.cpp:
 	.text       start:0x00647640 end:0x006486D0
 	.CRT$XCU    start:0x00A36BCC end:0x00A36BD0 align:4
 	.data       start:0x00C6E784 end:0x00C6E7D8
-	.bss        start:0x00DC224C end:0x00DC2250
+	.bss        start:0x00DC224C end:0x00DC2254
 
 Black/MPFEStartGameData.cpp:
-	.text       start:0x006486D0 end:0x00649440
+	.text       start:0x006486D0 end:0x00648CE0
+	.CRT$XCU    start:0x00A36BD0 end:0x00A36BD4 align:4
+	.data       start:0x00C6E7D8 end:0x00C6E7E4
+	.bss        start:0x00DC2254 end:0x00DC2260
+
+Black/MPFETeamMessages.cpp:
+	.text       start:0x00648CE0 end:0x00649340
 	.rdata      start:0x00988B7C end:0x00988BA0
 	.rdata$r    start:0x00A235B0 end:0x00A2369C
-	.CRT$XCU    start:0x00A36BD0 end:0x00A36BDC align:4
-	.data       start:0x00C6E7D8 end:0x00C6E8DC
-	.bss        start:0x00DC2250 end:0x00DC2278
+	.CRT$XCU    start:0x00A36BD4 end:0x00A36BD8 align:4
+	.data       start:0x00C6E7E8 end:0x00C6E890
+	.bss        start:0x00DC2260 end:0x00DC226C
+
+Black/MPFETykeMessages.cpp:
+	.text       start:0x00649340 end:0x00649440
+	.rdata      start:0x00988BA0 end:0x00988BAC
+	.rdata$r    start:0x00A236A0 end:0x00A236EC
+	.CRT$XCU    start:0x00A36BD8 end:0x00A36BDC align:4
+	.data       start:0x00C6E890 end:0x00C6E8B8
+	.bss        start:0x00DC226C end:0x00DC2278
 
 Black/MultiplayerDatabase.cpp:
 	.text       start:0x00649440 end:0x00649B00
-	.rdata      start:0x00988BA0 end:0x00988BE8
-	.rdata$r    start:0x00A236A0 end:0x00A237D4
+	.rdata      start:0x00988BAC end:0x00988BE8
+	.rdata$r    start:0x00A236F0 end:0x00A237D4
 	.CRT$XCU    start:0x00A36BDC end:0x00A36BEC align:4
-	.data       start:0x00C6E8DC end:0x00C6E964
+	.data       start:0x00C6E8B8 end:0x00C6E964
 	.bss        start:0x00DC2278 end:0x00DC2290
 
 Black/MusicMood.cpp:

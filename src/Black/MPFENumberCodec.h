@@ -21,6 +21,8 @@ public:
 
 	// BW1W120 inlined BW1M119 inlined
 	char* GetString() { return String; }
+	// BW1W120 inlined BW1M119 inlined
+	unsigned long GetNumber() { return Number; }
 };
 
 static_assert(sizeof(MPFENumberCodec) == 0x8, "MPFENumberCodec size is incorrect");

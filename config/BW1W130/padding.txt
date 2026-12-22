@@ -3122,6 +3122,16 @@
 0x00636373 jmp_run 0x00636315  # MPFEPlayerDetails
 0x0063639B jmp_run 0x00636373  # MPFEPlayerDetails
 0x00636444 copy_run 0x00636396  # MPFEPlayerDetails
+0x0063655B jmp_run 0x00636444  # MPFEStartGameData
+0x00636698 jmp_run 0x0063655B  # MPFEStartGameData
+0x00636725 copy_run 0x00636698  # MPFEStartGameData
+0x00636836 jmp_run 0x00636725  # MPFEStartGameData
+0x006369CB copy_run 0x00636836  # MPFETeamMessages
+0x00636A19 jmp_run 0x006369CB  # MPFETeamMessages
+0x00636B09 copy_run 0x00636A19  # MPFETeamMessages
+0x00636D4A copy_run 0x00636B09  # MPFETeamMessages
+0x00636F51 jmp_run 0x00636D4A  # MPFETeamMessages
+0x00637022 copy_run 0x00636F51  # MPFETeamMessages
 0x00637783 padding_bytes c75f83c40cc38bc75f83c40cc3  # MusicMood
 0x006377AB padding_bytes d020dc00c3  # MusicMood
 0x006377D5 padding_bytes c705cc20dc00e9cbffffff  # MusicMood
