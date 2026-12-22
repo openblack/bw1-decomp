@@ -97,3 +97,333 @@ void WorldRoomCamera::UpdateState(InnerRoom* room, float delta_time, int button_
 	}
 	InnerCamera::UpdateState(room, delta_time, button_state, right_button, coord, pressed_outside_control);
 }
+
+void WorldRoomCamera::UpdateMain(InnerRoom* room, float delta_time, int button_state, int right_button,
+                                 const LHCoord& coord, bool pressed_outside_control)
+{
+	static LHPoint nearPos(0.0f, 14.400001f, 14.400001f);
+	static LHPoint nearFoc(0.0f, 0.0f, 4.0f);
+	static LHPoint farPos(0.0f, 8.0f, 20.0f);
+	static LHPoint farFoc(0.0f, 12.0f, 0.0f);
+
+	int door = CalcDoorHit(room, coord, 45.0f, true);
+	HighlightedDoor = door;
+	BlendToCameraPosition = true;
+	CameraPosition = nearPos + (farPos - nearPos) * 0.7f;
+	CameraFocus = nearFoc + (farFoc - nearFoc) * 0.7f;
+
+	if (State != INNER_CAMERA_STATE_FOCUSED)
+	{
+		if (ZoomProgress > 1.0f)
+		{
+			ZoomProgress = 1.0f;
+		}
+		ZoomProgress -= delta_time * 0.7f;
+		if (ZoomProgress <= 0.0f)
+		{
+			ZoomProgress = 0.0f;
+		}
+	}
+
+	switch (State)
+	{
+	case INNER_CAMERA_STATE_FOCUSED: {
+		if (ClickedDoor < 0)
+		{
+			NextState = INNER_CAMERA_STATE_FREE;
+		}
+		current_pos = nearPos + (farPos - nearPos) * DistanceZoomer.GetCurrentValue();
+		CurrentFoc = nearFoc + (farFoc - nearFoc) * DistanceZoomer.GetCurrentValue();
+		LHMatrix rotation;
+		rotation.SetRotationY(RotationZoomer.GetCurrentValue());
+		rotation.TransformPoint(current_pos);
+		rotation.TransformPoint(CurrentFoc);
+		ZoomScale.y = 0.0f;
+		ZoomScale.x = 0.0f;
+		ZoomProgress += delta_time * 0.75f;
+		if (ZoomProgress > 1.0f)
+		{
+			ZoomProgress = 1.0f;
+		}
+		if (button_state != 0 || GGame::g_game->control_map->IsActionPerformed(BINDABLE_ACTION_MOVE_LEFT) ||
+		    GGame::g_game->control_map->IsActionPerformed(BINDABLE_ACTION_MOVE_RIGHT) ||
+		    GGame::g_game->control_map->IsActionPerformed(BINDABLE_ACTION_MOVE_FORWARDS) ||
+		    GGame::g_game->control_map->IsActionPerformed(BINDABLE_ACTION_MOVE_BACKWARDS))
+		{
+			GGame::g_game->script->StopScript("CitadelWorldRoomScrollHelp");
+			NextState = INNER_CAMERA_STATE_FREE;
+			TargetDistance = 1.0f;
+		}
+		if (ZoomProgress > 0.0f)
+		{
+			if (ZoomProgress > 1.0f)
+			{
+				ZoomProgress = 1.0f;
+			}
+			float blend = (1.0 - cos(ZoomProgress * PI_F)) * 0.5;
+			current_pos += (ZoomPosition - current_pos) * blend;
+			CurrentFoc += (ZoomFocus - CurrentFoc) * blend;
+		}
+		else
+		{
+			ZoomProgress = 0.0f;
+		}
+		break;
+	}
+	case INNER_CAMERA_STATE_FREE: {
+		if (ClickedDoor >= 0)
+		{
+			NextState = INNER_CAMERA_STATE_FOCUSED;
+		}
+		if (button_state != 0)
+		{
+			if (ClickHitType != INNER_CAMERA_HIT_FLOOR && ClickHitType != INNER_CAMERA_HIT_WALL)
+			{
+				if (ClickHitType == INNER_CAMERA_HIT_NEAR)
+				{
+					if (PrevMouseMessage == 0)
+					{
+						ClickHitPos = MouseHitPos;
+						LastCoordX = coord.x;
+						LastCoordY = coord.y;
+						ZoomFocus = ClickHitPos;
+						LHPoint direction = current_pos - ZoomFocus;
+						direction.FastNormalizeInline();
+						ClickYaw = atan2(direction.z, direction.x);
+						ClickPitch = atan2(direction.y, sqrt(direction.x * direction.x + direction.z * direction.z));
+					}
+					float yaw =
+						ClickYaw - (float)(coord.x - LastCoordX) / (float)LHSys::TheSystem.screen.Width() * 6.0f;
+					float pitch =
+						(float)(coord.y - LastCoordY) / (float)LHSys::TheSystem.screen.Height() * 2.0f + ClickPitch;
+					if (pitch > WORLD_ROOM_CAMERA_MAX_PITCH)
+					{
+						pitch = WORLD_ROOM_CAMERA_MAX_PITCH;
+					}
+					else if (pitch < WORLD_ROOM_CAMERA_MIN_PITCH)
+					{
+						pitch = WORLD_ROOM_CAMERA_MIN_PITCH;
+					}
+					ZoomPosition = ZoomFocus + LHPoint(cos(yaw) * cos(pitch), sin(pitch), sin(yaw) * cos(pitch)) *
+					                               WORLD_ROOM_CAMERA_CLICK_RADIUS;
+					ZoomProgress += delta_time * 2.0f;
+					if (ZoomProgress > 1.0f)
+					{
+						ZoomProgress = 1.0f;
+					}
+					if (button_state == 2 && !LeavingCitadel)
+					{
+						Point2D mapPos;
+						mapPos.x = ClickHitPos.x;
+						mapPos.y = ClickHitPos.z;
+						static_cast<WorldRoom*>(GGame::g_game->temple->rooms[TEMPLE_ROOM_WORLD])
+							->Map->CalcPoint(ClickHitPos, &Temple::ExitCameraFocus.x, &Temple::ExitCameraFocus.z);
+						Temple::ExitCameraFocus.y = LH3DIsland::GetAltitude(
+							LH3DMapCoords(Temple::ExitCameraFocus.x, Temple::ExitCameraFocus.z));
+						if ((float)sqrt(mapPos.x * mapPos.x + mapPos.y * mapPos.y) < 10.0f ||
+						    Temple::ExitCameraFocus.y > 1.0f)
+						{
+							Temple::UseExitCamera = true;
+							Temple::ExitCameraPos = Temple::ExitCameraFocus + LHPoint(0.0f, 50.0f, 70.0f);
+							Temple::FadeLevel = 0.0f;
+							Temple::FadeTarget = 1.0f;
+							Temple::FadeColour = LH3DColor(0xffffffff);
+							Temple::FadeCount = 0;
+							if (GGame::g_game->MyInterface() != NULL)
+							{
+								GGame::g_game->MyInterface()->StartImmersion(IMMERSION_EFFECT_TYPE_COMMAND_SUCCESS);
+							}
+							LeavingCitadel = true;
+						}
+					}
+				}
+			}
+			else
+			{
+				float angle = ClickHitAngle - MouseHitAngle;
+				if (angle < -PI_F)
+				{
+					angle += 2.0f * PI_F;
+				}
+				if (angle > PI_F)
+				{
+					angle -= 2.0f * PI_F;
+				}
+				if (PrevMouseMessage != 0)
+				{
+					TargetRotation = RotationZoomer.GetCurrentValue() + angle;
+					TargetDistance += (float)(coord.y - LastCoordY) * delta_time * 0.06f * (1.0 - fabs(MouseOffsetX));
+				}
+				LastCoordX = coord.x;
+				LastCoordY = coord.y;
+			}
+		}
+		if (Temple::FadeCount != 0 && LeavingCitadel)
+		{
+			LeavingCitadel = false;
+			Temple::LeaveCitadel = true;
+		}
+
+		static float distanceRamp = 0.0f;
+		static float rotationRamp = 0.0f;
+		float        rotationSpeed = 0.0f;
+		float        distanceSpeed = 0.0f;
+		if (button_state == 0)
+		{
+			if (MouseOffsetY > WORLD_ROOM_CAMERA_EDGE_THRESHOLD)
+			{
+				distanceSpeed -= (MouseOffsetY - WORLD_ROOM_CAMERA_EDGE_THRESHOLD) * 0.8f;
+				distanceRamp += delta_time * 0.2f;
+			}
+			else if (MouseOffsetY < -WORLD_ROOM_CAMERA_EDGE_THRESHOLD)
+			{
+				distanceSpeed += (-MouseOffsetY - WORLD_ROOM_CAMERA_EDGE_THRESHOLD) * 0.8f;
+				distanceRamp += delta_time * 0.2f;
+			}
+			else if (MouseHitType == INNER_CAMERA_HIT_NEAR)
+			{
+				distanceSpeed = -0.1f;
+				distanceRamp += delta_time * 0.1f;
+				if (TargetDistance < 0.333f)
+				{
+					distanceSpeed = distanceSpeed * 3.0f * TargetDistance;
+				}
+			}
+			else
+			{
+				distanceRamp = 0.0f;
+			}
+		}
+		if (distanceRamp > 1.0f)
+		{
+			distanceRamp = 1.0f;
+		}
+		if (rotationRamp > 1.0f)
+		{
+			rotationRamp = 1.0f;
+		}
+		if (distanceRamp < 0.0f)
+		{
+			distanceRamp = 0.0f;
+		}
+		if (rotationRamp < 0.0f)
+		{
+			rotationRamp = 0.0f;
+		}
+		TargetDistance += delta_time * 1.5f * (1.0 - cos(distanceRamp * PI_F)) * distanceSpeed;
+		TargetRotation += delta_time * 1.5f * (1.0 - cos(rotationRamp * PI_F)) * rotationSpeed;
+
+		if (GGame::g_game->control_map->IsActionPerformed(BINDABLE_ACTION_MOVE_LEFT))
+		{
+			TargetRotation += delta_time * 2.0f;
+		}
+		if (GGame::g_game->control_map->IsActionPerformed(BINDABLE_ACTION_MOVE_RIGHT))
+		{
+			TargetRotation -= delta_time * 2.0f;
+		}
+		if (GGame::g_game->control_map->IsActionPerformed(BINDABLE_ACTION_MOVE_FORWARDS))
+		{
+			TargetDistance += delta_time * WORLD_ROOM_CAMERA_KEY_ZOOM_SPEED;
+		}
+		if (GGame::g_game->control_map->IsActionPerformed(BINDABLE_ACTION_MOVE_BACKWARDS))
+		{
+			TargetDistance -= delta_time * WORLD_ROOM_CAMERA_KEY_ZOOM_SPEED;
+		}
+		if (TargetDistance < 0.0f)
+		{
+			TargetDistance = 0.0f;
+		}
+		if (TargetDistance > 1.5)
+		{
+			TargetDistance = 1.5f;
+		}
+		RotationZoomer.SetDestination(TargetRotation, WORLD_ROOM_CAMERA_ZOOM_TIME);
+		DistanceZoomer.SetDestination(TargetDistance, WORLD_ROOM_CAMERA_ZOOM_TIME);
+		RotationZoomer.Update(delta_time);
+		DistanceZoomer.Update(delta_time);
+
+		current_pos = nearPos + (farPos - nearPos) * DistanceZoomer.GetCurrentValue();
+		CurrentFoc = nearFoc + (farFoc - nearFoc) * DistanceZoomer.GetCurrentValue();
+		LHMatrix rotation;
+		rotation.SetRotationY(RotationZoomer.GetCurrentValue());
+		rotation.TransformPoint(current_pos);
+		rotation.TransformPoint(CurrentFoc);
+		ZoomScale.y = 0.0f;
+		ZoomScale.x = 0.0f;
+		if (ZoomProgress > 0.0f)
+		{
+			if (ZoomProgress > 1.0f)
+			{
+				ZoomProgress = 1.0f;
+			}
+			float blend = (1.0 - cos(ZoomProgress * PI_F)) * 0.5;
+			current_pos += (ZoomPosition - current_pos) * blend;
+			CurrentFoc += (ZoomFocus - CurrentFoc) * blend;
+			ZoomScale.x += ZoomProgress * 0.2f;
+			ZoomScale.y += ZoomProgress * 0.2f;
+		}
+		else
+		{
+			ZoomProgress = 0.0f;
+		}
+
+		if (PrevMouseMessage == 0 && button_state != 0 && door >= 0 && door != WORLD_ROOM_DOOR_NO_ROOM)
+		{
+			SelectedDoor = door;
+			DoorOffsets[0] = LHPoint(100.0f, 8.0f, 0.0f);
+			DoorOffsets[1] = LHPoint(120.0f, 10.0f, 0.0f);
+			Pos0x39c = LHPoint(0.0f, 25.0f, 0.0f);
+			Foc0x3a8 = LHPoint(15.0f, 20.0f, 0.0f);
+			LHMatrix doorRotation;
+			doorRotation.SetRotationY(SelectedDoor * PI_F * 0.25f);
+			doorRotation.TransformPoint(Pos0x39c);
+			doorRotation.TransformPoint(Foc0x3a8);
+			doorRotation.TransformPoint(DoorOffsets[0]);
+			doorRotation.TransformPoint(DoorOffsets[1]);
+			NextState = INNER_CAMERA_STATE_THROUGH_DOOR;
+			switch (SelectedDoor)
+			{
+			case WORLD_ROOM_DOOR_CREATURE:
+				TargetRoom = TEMPLE_ROOM_CREATURE;
+				break;
+			case WORLD_ROOM_DOOR_GAME_OPTIONS:
+				TargetRoom = TEMPLE_ROOM_GAME_OPTIONS;
+				break;
+			case WORLD_ROOM_DOOR_CHALLENGE:
+				TargetRoom = TEMPLE_ROOM_CHALLENGE;
+				break;
+			case WORLD_ROOM_DOOR_UNIVERSE:
+				TargetRoom = TEMPLE_ROOM_UNIVERSE;
+				break;
+			case WORLD_ROOM_DOOR_CREDITS:
+				TargetRoom = TEMPLE_ROOM_CREDITS;
+				break;
+			case WORLD_ROOM_DOOR_SAVE_GAME:
+				TargetRoom = TEMPLE_ROOM_SAVE_GAME;
+				break;
+			default:
+				TargetRoom = TEMPLE_ROOM_COUNT;
+				break;
+			}
+			if (TargetRoom != TEMPLE_ROOM_COUNT && GGame::g_game->temple->rooms[TargetRoom] != NULL)
+			{
+				TempleRoom* targetRoom =
+					TargetRoom != TEMPLE_ROOM_COUNT ? GGame::g_game->temple->rooms[TargetRoom] : NULL;
+				if (!targetRoom->IsAvailable())
+				{
+					NextState = State;
+					if (GGame::g_game->temple->HelpSuppressed == 0)
+					{
+						GScript::StopHelpScripts();
+						Temple::StartTempleScript("CitadelWorldRoomNotAvailable");
+					}
+				}
+			}
+		}
+		break;
+	}
+	default:
+		InnerCamera::UpdateMain(room, delta_time, button_state, right_button, coord, pressed_outside_control);
+		break;
+	}
+}
