@@ -38,6 +38,11 @@ public:
 
 	// BW1W120 0055f090 BW1M119 inlined
 	ParticleChainJoint() : ParentChain(NULL), JointIndex(0), RandJitter(5.0f), JitterEnabled(false) {}
+	// BW1W120 inlined BW1M119 inlined
+	ParticleChainJoint(Chain* chain, uint32_t joint_index)
+		: ParentChain(chain), JointIndex(joint_index), RandJitter(5.0f), JitterEnabled(false)
+	{
+	}
 };
 
 #endif /* BW1_DECOMP_PARTICLE_CHAIN_JOINT_INCLUDED_H */
