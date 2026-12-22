@@ -1,6 +1,38 @@
 #include "WorldRoomCamera.h"
 
+#include <math.h>    /* For atan2, cos, fabs, sin, sqrt */
+#include <windows.h> /* For HINSTANCE */
+
+#include <chlasm/Enum.h> /* For enum IMMERSION_EFFECT_TYPE */
+
+#include <Lionhead/LH3DLib/development/LH3DCamera.h> /* For struct LH3DCamera */
+#include <Lionhead/LH3DLib/development/LH3DIsland.h> /* For struct LH3DIsland */
+#include <Lionhead/LH3DLib/development/LH3DMath.h>   /* For PI_F */
+#include <Lionhead/LH3DLib/development/LH3DTech.h>   /* For struct LH3DTech */
+#include <Lionhead/LH3DLib/development/LHMatrix.h>   /* For struct LHMatrix */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>          /* For LHSys::TheSystem */
+
+#include "BindableAction.h"  /* For enum BINDABLE_ACTIONS */
 #include "ColourConstants.h" /* For White */
+#include "ControlMap.h"      /* For struct ControlMap */
+#include "Game.h"            /* For class GGame */
+#include "Interface.h"       /* For class GInterface */
+#include "MiniMap.h"         /* For class MiniMap */
+#include "Script.h"          /* For class GScript */
+#include "Temple.h"          /* For struct Temple */
+#include "WorldRoom.h"       /* For class WorldRoom */
+
+void WorldRoomCamera::Init(char* file_name)
+{
+	InnerCamera::Init(file_name);
+	SelectedDoor = -1;
+	ZoomProgress = 0.0f;
+	TargetRotation = 0.0f;
+	TargetDistance = 0.5f;
+	LeavingCitadel = false;
+	RotationZoomer.SetPosition(TargetRotation);
+	DistanceZoomer.SetPosition(TargetDistance);
+}
 
 void WorldRoomCamera::Close()
 {
