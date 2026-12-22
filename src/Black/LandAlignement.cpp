@@ -23,7 +23,8 @@
 
 #include "Audio.h"    /* For GAudio::Alignment */
 #include "GameInfo.h" /* For GGameInfo::Info */
-#include "Global.h"   /* For GGlobal::Global */
+#include "GameThingWithPos.h"
+#include "Global.h" /* For GGlobal::Global */
 #ifdef VERSION_BW1WCI
 #include "Intro.h"
 #endif
@@ -98,16 +99,19 @@ bool32_t GLandAlignement::Close()
 
 void GLandAlignement::ComputeLight()
 {
-	int index = (int)Alignement;
-	int amount = (int)((Alignement - index) * 256.0f);
-	int next = min(LAND_ALIGNEMENT_COLOUR_COUNT - 1, index + 1);
-	LightColour = LH3D_BLEND_COLOR_AND_ALPHA(Colours[index], Colours[next], amount);
+	int      index = (int)Alignement;
+	int      amount = (int)((Alignement - index) * LAND_ALIGNEMENT_BLEND_SCALE);
+	int      next = min(LAND_ALIGNEMENT_COLOUR_COUNT - 1, index + 1);
+	uint32_t alpha = LH3D_BLEND_COLOR_AND_ALPHA(Colours[index], Colours[next], amount);
+	LightColour = (LH3D_BLEND_COLOR(Colours[index], Colours[next], amount) & LH3D_COLOR_RGB_MASK) |
+	              (alpha & LH3D_COLOR_ALPHA_MASK);
 	LH3DColor darkness = LandCell::g_darkness_to_color[LAND_CELL_MAX_DARKNESS];
 	LH3DColor colour = LightColour;
 	colour.r = colour.r * darkness.r >> 8;
 	colour.g = colour.g * darkness.g >> 8;
 	colour.b = colour.b * darkness.b >> 8;
-	LightColour = LH3D_BLEND_COLOR(colour.GetColor(), 0x808080, 70) | (colour.a << 24);
+	LightColour =
+		LH3D_BLEND_COLOR(colour.GetColor(), LAND_ALIGNEMENT_GREY_COLOUR, LAND_ALIGNEMENT_GREY_BLEND) | (colour.a << 24);
 }
 
 void GLandAlignement::UpdateTime(float time_increment, float delta_time)
@@ -243,10 +247,7 @@ void __stdcall GLandAlignement::SetTime(float time, float speed)
 
 void CloudInSky::Open()
 {
-	if (NumClouds > CLOUD_IN_SKY_MAX_CLOUDS)
-	{
-		NumClouds = CLOUD_IN_SKY_MAX_CLOUDS;
-	}
+	NumClouds = min(CLOUD_IN_SKY_MAX_CLOUDS, NumClouds);
 	NumCloudsToDraw = NumCloudsAllocated = NumClouds;
 	const long cloudBytes = NumClouds * sizeof(CloudInSky);
 	Clouds = (CloudInSky*)LH3DMem::Alloc(cloudBytes);

@@ -41441,6 +41441,7 @@ _$S_00C3AAE8 = .data:0x00C3AAE8; // type:object size:0x8 scope:local
 ?HandAnimFinished@Intro@@2HA = .data:0x00C3ADA4; // type:object size:0x4 scope:global
 ?Current@PetitNavire@@2PAV1@A = .data:0x00C3ADC4; // type:object size:0x4 scope:global
 ?InfoList@GJobInfo@@2PAV1@A = .data:0x00C3ADD8; // type:object size:0x580 scope:global
+_UnusedStatic = .data:0x00C3B35C; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00C3B360; // type:object size:0x4 scope:local
 _EighthScale = .data:0x00C3B364; // type:object size:0x4 scope:local
 _PI_OVER_2 = .data:0x00C3B368; // type:object size:0x4 scope:local
