@@ -77,7 +77,7 @@ Lionhead/LHLog/ver4.0/LHLogProps.cpp:
 
 Lionhead/LHLog/ver4.0/LHVersion.cpp:
 	.text       start:0x10006300 end:0x10008D00
-	.text$x     start:0x10014090 end:0x100140B0
+	.text$x     start:0x10014090 end:0x100140A8
 	.text$yc    start:0x100140D0 end:0x100140F0
 	.text$yd    start:0x10014110 end:0x10014120
 	.rdata      start:0x10018644 end:0x10018E43 align:4
