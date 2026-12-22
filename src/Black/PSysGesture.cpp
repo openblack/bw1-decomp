@@ -1010,7 +1010,7 @@ bool ZR_ChainGesture::ModifyAtomCollection(AtomCollection* collection) const
 				continue;
 			}
 		}
-		if (data->Emitting)
+		else
 		{
 			if (!parent->Active)
 			{
