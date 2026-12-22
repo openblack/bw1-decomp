@@ -416,16 +416,16 @@ public:
 	void UpdateIncomingText()
 	{
 		NumIncoming = IncomingList.count;
-		if (NumIncoming > 0 && IncomingList.GetHead() != NULL)
+		if (NumIncoming > 0 && GetTopIncoming() != NULL)
 		{
-			wcsncpy(IncomingText->label, IncomingList.GetHead()->Text, 0xff);
+			wcsncpy(IncomingText->label, GetTopIncoming()->Text, 0xff);
 			IncomingText->label[0xff] = 0;
 		}
 	}
 	// BW1W120 inlined BW1M119 0132e160
 	INCOMINGTEXTTYPE GetTopIncomingType()
 	{
-		IncomingBubbleInfo* info = IncomingList.GetHead();
+		IncomingBubbleInfo* info = GetTopIncoming();
 		if (info != NULL)
 			return info->Type;
 		return INCOMINGTEXTTYPE_NONE;
