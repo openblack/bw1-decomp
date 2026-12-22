@@ -24,6 +24,8 @@ class Base;
 class Creature;
 class Object;
 class WorshipSpellIcon;
+class OneOffSpellSeed;
+class LHOSFile;
 class CPDesireNodeInfo;
 class CPDesireNode;
 class CPDecisionPlayer;
@@ -41,7 +43,9 @@ class PlayerSubAction;
 class PlayerSubActionArgument;
 class GameOSFile;
 
-#define COMPUTER_PLAYER_SCRIPT_PAUSE_TIME 60.0f
+#define COMPUTER_PLAYER_SCRIPT_PAUSE_TIME   60.0f
+#define COMPUTER_PLAYER_THOUGHT_DELAY_TURNS 30
+#define COMPUTER_PLAYER_MIN_DESIRE          0.001f
 
 #define COMPUTER_PLAYER_MIN_FIELD_DESIRE           0.1f
 #define COMPUTER_PLAYER_FOOD_RATIO_BIAS            0.001f
@@ -76,6 +80,13 @@ public:
 
 	// BW1W120 0055e2d0 BW1M119 inlined
 	GComputerAttitudeToPlayer() { Attitude = 1.0f; }
+
+	// Non-virtual methods
+
+	// BW1W120 00658890 BW1M119 null
+	bool SaveAttitude(LHOSFile& file);
+	// BW1W120 006588b0 BW1M119 null
+	bool LoadAttitude(LHOSFile& file);
 };
 
 class GComputerPlayer;
@@ -129,34 +140,47 @@ public:
 	virtual int GetNumChildren();
 };
 
+enum COMPUTER_PLAYER_PROCESS_MODE
+{
+	COMPUTER_PLAYER_PROCESS_MODE_SIMPLE,
+	COMPUTER_PLAYER_PROCESS_MODE_INTERRUPTIBLE,
+};
+
 class GComputerPlayer : public GameThingWithPos
 {
 public:
 	GPlayer*                          Player;
 	CPDecisionPlayer*                 DecisionPlayer;
-	uint32_t                          field_0x30;
+	COMPUTER_PLAYER_PROCESS_MODE      ProcessMode; /* 0x30 */
 	PlayerActionState*                ActionState;
 	LHLinkedList<GComputerSpellCast*> SpellCasts;
 	LHLinkedList<GComputerSeen*>      Seen;
 	LHListHead<GComputerLookAndLearn> LookAndLearn;
 	LHListHead<GComputerPlayerQueue>  Queue;
-	float                             HandSpeed; /* 0x58 */
-	uint8_t                           field_0x5c[0xb8];
-	uint32_t                          ImpressiveMagicNeed;    /* 0x114 */
-	uint32_t                          CompassionateMagicNeed; /* 0x118 */
-	uint32_t                          AggressiveMagicNeed;    /* 0x11c */
-	uint8_t                           field_0x120[0x98];
-#ifdef VERSION_BW1WCI
-	uint8_t field_0x1b8[0x8];
-#endif
-	bool32_t Active;
-	bool32_t Paused;
-	uint8_t  field_0x1c0[0x10];
-	int8_t   CreatureSizeMode;
-	uint8_t  field_0x1d1[0x2b];
+	float                             HandSpeed;                         /* 0x58 */
+	float                             SeenRadius;                        /* 0x5c */
+	uint32_t                          MaxSeen;                           /* 0x60 */
+	bool32_t                          Initialised;                       /* 0x64 */
+	uint32_t                          CastRequestCount[MAGIC_TYPE_LAST]; /* 0x68 */
+	float                             MaxRequestedCastCost;              /* 0x110 */
+	uint32_t                          ImpressiveMagicNeed;               /* 0x114 */
+	uint32_t                          CompassionateMagicNeed;            /* 0x118 */
+	uint32_t                          AggressiveMagicNeed;               /* 0x11c */
+	uint8_t                           field_0x120[0x94];
+	uint32_t                          NothingToDoTurn; /* 0x1b4 */
+	bool32_t                          Active;
+	bool32_t                          Paused;
+	bool32_t                          DecisionsPaused;   /* 0x1c0 */
+	bool32_t                          ProcessAllDesires; /* 0x1c4 */
+	bool32_t                          WasBusy;           /* 0x1c8 */
+	uint32_t                          field_0x1cc;
+	int8_t                            CreatureSizeMode;
+	uint32_t                          field_0x1d4;
+	GComputerAttitudeToPlayer*        AttitudeToPlayer[0x8];  /* 0x1d8 */
+	bool                              PerformingForcedAction; /* 0x1f8 */
 
 	// BW1W120 00656d40 BW1M119 014b0ad0
-	GComputerPlayer(GPlayer* player, float param_2, float param_3, unsigned long param_4);
+	GComputerPlayer(GPlayer* player, float hand_speed, float seen_radius, unsigned long max_seen);
 	// BW1W120 00656e60 BW1M119 014b09b0
 	void Init();
 	// BW1W120 006572c0 BW1M119 014afe20
@@ -171,13 +195,43 @@ public:
 	bool32_t GiveChildObjectToRelevantObject(CPDesireNode& node);
 	// BW1W120 006581d0 BW1M119 01070c50
 	void ValidateLookAndLearn();
+	// BW1W120 00658010 BW1M119 null
+	void DropObjectInHand(CPDesireNode& node);
+	// BW1W120 00658030 BW1M119 null
+	void ClearCastRequested(MAGIC_TYPE type);
+	// BW1W120 006583d0 BW1M119 null
+	GComputerLookAndLearn* FindLookAndLearn(GameThing* object);
+	// BW1W120 00658770 BW1M119 null
+	void RequestCast(MAGIC_TYPE type);
+	// BW1W120 006588f0 BW1M119 014acc50
+	float GetMyCreaturesDesireToLearnSpell(MAGIC_TYPE magic_type);
+	// BW1W120 00656c60 BW1M119 null
+	float FindSeenSpellSeed(MAGIC_TYPE magic_type, OneOffSpellSeed** seed);
 	// BW1W120 006588d0 BW1M119 014ace40
 	void OnEndOfClearMap();
+	// BW1W120 00657060 BW1M119 014b03b0
+	void InGameInit();
+	// BW1W120 006573d0 BW1M119 null
+	void fn_006573D0();
+	// BW1W120 006573e0 BW1M119 inlined
+	void ProcessActionState();
+	// BW1W120 00657d90 BW1M119 014ae4b0
+	void ProcessSeen();
+	// BW1W120 006589f0 BW1M119 014acaf0
+	void ProcessLeashes();
+	// BW1W120 00658b70 BW1M119 014ac610
+	bool IsGameInPause();
+	// BW1W120 00665c70 BW1M119 01070b00
+	void ValidateSpells();
+	// BW1W120 00658020 BW1M119 014ae250
+	void SetCastRequested(MAGIC_TYPE type);
+	// BW1W120 00658700 BW1M119 014ad1f0
+	float CastEffectivenessAtPos(const MapCoords& pos, MAGIC_TYPE type);
 
 	// Override methods
 
 	// BW1W120 00656f20 BW1M119 014b06a0
-	virtual void ToBeDeleted(int param_1);
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 0055e3b0 BW1M119 0149d0b0
 	virtual GPlayer* GetPlayer() { return Player; }
 	// BW1W120 0055e380 BW1M119 014b3440
@@ -213,7 +267,7 @@ public:
 	// BW1W120 00657fe0 BW1M119 010572a0
 	MapCoords GetHandPos();
 	// BW1W120 00658510 BW1M119 014ad590
-	void ForceComputerPlayerToMoveToPointAndPause(LHPoint& point, float pause_time);
+	void ForceComputerPlayerToMoveToPointAndPause(LHPoint& point, float hand_speed);
 	// BW1W120 006583f0 BW1M119 inlined
 	void SetSpeed(float speed);
 	// BW1W120 00658410 BW1M119 014ad840
@@ -221,9 +275,11 @@ public:
 	// BW1W120 00658490 BW1M119 014ad6f0
 	void ForceComputerPlayerToPointAndPauseDirectY(LHPoint& point);
 	// BW1W120 00658590 BW1M119 014ad420
-	void ForceComputerPlayerToMoveToPointAndPauseDirectYInterpolation(LHPoint& point, float pause_time);
+	void ForceComputerPlayerToMoveToPointAndPauseDirectYInterpolation(LHPoint& point, float hand_speed);
 	// BW1W120 00658610 BW1M119 014ad3d0
 	void Pause(bool32_t paused);
+	// BW1W120 006587c0 BW1M119 inlined
+	void ClearAction();
 	// BW1W120 00658b30 BW1M119 014ac700
 	void ClearActionAndQueue();
 
@@ -511,12 +567,16 @@ public:
 	float GetDesireDistanceModifier(float distance, float max_distance);
 	// BW1W120 00657f50 BW1M119 014ae360
 	float GetDesireDistanceModifier(GameThingWithPos* object);
+	// BW1W120 00657f90 BW1M119 null
+	float GetDesireDistanceModifier(const MapCoords& pos);
 	// BW1W120 00657fd0 BW1M119 014ae2f0
 	float GetMaxDistance();
 	// BW1W120 inlined BW1M119 inlined
 	float GetHandSpeed() { return HandSpeed; }
 	// BW1W120 00658630 BW1M119 014ad270
 	float ActionEffectivenessAtPos(const MapCoords& pos);
+	// BW1W120 00658710 BW1M119 null
+	float ActionEffectivenessAtPosTowards(const MapCoords& towards, const MapCoords& pos);
 	// BW1W120 00665460 BW1M119 015e0f50
 	float DesireToThrowObjectToDamageCreature(Object* object);
 	// BW1W120 006654b0 BW1M119 015e0e60
@@ -710,13 +770,15 @@ public:
 	void Destroy(GComputerPlayer& player);
 	// BW1W120 006644d0 BW1M119 01070f80
 	static void ValidateAll(GComputerPlayer& player);
+	// BW1W120 00664480 BW1M119 014c55c0
+	static bool ForceNext(GComputerPlayer& player);
 };
 
 class GComputerSeen : public GameThing
 {
 public:
 	GameThing* Target;
-	uint32_t   field_0x18;
+	uint32_t   SeenTurn; /* 0x18 */
 
 	// Override methods
 
@@ -731,6 +793,14 @@ public:
 
 	// BW1W120 00656a20 BW1M119 inlined
 	bool32_t IsTargetAvailable();
+	// BW1W120 00656a30 BW1M119 01070e10
+	static void ValidateAll(LHLinkedList<GComputerSeen*>& list);
+	// BW1W120 00656aa0 BW1M119 014b1160
+	static void CleanList(LHLinkedList<GComputerSeen*>& list, unsigned long max_age);
+	// BW1W120 00656b30 BW1M119 014b1030
+	static GComputerSeen* GetComputerSeen(LHLinkedList<GComputerSeen*>& list, GameThing* thing);
+	// BW1W120 006569f0 BW1M119 014b1360
+	GComputerSeen(GameThing* target);
 
 	// BW1W120 inlined BW1M119 inlined
 	GComputerSeen() {}
@@ -777,10 +847,10 @@ public:
 	float                          HandSpeed;      /* 0x68 */
 	GComputerPlayer*               ComputerPlayer; /* 0x6c */
 	uint32_t                       field_0x70;
-	GameThingWithPos*              SpellTarget;            /* 0x74 */
-	float                          GestureProgress;        /* 0x78 */
-	LHPoint                        HandPointBeforeGesture; /* 0x7c */
-	bool32_t                       field_0x88;
+	GameThingWithPos*              SpellTarget;             /* 0x74 */
+	float                          GestureProgress;         /* 0x78 */
+	LHPoint                        HandPointBeforeGesture;  /* 0x7c */
+	bool32_t                       Uninterruptible;         /* 0x88 */
 	char                           FailureText[0x100];      /* 0x8c */
 	char                           SetupFailureText[0x100]; /* 0x18c */
 
@@ -1157,17 +1227,21 @@ class CPDesireNode
 public:
 	float                       Suppression;
 	float                       Personality;
-	CPDesireNodeInfo*           Info;   /* 0x8 */
-	CPDesireNode*               Parent; /* 0xc */
-	uint8_t                     field_0x10[0xc];
-	PlayerSubActionArgument     Argument; /* 0x1c */
-	float                       field_0x90;
-	GameThing*                  RelevantObject; /* 0x94 */
+	CPDesireNodeInfo*           Info;              /* 0x8 */
+	CPDesireNode*               Parent;            /* 0xc */
+	uint32_t                    LastProcessedTurn; /* 0x10 */
+	uint32_t                    LastPerformedTurn; /* 0x14 */
+	bool32_t                    Enabled;           /* 0x18 */
+	PlayerSubActionArgument     Argument;          /* 0x1c */
+	float                       LearntValue;       /* 0x90 */
+	GameThing*                  RelevantObject;    /* 0x94 */
 	uint32_t                    field_0x98;
-	LHLinkedList<CPDesireNode*> Children; /* 0x9c */
-	uint32_t                    field_0xa4;
+	LHLinkedList<CPDesireNode*> Children;      /* 0x9c */
+	float                       Desire;        /* 0xa4 */
 	CPDesireNode*               RelevantChild; /* 0xa8 */
 
+	// BW1W120 00655b90 BW1M119 014b2e00
+	CPDesireNode(CPDesireNodeInfo* info, CPDesireNode* parent);
 	// BW1W120 00655c20 BW1M119 014b2c20
 	~CPDesireNode();
 	// BW1W120 00655cb0 BW1M119 014b2bb0
@@ -1178,6 +1252,46 @@ public:
 	CPDesireNode* GetRelevantChild();
 	// BW1W120 00655cf0 BW1M119 014b2a30
 	GameThing* GetChildObject();
+	// BW1W120 00655a50 BW1M119 014b3330
+	float CallProcessIntensity(GComputerPlayer* player);
+	// BW1W120 00655df0 BW1M119 014b2830
+	float Process(GComputerPlayer* player);
+	// BW1W120 00655eb0 BW1M119 014b26f0
+	void CallChildren(GComputerPlayer* player);
+	// BW1W120 00655f60 BW1M119 014b2600
+	void UpdateSuppression();
+	// BW1W120 00656010 BW1M119 014b2550
+	float ProcessWhenApplicable(GComputerPlayer* player);
+	// BW1W120 00656040 BW1M119 014b24a0
+	bool32_t IsProcessedThisGameTurn();
+	// BW1W120 00656080 BW1M119 014b23c0
+	bool32_t PerformAction(GComputerPlayer* player);
+	// BW1W120 006560d0 BW1M119 014b2340
+	bool32_t IsCallProcessIntensity();
+	// BW1W120 00656120 BW1M119 014b22b0
+	bool32_t IsCallPerformAction();
+	// BW1W120 00656170 BW1M119 014b21b0
+	bool32_t CallPerformAction(GComputerPlayer* player);
+	// BW1W120 006562a0 BW1M119 014b2170
+	CPDesireNodeInfo* GetInfo() const;
+	// BW1W120 006563d0 BW1M119 014b2120
+	bool32_t IsChildren();
+	// BW1W120 006563e0 BW1M119 014b20a0
+	bool32_t PerformDecidedAction(GComputerPlayer* player);
+	// BW1W120 00655d10 BW1M119 null
+	void SetEnabledOfTree(bool32_t enabled);
+	// BW1W120 00655fd0 BW1M119 null
+	void ClearUnavailableObjects();
+	// BW1W120 00656220 BW1M119 null
+	int CallCheatFunction(GComputerPlayer* player);
+	// BW1W120 006562b0 BW1M119 null
+	CPDesireNode* GetRootNode();
+	// BW1W120 006562d0 BW1M119 null
+	CPDesireNode* GetTopLayerNode();
+	// BW1W120 006562f0 BW1M119 null
+	bool32_t IsInTree(CPDesireNode* node);
+	// BW1W120 00656330 BW1M119 null
+	float GetTimeSinceProcessed();
 	// BW1W120 00656400 BW1M119 014b1f50
 	bool32_t Save(GameOSFile& file);
 	// BW1W120 006564b0 BW1M119 014b1e10
@@ -1191,14 +1305,72 @@ public:
 	GameThing*             Object;
 	uint32_t               Duration; /* 0x8 */
 	float*                 Value;
-	float                  field_0x10;
+	float                  StartValue; /* 0x10 */
 	float                  LastValue;
 	uint32_t               StartTurn; /* 0x18 */
-	uint32_t               field_0x1c;
-	GComputerLookAndLearn* next; /* 0x20 */
+	int                    Count;     /* 0x1c */
+	GComputerLookAndLearn* next;      /* 0x20 */
 
+	// BW1W120 00658250 BW1M119 null
+	GComputerLookAndLearn(CPDesireNode* node, GameThing* object, float& value, int count, unsigned long time);
 	// BW1W120 00658290 BW1M119 014ad990
 	bool32_t UpdateAndValidate();
+};
+
+enum PLAYER_ACTION;
+enum PLAYER_DESIRE;
+enum PLAYER_INTERACTS_WITH;
+
+class CPObject : public CPDesireNode
+{
+public:
+	// BW1W120 00656820 BW1M119 014b1880
+	CPObject(PLAYER_ACTION action, unsigned long index, CPDesireNode* parent);
+	// BW1W120 00656860 BW1M119 inlined
+	long GetChildIndex(unsigned long action, unsigned long index);
+};
+
+class CPAction : public CPDesireNode
+{
+public:
+	// BW1W120 00656720 BW1M119 014b1960
+	CPAction(PLAYER_DESIRE desire, unsigned long index, CPDesireNode* parent);
+	// BW1W120 00656800 BW1M119 inlined
+	long GetChildIndex(unsigned long desire, unsigned long index);
+};
+
+class CPDesire : public CPDesireNode
+{
+public:
+	// BW1W120 00656640 BW1M119 014b1af0
+	CPDesire(PLAYER_INTERACTS_WITH top_layer, unsigned long index, CPDesireNode* parent);
+	// BW1W120 00656560 BW1M119 inlined
+	long GetChildIndex(unsigned long top_layer, unsigned long index);
+};
+
+class CPDesireTopLayer : public CPDesireNode
+{
+public:
+	// BW1W120 00656580 BW1M119 014b1c90
+	CPDesireTopLayer(PLAYER_INTERACTS_WITH top_layer, CPDesireNode* parent);
+};
+
+class CPDecisionPlayer : public CPDesireNode
+{
+public:
+	uint32_t field_0xac;
+	uint32_t field_0xb0;
+	float    PerformedDesire; /* 0xb4 */
+
+	// BW1W120 00656880 BW1M119 014b15f0
+	CPDecisionPlayer();
+
+	// BW1W120 00656930 BW1M119 inlined
+	float ProcessOneGameTurn(GComputerPlayer* player);
+	// BW1W120 00656950 BW1M119 014b1550
+	bool32_t PerformDecidedAction(GComputerPlayer* player);
+	// BW1W120 00656980 BW1M119 014b1400
+	float NewProcessOneGameTurn(GComputerPlayer* player);
 };
 
 #endif /* BW1_DECOMP_PLAYER_COMPUTER_INCLUDED_H */

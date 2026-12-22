@@ -72,7 +72,7 @@ bool32_t GComputerSeen::Load(GameOSFile& file)
 	if (GameThing::Load(file))
 	{
 		file.ReadPtr((GameThing**)&Target);
-		file.ReadIt(field_0x18);
+		file.ReadIt(SeenTurn);
 		return true;
 	}
 	return false;
@@ -83,7 +83,7 @@ bool32_t GComputerSeen::Save(GameOSFile& file)
 	if (GameThing::Save(file))
 	{
 		file.WritePtr(Target);
-		file.WriteIt(field_0x18);
+		file.WriteIt(SeenTurn);
 		return true;
 	}
 	return false;
