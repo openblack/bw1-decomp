@@ -53,17 +53,17 @@ bool ProcessGestureOrKey(wchar_t* text, float text_scale, float scale, float tex
                          float top, float fade_top, float right, float box_bottom, float fade_bottom, float bottom,
                          float z, float& y, float& height, LH3DColor& colour, LH3DColor& shadow_colour);
 
-// BW1W120 00e36114
+// BW1W120 00e36114 BW1M119 01b83a40
 static int ScrollOffset;
-// BW1W120 00e36124
+// BW1W120 00e36124 BW1M119 01b53a08
 static bool32_t ScrollTextureLoaded;
-// BW1W120 00e36128
+// BW1W120 00e36128 BW1M119 01b53a04
 static int field_0xe36128;
-// BW1W120 00e3612c
+// BW1W120 00e3612c BW1M119 01b53980
 static unsigned long ScrollLineCounter;
-// BW1W120 00e36130
+// BW1W120 00e36130 BW1M119 01b5397c
 static uint8_t FrameCounter;
-// BW1W120 00e3613c
+// BW1W120 00e3613c BW1M119 01b53964
 static int field_0xe3613c;
 
 float         TempleRoom::ScrollTextAreaWidth = 237.0f;

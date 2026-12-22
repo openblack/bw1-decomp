@@ -137,45 +137,45 @@ struct InnerRoom
 class TempleRoom
 {
 public:
-	// BW1W120 00c2a1c0
+	// BW1W120 00c2a1c0 BW1M119 019bb100
 	static BINDABLE_ACTIONS ToolTipAction;
-	// BW1W120 00c2a1c4
+	// BW1W120 00c2a1c4 BW1M119 019bb104
 	static unsigned long ToolTipText;
-	// BW1W120 00e36140
+	// BW1W120 00e36140 BW1M119 01b53960
 	static KEYALIGN ToolTipAlign;
-	// BW1W120 00c2a1b4
+	// BW1W120 00c2a1b4 BW1M119 019bb0f4
 	static float ScrollTextAreaWidth;
-	// BW1W120 00c2a1b8
+	// BW1W120 00c2a1b8 BW1M119 019bb0f8
 	static float ScrollTextAreaHeight;
-	// BW1W120 00c2a1bc
+	// BW1W120 00c2a1bc BW1M119 019bb0fc
 	static unsigned long ScrollVisibleLines;
-	// BW1W120 00e06038
+	// BW1W120 00e06038 BW1M119 01b53984
 	static wchar_t ScrollLine[TEMPLE_ROOM_SCROLL_LINE_LENGTH];
-	// BW1W120 00e060b8
+	// BW1W120 00e060b8 BW1M119 01b53a0c
 	static uint8_t ScrollTexturePixels[TEMPLE_ROOM_SCROLL_TEXTURE_PIXELS][3];
-	// BW1W120 00e360d8
+	// BW1W120 00e360d8 BW1M119 01b83a30
 	static LHPoint HandPosition;
-	// BW1W120 00e360f8
+	// BW1W120 00e360f8 BW1M119 01b5396c
 	static LHPoint HitUV;
-	// BW1W120 00e36104
+	// BW1W120 00e36104 BW1M119 01b83a0c
 	static unsigned long ScrollLineHeight;
-	// BW1W120 00e3610c
+	// BW1W120 00e3610c BW1M119 01b83a48
 	static bool32_t MouseHeld;
-	// BW1W120 00e36110
+	// BW1W120 00e36110 BW1M119 01b83a44
 	static int ScrollState;
-	// BW1W120 00e36118
+	// BW1W120 00e36118 BW1M119 01b83a3c
 	static int PressedControl;
-	// BW1W120 00e3611c
+	// BW1W120 00e3611c BW1M119 01b83a14
 	static bool DrawHandPending;
-	// BW1W120 00e36134
+	// BW1W120 00e36134 BW1M119 01b53978
 	static float HighlightTime;
-	// BW1W120 00e36138
+	// BW1W120 00e36138 BW1M119 01b53968
 	static GatheringText* ScrollFont;
-	// BW1W120 00e36120
+	// BW1W120 00e36120 BW1M119 01b83a10
 	static bool32_t RotateNameScrolls;
-	// BW1W120 00e360b8
+	// BW1W120 00e360b8 BW1M119 01b83a18
 	static LHPoint HandUp;
-	// BW1W120 00e360c8
+	// BW1W120 00e360c8 BW1M119 01b83a24
 	static LHPoint HandPos;
 
 	// Virtual methods
