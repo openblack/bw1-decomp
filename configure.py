@@ -1571,7 +1571,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/UniverseRoom.cpp"),
             GameCodeObject(Matching, "Black/UniverseRoomCamera.cpp"),
             GameCodeObject(Matching, "Black/Utils.cpp"),
-            GameCodeObject(NonMatching, "Black/UtilsMath.cpp", pch=False),
+            GameCodeObject(Matching, "Black/UtilsMath.cpp", pch=False),
             GameCodeObject(Matching, "Black/Version.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/Villager.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerCheck.cpp"),
