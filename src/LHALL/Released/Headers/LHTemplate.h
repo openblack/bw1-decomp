@@ -193,6 +193,27 @@ public:
 	unsigned long                   Count; /* 0x4 */
 };
 
+template <class T> class LHLinkedListIterator
+{
+public:
+	// BW1W120 inlined BW1M119 inlined
+	LHLinkedListIterator(LHLinkedNode<T>* node) { Node = node; }
+	// BW1W120 inlined BW1M119 inlined
+	LHLinkedListIterator(LHLinkedList<T>& list) { Node = list.GetStart(); }
+	// BW1W120 inlined BW1M119 inlined
+	bool MoreToDo() { return Node != NULL; }
+	// BW1W120 inlined BW1M119 inlined
+	T Get() { return Node->Data; }
+	// BW1W120 inlined BW1M119 inlined
+	LHLinkedListIterator operator++(int)
+	{
+		Node = Node->Next.Get();
+		return *this;
+	}
+
+	LHLinkedNode<T>* Node;
+};
+
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) (line)
 

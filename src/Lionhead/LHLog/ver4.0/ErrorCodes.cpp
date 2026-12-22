@@ -6,8 +6,6 @@
 
 #include "LHLogger.h"
 #include "LHSPrintf.h"
-#include "LHLogProps.h"
-#include "LHDebugStack.h"
 #include "ErrorCodes.h"
 
 #define DX_OK 0
