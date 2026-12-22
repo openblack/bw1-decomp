@@ -3,9 +3,13 @@
 
 #include "BigForest.h"
 #include "BuildingSite.h"
+#include "FelledTree.h"
 #include "Forest.h"
+#include "ObjectMovementConstants.h"
 #include "Player.h"
+#include "StoragePit.h"
 #include "Town.h"
+#include "TownInfo.h"
 #include "Tree.h"
 #include "Utils.h"
 #include "VillagerInfo.h"
@@ -15,27 +19,89 @@ bool32_t Villager::CheckSatisfyWoodDesire()
 {
 	BigForest* bigForest;
 	Forest*    forest;
-	switch (DecideHowToGetWood(0, &bigForest, &forest))
+	switch (DecideHowToGetWood(false, &bigForest, &forest))
 	{
-	case 1:
+	case WOOD_SOURCE_STORAGE_PIT:
 		return GotoStoragePitForDropOff();
-	case 2: {
-		MapCoords arrivePos = bigForest->GetArrivePos(this);
-		SetupMoveToOnFootpath(*bigForest, arrivePos, VILLAGER_STATE_ARRIVES_AT_BIG_FOREST);
-		return 1;
+	case WOOD_SOURCE_BIG_FOREST: {
+		SetupMoveToOnFootpath(*bigForest, bigForest->GetArrivePos(this), VILLAGER_STATE_ARRIVES_AT_BIG_FOREST);
+		return true;
 	}
-	case 3:
+	case WOOD_SOURCE_FOREST:
 		return VillagerGotoForest(forest, VILLAGER_STATE_FORESTER_ARRIVES_AT_FOREST);
 	}
-	return 0;
+	return false;
 }
 
-// BW1W120 0075f510 BW1M119 0158d660
 uint32_t Villager::DecideHowToGetWood(int forBuilding, BigForest** bigForest, Forest** forest)
 {
-	// TODO: deferred — calls the UNNAMED global fn_0053A1A0 (nearest-forest-with-trees
-	// search; symbols.txt has no name for it) so the call can't be reproduced by name.
-	return 0;
+	MapCoords   storagePos;
+	StoragePit* pit = GetStoragePit();
+	float       maxDistance = GTownInfo::GetInfo()->ForestSearchDistance;
+	uint32_t    woodInPit;
+	if (pit != NULL && pit->IsFunctional())
+	{
+		storagePos = pit->GetArrivePos();
+		woodInPit = pit->GetResource(RESOURCE_TYPE_WOOD);
+	}
+	else
+	{
+		Object* source = (Object*)GetTown()->GetTemporaryResourceStorePotOrPos(Pos, storagePos, RESOURCE_TYPE_WOOD);
+		woodInPit = source->GetResource(RESOURCE_TYPE_WOOD);
+	}
+
+	int16_t woodCapacity = GetWoodCapacity();
+	float   pitWeight;
+	float   forestWeight;
+	if (forBuilding)
+	{
+		forestWeight = WOOD_DESIRE_FOREST_BUILDING_WEIGHT;
+		if (woodInPit > GetWoodCapacity())
+			pitWeight = 1.0f;
+		else
+			pitWeight = 0.0f;
+	}
+	else
+	{
+		const GVillagerInfo* villagerInfo = GetInfo();
+		pitWeight = 1.0f - ((float)GetWoodCapacity() + WOOD_DESIRE_EPSILON) /
+		                       ((float)villagerInfo->MaxWoodCarried + WOOD_DESIRE_EPSILON);
+		forestWeight = 1.0f - pitWeight;
+	}
+
+	float pitDesire = GUtils::GetDistanceModifier(storagePos.GetDistance(Pos), maxDistance) * pitWeight;
+
+	Forest* nearest = NULL;
+	Town*   town = GetTown();
+	float   forestDesire;
+	if (town != NULL)
+	{
+		nearest = town->FindNearestForestToPos(Pos);
+		if (nearest != NULL)
+			forestDesire = GUtils::GetDistanceModifier(nearest->Pos.GetDistance(Pos), maxDistance) * forestWeight;
+	}
+	if (nearest == NULL)
+	{
+		nearest = Forest::FindClosestForest(Pos, maxDistance, false);
+		if (nearest != NULL)
+			forestDesire = GUtils::GetDistanceModifier(nearest->Pos.GetDistance(Pos), maxDistance) * forestWeight;
+		else
+			forestDesire = 0.0f;
+	}
+
+	if (pitDesire > forestDesire)
+		return WOOD_SOURCE_STORAGE_PIT;
+	if (forestDesire != 0.0f && nearest != NULL)
+	{
+		if (nearest->BigForestObject != NULL)
+		{
+			*bigForest = nearest->BigForestObject;
+			return WOOD_SOURCE_BIG_FOREST;
+		}
+		*forest = nearest;
+		return WOOD_SOURCE_FOREST;
+	}
+	return WOOD_SOURCE_NONE;
 }
 
 // BW1W120 0075f710 BW1M119 0158d600
@@ -56,79 +122,134 @@ bool32_t Villager::VillagerGotoForest(Forest* forest, VILLAGER_STATES state)
 	if (SetupMoveToWithHug(coords, state))
 	{
 		action.SetState(LIVING_ACTION_INDEX_TOP, VILLAGER_STATE_FORESTER_MOVE_TO_FOREST);
-		return 1;
+		return true;
 	}
-	return 0;
+	return false;
 }
 
-// BW1W120 0075f7d0 BW1M119 0158d2d0
 bool32_t Villager::ForesterMoveToForest()
 {
-	// TODO: deferred — calls the UNNAMED global fn_0074D6A0 (build MapCoords from angle) and
-	// the fn_0x0074cd70 GetDistanceInMetres copy; can't be reproduced by name yet.
-	return 1;
+	if (MoveToPos() == OBJECT_MOVE_RESULT_CHANGED_CELL && MoveState == MOVE_TO_STATES_MOVING)
+	{
+		short angleOffsets[3] = {-FORESTER_SEARCH_ANGLE_OFFSET, 0, FORESTER_SEARCH_ANGLE_OFFSET};
+		float bestDistance = FORESTER_TREE_SEARCH_START_DISTANCE;
+		Tree* bestTree = NULL;
+		for (int i = 0; i < 3; i++)
+		{
+			uint16_t  angle = (uint16_t)(GetGameAngle() + angleOffsets[i]);
+			MapCoords searchPos = Pos + GUtils::GetPosFromAngle(angle, FORESTER_NEARBY_TREE_DISTANCE);
+			Tree*     tree = dynamic_cast<Tree*>(searchPos.FindType(OBJECT_TYPE_FOREST_TREE, NULL));
+			while (tree != NULL)
+			{
+				if (tree->GetForest() != NULL)
+				{
+					float distance = GUtils::GetDistanceInMetres(tree->GetWorkingPos(this), searchPos);
+					if (distance < bestDistance)
+					{
+						bestDistance = distance;
+						bestTree = tree;
+					}
+				}
+				tree = dynamic_cast<Tree*>(searchPos.FindType(OBJECT_TYPE_FOREST_TREE, tree));
+			}
+		}
+		if (bestTree != NULL)
+			SetupMoveToWithHug(bestTree->GetWorkingPos(this), VILLAGER_STATE_FORESTER_ARRIVES_AT_FOREST);
+	}
+	return true;
 }
 
-// BW1W120 0075f930 BW1M119 0158d130
 bool32_t Villager::ForesterArrivesAtForest()
 {
 	Tree* tree;
 	switch (FindTreeNearVillager(&tree))
 	{
-	case 1: {
+	case FOUND_TREE_NONE: {
+		Forest* empty = Forest::FindClosestForest(Pos, FORESTER_EMPTY_FOREST_SEARCH_DISTANCE, true);
+		if (empty != NULL)
+			empty->ToBeDeleted(false);
+		break;
+	}
+	case FOUND_TREE_NEARBY: {
 		MapCoords coords = tree->GetWorkingPos(this);
 		return SetupMoveToWithHug(coords, VILLAGER_STATE_FORESTER_ARRIVES_AT_FOREST) != 0;
 	}
-	case 10:
+	case FOUND_TREE_TOUCHING:
 		TargetThing = NULL;
-		SetGameAngle(GameAngle - 0x124);
+		SetGameAngle(GameAngle - FORESTER_CHOP_ANGLE_OFFSET);
 		PlayAnimThenSetState(VILLAGER_STATE_FORESTER_CHOPS_TREE, 1);
-		return 1;
-		// case 0: TODO blocked — calls UNNAMED fn_0053A1A0(Pos, 50.0f, 1) then result->vtbl[0xc](0)
+		return true;
 	}
 	SetTopState(VILLAGER_STATE_FORESTER_FINISHED_FORESTERING);
 	return ForesterFinishedForestering();
 }
 
-// BW1W120 0075f9e0 BW1M119 0158cf60
 bool32_t Villager::ArrivesAtBigForest()
 {
-	// TODO: deferred — two void-mangled-but-returning symbol blockers (dispatcher, Rule 2):
-	//   Town::FindNearestForestToPos (?...@Town@@QAEXABVMapCoords@@@Z) reads eax as a Town*/owner;
-	//   BigForest::GetArrivePos (?...@BigForest@@QAEXPAVVillager@@@Z) returns MapCoords by value.
-	// Body: woodCap=GetWoodCapacity(); if (GetTown() && woodCap) { owner=GetTown()->FindNearestForestToPos(Pos);
-	//   if (owner) { bf=owner->BigForestObject; if (bf) { c=bf->GetArrivePos(this);
-	//     if (AreWeThere(c,0)) { r=bf->AddResource(WOOD,woodCap,0,0); if(r){PickupWood(r,bf->vtbl0x820());GotWoodDecideWhatToDo();} }
-	//     else { SetupMoveToWithHug(c, this->vtbl0xb04()); return 1; } } } }
-	//   SetTopState(DECIDE_WHAT_TO_DO); return 1;
-	return 1;
+	int   woodCapacity = GetWoodCapacity();
+	Town* town = GetTown();
+	if (town != NULL && woodCapacity != 0)
+	{
+		Forest* nearest = town->FindNearestForestToPos(Pos);
+		if (nearest != NULL)
+		{
+			BigForest* bigForest = nearest->BigForestObject;
+			if (bigForest != NULL)
+			{
+				MapCoords arrivePos = bigForest->GetArrivePos(this);
+				if (AreWeThere(arrivePos, 0.0f))
+				{
+					uint32_t wood = bigForest->RemoveResource(RESOURCE_TYPE_WOOD, woodCapacity, NULL, NULL);
+					if (wood != 0)
+					{
+						PickupWood((short)wood, (uint8_t)bigForest->GetCarriedTreeType());
+						GotWoodDecideWhatToDo();
+					}
+				}
+				else
+				{
+					SetupMoveToWithHug(arrivePos, GetFinalState());
+					return true;
+				}
+			}
+		}
+	}
+	SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
+	return true;
 }
 
-// BW1W120 0075fab0 BW1M119 0158cf10
 bool32_t Villager::ArrivesAtBigForestForBuilding()
 {
-	return 1;
+	return true;
 }
 
-// BW1W120 0075fac0 BW1M119 0158cdf0
 bool32_t Villager::ForesterChopsTree()
 {
-	// TODO: deferred — FelledTree::Create symbol mismatch. Body (from target asm):
-	//   if (!TargetThing) { if (FindTreeNearVillager(&tree)) { TargetThing = FelledTree::Create(tree, this);
-	//       tree->vtbl[0xc](0); return 1; } }
-	//   if (TargetThing && (((Tree*)TargetThing)->Flags & 0x40)>>... && TargetThing->vtbl[0x2c]() == 1) return 1;
-	//   TargetThing = 0; SetTopState(VILLAGER_STATE_FORESTER_CHOPS_TREE); return 1;
-	// FelledTree::Create is called CDECL returning FelledTree* (push this; push tree; call; add esp,8;
-	// TargetThing=eax) but symbols.txt mangles it ?Create@FelledTree@@QAEXPAVTree@@PAVObject@@@Z
-	// (thiscall, void). Dispatcher must re-mangle Create as a returning cdecl/static factory.
-	return 1;
+	if (TargetThing == NULL)
+	{
+		Tree* tree;
+		if (FindTreeNearVillager(&tree))
+		{
+			TargetThing = FelledTree::Create(tree, this);
+			tree->ToBeDeleted(false);
+			return true;
+		}
+	}
+	if (TargetThing != NULL && (((GameThingWithPos*)TargetThing)->Flags & GAME_THING_WITH_POS_FLAG_IN_PHYSICS) &&
+	    TargetThing->IsAvailable() == true)
+	{
+		return true;
+	}
+	TargetThing = NULL;
+	SetTopState(VILLAGER_STATE_FORESTER_FINISHED_FORESTERING);
+	return true;
 }
 
 // BW1W120 0075fb40 BW1M119 0158cd80
 bool32_t Villager::ForesterChopsTreeForBuilding()
 {
 	SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
-	return 1;
+	return true;
 }
 
 // BW1W120 0075fb60 BW1M119 0158ccf0
@@ -137,7 +258,7 @@ bool32_t Villager::ForesterFinishedForestering()
 	if (ResourceHeld[RESOURCE_TYPE_WOOD] > 0)
 		return GotWoodDecideWhatToDo();
 	SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
-	return 1;
+	return true;
 }
 
 // BW1W120 0075fb90 BW1M119 0158cc90
@@ -155,7 +276,7 @@ bool32_t Villager::TakeWoodFromPotForBuilding()
 // BW1W120 0075fbb0 BW1M119 0158cc00
 bool32_t Villager::TakeWoodFromPot()
 {
-	return 1;
+	return true;
 }
 
 // BW1W120 0075fbc0 BW1M119 0158cb10
@@ -170,7 +291,7 @@ bool32_t Villager::TakeWoodFromTree()
 		return ForesterArrivesAtForest();
 	}
 	SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
-	return 1;
+	return true;
 }
 
 // BW1W120 0075fc30 BW1M119 0158c980
@@ -200,18 +321,18 @@ bool32_t Villager::GotWoodDecideWhatToDo()
 }
 
 // BW1W120 0075fd00 BW1M119 0158c730
-bool32_t Villager::FindTreeNearVillager(Tree** found_tree)
+int Villager::FindTreeNearVillager(Tree** found_tree)
 {
-	MapCoords searchCoords = Pos;
-	float     bestDist = 99999.0f;
+	float     bestDist = FORESTER_NEAR_TREE_START_DISTANCE;
 	Tree*     bestTree = NULL;
+	MapCoords searchCoords = Pos;
 	long      spiralA = 1;
 	long      spiralB = 1;
-	int       count = 9;
+	int       count = FORESTER_NEAR_TREE_SPIRAL_SIZE;
 	do
 	{
 		Tree* tree = dynamic_cast<Tree*>(searchCoords.FindType(OBJECT_TYPE_FOREST_TREE, NULL));
-		if (tree != NULL && !(tree->Flags & 0x4000))
+		if (tree != NULL && !(tree->Flags & GAME_THING_WITH_POS_FLAG_INDESTRUCTIBLE))
 		{
 			MapCoords workPos = tree->GetWorkingPos(this);
 			float     dist = GUtils::GetDistanceInMetres(Pos, workPos);
@@ -224,16 +345,18 @@ bool32_t Villager::FindTreeNearVillager(Tree** found_tree)
 		searchCoords += *GUtils::Spiral(spiralA, spiralB);
 		--count;
 	} while (count != 0);
-	if (bestTree == NULL)
-		return 0;
-	*found_tree = bestTree;
-	MapCoords bp = bestTree->GetWorkingPos(this);
-	return IsTouching(bp) ? 10 : 1;
+	if (bestTree != NULL)
+	{
+		*found_tree = bestTree;
+		MapCoords bp = bestTree->GetWorkingPos(this);
+		return IsTouching(bp) ? FOUND_TREE_TOUCHING : FOUND_TREE_NEARBY;
+	}
+	return FOUND_TREE_NONE;
 }
 
 // BW1W120 0075fe20 BW1M119 0158c6c0
 bool32_t Villager::ExitForesting(unsigned char state)
 {
 	TargetThing = NULL;
-	return 1;
+	return true;
 }

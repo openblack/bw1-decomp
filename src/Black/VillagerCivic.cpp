@@ -163,13 +163,6 @@ bool32_t Villager::WaitForWood()
 
 bool32_t Villager::SetupGetBuildingSupplies(BuildingSite* site)
 {
-	enum WoodSource
-	{
-		WOOD_SOURCE_STORAGE_PIT = 1,
-		WOOD_SOURCE_BIG_FOREST = 2,
-		WOOD_SOURCE_FOREST = 3
-	};
-
 	BigForest* bigForest;
 	Forest*    forest;
 
