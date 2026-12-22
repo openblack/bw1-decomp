@@ -731,26 +731,26 @@ void HandGlows::Draw(LH3DCreature* creature)
 		LHPoint   grasp;
 		switch (type)
 		{
-		case HAND_GLOW_BODY_PART_LEFT_HAND:
-		case HAND_GLOW_BODY_PART_RIGHT_HAND:
-			bone = type == HAND_GLOW_BODY_PART_LEFT_HAND ? creature->GetLeftHand() : creature->RightHand;
+		case HAND_GLOW_TYPE_LEFT_HAND:
+		case HAND_GLOW_TYPE_RIGHT_HAND:
+			bone = type == HAND_GLOW_TYPE_LEFT_HAND ? creature->GetLeftHand() : creature->RightHand;
 			LH3DAnim::GetGraspPoint(matrices, creature->GetMesh(), grasp, bone);
 			break;
-		case HAND_GLOW_BODY_PART_BELLY:
+		case HAND_GLOW_TYPE_BELLY:
 			bone = creature->BellyBone;
 			break;
-		case HAND_GLOW_BODY_PART_HEAD:
+		case HAND_GLOW_TYPE_HEAD:
 			bone = creature->HeadBone;
 			break;
 		}
 
 		LHMatrix matrix = matrices[bone];
 		matrix.NormaliseMatrixOnly();
-		if (type == HAND_GLOW_BODY_PART_LEFT_HAND || type == HAND_GLOW_BODY_PART_RIGHT_HAND)
+		if (type == HAND_GLOW_TYPE_LEFT_HAND || type == HAND_GLOW_TYPE_RIGHT_HAND)
 		{
 			matrix.SetTranslateOnly(grasp);
 		}
-		else if (type == HAND_GLOW_BODY_PART_HEAD)
+		else if (type == HAND_GLOW_TYPE_HEAD)
 		{
 			glow->Time += (int)LH3DTech::g_game_time_inc * HandGlowHeadSpinSpeed * MILLISECONDS_TO_SECONDS;
 			float spin = glow->Time;
@@ -768,7 +768,7 @@ void HandGlows::Draw(LH3DCreature* creature)
 
 void LH3DCreature::UpdateHandGlows(LHSoundAction action)
 {
-	HAND_GLOW_TYPE type = HAND_GLOW_TYPE_0;
+	HAND_GLOW_TYPE type = HAND_GLOW_TYPE_LEFT_HAND;
 	switch (action)
 	{
 	case SOUND_ACTION_CREED_GLOW_LEFT_0:
@@ -776,21 +776,21 @@ void LH3DCreature::UpdateHandGlows(LHSoundAction action)
 	case SOUND_ACTION_CREED_GLOW_LEFT_50:
 	case SOUND_ACTION_CREED_GLOW_LEFT_75:
 	case SOUND_ACTION_CREED_GLOW_LEFT_100:
-		type = HAND_GLOW_TYPE_0;
+		type = HAND_GLOW_TYPE_LEFT_HAND;
 		break;
 	case SOUND_ACTION_CREED_GLOW_RIGHT_0:
 	case SOUND_ACTION_CREED_GLOW_RIGHT_25:
 	case SOUND_ACTION_CREED_GLOW_RIGHT_50:
 	case SOUND_ACTION_CREED_GLOW_RIGHT_75:
 	case SOUND_ACTION_CREED_GLOW_RIGHT_100:
-		type = HAND_GLOW_TYPE_2;
+		type = HAND_GLOW_TYPE_RIGHT_HAND;
 		break;
 	case SOUND_ACTION_CREED_GLOW_CENTRE_0:
 	case SOUND_ACTION_CREED_GLOW_CENTRE_25:
 	case SOUND_ACTION_CREED_GLOW_CENTRE_50:
 	case SOUND_ACTION_CREED_GLOW_CENTRE_75:
 	case SOUND_ACTION_CREED_GLOW_CENTRE_100:
-		type = HAND_GLOW_TYPE_1;
+		type = HAND_GLOW_TYPE_BELLY;
 		break;
 	}
 

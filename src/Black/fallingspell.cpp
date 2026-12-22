@@ -149,10 +149,10 @@ void FallingSpell::Init()
 	Creature->ResetLook();
 	Creature->StartIndividualAction(215, 0);
 	Creature->Glows = HandGlows::Create();
-	Creature->Glows->Start(HAND_GLOW_TYPE_0);
-	Creature->Glows->SetScalePowerTime(HAND_GLOW_TYPE_0, 1.0f, 1.0f, 1.0f);
-	Creature->Glows->Start(HAND_GLOW_TYPE_2);
-	Creature->Glows->SetScalePowerTime(HAND_GLOW_TYPE_2, 1.0f, 1.0f, 1.0f);
+	Creature->Glows->Start(HAND_GLOW_TYPE_LEFT_HAND);
+	Creature->Glows->SetScalePowerTime(HAND_GLOW_TYPE_LEFT_HAND, 1.0f, 1.0f, 1.0f);
+	Creature->Glows->Start(HAND_GLOW_TYPE_RIGHT_HAND);
+	Creature->Glows->SetScalePowerTime(HAND_GLOW_TYPE_RIGHT_HAND, 1.0f, 1.0f, 1.0f);
 
 	GGame::g_game->PlayIntro(FALLING_SPELL_VIDEO_PATH, NULL);
 	EnterVideoSection();
@@ -322,7 +322,7 @@ void FallingSpell::Draw()
 			{
 				power /= 1000.0f;
 				power = CLAMPED(power, 0.0f, 1.0f);
-				Creature->Glows->SetScalePowerTime(HAND_GLOW_TYPE_0, 1.0f, power * 2.0f + 1.0f, 1.0f);
+				Creature->Glows->SetScalePowerTime(HAND_GLOW_TYPE_LEFT_HAND, 1.0f, power * 2.0f + 1.0f, 1.0f);
 			}
 
 			power = 0.0f;
@@ -336,7 +336,7 @@ void FallingSpell::Draw()
 			{
 				power /= 1000.0f;
 				power = CLAMPED(power, 0.0f, 1.0f);
-				Creature->Glows->SetScalePowerTime(HAND_GLOW_TYPE_2, 1.0f, power * 2.0f + 1.0f, 1.0f);
+				Creature->Glows->SetScalePowerTime(HAND_GLOW_TYPE_RIGHT_HAND, 1.0f, power * 2.0f + 1.0f, 1.0f);
 			}
 		}
 
