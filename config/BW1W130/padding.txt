@@ -4989,6 +4989,13 @@
 0x006E4F83 copy_run 0x006E4D74  # RandomBuildingPlacementDefence
 0x006E4FA9 copy_run 0x006E4F83  # RandomBuildingPlacementDefence
 0x006E4FC2 copy_run 0x006E4FA9  # RandomBuildingPlacementDefence
+0x006E5194 jmp_run 0x006E4FC2  # Rank
+0x006E53A6 padding_bytes 2bc88d048d7807dd00c3  # Rank
+0x006E546B copy_run 0x006DFA46  # Rank
+0x006E5519 jmp_run 0x006E546B  # Rank
+0x006E559B padding_bytes e979ffffff  # Rank
+0x006E5605 padding_bytes e80bc0f2ffb801000000c3  # Rank
+0x006E5641 padding_bytes 5e896a045d894a085b83c40cc20400  # Rank
 0x006E9159 padding_bytes 0489e9caffffff  # Reaction
 0x006E9276 padding_bytes 0590f38a00e997ffffff  # Reaction
 0x006EACA7 padding_bytes 04005f33c05ec20400  # Reward
