@@ -67,10 +67,7 @@ void UniverseRoom::DrawAdditional(bool reflection)
 	{
 		HelpTextFade += LH3DTech::g_delta_time * UNIVERSE_ROOM_HELP_TEXT_FADE_RATE;
 		int alpha = (int)(HelpTextFade * UNIVERSE_ROOM_HELP_TEXT_ALPHA_SCALE);
-		if (alpha > UNIVERSE_ROOM_HELP_TEXT_MAX_ALPHA)
-		{
-			alpha = UNIVERSE_ROOM_HELP_TEXT_MAX_ALPHA;
-		}
+		alpha = min(UNIVERSE_ROOM_HELP_TEXT_MAX_ALPHA, alpha);
 		SetupThing::DrawAlpha = alpha;
 		if (camera->State == 1)
 		{
