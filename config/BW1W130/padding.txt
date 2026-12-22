@@ -5256,6 +5256,7 @@
 0x00789786 copy_run 0x00789478  # ChallengeRoom
 0x007897B6 jmp_run 0x00789786  # ChallengeRoom
 0x00789D26 copy_run 0x00789CE6  # ChallengeRoom
+0x0078F27A padding_bytes cde956faffff  # CreatureRoomCamera
 0x007924DB padding_bytes e81910c7ff  # GameOptionsRoom
 0x00792503 copy_run 0x007924DB  # GameOptionsRoom
 0x00792663 copy_run 0x00792503  # GameOptionsRoom
