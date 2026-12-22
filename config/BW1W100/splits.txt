@@ -2194,12 +2194,17 @@ Black/PhysicsObject.cpp:
 	.data       start:0x00B225F8 end:0x00B22743
 	.bss        start:0x00C67B28 end:0x00C685D8
 
-Black/PlaceSupport.cpp:
-	.text       start:0x005F6190 end:0x005F68E0
+Black/PhysicsSaveInfo.cpp:
+	.text       start:0x005F6190 end:0x005F6210
 	.rdata      start:0x0086ED84 end:0x0086ED94
-	.CRT$XCU    start:0x008F6C10 end:0x008F6C24 align:4
+	.CRT$XCU    start:0x008F6C10 end:0x008F6C1C align:4
+	.bss        start:0x00C685D8 end:0x00C685E8
+
+Black/PlaceSupport.cpp:
+	.text       start:0x005F6210 end:0x005F68E0
+	.CRT$XCU    start:0x008F6C1C end:0x008F6C24 align:4
 	.data       start:0x00B22744 end:0x00B228AC
-	.bss        start:0x00C685D8 end:0x00C68720
+	.bss        start:0x00C685E8 end:0x00C68720
 
 Black/PlannedMultiMapFixed.cpp:
 	.text       start:0x005F68E0 end:0x005F6E10

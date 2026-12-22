@@ -970,6 +970,11 @@
 0x0064438B call_rel32 0x004017F9  # PhysicsObject
 0x00644C3B call_rel32 0x004017F9  # PhysicsObject
 0x00644EFB call_rel32 0x004017F9  # PhysicsObject
+0x0064750B call_rel32 0x004017F9  # PhysicsSaveInfo
+0x0064797B call_rel32 0x004017F9  # PlaceSupport
+0x006481CB call_rel32 0x004017F9  # PlaceSupport
+0x0064820B call_rel32 0x004017F9  # PlaceSupport
+0x0064828B call_rel32 0x004017F9  # PlaceSupport
 0x00648C8B call_rel32 0x004017F9  # PlannedMultiMapFixed
 0x00648CDB call_rel32 0x004017F9  # Player
 0x0064910B call_rel32 0x004017F9  # Player
