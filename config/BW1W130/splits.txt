@@ -3287,16 +3287,16 @@ Black/Villager.cpp:
 
 Black/VillagerCheck.cpp:
 	.text       start:0x0075BA90 end:0x0075C670
-	.rdata      start:0x00A1A314 end:0x00A1A320
+	.rdata      start:0x00A1A314 end:0x00A1A324
 	.CRT$XCU    start:0x00A4798C end:0x00A4799C align:4
-	.bss        start:0x00E3AF78 end:0x00E3AF88
+	.bss        start:0x00E3AF78 end:0x00E3AF8C
 
 Black/VillagerChild.cpp:
 	.text       start:0x0075C670 end:0x0075CF30
-	.rdata      start:0x00A1A320 end:0x00A1A330
+	.rdata      start:0x00A1A324 end:0x00A1A330
 	.CRT$XCU    start:0x00A4799C end:0x00A479A4 align:4
 	.data       start:0x00CA44B8 end:0x00CA44E4
-	.bss        start:0x00E3AF88 end:0x00E3AF90
+	.bss        start:0x00E3AF8C end:0x00E3AF90
 
 Black/VillagerCivic.cpp:
 	.text       start:0x0075CF30 end:0x0075E620
