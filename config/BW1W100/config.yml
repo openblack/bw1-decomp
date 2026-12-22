@@ -144,6 +144,8 @@ block_relocations:
 # Utils' arctangent and sigmoid tables hold 16-bit and float values that read as addresses.
   - source: 0x00B45FCC
     end: 0x00B46278
+# __rgcode_page_info's Big5 case ranges (0xa2e8, 0x5b) are data, not an address inside MagicTeleport::ProcessTeleport.
+  - source: 0x00B527DC
 # The country code "DEC\0" in getqloc's locale tables reads as 0x00434544, inside BuildingSite::CheckBuildingSites.
   - source: 0x00B53004
 
