@@ -97,11 +97,7 @@ void GetNextDstPromemade(Creche* creche, long& state, MapCoords* dst, const MapC
 	if (pos == creche->GetDoorPos())
 	{
 		line = GAME_RAND(107, lineCount);
-		if (line < 0)
-		{
-			line = 0;
-		}
-		else if (line >= lineCount)
+		if (line < 0 || line >= lineCount)
 		{
 			line = 0;
 		}
