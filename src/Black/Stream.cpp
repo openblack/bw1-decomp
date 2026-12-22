@@ -95,11 +95,11 @@ void GStream::ProcessAll()
 {
 	for (GStream* stream = GGame::g_game->GameLists.streams.head; stream != NULL; stream = stream->next)
 	{
-		stream->fn_00733D20();
+		stream->Process();
 	}
 }
 
-void GStream::fn_00733D20() {}
+void GStream::Process() {}
 
 GStream* GStream::FindNearestPosTo(MapCoords& pos, MapCoords& nearest_pos, float max_distance)
 {

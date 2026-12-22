@@ -64,7 +64,7 @@ public:
 	// BW1W120 00733c30 BW1M119 null
 	void RemovePoint(GStreamPoint* point);
 	// BW1W120 00733d20 BW1M119 null
-	void fn_00733D20();
+	void Process();
 	// BW1W120 00733fb0 BW1M119 0115c9b0
 	static bool32_t SaveAll(LHOSFile& file);
 	// BW1W120 00734010 BW1M119 0115c790
