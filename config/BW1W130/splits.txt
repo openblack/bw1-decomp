@@ -3663,7 +3663,7 @@ Black/SaveGameRoom.cpp:
 	.rdata      start:0x00A1E7DC end:0x00A1E82C
 	.rdata$r    start:0x00A3ADC8 end:0x00A3AE14
 	.CRT$XCU    start:0x00A47BCC end:0x00A47BDC align:4
-	.data       start:0x00CA94EC end:0x00CAB038
+	.data       start:0x00CA94EC end:0x00CAB034
 	.bss        start:0x00E830A8 end:0x00E87198
 
 Black/SaveGameRoomCamera.cpp:
@@ -3681,7 +3681,7 @@ Black/TempleEngine.cpp:
 	.rdata      start:0x00A1E840 end:0x00A1E894
 	.rdata$r    start:0x00A3AE14 end:0x00A3AE44
 	.CRT$XCU    start:0x00A47BFC end:0x00A47C00 align:4
-	.data       start:0x00CAB038 end:0x00CAB074
+	.data       start:0x00CAB034 end:0x00CAB074
 
 Black/TempleRoom.cpp:
 	.text       start:0x0079D230 end:0x0079F860
