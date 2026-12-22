@@ -840,19 +840,19 @@ void LH3DPolygonIsland::Level::GenerateHeightMap(char* map, bool sunken, float s
 							if (px > 0 && px < LH3D_POLYGON_ISLAND_MAP_SIZE && py > 0 &&
 							    py < LH3D_POLYGON_ISLAND_MAP_SIZE)
 							{
-								char value = map[py * LH3D_POLYGON_ISLAND_MAP_SIZE + px];
-								if (value < Number)
+								int neighbour = px + py * LH3D_POLYGON_ISLAND_MAP_SIZE;
+								if (map[neighbour] < Number)
 								{
 									lowerDist = (float)r;
-									lower = value;
+									lower = map[neighbour];
 									if (lower != 0)
 										lower = Number;
 									foundLower = true;
 								}
-								if (value > Number)
+								if (map[neighbour] > Number)
 								{
 									higherDist = (float)r;
-									higher = value;
+									higher = map[neighbour];
 									foundHigher = true;
 								}
 								if (foundLower && foundHigher)
@@ -1189,11 +1189,13 @@ void LH3DPolygonIsland::Level::GenerateKnots(int count)
 	APoint* first = Knots.GetHead();
 	knotX[i] = first->X;
 	knotY[i] = first->Y;
-	int j = 0;
-	for (float t = 0.0f; t <= 1.0f; t += 1.0f / count)
+	int   j = 0;
+	float t = 0.0f;
+	while (t <= 1.0f)
 	{
 		KnotX[j] = Spline(t, i + 1, knotX);
 		KnotY[j] = Spline(t, i + 1, knotY);
+		t += 1.0f / count;
 		j++;
 	}
 	FromKnotArray();
@@ -1555,28 +1557,28 @@ void LH3DPolygonIsland::GenearateCirclePoints()
 
 void LH3DPolygonIsland::LevelGroup::SmoothAreaForAbode(SPoint* point, float radius)
 {
-	float total = 0.0f;
-	int   count = 0;
-	int   size = (int)(radius + 1.0f);
-	int   i = size;
+	LHLinkedNode<SPoint*>* node;
+	float                  total = 0.0f;
+	int                    count = 0;
+	int                    i = (int)(radius + 1.0f);
 	do
 	{
-		for (LHLinkedNode<SPoint*>* node = me->CirclePoints[i].GetStart(); node != NULL; node = node->next.Get())
+		for (node = me->CirclePoints[i].GetStart(); node != NULL; node = node->next.Get())
 		{
-			SPoint* offset = node->payload;
-			total += Heights[(offset->Y + point->Y) * LH3D_POLYGON_ISLAND_MAP_SIZE + offset->X + point->X];
+			total +=
+				Heights[(node->payload->Y + point->Y) * LH3D_POLYGON_ISLAND_MAP_SIZE + node->payload->X + point->X];
 			count++;
 		}
 	} while (i--);
 	total /= count;
+	i = (int)(radius + 1.0f);
 	do
 	{
-		for (LHLinkedNode<SPoint*>* node = me->CirclePoints[size].GetStart(); node != NULL; node = node->next.Get())
+		for (node = me->CirclePoints[i].GetStart(); node != NULL; node = node->next.Get())
 		{
-			SPoint* offset = node->payload;
-			Heights[(offset->Y + point->Y) * LH3D_POLYGON_ISLAND_MAP_SIZE + offset->X + point->X] = total;
+			Heights[(node->payload->Y + point->Y) * LH3D_POLYGON_ISLAND_MAP_SIZE + node->payload->X + point->X] = total;
 		}
-	} while (size--);
+	} while (i--);
 }
 
 void LH3DPolygonIsland::LevelGroup::SmoothAtPositionWidth(SPoint* point, int width)
