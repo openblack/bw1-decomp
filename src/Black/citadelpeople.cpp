@@ -21,11 +21,16 @@ struct CitadelTriangle
 	int Neighbour[CITADEL_TRIANGLE_SIDES];
 };
 
-static int              Unused = 0;
-LHMatrix                CPController::MovementMatrices[CITADEL_MOVEMENT_MATRICES];
-static int              NumTriangles;
-static int              NumVertices;
-static LHPoint*         Vertices;
+// BW1W120 00c5e490 BW1M119 null
+static int Unused = 0;
+LHMatrix   CPController::MovementMatrices[CITADEL_MOVEMENT_MATRICES];
+// BW1W120 00c5e3fc BW1M119 01a7dddc
+static int NumTriangles;
+// BW1W120 00c5e3f8 BW1M119 01a7ddd8
+static int NumVertices;
+// BW1W120 00c5e3f4 BW1M119 01a7ddd4
+static LHPoint* Vertices;
+// BW1W120 00c5e3f0 BW1M119 01a7ddd0
 static CitadelTriangle* Triangles;
 
 void CPController::Close()
@@ -38,7 +43,7 @@ void CPController::Close()
 
 void CPController::Init()
 {
-	LH3DMesh* mesh = LH3DMesh::CreateFromHD("data\\citadel\\engine\\movement.l3d", 0);
+	LH3DMesh* mesh = LH3DMesh::CreateFromHD(CITADEL_MOVEMENT_MESH_PATH, 0);
 	Init(mesh);
 	mesh->Release();
 }
@@ -58,12 +63,13 @@ void CPController::Init(LH3DMesh* mesh)
 	}
 	LH3DPrimitive* primitive = mesh->GetListPtrSubmesh()[0]->GetListPtrPrimitive()[0];
 	NumTriangles = primitive->GetTriangleCount();
-	LH3DVertex* vertices = primitive->GetListVertex();
-	NumVertices = 0;
+	LH3DVertex*   vertices = primitive->GetListVertex();
 	LH3DTriangle* triangles = primitive->Triangles;
+	NumVertices = 0;
 	Vertices = NEW(67) LHPoint[primitive->GetVerticesCount()];
 	Triangles = NEW(68) CitadelTriangle[NumTriangles];
-	for (int i = 0; i < NumTriangles; i++)
+	int i;
+	for (i = 0; i < NumTriangles; i++)
 	{
 		int a = triangles[i].A;
 		int b = triangles[i].B;
@@ -80,48 +86,49 @@ void CPController::Init(LH3DMesh* mesh)
 		{
 			Vertices[NumVertices++] = vertices[a].position;
 		}
-		Triangles[i].Vertex[0] = j;
-		int k;
-		for (k = 0; k < NumVertices; k++)
+		a = j;
+		for (j = 0; j < NumVertices; j++)
 		{
-			if (Vertices[k] == vertices[b].position)
+			if (Vertices[j] == vertices[b].position)
 			{
 				break;
 			}
 		}
-		if (k == NumVertices)
+		if (j == NumVertices)
 		{
 			Vertices[NumVertices++] = vertices[b].position;
 		}
-		Triangles[i].Vertex[1] = k;
-		int l;
-		for (l = 0; l < NumVertices; l++)
+		b = j;
+		for (j = 0; j < NumVertices; j++)
 		{
-			if (Vertices[l] == vertices[c].position)
+			if (Vertices[j] == vertices[c].position)
 			{
 				break;
 			}
 		}
-		if (l == NumVertices)
+		if (j == NumVertices)
 		{
 			Vertices[NumVertices++] = vertices[c].position;
 		}
-		Triangles[i].Vertex[2] = l;
+		c = j;
+		Triangles[i].Vertex[0] = a;
+		Triangles[i].Vertex[1] = b;
+		Triangles[i].Vertex[2] = c;
 	}
-	for (int m = 0; m < NumTriangles; m++)
+	for (i = 0; i < NumTriangles; i++)
 	{
 		for (int side = 0; side < CITADEL_TRIANGLE_SIDES; side++)
 		{
-			int p = Triangles[m].Vertex[(side + 2) % CITADEL_TRIANGLE_SIDES];
-			int q = Triangles[m].Vertex[(side + 1) % CITADEL_TRIANGLE_SIDES];
-			Triangles[m].Neighbour[side] = -1;
+			int p = Triangles[i].Vertex[(side + 2) % CITADEL_TRIANGLE_SIDES];
+			int q = Triangles[i].Vertex[(side + 1) % CITADEL_TRIANGLE_SIDES];
+			Triangles[i].Neighbour[side] = -1;
 			for (int n = 0; n < NumTriangles; n++)
 			{
 				CitadelTriangle& other = Triangles[n];
 				if ((other.Vertex[0] == p && other.Vertex[1] == q) || (other.Vertex[1] == p && other.Vertex[2] == q) ||
 				    (other.Vertex[2] == p && other.Vertex[0] == q))
 				{
-					Triangles[m].Neighbour[side] = n;
+					Triangles[i].Neighbour[side] = n;
 					break;
 				}
 			}
@@ -349,14 +356,14 @@ void CPController::Update(float delta_time)
 
 void CPController::Draw(bool under_water)
 {
-	LH3DTech::g_current_matrix = NULL;
+	LH3DTech::g_current_matrix = &LH3DTech::g_world_to_clipping;
 	int delta_time = LH3DTech::g_delta_time;
 	for (CitadelPerson* person = People; person != NULL; person = person->Next)
 	{
 		int   x;
 		int   y;
 		float z;
-		if (LH3DTech::ProjectPoint(&person->Position, &x, &y, &z) == 2 &&
+		if (LH3DTech::ProjectPoint(&person->Position, &x, &y, &z) == LH3D_PROJECT_ON_SCREEN &&
 		    1.0f - (z - CITADEL_PERSON_FADE_START_DISTANCE) * CITADEL_PERSON_FADE_RATE > CITADEL_PERSON_FADE_MIN &&
 		    person->Object != NULL)
 		{

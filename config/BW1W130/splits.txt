@@ -463,13 +463,13 @@ Black/CitadelPart.cpp:
 
 Black/citadelpeople.cpp:
 	.text       start:0x0046A430 end:0x0046B310
+	.rdata      start:0x008D092C end:0x008D0934
 	.CRT$XCU    start:0x00A462D8 end:0x00A462DC align:4
 	.data       start:0x00A4EF44 end:0x00A4EF94
 	.bss        start:0x00CDF338 end:0x00CDF3DC
 
 Black/Collide.cpp:
 	.text       start:0x0046B310 end:0x0046B950
-	.rdata      start:0x008D092C end:0x008D0934
 	.CRT$XCU    start:0x00A462DC end:0x00A462E4 align:4
 	.data       start:0x00A4EF94 end:0x00A4EFB8
 	.bss        start:0x00CDF3DC end:0x00CDF3E8
