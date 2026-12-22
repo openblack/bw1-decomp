@@ -69,7 +69,7 @@ public:
 	static bool32_t SaveAll(LHOSFile& file);
 	// BW1W120 00734010 BW1M119 0115c790
 	uint32_t SaveObject(LHOSFile& file, const MapCoords& coords);
-	// BW1W120 00733c80 BW1M119 null
+	// BW1W120 00733c80 BW1M119 inlined
 	void CallVirtualFunctionsForCreation();
 	// BW1W120 00733c90 BW1M119 0115cc60
 	void CallVirtualFunctionsForCreation(const MapCoords& coords);
