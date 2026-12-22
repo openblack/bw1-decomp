@@ -1552,11 +1552,11 @@ Black/HelpProfile.cpp:
 
 Black/HelpSpirit.cpp:
 	.text       start:0x005D9F10 end:0x005DA890
-	.rdata      start:0x0096719C end:0x00967A88
+	.rdata      start:0x0096719C end:0x00967A84
 	.rdata$r    start:0x00A21D50 end:0x00A21E04
 	.CRT$XCU    start:0x00A3686C end:0x00A36870 align:4
 	.data       start:0x00C61708 end:0x00C61760
-	.bss        start:0x00D93D58 end:0x00D94358
+	.bss        start:0x00D93D58 end:0x00D94354
 
 Black/HelpSystem.cpp:
 	.text       start:0x005DA890 end:0x005DD850

@@ -1,24 +1,45 @@
 #include "HelpSpirit.h"
 
+#include <windows.h> /* For HINSTANCE in LHSystem.h */
+
 #include <chlasm/HelpTextEnums.h> /* For HELP_TEXT_INTERRUPTION_01, HELP_TEXT_INTERRUPTION_06, HELP_TEXT_INTERRUPTION_14, HELP_TEXT_INTERRUPTION_19 */
+
+#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHWin.h>    /* For NEW */
 
 #include "Game.h"
 #include "HelpDudeControl.h"
+#include "HelpSpiritInfo.h"
 #include "HelpSystem.h"
 #include "Landscape.h"
 #include "Rand.h" /* For struct GRand */
 
-uint32_t HelpSpirit::SaveObject(LHOSFile& param_1, const MapCoords* param_2)
+HelpSpiritInfo HelpSpiritInfo::Infos[HELP_SPIRIT_TYPE_LAST];
+
+HelpSpirit::HelpSpirit(const MapCoords& coords, HELP_SPIRIT_TYPE type)
+	: Object(coords, &HelpSpiritInfo::GetInfo()[type]), Type(type)
 {
-	return 0;
 }
 
-bool32_t HelpSpirit::ValidForPlaceInHand(GInterfaceStatus* param_1)
+HelpSpirit* HelpSpirit::Create(const MapCoords& coords, HelpSystem* help_system, HELP_SPIRIT_TYPE type)
 {
-	return false;
+	HelpSpirit* spirit = NEW(26) HelpSpirit(coords, type);
+	if (spirit != NULL)
+	{
+		HelpDudeControl* dudeControl = help_system->DudeControl;
+		HelpDude*        dude = dudeControl->Dudes[GetDudeType(type)];
+		spirit->Game3dObject = (Game3DObject*)dude->DrawObject;
+	}
+	return spirit;
 }
 
-void HelpSpirit::Create3DObject() {}
+void HelpSpirit::CallVirtualFunctionsForCreation(const MapCoords& coords)
+{
+	InitialiseIsFixedForMapList();
+	HelpDudeControl* dudeControl = GGame::g_game->help_system->DudeControl;
+	HelpDude*        dude = dudeControl->Dudes[GetDudeType()];
+	Game3dObject = (Game3DObject*)dude->DrawObject;
+}
 
 void HelpSpirit::Eject(bool32_t appear)
 {
@@ -51,6 +72,51 @@ bool32_t HelpSpirit::IsHome() const
 {
 	HelpDudeControl* dudeControl = GGame::g_game->help_system->DudeControl;
 	return dudeControl->IsHome(GetDudeType());
+}
+
+void HelpSpirit::PlayAnim(float x, float y, ANIMLIST anim, float speed)
+{
+	HELPDUDE_ENUM dude = GetDudeType();
+	float         width = LHSys::TheSystem.screen.Width();
+	float         height = LHSys::TheSystem.screen.Height();
+	float         screenX = x * width;
+	float         screenY = y * height;
+	GGame::g_game->help_system->DudeControl->EmitDude(dude);
+	GGame::g_game->help_system->DudeControl->PlayAnimAtPos(dude, screenX, screenY, anim, speed);
+}
+
+#ifdef VERSION_BW1WCI
+void HelpSpirit::PlayAnim(const LHPoint& pos, ANIMLIST anim, float speed)
+{
+	HELPDUDE_ENUM dude = GetDudeType();
+	GGame::g_game->help_system->DudeControl->EmitDude(dude);
+	GGame::g_game->help_system->DudeControl->PlayAnimAtPosFlyIn(dude, pos, anim, speed);
+}
+#endif
+
+bool32_t HelpSpirit::IsPlayingAnim()
+{
+	return GGame::g_game->help_system->DudeControl->Dudes[GetDudeType()]->IsAnimPlaying();
+}
+
+void HelpSpirit::Cling(float x, float y)
+{
+	HELPDUDE_ENUM dude = GetDudeType();
+	float         width = LHSys::TheSystem.screen.Width();
+	float         height = LHSys::TheSystem.screen.Height();
+	float         screenX = x * width;
+	float         screenY = y * height;
+	GGame::g_game->help_system->DudeControl->ClingDude(dude, screenX, screenY);
+}
+
+void HelpSpirit::Fly(float x, float y)
+{
+	HELPDUDE_ENUM dude = GetDudeType();
+	float         width = LHSys::TheSystem.screen.Width();
+	float         height = LHSys::TheSystem.screen.Height();
+	float         screenX = x * width;
+	float         screenY = y * height;
+	GGame::g_game->help_system->DudeControl->FlyToPos(dude, screenX, screenY);
 }
 
 void HelpSpirit::Look(const LHPoint& point)

@@ -1924,6 +1924,11 @@ add_relocations:
     type: x86_abs32
     target: '_HelpEventNames'
     addend: 0xC4
+# HelpSpirit.cpp's HelpSpiritInfo::Infos destructor loop starts from the end of the array.
+  - source: 0x005C8027
+    type: x86_abs32
+    target: '?Infos@HelpSpiritInfo@@2PAV1@A'
+    addend: 0x5E8
 # HelpSystem::ProcessInterfaceMessageSets compares against the end of InterfaceMessageSets, which is the start of the next table.
   - source: 0x005CC1B2
     type: x86_abs32
