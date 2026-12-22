@@ -2391,7 +2391,7 @@ Black/PSysAtomCore.cpp:
 	.rdata      start:0x00925434 end:0x00925644
 	.rdata$r    start:0x009A34E0 end:0x009A358C
 	.CRT$XCU    start:0x009B6D4C end:0x009B6D58 align:4
-	.data       start:0x00BF13C8 end:0x00BF14A8
+	.data       start:0x00BF13C8 end:0x00BF1420
 	.bss        start:0x00D3CDD0 end:0x00D3CDF0
 
 Black/PSysBase.cpp:
@@ -2404,6 +2404,7 @@ Black/PSysBaseModifiers.cpp:
 	.rdata      start:0x00925644 end:0x009256B8
 	.rdata$r    start:0x009A3590 end:0x009A36A4
 	.CRT$XCU    start:0x009B6D60 end:0x009B6D70 align:4
+	.data       start:0x00BF1420 end:0x00BF1488
 	.bss        start:0x00D3CE40 end:0x00D3CE70
 
 Black/PSysBeam.cpp:
@@ -2414,7 +2415,7 @@ Black/PSysCreature.cpp:
 	.rdata      start:0x009256B8 end:0x00925720
 	.rdata$r    start:0x009A36A8 end:0x009A3734
 	.CRT$XCU    start:0x009B6D70 end:0x009B6D80 align:4
-	.data       start:0x00BF14A8 end:0x00BF14C7
+	.data       start:0x00BF1488 end:0x00BF14C7
 	.bss        start:0x00D3CE70 end:0x00D3CE90
 
 Black/PSysDraw.cpp:
