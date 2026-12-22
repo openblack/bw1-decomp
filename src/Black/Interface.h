@@ -450,6 +450,9 @@ public:
 	HAND_STATE CalculateHandStateIntOff();
 	// BW1W120 005ce3f0 BW1M119 01363de0
 	static void SetupStatics();
+#ifdef VERSION_BW1W130
+	static int GetPlayerGloveIndex(unsigned long player_number);
+#endif
 	// BW1W120 005ce410 BW1M119 01363d80
 	static void ReleaseStatics();
 	// BW1W120 005d78d0 BW1M119 01087140

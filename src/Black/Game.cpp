@@ -3985,8 +3985,13 @@ void GGame::LoadMyCreatureIntoNewMap(unsigned long x, unsigned long z)
 		char      name[256];
 		LHPlayer* player = players[PlayerIndex].GetLeaderInterfaceStatus()->GetInterface()->player;
 		strcpy(name, player != NULL ? player->UserFilename : "Dummy");
+#ifdef VERSION_BW1WCI
+		Creature* creature =
+			Creature::Load(name, MapCoords((unsigned short)x, (unsigned short)z), &players[PlayerIndex], NULL, false);
+#else
 		Creature* creature =
 			Creature::Load(name, MapCoords((unsigned short)x, (unsigned short)z), &players[PlayerIndex], NULL);
+#endif
 		if (creature != NULL)
 		{
 			creature->SetFizz(1.0f, 0.0f, false);

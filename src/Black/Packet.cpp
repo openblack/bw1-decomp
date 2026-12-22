@@ -16,6 +16,7 @@
 #include "BallInfo.h"
 #include "Base.h"
 #include "Citadel.h"
+#include "ColourConstants.h" /* For White */
 #include "CitadelHeartInfo.h"
 #include "Creature.h"
 #include "Creature3D.h"
@@ -33,6 +34,7 @@
 #include <Lionhead/LH3DLib/development/LH3DText.h> /* For CHAR2WCHAR */
 #include <Lionhead/LHMultiplayer/ver4.0/LHPlayer.h>
 #include "GameInfo.h"
+#include "GameTimeConstants.h" /* For SecondsPerYear */
 #include "GatheringBox.h"
 #include "Global.h"
 #include "OneOffSpellSeed.h"
@@ -58,11 +60,25 @@
 #include "Tree.h"
 #include "TreeInfo.h"
 #include "WorshipSpellIcon.h"
+#ifdef VERSION_BW1W130
+#include "GameStats.h" /* For GameStats::PlayerUsesGlove */
+#endif
+#ifdef VERSION_BW1WCI
+#include "CitadelHeart.h"    /* For struct CitadelHeart */
+#include "FrontEnd.h"        /* For FrontEnd::SkirmishDialog */
+#include "SkirmishGameBox.h" /* For SkirmishGameBox::TykeCheckBox */
+#include "alexmfc.h"         /* For struct SetupCheckBox */
+#endif
 
-// BW1W120 00d443d4
-uint32_t PacketSendTimes[0x20];
-// BW1W120 00d44454
+#if defined(VERSION_BW1W100)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - 3)
+#endif
+
+const float PushPhysicsTorqueScale = 1.6f;
+
 uint32_t PacketLatency;
+uint32_t PacketSendTimes[0x20];
 
 void GGame::ProcessOneSuperpacket()
 {
@@ -91,9 +107,11 @@ void GPacket::ProcessPacket(uint8_t player_number)
 	LHPlayer*   net_player = LHNetBase::Instance.Session->GetPlayerFromNum(player_number);
 	switch (Type)
 	{
+#ifndef VERSION_BW1W100
 	case PACKET_TYPE_FORCE_OUT_OF_SYNC:
 		GGame::g_game->ProcessDebugGameDataPacket(&Bytes[0], Length, player);
 		break;
+#endif
 	case PACKET_TYPE_CREATE_ANIMAL: {
 		Animal* animal = Animal::CreateFromType(MapCoords(CellX, CellZ), &GAnimalInfo::GetInfo()[InfoType], NULL, 0);
 		if (animal != NULL)
@@ -221,8 +239,8 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		}
 		if (GGame::g_game->network.session != NULL)
 		{
-			PlayerProfile* profile =
-				(PlayerProfile*)GGame::g_game->network.session->GetUserData(player_interface->player);
+			LHPlayer*      lhPlayer = player_interface->player;
+			PlayerProfile* profile = (PlayerProfile*)GGame::g_game->network.session->GetUserData(lhPlayer);
 			if (profile != NULL)
 			{
 				profile->HAND_ORIENTATION = Value == 0;
@@ -233,7 +251,7 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		player_interface->UpdateStatusInfo(Position, HandVelocity, HandDirection, HandUp, Sequence);
 		if (player_interface == GGame::g_game->MyInterface())
 		{
-			char text[0x20];
+			char text[0x10];
 			PacketLatency = GetTickCount() - PacketSendTimes[Sequence];
 			sprintf(text, "ping %d", PacketLatency);
 		}
@@ -243,7 +261,7 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		player_interface->UpdateStatusInfo(Position, HandVelocity);
 		if (player_interface == GGame::g_game->MyInterface())
 		{
-			char text[0x20];
+			char text[0x10];
 			PacketLatency = GetTickCount() - PacketSendTimes[Sequence];
 			sprintf(text, "ping %d", PacketLatency);
 		}
@@ -253,7 +271,7 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		player_interface->UpdateStatusInfo(HandVelocity, HandDirection);
 		if (player_interface == GGame::g_game->MyInterface())
 		{
-			char text[0x20];
+			char text[0x10];
 			PacketLatency = GetTickCount() - PacketSendTimes[Sequence];
 			sprintf(text, "ping %d", PacketLatency);
 		}
@@ -274,9 +292,11 @@ void GPacket::ProcessPacket(uint8_t player_number)
 	case PACKET_TYPE_CANCEL_SPELL_CHARGING:
 		player_interface->status->GetPlayer()->CancelSpellCharging(player_interface->status);
 		break;
-	case PACKET_TYPE_GIVE_HAND_OBJECT:
-		player_interface->GiveHandObjectToInterfaceObject(static_cast<Object*>(GetObjectFromIndex()), Value);
+	case PACKET_TYPE_GIVE_HAND_OBJECT: {
+		int giveValue = Value;
+		player_interface->GiveHandObjectToInterfaceObject(static_cast<Object*>(GetObjectFromIndex()), giveValue);
 		break;
+	}
 	case PACKET_TYPE_TAP_OBJECT:
 		player_interface->TapInterfaceObject(static_cast<Object*>(GetObjectFromIndex()));
 		break;
@@ -322,7 +342,8 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		break;
 	case PACKET_TYPE_MOVE_CREATURE_TO_HAND: {
 		Creature* creature = player->GetCreature();
-		creature->ForceMoveMapObjectWithoutWalking(MapCoords(player_interface->status->ReportedHandPos));
+		MapCoords coords(player_interface->status->ReportedHandPos);
+		creature->ForceMoveMapObjectWithoutWalking(coords);
 		creature->MoveToDevelopmentPhase(DEVELOPMENT_PHASE_FULLY_MATURE, 0);
 		creature->ConfinementRadius = 0.0f;
 		break;
@@ -331,21 +352,24 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		PhysicsObject* physics = PhysicsObject::SearchForPhysicsObject(static_cast<Object*>(GetObjectFromIndex()));
 		if (physics != NULL)
 		{
-			physics->Physics.Torque +=
-				(HandVelocity * physics->Physics.Mass * 1.6f * physics->Physics.Velocity.GetNorme()) ^
-				LHPoint(0.0f, 1.0f, 0.0f);
+			LHPoint force =
+				HandVelocity * physics->Physics.Mass * PushPhysicsTorqueScale * physics->Physics.Velocity.GetNorme();
+			force.y = 0.0f;
+			physics->Physics.Torque += force ^ LHPoint(0.0f, 1.0f, 0.0f);
 		}
 		break;
 	}
 	case PACKET_TYPE_SET_LEASH_LENGTH: {
 		GLeashStatus* leash = player_interface->status->LeashStatus;
-		leash->LeashLength = FloatValue;
+		float         length = FloatValue;
+		leash->LeashLength = length;
 		leash->HalfLeashLength = leash->LeashLength * 0.5f;
 	}
 	break;
 	case PACKET_TYPE_LEASH: {
 		Object*   object = static_cast<Object*>(GetObjectFromIndex());
-		Creature* creature = GGame::g_game->GetPlayer(Value)->GetCreature();
+		uint32_t  playerIndex = Value;
+		Creature* creature = GGame::g_game->GetPlayer(playerIndex)->GetCreature();
 		if (creature != NULL)
 		{
 			creature->LeashMakesCreatureMoveToHand(object);
@@ -373,7 +397,7 @@ void GPacket::ProcessPacket(uint8_t player_number)
 			delete CreatureMentalEditor::Instance;
 			CreatureMentalEditor::Instance = NULL;
 		}
-		else if (Creature::CreatureList.GetHead() != NULL)
+		else if (Creature::CreatureList.GetStart() != NULL)
 		{
 			Creature* creature = Creature::CreatureList.GetHead();
 			if (GGame::g_game->MyPlayer()->GetCreature() != NULL)
@@ -461,7 +485,7 @@ void GPacket::ProcessPacket(uint8_t player_number)
 			totem->WorshipSpeed2 = totem->GetWorshipSpeed();
 			float         percentage = FloatValue * 100.0f;
 			ValueSpinner* spinner = NEW(681) ValueSpinner;
-			char          text[0x20];
+			char          text[0x5c];
 			sprintf(text, "%3.0f", percentage);
 			LHPoint pos;
 			GLandscape::ConvertMapCoordToLandscapePoint(totem->Pos, pos);
@@ -489,16 +513,21 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		player_interface->ToggleLeash();
 		break;
 	case PACKET_TYPE_RELEASE_LEASH:
-		if (player->GetCreature() != NULL &&
-		    player->GetCreature()->GetInterfaceStatusLeashOn() == player_interface->status)
+		if (player->creature.Get() != NULL &&
+		    player->creature.Get()->GetInterfaceStatusLeashOn() == player_interface->GetStatus())
 		{
-			player_interface->status->LeashStatus->SetOn(player->GetCreature(), false);
+			player_interface->GetStatus()->LeashStatus->SetOn(player->GetCreature(), false);
 		}
 		break;
 	case PACKET_TYPE_LEASH_TO_OBJECT: {
-		Object*   object = dynamic_cast<Object*>(GetObjectFromIndex());
-		Creature* creature = player->GetCreature();
+		GameThingWithPos* thing = GetObjectFromIndex();
+		Object*           object = dynamic_cast<Object*>(thing);
+		Creature*         creature = player->GetCreature();
+#ifdef VERSION_BW1WCI
+		if (creature != NULL && creature->LeashEnabled[LEASH_TYPE_ROPE] && !creature->IsControlledByScript())
+#else
 		if (creature != NULL && creature->LeashEnabled[LEASH_TYPE_ROPE])
+#endif
 		{
 			GInterfaceStatus* status = creature->GetInterfaceStatusLeashOn();
 			if (status != NULL && status->LeashStatus->LeashWorks)
@@ -521,10 +550,10 @@ void GPacket::ProcessPacket(uint8_t player_number)
 	}
 	case PACKET_TYPE_LEASH_ACT_ON_OBJECT: {
 		GameThingWithPos* thing = GetObjectFromIndex();
+		Creature*         creature = player->creature.Get();
 		if (player_interface->status->LeashStatus->LeashWorks)
 		{
-			Creature* creature = player->GetCreature();
-			Object*   object = dynamic_cast<Object*>(thing);
+			Object* object = dynamic_cast<Object*>(thing);
 			if (creature != NULL && object != NULL)
 			{
 				creature->ForceActOnObject(object);
@@ -540,7 +569,7 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		if (creature != NULL && object != NULL)
 		{
 			creature->ForceActOnObject(object);
-			creature->TurnsBeforeConsideringDecision = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(7.5f);
+			creature->TurnsBeforeConsideringDecision = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(15.0f);
 			ToolTips::ForceToolTips(HELP_TEXT_TOOLTIP_FOCUS_CREATURE, 1.0f);
 		}
 		break;
@@ -563,18 +592,22 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		if (creature != NULL)
 		{
 			creature->ForceActOnMapCoord(Start);
-			creature->TurnsBeforeConsideringDecision = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(7.5f);
+			creature->TurnsBeforeConsideringDecision = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(15.0f);
 			ToolTips::ForceToolTips(HELP_TEXT_TOOLTIP_FOCUS_CREATURE, 1.0f);
 		}
 		break;
 	}
-	case PACKET_TYPE_SWAP_MINDS:
-		Creature::SwapMinds(GGame::g_game->GetPlayer(Value)->GetCreature(),
-		                    dynamic_cast<Creature*>(GetObjectFromIndex()));
+	case PACKET_TYPE_SWAP_MINDS: {
+		GameThingWithPos* thing = GetObjectFromIndex();
+		Creature*         creature = dynamic_cast<Creature*>(thing);
+		uint32_t          playerIndex = Value;
+		Creature::SwapMinds(GGame::g_game->GetPlayer(playerIndex)->GetCreature(), creature);
 		break;
+	}
 	case PACKET_TYPE_CHOOSE_LESSON: {
 		int lesson = LongValue;
-		GGame::g_game->GetPlayer(ShortX)->GetCreature()->mind->RespondToPlayerFeedback(lesson * 0.001f);
+		int playerIndex = ShortX;
+		GGame::g_game->GetPlayer(playerIndex)->creature.Get()->mind->RespondToPlayerFeedback(lesson / 1000.0f);
 		if (CreatureLessonChooser::Instance != NULL)
 		{
 			CreatureLessonChooser::Instance->ActionChanged = true;
@@ -585,7 +618,8 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		GParticleContainer::CreateSpotVisual(Start, (SPOT_VISUAL_TYPE)Value, 1.0f, NULL);
 		break;
 	case PACKET_TYPE_PREVIOUS_LESSON_ACTION: {
-		CreatureLearning& learning = GGame::g_game->GetPlayer(ObjectIndex)->GetCreature()->mind->learning;
+		uint32_t          playerIndex = ObjectIndex;
+		CreatureLearning& learning = GGame::g_game->GetPlayer(playerIndex)->creature.Get()->mind->learning;
 		if (learning.SelectedContext + 1 < learning.previous_context_stack.GetSize())
 		{
 			learning.SelectedContext++;
@@ -593,7 +627,8 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		break;
 	}
 	case PACKET_TYPE_NEXT_LESSON_ACTION: {
-		CreatureLearning& learning = GGame::g_game->GetPlayer(ObjectIndex)->GetCreature()->mind->learning;
+		uint32_t          playerIndex = ObjectIndex;
+		CreatureLearning& learning = GGame::g_game->GetPlayer(playerIndex)->creature.Get()->mind->learning;
 		if (learning.SelectedContext > 0)
 		{
 			learning.SelectedContext--;
@@ -625,43 +660,102 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		player_interface->status->HandPhysics = *(HandPhysicsInfo*)&ObjectIndex;
 		break;
 	case PACKET_TYPE_LOAD_MY_CREATURE: {
-		char  name[0x100];
+		Creature* creature = NULL;
+		char      name[0x100];
+		LHPlayer* lhPlayer = player_interface->player;
+#ifdef VERSION_BW1WCI
+		char tykeName[0x100] = "";
+#endif
 		char* creature_data = NULL;
-		strcpy(name, player_interface->player != NULL ? player_interface->player->GetUserFileName() : "");
+#ifdef VERSION_BW1WCI
+		bool skirmishTyke = false;
+#endif
+		strcpy(name, lhPlayer != NULL ? lhPlayer->GetUserFileName() : "Dummy");
+#ifdef VERSION_BW1WCI
+		sprintf(tykeName, "T%s", name);
+		if (GGame::g_game->StartType == GAME_START_TYPE_SKIRMISH &&
+		    FrontEnd::SkirmishDialog->TykeCheckBox->style != BBSTYLE_CHECK_BOX_OFF)
+		{
+			skirmishTyke = true;
+		}
+#endif
 		if (GGame::g_game->IsMultiplayerGame() && player->StartGameData != NULL &&
 		    player->StartGameData->CreatureData != NULL)
 		{
 			creature_data = player->StartGameData->CreatureLength != 0 ? player->StartGameData->CreatureData : NULL;
 		}
-		char      prefix[] = "CLANCREATECREATURE";
-		Creature* creature;
+		char prefix[] = "CLANCREATECREATURE";
+		bool created = false;
 		if (creature_data != NULL && strnicmp(creature_data, prefix, strlen(prefix)) == 0)
 		{
+			char  type_text[3] = {0, 0, 0};
 			char* rest = creature_data + strlen(prefix);
-			char  type_text[3] = {0};
 			type_text[0] = rest[0];
 			type_text[1] = rest[1];
 			int  type = atoi(type_text);
 			char creature_name[0x100];
 			strcpy(creature_name, rest + 2);
-			creature = Creature::CreateCreature(MapCoords(CellX, CellZ), &CreatureInfo::GetInfo()[type], player);
-			for (int phase = DEVELOPMENT_PHASE_FIRST; phase < DEVELOPMENT_PHASE_FULLY_MATURE; phase++)
+			Creature* clanCreature =
+				Creature::CreateCreature(MapCoords(CellX, CellZ), &CreatureInfo::GetInfo()[type], player);
+			for (uint32_t phase = DEVELOPMENT_PHASE_FIRST; phase < DEVELOPMENT_PHASE_FULLY_MATURE; phase++)
 			{
-				creature->MoveToDevelopmentPhase((DEVELOPMENT_PHASE)phase, 0);
+				clanCreature->MoveToDevelopmentPhase((DEVELOPMENT_PHASE)phase, 0);
 			}
-			wcscpy(creature->name, CHAR2WCHAR(creature_name));
-			creature->RemoteCreature = true;
+			wcscpy(clanCreature->name, CHAR2WCHAR(creature_name));
+			clanCreature->RemoteCreature = true;
+			creature = clanCreature;
+			created = true;
 		}
-		else
+		if (!created)
 		{
+#ifdef VERSION_BW1WCI
+			creature = Creature::Load(name, MapCoords(CellX, CellZ), player, player->StartGameData, false);
+			if (skirmishTyke || (player->StartGameData != NULL && player->StartGameData->TykeData != NULL))
+			{
+				Citadel* citadel = creature->GetPlayer()->GetCitadel();
+				if (citadel != NULL)
+				{
+					LHPoint   home = creature->HomePos.GetLHPoint();
+					LHPoint   heart = citadel->GetCitadelHeart()->Pos.GetLHPoint();
+					LHPoint   point = home + (home - heart);
+					MapCoords coords;
+					GLandscape::ConvertLandscapePointToMapCoord(point, coords);
+					Creature* tyke = Creature::Load(tykeName, MapCoords(coords.CellX, coords.CellZ), NULL,
+					                                player->StartGameData, true);
+					if (tyke != NULL)
+					{
+						creature->ConfinedCreatures.Add(tyke);
+						tyke->ConfinementObject = creature;
+						int  number = 0;
+						bool found = false;
+						for (LHLinkedNode<Creature*>* node = Creature::CreatureList.GetStart(); node != NULL;
+						     node = node->next.Get(), number++)
+						{
+							if (node->payload == creature)
+							{
+								found = true;
+								break;
+							}
+						}
+						if (!found)
+						{
+							number = -1;
+						}
+						tyke->ConfinementPlayerNumber = number;
+						tyke->ConfinedToObject = true;
+					}
+				}
+			}
+#else
 			creature = Creature::Load(name, MapCoords(CellX, CellZ), player, player->StartGameData);
+#endif
 		}
 		if (creature != NULL)
 		{
-			creature->LeashEnabled[LEASH_TYPE_FIRST] = true;
-			creature->LeashEnabled[LEASH_TYPE_EVIL] = true;
-			creature->LeashEnabled[LEASH_TYPE_ROPE] = true;
-			creature->LeashEnabled[LEASH_TYPE_GOOD] = true;
+			for (int leash = LEASH_TYPE_FIRST; leash <= LEASH_TYPE_GOOD; leash++)
+			{
+				creature->LeashEnabled[leash] = true;
+			}
 			creature->MoveToDevelopmentPhase(DEVELOPMENT_PHASE_FULLY_MATURE, 0);
 		}
 		break;
@@ -742,7 +836,11 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		break;
 	}
 	case PACKET_TYPE_INSTANT_SAVE:
+#ifdef VERSION_BW1WCI
+		SaveGameRoom::InstantSaveGame(FirstShort);
+#else
 		SaveGameRoom::InstantSaveGame(SAVE_GAME_ROOM_INSTANT_SAVE_SLOT);
+#endif
 		if (GGame::MemoryState != GAME_MEMORY_STATE_NORMAL)
 		{
 			GGame::MemoryState = GAME_MEMORY_STATE_RELOAD_REQUESTED;
@@ -761,6 +859,11 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		}
 		break;
 	}
+#ifdef VERSION_BW1W130
+	case PACKET_TYPE_PLAYER_NOT_USING_GLOVE:
+		(*GameStats::PlayerUsesGlove)[GInterface::GetPlayerGloveIndex(player_number)] = false;
+		break;
+#endif
 	case PACKET_TYPE_CREATE_ONE_OFF_SPELL:
 		OneOffSpellSeed::Create(Start, (SPELL_SEED_TYPE)Value, POWER_UP_TYPE_NONE, 1.0f);
 		if (player_interface == GGame::g_game->MyInterface())
@@ -768,7 +871,6 @@ void GPacket::ProcessPacket(uint8_t player_number)
 			((PHandFX*)player_interface->hand.Get()->HandFx)->DoRemoveFromHandVisual();
 			player_interface->InterfaceActionSetEmptyHandPacket();
 		}
-		break;
 	case PACKET_TYPE_TOGGLE_ALWAYS_CATCH: {
 		Creature* creature = static_cast<Creature*>(GetObjectFromIndex());
 		if (creature != NULL)
