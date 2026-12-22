@@ -23,8 +23,9 @@ that every version should cover completely.
 --skip leaves the given address ranges out of the report instead: holes known to belong to no
 unit yet, such as the linker's import thunks between a DLL's objects.
 
---allow-padding leaves out alignment padding: a gap shorter than 16 bytes and than the
-alignment of the address it ends at, which the linker inserts to align the next object.
+--allow-padding leaves out alignment padding, which the linker inserts to align the next object: a
+gap shorter than 16 bytes and than the alignment of the address it ends at, or a gap shorter than
+the align: its next range declares.
 
 --units instead lists the objects of configure.py that no version's splits.txt (executable
 or module) claims: they compile to nothing in any build. The names are read from
@@ -40,13 +41,17 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 SECTION = re.compile(r"^\s+(\S+)\s+type:\S+(?:\s+vaddr:0x([0-9A-Fa-f]+)\s+end:0x([0-9A-Fa-f]+))?")
-RANGE = re.compile(r"^\s+(\S+)\s+start:0x([0-9A-Fa-f]+)\s+end:0x([0-9A-Fa-f]+)")
+RANGE = re.compile(r"^\s+(\S+)\s+start:0x([0-9A-Fa-f]+)\s+end:0x([0-9A-Fa-f]+)(?:.*\salign:(\d+))?")
 
 
 def parse(path):
-    """Return (extents, claimed): extents[name] = (start, end) or None, claimed[name] = [(start, end, unit)]."""
+    """Return (extents, claimed, aligns).
+
+    extents[name] = (start, end) or None, claimed[name] = [(start, end, unit)], aligns[start] = declared align.
+    """
     extents = {}
     claimed = {}
+    aligns = {}
     unit = None
     in_sections = False
     for line in open(path):
@@ -66,7 +71,9 @@ def parse(path):
         m = RANGE.match(line)
         if m and unit:
             claimed.setdefault(m[1], []).append((int(m[2], 16), int(m[3], 16), unit))
-    return extents, claimed
+            if m[4]:
+                aligns[int(m[2], 16)] = int(m[4])
+    return extents, claimed, aligns
 
 
 def gaps(extent, ranges):
@@ -130,10 +137,10 @@ def split_units():
     return units
 
 
-def is_padding(start, end):
-    """A gap the linker leaves to align the object at `end`: shorter than that alignment, at most 15 bytes."""
-    size = end - start
-    return size < 16 and size < (end & -end)
+def is_padding(start, end, align=1):
+    """A gap the linker leaves to align the object at `end`: shorter than that alignment, at most 15 bytes
+    unless splits.txt declares a larger `align` for the object."""
+    return end - start < min(max(16, align), end & -end)
 
 
 def parse_range(text):
@@ -154,7 +161,8 @@ def main():
     ap.add_argument("--skip", action="append", type=parse_range, metavar="START-END",
                     help="leave gaps inside this address range out of the report, repeatable")
     ap.add_argument("--allow-padding", action="store_true",
-                    help="leave out gaps that only align the next object (shorter than 16 bytes and its end's alignment)")
+                    help="leave out gaps that only align the next object (shorter than 16 bytes, or its declared "
+                         "align:, and its end's alignment)")
     ap.add_argument("--units", action="store_true", help="list configure.py units no version's splits.txt claims")
     ap.add_argument("--check", action="store_true", help="exit with status 1 if anything is reported")
     args = ap.parse_args()
@@ -175,7 +183,7 @@ def main():
     if not os.path.isfile(path):
         sys.exit(f"no such file: {path}")
 
-    extents, claimed = parse(path)
+    extents, claimed, aligns = parse(path)
     names = list(extents) + [n for n in claimed if n not in extents]
     if args.section:
         unknown = [s for s in args.section if s not in names]
@@ -192,7 +200,7 @@ def main():
             found = [piece for s, e in found for piece in ((s, min(e, lo)), (max(s, hi), e)) if piece[0] < piece[1]]
         found = [g for g in found if g[1] - g[0] >= args.min_size]
         if args.allow_padding:
-            found = [g for g in found if not is_padding(*g)]
+            found = [g for g in found if not is_padding(*g, aligns.get(g[1], 1))]
         if not found:
             continue
         size = sum(e - s for s, e in found)

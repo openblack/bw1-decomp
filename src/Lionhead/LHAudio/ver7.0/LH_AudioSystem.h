@@ -458,8 +458,8 @@ static_assert(sizeof(LH_AudioSystem) == 0x1ec, "Data type is of wrong size");
 LH_AUDIO_API long* LHFindAttribRow(long* key, long* base, long width, long depth);
 
 #ifdef VERSION_BW1WCI
-// BW1WCI 1001f5b0 BW1MCI119 null
-void LHRedirectFileAccess();
+// BW1WCI 1001f5b0 BW1MCI119 01178d10 (LHCombined Release)
+extern "C" void LHFAR_InitialiseForModule();
 #endif
 
 #endif /* BW1_DECOMP_LH_AUDIO_SYSTEM_INCLUDED_H */

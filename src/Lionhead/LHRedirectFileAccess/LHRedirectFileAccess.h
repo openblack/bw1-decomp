@@ -2,8 +2,12 @@
 #define BW1_DECOMP_LH_REDIRECT_FILE_ACCESS_INCLUDED_H
 
 #ifdef VERSION_BW1WCI
-// BW1WCI 008cd0d0 BW1MCI119 null
-void LHRedirectFileAccess();
+#define REDIRECTED_DIRECTORY_PATH "..\\"
+
+// BW1WCI 008cd0d0 BW1MCI119 01178d10 (LHCombined Release)
+extern "C" void LHFAR_InitialiseForModule();
+// BW1WCI 008cd1b0 BW1MCI119 01178ce0 (LHCombined Release)
+extern "C" void LHFAR_ShutdownForModule();
 #endif
 
 #endif /* BW1_DECOMP_LH_REDIRECT_FILE_ACCESS_INCLUDED_H */
