@@ -9,16 +9,6 @@ DefensiveSphere::DefensiveSphere() : DefensiveShield(NULL)
 	Sphere.Center.x = 0.0f;
 }
 
-uint32_t DefensiveSphere::GetSaveType()
-{
-	return GAME_THING_TYPE_DEFENSIVE_SPHERE;
-}
-
-char* DefensiveSphere::GetDebugText()
-{
-	return PSYS_DEBUG_TEXT;
-}
-
 DefensiveSphere::DefensiveSphere(PSysManager* manager) : DefensiveShield(manager)
 {
 	Sphere.Radius = 0.0f;
