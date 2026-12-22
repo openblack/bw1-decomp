@@ -76,7 +76,7 @@ public:
 	// BW1W120 inlined BW1M119 0101ced0
 	T& operator[](long index);
 	// BW1W120 inlined BW1M119 0140d420
-	const T& operator[](long index) const;
+	const T& operator[](long index) const { return Data[index]; }
 
 	T*        Data;
 	long      Capacity;
