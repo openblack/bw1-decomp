@@ -89,7 +89,7 @@ public:
 	LHPoint End;         /* 0x20 */
 	LHPoint StartNormal; /* 0x2c */
 	LHPoint EndNormal;   /* 0x38 */
-	float   Width;       /* 0x44 */
+	float   Duration;    /* 0x44 */
 	float   Speed;       /* 0x48 */
 	uint8_t Alpha;       /* 0x4c */
 
@@ -108,8 +108,8 @@ public:
 	UR_PlasmaInf() {}
 	// BW1W120 inlined BW1M119 inlined
 	UR_PlasmaInf(const LHPoint& start, const LHPoint& end, const LHPoint& start_normal, const LHPoint& end_normal,
-	             float width, float speed, uint8_t alpha)
-		: Start(start), End(end), StartNormal(start_normal), EndNormal(end_normal), Width(width), Speed(speed),
+	             float duration, float speed, uint8_t alpha)
+		: Start(start), End(end), StartNormal(start_normal), EndNormal(end_normal), Duration(duration), Speed(speed),
 		  Alpha(alpha)
 	{
 	}

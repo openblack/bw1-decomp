@@ -45,6 +45,10 @@ public:
 	void TakeTarget(LHPoint* point);
 	// BW1W120 00671030 BW1M119 013e7960
 	GameThingWithPos* TakeTargetObject();
+	// BW1W120 inlined BW1M119 inlined
+	template <class T> void TakeTargetObject(GTPointer<T>& target) { target = dynamic_cast<T*>(TakeTargetObject()); }
+	// BW1W120 00671050 BW1M119 013e78b0
+	GameThing* TakeTargetGameThing();
 	// BW1W120 00671080 BW1M119 013e7800
 	GameThingWithPos* GetTargetObject();
 	// BW1W120 006710b0 BW1M119 013e7780

@@ -419,7 +419,7 @@ bool32_t UR_PlasmaInf::Save(GameOSFile& file)
 		SaveIt(file, StartNormal);
 		SaveIt(file, StartNormal);
 		SaveIt(file, EndNormal);
-		SaveIt(file, Width);
+		SaveIt(file, Duration);
 		SaveIt(file, Speed);
 		SaveIt(file, Alpha);
 		return true;
@@ -433,7 +433,7 @@ bool32_t UR_Plasma::SubCollectionData::Save(GameOSFile& file)
 	{
 		file.WriteSafe(Spline);
 		SaveIt(file, Index);
-		SaveIt(file, Active);
+		SaveIt(file, NumBeams);
 		return true;
 	}
 	return false;
@@ -443,13 +443,13 @@ bool32_t UR_Plasma::AtomData::Save(GameOSFile& file)
 {
 	if (BaseAtomModifierData::Save(file))
 	{
-		SaveIt(file, field_0x20);
-		SaveIt(file, field_0x2c);
-		SaveIt(file, field_0x38);
-		SaveIt(file, field_0x44);
-		SaveIt(file, field_0x50);
-		SaveIt(file, field_0x54);
-		SaveIt(file, field_0x58);
+		SaveIt(file, Start);
+		SaveIt(file, End);
+		SaveIt(file, StartNormal);
+		SaveIt(file, EndNormal);
+		SaveIt(file, Duration);
+		SaveIt(file, Speed);
+		SaveIt(file, Alpha);
 		return true;
 	}
 	return false;
@@ -490,8 +490,8 @@ bool32_t UR_SimpleBeam::AtomData::Save(GameOSFile& file)
 	if (BaseAtomModifierData::Save(file))
 	{
 		file.WriteSafe(Target);
-		SaveIt(file, field_0x28);
-		SaveIt(file, field_0x34);
+		SaveIt(file, TargetPos);
+		SaveIt(file, StartPos);
 		return true;
 	}
 	return false;
@@ -725,7 +725,7 @@ bool32_t UR_SimpleBeam::SubCollectionData::Save(GameOSFile& file)
 	{
 		file.WriteSafe(Spline);
 		SaveIt(file, Index);
-		SaveIt(file, Active);
+		SaveIt(file, NumBeams);
 		return true;
 	}
 	return false;
