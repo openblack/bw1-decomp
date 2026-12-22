@@ -1150,8 +1150,10 @@ int CreatureAgenda::ConstructSubActionsForCastImpressiveSpell(unsigned long para
 		{
 			oldest = Creature::ImpressiveSpellDoneWhen[i];
 #else
-		if (mind->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_MAGIC, type))
+		if (mind->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_MAGIC, type) &&
+		    CreatureImpressiveSpells::DoneWhen[i] <= oldest)
 		{
+			oldest = CreatureImpressiveSpells::DoneWhen[i];
 #endif
 			spell = type;
 			which = i;
@@ -1159,6 +1161,8 @@ int CreatureAgenda::ConstructSubActionsForCastImpressiveSpell(unsigned long para
 	}
 #if !defined(VERSION_BW1W120) && !defined(VERSION_BW1W130)
 	Creature::ImpressiveSpellDoneWhen[which] = GGame::g_game->data.GameTurn;
+#else
+	CreatureImpressiveSpells::DoneWhen[which] = GGame::g_game->data.GameTurn;
 #endif
 	if (spell != MAGIC_TYPE_NONE)
 	{
@@ -2507,7 +2511,7 @@ int CreatureAgenda::ConstructSubActionsNullFunction(unsigned long param_1)
 
 int CreatureAgenda::ConstructSubActionsForShowFriendDestructiveSpell(unsigned long param_1)
 {
-	if (!creature->CanSeeAnObject(dynamic_cast<Object*>(CurrentPlan.ObjectToActOn->GetPointer())))
+	if (!creature->CanSeeAnObject(CurrentPlan.ObjectToActOn->GetObjectPointer()))
 	{
 		SubActionAgenda.AddSubAction(
 			CREATURE_SUB_STATE_ACTIONS_GO_NEAR_OBJECT,
@@ -2677,7 +2681,7 @@ int CreatureAgenda::ConstructSubActionsForShowFriendMyCitadel(unsigned long para
 		return 1;
 	}
 	belief = CurrentPlan.ObjectToActOn;
-	if (!creature->CanSeeAnObject(dynamic_cast<Object*>(CurrentPlan.ObjectToActOn->GetPointer())))
+	if (!creature->CanSeeAnObject(CurrentPlan.ObjectToActOn->GetObjectPointer()))
 	{
 		SubActionAgenda.AddSubAction(
 			CREATURE_SUB_STATE_ACTIONS_GO_NEAR_OBJECT,
@@ -2978,7 +2982,7 @@ int CreatureAgenda::ConstructSubActionsForSitOnTopOfHillWithFriend(unsigned long
 			float     radius = (creature->Get2DRadius() + other->Get2DRadius()) * 4.0f;
 			if (creature->FindClearArea(&coords, radius, false))
 			{
-				if (!creature->CanSeeAnObject(dynamic_cast<Object*>(CurrentPlan.ObjectToActOn->GetPointer())))
+				if (!creature->CanSeeAnObject(CurrentPlan.ObjectToActOn->GetObjectPointer()))
 				{
 					SubActionAgenda.AddSubAction(
 						CREATURE_SUB_STATE_ACTIONS_GO_NEAR_OBJECT,
