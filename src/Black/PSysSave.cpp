@@ -385,8 +385,8 @@ bool32_t UR_BeliefSprite::AtomData::Save(GameOSFile& file)
 {
 	if (BaseAtomModifierData::Save(file))
 	{
-		SaveIt(file, field_0x20);
-		SaveIt(file, field_0x2c);
+		SaveIt(file, Origin);
+		SaveIt(file, Alpha);
 		return true;
 	}
 	return false;
@@ -396,15 +396,15 @@ bool32_t UR_ManaPathNew::AtomData::Save(GameOSFile& file)
 {
 	if (BaseAtomModifierData::Save(file))
 	{
-		file.WriteIt(field_0x20);
-		file.WriteIt(field_0x2c);
-		file.WriteIt(field_0x38);
+		file.WriteIt(End);
+		file.WriteIt(Start);
+		file.WriteIt(Side);
 		file.WriteSafe(Path);
-		SaveIt(file, field_0x74);
-		SaveIt(file, field_0x78);
-		SaveIt(file, field_0x7c);
-		SaveIt(file, field_0x80);
-		SaveIt(file, PathIndex);
+		SaveIt(file, Distance);
+		SaveIt(file, NoiseAmplitude);
+		SaveIt(file, NoiseFrequency);
+		SaveIt(file, NoiseOffset);
+		SaveIt(file, PathFraction);
 		return true;
 	}
 	return false;
@@ -874,8 +874,8 @@ bool32_t SpellPointInf::Save(GameOSFile& file)
 	if (PSysBase::Save(file))
 	{
 		SaveIt(file, Colour);
-		SaveIt(file, To);
 		SaveIt(file, From);
+		SaveIt(file, To);
 		SaveIt(file, Speed);
 		return true;
 	}

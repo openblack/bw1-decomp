@@ -17,8 +17,8 @@ class SpellPointInf : public PSysBase
 {
 public:
 	unsigned long Colour;
-	LHPoint       To;
 	LHPoint       From;
+	LHPoint       To;
 	float         Speed;
 
 	// Override methods
@@ -35,7 +35,7 @@ public:
 	// BW1W120 0055f410 BW1M119 inlined
 	SpellPointInf() {}
 	// BW1W120 0069ac10 BW1M119 014304b0
-	SpellPointInf(const LHPoint& from, float speed, const LHPoint& to, unsigned long colour);
+	SpellPointInf(const LHPoint& to, float speed, const LHPoint& from, unsigned long colour);
 };
 
 #endif /* BW1_DECOMP_SPELL_POINT_INF_INCLUDED_H */
