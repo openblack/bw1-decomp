@@ -103,4 +103,23 @@ void __fastcall DrawLightLikeHand(float x, float z, uint8_t* light, long size, f
 // BW1W120 00822f90 BW1M119 01066420 (LHCombined Release)
 void __fastcall ClearLightLikeHand(float x, float z, long size);
 
+#define UPDATE_CLIPPING_PLANE(plane)                                                                                   \
+	{                                                                                                                  \
+		LH3DPrimitive::g_clipping_plane_world.Normal.x = (plane).Normal.x;                                             \
+		LH3DPrimitive::g_clipping_plane_world.Normal.y = (plane).Normal.y;                                             \
+		LH3DPrimitive::g_clipping_plane_world.Normal.z = (plane).Normal.z;                                             \
+		LH3DPrimitive::g_clipping_plane_world.Distance = (plane).Distance;                                             \
+		LHPoint normal(LH3DPrimitive::g_clipping_plane_world.Normal.x, LH3DPrimitive::g_clipping_plane_world.Normal.y, \
+		               LH3DPrimitive::g_clipping_plane_world.Normal.z);                                                \
+		float   factor = -LH3DPrimitive::g_clipping_plane_world.Distance /                                             \
+		                 LH3DPrimitive::g_clipping_plane_world.Normal.GetNormeSq();                                    \
+		LHPoint point(LH3DPrimitive::g_clipping_plane_world.Normal.x * factor,                                         \
+		              LH3DPrimitive::g_clipping_plane_world.Normal.y * factor,                                         \
+		              LH3DPrimitive::g_clipping_plane_world.Normal.z * factor);                                        \
+		LH3DTech::g_world_to_camera.TransformVector(normal);                                                           \
+		LH3DTech::g_world_to_camera.TransformPoint(point);                                                             \
+		LH3DPrimitive::g_clipping_plane_camera.Normal = normal;                                                        \
+		LH3DPrimitive::g_clipping_plane_camera.Distance = -normal.DotProduct(&point);                                  \
+	}
+
 #endif /* BW1_DECOMP_LH3D_DIVERS_INCLUDED_H */
