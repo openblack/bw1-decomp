@@ -17453,6 +17453,7 @@ _$E_006C8DC0 = .text:0x006C8DC0; // type:function size:0x20 scope:local
 ?Save@GStream@@UAEHAAVGameOSFile@@@Z = .text:0x006CA1D0; // type:function size:0x160
 ?Load@GStream@@UAEHAAVGameOSFile@@@Z = .text:0x006CA330; // type:function size:0x160
 ?ResolveLoad@GStream@@UAEXXZ = .text:0x006CA490; // type:function size:0x10
+?CallVirtualFunctionsForCreation@GStream@@QAEXXZ = .text:0x006CA490; // type:label scope:global alias
 ?AddToLast@?$LHListHead@UGStreamPoint@@@@QAEXPAUGStreamPoint@@@Z = .text:0x006CA4A0; // type:function size:0x40
 ?Create@GStreetLantern@@SAPAV1@ABUMapCoords@@PBVGMobileStaticInfo@@@Z = .text:0x006CA4E0; // type:function size:0xE0
 ??1GStreetLantern@@UAE@XZ = .text:0x006CA5C0; // type:function size:0x40
