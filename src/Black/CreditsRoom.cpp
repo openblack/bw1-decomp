@@ -176,6 +176,8 @@ CreditsRoom::CreditsRoom() : PictureRoomBase("Credits Room")
 	CameraPoints[3].Set(0.0f, -0.5f, -1.0f);
 }
 
+void CreditsRoom::MakeScrollText(LH3DTexture* texture) {}
+
 void CreditsRoom::TriggerIntroCamera(bool snap, Zoomer3d* position, Zoomer3d* focus)
 {
 	TempleRoom::TriggerIntroCamera(snap, position, focus);

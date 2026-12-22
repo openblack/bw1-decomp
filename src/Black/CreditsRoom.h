@@ -73,6 +73,8 @@ public:
 	virtual void InitEngine();
 	// BW1W120 0078cab0 BW1M119 012a8170
 	virtual void CloseEngine();
+	// BW1W120 0078b230 BW1M119 012a7180
+	virtual void MakeScrollText(LH3DTexture* texture);
 
 	// BW1W120 0078b0b0 BW1M119 012aa830
 	CreditsRoom();
