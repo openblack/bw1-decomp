@@ -167,13 +167,13 @@ public:
 	// BW1W120 inlined BW1M119 010a0b30
 	void SetMoveState(uint8_t state) { MoveState = state; }
 #ifdef VERSION_BW1WCI
-	// BW1WCI inlined BW1MCI119 010a31c0
+	// BW1WCI 00624800 BW1MCI119 010a31c0
 	long GetXByAngle(uint16_t angle)
 	{
 		long cosine = LHSinTable[angle + LH_SIN_TABLE_COSINE_OFFSET];
 		return ((GetSpeed() >> 4) * cosine) >> 12;
 	}
-	// BW1WCI inlined BW1MCI119 010a2cc0
+	// BW1WCI 00624830 BW1MCI119 010a2cc0
 	long GetZByAngle(uint16_t angle)
 	{
 		long sine = LHSinTable[angle];
