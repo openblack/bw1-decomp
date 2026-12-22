@@ -8,6 +8,15 @@
 
 #include "Abode.h" /* For struct Abode */
 
+#define CRECHE_TOUCH_DISTANCE     0.001f
+#define PROMENADE_POINTS_PER_LINE 5
+#define PROMENADE_LAST_STEP       (PROMENADE_POINTS_PER_LINE * 2 - 1)
+
+enum CRECHE_SOUND_EVENT
+{
+	CRECHE_SOUND_EVENT_PROMENADE = 82,
+};
+
 // Forward Declares
 
 class Base;

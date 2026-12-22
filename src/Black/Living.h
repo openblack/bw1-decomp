@@ -227,7 +227,7 @@ public:
 	LHPTR<Flock>            flock;
 	LHPTR<GameThingWithPos> ReactionObject;
 	Object*                 StructureMovingOn;
-	uint32_t                field_0xc4;
+	long                    PromenadeState;
 	GFootpath*              footpath;
 	GFootpathNode*          footpath_node;
 	LH3DColor               SpecularColor;

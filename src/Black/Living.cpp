@@ -246,7 +246,7 @@ void Living::SetToZero()
 	footpath_node = NULL;
 	flock = NULL;
 	DanceIndex = 0;
-	field_0xc4 = 0;
+	PromenadeState = 0;
 }
 
 bool32_t Living::IsDancing()
