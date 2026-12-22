@@ -229,7 +229,7 @@ GSpecialVillagerInfo* GSpecialVillagerInfo::GetRandomName(SEX_TYPE sex, VILLAGER
 		while (remaining != 0)
 		{
 			GSpecialVillagerInfo* info = &InfoList[index];
-			if ((sex == -1 || sex == info->Sex) &&
+			if ((sex == SEX_NONE || sex == info->Sex) &&
 			    (job == VILLAGER_JOB_NONE || job == info->Job || info->Job == VILLAGER_JOB_NONE) &&
 			    info->UseCount == 0 && info->name[0] != '\0')
 			{
