@@ -4799,7 +4799,7 @@ Lionhead/LH3DLib/development/MeshIntersect.cpp:
 
 Lionhead/LH3DLib/development/CollideBox.cpp:
 	.text       start:0x007BB6E0 end:0x007BBEB0
-	.bss        start:0x00EC1240 end:0x00EC1364
+	.bss        start:0x00EC1240 end:0x00EC1361
 
 Lionhead/LH3DLib/development/LH3DBoundingBox.cpp:
 	.text       start:0x007BBEB0 end:0x007BC1E0

@@ -2072,7 +2072,7 @@ config.libs = [
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DHand.cpp", pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/RPFollow.cpp", extra_cflags=["/GX", *cflags_route_planner], pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/MeshIntersect.cpp", pch=True),
-            LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/CollideBox.cpp", pch=True),
+            LH3DLibObject(Matching, "Lionhead/LH3DLib/development/CollideBox.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DBoundingBox.cpp", pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/RPAvoid.cpp", extra_cflags=cflags_route_planner, pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DSky.cpp", pch=True),

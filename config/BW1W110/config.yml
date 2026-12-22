@@ -3355,6 +3355,26 @@ add_relocations:
   - source: 0x008534FB
     type: x86_abs32
     target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+# DrawBox reads its static ring points through a base register, and compares against the end of the array.
+  - source: 0x0085806D
+    type: x86_abs32
+    target: '_?points@?1??DrawBox@CollideBox@@QAEXPAULH3DColor@@@Z@4PAY02ULHPoint@@A'
+    addend: 0x128
+  - source: 0x008580B0
+    type: x86_abs32
+    target: '_?points@?1??DrawBox@CollideBox@@QAEXPAULH3DColor@@@Z@4PAY02ULHPoint@@A'
+  - source: 0x008580C3
+    type: x86_abs32
+    target: '_?points@?1??DrawBox@CollideBox@@QAEXPAULH3DColor@@@Z@4PAY02ULHPoint@@A'
+    addend: 0xc
+  - source: 0x008580D3
+    type: x86_abs32
+    target: '_?points@?1??DrawBox@CollideBox@@QAEXPAULH3DColor@@@Z@4PAY02ULHPoint@@A'
+    addend: 0x18
+  - source: 0x008580E9
+    type: x86_abs32
+    target: '_?points@?1??DrawBox@CollideBox@@QAEXPAULH3DColor@@@Z@4PAY02ULHPoint@@A'
+    addend: 0x12c
 # LH3DShadow: references from code no function symbol covers.
   - source: 0x00870870
     type: x86_abs32

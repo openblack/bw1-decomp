@@ -6050,6 +6050,13 @@
 0x00869432 jmp_run 0x00869364  # RPFollow
 0x00869EA7 copy_run 0x00869432  # RPFollow
 0x0086A134 jmp_run 0x00869EA7  # RPFollow
+0x0086CF43 copy_run 0x0086CE82  # CollideBox
+0x0086D157 jmp_run 0x0086CF43  # CollideBox
+0x0086D1B8 jmp_run 0x0086D157  # CollideBox
+0x0086D532 jmp_run 0x0086D1B8  # CollideBox
+0x0086D663 copy_run 0x0086D532  # CollideBox
+0x0086DA8B call_rel32 0x004034F9  # CollideBox
+0x0086DDF3 jmp_run 0x0086DA8B  # CollideBox
 0x0086E163 copy_run 0x0086DDF3  # RPAvoid
 0x0086E193 jmp_run 0x0086E163  # RPAvoid
 0x0086E1C6 copy_run 0x0086E193  # RPAvoid
