@@ -176,7 +176,7 @@ bool32_t Villager::ForesterArrivesAtForest()
 	}
 	case FOUND_TREE_TOUCHING:
 		TargetThing = NULL;
-		SetGameAngle(GameAngle - 0x124);
+		SetGameAngle(GameAngle - FORESTER_CHOP_ANGLE_OFFSET);
 		PlayAnimThenSetState(VILLAGER_STATE_FORESTER_CHOPS_TREE, 1);
 		return true;
 	}
@@ -323,12 +323,12 @@ bool32_t Villager::GotWoodDecideWhatToDo()
 // BW1W120 0075fd00 BW1M119 0158c730
 int Villager::FindTreeNearVillager(Tree** found_tree)
 {
-	float     bestDist = 99999.0f;
+	float     bestDist = FORESTER_NEAR_TREE_START_DISTANCE;
 	Tree*     bestTree = NULL;
 	MapCoords searchCoords = Pos;
 	long      spiralA = 1;
 	long      spiralB = 1;
-	int       count = 9;
+	int       count = FORESTER_NEAR_TREE_SPIRAL_SIZE;
 	do
 	{
 		Tree* tree = dynamic_cast<Tree*>(searchCoords.FindType(OBJECT_TYPE_FOREST_TREE, NULL));
