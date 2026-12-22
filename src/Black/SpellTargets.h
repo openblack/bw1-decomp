@@ -19,34 +19,31 @@ public:
 	GJVector<LHPoint>               Points;        /* 0x14 */
 	long                            CurrentTarget; /* 0x28 */
 
-	// Also inlined in BW1M119 PSysManager constructors.
-	// BW1W120 00670b60
-	SpellTargets() : CurrentTarget(0)
-	{
-		Points.Clear();
-		Objects.Clear();
-	}
-
-	// Vector destructors release storage after the clears.
-	// BW1W120 00670bc0
-	~SpellTargets()
-	{
-		Points.Clear();
-		Objects.Clear();
-	}
+	// BW1W120 00670b60 BW1M119 inlined
+	SpellTargets();
+	// BW1W120 00670bc0 BW1M119 inlined
+	~SpellTargets();
 
 	// BW1W120 00670c30 BW1M119 013e7d30
 	void AddTarget(GameThing* target);
 	// BW1W120 00670cf0 BW1M119 013e7cd0
 	void AddTarget(const LHPoint& point);
+	// BW1W120 00670db0 BW1M119 inlined
+	void Update();
 	// BW1W120 00670e30 BW1M119 013e7b60
 	void GetNext(LHPoint* point);
 	// BW1W120 00670f00 BW1M119 013e7a20
 	void TakeTarget(LHPoint* point);
+	// BW1W120 00670fd0 BW1M119 null
+	void TakeTargetPoint(LHPoint* point);
 	// BW1W120 00671030 BW1M119 013e7960
 	GameThingWithPos* TakeTargetObject();
+	// BW1W120 00671050 BW1M119 013e78b0
+	GameThing* TakeTargetGameThing();
 	// BW1W120 00671080 BW1M119 013e7800
 	GameThingWithPos* GetTargetObject();
+	// BW1W120 006710a0 BW1M119 inlined
+	GameThing* GetTargetGameThing();
 	// BW1W120 006710b0 BW1M119 013e7780
 	long GetSize();
 	// BW1W120 006710c0 BW1M119 01082150

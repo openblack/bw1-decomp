@@ -29,6 +29,9 @@ struct PSysFileDataGroup
 	LHLinkedList<const AtomCollectionModifier*> Modifiers;
 	long                                        TransformHierarchy;
 	bool                                        InitiallyCreated;
+
+	// BW1W120 inlined BW1M119 inlined
+	PSysFileDataGroup() : TransformHierarchy(0), InitiallyCreated(false) {}
 };
 static_assert(sizeof(PSysFileDataGroup) == 0x10, "Data type is of wrong size");
 
@@ -73,6 +76,19 @@ public:
 	bool GetTransformHierarchy(unsigned long group);
 	// BW1W120 006725f0 BW1M119 013e61c0
 	void SetTransformHierarchy(unsigned long group, bool transform_hierarchy);
+
+	// BW1W120 inlined BW1M119 inlined
+	float GetMaxSpellAge() const { return MaxSpellAge; }
+	// BW1W120 00672610 BW1M119 inlined
+	void RemoveAllModifiers(long group);
+	// BW1W120 00672770 BW1M119 null
+	void SetGroupTransformHierarchy(long group, long transform_hierarchy);
+	// BW1W120 00672790 BW1M119 null
+	void SetAllTransformHierarchies(long transform_hierarchy);
+	// BW1W120 006727b0 BW1M119 inlined
+	void AddModifier(long group, const AtomCollectionModifier* modifier);
+	// BW1W120 006727f0 BW1M119 inlined
+	void RemoveModifiersOfType(long group, long flags);
 
 	// BW1W120 00d4e0c8
 	static GJDoubleLinkList<PSysFileData> List;

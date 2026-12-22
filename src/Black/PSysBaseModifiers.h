@@ -22,6 +22,7 @@ class TEventCondition;
 enum PSYS_MODIFIER_FLAGS
 {
 	PSYS_MODIFIER_FLAGS_ATOM_COLLECTION_MODIFIER = 0x1,
+	PSYS_MODIFIER_FLAGS_ATOM_CREATE_RULE = 0x2,
 	PSYS_MODIFIER_FLAGS_CREATES_ATOMS = 0x4,
 	PSYS_MODIFIER_FLAGS_UPDATE_RULE = 0x8,
 	PSYS_MODIFIER_FLAGS_APPEARANCE_UPDATE_RULE = 0x10,
@@ -86,7 +87,7 @@ class AtomCreateRule : public AtomCollectionModifier
 public:
 	AtomCreateRule(PersistentOwner* owner) : AtomCollectionModifier(owner)
 	{
-		Flags |= 6;
+		Flags |= PSYS_MODIFIER_FLAGS_ATOM_CREATE_RULE | PSYS_MODIFIER_FLAGS_CREATES_ATOMS;
 		PCreator = NULL;
 	}
 

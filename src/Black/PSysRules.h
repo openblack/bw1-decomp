@@ -2751,6 +2751,8 @@ public:
 	float BeamDelay;
 	// BW1W120 0067e200 BW1M119 01401410
 	void InitCollection(AtomCollection* collection, CollectionData* data) const;
+	// BW1W120 0067e900 BW1M119 01400bd0
+	void UpdateCollection(AtomCollection* collection, CollectionData* data) const;
 };
 static_assert(sizeof(UR_Explosion::AtomData) == 0x24, "Data type is of wrong size");
 static_assert(sizeof(UR_Explosion) == 0x50, "Data type is of wrong size");
@@ -3773,6 +3775,8 @@ public:
 	uint8_t field_0x49;
 	uint8_t field_0x4a;
 	uint8_t field_0x4b;
+	// BW1W120 0069b2a0 BW1M119 01430050
+	void UpdatePos(AtomCore* core, AtomData* data) const;
 };
 static_assert(sizeof(UR_ManaPathNew::AtomData) == 0x88, "Data type is of wrong size");
 static_assert(sizeof(UR_ManaPathNew) == 0x4c, "Data type is of wrong size");
@@ -4494,6 +4498,9 @@ public:
 	long        SpecColorR;
 	long        SpecColorG;
 	long        SpecColorB;
+	// BW1W120 00685fc0 BW1M119 0140c7e0
+	void OffsetVertices(const GJVector<LHPoint>& base_positions, long num_u, long num_v, GJVector<LHPoint>* positions,
+	                    float phase) const;
 };
 static_assert(sizeof(ZR_SurfRevol) == 0xac, "Data type is of wrong size");
 
