@@ -29,16 +29,16 @@ GSpecialVillagerInfo GSpecialVillagerInfo::Infos[SPECIAL_VILLAGER_INFO_LAST];
 
 GSpecialVillagerInfo* GSpecialVillagerInfo::InfoList;
 
-// BW1W120 00d9b160
+// BW1W120 00d9b160 BW1M119 01a69874
 static uint32_t NumInfos = 0;
 
-// BW1W120 00d9c368
+// BW1W120 00d9c368 BW1M119 01a69870
 static Bubble* SpeechBubble = NULL;
 
-// BW1W120 00d9c36c
+// BW1W120 00d9c36c BW1M119 01a6986c
 static SpecialVillager* Speaker = NULL;
 
-// BW1W120 00d9a954
+// BW1W120 00d9a954 BW1M119 01a6906c
 static wchar_t SpeechText[SPECIAL_VILLAGER_SPEECH_LENGTH];
 
 GBaseInfo* GSpecialVillagerInfo::GetBaseInfo(uint32_t& info_count)

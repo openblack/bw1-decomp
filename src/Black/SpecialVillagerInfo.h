@@ -21,7 +21,7 @@ class Base;
 class GSpecialVillagerInfo : public GBaseInfo
 {
 public:
-	// BW1W120 00d9b154
+	// BW1W120 00d9b154 BW1M119 01a69878
 	static GSpecialVillagerInfo* InfoList;
 	// BW1W120 0071f640 BW1M119 0114e940
 	static void InitOnStartup();
@@ -53,7 +53,7 @@ public:
 
 	// Static data
 
-	// BW1W120 00d9b168
+	// BW1W120 00d9b168 BW1M119 01a69888
 	static GSpecialVillagerInfo Infos[SPECIAL_VILLAGER_INFO_LAST];
 
 	// Static methods
