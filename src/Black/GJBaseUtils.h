@@ -161,7 +161,8 @@ public:
 		Iterator operator++(int)
 		{
 			Current = Current->Next;
-			return *this;
+			Iterator result(*this);
+			return result;
 		}
 		// BW1W120 inlined BW1M119 01054c80
 		T* operator->() const { return Current; }
