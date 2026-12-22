@@ -33,13 +33,13 @@ public:
 	inline const char*   GetFunctionName(int i) { return (unsigned char)i < Depth ? Frames[(unsigned char)i] : NULL; }
 };
 
-// BW1W120 00e8c5e8 BW1M119 null
+// BW1W120 00e8c5e8 BW1M119 01369190 (LHCombined Release)
 LHDebugStack gDebugStack;
 // BW1W120 00e905e8 BW1M119 null
 extern int gDebugStackDepth;
 
 FILE* LHMemoryLeak::LogFile;
-// BW1W120 00e905f8 BW1M119 null
+// BW1W120 00e905f8 BW1M119 0136d191 (LHCombined Release)
 static bool gDebugStackInitialised;
 
 LHLinkedList<LHMemoryLeak*> LHMemoryLeak::Instances;
