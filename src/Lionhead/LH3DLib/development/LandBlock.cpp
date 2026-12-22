@@ -2,18 +2,19 @@
 
 #include <math.h> /* For sqrt */
 
-#include "LH3DColor.h"     /* For LH3D_SCALE_COLOR */
-#include "LH3DMaterial.h"  /* For LH3DMaterial */
-#include "LH3DMath.h"      /* For FloatToInt */
-#include "LH3DMem.h"       /* For LH3DMem */
-#include "LH3DObject.h"    /* For LH3DObject */
-#include "LH3DP3.h"        /* For LH3DP3 */
-#include "LH3DPrimitive.h" /* For GetLightLevel */
-#include "LH3DRender.h"    /* For LH3DRender */
-#include "LH3DTech.h"      /* For LH3DTech */
-#include "LH3DTexture.h"   /* For LH3DTexture */
-#include "MeshLodInfo.h"   /* For MeshLodInfo */
-#include "TShadowInfo.h"   /* For TShadowInfo */
+#include "LH3DBoundingBox.h" /* For LH3DBoundingBox */
+#include "LH3DColor.h"       /* For LH3D_SCALE_COLOR */
+#include "LH3DMaterial.h"    /* For LH3DMaterial */
+#include "LH3DMath.h"        /* For FloatToInt */
+#include "LH3DMem.h"         /* For LH3DMem */
+#include "LH3DObject.h"      /* For LH3DObject */
+#include "LH3DP3.h"          /* For LH3DP3 */
+#include "LH3DPrimitive.h"   /* For GetLightLevel */
+#include "LH3DRender.h"      /* For LH3DRender */
+#include "LH3DTech.h"        /* For LH3DTech */
+#include "LH3DTexture.h"     /* For LH3DTexture */
+#include "MeshLodInfo.h"     /* For MeshLodInfo */
+#include "TShadowInfo.h"     /* For TShadowInfo */
 
 #define LAND_LOW_RES_TILE_SCALE     (62.0f / 256.0f)
 #define LAND_SMALL_BUMP_TILING      12.0f
@@ -222,30 +223,31 @@ bool32_t LandBlock::Draw()
 	}
 	float     x = X;
 	LandCell* cell = &Cells[0][0];
-	int       xi = 0;
+	int       xi;
 	int       zi;
+	int       altitude;
 	float     y;
 	float     z;
 	LH3DColor fogColor;
 	uint32_t  fadeWeight;
 	if (FogMode != LAND_FOG_NONE)
 	{
-		for (; xi < LAND_BLOCK_SIDE_POINTS; xi += step)
+		for (xi = 0; xi < LAND_BLOCK_SIDE_POINTS; xi += step)
 		{
 			z = Z;
 			float tu = startU;
 			for (zi = 0; zi < LAND_BLOCK_SIDE_POINTS;)
 			{
-				vertex->specular = *(uint32_t*)cell | 0xff000000;
+				vertex->specular = *(uint32_t*)cell | LH3D_COLOR_ALPHA_MASK;
 				vertex->color = LandCell::g_darkness_to_color[cell->darkness];
-				int altitude = cell->altitude;
+				altitude = cell->GetAltitude();
 				y = altitude * LH3DIsland::g_height_unit;
 				if (altitude <= LAND_CELL_SEA_ALTITUDE)
 				{
 					y = 0.0f;
 					if (DrawSmallBump && altitude <= LAND_CELL_SHORE_ALTITUDE)
 					{
-						vertex->specular &= 0x00ffffff;
+						vertex->specular &= LH3D_COLOR_RGB_MASK;
 					}
 				}
 				vertex->x = LH3DTech::g_world_to_clipping._21 * y + LH3DTech::g_world_to_clipping._31 * z +
@@ -397,14 +399,14 @@ bool32_t LandBlock::Draw()
 	}
 	else
 	{
-		for (; xi < LAND_BLOCK_SIDE_POINTS; xi += step)
+		for (xi = 0; xi < LAND_BLOCK_SIDE_POINTS; xi += step)
 		{
 			z = Z;
 			float tu = startU;
 			for (zi = 0; zi < LAND_BLOCK_SIDE_POINTS;)
 			{
-				vertex->specular = *(uint32_t*)cell | 0xff000000;
-				int altitude = cell->altitude;
+				altitude = cell->GetAltitude();
+				vertex->specular = *(uint32_t*)cell | LH3D_COLOR_ALPHA_MASK;
 				vertex->color = LandCell::g_darkness_to_color[cell->darkness];
 				y = altitude * LH3DIsland::g_height_unit;
 				if (altitude <= LAND_CELL_SEA_ALTITUDE)
@@ -412,7 +414,7 @@ bool32_t LandBlock::Draw()
 					y = 0.0f;
 					if (DrawSmallBump && altitude <= LAND_CELL_SHORE_ALTITUDE)
 					{
-						vertex->specular &= 0x00ffffff;
+						vertex->specular &= LH3D_COLOR_RGB_MASK;
 					}
 				}
 				vertex->x = LH3DTech::g_world_to_clipping._21 * y + LH3DTech::g_world_to_clipping._31 * z +
@@ -525,6 +527,7 @@ bool32_t LandBlock::Draw()
 	bool32_t drawn = false;
 	if (LH3DTech::g_index_count != 0)
 	{
+		Vertex3D* point;
 		if (DrawFlags & LAND_BLOCK_DRAW_FLAG_BEFORE)
 		{
 			DrawBefore();
@@ -539,9 +542,9 @@ bool32_t LandBlock::Draw()
 				LH3DRender::SetMaterial(LowRes->Material, 0);
 				LowResU += LOW_RES_TILE_INSET;
 				LowResV += LOW_RES_TILE_INSET;
-				for (int i = 0; i < LH3DTech::g_points_count; i++)
+				point = LH3DTech::g_cache_t_points;
+				for (int i = 0; i < LH3DTech::g_points_count; point++, i++)
 				{
-					Vertex3D* point = &LH3DTech::g_cache_t_points[i];
 					point->uv.x = point->uv.x * LAND_LOW_RES_TILE_SCALE + LowResU;
 					point->uv.y = point->uv.y * LAND_LOW_RES_TILE_SCALE + LowResV;
 				}
@@ -564,25 +567,25 @@ bool32_t LandBlock::Draw()
 			float alphaScale = 255.0f / LH3DIsland::g_texture_lod.Width;
 			LowResU += LOW_RES_TILE_INSET;
 			LowResV += LOW_RES_TILE_INSET;
-			for (int i = 0; i < LH3DTech::g_points_count; i++)
+			point = LH3DTech::g_cache_t_points;
+			for (int i = 0; i < LH3DTech::g_points_count; point++, i++)
 			{
-				Vertex3D* point = &LH3DTech::g_cache_t_points[i];
-				float     distance = (point->uv.y * (LAND_MESH_LOD_0_CELLS * MAP_COORDS_METRES_PER_CELL) + X -
-				                      LH3DIsland::g_texture_lod.Point.x) *
-				                         LH3DIsland::g_texture_lod.Normal.z -
-				                     (point->uv.x * (LAND_MESH_LOD_0_CELLS * MAP_COORDS_METRES_PER_CELL) + Z -
-				                      LH3DIsland::g_texture_lod.Point.z) *
-				                         LH3DIsland::g_texture_lod.Normal.x;
+				float distance = (point->uv.y * (LAND_MESH_LOD_0_CELLS * MAP_COORDS_METRES_PER_CELL) + X -
+				                  LH3DIsland::g_texture_lod.Point.x) *
+				                     LH3DIsland::g_texture_lod.Normal.z -
+				                 (point->uv.x * (LAND_MESH_LOD_0_CELLS * MAP_COORDS_METRES_PER_CELL) + Z -
+				                  LH3DIsland::g_texture_lod.Point.z) *
+				                     LH3DIsland::g_texture_lod.Normal.x;
 				point->uv.x = point->uv.x * LAND_LOW_RES_TILE_SCALE + LowResU;
 				point->uv.y = point->uv.y * LAND_LOW_RES_TILE_SCALE + LowResV;
 				if (distance > LH3DIsland::g_texture_lod.HalfWidth)
 				{
-					point->color &= 0x00ffffff;
+					point->color &= LH3D_COLOR_RGB_MASK;
 				}
 				else if (-LH3DIsland::g_texture_lod.HalfWidth < distance)
 				{
 					int alpha = FloatToInt((LH3DIsland::g_texture_lod.HalfWidth - distance) * alphaScale);
-					point->color = (point->color & 0x00ffffff) | (alpha << 24);
+					point->color = (point->color & LH3D_COLOR_RGB_MASK) | (alpha << 24);
 				}
 			}
 			LowResU -= LOW_RES_TILE_INSET;
@@ -592,30 +595,31 @@ bool32_t LandBlock::Draw()
 		}
 		if (DrawSmallBump)
 		{
+			float distance;
 			LH3DRender::SetMaterial(LH3DIsland::g_bump_material, 0);
 			float alphaScale = 255.0f / LH3DIsland::g_sbump_lod.Width;
 			if (TextureLod == LAND_TEXTURE_LOD_BLEND || TextureLod == LAND_TEXTURE_LOD_LOW)
 			{
-				for (int i = 0; i < LH3DTech::g_points_count; i++)
+				point = LH3DTech::g_cache_t_points;
+				for (int i = 0; i < LH3DTech::g_points_count; point++, i++)
 				{
-					Vertex3D* point = &LH3DTech::g_cache_t_points[i];
 					point->uv.x = (point->uv.x - LowResU) * LOW_RES_TEXTURE_TILES_SIDE;
 					point->uv.y = (point->uv.y - LowResV) * LOW_RES_TEXTURE_TILES_SIDE;
-					float distance = (point->uv.y * (LAND_MESH_LOD_0_CELLS * MAP_COORDS_METRES_PER_CELL) + X -
-					                  LH3DIsland::g_sbump_lod.Point.x) *
-					                     LH3DIsland::g_sbump_lod.Normal.z -
-					                 (point->uv.x * (LAND_MESH_LOD_0_CELLS * MAP_COORDS_METRES_PER_CELL) + Z -
-					                  LH3DIsland::g_sbump_lod.Point.z) *
-					                     LH3DIsland::g_sbump_lod.Normal.x;
+					distance = (point->uv.y * (LAND_MESH_LOD_0_CELLS * MAP_COORDS_METRES_PER_CELL) + X -
+					            LH3DIsland::g_sbump_lod.Point.x) *
+					               LH3DIsland::g_sbump_lod.Normal.z -
+					           (point->uv.x * (LAND_MESH_LOD_0_CELLS * MAP_COORDS_METRES_PER_CELL) + Z -
+					            LH3DIsland::g_sbump_lod.Point.z) *
+					               LH3DIsland::g_sbump_lod.Normal.x;
 					if (distance < LH3DIsland::g_sbump_lod.HalfWidth)
 					{
 						if (-LH3DIsland::g_sbump_lod.HalfWidth < distance)
 						{
 							int alpha =
 								FloatToInt(255.0f - (LH3DIsland::g_sbump_lod.HalfWidth - distance) * alphaScale);
-							if (point->specular & 0xff000000)
+							if (point->specular & LH3D_COLOR_ALPHA_MASK)
 							{
-								point->color = (alpha << 24) | 0x00ffffff;
+								point->color = (alpha << 24) | LH3D_COLOR_RGB_MASK;
 							}
 							else
 							{
@@ -629,7 +633,7 @@ bool32_t LandBlock::Draw()
 					}
 					else
 					{
-						point->color = point->specular | 0x00ffffff;
+						point->color = point->specular | LH3D_COLOR_RGB_MASK;
 					}
 					point->uv.x *= LAND_SMALL_BUMP_TILING;
 					point->uv.y *= LAND_SMALL_BUMP_TILING;
@@ -637,24 +641,24 @@ bool32_t LandBlock::Draw()
 			}
 			else
 			{
-				for (int i = 0; i < LH3DTech::g_points_count; i++)
+				point = LH3DTech::g_cache_t_points;
+				for (int i = 0; i < LH3DTech::g_points_count; point++, i++)
 				{
-					Vertex3D* point = &LH3DTech::g_cache_t_points[i];
-					float     distance = (point->uv.y * (LAND_MESH_LOD_0_CELLS * MAP_COORDS_METRES_PER_CELL) + X -
-					                      LH3DIsland::g_sbump_lod.Point.x) *
-					                         LH3DIsland::g_sbump_lod.Normal.z -
-					                     (point->uv.x * (LAND_MESH_LOD_0_CELLS * MAP_COORDS_METRES_PER_CELL) + Z -
-					                      LH3DIsland::g_sbump_lod.Point.z) *
-					                         LH3DIsland::g_sbump_lod.Normal.x;
+					distance = (point->uv.y * (LAND_MESH_LOD_0_CELLS * MAP_COORDS_METRES_PER_CELL) + X -
+					            LH3DIsland::g_sbump_lod.Point.x) *
+					               LH3DIsland::g_sbump_lod.Normal.z -
+					           (point->uv.x * (LAND_MESH_LOD_0_CELLS * MAP_COORDS_METRES_PER_CELL) + Z -
+					            LH3DIsland::g_sbump_lod.Point.z) *
+					               LH3DIsland::g_sbump_lod.Normal.x;
 					if (distance < LH3DIsland::g_sbump_lod.HalfWidth)
 					{
 						if (-LH3DIsland::g_sbump_lod.HalfWidth < distance)
 						{
 							int alpha =
 								FloatToInt(255.0f - (LH3DIsland::g_sbump_lod.HalfWidth - distance) * alphaScale);
-							if (point->specular & 0xff000000)
+							if (point->specular & LH3D_COLOR_ALPHA_MASK)
 							{
-								point->color = (alpha << 24) | 0x00ffffff;
+								point->color = (alpha << 24) | LH3D_COLOR_RGB_MASK;
 							}
 							else
 							{
@@ -668,7 +672,7 @@ bool32_t LandBlock::Draw()
 					}
 					else
 					{
-						point->color = point->specular | 0x00ffffff;
+						point->color = point->specular | LH3D_COLOR_RGB_MASK;
 					}
 					point->uv.x *= LAND_SMALL_BUMP_TILING;
 					point->uv.y *= LAND_SMALL_BUMP_TILING;
@@ -681,9 +685,9 @@ bool32_t LandBlock::Draw()
 				uint16_t a = LH3DTech::g_list_indices[i];
 				uint16_t b = LH3DTech::g_list_indices[i + 1];
 				uint16_t c = LH3DTech::g_list_indices[i + 2];
-				if ((LH3DTech::g_cache_t_points[a].color & 0xff000000) ||
-				    (LH3DTech::g_cache_t_points[b].color & 0xff000000) ||
-				    (LH3DTech::g_cache_t_points[c].color & 0xff000000))
+				if ((LH3DTech::g_cache_t_points[a].color & LH3D_COLOR_ALPHA_MASK) ||
+				    (LH3DTech::g_cache_t_points[b].color & LH3D_COLOR_ALPHA_MASK) ||
+				    (LH3DTech::g_cache_t_points[c].color & LH3D_COLOR_ALPHA_MASK))
 				{
 					LH3DTech::g_list_indices_2[count] = a;
 					LH3DTech::g_list_indices_2[count + 1] = b;
@@ -970,9 +974,10 @@ void __fastcall LandBlock::CreateListPolyUnclipped(LandMeshLOD lod)
 		{
 			for (int z = startZ; z < endZ; z++, cell++)
 			{
-				if ((cell->Flags & LAND_CELL_SUBMERGED) == 0)
+				uint16_t flags = cell->Flags;
+				if ((flags & LAND_CELL_SUBMERGED) == 0)
 				{
-					if (cell->Flags & LAND_CELL_SPLIT)
+					if (flags & LAND_CELL_SPLIT)
 					{
 						ADD_CELL(v01, v11, v00, v10)
 					}
@@ -1055,25 +1060,24 @@ void LandBlock::ComputeInfo()
 	{
 		UseLowResTexture = LH3DIsland::g_b_use_always_low_texture;
 	}
-	int     maxAltitude = MaxAltitude;
-	LHPoint center;
-	LHPoint size;
-	center.x = X + LAND_BLOCK_WIDTH * 0.5f;
+	int             maxAltitude = MaxAltitude;
+	LH3DBoundingBox bounds;
+	bounds.centre.x = X + LAND_BLOCK_WIDTH * 0.5f;
 	if (LH3DIsland::g_b_draw_reflection)
 	{
-		center.y = 0.0f;
-		center.z = Z + LAND_BLOCK_WIDTH * 0.5f;
-		size.x = LAND_BLOCK_WIDTH * 0.5f;
-		size.y = maxAltitude * LH3DIsland::g_height_unit;
-		size.z = LAND_BLOCK_WIDTH * 0.5f;
+		bounds.centre.y = 0.0f;
+		bounds.centre.z = Z + LAND_BLOCK_WIDTH * 0.5f;
+		bounds.size.x = LAND_BLOCK_WIDTH * 0.5f;
+		bounds.size.y = maxAltitude * LH3DIsland::g_height_unit;
+		bounds.size.z = LAND_BLOCK_WIDTH * 0.5f;
 	}
 	else
 	{
-		size.x = LAND_BLOCK_WIDTH * 0.5f;
-		size.y = maxAltitude * LH3DIsland::g_height_unit * 0.5f;
-		size.z = LAND_BLOCK_WIDTH * 0.5f;
-		center.y = size.y;
-		center.z = Z + LAND_BLOCK_WIDTH * 0.5f;
+		bounds.size.x = LAND_BLOCK_WIDTH * 0.5f;
+		bounds.size.y = maxAltitude * LH3DIsland::g_height_unit * 0.5f;
+		bounds.size.z = LAND_BLOCK_WIDTH * 0.5f;
+		bounds.centre.y = bounds.size.y;
+		bounds.centre.z = Z + LAND_BLOCK_WIDTH * 0.5f;
 	}
 
 	uint32_t outsideRight = 0;
@@ -1089,44 +1093,44 @@ void LandBlock::ComputeInfo()
 		switch (corner)
 		{
 		case 0:
-			point.x = center.x + size.x;
-			point.y = center.y + size.y;
-			point.z = center.z + size.z;
+			point.x = bounds.centre.x + bounds.size.x;
+			point.y = bounds.centre.y + bounds.size.y;
+			point.z = bounds.centre.z + bounds.size.z;
 			break;
 		case 1:
-			point.x = center.x - size.x;
-			point.y = center.y + size.y;
-			point.z = center.z + size.z;
+			point.x = bounds.centre.x - bounds.size.x;
+			point.y = bounds.centre.y + bounds.size.y;
+			point.z = bounds.centre.z + bounds.size.z;
 			break;
 		case 2:
-			point.x = center.x + size.x;
-			point.y = center.y + size.y;
-			point.z = center.z - size.z;
+			point.x = bounds.centre.x + bounds.size.x;
+			point.y = bounds.centre.y + bounds.size.y;
+			point.z = bounds.centre.z - bounds.size.z;
 			break;
 		case 3:
-			point.x = center.x + size.x;
-			point.y = center.y - size.y;
-			point.z = center.z + size.z;
+			point.x = bounds.centre.x + bounds.size.x;
+			point.y = bounds.centre.y - bounds.size.y;
+			point.z = bounds.centre.z + bounds.size.z;
 			break;
 		case 4:
-			point.x = center.x - size.x;
-			point.y = center.y + size.y;
-			point.z = center.z - size.z;
+			point.x = bounds.centre.x - bounds.size.x;
+			point.y = bounds.centre.y + bounds.size.y;
+			point.z = bounds.centre.z - bounds.size.z;
 			break;
 		case 5:
-			point.x = center.x + size.x;
-			point.y = center.y - size.y;
-			point.z = center.z - size.z;
+			point.x = bounds.centre.x + bounds.size.x;
+			point.y = bounds.centre.y - bounds.size.y;
+			point.z = bounds.centre.z - bounds.size.z;
 			break;
 		case 6:
-			point.x = center.x - size.x;
-			point.y = center.y - size.y;
-			point.z = center.z - size.z;
+			point.x = bounds.centre.x - bounds.size.x;
+			point.y = bounds.centre.y - bounds.size.y;
+			point.z = bounds.centre.z - bounds.size.z;
 			break;
 		default:
-			point.x = center.x - size.x;
-			point.y = center.y - size.y;
-			point.z = center.z + size.z;
+			point.x = bounds.centre.x - bounds.size.x;
+			point.y = bounds.centre.y - bounds.size.y;
+			point.z = bounds.centre.z + bounds.size.z;
 			break;
 		}
 		LHPoint clip = LH3DTech::g_world_to_clipping * point;
@@ -1308,7 +1312,7 @@ void LandBlock::ComputeInfo()
 		}
 	}
 
-	LHPoint delta(&center);
+	LHPoint delta(&bounds.centre);
 	delta.Sub(LHPoint(&LH3DTech::g_camera.pos));
 	Distance = delta.GetNorme();
 }
@@ -1474,11 +1478,12 @@ void LandBlock::DrawWithDynamicShadow(TShadowInfo* shadow)
 			vertex->specular = 0;
 			float depth = wx * shadow->Direction.x + wz * shadow->Direction.z;
 			float ratio = (shadow->GroundHeight - shadow->Light.y) / (height - shadow->Light.y);
-			float u = ((wx - shadow->Light.x) * ratio + shadow->Light.x - shadow->MinX) * invWidth;
-			float v = ((wz - shadow->Light.z) * ratio + shadow->Light.z - shadow->MinZ) * invDepth;
-			vertex->uv.x = u;
+			float u = (wx - shadow->Light.x) * ratio + shadow->Light.x;
+			u = (u - shadow->MinX) * invWidth;
+			float v = (wz - shadow->Light.z) * ratio + shadow->Light.z;
+			v = (v - shadow->MinZ) * invDepth;
+			vertex->uv.Set(u, v);
 			*flags &= clipMask;
-			vertex->uv.y = v;
 			if (depth < shadow->MinDepth)
 			{
 				*flags |= LH3D_SHADOW_CLIP_CODE_BEHIND;
