@@ -11,25 +11,31 @@
 #include "LH3DMem.h"           /* For LH3DMem */
 #include "LH3DRender.h"        /* For LH3DRender */
 #include "LH3DTech.h"          /* For LH3DTech */
+#include "LH3DTechHelpers.h"   /* For SetClipFlags */
 #include "LHCoord.h"           /* For LHCoord */
 #include "LHMatrix.h"          /* For LHMatrix */
+#include "LHMatrixHelpers.h"   /* For TransformZ */
 
-#define LH3D_WATER_WAVES             16
-#define LH3D_WATER_HORIZON_MIN       -12440.0f
-#define LH3D_WATER_HORIZON_MAX       17560.0f
-#define LH3D_WATER_LINE_INDICES      6
-#define LH3D_WATER_SEA_RANGE         2000.0f
-#define LH3D_WATER_SEA_RANGE_TILLING 1800.0f
-#define LH3D_WATER_SEA_SCROLL        (-1.0f / 330.0f)
-#define LH3D_WATER_SEA_WAVE_LENGTH   0.90000004f
-#define LH3D_WATER_SEA_EPSILON       0.0001f
-#define LH3D_WATER_SEA_FAR_WAVES     (1.0f / 70.0f)
-#define LH3D_WATER_SEA_NEAR_WAVES    (1.0f / 30.0f)
-#define LH3D_WATER_SEA_WAVE_START    30.0f
-#define LH3D_WATER_SEA_WAVE_RAMP     0.025f
-#define LH3D_WATER_SIMPLE_EXTENT     70000.0f
-#define LH3D_WATER_SIMPLE_TILING     50.0f
-#define LH3D_WATER_SIMPLE_SCROLL     (-1.0f / 330000.0f)
+#define LH3D_WATER_WAVES                   16
+#define LH3D_WATER_HORIZON_MIN             -12440.0f
+#define LH3D_WATER_HORIZON_MAX             17560.0f
+#define LH3D_WATER_LINE_INDICES            6
+#define LH3D_WATER_SEA_RANGE               2000.0f
+#define LH3D_WATER_SEA_RANGE_TILLING       1800.0f
+#define LH3D_WATER_SEA_SCROLL              (-0.001f / 0.33f)
+#define LH3D_WATER_SEA_WAVE_LENGTH         0.90000004f
+#define LH3D_WATER_SEA_EPSILON             0.0001f
+#define LH3D_WATER_SEA_FAR_WAVES           (1.0f / 70.0f)
+#define LH3D_WATER_SEA_NEAR_WAVES          (1.0f / 30.0f)
+#define LH3D_WATER_SEA_WAVE_START          30.0f
+#define LH3D_WATER_SEA_WAVE_RANGE          40.0f
+#define LH3D_WATER_MILLISECONDS_PER_SECOND 1000.0f
+#define LH3D_WATER_SIMPLE_EXTENT           70000.0f
+#define LH3D_WATER_SIMPLE_TILING           50.0f
+#define LH3D_WATER_SIMPLE_SCROLL           (-0.000001f / 0.33f)
+
+// BW1W120 0087a090 BW1M119 010d1810 (LHCombined Release)
+void __cdecl DrawSimpleWater(LH3DMaterial* material);
 
 static float g_w_max;
 static float g_w_min;
@@ -51,6 +57,9 @@ uint32_t     LH3DWater::g_color_water = 0x00ffffff;
 static float g_far_water = 14000.0f;
 static float g_near_water = 7000.0f;
 static int   g_water_alpha = 80;
+#ifdef VERSION_BW1WCI
+static float g_wave_speed = 20.0f;
+#endif
 
 void __fastcall LH3DWater::Open(long screen_height)
 {
@@ -64,8 +73,8 @@ void __fastcall LH3DWater::Open(long screen_height)
 	g_open = true;
 	g_nb_max_indice = g_nb_max_line * LH3D_WATER_LINE_INDICES;
 	g_water_altitude = 0.0f;
-	g_u_inc = 0.0f;
 	g_v_inc = 0.0f;
+	g_u_inc = 0.0f;
 	long size = g_nb_max_point * sizeof(Vertex3D);
 	g_points = (Vertex3D*)LH3DMem::Alloc(size);
 	memset(g_points, 0, size);
@@ -138,15 +147,14 @@ bool32_t LH3DWater::ComputeHorizon()
 	LH3DTech::g_index_count = 0;
 	LH3DTech::g_points_count = 4;
 	LH3DTech::g_clip_with_double_sided = true;
-	if (LH3DTech::g_cache_flags[0] | LH3DTech::g_cache_flags[1] | LH3DTech::g_cache_flags[2] |
-	    LH3DTech::g_cache_flags[4])
+	unsigned long* flags = LH3DTech::g_cache_flags;
+	if (flags[0] | flags[1] | flags[2] | flags[4])
 	{
-		if (LH3DTech::g_cache_flags[0] & LH3DTech::g_cache_flags[1] & LH3DTech::g_cache_flags[2] &
-		    LH3DTech::g_cache_flags[3])
+		if (flags[0] & flags[1] & flags[2] & flags[3])
 		{
 			return false;
 		}
-		if (LH3DTech::g_cache_flags[0] | LH3DTech::g_cache_flags[1] | LH3DTech::g_cache_flags[2])
+		if (flags[0] | flags[1] | flags[2])
 		{
 			LH3DTech::ClipTriangle(0, 2, 1, LH3DTech::CLIP_CODE_NEAR);
 		}
@@ -156,7 +164,7 @@ bool32_t LH3DWater::ComputeHorizon()
 			LH3DTech::g_list_indices[LH3DTech::g_index_count++] = 2;
 			LH3DTech::g_list_indices[LH3DTech::g_index_count++] = 1;
 		}
-		if (LH3DTech::g_cache_flags[3] | LH3DTech::g_cache_flags[0] | LH3DTech::g_cache_flags[2])
+		if (flags[3] | flags[0] | flags[2])
 		{
 			LH3DTech::ClipTriangle(0, 3, 2, LH3DTech::CLIP_CODE_NEAR);
 		}
@@ -176,50 +184,49 @@ bool32_t LH3DWater::ComputeHorizon()
 		LH3DTech::g_list_indices[LH3DTech::g_index_count++] = 3;
 		LH3DTech::g_list_indices[LH3DTech::g_index_count++] = 2;
 	}
-	float height = (float)LH3DTech::g_info_transform.resolution.y;
-	g_y_max = -1.0f;
-	g_y_min = height;
-	if (LH3DTech::g_index_count == 0)
+	if (LH3DTech::g_index_count)
 	{
-		return false;
-	}
-	int       triangles = LH3DTech::g_index_count / 3;
-	uint16_t* index = LH3DTech::g_list_indices;
-	for (int triangle = 0; triangle < triangles; triangle++)
-	{
-		for (int corner = 0; corner < 3; corner++)
+		float height = (float)LH3DTech::g_info_transform.resolution.y;
+		g_y_max = -1.0f;
+		g_y_min = height;
+		int triangles = LH3DTech::g_index_count / 3;
+		for (int triangle = 0; triangle < triangles; triangle++)
 		{
-			Vertex3D* vertex = &LH3DTech::g_cache_t_points[*index++];
-			if (vertex->y > g_y_max)
+			for (int corner = 0; corner < 3; corner++)
 			{
-				g_y_max = vertex->y;
-				g_w_max = vertex->rhw;
-			}
-			else if (vertex->y < g_y_min)
-			{
-				g_y_min = vertex->y;
-				g_w_min = vertex->rhw;
+				Vertex3D* vertex = &LH3DTech::g_cache_t_points[LH3DTech::g_list_indices[triangle * 3 + corner]];
+				if (vertex->y > g_y_max)
+				{
+					g_y_max = vertex->y;
+					g_w_max = vertex->rhw;
+				}
+				else if (vertex->y < g_y_min)
+				{
+					g_y_min = vertex->y;
+					g_w_min = vertex->rhw;
+				}
 			}
 		}
+		if (g_y_max < 0.0f)
+		{
+			return false;
+		}
+		float last = (float)(LH3DTech::g_info_transform.resolution.y - 1);
+		if (g_y_min > last)
+		{
+			return false;
+		}
+		if (g_y_max > last)
+		{
+			g_y_max = height - 1.0f;
+		}
+		if (g_y_min < 0.0f)
+		{
+			g_y_min = 0.0f;
+		}
+		return true;
 	}
-	if (g_y_max < 0.0f)
-	{
-		return false;
-	}
-	float last = (float)(LH3DTech::g_info_transform.resolution.y - 1);
-	if (g_y_min > last)
-	{
-		return false;
-	}
-	if (g_y_max > last)
-	{
-		g_y_max = height - 1.0f;
-	}
-	if (g_y_min < 0.0f)
-	{
-		g_y_min = 0.0f;
-	}
-	return true;
+	return false;
 }
 
 void __fastcall LH3DWater::Transform(LHPoint* points, long count)
@@ -228,37 +235,16 @@ void __fastcall LH3DWater::Transform(LHPoint* points, long count)
 	Vertex3D*      out = LH3DTech::g_cache_t_points;
 	for (; count > 0; count--)
 	{
-		LHMatrix* matrix = LH3DTech::g_current_matrix;
-		float     x = points->x;
-		float     y = points->y;
-		float     z = points->z;
-		out->x = matrix->m[6] * z + matrix->m[3] * y + matrix->m[0] * x + matrix->m[9];
-		out->y = matrix->m[7] * z + matrix->m[4] * y + matrix->m[1] * x + matrix->m[10];
-		out->rhw = matrix->m[8] * z + matrix->m[5] * y + matrix->m[2] * x + matrix->m[11];
-		if (out->rhw < LH3DTech::g_info_transform.NearClip)
-		{
-			*flags = LH3DTech::CLIP_CODE_NEAR;
-		}
-		else
-		{
-			*flags = LH3DTech::CLIP_CODE_NONE;
-		}
-		if (out->x > out->rhw)
-		{
-			*flags |= LH3DTech::CLIP_CODE_RIGHT;
-		}
-		else if (-out->rhw > out->x)
-		{
-			*flags |= LH3DTech::CLIP_CODE_LEFT;
-		}
-		if (out->y > out->rhw)
-		{
-			*flags |= LH3DTech::CLIP_CODE_TOP;
-		}
-		else if (-out->rhw > out->y)
-		{
-			*flags |= LH3DTech::CLIP_CODE_BOTTOM;
-		}
+		float x = points->x;
+		float y = points->y;
+		float z = points->z;
+		out->x = x * LH3DTech::g_current_matrix->m[0] + y * LH3DTech::g_current_matrix->m[3] +
+		         z * LH3DTech::g_current_matrix->m[6] + LH3DTech::g_current_matrix->m[9];
+		out->y = x * LH3DTech::g_current_matrix->m[1] + y * LH3DTech::g_current_matrix->m[4] +
+		         z * LH3DTech::g_current_matrix->m[7] + LH3DTech::g_current_matrix->m[10];
+		out->rhw = x * LH3DTech::g_current_matrix->m[2] + y * LH3DTech::g_current_matrix->m[5] +
+		           z * LH3DTech::g_current_matrix->m[8] + LH3DTech::g_current_matrix->m[11];
+		SetClipFlags(flags, out);
 		if (*flags == LH3DTech::CLIP_CODE_NONE)
 		{
 			out->rhw = 1.0f / out->rhw;
@@ -267,10 +253,168 @@ void __fastcall LH3DWater::Transform(LHPoint* points, long count)
 			out->rhw = LH3DTech::g_info_transform.NearClip * out->rhw;
 			out->z = 1.0f - out->rhw;
 		}
-		flags++;
-		points++;
 		out++;
+		points++;
+		flags++;
 	}
+}
+
+void __fastcall LH3DWater::DrawSea(LH3DMaterial* material)
+{
+	static int wave = 0;
+#ifdef VERSION_BW1WCI
+	static float waveTime = 0.0f;
+#endif
+	LHPoint look;
+	LHPoint leftPoint;
+	LHPoint rightPoint;
+	g_color_water = LandCell::g_darkness_to_color[LAND_CELL_MAX_DARKNESS] & 0x00ffffff;
+	float range = LH3D_WATER_SEA_RANGE - LH3DLevelOfDetail::g_water_tilling * LH3D_WATER_SEA_RANGE_TILLING;
+	float scroll = LH3DTech::GetGameTimeInc() * LH3D_WATER_SEA_SCROLL;
+	g_u_inc += LH3DTech::g_ambient_wind_direction.x * scroll;
+	g_v_inc += LH3DTech::g_ambient_wind_direction.z * scroll;
+	g_u_inc -= (int)(g_u_inc / range) * range;
+	g_v_inc -= (int)(g_v_inc / range) * range;
+	if (LH3DLevelOfDetail::g_water_tilling == 0.0f)
+	{
+		DrawSimpleWater(material);
+		return;
+	}
+	float invRange = 1.0f / range;
+	look.Set(LH3DTech::GetTargetVector());
+	look.y = 0.0f;
+	look.SetSize(LH3D_WATER_SEA_WAVE_LENGTH);
+	LH3DTech::g_current_matrix = &LH3DTech::g_world_to_clipping;
+	if (!ComputeHorizon())
+	{
+		return;
+	}
+	scroll = LH3DTech::GetGameTimeInc() * LH3D_WATER_SEA_SCROLL;
+	g_u_inc += LH3DTech::g_ambient_wind_direction.x * scroll;
+	g_v_inc += LH3DTech::g_ambient_wind_direction.z * scroll;
+	g_u_inc -= (int)(g_u_inc / range) * range;
+	g_v_inc -= (int)(g_v_inc / range) * range;
+	int top = (int)g_y_min;
+	int bottom = (int)g_y_max;
+	int lines = (bottom - top + 2) / 2;
+	g_w_min = g_w_min / LH3DTech::g_info_transform.NearClip;
+	g_w_max = g_w_max / LH3DTech::g_info_transform.NearClip;
+	float wStep = (g_w_max - g_w_min) / (lines - 1.0f);
+	float w = g_w_min;
+	if (LH3DTech::GetGameTimeInc() != 0)
+	{
+#ifdef VERSION_BW1WCI
+		waveTime += LH3DTech::GetGameTimeInc() * g_wave_speed / LH3D_WATER_MILLISECONDS_PER_SECOND;
+		wave = (int)waveTime & (LH3D_WATER_WAVES - 1);
+#else
+		wave = (wave + 1) & (LH3D_WATER_WAVES - 1);
+#endif
+	}
+	int   frame = wave;
+	float y = (float)top;
+	float right = (float)(LH3DTech::g_info_transform.resolution.x - 1);
+	int   vertex = 0;
+	int   next = 1;
+	for (int line = 0; line < lines + 1; line++, vertex += 2, next = vertex + 1)
+	{
+		LHCoord leftCoord;
+		LHCoord rightCoord;
+		LHPoint camera;
+		LHPoint ground;
+		leftCoord.Set(0, (int)y);
+		LH3DTech::Get3DPointFromScreen(leftCoord, ground, 0.0f);
+		camera.Set(LH3DTech::g_camera.pos);
+		float dy = camera.y - ground.y;
+		if (fabs(dy) >= LH3D_WATER_SEA_EPSILON)
+		{
+			float t = -(ground.y / dy);
+			leftPoint.x = (camera.x - ground.x) * t + ground.x;
+			leftPoint.z = (camera.z - ground.z) * t + ground.z;
+		}
+		rightCoord.Set((int)right, (int)y);
+		LH3DTech::Get3DPointFromScreen(rightCoord, ground, 0.0f);
+		camera.Set(LH3DTech::g_camera.pos);
+		dy = camera.y - ground.y;
+		if (fabs(dy) >= LH3D_WATER_SEA_EPSILON)
+		{
+			float t = -(ground.y / dy);
+			rightPoint.x = (camera.x - ground.x) * t + ground.x;
+			rightPoint.z = (camera.z - ground.z) * t + ground.z;
+		}
+		leftPoint.y = 0.0f;
+		float depth = TransformZ(leftPoint, LH3DTech::g_world_to_camera);
+		float alphaSlope = (float)(255 - g_water_alpha) / (g_far_water - g_near_water);
+		frame = (frame + 2) & (LH3D_WATER_WAVES - 1);
+		if (depth > g_far_water)
+		{
+			g_points[next].color = (g_water_alpha << 24) | g_color_water;
+			g_points[vertex].color = g_points[next].color;
+		}
+		else if (depth < g_near_water)
+		{
+			g_points[next].color = g_color_water | 0xff000000;
+			g_points[vertex].color = g_points[next].color;
+		}
+		else
+		{
+			int alpha = FloatToInt(255.0f - (depth - g_near_water) * alphaSlope);
+			g_points[next].color = (alpha << 24) | g_color_water;
+			g_points[vertex].color = g_points[next].color;
+		}
+		if (y > 0.5f && line == 0)
+		{
+			g_points[next].color = g_color_water | 0x20000000;
+			g_points[vertex].color = g_points[next].color;
+		}
+		if (line & 1)
+		{
+			g_points[vertex].uv.x = g_points[vertex - 2].uv.x;
+			g_points[vertex].uv.y = g_points[vertex - 2].uv.y;
+			g_points[next].uv.x = g_points[next - 2].uv.x;
+			g_points[next].uv.y = g_points[next - 2].uv.y;
+		}
+		else
+		{
+			if (w < LH3D_WATER_SEA_FAR_WAVES)
+			{
+				float amplitude = g_wave_sin[frame];
+				leftPoint.x += look.x * amplitude;
+				leftPoint.z += look.z * amplitude;
+				rightPoint.x += look.x * amplitude;
+				rightPoint.z += look.z * amplitude;
+			}
+			else if (w < LH3D_WATER_SEA_NEAR_WAVES)
+			{
+				float amplitude = (1.0f / w - LH3D_WATER_SEA_WAVE_START) / LH3D_WATER_SEA_WAVE_RANGE;
+				amplitude *= g_wave_sin[frame];
+				leftPoint.x += look.x * amplitude;
+				leftPoint.z += look.z * amplitude;
+				rightPoint.x += look.x * amplitude;
+				rightPoint.z += look.z * amplitude;
+			}
+			g_points[vertex].uv.x = (leftPoint.x + g_u_inc) * invRange;
+			g_points[vertex].uv.y = (leftPoint.z + g_v_inc) * invRange;
+			g_points[next].uv.x = (rightPoint.x + g_u_inc) * invRange;
+			g_points[next].uv.y = (rightPoint.z + g_v_inc) * invRange;
+		}
+		g_points[next].y = y;
+		g_points[vertex].y = y;
+		y += 2.0f;
+		w += wStep;
+	}
+	LH3DRender::SetMaterial(material, 0);
+	if (LH3DRender::g_motion_blur_value)
+	{
+		DrawAndClip(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, g_points, lines * 2 + 2, g_indice, lines * 6);
+	}
+	else
+	{
+		LH3DRender::SetRenderState(D3DRENDERSTATE_ZFUNC, D3DCMP_ALWAYS);
+		LH3DRender::SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, false);
+		DrawAndClip(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, g_points, lines * 2 + 2, g_indice, lines * 6);
+		LH3DRender::SetRenderState(D3DRENDERSTATE_ZFUNC, D3DCMP_LESSEQUAL);
+	}
+	LH3DRender::SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, true);
 }
 
 void __cdecl DrawSimpleWater(LH3DMaterial* material)
@@ -282,8 +426,8 @@ void __cdecl DrawSimpleWater(LH3DMaterial* material)
 		LHPoint(-LH3D_WATER_SIMPLE_EXTENT, 0.0f, -LH3D_WATER_SIMPLE_EXTENT),
 	};
 	static long  indices[] = {0, 1, 2, 0, 2, 3};
-	static float u;
-	static float v;
+	static float u = 0.0f;
+	static float v = 0.0f;
 	float        scroll = LH3DTech::GetGameTimeInc() * LH3D_WATER_SIMPLE_SCROLL;
 	u += LH3DTech::g_ambient_wind_direction.x * scroll;
 	v += LH3DTech::g_ambient_wind_direction.z * scroll;
@@ -309,166 +453,5 @@ void __cdecl DrawSimpleWater(LH3DMaterial* material)
 	LH3DTech::Draw3DWorldTriangle(4, corners, colors, uvs, 2, indices, material, false);
 	LH3DRender::g_b_do_update_material = true;
 	LH3DRender::SetRenderState(D3DRENDERSTATE_ZFUNC, D3DCMP_LESSEQUAL);
-	LH3DRender::SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, true);
-}
-
-void __fastcall LH3DWater::DrawSea(LH3DMaterial* material)
-{
-	static int wave;
-	LHCoord    leftCoord;
-	LHCoord    rightCoord;
-	LHPoint    ground;
-	LHPoint    look;
-	LHPoint    leftPoint;
-	LHPoint    rightPoint;
-	g_color_water = LandCell::g_darkness_to_color[LAND_CELL_MAX_DARKNESS] & 0x00ffffff;
-	float range = LH3D_WATER_SEA_RANGE - LH3DLevelOfDetail::g_water_tilling * LH3D_WATER_SEA_RANGE_TILLING;
-	float scroll = LH3DTech::GetGameTimeInc() * LH3D_WATER_SEA_SCROLL;
-	g_u_inc += LH3DTech::g_ambient_wind_direction.x * scroll;
-	g_v_inc += LH3DTech::g_ambient_wind_direction.z * scroll;
-	g_u_inc -= (int)(g_u_inc / range) * range;
-	g_v_inc -= (int)(g_v_inc / range) * range;
-	if (LH3DLevelOfDetail::g_water_tilling == 0.0f)
-	{
-		DrawSimpleWater(material);
-		return;
-	}
-	float invRange = 1.0f / range;
-	look.x = LH3DTech::g_camera.LookAtVector.x;
-	look.z = LH3DTech::g_camera.LookAtVector.z;
-	if (look.x != 0.0f || look.z != 0.0f)
-	{
-		float scale = LH3D_WATER_SEA_WAVE_LENGTH / (float)sqrt(look.x * look.x + look.z * look.z);
-		look.x *= scale;
-		look.z *= scale;
-	}
-	LH3DTech::g_current_matrix = &LH3DTech::g_world_to_clipping;
-	if (!ComputeHorizon())
-	{
-		return;
-	}
-	scroll = LH3DTech::GetGameTimeInc() * LH3D_WATER_SEA_SCROLL;
-	g_u_inc += LH3DTech::g_ambient_wind_direction.x * scroll;
-	g_v_inc += LH3DTech::g_ambient_wind_direction.z * scroll;
-	g_u_inc -= (int)(g_u_inc / range) * range;
-	g_v_inc -= (int)(g_v_inc / range) * range;
-	int top = (int)g_y_min;
-	int bottom = (int)g_y_max;
-	int lines = (bottom - top + 2) / 2;
-	g_w_min = g_w_min / LH3DTech::g_info_transform.NearClip;
-	g_w_max = g_w_max / LH3DTech::g_info_transform.NearClip;
-	float wStep = (g_w_max - g_w_min) / (lines - 1.0f);
-	float w = g_w_min;
-	int   frame = wave;
-	if (LH3DTech::GetGameTimeInc() != 0)
-	{
-		frame = (frame + 1) & (LH3D_WATER_WAVES - 1);
-		wave = frame;
-	}
-	float y = (float)top;
-	float right = (float)(LH3DTech::g_info_transform.resolution.x - 1);
-	int   vertex = 0;
-	for (int line = 0; line < lines + 1; line++)
-	{
-		int screenY = (int)y;
-		leftCoord.Set(0, screenY);
-		rightCoord.Set((int)right, screenY);
-		LH3DTech::Get3DPointFromScreen(leftCoord, ground, 0.0f);
-		float camX = LH3DTech::g_camera.pos.x;
-		float camY = LH3DTech::g_camera.pos.y;
-		float camZ = LH3DTech::g_camera.pos.z;
-		float dy = camY - ground.y;
-		if (fabs(dy) >= LH3D_WATER_SEA_EPSILON)
-		{
-			float t = -(ground.y / dy);
-			leftPoint.x = (camX - ground.x) * t + ground.x;
-			leftPoint.z = (camZ - ground.z) * t + ground.z;
-		}
-		LH3DTech::Get3DPointFromScreen(rightCoord, ground, 0.0f);
-		camX = LH3DTech::g_camera.pos.x;
-		camY = LH3DTech::g_camera.pos.y;
-		camZ = LH3DTech::g_camera.pos.z;
-		dy = camY - ground.y;
-		if (fabs(dy) >= LH3D_WATER_SEA_EPSILON)
-		{
-			float t = -(ground.y / dy);
-			rightPoint.x = (camX - ground.x) * t + ground.x;
-			rightPoint.z = (camZ - ground.z) * t + ground.z;
-		}
-		float alphaSlope = (float)(255 - g_water_alpha) / (g_far_water - g_near_water);
-		frame = (frame + 2) & (LH3D_WATER_WAVES - 1);
-		float depth = LH3DTech::g_world_to_camera.m[8] * leftPoint.z + LH3DTech::g_world_to_camera.m[2] * leftPoint.x +
-		              LH3DTech::g_world_to_camera.m[11];
-		if (depth > g_far_water)
-		{
-			g_points[vertex + 1].color = (g_water_alpha << 24) | g_color_water;
-			g_points[vertex].color = g_points[vertex + 1].color;
-		}
-		else if (depth < g_near_water)
-		{
-			g_points[vertex + 1].color = g_color_water | 0xff000000;
-			g_points[vertex].color = g_points[vertex + 1].color;
-		}
-		else
-		{
-			int alpha = FloatToInt(255.0f - (depth - g_near_water) * alphaSlope);
-			g_points[vertex + 1].color = (alpha << 24) | g_color_water;
-			g_points[vertex].color = g_points[vertex + 1].color;
-		}
-		if (y > 0.5f && line == 0)
-		{
-			g_points[vertex + 1].color = g_color_water | 0x20000000;
-			g_points[vertex].color = g_points[vertex + 1].color;
-		}
-		if (line & 1)
-		{
-			g_points[vertex].uv = g_points[vertex - 2].uv;
-			g_points[vertex + 1].uv = g_points[vertex - 1].uv;
-		}
-		else
-		{
-			if (w < LH3D_WATER_SEA_FAR_WAVES)
-			{
-				float sine = g_wave_sin[frame];
-				float offsetX = look.x * sine;
-				leftPoint.x += offsetX;
-				float offsetZ = sine * look.z;
-				leftPoint.z += offsetZ;
-				rightPoint.x += offsetX;
-				rightPoint.z += offsetZ;
-			}
-			else if (w < LH3D_WATER_SEA_NEAR_WAVES)
-			{
-				float amplitude = (1.0f / w - LH3D_WATER_SEA_WAVE_START) * LH3D_WATER_SEA_WAVE_RAMP * g_wave_sin[frame];
-				float offsetX = amplitude * look.x;
-				leftPoint.x += offsetX;
-				float offsetZ = amplitude * look.z;
-				leftPoint.z += offsetZ;
-				rightPoint.x += offsetX;
-				rightPoint.z += offsetZ;
-			}
-			g_points[vertex].uv.x = (leftPoint.x + g_u_inc) * invRange;
-			g_points[vertex].uv.y = (leftPoint.z + g_v_inc) * invRange;
-			g_points[vertex + 1].uv.x = (rightPoint.x + g_u_inc) * invRange;
-			g_points[vertex + 1].uv.y = (rightPoint.z + g_v_inc) * invRange;
-		}
-		g_points[vertex + 1].y = y;
-		g_points[vertex].y = y;
-		vertex += 2;
-		y += 2.0f;
-		w += wStep;
-	}
-	LH3DRender::SetMaterial(material, 0);
-	if (LH3DRender::g_motion_blur_value)
-	{
-		DrawAndClip(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, g_points, lines * 2 + 2, g_indice, lines * 6);
-	}
-	else
-	{
-		LH3DRender::SetRenderState(D3DRENDERSTATE_ZFUNC, D3DCMP_ALWAYS);
-		LH3DRender::SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, false);
-		DrawAndClip(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, g_points, lines * 2 + 2, g_indice, lines * 6);
-		LH3DRender::SetRenderState(D3DRENDERSTATE_ZFUNC, D3DCMP_LESSEQUAL);
-	}
 	LH3DRender::SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, true);
 }
