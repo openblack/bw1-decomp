@@ -206,8 +206,7 @@ float Villager::EatFoodHeld()
 {
 	uint32_t foodToEat = GetAmountOfFoodToEat();
 	float    foodToEatF = (float)foodToEat;
-	float    amountToEat;
-	amountToEat = min(foodToEatF, (float)ResourceHeld[RESOURCE_TYPE_FOOD]);
+	float    amountToEat = min(foodToEatF, (float)ResourceHeld[RESOURCE_TYPE_FOOD]);
 	DropFood((uint16_t)amountToEat);
 	food += amountToEat / foodToEatF * ((const GVillagerInfo*)info)->FoodNurishmentMultiplier;
 	CLAMP(food, 0.0f, 1.0f);
