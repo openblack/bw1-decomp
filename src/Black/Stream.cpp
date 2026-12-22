@@ -22,7 +22,7 @@
 #include "Setup.h"      /* For class GSetup */
 #include "Utils.h"      /* For class GUtils */
 
-// BW1W120 00da0a0c BW1M119 null
+// BW1W120 00da0a0c BW1M119 01a6ac64
 static long StreamSaveIndex;
 
 // BW1W120 007341e0 BW1M119 0115c1c0
