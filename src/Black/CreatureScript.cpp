@@ -19,7 +19,9 @@
 
 #ifdef VERSION_BW1WCI
 #undef ORIGINAL_LINE
-#define ORIGINAL_LINE(line) ((line) < 120 ? (line) + 2 : (line) + 8)
+#define ORIGINAL_LINE(line) ((line) + ((line) < 113 ? 2 : (line) < 114 ? 3 : (line) < 118 ? 5 : (line) < 120 ? 6 : 8))
+
+static int Unused = 0;
 #endif
 
 #ifdef VERSION_BW1WCI
@@ -151,6 +153,13 @@ void Creature::ScriptMoveToPos(LHPoint* pos, float speed)
 		mind->agenda.SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
 		                                          NEW(112) SubArgumentPointAndFloat(*pos, speed),
 		                                          &Creature::LookAtPosition, NULL);
+#ifdef VERSION_BW1WCI
+		mind->agenda.SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_OFF_NAVIGATION, NULL, NULL, NULL);
+		mind->agenda.SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
+		                                          NEW(113) SubArgumentPointAndFloat(*pos, speed),
+		                                          &Creature::LookAtPosition, NULL);
+		mind->agenda.SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_ON_NAVIGATION, NULL, NULL, NULL);
+#endif
 	}
 	else
 	{
@@ -160,6 +169,13 @@ void Creature::ScriptMoveToPos(LHPoint* pos, float speed)
 		mind->agenda.SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
 		                                          NEW(117) SubArgumentPointAndFloat(*pos, GetHeight()),
 		                                          &Creature::LookAtPosition, NULL);
+#ifdef VERSION_BW1WCI
+		mind->agenda.SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_OFF_NAVIGATION, NULL, NULL, NULL);
+		mind->agenda.SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
+		                                          NEW(118) SubArgumentPointAndFloat(*pos, GetHeight()),
+		                                          &Creature::LookAtPosition, NULL);
+		mind->agenda.SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_ON_NAVIGATION, NULL, NULL, NULL);
+#endif
 	}
 }
 

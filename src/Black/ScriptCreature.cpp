@@ -186,7 +186,6 @@ void GScript::CreatureSetKnowsAction()
 #endif
 }
 
-#ifndef VERSION_BW1W100
 void GScript::CreatureSetAgendaPriority()
 {
 	float             priority = g_scriptDLL->FLOAT_POP();
@@ -213,7 +212,6 @@ void GScript::CreatureTurnOffAllDesires()
 	SCRIPT_ASSERT(creature != NULL, "No script for creature");
 	creature->ScriptTurnOffAllDesires();
 }
-#endif
 
 void GScript::CreatureTurnOnDesireAndMakeItMaximum()
 {
@@ -228,21 +226,6 @@ void GScript::CreatureTurnOnDesireAndMakeItMaximum()
 	SCRIPT_ASSERT(creature != NULL, "No script for creature");
 	creature->ScriptTurnOnDesireAndMakeItMaximum(desire);
 }
-
-#ifdef VERSION_BW1W100
-void GScript::CreatureTurnOffAllDesires()
-{
-	GameThingWithPos* thing = GetScriptGameThing(g_scriptDLL->THING_OR_NULL_POP());
-	if (thing == NULL)
-	{
-		ScriptErrorMessage("No creature for script");
-		return;
-	}
-	Creature* creature = dynamic_cast<Creature*>(thing);
-	SCRIPT_ASSERT(creature != NULL, "No script for creature");
-	creature->ScriptTurnOffAllDesires();
-}
-#endif
 
 void GScript::CreatureLearnDistinction()
 {

@@ -1616,6 +1616,14 @@
 0x004F85FB call_rel32 0x00403C49  # CreatureRespond
 0x004F86C3 padding_bytes 5d33c05b81c4ac000000c20800  # CreatureRespond
 0x004F8973 padding_bytes ddd85fb801000000e943fdffff  # CreatureScript
+0x004F899B call_rel32 0x00403C49  # CreatureScript
+0x004F8BD8 jmp_run 0x004F899B  # CreatureScript
+0x004F8CB1 jmp_run 0x004F8BD8  # CreatureScript
+0x004F8EE4 copy_run 0x004F8CB1  # CreatureScript
+0x004F91B8 jmp_run 0x004F8EE4  # CreatureScript
+0x004F9299 jmp_run 0x004F91B8  # CreatureScript
+0x004F9383 copy_run 0x004F9299  # CreatureScript
+0x004F9493 jmp_run 0x004F9383  # CreatureScript
 0x004F94F3 padding_bytes 8b4c24048988740fe993ffffff  # CreatureSelect
 0x004F951B padding_bytes e829a7f0ff  # CreatureSelect
 0x004F95D5 padding_bytes c70598ead200e93bffffff  # CreatureSelect

@@ -825,13 +825,14 @@ Black/CreatureScript.cpp:
 	.text       start:0x004D6300 end:0x004D6E20
 	.rdata      start:0x008103E0 end:0x008103F8
 	.CRT$XCU    start:0x008F6414 end:0x008F641C align:4
-	.data       start:0x00B0EAA0 end:0x00B0EADC
+	.data       start:0x00B0EAA0 end:0x00B0EAD4
 	.bss        start:0x00BCEE30 end:0x00BCEE38
 
 Black/CreatureSelect.cpp:
 	.text       start:0x004D6E20 end:0x004D6E70
 	.rdata      start:0x008103F8 end:0x00810404
 	.CRT$XCU    start:0x008F641C end:0x008F6424 align:4
+	.data       start:0x00B0EAD4 end:0x00B0EADC
 	.bss        start:0x00BCEE38 end:0x00BCEE44
 
 Black/CreatureShowLesson.cpp:
