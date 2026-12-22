@@ -5,8 +5,8 @@
 // two lines takes the number of its closing line. It owns the DLL's module state,
 // DllMain and RawDllMain.
 
-#include <afxwin.h>
-#include <atlbase.h> // MFC's own stdafx.h pulls in ATL; its selectany GUIDs land here
+
+#include "stdafx.h"
 #ifdef _DEBUG
 #undef THIS_FILE
 // __FILE__ of the original build.

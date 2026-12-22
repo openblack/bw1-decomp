@@ -1,20 +1,35 @@
 Sections:
 	.text       type:code align:4096
-	.text$x     type:code vaddr:0x10006FA0 end:0x10018750
+	.text$f     type:code vaddr:0x10005D42 end:0x10006FA0
+	.text$x     type:code vaddr:0x10006FA0 end:0x100076E3
+	.text$xz    type:code vaddr:0x100076E3 end:0x10018750
 	.rdata      type:rodata align:4096
-	.rdata$r    type:rodata vaddr:0x10019B58 end:0x10019D48
-	.xdata$x    type:rodata vaddr:0x10019D48 end:0x1001A6F0
+	.rdata$a    type:rodata vaddr:0x10019A1C end:0x10019B58
+	.rdata$r    type:rodata vaddr:0x10019B58 end:0x10019C1C
+	.rdata$rz   type:rodata vaddr:0x10019C1C end:0x10019D48
+	.xdata$x    type:rodata vaddr:0x10019D48 end:0x1001A518
+	.xdata$xz   type:rodata vaddr:0x1001A518 end:0x1001A6F0
 	.edata      type:rodata vaddr:0x1001A6F0 end:0x1001AB20
 	.data       type:data align:4096
-	.CRT$XCA    type:data vaddr:0x1001B000 end:0x1001B104
-	.CRT$XCL    type:data vaddr:0x1001B104 end:0x1001B208
-	.CRT$XCU    type:data vaddr:0x1001B208 end:0x1001B31C
-	.CRT$XCZ    type:data vaddr:0x1001B31C end:0x1001B420
-	.CRT$XIA    type:data vaddr:0x1001B420 end:0x1001B524
-	.CRT$XIZ    type:data vaddr:0x1001B524 end:0x1001B628
-	.bss        type:bss vaddr:0x1001B928 end:0x1001CDE4
+	.CRT$XCA    type:data vaddr:0x1001B000 end:0x1001B004
+	.CRT$XCAZ   type:data vaddr:0x1001B004 end:0x1001B104
+	.CRT$XCL    type:data vaddr:0x1001B104 end:0x1001B108
+	.CRT$XCLZ   type:data vaddr:0x1001B108 end:0x1001B208
+	.CRT$XCU    type:data vaddr:0x1001B208 end:0x1001B21C
+	.CRT$XCUZ   type:data vaddr:0x1001B21C end:0x1001B31C
+	.CRT$XCZ    type:data vaddr:0x1001B31C end:0x1001B320
+	.CRT$XCZZ   type:data vaddr:0x1001B320 end:0x1001B420
+	.CRT$XIA    type:data vaddr:0x1001B420 end:0x1001B424
+	.CRT$XIAZ   type:data vaddr:0x1001B424 end:0x1001B524
+	.CRT$XIZ    type:data vaddr:0x1001B524 end:0x1001B528
+	.CRT$XIZZ   type:data vaddr:0x1001B528 end:0x1001B628
+	.bss        type:bss vaddr:0x1001B928 end:0x1001CDC4
+	.bss$z      type:bss vaddr:0x1001CDC4 end:0x1001CDE4
 	.idata      type:data align:4096
 	.rsrc       type:rodata align:4096
+
+LHDialog/link/incremental_table:
+	.text       start:0x10001000 end:0x100013D0 align:1
 
 Lionhead/LHDialogLib/version_1.0/LHCameraParamsDialog.cpp:
 	.text       start:0x100013D0 end:0x10001900
@@ -66,17 +81,22 @@ Lionhead/LHDialogLib/version_1.0/LHSystemSpecSummaryDialog.cpp:
 	.data       start:0x1001B820 end:0x1001B87C
 
 MFC/dllmodul.cpp:
-	.text       start:0x10005550 end:0x100059B0
+	.text       start:0x10005550 end:0x100059B0 align:16
 	.text$x     start:0x100076D0 end:0x100076E3
-	.rdata      start:0x1001995C end:0x10019A08
+	.rdata      start:0x1001995C end:0x10019998
 	.rdata$r    start:0x10019B58 end:0x10019BD8
 	.xdata$x    start:0x1001A4F0 end:0x1001A518
 	.CRT$XCL    start:0x1001B104 end:0x1001B108
-	.data       start:0x1001B87C end:0x1001B910
-	.bss        start:0x1001BCF8 end:0x1001CDC0
+	.data       start:0x1001B87C end:0x1001B8F8
+	.bss        start:0x1001BCF8 end:0x1001CDA0
 
 LHDialog/lib/msvcrtd/atonexit.obj:
 	.text       start:0x100059C0 end:0x10005A18 align:1
+
+MFC/stdafx.cpp:
+	.rdata      start:0x10019998 end:0x10019A08
+	.data       start:0x1001B8F8 end:0x1001B910
+	.bss        start:0x1001CDA0 end:0x1001CDC0
 
 LHDialog/lib/msvcrtd/crtdll.obj:
 	.text       start:0x10005A30 end:0x10005C33 align:1
@@ -89,6 +109,10 @@ LHDialog/lib/msvcrtd/ti_inst.obj:
 	.rdata$r    start:0x10019BD8 end:0x10019C1C
 	.data       start:0x1001B910 end:0x1001B928
 
+LHDialog/link/incremental_fill:
+	.text$f     start:0x10005D42 end:0x10006FA0 align:1
+	.text$xz    start:0x100076E3 end:0x10008750 align:1
+
 LHDialog/lib/msvcrtd/cinitexe.obj:
 	.CRT$XCA    start:0x1001B000 end:0x1001B004
 	.CRT$XCZ    start:0x1001B31C end:0x1001B320
@@ -96,12 +120,12 @@ LHDialog/lib/msvcrtd/cinitexe.obj:
 	.CRT$XIZ    start:0x1001B524 end:0x1001B528
 
 LHDialog/link/incremental_padding:
-	.text$x     start:0x100076E3 end:0x10018750 align:1
-	.rdata$r    start:0x10019C1C end:0x10019D48
-	.xdata$x    start:0x1001A518 end:0x1001A6F0
-	.CRT$XCA    start:0x1001B004 end:0x1001B104
-	.CRT$XCL    start:0x1001B108 end:0x1001B208
-	.CRT$XCU    start:0x1001B21C end:0x1001B31C
-	.CRT$XCZ    start:0x1001B320 end:0x1001B420
-	.CRT$XIA    start:0x1001B424 end:0x1001B524
-	.CRT$XIZ    start:0x1001B528 end:0x1001B628
+	.text$xz    start:0x10008750 end:0x10018750 align:1
+	.rdata$rz   start:0x10019C1C end:0x10019D48
+	.xdata$xz   start:0x1001A518 end:0x1001A6F0
+	.CRT$XCAZ   start:0x1001B004 end:0x1001B104
+	.CRT$XCLZ   start:0x1001B108 end:0x1001B208
+	.CRT$XCUZ   start:0x1001B21C end:0x1001B31C
+	.CRT$XCZZ   start:0x1001B320 end:0x1001B420
+	.CRT$XIAZ   start:0x1001B424 end:0x1001B524
+	.CRT$XIZZ   start:0x1001B528 end:0x1001B628
