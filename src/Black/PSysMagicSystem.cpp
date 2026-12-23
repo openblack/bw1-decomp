@@ -130,12 +130,9 @@ bool UR_ManaPathNew::ModifyAtomCollection(AtomCollection* collection) const
 				data->Start = inf->From;
 				data->End = inf->To;
 				LH3DColor colour = inf->Colour;
-				atom->Colour.r = colour.r;
-				atom->Colour.g = colour.g;
-				atom->Colour.b = colour.b;
-				Point2D direction;
-				direction.x = data->End.x - data->Start.x;
-				direction.y = data->End.z - data->Start.z;
+				atom->Colour =
+					(atom->Colour.GetColor() & LH3D_COLOR_ALPHA_MASK) | (((colour.r << 8) | colour.g) << 8) | colour.b;
+				Point2D direction(data->End.x - data->Start.x, data->End.z - data->Start.z);
 				data->Distance = direction.Normalize();
 				data->Side = LHPoint(direction.y, 0.0f, -direction.x);
 				LHPoint tangent = data->End - data->Start;
