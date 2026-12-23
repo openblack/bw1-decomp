@@ -2852,6 +2852,13 @@
 0x005FF82C padding_bytes d94158c3  # MagicShieldInfo
 0x005FF892 padding_bytes c085db5e0f95c05b8be986ffffff  # MagicShieldInfo
 0x006007B7 padding_bytes 01000000e9b3ffffff  # MagicTeleport
+0x0060096B copy_run 0x005FFF7B  # MagicTree
+0x00600995 jmp_run 0x0060096B  # MagicTree
+0x006009C3 padding_bytes d80db4f38a00d91de491db00c3  # MagicTree
+0x00600A36 jmp_run 0x006009C3  # MagicTree
+0x00600C1A jmp_run 0x00600A36  # MagicTree
+0x00600CC1 padding_bytes 1c506a0856e84e7a0e0083c4105ec3  # MagicTree
+0x00600D71 jmp_run 0x00600CC1  # MagicTree
 0x006048F6 padding_bytes c204005f33e918ffffff  # MagicWood
 0x0060492A padding_bytes b8684bc700c3  # MagicWood
 0x006049B6 padding_bytes ff83c4088be963ffffff  # MagicWood
