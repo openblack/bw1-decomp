@@ -51,6 +51,9 @@ public:
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
+		// BW1W120 inlined BW1M119 0142ab00
+		virtual ~AtomData() {}
+
 		bool SoundRemoved;
 
 		// BW1W120 0055f6f0 BW1M119 inlined
