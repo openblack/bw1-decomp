@@ -18,7 +18,6 @@ class WorshipSite;
 #define RANDOM_BUILDING_PLACEMENT_BRUSHES_PATH  "scripts\\brushes\\"
 #define RANDOM_BUILDING_PLACEMENT_FEATURES_PATH RANDOM_BUILDING_PLACEMENT_BRUSHES_PATH "features\\"
 
-#ifndef VERSION_BW1W100
 struct AltitudeRange
 {
 	float Highest; /* 0x0 */
@@ -29,7 +28,6 @@ struct AltitudeRange
 	// BW1W120 006de700 BW1M119 null
 	void Calculate(const MapCoords& centre, float radius);
 };
-#endif
 
 class RandomBuildingPlacement
 {
@@ -65,7 +63,6 @@ public:
 	// BW1W120 00d4f594 BW1M119 01b46990
 	static GPlayer* PlacementPlayer;
 
-#ifndef VERSION_BW1W100
 	// BW1W120 006de6d0 BW1M119 null
 	static float GetSubtendedAngle(float inner_radius, float radius);
 	// BW1W120 006de840 BW1M119 null
@@ -102,7 +99,6 @@ public:
 	static char* LoadRandomBrush(TRIBE_TYPE tribe_type);
 	// BW1W120 006dff60 BW1M119 null
 	static char* LoadRandomFeature(const char* name);
-#endif
 };
 
 #endif /* BW1_DECOMP_RANDOM_BUILDING_PLACEMENT_INCLUDED_H */

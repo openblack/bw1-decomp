@@ -199,10 +199,9 @@ public:
 			{
 				if (node->payload == value)
 				{
-					node = node->next.Get();
-					if (node != NULL)
+					if (node->next.Get() != NULL)
 					{
-						return node->payload;
+						return node->next.Get()->payload;
 					}
 					break;
 				}

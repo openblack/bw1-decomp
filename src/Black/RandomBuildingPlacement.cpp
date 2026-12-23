@@ -10,6 +10,13 @@
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>
 #include <Lionhead/LHLib/ver5.0/LHWin.h>
 
+GPlayer*                   RandomBuildingPlacement::PlacementPlayer;
+LH3DPolygonIsland::SPoint* RandomBuildingPlacement::CurrentPoint;
+int                        RandomBuildingPlacement::NextTownID;
+
+// BW1W120 00d4f588 BW1M119 null
+static int Reserved;
+
 #include "MapCellConstants.h"
 #include "GameTimeConstants.h"
 #include "ColourConstants.h"
@@ -56,25 +63,24 @@ SPELL_SEED_TYPE RandomBuildingPlacement::TribeSpells[TRIBE_TYPE_LAST][RANDOM_BUI
 	{SPELL_SEED_TYPE_WATER, SPELL_SEED_TYPE_FIRE, SPELL_SEED_TYPE_NATURE},                   //
 };
 
+// BW1W120 00d4f574 BW1M119 null
+static int ReservedValues[3];
+
 // BW1W120 00d4f568 BW1M119 01b46dc0
 static MapCoords Origin;
 
-char                       RandomBuildingPlacement::FeatureFileName[0x100];
-char                       RandomBuildingPlacement::BrushFileName[0x100];
-int                        RandomBuildingPlacement::NumPlayers;
-float                      RandomBuildingPlacement::FurthestTownDistance;
-LH3DPolygonIsland*         RandomBuildingPlacement::Island;
-setupgamedata              setupgamedata::Current;
-int                        RandomBuildingPlacement::CentreY;
-int                        RandomBuildingPlacement::CentreX;
-float                      RandomBuildingPlacement::BrushRadius;
-float                      RandomBuildingPlacement::BrushDepth;
-float                      RandomBuildingPlacement::BrushWidth;
-int                        RandomBuildingPlacement::NextTownID;
-LH3DPolygonIsland::SPoint* RandomBuildingPlacement::CurrentPoint;
-GPlayer*                   RandomBuildingPlacement::PlacementPlayer;
+float              RandomBuildingPlacement::BrushWidth;
+float              RandomBuildingPlacement::BrushDepth;
+float              RandomBuildingPlacement::BrushRadius;
+int                RandomBuildingPlacement::CentreX;
+int                RandomBuildingPlacement::CentreY;
+setupgamedata      setupgamedata::Current;
+LH3DPolygonIsland* RandomBuildingPlacement::Island;
+float              RandomBuildingPlacement::FurthestTownDistance;
+int                RandomBuildingPlacement::NumPlayers;
+char               RandomBuildingPlacement::BrushFileName[0x100];
+char               RandomBuildingPlacement::FeatureFileName[0x100];
 
-#ifndef VERSION_BW1W100
 float RandomBuildingPlacement::GetSubtendedAngle(float inner_radius, float radius)
 {
 	float distance = inner_radius + radius;
@@ -652,4 +658,3 @@ char* RandomBuildingPlacement::LoadRandomFeature(const char* name)
 	GSetup::LoadBrushSize(FeatureFileName);
 	return FeatureFileName;
 }
-#endif

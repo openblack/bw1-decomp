@@ -369,8 +369,8 @@ the PCH now), and several units define an unused `static float` to fill a slot.
 destruction. In 1.20 and 1.30 nearly every target refers to it (429 of 447 in 1.20, 416 of 435
 in 1.30), including units whose sources include nothing that could pull it in (`Rand`, `Utils`,
 `Global`, the `HandState*` and `MPFE*` units). The units without it still used the PCH: those
-with a testable pair of header statics (`RandomBuildingPlacement` in 1.20, `GameOptionsRoom`
-in 1.30) hold them in reverse `.CRT$XCU` order, as `/Yu` lays them out.
+with a testable pair of header statics (`GameOptionsRoom` in 1.30) hold them in reverse
+`.CRT$XCU` order, as `/Yu` lays them out.
 So the PCH did not carry the standard library; a header most units include after it did, which
 the sources do not show yet (no header of the tree is included by the 429 units and not by the
 18 without the guard). It is not `GameThingWithPos.h`: `LivingStates` includes that without the
@@ -462,8 +462,8 @@ shares it) or of our sources.
 - **The `<string>` in our PCH** (`PCH_EXCEPT_NO_STRING`, `PCHExceptNoStringIn`): `AudioAnalyse`,
   `CarriedObject`, `DialogBoxKeyBinding`, `HelpDudeControl`, `HelpEditor`,
   `MagicObjectInfo`, `PSysBase`, `PSysBeam` and `ScriptDLL`
-  have no ctype guard in 1.20 and 1.30, `RandomBuildingPlacement` none in 1.20
-  and `GameOptionsRoom` and `MPFEConnectionStatus` none in 1.30 (an include that changed between
+  have no ctype guard in 1.20 and 1.30, and `GameOptionsRoom` and
+  `MPFEConnectionStatus` none in 1.30 (an include that changed between
   versions). Their targets show the PCH where they can be tested, and it did not carry
   `<string>` (§3); ours reaches it through `BlackPCH.h` in 1.20 and 1.30, which would give them
   the guard, so they are built without it in those two versions and with it in 1.00, 1.10 and
