@@ -17,7 +17,6 @@
 #include <math.h>                            /* For fabsf */
 #include <string.h>                          /* For memcpy, memset */
 
-#define LH3D_SMOKE_PUFF_COUNT       10
 #define LH3D_SMOKE_PUFF_LIFETIME    900
 #define LH3D_SMOKE_APPEAR_AGE       100
 #define LH3D_SMOKE_FADE_AGE         225

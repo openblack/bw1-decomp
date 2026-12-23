@@ -12,6 +12,8 @@
 struct LH3DMaterial;
 struct LH3DSprite;
 
+#define LH3D_SMOKE_PUFF_COUNT 10
+
 enum LH3D_SMOKE_STATE
 {
 	LH3D_SMOKE_STATE_EMITTING = 0,
@@ -24,11 +26,11 @@ struct LH3DSmoke
 	LHPoint       pos;    /* 0x0 */
 	int           State;  /* 0xc */
 	LH3DSprite*   sprite; /* 0x10 */
-	bool          Invisible[0xa];
-	int           Age[0xa];
-	float         Angle[0xa];
-	bool          SpinsForward[0xa];
-	LHPoint       Velocity[0xa];
+	bool          Invisible[LH3D_SMOKE_PUFF_COUNT];
+	int           Age[LH3D_SMOKE_PUFF_COUNT];
+	float         Angle[LH3D_SMOKE_PUFF_COUNT];
+	bool          SpinsForward[LH3D_SMOKE_PUFF_COUNT];
+	LHPoint       Velocity[LH3D_SMOKE_PUFF_COUNT];
 	LH3DMaterial* material; /* 0xf4 */
 	LHPoint       offset;
 	float         Scale;
