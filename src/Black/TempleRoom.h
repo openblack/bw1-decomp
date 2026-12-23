@@ -34,6 +34,7 @@ class CPController;
 class Creature;
 struct GatheringText;
 class GlowManager;
+class VolLightManager;
 struct InnerCamera;
 struct LH3DMaterial;
 struct LH3DMesh;
@@ -67,15 +68,20 @@ static_assert(sizeof(ControlDescriptionData) == 0x40, "Data type is of wrong siz
 
 struct InnerRoom
 {
-	LHPoint      Position;
-	float        Radius;
-	bool         HasFloor;
-	LH3DMesh*    Mesh;
-	LH3DObject*  Object;
-	LH3DMesh*    FloorMesh;
-	LH3DObject*  FloorObject;
-	GlowManager* Glow;
-	uint32_t     field_0x28;
+	LHPoint          Position;
+	float            Radius;
+	bool             HasFloor;
+	LH3DMesh*        Mesh;
+	LH3DObject*      Object;
+	LH3DMesh*        FloorMesh;
+	LH3DObject*      FloorObject;
+	GlowManager*     Glow;
+	VolLightManager* VolLights;
+
+	// Static members
+
+	// BW1W120 00c2a18c BW1M119 019bb0b0
+	static int CurrentDoor;
 
 	// Constructors
 
@@ -99,7 +105,7 @@ struct InnerRoom
 	// BW1W120 00795430 BW1M119 01544520
 	void DrawFloor(int alpha);
 	// BW1W120 00795310 BW1M119 01544630
-	void Draw(bool reflection, SubMeshDrawData* sub_mesh_data, int num_sub_meshes);
+	int Draw(bool reflection, SubMeshDrawData* sub_mesh_data, int num_sub_meshes);
 	// BW1W120 00794e30 BW1M119 015450c0
 	static void SetDoorMatrices();
 	// BW1W120 00794f70 BW1M119 01544f90

@@ -7,6 +7,7 @@
 
 // Forward Declares
 
+class LH3DObject;
 struct LH3DColor;
 struct LH3DMaterial;
 struct LH3DOrientSprite;
@@ -29,6 +30,8 @@ public:
 
 	// Non-virtual methods
 
+	// BW1W120 0083d8d0 BW1M119 010ce370 (LHCombined Release)
+	void Draw(LH3DObject* object, float scale, bool volumetric);
 	// BW1W120 0083d860 BW1M119 010cec40 (LHCombined Release)
 	void DrawGlowAtPoint(LHPoint& point, LH3DColor& colour, float size);
 	// BW1W120 0083dfe0 BW1M119 010cdc10 (LHCombined Release)
@@ -36,7 +39,6 @@ public:
 	                   float end_radius, unsigned long colour);
 };
 
-#ifndef VERSION_BW1W100
 struct AEChurchLight
 {
 	int           NumQuads;
@@ -58,7 +60,31 @@ struct AEChurchLight
 	AEChurchLight();
 	// BW1W120 0083c8d0 BW1M119 010cf420 (LHCombined Release)
 	~AEChurchLight();
+
+	// Non-virtual methods
+
+	// BW1W120 inlined BW1M119 015444d0
+	void Draw() { DrawLight(); }
+	// BW1W120 0083d4b0 BW1M119 010cf5d0 (LHCombined Release)
+	void DrawLight();
 };
-#endif
+
+class VolLightManager
+{
+public:
+	int            NumLights;
+	AEChurchLight* Lights;
+
+	// Non-virtual methods
+
+	// BW1W120 inlined BW1M119 inlined
+	void Draw()
+	{
+		for (int i = 0; i < NumLights; i++)
+		{
+			Lights[i].Draw();
+		}
+	}
+};
 
 #endif /* BW1_DECOMP_GLOW_INCLUDED_H */

@@ -53,9 +53,9 @@ struct InnerCamera
 	char        filename[0x100];
 	LHPoint     CameraFocus;
 	LHPoint     CameraPosition;
-	Zoomer3d    field_0x278;
-	Zoomer3d    field_0x308;
-	uint8_t     field_0x398;
+	Zoomer3d    IntroStartFocus;
+	Zoomer3d    IntroStartPosition;
+	bool        BlendFromIntroStart;
 	uint8_t     field_0x399;
 	uint8_t     field_0x39a;
 	uint8_t     field_0x39b;
@@ -63,7 +63,7 @@ struct InnerCamera
 	LHPoint     Foc0x3a8;
 	LHPoint     DoorOffsets[2];
 	float       StateTime;
-	float       field_0x3d0;
+	float       IntroTime;
 	LHPoint     current_pos;
 	LHPoint     CurrentFoc;
 	Point2D     ZoomScale;
@@ -104,7 +104,7 @@ struct InnerCamera
 	// BW1W120 007974a0 BW1M119 01542160
 	virtual void Close();
 	// BW1W120 007969e0 BW1M119 01542890
-	virtual uint32_t CalcDoorHit(InnerRoom* param_1, LHCoord param_2, float param_3, bool param_4);
+	virtual uint32_t CalcDoorHit(InnerRoom* room, LHCoord coord, float radius, bool wide_door);
 	// BW1W120 00796b60 BW1M119 015424c0
 	virtual void Update(InnerRoom* param_1, float param_2, int param_3, int param_4, const LHCoord& param_5,
 	                    bool param_6);
@@ -117,9 +117,15 @@ struct InnerCamera
 	// BW1W120 00795570 BW1M119 01544050
 	virtual void FocusOnSubMesh(LH3DMesh* param_1, int param_2, float param_3, float param_4, float param_5);
 	// BW1W120 007957c0 BW1M119 01543b70
-	virtual void TriggerIntro(bool param_1, Zoomer3d* param_2, Zoomer3d* param_3);
+	virtual void TriggerIntro(bool snap, Zoomer3d* position, Zoomer3d* focus);
 	// BW1W120 007974c0 BW1M119 015420d0
 	virtual ~InnerCamera();
+
+	// Non-virtual methods
+
+	// BW1W120 00795980 BW1M119 015435b0
+	bool RayCast(int x, int y, InnerRoom* room, float* distance, float* angle, float* height, bool* on_floor,
+	             LHPoint* point);
 
 	// Constructors
 
