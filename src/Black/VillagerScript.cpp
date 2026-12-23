@@ -14,94 +14,71 @@
 #include "Game3DObject.h"
 #include <minmax.h>
 
+// BW1W120 00db9e44 BW1M119 null
+static uint32_t UnusedStatic;
+
 inline JustWholeMapXZ Villager::GetScriptDestinationPos()
 {
 	return ScriptWanderCentre;
 }
 
 #ifndef VERSION_BW1WCI
+inline uint32_t Villager::GetScriptULData1()
+{
+	return WanderArea.x;
+}
+
 inline uint32_t Villager::GetScriptULData2()
 {
 	return WanderArea.z;
 }
 #endif
 
-// BW1W120 00768630 BW1M119 0159e900
 bool32_t Villager::IsReadyForNewScriptAction()
 {
 	return GetTopState() == VILLAGER_STATE_IN_SCRIPT;
 }
 
-// BW1W120 00768640 BW1M119 0159e860
-// TODO: 93.9% — blocked on a shared-header return-type decision (dispatcher). The target treats
-// IsStateExitFunctionSameAs (Living vtable slot 0x96c) as INT-returning at the call site
-// (`test eax,eax`, then reuses the clean eax=0 for the false `return 0`), but Living.h declares it
-// `virtual bool` (`_N`), so our build emits `test al,al` + an extra `xor eax,eax`. Confirmed with a
-// wibo toy: a bool virtual gives `test al`+`xor`, an int virtual gives `test eax`+reuse (byte-exact
-// to target). The fix is declaring the state-predicate virtuals (0x964/0x968/0x96c:
-// IsScriptInterruptableState/IsStateForInterface/IsStateExitFunctionSameAs) as bool32_t in Living.h,
-// but their definitions are `_N` in symbols.txt and Villager overrides them as bool — a coordinated
-// cross-hierarchy change out of a single unit's scope.
 bool32_t Living::CannotExitState(unsigned char state)
 {
 	return IsStateExitFunctionSameAs((VILLAGER_STATES)state) || state == VILLAGER_STATE_IN_HAND ||
 	       state == VILLAGER_STATE_FLYING;
 }
 
-// BW1W120 00768680 BW1M119 0159e750
-// TODO: 90.9% — one-instruction scheduler tie-break. Semantics + regalloc all match; the only diff
-// is the `and eax,0xffff` (max_turns 16-bit mask) floats one slot: target does `and ecx (min); lea
-// edx,[ecx+1]; and eax (max); cmp`, ours does `and ecx; and eax; lea edx; cmp`. max_turns is loaded
-// early but the target defers its mask to just before the cmp; no source form (ternary, if-max,
-// min+1-first local) reproduces the deferral (all mask both operands before the lea).
-bool32_t Villager::SetupScriptWanderToPos(const MapCoords& pos, float radius, unsigned short min_turns,
-                                          unsigned short max_turns)
+void Villager::SetupScriptWanderToPos(const MapCoords& pos, float radius, unsigned short min_turns,
+                                      unsigned short max_turns)
 {
 	ScriptWanderCentre.Init(pos);
 	ScriptWanderRadius = radius;
 	unsigned int max_wander_turns = max(min_turns + 1, max_turns);
 	WanderArea.x = min_turns;
 	WanderArea.z = max_wander_turns;
-	return SetupNewScriptWander();
+	SetupNewScriptWander();
 }
 
-bool32_t Villager::SetupNewScriptWander()
+void Villager::SetupNewScriptWander()
 {
 	MapCoords destination(GetScriptDestinationPos());
-	float     angle = GAME_FLOAT_RAND(60, TWO_PI);
-	float     distance = GAME_FLOAT_RAND(61, ScriptWanderRadius);
+	float     angle = (GAME_FLOAT_RAND(60, TWO_PI));
+	float     distance = ScriptWanderRadius;
+	distance = (GAME_FLOAT_RAND(61, distance));
 	GUtils::AddDistanceFromAngle(&destination, angle, distance);
 	SetupMoveToWithHug(destination, VILLAGER_STATE_SCRIPT_WANDER_AROUND_POSITION);
-	int minTurns = WanderArea.x;
-	int turns = minTurns + GAME_RAND(65, WanderArea.z - minTurns);
-	TurnsUntilNextStateChange = turns;
-	return turns;
+	TurnsUntilNextStateChange = GetScriptULData1() + GAME_RAND(65, GetScriptULData2() - GetScriptULData1());
 }
 
-// BW1W120 00768780 BW1M119 inlined
-// TODO: 88.6% — same shared-header bool-return-width blocker as CannotExitState: the three state
-// predicates at vtable 0x964/0x968/0x96c are declared `bool` (`_N`) so we emit `test al,al` + a
-// trailing `xor eax,eax`, but the target uses `test eax,eax` and reuses eax=0 (int-returning form).
-// Also a minor vtable-load schedule diff (target does `mov eax,[esi]` before `and edi,0xff`, ours
-// after). Both are dispatcher-owned (return-type + scheduler tie-break).
 bool32_t Living::ExitNoChangeState(uint8_t state)
 {
-	if (!IsScriptInterruptableState((VILLAGER_STATES)(state & VILLAGER_STATE_LAST_STATE)) &&
-	    !IsStateForInterface((VILLAGER_STATES)(state & VILLAGER_STATE_LAST_STATE)) &&
-	    !IsStateExitFunctionSameAs((VILLAGER_STATES)(state & VILLAGER_STATE_LAST_STATE)))
-	{
-		return 0;
-	}
-	return 1;
+	return IsScriptInterruptableState((VILLAGER_STATES)(state & VILLAGER_STATE_LAST_STATE)) ||
+	       IsStateForInterface((VILLAGER_STATES)(state & VILLAGER_STATE_LAST_STATE)) ||
+	       IsStateExitFunctionSameAs((VILLAGER_STATES)(state & VILLAGER_STATE_LAST_STATE));
 }
 
-// BW1W120 007687d0 BW1M119 inlined
-bool32_t Living::EnterScriptWander(uint8_t param_1, uint8_t param_2)
+bool32_t Living::EnterScriptWander(uint8_t current, uint8_t destination)
 {
-	return EnterInScript(param_1, param_2);
+	return EnterInScript(current, destination);
 }
 
-// BW1W120 007687f0 BW1M119 0159e440
 bool32_t Villager::ScriptWanderAroundPos()
 {
 	if (data_for_script_remind == NULL)
@@ -114,10 +91,9 @@ bool32_t Villager::ScriptWanderAroundPos()
 	{
 		SetupNewScriptWander();
 	}
-	return 1;
+	return true;
 }
 
-// BW1W120 00768830 BW1M119 inlined
 bool32_t Living::ExitScriptWander(uint8_t state)
 {
 	return ExitInScript(state);
@@ -174,16 +150,17 @@ bool32_t Villager::ScriptPlayAnim()
 }
 #endif
 
-// BW1W120 007689c0 BW1M119 inlined
 bool32_t Living::ExitPlayAnim(uint8_t state)
 {
 	return ExitInScript(state);
 }
 
 #ifndef VERSION_BW1WCI
-// BW1W120 007689d0 BW1M119 0100cac0
 bool32_t Villager::IsScriptAnimationComplete()
 {
+#ifdef VERSION_BW1W100
+	return WanderArea.z == 0 && GetTopState() != VILLAGER_STATE_WAIT_FOR_ANIMATION;
+#else
 	uint8_t state = GetTopState();
 	if (state == VILLAGER_STATE_WAIT_FOR_ANIMATION)
 	{
@@ -194,17 +171,15 @@ bool32_t Villager::IsScriptAnimationComplete()
 		return WanderArea.z == 0;
 	}
 	return true;
+#endif
 }
 #endif
 
-// BW1W120 00768a00 BW1M119 0159dfa0
-// TODO: returns the raw dword at the WanderArea union (0x11c); the semantic union member is a guess.
 uint32_t Villager::ScriptAnimation()
 {
-	return WanderArea.x;
+	return GetScriptULData1();
 }
 
-// BW1W120 00768a10 BW1M119 0159df60
 bool32_t Villager::WeakOnGround()
 {
 	return true;
