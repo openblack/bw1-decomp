@@ -15,15 +15,13 @@
 #include "BindableAction.h"  /* For enum BINDABLE_ACTIONS */
 #include "ColourConstants.h" /* For White */
 #include "ControlMap.h"      /* For struct ControlMap */
+#include "GJUtils.h"         /* For GJUtils::Max2, GJUtils::Min2 */
 #include "Game.h"            /* For class GGame */
 #include "Interface.h"       /* For class GInterface */
 #include "MiniMap.h"         /* For class MiniMap */
 #include "Script.h"          /* For class GScript */
 #include "Temple.h"          /* For struct Temple */
 #include "WorldRoom.h"       /* For class WorldRoom */
-
-// BW1W120 inlined BW1M119 inlined
-inline float Min(float a, float b);
 
 // BW1W120 inlined BW1M119 inlined
 static inline void WrapAngle(float& angle)
@@ -36,11 +34,6 @@ static inline void WrapAngle(float& angle)
 	{
 		angle -= 2.0f * PI_F;
 	}
-}
-
-inline float Min(float a, float b)
-{
-	return a > b ? b : a;
 }
 
 void WorldRoomCamera::Init(char* file_name)
@@ -307,8 +300,8 @@ void WorldRoomCamera::UpdateMain(InnerRoom* room, float delta_time, int button_s
 				distanceRamp = 0.0f;
 			}
 		}
-		distanceRamp = Min(distanceRamp, 1.0f);
-		rotationRamp = Min(rotationRamp, 1.0f);
+		distanceRamp = GJUtils::Min2(distanceRamp, 1.0f);
+		rotationRamp = GJUtils::Min2(rotationRamp, 1.0f);
 		if (distanceRamp < 0.0f)
 		{
 			distanceRamp = 0.0f;
