@@ -276,7 +276,9 @@ if config.version == "BW1W100":
     # GetWorshipSpeed and AddVillagerRequestingToGoHome. Nothing calls
     # LH3DAnim::CreateCachedFile, the only user of LHFile::WriteSegment. Setup's
     # BrushSizeCommandProcess has no callers in 1.00 either, and it is the only
-    # user of RandomBuildingPlacement's brush settings.
+    # user of RandomBuildingPlacement's brush settings. VillagerShepherd's
+    # Villager::FindClosestFlockAnimal has no callers either, and it is the only
+    # caller of Flock::FindClosestFlock.
     for _dead_function in [
         "?IsNameUsed@PersistentOwner@@QAEHPBD@Z",
         "___RTtypeid",
@@ -287,6 +289,7 @@ if config.version == "BW1W100":
         "?BrushRadius@RandomBuildingPlacement@@2MA",
         "?BrushDepth@RandomBuildingPlacement@@2MA",
         "?BrushWidth@RandomBuildingPlacement@@2MA",
+        "?FindClosestFlock@Flock@@SAPAV1@ABUMapCoords@@M@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
     # MapCoords's GetCollideStep, GetGlobalCollideStep, AddAngleBigDistance and
@@ -1600,7 +1603,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/VillagerReaction.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerReactionToCreature.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerScript.cpp"),
-            GameCodeObject(NonMatching, "Black/VillagerShepherd.cpp"),
+            GameCodeObject(Matching, "Black/VillagerShepherd.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerStates.cpp", pch=False),
             GameCodeObject(Matching, "Black/VillagerTrader.cpp"),
             GameCodeObject(Matching, "Black/VillagerWorshipper.cpp"),
