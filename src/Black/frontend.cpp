@@ -104,6 +104,35 @@
 #include "PlayerProfile.h" /* For PlayerProfile */
 #include "TimerConstants.h"
 
+#if defined(VERSION_BW1W100)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line)                                                                                            \
+	((line) - ((line) < 125    ? 2                                                                                     \
+	           : (line) < 133  ? 3                                                                                     \
+	           : (line) < 200  ? 4                                                                                     \
+	           : (line) < 1600 ? 7                                                                                     \
+	           : (line) < 1640 ? 8                                                                                     \
+	           : (line) < 3500 ? 10                                                                                    \
+	                           : 119))
+#elif defined(VERSION_BW1W110)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - ((line) < 133 ? 2 : (line) < 200 ? 3 : (line) < 1600 ? 4 : (line) < 1640 ? 5 : 7))
+#elif defined(VERSION_BW1W130)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + ((line) < 200 ? 0 : (line) < 2000 ? 62 : (line) < 3800 ? 31 : 48))
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line)                                                                                            \
+	((line) + ((line) < 133    ? -2                                                                                    \
+	           : (line) < 136  ? -3                                                                                    \
+	           : (line) < 1000 ? -1                                                                                    \
+	           : (line) < 1600 ? 3                                                                                     \
+	           : (line) < 1640 ? 2                                                                                     \
+	           : (line) < 2000 ? 0                                                                                     \
+	           : (line) < 3700 ? 2                                                                                     \
+	                           : 17))
+#endif
+
 NewProfileBox*             NewProfileBox::Instance;
 LoadingBox*                LoadingBox::Instance;
 EditingDebugBox*           EditingDebugBox::Instance;
@@ -196,27 +225,35 @@ void FrontEnd::Init()
 	LoadingDialog = NEW(121) LoadingBox;
 	GatheringDialog = NEW(122) GatheringBox;
 	CDDialog = NEW(123) CDBox;
+#ifndef VERSION_BW1W100
 	SkipDialog = NEW(124) SkipBox;
+#endif
 	OnlineLandscapesDialog = NEW(126) SetupOnlineLandscapes;
 	SetupMultiplayerDialog = NEW(127) SetupMultiplayerMain;
 	EditingDebugDialog = NEW(128) EditingDebugBox;
 	ChannelDialog = NEW(129) ChannelBox;
 	StatsDialog = NEW(130) StatsBox;
 	EndGameDialog = NEW(131) EndGameBox;
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	MultiplayerConditionDialog = NEW(132) MultiplayerConditionBox;
+#endif
 	StartGameDialog = NEW(133) StartGameBox;
 	HistoryDialog = NEW(134) HistoryBox;
 	HistoryDialog->Init(780, 500, HistoryBox::ControlCallback);
 	SkirmishDialog = NEW(136) SkirmishGameBox;
 	StatsDialog->Init(780, 500, StatsBox::ControlCallback);
 	EndGameDialog->Init(780, 500, EndGameBox::ControlCallback);
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	MultiplayerConditionDialog->Init(780, 500, MultiplayerConditionBox::ControlCallback);
+#endif
 	StartGameDialog->Init(780, 580, StartGameBox::ControlCallback);
 	SkirmishDialog->Init(780, 580, SkirmishGameBox::ControlCallback);
 	SetupMultiplayerDialog->Init(748, 548, SetupMultiplayerMain::ControlCallback);
 	SetupMultiplayerDialog->CurrentData = &setupgamedata::Current;
 	OnlineLandscapesDialog->Init(748, 548, SetupOnlineLandscapes::ControlCallback);
+#ifndef VERSION_BW1W100
 	SkipDialog->Init(400, 290, SkipBox::ControlCallback);
+#endif
 	CDDialog->Init(400, 300, CDBox::ControlCallback);
 	ProfileEditorDialog->Init(780, 500, ProfileEditor::ControlCallback);
 	NewProfileDialog->Init(600, 400, NewProfileBox::ControlCallback);
@@ -276,10 +313,7 @@ void FrontEnd::DrawMouse()
 	int alpha = (int)(ToolTipZoomer.GetCurrentValue() * 255.0f);
 	if (alpha > FRONT_END_TOOL_TIP_MIN_ALPHA)
 	{
-		if (alpha > LH3D_COLOR_CHANNEL_MAX)
-		{
-			alpha = LH3D_COLOR_CHANNEL_MAX;
-		}
+		alpha = min(LH3D_COLOR_CHANNEL_MAX, alpha);
 		float     size = (float)(bottom - top - 8);
 		LH3DColor shadow(0, 0, 0, alpha);
 		font->DrawTextRaw(ToolTipText, wcslen(ToolTipText), (float)(right + 2), (float)(top + 6),
@@ -499,7 +533,7 @@ void FrontEnd::Run()
 		else if (fade != 0)
 		{
 			int alpha = fade * 255 / FRONT_END_FADE_TIME;
-			LH3DFade::SetColor(LH3DColor((alpha > 0 ? (alpha < 255 ? alpha : 255) : 0) << 24));
+			LH3DFade::SetColor(LH3DColor(CLAMPED(alpha, 0, LH3D_COLOR_CHANNEL_MAX) << 24));
 		}
 		static float time = 0.0f;
 		time += LH3DTech::g_delta_time * 0.001f;
@@ -1071,8 +1105,9 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 	         control->id != FRONT_END_TAB_FIRST_ID + OPTIONS_TAB_PROFILE)
 	{
 		MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_4;
-		box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_RESTART_WARNING),
-		                 (MSGBOXSTYLE)3, 0);
+		box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(
+							 HELP_TEXT_ID(HELP_TEXT_DIALOG_RESTART_WARNING, HELP_TEXT_DIALOG_CI_RESTART_WARNING)),
+		                 MSGBOXSTYLE_YES_NO, 0);
 	}
 
 	switch (message)
@@ -1209,14 +1244,16 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 			if (FrontEnd::ProfileEditorDialog->ProfileAdded)
 			{
 				MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_3;
-				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_RESTART),
+				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(
+									 HELP_TEXT_ID(HELP_TEXT_DIALOG_RESTART, HELP_TEXT_DIALOG_CI_RESTART)),
 				                 MSGBOXSTYLE_SINGLE_BUTTON, 0);
 			}
 			else if (RestartRequired)
 			{
 				MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_4;
-				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_RESTART_WARNING),
-				                 (MSGBOXSTYLE)3, 0);
+				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_ID(
+									 HELP_TEXT_DIALOG_RESTART_WARNING, HELP_TEXT_DIALOG_CI_RESTART_WARNING)),
+				                 MSGBOXSTYLE_YES_NO, 0);
 			}
 			else if (playerSymbol != PlayerProfile::Profile.PlayerSymbol && GGame::g_game->IsMultiplayerGame())
 			{
@@ -1294,15 +1331,17 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 		{
 			MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_DELETE;
 			char16_t text[0x400];
-			swprintf(text, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_AERYOUSUREDELETE),
+			swprintf(text,
+			         HelpTextDataBase::HelpTextDatabase.GetHelpText(
+						 HELP_TEXT_ID(HELP_TEXT_DIALOG_AERYOUSUREDELETE, HELP_TEXT_CI_DELETE)),
 			         PlayerProfile::Profile.CurrentProfile);
-			box->MessageBoxA(text, (MSGBOXSTYLE)3, 0);
+			box->MessageBoxA(text, MSGBOXSTYLE_YES_NO, 0);
 		}
 		if (control->id == PROFILE_EDITOR_CONTROL_ID_QUIT)
 		{
 			MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_QUIT;
 			box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_20),
-			                 (MSGBOXSTYLE)3, 0);
+			                 MSGBOXSTYLE_YES_NO, 0);
 		}
 		break;
 	case SETUP_MESSAGE_MESSAGE_BOX_RESULT:
@@ -1538,23 +1577,23 @@ bool32_t ProcessMainMenuTabs(int message, SetupBox* box, SetupControl* control, 
 	{
 		return false;
 	}
-	if (message == SETUP_MESSAGE_CLICK)
+	if (message == SETUP_MESSAGE_CLICK && control->id >= FRONT_END_TAB_FIRST_ID &&
+	    control->id < FRONT_END_TAB_FIRST_ID + FRONT_END_MAX_TABS)
 	{
 		int id = control->id;
-		if (id >= FRONT_END_TAB_FIRST_ID && id < FRONT_END_TAB_FIRST_ID + FRONT_END_MAX_TABS)
+		DialogBoxBase::HideAll();
+		FrontEnd::MainMenuDialog->Show();
+		switch (id - FRONT_END_TAB_FIRST_ID)
 		{
-			DialogBoxBase::HideAll();
-			FrontEnd::MainMenuDialog->Show();
-			switch (id - FRONT_END_TAB_FIRST_ID)
-			{
-			case MAIN_MENU_TAB_STATS:
-				FrontEnd::StatsDialog->ShowCurrentGame = false;
-				FrontEnd::StatsDialog->Show();
-				break;
-			case MAIN_MENU_TAB_CONDITIONS:
-				FrontEnd::MultiplayerConditionDialog->Show();
-				return false;
-			}
+		case MAIN_MENU_TAB_STATS:
+			FrontEnd::StatsDialog->ShowCurrentGame = false;
+			FrontEnd::StatsDialog->Show();
+			break;
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+		case MAIN_MENU_TAB_CONDITIONS:
+			FrontEnd::MultiplayerConditionDialog->Show();
+			break;
+#endif
 		}
 	}
 	return false;
@@ -1577,9 +1616,11 @@ void AddMainMenuTabs(int selected)
 		case MAIN_MENU_TAB_STATS:
 			label = HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_PAUSE_STATS_151);
 			break;
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 		case MAIN_MENU_TAB_CONDITIONS:
 			label = HelpTextDataBase::MultiplayerTextDatabase.GetHelpText(19);
 			break;
+#endif
 		default:
 			label = L"";
 			break;
@@ -1587,10 +1628,12 @@ void AddMainMenuTabs(int selected)
 		SetupTabButton* tab = NEW(1630)
 			SetupTabButton(FRONT_END_TAB_FIRST_ID + i, (int)x, 300 - height / 2 - 40, (int)(x + tabWidth) - (int)x, 40,
 		                   label, i == selected, i == 0, i == MAIN_MENU_TAB_COUNT - 1);
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 		if (i == MAIN_MENU_TAB_CONDITIONS)
 		{
 			FrontEnd::MultiplayerTab = tab;
 		}
+#endif
 		x += tabWidth;
 	}
 }
@@ -1640,8 +1683,9 @@ void MainMenu::Destroy()
 
 void MMQuitButton(SetupBox* box, SetupControl* control)
 {
-	box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_QUIT_QUESTION), MSGBOXSTYLE_YES_NO,
-	                 0);
+	box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(
+						 HELP_TEXT_ID(HELP_TEXT_DIALOG_QUIT_QUESTION, HELP_TEXT_DIALOG_CI_QUIT_QUESTION)),
+	                 MSGBOXSTYLE_YES_NO, 0);
 	MainMenu::QuitPending = true;
 }
 
@@ -1652,7 +1696,9 @@ void MainMenu::InitControls()
 	PlayerProfile::SetCurrentProfile(LHNetGetCurrentProfileNameFromRegistry());
 	PlayerProfile::GetCurrentProfile(currentProfile);
 	PlayerProfile::GetProfileByName(currentProfile, PlayerProfile::Profile);
-	UNICODE_sprintf(ProfileText->label, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_WELCOME),
+	UNICODE_sprintf(ProfileText->label,
+	                HelpTextDataBase::HelpTextDatabase.GetHelpText(
+						HELP_TEXT_ID(HELP_TEXT_DIALOG_WELCOME, HELP_TEXT_DIALOG_CI_WELCOME)),
 	                PlayerProfile::Profile.CurrentProfile);
 	SelectedButton = -1;
 	GGame::g_game->path_creator.UpdateCurrentProfile();
@@ -1698,7 +1744,8 @@ void MainMenu::InitControls()
 			button->ContinueButtonCallback = MMOptionsButton;
 			break;
 		case MAIN_MENU_BUTTON_QUIT:
-			wcscpy(button->label, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_QUIT));
+			wcscpy(button->label, HelpTextDataBase::HelpTextDatabase.GetHelpText(
+									  HELP_TEXT_ID(HELP_TEXT_DIALOG_QUIT, HELP_TEXT_CI_QUIT)));
 			button->ContinueButtonCallback = MMQuitButton;
 			break;
 		}
@@ -2866,8 +2913,8 @@ void __stdcall TattooEditor::ControlCallback(int message, SetupBox* box, SetupCo
 	switch (message)
 	{
 	case SETUP_MESSAGE_POST_DRAW: {
-		LHPoint position = CameraPosition;
-		LHPoint focus = CameraFocus;
+		LHPoint position = editor->OwnsC3D ? CameraPosition : CreatureRoom::CameraPosition;
+		LHPoint focus = editor->OwnsC3D ? CameraFocus : CreatureRoom::CameraFocus;
 		position.Sub(focus);
 		float    time = LH3DTech::g_delta_time * TATTOO_EDITOR_CAMERA_TIME_SCALE;
 		LHMatrix rotation;
@@ -2884,9 +2931,14 @@ void __stdcall TattooEditor::ControlCallback(int message, SetupBox* box, SetupCo
 		if (editor->OwnsC3D)
 		{
 			LH3DTech::UpdateCamera(position, focus);
+			CameraPosition = position;
+			CameraFocus = focus;
 		}
-		CameraPosition = position;
-		CameraFocus = focus;
+		else
+		{
+			CreatureRoom::CameraPosition = position;
+			CreatureRoom::CameraFocus = focus;
+		}
 		if (FrontEnd::TattooDialog->C3D != NULL && FrontEnd::TattooDialog->OwnsC3D)
 		{
 			FrontEnd::TattooDialog->UpdateC3D();
@@ -2923,10 +2975,8 @@ void __stdcall TattooEditor::ControlCallback(int message, SetupBox* box, SetupCo
 			             (control->rect.end.x - control->rect.start.x);
 			int row = ((data2 - control->rect.start.y) * TATTOO_EDITOR_COLOUR_ROWS) /
 			          (control->rect.end.y - control->rect.start.y);
-			column = column > 0
-			             ? (column < TATTOO_EDITOR_COLOUR_COLUMNS - 1 ? column : TATTOO_EDITOR_COLOUR_COLUMNS - 1)
-			             : 0;
-			row = row > 0 ? (row < TATTOO_EDITOR_COLOUR_ROWS - 1 ? row : TATTOO_EDITOR_COLOUR_ROWS - 1) : 0;
+			column = CLAMPED(column, 0, TATTOO_EDITOR_COLOUR_COLUMNS - 1);
+			row = CLAMPED(row, 0, TATTOO_EDITOR_COLOUR_ROWS - 1);
 			int       index = row * TATTOO_EDITOR_COLOUR_COLUMNS + column;
 			LH3DColor colour;
 			colour.r = editor->ColourData[index * 3];
@@ -3253,7 +3303,7 @@ void SkipBox::Destroy()
 
 void SkipBox::InitControls()
 {
-	Selected = Selected > 0 ? (Selected < SKIP_BOX_NUM_OPTIONS - 1 ? Selected : SKIP_BOX_NUM_OPTIONS - 1) : 0;
+	Selected = CLAMPED(Selected, 0, SKIP_BOX_NUM_OPTIONS - 1);
 	for (int i = 0; i < SKIP_BOX_NUM_OPTIONS; i++)
 	{
 		Options[i]->style = i == Selected;
@@ -3552,7 +3602,7 @@ void FrontEnd::JustDoABox(DialogBoxBase* box)
 		if (fade != 0)
 		{
 			int alpha = fade * 255 / FRONT_END_FADE_TIME;
-			LH3DFade::SetColor(LH3DColor((alpha > 0 ? (alpha < 255 ? alpha : 255) : 0) << 24));
+			LH3DFade::SetColor(LH3DColor(CLAMPED(alpha, 0, LH3D_COLOR_CHANNEL_MAX) << 24));
 		}
 		static float time = 0.0f;
 		time += LH3DTech::g_delta_time * 0.001f;
