@@ -28,6 +28,7 @@
 #include "ControlHand.h"       /* For class CHand */
 #include "DialogBoxBase.h"     /* For class DialogBoxBase */
 #include "FrontEnd.h"          /* For class FrontEnd */
+#include "GJUtils.h"           /* For GJUtils::Max2, GJUtils::Min2 */
 #include "Game.h"              /* For class GGame */
 #include "GameTimeConstants.h" /* For SecondsPerYear */
 #include "HelpSystem.h"        /* For class HelpSystem */
@@ -53,10 +54,6 @@
 bool ProcessGestureOrKey(wchar_t* text, float text_scale, float scale, float text_size, float shadow_offset, float left,
                          float top, float fade_top, float right, float box_bottom, float fade_bottom, float bottom,
                          float z, float& y, float& height, LH3DColor& colour, LH3DColor& shadow_colour);
-// BW1W120 inlined BW1M119 inlined
-inline long Max(long a, long b);
-// BW1W120 inlined BW1M119 inlined
-inline long Min(long a, long b);
 
 // Inliner IL size: 108
 // BW1W120 inlined BW1M119 inlined
@@ -791,22 +788,12 @@ void TempleRoom::DestroyCommon()
 	ScrollFont = NULL;
 }
 
-inline long Max(long a, long b)
-{
-	return a < b ? b : a;
-}
-
-inline long Min(long a, long b)
-{
-	return a > b ? b : a;
-}
-
 long TempleRoom::FindProperTextOffset(unsigned long num_lines, long offset)
 {
-	offset = Max(offset, 0L);
+	offset = GJUtils::Max2(0L, offset);
 	unsigned long visibleHeight = ScrollVisibleLines * ScrollLineHeight;
 	long          maxOffset = visibleHeight > num_lines ? 0 : num_lines - visibleHeight;
-	offset = Min(offset, maxOffset);
+	offset = GJUtils::Min2(offset, maxOffset);
 	return offset;
 }
 
