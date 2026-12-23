@@ -5648,6 +5648,13 @@
 0x0076C2F4 jmp_run 0x0076C268  # VillagerReaction
 0x0076C315 jmp_run 0x0076C2F4  # VillagerReaction
 0x0076C388 padding_bytes e89e3b0000c20800  # VillagerReaction
+0x0076D9B3 padding_bytes ff5f5eb801000000e99affffff  # VillagerShepherd
+0x0076DA65 padding_bytes f4a3a100d91d0cb0e300c3  # VillagerShepherd
+0x0076DC09 padding_bytes 5ec35f33c05ec3  # VillagerShepherd
+0x0076DC95 padding_bytes e8080000b801e969ffffff  # VillagerShepherd
+0x0076DEB6 padding_bytes ffff5f33c0e9d5fdffff  # VillagerShepherd
+0x0076E20A padding_bytes b801000000c3  # VillagerShepherd
+0x0076E246 padding_bytes 5bc35eb8010000005bc3  # VillagerShepherd
 0x007707B6 jmp_run 0x007706F9  # VillagerTrader
 0x00770813 jmp_run 0x007707B6  # VillagerWorshipper
 0x0077083B call_rel32 0x004034F9  # VillagerWorshipper

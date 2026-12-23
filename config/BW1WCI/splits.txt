@@ -3352,16 +3352,16 @@ Black/VillagerScript.cpp:
 	.bss        start:0x00E42A44 end:0x00E42A50
 
 Black/VillagerShepherd.cpp:
-	.text       start:0x00785010 end:0x00785900
+	.text       start:0x00785010 end:0x007858D0
 	.rdata      start:0x00A0A35C end:0x00A0A364
-	.CRT$XCU    start:0x00A3730C end:0x00A37318 align:4
+	.CRT$XCU    start:0x00A3730C end:0x00A37310 align:4
 	.bss        start:0x00E42A50 end:0x00E42A58
 
 Black/VillagerStates.cpp:
-	.text       start:0x00785900 end:0x00787D50
+	.text       start:0x007858D0 end:0x00787D50
 	.rdata      start:0x00A0A364 end:0x00A0A3A8
 	.rdata$r    start:0x00A2A860 end:0x00A2A8AC
-	.CRT$XCU    start:0x00A37318 end:0x00A37324 align:4
+	.CRT$XCU    start:0x00A37310 end:0x00A37324 align:4
 	.data       start:0x00C97D10 end:0x00C97D58
 	.bss        start:0x00E42A58 end:0x00E53D68
 

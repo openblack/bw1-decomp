@@ -55127,6 +55127,7 @@ _SecondsPerYear = .data:0x00DB9E34; // type:object size:0x4 scope:local
 _White = .data:0x00DB9E3C; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00DB9E40; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00DB9E4C; // type:object size:0x4 scope:local
+_UnusedStatic = .data:0x00DB9E50; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00DB9E54; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00DB9E5C; // type:object size:0x4 scope:local
 ?Infos@GVillagerStateTableInfo@@2PAV1@A = .data:0x00DB9E68; // type:object size:0x112EC scope:global
