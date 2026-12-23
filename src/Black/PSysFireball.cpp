@@ -31,9 +31,9 @@
 #define FIREBALL_PAST_SAMPLES        (LH_SAMPLE_G_FIREBALLPAST_05 - LH_SAMPLE_G_FIREBALLPAST_01 + 1)
 #define FIREBALL_PAST_MIN_SPEED      20.0f
 
-// BW1W120 00935910
+// BW1W120 00935910 BW1M119 inlined
 static const float RadiusScale = 1.0f;
-// BW1W120 00935914
+// BW1W120 00935914 BW1M119 0164e9dc
 static const float HeatCapacityScale = 0.0625f;
 
 GMagicFireBallInfo GMagicFireBallInfo::Infos[MAGIC_FIREBALL_TYPE_LAST];
@@ -313,7 +313,7 @@ AttatchFireBallToAtom::AtomData::~AtomData()
 	}
 }
 
-// BW1W120 009361b8
+// BW1W120 009361b8 BW1M119 0164e9d0
 static const float FireBallPastDistanceSq = 1600.0f;
 
 bool AttatchFireBallToAtom::ModifyAtomCollection(AtomCollection* collection) const
