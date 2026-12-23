@@ -815,7 +815,7 @@ void AtomCollection::RecursiveMoveAllGlobalAtomsBy(const LHPoint& offset)
 		for (GJDoubleLinkList<AtomCore>::Iterator atom(Atoms); !atom.IsFinished(); atom++)
 		{
 			atom->SetLocalPos(atom->GetLocalPos() + offset);
-			for (GJDoubleLinkList<AtomCollection>::Iterator sub(atom->SubCollections); !sub.IsFinished(); sub++)
+			for (GJDoubleLinkList<AtomCollection>::Iterator sub(atom->GetSubCollections()); !sub.IsFinished(); sub++)
 			{
 				sub->RecursiveMoveAllGlobalAtomsBy(offset);
 			}
