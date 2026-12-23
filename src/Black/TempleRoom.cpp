@@ -106,7 +106,7 @@ void TempleRoom::InitNameScrolls(char** names, int count)
 }
 
 void TempleRoom::DrawNameScrolls(int count, int fade, int highlighted, wchar_t** names, unsigned long (*colours)[3],
-                                 float param_6, float param_7)
+                                 float size_scale, float width_scale)
 {
 	GatheringText*   font = GatheringText::gamefont[GAME_FONT_DEFAULT];
 	SubmeshNameData* subMeshNames = reinterpret_cast<SubmeshNameData*>(inner_room->Mesh->GetNameData());
@@ -136,13 +136,13 @@ void TempleRoom::DrawNameScrolls(int count, int fade, int highlighted, wchar_t**
 				{
 					axisX = 0;
 				}
-				float     size = param_6 * 2.1f;
-				float     width = font->GetStringWidth(name, wcslen(name), size) * param_7 * 0.8f;
-				float     scale = param_7 * 0.8f;
+				float     size = size_scale * 2.1f;
+				float     width = font->GetStringWidth(name, wcslen(name), size) * width_scale * 0.8f;
+				float     scale = width_scale * 0.8f;
 				float     x = width * -0.5f;
 				float     y = size * -0.5f;
 				LH3DColor shadow(0, 0, 0, alpha);
-				font->DrawTextRawOriented(matrix, axisX, 2, name, wcslen(name), x, y - param_6 * 0.21f, -0.4f, size,
+				font->DrawTextRawOriented(matrix, axisX, 2, name, wcslen(name), x, y - size_scale * 0.21f, -0.4f, size,
 				                          scale, &shadow, true, NULL);
 				font->DrawTextRawOriented(matrix, axisX, 2, name, wcslen(name), x, y, -0.6f, size, scale,
 				                          isHighlighted ? &LH3DColor(pulse, pulse, pulse, alpha)
