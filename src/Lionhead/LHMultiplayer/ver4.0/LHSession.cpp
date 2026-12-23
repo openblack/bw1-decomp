@@ -17,20 +17,14 @@
 #include "LHPlayer.h"
 #include "LHTransportInfo.h"
 
-#define GAMESPY_CD_KEY "4087-5c31-7b03-1f32"
-
-enum
-{
-	LH_MESSAGE_SERVER_PORT = 2612,
-	LH_TIME_INFINITE = 0xffffffff,
-	SUPER_PACKET_HISTORY_SIZE = 10,
-	CHALLENGE_RESPONSE_SIZE = 100,
-	SYNC_POLL_TIMEOUT = 10,
-	MIGRATE_HOST_FLUSH_TIMEOUT = 1000,
-	CHECKSUM_FAILURE_TIMEOUT = 10000,
-	CONNECT_TO_NEW_HOST_TIMEOUT = 10000,
-	MIGRATION_TIMEOUT = 25000,
-};
+#define GAMESPY_CD_KEY              "4087-5c31-7b03-1f32"
+#define LH_MESSAGE_SERVER_PORT      2612
+#define SUPER_PACKET_HISTORY_SIZE   10
+#define SYNC_POLL_TIMEOUT           10
+#define MIGRATE_HOST_FLUSH_TIMEOUT  1000
+#define CHECKSUM_FAILURE_TIMEOUT    10000
+#define CONNECT_TO_NEW_HOST_TIMEOUT 10000
+#define MIGRATION_TIMEOUT           25000
 
 LHDynamicQueue<LHNetEvent*>    LHSession::SuperPacketQ;
 LHDynamicQueue<unsigned long*> LHSession::SuperPacketNGTQ;
@@ -97,7 +91,7 @@ LH_RETURN LHSession::SendChecksum(unsigned long checksum, unsigned long game_tur
 		if (savedEvent->GetType() != LH_NETEVENT_TYPE_MSERVE_CLIENT_CHECKSUM)
 		{
 			GetMPPacketSave()->UnReadEvent();
-			return Write(event);
+			break;
 		}
 		if (savedEvent->VDecode(LH_NETEVENT_TYPE_MSERVE_CLIENT_CHECKSUM, &savedChecksum, &savedGameTurn, &savedUser,
 		                        &savedLength, &savedData) != LH_OK)
@@ -106,10 +100,13 @@ LH_RETURN LHSession::SendChecksum(unsigned long checksum, unsigned long game_tur
 			return LH_FAIL;
 		if (savedChecksum != checksum)
 		{
-			AddToIncomingEventQ(LHNetEvent::VCreate(LH_NETEVENT_TYPE_MSERVE_CHECKSUM_FAILURE, savedUser, true,
-			                                        savedChecksum, savedGameTurn, savedUser, savedLength, savedData));
-			AddToIncomingEventQ(LHNetEvent::VCreate(LH_NETEVENT_TYPE_MSERVE_CHECKSUM_FAILURE, GetUserID(), false,
-			                                        checksum, game_turn, GetUserID(), length, data));
+			LHNetEvent* savedFailure =
+				LHNetEvent::VCreate(LH_NETEVENT_TYPE_MSERVE_CHECKSUM_FAILURE, savedUser, true, savedChecksum,
+			                        savedGameTurn, savedUser, savedLength, savedData);
+			AddToIncomingEventQ(savedFailure);
+			LHNetEvent* currentFailure = LHNetEvent::VCreate(LH_NETEVENT_TYPE_MSERVE_CHECKSUM_FAILURE, GetUserID(),
+			                                                 false, checksum, game_turn, GetUserID(), length, data);
+			AddToIncomingEventQ(currentFailure);
 		}
 		break;
 	}
@@ -125,7 +122,7 @@ LH_RETURN LHSession::SendOOSChecksumAndWaitForSync(unsigned long checksum, unsig
 	OOSChecksumCount++;
 	Write(LHNetEvent::VCreate(LH_NETEVENT_TYPE_MSERVE_CLIENT_FULL_CHECKSUM, GetUserID(), checksum, game_turn,
 	                          GetUserID()));
-	SyncAllAndStartSession(LH_TIME_INFINITE);
+	SyncAllAndStartSession(INFINITE);
 	if (RawPeek(0, LH_NETEVENT_TYPE_MSERVE_CHECKSUM_SYNC) == NULL)
 		return LH_OK;
 
@@ -133,7 +130,7 @@ LH_RETURN LHSession::SendOOSChecksumAndWaitForSync(unsigned long checksum, unsig
 	SendOOSChecksums = false;
 	memset(OOSData, 0, sizeof(OOSData));
 	Write(LHNetEvent::VCreate(LH_NETEVENT_TYPE_MSERVE_CLIENT_CHECKSUM_DATA, GetUserID(), length, data));
-	SyncAllAndStartSession(LH_TIME_INFINITE);
+	SyncAllAndStartSession(INFINITE);
 	if (RawPeek(0, LH_NETEVENT_TYPE_MSERVE_CHECKSUM_DATA) != NULL)
 	{
 		LHSPrintf report;
@@ -170,7 +167,7 @@ void LHSession::ClearAllData()
 	LHConnection::ClearAllData();
 	SendFullChecksum = false;
 	memset(LastJoinChannelPlayerName, 0, sizeof(LastJoinChannelPlayerName));
-	GameTickInterval = LH_TIME_INFINITE;
+	GameTickInterval = INFINITE;
 	LastGameEventRead = NULL;
 	LobbyChannel = NULL;
 	GameLoopRunning = false;
@@ -395,7 +392,7 @@ void* LHSession::BuildSuperpacketDatablock(unsigned long first_turn, unsigned lo
 
 LH_RETURN LHSession::ProcessMServeCheckSumFailure(LHNetEvent* net_event)
 {
-	unsigned long fromFile;
+	bool32_t      fromFile;
 	unsigned long checksum;
 	unsigned long gameTurn;
 	unsigned long size;
@@ -503,7 +500,7 @@ LH_RETURN LHSession::ProcessMServePlayerList(LHNetEvent* net_event)
 
 	wcscpy(LastJoinChannelPlayerName, playerName);
 	LastJoinChannelEvent = playerEvent;
-	LastJoinPlayerID = player != NULL ? player->PlayerId : -1;
+	LastJoinPlayerID = player != NULL ? player->PlayerId : LH_ALL_USERS_ID;
 	for (LHLinkedListIterator<LHPlayer*> it = Players.GetStart(); it; it++)
 	{
 		LHPlayer* sessionPlayer = it.Get();
@@ -638,7 +635,7 @@ LH_RETURN LHSession::ProcessMServeGameFile(LHNetEvent* net_event)
 LH_RETURN LHSession::ProcessMServeChallengeKey(LHNetEvent* net_event)
 {
 	unsigned long challenge;
-	char          response[CHALLENGE_RESPONSE_SIZE];
+	char          response[LH_MSERVE_CHALLENGE_RESPONSE_SIZE];
 
 	memcpy(&challenge, net_event->GetDataPtr(), sizeof(challenge));
 	gcd_compute_response(GAMESPY_CD_KEY, LHSPrintf("%d", challenge).Text, response);
@@ -692,7 +689,7 @@ LH_RETURN LHSession::ProcessMServeSuperPacket(LHNetEvent* net_event)
 		if (GetPacketSource() == LH_PACKET_SOURCE_RECORD)
 		{
 			LHNetEvent* superPacket =
-				LHNetEvent::CreateMServeSuperPacket(net_event->GetUserID(), gameTurn, GameEventQ, 0);
+				LHNetEvent::CreateMServeSuperPacket(net_event->GetUserID(), gameTurn, GameEventQ, false);
 			GetMPPacketSave()->WriteEventToFile(superPacket);
 			delete superPacket;
 		}
@@ -764,7 +761,7 @@ bool LHSession::SyncData(unsigned long length, void* data, bool wait)
 LH_RETURN LHSession::SyncAllAndStartSession(unsigned long timeout)
 {
 	Write(LHNetEvent::CreateSimple(LH_NETEVENT_TYPE_MSERVE_CLIENT_SYNC_PACKET, GetUserID(), 0, NULL));
-	while (RawPeek(LH_TIME_INFINITE, LH_NETEVENT_TYPE_MSERVE_SYNC_COMPLETE) == NULL)
+	while (RawPeek(INFINITE, LH_NETEVENT_TYPE_MSERVE_SYNC_COMPLETE) == NULL)
 	{
 		if (IsDisconnected())
 			return LH_FAIL;
@@ -842,7 +839,7 @@ LH_RETURN LHSession::Open(LHNetUser* user, LHLobbyChannel* lobby_channel, LHTran
 	}
 	GameLoopRunning = true;
 	if (mgj)
-		Read(LH_TIME_INFINITE, LH_NETEVENT_TYPE_MSERVE_GAME_FILE);
+		Read(INFINITE, LH_NETEVENT_TYPE_MSERVE_GAME_FILE);
 	Write(LHNetEvent::VCreate(LH_NETEVENT_TYPE_CLIENT_REQUEST_PROTOCOL, GetUserID(),
 	                          LHMessageServer::GetMServeProtocolVersion()));
 
@@ -969,12 +966,12 @@ LHSession* LHSession::Create(bool host, LHNetUser* user, LHTransportInfo* transp
 	if (host)
 	{
 		localTransportInfo.type = LH_TRANSPORT_TYPE_ASYNC;
-		session->Open(user, session->LobbyChannel, &localTransportInfo, 0, server);
+		session->Open(user, session->LobbyChannel, &localTransportInfo, false, server);
 		server->ForceEventProcess();
 	}
 	else
 	{
-		session->Open(user, session->LobbyChannel, transport_info, 0, NULL);
+		session->Open(user, session->LobbyChannel, transport_info, false, NULL);
 	}
 	session->Fake = true;
 	if (!session->IsOpen())
@@ -1084,7 +1081,7 @@ LH_RETURN LHSession::ConnectToNewHost(LHTransportInfo* transport_info)
 	transport_info->address.port = LH_MESSAGE_SERVER_PORT;
 	do
 	{
-		Open(user, LobbyChannel, transport_info, 0, NULL);
+		Open(user, LobbyChannel, transport_info, false, NULL);
 		if (IsOpen())
 			break;
 	} while ((unsigned long)timer.MSeconds() <= CONNECT_TO_NEW_HOST_TIMEOUT);
@@ -1152,7 +1149,7 @@ LH_RETURN LHSession::HostSession(LHDynamicQueue<LHNetEvent*>* player_lists)
 	LobbyChannel->InternalMessageServer = server;
 	transportInfo.type = LH_TRANSPORT_TYPE_ASYNC;
 	LHConnection::Close();
-	Open(user, LobbyChannel, &transportInfo, 0, server);
+	Open(user, LobbyChannel, &transportInfo, false, server);
 	server->ForceEventProcess();
 	if (!IsOpen())
 		return LH_ERROR;
@@ -1173,7 +1170,7 @@ LH_RETURN LHSession::MakeNextPlayerHost(LHTransportInfo* transport_info)
 		if (player->TransportInfo.type == LH_TRANSPORT_TYPE_ASYNC)
 			break;
 	}
-	player->SetTransportInfo(&LHTransportInfo((LH_TRANSPORT_TYPE)0));
+	player->SetTransportInfo(&LHTransportInfo(LH_TRANSPORT_TYPE_UNSPECIFIED));
 	it++;
 	LHPlayer* next = it.Get();
 	if (next == NULL)

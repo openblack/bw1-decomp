@@ -15,23 +15,16 @@
 #include "LHLobby.h"             /* For class LHLobbyChannel, enum LH_PLAYER_EVENT */
 #include "LHMPPacketSave.h"      /* For enum LH_PACKET_SOURCE */
 #include "LHMPServerStartInfo.h" /* For LH_MAX_GAME_PLAYERS */
+#include "LHMessageServer.h"     /* For class LHMessageServer */
 #include "LHMultiplayerExport.h"
 #include "LHNetUser.h" /* For struct LH_USER_ID, LH_MAX_NAME_LENGTH */
 #include "LHPlayer.h"  /* For class LHPlayer */
 
-// TODO: Fix this horrible LLM hack. No code would have commited this. This is the LLM cheating for an easy match
-#ifdef _LH_MULTIPLAYER_LIB_
-#include "LHMessageServer.h"
-#endif
-
 class LHNetEvent;
 class LHTransportInfo;
 
-enum
-{
-	LH_MAX_TEAMS = 4,
-	LH_MAX_TEAM_MEMBERS = 4,
-};
+#define LH_MAX_TEAMS        4
+#define LH_MAX_TEAM_MEMBERS 4
 
 class PlayerInfo
 {
@@ -137,18 +130,12 @@ public:
 	bool32_t MGJInProgress() { return MGJInProgressFlag != false; }
 	// BW1W120 10003290 BW1M119 inlined
 	void ClearMGJInProgress() { MGJInProgressFlag = false; }
-	// TODO: Fix this horrible LLM hack. No code would have commited this. This is the LLM cheating for an easy match
-#ifdef _LH_MULTIPLAYER_LIB_
 	// BW1W120 100032a0 BW1M119 inlined
 	LHTimer* GetServerClock()
 	{
 		LHMessageServer* server = LobbyChannel->InternalMessageServer;
 		return server != NULL ? &server->Timer : NULL;
 	}
-#else
-	// BW1W120 100032a0 BW1M119 inlined
-	LHTimer* GetServerClock();
-#endif
 	// BW1W120 100032c0 BW1M119 inlined
 	static void Destroy(LHSession* session)
 	{
