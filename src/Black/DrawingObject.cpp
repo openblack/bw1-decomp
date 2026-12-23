@@ -1097,7 +1097,7 @@ void Scaffold::DrawInHand(GInterfaceStatus* status)
 	static bool32_t disappearSoundPlayed = false;
 
 	Object::DrawInHand(status);
-	if (!IsPlannedValid(PLANNED_TYPE_0) || status != GGame::g_game->MyInterface()->status)
+	if (!IsPlannedValid(PLANNED_TYPE_CURRENT) || status != GGame::g_game->MyInterface()->status)
 	{
 		return;
 	}
