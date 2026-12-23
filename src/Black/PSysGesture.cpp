@@ -1111,18 +1111,14 @@ void DisplayGesture::DrawBackground()
 	DisplayGestureBackgroundVertices[2].y = TopLeft.y * 2.0f - BottomRight.y;
 	DisplayGestureBackgroundVertices[3].x = TopLeft.x;
 	DisplayGestureBackgroundVertices[3].y = TopLeft.y * 2.0f - BottomRight.y;
-	DisplayGestureBackgroundVertices[0].z = DisplayGestureBackgroundDepth;
-	DisplayGestureBackgroundVertices[0].rhw = 1.0f - DisplayGestureBackgroundDepth;
-	DisplayGestureBackgroundVertices[0].color = DisplayGestureBackgroundColour;
-	DisplayGestureBackgroundVertices[1].z = DisplayGestureBackgroundDepth;
-	DisplayGestureBackgroundVertices[1].rhw = 1.0f - DisplayGestureBackgroundDepth;
-	DisplayGestureBackgroundVertices[1].color = DisplayGestureBackgroundColour;
-	DisplayGestureBackgroundVertices[2].z = DisplayGestureBackgroundDepth;
-	DisplayGestureBackgroundVertices[2].rhw = 1.0f - DisplayGestureBackgroundDepth;
-	DisplayGestureBackgroundVertices[2].color = DisplayGestureBackgroundColour;
-	DisplayGestureBackgroundVertices[3].z = DisplayGestureBackgroundDepth;
-	DisplayGestureBackgroundVertices[3].rhw = 1.0f - DisplayGestureBackgroundDepth;
-	DisplayGestureBackgroundVertices[3].color = DisplayGestureBackgroundColour;
+	DisplayGestureBackgroundVertices[0].color = DisplayGestureBackgroundVertices[1].color =
+		DisplayGestureBackgroundVertices[2].color = DisplayGestureBackgroundVertices[3].color =
+			DisplayGestureBackgroundColour;
+	DisplayGestureBackgroundVertices[0].z = DisplayGestureBackgroundVertices[1].z =
+		DisplayGestureBackgroundVertices[2].z = DisplayGestureBackgroundVertices[3].z = DisplayGestureBackgroundDepth;
+	DisplayGestureBackgroundVertices[0].rhw = DisplayGestureBackgroundVertices[1].rhw =
+		DisplayGestureBackgroundVertices[2].rhw = DisplayGestureBackgroundVertices[3].rhw =
+			1.0f - DisplayGestureBackgroundDepth;
 	if (DisplayGestureBackgroundMaterial == NULL)
 	{
 		DisplayGestureBackgroundMaterial =
