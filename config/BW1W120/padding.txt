@@ -302,6 +302,8 @@
 0x004D2A1A call_indirect 0x008A93CC  # CreatureMentalActionTests: __imp___0LHVersion__QAE_PAULHVersionBlock___Z@4
 0x004D2C7B call_rel32 0x00401879  # CreatureMentalActionTests
 0x004D342A call_indirect 0x008A911C  # CreatureMentalActionTests: __imp__ImmSetCompositionStringA@4
+0x004D34AB call_rel32 0x00401879  # CreatureMentalAgenda
+0x004D383B call_rel32 0x00401879  # CreatureMentalAgenda
 0x004D38BB call_rel32 0x00401879  # CreatureMentalAttribute
 0x004D3B7A call_indirect 0x008A9054  # CreatureMentalAttribute: __imp__GetObjectA@4
 0x004D3C4B call_rel32 0x00401879  # CreatureMentalAttribute
