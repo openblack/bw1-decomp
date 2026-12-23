@@ -2281,17 +2281,17 @@ Black/PlayerAction.cpp:
 
 Black/PlayerActions.cpp:
 	.text       start:0x00648040 end:0x0064B510
-	.rdata      start:0x00922C70 end:0x00922C8C
+	.rdata      start:0x00922C70 end:0x00922C88
 	.CRT$XCU    start:0x009B6C94 end:0x009B6CA4 align:4
-	.data       start:0x00BEFBD8 end:0x00BEFD00
+	.data       start:0x00BEFBD8 end:0x00BEFCC0
 	.bss        start:0x00D36C18 end:0x00D36C38 align:8
 
 Black/PlayerComputer.cpp:
 	.text       start:0x0064B510 end:0x0064EA70
-	.rdata      start:0x00922C8C end:0x00922CA8
+	.rdata      start:0x00922C88 end:0x00922CA8
 	.rdata$r    start:0x009A2F80 end:0x009A2FC4
 	.CRT$XCU    start:0x009B6CA4 end:0x009B6CB0 align:4
-	.data       start:0x00BEFD00 end:0x00BEFD5C
+	.data       start:0x00BEFCC0 end:0x00BEFD5C
 	.bss        start:0x00D36C38 end:0x00D36CBC
 
 Black/PlayerComputerCreature.cpp:

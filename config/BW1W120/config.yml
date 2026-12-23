@@ -205,6 +205,8 @@ block_relocations:
 # LHSystem's IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
   - source: 0x00C30F74
     end: 0x00C31176
+# The "hee\0" of LHScreen's "banshee" reads as an address inside CPDesire::GetChildIndex.
+  - source: 0x00C3137C
 # The script keyword "..._DEPTH" ends in "PTH\0", which reads as 0x00485450, inside LH3DCreature::StateSwitch.
   - source: 0x00C34C5C
 # MeshLodInfo's triangle tables (LH3DIsland) hold pairs of vertex indices that read as code addresses.

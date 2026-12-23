@@ -73,7 +73,7 @@ PlayerActionState::PlayerActionState(GComputerPlayer* computer_player, unsigned 
 	ComputerPlayer = computer_player;
 	PlayerNumber = player_number;
 	field_0x48 = true;
-	field_0x88 = false;
+	Uninterruptible = false;
 	HandSpeed = hand_speed;
 	strcpy(FailureText, "Undefined");
 	strcpy(SetupFailureText, "Undefined");
@@ -105,7 +105,7 @@ void PlayerActionState::ToBeDeleted(bool32_t delete_now)
 
 void PlayerActionState::CodeCommonToClearAndClearMap()
 {
-	field_0x88 = false;
+	Uninterruptible = false;
 	SubActions.DeleteAll();
 	SubActionPart = 0;
 	NeedPreSubAction = true;
