@@ -12,6 +12,7 @@
 #include "LH3DSprite.h"                      /* For struct LH3DSprite */
 #include "LH3DTech.h"                        /* For class LH3DTech */
 #include "LH3DZSorter.h"                     /* For class LH3DZSorter */
+#include "LHPointHelpers.h"                  /* For GetDistanceSq */
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h> /* For LHFileLength, LHLoadData */
 #include "LHRandom.h"                        /* For Random */
 #include <math.h>                            /* For fabsf */
@@ -117,11 +118,7 @@ void LH3DSmoke::Draw()
 	}
 	else
 	{
-		LHPoint toHand;
-		toHand.z = g_pos_hand.z - pos.z;
-		toHand.y = g_pos_hand.y - pos.y;
-		toHand.x = g_pos_hand.x - pos.x;
-		if (toHand.GetNormeSq() < LH3D_SMOKE_HAND_RADIUS_SQ)
+		if (GetDistanceSq(g_pos_hand, pos) < LH3D_SMOKE_HAND_RADIUS_SQ)
 		{
 			if (g_wind_hand_power > 1.0f)
 			{
