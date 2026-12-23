@@ -9,8 +9,7 @@
 #include <string.h> /* For memcpy, memset, strchr, strcpy, strlen, strncmp, strncpy */
 #include <wchar.h>  /* For wcscpy, wcslen */
 
-#include <chlasm/HelpTextEnums.h> /* For HELP_TEXT_* */
-#include <chlasm/LHAction.h>
+#include <chlasm/HelpTextEnums.h>                          /* For HELP_TEXT_* */
 #include <GameSpy/src/GameSpy/CEngine/goaceng.h>           /* For ServerGetIntValue, ServerGetStringValue */
 #include <GameSpy/src/GameSpy/Chat/chat.h>                 /* For chatGetNick */
 #include <GameSpy/src/GameSpy/darray.h>                    /* For ArrayNew */
