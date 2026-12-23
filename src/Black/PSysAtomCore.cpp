@@ -364,9 +364,7 @@ void AtomCore::SetMatrix(const LHMatrix& matrix)
 	Scale = matrix.GetVectorY().GetNorme();
 	RotationMatrix = matrix;
 	RotationMatrix.ScaleMatrixOnly(1.0f / Scale);
-	RotationMatrix._41 = 0.0f;
-	RotationMatrix._42 = 0.0f;
-	RotationMatrix._43 = 0.0f;
+	RotationMatrix.GetPos().Set(0.0f, 0.0f, 0.0f);
 }
 
 void AtomCore::SetAngleXYZ(float angle_x, float angle_y, float angle_z)
