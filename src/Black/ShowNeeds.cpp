@@ -117,9 +117,7 @@ void ShowNeeds::GetThingPos(LHPoint* pos)
 	LHPoint point;
 	GLandscape::ConvertMapCoordToLandscapePoint(thing.Get()->Pos, point);
 	point.y += thing.Get()->GetHeight();
-	pos->x = point.x;
-	pos->z = point.z;
-	pos->y = point.y;
+	pos->Set(point);
 }
 #endif
 
