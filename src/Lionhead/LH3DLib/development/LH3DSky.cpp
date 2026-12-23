@@ -28,6 +28,7 @@
 #include "LH3DWater.h"
 #include "LHMatrix.h"
 #include "LHPoint.h"
+#include <Black/GJUtils.h> /* For GJUtils::Min2 */
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>
 
 #ifdef VERSION_BW1WCI
@@ -182,10 +183,7 @@ void LH3DSky::CalculateColours()
 	{
 		time = LH3D_SKY_HOURS_PER_DAY - time;
 	}
-	if (alignment > SKY_ALIGNMENT_EVIL)
-	{
-		alignment = SKY_ALIGNMENT_EVIL;
-	}
+	alignment = GJUtils::Min2(alignment, (float)SKY_ALIGNMENT_EVIL);
 	alignment *= (LH3D_ATMOS_COLOUR_SAMPLES - SKY_COLOUR_KEYS_PER_BLEND) / (float)SKY_ALIGNMENT_EVIL;
 	time *= (LH3D_ATMOS_COLOUR_SAMPLES - SKY_COLOUR_KEYS_PER_BLEND) / LH3D_SKY_HOURS_PER_HALF_DAY;
 	int   i;
@@ -801,20 +799,11 @@ void LH3DSky::Draw()
 		LH3DColor colour = topcol;
 		float     scale = (SKY_TYPE_NIGHT - newst) * LH3D_SKY_TOP_SCALE;
 		float     redScale = scale + scale + LH3D_SKY_TOP_OFFSET;
-		if (redScale > 1.0f)
-		{
-			redScale = 1.0f;
-		}
+		redScale = GJUtils::Min2(redScale, 1.0f);
 		float greenScale = scale * LH3D_SKY_TOP_GREEN_SCALE + LH3D_SKY_TOP_OFFSET;
-		if (greenScale > 1.0f)
-		{
-			greenScale = 1.0f;
-		}
+		greenScale = GJUtils::Min2(greenScale, 1.0f);
 		float blueScale = scale * LH3D_SKY_TOP_BLUE_SCALE + LH3D_SKY_TOP_OFFSET;
-		if (blueScale > 1.0f)
-		{
-			blueScale = 1.0f;
-		}
+		blueScale = GJUtils::Min2(blueScale, 1.0f);
 		colour.r = (uint8_t)(colour.r * redScale);
 		colour.g = (uint8_t)(colour.g * greenScale);
 		colour.b = (uint8_t)(colour.b * blueScale);
