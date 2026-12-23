@@ -48565,7 +48565,6 @@ lbl_00C8338D = .data:0x00C8338D; // type:object size:0x3
 ??_R0?AVAtomData@ZR_ChainGesture@@@8 = .data:0x00C83410; // type:object size:0x27
 lbl_00C83437 = .data:0x00C83437; // type:object size:0x25
 ??_C@_0CF@JAGD@?4?2data?2spells?2meshes?2O_Bibble_up@ = .data:0x00C8345C; // type:object size:0x25 scope:global data:string comdat
-lbl_00C83481 = .data:0x00C83481; // type:object size:0x2F
 _DisplayGestureBandAlpha = .data:0x00C83484; // type:object size:0x1 scope:local data:byte
 _DisplayGestureBandScale = .data:0x00C83488; // type:object size:0x4 scope:local
 _HandGlowMaterialType = .data:0x00C834B0; // type:object size:0x4 scope:local
