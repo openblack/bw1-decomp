@@ -30,7 +30,7 @@ struct LH3DColor
 
 	// Constructors
 
-	// BW1W120 0053ce50 BW1M119 011c3178 (LHCombined Release)
+	// BW1W120 0053ce50 BW1M119 010b2140 (LHCombined Release)
 	LH3DColor() {}
 	// White's per-TU startup initialisers store the packed color as one DWORD.
 	// BW1W120 007ad050 BW1M119 01038240 (LHCombined Release)
@@ -43,7 +43,7 @@ struct LH3DColor
 		r = red;
 		a = alpha;
 	}
-	// BW1W120 inlined BW1M119 01568690
+	// BW1W120 006481d0 BW1M119 01568690
 	LH3DColor(uint8_t _r, uint8_t _g, uint8_t _b) : b(_b), g(_g), r(_r), a(0xff) {}
 
 	// Non-virtual methods

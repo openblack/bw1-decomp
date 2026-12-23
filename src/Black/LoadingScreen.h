@@ -1,6 +1,22 @@
 #ifndef BW1_DECOMP_LOADING_SCREEN_INCLUDED_H
 #define BW1_DECOMP_LOADING_SCREEN_INCLUDED_H
 
+#ifdef VERSION_BW1WCI
+#define LOADING_SCREEN_TIP_VIDEO_PATH ".\\data\\tips\\tips"
+#else
+#define LOADING_SCREEN_TIP_VIDEO_PATH ".\\data\\tips.bik"
+#endif
+
+#define LOADING_SCREEN_REGISTRY_KEY "Software\\Lionhead Studios Ltd\\Black & White"
+#ifdef VERSION_BW1WCI
+#define LOADING_SCREEN_GAME_VERSION_VALUE    "CIGameVersion"
+#define LOADING_SCREEN_DEVELOPER_PATCH_VALUE "CIIsDeveloperPatch"
+#define LOADING_SCREEN_PLAY_COUNT_VALUE      "CreatureIslePlaycount"
+#else
+#define LOADING_SCREEN_GAME_VERSION_VALUE    "GameVersion"
+#define LOADING_SCREEN_DEVELOPER_PATCH_VALUE "IsDeveloperPatch"
+#endif
+
 enum LOADING_FRAME
 {
 	LOADING_FRAME_DISABLED = 0,

@@ -12,7 +12,7 @@ public:
 	PSysBase* Collection;     /* 0x0 */
 	bool      OwnsCollection; /* 0x4 */
 
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 inlined BW1M119 01422d20
 	CollectionAndOwnership() : Collection(NULL), OwnsCollection(false) {}
 };
 

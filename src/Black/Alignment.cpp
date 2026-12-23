@@ -289,7 +289,7 @@ void CAlignmentHistory::DrawTotals()
 	if (Slider == NULL)
 	{
 		Slider = NEW(270)
-			EditorIconSlider<float>(LHRegion(0, 0, ALIGNMENT_HISTORY_SLIDER_WIDTH, LHSys::GetScreen().Height()),
+			EditorIconSlider<float>(LHRegion(0, 0, ALIGNMENT_HISTORY_SLIDER_WIDTH, LHSystem::GetScreen().Height()),
 		                            ScrollPosition, 0.0f, 1.0f, 0.1f, NULL, EDITOR_ICON_FLAG_CONSTANT_TEXT, true, 1,
 		                            &EditorIconBase::DefaultActiveColor, &EditorIconBase::DefaultActiveColor,
 		                            &EditorIconBase::DefaultHiliteColor, &EditorIconBase::DefaultTextColor);
@@ -305,7 +305,7 @@ void CAlignmentHistory::DrawTotals()
 			"Script  :%.08f[%d]", "Update  :%.08f[%d]", "Death   :%.08f[%d]", "Storage :%.08f[%d]",
 			"Tree    :%.08f[%d]", "Villager:%.08f[%d]",
 		};
-		LHRegion  region(0, 0, LHSys::GetScreen().Width() / 2, ALIGNMENT_HISTORY_LINE_HEIGHT);
+		LHRegion  region(0, 0, LHSystem::GetScreen().Width() / 2, ALIGNMENT_HISTORY_LINE_HEIGHT);
 		LH3DColor positive(0xff, 0xff, 0xff, 0xff);
 		LH3DColor negative(0xff, 0x7d, 0x7d, 0xff);
 		char      text[512];
@@ -342,7 +342,7 @@ void CAlignmentHistory::DrawHistory()
 	if (ShowTotals && Recording)
 	{
 		CAlignmentHistoryNode* node = Nodes[0].head;
-		int                    lines = LHSys::TheSystem.screen.height / ALIGNMENT_HISTORY_LINE_HEIGHT;
+		int                    lines = LHSys.screen.height / ALIGNMENT_HISTORY_LINE_HEIGHT;
 		int                    skipped = 0;
 		if ((int)(Nodes[0].count - lines) > 0)
 		{
@@ -607,7 +607,7 @@ void CAlignmentHistoryNode::Draw(int x, int y)
 		break;
 	}
 	case ALIGNMENT_HISTORY_TYPE_REACTION:
-		sprintf(text + strlen(text), "%s", ReactionFunction::Functions[Reason].Name);
+		sprintf(text + strlen(text), "%s", Living::ReactionFunctionArray[Reason].Name);
 		break;
 	case ALIGNMENT_HISTORY_TYPE_CREATURE:
 		sprintf(text + strlen(text), "%s", "Creature");

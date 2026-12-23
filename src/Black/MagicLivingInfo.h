@@ -19,10 +19,10 @@ public:
 	// BW1W120 00d37dc8
 	static GMagicLivingInfo Infos[MAGIC_LIVING_INFO_LAST];
 
-	// BW1W120 005fb900 BW1M119 inlined
+	// BW1W120 005fb900 BW1M119 null
 	virtual MESH_LIST GetMesh() const { return Mesh; }
 
-	// BW1W120 005fb910 BW1M119 inlined
+	// BW1W120 005fb910 BW1M119 null
 	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
 	{
 		info_count = MAGIC_LIVING_INFO_LAST;

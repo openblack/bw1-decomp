@@ -19,7 +19,7 @@ inline LHJoypads::LHJoypads()
 
 inline LHKeyboard::LHKeyboard()
 {
-	InitializeCriticalSection(&CriticalSection);
+	InitializeCriticalSection(&KeyboardControl);
 }
 
 #endif /* BW1_DECOMP_LH_SYSTEM_INLINE_INCLUDED_H */

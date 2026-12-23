@@ -195,5 +195,5 @@ void DanceKeyFrame::AddAction(LHDynamicStack<unsigned long>& groups, DANCE_GROUP
 			break;
 		}
 	}
-	Actions.AddToEnd(NEW(278) DanceKeyAction(groups, action_type, arguments));
+	Actions.AddToLast(NEW(278) DanceKeyAction(groups, action_type, arguments));
 }

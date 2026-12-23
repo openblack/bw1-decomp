@@ -33,7 +33,7 @@ public:
 	// BW1WCI 0073e820 BW1MCI119 01555c50
 	virtual MultiMapFixed* CreatePlannedNoFixedCheck(float food);
 
-	// BW1WCI inlined BW1MCI119 inlined
+	// BW1WCI 00576370 BW1MCI119 inlined
 	PlannedSpellDispenser() {}
 	// BW1WCI 0073e670 BW1MCI119 01555f80
 	PlannedSpellDispenser(SpellDispenser* dispenser);

@@ -167,7 +167,7 @@ public:
 		uint8_t       field_0x45;
 		bool          Reversed; /* 0x46 */
 
-		// BW1W120 0068cac0 BW1M119 014177e0
+		// BW1W120 0068cae0 BW1M119 014177e0
 		virtual ~Band();
 
 		// BW1W120 0068ca30 BW1M119 014178a0

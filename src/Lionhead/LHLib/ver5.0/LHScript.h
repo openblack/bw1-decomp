@@ -5,7 +5,7 @@
 
 // Forward Declares
 
-class LHOSFile;
+class LHReleasedOSFile;
 
 enum LH_SCRIPT_COMMAND
 {
@@ -133,9 +133,9 @@ public:
 	LH_RETURN SetVariables(LHScriptCommandX<T>* new_commands,
 	                       LH_RETURN(__cdecl* command_callback)(long, LHScriptPramX<T>*), long* param_3);
 	// BW1W120 007e7400 BW1M119 01152ac0 (LHCombined Release)
-	bool LoadOneLine(LHOSFile& file, T* line);
+	bool LoadOneLine(LHReleasedOSFile& file, T* line);
 	// BW1W120 007e74c0 BW1M119 01151360 (LHCombined Release)
-	bool DontProcessNumLines(LHOSFile& file, T* line, unsigned long num_lines);
+	bool DontProcessNumLines(LHReleasedOSFile& file, T* line, unsigned long num_lines);
 	// BW1W120 007e7530 BW1M119 01151460 (LHCombined Release)
 	void InitIfLevel();
 	// BW1W120 007e7540 BW1M119 011514a0 (LHCombined Release)
@@ -154,9 +154,9 @@ public:
 	LH_RETURN CommandIf(T* value1, T* condition, T* value2);
 	// BW1W120 007e9a10 BW1M119 01152570 (LHCombined Release)
 	LH_RETURN CreateVariable(long command, LHScriptPramX<T>* pram);
-	// BW1W120 007e9ad0 BW1M119 011c98f8 (LHCombined Release)
+	// BW1W120 007e9ad0 BW1M119 011544b0 (LHCombined Release)
 	// no-op for <c>; the <w> specialisation skips the UTF-16 byte-order mark
-	void PostFileOpenStuff(LHOSFile& file);
+	void PostFileOpenStuff(LHReleasedOSFile& file);
 	// BW1W120 007e9ca0 BW1M119 01154220 (LHCombined Release)
 	LH_RETURN GetConditionValue(T* name, long* value);
 	// BW1W120 007e9e00 BW1M119 01152450 (LHCombined Release)

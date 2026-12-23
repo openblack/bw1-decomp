@@ -20,7 +20,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 006c9d50 BW1M119 01482240
+	// BW1W120 006c9dd0 BW1M119 01482240
 	virtual ~ParticlePlayerSymbol();
 	// BW1W120 0067ae20 BW1M119 01083130
 	virtual void DrawAt(const DrawData& data);

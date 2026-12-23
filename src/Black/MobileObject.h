@@ -44,7 +44,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 0055d080 BW1M119 013c5b00
+	// BW1W120 00606ed0 BW1M119 013c5b00
 	virtual ~MobileObject();
 	// BW1W120 00606f00 BW1M119 013c5900
 	virtual void ToBeDeleted(bool32_t delete_now);

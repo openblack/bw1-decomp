@@ -351,7 +351,7 @@ bool32_t GSpookyVoices::TrySoundex(wchar_t* name, unsigned long& sample)
 			if (SoundexOverlap(HelpTextDataBase::HelpTextDatabase.GetHelpText(SpookyNames[i]), name))
 			{
 #ifdef VERSION_BW1W130
-				if (LHSys::TheSystem.GloveActive)
+				if (LHSystem::GloveActive)
 				{
 					sample = GloveHelpTextSamples[SpookyNames[i]].Sample;
 				}

@@ -332,7 +332,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 0055cb40 BW1M119 01579bf0
+	// BW1W120 0074fbc0 BW1M119 01579bf0
 	virtual ~Villager();
 	// BW1W120 007521b0 BW1M119 015755c0
 	virtual void ToBeDeleted(int delete_now);
@@ -480,7 +480,7 @@ public:
 	virtual bool32_t SetDying();
 	// BW1W120 00753040 BW1M119 01573900
 	virtual bool32_t IsTouching(const MapCoords& coords);
-	// BW1W120 0055c9a0 BW1M119 inlined
+	// BW1W120 0055c9a0 BW1M119 0114fd60
 	virtual bool32_t IsTouching(Object* target, float epsilon) { return Object::IsTouching(target, epsilon); }
 	// BW1W120 007564a0 BW1M119 0156dfa0
 	virtual bool32_t ValidForPlaceInHand(GInterfaceStatus* status);
@@ -564,9 +564,9 @@ public:
 	virtual void SetAge(uint32_t age);
 	// BW1W120 007520e0 BW1M119 01089e90
 	virtual int SetCurrentAndDestinationState(uint8_t current, uint8_t destination);
-	// BW1W120 00756590 BW1M119 inlined
+	// BW1W120 00756590 BW1M119 010785e0
 	virtual int CallIntoAnimationFunction(uint8_t state);
-	// BW1W120 00756620 BW1M119 inlined
+	// BW1W120 00756620 BW1M119 01077d90
 	virtual int CallOutofAnimationFunction(uint8_t state);
 	// BW1W120 00752010 BW1M119 0107e140
 	virtual int SetTopState(uint8_t state);
@@ -578,7 +578,7 @@ public:
 	virtual bool32_t IsFinalState(uint8_t state);
 	// BW1W120 00750110 BW1M119 01068c50
 	virtual ANIM_LIST GetAnimId();
-	// BW1W120 00752320 BW1M119 inlined
+	// BW1W120 00752320 BW1M119 01078080
 	virtual uint32_t CallExitStateFunction(uint8_t state);
 	// BW1W120 00752440 BW1M119 0107d750
 	virtual uint32_t CallEntryStateFunction(uint8_t current, uint8_t destination);
@@ -586,19 +586,19 @@ public:
 	virtual uint32_t CallEntryStateFunction(uint8_t state);
 	// BW1W120 007527a0 BW1M119 015748b0
 	virtual bool32_t ExitReaction(uint8_t state);
-	// BW1W120 0076b000 BW1M119 inlined
+	// BW1W120 0076b000 BW1M119 015a08c0
 	virtual bool32_t ExitInHand(uint8_t state);
-	// BW1W120 0076acb0 BW1M119 inlined
+	// BW1W120 0076acb0 BW1M119 015a0c80
 	virtual bool32_t ExitInFlying(uint8_t state);
 	// BW1W120 00753690 BW1M119 0106cc30
 	virtual void SetState(uint32_t index, uint8_t state);
-	// BW1W120 0076afe0 BW1M119 inlined
+	// BW1W120 0076afe0 BW1M119 015a0950
 	virtual bool32_t EnterInHand(uint8_t current, uint8_t destination);
 	// BW1W120 0055c9f0 BW1M119 0109cf80
 	virtual bool32_t IsScriptState(unsigned long state) const;
 	// BW1W120 0055ca10 BW1M119 0114fed0
 	virtual bool32_t IsScriptInterruptableState(unsigned long state) const;
-	// BW1W120 00752530 BW1M119 inlined
+	// BW1W120 00752530 BW1M119 0109c9e0
 	virtual bool32_t IsStateExitFunctionSameAs(unsigned long state) const;
 	// BW1W120 007528b0 BW1M119 015745c0
 	virtual void DebugShowTime(uint32_t time, uint8_t current, uint8_t destination);
@@ -2004,11 +2004,11 @@ public:
 	bool32_t ArrivesInAbodeToPickUpExcess();
 	// BW1W120 0076b990 BW1M119 015a3770
 	bool32_t ArrivesInAbodeToTrade();
-	// BW1W120 0076b9a0 BW1M119 016ea334
+	// BW1W120 0076b9a0 BW1M119 015a3730
 	void SetupFoodForWoodTrade(long param_1);
 	// BW1W120 0076b9b0 BW1M119 015a36f0
 	bool32_t ExcessFood();
-	// BW1W120 0076b9c0 BW1M119 016ea344
+	// BW1W120 0076b9c0 BW1M119 015a36b0
 	void SetupWoodForFoodTrade(long param_1);
 	// BW1W120 0076b9d0 BW1M119 015a3670
 	bool32_t ExcessWood();
@@ -2101,16 +2101,16 @@ public:
 	// containers that follow the game container, and never in the game container
 	// itself (unlike the other 54 members of the Save/Load family).
 
-	// BW1W120 005ac990 BW1M119 inlined
+	// BW1W120 005ac990 BW1M119 0100e990 (Black & White Support)
 	uint32_t AlwaysReactToTownEmergency() { return VILLAGER_STATE_MOVE_TO_POS; }
 	// save_state slot
-	// BW1W120 005ac9a0 BW1M119 inlined
+	// BW1W120 005ac9a0 BW1M119 0100e950 (Black & White Support)
 	bool32_t SaveInFlying(GameOSFile& file) { return 1; }
-	// BW1W120 005ac9b0 BW1M119 inlined
+	// BW1W120 005ac9b0 BW1M119 0100e910 (Black & White Support)
 	bool32_t LoadInFlying(GameOSFile& file) { return 1; }
-	// BW1W120 005ac9c0 BW1M119 inlined
+	// BW1W120 005ac9c0 BW1M119 0100e8c0 (Black & White Support)
 	bool32_t SaveWaitForAnim(GameOSFile& file) { return 1; }
-	// BW1W120 005ac9d0 BW1M119 inlined
+	// BW1W120 005ac9d0 BW1M119 0100e870 (Black & White Support)
 	bool32_t LoadWaitForAnim(GameOSFile& file) { return 1; }
 	// BW1W120 005319c0 BW1M119 012c0330
 	bool32_t FootballWonGoal();
@@ -2162,7 +2162,7 @@ public:
 	uint32_t FootballDefenderAnimation();
 	// BW1W120 00423d20 BW1M119 010ac380
 	uint32_t FootballMatchPausedAnimation();
-	// BW1W120 00423da0 BW1M119 null
+	// BW1W120 00423da0 BW1M119 010ac2c0
 	uint32_t FootballCrowdGoalScored();
 	// BW1W120 00423e20 BW1M119 010ac170
 	uint32_t BuildingAnimation();
@@ -2225,7 +2225,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 00756740 BW1M119 0156d9b0
+	// BW1W120 007567b0 BW1M119 0156d9b0
 	virtual ~MissionaryControl();
 	// BW1W120 00756870 BW1M119 0156d700
 	virtual void ToBeDeleted(int delete_now);

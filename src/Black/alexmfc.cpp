@@ -184,16 +184,15 @@ void SetupBox::SetCurrentActiveBox(SetupBox* box)
 		CurrentFadeBox->Fade.SetDestination(0.0f, 0.2f);
 	}
 	CurrentActiveBox = box;
-	LHSys::TheSystem.charRing.Clear();
+	LHSystem::GetKeyboard().ClearCharBuf();
 	SetupThing::RightClickCount = 0;
 	SetupThing::LeftClickCount = 0;
 #ifdef VERSION_BW1W100
-	SetupThing::PrevLeftButton = SetupThing::MouseCaptured =
-		(LHSys::TheSystem.mouse.Buttons & LH_MOUSE_BUTTON_LEFT_DOWN) ||
-		(LHSys::TheSystem.mouse.Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN) ||
-		(LHSys::TheSystem.mouse.Buttons & LH_MOUSE_BUTTON_MIDDLE_DOWN);
+	SetupThing::PrevLeftButton = SetupThing::MouseCaptured = (LHSys.mouse.Buttons & LH_MOUSE_BUTTON_LEFT_DOWN) ||
+	                                                         (LHSys.mouse.Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN) ||
+	                                                         (LHSys.mouse.Buttons & LH_MOUSE_BUTTON_MIDDLE_DOWN);
 #else
-	SetupThing::PrevLeftButton = SetupThing::MouseCaptured = LHSys::TheSystem.mouse.Buttons & LH_MOUSE_BUTTON_LEFT_DOWN;
+	SetupThing::PrevLeftButton = SetupThing::MouseCaptured = LHSys.mouse.Buttons & LH_MOUSE_BUTTON_LEFT_DOWN;
 #endif
 	if (box != NULL)
 	{
@@ -340,8 +339,8 @@ void SetupBox::SetOnHold(unsigned long data)
 		HoldWidgetList = list;
 		HoldFade.SetPosition(0.0f);
 		HoldFade.SetDestination(1.0f, 0.5f);
-		LHSys::TheSystem.keyboard.ClearKey();
-		LHSys::TheSystem.charRing.Clear();
+		LHSys.keyboard.ClearKey();
+		LHSystem::GetKeyboard().ClearCharBuf();
 	}
 }
 
@@ -360,8 +359,8 @@ void SetupBox::SetOffHold()
 		HoldFade.SetPosition(0.0f);
 		Fade.SetDestination(1.0f, 0.5f);
 		HoldFade.SetDestination(0.0f, 0.2f);
-		LHSys::TheSystem.keyboard.ClearKey();
-		LHSys::TheSystem.charRing.Clear();
+		LHSys.keyboard.ClearKey();
+		LHSystem::GetKeyboard().ClearCharBuf();
 	}
 }
 
@@ -459,12 +458,12 @@ void SetupBox::DrawAll(int x, int y, int left_button, int double_clicked, bool n
 		{
 			if (candidates->UsesIME && SetupThing::IMEActive)
 			{
-				int size = LHSys::TheSystem.TbIME->CandidateList_GetSize();
+				int size = slim::TbIME::Instance->CandidateList_GetSize();
 				if (size)
 				{
 					bool wasHidden = candidates->hidden;
 					candidates->Hide(false);
-					if (LHSys::TheSystem.TbIME->CandidateList_HasContentsChanged() || !wasHidden)
+					if (slim::TbIME::Instance->CandidateList_HasContentsChanged() || !wasHidden)
 					{
 						float scroll = candidates->ScrollPosition;
 						while (candidates->NumItems > 0)
@@ -474,11 +473,11 @@ void SetupBox::DrawAll(int x, int y, int left_button, int double_clicked, bool n
 							char16_t text[256];
 							_itow(i + 1, text, 10);
 							wcscat(text, L": ");
-							wcscat(text, LHSys::TheSystem.TbIME->CandidateList_GetItem(i));
+							wcscat(text, slim::TbIME::Instance->CandidateList_GetItem(i));
 							candidates->InsertString(candidates->NumItems, text);
 							candidates->SetCol(candidates->NumItems - 1, 0);
 						}
-						candidates->SetSelected(LHSys::TheSystem.TbIME->CandidateList_GetSelectIdx());
+						candidates->SetSelected(slim::TbIME::Instance->CandidateList_GetSelectIdx());
 						candidates->ScrollPosition = CLAMPED(scroll, 0.0f, (float)candidates->MaxScrollPosition);
 						candidates->AutoScroll(false);
 					}
@@ -500,7 +499,7 @@ void SetupBox::DrawAll(int x, int y, int left_button, int double_clicked, bool n
 				RussClickNoise();
 			}
 			if (!GGame::g_game->Initialised)
-				LHSys::TheSystem.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK;
+				LHSys.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK;
 			SetupThing::DoubleClicked = false;
 		}
 
@@ -541,7 +540,7 @@ void SetupBox::DrawAll(int x, int y, int left_button, int double_clicked, bool n
 				SetupThing::MouseDownY = y;
 				SetFocusControl(HoverWidget);
 				if (HoverWidget != NULL)
-					HoverWidget->RightButton = LHSys::TheSystem.mouse.Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN;
+					HoverWidget->RightButton = LHSys.mouse.Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN;
 				if (Callback != NULL)
 					Callback(SETUP_MESSAGE_MOUSE_DOWN, FocusedWidget != NULL ? FocusedWidget->setup_box : NULL,
 					         FocusedWidget, x, y);
@@ -576,7 +575,7 @@ void SetupBox::DrawAll(int x, int y, int left_button, int double_clicked, bool n
 			if (SetupThing::Dragging && FocusedWidget != NULL)
 				FocusedWidget->Drag(x, y);
 			if (FocusedWidget != NULL)
-				FocusedWidget->RightButton |= LHSys::TheSystem.mouse.Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN;
+				FocusedWidget->RightButton |= LHSys.mouse.Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN;
 			if (Callback != NULL && FocusedWidget != NULL)
 				Callback(SETUP_MESSAGE_DRAG, this, FocusedWidget, x, y);
 			if (HoverWidget != HeldOverWidget)
@@ -588,8 +587,8 @@ void SetupBox::DrawAll(int x, int y, int left_button, int double_clicked, bool n
 					HeldOverWidget->MouseDown(x, y, false);
 			}
 		}
-		if (LHSys::TheSystem.charRing.GetNumCharsInBuf())
-			Char(LHSys::TheSystem.charRing.GetCharFromBuf());
+		if (LHSystem::GetKeyboard().GetNumCharsInBuf())
+			Char(LHSystem::GetKeyboard().GetCharFromBuf());
 		SetupThing::PrevLeftButton = left_button;
 	}
 
@@ -613,7 +612,7 @@ void SetupBox::Key(int key, int mod)
 	}
 	else if (FocusedWidget != NULL)
 	{
-		FocusedWidget->KeyDown(key, LHSys::TheSystem.keyboard.ModifierFlags);
+		FocusedWidget->KeyDown(key, LHSys.keyboard.ModifierFlags);
 		if (FocusedWidget != NULL && (!OnHold || ActiveWhileOnHold) && Callback != NULL)
 			Callback(SETUP_MESSAGE_KEY, FocusedWidget->setup_box, FocusedWidget, key, mod);
 		if (FocusedWidget != NULL)
@@ -672,12 +671,12 @@ void SetupControl::SetFocus(bool focus)
 	{
 		if (focus)
 		{
-			LHSys::TheSystem.TbIME->Activate(LHSys::GetScreen().MsWindowHandle);
+			slim::TbIME::Instance->Activate(LHSystem::GetScreen().MsWindowHandle);
 			SetupThing::IMEActive = focus;
 		}
 		else
 		{
-			LHSys::TheSystem.TbIME->UnActivate();
+			slim::TbIME::Instance->UnActivate();
 			SetupThing::IMEActive = false;
 		}
 	}
@@ -1159,8 +1158,8 @@ void SetupList::Draw(bool hovered, bool selected)
 		}
 		else
 		{
-			int mouseX = LHSys::GetMouse().Pos().x;
-			int mouseY = LHSys::GetMouse().Pos().y;
+			int mouseX = LHSystem::GetMouse().Pos().x;
+			int mouseY = LHSystem::GetMouse().Pos().y;
 			SetupThing::unadjust(mouseX, mouseY);
 			bool itemHovered = hovered && mouseY >= y && mouseY < y + ItemHeights[i];
 			if (bottom >= rect.start.y && top <= rect.end.y && drawText)
@@ -1863,8 +1862,8 @@ void SetupHSBarGraph::Draw(bool hovered, bool selected)
 
 	if (hovered)
 	{
-		int mouseX = LHSys::GetMouse().Pos().x;
-		int mouseY = LHSys::GetMouse().Pos().y;
+		int mouseX = LHSystem::GetMouse().Pos().x;
+		int mouseY = LHSystem::GetMouse().Pos().y;
 		SetupThing::unadjust(mouseX, mouseY);
 		float mouseValue = (float)(mouseX - (rect.start.x + 2)) / (rect.end.x - rect.start.x - 4) * max_point;
 		mouseValue = CLAMPED(mouseValue, 0.0f, max_point);
@@ -2028,8 +2027,8 @@ void SetupHLineGraph::Draw(bool hovered, bool selected)
 
 	if (hovered)
 	{
-		int mouseX = LHSys::GetMouse().Pos().x;
-		int mouseY = LHSys::GetMouse().Pos().y;
+		int mouseX = LHSystem::GetMouse().Pos().x;
+		int mouseY = LHSystem::GetMouse().Pos().y;
 		SetupThing::unadjust(mouseX, mouseY);
 		float mouseValue;
 		if (percent_mode)
@@ -2096,7 +2095,7 @@ void SetupHLineGraph::SetScale(float max_point, float min_point, bool centered_a
 
 void SetupHLineGraph::AddLine(HLineData& line)
 {
-	LineDataList.AddToEnd(NEW(2084) HLineData(line));
+	LineDataList.AddToLast(NEW(2084) HLineData(line));
 }
 
 void SetupHLineGraph::SetLine(int index, HLineData& line)
@@ -2167,8 +2166,8 @@ void SetupVBarGraph::Draw(bool hovered, bool selected)
 
 	if (hovered)
 	{
-		int mouseX = LHSys::GetMouse().Pos().x;
-		int mouseY = LHSys::GetMouse().Pos().y;
+		int mouseX = LHSystem::GetMouse().Pos().x;
+		int mouseY = LHSystem::GetMouse().Pos().y;
 		SetupThing::unadjust(mouseX, mouseY);
 		float mouseValue = (float)(rect.end.y - 2 - mouseY) / (rect.end.y - rect.start.y - 4) * range + min_point;
 		mouseValue = CLAMPED(mouseValue, min_point, max_point);
@@ -2227,7 +2226,7 @@ void SetupVBarGraph::SetScale(float scale)
 
 void SetupVBarGraph::AddBar(const VBarData& bar)
 {
-	BarDataList.AddToEnd(NEW(2192) VBarData(bar));
+	BarDataList.AddToLast(NEW(2192) VBarData(bar));
 }
 
 void SetupVBarGraph::SetBar(int index, const VBarData& bar)
@@ -2355,8 +2354,8 @@ void SetupPicture::Draw(bool hovered, bool selected)
 		float spin = (255 - zoomAlpha) * (HALF_PI_F / 255);
 		if (zoomAlpha > SETUP_PICTURE_RING_MIN_ALPHA)
 		{
-			int mouseX = LHSys::GetMouse().Pos().x;
-			int mouseY = LHSys::GetMouse().Pos().y;
+			int mouseX = LHSystem::GetMouse().Pos().x;
+			int mouseY = LHSystem::GetMouse().Pos().y;
 			SetupThing::unadjust(mouseX, mouseY);
 			int           radius = (rect.end.y - rect.start.y) / 2;
 			int           iconRadius = (int)(radius * 0.75f);
@@ -2451,8 +2450,8 @@ void SetupPicture::Draw(bool hovered, bool selected)
 	{
 		int width = rect.end.x - rect.start.x;
 		int height = rect.end.y - rect.start.y;
-		int x = LHSys::GetMouse().Pos().x;
-		int y = LHSys::GetMouse().Pos().y;
+		int x = LHSystem::GetMouse().Pos().x;
+		int y = LHSystem::GetMouse().Pos().y;
 		SetupThing::unadjust(x, y);
 		x -= SETUP_PICTURE_DRAG_OFFSET;
 		y -= SETUP_PICTURE_DRAG_OFFSET;
@@ -2518,8 +2517,8 @@ void SetupColourPicker::Drag(int x, int y)
 
 void SetupColourPicker::Draw(bool hovered, bool selected)
 {
-	int mouseX = LHSys::GetMouse().Pos().x;
-	int mouseY = LHSys::GetMouse().Pos().y;
+	int mouseX = LHSystem::GetMouse().Pos().x;
+	int mouseY = LHSystem::GetMouse().Pos().y;
 	SetupThing::unadjust(mouseX, mouseY);
 	SetupThing::DrawBevBox(rect.start.x + 14, rect.start.y - 2, rect.end.x - 14, rect.end.y + 2, hovered ? 2 : 1,
 	                       SETUP_BEVEL_THICKNESS_BOX, SETUP_BEVEL_OUTLINE_ALL, LH3D_COLOR_WHITE);
@@ -2857,8 +2856,8 @@ float SetupThing::DrawTextA(int x, int y, int width, TEXTJUSTIFY justify, char16
 
 float SetupThing::adjust(int& x, int& y)
 {
-	int width = LHSys::GetScreen().width;
-	int height = LHSys::GetScreen().height;
+	int width = LHSystem::GetScreen().width;
+	int height = LHSystem::GetScreen().height;
 	if (width >= 800 && height >= 600)
 	{
 		x += (width - 800) / 2;
@@ -2873,8 +2872,8 @@ float SetupThing::adjust(int& x, int& y)
 
 float SetupThing::unadjust(int& x, int& y)
 {
-	int width = LHSys::GetScreen().width;
-	int height = LHSys::GetScreen().height;
+	int width = LHSystem::GetScreen().width;
+	int height = LHSystem::GetScreen().height;
 	if (width >= 800 && height >= 600)
 	{
 		x -= (width - 800) / 2;
@@ -2892,8 +2891,8 @@ float SetupThing::unadjust(int& x, int& y)
 #ifndef VERSION_BW1W100
 int SetupThing::adjustx(int x)
 {
-	int width = LHSys::GetScreen().width;
-	int height = LHSys::GetScreen().height;
+	int width = LHSystem::GetScreen().width;
+	int height = LHSystem::GetScreen().height;
 	if (width >= 800 && height >= 600)
 		return x + (width - 800) / 2;
 	float scale = max(850.0f / width, 650.0f / height);
@@ -2903,8 +2902,8 @@ int SetupThing::adjustx(int x)
 
 int SetupThing::unadjustx(int x)
 {
-	int width = LHSys::GetScreen().width;
-	int height = LHSys::GetScreen().height;
+	int width = LHSystem::GetScreen().width;
+	int height = LHSystem::GetScreen().height;
 	if (width >= 800 && height >= 600)
 		return x - (width - 800) / 2;
 	float scale = max(850.0f / width, 650.0f / height);
@@ -2914,8 +2913,8 @@ int SetupThing::unadjustx(int x)
 
 int SetupThing::adjusty(int y)
 {
-	int width = LHSys::GetScreen().width;
-	int height = LHSys::GetScreen().height;
+	int width = LHSystem::GetScreen().width;
+	int height = LHSystem::GetScreen().height;
 	if (width >= 800 && height >= 600)
 		return y + (height - 600) / 2;
 	float scale = max(850.0f / width, 650.0f / height);
@@ -2924,8 +2923,8 @@ int SetupThing::adjusty(int y)
 
 int SetupThing::unadjusty(int y)
 {
-	int width = LHSys::GetScreen().width;
-	int height = LHSys::GetScreen().height;
+	int width = LHSystem::GetScreen().width;
+	int height = LHSystem::GetScreen().height;
 	if (width >= 800 && height >= 600)
 		return y - (height - 600) / 2;
 	float scale = max(850.0f / width, 650.0f / height);
@@ -2935,8 +2934,8 @@ int SetupThing::unadjusty(int y)
 
 int SetupThing::unadjustsize(int size)
 {
-	int width = LHSys::GetScreen().width;
-	int height = LHSys::GetScreen().height;
+	int width = LHSystem::GetScreen().width;
+	int height = LHSystem::GetScreen().height;
 	if (width >= 800 && height >= 600)
 		return size;
 	float scale = max(850.0f / width, 650.0f / height);
@@ -2945,8 +2944,8 @@ int SetupThing::unadjustsize(int size)
 
 float SetupThing::unadjustsize(float size)
 {
-	int width = LHSys::GetScreen().width;
-	int height = LHSys::GetScreen().height;
+	int width = LHSystem::GetScreen().width;
+	int height = LHSystem::GetScreen().height;
 	if (width >= 800 && height >= 600)
 		return size;
 	float scale = max(850.0f / width, 650.0f / height);

@@ -24,7 +24,7 @@ public:
 			SetGameTurnValidated();
 		}
 	}
-	// BW1W120 inlined BW1M119 0130d090
+	// BW1W120 00693b90 BW1M119 0130d270
 	GTPointer operator=(T* pointer)
 	{
 		Set(pointer);

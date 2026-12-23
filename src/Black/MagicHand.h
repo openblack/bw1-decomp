@@ -21,7 +21,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 005faf40 BW1M119 013b55b0
+	// BW1W120 005faf60 BW1M119 013b55b0
 	virtual ~GMagicHand();
 	// BW1W120 005fb2a0 BW1M119 013b4e50
 	virtual void CleanUpForSerialisation();

@@ -18,7 +18,7 @@
 #include <wchar.h>   /* For wcsncpy */
 #include <windows.h> /* Before LHSystem.h */
 
-#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys */
 
 // Forward Declares
 
@@ -348,7 +348,7 @@ struct SetupControl
 	}
 	// BW1W120 purecall
 	virtual void Draw(bool hovered, bool selected) = 0;
-	// BW1W120 00409340 BW1M119 inlined
+	// BW1W120 00409340 BW1M119 011191f0
 	virtual void Drag(int x, int y) {}
 	// BW1W120 00409350 BW1M119 0135d4b0
 	virtual void MouseDown(int x, int y, bool button_event) {}
@@ -692,7 +692,7 @@ struct SetupList : public SetupControl
 	virtual void Click(int x, int y);
 	// BW1W120 00409eb0 BW1M119 010c7980
 	virtual void KeyDown(int key, int mod);
-	// BW1W120 inlined BW1M119 010ba0a0
+	// BW1W120 0040a540 BW1M119 010ba0a0
 	virtual ~SetupList();
 	// BW1W120 0040a520 BW1M119 014491b0
 	virtual bool IsSelected(int index) { return index == SelectedIndex; }
@@ -718,7 +718,7 @@ struct SetupList : public SetupControl
 		while (NumItems > 0)
 			DeleteString(NumItems - 1);
 	}
-	// BW1W120 inlined BW1M119 013e2860
+	// BW1W120 00641510 BW1M119 013e2860
 	void AddString(const char16_t* text, unsigned char red, unsigned char green, unsigned char blue)
 	{
 		InsertString(NumItems, text);
@@ -786,10 +786,13 @@ inline void SetupList::SetSelected(int index)
 		SelectedIndex = index;
 	else
 		SelectedIndex = -1;
-	if (UsesIME && SetupThing::IMEActive && index >= 0 && LHSys::TheSystem.TbIME->CandidateList_GetSelectIdx() != index)
+	if (UsesIME && SetupThing::IMEActive)
 	{
-		LHSys::TheSystem.TbIME->CandidateList_SetViewWindow(0, NumItems - 1, index);
-		AutoScroll(false);
+		if (index >= 0 && slim::TbIME::Instance->CandidateList_GetSelectIdx() != index)
+		{
+			slim::TbIME::Instance->CandidateList_SetViewWindow(0, NumItems - 1, index);
+			AutoScroll(false);
+		}
 	}
 }
 
@@ -914,10 +917,10 @@ inline void SetupEdit::FixCursor()
 		wcscpy(DisplayText, label);
 	CompositionStart = CursorPosition;
 	CompositionEnd = CursorPosition;
-	if (LHSys::TheSystem.TbIME != NULL && focus && SetupThing::IMEActive && CursorPosition >= 0 &&
+	if (slim::TbIME::Instance != NULL && focus && SetupThing::IMEActive && CursorPosition >= 0 &&
 	    CursorPosition <= (int)wcslen(DisplayText))
 	{
-		char16_t* composition = LHSys::TheSystem.TbIME->Composition_Get();
+		char16_t* composition = slim::TbIME::Instance->Composition_Get();
 		if (composition != NULL)
 		{
 			char16_t rest[0x100];
@@ -1262,7 +1265,7 @@ struct SetupPicture : public SetupButton
 	virtual void Draw(bool hovered, bool selected);
 	// BW1W120 0040fa10 BW1M119 01407570
 	virtual void Drag(int x, int y);
-	// BW1W120 0040f6b0 BW1M119 inlined
+	// BW1W120 0040f6b0 BW1M119 0153a6d0
 	virtual void MouseDown(int x, int y, bool button_event);
 	// BW1W120 0040f840 BW1M119 0142ea20
 	virtual void MouseUp(int x, int y, bool button_event);

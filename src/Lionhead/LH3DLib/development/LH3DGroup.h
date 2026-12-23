@@ -1,10 +1,10 @@
-#ifndef BW1_DECOMP_LH3D_VERTEX_GROUP_INCLUDED_H
-#define BW1_DECOMP_LH3D_VERTEX_GROUP_INCLUDED_H
+#ifndef BW1_DECOMP_LH3D_GROUP_INCLUDED_H
+#define BW1_DECOMP_LH3D_GROUP_INCLUDED_H
 
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint16_t */
 
-struct LH3DVertexGroup
+struct LH3DGroup
 {
 	uint16_t vertex_count; /* 0x0 */
 	uint16_t BoneIndex;
@@ -14,6 +14,6 @@ struct LH3DVertexGroup
 	// BW1W120 007ace00 BW1M119 inlined
 	int GetVertexCount();
 };
-static_assert(sizeof(LH3DVertexGroup) == 0x4, "Data type is of wrong size");
+static_assert(sizeof(LH3DGroup) == 0x4, "Data type is of wrong size");
 
-#endif /* BW1_DECOMP_LH3D_VERTEX_GROUP_INCLUDED_H */
+#endif /* BW1_DECOMP_LH3D_GROUP_INCLUDED_H */

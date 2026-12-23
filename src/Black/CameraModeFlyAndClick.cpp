@@ -82,7 +82,7 @@ void CameraModeFlyAndClick::Update()
 {
 	if (GGame::g_game->MyInterface()->HandState.hand_state == HAND_STATE_GRIP_LANDSCAPE)
 	{
-		LHCoord mouse = LHSys::TheSystem.mouse.Pos();
+		LHCoord mouse = LHSys.mouse.Pos();
 		LHPoint pos;
 		if (LH3DIsland::RayCastFrom2DPoint(mouse, &pos.x, &pos.z, false, 0.0f))
 		{
@@ -146,13 +146,13 @@ void CameraModeFlyAndClick::ProcessKeyMovement(uint16_t key)
 		}
 		if (rotate != 0)
 		{
-			Heading -= rotate * PI_F / LHSys::TheSystem.screen.width;
+			Heading -= rotate * PI_F / LHSys.screen.width;
 			MoveToDestination();
 		}
 	}
 	else if (key & LH_MOD_SHIFT)
 	{
-		Heading -= rotate * PI_F / LHSys::TheSystem.screen.width;
+		Heading -= rotate * PI_F / LHSys.screen.width;
 		MoveToDestination();
 	}
 	else if (!(key & LH_MOD_ALT))

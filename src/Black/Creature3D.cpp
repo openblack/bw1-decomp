@@ -99,7 +99,7 @@ inline float GCamera::GetDistance(const LHPoint& point)
 {
 	LHPoint pos;
 	GetPosition(pos);
-	return pos.GetDistance(point);
+	return pos.GetRange(point);
 }
 
 float LH3DCreature::FightSpeed = 1.1f;
@@ -310,7 +310,7 @@ void LH3DCreature::GetBoundingSphere(LHPoint& centre, float& radius)
 		BoundingSphereRadius = 0.0f;
 		for (i = 0; i < NumBoneMatrices; i++)
 		{
-			float distance = matrices[i].GetPos().GetDistance(BoundingSphereCentre);
+			float distance = matrices[i].GetPos().GetRange(BoundingSphereCentre);
 			if (distance > BoundingSphereRadius)
 			{
 				BoundingSphereRadius = distance;
@@ -1096,7 +1096,7 @@ long LH3DCreature::FindMirrorBone(long bone)
 	for (long i = 0; i < NumBoneMatrices; i++)
 	{
 		LHPoint mirrored(-matrices[i]._41, matrices[i]._42, matrices[i]._43);
-		float   distance = mirrored.GetDistance(pos);
+		float   distance = mirrored.GetRange(pos);
 		if (distance < best)
 		{
 			best = distance;
@@ -1652,7 +1652,7 @@ void LH3DCreature::UpdateTime(int time)
 									{
 										abode->DestructionMesh = NEW(2149) FragMesh(abode->Game3dObject);
 									}
-									float speed = diff.Normalise() * 10.0f;
+									float speed = diff.Normalize() * 10.0f;
 									// TODO: The Mac builds the impulse straight from diff; this copy-then-scale form is the one
 									// that reproduces the target's Normalise and multiply scheduling.
 									LHPoint impulse = diff;
@@ -4282,7 +4282,7 @@ void LH3DCreature::DoKickingAction()
 			{
 				sound[0] = 0;
 				sound[1] = 0;
-				sound[2] = 19;
+				sound[2] = IMPACT_SOUND_HITTER_ABODE;
 				sound[3] = 0;
 				sound[4] = IMPACT_SOUND_EVENT_KICK;
 				GGlobal::Global.audio->SamplePlayAnimEffect(ActionObject, distance, sound, 0,
@@ -4293,7 +4293,7 @@ void LH3DCreature::DoKickingAction()
 			{
 				sound[0] = 0;
 				sound[1] = 0;
-				sound[2] = 22;
+				sound[2] = IMPACT_SOUND_HITTER_STONE;
 				sound[3] = 0;
 				sound[4] = IMPACT_SOUND_EVENT_KICK;
 				GGlobal::Global.audio->SamplePlayAnimEffect(ActionObject, distance, sound, 0,
@@ -4304,7 +4304,7 @@ void LH3DCreature::DoKickingAction()
 			{
 				sound[0] = 0;
 				sound[1] = 0;
-				sound[2] = 25;
+				sound[2] = IMPACT_SOUND_HITTER_WOOD;
 				sound[3] = 0;
 				sound[4] = IMPACT_SOUND_EVENT_KICK;
 				GGlobal::Global.audio->SamplePlayAnimEffect(ActionObject, distance, sound, 0,
@@ -4322,7 +4322,7 @@ void LH3DCreature::DoKickingAction()
 				{
 					sound[0] = 0;
 					sound[1] = 0;
-					sound[2] = 20;
+					sound[2] = IMPACT_SOUND_HITTER_TREE_RUSTLE;
 					sound[3] = 0;
 					// Original bug, kept here and in the two branches below: the event goes into sound[3] instead of
 					// sound[4] (the Mac stores sound[3] twice too).
@@ -4336,7 +4336,7 @@ void LH3DCreature::DoKickingAction()
 			{
 				sound[0] = 0;
 				sound[1] = 0;
-				sound[2] = 22;
+				sound[2] = IMPACT_SOUND_HITTER_STONE;
 				sound[3] = 0;
 				sound[3] = IMPACT_SOUND_EVENT_KICK;
 				GGlobal::Global.audio->SamplePlayAnimEffect(ActionObject, distance, sound, 0,
@@ -4347,7 +4347,7 @@ void LH3DCreature::DoKickingAction()
 			{
 				sound[0] = 0;
 				sound[1] = 0;
-				sound[2] = 22;
+				sound[2] = IMPACT_SOUND_HITTER_STONE;
 				sound[3] = 0;
 				sound[3] = IMPACT_SOUND_EVENT_KICK;
 				GGlobal::Global.audio->SamplePlayAnimEffect(ActionObject, distance, sound, 0,
@@ -4900,9 +4900,7 @@ void LH3DCreature::AttemptAttack(long action, float param_2)
 		return;
 	}
 	LHPoint dir = FightCreature->GetPos() - position;
-	// TODO: the Mac inlines the same rsqrt normalise as the camera code's FastNormalizeInline, but here the target
-	// multiplies 1/sqrt * x (the shape `SetSize(1.0f)` gives); FastNormalizeInline as declared gives x * 1/sqrt.
-	dir.FastNormalizeInline();
+	dir.ScaleToSize(1.0f);
 	LHMatrix matrix;
 	GetPositionMatrix(&matrix);
 	int hits[12];
@@ -5183,7 +5181,7 @@ void LH3DCreature::DoFightActionAction()
 						if (boite->GetImpactPoint(FightCreature->GetMesh(), anus, dir, impact, normal))
 						{
 							LHPoint toImpact = impact - anus;
-							float   length = dir.Normalise();
+							float   length = dir.Normalize();
 							float   along = dir.DotProductInline(toImpact);
 							if (along > 0.0f && along < length)
 							{

@@ -386,8 +386,8 @@ bool32_t UR_BeliefSprite::AtomData::Load(GameOSFile& file)
 {
 	if (BaseAtomModifierData::Load(file))
 	{
-		LoadIt(file, field_0x20);
-		LoadIt(file, field_0x2c);
+		LoadIt(file, Origin);
+		LoadIt(file, Alpha);
 		return true;
 	}
 	return false;
@@ -397,15 +397,15 @@ bool32_t UR_ManaPathNew::AtomData::Load(GameOSFile& file)
 {
 	if (BaseAtomModifierData::Load(file))
 	{
-		file.ReadIt(field_0x20);
-		file.ReadIt(field_0x2c);
-		file.ReadIt(field_0x38);
+		file.ReadIt(End);
+		file.ReadIt(Start);
+		file.ReadIt(Side);
 		file.ReadSafe(Path);
-		LoadIt(file, field_0x74);
-		LoadIt(file, field_0x78);
-		LoadIt(file, field_0x7c);
-		LoadIt(file, field_0x80);
-		LoadIt(file, PathIndex);
+		LoadIt(file, Distance);
+		LoadIt(file, NoiseAmplitude);
+		LoadIt(file, NoiseFrequency);
+		LoadIt(file, NoiseOffset);
+		LoadIt(file, PathFraction);
 		return true;
 	}
 	return false;
@@ -875,8 +875,8 @@ bool32_t SpellPointInf::Load(GameOSFile& file)
 	if (PSysBase::Load(file))
 	{
 		LoadIt(file, Colour);
-		LoadIt(file, To);
 		LoadIt(file, From);
+		LoadIt(file, To);
 		LoadIt(file, Speed);
 		return true;
 	}

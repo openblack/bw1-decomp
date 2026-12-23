@@ -58,7 +58,7 @@ public:
 
 	// BW1W120 inlined BW1M119 inlined
 	Horse() {}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 006dd4f0 BW1M119 inlined
 	Horse(const MapCoords& coords, const GAnimalInfo* info, unsigned long age) : Cow(coords, info, age) {}
 
 	// Static methods

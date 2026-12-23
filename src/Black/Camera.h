@@ -113,7 +113,7 @@ public:
 	void SetCameraStore(CameraStore& store);
 	// BW1W120 00441ec0
 	void GetPos(LHPoint& result);
-	// BW1W120 00441e00 BW1M119 inlined
+	// BW1W120 00441e00 BW1M119 011a3480
 	void InvalidatePathMode(Particle3DAnimWithCamera* anim);
 	// BW1W120 00442ab0
 	float GetDistanceFromOrigin();

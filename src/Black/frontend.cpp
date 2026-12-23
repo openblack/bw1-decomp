@@ -29,7 +29,7 @@
 #include <Lionhead/LH3DLib/development/LH3DText.h>     /* For GatheringText */
 #include <Lionhead/LH3DLib/development/LH3DTexture.h>  /* For LH3DTexture::Create */
 #include <Lionhead/LH3DLib/development/LHRandom.h>     /* For Random */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>            /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>            /* For LHSys */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>               /* For operator new(size_t, const char*, uint32_t) */
 
 #include "alexmfc.h"      /* For SetupThing */
@@ -87,7 +87,7 @@
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>                /* For LHLoadData */
 #include <chlasm/CreatureSpec.h>                            /* For C_INDIVIDUAL_IMPRESS */
 #include "Creature3D.h"                                     /* For LH3DCreature */
-#include "CreatureFileName.h"                               /* For CreatureFileName::Table */
+#include "CreatureFileName.h"                               /* For CreatureFileName */
 #include "Interface.h"                                      /* For GInterface::StartImmersion */
 #include "Player.h"                                         /* For GPlayer::GetCreature */
 #include "Rand.h"                                           /* For GRand::LocalRand */
@@ -290,7 +290,7 @@ void FrontEnd::DrawMouse()
 	float u = (frame & (FRONT_END_CURSOR_GRID - 1)) * (1.0f / FRONT_END_CURSOR_GRID);
 	float v = (frame / FRONT_END_CURSOR_GRID) * (1.0f / FRONT_END_CURSOR_GRID);
 
-	LHCoord pos = LHSys::TheSystem.mouse.Pos();
+	LHCoord pos = LHSys.mouse.Pos();
 	int     left = pos.x - 2;
 	int     top = pos.y;
 	int     right = left + FRONT_END_CURSOR_SIZE;
@@ -302,7 +302,7 @@ void FrontEnd::DrawMouse()
 
 	GatheringText* font = GatheringText::GetGameFont(GAME_FONT_DEFAULT);
 	static LHCoord lastPos;
-	LHCoord        current = LHSys::TheSystem.mouse.Pos();
+	LHCoord        current = LHSys.mouse.Pos();
 	if (current.x != lastPos.x || current.y != lastPos.y)
 	{
 		SetToolTip(NULL, 0);
@@ -329,7 +329,7 @@ Zoomer FrontEnd::ToolTipZoomer;
 void FrontEnd::SetCursorOn()
 {
 	CursorOn = true;
-	LHSys::TheSystem.mouse.SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, 0);
+	LHSys.mouse.SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, 0);
 }
 
 void FrontEnd::SetCursorOff()
@@ -368,9 +368,8 @@ void Plasma::Init()
 	{
 		for (int row = 0; row < PLASMA_ROWS; row++)
 		{
-			points[column * PLASMA_ROWS + row].x =
-				(float)((LHSys::TheSystem.screen.width * column) / (PLASMA_COLUMNS - 1));
-			points[column * PLASMA_ROWS + row].y = (float)((LHSys::TheSystem.screen.height * row) / (PLASMA_ROWS - 1));
+			points[column * PLASMA_ROWS + row].x = (float)((LHSys.screen.width * column) / (PLASMA_COLUMNS - 1));
+			points[column * PLASMA_ROWS + row].y = (float)((LHSys.screen.height * row) / (PLASMA_ROWS - 1));
 			points[column * PLASMA_ROWS + row].z = 10000.0f;
 			uvs[column * PLASMA_ROWS + row][0] = column / (float)(PLASMA_COLUMNS - 1);
 			uvs[column * PLASMA_ROWS + row][1] = row / (float)(PLASMA_ROWS - 1);
@@ -509,11 +508,11 @@ void FrontEnd::Run()
 		}
 		LH3DRender::g_mode_cleaning = LH3D_CLEANING_MODE_SCREEN;
 		PlasmaBackground->Render(true);
-		if (LHSys::TheSystem.keyboard.CurrentKey != 0)
+		if (LHSys.keyboard.CurrentKey != KB_NONE)
 		{
-			int key = LHSys::TheSystem.keyboard.CurrentKey;
-			int mod = LHSys::TheSystem.keyboard.ModifierFlags;
-			LHSys::TheSystem.keyboard.CurrentKey = 0;
+			int key = LHSys.keyboard.CurrentKey;
+			int mod = LHSys.keyboard.ModifierFlags;
+			LHSys.keyboard.CurrentKey = KB_NONE;
 			if (SetupBox::GetCurrentActiveBox() != NULL)
 			{
 				SetupBox::GetCurrentActiveBox()->Key(key, mod);
@@ -538,7 +537,7 @@ void FrontEnd::Run()
 		static float time = 0.0f;
 		time += LH3DTech::g_delta_time * 0.001f;
 		CameraHelp::DrawMouseCallback();
-		LHMouse& mouse = LHSys::TheSystem.mouse;
+		LHMouse& mouse = LHSys.mouse;
 		SetupThing::MouseCaptured =
 			mouse.Buttons & (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN);
 		SetupThing::RightClicked |= mouse.Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN;
@@ -548,12 +547,12 @@ void FrontEnd::Run()
 		mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK;
 		g_enable_callbacks = false;
 		LH3DRender::FinishFrame();
-		if (LHSys::TheSystem.screen.Flip(true))
+		if (LHSys.screen.Flip(true))
 		{
 			break;
 		}
 	}
-	LHSys::TheSystem.mouse.ButtonPressed &=
+	LHSys.mouse.ButtonPressed &=
 		~(LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN);
 	MainMenuDialog->SelectedButton = -1;
 }
@@ -2403,7 +2402,7 @@ void __stdcall LoginBox::ControlCallback(int message, SetupBox* box, SetupContro
 		else if (data2 == LOGIN_BOX_MESSAGE_BOX_REGISTER && data1 == SETUP_MESSAGE_BOX_ID_YES)
 		{
 			RunWebPage(RegisterURL);
-			ShowWindow(LHSys::TheSystem.screen.MsWindowHandle, SW_MINIMIZE);
+			ShowWindow(LHSys.screen.MsWindowHandle, SW_MINIMIZE);
 		}
 		break;
 	case SETUP_MESSAGE_UPDATE:
@@ -2595,7 +2594,7 @@ void TattooEditor::CreateFakeCreature()
 	if (C3D == NULL)
 	{
 		C3D = NEW(2725) LH3DCreature(NULL, LHPoint(0.0f, 0.0f, 0.0f), NULL);
-		C3D->LoadBinary((char*)CreatureFileName::Table[0].BinaryName, false);
+		C3D->LoadBinary((char*)Creature::FileName[0].BinaryName, false);
 		C3D->SetSize(1.0f);
 		C3D->ThinFat = 0.5f;
 		C3D->WeakStrong = 0.5f;
@@ -2647,11 +2646,11 @@ void TattooEditor::DrawC3D()
 		C3D->PrepareForDrawing();
 		C3D->DynamicShadow->SetNeedClipping(true);
 		C3D->DynamicShadow->SetColorSpecular(LH3D_COLOR_WHITE, 0);
-		LHCoord mouse = LHSys::TheSystem.mouse.Pos();
+		LHCoord mouse = LHSys.mouse.Pos();
 		LH3DTech::Get3DPointFromScreen(mouse, look, 10.0f);
 		LH3DRender::SetRenderState(D3DRENDERSTATE_ZFUNC, D3DCMP_LESSEQUAL);
 		LH3DRender::SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, TRUE);
-		mouse = LHSys::TheSystem.mouse.Pos();
+		mouse = LHSys.mouse.Pos();
 		special_jc_x = mouse.x;
 		special_jc_y = mouse.y;
 		C3D->DrawNow();
@@ -2676,7 +2675,7 @@ void TattooEditor::DrawC3D()
 			}
 		}
 	}
-	if (C3D != NULL && HoveredTattoo >= 0 && (LHSys::TheSystem.mouse.Buttons & LH_MOUSE_BUTTON_LEFT_DOWN))
+	if (C3D != NULL && HoveredTattoo >= 0 && (LHSys.mouse.Buttons & LH_MOUSE_BUTTON_LEFT_DOWN))
 	{
 		SetupThing::DrawBigButton(HoveredTattooX - 8, HoveredTattooY - 8, true, false, 16, BBSTYLE_CHECK_BOX_OFF, false,
 		                          -0xa000, 0xa000);
@@ -2719,11 +2718,11 @@ void TattooEditor::UpdateC3D()
 		return;
 	}
 
-	int mouseX = LHSys::TheSystem.mouse.Pos().x;
-	int mouseY = LHSys::TheSystem.mouse.Pos().y;
+	int mouseX = LHSys.mouse.Pos().x;
+	int mouseY = LHSys.mouse.Pos().y;
 	SetupThing::unadjust(mouseX, mouseY);
 	setup_box->FindControl(mouseX, mouseY);
-	if (LHSys::TheSystem.mouse.Buttons & LH_MOUSE_BUTTON_LEFT_DOWN)
+	if (LHSys.mouse.Buttons & LH_MOUSE_BUTTON_LEFT_DOWN)
 	{
 		IdleActionTimer = GRand::LocalRand(TATTOO_EDITOR_IDLE_TIME) + TATTOO_EDITOR_IDLE_TIME;
 		IdleActionCount = 0;
@@ -2744,8 +2743,8 @@ void TattooEditor::UpdateC3D()
 		LHPoint normal;
 		TattooIntersects[i].GetWorldPositionAndInwardNormal(C3D->GetMesh(), C3D->GetMatrixBuffer(), &position, &normal);
 		LHPoint toCamera = position - *LH3DTech::GetCameraPosition();
-		toCamera.Normalise();
-		normal.Normalise();
+		toCamera.Normalize();
+		normal.Normalize();
 		if (normal.DotProductInline(toCamera) <= TATTOO_EDITOR_FACING_THRESHOLD)
 		{
 			continue;
@@ -2756,8 +2755,8 @@ void TattooEditor::UpdateC3D()
 		{
 			continue;
 		}
-		int distance = (screenY - LHSys::TheSystem.mouse.Pos().y) * (screenY - LHSys::TheSystem.mouse.Pos().y) +
-		               (screenX - LHSys::TheSystem.mouse.Pos().x) * (screenX - LHSys::TheSystem.mouse.Pos().x);
+		int distance = (screenY - LHSys.mouse.Pos().y) * (screenY - LHSys.mouse.Pos().y) +
+		               (screenX - LHSys.mouse.Pos().x) * (screenX - LHSys.mouse.Pos().x);
 		if (HoveredTattoo == -1 || HoveredDistance > distance)
 		{
 			HoveredDistance = distance;
@@ -2779,14 +2778,14 @@ void TattooEditor::UpdateC3D()
 	{
 		return;
 	}
-	if (!(LHSys::TheSystem.mouse.Buttons & LH_MOUSE_BUTTON_LEFT_DOWN))
+	if (!(LHSys.mouse.Buttons & LH_MOUSE_BUTTON_LEFT_DOWN))
 	{
 		if (DraggedPicture >= 0)
 		{
 			ControlCallback(SETUP_MESSAGE_DROP, setup_box, Pictures[DraggedPicture], mouseX, mouseY);
 			DraggedPicture = -1;
 		}
-		if (!(LHSys::TheSystem.mouse.Buttons & LH_MOUSE_BUTTON_LEFT_DOWN))
+		if (!(LHSys.mouse.Buttons & LH_MOUSE_BUTTON_LEFT_DOWN))
 		{
 			return;
 		}
@@ -3575,11 +3574,11 @@ void FrontEnd::JustDoABox(DialogBoxBase* box)
 		}
 		LH3DRender::g_mode_cleaning = LH3D_CLEANING_MODE_SCREEN;
 		PlasmaBackground->Render(true);
-		if (LHSys::TheSystem.keyboard.CurrentKey != 0)
+		if (LHSys.keyboard.CurrentKey != KB_NONE)
 		{
-			int key = LHSys::TheSystem.keyboard.CurrentKey;
-			int mod = LHSys::TheSystem.keyboard.ModifierFlags;
-			LHSys::TheSystem.keyboard.CurrentKey = 0;
+			int key = LHSys.keyboard.CurrentKey;
+			int mod = LHSys.keyboard.ModifierFlags;
+			LHSys.keyboard.CurrentKey = KB_NONE;
 			if (SetupBox::GetCurrentActiveBox() != NULL)
 			{
 				SetupBox::GetCurrentActiveBox()->Key(key, mod);
@@ -3607,7 +3606,7 @@ void FrontEnd::JustDoABox(DialogBoxBase* box)
 		static float time = 0.0f;
 		time += LH3DTech::g_delta_time * 0.001f;
 		CameraHelp::DrawMouseCallback();
-		LHMouse& mouse = LHSys::TheSystem.mouse;
+		LHMouse& mouse = LHSys.mouse;
 		SetupThing::MouseCaptured =
 			mouse.Buttons & (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN);
 		SetupThing::RightClicked |= mouse.Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN;
@@ -3618,12 +3617,12 @@ void FrontEnd::JustDoABox(DialogBoxBase* box)
 		g_enable_callbacks = true;
 		LH3DRender::FinishFrame();
 		g_enable_callbacks = true;
-		if (LHSys::TheSystem.screen.Flip(true))
+		if (LHSys.screen.Flip(true))
 		{
 			break;
 		}
 	}
-	LHSys::TheSystem.mouse.ButtonPressed &=
+	LHSys.mouse.ButtonPressed &=
 		~(LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN);
 }
 
@@ -3698,8 +3697,8 @@ bool HistoryBox::WantsMouseControl()
 	{
 		return false;
 	}
-	int x = LHSys::TheSystem.mouse.Pos().x;
-	int y = LHSys::TheSystem.mouse.Pos().y;
+	int x = LHSys.mouse.Pos().x;
+	int y = LHSys.mouse.Pos().y;
 	SetupThing::unadjust(x, y);
 	if (setup_box->FindControl(x, y) != NULL)
 	{

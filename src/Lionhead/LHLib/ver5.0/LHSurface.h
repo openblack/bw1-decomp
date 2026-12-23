@@ -49,10 +49,10 @@ struct LHSurface
 
 	// BW1W120 00e90670
 	static DDBLTFX BltFx;
-	// BW1W120 00e906d4
-	static uint16_t NumSurfaces;
-	// BW1W120 00e906d8
-	static LHSurface* SurfaceList;
+	// BW1W120 00e906d4 BW1M119 01380f90 (LHCombined Release)
+	static uint16_t Count;
+	// BW1W120 00e906d8 BW1M119 01380f94 (LHCombined Release)
+	static LHSurface* Head;
 
 	// Inliner IL size: 31
 	// BW1W120 inlined

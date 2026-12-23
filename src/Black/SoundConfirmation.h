@@ -56,7 +56,7 @@ public:
 	// BW1W120 0071a8f0 BW1M119 inlined
 	bool32_t CanPlay(float value);
 
-	// BW1W120 0071a4e0 BW1M119 015149f0
+	// BW1W120 0071a500 BW1M119 015149f0
 	virtual ~GConfirmation();
 
 	// BW1W120 0096ba04

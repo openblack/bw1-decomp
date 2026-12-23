@@ -96,7 +96,7 @@ inline void CopyMapList(MapList* to, MapList* from)
 	for (LandscapeDetails* details = from->Landscapes.GetHead(); details != NULL;
 	     details = from->Landscapes.FindNext(details))
 	{
-		to->Landscapes.AddToEnd(NEW(173) LandscapeDetails(*details));
+		to->Landscapes.AddToLast(NEW(173) LandscapeDetails(*details));
 	}
 	to->Host = from->Host;
 }

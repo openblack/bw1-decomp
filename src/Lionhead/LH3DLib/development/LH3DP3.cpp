@@ -13,7 +13,7 @@
 #include "LH3DTShadow.h"     /* For LH3DTShadow */
 #include "LH3DTech.h"        /* For LH3DTech */
 #include "LH3DVertex.h"      /* For LH3DVertex, Vertex3D */
-#include "LH3DVertexGroup.h" /* For LH3DVertexGroup */
+#include "LH3DGroup.h"       /* For LH3DGroup */
 #include "LHMatrix.h"        /* For LHMatrix */
 #include "MeshLodInfo.h"     /* For MeshLodInfo */
 
@@ -1574,8 +1574,8 @@ void __fastcall LH3DP3::DrawPrimitive0(LH3DPrimitive* primitive)
 			__m128 zero = _mm_setzero_ps();
 			do
 			{
-				LH3DVertexGroup* group = &primitive->VertexGroups[i];
-				LHMatrix*        matrix = &LH3DMesh::GetCurrentMatrix()[group->GetBoneIndex()];
+				LH3DGroup* group = &primitive->VertexGroups[i];
+				LHMatrix*  matrix = &LH3DMesh::GetCurrentMatrix()[group->GetBoneIndex()];
 				LOAD_MATRIX(matrix);
 				int end = start + group->vertex_count;
 				int j = start;
@@ -1802,8 +1802,8 @@ void __fastcall LH3DP3::DrawPrimitive2(LH3DPrimitive* primitive)
 			__m128 zero = _mm_setzero_ps();
 			do
 			{
-				LH3DVertexGroup* group = &primitive->VertexGroups[i];
-				LHMatrix*        matrix = &LH3DMesh::GetCurrentMatrix()[group->GetBoneIndex()];
+				LH3DGroup* group = &primitive->VertexGroups[i];
+				LHMatrix*  matrix = &LH3DMesh::GetCurrentMatrix()[group->GetBoneIndex()];
 				LOAD_MATRIX(matrix);
 				LOAD_BONE_LIGHT(matrix);
 				int end = start + group->GetVertexCount();
@@ -1918,8 +1918,8 @@ void __fastcall LH3DP3::DrawPrimitive3(LH3DPrimitive* primitive)
 		for (int i = 0; i < primitive->NumVertexGroups; i++)
 		{
 			{
-				LH3DVertexGroup* group = &primitive->VertexGroups[i];
-				LHMatrix*        matrix = &LH3DMesh::GetCurrentMatrix()[group->GetBoneIndex()];
+				LH3DGroup* group = &primitive->VertexGroups[i];
+				LHMatrix*  matrix = &LH3DMesh::GetCurrentMatrix()[group->GetBoneIndex()];
 				LOAD_MATRIX(matrix);
 				LOAD_BONE_LIGHT(matrix);
 				int end = start + group->GetVertexCount();
@@ -3208,12 +3208,12 @@ bool32_t LH3DSubMesh::HasBones()
 	return Skinned;
 }
 
-int LH3DVertexGroup::GetBoneIndex()
+int LH3DGroup::GetBoneIndex()
 {
 	return BoneIndex;
 }
 
-int LH3DVertexGroup::GetVertexCount()
+int LH3DGroup::GetVertexCount()
 {
 	return vertex_count;
 }

@@ -74,7 +74,7 @@ struct CMouse
 	void ProcessMoveButtonPressed();
 	// BW1W120 0061a470 BW1M119 0109ee90
 	void ProcessApplyButtonPressed();
-	// BW1W120 0061a4c0 BW1M119 null
+	// BW1W120 0061a4c0 BW1M119 inlined
 	void ProcessMoveButtonDoubleClick();
 	// BW1W120 0061a510 BW1M119 0109ef30
 	void ProcessApplyButtonDoubleClick();

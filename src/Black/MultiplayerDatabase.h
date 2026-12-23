@@ -45,6 +45,8 @@ public:
 	void DeleteTransaction();
 	// BW1W120 00633510 BW1M119 inlined
 	void FreeResult(int status);
+	// BW1W120 00633570 BW1M119 01113780
+	bool DecodeCreditsString(float* credits, char** data, int count);
 	// BW1W120 00633620 BW1M119 011135b0
 	uint32_t Refresh();
 };

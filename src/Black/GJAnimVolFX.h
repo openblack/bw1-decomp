@@ -12,6 +12,8 @@
 
 class GameThing;
 class LH3DGJAnimVolFX;
+class LH3DObject;
+class Object;
 
 class GJAnimVolFX : public PSysBase
 {
@@ -24,9 +26,12 @@ public:
 	// BW1W120 00d4ecd0 BW1M119 01b429e0
 	static LHListHead<GJAnimVolFX> List;
 
+	// BW1W120 0069d220 BW1M119 null
+	GJAnimVolFX(GameThing* owner, LH3DObject* object);
+
 	// Override methods
 
-	// BW1W120 0069d2d0 BW1M119 inlined
+	// BW1W120 0069d2f0 BW1M119 null
 	virtual ~GJAnimVolFX();
 
 	// BW1W120 0069d340 BW1M119 0108f050
@@ -40,6 +45,12 @@ public:
 	void Process();
 	// BW1W120 0069d3d0 BW1M119 inlined
 	void Draw();
+	// BW1W120 0069d4b0 BW1M119 null
+	static GJAnimVolFX* Find(GameThing* owner);
+	// BW1W120 0069d4d0 BW1M119 null
+	static void Remove(GameThing* owner);
+	// BW1W120 0069d500 BW1M119 null
+	static void Create(Object* object);
 };
 
 #endif /* BW1_DECOMP_GJ_ANIM_VOL_FX_INCLUDED_H */

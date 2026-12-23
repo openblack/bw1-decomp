@@ -1,3 +1,11 @@
+#if defined(VERSION_BW1W100) || defined(VERSION_BW1WCI)
+class CreatureAgenda;
+class CreatureCommandState;
+#else
+class CreatureCommandState;
+class CreatureAgenda;
+#endif
+
 #include "CreatureAttitudeConstants.h"
 #include "GameTimeConstants.h"
 #include "CreatureAgenda.h"

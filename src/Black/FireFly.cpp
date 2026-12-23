@@ -65,7 +65,7 @@ static bool32_t IsHideObjectForFly(Object* object);
 static bool32_t IsMillObjectForFly(Object* object);
 // BW1W120 0052aea0 BW1M119 010dd7f0
 static void Interp(const MapCoords& from, const MapCoords& to, float t, MapCoords* result);
-// BW1W120 0052b5a0 BW1M119 null
+// BW1W120 0052b5a0 BW1M119 inlined
 static FireFly* FindFireFly(const MapCoords& coords);
 
 void FireFly::ReactToPhysicsImpact(PhysicsObject* physics, bool transferred_damage) {}

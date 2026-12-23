@@ -48,7 +48,6 @@ inline GBaseInfo* GScriptOpposingCreature::GetBaseInfo(uint32_t& info_count)
 #include <chlasm/HitRegions.h>
 #ifdef VERSION_BW1WCI
 #include <chlasm/ScriptEnumstwo.h>
-#include "CreatureForcedAction.h"
 #include "CreatureInitialDesireInfo.h"
 #include "Serialise.h"
 #endif
@@ -285,7 +284,7 @@ void GScript::CreatureDoActionAtPos()
 	{
 		Creature* creature = (Creature*)thing;
 		creature->SetControlledByScript(true);
-		CreatureForcedAction::InProgress = true;
+		Creature::CheatAgreeToAllRequests = true;
 		creature->PrepareCreatureForScriptedAction(true);
 		CreatureBelief* belief = creature->mind->AddBeliefAboutObject(creature, object);
 		creature->ForceActivityAndForceAction(CREATURE_DESIRE_TO_OBEY_PLAYER, NULL, action, belief, NULL, true, true);

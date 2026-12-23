@@ -360,7 +360,7 @@ uint32_t GameStats::GetTimePlayedThisSession()
 
 uint32_t GameStats::GetInstructionCount()
 {
-	return GScript::g_scriptDLL->GetScriptInstructionCount();
+	return GScript::GetInstructionCount();
 }
 
 uint32_t GameStats::GetDistanceDragged()

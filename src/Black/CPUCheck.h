@@ -180,22 +180,22 @@ public:
 
 	// Override methods
 
-	// BW1W120 00471a80 BW1M119 010c3580
+	// BW1W120 00471aa0 BW1M119 010c3580
 	virtual ~CPUCheck();
 
 	// Non-virtual methods
 
-	// BW1W120 00471ae0 BW1M119 inlined
+	// BW1W120 00471ae0 BW1M119 null
 	bool IsEarlyPentium();
 	// BW1W120 00471b10 BW1M119 010c34e0
 	void CreateStrings();
-	// BW1W120 00471be0 BW1M119 inlined
+	// BW1W120 00471be0 BW1M119 null
 	void GetProcessorInfo();
-	// BW1W120 00472680 BW1M119 inlined
+	// BW1W120 00472680 BW1M119 null
 	bool HasCPUID();
 	// BW1W120 004726b0 BW1M119 inlined
 	unsigned long GetNumberOfProcessors();
-	// BW1W120 004726d0 BW1M119 inlined
+	// BW1W120 004726d0 BW1M119 null
 	void GetDisplayInfo();
 	// BW1W120 004729a0 BW1M119 010c3410
 	static int GetCPUSpeed();

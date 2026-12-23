@@ -8,8 +8,8 @@
 #define HEADING_MIN_LENGTH_SQUARED 0.000001f
 #define INVERSE_EPSILON            1.0e-10f
 
-// BW1W120 007faaa0 BW1M119 null
-float __cdecl angle_difference_squared(float from, float to);
+// BW1W120 007faaa0 BW1M119 010d9610 (LHCombined Release)
+float __cdecl ang_diff_sq(float from, float to);
 
 float __cdecl atan360(float x, float y)
 {
@@ -42,7 +42,7 @@ float __cdecl heading_from_direction_vector(const LHPoint& direction)
 	return 0.0f;
 }
 
-float __cdecl angle_difference_squared(float from, float to)
+float __cdecl ang_diff_sq(float from, float to)
 {
 	float difference = from - to;
 	if (fabs(difference) >= PI_F)
@@ -182,15 +182,16 @@ void __fastcall LHMatrix::SetFromVectorAndAngle(const LHPoint& vector, float ang
 	_41 = 0.0f;
 }
 
-static float Epsilon = INVERSE_EPSILON;
+// BW1W120 00c371d4 BW1M119 011d1830 (LHCombined Release)
+static float MIN_INVERSE_MATRIX_DET = INVERSE_EPSILON;
 
 inline void Invert(LHMatrix& result, const LHMatrix& r)
 {
 	float det = (r._32 * r._13 - r._33 * r._12) * r._21 + (r._23 * r._12 - r._13 * r._22) * r._31 +
 	            (r._33 * r._22 - r._32 * r._23) * r._11;
-	if (fabs(det) < Epsilon)
+	if (fabs(det) < MIN_INVERSE_MATRIX_DET)
 	{
-		det = det < 0.0f ? -Epsilon : Epsilon;
+		det = det < 0.0f ? -MIN_INVERSE_MATRIX_DET : MIN_INVERSE_MATRIX_DET;
 	}
 	float inverse = 1.0f / det;
 	result._11 = (r._33 * r._22 - r._32 * r._23) * inverse;

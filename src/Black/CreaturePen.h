@@ -33,7 +33,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 004eeed0 BW1M119 01278f50
+	// BW1W120 004eef00 BW1M119 01278f50
 	virtual ~CreaturePen();
 	// BW1W120 004ef100 BW1M119 01278790
 	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* coords);

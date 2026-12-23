@@ -53,7 +53,7 @@ public:
 	// BW1W120 0072e310 BW1M119 010913c0
 	static void Process();
 
-	// BW1W120 0072e250 BW1M119 01150ea0
+	// BW1W120 0072e270 BW1M119 01150ea0
 	virtual ~GSpookyVoices();
 
 	// BW1W120 00da0830

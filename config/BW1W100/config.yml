@@ -95,21 +95,26 @@ block_relocations:
   - source: 0x00B15F44
   - source: 0x00B16D1C
   - source: 0x00B16D20
+  - source: 0x00B17944
+    end: 0x00B1797E
   - source: 0x00B1F74C
   - source: 0x00B2070C
+  - source: 0x00B21E84
+    end: 0x00B21F54
   - source: 0x00B240E4
   - source: 0x00B241D4
   - source: 0x00B24554
   - source: 0x00B2547C
   - source: 0x00B2558C
+  - source: 0x00B26110
+    end: 0x00B27964
   - source: 0x00B2F1BC
   - source: 0x00B2F32C
   - source: 0x00B4A39C
-  - source: 0x00B4A61C
-  - source: 0x00B4A7C8
-  - source: 0x00B4A864
-  - source: 0x00B4A8FC
-  - source: 0x00B4AB40
+  - source: 0x00B4A56C
+    end: 0x00B4A958
+  - source: 0x00B4AB08
+    end: 0x00B4AC54
   - source: 0x00B4CE58
 # Dance's "FemaleA" and the import name "MoveFileA" end in "leA\0", which reads as 0x0041656C, the padding after
 # Animal::CreateNewAnimal.
@@ -146,6 +151,10 @@ block_relocations:
     end: 0x00B46278
 # __rgcode_page_info's Big5 case ranges (0xa2e8, 0x5b) are data, not an address inside MagicTeleport::ProcessTeleport.
   - source: 0x00B527DC
+# Characters of "ISL", not an address.
+  - source: 0x00B52A24
+# Characters of "ISL", not an address.
+  - source: 0x00B52A2C
 # The country code "DEC\0" in getqloc's locale tables reads as 0x00434544, inside BuildingSite::CheckBuildingSites.
   - source: 0x00B53004
 
@@ -188,6 +197,14 @@ block_relocations:
   - source: 0x00EE00B4
   - source: 0x00EE06C0
   - source: 0x00EE0B04
+# Characters of a resource string, not an address.
+  - source: 0x00EE4424
+# Characters of a resource string, not an address.
+  - source: 0x00EE4484
+# Characters of a resource string, not an address.
+  - source: 0x00EE4524
+# Characters of a resource string, not an address.
+  - source: 0x00EE45A0
 add_relocations:
 # Game code calls strnicmp by its old name (OLDNAMES maps it onto _strnicmp): libcmt's strnicmp comes in
 # only through its own members, 209th of its first pass.
@@ -619,7 +636,7 @@ add_relocations:
     type: x86_abs32
     target: '?CreatureList@Creature@@2V?$LHLinkedList@PAVCreature@@@@A'
 
-# CreatureActionOpinions' constructor bounds its loop at g_CreatureActionInfos one past the last entry, an address inside CreatureActionIndices::Index in the following unit's data.
+# CreatureActionOpinions' constructor bounds its loop at g_CreatureActionInfos one past the last entry, an address inside Creature::CreatureActionIndex in the following unit's data.
   - source: 0x004AB7A9
     type: x86_abs32
     target: '?g_CreatureActionInfos@CreatureActionInfo@@2PAV1@A'
@@ -3283,7 +3300,7 @@ add_relocations:
     addend: 0x28
   - source: 0x007BE9F7
     type: x86_abs32
-    target: '?sky_texture@@3PAPAULH3DTexture@@A'
+    target: '?g_sky_tex@@3PAPAULH3DTexture@@A'
     addend: 0xC
   - source: 0x007BD16C
     type: x86_abs32

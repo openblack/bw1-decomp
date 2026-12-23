@@ -41,7 +41,7 @@ public:
 	Flowers() {}
 	// BW1W120 00527940 BW1M119 010d4a50
 	Flowers(const MapCoords& coords, const GFlowersInfo* info, float y_angle, float scale);
-	// BW1W120 inlined BW1M119 010d4570
+	// BW1W120 005279b0 BW1M119 010d4570
 	~Flowers() {}
 
 	// BW1W120 005279e0 BW1M119 010d4930

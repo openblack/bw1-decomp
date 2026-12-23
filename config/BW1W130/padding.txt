@@ -205,15 +205,15 @@
 0x00413FE3 copy_run 0x00413C11  # alexmfc
 0x00414043 copy_run 0x00413FE3  # Alignment
 0x0041406B call_rel32 0x00403C49  # Alignment
-0x0041419A call_indirect 0x008AE9AC  # Alignment: __imp___1Dialup__QAE_XZ@4
+0x0041419A call_indirect 0x008AE9AC  # Alignment: __imp_??1Dialup@@QAE@XZ
 0x00414214 jmp_run 0x0041419A  # Alignment
 0x00414314 jmp_run 0x00414214  # Alignment
 0x00414353 jmp_run 0x00414314  # Alignment
 0x004143A3 copy_run 0x00414353  # Alignment
-0x0041440A call_indirect 0x008AE03C  # Alignment: __imp__DirectXSetupGetVersion
+0x0041440A call_indirect 0x008AE03C  # Alignment: __imp__DirectXSetupGetVersion@8
 0x00414595 jmp_run 0x0041440A  # Alignment
-0x0041465A call_indirect 0x008AE01C  # Alignment: __imp__TrackMouseEvent@4
-0x004146EA call_indirect 0x008AE068  # Alignment: __imp__SetBkColor@4
+0x0041465A call_indirect 0x008AE01C  # Alignment: __imp___TrackMouseEvent@4
+0x004146EA call_indirect 0x008AE068  # Alignment: __imp__SetBkColor@8
 0x00414812 jmp_run 0x004146EA  # Alignment
 0x00414839 jmp_run 0x00414812  # Alignment
 0x00414B81 copy_run 0x00414839  # Alignment
@@ -244,7 +244,7 @@
 0x004169D6 jmp_run 0x00416742  # Alignment
 0x00416A66 copy_run 0x004169D6  # Alignment
 0x00416AF3 jmp_run 0x00416A66  # Alignment
-0x00416B7A call_indirect 0x008AE8A0  # Alignment: __imp__timeSetEvent@4
+0x00416B7A call_indirect 0x008AE8A0  # Alignment: __imp__timeSetEvent@20
 0x00416BBB call_rel32 0x00403C49  # Alignment
 0x00416C14 jmp_run 0x00416BBB  # Alignment
 0x00416C4B call_rel32 0x00403C49  # Alignment
@@ -508,7 +508,7 @@
 0x00424529 copy_run 0x004244CB  # Arena
 0x00424541 copy_run 0x00424529  # Arena
 0x00424641 copy_run 0x00424541  # Arena
-0x004246EA call_indirect 0x008AE03C  # Arena: __imp__DirectXSetupGetVersion
+0x004246EA call_indirect 0x008AE03C  # Arena: __imp__DirectXSetupGetVersion@8
 0x004247B6 jmp_run 0x004246EA  # Arena
 0x00424863 copy_run 0x004247B6  # Arena
 0x004248C6 copy_run 0x00424863  # Arena
@@ -520,7 +520,7 @@
 0x00424C93 jmp_run 0x00424BB5  # Arena
 0x00424CD5 jmp_run 0x00424C93  # Arena
 0x00424D81 copy_run 0x00424CD5  # Arena
-0x00424E6A call_indirect 0x008AE01C  # Arena: __imp__TrackMouseEvent@4
+0x00424E6A call_indirect 0x008AE01C  # Arena: __imp___TrackMouseEvent@4
 0x00425038 jmp_run 0x00424E6A  # Arena
 0x0042505B call_rel32 0x00403C49  # Arena
 0x00425095 jmp_run 0x0042505B  # Arena
@@ -1067,7 +1067,7 @@
 0x004642A7 copy_run 0x00464134  # Citadel
 0x00464313 jmp_run 0x004642A7  # Citadel
 0x00464447 copy_run 0x00464313  # Citadel
-0x004644FA call_indirect 0x008AE034  # Citadel: __imp__DirectInputCreateA@4
+0x004644FA call_indirect 0x008AE034  # Citadel: __imp__DirectInputCreateA@16
 0x00464514 jmp_run 0x004644FA  # Citadel
 0x00464562 copy_run 0x00464514  # Citadel
 0x00464BB4 jmp_run 0x00464562  # Citadel
@@ -1080,10 +1080,10 @@
 0x0046A0DB jmp_run 0x0046A0A5  # CitadelPart
 0x0046A135 jmp_run 0x0046A0D2  # CitadelPart
 0x0046A1B4 jmp_run 0x0046A135  # CitadelPart
-0x0046A22A call_indirect 0x008AE03C  # CitadelPart: __imp__DirectXSetupGetVersion
+0x0046A22A call_indirect 0x008AE03C  # CitadelPart: __imp__DirectXSetupGetVersion@8
 0x0046A457 jmp_run 0x0046A22A  # citadelpeople
 0x0046A481 copy_run 0x0046A457  # citadelpeople
-0x0046A8CA call_indirect 0x008AE01C  # citadelpeople: __imp__TrackMouseEvent@4
+0x0046A8CA call_indirect 0x008AE01C  # citadelpeople: __imp___TrackMouseEvent@4
 0x0046AAE2 copy_run 0x0046A8CA  # citadelpeople
 0x0046ACD7 jmp_run 0x0046AAE2  # citadelpeople
 0x0046B973 jmp_run 0x0046B917  # Config
@@ -1190,10 +1190,10 @@
 0x004CBE47 copy_run 0x004CACAB  # CreatureHelp
 0x004CBFB9 jmp_run 0x004CBE47  # CreatureHelp
 0x004CC011 jmp_run 0x004CBFB9  # CreatureHelp
-0x004CC61A call_indirect 0x008AE01C  # CreatureHelp: __imp__TrackMouseEvent@4
+0x004CC61A call_indirect 0x008AE01C  # CreatureHelp: __imp___TrackMouseEvent@4
 0x004CC819 jmp_run 0x004CC61A  # CreatureHelp
 0x004CC908 copy_run 0x004CC819  # CreatureHelp
-0x004CC98A call_indirect 0x008AE068  # CreatureHelp: __imp__SetBkColor@4
+0x004CC98A call_indirect 0x008AE068  # CreatureHelp: __imp__SetBkColor@8
 0x004CC9F8 jmp_run 0x004CC98A  # CreatureHelp
 0x004CCA72 jmp_run 0x004CC9F8  # CreatureHelp
 0x004CCAC2 copy_run 0x004CCA72  # CreatureHelp
@@ -1279,7 +1279,7 @@
 0x004D2CB6 jmp_run 0x004D2B29  # CreatureLook
 0x004D2F06 copy_run 0x004D2CB6  # CreatureLook
 0x004D2F58 jmp_run 0x004D2F06  # CreatureLook
-0x004D300A call_indirect 0x008AE934  # CreatureLook: __imp__bind@4
+0x004D300A call_indirect 0x008AE934  # CreatureLook: __imp__bind@12
 0x004D3057 jmp_run 0x004D300A  # CreatureLook
 0x004D32BB call_rel32 0x00403C49  # CreatureLook
 0x004D3422 copy_run 0x004D32BB  # CreatureLook
@@ -1300,8 +1300,8 @@
 0x004D3DB5 jmp_run 0x004D3C4B  # CreatureLook
 0x004D3F17 jmp_run 0x004D3DB5  # CreatureLook
 0x004D3F39 jmp_run 0x004D3F17  # CreatureLook
-0x004D3FAA call_indirect 0x008AE03C  # CreatureLook: __imp__DirectXSetupGetVersion
-0x004D425A call_indirect 0x008AE01C  # CreatureLook: __imp__TrackMouseEvent@4
+0x004D3FAA call_indirect 0x008AE03C  # CreatureLook: __imp__DirectXSetupGetVersion@8
+0x004D425A call_indirect 0x008AE01C  # CreatureLook: __imp___TrackMouseEvent@4
 0x004D43D1 jmp_run 0x004D425A  # CreatureLook
 0x004D4551 jmp_run 0x004D43D1  # CreatureLook
 0x004D45F6 jmp_run 0x004D4551  # CreatureLook
@@ -1341,12 +1341,17 @@
 0x004D5757 jmp_run 0x004D56E7  # CreatureMentalActionTests
 0x004D5793 jmp_run 0x004D5757  # CreatureMentalActionTests
 0x004D57BA call_indirect 0x008AE3E0  # CreatureMentalActionTests
+0x004D5813 padding_bytes 0083c408f7d81bc0e99affffff  # CreatureMentalAgenda
+0x004D583B call_rel32 0x00403C49  # CreatureMentalAgenda
+0x004D5A24 padding_bytes 90c705283fd000ffffffffc3  # CreatureMentalAgenda
+0x004D5B87 padding_bytes 5f8bc65e5d5bc20400  # CreatureMentalAgenda
+0x004D5BCB call_rel32 0x00403C49  # CreatureMentalAgenda
 0x004D5C23 copy_run 0x004D5BCB  # CreatureMentalAttribute
 0x004D5C4B call_rel32 0x00403C49  # CreatureMentalAttribute
 0x004D5D97 jmp_run 0x004D5C4B  # CreatureMentalAttribute
 0x004D5DE5 copy_run 0x004D5D97  # CreatureMentalAttribute
 0x004D5EE7 copy_run 0x004D5DE5  # CreatureMentalAttribute
-0x004D5F0A call_indirect 0x008AE8C8  # CreatureMentalAttribute: __imp__waveInUnprepareHeader@4
+0x004D5F0A call_indirect 0x008AE8C8  # CreatureMentalAttribute: __imp__waveInUnprepareHeader@12
 0x004D5FDB call_rel32 0x00403C49  # CreatureMentalAttribute
 0x004D5FF8 jmp_run 0x004D5FDB  # CreatureMentalAttribute
 0x004D6094 jmp_run 0x004D5FF8  # CreatureMentalAttribute
@@ -1512,14 +1517,14 @@
 0x004E5AB5 padding_bytes c70518c1d200e98bffffff  # CreatureMentalObjectTests
 0x004E5B82 padding_bytes 078bcfff90dc0100005f5bc20800  # CreatureMentalObjectTests
 0x004E5BA8 padding_bytes 5f5e33c05dc20800  # CreatureMentalObjectTests
-0x004E5CEA call_indirect 0x008AE024  # CreatureMentalObjectTests: __imp__DirectDrawCreate@4
+0x004E5CEA call_indirect 0x008AE024  # CreatureMentalObjectTests: __imp__DirectDrawCreate@12
 0x004E5DAB call_rel32 0x00403C49  # CreatureMentalObjectTests
-0x004E5ECA call_indirect 0x008AE12C  # CreatureMentalObjectTests: __imp__ImmNotifyIME@4
+0x004E5ECA call_indirect 0x008AE12C  # CreatureMentalObjectTests: __imp__ImmNotifyIME@16
 0x004E5EE5 padding_bytes 005ec2040033c05ec20400  # CreatureMentalObjectTests
 0x004E5FF8 padding_bytes 0f95c1e9e5feffff  # CreatureMentalObjectTests
 0x004E6076 padding_bytes 5ec2040033e978ffffff  # CreatureMentalObjectTests
 0x004E6157 padding_bytes 04005f33e916ffffff  # CreatureMentalObjectTests
-0x004E61AA call_indirect 0x008AE8F4  # CreatureMentalObjectTests: __imp__WSAGetLastError@4
+0x004E61AA call_indirect 0x008AE8F4  # CreatureMentalObjectTests: __imp__WSAGetLastError@0
 0x004E6237 padding_bytes 33c05e83e96affffff  # CreatureMentalObjectTests
 0x004E6262 padding_bytes 010000005ec2040033c05ec20400  # CreatureMentalObjectTests
 0x004E6296 padding_bytes 0000c20400e9c2ffffff  # CreatureMentalObjectTests
@@ -1563,7 +1568,7 @@
 0x004EBFCB call_rel32 0x00403C49  # CreatureMimic
 0x004EC075 padding_bytes c70544c1d200e94bffffff  # CreatureMimic
 0x004EC0A3 padding_bytes 8bcee8f3a8f4ff4f75f05f5ec3  # CreatureMimic
-0x004EC0CA call_indirect 0x008AE03C  # CreatureMimic: __imp__DirectXSetupGetVersion
+0x004EC0CA call_indirect 0x008AE03C  # CreatureMimic: __imp__DirectXSetupGetVersion@8
 0x004EC17B call_rel32 0x00403C49  # CreatureMimic
 0x004EC42B call_rel32 0x00403C49  # CreatureMimic
 0x004EC468 padding_bytes 085f5e5b83c408c3  # CreatureMimic
@@ -1896,7 +1901,7 @@
 0x0052688B call_rel32 0x00403C49  # EditorIconPlace
 0x005268E4 padding_bytes 8b068bceff10db005f5e5bc3  # EditorIconPlace
 0x0052691B call_rel32 0x00403C49  # EditorIconPlace
-0x00527B1A call_indirect 0x008AE934  # EditorPhysics: __imp__DeleteObject@4
+0x00527B1A call_indirect 0x008AE934  # EditorPhysics: __imp__bind@12
 0x00527C96 padding_bytes 00005f5e5de97afeffff  # EditorPhysics
 0x00527D59 padding_bytes 5d5be936ffffff  # EditorPhysics
 0x00528D6A call_indirect 0x008AE7BC  # ExtraFeatures: __imp_??0CP5DLL@@QAE@XZ
@@ -2019,7 +2024,7 @@
 0x00535F9B call_rel32 0x00403C49  # FootBall
 0x00535FF4 jmp_run 0x00535F9B  # FootBall
 0x005360A4 copy_run 0x00535FF4  # FootBall
-0x0053614A call_indirect 0x008AE03C  # FootBall: __imp__DirectXSetupGetVersion
+0x0053614A call_indirect 0x008AE03C  # FootBall: __imp__DirectXSetupGetVersion@8
 0x005361D3 jmp_run 0x0053614A  # FootBall
 0x00536263 copy_run 0x00536263  # FootBall
 0x005362E6 copy_run 0x0047C197  # FootBall
@@ -2815,6 +2820,11 @@
 0x005F7645 padding_bytes ff00a18818db005ec20c00  # LoaderAnon
 0x005F7679 padding_bytes d402e9c5ffffff  # LoaderAnon
 0x005F76D4 padding_bytes 01000085c075eee999ffffff  # LoaderAnon
+0x005F772B padding_bytes 5e5dc20c00  # LoadingScreen
+0x005F7775 padding_bytes c7059428db00e9abffffff  # LoadingScreen
+0x005F7857 padding_bytes a028db00e915ffffff  # LoadingScreen
+0x005F8728 padding_bytes db00000000005ec3  # LoadingScreen
+0x005F88D5 padding_bytes 5f5e5d5b81c4e948feffff  # LoadingScreen
 0x005F8C6B copy_run 0x005F88D5  # Lobbybox
 0x005F8C95 jmp_run 0x005F8C6B  # Lobbybox
 0x005F95EA copy_run 0x005F8C93  # Lobbybox
@@ -5670,6 +5680,13 @@
 0x0076C2F4 jmp_run 0x0076C268  # VillagerReaction
 0x0076C315 jmp_run 0x0076C2F4  # VillagerReaction
 0x0076C388 padding_bytes e89e3b0000c20800  # VillagerReaction
+0x0076D9B3 padding_bytes ff5f5eb801000000e99affffff  # VillagerShepherd
+0x0076DA65 padding_bytes f4a3a100d91d0cb0e300c3  # VillagerShepherd
+0x0076DC09 padding_bytes 5ec35f33c05ec3  # VillagerShepherd
+0x0076DC95 padding_bytes e8080000b801e969ffffff  # VillagerShepherd
+0x0076DEB6 padding_bytes ffff5f33c0e9d5fdffff  # VillagerShepherd
+0x0076E20A padding_bytes b801000000c3  # VillagerShepherd
+0x0076E246 padding_bytes 5bc35eb8010000005bc3  # VillagerShepherd
 0x007707B6 jmp_run 0x007706F9  # VillagerTrader
 0x00770813 jmp_run 0x007707B6  # VillagerWorshipper
 0x0077083B call_rel32 0x004034F9  # VillagerWorshipper

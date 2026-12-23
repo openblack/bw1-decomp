@@ -18,7 +18,7 @@
 #include <Lionhead/LH3DLib/development/LH3DStorm.h>  /* For LH3DStorm::CreateStorm */
 #include <Lionhead/LH3DLib/development/LH3DText.h>   /* For CHAR2WCHAR */
 #include <LHALL/Released/Headers/LHReleasedOSFile.h> /* For class LHReleasedOSFile */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>          /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>          /* For LHSys */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>             /* For LHKeyToAsciiTable, operator new */
 
 #include "Abode.h"
@@ -455,16 +455,15 @@ LH_RETURN __cdecl GSetup::MapCommandProcess(long command, LHScriptPramX<char>* p
 bool32_t GSetup::LoadMapScript()
 {
 #ifdef VERSION_BW1WCI
-	return LHSys::TheSystem.script.Load(GGame::g_game->settings->MapPath, MapCommands, MapCommandProcess, NULL) ==
-	       LH_OK;
+	return LHSys.script.Load(GGame::g_game->settings->MapPath, MapCommands, MapCommandProcess, NULL) == LH_OK;
 #else
-	return LHSys::TheSystem.script.Load(".\\Scripts\\Map.txt", MapCommands, MapCommandProcess, NULL) == LH_OK;
+	return LHSys.script.Load(".\\Scripts\\Map.txt", MapCommands, MapCommandProcess, NULL) == LH_OK;
 #endif
 }
 
 bool32_t GSetup::LoadEmptyMapScript()
 {
-	return LHSys::TheSystem.script.Load(".\\Scripts\\EmptyMap.txt", MapCommands, MapCommandProcess, NULL) == LH_OK;
+	return LHSys.script.Load(".\\Scripts\\EmptyMap.txt", MapCommands, MapCommandProcess, NULL) == LH_OK;
 }
 
 void GSetup::SaveVersion(LHOSFile& file)
@@ -481,8 +480,8 @@ char* GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS command)
 
 LH_RETURN GSetup::ProcessOneMapLine(char* line)
 {
-	LHSys::TheSystem.script.SetVariables(FeatureMapCommands, FeatureMapCommandProcess, NULL);
-	return LHSys::TheSystem.script.ScanLine(line);
+	LHSys.script.SetVariables(FeatureMapCommands, FeatureMapCommandProcess, NULL);
+	return LHSys.script.ScanLine(line);
 }
 
 LH_RETURN __cdecl GSetup::FeatureMapCommandProcess(long command, LHScriptPramX<char>* params)
@@ -1682,7 +1681,7 @@ LH_RETURN GSetup::LoadMapFeatures(char* file_name)
 	LoadedMapVersion = 0.0f;
 	LastObject = NULL;
 	GLandBalance::Init();
-	LH_RETURN result = LHSys::TheSystem.script.Load(pendingName, FeatureMapCommands, FeatureMapCommandProcess, NULL);
+	LH_RETURN result = LHSys.script.Load(pendingName, FeatureMapCommands, FeatureMapCommandProcess, NULL);
 	Town::AsssignTownFeature();
 	GGame::g_game->Birthday();
 	GPlayer::PostLoadCleanup();
@@ -1753,7 +1752,7 @@ LH_RETURN GSetup::LoadMapFeaturesAt(const MapCoords* offset, int player_number, 
 	ScriptPlayerOverride = player_number;
 	ScriptTribeOverride = tribe;
 	LastObject = NULL;
-	return LHSys::TheSystem.script.Load(file_name, FeatureMapCommands, FeatureMapCommandProcess, NULL);
+	return LHSys.script.Load(file_name, FeatureMapCommands, FeatureMapCommandProcess, NULL);
 }
 
 bool32_t GSetup::SaveAllMap(char* file_name)
@@ -1969,7 +1968,7 @@ LH_RETURN __cdecl GSetup::BrushSizeCommandProcess(long command, LHScriptPramX<ch
 
 bool32_t GSetup::LoadBrushSize(char* file_name)
 {
-	return LHSys::TheSystem.script.Load(file_name, FeatureMapCommands, BrushSizeCommandProcess, NULL) == LH_OK;
+	return LHSys.script.Load(file_name, FeatureMapCommands, BrushSizeCommandProcess, NULL) == LH_OK;
 }
 
 bool32_t GSetup::SaveMapRegion(char* file_name, const MapCoords& corner_a, const MapCoords& corner_b)
@@ -2042,7 +2041,7 @@ bool32_t GSetup::LoadMapFeaturesForPlayer(char* file_name, const MapCoords* offs
 	}
 	ScriptTribeOverride = SCRIPT_OVERRIDE_NONE;
 	LastObject = NULL;
-	return LHSys::TheSystem.script.Load(file_name, FeatureMapCommands, FeatureMapCommandProcess, NULL) == LH_OK;
+	return LHSys.script.Load(file_name, FeatureMapCommands, FeatureMapCommandProcess, NULL) == LH_OK;
 }
 
 bool32_t GSetup::SaveTownFile(char* file_name, Town* town)
@@ -2101,33 +2100,33 @@ void wcscpy_with_return_convert(wchar_t* dst, wchar_t* src)
 bool32_t GSetup::LoadTextScripts()
 {
 #ifdef VERSION_BW1W100
-	return LHSys::TheSystem.wscript.Load("scripts/InfoScript2.txt", FeatureTextCommands, feature_text_command_process,
-	                                     NULL) == LH_OK;
+	return LHSys.wscript.Load("scripts/InfoScript2.txt", FeatureTextCommands, feature_text_command_process, NULL) ==
+	       LH_OK;
 #else
 #if defined(VERSION_BW1W130)
-	if (LHSys::TheSystem.GloveActive)
+	if (LHSystem::GloveActive)
 	{
-		if (LHSys::TheSystem.wscript.Load("scripts/InfoScript2Glove.txt", FeatureTextCommands,
-		                                  feature_text_command_process, NULL) == LH_OK)
+		if (LHSys.wscript.Load("scripts/InfoScript2Glove.txt", FeatureTextCommands, feature_text_command_process,
+		                       NULL) == LH_OK)
 		{
-			LHSys::TheSystem.wscript.Load("scripts/InfoScriptPatch2.txt", FeatureTextCommands,
-			                              feature_text_command_process_patch, NULL);
-			LHSys::TheSystem.wscript.Load("scripts/InfoScriptMultiplayer2.txt", FeatureTextCommands,
-			                              feature_text_command_process_multiplayer, NULL);
+			LHSys.wscript.Load("scripts/InfoScriptPatch2.txt", FeatureTextCommands, feature_text_command_process_patch,
+			                   NULL);
+			LHSys.wscript.Load("scripts/InfoScriptMultiplayer2.txt", FeatureTextCommands,
+			                   feature_text_command_process_multiplayer, NULL);
 			return true;
 		}
 	}
 	else
 #endif
 	{
-		if (LHSys::TheSystem.wscript.Load("scripts/InfoScript2.txt", FeatureTextCommands, feature_text_command_process,
-		                                  NULL) == LH_OK)
+		if (LHSys.wscript.Load("scripts/InfoScript2.txt", FeatureTextCommands, feature_text_command_process, NULL) ==
+		    LH_OK)
 		{
-			LHSys::TheSystem.wscript.Load("scripts/InfoScriptPatch2.txt", FeatureTextCommands,
-			                              feature_text_command_process_patch, NULL);
+			LHSys.wscript.Load("scripts/InfoScriptPatch2.txt", FeatureTextCommands, feature_text_command_process_patch,
+			                   NULL);
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-			LHSys::TheSystem.wscript.Load("scripts/InfoScriptMultiplayer2.txt", FeatureTextCommands,
-			                              feature_text_command_process_multiplayer, NULL);
+			LHSys.wscript.Load("scripts/InfoScriptMultiplayer2.txt", FeatureTextCommands,
+			                   feature_text_command_process_multiplayer, NULL);
 #endif
 			return true;
 		}

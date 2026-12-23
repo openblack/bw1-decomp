@@ -15,7 +15,7 @@ LH_RETURN LHLoadBMP(char* file_name, LHSprite* sprite)
 	char      path[256];
 	BITMAP    bm;
 	LH_RETURN result = LH_ERROR;
-	bool32_t  is16 = LHSys::GetScreen().Depth() == LH_SCREEN_DEPTH_16;
+	bool32_t  is16 = LHSystem::GetScreen().Depth() == LH_SCREEN_DEPTH_16;
 	strcpy(path, file_name);
 	HBITMAP bitmap = (HBITMAP)LoadImageA(NULL, path, IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE | LR_CREATEDIBSECTION);
 	if (bitmap == NULL)
@@ -30,7 +30,7 @@ LH_RETURN LHLoadBMP(char* file_name, LHSprite* sprite)
 	{
 		long     rowBytes = bm.bmWidth * bm.bmBitsPixel / CHAR_BIT;
 		long     stride = is16 ? bm.bmWidth * sizeof(LHPixel16) : rowBytes;
-		uint8_t* pixels = (uint8_t*)LHSys::TheSystem.mem.Alloc(bm.bmHeight * stride);
+		uint8_t* pixels = (uint8_t*)LHSys.mem.Alloc(bm.bmHeight * stride);
 		if (pixels != NULL)
 		{
 			sprite->PixelData = pixels;
@@ -88,7 +88,7 @@ LH_RETURN LHLoadABMP(char* file_name, LHSprite* sprite, unsigned long unused)
 	if (dc != NULL && SelectObject(dc, bitmap) != NULL && GetObjectA(bitmap, sizeof(BITMAP), &bm) != 0)
 	{
 		long     rowBytes = bm.bmWidth * bm.bmBitsPixel / CHAR_BIT;
-		uint8_t* pixels = (uint8_t*)LHSys::TheSystem.mem.Alloc(bm.bmHeight * rowBytes);
+		uint8_t* pixels = (uint8_t*)LHSys.mem.Alloc(bm.bmHeight * rowBytes);
 		if (pixels != NULL)
 		{
 			sprite->PixelData = pixels;
@@ -227,7 +227,7 @@ LH_RETURN LHConvert::ToSprites(char* file_name, LHSpriteList* sprite_list, LHCol
 	if (sprite_count != NULL)
 		*sprite_count = spriteCount;
 	if (sprite.PixelData != NULL)
-		LHSys::TheSystem.mem.Free(sprite.PixelData);
+		LHSys.mem.Free(sprite.PixelData);
 	return LH_OK;
 cleanup:
 	if (newSprites != NULL)
@@ -236,12 +236,12 @@ cleanup:
 		for (long i = 0; i < spriteCount; i++, created++)
 		{
 			if (created->PixelData != NULL)
-				LHSys::TheSystem.mem.Free(created->PixelData);
+				LHSys.mem.Free(created->PixelData);
 		}
-		LHSys::TheSystem.mem.Free(sprite_list->Sprites);
+		LHSys.mem.Free(sprite_list->Sprites);
 	}
 	if (sprite.PixelData != NULL)
-		LHSys::TheSystem.mem.Free(sprite.PixelData);
+		LHSys.mem.Free(sprite.PixelData);
 	return result;
 }
 
@@ -280,7 +280,7 @@ LH_RETURN LHConvert::CopySpriteIn24To16(LHSprite* sprite, long width, long heigh
 {
 	sprite->Width = width;
 	sprite->Height = height;
-	LHPixel16* dst = (LHPixel16*)LHSys::TheSystem.mem.Alloc(width * height * sizeof(LHPixel16));
+	LHPixel16* dst = (LHPixel16*)LHSys.mem.Alloc(width * height * sizeof(LHPixel16));
 	if (dst == NULL)
 		return LH_NO_MEMORY;
 	sprite->PixelData = (uint8_t*)dst;
@@ -304,7 +304,7 @@ LH_RETURN LHConvert::CopySpriteIn24(LHSprite* sprite, long width, long height, L
 {
 	sprite->Width = width;
 	sprite->Height = height;
-	LHColor* dst = (LHColor*)LHSys::TheSystem.mem.Alloc(width * height * sizeof(LHColor));
+	LHColor* dst = (LHColor*)LHSys.mem.Alloc(width * height * sizeof(LHColor));
 	if (dst == NULL)
 		return LH_NO_MEMORY;
 	sprite->PixelData = (uint8_t*)dst;

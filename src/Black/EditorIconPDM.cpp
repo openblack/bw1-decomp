@@ -102,7 +102,7 @@ EditorIconPDM* EditorIconPDM::AddPDM(char* text, int reserved, unsigned long fla
 	EditorIconPDM* pdm = CreatePDM(GetPDMRegion(), text, reserved, flags);
 	if (pdm != NULL)
 	{
-		Items.AddToEnd(pdm);
+		Items.AddToLast(pdm);
 		return pdm;
 	}
 	return NULL;
@@ -110,7 +110,7 @@ EditorIconPDM* EditorIconPDM::AddPDM(char* text, int reserved, unsigned long fla
 
 EditorIconShow* EditorIconPDM::AddItem(EditorIconShow* item)
 {
-	Items.AddToEnd(item);
+	Items.AddToLast(item);
 	return item;
 }
 

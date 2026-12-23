@@ -639,7 +639,7 @@ void MapList::GenerateFromFilesOnDisk()
 			details->TakeFromString(line);
 			if (details->AreWeOnDisk(true))
 			{
-				Landscapes.AddToEnd(details);
+				Landscapes.AddToLast(details);
 			}
 		}
 		fclose(file);
@@ -680,7 +680,7 @@ void MapList::Decode(char* encoded)
 			}
 			LandscapeDetails* details = NEW(690) LandscapeDetails;
 			strcpy(details->FileName, name);
-			Landscapes.AddToEnd(details);
+			Landscapes.AddToLast(details);
 			memset(name, 0, 2 * sizeof(name));
 			nameLength = 0;
 			if (encoded[i] == '\0')
@@ -950,7 +950,7 @@ void ServerLandscapeMap::SaveServerThumbnail(char* description)
 				point->Player = player;
 				point->X = (cellZ - minCoord) / 2;
 				point->Y = (cellX - minCoord) / 2;
-				citadels.AddToEnd(point);
+				citadels.AddToLast(point);
 			}
 			for (Town* town = owner->towns.head; town != NULL; town = town->next)
 			{
@@ -961,7 +961,7 @@ void ServerLandscapeMap::SaveServerThumbnail(char* description)
 				point->Player = player;
 				point->X = (cellZ - minCoord) / 2;
 				point->Y = (cellX - minCoord) / 2;
-				towns.AddToEnd(point);
+				towns.AddToLast(point);
 			}
 		}
 	}

@@ -68,7 +68,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 006c8ac0 BW1M119 01483670
+	// BW1W120 006c8ae0 BW1M119 01483670
 	virtual ~RenderParticleGJMesh();
 	// BW1W120 0067c150 BW1M119 013f5b00
 	virtual void DrawAt(const DrawData& data);
@@ -92,7 +92,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 006c8b90 BW1M119 014834c0
+	// BW1W120 006c8bb0 BW1M119 014834c0
 	virtual ~RenderParticleGJMeshRotatingUV();
 	// BW1W120 0067cba0 BW1M119 013f5980
 	virtual void DrawAt(const DrawData& data);
@@ -114,7 +114,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 006c9ed0 BW1M119 01481a60
+	// BW1W120 006c9fc0 BW1M119 01481a60
 	virtual ~RenderParticleGameObject();
 	// BW1W120 006c9ec0 BW1M119 0142bf20
 	virtual char* GetDebugText();
@@ -157,7 +157,7 @@ public:
 	virtual Object* GetGameObject();
 	// BW1W120 006c81b0 BW1M119 01484ab0
 	virtual void DrawAt(const DrawData& data);
-	// BW1W120 006c8130 BW1M119 01484b90
+	// BW1W120 006c8190 BW1M119 01484b90
 	virtual ~RenderParticleGameObjectRef();
 	// BW1W120 006c8120 BW1M119 0142c0f0
 	virtual char* GetDebugText();
@@ -213,7 +213,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 006c9cc0 BW1M119 014824c0
+	// BW1W120 006c9ce0 BW1M119 014824c0
 	virtual ~RenderParticleMist();
 	// BW1W120 006c9cb0 BW1M119 0142c6d0
 	virtual char* GetDebugText();
@@ -251,7 +251,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 006ca750 BW1M119 01480cd0
+	// BW1W120 006ca770 BW1M119 01480cd0
 	virtual ~RenderParticleVolBlendMesh();
 	// BW1W120 0067ccb0 BW1M119 013f52e0
 	virtual void DrawAt(const DrawData& data);

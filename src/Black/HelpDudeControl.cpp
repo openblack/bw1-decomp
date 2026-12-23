@@ -8,7 +8,7 @@
 #include <Lionhead/LH3DLib/development/LH3DRender.h>   /* For LH3DRender */
 #include <Lionhead/LH3DLib/development/LH3DTech.h>     /* For LH3DTech::g_delta_time */
 #include <Lionhead/LH3DLib/development/LH3DTexture.h>  /* For struct LH3DTexture */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>            /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>            /* For LHSys */
 #include <chlasm/HelpTextEnums.h>                      /* For HELP_TEXT_LAST */
 
 #include "Game.h"                 /* For GGame */
@@ -47,8 +47,8 @@ void HelpDudeControl::Uninit()
 
 LHCoord HelpDudeControl::GetHomePos(HELPDUDE_ENUM dude)
 {
-	int     width = LHSys::TheSystem.screen.width;
-	int     height = LHSys::TheSystem.screen.height;
+	int     width = LHSys.screen.width;
+	int     height = LHSys.screen.height;
 	int     bestDistance = HELPDUDE_HOME_FAR_RADIUS * HELPDUDE_HOME_FAR_RADIUS;
 	LHCoord best;
 	LHCoord pos;
@@ -85,9 +85,9 @@ void HelpDudeControl::ClingDude(HELPDUDE_ENUM dude, float x, float y)
 		}
 		States[dude] = HELPDUDE_CONTROL_STATE_CLINGING;
 		StateTimes[dude] = 0.0f;
-		Dudes[dude]->SetEmotion(0, 1.0f);
+		Dudes[dude]->SetEmotion(HELPDUDE_EMOTION_NORMAL, 1.0f);
 	}
-	float halfWidth = LHSys::TheSystem.screen.width / 2;
+	float halfWidth = LHSys.screen.width / 2;
 	if (x == 0.0f && y == 0.0f)
 	{
 		y = 0.0f;
@@ -103,7 +103,7 @@ void HelpDudeControl::ClingDude(HELPDUDE_ENUM dude, float x, float y)
 	else
 	{
 		x = x / halfWidth - 1.0f;
-		y = (y - LHSys::TheSystem.screen.height / 2) / halfWidth;
+		y = (y - LHSys.screen.height / 2) / halfWidth;
 	}
 	Dudes[dude]->SetCling(x, y, jump);
 }
@@ -111,22 +111,22 @@ void HelpDudeControl::ClingDude(HELPDUDE_ENUM dude, float x, float y)
 #ifndef VERSION_BW1W100
 void HelpDudeControl::GetPos(HELPDUDE_ENUM dude, float* x, float* y)
 {
-	float halfWidth = LHSys::TheSystem.screen.width / 2;
-	*x = Dudes[dude]->HoverX.GetCurrentValue() * halfWidth + LHSys::TheSystem.screen.width / 2;
-	*y = Dudes[dude]->HoverY.GetCurrentValue() * halfWidth + LHSys::TheSystem.screen.height / 2;
+	float halfWidth = LHSys.screen.width / 2;
+	*x = Dudes[dude]->HoverX.GetCurrentValue() * halfWidth + LHSys.screen.width / 2;
+	*y = Dudes[dude]->HoverY.GetCurrentValue() * halfWidth + LHSys.screen.height / 2;
 }
 #endif
 
 float HelpDudeControl::GetPosX(HELPDUDE_ENUM dude)
 {
-	float halfWidth = LHSys::TheSystem.screen.width / 2;
-	return Dudes[dude]->HoverX.GetCurrentValue() * halfWidth + LHSys::TheSystem.screen.width / 2;
+	float halfWidth = LHSys.screen.width / 2;
+	return Dudes[dude]->HoverX.GetCurrentValue() * halfWidth + LHSys.screen.width / 2;
 }
 
 float HelpDudeControl::GetPosY(HELPDUDE_ENUM dude)
 {
-	float halfWidth = LHSys::TheSystem.screen.width / 2;
-	return Dudes[dude]->HoverY.GetCurrentValue() * halfWidth + LHSys::TheSystem.screen.height / 2;
+	float halfWidth = LHSys.screen.width / 2;
+	return Dudes[dude]->HoverY.GetCurrentValue() * halfWidth + LHSys.screen.height / 2;
 }
 
 void HelpDudeControl::PlayAnimAtPos(HELPDUDE_ENUM dude, float x, float y, ANIMLIST anim, float speed)
@@ -143,9 +143,9 @@ void HelpDudeControl::PlayAnimAtPos(HELPDUDE_ENUM dude, float x, float y, ANIMLI
 		}
 		return;
 	}
-	float halfWidth = LHSys::TheSystem.screen.width / 2;
-	float px = (x - LHSys::TheSystem.screen.width / 2) / halfWidth;
-	float py = (y - LHSys::TheSystem.screen.height / 2) / halfWidth;
+	float halfWidth = LHSys.screen.width / 2;
+	float px = (x - LHSys.screen.width / 2) / halfWidth;
+	float py = (y - LHSys.screen.height / 2) / halfWidth;
 	Dudes[dude]->PlayAnimAtPos(px, py, anim, speed);
 }
 
@@ -164,8 +164,8 @@ bool32_t HelpDudeControl::IsHome(HELPDUDE_ENUM dude)
 
 void HelpDudeControl::EmitDude(HELPDUDE_ENUM dude)
 {
-	int width = LHSys::TheSystem.screen.width;
-	int height = LHSys::TheSystem.screen.height;
+	int width = LHSys.screen.width;
+	int height = LHSys.screen.height;
 	Dudes[dude]->TargetVisibility = 1.0f;
 	if (States[dude] == HELPDUDE_CONTROL_STATE_HOME || States[dude] == HELPDUDE_CONTROL_STATE_LEAVING)
 	{
@@ -174,21 +174,21 @@ void HelpDudeControl::EmitDude(HELPDUDE_ENUM dude)
 		Dudes[dude]->SetPos(GetHomePos(dude));
 		Dudes[dude]->FlyTo2D(
 			LHCoord(GRand::LocalRand(width / 2) + width / 4, GRand::LocalRand(height / 2) + height / 4), 1.0f, true);
-		Dudes[dude]->SetEmotion(0, 1.0f);
+		Dudes[dude]->SetEmotion(HELPDUDE_EMOTION_NORMAL, 1.0f);
 	}
 	else if (States[dude] == HELPDUDE_CONTROL_STATE_CLINGING)
 	{
 		Dudes[dude]->FlyTo2D(
 			LHCoord(GRand::LocalRand(width / 3) + width / 3, GRand::LocalRand(height / 3) + height / 3), 1.0f, true);
-		Dudes[dude]->SetEmotion(0, 1.0f);
+		Dudes[dude]->SetEmotion(HELPDUDE_EMOTION_NORMAL, 1.0f);
 	}
 	Dudes[dude]->ResetTrail();
 }
 
 void HelpDudeControl::MakeAppear(HELPDUDE_ENUM dude)
 {
-	int     width = LHSys::TheSystem.screen.width;
-	int     height = LHSys::TheSystem.screen.height;
+	int     width = LHSys.screen.width;
+	int     height = LHSys.screen.height;
 	LHCoord pos = dude == HELPDUDE_GOOD ? LHCoord(width / 4, height / 2) : LHCoord(width * 3 / 4, height / 2);
 	if (States[dude] == HELPDUDE_CONTROL_STATE_HOME || States[dude] == HELPDUDE_CONTROL_STATE_LEAVING)
 	{
@@ -198,14 +198,14 @@ void HelpDudeControl::MakeAppear(HELPDUDE_ENUM dude)
 		Dudes[dude]->Visibility = 0.0f;
 		Dudes[dude]->TriggerSmoke();
 		Dudes[dude]->TargetVisibility = 1.0f;
-		Dudes[dude]->SetEmotion(0, 1.0f);
+		Dudes[dude]->SetEmotion(HELPDUDE_EMOTION_NORMAL, 1.0f);
 		Dudes[dude]->PointBlend = 0.0f;
 		Dudes[dude]->FlyToPoint = 0.0f;
 	}
 	else if (States[dude] == HELPDUDE_CONTROL_STATE_CLINGING)
 	{
 		Dudes[dude]->FlyTo2D(pos, 1.0f, true);
-		Dudes[dude]->SetEmotion(0, 1.0f);
+		Dudes[dude]->SetEmotion(HELPDUDE_EMOTION_NORMAL, 1.0f);
 		Dudes[dude]->PointBlend = 0.0f;
 		Dudes[dude]->FlyToPoint = 0.0f;
 	}
@@ -345,7 +345,7 @@ void HelpDudeControl::InterruptTalking(HELPDUDE_ENUM dude, bool32_t cough)
 		}
 #ifdef VERSION_BW1W130
 		int sample;
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			sample = GloveHelpTextSamples[text].Sample;
 		}

@@ -74,7 +74,7 @@ struct AnonGroup
 	AnonGroup* Next;
 	uint32_t   field_0x90;
 
-	// BW1WCI inlined BW1MCI119 011a5850
+	// BW1WCI 0042f840 BW1MCI119 011a5850
 	~AnonGroup()
 	{
 		delete Fields;

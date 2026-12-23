@@ -59,7 +59,7 @@ public:
 	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_FEATURE; }
 	// BW1W120 00422e80 BW1M119 010d6380
 	virtual char* GetDebugText() { return "Feature:"; }
-	// BW1W120 inlined BW1M119 010ab260
+	// BW1W120 00422e90 BW1M119 010ab260
 	~Feature() {}
 	// BW1W120 005273b0 BW1M119 010d5e20
 	virtual GPlayer* GetPlayer();

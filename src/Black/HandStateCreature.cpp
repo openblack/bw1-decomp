@@ -17,7 +17,7 @@
 
 #include <windows.h>
 
-#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys */
 
 #include "ColourConstants.h"  /* For White */
 #include "ControlHand.h"      /* For CHand */
@@ -90,7 +90,7 @@ HandStateCreature::HandStateCreature(CHand* hand) : HandState(hand) {}
 void HandStateCreature::Enter()
 {
 	GInterface* gameInterface = GGame::g_game->MyInterface();
-	Creature*   creature = dynamic_cast<Creature*>(gameInterface->interface_collide.GetObjectA());
+	Creature*   creature = dynamic_cast<Creature*>(gameInterface->GetHandRenderCollide().GetObjectA());
 	if (creature == NULL)
 	{
 		return;
@@ -170,7 +170,7 @@ void HandStateCreature::Update(float dt, LHMatrix* buffer)
 	LHPoint handOffset = handWorldPos - creaturePos;
 	GGame::g_game->GetCamera();
 	LHPoint creatureCameraPos = *LH3DTech::GetCameraPosition();
-	float   distance = creatureCameraPos.GetDistance(anusPos) - size * 0.25f;
+	float   distance = creatureCameraPos.GetRange(anusPos) - size * 0.25f;
 	if (DistanceFromViewZoomer.GetCurrentValue() > distance)
 	{
 		DistanceFromViewZoomer.SetPosition(distance);
@@ -181,7 +181,7 @@ void HandStateCreature::Update(float dt, LHMatrix* buffer)
 	LHPoint flatOffset = handTarget - creaturePos;
 	flatOffset.y = 0.0f;
 
-	int halfWidth = LHSys::TheSystem.screen.width / 2;
+	int halfWidth = LHSys.screen.width / 2;
 	int previousX = Hand->PreviousScreenPos.x - halfWidth;
 	int currentX = Hand->ScreenPos.x - halfWidth;
 	SlapTimer += GGame::g_game->TimeInc;
@@ -450,7 +450,7 @@ void HandStateCreature::Update(float dt, LHMatrix* buffer)
 	LHPoint forward((float)sin(heading), 0.0f, -(float)cos(heading));
 	LHPoint right;
 	right = forward ^ up;
-	right.Normalise();
+	right.Normalize();
 	forward = up ^ right;
 
 	LHMatrix rotation;

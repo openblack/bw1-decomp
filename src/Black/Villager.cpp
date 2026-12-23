@@ -1955,7 +1955,7 @@ uint32_t Villager::ApplyThisToObject(GInterfaceStatus* status, Object* object, G
 			ValueSpinner* spinner = NEW(2470) ValueSpinner;
 			char          text[16];
 			sprintf(text, "%3.0f", value);
-			const MapCoords& spinnerPos = GGame::g_game->MyInterface()->interface_collide.pos;
+			const MapCoords& spinnerPos = GGame::g_game->MyInterface()->GetHandRenderCollidePos();
 			LHPoint          point;
 			point.y = spinnerPos.Altitude() + LH3DIsland::GetAltitude(spinnerPos);
 			point.x = spinnerPos.WholeX() * (MAP_COORDS_METRES_PER_CELL / MAP_COORDS_UNITS_PER_CELL);
@@ -2237,7 +2237,7 @@ void Villager::SetStateSpeed(uint8_t state)
 	}
 	Town*    town = GetTown();
 	GPlayer* player = GetPlayer();
-	float    playerScale = player != NULL ? max(player->MaxTribalPower[4], 0.1f) : 1.0f;
+	float    playerScale = player != NULL ? max(player->GetWonderValue(TRIBE_TYPE_INDIAN), 0.1f) : 1.0f;
 	float    speedScale = GLandBalance::Values.Value[GLandBalance::LAND_BALANCE_VILLAGER_SPEEDUP] * playerScale;
 	if (town != NULL && player != NULL && player != GGame::g_game->GetNeutralPlayer())
 	{

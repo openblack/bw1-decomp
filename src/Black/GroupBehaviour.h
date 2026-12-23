@@ -142,9 +142,9 @@ public:
 
 	// Override methods
 
-	// BW1W120 0050cc80 BW1M119 inlined
+	// BW1W120 0050cc80 BW1M119 null
 	virtual ~DanceEditState();
-	// BW1W120 0050cc90 BW1M119 inlined
+	// BW1W120 0050cc90 BW1M119 null
 	virtual void ToBeDeleted(int delete_now);
 
 	// Constructors

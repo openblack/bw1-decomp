@@ -87,14 +87,14 @@ enum MPFE_CREATE_GAME_CONTROL_ID
 	MPFE_CREATE_GAME_CONTROL_ID_MORE_PLAYERS = 12,
 };
 
-// BW1W120 006289e0 BW1M119 inlined
+// BW1W120 006289e0 BW1M119 013a69c0
 static void OnClickBack(SetupBox* box, SetupControl* control);
-// BW1W120 006289f0 BW1M119 inlined
-static void OnClickNext(SetupBox* box, SetupControl* control);
-// BW1W120 00628c00 BW1M119 inlined
+// BW1W120 006289f0 BW1M119 013a6750
+static void OnClickJoin(SetupBox* box, SetupControl* control);
+// BW1W120 00628c00 BW1M119 013a6500
 static void OnClickChannelList(SetupBox* box, SetupControl* control);
-// BW1W120 00628df0 BW1M119 inlined
-static void OnClickRefresh(SetupBox* box, SetupControl* control);
+// BW1W120 00628df0 BW1M119 013a6470
+static void OnClickRefresh(SetupBox* box, SetupControl* control, int data1, int data2);
 // BW1W120 00629740 BW1M119 inlined
 static void OnMessageBox(SetupBox* box, SetupControl* control, int button, int message_box);
 // BW1W120 00629760 BW1M119 inlined
@@ -103,15 +103,15 @@ static void OnChar(SetupBox* box, SetupControl* control, int character, int data
 void ChannelSelectorNoOp();
 // BW1W120 006297a0 BW1M119 null
 void __stdcall ChannelSelectorNoOpCallback(int data);
-// BW1W120 0062aac0 BW1M119 inlined
-static void OnClickCreateBack(SetupBox* box, SetupControl* control);
-// BW1W120 0062aad0 BW1M119 inlined
-static void OnClickCreateContinue(SetupBox* box, SetupControl* control);
+// BW1W120 0062aac0 BW1M119 013a3c80
+static void CGOnClickBack(SetupBox* box, SetupControl* control);
+// BW1W120 0062aad0 BW1M119 013a3ba0
+static void OnClickCreateGame(SetupBox* box, SetupControl* control);
 #if !defined(VERSION_BW1W100)
-// BW1W120 0062aa80 BW1M119 inlined
-static void OnClickFewerPlayers(SetupBox* box, SetupControl* control);
-// BW1W120 0062aaa0 BW1M119 inlined
-static void OnClickMorePlayers(SetupBox* box, SetupControl* control);
+// BW1W120 0062aa80 BW1M119 013a3d90
+static void CGOnClickUpUsers(SetupBox* box, SetupControl* control);
+// BW1W120 0062aaa0 BW1M119 013a3d30
+static void CGOnClickDownUsers(SetupBox* box, SetupControl* control);
 #endif
 
 // BW1W120 00d40990 BW1M119 016d4bf3
@@ -161,7 +161,7 @@ void MPFEChannelSelector::Init(uint32_t background_style, uint32_t tall_backgrou
 	BackButton->ContinueButtonCallback = OnClickBack;
 	NextButton = NEW(192) SetupBigButton(MPFE_CHANNEL_SELECTOR_CONTROL_ID_NEXT, 730, 530, L"", 40,
 	                                     SETUP_TEXT_POSITION_LEFT, BBSTYLE_RIGHT_ARROW);
-	NextButton->ContinueButtonCallback = OnClickNext;
+	NextButton->ContinueButtonCallback = OnClickJoin;
 
 	TitleText =
 		NEW(195) SetupStaticText(MPFE_CHANNEL_SELECTOR_CONTROL_ID_TEXT, 40, 70, 720, 40, L"", TEXTJUSTIFY_CENTRE);
@@ -215,7 +215,7 @@ void MPFEChannelSelector::Init(uint32_t background_style, uint32_t tall_backgrou
 #if !defined(VERSION_BW1W100)
 	RefreshButton = NEW(244) SetupButton(MPFE_CHANNEL_SELECTOR_CONTROL_ID_REFRESH, 110, 490, 140, 40, L"", true);
 	RefreshButton->text_size = GetMidTextSize();
-	RefreshButton->ContinueButtonCallback = OnClickRefresh;
+	RefreshButton->ContinueButtonCallback = (void (*)(SetupBox*, SetupControl*))OnClickRefresh;
 #endif
 }
 
@@ -224,7 +224,7 @@ static void OnClickBack(SetupBox* box, SetupControl* control)
 	MPFEConnectionStatus::Status.LeaveLobbyScreen();
 }
 
-static void OnClickNext(SetupBox* box, SetupControl* control)
+static void OnClickJoin(SetupBox* box, SetupControl* control)
 {
 	SetupList* list = MPFEChannelSelector::Instance.ChannelList;
 	if (list->SelectedIndex == -1)
@@ -365,7 +365,7 @@ static void OnClickChannelList(SetupBox* box, SetupControl* control)
 #endif
 }
 
-static void OnClickRefresh(SetupBox* box, SetupControl* control)
+static void OnClickRefresh(SetupBox* box, SetupControl* control, int data1, int data2)
 {
 	peerStopListingGames(LHNetBase::Instance.Peer);
 	MPFEChannelSelector::Instance.RemoveAllChannels();
@@ -541,7 +541,7 @@ void __stdcall MPFEChannelSelector::ControlCallback(int message, SetupBox* box, 
 			Instance.InstructionsText->Hide(false);
 			if (JoinPending)
 			{
-				OnClickNext(box, Instance.NextButton);
+				OnClickJoin(box, Instance.NextButton);
 				JoinPending = false;
 			}
 		}
@@ -586,7 +586,7 @@ void __stdcall MPFEChannelSelector::ControlCallback(int message, SetupBox* box, 
 			Instance.InstructionsText->Hide(false);
 			if (JoinPending)
 			{
-				OnClickNext(box, Instance.NextButton);
+				OnClickJoin(box, Instance.NextButton);
 				JoinPending = false;
 			}
 		}
@@ -967,10 +967,10 @@ void MPFECreateGame::Init(uint32_t background_style, uint32_t tall_background,
 #if defined(VERSION_BW1W100)
 	BackButton = NEW(803) SetupBigButton(MPFE_CREATE_GAME_CONTROL_ID_BACK, 30, 530, L"", 40, SETUP_TEXT_POSITION_RIGHT,
 	                                     BBSTYLE_LEFT_ARROW);
-	BackButton->ContinueButtonCallback = OnClickCreateBack;
+	BackButton->ContinueButtonCallback = CGOnClickBack;
 	ContinueButton = NEW(805) SetupBigButton(MPFE_CREATE_GAME_CONTROL_ID_CONTINUE, 730, 530, L"", 40,
 	                                         SETUP_TEXT_POSITION_LEFT, BBSTYLE_RIGHT_ARROW);
-	ContinueButton->ContinueButtonCallback = OnClickCreateContinue;
+	ContinueButton->ContinueButtonCallback = OnClickCreateGame;
 
 	PasswordLabel =
 		NEW(809) SetupStaticText(MPFE_CREATE_GAME_CONTROL_ID_LABEL, 110, 370, 200, 45, L"", TEXTJUSTIFY_RIGHT);
@@ -992,10 +992,10 @@ void MPFECreateGame::Init(uint32_t background_style, uint32_t tall_background,
 #else
 	BackButton = NEW(803) SetupBigButton(MPFE_CREATE_GAME_CONTROL_ID_BACK, 30, 530, L"", 40, SETUP_TEXT_POSITION_RIGHT,
 	                                     BBSTYLE_LEFT_ARROW);
-	BackButton->ContinueButtonCallback = OnClickCreateBack;
+	BackButton->ContinueButtonCallback = CGOnClickBack;
 	ContinueButton = NEW(805) SetupBigButton(MPFE_CREATE_GAME_CONTROL_ID_CONTINUE, 730, 530, L"", 40,
 	                                         SETUP_TEXT_POSITION_LEFT, BBSTYLE_RIGHT_ARROW);
-	ContinueButton->ContinueButtonCallback = OnClickCreateContinue;
+	ContinueButton->ContinueButtonCallback = OnClickCreateGame;
 
 	PasswordLabel =
 		NEW(809) SetupStaticText(MPFE_CREATE_GAME_CONTROL_ID_LABEL, 110, 300, 200, 45, L"", TEXTJUSTIFY_RIGHT);
@@ -1017,10 +1017,10 @@ void MPFECreateGame::Init(uint32_t background_style, uint32_t tall_background,
 	MaxPlayersText->text_size = GetBigTextSize();
 	FewerPlayersButton = NEW(832) SetupBigButton(MPFE_CREATE_GAME_CONTROL_ID_FEWER_PLAYERS, 350, 400, L"", 40,
 	                                             SETUP_TEXT_POSITION_RIGHT, BBSTYLE_LEFT_ARROW);
-	FewerPlayersButton->ContinueButtonCallback = OnClickFewerPlayers;
+	FewerPlayersButton->ContinueButtonCallback = CGOnClickUpUsers;
 	MorePlayersButton = NEW(835) SetupBigButton(MPFE_CREATE_GAME_CONTROL_ID_MORE_PLAYERS, 460, 400, L"", 40,
 	                                            SETUP_TEXT_POSITION_LEFT, BBSTYLE_RIGHT_ARROW);
-	MorePlayersButton->ContinueButtonCallback = OnClickMorePlayers;
+	MorePlayersButton->ContinueButtonCallback = CGOnClickDownUsers;
 
 	OOSCheckBox =
 		NEW(841) SetupCheckBox(MPFE_CREATE_GAME_CONTROL_ID_OOS, 423, 480, false, BBSTYLE_CHECK_BOX_OFF, L"", 35);
@@ -1032,7 +1032,7 @@ void MPFECreateGame::Init(uint32_t background_style, uint32_t tall_background,
 }
 
 #if !defined(VERSION_BW1W100)
-static void OnClickFewerPlayers(SetupBox* box, SetupControl* control)
+static void CGOnClickUpUsers(SetupBox* box, SetupControl* control)
 {
 	if (MPFECreateGame::Instance.MaxPlayers > MPFE_CREATE_GAME_MIN_PLAYERS)
 	{
@@ -1040,7 +1040,7 @@ static void OnClickFewerPlayers(SetupBox* box, SetupControl* control)
 	}
 }
 
-static void OnClickMorePlayers(SetupBox* box, SetupControl* control)
+static void CGOnClickDownUsers(SetupBox* box, SetupControl* control)
 {
 	if (MPFECreateGame::Instance.MaxPlayers < MPFE_CREATE_GAME_MAX_PLAYERS)
 	{
@@ -1049,7 +1049,7 @@ static void OnClickMorePlayers(SetupBox* box, SetupControl* control)
 }
 #endif
 
-static void OnClickCreateBack(SetupBox* box, SetupControl* control)
+static void CGOnClickBack(SetupBox* box, SetupControl* control)
 {
 #if defined(VERSION_BW1WCI)
 	MPFEChannelSelector::Instance.NameEdit->SetText(L"");
@@ -1060,7 +1060,7 @@ static void OnClickCreateBack(SetupBox* box, SetupControl* control)
 	DialogBoxBase::Hide();
 }
 
-static void OnClickCreateContinue(SetupBox* box, SetupControl* control)
+static void OnClickCreateGame(SetupBox* box, SetupControl* control)
 {
 	MPFECreateGame::Instance.CopyToChannelSelector();
 	JoinPending = true;

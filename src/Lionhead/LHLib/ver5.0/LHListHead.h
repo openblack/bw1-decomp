@@ -25,9 +25,9 @@ struct LHListHead
 	// BW1W120 inlined BW1M119 0131de70
 	~LHListHead() {}
 
-	// BW1W120 inlined BW1M119 014af430
+	// BW1W120 0056a7e0 BW1M119 0131db80
 	T* Get() { return head; }
-	// BW1W120 inlined BW1M119 010cd520
+	// BW1W120 0056a830 BW1M119 0131dc80
 	void Set(T* element) { head = element; }
 	// BW1W120 inlined BW1M119 01561cd0
 	void Clear()
@@ -271,7 +271,7 @@ template <typename T> struct LHListHeadTail : public LHListHead<T>
 		}
 	}
 
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 0056a7b0 BW1M119 inlined
 	void AddToTail(T* element)
 	{
 		if (tail != NULL)

@@ -255,7 +255,7 @@ public:
 	virtual bool32_t IsFootpathLink() { return true; }
 	// BW1W120 00401620 BW1M119 0109d450
 	virtual GFootpathLink* GetFootpathLink() { return FootpathLink; }
-	// BW1W120 00401630 BW1M119 inlined
+	// BW1W120 00401630 BW1M119 0106b230
 	virtual NewCollide* GetCollideData() { return CollideData; }
 	// BW1W120 00422090 BW1M119 010a8a80
 	virtual void SetTown(Town* town) {}

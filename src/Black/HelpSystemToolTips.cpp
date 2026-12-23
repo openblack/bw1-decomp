@@ -184,7 +184,7 @@ void HelpSystem::ProcessToolTips()
 			int             mouseType = 0;
 			CH_ANIMTYPE     animType;
 			HELP_EVENT_TYPE event = HELP_EVENT_TYPE_0;
-			int             size = LHSys::GetScreen().Height() / TOOLTIP_ICON_SIZE_DIVISOR;
+			int             size = LHSystem::GetScreen().Height() / TOOLTIP_ICON_SIZE_DIVISOR;
 			if (GetToolTipTextAndAnim(text, ARRAY_SIZE(ToolTipIcon->Text), &animType, &key, &mouseType, &align, &event))
 			{
 				if (TooltipLevel == TOOLTIP_LEVEL_MINIMUM &&
@@ -319,7 +319,7 @@ bool32_t HelpSystem::GetToolTipTextAndAnim(wchar_t* text, unsigned long size, CH
 		UNICODE_sprintf(text, HelpTextDataBase::HelpTextDatabase.GetHelpText(textId), ToolTips::Number);
 		return true;
 	}
-	Object* object = GGame::g_game->MyInterface()->Collide.object;
+	Object* object = GGame::g_game->MyInterface()->GetCollide().GetObjectA();
 	if (object != NULL)
 	{
 		if (textId == HELP_TEXT_TOOLTIP_BUILDING_COMPLETED)

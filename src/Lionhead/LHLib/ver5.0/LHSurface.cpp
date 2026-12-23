@@ -13,8 +13,8 @@
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>
 
 DDBLTFX    LHSurface::BltFx;
-uint16_t   LHSurface::NumSurfaces;
-LHSurface* LHSurface::SurfaceList;
+uint16_t   LHSurface::Count = 0;
+LHSurface* LHSurface::Head = NULL;
 
 LHSurface::LHSurface(LHSprite* sprite, unsigned long flags)
 {
@@ -59,7 +59,7 @@ LH_RETURN LHSurface::InitialiseSurface()
 	desc.dwSize = sizeof(DDSURFACEDESC2);
 	desc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
 	desc.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN;
-	LHSys::GetScreen().PDirectDraw->CreateSurface(&desc, (LPDIRECTDRAWSURFACE7*)this, NULL);
+	LHSystem::GetScreen().PDirectDraw->CreateSurface(&desc, (LPDIRECTDRAWSURFACE7*)this, NULL);
 	return Reset();
 }
 
@@ -170,7 +170,8 @@ LH_RETURN LHSurface::CopyImageIn()
 	switch (ImageType)
 	{
 	case LH_SURFACE_IMAGE_TYPE_SPRITE:
-		result = LHSys::GetDraw().Sprite(0, 0, (LHSprite*)Image, SpriteFlags, (uint32_t)GetAddress(), GetPixelPitch());
+		result =
+			LHSystem::GetDraw().Sprite(0, 0, (LHSprite*)Image, SpriteFlags, (uint32_t)GetAddress(), GetPixelPitch());
 		break;
 	case LH_SURFACE_IMAGE_TYPE_SPRITE_FRAME: {
 		LHRegion rect;
@@ -183,8 +184,8 @@ LH_RETURN LHSurface::CopyImageIn()
 			((LHSpriteFrame*)Image)->GetSpritePtrOffsets(&x, &y, i);
 			long top = rect.start.y;
 			long left = rect.start.x;
-			LHSys::GetDraw().Sprite(x - left, y - top, ((LHSpriteFrame*)Image)->GetSpritePtr(i), SpriteFlags,
-			                        (uint32_t)GetAddress(), GetPixelPitch());
+			LHSystem::GetDraw().Sprite(x - left, y - top, ((LHSpriteFrame*)Image)->GetSpritePtr(i), SpriteFlags,
+			                           (uint32_t)GetAddress(), GetPixelPitch());
 		}
 		break;
 	}
@@ -215,14 +216,14 @@ LH_RETURN LHSurface::GetScreenSurface(LHRegion* rect, LHCoord* coord, LH_SCREEN_
 	LHRegion region = *rect;
 	if (screen_buffer == LH_SCREEN_BUFFER_0x1)
 	{
-		region.start.Add(LHSys::GetScreen().GetMSWindowClientOffset().X(),
-		                 LHSys::GetScreen().GetMSWindowClientOffset().Y());
-		region.end.Add(LHSys::GetScreen().GetMSWindowClientOffset().X(),
-		               LHSys::GetScreen().GetMSWindowClientOffset().Y());
+		region.start.Add(LHSystem::GetScreen().GetMSWindowClientOffset().X(),
+		                 LHSystem::GetScreen().GetMSWindowClientOffset().Y());
+		region.end.Add(LHSystem::GetScreen().GetMSWindowClientOffset().X(),
+		               LHSystem::GetScreen().GetMSWindowClientOffset().Y());
 	}
 	return CopySurface(&region, coord,
-	                   screen_buffer == LH_SCREEN_BUFFER_0x1 ? LHSys::GetScreen().PPrimarySurface
-	                                                         : LHSys::GetScreen().PBackSurface,
+	                   screen_buffer == LH_SCREEN_BUFFER_0x1 ? LHSystem::GetScreen().PPrimarySurface
+	                                                         : LHSystem::GetScreen().PBackSurface,
 	                   LH_COPY_DIRECTION_IN, 0);
 }
 
@@ -270,46 +271,46 @@ LH_RETURN LHSurface::CopySurface(LHRegion* region, LHCoord* coord, IDirectDrawSu
 
 void LHSurface::Add()
 {
-	if (SurfaceList == NULL)
+	if (Head == NULL)
 	{
-		SurfaceList = this;
-		++NumSurfaces;
+		Head = this;
+		++Count;
 	}
 	else
 	{
-		LHSurface* node = SurfaceList;
+		LHSurface* node = Head;
 		while (node->Next)
 		{
 			node = node->Next;
 		}
 		node->Next = this;
-		++NumSurfaces;
+		++Count;
 	}
 }
 
 void LHSurface::Remove()
 {
-	if (SurfaceList == this)
+	if (Head == this)
 	{
-		SurfaceList = Next;
+		Head = Next;
 	}
 	else
 	{
-		LHSurface* surface = SurfaceList;
+		LHSurface* surface = Head;
 		while (surface->Next != this)
 		{
 			surface = surface->Next;
 		}
 		surface->Next = Next;
 	}
-	NumSurfaces--;
+	Count--;
 }
 
 LH_RETURN LHSurface::RestoreAll(int recreate)
 {
-	LHSurface* surface = SurfaceList;
+	LHSurface* surface = Head;
 	LH_RETURN  result = LH_OK;
-	if (SurfaceList)
+	if (Head)
 	{
 		do
 		{
@@ -333,7 +334,7 @@ LH_RETURN LHSurface::RestoreAll(int recreate)
 
 void LHSurface::InvalidateAll()
 {
-	for (LHSurface* surface = SurfaceList; surface; surface = surface->Next)
+	for (LHSurface* surface = Head; surface; surface = surface->Next)
 	{
 		surface->Valid = 0;
 	}

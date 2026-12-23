@@ -147,7 +147,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 00425350 BW1M119 010adf60
+	// BW1W120 00425410 BW1M119 010adf60
 	virtual ~ArenaSpellIcon();
 	// BW1W120 00425600 BW1M119 010adb60
 	virtual void ToBeDeleted(bool32_t delete_now);

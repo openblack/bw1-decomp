@@ -297,7 +297,7 @@ void GScript::GameWithinRotation()
 void GScript::ScriptKeyDown()
 {
 	LH_KEY key = (LH_KEY)g_scriptDLL->ULONG_POP();
-	g_scriptDLL->PUSH((void*)LHSys::GetKeyboard().IsKeyDown(key), VMType_BOOLEAN);
+	g_scriptDLL->PUSH((void*)LHSystem::GetKeyboard().IsKeyDown(key), VMType_BOOLEAN);
 }
 
 void GScript::StartImmersion()
@@ -325,7 +325,7 @@ void GScript::SetObjectInPlayerHand()
 	GameThingWithPos* thing = GetScriptGameThing(g_scriptDLL->THING_OR_NULL_POP());
 	if (thing != NULL && thing->IsObject())
 	{
-		GInterface* playerInterface = GGame::g_game->GetPlayerInterfaceFromReal(player->player_number);
+		GInterface* playerInterface = GGame::g_game->GetInterfaceFromReal(player->player_number);
 		playerInterface->GetStatus()->AddToCurrentHandArray((Object*)thing);
 	}
 }
@@ -333,14 +333,14 @@ void GScript::SetObjectInPlayerHand()
 void GScript::GetMousePercentageAcross()
 {
 	GInterface* playerInterface = GGame::g_game->MyInterface();
-	float       width = (float)LHSys::GetScreen().Width();
+	float       width = (float)LHSystem::GetScreen().Width();
 	g_scriptDLL->FLOAT_PUSH((float)playerInterface->LocalScreenCursorXY.X() / width);
 }
 
 void GScript::GetMousePercentageDown()
 {
 	GInterface* playerInterface = GGame::g_game->MyInterface();
-	float       height = (float)LHSys::GetScreen().Height();
+	float       height = (float)LHSystem::GetScreen().Height();
 	g_scriptDLL->FLOAT_PUSH((float)playerInterface->LocalScreenCursorXY.Y() / height);
 }
 
@@ -348,11 +348,11 @@ void GScript::MouseButtonDown()
 {
 	if (g_scriptDLL->ULONG_POP())
 	{
-		g_scriptDLL->PUSH((void*)(LHSys::GetMouse().Buttons & LH_MOUSE_BUTTON_LEFT_DOWN), VMType_BOOLEAN);
+		g_scriptDLL->PUSH((void*)(LHSystem::GetMouse().Buttons & LH_MOUSE_BUTTON_LEFT_DOWN), VMType_BOOLEAN);
 	}
 	else
 	{
-		g_scriptDLL->PUSH((void*)(LHSys::GetMouse().Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN), VMType_BOOLEAN);
+		g_scriptDLL->PUSH((void*)(LHSystem::GetMouse().Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN), VMType_BOOLEAN);
 	}
 }
 #endif

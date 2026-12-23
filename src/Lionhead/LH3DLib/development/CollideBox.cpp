@@ -2,14 +2,14 @@
 
 #include <math.h> /* For sqrt */
 
-#include "LH3DColor.h"       /* For LH3DColor */
-#include "LH3DLine.h"        /* For LH3DLine */
-#include "LH3DMath.h"        /* For PI_F, TransformPoint */
-#include "LH3DMesh.h"        /* For LH3DMesh */
-#include "LH3DPrimitive.h"   /* For LH3DPrimitive */
-#include "LH3DSubMesh.h"     /* For LH3DSubMesh */
-#include "LH3DVertexGroup.h" /* For LH3DVertexGroup */
-#include "PhysOb.h"          /* For TransformVector */
+#include "LH3DColor.h"     /* For LH3DColor */
+#include "LH3DLine.h"      /* For LH3DLine */
+#include "LH3DMath.h"      /* For PI_F, TransformPoint */
+#include "LH3DMesh.h"      /* For LH3DMesh */
+#include "LH3DPrimitive.h" /* For LH3DPrimitive */
+#include "LH3DSubMesh.h"   /* For LH3DSubMesh */
+#include "LH3DGroup.h"     /* For LH3DGroup */
+#include "PhysOb.h"        /* For TransformVector */
 
 #define COLLIDE_BOX_RING_POINTS 8
 #define COLLIDE_BOX_RINGS       3
@@ -48,8 +48,8 @@ void CollideBox::UpdateCollideBoxes(LH3DMesh* mesh)
 			{
 				for (int g = 0; g < primitive->NumVertexGroups; g++)
 				{
-					LH3DVertexGroup* group = &primitive->VertexGroups[g];
-					int              boneIndex = group->BoneIndex;
+					LH3DGroup* group = &primitive->VertexGroups[g];
+					int        boneIndex = group->BoneIndex;
 					for (int v = 0; v < group->vertex_count; v++)
 					{
 						CollideBox* box = &this[boneIndex];

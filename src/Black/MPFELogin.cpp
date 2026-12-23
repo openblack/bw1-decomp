@@ -9,7 +9,7 @@
 #include <windows.h> /* For MoveFileA, ShowWindow */
 
 #include <Lionhead/LHLib/ver5.0/LHScreen.h> /* For LHScreen::MsWindowHandle */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys::GetScreen */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>    /* For operator new(size_t, const char*, uint32_t) */
 #include <Lionhead/LHLog/ver4.0/LHLogger.h>
 #include <Lionhead/LHMultiplayer/ver4.0/LHFileDownload.h>
@@ -50,7 +50,7 @@ static uint32_t UnusedStatic = 0;
 static void OnClickBack(SetupBox* box, SetupControl* control);
 // BW1W120 00630aa0
 static void OnClickLogin(SetupBox* box, SetupControl* control);
-// BW1W120 00630fd0
+// BW1W120 00630fd0 BW1M119 013afa50
 static void OnMessageBox(SetupBox* box, SetupControl* control, int button, int message_box);
 
 MPFELogin MPFELogin::Instance;
@@ -260,7 +260,7 @@ static void OnMessageBox(SetupBox* box, SetupControl* control, int button, int m
 		if (button == SETUP_MESSAGE_BOX_ID_YES)
 		{
 			RunWebPage(LoginBox::RegisterURL);
-			ShowWindow(LHSys::GetScreen().MsWindowHandle, SW_MINIMIZE);
+			ShowWindow(LHSystem::GetScreen().MsWindowHandle, SW_MINIMIZE);
 		}
 	}
 	else if (message_box == LOBBY_MESSAGE_BOX_LOGGING_IN)

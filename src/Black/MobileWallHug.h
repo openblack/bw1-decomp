@@ -54,7 +54,7 @@ struct GMoveBy
 
 	// Constructors
 
-	// BW1W120 inlined BW1M119 013117d0
+	// BW1W120 0055e4c0 BW1M119 013117d0
 	GMoveBy() : x(0), altitude(0.0f), z(0) {}
 
 	// Non-virtual methods
@@ -91,7 +91,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 00474910 BW1M119 013c9820
+	// BW1W120 0060db00 BW1M119 013c9820
 	virtual ~MobileWallHug();
 	// BW1W120 0060c740 BW1M119 013ca370
 	virtual bool32_t Load(GameOSFile& file);
@@ -128,6 +128,9 @@ public:
 #ifdef VERSION_BW1WCI
 	// BW1WCI 00417a40 BW1MCI119 010073a0
 	virtual int GetSpeed() const { return speed; }
+#else
+	// BW1W120 inlined BW1M119 010073d0
+	int GetSpeed() const { return speed; }
 #endif
 	// BW1W120 00416f80 BW1M119 0102efb0
 	virtual bool32_t IsMobileWallHug() const { return true; }

@@ -82,14 +82,14 @@ class Leash;
 struct LiquidParticleGroup;
 class SpellSeed;
 
-struct GInterfaceLimits
+struct InterfaceLimitFlags
 {
 	uint8_t Inactive : 1;
 	uint8_t OnlyInteractWithHighlights : 1;
 	uint8_t NoEmptyHandApply : 1;
 
 	// BW1W120 inlined BW1M119 inlined
-	GInterfaceLimits() { Clear(); }
+	InterfaceLimitFlags() { Clear(); }
 	// BW1W120 inlined BW1M119 01364320
 	void Clear() { *(uint8_t*)this = 0; }
 	// BW1W120 inlined BW1M119 inlined
@@ -105,7 +105,7 @@ class GInterface : public GameThingWithPos
 public:
 	// BW1W120 005d05f0 BW1M119 01360150
 	void                    Validate();
-	GInterfaceLimits        Limits;
+	InterfaceLimitFlags     Limits;
 	LiquidParticleGroup*    liquid_particle_group;
 	GInterfaceFlags         flags;
 	INTERFACE_ACTION_STATE  ActionState;
@@ -143,7 +143,7 @@ public:
 	GInterfaceStatus*       status;
 	LHFastPointer<CHand>    hand; /* 0x3a0 */
 	InterfaceHandState      HandState;
-	GInterfaceCollide       interface_collide; /* 0x3b0 */
+	GInterfaceCollide       HandRenderCollide; /* 0x3b0 */
 	float                   ObjectHoverTime;
 	Object*                 LastCollideObject;
 	GInterfaceCollide       Collide;        /* 0x3e8 */
@@ -201,7 +201,10 @@ public:
 	// BW1W120 005d06e0 BW1M119 0135ff10
 	void ToggleLeash();
 	// BW1W120 inlined BW1M119 01084cb0
-	MapCoords& GetHandRenderCollidePos() { return interface_collide.pos; }
+	MapCoords& GetHandRenderCollidePos() { return HandRenderCollide.GetPos(); }
+	// Inliner IL size: <= 40
+	// BW1W120 inlined BW1M119 inlined
+	GInterfaceCollide& GetHandRenderCollide() { return HandRenderCollide; }
 	// BW1W120 005d8a10 BW1M119 0136f240
 	void StartImmersion(IMMERSION_EFFECT_TYPE type, unsigned long count = IMM_EFFECT_DONT_CHANGE);
 	// BW1W120 005d89f0 BW1M119 0136f2e0
@@ -257,17 +260,17 @@ public:
 	// BW1W120 inlined BW1M119 014f6790
 	static bool32_t IsImmersionInstalled() { return IMouse != NULL; }
 
-	// BW1W120 00d18588 BW1M119 null
+	// BW1W120 00d18588 BW1M119 01b1d9e8
 	static CImmMouse* IMouse;
-	// BW1W120 00d18584 BW1M119 null
+	// BW1W120 00d18584 BW1M119 01b1d9e4
 	static CImmProject* IMouseProject;
-	// BW1W120 00d18580 BW1M119 null
+	// BW1W120 00d18580 BW1M119 01b1d9e0
 	static CImmCompoundEffect** ICompoundEffect;
-	// BW1W120 00d1857c BW1M119 null
+	// BW1W120 00d1857c BW1M119 01b1d9dc
 	static IMMERSION_EFFECT_TYPE ImmersionTypePrev;
-	// BW1W120 00d18578 BW1M119 null
+	// BW1W120 00d18578 BW1M119 01b1d9d8
 	static bool32_t ImmersionWasPlaying;
-	// BW1W120 00bf2320 BW1M119 null
+	// BW1W120 00bf2320 BW1M119 019787a0
 	static ImmersionData ImmersionTable[IMMERSION_EFFECT_TYPE_LAST];
 
 	// BW1W120 005d9510 BW1M119 0136fa00
@@ -523,6 +526,8 @@ public:
 	void SetScreenCursorChangeXY(LHCoord* coord) { ScreenCursorChangeXY = *coord; }
 	// BW1W120 inlined BW1M119 01080130
 	GInterfaceCollide& GetCollide() { return Collide; }
+	// BW1W120 inlined BW1M119 inlined
+	void SetCollide(const GInterfaceCollide& collide) { Collide = collide; }
 	// BW1W120 005ce910 BW1M119 01363530
 	void Cheat();
 	// BW1W120 005d0690 BW1M119 0135ffe0
@@ -698,11 +703,11 @@ static_assert(offsetof(GInterface, PlayBack) == 0x15c, "GInterface playback offs
 #ifdef VERSION_BW1WCI
 static_assert(offsetof(GInterface, hand) == 0x3b8, "GInterface hand offset is incorrect");
 static_assert(offsetof(GInterface, HandState) == 0x3bc, "GInterface hand state offset is incorrect");
-static_assert(offsetof(GInterface, interface_collide) == 0x3c8, "GInterface collide offset is incorrect");
+static_assert(offsetof(GInterface, HandRenderCollide) == 0x3c8, "GInterface collide offset is incorrect");
 #else
 static_assert(offsetof(GInterface, hand) == 0x3a0, "GInterface hand offset is incorrect");
 static_assert(offsetof(GInterface, HandState) == 0x3a4, "GInterface hand state offset is incorrect");
-static_assert(offsetof(GInterface, interface_collide) == 0x3b0, "GInterface collide offset is incorrect");
+static_assert(offsetof(GInterface, HandRenderCollide) == 0x3b0, "GInterface collide offset is incorrect");
 #endif // VERSION_BW1WCI
 static_assert(sizeof(LHFastPointer<CHand>) == 4, "GInterface hand pointer size is incorrect");
 

@@ -162,7 +162,7 @@ void SpellWolf::SetFinalDestPos(const MapCoords& from, const MapCoords& to, floa
 	{
 		normal.Set(1.0f, 0.0f, 0.0f);
 	}
-	normal.Normalise();
+	normal.Normalize();
 	LHPlane& plane = FinalDestPlane;
 	plane.Normal.Set(normal);
 	plane.Distance = -normal.DotProduct(LHPoint(&start));

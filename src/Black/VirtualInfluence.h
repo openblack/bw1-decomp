@@ -41,7 +41,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 0076cd10 BW1M119 01162840
+	// BW1W120 0076cd30 BW1M119 01162840
 	virtual ~GVirtualInfluence();
 
 	// Constructors

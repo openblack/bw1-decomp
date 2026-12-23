@@ -313,6 +313,8 @@ struct LH3DRender
 	static IDirect3DDevice7* GetD3DDevice() { return D3DDevice; }
 	// BW1W120 inlined BW1M119 0109f320 (LHCombined Release)
 	static bool32_t IsInit() { return b_open; }
+	// BW1W120 inlined BW1M119 013dbb90
+	static bool32_t StartedFrame() { return g_started_frame; }
 };
 
 inline int LH3DRender::SetRenderState(D3DRENDERSTATETYPE type, unsigned long value)

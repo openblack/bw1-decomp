@@ -111,8 +111,8 @@ long LH3DVideo::RGB1555(long r, long g, long b)
 
 void LH3DVideo::SetupVideo(long red_shift, long green_shift, long blue_shift)
 {
-	screen_width = LHSys::TheSystem.screen.Width();
-	screen_height = LHSys::TheSystem.screen.Height();
+	screen_width = LHSys.screen.Width();
+	screen_height = LHSys.screen.Height();
 	SetUpColours();
 	if (red_shift == 10 && green_shift == 5 && blue_shift == 0)
 	{
@@ -126,7 +126,7 @@ void LH3DVideo::SetupVideo(long red_shift, long green_shift, long blue_shift)
 
 void LH3DVideo::Dot(long x, long y, long colour)
 {
-	((uint16_t*)LHSys::TheSystem.screen.backAddress)[y * LHSys::TheSystem.screen.backPixelPitch + x] = colour;
+	((uint16_t*)LHSys.screen.backAddress)[y * LHSys.screen.backPixelPitch + x] = colour;
 }
 
 void LH3DVideo::RectFill(long x1, long y1, long x2, long y2, long colour)
@@ -170,12 +170,12 @@ void LH3DVideo::Horizln(long x1, long x2)
 
 void LH3DVideo::Setvert(long y)
 {
-	nextline = (uint16_t*)LHSys::TheSystem.screen.backAddress + y * LHSys::TheSystem.screen.backPixelPitch;
+	nextline = (uint16_t*)LHSys.screen.backAddress + y * LHSys.screen.backPixelPitch;
 }
 
 void LH3DVideo::Dropline()
 {
-	nextline += LHSys::TheSystem.screen.backPixelPitch;
+	nextline += LHSys.screen.backPixelPitch;
 }
 
 void LH3DVideo::Setfillcol(long colour)

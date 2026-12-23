@@ -4,6 +4,7 @@
 #include <assert.h> /* For static_assert */
 #include <new>      /* For placement new */
 #include <stddef.h> /* For NULL, offsetof */
+#include <stdlib.h> /* For bsearch, qsort */
 
 #include <Lionhead/LHLib/ver5.0/LHWin.h> /* For operator new(size_t, const char*, uint32_t) */
 
@@ -13,10 +14,9 @@
 // allocation in GJArray::SetSize, so the class templates are declared here and their members are
 // defined in GJBaseUtils.inl, included at the end of this header.
 //
-// The Mac build (the only one with symbols for template instances) also instantiates GJSortableVector,
-// GJDoubleLinkList (with a nested iterator), GJCircularArray and GJLowPassFilterVariableStep. They are
-// all used only by the Black executable, never by the Lionhead libraries, and presumably lived here
-// as well; they are not reconstructed yet.
+// GJSortableVector, GJDoubleLinkList (with its iterator), GJCircularArray and GJLowPassFilterVariableStep
+// are used only by the Black executable, never by the Lionhead libraries, and presumably lived here as
+// well.
 
 // On Mac, BW1M119 01422d70 indexes GJArray<GJVector<long> > with a 0x14 stride.
 // The empty allocator is a member, not a base: BW1W120 00562654 passes this + 0x10.
@@ -90,6 +90,104 @@ public:
 	GJVector& operator=(const GJVector& other);
 };
 
+template <class T> class GJSortableVector : public GJVector<T>
+{
+public:
+	// BW1W120 inlined BW1M119 inlined
+	GJSortableVector() : Sorted(false) {}
+
+	// BW1W120 inlined BW1M119 01402380
+	void Add(const T& value)
+	{
+		PushBack(value);
+		Sorted = false;
+	}
+	// BW1W120 inlined BW1M119 014023f0
+	void Sort()
+	{
+		qsort(GetMemBuffer(), GetSize(), sizeof(T), CompareWithoutEquality);
+		Sorted = true;
+	}
+	// BW1W120 inlined BW1M119 01402490
+	long FindIndex(const T& value)
+	{
+		T* found = Find(value);
+		return found != NULL ? (found - GetMemBuffer()) / sizeof(T) : -1;
+	}
+	// BW1W120 inlined BW1M119 01402560
+	void RemoveDuplicates()
+	{
+		if (Sorted)
+		{
+			long count = 0;
+			for (long i = 0; i < GetSize(); i++)
+			{
+				while (i < GetSize() - 1 && (*this)[i + 1] == (*this)[i])
+				{
+					i++;
+				}
+				(*this)[count++] = (*this)[i];
+			}
+			GJVector<T>::SetSize(count);
+		}
+	}
+	// BW1W120 inlined BW1M119 01402730
+	void SetSize(long size)
+	{
+		if (size > GetSize())
+		{
+			Sorted = false;
+		}
+		GJVector<T>::SetSize(size);
+	}
+	// BW1W120 inlined BW1M119 01404990
+	T* Find(const T& value)
+	{
+		T* found = (T*)bsearch(&value, Data, Size, sizeof(T), CompareWithEquality);
+		return found != NULL ? found : LinearFind(value);
+	}
+	// BW1W120 inlined BW1M119 01405770
+	T* LinearFind(const T& value)
+	{
+		long index = LinearFindIndex(value);
+		return index == -1 ? NULL : Data + index;
+	}
+	// BW1W120 inlined BW1M119 01405800
+	long LinearFindIndex(const T& value)
+	{
+		for (long i = 0; i < Size; i++)
+		{
+			if (value == Data[i])
+			{
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	bool Sorted;
+
+private:
+	// BW1W120 00682550 BW1M119 01404920
+	static int __cdecl CompareWithoutEquality(const void* a, const void* b)
+	{
+		return *(const T*)a < *(const T*)b ? -1 : 1;
+	}
+	// BW1W120 00682770 BW1M119 01405660
+	static int __cdecl CompareWithEquality(const void* a, const void* b)
+	{
+		if (*(const T*)b == *(const T*)a)
+		{
+			return 0;
+		}
+		if (*(const T*)a < *(const T*)b)
+		{
+			return -1;
+		}
+		return 1;
+	}
+};
+
 // A fixed-size heap array. Unlike GJVector it constructs its entries with new[] and has no spare
 // capacity: SetSize discards the old contents.
 template <class T> class GJArray
@@ -158,7 +256,7 @@ public:
 
 		// BW1W120 inlined BW1M119 013e91f0
 		bool IsFinished() { return Current == NULL; }
-		// BW1W120 inlined BW1M119 013e9250
+		// BW1W120 00685650 BW1M119 013e9250
 		Iterator operator++(int)
 		{
 			Current = Current->Next;

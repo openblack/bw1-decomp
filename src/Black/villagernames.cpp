@@ -6,7 +6,7 @@
 #include <Lionhead/LH3DLib/development/LH3DMesh.h> /* For LH3DBlendColor */
 #include <Lionhead/LH3DLib/development/LH3DTech.h> /* For LH3DTech::ProjectPoint */
 #include <Lionhead/LH3DLib/development/LH3DText.h> /* For struct GatheringText */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>        /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>        /* For LHSys */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>           /* For NEW */
 
 #include "Bubble.h"     /* For AdjustBubbleZForPitch */
@@ -152,9 +152,9 @@ VillagerName* VillagerName::Add(float scale, LHPoint point, wchar_t* text, LH3DC
 			                  scale * VILLAGER_NAME_LINE_MARGIN;
 			width = max(lineWidth, width);
 		}
-		if (LHSys::GetScreen().width < width)
+		if (LHSystem::GetScreen().width < width)
 		{
-			width = LHSys::GetScreen().width / 2;
+			width = LHSystem::GetScreen().width / 2;
 		}
 		name->Left = x - width * 0.5f;
 		if (name->Left < 0.0f)
@@ -162,7 +162,7 @@ VillagerName* VillagerName::Add(float scale, LHPoint point, wchar_t* text, LH3DC
 			name->Left = 0.0f;
 		}
 		name->Right = width + name->Left;
-		float screenWidth = LHSys::GetScreen().width;
+		float screenWidth = LHSystem::GetScreen().width;
 		if (name->Right > screenWidth)
 		{
 			name->Right = screenWidth;
@@ -219,18 +219,18 @@ void VillagerName::Draw()
 		                    (int)(ArrowX + VILLAGER_NAME_STEM_HALF_WIDTH), (int)(ArrowY - VILLAGER_NAME_HEAD_LENGTH),
 		                    VILLAGER_NAME_STEM_U_MIN, VILLAGER_NAME_STEM_V, VILLAGER_NAME_STEM_U_MAX,
 		                    VILLAGER_NAME_STEM_V, GatheringText::bubmat, &LH3DColor(0, 0, 0, LH3D_COLOR_OPAQUE), false,
-		                    0, LHSys::GetScreen().height, true, z);
+		                    0, LHSystem::GetScreen().height, true, z);
 		SetupThing::DrawBox((int)(ArrowX - VILLAGER_NAME_HEAD_HALF_WIDTH), (int)(ArrowY - VILLAGER_NAME_HEAD_LENGTH),
 		                    (int)(ArrowX + VILLAGER_NAME_HEAD_HALF_WIDTH), (int)ArrowY, VILLAGER_NAME_HEAD_U_MIN,
 		                    VILLAGER_NAME_HEAD_V_MIN, VILLAGER_NAME_HEAD_U_MAX, VILLAGER_NAME_HEAD_V_MAX,
 		                    GatheringText::bubmat, &LH3DColor(0, 0, 0, LH3D_COLOR_OPAQUE), false, 0,
-		                    LHSys::GetScreen().height, true, z);
+		                    LHSystem::GetScreen().height, true, z);
 	}
 	GatheringText* font = GatheringText::GetGameFont(GAME_FONT_DEFAULT);
 	Color.a = (uint8_t)(Scale * LH3D_COLOR_CHANNEL_MAX);
 	for (int i = 0; i < NumLines; i++)
 	{
-		uint16_t height = LHSys::GetScreen().height;
+		uint16_t height = LHSystem::GetScreen().height;
 		font->DrawTextRaw(Lines[i], wcslen(Lines[i]), Left + TextPadding, TextPadding + Top + i * TextSize, z, TextSize,
 		                  &Color, true, NULL, 0.0f, height);
 	}

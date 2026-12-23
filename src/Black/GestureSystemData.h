@@ -29,7 +29,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 inlined BW1M119 010c8600
+	// BW1W120 0054bb10 BW1M119 010c8600
 	virtual ~GestureSystemData() {}
 
 	// Constructors

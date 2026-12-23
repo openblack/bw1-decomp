@@ -154,7 +154,7 @@ struct LH3DMaterial
 	static void Close();
 	// BW1W120 007acf60 BW1M119 010c6de0 (LHCombined Release)
 	LH3DTexture* GetTexture();
-	// BW1W120 007acf70 BW1M119 null
+	// BW1W120 007acf70 BW1M119 inlined
 	unsigned long ModulateColor(LH3DColor modulate);
 };
 static_assert(sizeof(LH3DMaterial) == 0x10, "Data type is of wrong size");

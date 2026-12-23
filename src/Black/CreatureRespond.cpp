@@ -1,7 +1,6 @@
 #include "GameTimeConstants.h"
 #include "ColourConstants.h"
 #include "Creature.h"
-#include "CreatureForcedAction.h"
 #include "CreatureMental.h"
 #include "CreatureMentalBelief.h"
 
@@ -78,7 +77,7 @@ int Creature::RespondToRequestToPlay(Creature* requester)
 	int response = RespondToGeneralRequest(requester);
 	if (response != CREATURE_RESPONSE_UNDECIDED)
 		return response;
-	if (CreatureForcedAction::InProgress)
+	if (CheatAgreeToAllRequests)
 		return CREATURE_RESPONSE_ACCEPT;
 	CREATURE_DESIRES desires[4] = {CREATURE_DESIRE_TO_PLAY, CREATURE_DESIRE_TO_BE_FRIENDS, CREATURE_DESIRE_FEAR,
 	                               CREATURE_DESIRE_ANGER};
@@ -105,7 +104,7 @@ int Creature::RespondToRequestToLearnFromFriend(Creature* requester)
 	int response = RespondToGeneralRequest(requester);
 	if (response != CREATURE_RESPONSE_UNDECIDED)
 		return response;
-	if (CreatureForcedAction::InProgress)
+	if (CheatAgreeToAllRequests)
 		return CREATURE_RESPONSE_ACCEPT;
 	CREATURE_DESIRES desires[3] = {CREATURE_DESIRE_CURIOSITY, CREATURE_DESIRE_FEAR, CREATURE_DESIRE_ANGER};
 	CREATURE_DESIRES bestDesire = INVALID_CREATURE_DESIRE;
@@ -137,7 +136,7 @@ int Creature::RespondToRequestToBeFriends(Creature* requester)
 	int response = RespondToGeneralRequest(requester);
 	if (response != CREATURE_RESPONSE_UNDECIDED)
 		return response;
-	if (CreatureForcedAction::InProgress)
+	if (CheatAgreeToAllRequests)
 		return CREATURE_RESPONSE_ACCEPT;
 	CREATURE_DESIRES desires[3] = {CREATURE_DESIRE_TO_BE_FRIENDS, CREATURE_DESIRE_FEAR, CREATURE_DESIRE_ANGER};
 	CREATURE_DESIRES bestDesire = INVALID_CREATURE_DESIRE;

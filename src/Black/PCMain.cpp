@@ -35,7 +35,7 @@
 #include <Lionhead/LHLib/ver5.0/LHPixel16Inline.h>          /* For LHPixel16::Set */
 #include <Lionhead/LHLib/ver5.0/LHScreen.h>                 /* For LHResetFPU */
 #include <Lionhead/LHLib/ver5.0/LHSprite.h>                 /* For LHSprite */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>                 /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>                 /* For LHSys */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>                    /* For NEW, ProcessWindowMessages */
 #include <Lionhead/LHLog/ver4.0/LHAssert.h>                 /* For LHAssertCustomDraw */
 #include <Lionhead/LHLog/ver4.0/LHRegistry.h>               /* For RegistryRetrieveGUID, RegistryRetrieveULong */
@@ -101,12 +101,6 @@ extern char CountryCodes[GAME_LANGUAGE_LAST][3];
 extern bool VideoUnskippable;
 // BW1W120 00c37c00
 extern bool32_t g_b_p4_improvement;
-// BW1W120 00e8c5cc BW1M119 0136d64c (LHCombined Release)
-extern void (*WindowedNotifyCallBackFunction)(int in_window);
-// BW1W120 00e8c5d0 BW1M119 0136d648 (LHCombined Release)
-extern void (*WindowedNotifyAltTabCallbackFunction)(int active);
-// BW1W120 00e8c5d4
-extern GUID* PreferredDDrawGUID;
 
 // BW1W120 006418c0 BW1M119 null
 unsigned int GetFPUControlHighByte();
@@ -120,8 +114,8 @@ LH_ASSERT_RETURN FullScreenAssertFunction(char* text, char* file, uint16_t line,
 void WindowedNotifyFunction(int in_window);
 // BW1W120 00642470 BW1M119 01370e50
 void WindowedAltTabFunction(int active);
-// BW1W120 006424e0 BW1M119 null
-void __stdcall DrawSetupBoxes(void* data);
+// BW1W120 006424e0 BW1M119 0107b3a0
+void __stdcall drawmfc(void* data);
 // BW1W120 00642930 BW1M119 null
 bool32_t SkipLogoPressed();
 
@@ -607,14 +601,14 @@ int pc_main(int argc, char* argv[])
 		if (!ARGS_NOLOADMUSIC)
 			FindGameCD();
 #endif
-		SetWindowTextA(LHSys::GetScreen().MsWindowHandle, "Black & White");
+		SetWindowTextA(LHSystem::GetScreen().MsWindowHandle, "Black & White");
 		InitialiseStartup();
 		SetFPU();
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
 		SavedHasSSE2 = HasSSE2;
 		SSEFlag = &HasSSE2;
 #endif
-		slim::TbIME::DisableDefaultIme(LHSys::GetScreen().MsWindowHandle);
+		slim::TbIME::DisableDefaultIme(LHSystem::GetScreen().MsWindowHandle);
 		PlayLogoScreens();
 		LHResetFPU();
 		Report3D("InitialiseAudio\n");
@@ -732,7 +726,7 @@ LH_ASSERT_RETURN FullScreenAssertFunction(char* text, char* file, uint16_t line,
 		reminder[ASSERT_TEXT_MAX_LENGTH] = '\0';
 		GGlobal::Global.AddPlayerTextMessage(-1, reminder);
 		GGlobal::Global.DisplayPlayerTextMessages();
-		LHSys::GetScreen().Flip(0);
+		LHSystem::GetScreen().Flip(0);
 		return LH_ASSERT_RETURN_IGNORE;
 	}
 	case ASSERT_MODE_DIALOG: {
@@ -744,7 +738,7 @@ LH_ASSERT_RETURN FullScreenAssertFunction(char* text, char* file, uint16_t line,
 		int y = ASSERT_TEXT_TOP;
 		int height = Fonts[FONT_SIZE_MEDIUM].Height;
 		ResetRenderFPU(false);
-		if (LHSys::GetScreen().Lock(0))
+		if (LHSystem::GetScreen().Lock(0))
 			return LH_ASSERT_RETURN_DEBUG;
 
 		char header[128];
@@ -772,12 +766,12 @@ LH_ASSERT_RETURN FullScreenAssertFunction(char* text, char* file, uint16_t line,
 		y += height;
 		LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("X - exit"), y + height, 0);
 		Fonts[FONT_SIZE_MEDIUM].Mess("X - exit", 0, y, &white, &black, FONT_NO_CURSOR);
-		LHSys::GetScreen().Unlock();
-		LHSys::GetScreen().Flip(0);
+		LHSystem::GetScreen().Unlock();
+		LHSystem::GetScreen().Flip(0);
 
 		while (true)
 		{
-			if (AnyWindowMessages() == true)
+			if (AreMessagesWaitingForOurWindow() == true)
 				ProcessWindowMessages();
 			LH_KEY key = AssertionKey;
 			if (key)
@@ -807,7 +801,7 @@ LH_ASSERT_RETURN FullScreenAssertFunction(char* text, char* file, uint16_t line,
 			}
 			if (key == KB_D)
 			{
-				LHSys::GetScreen().RunInMSWindow(true);
+				LHSystem::GetScreen().RunInMSWindow(true);
 				AssertionKeyCapture = false;
 				return LH_ASSERT_RETURN_DEBUG;
 			}
@@ -815,7 +809,7 @@ LH_ASSERT_RETURN FullScreenAssertFunction(char* text, char* file, uint16_t line,
 			{
 				LHAssertIgnoreAllAsserts = true;
 				LHAssertCustomDraw = NULL;
-				LHSys::GetScreen().RunInMSWindow(true);
+				LHSystem::GetScreen().RunInMSWindow(true);
 				AssertionKeyCapture = false;
 				return LH_ASSERT_RETURN_EXIT;
 			}
@@ -840,14 +834,14 @@ void WindowedAltTabFunction(int active)
 		return;
 	}
 	ControlMap::MouseDelta = LHCoord(0, 0);
-	LHSys::GetMouse().ClearDeltaPos();
-	LHSys::GetMouse().MouseWheelAccum = 0;
+	LHSystem::GetMouse().ClearDeltaPos();
+	LHSystem::GetMouse().MouseWheelAccum = 0;
 	if (GGlobal::Global.audio && GGlobal::Global.audio->AudioSystem)
 		GGlobal::Global.audio->GlobalSwitch(true);
 	LHAssertCustomDraw = FullScreenAssertFunction;
 }
 
-void __stdcall DrawSetupBoxes(void* data)
+void __stdcall drawmfc(void* data)
 {
 	static bool BoxShowing;
 	static bool SavedTurnOffMouseMove;
@@ -859,7 +853,7 @@ void __stdcall DrawSetupBoxes(void* data)
 	if (SetupBox::Showing)
 	{
 		if (!BoxShowing)
-			SavedTurnOffMouseMove = LHSys::TheSystem.TurnOffMouseMove;
+			SavedTurnOffMouseMove = turn_off_mouse_move_flag;
 		BoxShowing = true;
 		SetTurnOffMouseMove(false);
 	}
@@ -871,9 +865,9 @@ void __stdcall DrawSetupBoxes(void* data)
 	if (GatheringBox::Instance)
 		GatheringBox::Instance->UpdateFrame();
 	if (SetupBox::GetCurrentFadeBox())
-		SetupBox::GetCurrentFadeBox()->DrawAll(LHSys::GetMouse().Pos().x, LHSys::GetMouse().Pos().y, 0, 0, true);
+		SetupBox::GetCurrentFadeBox()->DrawAll(LHSystem::GetMouse().Pos().x, LHSystem::GetMouse().Pos().y, 0, 0, true);
 	if (SetupBox::GetCurrentActiveBox())
-		SetupBox::GetCurrentActiveBox()->DrawAll(LHSys::GetMouse().Pos().x, LHSys::GetMouse().Pos().y,
+		SetupBox::GetCurrentActiveBox()->DrawAll(LHSystem::GetMouse().Pos().x, LHSystem::GetMouse().Pos().y,
 		                                         SetupThing::MouseCaptured, SetupThing::DoubleClicked, false);
 	if (FrontEnd::CursorOn)
 		FrontEnd::DrawMouse();
@@ -937,7 +931,7 @@ void PlayPreIntroVideo()
 	options.Positional = false;
 	options.Pitch = LH_MUSIC_PITCH_NORMAL;
 	GGlobal::Global.audio->AudioSystem->LHMusicPlay(&options);
-	LHSys::GetMouse().SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, 0);
+	LHSystem::GetMouse().SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, 0);
 	do
 	{
 		LH3DRender::StartFrame();
@@ -950,10 +944,10 @@ void PlayPreIntroVideo()
 		player->UnpackNextFrame();
 		player->DrawToScreen(
 			LH3DColor(LH3D_COLOR_CHANNEL_MAX, LH3D_COLOR_CHANNEL_MAX, LH3D_COLOR_CHANNEL_MAX, LH3D_COLOR_OPAQUE), 0, 0,
-			LHSys::GetScreen().Width(), LHSys::GetScreen().Height(), false, false);
+			LHSystem::GetScreen().Width(), LHSystem::GetScreen().Height(), false, false);
 		LH3DRender::FinishFrame();
-		LHSys::GetScreen().Flip(1);
-	} while (player->CurrentFrame < player->TotalFrames - 1 && LHSys::GetKeyboard().CurrentKey != KB_ESC);
+		LHSystem::GetScreen().Flip(1);
+	} while (player->CurrentFrame < player->TotalFrames - 1 && LHSystem::GetKeyboard().CurrentKey != KB_ESC);
 	if (player->Bink)
 		BinkSetSoundOnOff(player->Bink, 0);
 	player->Close();
@@ -966,8 +960,8 @@ void PlayPreIntroVideo()
 
 bool32_t SkipLogoPressed()
 {
-	if (LHSys::GetKeyboard().CurrentKey == KB_ESC ||
-	    (LHSys::GetMouse().ButtonPressed & (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN)))
+	if (LHSystem::GetKeyboard().CurrentKey == KB_ESC ||
+	    (LHSystem::GetMouse().ButtonPressed & (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN)))
 		return true;
 	return false;
 }
@@ -1005,7 +999,7 @@ void PlayLogoScreens()
 		fade.SetDestination(1.0f, 0.7f);
 		int state = LOGO_FADE_IN;
 		LH3DRender::g_mode_cleaning = LH3D_CLEANING_MODE_SCREEN;
-		LHSys::GetMouse().SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, 0);
+		LHSystem::GetMouse().SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, 0);
 		do
 		{
 			LH3DRender::StartFrame();
@@ -1041,12 +1035,12 @@ void PlayLogoScreens()
 				}
 			}
 			colour.a = alpha;
-			player->DoDrawToScreen(colour, -1, -1, LHSys::GetScreen().Width(), LHSys::GetScreen().Height(), false,
+			player->DoDrawToScreen(colour, -1, -1, LHSystem::GetScreen().Width(), LHSystem::GetScreen().Height(), false,
 			                       false);
 			g_enable_callbacks = false;
 			LH3DRender::FinishFrame();
 			g_enable_callbacks = true;
-			LHSys::GetScreen().Flip(1);
+			LHSystem::GetScreen().Flip(1);
 		} while (state < LOGO_FADE_DONE);
 		player->Close();
 		delete player;
@@ -1147,7 +1141,7 @@ int start_system()
 	unsigned long screenDepth = 0;
 
 	if (RegistryRetrieveGUID(BWSETUP_REGISTRY_KEY, "DDrawGuid", &PreferredDDrawGuid) == LH_OK)
-		PreferredDDrawGUID = &PreferredDDrawGuid;
+		LHScreen::lpPreferedDDGUID = &PreferredDDrawGuid;
 	if (RegistryRetrieveGUID(BWSETUP_REGISTRY_KEY, "D3DeviceGuid", &PreferredDeviceGuid) == LH_OK)
 		LH3DRender::lpPrefferedDeviceGUID = &PreferredDeviceGuid;
 	LHLobby::InitLibrary();
@@ -1155,7 +1149,7 @@ int start_system()
 		value = 0;
 	LHLobby::MGJCallback = NetworkMGJCallbackFunc;
 	if (RegistryRetrieveULong(BWSETUP_REGISTRY_KEY, "ResetDisplay", &value) == LH_OK && value)
-		LHSys::GetScreen().ResetDisplay();
+		LHSystem::GetScreen().ResetDisplay();
 	if (RegistryRetrieveULong(BWSETUP_REGISTRY_KEY, "CacheBusyTextures", &value) == LH_OK)
 		LH3DRender::g_b_swap_texture = value;
 	if (RegistryRetrieveULong(BWSETUP_REGISTRY_KEY, "DebugInfo", &value) == LH_OK)
@@ -1173,7 +1167,7 @@ int start_system()
 		value = 1;
 	if (value)
 	{
-		LHSys::GetScreen().SetFullscreenMode(true);
+		LHSystem::GetScreen().SetFullscreenMode(true);
 		LHAssertCustomDraw = FullScreenAssertFunction;
 	}
 	if (RegistryRetrieveULong(BWSETUP_REGISTRY_KEY, "ScreenW", &screenWidth) != LH_OK || !screenWidth)
@@ -1197,24 +1191,25 @@ int start_system()
 			detail = (speed >= CPU_SPEED_LOW_DETAIL) + 1;
 	}
 	LH3DLevelOfDetail::UpdateFromRegistry(BWSETUP_REGISTRY_KEY, false, detail);
-	if (LHSys::GetScreen().GetAvailableVidMem() < LOW_RES_VIDEO_MEMORY)
+	if (LHSystem::GetScreen().GetAvailableVidMem() < LOW_RES_VIDEO_MEMORY)
 		LH3DTexture::g_b_use_low_res = true;
-	LHSys::GetScreen().SetFullscreenMode(true);
+	LHSystem::GetScreen().SetFullscreenMode(true);
 	g_b_p4_improvement = true;
-	if (LHSys::GetScreen().Open(screenWidth, screenHeight, screenDepth))
+	if (LHSystem::GetScreen().Open(screenWidth, screenHeight, screenDepth))
 	{
-		LHSys::GetSystem().SetTerminate();
+		LHSys.SetTerminate();
 		exit(0);
 	}
 
 	LHSprite::TransparentColor24.Set(0, 0, 0xfe);
 	LHSprite::TransparentColor16.Set(0, 0, 0xfe);
-	LHSys::GetText().LoadFont("Data\\Font0-0.bmp", LHSys::GetScreen().depth == 16 ? 3 : 1);
-	LH3DVideo::SetupVideo(LHSys::GetScreen().RedShift, LHSys::GetScreen().GreenShift, LHSys::GetScreen().BlueShift);
+	LHSystem::GetText().LoadFont("Data\\Font0-0.bmp", LHSystem::GetScreen().depth == 16 ? 3 : 1);
+	LH3DVideo::SetupVideo(LHSystem::GetScreen().RedShift, LHSystem::GetScreen().GreenShift,
+	                      LHSystem::GetScreen().BlueShift);
 	LoadFonts();
 	ReinitLoadingScreen();
 	ResetRenderFPU(true);
-	LHSys::GetScreen().TextWindow.Set(0, 0, LHSys::GetScreen().width - 1, LHSys::GetScreen().height - 1);
+	LHSystem::GetScreen().TextWindow.Set(0, 0, LHSystem::GetScreen().width - 1, LHSystem::GetScreen().height - 1);
 
 	Base::ObjectHeap = UniqueKeyHeap::Create(OBJECT_HEAP_SIZE, HEAP_KEY_COUNT);
 	if (!Base::ObjectHeap)
@@ -1260,7 +1255,7 @@ int start_system()
 	LH3DAtmos::Init(LH3DLevelOfDetail::g_b_use_weather_system ? LH3D_ATMOS_FLAGS_ALL : 0);
 	GatheringText::SetupGameFonts();
 	SetupThing::Init();
-	LH3DRender::RegisterFinishFrameCallback(SETUP_BOXES_FINISH_PRIORITY, true, DrawSetupBoxes, NULL);
+	LH3DRender::RegisterFinishFrameCallback(SETUP_BOXES_FINISH_PRIORITY, true, drawmfc, NULL);
 	CHECK_PROTECTION_MARKER(StartSystemMarker);
 	return 0;
 }
@@ -1268,13 +1263,13 @@ int start_system()
 int free_system()
 {
 	LHLobby::CloseLibrary();
-	LH3DRender::RemoveFinishFrameCallback(DrawSetupBoxes, NULL);
+	LH3DRender::RemoveFinishFrameCallback(drawmfc, NULL);
 	SetupThing::Close();
 	GatheringText::CloseGameFonts();
 	LH3DAtmos::Close();
 	LHNetBase::Instance.Shutdown();
 	FreeFonts();
-	LHSys::GetText().FreeFont();
+	LHSystem::GetText().FreeFont();
 	if (GGame::g_game)
 	{
 		delete GGame::g_game;

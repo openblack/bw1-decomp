@@ -25,7 +25,7 @@ bool32_t GInterface::InterfaceActionStateLockedSelect()
 {
 	if (flags.ApplyLockOff)
 	{
-		Object* object = Collide.object;
+		Object* object = Collide.GetObjectA();
 		if (!object)
 		{
 			InterfaceActionForceToNormal();
@@ -40,7 +40,7 @@ bool32_t GInterface::InterfaceActionStateLockedSelect()
 
 bool32_t GInterface::InterfaceActionStateCleanLockedSelect()
 {
-	Object* object = Collide.object;
+	Object* object = Collide.GetObjectA();
 	if (object && !(object->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
 	{
 		object->GetReadyForNetworkUnfriendlyEndLockedSelect();
@@ -84,7 +84,7 @@ bool32_t GInterface::InterfaceActionStateCleanRSystem()
 
 bool32_t GInterface::InterfaceActionStateWaitForSelectLocked()
 {
-	Object* object = Collide.object;
+	Object* object = Collide.GetObjectA();
 	if (!object)
 	{
 		return false;
@@ -114,7 +114,7 @@ bool32_t GInterface::InterfaceActionStateCleanGive()
 
 bool32_t GInterface::InterfaceActionStateWaitForSelectLockOff()
 {
-	Object* object = Collide.object;
+	Object* object = Collide.GetObjectA();
 	if (!object)
 	{
 		return false;
@@ -132,7 +132,7 @@ bool32_t GInterface::InterfaceActionStateWaitForSelectLockOff()
 
 bool32_t GInterface::InterfaceActionStateWaitForSelectLockOffCompletion()
 {
-	Object* object = Collide.object;
+	Object* object = Collide.GetObjectA();
 	if (!object)
 	{
 		return false;
@@ -166,7 +166,7 @@ bool32_t GInterface::InterfaceActionStateLandscape()
 
 bool32_t GInterface::InterfaceActionStateWaitForPlaceInHand()
 {
-	Object* object = Collide.object;
+	Object* object = Collide.GetObjectA();
 	if (!object)
 	{
 		return false;
@@ -181,7 +181,7 @@ bool32_t GInterface::InterfaceActionStateWaitForPlaceInHand()
 
 bool32_t GInterface::InterfaceActionStateFighting()
 {
-	Object*         object = Collide.object;
+	Object*         object = Collide.GetObjectA();
 	CameraModeNew3* mode = dynamic_cast<CameraModeNew3*>(GGame::g_game->GetCamera()->GetCurrentMode());
 	if (IsMyCreatureFighting() && mode && mode->HasFight)
 	{
@@ -297,8 +297,8 @@ bool32_t GInterface::InterfaceActionStateWaitForApplyRelease()
 		Object* object = status->GetFirstObjectInCurrentHand();
 		if (pos.InBounds() && object && object->ValidToApplyThisToMapCoord(status, pos) && InInfluence)
 		{
-			HandPhysicsInfo& handPhysics = GGame::g_game->MyInterface()->GetRenderHand()->HandPhysics;
-			Object*          held = GGame::g_game->MyInterface()->GetRenderHand()->HeldObject;
+			InitialThrowInfo& throwInfo = GGame::g_game->MyInterface()->GetRenderHand()->ThrowInfo;
+			Object*           held = GGame::g_game->MyInterface()->GetRenderHand()->HeldObject;
 			if (held)
 			{
 				if (PhysicsObject::PredictionActive)
@@ -308,8 +308,8 @@ bool32_t GInterface::InterfaceActionStateWaitForApplyRelease()
 				PhysicsObject::PredictionPhysOb.Initialise(held->Game3dObject, held->GetScale());
 				held->SetUpPhysOb(&PhysicsObject::PredictionPhysOb);
 				PhysicsObject::PredictionPhysOb.InertiaTensor.TransformPoint(
-					PhysicsObject::PredictionPhysOb.AngularVelocity, handPhysics.ThrowAngularVelocity);
-				PhysicsObject::PredictionPhysOb.Velocity = handPhysics.ThrowVelocity;
+					PhysicsObject::PredictionPhysOb.AngularVelocity, throwInfo.ThrowAngularVelocity);
+				PhysicsObject::PredictionPhysOb.Velocity = throwInfo.ThrowVelocity;
 				float speedSq = PhysicsObject::PredictionPhysOb.Velocity.GetNormeSq();
 				if (speedSq > PhysOb::MaximumVelocity * PhysOb::MaximumVelocity)
 					PhysicsObject::PredictionPhysOb.Velocity.SetLength(PhysOb::MaximumVelocity);
@@ -323,8 +323,7 @@ bool32_t GInterface::InterfaceActionStateWaitForApplyRelease()
 				info.HandPos = matrix.GetPos();
 				info.ThrowVelocity = PhysicsObject::PredictionPhysOb.Velocity;
 				info.ThrowAngularVelocity = PhysicsObject::PredictionPhysOb.AngularVelocity;
-				PhysicsObject::PredictionPhysOb.Matrix.GetYXZ(&info.HandAngles.y, &info.HandAngles.x,
-				                                              &info.HandAngles.z);
+				PhysicsObject::PredictionPhysOb.Matrix.GetYXZ(&info.HandAngleY, &info.HandAngleX, &info.HandAngleZ);
 				GGame::g_game->SetPacket(PACKET_TYPE_SET_HAND_PHYSICS, info);
 			}
 		}
@@ -386,7 +385,7 @@ bool32_t GInterface::InterfaceActionStateNormal()
 
 bool32_t GInterface::InterfaceActionStateWaitForHandPluck()
 {
-	Object*  object = Collide.object;
+	Object*  object = Collide.GetObjectA();
 	uint32_t time = LH3DTech::g_current_time - ActionStartTime;
 	uint32_t turnTime = (GGame::g_game->data.GetGameTurn() - ActionStartGameTurn + 1) * GAME_MILLISECONDS_PER_TURN;
 	time = min(time, turnTime);
@@ -446,7 +445,7 @@ bool32_t GInterface::InterfaceActionStateBubbleGrip()
 
 bool32_t GInterface::InterfaceActionStateWaitForStartLockedSelect()
 {
-	Object*  object = Collide.object;
+	Object*  object = Collide.GetObjectA();
 	uint32_t time = LH3DTech::g_current_time - ActionStartTime;
 	uint32_t turnTime = (GGame::g_game->data.GetGameTurn() - ActionStartGameTurn + 1) * GAME_MILLISECONDS_PER_TURN;
 	time = min(time, turnTime);

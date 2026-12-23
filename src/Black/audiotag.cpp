@@ -20,6 +20,36 @@
 #define AUDIO_TAG_GROW_COUNT    8
 #define AUDIO_TAG_DEFAULT_VALUE 100
 
+enum AUDIO_TAG_PADDING
+{
+	AUDIO_TAG_PADDING_0,
+	AUDIO_TAG_PADDING_1,
+	AUDIO_TAG_PADDING_2,
+	AUDIO_TAG_PADDING_3,
+	AUDIO_TAG_PADDING_4,
+	AUDIO_TAG_PADDING_5,
+	AUDIO_TAG_PADDING_6,
+	AUDIO_TAG_PADDING_7,
+	AUDIO_TAG_PADDING_8,
+	AUDIO_TAG_PADDING_9,
+	AUDIO_TAG_PADDING_10,
+	AUDIO_TAG_PADDING_11,
+	AUDIO_TAG_PADDING_12,
+	AUDIO_TAG_PADDING_13,
+	AUDIO_TAG_PADDING_14,
+	AUDIO_TAG_PADDING_15,
+	AUDIO_TAG_PADDING_16,
+	AUDIO_TAG_PADDING_17,
+	AUDIO_TAG_PADDING_18,
+	AUDIO_TAG_PADDING_19,
+	AUDIO_TAG_PADDING_20,
+	AUDIO_TAG_PADDING_21,
+	AUDIO_TAG_PADDING_22,
+	AUDIO_TAG_PADDING_23,
+	AUDIO_TAG_PADDING_24,
+	AUDIO_TAG_PADDING_25,
+};
+
 static char s_TextBuffer[4096] = {0};
 static char s_NameBuffer[256] = {0};
 static char s_MessageBuffer[256] = {0};
@@ -249,7 +279,7 @@ char* AudioTag::Parse(char* text)
 	}
 	case AUDIO_TAG_COMMAND_EMOTION: {
 		int i;
-		for (i = 0; i < HELPDUDE_EMOTIONS; i++)
+		for (i = 0; i < HELPDUDE_EMOTION_LAST; i++)
 		{
 			if (!strnicmp(s_NameBuffer, HelpDude::EmotionNames[i],
 			              min(strlen(HelpDude::EmotionNames[i]), (size_t)nameLength)))

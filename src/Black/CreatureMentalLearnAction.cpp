@@ -351,7 +351,7 @@ CreatureActionKnownAbout* CreatureActionsKnownAbout::AddActionLearnt(Creature*  
 
 	CreatureActionKnownAbout* learnt = NEW(299) CreatureActionKnownAbout;
 	learnt->Action = action;
-	ActionsKnown[type].AddToEnd(learnt);
+	ActionsKnown[type].AddToLast(learnt);
 
 	if (show_help)
 	{

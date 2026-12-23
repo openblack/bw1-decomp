@@ -7,7 +7,7 @@
 
 #include <Lionhead/LH3DLib/development/LHCoord.h> /* For struct LHCoord */
 #include <Lionhead/LH3DLib/development/LHPoint.h> /* For struct LHPoint */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>       /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>       /* For LHSys */
 
 #include "ColourConstants.h" /* For White */
 #include "Game.h"            /* For GGame::g_game */
@@ -23,7 +23,7 @@ void Archive::Flush()
 	{
 		char* data = NEW(27) char[BufferPos];
 		memcpy(data, Buffer, BufferPos);
-		MemoryBlocks.AddToEnd(NEW(29) ArchiveMemoryBlocks(data, BufferPos));
+		MemoryBlocks.AddToLast(NEW(29) ArchiveMemoryBlocks(data, BufferPos));
 		MemoryPos += BufferPos;
 	}
 	BufferPos = 0;
@@ -400,7 +400,7 @@ char* ChooseSavedGame(ARCHIVE_DIRECTION direction)
 {
 	OPENFILENAME dialog;
 	dialog.lStructSize = sizeof(dialog);
-	dialog.hwndOwner = LHSys::TheSystem.screen.MsWindowHandle;
+	dialog.hwndOwner = LHSys.screen.MsWindowHandle;
 	dialog.hInstance = NULL;
 	dialog.lpstrFilter = NULL;
 	dialog.lpstrCustomFilter = NULL;
@@ -435,6 +435,6 @@ char* ChooseSavedGame(ARCHIVE_DIRECTION direction)
 			dialog.lpstrFile[i] = '\0';
 		}
 	}
-	LHSys::TheSystem.mouse.Buttons &= ~(LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN);
+	LHSys.mouse.Buttons &= ~(LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN);
 	return dialog.lpstrFile;
 }

@@ -29,7 +29,7 @@ protected:
 		StaticData();
 	};
 
-	// BW1W120 00d4e128 BW1M119 null
+	// BW1W120 00d4e128 BW1M119 01b41eb0
 	static StaticData Data;
 
 public:

@@ -175,7 +175,7 @@ bool32_t Villager::IsAvailableForReaction(REACTION reaction)
 
 bool32_t Villager::IsAvailableForBeliefButNotReaction(REACTION reaction)
 {
-	if (!ReactionFunction::Functions[reaction].BeliefButNotReaction && IsReachable())
+	if (!Living::ReactionFunctionArray[reaction].BeliefButNotReaction && IsReachable())
 	{
 		return false;
 	}
@@ -215,7 +215,7 @@ void Villager::UpdateHowImpressed(Reaction* reaction, int multiplier)
 				(population + VILLAGER_BELIEF_POPULATION_EPSILON);
 			town->belief.AddToBelief(player, populationScale * impressiveValue, this, multiplier,
 			                         reaction->GetInfo()->AlignmentForSFX);
-			(reaction->*ReactionFunction::Functions[reaction->GetFunctionIndex()].ModifyAlignmentFunction)(this);
+			(reaction->*Living::ReactionFunctionArray[reaction->GetFunctionIndex()].ModifyAlignmentFunction)(this);
 			float boredom = initiator->GetUpdateOfBoredomValue(reaction, this) * populationScale;
 			town->belief.AddToBoredomMultiplier(reaction, boredom);
 		}

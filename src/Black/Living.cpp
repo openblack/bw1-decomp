@@ -173,7 +173,7 @@ int Living::MoveToPos()
 	int result = MoveTo();
 	if (result == MOVE_TO_STATES_REACHED_DESTINATION)
 	{
-		SetTopStateToFinal();
+		PopFromAgenda();
 	}
 	return result;
 }
@@ -182,7 +182,7 @@ bool32_t Living::WaitForCounter()
 {
 	if (--TurnsUntilNextStateChange <= 0)
 	{
-		SetTopStateToFinal();
+		PopFromAgenda();
 	}
 	return true;
 }
@@ -273,7 +273,7 @@ void Living::SetAge(uint32_t age)
 	BirthTurn = GGame::g_game->data.GameTurn - age * GGameInfo::Info.TimeScale;
 }
 
-void Living::SetTopStateToFinal()
+void Living::PopFromAgenda()
 {
 	SetTopState(action.states[LIVING_ACTION_INDEX_FINAL]);
 }
@@ -312,7 +312,7 @@ bool32_t Living::WaitForAnimation()
 {
 	if (IsReadyForNewAnimation(1))
 	{
-		SetTopStateToFinal();
+		PopFromAgenda();
 		return false;
 	}
 	return true;
@@ -322,7 +322,7 @@ bool32_t Living::MoveToPos3D()
 {
 	int result = MoveTo3D();
 	if (result == MOVE_TO_STATES_REACHED_DESTINATION)
-		SetTopStateToFinal();
+		PopFromAgenda();
 	return result;
 }
 
@@ -340,7 +340,7 @@ bool32_t Living::SimpleMoveTo()
 		return false;
 	int result = MobileWallHug::SimpleMoveTo();
 	if (result == MOVE_TO_STATES_REACHED_DESTINATION)
-		SetTopStateToFinal();
+		PopFromAgenda();
 	return result;
 }
 

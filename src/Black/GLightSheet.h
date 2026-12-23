@@ -30,6 +30,8 @@ public:
 	float GetIntensity() { return Intensity; }
 	// BW1W120 inlined BW1M119 inlined
 	void SetIntensity(float intensity) { Intensity = intensity; }
+	// BW1W120 0069cc30 BW1M119 inlined
+	void SetColour(LH3DColor colour) { Colour = colour.GetColor(); }
 	// BW1W120 00424550 BW1M119 010afab0
 	void Init();
 	// BW1W120 00424650 BW1M119 010af9c0

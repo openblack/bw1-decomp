@@ -127,7 +127,7 @@ LH_RETURN LHConnectionServer::BaseAddConnection(LHConnection* connection)
 		NumSignals++;
 	}
 
-	Players.AddToEnd(player);
+	Players.AddToLast(player);
 	if (player->Connection->GetTransportType() == LH_TRANSPORT_TYPE_ASYNC)
 		InternalPlayer = player;
 

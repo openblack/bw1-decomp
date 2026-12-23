@@ -38,7 +38,7 @@ public:
 	virtual bool32_t Save(GameOSFile& file);
 	// BW1W120 0055dff0 BW1M119 010fd7e0
 	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_GRAVEYARD; }
-	// BW1W120 0055df90 BW1M119 inlined
+	// BW1W120 0055df90 BW1M119 010fd630
 	virtual MapCoords GetArrivePos() { return Pos; }
 	// BW1W120 0055dfd0 BW1M119 010fd750
 	virtual bool32_t CanActAsAContainer(Creature* creature) { return false; }

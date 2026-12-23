@@ -125,7 +125,7 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 	{
 	case CH_CLICKTYPE_WHEEL_SPIN:
 #ifdef VERSION_BW1W130
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			frame = CAMERA_HELP_GLOVE_FRAME_BOTH;
 		}
@@ -138,7 +138,7 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 		break;
 	case CH_CLICKTYPE_WHEEL_DOWN:
 #ifdef VERSION_BW1W130
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			frame = CAMERA_HELP_GLOVE_FRAME_BOTH;
 		}
@@ -151,7 +151,7 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 		break;
 	case CH_CLICKTYPE_NONE:
 #ifdef VERSION_BW1W130
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			switch (CHand::GloveHelpCue)
 			{
@@ -178,7 +178,7 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 		break;
 	case CH_CLICKTYPE_RIGHT:
 #ifdef VERSION_BW1W130
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			switch (CHand::GloveHelpCue)
 			{
@@ -232,7 +232,7 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 #endif
 	case CH_CLICKTYPE_BOTH:
 #ifdef VERSION_BW1W130
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			frame = CAMERA_HELP_GLOVE_FRAME_BOTH;
 			blink = true;
@@ -249,7 +249,7 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 		break;
 	case CH_CLICKTYPE_MIDDLE:
 #ifdef VERSION_BW1W130
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			frame = CAMERA_HELP_GLOVE_FRAME_ROTATE;
 			blink = true;
@@ -278,7 +278,7 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 	case CH_CLICKTYPE_LEFT:;
 	default:
 #ifdef VERSION_BW1W130
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			switch (CHand::GloveHelpCue)
 			{
@@ -318,7 +318,7 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 	{
 		frame = CAMERA_HELP_GLOVE_FRAME_RELEASED;
 	}
-	if (!LHSys::TheSystem.GloveActive)
+	if (!LHSystem::GloveActive)
 #endif
 	{
 		if (click_type != CH_CLICKTYPE_WHEEL_SPIN && click_type != CH_CLICKTYPE_WHEEL_DOWN && frame >= 0)
@@ -327,7 +327,7 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 		}
 	}
 #ifdef VERSION_BW1W130
-	if (LHSys::TheSystem.GloveActive)
+	if (LHSystem::GloveActive)
 	{
 		if (!GloveHelpMaterial)
 		{
@@ -349,7 +349,7 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 		}
 	}
 #ifdef VERSION_BW1W130
-	if (LHSys::TheSystem.GloveActive)
+	if (LHSystem::GloveActive)
 	{
 		if (!GloveHelpMaterial || frame < 0 || colour == 0)
 		{
@@ -446,11 +446,11 @@ void CameraHelp::DrawMouse(CH_CLICKTYPE click_type, CH_MOUSETYPE mouse_type, CH_
 
 void CameraHelp::DrawMouseCallback()
 {
-	int width = LHSys::GetScreen().width;
+	int width = LHSystem::GetScreen().width;
 	if (MouseHelpClickType != CH_CLICKTYPE_UNASSIGNED)
 	{
 		DrawMouse(MouseHelpClickType, MouseHelpMouseType, MouseHelpAnimate ? CH_ANIMTYPE_CLICK : CH_ANIMTYPE_NONE,
-		          (int)((MouseHelpX + MouseHelpSize) * width), (int)(LHSys::GetScreen().height * MouseHelpY),
+		          (int)((MouseHelpX + MouseHelpSize) * width), (int)(LHSystem::GetScreen().height * MouseHelpY),
 		          (int)(width * MouseHelpSize), MouseHelpColour);
 	}
 	float timeInc = LH3DTech::g_delta_time * CAMERA_HELP_SECONDS_PER_MILLISECOND;
@@ -561,12 +561,12 @@ void CameraHelp::DrawKeyOrMouse(CH_ANIMTYPE anim_type, int key, int mouse_type, 
 		y += screenY;
 		if (y < 0)
 			y = 0;
-		if (y > LHSys::TheSystem.screen.height - size)
-			y = LHSys::TheSystem.screen.height - size;
+		if (y > LHSys.screen.height - size)
+			y = LHSys.screen.height - size;
 		if (x < 0)
 			x = 0;
-		if (x > LHSys::TheSystem.screen.width - size)
-			x = LHSys::TheSystem.screen.width - size;
+		if (x > LHSys.screen.width - size)
+			x = LHSys.screen.width - size;
 	}
 	else
 		y += -(size / 2);
@@ -623,7 +623,7 @@ void CameraHelp::DrawKeyOrMouse(CH_ANIMTYPE anim_type, int key, int mouse_type, 
 	if (align & KEYALIGN_AUTO_SIDE)
 	{
 		static bool32_t side = false;
-		int             screenWidth = LHSys::TheSystem.screen.width;
+		int             screenWidth = LHSys.screen.width;
 		if (x > CAMERA_HELP_ICON_RIGHT_SIDE_START(screenWidth))
 			side = true;
 		if (x < CAMERA_HELP_ICON_LEFT_SIDE_END(screenWidth))
@@ -653,7 +653,7 @@ void CameraHelp::DrawKeyOrMouse(CH_ANIMTYPE anim_type, int key, int mouse_type, 
 	if (alpha)
 	{
 #ifdef VERSION_BW1W130
-		if (iconWidth != 0.0f && !LHSys::TheSystem.GloveActive)
+		if (iconWidth != 0.0f && !LHSystem::GloveActive)
 #else
 		if (iconWidth != 0.0f)
 #endif
@@ -669,7 +669,7 @@ void CameraHelp::DrawKeyOrMouse(CH_ANIMTYPE anim_type, int key, int mouse_type, 
 		}
 		SetupThing::DrawAlpha = RGBA_GETALPHA(glowColour);
 #ifdef VERSION_BW1W130
-		if (!LHSys::TheSystem.GloveActive)
+		if (!LHSystem::GloveActive)
 #endif
 		{
 			if (arrowLeft)
@@ -698,7 +698,7 @@ void CameraHelp::DrawKeyOrMouse(CH_ANIMTYPE anim_type, int key, int mouse_type, 
 #endif
 	SetupThing::DrawAlpha = iconColour->a;
 #ifdef VERSION_BW1W130
-	if (LHSys::TheSystem.GloveActive)
+	if (LHSystem::GloveActive)
 	{
 		if (arrowLeft)
 			SetupThing::DrawBox((int)(iconX - CAMERA_HELP_ARROW_LENGTH(size) + border), (int)(y + size + border),
@@ -850,12 +850,12 @@ void CameraHelpAccumulator::Draw(char* name, int x, int y)
 
 	sprintf(text, "%s %6d %0.2f, %0.2f ; %0.2f", name, GetTotal(), GetTimeSinceLastUsed(), GetRate(),
 	        SmoothedRate * CAMERA_HELP_STATS_SMOOTHED_TEXT_SCALE);
-	LHSys::GetText().Draw(x - LHSys::GetText().StringWidth(text, NULL) - CAMERA_HELP_STATS_TEXT_GAP, y, text, 1);
-	LHSys::GetDraw().Box(x, y, x - (int)(GetRate() * -CAMERA_HELP_STATS_RATE_BAR_SCALE),
-	                     y + CAMERA_HELP_STATS_RATE_BAR_BOTTOM, rateColour, LH_DRAW_STYLE_SOLID);
-	LHSys::GetDraw().Box(x, y + CAMERA_HELP_STATS_SMOOTHED_BAR_TOP,
-	                     x - (int)(SmoothedRate * -CAMERA_HELP_STATS_SMOOTHED_BAR_SCALE),
-	                     y + CAMERA_HELP_STATS_SMOOTHED_BAR_BOTTOM, smoothedRateColour, LH_DRAW_STYLE_SOLID);
+	LHSystem::GetText().Draw(x - LHSystem::GetText().StringWidth(text, NULL) - CAMERA_HELP_STATS_TEXT_GAP, y, text, 1);
+	LHSystem::GetDraw().Box(x, y, x - (int)(GetRate() * -CAMERA_HELP_STATS_RATE_BAR_SCALE),
+	                        y + CAMERA_HELP_STATS_RATE_BAR_BOTTOM, rateColour, LH_DRAW_STYLE_SOLID);
+	LHSystem::GetDraw().Box(x, y + CAMERA_HELP_STATS_SMOOTHED_BAR_TOP,
+	                        x - (int)(SmoothedRate * -CAMERA_HELP_STATS_SMOOTHED_BAR_SCALE),
+	                        y + CAMERA_HELP_STATS_SMOOTHED_BAR_BOTTOM, smoothedRateColour, LH_DRAW_STYLE_SOLID);
 }
 
 int CameraHelpAccumulator::GetRowHeight()
@@ -1028,7 +1028,7 @@ void CameraHelp::ResetTriggers()
 void CameraHelp::DrawStats(int x, int y)
 {
 	LHColor colour(0, 0, 0xff);
-	LHSys::GetDraw().Box(0, y, LHSys::GetScreen().width / 2, y, colour, 0);
+	LHSystem::GetDraw().Box(0, y, LHSystem::GetScreen().width / 2, y, colour, 0);
 	y++;
 	int                    i = 0;
 	CameraHelpAccumulator* accumulator = ErrorAccumulators;
@@ -1039,7 +1039,7 @@ void CameraHelp::DrawStats(int x, int y)
 		accumulator = &ErrorAccumulators[i];
 		y += accumulator->GetRowHeight();
 	}
-	LHSys::GetDraw().Box(0, y, LHSys::GetScreen().width / 2, y, colour, 0);
+	LHSystem::GetDraw().Box(0, y, LHSystem::GetScreen().width / 2, y, colour, 0);
 	y++;
 	int j = 0;
 	accumulator = CollisionAccumulators;
@@ -1050,9 +1050,9 @@ void CameraHelp::DrawStats(int x, int y)
 		accumulator = &CollisionAccumulators[j];
 		y += accumulator->GetRowHeight();
 	}
-	LHSys::GetDraw().Box(0, y, LHSys::GetScreen().width / 2, y, colour, 0);
+	LHSystem::GetDraw().Box(0, y, LHSystem::GetScreen().width / 2, y, colour, 0);
 	y++;
-	LHSys::GetDraw().Box(0, y, LHSys::GetScreen().width / 2, y, colour, 0);
+	LHSystem::GetDraw().Box(0, y, LHSystem::GetScreen().width / 2, y, colour, 0);
 	y++;
 	int k = 0;
 	accumulator = InputAccumulators;
@@ -1063,7 +1063,7 @@ void CameraHelp::DrawStats(int x, int y)
 		accumulator = &InputAccumulators[k];
 		y += accumulator->GetRowHeight();
 	}
-	LHSys::GetDraw().Box(0, y, LHSys::GetScreen().width / 2, y, colour, 0);
+	LHSystem::GetDraw().Box(0, y, LHSystem::GetScreen().width / 2, y, colour, 0);
 }
 
 static HWND lastEditorWindow;

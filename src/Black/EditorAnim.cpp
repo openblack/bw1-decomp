@@ -56,7 +56,7 @@ Prss* AnimEdit::ProcessTurn()
 	ProcessSubProcess();
 	if (DragAxis != ANIM_EDIT_DRAG_AXIS_NONE)
 	{
-		uint8_t buttons = LHSys::GetMouse().Buttons;
+		uint8_t buttons = LHSystem::GetMouse().Buttons;
 		if (buttons & LH_MOUSE_BUTTON_RIGHT_DOWN)
 		{
 			PopUndo();
@@ -64,7 +64,7 @@ Prss* AnimEdit::ProcessTurn()
 		}
 		else if (buttons & LH_MOUSE_BUTTON_LEFT_DOWN)
 		{
-			LHCoord mouse = LHSys::GetMouse().Pos();
+			LHCoord mouse = LHSystem::GetMouse().Pos();
 			int     moved = mouse.x - PrevMouse.x;
 			if (moved != 0)
 			{
@@ -420,7 +420,7 @@ void AnimEdit::ClickFunction(int id, int button, int data)
 		{
 			DragAxis = data;
 			PushUndo();
-			PrevMouse = LHSys::GetMouse().Pos();
+			PrevMouse = LHSystem::GetMouse().Pos();
 		}
 		break;
 	case ANIM_EDIT_BUTTON_BONE:

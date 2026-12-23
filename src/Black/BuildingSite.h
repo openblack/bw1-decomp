@@ -78,7 +78,7 @@ public:
 	float                   ForcedDesire;
 	float                   life;
 
-	// BW1W120 0043b7b0 BW1M119 010c02d0
+	// BW1W120 0043b8d0 BW1M119 010c02d0
 	virtual ~BuildingSite();
 	// BW1W120 0043b960 BW1M119 010bfc60
 	virtual void ToBeDeleted(bool32_t delete_now);

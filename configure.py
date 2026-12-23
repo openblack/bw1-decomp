@@ -276,7 +276,9 @@ if config.version == "BW1W100":
     # GetWorshipSpeed and AddVillagerRequestingToGoHome. Nothing calls
     # LH3DAnim::CreateCachedFile, the only user of LHFile::WriteSegment. Setup's
     # BrushSizeCommandProcess has no callers in 1.00 either, and it is the only
-    # user of RandomBuildingPlacement's brush settings.
+    # user of RandomBuildingPlacement's brush settings. VillagerShepherd's
+    # Villager::FindClosestFlockAnimal has no callers either, and it is the only
+    # caller of Flock::FindClosestFlock.
     for _dead_function in [
         "?IsNameUsed@PersistentOwner@@QAEHPBD@Z",
         "___RTtypeid",
@@ -287,6 +289,7 @@ if config.version == "BW1W100":
         "?BrushRadius@RandomBuildingPlacement@@2MA",
         "?BrushDepth@RandomBuildingPlacement@@2MA",
         "?BrushWidth@RandomBuildingPlacement@@2MA",
+        "?FindClosestFlock@Flock@@SAPAV1@ABUMapCoords@@M@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
     # MapCoords's GetCollideStep, GetGlobalCollideStep, AddAngleBigDistance and
@@ -334,7 +337,7 @@ if config.version == "BW1W100":
         "?Load@?$LHScriptX@G@@QAE?AW4LH_RETURN@@PADPAPAGP6A?AW42@JPAJ@Z2@Z",
         "?Load@?$LHScriptX@G@@QAE?AW4LH_RETURN@@PADPAU?$LHScriptCommandX@G@@P6A?AW42@JPAU?$LHScriptPramX@G@@@ZPAPAGP6A?AW42@JPAJ@Z5@Z",
         "?SetVariables@?$LHScriptX@G@@QAE?AW4LH_RETURN@@PAU?$LHScriptCommandX@G@@P6A?AW42@JPAU?$LHScriptPramX@G@@@ZPAJ@Z",
-        "?DontProcessNumLines@?$LHScriptX@G@@QAE_NAAVLHOSFile@@PAGK@Z",
+        "?DontProcessNumLines@?$LHScriptX@G@@QAE_NAAVLHReleasedOSFile@@PAGK@Z",
         "?InitIfLevel@?$LHScriptX@G@@QAEXXZ",
         "?GetCommandAsText@?$LHScriptCommandX@D@@QAEPADPAD@Z",
         "?GetCommandAsText@?$LHScriptCommandX@G@@QAEPAGPAG@Z",
@@ -972,9 +975,8 @@ gamecode_pch = PrecompiledHeader("BlackPCH.h", "src/Black/BlackPCH.cpp")
 # For a game-code object's `pch`: the precompiled header, except in the versions named, in
 # which the unit's target has no <string> while ours brings it in through BlackPCH.h
 # (1.20 and 1.30; the original PCH did not carry it, docs/msvc6_pch.md §3). The target shows
-# this by lacking the std::ctype<unsigned short> guard or, LoadingScreen, by calling iswspace
-# as compiled before the standard library. These units used the PCH and get it back once
-# <string> moves to the header that gave the other units the guard.
+# this by lacking the std::ctype<unsigned short> guard. These units used the PCH and get it
+# back once <string> moves to the header that gave the other units the guard.
 def PCHExceptNoStringIn(*versions):
     return config.version not in versions
 
@@ -1185,7 +1187,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/CreatureLook.cpp"),
             GameCodeObject(Matching, "Black/CreatureMental.cpp"),
             GameCodeObject(Matching, "Black/CreatureMentalActionTests.cpp"),
-            GameCodeObject(NonMatching, "Black/CreatureMentalAgenda.cpp"),
+            GameCodeObject(Matching, "Black/CreatureMentalAgenda.cpp"),
             GameCodeObject(Matching, "Black/CreatureMentalAttribute.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureMentalAttributeTest.cpp"),
             GameCodeObject(NonMatching, "Black/CreatureMentalBelief.cpp"),
@@ -1369,7 +1371,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/LivingReaction.cpp"),
             GameCodeObject(Matching, "Black/LivingStates.cpp", pch=False),
             GameCodeObject(Matching, "Black/LoaderAnon.cpp"),
-            GameCodeObject(NonMatching, "Black/LoadingScreen.cpp", pch=PCH_EXCEPT_NO_STRING),
+            GameCodeObject(Matching, "Black/LoadingScreen.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/Lobbybox.cpp"),
             GameCodeObject(Matching, "Black/LocalBase.cpp"),
             GameCodeObject(Matching, "Black/logo.cpp"),
@@ -1444,7 +1446,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/PlayerComputer.cpp"),
             GameCodeObject(NonMatching, "Black/PlayerComputerCreature.cpp"),
             GameCodeObject(Matching, "Black/PlayerComputerDummy.cpp"),
-            GameCodeObject(NonMatching, "Black/PlayerComputerFind.cpp"),
+            GameCodeObject(Matching, "Black/PlayerComputerFind.cpp"),
             GameCodeObject(Matching, "Black/PlayerComputerInfo.cpp"),
             GameCodeObject(NonMatching, "Black/PlayerComputerInterface.cpp"),
             GameCodeObject(NonMatching, "Black/PlayerComputerReact.cpp"),
@@ -1600,7 +1602,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/VillagerReaction.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerReactionToCreature.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerScript.cpp"),
-            GameCodeObject(NonMatching, "Black/VillagerShepherd.cpp"),
+            GameCodeObject(Matching, "Black/VillagerShepherd.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerStates.cpp", pch=False),
             GameCodeObject(Matching, "Black/VillagerTrader.cpp"),
             GameCodeObject(Matching, "Black/VillagerWorshipper.cpp"),

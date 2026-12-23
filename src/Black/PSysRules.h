@@ -20,6 +20,7 @@
 
 // Forward Declares
 
+class TownCentre;
 class AtomCollection;
 class AtomCore;
 class CollectionAndOwnership;
@@ -31,6 +32,7 @@ class GInterfaceStatus;
 class GLightSheet;
 class GMagicStormAndTornadoInfo;
 class LH3DGJAnimVolFX;
+class LH3DObject;
 class LH3DStorm;
 struct StormInfo;
 class LandscapeVortex;
@@ -43,6 +45,9 @@ class TEventCondition;
 class LightningObjectInfo;
 class UR_Lightning_CollectionData;
 struct LH3DMaterial;
+struct LH3DMesh;
+struct LHMatrix;
+struct StormInfo;
 struct UVCoord;
 
 class RemoveSoundFromAtom : public AppearanceUpdateRule
@@ -59,13 +64,13 @@ public:
 		// BW1W120 0055f6f0 BW1M119 inlined
 		AtomData(const AtomCollectionModifier* modifier) : BaseAtomModifierData(modifier) { SoundRemoved = false; }
 
-		// BW1W120 0055f720 BW1M119 inlined
+		// BW1W120 0055f720 BW1M119 0142abb0
 		virtual uint32_t GetSaveType() { return GAME_THING_TYPE_REMOVE_SOUND_FROM_ATOM_ATOM_DATA; }
-		// BW1W120 0055f730 BW1M119 inlined
+		// BW1W120 0055f730 BW1M119 0142ac00
 		virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
-		// BW1W120 00696c70 BW1M119 inlined
+		// BW1W120 00696c70 BW1M119 01424180
 		virtual bool32_t Load(GameOSFile& file);
-		// BW1W120 006cd7d0 BW1M119 inlined
+		// BW1W120 006cd7d0 BW1M119 0148b010
 		virtual bool32_t Save(GameOSFile& file);
 	};
 
@@ -252,13 +257,13 @@ public:
 		// BW1W120 0055f5f0 BW1M119 inlined
 		AtomData(const AtomCollectionModifier* modifier) : BaseAtomModifierData(modifier), ConditionMet(false) {}
 
-		// BW1W120 0055f620 BW1M119 inlined
+		// BW1W120 0055f620 BW1M119 0142ae50
 		virtual uint32_t GetSaveType() { return GAME_THING_TYPE_AR_FADE_OUT_ONCE_CONDITION_TRUE_ATOM_DATA; }
-		// BW1W120 0055f630 BW1M119 inlined
+		// BW1W120 0055f630 BW1M119 0142aeb0
 		virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
-		// BW1W120 00696b00 BW1M119 inlined
+		// BW1W120 00696b00 BW1M119 014242c0
 		virtual bool32_t Load(GameOSFile& file);
-		// BW1W120 006cd660 BW1M119 inlined
+		// BW1W120 006cd660 BW1M119 0148b150
 		virtual bool32_t Save(GameOSFile& file);
 	};
 
@@ -374,7 +379,7 @@ public:
 	public:
 		bool FirstUpdate;
 
-		// BW1W120 006855f0 BW1M119 inlined
+		// BW1W120 006855f0 BW1M119 0140a650
 		virtual ~CollectionData() {}
 
 		// BW1W120 00685590 BW1M119 inlined
@@ -387,7 +392,7 @@ public:
 		LHPoint Gradient;
 		float   AngularSpeed;
 
-		// BW1W120 00685620 BW1M119 inlined
+		// BW1W120 00685620 BW1M119 0140a510
 		virtual ~AtomData() {}
 
 		// BW1W120 006855c0 BW1M119 inlined
@@ -425,13 +430,13 @@ public:
 		{
 		}
 
-		// BW1W120 00560ef0 BW1M119 inlined
+		// BW1W120 00560ef0 BW1M119 014283e0
 		virtual uint32_t GetSaveType() { return GAME_THING_TYPE_UR_FLOCKING_COLLECTION_DATA; }
-		// BW1W120 00560f00 BW1M119 inlined
+		// BW1W120 00560f00 BW1M119 01428430
 		virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
-		// BW1W120 006987d0 BW1M119 inlined
+		// BW1W120 006987d0 BW1M119 01421df0
 		virtual bool32_t Load(GameOSFile& file);
-		// BW1W120 006cf2b0 BW1M119 inlined
+		// BW1W120 006cf2b0 BW1M119 01488ee0
 		virtual bool32_t Save(GameOSFile& file);
 	};
 
@@ -590,13 +595,13 @@ public:
 		{
 		}
 
-		// BW1W120 0055f810 BW1M119 inlined
+		// BW1W120 0055f810 BW1M119 0142aa40
 		virtual uint32_t GetSaveType() { return GAME_THING_TYPE_UPDATE_RULE_GRAVITY_WITH_FLOOR_ATOM_DATA_RIPPLE; }
-		// BW1W120 0055f820 BW1M119 inlined
+		// BW1W120 0055f820 BW1M119 0142aaa0
 		virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
-		// BW1W120 00696cd0 BW1M119 inlined
+		// BW1W120 00696cd0 BW1M119 014240d0
 		virtual bool32_t Load(GameOSFile& file);
-		// BW1W120 006cd830 BW1M119 inlined
+		// BW1W120 006cd830 BW1M119 0148af60
 		virtual bool32_t Save(GameOSFile& file);
 	};
 
@@ -1200,7 +1205,7 @@ public:
 	class CollectionData : public BaseCollectionModifierData
 	{
 	public:
-		// BW1W120 006d5fa0 BW1M119 inlined
+		// BW1W120 006d5fa0 BW1M119 01495710
 		virtual ~CollectionData() {}
 
 		// BW1W120 006d5f40 BW1M119 inlined
@@ -1218,7 +1223,7 @@ public:
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
-		// BW1W120 006d5fd0 BW1M119 inlined
+		// BW1W120 006d5fd0 BW1M119 01495670
 		virtual ~AtomData() {}
 
 		// BW1W120 006d5f70 BW1M119 inlined
@@ -1290,13 +1295,13 @@ public:
 		{
 		}
 
-		// BW1W120 005609d0 BW1M119 inlined
+		// BW1W120 005609d0 BW1M119 01427b60
 		virtual uint32_t GetSaveType() { return GAME_THING_TYPE_UR_TORNADO_DEBRIS_COLLECTION_DATA; }
-		// BW1W120 005609e0 BW1M119 inlined
+		// BW1W120 005609e0 BW1M119 01427bb0
 		virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
-		// BW1W120 00698fc0 BW1M119 inlined
+		// BW1W120 00698fc0 BW1M119 01421830
 		virtual bool32_t Load(GameOSFile& file);
-		// BW1W120 006cfaa0 BW1M119 inlined
+		// BW1W120 006cfaa0 BW1M119 01488920
 		virtual bool32_t Save(GameOSFile& file);
 	};
 
@@ -1315,13 +1320,13 @@ public:
 			ThetaDotScale = 0.0f;
 		}
 
-		// BW1W120 00560a20 BW1M119 inlined
+		// BW1W120 00560a20 BW1M119 01427960
 		virtual uint32_t GetSaveType() { return GAME_THING_TYPE_UR_TORNADO_FLYING_ATOM_DATA; }
-		// BW1W120 00560a30 BW1M119 inlined
+		// BW1W120 00560a30 BW1M119 014279b0
 		virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
-		// BW1W120 00699070 BW1M119 inlined
+		// BW1W120 00699070 BW1M119 01421770
 		virtual bool32_t Load(GameOSFile& file);
-		// BW1W120 006cfb50 BW1M119 inlined
+		// BW1W120 006cfb50 BW1M119 01488860
 		virtual bool32_t Save(GameOSFile& file);
 	};
 
@@ -1860,13 +1865,13 @@ public:
 		// BW1W120 0055fac0 BW1M119 inlined
 		AtomData(const AtomCollectionModifier* modifier) : BaseAtomModifierData(modifier) { FirstUpdate = true; }
 
-		// BW1W120 0055faf0 BW1M119 inlined
+		// BW1W120 0055faf0 BW1M119 01427ff0
 		virtual uint32_t GetSaveType() { return GAME_THING_TYPE_UR_FOREST_PATH_ATOM_DATA; }
-		// BW1W120 0055fb00 BW1M119 inlined
+		// BW1W120 0055fb00 BW1M119 01428040
 		virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
-		// BW1W120 00698a20 BW1M119 inlined
+		// BW1W120 00698a20 BW1M119 01421bb0
 		virtual bool32_t Load(GameOSFile& file);
-		// BW1W120 006cf500 BW1M119 inlined
+		// BW1W120 006cf500 BW1M119 01488ca0
 		virtual bool32_t Save(GameOSFile& file);
 	};
 
@@ -2187,13 +2192,13 @@ public:
 			FirstUpdate = true;
 		}
 
-		// BW1W120 00560070 BW1M119 inlined
+		// BW1W120 00560070 BW1M119 014273e0
 		virtual uint32_t GetSaveType() { return GAME_THING_TYPE_ER_EMIT_FROM_PARENT_ATOM_COLLECTION_DATA; }
-		// BW1W120 00560080 BW1M119 inlined
+		// BW1W120 00560080 BW1M119 01427440
 		virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
-		// BW1W120 006996a0 BW1M119 inlined
+		// BW1W120 006996a0 BW1M119 014211c0
 		virtual bool32_t Load(GameOSFile& file);
-		// BW1W120 006d01b0 BW1M119 inlined
+		// BW1W120 006d01b0 BW1M119 014882b0
 		virtual bool32_t Save(GameOSFile& file);
 	};
 
@@ -2330,17 +2335,17 @@ public:
 		// BW1W120 0068a260 BW1M119 inlined
 		ParentCollectionData(const AtomCollectionModifier* modifier);
 
-		// BW1W120 inlined BW1M119 014130d0
+		// BW1W120 0068a2d0 BW1M119 014130d0
 		virtual ~ParentCollectionData() {}
 	};
 
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
-		// BW1W120 0068a300 BW1M119 inlined
+		// BW1W120 0068a300 BW1M119 01413020
 		virtual ~AtomData();
 
-		// BW1W120 inlined BW1M119 inlined
+		// BW1W120 0068a290 BW1M119 inlined
 		AtomData(const AtomCollectionModifier* modifier);
 	};
 
@@ -2397,15 +2402,15 @@ public:
 		GLightSheet* Sheet;
 		uint32_t     Colour;
 
-		// BW1W120 0069c820 BW1M119 inlined
+		// BW1W120 0069c840 BW1M119 0142f9b0
 		virtual ~AtomData();
-		// BW1W120 0069c810 BW1M119 inlined
+		// BW1W120 0069c810 BW1M119 0142b430
 		virtual char* GetDebugText();
-		// BW1W120 00696790 BW1M119 inlined
+		// BW1W120 00696790 BW1M119 01424710
 		virtual bool32_t Load(GameOSFile& file);
-		// BW1W120 006cd2f0 BW1M119 inlined
+		// BW1W120 006cd2f0 BW1M119 0148b580
 		virtual bool32_t Save(GameOSFile& file);
-		// BW1W120 0069c800 BW1M119 inlined
+		// BW1W120 0069c800 BW1M119 0142b3e0
 		virtual uint32_t GetSaveType();
 
 		// BW1W120 0069c7a0 BW1M119 0142fa70
@@ -2441,19 +2446,21 @@ public:
 		LH3DGJAnimVolFX*  VolFX;
 		GTPointer<Object> Target;
 
-		// BW1W120 0069ccf0 BW1M119 inlined
+		// BW1W120 0069cd40 BW1M119 0142f270
 		virtual ~AtomData();
-		// BW1W120 0069cce0 BW1M119 inlined
+		// BW1W120 0069cce0 BW1M119 0142b4d0
 		virtual char* GetDebugText();
-		// BW1W120 00696720 BW1M119 inlined
+		// BW1W120 00696720 BW1M119 01424880
 		virtual bool32_t Load(GameOSFile& file);
-		// BW1W120 006cd280 BW1M119 inlined
+		// BW1W120 006cd280 BW1M119 0148b6f0
 		virtual bool32_t Save(GameOSFile& file);
-		// BW1W120 0069ccd0 BW1M119 inlined
+		// BW1W120 0069ccd0 BW1M119 0142b480
 		virtual uint32_t GetSaveType();
 
 		// BW1W120 0069cc90 BW1M119 0142f340
 		AtomData(const AtomCollectionModifier* modifier);
+		// BW1W120 0069cd10 BW1M119 inlined
+		void Init();
 	};
 
 	// BW1W120 0069cda0 BW1M119 0142f170
@@ -2466,6 +2473,9 @@ public:
 	virtual void DefineProperties(PropertyList* list);
 	// BW1W120 0069cee0 BW1M119 0142ebb0
 	virtual bool ModifyAtomCollection(AtomCollection* collection) const;
+
+	// BW1W120 0069ce90 BW1M119 inlined
+	LH3DGJAnimVolFX* CreateVolFX(LH3DObject* object) const;
 
 	long    MatInd;
 	float   AnimSpeedU;
@@ -2509,7 +2519,7 @@ public:
 	// BW1W120 006880b0 BW1M119 01412bb0
 	static void OnClearMap();
 
-	// BW1W120 inlined BW1M119 01413180
+	// BW1W120 006884b0 BW1M119 01413180
 	~UR_GesturingRecognised();
 	// BW1W120 006b0560 BW1M119 01469720
 	virtual void DefineProperties(PropertyList* list);
@@ -2577,13 +2587,13 @@ public:
 			FirstUpdate = true;
 		}
 
-		// BW1W120 0055fef0 BW1M119 inlined
+		// BW1W120 0055fef0 BW1M119 01427560
 		virtual uint32_t GetSaveType() { return GAME_THING_TYPE_UR_BURST_FROM_PARENT_ATOM_COLLECTION_DATA; }
-		// BW1W120 0055ff00 BW1M119 inlined
+		// BW1W120 0055ff00 BW1M119 014275c0
 		virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
-		// BW1W120 006995c0 BW1M119 inlined
+		// BW1W120 006995c0 BW1M119 01421280
 		virtual bool32_t Load(GameOSFile& file);
-		// BW1W120 006d00d0 BW1M119 inlined
+		// BW1W120 006d00d0 BW1M119 01488370
 		virtual bool32_t Save(GameOSFile& file);
 	};
 
@@ -2758,13 +2768,13 @@ public:
 		bool                         Blocked;
 		GameThing*                   Beam;
 
-		// BW1W120 0067e1a0 BW1M119 inlined
+		// BW1W120 0067e1a0 BW1M119 014286d0
 		virtual char* GetDebugText();
-		// BW1W120 006984d0 BW1M119 inlined
+		// BW1W120 006984d0 BW1M119 01421f40
 		virtual bool32_t Load(GameOSFile& file);
-		// BW1W120 006cf000 BW1M119 inlined
+		// BW1W120 006cf000 BW1M119 01489030
 		virtual bool32_t Save(GameOSFile& file);
-		// BW1W120 0067e190 BW1M119 inlined
+		// BW1W120 0067e190 BW1M119 01428680
 		virtual uint32_t GetSaveType();
 
 		// BW1W120 0067e140 BW1M119 01401c10
@@ -2994,15 +3004,15 @@ public:
 			FirstUpdate = true;
 		}
 
-		// BW1W120 0055f7a0 BW1M119 inlined
+		// BW1W120 0055f7a0 BW1M119 0142af10
 		virtual uint32_t GetSaveType() { return GAME_THING_TYPE_ATTATCH_FIREBALL_TO_ATOM_ATOM_DATA; }
-		// BW1W120 0055f7b0 BW1M119 inlined
+		// BW1W120 0055f7b0 BW1M119 0142af60
 		virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
-		// BW1W120 00682fa0 BW1M119 inlined
+		// BW1W120 00682fa0 BW1M119 014067b0
 		virtual ~AtomData();
-		// BW1W120 00696a50 BW1M119 inlined
+		// BW1W120 00696a50 BW1M119 01424390
 		virtual bool32_t Load(GameOSFile& file);
-		// BW1W120 006cd5b0 BW1M119 inlined
+		// BW1W120 006cd5b0 BW1M119 0148b220
 		virtual bool32_t Save(GameOSFile& file);
 	};
 
@@ -3430,13 +3440,13 @@ public:
 			FirstUpdate = true;
 		}
 
-		// BW1W120 00560690 BW1M119 inlined
+		// BW1W120 00560690 BW1M119 01428a40
 		virtual uint32_t GetSaveType() { return GAME_THING_TYPE_UR_CREATURE_SPELL_FREEZE_COLLECTION_DATA; }
-		// BW1W120 005606a0 BW1M119 inlined
+		// BW1W120 005606a0 BW1M119 01428aa0
 		virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
-		// BW1W120 00698140 BW1M119 inlined
+		// BW1W120 00698140 BW1M119 014223b0
 		virtual bool32_t Load(GameOSFile& file);
-		// BW1W120 006cec50 BW1M119 inlined
+		// BW1W120 006cec50 BW1M119 014894b0
 		virtual bool32_t Save(GameOSFile& file);
 	};
 
@@ -3611,13 +3621,13 @@ public:
 			FirstUpdate = true;
 		}
 
-		// BW1W120 005601f0 BW1M119 inlined
+		// BW1W120 005601f0 BW1M119 01427290
 		virtual uint32_t GetSaveType() { return GAME_THING_TYPE_UR_FOLLOW_TARGETS_COLLECTION_DATA; }
-		// BW1W120 00560200 BW1M119 inlined
+		// BW1W120 00560200 BW1M119 014272e0
 		virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
-		// BW1W120 00699780 BW1M119 inlined
+		// BW1W120 00699780 BW1M119 01421110
 		virtual bool32_t Load(GameOSFile& file);
-		// BW1W120 006d0290 BW1M119 inlined
+		// BW1W120 006d0290 BW1M119 01488200
 		virtual bool32_t Save(GameOSFile& file);
 	};
 
@@ -3629,13 +3639,13 @@ public:
 		// BW1W120 00560210 BW1M119 inlined
 		AtomData(const AtomCollectionModifier* modifier) : BaseAtomModifierData(modifier) { Target = NULL; }
 
-		// BW1W120 00560240 BW1M119 inlined
+		// BW1W120 00560240 BW1M119 01429840
 		virtual uint32_t GetSaveType() { return GAME_THING_TYPE_UR_FOLLOW_TARGETS_ATOM_DATA; }
-		// BW1W120 00560250 BW1M119 inlined
+		// BW1W120 00560250 BW1M119 01429890
 		virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
-		// BW1W120 00697600 BW1M119 inlined
+		// BW1W120 00697600 BW1M119 014234b0
 		virtual bool32_t Load(GameOSFile& file);
-		// BW1W120 006ce170 BW1M119 inlined
+		// BW1W120 006ce170 BW1M119 0148a370
 		virtual bool32_t Save(GameOSFile& file);
 	};
 
@@ -3792,18 +3802,21 @@ public:
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
-		LHPoint               field_0x20;
-		LHPoint               field_0x2c;
-		LHPoint               field_0x38;
+		LHPoint               End;
+		LHPoint               Start;
+		LHPoint               Side;
 		SimpleSpline<LHPoint> Path;
-		uint32_t              field_0x74;
-		uint32_t              field_0x78;
-		uint32_t              field_0x7c;
-		uint32_t              field_0x80;
-		long                  PathIndex;
+		float                 Distance;
+		float                 NoiseAmplitude;
+		float                 NoiseFrequency;
+		float                 NoiseOffset;
+		float                 PathFraction;
 
 		// BW1W120 0055f470 BW1M119 inlined
-		AtomData(const AtomCollectionModifier* modifier) : BaseAtomModifierData(modifier), PathIndex(0) {}
+		AtomData(const AtomCollectionModifier* modifier) : BaseAtomModifierData(modifier) { PathFraction = 0.0f; }
+
+		// BW1W120 0069ac70 BW1M119 inlined
+		void InitNoise(const UR_ManaPathNew* rule);
 
 		// BW1W120 0055f4a0 BW1M119 0142b8e0
 		virtual uint32_t GetSaveType() { return GAME_THING_TYPE_UR_MANA_PATH_NEW_ATOM_DATA; }
@@ -3852,11 +3865,22 @@ static_assert(sizeof(UR_ManaPathNew) == 0x4c, "Data type is of wrong size");
 class UR_BeliefSprite : public AtomCreateRule
 {
 public:
+	struct BeliefSpriteInf
+	{
+		uint32_t      field_0x0;
+		LHPoint       Position;
+		long          Value; /* 0x10 */
+		unsigned long Colour;
+	};
+
+	// BW1W120 00d4ed00 BW1M119 01b42a40
+	static GJVector<BeliefSpriteInf> BeliefSprites;
+
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
-		LHPoint field_0x20;
-		uint8_t field_0x2c;
+		LHPoint Origin;
+		uint8_t Alpha;
 
 		// BW1W120 0055f4f0 BW1M119 inlined
 		AtomData(const AtomCollectionModifier* modifier) : BaseAtomModifierData(modifier) {}
@@ -3926,21 +3950,42 @@ public:
 	class CollectionData : public BaseCollectionModifierData
 	{
 	public:
-		// BW1W120 0069c6f0 BW1M119 inlined
-		virtual ~CollectionData();
+		TownCentre* Centre;
+		bool        FirstUpdate;
 
-		// BW1W120 inlined BW1M119 inlined
-		CollectionData(const AtomCollectionModifier* modifier);
+		// BW1W120 0069c6f0 BW1M119 01430650
+		virtual ~CollectionData() {}
+
+		// BW1W120 0069c680 BW1M119 inlined
+		CollectionData(const AtomCollectionModifier* modifier) : BaseCollectionModifierData(modifier), Centre(NULL)
+		{
+			FirstUpdate = true;
+		}
 	};
 
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
-		// BW1W120 0069c720 BW1M119 inlined
-		virtual ~AtomData();
+		unsigned long PlayerNumber;
+		float         Angle;
+		float         Tilt;
+		float         SpeedPhase;
+		float         TimeToNextFight;
+		float         FightAge;
+		float         FightDuration;
 
-		// BW1W120 inlined BW1M119 inlined
-		AtomData(const AtomCollectionModifier* modifier);
+		// BW1W120 0069c720 BW1M119 014305a0
+		virtual ~AtomData() {}
+
+		// BW1W120 0069c6b0 BW1M119 inlined
+		AtomData(const AtomCollectionModifier* modifier) : BaseAtomModifierData(modifier), PlayerNumber(0)
+		{
+			Angle = Tilt = 0.0f;
+			SpeedPhase = 0.0f;
+			TimeToNextFight = 0.0f;
+			FightAge = 0.0f;
+			FightDuration = 0.0f;
+		}
 	};
 
 	UR_TownCentreBelief(PersistentOwner* owner) : AtomCreateRule(owner)
@@ -3998,6 +4043,8 @@ public:
 	long    GroupFightSparkle;
 	long    GroupPlayerSymbol;
 };
+static_assert(sizeof(UR_TownCentreBelief::CollectionData) == 0x28, "Data type is of wrong size");
+static_assert(sizeof(UR_TownCentreBelief::AtomData) == 0x3c, "Data type is of wrong size");
 static_assert(sizeof(UR_TownCentreBelief) == 0x7c, "Data type is of wrong size");
 
 #define LIGHTNING_FORK_FLICKER_NUM_ALPHAS 6
@@ -4016,13 +4063,13 @@ public:
 		{
 		}
 
-		// BW1W120 00560390 BW1M119 inlined
+		// BW1W120 00560390 BW1M119 01426fc0
 		virtual uint32_t GetSaveType() { return GAME_THING_TYPE_LIGHTNING_FORK_FLICKER_COLLECTION_DATA; }
-		// BW1W120 005603a0 BW1M119 inlined
+		// BW1W120 005603a0 BW1M119 01427020
 		virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
-		// BW1W120 00699a60 BW1M119 inlined
+		// BW1W120 00699a60 BW1M119 01420ed0
 		virtual bool32_t Load(GameOSFile& file);
-		// BW1W120 006d0430 BW1M119 inlined
+		// BW1W120 006d0430 BW1M119 01487f20
 		virtual bool32_t Save(GameOSFile& file);
 	};
 
@@ -4263,7 +4310,7 @@ public:
 		bool    FirstUpdate;
 		LHPoint WindDirection;
 
-		// BW1W120 00684410 BW1M119 inlined
+		// BW1W120 00684430 BW1M119 01409100
 		virtual ~CollectionData();
 
 		// BW1W120 006843e0 BW1M119 inlined
@@ -4503,14 +4550,14 @@ public:
 		long                            NumV;
 		long                            field_0x5c;
 
-		// BW1W120 00686180 BW1M119 0140ba80
+		// BW1W120 006861a0 BW1M119 0140ba80
 		virtual ~CollectionData();
 
 		// BW1W120 00686120 BW1M119 inlined
 		CollectionData(const AtomCollectionModifier* modifier);
 	};
 
-	// BW1W120 006862f0 BW1M119 0140b820
+	// BW1W120 00686310 BW1M119 0140b820
 	virtual ~ZR_SurfRevol();
 
 	// BW1W120 00686200 BW1M119 0140b900
@@ -4520,13 +4567,12 @@ public:
 	virtual void DefineProperties(PropertyList* list);
 	// BW1W120 00686370 BW1M119 0140afd0
 	virtual bool ModifyAtomCollection(AtomCollection* collection) const;
-	// BW1W120 00685f40 BW1M119 inlined
-	void OffsetUVs(const GJVector<UVCoord>& base_uvs, long num_u, long num_v, GJVector<UVCoord>* uvs,
-	               float phase) const;
 	// BW1W120 00685fc0 BW1M119 0140c7e0
 	void OffsetVertices(const GJVector<LHPoint>& base_positions, long num_u, long num_v, GJVector<LHPoint>* positions,
 	                    float phase) const;
-
+	// BW1W120 00685f40 BW1M119 inlined
+	void        OffsetUVs(const GJVector<UVCoord>& base_uvs, long num_u, long num_v, GJVector<UVCoord>* uvs,
+	                      float phase) const;
 	std::string TextureFileName;
 	bool        UseAdditiveAlpha;
 	bool        MaterialUpdateZBuffer;

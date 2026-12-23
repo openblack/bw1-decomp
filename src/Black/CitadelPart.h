@@ -106,7 +106,7 @@ public:
 	virtual char* GetDebugText() { return "CitadelPart:"; }
 	// BW1W120 004694f0 BW1M119 011cb020
 	virtual bool32_t ShouldFootpathsGoRound() { return true; }
-	// BW1W120 00469500 BW1M119 011cad30
+	// BW1W120 00469530 BW1M119 011cad30
 	virtual ~CitadelPart();
 	// BW1W120 00469540 BW1M119 011cab30
 	virtual void ToBeDeleted(bool32_t delete_now);
@@ -122,7 +122,7 @@ public:
 	virtual uint32_t DestroyedByEffect(GPlayer* player, float damage);
 	// BW1W120 00469760 BW1M119 011ca550
 	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
-	// BW1W120 004695d0 BW1M119 inlined
+	// BW1W120 004695d0 BW1M119 011caa90
 	virtual bool32_t CanBeDestroyedBySpell(Spell* spell);
 	// BW1W120 004697f0 BW1M119 011ca350
 	virtual void ReactToPhysicsImpact(PhysicsObject* physics_object, bool transferred_damage);
@@ -136,9 +136,9 @@ public:
 	virtual bool32_t IsRepaired() { return GetPercentRepaired() >= 1.0f; }
 	// BW1W120 00464ad0 BW1M119 010834a0
 	virtual bool32_t IsBuilt() { return !UnderConstruction && GetPercentBuilt() >= 1.0f; }
-	// BW1W120 00464b00 BW1M119 inlined
+	// BW1W120 00464b00 BW1M119 011c9ee0
 	virtual bool32_t IsCitadelPart() { return true; }
-	// BW1W120 00464b10 BW1M119 inlined
+	// BW1W120 00464b10 BW1M119 011c9e90
 	virtual bool32_t IsCitadelPart(Creature* creature) { return true; }
 
 	// Constructors

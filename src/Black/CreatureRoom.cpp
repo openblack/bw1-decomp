@@ -34,7 +34,7 @@
 #include <Lionhead/LH3DLib/development/ScriptedScreenShot.h> /* For struct ScriptedScreenShot */
 #include <Lionhead/LHLib/ver5.0/LHJpeg.h>                    /* For class LHJpeg */
 #include <Lionhead/LHLog/ver4.0/LHSPrintf.h>                 /* For UNICODE_sprintf */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>                  /* For struct LHSys */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>                  /* For LHSys */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>                     /* For NEW */
 
 #include "alexmfc.h"                    /* For class SetupThing, struct SetupBox */
@@ -397,7 +397,7 @@ void CreatureRoom::Draw()
 			FrontEnd::TattooDialog->DrawC3D();
 		}
 		LHPoint look;
-		LH3DTech::Get3DPointFromScreen(LHSys::TheSystem.mouse.Pos(), look, CREATURE_ROOM_LOOK_DISTANCE);
+		LH3DTech::Get3DPointFromScreen(LHSys.mouse.Pos(), look, CREATURE_ROOM_LOOK_DISTANCE);
 		static unsigned long lookStartTime = 0;
 		if (!SetupThing::MouseCaptured && !SetupThing::RightClicked)
 		{
@@ -1025,7 +1025,7 @@ void CreatureRoom::DrawAdditional(bool reflection)
 			C3D->DynamicShadow->SetColorSpecular(colour, specular);
 			LHPoint sun = LH3DTech::GetSun();
 			LH3DTech::SetSun(CPController::MovementMatrices[1].GetPos());
-			LHCoord mouse = LHSys::TheSystem.mouse.Pos();
+			LHCoord mouse = LHSys.mouse.Pos();
 			special_jc_x = mouse.x;
 			special_jc_y = mouse.y;
 			C3D->DrawNow();
@@ -1043,7 +1043,7 @@ void CreatureRoom::DrawAdditional(bool reflection)
 			if (LH3DObject::g_b_last_on_screen && selected && C3D->DynamicShadow->CheckTriangleCollide())
 			{
 				LHPoint pos;
-				mouse = LHSys::TheSystem.mouse.Pos();
+				mouse = LHSys.mouse.Pos();
 				LH3DTech::Get3DPointFromScreen(mouse, pos, LH3DObject::g_last_distance);
 				HandOnCreature = true;
 				TempleRoom::HandPos = pos;
@@ -1608,13 +1608,9 @@ void SetScrollToolTip(bool32_t highlighted, bool32_t zoomed_in, bool32_t selecte
 void CreatureRoom::Clear()
 {
 	memset(CreatureScrollText, 0, sizeof(CreatureScrollText));
-	CreatureScrollNumLines = 0;
 	memset(FightScrollText, 0, sizeof(FightScrollText));
-	FightScrollNumLines = 0;
 	memset(LikesScrollText, 0, sizeof(LikesScrollText));
-	LikesScrollNumLines = 0;
 	memset(MagicScrollText, 0, sizeof(MagicScrollText));
-	MagicScrollNumLines = 0;
 	ScreenShotBuffer = NULL;
 	memset(ScreenShotFilename, 0, sizeof(ScreenShotFilename));
 	CreatureScrollOffset = 0;
@@ -1629,6 +1625,10 @@ void CreatureRoom::Clear()
 	LikesScrollMaterial = NULL;
 	MagicScrollTexture = NULL;
 	MagicScrollMaterial = NULL;
+	CreatureScrollNumLines = 0;
+	LikesScrollNumLines = 0;
+	FightScrollNumLines = 0;
+	MagicScrollNumLines = 0;
 	memset(MagicSpells, 0, sizeof(MagicSpells));
 	memset(MagicSpellStrengths, 0, sizeof(MagicSpellStrengths));
 	MagicTotal = 0.0f;

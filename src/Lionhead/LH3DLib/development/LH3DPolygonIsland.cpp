@@ -112,7 +112,7 @@ void LH3DPolygonIsland::LevelGroup::Generate(float x, float y, float radius)
 		Level* level = new Level;
 		level->Number = i + 1;
 		level->GenerateUp(*below, 13.0f + ((rand() % 4000) / 1000.0f - 2.0f), 0.8f);
-		Levels.AddToEnd(level);
+		Levels.AddToLast(level);
 		below = level;
 	}
 	for (Level* level = Levels.GetHead(); level != NULL; level = Levels.FindNext(level))
@@ -126,22 +126,22 @@ void LH3DPolygonIsland::LevelGroup::GenerateBumpyLevels(int count)
 	BumpyLevel* level = new BumpyLevel;
 	level->Generate(Levels.GetAtPosition(1), bumps_level_7[count - 1], 6);
 	level->Number = 7;
-	Levels.AddToEnd(level);
+	Levels.AddToLast(level);
 
 	level = new BumpyLevel;
 	level->Generate(Levels.GetAtPosition(1), bumps_level_8[count - 1], 6);
 	level->Number = 8;
-	Levels.AddToEnd(level);
+	Levels.AddToLast(level);
 
 	level = new BumpyLevel;
 	level->Generate(Levels.GetAtPosition(1), bumps_level_9[count - 1], 3);
 	level->Number = 9;
-	Levels.AddToEnd(level);
+	Levels.AddToLast(level);
 
 	level = new BumpyLevel;
 	level->Generate(Levels.GetAtPosition(2), bumps_level_10[count - 1], 2);
 	level->Number = 10;
-	Levels.AddToEnd(level);
+	Levels.AddToLast(level);
 }
 
 void LH3DPolygonIsland::LevelGroup::MergeWithLevelGroup(LevelGroup* group, int x, int y)
@@ -367,7 +367,7 @@ void LH3DPolygonIsland::LevelGroup::CreateBase(float x, float y, int count, Leve
 		float   rx = px * cos(rotation) - py * sin(rotation);
 		float   ry = px * sin(rotation) + py * cos(rotation);
 		APoint* point = new APoint((float)(int)rx, (float)(int)ry);
-		level->Knots.AddToEnd(point);
+		level->Knots.AddToLast(point);
 	}
 	level->FromKnotList();
 }
@@ -540,7 +540,7 @@ void LH3DPolygonIsland::Level::FromKnotArray()
 		APoint* point = new APoint(0.0f, 0.0f);
 		point->X = KnotX[i + 1];
 		point->Y = KnotY[i + 1];
-		Knots.AddToEnd(point);
+		Knots.AddToLast(point);
 	}
 }
 
@@ -553,7 +553,7 @@ void LH3DPolygonIsland::Level::GenerateUp(Level& below, float height, float scal
 	{
 		APoint* point = new APoint(0.0f, 0.0f);
 		below.SplineAt(t, point);
-		Knots.AddToEnd(point);
+		Knots.AddToLast(point);
 		knot = below.Knots.FindNext(knot);
 	}
 	for (APoint* point = Knots.GetHead(); point != NULL; point = Knots.FindNext(point))
@@ -606,7 +606,7 @@ void LH3DPolygonIsland::Level::GenerateMap()
 			SPoint* point = new SPoint;
 			point->X = x;
 			point->Y = y;
-			Points.AddToEnd(point);
+			Points.AddToLast(point);
 			Map[index]++;
 			last = index;
 			lastX = x;
@@ -755,7 +755,7 @@ static inline void AddRandomAreas(uint8_t* map, uint8_t type0, uint8_t type1, ui
 void LH3DPolygonIsland::LevelGroup::GenerateCountryMap()
 {
 	LHPoint up(0.0f, 1.0f, 0.0f);
-	up.Normalise();
+	up.Normalize();
 	uint8_t* forests = new uint8_t[LH3D_POLYGON_ISLAND_MAP_SIZE * LH3D_POLYGON_ISLAND_MAP_SIZE];
 	uint8_t* fields = new uint8_t[LH3D_POLYGON_ISLAND_MAP_SIZE * LH3D_POLYGON_ISLAND_MAP_SIZE];
 	memset(forests, 0, LH3D_POLYGON_ISLAND_MAP_SIZE * LH3D_POLYGON_ISLAND_MAP_SIZE);
@@ -790,11 +790,11 @@ void LH3DPolygonIsland::LevelGroup::GenerateCountryMap()
 				LHPoint v2;
 				v1 = p3 - p2;
 				v2 = p1 - p2;
-				v1.Normalise();
-				v2.Normalise();
+				v1.Normalize();
+				v2.Normalize();
 				LHPoint normal;
 				normal.CrossProduct(v2, v1);
-				normal.Normalise();
+				normal.Normalize();
 				if (fabs(up.DotProductInline(normal)) < 0.3f)
 					CountryMap[index] = 5;
 			}
@@ -963,7 +963,7 @@ fill:
 void LH3DPolygonIsland::LevelGroup::GenerateLightmap()
 {
 	LHPoint light(-1.0f, 1.0f, -0.25f);
-	light.Normalise();
+	light.Normalize();
 	int index = 0;
 	for (int y = 0; y < LH3D_POLYGON_ISLAND_MAP_SIZE; y++)
 	{
@@ -978,11 +978,11 @@ void LH3DPolygonIsland::LevelGroup::GenerateLightmap()
 				LHPoint along;
 				across = below - right;
 				along = here - right;
-				across.Normalise();
-				along.Normalise();
+				across.Normalize();
+				along.Normalize();
 				LHPoint normal;
 				normal.CrossProduct(along, across);
-				normal.Normalise();
+				normal.Normalize();
 				float brightness = normal.DotProductInline(light);
 				if (brightness < 0.3f)
 					Lightmap[index] = 76;
@@ -1302,7 +1302,7 @@ void LH3DPolygonIsland::BumpyLevel::Generate(Level* base, int count, int size)
 void LH3DPolygonIsland::LevelGroup::ThermalErodeHeightmap()
 {
 	LHPoint up(0.0f, 1.0f, 0.0f);
-	up.Normalise();
+	up.Normalize();
 	for (int y = 0; y < LH3D_POLYGON_ISLAND_MAP_SIZE; y++)
 	{
 		for (int x = 0; x < LH3D_POLYGON_ISLAND_MAP_SIZE; x++)
@@ -1331,7 +1331,7 @@ void LH3DPolygonIsland::LevelGroup::ThermalErodeHeightmap()
 					LHPoint here((float)x, height, (float)y);
 					LHPoint low((float)lowestX, lowest, (float)lowestY);
 					LHPoint slope = low - here;
-					slope.Normalise();
+					slope.Normalize();
 					float dot = up * slope;
 					if (dot < 0.0f)
 					{
@@ -1423,7 +1423,7 @@ void LH3DPolygonIsland::LevelGroup::PlaceCitadels(int count, char* map, float de
 		y = rand() % LH3D_POLYGON_ISLAND_MAP_SIZE;
 	} while (!CanBuildHere(x, y, 37, map));
 	SPoint* first = new SPoint(x, y);
-	Citadels.AddToEnd(first);
+	Citadels.AddToLast(first);
 	for (int i = 1; i < count; i++)
 	{
 		SPoint* citadel = new SPoint;
@@ -1456,7 +1456,7 @@ void LH3DPolygonIsland::LevelGroup::PlaceCitadels(int count, char* map, float de
 				citadel->Y = py;
 				if (CanBuildHere(px, py, 30, map) && !GetClosestCitadelToPoint(citadel, radius))
 				{
-					Citadels.AddToEnd(citadel);
+					Citadels.AddToLast(citadel);
 					placed = true;
 					break;
 				}
@@ -1486,7 +1486,7 @@ void LH3DPolygonIsland::LevelGroup::PlaceCitadelTowns(char* map)
 				{
 					SPoint* town = new SPoint(pos);
 					town->Used = number;
-					Towns.AddToEnd(town);
+					Towns.AddToLast(town);
 					goto next;
 				}
 				angle += DEGREES_TO_RADIANS;
@@ -1525,7 +1525,7 @@ void LH3DPolygonIsland::LevelGroup::PlaceTowns(char* map, float density)
 				{
 					SPoint* town = new SPoint(pos);
 					town->Used = 0xff;
-					Towns.AddToEnd(town);
+					Towns.AddToLast(town);
 					y = (int)(y + 7.0f);
 				}
 				angle += step;
@@ -1553,7 +1553,7 @@ void LH3DPolygonIsland::GenearateCirclePoints()
 				SPoint* point = new SPoint;
 				point->X = x;
 				point->Y = y;
-				CirclePoints[i].AddToEnd(point);
+				CirclePoints[i].AddToLast(point);
 			}
 		}
 		i++;

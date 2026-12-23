@@ -64,7 +64,7 @@ struct LH_MULTIPLAYER_API DBInfo
 	char*              Request;      /* 0x44 */
 	uint32_t           BytesSent;    /* 0x48 */
 
-	// BW1W120 10007160 BW1M119 inlined
+	// BW1W120 10007160 BW1M119 013b15d0
 	DBInfo()
 	{
 		Request = NULL;
@@ -78,7 +78,7 @@ struct LH_MULTIPLAYER_API DBInfo
 		ResultSize = 0;
 		RequestTime = 0;
 	}
-	// BW1W120 100071a0 BW1M119 inlined
+	// BW1W120 100071a0 BW1M119 013a0e40
 	~DBInfo() { Reset(); }
 
 	// BW1W120 10007480 BW1M119 010e4250 (LHCombined Release)

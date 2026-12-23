@@ -15,6 +15,13 @@ class PlayerSymbolSprite
 public:
 	LH3DSprite* Halo; /* 0x0 */
 	LH3DSprite* Symbol;
+	uint32_t    Colour;
+	float       HaloFrame;
+	float       GlowFrame; /* 0x10 */
+	float       GlowAngle;
+
+	// BW1W120 0069d5a0 BW1M119 inlined
+	PlayerSymbolSprite();
 
 	// Destructor
 
@@ -29,6 +36,8 @@ public:
 	// BW1W120 0069d580 BW1M119 0142e6c0
 	void Release();
 
+	// BW1W120 0069d630 BW1M119 inlined
+	void SetPlayer(uint8_t player_number);
 	// BW1W120 0069d690 BW1M119 01083370
 	void SetAlphaColor(uint32_t color);
 	// BW1W120 0069d730 BW1M119 01083310

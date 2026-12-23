@@ -25,12 +25,12 @@ enum EDITOR_PHYSICS_PADDING
 	EDITOR_PHYSICS_PADDING_8,
 	EDITOR_PHYSICS_PADDING_9,
 	EDITOR_PHYSICS_PADDING_10,
-#if defined(VERSION_BW1W120)
 	EDITOR_PHYSICS_PADDING_11,
 	EDITOR_PHYSICS_PADDING_12,
 	EDITOR_PHYSICS_PADDING_13,
 	EDITOR_PHYSICS_PADDING_14,
 	EDITOR_PHYSICS_PADDING_15,
+#ifdef VERSION_BW1W120
 	EDITOR_PHYSICS_PADDING_16,
 	EDITOR_PHYSICS_PADDING_17,
 	EDITOR_PHYSICS_PADDING_18,
@@ -65,6 +65,8 @@ enum EDITOR_PHYSICS_PADDING
 	EDITOR_PHYSICS_PADDING_47,
 	EDITOR_PHYSICS_PADDING_48,
 	EDITOR_PHYSICS_PADDING_49,
+	EDITOR_PHYSICS_PADDING_50,
+	EDITOR_PHYSICS_PADDING_51,
 #endif
 };
 
@@ -131,7 +133,7 @@ void EditorPhysics::Draw()
 		textY += (height + 1);
 	}
 	int listHeight = textY;
-	int top = LHSys::GetScreen().Height() - (height + 1) * NUM_PHYSICS_DATA_VALUES;
+	int top = LHSystem::GetScreen().Height() - (height + 1) * NUM_PHYSICS_DATA_VALUES;
 	if (EditorPhysicsSelected != EDITOR_PHYSICS_NO_SELECTION)
 	{
 		long   colour = LH3DVideo::RGB16(0xF0, 0x7C, 0x1E);
@@ -150,9 +152,9 @@ void EditorPhysics::Draw()
 			value++;
 		}
 	}
-	int x = LHSys::GetMouse().Pos().x;
-	int y = LHSys::GetMouse().Pos().y;
-	if (LHSys::GetMouse().Buttons & LH_MOUSE_BUTTON_LEFT_DOWN)
+	int x = LHSystem::GetMouse().Pos().x;
+	int y = LHSystem::GetMouse().Pos().y;
+	if (LHSystem::GetMouse().Buttons & LH_MOUSE_BUTTON_LEFT_DOWN)
 	{
 		if (!EditorPhysicsMouseDown)
 		{

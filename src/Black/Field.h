@@ -74,8 +74,6 @@ public:
 	virtual void DeleteDependancys();
 	// BW1W120 00528060 BW1M119 010db120
 	virtual bool32_t CanBeHiddenIn();
-	// BW1W120 inlined BW1M119 010daaf0
-	virtual ~Field();
 	// BW1W120 005280f0 BW1M119 010da4d0
 	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 00528940 BW1M119 010d94c0
@@ -92,15 +90,15 @@ public:
 	virtual bool32_t Save(GameOSFile& file);
 	// BW1W120 00528070 BW1M119 010db160
 	virtual uint32_t GetSaveType();
-	// BW1W120 00529330 BW1M119 inlined
+	// BW1W120 00529330 BW1M119 010d8300
 	virtual MapCoords GetArrivePos();
 	// BW1W120 00527f20 BW1M119 010dabc0
 	virtual uint32_t GetCreatureBeliefType();
 	// BW1W120 0052a000 BW1M119 010d6820
 	virtual uint32_t GetOverwriteInteractableToolTip();
-	// BW1W120 00527f30 BW1M119 inlined
+	// BW1W120 00527f30 BW1M119 010dac30
 	virtual bool32_t IsField(Creature* creature);
-	// BW1W120 00527f40 BW1M119 inlined
+	// BW1W120 00527f40 BW1M119 010dac00
 	virtual bool32_t IsField();
 	// BW1W120 00527fd0 BW1M119 010daf10
 	virtual bool32_t CanBeEatenByCreature(Creature* creature);
@@ -156,7 +154,7 @@ public:
 	virtual RESOURCE_TYPE GetResourceType();
 	// BW1W120 00528050 BW1M119 010db0e0
 	virtual bool32_t IsLockedInInteract();
-	// BW1W120 00529290 BW1M119 inlined
+	// BW1W120 00529290 BW1M119 010d83a0
 	virtual bool32_t IsTouching(const MapCoords& coords);
 	// BW1W120 005299e0 BW1M119 010d75b0
 	virtual bool32_t ValidForLockedSelectProcess(GInterfaceStatus* status);

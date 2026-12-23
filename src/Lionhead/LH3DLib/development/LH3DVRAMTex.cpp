@@ -10,7 +10,7 @@
 #include "LH3DTexture.h" /* For struct LH3DTexture */
 
 #include <Lionhead/LHLib/ver5.0/LHSurface.h> /* For struct LHSurface */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>  /* For struct LHSys */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>  /* For LHSys */
 
 #define LH3D_VRAM_TEX_DEFAULT_MAX_AGP_MEM  (8 * 1024 * 1024)
 #define LH3D_VRAM_TEX_DEFAULT_MAX_VRAM_MEM (256 * 1024 * 1024)
@@ -262,7 +262,7 @@ void LH3DVRAMTex::ReleaseAll()
 	if (surface != NULL)
 	{
 		surface->~LHSurface();
-		LHSys::TheSystem.mem.Free(surface);
+		LHSys.mem.Free(surface);
 		g_surface_mouse = NULL;
 	}
 	g_vram_amount_mem = 0;
@@ -434,7 +434,7 @@ LH3DVRAMTex* LH3DVRAMTex::AllocVRAM(bool32_t agp, bool32_t loaded, TextureFormat
 	desc.dwHeight = height;
 	desc.ddsCaps.dwCaps = agp ? DDSCAPS_NONLOCALVIDMEM | LH3D_VRAM_TEX_CAPS : DDSCAPS_LOCALVIDMEM | LH3D_VRAM_TEX_CAPS;
 	desc.dwMipMapCount = 1;
-	if (LHSys::TheSystem.screen.PDirectDraw->CreateSurface(&desc, &vram->Surface, NULL) != DD_OK)
+	if (LHSys.screen.PDirectDraw->CreateSurface(&desc, &vram->Surface, NULL) != DD_OK)
 	{
 		Report3D("Create VRAM Surface FAILED %d\n", g_count);
 		vram->Surface = NULL;

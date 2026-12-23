@@ -225,26 +225,26 @@ bool32_t BindableAction::IsKeyDown(LH_KEY key)
 {
 	if (key == KB_LSHIFT || key == KB_RSHIFT)
 	{
-		if (LHSys::GetKeyboard().IsKeyDown(KB_LSHIFT) || LHSys::GetKeyboard().IsKeyDown(KB_RSHIFT))
+		if (LHSystem::GetKeyboard().IsKeyDown(KB_LSHIFT) || LHSystem::GetKeyboard().IsKeyDown(KB_RSHIFT))
 		{
 			return true;
 		}
 	}
 	if (key == KB_LALT || key == KB_RALT)
 	{
-		if (LHSys::GetKeyboard().IsKeyDown(KB_LALT) || LHSys::GetKeyboard().IsKeyDown(KB_RALT))
+		if (LHSystem::GetKeyboard().IsKeyDown(KB_LALT) || LHSystem::GetKeyboard().IsKeyDown(KB_RALT))
 		{
 			return true;
 		}
 	}
 	if (key == KB_LCTRL || key == KB_RCTRL)
 	{
-		if (LHSys::GetKeyboard().IsKeyDown(KB_LCTRL) || LHSys::GetKeyboard().IsKeyDown(KB_RCTRL))
+		if (LHSystem::GetKeyboard().IsKeyDown(KB_LCTRL) || LHSystem::GetKeyboard().IsKeyDown(KB_RCTRL))
 		{
 			return true;
 		}
 	}
-	return LHSys::GetKeyboard().IsKeyDown(key) != 0;
+	return LHSystem::GetKeyboard().IsKeyDown(key) != 0;
 }
 
 bool32_t BindableAction::IsKeyBeingUsed(LH_KEY key)
@@ -284,36 +284,36 @@ bool32_t BindableAction::IsMouseBeingPressed()
 	switch (mouse.code)
 	{
 	case ControlMouse::MOUSE_CONTROL_BUTTON_LEFT:
-		if (LHSys::GetMouse().Buttons & LH_MOUSE_BUTTON_LEFT_DOWN)
+		if (LHSystem::GetMouse().Buttons & LH_MOUSE_BUTTON_LEFT_DOWN)
 		{
 			return true;
 		}
 		break;
 	case ControlMouse::MOUSE_CONTROL_BUTTON_RIGHT:
-		if (LHSys::GetMouse().Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN)
+		if (LHSystem::GetMouse().Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN)
 		{
 			return true;
 		}
 		break;
 	case ControlMouse::MOUSE_CONTROL_BUTTON_MIDDLE:
-		if (LHSys::GetMouse().Buttons & LH_MOUSE_BUTTON_MIDDLE_DOWN)
+		if (LHSystem::GetMouse().Buttons & LH_MOUSE_BUTTON_MIDDLE_DOWN)
 		{
 			return true;
 		}
 		break;
 	case ControlMouse::MOUSE_CONTROL_BUTTON_WHEEL_UP:
-		if (LHSys::GetMouse().MouseWheelAccum > 0)
+		if (LHSystem::GetMouse().MouseWheelAccum > 0)
 		{
-			ControlMap::MouseWheelDelta += LHSys::GetMouse().MouseWheelAccum;
-			LHSys::GetMouse().MouseWheelAccum = 0;
+			ControlMap::MouseWheelDelta += LHSystem::GetMouse().MouseWheelAccum;
+			LHSystem::GetMouse().MouseWheelAccum = 0;
 			return true;
 		}
 		break;
 	case ControlMouse::MOUSE_CONTROL_BUTTON_WHEEL_DOWN:
-		if (LHSys::GetMouse().MouseWheelAccum < 0)
+		if (LHSystem::GetMouse().MouseWheelAccum < 0)
 		{
-			ControlMap::MouseWheelDelta += LHSys::GetMouse().MouseWheelAccum;
-			LHSys::GetMouse().MouseWheelAccum = 0;
+			ControlMap::MouseWheelDelta += LHSystem::GetMouse().MouseWheelAccum;
+			LHSystem::GetMouse().MouseWheelAccum = 0;
 			return true;
 		}
 		break;
@@ -326,23 +326,23 @@ bool32_t BindableAction::IsMouseButtonClicked()
 	switch (mouse.code)
 	{
 	case ControlMouse::MOUSE_CONTROL_BUTTON_RIGHT:
-		if (LHSys::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_RIGHT_DOWN)
+		if (LHSystem::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_RIGHT_DOWN)
 		{
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
 			return true;
 		}
 		break;
 	case ControlMouse::MOUSE_CONTROL_BUTTON_MIDDLE:
-		if (LHSys::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_MIDDLE_DOWN)
+		if (LHSystem::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_MIDDLE_DOWN)
 		{
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_MIDDLE_DOWN;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_MIDDLE_DOWN;
 			return true;
 		}
 		break;
 	case ControlMouse::MOUSE_CONTROL_BUTTON_LEFT:
-		if (LHSys::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN)
+		if (LHSystem::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN)
 		{
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
 			return true;
 		}
 		break;
@@ -355,21 +355,21 @@ bool32_t BindableAction::IsMouseButtonDoubleClicked()
 	switch (mouse.code)
 	{
 	case ControlMouse::MOUSE_CONTROL_BUTTON_RIGHT:
-		if (LHSys::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK)
+		if (LHSystem::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK)
 		{
 			SetupThing::DoubleClicked |= true;
 			SetupThing::AnyDoubleClicked |= true;
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK;
 			return true;
 		}
 		break;
 	case ControlMouse::MOUSE_CONTROL_BUTTON_MIDDLE:
 		return false;
 	case ControlMouse::MOUSE_CONTROL_BUTTON_LEFT:
-		if (LHSys::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK)
+		if (LHSystem::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK)
 		{
 			SetupThing::DoubleClicked |= true;
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK;
 			return true;
 		}
 		break;
@@ -382,23 +382,23 @@ bool32_t BindableAction::IsMouseButtonReleased()
 	switch (mouse.code)
 	{
 	case ControlMouse::MOUSE_CONTROL_BUTTON_RIGHT:
-		if (LHSys::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_RIGHT_UP)
+		if (LHSystem::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_RIGHT_UP)
 		{
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_UP;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_UP;
 			return true;
 		}
 		break;
 	case ControlMouse::MOUSE_CONTROL_BUTTON_MIDDLE:
-		if (LHSys::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_MIDDLE_UP)
+		if (LHSystem::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_MIDDLE_UP)
 		{
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_MIDDLE_UP;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_MIDDLE_UP;
 			return true;
 		}
 		break;
 	case ControlMouse::MOUSE_CONTROL_BUTTON_LEFT:
-		if (LHSys::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_LEFT_UP)
+		if (LHSystem::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_LEFT_UP)
 		{
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_UP;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_UP;
 			return true;
 		}
 		break;
@@ -515,7 +515,7 @@ void ControlMap::LoadDefaults()
 	BindableActions[BINDABLE_ACTION_MOVE_BACKWARDS].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
 	BindableActions[BINDABLE_ACTION_ZOOM_OUT].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_ZOOMOUT));
 	BindableActions[BINDABLE_ACTION_ZOOM_OUT].key = ControlKey(KB_NONE, KB_NONE);
-	if (LHSys::GetMouse().GetMouseWheelPresent())
+	if (LHSystem::GetMouse().GetMouseWheelPresent())
 	{
 		BindableActions[BINDABLE_ACTION_ZOOM_OUT].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_WHEEL_DOWN);
 	}
@@ -525,7 +525,7 @@ void ControlMap::LoadDefaults()
 	}
 	BindableActions[BINDABLE_ACTION_ZOOM_IN].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_ZOOMIN));
 	BindableActions[BINDABLE_ACTION_ZOOM_IN].key = ControlKey(KB_NONE, KB_NONE);
-	if (LHSys::GetMouse().GetMouseWheelPresent())
+	if (LHSystem::GetMouse().GetMouseWheelPresent())
 	{
 		BindableActions[BINDABLE_ACTION_ZOOM_IN].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_WHEEL_UP);
 	}
@@ -553,7 +553,7 @@ void ControlMap::LoadDefaults()
 	BindableActions[BINDABLE_ACTION_ROTATE_ON].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
 	BindableActions[BINDABLE_ACTION_ROTATE_AROUND_MOUSE_ON].SetName(
 		HelpTextData::GetTextL(HELP_TEXT_ACTIONS_TILTROTATEAROUNDMOUSE));
-	if (LHSys::GetMouse().GetMouseWheelPresent())
+	if (LHSystem::GetMouse().GetMouseWheelPresent())
 	{
 		BindableActions[BINDABLE_ACTION_ROTATE_AROUND_MOUSE_ON].mouse =
 			ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_MIDDLE);

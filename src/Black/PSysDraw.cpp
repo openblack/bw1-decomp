@@ -978,15 +978,15 @@ void RenderParticleVolBlendMesh::DrawAt(const DrawData& data)
 {
 	LHPoint pos = data.DrawPos->Transform.GetPos();
 	LHPoint xAxis = data.DrawPos->Transform.GetVectorX();
-	float   xScale = xAxis.Normalise();
+	float   xScale = xAxis.Normalize();
 	LHPoint yAxis = data.DrawPos->Transform.GetVectorY();
-	float   yScale = yAxis.Normalise();
+	float   yScale = yAxis.Normalize();
 	LHPoint zAxis = data.DrawPos->Transform.GetVectorZ();
-	float   zScale = zAxis.Normalise();
+	float   zScale = zAxis.Normalize();
 	LHPoint toCamera;
 	GGame::g_game->GetCamera()->GetPosition(toCamera);
 	toCamera -= pos;
-	toCamera.Normalise();
+	toCamera.Normalize();
 	float blend = (float)fabs(xAxis.DotProductInline(toCamera));
 	if (BlendAmount != blend)
 	{
@@ -995,9 +995,9 @@ void RenderParticleVolBlendMesh::DrawAt(const DrawData& data)
 	}
 	LHPoint right;
 	LHPoint up = xAxis ^ toCamera;
-	up.Normalise();
+	up.Normalize();
 	right.CrossProduct(toCamera, up);
-	right.Normalise();
+	right.Normalize();
 	if (PSysGlobal::FaceCameraVolBlendMeshes)
 	{
 		LHMatrix& matrix = Object3D->matrix;

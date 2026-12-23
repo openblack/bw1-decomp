@@ -64,8 +64,8 @@ void __fastcall LH3DWater::Open(long screen_height)
 	g_open = true;
 	g_nb_max_indice = g_nb_max_line * LH3D_WATER_LINE_INDICES;
 	g_water_altitude = 0.0f;
-	g_u_inc = 0.0f;
 	g_v_inc = 0.0f;
+	g_u_inc = 0.0f;
 	long size = g_nb_max_point * sizeof(Vertex3D);
 	g_points = (Vertex3D*)LH3DMem::Alloc(size);
 	memset(g_points, 0, size);

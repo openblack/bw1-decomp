@@ -13,7 +13,6 @@
 #include "BigForest.h"
 #include "Creature.h"
 #include "Creature3D.h"
-#include "CreatureLeashSettings.h"
 #include "GameInfo.h"
 #include "Rand.h"
 #include "Utils.h"
@@ -188,10 +187,17 @@ bool32_t Creature::ForceActOnMapCoord(const MapCoords& coords)
 	{
 		MapCoords pos = coords;
 		mind->agenda.MimicState.Mimicking = false;
-		if ((Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT) && !CreatureLeashSettings::LeashOverridesScript)
+#ifdef VERSION_BW1WCI
+		if (Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT)
 		{
 			return true;
 		}
+#else
+		if ((Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT) && !LeashOverridesScript)
+		{
+			return true;
+		}
+#endif
 		if (IsLeashWorking() && !(Flags & GAME_THING_WITH_POS_FLAG_INTERACTING) && GetLife() > 0.0f &&
 		    physical->Exhaustion < FORCE_ACT_MAX_EXHAUSTION)
 		{
@@ -436,7 +442,7 @@ void CreatureCommandState::AddObjectCommand(Object* object)
 {
 	if (Commands.count < COMMAND_QUEUE_LIMIT)
 	{
-		Commands.AddToEnd(NEW(554) CreatureCommand(object));
+		Commands.AddToLast(NEW(554) CreatureCommand(object));
 	}
 }
 
@@ -444,7 +450,7 @@ void CreatureCommandState::AddCoordsCommand(const MapCoords& coords)
 {
 	if (Commands.count < COMMAND_QUEUE_LIMIT)
 	{
-		Commands.AddToEnd(NEW(564) CreatureCommand(coords));
+		Commands.AddToLast(NEW(564) CreatureCommand(coords));
 	}
 }
 

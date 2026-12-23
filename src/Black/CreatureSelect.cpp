@@ -12,6 +12,7 @@
 #include <Lionhead/LHMultiplayer/ver4.0/LHSession.h> /* For LHSession */
 
 #include "ControlHand.h"
+#include "Creature.h"
 #include "CreatureFileName.h"
 #include "Game.h"
 #include "Interface.h"
@@ -47,8 +48,8 @@ void CreatureSelect::Display()
 	if (!Active)
 		return;
 
-	int      x = (LHSys::TheSystem.screen.width - CREATURE_SELECT_BUTTON_WIDTH * BMAN_CHAR_SIZE) / 2;
-	int      y = (LHSys::TheSystem.screen.height - CREATURE_SELECT_MENU_LINES * BMAN_CHAR_SIZE) / 2;
+	int      x = (LHSys.screen.width - CREATURE_SELECT_BUTTON_WIDTH * BMAN_CHAR_SIZE) / 2;
+	int      y = (LHSys.screen.height - CREATURE_SELECT_MENU_LINES * BMAN_CHAR_SIZE) / 2;
 	bool32_t singlePlayer = GGame::g_game->network.session->Players.count == 1;
 	char*    text;
 	if (ChoosingTarget)
@@ -116,7 +117,7 @@ void CreatureSelect::Display()
 			BMan_SetX(x);
 			BMan_SetY(y);
 			y += BMAN_CHAR_SIZE;
-			BMan_Btn(this, CREATURE_SELECT_BUTTON_WIDTH, i, false, &lgreen, (char*)CreatureFileName::Table[i].Name,
+			BMan_Btn(this, CREATURE_SELECT_BUTTON_WIDTH, i, false, &lgreen, (char*)Creature::FileName[i].Name,
 			         CREATURE_SELECT_BUTTON_CREATURE_TYPE);
 		}
 		BMan_SetX(x);

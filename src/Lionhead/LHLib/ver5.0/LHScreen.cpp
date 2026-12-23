@@ -8,20 +8,22 @@
 #include <windows.h>
 #include <ddraw.h>
 
+#include <Lionhead/LH3DLib/development/LHRegionF.h>
+#include <Lionhead/LH3DLib/development/LH3DMem.h>     /* For struct LH3DMem */
 #include <Lionhead/LH3DLib/development/LH3DTech.h>    /* For g_b_any_voodoo */
 #include <Lionhead/LH3DLib/development/LH3DTexture.h> /* For g_b_banshee, g_b_voodoo2 */
+#include <Lionhead/LH3DLib/development/LH3DVRAMTex.h> /* For struct LH3DVRAMTex */
 #include <Lionhead/LH3DLib/development/LHColor.h>     /* For struct LHColor */
+#include <Lionhead/LH3DLib/development/LHDDEnum.h>    /* For struct LHDDEnum */
+#include <Lionhead/LH3DLib/development/LHIlib.h>      /* For class LHIlib */
+#include <Lionhead/LHFile/ver3.0/BitmapInfo.h>        /* For class BitmapInfo */
 #include <Lionhead/LHLib/ver5.0/LHTimer.h>            /* For struct LHTimer */
 #include <Lionhead/LHLib/ver5.0/LHMouse.h>            /* For LHMouse::Draw */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>           /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSurface.h>          /* For struct LHSurface */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>           /* For LHSys */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>              /* For operator new(size_t, const char*, uint32_t) */
 #include <Lionhead/LHLog/ver4.0/LHRegistry.h>         /* For RegistryRetrieveULong */
 #include <Lionhead/LHLog/ver4.0/LHSPrintf.h>          /* For LHSPrintf */
-
-// -----------------------------------------------------------------------------
-// External symbols this translation unit depends on that have not been
-// decompiled yet.
-// -----------------------------------------------------------------------------
 
 // BW1W120 0081bbd0 BW1M119 010bd5b0 (LHCombined Release)
 void Report3D(const char* fmt, ...);
@@ -31,63 +33,14 @@ void Report3D(const char* fmt, ...);
 // BW1W120 007ddba0 BW1M119 0114df70 (LHCombined Release)
 int LHGetBits(unsigned long mask, unsigned char* scale, unsigned char* shift);
 
-// Peer LH subsystems (not yet decompiled).
-int  LH3DRenderIsInit();
-void LH3DVRAMTexReleaseAll();
-void LH3DVRAMTexAllocAllVRAM();
-void LHMouseInitDirectInput();
-void LHSurfaceRestoreAll(int restore);
-void LHPixel16Set(uint16_t value);
+__declspec(dllimport) int LHAssertIgnoreAllAsserts;
+void                      sub_FC1285(uint32_t backAddress);
 
-// Fixed-address globals (MEMORY[...] in the dump).
-__declspec(dllimport) int LHAssertIgnoreAllAsserts; // assert-suppression flag
-extern int                dword_C3132C;             // 0xC3132C one-time DDraw-init guard
-
-// Device enumeration state.
-extern unsigned int DDrawDeviceCount;
-// BW1W120 00e8c5cc BW1M119 0136d64c (LHCombined Release)
-extern void (*WindowedNotifyCallBackFunction)(int in_window);
-// BW1W120 00e8c5d0 BW1M119 0136d648 (LHCombined Release)
-extern void (*WindowedNotifyAltTabCallbackFunction)(int active);
-// BW1W120 00e8c5d4
-extern GUID* PreferredDDrawGUID;
-
-// Lock/Unlock bookkeeping and the mouse/render back-buffer publish target.
-extern int unk_E8C5D8;                       // Lock() double-lock marker
-extern int unk_E8C5DC;                       // Unlock() not-locked marker
-void       sub_FC1285(uint32_t backAddress); // notify mouse/render of new back address
-
-// Clear() statics.
-extern uint8_t unk_E8C1AB; // "atexit registered" bit
-extern LHColor unk_E8C1A8; // default clear colour
-extern DDBLTFX unk_E8C130; // clear DDBLTFX (dwFillColor at +0x50 == unk_E8C180)
-extern RECT    unk_E8C198; // clear rect
-void           nullsub_93();
-void           sub_87FC80(); // renderer clear
-
-// ChangeMode clip-window globals + 256-colour marker.
-extern int unk_E8C5B8;               // clip left
-extern int unk_E8C5BC;               // clip top
-extern int unk_E8C5C0;               // clip right  (width - 1)
-extern int unk_E8C5C4;               // clip bottom (height - 1)
-void       sub_7DECE0();             // restore/reset window state
-void       sub_7DC9A0(int a, int b); // windowed window fit-up
-void       sub_7DED10();             // fullscreen cooperative level setup
-void       sub_7DB8F0();             // windowed extra setup
-
-// RunInMSWindow().
-extern char unk_E8C5E4;   // re-entrancy guard (accessed as a byte)
-void        sub_7E69B0(); // pre-mode-switch teardown
-
-// AltTab().
-// Defined here: it sits in this TU's screen-state .data cluster.
-// BW1W120 00e8c5e0
-int LHScreen::AltTabbedAway;
-
-// SaveBitmap().
-void sub_8A5440(char* scopeGuard);
-int  sub_8A5590(const char* fileName, uint32_t backAddress);
-void nullsub_203(char* scopeGuard);
+uint32_t LHDDEnum::g_count = 0;
+LHRegion LH_FULL_SCREEN;
+void (*WindowedNotifyCallBackFunction)(int in_window) = NULL;
+void (*WindowedNotifyAltTabCallbackFunction)(int active) = NULL;
+GUID* LHScreen::lpPreferedDDGUID = NULL;
 
 // BW1W120 007dce20 BW1M119 0114f160 (LHCombined Release)
 LHScreen::LHScreen()
@@ -121,20 +74,7 @@ LHScreen::LHScreen()
 	PBackSurface = NULL;
 	PPrimarySurface = NULL;
 
-	// Allocate DeviceInfoArray: 4-byte count header (=5) followed by five 248-byte
-	// display-device records. DeviceInfoArray points past the count header.
-	int*  devices;
-	void* mem = operator new(0x4dc, __FILE__, 43);
-	if (mem)
-	{
-		*(int*)mem = 5;
-		devices = (int*)mem + 1;
-	}
-	else
-	{
-		devices = NULL;
-	}
-	DeviceInfoArray = devices;
+	DeviceInfoArray = NEW(43) LHDDEnum[LHDD_ENUM_MAX_DEVICES];
 
 	SetFullscreenMode(0);
 
@@ -152,22 +92,18 @@ LHScreen::LHScreen()
 	DirectDrawCreateEx(NULL, (LPVOID*)&PDirectDraw, IID_IDirectDraw7, NULL);
 }
 
-// BW1W120 007dd850 BW1M119 0114e510 (LHCombined Release)
-LHScreen::~LHScreen()
+void LHScreen::Destructor()
 {
-	// LH3DMem leak check on teardown.
-	extern int unk_EF6550; // LH3DMem open flag
-	extern int unk_EF6548; // live-allocation count
-	extern int unk_EF654C; // live-allocation byte total
-	if (!unk_EF6550)
+	if (!LH3DMem::g_open)
 	{
 		Report3D("Not Open!\n");
 	}
-	else if (unk_EF6548 || unk_EF654C)
+	else if (LH3DMem::g_current_count || LH3DMem::g_current_amount)
 	{
-		Report3D("LH3DMem: Bad release: %d allocations, %d mem!\n", unk_EF6548, unk_EF654C);
+		Report3D("LH3DMem: Bad release: %d allocations, %d mem!\n", LH3DMem::g_current_count,
+		         LH3DMem::g_current_amount);
 	}
-	LH3DRender::Close();
+	LHIlib::LH3DRenderClose();
 	if (PClipper)
 	{
 		PClipper->Release();
@@ -177,7 +113,7 @@ LHScreen::~LHScreen()
 	{
 		PDirectDraw->RestoreDisplayMode();
 		if (IsWindow(MsWindowHandle))
-			sub_7DECE0();
+			LHSetCoopNormal();
 	}
 	DirectDrawReleaseSurface();
 	if (PDirectDraw)
@@ -187,7 +123,14 @@ LHScreen::~LHScreen()
 	}
 }
 
-// BW1W120 007dd020 BW1M119 011c9768 (LHCombined Release)
+LHScreen::~LHScreen()
+{
+	Destructor();
+	delete[] DeviceInfoArray;
+	DeviceInfoArray = NULL;
+}
+
+// BW1W120 007dd020 BW1M119 0114f130 (LHCombined Release)
 void LHScreen::ResetDisplay()
 {
 	DEVMODEA dm;
@@ -219,8 +162,8 @@ void LHScreen::SetFullscreenMode(int mode)
 	{
 		LHAssertIgnoreAllAsserts = 1;
 		windowed = 0;
-		SetWindowLongA(LHSys::GetScreen().MsWindowHandle, GWL_STYLE, WS_POPUP);
-		SetWindowLongA(LHSys::GetScreen().MsWindowHandle, GWL_EXSTYLE, WS_EX_TOPMOST);
+		SetWindowLongA(LHSystem::GetScreen().GetMSWindowHandle(), GWL_STYLE, WS_POPUP);
+		SetWindowLongA(LHSystem::GetScreen().GetMSWindowHandle(), GWL_EXSTYLE, WS_EX_TOPMOST);
 		TurnOffMenu();
 	}
 	else
@@ -273,137 +216,132 @@ int CheckDescForPowerVRKYRO(char* deviceIdentifier)
 }
 
 // BW1W120 007dd5c0 BW1M119 0114e730 (LHCombined Release)
-// NOTE: the Report3D debug-string contents are best-guess placeholders (real
-// .rdata text not yet confirmed); the call structure matches the target.
-int __stdcall DDEnumCallback(GUID* guid, char* driverDesc, char* driverName, void* ctx)
+int __stdcall DDEnumCallback(GUID* guid, char* driver_desc, char* driver_name, void* context)
 {
-	Report3D("DDEnumCallback\n");
-	Report3D("  Driver: %s\n", (uint32_t)driverDesc);
-	Report3D("  Name: %s\n", (uint32_t)driverName);
+	Report3D("   /------------------------------------------------------------\n");
+	Report3D("   | DD Driver : %s\n", driver_desc);
+	Report3D("   |             %s\n", driver_name);
 
-	unsigned int count = DDrawDeviceCount;
-	char*        rec;
+	LHDDEnum* devices = (LHDDEnum*)context;
+	uint32_t  index = LHDDEnum::g_count;
 	if (guid)
 	{
-		rec = (char*)ctx + count * 248;
-		GUID* g = (GUID*)(rec + 0xcc);
-		*g = *guid;
-		*(GUID**)(rec + 0xc8) = g;
-		Report3D("  Specific device.\n");
-		*(int*)(rec + 0xec) = 1;
+		devices[index].DriverGUIDStorage = *guid;
+		devices[index].DriverGUID = &devices[index].DriverGUIDStorage;
+		Report3D("   | this is an added display.\n");
+		devices[index].IsSecondary = true;
 	}
 	else
 	{
-		Report3D("  Primary device.\n");
-		rec = (char*)ctx + count * 248;
-		*(GUID**)(rec + 0xc8) = NULL;
-		memset(rec + 0xcc, 0, 16);
-		*(int*)(rec + 0xec) = 0;
+		Report3D("   | this is the primary display.\n");
+		devices[index].DriverGUID = NULL;
+		memset(&devices[index].DriverGUIDStorage, 0, sizeof(GUID));
+		devices[index].IsSecondary = false;
 	}
-	*(int*)(rec + 0xf4) = *(int*)(rec + 0xec);
-	*(int*)(rec + 0xf0) = 0;
-	memset(rec + 0xdc, 0, 16);
-	strncpy(rec, driverDesc, 0xc7);
+	devices[index].IsVoodoo = devices[index].IsSecondary;
+#ifndef VERSION_BW1W100
+	devices[index].IsBanshee = false;
+#endif
+	memset(&devices[index].DeviceGUID, 0, sizeof(GUID));
+	strncpy(devices[index].Description, driver_desc, sizeof(devices[index].Description) - 1);
 
-	IDirectDraw* dd;
-	DirectDrawCreate(guid, &dd, NULL);
-	IDirectDraw7* dd7 = NULL;
-	if (dd->QueryInterface(IID_IDirectDraw7, (void**)&dd7) == 0 && dd7)
+	IDirectDraw* directDraw;
+	DirectDrawCreate(guid, &directDraw, NULL);
+	IDirectDraw7* directDraw7 = NULL;
+	if (directDraw->QueryInterface(IID_IDirectDraw7, (void**)&directDraw7) == DD_OK && directDraw7)
 	{
-		DDDEVICEIDENTIFIER2 ident;
-		if (dd7->GetDeviceIdentifier(&ident, 0) == 0)
+		DDDEVICEIDENTIFIER2 identifier;
+		if (directDraw7->GetDeviceIdentifier(&identifier, 0) == DD_OK)
 		{
-			*(GUID*)(rec + 0xdc) = ident.guidDeviceIdentifier;
-			strncpy(rec, ident.szDescription, 0xc7);
-			Report3D("  DeviceIdentifier: %s\n", (uint32_t)ident.szDriver);
+			devices[index].DeviceGUID = identifier.guidDeviceIdentifier;
+			strncpy(devices[index].Description, identifier.szDescription, sizeof(devices[index].Description) - 1);
+			Report3D("   | Driver Version %s\n", identifier.szDriver);
 		}
-		dd7->Release();
+		if (directDraw7)
+			directDraw7->Release();
 	}
 
-	*(int*)(rec + 0xf4) |= CheckDescForVoodoo(rec);
-	*(int*)(rec + 0xf0) |= CheckDescForBanshee(rec);
+	devices[index].IsVoodoo |= CheckDescForVoodoo(devices[index].Description);
+#ifndef VERSION_BW1W100
+	devices[index].IsBanshee |= CheckDescForBanshee(devices[index].Description);
+#endif
 
 	DDCAPS caps;
 	DDCAPS helCaps;
-	memset(&caps, 0, 0x17c);
-	memset(&helCaps, 0, 0x17c);
-	caps.dwSize = 0x17c;
-	helCaps.dwSize = 0x17c;
-	dd->GetCaps(&caps, &helCaps);
-	if (caps.dwCaps & 1)
+	memset(&caps, 0, sizeof(caps));
+	memset(&helCaps, 0, sizeof(helCaps));
+	caps.dwSize = sizeof(caps);
+	helCaps.dwSize = sizeof(helCaps);
+	directDraw->GetCaps(&caps, &helCaps);
+	if (caps.dwCaps & DDCAPS_3D)
 	{
-		Report3D("  Accelerated.\n");
-		++DDrawDeviceCount;
+		Report3D("   | 3D hardware capabilities.\n");
+		LHDDEnum::g_count++;
 	}
 	else
 	{
-		Report3D("  Not accelerated.\n");
-		dd->Release();
+		Report3D("   | No 3D hardware capabilities.\n");
 	}
-	Report3D("DDEnumCallback done.\n");
-	return 1;
+	directDraw->Release();
+	Report3D("   \\------------------------------------------------------------\n");
+	return DDENUMRET_OK;
 }
 
 // BW1W120 007dd360 BW1M119 0114ea10 (LHCombined Release)
 int LHScreen::DDrawInitialiseDevices()
 {
-	char deviceIdentifierA[512];
-	char deviceIdentifierB[560];
-
-	DDrawDeviceCount = 0;
+	LHDDEnum::g_count = 0;
 	DirectDrawEnumerateA((LPDDENUMCALLBACKA)DDEnumCallback, DeviceInfoArray);
-	unsigned int selected = 0;
-	if (!DDrawDeviceCount)
-		return 2;
-
-	if (PDirectDraw)
+	uint32_t selected = 0;
+	if (LHDDEnum::g_count != 0)
 	{
-		PDirectDraw->Release();
-		PDirectDraw = NULL;
-	}
-
-	unsigned int i = 0;
-	if (PreferredDDrawGUID && DDrawDeviceCount)
-	{
-		char* records = (char*)DeviceInfoArray;
-		char* rec = records + 220; // GUID lives at +220 within each 248-byte record
-		while (memcmp(rec, PreferredDDrawGUID, 0x10u))
+		if (PDirectDraw)
 		{
-			++i;
-			rec += 248;
-			if (i >= DDrawDeviceCount)
-				goto fallback;
+			PDirectDraw->Release();
+			PDirectDraw = NULL;
 		}
-		int v7 = 248 * i;
-		DirectDrawCreateEx((GUID*)&records[248 * i + 204], (LPVOID*)&PDirectDraw, IID_IDirectDraw7, NULL);
-		selected = i;
-		if (*((int*)DeviceInfoArray + 62 * i + 59))
-			g_b_voodoo2 = true;
-		if (*(int*)((char*)DeviceInfoArray + v7 + 244))
-			g_b_any_voodoo = true;
-		if (*(int*)((char*)DeviceInfoArray + v7 + 240))
-			g_b_banshee = true;
-		PDirectDraw->GetDeviceIdentifier((LPDDDEVICEIDENTIFIER2)deviceIdentifierA, 0);
-		g_b_any_kyro |= CheckDescForPowerVRKYRO(deviceIdentifierB);
-		g_b_any_kyro |= CheckDescForPowerVRKYRO(deviceIdentifierA);
-	}
-	else
-	{
-	fallback:
-		DirectDrawCreateEx(NULL, (LPVOID*)&PDirectDraw, IID_IDirectDraw7, NULL);
-		PDirectDraw->GetDeviceIdentifier((LPDDDEVICEIDENTIFIER2)deviceIdentifierA, 0);
-		g_b_any_voodoo |= CheckDescForVoodoo(deviceIdentifierB);
-		g_b_any_voodoo |= CheckDescForVoodoo(deviceIdentifierA);
-		g_b_banshee |= CheckDescForBanshee(deviceIdentifierB);
-		g_b_banshee |= CheckDescForBanshee(deviceIdentifierA);
-		g_b_any_kyro |= CheckDescForPowerVRKYRO(deviceIdentifierB);
-		g_b_any_kyro |= CheckDescForPowerVRKYRO(deviceIdentifierA);
-	}
 
-	if (g_b_voodoo2)
-		LHSys::GetScreen().SetFullscreenMode(1);
-	Report3D("Display selected: %s.\n", (char*)DeviceInfoArray + 248 * selected);
-	return 0;
+		DDDEVICEIDENTIFIER2 identifier;
+		if (lpPreferedDDGUID)
+		{
+			for (uint32_t i = 0; i < LHDDEnum::g_count; i++)
+			{
+				if (IsEqualGUID(DeviceInfoArray[i].DeviceGUID, *lpPreferedDDGUID))
+				{
+					DirectDrawCreateEx(&DeviceInfoArray[i].DriverGUIDStorage, (LPVOID*)&PDirectDraw, IID_IDirectDraw7,
+					                   NULL);
+					selected = i;
+					if (DeviceInfoArray[i].IsSecondary)
+						g_b_voodoo2 = true;
+					if (DeviceInfoArray[i].IsVoodoo)
+						g_b_any_voodoo = true;
+#ifndef VERSION_BW1W100
+					if (DeviceInfoArray[i].IsBanshee)
+						g_b_banshee = true;
+#endif
+					PDirectDraw->GetDeviceIdentifier(&identifier, 0);
+					g_b_any_kyro |= CheckDescForPowerVRKYRO(identifier.szDescription);
+					g_b_any_kyro |= CheckDescForPowerVRKYRO(identifier.szDriver);
+					goto created;
+				}
+			}
+		}
+		DirectDrawCreateEx(NULL, (LPVOID*)&PDirectDraw, IID_IDirectDraw7, NULL);
+		PDirectDraw->GetDeviceIdentifier(&identifier, 0);
+		g_b_any_voodoo |= CheckDescForVoodoo(identifier.szDescription);
+		g_b_any_voodoo |= CheckDescForVoodoo(identifier.szDriver);
+		g_b_banshee |= CheckDescForBanshee(identifier.szDescription);
+		g_b_banshee |= CheckDescForBanshee(identifier.szDriver);
+		g_b_any_kyro |= CheckDescForPowerVRKYRO(identifier.szDescription);
+		g_b_any_kyro |= CheckDescForPowerVRKYRO(identifier.szDriver);
+
+	created:
+		if (g_b_voodoo2)
+			LHSystem::GetScreen().SetFullscreenMode(1);
+		Report3D("Display selected: %s.\n", DeviceInfoArray[selected].Description);
+		return 0;
+	}
+	return 2;
 }
 
 // BW1W120 007dd930 BW1M119 0114e4a0 (LHCombined Release)
@@ -450,7 +388,8 @@ int LHScreen::Lock(unsigned long flags)
 {
 	if (isLocked)
 	{
-		unk_E8C5D8 = 0;
+		static int dummy = 0;
+		dummy = 0;
 		return 2;
 	}
 
@@ -472,8 +411,8 @@ int LHScreen::Lock(unsigned long flags)
 	}
 	uint32_t addr = backAddress;
 	int      pitch = backPixelPitch;
-	LHSys::GetDraw().pixelPitch = pitch;
-	LHSys::GetDraw().drawAddress = addr;
+	LHSystem::GetDraw().pixelPitch = pitch;
+	LHSystem::GetDraw().drawAddress = addr;
 	return 0;
 }
 
@@ -482,7 +421,8 @@ int LHScreen::Unlock()
 {
 	if (!isLocked)
 	{
-		unk_E8C5DC = 0;
+		static int dummy = 0;
+		dummy = 0;
 		return 2;
 	}
 	if (PBackSurface->Unlock(NULL))
@@ -499,7 +439,7 @@ int LHScreen::Close()
 		if (PDirectDraw)
 		{
 			PDirectDraw->RestoreDisplayMode();
-			sub_7DECE0();
+			LHSetCoopNormal();
 		}
 		DirectDrawReleaseSurface();
 		opened = 0;
@@ -568,24 +508,22 @@ int LHGetBits(unsigned long mask, unsigned char* scale, unsigned char* shift)
 // BW1W120 007ddc40 BW1M119 0114de50 (LHCombined Release)
 int LHScreen::Open(uint16_t width, uint16_t height, uint8_t depth)
 {
-	if (dword_C3132C)
+	static bool32_t firstOpen = true;
+	if (firstOpen)
 	{
-		dword_C3132C = 0;
+		firstOpen = false;
 		int result = DDrawInitialise();
 		if (result)
 			return result;
-		SetMSWindowHandle((OpaqueWindowPtr*)LHSys::GetWindow());
-		LHMouseInitDirectInput();
+		SetMSWindowHandle((OpaqueWindowPtr*)LHMSWindowHandle);
+		LHMouse::InitDirectInput();
 	}
-	LH3DRender::Close();
+	LHIlib::LH3DRenderClose();
 	int result = ChangeMode(width, height, depth);
-	int v6 = result;
-	if (result != 3)
-	{
-		opened = 1;
-		LH3DRender::Open();
-		return v6;
-	}
+	if (result == 3)
+		return result;
+	opened = 1;
+	LHIlib::LH3DRenderOpen();
 	return result;
 }
 
@@ -594,13 +532,13 @@ int LHScreen::ChangeMode(uint16_t width, uint16_t height, uint8_t depth)
 {
 	if (LH3DRender::b_open)
 	{
-		LH3DVRAMTexReleaseAll();
+		LH3DVRAMTex::ReleaseAll();
 		LH3DRender::CloseD3D();
 	}
 	if (PDirectDraw)
 	{
 		PDirectDraw->RestoreDisplayMode();
-		sub_7DECE0();
+		LHSetCoopNormal();
 	}
 	DirectDrawReleaseSurface();
 
@@ -610,29 +548,29 @@ int LHScreen::ChangeMode(uint16_t width, uint16_t height, uint8_t depth)
 
 	if (windowed)
 	{
-		sub_7DC9A0(0, 0);
+		LHResetMSWindow(0, 0);
 	}
 	else
 	{
-		sub_7DED10();
+		LHSetCoopExcl();
 		PDirectDraw->SetDisplayMode(width, height, depth, 0, 0);
 	}
 
 	if (!windowed)
 	{
-		sub_7DED10();
-		SetWindowLongA(LHSys::GetScreen().MsWindowHandle, GWL_STYLE, WS_POPUP);
+		LHSetCoopExcl();
+		SetWindowLongA(LHSystem::GetScreen().MsWindowHandle, GWL_STYLE, WS_POPUP);
 		int desktopHeight = GetSystemMetrics(SM_CYSCREEN);
-		SetWindowPos(LHSys::GetScreen().MsWindowHandle, HWND_TOPMOST, 0, 0, GetSystemMetrics(SM_CXSCREEN),
+		SetWindowPos(LHSystem::GetScreen().MsWindowHandle, HWND_TOPMOST, 0, 0, GetSystemMetrics(SM_CXSCREEN),
 		             desktopHeight, SWP_NOACTIVATE);
 		TurnOffMenu();
 	}
 	else
 	{
-		SetWindowLongA(LHSys::GetScreen().MsWindowHandle, GWL_STYLE, WS_OVERLAPPEDWINDOW); // 0x00CF0000
-		SetWindowLongA(LHSys::GetScreen().MsWindowHandle, GWL_EXSTYLE, 0);
-		sub_7DECE0();
-		sub_7DB8F0();
+		SetWindowLongA(LHSystem::GetScreen().MsWindowHandle, GWL_STYLE, WS_OVERLAPPEDWINDOW); // 0x00CF0000
+		SetWindowLongA(LHSystem::GetScreen().MsWindowHandle, GWL_EXSTYLE, 0);
+		LHSetCoopNormal();
+		TurnOnMenu();
 	}
 
 	DDSURFACEDESC2 desc;
@@ -651,7 +589,7 @@ int LHScreen::ChangeMode(uint16_t width, uint16_t height, uint8_t depth)
 		desc.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_3DDEVICE | DDSCAPS_VIDEOMEMORY; // 0x6040
 		if (PDirectDraw->CreateSurface(&desc, &PBackSurface, NULL))
 		{
-			LHSys::TheSystem.field_0x70b8 = 1;
+			ignore_mouse_thread = true;
 			MessageBoxA(0, "In Screen Settings, please increase the number of colours to more than 256",
 			            "Screen Depth Problem", MB_ICONHAND);
 			return 3;
@@ -660,7 +598,7 @@ int LHScreen::ChangeMode(uint16_t width, uint16_t height, uint8_t depth)
 	}
 	else
 	{
-		sub_7DED10();
+		LHSetCoopExcl();
 		memset(&desc, 0, sizeof(desc));
 		desc.dwSize = 124;
 		// 0x2218: complex flip primary + 3D device.
@@ -685,7 +623,7 @@ int LHScreen::ChangeMode(uint16_t width, uint16_t height, uint8_t depth)
 
 	if (windowed)
 	{
-		sub_7DC9A0(0, 0);
+		LHResetMSWindow(0, 0);
 		if (windowed)
 		{
 			RECT dst;
@@ -701,7 +639,7 @@ int LHScreen::ChangeMode(uint16_t width, uint16_t height, uint8_t depth)
 	if (LH3DRender::b_open)
 	{
 		LH3DRender::OpenD3D();
-		LH3DVRAMTexAllocAllVRAM();
+		LH3DVRAMTex::AllocAllVRAM();
 	}
 
 	LHFlip(true);
@@ -715,11 +653,11 @@ int LHScreen::ChangeMode(uint16_t width, uint16_t height, uint8_t depth)
 	PBackSurface->Unlock(NULL);
 	SetRGBInfo(&desc.ddpfPixelFormat);
 
-	int v24 = this->width - 1;
-	unk_E8C5C4 = this->height - 1;
-	unk_E8C5C0 = v24;
-	unk_E8C5B8 = 0;
-	unk_E8C5BC = 0;
+	int right = this->width - 1;
+	LH_FULL_SCREEN.end.y = this->height - 1;
+	LH_FULL_SCREEN.end.x = right;
+	LH_FULL_SCREEN.start.x = 0;
+	LH_FULL_SCREEN.start.y = 0;
 
 	TextWindow.start.x = 0;
 	TextWindow.start.y = 0;
@@ -748,18 +686,18 @@ int LHScreen::Flip(bool32_t clear)
 				fps.SetString("%5.1f fps", MeasuredFPS);
 		}
 		LHColor white(0xff, 0xff, 0xff);
-		LHSys::TheSystem.text.DrawSimple(width - 7 * strlen(fps.Text), 0, fps.Text, &white, 0);
+		LHSys.text.DrawSimple(width - 7 * strlen(fps.Text), 0, fps.Text, &white, 0);
 	}
 
-	EnterCriticalSection(&LHScreen::CriticalSection);
-	EnterCriticalSection(&LHScreen::CriticalSection);
-	LHSys::GetMouse().Locked = true;
-	LeaveCriticalSection(&LHScreen::CriticalSection);
-	LHSys::GetMouse().Draw(LH_SCREEN_BUFFER_0x0, LH_MOUSE_EVENT_TYPE_0x1);
+	EnterCriticalSection(&MouseControl);
+	EnterCriticalSection(&MouseControl);
+	LHSystem::GetMouse().Locked = true;
+	LeaveCriticalSection(&MouseControl);
+	LHSystem::GetMouse().Draw(LH_SCREEN_BUFFER_0x0, LH_MOUSE_EVENT_TYPE_0x1);
 	int flipResult = LHFlip(clear);
-	LeaveCriticalSection(&LHScreen::CriticalSection);
+	LeaveCriticalSection(&MouseControl);
 
-	if (AnyWindowMessages())
+	if (AreMessagesWaitingForOurWindow())
 		ProcessWindowMessages();
 	return flipResult;
 }
@@ -767,38 +705,32 @@ int LHScreen::Flip(bool32_t clear)
 // BW1W120 007de200 BW1M119 0114d500 (LHCombined Release)
 int LHScreen::Clear(LHColor* colour, LHRegion* region)
 {
-	if (LH3DRenderIsInit())
+	if (LHIlib::LH3DRenderIsInit())
 	{
-		sub_87FC80();
+		LHIlib::LH3DRenderCleanScreen();
 		return 0;
 	}
 
-	if ((unk_E8C1AB & 1) == 0)
-	{
-		unk_E8C1AB |= 1u;
-		atexit(nullsub_93);
-	}
-
-	RECT*    rect = region ? &unk_E8C198 : NULL;
-	LHColor* c = colour;
+	static LHColor default_colour;
+	static RECT    clear_rect;
+	static DDBLTFX blt_fx;
+	RECT*          rect = region ? &clear_rect : NULL;
 	if (!colour)
-		c = &unk_E8C1A8;
-	unk_E8C130.dwSize = 100;
+		colour = &default_colour;
+	blt_fx.dwSize = sizeof(blt_fx);
 	if (region)
-		region->GetRect(&unk_E8C198);
+		region->GetRect(&clear_rect);
 
-	if (depth == 16)
+	if (depth == LH_SCREEN_DEPTH_16)
 	{
-		LHPixel16Set(*(uint16_t*)&c->b);
-		unk_E8C130.dwFillColor = (uint16_t)(uintptr_t)region; // NOTE: decompiler artifact; verify against a 16bpp build
+		blt_fx.dwFillColor = LHPixel16(*colour).value;
 	}
 	else
 	{
-		// Pack B,G,R into a 0x00RRGGBB colour-fill value.
-		unk_E8C130.dwFillColor = c->b | (*(uint16_t*)&c->g << 8);
+		blt_fx.dwFillColor = RGB(colour->GetB(), colour->GetG(), colour->GetR());
 	}
 
-	PBackSurface->Blt(rect, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &unk_E8C130);
+	PBackSurface->Blt(rect, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &blt_fx);
 	return 0;
 }
 
@@ -919,13 +851,15 @@ int LHScreen::GetMSDesktopParams(uint16_t* width, uint16_t* height, uint8_t* dep
 	return 0;
 }
 
+int g_b_inside_tab = false;
+
 // BW1W120 007de6d0 BW1M119 0114d100 (LHCombined Release)
 void LHScreen::AltTabDeactivate()
 {
 	if (WindowedNotifyAltTabCallbackFunction)
 		WindowedNotifyAltTabCallbackFunction(0);
-	LH3DVRAMTexReleaseAll();
-	AltTabbedAway = 1;
+	LH3DVRAMTex::ReleaseAll();
+	g_b_inside_tab = true;
 }
 
 // BW1W120 007de6f0 BW1M119 0114d050 (LHCombined Release)
@@ -934,10 +868,10 @@ void LHScreen::AltTabReactivate()
 	PPrimarySurface->Restore();
 	PBackSurface->Restore();
 	LH3DRender::ZBufferSurface->Restore();
-	LH3DVRAMTexAllocAllVRAM();
+	LH3DVRAMTex::AllocAllVRAM();
 	if (WindowedNotifyAltTabCallbackFunction)
 		WindowedNotifyAltTabCallbackFunction(1);
-	AltTabbedAway = 0;
+	g_b_inside_tab = false;
 }
 
 // BW1W120 007de730 BW1M119 0114cef0 (LHCombined Release)
@@ -946,26 +880,27 @@ int LHScreen::RunInMSWindow(int in_window)
 	if (g_b_voodoo2)
 		return 0;
 
-	int result = 0;
-	if (!unk_E8C5E4)
+	int         result = 0;
+	static bool switching = false;
+	if (!switching)
 	{
-		unk_E8C5E4 = 1;
-		EnterCriticalSection(&LHScreen::CriticalSection);
-		LeaveCriticalSection(&LHScreen::CriticalSection);
+		switching = true;
+		EnterCriticalSection(&MouseControl);
+		LeaveCriticalSection(&MouseControl);
 		int wasOpened = opened;
 		if (in_window == windowed)
 			return 0;
-		sub_7E69B0();
+		LHSurface::InvalidateAll();
 		windowed = (windowed == 0);
 		if (wasOpened == 1)
 			result = ChangeMode(width, height, depth);
-		EnterCriticalSection(&LHScreen::CriticalSection);
-		LHSurfaceRestoreAll(1);
-		LeaveCriticalSection(&LHScreen::CriticalSection);
+		EnterCriticalSection(&MouseControl);
+		LHSurface::RestoreAll(1);
+		LeaveCriticalSection(&MouseControl);
 		SetMSOffset();
 		if (WindowedNotifyCallBackFunction)
 			WindowedNotifyCallBackFunction(in_window);
-		unk_E8C5E4 = 0;
+		switching = false;
 	}
 	return result;
 }
@@ -993,56 +928,48 @@ int LHScreen::SetMSOffset()
 	return 0;
 }
 
-// BW1W120 007de930 BW1M119 0114cc60 (LHCombined Release)
+void LHDoMSWindowsProcessing()
+{
+	unsigned int command;
+	if (LHSys.LastCommand)
+	{
+		command = LHSys.LastCommand;
+		if (command == LH_COMMAND_MINIMISED)
+			LHSystem::GetScreen().AltTabDeactivate();
+	}
+	LHSys.LastCommand = command;
+	if (LHSys.CommandCallback && command)
+		LHSys.CommandCallback(LHSys.CommandCallbackContext, command);
+	LHSys.LastCommand = 0;
+}
+
 int LHScreen::SaveBitmap()
 {
-	char fileName[MAX_PATH];
-	sub_8A5440(fileName);
-
-	int count = 1;
+	BitmapInfo bitmap;
+	int        count = 1;
 	CreateDirectoryA("Screen Shots", NULL);
 	WIN32_FIND_DATAA findData;
 	HANDLE           find = FindFirstFileA(".\\Screen Shots\\*.bmp", &findData);
 	if (find != INVALID_HANDLE_VALUE)
 	{
 		count = 2;
-		if (FindNextFileA(find, &findData))
-		{
-			do
-				++count;
-			while (FindNextFileA(find, &findData));
-		}
+		while (FindNextFileA(find, &findData))
+			++count;
 	}
-	sprintf(fileName, ".\\Screen Shots\\B&W Screen %i.bmp", count);
-
-	// Bitmap header captured for the save scope guard.
-	int   bmpWidth = width;
-	int   bmpHeight = height;
-	short bmpBitCount = 24;
-	int   bmpPitch = backPixelPitch;
-	short bmpRedMask = (short)RedMask;
-	short bmpGreenMask = (short)GreenMask;
-	short bmpBlueMask = (short)BlueMask;
-	short bmpAlignPad = 0;
-	(void)bmpWidth;
-	(void)bmpHeight;
-	(void)bmpBitCount;
-	(void)bmpPitch;
-	(void)bmpRedMask;
-	(void)bmpGreenMask;
-	(void)bmpBlueMask;
-	(void)bmpAlignPad;
-
-	EnterCriticalSection(&LHScreen::CriticalSection);
-	EnterCriticalSection(&LHScreen::CriticalSection);
-	LHSys::GetMouse().Locked = true;
-	LeaveCriticalSection(&LHScreen::CriticalSection);
-	LHSys::GetMouse().Draw(LH_SCREEN_BUFFER_0x0, LH_MOUSE_EVENT_TYPE_0x1);
-	LeaveCriticalSection(&LHScreen::CriticalSection);
-
-	int result = sub_8A5590(fileName, backAddress);
-	nullsub_203(fileName);
-	return result;
+	sprintf(bitmap.FileName, ".\\Screen Shots\\B&W Screen %i.bmp", count);
+	bitmap.Width = width;
+	bitmap.Height = height;
+	bitmap.RedMask = RedMask;
+	bitmap.GreenMask = GreenMask;
+	bitmap.BlueMask = BlueMask;
+	bitmap.field_0x11a = 0;
+	bitmap.BitCount = 24;
+	bitmap.Pitch = backPixelPitch;
+	EnterCriticalSection(&MouseControl);
+	LHSystem::GetMouse().Lock();
+	LHSystem::GetMouse().Draw(LH_SCREEN_BUFFER_0x0, LH_MOUSE_EVENT_TYPE_0x1);
+	LeaveCriticalSection(&MouseControl);
+	return bitmap.WriteBitmap((void*)backAddress);
 }
 
 int LHRegion::CoordInRegion(const LHCoord& coord) const
@@ -1050,11 +977,46 @@ int LHRegion::CoordInRegion(const LHCoord& coord) const
 	return coord.x >= start.x && coord.x <= end.x && coord.y >= start.y && coord.y <= end.y;
 }
 
+void LHRegion::CentreCoord(LHCoord* out) const
+{
+	out->Set(start.x + (end.X() - start.X() + 1) / 2, start.y + (end.Y() - start.Y() + 1) / 2);
+}
+
+void LHRegion::BoundWithRegion(LHRegion* other)
+{
+	long left = min(start.x, other->start.x);
+	long right = max(end.x, other->end.x);
+	long top = min(start.y, other->start.y);
+	long bottom = max(end.y, other->end.y);
+	start.Set(left, top);
+	end.Set(right, bottom);
+}
+
+int LHRegionF::CoordInRegion(const LHCoordF& coord) const
+{
+	return coord.X() >= start.X() && coord.X() <= end.X() && coord.Y() >= start.Y() && coord.Y() <= end.Y();
+}
+
+void LHRegionF::CentreCoord(LHCoordF* out) const
+{
+	out->Set(start.x + (end.X() - start.X() + 1.0f) * 0.5f, start.y + (end.Y() - start.Y() + 1.0f) * 0.5f);
+}
+
+void LHRegionF::BoundWithRegion(LHRegionF* other)
+{
+	float left = min(start.x, other->start.x);
+	float right = max(end.x, other->end.x);
+	float top = min(start.y, other->start.y);
+	float bottom = max(end.y, other->end.y);
+	start.Set(left, top);
+	end.Set(right, bottom);
+}
+
 // BW1W120 007dec80 BW1M119 0114c650 (LHCombined Release)
 int LHScreen::GetAvailableVidMem()
 {
 	IDirectDraw2* dd2;
-	LHSys::GetScreen().PDirectDraw->QueryInterface(IID_IDirectDraw2, (void**)&dd2);
+	LHSystem::GetScreen().PDirectDraw->QueryInterface(IID_IDirectDraw2, (void**)&dd2);
 	DDSCAPS caps;
 	caps.dwCaps = DDSCAPS_VIDEOMEMORY; // 0x4000
 	DWORD total;
@@ -1069,18 +1031,44 @@ int LHScreen::WaitForVerticalBlank()
 	return PDirectDraw->WaitForVerticalBlank(DDWAITVB_BLOCKBEGIN, 0) != 0 ? 2 : 0;
 }
 
+void LHSetCoopNormal()
+{
+	if (IsWindow(LHSystem::GetScreen().GetMSWindowHandle()))
+		SendMessageA(LHSystem::GetScreen().GetMSWindowHandle(), LH_WM_SET_COOPERATIVE_LEVEL,
+		             (WPARAM)LHSystem::GetScreen().PDirectDraw, DDSCL_NORMAL);
+}
+
+void LHSetCoopExcl()
+{
+	if (IsWindow(LHSystem::GetScreen().GetMSWindowHandle()))
+		SendMessageA(LHSystem::GetScreen().GetMSWindowHandle(), LH_WM_SET_COOPERATIVE_LEVEL,
+		             (WPARAM)LHSystem::GetScreen().PDirectDraw, DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT | DDSCL_EXCLUSIVE);
+}
+
 void LHScreen::SetDriver(unsigned long driver) {}
 
 // BW1W120 007ded50 BW1M119 0103d180 (LHCombined Release)
 int LHScreen::IsAppMinimized()
 {
-	return LHSys::TheSystem.AppMinimized;
+	return bAppMinimized;
 }
 
-void LHRegion::GetRect(tagRECT* out) const
+LHCoord::LHCoord(tagPOINT* point)
+{
+	x = point->x;
+	y = point->y;
+}
+
+void LHRegion::GetRect(tagRECT* out)
 {
 	out->top = start.y;
 	out->bottom = end.y + 1;
 	out->left = start.x;
 	out->right = end.x + 1;
+}
+
+void LHRegion::Set(tagRECT* rect)
+{
+	start.Set(rect->left, rect->top);
+	end.Set(rect->right - 1, rect->bottom - 1);
 }

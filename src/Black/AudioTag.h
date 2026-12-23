@@ -91,7 +91,7 @@ struct AudioTagList
 
 	// Destructors
 
-	// BW1W120 inlined BW1M119 01348320
+	// BW1W120 005bb140 BW1M119 01348320
 	~AudioTagList() { delete Tags; }
 };
 static_assert(sizeof(AudioTagList) == 0xc, "Data type is of wrong size");

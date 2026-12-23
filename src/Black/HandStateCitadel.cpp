@@ -50,9 +50,9 @@ void HandStateCitadel::Update(float dt, LHMatrix* buffer)
 	LHPoint handPos;
 	GUtils::SetPointFromScreenPointAndDistance(&Hand->ScreenPos, distance, &handPos);
 
-	GGame::g_game->MyInterface()->interface_collide.GetObjectA();
+	GGame::g_game->MyInterface()->GetHandRenderCollide().GetObjectA();
 
-	float distanceFromView = cameraPos.GetDistance(handPos);
+	float distanceFromView = cameraPos.GetRange(handPos);
 	CLAMP(distanceFromView, 4.0f, 300.0f);
 
 	if (distanceFromView < DistanceFromViewZoomer.GetDestination())
@@ -79,19 +79,19 @@ void HandStateCitadel::Update(float dt, LHMatrix* buffer)
 		LHPoint toCamera;
 		GGame::g_game->GetCamera()->GetPosition(toCamera);
 		toCamera -= Hand->GetPos();
-		toCamera.Normalise();
+		toCamera.Normalize();
 
 		LHMatrix matrix;
 		matrix.SetFromVectorAndAngle(toCamera, tilt);
 		matrix.TransformPoint(normal);
 	}
-	normal.Normalise();
+	normal.Normalize();
 	CHand::GetStandardSize();
 	UpZoomer.SetDestinationWithTime(normal, 0.4f);
 	UpZoomer.Update((float)LH3DTech::g_delta_time / 1000.0f);
 
 	LHPoint up = UpZoomer.GetCurrentValue();
-	up.Normalise();
+	up.Normalize();
 
 	GUtils::SetPointFromScreenPointAndDistance(&Hand->ScreenPos, distanceFromView, &Hand->GetPos());
 

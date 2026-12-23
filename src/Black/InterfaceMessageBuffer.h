@@ -10,7 +10,7 @@
 #include "Base.h"             /* For struct Base */
 #include "InterfaceMessage.h" /* For enum INTERFACE_MESSAGE_TYPES */
 #include "InterfaceCollide.h"
-#include "HandPhysicsInfo.h"    /* For struct HandPhysicsInfo */
+#include "InitialThrowInfo.h"   /* For struct InitialThrowInfo */
 #include <chlasm/ScriptEnums.h> /* For enum SCRIPT_OBJECT_TYPE */
 
 #define INTERFACE_RECORD_FILE_PATH            "InterfaceRecord.hnd"
@@ -23,6 +23,17 @@ struct GInterfaceMessage
 	INTERFACE_MESSAGE_TYPES Message;
 	LHCoord                 Position;
 	GInterfaceCollide       Collide;
+
+	// Non-virtual methods
+
+	// Inliner IL size: <= 40
+	// BW1W120 inlined BW1M119 0109e180
+	void SetMessage(INTERFACE_MESSAGE_TYPES message) { Message = message; }
+	// Inliner IL size: <= 40
+	// BW1W120 inlined BW1M119 01098700
+	void SetCollide(GInterfaceCollide* collide) { Collide = *collide; }
+	// BW1W120 inlined BW1M119 0109bf90
+	GInterfaceCollide& GetCollide() { return Collide; }
 };
 
 static_assert(sizeof(GInterfaceMessage) == 0x3c, "GInterfaceMessage stride is incorrect");
@@ -30,7 +41,7 @@ static_assert(sizeof(GInterfaceMessage) == 0x3c, "GInterfaceMessage stride is in
 struct GInterfaceMessageRecord
 {
 	INTERFACE_MESSAGE_TYPES Message;
-	HandPhysicsInfo         HandPhysics;
+	InitialThrowInfo        ThrowInfo;
 	float                   ScreenPercentX;
 	float                   ScreenPercentY;
 	LHPoint                 CameraPos;

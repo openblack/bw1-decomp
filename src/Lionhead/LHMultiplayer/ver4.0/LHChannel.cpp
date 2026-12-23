@@ -18,7 +18,7 @@
 #include "LHNetUtils.h"
 #include "LHNetErrors.h"
 
-static LHErrorCode* LHLogErrorCodes = LH_NET_Errors;
+static LHErrorCode* LHLogErrorCodes = LHNetErrors;
 static char*        LHLogLibraryName = "MultiplayerLib";
 
 typedef LHLinkedList<LHPacketisableObject*> LHPacketisableObjectList;

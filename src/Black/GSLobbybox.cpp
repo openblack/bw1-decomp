@@ -895,12 +895,12 @@ void GSLobbyBox::ReceiveChatMessage(const char* nick, char* message, int is_priv
 			if (!haveMap)
 			{
 				swprintf(text, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_24), &details);
-				PendingMessages.AddToEnd(text);
+				PendingMessages.AddToLast(text);
 			}
 			else
 			{
 				swprintf(text, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_25), &details);
-				PendingMessages.AddToEnd(text);
+				PendingMessages.AddToLast(text);
 			}
 		}
 	}
@@ -1240,7 +1240,7 @@ void GSLobbyBox::ShowMessage(char16_t* text, SetupBox* box)
 	}
 	else
 	{
-		PendingMessages.AddToEnd(text);
+		PendingMessages.AddToLast(text);
 	}
 }
 

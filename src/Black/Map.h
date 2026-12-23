@@ -216,6 +216,8 @@ public:
 		}
 		return &cells[0][cell_x * CellExtentZx[0] + cell_z];
 	}
+	// BW1W120 inlined BW1M119 0104c500
+	long ToMapPos(long cell_x, long cell_z) const { return cell_x * CellExtentZx[0] + cell_z; }
 
 	// Override methods
 

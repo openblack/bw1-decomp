@@ -2344,7 +2344,7 @@ void Town::CreateTownDesireFlags()
 	}
 }
 
-void Town::ProcessDesireFlags()
+void Town::ProcessTownNeeds()
 {
 	for (int i = 0; i < TOWN_DESIRE_INFO_LAST; i++)
 	{

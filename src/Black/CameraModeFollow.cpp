@@ -8,7 +8,7 @@
 #include <windows.h>
 
 #include <Lionhead/LHLib/ver5.0/LHKey.h>    /* For LH_MOD_CTRL, LH_MOD_SHIFT */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys */
 
 #include "CameraExclusion.h"
 #include "CameraModeNew3.h"
@@ -84,7 +84,7 @@ CameraModeFollow::CameraModeFollow(GCamera* camera, GameThingWithPos* target, fl
 		if (object && object->Game3dObject)
 		{
 			LHPoint origin = camera->CameraOriginZoomer.GetCurrentValue();
-			float   distance = object->Game3dObject->matrix.GetPos().GetDistance(origin);
+			float   distance = object->Game3dObject->matrix.GetPos().GetRange(origin);
 			float   maxDistance = GCamera::GetThingViewingDistance(Target);
 			float   minDistance = Target->GetHeight() * 2.0f;
 			distance = CLAMPED(distance, minDistance, maxDistance);
@@ -360,7 +360,7 @@ void CameraModeFollow::Update()
 	if (UseOffsets && focus)
 	{
 		Object* object = dynamic_cast<Object*>(focus);
-		ViewingDistance = FocusOffset.GetDistance(OriginOffset);
+		ViewingDistance = FocusOffset.GetRange(OriginOffset);
 		if (object && object->Game3dObject)
 		{
 			LHPoint pos;
@@ -567,12 +567,12 @@ void CameraModeFollow::ProcessKeyMovement(uint16_t key)
 		float distanceScale = (KeyMoveY + 500.0f) / 500.0f;
 		if (key & LH_MOD_CTRL)
 		{
-			Heading -= KeyMoveX * PI_F / LHSys::TheSystem.screen.width;
+			Heading -= KeyMoveX * PI_F / LHSys.screen.width;
 			ViewingDistance = max(CameraFollowMinViewingDistance, ViewingDistance * distanceScale);
 		}
 		else if (key & LH_MOD_SHIFT)
 		{
-			Heading -= KeyMoveX * PI_F / LHSys::TheSystem.screen.width;
+			Heading -= KeyMoveX * PI_F / LHSys.screen.width;
 			float pitch = Pitch - KeyMoveY * CameraFollowKeySpeed;
 			pitch = CLAMPED(pitch, CameraFollowMinPitch, CameraFollowMaxPitch);
 			Pitch = pitch;
@@ -590,7 +590,7 @@ void CameraModeFollow::ProcessKeyMovement(uint16_t key)
 	if (UseOffsets)
 	{
 		OriginOffset.Sub(FocusOffset);
-		OriginOffset.Normalise();
+		OriginOffset.Normalize();
 		OriginOffset *= ViewingDistance;
 		OriginOffset.Add(FocusOffset);
 	}

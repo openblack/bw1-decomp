@@ -11,7 +11,7 @@ struct MPFEPlayerDetails;
 class MPFECondtionUpdateMessage : public MPFEMessageObject
 {
 public:
-	// BW1W120 0062c860 BW1M119 inlined
+	// BW1W120 0062c860 BW1M119 null
 	virtual ~MPFECondtionUpdateMessage() {}
 
 	// BW1W120 0062c890 BW1M119 null

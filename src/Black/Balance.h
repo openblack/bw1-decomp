@@ -42,14 +42,14 @@ public:
 		// BW1WCI 0042c7d0 BW1MCI119 011b4200
 		static int InInfoFileTable(char* name);
 
-		// BW1WCI 00a3b0e0 BW1MCI119 null
+		// BW1WCI 00a3b0e0 BW1MCI119 017d4418
 		static GInfoFileTable InfoFiles[];
 	};
 
 	LHListHeadTail<GBaseInfo> Lists[LOADER_VERSIONS_LAST];
 	LHLinkedList<GBaseInfo*>  AllInfos;
 
-	// BW1WCI 00a3b0d0 BW1MCI119 null
+	// BW1WCI 00a3b0d0 BW1MCI119 017d440c
 	static char* VersionNames[LOADER_VERSIONS_LAST];
 
 	// BW1WCI 0042c6f0 BW1MCI119 011b46d0

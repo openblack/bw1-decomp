@@ -12,15 +12,15 @@
 inline LH_RETURN Sprite24Col(long x, long y, LHSprite* sprite, unsigned long flags, uint32_t drawBuffer,
                              unsigned long pixelPitch)
 {
-	if (LHSys::GetScreen().depth == LH_SCREEN_DEPTH_16)
-		return LHSys::GetDraw().Sprite24To16(x, y, sprite, flags, (LHPixel16*)drawBuffer, pixelPitch);
-	return LHSys::GetDraw().Sprite24(x, y, sprite, flags, (LHColor*)drawBuffer, pixelPitch);
+	if (LHSystem::GetScreen().depth == LH_SCREEN_DEPTH_16)
+		return LHSystem::GetDraw().Sprite24To16(x, y, sprite, flags, (LHPixel16*)drawBuffer, pixelPitch);
+	return LHSystem::GetDraw().Sprite24(x, y, sprite, flags, (LHColor*)drawBuffer, pixelPitch);
 }
 
 inline LH_RETURN LHDraw::ScaledSpriteCol(long x, long y, unsigned long destWidth, unsigned long destHeight,
                                          LHSprite* sprite, unsigned long flags)
 {
-	if (LHSys::GetScreen().depth == LH_SCREEN_DEPTH_16)
+	if (LHSystem::GetScreen().depth == LH_SCREEN_DEPTH_16)
 		return ScaledSprite16(x, y, destWidth, destHeight, sprite, flags);
 	return ScaledSprite24(x, y, destWidth, destHeight, sprite, flags);
 }
@@ -28,7 +28,7 @@ inline LH_RETURN LHDraw::ScaledSpriteCol(long x, long y, unsigned long destWidth
 inline LH_RETURN LHDraw::ScaledSprite24Col(long x, long y, unsigned long destWidth, unsigned long destHeight,
                                            LHSprite* sprite, unsigned long flags)
 {
-	if (LHSys::GetScreen().depth == LH_SCREEN_DEPTH_16)
+	if (LHSystem::GetScreen().depth == LH_SCREEN_DEPTH_16)
 		return ScaledSprite24To16(x, y, destWidth, destHeight, sprite, flags);
 	return ScaledSprite24(x, y, destWidth, destHeight, sprite, flags);
 }
@@ -38,7 +38,8 @@ void LHSpritePart::DrawCol(long x, long y, unsigned short scale)
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite(x, y, Sprite, Flags, LHSys::GetScreen().backAddress, LHSys::GetScreen().backPixelPitch);
+		LHSystem::GetDraw().Sprite(x, y, Sprite, Flags, LHSystem::GetScreen().backAddress,
+		                           LHSystem::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
@@ -48,7 +49,7 @@ void LHSpritePart::DrawCol(long x, long y, unsigned short scale)
 		unsigned long percent = scale;
 		unsigned long width = sprite->Width * percent / LH_SPRITE_SCALE_FULL;
 		unsigned long height = sprite->Height * percent / LH_SPRITE_SCALE_FULL;
-		LHSys::GetDraw().ScaledSpriteCol(x, y, width, height, sprite, flags);
+		LHSystem::GetDraw().ScaledSpriteCol(x, y, width, height, sprite, flags);
 	}
 }
 
@@ -56,9 +57,11 @@ void LHSpritePart::DrawCol(long x, long y, unsigned long flags, unsigned short s
 {
 	x += XOffset;
 	y += YOffset;
-	LHSys::GetDraw().Sprite(x, y, Sprite, flags, LHSys::GetScreen().backAddress, LHSys::GetScreen().backPixelPitch);
+	LHSystem::GetDraw().Sprite(x, y, Sprite, flags, LHSystem::GetScreen().backAddress,
+	                           LHSystem::GetScreen().backPixelPitch);
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite(x, y, Sprite, flags, LHSys::GetScreen().backAddress, LHSys::GetScreen().backPixelPitch);
+		LHSystem::GetDraw().Sprite(x, y, Sprite, flags, LHSystem::GetScreen().backAddress,
+		                           LHSystem::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
@@ -67,7 +70,7 @@ void LHSpritePart::DrawCol(long x, long y, unsigned long flags, unsigned short s
 		unsigned long percent = scale;
 		unsigned long width = sprite->Width * percent / LH_SPRITE_SCALE_FULL;
 		unsigned long height = sprite->Height * percent / LH_SPRITE_SCALE_FULL;
-		LHSys::GetDraw().ScaledSpriteCol(x, y, width, height, sprite, flags);
+		LHSystem::GetDraw().ScaledSpriteCol(x, y, width, height, sprite, flags);
 	}
 }
 
@@ -76,16 +79,16 @@ void LHSpritePart::Draw16(long x, long y, unsigned short scale)
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite16(x, y, Sprite, Flags, 0, (LHPixel16*)LHSys::GetScreen().backAddress,
-		                          LHSys::GetScreen().backPixelPitch);
+		LHSystem::GetDraw().Sprite16(x, y, Sprite, Flags, 0, (LHPixel16*)LHSystem::GetScreen().backAddress,
+		                             LHSystem::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
 		y += (short)Sprite->Height * (LH_SPRITE_SCALE_FULL - (short)scale) / LH_SPRITE_SCALE_FULL;
 		LHSprite*     sprite = Sprite;
 		unsigned long percent = scale;
-		LHSys::GetDraw().ScaledSprite16(x, y, sprite->Width * percent / LH_SPRITE_SCALE_FULL,
-		                                sprite->Height * percent / LH_SPRITE_SCALE_FULL, sprite, Flags);
+		LHSystem::GetDraw().ScaledSprite16(x, y, sprite->Width * percent / LH_SPRITE_SCALE_FULL,
+		                                   sprite->Height * percent / LH_SPRITE_SCALE_FULL, sprite, Flags);
 	}
 }
 
@@ -94,16 +97,16 @@ void LHSpritePart::Draw16(long x, long y, unsigned long flags, unsigned short sc
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite16(x, y, Sprite, flags, 0, (LHPixel16*)LHSys::GetScreen().backAddress,
-		                          LHSys::GetScreen().backPixelPitch);
+		LHSystem::GetDraw().Sprite16(x, y, Sprite, flags, 0, (LHPixel16*)LHSystem::GetScreen().backAddress,
+		                             LHSystem::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
 		y += (short)Sprite->Height * (LH_SPRITE_SCALE_FULL - (short)scale) / LH_SPRITE_SCALE_FULL;
 		LHSprite*     sprite = Sprite;
 		unsigned long percent = scale;
-		LHSys::GetDraw().ScaledSprite16(x, y, sprite->Width * percent / LH_SPRITE_SCALE_FULL,
-		                                sprite->Height * percent / LH_SPRITE_SCALE_FULL, sprite, flags);
+		LHSystem::GetDraw().ScaledSprite16(x, y, sprite->Width * percent / LH_SPRITE_SCALE_FULL,
+		                                   sprite->Height * percent / LH_SPRITE_SCALE_FULL, sprite, flags);
 	}
 }
 
@@ -112,16 +115,16 @@ void LHSpritePart::Draw24(long x, long y, unsigned short scale)
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite24(x, y, Sprite, Flags, (LHColor*)LHSys::GetScreen().backAddress,
-		                          LHSys::GetScreen().backPixelPitch);
+		LHSystem::GetDraw().Sprite24(x, y, Sprite, Flags, (LHColor*)LHSystem::GetScreen().backAddress,
+		                             LHSystem::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
 		y += (short)Sprite->Height * (LH_SPRITE_SCALE_FULL - (short)scale) / LH_SPRITE_SCALE_FULL;
 		LHSprite*     sprite = Sprite;
 		unsigned long percent = scale;
-		LHSys::GetDraw().ScaledSprite24(x, y, sprite->Width * percent / LH_SPRITE_SCALE_FULL,
-		                                sprite->Height * percent / LH_SPRITE_SCALE_FULL, sprite, Flags);
+		LHSystem::GetDraw().ScaledSprite24(x, y, sprite->Width * percent / LH_SPRITE_SCALE_FULL,
+		                                   sprite->Height * percent / LH_SPRITE_SCALE_FULL, sprite, Flags);
 	}
 }
 
@@ -130,16 +133,16 @@ void LHSpritePart::Draw24(long x, long y, unsigned long flags, unsigned short sc
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite24(x, y, Sprite, flags, (LHColor*)LHSys::GetScreen().backAddress,
-		                          LHSys::GetScreen().backPixelPitch);
+		LHSystem::GetDraw().Sprite24(x, y, Sprite, flags, (LHColor*)LHSystem::GetScreen().backAddress,
+		                             LHSystem::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
 		y += (short)Sprite->Height * (LH_SPRITE_SCALE_FULL - (short)scale) / LH_SPRITE_SCALE_FULL;
 		LHSprite*     sprite = Sprite;
 		unsigned long percent = scale;
-		LHSys::GetDraw().ScaledSprite24(x, y, sprite->Width * percent / LH_SPRITE_SCALE_FULL,
-		                                sprite->Height * percent / LH_SPRITE_SCALE_FULL, sprite, flags);
+		LHSystem::GetDraw().ScaledSprite24(x, y, sprite->Width * percent / LH_SPRITE_SCALE_FULL,
+		                                   sprite->Height * percent / LH_SPRITE_SCALE_FULL, sprite, flags);
 	}
 }
 
@@ -148,16 +151,16 @@ void LHSpritePart::Draw24To16(long x, long y, unsigned short scale)
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite24To16(x, y, Sprite, Flags, (LHPixel16*)LHSys::GetScreen().backAddress,
-		                              LHSys::GetScreen().backPixelPitch);
+		LHSystem::GetDraw().Sprite24To16(x, y, Sprite, Flags, (LHPixel16*)LHSystem::GetScreen().backAddress,
+		                                 LHSystem::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
 		y += (short)Sprite->Height * (LH_SPRITE_SCALE_FULL - (short)scale) / LH_SPRITE_SCALE_FULL;
 		LHSprite*     sprite = Sprite;
 		unsigned long percent = scale;
-		LHSys::GetDraw().ScaledSprite24To16(x, y, sprite->Width * percent / LH_SPRITE_SCALE_FULL,
-		                                    sprite->Height * percent / LH_SPRITE_SCALE_FULL, sprite, Flags);
+		LHSystem::GetDraw().ScaledSprite24To16(x, y, sprite->Width * percent / LH_SPRITE_SCALE_FULL,
+		                                       sprite->Height * percent / LH_SPRITE_SCALE_FULL, sprite, Flags);
 	}
 }
 
@@ -166,16 +169,16 @@ void LHSpritePart::Draw24To16(long x, long y, unsigned long flags, unsigned shor
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		LHSys::GetDraw().Sprite24To16(x, y, Sprite, flags, (LHPixel16*)LHSys::GetScreen().backAddress,
-		                              LHSys::GetScreen().backPixelPitch);
+		LHSystem::GetDraw().Sprite24To16(x, y, Sprite, flags, (LHPixel16*)LHSystem::GetScreen().backAddress,
+		                                 LHSystem::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
 		y += (short)Sprite->Height * (LH_SPRITE_SCALE_FULL - (short)scale) / LH_SPRITE_SCALE_FULL;
 		LHSprite*     sprite = Sprite;
 		unsigned long percent = scale;
-		LHSys::GetDraw().ScaledSprite24To16(x, y, sprite->Width * percent / LH_SPRITE_SCALE_FULL,
-		                                    sprite->Height * percent / LH_SPRITE_SCALE_FULL, sprite, flags);
+		LHSystem::GetDraw().ScaledSprite24To16(x, y, sprite->Width * percent / LH_SPRITE_SCALE_FULL,
+		                                       sprite->Height * percent / LH_SPRITE_SCALE_FULL, sprite, flags);
 	}
 }
 
@@ -184,7 +187,7 @@ void LHSpritePart::Draw24Col(long x, long y, unsigned short scale)
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		Sprite24Col(x, y, Sprite, Flags, LHSys::GetScreen().backAddress, LHSys::GetScreen().backPixelPitch);
+		Sprite24Col(x, y, Sprite, Flags, LHSystem::GetScreen().backAddress, LHSystem::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
@@ -194,7 +197,7 @@ void LHSpritePart::Draw24Col(long x, long y, unsigned short scale)
 		unsigned long percent = scale;
 		unsigned long width = sprite->Width * percent / LH_SPRITE_SCALE_FULL;
 		unsigned long height = sprite->Height * percent / LH_SPRITE_SCALE_FULL;
-		LHSys::GetDraw().ScaledSprite24Col(x, y, width, height, sprite, flags);
+		LHSystem::GetDraw().ScaledSprite24Col(x, y, width, height, sprite, flags);
 	}
 }
 
@@ -203,7 +206,7 @@ void LHSpritePart::Draw24Col(long x, long y, unsigned long flags, unsigned short
 	x += XOffset;
 	y += YOffset;
 	if (scale == LH_SPRITE_SCALE_FULL)
-		Sprite24Col(x, y, Sprite, flags, LHSys::GetScreen().backAddress, LHSys::GetScreen().backPixelPitch);
+		Sprite24Col(x, y, Sprite, flags, LHSystem::GetScreen().backAddress, LHSystem::GetScreen().backPixelPitch);
 	else
 	{
 		x += (short)Sprite->Width * (LH_SPRITE_SCALE_FULL - (short)scale) / (LH_SPRITE_SCALE_FULL * 2);
@@ -212,7 +215,7 @@ void LHSpritePart::Draw24Col(long x, long y, unsigned long flags, unsigned short
 		unsigned long percent = scale;
 		unsigned long width = sprite->Width * percent / LH_SPRITE_SCALE_FULL;
 		unsigned long height = sprite->Height * percent / LH_SPRITE_SCALE_FULL;
-		LHSys::GetDraw().ScaledSprite24Col(x, y, width, height, sprite, flags);
+		LHSystem::GetDraw().ScaledSprite24Col(x, y, width, height, sprite, flags);
 	}
 }
 

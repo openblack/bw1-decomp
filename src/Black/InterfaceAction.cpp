@@ -17,8 +17,8 @@
 #include <Lionhead/LH3DLib/development/Leash.h>
 #include <Lionhead/LH3DLib/development/LHRandom.h> /* For Random */
 #include <Lionhead/LH3DLib/development/Water.h>    /* For GWater::g_circle */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>        /* For LHSys::TheSystem */
-#include <Lionhead/LHLib/ver5.0/LHScreen.h>        /* For LHScreen::CriticalSection */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>        /* For LHSys */
+#include <Lionhead/LHLib/ver5.0/LHScreen.h>        /* For MouseControl */
 #include <chlasm/LHSample.h>                       /* For LH_SAMPLE_G_HANDGESTURE_02 */
 
 #include "alexmfc.h"
@@ -97,7 +97,7 @@ void GInterface::InterfaceActionValidateObjectsForStates()
 	{
 		InterfaceActionForceToNormal();
 	}
-	Object* object = Collide.object;
+	Object* object = Collide.GetObjectA();
 	if (object)
 	{
 		if (!dynamic_cast<Object*>(object))
@@ -184,7 +184,7 @@ void GInterface::InterfaceActionForceToNormal()
 		(this->*InterfaceActionStateTableEntry::StateTable[ActionState].CleanState)();
 	}
 	Collide.ClearObject();
-	interface_collide.ClearObject();
+	HandRenderCollide.ClearObject();
 	ResetActionState();
 	if (status->IsSpaceInHands() && GGame::g_game && GetPlayer() == GGame::g_game->MyPlayer() && hand.Get() &&
 	    hand.Get()->HeldObject)
@@ -220,7 +220,7 @@ bool32_t GInterface::InterfaceActionApply()
 		{
 			return InterfaceActionStartLeashInteract();
 		}
-		object = Collide.object;
+		object = Collide.GetObjectA();
 		if (!object)
 		{
 			object = InterfaceActionCheckPosForApplyObject(Collide.GetPos());
@@ -241,7 +241,7 @@ bool32_t GInterface::InterfaceActionApply()
 	}
 	if (!object)
 	{
-		object = Collide.object;
+		object = Collide.GetObjectA();
 		if (!object)
 		{
 			object = InterfaceActionCheckPosForApplyObject(Collide.GetPos());
@@ -273,7 +273,7 @@ bool32_t GInterface::InterfaceActionApplyObjectInHand()
 	Object* object = status->GetFirstObjectInCurrentHand();
 	if (!target)
 	{
-		target = Collide.object;
+		target = Collide.GetObjectA();
 	}
 	if (target && target->ValidAsInterfaceTarget())
 	{
@@ -465,7 +465,7 @@ bool32_t GInterface::InterfaceActionSetLandscapeMovement()
 	if (GGame::g_game->MyInterface()->GetRenderHand()->GetMaxDistanceFromUser() <
 	        CHAND_DEFAULT_MAX_DISTANCE_FROM_USER - 1.0f &&
 	    GGame::g_game->MyInterface()->GetRenderHand()->GetMaxDistanceFromUser() < distance &&
-	    LH3DIsland::RayCastFrom2DPoint(LHSys::TheSystem.mouse.Pos(), &x, &z, true, 0.0f))
+	    LH3DIsland::RayCastFrom2DPoint(LHSys.mouse.Pos(), &x, &z, true, 0.0f))
 	{
 		float   maxDistance = GGame::g_game->MyInterface()->GetRenderHand()->GetMaxDistanceFromUser() - 1.0f;
 		LHPoint handPos = GGame::g_game->MyInterface()->GetRenderHand()->GetPos();
@@ -473,7 +473,7 @@ bool32_t GInterface::InterfaceActionSetLandscapeMovement()
 		LHPoint rayOrigin = *LH3DTech::GetCameraPosition();
 		handPos -= rayOrigin;
 		LHPoint direction = handPos;
-		direction.Normalise();
+		direction.Normalize();
 		for (float length = handPos.GetNormSq(); length > INTERFACE_LANDSCAPE_MIN_HAND_DISTANCE; length -= 1.0f)
 		{
 			LHPoint point = direction * length + rayOrigin;
@@ -491,7 +491,7 @@ bool32_t GInterface::InterfaceActionSetLandscapeMovement()
 		if (LH3DTech::ProjectPoint(&handPos, &screenX, &screenY) == 2)
 		{
 			LHCoord screenPos(screenX, screenY);
-			LHSys::TheSystem.mouse.SetPosition(&screenPos);
+			LHSys.mouse.SetPosition(&screenPos);
 			GGame::g_game->MyInterface()->GetRenderHand()->SetPos(handPos);
 			GGame::g_game->MyInterface()->GetRenderHand()->BlendToNewPosition();
 			Collide.pos = MapCoords(handPos);
@@ -505,7 +505,7 @@ bool32_t GInterface::InterfaceActionSetLandscapeMovement()
 	if (GGame::g_game->MyInterface()->GetRenderHand()->GetMaxDistanceFromUser() <
 	        CHAND_DEFAULT_MAX_DISTANCE_FROM_USER - 1.0f &&
 	    GGame::g_game->MyInterface()->GetRenderHand()->GetMaxDistanceFromUser() < distance &&
-	    LH3DIsland::RayCastFrom2DPoint(LHSys::TheSystem.mouse.Pos(), &x, &z, true, 0.0f))
+	    LH3DIsland::RayCastFrom2DPoint(LHSys.mouse.Pos(), &x, &z, true, 0.0f))
 	{
 		return true;
 	}
@@ -698,11 +698,11 @@ void GInterface::StartUsingRSystem()
 void GInterface::StopUsingRSystem()
 {
 	GetSpellSeedInHand();
-	EnterCriticalSection(&LHScreen::CriticalSection);
+	EnterCriticalSection(&MouseControl);
 	SoundTag::Remove(this, LH_SAMPLE_G_HANDGESTURE_02, AUDIO_SFX_BANK_TYPE_IN_GAME);
 	flags.RSystemInProgress = 0;
 	flags.RSystemStopped = 1;
-	LeaveCriticalSection(&LHScreen::CriticalSection);
+	LeaveCriticalSection(&MouseControl);
 }
 
 bool32_t GInterface::InterfaceActionStartApplyOnRelease()
@@ -828,9 +828,9 @@ HELP_INTERFACE_RESULT GInterface::InterfaceActionProcessFirstGUIFeatures()
 		}
 		if (active)
 		{
-			SetupThing::MouseCaptured = (LHSys::GetMouse().Buttons & LH_MOUSE_BUTTON_LEFT_DOWN) ||
-			                            (LHSys::GetMouse().Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN) ||
-			                            (LHSys::GetMouse().Buttons & LH_MOUSE_BUTTON_MIDDLE_DOWN);
+			SetupThing::MouseCaptured = (LHSystem::GetMouse().Buttons & LH_MOUSE_BUTTON_LEFT_DOWN) ||
+			                            (LHSystem::GetMouse().Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN) ||
+			                            (LHSystem::GetMouse().Buttons & LH_MOUSE_BUTTON_MIDDLE_DOWN);
 			if (!FrontEnd::CursorOn)
 			{
 				FrontEnd::SetCursorOn();
@@ -851,7 +851,7 @@ HELP_INTERFACE_RESULT GInterface::InterfaceActionProcessFirstGUIFeatures()
 	}
 	if (active)
 	{
-		SetupThing::MouseCaptured = LHSys::GetMouse().Buttons & LH_MOUSE_BUTTON_LEFT_DOWN;
+		SetupThing::MouseCaptured = LHSystem::GetMouse().Buttons & LH_MOUSE_BUTTON_LEFT_DOWN;
 		if (!FrontEnd::CursorOn)
 		{
 			FrontEnd::SetCursorOn();
@@ -867,7 +867,7 @@ HELP_INTERFACE_RESULT GInterface::InterfaceActionProcessFirstGUIFeatures()
 		    GGame::g_game->MyInterface()->GetRenderHand()->CursorOn != true)
 		{
 			FrontEnd::SetCursorOff();
-			LHSys::GetMouse().SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, false);
+			LHSystem::GetMouse().SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, false);
 		}
 	}
 	SetupBox::Showing = false;
@@ -997,7 +997,7 @@ bool32_t GInterface::ProcessScriptConditions()
 	if (flags.ApplyLockOff && ActionState == INTERFACE_ACTION_STATE_NORMAL && !status->GetFirstObjectInCurrentHand() &&
 	    !(GGame::g_game->GameFlags & GAME_FLAG_PAUSED))
 	{
-		Object* object = Collide.object;
+		Object* object = Collide.GetObjectA();
 		if (object && (!GetStatus()->LeashStatus->IsActivated() || GetStatus()->LeashStatus->GetObjectAttachedTo() ||
 		               !object->IsReward()))
 		{
@@ -1059,7 +1059,7 @@ bool32_t GInterface::InterfaceActionGiveHandObjectToObject(Object* object, Objec
 bool32_t GInterface::InterfaceActionHandObjectApplyToObject()
 {
 	Object* held = GetStatus()->GetFirstObjectInCurrentHand();
-	Object* target = Collide.object;
+	Object* target = Collide.GetObjectA();
 	if (target && GetStatus()->ObjectHeldInHand() && target->ValidAsInterfaceTarget() &&
 	    held->ValidToApplyThisToObject(GetStatus(), target) == 1)
 	{
@@ -1086,14 +1086,14 @@ bool32_t GInterface::InterfaceActionHandObjectApplyToObject()
 				{
 					return InterfaceActionFailed(held, target->Pos);
 				}
-				HandPhysicsInfo  info;
-				HandPhysicsInfo& handPhysics = GGame::g_game->MyInterface()->GetRenderHand()->HandPhysics;
-				info.ThrowVelocity = handPhysics.ThrowVelocity;
-				info.HandPos = handPhysics.HandPos;
-				info.ThrowAngularVelocity = handPhysics.ThrowAngularVelocity;
-				info.HandAngles.x = handPhysics.HandAngles.x;
-				info.HandAngles.y = handPhysics.HandAngles.y;
-				info.HandAngles.z = handPhysics.HandAngles.z;
+				HandPhysicsInfo   info;
+				InitialThrowInfo& throwInfo = GGame::g_game->MyInterface()->GetRenderHand()->ThrowInfo;
+				info.ThrowVelocity = throwInfo.ThrowVelocity;
+				info.HandPos = throwInfo.HandPos;
+				info.ThrowAngularVelocity = throwInfo.ThrowAngularVelocity;
+				info.HandAngleX = throwInfo.HandAngleX;
+				info.HandAngleY = throwInfo.HandAngleY;
+				info.HandAngleZ = throwInfo.HandAngleZ;
 				GGame::g_game->SetPacket(PACKET_TYPE_SET_HAND_PHYSICS, info);
 			}
 			GGame::g_game->SetPacket(PACKET_TYPE_APPLY_OBJECT_TO_HAND_OBJECT, target->GetIndexOffset(),
@@ -1169,14 +1169,14 @@ bool32_t GInterface::InterfaceActionHandObjectApplyToPos()
 				{
 					return InterfaceActionFailed(held, coords);
 				}
-				HandPhysicsInfo  info;
-				HandPhysicsInfo& handPhysics = GGame::g_game->MyInterface()->GetRenderHand()->HandPhysics;
-				info.ThrowVelocity = handPhysics.ThrowVelocity;
-				info.HandPos = handPhysics.HandPos;
-				info.ThrowAngularVelocity = handPhysics.ThrowAngularVelocity;
-				info.HandAngles.x = handPhysics.HandAngles.x;
-				info.HandAngles.y = handPhysics.HandAngles.y;
-				info.HandAngles.z = handPhysics.HandAngles.z;
+				HandPhysicsInfo   info;
+				InitialThrowInfo& throwInfo = GGame::g_game->MyInterface()->GetRenderHand()->ThrowInfo;
+				info.ThrowVelocity = throwInfo.ThrowVelocity;
+				info.HandPos = throwInfo.HandPos;
+				info.ThrowAngularVelocity = throwInfo.ThrowAngularVelocity;
+				info.HandAngleX = throwInfo.HandAngleX;
+				info.HandAngleY = throwInfo.HandAngleY;
+				info.HandAngleZ = throwInfo.HandAngleZ;
 				LastThrowVelocity = info.ThrowVelocity;
 				LastThrowHandPos = info.HandPos;
 				LastThrowSpinZ = info.ThrowAngularVelocity.y;
@@ -1436,7 +1436,7 @@ bool32_t GInterface::InterfaceActionFightToObject(Object* object, PACKET_TYPE pa
 
 bool32_t GInterface::InterfaceActionDoubleApply()
 {
-	Object* object = Collide.object;
+	Object* object = Collide.GetObjectA();
 	if (!object)
 	{
 		object = InterfaceActionCheckPosForApplyObject(Collide.GetPos());
@@ -1490,7 +1490,7 @@ bool32_t GInterface::InterfaceActionSetEmptyHandPacket()
 	{
 		LHMatrix& matrix = held->Game3dObject->matrix;
 		info.HandPos = matrix.GetPos();
-		matrix.GetYXZ(&info.HandAngles.y, &info.HandAngles.x, &info.HandAngles.z);
+		matrix.GetYXZ(&info.HandAngleY, &info.HandAngleX, &info.HandAngleZ);
 	}
 	else
 	{

@@ -1,5 +1,5 @@
-// LHLib saw an older LHLinkedList.h in which AddToEnd was out of line; see the note there.
-#define LH_LINKED_LIST_ADD_TO_END_OUT_OF_LINE
+// LHLib saw an older LHLinkedList.h in which AddToLast was out of line; see the note there.
+#define LH_LINKED_LIST_ADD_TO_LAST_OUT_OF_LINE
 #include <Lionhead/LHLib/ver5.0/LHMemoryLeak.h>
 
 #include <stddef.h> /* For size_t */
@@ -9,7 +9,7 @@
 
 #include <Lionhead/LHLib/ver5.0/LHWin.h> /* For operator new(size_t, const char*, uint32_t) */
 
-// The global call-stack tracer, provided by LHLogR. gDebugStack is a plain global
+// The global call-stack tracer, provided by LHLogR. callstack is a plain global
 // (accessed by address, not via the import table); its 512-byte frame slots hold
 // the captured function names and the active depth byte sits at offset 0x4000.
 class LHDebugStack
@@ -34,15 +34,15 @@ public:
 };
 
 // BW1W120 00e8c5e8 BW1M119 01369190 (LHCombined Release)
-LHDebugStack gDebugStack;
+LHDebugStack callstack;
 
-FILE* LHMemoryLeak::LogFile;
+FILE* LHMemoryLeak::f;
 // BW1W120 00e905f8 BW1M119 0136d191 (LHCombined Release)
-static bool gDebugStackInitialised;
+static bool callstack_initialised;
 
-LHLinkedList<LHMemoryLeak*> LHMemoryLeak::Instances;
+LHLinkedList<LHMemoryLeak*> LHMemoryLeak::leak_logs;
 
-template <> int LHLinkedList<char*>::AddToEnd(char* val)
+template <> int LHLinkedList<char*>::AddToLast(char* val)
 {
 	LHLinkedNode<char*>* node;
 	if (!val)
@@ -72,9 +72,9 @@ fail:
 
 void LHMemoryLeak::LeakNode::LogError(const char* msg, bool logStack, bool allocStack)
 {
-	if (LogFile)
+	if (f)
 	{
-		fprintf(LogFile, "%s(%u): %s\n", FileName, Line, msg);
+		fprintf(f, "%s(%u): %s\n", FileName, Line, msg);
 	}
 	if (logStack)
 	{
@@ -88,28 +88,28 @@ void LHMemoryLeak::LeakNode::LogCallStack(bool allocStack)
 	if (allocStack)
 	{
 		node = AllocStack.head.Get();
-		if (LogFile)
+		if (f)
 		{
-			fprintf(LogFile, "Allocation call stack:\n");
+			fprintf(f, "Allocation call stack:\n");
 		}
 	}
 	else
 	{
 		node = DeleteStack.head.Get();
-		if (LogFile)
+		if (f)
 		{
-			fprintf(LogFile, "Deletion call stack:\n");
+			fprintf(f, "Deletion call stack:\n");
 		}
 	}
 	while (node)
 	{
-		if (LogFile)
+		if (f)
 		{
-			fprintf(LogFile, "     |->%s\n", node->payload);
+			fprintf(f, "     |->%s\n", node->payload);
 		}
 		node = node->next.Get();
 	}
-	fprintf(LogFile, "\n");
+	fprintf(f, "\n");
 }
 
 void LHMemoryLeak::LeakNode::GrabFunctionNamesFromDebugStack(LHDebugStack* debugStack, bool allocStack)
@@ -120,26 +120,26 @@ void LHMemoryLeak::LeakNode::GrabFunctionNamesFromDebugStack(LHDebugStack* debug
 		char*       copy = NEW(63) char[strlen(name) + 1];
 		strcpy(copy, name);
 		LHLinkedList<char*>* list = allocStack ? &AllocStack : &DeleteStack;
-		list->AddToEnd(copy);
+		list->AddToLast(copy);
 	}
 }
 
 void LHMemoryLeak::LogAllocation(const char* file, int line, void* ptr, int size)
 {
 	LeakNode* node = NEW(80) LeakNode(file, line, size, ShouldLog, Tag);
-	if (!gDebugStackInitialised)
+	if (!callstack_initialised)
 	{
-		gDebugStack.Initialise();
-		gDebugStackInitialised = true;
+		callstack.Initialise();
+		callstack_initialised = true;
 	}
-	gDebugStack.UpdateStackInformation();
-	node->GrabFunctionNamesFromDebugStack(&gDebugStack, true);
+	callstack.UpdateStackInformation();
+	node->GrabFunctionNamesFromDebugStack(&callstack, true);
 	Map[ptr] = node;
 }
 
 void LHMemoryLeak::LogDeletion(const char* file, int line, void* ptr)
 {
-	gDebugStack.UpdateStackInformation();
+	callstack.UpdateStackInformation();
 	std::map<void*, LeakNode*>::iterator it = Map.find(ptr);
 	if (it != Map.end())
 	{
@@ -147,27 +147,27 @@ void LHMemoryLeak::LogDeletion(const char* file, int line, void* ptr)
 		if (node->DeletionLogged)
 		{
 			node->LogError("This memory has already been deleted!!.", false, true);
-			if (LogFile)
+			if (f)
 			{
-				fprintf(LogFile, "First ");
+				fprintf(f, "First ");
 			}
 			node->LogCallStack(false);
-			if (LogFile)
+			if (f)
 			{
-				fprintf(LogFile, "Second deletion call stack:\n");
+				fprintf(f, "Second deletion call stack:\n");
 			}
-			for (int i = 1; i < gDebugStack.GetDepth() - 3; ++i)
+			for (int i = 1; i < callstack.GetDepth() - 3; ++i)
 			{
-				if (LogFile)
+				if (f)
 				{
-					fprintf(LogFile, "     |->%s\n", gDebugStack.GetFunctionName(i));
+					fprintf(f, "     |->%s\n", callstack.GetFunctionName(i));
 				}
 			}
-			fprintf(LogFile, "\n");
+			fprintf(f, "\n");
 		}
 		else
 		{
-			node->GrabFunctionNamesFromDebugStack(&gDebugStack, false);
+			node->GrabFunctionNamesFromDebugStack(&callstack, false);
 			node->DeletionLogged = 1;
 		}
 	}

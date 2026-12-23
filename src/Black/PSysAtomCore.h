@@ -75,6 +75,11 @@ public:
 	// BW1W120 00674830 BW1M119 013eaf30
 	AtomCollection();
 
+	// Static methods
+
+	// BW1W120 00674820 BW1M119 013eb040
+	static void OnClearMap();
+
 	// Non-virtual methods
 
 	// BW1W120 00674ed0 BW1M119 01079960
@@ -111,8 +116,12 @@ public:
 	bool IsThereAModifierOfType(long flags);
 	// BW1W120 00674970 BW1M119 inlined
 	void Init();
+	// BW1W120 00674f80 BW1M119 013e9a90
+	void RecursiveMoveAllGlobalAtomsBy(const LHPoint& offset);
 	// BW1W120 00675010 BW1M119 inlined
 	void RemoveAllModifiers();
+	// BW1W120 006750e0 BW1M119 01054130
+	void ApplyModifiers();
 
 	template <class T> void FindModifier(const T*& modifier) const
 	{
@@ -287,7 +296,7 @@ public:
 	void StartSound(const PSysSoundAction& action);
 	// BW1W120 006747e0 BW1M119 013eb080
 	void StopAllSounds();
-	// BW1W120 inlined BW1M119 01053da0
+	// BW1W120 0067dc70 BW1M119 01053da0
 	const LHPoint& GetLocalPos() const { return LocalPos; }
 	// BW1W120 inlined BW1M119 013e9d00
 	void SetLocalPos(const LHPoint& pos) { LocalPos = pos; }

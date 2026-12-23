@@ -7,6 +7,8 @@
 
 #include "LHPoint.h" /* For struct LHPoint */
 
+#define DYNAMIC_LIGHT_AND_SHADOW_MAX_LIGHTS 200
+
 class DynamicLightAndShadow
 {
 public:
@@ -47,6 +49,11 @@ public:
 	static void __fastcall Clear(StoreInfo* info);
 	// BW1W120 0086d460 BW1M119 0103b790 (LHCombined Release)
 	static void Clear();
+
+	// BW1W120 00fa51c0 BW1M119 011f38d0 (LHCombined Release)
+	static unsigned int g_current_nb_stored;
+	// BW1W120 00fa2920 BW1M119 011f38d4 (LHCombined Release)
+	static StoreInfo g_info[DYNAMIC_LIGHT_AND_SHADOW_MAX_LIGHTS];
 };
 
 #endif /* BW1_DECOMP_DYNAMIC_LIGHT_AND_SHADOW_INCLUDED_H */

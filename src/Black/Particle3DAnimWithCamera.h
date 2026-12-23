@@ -29,7 +29,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 006c8680 BW1M119 01484010
+	// BW1W120 006c86a0 BW1M119 01484010
 	virtual ~Particle3DAnimWithCamera();
 	// BW1W120 006c8670 BW1M119 0142c3d0
 	virtual char* GetDebugText();

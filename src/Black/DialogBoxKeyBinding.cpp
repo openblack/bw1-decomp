@@ -85,7 +85,7 @@ uint32_t __stdcall DialogBoxKeyBinding::ListBoxDraw(SetupList* list, int index, 
 		                      clip_max - clip_min, (SetupThing::DrawAlpha << 24) + 0xffffff);
 	}
 #ifdef VERSION_BW1W130
-	else if (LHSys::TheSystem.GloveActive &&
+	else if (LHSystem::GloveActive &&
 	         (index == BINDABLE_ACTION_ZOOM_TO_TEMPLE || index == BINDABLE_ACTION_ZOOM_TO_CREATURE ||
 	          index == BINDABLE_ACTION_LEASH_UNLEASH_CREATURE))
 	{
@@ -199,7 +199,7 @@ void __stdcall DialogBoxKeyBinding::ControlCallback(int event, SetupBox* box, Se
 		if (control->id != DIALOG_BOX_KEY_BINDING_CONTROL_ID_ACTION_LIST)
 			return;
 #ifdef VERSION_BW1W130
-		if (LHSys::TheSystem.GloveActive &&
+		if (LHSystem::GloveActive &&
 		    (SelectedAction == BINDABLE_ACTION_MOVE || SelectedAction == BINDABLE_ACTION_ACTION ||
 		     SelectedAction == BINDABLE_ACTION_ZOOM_ON || SelectedAction == BINDABLE_ACTION_ZOOM_OUT ||
 		     SelectedAction == BINDABLE_ACTION_ZOOM_IN || SelectedAction == BINDABLE_ACTION_ROTATE_AROUND_MOUSE_ON ||
@@ -252,26 +252,26 @@ void __stdcall DialogBoxKeyBinding::ControlCallback(int event, SetupBox* box, Se
 			return;
 		if (okButton->HitTest(x, y) || cancelButton->HitTest(x, y))
 			return;
-		if (LHSys::GetMouse().Buttons & LH_MOUSE_BUTTON_LEFT_DOWN)
+		if (LHSystem::GetMouse().Buttons & LH_MOUSE_BUTTON_LEFT_DOWN)
 		{
 			NewMouseButton = ControlMouse::MOUSE_CONTROL_BUTTON_LEFT;
 			HasPendingBinding = true;
 		}
-		else if (LHSys::GetMouse().Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN)
+		else if (LHSystem::GetMouse().Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN)
 		{
 			NewMouseButton = ControlMouse::MOUSE_CONTROL_BUTTON_RIGHT;
 			HasPendingBinding = true;
 		}
-		else if (LHSys::GetMouse().Buttons & LH_MOUSE_BUTTON_MIDDLE_DOWN)
+		else if (LHSystem::GetMouse().Buttons & LH_MOUSE_BUTTON_MIDDLE_DOWN)
 		{
 			NewMouseButton = ControlMouse::MOUSE_CONTROL_BUTTON_MIDDLE;
 			HasPendingBinding = true;
 		}
-		else if (LHSys::GetMouse().MouseWheelAccum != 0)
+		else if (LHSystem::GetMouse().MouseWheelAccum != 0)
 		{
-			NewMouseButton = LHSys::GetMouse().MouseWheelAccum < 0 ? ControlMouse::MOUSE_CONTROL_BUTTON_WHEEL_DOWN
-			                                                       : ControlMouse::MOUSE_CONTROL_BUTTON_WHEEL_UP;
-			LHSys::GetMouse().MouseWheelAccum = 0;
+			NewMouseButton = LHSystem::GetMouse().MouseWheelAccum < 0 ? ControlMouse::MOUSE_CONTROL_BUTTON_WHEEL_DOWN
+			                                                          : ControlMouse::MOUSE_CONTROL_BUTTON_WHEEL_UP;
+			LHSystem::GetMouse().MouseWheelAccum = 0;
 			HasPendingBinding = true;
 		}
 		else if (!HasPendingBinding)

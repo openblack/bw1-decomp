@@ -133,7 +133,7 @@ void PlayerActionState::OnClearMap()
 
 void PlayerActionState::AddSubAction(PLAYER_SUB_ACTION type, LHLinkedList<PlayerSubActionArgument*>* arguments)
 {
-	SubActions.AddToEnd(NEW(152) PlayerSubAction(type, arguments));
+	SubActions.AddToLast(NEW(152) PlayerSubAction(type, arguments));
 }
 
 bool PlayerActionState::CheckForDeletedObjectsInAgenda()
@@ -295,7 +295,7 @@ void PlayerActionState::fn_00650950(LHPoint* points)
 		points[1] = HandPoint;
 		GLandscape::ConvertMapCoordToLandscapePoint(SpellTarget->GetInteractPos(), points[0]);
 		points[2] = points[0] - points[1];
-		points[2].Normalise();
+		points[2].Normalize();
 	}
 }
 
@@ -332,7 +332,7 @@ PlayerSubAction::PlayerSubAction(PLAYER_SUB_ACTION type, LHLinkedList<PlayerSubA
 	Type = type;
 	for (LHLinkedNode<PlayerSubActionArgument*>* node = arguments->GetStart(); node != NULL; node = node->next.Get())
 	{
-		Arguments.AddToEnd(node->payload);
+		Arguments.AddToLast(node->payload);
 	}
 	arguments->RemoveAll();
 	delete arguments;
@@ -360,7 +360,7 @@ char* PlayerSubAction::GetText()
 LHLinkedList<PlayerSubActionArgument*>* PlayerSubActionArgument::CreateList(PlayerSubActionArgument* first)
 {
 	LHLinkedList<PlayerSubActionArgument*>* list = NEW(432) LHLinkedList<PlayerSubActionArgument*>;
-	list->AddToEnd(first);
+	list->AddToLast(first);
 	return list;
 }
 
@@ -368,8 +368,8 @@ LHLinkedList<PlayerSubActionArgument*>* PlayerSubActionArgument::CreateList(Play
                                                                             PlayerSubActionArgument* second)
 {
 	LHLinkedList<PlayerSubActionArgument*>* list = NEW(439) LHLinkedList<PlayerSubActionArgument*>;
-	list->AddToEnd(first);
-	list->AddToEnd(second);
+	list->AddToLast(first);
+	list->AddToLast(second);
 	return list;
 }
 
@@ -378,9 +378,9 @@ LHLinkedList<PlayerSubActionArgument*>* PlayerSubActionArgument::CreateList(Play
                                                                             PlayerSubActionArgument* third)
 {
 	LHLinkedList<PlayerSubActionArgument*>* list = NEW(447) LHLinkedList<PlayerSubActionArgument*>;
-	list->AddToEnd(first);
-	list->AddToEnd(second);
-	list->AddToEnd(third);
+	list->AddToLast(first);
+	list->AddToLast(second);
+	list->AddToLast(third);
 	return list;
 }
 
@@ -390,10 +390,10 @@ LHLinkedList<PlayerSubActionArgument*>* PlayerSubActionArgument::CreateList(Play
                                                                             PlayerSubActionArgument* fourth)
 {
 	LHLinkedList<PlayerSubActionArgument*>* list = NEW(456) LHLinkedList<PlayerSubActionArgument*>;
-	list->AddToEnd(first);
-	list->AddToEnd(second);
-	list->AddToEnd(third);
-	list->AddToEnd(fourth);
+	list->AddToLast(first);
+	list->AddToLast(second);
+	list->AddToLast(third);
+	list->AddToLast(fourth);
 	return list;
 }
 
@@ -745,6 +745,8 @@ void PlayerActionState::DropObjectInHand()
 	status->HandPhysics.ThrowVelocity = zero;
 	status->HandPhysics.ThrowAngularVelocity.Set(0.0f, 0.0f, 0.0f);
 	status->HandPhysics.HandPos = HandPoint;
-	status->HandPhysics.HandAngles.Set(0.0f, 0.0f, 0.0f);
+	status->HandPhysics.HandAngleX = 0.0f;
+	status->HandPhysics.HandAngleY = 0.0f;
+	status->HandPhysics.HandAngleZ = 0.0f;
 	GetPlayer()->GetLeaderInterfaceStatus()->GetInterface()->ApplyCoordToHandObject(&data);
 }

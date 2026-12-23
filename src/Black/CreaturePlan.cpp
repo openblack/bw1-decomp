@@ -8,7 +8,6 @@
 #include <math.h> /* For pow */
 
 #include "Creature.h"
-#include "CreatureActionIndices.h"
 #include "CreatureActionInfo.h"
 #include "CreatureActionTableEntry.h"
 #include "CreatureDesireTableEntry.h"
@@ -434,8 +433,7 @@ void Creature::FindBestActionForPlan(CreaturePlan& plan)
 			{
 				return;
 			}
-			mind->ActionsConsidered[plan.CreatureDesire][CreatureActionIndices::Index[plan.creature_action]].Possible =
-				0.0f;
+			mind->ActionsConsidered[plan.CreatureDesire][CreatureActionIndex[plan.creature_action]].Possible = 0.0f;
 			actionsTried.Push(plan.creature_action);
 		}
 		return;
@@ -467,8 +465,7 @@ void Creature::FindBestActionForPlan(CreaturePlan& plan)
 				return;
 			}
 #ifndef VERSION_BW1WCI
-			mind->ActionsConsidered[plan.CreatureDesire][CreatureActionIndices::Index[plan.creature_action]].Possible =
-				0.0f;
+			mind->ActionsConsidered[plan.CreatureDesire][CreatureActionIndex[plan.creature_action]].Possible = 0.0f;
 #endif // VERSION_BW1WCI
 			plan.ActionPriority = 0.0f;
 			actionsTried.Push(plan.creature_action);

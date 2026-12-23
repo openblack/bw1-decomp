@@ -1862,14 +1862,14 @@ Black/LoadingScreen.cpp:
 	.text       start:0x0060BEF0 end:0x0060D470
 	.rdata      start:0x00982D20 end:0x00982D24
 	.CRT$XCU    start:0x00A36A50 end:0x00A36A58 align:4
-	.data       start:0x00C648E8 end:0x00C64990
+	.data       start:0x00C648E8 end:0x00C64992
 	.bss        start:0x00DAEEFC end:0x00DB012C
 
 Black/Lobbybox.cpp:
 	.text       start:0x0060D470 end:0x00610A30
 	.rdata      start:0x00982D24 end:0x00982D50
 	.CRT$XCU    start:0x00A36A58 end:0x00A36A60 align:4
-	.data       start:0x00C64990 end:0x00C64A20
+	.data       start:0x00C64994 end:0x00C64A20
 	.bss        start:0x00DB012C end:0x00DB0138
 
 Black/LocalBase.cpp:
@@ -3352,16 +3352,16 @@ Black/VillagerScript.cpp:
 	.bss        start:0x00E42A44 end:0x00E42A50
 
 Black/VillagerShepherd.cpp:
-	.text       start:0x00785010 end:0x00785900
+	.text       start:0x00785010 end:0x007858D0
 	.rdata      start:0x00A0A35C end:0x00A0A364
-	.CRT$XCU    start:0x00A3730C end:0x00A37318 align:4
+	.CRT$XCU    start:0x00A3730C end:0x00A37310 align:4
 	.bss        start:0x00E42A50 end:0x00E42A58
 
 Black/VillagerStates.cpp:
-	.text       start:0x00785900 end:0x00787D50
+	.text       start:0x007858D0 end:0x00787D50
 	.rdata      start:0x00A0A364 end:0x00A0A3A8
 	.rdata$r    start:0x00A2A860 end:0x00A2A8AC
-	.CRT$XCU    start:0x00A37318 end:0x00A37324 align:4
+	.CRT$XCU    start:0x00A37310 end:0x00A37324 align:4
 	.data       start:0x00C97D10 end:0x00C97D58
 	.bss        start:0x00E42A58 end:0x00E53D68
 
@@ -4671,19 +4671,20 @@ Lionhead/LHLib/ver5.0/LHSystem.cpp:
 	.bss        start:0x00F0CEE0 end:0x00F0D9A4 align:4
 
 Lionhead/LHLib/ver5.0/LHWin.cpp:
-	.text       start:0x007F8940 end:0x007F9FB0
+	.text       start:0x007F8940 end:0x007F9F90
 	.text$x     start:0x008D2A70 end:0x008D2AC0 align:16
 	.rdata      start:0x00A1195C end:0x00A11968
 	.xdata$x    start:0x00A2EFA8 end:0x00A2EFF8 align:4
-	.CRT$XCU    start:0x00A37530 end:0x00A37538 align:4
+	.CRT$XCU    start:0x00A37530 end:0x00A37534 align:4
 	.data       start:0x00CA4804 end:0x00CA498C
-	.bss        start:0x00F0D9A4 end:0x00F14A98
+	.bss        start:0x00F0D9A8 end:0x00F14A98 align:8
 
 Lionhead/LHLib/ver5.0/LHScreen.cpp:
-	.text       start:0x007F9FB0 end:0x007FC170
+	.text       start:0x007F9F90 end:0x007FC170
 	.text$x     start:0x008D2AC0 end:0x008D2AE0 align:4
 	.rdata      start:0x00A11968 end:0x00A11970
 	.xdata$x    start:0x00A2EFF8 end:0x00A2F020 align:4
+	.CRT$XCU    start:0x00A37534 end:0x00A37538 align:4
 	.data       start:0x00CA498C end:0x00CA7630
 	.bss        start:0x00F14A98 end:0x00F14F50
 
@@ -4705,7 +4706,7 @@ Lionhead/LHLib/ver5.0/LHDraw.cpp:
 Lionhead/LHLib/ver5.0/LHText.cpp:
 	.text       start:0x00800450 end:0x00801040
 	.data       start:0x00CA7710 end:0x00CA771C
-	.bss        start:0x00F14F58 end:0x00F14FA0
+	.bss        start:0x00F14F58 end:0x00F14FA0 align:8
 
 Lionhead/LHLib/ver5.0/LHMouse.cpp:
 	.text       start:0x00801040 end:0x00802AC0

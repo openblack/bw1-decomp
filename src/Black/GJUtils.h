@@ -75,7 +75,7 @@ public:
 	{
 		return from + (to - from) * t;
 	}
-	// BW1W120 inlined BW1M119 010defc0
+	// BW1W120 006a8020 BW1M119 01442c20
 	template <class T> static void Linterp(const T& from, const T& to, float t, T* result)
 	{
 		*result = from + (to - from) * t;

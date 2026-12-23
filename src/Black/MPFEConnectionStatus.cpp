@@ -318,7 +318,7 @@ uint64_t GetInfoFileChecksum()
 }
 
 #ifndef VERSION_BW1W100
-unsigned __int64 GetCreatureFileChecksum()
+extern "C" unsigned __int64 GetCreatureFileChecksum()
 {
 	uint32_t checksum[2];
 	checksum[0] = 0;
@@ -416,7 +416,7 @@ void MPFEConnectionType::InitialiseConnectionList()
 				strcpy(entry->Address, WCHAR2CHAR(properties.IPAddress));
 			}
 			entry->Connected = entry->AlreadyConnected = properties.AlreadyConnected == true;
-			ConnectionList.AddToEnd(entry);
+			ConnectionList.AddToLast(entry);
 		}
 		for (int i = 0; i < count; i++)
 		{
@@ -433,7 +433,7 @@ void MPFEConnectionType::InitialiseConnectionList()
 				entry->Type = MPFE_CONNECTION_TYPE_DIALUP;
 				entry->EntryIndex = i;
 				entry->Connected = entry->AlreadyConnected = properties.AlreadyConnected == true;
-				ConnectionList.AddToEnd(entry);
+				ConnectionList.AddToLast(entry);
 			}
 		}
 	}

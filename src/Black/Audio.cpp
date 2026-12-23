@@ -16,7 +16,7 @@
 #include <Lionhead/LHAudio/ver7.0/LH_MusicPlayOptions.h> /* For class LH_MusicPlayOptions */
 #include <Lionhead/LHFile/ver3.0/LHFilePath.h>           /* For g_GameDriveCharacter */
 #include <Lionhead/LHLib/ver5.0/LHScreen.h>              /* For LHResetFPU */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>              /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>              /* For LHSys */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>                 /* For operator new(size_t, const char*, uint32_t) */
 #include <Lionhead/LHLog/ver4.0/LHRegistry.h>            /* For RegistryRetrieveULong, RegistrySetULong */
 
@@ -361,7 +361,7 @@ GAudio::GAudio()
 	versionInfo.dwOSVersionInfoSize = sizeof(versionInfo);
 	GetVersionEx(&versionInfo);
 	CurrentTown = NULL;
-	AudioSystem->Window = LHSys::TheSystem.screen.MsWindowHandle;
+	AudioSystem->Window = LHSys.screen.MsWindowHandle;
 #ifdef VERSION_BW1WCI
 	AudioSystem->RedirectFileAccess = true;
 #endif

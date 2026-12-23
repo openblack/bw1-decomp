@@ -5,11 +5,11 @@
 #ifdef VERSION_BW1WCI
 // BW1WCI 00cc9cb0 BW1MCI119 null
 LH3DObject* BalistaUnused;
-// BW1WCI 00cc9cac BW1MCI119 null
+// BW1WCI 00cc9cac BW1MCI119 01a9a2d0
 LH3DObject* BalistaTower;
-// BW1WCI 00cc9ca8 BW1MCI119 null
+// BW1WCI 00cc9ca8 BW1MCI119 01a9a2d4
 LH3DObject* BalistaPivot;
-// BW1WCI 00cc9ca4 BW1MCI119 null
+// BW1WCI 00cc9ca4 BW1MCI119 01a9a2d8
 LH3DObject* Balista;
 #endif
 

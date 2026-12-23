@@ -334,7 +334,7 @@ bool32_t LH3DRender::Open()
 		Report3D("<<<<< LH3DRender Start: multi calls. >>>>>\n");
 		return false;
 	}
-	Report3D("%d TEXTURE AVAILABLE \n", LHSys::TheSystem.screen.GetAvailableVidMem());
+	Report3D("%d TEXTURE AVAILABLE \n", LHSys.screen.GetAvailableVidMem());
 	if (LH3DMem::g_open)
 	{
 		Report3D("Already Open!\n");
@@ -352,7 +352,7 @@ bool32_t LH3DRender::Open()
 	g_frame = 0;
 	g_started_frame = false;
 	OpenD3D();
-	LH3DTech::RenderInitialization(LHSys::TheSystem.screen.width, LHSys::TheSystem.screen.height);
+	LH3DTech::RenderInitialization(LHSys.screen.width, LHSys.screen.height);
 	LH3DTexture::Open();
 	LH3DTech::g_ambient_wind_direction.Set(LH3D_RENDER_AMBIENT_WIND_X, LH3D_RENDER_AMBIENT_WIND_Y,
 	                                       LH3D_RENDER_AMBIENT_WIND_Z);
@@ -368,7 +368,7 @@ bool32_t LH3DRender::Open()
 	LH3DLine::Open();
 	LH3DMesh::Open();
 	LH3DObject::Open();
-	LH3DWater::Open(LHSys::TheSystem.screen.height);
+	LH3DWater::Open(LHSys.screen.height);
 	LH3DLandscape::Open();
 	LH3DDivers::Open();
 	SoftTri::CalcColTab(0, LH3D_RENDER_COL_TAB_SIZE);
@@ -875,7 +875,7 @@ bool32_t LH3DRender::OpenD3D()
 	HRESULT        result;
 
 	Report3D("#OPEN D3D#\n");
-	LHSys::TheSystem.screen.PDirectDraw->QueryInterface(IID_IDirect3D7, (void**)&D3D);
+	LHSys.screen.PDirectDraw->QueryInterface(IID_IDirect3D7, (void**)&D3D);
 	ZBufferSurface = NULL;
 	g_zsorter = LH3DZSorter::Create(LH3D_RENDER_ZSORTER_OBJECTS);
 	g_mode_cleaning = LH3D_CLEANING_MODE_SCREEN;
@@ -894,11 +894,11 @@ bool32_t LH3DRender::OpenD3D()
 			memset(&surface_desc, 0, sizeof(surface_desc));
 			surface_desc.dwSize = sizeof(surface_desc);
 			surface_desc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
-			surface_desc.dwWidth = LHSys::TheSystem.screen.width;
-			surface_desc.dwHeight = LHSys::TheSystem.screen.height;
+			surface_desc.dwWidth = LHSys.screen.width;
+			surface_desc.dwHeight = LHSys.screen.height;
 			surface_desc.ddsCaps.dwCaps = DDSCAPS_ZBUFFER | DDSCAPS_VIDEOMEMORY;
 			surface_desc.ddpfPixelFormat = zbuffer_ddpf[i];
-			result = LHSys::TheSystem.screen.PDirectDraw->CreateSurface(&surface_desc, &ZBufferSurface, NULL);
+			result = LHSys.screen.PDirectDraw->CreateSurface(&surface_desc, &ZBufferSurface, NULL);
 			g_b_zbuffer_16b = zbuffer_ddpf[i].dwZBufferBitDepth == LH3D_RENDER_ZBUFFER_16_BITS;
 #if defined(VERSION_BW1W100)
 			if (g_b_zbuffer_16b)
@@ -920,7 +920,7 @@ bool32_t LH3DRender::OpenD3D()
 				i++;
 				continue;
 			}
-			if (LHSys::TheSystem.screen.PBackSurface->AddAttachedSurface(ZBufferSurface) != DD_OK)
+			if (LHSys.screen.PBackSurface->AddAttachedSurface(ZBufferSurface) != DD_OK)
 			{
 				if (ZBufferSurface != NULL)
 				{
@@ -941,14 +941,14 @@ bool32_t LH3DRender::OpenD3D()
 	}
 	if (lpPrefferedDeviceGUID == NULL)
 	{
-		result = D3D->CreateDevice(IID_IDirect3DHALDevice, LHSys::TheSystem.screen.GetBackSurface(), &D3DDevice);
+		result = D3D->CreateDevice(IID_IDirect3DHALDevice, LHSys.screen.GetBackSurface(), &D3DDevice);
 	}
 	else
 	{
-		result = D3D->CreateDevice(*lpPrefferedDeviceGUID, LHSys::TheSystem.screen.GetBackSurface(), &D3DDevice);
+		result = D3D->CreateDevice(*lpPrefferedDeviceGUID, LHSys.screen.GetBackSurface(), &D3DDevice);
 		if (result != D3D_OK)
 		{
-			result = D3D->CreateDevice(IID_IDirect3DHALDevice, LHSys::TheSystem.screen.GetBackSurface(), &D3DDevice);
+			result = D3D->CreateDevice(IID_IDirect3DHALDevice, LHSys.screen.GetBackSurface(), &D3DDevice);
 		}
 	}
 	if (result != D3D_OK)
@@ -1000,8 +1000,8 @@ bool32_t LH3DRender::OpenD3D()
 	memset(&viewport, 0, sizeof(viewport));
 	viewport.dwX = 0;
 	viewport.dwY = 0;
-	viewport.dwWidth = LHSys::TheSystem.screen.width;
-	viewport.dwHeight = LHSys::TheSystem.screen.height;
+	viewport.dwWidth = LHSys.screen.width;
+	viewport.dwHeight = LHSys.screen.height;
 	viewport.dvMinZ = 0.0f;
 	viewport.dvMaxZ = 1.0f;
 	if (D3DDevice->SetViewport(&viewport) != D3D_OK)

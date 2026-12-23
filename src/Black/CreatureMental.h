@@ -269,7 +269,7 @@ public:
 	AttributeTest* LearnParticularLesson(CreatureLearningContext* context, float feedback);
 	// BW1W120 004e15a0 BW1M119 01267110
 	bool32_t UpdateDesireFromLesson(CreatureContext& context, float feedback, bool32_t player_involved);
-	// BW1W120 004e15e0 BW1M119 null
+	// BW1W120 004e15e0 BW1M119 inlined
 	void UpdateActionOpinionFromLesson(CreatureContext& context, float feedback);
 	// BW1W120 004e1670 BW1M119 01266c80
 	void UpdateLessonText(CreatureContext& context, unsigned long lesson_index, AttributeTest* test,

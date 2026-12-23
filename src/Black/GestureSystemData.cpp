@@ -92,8 +92,8 @@ void GestureSystemData::CalculateTransformedRegion(LHRegionF* region)
 
 float GestureSystemData::CalculateRatio(LHRegionF* region)
 {
-	float height =
-		(region->end.Y() - region->start.Y() + 1.0f) * (LHSys::GetScreen().width / (float)LHSys::GetScreen().height);
+	float height = (region->end.Y() - region->start.Y() + 1.0f) *
+	               (LHSystem::GetScreen().width / (float)LHSystem::GetScreen().height);
 	return (region->end.X() - region->start.X() + 1.0f) / max(1.0f, height);
 }
 
@@ -113,7 +113,7 @@ void GestureSystemData::CalculateRatio()
 
 void GestureSystemData::NormaliseSamples()
 {
-	float     aspect = LHSys::GetScreen().width / (float)LHSys::GetScreen().height;
+	float     aspect = LHSystem::GetScreen().width / (float)LHSystem::GetScreen().height;
 	LHRegionF region;
 	CalculateTransformedRegion(&region);
 	if (region.end.X() > GESTURE_NORMALISED_SIZE || region.end.Y() > GESTURE_NORMALISED_SIZE)

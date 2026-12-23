@@ -138,7 +138,7 @@ void GInterfaceStatus::ProcessHandInfo()
 	HandVelocity += (velocity - HandVelocity) * HAND_INFO_SMOOTHING;
 	LHPoint side(oldDelta.z, 0.0f, -oldDelta.x);
 	float   sideSpeed = 0.0f;
-	if (side.Normalise() != 0.0f)
+	if (side.Normalize() != 0.0f)
 		sideSpeed = HandMoveDelta * side;
 	HandSideSpeed += (sideSpeed * scale * scale - HandSideSpeed) * HAND_INFO_SMOOTHING;
 	HandSpeed = HandVelocity.GetNorme();

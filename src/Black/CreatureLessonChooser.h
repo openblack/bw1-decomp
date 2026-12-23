@@ -82,7 +82,7 @@ public:
 	static CreatureMental* PreviousMind;
 	// BW1W120 00c82f30 BW1M119 null
 	static CreatureMental* Mind;
-	// BW1W120 00c82f34 BW1M119 null
+	// BW1W120 00c82f34 BW1M119 01aa1368
 	static CreatureLessonChooser* Instance;
 };
 static_assert(sizeof(CreatureLessonChooser) == 0x48, "Data type is of wrong size");

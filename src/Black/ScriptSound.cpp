@@ -3,7 +3,7 @@
 
 #ifdef VERSION_BW1W130
 #include <windows.h>
-#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys */
 #endif
 
 #include "Audio.h"
@@ -51,7 +51,7 @@ void GScript::SaySoundEffect(unsigned long text, bool32_t positional, bool32_t e
 #ifdef VERSION_BW1W130
 	AUDIO_SFX_BANK_TYPE bank;
 	uint32_t            sample;
-	if (LHSys::TheSystem.GloveActive)
+	if (LHSystem::GloveActive)
 	{
 		bank = GloveHelpTextSamples[text].Bank;
 		sample = GloveHelpTextSamples[text].Sample;
@@ -65,7 +65,7 @@ void GScript::SaySoundEffect(unsigned long text, bool32_t positional, bool32_t e
 	{
 		return;
 	}
-	if (LHSys::TheSystem.GloveActive)
+	if (LHSystem::GloveActive)
 	{
 		if (GloveHelpTextSamples[text].Text != text)
 		{
@@ -125,7 +125,7 @@ void GScript::StopSoundEffect()
 #ifdef VERSION_BW1W130
 		AUDIO_SFX_BANK_TYPE speechBank;
 		uint32_t            speechSample;
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			speechBank = GloveHelpTextSamples[sample].Bank;
 			speechSample = GloveHelpTextSamples[sample].Sample;
@@ -415,7 +415,7 @@ void GScript::SaySoundEffectPlaying()
 #ifdef VERSION_BW1W130
 	AUDIO_SFX_BANK_TYPE bank;
 	uint32_t            sample;
-	if (LHSys::TheSystem.GloveActive)
+	if (LHSystem::GloveActive)
 	{
 		bank = GloveHelpTextSamples[text].Bank;
 		sample = GloveHelpTextSamples[text].Sample;

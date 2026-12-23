@@ -212,25 +212,25 @@ void HandStateGrain::Update(float dt, LHMatrix* buffer)
 	LHPoint oldPos = Hand->position;
 	LHPoint oldMovement = HandMovement;
 
-	if (Hand->HeldObject == NULL)
+	if (!Hand->HeldObject)
 	{
 		return;
 	}
 
 	HandStateHolding::Update(dt, buffer);
 
-	Hand->HandPhysics.HandPos = Hand->position;
+	Hand->ThrowInfo.HandPos = Hand->position;
 	LastHandPos = Hand->position;
 	HandMovement = Hand->position - oldPos;
 
 	float   invDt = (1.0f / dt);
 	LHPoint velocity = (Hand->position - oldPos) * invDt;
 	HandVelocity.Update(dt, velocity);
-	Hand->HandPhysics.ThrowVelocity = HandVelocity.GetValue();
+	Hand->ThrowInfo.ThrowVelocity = HandVelocity.GetValue();
 
 	LHPoint sideways = LHPoint(oldMovement.z, 0.0f, -oldMovement.x);
 	float   lateral = 0.0f;
-	if (sideways.Normalize() != 0.0f)
+	if (sideways.Normalize())
 	{
 		lateral = HandMovement * sideways;
 	}
@@ -257,5 +257,5 @@ void HandStateGrain::Update(float dt, LHMatrix* buffer)
 		spin.y = -LateralAcceleration.GetValue() / speed;
 	else
 		spin.y = 0.0f;
-	Hand->HandPhysics.ThrowAngularVelocity = spin;
+	Hand->ThrowInfo.ThrowAngularVelocity = spin;
 }

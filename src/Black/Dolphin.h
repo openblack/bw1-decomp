@@ -36,9 +36,9 @@ public:
 class ScriptDolphin : public Dolphin
 {
 public:
-	// BW1WCI 00c59968 BW1MCI119 null
+	// BW1WCI 00c59968 BW1MCI119 01a564d0
 	static float ScriptSpeed;
-	// BW1WCI 00c59964 BW1MCI119 null
+	// BW1WCI 00c59964 BW1MCI119 01a564cc
 	static float ScriptWait;
 
 	// BW1WCI 0052a6a0 BW1MCI119 01630cf0

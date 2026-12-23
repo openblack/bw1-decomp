@@ -25,7 +25,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 00557220 BW1M119 013007c0
+	// BW1W120 00557240 BW1M119 013007c0
 	virtual ~GameArea();
 
 	// BW1W120 005571c0 BW1M119 01300a00

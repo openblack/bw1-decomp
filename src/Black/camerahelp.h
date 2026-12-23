@@ -345,7 +345,7 @@ public:
 		CEMarker* marker = Markers;
 		while (marker)
 		{
-			if (marker->Pos.GetDistance(pos) < CEMARKER_FIND_DISTANCE)
+			if (marker->Pos.GetRange(pos) < CEMARKER_FIND_DISTANCE)
 				return marker;
 			marker = marker->Next;
 		}

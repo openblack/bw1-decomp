@@ -230,8 +230,8 @@ void Tree::PreDraw()
 	LHPoint sun = LH3DTech::GetSun();
 	LHPoint light = camTarget - sun;
 	LHPoint view(LH3DTech::GetTargetVector()->x, 0.0f, LH3DTech::GetTargetVector()->z);
-	light.Normalise();
-	view.Normalise();
+	light.Normalize();
+	view.Normalize();
 	float dot = light * view;
 	Brightness = (int)(dot < 0.0f ? 200.0f : dot * 55.0f + 200.0f);
 }

@@ -89,15 +89,25 @@ block_relocations:
 # String tails ("Pot\0", "Pit\0", " %s\0"), credit names in wide characters, MPFEData::TeamColors' grey and
 # the puzzle game's character grids read as addresses inside library code.
   - source: 0x008F0A00
+  - source: 0x0092083C
   - source: 0x0092A9D4
   - source: 0x0092A9F8
+  - source: 0x009BFD84
   - source: 0x00BD7764
   - source: 0x00BD8A2C
+  - source: 0x00BE0DEC
+  - source: 0x00BE2C98
   - source: 0x00BE3924
+  - source: 0x00BEFED4
   - source: 0x00BFAFBC
   - source: 0x00C126CC
+  - source: 0x00C16978
+  - source: 0x00C16B48
+  - source: 0x00C16B60
 # libcpmt's wlocale.obj relocates nothing here: its bytes only read as an address.
   - source: 0x0098F4E8
+# libcpmt's "yes" reads as an address inside LHLinkedList<Forest *>::RemoveAll.
+  - source: 0x0098F534
 # The import descriptors, lookup tables and hint/name table, and the export directory, hold RVAs
 # and names that read as addresses.
   - source: 0x009AF438
@@ -119,8 +129,12 @@ block_relocations:
 # The "tep" of CPUCheck's "Intel P6 A-Step" and "Intel P5 A-step" reads as a pointer into SecretCreature's constructor.
   - source: 0x009BE6C0
   - source: 0x009BE9A0
+# Characters of CountryCodes' "tc", not an address.
+  - source: 0x00BD9E58
 # GameInfo's SeasonStartDay entries 79 and 171 read as 0x00AB004F, not a pointer.
   - source: 0x00BDBE20
+# Characters of "Pointer", not an address.
+  - source: 0x00BDD9A8
 # Noise::PermTable's permutation values 0x5c, 0x64, 0xf5, 0x00 read as an address inside NewCols.
   - source: 0x00BDF340
 # The "rip" of Interface.cpp's "Bubble Grip" reads as a pointer into SecretCreature::IsCreaturePresent.
@@ -133,6 +147,8 @@ block_relocations:
     end: 0x00C123B8
 # "tMM" of Version.cpp's LH_VERSION_END_TAG reads as a pointer into DecisionTreeAgenda::CreateBelief.
   - source: 0x00C1256C
+# Characters of wide text, not an address.
+  - source: 0x00C19108
 # The same "tMM" in LHFile's Version.cpp.
   - source: 0x00C1AD9C
 # The country code "DEC\0" in getqloc's locale tables reads as 0x00434544, inside LoadIt<GMagicFireBallInfo>.
@@ -641,7 +657,7 @@ add_relocations:
     type: x86_abs32
     target: '?CreatureList@Creature@@2V?$LHLinkedList@PAVCreature@@@@A'
 
-# CreatureActionOpinions' constructor bounds its loop at g_CreatureActionInfos one past the last entry, an address inside CreatureActionIndices::Index in the following unit's data.
+# CreatureActionOpinions' constructor bounds its loop at g_CreatureActionInfos one past the last entry, an address inside Creature::CreatureActionIndex in the following unit's data.
   - source: 0x004C2919
     type: x86_abs32
     target: '?g_CreatureActionInfos@CreatureActionInfo@@2PAV1@A'
@@ -756,7 +772,7 @@ add_relocations:
 # CreatureSelect::Display walks CreatureFileName::Table by its Name members: the loop ends one entry past the table.
   - source: 0x004F5B53
     type: x86_abs32
-    target: '?Table@CreatureFileName@@2PAU1@A'
+    target: '?FileName@Creature@@2PAUCreatureFileName@@A'
     addend: 0x8C
 # DanceLight: references from code no function symbol covers.
   - source: 0x0050DB82
@@ -2648,7 +2664,7 @@ add_relocations:
 # LHWin uses these imports through their slots, in code no function symbol covers.
   - source: 0x007CBB3E
     type: x86_abs32
-    target: '__imp__WaitForSingleObject@4'
+    target: '__imp__WaitForSingleObject@8'
   - source: 0x007CBB92
     type: x86_abs32
     target: '__imp__GetAsyncKeyState@4'
@@ -2660,13 +2676,13 @@ add_relocations:
     target: '__imp__GetCursorPos@4'
   - source: 0x007CBCD5
     type: x86_abs32
-    target: '__imp__ScreenToClient@4'
+    target: '__imp__ScreenToClient@8'
   - source: 0x007CBD5C
     type: x86_abs32
     target: '__imp__RegisterWindowMessageA@4'
   - source: 0x007CBF91
     type: x86_abs32
-    target: '__imp__GetMessageTime@4'
+    target: '__imp__GetMessageTime@0'
   - source: 0x007CC085
     type: x86_abs32
     target: '__imp__SetCapture@4'
@@ -2675,46 +2691,46 @@ add_relocations:
     target: '__imp__SetCapture@4'
   - source: 0x007CC0DB
     type: x86_abs32
-    target: '__imp__KillTimer@4'
+    target: '__imp__KillTimer@8'
   - source: 0x007CC0F0
     type: x86_abs32
-    target: '__imp__SetTimer@4'
+    target: '__imp__SetTimer@16'
   - source: 0x007CC14A
     type: x86_abs32
-    target: '__imp__ReleaseCapture@4'
+    target: '__imp__ReleaseCapture@0'
   - source: 0x007CC17C
     type: x86_abs32
-    target: '__imp__ReleaseCapture@4'
+    target: '__imp__ReleaseCapture@0'
   - source: 0x007CC1AF
     type: x86_abs32
     target: '__imp__SetCapture@4'
   - source: 0x007CC21F
     type: x86_abs32
-    target: '__imp__ReleaseCapture@4'
+    target: '__imp__ReleaseCapture@0'
   - source: 0x007CC233
     type: x86_abs32
-    target: '__imp__ReleaseCapture@4'
+    target: '__imp__ReleaseCapture@0'
   - source: 0x007CC2ED
     type: x86_abs32
-    target: '__imp__KillTimer@4'
+    target: '__imp__KillTimer@8'
   - source: 0x007CC304
     type: x86_abs32
-    target: '__imp__SetTimer@4'
+    target: '__imp__SetTimer@16'
   - source: 0x007CC36B
     type: x86_abs32
-    target: '__imp__KillTimer@4'
+    target: '__imp__KillTimer@8'
   - source: 0x007CC3C5
     type: x86_abs32
     target: '__imp__SetEvent@4'
   - source: 0x007CC407
     type: x86_abs32
-    target: '__imp__GetMessageTime@4'
+    target: '__imp__GetMessageTime@0'
   - source: 0x007CC43F
     type: x86_abs32
     target: '__imp__SetCursor@4'
   - source: 0x007CC45A
     type: x86_abs32
-    target: '__imp__DefWindowProcA@4'
+    target: '__imp__DefWindowProcA@16'
   - source: 0x007CC77E
     type: x86_abs32
     target: '__imp__SetCursor@4'
@@ -2750,7 +2766,7 @@ add_relocations:
 # LHScreen uses these imports through their slots, in code no function symbol covers.
   - source: 0x007CE6CF
     type: x86_abs32
-    target: '__imp__EndDialog@4'
+    target: '__imp__EndDialog@8'
 # LHMemoryLeak: references from code no function symbol covers.
   - source: 0x007D068F
     type: x86_abs32
@@ -3043,7 +3059,7 @@ add_relocations:
     addend: 0x28
   - source: 0x0085B797
     type: x86_abs32
-    target: '?sky_texture@@3PAPAULH3DTexture@@A'
+    target: '?g_sky_tex@@3PAPAULH3DTexture@@A'
     addend: 0xC
   - source: 0x00859F0C
     type: x86_abs32

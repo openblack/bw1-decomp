@@ -33,9 +33,12 @@
 #define LH3D_EYE_IRIS_V            0.75f
 #define LH3D_EYE_LIGHT_SCALE       255.0f
 
-float LH3DEye::LightAngles[LH3D_EYE_TYPE_COUNT][4] = {
+// BW1W120 00c3a1d8 BW1M119 011ceab0 (LHCombined Release)
+float g_angle_light[LH3D_EYE_TYPE_COUNT][4] = {
 	{0.0f, 0.0f, 0.195f, 0.262f}, {-0.15625f, -0.045f, 0.34f, -0.253333f}, {-0.28125f, -0.165f, 0.705f, -0.333333f}};
-int      LH3DEye::IrisFrames[LH3D_EYE_TYPE_COUNT] = {4, 3, 5};
+// BW1W120 00c3a208 BW1M119 011ceae0 (LHCombined Release)
+int g_index_eye_color[LH3D_EYE_TYPE_COUNT] = {4, 3, 5};
+
 float    LH3DEye::TurnSpeed = 0.7f;
 uint32_t LH3DEye::TargetInterval = 300;
 float    LH3DEye::TargetAngle;
@@ -148,7 +151,7 @@ void LH3DEye::Draw()
 	matrix.PreMultiply(turn);
 
 	LHMatrix look;
-	look.SetYXZMatrixOnly(LightAngles[Type][0], LightAngles[Type][1], 0.0f);
+	look.SetYXZMatrixOnly(g_angle_light[Type][0], g_angle_light[Type][1], 0.0f);
 	LHPoint direction(-look._31, -look._32, -look._33);
 	LHPoint normal(direction.x * matrix._11 + direction.y * matrix._21 + direction.z * matrix._31,
 	               direction.x * matrix._12 + direction.y * matrix._22 + direction.z * matrix._32,
@@ -172,7 +175,7 @@ void LH3DEye::Draw()
 	secondMatrix->PreMultiply(Bones->Matrix[1]);
 	secondMatrix->PreMultiply(turn);
 
-	look.SetYXZMatrixOnly(LightAngles[Type][2], LightAngles[Type][3], 0.0f);
+	look.SetYXZMatrixOnly(g_angle_light[Type][2], g_angle_light[Type][3], 0.0f);
 	direction.Set(-look._31, -look._32, -look._33);
 	normal.Set(direction.x * secondMatrix->_11 + direction.y * secondMatrix->_21 + direction.z * secondMatrix->_31,
 	           direction.x * secondMatrix->_12 + direction.y * secondMatrix->_22 + direction.z * secondMatrix->_32,
@@ -204,8 +207,8 @@ void LH3DEye::DrawPaupe(long index, LHMatrix* upper, LHMatrix* lower)
 	Parts[part + 1]->AddDrawing();
 }
 
-// BW1W120 00884000
-static void GetPupilCentre(float* u, float* v, LH3DMesh* mesh)
+// BW1W120 00884000 BW1M119 0111a3d0 (LHCombined Release)
+static void ComputeDuDv(float* u, float* v, LH3DMesh* mesh)
 {
 	float sumU = 0.0f;
 	float sumV = 0.0f;
@@ -272,7 +275,7 @@ LH3DEye::LH3DEye(ExtraBone* bones, LH3DAnimatedObject* object, long index)
 
 	float u = 0.0f;
 	float v = 0.0f;
-	GetPupilCentre(&u, &v, object->GetMesh());
+	ComputeDuDv(&u, &v, object->GetMesh());
 	if (IsKnownType(index))
 	{
 		v = 0.0f;
@@ -288,7 +291,7 @@ LH3DEye::LH3DEye(ExtraBone* bones, LH3DAnimatedObject* object, long index)
 		if (i == 4)
 		{
 			mesh->submeshes[0]->primitives_[0]->Material.texture = g_tex_misc0;
-			Parts[i]->SetAnimatedUV(IrisFrames[Type] * LH3D_EYE_IRIS_FRAME_U, LH3D_EYE_IRIS_V);
+			Parts[i]->SetAnimatedUV(g_index_eye_color[Type] * LH3D_EYE_IRIS_FRAME_U, LH3D_EYE_IRIS_V);
 		}
 		else
 		{

@@ -184,7 +184,7 @@ void TestVertexBuffer()
 	desc.dwNumVertices = LH3D_MAX_POINTS;
 	IDirect3DVertexBuffer* buffer = NULL;
 	IDirect3D3*            d3d = NULL;
-	LHSys::TheSystem.screen.PDirectDraw->QueryInterface(IID_IDirect3D3, (void**)&d3d);
+	LHSys.screen.PDirectDraw->QueryInterface(IID_IDirect3D3, (void**)&d3d);
 	d3d->CreateVertexBuffer(&desc, &buffer, 0, NULL);
 	d3d->Release();
 	D3DVERTEXBUFFERDESC check;
@@ -385,10 +385,10 @@ void __fastcall LH3DTech::ChangeFov(float fov)
 	g_info_transform.FrustumEdgeY.z = scale_y;
 #else
 	g_info_transform.FrustumEdgeX.Set(tangent, 0.0f, 1.0f);
-	g_info_transform.FrustumEdgeX.Normalise();
+	g_info_transform.FrustumEdgeX.Normalize();
 	float tangent_y = tangent / g_info_transform.AspectRatioXOverY;
 	g_info_transform.FrustumEdgeY.Set(0.0f, tangent_y, 1.0f);
-	g_info_transform.FrustumEdgeY.Normalise();
+	g_info_transform.FrustumEdgeY.Normalize();
 #endif
 	g_meter_width_screen_on_2 = (float)tan(g_camera.fov * 0.5f) * GetNearClipping();
 	g_meter_height_screen_on_2 = g_meter_width_screen_on_2 / g_info_transform.AspectRatioXOverY;
@@ -406,7 +406,7 @@ void __fastcall LH3DTech::UpdateWorldToCamera(LHMatrix& matrix, LHPoint& positio
 	{
 		look.x = look.x > 0.0f ? LH3D_TECH_MIN_LOOK : -LH3D_TECH_MIN_LOOK;
 	}
-	look.Normalise();
+	look.Normalize();
 	if (set_look_at)
 	{
 		g_camera.LookAtVector.Set(look);
@@ -414,7 +414,7 @@ void __fastcall LH3DTech::UpdateWorldToCamera(LHMatrix& matrix, LHPoint& positio
 	static LHPoint up(0.0f, 1.0f, 0.0f);
 	float          dot = up.DotProductInline(look);
 	LHPoint        right(up.x - dot * look.x, up.y - dot * look.y, up.z - dot * look.z);
-	right.Normalise();
+	right.Normalize();
 	LHPoint side;
 	side.CrossProduct(right, look);
 	matrix.m[0] = side.x;

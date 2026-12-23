@@ -15,7 +15,7 @@
 #include <Lionhead/LH3DLib/development/LH3DVideo.h>
 #include <Lionhead/LHFile/ver3.0/LHFile.h>
 #include <Lionhead/LHFile/ver3.0/LHReleasedFile.h>
-#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys */
 
 #include "ControlHand.h"
 #include "Game.h"
@@ -244,7 +244,7 @@ void GCameraEditor::Display()
 	{
 		KeyDelay = 0;
 	}
-	if (LHSys::TheSystem.keyboard.CurrentKey == KB_SPACE && KeyDelay == 0)
+	if (LHSys.keyboard.CurrentKey == KB_SPACE && KeyDelay == 0)
 	{
 		InsertRequested = true;
 		KeyDelay = CAMERA_EDITOR_KEY_DELAY;
@@ -519,10 +519,10 @@ void GCameraEditor::ClickFunction(int id, int button, int data)
 			ListCount = 0;
 			MousePressed = false;
 			Mode = CAMERA_EDITOR_MODE_CHOOSE_SCRIPT;
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_UP;
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_UP;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_UP;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_UP;
 		}
 		break;
 	case CAMERA_EDITOR_BUTTON_CHOOSE_CAMERA:
@@ -533,10 +533,10 @@ void GCameraEditor::ClickFunction(int id, int button, int data)
 			ListCount = 0;
 			MousePressed = false;
 			Mode = CAMERA_EDITOR_MODE_CHOOSE_CAMERA;
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_UP;
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_UP;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_UP;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_UP;
 		}
 		break;
 	case CAMERA_EDITOR_BUTTON_CREATE_SCRIPT:
@@ -731,10 +731,10 @@ void GCameraEditor::ProcessInputs()
 {
 	if (Instance->InputEnabled)
 	{
-		if (LHSys::TheSystem.keyboard.CurrentKey)
+		if (LHSys.keyboard.CurrentKey)
 		{
-			EditorProcessKey((LH_KEY)LHSys::TheSystem.keyboard.CurrentKey, LHSys::TheSystem.keyboard.ModifierFlags);
-			LHSys::TheSystem.keyboard.CurrentKey = 0;
+			EditorProcessKey(LHSys.keyboard.CurrentKey, LHSys.keyboard.ModifierFlags);
+			LHSys.keyboard.CurrentKey = KB_NONE;
 		}
 		EditorProcessInputs();
 	}
@@ -794,9 +794,9 @@ void GCameraEditor::GetSelected(long count, TName* names)
 	int  bottom = height + CAMERA_EDITOR_LIST_Y;
 	LH3DVideo::RectFill(CAMERA_EDITOR_LIST_X, CAMERA_EDITOR_LIST_Y, right, bottom, black);
 	LH3DVideo::RectFill(CAMERA_EDITOR_LIST_X + 1, CAMERA_EDITOR_LIST_Y + 1, right - 1, bottom - 1, white);
-	LHCoord mouse = LHSys::GetMouse().Pos();
+	LHCoord mouse = LHSystem::GetMouse().Pos();
 	int     x = mouse.x;
-	int     y = LHSys::GetMouse().Pos().y;
+	int     y = LHSystem::GetMouse().Pos().y;
 	if (x < CAMERA_EDITOR_LIST_X)
 	{
 		x = CAMERA_EDITOR_LIST_X;
@@ -815,23 +815,23 @@ void GCameraEditor::GetSelected(long count, TName* names)
 	}
 	int hoverColumn = (x - CAMERA_EDITOR_LIST_X) * (float)CAMERA_EDITOR_LIST_COLUMNS / (width + 1);
 	int hoverRow = (y - CAMERA_EDITOR_LIST_Y) * (float)CAMERA_EDITOR_LIST_ROWS / (height + 1);
-	if (LHSys::GetMouse().ButtonPressed & (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN))
+	if (LHSystem::GetMouse().ButtonPressed & (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN))
 	{
-		LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
-		LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
+		LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
+		LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
 		Instance->MousePressed = true;
 	}
-	if (LHSys::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_RIGHT_UP)
+	if (LHSystem::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_RIGHT_UP)
 	{
 		clicked = true;
-		LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
-		LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_UP;
+		LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
+		LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_UP;
 	}
-	if (LHSys::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_LEFT_UP)
+	if (LHSystem::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_LEFT_UP)
 	{
 		clicked = true;
-		LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
-		LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_UP;
+		LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
+		LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_UP;
 	}
 	if (!Instance->MousePressed)
 	{
@@ -1443,7 +1443,7 @@ void GCameraEditor::InfoTrack::Draw()
 		{
 			if (CurrentCamera->Track == this)
 			{
-				LHCoord mouse = LHSys::GetMouse().Pos();
+				LHCoord mouse = LHSystem::GetMouse().Pos();
 				if (mouse.y >= LH3DTech::g_info_transform.resolution.y - 32)
 				{
 					Time = (float)(PositionRunning->way->NumFrames * mouse.x) / LH3DTech::g_info_transform.resolution.x;

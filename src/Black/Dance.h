@@ -80,7 +80,7 @@ public:
 	virtual bool32_t Save(GameOSFile& file);
 	// BW1W120 0050b750 BW1M119 012ab2b0
 	virtual uint32_t GetSaveType();
-	// BW1W120 0050cb40 BW1M119 inlined
+	// BW1W120 0050cb40 BW1M119 012ab320
 	virtual MapCoords GetArrivePos();
 	// BW1W120 0050b730 BW1M119 012ab250
 	virtual bool32_t IsDance() const;

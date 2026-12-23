@@ -166,7 +166,7 @@ public:
 	virtual float GetPSysPower() const;
 	// BW1W120 00570220 BW1M119 01168c00
 	virtual float GetSpeedInMetres() const;
-	// BW1W120 00570210 BW1M119 016d59d4
+	// BW1W120 00570210 BW1M119 0151ad30
 	virtual void SetSpeedInMetres(float speed_in_metres, bool32_t scale_speed);
 	// BW1W120 00570230 BW1M119 01105840
 	virtual float GetRunningSpeedInMetres();
@@ -192,7 +192,7 @@ public:
 	virtual void GetPSysBeamTargetPos(LHPoint* pos);
 	// BW1W120 00570260 BW1M119 01516e50
 	virtual float GetSpeedInMetresPerSecond() const;
-	// BW1W120 00570250 BW1M119 016d5a1c
+	// BW1W120 00570250 BW1M119 013ca0a0
 	virtual void SetSpeedInMetresPerSecond(float speed, int scale);
 	// BW1W120 00570270 BW1M119 01574e80
 	virtual float GetRunningSpeedInMetresPerSecond();

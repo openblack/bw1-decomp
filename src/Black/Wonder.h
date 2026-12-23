@@ -43,7 +43,7 @@ public:
 	virtual bool32_t Save(GameOSFile& file);
 	// BW1W120 00561200 BW1M119 01169530
 	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_WONDER; }
-	// BW1W120 005611b0 BW1M119 inlined
+	// BW1W120 005611b0 BW1M119 011693c0
 	virtual MapCoords GetArrivePos() { return Pos; }
 	// BW1W120 005611e0 BW1M119 011694a0
 	virtual bool32_t CanActAsAContainer(Creature* creature) { return false; }
@@ -76,7 +76,7 @@ public:
 	Wonder(const MapCoords& coords, const GAbodeInfo* info, Town* town, float y_angle, float scale, float food,
 	       int wood);
 
-	// BW1W120 00779060 BW1M119 inlined
+	// BW1W120 00779060 BW1M119 011698f0
 	void SetToZero();
 	// BW1W120 00778f10 BW1M119 null
 	void fn_00778F10(int param_1);

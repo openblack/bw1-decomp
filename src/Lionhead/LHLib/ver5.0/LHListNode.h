@@ -7,7 +7,7 @@ template <typename T> struct LHListNode
 {
 	T* value;
 
-	// BW1W120 inlined BW1M119 01375f40
+	// BW1W120 0056a7a0 BW1M119 0131da90
 	T*   Get() { return value; }
 	void Set(T* v) { value = v; }
 

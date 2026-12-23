@@ -16,14 +16,14 @@
 
 #define MPFE_FIND_GAME_COLOUR 0xe0e0e0
 
-// BW1W120 0062f820
-static void BackPressed(SetupBox* box, SetupControl* control);
-// BW1W120 0062f830
-static void NextPressed(SetupBox* box, SetupControl* control);
-// BW1W120 0062f860
-static void LanPressed(SetupBox* box, SetupControl* control);
-// BW1W120 0062f890
-static void InternetPressed(SetupBox* box, SetupControl* control);
+// BW1W120 0062f820 BW1M119 013aded0
+static void OnClickBack(SetupBox* box, SetupControl* control);
+// BW1W120 0062f830 BW1M119 013ade40
+static void OnClickContinue(SetupBox* box, SetupControl* control);
+// BW1W120 0062f860 BW1M119 013adde0
+static void OnClickLAN(SetupBox* box, SetupControl* control);
+// BW1W120 0062f890 BW1M119 013add70
+static void OnClickInternet(SetupBox* box, SetupControl* control);
 
 MPFEFindGame MPFEFindGame::Instance;
 
@@ -72,32 +72,32 @@ void MPFEFindGame::Init(uint32_t background_style, uint32_t tall_background,
 
 	BackButton = NEW(70)
 		SetupBigButton(MPFE_FIND_GAME_CONTROL_ID_BACK, 30, 530, L"", 40, SETUP_TEXT_POSITION_RIGHT, BBSTYLE_LEFT_ARROW);
-	BackButton->ContinueButtonCallback = BackPressed;
+	BackButton->ContinueButtonCallback = OnClickBack;
 	NextButton = NEW(72) SetupBigButton(MPFE_FIND_GAME_CONTROL_ID_NEXT, 730, 530, L"", 40, SETUP_TEXT_POSITION_LEFT,
 	                                    BBSTYLE_RIGHT_ARROW);
-	NextButton->ContinueButtonCallback = NextPressed;
+	NextButton->ContinueButtonCallback = OnClickContinue;
 
 	Text = NEW(76) SetupStaticText(MPFE_FIND_GAME_CONTROL_ID_TEXT, 40, 70, 720, 40, L"", TEXTJUSTIFY_CENTRE);
 	Text->text_size = GetBigTextSize();
 
 	LanCheckBox = NEW(79) SetupCheckBox(MPFE_FIND_GAME_CONTROL_ID_LAN, 260, 250, true, BBSTYLE_CHECK_BOX_ON, L"", 40);
-	LanCheckBox->ContinueButtonCallback = LanPressed;
+	LanCheckBox->ContinueButtonCallback = OnClickLAN;
 	LanCheckBox->text_size = GetBigTextSize();
 	LanCheckBox->text_position = SETUP_TEXT_POSITION_RIGHT;
 
 	InternetCheckBox =
 		NEW(84) SetupCheckBox(MPFE_FIND_GAME_CONTROL_ID_INTERNET, 260, 370, false, BBSTYLE_CHECK_BOX_OFF, L"", 40);
 	InternetCheckBox->text_position = SETUP_TEXT_POSITION_RIGHT;
-	InternetCheckBox->ContinueButtonCallback = InternetPressed;
+	InternetCheckBox->ContinueButtonCallback = OnClickInternet;
 	InternetCheckBox->text_size = GetBigTextSize();
 }
 
-static void BackPressed(SetupBox* box, SetupControl* control)
+static void OnClickBack(SetupBox* box, SetupControl* control)
 {
 	MPFEConnectionStatus::Status.LeaveLobbyTypeScreen();
 }
 
-static void NextPressed(SetupBox* box, SetupControl* control)
+static void OnClickContinue(SetupBox* box, SetupControl* control)
 {
 	if (MPFEFindGame::Instance.InternetCheckBox->style != BBSTYLE_CHECK_BOX_OFF)
 	{
@@ -109,14 +109,14 @@ static void NextPressed(SetupBox* box, SetupControl* control)
 	}
 }
 
-static void LanPressed(SetupBox* box, SetupControl* control)
+static void OnClickLAN(SetupBox* box, SetupControl* control)
 {
 	MPFEFindGame::Instance.LanSelected = true;
 	MPFEFindGame::Instance.InternetCheckBox->style = BBSTYLE_CHECK_BOX_OFF;
 	MPFEFindGame::Instance.LanCheckBox->style = BBSTYLE_CHECK_BOX_ON;
 }
 
-static void InternetPressed(SetupBox* box, SetupControl* control)
+static void OnClickInternet(SetupBox* box, SetupControl* control)
 {
 	MPFEFindGame::Instance.LanSelected = false;
 	MPFEFindGame::Instance.LanCheckBox->style = BBSTYLE_CHECK_BOX_OFF;
