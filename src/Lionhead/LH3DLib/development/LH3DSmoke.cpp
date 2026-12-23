@@ -27,13 +27,18 @@
 #define LH3D_MIST_CYCLE_TIME        900
 #define LH3D_MIST_MIN_LIGHT         210
 
+// BW1W120 00e9a124 BW1M119 012d35e8 (LHCombined Release)
 float g_wind_hand_power;
 
+// BW1W120 00e9a120 BW1M119 012d3604 (LHCombined Release)
 LH3DMist* LH3DMist::g_first_mist;
 
+// BW1W120 00e9a11c BW1M119 012d3608 (LHCombined Release)
 LH3DMesh* LH3DMist::g_mesh_mist;
 
+// BW1W120 00e9a110 BW1M119 012d35f8 (LHCombined Release)
 LHPoint g_wind_hand(1.0f, 0.0f, 0.0f);
+// BW1W120 00e9a100 BW1M119 012d35ec (LHCombined Release)
 LHPoint g_pos_hand(-10000.0f, 0.0f, 0.0f);
 
 void LH3DSmoke::SetAllInvisible()
