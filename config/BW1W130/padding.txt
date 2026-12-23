@@ -1319,6 +1319,11 @@
 0x004D5757 jmp_run 0x004D56E7  # CreatureMentalActionTests
 0x004D5793 jmp_run 0x004D5757  # CreatureMentalActionTests
 0x004D57BA call_indirect 0x008AE3E0  # CreatureMentalActionTests
+0x004D5813 padding_bytes 0083c408f7d81bc0e99affffff  # CreatureMentalAgenda
+0x004D583B call_rel32 0x00403C49  # CreatureMentalAgenda
+0x004D5A24 padding_bytes 90c705283fd000ffffffffc3  # CreatureMentalAgenda
+0x004D5B87 padding_bytes 5f8bc65e5d5bc20400  # CreatureMentalAgenda
+0x004D5BCB call_rel32 0x00403C49  # CreatureMentalAgenda
 0x004D5C23 copy_run 0x004D5BCB  # CreatureMentalAttribute
 0x004D5C4B call_rel32 0x00403C49  # CreatureMentalAttribute
 0x004D5D97 jmp_run 0x004D5C4B  # CreatureMentalAttribute
