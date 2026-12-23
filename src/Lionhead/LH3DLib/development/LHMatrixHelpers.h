@@ -60,4 +60,15 @@ inline void SetBlend(LHMatrix& matrix, const LHMatrix& from, const LHMatrix& to_
 	matrix._43 = LH3D_BLEND2(from._43, to_b._43, to_c._43, t_b, t_c);
 }
 
+// Negate one row of matrix in place.
+#define LHMATRIX_NEGATE_VECTOR_Y(matrix)                                                                               \
+	(matrix).m[3] = -(matrix).m[3];                                                                                    \
+	(matrix).m[4] = -(matrix).m[4];                                                                                    \
+	(matrix).m[5] = -(matrix).m[5]
+
+#define LHMATRIX_NEGATE_VECTOR_Z(matrix)                                                                               \
+	(matrix).m[6] = -(matrix).m[6];                                                                                    \
+	(matrix).m[7] = -(matrix).m[7];                                                                                    \
+	(matrix).m[8] = -(matrix).m[8]
+
 #endif /* BW1_DECOMP_LH_MATRIX_HELPERS_INCLUDED_H */

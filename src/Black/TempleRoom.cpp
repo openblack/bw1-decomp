@@ -15,6 +15,7 @@
 #include <Lionhead/LH3DLib/development/LH3DTexture.h>       /* For struct LH3DTexture, LH3DSRAMTex */
 #include <Lionhead/LH3DLib/development/LH3DMath.h>          /* For TWO_PI */
 #include <Lionhead/LH3DLib/development/LHMatrix.h>          /* For struct LHMatrix */
+#include <Lionhead/LH3DLib/development/LHMatrixHelpers.h>   /* For LHMATRIX_NEGATE_VECTOR_Y */
 #include <Lionhead/LH3DLib/development/SubMeshDrawData.h>   /* For struct SubMeshDrawData */
 #include <LHALL/Released/Headers/LHReleasedOSFile.h>        /* For class LHReleasedOSFile */
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>                 /* For struct LHSys */
@@ -126,10 +127,7 @@ void TempleRoom::DrawNameScrolls(int count, int fade, int highlighted, wchar_t**
 				LHPoint      centre = (subMesh.BoxMin + subMesh.BoxMax) * 0.5f;
 				matrix.TransformPoint(centre);
 				matrix.NormaliseMatrixOnly();
-				LHPoint& up = matrix.GetVectorY();
-				up.x = -up.x;
-				up.y = -up.y;
-				up.z = -up.z;
+				LHMATRIX_NEGATE_VECTOR_Y(matrix);
 				matrix.GetPos() = centre;
 				int axisX = 1;
 				if (RotateNameScrolls)
@@ -363,12 +361,8 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 		LHPoint localLow;
 		inverse.TransformPoint(localHigh, high);
 		inverse.TransformPoint(localLow, low);
-		matrix.GetVectorZ().x = -matrix.GetVectorZ().x;
-		matrix.GetVectorZ().y = -matrix.GetVectorZ().y;
-		matrix.GetVectorZ().z = -matrix.GetVectorZ().z;
-		matrix.GetVectorY().x = -matrix.GetVectorY().x;
-		matrix.GetVectorY().y = -matrix.GetVectorY().y;
-		matrix.GetVectorY().z = -matrix.GetVectorY().z;
+		LHMATRIX_NEGATE_VECTOR_Z(matrix);
+		LHMATRIX_NEGATE_VECTOR_Y(matrix);
 		matrix.GetPos() = centre;
 		widthScale = (float)fabs(localHigh.z - localLow.z) / ((256.0f / ScrollTextAreaWidth) * 256.0f);
 		heightScale = (float)fabs(localHigh.y - localLow.y) / ((256.0f / ScrollTextAreaHeight) * 256.0f);
