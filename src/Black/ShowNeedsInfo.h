@@ -23,14 +23,18 @@ public:
 
 	// Override methods
 
-	// BW1W120 00719a10 BW1M119 0114e3f0
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
 	// BW1W120 00719a00 BW1M119 0114cbd0
-	virtual MESH_LIST GetMesh() const;
+	virtual MESH_LIST GetMesh() const { return Mesh; }
+	// BW1W120 00719a10 BW1M119 0114e3f0
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
+	{
+		info_count = SHOW_NEEDS_INFO_LAST;
+		return Infos;
+	}
 
 	// Static data
 
-	// BW1W120 00d99738
+	// BW1W120 00d99738 BW1M119 01a68c1c
 	static GShowNeedsInfo Infos[SHOW_NEEDS_INFO_LAST];
 
 	// Static methods

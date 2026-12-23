@@ -1,6 +1,6 @@
 #include "ShowNeeds.h"
 
-#include <math.h> /* For atan2 */
+#include <math.h> /* For atan2f */
 
 #include "Camera.h"
 #include "Game.h"
@@ -20,17 +20,8 @@
 #include <Lionhead/LH3DLib/development/LH3DTech.h>
 
 GShowNeedsInfo GShowNeedsInfo::Infos[SHOW_NEEDS_INFO_LAST];
-
-MESH_LIST GShowNeedsInfo::GetMesh() const
-{
-	return Mesh;
-}
-
-GBaseInfo* GShowNeedsInfo::GetBaseInfo(uint32_t& info_count)
-{
-	info_count = SHOW_NEEDS_INFO_LAST;
-	return Infos;
-}
+// BW1W120 00d99b88 BW1M119 null
+static int UnusedStatic = 0;
 
 ShowNeeds::ShowNeeds(GameThingWithPos* game_thing)
 {
@@ -193,8 +184,7 @@ void ShowNeedsVisuals::Draw(unsigned long index)
 		Game3dObject->SnowLevelScale = SHOW_NEEDS_VISUALS_SNOW_LEVEL_SCALE;
 		Game3dObject->MaxSnowLevel = SHOW_NEEDS_VISUALS_MAX_SNOW_LEVEL;
 	}
-	const GShowNeedsInfo* needsInfo = (const GShowNeedsInfo*)info;
-	if (Need > needsInfo->MinNeed)
+	if (Need > GetInfo()->MinNeed)
 	{
 		if (Game3dObject == NULL)
 		{
@@ -203,7 +193,7 @@ void ShowNeedsVisuals::Draw(unsigned long index)
 		ScaleZoomer.SetDestination(GetNeedPercentage(), 1.0f);
 		ScaleZoomer.Update(LH3DTech::GetGameTimeInc() / 1000.0f);
 		float     scale = ScaleZoomer.GetCurrentValue();
-		float     height = scale * ((const GShowNeedsInfo*)info)->MaxHeight;
+		float     height = scale * GetInfo()->MaxHeight;
 		MapCoords coords;
 		game_thing.Get()->GetShowNeedsPos(index, &coords);
 		coords.SetAltitude(height);
@@ -211,16 +201,13 @@ void ShowNeedsVisuals::Draw(unsigned long index)
 		GLandscape::ConvertMapCoordToLandscapePoint(coords, pos);
 		LHPoint camera;
 		GGame::g_game->GetCamera()->GetPosition(camera);
-		camera.x -= pos.x;
-		camera.z -= pos.z;
-		float angle = (float)atan2(camera.z, camera.x) + HALF_PI_F;
+		camera -= pos;
+		float angle = atan2f(camera.z, camera.x) + HALF_PI_F;
 		SetPositionOnMap(Game3dObject, coords, angle, 1.0f);
-		float threshold = (((const GShowNeedsInfo*)info)->MaxNeed - ((const GShowNeedsInfo*)info)->MinNeed) /
-		                  SHOW_NEEDS_VISUALS_SHRINK_RANGE_DIVISOR;
+		float threshold = (GetInfo()->MaxNeed - GetInfo()->MinNeed) / SHOW_NEEDS_VISUALS_SHRINK_RANGE_DIVISOR;
 		if (scale < threshold)
 		{
-			float shrink =
-				(scale - ((const GShowNeedsInfo*)info)->MinNeed) / (threshold - ((const GShowNeedsInfo*)info)->MinNeed);
+			float    shrink = (scale - GetInfo()->MinNeed) / (threshold - GetInfo()->MinNeed);
 			LHMatrix matrix = Game3dObject->matrix;
 			Game3dObject->matrix.ScaleMatrixOnly(shrink);
 			Game3DObject* object = Game3dObject;
@@ -249,14 +236,14 @@ GPlayer* ShowNeedsVisuals::GetPlayer()
 #ifndef VERSION_BW1W100
 void ShowNeedsVisuals::SetAnim()
 {
-	Game3dObject->SetCurrentAnim(LH3DAnim::GetPackedAnim(((const GShowNeedsInfo*)info)->Anim));
+	Game3dObject->SetCurrentAnim(LH3DAnim::GetPackedAnim(GetInfo()->Anim));
 	Game3dObject->SetCurrentCycleTime(0);
 }
 #endif
 
 float ShowNeedsVisuals::GetNeedPercentage()
 {
-	return min(Need, ((const GShowNeedsInfo*)info)->MaxNeed) / ((const GShowNeedsInfo*)info)->MaxNeed;
+	return min(Need, GetInfo()->MaxNeed) / GetInfo()->MaxNeed;
 }
 
 bool32_t ShowNeedsVisuals::Save(GameOSFile& file)
