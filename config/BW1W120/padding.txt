@@ -649,6 +649,12 @@
 0x00595BFA call_indirect 0x008A97C4  # GlobalGameList: __imp__LoadImageA@4
 0x00595CCB call_rel32 0x004017F9  # GraveYard
 0x00595DEB call_rel32 0x004017F9  # GraveYard
+0x0059606B call_rel32 0x004017F9  # GroupBehaviour
+0x0059622A call_indirect 0x008A94F0  # GroupBehaviour: __imp_?ClearAllData@LHNetUser@@AAEXXZ
+0x005973FA call_indirect 0x008A9978  # GroupBehaviour: __imp__CoFileTimeToDosDateTime@12
+0x00597ECB call_rel32 0x004017F9  # GroupBehaviour
+0x00598AAA call_indirect 0x008A9004  # GroupBehaviour: __imp__RegCloseKey@4
+0x00598DEB call_rel32 0x004017F9  # GroupBehaviour
 0x0059926B call_rel32 0x004017F9  # GSLobbybox
 0x00599F9B call_rel32 0x004017F9  # GSLobbybox
 0x0059C3FB call_rel32 0x004017F9  # GSLobbybox
