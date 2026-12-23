@@ -10,6 +10,9 @@ struct MPFEPlayerDetails;
 class MPFEChangedTykeStatus : public MPFEMessageObject
 {
 public:
+	// BW1WCI 006493d0 BW1MCI119 013c5c80
+	virtual ~MPFEChangedTykeStatus() {}
+
 	// BW1WCI 00649400 BW1MCI119 01632910
 	static void ProcessIncoming(wchar_t* message, MPFEPlayerDetails* from);
 

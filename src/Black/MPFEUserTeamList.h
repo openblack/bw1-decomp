@@ -5,6 +5,9 @@
 
 #include "MPFEMessageObject.h" /* For struct MPFEMessageObject */
 
+#define MPFE_USER_TEAM_LIST_PLAYER_LENGTH 24
+#define MPFE_USER_TEAM_LIST_FIELD_MASK    0x1f
+
 // Forward Declares
 
 struct MPFEPlayerDetails;

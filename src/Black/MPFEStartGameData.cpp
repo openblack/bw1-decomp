@@ -1,19 +1,16 @@
+#include "ColourConstants.h" /* For White */
 #include "MPFEStartGameData.h"
 
-#include <stdio.h>
-#include <string.h>
-#include <io.h>
+#include <io.h>     /* For filelength */
+#include <stdio.h>  /* For fopen, fread */
+#include <string.h> /* For memcpy */
 
-#include <Lionhead/LHMultiplayer/ver4.0/LHNetUtils.h>
-#include <wchar.h>
+#include <Lionhead/LHMultiplayer/ver4.0/LHNetUtils.h> /* For LHNetGetCurrentProfileDouble */
 
-#include "MPFEAskForTeamDetailsMessage.h"
-#include "MPFEChangedTeamRequestMessage.h"
-#include "MPFEData.h"
-#include "MPFEMessageObject.h"
-#include "MPFEPlayerDetails.h"
-#include "MPFEResetClan.h"
-#include "MPFEUserTeamList.h"
+// BW1W120 00d4109c BW1M119 null
+static uint32_t UnusedStatic = 0;
+// BW1W120 00d410a0 BW1M119 null
+static uint32_t UnusedStatic2 = 0;
 
 // BW1W120 00632b40 BW1M119 inlined
 static float GetProfileAlignment();
@@ -28,6 +25,44 @@ MPFEStartGameData::MPFEStartGameData()
 	ClanBitmapLength = 0;
 	Alignment = 0;
 	LocalCreature = false;
+}
+
+MPFEStartGameData::~MPFEStartGameData()
+{
+	Clear();
+}
+
+void MPFEStartGameData::Clear()
+{
+	if (CreatureData != NULL)
+	{
+		delete[] CreatureData;
+		CreatureData = NULL;
+	}
+#if defined(VERSION_BW1WCI)
+	if (TykeData != NULL)
+	{
+		delete[] TykeData;
+		TykeData = NULL;
+	}
+#endif
+	if (MemoryData != NULL)
+	{
+		delete[] MemoryData;
+		MemoryData = NULL;
+	}
+	if (ClanBitmapData != NULL)
+	{
+		delete[] ClanBitmapData;
+		ClanBitmapData = NULL;
+	}
+	MemoryLength = 0;
+	CreatureLength = 0;
+#if defined(VERSION_BW1WCI)
+	TykeLength = 0;
+#endif
+	ClanBitmapLength = 0;
+	Alignment = 0;
 }
 
 void MPFEStartGameData::DecodeData(char* data)
@@ -219,8 +254,14 @@ char* MPFEStartGameData::EncodeDataCreatureFile(char* path, char* tyke_path, cha
 	{
 		memcpy(dest, tyke, tyke_size);
 	}
-	delete creature;
-	delete tyke;
+	if (creature != NULL)
+	{
+		delete[] creature;
+	}
+	if (tyke != NULL)
+	{
+		delete[] tyke;
+	}
 	*size = total_size;
 	return result;
 }
@@ -380,45 +421,4 @@ char* MPFEStartGameData::EncodeDataCreatureMemoryForUploading(char* creature, un
 #endif
 	*size = total_size;
 	return result;
-}
-
-MPFEChangedTeamRequestMessage::MPFEChangedTeamRequestMessage(TeamEnums team)
-{
-	Message = new wchar_t[10];
-	swprintf(Message, L"%c%u", GetMessageCode(SPECIAL_MESSAGE_TYPE_CHANGED_TEAM_REQUEST), team);
-}
-
-void MPFEChangedTeamRequestMessage::ProcessIncoming(wchar_t* message, MPFEPlayerDetails* from)
-{
-	TeamEnums team;
-	if (MPFEData::Data.GetLocalPlayer()->IsHost && !MPFEData::Data.StartGameRequested)
-	{
-		swscanf(message, L"%u", &team);
-		if (MPFEData::Data.Teams[team].GetSize() <= MPFE_MAX_PLAYERS_PER_TEAM)
-		{
-			if (from->IsTeamLeader && from->Team != TEAM_UNASSIGNED)
-			{
-				MPFEResetClan resetClan(from->Team);
-				resetClan.Send(NULL);
-			}
-			from->AssignToTeam(team);
-			MPFEData::Data.TeamsChanged = true;
-			MPFEData::Data.D2A_RefreshTeams();
-		}
-	}
-}
-
-MPFEAskForTeamDetailsMessage::MPFEAskForTeamDetailsMessage()
-{
-	Message = new wchar_t[10];
-	swprintf(Message, L"%c", GetMessageCode(SPECIAL_MESSAGE_TYPE_ASK_FOR_TEAM_DETAILS));
-}
-
-void MPFEAskForTeamDetailsMessage::ProcessIncoming(wchar_t* message, MPFEPlayerDetails* from)
-{
-	if (MPFEData::Data.IsHost)
-	{
-		MPFEUserTeamList teamList;
-		teamList.Send(from);
-	}
 }
