@@ -20,6 +20,10 @@
 
 // Forward Declares
 
+enum PLAYER_ACTION;
+enum PLAYER_DESIRE;
+enum PLAYER_INTERACTS_WITH;
+
 class Base;
 class Creature;
 class Object;
@@ -1316,10 +1320,6 @@ public:
 	// BW1W120 00658290 BW1M119 014ad990
 	bool32_t UpdateAndValidate();
 };
-
-enum PLAYER_ACTION;
-enum PLAYER_DESIRE;
-enum PLAYER_INTERACTS_WITH;
 
 class CPObject : public CPDesireNode
 {
