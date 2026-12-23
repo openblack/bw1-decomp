@@ -55602,6 +55602,7 @@ _SecondsPerYear = .data:0x00D9D390; // type:object size:0x4 scope:local
 _Unused = .data:0x00D9D394; // type:object size:0x4 scope:local
 _ZeroPoint = .data:0x00D9D398; // type:object size:0xC scope:local
 _SecondsPerYear = .data:0x00D9D3A4; // type:object size:0x4 scope:local
+_UnusedStatic = .data:0x00D9D3A8; // type:object size:0x8 scope:local
 _EighthScale = .data:0x00D9D3B0; // type:object size:0x4 scope:local data:float
 _PI_OVER_2 = .data:0x00D9D3B4; // type:object size:0x4 scope:local data:float
 _Unused = .data:0x00D9D3B8; // type:object size:0x8 scope:local
