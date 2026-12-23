@@ -1860,7 +1860,7 @@ Black/LivingReaction.cpp:
 	.text       start:0x005F4980 end:0x005F6210
 	.rdata      start:0x00959430 end:0x00959440
 	.CRT$XCU    start:0x00A46E24 end:0x00A46E30 align:4
-	.data       start:0x00C74510 end:0x00C7453B
+	.data       start:0x00C74510 end:0x00C7453C
 	.bss        start:0x00DB1868 end:0x00DB1878
 
 Black/LivingStates.cpp:
