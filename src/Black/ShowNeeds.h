@@ -14,6 +14,7 @@ class Base;
 class GPlayer;
 class GameOSFile;
 class GameThingWithPos;
+struct LHPoint;
 struct MapCoords;
 class ShowNeedsVisuals;
 
@@ -58,6 +59,8 @@ public:
 
 	// BW1W120 00719c10 BW1M119 0114dd20
 	void Draw();
+	// BW1W120 00719c40 BW1M119 null
+	void GetThingPos(LHPoint* pos);
 };
 
 #endif /* BW1_DECOMP_SHOW_NEEDS_INCLUDED_H */

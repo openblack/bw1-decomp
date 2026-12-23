@@ -30,6 +30,7 @@ template <class T> class GJVector;
 template <class ValueType> class KPSI_Element;
 template <class T> class KPSplineInterpolator;
 template <typename T> class GTPointer;
+template <typename T> class LHPTR;
 template <typename T> class LHDynamicStack;
 template <typename T> class LHOrderedLinkedList;
 template <typename T> class LHOrderedLinkedListIterator;
@@ -559,6 +560,8 @@ public:
 			ReadSafe(pointer.Pointer);
 		}
 	}
+	// BW1W120 inlined BW1M119 inlined
+	template <typename T> void ReadSafe(LHPTR<T>& pointer) { ReadPtr((GameThing**)&pointer); }
 	// BW1W120 inlined BW1M119 01489e20
 	template <typename T> void WriteSafe(GJVector<T>& vector)
 	{

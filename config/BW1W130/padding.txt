@@ -1901,6 +1901,7 @@
 0x0052AB2A copy_run 0x0052AAF6  # Feature
 0x0052ABC1 copy_run 0x0052AB26  # Feature
 0x0052ACC8 copy_run 0x0052ABC1  # Feature
+0x0052DD03 padding_bytes 869c0000000000003f5ec20400  # FireFly
 0x00530CB3 jmp_run 0x00530C52  # Fixed
 0x00530CDB call_rel32 0x00403C49  # Fixed
 0x00530D59 jmp_run 0x00530CDB  # Fixed
@@ -2878,6 +2879,10 @@
 0x00600C1A jmp_run 0x00600A36  # MagicTree
 0x00600CC1 padding_bytes 1c506a0856e84e7a0e0083c4105ec3  # MagicTree
 0x00600D71 jmp_run 0x00600CC1  # MagicTree
+0x006013E5 padding_bytes 8bcee8691000005ec20400  # MagicVortex
+0x00601EB5 padding_bytes 048948088948e95bfbffff  # MagicVortex
+0x006022A9 padding_bytes 25405e5dc20800  # MagicVortex
+0x00603D11 padding_bytes b4000000c390909090  # MagicVortex
 0x006048F6 padding_bytes c204005f33e918ffffff  # MagicWood
 0x0060492A padding_bytes b8684bc700c3  # MagicWood
 0x006049B6 padding_bytes ff83c4088be963ffffff  # MagicWood
@@ -3587,6 +3592,9 @@
 0x006432D2 padding_bytes 80edffc390909090b8e996ffffff  # PBall
 0x00643399 padding_bytes 5ec3e932ffffff  # PBall
 0x006433D2 padding_bytes c420c20c0033c05e83e9b9ffffff  # PBall
+0x006434B3 padding_bytes d80db4f38a00d91de9c3ffffff  # PCInput
+0x006437F2 padding_bytes 8bfaf3a58bc883e103e9ebfeffff  # PCInput
+0x00645483 padding_bytes dc00a3cc67dc00a3d067dc00c3  # PCInput
 0x00648B5B jmp_run 0x0064892B  # PhysicsObject
 0x00648B83 copy_run 0x00648B5B  # PhysicsObject
 0x00648BA1 copy_run 0x00648B83  # PhysicsObject
@@ -5074,6 +5082,7 @@
 0x0071E2B9 jmp_run 0x0071E299  # SetupGameData
 0x0071E2F6 jmp_run 0x0071E2B9  # SetupGameData
 0x0071E336 jmp_run 0x0071E2F6  # SetupGameData
+0x0071E657 padding_bytes 0483fe03e97bffffff  # ShowNeeds
 0x0071EE1B call_rel32 0x004034F9  # SLLTemplate
 0x0071EE43 copy_run 0x0071EE1B  # SLLTemplate
 0x0071EF98 jmp_run 0x0071EE43  # SoundConfirmation
@@ -5667,6 +5676,15 @@
 0x00775A36 padding_bytes c7069caea1e942ffffff  # WayPoint
 0x00775AD4 padding_bytes 240850e89ed9dfe956ffffff  # WayPoint
 0x00775B08 padding_bytes c438010000c20800  # WayPoint
+0x00775C53 padding_bytes d80d9cb3a100d91de903ffffff  # Weather
+0x00775D1B padding_bytes e8d9d7c8ff  # Weather
+0x007760D8 padding_bytes 5e6c5ee96afeffff  # Weather
+0x00776859 padding_bytes 4424e9b1fbffff  # Weather
+0x007768B2 padding_bytes 24148954240cdb4424e9c2ffffff  # Weather
+0x007768E2 padding_bytes 241489442408db44241483c410c3  # Weather
+0x00777449 padding_bytes 44241483c410c3  # Weather
+0x00777573 padding_bytes e89f0700005e5d83e9c9feffff  # Weather
+0x00777956 padding_bytes ffffff5f5ee913fcffff  # Weather
 0x00778A33 padding_bytes 5003c8898e140200e994ffffff  # WeatherRain
 0x00778AE3 padding_bytes d80d30b4a100d91d2ccbe400c3  # WeatherRain
 0x00778B02 padding_bytes e896decbff83c4088bc65ec20400  # WeatherRain
@@ -6065,6 +6083,7 @@
 0x007E05E3 copy_run 0x007E05B1  # LHSystem
 0x007E0652 jmp_run 0x007E05E3  # LHSystem
 0x007E1021 padding_bytes a1acd2f000565081154ce88a005ec3  # LHWin
+0x007E55C5 padding_bytes 5e5d33c05b83c410c22000  # LHMemoryLeak
 0x007E8E86 copy_run 0x007E7F5B  # LHText
 0x007E8F17 jmp_run 0x007E8E86  # LHText
 0x007E8F6A copy_run 0x007E8F17  # LHText
@@ -6558,6 +6577,8 @@
 0x00872C3A jmp_run 0x00872BC7  # LH3DCamera
 0x00872CB9 jmp_run 0x00872C3A  # LH3DCamera
 0x008731E2 copy_run 0x00872CB9  # LH3DCamera
+0x00873213 padding_bytes b8faff5f5e5d5b83e9c2ffffff  # RPlan
+0x00873243 padding_bytes d80df0e98a00d91d84630201c3  # RPlan
 0x00874DA3 copy_run 0x00874506  # LHPoint
 0x00874E74 jmp_run 0x00874DA3  # LHPoint
 0x00874EC7 copy_run 0x00874E74  # LHPoint

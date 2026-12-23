@@ -76,6 +76,8 @@ public:
 	float GetNeedPercentage();
 	// BW1W120 00719e80 BW1M119 0114d740
 	uint32_t Process(float need);
+	// BW1W120 0071a1c0 BW1M119 null
+	void SetAnim();
 };
 
 #endif /* BW1_DECOMP_SHOW_NEEDS_VISUALS_INCLUDED_H */

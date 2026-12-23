@@ -23,6 +23,8 @@
 
 #define MAP_COORDS_HALF_CELL 0x8000
 
+int DanceGroup::NextUntitledNumber = 1;
+
 const float DanceTownMaxDistance = FLT_MAX;
 const float MinDanceSpeed = 0.0f;
 const float MaxDanceSpeed = 4.0f;

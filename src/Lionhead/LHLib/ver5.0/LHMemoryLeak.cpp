@@ -20,7 +20,11 @@ public:
 
 	// Imported from LHLogR.
 	// BW1W120 10002160
+#if defined(VERSION_BW1W100)
+	__declspec(dllimport) int Initialise() const;
+#else
 	static __declspec(dllimport) int Initialise();
+#endif
 	// Imported from LHLogR.
 	// BW1W120 100024d0
 	__declspec(dllimport) void UpdateStackInformation();
@@ -29,13 +33,11 @@ public:
 	inline const char*   GetFunctionName(int i) { return (unsigned char)i < Depth ? Frames[(unsigned char)i] : NULL; }
 };
 
-// BW1W120 00e8c5e8
-extern LHDebugStack gDebugStack;
-// BW1W120 00e905e8
-extern int gDebugStackDepth;
+// BW1W120 00e8c5e8 BW1M119 01369190 (LHCombined Release)
+LHDebugStack gDebugStack;
 
 FILE* LHMemoryLeak::LogFile;
-// BW1W120 00e905f8
+// BW1W120 00e905f8 BW1M119 0136d191 (LHCombined Release)
 static bool gDebugStackInitialised;
 
 LHLinkedList<LHMemoryLeak*> LHMemoryLeak::Instances;
@@ -127,7 +129,7 @@ void LHMemoryLeak::LogAllocation(const char* file, int line, void* ptr, int size
 	LeakNode* node = NEW(80) LeakNode(file, line, size, ShouldLog, Tag);
 	if (!gDebugStackInitialised)
 	{
-		LHDebugStack::Initialise();
+		gDebugStack.Initialise();
 		gDebugStackInitialised = true;
 	}
 	gDebugStack.UpdateStackInformation();
@@ -154,14 +156,11 @@ void LHMemoryLeak::LogDeletion(const char* file, int line, void* ptr)
 			{
 				fprintf(LogFile, "Second deletion call stack:\n");
 			}
-			for (int i = 1; i < (unsigned char)gDebugStackDepth - 3; ++i)
+			for (int i = 1; i < gDebugStack.GetDepth() - 3; ++i)
 			{
 				if (LogFile)
 				{
-					const char* name = (unsigned char)i < (unsigned char)gDebugStackDepth
-					                       ? (const char*)&gDebugStack + 512 * (unsigned char)i
-					                       : NULL;
-					fprintf(LogFile, "     |->%s\n", name);
+					fprintf(LogFile, "     |->%s\n", gDebugStack.GetFunctionName(i));
 				}
 			}
 			fprintf(LogFile, "\n");

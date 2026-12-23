@@ -46,10 +46,6 @@ public:
 		// BW1W120 inlined
 		inline LeakNode(const char* file, int line, int size, unsigned char shouldLog, int tag)
 		{
-			AllocStack.count = 0;
-			AllocStack.head.Clear();
-			DeleteStack.count = 0;
-			DeleteStack.head.Clear();
 			strcpy(FileName, file);
 			Line = line;
 			ShouldLog = shouldLog;
@@ -69,9 +65,9 @@ public:
 		void GrabFunctionNamesFromDebugStack(LHDebugStack* debugStack, bool allocStack);
 	};
 
-	// BW1W120 00e905f0
+	// BW1W120 00e905f0 BW1M119 0136d19c (LHCombined Release)
 	static LHLinkedList<LHMemoryLeak*> Instances;
-	// BW1W120 00e905ec
+	// BW1W120 00e905ec BW1M119 0136d194 (LHCombined Release)
 	static FILE* LogFile;
 
 	std::map<void*, LeakNode*> Map;           /* 0x00 tracked allocations */

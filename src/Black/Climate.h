@@ -107,7 +107,7 @@ enum CLIMATE_FLAGS
 class GClimate : public GameThing
 {
 public:
-	// BW1W120 00c2475c
+	// BW1W120 00c2475c BW1M119 019c32fc
 	static long NextId;
 	// BW1W120 00dcb8b8
 	static long LastDay;

@@ -12,9 +12,9 @@ class GWeatherInfo;
 class GWeather : public LH3DStorm
 {
 public:
-	// BW1W120 00c24758
+	// BW1W120 00c24758 BW1M119 019c32f8
 	static bool StormCreationActive;
-	// BW1W120 00c24759
+	// BW1W120 00c24759 BW1M119 019c32f9
 	static bool ClimateActive;
 
 	bool32_t ControlledByScript;

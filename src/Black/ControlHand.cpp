@@ -40,6 +40,10 @@ const float DefaultMaxDistanceFromUser = CHAND_DEFAULT_MAX_DISTANCE_FROM_USER;
 #include "Lionhead/LHMultiplayer/ver4.0/LHSession.h" /* For LHSession */
 
 #include "Camera.h"
+#ifdef VERSION_BW1WCI
+#include "CameraModeCannon.h" /* For CameraModeCannon::CannonAlpha */
+#include "HelpSystem.h"       /* For GGame::help_system */
+#endif
 #include "CameraModeCtrInteract.h"
 #include "CameraModeNew3.h"
 #include "ColourConstants.h" /* For White */
@@ -713,6 +717,13 @@ HAND_STATES CHand::GetRequiredState()
 		HandOff = true;
 		return HAND_STATES_INVISIBLE;
 	}
+#ifdef VERSION_BW1WCI
+	if (CameraModeCannon::CannonAlpha > 0.0f)
+	{
+		HandOff = true;
+		return HAND_STATES_INVISIBLE;
+	}
+#endif
 	if (iface->status->ObjectInteract != NULL && iface->status->ObjectInteract->IsPileResource() != NULL &&
 	    HeldObject != NULL)
 	{
@@ -824,25 +835,33 @@ void CHand::SetUpPositionMatrix(LHMatrix& matrix)
 
 void CHand::Draw()
 {
-	if (SpriteCursor == true || SetupBox::Showing || !InterfaceStatus->GetInterface()->IsActive())
+	if (SpriteCursor == true)
 	{
 		return;
 	}
-	if (Inactive)
+	if (!SetupBox::Showing && InterfaceStatus->GetInterface()->IsActive())
 	{
-		DynamicShadow->Draw();
-		return;
-	}
-	if (CurrentState != HAND_STATES_INVISIBLE && !CursorOn)
-	{
-		DynamicShadow->Draw();
-		if (GGame::g_game->ViewMode != GAME_VIEW_MODE_INSIDE_CITADEL)
+		if (Inactive)
 		{
-			((PHandFX*)HandFx)->DrawHandFX();
-			InterfaceStatus->influence->Draw();
-			DrawSpellInHand();
+			DynamicShadow->Draw();
+		}
+		else if (CurrentState != HAND_STATES_INVISIBLE && !CursorOn)
+		{
+			DynamicShadow->Draw();
+			if (GGame::g_game->ViewMode != GAME_VIEW_MODE_INSIDE_CITADEL)
+			{
+				((PHandFX*)HandFx)->DrawHandFX();
+				InterfaceStatus->influence->Draw();
+				DrawSpellInHand();
+			}
 		}
 	}
+#ifdef VERSION_BW1WCI
+	if (GGame::g_game->help_system->WideScreen && GGame::g_game->help_system->GetWideScreenControl())
+	{
+		InterfaceStatus->influence->StopSound();
+	}
+#endif
 }
 
 uint32_t CHand::AddForDrawing()

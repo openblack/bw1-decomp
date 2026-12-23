@@ -52,6 +52,11 @@
 
 #include <math.h> /* For cos, sin */
 
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + ((line) < 733 ? 0 : 1))
+#endif
+
 const float FadeTime = 5.0f;
 const float VortexRadius = 58.0f;
 const float HeightProfileCentre = 30.0f;
@@ -447,6 +452,7 @@ LandscapeVortexOut::LandscapeVortexOut(const MapCoords& coords, float radius)
 	SetToZero();
 	FlockCoords.Set(coords);
 	VortexSaver = NEW(458) VortexSave("vortex.txt", true);
+	GSetup::LastObject = NULL;
 }
 
 void LandscapeVortexOut::SetToZero()
@@ -540,6 +546,10 @@ void LandscapeVortexOut::ProcessContentsOfVortex()
 	{
 		FadeStartTurn = GGame::g_game->data.GameTurn;
 	}
+	if (GSetup::LastObject != NULL && !GSetup::LastObject->IsAvailable())
+	{
+		GSetup::LastObject = NULL;
+	}
 	if (GGame::g_game->data.GameTurn % VORTEX_CREATE_TURNS != 0)
 	{
 		return;
@@ -612,10 +622,10 @@ void LandscapeVortexOut::DoPostObjectCreateThings(Object* object, float angle)
 				town->RemoveVillager(villager);
 			}
 			TownToJoin->AddVillagerToTown(villager);
-		}
-		if (FlockToJoin != NULL)
-		{
-			villager->SetVillagerDisciple(NULL, VILLAGER_DISCIPLE_FROM_VORTEX, 0);
+			if (FlockToJoin != NULL)
+			{
+				villager->SetVillagerDisciple(NULL, VILLAGER_DISCIPLE_FROM_VORTEX, 0);
+			}
 		}
 		if (FlockToJoin != NULL)
 		{
@@ -921,7 +931,11 @@ bool32_t VortexObjectInfo::Load(GameOSFile& file)
 		file.ReadSafe(Thing);
 		file.ReadIt(FromPhysics);
 		file.ReadIt(Indestructible);
+#ifdef VERSION_BW1WCI
+		file.ReadPtr((GameThing**)Vortex);
+#else
 		file.WritePtr(Vortex);
+#endif
 		return true;
 	}
 	return false;
@@ -1087,7 +1101,15 @@ void LandscapeVortex::ProcessVortex()
 				for (int cellZ = z - half; cellZ <= z + half; cellZ++)
 				{
 					LandCell* cell = LH3DIsland::GetCell(cellX, cellZ);
-					uint8_t   height = cell != NULL ? cell->altitude : 0;
+					uint8_t   height;
+					if (cell != NULL)
+					{
+						height = cell->altitude;
+					}
+					else
+					{
+						height = 0;
+					}
 					OriginalHeights[index++] = height;
 					AverageHeight += height;
 				}
