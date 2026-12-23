@@ -124,13 +124,13 @@ void TempleRoom::DrawNameScrolls(int count, int fade, int highlighted, wchar_t**
 				wchar_t*     name = names[i];
 				LHMatrix     matrix = subMesh.Transform;
 				LHPoint      centre = (subMesh.BoxMin + subMesh.BoxMax) * 0.5f;
-				LHPoint      position = matrix * centre;
+				matrix.TransformPoint(centre);
 				matrix.NormaliseMatrixOnly();
 				LHPoint& up = matrix.GetVectorY();
 				up.x = -up.x;
 				up.y = -up.y;
 				up.z = -up.z;
-				matrix.GetPos() = position;
+				matrix.GetPos() = centre;
 				int axisX = 1;
 				if (RotateNameScrolls)
 				{
@@ -353,14 +353,16 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 		matrix = sub_mesh->Transform;
 		LHPoint high = sub_mesh->BoxMax;
 		LHPoint low = sub_mesh->BoxMin;
-		high = matrix * high;
-		low = matrix * low;
+		matrix.TransformPoint(high);
+		matrix.TransformPoint(low);
 		LHPoint centre = (low + high) * 0.5f;
 		matrix.NormaliseMatrixOnly();
 		LHMatrix inverse;
 		inverse.SetInverse(matrix);
-		LHPoint localHigh = inverse * high;
-		LHPoint localLow = inverse * low;
+		LHPoint localHigh;
+		LHPoint localLow;
+		inverse.TransformPoint(localHigh, high);
+		inverse.TransformPoint(localLow, low);
 		matrix.GetVectorZ().x = -matrix.GetVectorZ().x;
 		matrix.GetVectorZ().y = -matrix.GetVectorZ().y;
 		matrix.GetVectorZ().z = -matrix.GetVectorZ().z;
