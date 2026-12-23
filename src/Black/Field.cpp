@@ -622,7 +622,11 @@ bool32_t Field::IsInField(const MapCoords& coords)
 }
 #endif
 
+#ifdef VERSION_BW1W100
+bool32_t Field::GetPlantCropPos(Villager* villager, MapCoords& pos)
+#else
 bool32_t Field::GetPlantCropPos()
+#endif
 {
 	return NumCrops < type_info->MaxCrops;
 }

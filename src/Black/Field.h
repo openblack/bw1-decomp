@@ -227,8 +227,13 @@ public:
 	void AddFarmer(Villager* villager);
 	// BW1W120 005291a0 BW1M119 010d8750
 	bool32_t PlantCrop(const MapCoords& coords);
+#ifdef VERSION_BW1W100
+	// BW1W120 00529210 BW1M119 010d86e0
+	bool32_t GetPlantCropPos(Villager* villager, MapCoords& pos);
+#else
 	// BW1W120 00529210 BW1M119 010d86e0
 	bool32_t GetPlantCropPos();
+#endif
 	// BW1W120 00529350 BW1M119 01000690
 	int GetFieldActivity(int unused);
 	// BW1W120 00529500 BW1M119 01000730

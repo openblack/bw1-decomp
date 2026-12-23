@@ -59,24 +59,31 @@ bool32_t Villager::VillagerBecomesFarmer(Field* field)
 // BW1W120 00759c40 BW1M119 015802c0
 bool32_t Villager::SetFarmerGotoField(Field* field, int activity)
 {
-	MapCoords arrivePos = field->GetArrivePos();
+	const MapCoords* pos = &field->GetArrivePos();
+	MapCoords        arrivePos;
+	arrivePos.SetWholeX(pos->WholeX());
+	arrivePos.SetWholeZ(pos->WholeZ());
+	arrivePos.SetAltitude(pos->Altitude());
 	switch (field->GetFieldActivity(activity))
 	{
-	case FIELD_ACTIVITY_PLANTING:
+	case FIELD_ACTIVITY_PLANTING: {
 		SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
 		TargetThing = field;
 		SetupMoveToOnFootpath(*field, arrivePos, VILLAGER_STATE_FARMER_ARRIVES_AT_FARM);
-		break;
-	case FIELD_ACTIVITY_HARVESTING:
-		SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
-		TargetThing = field;
-		SetupMoveToOnFootpath(*field, arrivePos, VILLAGER_STATE_FARMER_ARRIVES_AT_FARM);
-		break;
-	default:
-		return false;
+		Field* toField = (Field*)TargetThing;
+		FarmPos = toField->GetRandomFieldPos();
+		return true;
 	}
-	FarmPos = ((Field*)TargetThing)->GetRandomFieldPos();
-	return true;
+	case FIELD_ACTIVITY_HARVESTING: {
+		SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
+		TargetThing = field;
+		SetupMoveToOnFootpath(*field, arrivePos, VILLAGER_STATE_FARMER_ARRIVES_AT_FARM);
+		Field* toField = (Field*)TargetThing;
+		FarmPos = toField->GetRandomFieldPos();
+		return true;
+	}
+	}
+	return false;
 }
 
 // BW1W120 00759d20 BW1M119 010049e0
@@ -135,11 +142,19 @@ bool32_t Villager::FarmerPlantsCrop()
 {
 	if (((Field*)TargetThing)->PlantCrop(Pos))
 	{
+#ifdef VERSION_BW1W100
+		if (((Field*)TargetThing)->GetPlantCropPos(this, Pos))
+		{
+			SetupMoveToPos(Pos, VILLAGER_STATE_FARMER_ARRIVES_AT_FARM);
+			return true;
+		}
+#else
 		if (((Field*)TargetThing)->GetPlantCropPos())
 		{
 			SetTopState(VILLAGER_STATE_FARMER_ARRIVES_AT_FARM);
 			return true;
 		}
+#endif
 		SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
 		return true;
 	}
