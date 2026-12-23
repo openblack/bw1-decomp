@@ -16,11 +16,11 @@ class Base;
 class GPlaytimeInfo : public GBaseInfo
 {
 public:
-	uint32_t      field_0x10;
-	float         field_0x14;
-	OBJECT_TYPE   ObjectType;
-	ABODE_NUMBER  AbodeNumber;
-	PLAYTIME_INFO DanceType;
+	uint32_t     field_0x10;
+	float        Priority;
+	OBJECT_TYPE  ObjectType;
+	ABODE_NUMBER AbodeNumber;
+	DANCE_INFO   DanceType;
 
 	// Override methods
 

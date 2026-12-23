@@ -1,6 +1,10 @@
+#include <Lionhead/LH3DLib/development/LH3DScaleConstants.h> /* For EighthScale */
+#include <Lionhead/LH3DLib/development/LH3DMathConstants.h>  /* For PI_OVER_2 */
 #include "GameTimeConstants.h"
 #include "PlaytimeDance.h"
-#include "CellSize.h"
+#include "DanceInfo.h"
+#include "Game.h"
+#include <Lionhead/LHLib/ver5.0/LHWin.h> /* For NEW */
 #include "PlaytimeInfo.h"
 #include "Playtime.h"
 #include "Dance.h"
@@ -12,9 +16,48 @@
 
 GPlaytimeInfo GPlaytimeInfo::Infos[PLAYTIME_INFO_LAST];
 
+Playtime::Playtime(Town* town)
+{
+	for (uint32_t i = 0; i < PLAYTIME_INFO_LAST; i++)
+	{
+		Elements[i].Init(town->Pos, &GPlaytimeInfo::Infos[i], town);
+	}
+}
+
 Town* PlaytimeElement::GetTown()
 {
-	return town;
+	return town.Get();
+}
+
+void Playtime::Process()
+{
+	for (int i = 0; i < PLAYTIME_INFO_LAST; i++)
+	{
+		Elements[i].Process();
+		if (Elements[i].IsFunctional() == true)
+		{
+			bool32_t found = false;
+			for (LHOrderedLinkedListIterator<PlaytimeElement> it(FunctionalElements); it.MoreToDo(); it++)
+			{
+				if (&Elements[i] == it.Get())
+				{
+					found = true;
+				}
+			}
+			if (!found)
+			{
+				FunctionalElements.Insert(&Elements[i]);
+			}
+		}
+	}
+}
+
+void Playtime::FUN_0066c5c0()
+{
+	for (int i = 0; i < PLAYTIME_INFO_LAST; i++)
+	{
+		Elements[i].fn_0066CAD0();
+	}
 }
 
 void Playtime::AddStructure(MultiMapFixed* structure)
@@ -33,18 +76,88 @@ void Playtime::RemoveStructure(MultiMapFixed* structure)
 	}
 }
 
+bool32_t Playtime::AddPlaytimeVillager(Villager* villager)
+{
+	for (LHOrderedLinkedListIterator<PlaytimeElement> it(FunctionalElements); it.MoreToDo(); it++)
+	{
+		if (it.Get()->AddPlaytimeVillager(villager) == true)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+void PlaytimeElement::Init(const MapCoords& pos, const GPlaytimeInfo* playtime_info, Town* owner)
+{
+	town = owner;
+	info = playtime_info;
+	CurrentDance = NULL;
+	Structure = NULL;
+	CreateDance(pos);
+}
+
 void PlaytimeElement::ToBeDeleted(bool32_t delete_now)
 {
-	if (CurrentDance != NULL)
+	if (CurrentDance.Get() != NULL)
 	{
 		CurrentDance->ToBeDeleted(false);
 	}
 	PlaytimeElement::ToBeDeleted(delete_now);
 }
 
+bool32_t PlaytimeElement::Process()
+{
+	if (GetStructure() != NULL)
+	{
+		if (GetStructure()->IsPlaytimeStructure())
+		{
+			Structure->Process();
+		}
+		if (GetStructure()->IsPlaytimeStarted())
+		{
+			if (!Started)
+			{
+				StartTurn = GGame::g_game->GetGameTurn();
+				NumTimesStarted++;
+				Started = true;
+			}
+		}
+		else if (Started)
+		{
+			EndTurn = GGame::g_game->GetGameTurn();
+			Started = false;
+		}
+	}
+	if (CurrentDance.Get() != NULL)
+	{
+		if (CurrentDance->HasDanceProperlyStarted())
+		{
+			if (!Started)
+			{
+				StartTurn = GGame::g_game->GetGameTurn();
+				NumTimesStarted++;
+				Started = true;
+			}
+		}
+		else if (Started)
+		{
+			Started = false;
+			EndTurn = GGame::g_game->GetGameTurn();
+		}
+	}
+	return true;
+}
+
+void PlaytimeElement::SetState(uint32_t state)
+{
+	StateStartTurn = GGame::g_game->GetGameTurn();
+	State = state;
+}
+
 void PlaytimeElement::SetStructure(MultiMapFixed* structure)
 {
-	if (CurrentDance != NULL && structure != NULL)
+	if (CurrentDance.Get() != NULL && structure != NULL)
 	{
 		CurrentDance->SetPos(structure->Pos);
 	}
@@ -64,11 +177,23 @@ bool32_t PlaytimeElement::IsFunctional()
 			return false;
 		}
 	}
-	if (info->DanceType == PLAYTIME_INFO_NONE || CurrentDance != NULL)
+	return info->DanceType == DANCE_INFO_NONE || CurrentDance.Get() != NULL;
+}
+
+bool32_t PlaytimeElement::IsInProgress()
+{
+	return IsFunctional() && StartTurn != 0 && EndTurn == 0;
+}
+
+Dance* PlaytimeElement::CreateDance(const MapCoords& pos)
+{
+	CurrentDance = NULL;
+	if (info->DanceType != DANCE_INFO_NONE)
 	{
-		return true;
+		CurrentDance = NEW(216) Dance(pos, &GDanceInfo::Infos[info->DanceType], GetTown(),
+		                              GDanceInfo::Infos[info->DanceType].Duration, false, NULL);
 	}
-	return false;
+	return CurrentDance.Get();
 }
 
 bool32_t PlaytimeElement::AddPlaytimeVillager(Villager* villager)
@@ -78,7 +203,7 @@ bool32_t PlaytimeElement::AddPlaytimeVillager(Villager* villager)
 	{
 		return true;
 	}
-	if (CurrentDance == NULL || CurrentDance->FindDanceGroup(villager) != true)
+	if (CurrentDance.Get() == NULL || CurrentDance->FindDanceGroup(villager) != true)
 	{
 		return false;
 	}
@@ -90,11 +215,20 @@ bool32_t PlaytimeElement::AddPlaytimeVillager(Villager* villager)
 
 MultiMapFixed* PlaytimeElement::GetStructure()
 {
-	if (Structure != NULL && Structure->IsAvailable())
+	if (Structure.Get() != NULL && Structure->IsAvailable())
 	{
-		return Structure;
+		return Structure.Get();
 	}
 	return NULL;
+}
+
+float PlaytimeElement::GetPriority()
+{
+	if (IsFunctional())
+	{
+		return info->Priority / (NumTimesStarted + 1) / 10.0f;
+	}
+	return 0.0f;
 }
 
 void PlaytimeElement::AddStructure(MultiMapFixed* structure)
@@ -121,6 +255,11 @@ void PlaytimeElement::RemoveStructure(MultiMapFixed* structure)
 	{
 		SetStructure(NULL);
 	}
+}
+
+bool32_t PlaytimeElement::fn_0066CAD0()
+{
+	return false;
 }
 
 GBaseInfo* GPlaytimeInfo::GetBaseInfo(uint32_t& info_count)
