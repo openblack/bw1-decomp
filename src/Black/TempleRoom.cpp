@@ -81,8 +81,8 @@ uint8_t        TempleRoom::ScrollTexturePixels[TEMPLE_ROOM_SCROLL_TEXTURE_PIXELS
 LHPoint        TempleRoom::HandUp(0.0f, 1.0f, 0.0f);
 LHPoint        TempleRoom::HandPos;
 LHPoint        TempleRoom::HandPosition;
-LHPoint        TempleRoom::HitUV;
 unsigned long  TempleRoom::ScrollLineHeight = TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH / ScrollVisibleLines;
+LHPoint        TempleRoom::HitUV;
 bool32_t       TempleRoom::MouseHeld;
 int            TempleRoom::ScrollState;
 int            TempleRoom::PressedControl;
