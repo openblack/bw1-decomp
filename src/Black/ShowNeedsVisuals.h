@@ -70,6 +70,8 @@ public:
 
 	// Non-virtual methods
 
+	// BW1W120 inlined BW1M119 inlined
+	const GShowNeedsInfo* GetInfo() const { return (const GShowNeedsInfo*)info; }
 	// BW1W120 00719e90 BW1M119 0114d250
 	void Draw(unsigned long index);
 	// BW1W120 0071a200 BW1M119 0114d130

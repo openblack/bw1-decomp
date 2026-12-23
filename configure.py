@@ -1533,7 +1533,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/Settings.cpp"),
             GameCodeObject(Matching, "Black/Setup.cpp"),
             GameCodeObject(Matching, "Black/SetupGameData.cpp"),
-            GameCodeObject(NonMatching, "Black/ShowNeeds.cpp"),
+            GameCodeObject(Matching, "Black/ShowNeeds.cpp"),
             GameCodeObject(Matching, "Black/SLLTemplate.cpp", pch=False),
             GameCodeObject(Matching, "Black/SoundConfirmation.cpp"),
             GameCodeObject(Matching, "Black/SoundGuidance.cpp", objdiff_options=slow_report_options),
