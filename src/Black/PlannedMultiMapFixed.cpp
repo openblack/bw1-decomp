@@ -1,12 +1,11 @@
-#include "GameTimeConstants.h"
 #include "PlannedMultiMapFixed.h"
 
 #include <Lionhead/LH3DLib/development/RPHolder.h>
-#include "MapCellConstants.h"
-#include "CreatureAttitudeConstants.h"
+
+#include "FootpathLink.h"
 #include "Game.h"
 #include "GameOSFile.h" /* For class GameOSFile */
-#include "FootpathLink.h"
+#include "GameTimeConstants.h"
 #include "MultiMapFixed.h"
 #include "MultiMapFixedInfo.h"
 #include "StandardBuildingSite.h"
@@ -40,6 +39,16 @@ PlannedMultiMapFixed::PlannedMultiMapFixed(MultiMapFixed* fixed) : GameThingWith
 	{
 		WasConstructed = false;
 	}
+}
+
+uint32_t PlannedMultiMapFixed::GetGameTurnsSinceCreation()
+{
+	return GGame::g_game->data.GameTurn - CreationTurn;
+}
+
+float PlannedMultiMapFixed::GetInfluence()
+{
+	return info->influence * GetScale();
 }
 
 float PlannedMultiMapFixed::GetDesireToBeRepaired()
