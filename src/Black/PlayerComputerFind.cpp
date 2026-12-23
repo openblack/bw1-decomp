@@ -16,6 +16,7 @@
 #include "WorshipSite.h"
 #include "CellSize.h" /* For CellSize */
 
+// BW1W120 00d48084 BW1M119 null
 static uint32_t UnusedStatic = 0;
 
 float GComputerPlayer::CheatFindAnyOldTown(CPDesireNode& node)
@@ -28,8 +29,8 @@ float GComputerPlayer::CheatFindAnyOldTown(CPDesireNode& node)
 		Town* town = player->towns.head;
 		if (town != NULL)
 		{
-			float distance =
-				GUtils::GetDistanceInMetres(town->Pos, MapCoords(GGame::g_game->MyInterfaceStatus()->ReportedHandPos));
+			GInterfaceStatus* status = GGame::g_game->MyInterfaceStatus();
+			float             distance = GUtils::GetDistanceInMetres(town->Pos, MapCoords(status->ReportedHandPos));
 			if (distance < bestDistance)
 			{
 				bestDistance = distance;
