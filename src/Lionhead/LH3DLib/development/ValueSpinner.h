@@ -40,7 +40,7 @@ struct ValueSpinner : public DrawingObject
 
 	// BW1W120 004382d0 BW1M119 010059a0
 	virtual void UpdatePosition(float time) { point.y += time * VALUE_SPINNER_RISE_PER_SECOND; }
-	// BW1W120 inlined BW1M119 010b4c10
+	// BW1W120 004382f0 BW1M119 010b4c10
 	virtual ~ValueSpinner()
 	{
 		ValueSpinner* spinner = first;

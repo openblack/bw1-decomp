@@ -27,11 +27,6 @@ public:
 	const GEffectInfo* Info;
 	GPlayer*           player;
 
-	// Override methods
-
-	// BW1W120 00524f40 BW1M119 014821b0
-	// virtual ~EffectValues();
-
 	// Constructors
 
 	// BW1W120 inlined BW1M119 inlined
@@ -46,6 +41,9 @@ public:
 	EffectValues(EFFECT_TYPE type, float value, GameThing* source, float radius, GPlayer* player);
 
 	// Non-virtual methods
+
+	// BW1W120 inlined BW1M119 011dea40
+	MapCoords& GetPos();
 
 	// BW1W120 005250a0 BW1M119 010d05e0
 	void Setup(const GEffectInfo* info, GameThing* source, GPlayer* player);

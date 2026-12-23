@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 
-LHErrorCode LH_NET_Errors[] = {
+LHErrorCode LHNetErrors[] = {
 	{LH_NET_LOG_ERROR_NO_VALID_HOSTNAME, "No valid Hostname/Domain"},
 	{LH_NET_LOG_ERROR_ADDRESS_NOT_RESOLVED, "The IP address could not be resolved"},
 	{LH_NET_LOG_ERROR_CREATING_SOCKET, "Error creating socket"},

@@ -61,10 +61,10 @@ void CameraSmoother3d::Update(float dt)
 CameraModeNew1Controller::~CameraModeNew1Controller()
 {
 	LHCoord margin;
-	LHSys::TheSystem.mouse.MouseWheelAccum = 0;
+	LHSys.mouse.MouseWheelAccum = 0;
 	margin.x = 0;
 	margin.y = 0;
-	LHSys::GetMouse().SetMouseMargin(margin);
+	LHSystem::GetMouse().SetMouseMargin(margin);
 }
 
 bool CameraModeNew1Controller::IsPositionValid(const LHPoint& position)
@@ -201,12 +201,12 @@ void CameraModeNew1Controller::Init(LHPoint& origin, const LHPoint& focus)
 	FocusMoving = false;
 	LHPoint ground = focus;
 	ground.y = LH3DIsland::GetAltitude(LH3DMapCoords(ground.x, ground.z)) + 0.5f;
-	LHSys::TheSystem.mouse.AccumDelta.x = 0;
-	LHSys::TheSystem.mouse.AccumDelta.y = 0;
+	LHSys.mouse.AccumDelta.x = 0;
+	LHSys.mouse.AccumDelta.y = 0;
 	DragFrames = 0;
 	FlyingToTarget = false;
-	ScreenScale = 800.0f / LHSys::TheSystem.screen.width;
-	LHSys::TheSystem.mouse.MouseWheelAccum = 0;
+	ScreenScale = 800.0f / LHSys.screen.width;
+	LHSys.mouse.MouseWheelAccum = 0;
 	SkipNextUpdate = true;
 	State = 1;
 	Distance.Current = Distance.Destination = ViewDistance = GetDistance(origin, focus);
@@ -263,19 +263,19 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 	}
 
 	LHPoint previousOrigin = Origin;
-	LHCoord mousePos = LHSys::TheSystem.mouse.EffectivePos;
-	LHSys::TheSystem.mouse.UpdateDeltaPos();
+	LHCoord mousePos = LHSys.mouse.EffectivePos;
+	LHSys.mouse.UpdateDeltaPos();
 	LHCoord delta;
-	delta.x = -LHSys::TheSystem.mouse.AccumDelta.x;
-	delta.y = -LHSys::TheSystem.mouse.AccumDelta.y;
-	LHSys::TheSystem.mouse.AccumDelta.x = 0;
-	LHSys::TheSystem.mouse.AccumDelta.y = 0;
+	delta.x = -LHSys.mouse.AccumDelta.x;
+	delta.y = -LHSys.mouse.AccumDelta.y;
+	LHSys.mouse.AccumDelta.x = 0;
+	LHSys.mouse.AccumDelta.y = 0;
 	LHPoint  hitPoint;
 	bool32_t hit = LH3DIsland::RayCastFrom2DPoint(mousePos, &hitPoint.x, &hitPoint.z, false, 0.0f);
 	bool32_t grabbing = GGame::g_game->MyInterface()->HandState.hand_state == HAND_STATE_GRIP_LANDSCAPE;
 	bool32_t zooming = GGame::g_game->MyInterface()->HandState.hand_state == HAND_STATE_ZOOM_LANDSCAPE;
-	float    mouseX = (float)mousePos.x / LHSys::TheSystem.screen.width - 0.5f;
-	float    mouseY = (float)mousePos.y / LHSys::TheSystem.screen.height - 0.5f - 0.01f;
+	float    mouseX = (float)mousePos.x / LHSys.screen.width - 0.5f;
+	float    mouseY = (float)mousePos.y / LHSys.screen.height - 0.5f - 0.01f;
 	float    absMouseX = fabs(mouseX);
 	float    absMouseY = fabs(mouseY);
 	if (hit)
@@ -385,7 +385,7 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 
 	if (GGame::g_game->MyInterface()->flags.DoubleClicked)
 	{
-		Object* object = GGame::g_game->MyInterface()->interface_collide.object;
+		Object* object = GGame::g_game->MyInterface()->GetHandRenderCollide().GetObjectA();
 		GGame::g_game->MyInterface()->flags.ClearDoubleClicked();
 		LHPoint  target;
 		bool32_t found;
@@ -481,8 +481,8 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 		float dragX;
 		float dragZ;
 		GetGroundPointFromScreen(DragMousePos, &dragX, &dragZ);
-		int   halfWidth = LHSys::TheSystem.screen.width / 2;
-		int   halfHeight = LHSys::TheSystem.screen.height / 2;
+		int   halfWidth = LHSys.screen.width / 2;
+		int   halfHeight = LHSys.screen.height / 2;
 		float angle = atan2((float)(mousePos.x - halfWidth), (float)(mousePos.y - halfHeight)) -
 		              atan2((float)(DragMousePos.x - halfWidth), (float)(DragMousePos.y - halfHeight));
 		if (angle > PI_F)
@@ -566,8 +566,8 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 
 	SideSpeed = 0.0f;
 	ForwardSpeed = 0.0f;
-	WheelDelta = LHSys::TheSystem.mouse.MouseWheelAccum;
-	LHSys::TheSystem.mouse.MouseWheelAccum = 0;
+	WheelDelta = LHSys.mouse.MouseWheelAccum;
+	LHSys.mouse.MouseWheelAccum = 0;
 	if (!GGame::g_game->MyInterface()->IsActive())
 	{
 		WheelDelta = 0;
@@ -852,13 +852,13 @@ void CameraModeNew1::ProcessKeyMovement(uint16_t key)
 		float   pitch = Controller.Pitch.Destination;
 		if (key & LH_MOD_CTRL)
 		{
-			heading += horizontal * PI_F / LHSys::TheSystem.screen.width;
+			heading += horizontal * PI_F / LHSys.screen.width;
 			distance = max(CameraFollowMinViewingDistance, zoom * distance);
 			focus = Controller.FocusSmoother.Destination;
 		}
 		else if (key & LH_MOD_SHIFT)
 		{
-			heading += horizontal * PI_F / LHSys::TheSystem.screen.width;
+			heading += horizontal * PI_F / LHSys.screen.width;
 			float newPitch = pitch - forward * CameraFollowKeySpeed;
 			pitch = newPitch > CameraFollowMinPitch
 			            ? (newPitch < CameraFollowMaxPitch ? newPitch : CameraFollowMaxPitch)
@@ -921,7 +921,7 @@ void CameraModeNew1Controller::FindBestFocus()
 	int     cellX = (int)(FocusSmoother.Current.x / 10.0f);
 	int     cellZ = (int)(FocusSmoother.Current.z / 10.0f);
 	LHPoint best = FocusSmoother.Current;
-	float   width = LHSys::TheSystem.screen.width;
+	float   width = LHSys.screen.width;
 	float   worst = width * width;
 	float   bestScore = worst;
 	float   count = 0.0f;

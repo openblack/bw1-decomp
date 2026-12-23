@@ -170,7 +170,7 @@ bool32_t GInterface::ProcessMessage(GInterfaceMessage* message)
 {
 	if (!flags.IsLocked())
 	{
-		Collide = message->Collide;
+		SetCollide(message->GetCollide());
 	}
 
 	bool32_t                   result = true;
@@ -264,8 +264,8 @@ bool32_t GInterfaceMessageBuffer::Add(INTERFACE_MESSAGE_TYPES message, GInterfac
 	if (Count < Capacity)
 	{
 		GInterfaceMessage* entry = &Messages[Count++];
-		entry->Message = message;
-		entry->Collide = *collide;
+		entry->SetMessage(message);
+		entry->SetCollide(collide);
 		entry->Position = *position;
 		return true;
 	}
@@ -277,8 +277,8 @@ bool32_t GInterfaceMessageBuffer::Add(INTERFACE_MESSAGE_TYPES message, GInterfac
 	if (Count < Capacity)
 	{
 		GInterfaceMessage* entry = &Messages[Count++];
-		entry->Message = message;
-		entry->Collide = *collide;
+		entry->SetMessage(message);
+		entry->SetCollide(collide);
 		return true;
 	}
 	return false;
@@ -646,13 +646,13 @@ void GInterface::StartRecording()
 		GGame::g_game->help_system->SetWideScreen(true, 0);
 	GGame::g_game->help_system->SetWideScreenTrasitionOff();
 	MessageBuffers.StartRecording();
-	LHSys::TheSystem.InterfaceRecording = true;
+	ignore_special_mouse_moves = true;
 }
 
 void GInterface::EndRecording()
 {
 	MessageBuffers.EndRecording();
-	LHSys::TheSystem.InterfaceRecording = false;
+	ignore_special_mouse_moves = false;
 }
 
 bool32_t GInterface::IsRecording()
@@ -736,11 +736,11 @@ int GInterface::NextPlayBack(bool32_t single_record, bool32_t* processed)
 		if (record.Message == INTERFACE_MESSAGE_TYPES_0)
 		{
 			LH3DWideScreen::GetScreenPos(record.ScreenPercentX, record.ScreenPercentY, &coord);
-			LHSys::TheSystem.mouse.SetPosition(&coord);
+			LHSys.mouse.SetPosition(&coord);
 		}
 		else
 		{
-			GGame::g_game->MyPlayer()->GetRenderHand()->HandPhysics = record.HandPhysics;
+			GGame::g_game->MyPlayer()->GetRenderHand()->ThrowInfo = record.ThrowInfo;
 		}
 		CameraModeNew3::ActiveTricons = record.ActiveTricons;
 		CameraModeNew3::RotateTriconAngle = record.RotateTriconAngle;
@@ -750,7 +750,7 @@ int GInterface::NextPlayBack(bool32_t single_record, bool32_t* processed)
 		LH3DTech::UpdateCamera(record.CameraPos, record.CameraFocus);
 		if (record.KeyPressed != 0)
 			GGame::g_game->script->HandDemoTrigger = true;
-		collide = Collide;
+		collide = GetCollide();
 		if (record.IsApplyMessage())
 		{
 			if (record.ObjectType == SCRIPT_OBJECT_TYPE_NONE)
@@ -775,8 +775,8 @@ int GInterface::NextPlayBack(bool32_t single_record, bool32_t* processed)
 				}
 			}
 		}
-		message.Message = record.Message;
-		message.Collide = collide;
+		message.SetMessage(record.Message);
+		message.SetCollide(&collide);
 		message.Position = coord;
 		result |= ProcessMessage(&message);
 		if (single_record)
@@ -836,9 +836,9 @@ void GInterfaceMessageBuffer::RecordCheck(GInterfaceMessage* message)
 	GInterfaceMessageRecord record;
 	if (Recording)
 	{
-		EnterCriticalSection(&LHScreen::CriticalSection);
+		EnterCriticalSection(&MouseControl);
 		static uint32_t lastKey = 0;
-		uint32_t        key = LHSys::GetKeyboard().IsKeyDown(KB_SPACE);
+		uint32_t        key = LHSystem::GetKeyboard().IsKeyDown(KB_SPACE);
 		if (key != lastKey)
 			lastKey = key;
 		else
@@ -851,11 +851,11 @@ void GInterfaceMessageBuffer::RecordCheck(GInterfaceMessage* message)
 		record.ActiveTricons = CameraModeNew3::ActiveTricons;
 		record.RotateTriconAngle = CameraModeNew3::RotateTriconAngle;
 		record.KeyPressed = key;
-		record.HandPhysics = GGame::g_game->MyPlayer()->GetRenderHand()->HandPhysics;
-		Object* object = message->Collide.GetObjectA();
+		record.ThrowInfo = GGame::g_game->MyPlayer()->GetRenderHand()->ThrowInfo;
+		Object* object = message->GetCollide().GetObjectA();
 		if (object != NULL && record.IsApplyMessage())
 		{
-			record.ObjectDistance = message->Collide.GetObjectDistance();
+			record.ObjectDistance = message->GetCollide().GetObjectDistance();
 			record.ObjectPos = object->Pos;
 			record.ObjectType = object->GetScriptObjectType();
 			record.ObjectSubType = GScript::GetSubType(object);
@@ -870,7 +870,7 @@ void GInterfaceMessageBuffer::RecordCheck(GInterfaceMessage* message)
 			record.ObjectSubType = INTERFACE_RECORD_NO_OBJECT_SUB_TYPE;
 		}
 		RecordFile.Write(&record, sizeof(record), NULL);
-		LeaveCriticalSection(&LHScreen::CriticalSection);
+		LeaveCriticalSection(&MouseControl);
 	}
 }
 

@@ -6,7 +6,6 @@
 
 #include "Creature.h"
 #include "CreatureDesireTableEntry.h"
-#include "CreatureForcedAction.h"
 #include "CreatureInitialDesireInfo.h"
 #include "CreatureMental.h"
 #include "CreatureMentalBelief.h"
@@ -122,7 +121,7 @@ bool32_t CreatureMental::FindSomethingToDoOnParticularObject(CreatureBelief* act
 		float distance = GUtils::GetDistanceInMetres(&creature.Get()->Pos, &object_to_act_on->Pos);
 		if (distance < creature.Get()->GetHeight() * LEASHED_FIGHT_REACH_IN_HEIGHTS)
 		{
-			CreatureForcedAction::InProgress = true;
+			Creature::CheatAgreeToAllRequests = true;
 			plan.ObjectToActOn = object_to_act_on;
 			plan.ActivityObject = object_to_act_on;
 			plan.CreatureDesire = CREATURE_DESIRE_ANGER;

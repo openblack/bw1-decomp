@@ -427,7 +427,7 @@ void GCamera::RotateOriginAroundFocus(LHPoint& origin, const LHPoint& focus, flo
 void GCamera::SetPointAtUnitDistance(LHPoint& point, const LHPoint& origin)
 {
 	LHPoint direction = point - origin;
-	direction.Normalise();
+	direction.Normalize();
 	point.Set(direction.x + origin.x, direction.y + origin.y, direction.z + origin.z);
 }
 
@@ -482,7 +482,7 @@ float GCamera::GetDistance(const LHPoint& point)
 {
 	LHPoint cameraPosition;
 	GetPosition(cameraPosition);
-	return point.GetDistance(cameraPosition);
+	return point.GetRange(cameraPosition);
 }
 
 void GCamera::SetHeadingAndPitch(float heading, float pitch)

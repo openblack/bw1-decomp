@@ -14,8 +14,8 @@ struct LHCoord
 	LHCoord() {}
 	// BW1W120 inlined BW1M119 01014170
 	LHCoord(long x, long y) : x(x), y(y) {}
-	// BW1W120 inlined BW1M119 01071330
-	LHCoord(const LHCoord* other);
+	// BW1W120 007ded60 BW1M119 0114c3f0 (LHCombined Release)
+	LHCoord(struct tagPOINT* point);
 
 	// BW1W120 007e5af0 BW1M119 011458c0 (LHCombined Release)
 	void AddMSWindowOffset();

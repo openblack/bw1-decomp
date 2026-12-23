@@ -48,11 +48,11 @@ public:
 	virtual void ResolveLoad();
 	// BW1W120 006c9e00 BW1M119 01094130
 	virtual ~Particle3DSprite();
-	// BW1W120 0055f050 BW1M119 inlined
+	// BW1W120 0055f050 BW1M119 0142bb80
 	virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
-	// BW1W120 0055f060 BW1M119 inlined
+	// BW1W120 0055f060 BW1M119 0142bbc0
 	virtual Particle3DSprite* IsParticle3DSprite() { return this; }
-	// BW1W120 00695ac0 BW1M119 inlined
+	// BW1W120 00695ac0 BW1M119 01425020
 	virtual bool32_t Load(GameOSFile& file);
 
 	// BW1W120 006c9e30 BW1M119 null

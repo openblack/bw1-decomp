@@ -381,7 +381,7 @@ void UR_Lightning::CreateTargets(AtomCollection* collection, UR_Lightning_Collec
 		centre += pos;
 	}
 	centre *= 1.0f / data->Targets.GetSize();
-	data->TargetDistance = centre.GetDistance(data->Position);
+	data->TargetDistance = centre.GetRange(data->Position);
 	data->TargetCentre = centre;
 }
 
@@ -483,7 +483,7 @@ void UR_Lightning::RecursiveUpdateForkStructure(long depth, UR_Lightning_Collect
 	}
 	float startScale = scale * data->ForkScale / (depth + 1.0f);
 	float endScale = scale * data->ForkScale / (depth + 2.0f);
-	float length = end.GetDistance(start);
+	float length = end.GetRange(start);
 	if (collection->ParticleChain && NumTexturesToTile != -1)
 	{
 		long tiles = (long)(NumTexturesToTile * length / data->TargetDistance);
@@ -817,7 +817,7 @@ void UR_Lightning::CheckForCommonLightning(AtomCollection* collection, UR_Lightn
 				LHPoint average = (direction + heading) * 0.5f;
 				LHPoint fork = other->TargetCentre - average * LIGHTNING_COMMON_FORK_FRACTION * min(length, distance);
 				LHPoint toFork = fork - data->Position;
-				float   forkDistance = toFork.Normalise();
+				float   forkDistance = toFork.Normalize();
 				if (GetSearchRadius() > forkDistance &&
 				    toFork.x * heading.x + toFork.z * heading.z > cos(PI_F * LIGHTNING_COMMON_ANGLE_FRACTION))
 				{
@@ -1025,7 +1025,7 @@ void UR_ObjectArcer::SetUpArcPoints(AtomData* data) const
 		object->matrix.TransformPoint(data->Points[j]);
 		data->Tangents[j] = primitive->GetListVertex()[index].normal;
 		object->matrix.TransformPoint(data->Tangents[j]);
-		data->Tangents[j].Normalise();
+		data->Tangents[j].Normalize();
 	}
 }
 

@@ -8,7 +8,7 @@
 #include <Lionhead/LH3DLib/development/LH3DText.h> /* For struct GatheringText */
 #include <Lionhead/LH3DLib/development/LHPoint.h>  /* For struct LHPoint */
 #include <Lionhead/LH3DLib/development/LHRegion.h> /* For struct LHRegion */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>        /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>        /* For LHSys */
 
 #include "GameTimeConstants.h"
 #include "ColourConstants.h"
@@ -69,7 +69,7 @@ void ShowLine::TextLine(SHOW_LINE line, const MapCoords& pos, char* text, float 
 			to.y -= height;
 			LH3DColor lineColor = color != NULL ? *color : GetColor(line);
 			LH3DLine::AddLine(from, to, &lineColor, NULL);
-			float    size = LHSys::TheSystem.screen.Height() * 0.02f;
+			float    size = LHSys.screen.Height() * 0.02f;
 			float    width = Font->GetStringWidth(text, strlen(text), size);
 			LHRegion region;
 			region.Set(x, y, width, size);

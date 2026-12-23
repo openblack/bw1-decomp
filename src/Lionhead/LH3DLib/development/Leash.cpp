@@ -243,7 +243,7 @@ bool Leash::CheckCollide(int x, int y, float radius, LHPoint* hit, float* depth)
 	int     prevY;
 	float   prevDepth;
 	bool    prevInFront = LH3DTech::ProjectPoint(&prevPoint, &prevX, &prevY, &prevDepth) != LH3D_PROJECT_BEHIND_CAMERA;
-	radius = LHSys::TheSystem.screen.width * Radius * radius;
+	radius = LHSys.screen.width * Radius * radius;
 	for (int i = 0; i <= LEASH_NODE_COUNT; i++)
 	{
 		LHPoint point = GetNodePoint(i);
@@ -313,14 +313,14 @@ void Leash::Draw()
 		LH3DColor colour = GetNodeColour(i);
 		LHPoint   tangent = next - prev;
 		LHPoint   view = cur - camera;
-		view.Normalise();
-		length += cur.GetDistance(prev);
+		view.Normalize();
+		length += cur.GetRange(prev);
 		if (tangent.GetNormeSq() < LEASH_NORMAL_EPSILON)
 			tangent = LHPoint(0.0f, 0.0f, 1.0f);
 		else
-			tangent.Normalise();
+			tangent.Normalize();
 		LHPoint side = tangent ^ view;
-		side.Normalise();
+		side.Normalize();
 		side *= Radius;
 		points[0] = cur + side;
 		points[1] = cur - side;
@@ -328,7 +328,7 @@ void Leash::Draw()
 		view = LHPoint(0.0f, 1.0f, 0.0f);
 		side = tangent ^ view;
 		side.y = 0.0f;
-		side.Normalise();
+		side.Normalize();
 		side *= Radius;
 		points[0] = cur + side;
 		points[1] = cur - side;

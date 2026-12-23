@@ -10,29 +10,30 @@
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>
 #include <Lionhead/LHLib/ver5.0/LHPixel16Inline.h>
 
-static int8_t EmbossShades[LH_BOX_EDGE_LAST] = {2, 1, -2, -1};
+// BW1W120 00c34178 BW1M119 011da6f0 (LHCombined Release)
+static int8_t light_table[LH_BOX_EDGE_LAST] = {2, 1, -2, -1};
 
 LH_RETURN LHDraw::Box16(long left, long top, long right, long bottom, LHPixel16 color)
 {
-	LHSys::GetDraw().HVLine16(left, top, right, top, color);
-	LHSys::GetDraw().HVLine16(right, top, right, bottom, color);
-	LHSys::GetDraw().HVLine16(left, bottom, right, bottom, color);
-	return LHSys::GetDraw().HVLine16(left, top, left, bottom, color);
+	LHSystem::GetDraw().HVLine16(left, top, right, top, color);
+	LHSystem::GetDraw().HVLine16(right, top, right, bottom, color);
+	LHSystem::GetDraw().HVLine16(left, bottom, right, bottom, color);
+	return LHSystem::GetDraw().HVLine16(left, top, left, bottom, color);
 }
 
 LH_RETURN LHDraw::Box24(long left, long top, long right, long bottom, LHColor color)
 {
-	LHSys::GetDraw().HVLine24(left, top, right, top, color);
-	LHSys::GetDraw().HVLine24(right, top, right, bottom, color);
-	LHSys::GetDraw().HVLine24(left, bottom, right, bottom, color);
-	return LHSys::GetDraw().HVLine24(left, top, left, bottom, color);
+	LHSystem::GetDraw().HVLine24(left, top, right, top, color);
+	LHSystem::GetDraw().HVLine24(right, top, right, bottom, color);
+	LHSystem::GetDraw().HVLine24(left, bottom, right, bottom, color);
+	return LHSystem::GetDraw().HVLine24(left, top, left, bottom, color);
 }
 
 LH_RETURN LHDraw::Box16(long left, long top, long right, long bottom, LHPixel16 color, unsigned long style)
 {
 	LH_RETURN result = LH_FAIL;
 	uint32_t  clip = 0;
-	LHRegion  window = LHSys::GetScreen().GetGraphicsWindow();
+	LHRegion  window = LHSystem::GetScreen().GetGraphicsWindow();
 	if (left > right)
 	{
 		left ^= right;
@@ -71,13 +72,13 @@ LH_RETURN LHDraw::Box16(long left, long top, long right, long bottom, LHPixel16 
 	if (style == LH_DRAW_STYLE_SOLID)
 	{
 		if (!(clip & (1 << LH_BOX_EDGE_TOP)))
-			result = LHSys::GetDraw().HVLine16(left, top, right, top, color);
+			result = LHSystem::GetDraw().HVLine16(left, top, right, top, color);
 		if (!(clip & (1 << LH_BOX_EDGE_RIGHT)))
-			result = LHSys::GetDraw().HVLine16(right, top, right, bottom, color);
+			result = LHSystem::GetDraw().HVLine16(right, top, right, bottom, color);
 		if (!(clip & (1 << LH_BOX_EDGE_BOTTOM)))
-			result = LHSys::GetDraw().HVLine16(left, bottom, right, bottom, color);
+			result = LHSystem::GetDraw().HVLine16(left, bottom, right, bottom, color);
 		if (!(clip & (1 << LH_BOX_EDGE_LEFT)))
-			result = LHSys::GetDraw().HVLine16(left, top, left, bottom, color);
+			result = LHSystem::GetDraw().HVLine16(left, top, left, bottom, color);
 	}
 	else
 	{
@@ -86,23 +87,23 @@ LH_RETURN LHDraw::Box16(long left, long top, long right, long bottom, LHPixel16 
 			if (style == (LH_DRAW_STYLE_FILL | LH_DRAW_STYLE_SOLID))
 			{
 				for (; top <= bottom; top++)
-					LHSys::GetDraw().HVLine16(left, top, right, top, color);
+					LHSystem::GetDraw().HVLine16(left, top, right, top, color);
 			}
 			else
 			{
 				for (; top <= bottom; top++)
-					LHSys::GetDraw().HVLine16(left, top, right, top, color, style);
+					LHSystem::GetDraw().HVLine16(left, top, right, top, color, style);
 			}
 			return LH_OK;
 		}
 		if (!(clip & (1 << LH_BOX_EDGE_TOP)))
-			result = LHSys::GetDraw().HVLine16(left, top, right, top, color, style);
+			result = LHSystem::GetDraw().HVLine16(left, top, right, top, color, style);
 		if (!(clip & (1 << LH_BOX_EDGE_RIGHT)))
-			result = LHSys::GetDraw().HVLine16(right, top, right, bottom, color, style);
+			result = LHSystem::GetDraw().HVLine16(right, top, right, bottom, color, style);
 		if (!(clip & (1 << LH_BOX_EDGE_BOTTOM)))
-			result = LHSys::GetDraw().HVLine16(left, bottom, right, bottom, color, style);
+			result = LHSystem::GetDraw().HVLine16(left, bottom, right, bottom, color, style);
 		if (!(clip & (1 << LH_BOX_EDGE_LEFT)))
-			result = LHSys::GetDraw().HVLine16(left, top, left, bottom, color, style);
+			result = LHSystem::GetDraw().HVLine16(left, top, left, bottom, color, style);
 	}
 	return result;
 }
@@ -111,7 +112,7 @@ LH_RETURN LHDraw::Box24(long left, long top, long right, long bottom, LHColor co
 {
 	LH_RETURN result = LH_FAIL;
 	uint32_t  clip = 0;
-	LHRegion  window = LHSys::GetScreen().GetGraphicsWindow();
+	LHRegion  window = LHSystem::GetScreen().GetGraphicsWindow();
 	if (left > right)
 	{
 		left ^= right;
@@ -150,13 +151,13 @@ LH_RETURN LHDraw::Box24(long left, long top, long right, long bottom, LHColor co
 	if (style == LH_DRAW_STYLE_SOLID)
 	{
 		if (!(clip & (1 << LH_BOX_EDGE_TOP)))
-			result = LHSys::GetDraw().HVLine24(left, top, right, top, color);
+			result = LHSystem::GetDraw().HVLine24(left, top, right, top, color);
 		if (!(clip & (1 << LH_BOX_EDGE_RIGHT)))
-			result = LHSys::GetDraw().HVLine24(right, top, right, bottom, color);
+			result = LHSystem::GetDraw().HVLine24(right, top, right, bottom, color);
 		if (!(clip & (1 << LH_BOX_EDGE_BOTTOM)))
-			result = LHSys::GetDraw().HVLine24(left, bottom, right, bottom, color);
+			result = LHSystem::GetDraw().HVLine24(left, bottom, right, bottom, color);
 		if (!(clip & (1 << LH_BOX_EDGE_LEFT)))
-			result = LHSys::GetDraw().HVLine24(left, top, left, bottom, color);
+			result = LHSystem::GetDraw().HVLine24(left, top, left, bottom, color);
 	}
 	else
 	{
@@ -165,23 +166,23 @@ LH_RETURN LHDraw::Box24(long left, long top, long right, long bottom, LHColor co
 			if (style == (LH_DRAW_STYLE_FILL | LH_DRAW_STYLE_SOLID))
 			{
 				for (; top <= bottom; top++)
-					LHSys::GetDraw().HVLine24(left, top, right, top, color);
+					LHSystem::GetDraw().HVLine24(left, top, right, top, color);
 			}
 			else
 			{
 				for (; top <= bottom; top++)
-					LHSys::GetDraw().HVLine24(left, top, right, top, color, style);
+					LHSystem::GetDraw().HVLine24(left, top, right, top, color, style);
 			}
 			return LH_OK;
 		}
 		if (!(clip & (1 << LH_BOX_EDGE_TOP)))
-			result = LHSys::GetDraw().HVLine24(left, top, right, top, color, style);
+			result = LHSystem::GetDraw().HVLine24(left, top, right, top, color, style);
 		if (!(clip & (1 << LH_BOX_EDGE_RIGHT)))
-			result = LHSys::GetDraw().HVLine24(right, top, right, bottom, color, style);
+			result = LHSystem::GetDraw().HVLine24(right, top, right, bottom, color, style);
 		if (!(clip & (1 << LH_BOX_EDGE_BOTTOM)))
-			result = LHSys::GetDraw().HVLine24(left, bottom, right, bottom, color, style);
+			result = LHSystem::GetDraw().HVLine24(left, bottom, right, bottom, color, style);
 		if (!(clip & (1 << LH_BOX_EDGE_LEFT)))
-			result = LHSys::GetDraw().HVLine24(left, top, left, bottom, color, style);
+			result = LHSystem::GetDraw().HVLine24(left, top, left, bottom, color, style);
 	}
 	return result;
 }
@@ -194,7 +195,7 @@ LH_RETURN LHDraw::EmbossedBox16(long left, long top, long right, long bottom, LH
 	long      y0 = top;
 	long      x1 = right;
 	long      y1 = bottom;
-	LHRegion  window = LHSys::GetScreen().GetGraphicsWindow();
+	LHRegion  window = LHSystem::GetScreen().GetGraphicsWindow();
 	uint32_t  clip[LH_BOX_EDGE_LAST];
 	int       shade[LH_BOX_EDGE_LAST];
 	int       i;
@@ -249,7 +250,7 @@ LH_RETURN LHDraw::EmbossedBox16(long left, long top, long right, long bottom, LH
 	int side = lightDir;
 	for (i = 0; i < LH_BOX_EDGE_LAST; i++)
 	{
-		shade[side] = EmbossShades[i];
+		shade[side] = light_table[i];
 		if (++side >= LH_BOX_EDGE_LAST)
 			side = 0;
 	}
@@ -259,17 +260,17 @@ LH_RETURN LHDraw::EmbossedBox16(long left, long top, long right, long bottom, LH
 		if (style == 0)
 		{
 			for (pos = top; pos <= bottom; pos++)
-				result = LHSys::GetDraw().HVLine16(left, pos, right, pos, fillColor);
+				result = LHSystem::GetDraw().HVLine16(left, pos, right, pos, fillColor);
 		}
 		else if (style & LH_DRAW_STYLE_BLEND_FILL)
 		{
 			for (pos = top; pos <= bottom; pos++)
-				result = LHSys::GetDraw().HVLine16(left, pos, right, pos, fillColor, style | LH_DRAW_STYLE_BLEND);
+				result = LHSystem::GetDraw().HVLine16(left, pos, right, pos, fillColor, style | LH_DRAW_STYLE_BLEND);
 		}
 		else
 		{
 			for (pos = top; pos <= bottom; pos++)
-				result = LHSys::GetDraw().HVLine16(left, pos, right, pos, fillColor, style);
+				result = LHSystem::GetDraw().HVLine16(left, pos, right, pos, fillColor, style);
 		}
 	}
 
@@ -281,12 +282,13 @@ LH_RETURN LHDraw::EmbossedBox16(long left, long top, long right, long bottom, LH
 		if (clip[LH_BOX_EDGE_TOP] == 0)
 		{
 			int blue =
-				min(fillColor.GetB() + shade[LH_BOX_EDGE_TOP] * edgeColor.GetB(), LHSys::GetScreen().GetMaxBlue());
+				min(fillColor.GetB() + shade[LH_BOX_EDGE_TOP] * edgeColor.GetB(), LHSystem::GetScreen().GetMaxBlue());
 			int green =
-				min(fillColor.GetG() + shade[LH_BOX_EDGE_TOP] * edgeColor.GetG(), LHSys::GetScreen().GetMaxGreen());
-			int red = min(fillColor.GetR() + shade[LH_BOX_EDGE_TOP] * edgeColor.GetR(), LHSys::GetScreen().GetMaxRed());
+				min(fillColor.GetG() + shade[LH_BOX_EDGE_TOP] * edgeColor.GetG(), LHSystem::GetScreen().GetMaxGreen());
+			int red =
+				min(fillColor.GetR() + shade[LH_BOX_EDGE_TOP] * edgeColor.GetR(), LHSystem::GetScreen().GetMaxRed());
 			pixel.Set(red, green, blue);
-			result = LHSys::GetDraw().HVLine16(start++, pos, end--, pos, pixel, style | LH_DRAW_STYLE_SOLID);
+			result = LHSystem::GetDraw().HVLine16(start++, pos, end--, pos, pixel, style | LH_DRAW_STYLE_SOLID);
 			pos++;
 		}
 		else
@@ -302,13 +304,13 @@ LH_RETURN LHDraw::EmbossedBox16(long left, long top, long right, long bottom, LH
 		if (clip[LH_BOX_EDGE_RIGHT] == 0)
 		{
 			int blue =
-				min(fillColor.GetB() + shade[LH_BOX_EDGE_RIGHT] * edgeColor.GetB(), LHSys::GetScreen().GetMaxBlue());
-			int green =
-				min(fillColor.GetG() + shade[LH_BOX_EDGE_RIGHT] * edgeColor.GetG(), LHSys::GetScreen().GetMaxGreen());
+				min(fillColor.GetB() + shade[LH_BOX_EDGE_RIGHT] * edgeColor.GetB(), LHSystem::GetScreen().GetMaxBlue());
+			int green = min(fillColor.GetG() + shade[LH_BOX_EDGE_RIGHT] * edgeColor.GetG(),
+			                LHSystem::GetScreen().GetMaxGreen());
 			int red =
-				min(fillColor.GetR() + shade[LH_BOX_EDGE_RIGHT] * edgeColor.GetR(), LHSys::GetScreen().GetMaxRed());
+				min(fillColor.GetR() + shade[LH_BOX_EDGE_RIGHT] * edgeColor.GetR(), LHSystem::GetScreen().GetMaxRed());
 			pixel.Set(red, green, blue);
-			result = LHSys::GetDraw().HVLine16(pos, start++, pos, end--, pixel, style | LH_DRAW_STYLE_SOLID);
+			result = LHSystem::GetDraw().HVLine16(pos, start++, pos, end--, pixel, style | LH_DRAW_STYLE_SOLID);
 			pos--;
 		}
 		else
@@ -323,14 +325,14 @@ LH_RETURN LHDraw::EmbossedBox16(long left, long top, long right, long bottom, LH
 	{
 		if (clip[LH_BOX_EDGE_BOTTOM] == 0)
 		{
-			int blue =
-				min(fillColor.GetB() + shade[LH_BOX_EDGE_BOTTOM] * edgeColor.GetB(), LHSys::GetScreen().GetMaxBlue());
-			int green =
-				min(fillColor.GetG() + shade[LH_BOX_EDGE_BOTTOM] * edgeColor.GetG(), LHSys::GetScreen().GetMaxGreen());
+			int blue = min(fillColor.GetB() + shade[LH_BOX_EDGE_BOTTOM] * edgeColor.GetB(),
+			               LHSystem::GetScreen().GetMaxBlue());
+			int green = min(fillColor.GetG() + shade[LH_BOX_EDGE_BOTTOM] * edgeColor.GetG(),
+			                LHSystem::GetScreen().GetMaxGreen());
 			int red =
-				min(fillColor.GetR() + shade[LH_BOX_EDGE_BOTTOM] * edgeColor.GetR(), LHSys::GetScreen().GetMaxRed());
+				min(fillColor.GetR() + shade[LH_BOX_EDGE_BOTTOM] * edgeColor.GetR(), LHSystem::GetScreen().GetMaxRed());
 			pixel.Set(red, green, blue);
-			result = LHSys::GetDraw().HVLine16(start++, pos, end--, pos, pixel, style | LH_DRAW_STYLE_SOLID);
+			result = LHSystem::GetDraw().HVLine16(start++, pos, end--, pos, pixel, style | LH_DRAW_STYLE_SOLID);
 			pos--;
 		}
 		else
@@ -346,13 +348,13 @@ LH_RETURN LHDraw::EmbossedBox16(long left, long top, long right, long bottom, LH
 		if (clip[LH_BOX_EDGE_LEFT] == 0)
 		{
 			int blue =
-				min(fillColor.GetB() + shade[LH_BOX_EDGE_LEFT] * edgeColor.GetB(), LHSys::GetScreen().GetMaxBlue());
+				min(fillColor.GetB() + shade[LH_BOX_EDGE_LEFT] * edgeColor.GetB(), LHSystem::GetScreen().GetMaxBlue());
 			int green =
-				min(fillColor.GetG() + shade[LH_BOX_EDGE_LEFT] * edgeColor.GetG(), LHSys::GetScreen().GetMaxGreen());
+				min(fillColor.GetG() + shade[LH_BOX_EDGE_LEFT] * edgeColor.GetG(), LHSystem::GetScreen().GetMaxGreen());
 			int red =
-				min(fillColor.GetR() + shade[LH_BOX_EDGE_LEFT] * edgeColor.GetR(), LHSys::GetScreen().GetMaxRed());
+				min(fillColor.GetR() + shade[LH_BOX_EDGE_LEFT] * edgeColor.GetR(), LHSystem::GetScreen().GetMaxRed());
 			pixel.Set(red, green, blue);
-			result = LHSys::GetDraw().HVLine16(pos, start++, pos, end--, pixel, style | LH_DRAW_STYLE_SOLID);
+			result = LHSystem::GetDraw().HVLine16(pos, start++, pos, end--, pixel, style | LH_DRAW_STYLE_SOLID);
 			pos++;
 		}
 		else
@@ -371,7 +373,7 @@ LH_RETURN LHDraw::EmbossedBox24(long left, long top, long right, long bottom, LH
 	long      y0 = top;
 	long      x1 = right;
 	long      y1 = bottom;
-	LHRegion  window = LHSys::GetScreen().GetGraphicsWindow();
+	LHRegion  window = LHSystem::GetScreen().GetGraphicsWindow();
 	uint32_t  clip[LH_BOX_EDGE_LAST];
 	int       shade[LH_BOX_EDGE_LAST];
 	int       i;
@@ -426,7 +428,7 @@ LH_RETURN LHDraw::EmbossedBox24(long left, long top, long right, long bottom, LH
 	int side = lightDir;
 	for (i = 0; i < LH_BOX_EDGE_LAST; i++)
 	{
-		shade[side] = EmbossShades[i];
+		shade[side] = light_table[i];
 		if (++side >= LH_BOX_EDGE_LAST)
 			side = 0;
 	}
@@ -436,17 +438,17 @@ LH_RETURN LHDraw::EmbossedBox24(long left, long top, long right, long bottom, LH
 		if (style == 0)
 		{
 			for (pos = top; pos <= bottom; pos++)
-				result = LHSys::GetDraw().HVLine24(left, pos, right, pos, fillColor);
+				result = LHSystem::GetDraw().HVLine24(left, pos, right, pos, fillColor);
 		}
 		else if (style & LH_DRAW_STYLE_BLEND_FILL)
 		{
 			for (pos = top; pos <= bottom; pos++)
-				result = LHSys::GetDraw().HVLine24(left, pos, right, pos, fillColor, style | LH_DRAW_STYLE_BLEND);
+				result = LHSystem::GetDraw().HVLine24(left, pos, right, pos, fillColor, style | LH_DRAW_STYLE_BLEND);
 		}
 		else
 		{
 			for (pos = top; pos <= bottom; pos++)
-				result = LHSys::GetDraw().HVLine24(left, pos, right, pos, fillColor, style);
+				result = LHSystem::GetDraw().HVLine24(left, pos, right, pos, fillColor, style);
 		}
 	}
 
@@ -458,14 +460,15 @@ LH_RETURN LHDraw::EmbossedBox24(long left, long top, long right, long bottom, LH
 		if (clip[LH_BOX_EDGE_TOP] == 0)
 		{
 			int blue =
-				min(fillColor.GetB() + shade[LH_BOX_EDGE_TOP] * edgeColor.GetB(), LHSys::GetScreen().GetMaxBlue());
+				min(fillColor.GetB() + shade[LH_BOX_EDGE_TOP] * edgeColor.GetB(), LHSystem::GetScreen().GetMaxBlue());
 			int green =
-				min(fillColor.GetG() + shade[LH_BOX_EDGE_TOP] * edgeColor.GetG(), LHSys::GetScreen().GetMaxGreen());
-			int red = min(fillColor.GetR() + shade[LH_BOX_EDGE_TOP] * edgeColor.GetR(), LHSys::GetScreen().GetMaxRed());
+				min(fillColor.GetG() + shade[LH_BOX_EDGE_TOP] * edgeColor.GetG(), LHSystem::GetScreen().GetMaxGreen());
+			int red =
+				min(fillColor.GetR() + shade[LH_BOX_EDGE_TOP] * edgeColor.GetR(), LHSystem::GetScreen().GetMaxRed());
 			color.r = red;
 			color.g = green;
 			color.b = blue;
-			result = LHSys::GetDraw().HVLine24(start++, pos, end--, pos, color, style | LH_DRAW_STYLE_SOLID);
+			result = LHSystem::GetDraw().HVLine24(start++, pos, end--, pos, color, style | LH_DRAW_STYLE_SOLID);
 			pos++;
 		}
 		else
@@ -481,15 +484,15 @@ LH_RETURN LHDraw::EmbossedBox24(long left, long top, long right, long bottom, LH
 		if (clip[LH_BOX_EDGE_RIGHT] == 0)
 		{
 			int blue =
-				min(fillColor.GetB() + shade[LH_BOX_EDGE_RIGHT] * edgeColor.GetB(), LHSys::GetScreen().GetMaxBlue());
-			int green =
-				min(fillColor.GetG() + shade[LH_BOX_EDGE_RIGHT] * edgeColor.GetG(), LHSys::GetScreen().GetMaxGreen());
+				min(fillColor.GetB() + shade[LH_BOX_EDGE_RIGHT] * edgeColor.GetB(), LHSystem::GetScreen().GetMaxBlue());
+			int green = min(fillColor.GetG() + shade[LH_BOX_EDGE_RIGHT] * edgeColor.GetG(),
+			                LHSystem::GetScreen().GetMaxGreen());
 			int red =
-				min(fillColor.GetR() + shade[LH_BOX_EDGE_RIGHT] * edgeColor.GetR(), LHSys::GetScreen().GetMaxRed());
+				min(fillColor.GetR() + shade[LH_BOX_EDGE_RIGHT] * edgeColor.GetR(), LHSystem::GetScreen().GetMaxRed());
 			color.r = red;
 			color.g = green;
 			color.b = blue;
-			result = LHSys::GetDraw().HVLine24(pos, start++, pos, end--, color, style | LH_DRAW_STYLE_SOLID);
+			result = LHSystem::GetDraw().HVLine24(pos, start++, pos, end--, color, style | LH_DRAW_STYLE_SOLID);
 			pos--;
 		}
 		else
@@ -504,16 +507,16 @@ LH_RETURN LHDraw::EmbossedBox24(long left, long top, long right, long bottom, LH
 	{
 		if (clip[LH_BOX_EDGE_BOTTOM] == 0)
 		{
-			int blue =
-				min(fillColor.GetB() + shade[LH_BOX_EDGE_BOTTOM] * edgeColor.GetB(), LHSys::GetScreen().GetMaxBlue());
-			int green =
-				min(fillColor.GetG() + shade[LH_BOX_EDGE_BOTTOM] * edgeColor.GetG(), LHSys::GetScreen().GetMaxGreen());
+			int blue = min(fillColor.GetB() + shade[LH_BOX_EDGE_BOTTOM] * edgeColor.GetB(),
+			               LHSystem::GetScreen().GetMaxBlue());
+			int green = min(fillColor.GetG() + shade[LH_BOX_EDGE_BOTTOM] * edgeColor.GetG(),
+			                LHSystem::GetScreen().GetMaxGreen());
 			int red =
-				min(fillColor.GetR() + shade[LH_BOX_EDGE_BOTTOM] * edgeColor.GetR(), LHSys::GetScreen().GetMaxRed());
+				min(fillColor.GetR() + shade[LH_BOX_EDGE_BOTTOM] * edgeColor.GetR(), LHSystem::GetScreen().GetMaxRed());
 			color.r = red;
 			color.g = green;
 			color.b = blue;
-			result = LHSys::GetDraw().HVLine24(start++, pos, end--, pos, color, style | LH_DRAW_STYLE_SOLID);
+			result = LHSystem::GetDraw().HVLine24(start++, pos, end--, pos, color, style | LH_DRAW_STYLE_SOLID);
 			pos--;
 		}
 		else
@@ -529,15 +532,15 @@ LH_RETURN LHDraw::EmbossedBox24(long left, long top, long right, long bottom, LH
 		if (clip[LH_BOX_EDGE_LEFT] == 0)
 		{
 			int blue =
-				min(fillColor.GetB() + shade[LH_BOX_EDGE_LEFT] * edgeColor.GetB(), LHSys::GetScreen().GetMaxBlue());
+				min(fillColor.GetB() + shade[LH_BOX_EDGE_LEFT] * edgeColor.GetB(), LHSystem::GetScreen().GetMaxBlue());
 			int green =
-				min(fillColor.GetG() + shade[LH_BOX_EDGE_LEFT] * edgeColor.GetG(), LHSys::GetScreen().GetMaxGreen());
+				min(fillColor.GetG() + shade[LH_BOX_EDGE_LEFT] * edgeColor.GetG(), LHSystem::GetScreen().GetMaxGreen());
 			int red =
-				min(fillColor.GetR() + shade[LH_BOX_EDGE_LEFT] * edgeColor.GetR(), LHSys::GetScreen().GetMaxRed());
+				min(fillColor.GetR() + shade[LH_BOX_EDGE_LEFT] * edgeColor.GetR(), LHSystem::GetScreen().GetMaxRed());
 			color.r = red;
 			color.g = green;
 			color.b = blue;
-			result = LHSys::GetDraw().HVLine24(pos, start++, pos, end--, color, style | LH_DRAW_STYLE_SOLID);
+			result = LHSystem::GetDraw().HVLine24(pos, start++, pos, end--, color, style | LH_DRAW_STYLE_SOLID);
 			pos++;
 		}
 		else

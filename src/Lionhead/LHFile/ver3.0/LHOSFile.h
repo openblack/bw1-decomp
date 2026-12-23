@@ -31,7 +31,7 @@ public:
 	// BW1W120 007bcc40 BW1M119 01165100 (LHCombined Release)
 	LH_FILE_RESULT Delete(char* path);
 
-	// BW1W120 0046b720 BW1M119 inlined
+	// BW1W120 inlined BW1M119 inlined
 	LH_FILE_RESULT Write(const char* str);
 	// BW1W120 007bc860 BW1M119 01165ad0 (LHCombined Release)
 	LH_FILE_RESULT Close();

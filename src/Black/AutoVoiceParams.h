@@ -11,10 +11,16 @@ struct VoiceKey
 
 	// Constructors
 
-	// BW1W120 inlined BW1M119 01352ba0
+	// BW1W120 005c2d50 BW1M119 01352ba0
 	VoiceKey()
 	{
 		Time = 0.0f;
+		memset(Weight, 0, sizeof(Weight));
+	}
+	// BW1W120 inlined BW1M119 null
+	VoiceKey(float time)
+	{
+		Time = time;
 		memset(Weight, 0, sizeof(Weight));
 	}
 
@@ -49,7 +55,7 @@ struct AutoVoiceParams
 
 	// Constructors
 
-	// BW1W120 inlined BW1M119 01352c10
+	// BW1W120 005c2d70 BW1M119 01352c10
 	AutoVoiceParams()
 	{
 		Threshold = 0.05f;

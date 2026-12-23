@@ -36,7 +36,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 006c7a60 BW1M119 01485a60
+	// BW1W120 006c7a80 BW1M119 01485a60
 	virtual ~Particle3DObj();
 	// BW1W120 006c7a50 BW1M119 0142c520
 	virtual char* GetDebugText();

@@ -155,10 +155,10 @@ bool32_t GInterface::SendScreenCursorCollision(LHCoord* coord)
 	{
 		distance += INTERFACE_LANDSCAPE_DEPTH_BIAS;
 		Collide.SetPos(pos, distance);
-		interface_collide.SetPos(pos, distance);
+		HandRenderCollide.SetPos(pos, distance);
 		return true;
 	}
-	interface_collide.ClearPos();
+	HandRenderCollide.ClearPos();
 	return false;
 }
 
@@ -182,7 +182,7 @@ void GInterface::UpdateInterfaceCollide()
 	LHCoord* cursor;
 #if defined(VERSION_BW1W130)
 	LHCoord glove;
-	if (LHSys::TheSystem.GloveActive)
+	if (LHSystem::GloveActive)
 	{
 		glove.Set(nXPos, nYPos);
 		cursor = &glove;
@@ -198,7 +198,7 @@ void GInterface::UpdateInterfaceCollide()
 			if (Collide.GetObjectDistance() >= Collide.GetPosDistance())
 			{
 				bool32_t      clearObject = true;
-				Game3DObject* model = Collide.object ? Collide.object->Game3dObject : NULL;
+				Game3DObject* model = Collide.GetObjectA() ? Collide.GetObjectA()->Game3dObject : NULL;
 				if (model && model->GetMesh())
 				{
 					LHPoint point;
@@ -220,7 +220,7 @@ void GInterface::UpdateInterfaceCollide()
 		else
 			Collide.ClearObject();
 		float distance;
-		if (!Collide.object)
+		if (!Collide.GetObjectA())
 		{
 			if (Collide.GetBubbleDistance() > Collide.GetPosDistance())
 			{
@@ -241,15 +241,15 @@ void GInterface::UpdateInterfaceCollide()
 		else
 		{
 			if (hasLeash && LocalLeash->CheckCollide(cursor->X(), cursor->Y(), LeashCollisionRadius, NULL, &distance) &&
-			    distance < Collide.GetObjectDistance() && Collide.object && !Collide.object->IsCreature())
+			    distance < Collide.GetObjectDistance() && Collide.GetObjectA() && !Collide.GetObjectA()->IsCreature())
 			{
 				Collide.ClearObject();
 				Collide.SetLeash(distance);
 			}
 		}
 	}
-	if (Collide.object)
-		Collide.SetPos(Collide.object->Pos, Collide.GetObjectDistance());
+	if (Collide.GetObjectA())
+		Collide.SetPos(Collide.GetObjectA()->Pos, Collide.GetObjectDistance());
 	else if (Collide.bubble)
 	{
 		LHPoint point = Collide.bubble->Pos;
@@ -267,7 +267,7 @@ void GInterface::UpdateInterfaceCollide()
 #ifndef VERSION_BW1W100
 bool32_t GInterfaceCollide::IsObjectInteractable() const
 {
-	if (object && !object->IsInteractable())
+	if (object.Get() && !object.Get()->IsInteractable())
 		return false;
 	return true;
 }
@@ -284,7 +284,7 @@ void GInterfaceCollide::SetObject(Object* obj, float distance)
 {
 	if (obj && obj->IsInteractable() == true)
 	{
-		object = obj;
+		object.Set(obj);
 		ObjectDistance = distance;
 	}
 	else
@@ -305,7 +305,7 @@ bool32_t CheckMouseIntersection(Abode* abode)
 	LHPoint   origin;
 	GGame::g_game->GetCamera()->GetPosition(origin);
 	LHPoint direction;
-	GUtils::SetUnitDirectionVectorFromScreenPoint(LHSys::GetMouse().Pos(), &direction);
+	GUtils::SetUnitDirectionVectorFromScreenPoint(LHSystem::GetMouse().Pos(), &direction);
 	bool32_t found = false;
 	float    nearest = 0.0f;
 	for (int i = 0; i < mesh->NumPrimitives; ++i)
@@ -321,7 +321,7 @@ bool32_t CheckMouseIntersection(Abode* abode)
 			ab = b - a;
 			ac = c - a;
 			LHPoint normal = TriangleNormal(ab, ac);
-			normal.Normalise();
+			normal.Normalize();
 			float dot = normal * direction;
 			if ((float)fabs(dot) > ParallelTolerance)
 			{

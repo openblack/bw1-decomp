@@ -41,11 +41,11 @@ public:
 	// BW1W120 004df340 BW1M119 01093c10
 	static void Update();
 
-	// BW1W120 00bdf608 BW1M119 null
+	// BW1W120 00bdf608 BW1M119 0196481c
 	static TOWN_DESIRE_INFO TownDesireBeingHelped;
 	// BW1W120 00c8dc30 BW1M119 null
 	static CreatureMental* Mind;
-	// BW1W120 00c8dc34 BW1M119 null
+	// BW1W120 00c8dc34 BW1M119 01aaad4c
 	static CreatureMentalEditor* Instance;
 };
 

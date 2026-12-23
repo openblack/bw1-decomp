@@ -137,9 +137,6 @@ public:
 	virtual void SetScriptULData2(unsigned long data) { ScriptULData2 = data; }
 	// BW1WCI 0041c8f0 BW1MCI119 011826a0
 	virtual bool32_t IsStateEntryFunctionSameAs(unsigned long state, unsigned long other_state) const;
-#else
-	// BW1W120 inlined BW1M119 010073d0
-	int GetSpeed() const { return speed; }
 #endif
 	// BW1W120 0041a9f0 BW1M119 0116f250
 	virtual bool32_t MoveInFlock();

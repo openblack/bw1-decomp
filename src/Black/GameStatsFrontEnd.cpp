@@ -6,7 +6,7 @@
 #include <Lionhead/LH3DLib/development/LH3DMath.h>          /* For TWO_PI */
 #include <Lionhead/LH3DLib/development/LH3DRender.h>        /* For LH3DRender::SetRenderState */
 #include <Lionhead/LH3DLib/development/LH3DTech.h>          /* For LH3DTech::UpdateCamera */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>                 /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>                 /* For LHSys */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>                    /* For NEW */
 #include <Lionhead/LHLog/ver4.0/LHSPrintf.h>                /* For LHSPrintfW */
 #include <Lionhead/LHMultiplayer/ver4.0/LHDatabase.h>       /* For DBSTATUS_PENDING */
@@ -1198,8 +1198,8 @@ void __stdcall StatsBox::Callback(int message, SetupBox* box, SetupControl* cont
 								distance = size / distance;
 							if (distance > 1.0f)
 								distance = 900.0f / distance;
-							float ratio = (float)(SetupThing::adjusty(600) - SetupThing::adjusty(0)) /
-							              LHSys::TheSystem.screen.Height();
+							float ratio =
+								(float)(SetupThing::adjusty(600) - SetupThing::adjusty(0)) / LHSys.screen.Height();
 							if (ratio != 0.0f)
 								distance /= ratio;
 							LHPoint point;
@@ -1277,8 +1277,8 @@ void __stdcall StatsBox::Callback(int message, SetupBox* box, SetupControl* cont
 								distance = size / distance;
 							if (distance > 1.0f)
 								distance = 900.0f / distance;
-							float ratio = (float)(SetupThing::adjusty(600) - SetupThing::adjusty(0)) /
-							              LHSys::TheSystem.screen.Height();
+							float ratio =
+								(float)(SetupThing::adjusty(600) - SetupThing::adjusty(0)) / LHSys.screen.Height();
 							if (ratio != 0.0f)
 								distance /= ratio;
 							LHPoint point;
@@ -1329,12 +1329,12 @@ void __stdcall StatsBox::Callback(int message, SetupBox* box, SetupControl* cont
 	}
 }
 
-// BW1W120 0056e6a0
-static void WatchButtonCallback(SetupBox* box, SetupControl* control);
-// BW1W120 0056e6b0
-static void LeaveGameButtonCallback(SetupBox* box, SetupControl* control);
-// BW1W120 0056e720
-static void ContinueButtonCallback(SetupBox* box, SetupControl* control);
+// BW1W120 0056e6a0 BW1M119 01325490
+static void OnWatchPeoplePlay(SetupBox* box, SetupControl* control);
+// BW1W120 0056e6b0 BW1M119 013252d0
+static void OnQuitToMainMenu(SetupBox* box, SetupControl* control);
+// BW1W120 0056e720 BW1M119 01325270
+static void OnClickBackToGame(SetupBox* box, SetupControl* control);
 
 void EndGameBox::SetTab(int tab)
 {
@@ -1405,17 +1405,17 @@ void EndGameBox::Init(uint32_t width, uint32_t height,
 	LeaveGameButton = NEW(589) SetupBigButton(
 		SETUP_CONTROL_ID_NONE, 740, 530, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_LEAVE_GAME),
 		40, SETUP_TEXT_POSITION_LEFT, BBSTYLE_RIGHT_ARROW);
-	ContinueButton->ContinueButtonCallback = ContinueButtonCallback;
-	WatchButton->ContinueButtonCallback = WatchButtonCallback;
-	LeaveGameButton->ContinueButtonCallback = LeaveGameButtonCallback;
+	ContinueButton->ContinueButtonCallback = OnClickBackToGame;
+	WatchButton->ContinueButtonCallback = OnWatchPeoplePlay;
+	LeaveGameButton->ContinueButtonCallback = OnQuitToMainMenu;
 }
 
-static void WatchButtonCallback(SetupBox* box, SetupControl* control)
+static void OnWatchPeoplePlay(SetupBox* box, SetupControl* control)
 {
 	DialogBoxBase::Hide();
 }
 
-static void LeaveGameButtonCallback(SetupBox* box, SetupControl* control)
+static void OnQuitToMainMenu(SetupBox* box, SetupControl* control)
 {
 	DialogBoxBase::Hide();
 	if (GGame::g_game->SkirmishGame)
@@ -1431,7 +1431,7 @@ static void LeaveGameButtonCallback(SetupBox* box, SetupControl* control)
 	GGame::g_game->QuitGameAndGoIntoNetworkLobby();
 }
 
-static void ContinueButtonCallback(SetupBox* box, SetupControl* control)
+static void OnClickBackToGame(SetupBox* box, SetupControl* control)
 {
 	DialogBoxBase::Hide();
 }

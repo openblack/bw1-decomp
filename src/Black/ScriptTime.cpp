@@ -11,7 +11,7 @@
 #ifdef VERSION_BW1WCI
 #include <Lionhead/LH3DLib/development/LH3DTech.h> /* For LH3DTech::g_info_transform */
 #include <Lionhead/LH3DLib/development/LH3DText.h> /* For CHAR2WCHAR, struct GatheringText */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>        /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>        /* For LHSys */
 
 #include "HelpSystem.h"
 #endif
@@ -281,7 +281,7 @@ void GScript::DrawStopWatch(SCRIPT_COUNTDOWN_DRAW draw, float time, unsigned lon
 {
 	static float   digitWidth = 0.0f;
 	GatheringText* font = GatheringText::gamefont[GAME_FONT_DEFAULT];
-	size = LHSys::TheSystem.screen.width * size * (1.0f / SCRIPT_STOP_WATCH_REFERENCE_WIDTH);
+	size = LHSys.screen.width * size * (1.0f / SCRIPT_STOP_WATCH_REFERENCE_WIDTH);
 	if (size < 1.0f || font == NULL || draw == SCRIPT_COUNTDOWN_DRAW_NONE || draw >= SCRIPT_COUNTDOWN_DRAW_LAST)
 	{
 		return;
@@ -322,12 +322,12 @@ void GScript::DrawStopWatch(SCRIPT_COUNTDOWN_DRAW draw, float time, unsigned lon
 		y = border + SCRIPT_STOP_WATCH_MARGIN;
 		break;
 	case SCRIPT_COUNTDOWN_DRAW_CENTRE:
-		y = LHSys::TheSystem.screen.height * 0.5f - size * 0.5f;
+		y = LHSys.screen.height * 0.5f - size * 0.5f;
 		break;
 	case SCRIPT_COUNTDOWN_DRAW_BOTTOM_LEFT:
 	case SCRIPT_COUNTDOWN_DRAW_BOTTOM_RIGHT:
 	case SCRIPT_COUNTDOWN_DRAW_BOTTOM_CENTRE:
-		y = LHSys::TheSystem.screen.height - size - SCRIPT_STOP_WATCH_MARGIN - border;
+		y = LHSys.screen.height - size - SCRIPT_STOP_WATCH_MARGIN - border;
 		break;
 	}
 	switch (draw)
@@ -339,11 +339,11 @@ void GScript::DrawStopWatch(SCRIPT_COUNTDOWN_DRAW draw, float time, unsigned lon
 	case SCRIPT_COUNTDOWN_DRAW_CENTRE:
 	case SCRIPT_COUNTDOWN_DRAW_TOP_CENTRE:
 	case SCRIPT_COUNTDOWN_DRAW_BOTTOM_CENTRE:
-		x = LHSys::TheSystem.screen.width * 0.5f - textWidth * 0.5f;
+		x = LHSys.screen.width * 0.5f - textWidth * 0.5f;
 		break;
 	case SCRIPT_COUNTDOWN_DRAW_TOP_RIGHT:
 	case SCRIPT_COUNTDOWN_DRAW_BOTTOM_RIGHT:
-		x = LHSys::TheSystem.screen.width - textWidth - SCRIPT_STOP_WATCH_MARGIN;
+		x = LHSys.screen.width - textWidth - SCRIPT_STOP_WATCH_MARGIN;
 		break;
 	}
 	int           length = wcslen(text);

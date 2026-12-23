@@ -15,11 +15,11 @@ class CameraModeCannon : public CameraMode
 public:
 	// Static data
 
-	// BW1WCI 00cced00 BW1MCI119 null
+	// BW1WCI 00cced00 BW1MCI119 01c59a3c
 	static float CannonAlpha;
-	// BW1WCI 00cced04 BW1MCI119 null
+	// BW1WCI 00cced04 BW1MCI119 01c59a38
 	static float CannonSize;
-	// BW1WCI 00cced08 BW1MCI119 null
+	// BW1WCI 00cced08 BW1MCI119 01c59a34
 	static float CannonStrength;
 
 	uint8_t field_0x8[0x24];

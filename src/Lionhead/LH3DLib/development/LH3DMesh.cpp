@@ -21,7 +21,7 @@
 #include "LH3DTech.h"             /* For LH3DTech, Report3D */
 #include "LH3DTexture.h"          /* For LH3DTexture */
 #include "LH3DTnLData.h"          /* For LH3DTnLData */
-#include "LH3DVertexGroup.h"      /* For LH3DVertexGroup */
+#include "LH3DGroup.h"            /* For LH3DGroup */
 #include "LHMatrix.h"             /* For LHMatrix */
 #include "SRTextured.h"           /* For SRTextured */
 #include "SoftTri.h"              /* For SoftTri */
@@ -1627,8 +1627,8 @@ void LH3DPrimitive::ComputeBoundingBox(LHPoint& maxima, LHPoint& minima, int& in
 		int first = 0;
 		for (int g = 0; g < NumVertexGroups; g++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[g];
-			LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+			LH3DGroup* group = &VertexGroups[g];
+			LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
 			for (int i = first; i < first + group->vertex_count; i++)
 			{
 				LHMATRIX_TRANSFORM_POINT(point, vertex->position, *matrix);
@@ -1867,8 +1867,8 @@ void __fastcall ComputeNornal(LH3DMesh* mesh)
 			int            index = 0;
 			for (g = 0; g < primitive->NumVertexGroups; g++)
 			{
-				LH3DVertexGroup* group = &primitive->VertexGroups[g];
-				LHMatrix         matrix = LH3DMesh::g_current_list_matrix[group->BoneIndex];
+				LH3DGroup* group = &primitive->VertexGroups[g];
+				LHMatrix   matrix = LH3DMesh::g_current_list_matrix[group->BoneIndex];
 				for (k = 0; k < group->vertex_count; k++)
 				{
 					LHPoint point = primitive->GetListVertex()[index].position;
@@ -1884,8 +1884,8 @@ void __fastcall ComputeNornal(LH3DMesh* mesh)
 			int            index = 0;
 			for (g = 0; g < primitive->NumVertexGroups; g++)
 			{
-				LH3DVertexGroup* group = &primitive->VertexGroups[g];
-				LHMatrix         matrix = LH3DMesh::g_current_list_matrix[group->BoneIndex];
+				LH3DGroup* group = &primitive->VertexGroups[g];
+				LHMatrix   matrix = LH3DMesh::g_current_list_matrix[group->BoneIndex];
 				for (k = 0; k < group->vertex_count; k++)
 				{
 					LHPoint* point = &g_tmp_can_be_only_one[index];
@@ -1903,7 +1903,7 @@ void __fastcall ComputeNornal(LH3DMesh* mesh)
 				c -= g_tmp_can_be_only_one[triangle->GetB()];
 				LHPoint normal;
 				normal.CrossProduct(c, a);
-				normal.Normalise();
+				normal.Normalize();
 				AddNormal(&g_tmp_can_be_only_one[triangle->A], &normal);
 				AddNormal(&g_tmp_can_be_only_one[triangle->B], &normal);
 				AddNormal(&g_tmp_can_be_only_one[triangle->C], &normal);
@@ -1911,7 +1911,7 @@ void __fastcall ComputeNornal(LH3DMesh* mesh)
 		}
 		for (i = 0; i < g_nb_pt_cboo; i++)
 		{
-			g_can_be_only_one_normal[i].Normalise();
+			g_can_be_only_one_normal[i].Normalize();
 		}
 		for (j = 0; j < submesh->GetPrimitiveCount(); j++)
 		{
@@ -1919,8 +1919,8 @@ void __fastcall ComputeNornal(LH3DMesh* mesh)
 			int            index = 0;
 			for (g = 0; g < primitive->NumVertexGroups; g++)
 			{
-				LH3DVertexGroup* group = &primitive->VertexGroups[g];
-				LHMatrix         matrix = LH3DMesh::g_current_list_matrix[group->BoneIndex];
+				LH3DGroup* group = &primitive->VertexGroups[g];
+				LHMatrix   matrix = LH3DMesh::g_current_list_matrix[group->BoneIndex];
 				for (k = 0; k < group->vertex_count; k++)
 				{
 					LHPoint* point = &g_tmp_can_be_only_one[index];
@@ -1947,9 +1947,9 @@ void __fastcall ComputeNornal(LH3DMesh* mesh)
 			int            index = 0;
 			for (g = 0; g < primitive->NumVertexGroups; g++)
 			{
-				LH3DVertexGroup* group = &primitive->VertexGroups[g];
-				LHMatrix         matrix = LH3DMesh::g_current_list_matrix[group->BoneIndex];
-				LHMatrix         inverse;
+				LH3DGroup* group = &primitive->VertexGroups[g];
+				LHMatrix   matrix = LH3DMesh::g_current_list_matrix[group->BoneIndex];
+				LHMatrix   inverse;
 				inverse.SetInverse(matrix);
 				inverse.GetPos().SetNull();
 				for (k = 0; k < group->vertex_count; k++)
@@ -1995,7 +1995,7 @@ void __fastcall ComputeNornal(LH3DMesh* mesh)
 					c -= primitive->GetListVertex()[triangle->GetB()].position;
 					LHPoint normal;
 					normal.CrossProduct(c, a);
-					normal.Normalise();
+					normal.Normalize();
 					AddNormal(&primitive->Vertices[triangle->A], &normal);
 					AddNormal(&primitive->Vertices[triangle->B], &normal);
 					AddNormal(&primitive->Vertices[triangle->C], &normal);
@@ -2004,7 +2004,7 @@ void __fastcall ComputeNornal(LH3DMesh* mesh)
 		}
 		for (i = 0; i < g_nb_pt_cboo; i++)
 		{
-			g_can_be_only_one_normal[i].Normalise();
+			g_can_be_only_one_normal[i].Normalize();
 		}
 		for (i = 0; i < mesh->GetSubmeshCount(); i++)
 		{
@@ -2045,13 +2045,13 @@ void LH3DMesh::ComputeVerticesIn3DWorld()
 			LH3DVertex*    vertex = primitive->Vertices;
 			for (int g = 0; g < primitive->NumVertexGroups; g++)
 			{
-				LH3DVertexGroup* group = &primitive->VertexGroups[g];
-				LHMatrix         matrix;
+				LH3DGroup* group = &primitive->VertexGroups[g];
+				LHMatrix   matrix;
 				matrix.Set(g_current_matrix[group->BoneIndex]);
 				for (uint32_t j = first; j < first + group->vertex_count; j++)
 				{
 					matrix.TransformPoint(vertex->position);
-					vertex->normal.Normalise();
+					vertex->normal.Normalize();
 					vertex++;
 				}
 				first += group->vertex_count;
@@ -2109,8 +2109,8 @@ void LH3DMesh::ComputeVerticesIn3DLocal()
 			LH3DVertex*    vertex = primitive->Vertices;
 			for (int g = 0; g < primitive->NumVertexGroups; g++)
 			{
-				LH3DVertexGroup* group = &primitive->VertexGroups[g];
-				LHMatrix         matrix;
+				LH3DGroup* group = &primitive->VertexGroups[g];
+				LHMatrix   matrix;
 				matrix.Set(g_current_matrix[group->BoneIndex]);
 				matrix.SetInverse();
 				for (uint32_t j = first; j < first + group->vertex_count; j++)
@@ -2179,13 +2179,13 @@ int __fastcall LH3DMesh::DrawLightMap(SubMeshDrawData* draw_data, int num_draw_d
                                       bool32_t reverse_winding, bool check_mouse)
 {
 	g_current_matrix = g_current_list_matrix;
-	LHCoord screen = LHSys::TheSystem.mouse.Pos();
+	LHCoord screen = LHSys.mouse.Pos();
 	int     mouse_x = screen.x;
 	int     mouse_y = screen.y;
 	LH3DObject::g_selected_px = mouse_x;
 	LH3DObject::g_selected_py = mouse_y;
-	int width = LHSys::TheSystem.screen.width;
-	int height = LHSys::TheSystem.screen.height;
+	int width = LHSys.screen.width;
+	int height = LHSys.screen.height;
 	LH3DRender::Set2ndTex(mode, NULL, false);
 	LH3DRender::SetRenderState(D3DRENDERSTATE_WRAP1, 0);
 	LH3DRender::g_b_need_tilling = true;

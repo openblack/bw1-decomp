@@ -49,6 +49,16 @@ struct LHRegion
 		start.Set(x, y);
 		end.Set(x + width - 1, y + height - 1);
 	}
+	// BW1W120 inlined BW1M119 010a55b0
+	void SetXYWH(long x, long y, unsigned long width, unsigned long height)
+	{
+		start.Set(x, y);
+		end.Set(x + width - 1, y + height - 1);
+	}
+	// BW1W120 inlined BW1M119 012baec0
+	void SetHeight(unsigned long height) { end.y = start.y + height; }
+	// BW1W120 inlined BW1M119 012baf00
+	void SetWidth(unsigned long width) { end.x = start.x + width; }
 	// BW1W120 007deab0 BW1M119 0114cbe0 (LHCombined Release)
 	int CoordInRegion(const LHCoord& coord) const;
 	// BW1W120 007deae0 BW1M119 0114cb00 (LHCombined Release)
@@ -56,7 +66,9 @@ struct LHRegion
 	// BW1W120 007deb20 BW1M119 0114ca60 (LHCombined Release)
 	void BoundWithRegion(LHRegion* other);
 	// BW1W120 007ded80 BW1M119 0114c340 (LHCombined Release)
-	void GetRect(tagRECT* out) const;
+	void GetRect(tagRECT* out);
+	// BW1W120 007deda0 BW1M119 0114c2d0 (LHCombined Release)
+	void Set(tagRECT* rect);
 };
 static_assert(sizeof(LHRegion) == 0x10, "Data type is of wrong size");
 

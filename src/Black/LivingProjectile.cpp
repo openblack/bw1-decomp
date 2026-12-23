@@ -46,7 +46,7 @@ void Living::AddToDanceGroup(DanceGroup* group)
 	{
 		dance_group = group;
 		DanceIndex = group->Dancers.count;
-		group->Dancers.AddToEnd(this);
+		group->Dancers.AddToLast(this);
 	}
 }
 

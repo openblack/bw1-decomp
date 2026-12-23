@@ -204,7 +204,7 @@ void Villager::FootballAttackerDribbleProcess(Football* football)
 			LHPoint goalPoint = football->GetGoalPosition(football->IsPlayerOnHomeTeam(this)).GetLHPoint();
 			LHPoint direction = goalPoint - myPoint;
 			float   dist = direction.GetNorme();
-			direction.Normalise();
+			direction.Normalize();
 			LHPoint   kickPoint = myPoint + direction * (dist * 0.2f);
 			MapCoords kickPos(kickPoint);
 			football->PerturbTarget(&kickPos, this);
@@ -229,7 +229,7 @@ void Villager::FootballAttackerMoveToBePassedProcess(Football* football)
 	LHPoint across;
 	across.x = -along.z;
 	across.z = along.x;
-	across.Normalise();
+	across.Normalize();
 	LHPoint   base = from + along * (GAME_FLOAT_RAND(247, 0.2f) + 0.6);
 	LHPoint   target = base + across * (GAME_FLOAT_RAND(248, 18.0f) - 9.0f);
 	MapCoords targetPos;
@@ -453,7 +453,7 @@ void Villager::FootballDefenderDribbleProcess(Football* football)
 			LHPoint goalPoint = football->GetGoalPosition(football->IsPlayerOnHomeTeam(this)).GetLHPoint();
 			LHPoint direction = goalPoint - myPoint;
 			float   dist = direction.GetNorme();
-			direction.Normalise();
+			direction.Normalize();
 			LHPoint   kickPoint = myPoint + direction * (dist * 0.2f);
 			MapCoords kickPos(kickPoint);
 			football->PerturbTarget(&kickPos, this);
@@ -896,7 +896,7 @@ bool32_t Villager::FootballMoveToBall()
 		int result = MoveTo();
 		if (result == MOVE_TO_STATES_REACHED_DESTINATION)
 		{
-			SetTopStateToFinal();
+			PopFromAgenda();
 		}
 		return result;
 	}

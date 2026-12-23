@@ -28,7 +28,7 @@
 #include <Lionhead/LH3DLib/development/TShadowInfo.h>       /* For struct TShadowInfo */
 #include <Lionhead/LHAudio/ver7.0/LH_SamplePlayOptions.h>   /* For struct LH_SamplePlayOptions */
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>                /* For LHFileLength, LHLoadData, LHSaveData */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>                 /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>                 /* For LHSys */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>                    /* For NEW */
 #include <Lionhead/LHMultiplayer/ver4.0/LHSession.h>        /* For LHSession::GetUserData */
 #include <chlasm/AllMeshes.h>                               /* For MSH_O_ARK */
@@ -252,7 +252,7 @@ void LoadBMPSymbol(HBITMAP bitmap, uint8_t* symbol)
 	info.Header.biCompression = BI_RGB;
 	info.Header.biSize = sizeof(info.Header);
 
-	HDC     screenDC = GetWindowDC(LHSys::TheSystem.screen.MsWindowHandle);
+	HDC     screenDC = GetWindowDC(LHSys.screen.MsWindowHandle);
 	HBITMAP section = CreateDIBSection(screenDC, (BITMAPINFO*)&info, DIB_RGB_COLORS, (void**)&bits, NULL, 0);
 	HDC     destDC = CreateCompatibleDC(NULL);
 	HDC     sourceDC = CreateCompatibleDC(NULL);
@@ -271,7 +271,7 @@ void LoadBMPSymbol(HBITMAP bitmap, uint8_t* symbol)
 	}
 	if (screenDC != NULL)
 	{
-		ReleaseDC(LHSys::TheSystem.screen.MsWindowHandle, screenDC);
+		ReleaseDC(LHSys.screen.MsWindowHandle, screenDC);
 	}
 	if (destDC != NULL)
 	{
@@ -951,14 +951,14 @@ void Intro::SetPosKiddos(LHPoint* pos)
 	{
 		return;
 	}
-	ExtraBone* bones = (ExtraBone*)Hand->GetMesh()->GetEBoneData();
+	ExtraBone* bones = (ExtraBone*)Hand->GetMesh()->GetExtraBoneData();
 	if (bones == NULL)
 	{
 		return;
 	}
 	Hand->GetCurrentAnim()->SetTransform(LH3DMesh::GetListMatrix(), Hand->GetMesh(), Hand->GetCurrentCycleTime(),
 	                                     Hand->matrix);
-	LHMatrix matrix = LH3DMesh::g_current_list_matrix[((ExtraBone*)Hand->GetMesh()->GetEBoneData())->BoneIndex[0]];
+	LHMatrix matrix = LH3DMesh::g_current_list_matrix[((ExtraBone*)Hand->GetMesh()->GetExtraBoneData())->BoneIndex[0]];
 	matrix.PreMultiply(bones->Matrix[0]);
 	static float kiddosHeight = 0.65f;
 	matrix._42 -= kiddosHeight;

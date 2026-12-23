@@ -30,7 +30,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 006c85a0 BW1M119 014842b0
+	// BW1W120 006c85c0 BW1M119 014842b0
 	virtual ~Particle3DAnim();
 	// BW1W120 006c8580 BW1M119 0142c4a0
 	virtual char* GetDebugText();

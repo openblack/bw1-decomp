@@ -22,7 +22,7 @@
 #ifdef VERSION_BW1WCI
 // BW1WCI 006fc5c0 BW1MCI119 null
 bool32_t IsBlockedOrEdge(int z, int x, LandAvoidCell* map);
-// BW1WCI 006fcf40 BW1MCI119 null
+// BW1WCI 006fcf40 BW1MCI119 inlined
 bool32_t HasIslandNeighbour(int z, int x, int island);
 #endif
 

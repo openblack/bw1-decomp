@@ -38,7 +38,7 @@ public:
 	// BW1W120 inlined BW1M119 012b1b00
 	uint32_t& GetSizeRef() { return size; }
 
-	// BW1W120 inlined BW1M119 012b1880
+	// BW1W120 006e4e30 BW1M119 0113d380
 	void Push(T value)
 	{
 		LHDynamicStackNode<T>* node = new LHDynamicStackNode<T>(value, head);
@@ -76,7 +76,7 @@ public:
 		}
 	}
 
-	// BW1W120 inlined BW1M119 012b0e30
+	// BW1W120 006e4e60 BW1M119 0113d880
 	T GetNthMember(uint32_t n)
 	{
 		for (LHDynamicStackNode<T>* node = head; node != NULL; node = node->next)

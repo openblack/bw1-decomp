@@ -40,13 +40,12 @@ struct LHSpriteList
 	// Constructors
 
 	// BW1W120 007e89f0
-	LHSpriteList() { Set(NULL, 0); }
+	LHSpriteList() { Init(NULL, 0); }
 
 	// Non-virtual methods
 
-	// (comdat, emitted from LHScript.cpp) TODO: fabricated name
-	// BW1W120 007e8a00
-	void Set(LHSprite* sprites, long count)
+	// BW1W120 007e8a00 BW1M119 01153350 (LHCombined Release)
+	void Init(LHSprite* sprites, long count)
 	{
 		Sprites = sprites;
 		Count = count;

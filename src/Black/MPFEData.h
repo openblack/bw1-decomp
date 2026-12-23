@@ -355,9 +355,9 @@ public:
 	// BW1W120 00624170 BW1M119 null
 	void D_UpdateBoxCaption();
 #endif
-	// BW1W120 00624de0 BW1M119 null
+	// BW1W120 00624de0 BW1M119 inlined
 	void D_BeginPlayerEnumeration();
-	// BW1W120 00626180 BW1M119 null
+	// BW1W120 00626180 BW1M119 inlined
 	void D_GetPlayerInfoFromDatabase(MPFEPlayerDetails* player);
 	// BW1W120 006261b0 BW1M119 0139a5a0
 	void D_GetPlayerClanInfoFromDatabase(MPFEPlayerDetails* player);

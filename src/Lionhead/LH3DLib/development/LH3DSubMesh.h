@@ -65,7 +65,7 @@ struct LH3DSubMesh
 	uint32_t GetStatus() { return Status; }
 	// BW1W120 inlined BW1M119 01079ee0 (LHCombined Release)
 	bool IsPhysics() { return Physics; }
-	// BW1W120 inlined BW1M119 0100e660 (LHCombined Release)
+	// BW1W120 00693330 BW1M119 0100e660 (LHCombined Release)
 	long GetVerticesCount()
 	{
 		long count = 0;

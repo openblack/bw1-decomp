@@ -8,6 +8,7 @@
 #include "MultiplayerDatabase.h"
 
 #include <stdio.h>  /* For sprintf */
+#include <stdlib.h> /* For atof, atol */
 #include <string.h> /* For memcpy, memset, strlen */
 #include <uchar.h>  /* For char16_t, used by LHNetBase.h */
 
@@ -25,6 +26,7 @@
 #include "InterfaceStatus.h"   /* For GInterfaceStatus::GetInterface */
 #include "LHNetBase.h"         /* For LHNetBase::Instance */
 #include "MPFEStartGameData.h" /* For MPFEStartGameData::EncodeDataCreatureMemoryForUploading */
+#include "Network.h"           /* For NETWORK_DATA_PACKET_SCORES */
 #include "StatsDatabase.h"     /* For class StatsDatabase */
 #include "ZipData.h"           /* For class ZipData */
 
@@ -32,7 +34,10 @@
 
 #if defined(VERSION_BW1W100) || defined(VERSION_BW1W110)
 #undef ORIGINAL_LINE
-#define ORIGINAL_LINE(line) ((line) - ((line) < 184 ? 0 : 2))
+#define ORIGINAL_LINE(line) ((line) - ((line) < 184 ? 0 : (line) < 245 ? 2 : 8))
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - ((line) < 245 ? 0 : 2))
 #endif
 
 MultiplayerDatabase::MultiplayerDatabase()
@@ -81,6 +86,33 @@ void MultiplayerDatabase::FreeResult(int status)
 	}
 }
 
+bool MultiplayerDatabase::DecodeCreditsString(float* credits, char** data, int count)
+{
+	for (int i = 0; i < count; i++)
+	{
+		unsigned long userId = atol(data[i * 2]);
+		if (userId == 0)
+		{
+			return false;
+		}
+		if (LHNetBase::Instance.Session == NULL)
+		{
+			return false;
+		}
+		for (int team = 0; team < LH_MAX_TEAMS; team++)
+		{
+			for (int member = 0; member < LH_MAX_TEAM_MEMBERS; member++)
+			{
+				if (LHNetBase::Instance.Session->GamePlayerInfo[team][member].UserID == userId)
+				{
+					credits[team * LH_MAX_TEAM_MEMBERS + member] = atof(data[i * 2 + 1]);
+				}
+			}
+		}
+	}
+	return true;
+}
+
 uint32_t MultiplayerDatabase::ReceiveReturnData()
 {
 	return 0;
@@ -91,26 +123,30 @@ uint32_t MultiplayerDatabase::Refresh()
 	uint32_t result;
 	if (Status == MULTIPLAYER_DATABASE_RESULT_IDLE)
 	{
-		return MULTIPLAYER_DATABASE_RESULT_IDLE;
+		result = MULTIPLAYER_DATABASE_RESULT_IDLE;
 	}
-	DBSTATUS status = db_get_status_async(Info);
-	switch (status)
+	else
 	{
-	case DBSTATUS_COMPLETE:
-		result = MULTIPLAYER_DATABASE_RESULT_COMPLETE;
-		Status = MULTIPLAYER_DATABASE_RESULT_IDLE;
-		ReceiveReturnData();
-		FreeResult(status);
-		DeleteTransaction();
-		break;
-	case DBSTATUS_ERROR:
-		Info->Reset();
-		result = MULTIPLAYER_DATABASE_RESULT_ERROR;
-		Status = MULTIPLAYER_DATABASE_RESULT_IDLE;
-		DeleteTransaction();
-		break;
-	case DBSTATUS_PENDING:
-		return Status = MULTIPLAYER_DATABASE_RESULT_PENDING;
+		DBSTATUS status = db_get_status_async(Info);
+		switch (status)
+		{
+		case DBSTATUS_COMPLETE:
+			result = MULTIPLAYER_DATABASE_RESULT_COMPLETE;
+			Status = MULTIPLAYER_DATABASE_RESULT_IDLE;
+			ReceiveReturnData();
+			FreeResult(status);
+			DeleteTransaction();
+			break;
+		case DBSTATUS_ERROR:
+			Info->Reset();
+			result = MULTIPLAYER_DATABASE_RESULT_ERROR;
+			Status = MULTIPLAYER_DATABASE_RESULT_IDLE;
+			DeleteTransaction();
+			break;
+		case DBSTATUS_PENDING:
+			result = Status = MULTIPLAYER_DATABASE_RESULT_PENDING;
+			break;
+		}
 	}
 	return result;
 }
@@ -190,4 +226,24 @@ uint32_t StatsDatabase::Send()
 	}
 	Info->Reset();
 	return MULTIPLAYER_DATABASE_RESULT_ERROR;
+}
+
+uint32_t StatsDatabase::ReceiveReturnData()
+{
+	unsigned long numRows = 0;
+	unsigned long numColumns = 0;
+	char**        data = NULL;
+	LH_RETURN     result = db_get_result(GGame::g_game->stats_database.Info, &numColumns, &numRows, &data);
+	if (result == LH_OK)
+	{
+		char* credits = NEW(245) char[LH_MAX_TEAMS * LH_MAX_TEAM_MEMBERS * sizeof(float)];
+		if (GGame::g_game->stats_database.DecodeCreditsString((float*)credits, data, numRows) &&
+		    LHNetBase::Instance.Session != NULL)
+		{
+			LHNetBase::Instance.Session->SendDataPacketToAllGamePlayers(
+				NETWORK_DATA_PACKET_SCORES, credits, LH_MAX_TEAMS * LH_MAX_TEAM_MEMBERS * sizeof(float));
+		}
+		delete[] credits;
+	}
+	return result;
 }

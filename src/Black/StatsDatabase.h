@@ -13,6 +13,8 @@ public:
 
 	// BW1W120 006338f0 BW1M119 01113130
 	virtual uint32_t Send();
+	// BW1W120 00633980 BW1M119 01113030
+	virtual uint32_t ReceiveReturnData();
 
 	// Constructors
 

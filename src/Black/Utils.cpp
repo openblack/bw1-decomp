@@ -14,7 +14,7 @@
 #include <Lionhead/LH3DLib/development/LH3DMesh.h> /* For struct LH3DMesh */
 #include <Lionhead/LH3DLib/development/LH3DTech.h>
 #include <LHALL/Released/Headers/LHReleasedOSFile.h> /* For class LHReleasedOSFile */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>          /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>          /* For LHSys */
 
 #include "MapCoords.h"
 #include "Abode.h"
@@ -83,7 +83,7 @@ static float SigmoidTable[41] = {
 
 // BW1W120 0074cd10 BW1M119 null
 long GetDistance(const MapCoords& from, const JustMapXZ& to);
-// BW1W120 0074db00 BW1M119 null
+// BW1W120 0074db00 BW1M119 inlined
 unsigned long Log2(unsigned long value);
 // BW1W120 0074f030 BW1M119 null
 float GetMesh2DRadius(LH3DMesh* mesh, float scale);
@@ -540,15 +540,15 @@ void GUtils::SpiralIncrement(MapCoords& pos, long& x, long& z, float step)
 
 void GUtils::DrawTextBox(long x, long y, char* text)
 {
-	long      height = LHSys::TheSystem.text.StringHeight(text, NULL) + 2 * TEXT_BOX_BEVEL;
-	long      width = LHSys::TheSystem.text.StringWidth(text, NULL) + 2 * TEXT_BOX_BEVEL;
+	long      height = LHSys.text.StringHeight(text, NULL) + 2 * TEXT_BOX_BEVEL;
+	long      width = LHSys.text.StringWidth(text, NULL) + 2 * TEXT_BOX_BEVEL;
 	LHPixel16 edge;
 	edge.Set(TEXT_BOX_EDGE_SHADE, TEXT_BOX_EDGE_SHADE, TEXT_BOX_EDGE_SHADE);
 	LHPixel16 fill;
 	fill.Set(TEXT_BOX_FILL_SHADE, TEXT_BOX_FILL_SHADE, TEXT_BOX_FILL_SHADE);
-	LHSys::TheSystem.draw.EmbossedBox16(x, y - height, x + width, y, fill, edge, TEXT_BOX_LIGHT_DIRECTION,
-	                                    TEXT_BOX_BEVEL, LH_DRAW_STYLE_BLEND);
-	LHSys::TheSystem.text.Draw(x + TEXT_BOX_BEVEL, y - height + TEXT_BOX_BEVEL, text, 1);
+	LHSys.draw.EmbossedBox16(x, y - height, x + width, y, fill, edge, TEXT_BOX_LIGHT_DIRECTION, TEXT_BOX_BEVEL,
+	                         LH_DRAW_STYLE_BLEND);
+	LHSys.text.Draw(x + TEXT_BOX_BEVEL, y - height + TEXT_BOX_BEVEL, text, 1);
 }
 
 int __cdecl GUtils::CompareDescending(const void* a, const void* b)
@@ -725,7 +725,7 @@ char* GUtils::GetFileNameFromDialog(bool32_t open, char* title, char* path, char
 	else
 		filename = path;
 	ofn.lStructSize = sizeof(OPENFILENAME);
-	ofn.hwndOwner = LHSys::TheSystem.screen.MsWindowHandle;
+	ofn.hwndOwner = LHSys.screen.MsWindowHandle;
 	ofn.hInstance = NULL;
 	ofn.lpstrFilter = NULL;
 	ofn.lpstrCustomFilter = NULL;
@@ -759,7 +759,7 @@ char* GUtils::GetFileNameFromDialog(bool32_t open, char* title, char* path, char
 		break;
 	}
 	SetCurrentDirectory(current_directory);
-	LHSys::TheSystem.mouse.Buttons &= ~(LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN);
+	LHSys.mouse.Buttons &= ~(LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN);
 	return ofn.lpstrFile;
 }
 #endif

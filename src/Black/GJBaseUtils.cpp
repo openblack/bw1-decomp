@@ -144,7 +144,7 @@ bool GJUtils::FindIntersect(const TSphere& sphere, const LHPoint& from, const LH
 	*intersect = to;
 	LHPoint        direction = to - from;
 	const LHPoint& centre = sphere.Center;
-	float          length = direction.Normalise();
+	float          length = direction.Normalize();
 	LHPoint        offset = from - centre;
 	float          a = direction * direction;
 	float          b = 2.0f * (offset * direction);
@@ -187,7 +187,7 @@ bool GJUtils::FindIntersect(const TSphere& sphere, const LHPoint& from, const LH
 void GJUtils::DeflectOffSphere(const TSphere& sphere, const LHPoint& point, LHPoint* velocity)
 {
 	LHPoint normal = point - sphere.Center;
-	normal.Normalise();
+	normal.Normalize();
 	*velocity -= normal * 2.0f * (normal * *velocity);
 }
 

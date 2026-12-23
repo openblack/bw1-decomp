@@ -21,7 +21,6 @@
 #include "CitadelHeart.h"               /* For struct CitadelHeart */
 #include "ColourConstants.h"            /* For White */
 #include "Creature.h"                   /* For struct Creature */
-#include "CreatureActionIndices.h"      /* For struct CreatureActionIndices */
 #include "CreatureActionInfo.h"         /* For struct CreatureActionInfo */
 #include "CreatureAgenda.h"             /* For struct CreatureAgenda */
 #include "CreatureAttitudeToCreature.h" /* For struct CreatureAttitudeToCreature */
@@ -184,7 +183,7 @@ CreatureActionTableEntry CreatureAgenda::ActionTable[NUM_CREATURE_ACTIONS] = {
 	{"LookAtFlyingObject", NULL, &CreatureAgenda::ConstructSubActionsForLookAtFlyingObject, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_LOOK_AT_FLYING_OBJECT
 	{"SitDown", &Creature::CreatureHasntRestedRecently, &CreatureAgenda::ConstructSubActionsForSitDown, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_SIT
 	{"LookAtCamera", NULL, &CreatureAgenda::ConstructSubActionsForLookAtCamera, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_LOOK_AT_CAMERA
-	{"BuildHome", &Creature::IsHomeUnderConstruction, &CreatureAgenda::ConstructSubActionsForBuildHome, MAGIC_TYPE_NONE, NULL, &GameThingWithPos::CanBeUsedForBuildingHomeByCreature, &GameThingWithPos::CanBePickedUpByCreature, &GameThingWithPos::AttitudeToCreatureNone, 1, NULL}, // CREATURE_BUILD_HOME
+	{"BuildHome", &Creature::HasHomeBeenCreatedButNotBuilt, &CreatureAgenda::ConstructSubActionsForBuildHome, MAGIC_TYPE_NONE, NULL, &GameThingWithPos::CanBeUsedForBuildingHomeByCreature, &GameThingWithPos::CanBePickedUpByCreature, &GameThingWithPos::AttitudeToCreatureNone, 1, NULL}, // CREATURE_BUILD_HOME
 	{"BringHome", NULL, &CreatureAgenda::ConstructSubActionsForBringHome, MAGIC_TYPE_NONE, &GameThingWithPos::CanBeBroughtHomeByCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_BRING_HOME
 	{"SleepAtPos", NULL, &CreatureAgenda::ConstructSubActionsForSleepAtPos, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_SLEEP_AT_POS
 	{"ShowLearntLesson", NULL, &CreatureAgenda::ConstructSubActionsForShowLearntLesson, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_SHOW_LEARNT_LESSON
@@ -442,7 +441,7 @@ MAGIC_TYPE CreatureImpressiveSpells::Spells[NUM_CREATURE_IMPRESSIVE_SPELLS] = {
 };
 // clang-format on
 
-bool32_t Creature::IsHomeUnderConstruction(CreaturePlan& plan, CREATURE_ACTION action)
+bool32_t Creature::HasHomeBeenCreatedButNotBuilt(CreaturePlan& plan, CREATURE_ACTION action)
 {
 	if (HomeFootPrint && !HasFinishedBuildingHome())
 	{
@@ -1144,26 +1143,15 @@ int CreatureAgenda::ConstructSubActionsForCastImpressiveSpell(unsigned long para
 	{
 		MAGIC_TYPE      type = CreatureImpressiveSpells::Spells[i];
 		CreatureMental* mind = creature->mind;
-#if !defined(VERSION_BW1W120) && !defined(VERSION_BW1W130)
 		if (mind->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_MAGIC, type) &&
 		    Creature::ImpressiveSpellDoneWhen[i] <= oldest)
 		{
 			oldest = Creature::ImpressiveSpellDoneWhen[i];
-#else
-		if (mind->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_MAGIC, type) &&
-		    CreatureImpressiveSpells::DoneWhen[i] <= oldest)
-		{
-			oldest = CreatureImpressiveSpells::DoneWhen[i];
-#endif
 			spell = type;
 			which = i;
 		}
 	}
-#if !defined(VERSION_BW1W120) && !defined(VERSION_BW1W130)
 	Creature::ImpressiveSpellDoneWhen[which] = GGame::g_game->data.GameTurn;
-#else
-	CreatureImpressiveSpells::DoneWhen[which] = GGame::g_game->data.GameTurn;
-#endif
 	if (spell != MAGIC_TYPE_NONE)
 	{
 		SubActionAgenda.AddCastSpellSubAction(CurrentPlan.ObjectToActOn, spell);
@@ -4552,7 +4540,7 @@ int CreatureAgenda::ConstructSubActionsForEnterCitadel(unsigned long param_1)
 				LHPoint myPos = creature->GetCreature3D()->GetPos();
 				LHPoint direction = heartPos - myPos;
 				float   distance = direction.GetNorme() - 1.3f * heart->GetRoutePlanRadius(creature);
-				direction.Normalise();
+				direction.Normalize();
 				LHPoint target = myPos + direction * distance;
 				SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
 				                                 NEW(3755) SubArgumentPointAndFloat(target, creature->GetHeight()),

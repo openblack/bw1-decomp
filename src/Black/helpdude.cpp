@@ -14,7 +14,7 @@
 #include <Lionhead/LH3DLib/development/LH3DSubMesh.h>
 #include <Lionhead/LH3DLib/development/LH3DTech.h>
 #include <Lionhead/LH3DLib/development/LH3DVertex.h>
-#include <Lionhead/LH3DLib/development/LH3DVertexGroup.h>
+#include <Lionhead/LH3DLib/development/LH3DGroup.h>
 #include <Lionhead/LH3DLib/development/LHRandom.h>
 #include <Lionhead/LHAudio/ver7.0/LH_AudioSystem.h>
 #include <Lionhead/LHAudio/ver7.0/LH_SampleInfo.h>
@@ -594,38 +594,38 @@ void HoverZone::Draw()
 
 	const LHColor& colour = Strength > 0.0f ? LHColor(255, 255, 255) : LHColor(255, 0, 0);
 
-	int  halfWidth = LHSys::GetScreen().width >> 1;
-	int  halfHeight = LHSys::GetScreen().height >> 1;
+	int  halfWidth = LHSystem::GetScreen().width >> 1;
+	int  halfHeight = LHSystem::GetScreen().height >> 1;
 	long radius = (long)(halfWidth * InnerRadius);
 	long cy = (long)(halfWidth * Y + halfHeight);
 	long cx = (long)((X + 1.0f) * halfWidth);
-	if (LHSys::GetScreen().depth == 16)
+	if (LHSystem::GetScreen().depth == 16)
 	{
 		ColourCopy copy;
 		copy.colour = colour;
 		LHPixel16 pixel;
 		pixel.Set(copy.colour);
-		LHSys::GetDraw().Circle16(cx, cy, radius, pixel, 1);
+		LHSystem::GetDraw().Circle16(cx, cy, radius, pixel, 1);
 	}
 	else
 	{
-		LHSys::GetDraw().Circle24(cx, cy, radius, colour, 1);
+		LHSystem::GetDraw().Circle24(cx, cy, radius, colour, 1);
 	}
 
 	radius = (long)(halfWidth * OuterRadius);
 	cy = (long)(halfWidth * Y + halfHeight);
 	cx = (long)((X + 1.0f) * halfWidth);
-	if (LHSys::GetScreen().depth == 16)
+	if (LHSystem::GetScreen().depth == 16)
 	{
 		ColourCopy copy;
 		copy.colour = colour;
 		LHPixel16 pixel;
 		pixel.Set(copy.colour);
-		LHSys::GetDraw().Circle16(cx, cy, radius, pixel, 1);
+		LHSystem::GetDraw().Circle16(cx, cy, radius, pixel, 1);
 	}
 	else
 	{
-		LHSys::GetDraw().Circle24(cx, cy, radius, colour, 1);
+		LHSystem::GetDraw().Circle24(cx, cy, radius, colour, 1);
 	}
 }
 
@@ -659,21 +659,21 @@ void EyeBlinker::Interp(EyeBlinker* from, EyeBlinker* to, float t)
 }
 
 #ifndef VERSION_BW1W100
-LipSyncKey LipSyncKey::Interp(LipSyncKey* from, LipSyncKey* to, float time, int count)
+VoiceKey VoiceKey::Interp(VoiceKey* from, VoiceKey* to, float time, int count)
 {
 	if (time <= from->Time)
 	{
-		LipSyncKey key = *from;
+		VoiceKey key = *from;
 		key.Time = time;
 		return key;
 	}
 	if (time >= to->Time)
 	{
-		LipSyncKey key = *to;
+		VoiceKey key = *to;
 		key.Time = time;
 		return key;
 	}
-	LipSyncKey key;
+	VoiceKey key;
 	key.Time = time;
 	float t = (time - from->Time) / (to->Time - from->Time);
 	for (int i = 0; i < count; i++)
@@ -722,7 +722,7 @@ void EyeBlinker::Update(EyePositions* out, EyePositions* in, float* timer, float
 	*timer = time;
 }
 
-const char* HelpDude::EmotionNames[HELPDUDE_EMOTIONS] = {
+const char* HelpDude::EmotionNames[HELPDUDE_EMOTION_LAST] = {
 	"Normal", "Pleased", "Displeased", "Sad", "Sarcastic", "Afraid", "Confused", "Furious",
 };
 
@@ -1123,9 +1123,9 @@ void HelpDude::ApplyAnimFrame(int anim, int frame)
 
 void HelpDude::SetPos(const LHCoord& pos)
 {
-	int   halfWidth = LHSys::GetScreen().width >> 1;
+	int   halfWidth = LHSystem::GetScreen().width >> 1;
 	float x = (float)(pos.x - halfWidth) / (float)halfWidth;
-	float y = (float)(pos.y - (LHSys::GetScreen().height >> 1)) / (float)halfWidth;
+	float y = (float)(pos.y - (LHSystem::GetScreen().height >> 1)) / (float)halfWidth;
 	HoverX.SetPosition(x);
 	HoverY.SetPosition(y);
 	ResetTrail();
@@ -1174,9 +1174,9 @@ void HelpDude::UpdateClingEdge()
 
 void HelpDude::FlyTo2D(const LHCoord& pos, float time, bool clamp)
 {
-	int   halfWidth = LHSys::GetScreen().width >> 1;
+	int   halfWidth = LHSystem::GetScreen().width >> 1;
 	float x = (float)(pos.x - halfWidth) / (float)halfWidth;
-	float y = (float)(pos.y - (LHSys::GetScreen().height >> 1)) / (float)halfWidth;
+	float y = (float)(pos.y - (LHSystem::GetScreen().height >> 1)) / (float)halfWidth;
 	Sethoverx(x, time, clamp);
 	Sethovery(y, time, clamp);
 	ClingX = x;
@@ -1231,8 +1231,8 @@ void HelpDude::PlayAnimAtPos(float x, float y, ANIMLIST anim, float speed)
 void HelpDude::PointAt2D(const LHCoord& pos)
 {
 	PointOffScreen = false;
-	int   halfWidth = LHSys::GetScreen().width >> 1;
-	float y = (float)(pos.y - (LHSys::GetScreen().height >> 1)) / (float)halfWidth;
+	int   halfWidth = LHSystem::GetScreen().width >> 1;
+	float y = (float)(pos.y - (LHSystem::GetScreen().height >> 1)) / (float)halfWidth;
 	float x = (float)(pos.x - halfWidth) / (float)halfWidth;
 	PointX = x;
 	PointY = y;
@@ -1264,12 +1264,12 @@ void HelpDude::LookAtInHoverPlane(LHPoint* pos)
 
 void HelpDude::ProcessLookAt(float dt, bool busy, bool other_visible, bool face_camera, LHPoint* look_target)
 {
-	int   halfWidth = LHSys::GetScreen().width >> 1;
-	int   halfHeight = LHSys::GetScreen().height >> 1;
+	int   halfWidth = LHSystem::GetScreen().width >> 1;
+	int   halfHeight = LHSystem::GetScreen().height >> 1;
 	int   alternative = HELPDUDE_LOOK_AHEAD;
 	int   look = LookMode;
-	float dx = (float)((LHSys::GetMouse().Pos().x - halfWidth) / halfWidth) - HoverX.GetCurrentValue();
-	float dy = (float)((LHSys::GetMouse().Pos().y - halfHeight) / halfHeight) - HoverY.GetCurrentValue();
+	float dx = (float)((LHSystem::GetMouse().Pos().x - halfWidth) / halfWidth) - HoverX.GetCurrentValue();
+	float dy = (float)((LHSystem::GetMouse().Pos().y - halfHeight) / halfHeight) - HoverY.GetCurrentValue();
 	float mouseDistance = (float)sqrt(dx * dx + dy * dy);
 	switch (LookMode)
 	{
@@ -1382,7 +1382,7 @@ void HelpDude::ProcessLookAt(float dt, bool busy, bool other_visible, bool face_
 		break;
 	}
 	case HELPDUDE_LOOK_MOUSE: {
-		LHCoord mouse = LHSys::GetMouse().Pos();
+		LHCoord mouse = LHSystem::GetMouse().Pos();
 		LH3DTech::Get3DPointFromScreen(mouse, target, Depth * 0.8f);
 		LookAt(&target);
 		break;
@@ -1420,7 +1420,7 @@ void HelpDude::PointAt3D(LHPoint& pos, bool fly_to, float side_offset, float hei
 	float    depth;
 	uint32_t visible = LH3DTech::ProjectPoint(&pos, &sx, &sy, &depth);
 	PointOffScreen = false;
-	if (!visible || depth < LH3DTech::g_info_transform.NearClip * 1.1f || sy > LHSys::GetScreen().height)
+	if (!visible || depth < LH3DTech::g_info_transform.NearClip * 1.1f || sy > LHSystem::GetScreen().height)
 	{
 		PointOffScreen = true;
 	}
@@ -1756,7 +1756,7 @@ void HelpDude::ApplyEmotion(float dt)
 	{
 		strength = 1.0f;
 	}
-	CurrentEmotion.Interp(&Emotions[0], &Emotions[Emotion], strength);
+	CurrentEmotion.Interp(&Emotions[HELPDUDE_EMOTION_NORMAL], &Emotions[Emotion], strength);
 
 	EyePositions eyes;
 	CurrentEmotion.Blinker.Update(&eyes, &CurrentEmotion.Eyes, &BlinkTimer, dt);
@@ -1803,8 +1803,8 @@ float HelpDude::Smoothify(float t)
 
 LHPoint HelpDude::ConvertHoverTo3D(float x, float y, float z, bool near_plane)
 {
-	int     halfWidth = LHSys::GetScreen().width >> 1;
-	int     halfHeight = LHSys::GetScreen().height >> 1;
+	int     halfWidth = LHSystem::GetScreen().width >> 1;
+	int     halfHeight = LHSystem::GetScreen().height >> 1;
 	LHPoint pos;
 	if (near_plane)
 	{
@@ -1840,8 +1840,8 @@ bool32_t HelpDude::Convert3DToHover(LHPoint& pos, float* x, float* y, bool32_t a
 		}
 		LH3DTech::TransformProject(&projected, &pos, 1);
 	}
-	int      halfWidth = LHSys::GetScreen().width >> 1;
-	uint16_t halfHeight = LHSys::GetScreen().height >> 1;
+	int      halfWidth = LHSystem::GetScreen().width >> 1;
+	uint16_t halfHeight = LHSystem::GetScreen().height >> 1;
 	*x = (projected.x - halfWidth) / halfWidth;
 	*y = (projected.y - halfHeight) / halfWidth;
 	return true;
@@ -1849,8 +1849,8 @@ bool32_t HelpDude::Convert3DToHover(LHPoint& pos, float* x, float* y, bool32_t a
 
 LHCoord HelpDude::GetHomeIdx(int edge)
 {
-	long halfWidth = LHSys::GetScreen().width >> 1;
-	long halfHeight = LHSys::GetScreen().height >> 1;
+	long halfWidth = LHSystem::GetScreen().width >> 1;
+	long halfHeight = LHSystem::GetScreen().height >> 1;
 	switch (edge)
 	{
 	case 0:
@@ -2063,9 +2063,9 @@ void HelpDude::UpdateHoverZones(float dt, bool32_t active)
 		HoverZones[3].Strength = 0.0f;
 	}
 
-	LHCoord mouse = LHSys::GetMouse().Pos();
-	float   halfWidth = (float)(LHSys::GetScreen().width >> 1);
-	float   halfHeight = (float)(LHSys::GetScreen().height >> 1);
+	LHCoord mouse = LHSystem::GetMouse().Pos();
+	float   halfWidth = (float)(LHSystem::GetScreen().width >> 1);
+	float   halfHeight = (float)(LHSystem::GetScreen().height >> 1);
 	float   dx = (mouse.x - LastMousePos.x) / halfWidth;
 	float   dy = (mouse.y - LastMousePos.y) / halfWidth;
 	HoverZones[4].InnerRadius = 0.16f;
@@ -2222,7 +2222,7 @@ void HelpDude::Update1(float dt, bool32_t active, float min_z, bool32_t play_sou
 	if (EmotionStrength <= 0.0f)
 	{
 		EmotionStrength = 0.0f;
-		Emotion = 0;
+		Emotion = HELPDUDE_EMOTION_NORMAL;
 	}
 	if (TargetEmotion && EmotionTime > 1.5f)
 	{
@@ -2785,10 +2785,10 @@ void HelpDude::ApplyPupilMovement(EyePositions& eyes)
 		int             primitiveCount = submeshes[i]->NumPrimitives;
 		for (int j = 0; j < primitiveCount; j++)
 		{
-			int              groupCount = primitives[j]->NumVertexGroups;
-			LH3DVertexGroup* group = primitives[j]->VertexGroups;
-			LH3DVertex*      vertex = primitives[j]->Vertices;
-			int              first = 0;
+			int         groupCount = primitives[j]->NumVertexGroups;
+			LH3DGroup*  group = primitives[j]->VertexGroups;
+			LH3DVertex* vertex = primitives[j]->Vertices;
+			int         first = 0;
 			for (int k = 0; k < groupCount; k++, group++)
 			{
 				int eye;
@@ -3086,7 +3086,7 @@ void HelpDude::Draw(bool deferred)
 	float   unusedTop3 = 0.0f;
 	LHPoint sun = LH3DTech::GetSun();
 	LHPoint point;
-	LH3DTech::Get3DPointFromScreen(LHCoord(0, LHSys::GetScreen().height >> 1), point, -10.0f);
+	LH3DTech::Get3DPointFromScreen(LHCoord(0, LHSystem::GetScreen().height >> 1), point, -10.0f);
 	if (PointBlend < 0.5f)
 	{
 		point += (LH3DTech::GetSun() - point) * PointBlend * 2.0f;
@@ -3555,7 +3555,7 @@ void HelpDude::Init(bool32_t is_evil, LH_AudioSystem* audio_system)
 	memset(AnimFiles, 0, sizeof(AnimFiles));
 	memset(HoverZones, 0, sizeof(HoverZones));
 	memset(Interests, 0, sizeof(Interests));
-	LastMousePos = LHSys::GetMouse().Pos();
+	LastMousePos = LHSystem::GetMouse().Pos();
 	IsEvil = is_evil;
 	memset(LipSyncAnimTime, 0, sizeof(LipSyncAnimTime));
 	for (int i = 0; i < ANIM_LAST; i++)
@@ -3584,7 +3584,7 @@ void HelpDude::Init(bool32_t is_evil, LH_AudioSystem* audio_system)
 	OtherGuy = NULL;
 	OtherGuyDistance = 100.0f;
 	SoundInfos = NULL;
-	Emotion = 0;
+	Emotion = HELPDUDE_EMOTION_NORMAL;
 	EmotionStrength = 0.0f;
 	TargetEmotion = 0;
 	TargetEmotionStrength = 0.0f;

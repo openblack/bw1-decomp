@@ -35,10 +35,10 @@ enum DEVELOPER_PROFILE
 	DEVELOPER_PROFILE_COUNT
 };
 
-struct DebugText
+struct Text2DCJ
 {
 	// BW1W120 00d45630
-	static DebugText Display;
+	static Text2DCJ Display;
 
 	bool32_t Active;
 	char     Lines[DEBUG_TEXT_LINE_COUNT][DEBUG_TEXT_LINE_LENGTH];
@@ -46,7 +46,7 @@ struct DebugText
 	int      Line;
 
 	// BW1W120 inlined BW1M119 inlined
-	DebugText()
+	Text2DCJ()
 	{
 		Active = false;
 		DisplayTime = 0.0f;
@@ -59,9 +59,9 @@ struct DebugText
 	// BW1W120 0063ed40
 	static void Set(char* text, int line);
 	// BW1W120 005e66a0 BW1M119 inlined
+	void AddDrawing();
+	// BW1W120 005e6630 BW1M119 01380b20
 	void Draw();
-	// BW1W120 005e6630
-	void DrawLines();
 };
 
 class LH3DCreature;

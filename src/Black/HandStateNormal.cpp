@@ -101,10 +101,10 @@ void ObtainRequiredHandPosition(CHand* hand, float dt, float tilt, float& unused
 	}
 
 	GInterface* gameInterface = GGame::g_game->MyInterface();
-	Object*     collideObject = gameInterface->interface_collide.GetObjectA();
+	Object*     collideObject = gameInterface->GetHandRenderCollide().GetObjectA();
 	Object*     object = collideObject;
-	Bubble*     bubble = gameInterface->interface_collide.GetBubble();
-	bool32_t    leashInteract = gameInterface->interface_collide.LeashHit;
+	Bubble*     bubble = gameInterface->GetHandRenderCollide().GetBubble();
+	bool32_t    leashInteract = gameInterface->GetHandRenderCollide().LeashHit;
 	if (!leashInteract && GGame::g_game->MyInterface()->GetActionState() == INTERFACE_ACTION_STATE_LEASH_INTERACT)
 	{
 		leashInteract = true;
@@ -193,7 +193,7 @@ void ObtainRequiredHandPosition(CHand* hand, float dt, float tilt, float& unused
 
 			LHPoint direction;
 			direction.Set(pos - cameraPos);
-			direction.Normalise();
+			direction.Normalize();
 
 			LHPoint cursorDirection;
 			if (hand->HeldObject != NULL)
@@ -201,7 +201,7 @@ void ObtainRequiredHandPosition(CHand* hand, float dt, float tilt, float& unused
 				cursorDirection = direction;
 				direction.Set(HandLandPos - cameraPos);
 				direction.y += HeldObjectHeight;
-				direction.Normalise();
+				direction.Normalize();
 			}
 
 			if (useObjectRadius)
@@ -220,7 +220,7 @@ void ObtainRequiredHandPosition(CHand* hand, float dt, float tilt, float& unused
 				if (intersect.GetNearestIntersection(mesh, matrices, &cameraPos, &direction, false, &pos, &normal,
 				                                     false))
 				{
-					normal.Normalise();
+					normal.Normalize();
 
 					LHPoint toCamera = cameraPos - pos;
 					float   depth = -(direction * toCamera);
@@ -237,7 +237,7 @@ void ObtainRequiredHandPosition(CHand* hand, float dt, float tilt, float& unused
 					}
 					else
 					{
-						toCamera.Normalise();
+						toCamera.Normalize();
 					}
 
 					if (hand->HeldObject != NULL)
@@ -300,7 +300,7 @@ void ObtainRequiredHandPosition(CHand* hand, float dt, float tilt, float& unused
 				anim = HAND_ANIM_ROTATE;
 				normal.Set(*LH3DTech::GetCameraTarget() - pos);
 				normal.y += normal.GetNorme() * 0.3f;
-				normal.Normalise();
+				normal.Normalize();
 			}
 			else
 			{
@@ -335,11 +335,11 @@ void ObtainRequiredHandPosition(CHand* hand, float dt, float tilt, float& unused
 		useLandNormal = false;
 		normal.Set(*LH3DTech::GetCameraTarget() - pos);
 		normal.y += normal.GetNorme() * 0.3f;
-		normal.Normalise();
+		normal.Normalize();
 	}
 
 	float distance = leashInteract    ? (cameraPos - pos).GetNorme() - distanceOffset
-	                 : bubble != NULL ? gameInterface->interface_collide.GetBubbleDistance()
+	                 : bubble != NULL ? gameInterface->GetHandRenderCollide().GetBubbleDistance()
 	                                  : (cameraPos - pos).GetNorme() - distanceOffset;
 
 	static float normalZoomTime = 0.28f;
@@ -389,7 +389,7 @@ void ObtainRequiredHandPosition(CHand* hand, float dt, float tilt, float& unused
 		LHPoint toCamera;
 		GGame::g_game->GetCamera()->GetPosition(toCamera);
 		toCamera -= hand_pos;
-		toCamera.Normalise();
+		toCamera.Normalize();
 
 		LHMatrix matrix;
 		matrix.SetFromVectorAndAngle(toCamera, tilt);
@@ -399,7 +399,7 @@ void ObtainRequiredHandPosition(CHand* hand, float dt, float tilt, float& unused
 	{
 		LH3DIsland::GetNormal(LHPoint(&hand_pos), &normal);
 	}
-	normal.Normalise();
+	normal.Normalize();
 
 	CHand::GetStandardSize();
 
@@ -410,7 +410,7 @@ void ObtainRequiredHandPosition(CHand* hand, float dt, float tilt, float& unused
 	UpZoomer.Update(LH3DTech::g_delta_time / 1000.0f);
 
 	up = UpZoomer.GetCurrentValue();
-	up.Normalise();
+	up.Normalize();
 	HandUp = up;
 
 	if (FightIntersectionPosPending)

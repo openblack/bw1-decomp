@@ -75,7 +75,7 @@ static_assert(sizeof(MPFERequesterQ) == 0x20c, "MPFERequesterQ size is incorrect
 // BW1W120 inlined BW1M119 inlined
 inline void AddRequester(ChannelBox* box, MPFEREQUESTER_ENUM type, wchar_t* name, TeamEnums team, unsigned long colour)
 {
-	box->Requesters.AddToEnd(NEW(166) MPFERequesterQ(type, name, team, colour));
+	box->Requesters.AddToLast(NEW(166) MPFERequesterQ(type, name, team, colour));
 }
 
 #undef ORIGINAL_LINE

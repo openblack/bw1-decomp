@@ -136,8 +136,8 @@ void DrawLoading(float fade, float progress)
 			float videoFade = CLAMPED((fade - 0.5f) * 2.0f, 0.0f, 1.0f);
 			float alpha = fade * 2.0f > 1.0f ? 1.0f : fade * 2.0f;
 
-			int screenWidth = LHSys::TheSystem.screen.Width();
-			int screenHeight = LHSys::TheSystem.screen.Height();
+			int screenWidth = LHSys.screen.Width();
+			int screenHeight = LHSys.screen.Height();
 			int textLeft = screenWidth * 0.125f;
 			int textRight = screenWidth * 0.875f;
 			int textTop = screenWidth * 0.6f;
@@ -149,7 +149,7 @@ void DrawLoading(float fade, float progress)
 			int alphaByte = alpha * 255.0f;
 
 			LH3DRender::g_mode_cleaning = LH3D_CLEANING_MODE_SCREEN;
-			LHSys::TheSystem.mouse.SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, 0);
+			LHSys.mouse.SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, 0);
 			GatheringText* font = GatheringText::GetGameFont(GAME_FONT_DEFAULT);
 			LH3DRender::StartFrame();
 			SetupThing::DrawAlpha = alphaByte;
@@ -213,7 +213,7 @@ void DrawLoading(float fade, float progress)
 			                &LH3DColor(TEXT_RGB, alphaByte), 1, 1, 1);
 
 #ifndef VERSION_BW1W100
-			float                versionSize = LHSys::TheSystem.screen.Width() * 0.02f;
+			float                versionSize = LHSys.screen.Width() * 0.02f;
 			static wchar_t       versionText[0x100] = {0};
 			static unsigned long gameVersion = 0;
 			static unsigned long developerPatch = 0;
@@ -234,18 +234,17 @@ void DrawLoading(float fade, float progress)
 				         developerPatch ? LHSPrintfW(L" Beta %d", developerPatch).Text : L"");
 			}
 			font->DrawTextRaw(versionText, wcslen(versionText),
-			                  LHSys::TheSystem.screen.Width() -
+			                  LHSys.screen.Width() -
 			                      font->GetStringWidth(versionText, wcslen(versionText), versionSize, 1.0f) - 2.0f,
-			                  LHSys::TheSystem.screen.Height() - versionSize - 2.0f,
-			                  LH3DTech::g_info_transform.NearClip * 1.5f, versionSize,
-			                  &LH3DColor(BACKDROP_RGB, alphaByte), 0, NULL, 0.0f, 4096.0f);
+			                  LHSys.screen.Height() - versionSize - 2.0f, LH3DTech::g_info_transform.NearClip * 1.5f,
+			                  versionSize, &LH3DColor(BACKDROP_RGB, alphaByte), 0, NULL, 0.0f, 4096.0f);
 #endif
 
 			left = videoX - 1;
 			top = videoY - 1;
 			right = videoWidth + videoX + 1;
 			bottom = videoHeight + videoY + 1;
-			int border = LHSys::TheSystem.screen.Width() / 50;
+			int border = LHSys.screen.Width() / 50;
 			SetupThing::unadjust(left, top);
 			SetupThing::unadjust(right, bottom);
 			SetupThing::unadjustsize(border);
@@ -405,7 +404,7 @@ void StartTipOfTheDayText()
 			}
 			DrawLoading(fade, 0.0f);
 			fade += LH3DTech::g_delta_time * 0.001f;
-			LHSys::TheSystem.screen.Flip(true);
+			LHSys.screen.Flip(true);
 		}
 		firstTip = false;
 		LH3DRender::g_mode_cleaning = LH3D_CLEANING_MODE_NONE;
@@ -439,7 +438,7 @@ void RenderLoadingFrame(bool flip)
 				LoadingScreen::Time += now - lastTime;
 			}
 			lastTime = now;
-			if (!LHSys::TheSystem.screen.IsAppMinimized())
+			if (!LHSys.screen.IsAppMinimized())
 			{
 				if (GGame::LoadingFrameEnabled == LOADING_FRAME_ANIMATED)
 				{
@@ -450,8 +449,8 @@ void RenderLoadingFrame(bool flip)
 					LH3DRender::StartFrame();
 					int alpha = (LoadingScreen::Time - PleaseWaitDelay) / 2;
 					SetupThing::DrawAlpha = CLAMPED(alpha, 0, 255);
-					int screenWidth = LHSys::TheSystem.screen.Width();
-					int middle = LHSys::TheSystem.screen.Height() >> 1;
+					int screenWidth = LHSys.screen.Width();
+					int middle = LHSys.screen.Height() >> 1;
 					int top = middle - 30;
 					int bottom = middle + 30;
 					int edge = screenWidth * 0.4f;
@@ -479,7 +478,7 @@ void RenderLoadingFrame(bool flip)
 			}
 			if (flip)
 			{
-				LHSys::TheSystem.screen.Flip(true);
+				LHSys.screen.Flip(true);
 			}
 			LH3DRender::D3DDevice->Clear(0, NULL, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
 			LH3DRender::g_mode_cleaning = LH3D_CLEANING_MODE_NONE;

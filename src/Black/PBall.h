@@ -34,7 +34,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 0063e950 BW1M119 null
+	// BW1W120 0063e970 BW1M119 null
 	virtual ~PBall();
 	// BW1W120 0063e990 BW1M119 null
 	virtual uint32_t Process();

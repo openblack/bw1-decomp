@@ -9,7 +9,7 @@
 #include "LH3DTexture.h" /* For GLock, LH3DTexture */
 
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h> /* For LHFileLength, LHLoadData, LHSaveData */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>  /* For struct LHSys */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>  /* For LHSys */
 
 #define LH3D_CT_DESC_FLAGS   (DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT)
 #define LH3D_CT_LOW_RES_SIZE 128
@@ -53,7 +53,7 @@ LH3DCT* LH3DCT::Create(DataOnDisk* data, bool32_t alpha)
 		desc.ddpfPixelFormat.dwFlags = DDPF_FOURCC;
 		desc.ddpfPixelFormat.dwFourCC = alpha ? MAKEFOURCC('D', 'X', 'T', '3') : MAKEFOURCC('D', 'X', 'T', '1');
 	}
-	LHSys::TheSystem.screen.PDirectDraw->CreateSurface(&desc, &ct->Surface, NULL);
+	LHSys.screen.PDirectDraw->CreateSurface(&desc, &ct->Surface, NULL);
 	if (ct->Surface != NULL)
 	{
 		memset(&desc, 0, sizeof(desc));

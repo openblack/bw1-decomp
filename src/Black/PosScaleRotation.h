@@ -9,7 +9,7 @@
 class PosScaleRotation
 {
 public:
-	// BW1W120 inlined BW1M119 01421090
+	// BW1W120 00699a20 BW1M119 01421090
 	PosScaleRotation() : Scale(0.0f)
 	{
 		Rotation.SetIdentity();

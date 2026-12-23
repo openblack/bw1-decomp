@@ -18,7 +18,7 @@
 #include <Lionhead/LHAudio/ver7.0/LH_AudioSystem.h>         /* For LH_AudioSystem */
 #include <Lionhead/LHAudio/ver7.0/LH_SamplePlayOptions.h>   /* For LH_SamplePlayOptions */
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>                /* For LHFileLength, LHLoadData */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>                 /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>                 /* For LHSys */
 
 #include "Audio.h"                       /* For AUDIO_SFX_BANK_TYPE */
 #include "Base.h"                        /* For class Base */
@@ -259,22 +259,22 @@ void FallingSpell::Draw()
 	EnterVideoSection();
 	if (GGame::g_game->VideoPlayer)
 	{
-		if (LHSys::TheSystem.keyboard.IsKeyDown(KB_1))
+		if (LHSys.keyboard.IsKeyDown(KB_1))
 		{
 			LH3DCreature* creature = Creature;
 			creature->Heading = angle_correct(0.0f);
 		}
-		if (LHSys::TheSystem.keyboard.IsKeyDown(KB_2))
+		if (LHSys.keyboard.IsKeyDown(KB_2))
 		{
 			LH3DCreature* creature = Creature;
 			creature->Heading = angle_correct(HALF_PI_F);
 		}
-		if (LHSys::TheSystem.keyboard.IsKeyDown(KB_3))
+		if (LHSys.keyboard.IsKeyDown(KB_3))
 		{
 			LH3DCreature* creature = Creature;
 			creature->Heading = angle_correct(PI_F);
 		}
-		if (LHSys::TheSystem.keyboard.IsKeyDown(KB_4))
+		if (LHSys.keyboard.IsKeyDown(KB_4))
 		{
 			LH3DCreature* creature = Creature;
 			creature->Heading = angle_correct(PI_F + HALF_PI_F);
@@ -357,8 +357,8 @@ void FallingSpell::Draw()
 					                   0.75f);
 					Sprites[i].SetRotation(Particles[i].Speed * Particles[i].Life + i);
 					Sprites[i].SetOffset((int)(Particles[i].Life * 8.0f) & 0xf);
-					LHCoord coord((int)(LHSys::TheSystem.screen.width * Particles[i].Pos.x),
-					              (int)(LHSys::TheSystem.screen.height * Particles[i].Pos.y));
+					LHCoord coord((int)(LHSys.screen.width * Particles[i].Pos.x),
+					              (int)(LHSys.screen.height * Particles[i].Pos.y));
 					LH3DTech::Get3DPointFromScreen(coord, Sprites[i].pos, Particles[i].Depth);
 					Particles[i].Pos.y += (Particles[i].Speed + 1.0f) * (1.0f - Particles[i].Pos.y) * dt * 0.1f;
 					Sprites[i].SetMaterial(g_smoke_mat);

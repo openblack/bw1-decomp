@@ -104,8 +104,8 @@ void CameraModeNew2Controller::StartBlend(bool32_t enable, float speed)
 void CameraModeNew2Controller::Init(const LHPoint& origin, const LHPoint& focus)
 {
 	GGame::g_game->MyInterface()->flags.ClearDoubleClicked();
-	LHSys::TheSystem.mouse.AccumDelta.x = 0;
-	LHSys::TheSystem.mouse.AccumDelta.y = 0;
+	LHSys.mouse.AccumDelta.x = 0;
+	LHSys.mouse.AccumDelta.y = 0;
 	ResetParams();
 	FlyingToTarget = false;
 	OriginSmoother.Reset(origin);
@@ -222,7 +222,7 @@ void CameraModeNew2Controller::Collide(LHPoint& position)
 	for (int i = 0; i < SphereCount; i++, sphere++)
 	{
 		LHPoint away = position - sphere->Position;
-		float   distance = away.Normalise();
+		float   distance = away.Normalize();
 		if (distance < sphere->Radius && distance > 0.0f)
 		{
 			float push = sphere->Radius - distance;
@@ -285,13 +285,13 @@ void CameraModeNew2Controller::Update(float dt)
 	{
 		return;
 	}
-	LHCoord mousePos = LHSys::TheSystem.mouse.EffectivePos;
-	LHSys::TheSystem.mouse.UpdateDeltaPos();
-	float zoom = LHSys::TheSystem.mouse.MouseWheelAccum * -0.0006f;
-	int   deltaY = -LHSys::TheSystem.mouse.AccumDelta.y;
-	int   deltaX = LHSys::TheSystem.mouse.AccumDelta.x;
-	LHSys::TheSystem.mouse.AccumDelta.x = 0;
-	LHSys::TheSystem.mouse.AccumDelta.y = 0;
+	LHCoord mousePos = LHSys.mouse.EffectivePos;
+	LHSys.mouse.UpdateDeltaPos();
+	float zoom = LHSys.mouse.MouseWheelAccum * -0.0006f;
+	int   deltaY = -LHSys.mouse.AccumDelta.y;
+	int   deltaX = LHSys.mouse.AccumDelta.x;
+	LHSys.mouse.AccumDelta.x = 0;
+	LHSys.mouse.AccumDelta.y = 0;
 	if (GGame::g_game->control_map->IsActionPerformed(BINDABLE_ACTION_MOVE_FORWARDS))
 	{
 		zoom -= dt;
@@ -300,7 +300,7 @@ void CameraModeNew2Controller::Update(float dt)
 	{
 		zoom += dt;
 	}
-	LHSys::TheSystem.mouse.MouseWheelAccum = 0;
+	LHSys.mouse.MouseWheelAccum = 0;
 
 	LHPoint  hitPoint;
 	bool32_t hit = LH3DIsland::RayCastFrom2DPoint(mousePos, &hitPoint.x, &hitPoint.z, false, 0.0f);
@@ -315,8 +315,8 @@ void CameraModeNew2Controller::Update(float dt)
 	}
 	bool32_t handGrabbing = GGame::g_game->MyInterface()->HandState.hand_state == HAND_STATE_GRIP_LANDSCAPE;
 	bool32_t handZooming = GGame::g_game->MyInterface()->HandState.hand_state == HAND_STATE_ZOOM_LANDSCAPE;
-	MouseX = (float)mousePos.x / LHSys::TheSystem.screen.width - 0.5f;
-	MouseY = (float)mousePos.y / LHSys::TheSystem.screen.height - 0.5f;
+	MouseX = (float)mousePos.x / LHSys.screen.width - 0.5f;
+	MouseY = (float)mousePos.y / LHSys.screen.height - 0.5f;
 
 	LHPoint flyDirection;
 	GetDirections(Heading.Destination, FlyPitch, &flyDirection, NULL);
@@ -330,9 +330,8 @@ void CameraModeNew2Controller::Update(float dt)
 		if (hit)
 		{
 			LHPoint away = Origin - hitPoint;
-			float   distance = away.Normalise();
-			DragDepth *=
-				exp((HALF_PI_F - fabs(Pitch.Destination)) * ((float)deltaY / LHSys::TheSystem.screen.height) * 2);
+			float   distance = away.Normalize();
+			DragDepth *= exp((HALF_PI_F - fabs(Pitch.Destination)) * ((float)deltaY / LHSys.screen.height) * 2);
 			float turn = 0.0f;
 			float minDistance = fabs(Pitch.Destination) * 500.0 + 100.0;
 			if (distance < minDistance)
@@ -493,13 +492,13 @@ void CameraModeNew2Controller::Update(float dt)
 			dragState = 0;
 		}
 		LHCoord centre;
-		centre.x = LHSys::TheSystem.screen.width / 2;
-		centre.y = LHSys::TheSystem.screen.height / 2;
+		centre.x = LHSys.screen.width / 2;
+		centre.y = LHSys.screen.height / 2;
 		LHPoint centreRay;
 		LH3DTech::Get3DPointFromScreen(centre, centreRay, 10.0f);
 		LHCoord edge;
-		edge.x = LHSys::TheSystem.screen.width;
-		edge.y = LHSys::TheSystem.screen.height / 2;
+		edge.x = LHSys.screen.width;
+		edge.y = LHSys.screen.height / 2;
 		LHPoint edgeRay;
 		LH3DTech::Get3DPointFromScreen(edge, edgeRay, 10.0f);
 		centreRay.Sub(LHPoint(LH3DTech::g_camera.pos));
@@ -507,7 +506,7 @@ void CameraModeNew2Controller::Update(float dt)
 		centreRay.FastNormalizeInline();
 		edgeRay.FastNormalizeInline();
 		float halfWidth = tan(acos(edgeRay.x * centreRay.x + edgeRay.y * centreRay.y + edgeRay.z * centreRay.z));
-		float halfHeight = LHSys::TheSystem.screen.height * halfWidth / LHSys::TheSystem.screen.width;
+		float halfHeight = LHSys.screen.height * halfWidth / LHSys.screen.width;
 		DragDepth += hitDistance * Params[CAMERA_NEW2_PARAM_KB_ZOOM_SENS] * zoom;
 		if (DragDepth < 5.0f)
 		{
@@ -537,7 +536,7 @@ void CameraModeNew2Controller::Update(float dt)
 
 	if (GGame::g_game->MyInterface()->flags.DoubleClicked)
 	{
-		Object* object = GGame::g_game->MyInterface()->interface_collide.object;
+		Object* object = GGame::g_game->MyInterface()->GetHandRenderCollide().GetObjectA();
 		GGame::g_game->MyInterface()->flags.ClearDoubleClicked();
 		LHPoint  target;
 		bool32_t found;

@@ -106,7 +106,7 @@ public:
 	uint32_t                  TotalPopulation;
 	uint32_t                  AlignmentSaveTurn;
 	GPlayerAlly               Allies[_PLAYER_NAME_COUNT];
-	int                       MagicTypeEnabled[MAGIC_TYPE_LAST];
+	long                      MagicTypeEnabled[MAGIC_TYPE_LAST];
 	bool                      MagicTypeEverBeenEnabled[MAGIC_TYPE_LAST];
 	GameStats*                game_stats;
 	LHPTR<Citadel>            citadel;
@@ -314,7 +314,7 @@ public:
 	void Draw();
 	// BW1W120 0064c1d0 BW1M119 0106fad0
 	void DrawComuterPlayer();
-	// BW1W120 0064c200 BW1M119 null
+	// BW1W120 0064c200 BW1M119 inlined
 	void ClearMagicTypesEnabled();
 	// BW1W120 0064c220 BW1M119 0149aa30
 	bool32_t IsMagicTypeEnabled(MAGIC_TYPE type);
@@ -380,6 +380,8 @@ public:
 	float GetAlignmentValue();
 	// BW1W120 inlined BW1M119 010694c0
 	float GetTribePowerValue(unsigned long tribe) { return TribalPower[tribe]; }
+	// BW1W120 inlined BW1M119 0107caa0
+	float GetWonderValue(unsigned long tribe) { return MaxTribalPower[tribe]; }
 	// BW1W120 0064d6b0 BW1M119 01497480
 	MagicTeleport* FindTeleportBetween(MapCoords& from, MapCoords& to, float max_distance);
 	// BW1W120 0064d750 BW1M119 01035c90

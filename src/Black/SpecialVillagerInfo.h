@@ -46,7 +46,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 0071f880 BW1M119 0114e840
+	// BW1W120 0071f920 BW1M119 0114e840
 	virtual ~GSpecialVillagerInfo();
 	// BW1W120 0071ee80 BW1M119 0114e5b0
 	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count);

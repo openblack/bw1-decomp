@@ -316,7 +316,7 @@ bool32_t Villager::MoveTowardsCreatureReaction()
 		{
 			if (GUtils::GetDistanceInMetres(Pos, *GetDestPos()) <= HalfMetre)
 			{
-				SetTopStateToFinal();
+				PopFromAgenda();
 			}
 		}
 		UpdateAttitudeToCreature();

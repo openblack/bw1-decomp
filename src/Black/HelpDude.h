@@ -36,7 +36,6 @@ class LH3DObject;
 #define HELPDUDE_TRAIL_SPARKLES 16
 #define HELPDUDE_HOVER_ZONES    6
 #define HELPDUDE_INTERESTS      4
-#define HELPDUDE_EMOTIONS       8
 #define HELPDUDE_SMOKE_PUFFS    16
 #define HELPDUDE_EYE_BONES      3
 #define HELPDUDE_HOME_EDGES     4
@@ -49,6 +48,19 @@ enum HELPDUDE_LOOK
 	HELPDUDE_LOOK_POINT = 3,
 	HELPDUDE_LOOK_MOUSE = 4,
 	HELPDUDE_LOOK_TARGET = 5,
+};
+
+enum HELPDUDE_EMOTION
+{
+	HELPDUDE_EMOTION_NORMAL = 0,
+	HELPDUDE_EMOTION_PLEASED = 1,
+	HELPDUDE_EMOTION_DISPLEASED = 2,
+	HELPDUDE_EMOTION_SAD = 3,
+	HELPDUDE_EMOTION_SARCASTIC = 4,
+	HELPDUDE_EMOTION_AFRAID = 5,
+	HELPDUDE_EMOTION_CONFUSED = 6,
+	HELPDUDE_EMOTION_FURIOUS = 7,
+	HELPDUDE_EMOTION_LAST = 8,
 };
 
 enum HELPDUDE_LIPSYNC
@@ -230,7 +242,7 @@ struct DudeInterest
 
 	// Constructors
 
-	// BW1W120 inlined BW1M119 01347800
+	// BW1W120 005c2e00 BW1M119 01347800
 	DudeInterest() {}
 };
 static_assert(sizeof(DudeInterest) == 0x1c, "Data type is of wrong size");
@@ -295,7 +307,7 @@ struct HelpDudeSoundInfo
 
 	// Destructors
 
-	// BW1W120 inlined BW1M119 013476e0
+	// BW1W120 005c1760 BW1M119 013476e0
 	~HelpDudeSoundInfo() { delete[] Sounds; }
 };
 static_assert(sizeof(HelpDudeSoundInfo) == 0x10, "Data type is of wrong size");
@@ -337,7 +349,7 @@ struct HelpDude : public LocalBase
 	float              EmotionStrength;
 	int                TargetEmotion;
 	float              TargetEmotionStrength;
-	HelpDudeEmotion    Emotions[HELPDUDE_EMOTIONS];
+	HelpDudeEmotion    Emotions[HELPDUDE_EMOTION_LAST];
 	HelpDudeEmotion    CurrentEmotion;
 	float              BlinkTimer;
 	char               LipSyncAnimFlags[ANIM_LAST];
@@ -438,15 +450,15 @@ struct HelpDude : public LocalBase
 
 	// Static members
 
-	// BW1W120 00bf027c BW1M119 null
-	static const char* EmotionNames[HELPDUDE_EMOTIONS];
-	// BW1W120 00bf029c BW1M119 null
+	// BW1W120 00bf027c BW1M119 01974f3c
+	static const char* EmotionNames[HELPDUDE_EMOTION_LAST];
+	// BW1W120 00bf029c BW1M119 01974f5c
 	static const char* AnimNames[ANIM_LAST];
 
 #ifdef VERSION_BW1WCI
-	// BW1WCI 00d93d14 BW1MCI119 null
+	// BW1WCI 00d93d14 BW1MCI119 01bb47c0
 	static uint32_t s_PlayingSample;
-	// BW1WCI 00d93d1c BW1MCI119 null
+	// BW1WCI 00d93d1c BW1MCI119 01bb47a8
 	static void* s_TalkingDude;
 #endif
 
@@ -514,9 +526,9 @@ struct HelpDude : public LocalBase
 	float GetTalkedPercentage();
 	// BW1W120 005bb840 BW1M119 0134f390
 	void StopSentence();
-	// BW1W120 005bb8b0 BW1M119 null
+	// BW1W120 005bb8b0 BW1M119 inlined
 	void ApplyStandFrame(int frame);
-	// BW1W120 005bb8f0 BW1M119 null
+	// BW1W120 005bb8f0 BW1M119 inlined
 	void UpdateGoInvisible(float t);
 	// BW1W120 005bb980 BW1M119 0134f110
 	void ApplyAnim(int anim, float time, float weight, bool32_t loop);

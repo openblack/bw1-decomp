@@ -24,10 +24,10 @@ public:
 
 	// Override methods
 
-	// BW1W120 00425bf0 BW1M119 inlined
+	// BW1W120 00425bf0 BW1M119 null
 	virtual GPlayer* GetPlayer() { return Shooter->GetPlayer(); }
 
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 inlined BW1M119 null
 	Arrow(const MapCoords& coords, const GArrowInfo* info, GameThing* shooter)
 		: MobileObject(coords, info, NULL, 0.0f, 1.0f)
 	{
@@ -36,7 +36,7 @@ public:
 
 	// Static methods
 
-	// BW1W120 004259b0 BW1M119 inlined
+	// BW1W120 004259b0 BW1M119 null
 	static Arrow* Create(const MapCoords& coords, const GArrowInfo* info, GameThingWithPos* target, GameThing* shooter);
 };
 

@@ -45,7 +45,7 @@ struct VillagerNameBlock
 	int                NumAllocated; /* 0xc */
 	VillagerNameBlock* Next;         /* 0x10 */
 
-	// BW1W120 00db9e24 BW1M119 null
+	// BW1W120 00db9e24 BW1M119 01b9a978
 	static VillagerNameBlock* First;
 
 	// BW1W120 00762720 BW1M119 01593260
@@ -68,7 +68,7 @@ static_assert(sizeof(VillagerNameBlock) == 0x14, "Data type is of wrong size");
 
 struct VillagerName : public DrawingObject
 {
-	// BW1W120 00db9e28 BW1M119 null
+	// BW1W120 00db9e28 BW1M119 01b9a974
 	static VillagerName* First;
 
 	float         Left;        /* 0x4 */
@@ -92,7 +92,7 @@ struct VillagerName : public DrawingObject
 	// BW1W120 inlined BW1M119 01593040
 	VillagerName() {}
 
-	// BW1W120 inlined BW1M119 01592fc0
+	// BW1W120 00762900 BW1M119 01592fc0
 	~VillagerName() {}
 
 	// BW1W120 007628a0 BW1M119 010e74a0

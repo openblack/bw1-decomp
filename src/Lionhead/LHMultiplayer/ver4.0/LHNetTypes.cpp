@@ -7,7 +7,7 @@
 #include <Lionhead/LHLib/ver5.0/LHTimer.inl>
 #include "LHNetErrors.h"
 
-static LHErrorCode* LHLogErrorCodes = LH_NET_Errors;
+static LHErrorCode* LHLogErrorCodes = LHNetErrors;
 static char*        LHLogLibraryName = "MultiplayerLib";
 #include "LHPlayer.h"
 

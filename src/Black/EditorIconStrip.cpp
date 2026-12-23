@@ -12,7 +12,7 @@
 
 PDMStrip::PDMStrip(uint8_t flags)
 {
-	Region = LHRegion(0, 0, PDM_STRIP_DEFAULT_WIDTH, LHSys::TheSystem.screen.height);
+	Region = LHRegion(0, 0, PDM_STRIP_DEFAULT_WIDTH, LHSys.screen.height);
 	Init(flags);
 }
 
@@ -30,13 +30,13 @@ PDMStrip::~PDMStrip()
 void PDMStrip::Init(uint8_t flags)
 {
 	Flags = flags;
-	if (GetRegion()->Y2() > LHSys::TheSystem.screen.Height())
+	if (GetRegion()->Y2() > LHSys.screen.Height())
 	{
-		SetRegionCorners(GetRegion()->X1(), GetRegion()->Y1(), GetRegion()->X2(), LHSys::TheSystem.screen.Height());
+		SetRegionCorners(GetRegion()->X1(), GetRegion()->Y1(), GetRegion()->X2(), LHSys.screen.Height());
 	}
-	if (GetRegion()->X2() > LHSys::TheSystem.screen.Width())
+	if (GetRegion()->X2() > LHSys.screen.Width())
 	{
-		SetRegionCorners(GetRegion()->X1(), GetRegion()->Y1(), LHSys::TheSystem.screen.Width(), GetRegion()->Y2());
+		SetRegionCorners(GetRegion()->X1(), GetRegion()->Y1(), LHSys.screen.Width(), GetRegion()->Y2());
 	}
 	Place.Init(this);
 	if (flags & PDM_STRIP_FLAG_FIXED)
@@ -57,7 +57,7 @@ void PDMStrip::Init(uint8_t flags)
 
 bool32_t PDMStrip::Process()
 {
-	MouseOver = GetRegion()->CoordInRegion(LHSys::TheSystem.mouse.Pos());
+	MouseOver = GetRegion()->CoordInRegion(LHSys.mouse.Pos());
 	if (!(Flags & PDM_STRIP_FLAG_FIXED))
 	{
 		HandleResize();
@@ -172,7 +172,7 @@ EditorIconPDM* PDMStrip::CreatePDM(LHRegion* region, char* text, int reserved, u
 
 EditorIconPDM* PDMStrip::AppendPDM(EditorIconPDM* pdm)
 {
-	PDMs.AddToEnd(pdm);
+	PDMs.AddToLast(pdm);
 	return pdm;
 }
 
@@ -225,14 +225,14 @@ void PDMStrip::HandleResize()
 {
 	LHRegion grip(GetRegion()->X2() - PDM_STRIP_GRIP_OFFSET, GetRegion()->Y2() - PDM_STRIP_GRIP_OFFSET,
 	              PDM_STRIP_GRIP_SIZE, PDM_STRIP_GRIP_SIZE);
-	LHCoord  mouse = LHSys::TheSystem.mouse.Pos();
-	if (grip.CoordInRegion(mouse) && (LHSys::TheSystem.mouse.ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN))
+	LHCoord  mouse = LHSys.mouse.Pos();
+	if (grip.CoordInRegion(mouse) && (LHSys.mouse.ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN))
 	{
 		Dragging = true;
 	}
 	if (Dragging)
 	{
-		if (LHSys::TheSystem.mouse.ButtonPressed & LH_MOUSE_BUTTON_LEFT_UP)
+		if (LHSys.mouse.ButtonPressed & LH_MOUSE_BUTTON_LEFT_UP)
 		{
 			Dragging = false;
 			return;

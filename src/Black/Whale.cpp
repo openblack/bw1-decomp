@@ -99,7 +99,7 @@ void Whale::PreDraw()
 	Game3DObject* object = Game3dObject;
 	object->SetColorSpecular(WHALE_COLOUR, 0);
 	object->DrawCutByPlane();
-	ExtraBone* bones = (ExtraBone*)object->GetMesh()->GetEBoneData();
+	ExtraBone* bones = (ExtraBone*)object->GetMesh()->GetExtraBoneData();
 	LHMatrix   matrix = LH3DMesh::GetListMatrix()[bones->BoneIndex[0]];
 	matrix.PreMultiply(bones->Matrix[0]);
 	{

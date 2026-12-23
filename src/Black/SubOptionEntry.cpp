@@ -406,11 +406,11 @@ bool32_t SubOptionEntryText::UpdateKeyboard(LH_KEY key, uint16_t modifiers)
 		char character;
 		if (modifiers & LH_MOD_SHIFT)
 		{
-			character = LHSys::GetKeyboard().LHKeyToAscii(key, true);
+			character = LHSystem::GetKeyboard().LHKeyToAscii(key, true);
 		}
 		else
 		{
-			character = LHSys::GetKeyboard().LHKeyToAscii(key, false);
+			character = LHSystem::GetKeyboard().LHKeyToAscii(key, false);
 		}
 		sprintf(data.Text, "%s%c", data.Text, character);
 	}

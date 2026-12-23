@@ -60,7 +60,7 @@ MPFEUserTeamList::MPFEUserTeamList()
 		for (LHOrderedLinkedListIterator<MPFEPlayerDetails> it(MPFEData::Data.Teams[team]); it.MoreToDo(); it++)
 		{
 			MPFEPlayerDetails* player = it.Get();
-			players.AddToEnd(player);
+			players.AddToLast(player);
 		}
 	}
 	swprintf(Message, L"%c%u:%s:", GetMessageCode(SPECIAL_MESSAGE_TYPE_USER_TEAM_LIST), MPFEData::Data.TeamListSequence,

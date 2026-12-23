@@ -538,7 +538,7 @@ void LobbyBox::ShowMessage(char16_t* text, SetupBox* box)
 	}
 	else
 	{
-		PendingMessages.AddToEnd(text);
+		PendingMessages.AddToLast(text);
 	}
 }
 
@@ -782,7 +782,7 @@ void LobbyBox::ProcessNetEvents(int internet, int keep_connection, SetupBox* box
 						existing->PlayerID = (unsigned long)player;
 						existing->Host = player == host;
 						CopyMapList(existing, &list);
-						MapList::List.AddToEnd(existing);
+						MapList::List.AddToLast(existing);
 					}
 					ResetUsers(connection, channel);
 				}

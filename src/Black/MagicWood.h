@@ -30,7 +30,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 00600df0 BW1M119 013c2440
+	// BW1W120 00600eb0 BW1M119 013c2440
 	virtual ~MagicWood();
 	// BW1W120 00600da0 BW1M119 013c20d0
 	virtual GPlayer* GetPlayer() { return Player.Get(); }

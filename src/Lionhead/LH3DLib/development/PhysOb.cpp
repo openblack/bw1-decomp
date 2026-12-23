@@ -69,7 +69,7 @@ void PhysOb::SetUpConstants(float mass, PhysicsData* data, bool32_t movable)
 }
 
 #ifdef VERSION_BW1WCI
-void PhysOb::SetRestSpeedMultiplier(float multiplier)
+void PhysOb::SetBaseMult(float multiplier)
 {
 	RestSpeedMultiplier = multiplier;
 }
@@ -307,9 +307,9 @@ void PhysOb::SetUpPos()
 	Matrix = obj->matrix;
 	LHPoint centre;
 	TransformVector(Matrix, centre, CentreOfMass);
-	Matrix.GetVectorX().Normalise();
-	Matrix.GetVectorY().Normalise();
-	Matrix.GetVectorZ().Normalise();
+	Matrix.GetVectorX().Normalize();
+	Matrix.GetVectorY().Normalize();
+	Matrix.GetVectorZ().Normalize();
 	Matrix.GetPos() += centre;
 	OldMatrix = Matrix;
 	IPoint* vertex = Vertices;
@@ -328,7 +328,7 @@ void PhysOb::SetUpPos()
 		LHPoint edge1 = Vertices[face->Indices[1]].Pos - Vertices[face->Indices[0]].Pos;
 		LHPoint edge2 = Vertices[face->Indices[2]].Pos - Vertices[face->Indices[0]].Pos;
 		face->Normal = edge1 ^ edge2;
-		face->Normal.Normalise();
+		face->Normal.Normalize();
 		TransformVector(Matrix, face->WorldNormal, face->Normal);
 	}
 }
@@ -341,7 +341,7 @@ void PhysOb::AdjustToGroundLevel(bool align, bool only_down)
 		LHPoint up;
 		LH3DIsland::GetNormal(Matrix.GetPos(), &up);
 		LHPoint forward = Matrix.GetVectorX() ^ up;
-		forward.Normalise();
+		forward.Normalize();
 		Matrix.GetVectorX() = up ^ forward;
 		Matrix.GetVectorY() = up;
 		Matrix.GetVectorZ() = forward;
@@ -418,7 +418,7 @@ void PhysOb::ZeroForces()
 		{
 			TransformPoint(vertex->WorldPos, vertex->Pos, Matrix);
 			vertex->WorldPos += step;
-			vertex->Distance = vertex->WorldPos.GetDistance(Matrix.GetPos());
+			vertex->Distance = vertex->WorldPos.GetRange(Matrix.GetPos());
 			if (vertex->Distance < PHYS_OB_MIN_DISTANCE)
 			{
 				vertex->Distance = PHYS_OB_MIN_DISTANCE;
@@ -579,7 +579,7 @@ void PhysOb::CheckVFaces(PhysOb* other)
 			if (CollideBoxes != NULL)
 			{
 				direction = other->Matrix.GetPos() - vertex->WorldPos;
-				direction.Normalise();
+				direction.Normalize();
 			}
 			else
 			{
@@ -641,7 +641,8 @@ float PhysOb::GetMaxCompression(PhysOb* other, LHPoint& direction)
 		bool32_t hit;
 		if (other->CollideBoxes != NULL)
 		{
-			hit = other->CollideBoxes->GetImpactPoint(other->CollideMesh, vertex->WorldPos, direction, impact, normal);
+			hit = other->CollideBoxes->GetNearestImpactPoint(other->CollideMesh, vertex->WorldPos, direction, impact,
+			                                                 normal);
 		}
 		else
 		{

@@ -14,7 +14,7 @@
 #include "LH3DTexture.h"          /* For struct LH3DTexture */
 #include "LH3DTnLData.h"          /* For LH3DTnLData */
 #include "LH3DVB.h"               /* For LH3DVB */
-#include "LH3DVertexGroup.h"      /* For LH3DVertexGroup */
+#include "LH3DGroup.h"            /* For LH3DGroup */
 #include "SRTextured.h"           /* For SRTextured, SRVertex */
 #include "SoftTri.h"              /* For SoftTri */
 #include "SubCollideDataRender.h" /* For SubCollideDataRender */
@@ -205,8 +205,8 @@ void __fastcall LH3DPrimitive::DrawIntoSprite(void* sprite)
 		int start = 0;
 		for (int i = 0; i < NumVertexGroups; i++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[i];
-			LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+			LH3DGroup* group = &VertexGroups[i];
+			LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
 			for (int j = start; j < start + group->vertex_count; point++, vertex++, j++)
 			{
 				TransformToClipping(point, vertex->position, matrix);
@@ -315,7 +315,7 @@ void __fastcall LH3DPrimitive::Create(uint8_t* buffer, LH3DPrimitive* primitive)
 	}
 	if (primitive->NumVertexGroups)
 	{
-		primitive->VertexGroups = (LH3DVertexGroup*)(buffer + (unsigned long)primitive->VertexGroups);
+		primitive->VertexGroups = (LH3DGroup*)(buffer + (unsigned long)primitive->VertexGroups);
 	}
 	else
 	{
@@ -770,9 +770,9 @@ void LH3DPrimitive::DrawLit()
 		int start = 0;
 		for (int k = 0; k < NumVertexGroups; k++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[k];
-			LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
-			LHMatrix         inverse;
+			LH3DGroup* group = &VertexGroups[k];
+			LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+			LHMatrix   inverse;
 			inverse.SetInverse(*matrix);
 			LHPoint sun;
 			sun.x = LH3DTech::g_sun_light_clipping.x;
@@ -900,9 +900,9 @@ void LH3DPrimitive::DrawComplex()
 	LH3DVertex* vertex = Vertices;
 	for (int i = 0; i < NumVertexGroups; i++)
 	{
-		LH3DVertexGroup* group = &VertexGroups[i];
-		LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
-		LHMatrix         inverse;
+		LH3DGroup* group = &VertexGroups[i];
+		LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+		LHMatrix   inverse;
 		inverse.SetInverse(*matrix);
 		LHPoint light;
 		light.x = (inverse.m[0] * LH3DTech::GetSun().x + inverse.m[3] * LH3DTech::GetSun().y +
@@ -1109,8 +1109,8 @@ void LH3DPrimitive::DrawComplexFroz()
 	int           start = 0;
 	for (int i = 0; i < NumVertexGroups; i++)
 	{
-		LH3DVertexGroup* group = &VertexGroups[i];
-		LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+		LH3DGroup* group = &VertexGroups[i];
+		LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
 		LH3DTech::g_local_to_clipping.Set(LH3DTech::g_world_to_clipping);
 		LH3DTech::g_local_to_clipping.PreMultiply(*matrix);
 		for (int j = start; j < start + group->vertex_count; point++, vertex++, j++)
@@ -1194,9 +1194,9 @@ void LH3DPrimitive::DrawComplexEnvMapMT()
 	int         start = 0;
 	for (int i = 0; i < NumVertexGroups; i++)
 	{
-		LH3DVertexGroup* group = &VertexGroups[i];
-		LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
-		LHMatrix         inverse;
+		LH3DGroup* group = &VertexGroups[i];
+		LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+		LHMatrix   inverse;
 		inverse.SetInverse(*matrix);
 		LHPoint light;
 		light.x = (inverse.m[0] * LH3DTech::GetSun().x + inverse.m[3] * LH3DTech::GetSun().y +
@@ -1322,9 +1322,9 @@ void LH3DPrimitive::DrawComplexEnvMapST()
 	LH3DVertex* vertex = Vertices;
 	for (int i = 0; i < NumVertexGroups; i++)
 	{
-		LH3DVertexGroup* group = &VertexGroups[i];
-		LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
-		LHMatrix         inverse;
+		LH3DGroup* group = &VertexGroups[i];
+		LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+		LHMatrix   inverse;
 		inverse.SetInverse(*matrix);
 		LHPoint light;
 		light.x = (inverse.m[0] * LH3DTech::GetSun().x + inverse.m[3] * LH3DTech::GetSun().y +
@@ -1434,9 +1434,9 @@ void LH3DPrimitive::DrawComplexRefMapMT()
 	LH3DVertex* vertex = Vertices;
 	for (int i = 0; i < NumVertexGroups; i++)
 	{
-		LH3DVertexGroup* group = &VertexGroups[i];
-		LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
-		LHMatrix         inverse;
+		LH3DGroup* group = &VertexGroups[i];
+		LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+		LHMatrix   inverse;
 		inverse.SetInverse(*matrix);
 		LHPoint light;
 		light.x = (inverse.m[0] * LH3DTech::GetSun().x + inverse.m[3] * LH3DTech::GetSun().y +
@@ -1632,8 +1632,8 @@ void LH3DPrimitive::DrawInShadow()
 		int start = 0;
 		for (int i = 0; i < NumVertexGroups; i++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[i];
-			LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+			LH3DGroup* group = &VertexGroups[i];
+			LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
 			LH3DTech::g_local_to_clipping.Set(LH3DTech::g_world_to_clipping);
 			LH3DTech::g_local_to_clipping.PreMultiply(*matrix);
 			for (j = start; j < start + group->vertex_count; flags++, point++, vertex++, j++)
@@ -1788,8 +1788,8 @@ void __fastcall LH3DPrimitive::DrawVolLight(LHPoint* light, float intensity)
 		int start = 0;
 		for (int i = 0; i < NumVertexGroups; i++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[i];
-			LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+			LH3DGroup* group = &VertexGroups[i];
+			LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
 			LH3DTech::g_local_to_clipping.Set(LH3DTech::g_world_to_clipping);
 			LH3DTech::g_local_to_clipping.PreMultiply(*matrix);
 			for (int j = start; j < start + group->vertex_count; point++, vertex++, j++)
@@ -1956,8 +1956,8 @@ void LH3DPrimitive::DrawFroz()
 		int start = 0;
 		for (int i = 0; i < NumVertexGroups; i++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[i];
-			LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+			LH3DGroup* group = &VertexGroups[i];
+			LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
 			LH3DTech::g_local_to_clipping.Set(LH3DTech::g_world_to_clipping);
 			LH3DTech::g_local_to_clipping.PreMultiply(*matrix);
 			for (int j = start; j < start + group->vertex_count; point++, vertex++, j++)
@@ -2107,8 +2107,8 @@ void LH3DPrimitive::DrawVolLightGJ()
 		for (int k = 0; k < NumVertexGroups; k++)
 		{
 			matrix = &LH3DMesh::g_current_matrix[VertexGroups[k].BoneIndex];
-			LH3DVertexGroup* group = &VertexGroups[k];
-			LHMatrix         normalMatrix = *matrix;
+			LH3DGroup* group = &VertexGroups[k];
+			LHMatrix   normalMatrix = *matrix;
 			normalMatrix.NormaliseMatrixOnly();
 			for (i = start; i < start + group->vertex_count; i++)
 			{
@@ -2310,8 +2310,8 @@ void LH3DPrimitive::DrawCage(float scale)
 		int start = 0;
 		for (int i = 0; i < NumVertexGroups; i++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[i];
-			LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+			LH3DGroup* group = &VertexGroups[i];
+			LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
 			for (int j = start; j < start + group->vertex_count; flags++, point++, vertex++, j++)
 			{
 				TransformToClipping(point, vertex->position, matrix);
@@ -2488,8 +2488,8 @@ int __fastcall LH3DPrimitive::ComputeProjectedPoints(float* projected, TShadowIn
 		LH3DVertex* vertex = Vertices;
 		for (int i = 0; i < NumVertexGroups; i++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[i];
-			LHMatrix         matrix = LH3DMesh::g_current_matrix[group->BoneIndex];
+			LH3DGroup* group = &VertexGroups[i];
+			LHMatrix   matrix = LH3DMesh::g_current_matrix[group->BoneIndex];
 			matrix.m[10] += height;
 			for (int j = 0; j < group->vertex_count; j++, vertex++)
 			{
@@ -2692,7 +2692,7 @@ void LH3DPrimitive::DrawWaterReflection()
 		int start = 0;
 		for (int i = 0; i < NumVertexGroups; i++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[i];
+			LH3DGroup* group = &VertexGroups[i];
 			matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
 			for (int j = start; j < start + group->vertex_count; point++, vertex++, flags++, j++)
 			{
@@ -3056,9 +3056,9 @@ void LH3DPrimitive::DrawSnow()
 			int start = 0;
 			for (int i = 0; i < NumVertexGroups; i++)
 			{
-				LH3DVertexGroup* group = &VertexGroups[i];
-				LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
-				LHMatrix         inverse;
+				LH3DGroup* group = &VertexGroups[i];
+				LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+				LHMatrix   inverse;
 				inverse.SetInverse(*matrix);
 				LHPoint sun = LH3DTech::g_sun_light_clipping;
 				LHPoint light;
@@ -3305,9 +3305,9 @@ void LH3DPrimitive::DrawEnvMapMT()
 		int    start = 0;
 		for (int j = 0; j < NumVertexGroups; j++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[j];
-			LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
-			LHMatrix         inverse;
+			LH3DGroup* group = &VertexGroups[j];
+			LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+			LHMatrix   inverse;
 			inverse.SetInverse(*matrix);
 			const LHPoint& sun = LH3DTech::GetSun();
 			LHPoint        light = inverse * sun;
@@ -3509,9 +3509,9 @@ void LH3DPrimitive::DrawEnvMapST()
 		int start = 0;
 		for (int j = 0; j < NumVertexGroups; j++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[j];
-			LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
-			LHMatrix         inverse;
+			LH3DGroup* group = &VertexGroups[j];
+			LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+			LHMatrix   inverse;
 			inverse.SetInverse(*matrix);
 			const LHPoint& sun = LH3DTech::GetSun();
 			LHPoint        light;
@@ -3700,9 +3700,9 @@ void LH3DPrimitive::DrawRefMapMT()
 		int start = 0;
 		for (int k = 0; k < NumVertexGroups; k++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[k];
-			LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
-			LHMatrix         inverse;
+			LH3DGroup* group = &VertexGroups[k];
+			LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+			LHMatrix   inverse;
 			inverse.SetInverse(*matrix);
 			LHPoint light;
 			light.x = (inverse.m[0] * LH3DTech::GetSun().x + inverse.m[3] * LH3DTech::GetSun().y +
@@ -3907,8 +3907,8 @@ bool32_t LH3DPrimitive::CheckTriangleCollide()
 		int start = 0;
 		for (i = 0; i < NumVertexGroups; i++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[i];
-			LHMatrix*        groupMatrix;
+			LH3DGroup* group = &VertexGroups[i];
+			LHMatrix*  groupMatrix;
 			if (LH3DObject::g_current_object_in_draw->IsComplex())
 			{
 				LH3DTech::g_local_to_clipping.Set(LH3DTech::g_world_to_clipping);
@@ -4254,7 +4254,7 @@ bool32_t LH3DPrimitive::CheckPixelCollide()
 		int start = 0;
 		for (int i = 0; i < NumVertexGroups; i++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[i];
+			LH3DGroup* group = &VertexGroups[i];
 			matrix->Set(LH3DTech::g_world_to_clipping);
 			matrix->PreMultiply(LH3DMesh::g_current_matrix[group->BoneIndex]);
 			for (int j = start; j < start + group->vertex_count; flags++, point++, vertex++, j++)
@@ -4607,8 +4607,8 @@ void LH3DPrimitive::Draw()
 		int start = 0;
 		for (int i = 0; i < NumVertexGroups; i++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[i];
-			LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+			LH3DGroup* group = &VertexGroups[i];
+			LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
 			for (int j = start; j < start + group->vertex_count; flags++, point++, vertex++, j++)
 			{
 				TransformToClipping(point, vertex->position, matrix);
@@ -4771,8 +4771,8 @@ void LH3DPrimitive::DrawUnlitWithUVRemap()
 		int start = 0;
 		for (int k = 0; k < NumVertexGroups; k++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[k];
-			LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+			LH3DGroup* group = &VertexGroups[k];
+			LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
 			for (i = start; i < start + group->vertex_count; flags++, point++, vertex++, i++)
 			{
 				TransformToClipping(point, vertex->position, matrix);
@@ -4972,7 +4972,7 @@ void LH3DPrimitive::DrawLightMap(LH3DMaterial* light_map, float* uvs, bool32_t r
 		int start = 0;
 		for (int g = 0; g < NumVertexGroups; g++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[g];
+			LH3DGroup* group = &VertexGroups[g];
 			LH3DTech::g_local_to_clipping.Set(LH3DTech::g_world_to_clipping);
 			LH3DTech::g_local_to_clipping.PreMultiply(LH3DMesh::g_current_matrix[group->BoneIndex]);
 			for (int j = start; j < start + group->vertex_count; flags++, point++, vertex++, j++)
@@ -5334,7 +5334,7 @@ void LH3DPrimitive::DrawCutByPlane()
 		int start = 0;
 		for (int k = 0; k < NumVertexGroups; k++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[k];
+			LH3DGroup* group = &VertexGroups[k];
 			LH3DTech::g_local_to_clipping.Set(LH3DTech::g_world_to_clipping);
 			LH3DTech::g_local_to_clipping.PreMultiply(LH3DMesh::g_current_matrix[group->BoneIndex]);
 			for (i = start; i < start + group->vertex_count; flags++, point++, vertex++, i++)
@@ -5966,9 +5966,9 @@ void LH3DPrimitive::DrawLitUnclipped()
 		int start = 0;
 		for (int k = 0; k < NumVertexGroups; k++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[k];
-			LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
-			LHMatrix         inverse;
+			LH3DGroup* group = &VertexGroups[k];
+			LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+			LHMatrix   inverse;
 			inverse.SetInverse(*matrix);
 			LHPoint sun = LH3DTech::g_sun_light_clipping;
 			LHPoint lightDirection = inverse * sun;
@@ -6106,9 +6106,9 @@ void LH3DPrimitive::DrawInShadowTnL()
 		int start = 0;
 		for (int i = 0; i < NumVertexGroups; i++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[i];
-			int              bone = group->BoneIndex;
-			LHMatrix*        matrix = &LH3DMesh::g_current_matrix[bone];
+			LH3DGroup* group = &VertexGroups[i];
+			int        bone = group->BoneIndex;
+			LHMatrix*  matrix = &LH3DMesh::g_current_matrix[bone];
 			for (j = start; j < start + group->vertex_count; flags++, out++, vertex++, j++)
 			{
 				TransformPointBy(&point, vertex->position, matrix);
@@ -6201,8 +6201,8 @@ void LH3DPrimitive::DrawLitTnL()
 		int start = 0;
 		for (int k = 0; k < NumVertexGroups; k++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[k];
-			LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+			LH3DGroup* group = &VertexGroups[k];
+			LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
 			for (int j = start; j < start + group->vertex_count; out++, vertex++, j++)
 			{
 				LHPoint point;
@@ -6281,8 +6281,8 @@ void LH3DPrimitive::DrawUnclipped()
 		int start = 0;
 		for (int i = 0; i < NumVertexGroups; i++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[i];
-			LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+			LH3DGroup* group = &VertexGroups[i];
+			LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
 			for (int j = start; j < start + group->vertex_count; point++, vertex++, j++)
 			{
 				TransformToClipping(point, vertex->position, matrix);
@@ -6815,9 +6815,9 @@ void LH3DPrimitive::DrawSpecialLight(float time)
 		int start = 0;
 		for (int k = 0; k < NumVertexGroups; k++)
 		{
-			LH3DVertexGroup* group = &VertexGroups[k];
-			LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
-			LHMatrix         worldMatrix = *matrix;
+			LH3DGroup* group = &VertexGroups[k];
+			LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+			LHMatrix   worldMatrix = *matrix;
 			worldMatrix.PostMultiply(LH3DTech::g_clipping_to_world);
 			for (i = start; i < start + group->vertex_count; flags++, point++, vertex++, i++)
 			{

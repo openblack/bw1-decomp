@@ -87,7 +87,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 006e5690 BW1M119 01144bf0
+	// BW1W120 006e56c0 BW1M119 01144bf0
 	virtual ~Reward();
 	// BW1W120 006e5c10 BW1M119 011440d0
 	virtual void ToBeDeleted(bool32_t delete_now);

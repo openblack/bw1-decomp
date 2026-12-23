@@ -177,6 +177,14 @@ public:
 
 	// BW1W120 00fa26a4 BW1M119 012d3528 (LHCombined Release)
 	static LH3DColor topcol;
+	// BW1W120 00fa26a8 BW1M119 012d352c (LHCombined Release)
+	static uint32_t foga;
+	// BW1W120 00fa26ac BW1M119 012d3530 (LHCombined Release)
+	static float fogb;
+	// BW1W120 00fa26b0 BW1M119 012d3534 (LHCombined Release)
+	static float fogg;
+	// BW1W120 00fa26b4 BW1M119 012d3538 (LHCombined Release)
+	static float fogr;
 	// BW1W120 00fa26c8 BW1M119 012d355c (LHCombined Release)
 	static LH3DColor lightcols[SKY_LIGHT_COLOUR_LAST];
 	// BW1W120 00fa26e8 BW1M119 012d357c (LHCombined Release)
@@ -203,8 +211,8 @@ public:
 	static float overcast;
 	// BW1W120 00fa2758 BW1M119 012d3554 (LHCombined Release)
 	static float evil;
-	// BW1W120 00fa275c BW1M119 null
-	static bool32_t SunVisibilityPending;
+	// BW1W120 00fa2764 BW1M119 012d353c (LHCombined Release)
+	static float g_alpha_eclairage_publique;
 	// BW1W120 00fa2768 BW1M119 012d3524 (LHCombined Release)
 	static int LightningGlow;
 

@@ -152,7 +152,7 @@ LH_RETURN FlicHeader::CopyPreviousSprite(LHSpriteList* sprite_list)
 	memset(&sprite_list->Sprites[sprite_list->Count], 0, sizeof(LHSprite));
 	LHSprite* previous = &sprite_list->Sprites[sprite_list->Count - 1];
 	LHSprite* sprite = &sprite_list->Sprites[sprite_list->Count];
-	uint8_t*  pixels = (uint8_t*)LHSys::TheSystem.mem.Alloc(previous->Width * previous->Height * sizeof(LHColor));
+	uint8_t*  pixels = (uint8_t*)LHSys.mem.Alloc(previous->Width * previous->Height * sizeof(LHColor));
 	if (!pixels)
 		return LH_NO_MEMORY;
 	memcpy(pixels, previous->PixelData, previous->Width * previous->Height * sizeof(LHColor));
@@ -192,7 +192,7 @@ LH_RETURN FlicHeader::ReadByterun(unsigned char* data, LHSpriteList* sprite_list
 	sprite_list->Sprites = sprites;
 	memset(&sprite_list->Sprites[sprite_list->Count], 0, sizeof(LHSprite));
 	LHSprite* sprite = &sprite_list->Sprites[sprite_list->Count];
-	LHColor*  pixels = (LHColor*)LHSys::TheSystem.mem.Alloc(width * height * sizeof(LHColor));
+	LHColor*  pixels = (LHColor*)LHSys.mem.Alloc(width * height * sizeof(LHColor));
 	if (!pixels)
 		return LH_NO_MEMORY;
 	sprite->PixelData = (uint8_t*)pixels;
@@ -268,7 +268,7 @@ LH_RETURN FlicHeader::ReadDeltaflc(unsigned char* data, LHSpriteList* sprite_lis
 	memset(&sprite_list->Sprites[sprite_list->Count], 0, sizeof(LHSprite));
 	LHSprite* previous = &sprite_list->Sprites[sprite_list->Count - 1];
 	LHSprite* sprite = &sprite_list->Sprites[sprite_list->Count];
-	LHColor*  pixels = (LHColor*)LHSys::TheSystem.mem.Alloc(width * height * sizeof(LHColor));
+	LHColor*  pixels = (LHColor*)LHSys.mem.Alloc(width * height * sizeof(LHColor));
 	if (!pixels)
 		return LH_NO_MEMORY;
 	memcpy(pixels, previous->PixelData, width * height * sizeof(LHColor));
@@ -477,7 +477,7 @@ long FlicHeader::FindRightLine(LHSprite* sprite)
 
 LH_RETURN FlicHeader::SetupOffset(uint16_t count)
 {
-	LHSys::TheSystem.mem.Alloc(count * sizeof(uint16_t));
+	LHSys.mem.Alloc(count * sizeof(uint16_t));
 	return LH_OK;
 }
 

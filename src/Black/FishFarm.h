@@ -71,7 +71,7 @@ public:
 	virtual bool32_t Save(GameOSFile& file);
 	// BW1W120 0052c5a0 BW1M119 010e2f60
 	virtual uint32_t GetSaveType();
-	// BW1W120 0052c490 BW1M119 inlined
+	// BW1W120 0052c490 BW1M119 010e2a70
 	virtual MapCoords GetArrivePos();
 	// BW1W120 0052c4d0 BW1M119 010e2ba0
 	virtual uint32_t GetCreatureBeliefType();

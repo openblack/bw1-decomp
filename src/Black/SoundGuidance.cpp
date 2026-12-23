@@ -1048,7 +1048,7 @@ void GGuidance::PlaySample(bool32_t positional, unsigned long sample, unsigned l
 	PlayOptions->Pitch = pitch;
 	PlayOptions->Pan = pan;
 #ifdef VERSION_BW1W130
-	if (LHSys::TheSystem.GloveActive)
+	if (LHSystem::GloveActive)
 	{
 		PlayOptions->SampleNumber = help_text ? GloveHelpTextSamples[sample].Sample : sample;
 	}

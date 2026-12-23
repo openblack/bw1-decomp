@@ -31,7 +31,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 00682b50 BW1M119 014072a0
+	// BW1W120 00682be0 BW1M119 014072a0
 	virtual ~MagicFireBall();
 	// BW1W120 00682c30 BW1M119 01406ff0
 	virtual void ToBeDeleted(bool32_t delete_now);

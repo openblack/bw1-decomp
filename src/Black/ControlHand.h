@@ -7,9 +7,9 @@
 #include <Lionhead/LH3DLib/development/LHCoord.h> /* For struct LHCoord */
 #include <Lionhead/LH3DLib/development/LHPoint.h> /* For struct LHPoint */
 
-#include "HandPhysicsInfo.h" /* For struct HandPhysicsInfo */
-#include "Morphable.h"       /* For struct Morphable */
-#include "PSysProcessInfo.h" /* For struct PSysProcessInfo */
+#include "InitialThrowInfo.h" /* For struct InitialThrowInfo */
+#include "Morphable.h"        /* For struct Morphable */
+#include "PSysProcessInfo.h"  /* For struct PSysProcessInfo */
 #include "HandState.h"
 #include "HandStateInvisible.h"
 #include "HandStateNormal.h"
@@ -134,7 +134,7 @@ public:
 	float             LaggedScreenPosY; /* 0x48bc */
 	float             LaggedScreenVelocityX;
 	float             LaggedScreenVelocityY;
-	HandPhysicsInfo   HandPhysics; /* 0x48c8 */
+	InitialThrowInfo  ThrowInfo; /* 0x48c8 */
 	int               ThrownObjectTimer;
 	Object*           ThrownObject;
 	int               InteractionTime;

@@ -26,13 +26,13 @@ class Reaction;
 class SpellTeleport;
 class Villager;
 
-struct LivingMapCoordsPair
+struct LivingDestPosPair
 {
 	Living*   LivingThing;
 	MapCoords Pos;
 
 	// BW1W120 inlined BW1M119 013b76d0
-	bool operator==(const LivingMapCoordsPair& other) const { return LivingThing == other.LivingThing; }
+	bool operator==(const LivingDestPosPair& other) const { return LivingThing == other.LivingThing; }
 	// BW1W120 inlined BW1M119 013b8000
 	operator bool() const { return LivingThing != NULL; }
 };
@@ -40,16 +40,16 @@ struct LivingMapCoordsPair
 class MagicTeleport : public MobileStatic
 {
 public:
-	MagicTeleport*                    next;
-	LHLinkedList<LivingMapCoordsPair> LivingMapCoordsPairs; /* 0x8c */
-	Reaction*                         TeleportReaction;
-	PSysInterface*                    PSys;
-	SpellTeleport*                    Spell;
-	GPlayer*                          Player; /* 0xa0 */
+	MagicTeleport*                  next;
+	LHLinkedList<LivingDestPosPair> LivingMapCoordsPairs; /* 0x8c */
+	Reaction*                       TeleportReaction;
+	PSysInterface*                  PSys;
+	SpellTeleport*                  Spell;
+	GPlayer*                        Player; /* 0xa0 */
 
 	// Override methods
 
-	// BW1W120 005fc100 BW1M119 013b8af0
+	// BW1W120 005fc300 BW1M119 013b8af0
 	virtual ~MagicTeleport();
 	// BW1W120 005fc310 BW1M119 013b8630
 	virtual void ToBeDeleted(bool32_t delete_now);

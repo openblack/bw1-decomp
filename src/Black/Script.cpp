@@ -43,7 +43,7 @@
 #include "Utils.h"
 
 #ifdef VERSION_BW1WCI
-// BW1WCI 00d9e6f4 BW1MCI119 null
+// BW1WCI 00d9e6f4 BW1MCI119 01bbd0e4
 extern bool32_t LandscapeLoaded;
 #endif
 
@@ -304,11 +304,7 @@ void GScript::ValidateHitObjects()
 void GScript::Process()
 {
 	ValidateHitObjects();
-#ifdef VERSION_BW1WCI
 	ProcessTimer();
-#else
-	ProcessCountDownTimer();
-#endif
 	if (!(GGame::g_game->GameFlags & GAME_FLAG_CLEARING_MAP))
 	{
 		g_scriptDLL->LookIn(VMScriptType_All);
@@ -424,7 +420,7 @@ void GScript::InitialiseCountDownTimer(float seconds)
 	CountDownTimerRemaining = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(seconds);
 }
 
-void GScript::ProcessCountDownTimer()
+void GScript::ProcessTimer()
 {
 	if (CountDownTimerEnabled)
 	{

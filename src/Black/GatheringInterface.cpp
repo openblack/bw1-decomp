@@ -243,8 +243,8 @@ void GatheringBox::Init(uint32_t background_style, uint32_t tall_background,
 	DialogBoxBase::Init(background_style, tall_background, callback);
 	Instance = this;
 	QuickChatOpen = false;
-	int width = LHSys::TheSystem.screen.width;
-	int height = LHSys::TheSystem.screen.height;
+	int width = LHSys.screen.width;
+	int height = LHSys.screen.height;
 	int buttonSize = SetupThing::unadjustsize(20);
 	int bigButtonSize = SetupThing::unadjustsize(48);
 	setup_box->BackgroundStyle = SETUP_BACKGROUND_NONE;
@@ -280,10 +280,10 @@ void GatheringBox::Init(uint32_t background_style, uint32_t tall_background,
 	PlayerList->ScrollbackWidth = buttonSize - 2;
 	PlayerList->DrawHighlightBox = false;
 	PeopleList = &::PeopleList;
-	int listWidth = min(520, LHSys::TheSystem.screen.width - 50);
+	int listWidth = min(520, LHSys.screen.width - 50);
 	QuickChatList = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 245)
 		SetupList(GATHERING_CONTROL_ID_LIST, SetupThing::unadjustx(width - listWidth), SetupThing::unadjusty(20),
-	              SetupThing::unadjustsize(listWidth), SetupThing::unadjustsize(LHSys::TheSystem.screen.Height() / 2));
+	              SetupThing::unadjustsize(listWidth), SetupThing::unadjustsize(LHSys.screen.Height() / 2));
 	QuickChatList->text_size = ChatEdit->text_size;
 	QuickChatList->ScrollbackWidth = buttonSize - 2;
 	QuickChatList->UseColorBackground = false;
@@ -480,7 +480,7 @@ void GatheringBox::RebuildList()
 			}
 		}
 	}
-	unsigned short screenHeight = LHSys::TheSystem.screen.height;
+	unsigned short screenHeight = LHSys.screen.height;
 	int            maxHeight = SetupThing::unadjustsize(screenHeight / 2);
 	PlayerList->rect.end.y = PlayerList->rect.start.y + maxHeight;
 	PlayerList->UpdateHeights();
@@ -598,7 +598,7 @@ void GatheringBox::UpdateShow()
 	OpenButton->Hide(!ShowInterface || Open);
 #ifndef VERSION_BW1W100
 	MusicButton->Hide(!MP3PlayerEnabled || Open || MusicLibrary == NULL);
-	MusicButton->rect.start.x = SetupThing::unadjustx(LHSys::TheSystem.screen.width - 40);
+	MusicButton->rect.start.x = SetupThing::unadjustx(LHSys.screen.width - 40);
 	MusicButton->rect.end.x = MusicButton->rect.start.x + SetupThing::unadjustsize(20);
 	if (MusicButton->hidden && !SongName->hidden)
 		HideMP3Controls(true);
@@ -917,7 +917,7 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 				}
 				else
 				{
-					unsigned short modifiers = LHSys::TheSystem.keyboard.ModifierFlags;
+					unsigned short modifiers = LHSys.keyboard.ModifierFlags;
 					int            last = gatheringBox->LastSelected;
 					int            wasSelected = false;
 					if (gatheringBox->PlayerList->GetListBoxDraw(selected) == PlayerDraw)
@@ -953,8 +953,8 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 		if (x == '\r')
 		{
 			gatheringBox->SendMessageA(true, -1);
-			LHSys::TheSystem.charRing.Clear();
-			LHSys::TheSystem.keyboard.ClearKey();
+			LHSystem::GetKeyboard().ClearCharBuf();
+			LHSys.keyboard.ClearKey();
 		}
 		break;
 	case SETUP_MESSAGE_KEY:
@@ -965,8 +965,8 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 				gatheringBox->HideMP3Controls(true);
 #endif
 			gatheringBox->Open = false;
-			LHSys::TheSystem.charRing.Clear();
-			LHSys::TheSystem.keyboard.ClearKey();
+			LHSystem::GetKeyboard().ClearCharBuf();
+			LHSys.keyboard.ClearKey();
 		}
 		break;
 	case SETUP_MESSAGE_ACTIVATE:
@@ -976,7 +976,7 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 		float textSize = (float)gatheringBox->ChatEdit->text_size;
 		int   length = wcslen(gatheringBox->ChatEdit->label);
 		int   width = (int)(SetupThing::Font->GetStringWidth(gatheringBox->ChatEdit->label, length, textSize) + 20.0f);
-		int   maxWidth = SetupThing::unadjustsize(LHSys::TheSystem.screen.width >> 1);
+		int   maxWidth = SetupThing::unadjustsize(LHSys.screen.width >> 1);
 		int   minWidth = SetupThing::unadjustsize(90);
 		width = width > minWidth ? (min(width, maxWidth)) : minWidth;
 		gatheringBox->ChatEdit->rect.start.x = gatheringBox->ChatEdit->rect.end.x - width;
@@ -984,7 +984,7 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 		gatheringBox->QuickChatButton->rect.end.x = gatheringBox->ChatEdit->rect.start.x;
 		gatheringBox->QuickChatButton->rect.start.x += gatheringBox->QuickChatButton->rect.end.x;
 		gatheringBox->setup_box->Alpha = 0.9f;
-		if (LHSys::TheSystem.keyboard.ModifierFlags == LH_MOD_SHIFT)
+		if (LHSys.keyboard.ModifierFlags == LH_MOD_SHIFT)
 			gatheringBox->OpenButton->style = BBSTYLE_EXCLAIM_ARROW;
 		else
 			gatheringBox->OpenButton->style = BBSTYLE_SPEECH;
@@ -1102,11 +1102,10 @@ bool GatheringBox::WantsMouseControl()
 	{
 		if (GGame::g_game->help_system == NULL || GGame::g_game->help_system->WideScreen == 0)
 		{
-			if (!SetupThing::MouseCaptured &&
-			    (LHSys::TheSystem.mouse.Buttons & 1 || LHSys::TheSystem.mouse.Buttons & 2))
+			if (!SetupThing::MouseCaptured && (LHSys.mouse.Buttons & 1 || LHSys.mouse.Buttons & 2))
 				return wantedMouse;
-			int x = LHSys::TheSystem.mouse.Pos().x;
-			int y = LHSys::TheSystem.mouse.Pos().y;
+			int x = LHSys.mouse.Pos().x;
+			int y = LHSys.mouse.Pos().y;
 			SetupThing::unadjust(x, y);
 			if (setup_box->FindControl(x, y) != NULL)
 			{

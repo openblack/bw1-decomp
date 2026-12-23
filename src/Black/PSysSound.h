@@ -28,7 +28,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 006d0f50 BW1M119 0148f430
+	// BW1W120 006d0fc0 BW1M119 0148f430
 	virtual ~PSysSound();
 	// BW1W120 006d1000 BW1M119 0148f340
 	virtual bool32_t Get3DSoundPos(LHPoint* pos);
@@ -75,6 +75,8 @@ public:
 	void ClearAll();
 	// BW1W120 006d1190 BW1M119 inlined
 	void OnClearMap();
+	// BW1W120 006d11a0 BW1M119 0108fa30
+	void Process();
 
 	Node* First;
 	long  Count;

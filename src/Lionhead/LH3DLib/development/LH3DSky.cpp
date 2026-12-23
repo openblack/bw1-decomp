@@ -34,42 +34,45 @@ bool UseBlendedSkyTextures();
 // BW1W120 00869770 BW1M119 inlined
 unsigned int ClampSkyChannel(unsigned int channel);
 
-int           LH3DSky::LightningGlow;
-bool32_t      g_b_pre_draw;
-bool32_t      LH3DSky::g_b_we_are_inside_citadel;
-bool32_t      LH3DSky::SunVisibilityPending;
-float         LH3DSky::evil;
-float         LH3DSky::overcast;
-float         LH3DSky::moonsize;
-LH3DMaterial* sky_material[SKY_ALIGNMENT_LAST];
-LH3DTexture*  sky_texture[SKY_ALIGNMENT_LAST];
-LH3DMesh*     LH3DSky::skymesh;
-LH3DObject*   LH3DSky::sky;
-LH3DMesh*     LH3DSky::moon;
-LH3DObject*   LH3DSky::moonobj;
-float         LH3DSky::moonphase;
-LH3DMesh*     LH3DSky::sun;
-LH3DObject*   LH3DSky::sunobj;
-LHPoint       LH3DSky::g_sun_pos(LH3D_SKY_SUN_INITIAL_XZ, 0.0f, LH3D_SKY_SUN_INITIAL_XZ);
-Bitmap16B*    LH3DSky::bitmaps[SKY_TYPE_LAST][SKY_ALIGNMENT_LAST];
-LH3DColor     LH3DSky::lightcols[SKY_LIGHT_COLOUR_LAST];
-float         LH3DSky::curtime;
-float         LH3DSky::curst;
-float         LH3DSky::newst;
-int           LH3DSky::cury;
-float         fog_red;
-float         fog_green;
-float         fog_blue;
-uint32_t      fog_fade;
-LH3DColor     LH3DSky::topcol;
-float         LH3DSky::NIGHT_FULL_TIME;
-float         LH3DSky::DUSK_START_TIME;
-float         LH3DSky::DUSK_END_TIME;
-float         LH3DSky::DAY_FULL_TIME;
-static char   g_sky_texture_name[256];
-uint8_t       multab0[LH3D_SKY_BLEND_TABLE_SIZE];
-uint8_t       multab1[LH3D_SKY_BLEND_TABLE_SIZE];
-int           xc_temp;
+int      LH3DSky::LightningGlow;
+float    LH3DSky::g_alpha_eclairage_publique;
+bool32_t LH3DSky::g_b_we_are_inside_citadel;
+// BW1W120 00fa275c BW1M119 012d35e4 (LHCombined Release)
+bool32_t g_b_pre_draw;
+float    LH3DSky::evil;
+float    LH3DSky::overcast;
+float    LH3DSky::moonsize;
+// BW1W120 00fa2744 BW1M119 012d35d8 (LHCombined Release)
+LH3DMaterial* g_sky_mat[SKY_ALIGNMENT_LAST];
+// BW1W120 00fa2738 BW1M119 012d35cc (LHCombined Release)
+LH3DTexture* g_sky_tex[SKY_ALIGNMENT_LAST];
+LH3DMesh*    LH3DSky::skymesh;
+LH3DObject*  LH3DSky::sky;
+LH3DMesh*    LH3DSky::moon;
+LH3DObject*  LH3DSky::moonobj;
+float        LH3DSky::moonphase;
+LH3DMesh*    LH3DSky::sun;
+LH3DObject*  LH3DSky::sunobj;
+LHPoint      LH3DSky::g_sun_pos(LH3D_SKY_SUN_INITIAL_XZ, 0.0f, LH3D_SKY_SUN_INITIAL_XZ);
+Bitmap16B*   LH3DSky::bitmaps[SKY_TYPE_LAST][SKY_ALIGNMENT_LAST];
+LH3DColor    LH3DSky::lightcols[SKY_LIGHT_COLOUR_LAST];
+float        LH3DSky::curtime;
+float        LH3DSky::curst;
+float        LH3DSky::newst;
+int          LH3DSky::cury;
+float        LH3DSky::fogr;
+float        LH3DSky::fogg;
+float        LH3DSky::fogb;
+uint32_t     LH3DSky::foga;
+LH3DColor    LH3DSky::topcol;
+float        LH3DSky::NIGHT_FULL_TIME;
+float        LH3DSky::DUSK_START_TIME;
+float        LH3DSky::DUSK_END_TIME;
+float        LH3DSky::DAY_FULL_TIME;
+static char  g_sky_texture_name[256];
+uint8_t      multab0[LH3D_SKY_BLEND_TABLE_SIZE];
+uint8_t      multab1[LH3D_SKY_BLEND_TABLE_SIZE];
+int          xc_temp;
 
 float    LH3DSky::g_alpha_sun = LH3D_SKY_ALPHA_MAX;
 bool32_t g_jc_caca_first_init_sky = true;
@@ -215,10 +218,10 @@ void LH3DSky::CalculateColours()
 			SKY_FOG_WEIGHT_SUM +
 		SKY_FOG_ALPHA_OFFSET;
 	fogOpacity = min(LH3D_SKY_ALPHA_MAX, fogOpacity);
-	fog_red = topcol.r / SKY_FOG_COLOUR_DIVISOR;
-	fog_green = topcol.g / SKY_FOG_COLOUR_DIVISOR;
-	fog_blue = topcol.b / SKY_FOG_COLOUR_DIVISOR;
-	fog_fade = fogOpacity;
+	fogr = topcol.r / SKY_FOG_COLOUR_DIVISOR;
+	fogg = topcol.g / SKY_FOG_COLOUR_DIVISOR;
+	fogb = topcol.b / SKY_FOG_COLOUR_DIVISOR;
+	foga = fogOpacity;
 	float nearDensity = 1.0f / SKY_FOG_DAY_NEAR;
 	float farDensity = 1.0f / SKY_FOG_DAY_FAR;
 	float dusk = newst;
@@ -236,25 +239,25 @@ void LH3DSky::CalculateColours()
 	{
 		overcast = min(1.0f, overcast);
 		float overcastFogRed = topcol.r / SKY_FOG_OVERCAST_COLOUR_DIVISOR + SKY_FOG_OVERCAST_OFFSET;
-		fog_red += overcast * (overcastFogRed - fog_red);
+		fogr += overcast * (overcastFogRed - fogr);
 		float overcastFogGreen = topcol.g / SKY_FOG_OVERCAST_COLOUR_DIVISOR + SKY_FOG_OVERCAST_OFFSET;
-		fog_green += overcast * (overcastFogGreen - fog_green);
+		fogg += overcast * (overcastFogGreen - fogg);
 		float overcastFogBlue = topcol.b / SKY_FOG_OVERCAST_COLOUR_DIVISOR + SKY_FOG_OVERCAST_OFFSET;
-		fog_blue += overcast * (overcastFogBlue - fog_blue);
-		fog_fade += (int)(overcast * (SKY_FOG_OVERCAST_ALPHA - fogOpacity));
+		fogb += overcast * (overcastFogBlue - fogb);
+		foga += (int)(overcast * (SKY_FOG_OVERCAST_ALPHA - fogOpacity));
 		float overcastNearDistance = SKY_FOG_OVERCAST_NEAR;
 		nearDensity += overcast * (1.0f / overcastNearDistance - nearDensity);
 		farDensity += overcast * (1.0f / SKY_FOG_OVERCAST_FAR - farDensity);
 	}
 	if (LightningGlow)
 	{
-		fog_red += (LH3D_SKY_ALPHA_MAX - fog_red) * LightningGlow * SKY_BLEND_INVERSE_SCALE;
-		fog_green += (LH3D_SKY_ALPHA_MAX - fog_green) * LightningGlow * SKY_BLEND_INVERSE_SCALE;
-		fog_blue += (LH3D_SKY_ALPHA_MAX - fog_blue) * LightningGlow * SKY_BLEND_INVERSE_SCALE;
-		fog_fade += (int)((LH3D_SKY_ALPHA_MAX - fog_fade) * LightningGlow * SKY_BLEND_INVERSE_SCALE);
+		fogr += (LH3D_SKY_ALPHA_MAX - fogr) * LightningGlow * SKY_BLEND_INVERSE_SCALE;
+		fogg += (LH3D_SKY_ALPHA_MAX - fogg) * LightningGlow * SKY_BLEND_INVERSE_SCALE;
+		fogb += (LH3D_SKY_ALPHA_MAX - fogb) * LightningGlow * SKY_BLEND_INVERSE_SCALE;
+		foga += (int)((LH3D_SKY_ALPHA_MAX - foga) * LightningGlow * SKY_BLEND_INVERSE_SCALE);
 	}
 	LH3DIsland::SetFogMinMax(1.0f / nearDensity, 1.0f / farDensity);
-	LH3DIsland::SetFogColor(fog_red, fog_green, fog_blue, fog_fade);
+	LH3DIsland::SetFogColor(fogr, fogg, fogb, foga);
 	LH3DWater::g_color_water = RGBA_TORGB(lightcols[SKY_LIGHT_COLOUR_WATER].GetColor());
 	LH3DArena::ComputeLight();
 }
@@ -417,13 +420,13 @@ void LH3DSky::Close()
 	g_jc_caca_first_init_sky = true;
 	for (int alignment = 0; alignment < SKY_ALIGNMENT_LAST; ++alignment)
 	{
-		if (sky_material[alignment] != NULL)
+		if (g_sky_mat[alignment] != NULL)
 		{
-			sky_material[alignment]->texture = NULL;
+			g_sky_mat[alignment]->texture = NULL;
 		}
-		if (sky_texture[alignment] != NULL)
+		if (g_sky_tex[alignment] != NULL)
 		{
-			sky_texture[alignment]->Release();
+			g_sky_tex[alignment]->Release();
 		}
 		for (int skyType = 0; skyType < SKY_TYPE_LAST; ++skyType)
 		{
@@ -556,11 +559,11 @@ void LH3DSky::CalcMoonMat(LHPoint& pos, LHMatrix& matrix, LHMatrix& moon_matrix)
 	::TransformPoint(cameraPos, pos, LH3DTech::g_world_to_camera);
 	LHPoint forward;
 	forward = cameraPos;
-	forward.Normalise();
+	forward.Normalize();
 	LHPoint right;
 	LHPoint up(0.0f, 1.0f, 0.0f);
 	right.CrossProduct(up, forward);
-	right.Normalise();
+	right.Normalize();
 	up.CrossProduct(forward, right);
 	matrix.GetVectorX() = right;
 	matrix.GetVectorY() = up;
@@ -632,7 +635,7 @@ void LH3DSky::Draw()
 		colour.a = LH3D_SKY_ALPHA_MAX;
 		topColour = colour.GetColor();
 	}
-	uint32_t fogColour = RGBA_MAKE((int)fog_red, (int)fog_green, (int)fog_blue, LH3D_COLOR_OPAQUE);
+	uint32_t fogColour = RGBA_MAKE((int)fogr, (int)fogg, (int)fogb, LH3D_COLOR_OPAQUE);
 	uint32_t diffuse;
 	uint32_t specular;
 	if (LH3DIsland::g_b_use_fog)
@@ -693,7 +696,7 @@ void LH3DSky::DrawSky(int alignment, int alpha, int colour, int specular)
 	LH3DPrimitive** primitives = submesh->primitives_;
 	for (int i = 0; i < count; ++i)
 	{
-		memcpy(&primitives[i]->Material, sky_material[alignment], sizeof(LH3DMaterial));
+		memcpy(&primitives[i]->Material, g_sky_mat[alignment], sizeof(LH3DMaterial));
 	}
 	sky->SetNeedClipping(true);
 	if (alpha != LH3D_SKY_ALPHA_MAX)
@@ -730,17 +733,17 @@ void LH3DSky::CalculateTextures(float sky_type, int start_y, int num_lines)
 		g_jc_caca_first_init_sky = false;
 		for (int i = 0; i < SKY_ALIGNMENT_LAST; ++i)
 		{
-			sky_texture[i]->Lock(&surface);
+			g_sky_tex[i]->Lock(&surface);
 			if (surface.Surface != NULL)
 			{
 				memcpy(surface.Surface, bitmaps[SKY_TYPE_DAY][i]->Data,
 				       surface.Height * surface.Width * sizeof(uint16_t));
 			}
-			sky_texture[i]->Unlock();
-			if (sky_texture[i]->GetType() == LH3D_TEXTURE_TYPE_NAMED ||
-			    sky_texture[i]->GetType() == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
+			g_sky_tex[i]->Unlock();
+			if (g_sky_tex[i]->GetType() == LH3D_TEXTURE_TYPE_NAMED ||
+			    g_sky_tex[i]->GetType() == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
 			{
-				sky_texture[i]->ReloadPending = true;
+				g_sky_tex[i]->ReloadPending = true;
 			}
 		}
 		return;
@@ -763,19 +766,19 @@ void LH3DSky::CalculateTextures(float sky_type, int start_y, int num_lines)
 	amount = LH3D_SKY_ALPHA_MAX - amount;
 	for (int i = 0; i < SKY_ALIGNMENT_LAST; ++i)
 	{
-		sky_texture[i]->Lock(&surface);
+		g_sky_tex[i]->Lock(&surface);
 		if (surface.Surface != NULL)
 		{
 			Interpolate555Texture((uint16_t*)surface.Surface, bitmaps[first][i]->Data, bitmaps[second][i]->Data, amount,
 			                      surface.Pitch / (long)sizeof(uint16_t), start_y, num_lines, surface.Width);
 		}
-		sky_texture[i]->Unlock();
+		g_sky_tex[i]->Unlock();
 		if (start_y + num_lines >= surface.Height)
 		{
-			if (sky_texture[i]->GetType() == LH3D_TEXTURE_TYPE_NAMED ||
-			    sky_texture[i]->GetType() == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
+			if (g_sky_tex[i]->GetType() == LH3D_TEXTURE_TYPE_NAMED ||
+			    g_sky_tex[i]->GetType() == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
 			{
-				sky_texture[i]->ReloadPending = true;
+				g_sky_tex[i]->ReloadPending = true;
 			}
 		}
 	}
@@ -893,11 +896,11 @@ void LH3DSky::Interpolate555Texture(uint16_t* dest, uint16_t* source1, uint16_t*
 
 void LH3DSky::PostDrawSun()
 {
-	if (g_alpha_sun == 0.0f || !SunVisibilityPending || g_b_we_are_inside_citadel)
+	if (g_alpha_sun == 0.0f || !g_b_pre_draw || g_b_we_are_inside_citadel)
 	{
 		return;
 	}
-	SunVisibilityPending = false;
+	g_b_pre_draw = false;
 	static float visibility = 0.0f;
 	float        newVisibility = GetSunVisibility();
 	float        response = LH3DTech::GetGameTimeInc() / LH3D_SKY_SUN_RESPONSE_TIME;
@@ -981,7 +984,7 @@ void LH3DSky::DrawSun()
 #if defined(VERSION_BW1WCI)
 	LH3DRender::SetRenderState(D3DRENDERSTATE_ZFUNC, D3DCMP_LESSEQUAL);
 #endif
-	SunVisibilityPending = true;
+	g_b_pre_draw = true;
 }
 
 float LH3DSky::ComputeAlphaEclairagePublique()

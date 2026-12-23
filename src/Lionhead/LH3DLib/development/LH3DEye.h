@@ -47,10 +47,6 @@ public:
 
 	// Static data
 
-	// BW1W120 00c3a1d8 BW1M119 null
-	static float LightAngles[LH3D_EYE_TYPE_COUNT][4];
-	// BW1W120 00c3a208 BW1M119 null
-	static int IrisFrames[LH3D_EYE_TYPE_COUNT];
 	// BW1W120 00c3a214 BW1M119 null
 	static float TurnSpeed;
 	// BW1W120 00c3a218 BW1M119 null

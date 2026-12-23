@@ -20,7 +20,7 @@ struct GameBlock
 	Object*  LastInserted;
 	Object*  LastRemoved; /* 0x10 */
 
-	// BW1W120 00d199e0 BW1M119 null
+	// BW1W120 00d199e0 BW1M119 01bb3f74
 	static GameBlock Everywhere;
 
 	// BW1W120 005ddb80 BW1M119 015f02c0
@@ -49,7 +49,7 @@ struct GameBlock
 	void Remove(Object* obj);
 };
 
-// BW1W120 00d189d8 BW1M119 null
+// BW1W120 00d189d8 BW1M119 01bb2f74
 extern GameBlock* GameBlocks[LAND_BLOCKS_SIDE][LAND_BLOCKS_SIDE];
 
 #endif /* BW1_DECOMP_JC_GAME_BLOCK_INCLUDED_H */

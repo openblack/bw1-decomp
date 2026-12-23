@@ -264,7 +264,7 @@ void WorshipTotem::TChargingData::Draw(WorshipTotem* totem)
 	Sheet.ScrollSpeed = -site->GetOverloadedValue();
 	Sheet.Update((float)LH3DTech::g_delta_time * 0.001f);
 	Sheet.Material = GlobalTextures::GetLightSheetMaterial();
-	if (LH3DRender::g_started_frame)
+	if (LH3DRender::StartedFrame())
 	{
 		LH3DRender::g_zsorter->NewZObject(&Sheet, (LH3DZSorter::DrawCallback)&LightSheet::Draw,
 		                                  LH3DTech::GetValueForZSorter(Sheet.Centre), 0);

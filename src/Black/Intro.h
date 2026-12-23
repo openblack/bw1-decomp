@@ -30,27 +30,27 @@ class Intro
 public:
 	// BW1W120 00d19c94
 	static bool32_t HandAnimFinished;
-	// BW1W120 00bf2af4 BW1M119 null
+	// BW1W120 00bf2af4 BW1M119 019792e8
 	static float HandScale;
-	// BW1W120 00bf2afc BW1M119 null
+	// BW1W120 00bf2afc BW1M119 01979330
 	static long State;
-	// BW1W120 00d19a28 BW1M119 null
+	// BW1W120 00d19a28 BW1M119 01b1de44
 	static LHPoint FireBallPos;
-	// BW1W120 00d19a38 BW1M119 null
+	// BW1W120 00d19a38 BW1M119 01b1de50
 	static LHPoint HandPos;
-	// BW1W120 00d19c88 BW1M119 null
+	// BW1W120 00d19c88 BW1M119 01b1de68
 	static CheveauxDeFeu* FireBall;
-	// BW1W120 00d19c8c BW1M119 null
+	// BW1W120 00d19c8c BW1M119 01b1de64
 	static LH3DMaterial* FireBallMaterial;
-	// BW1W120 00d19c90 BW1M119 null
+	// BW1W120 00d19c90 BW1M119 01b1de60
 	static bool32_t CameraFollowFireBall;
-	// BW1W120 00d19c98 BW1M119 null
+	// BW1W120 00d19c98 BW1M119 01b1de40
 	static LH3DObject* Hand;
-	// BW1W120 00d19c9c BW1M119 null
+	// BW1W120 00d19c9c BW1M119 01b1de3c
 	static LH3DMesh* HandMesh;
-	// BW1W120 00d19ca0 BW1M119 null
+	// BW1W120 00d19ca0 BW1M119 01b1de38
 	static LH3DAnim* HandAnim;
-	// BW1W120 00d19ca4 BW1M119 null
+	// BW1W120 00d19ca4 BW1M119 01b1de34
 	static bool32_t HandActivated;
 	// BW1W120 00d19ca8 BW1M119 null
 	static float HandAngle;
@@ -69,7 +69,7 @@ public:
 	static void SetPosKiddos(LHPoint* pos);
 };
 
-// BW1W120 00d19c34 BW1M119 null
+// BW1W120 00d19c34 BW1M119 01b1dfb0
 extern bool32_t IntroActive;
 
 #ifdef VERSION_BW1WCI
@@ -114,8 +114,8 @@ enum PETIT_NAVIRE_TYPE
 class PetitNavire
 {
 public:
-	// BW1W120 00d19cb4 BW1M119 null
-	// BW1WCI 00d97f4c BW1MCI119 null
+	// BW1W120 00d19cb4 BW1M119 01b1de24
+	// BW1WCI 00d97f4c BW1MCI119 01bb6c38
 	static PetitNavire* Current;
 
 #ifndef VERSION_BW1WCI
@@ -170,7 +170,7 @@ static_assert(sizeof(PetitNavire) == 0x70, "Data type is of wrong size");
 class AndyEye
 {
 public:
-	// BW1WCI 00d97f54 BW1MCI119 null
+	// BW1WCI 00d97f54 BW1MCI119 01bb6c04
 	static AndyEye* Current;
 
 	uint8_t field_0x0[0x14];

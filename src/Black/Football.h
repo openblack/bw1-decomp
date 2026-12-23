@@ -195,8 +195,8 @@ public:
 	Football(const MapCoords& coords, const GAbodeInfo* info, Town* town, float y_angle, float scale, float food,
 	         int wood);
 
-	// BW1W120 00cd01d0 BW1M119 null
-	// BW1WCI 00d4a210 BW1MCI119 null
+	// BW1W120 00cd01d0 BW1M119 01b13a20
+	// BW1WCI 00d4a210 BW1MCI119 01ba82d0
 	static LH3DMesh* Mesh;
 
 	// Static methods

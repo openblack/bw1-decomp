@@ -17,7 +17,7 @@ bool32_t Villager::ArrivesInAbodeToTrade()
 	return true;
 }
 
-// BW1W120 0076b9a0 BW1M119 016ea334
+// BW1W120 0076b9a0 BW1M119 015a3730
 void Villager::SetupFoodForWoodTrade(long param_1) {}
 
 // BW1W120 0076b9b0 BW1M119 015a36f0
@@ -26,7 +26,7 @@ bool32_t Villager::ExcessFood()
 	return true;
 }
 
-// BW1W120 0076b9c0 BW1M119 016ea344
+// BW1W120 0076b9c0 BW1M119 015a36b0
 void Villager::SetupWoodForFoodTrade(long param_1) {}
 
 // BW1W120 0076b9d0 BW1M119 015a3670

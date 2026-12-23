@@ -54,6 +54,45 @@ enum CREATURE_RECEIVE_SPELL_STATE
 	CREATURE_RECEIVE_SPELL_STATE_FINISHING = 4,
 };
 
+class CreatureReceiveSpell_TPerSpellData
+{
+public:
+	uint32_t       SpellType;
+	uint32_t       State;
+	int            StartTime;
+	float          Intensity;
+	int            Duration;
+	SpellCreature* Caster;
+
+	// BW1W120 inlined BW1M119 012841b0
+	CreatureReceiveSpell_TPerSpellData()
+		: SpellType(CREATURE_RECEIVE_SPELL_SLOTS), State(CREATURE_RECEIVE_SPELL_STATE_INACTIVE), StartTime(0),
+		  Intensity(0.0f), Duration(0), Caster(NULL)
+	{
+	}
+
+	// BW1W120 004f5360 BW1M119 01283d30
+	float GetTimeRatio();
+	// BW1W120 004f5420 BW1M119 inlined
+	const GMagicCreatureSpellInfo* GetInfo();
+};
+
+class CreatureReceiveSpell_QueueData
+{
+public:
+	CREATURE_RECEIVE_SPELL_TYPE SpellType;
+	float                       Intensity;
+	SpellCreature*              Caster;
+
+	// BW1W120 004f46c0 BW1M119 01285910
+	CreatureReceiveSpell_QueueData();
+	// BW1W120 inlined BW1M119 inlined
+	CreatureReceiveSpell_QueueData(CREATURE_RECEIVE_SPELL_TYPE type, float intensity, SpellCreature* caster)
+		: SpellType(type), Intensity(intensity), Caster(caster)
+	{
+	}
+};
+
 struct CreatureReceiveSpell
 {
 #ifdef VERSION_BW1WCI
@@ -63,50 +102,12 @@ struct CreatureReceiveSpell
 	// BW1W120 004f4b60 BW1M119 01284fe0
 	bool32_t TryFinishAllSpells();
 #endif
-	class TPerSpellData
-	{
-	public:
-		uint32_t       SpellType;
-		uint32_t       State;
-		int            StartTime;
-		float          Intensity;
-		int            Duration;
-		SpellCreature* Caster;
 
-		// BW1W120 inlined BW1M119 012841b0
-		TPerSpellData()
-			: SpellType(CREATURE_RECEIVE_SPELL_SLOTS), State(CREATURE_RECEIVE_SPELL_STATE_INACTIVE), StartTime(0),
-			  Intensity(0.0f), Duration(0), Caster(NULL)
-		{
-		}
-
-		// BW1W120 004f5360 BW1M119 01283d30
-		float GetTimeRatio();
-		// BW1W120 004f5420 BW1M119 inlined
-		const GMagicCreatureSpellInfo* GetInfo();
-	};
-
-	class QueueData
-	{
-	public:
-		CREATURE_RECEIVE_SPELL_TYPE SpellType;
-		float                       Intensity;
-		SpellCreature*              Caster;
-
-		// BW1W120 004f46c0 BW1M119 inlined
-		QueueData();
-		// BW1W120 inlined BW1M119 inlined
-		QueueData(CREATURE_RECEIVE_SPELL_TYPE type, float intensity, SpellCreature* caster)
-			: SpellType(type), Intensity(intensity), Caster(caster)
-		{
-		}
-	};
-
-	Creature*           creature;
-	TPerSpellData       data[CREATURE_RECEIVE_SPELL_SLOTS];
-	GJVector<QueueData> queueData;
-	PSysInterface*      GestureEffect;
-	PSysProcessInfo     GestureInfo;
+	Creature*                                creature;
+	CreatureReceiveSpell_TPerSpellData       data[CREATURE_RECEIVE_SPELL_SLOTS];
+	GJVector<CreatureReceiveSpell_QueueData> queueData;
+	PSysInterface*                           GestureEffect;
+	PSysProcessInfo                          GestureInfo;
 
 	// BW1W120 004f46d0 BW1M119 null
 	static CreatureReceiveSpell* Create(Creature* creature);

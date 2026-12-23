@@ -73,7 +73,7 @@ public:
 	// BW1W120 0057a0e0 BW1M119 013343a0
 	bool32_t CheckForStartDirection(GestureSystemData* stored, GestureSystemData* input, long index,
 	                                int reversed) const;
-	// BW1W120 0057a150 BW1M119 null
+	// BW1W120 0057a150 BW1M119 inlined
 	float NormaliseAngle(float angle) const;
 	// BW1W120 0057a5e0 BW1M119 01333a30
 	void CalculateGesturePacket(GestureSystem* system, GestureSystemData* input, GestureSystemResult* result,

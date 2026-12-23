@@ -799,7 +799,7 @@ public:
 
 	// Non-virtual Destructors
 
-	// BW1W120 006364a0 BW1M119 013e0e20
+	// BW1W120 00636640 BW1M119 013e0e20
 	~Object();
 
 	// Non-virtual methods

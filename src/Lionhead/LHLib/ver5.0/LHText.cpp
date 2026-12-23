@@ -27,7 +27,7 @@ LOGFONTA g_lhTextLogFont;
 LH_RETURN LHText::LoadFont(char* file_name, unsigned long flags)
 {
 	int       maxWidth = 0;
-	LH_RETURN result = LHSys::GetConvert().ToSprites(file_name, this, NULL, flags, NULL, NULL, NULL);
+	LH_RETURN result = LHSystem::GetConvert().ToSprites(file_name, this, NULL, flags, NULL, NULL, NULL);
 	if (result == LH_OK)
 	{
 		for (char c = LH_TEXT_FIRST_GLYPH; (uint8_t)c < (uint32_t)(Count + LH_TEXT_FIRST_GLYPH); ++c)
@@ -133,7 +133,7 @@ int LHText::DrawActualTextSprites(long x, long y, char* start, char* end, unsign
 			else if (c >= LH_TEXT_FIRST_GLYPH)
 			{
 				c -= LH_TEXT_FIRST_GLYPH;
-				LHSys::GetDraw().OneColorSprite(x, y, &Sprites[c], Color, 1);
+				LHSystem::GetDraw().OneColorSprite(x, y, &Sprites[c], Color, 1);
 				x += CharacterWidth(*start);
 			}
 			else if (c == LH_TEXT_CHAR_TAB)
@@ -150,7 +150,7 @@ int LHText::DrawActualTextSprites(long x, long y, char* start, char* end, unsign
 			else if (c >= LH_TEXT_FIRST_GLYPH)
 			{
 				c -= LH_TEXT_FIRST_GLYPH;
-				LHSys::GetDraw().Sprite(x, y, &Sprites[c]);
+				LHSystem::GetDraw().Sprite(x, y, &Sprites[c]);
 				x += CharacterWidth(*start);
 			}
 			else if (c == LH_TEXT_CHAR_TAB)
@@ -167,8 +167,8 @@ int LHText::DrawActualTextSprites(long x, long y, char* start, char* end, unsign
 			else if (c >= LH_TEXT_FIRST_GLYPH)
 			{
 				c -= LH_TEXT_FIRST_GLYPH;
-				LHSys::GetDraw().Sprite(x, y, &Sprites[c], 1, LHSys::GetScreen().backAddress,
-				                        LHSys::GetScreen().backPixelPitch);
+				LHSystem::GetDraw().Sprite(x, y, &Sprites[c], 1, LHSystem::GetScreen().backAddress,
+				                           LHSystem::GetScreen().backPixelPitch);
 				x += CharacterWidth(*start);
 			}
 			else if (c == LH_TEXT_CHAR_TAB)
@@ -176,8 +176,8 @@ int LHText::DrawActualTextSprites(long x, long y, char* start, char* end, unsign
 		}
 	}
 	if (Flags & LH_TEXT_UNDERLINE)
-		return LHSys::GetDraw().HVLine(startX, y + CharacterHeight(LH_TEXT_CHAR_SPACE), x,
-		                               y + CharacterHeight(LH_TEXT_CHAR_SPACE), Color, 1);
+		return LHSystem::GetDraw().HVLine(startX, y + CharacterHeight(LH_TEXT_CHAR_SPACE), x,
+		                                  y + CharacterHeight(LH_TEXT_CHAR_SPACE), Color, 1);
 	return Flags;
 }
 
@@ -185,12 +185,12 @@ int LHText::Draw(long x, long y, char* text, unsigned long flags)
 {
 	char*    lineStart = text;
 	int      spaceCount = 0;
-	LHRegion savedGraphicsWindow = LHSys::GetScreen().GetGraphicsWindow();
-	LHSys::GetScreen().GraphicsWindow = LHSys::GetScreen().GetTextWindow();
-	int  lineWidth = LHSys::GetScreen().GetTextWindow().Width();
-	long textX = LHSys::GetScreen().GetTextWindow().X1();
+	LHRegion savedGraphicsWindow = LHSystem::GetScreen().GetGraphicsWindow();
+	LHSystem::GetScreen().GraphicsWindow = LHSystem::GetScreen().GetTextWindow();
+	int  lineWidth = LHSystem::GetScreen().GetTextWindow().Width();
+	long textX = LHSystem::GetScreen().GetTextWindow().X1();
 	x += textX;
-	y += LHSys::GetScreen().GetTextWindow().Y1();
+	y += LHSystem::GetScreen().GetTextWindow().Y1();
 	Flags = flags;
 	long startX = x;
 	for (; *text; ++text)
@@ -300,7 +300,7 @@ int LHText::Draw(long x, long y, char* text, unsigned long flags)
 			lineX = startX + (lineWidth - (x - startX)) / 2;
 	}
 	DrawActualTextSprites(lineX, y, lineStart, text, 0);
-	LHSys::GetScreen().GraphicsWindow = savedGraphicsWindow;
+	LHSystem::GetScreen().GraphicsWindow = savedGraphicsWindow;
 	return 0;
 }
 
@@ -311,7 +311,7 @@ int LHText::DrawSimple(long x, long y, char* text, LHColor* color, int mode)
 	uint8_t   r = 0;
 	uint8_t   g = 0;
 	uint8_t   b = 0;
-	if (LHSys::GetScreen().GetBackSurface()->GetDC(&hdc))
+	if (LHSystem::GetScreen().GetBackSurface()->GetDC(&hdc))
 		result = LH_FAIL;
 	if (result == LH_OK)
 	{
@@ -376,7 +376,7 @@ int LHText::DrawSimple(long x, long y, char* text, LHColor* color, int mode)
 			y += LINE_PITCH;
 		} while (!done);
 
-		LHSys::GetScreen().GetBackSurface()->ReleaseDC(hdc);
+		LHSystem::GetScreen().GetBackSurface()->ReleaseDC(hdc);
 	}
 	return result;
 }

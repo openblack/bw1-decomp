@@ -53,7 +53,7 @@ CreaturePhysical::CreaturePhysical(const MapCoords& coords, uint16_t angle, cons
 	Creature3d = NEW(26) LH3DCreature(creature, pos, creature);
 
 	char name[256];
-	sprintf(name, "%s", CreatureFileName::Table[info->CreatureType].BinaryName);
+	sprintf(name, "%s", Creature::FileName[info->CreatureType].BinaryName);
 	Creature3d->LoadBinary(name, false);
 	float value = info->LookTurnRate;
 	Creature3d->BaseLookTurnRate = value;

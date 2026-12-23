@@ -6,9 +6,9 @@
 
 #include "GameOSFile.h"
 
-// BW1W120 00d4ee70 BW1M119 null
+// BW1W120 00d4ee70 BW1M119 01b42b70
 static PSysSounds Sounds;
-// BW1W120 00d4ee80 BW1M119 null
+// BW1W120 00d4ee80 BW1M119 01b42b6c
 static long PSysSoundCount;
 
 void PSysSound::AddToList()

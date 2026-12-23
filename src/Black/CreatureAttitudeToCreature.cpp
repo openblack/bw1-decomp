@@ -29,7 +29,7 @@ CreatureAttitudeToCreature* CreatureMental::GetAttitudeToCreature(Creature* othe
 	}
 
 	CreatureAttitudeToCreature* attitude = NEW(22) CreatureAttitudeToCreature(other_creature);
-	AttitudesToCreatures.AddToEnd(attitude);
+	AttitudesToCreatures.AddToLast(attitude);
 	return attitude;
 }
 

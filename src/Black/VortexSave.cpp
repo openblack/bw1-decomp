@@ -5,7 +5,7 @@
 #include <windows.h> /* For CopyFileA */
 
 #include <LHALL/Released/Headers/LHReleasedOSFile.h> /* For class LHReleasedOSFile */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>          /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>          /* For LHSys */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>             /* For NEW */
 
 #include "Game.h"
@@ -74,9 +74,9 @@ bool VortexSave::Pop(const MapCoords& coords, GameThing** thing)
 	GSetup::ScriptPosOffset = &coords;
 	GSetup::ScriptPlayerOverride = GGame::g_game->players[GGame::g_game->PlayerIndex].player_number;
 	GSetup::ScriptTribeOverride = SCRIPT_OVERRIDE_NONE;
-	LHSys::TheSystem.script.InitIfLevel();
-	LHSys::TheSystem.script.SetVariables(GSetup::FeatureMapCommands, GSetup::FeatureMapCommandProcess, NULL);
-	if (LHSys::TheSystem.script.LoadOneLine(*File, line))
+	LHSys.script.InitIfLevel();
+	LHSys.script.SetVariables(GSetup::FeatureMapCommands, GSetup::FeatureMapCommandProcess, NULL);
+	if (LHSys.script.LoadOneLine(*File, line))
 	{
 		*thing = GSetup::LastObject;
 		return true;
@@ -146,7 +146,7 @@ void VortexSave::ResolveLoad()
 		char line[1000];
 		if (Read)
 		{
-			LHSys::TheSystem.script.DontProcessNumLines(*File, line, NumLinesRead);
+			LHSys.script.DontProcessNumLines(*File, line, NumLinesRead);
 		}
 		else
 		{

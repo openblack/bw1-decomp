@@ -14,7 +14,7 @@ class MPFEStartGameNowMessage : public MPFEMessageObject
 public:
 	// Override methods
 
-	// BW1W120 inlined BW1M119 0139e310
+	// BW1W120 00630170 BW1M119 0139e310
 	virtual ~MPFEStartGameNowMessage() {}
 
 	// Static methods

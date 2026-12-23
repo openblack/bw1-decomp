@@ -47,7 +47,7 @@ struct VisitBlock
 		NumItems = 0;
 		Next = next;
 	}
-	// BW1W120 inlined BW1M119 010abb10 (LHCombined Release)
+	// BW1W120 0086e1b0 BW1M119 010abb10 (LHCombined Release)
 	~VisitBlock()
 	{
 		while (Next != NULL)

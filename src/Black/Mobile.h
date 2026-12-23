@@ -23,7 +23,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 inlined BW1M119 010c3ce0
+	// BW1W120 004748e0 BW1M119 010c3ce0
 	virtual ~Mobile() {}
 	// BW1W120 00606c70 BW1M119 013c26c0
 	virtual bool32_t Load(GameOSFile& file);

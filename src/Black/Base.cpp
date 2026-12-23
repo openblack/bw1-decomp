@@ -76,52 +76,53 @@ void operator delete[](void* ptr, size_t size, const char* file_name, uint32_t l
 
 template <class T> struct LessTypeInfo
 {
-	// BW1WCI inlined BW1MCI119 null
+	// BW1WCI inlined BW1MCI119 01127350
 	bool operator()(T* const a, T* const b) const { return a->before(*b) != 0; }
-};
-
-struct ByteCount
-{
-	int Bytes;
-
-	// BW1WCI inlined BW1MCI119 null
-	ByteCount() : Bytes(0) {}
-	// BW1WCI inlined BW1MCI119 null
-	operator int&() { return Bytes; }
 };
 
 typedef std::map<void*, unsigned int>                                   AllocationSizeMap;
 typedef std::map<const type_info*, int, LessTypeInfo<const type_info> > ClassSizeMap;
-typedef std::map<type_info*, ByteCount, LessTypeInfo<type_info> >       ClassUsageMap;
 typedef std::list<std::pair<Base*, int> >                               AllocationList;
 
-class MemoryDiagnostic
+class HeapDiagnosticLogger
 {
 public:
-	struct MemoryStats;
+	struct Accumulator
+	{
+		int Bytes;
 
-	// BW1WCI 004396f0 BW1MCI119 null
-	void AddHeap(HeapWithPools* heap);
+		// BW1WCI inlined BW1MCI119 014dcf50
+		Accumulator() : Bytes(0) {}
+		// BW1WCI inlined BW1MCI119 null
+		operator int&() { return Bytes; }
+	};
+
+	typedef std::map<type_info*, Accumulator, LessTypeInfo<type_info> > ClassUsageMap;
+
+	struct AllocedObjs;
+
+	// BW1WCI 004396f0 BW1MCI119 011dbdf0
+	void TraverseNoPools(::Heap& heap);
 	// BW1WCI inlined BW1MCI119 null
 	void AddFreeBlocks(FreeList* free_list);
 	// BW1WCI inlined BW1MCI119 null
 	void AddBlock(unsigned char*& address, AllocationSizeMap::iterator& freeBlock,
 	              AllocationSizeMap::iterator& poolChunk);
-	// BW1WCI 00439830 BW1MCI119 null
-	void Account(unsigned char*& address, MemoryStats& stats, unsigned int block_size);
-	// BW1WCI 004399b0 BW1MCI119 null
-	void AddPool(LHPool* pool, unsigned int block_size);
-	// BW1WCI 00439bc0 BW1MCI119 null
-	void AddPools(LHPool* pool, unsigned int block_size);
-	// BW1WCI 00439d00 BW1MCI119 null
-	void Print(ostream& out, MemoryStats& stats);
+	// BW1WCI 00439830 BW1MCI119 013643a0
+	void AttemptSkipAsAllocated(unsigned char*& address, AllocedObjs& stats, unsigned long block_size);
+	// BW1WCI 004399b0 BW1MCI119 011dc180
+	void TraverseAPool(LHPool& pool, unsigned long block_size);
+	// BW1WCI 00439bc0 BW1MCI119 010cde40
+	void TraverseAPoolRecursive(LHPool* pool, unsigned long block_size);
+	// BW1WCI 00439d00 BW1MCI119 01449430
+	void LogOut(ostream& out, AllocedObjs& stats);
 	// BW1WCI inlined BW1MCI119 null
 	void Report(ostream& file);
 
-	// BW1WCI 00ccc2e8 BW1MCI119 null
-	static ClassSizeMap ClassSizes;
+	// BW1WCI 00ccc2e8 BW1MCI119 01a877cc
+	static ClassSizeMap SizeOfClass;
 
-	struct MemoryStats
+	struct AllocedObjs
 	{
 		unsigned int  Allocated;
 		unsigned int  LostInFragmentation;
@@ -129,23 +130,23 @@ public:
 		unsigned int  Unidentified;
 		ClassUsageMap ByClass;
 
-		// BW1WCI 00439640 BW1MCI119 null
-		MemoryStats() : Allocated(0), LostInFragmentation(0), ControlStructures(0), Unidentified(0) {}
+		// BW1WCI 00439640 BW1MCI119 010fcd90
+		AllocedObjs() : Allocated(0), LostInFragmentation(0), ControlStructures(0), Unidentified(0) {}
 	};
 
 	// BW1WCI inlined BW1MCI119 null
-	void MarkFreeBlocks(std::vector<ByteCount>& freeBlocks, LHPool* pool, unsigned char* first_block,
+	void MarkFreeBlocks(std::vector<Accumulator>& freeBlocks, LHPool* pool, unsigned char* first_block,
 	                    unsigned int block_size);
 
-	MemoryStats       Heap;
-	MemoryStats       Pools;
+	AllocedObjs       Heap;
+	AllocedObjs       Pools;
 	unsigned int      PoolSpace;
 	AllocationSizeMap PoolChunks;
 	AllocationSizeMap FreeBlocks;
 };
 
-inline void MemoryDiagnostic::MarkFreeBlocks(std::vector<ByteCount>& freeBlocks, LHPool* pool,
-                                             unsigned char* first_block, unsigned int block_size)
+inline void HeapDiagnosticLogger::MarkFreeBlocks(std::vector<Accumulator>& freeBlocks, LHPool* pool,
+                                                 unsigned char* first_block, unsigned int block_size)
 {
 	for (void** block = (void**)pool->FreeHead; block != NULL; block = (void**)*block)
 	{
@@ -153,7 +154,7 @@ inline void MemoryDiagnostic::MarkFreeBlocks(std::vector<ByteCount>& freeBlocks,
 	}
 }
 
-inline void MemoryDiagnostic::AddFreeBlocks(FreeList* free_list)
+inline void HeapDiagnosticLogger::AddFreeBlocks(FreeList* free_list)
 {
 	for (FreeList* node = free_list; node != NULL; node = node->Next)
 	{
@@ -162,8 +163,8 @@ inline void MemoryDiagnostic::AddFreeBlocks(FreeList* free_list)
 	}
 }
 
-inline void MemoryDiagnostic::AddBlock(unsigned char*& address, AllocationSizeMap::iterator& freeBlock,
-                                       AllocationSizeMap::iterator& poolChunk)
+inline void HeapDiagnosticLogger::AddBlock(unsigned char*& address, AllocationSizeMap::iterator& freeBlock,
+                                           AllocationSizeMap::iterator& poolChunk)
 {
 	if (freeBlock != FreeBlocks.end() && (unsigned char*)freeBlock->first <= address)
 	{
@@ -179,20 +180,21 @@ inline void MemoryDiagnostic::AddBlock(unsigned char*& address, AllocationSizeMa
 	}
 	else
 	{
-		Account(address, Heap, 0);
+		AttemptSkipAsAllocated(address, Heap, 0);
 	}
 }
 
-class NewAllocationList : public AllocationList
+class LastAllocationData : public AllocationList
 {
 public:
 	void Add(void* object, unsigned int size);
-	void RecordSizes();
+	// BW1WCI 00439e60 BW1MCI119 0137ebc0
+	void SetAllocsAsUnresolved();
 };
 
-static AllocationSizeMap AllocationSizeTable;
-ClassSizeMap             MemoryDiagnostic::ClassSizes;
-static NewAllocationList ObjectAllocations;
+static AllocationSizeMap  AllocationSizeTable;
+ClassSizeMap              HeapDiagnosticLogger::SizeOfClass;
+static LastAllocationData ObjectAllocations;
 
 static inline void LogAllocation(size_t size, bool32_t array)
 {
@@ -221,14 +223,14 @@ void* Base::operator new(size_t size)
 	return result;
 }
 
-void MemoryDiagnostic::AddHeap(HeapWithPools* heap)
+void HeapDiagnosticLogger::TraverseNoPools(::Heap& heap)
 {
-	AddFreeBlocks(heap->Head);
+	AddFreeBlocks(heap.Head);
 	AllocationSizeMap::iterator freeBlock = FreeBlocks.begin();
 	AllocationSizeMap::iterator poolChunk = PoolChunks.begin();
 	PoolSpace = 0;
-	unsigned char* address = heap->MemoryPool;
-	while (address < heap->MemoryPool + heap->Size)
+	unsigned char* address = heap.MemoryPool;
+	while (address < heap.MemoryPool + heap.Size)
 	{
 		AddBlock(address, freeBlock, poolChunk);
 	}
@@ -243,7 +245,8 @@ static inline unsigned int RoundToPoolBlock(unsigned int size, unsigned int bloc
 	return size;
 }
 
-inline void MemoryDiagnostic::Account(unsigned char*& address, MemoryStats& stats, unsigned int block_size)
+inline void HeapDiagnosticLogger::AttemptSkipAsAllocated(unsigned char*& address, AllocedObjs& stats,
+                                                         unsigned long block_size)
 {
 	address += sizeof(HeapKey);
 	uint32_t* header = (uint32_t*)address;
@@ -271,7 +274,7 @@ inline void MemoryDiagnostic::Account(unsigned char*& address, MemoryStats& stat
 		else
 		{
 			const type_info& type = typeid(*(Base*)header);
-			unsigned int     size = ClassSizes[&type] + sizeof(HeapKey);
+			unsigned int     size = SizeOfClass[&type] + sizeof(HeapKey);
 			size = RoundToPoolBlock(size, block_size);
 			size -= sizeof(HeapKey);
 			stats.ByClass[(type_info*)&type] += size + sizeof(HeapKey);
@@ -281,15 +284,15 @@ inline void MemoryDiagnostic::Account(unsigned char*& address, MemoryStats& stat
 	}
 }
 
-inline void MemoryDiagnostic::AddPool(LHPool* pool, unsigned int block_size)
+inline void HeapDiagnosticLogger::TraverseAPool(LHPool& pool, unsigned long block_size)
 {
 	unsigned int capacity = LHPool::GetCapacity(block_size);
-	PoolChunks[pool] = pool->Size + sizeof(LHPool);
-	std::vector<ByteCount> freeBlocks;
+	PoolChunks[&pool] = pool.Size + sizeof(LHPool);
+	std::vector<Accumulator> freeBlocks;
 	freeBlocks.resize(capacity);
 	Pools.ControlStructures += sizeof(LHPool);
-	unsigned char* address = (unsigned char*)(pool + 1);
-	MarkFreeBlocks(freeBlocks, pool, address, block_size);
+	unsigned char* address = (unsigned char*)(&pool + 1);
+	MarkFreeBlocks(freeBlocks, &pool, address, block_size);
 	for (unsigned int i = 0; i < capacity; i++)
 	{
 		if (freeBlocks[i].Bytes != 0)
@@ -299,21 +302,21 @@ inline void MemoryDiagnostic::AddPool(LHPool* pool, unsigned int block_size)
 		}
 		else
 		{
-			Account(address, Pools, block_size);
+			AttemptSkipAsAllocated(address, Pools, block_size);
 		}
 	}
 }
 
-void MemoryDiagnostic::AddPools(LHPool* pool, unsigned int block_size)
+void HeapDiagnosticLogger::TraverseAPoolRecursive(LHPool* pool, unsigned long block_size)
 {
 	while (pool != NULL)
 	{
-		AddPool(pool, block_size);
+		TraverseAPool(*pool, block_size);
 		pool = pool->Next;
 	}
 }
 
-void MemoryDiagnostic::Print(ostream& out, MemoryStats& stats)
+void HeapDiagnosticLogger::LogOut(ostream& out, AllocedObjs& stats)
 {
 	out << "Allocated\t" << stats.Allocated << "\n";
 	out << "LostInFragmentation\t" << stats.LostInFragmentation << "\n";
@@ -322,12 +325,12 @@ void MemoryDiagnostic::Print(ostream& out, MemoryStats& stats)
 	out << "\tclass:\"<unidentified>\"\tused:\t" << stats.Unidentified << "\n";
 	for (ClassUsageMap::iterator it = stats.ByClass.begin(); it != stats.ByClass.end(); it++)
 	{
-		int size = ClassSizes[it->first];
+		int size = SizeOfClass[it->first];
 		out << "\tclass:\"" << it->first->name() << "\"\tused:\t" << it->second << "\tsize:\t" << size << "\n";
 	}
 }
 
-inline void NewAllocationList::RecordSizes()
+inline void LastAllocationData::SetAllocsAsUnresolved()
 {
 	AllocationSizeTable.clear();
 	for (iterator it = begin(); it != end(); it++)
@@ -336,7 +339,7 @@ inline void NewAllocationList::RecordSizes()
 	}
 }
 
-inline void MemoryDiagnostic::Report(ostream& file)
+inline void HeapDiagnosticLogger::Report(ostream& file)
 {
 	UniqueKeyHeap* heap = Base::ObjectHeap;
 	for (int i = 0; i < HEAP_POOL_COUNT; i++)
@@ -344,16 +347,16 @@ inline void MemoryDiagnostic::Report(ostream& file)
 		LHPool* pool = heap->Pools[i];
 		if (pool != NULL)
 		{
-			AddPool(pool, (i + 1) * HEAP_POOL_SIZE_STEP);
-			AddPools(pool->Next, (i + 1) * HEAP_POOL_SIZE_STEP);
+			TraverseAPool(*pool, (i + 1) * HEAP_POOL_SIZE_STEP);
+			TraverseAPoolRecursive(pool->Next, (i + 1) * HEAP_POOL_SIZE_STEP);
 		}
 	}
-	AddHeap(heap);
+	TraverseNoPools(*heap);
 	file << "Logging heap\n";
-	Print(file, Heap);
+	LogOut(file, Heap);
 	file << "HeapsEstimateOfPoolSpace:\t" << PoolSpace << "\n";
 	file << "Logging pools\n";
-	Print(file, Pools);
+	LogOut(file, Pools);
 	file << "The actual free blocks: ";
 	for (AllocationSizeMap::iterator it = FreeBlocks.begin(); it != FreeBlocks.end(); it++)
 	{
@@ -364,17 +367,17 @@ inline void MemoryDiagnostic::Report(ostream& file)
 // BW1WCI inlined BW1MCI119 null
 static inline void RecordAllocationSizes()
 {
-	ObjectAllocations.RecordSizes();
+	ObjectAllocations.SetAllocsAsUnresolved();
 }
 
-inline void NewAllocationList::Add(void* object, unsigned int size)
+inline void LastAllocationData::Add(void* object, unsigned int size)
 {
 	if (object == NULL)
 	{
 		RecordAllocationSizes();
 		ofstream file(MEMORY_DIAGNOSTIC_FILE_NAME);
 		file << "Heap failure diagnostic - allocation request " << size << "\n";
-		MemoryDiagnostic report;
+		HeapDiagnosticLogger report;
 		report.Report(file);
 		file << "That's all folks. Just flushing...\n";
 		file.flush();
@@ -492,7 +495,7 @@ static inline void RecordDeletion(void* ptr)
 {
 	if (ptr == NULL)
 	{
-		ObjectAllocations.RecordSizes();
+		ObjectAllocations.SetAllocsAsUnresolved();
 	}
 	else
 	{
@@ -500,7 +503,7 @@ static inline void RecordDeletion(void* ptr)
 		{
 			if (it->first != ptr)
 			{
-				int& classSize = MemoryDiagnostic::ClassSizes[&typeid(*it->first)];
+				int& classSize = HeapDiagnosticLogger::SizeOfClass[&typeid(*it->first)];
 				if (classSize != it->second)
 				{
 					classSize = it->second;

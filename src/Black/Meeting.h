@@ -43,13 +43,13 @@ public:
 	uint32_t Process();
 	void     SetToZero();
 
-	// BW1W120 00606180 BW1M119 inlined
+	// BW1W120 00606180 BW1M119 null
 	virtual void ToBeDeleted(bool32_t delete_now);
-	// BW1W120 00606230 BW1M119 inlined
+	// BW1W120 00606230 BW1M119 null
 	virtual GPlayer* GetPlayer();
-	// BW1W120 00606150 BW1M119 inlined
+	// BW1W120 00606150 BW1M119 null
 	virtual void RemoveDance();
-	// BW1W120 00606140 BW1M119 inlined
+	// BW1W120 00606140 BW1M119 null
 	virtual Town* GetTown();
 };
 

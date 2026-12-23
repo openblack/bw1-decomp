@@ -18,7 +18,7 @@ public:
 	// BW1W120 00cadb68
 	static CreditTextItem* FirstItem;
 #ifdef VERSION_BW1WCI
-	// BW1WCI 00d25c28 BW1MCI119 null
+	// BW1WCI 00d25c28 BW1MCI119 01b8fc14
 	static float ClipAlpha;
 #endif
 

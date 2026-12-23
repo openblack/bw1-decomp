@@ -22,7 +22,7 @@ public:
 	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_WORKSHOP_BUILDING_SITE; }
 	// BW1W120 0043d960 BW1M119 010ba260
 	virtual char* GetDebugText() { return "WorkshopBuildingSite:"; }
-	// BW1W120 0043d970 BW1M119 010baa40
+	// BW1W120 0043d9a0 BW1M119 010baa40
 	virtual ~WorkshopBuildingSite();
 	// BW1W120 0043db20 BW1M119 010ba4c0
 	virtual uint32_t AddResource(RESOURCE_TYPE type, uint32_t amount, GInterfaceStatus* status, bool poisoned,

@@ -4,10 +4,9 @@
 #include "GameTimeConstants.h"
 #include "CreatureScript.h"
 
-#include "ColourConstants.h"      /* For White */
-#include "Creature.h"             /* For Creature */
-#include "CreatureForcedAction.h" /* For CreatureForcedAction */
-#include "CreatureMental.h"       /* For CreatureMental */
+#include "ColourConstants.h" /* For White */
+#include "Creature.h"        /* For Creature */
+#include "CreatureMental.h"  /* For CreatureMental */
 #include "CreatureInfo.h"
 #include "CreaturePhysical.h"
 #include "Creature3D.h"
@@ -116,7 +115,7 @@ void Creature::ScriptLearnDistinctionAboutActivityObject(CREATURE_DESIRES desire
 		{
 			test->Result = 0;
 		}
-		agenda->CurrentNode->Children.AddToEnd(test);
+		agenda->CurrentNode->Children.AddToLast(test);
 	}
 	agenda->CurrentTree.Root = agenda->CurrentNode;
 	agenda->BestTree.Root = agenda->CurrentNode;
@@ -203,7 +202,7 @@ void Creature::ScriptPlayStaticAnimation(unsigned long anim, float duration)
 
 void Creature::ScriptDoAction(CREATURE_ACTION action, GameThingWithPos* object, GameThingWithPos* second_object)
 {
-	CreatureForcedAction::InProgress = true;
+	CheatAgreeToAllRequests = true;
 	PrepareCreatureForScriptedAction(true);
 	CreatureBelief* belief = mind->AddBeliefAboutObject(this, object);
 	CreatureBelief* secondBelief = second_object ? mind->AddBeliefAboutObject(this, second_object) : NULL;

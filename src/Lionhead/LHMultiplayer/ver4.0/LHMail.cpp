@@ -241,7 +241,7 @@ bool LHMail::AddNewMailToList(LHMailEmail* mail)
 			    strcmp(node->payload->Subject, mail->Subject) == 0)
 				return false;
 		}
-		MailQueue.AddToEnd(mail);
+		MailQueue.AddToLast(mail);
 		return true;
 	}
 	return false;

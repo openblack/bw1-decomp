@@ -23,7 +23,7 @@ public:
 
 	// BW1W120 00586220 BW1M119 012ddf50
 	virtual const char* GetAsString();
-	// BW1W120 00586350 BW1M119 inlined
+	// BW1W120 00586350 BW1M119 012dde30
 	virtual uint32_t ReadProperty(istream* param_1, PersistenceStreamer* param_2);
 };
 
@@ -34,7 +34,7 @@ public:
 
 	// BW1W120 00585740 BW1M119 012deb30
 	virtual const char* GetAsString();
-	// BW1W120 00585a70 BW1M119 inlined
+	// BW1W120 00585a70 BW1M119 012de8a0
 	virtual uint32_t ReadProperty(istream* param_1, PersistenceStreamer* param_2);
 };
 
@@ -45,7 +45,7 @@ public:
 
 	// BW1W120 005850d0 BW1M119 012df420
 	virtual const char* GetAsString();
-	// BW1W120 00585200 BW1M119 inlined
+	// BW1W120 00585200 BW1M119 012df2c0
 	virtual uint32_t ReadProperty(istream* param_1, PersistenceStreamer* param_2);
 };
 
@@ -54,7 +54,7 @@ class TPointerProperty : public Property
 public:
 	// Override methods
 
-	// BW1W120 00584630 BW1M119 inlined
+	// BW1W120 inlined BW1M119 inlined
 	virtual const char* GetAsUserReadableString();
 };
 

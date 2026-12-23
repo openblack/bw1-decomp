@@ -211,7 +211,6 @@ block_relocations:
   - source: 0x005E5980
   - source: 0x005E59D8
   - source: 0x005E61A6
-  - source: 0x00C73D2C
 # LandFeature: the 0x00FFFFFF immediate in DesignedWaterFall read as addresses inside NewCols.
   - source: 0x005E7437
 # Landscape: the 0x00FF0000 immediate in GLandscape::Draw read as addresses inside NewCols.
@@ -778,6 +777,14 @@ block_relocations:
   - source: 0x00A2604C
   - source: 0x00A26058
   - source: 0x00A26104
+# The import table's contents in the file, not an address.
+  - source: 0x008AE464
+# The import table's contents in the file, not an address.
+  - source: 0x008AE480
+# The import table's contents in the file, not an address.
+  - source: 0x008AE484
+# The import table's contents in the file, not an address.
+  - source: 0x008AE48C
 # CreatureBeliefTypeName's "Citadel" and "Pot" entries read as pointers into code.
   - source: 0x008D0FF4
   - source: 0x008D1370
@@ -791,6 +798,10 @@ block_relocations:
   - source: 0x0096886C
   - source: 0x00968890
   - source: 0x00C74FD8
+# Characters of "!%x", not an address.
+  - source: 0x00A1EFD0
+# Characters of "yes", not an address.
+  - source: 0x00A1F01C
 # The import descriptors, lookup tables and hint/name table, and the export directory, hold RVAs
 # and names that read as addresses.
   - source: 0x00A3F968
@@ -812,8 +823,11 @@ block_relocations:
   - source: 0x00A4DBFC
   - source: 0x00A4DC00
   - source: 0x00A4DC08
+  - source: 0x00A4DC0C
   - source: 0x00A4DC4C
 
+# Characters of a wide action name, not an address.
+  - source: 0x00A4F364
 # Text in Creature3D.cpp's .data that reads as code addresses: "tic" of PhysicalActionNames' "StartStatic" and
 # "l3d" of "Data\eyelid.l3d".
   - source: 0x00A50D30
@@ -821,6 +835,8 @@ block_relocations:
 # ExplorationRegionTypeInfo::Table's "Citadel" ends in "del\0", which reads as 0x006C6564, inside a
 # std::map<const type_info*, ...>::operator[] instance.
   - source: 0x00C5FC2C
+# Characters of DanceAnimEntry::Table's "WaitImpatiently", not an address.
+  - source: 0x00C6887C
 # UTF-16 text ("Pl", "pl", "tl", "dl") reads as 0x006C00xx, inside PSysProperties'
 # static ModifierCreate_UR_Trail; these words are not pointers.
   - source: 0x00C69628
@@ -833,10 +849,15 @@ block_relocations:
 # GameInfo's SeasonStartDay entries 79 and 171 read as 0x00AB004F, not a pointer.
   - source: 0x00C6D1F8
   - source: 0x00C6F988
-  - source: 0x00CA8A44
-  - source: 0x00CA8ED8
 # Noise::PermTable's permutation values 0x5c, 0x64, 0xf5, 0x00 read as an address inside NewCols.
   - source: 0x00C70788
+# Characters of "Vowel O", not an address.
+  - source: 0x00C70D40
+  - source: 0x00C73D2C
+# Characters of "UseSuperSortedPolys", not an address.
+  - source: 0x00C87F10
+# Characters of UR_ChangeScaleXYZ's name, not an address.
+  - source: 0x00C8936C
 # Import-name bytes "\0\0l\0" read as 0x006C0000, inside the static
 # ModifierCreate_UR_CreatureSpellCompassion.
 # Script strings whose tails read as .text addresses ("TON\0" ending IS_SKELETON reads as
@@ -854,20 +875,34 @@ block_relocations:
   - source: 0x00CA0FB0
   - source: 0x00CA11D0
 
+# Characters of "REMOVE_REACTION_OF_TYPE", not an address.
+  - source: 0x00C9FF38
 # Utils' arctangent and sigmoid tables hold 16-bit and float values that read as addresses.
   - source: 0x00CA3E4C
     end: 0x00CA40F8
+  - source: 0x00CA8A44
 # "tMM" of Version.cpp's LH_VERSION_END_TAG reads as a pointer into Creature::CanCreatureCastSpell.
   - source: 0x00CA42B4
+# Characters of "Scawen Roberts", not an address.
+  - source: 0x00CA8AB0
+  - source: 0x00CA8ED8
 # The same "tMM" in LHFile's Version.cpp.
   - source: 0x00CACE14
 # mbctype's code page table holds 0x005BA2E8, which reads as an address inside HelpDude::UpdateHoverZ.
   - source: 0x00CB119C
+# Characters of "NZL", not an address.
+  - source: 0x00CB184C
+# Characters of "NZL", not an address.
+  - source: 0x00CB1854
 # The country code "DEC\0" in getqloc's locale tables reads as 0x00434544, inside LoadIt<GFurnitureInfo>.
   - source: 0x00CB19C4
+# Characters of "ESB", not an address.
+  - source: 0x00CB1A14
 # LHSystem's IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
   - source: 0x00CB1E34
     end: 0x00CB2036
+# Characters of "REM", not an address.
+  - source: 0x00CB5B20
 # The script keyword "..._DEPTH" ends in "PTH\0", which reads as 0x00485450, inside LH3DCreature::StateSwitch.
   - source: 0x00CB5B6C
 # MeshLodInfo's triangle tables (LH3DIsland) hold pairs of vertex indices that read as code addresses.
@@ -902,6 +937,8 @@ block_relocations:
   - source: 0x008706C8
   - source: 0x0087084B
   - source: 0x00871378
+# Characters of "\rules\", not an address.
+  - source: 0x00CBBC5C
 # LHSelfMod's code templates: bit masks and instruction bytes that read as addresses.
   - source: 0x01042034
   - source: 0x01042080
@@ -912,6 +949,12 @@ block_relocations:
   - source: 0x01042108
   - source: 0x01042338
   - source: 0x010426C0
+# Characters of a resource string, not an address.
+  - source: 0x010463A4
+# Characters of a resource string, not an address.
+  - source: 0x01046494
+# Characters of a resource string, not an address.
+  - source: 0x010464DC
 add_relocations:
 # Game code calls strnicmp by its old name (OLDNAMES maps it onto _strnicmp): libcmt's strnicmp comes in
 # only through its own members, 209th of its first pass.
@@ -1513,7 +1556,7 @@ add_relocations:
     type: x86_abs32
     target: '?UpdateMotion@LH3DCreature@@QAEXXZ'
     addend: 0x316
-# CreatureActionOpinions' constructor bounds its loop at g_CreatureActionInfos one past the last entry, an address inside CreatureActionIndices::Index in the following unit's data.
+# CreatureActionOpinions' constructor bounds its loop at g_CreatureActionInfos one past the last entry, an address inside Creature::CreatureActionIndex in the following unit's data.
   - source: 0x004C5CD9
     type: x86_abs32
     target: '?g_CreatureActionInfos@CreatureActionInfo@@2PAV1@A'
@@ -1628,7 +1671,7 @@ add_relocations:
 # CreatureSelect::Display walks CreatureFileName::Table by its Name members: the loop ends one entry past the table.
   - source: 0x004F981C
     type: x86_abs32
-    target: '?Table@CreatureFileName@@2PAU1@A'
+    target: '?FileName@Creature@@2PAUCreatureFileName@@A'
     addend: 0x8C
 # GData::InitialiseShapes compares against DanceShapeInfos' function pointer field one past the end.
   - source: 0x00511D21
@@ -1858,7 +1901,7 @@ add_relocations:
     addend: 0x28
   - source: 0x00870B07
     type: x86_abs32
-    target: '?sky_texture@@3PAPAULH3DTexture@@A'
+    target: '?g_sky_tex@@3PAPAULH3DTexture@@A'
     addend: 0xC
   - source: 0x0086F27C
     type: x86_abs32
@@ -3806,13 +3849,13 @@ add_references:
   - unit: 'Lionhead/LHFile/ver3.0/LHParseFile.cpp'
     symbol: 'lbl_0102DB00'
   - unit: 'Black/InterfaceImmersion.cpp'
-    symbol: '__imp___ChangeBaseParamsPolar_CImmEffect__QAEHJKPAUFEELIT_ENVELOPE__KKKKK_Z@4'
+    symbol: '__imp_?ChangeBaseParamsPolar@CImmEffect@@QAEHJKPAUFEELIT_ENVELOPE@@KKKKK@Z'
   - unit: 'Black/GJPersistent.cpp'
     symbol: '?_Init_cnt@Init@ios_base@std@@0HA'
   - unit: 'Black/GJPersistent.cpp'
     symbol: '__FPinit'
   - unit: 'Black/Game.cpp'
-    symbol: '__imp__SavesCompleteForMGJ_LHSession__QAEXXZ@4'
+    symbol: '__imp_?SavesCompleteForMGJ@LHSession@@QAEXXZ'
   - unit: 'Black/Game.cpp'
     symbol: '__FPinit'
   - unit: 'Black/LHNetBase.cpp'

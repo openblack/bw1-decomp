@@ -152,7 +152,7 @@ void HelpSystem::HelpQuery()
 	GameThingWithPos* thing = GGame::g_game->MyInterface()->GetStatus()->GetFirstObjectInCurrentHand();
 	if (thing == NULL)
 	{
-		thing = GGame::g_game->MyInterface()->interface_collide.object;
+		thing = GGame::g_game->MyInterface()->GetHandRenderCollide().GetObjectA();
 	}
 	if (thing != NULL)
 	{
@@ -160,6 +160,6 @@ void HelpSystem::HelpQuery()
 	}
 	else
 	{
-		GetHelpQueryAtPosition(GGame::g_game->MyInterface()->interface_collide.GetPos());
+		GetHelpQueryAtPosition(GGame::g_game->MyInterface()->GetHandRenderCollide().GetPos());
 	}
 }

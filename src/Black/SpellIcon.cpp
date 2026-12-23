@@ -451,7 +451,7 @@ void SpellIcon::TChargingData::Draw(SpellIcon* icon)
 	sheet->PulseLevel = power;
 	sheet->Update((float)LH3DTech::GetGameTimeInc() * 0.001f);
 	sheet->Material = GlobalTextures::GetLightSheetMaterial();
-	if (LH3DRender::g_started_frame)
+	if (LH3DRender::StartedFrame())
 	{
 		LH3DRender::g_zsorter->NewZObject(sheet, (LH3DZSorter::DrawCallback)&LightSheet::Draw,
 		                                  LH3DTech::GetValueForZSorter(sheet->Centre), 0);

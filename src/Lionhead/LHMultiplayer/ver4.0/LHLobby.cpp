@@ -21,7 +21,7 @@
 #include "LHPlayer.h"
 #include "LHServerListener.h"
 
-static LHErrorCode* LHLogErrorCodes = LH_NET_Errors;
+static LHErrorCode* LHLogErrorCodes = LHNetErrors;
 static char*        LHLogLibraryName = "MultiplayerLib";
 
 enum

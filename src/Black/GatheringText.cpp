@@ -15,7 +15,7 @@
 #include <Lionhead/LH3DLib/development/LH3DText.h>    /* For struct GatheringText */
 #include <Lionhead/LH3DLib/development/LH3DVertex.h>  /* For struct Vertex3D */
 #include <Lionhead/LH3DLib/development/LH3DZSorter.h> /* For class LH3DZSorter */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>           /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>           /* For LHSys */
 
 #include "alexmfc.h"            /* For SetupThing::DrawBox */
 #include "camerahelp.h"         /* For CameraHelp::DrawKeyOrMouse */
@@ -499,12 +499,12 @@ void Bubble::UpdateAndDraw(BubbleTextCallback callback, unsigned long user, LHPo
 		if (GGame::g_game->GetCamera()->TranslatePointToScreen(&x, &y, &pos))
 		{
 			if (x > BUBBLE_SCREEN_MARGIN && y > BUBBLE_SCREEN_MARGIN &&
-			    x < LHSys::GetScreen().width - BUBBLE_SCREEN_MARGIN &&
-			    y < LHSys::GetScreen().height - BUBBLE_SCREEN_MARGIN && player == GGame::g_game->MyPlayer())
+			    x < LHSystem::GetScreen().width - BUBBLE_SCREEN_MARGIN &&
+			    y < LHSystem::GetScreen().height - BUBBLE_SCREEN_MARGIN && player == GGame::g_game->MyPlayer())
 			{
 				ShowIncomingText(FrontEnd::GatheringDialog);
 			}
-			float side = 2.0f * (x / LHSys::GetScreen().width) - 1.0f;
+			float side = 2.0f * (x / LHSystem::GetScreen().width) - 1.0f;
 			CLAMP(side, -1.0f, 1.0f);
 			float xOffset = side > 0.0f ? -BUBBLE_TAIL_OFFSET : BUBBLE_TAIL_OFFSET;
 			if (CalcPos(pos, xOffset, fabs(side) * BUBBLE_TAIL_POSITION_RANGE + BUBBLE_TAIL_POSITION_MIN))
@@ -535,8 +535,8 @@ void Bubble::UpdateAndDraw(BubbleTextCallback callback, unsigned long user, LHPo
 				CanScrollUp = ScrollPos < maxScroll - 1.0f;
 				AddDrawing(bubbleColour, callback, user, ScrollPos * TextScale,
 				           DisplayTime > 1.0f ? 1.0f : DisplayTime);
-				LHCoord mouse = LHSys::GetMouse().Pos();
-				if (GGame::g_game->MyInterface()->interface_collide.bubble == this &&
+				LHCoord mouse = LHSystem::GetMouse().Pos();
+				if (GGame::g_game->MyInterface()->HandRenderCollide.bubble == this &&
 				    GGame::g_game->MyInterface()->GetHandState() == HAND_STATE_BUBBLE_GRIP)
 				{
 					if (TextScale != 0.0f)

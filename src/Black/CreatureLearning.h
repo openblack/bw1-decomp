@@ -134,7 +134,7 @@ public:
 
 	// BW1W120 inlined BW1M119 inlined
 	CreatureLearningEpisode() {}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 004cc960 BW1M119 inlined
 	CreatureLearningEpisode(CreatureLearningContext* context, float feedback)
 	{
 		Context = context;

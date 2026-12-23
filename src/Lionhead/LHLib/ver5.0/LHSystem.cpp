@@ -44,14 +44,14 @@ struct MemProfileEntry
 	DWORD       Memory;
 };
 
-// BW1W120 007db410 BW1M119 null
-void ParseCommandLineToArgv(int* argc, char*** argv);
-// BW1W120 007db4d0 BW1M119 null
-DWORD QueryProcessWorkingSet();
-// BW1W120 007db5a0 BW1M119 null
-void MemProfile_BeginEntry(const char* name);
-// BW1W120 007db5d0 BW1M119 null
-void MemProfile_EndEntry();
+// BW1W120 007db410 BW1M119 01160890 (LHCombined Release)
+void getargs(int* argc, char*** argv);
+// BW1W120 007db4d0 BW1M119 01160750 (LHCombined Release)
+DWORD LHGetCurrentMemoryUsage();
+// BW1W120 007db5a0 BW1M119 011606d0 (LHCombined Release)
+void LHSnapshotMemoryUsage(char* name);
+// BW1W120 007db5d0 BW1M119 01160640 (LHCombined Release)
+void LHEndMemorySnap();
 // BW1W120 007db640 BW1M119 null
 uint16_t IntArcTan2_2048(long x, long y);
 
@@ -72,15 +72,16 @@ static uint16_t gIntArcTanTable[INT_ARC_TAN_TABLE_SIZE + 1] = {
 	246, 247, 248, 248, 249, 250, 250, 251, 252, 252, 253, 254, 254, 255, 256,
 };
 
-static HANDLE          gProcess = NULL;
-static FARPROC         gGetProcessMemoryInfo = NULL;
-static HMODULE         gPsapi = NULL;
-static int             gProcessId = 0;
-static MemProfileEntry gMemProfile[MAX_MEM_PROFILE_ENTRIES] = {0};
+static HANDLE  gProcess = NULL;
+static FARPROC gGetProcessMemoryInfo = NULL;
+static HMODULE gPsapi = NULL;
+static int     gProcessId = 0;
+// BW1W120 00e84588 BW1M119 0138805c (LHCombined Release)
+static MemProfileEntry LHMemSnapshots[MAX_MEM_PROFILE_ENTRIES] = {0};
 static char            gCommandLine[MAX_PATH] = {0};
 static char*           gArgv[MAX_COMMAND_LINE_ARGS] = {0};
 
-void ParseCommandLineToArgv(int* argc, char*** argv)
+void getargs(int* argc, char*** argv)
 {
 	*argv = gArgv;
 	strncpy(gCommandLine, GetCommandLineA(), sizeof(gCommandLine) - 1);
@@ -126,7 +127,7 @@ void ParseCommandLineToArgv(int* argc, char*** argv)
 	}
 }
 
-DWORD QueryProcessWorkingSet()
+DWORD LHGetCurrentMemoryUsage()
 {
 	PROCESS_MEMORY_COUNTERS  counters;
 	DWORD                    countersSize;
@@ -160,23 +161,23 @@ DWORD QueryProcessWorkingSet()
 
 	if (gFirstMemoryQuery)
 	{
-		gMemProfile[0].Memory = counters.WorkingSetSize;
-		gMemProfile[0].Name = "Code Image";
+		LHMemSnapshots[0].Memory = counters.WorkingSetSize;
+		LHMemSnapshots[0].Name = "Code Image";
 		gFirstMemoryQuery = false;
 	}
 	return counters.WorkingSetSize;
 }
 
-void MemProfile_BeginEntry(const char* name)
+void LHSnapshotMemoryUsage(char* name)
 {
-	gMemProfile[gMemProfileCount].Name = name;
-	gMemProfile[gMemProfileCount].Memory = QueryProcessWorkingSet();
+	LHMemSnapshots[gMemProfileCount].Name = name;
+	LHMemSnapshots[gMemProfileCount].Memory = LHGetCurrentMemoryUsage();
 }
 
-void MemProfile_EndEntry()
+void LHEndMemorySnap()
 {
-	MemProfileEntry* entry = &gMemProfile[gMemProfileCount];
-	entry->Memory = QueryProcessWorkingSet() - entry->Memory;
+	MemProfileEntry* entry = &LHMemSnapshots[gMemProfileCount];
+	entry->Memory = LHGetCurrentMemoryUsage() - entry->Memory;
 	if (++gMemProfileCount >= MAX_MEM_PROFILE_ENTRIES - 1)
 		gMemProfileCount--;
 }

@@ -269,14 +269,14 @@ void HelpSystem::CalculateTextRegion(LHRegion* region) const
 {
 	float    textHeight = TextRegionHeight;
 	float    borderHeight = TextRegionBorder;
-	uint16_t screenHeight = LHSys::GetScreen().Height();
+	uint16_t screenHeight = LHSystem::GetScreen().Height();
 	int      wideScreenHeight = GetWideScreenHeight();
-	int      height = LHSys::GetScreen().Height();
+	int      height = LHSystem::GetScreen().Height();
 	textHeight *= height;
 	height -= wideScreenHeight * 2;
 	borderHeight *= height;
 	int bottom = screenHeight - (int)borderHeight - wideScreenHeight - 1;
-	int width = LHSys::GetScreen().Width();
+	int width = LHSystem::GetScreen().Width();
 	region->start.Set(0, bottom - (int)textHeight);
 	region->end.Set(width, bottom);
 }
@@ -355,13 +355,13 @@ void HelpSystem::Draw3D()
 					animType = CH_ANIMTYPE_CLICK;
 				}
 #ifdef VERSION_BW1W130
-				if (LHSys::TheSystem.GloveActive)
+				if (LHSystem::GloveActive)
 				{
 					LH3DColor white(255, 255, 255, 255);
 					LH3DColor yellow(255, 255, 0, 255);
 					ContinueIcon = CameraHelp::CreateKeyOrMouseIcon(
 						0.0f, 1.0f, MinTimeBeforeClick, animType, key, mouseType, text,
-						LHSys::GetScreen().Width() - HELP_SYSTEM_GLOVE_ICON_MARGIN, y - HELP_SYSTEM_GLOVE_ICON_RAISE,
+						LHSystem::GetScreen().Width() - HELP_SYSTEM_GLOVE_ICON_MARGIN, y - HELP_SYSTEM_GLOVE_ICON_RAISE,
 						size, static_cast<KEYALIGN>(KEYALIGN_ANCHOR_RIGHT | KEYALIGN_TEXT_BEFORE_ICON), &yellow, &white,
 						HELP_SYSTEM_ICON_ALPHA);
 				}
@@ -371,7 +371,7 @@ void HelpSystem::Draw3D()
 					LH3DColor yellow(255, 255, 0, 255);
 					ContinueIcon = CameraHelp::CreateKeyOrMouseIcon(
 						0.0f, 1.0f, MinTimeBeforeClick, animType, key, mouseType, text,
-						LHSys::GetScreen().Width() - HELP_SYSTEM_ICON_MARGIN, y, size,
+						LHSystem::GetScreen().Width() - HELP_SYSTEM_ICON_MARGIN, y, size,
 						static_cast<KEYALIGN>(KEYALIGN_ANCHOR_RIGHT | KEYALIGN_TEXT_BEFORE_ICON), &yellow, &white,
 						HELP_SYSTEM_ICON_ALPHA);
 				}
@@ -380,7 +380,7 @@ void HelpSystem::Draw3D()
 				LH3DColor yellow(255, 255, 0, 255);
 				ContinueIcon = CameraHelp::CreateKeyOrMouseIcon(
 					0.0f, 1.0f, MinTimeBeforeClick, animType, key, mouseType, text,
-					LHSys::GetScreen().Width() - HELP_SYSTEM_ICON_MARGIN, y, size,
+					LHSystem::GetScreen().Width() - HELP_SYSTEM_ICON_MARGIN, y, size,
 					static_cast<KEYALIGN>(KEYALIGN_ANCHOR_RIGHT | KEYALIGN_TEXT_BEFORE_ICON), &yellow, &white,
 					HELP_SYSTEM_ICON_ALPHA);
 #endif
@@ -389,7 +389,7 @@ void HelpSystem::Draw3D()
 		else
 		{
 #ifdef VERSION_BW1W130
-			if (LHSys::TheSystem.GloveActive)
+			if (LHSystem::GloveActive)
 			{
 				ContinueIcon->Y = y - HELP_SYSTEM_GLOVE_ICON_RAISE;
 			}
@@ -430,7 +430,7 @@ void HelpSystem::SetTextIcon(BINDABLE_ACTIONS action)
 					LH3DColor yellow(255, 255, 0, 255);
 					KeyIcon = CameraHelp::CreateKeyOrMouseIcon(
 						0.0f, 1.0f, HELP_SYSTEM_ICON_FADE_TIME, CH_ANIMTYPE_KEY, 0, (int)KeyNames, NULL,
-						LHSys::GetScreen().Width() - HELP_SYSTEM_ICON_MARGIN, y, size,
+						LHSystem::GetScreen().Width() - HELP_SYSTEM_ICON_MARGIN, y, size,
 						static_cast<KEYALIGN>(KEYALIGN_ANCHOR_RIGHT | KEYALIGN_TEXT_BEFORE_ICON), &yellow, &white,
 						HELP_SYSTEM_ICON_ALPHA);
 					lastAction = action;
@@ -467,7 +467,7 @@ void HelpSystem::SetTextIcon(BINDABLE_ACTIONS action)
 				ContinueIcon->Key = key;
 				ContinueIcon->MouseType = mouseType;
 #ifdef VERSION_BW1W130
-				if (LHSys::TheSystem.GloveActive)
+				if (LHSystem::GloveActive)
 				{
 					ContinueIcon->Y = y - HELP_SYSTEM_GLOVE_ICON_RAISE;
 				}
@@ -483,13 +483,13 @@ void HelpSystem::SetTextIcon(BINDABLE_ACTIONS action)
 			{
 #ifdef VERSION_BW1W130
 				int size = region->Height() / HELP_SYSTEM_ICONS_PER_REGION;
-				if (LHSys::TheSystem.GloveActive)
+				if (LHSystem::GloveActive)
 				{
 					LH3DColor white(255, 255, 255, 255);
 					LH3DColor yellow(255, 255, 0, 255);
 					ContinueIcon = CameraHelp::CreateKeyOrMouseIcon(
 						0.0f, 1.0f, HELP_SYSTEM_ICON_FADE_TIME, animType, key, mouseType, NULL,
-						LHSys::GetScreen().Width() - HELP_SYSTEM_GLOVE_ACTION_ICON_MARGIN,
+						LHSystem::GetScreen().Width() - HELP_SYSTEM_GLOVE_ACTION_ICON_MARGIN,
 						y - HELP_SYSTEM_GLOVE_ACTION_ICON_RAISE, size,
 						static_cast<KEYALIGN>(KEYALIGN_ANCHOR_RIGHT | KEYALIGN_TEXT_BEFORE_ICON), &yellow, &white,
 						HELP_SYSTEM_ICON_ALPHA);
@@ -500,7 +500,7 @@ void HelpSystem::SetTextIcon(BINDABLE_ACTIONS action)
 					LH3DColor yellow(255, 255, 0, 255);
 					ContinueIcon = CameraHelp::CreateKeyOrMouseIcon(
 						0.0f, 1.0f, HELP_SYSTEM_ICON_FADE_TIME, animType, key, mouseType, NULL,
-						LHSys::GetScreen().Width() - HELP_SYSTEM_ICON_MARGIN, y, size,
+						LHSystem::GetScreen().Width() - HELP_SYSTEM_ICON_MARGIN, y, size,
 						static_cast<KEYALIGN>(KEYALIGN_ANCHOR_RIGHT | KEYALIGN_TEXT_BEFORE_ICON), &yellow, &white,
 						HELP_SYSTEM_ICON_ALPHA);
 				}
@@ -509,7 +509,7 @@ void HelpSystem::SetTextIcon(BINDABLE_ACTIONS action)
 				LH3DColor yellow(255, 255, 0, 255);
 				ContinueIcon = CameraHelp::CreateKeyOrMouseIcon(
 					0.0f, 1.0f, HELP_SYSTEM_ICON_FADE_TIME, animType, key, mouseType, NULL,
-					LHSys::GetScreen().Width() - HELP_SYSTEM_ICON_MARGIN, y,
+					LHSystem::GetScreen().Width() - HELP_SYSTEM_ICON_MARGIN, y,
 					region->Height() / HELP_SYSTEM_ICONS_PER_REGION,
 					static_cast<KEYALIGN>(KEYALIGN_ANCHOR_RIGHT | KEYALIGN_TEXT_BEFORE_ICON), &yellow, &white,
 					HELP_SYSTEM_ICON_ALPHA);
@@ -645,7 +645,7 @@ void HelpSystem::SendText(unsigned long text, HELP_TEXT_INTERACTION interaction,
 #ifdef VERSION_BW1W130
 	uint32_t            sample;
 	AUDIO_SFX_BANK_TYPE bank;
-	if (LHSys::TheSystem.GloveActive)
+	if (LHSystem::GloveActive)
 	{
 		sample = GloveHelpTextSamples[text].Sample;
 		bank = GloveHelpTextSamples[text].Bank;
@@ -696,7 +696,7 @@ void HelpSystem::SendText(unsigned long text, HELP_TEXT_INTERACTION interaction,
 		}
 	}
 #ifdef VERSION_BW1W130
-	if (LHSys::TheSystem.GloveActive && bank == AUDIO_SFX_BANK_TYPE_GLOVE_DIALOGUE)
+	if (LHSystem::GloveActive && bank == AUDIO_SFX_BANK_TYPE_GLOVE_DIALOGUE)
 	{
 		if (textNarrator == HELP_TEXT_NARRATOR_GOOD_SPIRIT)
 		{
@@ -778,7 +778,7 @@ bool32_t HelpSystem::IsTextCleared(unsigned long text)
 bool32_t HelpSystem::IsSoundAvailable(unsigned long text) const
 {
 #ifdef VERSION_BW1W130
-	if (LHSys::TheSystem.GloveActive)
+	if (LHSystem::GloveActive)
 	{
 		if (GloveHelpTextSamples[text].Text == text && text < HELP_TEXT_LAST &&
 		    GloveHelpTextSamples[text].Bank != AUDIO_SFX_BANK_TYPE_NONE && GloveHelpTextSamples[text].Sample != 0 &&
@@ -804,7 +804,7 @@ bool32_t HelpSystem::IsTextReadTimeComplete()
 	{
 #ifdef VERSION_BW1W130
 		AUDIO_SFX_BANK_TYPE bank;
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			bank = GloveHelpTextSamples[TextsShown[0]].Bank;
 		}
@@ -831,7 +831,7 @@ bool32_t HelpSystem::IsTextReadTimeComplete()
 		{
 #ifdef VERSION_BW1W130
 			uint32_t sample;
-			if (LHSys::TheSystem.GloveActive)
+			if (LHSystem::GloveActive)
 			{
 				sample = GloveHelpTextSamples[TextsShown[0]].Sample;
 			}
@@ -1099,7 +1099,7 @@ void HelpSystem::ClearHelpTextSoundAndText()
 
 HELP_INTERFACE_RESULT HelpSystem::ProcessInterface(LHCoord* pos, bool32_t select_lock_off, bool32_t apply_lock_off)
 {
-	bool32_t skipKey = LHSys::GetKeyboard().IsKeyDown(KB_ENTER);
+	bool32_t skipKey = LHSystem::GetKeyboard().IsKeyDown(KB_ENTER);
 	if (!NoSkip && (select_lock_off || skipKey) && !GGame::g_game->MyInterface()->IsPlayBack(SCRIPT_TASK_NONE) &&
 	    !IsTextRead() && (IsClickToContinueTimeComplete() || skipKey))
 	{

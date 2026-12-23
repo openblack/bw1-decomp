@@ -5,12 +5,12 @@
 
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h> /* For LHFileLength, LHLoadData */
 
-#include "LH3DMath.h"        /* For FloatToInt, InverseSquareRoot */
-#include "LH3DMesh.h"        /* For LH3DMesh */
-#include "LH3DPrimitive.h"   /* For LH3DPrimitive, LH3D_LIGHT_MAX */
-#include "LH3DRender.h"      /* For LH3DRender */
-#include "LH3DTech.h"        /* For LH3DTech */
-#include "LH3DVertexGroup.h" /* For LH3DVertexGroup */
+#include "LH3DMath.h"      /* For FloatToInt, InverseSquareRoot */
+#include "LH3DMesh.h"      /* For LH3DMesh */
+#include "LH3DPrimitive.h" /* For LH3DPrimitive, LH3D_LIGHT_MAX */
+#include "LH3DRender.h"    /* For LH3DRender */
+#include "LH3DTech.h"      /* For LH3DTech */
+#include "LH3DGroup.h"     /* For LH3DGroup */
 
 // Inliner IL size: 240
 // BW1W120 00862f70 BW1M119 inlined
@@ -249,9 +249,9 @@ void LH3DPrimitive::DrawForMouse()
 	int         i;
 	for (int k = 0; k < NumVertexGroups; k++)
 	{
-		LH3DVertexGroup* group = &VertexGroups[k];
-		LHMatrix*        matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
-		LHMatrix         inverse;
+		LH3DGroup* group = &VertexGroups[k];
+		LHMatrix*  matrix = &LH3DMesh::g_current_matrix[group->BoneIndex];
+		LHMatrix   inverse;
 		inverse.SetInverse(*matrix);
 		LHPoint lightDirection;
 		lightDirection.x = (inverse._11 * LH3DTech::GetSun().x + inverse._21 * LH3DTech::GetSun().y +

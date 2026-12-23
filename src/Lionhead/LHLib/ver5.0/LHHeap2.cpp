@@ -606,10 +606,10 @@ char* UniqueKeyHeap::GetDebugTextAtAddress(void* addr, char* buf) const
 // =============================================================================
 
 // Win32 heap and failure counter used by the Test/Alloc/Check diagnostic.
-// BW1W120 00e90600
-HANDLE gTestHeap;
-// BW1W120 00e905fc
-int gTestFailures;
+// BW1W120 00e90600 BW1M119 01369170 (LHCombined Release)
+HANDLE mmm_heap;
+// BW1W120 00e905fc BW1M119 0136916c (LHCombined Release)
+int failed;
 
 int UniqueKeyHeap::Check(timcheck* rec)
 {
@@ -634,11 +634,11 @@ int UniqueKeyHeap::Alloc(timcheck* rec)
 {
 	int count = rand() % 1000;
 	rec->Size = (unsigned short)(count + 8);
-	unsigned short* buffer = (unsigned short*)HeapAlloc(gTestHeap, 0, (short)count + 8);
+	unsigned short* buffer = (unsigned short*)HeapAlloc(mmm_heap, 0, (short)count + 8);
 	rec->Buffer = buffer;
 	if (!buffer)
 	{
-		return ++gTestFailures;
+		return ++failed;
 	}
 	rec->Size = (unsigned short)(count + 8);
 	*buffer = (unsigned short)count;
@@ -661,8 +661,8 @@ void UniqueKeyHeap::Test()
 	timcheck records[1000];
 
 	int iteration = 0;
-	gTestFailures = 0;
-	gTestHeap = HeapCreate(0, Size, Size);
+	failed = 0;
+	mmm_heap = HeapCreate(0, Size, Size);
 	memset(records, 0, sizeof(records));
 	while (1)
 	{
@@ -671,7 +671,7 @@ void UniqueKeyHeap::Test()
 		if (records[index].Buffer)
 		{
 			Check(&records[index]);
-			HeapFree(gTestHeap, 0, records[index].Buffer);
+			HeapFree(mmm_heap, 0, records[index].Buffer);
 			records[index].Buffer = NULL;
 			records[index].Size = 0;
 		}
@@ -681,7 +681,7 @@ void UniqueKeyHeap::Test()
 		}
 		if (iteration % 10000 == 0)
 		{
-			gTestFailures = 0;
+			failed = 0;
 		}
 	}
 }

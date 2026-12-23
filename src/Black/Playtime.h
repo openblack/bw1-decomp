@@ -22,7 +22,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 0066c410 BW1M119 inlined
+	// BW1W120 0066c410 BW1M119 null
 	virtual ~Playtime();
 
 	// Non-virtual methods

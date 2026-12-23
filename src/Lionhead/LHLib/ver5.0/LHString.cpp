@@ -38,7 +38,7 @@ wchar_t* LHCHAR2WCHAR(const char* string)
 	return wbuffer;
 }
 
-void LHScriptX<wchar_t>::PostFileOpenStuff(LHOSFile& file)
+void LHScriptX<wchar_t>::PostFileOpenStuff(LHReleasedOSFile& file)
 {
 	size_t  bytesRead = 0;
 	wchar_t byteOrderMark;

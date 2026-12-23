@@ -18,7 +18,7 @@ struct HelpTextInfo
 
 	// BW1W120 inlined BW1M119 0150f7f0
 	HelpTextInfo() : Text(NULL) {}
-	// BW1W120 inlined BW1M119 0135cc50
+	// BW1W120 004010a0 BW1M119 0135cc50
 	~HelpTextInfo()
 	{
 		if (Text != NULL)

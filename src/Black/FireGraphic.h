@@ -16,7 +16,6 @@
 
 class Base;
 class FireEffect;
-class GameOSFile;
 class GameThing;
 
 #define FIRE_LIGHT_MAP_PATH           ".\\data\\spells\\lightmaps\\S_LMFireBall.raw"
@@ -31,6 +30,11 @@ public:
 	class SpritePos : public PSysBase
 	{
 	public:
+		// Override methods
+
+		// BW1W120 00731a90 BW1M119 01158ae0
+		virtual ~SpritePos();
+
 		SpritePos* Previous;
 		SpritePos* Next;
 		LHPoint    Pos;
@@ -74,7 +78,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 00731390 BW1M119 01153890
+	// BW1W120 007313c0 BW1M119 01153890
 	virtual ~FireGraphic();
 
 	// BW1W120 00731160 BW1M119 inlined

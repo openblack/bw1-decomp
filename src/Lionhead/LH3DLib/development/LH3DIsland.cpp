@@ -1498,7 +1498,7 @@ bool32_t LH3DIsland::RayCastFrom2DPoint(const LHCoord& point, float* x, float* z
 		{
 			near_distance = LH3DTech::GetNearClipping();
 		}
-		dir.Normalise();
+		dir.Normalize();
 		dir *= near_distance;
 		from += dir;
 		to += dir;

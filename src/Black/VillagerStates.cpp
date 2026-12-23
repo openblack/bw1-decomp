@@ -46,9 +46,6 @@ GBaseInfo* GVillagerStateTableInfo::GetBaseInfo(uint32_t& count)
 	return (GBaseInfo*)Infos;
 }
 
-// BW1W120 007695f0
-GVillagerStateTableInfo::~GVillagerStateTableInfo() {}
-
 // BW1W120 00769620 BW1M119 01098850
 bool32_t Villager::GotoStoragePitForDropOff()
 {
@@ -912,7 +909,7 @@ bool32_t Villager::PauseForASecond()
 {
 	if (IsReadyForNewAnimation(1))
 	{
-		SetTopStateToFinal();
+		PopFromAgenda();
 	}
 	return true;
 }

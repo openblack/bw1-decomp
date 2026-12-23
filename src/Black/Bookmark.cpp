@@ -180,9 +180,9 @@ void Bookmark::SetBookMark(unsigned long index, const MapCoords& coords)
 {
 	SetFollow(BOOKMARK_INDEX_NONE);
 	CurrentBookmark = index;
-	if (GGame::g_game->MyInterface()->Collide.object != NULL)
+	if (GGame::g_game->MyInterface()->GetCollide().GetObjectA() != NULL)
 	{
-		SetBookMark(index, GGame::g_game->MyInterface()->Collide.object);
+		SetBookMark(index, GGame::g_game->MyInterface()->GetCollide().GetObjectA());
 		return;
 	}
 	Bookmarks[index].Flags |= BOOKMARK_FLAG_SET;

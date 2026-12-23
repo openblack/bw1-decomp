@@ -19,11 +19,10 @@
 #include <Lionhead/LHLib/ver5.0/LHWin.h>
 
 // NB this TU builds with /Ob0, so the LHSys accessors would not inline; the
-// system aggregate's members are reached through LHSys::TheSystem directly.
+// system aggregate's members are reached through LHSys directly.
 
-// Debug copy of the most recently parsed script line, shared by both
-// instantiations (see LoadOneLine). TODO: fabricated name.
-static char LastLineParsed[512] = "no line parsed yet";
+// BW1W120 00c341c0 BW1M119 011db8a4 (LHCombined Release)
+static char LastParsedLine[512] = "no line parsed yet";
 
 // BW1W120 00c343c0 BW1M119 011dbaa4 (LHCombined Release)
 LHScriptCommandX<char> LHScriptX<char>::Commands[] = {
@@ -197,13 +196,13 @@ template <class T> LH_RETURN LHScriptX<T>::ProcessCommand(long command, LHScript
 		{
 		case LH_SCRIPT_COMMAND_OPEN_SCREEN:
 			if (pram->number[3] == 1)
-				LHSys::TheSystem.screen.SetFullscreenMode(1);
-			return (LH_RETURN)LHSys::TheSystem.screen.Open(pram->number[0], pram->number[1], pram->number[2]);
+				LHSys.screen.SetFullscreenMode(1);
+			return (LH_RETURN)LHSys.screen.Open(pram->number[0], pram->number[1], pram->number[2]);
 		case LH_SCRIPT_COMMAND_BUILD_ALL_MNT_TEXTURE:
 			LHIlib::LH3DIslandSetBuildAllMaterial(pram->number[0]);
 			return LH_OK;
 		case LH_SCRIPT_COMMAND_D3D_SETUP:
-			LHSys::TheSystem.screen.SetDriver(pram->number[0]);
+			LHSys.screen.SetDriver(pram->number[0]);
 			LHIlib::LH3DRenderSetNeedInit(true);
 			return LH_OK;
 		case LH_SCRIPT_COMMAND_SWAP_TEXTURE_AGP_VS_LOCAL:
@@ -240,11 +239,11 @@ template <class T> LH_RETURN LHScriptX<T>::ProcessCommand(long command, LHScript
 			if ((unsigned long)pram->number[1] >= 100)
 				return LH_ERROR;
 			result = (LH_RETURN)LHLoadDataToMemory(LHStringOps<T>::makechar(pram->text[0]),
-			                                       &LHSys::TheSystem.mem.Banks[pram->number[1]].data, NULL);
+			                                       &LHSys.mem.Banks[pram->number[1]].data, NULL);
 			if (result)
 				return result;
-			LHSys::TheSystem.mem.Banks[pram->number[1]].type = LH_SCRIPT_RESOURCE_TYPE_DATA;
-			strcpy(LHSys::TheSystem.mem.Banks[pram->number[1]].name, LHStringOps<T>::makechar(pram->text[0]));
+			LHSys.mem.Banks[pram->number[1]].type = LH_SCRIPT_RESOURCE_TYPE_DATA;
+			strcpy(LHSys.mem.Banks[pram->number[1]].name, LHStringOps<T>::makechar(pram->text[0]));
 			return result;
 		}
 		// TODO: the original shares a single "return result" tail and the type=3 +
@@ -256,7 +255,7 @@ template <class T> LH_RETURN LHScriptX<T>::ProcessCommand(long command, LHScript
 				return LH_ERROR;
 			LHSprite* sprite = NEW(312) LHSprite;
 			result = LH_ERROR;
-			LHSys::TheSystem.mem.Banks[pram->number[1]].data = sprite;
+			LHSys.mem.Banks[pram->number[1]].data = sprite;
 			if (!sprite)
 				return result;
 			result = LHLoadABMP(LHStringOps<T>::makechar(pram->text[0]), sprite, 0);
@@ -265,8 +264,8 @@ template <class T> LH_RETURN LHScriptX<T>::ProcessCommand(long command, LHScript
 				delete sprite;
 				return result;
 			}
-			LHSys::TheSystem.mem.Banks[pram->number[1]].type = LH_SCRIPT_RESOURCE_TYPE_SPRITE;
-			strcpy(LHSys::TheSystem.mem.Banks[pram->number[1]].name, LHStringOps<T>::makechar(pram->text[0]));
+			LHSys.mem.Banks[pram->number[1]].type = LH_SCRIPT_RESOURCE_TYPE_SPRITE;
+			strcpy(LHSys.mem.Banks[pram->number[1]].name, LHStringOps<T>::makechar(pram->text[0]));
 			return LH_OK;
 		}
 		case LH_SCRIPT_COMMAND_LOAD_SPRITES_DEPTH: {
@@ -274,7 +273,7 @@ template <class T> LH_RETURN LHScriptX<T>::ProcessCommand(long command, LHScript
 				return LH_ERROR;
 			LHSpriteList* spriteList = NEW(333) LHSpriteList;
 			result = LH_ERROR;
-			LHSys::TheSystem.mem.Banks[pram->number[1]].data = spriteList;
+			LHSys.mem.Banks[pram->number[1]].data = spriteList;
 			if (!spriteList)
 				return result;
 			if (pram->number[2] != 16 && pram->number[2] != 24)
@@ -282,15 +281,15 @@ template <class T> LH_RETURN LHScriptX<T>::ProcessCommand(long command, LHScript
 				delete spriteList;
 				return result;
 			}
-			result = LHSys::TheSystem.convert.ToSprites(LHStringOps<T>::makechar(pram->text[0]), spriteList, NULL,
-			                                            pram->number[2] == 16 ? 3 : 1, NULL, NULL, NULL);
+			result = LHSys.convert.ToSprites(LHStringOps<T>::makechar(pram->text[0]), spriteList, NULL,
+			                                 pram->number[2] == 16 ? 3 : 1, NULL, NULL, NULL);
 			if (result)
 			{
 				delete spriteList;
 				return result;
 			}
-			LHSys::TheSystem.mem.Banks[pram->number[1]].type = LH_SCRIPT_RESOURCE_TYPE_SPRITE_LIST;
-			strcpy(LHSys::TheSystem.mem.Banks[pram->number[1]].name, LHStringOps<T>::makechar(pram->text[0]));
+			LHSys.mem.Banks[pram->number[1]].type = LH_SCRIPT_RESOURCE_TYPE_SPRITE_LIST;
+			strcpy(LHSys.mem.Banks[pram->number[1]].name, LHStringOps<T>::makechar(pram->text[0]));
 			return result;
 		}
 		case LH_SCRIPT_COMMAND_LOAD_SPRITES: {
@@ -298,27 +297,24 @@ template <class T> LH_RETURN LHScriptX<T>::ProcessCommand(long command, LHScript
 				return LH_ERROR;
 			LHSpriteList* spriteList = NEW(358) LHSpriteList;
 			result = LH_ERROR;
-			LHSys::TheSystem.mem.Banks[pram->number[1]].data = spriteList;
+			LHSys.mem.Banks[pram->number[1]].data = spriteList;
 			if (!spriteList)
 				return result;
-			result =
-				LHSys::TheSystem.convert.ToSprites(LHStringOps<T>::makechar(pram->text[0]), spriteList, NULL,
-			                                       LHSys::TheSystem.screen.Depth() == 16 ? 3 : 1, NULL, NULL, NULL);
+			result = LHSys.convert.ToSprites(LHStringOps<T>::makechar(pram->text[0]), spriteList, NULL,
+			                                 LHSys.screen.Depth() == 16 ? 3 : 1, NULL, NULL, NULL);
 			if (result)
 			{
 				delete spriteList;
 				return result;
 			}
-			LHSys::TheSystem.mem.Banks[pram->number[1]].type = LH_SCRIPT_RESOURCE_TYPE_SPRITE_LIST;
-			strcpy(LHSys::TheSystem.mem.Banks[pram->number[1]].name, LHStringOps<T>::makechar(pram->text[0]));
+			LHSys.mem.Banks[pram->number[1]].type = LH_SCRIPT_RESOURCE_TYPE_SPRITE_LIST;
+			strcpy(LHSys.mem.Banks[pram->number[1]].name, LHStringOps<T>::makechar(pram->text[0]));
 			return result;
 		}
 		case LH_SCRIPT_COMMAND_LOAD_FONT_DEPTH:
-			return LHSys::TheSystem.text.LoadFont(LHStringOps<T>::makechar(pram->text[0]),
-			                                      pram->number[1] != 16 ? 1 : 3);
+			return LHSys.text.LoadFont(LHStringOps<T>::makechar(pram->text[0]), pram->number[1] != 16 ? 1 : 3);
 		case LH_SCRIPT_COMMAND_LOAD_FONT:
-			return LHSys::TheSystem.text.LoadFont(LHStringOps<T>::makechar(pram->text[0]),
-			                                      LHSys::TheSystem.screen.Depth() == 16 ? 3 : 1);
+			return LHSys.text.LoadFont(LHStringOps<T>::makechar(pram->text[0]), LHSys.screen.Depth() == 16 ? 3 : 1);
 		case LH_SCRIPT_COMMAND_SET_TRANSPARENCY:
 			LHSprite::TransparentColor16.Set(pram->number[0], pram->number[1], pram->number[2]);
 			LHSprite::TransparentColor24.Set(pram->number[0], pram->number[1], pram->number[2]);
@@ -367,8 +363,8 @@ template <class T> T* LHScriptCommandX<T>::GetCommandAsText(T* text)
 	return text;
 }
 
-// BW1W120 007e9ad0 BW1M119 011c98f8 (LHCombined Release)
-void LHScriptX<char>::PostFileOpenStuff(LHOSFile& file) {}
+// BW1W120 007e9ad0 BW1M119 011544b0 (LHCombined Release)
+void LHScriptX<char>::PostFileOpenStuff(LHReleasedOSFile& file) {}
 
 // BW1W120 007e8170 BW1M119 01154080 (LHCombined Release)
 template <class T> LH_RETURN LHScriptX<T>::LoadFile(char* file_name, long* param_2)
@@ -391,7 +387,7 @@ template <class T> LH_RETURN LHScriptX<T>::LoadFile(char* file_name, long* param
 // BW1W120 007e7400 BW1M119 01152ac0 (LHCombined Release)
 // Reads one '\n'-terminated line character by character, then ScanLine()s it.
 // Returns false at end of file or on error.
-template <class T> bool LHScriptX<T>::LoadOneLine(LHOSFile& file, T* line)
+template <class T> bool LHScriptX<T>::LoadOneLine(LHReleasedOSFile& file, T* line)
 {
 	long      charsRead = 0;
 	size_t    bytesRead = 0;
@@ -422,7 +418,7 @@ template <class T> bool LHScriptX<T>::LoadOneLine(LHOSFile& file, T* line)
 	{
 		line[charsRead] = 0;
 		lineNumber++;
-		strncpy(LastLineParsed, (char*)line, 511);
+		strncpy(LastParsedLine, (char*)line, 511);
 		if (ScanLine(line) == LH_ERROR)
 			result = LH_FAIL;
 	}
@@ -431,7 +427,7 @@ template <class T> bool LHScriptX<T>::LoadOneLine(LHOSFile& file, T* line)
 
 // BW1W120 007e74c0 BW1M119 01151360 (LHCombined Release)
 // Skips num_lines '\n'-terminated lines without processing them.
-template <class T> bool LHScriptX<T>::DontProcessNumLines(LHOSFile& file, T* line, unsigned long num_lines)
+template <class T> bool LHScriptX<T>::DontProcessNumLines(LHReleasedOSFile& file, T* line, unsigned long num_lines)
 {
 	LH_RETURN result = LH_OK;
 
@@ -854,7 +850,7 @@ template <class T> LH_RETURN LHScriptX<T>::GetConditionValue(T* name, long* valu
 		switch (index)
 		{
 		case 0: // MAX_DEPTH
-			*value = LHSys::TheSystem.screen.MaxDepth();
+			*value = LHSys.screen.MaxDepth();
 			return LH_OK;
 		case 1:
 			*value = LH_OK;

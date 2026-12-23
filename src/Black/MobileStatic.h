@@ -168,9 +168,9 @@ public:
 
 	// Non-virtual methods
 
-	// BW1W120 00609130 BW1M119 inlined
+	// BW1W120 00609130 BW1M119 01099280
 	bool32_t IsOlmechead();
-	// BW1W120 00609180 BW1M119 inlined
+	// BW1W120 00609180 BW1M119 013c6ef0
 	bool32_t IsSingingStone();
 #ifdef VERSION_BW1WCI
 	// BW1WCI 00621ac0 BW1MCI119 013efe40
@@ -199,10 +199,10 @@ public:
 	LH3DJustFootPrint* FootPrint;
 
 	// BW1W120 00d3ee54
-	// BW1WCI 00dc0138 BW1MCI119 null
+	// BW1WCI 00dc0138 BW1MCI119 01bd9808
 	static GBaseOnly* AllBases;
 	// BW1W120 00d3ee58
-	// BW1WCI 00dc013c BW1MCI119 null
+	// BW1WCI 00dc013c BW1MCI119 01bd9804
 	static Game3DObject* BaseObject;
 
 	// BW1W120 006094e0 BW1M119 013c67f0

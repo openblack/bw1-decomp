@@ -304,7 +304,7 @@ public:
 
 	// BW1W120 inlined BW1M119 inlined
 	inline GTownInfo* GetInfo() const { return (GTownInfo*)info.Get(); }
-	// BW1W120 inlined BW1M119 010732b0
+	// BW1W120 00747cb0 BW1M119 010732b0
 	uint32_t GetPopulation() const { return stats.NumChildren + stats.NumAdults; }
 	// BW1W120 inlined BW1M119 015594a0
 	Totem* GetTotem() { return totem.Get(); }
@@ -520,7 +520,7 @@ public:
 	void GiveSpellSeedType(SPELL_SEED_TYPE seed_type, const int (&held)[POWER_UP_TYPE_LAST + 1]);
 	// BW1W120 0073d5f0 BW1M119 null
 	bool32_t IsSpaceForNewTownCentreSpell();
-	// BW1W120 0073d610 BW1M119 null
+	// BW1W120 0073d610 BW1M119 inlined
 	void ClearMagicTypesHeld();
 	// BW1W120 0073d630 BW1M119 0155a1b0
 	bool32_t IsMagicTypeHeld(MAGIC_TYPE type);
@@ -538,8 +538,8 @@ public:
 	PlaytimeElement* GetPlaytime(PLAYTIME_INFO type);
 	// BW1W120 0073d800 BW1M119 inlined
 	void CreateTownDesireFlags();
-	// BW1W120 0073d850 BW1M119 null
-	void ProcessDesireFlags();
+	// BW1W120 0073d850 BW1M119 010579a0
+	void ProcessTownNeeds();
 	// BW1W120 0073d8a0 BW1M119 null
 	void DrawDesireFlags();
 	// BW1W120 0073d8d0 BW1M119 015599d0
@@ -552,7 +552,7 @@ public:
 	                            long abode_number, int skip_suitability_check);
 	// BW1W120 0073daf0 BW1M119 015594d0
 	float GetWonderPower(const MapCoords& pos);
-	// BW1W120 0073dc40 BW1M119 null
+	// BW1W120 0073dc40 BW1M119 inlined
 	float GetWonderScale(const MapCoords& pos);
 	// BW1W120 0073dc80 BW1M119 null
 	Field* FindBestFieldNearPos(const MapCoords& pos, float max_distance);
@@ -764,8 +764,6 @@ public:
 	void Draw();
 	// BW1W120 00747de0 BW1M119 01056220
 	void ProcessTownRepairs();
-	// BW1W120 null BW1M119 010579a0
-	void ProcessTownNeeds();
 	// BW1W120 00747ff0 BW1M119 01061f00
 	float CalculateDesireForWood();
 	// BW1W120 007487b0 BW1M119 01062e60

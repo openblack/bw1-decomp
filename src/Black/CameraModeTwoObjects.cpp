@@ -14,7 +14,7 @@
 #include <windows.h>
 
 #include <Lionhead/LHLib/ver5.0/LHKey.h>    /* For LH_MOD_CTRL */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys */
 
 // BW1W120 00c5e198 BW1M119 null
 static uint32_t UnusedStatic = 0;
@@ -205,7 +205,7 @@ void CameraModeTwoObjects::ProcessKeyMovement(uint16_t key)
 	{
 		if (key & LH_MOD_CTRL)
 		{
-			Heading -= horizontal * PI_F / LHSys::TheSystem.screen.width;
+			Heading -= horizontal * PI_F / LHSys.screen.width;
 			Zoom = Zoom * ((vertical + 500.0f) / 500.0f);
 			if (Zoom > MaxZoom)
 			{
@@ -214,7 +214,7 @@ void CameraModeTwoObjects::ProcessKeyMovement(uint16_t key)
 		}
 		else
 		{
-			Heading -= horizontal * PI_F / LHSys::TheSystem.screen.width;
+			Heading -= horizontal * PI_F / LHSys.screen.width;
 			float pitch = Pitch - vertical * PitchSpeed;
 			Pitch = pitch > MinPitch ? (pitch < MaxPitch ? pitch : MaxPitch) : MinPitch;
 		}

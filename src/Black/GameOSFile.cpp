@@ -264,16 +264,16 @@ void LoadSaveBox(wchar_t* text, bool finished)
 		GGame::g_game->TimeInc = 0;
 		LH3DRender::StartFrame();
 		SetupThing::DrawAlpha = 0xff;
-		int      width = LHSys::TheSystem.screen.width;
-		uint32_t height = LHSys::TheSystem.screen.height;
+		int      width = LHSys.screen.width;
+		uint32_t height = LHSys.screen.height;
 		int      top = height / 2 - LOAD_SAVE_BOX_HALF_HEIGHT;
 		int      bottom = height / 2 + LOAD_SAVE_BOX_HALF_HEIGHT;
 		int      edge = (int)(width * LOAD_SAVE_BOX_EDGE_FRACTION);
 		if (SaveGameRoom::CurrentSlot < SAVE_GAME_ROOM_FIRST_CIRCLE_SLOT ||
 		    SaveGameRoom::CurrentSlot > SAVE_GAME_ROOM_LAST_CIRCLE_SLOT)
 		{
-			SetupThing::DrawBox(-1, -1, LHSys::TheSystem.screen.width + 1, LHSys::TheSystem.screen.height + 1,
-			                    0x78000000, 0x78000000, 0x78000000, 0x78000000, 0, 0);
+			SetupThing::DrawBox(-1, -1, LHSys.screen.width + 1, LHSys.screen.height + 1, 0x78000000, 0x78000000,
+			                    0x78000000, 0x78000000, 0, 0);
 		}
 		SetupThing::DrawBox(-1, top, width, top - LOAD_SAVE_BOX_SHADOW_HEIGHT, 0x9f000000, 0x9f000000, 0, 0, 0, 0);
 		SetupThing::DrawBox(-1, bottom, width, bottom + LOAD_SAVE_BOX_SHADOW_HEIGHT, 0x9f000000, 0x9f000000, 0, 0, 0,
@@ -295,7 +295,7 @@ void LoadSaveBox(wchar_t* text, bool finished)
 		color.a = 0xff;
 		SetupThing::DrawTextWrap(100, 200, 700, 400, 400, true, text, GetBigTextSize(), &color, true, false);
 		LH3DRender::FinishFrame();
-		LHSys::TheSystem.screen.Flip(true);
+		LHSys.screen.Flip(true);
 	}
 	g_enable_callbacks = enableCallbacks;
 }
@@ -1676,7 +1676,7 @@ void GameOSFile::ReadSafe(LightningObjectInfo& value)
 	ReadIt(value.LightMapTicks);
 }
 
-void GameOSFile::WriteSafe(CreatureReceiveSpell::TPerSpellData& value)
+void GameOSFile::WriteSafe(CreatureReceiveSpell_TPerSpellData& value)
 {
 	if (WriteEnabled)
 	{
@@ -1689,7 +1689,7 @@ void GameOSFile::WriteSafe(CreatureReceiveSpell::TPerSpellData& value)
 	}
 }
 
-void GameOSFile::ReadSafe(CreatureReceiveSpell::TPerSpellData& value)
+void GameOSFile::ReadSafe(CreatureReceiveSpell_TPerSpellData& value)
 {
 	ReadIt(value.SpellType);
 	ReadIt(value.State);
@@ -1699,7 +1699,7 @@ void GameOSFile::ReadSafe(CreatureReceiveSpell::TPerSpellData& value)
 	ReadPtr((GameThing**)&value.Caster);
 }
 
-void GameOSFile::WriteSafe(CreatureReceiveSpell::QueueData& value)
+void GameOSFile::WriteSafe(CreatureReceiveSpell_QueueData& value)
 {
 	if (WriteEnabled)
 	{
@@ -1709,7 +1709,7 @@ void GameOSFile::WriteSafe(CreatureReceiveSpell::QueueData& value)
 	}
 }
 
-void GameOSFile::ReadSafe(CreatureReceiveSpell::QueueData& value)
+void GameOSFile::ReadSafe(CreatureReceiveSpell_QueueData& value)
 {
 	ReadIt(value.SpellType);
 	ReadIt(value.Intensity);

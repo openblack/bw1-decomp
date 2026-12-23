@@ -10,7 +10,7 @@
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>   /* For LHFileLength, LHLoadData */
 #include <Lionhead/LHLib/ver5.0/LHCollide.h>   /* For class NewCollide */
 #include <Lionhead/LHLib/ver5.0/LHScreen.h>    /* For struct LHScreen */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>    /* For struct LHSys */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>    /* For LHSys */
 #include <Lionhead/LHLog/ver4.0/LHRegistry.h>
 
 #include "Bitmap16B.h"          /* For struct Bitmap16B */
@@ -984,22 +984,6 @@ LHPoint       g_right(1.0f, 0.0f, -1.0f);
 LH3DMaterial* LH3DFeetShadow::g_material_shadow_feet = NULL;
 LH3DTexture*  LH3DFeetShadow::g_texture_shadow_feet = NULL;
 
-static inline void SetLength(LHPoint& point, float size)
-{
-	float px = point.x;
-	float py = point.y;
-	float pz = point.z;
-	if (px == 0.0f && py == 0.0f && pz == 0.0f)
-	{
-		return;
-	}
-	float length = sqrt(pz * pz + py * py + px * px);
-	float scale = size / length;
-	point.x = scale * px;
-	point.y = scale * py;
-	point.z = scale * pz;
-}
-
 static inline void InitialiseFeetShadowQuads(const float (*uv)[2])
 {
 	for (int quad = 0; quad < LH3D_FEET_SHADOW_QUADS; quad++)
@@ -1080,7 +1064,7 @@ void LH3DFeetShadow::Open()
 	                                                    g_texture_shadow_feet);
 	g_material_shadow_feet->Flags |= LH3DMaterial::FLAG_DOUBLE_SIDED;
 	g_feet_shadow_light.Set(1.0f, 0.0f, 1.0f);
-	g_feet_shadow_light.Normalise();
+	g_feet_shadow_light.Normalize();
 	g_feet_shadow_light.SetLength(LH3D_FEET_SHADOW_LIGHT_SIZE);
 	LH3DMem::Free(heights);
 }
@@ -1576,15 +1560,15 @@ void ScriptedScreenShot::TakeFullScreen()
 	DDSURFACEDESC2 surfaceDesc;
 	memset(&surfaceDesc, 0, sizeof(surfaceDesc));
 	surfaceDesc.dwSize = sizeof(surfaceDesc);
-	LHSys::TheSystem.screen.PPrimarySurface->Lock(NULL, &surfaceDesc, SCRIPTED_SCREEN_SHOT_LOCK, NULL);
+	LHSys.screen.PPrimarySurface->Lock(NULL, &surfaceDesc, SCRIPTED_SCREEN_SHOT_LOCK, NULL);
 	const uint8_t* surfacePixels = static_cast<const uint8_t*>(surfaceDesc.lpSurface);
 	if (surfacePixels != NULL)
 	{
 		uint8_t*      outputPixels = g_info.FullScreen;
 		unsigned long x;
 		unsigned long y;
-		float         scaleY = LHSys::TheSystem.screen.Height() / (float)SCRIPTED_SCREEN_SHOT_FULL_HEIGHT;
-		float         scaleX = LHSys::TheSystem.screen.Width() / (float)SCRIPTED_SCREEN_SHOT_FULL_WIDTH;
+		float         scaleY = LHSys.screen.Height() / (float)SCRIPTED_SCREEN_SHOT_FULL_HEIGHT;
+		float         scaleX = LHSys.screen.Width() / (float)SCRIPTED_SCREEN_SHOT_FULL_WIDTH;
 		uint32_t      previousRed;
 		uint32_t      previousGreen;
 		uint32_t      previousBlue;
@@ -1667,7 +1651,7 @@ void ScriptedScreenShot::TakeFullScreen()
 			}
 		}
 	}
-	LHSys::TheSystem.screen.PPrimarySurface->Unlock(NULL);
+	LHSys.screen.PPrimarySurface->Unlock(NULL);
 	g_b_fullscreen_ready = true;
 	g_b_fullscreen = false;
 }
@@ -1731,10 +1715,10 @@ void ScriptedScreenShot::Process()
 	DDSURFACEDESC2 surfaceDesc;
 	memset(&surfaceDesc, 0, sizeof(surfaceDesc));
 	surfaceDesc.dwSize = sizeof(surfaceDesc);
-	LHSys::TheSystem.screen.PPrimarySurface->Lock(NULL, &surfaceDesc, SCRIPTED_SCREEN_SHOT_LOCK, NULL);
+	LHSys.screen.PPrimarySurface->Lock(NULL, &surfaceDesc, SCRIPTED_SCREEN_SHOT_LOCK, NULL);
 	if (surfaceDesc.lpSurface == NULL)
 	{
-		LHSys::TheSystem.screen.PPrimarySurface->Unlock(NULL);
+		LHSys.screen.PPrimarySurface->Unlock(NULL);
 		return;
 	}
 	uint8_t* picturePixels = (uint8_t*)malloc(CITADEL_TEXTURE_BYTES);
@@ -1742,8 +1726,8 @@ void ScriptedScreenShot::Process()
 	uint8_t*      capturePixel = picturePixels;
 	unsigned long x;
 	unsigned long y;
-	float         scaleY = LHSys::TheSystem.screen.Height() / (float)SCRIPTED_SCREEN_SHOT_HALF_HEIGHT;
-	float         scaleX = LHSys::TheSystem.screen.Width() / (float)CITADEL_TEXTURE_SIZE;
+	float         scaleY = LHSys.screen.Height() / (float)SCRIPTED_SCREEN_SHOT_HALF_HEIGHT;
+	float         scaleX = LHSys.screen.Width() / (float)CITADEL_TEXTURE_SIZE;
 	uint32_t      previousRed;
 	uint32_t      previousGreen;
 	uint32_t      previousBlue;
@@ -1832,7 +1816,7 @@ void ScriptedScreenShot::Process()
 			}
 		}
 	}
-	LHSys::TheSystem.screen.PPrimarySurface->Unlock(NULL);
+	LHSys.screen.PPrimarySurface->Unlock(NULL);
 	uint8_t* blendPixel = picturePixels;
 	if (ScriptedScreenShot::g_info.Half != 0)
 	{
@@ -2126,9 +2110,9 @@ void LH3DTools::ConvertLoadOnDiscIntoCT(int argc, char** argv)
 	{
 		return;
 	}
-	LHSys::TheSystem.screen.SetDriver(0);
+	LHSys.screen.SetDriver(0);
 	LHIlib::LH3DRenderSetNeedInit(true);
-	LHSys::TheSystem.screen.Open(LH3D_TOOLS_SCREEN_SIZE, LH3D_TOOLS_SCREEN_SIZE, LH3D_TOOLS_SCREEN_DEPTH);
+	LHSys.screen.Open(LH3D_TOOLS_SCREEN_SIZE, LH3D_TOOLS_SCREEN_SIZE, LH3D_TOOLS_SCREEN_DEPTH);
 	char name[LH3D_TOOLS_TEXT_SIZE];
 	strcpy(name, argv[1]);
 	int length = strlen(name);
@@ -2159,9 +2143,9 @@ void LH3DTools::ProcessLED(int argc, char** argv)
 	{
 		return;
 	}
-	LHSys::TheSystem.screen.SetDriver(0);
+	LHSys.screen.SetDriver(0);
 	LHIlib::LH3DRenderSetNeedInit(true);
-	LHSys::TheSystem.screen.Open(LH3D_TOOLS_SCREEN_SIZE, LH3D_TOOLS_SCREEN_SIZE, LH3D_TOOLS_SCREEN_DEPTH);
+	LHSys.screen.Open(LH3D_TOOLS_SCREEN_SIZE, LH3D_TOOLS_SCREEN_SIZE, LH3D_TOOLS_SCREEN_DEPTH);
 	LH3DIsland::SetFileToLoad(argv[1]);
 	argv[1][strlen(argv[1]) - 3] = '\0';
 	strcat(argv[1], "tga");
@@ -2825,11 +2809,11 @@ SmokyStuff* SmokyStuff::Create(const LHPoint* pos, long type, float size, LH3DCo
 		smoke->Directions[puffIndex].Set(Random(-size, size), size, Random(-size, size));
 		if (smoke->Type != 0)
 		{
-			SetLength(smoke->Directions[puffIndex], size * SMOKY_STUFF_BURST_SPEED);
+			smoke->Directions[puffIndex].SetSize(size * SMOKY_STUFF_BURST_SPEED);
 		}
 		else
 		{
-			SetLength(smoke->Directions[puffIndex], Random(SMOKY_STUFF_MIN_SPEED, 1.0f) * size);
+			smoke->Directions[puffIndex].SetSize(Random(SMOKY_STUFF_MIN_SPEED, 1.0f) * size);
 		}
 		sprite->pos += LHPoint(pos);
 	}
@@ -3710,7 +3694,7 @@ SuperVillager* SuperVillager::Create(LH3DAnimatedObject* object, long eyes, LH3D
 		object->SetMesh(mesh, NULL, NULL);
 	}
 	created->Mesh = mesh;
-	ExtraBone* bones = (ExtraBone*)object->Meshes[0]->GetEBoneData();
+	ExtraBone* bones = (ExtraBone*)object->Meshes[0]->GetExtraBoneData();
 	if (bones != NULL && eyes != -1)
 	{
 		created->Eyes = new LH3DEye(bones, object, eyes);
@@ -4844,14 +4828,14 @@ void ScriptedScreenShot::Request(Shot* shot, bool32_t fullscreen, LHPoint* pos, 
 
 void LH3DTools::AnimationViewer()
 {
-	LHSys::TheSystem.screen.Open(LH3D_TOOLS_VIEWER_SIZE, LH3D_TOOLS_VIEWER_SIZE, LH3D_TOOLS_VIEWER_DEPTH);
+	LHSys.screen.Open(LH3D_TOOLS_VIEWER_SIZE, LH3D_TOOLS_VIEWER_SIZE, LH3D_TOOLS_VIEWER_DEPTH);
 	LH3DMesh::CreatePack();
 	LH3DAnim::CreatePack();
-	if (LHSys::TheSystem.keyboard.CurrentKey == KB_ESC)
+	if (LHSys.keyboard.CurrentKey == KB_ESC)
 	{
 		return;
 	}
-	while (!LHSys::TheSystem.system.Terminate)
+	while (!LHSys.Terminate)
 	{
 	}
 }
@@ -5024,7 +5008,7 @@ void LH3DArena::ComputeLight()
 {
 	if (g_b_end_sequence)
 	{
-		float light = (float)LHSys::TheSystem.mouse.DefaultPos.Y() / LH3DTech::g_info_transform.resolution.y;
+		float light = (float)LHSys.mouse.DefaultPos.Y() / LH3DTech::g_info_transform.resolution.y;
 		g_b_end_sequence_dark = 1.0f - light;
 		long     level = (long)(light * 255.0f);
 		uint32_t colour = RGBA_MAKE(level, level, level, LH3D_COLOR_OPAQUE);
@@ -5516,7 +5500,7 @@ void SaveTextureCitadel(char* name, void* rgb_pixels)
 
 	DDSURFACEDESC2 surfaceDesc;
 	DescribeCitadelTextureSurface(surfaceDesc);
-	LHSys::TheSystem.screen.PDirectDraw->CreateSurface(&surfaceDesc, &surface, NULL);
+	LHSys.screen.PDirectDraw->CreateSurface(&surfaceDesc, &surface, NULL);
 	if (surface == NULL)
 	{
 		goto cleanup;
@@ -5607,7 +5591,7 @@ void LoadTextureCitadel(char* name, uint8_t* rgb_pixels)
 
 	DDSURFACEDESC2 surfaceDesc;
 	DescribeCitadelTextureSurface(surfaceDesc);
-	LHSys::TheSystem.screen.PDirectDraw->CreateSurface(&surfaceDesc, &surface, NULL);
+	LHSys.screen.PDirectDraw->CreateSurface(&surfaceDesc, &surface, NULL);
 	if (surface == NULL || surface->Blt(NULL, textureContainer->Surface, NULL, DDBLT_WAIT, NULL) != DD_OK)
 	{
 		goto cleanup;

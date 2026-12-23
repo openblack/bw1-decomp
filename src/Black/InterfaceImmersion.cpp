@@ -106,7 +106,7 @@ IMMERSION_EFFECT_TYPE GInterface::GetHandObjectImmersion()
 
 IMMERSION_EFFECT_TYPE GInterface::GetHandOverObjectImmersion()
 {
-	Object* object = Collide.object;
+	Object* object = Collide.GetObjectA();
 
 	if (object != NULL)
 	{
@@ -201,7 +201,7 @@ void GInterface::UpdateCollideImmersion()
 
 	if (IsImmersionInstalled())
 	{
-		if (GetHandState() != HAND_STATE_GRIP_LANDSCAPE && !GGame::g_game->help_system->IsInScriptWideScreen())
+		if (HandState.GetState() != HAND_STATE_GRIP_LANDSCAPE && !GGame::g_game->help_system->IsInScriptWideScreen())
 		{
 #ifdef VERSION_BW1WCI
 			if (GGame::g_game->GetCamera() != NULL)
@@ -335,7 +335,7 @@ void GInterface::InitImmersionData()
 		IMouse = NEW(324) CImmMouse();
 		if (IMouse != NULL)
 		{
-			if (IMouse->Initialize(LHSys::GetInstance(), LHSys::GetScreen().GetMSWindowHandle()))
+			if (IMouse->Initialize(LHSys.HInstance, LHSystem::GetScreen().GetMSWindowHandle()))
 			{
 #ifdef VERSION_BW1WCI
 				LPIIMM_DEVICE piDevice = IMouse->GetDevice();

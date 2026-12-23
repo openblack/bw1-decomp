@@ -110,9 +110,9 @@ public:
 	virtual bool32_t CanBeUsedForRepair(Creature* creature) { return true; }
 	// BW1W120 0055d940 BW1M119 011619e0
 	virtual bool32_t BenefitsFromHavingWaterSprinkledOnIt(Creature* creature) { return true; }
-	// BW1W120 0055d9d0 BW1M119 inlined
+	// BW1W120 0055d9d0 BW1M119 01161920
 	virtual bool32_t IsTree() { return true; }
-	// BW1W120 0055d920 BW1M119 inlined
+	// BW1W120 0055d920 BW1M119 01161950
 	virtual bool32_t IsTree(Creature* creature) { return true; }
 	// BW1W120 004e46e0 BW1M119 015ecac0
 	virtual bool32_t IsTreeNotTooNearPlannedForest(Creature* creature);
@@ -156,7 +156,7 @@ public:
 	virtual float GetVillagerHugRadius();
 	// BW1W120 0074c150 BW1M119 0115e640
 	virtual uint32_t GetDiscipleStateIfInteractedWith(GInterfaceStatus* status, Villager* villager);
-	// BW1W120 0074c040 BW1M119 inlined
+	// BW1W120 0074c040 BW1M119 0115ea20
 	// Rule 2 (hidden retbuf): overrides Object::GetWorkingPos, returns MapCoords by value.
 	virtual MapCoords GetWorkingPos(Object* object);
 	// BW1W120 00749f70 BW1M119 01161080

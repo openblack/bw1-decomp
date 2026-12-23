@@ -3,7 +3,7 @@
 #include <chlasm/LHKeyBoard.h>              /* For KB_NONE */
 #include <Lionhead/LHLib/ver5.0/LHKey.h>    /* For LH_MOD_ALT */
 #include <Lionhead/LHLib/ver5.0/LHMouse.h>  /* For LH_MOUSE_BUTTON */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys */
 
 #include "alexmfc.h"          /* For SetupBox::Showing, SetupThing */
 #include "ControlMap.h"       /* For ControlMap */
@@ -21,68 +21,68 @@ void CMouse::ProcessPosition()
 {
 #if defined(VERSION_BW1W130)
 	LHCoord pos;
-	if (LHSys::TheSystem.GloveActive)
+	if (LHSystem::GloveActive)
 	{
 		pos.Set(nXPos, nYPos);
 	}
 	else
 	{
-		pos = LHCoord(LHSys::TheSystem.mouse.Pos().X(), LHSys::TheSystem.mouse.Pos().Y());
+		pos = LHCoord(LHSys.mouse.Pos().X(), LHSys.mouse.Pos().Y());
 	}
 #else
-	LHCoord pos(LHSys::TheSystem.mouse.Pos().X(), LHSys::TheSystem.mouse.Pos().Y());
+	LHCoord pos(LHSys.mouse.Pos().X(), LHSys.mouse.Pos().Y());
 #endif
 	GGame::g_game->MyInterface()->SendMessageA(INTERFACE_MESSAGE_TYPES_0, &pos);
 }
 
 void CMouse::ProcessButtons()
 {
-	if (LHSys::TheSystem.keyboard.ModifierFlags & LH_MOD_ALT)
+	if (LHSys.keyboard.ModifierFlags & LH_MOD_ALT)
 	{
 		return;
 	}
-	if (LHSys::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_LEFT_UP)
+	if (LHSystem::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_LEFT_UP)
 	{
 		SetupThing::RightClickCount++;
 	}
-	if (LHSys::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_RIGHT_UP)
+	if (LHSystem::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_RIGHT_UP)
 	{
 		SetupThing::RightClickCount++;
 	}
-	if (LHSys::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN)
+	if (LHSystem::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN)
 	{
 		SetupThing::LeftClickCount++;
 		if (GGame::g_game->ProcessBindableKeys(KB_NONE, KB_NONE, 1) == true)
 		{
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
 			return;
 		}
 	}
-	if (LHSys::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_RIGHT_DOWN)
+	if (LHSystem::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_RIGHT_DOWN)
 	{
 		SetupThing::LeftClickCount++;
 		if (GGame::g_game->ProcessBindableKeys(KB_NONE, KB_NONE, 5) == true)
 		{
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
 			return;
 		}
 	}
-	if (LHSys::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_MIDDLE_DOWN)
+	if (LHSystem::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_MIDDLE_DOWN)
 	{
 		if (GGame::g_game->ProcessBindableKeys(KB_NONE, KB_NONE, 2) == true)
 		{
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_MIDDLE_DOWN;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_MIDDLE_DOWN;
 			return;
 		}
 	}
-	if (LHSys::GetMouse().MouseWheelAccum != 0)
+	if (LHSystem::GetMouse().MouseWheelAccum != 0)
 	{
-		if (LHSys::GetMouse().MouseWheelAccum < 0)
+		if (LHSystem::GetMouse().MouseWheelAccum < 0)
 		{
 			if (GGame::g_game->ProcessBindableKeys(KB_NONE, KB_NONE, 4) == true)
 			{
-				ControlMap::MouseWheelDelta += LHSys::GetMouse().MouseWheelAccum;
-				LHSys::GetMouse().MouseWheelAccum = 0;
+				ControlMap::MouseWheelDelta += LHSystem::GetMouse().MouseWheelAccum;
+				LHSystem::GetMouse().MouseWheelAccum = 0;
 				return;
 			}
 		}
@@ -90,8 +90,8 @@ void CMouse::ProcessButtons()
 		{
 			if (GGame::g_game->ProcessBindableKeys(KB_NONE, KB_NONE, 3) == true)
 			{
-				ControlMap::MouseWheelDelta += LHSys::GetMouse().MouseWheelAccum;
-				LHSys::GetMouse().MouseWheelAccum = 0;
+				ControlMap::MouseWheelDelta += LHSystem::GetMouse().MouseWheelAccum;
+				LHSystem::GetMouse().MouseWheelAccum = 0;
 				return;
 			}
 		}
@@ -101,7 +101,7 @@ void CMouse::ProcessButtons()
 		if (GGame::g_game->ViewMode == GAME_VIEW_MODE_INSIDE_CITADEL)
 		{
 #if defined(VERSION_BW1W130)
-			if (LHSys::TheSystem.GloveActive)
+			if (LHSystem::GloveActive)
 			{
 				GGame::g_game->temple->ProcessMouse(LHCoord(nXPos, nYPos), INTERFACE_MESSAGE_TYPES_NO_BUTTON_PRESSED);
 			}
@@ -114,7 +114,7 @@ void CMouse::ProcessButtons()
 			}
 		}
 #if defined(VERSION_BW1W130)
-		if (LHSys::TheSystem.GloveActive && nP5ClickEdge[P5_INDEX] == 1 && !bP5ClickLevel[P5_MIDDLE] &&
+		if (LHSystem::GloveActive && nP5ClickEdge[P5_INDEX] == 1 && !bP5ClickLevel[P5_MIDDLE] &&
 		    !bP5ClickLevel[P5_RING] && !bP5ClickLevel[P5_PINKY])
 		{
 			static int           clicks = 0;
@@ -134,7 +134,7 @@ void CMouse::ProcessButtons()
 				{
 					SetupThing::DoubleClicked |= true;
 					SetupThing::AnyDoubleClicked |= true;
-					LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK;
+					LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK;
 				}
 				clicks = 0;
 				return;
@@ -142,18 +142,18 @@ void CMouse::ProcessButtons()
 			clicks++;
 		}
 #endif
-		if (LHSys::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK)
+		if (LHSystem::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK)
 		{
 			SetupThing::DoubleClicked |= true;
 			SetupThing::AnyDoubleClicked |= true;
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK;
 			return;
 		}
-		if (LHSys::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK)
+		if (LHSystem::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK)
 		{
 			SetupThing::DoubleClicked |= true;
 			SetupThing::AnyDoubleClicked |= true;
-			LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK;
 			return;
 		}
 	}
@@ -195,12 +195,12 @@ void CMouse::ProcessButtons()
 			ProcessNoButtonPressed();
 		}
 	}
-	LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
-	LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
-	LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK;
-	LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK;
-	LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_UP;
-	LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_UP;
+	LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
+	LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
+	LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK;
+	LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK;
+	LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_UP;
+	LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_UP;
 }
 
 void CMouse::ProcessMoveButtonPressed()
@@ -208,7 +208,7 @@ void CMouse::ProcessMoveButtonPressed()
 	if (GGame::g_game->ViewMode == GAME_VIEW_MODE_INSIDE_CITADEL)
 	{
 #if defined(VERSION_BW1W130)
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			GGame::g_game->temple->ProcessMouse(LHCoord(nXPos, nYPos), INTERFACE_MESSAGE_TYPES_MOVE_BUTTON_PRESSED);
 		}
@@ -231,7 +231,7 @@ void CMouse::ProcessApplyButtonPressed()
 	if (GGame::g_game->ViewMode == GAME_VIEW_MODE_INSIDE_CITADEL)
 	{
 #if defined(VERSION_BW1W130)
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			GGame::g_game->temple->ProcessMouse(LHCoord(nXPos, nYPos), INTERFACE_MESSAGE_TYPES_APPLY_BUTTON_PRESSED);
 		}
@@ -254,7 +254,7 @@ void CMouse::ProcessMoveButtonDoubleClick()
 	if (GGame::g_game->ViewMode == GAME_VIEW_MODE_INSIDE_CITADEL)
 	{
 #if defined(VERSION_BW1W130)
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			GGame::g_game->temple->ProcessMouse(LHCoord(nXPos, nYPos),
 			                                    INTERFACE_MESSAGE_TYPES_MOVE_BUTTON_DOUBLE_CLICK);
@@ -286,7 +286,7 @@ void CMouse::ProcessMoveButtonReleased()
 	if (GGame::g_game->ViewMode == GAME_VIEW_MODE_INSIDE_CITADEL)
 	{
 #if defined(VERSION_BW1W130)
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			GGame::g_game->temple->ProcessMouse(LHCoord(nXPos, nYPos), INTERFACE_MESSAGE_TYPES_MOVE_BUTTON_RELEASED);
 		}
@@ -309,7 +309,7 @@ void CMouse::ProcessApplyButtonReleased()
 	if (GGame::g_game->ViewMode == GAME_VIEW_MODE_INSIDE_CITADEL)
 	{
 #if defined(VERSION_BW1W130)
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			GGame::g_game->temple->ProcessMouse(LHCoord(nXPos, nYPos), INTERFACE_MESSAGE_TYPES_APPLY_BUTTON_RELEASED);
 		}
@@ -332,7 +332,7 @@ void CMouse::ProcessNoButtonPressed()
 	if (GGame::g_game->ViewMode == GAME_VIEW_MODE_INSIDE_CITADEL)
 	{
 #if defined(VERSION_BW1W130)
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			GGame::g_game->temple->ProcessMouse(LHCoord(nXPos, nYPos), INTERFACE_MESSAGE_TYPES_NO_BUTTON_PRESSED);
 		}

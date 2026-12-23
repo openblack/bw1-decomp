@@ -291,9 +291,9 @@ char* LandFilenames[] = {
 	"",                                       //
 };
 
-DebugText DebugText::Display;
+Text2DCJ Text2DCJ::Display;
 
-void DebugText::Set(char* text, int line)
+void Text2DCJ::Set(char* text, int line)
 {
 	Display.Line = line;
 	Display.Active = true;
@@ -638,7 +638,7 @@ void GGame::ProcessMapKeys()
 	if (ViewMode != GAME_VIEW_MODE_INSIDE_CITADEL &&
 	    (g_game->MyInterface()->IsActive() || g_game->MyInterface()->InGameEditor()) && !SetupBox::WantKey)
 	{
-		unsigned short keys = LHSys::TheSystem.keyboard.ModifierFlags & ~(LH_MOD_SHIFT | LH_MOD_CTRL);
+		unsigned short keys = LHSys.keyboard.ModifierFlags & ~(LH_MOD_SHIFT | LH_MOD_CTRL);
 		if (g_game->control_map->IsActionPerformed(BINDABLE_ACTION_ZOOM_ON))
 		{
 			keys |= LH_MOD_CTRL;
@@ -761,8 +761,7 @@ uint32_t GGame::DoAction(unsigned long action)
 		}
 		return true;
 	case BINDABLE_ACTION_TALK:
-		LHSys::TheSystem.charRing.Tail = 0;
-		LHSys::TheSystem.charRing.Head = 0;
+		LHSystem::GetKeyboard().ClearCharBuf();
 		GatheringBox::Instance->OpenDialog(true);
 		return true;
 	case BINDABLE_ACTION_SHOW_VILLAGER_NAMES:
@@ -774,7 +773,7 @@ uint32_t GGame::DoAction(unsigned long action)
 	case BINDABLE_ACTION_SHOW_VILLAGER_DETAILS:
 		if (!g_game->help_system->IsInScriptWideScreen())
 		{
-			Object* object = g_game->MyInterface()->interface_collide.object;
+			Object* object = g_game->MyInterface()->GetHandRenderCollide().GetObjectA();
 			Living* living = dynamic_cast<Living*>(object);
 			if (living != NULL)
 			{
@@ -888,7 +887,7 @@ bool32_t LoadCreatureSnapshot()
 	char mapName[512];
 	fread(mapName, 1, length, file);
 	mapName[length] = '\0';
-	LHSys::TheSystem.screen.Flip(true);
+	LHSys.screen.Flip(true);
 	LH3DRender::D3DDevice->Clear(0, NULL, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
 	LH3DRender::CleanScreen();
 	LH3DRender::StartFrame();
@@ -1017,7 +1016,7 @@ bool32_t LoadCreatureSnapshot()
 		}
 	}
 	LH3DRender::FinishFrame();
-	LHSys::TheSystem.screen.Flip(true);
+	LHSys.screen.Flip(true);
 	_sleep(CREATURE_SNAPSHOT_DISPLAY_TIME);
 	return true;
 }
@@ -1181,49 +1180,49 @@ void GGame::ProcessJeremyKey(LH_KEY key, unsigned short modifier)
 	switch (key)
 	{
 	case KB_H:
-		DebugText::Set("Jeremy Profile - HELP KEY MENU", 0);
-		DebugText::Set("K - Switch QuickClick Interface", 1);
-		DebugText::Set("C - Cheat", 1);
-		DebugText::Set("I - SlowDown Game", 1);
-		DebugText::Set("O - SpeedUp Game", 1);
-		DebugText::Set("M - Advance Night Time", 1);
-		DebugText::Set("F - Generating Footpaths", 1);
-		DebugText::Set("R - Free Move in Slow Motion", 1);
-		DebugText::Set("W - Divers (Help My Current Test)", 1);
-		DebugText::Set("Z - Go As Fast As Possible", 1);
+		Text2DCJ::Set("Jeremy Profile - HELP KEY MENU", 0);
+		Text2DCJ::Set("K - Switch QuickClick Interface", 1);
+		Text2DCJ::Set("C - Cheat", 1);
+		Text2DCJ::Set("I - SlowDown Game", 1);
+		Text2DCJ::Set("O - SpeedUp Game", 1);
+		Text2DCJ::Set("M - Advance Night Time", 1);
+		Text2DCJ::Set("F - Generating Footpaths", 1);
+		Text2DCJ::Set("R - Free Move in Slow Motion", 1);
+		Text2DCJ::Set("W - Divers (Help My Current Test)", 1);
+		Text2DCJ::Set("Z - Go As Fast As Possible", 1);
 		break;
 	case KB_C:
-		DebugText::Set("Jeremy - Cheat", 0);
+		Text2DCJ::Set("Jeremy - Cheat", 0);
 		ProcessDebugKey(KB_U, 0);
 		ProcessDebugKey(KB_U, LH_MOD_CTRL);
 		ProcessDebugKey(KB_C, LH_MOD_ALT | LH_MOD_CTRL);
 		FreeMove = true;
 		break;
 	case KB_O:
-		DebugText::Set("Jeremy - Speed Up", 0);
+		Text2DCJ::Set("Jeremy - Speed Up", 0);
 		ProcessDebugKey(KB_2, LH_MOD_ALT);
 		break;
 	case KB_I:
-		DebugText::Set("Jeremy - Slow Down", 0);
+		Text2DCJ::Set("Jeremy - Slow Down", 0);
 		ProcessDebugKey(KB_1, LH_MOD_ALT);
 		break;
 	case KB_M:
-		DebugText::Set("Jeremy - Advance Night Time", 0);
+		Text2DCJ::Set("Jeremy - Advance Night Time", 0);
 		ProcessDebugKey(KB_1, LH_MOD_SHIFT);
 		break;
 	case KB_F:
-		DebugText::Set("Jeremy - Generating Footpaths", 0);
+		Text2DCJ::Set("Jeremy - Generating Footpaths", 0);
 		ProcessDebugKey(KB_Z, LH_MOD_ALT);
 		break;
 	case KB_R:
 		if (FreeMove)
 		{
-			DebugText::Set("Jeremy - Free move - OFF", 0);
+			Text2DCJ::Set("Jeremy - Free move - OFF", 0);
 			FreeMove = false;
 		}
 		else
 		{
-			DebugText::Set("Jeremy - Free move - ON", 0);
+			Text2DCJ::Set("Jeremy - Free move - ON", 0);
 			FreeMove = true;
 		}
 		break;
@@ -1232,11 +1231,11 @@ void GGame::ProcessJeremyKey(LH_KEY key, unsigned short modifier)
 		g_game->MyPlayer()->AllMagicEnabled = SpellCheat;
 		if (SpellCheat)
 		{
-			DebugText::Set("Jeremy - Spell Cheat - ON", 0);
+			Text2DCJ::Set("Jeremy - Spell Cheat - ON", 0);
 		}
 		else
 		{
-			DebugText::Set("Jeremy - Spell Cheat - OFF", 0);
+			Text2DCJ::Set("Jeremy - Spell Cheat - OFF", 0);
 		}
 		break;
 	case KB_K:
@@ -1244,12 +1243,12 @@ void GGame::ProcessJeremyKey(LH_KEY key, unsigned short modifier)
 	case KB_Z:
 		if (g_game->GameFlags & GAME_FLAG_FORCE_GAME_TURN)
 		{
-			DebugText::Set("Jeremy - AS FAST AS POSSIBLE - OFF", 0);
+			Text2DCJ::Set("Jeremy - AS FAST AS POSSIBLE - OFF", 0);
 			g_game->GameFlags &= ~GAME_FLAG_FORCE_GAME_TURN;
 		}
 		else
 		{
-			DebugText::Set("Jeremy - AS FAST AS POSSIBLE - ON", 0);
+			Text2DCJ::Set("Jeremy - AS FAST AS POSSIBLE - ON", 0);
 			g_game->GameFlags |= GAME_FLAG_FORCE_GAME_TURN;
 		}
 		break;
@@ -1264,8 +1263,8 @@ void GGame::ProcessTimKey(LH_KEY key, unsigned short modifier)
 	switch (key)
 	{
 	case KB_H:
-		DebugText::Set("Tim Profile - HELP KEY MENU", 0);
-		DebugText::Set("O - Force an Out of Sync", 1);
+		Text2DCJ::Set("Tim Profile - HELP KEY MENU", 0);
+		Text2DCJ::Set("O - Force an Out of Sync", 1);
 		break;
 	case KB_O:
 		break;
@@ -1364,14 +1363,14 @@ void GGame::ProcessGeorgeKey(LH_KEY key, unsigned short modifier)
 		}
 		break;
 	case KB_H:
-		DebugText::Set("George Profile - HELP KEY MENU", 0);
-		DebugText::Set("W - Weatherinformation", 1);
-		DebugText::Set("Shift + P - Weather reload", 1);
+		Text2DCJ::Set("George Profile - HELP KEY MENU", 0);
+		Text2DCJ::Set("W - Weatherinformation", 1);
+		Text2DCJ::Set("Shift + P - Weather reload", 1);
 		break;
 	case KB_W:
 		if (modifier & LH_MOD_SHIFT)
 		{
-			DebugText::Set("George - WeatherSystem reload.", 0);
+			Text2DCJ::Set("George - WeatherSystem reload.", 0);
 			if (!WeatherReloading)
 			{
 				LHInetWeather::Weather.RequestRecalculate();
@@ -1419,12 +1418,12 @@ void GGame::ProcessTomKey(LH_KEY key, unsigned short modifier)
 	switch (key)
 	{
 	case KB_H:
-		DebugText::Set("Tom Profile - HELP KEY MENU", 0);
-		DebugText::Set("W - Wallhugdebug", 1);
-		DebugText::Set("F - Generate all footpaths", 2);
+		Text2DCJ::Set("Tom Profile - HELP KEY MENU", 0);
+		Text2DCJ::Set("W - Wallhugdebug", 1);
+		Text2DCJ::Set("F - Generate all footpaths", 2);
 		break;
 	case KB_F: {
-		DebugText::Set("Generating footpaths - all lands", 0);
+		Text2DCJ::Set("Generating footpaths - all lands", 0);
 		g_game->script->Reset(true);
 		for (int i = 0; *LandFilenames[i] != '\0'; i++)
 		{
@@ -1444,7 +1443,7 @@ void GGame::ProcessTomKey(LH_KEY key, unsigned short modifier)
 			path[end - 2] = 'o';
 			path[end - 1] = 't';
 			_unlink(path);
-			DebugText::Set(LandFilenames[i], i + 2);
+			Text2DCJ::Set(LandFilenames[i], i + 2);
 			g_game->LoadMap(LandFilenames[i]);
 			if (PlannedTownCitadelHeart::ScriptPos.GetNearestTown(GENERATE_FOOTPATHS_TOWN_RANGE) != NULL)
 			{

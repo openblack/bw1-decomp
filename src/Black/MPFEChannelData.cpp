@@ -1572,7 +1572,7 @@ void MPFEData::A2D_StartGame()
 			{
 				if (node->GetData() != Data.GetLocalPlayer())
 				{
-					Data.PlayersAwaitingStartReply.AddToEnd(node->GetData());
+					Data.PlayersAwaitingStartReply.AddToLast(node->GetData());
 					message.Send(node->GetData());
 				}
 			}

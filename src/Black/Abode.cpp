@@ -1531,7 +1531,8 @@ bool Abode::ChecksVerticesVObjects()
 	return false;
 }
 
-static float AbodeFloatRand(float max);
+// BW1W120 00406620 BW1M119 013ee120
+static float GameFRand(float max);
 
 static inline void ScalePoint(LHPoint& result, const LHPoint& point, float scale)
 {
@@ -1604,7 +1605,7 @@ void Abode::ReactToPhysicsImpact(PhysicsObject* physics, bool transferred_damage
 			LHPoint pos = hitter->Physics.Matrix.GetPos();
 			if (transferred_damage)
 			{
-				DestructionMesh->GetRandomSurfacePos(&pos, AbodeFloatRand);
+				DestructionMesh->GetRandomSurfacePos(&pos, GameFRand);
 				velocity *= GCitadelHeartInfo::GetTransferedDamageMultiplier();
 			}
 			DestructionMesh->Impact(&pos, &velocity, hitter->Physics.Radius + 0.7f, this);
@@ -1660,7 +1661,7 @@ void Abode::ReactToPhysicsImpact(PhysicsObject* physics, bool transferred_damage
 	}
 }
 
-static float AbodeFloatRand(float max)
+static float GameFRand(float max)
 {
 	return GAME_FLOAT_RAND(1856, max);
 }

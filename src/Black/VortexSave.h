@@ -12,17 +12,17 @@
 
 class Base;
 class GameOSFile;
-class LHOSFile;
+class LHReleasedOSFile;
 struct MapCoords;
 class Object;
 
 class VortexSave : public GameThing
 {
 public:
-	LHOSFile* File;         /* 0x14 */
-	char*     FileName;     /* 0x18 */
-	bool      Read;         /* 0x1c */
-	uint32_t  NumLinesRead; /* 0x20 */
+	LHReleasedOSFile* File;         /* 0x14 */
+	char*             FileName;     /* 0x18 */
+	bool              Read;         /* 0x1c */
+	uint32_t          NumLinesRead; /* 0x20 */
 
 	// Override methods
 

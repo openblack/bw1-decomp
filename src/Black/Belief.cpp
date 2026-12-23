@@ -194,7 +194,7 @@ void GBelief::ProcessOncePerTurn()
 			char          text[0x10];
 			sprintf(text, "%4.0f", myBelief);
 			GInterface* gameInterface = GGame::g_game->MyInterface();
-			MapCoords&  coords = gameInterface->interface_collide.pos;
+			MapCoords&  coords = gameInterface->GetHandRenderCollidePos();
 			LHPoint     point;
 			point.y = LH3DIsland::GetAltitude(coords) + coords.Altitude();
 			point.x = coords.WholeX() * (MAP_COORDS_METRES_PER_CELL / MAP_COORDS_UNITS_PER_CELL);

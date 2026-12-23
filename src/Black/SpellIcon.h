@@ -103,7 +103,7 @@ public:
 	virtual void Create3DObject();
 	// BW1W120 007265d0 BW1M119 0152bb70
 	virtual int MoveMapObject(const MapCoords& coords);
-	// BW1W120 0055d380 BW1M119 inlined
+	// BW1W120 0055d380 BW1M119 0152e540
 	virtual void SetSpecularColor(unsigned long color) { SpecularColor = color; }
 	// BW1W120 0055d390 BW1M119 0152e580
 	virtual unsigned long GetSpecularColor() { return 0; }

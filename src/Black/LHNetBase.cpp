@@ -11,7 +11,7 @@
 #include <chlasm/HelpTextEnums.h>                          /* For HELP_TEXT_* */
 #include <GameSpy/src/GameSpy/Peer/peer.h>                 /* For peerShutdown */
 #include <Lionhead/LH3DLib/development/LH3DText.h>         /* For CHAR2WCHAR */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>                /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>                /* For LHSys */
 #include <Lionhead/LHLib/ver5.0/LHTimer.inl>               /* For LHTimer */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>                   /* For NEW */
 #include <Lionhead/LHMultiplayer/ver4.0/LHConnection.h>    /* For LHConnection::IsDisconnected */
@@ -87,7 +87,7 @@ LHNetBase LHNetBase::Instance;
 
 void RunWebPage(const char* url)
 {
-	ShellExecuteA(LHSys::TheSystem.screen.MsWindowHandle, "open", url, NULL, NULL, SW_SHOWNORMAL);
+	ShellExecuteA(LHSys.screen.MsWindowHandle, "open", url, NULL, NULL, SW_SHOWNORMAL);
 }
 
 void LHNetBase::ClearAllData()

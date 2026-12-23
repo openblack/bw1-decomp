@@ -66,9 +66,9 @@ public:
 	};
 
 	// BW1W120 00e905f0 BW1M119 0136d19c (LHCombined Release)
-	static LHLinkedList<LHMemoryLeak*> Instances;
+	static LHLinkedList<LHMemoryLeak*> leak_logs;
 	// BW1W120 00e905ec BW1M119 0136d194 (LHCombined Release)
-	static FILE* LogFile;
+	static FILE* f;
 
 	std::map<void*, LeakNode*> Map;           /* 0x00 tracked allocations */
 	unsigned char              ShouldLog;     /* 0x10 */
@@ -83,14 +83,14 @@ public:
 		Tag = 0;
 		LogLeakStacks = false;
 		ShouldLog = 0;
-		Instances.Add(this);
-		if (LogFile == NULL)
+		leak_logs.Add(this);
+		if (f == NULL)
 		{
 			_unlink(MEMORY_LEAK_LOG_FILE_NAME);
-			LogFile = fopen(MEMORY_LEAK_LOG_FILE_NAME, "wt");
-			if (LogFile != NULL)
+			f = fopen(MEMORY_LEAK_LOG_FILE_NAME, "wt");
+			if (f != NULL)
 			{
-				fprintf(LogFile, "Memory leak log:\n\n");
+				fprintf(f, "Memory leak log:\n\n");
 			}
 		}
 	}
@@ -100,10 +100,10 @@ public:
 	// BW1W120 inlined BW1M119 inlined
 	~LHMemoryLeak()
 	{
-		Instances.Remove(this);
-		if (Instances.count == 0 && LogFile != NULL)
+		leak_logs.Remove(this);
+		if (leak_logs.count == 0 && f != NULL)
 		{
-			fclose(LogFile);
+			fclose(f);
 		}
 	}
 

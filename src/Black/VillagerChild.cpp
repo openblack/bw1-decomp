@@ -56,7 +56,7 @@ uint32_t Villager::CheckChild()
 // BW1W120 00757ec0 BW1M119 0157bd20
 bool32_t Villager::ChildDecideWhatToDo()
 {
-	if (CheckChild() != true && ChildAtCreche() != true && ChildGotoCreche() == false)
+	if (CheckChild() != true && CheckChildTownDesires() != true && ChildGotoCreche() == false)
 	{
 		SetTopState(VILLAGER_STATE_CHILD_FOLLOWS_MOTHER);
 	}

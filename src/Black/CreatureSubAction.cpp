@@ -440,8 +440,7 @@ void CreatureSubActionAgenda::AddSubAction(CREATURE_SUB_STATE_ACTIONS action, Su
 					}
 					break;
 				case CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS:
-					if (argument->GetDestination()->GetDistance(creature->Pos.GetLHPoint()) >
-					    CREATURE_FAST_SPELL_DISTANCE)
+					if (argument->GetDestination()->GetRange(creature->Pos.GetLHPoint()) > CREATURE_FAST_SPELL_DISTANCE)
 					{
 						AddCastSpellSubAction(creature->mind->GetBeliefAboutObject(creature),
 						                      MAGIC_TYPE_CREATURE_SPELL_FAST);

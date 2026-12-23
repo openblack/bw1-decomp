@@ -23,7 +23,7 @@
 #include "LHSNMP.h"
 #include "LHTransportInfo.h"
 
-static LHErrorCode* LHLogErrorCodes = LH_NET_Errors;
+static LHErrorCode* LHLogErrorCodes = LHNetErrors;
 static char*        LHLogLibraryName = "MultiplayerLib";
 
 const char* LH_NET_REGISTRY_KEY = "Software\\Lionhead Studios Ltd\\Black & White\\LHMultiplayer";

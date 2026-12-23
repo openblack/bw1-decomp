@@ -29,6 +29,7 @@
 
 // Forward Declares
 
+#define NUM_CREATURE_IMPRESSIVE_SPELLS                    5
 #define CREATURE_DEVELOPMENT_CONFINEMENT_RADIUS           12.0f
 #define CREATURE_MIN_IMPRESSIVE_SIZE                      1.0f
 #define CREATURE_MAX_IMPRESSIVE_SIZE                      4.0f
@@ -155,6 +156,7 @@ class Citadel;
 struct ControlHandUpdateInfo;
 class CreatureBelief;
 class CreatureBeliefAboutCreature;
+struct CreatureFileName;
 class CreatureMental;
 class CreaturePhysical;
 class CreaturePlan;
@@ -277,16 +279,10 @@ public:
 	static const char CreatureBeliefTypeName[CREATURE_BELIEF_TYPE_LAST][64];
 	// BW1W120 008cc570 BW1M119 016186b4
 	static const uint32_t DesireToSoundTable[NUM_CREATURE_DESIRES][3];
-#if !defined(VERSION_BW1W120) && !defined(VERSION_BW1W130)
-	// BW1W120 null BW1M119 01756bac
-#ifdef VERSION_BW1WCI
-	static uint32_t ImpressiveSpellDoneWhen[4];
-#else
-	static uint32_t ImpressiveSpellDoneWhen[5];
-#endif
-	// BW1W120 null BW1M119 01756cf0
-	static char FileName[0x88];
-#endif
+	// BW1W120 00c64154 BW1M119 01756bac
+	static uint32_t ImpressiveSpellDoneWhen[NUM_CREATURE_IMPRESSIVE_SPELLS];
+	// BW1W120 009cf730 BW1M119 01756cf0
+	static CreatureFileName FileName[CREATURE_TYPE_LAST];
 	// BW1W120 00c5fcec BW1M119 01a7e554
 	static uint32_t CheckSum3D;
 	// BW1W120 00c64180 BW1M119 01a7e558
@@ -303,16 +299,16 @@ public:
 	static uint32_t MentalBeliefsCheckSum;
 	// BW1W120 00c64168 BW1M119 01a7e570
 	static uint32_t MentalAgendaCheckSum;
-#if !defined(VERSION_BW1W120) && !defined(VERSION_BW1W130)
-	// BW1W120 null BW1M119 01a7e574
+#ifndef VERSION_BW1WCI
+	// BW1W120 00c64150 BW1M119 01a7e574
 	static bool32_t LeashOverridesScript;
-	// BW1W120 null BW1M119 01a7e578
-	static bool32_t CheatAgreeToAllRequests;
-	// BW1W120 null BW1M119 01a7e590
-	static Creature* CreatureBeingLogged;
-	// BW1W120 null BW1M119 01aa0944
-	static uint32_t CreatureActionIndex[0x40];
 #endif
+	// BW1W120 00c64148 BW1M119 01a7e578
+	static bool32_t CheatAgreeToAllRequests;
+	// BW1W120 00c64144 BW1M119 01a7e590
+	static Creature* CreatureBeingLogged;
+	// BW1W120 00c82118 BW1M119 01aa0944
+	static uint32_t CreatureActionIndex[NUM_CREATURE_ACTIONS];
 
 	char16_t              name[0x40];
 	CreaturePhysical*     physical;
@@ -728,15 +724,15 @@ public:
 	virtual bool32_t IsFinalState(uint8_t state);
 	// BW1W120 00474000 BW1M119 011ea640
 	virtual DANCE_INFO DanceType();
-	// BW1W120 00473f90 BW1M119 inlined
+	// BW1W120 00473f90 BW1M119 011ea460
 	virtual void SetAnim(int anim);
 	// BW1W120 00473ef0 BW1M119 011ea1f0
 	virtual ANIM_LIST GetAnimId();
-	// BW1W120 00473fa0 BW1M119 inlined
+	// BW1W120 00473fa0 BW1M119 011ea490
 	virtual uint32_t CallExitStateFunction(uint8_t state);
-	// BW1W120 00473fc0 BW1M119 inlined
+	// BW1W120 00473fc0 BW1M119 011ea4d0
 	virtual uint32_t CallEntryStateFunction(uint8_t current, uint8_t destination);
-	// BW1W120 00473fb0 BW1M119 inlined
+	// BW1W120 00473fb0 BW1M119 011ea520
 	virtual uint32_t CallEntryStateFunction(uint8_t state);
 	// BW1W120 0047c670 BW1M119 011d9f60
 	virtual bool32_t IsDancing();
@@ -1073,7 +1069,7 @@ public:
 	// BW1W120 004c4580 BW1M119 01235750
 	void CommandActivityAndAction(CREATURE_DESIRES desire, CreatureBelief* activity_object, CREATURE_ACTION action,
 	                              CreatureBelief* object_to_act_on, CreatureBelief* object_to_use);
-	// BW1W120 004f1410 BW1M119 0127c1a0
+	// BW1W120 004f1450 BW1M119 0127c1a0
 	void FindNextPlannableGoal();
 	// BW1W120 004f14e0 BW1M119 0127bfd0
 	void ConsiderGivingHelpOnCurrentAction();
@@ -1356,8 +1352,8 @@ public:
 	// BW1W120 004c9fe0 BW1M119 0123ea40
 	void SendCandidateHelpScript(CREATURE_HELP_TYPE type, unsigned long help, GameThingWithPos* thing,
 	                             const MapCoords* pos, int force);
-	// BW1W120 0049a7a0
-	bool32_t IsHomeUnderConstruction(CreaturePlan& plan, CREATURE_ACTION action);
+	// BW1W120 0049a7a0 BW1M119 01020130 (Black & White Support)
+	bool32_t HasHomeBeenCreatedButNotBuilt(CreaturePlan& plan, CREATURE_ACTION action);
 	// BW1W120 0049a7c0
 	bool32_t HasNoHome(CreaturePlan& plan, CREATURE_ACTION action);
 	// BW1W120 0047c650 BW1M119 011d9fd0

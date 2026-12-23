@@ -4,18 +4,17 @@
 #include "LH3DIsland.h"        /* For struct LandBlock, class LH3DIsland */
 #include "LH3DMath.h"          /* For FloatToInt */
 
-#define DYNAMIC_LIGHT_AND_SHADOW_MAX_LIGHTS 200
-#define DYNAMIC_LIGHT_FRAC_ONE              255.0f
-#define DYNAMIC_LIGHT_CENTRE_SCALE          5.0f
-#define DYNAMIC_LIGHT_MAP_SIZE              512
-#define DYNAMIC_LIGHT_BLOCK_CELLS           16
-#define DYNAMIC_LIGHT_FRAC_MASK             0xff
-#define DYNAMIC_LIGHT_PIXEL_SIZE_1          1
-#define DYNAMIC_LIGHT_PIXEL_SIZE_3          3
-#define DYNAMIC_LIGHT_PIXEL_SIZE_4          4
+#define DYNAMIC_LIGHT_FRAC_ONE     255.0f
+#define DYNAMIC_LIGHT_CENTRE_SCALE 5.0f
+#define DYNAMIC_LIGHT_MAP_SIZE     512
+#define DYNAMIC_LIGHT_BLOCK_CELLS  16
+#define DYNAMIC_LIGHT_FRAC_MASK    0xff
+#define DYNAMIC_LIGHT_PIXEL_SIZE_1 1
+#define DYNAMIC_LIGHT_PIXEL_SIZE_3 3
+#define DYNAMIC_LIGHT_PIXEL_SIZE_4 4
 
-static uint32_t                         g_current_nb_stored;
-static DynamicLightAndShadow::StoreInfo g_info[DYNAMIC_LIGHT_AND_SHADOW_MAX_LIGHTS];
+unsigned int                     DynamicLightAndShadow::g_current_nb_stored;
+DynamicLightAndShadow::StoreInfo DynamicLightAndShadow::g_info[DYNAMIC_LIGHT_AND_SHADOW_MAX_LIGHTS];
 
 void __fastcall DynamicLightAndShadow::FillStoreInfo(StoreInfo* info, LHPoint* pos, uint8_t* map, long size,
                                                      bool32_t centred, float intensity, LightType type,

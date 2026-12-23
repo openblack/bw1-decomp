@@ -63,7 +63,7 @@ public:
 	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_TOWN_CENTRE; }
 	// BW1W120 007448c0 BW1M119 015632f0
 	virtual void ResolveLoad();
-	// BW1W120 007449e0 BW1M119 inlined
+	// BW1W120 007449e0 BW1M119 01563000
 	virtual MapCoords GetArrivePos();
 	// BW1W120 0055db60 BW1M119 01565570
 	virtual bool32_t IsCastShadowAtNight() { return false; }
@@ -95,7 +95,7 @@ public:
 	virtual void ReactToPhysicsImpact(PhysicsObject* physics_object, bool transferred_damage);
 	// BW1W120 00744140 BW1M119 01563f80
 	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* coords);
-	// BW1W120 00744940 BW1M119 inlined
+	// BW1W120 00744940 BW1M119 015630a0
 	virtual MapCoords GetDoorPos();
 	// BW1W120 007443a0 BW1M119 01563bf0
 	virtual void AddToPlayer();

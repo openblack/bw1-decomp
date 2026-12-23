@@ -2,7 +2,7 @@
 
 #ifdef VERSION_BW1W130
 #include <windows.h>
-#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys */
 #endif
 
 #include <math.h>
@@ -90,7 +90,7 @@ bool32_t GConfirmation::PlayYes(float value)
 	if (CanPlay(value))
 	{
 #ifdef VERSION_BW1W130
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			uint32_t sampleRange = GloveHelpTextSamples[HELP_TEXT_ROTATION_YES_15].Sample -
 			                       GloveHelpTextSamples[HELP_TEXT_ROTATION_YES_01].Sample;
@@ -122,7 +122,7 @@ bool32_t GConfirmation::PlayBetter(float value)
 	if (CanPlay(value))
 	{
 #ifdef VERSION_BW1W130
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			uint32_t sampleRange = GloveHelpTextSamples[HELP_TEXT_ROTATION_BETTER_14].Sample -
 			                       GloveHelpTextSamples[HELP_TEXT_ROTATION_BETTER_01].Sample;
@@ -155,7 +155,7 @@ bool32_t GConfirmation::PlayNo(float value)
 	if (CanPlay(value))
 	{
 #ifdef VERSION_BW1W130
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			uint32_t sampleRange = GloveHelpTextSamples[HELP_TEXT_ROTATION_NO_15].Sample -
 			                       GloveHelpTextSamples[HELP_TEXT_ROTATION_NO_01].Sample;
@@ -184,7 +184,7 @@ bool32_t GConfirmation::PlayNo(float value)
 bool32_t GConfirmation::PlaySlowdown()
 {
 #ifdef VERSION_BW1W130
-	if (LHSys::TheSystem.GloveActive)
+	if (LHSystem::GloveActive)
 	{
 		PlayOptions->SampleNumber = GloveHelpTextSamples[HELP_TEXT_ROTATION_BETTER_14].Sample;
 	}
@@ -206,7 +206,7 @@ bool32_t GConfirmation::PlayDone()
 	if (CanPlay(1.0f))
 	{
 #ifdef VERSION_BW1W130
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			uint32_t sampleRange = GloveHelpTextSamples[HELP_TEXT_ROTATION_DONE_02].Sample -
 			                       GloveHelpTextSamples[HELP_TEXT_ROTATION_DONE_01].Sample;

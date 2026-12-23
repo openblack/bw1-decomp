@@ -43,7 +43,7 @@ public:
 	virtual void VirtualFunc() {}
 	// BW1W120 00580a20 BW1M119 012ce4a0
 	virtual void OnLoaded() {}
-	// BW1W120 00580a40 BW1M119 012cea40
+	// BW1W120 00580a90 BW1M119 012cea40
 	virtual ~Persistent();
 	// BW1W120 00580a30 BW1M119 012ce4d0
 	virtual void DefineProperties(PropertyList* list) {}
@@ -70,6 +70,8 @@ public:
 	virtual ~PersistentOwner();
 	// BW1W120 00672410 BW1M119 013e7ec0
 	virtual void DefineProperties(PropertyList* list);
+	// BW1W120 006723b0 BW1M119 013e6490
+	virtual void Clear();
 
 	// Inliner IL size: 43
 	// BW1W120 inlined BW1M119 inlined
@@ -77,13 +79,11 @@ public:
 	{
 		if (object != NULL)
 		{
-			Objects.AddToEnd(object);
+			Objects.AddToLast(object);
 		}
 	}
 
 	LHLinkedList<Persistent*> Objects;
-	// BW1W120 006723b0 BW1M119 013e6490
-	void Clear();
 };
 
 inline void Persistent::SetOwner(PersistentOwner* owner)

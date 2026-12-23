@@ -3,11 +3,13 @@
 #include "LH3DMem.h" /* For LH3DMem */
 
 LH3DZSorter::ZObject* g_z_first;
-int                   g_z_object_count;
+// BW1W120 00ee9d34 BW1M119 01356444 (LHCombined Release)
+int g_index_free;
 
 unsigned long LH3DZSorter::UserData;
 
-LH3DZSorter::ZObject g_z_objects[LH3D_Z_SORTER_CAPACITY];
+// BW1W120 00eddd30 BW1M119 01346444 (LHCombined Release)
+LH3DZSorter::ZObject g_z_list[LH3D_Z_SORTER_CAPACITY];
 
 LH3DZSorter* __fastcall LH3DZSorter::Create(long max_objects)
 {
@@ -33,11 +35,11 @@ void LH3DZSorter::CloseSort() {}
 
 void __fastcall LH3DZSorter::NewZObject(void* object, DrawCallback draw, float distance, unsigned long flags)
 {
-	if (g_z_object_count >= LH3D_Z_SORTER_CAPACITY)
+	if (g_index_free >= LH3D_Z_SORTER_CAPACITY)
 	{
 		return;
 	}
-	ZObject* newObject = &g_z_objects[g_z_object_count++];
+	ZObject* newObject = &g_z_list[g_index_free++];
 	newObject->Next = NULL;
 	newObject->Draw = draw;
 	newObject->Object = object;
@@ -80,7 +82,7 @@ void __fastcall LH3DZSorter::NewZObject(void* object, DrawCallback draw, float d
 void LH3DZSorter::OpenSort()
 {
 	g_z_first = NULL;
-	g_z_object_count = 0;
+	g_index_free = 0;
 }
 
 long LH3DZSorter::GetZObjectsMaxCount() const

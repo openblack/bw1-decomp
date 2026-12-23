@@ -58,7 +58,7 @@ void HandStateCamera::Update(float dt, LHMatrix* buffer)
 
 	float standardDistance = Hand->WorkOutStandardDistanceFromView(false);
 
-	GGame::g_game->MyInterface()->interface_collide.GetObjectA();
+	GGame::g_game->MyInterface()->GetHandRenderCollide().GetObjectA();
 
 	CameraModeNew3* mode = dynamic_cast<CameraModeNew3*>(GGame::g_game->GetCamera()->GetCurrentMode());
 
@@ -135,8 +135,9 @@ void HandStateCamera::Update(float dt, LHMatrix* buffer)
 			GrabbingLand = true;
 
 			GInterface* gameInterface = GGame::g_game->MyInterface();
-			if (gameInterface->interface_collide.GetObjectA() == NULL &&
-			    gameInterface->interface_collide.bubble == NULL && !gameInterface->interface_collide.LeashHit)
+			if (gameInterface->GetHandRenderCollide().GetObjectA() == NULL &&
+			    gameInterface->GetHandRenderCollide().GetBubble() == NULL &&
+			    !gameInterface->GetHandRenderCollide().LeashHit)
 			{
 				Hand->BlendToNewPosition();
 				Hand->GetPos() = HandLandPos;
@@ -165,7 +166,7 @@ void HandStateCamera::Update(float dt, LHMatrix* buffer)
 	UpZoomer.Update(LH3DTech::g_delta_time / 1000.0f);
 
 	LHPoint currentUp = UpZoomer.GetCurrentValue();
-	currentUp.Normalise();
+	currentUp.Normalize();
 
 	LHPoint pos = Hand->GetPos();
 	pos.y += raise;

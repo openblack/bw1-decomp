@@ -5,11 +5,10 @@
 #include "CreatureAttitudeConstants.h"
 #include "GameTimeConstants.h"
 
-#include "ColourConstants.h"       /* For White */
-#include "Creature.h"              /* For struct Creature */
-#include "CreatureActionIndices.h" /* For struct CreatureActionIndices */
-#include "CreatureMental.h"        /* For struct CreatureMental */
-#include "MapCoordsMeters.h"       /* For MapCoords::MetersX */
+#include "ColourConstants.h" /* For White */
+#include "Creature.h"        /* For struct Creature */
+#include "CreatureMental.h"  /* For struct CreatureMental */
+#include "MapCoordsMeters.h" /* For MapCoords::MetersX */
 
 bool32_t Creature::ForceActivityAndDecideAction(CREATURE_DESIRES desire, CreatureBelief* activity_object)
 {
@@ -124,20 +123,19 @@ float CreatureMental::FUN004c4870(CREATURE_DESIRES desire, GameThingWithPos* act
 }
 
 #endif // VERSION_BW1W100
-uint32_t CreatureActionIndices::Index[NUM_CREATURE_ACTIONS];
+uint32_t Creature::CreatureActionIndex[NUM_CREATURE_ACTIONS];
 
 void Creature::ComputeActionIndices()
 {
 	for (uint32_t i = 0; i < NUM_CREATURE_ACTIONS; i++)
 	{
-		CreatureActionIndices::Index[i] = 0;
+		CreatureActionIndex[i] = 0;
 	}
 	for (uint32_t desire = 0; desire < NUM_CREATURE_DESIRES; desire++)
 	{
 		for (uint32_t j = 0; j < MAX_NUM_ACTIONS_FOR_EACH_DESIRE; j++)
 		{
-			CreatureActionIndices::Index[CreatureDesireActionEntry::g_CreatureDesireActionEntries[desire].Actions[j]] =
-				j;
+			CreatureActionIndex[CreatureDesireActionEntry::g_CreatureDesireActionEntries[desire].Actions[j]] = j;
 		}
 	}
 }

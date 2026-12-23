@@ -72,7 +72,7 @@ void CameraModeCitadel::ProcessKeyMovement(uint16_t key)
 	}
 	if (rotate != 0)
 	{
-		Heading -= rotate * PI_F / LHSys::TheSystem.screen.width;
+		Heading -= rotate * PI_F / LHSys.screen.width;
 		Restart();
 	}
 	if (zoom != 0)

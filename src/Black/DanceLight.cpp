@@ -33,7 +33,7 @@ DanceLight::DanceLight(GroupBehaviour* behaviour)
 	Behaviour = behaviour;
 	GLandscape::ConvertMapCoordToLandscapePoint(behaviour->Pos, LastPos);
 	Pos = LastPos;
-	AllLights.AddToEnd(this);
+	AllLights.AddToLast(this);
 }
 
 DanceLight::~DanceLight()

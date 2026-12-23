@@ -6,7 +6,7 @@
 
 #include <Lionhead/LH3DLib/development/LH3DTech.h> /* For struct LH3DTech */
 #include <Lionhead/LH3DLib/development/LH3DText.h> /* For struct GatheringText */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>        /* For struct LHSys */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>        /* For LHSys */
 
 #include "alexmfc.h" /* For struct SetupThing */
 
@@ -56,8 +56,8 @@ void CreditTextItem::Set(wchar_t* text, float x, float y, float width, float hei
 		TargetAlpha = 1.0f;
 		FadeRate = 1.0f / fade_time;
 	}
-	int screenWidth = LHSys::TheSystem.screen.Width();
-	int screenHeight = LHSys::TheSystem.screen.Height();
+	int screenWidth = LHSys.screen.Width();
+	int screenHeight = LHSys.screen.Height();
 	X = x * screenWidth;
 	Y = y * screenHeight;
 	Width = width * screenWidth;
@@ -120,8 +120,8 @@ void CreditTextItem::SetClip(float x, float y, float width, float height, float 
 		ClipTargetAlpha = 1.0f;
 		ClipFadeRate = 1.0f / fade_time;
 	}
-	int screenWidth = LHSys::TheSystem.screen.Width();
-	int screenHeight = LHSys::TheSystem.screen.Height();
+	int screenWidth = LHSys.screen.Width();
+	int screenHeight = LHSys.screen.Height();
 	ClipX = x * screenWidth;
 	ClipY = y * screenHeight;
 	ClipWidth = width * screenWidth;
@@ -167,8 +167,8 @@ void CreditTextItem::DrawClip()
 		int oldAlpha = SetupThing::DrawAlpha;
 		int alpha = (int)(ClipAlpha * 255.0f);
 		SetupThing::DrawAlpha = CLAMPED(alpha, 0, LH3D_COLOR_CHANNEL_MAX);
-		int width = LHSys::TheSystem.screen.Width();
-		int height = LHSys::TheSystem.screen.Height();
+		int width = LHSys.screen.Width();
+		int height = LHSys.screen.Height();
 		SetupThing::DrawBox(-1, -1, width, (int)ClipY, LH3D_COLOR_BLACK, LH3D_COLOR_BLACK, LH3D_COLOR_BLACK,
 		                    LH3D_COLOR_BLACK, 0, 0);
 		SetupThing::DrawBox(-1, (int)(ClipY + ClipHeight), width, height, LH3D_COLOR_BLACK, LH3D_COLOR_BLACK,

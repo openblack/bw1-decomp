@@ -32,7 +32,7 @@ void HandStatePlayAnim::Update(float dt, LHMatrix* buffer)
 		Started = true;
 	}
 
-	GGame::g_game->MyInterface()->Collide.GetObjectA();
+	GGame::g_game->MyInterface()->GetCollide().GetObjectA();
 
 	CAnim*   anim = Hand->GetAnim(Anim, 0);
 	LHPoint  up(0.0f, 1.0f, 0.0f);

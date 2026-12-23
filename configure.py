@@ -337,7 +337,7 @@ if config.version == "BW1W100":
         "?Load@?$LHScriptX@G@@QAE?AW4LH_RETURN@@PADPAPAGP6A?AW42@JPAJ@Z2@Z",
         "?Load@?$LHScriptX@G@@QAE?AW4LH_RETURN@@PADPAU?$LHScriptCommandX@G@@P6A?AW42@JPAU?$LHScriptPramX@G@@@ZPAPAGP6A?AW42@JPAJ@Z5@Z",
         "?SetVariables@?$LHScriptX@G@@QAE?AW4LH_RETURN@@PAU?$LHScriptCommandX@G@@P6A?AW42@JPAU?$LHScriptPramX@G@@@ZPAJ@Z",
-        "?DontProcessNumLines@?$LHScriptX@G@@QAE_NAAVLHOSFile@@PAGK@Z",
+        "?DontProcessNumLines@?$LHScriptX@G@@QAE_NAAVLHReleasedOSFile@@PAGK@Z",
         "?InitIfLevel@?$LHScriptX@G@@QAEXXZ",
         "?GetCommandAsText@?$LHScriptCommandX@D@@QAEPADPAD@Z",
         "?GetCommandAsText@?$LHScriptCommandX@G@@QAEPAGPAG@Z",

@@ -26,11 +26,11 @@ public:
 
 	// Override methods
 
-	// BW1W120 0066c6b0 BW1M119 inlined
+	// BW1W120 0066c6b0 BW1M119 null
 	virtual void ToBeDeleted(bool32_t delete_now);
-	// BW1W120 0066c3e0 BW1M119 inlined
+	// BW1W120 0066c3e0 BW1M119 null
 	virtual Town* GetTown();
-	// BW1W120 0066c810 BW1M119 inlined
+	// BW1W120 0066c810 BW1M119 null
 	virtual bool32_t IsFunctional();
 
 	// Non-virtual methods

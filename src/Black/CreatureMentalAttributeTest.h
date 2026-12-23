@@ -356,7 +356,7 @@ struct DecisionTreeAgenda
 	void ConstructBestTreeForExamples();
 	// BW1W120 004d4350 BW1M119 01254d60
 	void ConstructBestTreeForExamples(LHLinkedList<CreatureLearningEpisode*>& examples);
-	// BW1W120 004d4520 BW1M119 null
+	// BW1W120 004d4520 BW1M119 inlined
 	void Clear();
 	// BW1W120 004d4550 BW1M119 012547d0
 	void DeleteTree(AttributeTest* root);
@@ -457,7 +457,7 @@ public:
 
 	// BW1W120 inlined BW1M119 inlined
 	AttributeAllegiance() {}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 004cc8c0 BW1M119 inlined
 	AttributeAllegiance(uint32_t value) { Value = value; }
 
 	// BW1W120 004cb770 BW1M119 01250280
@@ -481,7 +481,7 @@ public:
 
 	// BW1W120 inlined BW1M119 inlined
 	AttributeOrigin() {}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 004cc8e0 BW1M119 inlined
 	AttributeOrigin(uint32_t value) { Value = value; }
 
 	// BW1W120 004cb7e0 BW1M119 012500d0
@@ -503,7 +503,7 @@ class AttributeAnimate : public Attribute
 public:
 	// BW1W120 inlined BW1M119 inlined
 	AttributeAnimate() {}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 004cc900 BW1M119 inlined
 	AttributeAnimate(uint32_t value) { Value = value; }
 
 	// BW1W120 004cb850 BW1M119 0124ff20
@@ -641,7 +641,7 @@ class AttributePlayerNumber : public Attribute
 public:
 	// BW1W120 inlined BW1M119 inlined
 	AttributePlayerNumber() {}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 004cc920 BW1M119 inlined
 	AttributePlayerNumber(uint32_t value) { Value = value; }
 
 	// BW1W120 004cbae0 BW1M119 0124e110
@@ -663,7 +663,7 @@ class AttributeIsHarderThanMe : public Attribute
 public:
 	// BW1W120 inlined BW1M119 inlined
 	AttributeIsHarderThanMe() {}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 004cc940 BW1M119 inlined
 	AttributeIsHarderThanMe(uint32_t value) { Value = value; }
 
 	// BW1W120 004cbb40 BW1M119 0124df90

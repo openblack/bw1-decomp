@@ -204,7 +204,7 @@ CreatureReceiveSpellEntry CreatureReceiveSpellEntry::Table[CREATURE_RECEIVE_SPEL
 #endif
 };
 
-CreatureReceiveSpell::QueueData::QueueData()
+CreatureReceiveSpell_QueueData::CreatureReceiveSpell_QueueData()
 {
 	SpellType = CREATURE_RECEIVE_SPELL_FREEZE;
 	Intensity = 0;
@@ -274,8 +274,8 @@ void Creature::ProcessSpellsReceived()
 	ReceiveSpell->Process();
 	for (int i = 0; i < CREATURE_RECEIVE_SPELL_SLOTS; i++)
 	{
-		CreatureReceiveSpell::TPerSpellData& data = ReceiveSpell->data[i];
-		CreatureReceiveSpellEntry&           entry = CreatureReceiveSpellEntry::GetInfo()[i];
+		CreatureReceiveSpell_TPerSpellData& data = ReceiveSpell->data[i];
+		CreatureReceiveSpellEntry&          entry = CreatureReceiveSpellEntry::GetInfo()[i];
 		if (data.State == CREATURE_RECEIVE_SPELL_STATE_INACTIVE)
 			continue;
 		if (data.StartTime == 0)
@@ -361,7 +361,7 @@ void CreatureReceiveSpell::FinishSubTypeEarly(CREATURE_SPELL_SUBTYPE subtype)
 
 void CreatureReceiveSpell::FinishSpellEarly(int index)
 {
-	TPerSpellData* spell = &data[index];
+	CreatureReceiveSpell_TPerSpellData* spell = &data[index];
 	spell->Duration = 0;
 	if (spell->State == CREATURE_RECEIVE_SPELL_STATE_ACTIVE)
 		spell->StartTime = 0;
@@ -426,7 +426,7 @@ void CreatureReceiveSpell::Process()
 {
 	for (int i = 0; i < CREATURE_RECEIVE_SPELL_SLOTS; i++)
 	{
-		TPerSpellData& spell = data[i];
+		CreatureReceiveSpell_TPerSpellData& spell = data[i];
 		if (spell.Caster != NULL && spell.Caster->IsAvailable() != true)
 		{
 			spell.Caster = NULL;
@@ -435,7 +435,7 @@ void CreatureReceiveSpell::Process()
 	}
 	for (int j = 0; j < queueData.GetSize(); j++)
 	{
-		QueueData& queued = queueData[j];
+		CreatureReceiveSpell_QueueData& queued = queueData[j];
 		if (queued.Caster != NULL && queued.Caster->IsAvailable() != true)
 			queued.Caster = NULL;
 	}
@@ -490,8 +490,8 @@ void CreatureReceiveSpell::TryQueuedSpells()
 {
 	for (int i = 0; i < queueData.GetSize(); i++)
 	{
-		QueueData&             queued = queueData[i];
-		CREATURE_SPELL_SUBTYPE subtype = CreatureReceiveSpellEntry::GetInfo()[queued.SpellType].SubType;
+		CreatureReceiveSpell_QueueData& queued = queueData[i];
+		CREATURE_SPELL_SUBTYPE          subtype = CreatureReceiveSpellEntry::GetInfo()[queued.SpellType].SubType;
 		if (!IsCreatureSubTypeSpellActive(subtype))
 		{
 			ActualReceiveSpell(queued.SpellType, queued.Caster, queued.Intensity);
@@ -503,8 +503,8 @@ void CreatureReceiveSpell::TryQueuedSpells()
 
 void CreatureReceiveSpell::AddDurationToSpell(CREATURE_RECEIVE_SPELL_TYPE type, SpellCreature* caster, float intensity)
 {
-	TPerSpellData* spell = &data[type];
-	SpellCreature* oldCaster;
+	CreatureReceiveSpell_TPerSpellData* spell = &data[type];
+	SpellCreature*                      oldCaster;
 	if (spell->State == CREATURE_RECEIVE_SPELL_STATE_PENDING || spell->State == CREATURE_RECEIVE_SPELL_STATE_STARTING)
 	{
 		oldCaster = spell->Caster;
@@ -533,7 +533,7 @@ void CreatureReceiveSpell::AddDurationToSpell(CREATURE_RECEIVE_SPELL_TYPE type, 
 
 void CreatureReceiveSpell::ActualReceiveSpell(CREATURE_RECEIVE_SPELL_TYPE type, SpellCreature* caster, float intensity)
 {
-	TPerSpellData& spell = data[type];
+	CreatureReceiveSpell_TPerSpellData& spell = data[type];
 	spell.Duration = (int)(GGameInfo::Info.NumGameTicksPerSecond() * intensity);
 	spell.State = CREATURE_RECEIVE_SPELL_STATE_PENDING;
 	spell.StartTime = (int)(GGameInfo::Info.NumGameTicksPerSecond() * CREATURE_RECEIVE_SPELL_PENDING_SECONDS);
@@ -542,7 +542,7 @@ void CreatureReceiveSpell::ActualReceiveSpell(CREATURE_RECEIVE_SPELL_TYPE type, 
 
 void CreatureReceiveSpell::QueueReceiveSpell(CREATURE_RECEIVE_SPELL_TYPE type, SpellCreature* caster, float intensity)
 {
-	QueueData queued(type, intensity, caster);
+	CreatureReceiveSpell_QueueData queued(type, intensity, caster);
 	queueData.PushBack(queued);
 }
 
@@ -588,7 +588,7 @@ void CreatureReceiveSpell::CtrGestureDelete()
 	}
 }
 
-float CreatureReceiveSpell::TPerSpellData::GetTimeRatio()
+float CreatureReceiveSpell_TPerSpellData::GetTimeRatio()
 {
 	switch (State)
 	{
@@ -612,7 +612,7 @@ float CreatureReceiveSpell::TPerSpellData::GetTimeRatio()
 	return 0.0f;
 }
 
-const GMagicCreatureSpellInfo* CreatureReceiveSpell::TPerSpellData::GetInfo()
+const GMagicCreatureSpellInfo* CreatureReceiveSpell_TPerSpellData::GetInfo()
 {
 	return GMagicCreatureSpellInfo::GetCreatureReceiveSpellInfo((CREATURE_RECEIVE_SPELL_TYPE)SpellType);
 }
@@ -660,8 +660,8 @@ void Creature::ReceiveSpellStartSmall()
 
 void Creature::ReceiveSpellTransitionSmall()
 {
-	CreatureReceiveSpell::TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_SMALL];
-	float                                size = min(spell->Intensity, GetSmallSize());
+	CreatureReceiveSpell_TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_SMALL];
+	float                               size = min(spell->Intensity, GetSmallSize());
 	physical->Size = (size - spell->Intensity) * spell->GetTimeRatio() + spell->Intensity;
 }
 
@@ -679,8 +679,8 @@ void Creature::ReceiveSpellStartBig()
 
 void Creature::ReceiveSpellTransitionBig()
 {
-	CreatureReceiveSpell::TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_BIG];
-	float                                size = max(spell->Intensity, GetBigSize());
+	CreatureReceiveSpell_TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_BIG];
+	float                               size = max(spell->Intensity, GetBigSize());
 	physical->Size = (size - spell->Intensity) * spell->GetTimeRatio() + spell->Intensity;
 }
 
@@ -698,7 +698,7 @@ void Creature::ReceiveSpellStartWeak()
 
 void Creature::ReceiveSpellTransitionWeak()
 {
-	CreatureReceiveSpell::TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_WEAK];
+	CreatureReceiveSpell_TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_WEAK];
 	float strength = (CREATURE_SPELL_WEAK_STRENGTH - spell->Intensity) * spell->GetTimeRatio() + spell->Intensity;
 	physical->SetStrength(strength);
 }
@@ -717,7 +717,7 @@ void Creature::ReceiveSpellStartStrong()
 
 void Creature::ReceiveSpellTransitionStrong()
 {
-	CreatureReceiveSpell::TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_STRONG];
+	CreatureReceiveSpell_TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_STRONG];
 	float strength = (CREATURE_SPELL_STRONG_STRENGTH - spell->Intensity) * spell->GetTimeRatio() + spell->Intensity;
 	physical->SetStrength(strength);
 }
@@ -736,7 +736,7 @@ void Creature::ReceiveSpellStartFat()
 
 void Creature::ReceiveSpellTransitionFat()
 {
-	CreatureReceiveSpell::TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_FAT];
+	CreatureReceiveSpell_TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_FAT];
 	physical->Fatness = (CREATURE_SPELL_FAT_FATNESS - spell->Intensity) * spell->GetTimeRatio() + spell->Intensity;
 }
 
@@ -755,7 +755,7 @@ void Creature::ReceiveSpellStartThin()
 
 void Creature::ReceiveSpellTransitionThin()
 {
-	CreatureReceiveSpell::TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_THIN];
+	CreatureReceiveSpell_TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_THIN];
 	physical->Fatness = (CREATURE_SPELL_THIN_FATNESS - spell->Intensity) * spell->GetTimeRatio() + spell->Intensity;
 }
 
@@ -797,7 +797,7 @@ void Creature::ReceiveSpellFinishInvisible()
 
 void Creature::ReceiveSpellStartNice()
 {
-	CreatureReceiveSpell::TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_COMPASSIONATE];
+	CreatureReceiveSpell_TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_COMPASSIONATE];
 	mind->desires.SetActivated(CREATURE_DESIRE_COMPASSION, true);
 	if (!IsControlledByScript())
 		FinishActionUnsuccessfully("nice spell started", true, true);
@@ -811,15 +811,15 @@ void Creature::ReceiveSpellStartNice()
 
 void Creature::ReceiveSpellTransitionNice()
 {
-	CreatureReceiveSpell::TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_COMPASSIONATE];
-	float                                value =
+	CreatureReceiveSpell_TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_COMPASSIONATE];
+	float                               value =
 		(CREATURE_SPELL_COMPASSIONATE_ALIGNMENT - spell->Intensity) * spell->GetTimeRatio() + spell->Intensity;
 	alignment->CrudeSet(value);
 }
 
 void Creature::ReceiveSpellFinishNice()
 {
-	CreatureReceiveSpell::TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_COMPASSIONATE];
+	CreatureReceiveSpell_TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_COMPASSIONATE];
 	mind->desires.MakeDesireLeastDominant(CREATURE_DESIRE_COMPASSION, GetInfo(), CREATURE_SPELL_DESIRE_FINISH_DIVISOR);
 	mind->ClearCheatDominantDesire();
 	alignment->CrudeSet(spell->Intensity);
@@ -827,7 +827,7 @@ void Creature::ReceiveSpellFinishNice()
 
 void Creature::ReceiveSpellStartNasty()
 {
-	CreatureReceiveSpell::TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_ANGRY];
+	CreatureReceiveSpell_TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_ANGRY];
 	mind->desires.SetActivated(CREATURE_DESIRE_ANGER, true);
 	if (!IsControlledByScript())
 		FinishActionUnsuccessfully("nice spell started", true, true);
@@ -841,14 +841,14 @@ void Creature::ReceiveSpellStartNasty()
 
 void Creature::ReceiveSpellTransitionNasty()
 {
-	CreatureReceiveSpell::TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_ANGRY];
+	CreatureReceiveSpell_TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_ANGRY];
 	float value = (CREATURE_SPELL_ANGRY_ALIGNMENT - spell->Intensity) * spell->GetTimeRatio() + spell->Intensity;
 	alignment->CrudeSet(value);
 }
 
 void Creature::ReceiveSpellFinishNasty()
 {
-	CreatureReceiveSpell::TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_ANGRY];
+	CreatureReceiveSpell_TPerSpellData* spell = &ReceiveSpell->data[CREATURE_RECEIVE_SPELL_ANGRY];
 	mind->desires.MakeDesireLeastDominant(CREATURE_DESIRE_ANGER, GetInfo(), CREATURE_SPELL_DESIRE_FINISH_DIVISOR);
 	mind->ClearCheatDominantDesire();
 	alignment->CrudeSet(spell->Intensity);
