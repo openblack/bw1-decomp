@@ -3342,13 +3342,14 @@ Black/VillagerReactionToCreature.cpp:
 	.text       start:0x00783AF0 end:0x00784AC0
 	.rdata      start:0x00A0A338 end:0x00A0A350
 	.CRT$XCU    start:0x00A372FC end:0x00A37304 align:4
+	.data       start:0x00C97CC4 end:0x00C97CF0
 	.bss        start:0x00E42A38 end:0x00E42A44
 
 Black/VillagerScript.cpp:
 	.text       start:0x00784AC0 end:0x00785010
 	.rdata      start:0x00A0A350 end:0x00A0A35C
 	.CRT$XCU    start:0x00A37304 end:0x00A3730C align:4
-	.data       start:0x00C97CC4 end:0x00C97D10
+	.data       start:0x00C97CF0 end:0x00C97D10
 	.bss        start:0x00E42A44 end:0x00E42A50
 
 Black/VillagerShepherd.cpp:
