@@ -62,10 +62,8 @@ public:
 			uint16_t HandAngleSet : 1;
 			uint16_t BuildOnLanding : 1;
 			uint16_t DestroyWhenFinished : 1;
-			uint16_t field_0x88_c : 4;
 		};
 	};
-	uint8_t              field_0x8a[0x2];
 	Town*                town;
 	ABODE_NUMBER         BuildingType;
 	uint32_t             PlacedGameTurn;

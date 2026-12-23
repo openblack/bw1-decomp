@@ -70,15 +70,7 @@ void Scaffold::SetToZero()
 	HoldingPlayer = NULL;
 	HandAngle = 0.0f;
 	HandScale = 0.0f;
-	Appearing = 0;
-	HeldAndChecked = 0;
-	SpotVisualTimer = 0;
-	WorkshopPosition = 0;
-	TownCentrePlanned = 0;
-	HandAngleSet = 0;
-	BuildOnLanding = 0;
-	DestroyWhenFinished = 0;
-	field_0x88_c = 0;
+	ScaffoldFlags = 0;
 	town = NULL;
 	BuildingType = ABODE_NUMBER_INVALID;
 	PlacedGameTurn = 0;
