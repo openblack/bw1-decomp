@@ -1114,6 +1114,13 @@
 0x00474A06 copy_run 0x004749E2  # CPUCheck
 0x004C5C93 padding_bytes 005f5e5d33c05b83e9cbf8ffff  # CreatureActionOpinions
 0x004C6703 padding_bytes 00c20400d90598f38a00c20400  # CreatureActionOpinions
+0x004C672B call_rel32 0x00403C49  # CreatureDecideAction
+0x004C67D6 jmp_run 0x004C672B  # CreatureDecideAction
+0x004C6834 jmp_run 0x004C67D6  # CreatureDecideAction
+0x004C6903 copy_run 0x004C6834  # CreatureDecideAction
+0x004C694B call_rel32 0x00403C49  # CreatureDecideAction
+0x004C69CA call_indirect 0x008AE190  # CreatureDecideAction: __imp__GetTimeFormatW@24
+0x004C6B58 jmp_run 0x004C69CA  # CreatureDecideAction
 0x004C6CD3 jmp_run 0x004C6B58  # CreatureAnimInfo
 0x004C6CFB call_rel32 0x00403C49  # CreatureAnimInfo
 0x004C6F65 copy_run 0x004C6CFB  # CreatureAnimInfo

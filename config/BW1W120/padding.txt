@@ -252,6 +252,9 @@
 0x0047190A call_indirect 0x008A9978  # ControlMap: __imp__CoFileTimeToDosDateTime@12
 0x0047193A call_indirect 0x008A9004  # ControlMap: __imp__RegCloseKey@4
 0x00471ADB call_rel32 0x00401879  # CPUCheck
+0x004C439B call_rel32 0x00401879  # CreatureDecideAction
+0x004C45BB call_rel32 0x00401879  # CreatureDecideAction
+0x004C463A call_indirect 0x008A9978  # CreatureDecideAction: __imp__CoFileTimeToDosDateTime@12
 0x004C496B call_rel32 0x00401879  # CreatureAnimInfo
 0x004C4C5B call_rel32 0x00401879  # CreatureAttitudeToCreature
 0x004C4F5A call_indirect 0x008A900C  # CreatureAttitudeToCreature: __imp__GetUserNameA@8

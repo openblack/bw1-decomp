@@ -191,10 +191,11 @@ public:
 	                                            CREATURE_ACTION action, GameThingWithPos* object_to_act_on,
 	                                            GameThingWithPos* object_to_use);
 	// BW1W120 004c47d0 BW1M119 null
-	float FUN004c47d0(CREATURE_DESIRES desire, GameThingWithPos* activity_object);
+	float CalculateDesirabilityOfBestAction(CREATURE_DESIRES desire, GameThingWithPos* activity_object);
 	// BW1W120 004c4870 BW1M119 null
-	float FUN004c4870(CREATURE_DESIRES desire, GameThingWithPos* activity_object, CREATURE_ACTION action,
-	                  GameThingWithPos* object_to_act_on, GameThingWithPos* object_to_use);
+	float CalculateRelativeDesirabilityOfProposedAction(CREATURE_DESIRES desire, GameThingWithPos* activity_object,
+	                                                    CREATURE_ACTION action, GameThingWithPos* object_to_act_on,
+	                                                    GameThingWithPos* object_to_use);
 	// BW1W120 004e9900 BW1M119 01271ea0
 	float GetActivityObjectUsefulness(CreatureBelief* object, CREATURE_DESIRES desire);
 #ifndef VERSION_BW1W100
