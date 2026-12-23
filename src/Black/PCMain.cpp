@@ -206,7 +206,10 @@ bool        ARGS_CONVERT = false;
 static bool ARGS_VERSION = false;
 bool        ARGS_NOLOADMUSIC = false;
 static bool ARGS_SETTINGS = false;
-bool        QuittingMultiplayerGame = false;
+#ifdef VERSION_BW1WCI
+bool ARGS_JOYPAD = false;
+#endif
+bool QuittingMultiplayerGame = false;
 
 unsigned int GetFPUControlHighByte()
 {

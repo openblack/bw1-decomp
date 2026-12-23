@@ -19,6 +19,10 @@ extern bool ARGS_NOINETCONN;
 extern bool ARGS_CONVERT;
 // BW1W120 00d46ac3
 extern bool ARGS_NOLOADMUSIC;
+#ifdef VERSION_BW1WCI
+// BW1WCI 00dc7e45 BW1MCI119 null
+extern bool ARGS_JOYPAD;
+#endif
 // BW1W120 00d46ac5
 extern bool QuittingMultiplayerGame;
 // BW1W120 00d46ab8

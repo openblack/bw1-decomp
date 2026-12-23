@@ -12,6 +12,9 @@
 
 class GCamera;
 class GameOSFile;
+#ifdef VERSION_BW1WCI
+class GameThingWithPos;
+#endif
 
 class CameraModeFree : public CameraMode
 {
@@ -49,5 +52,19 @@ public:
 };
 
 static_assert(sizeof(CameraModeFree) == 0x18, "Data type is of wrong size");
+
+#ifdef VERSION_BW1WCI
+class CameraModeJoyPad : public CameraMode
+{
+public:
+	GameThingWithPos* Target;
+
+	// Constructors
+
+	// BW1WCI 00456650 BW1MCI119 null
+	CameraModeJoyPad(GCamera* camera, GameThingWithPos* target);
+};
+static_assert(sizeof(CameraModeJoyPad) == 0xc, "Data type is of wrong size");
+#endif
 
 #endif /* BW1_DECOMP_CAMERA_MODE_FREE_INCLUDED_H */
