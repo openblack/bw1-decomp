@@ -2386,11 +2386,11 @@ void CameraModeNew3::Update()
 		Global_00c5b0c4 -= MouseDelta.y * RotateMouseFactor;
 		if (!Global_00c5b0b8)
 		{
-			MousePos1 = MousePosCurrent;
+			RotateAroundMousePos = MousePosCurrent;
 		}
 		else
 		{
-			MousePosCurrent = MousePos1;
+			MousePosCurrent = RotateAroundMousePos;
 		}
 	}
 
