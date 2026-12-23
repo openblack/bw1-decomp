@@ -65,8 +65,6 @@
 #define LH3D_OBJECT_FEET_SHADOW_MIN_ALTITUDE 0.2f
 #define LH3D_OBJECT_SPECIAL_LIGHT_COLOR      0xff203de8
 
-// BW1W120 inlined BW1M119 01095540 (LHCombined Release)
-inline void UpdateClippingPlane(LHPlane* plane);
 // BW1W120 inlined BW1M119 inlined
 inline void ComputeShadowFactors();
 
@@ -3322,6 +3320,11 @@ void LH3DSpriteObject::SetPosition(float x, float y, float z)
 	smoke->pos = LHPoint(x, y, z);
 }
 
+#ifndef VERSION_BW1W100
+// BW1W120 00815610 BW1M119 null
+void __stdcall fn_00815610(int value) {}
+#endif
+
 bool32_t LH3DObject::IsUseAlpha()
 {
 	return false;
@@ -3860,53 +3863,9 @@ void LH3DStaticMorphableObject::UpdateMelting()
 	}
 }
 
-inline void UpdateClippingPlane(LHPlane* plane)
-{
-	LH3DPrimitive::g_clipping_plane_world.Normal.x = plane->Normal.x;
-	LH3DPrimitive::g_clipping_plane_world.Normal.y = plane->Normal.y;
-	LH3DPrimitive::g_clipping_plane_world.Normal.z = plane->Normal.z;
-	LH3DPrimitive::g_clipping_plane_world.Distance = plane->Distance;
-	LHPoint normal;
-	normal.x = LH3DPrimitive::g_clipping_plane_world.Normal.x;
-	normal.y = LH3DPrimitive::g_clipping_plane_world.Normal.y;
-	normal.z = LH3DPrimitive::g_clipping_plane_world.Normal.z;
-	const LHMatrix& worldToCamera = LH3DTech::g_world_to_camera;
-	LHPoint&        rowX = worldToCamera.GetVectorX();
-	LHPoint&        rowY = worldToCamera.GetVectorY();
-	LHPoint&        rowZ = worldToCamera.GetVectorZ();
-	LHPoint&        pos = worldToCamera.GetPos();
-	float           factor = -LH3DPrimitive::g_clipping_plane_world.Distance /
-	                         (normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
-	LHPoint         point;
-	point.x = normal.x * factor;
-	point.y = normal.y * factor;
-	point.z = normal.z * factor;
-	float nx = normal.x;
-	float ny = normal.y;
-	float nz = normal.z;
-	normal.x = rowX.x * nx + rowY.x * ny + rowZ.x * nz;
-	normal.y = rowX.y * nx + rowY.y * ny + rowZ.y * nz;
-	normal.z = rowX.z * nx + rowY.z * ny + rowZ.z * nz;
-	float x = point.x;
-	float y = point.y;
-	float z = point.z;
-	point.x = rowX.x * x + rowY.x * y + rowZ.x * z + pos.x;
-	point.y = rowX.y * x + rowY.y * y + rowZ.y * z + pos.y;
-	point.z = rowX.z * x + rowY.z * y + rowZ.z * z + pos.z;
-	LH3DPrimitive::g_clipping_plane_camera.Normal = normal;
-	LH3DPrimitive::g_clipping_plane_camera.Distance = -normal.DotProduct(&point);
-}
-
 void LH3DStaticObject::DrawPartialyBuilt(float built)
 {
-	if (built < 0.0f)
-	{
-		built = 0.0f;
-	}
-	else if (built > 1.0f)
-	{
-		built = 1.0f;
-	}
+	CLAMP(built, 0.0f, 1.0f);
 	g_current_object_in_draw = this;
 	LH3DMesh* drawnMesh = GetMesh();
 	if (!drawnMesh->BoundingBox.CheckRegionOnScreen(this))
@@ -3951,34 +3910,15 @@ void LH3DStaticObject::DrawPartialyBuilt(float built)
 	LH3DTech::g_local_to_clipping.Set(matrix);
 	LH3DTech::g_local_to_clipping.PostMultiply(LH3DTech::g_world_to_clipping);
 	LH3DRender::g_b_need_tilling = IsNeedTilling();
-	float animV = GetV();
-	float animU = GetU();
-	if (animU == 0.0f && animV == 0.0f)
-	{
-		LH3DRender::g_adv = 0.0f;
-		LH3DRender::g_adu = 0.0f;
-		LH3DRender::g_b_need_anim_uv = false;
-	}
-	else
-	{
-		LH3DRender::g_adu = animU;
-		LH3DRender::g_adv = animV;
-		LH3DRender::g_b_need_anim_uv = true;
-	}
-	unsigned long objectColor = color;
-	unsigned long objectSpecular = specular;
-	LH3DMesh::g_color = objectColor;
-	LH3DMesh::g_specular = objectSpecular;
+	LH3DRender::SetAnimUV(GetU(), GetV());
+	LH3DMesh::SetColorSpecular(color, specular);
 	LH3DPrimitive::UpdatePreComputeLight(&matrix);
 	LHPlane buildPlane;
-	buildPlane.Normal.y = -1.0f;
+	buildPlane.Normal.Set(0.0f, -1.0f, 0.0f);
 	buildPlane.Distance = matrix.GetPos().y + GetMesh()->BoundingBox.size.y * scale * built * 2.0f;
-	UpdateClippingPlane(&buildPlane);
+	UPDATE_CLIPPING_PLANE(buildPlane);
 	int maxState = GetMesh()->ComputeMaxState();
-	if (maxState < LH3D_STATIC_OBJECT_FIRST_BUILD_STATE)
-	{
-		maxState = LH3D_STATIC_OBJECT_FIRST_BUILD_STATE;
-	}
+	maxState = max(LH3D_STATIC_OBJECT_FIRST_BUILD_STATE, maxState);
 	if (IsMorphWithLand())
 	{
 		LH3DPrimitive::g_vertical_translate_vertices = ((LH3DStaticMorphableObject*)this)->LandAltitudes;
@@ -4008,8 +3948,7 @@ void LH3DStaticObject::DrawPartialyBuilt(float built)
 							0.0f, (1.0f - built / LH3D_STATIC_OBJECT_BUILD_RISE_END) * mesh->BoundingBox.size.y * -2.0f,
 							0.0f);
 						LHMatrix savedLocalToClipping = LH3DTech::g_local_to_clipping;
-						LHMATRIX_TRANSFORM_POINT(LH3DTech::g_local_to_clipping.GetPos(), rise,
-						                         LH3DTech::g_local_to_clipping);
+						LH3DTech::g_local_to_clipping.TransformPoint(LH3DTech::g_local_to_clipping.GetPos(), rise);
 						if (IsMorphWithLand())
 						{
 							submesh->DrawWithVerticalTranslation();
@@ -4022,14 +3961,16 @@ void LH3DStaticObject::DrawPartialyBuilt(float built)
 					}
 					else if (built > LH3D_STATIC_OBJECT_BUILD_CUT_START)
 					{
-						LHPlane savedWorld = LH3DPrimitive::g_clipping_plane_world;
-						LHPlane savedCamera = LH3DPrimitive::g_clipping_plane_camera;
+						LHPlane savedWorld;
+						savedWorld = LH3DPrimitive::g_clipping_plane_world;
+						LHPlane savedCamera;
+						savedCamera = LH3DPrimitive::g_clipping_plane_camera;
 						LHPlane cutPlane;
-						cutPlane.Normal.y = -1.0f;
+						cutPlane.Normal.Set(0.0f, -1.0f, 0.0f);
 						cutPlane.Distance = matrix.GetPos().y + (1.0f - (built - LH3D_STATIC_OBJECT_BUILD_CUT_START) /
 						                                                    LH3D_STATIC_OBJECT_BUILD_CUT_LENGTH) *
 						                                            GetMesh()->BoundingBox.size.y * scale * 2.0f;
-						UpdateClippingPlane(&cutPlane);
+						UPDATE_CLIPPING_PLANE(cutPlane);
 						submesh->primitives_[j]->DrawInBuild();
 						LH3DPrimitive::g_clipping_plane_world = savedWorld;
 						LH3DPrimitive::g_clipping_plane_camera = savedCamera;
@@ -4059,7 +4000,7 @@ void LH3DStaticObject::DrawPartialyBuilt(float built)
 		}
 	}
 	LHPlane groundPlane;
-	UpdateClippingPlane(&groundPlane);
+	UPDATE_CLIPPING_PLANE(groundPlane);
 	LH3DRender::g_b_need_tilling = false;
 	LH3DRender::g_b_need_anim_uv = false;
 }

@@ -3523,6 +3523,7 @@ lbl_10053454 = .rdata:0x10053454; // type:object size:0x78
 ___xc_a = .data:0x10061000; // type:object size:0x4 scope:global
 _$S_10061014 = .data:0x10061014; // type:object size:0x4 scope:local
 _$S_10061018 = .data:0x10061018; // type:object size:0x4 scope:local
+_$S_1006103C = .data:0x1006103C; // type:object size:0x4 scope:local
 _$S_10061040 = .data:0x10061040; // type:object size:0x4 scope:local
 _$S_10061044 = .data:0x10061044; // type:object size:0x4 scope:local
 _$S_1006104C = .data:0x1006104C; // type:object size:0x4 scope:local

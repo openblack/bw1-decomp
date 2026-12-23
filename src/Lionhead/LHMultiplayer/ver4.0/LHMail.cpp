@@ -78,19 +78,19 @@ void LHMail::DecodeMemory(char* data, char** decoded, unsigned long* length)
 	                    (data[*length - LH_MAIL_KEY_MIDDLE_OFFSET] & LH_MAIL_KEY_MIDDLE_MASK) |
 	                    (data[*length - LH_MAIL_KEY_LOW_OFFSET] & LH_MAIL_KEY_LOW_MASK);
 	char*         out = new char[*length];
+	char*         in = data + LH_MAIL_CODE_HEADER_SIZE;
 	long          position;
 	unsigned long i;
 	unsigned char value;
 
 	*decoded = out;
 	memset(out, 0, *length - LH_MAIL_CODE_OVERHEAD);
-	data += LH_MAIL_CODE_HEADER_SIZE;
 	position = 0;
 	GetProductId();
-	for (i = 0; i < *length - LH_MAIL_CODE_TRAILER_SIZE; i++, out++)
+	for (i = 0; i < *length - LH_MAIL_CODE_TRAILER_SIZE; i++)
 	{
-		value = ProductId[position++] + data[i] - key;
-		*out = (value << 4) | (value >> 4);
+		value = ProductId[position++] + in[i] - key;
+		out[i] = (value << 4) | (value >> 4);
 		if (ProductId[position] == '\0')
 			position = 0;
 	}
@@ -695,7 +695,8 @@ LH_RETURN LHMailPOP3::DriverCheckMails()
 		{
 			if (POP3->GetNrOfNewMails() > 0)
 			{
-				OldMailCount = POP3->GetNrofAllMails() - POP3->GetNrOfNewMails();
+				LHPOP3* pop3 = POP3;
+				OldMailCount = pop3->GetNrofAllMails() - pop3->GetNrOfNewMails();
 				CurrentMail = POP3->GetNrofAllMails();
 				State = LH_MAIL_POP3_STATE_GET_HEADERS;
 				sprintf(buffer, "POP3 Email: New mails found! Number: %ld\n", POP3->GetNrOfNewMails());
