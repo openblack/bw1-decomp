@@ -4527,7 +4527,7 @@ Lionhead/LHLib/ver5.0/LHStringOps.cpp:
 
 Lionhead/LHLib/ver5.0/LHScript.cpp:
 	.text       start:0x0074DA00 end:0x007503D0
-	.text$x     start:0x007E9A00 end:0x007E9AC0 align:4
+	.text$x     start:0x007E9A00 end:0x007E9AC0 align:16
 	.xdata$x    start:0x008EF158 end:0x008EF208 align:4
 	.data       start:0x00B56328 end:0x00B56F58 align:8
 
