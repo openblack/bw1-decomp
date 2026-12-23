@@ -372,12 +372,12 @@ void WorldRoomCamera::UpdateMain(InnerRoom* room, float delta_time, int button_s
 			SelectedDoor = door;
 			DoorOffsets[0] = LHPoint(100.0f, 8.0f, 0.0f);
 			DoorOffsets[1] = LHPoint(120.0f, 10.0f, 0.0f);
-			Pos0x39c = LHPoint(0.0f, 25.0f, 0.0f);
-			Foc0x3a8 = LHPoint(15.0f, 20.0f, 0.0f);
+			DoorCameraPosition = LHPoint(0.0f, 25.0f, 0.0f);
+			DoorCameraFocus = LHPoint(15.0f, 20.0f, 0.0f);
 			LHMatrix doorRotation;
 			doorRotation.SetRotationY(SelectedDoor * PI_F * 0.25f);
-			doorRotation.TransformPoint(Pos0x39c);
-			doorRotation.TransformPoint(Foc0x3a8);
+			doorRotation.TransformPoint(DoorCameraPosition);
+			doorRotation.TransformPoint(DoorCameraFocus);
 			doorRotation.TransformPoint(DoorOffsets[0]);
 			doorRotation.TransformPoint(DoorOffsets[1]);
 			NextState = INNER_CAMERA_STATE_THROUGH_DOOR;
