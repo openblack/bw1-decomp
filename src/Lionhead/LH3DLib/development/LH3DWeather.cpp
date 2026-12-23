@@ -17,7 +17,7 @@
 #include "LH3DObject.h"            /* For class LH3DObject */
 #include "LH3DRender.h"            /* For struct LH3DRender */
 #include "LH3DSky.h"               /* For class LH3DSky */
-#include "LH3DStorm.h"             /* For class LH3DStorm */
+#include "LH3DStorm.h"             /* For struct LH3DStorm */
 #include "LH3DTech.h"              /* For struct LH3DTech */
 #include "LH3DTexture.h"           /* For struct LH3DTexture */
 #include "LH3DZSorter.h"           /* For class LH3DZSorter */

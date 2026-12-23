@@ -5,7 +5,7 @@
 #include <stdint.h> /* For uint32_t, uint8_t */
 
 #include <chlasm/ScriptEnums.h>                     /* For enum SCRIPT_OBJECT_TYPE */
-#include <Lionhead/LH3DLib/development/LH3DStorm.h> /* For class LH3DStorm, struct StormInfo */
+#include <Lionhead/LH3DLib/development/LH3DStorm.h> /* For struct LH3DStorm, struct StormInfo */
 #include <Lionhead/LHLib/ver5.0/LHListNode.h>       /* For struct LHListNode */
 
 #include "GameThingWithPos.h" /* For struct GameThingWithPos */
@@ -13,6 +13,7 @@
 // Forward Declares
 
 class Base;
+class GWeather;
 class GWeatherInfo;
 class GameOSFile;
 struct LHPoint;
@@ -21,13 +22,10 @@ struct MapCoords;
 
 #define WEATHER_SCRIPT_INNER_RADIUS 100.0f
 #define WEATHER_SCRIPT_OUTER_RADIUS 300.0f
-#define WEATHER_SCRIPT_HEIGHT       100.0f
+#define WEATHER_SCRIPT_TIME         100.0f
 
-#if defined(VERSION_BW1W100)
+#define WEATHER_THING_WIND_TIME  0.01f
 #define WEATHER_THING_WIND_SCALE 8.0f
-#else
-#define WEATHER_THING_WIND_SCALE 4.0f
-#endif
 
 class WeatherThing : public GameThingWithPos
 {
@@ -36,8 +34,8 @@ public:
 	static void ProcessWeatherThings();
 
 	StormInfo                Info;
-	LH3DStorm*               Storm;
-	int                      AffectedByWind;
+	GWeather*                Storm;
+	bool32_t                 AffectedByWind;
 	LHListNode<WeatherThing> next;
 	uint8_t                  field_0x84[0x4];
 
@@ -66,17 +64,21 @@ public:
 	virtual SCRIPT_OBJECT_TYPE GetScriptObjectType();
 #endif
 	// BW1W120 0055df20 BW1M119 015aac80
-	virtual void SetAffectedByWind(int affected) { AffectedByWind = affected; }
+	virtual void SetAffectedByWind(bool32_t affected) { AffectedByWind = affected; }
 
 	// BW1W120 inlined BW1M119 inlined
 	WeatherThing() {}
+	// BW1W120 00774030 BW1M119 015abeb0
+	WeatherThing(const MapCoords& coords, float inner_radius, float outer_radius, float time, const GWeatherInfo* info);
 
 	// BW1W120 007741f0 BW1M119 015abb60
 	static WeatherThing* Create(const MapCoords& coords, const GWeatherInfo* info, float inner_radius,
-	                            float outer_radius, float height);
+	                            float outer_radius, float time);
 
 	// Non-virtual methods
 
+	// BW1W120 00774110 BW1M119 inlined
+	void KillStorm();
 	// BW1W120 00774230 BW1M119 010215e0
 	bool32_t Process();
 	// BW1W120 00774400 BW1M119 015ab6e0

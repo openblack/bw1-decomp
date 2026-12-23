@@ -15,7 +15,7 @@
 #include <Lionhead/LH3DLib/development/LH3DIsland.h> /* For LH3DIsland::GetAltitude */
 #include <Lionhead/LH3DLib/development/LH3DMath.h>   /* For PI_F, TWO_PI, FloatToInt */
 #include <Lionhead/LH3DLib/development/LH3DObject.h> /* For class LH3DObject */
-#include <Lionhead/LH3DLib/development/LH3DStorm.h>  /* For class LH3DStorm, struct StormInfo */
+#include <Lionhead/LH3DLib/development/LH3DStorm.h>  /* For struct LH3DStorm, struct StormInfo */
 #include <chlasm/Enum.h>                             /* For enum POWER_UP_TYPE */
 
 #include "Climate.h"                  /* For GClimate::GetWindAtPoint */

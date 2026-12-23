@@ -33,7 +33,7 @@ class GLightSheet;
 class GMagicStormAndTornadoInfo;
 class LH3DGJAnimVolFX;
 class LH3DObject;
-class LH3DStorm;
+struct LH3DStorm;
 struct StormInfo;
 class LandscapeVortex;
 class MagicFireBall;
