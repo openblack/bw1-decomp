@@ -54,6 +54,10 @@
 bool ProcessGestureOrKey(wchar_t* text, float text_scale, float scale, float text_size, float shadow_offset, float left,
                          float top, float fade_top, float right, float box_bottom, float fade_bottom, float bottom,
                          float z, float& y, float& height, LH3DColor& colour, LH3DColor& shadow_colour);
+// BW1W120 inlined BW1M119 inlined
+inline long Max(long a, long b);
+// BW1W120 inlined BW1M119 inlined
+inline long Min(long a, long b);
 
 // BW1W120 00e36114 BW1M119 01b83a40
 static int ScrollOffset;
@@ -777,18 +781,22 @@ void TempleRoom::DestroyCommon()
 	ScrollFont = NULL;
 }
 
+inline long Max(long a, long b)
+{
+	return a < b ? b : a;
+}
+
+inline long Min(long a, long b)
+{
+	return a > b ? b : a;
+}
+
 long TempleRoom::FindProperTextOffset(unsigned long num_lines, long offset)
 {
-	if (offset < 0)
-	{
-		offset = 0;
-	}
+	offset = Max(offset, 0L);
 	unsigned long visibleHeight = ScrollVisibleLines * ScrollLineHeight;
 	long          maxOffset = visibleHeight > num_lines ? 0 : num_lines - visibleHeight;
-	if (offset > maxOffset)
-	{
-		offset = maxOffset;
-	}
+	offset = Min(offset, maxOffset);
 	return offset;
 }
 
