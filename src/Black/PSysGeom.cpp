@@ -26,15 +26,11 @@
 
 static inline float LinearStep(float value, float from, float to, float from_value, float to_value)
 {
-	if (value < from)
+	if (value >= from && value <= to)
 	{
-		return from_value;
+		return from_value + (value - from) * (to_value - from_value) / (to - from);
 	}
-	if (value > to)
-	{
-		return to_value;
-	}
-	return from_value + (value - from) * (to_value - from_value) / (to - from);
+	return value < from ? from_value : to_value;
 }
 
 void TestDisk::Eval(float value, float* x, float* y) const
