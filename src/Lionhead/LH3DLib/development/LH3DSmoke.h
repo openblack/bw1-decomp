@@ -12,10 +12,13 @@
 struct LH3DMaterial;
 struct LH3DSprite;
 
+#define LH3D_SMOKE_PUFF_COUNT 10
+
 enum LH3D_SMOKE_STATE
 {
 	LH3D_SMOKE_STATE_EMITTING = 0,
 	LH3D_SMOKE_STATE_FADING = 2,
+	LH3D_SMOKE_STATE_FINISHED = 3,
 };
 
 struct LH3DSmoke
@@ -23,11 +26,11 @@ struct LH3DSmoke
 	LHPoint       pos;    /* 0x0 */
 	int           State;  /* 0xc */
 	LH3DSprite*   sprite; /* 0x10 */
-	uint8_t       field_0x14[0xc];
-	int           field_0x20[0xa];
-	float         field_0x48[0xa];
-	uint8_t       field_0x70[0xa];
-	LHPoint       field_0x7c[0xa];
+	bool          Invisible[LH3D_SMOKE_PUFF_COUNT];
+	int           Age[LH3D_SMOKE_PUFF_COUNT];
+	float         Angle[LH3D_SMOKE_PUFF_COUNT];
+	bool          SpinsForward[LH3D_SMOKE_PUFF_COUNT];
+	LHPoint       Velocity[LH3D_SMOKE_PUFF_COUNT];
 	LH3DMaterial* material; /* 0xf4 */
 	LHPoint       offset;
 	float         Scale;
@@ -47,7 +50,11 @@ struct LH3DSmoke
 	void SetMaterial(LH3DMaterial* new_material) { material = new_material; }
 	// BW1W120 inlined BW1M119 inlined
 	void SetOffset(const LHPoint& new_offset) { offset = new_offset; }
+	// BW1W120 inlined BW1M119 01016fe0 (LHCombined Release)
+	float GetScale(long age) { return (age * 2.0f / 900.0f + 0.5f) * Scale; }
 
+	// BW1W120 007f8b40 BW1M119 010b3520 (LHCombined Release)
+	void SetAllInvisible();
 	// BW1W120 007f8d10 BW1M119 010b3290 (LHCombined Release)
 	void Release();
 	// BW1W120 007f8d30 BW1M119 0100e790 (LHCombined Release)
