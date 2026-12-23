@@ -108,6 +108,14 @@ void RestoreDisplayGestureCamera();
 	     0xffffff00 |                                                                                                  \
 	 (((color) & 0xff) * (scale)) >> 8)
 
+inline void ScaleColourAndAlpha(LH3DColor& colour, uint8_t scale)
+{
+	colour.a = colour.a * scale >> 8;
+	colour.r = colour.r * scale >> 8;
+	colour.g = colour.g * scale >> 8;
+	colour.b = colour.b * scale >> 8;
+}
+
 class DistanceIndexedPointArray
 {
 public:
@@ -599,10 +607,7 @@ void UR_GesturingRecognised::ModifySubCollection(AtomCollection* collection, Ato
 				float     handPulse = 1.0f - sincePulse / HandPulseDuration;
 				CLAMP(handPulse, 0.0f, 1.0f);
 				uint8_t brightness = (uint8_t)(handPulse * 255.0f);
-				colour.a = colour.a * brightness >> 8;
-				colour.r = colour.r * brightness >> 8;
-				colour.g = colour.g * brightness >> 8;
-				colour.b = colour.b * brightness >> 8;
+				ScaleColourAndAlpha(colour, brightness);
 				hand->SetColorSpecular(hand->color, colour.GetColor());
 			}
 		}
