@@ -1444,7 +1444,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/PlayerComputer.cpp"),
             GameCodeObject(NonMatching, "Black/PlayerComputerCreature.cpp"),
             GameCodeObject(Matching, "Black/PlayerComputerDummy.cpp"),
-            GameCodeObject(NonMatching, "Black/PlayerComputerFind.cpp"),
+            GameCodeObject(Matching, "Black/PlayerComputerFind.cpp"),
             GameCodeObject(Matching, "Black/PlayerComputerInfo.cpp"),
             GameCodeObject(NonMatching, "Black/PlayerComputerInterface.cpp"),
             GameCodeObject(NonMatching, "Black/PlayerComputerReact.cpp"),
