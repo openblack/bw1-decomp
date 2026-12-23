@@ -6,6 +6,8 @@
 
 #include "HalfLifeConstants.h"
 
+#include <string>
+
 #include "Camera.h"
 #include "Chain.h"
 #include "DrawData.h"

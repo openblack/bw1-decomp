@@ -1,3 +1,4 @@
+#include <string>
 #include <string.h> /* For strlen */
 
 #include "GameTimeConstants.h"

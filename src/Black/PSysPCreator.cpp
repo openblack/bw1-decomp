@@ -4,6 +4,8 @@
 
 #include "HalfLifeConstants.h"
 
+#include <string>
+
 #include "PSysPCreator.h"
 
 #include "Alignment.h"
