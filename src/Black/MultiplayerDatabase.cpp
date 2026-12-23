@@ -30,8 +30,6 @@
 #include "StatsDatabase.h"     /* For class StatsDatabase */
 #include "ZipData.h"           /* For class ZipData */
 
-#include "CreatureAttitudeConstants.h"
-
 #if defined(VERSION_BW1W100) || defined(VERSION_BW1W110)
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) - ((line) < 184 ? 0 : (line) < 245 ? 2 : 8))
