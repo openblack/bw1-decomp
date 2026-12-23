@@ -10,6 +10,9 @@
 #include "Utils.h"
 #include "chlasm/GStates.h"
 
+// BW1W120 00db9e50 BW1M119 null
+static uint32_t UnusedStatic;
+
 bool32_t Villager::VillagerBecomesShepherd(Flock* new_flock)
 {
 	if (new_flock == NULL)
