@@ -10,7 +10,7 @@
 #include <Lionhead/LH3DLib/development/LH3DColor.h>         /* For LH3D_COLOR_RGB_MASK */
 #include <Lionhead/LH3DLib/development/LH3DLevelOfDetail.h> /* For struct LH3DLevelOfDetail */
 #include <Lionhead/LH3DLib/development/LH3DMaterial.h>      /* For struct LH3DMaterial */
-#include <Lionhead/LH3DLib/development/LH3DMath.h>          /* For PI_F, HALF_PI_F */
+#include <Lionhead/LH3DLib/development/LH3DMath.h>          /* For PI_F, TWO_PI, HALF_PI_F */
 #include <Lionhead/LH3DLib/development/LH3DMem.h>           /* For struct LH3DMem */
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>          /* For struct LH3DMesh */
 #include <Lionhead/LH3DLib/development/LH3DObject.h>        /* For class LH3DObject */
@@ -30,14 +30,14 @@
 #define INNER_CAMERA_HIT_NEAR_DISTANCE  16.0f
 #define INNER_CAMERA_DOOR_MIN_HEIGHT    7.0f
 #define INNER_CAMERA_DOOR_MAX_HEIGHT    23.0f
-#define INNER_CAMERA_DOOR_ANGLE_OFFSET  6.4581857f
+#define INNER_CAMERA_DOOR_ANGLE_OFFSET  (TWO_PI + INNER_CAMERA_DOOR_CENTRE / 2)
 #define INNER_CAMERA_DOOR_SLOT_ANGLE    (PI_F / 4)
 #define INNER_CAMERA_DOOR_CENTRE        0.35f
 #define INNER_CAMERA_DOOR_WIDE_MARGIN   0.1f
 #define INNER_CAMERA_DOOR_NARROW_MARGIN 0.13f
 #define INNER_CAMERA_DOOR_SLOTS         8
 
-#define INNER_ROOM_DOOR_OPEN_ANGLE    0.6981317
+#define INNER_ROOM_DOOR_OPEN_ANGLE    (PI_F * 2 / 9)
 #define INNER_ROOM_DOOR_END_POSITION  2.0f
 #define INNER_ROOM_DOOR_FAST_SPEED    2.0f
 #define INNER_ROOM_DOOR_OPEN_POSITION 1.0f
