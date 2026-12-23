@@ -1346,7 +1346,7 @@ public:
 	// BW1W120 0075c000 BW1M119 01582cc0
 	bool32_t EatFood();
 	// BW1W120 0075c040 BW1M119 01582be0
-	bool32_t GetFoodFromHome(unsigned long food_amount);
+	void GetFoodFromHome(unsigned long food_amount);
 	// BW1W120 0075c090 BW1M119 01582b20
 	bool32_t EatFoodAtHome();
 	// BW1W120 0075c0f0 BW1M119 01582ae0
