@@ -1849,6 +1849,10 @@ public:
 	LHPTR<Object> GetToSexPartner();
 	// BW1W120 inlined BW1M119 0157dee0
 	uint32_t GetBuildingPosIndex();
+	// BW1W120 inlined BW1M119 0157d580
+	uint32_t* GetBuildingPosIndexPtr();
+	// BW1W120 inlined BW1M119 014f54b0
+	SEX_TYPE GetSex();
 	// BW1W120 inlined BW1M119 0157df20
 	BuildingSite* GetBuildingSite();
 	// BW1W120 007686d0 BW1M119 0159e610

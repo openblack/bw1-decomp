@@ -109,6 +109,8 @@ public:
 	void UpdateGroupBasedOnDancerAction(DanceGroup& dance_group, const DancerAction& action, long time);
 	// BW1W120 00597190 BW1M119 01101ed0
 	void UpdateNumeratorsAndDenominator();
+	// BW1W120 0050f190 BW1M119 inlined
+	void DumpKeyFrames();
 	// BW1W120 00597230 BW1M119 null
 	void IncrementEditFlags(float time);
 	// BW1W120 00597400 BW1M119 011018b0

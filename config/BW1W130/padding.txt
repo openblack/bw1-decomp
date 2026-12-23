@@ -1905,6 +1905,16 @@
 0x0050D844 copy_run 0x0050D82B
 0x0050D863 copy_run 0x0050D844
 0x0050D898 jmp_run 0x0050D863
+0x005106C3 copy_run 0x004E701A  # DanceKey
+0x00510726 copy_run 0x005106C3  # DanceKey
+0x00510812 jmp_run 0x00510726  # DanceKey
+0x00510D8B call_rel32 0x00403C49  # DanceKey
+0x00510EE5 copy_run 0x00510D8B  # DanceKey
+0x00510F56 jmp_run 0x00510EE5  # DanceKey
+0x00510FF8 jmp_run 0x00510F56  # DanceKey
+0x00511057 jmp_run 0x00510FF8  # DanceKey
+0x00511216 jmp_run 0x00511057  # DanceKey
+0x00511832 jmp_run 0x00511216  # DanceKey
 0x00511893 jmp_run 0x00511832  # DanceLight
 0x005118E5 copy_run 0x00511893  # DanceLight
 0x005119B9 jmp_run 0x005118E5  # DanceLight

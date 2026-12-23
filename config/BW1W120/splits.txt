@@ -951,7 +951,7 @@ Black/Dance.cpp:
 	.rdata      start:0x008D2858 end:0x008D3F90
 	.rdata$r    start:0x009AB548 end:0x009AB658
 	.CRT$XCU    start:0x009C66BC end:0x009C66D4 align:4
-	.data       start:0x00BE6878 end:0x00BE83F4
+	.data       start:0x00BE6878 end:0x00BE82D0
 	.bss        start:0x00CADB70 end:0x00CC5CB0 align:8
 
 Black/DanceGroup.cpp:
@@ -966,7 +966,7 @@ Black/DanceKey.cpp:
 	.rdata      start:0x008D45E4 end:0x008D47EC
 	.rdata$r    start:0x009AB700 end:0x009AB7A0
 	.CRT$XCU    start:0x009C6700 end:0x009C6708 align:4
-	.data       start:0x00BE83F4 end:0x00BE8414
+	.data       start:0x00BE82D0 end:0x00BE8414
 	.bss        start:0x00CC5CD4 end:0x00CC5ED8
 
 Black/DanceLight.cpp:
