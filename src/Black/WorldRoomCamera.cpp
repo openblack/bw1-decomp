@@ -10,7 +10,7 @@
 #include <Lionhead/LH3DLib/development/LH3DMath.h>   /* For PI_F */
 #include <Lionhead/LH3DLib/development/LH3DTech.h>   /* For struct LH3DTech */
 #include <Lionhead/LH3DLib/development/LHMatrix.h>   /* For struct LHMatrix */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>          /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>          /* For struct LHSystem */
 
 #include "BindableAction.h"  /* For enum BINDABLE_ACTIONS */
 #include "ColourConstants.h" /* For White */
@@ -213,10 +213,9 @@ void WorldRoomCamera::UpdateMain(InnerRoom* room, float delta_time, int button_s
 						ClickYaw = atan2(direction.z, direction.x);
 						ClickPitch = atan2(direction.y, sqrt(direction.x * direction.x + direction.z * direction.z));
 					}
-					float yaw =
-						ClickYaw - (float)(coord.x - LastCoordX) / (float)LHSys::TheSystem.screen.Width() * 6.0f;
+					float yaw = ClickYaw - (float)(coord.x - LastCoordX) / (float)LHSystem::GetScreen().Width() * 6.0f;
 					float pitch =
-						(float)(coord.y - LastCoordY) / (float)LHSys::TheSystem.screen.Height() * 2.0f + ClickPitch;
+						(float)(coord.y - LastCoordY) / (float)LHSystem::GetScreen().Height() * 2.0f + ClickPitch;
 					if (pitch > WORLD_ROOM_CAMERA_MAX_PITCH)
 					{
 						pitch = WORLD_ROOM_CAMERA_MAX_PITCH;
