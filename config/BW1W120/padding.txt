@@ -795,6 +795,38 @@
 0x00608ABB call_rel32 0x004017F9  # MobileStatic
 0x0060922B call_rel32 0x004017F9  # MobileStatic
 0x006094FB call_rel32 0x004017F9  # MobileStatic
+0x00609D4A call_indirect 0x008A9970  # MobileWallHug: __imp__GetOpenFileNameA@4
+0x0060BCFA call_indirect 0x008A902C  # MobileWallHug: __imp__DirectDrawCreate@4
+0x0060BEEA call_indirect 0x008A9034  # MobileWallHug: __imp__DirectInputCreateA@4
+0x0060BF9A call_indirect 0x008A90E8  # MobileWallHug: __imp___SwitchToAbsoluteMode_CImmMouse__UAEHH_Z@4
+0x0060C13A call_indirect 0x008A903C  # MobileWallHug: __imp__DirectXSetupGetVersion
+0x0060D39B call_rel32 0x004017F9  # MobileWallHug
+0x0060D40A call_indirect 0x008A97BC  # MobileWallHug: __imp__PostQuitMessage@4
+0x0060FCDA call_indirect 0x008A9400  # MobileWallHug: __imp_?UserFile@LHLobby@@2PADA
+0x0060FDFB call_rel32 0x004017F9  # MobileWallHug
+0x006101BA call_indirect 0x008A9978  # MobileWallHug: __imp__CoFileTimeToDosDateTime@12
+0x0061022A call_indirect 0x008A9014  # MobileWallHug: __imp__RegSetValueExA@24
+0x0061109A call_indirect 0x008A9774  # MobileWallHug: __imp_?LHGlobalSwitch@LH_AudioSystem@@QAEXK@Z
+0x006110BA call_indirect 0x008A9958  # MobileWallHug: __imp__BinkDoFrame@4
+0x0061139B call_rel32 0x004017F9  # MobileWallHug
+0x0061268A call_indirect 0x008A9970  # MobileWallHug: __imp__GetOpenFileNameA@4
+0x00612C2B call_rel32 0x004017F9  # MobileWallHug
+0x00612CBA call_indirect 0x008A9028  # MobileWallHug: __imp__DirectDrawEnumerateA@4
+0x0061320A call_indirect 0x008A9034  # MobileWallHug: __imp__DirectInputCreateA@4
+0x0061337B call_rel32 0x004017F9  # MobileWallHug
+0x0061340A call_indirect 0x008A9080  # MobileWallHug: __imp___GetAPI_CImmMouse__UAEPAUIFeelit__XZ@4
+0x006137EB call_rel32 0x004017F9  # MobileWallHug
+0x00613ACA call_indirect 0x008A903C  # MobileWallHug: __imp__DirectXSetupGetVersion
+0x00613B0B call_rel32 0x004017F9  # MobileWallHug
+0x00613B9A call_indirect 0x008A9824  # MobileWallHug: __imp__LoadAcceleratorsA@8
+0x00613C9B call_rel32 0x004017F9  # MobileWallHug
+0x0061433B call_rel32 0x004017F9  # MobileWallHug
+0x006145CB call_rel32 0x004017F9  # MobileWallHug
+0x0061461B call_rel32 0x004017F9  # MobileWallHug
+0x0061462B call_rel32 0x004017F9  # MobileWallHug
+0x006148FB call_rel32 0x004017F9  # MobileWallHug
+0x0061491B call_rel32 0x004017F9  # MobileWallHug
+0x0061493B call_rel32 0x004017F9  # MobileWallHug
 0x006170DB call_rel32 0x004017F9  # MorphableObject
 0x0061713A call_indirect 0x008A96A0  # MorphableObject: __imp_?Reset@LHHttpHeaderStatus@@QAEXXZ
 0x0061785B call_rel32 0x004017F9  # MorphableObject

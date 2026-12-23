@@ -226,7 +226,7 @@ struct CircleHugInfo
 	NewCollide::Obj* obj;
 	uint8_t          TurnsToObj;
 	uint8_t          field_0x5;
-	int16_t          EntryDistance;
+	uint16_t         EntryDistance;
 
 	// Constructors
 
