@@ -47,6 +47,8 @@ public:
 	void PushBack(const T& value);
 	// BW1W120 inlined BW1M119 0141f640
 	void Pop(T* value);
+	// BW1W120 inlined BW1M119 01414280
+	void AddAt(long index, const T& value);
 	// (LHPoint), BW1M119 01317390 (GTPointer<GameThing>).
 	// BW1W120 00564920
 	void Grow(long capacity);
@@ -130,6 +132,8 @@ public:
 	void Add(const T& item);
 	// BW1W120 006a7e30 BW1M119 0142d5e0
 	T& Entry(long index) const;
+	// BW1W120 inlined BW1M119 01488100
+	T& operator[](long index);
 	// BW1W120 inlined BW1M119 0142d6f0
 	long GetMaxSize() const { return Array.Size; }
 	// BW1W120 inlined BW1M119 01442730
