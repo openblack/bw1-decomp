@@ -81,7 +81,7 @@ protected:
 	// BW1W120 10003790 BW1M119 inlined
 	LHTransport()
 	{
-		Type = (LH_TRANSPORT_TYPE)0;
+		Type = LH_TRANSPORT_TYPE_UNSPECIFIED;
 		ClearAllData();
 	}
 	// BW1W120 10022400 BW1M119 0111b390 (LHCombined Release)
@@ -240,6 +240,17 @@ protected:
 	HANDLE            FlushedSignal;     /* 0x44 */
 };
 static_assert(sizeof(LHAsyncTransport) == 0x48, "LHAsyncTransport size is incorrect");
+
+#define LH_REMOTE_THREAD_WAIT_TIMEOUT 2000
+#define LH_REMOTE_THREAD_STOP_TIMEOUT 5000
+
+enum LH_REMOTE_SIGNAL
+{
+	LH_REMOTE_SIGNAL_DATA_WRITTEN,
+	LH_REMOTE_SIGNAL_DATA_AVAILABLE,
+	LH_REMOTE_SIGNAL_SHUTDOWN,
+	_LH_REMOTE_SIGNAL_COUNT
+};
 
 class LH_MULTIPLAYER_API LHTransportRemote : public LHAsyncTransport
 {

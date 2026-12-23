@@ -41,10 +41,10 @@ public:
 		Tail = node;
 		return ++Count;
 	}
-	// BW1W120 100242f0 BW1M119 inlined
-	unsigned long AddToFront(const T& value);
 	// BW1W120 10024270 BW1M119 inlined
 	void AddAtPosition(const T& value, unsigned long position);
+	// BW1W120 100242f0 BW1M119 inlined
+	unsigned long AddToFront(const T& value);
 
 	// BW1W120 inlined BW1M119 inlined
 	T RemoveFromFront()
@@ -76,22 +76,6 @@ public:
 	}
 };
 
-template <class T> unsigned long LHDynamicQueue<T>::AddToFront(const T& value)
-{
-	LHDynamicQueueNode<T>* node = new LHDynamicQueueNode<T>(value, NULL);
-	if (Head == NULL)
-	{
-		Head = node;
-		Tail = node;
-	}
-	else
-	{
-		node->Next = Head;
-		Head = node;
-	}
-	return ++Count;
-}
-
 template <class T> void LHDynamicQueue<T>::AddAtPosition(const T& value, unsigned long position)
 {
 	if (position > Count)
@@ -120,6 +104,22 @@ template <class T> void LHDynamicQueue<T>::AddAtPosition(const T& value, unsigne
 	if (previous == Tail)
 		Tail = node;
 	Count++;
+}
+
+template <class T> unsigned long LHDynamicQueue<T>::AddToFront(const T& value)
+{
+	LHDynamicQueueNode<T>* node = new LHDynamicQueueNode<T>(value, NULL);
+	if (Head == NULL)
+	{
+		Head = node;
+		Tail = node;
+	}
+	else
+	{
+		node->Next = Head;
+		Head = node;
+	}
+	return ++Count;
 }
 
 template <class T> T LHDynamicQueue<T>::RemoveAtPosition(unsigned long position)

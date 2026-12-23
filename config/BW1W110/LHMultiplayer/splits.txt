@@ -223,7 +223,7 @@ Lionhead/LHMultiplayer/ver4.0/LHTransport.cpp:
 	.text$x     start:0x1004FAA0 end:0x1004FBD2
 	.xdata$x    start:0x10053208 end:0x10053388
 	.CRT$XCU    start:0x10061088 end:0x1006108C align:4
-	.data       start:0x10062AD4 end:0x10062AF8
+	.data       start:0x10062AD4 end:0x10062AF4
 	.bss        start:0x1006A5BC end:0x1006A5C0
 
 Lionhead/LHMultiplayer/ver4.0/LHTransportInfo.cpp:
