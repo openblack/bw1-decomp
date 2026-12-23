@@ -204,7 +204,7 @@ public:
 					{
 						return node->payload;
 					}
-					return NULL;
+					break;
 				}
 			}
 		}
