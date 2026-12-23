@@ -202,8 +202,8 @@ void GameStats::FillInTownStatsStructure()
 	for (Town* town = GetPlayer()->towns.Get(); town != NULL; town = town->next)
 	{
 		TownStats.FinalTotalPopulation += town->stats.GetPopulation();
-		TownStats.FinalMalePopulation += town->stats.NumMales;
-		TownStats.FinalFemalePopulation += town->stats.NumFemales;
+		TownStats.FinalMalePopulation += town->stats.NumVillagersOfSex[SEX_MALE];
+		TownStats.FinalFemalePopulation += town->stats.NumVillagersOfSex[SEX_FEMALE];
 		TownStats.FinalTotalPopulationCapacity += town->stats.MaxVillagersInAbodes;
 		TownStats.FinalTotalPopulationCapacity += town->stats.MaxChildrenInAbodes;
 		TownStats.TownsOwned++;

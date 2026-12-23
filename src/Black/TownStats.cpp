@@ -1,6 +1,10 @@
 #include "TownStats.h"
 
+#include <stdio.h>  /* For sprintf */
+#include <string.h> /* For strlen */
+
 #include "Game.h"         /* For class GGame */
+#include "Global.h"       /* For struct GGlobal */
 #include "Player.h"       /* For class GPlayer */
 #include "Villager.h"     /* For class Villager */
 #include "VillagerInfo.h" /* For class GVillagerInfo */
@@ -35,7 +39,7 @@ void TownStats::SetToZero()
 	VillagerSpaceLeftInAbodes = 0;
 	ChildSpaceLeftInAbodes = 0;
 	LastDeathTurn = 0;
-	NumDeaths = 0;
+	NumUnburied = 0;
 	LastAbodeAddedTurn = 0;
 	FoodReqiredForDinner = 0;
 	FoodUsed = 0;
@@ -46,8 +50,10 @@ void TownStats::SetToZero()
 	TotalWood = 0;
 	TotalBuildingSiteCost = 0;
 	NumWounded = 0;
-	NumMales = 0;
-	NumFemales = 0;
+	for (i = 0; i < SEX_TYPE_LAST; i++)
+	{
+		NumVillagersOfSex[i] = 0;
+	}
 	for (i = 0; i < VILLAGER_DISCIPLE_LAST; i++)
 	{
 		NumDisciples[i] = 0;
@@ -56,9 +62,9 @@ void TownStats::SetToZero()
 	{
 		NumAbodesOfNumber[i] = 0;
 	}
-	for (i = 0; i < TOWN_STATS_PLAYER_COUNT; i++)
+	for (i = 0; i < VILLAGER_JOB_LAST; i++)
 	{
-		DeathsByOwner[i] = 0;
+		DeathsByJob[i] = 0;
 	}
 	for (i = 0; i < DEATH_REASON_LAST; i++)
 	{
@@ -81,7 +87,7 @@ void TownStats::Add(Villager* villager)
 	{
 		NumAdults++;
 	}
-	(&NumMales)[((const GVillagerInfo*)villager->info)->sex]++;
+	NumVillagersOfSex[((const GVillagerInfo*)villager->info)->sex]++;
 	FoodReqiredForDinner += ((const GVillagerInfo*)villager->info)->FoodReqiredForDinner;
 	TotalFood += villager->ResourceHeld[RESOURCE_TYPE_FOOD];
 	TotalWood += villager->ResourceHeld[RESOURCE_TYPE_WOOD];
@@ -101,7 +107,7 @@ void TownStats::Remove(Villager* villager)
 	{
 		NumAdults--;
 	}
-	(&NumMales)[((const GVillagerInfo*)villager->info)->sex]--;
+	NumVillagersOfSex[((const GVillagerInfo*)villager->info)->sex]--;
 	FoodReqiredForDinner -= ((const GVillagerInfo*)villager->info)->FoodReqiredForDinner;
 	TotalFood -= villager->ResourceHeld[RESOURCE_TYPE_FOOD];
 	TotalWood -= villager->ResourceHeld[RESOURCE_TYPE_WOOD];
@@ -150,34 +156,61 @@ void TownStats::VillagerMoveIntoAbode(Villager* villager)
 	}
 }
 
-void TownStats::IncrementNumOfDisciples(VILLAGER_DISCIPLE disciple)
+void TownStats::DebugText(bool32_t drawing)
 {
-	if (disciple)
+	if (GGlobal::Global.debug.ShowVillagerDebugText && drawing == false)
 	{
-		NumDisciples[disciple]++;
-	}
-}
-
-void TownStats::DecrementNumOfDisciples(VILLAGER_DISCIPLE disciple)
-{
-	if (disciple)
-	{
-		NumDisciples[disciple]--;
+		char text[224];
+		int  i;
+		sprintf(text, " pop:%d room:%f Jobs[", GetPopulation(), TotalSpaceLeftInAbodes);
+		sprintf(text + strlen(text) - 1, "] Sex[");
+		for (i = 0; i < SEX_TYPE_LAST; i++)
+		{
+			sprintf(text + strlen(text), "%d ", NumVillagersOfSex[i]);
+		}
+		sprintf(text + strlen(text) - 1, "]");
+		GGlobal::Global.debug.SetMessage(text);
+		sprintf(text, "Last Death[%d], Unburied[%d] by job: ", LastDeathTurn, NumUnburied);
+		for (i = 0; i < VILLAGER_JOB_LAST; i++)
+		{
+			sprintf(text + strlen(text), "%d ", DeathsByJob[i]);
+		}
+		sprintf(text + strlen(text) - 1, "by reason: ");
+		for (i = 0; i < DEATH_REASON_LAST; i++)
+		{
+			sprintf(text + strlen(text), "%d ", Deaths[i]);
+		}
+		sprintf(text + strlen(text) - 1, "who killed: ");
+		for (i = 0; i < TOWN_STATS_PLAYER_COUNT + 1; i++)
+		{
+			sprintf(text + strlen(text), "%d ", DeathsByKiller[i]);
+		}
+		sprintf(text + strlen(text) - 1, "Disciples: ");
+		for (i = 0; i < VILLAGER_DISCIPLE_LAST; i++)
+		{
+			sprintf(text + strlen(text), "%d ", NumDisciples[i]);
+		}
+		GGlobal::Global.debug.SetMessage(text);
 	}
 }
 
 void TownStats::VillagerDead(Villager* villager, DEATH_REASON reason, GPlayer* player, float)
 {
 	LastDeathTurn = GGame::g_game->data.GameTurn;
-	NumDeaths++;
+	NumUnburied++;
 	if (player == NULL)
 	{
 		player = &GGame::g_game->players[GGame::g_game->NeutralPlayerIndex];
 	}
 	DeathsByKiller[player->GetPlayerNumber()]++;
 	Deaths[reason]++;
-	DeathsByOwner[0]++;
+	DeathsByJob[VILLAGER_JOB_NONE]++;
 	RecentDeaths++;
+}
+
+uint32_t TownStats::GetRecentDeaths()
+{
+	return RecentDeaths;
 }
 
 void TownStats::ProcessBirthday()
@@ -303,6 +336,11 @@ void TownStats::Remove(BuildingSite* site)
 	TotalBuildingSiteCost -= site->GetWoodForStats();
 }
 
+float TownStats::GetChildPopulation()
+{
+	return NumChildren;
+}
+
 float TownStats::GetAverageAbodeSize()
 {
 	if (NumAbodes != 0)
@@ -310,4 +348,29 @@ float TownStats::GetAverageAbodeSize()
 		return static_cast<float>(GetPopulation()) / NumAbodes;
 	}
 	return 0.0f;
+}
+
+float TownStats::GetAveragePeoplePerAbode()
+{
+	if (NumAbodes != 0)
+	{
+		return static_cast<float>(GetPopulation()) / NumAbodes;
+	}
+	return 0.0f;
+}
+
+void TownStats::IncrementNumOfDisciples(VILLAGER_DISCIPLE disciple)
+{
+	if (disciple)
+	{
+		NumDisciples[disciple]++;
+	}
+}
+
+void TownStats::DecrementNumOfDisciples(VILLAGER_DISCIPLE disciple)
+{
+	if (disciple)
+	{
+		NumDisciples[disciple]--;
+	}
 }

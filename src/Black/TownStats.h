@@ -4,7 +4,7 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t, uint8_t */
 
-#include <chlasm/Enum.h> /* For VILLAGER_DISCIPLE_LAST, enum DEATH_REASON, enum VILLAGER_DISCIPLE */
+#include <chlasm/Enum.h> /* For SEX_TYPE_LAST, VILLAGER_DISCIPLE_LAST, VILLAGER_JOB_LAST, enum DEATH_REASON, enum VILLAGER_DISCIPLE */
 
 #include "Base.h" /* For struct Base */
 
@@ -22,7 +22,7 @@ class TownStats : public Base
 {
 public:
 	uint32_t NumAdults;
-	int      NumChildren;
+	uint32_t NumChildren;
 	uint32_t NumAbodes;
 	uint32_t NumPlannedBuildings;
 	uint32_t NumBuildingSites;
@@ -40,14 +40,13 @@ public:
 	int      NumWonders;
 	uint32_t VillagerSpaceLeftInAbodes;
 	uint32_t ChildSpaceLeftInAbodes;
-	uint32_t NumMales;
-	uint32_t NumFemales;
-	uint32_t DeathsByOwner[TOWN_STATS_PLAYER_COUNT];
+	uint32_t NumVillagersOfSex[SEX_TYPE_LAST];
+	uint32_t DeathsByJob[VILLAGER_JOB_LAST];
 	uint32_t Deaths[DEATH_REASON_LAST];
 	uint32_t DeathsByKiller[TOWN_STATS_PLAYER_COUNT + 1];
 	uint8_t  NumDisciples[VILLAGER_DISCIPLE_LAST];
 	uint32_t LastDeathTurn;
-	uint32_t NumDeaths;
+	uint32_t NumUnburied;
 	uint32_t LastAbodeAddedTurn;
 	float    FoodReqiredForDinner;
 	float    FoodUsed;
@@ -74,11 +73,11 @@ public:
 	// BW1W120 00749be0 BW1M119 010730b0
 	float GetAverageAbodeSize();
 
-	// BW1W120 inlined BW1M119 null
+	// BW1W120 inlined BW1M119 inlined
 	uint32_t GetVillagerSpaceLeftInAbodes() const { return VillagerSpaceLeftInAbodes; }
-	// BW1W120 inlined BW1M119 null
+	// BW1W120 inlined BW1M119 inlined
 	uint32_t GetMaxVillagersInAbodes() const { return MaxVillagersInAbodes; }
-	// BW1W120 inlined BW1M119 null
+	// BW1W120 inlined BW1M119 inlined
 	uint32_t GetPopulation() const { return NumAdults + NumChildren; }
 	// BW1W120 007491f0 BW1M119 0156bd60
 	void SetToZero();
@@ -92,8 +91,12 @@ public:
 	void VillagerMoveOutOfAbode(Villager* villager);
 	// BW1W120 00749500 BW1M119 0156b880
 	void VillagerMoveIntoAbode(Villager* villager);
+	// BW1W120 00749540 BW1M119 null
+	void DebugText(bool32_t drawing);
 	// BW1W120 00749780 BW1M119 0156b770
 	void VillagerDead(Villager* villager, DEATH_REASON reason, GPlayer* player, float);
+	// BW1W120 007497f0 BW1M119 null
+	uint32_t GetRecentDeaths();
 	// BW1W120 00749800 BW1M119 0156b670
 	void ProcessBirthday();
 	// BW1W120 007498c0 BW1M119 0156b4c0
@@ -108,6 +111,10 @@ public:
 	void Remove(PlannedMultiMapFixed* planned);
 	// BW1W120 00749b50 BW1M119 0156af60
 	void Remove(BuildingSite* site);
+	// BW1W120 00749bc0 BW1M119 null
+	float GetChildPopulation();
+	// BW1W120 00749c20 BW1M119 null
+	float GetAveragePeoplePerAbode();
 	// BW1W120 00749c60 BW1M119 0156ae50
 	void IncrementNumOfDisciples(VILLAGER_DISCIPLE disciple);
 	// BW1W120 00749c80 BW1M119 0156ade0
