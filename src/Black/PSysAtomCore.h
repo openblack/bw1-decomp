@@ -338,6 +338,19 @@ public:
 		data = NEW(506) T(modifier);
 		ModifierData.InsertIntoList(data);
 	}
+
+	template <class T> void FindModifierData(const AtomCollectionModifier* modifier, T*& data)
+	{
+		for (GJDoubleLinkList<BaseAtomModifierData>::Iterator it(ModifierData); !it.IsFinished(); it++)
+		{
+			if (it->Modifier == modifier)
+			{
+				data = (T*)it.GetRef();
+				return;
+			}
+		}
+		data = NULL;
+	}
 };
 static_assert(offsetof(AtomCore, Velocity) == 0x34, "Data member is at wrong offset");
 static_assert(offsetof(AtomCore, LocalPos) == 0x80, "Data member is at wrong offset");
