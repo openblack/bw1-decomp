@@ -21,6 +21,7 @@
 #include "MobileWallHugInfo.h"
 #include "Rand.h"
 #include "Reaction.h"
+#include "ReactionDoneWhen.h" /* For struct ReactionDoneWhen */
 #include "ReactionInfo.h"
 #include "Spell.h"
 #include "Town.h"
