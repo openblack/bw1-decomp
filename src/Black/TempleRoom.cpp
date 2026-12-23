@@ -16,7 +16,6 @@
 #include <Lionhead/LH3DLib/development/LH3DMath.h>          /* For TWO_PI */
 #include <Lionhead/LH3DLib/development/LHMatrix.h>          /* For struct LHMatrix */
 #include <Lionhead/LH3DLib/development/LHMatrixHelpers.h>   /* For LHMATRIX_NEGATE_VECTOR_Y */
-#include <Lionhead/LH3DLib/development/LHPointHelpers.h>    /* For ToBoxFraction */
 #include <Lionhead/LH3DLib/development/SubMeshDrawData.h>   /* For struct SubMeshDrawData */
 #include <LHALL/Released/Headers/LHReleasedOSFile.h>        /* For class LHReleasedOSFile */
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>                 /* For struct LHSys */
@@ -58,6 +57,10 @@ bool ProcessGestureOrKey(wchar_t* text, float text_scale, float scale, float tex
 inline long Max(long a, long b);
 // BW1W120 inlined BW1M119 inlined
 inline long Min(long a, long b);
+
+// Inliner IL size: 108
+// BW1W120 inlined BW1M119 inlined
+inline void ToBoxFraction(LHPoint& point, const LHPoint& box_min, const LHPoint& box_max);
 
 // BW1W120 00e36114 BW1M119 01b83a40
 static int ScrollOffset;
@@ -573,6 +576,13 @@ void TempleRoom::PreDraw()
 		bool32_t highlighted = HitSubMesh == Controls[i]->SubMesh;
 		Controls[i]->GetSubMeshData(ControlDrawData[i], SelectedControl == i, highlighted);
 	}
+}
+
+inline void ToBoxFraction(LHPoint& point, const LHPoint& box_min, const LHPoint& box_max)
+{
+	point.x = (point.x - box_min.x) / (box_max.x - box_min.x);
+	point.y = (point.y - box_min.y) / (box_max.y - box_min.y);
+	point.z = (point.z - box_min.z) / (box_max.z - box_min.z);
 }
 
 void TempleRoom::Draw()
