@@ -45,6 +45,8 @@ public:
 
 	uint32_t field_0x2c;
 
+	// BW1WCI inlined BW1MCI119 0132c400
+	SpotVisualAlex() {}
 	// BW1WCI inlined BW1MCI119 01537780
 	SpotVisualAlex(ENUM_SPOT_VISUAL_ALEX type) { GGame::g_game->GameLists.SpotVisualAlexes.AddToFirst(this); }
 	// BW1WCI 00576590 BW1MCI119 0132c130
@@ -73,6 +75,8 @@ struct FenceVis : public SpotVisualAlex
 	LH3DColor Colour;     /* 0x3c */
 	float     StreakSize; /* 0x40 */
 
+	// BW1WCI 00576460 BW1MCI119 inlined
+	FenceVis() {}
 	// BW1WCI inlined BW1MCI119 inlined
 	FenceVis(const char* file_name, const LH3DColor& colour) : SpotVisualAlex(SPOT_VISUAL_ALEX_TYPE_FENCE)
 	{
@@ -127,6 +131,8 @@ struct HulaHoopVis : public SpotVisualAlex
 	int       Density; /* 0x44 */
 	LH3DColor Colour;  /* 0x48 */
 
+	// BW1WCI 00576600 BW1MCI119 inlined
+	HulaHoopVis() {}
 	// BW1WCI 00727570 BW1MCI119 inlined
 	HulaHoopVis(LHPoint point, float height, float radius, int density, const LH3DColor& colour)
 		: SpotVisualAlex(SPOT_VISUAL_ALEX_TYPE_HULA_HOOP)
