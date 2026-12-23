@@ -1,5 +1,6 @@
 #include <math.h> /* For fabs and fmod */
 
+#include <Lionhead/LH3DLib/development/LH3DColorHelpers.h>  /* For ScaleColourAndAlpha, LH3D_SCALE_COLOR_AND_ALPHA */
 #include <Lionhead/LH3DLib/development/LH3DComplexObject.h> /* For struct LH3DComplexObject */
 #include <Lionhead/LH3DLib/development/LH3DIcon.h>          /* For struct LH3DIcon */
 #include <Lionhead/LH3DLib/development/LH3DIsland.h>        /* For struct LH3DIsland */
@@ -100,21 +101,6 @@ void GetLandscapePointFromRegion(const LHRegionF* region, const LHPoint* point, 
 void __fastcall SetDisplayGestureCamera(float distance);
 // BW1W120 0068b7d0 BW1M119 inlined
 void RestoreDisplayGestureCamera();
-
-// Scales every channel, alpha included, by scale/256.
-#define LH3D_SCALE_COLOR_AND_ALPHA(color, scale)                                                                       \
-	((((((((color) >> 8) & 0xff0000) * (scale) & 0xff00ffff) | (((color) >> 8) & 0xff00) * (scale)) & 0xffff00ff) |    \
-	  (((color) >> 8) & 0xff) * (scale)) &                                                                             \
-	     0xffffff00 |                                                                                                  \
-	 (((color) & 0xff) * (scale)) >> 8)
-
-inline void ScaleColourAndAlpha(LH3DColor& colour, uint8_t scale)
-{
-	colour.a = colour.a * scale >> 8;
-	colour.r = colour.r * scale >> 8;
-	colour.g = colour.g * scale >> 8;
-	colour.b = colour.b * scale >> 8;
-}
 
 class DistanceIndexedPointArray
 {
