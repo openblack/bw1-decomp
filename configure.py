@@ -975,9 +975,8 @@ gamecode_pch = PrecompiledHeader("BlackPCH.h", "src/Black/BlackPCH.cpp")
 # For a game-code object's `pch`: the precompiled header, except in the versions named, in
 # which the unit's target has no <string> while ours brings it in through BlackPCH.h
 # (1.20 and 1.30; the original PCH did not carry it, docs/msvc6_pch.md §3). The target shows
-# this by lacking the std::ctype<unsigned short> guard or, LoadingScreen, by calling iswspace
-# as compiled before the standard library. These units used the PCH and get it back once
-# <string> moves to the header that gave the other units the guard.
+# this by lacking the std::ctype<unsigned short> guard. These units used the PCH and get it
+# back once <string> moves to the header that gave the other units the guard.
 def PCHExceptNoStringIn(*versions):
     return config.version not in versions
 
@@ -1372,7 +1371,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/LivingReaction.cpp"),
             GameCodeObject(Matching, "Black/LivingStates.cpp", pch=False),
             GameCodeObject(Matching, "Black/LoaderAnon.cpp"),
-            GameCodeObject(NonMatching, "Black/LoadingScreen.cpp", pch=PCH_EXCEPT_NO_STRING),
+            GameCodeObject(Matching, "Black/LoadingScreen.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/Lobbybox.cpp"),
             GameCodeObject(Matching, "Black/LocalBase.cpp"),
             GameCodeObject(Matching, "Black/logo.cpp"),

@@ -1772,7 +1772,7 @@ Black/LoadingScreen.cpp:
 	.text       start:0x005B2150 end:0x005B34D0
 	.rdata      start:0x00869444 end:0x00869448
 	.CRT$XCU    start:0x008F69C0 end:0x008F69C8 align:4
-	.data       start:0x00B2082C end:0x00B20868
+	.data       start:0x00B2082C end:0x00B20867
 	.bss        start:0x00C519CC end:0x00C529F4
 
 Black/Lobbybox.cpp:
