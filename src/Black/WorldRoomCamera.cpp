@@ -22,6 +22,19 @@
 #include "Temple.h"          /* For struct Temple */
 #include "WorldRoom.h"       /* For class WorldRoom */
 
+// BW1W120 inlined BW1M119 inlined
+static inline void WrapAngle(float& angle)
+{
+	if (angle < -PI_F)
+	{
+		angle += 2.0f * PI_F;
+	}
+	if (angle > PI_F)
+	{
+		angle -= 2.0f * PI_F;
+	}
+}
+
 void WorldRoomCamera::Init(char* file_name)
 {
 	InnerCamera::Init(file_name);
@@ -241,14 +254,7 @@ void WorldRoomCamera::UpdateMain(InnerRoom* room, float delta_time, int button_s
 			else
 			{
 				float angle = ClickHitAngle - MouseHitAngle;
-				if (angle < -PI_F)
-				{
-					angle += 2.0f * PI_F;
-				}
-				if (angle > PI_F)
-				{
-					angle -= 2.0f * PI_F;
-				}
+				WrapAngle(angle);
 				if (PrevMouseMessage != 0)
 				{
 					TargetRotation = RotationZoomer.GetCurrentValue() + angle;
