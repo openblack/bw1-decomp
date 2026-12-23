@@ -4115,8 +4115,13 @@
 0x006705C7 copy_run 0x006703C7  # PlayerProfile
 0x006708AB copy_run 0x006705C7  # PlayerProfile
 0x006708C5 copy_run 0x006708AB  # PlayerProfile
+0x00670B83 padding_bytes d80db4f38a00d91d40d7dc00c3  # PlaytimeDance
+0x00670DA1 padding_bytes c2040090909090909090908b413cc3  # PlaytimeDance
+0x00670EBA padding_bytes 8be9e1feffff  # PlaytimeDance
 0x00671103 padding_bytes 8b442404895124894120c20400  # PlaytimeDance
 0x006712C5 padding_bytes b8010000005ec333c05ec3  # PlaytimeDance
+0x00671332 padding_bytes c204005f5e33c05b83e985ffffff  # PlaytimeDance
+0x006713D3 padding_bytes 578bcee83dfdffffe9b8ffffff  # PlaytimeDance
 0x00671433 jmp_run 0x006713D3  # Pot
 0x0067145B jmp_run 0x00671433  # Pot
 0x00671487 copy_run 0x0067145B  # Pot
