@@ -670,9 +670,8 @@ void UR_GesturingRecognised::FakeGestureOnLandscape(GESTURE_TYPE gesture, const 
 	for (long p = 0; p < count; p++)
 	{
 		LHPoint point = animated->Points.Data[p];
-		point.x = point.x * scale + pos.x;
-		point.y = point.y * scale + pos.y;
-		point.z = point.z * scale + pos.z;
+		point.Mul(scale);
+		point.Add(pos);
 		point.y = LH3DIsland::GetAltitude(LH3DMapCoords(point.x, point.z));
 		landscape.Data[p] = point;
 	}
@@ -763,12 +762,11 @@ void UR_GesturingRecognised::CopyRecSystemDataToPSys()
 	LHPoint focus;
 	GGame::g_game->GetCamera()->GetFocusVector(focus);
 	focus.y = 0.0f;
-	if (focus.x * focus.x + focus.z * focus.z < GESTURE_FIT_MIN_FACING)
+	if (focus.GetNormeSq() < GESTURE_FIT_MIN_FACING)
 	{
 		focus = LHPoint(1.0f, 0.0f, 0.0f);
 	}
-	float   inverseLength = InverseSquareRoot(focus.x * focus.x + focus.y * focus.y + focus.z * focus.z);
-	LHPoint forward(focus.x * inverseLength, focus.y * inverseLength, focus.z * inverseLength);
+	LHPoint forward = focus * InverseSquareRoot(focus.GetNormeSq());
 	LHPoint right(forward.z, 0.0f, -forward.x);
 
 	float scale = 1.0f;
@@ -796,8 +794,8 @@ void UR_GesturingRecognised::CopyRecSystemDataToPSys()
 		for (i = 0; i < landscape.Size; i++)
 		{
 			const LHPoint& point = landscape.Data[i];
-			float          across = right.x * point.x + right.z * point.z;
-			float          along = forward.z * point.z + forward.x * point.x + forward.y * point.y;
+			float          across = right * point;
+			float          along = forward * point;
 			minRight = min(across, minRight);
 			maxRight = max(across, maxRight);
 			minForward = min(along, minForward);
