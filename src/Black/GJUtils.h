@@ -87,6 +87,10 @@ public:
 	}
 	// BW1W120 005903a0 BW1M119 012ffa70
 	static void Linterp(const MapCoords& from, const MapCoords& to, float t, MapCoords* result);
+	// BW1W120 inlined BW1M119 01413b30
+	template <class T> static T Min2(const T& a, const T& b) { return a > b ? b : a; }
+	// BW1W120 inlined BW1M119 01158fd0
+	template <class T> static T Max2(const T& a, const T& b) { return a > b ? a : b; }
 	// BW1W120 inlined BW1M119 010c8150
 	static unsigned long ModulateColor(unsigned long color1, unsigned long color2)
 	{
