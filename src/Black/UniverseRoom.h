@@ -56,7 +56,7 @@ public:
 	// BW1W120 0079cfb0 BW1M119 0156c1f0
 	virtual bool32_t UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message);
 	// BW1W120 0079cfd0 BW1M119 0156c190
-	virtual void UpdateKeyboard(LH_KEY key, uint16_t modifiers);
+	virtual bool32_t UpdateKeyboard(LH_KEY key, uint16_t modifiers);
 	// BW1W120 0079ce90 BW1M119 0156bf30
 	virtual void InitEngine();
 #ifdef VERSION_BW1WCI

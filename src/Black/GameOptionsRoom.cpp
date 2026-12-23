@@ -59,9 +59,9 @@ bool32_t GameOptionsRoom::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES mes
 	return PictureRoomBase::UpdateMouse(coord, message);
 }
 
-void GameOptionsRoom::UpdateKeyboard(LH_KEY key, uint16_t modifiers)
+bool32_t GameOptionsRoom::UpdateKeyboard(LH_KEY key, uint16_t modifiers)
 {
-	PictureRoomBase::UpdateKeyboard(key, modifiers);
+	return PictureRoomBase::UpdateKeyboard(key, modifiers);
 }
 
 void GameOptionsRoom::Update()

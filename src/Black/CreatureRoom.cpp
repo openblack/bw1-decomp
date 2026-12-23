@@ -558,9 +558,9 @@ bool32_t CreatureRoom::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES messag
 	return TempleRoom::UpdateMouse(coord, message);
 }
 
-void CreatureRoom::UpdateKeyboard(LH_KEY key, uint16_t modifiers)
+bool32_t CreatureRoom::UpdateKeyboard(LH_KEY key, uint16_t modifiers)
 {
-	TempleRoom::UpdateKeyboard(key, modifiers);
+	return TempleRoom::UpdateKeyboard(key, modifiers);
 }
 
 void CreatureRoom::CloseEngine()
