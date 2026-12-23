@@ -334,6 +334,8 @@ public:
 	const LHPoint& GetLocalPos() const { return LocalPos; }
 	// BW1W120 inlined BW1M119 013e9d00
 	void SetLocalPos(const LHPoint& pos) { LocalPos = pos; }
+	// BW1W120 inlined BW1M119 01054cd0
+	GJDoubleLinkList<AtomCollection>& GetSubCollections() { return SubCollections; }
 	// BW1W120 inlined BW1M119 013eb3d0
 	AtomCore* GetParentAtom() const { return Collection ? Collection->ParentAtom : NULL; }
 	// BW1W120 inlined BW1M119 013eb420

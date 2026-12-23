@@ -119,7 +119,8 @@ void AtomCollection::DoDrawLoopDrawing(float interpolation)
 	}
 	for (GJDoubleLinkList<AtomCore>::Iterator atom_it(Atoms); !atom_it.IsFinished(); atom_it++)
 	{
-		for (GJDoubleLinkList<AtomCollection>::Iterator sub_it(atom_it->SubCollections); !sub_it.IsFinished(); sub_it++)
+		for (GJDoubleLinkList<AtomCollection>::Iterator sub_it(atom_it->GetSubCollections()); !sub_it.IsFinished();
+		     sub_it++)
 		{
 			sub_it->DoDrawLoopDrawing(interpolation);
 		}
