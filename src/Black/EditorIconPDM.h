@@ -13,16 +13,9 @@
 #include "EditorIcon.h"      /* For class EditorIconBool */
 #include "EditorIconPlace.h" /* For class EditorIconPlace */
 
-#define EDITOR_ICON_PDM_ITEM_INDENT 12
-
 class EditorIconPDM : public EditorIconBool
 {
 public:
-	// Static data
-
-	// BW1W120 00be92f8
-	static int ItemIndent;
-
 	EditorIconPlace               Place; /* 0x150 */
 	LHRegion                      PDMRegion;
 	uint32_t                      field_0x180;

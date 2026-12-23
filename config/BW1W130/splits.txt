@@ -1079,7 +1079,7 @@ Black/EditorIconGraph.cpp:
 	.rdata      start:0x008DD9AC end:0x008DDA04
 	.rdata$r    start:0x00A2BFE0 end:0x00A2C02C
 	.CRT$XCU    start:0x00A467C0 end:0x00A467D0 align:4
-	.data       start:0x00C69A68 end:0x00C69AE4
+	.data       start:0x00C69A68 end:0x00C69AC8
 	.bss        start:0x00D47360 end:0x00D47384
 
 Black/EditorIconPDM.cpp:
@@ -1087,7 +1087,7 @@ Black/EditorIconPDM.cpp:
 	.rdata      start:0x008DDA04 end:0x008DDA6C
 	.rdata$r    start:0x00A2C030 end:0x00A2C084
 	.CRT$XCU    start:0x00A467D0 end:0x00A467DC align:4
-	.data       start:0x00C69AE4 end:0x00C69B18
+	.data       start:0x00C69AC8 end:0x00C69B10
 	.bss        start:0x00D47384 end:0x00D47394
 
 Black/EditorIconPlace.cpp:
@@ -1095,7 +1095,7 @@ Black/EditorIconPlace.cpp:
 	.rdata      start:0x008DDA6C end:0x008DDACC
 	.rdata$r    start:0x00A2C088 end:0x00A2C0F4
 	.CRT$XCU    start:0x00A467DC end:0x00A467E8 align:4
-	.data       start:0x00C69B18 end:0x00C69B90
+	.data       start:0x00C69B10 end:0x00C69B90
 	.bss        start:0x00D47394 end:0x00D4739C
 
 Black/EditorIconStrip.cpp:
