@@ -1130,7 +1130,7 @@ float LH3DSky::GetSunVisibility()
 	direction -= *LH3DTech::GetCameraPosition();
 	direction.SetSize(LH3DTech::GetNearClipping());
 
-	HRESULT  result = DDERR_GENERIC;
+	HRESULT  result = DD_FALSE;
 	bool32_t useZBuffer = g_b_zbuffer_16b;
 	if (LH3DLevelOfDetail::g_detail_idx != LH3D_DETAIL_DEFAULT && LH3DLevelOfDetail::g_detail_idx != 4 &&
 	    LH3DLevelOfDetail::g_detail_idx != 6)
