@@ -3713,6 +3713,13 @@
 0x0064CC73 padding_bytes e400000083c4245fe975ffffff  # PlaceSupport
 0x0064CEA9 padding_bytes 50e8cf98fbffc3  # PlaceSupport
 0x0064CFE5 padding_bytes 1a1f0083c4105e83c418c3  # PlaceSupport
+0x0064D043 copy_run 0x0064CFE5  # PlannedMultiMapFixed
+0x0064D073 jmp_run 0x0064D043  # PlannedMultiMapFixed
+0x0064D111 jmp_run 0x0064D073  # PlannedMultiMapFixed
+0x0064D204 copy_run 0x0064D111  # PlannedMultiMapFixed
+0x0064D247 copy_run 0x0064D204  # PlannedMultiMapFixed
+0x0064D549 copy_run 0x0064D247  # PlannedMultiMapFixed
+0x0064D58B copy_run 0x0064D542  # PlannedMultiMapFixed
 0x0065ADA2 padding_bytes c408c3d90590f38a005e83c408c3  # PlayerComputer
 0x0065AE52 padding_bytes 85f675f15fb8010000e942ffffff  # PlayerComputer
 0x00661C93 padding_bytes 000085c074048b40e964ffffff  # PlayerComputerFind
