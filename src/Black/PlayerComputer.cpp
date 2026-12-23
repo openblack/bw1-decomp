@@ -901,7 +901,7 @@ void GComputerPlayer::OnEndOfClearMap()
 
 float CPDecisionPlayer::ProcessOneGameTurn(GComputerPlayer* player)
 {
-	player->field_0x1cc = 1;
+	player->HasProcessed = true;
 	return Process(player);
 }
 

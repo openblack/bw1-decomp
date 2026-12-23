@@ -177,7 +177,7 @@ public:
 	bool32_t                          DecisionsPaused;   /* 0x1c0 */
 	bool32_t                          ProcessAllDesires; /* 0x1c4 */
 	bool32_t                          WasBusy;           /* 0x1c8 */
-	uint32_t                          field_0x1cc;
+	bool32_t                          HasProcessed;
 	int8_t                            CreatureSizeMode;
 	uint32_t                          field_0x1d4;
 	GComputerAttitudeToPlayer*        AttitudeToPlayer[0x8];  /* 0x1d8 */
