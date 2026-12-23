@@ -40,6 +40,9 @@
 #define LIVING_TRAVELLING_TOWARDS_MIN_DOT            0.8f
 #define LIVING_FLEE_SIDEWAYS_RAND_RANGE              8.0f
 
+// BW1W120 00d30898 BW1M119 null
+static int UnusedStatic[2] = {0};
+
 void Living::AddReaction(Reaction* reaction, uint8_t state)
 {
 	if (this->reaction.Get() == NULL)
@@ -262,7 +265,7 @@ uint8_t Living::FleeFromPredatorPriority(Reaction* reaction, Reaction* current_r
 	if (predator != NULL && predator->IsAnimal())
 	{
 		Animal* animal = (Animal*)predator;
-		if (animal->speed <= ((const GMobileWallHugInfo*)animal->info)->FastSpeedThreshold)
+		if (animal->GetSpeed() <= animal->GetInfo()->FastSpeedThreshold)
 		{
 			return 0;
 		}
@@ -683,9 +686,11 @@ bool32_t Living::FollowingObjectReaction()
 		destination.x += dx;
 		destination.z += dz;
 		SetupMoveToWithHug(destination, VILLAGER_STATE_FOLLOWING_OBJECT_REACTION);
-		return true;
 	}
-	LookAtObject(ReactionObject.Get(), LIVING_LOOK_AT_SPEED_NORMAL);
+	else
+	{
+		LookAtObject(ReactionObject.Get(), LIVING_LOOK_AT_SPEED_NORMAL);
+	}
 	return true;
 }
 
