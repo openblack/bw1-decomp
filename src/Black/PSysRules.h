@@ -20,6 +20,7 @@
 
 // Forward Declares
 
+class TownCentre;
 class AtomCollection;
 class AtomCore;
 class CollectionAndOwnership;
@@ -31,6 +32,7 @@ class GInterfaceStatus;
 class GLightSheet;
 class GMagicStormAndTornadoInfo;
 class LH3DGJAnimVolFX;
+class LH3DObject;
 class LH3DStorm;
 struct StormInfo;
 class LandscapeVortex;
@@ -2454,6 +2456,8 @@ public:
 
 		// BW1W120 0069cc90 BW1M119 0142f340
 		AtomData(const AtomCollectionModifier* modifier);
+		// BW1W120 0069cd10 BW1M119 inlined
+		void Init();
 	};
 
 	// BW1W120 0069cda0 BW1M119 0142f170
@@ -2466,6 +2470,9 @@ public:
 	virtual void DefineProperties(PropertyList* list);
 	// BW1W120 0069cee0 BW1M119 0142ebb0
 	virtual bool ModifyAtomCollection(AtomCollection* collection) const;
+
+	// BW1W120 0069ce90 BW1M119 inlined
+	LH3DGJAnimVolFX* CreateVolFX(LH3DObject* object) const;
 
 	long    MatInd;
 	float   AnimSpeedU;
@@ -3792,18 +3799,21 @@ public:
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
-		LHPoint               field_0x20;
-		LHPoint               field_0x2c;
-		LHPoint               field_0x38;
+		LHPoint               End;
+		LHPoint               Start;
+		LHPoint               Side;
 		SimpleSpline<LHPoint> Path;
-		uint32_t              field_0x74;
-		uint32_t              field_0x78;
-		uint32_t              field_0x7c;
-		uint32_t              field_0x80;
-		long                  PathIndex;
+		float                 Distance;
+		float                 NoiseAmplitude;
+		float                 NoiseFrequency;
+		float                 NoiseOffset;
+		float                 PathFraction;
 
 		// BW1W120 0055f470 BW1M119 inlined
-		AtomData(const AtomCollectionModifier* modifier) : BaseAtomModifierData(modifier), PathIndex(0) {}
+		AtomData(const AtomCollectionModifier* modifier) : BaseAtomModifierData(modifier) { PathFraction = 0.0f; }
+
+		// BW1W120 0069ac70 BW1M119 inlined
+		void InitNoise(const UR_ManaPathNew* rule);
 
 		// BW1W120 0055f4a0 BW1M119 0142b8e0
 		virtual uint32_t GetSaveType() { return GAME_THING_TYPE_UR_MANA_PATH_NEW_ATOM_DATA; }
@@ -3852,11 +3862,22 @@ static_assert(sizeof(UR_ManaPathNew) == 0x4c, "Data type is of wrong size");
 class UR_BeliefSprite : public AtomCreateRule
 {
 public:
+	struct BeliefSpriteInf
+	{
+		uint32_t      field_0x0;
+		LHPoint       Position;
+		long          Value; /* 0x10 */
+		unsigned long Colour;
+	};
+
+	// BW1W120 00d4ed00 BW1M119 01b42a40
+	static GJVector<BeliefSpriteInf> BeliefSprites;
+
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
-		LHPoint field_0x20;
-		uint8_t field_0x2c;
+		LHPoint Origin;
+		uint8_t Alpha;
 
 		// BW1W120 0055f4f0 BW1M119 inlined
 		AtomData(const AtomCollectionModifier* modifier) : BaseAtomModifierData(modifier) {}
@@ -3926,21 +3947,42 @@ public:
 	class CollectionData : public BaseCollectionModifierData
 	{
 	public:
-		// BW1W120 0069c6f0 BW1M119 inlined
-		virtual ~CollectionData();
+		TownCentre* Centre;
+		bool        FirstUpdate;
 
-		// BW1W120 inlined BW1M119 inlined
-		CollectionData(const AtomCollectionModifier* modifier);
+		// BW1W120 0069c6f0 BW1M119 01430650
+		virtual ~CollectionData() {}
+
+		// BW1W120 0069c680 BW1M119 inlined
+		CollectionData(const AtomCollectionModifier* modifier) : BaseCollectionModifierData(modifier), Centre(NULL)
+		{
+			FirstUpdate = true;
+		}
 	};
 
 	class AtomData : public BaseAtomModifierData
 	{
 	public:
-		// BW1W120 0069c720 BW1M119 inlined
-		virtual ~AtomData();
+		unsigned long PlayerNumber;
+		float         Angle;
+		float         Tilt;
+		float         SpeedPhase;
+		float         TimeToNextFight;
+		float         FightAge;
+		float         FightDuration;
 
-		// BW1W120 inlined BW1M119 inlined
-		AtomData(const AtomCollectionModifier* modifier);
+		// BW1W120 0069c720 BW1M119 014305a0
+		virtual ~AtomData() {}
+
+		// BW1W120 0069c6b0 BW1M119 inlined
+		AtomData(const AtomCollectionModifier* modifier) : BaseAtomModifierData(modifier), PlayerNumber(0)
+		{
+			Angle = Tilt = 0.0f;
+			SpeedPhase = 0.0f;
+			TimeToNextFight = 0.0f;
+			FightAge = 0.0f;
+			FightDuration = 0.0f;
+		}
 	};
 
 	UR_TownCentreBelief(PersistentOwner* owner) : AtomCreateRule(owner)
@@ -3998,6 +4040,8 @@ public:
 	long    GroupFightSparkle;
 	long    GroupPlayerSymbol;
 };
+static_assert(sizeof(UR_TownCentreBelief::CollectionData) == 0x28, "Data type is of wrong size");
+static_assert(sizeof(UR_TownCentreBelief::AtomData) == 0x3c, "Data type is of wrong size");
 static_assert(sizeof(UR_TownCentreBelief) == 0x7c, "Data type is of wrong size");
 
 #define LIGHTNING_FORK_FLICKER_NUM_ALPHAS 6

@@ -91,6 +91,8 @@ public:
 	// BW1W120 0083f270 BW1M119 010cd000 (LHCombined Release)
 	void Update(float delta_time);
 	// BW1W120 inlined BW1M119 inlined
+	void SetIntensity(float intensity) { Intensity = intensity; }
+	// BW1W120 inlined BW1M119 inlined
 	void SetUSpeed(float speed) { USpeed = speed; }
 	// BW1W120 inlined BW1M119 inlined
 	void SetVSpeed(float speed) { VSpeed = speed; }
