@@ -288,7 +288,7 @@ bool UR_Rope::ModifyAtomCollection(AtomCollection* collection) const
 	}
 
 	GJDoubleLinkList<AtomCore>::Iterator previous(collection->Atoms);
-	GJDoubleLinkList<AtomCore>::Iterator it = previous.Next();
+	GJDoubleLinkList<AtomCore>::Iterator it = previous.GetNext();
 	for (; !it.IsFinished(); it++)
 	{
 		LHPoint target = previous->LocalPos + direction * segmentLength;
@@ -302,14 +302,14 @@ bool UR_Rope::ModifyAtomCollection(AtomCollection* collection) const
 	}
 
 	previous = collection->Atoms;
-	for (it = previous.Next(); !it.IsFinished(); it++)
+	for (it = previous.GetNext(); !it.IsFinished(); it++)
 	{
 		it->LocalPos = it->LocalPos + it->Velocity * timeStep;
 		previous = it;
 	}
 
 	previous = collection->Atoms;
-	for (it = previous.Next(); !it.IsFinished(); it++)
+	for (it = previous.GetNext(); !it.IsFinished(); it++)
 	{
 		LHPoint segment = it->LocalPos - previous->LocalPos;
 		segment.FastNormalizeInline();
@@ -319,7 +319,7 @@ bool UR_Rope::ModifyAtomCollection(AtomCollection* collection) const
 
 	index = 1;
 	previous = collection->Atoms;
-	for (it = previous.Next(); !it.IsFinished(); it++)
+	for (it = previous.GetNext(); !it.IsFinished(); it++)
 	{
 		it->Velocity = (it->LocalPos - oldPositions[index++]) * oneOverTimeStep;
 		previous = it;
@@ -348,7 +348,7 @@ bool UR_Articulate::ModifyAtomCollection(AtomCollection* collection) const
 	GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms);
 	while (!it.IsFinished())
 	{
-		GJDoubleLinkList<AtomCore>::Iterator next = it.Next();
+		GJDoubleLinkList<AtomCore>::Iterator next = it.GetNext();
 		AtomCore*                            core = it.GetRef();
 		AtomData*                            atomData;
 		core->GetModifierData(this, atomData);
@@ -389,7 +389,7 @@ bool UR_Articulate::ModifyAtomCollection(AtomCollection* collection) const
 	GJDoubleLinkList<AtomCore>::Iterator moved(collection->Atoms);
 	while (!moved.IsFinished())
 	{
-		GJDoubleLinkList<AtomCore>::Iterator next = moved.Next();
+		GJDoubleLinkList<AtomCore>::Iterator next = moved.GetNext();
 		AtomCore*                            core = moved.GetRef();
 		AtomData*                            atomData;
 		core->GetModifierData(this, atomData);
