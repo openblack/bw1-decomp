@@ -16,6 +16,7 @@
 #include <Lionhead/LH3DLib/development/LH3DMath.h>          /* For TWO_PI */
 #include <Lionhead/LH3DLib/development/LHMatrix.h>          /* For struct LHMatrix */
 #include <Lionhead/LH3DLib/development/LHMatrixHelpers.h>   /* For LHMATRIX_NEGATE_VECTOR_Y */
+#include <Lionhead/LH3DLib/development/LHPointHelpers.h>    /* For ToBoxFraction */
 #include <Lionhead/LH3DLib/development/SubMeshDrawData.h>   /* For struct SubMeshDrawData */
 #include <LHALL/Released/Headers/LHReleasedOSFile.h>        /* For class LHReleasedOSFile */
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>                 /* For struct LHSys */
@@ -577,9 +578,7 @@ void TempleRoom::Draw()
 	LHPoint          boxMin = subMeshNames->Names[CurrentHitSubMesh].BoxMin;
 	LHPoint          boxMax = subMeshNames->Names[CurrentHitSubMesh].BoxMax;
 	HitUV = LH3DMesh::g_local_point;
-	HitUV.x = (HitUV.x - boxMin.x) / (boxMax.x - boxMin.x);
-	HitUV.y = (HitUV.y - boxMin.y) / (boxMax.y - boxMin.y);
-	HitUV.z = (HitUV.z - boxMin.z) / (boxMax.z - boxMin.z);
+	ToBoxFraction(HitUV, boxMin, boxMax);
 	if (MouseState == TEMPLE_ROOM_MOUSE_IDLE)
 	{
 		if (HitSubMesh != CurrentHitSubMesh)
