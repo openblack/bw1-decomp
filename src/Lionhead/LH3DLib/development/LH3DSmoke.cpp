@@ -12,7 +12,6 @@
 #include "LH3DSprite.h"                      /* For struct LH3DSprite */
 #include "LH3DTech.h"                        /* For class LH3DTech */
 #include "LH3DZSorter.h"                     /* For class LH3DZSorter */
-#include "LHPointHelpers.h"                  /* For GetDistanceSq */
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h> /* For LHFileLength, LHLoadData */
 #include "LHRandom.h"                        /* For Random */
 #include <math.h>                            /* For fabsf */
@@ -27,6 +26,10 @@
 #define LH3D_SMOKE_MAX_FRAME_TIME   100.0f
 #define LH3D_MIST_CYCLE_TIME        900
 #define LH3D_MIST_MIN_LIGHT         210
+
+// Inliner IL size: 92
+// BW1W120 inlined BW1M119 inlined
+inline float GetDistanceSq(const LHPoint& from, const LHPoint& to);
 
 // BW1W120 00e9a124 BW1M119 012d35e8 (LHCombined Release)
 float g_wind_hand_power;
@@ -107,6 +110,11 @@ void LH3DSmoke::AddDrawing()
 		                                   ((z - LH3DTech::g_camera.pos.z) * (z - LH3DTech::g_camera.pos.z))),
 		                                  0);
 	}
+}
+
+inline float GetDistanceSq(const LHPoint& from, const LHPoint& to)
+{
+	return (from.x - to.x) * (from.x - to.x) + (from.y - to.y) * (from.y - to.y) + (from.z - to.z) * (from.z - to.z);
 }
 
 void LH3DSmoke::Draw()
