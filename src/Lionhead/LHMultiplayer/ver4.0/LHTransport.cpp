@@ -14,12 +14,6 @@
 static LHErrorCode* LHLogErrorCodes = LHNetErrors;
 static char*        LHLogLibraryName = "MultiplayerLib";
 
-enum
-{
-	LH_REMOTE_THREAD_WAIT_TIMEOUT = 2000,
-	LH_REMOTE_THREAD_STOP_TIMEOUT = 5000,
-};
-
 // BW1W120 10023870 BW1M119 01117cb0 (LHCombined Release)
 void LHTransportRemoteThread(void* context);
 
@@ -535,7 +529,7 @@ bool32_t LHAsyncTransport::WaitForEvent(LH_NETEVENT_TYPE type, unsigned long tim
 		return false;
 
 	timer.Start();
-	do
+	for (;;)
 	{
 		if (!ResetEvent(DataToReadSignal))
 			return false;
@@ -545,10 +539,17 @@ bool32_t LHAsyncTransport::WaitForEvent(LH_NETEVENT_TYPE type, unsigned long tim
 			return true;
 		if (timeout <= (unsigned long)timer.MSeconds())
 			return false;
-		if (WaitForSingleObject(DataToReadSignal, timeout - timer.MSeconds()) != WAIT_OBJECT_0)
+		unsigned long remaining = timeout - timer.MSeconds();
+		DWORD         result = WaitForSingleObject(DataToReadSignal, remaining);
+		if (result != WAIT_OBJECT_0)
+		{
+			if (result == WAIT_TIMEOUT)
+				return false;
 			return false;
-	} while (!CheckForEvent(type));
-	return true;
+		}
+		if (CheckForEvent(type))
+			return true;
+	}
 }
 
 bool32_t LHAsyncTransport::WaitForEvent(unsigned long timeout)
@@ -755,14 +756,14 @@ void LHTransportRemoteThread(void* context)
 
 void LHTransportRemote::RemoteTransportThread()
 {
-	HANDLE signals[3];
-	signals[0] = DataWrittenSignal;
-	signals[1] = GetRemoteDataAvailableSignal();
-	signals[2] = ShutdownSignal;
+	HANDLE signals[_LH_REMOTE_SIGNAL_COUNT];
+	signals[LH_REMOTE_SIGNAL_DATA_WRITTEN] = DataWrittenSignal;
+	signals[LH_REMOTE_SIGNAL_DATA_AVAILABLE] = GetRemoteDataAvailableSignal();
+	signals[LH_REMOTE_SIGNAL_SHUTDOWN] = ShutdownSignal;
 
-	DWORD result = WaitForMultipleObjects(3, signals, FALSE, LH_REMOTE_THREAD_WAIT_TIMEOUT);
+	DWORD result = WaitForMultipleObjects(_LH_REMOTE_SIGNAL_COUNT, signals, FALSE, LH_REMOTE_THREAD_WAIT_TIMEOUT);
 	DWORD shutdown = WaitForSingleObject(ShutdownSignal, 0);
-	while (result != WAIT_OBJECT_0 + 2 && shutdown != WAIT_OBJECT_0)
+	while (result != WAIT_OBJECT_0 + LH_REMOTE_SIGNAL_SHUTDOWN && shutdown != WAIT_OBJECT_0)
 	{
 		if (result != WAIT_FAILED)
 		{
@@ -778,7 +779,7 @@ void LHTransportRemote::RemoteTransportThread()
 			{
 				switch (result)
 				{
-				case WAIT_OBJECT_0:
+				case WAIT_OBJECT_0 + LH_REMOTE_SIGNAL_DATA_WRITTEN:
 					if (WriteAllOutgoingQEvents() == LH_ERROR)
 					{
 						RemoteShutdown();
@@ -790,21 +791,21 @@ void LHTransportRemote::RemoteTransportThread()
 						return;
 					}
 					break;
-				case WAIT_OBJECT_0 + 1:
+				case WAIT_OBJECT_0 + LH_REMOTE_SIGNAL_DATA_AVAILABLE:
 					if (ProcessRemoteDataOrWrite() == LH_ERROR)
 					{
 						RemoteShutdown();
 						return;
 					}
 					break;
-				case WAIT_OBJECT_0 + 2:
+				case WAIT_OBJECT_0 + LH_REMOTE_SIGNAL_SHUTDOWN:
 					RemoteShutdown();
 					SetEvent(ThreadStoppedSignal);
 					return;
 				}
 			}
 		}
-		result = WaitForMultipleObjects(3, signals, FALSE, LH_REMOTE_THREAD_WAIT_TIMEOUT);
+		result = WaitForMultipleObjects(_LH_REMOTE_SIGNAL_COUNT, signals, FALSE, LH_REMOTE_THREAD_WAIT_TIMEOUT);
 		shutdown = WaitForSingleObject(ShutdownSignal, 0);
 	}
 	RemoteShutdown();
@@ -841,7 +842,7 @@ LH_RETURN LHTransportRemote::ProcessRemoteData()
 	if (result != LH_OK)
 		return LH_FAIL;
 
-	if (transportInfo.type != 0)
+	if (transportInfo.type != LH_TRANSPORT_TYPE_UNSPECIFIED)
 	{
 		LHTransportInfo localInfo;
 		GetTransportInfo(&localInfo, true);
@@ -1069,7 +1070,11 @@ HANDLE LHTransportUDP::GetRemoteDataAvailableSignal()
 LH_RETURN LHTransportUDP::Open(LHDynamicQueue<LHNetEvent*>* incoming, LHDynamicQueue<LHNetEvent*>* outgoing,
                                LHTransportInfo* transport_info)
 {
+#if defined(VERSION_BW1W100)
+	if (transport_info->type != LH_TRANSPORT_TYPE_UDP)
+#else
 	if (transport_info->type != LH_TRANSPORT_TYPE_UDP && transport_info->type != LH_TRANSPORT_TYPE_TCP)
+#endif
 		return LH_ERROR;
 
 	Socket = new LHSocketTCP;
@@ -1122,7 +1127,7 @@ bool LHTransportUDP::ReadyToWrite()
 
 LH_RETURN LHTransportUDP::ReadOnePacket(LHPacket** packet, LHTransportInfo* transport_info)
 {
-	return Socket->ReceiveUDPPacket(packet, (unsigned long)-1, transport_info);
+	return Socket->ReceiveUDPPacket(packet, INFINITE, transport_info);
 }
 
 LH_RETURN LHTransportUDP::WriteOnePacket(LHPacket* packet, LHTransportInfo* transport_info)
