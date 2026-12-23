@@ -18,7 +18,7 @@
 #include <Lionhead/LH3DLib/development/LHMatrixHelpers.h>   /* For LHMATRIX_NEGATE_VECTOR_Y */
 #include <Lionhead/LH3DLib/development/SubMeshDrawData.h>   /* For struct SubMeshDrawData */
 #include <LHALL/Released/Headers/LHReleasedOSFile.h>        /* For class LHReleasedOSFile */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>                 /* For struct LHSys */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>                 /* For struct LHSystem */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>                    /* For NEW */
 #include <Lionhead/LHLog/ver4.0/LHSPrintf.h>                /* For UNICODE_sprintf */
 
@@ -542,7 +542,7 @@ void TempleRoom::DrawHand()
 	if (DrawHandPending && !Temple::MultiplayerCitadel)
 	{
 		CHand* hand = GGame::g_game->MyInterface()->GetRenderHand();
-		if (hand != NULL && !FrontEnd::CursorOn && !(LHSys::GetMouse().ImageMode & LH_MOUSE_IMAGE_TYPE_ARROW))
+		if (hand != NULL && !FrontEnd::CursorOn && !(LHSystem::GetMouse().ImageMode & LH_MOUSE_IMAGE_TYPE_ARROW))
 		{
 			hand->PrepareForDrawing();
 			hand->DynamicShadow->SetColorSpecular(TEMPLE_ROOM_HAND_COLOUR, 0);
@@ -603,7 +603,7 @@ void TempleRoom::Draw()
 	}
 	HitLocalPoint = LH3DMesh::g_local_point;
 	HandPos = LH3DMesh::g_world_point;
-	LHCoord cursor = LHSys::GetMouse().Pos();
+	LHCoord cursor = LHSystem::GetMouse().Pos();
 	float   distance;
 	float   angle;
 	float   height;
