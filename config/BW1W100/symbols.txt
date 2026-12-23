@@ -33580,6 +33580,7 @@ _$S_008F6118 = .data:0x008F6118; // type:object size:0x4 scope:local
 _$S_008F611C = .data:0x008F611C; // type:object size:0x4 scope:local
 _$S_008F6124 = .data:0x008F6124; // type:object size:0x4 scope:local
 _$S_008F6128 = .data:0x008F6128; // type:object size:0x4 scope:local
+_$S_008F612C = .data:0x008F612C; // type:object size:0x4 scope:local
 _$S_008F6130 = .data:0x008F6130; // type:object size:0x4 scope:local
 _$S_008F6134 = .data:0x008F6134; // type:object size:0x4 scope:local
 _$S_008F6138 = .data:0x008F6138; // type:object size:0x4 scope:local

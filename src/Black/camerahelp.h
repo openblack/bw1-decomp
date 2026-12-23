@@ -77,6 +77,7 @@ enum CAMERA_FEATURE
 	                        CAMERA_FEATURE_EDGE_SCROLL,
 };
 
+#define CAMERA_HELP_TEXTURE_PATH "data\\textures\\"
 #define CAMERA_HELP_BOX_DISTANCE 100.0f
 
 #define CAMERA_HELP_KEY_TEXEL(pixel)      (((pixel) + 0.5f) / LH3D_ATMOS_TEXTURE_SIZE)
@@ -289,7 +290,6 @@ enum CAMERA_EDITOR_ACTION
 #define CAMERA_EDITOR_WINDOW_MESSAGE(message) (CAMERA_EDITOR_WINDOW_MESSAGE_BASE + (message))
 #define CAMERA_EDITOR_FLY_TIME                0.3f
 
-#define CEMARKER_NAME_LENGTH         0x80
 #define CEMARKER_FIND_DISTANCE       0.01f
 #define CEMARKER_LABEL_SIZE          16.0f
 #define CEMARKER_LABEL_HEIGHT        2000.0f
@@ -303,7 +303,7 @@ class CEMarker
 {
 public:
 	CEMarker* Next;
-	char      Name[CEMARKER_NAME_LENGTH];
+	char      Name[0x80];
 	uint32_t  Colour;
 	LHPoint   Pos;
 	float     Scale;
