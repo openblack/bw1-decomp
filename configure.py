@@ -1588,7 +1588,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/VillagerChild.cpp"),
             GameCodeObject(Matching, "Black/VillagerCivic.cpp"),
             GameCodeObject(Matching, "Black/VillagerDance.cpp"),
-            GameCodeObject(NonMatching, "Black/VillagerFarmer.cpp"),
+            GameCodeObject(Matching, "Black/VillagerFarmer.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerFireman.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerFisherman.cpp"),
             GameCodeObject(Matching, "Black/VillagerFood.cpp"),
