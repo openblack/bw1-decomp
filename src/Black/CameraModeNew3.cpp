@@ -3649,7 +3649,7 @@ void CameraModeNew3::Update()
 					float   s = sin(angle) * radius;
 					float   c = cos(angle) * radius;
 					LHPoint candidate =
-						closest + LHPoint(s * toClosest.x + c * toClosest.z, 0.0f, s * -toClosest.z + c * toClosest.x);
+						closest + LHPoint(s * -toClosest.z + c * toClosest.x, 0.0f, s * toClosest.x + c * toClosest.z);
 					if (CameraExclusion::InsideInclusion(candidate, direction, NULL, NULL) == true)
 					{
 						closest = candidate;
