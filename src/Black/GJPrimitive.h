@@ -19,6 +19,15 @@ struct UVCoord
 {
 	// BW1W120 inlined BW1M119 013fa6c0
 	UVCoord() : U(0.0f), V(0.0f) {}
+	// BW1W120 inlined BW1M119 inlined
+	UVCoord(float u, float v) : U(u), V(v) {}
+
+	// BW1W120 0067fec0 BW1M119 inlined
+	UVCoord operator*(const float& rhs) const { return UVCoord(U * rhs, V * rhs); }
+	// BW1W120 0067fee0 BW1M119 inlined
+	UVCoord operator+(const UVCoord& rhs) const { return UVCoord(U + rhs.U, V + rhs.V); }
+	// BW1W120 0067ff00 BW1M119 inlined
+	UVCoord operator-(const UVCoord& rhs) const { return UVCoord(U - rhs.U, V - rhs.V); }
 
 	float U; /* 0x0 */
 	float V;
@@ -29,6 +38,8 @@ struct SLONGTriangle
 {
 	// BW1W120 0057d920 BW1M119 013fa990
 	SLONGTriangle() : A(0), B(0), C(0) {}
+	// BW1W120 inlined BW1M119 inlined
+	SLONGTriangle(long a, long b, long c) : A(a), B(b), C(c) {}
 
 	long A; /* 0x0 */
 	long B;

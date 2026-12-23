@@ -72,6 +72,8 @@ public:
 	static bool32_t ProcessLightningStrikes;
 	// BW1W120 00c029e8 BW1M119 0198a928
 	static bool32_t ProcessObjectArcs;
+	// BW1W120 00c029ec BW1M119 0198a92c
+	static bool32_t ExplosionsDestroyObjects;
 	// BW1W120 00c029f0 BW1M119 0198a930
 	static bool32_t RunGameLoop;
 	// BW1W120 00c029f4 BW1M119 0198a934
