@@ -5603,6 +5603,11 @@
 0x0075E761 padding_bytes 83c01450e8654de9ffb801000000c3  # VillagerDance
 0x0075E7D4 padding_bytes 50e8354de9ffb8e981ffffff  # VillagerDance
 0x0075E867 padding_bytes 4115e9ff5e83c40cc3  # VillagerDance
+0x0075E9D3 padding_bytes 00005fb801000000e987feffff  # VillagerFarmer
+0x0075EA1B padding_bytes e9b3ffffff  # VillagerFarmer
+0x0075ED04 padding_bytes 00005ec2040033c05ec20400  # VillagerFarmer
+0x0075F028 padding_bytes 00b8010000005ec3  # VillagerFarmer
+0x0075F141 padding_bytes 1c85c975ba5f5e5d33c05b83c440c3  # VillagerFarmer
 0x00760713 padding_bytes 00000000b8010000e995ffffff  # VillagerFood
 0x00760764 padding_bytes 0d68a3a100d91dc0afe300c3  # VillagerFood
 0x00760976 padding_bytes b801000000e9e4fdffff  # VillagerFood
