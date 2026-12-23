@@ -1759,6 +1759,12 @@
 0x0050D844 copy_run 0x0050D82B
 0x0050D863 copy_run 0x0050D844
 0x0050D898 jmp_run 0x0050D863
+0x00511893 jmp_run 0x00511832  # DanceLight
+0x005118E5 copy_run 0x00511893  # DanceLight
+0x005119B9 jmp_run 0x005118E5  # DanceLight
+0x00511A43 copy_run 0x005119B9  # DanceLight
+0x00511B0B call_rel32 0x00403C49  # DanceLight
+0x00511B38 jmp_run 0x00511B0B  # DanceLight
 0x00511D2B call_rel32 0x00403C49  # DanceShape
 0x00511E01 copy_run 0x00511D2B  # DanceShape
 0x00511E72 jmp_run 0x00511E01  # DanceShape

@@ -8,9 +8,11 @@
 #include <Lionhead/LHLib/ver5.0/LHLinkedList.h>   /* For class LHLinkedList */
 #include <re_common.h>                            /* For bool32_t */
 
-#define DANCE_LIGHT_BITMAP_SIZE        (6 * 6 * 3)
+#define DANCE_LIGHT_BITMAP_WIDTH       6
+#define DANCE_LIGHT_BITMAP_SIZE        (DANCE_LIGHT_BITMAP_WIDTH * DANCE_LIGHT_BITMAP_WIDTH * 3)
 #define DANCE_LIGHT_BITMAP_NAME_LENGTH 256
 #define DANCE_LIGHT_NOT_ATTACHED       0xffffffff
+#define DANCE_LIGHT_BRIGHTNESS_STEPS   10
 
 enum DANCE_LIGHT_BITMAP
 {
@@ -39,11 +41,11 @@ public:
 	bool32_t           Synchronised; /* 0x2c */
 	float              Brightness;
 
-	// BW1W120 00be8414
+	// BW1W120 00be8414 BW1M119 01970580
 	static char BitmapNames[DANCE_LIGHT_BITMAP_LAST][DANCE_LIGHT_BITMAP_NAME_LENGTH];
-	// BW1W120 00cc5ee0
+	// BW1W120 00cc5ee0 BW1M119 01b13504
 	static LHLinkedList<DanceLight*> AllLights;
-	// BW1W120 00cc5ee8
+	// BW1W120 00cc5ee8 BW1M119 01b13518
 	static void* Bitmaps[DANCE_LIGHT_BITMAP_LAST];
 
 	// Static methods
@@ -52,6 +54,10 @@ public:
 	static void CloseBitmaps();
 	// BW1W120 0050f7b0 BW1M119 012b1f80
 	static void InitialiseBitmaps();
+#ifndef VERSION_BW1W100
+	// BW1W120 0050f810 BW1M119 null
+	static void DrawAll();
+#endif
 
 	// Constructors
 

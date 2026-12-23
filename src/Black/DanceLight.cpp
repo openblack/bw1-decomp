@@ -6,14 +6,21 @@
 
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h> /* For LHLoadData */
 
+#include <Lionhead/LH3DLib/development/DynamicLightAndShadow.h> /* For class DynamicLightAndShadow */
+
+#include "Game.h"           /* For class GGame */
 #include "GroupBehaviour.h" /* For class GroupBehaviour */
 #include "Landscape.h"      /* For class GLandscape */
 
 char DanceLight::BitmapNames[DANCE_LIGHT_BITMAP_LAST][DANCE_LIGHT_BITMAP_NAME_LENGTH] = {
 	"DanceLightRed", "DanceLightGreen", "DanceLightYellow", "DanceLightBlue", "DanceLightWhite",
 };
-LHLinkedList<DanceLight*> DanceLight::AllLights;
+
+// BW1W120 00be8914 BW1M119 null
+static float              BrightnessTable[DANCE_LIGHT_BRIGHTNESS_STEPS] = {1.0f, 0.9f, 0.8f, 0.7f, 0.6f,
+                                                                           0.5f, 0.6f, 0.7f, 0.8f, 0.9f};
 void*                     DanceLight::Bitmaps[DANCE_LIGHT_BITMAP_LAST];
+LHLinkedList<DanceLight*> DanceLight::AllLights;
 
 DanceLight::DanceLight(GroupBehaviour* behaviour)
 {
@@ -72,3 +79,36 @@ void DanceLight::InitialiseBitmaps()
 		LHLoadData(path, Bitmaps[i], DANCE_LIGHT_BITMAP_SIZE, NULL);
 	}
 }
+
+#ifndef VERSION_BW1W100
+void DanceLight::DrawAll()
+{
+	for (LHLinkedNode<DanceLight*>* node = AllLights.GetStart(); node != NULL; node = node->next.Get())
+	{
+		DanceLight* light = node->payload;
+		if (light->On)
+		{
+			if (light->Synchronised)
+			{
+				uint32_t index = (uint32_t)(int)light->Behaviour->Time % DANCE_LIGHT_BRIGHTNESS_STEPS;
+				float    brightness = BrightnessTable[index];
+				float    direction = 0.0f;
+				if (index < DANCE_LIGHT_BRIGHTNESS_STEPS / 2)
+				{
+					direction = -0.1f;
+				}
+				else if (index > DANCE_LIGHT_BRIGHTNESS_STEPS / 2)
+				{
+					direction = 0.1f;
+				}
+				light->Brightness = (brightness + direction * GGame::g_game->TurnFraction) * 0.7f;
+			}
+			LHPoint point = light->LastPos + (light->Pos - light->LastPos) * GGame::g_game->TurnFraction;
+			point.x += 10.0f;
+			point.z += 10.0f;
+			DynamicLightAndShadow::AddLight(&point, (uint8_t*)Bitmaps[light->Bitmap], DANCE_LIGHT_BITMAP_WIDTH, true,
+			                                light->Brightness, DynamicLightAndShadow::LIGHT_TYPE_LIGHT, false);
+		}
+	}
+}
+#endif
