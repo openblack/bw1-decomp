@@ -8,6 +8,8 @@
 
 #include <Lionhead/LHLib/ver5.0/LHWin.h> /* For operator new(size_t, const char*, uint32_t) */
 
+int EditorIconPlace::ItemIndent = EDITOR_ICON_PLACE_ITEM_INDENT;
+
 EditorIconPlace::EditorIconPlace()
 {
 	Slider = NULL;

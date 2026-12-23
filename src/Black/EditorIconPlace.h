@@ -10,10 +10,14 @@
 
 #define EDITOR_ICON_PLACE_SLIDER_WIDTH 13
 #define EDITOR_ICON_PLACE_SLIDER_MAX   100
+#define EDITOR_ICON_PLACE_ITEM_INDENT  12
 
 class EditorIconPlace
 {
 public:
+	// BW1W120 00be92f8 BW1M119 null
+	static int ItemIndent;
+
 	EditorIconBase*                  Owner; /* 0x0 */
 	EditorIconSlider<unsigned long>* Slider;
 	unsigned long                    ScrollPosition;

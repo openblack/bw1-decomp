@@ -8,7 +8,8 @@
 
 #include <Lionhead/LHLib/ver5.0/LHWin.h> /* For operator new(size_t, const char*, uint32_t) */
 
-int EditorIconPDM::ItemIndent = EDITOR_ICON_PDM_ITEM_INDENT;
+// BW1W120 00cc63cc BW1M119 null
+static uint32_t UnusedStatic[2] = {0};
 
 EditorIconPDM::EditorIconPDM(LHRegion* region, char* text, int reserved, unsigned long flags)
 	: EditorIconBool(LHRegion(region->X1(), region->Y1(), region->Width(), TextHeight), Open, text, NULL, flags)
@@ -77,24 +78,20 @@ void EditorIconPDM::SetRegion(EditorIconPlace& place)
 	EditorIconShow::SetRegion(Place);
 	if (Open)
 	{
-		Place.X += ItemIndent;
+		Place.X += EditorIconPlace::ItemIndent;
 		EditorIconShow* item = NULL;
 		while ((item = Items.FindNext(item)) != NULL)
 		{
 			item->SetRegion(Place);
 		}
-		Place.X -= ItemIndent;
+		Place.X -= EditorIconPlace::ItemIndent;
 	}
 	place.Y = Place.Y;
 }
 
 bool32_t EditorIconPDM::HasText(const char* text)
 {
-	if (Text != NULL && strcmp(text, Text) == 0)
-	{
-		return true;
-	}
-	return false;
+	return Text != NULL && strcmp(text, Text) == 0;
 }
 
 EditorIconPDM* EditorIconPDM::AddPDM(char* text, int reserved, unsigned long flags)
