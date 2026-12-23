@@ -1368,7 +1368,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/LHNetBase.cpp"),
             GameCodeObject(NonMatching, "Black/Living.cpp"),
             GameCodeObject(NonMatching, "Black/LivingProjectile.cpp"),
-            GameCodeObject(NonMatching, "Black/LivingReaction.cpp"),
+            GameCodeObject(Matching, "Black/LivingReaction.cpp"),
             GameCodeObject(Matching, "Black/LivingStates.cpp", pch=False),
             GameCodeObject(Matching, "Black/LoaderAnon.cpp"),
             GameCodeObject(Matching, "Black/LoadingScreen.cpp", pch=False),
