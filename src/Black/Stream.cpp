@@ -22,11 +22,24 @@
 #include "Setup.h"      /* For class GSetup */
 #include "Utils.h"      /* For class GUtils */
 
-// BW1W120 00da0a0c BW1M119 null
+// BW1W120 00da0a0c BW1M119 01a6ac64
 static long StreamSaveIndex;
 
 // BW1W120 007341e0 BW1M119 0115c1c0
 void CreateRiver(LHPoint* points, long count);
+
+GStream::GStream(const MapCoords& coords)
+{
+	GGame::g_game->GameLists.streams.AddToFirst(this);
+	NumSegments = 0;
+	CallVirtualFunctionsForCreation();
+}
+
+GStream::GStream(unsigned long id)
+{
+	ID = id;
+	GGame::g_game->GameLists.streams.AddToFirst(this);
+}
 
 void GStream::ToBeDeleted(bool32_t delete_now)
 {
@@ -46,6 +59,20 @@ GStreamPoint::GStreamPoint(LHPoint pos)
 	Pos = pos;
 }
 
+void GStream::RemovePoint(GStreamPoint* point)
+{
+	Points.Remove(point);
+	if (Points.count == 0)
+	{
+		delete this;
+	}
+}
+
+void GStream::CallVirtualFunctionsForCreation()
+{
+	CallVirtualFunctionsForCreation(*(const MapCoords*)NULL);
+}
+
 void GStream::CallVirtualFunctionsForCreation(const MapCoords& coords)
 {
 	int count = 0;
@@ -63,6 +90,16 @@ void GStream::CallVirtualFunctionsForCreation(const MapCoords& coords)
 	}
 	CreateRiver(points, count);
 }
+
+void GStream::ProcessAll()
+{
+	for (GStream* stream = GGame::g_game->GameLists.streams.head; stream != NULL; stream = stream->next)
+	{
+		stream->Process();
+	}
+}
+
+void GStream::Process() {}
 
 GStream* GStream::FindNearestPosTo(MapCoords& pos, MapCoords& nearest_pos, float max_distance)
 {
@@ -89,6 +126,57 @@ GStream* GStream::FindNearestPosTo(MapCoords& pos, MapCoords& nearest_pos, float
 	return NULL;
 }
 
+bool GStream::RemoveNearestPoint(const MapCoords& pos, float max_distance)
+{
+	GStreamPoint* nearest = NULL;
+	GStream*      found = NULL;
+	LHPoint       posPoint;
+	GLandscape::ConvertMapCoordToLandscapePoint(pos, posPoint);
+	for (GStream* stream = GGame::g_game->GameLists.streams.head; stream != NULL; stream = stream->next)
+	{
+		for (GStreamPoint* point = stream->Points.head; point != NULL; point = point->next)
+		{
+			float distance = GUtils::GetDistance(point->Pos, posPoint);
+			if (distance < max_distance)
+			{
+				max_distance = distance;
+				nearest = point;
+				found = stream;
+			}
+		}
+	}
+	if (nearest != NULL)
+	{
+		found->RemovePoint(nearest);
+		return true;
+	}
+	return false;
+}
+
+bool GStream::IsPointNear(const MapCoords& pos, float max_distance)
+{
+	GStreamPoint* nearest = NULL;
+	LHPoint       posPoint;
+	GLandscape::ConvertMapCoordToLandscapePoint(pos, posPoint);
+	for (GStream* stream = GGame::g_game->GameLists.streams.head; stream != NULL; stream = stream->next)
+	{
+		for (GStreamPoint* point = stream->Points.head; point != NULL; point = point->next)
+		{
+			float distance = GUtils::GetDistance(point->Pos, posPoint);
+			if (distance < max_distance)
+			{
+				max_distance = distance;
+				nearest = point;
+			}
+		}
+	}
+	if (nearest != NULL)
+	{
+		return true;
+	}
+	return false;
+}
+
 bool32_t GStream::SaveAll(LHOSFile& file)
 {
 	StreamSaveIndex = 0;
@@ -97,6 +185,14 @@ bool32_t GStream::SaveAll(LHOSFile& file)
 		stream->SaveObject(file, *(const MapCoords*)NULL);
 	}
 	return true;
+}
+
+void GStream::CreateAll()
+{
+	for (GStream* stream = GGame::g_game->GameLists.streams.head; stream != NULL; stream = stream->next)
+	{
+		stream->CallVirtualFunctionsForCreation();
+	}
 }
 
 uint32_t GStream::SaveObject(LHOSFile& file, const MapCoords& coords)
@@ -158,7 +254,7 @@ void CreateRiver(LHPoint* points, long count)
 		delta.Sub(LHPoint(&points[i]));
 		object->SetMesh(riverMesh, NULL, NULL);
 		object->SetPosition(points[i], angle, 1.0f);
-		object->matrix.GetVectorX() *= delta.GetNorme() * (1.0f / STREAM_RIVER_MESH_LENGTH);
+		object->matrix.GetVectorX() *= delta.GetNorme() / STREAM_RIVER_MESH_LENGTH;
 		LH3DJustFootPrint* footPrint = LH3DJustFootPrint::Create(object);
 		if (footPrint != NULL)
 		{
@@ -176,6 +272,18 @@ bool32_t GStream::Save(GameOSFile& file)
 		file.WriteSafeElements(Points);
 		file.WriteSafe(ID);
 		file.WriteSafe(NumSegments);
+		return true;
+	}
+	return false;
+}
+
+bool32_t GStream::Load(GameOSFile& file)
+{
+	if (GameThing::Load(file))
+	{
+		file.ReadSafeElements(Points);
+		file.ReadSafe(ID);
+		file.ReadSafe(NumSegments);
 		return true;
 	}
 	return false;

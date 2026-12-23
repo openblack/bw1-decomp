@@ -11,6 +11,7 @@
 #include <Lionhead/LHLib/ver5.0/LHLinkedList.h>      /* For struct LHLinkedList */
 #include <Lionhead/LHLib/ver5.0/LHListHead.h>        /* For struct LHListHead */
 #include <Lionhead/LHLib/ver5.0/LHStack.h>           /* For class LHStack */
+#include <Lionhead/LHLib/ver5.0/LHWin.h>             /* For NEW */
 
 #include <re_common.h> /* For bool32_t */
 
@@ -63,6 +64,11 @@ class TownDesire;
 class TSphere;
 struct MapCoords;
 struct PSysProcessInfo;
+
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 1)
+#endif
 
 #define TEMPORARY_FILE_EXTENSION ".tmp"
 
@@ -311,6 +317,25 @@ public:
 			element->next = NULL;
 			list.AddToLast(element);
 			count = count - 1;
+		}
+		return true;
+	}
+	// BW1W120 inlined BW1M119 inlined
+	template <typename T> bool32_t ReadSafeElements(LHListHead<T>& list)
+	{
+		if (!ReadEnabled)
+		{
+			return false;
+		}
+		long count;
+		ReadIt(count);
+		while (count > 0)
+		{
+			T* element = NEW(244) T;
+			ReadIt(*element);
+			element->next = NULL;
+			list.AddToLast(element);
+			count--;
 		}
 		return true;
 	}
@@ -956,29 +981,29 @@ public:
 	void WriteSafe(const BaseCollectionModifierData* const& ptr) { WriteSafe((PSysBase* const&)ptr); }
 	// BW1W120 inlined BW1M119 0148d920
 	void WriteSafe(const BaseAtomModifierData* const& ptr) { WriteSafe((PSysBase* const&)ptr); }
-	// BW1W120 inlined BW1M119 01305880
+	// BW1W120 inlined BW1M119 013055d0
 	void ReadSafe(Object* const& ptr) { ReadSafe((GameThing*&)ptr); }
-	// BW1W120 inlined BW1M119 014896f0
+	// BW1W120 inlined BW1M119 01422600
 	void ReadSafe(Creature* const& ptr) { ReadSafe((GameThing*&)ptr); }
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 inlined BW1M119 01424460
 	void ReadSafe(MagicFireBall* const& ptr) { ReadSafe((GameThing*&)ptr); }
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 inlined BW1M119 01423570
 	void ReadSafe(GameThingWithPos* const& ptr) { ReadSafe((GameThing*&)ptr); }
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 inlined BW1M119 01426a40
 	void ReadSafe(GPlayer* const& ptr) { ReadSafe((GameThing*&)ptr); }
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 inlined BW1M119 01426480
 	void ReadSafe(PSysSound* const& ptr) { ReadSafe((GameThing*&)ptr); }
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 inlined BW1M119 014256e0
 	void ReadSafe(const ParticleCreator* const& ptr) { ReadSafe((Persistent*&)ptr); }
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 inlined BW1M119 01426190
 	void ReadSafe(const AtomCollectionModifier* const& ptr) { ReadSafe((Persistent*&)ptr); }
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 inlined BW1M119 01426550
 	void ReadSafe(const AtomCollection* const& ptr) { ReadSafe((PSysBase*&)ptr); }
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 inlined BW1M119 014260c0
 	void ReadSafe(const AtomCore* const& ptr) { ReadSafe((PSysBase*&)ptr); }
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 inlined BW1M119 01426120
 	void ReadSafe(const BaseCollectionModifierData* const& ptr) { ReadSafe((PSysBase*&)ptr); }
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 inlined BW1M119 014264e0
 	void ReadSafe(const BaseAtomModifierData* const& ptr) { ReadSafe((PSysBase*&)ptr); }
 	// BW1W120 inlined BW1M119 0148d6c0
 	void WriteSafe(PSysSound* const& ptr) { WriteSafe(reinterpret_cast<GameThing* const&>(ptr)); }
@@ -1091,5 +1116,8 @@ template <class T> inline void LoadList(GameOSFile& file, LHLinkedList<T>& list)
 		}
 	}
 }
+
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) (line)
 
 #endif /* BW1_DECOMP_GAME_OS_FILE_INCLUDED_H */
