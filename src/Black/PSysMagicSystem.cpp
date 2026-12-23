@@ -168,6 +168,15 @@ bool UR_ManaPathNew::ModifyAtomCollection(AtomCollection* collection) const
 	return true;
 }
 
+inline float LinterpRange(float x, float x0, float x1, float y0, float y1)
+{
+	if (x >= x0 && x <= x1)
+	{
+		return y0 + (x - x0) * (y1 - y0) / (x1 - x0);
+	}
+	return x < x0 ? y0 : y1;
+}
+
 void UR_ManaPathNew::UpdatePos(AtomCore* core, AtomData* data) const
 {
 	float age = core->GetAtomAge();
@@ -179,7 +188,7 @@ void UR_ManaPathNew::UpdatePos(AtomCore* core, AtomData* data) const
 	{
 		data->PathFraction = age / TimeToTravel;
 	}
-	float   fraction = CLAMPED(data->PathFraction, 0.0f, 1.0f);
+	float   fraction = boundf(0.0f, data->PathFraction, 1.0f);
 	LHPoint pos;
 	if (UseConstantSpeed)
 	{
@@ -194,15 +203,14 @@ void UR_ManaPathNew::UpdatePos(AtomCore* core, AtomData* data) const
 		float noise = Noise::VSNoise1To1(data->NoiseFrequency * data->Distance * fraction + data->NoiseOffset);
 		if (fraction < MANA_PATH_NOISE_FADE_IN)
 		{
-			noise *= fraction >= 0.0f ? fraction / MANA_PATH_NOISE_FADE_IN : 0.0f;
+			noise *= LinterpRange(fraction, 0.0f, MANA_PATH_NOISE_FADE_IN, 0.0f, 1.0f);
 		}
 		else if (fraction > ManaPathNoiseFadeOut)
 		{
-			noise *= fraction <= 1.0f ? 1.0f - (fraction - ManaPathNoiseFadeOut) / MANA_PATH_NOISE_FADE_IN : 0.0f;
+			noise *= LinterpRange(fraction, ManaPathNoiseFadeOut, 1.0f, 1.0f, 0.0f);
 		}
 		noise *= data->NoiseAmplitude;
-		pos.x += noise * data->Side.x;
-		pos.z += noise * data->Side.z;
+		pos += data->Side * noise;
 		pos.y = LH3DIsland::GetAltitude(pos) + Height;
 	}
 	core->LocalPos = pos;
