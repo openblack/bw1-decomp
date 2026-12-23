@@ -14,6 +14,7 @@
 #include "ControlMap.h"        /* For class ControlMap */
 #include "Game.h"              /* For class GGame */
 #include "GameTimeConstants.h" /* For SecondsPerYear */
+#include "Setup.h"             /* For SCRIPT_TEXT_NON_BREAKING_SPACE */
 
 #define TEMPLE_ROOM_SCROLL_TEXT_WIDTH 230
 
@@ -153,7 +154,7 @@ void TempleRoom::SeeIfAnyCuttingUpOfTheTextNeedsDoing(wchar_t* text, wchar_t* ne
 			{
 				while (i < length && !iswspace(line[i]))
 				{
-					line[i] = TEMPLE_ROOM_MARKUP_HIDDEN;
+					line[i] = SCRIPT_TEXT_NON_BREAKING_SPACE;
 					i++;
 				}
 			}
@@ -170,14 +171,14 @@ void TempleRoom::SeeIfAnyCuttingUpOfTheTextNeedsDoing(wchar_t* text, wchar_t* ne
 			uint32_t cut = wcslen(line) * ratio;
 			for (uint32_t j = 0; j < wcslen(line); j++)
 			{
-				if ((line[j] == L' ' || line[j] == TEMPLE_ROOM_MARKUP_HIDDEN) && (float)j / wcslen(line) < ratio)
+				if ((line[j] == L' ' || line[j] == SCRIPT_TEXT_NON_BREAKING_SPACE) && (float)j / wcslen(line) < ratio)
 				{
 					cut = j;
 				}
 			}
 			wcsncat(new_text, line, cut);
 			AddNewLine(new_text);
-			if (line[cut] == L' ' || line[cut] == TEMPLE_ROOM_MARKUP_HIDDEN)
+			if (line[cut] == L' ' || line[cut] == SCRIPT_TEXT_NON_BREAKING_SPACE)
 			{
 				cut++;
 			}
@@ -192,8 +193,8 @@ void TempleRoom::SeeIfAnyCuttingUpOfTheTextNeedsDoing(wchar_t* text, wchar_t* ne
 	if (gesture >= 0)
 	{
 		wchar_t marker[3];
-		marker[0] = TEMPLE_ROOM_MARKUP_GESTURE;
-		marker[1] = gesture + TEMPLE_ROOM_MARKUP_NUMBER_BASE;
+		marker[0] = TEMPLE_ROOM_LINE_MARK_GESTURE;
+		marker[1] = gesture + TEMPLE_ROOM_NUMBER_CHAR_BASE;
 		marker[2] = L'\0';
 		wcscat(new_text, marker);
 		AddNewLine(new_text);
@@ -202,8 +203,8 @@ void TempleRoom::SeeIfAnyCuttingUpOfTheTextNeedsDoing(wchar_t* text, wchar_t* ne
 	if (key >= 0)
 	{
 		wchar_t marker[3];
-		marker[0] = TEMPLE_ROOM_MARKUP_KEY;
-		marker[1] = key + TEMPLE_ROOM_MARKUP_NUMBER_BASE;
+		marker[0] = TEMPLE_ROOM_LINE_MARK_KEY;
+		marker[1] = key + TEMPLE_ROOM_NUMBER_CHAR_BASE;
 		marker[2] = L'\0';
 		wcscat(new_text, marker);
 		AddNewLine(new_text);

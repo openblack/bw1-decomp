@@ -379,18 +379,18 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 		text = GetNextScrollLine(text);
 		if (text != NULL)
 		{
-			if (ScrollLine[0] == TEMPLE_ROOM_MARKUP_GESTURE || ScrollLine[0] == TEMPLE_ROOM_MARKUP_KEY)
+			if (ScrollLine[0] == TEMPLE_ROOM_LINE_MARK_GESTURE || ScrollLine[0] == TEMPLE_ROOM_LINE_MARK_KEY)
 			{
 				wchar_t  token[16];
 				bool32_t isKey;
-				if (ScrollLine[0] == TEMPLE_ROOM_MARKUP_KEY)
+				if (ScrollLine[0] == TEMPLE_ROOM_LINE_MARK_KEY)
 				{
-					swprintf(token, L"$m%d", ScrollLine[1] - TEMPLE_ROOM_MARKUP_NUMBER_BASE);
+					swprintf(token, L"$m%d", ScrollLine[1] - TEMPLE_ROOM_NUMBER_CHAR_BASE);
 					isKey = true;
 				}
 				else
 				{
-					swprintf(token, L"$g%d", ScrollLine[1] - TEMPLE_ROOM_MARKUP_NUMBER_BASE);
+					swprintf(token, L"$g%d", ScrollLine[1] - TEMPLE_ROOM_NUMBER_CHAR_BASE);
 					isKey = false;
 				}
 				if (ScrollLineCounter > firstLine)
