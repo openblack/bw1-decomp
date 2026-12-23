@@ -83,7 +83,7 @@ LH3DSmoke* LH3DSmoke::Create(const LHPoint* position)
 		smoke->Velocity[i].Set(0.0f, 0.0f, 0.0f);
 	}
 	smoke->State = LH3D_SMOKE_STATE_EMITTING;
-	smoke->material = g_smoke_mat;
+	smoke->SetMaterial(g_smoke_mat);
 	return smoke;
 }
 
