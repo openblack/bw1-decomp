@@ -12,7 +12,7 @@
 #include <Lionhead/LH3DLib/development/LH3DZSorter.h>       /* For struct LH3DZSorter */
 #include <Lionhead/LHAudio/ver7.0/LH_SamplePlayOptions.h>   /* For struct LH_SamplePlayOptions */
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>                /* For LHFileLength and LHLoadData */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>                 /* For LHSys */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>                 /* For struct LHSystem */
 #include <Lionhead/LHLog/ver4.0/LHSPrintf.h>                /* For LHSPrintf */
 
 #include "ParticleConstants.h"   /* For ParticleZeroPoint */
@@ -1245,11 +1245,11 @@ void DisplayGesture::GetRectangle(long index, LHPoint* top_left, LHPoint* bottom
 {
 	top_left->x =
 		(1.0f - ((DisplayGestureSize + DisplayGestureGap) * index + DisplayGestureSize + DisplayGestureMargin)) *
-		LHSys::TheSystem.screen.width;
+		LHSystem::GetScreen().width;
 	bottom_right->x = (1.0f - ((DisplayGestureSize + DisplayGestureGap) * index + DisplayGestureMargin)) *
-	                  LHSys::TheSystem.screen.width;
-	top_left->y = LHSys::TheSystem.screen.height - LHSys::TheSystem.screen.width * DisplayGestureSize;
-	bottom_right->y = LHSys::TheSystem.screen.height;
+	                  LHSystem::GetScreen().width;
+	top_left->y = LHSystem::GetScreen().height - LHSystem::GetScreen().width * DisplayGestureSize;
+	bottom_right->y = LHSystem::GetScreen().height;
 	top_left->z = 0.0f;
 	bottom_right->z = 0.0f;
 }
