@@ -41,11 +41,11 @@ public:
 	bool32_t           Synchronised; /* 0x2c */
 	float              Brightness;
 
-	// BW1W120 00be8414
+	// BW1W120 00be8414 BW1M119 01970580
 	static char BitmapNames[DANCE_LIGHT_BITMAP_LAST][DANCE_LIGHT_BITMAP_NAME_LENGTH];
-	// BW1W120 00cc5ee0
+	// BW1W120 00cc5ee0 BW1M119 01b13504
 	static LHLinkedList<DanceLight*> AllLights;
-	// BW1W120 00cc5ee8
+	// BW1W120 00cc5ee8 BW1M119 01b13518
 	static void* Bitmaps[DANCE_LIGHT_BITMAP_LAST];
 
 	// Static methods
