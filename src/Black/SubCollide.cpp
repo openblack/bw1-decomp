@@ -4,6 +4,7 @@
 
 #include <Lionhead/LH3DLib/development/LH3DIsland.h> /* For struct LH3DIsland */
 
+#include "Game.h"          /* For class GGame */
 #include "MobileWallHug.h" /* For struct SubCollideBlockPos */
 
 bool32_t IsSlopeTOM(long x, long z)
@@ -42,4 +43,66 @@ SubCollideBlockPos SubCollideBlockPos::MakeSubCollideBlockPos(MapCoords& coords)
 	blockPos.x = (coords.CellX << 3) + (coords.FractionX >> 13);
 	blockPos.z = (coords.CellZ << 3) + (coords.FractionZ >> 13);
 	return blockPos;
+}
+
+int SubCollideBlockPos::GetCellX() const
+{
+	return x >> 3;
+}
+
+int SubCollideBlockPos::GetCellZ() const
+{
+	return z >> 3;
+}
+
+int SubCollideBlockPos::GetBlockInCellX() const
+{
+	return x % 8;
+}
+
+int SubCollideBlockPos::GetBlockInCellZ() const
+{
+	return z % 8;
+}
+
+uint16_t& SubCollideBlockPos::X()
+{
+	return x;
+}
+
+uint16_t& SubCollideBlockPos::Z()
+{
+	return z;
+}
+
+SUB_COLLIDE_RESULT SubCollideBlockPos::Collide(int) const
+{
+	if (!GGame::g_game->map.InBounds(GetCellX(), GetCellZ()))
+	{
+		return SUB_COLLIDE_RESULT_WATER;
+	}
+	if (IsSlopeTOM(GetCellX(), GetCellZ()))
+	{
+		return SUB_COLLIDE_RESULT_SLOPE;
+	}
+	MapCell* cell = GGame::g_game->map.ToMap(GetCellX(), GetCellZ());
+	if (LH3DIsland::IsWater(GetCellX(), GetCellZ()))
+	{
+		return SUB_COLLIDE_RESULT_WATER;
+	}
+	int collide = cell->CollideWithFixe(ToMapCoords(0.0f));
+	if (collide & COLLIDE_TYPE_FIXED)
+	{
+		return SUB_COLLIDE_RESULT_FIXED;
+	}
+	return SUB_COLLIDE_RESULT_CLEAR;
+}
+
+MapCoords SubCollideBlockPos::ToMapCoords(float altitude) const
+{
+	MapCoords coords;
+	coords.x = x * MAP_COORDS_UNITS_PER_BLOCK + MAP_COORDS_UNITS_PER_BLOCK / 2;
+	coords.z = z * MAP_COORDS_UNITS_PER_BLOCK + MAP_COORDS_UNITS_PER_BLOCK / 2;
+	coords.altitude = altitude;
+	return coords;
 }
