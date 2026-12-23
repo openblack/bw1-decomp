@@ -533,7 +533,7 @@ UR_LightSheetOnObject::AtomData::AtomData(const AtomCollectionModifier* modifier
 
 UR_LightSheetOnObject::UR_LightSheetOnObject(PersistentOwner* owner) : AtomCreateRule(owner)
 {
-	Flags ^= 4;
+	Flags ^= PSYS_MODIFIER_FLAGS_CREATES_ATOMS;
 	RadiusFP = NULL;
 	DefaultRadius = 20.0f;
 	NumAtoms = 1;
@@ -630,7 +630,7 @@ void UR_VolFXOnObject::AtomData::Init()
 
 UR_VolFXOnObject::UR_VolFXOnObject(PersistentOwner* owner) : AtomCreateRule(owner)
 {
-	Flags ^= 4;
+	Flags ^= PSYS_MODIFIER_FLAGS_CREATES_ATOMS;
 	MatInd = 2;
 	AnimSpeedU = 0.25f;
 	AnimSpeedV = 0.16f;
