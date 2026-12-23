@@ -16,8 +16,10 @@
 #include <Lionhead/LHLib/ver5.0/LHKey.h>    /* For LH_MOD_CTRL */
 #include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys */
 
+#ifndef VERSION_BW1WCI
 // BW1W120 00c5e198 BW1M119 null
 static uint32_t UnusedStatic = 0;
+#endif
 
 const float MinPitch = -QUARTER_PI_F;
 const float MaxPitch = PI_F * 7 / 16;
@@ -216,12 +218,12 @@ void CameraModeTwoObjects::ProcessKeyMovement(uint16_t key)
 		{
 			Heading -= horizontal * PI_F / LHSys.screen.width;
 			float pitch = Pitch - vertical * PitchSpeed;
-			Pitch = pitch > MinPitch ? (pitch < MaxPitch ? pitch : MaxPitch) : MinPitch;
+			Pitch = CLAMPED(pitch, MinPitch, MaxPitch);
 		}
 	}
 
 	if (GGame::g_game->MyInterface()->HandState.hand_state == HAND_STATE_GRIP_LANDSCAPE)
 	{
-		new ("C:\\dev\\MP\\Black\\CameraModeTwoObjects.cpp", 209) CameraModeNew3(camera);
+		NEW(209) CameraModeNew3(camera);
 	}
 }

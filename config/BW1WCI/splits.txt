@@ -421,11 +421,17 @@ Black/CameraModeScript.cpp:
 	.bss        start:0x00CD1EBC end:0x00CD1EC0
 
 Black/CameraModeTwoObjects.cpp:
-	.text       start:0x00469A60 end:0x0046C130
-	.rdata      start:0x008F3EA8 end:0x008F5204
-	.rdata$r    start:0x00A19398 end:0x00A194AC
+	.text       start:0x00469A60 end:0x0046A3D0
+	.rdata      start:0x008F3EA8 end:0x008F3F2C
+	.rdata$r    start:0x00A19398 end:0x00A193E4
+	.data       start:0x00A3E298 end:0x00A3E2F0
+
+Black/Cannon.cpp:
+	.text       start:0x0046A3D0 end:0x0046C130
+	.rdata      start:0x008F3F2C end:0x008F5204
+	.rdata$r    start:0x00A193E8 end:0x00A194AC
 	.CRT$XCU    start:0x00A361C0 end:0x00A361C4 align:4
-	.data       start:0x00A3E298 end:0x00A3E378
+	.data       start:0x00A3E2F0 end:0x00A3E378
 	.bss        start:0x00CD1EC0 end:0x00CD46E4
 
 Black/CarriedObject.cpp:

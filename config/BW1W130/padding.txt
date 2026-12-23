@@ -1044,6 +1044,12 @@
 0x00462573 jmp_run 0x00462548  # CameraModeScript
 0x00462607 copy_run 0x00462573  # CameraModeScript
 0x0046264B call_rel32 0x00403C49  # CameraModeScript
+0x00462736 padding_bytes 514833c085e90bffffff  # CameraModeTwoObjects
+0x0046277A padding_bytes b8e9b6ffffff  # CameraModeTwoObjects
+0x00462854 padding_bytes 510cc7411c0100e918ffffff  # CameraModeTwoObjects
+0x004628A3 padding_bytes e884f4fdff5f8bc65e5bc20c00  # CameraModeTwoObjects
+0x00462DF7 padding_bytes f80175eee9a3faffff  # CameraModeTwoObjects
+0x00462FC1 padding_bytes d99e8c0000005e5d81c4c0000000c3  # CameraModeTwoObjects
 0x00463399 jmp_run 0x00462FC1  # CarriedObject
 0x004633E4 copy_run 0x00463399  # CarriedObject
 0x00463413 jmp_run 0x004633E4  # Citadel

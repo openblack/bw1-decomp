@@ -37,7 +37,13 @@ public:
 	// BW1W120 00462330 BW1M119 011b3490
 	virtual void ProcessKeyMovement(uint16_t key);
 	// BW1W120 00461c50 BW1M119 011b3370
-	virtual void Delete() { Valid = 0; }
+	virtual void Delete() { Valid = false; }
+#ifdef VERSION_BW1WCI
+	// BW1WCI 00469b10 BW1MCI119 011c84d0
+	virtual bool32_t IsScriptedMode() { return true; }
+	// BW1WCI 00469b20 BW1MCI119 011c8520
+	virtual bool32_t CanPlayerGestureWhenCameraMoving() { return false; }
+#endif
 	// BW1W120 00461c60 BW1M119 011b33b0
 	virtual const char* GetDebugName() { return "Dual Cam"; }
 
