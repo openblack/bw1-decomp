@@ -617,9 +617,7 @@ bool32_t Scaffold::OnlyRecentlyPlaced()
 		elapsedTurns = GGame::g_game->GetGameTurn() - PlacedGameTurn;
 	else
 		elapsedTurns = 0;
-	if (elapsedTurns >= ((const GScaffoldInfo*)info)->RecentlyPlacedTurns && BuildingType == ABODE_NUMBER_INVALID)
-		return false;
-	return true;
+	return elapsedTurns < ((const GScaffoldInfo*)info)->RecentlyPlacedTurns || BuildingType != ABODE_NUMBER_INVALID;
 }
 
 SCRIPT_OBJECT_TYPE Scaffold::GetScriptObjectType()
