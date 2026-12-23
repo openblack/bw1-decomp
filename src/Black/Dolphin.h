@@ -21,6 +21,8 @@ public:
 	uint32_t  field_0x6c;
 	MapCoords Destination;
 
+	// BW1WCI 0052a070 BW1MCI119 016316f0
+	static void DrawAll(int above_water);
 	// BW1WCI inlined BW1MCI119 0152d960
 	const MapCoords& GetDestination() { return Destination; }
 	// BW1WCI 0052a4e0 BW1MCI119 01631120

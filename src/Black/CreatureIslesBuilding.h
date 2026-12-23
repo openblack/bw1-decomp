@@ -20,6 +20,8 @@ public:
 	                                     float scale);
 	// BW1WCI 004de7f0 BW1MCI119 01628c50
 	static CREATURE_ISLES_BUILDINGS_INFO GetInfoFromText(char* text);
+	// BW1WCI 004ddf40 BW1MCI119 01629a10
+	static void DrawAll();
 };
 
 #endif /* BW1_DECOMP_CREATURE_ISLES_BUILDING_INCLUDED_H */

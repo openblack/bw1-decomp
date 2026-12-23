@@ -863,6 +863,50 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@GMagicInfo@@2PAPAV1@A'
     addend: 0xB0
+  - source: 0x005FC786
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE00C
+  - source: 0x005FCC4C
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE000
+  - source: 0x005FCFF0
+    type: x86_abs32
+    target: '?GetU@CarpetRight@@QAEMHHM@Z'
+    addend: 0x25
+  - source: 0x005FCFF4
+    type: x86_abs32
+    target: '?GetU@CarpetRight@@QAEMHHM@Z'
+    addend: 0x3C
+  - source: 0x005FCFF8
+    type: x86_abs32
+    target: '?GetU@CarpetRight@@QAEMHHM@Z'
+    addend: 0x3C
+  - source: 0x005FCFFC
+    type: x86_abs32
+    target: '?GetU@CarpetRight@@QAEMHHM@Z'
+    addend: 0x25
+  - source: 0x005FD048
+    type: x86_abs32
+    target: '?GetV@CarpetRight@@QAEMHHM@Z'
+    addend: 0x42
+  - source: 0x005FD04C
+    type: x86_abs32
+    target: '?GetV@CarpetRight@@QAEMHHM@Z'
+    addend: 0x42
+  - source: 0x005FD050
+    type: x86_abs32
+    target: '?GetV@CarpetRight@@QAEMHHM@Z'
+    addend: 0x2B
+  - source: 0x005FD054
+    type: x86_abs32
+    target: '?GetV@CarpetRight@@QAEMHHM@Z'
+    addend: 0x2B
+  - source: 0x005FD39C
+    type: x86_abs32
+    target: '?g_index_block@LH3DIsland@@2PAY0CA@EA'
+    addend: 0x400
   - source: 0x0060B4DC
     type: x86_rel32
     target: '_strnicmp'

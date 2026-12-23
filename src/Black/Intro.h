@@ -181,6 +181,8 @@ public:
 	AndyEye();
 	// BW1WCI 005f6fd0 BW1MCI119 0139be90
 	void Release();
+	// BW1WCI 005f7000 BW1MCI119 0139bb00
+	void Draw();
 };
 static_assert(sizeof(AndyEye) == 0x18, "Data type is of wrong size");
 #endif

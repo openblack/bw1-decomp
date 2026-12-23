@@ -93,6 +93,15 @@
 #include "Object.h"
 #include "PCInput.h"
 
+#ifdef VERSION_BW1WCI
+#include "CreatureIslesBuilding.h"
+#include "Dolphin.h"
+#include "Villager.h"
+
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 369)
+#endif
+
 // BW1W120 005e3f50 BW1M119 null
 bool32_t IsNight();
 // BW1W120 005e3f70 BW1M119 013822a0
@@ -112,6 +121,19 @@ class Desintegration;
 
 #define SKY_TEXTURE_PATH        ".\\Data\\Textures\\sky.raw"
 #define LIGHT_HAND_TEXTURE_PATH ".\\Data\\Textures\\light_hand.raw"
+
+#ifdef VERSION_BW1WCI
+#define FLOOR_TEXTURE_PATH ".\\data\\Textures\\floor.raw"
+
+#define CARPET_LAND_NUMBER 10
+#define CARPET_QUADS       32
+#define CARPET_NEAR_QUADS  25
+#define CARPET_TILE_SIZE   0.25f
+#define CARPET_ALTITUDE    1.5f
+
+#define LAND_MASK_THRESHOLD 70
+#define LAND_CELL_MASKED    0x4000
+#endif
 
 #define HAND_GLOW_SIZE                60.0f
 #define HAND_GLOW_MARGIN              10.0f
@@ -138,15 +160,170 @@ class Desintegration;
 #define SWIMMER_CIRCLE_FRAME          48
 #define WATER_CIRCLE_SPEED            (0.4f / 33.0f)
 #define LIGHT_HAND_LEVELS             48.0f
-#define NIGHT_BRIGHTNESS              120
-#define NIGHT_BRIGHTNESS_RANGE        15.0f
-#define NIGHT_SKY_TYPE                1.5
-#define DRAW_LIST_REBUILD_TURNS       10
-#define NEAREST_STORAGE_PIT_DISTANCE  99990.0f
-#define DESINTEGRATION_ALPHA_REF      10
-#define DESINTEGRATION_U_SCALE        2.0f
-#define DESINTEGRATION_V_SPEED        0.7
-#define DESINTEGRATION_V_SCALE        1.7f
+#define DRAW_LIGHT_LIKE_HAND(x, z)                                                                                     \
+	{                                                                                                                  \
+		float offset = (LightHandSize * (int)LAND_CELL_SIZE - (int)LAND_CELL_SIZE) / 2;                                \
+		DrawLightLikeHand((x) - offset, (z) - offset, LightHand, LightHandSize, LightHandAlpha);                       \
+	}
+#define NIGHT_BRIGHTNESS             120
+#define NIGHT_BRIGHTNESS_RANGE       15.0f
+#define NIGHT_SKY_TYPE               1.5
+#define DRAW_LIST_REBUILD_TURNS      10
+#define NEAREST_STORAGE_PIT_DISTANCE 99990.0f
+#define VILLAGER_TEXT_HEIGHT         100.0f
+#define DESINTEGRATION_ALPHA_REF     10
+#define DESINTEGRATION_U_SCALE       2.0f
+#define DESINTEGRATION_V_SPEED       0.7
+#define DESINTEGRATION_V_SCALE       1.7f
+
+#ifdef VERSION_BW1WCI
+struct CarpetRight
+{
+	// BW1WCI 00d98790 BW1MCI119 null
+	static LHPoint Points[CARPET_QUADS];
+	// BW1WCI 00c6424c BW1MCI119 null
+	static float Angles[CARPET_QUADS];
+	// BW1WCI 00c641a8 BW1MCI119 null
+	static int Tiles[CARPET_QUADS];
+
+	LHPoint       Positions[CARPET_QUADS * 4];
+	LH3DColor     Colours[CARPET_QUADS * 4];
+	float         UVs[CARPET_QUADS * 4][2];
+	long          Indices[CARPET_QUADS * 6];
+	LH3DMaterial* Material;
+	LH3DTexture*  Texture;
+
+	// BW1WCI inlined BW1MCI119 inlined
+	CarpetRight()
+	{
+		Texture = LH3DTexture::Create(FLOOR_TEXTURE_PATH, LH3D_TEXTURE_TYPE_FILE | LH3D_TEXTURE_FLAGS_ALPHA, 0xffffffff,
+		                              NULL);
+		Material = LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA_NZ, Texture);
+		Material->Flags |= LH3DMaterial::FLAG_DOUBLE_SIDED;
+		int point = 0;
+		for (int i = 0; i < CARPET_QUADS; i++)
+		{
+			Indices[i * 6] = i * 4 + 1;
+			Indices[i * 6 + 1] = i * 4;
+			Indices[i * 6 + 2] = i * 4 + 3;
+			Indices[i * 6 + 3] = i * 4 + 1;
+			Indices[i * 6 + 4] = i * 4 + 3;
+			Indices[i * 6 + 5] = i * 4 + 2;
+			float size = 10.0f;
+			float tiles = 1.0f;
+			if (i == CARPET_NEAR_QUADS)
+			{
+				size = 43.0f;
+				tiles = 2.0f;
+			}
+			else if (i >= CARPET_NEAR_QUADS + 1 && i <= CARPET_QUADS - 1)
+			{
+				size = 30.0f;
+			}
+			for (int j = 0; j < 4; j++, point++)
+			{
+				Colours[point].Set(0, 0xff, 0xff, 0xff);
+				LHMatrix matrix;
+				matrix.Translation(Points[i]);
+				matrix.RotateY(j * HALF_PI_F + Angles[i]);
+				Positions[point].Set(size, 0.0f, size);
+				matrix.TransformPoint(Positions[point]);
+				float altitude = LH3DIsland::GetAltitude(LHPoint(&Positions[point]));
+				float centreAltitude = LH3DIsland::GetAltitude(Points[i]);
+				if (altitude < centreAltitude)
+				{
+					altitude = centreAltitude;
+				}
+				Positions[point].y = altitude + CARPET_ALTITUDE;
+				UVs[point][0] = GetU(Tiles[i], j, tiles);
+				UVs[point][1] = GetV(Tiles[i], j, tiles);
+			}
+		}
+	}
+	// BW1WCI 005fcfb0 BW1MCI119 013a7d70
+	float GetU(int tile, int point, float tiles)
+	{
+		float u = (tile & 3) * CARPET_TILE_SIZE;
+		switch (point)
+		{
+		case 1:
+		case 2:
+			return u;
+		case 0:
+		case 3:
+			return u + tiles * CARPET_TILE_SIZE;
+		}
+		return 0.0f;
+	}
+	// BW1WCI 005fd000 BW1MCI119 013a7cc0
+	float GetV(int tile, int point, float tiles)
+	{
+		float v = (tile / 4) * CARPET_TILE_SIZE;
+		switch (point)
+		{
+		case 0:
+		case 1:
+			return v;
+		case 2:
+		case 3:
+			return v + tiles * CARPET_TILE_SIZE;
+		}
+		return 0.0f;
+	}
+	// BW1WCI inlined BW1MCI119 inlined
+	void Draw()
+	{
+		int count = LH3DIsland::g_b_use_always_low_texture ? CARPET_QUADS : CARPET_NEAR_QUADS;
+		for (int i = 0; i < count; i++)
+		{
+			unsigned long color;
+			unsigned long specular;
+			LH3DIsland::GetColorAndSpecular(&Points[i], &color, &specular);
+			for (int j = 0; j < 4; j++)
+			{
+				Colours[i * 4 + j] = LH3DColor(color);
+			}
+		}
+		LH3DTech::Draw3DWorldTriangle(CARPET_QUADS * 4, Positions, Colours, UVs[0], count * 2, Indices, Material,
+		                              false);
+	}
+};
+
+int CarpetRight::Tiles[CARPET_QUADS] = {
+	6,  //
+	8,  //
+	2,  //
+	7,  //
+	0,  //
+	1,  //
+	2,  //
+	0,  //
+	2,  //
+	2,  //
+	4,  //
+	5,  //
+	0,  //
+	2,  //
+	6,  //
+	2,  //
+	7,  //
+	2,  //
+	0,  //
+	5,  //
+	3,  //
+	2,  //
+	1,  //
+	2,  //
+	7,  //
+	10, //
+	13, //
+	13, //
+	13, //
+	13, //
+	13, //
+	13, //
+};
+#endif
 
 float      HandRadius = 1.0f;
 static int LightHandSize = 12;
@@ -161,6 +338,43 @@ static float    LightHandAlpha = 0.0f;
 
 Object*  GLandscape::DrawObjects[GLANDSCAPE_MAX_DRAW_OBJECTS];
 uint32_t GLandscape::DrawObjectActive[GLANDSCAPE_MAX_DRAW_OBJECTS];
+
+#ifdef VERSION_BW1WCI
+LHPoint CarpetRight::Points[CARPET_QUADS] = {
+	LHPoint(1133.55f, 0.0f, 2302.03f),   //
+	LHPoint(1068.42f, 0.0f, 2353.61f),   //
+	LHPoint(1109.09f, 0.0f, 2314.86f),   //
+	LHPoint(1065.59f, 0.0f, 2381.79f),   //
+	LHPoint(1085.82f, 0.0f, 2326.7f),    //
+	LHPoint(1114.94f, 0.0f, 2434.86f),   //
+	LHPoint(1143.62f, 0.0f, 2634.55f),   //
+	LHPoint(1149.16f, 0.0f, 2452.96f),   //
+	LHPoint(1177.87f, 0.0f, 2464.9f),    //
+	LHPoint(1092.3f, 0.0f, 2406.42f),    //
+	LHPoint(1210.9f, 0.0f, 2475.04f),    //
+	LHPoint(1240.82f, 0.0f, 2482.88f),   //
+	LHPoint(1268.83f, 0.0f, 2490.51f),   //
+	LHPoint(1297.21f, 0.0f, 2493.96f),   //
+	LHPoint(1327.94f, 0.0f, 2501.98f),   //
+	LHPoint(1346.07f, 0.0f, 2521.53f),   //
+	LHPoint(1353.33f, 0.0f, 2549.53f),   //
+	LHPoint(1344.26f, 0.0f, 2580.69f),   //
+	LHPoint(1329.72f, 0.0f, 2610.17f),   //
+	LHPoint(1301.78f, 0.0f, 2631.35f),   //
+	LHPoint(1276.38f, 0.0f, 2639.21f),   //
+	LHPoint(1248.98f, 0.0f, 2645.97f),   //
+	LHPoint(1215.92f, 0.0f, 2654.85f),   //
+	LHPoint(1187.78f, 0.0f, 2660.03f),   //
+	LHPoint(1161.52f, 0.0f, 2657.91f),   //
+	LHPoint(1501.21f, 0.0f, 2649.04f),   //
+	LHPoint(1453.31f, 0.0f, 2710.61f),   //
+	LHPoint(1549.12f, 0.0f, 2582.47f),   //
+	LHPoint(614.32f, 0.0f, 1291.97f),    //
+	LHPoint(3455.27f, 0.0f, 2673.91f),   //
+	LHPoint(3663.11f, 0.0f, 3018.38f),   //
+	LHPoint(1.16e+03f, 0.0f, 2.27e+03f), //
+};
+#endif
 
 LHPoint        HandPosOnLand(0.0f, 0.0f, 0.0f);
 static LHPoint HandPos[4];
@@ -193,20 +407,6 @@ static inline void SetHeading(LH3DObject* object, float heading)
 static inline float GetScale(LH3DObject* object)
 {
 	return object->scale;
-}
-
-static inline void SetLength(LHPoint& point, float size)
-{
-	float px = point.x;
-	float py = point.y;
-	float pz = point.z;
-	if (px != 0.0f || py != 0.0f || pz != 0.0f)
-	{
-		float scale = size / sqrt(pz * pz + py * py + px * px);
-		point.x = scale * px;
-		point.y = scale * py;
-		point.z = scale * pz;
-	}
 }
 
 static inline void AddDrawObject(Object* object)
@@ -326,7 +526,7 @@ uint32_t GLandscape::Draw()
 		float power = g_wind_hand.GetNorme() / HAND_WIND_SCALE;
 		CLAMP(power, HAND_WIND_POWER_MIN, HAND_WIND_POWER_MAX);
 		g_wind_hand_power = power;
-		SetLength(g_wind_hand, power);
+		g_wind_hand.SetLength(power);
 	}
 
 	LH3DObject::g_selected_px = LHSys::GetMouse().Pos().x;
@@ -337,7 +537,7 @@ uint32_t GLandscape::Draw()
 			LH3DTech::Get3DPointFromScreen(LHSys::GetMouse().Pos(), mouse, 0.0f);
 			LHPoint direction(mouse);
 			direction -= LHPoint(LH3DTech::GetCameraPosition());
-			SetLength(direction, LH3DTech::GetNearClipping());
+			direction.SetLength(LH3DTech::GetNearClipping());
 			direction += LHPoint(LH3DTech::GetCameraPosition());
 		}
 		special_jc_x = LHSys::GetMouse().Pos().x;
@@ -346,7 +546,7 @@ uint32_t GLandscape::Draw()
 		{
 			LHPoint held(HandLandPos);
 			held -= LHPoint(LH3DTech::GetCameraPosition());
-			SetLength(held, LH3DTech::GetNearClipping() * HELD_OBJECT_DISTANCE_SCALE);
+			held.SetLength(LH3DTech::GetNearClipping() * HELD_OBJECT_DISTANCE_SCALE);
 			held += LHPoint(LH3DTech::GetCameraPosition());
 			special_jc_mouse_pos = held;
 			float screenX;
@@ -400,7 +600,10 @@ uint32_t GLandscape::Draw()
 				max.z = bone.z;
 			}
 		}
-		LHPoint centre = max + min;
+		LHPoint centre;
+		centre.x = max.x + min.x;
+		centre.y = max.y + min.y;
+		centre.z = max.z + min.z;
 		centre *= 0.5f;
 		float hitX;
 		float hitZ;
@@ -428,6 +631,9 @@ uint32_t GLandscape::Draw()
 		LH3DIsland::DrawUnderWater();
 		LH3DRender::SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, true);
 	}
+#ifdef VERSION_BW1WCI
+	Dolphin::DrawAll(false);
+#endif
 	if (PetitNavire::Current != NULL)
 	{
 		PetitNavire::Current->PreDraw();
@@ -463,28 +669,48 @@ uint32_t GLandscape::Draw()
 		long               cellX = (long)(pos.x / LAND_CELL_SIZE);
 		long               cellZ = (long)(pos.z / LAND_CELL_SIZE);
 		LandBlock*         block = LH3DIsland::GetBlock(cellX, cellZ);
-		if (block != NULL && block->IsVisibleThisFrame() && !(block->Distance > LH3DIsland::g_distance_vanish))
+		if (block != NULL && (!block->IsVisibleThisFrame() || block->Distance > LH3DIsland::g_distance_vanish))
 		{
-			if (object == NULL)
-			{
-				goto creature_done;
-			}
-			if (object->matrix.GetPos().y < CREATURE_UNDER_WATER_ALTITUDE &&
-			    object->FizzAmount < CREATURE_UNDER_WATER_MAX_FIZZ)
-			{
-				object->SetColorSpecular(CREATURE_UNDER_WATER_COLOUR, CREATURE_UNDER_WATER_SPECULAR);
-				object->SetDynamicLighting(false);
-				object->DrawUnderWater();
-				object->SetDynamicLighting(true);
-				object->SetColorSpecular(0xffffffff, 0);
-			}
+			block = NULL;
+		}
+		if (block != NULL && object != NULL && object->matrix.GetPos().y < CREATURE_UNDER_WATER_ALTITUDE &&
+		    object->FizzAmount < CREATURE_UNDER_WATER_MAX_FIZZ)
+		{
+			object->SetColorSpecular(CREATURE_UNDER_WATER_COLOUR, CREATURE_UNDER_WATER_SPECULAR);
+			object->SetDynamicLighting(false);
+			object->DrawUnderWater();
+			object->SetDynamicLighting(true);
+			object->SetColorSpecular(0xffffffff, 0);
 		}
 		if (object != NULL)
 		{
 			FlyingObjects::Add(&pos, FLYING_OBJECTS_INDEX_CREATURE, creature->physical->Creature3d->GetBodyRadius());
 		}
+#ifdef VERSION_BW1WCI
+		if (creature->Friends.GetHead() != NULL && creature->Friends.GetHead()->GetCreature3D() != NULL)
+		{
+			LH3DComplexObject* friendObject = creature->Friends.GetHead()->GetCreature3D()->DynamicShadow;
+			long               friendCellX = (long)(friendObject->matrix.GetPos().x / LAND_CELL_SIZE);
+			long               friendCellZ = (long)(friendObject->matrix.GetPos().z / LAND_CELL_SIZE);
+			LandBlock*         friendBlock = LH3DIsland::GetBlock(friendCellX, friendCellZ);
+			if (friendBlock != NULL &&
+			    (!friendBlock->IsVisibleThisFrame() || friendBlock->Distance > LH3DIsland::g_distance_vanish))
+			{
+				friendBlock = NULL;
+			}
+			if (friendBlock != NULL && friendObject != NULL &&
+			    friendObject->matrix.GetPos().y < CREATURE_UNDER_WATER_ALTITUDE &&
+			    friendObject->FizzAmount < CREATURE_UNDER_WATER_MAX_FIZZ)
+			{
+				friendObject->SetColorSpecular(CREATURE_UNDER_WATER_COLOUR, CREATURE_UNDER_WATER_SPECULAR);
+				friendObject->SetDynamicLighting(false);
+				friendObject->DrawUnderWater();
+				friendObject->SetDynamicLighting(true);
+				friendObject->SetColorSpecular(0xffffffff, 0);
+			}
+		}
+#endif
 	}
-creature_done:
 	Whale::PreDrawAll();
 	FishRush::DrawPreAll();
 	LHPoint kiddos;
@@ -598,16 +824,27 @@ creature_done:
 	}
 	LandscapeVortex::PreLandscapeDrawAll();
 	LH3DIsland::Draw();
+#ifdef VERSION_BW1WCI
+	if (LH3DTexture::g_b_use_low_res && GGame::g_game->LandNumber == CARPET_LAND_NUMBER)
+	{
+		static CarpetRight* carpet = NULL;
+		if (carpet == NULL)
+		{
+			carpet = NEW(500) CarpetRight;
+		}
+		carpet->Draw();
+	}
+#endif
 	LH3DWetFeet::Draw();
 	CitadelHeart::DrawAll();
 	if (GWater::g_count_activated_circle != 0)
 	{
 		GWater::g_speed = LH3DTech::GetGameTimeInc() * WATER_CIRCLE_SPEED;
-		for (GWater::Circle* circle = GWater::g_circle; circle < &GWater::g_circle[GWATER_MAX_CIRCLES]; circle++)
+		for (unsigned long i = 0; i < GWATER_MAX_CIRCLES; i++)
 		{
-			if (circle->IsValid())
+			if (GWater::g_circle[i].IsValid())
 			{
-				circle->Draw();
+				GWater::g_circle[i].Draw();
 			}
 		}
 	}
@@ -640,6 +877,7 @@ creature_done:
 		ConvertMapCoordToLandscapePoint(coords, point);
 		LandFeature::DrawWorm(&point);
 	}
+#ifndef VERSION_BW1WCI
 	static bool32_t checkAltitudes = false;
 	if (checkAltitudes)
 	{
@@ -652,14 +890,17 @@ creature_done:
 				{
 					LHPoint point;
 					ConvertMapCoordToLandscapePoint(iter->Pos, point);
+					LHPoint textPos = point;
+					textPos.y += VILLAGER_TEXT_HEIGHT;
 				}
 			}
 		}
 	}
+#endif
 	return 1;
 }
 
-static bool32_t        IsOpen = false;
+bool32_t               LandscapeLoaded = false;
 static Desintegration* FirstDesintegration = NULL;
 static int             DesintegrationTime = 500;
 int                    GLandscape::DrawListRebuildCount = 1;
@@ -755,7 +996,7 @@ void GWater::Circle::Draw()
 
 void GLandscape::Close()
 {
-	IsOpen = false;
+	LandscapeLoaded = false;
 	GLandAlignement::Close();
 	LH3DLandscape::Release();
 	LH3DIsland::Release();
@@ -770,12 +1011,44 @@ void GLandscape::Open(char* path)
 {
 	LHResetFPU();
 	LightHandAlpha = 0.0f;
-	IsOpen = true;
+	LandscapeLoaded = true;
 	strcpy(Filename, path);
 	LH3DLandscape::Release();
 	LH3DIsland::Release();
 	LH3DIsland::SetFileToLoad(path);
 	LH3DIsland::Create();
+#ifdef VERSION_BW1WCI
+	{
+		char     maskPath[2048];
+		uint32_t length;
+		strcpy(maskPath, path);
+		size_t pathLength = strlen(maskPath);
+		maskPath[pathLength - 3] = 'r';
+		maskPath[pathLength - 2] = 'a';
+		maskPath[pathLength - 1] = 'w';
+		LHFileLength(maskPath, &length);
+		if (length == LAND_MAP_SIZE * LAND_MAP_SIZE)
+		{
+			uint8_t* mask = (uint8_t*)LH3DMem::Alloc(LAND_MAP_SIZE * LAND_MAP_SIZE);
+			LHLoadData(maskPath, mask, LAND_MAP_SIZE * LAND_MAP_SIZE, NULL);
+			for (int x = 0; x < LAND_MAP_SIZE; x++)
+			{
+				for (int z = 0; z < LAND_MAP_SIZE; z++)
+				{
+					if (mask[x * LAND_MAP_SIZE + z] > LAND_MASK_THRESHOLD)
+					{
+						LandCell* cell = LH3DIsland::GetCell(x, z);
+						if (cell != NULL)
+						{
+							cell->Flags |= LAND_CELL_MASKED;
+						}
+					}
+				}
+			}
+			LH3DMem::Free(mask);
+		}
+	}
+#endif
 	float minX = LAND_MAP_SIZE * LAND_CELL_SIZE;
 	float maxX = 0.0f;
 	float minZ = LAND_MAP_SIZE * LAND_CELL_SIZE;
@@ -930,9 +1203,14 @@ void SetLight()
 	float skyType = LH3DSky::Time2SkyType(GGameInfo::Info.GetVisualTime());
 	LightHandAlpha = 0.0f;
 	int brightness = (LH3DSky::topcol.r + LH3DSky::topcol.g + LH3DSky::topcol.b) / 3;
+#ifdef VERSION_BW1WCI
+	EclairagePublic::DrawAllPre();
+#endif
 	if (brightness < NIGHT_BRIGHTNESS)
 	{
+#ifndef VERSION_BW1WCI
 		EclairagePublic::DrawAllPre();
+#endif
 		DynamicLightAndShadow::Draw();
 		LH3DIsland::g_hand_position = HandPos[0];
 		float alpha = (NIGHT_BRIGHTNESS - brightness) * (1.0f / NIGHT_BRIGHTNESS_RANGE);
@@ -947,10 +1225,24 @@ void SetLight()
 		GStreetLantern::SetLanternsOn(true);
 		if (!GGame::g_game->MyInterface()->GetRenderHand()->DynamicShadow->Hidden)
 		{
-			float offset = (LightHandSize * (int)LAND_CELL_SIZE - (int)LAND_CELL_SIZE) / 2;
-			DrawLightLikeHand(HandPos[0].x - offset, HandPos[0].z - offset, LightHand, LightHandSize, LightHandAlpha);
+			DRAW_LIGHT_LIKE_HAND(HandPos[0].x, HandPos[0].z);
 		}
+#ifdef VERSION_BW1WCI
+		if (GGame::g_game->LandNumber == CARPET_LAND_NUMBER)
+		{
+			DRAW_LIGHT_LIKE_HAND(1261.49f, 1032.73f);
+			DRAW_LIGHT_LIKE_HAND(668.15f, 1445.0f);
+			DRAW_LIGHT_LIKE_HAND(759.0f, 1343.0f);
+			DRAW_LIGHT_LIKE_HAND(3455.19f, 2673.49f);
+			DRAW_LIGHT_LIKE_HAND(3663.35f, 3017.39f);
+			DRAW_LIGHT_LIKE_HAND(3423.42f, 2779.24f);
+			DRAW_LIGHT_LIKE_HAND(3415.58f, 2910.63f);
+			DRAW_LIGHT_LIKE_HAND(3355.29f, 2881.53f);
+			DRAW_LIGHT_LIKE_HAND(3581.06f, 2770.4f);
+		}
+#else
 		EclairagePublic::DrawAllPost();
+#endif
 	}
 	else
 	{
@@ -959,6 +1251,9 @@ void SetLight()
 		GStreetLantern::SetLanternsOn(false);
 		LH3DIsland::g_hand_position = LH3DTech::GetSun();
 	}
+#ifdef VERSION_BW1WCI
+	EclairagePublic::DrawAllPost();
+#endif
 	if (skyType > NIGHT_SKY_TYPE)
 	{
 		LHPoint direction = *LH3DTech::GetCameraPosition() - HandPos[0];
@@ -998,6 +1293,14 @@ LH3DColor GetDebugColour()
 
 void ProcessAllObjectsOnCells()
 {
+#ifdef VERSION_BW1WCI
+	if (AndyEye::Current != NULL)
+	{
+		AndyEye::Current->Draw();
+		return;
+	}
+	CreatureIslesBuilding::DrawAll();
+#endif
 	DesignedWaterFall();
 	Desintegration::DrawAll();
 
@@ -1036,12 +1339,20 @@ void ProcessAllObjectsOnCells()
 					AddDrawObject(gameBlock->array[i]);
 				}
 			}
+#ifndef VERSION_BW1WCI
 			for (int j = 0; j < (int)GameBlock::Everywhere.size; j++)
 			{
 				AddDrawObject(GameBlock::Everywhere.array[j]);
 			}
+#endif
 		}
 	}
+#ifdef VERSION_BW1WCI
+	for (int j = 0; j < (int)GameBlock::Everywhere.size; j++)
+	{
+		AddDrawObject(GameBlock::Everywhere.array[j]);
+	}
+#endif
 	g_caca_object_processed = GLandscape::DrawObjectCount;
 	if (!redraw)
 	{
@@ -1130,6 +1441,9 @@ void ProcessAllObjectsOnCells()
 		node->payload->Draw();
 		node = next;
 	}
+#ifdef VERSION_BW1WCI
+	Dolphin::DrawAll(true);
+#endif
 	EvilOrAngel::DrawAll();
 	BookmarkGraphic::DrawLoopUpdate();
 	Bookmark::DrawAll();
@@ -1165,6 +1479,12 @@ void ProcessAllObjectsOnCells()
 		PetitNavire::Current->PostDraw();
 	}
 	SuperVillager::DrawAll();
+#ifdef VERSION_BW1WCI
+	for (SuperVillager* carrier = SuperVillager::g_first; carrier != NULL; carrier = carrier->Next)
+	{
+		((Villager*)carrier->UserData)->DrawCarriedObject();
+	}
+#endif
 	TouchMyEdge* edge = TouchMyEdge::g_first;
 	while (edge != NULL)
 	{
@@ -1193,6 +1513,43 @@ void ProcessAllObjectsOnCells()
 	}
 	DansLesNuages::DrawAll();
 }
+
+#ifdef VERSION_BW1WCI
+float CarpetRight::Angles[CARPET_QUADS] = {
+	0.837f,     //
+	0.139f,     //
+	1.255934f,  //
+	0.0f,       //
+	0.628f,     //
+	0.698f,     //
+	-1.884f,    //
+	0.628f,     //
+	0.488f,     //
+	0.907f,     //
+	0.418f,     //
+	0.279f,     //
+	0.069f,     //
+	1.745f,     //
+	0.628f,     //
+	2.583f,     //
+	1.675f,     //
+	-1.396f,    //
+	0.628f,     //
+	1.117f,     //
+	-0.209f,    //
+	-0.208626f, //
+	3.141f,     //
+	-1.605f,    //
+	3.56f,      //
+	0.0f,       //
+	3.752458f,  //
+	0.610865f,  //
+	-1.570796f, //
+	-4.118f,    //
+	-4.118f,    //
+	0.0f,       //
+};
+#endif
 
 Desintegration::~Desintegration()
 {
