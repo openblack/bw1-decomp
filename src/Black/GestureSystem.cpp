@@ -21,7 +21,7 @@ int GestureSystem::FindNearestSample(LHPoint* point)
 		GestureSample* sample = GetSampleAt(i);
 		sample->Position.y = 0.0f;
 		LHPoint position = sample->Position;
-		float   distance = point->GetDistance(position);
+		float   distance = point->GetRange(position);
 		if (distance < nearestDistance)
 		{
 			nearestDistance = distance;

@@ -26,7 +26,7 @@
 #include "SnowCover.h"             /* For class SnowCover */
 
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h> /* For LHLoadData */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>  /* For struct LHSys */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>  /* For LHSys */
 
 #define LH3D_ATMOS_TEXTURE_PATH      "data\\textures\\atmos.raw"
 #define LH3D_ATMOS_SNOW_TEXTURE_PATH "data\\Textures\\snow.raw"
@@ -736,7 +736,7 @@ void LH3DAtmos::Init(unsigned long init_flags)
 		return;
 	}
 	inited = 1;
-	uint8_t depth = LHSys::TheSystem.screen.depth;
+	uint8_t depth = LHSys.screen.depth;
 	if (depth != 16 && depth != 15 && depth != 32 && depth != 24)
 	{
 		init_flags &= ~LH3D_ATMOS_FLAGS_GLOW;
@@ -862,8 +862,8 @@ bool LH3DAtmos::IsAreaVisible(float x, float z, float size)
 	int offX = 0;
 	int offY = 0;
 	int behind = 0;
-	int width = LHSys::TheSystem.screen.width;
-	int height = LHSys::TheSystem.screen.height;
+	int width = LHSys.screen.width;
+	int height = LHSys.screen.height;
 	LH3DTech::g_current_matrix = &LH3DTech::g_world_to_clipping;
 	for (int i = 0; i < LH3D_ATMOS_AREA_CORNERS; i++)
 	{
@@ -1094,14 +1094,14 @@ void LH3DAtmos::UpdateGlow()
 		GLOW_CHANNEL_RED,
 	};
 
-	int stepX = LHSys::TheSystem.screen.width >> 4;
-	int height = LHSys::TheSystem.screen.height;
+	int stepX = LHSys.screen.width >> 4;
+	int height = LHSys.screen.height;
 	int offsetX = stepX / 2;
 	int offsetY = height / LH3D_ATMOS_GLOW_SIZE / 2;
-	int shiftR = GlowChannelShift(LHSys::TheSystem.screen.redScale, LHSys::TheSystem.screen.RedShift);
-	int shiftG = GlowChannelShift(LHSys::TheSystem.screen.GreenScale, LHSys::TheSystem.screen.GreenShift);
-	int shiftB = GlowChannelShift(LHSys::TheSystem.screen.BlueScale, LHSys::TheSystem.screen.BlueShift);
-	if (LHSys::TheSystem.screen.Lock(0))
+	int shiftR = GlowChannelShift(LHSys.screen.redScale, LHSys.screen.RedShift);
+	int shiftG = GlowChannelShift(LHSys.screen.GreenScale, LHSys.screen.GreenShift);
+	int shiftB = GlowChannelShift(LHSys.screen.BlueScale, LHSys.screen.BlueShift);
+	if (LHSys.screen.Lock(0))
 	{
 		return;
 	}
@@ -1111,14 +1111,14 @@ void LH3DAtmos::UpdateGlow()
 	{
 		int           skip = desc.Pitch / 2 - LH3D_ATMOS_GLOW_SIZE;
 		uint16_t*     dest = (uint16_t*)desc.Surface;
-		unsigned long pitch = LHSys::TheSystem.screen.backPitchBytes;
+		unsigned long pitch = LHSys.screen.backPitchBytes;
 		pitch >>= 1;
 		long* glow = glowtab[0];
-		if (LHSys::TheSystem.screen.depth <= 16)
+		if (LHSys.screen.depth <= 16)
 		{
 			for (int y = 0; y < LH3D_ATMOS_GLOW_SIZE; y++)
 			{
-				uint16_t* src = (uint16_t*)LHSys::TheSystem.screen.backAddress +
+				uint16_t* src = (uint16_t*)LHSys.screen.backAddress +
 				                (y * height / LH3D_ATMOS_GLOW_SIZE + offsetY) * pitch + offsetX;
 				for (int x = 0; x < LH3D_ATMOS_GLOW_SIZE; x++)
 				{
@@ -1142,13 +1142,13 @@ void LH3DAtmos::UpdateGlow()
 		}
 		else
 		{
-			int bytes = LHSys::TheSystem.screen.depth >> 3;
-			pitch = LHSys::TheSystem.screen.backPitchBytes;
+			int bytes = LHSys.screen.depth >> 3;
+			pitch = LHSys.screen.backPitchBytes;
 			int offsetBytes = offsetX * bytes;
 			int stepBytes = bytes * stepX;
 			for (int y = 0; y < LH3D_ATMOS_GLOW_SIZE; y++)
 			{
-				uint8_t* src = (uint8_t*)LHSys::TheSystem.screen.backAddress +
+				uint8_t* src = (uint8_t*)LHSys.screen.backAddress +
 				               (y * height / LH3D_ATMOS_GLOW_SIZE + offsetY) * pitch + offsetBytes;
 				for (int x = 0; x < LH3D_ATMOS_GLOW_SIZE; x++)
 				{
@@ -1175,13 +1175,13 @@ void LH3DAtmos::UpdateGlow()
 		}
 	}
 	tex1->Unlock();
-	LHSys::TheSystem.screen.Unlock();
+	LHSys.screen.Unlock();
 }
 
 void LH3DAtmos::RenderGlow(unsigned long color)
 {
-	int          width = LHSys::TheSystem.screen.width;
-	int          height = LHSys::TheSystem.screen.height;
+	int          width = LHSys.screen.width;
+	int          height = LHSys.screen.height;
 	LH3DTexture* texture = tex1;
 	if (texture->GetType() == LH3D_TEXTURE_TYPE_NAMED || texture->GetType() == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
 	{

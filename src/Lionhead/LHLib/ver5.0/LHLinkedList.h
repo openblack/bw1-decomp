@@ -25,7 +25,7 @@ public:
 	LHFastPointer<LHLinkedNode<T> > head;
 	uint32_t                        count;
 	LHLinkedList();
-	// BW1W120 inlined BW1M119 0132a2a0
+	// BW1W120 007be280 BW1M119 010d15c0
 	~LHLinkedList() {}
 	LHLinkedList(T val)
 	{
@@ -88,7 +88,7 @@ public:
 			Remove(node->payload);
 		}
 	}
-	// BW1W120 inlined BW1M119 01100fc0
+	// BW1W120 0047ef90 BW1M119 01100fc0
 	void DeleteAll()
 	{
 		LHLinkedNode<T>* node;
@@ -99,7 +99,7 @@ public:
 			delete val;
 		}
 	}
-	// BW1W120 inlined BW1M119 null
+	// BW1W120 00592600 BW1M119 null
 	void ToBeDeletedAll()
 	{
 		LHLinkedNode<T>* node;
@@ -136,7 +136,7 @@ public:
 		return last != NULL ? last->payload : NULL;
 	}
 
-	// BW1W120 inlined BW1M119 012aa9e0
+	// BW1W120 0050f460 BW1M119 011017b0
 	inline LHLinkedNode<T>* GetNodeAtPosition(long position)
 	{
 		if (count <= 0)
@@ -158,7 +158,7 @@ public:
 	}
 
 	// BW1W120 00595a80 BW1M119 01339810
-	bool32_t AddToEnd(T val)
+	bool32_t AddToLast(T val)
 	{
 		if (val)
 		{

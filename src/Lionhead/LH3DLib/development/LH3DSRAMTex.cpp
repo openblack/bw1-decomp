@@ -20,52 +20,49 @@
 #define LH3D_SRAM_TEX_CHANNEL_MAX   255
 #define LH3D_SRAM_TEX_SURFACE_PITCH 0x200
 
-// BW1W120 00fa51e0 BW1M119 null
-bool32_t g_b_sram_open;
-// BW1W120 00fa51e4 BW1M119 null
-int g_sram_count;
-// BW1W120 00fa51e8 BW1M119 null
-LH3DSRAMTex* g_first_sram;
-// BW1W120 00fa51ec BW1M119 null
-bool32_t g_b_sram_alloc_failed;
-// BW1W120 00fa51f0 BW1M119 null
-int g_sram_copy_count;
-// BW1W120 00fa51f4 BW1M119 null
-int g_sram_lock_count;
+bool32_t     LH3DSRAMTex::g_b_open;
+int          LH3DSRAMTex::g_count;
+LH3DSRAMTex* LH3DSRAMTex::g_first;
+bool32_t     LH3DSRAMTex::g_allocation_fail;
+
+// BW1W120 00fa51f0 BW1M119 012d37b4 (LHCombined Release)
+int g_nb_copy_in_vram;
+// BW1W120 00fa51f4 BW1M119 012d37b0 (LHCombined Release)
+int caca_static_lock256;
 
 bool32_t LH3DSRAMTex::Open()
 {
-	if (g_b_sram_open != false)
+	if (g_b_open != false)
 	{
 		Report3D("LH3DSRAMTex::Open already open!\n");
 		return false;
 	}
-	g_sram_count = 0;
-	g_first_sram = NULL;
-	g_b_sram_alloc_failed = false;
-	g_b_sram_open = true;
+	g_count = 0;
+	g_first = NULL;
+	g_allocation_fail = false;
+	g_b_open = true;
 	return true;
 }
 
 bool32_t LH3DSRAMTex::Close()
 {
-	if (!g_b_sram_open)
+	if (!g_b_open)
 	{
 		Report3D("LH3DSRAMTex::Close not open!\n");
 		return false;
 	}
-	if (g_sram_count != 0 || g_first_sram != NULL)
+	if (g_count != 0 || g_first != NULL)
 	{
 		ReleaseAll();
 	}
-	g_b_sram_open = false;
+	g_b_open = false;
 	return true;
 }
 
 LH3DSRAMTex* LH3DSRAMTex::GetElderOrFree()
 {
-	LH3DSRAMTex* elder = g_first_sram;
-	for (LH3DSRAMTex* sram = g_first_sram; sram != NULL; sram = sram->Next)
+	LH3DSRAMTex* elder = g_first;
+	for (LH3DSRAMTex* sram = g_first; sram != NULL; sram = sram->Next)
 	{
 		LH3DTexture* texture = sram->GetTexture();
 		if (texture == NULL)
@@ -109,7 +106,7 @@ LH3DSRAMTex* LH3DSRAMTex::Create(LH3DTexture* texture)
 	LH3DSRAMTex* sram = new LH3DSRAMTex(texture);
 	if (sram == NULL)
 	{
-		return g_first_sram;
+		return g_first;
 	}
 	sram->Texture = texture;
 	return sram;
@@ -123,21 +120,21 @@ LH3DSRAMTex::LH3DSRAMTex(LH3DTexture* texture)
 	SoftSurface = NULL;
 	Buffer = NULL;
 	Texture = NULL;
-	Next = g_first_sram;
-	g_first_sram = this;
-	g_sram_count = g_sram_count + 1;
+	Next = g_first;
+	g_first = this;
+	g_count = g_count + 1;
 	SoftSurface = (uint16_t*)LH3DMem::Alloc(size);
 	if (SoftSurface == NULL)
 	{
-		Report3D("Create SRAM Surface FAILED %d\n", g_sram_count);
-		g_b_sram_alloc_failed = true;
+		Report3D("Create SRAM Surface FAILED %d\n", g_count);
+		g_allocation_fail = true;
 	}
 }
 
 LH3DSRAMTex::~LH3DSRAMTex()
 {
 	LH3DSRAMTex* prev = NULL;
-	LH3DSRAMTex* sram = g_first_sram;
+	LH3DSRAMTex* sram = g_first;
 	while (sram != this)
 	{
 		prev = sram;
@@ -149,10 +146,10 @@ LH3DSRAMTex::~LH3DSRAMTex()
 	}
 	else
 	{
-		g_first_sram = Next;
+		g_first = Next;
 	}
 	Next = NULL;
-	g_sram_count--;
+	g_count--;
 	if (SoftSurface != NULL)
 	{
 		LH3DMem::Free(SoftSurface);
@@ -167,14 +164,14 @@ LH3DSRAMTex::~LH3DSRAMTex()
 
 void LH3DSRAMTex::ReleaseAll()
 {
-	Report3D("LH3DSRAMTex::ReleaseAll %d\n", g_sram_count);
-	while (g_first_sram != NULL)
+	Report3D("LH3DSRAMTex::ReleaseAll %d\n", g_count);
+	while (g_first != NULL)
 	{
-		g_first_sram->Release();
+		g_first->Release();
 	}
 }
 
-void __fastcall LH3DSRAMTex::Copy(IDirectDrawSurface7* surface)
+void __fastcall LH3DSRAMTex::CopyInVRAM(IDirectDrawSurface7* surface)
 {
 	DDSURFACEDESC2 desc;
 	memset(&desc, 0, sizeof(desc));
@@ -209,7 +206,7 @@ void __fastcall LH3DSRAMTex::Copy(IDirectDrawSurface7* surface)
 			}
 		}
 		surface->Unlock(NULL);
-		g_sram_copy_count++;
+		g_nb_copy_in_vram++;
 	}
 	else
 	{
@@ -290,7 +287,7 @@ uint16_t* LH3DSRAMTex::Lock256x256(bool32_t discard)
 	{
 		return GetSoftSurface();
 	}
-	g_sram_lock_count++;
+	caca_static_lock256++;
 	if (Buffer != NULL)
 	{
 		LH3DMem::Free(Buffer);
@@ -299,7 +296,7 @@ uint16_t* LH3DSRAMTex::Lock256x256(bool32_t discard)
 	Buffer = (uint16_t*)LH3DMem::Alloc(LH3D_SRAM_TEX_BYTES);
 	if (!discard)
 	{
-		Copy(Buffer, LH3D_SRAM_TEX_SIZE, LH3D_SRAM_TEX_SIZE);
+		CopyInto(Buffer, LH3D_SRAM_TEX_SIZE, LH3D_SRAM_TEX_SIZE);
 	}
 	return Buffer;
 }
@@ -308,13 +305,13 @@ void LH3DSRAMTex::UnlockLock256x256()
 {
 	if (Format.GetWidth() != LH3D_SRAM_TEX_SIZE && Buffer != NULL)
 	{
-		CopyInto(Buffer, LH3D_SRAM_TEX_SIZE, LH3D_SRAM_TEX_SIZE);
+		Copy(Buffer, LH3D_SRAM_TEX_SIZE, LH3D_SRAM_TEX_SIZE);
 		LH3DMem::Free(Buffer);
 		Buffer = NULL;
 	}
 }
 
-void LH3DSRAMTex::CopyInto(uint16_t* source, long width, long pitch)
+void LH3DSRAMTex::Copy(uint16_t* source, long width, long pitch)
 {
 	int       sram_width = Format.GetWidth();
 	int       sram_height = Format.GetHeight();
@@ -440,14 +437,14 @@ void LH3DSRAMTex::CopyInto(uint16_t* source, long width, long pitch)
 	}
 }
 
-void LH3DSRAMTex::Copy(uint16_t* dest, long height, long width)
+void LH3DSRAMTex::CopyInto(uint16_t* dest, long width, long pitch)
 {
 	int       sram_width = Format.GetWidth();
 	int       sram_height = Format.GetHeight();
 	uint16_t* source = GetSoftSurface();
-	if (sram_width == LH3D_SRAM_TEX_HALF_SIZE && sram_height == sram_width && height == LH3D_SRAM_TEX_SIZE)
+	if (sram_width == LH3D_SRAM_TEX_HALF_SIZE && sram_height == sram_width && width == LH3D_SRAM_TEX_SIZE)
 	{
-		long     stride = width * sizeof(uint16_t);
+		long     stride = pitch * sizeof(uint16_t);
 		uint8_t* row = (uint8_t*)dest;
 		for (int y = 0; y < LH3D_SRAM_TEX_SIZE; y++, row += stride)
 		{
@@ -460,7 +457,7 @@ void LH3DSRAMTex::Copy(uint16_t* dest, long height, long width)
 	}
 }
 
-void LH3DSRAMTex::LoadInSRAM(IDirectDrawSurface7* surface)
+void LH3DSRAMTex::Copy(IDirectDrawSurface7* surface)
 {
 	DDSURFACEDESC2 desc;
 	memset(&desc, 0, sizeof(desc));
@@ -468,7 +465,7 @@ void LH3DSRAMTex::LoadInSRAM(IDirectDrawSurface7* surface)
 	GLock(surface, NULL, &desc, LH3D_SRAM_TEX_LOCK_READ, NULL);
 	if (desc.lpSurface != NULL)
 	{
-		CopyInto((uint16_t*)desc.lpSurface, desc.dwWidth, desc.lPitch / 2);
+		Copy((uint16_t*)desc.lpSurface, desc.dwWidth, desc.lPitch / 2);
 	}
 	surface->Unlock(NULL);
 }
@@ -476,7 +473,7 @@ void LH3DSRAMTex::LoadInSRAM(IDirectDrawSurface7* surface)
 void LH3DSRAMTex::SaveAllToTGA()
 {
 	int index = 0;
-	for (LH3DSRAMTex* sram = g_first_sram; sram != NULL; sram = sram->Next)
+	for (LH3DSRAMTex* sram = g_first; sram != NULL; sram = sram->Next)
 	{
 		char   path[0x20];
 		LHTGA* tga = LHTGA::GetTGA(sram->SoftSurface, sram->Format.GetWidth(), sram->Format.GetHeight(),

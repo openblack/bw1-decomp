@@ -559,8 +559,8 @@ public:
 	GPlayer* GetPlayer(uint32_t player_index);
 	// BW1W120 005509e0 BW1M119 0100e8b0
 	GPlayer* GetPlayerFromReal(unsigned long player_id);
-	// BW1W120 00550a10 BW1M119 inlined
-	GInterface* GetPlayerInterfaceFromReal(unsigned long player_id);
+	// BW1W120 00550a10 BW1M119 01011ab0
+	GInterface* GetInterfaceFromReal(unsigned long player_id);
 	// BW1W120 00550a30 BW1M119 inlined
 	GPlayer* GetNextPlayerWithNoCreature();
 	// BW1W120 00550a60 BW1M119 inlined
@@ -638,8 +638,6 @@ public:
 	static void DoAreYouSureLand0Requestor(wchar_t* text);
 	// BW1W120 005525e0 BW1M119 011c6d30
 	void FlushPacketBuffer();
-	// BW1W120 null BW1M119 01011ab0
-	uint32_t GetInterfaceFromReal(unsigned long real_interface);
 	// BW1W120 005558b0 BW1M119 0100c0b0
 	uint32_t GetInterfaceUpdateCount();
 	// BW1W120 null BW1M119 0110c080

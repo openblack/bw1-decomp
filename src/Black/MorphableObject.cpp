@@ -277,7 +277,7 @@ void Morphable::SetActive()
 	Inactive = false;
 	if (Type == MORPHABLE_TYPE_HAND)
 	{
-		LHSys::GetMouse().SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, false);
+		LHSystem::GetMouse().SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, false);
 	}
 }
 

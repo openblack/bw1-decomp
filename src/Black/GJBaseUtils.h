@@ -256,7 +256,7 @@ public:
 
 		// BW1W120 inlined BW1M119 013e91f0
 		bool IsFinished() { return Current == NULL; }
-		// BW1W120 inlined BW1M119 013e9250
+		// BW1W120 00685650 BW1M119 013e9250
 		Iterator operator++(int)
 		{
 			Current = Current->Next;

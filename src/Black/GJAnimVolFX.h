@@ -31,7 +31,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 0069d2d0 BW1M119 inlined
+	// BW1W120 0069d2f0 BW1M119 null
 	virtual ~GJAnimVolFX();
 
 	// BW1W120 0069d340 BW1M119 0108f050

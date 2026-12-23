@@ -184,9 +184,9 @@ void GInterface::SetToZero()
 	flags.ClickFlags = 0;
 	status->SetToZero(this);
 	SetHandState(HAND_STATE_NORMAL);
-	interface_collide.Clear();
+	HandRenderCollide.Clear();
 	ClearInterfaceCollide();
-	interface_collide.Clear();
+	HandRenderCollide.Clear();
 	flags.ClearDoubleClicked();
 	Limits.Clear();
 	memset(OtherCreatureSelected, 0, sizeof(OtherCreatureSelected));
@@ -302,7 +302,7 @@ void GInterface::PreDrawProcess()
 	}
 	else
 	{
-		object = Collide.object;
+		object = Collide.GetObjectA();
 		if (object == NULL || !object->IsVillager(NULL) || !((Villager*)object)->IsDisciple())
 		{
 			goto done;
@@ -371,7 +371,7 @@ void GInterface::Process()
 	InterfaceActionUpdateAllInterfaceStatus();
 	UpdateLocalLeashesFromInterfaceStatus();
 	ProcessMessageBuffer();
-	interface_collide.Validate();
+	HandRenderCollide.Validate();
 	SetTurnOffMouseMove(IsPlayBack(0) != false);
 }
 
@@ -407,7 +407,7 @@ Object* GInterface::GetInteractObject()
 	Object* object = Collide.GetObjectA();
 	if (object != NULL && (object->Flags & GAME_THING_WITH_POS_FLAG_INTERACTING) && object->ValidAsInterfaceTarget())
 	{
-		return Collide.object;
+		return Collide.GetObjectA();
 	}
 	return NULL;
 }
@@ -625,7 +625,7 @@ void GInterface::ProcessPowerUpSystem()
 		return;
 	}
 	Object* handObject = status->GetFirstObjectInCurrentHand();
-	Object* collideObject = Collide.object;
+	Object* collideObject = Collide.GetObjectA();
 	if (handObject != NULL && collideObject != NULL)
 	{
 		SpellSeed* handSeed = handObject->IsSpellSeed();
@@ -1117,10 +1117,10 @@ bool32_t GInterface::Save(GameOSFile& file)
 
 void GInterface::ResolveLoad()
 {
-	interface_collide.ClearPos();
-	interface_collide.ClearObject();
-	interface_collide.ClearBubble();
-	interface_collide.ClearLeash();
+	HandRenderCollide.ClearPos();
+	HandRenderCollide.ClearObject();
+	HandRenderCollide.ClearBubble();
+	HandRenderCollide.ClearLeash();
 	field_0x4c = 0;
 }
 
@@ -1171,8 +1171,8 @@ void GInterface::Validate()
 
 void GInterface::UpdateHandRenderCollide()
 {
-	interface_collide = Collide;
-	interface_collide.Validate();
+	HandRenderCollide = Collide;
+	HandRenderCollide.Validate();
 }
 
 bool32_t GInterface::IsLeaderInterface()

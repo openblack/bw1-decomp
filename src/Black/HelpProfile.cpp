@@ -158,9 +158,9 @@ void HelpProfile::Draw()
 
 int HelpProfile::GetMouseType()
 {
-	if (LHSys::TheSystem.mouse.IsWheelPresent)
+	if (LHSys.mouse.IsWheelPresent)
 		return 2;
-	return LHSys::TheSystem.mouse.NumButtons > 2;
+	return LHSys.mouse.NumButtons > 2;
 }
 
 bool32_t HelpProfile::Save(GameOSFile& file)

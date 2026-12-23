@@ -32,7 +32,7 @@ struct LH3DMem
 	static void* AllocAligned(long size, int alignment);
 	// BW1W120 00842e20 BW1M119 01094d90 (LHCombined Release)
 	static void FreeAligned(void* ptr);
-	// BW1W120 inlined BW1M119 011a44f0
+	// BW1W120 00444d80 BW1M119 011a44f0
 	static void* AllocClear(long size)
 	{
 		void* data = Alloc(size);

@@ -417,8 +417,8 @@ bool32_t GNetwork::ProcessOnePacket()
 		break;
 	}
 	default:
-		memset(LHSys::GetKeyboard().KeyState, 0, 0xFF);
-		LHSys::GetKeyboard().ModifierFlags = 0;
+		memset(LHSystem::GetKeyboard().KeyState, 0, 0xFF);
+		LHSystem::GetKeyboard().ModifierFlags = 0;
 		break;
 	}
 	return false;

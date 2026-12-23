@@ -28,7 +28,8 @@
 
 LH3DMesh* LH3DCitadel::g_mesh_entrance;
 
-char LH3DCitadel::g_texture_names[LH3D_CITADEL_PLAYERS][LH3D_CITADEL_ALIGNMENTS][0x80] = {
+// BW1W120 00c39b28 BW1M119 011cde28 (LHCombined Release)
+char texture_set[LH3D_CITADEL_PLAYERS][LH3D_CITADEL_ALIGNMENTS][0x80] = {
 	{LH3D_CITADEL_PATH "Evil0.16B", LH3D_CITADEL_PATH "Neutral0.16B", LH3D_CITADEL_PATH "Good0.16B"},
 	{LH3D_CITADEL_PATH "Evil1.16B", LH3D_CITADEL_PATH "Neutral1.16B", LH3D_CITADEL_PATH "Good1.16B"},
 	{LH3D_CITADEL_PATH "Evil2.16B", LH3D_CITADEL_PATH "Neutral2.16B", LH3D_CITADEL_PATH "Good2.16B"},
@@ -253,14 +254,14 @@ bool32_t LH3DCitadel::ProcessAlignement()
 			long  weight;
 			if (Alignment <= LH3D_CITADEL_NEUTRAL_ALIGNMENT)
 			{
-				lowName = g_texture_names[Player & LH3D_CITADEL_TEXTURE_PLAYER_MASK][0];
-				highName = g_texture_names[Player & LH3D_CITADEL_TEXTURE_PLAYER_MASK][1];
+				lowName = texture_set[Player & LH3D_CITADEL_TEXTURE_PLAYER_MASK][0];
+				highName = texture_set[Player & LH3D_CITADEL_TEXTURE_PLAYER_MASK][1];
 				weight = (long)(Alignment * LH3D_CITADEL_ALIGNMENT_BLEND_SCALE);
 			}
 			else
 			{
-				lowName = g_texture_names[Player & LH3D_CITADEL_TEXTURE_PLAYER_MASK][1];
-				highName = g_texture_names[Player & LH3D_CITADEL_TEXTURE_PLAYER_MASK][2];
+				lowName = texture_set[Player & LH3D_CITADEL_TEXTURE_PLAYER_MASK][1];
+				highName = texture_set[Player & LH3D_CITADEL_TEXTURE_PLAYER_MASK][2];
 				weight = (long)((Alignment - LH3D_CITADEL_NEUTRAL_ALIGNMENT) * LH3D_CITADEL_ALIGNMENT_BLEND_SCALE);
 			}
 			CLAMP(weight, 0, LH3D_CITADEL_BLEND_MAX);

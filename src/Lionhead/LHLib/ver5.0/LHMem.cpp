@@ -14,7 +14,7 @@ void* LHMem::Alloc(size_t size)
 
 #ifndef VERSION_BW1W100
 
-void* LHMem::AllocFilled(size_t size, int fill)
+void* LHMem::Alloc(size_t size, long fill)
 {
 	void* mem = malloc(size);
 	if (mem)
@@ -39,7 +39,7 @@ LH_RETURN LHBankToMem::Convert()
 	LHBankToMem* entry = this;
 	while (entry->Mem != NULL)
 	{
-		*entry->Mem = LHSys::TheSystem.mem.Banks[entry->Bank].data;
+		*entry->Mem = LHSys.mem.Banks[entry->Bank].data;
 		entry++;
 	}
 	return LH_OK;

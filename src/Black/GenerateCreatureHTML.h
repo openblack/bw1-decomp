@@ -76,9 +76,9 @@ public:
 	// BW1W120 00577750 BW1M119 010fd1a0
 	~CreatureInetFile();
 
-	// BW1W120 00577790 BW1M119 null
+	// BW1W120 00577790 BW1M119 inlined
 	CreatureInetFileEntry* GetNext(CreatureInetFileEntry* entry);
-	// BW1W120 005777b0 BW1M119 null
+	// BW1W120 005777b0 BW1M119 inlined
 	CreatureInetFileEntry* AddEntry(CreatureInetFileEntry* previous);
 	// BW1W120 00577800 BW1M119 null
 	char EncryptString(char* key, char* source, uint32_t length, char* destination);

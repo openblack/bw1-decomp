@@ -14,8 +14,8 @@ public:
 
 	// BW1W120 007e69d0 BW1M119 01141da0 (LHCombined Release)
 	void* Alloc(size_t size);
-	// BW1W120 007e69e0
-	void* AllocFilled(size_t size, int fill);
+	// BW1W120 007e69e0 BW1M119 01141d10 (LHCombined Release)
+	void* Alloc(size_t size, long fill);
 	// BW1W120 007e6a30 BW1M119 01141cc0 (LHCombined Release)
 	int Free(void* mem);
 };

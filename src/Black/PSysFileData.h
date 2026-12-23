@@ -45,7 +45,7 @@ public:
 	// BW1W120 00672750 BW1M119 013e5eb0
 	// BW1WCI 00687740 BW1MCI119 0140fb80
 	void PreLoadData();
-	// BW1W120 006724b0 BW1M119 013e63a0
+	// BW1W120 006724d0 BW1M119 013e63a0
 	virtual ~PSysFileData();
 	// BW1W120 006aaf80 BW1M119 01474480
 	virtual void DefineProperties(PropertyList* list);

@@ -640,7 +640,7 @@ bool32_t __fastcall LH3DLandscape::ProcessTextureInBackground(uint16_t* dest, un
 		desc.dwMipMapCount = 1;
 		desc.ddsCaps.dwCaps = LH3D_LANDSCAPE_SURFACE_CAPS;
 		desc.ddpfPixelFormat = LH3DVRAMTex::g_pixel_format[0].Format;
-		LHSys::TheSystem.screen.PDirectDraw->CreateSurface(&desc, &element->Surface, NULL);
+		LHSys.screen.PDirectDraw->CreateSurface(&desc, &element->Surface, NULL);
 		g_updatelist = element;
 	}
 	LandBlock* block = LH3DIsland::g_ptr_blocks[index];

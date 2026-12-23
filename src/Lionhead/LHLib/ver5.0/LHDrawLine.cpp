@@ -29,7 +29,7 @@ LH_RETURN LHDraw::HVLine16(long x0, long y0, long x1, long y1, LHPixel16 color)
 	if (top == bottom)
 	{
 		uint16_t* p =
-			(uint16_t*)(LHSys::GetScreen().backAddress + 2 * (left + top * LHSys::GetScreen().backPixelPitch));
+			(uint16_t*)(LHSystem::GetScreen().backAddress + 2 * (left + top * LHSystem::GetScreen().backPixelPitch));
 		for (long i = right - left + 1; i; --i)
 			*p++ = color.value;
 		return LH_OK;
@@ -37,9 +37,9 @@ LH_RETURN LHDraw::HVLine16(long x0, long y0, long x1, long y1, LHPixel16 color)
 	else if (left == right)
 	{
 		long n = bottom - top + 1;
-		for (uint16_t* p =
-		         (uint16_t*)(LHSys::GetScreen().backAddress + 2 * (left + top * LHSys::GetScreen().backPixelPitch));
-		     n; p += LHSys::GetScreen().backPixelPitch)
+		for (uint16_t* p = (uint16_t*)(LHSystem::GetScreen().backAddress +
+		                               2 * (left + top * LHSystem::GetScreen().backPixelPitch));
+		     n; p += LHSystem::GetScreen().backPixelPitch)
 		{
 			*p = color.value;
 			--n;
@@ -74,8 +74,8 @@ LH_RETURN LHDraw::HVLine24(long x0, long y0, long x1, long y1, LHColor color)
 	if (top == bottom)
 	{
 		long     n = right - left + 1;
-		uint8_t* p = (uint8_t*)(left + top * LHSys::GetScreen().backPixelPitch + LHSys::GetScreen().backAddress +
-		                        2 * (left + top * LHSys::GetScreen().backPixelPitch));
+		uint8_t* p = (uint8_t*)(left + top * LHSystem::GetScreen().backPixelPitch + LHSystem::GetScreen().backAddress +
+		                        2 * (left + top * LHSystem::GetScreen().backPixelPitch));
 		while (n)
 		{
 			p[2] = color.r;
@@ -89,15 +89,15 @@ LH_RETURN LHDraw::HVLine24(long x0, long y0, long x1, long y1, LHColor color)
 	else if (left == right)
 	{
 		long     n = bottom - top + 1;
-		uint8_t* p = (uint8_t*)(left + top * LHSys::GetScreen().backPixelPitch + LHSys::GetScreen().backAddress +
-		                        2 * (left + top * LHSys::GetScreen().backPixelPitch));
+		uint8_t* p = (uint8_t*)(left + top * LHSystem::GetScreen().backPixelPitch + LHSystem::GetScreen().backAddress +
+		                        2 * (left + top * LHSystem::GetScreen().backPixelPitch));
 		while (n)
 		{
 			p[2] = color.r;
 			p[1] = color.r;
 			*p = color.b;
 			--n;
-			p += 3 * LHSys::GetScreen().backPixelPitch;
+			p += 3 * LHSystem::GetScreen().backPixelPitch;
 		}
 		return LH_OK;
 	}
@@ -132,16 +132,16 @@ LH_RETURN LHDraw::HVLine16(long x0, long y0, long x1, long y1, LHPixel16 color, 
 		// Vertical run.
 		if (left != right)
 			return LH_ERROR;
-		if (left > LHSys::GetScreen().GraphicsWindow.end.x || left < LHSys::GetScreen().GraphicsWindow.start.x ||
-		    top > LHSys::GetScreen().GraphicsWindow.end.y || bottom < LHSys::GetScreen().GraphicsWindow.start.y)
+		if (left > LHSystem::GetScreen().GraphicsWindow.end.x || left < LHSystem::GetScreen().GraphicsWindow.start.x ||
+		    top > LHSystem::GetScreen().GraphicsWindow.end.y || bottom < LHSystem::GetScreen().GraphicsWindow.start.y)
 			return LH_FAIL;
-		if (top < LHSys::GetScreen().GraphicsWindow.start.y)
-			top = LHSys::GetScreen().GraphicsWindow.start.y;
-		if (bottom > LHSys::GetScreen().GraphicsWindow.end.y)
-			bottom = LHSys::GetScreen().GraphicsWindow.end.y;
+		if (top < LHSystem::GetScreen().GraphicsWindow.start.y)
+			top = LHSystem::GetScreen().GraphicsWindow.start.y;
+		if (bottom > LHSystem::GetScreen().GraphicsWindow.end.y)
+			bottom = LHSystem::GetScreen().GraphicsWindow.end.y;
 		long      n = bottom - top + 1;
 		uint16_t* p =
-			(uint16_t*)(LHSys::GetScreen().backAddress + 2 * (left + top * LHSys::GetScreen().backPixelPitch));
+			(uint16_t*)(LHSystem::GetScreen().backAddress + 2 * (left + top * LHSystem::GetScreen().backPixelPitch));
 		if (!n)
 			return LH_OK;
 		while (true)
@@ -152,66 +152,69 @@ LH_RETURN LHDraw::HVLine16(long x0, long y0, long x1, long y1, LHPixel16 color, 
 			}
 			else if ((mode & 2) != 0)
 			{
-				*p = (uint16_t)(((uint16_t)(LHSys::GetScreen().ColorLSBMask & *p) +
-				                 (uint16_t)(LHSys::GetScreen().ColorLSBMask & color.value)) >>
+				*p = (uint16_t)(((uint16_t)(LHSystem::GetScreen().ColorLSBMask & *p) +
+				                 (uint16_t)(LHSystem::GetScreen().ColorLSBMask & color.value)) >>
 				                1);
 			}
 			else if ((mode & 4) != 0)
 			{
-				uint16_t r = LHSys::GetScreen().RedMask;
+				uint16_t r = LHSystem::GetScreen().RedMask;
 				uint8_t  d = *(uint8_t*)p;
-				int      rr =
-					(uint8_t)(LHSys::GetScreen().RedMask & color.value) + (uint8_t)(LHSys::GetScreen().RedMask & d);
-				if (rr < (int)LHSys::GetScreen().RedMask)
+				int      rr = (uint8_t)(LHSystem::GetScreen().RedMask & color.value) +
+				              (uint8_t)(LHSystem::GetScreen().RedMask & d);
+				if (rr < (int)LHSystem::GetScreen().RedMask)
 					r = (uint16_t)rr;
-				uint16_t g =
-					(uint8_t)(LHSys::GetScreen().GreenMask & color.value) + (uint8_t)(d & LHSys::GetScreen().GreenMask);
-				if ((unsigned)((uint8_t)(LHSys::GetScreen().GreenMask & color.value) +
-				               (uint8_t)(d & LHSys::GetScreen().GreenMask)) >= LHSys::GetScreen().GreenMask)
-					g = LHSys::GetScreen().GreenMask;
-				unsigned b =
-					(uint8_t)(d & LHSys::GetScreen().BlueMask) + (uint8_t)(LHSys::GetScreen().BlueMask & color.value);
-				if (b >= LHSys::GetScreen().BlueMask)
-					b = LHSys::GetScreen().BlueMask;
+				uint16_t g = (uint8_t)(LHSystem::GetScreen().GreenMask & color.value) +
+				             (uint8_t)(d & LHSystem::GetScreen().GreenMask);
+				if ((unsigned)((uint8_t)(LHSystem::GetScreen().GreenMask & color.value) +
+				               (uint8_t)(d & LHSystem::GetScreen().GreenMask)) >= LHSystem::GetScreen().GreenMask)
+					g = LHSystem::GetScreen().GreenMask;
+				unsigned b = (uint8_t)(d & LHSystem::GetScreen().BlueMask) +
+				             (uint8_t)(LHSystem::GetScreen().BlueMask & color.value);
+				if (b >= LHSystem::GetScreen().BlueMask)
+					b = LHSystem::GetScreen().BlueMask;
 				*p = (uint16_t)(r + g + b);
 			}
 			else if ((mode & 8) != 0)
 			{
 				uint8_t d = *(uint8_t*)p;
-				*p = ((uint8_t)(LHSys::GetScreen().RedMask & d) != (uint8_t)(LHSys::GetScreen().RedMask & color.value)
-				          ? (uint8_t)(LHSys::GetScreen().RedMask & d) -
-				                (uint8_t)(LHSys::GetScreen().RedMask & color.value)
+				*p = ((uint8_t)(LHSystem::GetScreen().RedMask & d) !=
+				              (uint8_t)(LHSystem::GetScreen().RedMask & color.value)
+				          ? (uint8_t)(LHSystem::GetScreen().RedMask & d) -
+				                (uint8_t)(LHSystem::GetScreen().RedMask & color.value)
 				          : 0) +
-				     ((uint8_t)(d & LHSys::GetScreen().GreenMask) !=
-				              (uint8_t)(LHSys::GetScreen().GreenMask & color.value)
-				          ? (uint8_t)(d & LHSys::GetScreen().GreenMask) -
-				                (uint8_t)(LHSys::GetScreen().GreenMask & color.value)
+				     ((uint8_t)(d & LHSystem::GetScreen().GreenMask) !=
+				              (uint8_t)(LHSystem::GetScreen().GreenMask & color.value)
+				          ? (uint8_t)(d & LHSystem::GetScreen().GreenMask) -
+				                (uint8_t)(LHSystem::GetScreen().GreenMask & color.value)
 				          : 0) +
-				     ((uint8_t)(d & LHSys::GetScreen().BlueMask) != (uint8_t)(LHSys::GetScreen().BlueMask & color.value)
-				          ? (uint8_t)(d & LHSys::GetScreen().BlueMask) -
-				                (uint8_t)(LHSys::GetScreen().BlueMask & color.value)
+				     ((uint8_t)(d & LHSystem::GetScreen().BlueMask) !=
+				              (uint8_t)(LHSystem::GetScreen().BlueMask & color.value)
+				          ? (uint8_t)(d & LHSystem::GetScreen().BlueMask) -
+				                (uint8_t)(LHSystem::GetScreen().BlueMask & color.value)
 				          : 0);
 			}
 			else
 			{
 				*p = color.value;
 			}
-			p += LHSys::GetScreen().backPixelPitch;
+			p += LHSystem::GetScreen().backPixelPitch;
 			if (!--n)
 				return LH_OK;
 		}
 	}
 
 	// Horizontal run.
-	if (top > LHSys::GetScreen().GraphicsWindow.end.y || top < LHSys::GetScreen().GraphicsWindow.start.y ||
-	    left > LHSys::GetScreen().GraphicsWindow.end.x || right < LHSys::GetScreen().GraphicsWindow.start.x)
+	if (top > LHSystem::GetScreen().GraphicsWindow.end.y || top < LHSystem::GetScreen().GraphicsWindow.start.y ||
+	    left > LHSystem::GetScreen().GraphicsWindow.end.x || right < LHSystem::GetScreen().GraphicsWindow.start.x)
 		return LH_FAIL;
-	if (left < LHSys::GetScreen().GraphicsWindow.start.x)
-		left = LHSys::GetScreen().GraphicsWindow.start.x;
-	if (right > LHSys::GetScreen().GraphicsWindow.end.x)
-		right = LHSys::GetScreen().GraphicsWindow.end.x;
+	if (left < LHSystem::GetScreen().GraphicsWindow.start.x)
+		left = LHSystem::GetScreen().GraphicsWindow.start.x;
+	if (right > LHSystem::GetScreen().GraphicsWindow.end.x)
+		right = LHSystem::GetScreen().GraphicsWindow.end.x;
 	long      n = right - left + 1;
-	uint16_t* p = (uint16_t*)(LHSys::GetScreen().backAddress + 2 * (left + top * LHSys::GetScreen().backPixelPitch));
+	uint16_t* p =
+		(uint16_t*)(LHSystem::GetScreen().backAddress + 2 * (left + top * LHSystem::GetScreen().backPixelPitch));
 	if (!n)
 		return LH_OK;
 	while (true)
@@ -222,42 +225,46 @@ LH_RETURN LHDraw::HVLine16(long x0, long y0, long x1, long y1, LHPixel16 color, 
 		}
 		else if ((mode & 2) != 0)
 		{
-			*p = (uint16_t)(((uint16_t)(LHSys::GetScreen().ColorLSBMask & color.value) +
-			                 (uint16_t)(LHSys::GetScreen().ColorLSBMask & *p)) >>
+			*p = (uint16_t)(((uint16_t)(LHSystem::GetScreen().ColorLSBMask & color.value) +
+			                 (uint16_t)(LHSystem::GetScreen().ColorLSBMask & *p)) >>
 			                1);
 		}
 		else if ((mode & 4) != 0)
 		{
-			uint16_t r = LHSys::GetScreen().RedMask;
+			uint16_t r = LHSystem::GetScreen().RedMask;
 			uint8_t  d = *(uint8_t*)p;
-			int rr = (uint8_t)(LHSys::GetScreen().RedMask & color.value) + (uint8_t)(LHSys::GetScreen().RedMask & d);
-			if (rr < (int)LHSys::GetScreen().RedMask)
+			int      rr =
+				(uint8_t)(LHSystem::GetScreen().RedMask & color.value) + (uint8_t)(LHSystem::GetScreen().RedMask & d);
+			if (rr < (int)LHSystem::GetScreen().RedMask)
 				r = (uint16_t)rr;
-			uint16_t g =
-				(uint8_t)(LHSys::GetScreen().GreenMask & color.value) + (uint8_t)(d & LHSys::GetScreen().GreenMask);
-			if ((unsigned)((uint8_t)(LHSys::GetScreen().GreenMask & color.value) +
-			               (uint8_t)(d & LHSys::GetScreen().GreenMask)) >= LHSys::GetScreen().GreenMask)
-				g = LHSys::GetScreen().GreenMask;
+			uint16_t g = (uint8_t)(LHSystem::GetScreen().GreenMask & color.value) +
+			             (uint8_t)(d & LHSystem::GetScreen().GreenMask);
+			if ((unsigned)((uint8_t)(LHSystem::GetScreen().GreenMask & color.value) +
+			               (uint8_t)(d & LHSystem::GetScreen().GreenMask)) >= LHSystem::GetScreen().GreenMask)
+				g = LHSystem::GetScreen().GreenMask;
 			unsigned b =
-				(uint8_t)(d & LHSys::GetScreen().BlueMask) + (uint8_t)(LHSys::GetScreen().BlueMask & color.value);
-			if (b >= LHSys::GetScreen().BlueMask)
-				b = LHSys::GetScreen().BlueMask;
+				(uint8_t)(d & LHSystem::GetScreen().BlueMask) + (uint8_t)(LHSystem::GetScreen().BlueMask & color.value);
+			if (b >= LHSystem::GetScreen().BlueMask)
+				b = LHSystem::GetScreen().BlueMask;
 			*p = (uint16_t)(r + g + b);
 		}
 		else if ((mode & 8) != 0)
 		{
 			uint8_t d = *(uint8_t*)p;
-			*p =
-				((uint8_t)(LHSys::GetScreen().RedMask & d) != (uint8_t)(LHSys::GetScreen().RedMask & color.value)
-			         ? (uint8_t)(LHSys::GetScreen().RedMask & d) - (uint8_t)(LHSys::GetScreen().RedMask & color.value)
-			         : 0) +
-				((uint8_t)(d & LHSys::GetScreen().GreenMask) != (uint8_t)(LHSys::GetScreen().GreenMask & color.value)
-			         ? (uint8_t)(d & LHSys::GetScreen().GreenMask) -
-			               (uint8_t)(LHSys::GetScreen().GreenMask & color.value)
-			         : 0) +
-				((uint8_t)(d & LHSys::GetScreen().BlueMask) != (uint8_t)(LHSys::GetScreen().BlueMask & color.value)
-			         ? (uint8_t)(d & LHSys::GetScreen().BlueMask) - (uint8_t)(LHSys::GetScreen().BlueMask & color.value)
-			         : 0);
+			*p = ((uint8_t)(LHSystem::GetScreen().RedMask & d) != (uint8_t)(LHSystem::GetScreen().RedMask & color.value)
+			          ? (uint8_t)(LHSystem::GetScreen().RedMask & d) -
+			                (uint8_t)(LHSystem::GetScreen().RedMask & color.value)
+			          : 0) +
+			     ((uint8_t)(d & LHSystem::GetScreen().GreenMask) !=
+			              (uint8_t)(LHSystem::GetScreen().GreenMask & color.value)
+			          ? (uint8_t)(d & LHSystem::GetScreen().GreenMask) -
+			                (uint8_t)(LHSystem::GetScreen().GreenMask & color.value)
+			          : 0) +
+			     ((uint8_t)(d & LHSystem::GetScreen().BlueMask) !=
+			              (uint8_t)(LHSystem::GetScreen().BlueMask & color.value)
+			          ? (uint8_t)(d & LHSystem::GetScreen().BlueMask) -
+			                (uint8_t)(LHSystem::GetScreen().BlueMask & color.value)
+			          : 0);
 		}
 		else
 		{
@@ -296,15 +303,15 @@ LH_RETURN LHDraw::HVLine24(long x0, long y0, long x1, long y1, LHColor color, un
 	{
 		if (left != right)
 			return LH_ERROR;
-		if (left > LHSys::GetScreen().GraphicsWindow.end.x || left < LHSys::GetScreen().GraphicsWindow.start.x ||
-		    top > LHSys::GetScreen().GraphicsWindow.end.y || bottom < LHSys::GetScreen().GraphicsWindow.start.y)
+		if (left > LHSystem::GetScreen().GraphicsWindow.end.x || left < LHSystem::GetScreen().GraphicsWindow.start.x ||
+		    top > LHSystem::GetScreen().GraphicsWindow.end.y || bottom < LHSystem::GetScreen().GraphicsWindow.start.y)
 			return LH_FAIL;
-		if (top < LHSys::GetScreen().GraphicsWindow.start.y)
-			top = LHSys::GetScreen().GraphicsWindow.start.y;
-		if (bottom > LHSys::GetScreen().GraphicsWindow.end.y)
-			bottom = LHSys::GetScreen().GraphicsWindow.end.y;
-		uint8_t* p = (uint8_t*)(left + top * LHSys::GetScreen().backPixelPitch + LHSys::GetScreen().backAddress +
-		                        2 * (left + top * LHSys::GetScreen().backPixelPitch));
+		if (top < LHSystem::GetScreen().GraphicsWindow.start.y)
+			top = LHSystem::GetScreen().GraphicsWindow.start.y;
+		if (bottom > LHSystem::GetScreen().GraphicsWindow.end.y)
+			bottom = LHSystem::GetScreen().GraphicsWindow.end.y;
+		uint8_t* p = (uint8_t*)(left + top * LHSystem::GetScreen().backPixelPitch + LHSystem::GetScreen().backAddress +
+		                        2 * (left + top * LHSystem::GetScreen().backPixelPitch));
 		long     n = bottom - top + 1;
 		while (n)
 		{
@@ -323,13 +330,13 @@ LH_RETURN LHDraw::HVLine24(long x0, long y0, long x1, long y1, LHColor color, un
 			else if ((mode & 4) != 0)
 			{
 				int bch = *p + color.b;
-				if (bch >= LHSys::GetScreen().MaxBlue)
-					bch = LHSys::GetScreen().MaxBlue;
+				if (bch >= LHSystem::GetScreen().MaxBlue)
+					bch = LHSystem::GetScreen().MaxBlue;
 				int gch = color.g + p[1];
-				if (gch >= LHSys::GetScreen().MaxGreen)
-					gch = LHSys::GetScreen().MaxGreen;
-				uint8_t rch = LHSys::GetScreen().maxRed;
-				if (color.r + p[2] < LHSys::GetScreen().maxRed)
+				if (gch >= LHSystem::GetScreen().MaxGreen)
+					gch = LHSystem::GetScreen().MaxGreen;
+				uint8_t rch = LHSystem::GetScreen().maxRed;
+				if (color.r + p[2] < LHSystem::GetScreen().maxRed)
 					rch = (uint8_t)(color.r + p[2]);
 				p[2] = rch;
 				p[1] = (uint8_t)gch;
@@ -350,21 +357,21 @@ LH_RETURN LHDraw::HVLine24(long x0, long y0, long x1, long y1, LHColor color, un
 				p[1] = color.r;
 				*p = color.b;
 			}
-			p += 3 * LHSys::GetScreen().backPixelPitch;
+			p += 3 * LHSystem::GetScreen().backPixelPitch;
 			--n;
 		}
 		return LH_OK;
 	}
 
-	if (top > LHSys::GetScreen().GraphicsWindow.end.y || top < LHSys::GetScreen().GraphicsWindow.start.y ||
-	    left > LHSys::GetScreen().GraphicsWindow.end.x || right < LHSys::GetScreen().GraphicsWindow.start.x)
+	if (top > LHSystem::GetScreen().GraphicsWindow.end.y || top < LHSystem::GetScreen().GraphicsWindow.start.y ||
+	    left > LHSystem::GetScreen().GraphicsWindow.end.x || right < LHSystem::GetScreen().GraphicsWindow.start.x)
 		return LH_FAIL;
-	if (left < LHSys::GetScreen().GraphicsWindow.start.x)
-		left = LHSys::GetScreen().GraphicsWindow.start.x;
-	if (right > LHSys::GetScreen().GraphicsWindow.end.x)
-		right = LHSys::GetScreen().GraphicsWindow.end.x;
-	uint8_t* p = (uint8_t*)(left + top * LHSys::GetScreen().backPixelPitch + LHSys::GetScreen().backAddress +
-	                        2 * (left + top * LHSys::GetScreen().backPixelPitch));
+	if (left < LHSystem::GetScreen().GraphicsWindow.start.x)
+		left = LHSystem::GetScreen().GraphicsWindow.start.x;
+	if (right > LHSystem::GetScreen().GraphicsWindow.end.x)
+		right = LHSystem::GetScreen().GraphicsWindow.end.x;
+	uint8_t* p = (uint8_t*)(left + top * LHSystem::GetScreen().backPixelPitch + LHSystem::GetScreen().backAddress +
+	                        2 * (left + top * LHSystem::GetScreen().backPixelPitch));
 	long     n = right - left + 1;
 	while (n)
 	{
@@ -383,14 +390,14 @@ LH_RETURN LHDraw::HVLine24(long x0, long y0, long x1, long y1, LHColor color, un
 		else if ((mode & 4) != 0)
 		{
 			int bch = color.b + *p;
-			if (bch >= LHSys::GetScreen().MaxBlue)
-				bch = LHSys::GetScreen().MaxBlue;
+			if (bch >= LHSystem::GetScreen().MaxBlue)
+				bch = LHSystem::GetScreen().MaxBlue;
 			int gch = color.g + p[1];
-			if (gch >= LHSys::GetScreen().MaxGreen)
-				gch = LHSys::GetScreen().MaxGreen;
+			if (gch >= LHSystem::GetScreen().MaxGreen)
+				gch = LHSystem::GetScreen().MaxGreen;
 			int rch = p[2] + color.r;
-			if (rch >= LHSys::GetScreen().maxRed)
-				rch = LHSys::GetScreen().maxRed;
+			if (rch >= LHSystem::GetScreen().maxRed)
+				rch = LHSystem::GetScreen().maxRed;
 			p[2] = (uint8_t)rch;
 			p[1] = (uint8_t)gch;
 			*p = (uint8_t)bch;

@@ -29,7 +29,7 @@ public:
 	// BW1W120 inlined BW1M119 inlined
 	LandscapeDetails* GetNext(LandscapeDetails* details) { return Landscapes.FindNext(details); }
 
-	// BW1W120 inlined BW1M119 015d95e0
+	// BW1W120 0059ba80 BW1M119 015d95e0
 	void Clear()
 	{
 		Landscapes.DeleteAll();

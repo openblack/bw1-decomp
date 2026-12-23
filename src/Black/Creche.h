@@ -25,7 +25,7 @@ public:
 
 	// BW1W120 0050aa30 BW1M119 012a7100
 	virtual void ToBeDeleted(bool32_t delete_now);
-	// BW1W120 0050a990 BW1M119 inlined
+	// BW1W120 0050a990 BW1M119 012a6bb0
 	virtual MapCoords GetArrivePos() { return Pos; }
 	// BW1W120 0050a9b0 BW1M119 012a6c50
 	virtual bool32_t CanActAsAContainer(Creature* creature) { return false; }

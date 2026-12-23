@@ -98,7 +98,7 @@ public:
 	long GetPreviousKeyPointOffset(long index);
 	// BW1W120 0057be70 BW1M119 01335010
 	long GetPreviousValidSample(long index);
-	// BW1W120 0057bf60 BW1M119 null
+	// BW1W120 0057bf60 BW1M119 inlined
 	float CalculateTurn(LHPoint* from, LHPoint* corner, LHPoint* to);
 	// BW1W120 0057bfe0 BW1M119 01000a40
 	long CalculateJunction(long key_point, long index);
@@ -112,7 +112,7 @@ public:
 	void CalculateKeyPoints();
 	// BW1W120 0057c590 BW1M119 01334b60
 	bool32_t IsRequiredSampleDistance(LHPoint* from, LHPoint* to) const;
-	// BW1W120 0057c5c0 BW1M119 null
+	// BW1W120 0057c5c0 BW1M119 inlined
 	bool32_t IsRequiredDistance(float dx, float dz) const;
 	// BW1W120 0057c600 BW1M119 01334ad0
 	bool32_t IsRequiredJunctionDistance(long from, long to, LHPoint* from_point, LHPoint* to_point);

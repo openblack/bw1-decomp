@@ -155,7 +155,7 @@ void Creature::GiveCreatureInitialLessonAboutVillagersBeingNiceToEat()
 	{
 		DecisionTreeAgenda* agenda =
 			mind->decision_tree_collection.agendas[DECISION_TREE_TYPE_ACTION_OBJECT].contents[CREATURE_DESIRE_HUNGER];
-		agenda->Examples.AddToEnd(episode);
+		agenda->Examples.AddToLast(episode);
 		agenda->ConstructBestTreeForExamples();
 	}
 	if (belief != NULL)
@@ -168,7 +168,7 @@ void Creature::TestInitialLessons1()
 {
 	DecisionTreeAgenda* agenda =
 		mind->decision_tree_collection.agendas[DECISION_TREE_TYPE_ACTION_OBJECT].contents[CREATURE_DESIRE_HUNGER];
-	agenda->Examples.AddToEnd(NEW(104) CreatureLearningEpisode(
+	agenda->Examples.AddToLast(NEW(104) CreatureLearningEpisode(
 		NEW(105) CreatureLearningContext(
 			LESSON_TYPE_ACTION_OBJECT, CREATURE_DESIRE_HUNGER,
 			NEW(108) CreatureBeliefAboutVillager(
@@ -181,7 +181,7 @@ void Creature::TestInitialLessons1()
 				NEW(119) AttributeOnFire(ON_FIRE_IS_NOT_ON_FIRE)),
 			NO_ACTION_SPECIFIED),
 		AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_POSITIVE_4]));
-	agenda->Examples.AddToEnd(NEW(124) CreatureLearningEpisode(
+	agenda->Examples.AddToLast(NEW(124) CreatureLearningEpisode(
 		NEW(125) CreatureLearningContext(
 			LESSON_TYPE_ACTION_OBJECT, CREATURE_DESIRE_HUNGER,
 			NEW(128) CreatureBeliefAboutVillager(
@@ -193,7 +193,7 @@ void Creature::TestInitialLessons1()
 				NEW(138) AttributeLife(LIFE_HIGH), NEW(139) AttributeOnFire(ON_FIRE_IS_NOT_ON_FIRE)),
 			NO_ACTION_SPECIFIED),
 		AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_NEGATIVE_4]));
-	agenda->Examples.AddToEnd(NEW(144) CreatureLearningEpisode(
+	agenda->Examples.AddToLast(NEW(144) CreatureLearningEpisode(
 		NEW(145) CreatureLearningContext(
 			LESSON_TYPE_ACTION_OBJECT, CREATURE_DESIRE_HUNGER,
 			NEW(148) CreatureBeliefAboutVillager(
@@ -206,7 +206,7 @@ void Creature::TestInitialLessons1()
 				NEW(159) AttributeOnFire(ON_FIRE_IS_NOT_ON_FIRE)),
 			NO_ACTION_SPECIFIED),
 		AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_NEGATIVE_4]));
-	agenda->Examples.AddToEnd(NEW(164) CreatureLearningEpisode(
+	agenda->Examples.AddToLast(NEW(164) CreatureLearningEpisode(
 		NEW(165) CreatureLearningContext(
 			LESSON_TYPE_ACTION_OBJECT, CREATURE_DESIRE_HUNGER,
 			NEW(168) CreatureBeliefAboutVillager(
@@ -226,7 +226,7 @@ void Creature::TestInitialLessons2()
 {
 	DecisionTreeAgenda* agenda =
 		mind->decision_tree_collection.agendas[DECISION_TREE_TYPE_ACTIVITY_OBJECT].contents[CREATURE_DESIRE_ANGER];
-	agenda->Examples.AddToEnd(NEW(193) CreatureLearningEpisode(
+	agenda->Examples.AddToLast(NEW(193) CreatureLearningEpisode(
 		NEW(194) CreatureLearningContext(
 			LESSON_TYPE_ACTIVITY_OBJECT, CREATURE_DESIRE_ANGER,
 			NEW(197) CreatureBeliefAboutTown(
@@ -241,7 +241,7 @@ void Creature::TestInitialLessons2()
 				NEW(207) AttributeTownSize(TOWN_SIZE_SMALL), NEW(208) AttributeTribe(TRIBE_TYPE_CELTIC)),
 			NO_ACTION_SPECIFIED),
 		AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_POSITIVE_4]));
-	agenda->Examples.AddToEnd(NEW(213) CreatureLearningEpisode(
+	agenda->Examples.AddToLast(NEW(213) CreatureLearningEpisode(
 		NEW(214) CreatureLearningContext(
 			LESSON_TYPE_ACTIVITY_OBJECT, CREATURE_DESIRE_ANGER,
 			NEW(217) CreatureBeliefAboutTown(
@@ -255,7 +255,7 @@ void Creature::TestInitialLessons2()
 				NEW(227) AttributeTownSize(TOWN_SIZE_SMALL), NEW(228) AttributeTribe(TRIBE_TYPE_CELTIC)),
 			NO_ACTION_SPECIFIED),
 		AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_NEGATIVE_4]));
-	agenda->Examples.AddToEnd(NEW(233) CreatureLearningEpisode(
+	agenda->Examples.AddToLast(NEW(233) CreatureLearningEpisode(
 		NEW(234) CreatureLearningContext(
 			LESSON_TYPE_ACTIVITY_OBJECT, CREATURE_DESIRE_ANGER,
 			NEW(237) CreatureBeliefAboutTown(
@@ -270,7 +270,7 @@ void Creature::TestInitialLessons2()
 				NEW(247) AttributeTownSize(TOWN_SIZE_SMALL), NEW(248) AttributeTribe(TRIBE_TYPE_CELTIC)),
 			NO_ACTION_SPECIFIED),
 		AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_NEGATIVE_4]));
-	agenda->Examples.AddToEnd(NEW(253) CreatureLearningEpisode(
+	agenda->Examples.AddToLast(NEW(253) CreatureLearningEpisode(
 		NEW(254) CreatureLearningContext(
 			LESSON_TYPE_ACTIVITY_OBJECT, CREATURE_DESIRE_ANGER,
 			NEW(257) CreatureBeliefAboutTown(
@@ -292,7 +292,7 @@ void Creature::TestInitialLessons3()
 {
 	DecisionTreeAgenda* agenda =
 		mind->decision_tree_collection.agendas[DECISION_TREE_TYPE_ACTIVITY_OBJECT].contents[CREATURE_DESIRE_TO_IMPRESS];
-	agenda->Examples.AddToEnd(NEW(282) CreatureLearningEpisode(
+	agenda->Examples.AddToLast(NEW(282) CreatureLearningEpisode(
 		NEW(283) CreatureLearningContext(
 			LESSON_TYPE_ACTIVITY_OBJECT, CREATURE_DESIRE_TO_IMPRESS,
 			NEW(286) CreatureBeliefAboutTown(
@@ -306,7 +306,7 @@ void Creature::TestInitialLessons3()
 				NEW(296) AttributeTownSize(TOWN_SIZE_SMALL), NEW(297) AttributeTribe(TRIBE_TYPE_CELTIC)),
 			NO_ACTION_SPECIFIED),
 		AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_NEGATIVE_4]));
-	agenda->Examples.AddToEnd(NEW(302) CreatureLearningEpisode(
+	agenda->Examples.AddToLast(NEW(302) CreatureLearningEpisode(
 		NEW(303) CreatureLearningContext(
 			LESSON_TYPE_ACTIVITY_OBJECT, CREATURE_DESIRE_TO_IMPRESS,
 			NEW(306) CreatureBeliefAboutTown(
@@ -321,7 +321,7 @@ void Creature::TestInitialLessons3()
 				NEW(316) AttributeTownSize(TOWN_SIZE_SMALL), NEW(317) AttributeTribe(TRIBE_TYPE_CELTIC)),
 			NO_ACTION_SPECIFIED),
 		AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_POSITIVE_4]));
-	agenda->Examples.AddToEnd(NEW(322) CreatureLearningEpisode(
+	agenda->Examples.AddToLast(NEW(322) CreatureLearningEpisode(
 		NEW(323) CreatureLearningContext(
 			LESSON_TYPE_ACTIVITY_OBJECT, CREATURE_DESIRE_TO_IMPRESS,
 			NEW(326) CreatureBeliefAboutTown(

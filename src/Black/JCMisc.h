@@ -83,7 +83,7 @@ struct FlyingObjects
 	LHPoint Pos;    /* 0x0 */
 	float   Radius; /* 0xc */
 
-	// BW1W120 00d19a48 BW1M119 null
+	// BW1W120 00d19a48 BW1M119 01b1de6c
 	static FlyingObjects g_list[FLYING_OBJECTS_LIST_SIZE];
 
 	// BW1W120 inlined BW1M119 01003700

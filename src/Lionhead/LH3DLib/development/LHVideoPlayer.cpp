@@ -8,7 +8,7 @@
 #include "LH3DVRAMTex.h"  /* For CreateAtLeastN555, LeaveOnly3_555 */
 
 #include <Lionhead/LHAudio/ver7.0/LH_AudioSystem.h> /* For class LH_AudioSystem */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>         /* For struct LHSys */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>         /* For LHSys */
 #ifdef VERSION_BW1WCI
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h> /* For LHOSFile::Exists */
 
@@ -561,11 +561,11 @@ void LHVideoPlayer::DoDrawToScreen(LH3DColor color, int x, int y, int width, int
 		int index = 0;
 		if (width == 0)
 		{
-			width = LHSys::TheSystem.screen.width;
+			width = LHSys.screen.width;
 		}
 		if (height == 0)
 		{
-			height = LHSys::TheSystem.screen.height;
+			height = LHSys.screen.height;
 		}
 		float scaleX = (float)width / Width;
 		float scaleY = (float)height / Height;

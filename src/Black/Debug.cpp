@@ -151,7 +151,7 @@ void GDebug::AddMessage(uint16_t category, char* fmt, va_list args)
 
 void GDebug::DrawMessages(long x, long y)
 {
-	int locked = LHSys::GetScreen().isLocked;
+	int locked = LHSystem::GetScreen().isLocked;
 	int wasLocked = locked;
 	for (int i = 0; i < GDEBUG_MESSAGES_PER_CATEGORY; i++)
 	{
@@ -160,14 +160,14 @@ void GDebug::DrawMessages(long x, long y)
 		{
 			if (!locked)
 			{
-				if (LHSys::GetScreen().Lock(0))
+				if (LHSystem::GetScreen().Lock(0))
 				{
 					continue;
 				}
 				locked = true;
 			}
-			LHSys::GetText().Draw(x, y, message, 1);
-			y += LHSys::GetText().LineHeight;
+			LHSystem::GetText().Draw(x, y, message, 1);
+			y += LHSystem::GetText().LineHeight;
 		}
 	}
 	for (int category = 0; category < GDEBUG_NUM_CATEGORIES; category++)
@@ -181,21 +181,21 @@ void GDebug::DrawMessages(long x, long y)
 				{
 					if (!locked)
 					{
-						if (LHSys::GetScreen().Lock(0))
+						if (LHSystem::GetScreen().Lock(0))
 						{
 							continue;
 						}
 						locked = true;
 					}
-					LHSys::GetText().Draw(x, y, message, 1);
-					y += LHSys::GetText().LineHeight;
+					LHSystem::GetText().Draw(x, y, message, 1);
+					y += LHSystem::GetText().LineHeight;
 				}
 			}
 		}
 	}
 	if (locked && !wasLocked)
 	{
-		LHSys::GetScreen().Unlock();
+		LHSystem::GetScreen().Unlock();
 	}
 }
 

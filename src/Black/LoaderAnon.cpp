@@ -363,7 +363,7 @@ void LoaderAnon::ReadVariableFile(char* file_name)
 		ErrorCount++;
 		return;
 	}
-	char* data = (char*)LHSys::TheSystem.mem.Alloc(length + 1);
+	char* data = (char*)LHSys.mem.Alloc(length + 1);
 	if (data == NULL)
 	{
 		ErrorCount++;
@@ -371,7 +371,7 @@ void LoaderAnon::ReadVariableFile(char* file_name)
 	}
 	if (LHLoadData(file_name, data, length + 1, NULL) != 0)
 	{
-		LHSys::TheSystem.mem.Free(data);
+		LHSys.mem.Free(data);
 		ErrorCount++;
 		return;
 	}
@@ -421,7 +421,7 @@ void LoaderAnon::ReadVariableFile(char* file_name)
 			}
 		}
 	}
-	LHSys::TheSystem.mem.Free(data);
+	LHSys.mem.Free(data);
 }
 
 long LoaderAnon::VersionFromName(char* version_name)
@@ -989,7 +989,7 @@ void LoaderAnon::ReadVariableFile(char* file_name)
 		ErrorCount++;
 		return;
 	}
-	char* data = (char*)LHSys::TheSystem.mem.Alloc(length + 1);
+	char* data = (char*)LHSys.mem.Alloc(length + 1);
 	if (data == NULL)
 	{
 		ErrorCount++;
@@ -997,7 +997,7 @@ void LoaderAnon::ReadVariableFile(char* file_name)
 	}
 	if (LHLoadData(file_name, data, length + 1, NULL) != 0)
 	{
-		LHSys::TheSystem.mem.Free(data);
+		LHSys.mem.Free(data);
 		ErrorCount++;
 		return;
 	}
@@ -1035,7 +1035,7 @@ void LoaderAnon::ReadVariableFile(char* file_name)
 			StoreInstances((char*)Cursor);
 		}
 	}
-	LHSys::TheSystem.mem.Free(data);
+	LHSys.mem.Free(data);
 }
 
 char* LoaderAnon::ReadLineFromBuffer(char* line, long max_length, char* source)

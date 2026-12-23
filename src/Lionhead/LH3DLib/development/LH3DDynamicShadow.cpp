@@ -126,7 +126,7 @@ float GetAlphaForShadow(LH3DObject* object)
 			if (block != NULL && (block->Flags & LAND_BLOCK_VISIBLE) && block->Distance < LH3DIsland::g_distance_vanish)
 			{
 				position.y = LH3DIsland::GetAltitude(position);
-				float     distance = position.GetDistance(LH3DTech::g_camera.pos);
+				float     distance = position.GetRange(LH3DTech::g_camera.pos);
 				float     scale = object->scale;
 				LH3DMesh* mesh = object->GetMesh();
 				float     ratio = distance / (scale * mesh->BoundingBox.DiagonalLength);

@@ -100,7 +100,7 @@ void GGlobal::DisplayPlayerTextMessages()
 	{
 		return;
 	}
-	if (LHSys::GetScreen().Lock(0))
+	if (LHSystem::GetScreen().Lock(0))
 	{
 		return;
 	}
@@ -126,5 +126,5 @@ void GGlobal::DisplayPlayerTextMessages()
 		Fonts[FONT_SIZE_SMALL].Mess(line, x, y, &white, &black, FONT_NO_CURSOR);
 		Messages[i].TimeLeft -= min(GLOBAL_MESSAGE_MAX_FRAME_TIME, LH3DTech::g_delta_time);
 	}
-	LHSys::GetScreen().Unlock();
+	LHSystem::GetScreen().Unlock();
 }

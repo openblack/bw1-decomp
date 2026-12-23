@@ -130,7 +130,7 @@ void DialogBoxBase::HideAll()
 			game_interface->SetActive(true);
 	}
 	if (GGame::g_game->IsInCitadel())
-		LHSys::TheSystem.mouse.SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, 0);
+		LHSys.mouse.SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, 0);
 	LastShown = NULL;
 }
 

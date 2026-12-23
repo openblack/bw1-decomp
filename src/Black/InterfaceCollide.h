@@ -5,6 +5,8 @@
 #include <float.h>  /* For FLT_MAX */
 #include <stdint.h> /* For uint32_t */
 
+#include <Lionhead/LHLib/ver5.0/LHFastPointer.h> /* For class LHFastPointer */
+
 #include "Base.h"      /* For struct Base */
 #include "MapCoords.h" /* For struct MapCoords */
 
@@ -19,19 +21,19 @@ class Object;
 class GInterfaceCollide : public Base
 {
 public:
-	MapCoords pos;         /* 0x8 */
-	float     PosDistance; /* 0x14 */
-	Object*   object;
-	float     ObjectDistance;
-	Bubble*   bubble; /* 0x20 */
-	float     BubbleDistance;
-	bool32_t  LeashHit;
-	float     LeashDistance;
+	MapCoords             pos;         /* 0x8 */
+	float                 PosDistance; /* 0x14 */
+	LHFastPointer<Object> object;
+	float                 ObjectDistance;
+	Bubble*               bubble; /* 0x20 */
+	float                 BubbleDistance;
+	bool32_t              LeashHit;
+	float                 LeashDistance;
 
 	// Constructors
 
 	// BW1W120 inlined BW1M119 01374260
-	GInterfaceCollide() : object(NULL) {}
+	GInterfaceCollide() {}
 
 	// Non-virtual methods
 
@@ -51,7 +53,7 @@ public:
 	// BW1W120 inlined BW1M119 0100f810
 	MapCoords& GetPos() { return pos; }
 	// BW1W120 inlined BW1M119 010b9c30
-	Object* GetObjectA() { return object; }
+	Object* GetObjectA() { return object.Get(); }
 	// BW1W120 inlined BW1M119 01095120
 	Bubble* GetBubble() { return bubble; }
 	// BW1W120 inlined BW1M119 010a29b0
@@ -62,7 +64,7 @@ public:
 	// BW1W120 inlined BW1M119 01360430
 	void ClearObject()
 	{
-		object = NULL;
+		object.Clear();
 		ObjectDistance = FLT_MAX;
 	}
 	// BW1W120 inlined BW1M119 013603e0
@@ -83,9 +85,6 @@ public:
 		ClearBubble();
 		ClearLeash();
 	}
-
-	// Implicit destructor, only Base is destroyed.
-	// BW1W120 005ce380
 };
 
 #endif /* BW1_DECOMP_INTERFACE_COLLIDE_INCLUDED_H */

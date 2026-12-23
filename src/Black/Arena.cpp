@@ -110,7 +110,7 @@ void GLightSheet::Draw()
 	PulseLevel = GetIntensity();
 	Update(LH3DTech::GetGameTimeInc() * LIGHT_SHEET_TIME_SCALE);
 	Material = GlobalTextures::GetLightSheetMaterial();
-	if (LH3DRender::g_started_frame)
+	if (LH3DRender::StartedFrame())
 	{
 		LH3DRender::g_zsorter->NewZObject(this, (LH3DZSorter::DrawCallback)&LightSheet::Draw,
 		                                  LH3DTech::GetValueForZSorter(LightSheet::Centre), 0);

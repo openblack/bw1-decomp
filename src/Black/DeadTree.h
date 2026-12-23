@@ -74,7 +74,7 @@ public:
 	virtual uint32_t InterfaceTap(GInterfaceStatus* status) { return 1; }
 	// BW1W120 005109c0 BW1M119 010c4480
 	virtual bool32_t HandShouldFeelWithMeshIntersect() { return false; }
-	// BW1W120 005109d0 BW1M119 inlined
+	// BW1W120 005109d0 BW1M119 010c44d0
 	virtual bool32_t IsRock() { return false; }
 	// BW1W120 005109e0 BW1M119 010c71c0
 	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_DEAD_TREE; }
@@ -98,7 +98,7 @@ public:
 	virtual float GetHoldRadius();
 	// BW1W120 005110f0 BW1M119 010c5c60
 	virtual float GetHoldLoweringMultiplier();
-	// BW1W120 00510ce0 BW1M119 inlined
+	// BW1W120 00510ce0 BW1M119 010c6440
 	virtual void GetDefaultFireCentrePos(MapCoords* pos);
 	// BW1W120 00510e10 BW1M119 010c63d0
 	virtual float GetDefaultFireRadius();

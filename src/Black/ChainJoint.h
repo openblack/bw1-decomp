@@ -19,7 +19,7 @@ public:
 	LH3DColor Specular; /* 0x14 */
 	bool      Active;   /* 0x18 */
 
-	// BW1W120 00695f00 BW1M119 inlined
+	// BW1W120 00695f00 BW1M119 01424fc0
 	ChainJoint() : Scale(0.0f), Colour(0), Specular(0), Active(false) { Position.x = Position.y = Position.z = 0.0f; }
 };
 

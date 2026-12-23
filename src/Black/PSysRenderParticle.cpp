@@ -787,7 +787,7 @@ void GJPrimitive::ComputeNormalsFromTriangles()
 		SLONGTriangle& triangle = Triangles[i];
 		LHPoint        normal =
 			(Positions[triangle.B] - Positions[triangle.A]) ^ (Positions[triangle.C] - Positions[triangle.B]);
-		normal.Normalise();
+		normal.Normalize();
 		long* corners = &triangle.A;
 		for (long j = 0; j < 3; j++)
 		{
@@ -799,7 +799,7 @@ void GJPrimitive::ComputeNormalsFromTriangles()
 	{
 		if (vertexCounts[k] > 1)
 		{
-			Normals[k].Normalise();
+			Normals[k].Normalize();
 		}
 	}
 }

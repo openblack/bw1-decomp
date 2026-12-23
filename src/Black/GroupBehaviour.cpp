@@ -192,7 +192,7 @@ void GroupBehaviour::UpdateGroupsBasedOnAction(DanceKeyAction* action)
 				danceGroup->Dancer = dance;
 			}
 			danceGroup->Index = group;
-			DanceGroups.AddToEnd(danceGroup);
+			DanceGroups.AddToLast(danceGroup);
 		}
 		UpdateGroupBasedOnAction(DanceGroups.GetAtPosition(group), action->Type, action->Argument,
 		                         action->Groups.GetNthMember(i));
@@ -255,7 +255,7 @@ void GroupBehaviour::UpdateGroupBasedOnAction(DanceGroup* dance_group, DANCE_GRO
 				}
 				if (!FixedGroups.IsThisInList(dance_group))
 				{
-					FixedGroups.AddToEnd(dance_group);
+					FixedGroups.AddToLast(dance_group);
 				}
 			}
 			else
@@ -267,7 +267,7 @@ void GroupBehaviour::UpdateGroupBasedOnAction(DanceGroup* dance_group, DANCE_GRO
 				}
 				if (!ProportionGroups.IsThisInList(dance_group))
 				{
-					ProportionGroups.AddToEnd(dance_group);
+					ProportionGroups.AddToLast(dance_group);
 				}
 				UpdateNumeratorsAndDenominator();
 			}
@@ -692,7 +692,7 @@ void GroupBehaviour::LoadDance(const char* file_name)
 			{
 				archive >> ((uint8_t*)&action->Argument)[b];
 			}
-			keyFrame->Actions.AddToEnd(action);
+			keyFrame->Actions.AddToLast(action);
 		}
 		KeyFrames.Insert(keyFrame);
 	}
@@ -717,7 +717,7 @@ void GroupBehaviour::LoadDance(const char* file_name)
 				danceGroup->Dancer = dance;
 			}
 			danceGroup->Index = DanceGroups.count;
-			DanceGroups.AddToEnd(danceGroup);
+			DanceGroups.AddToLast(danceGroup);
 		}
 		DanceGroups.GetAtPosition(group)->Initialise();
 	}

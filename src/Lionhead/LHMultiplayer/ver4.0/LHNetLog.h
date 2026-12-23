@@ -4,6 +4,6 @@
 #include "LHNetErrors.h"
 
 static char*        LHLogLibraryName = "MultiplayerLib";
-static LHErrorCode* LHLogErrorCodes = LH_NET_Errors;
+static LHErrorCode* LHLogErrorCodes = LHNetErrors;
 
 #endif /* BW1_DECOMP_LH_NET_LOG_INCLUDED_H */

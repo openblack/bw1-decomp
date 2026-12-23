@@ -70,7 +70,7 @@ public:
 	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_WORSHIP_SPELL_ICON; }
 	// BW1W120 0077f100 BW1M119 015bb350
 	virtual char* GetDebugText() { return "WorshipSpellIcon:"; }
-	// BW1W120 0077f110 BW1M119 015bdf30
+	// BW1W120 0077f1e0 BW1M119 015bdf30
 	virtual ~WorshipSpellIcon();
 	// BW1W120 0077f230 BW1M119 015bde50
 	virtual void ToBeDeleted(bool32_t delete_now);
@@ -190,21 +190,21 @@ class PrayerIcon : public SingleMapFixed
 {
 public:
 	// Override methods
-	// BW1W120 00670980 BW1M119 inlined
+	// BW1W120 00670980 BW1M119 null
 	virtual void ToBeDeleted(bool32_t delete_now) {}
-	// BW1W120 006709a0 BW1M119 inlined
+	// BW1W120 006709a0 BW1M119 null
 	virtual GPlayer* GetPlayer() { return NULL; }
-	// BW1W120 006709b0 BW1M119 inlined
+	// BW1W120 006709b0 BW1M119 null
 	virtual Town* GetTown() { return NULL; }
-	// BW1W120 00670940 BW1M119 inlined
+	// BW1W120 00670940 BW1M119 null
 	virtual uint32_t GetCreatureBeliefType();
-	// BW1W120 006709e0 BW1M119 inlined
+	// BW1W120 006709e0 BW1M119 null
 	virtual Citadel* GetCitadel() { return NULL; }
-	// BW1W120 006709d0 BW1M119 inlined
+	// BW1W120 006709d0 BW1M119 null
 	virtual uint32_t Process();
-	// BW1W120 00670950 BW1M119 inlined
+	// BW1W120 00670950 BW1M119 null
 	virtual MESH_LIST GetMesh() const;
-	// BW1W120 006709f0 BW1M119 inlined
+	// BW1W120 006709f0 BW1M119 null
 	virtual void Draw() {}
 };
 

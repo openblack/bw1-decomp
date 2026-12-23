@@ -3,7 +3,7 @@
 
 struct CreatureMusicFeedback
 {
-	// BW1W120 00c64140 BW1M119 null
+	// BW1W120 00c64140 BW1M119 01a829ac
 	static float RecentFeedback;
 };
 

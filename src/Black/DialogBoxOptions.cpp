@@ -29,7 +29,7 @@
 #include "Temple.h"         /* For Temple::GoToRoom */
 #include "alexmfc.h"
 #if defined(VERSION_BW1W130)
-#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys */
 #include <P5/P5dll.h>                       /* For CP5DLL */
 #endif
 
@@ -433,7 +433,7 @@ void __stdcall DialogBoxOptions::ControlCallback(int event, SetupBox* box, Setup
 		{
 			PlayerProfile::Profile.useglove =
 				((SetupCheckBox*)box->FindControl(DIALOG_BOX_OPTIONS_CONTROL_ID_USE_GLOVE))->style;
-			LHSys::TheSystem.GloveActive = ((SetupCheckBox*)box->FindControl(control->id))->style;
+			LHSystem::GloveActive = ((SetupCheckBox*)box->FindControl(control->id))->style;
 			LHNetSetCurrentProfileUlong("useglove", PlayerProfile::Profile.useglove);
 			if (GGame::g_game->help_system->DialogueControlTask != SCRIPT_TASK_NONE)
 			{

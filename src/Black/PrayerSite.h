@@ -30,22 +30,22 @@ public:
 	uint32_t               field_0x8c;
 
 	// Override methods
-	// BW1W120 00670830 BW1M119 inlined
+	// BW1W120 00670830 BW1M119 null
 	virtual void ToBeDeleted(bool32_t delete_now);
-	// BW1W120 006708c0 BW1M119 inlined
+	// BW1W120 006708c0 BW1M119 null
 	virtual GPlayer* GetPlayer();
-	// BW1W120 006708e0 BW1M119 inlined
+	// BW1W120 006708e0 BW1M119 null
 	virtual Town* GetTown();
-	// BW1W120 006708b0 BW1M119 inlined
+	// BW1W120 006708b0 BW1M119 null
 	virtual uint32_t Process();
-	// BW1W120 006707f0 BW1M119 inlined
+	// BW1W120 006707f0 BW1M119 null
 	virtual MESH_LIST GetMesh() const;
-	// BW1W120 00670a10 BW1M119 inlined
+	// BW1W120 00670a10 BW1M119 null
 	virtual bool32_t CreatureMustAvoid(Creature* creature);
 
 	// Constructors
 
-	// BW1W120 006707a0 BW1M119 inlined
+	// BW1W120 006707a0 BW1M119 null
 	PrayerSite(const MapCoords& coords, const GPrayerSiteInfo* info, float y_angle, float scale);
 };
 

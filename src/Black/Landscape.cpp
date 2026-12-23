@@ -529,19 +529,19 @@ uint32_t GLandscape::Draw()
 		g_wind_hand.SetLength(power);
 	}
 
-	LH3DObject::g_selected_px = LHSys::GetMouse().Pos().x;
-	LH3DObject::g_selected_py = LHSys::GetMouse().Pos().y;
+	LH3DObject::g_selected_px = LHSystem::GetMouse().Pos().x;
+	LH3DObject::g_selected_py = LHSystem::GetMouse().Pos().y;
 	{
 		{
 			LHPoint mouse;
-			LH3DTech::Get3DPointFromScreen(LHSys::GetMouse().Pos(), mouse, 0.0f);
+			LH3DTech::Get3DPointFromScreen(LHSystem::GetMouse().Pos(), mouse, 0.0f);
 			LHPoint direction(mouse);
 			direction -= LHPoint(LH3DTech::GetCameraPosition());
 			direction.SetLength(LH3DTech::GetNearClipping());
 			direction += LHPoint(LH3DTech::GetCameraPosition());
 		}
-		special_jc_x = LHSys::GetMouse().Pos().x;
-		special_jc_y = LHSys::GetMouse().Pos().y;
+		special_jc_x = LHSystem::GetMouse().Pos().x;
+		special_jc_y = LHSystem::GetMouse().Pos().y;
 		if (GGame::g_game->MyInterface()->GetRenderHand()->DynamicShadow->CarriedObject != NULL)
 		{
 			LHPoint held(HandLandPos);
@@ -1257,7 +1257,7 @@ void SetLight()
 	if (skyType > NIGHT_SKY_TYPE)
 	{
 		LHPoint direction = *LH3DTech::GetCameraPosition() - HandPos[0];
-		direction.Normalise();
+		direction.Normalize();
 		LH3DTech::SetSun(direction * HAND_SUN_DISTANCE + HandPos[0]);
 	}
 	else
@@ -1448,9 +1448,9 @@ void ProcessAllObjectsOnCells()
 	BookmarkGraphic::DrawLoopUpdate();
 	Bookmark::DrawAll();
 	Reward::DrawAll();
-	if (DebugText::Display.Active)
+	if (Text2DCJ::Display.Active)
 	{
-		DebugText::Display.Draw();
+		Text2DCJ::Display.AddDrawing();
 	}
 	RootsPile::DrawAll();
 	SmokyStuff::ProcessAll();
@@ -1618,7 +1618,7 @@ void GoolooGooloo(Object* object)
 	NEW(1488) Desintegration(object3D);
 }
 
-void DebugText::DrawLines()
+void Text2DCJ::Draw()
 {
 	LHColor colour;
 	colour.r = 0xff;
@@ -1628,18 +1628,18 @@ void DebugText::DrawLines()
 	{
 		for (int i = 0; i < DEBUG_TEXT_LINE_COUNT; i++)
 		{
-			LHSys::TheSystem.text.DrawSimple(0, i * DEBUG_TEXT_LINE_HEIGHT, Lines[i], &colour, 0);
+			LHSys.text.DrawSimple(0, i * DEBUG_TEXT_LINE_HEIGHT, Lines[i], &colour, 0);
 		}
 	}
 	else
 	{
-		LHSys::TheSystem.text.DrawSimple(0, 0, Lines[0], &colour, 0);
+		LHSys.text.DrawSimple(0, 0, Lines[0], &colour, 0);
 	}
 }
 
-void DebugText::Draw()
+void Text2DCJ::AddDrawing()
 {
-	LH3DRender::g_zsorter->NewZObject(this, (LH3DZSorter::DrawCallback)&DebugText::DrawLines, 0.0f, 0);
+	LH3DRender::g_zsorter->NewZObject(this, (LH3DZSorter::DrawCallback)&Text2DCJ::Draw, 0.0f, 0);
 	DisplayTime -= 1.0f;
 	if (DisplayTime < 0.0f)
 	{

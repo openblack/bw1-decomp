@@ -28,11 +28,6 @@ struct ReactionFunction
 	float (Reaction::*ImpressiveMultiplierFunction)(Living* living);
 	MapCoords (Reaction::*GetPosFunction)();
 	void (Reaction::*ModifyAlignmentFunction)(Living* living);
-
-	// Static data
-
-	// BW1W120 00c09c80 BW1M119 01730978
-	static ReactionFunction Functions[NUM_REACTION_FUNCTIONS];
 };
 static_assert(sizeof(ReactionFunction) == 0xc0, "Data type is of wrong size");
 

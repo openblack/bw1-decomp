@@ -66,7 +66,7 @@ public:
 	void SetLocked() { Locked = 1; }
 	// BW1W120 inlined BW1M119 01370b80
 	void SetApply() { Apply = 1; }
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 inlined BW1M119 0136adb0
 	bool32_t IsLandscapeLocked() const { return LandscapeLocked; }
 	// BW1W120 005d6520
 	void SetSelectLock();

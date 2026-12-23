@@ -29,7 +29,7 @@ public:
 	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_STANDARD_BUILDING_SITE; }
 	// BW1W120 0043d710 BW1M119 010c1760
 	virtual char* GetDebugText() { return "StandardBuildingSite:"; }
-	// BW1W120 0043d720 BW1M119 010bb690
+	// BW1W120 0043d750 BW1M119 010bb690
 	virtual ~StandardBuildingSite();
 	// BW1W120 0043d890 BW1M119 010bb1f0
 	virtual bool32_t Load(GameOSFile& file);

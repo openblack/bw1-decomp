@@ -60,7 +60,7 @@ public:
 	bool                          CurrentCheckStatus;                                /* 0x17e */
 	unsigned long                 CheckTime;                                         /* 0x180 */
 
-	// BW1W120 10069118 BW1M119 null
+	// BW1W120 10069118 BW1M119 013573f4 (LHCombined Release)
 	static unsigned long SeedCounter;
 
 	// BW1W120 10012560 BW1M119 010fa660 (LHCombined Release)

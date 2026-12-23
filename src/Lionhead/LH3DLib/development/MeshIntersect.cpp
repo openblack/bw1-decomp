@@ -5,14 +5,14 @@
 
 #include <Lionhead/LHFile/ver3.0/LHFile.h> /* For LHFile */
 
-#include "LH3DColor.h"       /* For LH3DColor */
-#include "LH3DMath.h"        /* For InverseSquareRoot */
-#include "LH3DMesh.h"        /* For LH3DMesh */
-#include "LH3DPrimitive.h"   /* For LH3DPrimitive */
-#include "LH3DSubMesh.h"     /* For LH3DSubMesh */
-#include "LH3DTexture.h"     /* For LH3DTexture, LH3DSurfDesc */
-#include "LH3DVertexGroup.h" /* For LH3DVertexGroup */
-#include "LHMatrix.h"        /* For LHMatrix */
+#include "LH3DColor.h"     /* For LH3DColor */
+#include "LH3DMath.h"      /* For InverseSquareRoot */
+#include "LH3DMesh.h"      /* For LH3DMesh */
+#include "LH3DPrimitive.h" /* For LH3DPrimitive */
+#include "LH3DSubMesh.h"   /* For LH3DSubMesh */
+#include "LH3DTexture.h"   /* For LH3DTexture, LH3DSurfDesc */
+#include "LH3DGroup.h"     /* For LH3DGroup */
+#include "LHMatrix.h"      /* For LHMatrix */
 
 // The scar image has a SCAR_TILE_SIZE square tile for each scar type (row) and sub type (column).
 #define SCAR_TEXTURE_SIZE 256
@@ -72,8 +72,8 @@ bool32_t MeshIntersect::GetNearestIntersection(LH3DMesh* mesh, const LHMatrix* m
 			{
 				for (long g = 0; g < primitive->NumVertexGroups; g++)
 				{
-					LH3DVertexGroup* group = &primitive->VertexGroups[g];
-					const LHMatrix*  matrix = &matrices[group->BoneIndex];
+					LH3DGroup*      group = &primitive->VertexGroups[g];
+					const LHMatrix* matrix = &matrices[group->BoneIndex];
 					for (long i = 0; i < group->vertex_count; i++)
 					{
 						float x = vertices[v].position.x;
@@ -232,8 +232,8 @@ void MeshIntersect::SetUpWorldPoints(LH3DMesh* mesh, const LHMatrix* matrices, M
 			{
 				for (long g = 0; g < primitive->NumVertexGroups; g++)
 				{
-					LH3DVertexGroup* group = &primitive->VertexGroups[g];
-					const LHMatrix*  matrix = &matrices[group->BoneIndex];
+					LH3DGroup*      group = &primitive->VertexGroups[g];
+					const LHMatrix* matrix = &matrices[group->BoneIndex];
 					for (long i = 0; i < group->vertex_count; i++)
 					{
 						float x = vertices[v].position.x;
@@ -384,8 +384,8 @@ bool32_t MeshIntersect::CreateFromTextureRef(LH3DMesh* mesh, LHMatrix* matrices,
 			{
 				for (long g = 0; g < primitive->NumVertexGroups; g++)
 				{
-					LH3DVertexGroup* group = &primitive->VertexGroups[g];
-					LHMatrix*        matrix = &matrices[group->BoneIndex];
+					LH3DGroup* group = &primitive->VertexGroups[g];
+					LHMatrix*  matrix = &matrices[group->BoneIndex];
 					for (long i = 0; i < group->vertex_count; i++)
 					{
 						float    x = vertices[v].position.x;

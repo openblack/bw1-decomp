@@ -321,12 +321,12 @@ void GScript::ClearCameraControl(unsigned long task)
 float GetCameraMoveTime(const LHPoint& from, const LHPoint& to, float start_speed, float end_speed)
 {
 	SCRIPT_ASSERT(!GGame::g_game->IsMultiplayerGame(), "This is not multiplayer friendly yet!");
-	return from.GetDistance(to) / ((start_speed + end_speed) * 0.5f);
+	return from.GetRange(to) / ((start_speed + end_speed) * 0.5f);
 }
 
 float GetCameraEndSpeed(const LHPoint& from, const LHPoint& to, float start_speed, float time)
 {
-	return from.GetDistance(to) / time * 2.0f - start_speed;
+	return from.GetRange(to) / time * 2.0f - start_speed;
 }
 
 void GScript::GetCameraPos()

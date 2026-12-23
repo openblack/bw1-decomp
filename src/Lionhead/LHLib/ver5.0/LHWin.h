@@ -4,8 +4,6 @@
 #include <stddef.h> /* For size_t */
 #include <stdint.h> /* For uint32_t */
 
-// 00e8c10c is LHSys::TheSystem.MessageHook, not separate storage.
-
 #define LH_KEY_TO_ASCII_TABLE_SIZE 0x100
 
 // BW1W120 00c3122c BW1M119 011db7a4 (LHCombined Release)

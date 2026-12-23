@@ -37,17 +37,17 @@ public:
 	void SetName(const char* name) { strncpy(Name, name, LH_MAX_NAME_LENGTH); }
 	// BW1W120 10002310 BW1M119 inlined
 	void SetPassword(const char* password) { strncpy(Password, password, LH_MAX_PASSWORD_LENGTH); }
-	// BW1W120 10002330 BW1M119 inlined
+	// BW1W120 10002330 BW1M119 015dcdd0
 	char* GetName() { return Name; }
 	// BW1W120 10002340 BW1M119 010f2420 (LHCombined Release)
 	LHLinkedList<LHPlayer*>* GetPlayerList() { return &Players; }
 	// BW1W120 10002350 BW1M119 inlined
 	LHPlayer* GetNextPlayer(LHPlayer* player) { return Players.FindNext(player); }
-	// BW1W120 10002390 BW1M119 inlined
+	// BW1W120 10002390 BW1M119 015dcda0
 	unsigned long GetSize() { return Players.count; }
-	// BW1W120 100023a0 BW1M119 inlined
+	// BW1W120 100023a0 BW1M119 014fd580
 	void* GetGameData() { return GameData; }
-	// BW1W120 100023b0 BW1M119 inlined
+	// BW1W120 100023b0 BW1M119 0116e700
 	unsigned long GetGameDataLength() { return GameDataLength; }
 
 	// BW1W120 10004120 BW1M119 010dbd40 (LHCombined Release)

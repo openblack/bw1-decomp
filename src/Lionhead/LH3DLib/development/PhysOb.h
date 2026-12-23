@@ -67,7 +67,7 @@ struct IPoint
 
 	// Constructors
 
-	// BW1W120 inlined BW1M119 01086010 (LHCombined Release)
+	// BW1W120 005f04c0 BW1M119 01086010 (LHCombined Release)
 	IPoint() {}
 
 	// Non-virtual methods
@@ -197,8 +197,8 @@ struct PhysOb
 	// BW1W120 007fe260 BW1M119 01082a10 (LHCombined Release)
 	int UpdateMotion();
 #ifdef VERSION_BW1WCI
-	// BW1WCI 00818500 BW1MCI119 null
-	void SetRestSpeedMultiplier(float multiplier);
+	// BW1WCI 00818500 BW1MCI119 01086c00 (LHCombined Release)
+	void SetBaseMult(float multiplier);
 #endif
 };
 #if defined(VERSION_BW1WCI)

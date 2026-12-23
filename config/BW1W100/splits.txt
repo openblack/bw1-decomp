@@ -4467,36 +4467,38 @@ Lionhead/LHLib/ver5.0/LHSystem.cpp:
 	.bss        start:0x00D5B628 end:0x00D5C0EC align:8
 
 Lionhead/LHLib/ver5.0/LHWin.cpp:
-	.text       start:0x00746D90 end:0x00748250
+	.text       start:0x00746D90 end:0x00748230
 	.text$x     start:0x007E9910 end:0x007E9960 align:16
 	.rdata      start:0x008D73B4 end:0x008D73C0
 	.xdata$x    start:0x008EF068 end:0x008EF0B8 align:4
-	.CRT$XCU    start:0x008F7410 end:0x008F7418 align:4
-	.data       start:0x00B53678 end:0x00B5380C
-	.bss        start:0x00D5C0EC end:0x00D633E4
+	.CRT$XCU    start:0x008F7410 end:0x008F7414 align:4
+	.data       start:0x00B53678 end:0x00B53800
+	.bss        start:0x00D5C0F0 end:0x00D62F60 align:8
 
 Lionhead/LHLib/ver5.0/LHScreen.cpp:
-	.text       start:0x00748250 end:0x00749C30
+	.text       start:0x00748230 end:0x00749C30
 	.rdata      start:0x008D73C0 end:0x008D73C8
-	.data       start:0x00B5380C end:0x00B56278
-	.bss        start:0x00D633E4 end:0x00D63418
+	.CRT$XCU    start:0x008F7414 end:0x008F7418 align:4
+	.data       start:0x00B53800 end:0x00B56278
+	.bss        start:0x00D62F60 end:0x00D63418
 
 Lionhead/LHLib/ver5.0/LHMemoryLeak.cpp:
 	.text       start:0x00749C30 end:0x0074A4A0
 	.CRT$XCU    start:0x008F7418 end:0x008F741C align:4
 	.data       start:0x00B56278 end:0x00B562E4
-	.bss        start:0x00D63418 end:0x00D67438
+	.bss        start:0x00D63418 end:0x00D6742C
 
 Lionhead/LHLib/ver5.0/LHHeap2.cpp:
 	.text       start:0x0074A4A0 end:0x0074B790
 	.text$x     start:0x007E9960 end:0x007E99D0 align:4
 	.rdata      start:0x008D73C8 end:0x008D8054
 	.xdata$x    start:0x008EF0B8 end:0x008EF130 align:4
+	.bss        start:0x00D6742C end:0x00D67434
 
 Lionhead/LHLib/ver5.0/LHText.cpp:
 	.text       start:0x0074B790 end:0x0074BB40
 	.data       start:0x00B562E4 end:0x00B562F0
-	.bss        start:0x00D67438 end:0x00D67480
+	.bss        start:0x00D67438 end:0x00D67480 align:8
 
 Lionhead/LHLib/ver5.0/LHMouse.cpp:
 	.text       start:0x0074BB40 end:0x0074CFF0

@@ -221,7 +221,7 @@ public:
 
 	// BW1W120 0055e590 BW1M119 0130e210
 	Wolf() {}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 006dd460 BW1M119 011815e0
 	Wolf(const MapCoords& coords, const GAnimalInfo* info, unsigned long age) : Lion(coords, info, age) {}
 
 	// Static methods

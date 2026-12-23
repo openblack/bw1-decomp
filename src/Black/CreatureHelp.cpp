@@ -179,7 +179,7 @@ void Creature::UpdateHelp()
 		}
 	}
 	LHPoint offset = physical->Creature3d->GetPos() - GGame::g_game->MyInterface()->status->GetCameraPos();
-	offset.SetSize(1.0f);
+	offset.ScaleToSize(1.0f);
 	if (problem != CREATURE_PHYSICAL_PROBLEM_LAST)
 	{
 		SendCandidateHelpScript(CREATURE_HELP_TYPE_SHOW_PHYSICAL_PROBLEM, problem, NULL, NULL, 0);
@@ -401,7 +401,7 @@ void Creature::AddToHelpStack(CREATURE_HELP_TYPE type, unsigned long help, GameT
 		}
 	}
 	CreatureHelpStackEntry* entry = NEW(411) CreatureHelpStackEntry(help, thing, *pos);
-	HelpStack.Entries[type].AddToEnd(entry);
+	HelpStack.Entries[type].AddToLast(entry);
 }
 
 void Creature::InvalidateHelpStackEntry(CREATURE_HELP_TYPE type, unsigned long help)
@@ -420,7 +420,7 @@ void Creature::InvalidateHelpStackEntry(CREATURE_HELP_TYPE type, unsigned long h
 	CreatureHelpStackEntry* entry = NEW(428) CreatureHelpStackEntry(help, NULL, *(const MapCoords*)NULL);
 	entry->LastDisplayedTurn = GGame::g_game->data.GameTurn;
 	entry->Pending = false;
-	HelpStack.Entries[type].AddToEnd(entry);
+	HelpStack.Entries[type].AddToLast(entry);
 }
 
 void Creature::ClearHelpStack(CREATURE_HELP_TYPE type)

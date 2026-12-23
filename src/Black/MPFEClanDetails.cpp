@@ -113,11 +113,11 @@ MPFEClanList::MPFEClanList()
 		{
 			unsigned long* clanID = NEW(99) unsigned long(MPFEData::Data.TeamDetails[team].ClanID);
 			unsigned long* teamNumber = NEW(100) unsigned long(team);
-			clanIDs.AddToEnd(clanID);
-			teamNumbers.AddToEnd(teamNumber);
+			clanIDs.AddToLast(clanID);
+			teamNumbers.AddToLast(teamNumber);
 			char* clanName = NEW(103) char[0x28];
 			strcpy(clanName, WCHAR2CHAR(MPFEData::Data.TeamDetails[team].Name));
-			clanNames.AddToEnd(clanName);
+			clanNames.AddToLast(clanName);
 			numClans++;
 		}
 	}

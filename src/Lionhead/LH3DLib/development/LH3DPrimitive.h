@@ -16,7 +16,7 @@
 // Forward Declares
 
 struct LH3DColor;
-struct LH3DVertexGroup;
+struct LH3DGroup;
 struct SRTextured;
 struct SubCollideDataRender;
 struct TShadowInfo;
@@ -84,7 +84,7 @@ struct LH3DPrimitive
 	int                 NumTriangles;
 	LH3DTriangle*       Triangles;
 	int                 NumVertexGroups; /* 0x20 */
-	LH3DVertexGroup*    VertexGroups;
+	LH3DGroup*          VertexGroups;
 	int                 NumBlends;
 	LH3DVertexBlending* Blends;
 

@@ -337,8 +337,9 @@ enum GAME_THING_FLAGS
 class GameThing : public Base
 {
 public:
-	// BW1W120 00d06082
+	// BW1W120 00d06080
 	static uint16_t NumActiveGameThings;
+	// BW1W120 00d06082
 	static uint16_t NumCreatedGameThings;
 	static uint16_t GlobalSaveCount;
 	uint16_t        CreationIndex;

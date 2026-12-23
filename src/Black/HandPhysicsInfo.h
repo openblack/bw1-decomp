@@ -8,7 +8,9 @@ struct HandPhysicsInfo
 	LHPoint ThrowVelocity;
 	LHPoint ThrowAngularVelocity;
 	LHPoint HandPos;
-	LHPoint HandAngles;
+	float   HandAngleX;
+	float   HandAngleY;
+	float   HandAngleZ;
 
 	// Constructors
 
@@ -16,7 +18,7 @@ struct HandPhysicsInfo
 	HandPhysicsInfo()
 	{
 		ThrowAngularVelocity.SetNull();
-		HandAngles.x = HandAngles.y = HandAngles.z = 0.0f;
+		HandAngleX = HandAngleY = HandAngleZ = 0.0f;
 	}
 };
 

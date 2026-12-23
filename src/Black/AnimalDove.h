@@ -110,7 +110,7 @@ public:
 
 	// BW1W120 0055e790 BW1M119 0130df90
 	Dove() {}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 0041dda0 BW1M119 0117aa90
 	virtual ~Dove() {}
 	// BW1W120 0041dcf0 BW1M119 0117e170
 	Dove(const MapCoords& coords, const GAnimalInfo* info, unsigned long age);
@@ -203,7 +203,7 @@ public:
 
 	// BW1W120 inlined BW1M119 0130df10
 	SpellDove() { SetToZero(); }
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 inlined BW1M119 0117cba0
 	SpellDove(const MapCoords& coords, const GAnimalInfo* info, unsigned long age) : Dove(coords, info, age)
 	{
 		SetToZero();

@@ -435,7 +435,7 @@ bool CreateWithInitialDirection::ModifyAtomCollection(AtomCollection* collection
 			}
 		}
 		direction = velocity;
-		float length = direction.Normalise();
+		float length = direction.Normalize();
 		speed = length;
 	}
 	else
@@ -1347,7 +1347,7 @@ bool UpdateRuleGravityWithFloor::ModifyAtomCollection(AtomCollection* collection
 				{
 					direction = LHPoint(UPDATE_RULE_GRAVITY_MIN_SLIDE, 0.0f, 0.0f);
 				}
-				float length = direction.Normalise();
+				float length = direction.Normalize();
 				tangentVelocity -= direction * boundf(0.0f, PSysManager::TimeStep * GroundDrag, length);
 				float horizontalDamping = DampingHorozontalBounce;
 				if (UseSurfaceForBounce)
@@ -1432,7 +1432,7 @@ void UR_OrientWithVelocity::ModifyAtomCore(AtomCore* core) const
 	data->SmoothedVelocity += (core->Velocity - data->SmoothedVelocity) * SmoothFactor;
 	LHPoint up = LHPoint(0.0f, 1.0f, 0.0f) * ProportionDefault;
 	LHPoint direction = up + data->SmoothedVelocity * -1.0f;
-	if (direction.Normalise() != 0.0f)
+	if (direction.Normalize() != 0.0f)
 	{
 		float    yaw = atan2f(direction.z, direction.x);
 		float    pitch = HALF_PI_F - atan2f(direction.y, sqrtf(direction.x * direction.x + direction.z * direction.z));
@@ -3094,7 +3094,7 @@ bool UR_ScaleByCameraDist::ModifyAtomCollection(AtomCollection* collection) cons
 		LHPoint cameraPos = GGame::g_game->MyInterface()->status->CameraPos;
 		LHPoint pos;
 		core->CalculateGlobalPos(&pos);
-		float dist = cameraPos.GetDistance(pos);
+		float dist = cameraPos.GetRange(pos);
 		float scale;
 		if (dist < CameraDistMin)
 		{

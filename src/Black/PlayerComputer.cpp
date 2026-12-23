@@ -149,7 +149,7 @@ void CPDesireNode::SetEnabledOfTree(bool32_t enabled)
 		node->Enabled = enabled;
 		for (LHLinkedNode<CPDesireNode*>* child = node->Children.GetStart(); child != NULL; child = child->next.Get())
 		{
-			nodes.AddToEnd(child->payload);
+			nodes.AddToLast(child->payload);
 		}
 		nodes.Remove(node);
 	}
@@ -384,7 +384,7 @@ CPAction::CPAction(PLAYER_DESIRE desire, unsigned long index, CPDesireNode* pare
 		CPObject* child = NEW(524) CPObject(action, i, this);
 		if (child != NULL)
 		{
-			Children.AddToEnd(child);
+			Children.AddToLast(child);
 		}
 	}
 }
@@ -403,7 +403,7 @@ CPDesire::CPDesire(PLAYER_INTERACTS_WITH top_layer, unsigned long index, CPDesir
 		CPAction* child = NEW(512) CPAction(desire, i, this);
 		if (child != NULL)
 		{
-			Children.AddToEnd(child);
+			Children.AddToLast(child);
 		}
 	}
 }
@@ -421,7 +421,7 @@ CPDesireTopLayer::CPDesireTopLayer(PLAYER_INTERACTS_WITH top_layer, CPDesireNode
 		CPDesire* child = NEW(500) CPDesire(top_layer, i, this);
 		if (child != NULL)
 		{
-			Children.AddToEnd(child);
+			Children.AddToLast(child);
 		}
 	}
 }
@@ -436,7 +436,7 @@ CPDecisionPlayer::CPDecisionPlayer() : CPDesireNode(&CPDecisionPlayerInfo, NULL)
 		CPDesireTopLayer* child = NEW(558) CPDesireTopLayer((PLAYER_INTERACTS_WITH)i, this);
 		if (child != NULL)
 		{
-			Children.AddToEnd(child);
+			Children.AddToLast(child);
 		}
 	}
 	field_0xac = 0;
@@ -501,9 +501,9 @@ void GComputerPlayer::SaveExtraData(GameOSFile& file)
 	file.WriteIt(playerNumber);
 }
 
-float GComputerPlayer::ActionEffectivenessAtPosTowards(const MapCoords& towards, const MapCoords& pos)
+float GComputerPlayer::ThrowEffectivenessAtPos(const MapCoords& target, MapCoords& pos)
 {
-	float angle = pos.GetAngle(towards);
+	float angle = pos.GetAngle(target);
 	return ActionEffectivenessAtPos(pos + GUtils::GetPosFromAngle(angle, HandSpeed * 2.0f));
 }
 

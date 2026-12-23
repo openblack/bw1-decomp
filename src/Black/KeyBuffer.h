@@ -19,7 +19,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 0054b950 BW1M119 01362f40
+	// BW1W120 005e1a90 BW1M119 01362f40
 	virtual ~GKeyBuffer();
 
 	// Constructors
@@ -44,6 +44,9 @@ class GKeyInput : public Base
 public:
 	LH_KEY         Key;      /* 0x8 */
 	unsigned short Modifier; /* 0xc */
+
+	// BW1W120 inlined BW1M119 010e0e40
+	LH_KEY GetKey();
 };
 
 static_assert(sizeof(GKeyInput) == 0x10, "GKeyInput stride is incorrect");

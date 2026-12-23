@@ -55,7 +55,7 @@ static void UpdateExamplesFromParent(AttributeTest* test, AttributeTest* parent,
 // BW1W120 004d69b0
 static void UpdateAttributesToConsiderFromParent(AttributeTest* test, AttributeTest* parent, ATTRIBUTE_TYPE type,
                                                  unsigned long value, DecisionTreeAgenda* agenda);
-// BW1W120 004d6130 BW1M119 null
+// BW1W120 004d6130 BW1M119 inlined
 static CreatureBelief* CreateBeliefOfType(CREATURE_BELIEF_TYPE type);
 // BW1W120 004d7210 BW1M119 null
 static void DumpText(int indent, const char* text);
@@ -147,14 +147,14 @@ void DecisionTreeAgenda::DeleteTree(AttributeTest* root)
 	{
 		LHLinkedList<AttributeTest*> nodes;
 		uint32_t                     i = 0;
-		nodes.AddToEnd(root);
+		nodes.AddToLast(root);
 		for (; i < nodes.count; i++)
 		{
 			AttributeTest* test = nodes.GetNodeAtPosition(i)->payload;
 			for (LHLinkedNode<AttributeTest*>* child = test->Children.GetStart(); child != NULL;
 			     child = child->next.Get())
 			{
-				nodes.AddToEnd(child->payload);
+				nodes.AddToLast(child->payload);
 			}
 			delete test;
 		}
@@ -167,13 +167,13 @@ int DecisionTree::CalculateChecksum()
 	int                          checksum = (int)(Cost * 1000.0f);
 	LHLinkedList<AttributeTest*> nodes;
 	uint32_t                     i = 0;
-	nodes.AddToEnd(Root);
+	nodes.AddToLast(Root);
 	for (; i < nodes.count; i++)
 	{
 		AttributeTest* test = nodes.GetNodeAtPosition(i)->payload;
 		for (LHLinkedNode<AttributeTest*>* child = test->Children.GetStart(); child != NULL; child = child->next.Get())
 		{
-			nodes.AddToEnd(child->payload);
+			nodes.AddToLast(child->payload);
 		}
 		checksum += test->CalculateChecksum();
 	}
@@ -195,7 +195,7 @@ uint32_t DecisionTree::CountNodes(AttributeTest* root)
 		AttributeTest* test = nodes.GetHead();
 		for (LHLinkedNode<AttributeTest*>* child = test->Children.GetStart(); child != NULL; child = child->next.Get())
 		{
-			nodes.AddToEnd(child->payload);
+			nodes.AddToLast(child->payload);
 		}
 		nodes.Remove(test);
 	}
@@ -230,7 +230,7 @@ void DecisionTreeAgenda::CopyTreeToTree(DecisionTree& source, DecisionTree& dest
 		}
 		if (parent)
 		{
-			parent->Children.AddToEnd(copy);
+			parent->Children.AddToLast(copy);
 		}
 		for (LHLinkedNode<AttributeTest*>* child = original->GetChildren().GetStart(); child != NULL;
 		     child = child->next.Get())
@@ -323,7 +323,7 @@ AttributeTest::AttributeTest(DecisionTreeAgenda* agenda, LHLinkedList<CreatureLe
 {
 	for (LHLinkedNode<CreatureLearningEpisode*>* node = examples.GetStart(); node != NULL; node = node->next.Get())
 	{
-		Examples.AddToEnd(node->payload);
+		Examples.AddToLast(node->payload);
 	}
 	Entropy = CalculateEntropy(examples);
 	Parent = NULL;
@@ -354,7 +354,7 @@ AttributeTest::AttributeTest(AttributeTest* source, AttributeTest* parent)
 	for (LHLinkedNode<CreatureLearningEpisode*>* node = source->GetExamples().GetStart(); node != NULL;
 	     node = node->next.Get())
 	{
-		Examples.AddToEnd(node->payload);
+		Examples.AddToLast(node->payload);
 	}
 	Entropy = source->GetEntropy();
 	Parent = parent;
@@ -439,7 +439,7 @@ AttributeTest* AttributeTest::FindBestNodeInTree(AttributeTest* root)
 			for (LHLinkedNode<AttributeTest*>* child = current->GetChildren().GetStart(); child != NULL;
 			     child = child->next.Get())
 			{
-				queue.AddToEnd(child->payload);
+				queue.AddToLast(child->payload);
 			}
 		}
 	}
@@ -643,7 +643,7 @@ static void UpdateExamplesFromParent(AttributeTest* test, AttributeTest* parent,
 		CreatureBelief* belief = node->payload->Context->Belief;
 		if (belief->SatisfiesAttributeTest(type, value) == ATTRIBUTE_TEST_RESULT_SATISFIED)
 		{
-			test->Examples.AddToEnd(node->payload);
+			test->Examples.AddToLast(node->payload);
 		}
 	}
 }
@@ -727,7 +727,7 @@ void AttributeTest::CreateChildren(DecisionTreeAgenda* agenda)
 	for (uint32_t i = 0; i < AttributeArray[TestedAttribute]->Instance->ValueRange(); i++)
 	{
 		AttributeTest* child = NEW(959) AttributeTest(TestedAttribute, i, this, agenda);
-		Children.AddToEnd(child);
+		Children.AddToLast(child);
 	}
 }
 

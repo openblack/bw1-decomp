@@ -31,7 +31,8 @@ static uint32_t g_last_background = 0;
 static uint32_t g_last_colour = 0;
 static uint16_t g_palette[FONT_PALETTE_SIZE] = {0};
 Font            Fonts[FONT_SIZE_LAST] = {0};
-static int      g_cursor_time = 0;
+// BW1W120 00ef74e8 BW1M119 011f6384 (LHCombined Release)
+static int cursor_flash = 0;
 
 bool32_t LoadFonts()
 {
@@ -88,19 +89,19 @@ void Font::Mess(char* text, int x, int y, LH3DVideo::Col* colour, LH3DVideo::Col
 	SetPalette(colour, background);
 	if (cursor >= 0)
 	{
-		g_cursor_time += LH3DTech::g_delta_time;
-		if (g_cursor_time > FONT_CURSOR_PERIOD)
+		cursor_flash += LH3DTech::g_delta_time;
+		if (cursor_flash > FONT_CURSOR_PERIOD)
 		{
-			g_cursor_time -= FONT_CURSOR_PERIOD;
+			cursor_flash -= FONT_CURSOR_PERIOD;
 		}
-		if (g_cursor_time > FONT_CURSOR_ON_TIME)
+		if (cursor_flash > FONT_CURSOR_ON_TIME)
 		{
 			cursor = FONT_NO_CURSOR;
 		}
 	}
 
-	int      pitch = LHSys::TheSystem.screen.backPixelPitch * (int)sizeof(uint16_t);
-	uint8_t* line = (uint8_t*)LHSys::TheSystem.screen.backAddress + pitch * y;
+	int      pitch = LHSys.screen.backPixelPitch * (int)sizeof(uint16_t);
+	uint8_t* line = (uint8_t*)LHSys.screen.backAddress + pitch * y;
 	int      i;
 	for (i = 0; i < length; i++)
 	{

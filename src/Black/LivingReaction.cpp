@@ -161,7 +161,7 @@ void Living::ProcessReaction()
 	{
 		int   elapsed = GGame::g_game->data.GameTurn - GetGameTurnReactionStarted(reaction->GetFunctionIndex());
 		float distance = GUtils::GetDistanceInMetres(Pos, ReactionObject->Pos);
-		if (elapsed > (int)(this->*ReactionFunction::Functions[reaction->type].NumGameTurnsToReactFunction)(
+		if (elapsed > (int)(this->*Living::ReactionFunctionArray[reaction->type].NumGameTurnsToReactFunction)(
 						  ReactionObject.Get(), reaction->GetFunctionIndex(), distance))
 		{
 			StopReactingAndSetState();
@@ -579,10 +579,10 @@ bool32_t Living::IsObjectTravellingTowardsMe(GameThingWithPos* object)
 	GLandscape::ConvertMapCoordToLandscapePoint(Pos, myPos);
 	GLandscape::ConvertMapCoordToLandscapePoint(object->Pos, objectPos);
 	LHPoint away = myPos - objectPos;
-	away.Normalise();
+	away.Normalize();
 	LHPoint direction;
 	object->GetMovementDirection(&direction);
-	direction.Normalise();
+	direction.Normalize();
 	if (direction * away < LIVING_TRAVELLING_TOWARDS_MIN_DOT)
 	{
 		return false;

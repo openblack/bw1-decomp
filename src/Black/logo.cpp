@@ -123,9 +123,9 @@ static SafeDiscRecord Record = {
 
 // BW1W120 00c37c00 BW1M119 null
 extern bool32_t g_b_p4_improvement;
-// BW1W120 00ea1aa4 BW1M119 null
+// BW1W120 00ea1aa4 BW1M119 012b3728 (LHCombined Release)
 extern LH3DMaterial* g_mat_p4;
-// BW1W120 00ea1aac BW1M119 null
+// BW1W120 00ea1aac BW1M119 012b3720 (LHCombined Release)
 extern LH3DMaterial* g_mat_p4t;
 
 // BW1W120 005f8960 BW1M119 inlined
@@ -190,7 +190,7 @@ int compdepth(const void* a, const void* b)
 
 void RunAlexFX(int stage)
 {
-	if (LHSys::TheSystem.screen.IsAppMinimized())
+	if (LHSys.screen.IsAppMinimized())
 	{
 		Finished = true;
 		return;
@@ -266,10 +266,10 @@ void RunAlexFX(int stage)
 			{
 				float   depth = Random(70.0f, 130.0f);
 				LHCoord screen;
-				screen.x = (LHSys::GetScreen().Width() >> 1) +
-				           (x - LOGO_SIZE / 2) * LHSys::GetScreen().Width() / LOGO_SCREEN_SCALE;
-				screen.y = (LHSys::GetScreen().Height() >> 1) +
-				           (y - LOGO_SIZE / 2) * LHSys::GetScreen().Width() / LOGO_SCREEN_SCALE;
+				screen.x = (LHSystem::GetScreen().Width() >> 1) +
+				           (x - LOGO_SIZE / 2) * LHSystem::GetScreen().Width() / LOGO_SCREEN_SCALE;
+				screen.y = (LHSystem::GetScreen().Height() >> 1) +
+				           (y - LOGO_SIZE / 2) * LHSystem::GetScreen().Width() / LOGO_SCREEN_SCALE;
 				LH3DTech::Get3DPointFromScreen(screen, sprites[index].pos, depth);
 				int red = logoImage[y][x][0];
 				int green = logoImage[y][x][1];
@@ -300,8 +300,8 @@ void RunAlexFX(int stage)
 		LH3DRender::StartFrame();
 		LH3DRender::FinishFrame();
 		g_enable_callbacks = true;
-		LHSys::TheSystem.mouse.UpdateDeltaPos();
-		LHSys::TheSystem.mouse.ClearDeltaPos();
+		LHSys.mouse.UpdateDeltaPos();
+		LHSys.mouse.ClearDeltaPos();
 		return;
 	}
 
@@ -378,8 +378,8 @@ void RunAlexFX(int stage)
 	LH3DRender::StartFrame();
 	LH3DTech::UpdateCamera(pos, focus);
 	LH3DRender::SetMaterial(material, 0);
-	float screenWidth = LHSys::GetScreen().Width();
-	float screenHeight = LHSys::GetScreen().Height();
+	float screenWidth = LHSystem::GetScreen().Width();
+	float screenHeight = LHSystem::GetScreen().Height();
 	sky->SetNeedClipping(true);
 	sky->SetDrawWithGlobalAlpha(true);
 	float fadeIn = logoTime - 22.0f;
@@ -390,7 +390,7 @@ void RunAlexFX(int stage)
 	sky->SetColorSpecular(LH3D_BLEND_COLOR(0xffffff, 0, skyFade) + ((160 + 95 * skyFade / 256) << 24), 0);
 	sky->SetPosition(0.0f, 0.0f, 0.0f);
 	sky->Draw();
-	LHSys::TheSystem.mouse.SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, 0);
+	LHSys.mouse.SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, 0);
 	int alpha = (flash + 1.0f) * 255.0f;
 	alpha = CLAMPED(alpha, 0, 255);
 	if (flash <= -2.0f)
@@ -400,14 +400,13 @@ void RunAlexFX(int stage)
 	float sizeScale = (zoom * zoom) * (zoom * zoom);
 	sizeScale = sizeScale * sizeScale * 1.54f + 1.0f;
 
-	LHSys::TheSystem.mouse.UpdateDeltaPos();
-	LHCoord delta = LHSys::TheSystem.mouse.AccumDelta;
-	LHCoord mouse = LHSys::TheSystem.mouse.Pos();
-	int     wheel = LHSys::TheSystem.mouse.MouseWheelAccum;
-	LHSys::TheSystem.mouse.AccumDelta.Set(0, 0);
-	LHSys::TheSystem.mouse.MouseWheelAccum = 0;
+	LHCoord delta = LHSys.mouse.DeltaPos();
+	LHCoord mouse = LHSys.mouse.Pos();
+	int     wheel = LHSys.mouse.MouseWheelAccum;
+	LHSys.mouse.ClearDeltaPos();
+	LHSys.mouse.MouseWheelAccum = 0;
 #if defined(VERSION_BW1W130)
-	if (LHSys::TheSystem.GloveActive)
+	if (LHSystem::GloveActive)
 	{
 		P5Motion_Process();
 		delta.x = fXMickey;
@@ -427,7 +426,7 @@ void RunAlexFX(int stage)
 
 	if (mouseMove.x != 0 || mouseMove.y != 0)
 	{
-		int radius = LHSys::GetScreen().Width() / 10;
+		int radius = LHSystem::GetScreen().Width() / 10;
 		LH3DTech::g_current_matrix = &LH3DTech::g_world_to_clipping;
 		for (int i = 0; i < LOGO_PARTICLES; i++)
 		{
@@ -486,11 +485,11 @@ void RunAlexFX(int stage)
 #ifndef VERSION_BW1W100
 		if (IsPentium4 && g_b_p4_improvement)
 		{
-			float scale = LHSys::GetScreen().Width() * (1.0f / 800.0f);
+			float scale = LHSystem::GetScreen().Width() * (1.0f / 800.0f);
 			int   left = scale * 20.0f;
-			int   top = LHSys::GetScreen().Height() - scale * 20.0f - scale * 104.0f;
+			int   top = LHSystem::GetScreen().Height() - scale * 20.0f - scale * 104.0f;
 			int   right = left + scale * 84.0f;
-			int   bottom = LHSys::GetScreen().Height() - scale * 20.0f;
+			int   bottom = LHSystem::GetScreen().Height() - scale * 20.0f;
 			SetupThing::DrawBox(left, top, right, bottom, 0x80808080, 0x80808080, 0x80808080, 0x80808080, 0, 0);
 			SetupThing::DrawBox(left, top, right, bottom, 0.0f, 0.0f, 1.0f, 1.0f, g_mat_p4,
 			                    &LH3DColor(0xff, 0xff, 0xff, 0xff), false, -SETUP_NO_CLIP, SETUP_NO_CLIP, false,
@@ -514,9 +513,9 @@ void RunAlexFX(int stage)
 				immersionStarted = true;
 				GInterface::ActualStartImmersion(IMMERSION_EFFECT_TYPE_TRADEMARK, 0x80000000);
 			}
-			float scale = LHSys::GetScreen().Width() * 0.001171875f;
-			int   centreY = LHSys::GetScreen().Height() - scale * 40.0f;
-			int   centreX = LHSys::GetScreen().Width() - scale * 110.0f;
+			float scale = LHSystem::GetScreen().Width() * 0.001171875f;
+			int   centreY = LHSystem::GetScreen().Height() - scale * 40.0f;
+			int   centreX = LHSystem::GetScreen().Width() - scale * 110.0f;
 			int   bottom = centreY + scale * 32.0f;
 			int   right = centreX + scale * 102.0f;
 			int   top = centreY - scale * 32.0f;
@@ -529,24 +528,24 @@ void RunAlexFX(int stage)
 		if (defaultLogo)
 		{
 			GatheringText::gamefont[GAME_FONT_DEFAULT]->DrawTextRaw(
-				L"TM", 2, (int)(LHSys::GetScreen().Width() * 0.64), (int)(LHSys::GetScreen().Height() * 0.32), 10.0f,
-				LHSys::GetScreen().Width() / 70, &LH3DColor(200, 200, 200, alpha), 0, NULL, 0.0f, 4096.0f);
+				L"TM", 2, (int)(LHSystem::GetScreen().Width() * 0.64), (int)(LHSystem::GetScreen().Height() * 0.32),
+				10.0f, LHSystem::GetScreen().Width() / 70, &LH3DColor(200, 200, 200, alpha), 0, NULL, 0.0f, 4096.0f);
 		}
 	}
 	g_enable_callbacks = false;
 	LH3DRender::FinishFrame();
-	LHSys::GetScreen().Flip(true);
+	LHSystem::GetScreen().Flip(true);
 }
 
 void InputReset()
 {
-	LHSys::GetKeyboard().ClearKey();
-	LHSys::TheSystem.charRing.Clear();
-	LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
-	LHSys::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
-	LHSys::GetMouse().AccumDelta.Set(0, 0);
-	LHSys::GetMouse().MouseWheelAccum = 0;
-	LHSys::GetMouse().ClearDeltaPos();
+	LHSystem::GetKeyboard().ClearKey();
+	LHSystem::GetKeyboard().ClearCharBuf();
+	LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
+	LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
+	LHSystem::GetMouse().AccumDelta.Set(0, 0);
+	LHSystem::GetMouse().MouseWheelAccum = 0;
+	LHSystem::GetMouse().ClearDeltaPos();
 	ControlMap::MouseDelta = LHCoord(0, 0);
 	GGame::g_game->key_buffer.BufferedKeys = 0;
 	SetupThing::RightClickCount = 0;
@@ -560,12 +559,12 @@ void InputReset()
 void DoLogo()
 {
 	RunAlexFX(ALEX_FX_STAGE_INIT);
-	LHSys::TheSystem.keyboard.ClearKey();
-	while (LHSys::TheSystem.keyboard.CurrentKey == 0 &&
-	       !(LHSys::TheSystem.mouse.Buttons & (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN)) && !Finished)
+	LHSys.keyboard.ClearKey();
+	while (LHSys.keyboard.CurrentKey == KB_NONE &&
+	       !(LHSys.mouse.Buttons & (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN)) && !Finished)
 	{
 #if defined(VERSION_BW1W130)
-		if (LHSys::TheSystem.GloveActive)
+		if (LHSystem::GloveActive)
 		{
 			P5Bend_Process();
 			if (nP5ClickEdge[P5_INDEX] || nP5ClickEdge[P5_MIDDLE])
@@ -577,12 +576,11 @@ void DoLogo()
 		RunAlexFX(ALEX_FX_STAGE_UPDATE);
 	}
 	RunAlexFX(ALEX_FX_STAGE_RELEASE);
-	while ((LHSys::TheSystem.mouse.Buttons & LH_MOUSE_BUTTON_LEFT_DOWN) ||
-	       (LHSys::TheSystem.mouse.Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN))
+	while ((LHSys.mouse.Buttons & LH_MOUSE_BUTTON_LEFT_DOWN) || (LHSys.mouse.Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN))
 	{
 		LH3DRender::StartFrame();
 		LH3DRender::FinishFrame();
-		LHSys::TheSystem.screen.Flip(true);
+		LHSys.screen.Flip(true);
 	}
 	InputReset();
 	Temple::FadeLevel = 0.0f;

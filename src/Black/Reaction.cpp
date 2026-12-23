@@ -52,7 +52,7 @@ bool32_t HasReactionOfTypeInitiatedByObject(GameThingWithPos* initiating_object,
 
 ReactionInfo GInfoArrays::ReactionInfos[NUM_REACTION_FUNCTIONS];
 
-ReactionFunction ReactionFunction::Functions[NUM_REACTION_FUNCTIONS] = {
+ReactionFunction Living::ReactionFunctionArray[NUM_REACTION_FUNCTIONS] = {
 	{"FleeFromObject", false, false, false, &Living::SetupFleeFromObject, &Living::FleeFromObjectPriority,
      &Living::StandardNumGameTurnsToReactFunction, &Living::StandardNumGameTurnsBeforeReactingAgainFunction, NULL,
      &Reaction::StandardGetPosFunction, &Reaction::StandardModifyAlignmentFunction},
@@ -318,7 +318,7 @@ void Reaction::Process()
 	{
 		Radius += GetInfo()->ReactionGrowthPerGameTurn;
 	}
-	if (ReactionFunction::Functions[type].TimeLimited && GameTurnStarted > 0 &&
+	if (Living::ReactionFunctionArray[type].TimeLimited && GameTurnStarted > 0 &&
 	    GGame::g_game->data.GameTurn - GameTurnStarted >
 	        GInfoArrays::ReactionInfos[type].NumGameTurnsForNormalThingsToReact)
 	{
@@ -392,7 +392,7 @@ void Reaction::SpreadReaction(const MapCoords& pos, uint16_t spiral_size, uint8_
 
 void Living::StartReacting(REACTION reaction, GameThingWithPos* thing, Reaction* new_reaction)
 {
-	(this->*ReactionFunction::Functions[reaction].SetupFunction)(thing, new_reaction);
+	(this->*Living::ReactionFunctionArray[reaction].SetupFunction)(thing, new_reaction);
 }
 
 void Reaction::ApplyReactionToLivingObjectsAtSquare(long x, long z, GameThingWithPos* initiating_object,
@@ -410,7 +410,7 @@ void Reaction::ApplyReactionToLivingObjectsAtSquare(long x, long z, GameThingWit
 			                     fabsf(living->Pos.MetersZ() - spreading_reaction->InitiatingObject->Pos.MetersZ())) *
 			                    0.5f;
 			uint32_t turnsBeforeReactingAgain =
-				(living->*ReactionFunction::Functions[reactionType].NumGameTurnsBeforeReactingAgainFunction)(
+				(living->*Living::ReactionFunctionArray[reactionType].NumGameTurnsBeforeReactingAgainFunction)(
 					initiating_object, reactionType, distance);
 			if (living->IsAvailableForBeliefButNotReaction(reactionType))
 			{
@@ -439,7 +439,7 @@ void Reaction::ApplyReactionToLivingObjectsAtSquare(long x, long z, GameThingWit
 				float currentPriority = living->GetReaction()->Priority(living, reactionDistance, spreading_reaction);
 				float newPriority = spreading_reaction->Priority(living, distance, NULL);
 				if (spreading_reaction->type != living->GetReaction()->type ||
-				    (ReactionFunction::Functions[spreading_reaction->type].CanSwitchToSameType &&
+				    (Living::ReactionFunctionArray[spreading_reaction->type].CanSwitchToSameType &&
 				     living->reaction.Get() != spreading_reaction))
 				{
 					if (currentPriority < newPriority)
@@ -465,7 +465,7 @@ void Reaction::ApplyReactionToLivingObjectsAtSquare(long x, long z, GameThingWit
 	}
 }
 
-bool32_t Living::CheckIfIShouldReact(REACTION reaction, uint32_t min_game_turns)
+bool32_t Living::CheckIfIShouldReact(REACTION reaction, unsigned long min_game_turns)
 {
 	LHLinkedNode<ReactionDoneWhen*>* previous = NULL;
 	LHLinkedNode<ReactionDoneWhen*>* next;
@@ -511,7 +511,7 @@ void Living::SetReactionDoneWhen(REACTION reaction)
 
 MapCoords Reaction::GetPos()
 {
-	MapCoords (Reaction::*getPos)() = ReactionFunction::Functions[type].GetPosFunction;
+	MapCoords (Reaction::*getPos)() = Living::ReactionFunctionArray[type].GetPosFunction;
 	return (this->*getPos)();
 }
 
@@ -523,7 +523,7 @@ uint8_t Reaction::Priority(const Living* living, float distance, Reaction* curre
 		if (distance <= maxDistance)
 		{
 			uint8_t (Living::*priorityFunction)(Reaction*, Reaction*) =
-				ReactionFunction::Functions[type].PriorityFunction;
+				Living::ReactionFunctionArray[type].PriorityFunction;
 			float priority = (float)(((Living*)living)->*priorityFunction)((Reaction*)this, current_reaction);
 			float importance = GetInfo()->HowImportantIsDistance;
 			float result = (importance * ((maxDistance - distance) / maxDistance) * 0.5f + 1.0f) * priority;
@@ -635,9 +635,9 @@ Reaction* Reaction::GetReactionInitiatedByObject(GameThingWithPos* initiating_ob
 
 float Reaction::GetDefaultReactionMultiplier(Living* living)
 {
-	if (ReactionFunction::Functions[type].ImpressiveMultiplierFunction != NULL)
+	if (Living::ReactionFunctionArray[type].ImpressiveMultiplierFunction != NULL)
 	{
-		return (this->*ReactionFunction::Functions[type].ImpressiveMultiplierFunction)(living);
+		return (this->*Living::ReactionFunctionArray[type].ImpressiveMultiplierFunction)(living);
 	}
 	return GetInfo()->DefaultReactionImpressiveMultiplier;
 }

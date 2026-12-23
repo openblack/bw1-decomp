@@ -53,7 +53,7 @@ public:
 	};
 	static_assert(sizeof(ShowLineItem) == 0x10, "Data type is of wrong size");
 
-	// BW1W120 00d47840 BW1M119 null
+	// BW1W120 00d47840 BW1M119 01b42ce8
 	static GatheringText* Font;
 	// BW1W120 00d47848 BW1M119 null
 	static ShowLineItem Items[SHOW_LINE_LAST];

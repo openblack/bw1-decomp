@@ -69,7 +69,7 @@ bool32_t Ball::KickBallAtDestination(const MapCoords& destination, float speed, 
 {
 	LHPoint from = Pos.GetLHPoint();
 	LHPoint to = destination.GetLHPoint();
-	float   time = (float)((float)(to.GetDistance(from)) / speed);
+	float   time = (float)((float)(to.GetRange(from)) / speed);
 	LHPoint velocity = (LHPoint(to.x - from.x, to.y - from.y, to.z - from.z) -
 	                    LHPoint(0.0f, -OBJECT_GRAVITY, 0.0f) * ((float)(time * time * 0.5f))) *
 	                   ((float)(1.0f / time));

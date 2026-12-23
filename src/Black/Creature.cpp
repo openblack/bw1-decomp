@@ -45,11 +45,8 @@
 #include "ReactionInfo.h"
 #include "Town.h"
 #include "TownInfo.h"
-#include "CreatureForcedAction.h"
-#include "CreatureImpressiveSpells.h"
 #include "CreatureHelpInvalidation.h"
 #include "MusicMoodCallbacks.h"
-#include "CreatureLeashSettings.h"
 #include "GenerateCreatureHTML.h"
 #include "FrontEnd.h" /* For WCHAR2CHAR */
 #include "Game.h"
@@ -122,9 +119,9 @@
 #include "CreatureLessonChooser.h"
 #include <Lionhead/LH3DLib/development/LH3DJustFootPrint.h>
 #include "LandFeature.h"
-#include "CreatureFileName.h" /* For CreatureFileName::Table */
+#include "CreatureFileName.h" /* For CreatureFileName */
 
-CreatureFileName CreatureFileName::Table[CREATURE_TYPE_LAST] = {
+CreatureFileName Creature::FileName[CREATURE_TYPE_LAST] = {
 	{"bape", "Ape"},             //
 	{"bcow", "Cow"},             //
 	{"btiger", "Tiger"},         //
@@ -220,8 +217,6 @@ const uint32_t Creature::DesireToSoundTable[NUM_CREATURE_DESIRES][3] = {
 };
 // clang-format on
 
-static Creature* CreatureBeingLogged;
-
 CreatureInfo CreatureInfo::Infos[CREATURE_TYPE_LAST];
 
 GBaseInfo* CreatureInfo::GetBaseInfo(uint32_t& info_count)
@@ -249,16 +244,14 @@ uint32_t Creature::MentalDesiresCheckSum;
 uint32_t Creature::MentalBeliefsCheckSum;
 uint32_t Creature::MentalAgendaCheckSum;
 
-float    CreatureMusicFeedback::RecentFeedback;
-bool32_t CreatureForcedAction::InProgress;
-bool32_t CreatureLeashSettings::LeashOverridesScript;
-#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-uint32_t CreatureImpressiveSpells::DoneWhen[NUM_CREATURE_IMPRESSIVE_SPELLS];
-#elif defined(VERSION_BW1WCI)
-uint32_t Creature::ImpressiveSpellDoneWhen[4];
-#else
-uint32_t Creature::ImpressiveSpellDoneWhen[5];
+uint32_t Creature::ImpressiveSpellDoneWhen[NUM_CREATURE_IMPRESSIVE_SPELLS];
+#ifndef VERSION_BW1WCI
+bool32_t Creature::LeashOverridesScript;
 #endif
+bool32_t  Creature::CheatAgreeToAllRequests;
+Creature* Creature::CreatureBeingLogged;
+
+float CreatureMusicFeedback::RecentFeedback;
 
 static const float FightStaminaRecoveryRate = 0.0016666f;
 static const float HandOverCreatureDecay = 0.9f;
@@ -1010,7 +1003,7 @@ Creature* Creature::CreateTyke(Creature* master, const MapCoords& coords, const 
 	tyke->ConfinedToObject = true;
 	tyke->ConfinementObject = master;
 	tyke->ConfinementPlayerNumber = master->GetPlayer()->player_number;
-	master->ConfinedCreatures.AddToEnd(tyke);
+	master->ConfinedCreatures.AddToLast(tyke);
 	tyke->MoveToDevelopmentPhase(DEVELOPMENT_PHASE_FULLY_MATURE, 0);
 	return tyke;
 }
@@ -1702,7 +1695,7 @@ void Creature::DisplayStatistics()
 	if (reaction.Get() != NULL)
 	{
 		GGlobal::Global.debug.SetMessage(CREATURE_DEBUG_CATEGORY, "Reaction: %s",
-		                                 ReactionFunction::Functions[GetReaction()->type].Name);
+		                                 Living::ReactionFunctionArray[GetReaction()->type].Name);
 	}
 	Town* town = Pos.GetNearestTown(CREATURE_DEBUG_NEAREST_TOWN_DISTANCE);
 	if (town != NULL)
@@ -2099,7 +2092,7 @@ bool32_t Creature::IsHandOverCreature()
 	for (GInterfaceStatus* status = GetPlayer()->GetNextInterfaceStatus(NULL); status != NULL;
 	     status = GetPlayer()->GetNextInterfaceStatus(status))
 	{
-		if (status->GetInterface()->interface_collide.GetObjectA() == this)
+		if (status->GetInterface()->GetHandRenderCollide().GetObjectA() == this)
 		{
 			return true;
 		}
@@ -3468,7 +3461,7 @@ void Creature::CheatMakeMeFight()
 		nearest->CheatLearnEverything();
 		CreatureBelief* belief = mind->AddBeliefAboutObject(this, nearest);
 		nearest->mind->AddBeliefAboutObject(nearest, this);
-		CreatureForcedAction::InProgress = true;
+		CheatAgreeToAllRequests = true;
 		ForceActivityAndForceAction(CREATURE_DESIRE_ANGER, belief, CREATURE_FIGHT, belief, NULL, true, true);
 		mind->agenda.CommandState.Commanded = true;
 	}
@@ -3733,7 +3726,7 @@ void Creature::TakeSnapshot(float priority, CREATURE_ACTION action)
 	                                                        HELP_TEXT_CREATURE_CURRENT_DESIRE_01));
 	CreatureRoom::TakeScreenShot(index, SnapshotName);
 	SnapshotData* snapshot = NEW(4459) SnapshotData(priority, physical->GetAge(), action);
-	Snapshots.AddToEnd(snapshot);
+	Snapshots.AddToLast(snapshot);
 }
 
 void Creature::RemoveSnapshot(SnapshotData* snapshot)
@@ -4470,7 +4463,7 @@ GInterfaceStatus* Creature::GetNearestCameraInterfaceStatus()
 	for (GInterfaceStatus* status = GetPlayer()->GetNextInterfaceStatus(NULL); status != NULL;
 	     status = GetPlayer()->GetNextInterfaceStatus(status))
 	{
-		float distance = pos.GetDistance(status->CameraPos);
+		float distance = pos.GetRange(status->CameraPos);
 		if (nearest == NULL || distance < nearestDistance)
 		{
 			nearestDistance = distance;
@@ -4493,7 +4486,7 @@ GInterfaceStatus* Creature::GetNearestHandInterfaceStatus()
 	for (GInterfaceStatus* status = GetPlayer()->GetNextInterfaceStatus(NULL); status != NULL;
 	     status = GetPlayer()->GetNextInterfaceStatus(status))
 	{
-		float distance = pos.GetDistance(status->ReportedHandPos);
+		float distance = pos.GetRange(status->ReportedHandPos);
 		if (nearest == NULL || distance < nearestDistance)
 		{
 			nearestDistance = distance;
@@ -4511,15 +4504,13 @@ void Creature::SetSpeedInMetres(float speed_in_metres, bool32_t scale_speed)
 void Creature::OnClearMap()
 {
 	CreatureHelpInvalidation::LastTurn = 0;
-	CreatureForcedAction::InProgress = false;
-	CreatureLeashSettings::LeashOverridesScript = false;
+	CheatAgreeToAllRequests = false;
+#ifndef VERSION_BW1WCI
+	LeashOverridesScript = false;
+#endif
 	for (uint32_t i = 0; i < NUM_CREATURE_IMPRESSIVE_SPELLS; i++)
 	{
-#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-		CreatureImpressiveSpells::DoneWhen[i] = 0;
-#else
 		ImpressiveSpellDoneWhen[i] = 0;
-#endif
 	}
 }
 

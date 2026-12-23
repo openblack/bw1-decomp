@@ -52,7 +52,7 @@ float ThrowSpringDamping = 40.0f;
 bool HandStateHolding::AllowCameraTricons()
 {
 	GInterface* iface = GGame::g_game->MyInterface();
-	iface->interface_collide.GetObjectA();
+	iface->GetHandRenderCollide().GetObjectA();
 	Object* object = iface->status->ObjectInteract;
 	return !(object != NULL && object->IsLockedInInteract());
 }
@@ -118,7 +118,7 @@ void HandStateHolding::Update(float dt, LHMatrix* buffer)
 		LHPoint direction = cameraPos - Hand->InteractCreature3d->GetPos();
 		float   heading = heading_from_direction_vector(direction);
 		Hand->InteractCreature3d->GetPickUpFromHandPosition(&pickUpPos, true, heading);
-		distance = pickUpPos.GetDistance(cameraPos);
+		distance = pickUpPos.GetRange(cameraPos);
 	}
 	else
 	{
@@ -127,7 +127,7 @@ void HandStateHolding::Update(float dt, LHMatrix* buffer)
 	Hand->SetDistanceFromView(distance);
 
 	GInterface* iface = GGame::g_game->MyInterface();
-	Object*     collideObject = iface->interface_collide.GetObjectA();
+	Object*     collideObject = iface->GetHandRenderCollide().object.Get();
 	Object*     interactObject = iface->status->ObjectInteract;
 
 	bool holdingAbove = Hand->HoldType == HOLD_TYPE_ABOVE;
@@ -224,7 +224,7 @@ void HandStateHolding::Update(float dt, LHMatrix* buffer)
 	{
 		LH3DCreature* creature3d = Hand->InteractCreature3d;
 		float         maxDistance = creature3d != NULL ? creature3d->Size1 * 15.0f : 0.0f;
-		if (creature3d != NULL && pickUpPos.GetDistance(Hand->GetPos()) > maxDistance)
+		if (creature3d != NULL && pickUpPos.GetRange(Hand->GetPos()) > maxDistance)
 		{
 #ifdef VERSION_BW1WCI
 			Creature* creature = creature3d->creature;
@@ -304,8 +304,8 @@ void HandStateHolding::Update(float dt, LHMatrix* buffer)
 
 	if (InThrow)
 	{
-		Hand->HandPhysics.ThrowVelocity = ThrowVelocity;
-		Hand->HandPhysics.ThrowAngularVelocity.SetNull();
+		Hand->ThrowInfo.ThrowVelocity = ThrowVelocity;
+		Hand->ThrowInfo.ThrowAngularVelocity.SetNull();
 	}
 
 	if (Hand->HeldObject == NULL)
@@ -338,7 +338,7 @@ void HandStateHolding::Update(float dt, LHMatrix* buffer)
 	tilt = 0.3f / MaxHandLagY * boundf(-MaxHandLagY, lagY, MaxHandLagY);
 
 	LHPoint side = toCamera ^ LHPoint(0.0f, 1.0f, 0.0f);
-	side.Normalise();
+	side.Normalize();
 
 	LHMatrix tiltRotation;
 	tiltRotation.SetFromVectorAndAngle(side, tilt);
@@ -358,7 +358,7 @@ void HandStateHolding::Update(float dt, LHMatrix* buffer)
 	object3d->matrix.GetVectorZ().SetLength(scale);
 
 	LHPoint handUp = object3d->matrix.GetVectorY();
-	handUp.Normalise();
+	handUp.Normalize();
 
 	float  standardSize = CHand::GetStandardSize();
 	CAnim* anim;
@@ -412,9 +412,8 @@ void HandStateHolding::Update(float dt, LHMatrix* buffer)
 	}
 	}
 
-	Hand->HandPhysics.HandPos = object3d->matrix.GetPos() + ThrowVelocity * 0.2f;
-	object3d->matrix.GetYXZ(&Hand->HandPhysics.HandAngles.y, &Hand->HandPhysics.HandAngles.x,
-	                        &Hand->HandPhysics.HandAngles.z);
+	Hand->ThrowInfo.HandPos = object3d->matrix.GetPos() + ThrowVelocity * 0.2f;
+	object3d->matrix.GetYXZ(&Hand->ThrowInfo.HandAngleY, &Hand->ThrowInfo.HandAngleX, &Hand->ThrowInfo.HandAngleZ);
 
 	LHPoint  rootPos = Hand->GetPos();
 	LHMatrix root;

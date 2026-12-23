@@ -72,7 +72,7 @@ Joypad::~Joypad() {}
 
 void Joypad::Process()
 {
-	Pad = LHSys::TheSystem.joypads.GetJoypad(0);
+	Pad = LHSys.joypads.GetJoypad(0);
 	if (ARGS_JOYPAD && Pad != NULL)
 	{
 		Setup();
@@ -113,7 +113,7 @@ void Joypad::Setup()
 
 void Joypad::ReadInput()
 {
-	LHSys::TheSystem.joypads.Poll();
+	LHSys.joypads.Poll();
 	GCamera* camera = GGame::g_game->GetCamera();
 	LHPoint  origin;
 	camera->GetPosition(origin);
@@ -359,7 +359,7 @@ void Joypad::AddFollower(Villager* villager)
 {
 	if (!Followers.IsThisInList(villager))
 	{
-		Followers.AddToEnd(villager);
+		Followers.AddToLast(villager);
 	}
 }
 
@@ -446,7 +446,7 @@ bool JoypadSpells::CastAtPos(MAGIC_TYPE type, const MapCoords& coords)
 
 void JoypadSpells::Draw()
 {
-	long     screenWidth = LHSys::TheSystem.screen.Width();
+	long     screenWidth = LHSys.screen.Width();
 	LHRegion textRegion(screenWidth - 116, 1, 116, EditorIconBase::TextHeight);
 	LHRegion boxRegion(screenWidth - 118, 0, 118, EditorIconBase::TextHeight + 2.0f);
 	for (uint32_t type = 0; type < MAGIC_TYPE_LAST; ++type)

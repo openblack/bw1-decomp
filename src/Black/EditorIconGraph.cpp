@@ -7,7 +7,7 @@
 #include <stdio.h> /* For sprintf */
 
 #include <Lionhead/LHLib/ver5.0/LHPixel16Inline.h> /* For LHPixel16::Set */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>        /* For LHSys::GetDraw */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>        /* For LHSys */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>           /* For NEW */
 
 LHLinkedList<EditorIconGraph*> EditorIconGraph::Graphs;
@@ -93,12 +93,12 @@ void EditorIconGraph::DrawGraph(bool32_t parent_active)
 	LHPixel16 pixel;
 	pixel.Set(GetInactiveColor()->GetR(), GetInactiveColor()->GetG(), GetInactiveColor()->GetB());
 	LHRegion region = *GetRegion();
-	LHSys::GetDraw().Box16(region.X1(), region.Y1(), region.X2(), region.Y2(), pixel,
-	                       LH_DRAW_STYLE_SOLID | LH_DRAW_STYLE_FILL);
+	LHSystem::GetDraw().Box16(region.X1(), region.Y1(), region.X2(), region.Y2(), pixel,
+	                          LH_DRAW_STYLE_SOLID | LH_DRAW_STYLE_FILL);
 	pixel.Set(GetActiveColor()->GetR(), GetActiveColor()->GetG(), GetActiveColor()->GetB());
 	region.Set((int)GraphLeft(), (int)GraphTop(), (int)GraphWidth(), (int)GraphHeight());
-	LHSys::GetDraw().Box16(region.X1(), region.Y1(), region.X2(), region.Y2(), pixel,
-	                       LH_DRAW_STYLE_SOLID | LH_DRAW_STYLE_FILL);
+	LHSystem::GetDraw().Box16(region.X1(), region.Y1(), region.X2(), region.Y2(), pixel,
+	                          LH_DRAW_STYLE_SOLID | LH_DRAW_STYLE_FILL);
 	if (HasMarker && MarkerValue >= MinValue && MarkerValue < MaxValue)
 	{
 		int x0 = (int)GetX(0);
@@ -132,13 +132,13 @@ void EditorIconGraph::DrawGraph(bool32_t parent_active)
 		        SampleCount != 0   ? Accumulator[0] / SampleCount
 		        : UsedColumns != 0 ? History[UsedColumns - 1]
 		                           : History[0]);
-		LHSys::GetText().Draw(region.start.X() + EDITOR_ICON_GRAPH_MARGIN, region.start.Y() + EDITOR_ICON_GRAPH_MARGIN,
-		                      buffer, 1);
+		LHSystem::GetText().Draw(region.start.X() + EDITOR_ICON_GRAPH_MARGIN,
+		                         region.start.Y() + EDITOR_ICON_GRAPH_MARGIN, buffer, 1);
 		DrawText(region, buffer, true, NULL, GetInactiveColor(), DefaultIconFont);
 	}
 	if (IsMouseOver())
 	{
-		LHCoord mouse = LHSys::GetMouse().Pos();
+		LHCoord mouse = LHSystem::GetMouse().Pos();
 		float   mouseX = (float)mouse.X();
 		int     column = (int)((mouseX - GetX(0)) / (GraphWidth() / Columns));
 		if (column <= 0)
@@ -157,9 +157,9 @@ void EditorIconGraph::DrawGraph(bool32_t parent_active)
 		LH3DColor color = GetSeriesColor(0, value);
 		char      buffer[256];
 		sprintf(buffer, Text && *Text ? Text : EDITOR_ICON_GRAPH_TOOLTIP_FORMAT, value);
-		mouse = LHSys::GetMouse().Pos();
+		mouse = LHSystem::GetMouse().Pos();
 		region.Set(mouse.X(), mouse.Y(), region.Width(), region.Height());
-		LHSys::GetText().Draw(mouse.X() + EDITOR_ICON_GRAPH_MARGIN, mouse.Y() + EDITOR_ICON_GRAPH_MARGIN, buffer, 1);
+		LHSystem::GetText().Draw(mouse.X() + EDITOR_ICON_GRAPH_MARGIN, mouse.Y() + EDITOR_ICON_GRAPH_MARGIN, buffer, 1);
 		DrawText(region, buffer, true, NULL, &color, DefaultIconFont);
 	}
 }
@@ -177,12 +177,12 @@ bool32_t EditorIconGraph::IsActive()
 
 int EditorIconGraph::IsMouseOver()
 {
-	return GetRegion()->CoordInRegion(LHSys::GetMouse().Pos());
+	return GetRegion()->CoordInRegion(LHSystem::GetMouse().Pos());
 }
 
 int EditorIconGraph::IsMouseClicked()
 {
-	return IsMouseOver() && (LHSys::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN);
+	return IsMouseOver() && (LHSystem::GetMouse().ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN);
 }
 
 void EditorIconGraph::AddValues(float* values)
@@ -320,8 +320,8 @@ void EditorIconGraph::DrawLine(unsigned long x1, unsigned long y1, unsigned long
 	for (float t = 0.0f; t < length; t += EDITOR_ICON_GRAPH_LINE_STEP)
 	{
 		LHPixel16 pixel = color;
-		((LHPixel16*)LHSys::GetDraw()
-		     .drawAddress)[(int)(y1 + t * dy / length) * LHSys::GetDraw().pixelPitch + (int)(x1 + t * dx / length)] =
+		((LHPixel16*)LHSystem::GetDraw()
+		     .drawAddress)[(int)(y1 + t * dy / length) * LHSystem::GetDraw().pixelPitch + (int)(x1 + t * dx / length)] =
 			pixel;
 	}
 }

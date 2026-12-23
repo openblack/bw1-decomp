@@ -17,7 +17,7 @@ struct LHSegment
 	// Constructors
 
 	// Inliner IL size: 49
-	// BW1W120 inlined BW1M119 010d1550
+	// BW1W120 0046d720 BW1M119 010d1550
 	LHSegment()
 	{
 		Size = 0;

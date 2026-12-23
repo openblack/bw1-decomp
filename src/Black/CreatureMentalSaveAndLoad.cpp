@@ -208,7 +208,7 @@ bool32_t CreatureSubActionAgenda::Save(GameOSFile& file)
 	for (unsigned long i = CurrentSubAction; i < NumSubActions; i++)
 	{
 		CreatureSubAction& subAction = SubActions[i];
-		file.WriteIt((uint32_t&)subAction.Action);
+		file.WriteIt((int&)subAction.Action);
 		if (subAction.Belief != NULL)
 		{
 			file.WritePtr(subAction.Belief->Pointer);
@@ -464,7 +464,7 @@ void Creature::ResolveLoad()
 		if (creature != NULL)
 		{
 			ConfinementObject = creature;
-			creature->ConfinedCreatures.AddToEnd(this);
+			creature->ConfinedCreatures.AddToLast(this);
 		}
 	}
 #endif // VERSION_BW1W100
@@ -511,7 +511,7 @@ LH3DCreature* Creature::Load3D(char* name)
 		archive >> creatureType;
 		LH3DCreature* creature3d = NEW(577) LH3DCreature(NULL, LHPoint(0.0f, 0.0f, 0.0f), NULL);
 		char          binaryName[0x100];
-		sprintf(binaryName, "%s", CreatureFileName::Table[creatureType].BinaryName);
+		sprintf(binaryName, "%s", Creature::FileName[creatureType].BinaryName);
 		if (!creature3d->LoadBinary(binaryName, false))
 		{
 			return NULL;
@@ -890,7 +890,7 @@ void CreatureMental::LoadMind(Archive& archive)
 					NEW(1056) CreatureDesireSource((CREATURE_DESIRE_SOURCE)type, creature.Get());
 				source->Value = value;
 				source->Threshold = threshold;
-				desires.SourceLists[i].AddToEnd(source);
+				desires.SourceLists[i].AddToLast(source);
 			}
 			if (MindVersion < CREATURE_MIND_VERSION_DESIRE_SOURCE_DECAY)
 			{
@@ -1091,7 +1091,7 @@ void CreatureActionsKnownAbout::Load(Archive& archive)
 			}
 			if (!KnowsAction((CREATURE_ACTION_LEARNING_TYPE)type, action->Action))
 			{
-				ActionsKnown[type].AddToEnd(action);
+				ActionsKnown[type].AddToLast(action);
 			}
 		}
 	}
@@ -1290,7 +1290,7 @@ void DecisionTreeAgenda::LoadExamples(Archive& archive)
 		archive >> episode->Feedback;
 		if (Examples.count < DECISION_TREE_MAX_EXAMPLES)
 		{
-			Examples.AddToEnd(episode);
+			Examples.AddToLast(episode);
 		}
 		else
 		{

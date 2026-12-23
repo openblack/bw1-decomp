@@ -110,7 +110,7 @@ void MPFEDatabase::ParseDatabaseInformation()
 		details->MapOnDisk = details->AreWeOnDisk(true);
 		details->ThumbnailOnDisk = details->AreWeOnDisk(false);
 		details->FromDatabase = true;
-		Landscapes.AddToEnd(details);
+		Landscapes.AddToLast(details);
 	}
 	if (rows > 0)
 	{

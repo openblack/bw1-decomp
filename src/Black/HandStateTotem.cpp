@@ -35,7 +35,7 @@ void HandStateTotem::Enter()
 {
 	GInterface* gameInterface = GGame::g_game->MyInterface();
 	AnimationTime = 0;
-	Object* object = gameInterface->interface_collide.GetObjectA();
+	Object* object = gameInterface->GetHandRenderCollide().GetObjectA();
 	dynamic_cast<TotemStatue*>(object);
 
 	if (object->Game3dObject != NULL)
@@ -57,18 +57,18 @@ void HandStateTotem::Enter()
 	Hand->GetPos().z = pos.z;
 	Hand->GetPos().y = Height;
 
-	LHSys::TheSystem.mouse.PinImage(SHRT_MIN, SHRT_MIN);
+	LHSys.mouse.PinImage(SHRT_MIN, SHRT_MIN);
 }
 
 void HandStateTotem::Exit()
 {
-	LHSys::TheSystem.mouse.Pinned = false;
+	LHSys.mouse.Pinned = false;
 }
 
 void HandStateTotem::Update(float dt, LHMatrix* buffer)
 {
 	GInterface* gameInterface = GGame::g_game->MyInterface();
-	Object*     object = gameInterface->interface_collide.GetObjectA();
+	Object*     object = gameInterface->GetHandRenderCollide().GetObjectA();
 	if (object != NULL)
 	{
 		dynamic_cast<TotemStatue*>(object);
@@ -77,7 +77,7 @@ void HandStateTotem::Update(float dt, LHMatrix* buffer)
 		if (dy != 0)
 		{
 			float height = object->GetHeight();
-			float heightChange = dy * height * 3.0f / LHSys::TheSystem.screen.height;
+			float heightChange = dy * height * 3.0f / LHSys.screen.height;
 			if (heightChange < 0.0f)
 			{
 				LHPoint& pos = Hand->GetPos();
@@ -109,7 +109,7 @@ void HandStateTotem::Update(float dt, LHMatrix* buffer)
 		{
 			Hand->DrawScreenPos = LHCoord((long)screen.x, (long)screen.y);
 			LHCoord pin(FloatToInt(screen.x), FloatToInt(screen.y));
-			LHSys::TheSystem.mouse.PinImage(pin.x, pin.y);
+			LHSys.mouse.PinImage(pin.x, pin.y);
 		}
 	}
 

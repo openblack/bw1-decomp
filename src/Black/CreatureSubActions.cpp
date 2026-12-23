@@ -1102,7 +1102,7 @@ int Creature::SubStateInitiateMoveToThrowPos()
 		{
 			LHPoint validPos;
 			LH3DCreature::SpiralCheckForValidPoint(&pos, &validPos);
-			if (GetCreature3D()->IsDestinationValid(&validPos) && pos.GetDistance(validPos) < 30.0f)
+			if (GetCreature3D()->IsDestinationValid(&validPos) && pos.GetRange(validPos) < 30.0f)
 				pos = validPos;
 			else
 				return CREATURE_SUB_STATE_RESULT_FAILURE;
@@ -2518,7 +2518,7 @@ int Creature::SubStatePerformAddToHome()
 {
 	GameThingWithPos* object = mind->agenda.SubActionAgenda.GetObjectArgument()->Pointer;
 	if (object != NULL)
-		HomeBuildingObjects.AddToEnd(object);
+		HomeBuildingObjects.AddToLast(object);
 	mind->ConsiderLearningAction(CREATURE_ACTION_LEARNING_TYPE_NORMAL, 0);
 	return CREATURE_SUB_STATE_RESULT_FINISHED;
 }
@@ -3454,7 +3454,7 @@ int Creature::SubStateInitiateGetAwayFromObject()
 			else
 			{
 				direction = Pos.GetLHPoint() - belief->GetPos().GetLHPoint();
-				direction.Normalise();
+				direction.Normalize();
 			}
 			direction *= safeDistance;
 			LHPoint   awayPos = Pos.GetLHPoint() + direction;

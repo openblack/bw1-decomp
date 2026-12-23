@@ -132,7 +132,7 @@ void EditorIconShow::SetText(const char* text)
 	}
 	if (Text != NULL && *Text != '\0' && ResizeToText)
 	{
-		int width = LHSys::TheSystem.text.StringWidth(Text, NULL) + EDITOR_ICON_TEXT_PADDING;
+		int width = LHSys.text.StringWidth(Text, NULL) + EDITOR_ICON_TEXT_PADDING;
 		Region = LHRegion(Region.X1(), Region.Y1(), width, Region.Height());
 	}
 }
@@ -149,15 +149,15 @@ bool32_t EditorIconShow::Process()
 		{
 			SetG3DObject(Mesh, true);
 		}
-		if (LHSys::TheSystem.mouse.ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN)
+		if (LHSys.mouse.ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN)
 		{
 			LeftClicked = true;
-			LHSys::TheSystem.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
+			LHSys.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
 		}
-		if (LHSys::TheSystem.mouse.ButtonPressed & LH_MOUSE_BUTTON_RIGHT_DOWN)
+		if (LHSys.mouse.ButtonPressed & LH_MOUSE_BUTTON_RIGHT_DOWN)
 		{
 			RightClicked = true;
-			LHSys::TheSystem.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
+			LHSys.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
 		}
 		return true;
 	}
@@ -177,7 +177,7 @@ void EditorIconShow::Draw(bool32_t parent_active)
 
 bool32_t EditorIconShow::MakeActive()
 {
-	LHCoord mousePos = LHSys::TheSystem.mouse.DefaultPos;
+	LHCoord mousePos = LHSys.mouse.DefaultPos;
 	Active = GetRegion()->CoordInRegion(mousePos);
 	return Active;
 }
@@ -194,8 +194,8 @@ EditorIconBool::EditorIconBool(const LHRegion& region, bool32_t& value, const ch
 {
 	FalseText = NULL;
 	SetFalseText(false_text);
-	if (false_text != NULL && LHSys::TheSystem.text.StringWidth((char*)false_text, NULL) >
-	                              LHSys::TheSystem.text.StringWidth((char*)text, NULL))
+	if (false_text != NULL &&
+	    LHSys.text.StringWidth((char*)false_text, NULL) > LHSys.text.StringWidth((char*)text, NULL))
 	{
 		SetText(false_text);
 		Text = (char*)text;
@@ -210,8 +210,8 @@ EditorIconBool::EditorIconBool(const LHCoord& coord, bool32_t& value, const char
 {
 	FalseText = NULL;
 	SetFalseText(false_text);
-	if (false_text != NULL && LHSys::TheSystem.text.StringWidth((char*)false_text, NULL) >
-	                              LHSys::TheSystem.text.StringWidth((char*)text, NULL))
+	if (false_text != NULL &&
+	    LHSys.text.StringWidth((char*)false_text, NULL) > LHSys.text.StringWidth((char*)text, NULL))
 	{
 		SetText(false_text);
 		Text = (char*)text;
@@ -249,15 +249,15 @@ bool32_t EditorIconBool::Process()
 	Processed = true;
 	if (MakeActive())
 	{
-		if (LHSys::TheSystem.mouse.ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN)
+		if (LHSys.mouse.ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN)
 		{
-			LHSys::TheSystem.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
+			LHSys.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
 			LeftClicked = true;
 			SetValue(!GetValue());
 		}
-		else if (LHSys::TheSystem.mouse.ButtonPressed & LH_MOUSE_BUTTON_RIGHT_DOWN)
+		else if (LHSys.mouse.ButtonPressed & LH_MOUSE_BUTTON_RIGHT_DOWN)
 		{
-			LHSys::TheSystem.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
+			LHSys.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
 			RightClicked = true;
 			SetValue(!GetValue());
 		}
@@ -295,16 +295,16 @@ EditorIconRequester::EditorIconRequester(LHRegion* region, char* text, char* tit
 
 EditorIconRequester::EditorIconRequester(LHCoord* size, char* text, char* title, char* yes_text, char* no_text)
 {
-	Region = LHRegion(LHSys::GetScreen().Width() / 2 - size->X() / 2, LHSys::GetScreen().Height() / 2 - size->Y() / 2,
-	                  size->X(), size->Y());
+	Region = LHRegion(LHSystem::GetScreen().Width() / 2 - size->X() / 2,
+	                  LHSystem::GetScreen().Height() / 2 - size->Y() / 2, size->X(), size->Y());
 	Init(text, title, yes_text, no_text);
 }
 
 EditorIconRequester::EditorIconRequester(char* text, char* title, char* yes_text, char* no_text)
 {
-	Region = LHRegion(LHSys::GetScreen().Width() / 2 - EDITOR_ICON_REQUESTER_WIDTH / 2,
-	                  LHSys::GetScreen().Height() / 2 - EDITOR_ICON_REQUESTER_HEIGHT / 2, EDITOR_ICON_REQUESTER_WIDTH,
-	                  EDITOR_ICON_REQUESTER_HEIGHT);
+	Region = LHRegion(LHSystem::GetScreen().Width() / 2 - EDITOR_ICON_REQUESTER_WIDTH / 2,
+	                  LHSystem::GetScreen().Height() / 2 - EDITOR_ICON_REQUESTER_HEIGHT / 2,
+	                  EDITOR_ICON_REQUESTER_WIDTH, EDITOR_ICON_REQUESTER_HEIGHT);
 	Init(text, title, yes_text, no_text);
 }
 
@@ -345,7 +345,7 @@ void EditorIconRequester::Init(char* text, char* title, char* yes_text, char* no
 
 bool32_t EditorIconRequester::Process()
 {
-	LHCoord mousePos = LHSys::TheSystem.mouse.DefaultPos;
+	LHCoord mousePos = LHSys.mouse.DefaultPos;
 	Active = Region.CoordInRegion(mousePos);
 	if (YesButton != NULL)
 	{
@@ -421,15 +421,15 @@ bool32_t EditorIconEditBox::Process()
 	Processed = true;
 	if (MakeActive())
 	{
-		if (LHSys::TheSystem.mouse.ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN)
+		if (LHSys.mouse.ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN)
 		{
-			LHSys::TheSystem.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
+			LHSys.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
 			LHEditBox(Text, GetRegion()->X1(), GetRegion()->Y1(), Width, Height, Buffer, MaxLength, Buffer);
 			LeftClicked = true;
 		}
-		if (LHSys::TheSystem.mouse.ButtonPressed & LH_MOUSE_BUTTON_RIGHT_DOWN)
+		if (LHSys.mouse.ButtonPressed & LH_MOUSE_BUTTON_RIGHT_DOWN)
 		{
-			LHSys::TheSystem.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
+			LHSys.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
 			RightClicked = true;
 		}
 		return true;

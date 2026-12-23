@@ -329,7 +329,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 006eb150 BW1M119 014ddd70
+	// BW1W120 006eb840 BW1M119 014ddd70
 	virtual ~GScript();
 
 	// Static methods
@@ -1508,6 +1508,8 @@ public:
 
 	// BW1W120 inlined BW1M119 0123b620
 	static ScriptDLL* GetLib() { return g_scriptDLL; }
+	// BW1W120 inlined BW1M119 0131ed30
+	static uint32_t GetInstructionCount() { return g_scriptDLL->GetScriptInstructionCount(); }
 	// BW1W120 inlined BW1M119 01014890
 	GameThingWithPos* GetHitObject() { return HitObject; }
 	// BW1W120 inlined BW1M119 inlined
@@ -1537,7 +1539,7 @@ public:
 	void DrawCountDownTimer();
 #else
 	// BW1W120 006eb930 BW1M119 inlined
-	void ProcessCountDownTimer();
+	void ProcessTimer();
 #endif
 	// BW1W120 006eb980 BW1M119 inlined
 	void SaveState(char* path);

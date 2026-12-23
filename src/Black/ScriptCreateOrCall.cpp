@@ -881,7 +881,7 @@ void GScript::CallInNotNear()
 
 void GScript::GetObjectHandOver()
 {
-	GameThingWithPos* thing = GGame::g_game->MyInterface()->interface_collide.object;
+	GameThingWithPos* thing = GGame::g_game->MyInterface()->GetHandRenderCollide().GetObjectA();
 	SCRIPT_ASSERT(!GGame::g_game->IsMultiplayerGame(), "This is not multiplayer friendly yet!");
 	if (thing != NULL)
 	{

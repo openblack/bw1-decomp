@@ -36,7 +36,7 @@ public:
 
 	// Constructors
 
-	// BW1W120 inlined BW1M119 01352d50
+	// BW1W120 005c2de0 BW1M119 01352d50
 	LocalBase() {}
 };
 

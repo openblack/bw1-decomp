@@ -24,9 +24,7 @@ struct LHColor;
 
 struct LHScreen
 {
-	// Heap array: 4-byte count header (=5) followed by five 248-byte display-device
-	// records. Allocated in the ctor; this pointer is past the count header.
-	void*                DeviceInfoArray; /* 0x0 */
+	LHDDEnum*            DeviceInfoArray; /* 0x0  one record per DirectDraw device */
 	int                  opened;          /* 0x4  Open() sets 1, Close() clears */
 	uint16_t             width;           /* 0x8  current mode width */
 	uint16_t             height;          /* 0xa  current mode height */
@@ -91,12 +89,26 @@ struct LHScreen
 	LHCoord GetMSWindowClientOffset() { return MsClientOffset; }
 	// BW1W120 inlined BW1M119 inlined
 	HWND GetMSWindowHandle() { return MsWindowHandle; }
+	// BW1W120 inlined BW1M119 01145880 (LHCombined Release)
+	IDirectDrawSurface7* GetPrimarySurface() { return PPrimarySurface; }
 	// BW1W120 inlined BW1M119 01145840 (LHCombined Release)
 	IDirectDrawSurface7* GetBackSurface() { return PBackSurface; }
+	// BW1W120 inlined BW1M119 0115bb00 (LHCombined Release)
+	uint32_t BackAddress() { return backAddress; }
+	// BW1W120 inlined BW1M119 0115bb40 (LHCombined Release)
+	int BackPixelPitch() { return backPixelPitch; }
 	// BW1W120 inlined BW1M119 01131f10 (LHCombined Release)
 	LHRegion GetGraphicsWindow() { return GraphicsWindow; }
 	// BW1W120 inlined BW1M119 0115ed90 (LHCombined Release)
 	LHRegion GetTextWindow() { return TextWindow; }
+	// BW1W120 inlined BW1M119 0113fb70 (LHCombined Release)
+	uint32_t GetRedMask() { return RedMask; }
+	// BW1W120 inlined BW1M119 0113fae0 (LHCombined Release)
+	uint32_t GetGreenMask() { return GreenMask; }
+	// BW1W120 inlined BW1M119 0113fc00 (LHCombined Release)
+	uint32_t GetBlueMask() { return BlueMask; }
+	// BW1W120 inlined BW1M119 0113fc90 (LHCombined Release)
+	uint32_t GetColorLSBMask() { return ColorLSBMask; }
 	// BW1W120 inlined BW1M119 01131c70 (LHCombined Release)
 	uint8_t GetMaxRed() { return maxRed; }
 	// BW1W120 inlined BW1M119 01131ce0 (LHCombined Release)
@@ -116,11 +128,11 @@ struct LHScreen
 	// BW1W120 inlined BW1M119 01132ca0 (LHCombined Release)
 	uint8_t GetBlueShift() { return BlueShift; }
 
-	// BW1W120 007dd850 BW1M119 0114e510 (LHCombined Release)
-	// LHScreen::`vbase destructor'(void)
-	// BW1W120 007dd8f0
+	// BW1W120 007dd850 BW1M119 0114e610 (LHCombined Release)
+	void Destructor();
+	// BW1W120 007dd8f0 BW1M119 0114e510 (LHCombined Release)
 	~LHScreen();
-	// BW1W120 007dd020 BW1M119 011c9768 (LHCombined Release)
+	// BW1W120 007dd020 BW1M119 0114f130 (LHCombined Release)
 	void ResetDisplay();
 	// BW1W120 007dd0d0 BW1M119 0114f080 (LHCombined Release)
 	void SetFullscreenMode(int mode);
@@ -183,18 +195,32 @@ struct LHScreen
 
 	// Static members
 
-	// Guards all screen/mouse drawing (initialized by LHMouse::LHMouse)
-	// BW1W120 00e90650
-	static CRITICAL_SECTION CriticalSection;
-	// Set by AltTabDeactivate, cleared by AltTabReactivate; the message
-	// pump (ProcessWindowMessages) spins while it is set. TODO: fabricated name.
-	// BW1W120 00e8c5e0
-	static int AltTabbedAway;
+	// BW1W120 00e8c5d4 BW1M119 0136d644 (LHCombined Release)
+	static GUID* lpPreferedDDGUID;
 };
 static_assert(sizeof(LHScreen) == 0x1b4, "Data type is of wrong size");
 
+// BW1W120 00e8c5b8 BW1M119 0136d650 (LHCombined Release)
+extern LHRegion LH_FULL_SCREEN;
+// BW1W120 00e8c5cc BW1M119 0136d64c (LHCombined Release)
+extern void (*WindowedNotifyCallBackFunction)(int in_window);
+// BW1W120 00e8c5d0 BW1M119 0136d648 (LHCombined Release)
+extern void (*WindowedNotifyAltTabCallbackFunction)(int active);
+// Set while the player is switched away from the game.
+// BW1W120 00e8c5e0 BW1M119 0136d1c8 (LHCombined Release)
+extern int g_b_inside_tab;
+
 #define LH_SCREEN_DEPTH_16 16
 
+// Asks the window's thread to set the cooperative level of the IDirectDraw7 in wParam.
+#define LH_WM_SET_COOPERATIVE_LEVEL (WM_USER + 1)
+
+// BW1W120 007dece0 BW1M119 0114c550 (LHCombined Release)
+void LHSetCoopNormal();
+// BW1W120 007ded10 BW1M119 0114c4d0 (LHCombined Release)
+void LHSetCoopExcl();
+// BW1W120 007de8d0 BW1M119 0103f380 (LHCombined Release)
+void LHDoMSWindowsProcessing();
 // fabricated name
 // BW1W120 007dee00
 void LHResetFPU();

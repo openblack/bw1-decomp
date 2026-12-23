@@ -83,6 +83,15 @@ struct LH3DTexture;
 
 struct LH3DSRAMTex
 {
+	// BW1W120 00fa51e0 BW1M119 012d37c4 (LHCombined Release)
+	static bool32_t g_b_open;
+	// BW1W120 00fa51e4 BW1M119 012d37c0 (LHCombined Release)
+	static int g_count;
+	// BW1W120 00fa51e8 BW1M119 012d37bc (LHCombined Release)
+	static LH3DSRAMTex* g_first;
+	// BW1W120 00fa51ec BW1M119 012d37b8 (LHCombined Release)
+	static bool32_t g_allocation_fail;
+
 	LH3DTexture*  Texture;
 	LH3DSRAMTex*  Next;
 	uint16_t*     SoftSurface;
@@ -112,14 +121,14 @@ struct LH3DSRAMTex
 	~LH3DSRAMTex();
 	// BW1W120 00870610 BW1M119 010b5d00 (LHCombined Release)
 	void Release();
-	// BW1W120 008704c0 BW1M119 010b52c0 (LHCombined Release)
-	void __fastcall Copy(IDirectDrawSurface7* surface);
-	// BW1W120 00870fb0 BW1M119 010b5eb0 (LHCombined Release)
-	void LoadInSRAM(IDirectDrawSurface7* surface);
-	// BW1W120 008709d0 BW1M119 010b50a0 (LHCombined Release)
-	void CopyInto(uint16_t* source, long width, long pitch);
-	// BW1W120 00871020 BW1M119 010b53e0 (LHCombined Release)
-	void Copy(uint16_t* dest, long height, long width);
+	// BW1W120 008704c0 BW1M119 010367b0 (LHCombined Release)
+	void __fastcall CopyInVRAM(IDirectDrawSurface7* surface);
+	// BW1W120 00870fb0 BW1M119 010b52c0 (LHCombined Release)
+	void Copy(IDirectDrawSurface7* surface);
+	// BW1W120 008709d0 BW1M119 010b53e0 (LHCombined Release)
+	void Copy(uint16_t* source, long width, long pitch);
+	// BW1W120 00871020 BW1M119 010b50a0 (LHCombined Release)
+	void CopyInto(uint16_t* dest, long width, long pitch);
 	// BW1W120 00870920 BW1M119 010b5930 (LHCombined Release)
 	uint16_t* Lock256x256(bool32_t discard);
 	// BW1W120 00870990 BW1M119 010b5890 (LHCombined Release)
@@ -185,7 +194,7 @@ struct LH3DTexture
 	static void LoadFromHD(LH3DSurfDesc* desc, char* name, unsigned long format_type, int alpha);
 	// BW1W120 null BW1M119 010c7390 (LHCombined Release)
 	static void LoadFromPICTResource(LH3DSurfDesc* desc, uint8_t* resource, unsigned long format_type, int alpha);
-	// BW1W120 008377e0 BW1M119 inlined
+	// BW1W120 008377e0 BW1M119 010c9ba0 (LHCombined Release)
 	static void SetPackedTexture();
 	// BW1W120 00837cf0 BW1M119 010c9940 (LHCombined Release)
 	static bool32_t __fastcall ProcessTextureNULL(uint16_t* dest, unsigned long pitch, void* data);

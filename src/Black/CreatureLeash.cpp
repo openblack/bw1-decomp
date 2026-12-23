@@ -10,7 +10,6 @@
 #include "Creature.h"
 #include "Creature3D.h"
 #include "CreatureInfo.h"
-#include "CreatureLeashSettings.h"
 #include "CreatureMental.h"
 #include "CreatureMentalBelief.h"
 #include "CreaturePhysical.h"
@@ -209,9 +208,9 @@ void Creature::LocalUpdateCreatureLeash(float force)
 	if (attached == NULL)
 	{
 		GInterface* gameInterface = GGame::g_game->MyInterface();
-		if (gameInterface->interface_collide.object != NULL)
+		if (gameInterface->GetHandRenderCollide().GetObjectA() != NULL)
 		{
-			objectIndex = gameInterface->interface_collide.object->GetIndexOffset();
+			objectIndex = gameInterface->GetHandRenderCollide().GetObjectA()->GetIndexOffset();
 		}
 		else
 		{
@@ -255,7 +254,7 @@ void Creature::LeashMakesCreatureMoveToHand(Object* object)
 		return;
 	}
 #else
-	if ((Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT) && CreatureLeashSettings::LeashOverridesScript == false)
+	if ((Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT) && LeashOverridesScript == false)
 	{
 		return;
 	}
@@ -381,7 +380,7 @@ void Creature::LeashForceCreatureToActOnHandObject(Object* object)
 		return;
 	}
 #else
-	if ((Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT) && CreatureLeashSettings::LeashOverridesScript == false)
+	if ((Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT) && LeashOverridesScript == false)
 	{
 		return;
 	}

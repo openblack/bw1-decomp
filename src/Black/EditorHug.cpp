@@ -104,7 +104,7 @@ void EditorHug::PrssMouse(MouseInput* input)
 {
 	if (input->Button && !BMan_Check(this, input->Pos.x, input->Pos.y, input->Button))
 	{
-		LHCoord mouse = LHSys::GetMouse().Pos();
+		LHCoord mouse = LHSystem::GetMouse().Pos();
 		float   x;
 		float   z;
 		if (LH3DIsland::RayCastFrom2DPoint(mouse, &x, &z, false, 0.0f))

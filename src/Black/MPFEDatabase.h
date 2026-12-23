@@ -61,7 +61,7 @@ public:
 	void StopQuerying();
 	// BW1W120 0062e130 BW1M119 013ab980
 	static void InitFromDisk();
-	// BW1W120 0062e1e0 BW1M119 null
+	// BW1W120 0062e1e0 BW1M119 inlined
 	void SaveToDisk();
 	// BW1W120 0062e270 BW1M119 013ab630
 	LandscapeDetails* GetLandscapeDetailsforNumber(unsigned long id);

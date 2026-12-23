@@ -301,7 +301,7 @@ public:
 	void ReadSafe(LHMatrix& value) { ReadIt(value); }
 	// BW1W120 inlined BW1M119 inlined
 	void ReadSafe(LH3DColor& value) { ReadIt(value); }
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 005940e0 BW1M119 inlined
 	template <typename T> bool32_t ReadSafe(LHListHead<T>& list)
 	{
 		if (!ReadEnabled)
@@ -363,7 +363,7 @@ public:
 		}
 		return true;
 	}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 00592a60 BW1M119 inlined
 	template <typename T> bool32_t WriteSafe(LHListHead<T>& list)
 	{
 		if (!WriteEnabled)
@@ -385,7 +385,7 @@ public:
 		}
 		return true;
 	}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 00533d00 BW1M119 inlined
 	template <typename T> bool32_t ReadSafe(LHLinkedList<T>& list)
 	{
 		if (!ReadEnabled)
@@ -398,12 +398,12 @@ public:
 		{
 			T element;
 			ReadPtr((GameThing**)&element);
-			list.AddToEnd(element);
+			list.AddToLast(element);
 			count--;
 		}
 		return true;
 	}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 00533c60 BW1M119 inlined
 	template <typename T> bool32_t WriteSafe(LHLinkedList<T>& list)
 	{
 		if (!WriteEnabled)
@@ -432,7 +432,7 @@ public:
 		}
 		return true;
 	}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 0050e160 BW1M119 inlined
 	template <typename T, int N> bool32_t ReadSafe(LHStack<T, N>& stack)
 	{
 		if (!ReadEnabled)
@@ -450,7 +450,7 @@ public:
 		}
 		return true;
 	}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 0050dee0 BW1M119 inlined
 	template <typename T, int N> bool32_t WriteSafe(LHStack<T, N>& stack)
 	{
 		if (!WriteEnabled)
@@ -522,7 +522,7 @@ public:
 			}
 		}
 	}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 0077e910 BW1M119 inlined
 	template <typename T> bool32_t ReadSafe(LHOrderedLinkedList<T>& list)
 	{
 		if (!ReadEnabled)
@@ -540,7 +540,7 @@ public:
 		}
 		return true;
 	}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 0077e870 BW1M119 inlined
 	template <typename T> bool32_t WriteSafe(LHOrderedLinkedList<T>& list)
 	{
 		if (!WriteEnabled)
@@ -576,7 +576,7 @@ public:
 		WriteSafe(pointer.GameTurnValidated);
 		WriteSafe(pointer.Pointer);
 	}
-	// BW1W120 inlined BW1M119 01305c10
+	// BW1W120 00699e90 BW1M119 014220b0
 	template <typename T> void ReadSafe(GTPointer<T>& pointer)
 	{
 		if (ReadEnabled)
@@ -587,7 +587,7 @@ public:
 	}
 	// BW1W120 inlined BW1M119 inlined
 	template <typename T> void ReadSafe(LHPTR<T>& pointer) { ReadPtr((GameThing**)&pointer); }
-	// BW1W120 inlined BW1M119 01489e20
+	// BW1W120 006d07a0 BW1M119 01489e20
 	template <typename T> void WriteSafe(GJVector<T>& vector)
 	{
 		if (WriteEnabled)
@@ -766,7 +766,7 @@ public:
 			}
 		}
 	}
-	// BW1W120 inlined BW1M119 01422dc0
+	// BW1W120 0069a2d0 BW1M119 01422dc0
 	template <typename T> void ReadSafe(GJVector<T>& vector)
 	{
 		if (ReadEnabled)
@@ -783,7 +783,7 @@ public:
 			}
 		}
 	}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 007433f0 BW1M119 inlined
 	template <typename T> void ReadSafe2DArray(T (*values)[2])
 	{
 		if (!ReadEnabled)
@@ -802,7 +802,7 @@ public:
 			}
 		}
 	}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 00742b80 BW1M119 inlined
 	template <typename T> void WriteSafe2DArray(T (*values)[2], unsigned long rows, unsigned long columns)
 	{
 		if (!WriteEnabled)
@@ -912,13 +912,13 @@ public:
 	// BW1W120 005628c0 BW1M119 01305390
 	void ReadSafe(LightningObjectInfo& value);
 	// BW1W120 00562a00 BW1M119 01305170
-	void WriteSafe(CreatureReceiveSpell::TPerSpellData& value);
+	void WriteSafe(CreatureReceiveSpell_TPerSpellData& value);
 	// BW1W120 00562b40 BW1M119 01304f70
-	void ReadSafe(CreatureReceiveSpell::TPerSpellData& value);
+	void ReadSafe(CreatureReceiveSpell_TPerSpellData& value);
 	// BW1W120 00562c70 BW1M119 01304e40
-	void WriteSafe(CreatureReceiveSpell::QueueData& value);
+	void WriteSafe(CreatureReceiveSpell_QueueData& value);
 	// BW1W120 00562d00 BW1M119 01304d20
-	void ReadSafe(CreatureReceiveSpell::QueueData& value);
+	void ReadSafe(CreatureReceiveSpell_QueueData& value);
 	// BW1W120 00562d90 BW1M119 01304c00
 	void WriteSafe(Persistent* const& ptr);
 	// BW1W120 00562e50 BW1M119 01304ae0

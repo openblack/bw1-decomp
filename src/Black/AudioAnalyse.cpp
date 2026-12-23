@@ -3,7 +3,7 @@
 #include <math.h>    /* For sin, sqrt */
 #include <windows.h> /* For HINSTANCE in LHSystem.h */
 
-#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys */
 
 #include "AutoVoiceParams.h"
 
@@ -128,15 +128,15 @@ static float AverageBand(float* spectrum, int count, float max_freq, float low_f
 #ifndef VERSION_BW1W100
 void DrawSpectrum(float* spectrum, int count)
 {
-	float step = (float)LHSys::GetScreen().Width() / count;
+	float step = (float)LHSystem::GetScreen().Width() / count;
 	for (int i = 0; i < count - 1; i++)
 	{
 		int x0 = (int)(i * step);
 		int x1 = (int)((i + 1) * step);
 		int y0 = AUDIO_ANALYSE_GRAPH_BASELINE - (int)(spectrum[i] * AUDIO_ANALYSE_GRAPH_SCALE);
 		int y1 = AUDIO_ANALYSE_GRAPH_BASELINE - (int)(spectrum[i + 1] * AUDIO_ANALYSE_GRAPH_SCALE);
-		LHSys::GetDraw().Line(x0, y0, x1, y1, LHColor(0x40, 0x80, 0xff), LH_DRAW_STYLE_SOLID,
-		                      LHSys::GetScreen().backAddress, LHSys::GetScreen().backPixelPitch);
+		LHSystem::GetDraw().Line(x0, y0, x1, y1, LHColor(0x40, 0x80, 0xff), LH_DRAW_STYLE_SOLID,
+		                         LHSystem::GetScreen().backAddress, LHSystem::GetScreen().backPixelPitch);
 	}
 }
 #endif

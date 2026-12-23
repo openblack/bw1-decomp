@@ -83,7 +83,7 @@ void CameraModeCtrInteract::Update()
 	target.y += 0.5f * TheCreature3d->GetStandingHeight();
 
 	LHPoint offset(0.0f, (15.0f - (TheCreature3d->GetStandingHeight() * 0.7f)), -30.0f);
-	offset.SetSize(1.5f * TheCreature3d->GetStandingHeight());
+	offset.ScaleToSize(1.5f * TheCreature3d->GetStandingHeight());
 
 	LHMatrix rotation;
 	rotation.SetRotationY(TheCreature3d->GetEventualHeading());

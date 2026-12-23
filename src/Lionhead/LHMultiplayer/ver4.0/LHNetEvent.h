@@ -201,7 +201,7 @@ public:
 	unsigned long GetTickCount() { return TickCount; }
 	// BW1W120 10001eb0 BW1M119 inlined
 	void SetTickCount(unsigned long tick_count) { TickCount = tick_count; }
-	// BW1W120 10001ec0 BW1M119 inlined
+	// BW1W120 10001ec0 BW1M119 01115210
 	LHTransportInfo* GetUDPinfo() { return &UDPInfo; }
 
 	// BW1W120 10016200 BW1M119 0103f040 (LHCombined Release)

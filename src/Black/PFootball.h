@@ -22,27 +22,27 @@ class PFootball : public MultiMapFixed
 public:
 	// Override methods
 
-	// BW1W120 00643990 BW1M119 inlined
+	// BW1W120 006439c0 BW1M119 null
 	virtual ~PFootball();
-	// BW1W120 006438e0 BW1M119 inlined
+	// BW1W120 006438e0 BW1M119 null
 	virtual GPlayer* GetPlayer();
-	// BW1W120 00643940 BW1M119 inlined
+	// BW1W120 00643940 BW1M119 null
 	virtual MESH_LIST GetMesh() const;
-	// BW1W120 00643fd0 BW1M119 inlined
+	// BW1W120 00643fd0 BW1M119 null
 	virtual void Draw();
-	// BW1W120 00644030 BW1M119 inlined
+	// BW1W120 00644030 BW1M119 null
 	virtual void CallVirtualFunctionsForCreation(const MapCoords& param_1);
-	// BW1W120 00643980 BW1M119 inlined
+	// BW1W120 00643980 BW1M119 null
 	virtual uint32_t SaveObject(LHOSFile& param_1, const MapCoords* param_2);
-	// BW1W120 00643950 BW1M119 inlined
+	// BW1W120 00643950 BW1M119 null
 	virtual bool32_t IsPlaytimeStructure();
-	// BW1W120 00643960 BW1M119 inlined
+	// BW1W120 00643960 BW1M119 null
 	virtual bool32_t IsPlaytimeStarted();
-	// BW1W120 00644200 BW1M119 inlined
+	// BW1W120 00644200 BW1M119 null
 	virtual bool32_t AddPlaytimeVillager(Villager* param_1);
-	// BW1W120 006438f0 BW1M119 inlined
+	// BW1W120 006438f0 BW1M119 null
 	virtual bool32_t IsRepaired();
-	// BW1W120 00643910 BW1M119 inlined
+	// BW1W120 00643910 BW1M119 null
 	virtual bool32_t IsBuilt();
 };
 
@@ -51,11 +51,11 @@ class PPlannedFootball : public PlannedMultiMapFixed
 public:
 	// Override methods
 
-	// BW1W120 00643760 BW1M119 inlined
+	// BW1W120 00643760 BW1M119 null
 	virtual ~PPlannedFootball();
-	// BW1W120 00643780 BW1M119 inlined
+	// BW1W120 00643780 BW1M119 null
 	virtual void ToBeDeleted(int param_1);
-	// BW1W120 006437b0 BW1M119 inlined
+	// BW1W120 006437b0 BW1M119 null
 	virtual MultiMapFixed* CreatePlanned(float param_1);
 };
 

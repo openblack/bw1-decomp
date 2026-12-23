@@ -183,7 +183,7 @@ void Football::SortNearestToEnemyGoal()
 			}
 			if (!inserted)
 			{
-				list.AddToEnd(villager);
+				list.AddToLast(villager);
 			}
 		}
 	}

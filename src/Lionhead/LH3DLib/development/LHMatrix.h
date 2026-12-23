@@ -282,7 +282,7 @@ struct LHMatrix
 		_33 *= c;
 		_33 += t;
 	}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 0086afa0 BW1M119 inlined
 	void RotateZ(float angle)
 	{
 		float c = cos(angle);

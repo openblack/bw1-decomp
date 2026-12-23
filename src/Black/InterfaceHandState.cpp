@@ -62,7 +62,7 @@ static_assert(sizeof(ActionToHandState) == 0x20, "ActionToHandState size is inco
 const float ZoomTipDistance = 15.0f;
 const float ZoomTipPitch = 0.55f;
 
-inline bool GInterfaceLimits::IsOnlyInteractWithHighlights() const
+inline bool InterfaceLimitFlags::IsOnlyInteractWithHighlights() const
 {
 	return OnlyInteractWithHighlights;
 }
@@ -82,12 +82,12 @@ bool32_t GInterface::CalculateLeashToolTip(BINDABLE_ACTIONS* action, unsigned lo
                                            HELP_EVENT_TYPE* event)
 {
 	GLeashStatus* leash = GGame::g_game->MyInterface()->GetStatus()->LeashStatus;
-	Object*       object = GGame::g_game->MyInterface()->Collide.object;
+	Object*       object = GGame::g_game->MyInterface()->GetCollide().GetObjectA();
 	if (leash->Activated)
 	{
 		if (leash->GetObjectAttachedTo())
 		{
-			if (leash->GetObjectAttachedTo() == GGame::g_game->MyInterface()->Collide.object)
+			if (leash->GetObjectAttachedTo() == GGame::g_game->MyInterface()->GetCollide().GetObjectA())
 			{
 				*action = BINDABLE_ACTION_ACTION;
 				*text = HELP_TEXT_TOOLTIP_49;
@@ -191,7 +191,7 @@ void GInterface::CalculateMagicCast(BINDABLE_ACTIONS* action, unsigned long* tex
 		CalculateMoveToolTip(action, text, align, event);
 		return;
 	}
-	Object*    object = playerInterface->Collide.object;
+	Object*    object = playerInterface->GetCollide().GetObjectA();
 	Object*    held = playerInterface->status->GetFirstObjectInCurrentHand();
 	SpellSeed* seed = held->IsSpellSeed();
 	if (!seed || !seed->info)
@@ -208,7 +208,7 @@ void GInterface::CalculateMagicCast(BINDABLE_ACTIONS* action, unsigned long* tex
 			return;
 		}
 	}
-	else if (held->ValidToApplyThisToMapCoord(playerInterface->status, playerInterface->Collide.pos))
+	else if (held->ValidToApplyThisToMapCoord(playerInterface->status, playerInterface->GetCollide().GetPos()))
 	{
 		*action = BINDABLE_ACTION_ACTION;
 		*text = HELP_TEXT_TOOLTIP_15;
@@ -225,7 +225,7 @@ void GInterface::CalculateMagicCast(BINDABLE_ACTIONS* action, unsigned long* tex
 void GInterface::CalculatePickUpOrCatch(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align,
                                         HELP_EVENT_TYPE* event)
 {
-	Object* object = GGame::g_game->MyInterface()->Collide.object;
+	Object* object = GGame::g_game->MyInterface()->GetCollide().GetObjectA();
 	if (!GGame::g_game->MyInterface()->Limits.IsOnlyInteractWithHighlights())
 	{
 		if (object && object->IsFlying() && object->Pos.altitude >= 0.0f)
@@ -287,7 +287,7 @@ void GInterface::CalculateObjectInHand(BINDABLE_ACTIONS* action, unsigned long* 
 		CalculateMoveToolTip(action, text, align, event);
 		return;
 	}
-	Object* object = GGame::g_game->MyInterface()->Collide.object;
+	Object* object = GGame::g_game->MyInterface()->GetCollide().GetObjectA();
 	*action = BINDABLE_ACTION_ACTION;
 	if (object && held)
 	{
@@ -346,7 +346,7 @@ void GInterface::CalculateOverObject(BINDABLE_ACTIONS* action, unsigned long* te
 {
 	if (CalculateLeashToolTip(action, text, align, event))
 		return;
-	Object* object = GGame::g_game->MyInterface()->Collide.object;
+	Object* object = GGame::g_game->MyInterface()->GetCollide().GetObjectA();
 	dynamic_cast<BuildingSite*>(object);
 	SpellIcon* spell = object->CastSpellIcon();
 	if (!spell || !spell->GetWorshipSpellIcon())
@@ -505,7 +505,7 @@ void GInterface::CalculateOverObject(BINDABLE_ACTIONS* action, unsigned long* te
 void GInterface::CalculateDuringFight(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align,
                                       HELP_EVENT_TYPE* event)
 {
-	Object* object = GGame::g_game->MyInterface()->Collide.object;
+	Object* object = GGame::g_game->MyInterface()->GetCollide().GetObjectA();
 	if (object && object->IsCreature())
 	{
 		if (object->GetPlayer() == GGame::g_game->MyPlayer())
@@ -536,7 +536,7 @@ void GInterface::CalculateCanSelectLock(BINDABLE_ACTIONS* action, unsigned long*
 {
 	if (CalculateLeashToolTip(action, text, align, event))
 		return;
-	Object* object = GGame::g_game->MyInterface()->Collide.object;
+	Object* object = GGame::g_game->MyInterface()->GetCollide().GetObjectA();
 	if (object)
 	{
 		bool32_t isTown = object->IsTownCentre() || object->IsTotemStatue();
@@ -693,7 +693,7 @@ void GInterface::CalculateHandState()
 	{
 		HAND_STATE state = (this->*HandStates[GetActionState()].Calculate)();
 #ifdef VERSION_BW1W130
-		if (LHSys::TheSystem.GloveActive && GGame::g_game->LandNumber == GAME_LAND_NUMBER_PLAYGROUND &&
+		if (LHSystem::GloveActive && GGame::g_game->LandNumber == GAME_LAND_NUMBER_PLAYGROUND &&
 		    !bP5ClickLevel[P5_THUMB] && !bP5ClickLevel[P5_INDEX] && bP5ClickLevel[P5_MIDDLE] &&
 		    bP5ClickLevel[P5_RING] && bP5ClickLevel[P5_PINKY])
 			state = HAND_STATE_ZOOM_LANDSCAPE;
@@ -713,7 +713,7 @@ void GInterface::CalculateHandState()
 
 HAND_STATE GInterface::CalculateHandStateNormal()
 {
-	Object* object = Collide.object;
+	Object* object = Collide.GetObjectA();
 	if (status->ObjectHeldInHand())
 	{
 		Object* held = status->GetFirstObjectInCurrentHand();
@@ -772,7 +772,7 @@ HAND_STATE GInterface::CalculateHandLandscapeState()
 
 HAND_STATE GInterface::CalculateLockedSelectState()
 {
-	Object* object = Collide.object;
+	Object* object = Collide.GetObjectA();
 	if (!object)
 		return HAND_STATE_NORMAL;
 	if (object->info->type == OBJECT_TYPE_CREATURE)

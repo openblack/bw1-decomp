@@ -12,10 +12,10 @@ struct LHColor
 
 	// BW1W120 inlined BW1M119 011346a0 (LHCombined Release)
 	LHColor() {}
-	// BW1W120 inlined BW1M119 011855a0
+	// BW1W120 0057ba70 BW1M119 011855a0
 	LHColor(uint8_t red, uint8_t green, uint8_t blue) : b(blue), g(green), r(red) {}
 
-	// BW1W120 inlined BW1M119 011408c0 (LHCombined Release)
+	// BW1W120 007df850 BW1M119 011408c0 (LHCombined Release)
 	void Set(uint8_t red, uint8_t green, uint8_t blue)
 	{
 		r = red;

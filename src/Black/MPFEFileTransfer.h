@@ -46,14 +46,15 @@ public:
 	void StartSending(char* data, unsigned long size, bool send_header);
 	// BW1W120 0062f1e0 BW1M119 inlined
 	void CompressAndEncode();
-	// BW1W120 0062f2c0 BW1M119 inlined
-	static void Encode(char* text, const char* data, unsigned long length);
 	// BW1W120 0062f330 BW1M119 inlined
 	void DecodeAndUncompress();
-	// BW1W120 0062f3c0 BW1M119 inlined
-	static void Decode(char* data, const char* text, unsigned long length);
 };
 
 static_assert(sizeof(MPFEFileTransfer) == 0x34, "MPFEFileTransfer size is incorrect");
+
+// BW1W120 0062f2c0 BW1M119 013acc60
+void UUEncode(char* text, char* data, unsigned long length);
+// BW1W120 0062f3c0 BW1M119 013acbc0
+void UUDecode(char* data, char* text, unsigned long length);
 
 #endif /* BW1_DECOMP_MPFE_FILE_TRANSFER_INCLUDED_H */

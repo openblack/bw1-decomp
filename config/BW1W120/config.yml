@@ -137,6 +137,8 @@ block_relocations:
   - source: 0x00BF456C
 # libcpmt's wlocale.obj relocates nothing here: its bytes only read as an address.
   - source: 0x0099F5E0
+# libcpmt's "yes" reads as an address inside fn_007364F0.
+  - source: 0x0099F62C
 # The import descriptors, lookup tables and hint/name table, and the export directory, hold RVAs
 # and names that read as addresses.
   - source: 0x009BF6E8
@@ -161,6 +163,8 @@ block_relocations:
   - source: 0x009CD8BC
   - source: 0x009CD8FC
 
+# Characters of "chat.log", not an address.
+  - source: 0x009D03F8
 # Text in Creature3D.cpp's .data that reads as code addresses: "tic" of PhysicalActionNames' "StartStatic" and
 # "l3d" of "Data\eyelid.l3d".
   - source: 0x009D077C
@@ -174,6 +178,7 @@ block_relocations:
   - source: 0x00BE8E64
   - source: 0x00BEA79C
   - source: 0x00BEF0D8
+  - source: 0x00C27AEC
   - source: 0x00C27BB4
   - source: 0x00C28048
 # GameInfo's SeasonStartDay entries 79 and 171 read as 0x00AB004F, inside AttributeAbodeType::ValueNames.
@@ -816,7 +821,7 @@ add_relocations:
     type: x86_abs32
     target: '?UpdateMotion@LH3DCreature@@QAEXXZ'
     addend: 0x316
-# CreatureActionOpinions' constructor bounds its loop at g_CreatureActionInfos one past the last entry, an address inside CreatureActionIndices::Index in the following unit's data.
+# CreatureActionOpinions' constructor bounds its loop at g_CreatureActionInfos one past the last entry, an address inside Creature::CreatureActionIndex in the following unit's data.
   - source: 0x004C3949
     type: x86_abs32
     target: '?g_CreatureActionInfos@CreatureActionInfo@@2PAV1@A'
@@ -931,7 +936,7 @@ add_relocations:
 # CreatureSelect::Display walks CreatureFileName::Table by its Name members: the loop ends one entry past the table.
   - source: 0x004F748C
     type: x86_abs32
-    target: '?Table@CreatureFileName@@2PAU1@A'
+    target: '?FileName@Creature@@2PAUCreatureFileName@@A'
     addend: 0x8C
 # CreatureSubActions.cpp's SubStateInitiateFaceDownSlope walks MapXZDirections8 by its z members: the loop ends two bytes
 # past the array.
@@ -3301,7 +3306,7 @@ add_relocations:
     addend: 0x28
   - source: 0x0086B987
     type: x86_abs32
-    target: '?sky_texture@@3PAPAULH3DTexture@@A'
+    target: '?g_sky_tex@@3PAPAULH3DTexture@@A'
     addend: 0xC
   - source: 0x0086A0FC
     type: x86_abs32
@@ -3694,13 +3699,13 @@ add_references:
   - unit: 'Lionhead/LHFile/ver3.0/LHParseFile.cpp'
     symbol: 'lbl_00FAC940'
   - unit: 'Black/InterfaceImmersion.cpp'
-    symbol: '__imp___ChangeBaseParamsPolar_CImmEffect__QAEHJKPAUFEELIT_ENVELOPE__KKKKK_Z@4'
+    symbol: '__imp_?ChangeBaseParamsPolar@CImmEffect@@QAEHJKPAUFEELIT_ENVELOPE@@KKKKK@Z'
   - unit: 'Black/GJPersistent.cpp'
     symbol: '?_Init_cnt@Init@ios_base@std@@0HA'
   - unit: 'Black/GJPersistent.cpp'
     symbol: '__FPinit'
   - unit: 'Black/Game.cpp'
-    symbol: '__imp__SavesCompleteForMGJ_LHSession__QAEXXZ@4'
+    symbol: '__imp_?SavesCompleteForMGJ@LHSession@@QAEXXZ'
   - unit: 'Black/Game.cpp'
     symbol: '__FPinit'
   - unit: 'Black/LHNetBase.cpp'

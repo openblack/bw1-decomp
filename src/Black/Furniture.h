@@ -17,7 +17,7 @@ struct MapCoords;
 class Furniture : public Object
 {
 public:
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 inlined BW1M119 null
 	Furniture(const MapCoords& coords, const GFurnitureInfo* info) : Object(coords, info) {}
 
 	// BW1W120 0054a3f0 BW1M119 null
@@ -25,13 +25,13 @@ public:
 
 	// Override methods
 
-	// BW1W120 0054a470 BW1M119 inlined
+	// BW1W120 0054a470 BW1M119 null
 	virtual ~Furniture() {}
-	// BW1W120 0054a440 BW1M119 inlined
+	// BW1W120 0054a440 BW1M119 null
 	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* coords) { return 1; }
-	// BW1W120 0054a450 BW1M119 inlined
+	// BW1W120 0054a450 BW1M119 null
 	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_NONE; }
-	// BW1W120 0054a460 BW1M119 inlined
+	// BW1W120 0054a460 BW1M119 null
 	virtual char* GetDebugText() { return "Furniture:"; }
 };
 

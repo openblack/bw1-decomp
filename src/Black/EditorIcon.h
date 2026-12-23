@@ -9,7 +9,7 @@
 #include <chlasm/AllMeshes.h>                       /* For enum MESH_LIST */
 #include <Lionhead/LH3DLib/development/LH3DColor.h> /* For struct LH3DColor */
 #include <Lionhead/LH3DLib/development/LHRegion.h>  /* For struct LHRegion */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>         /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>         /* For LHSys */
 #include <re_common.h>                              /* For bool32_t, CLAMP */
 
 #include "EditorIconBase.h" /* For class EditorIconBase */
@@ -297,10 +297,10 @@ public:
 			{
 				ProcessFunction(this);
 			}
-			if (LHSys::TheSystem.mouse.ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN)
+			if (LHSys.mouse.ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN)
 			{
 				LeftClicked = true;
-				LHSys::TheSystem.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
+				LHSys.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
 				if (HasParameter)
 				{
 					(Owner->*ParameterCallback)(Menu, Parameter);
@@ -310,10 +310,10 @@ public:
 					(Owner->*Callback)(Menu);
 				}
 			}
-			if (LHSys::TheSystem.mouse.ButtonPressed & LH_MOUSE_BUTTON_RIGHT_DOWN)
+			if (LHSys.mouse.ButtonPressed & LH_MOUSE_BUTTON_RIGHT_DOWN)
 			{
 				RightClicked = true;
-				LHSys::TheSystem.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
+				LHSys.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
 			}
 			return true;
 		}
@@ -387,16 +387,16 @@ public:
 		Processed = true;
 		if (MakeActive())
 		{
-			if (LHSys::TheSystem.mouse.ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN)
+			if (LHSys.mouse.ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN)
 			{
 				LeftClicked = true;
-				LHSys::TheSystem.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
+				LHSys.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
 				SetValue(GetValue() + Step);
 			}
-			if (LHSys::TheSystem.mouse.ButtonPressed & LH_MOUSE_BUTTON_RIGHT_DOWN)
+			if (LHSys.mouse.ButtonPressed & LH_MOUSE_BUTTON_RIGHT_DOWN)
 			{
 				RightClicked = true;
-				LHSys::TheSystem.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
+				LHSys.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
 				SetValue(GetValue() - Step);
 			}
 			return true;
@@ -461,13 +461,13 @@ public:
 		RightClicked = false;
 		if (MakeActive())
 		{
-			if (LHSys::TheSystem.mouse.ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN)
+			if (LHSys.mouse.ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN)
 			{
 				LeftClicked = true;
 				Dragging = true;
-				if (ButtonRegion.CoordInRegion(LHSys::TheSystem.mouse.Pos()))
+				if (ButtonRegion.CoordInRegion(LHSys.mouse.Pos()))
 				{
-					LHSys::TheSystem.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
+					LHSys.mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
 					Dragging = true;
 				}
 				else
@@ -481,7 +481,7 @@ public:
 		{
 			LeftClicked = true;
 			SetValue(GetMouseValue());
-			if (LHSys::GetMouse().Buttons & LH_MOUSE_BUTTON_LEFT_DOWN)
+			if (LHSystem::GetMouse().Buttons & LH_MOUSE_BUTTON_LEFT_DOWN)
 			{
 				Dragging = true;
 			}
@@ -501,6 +501,10 @@ public:
 		SetButtonPosition();
 	}
 
+	// BW1W120 inlined BW1M119 010a5690
+	float GetBoxX() { return (float)GetRegion()->X1(); }
+	// BW1W120 inlined BW1M119 010a5600
+	float GetBoxY() { return (float)GetRegion()->Y1(); }
 	// BW1W120 inlined BW1M119 010a6660
 	float GetBoxWidth() { return (float)GetRegion()->Width(); }
 	// BW1W120 inlined BW1M119 010a6720
@@ -520,9 +524,9 @@ public:
 	{
 		if (IsBoxVertical())
 		{
-			return (float)LHSys::TheSystem.mouse.Pos().y;
+			return (float)LHSys.mouse.Pos().y;
 		}
-		return (float)LHSys::TheSystem.mouse.Pos().x;
+		return (float)LHSys.mouse.Pos().x;
 	}
 	// BW1W120 inlined BW1M119 inlined
 	T GetMouseValue()
@@ -607,7 +611,7 @@ public:
 		{
 			y = GetRegion()->Y2() - height;
 		}
-		ButtonRegion.Set((long)x, (long)y, (long)width, (long)height);
+		ButtonRegion.SetXYWH((long)x, (long)y, (long)width, (long)height);
 	}
 };
 

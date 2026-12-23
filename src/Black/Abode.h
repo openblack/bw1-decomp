@@ -284,7 +284,7 @@ public:
 
 	// BW1W120 inlined BW1M119 01359180
 	inline GAbodeInfo* GetInfo() const { return (GAbodeInfo*)info; }
-	// BW1W120 00402bc0 BW1M119 inlined
+	// BW1W120 00402bc0 BW1M119 01582390
 	void SetToZero();
 	// BW1W120 00403130 BW1M119 01578db0
 	void Init(int unused, uint32_t food_amount, uint32_t wood_amount);

@@ -288,7 +288,7 @@ void BMan_Display()
 
 	if (!bm.CentredDouble && !bm.NumButtons)
 		return;
-	if (LHSys::GetScreen().Lock(0))
+	if (LHSystem::GetScreen().Lock(0))
 		return;
 
 	if (bm.CentredDouble)
@@ -373,7 +373,7 @@ void BMan_Display()
 			break;
 		}
 	}
-	LHSys::GetScreen().Unlock();
+	LHSystem::GetScreen().Unlock();
 }
 
 void EditorProcessKey(LH_KEY key, uint16_t modifier)
@@ -384,7 +384,7 @@ void EditorProcessKey(LH_KEY key, uint16_t modifier)
 
 void EditorProcessInputs()
 {
-	LHMouse& mouse = LHSys::GetMouse();
+	LHMouse& mouse = LHSystem::GetMouse();
 	if (mouse.ButtonPressed & LH_MOUSE_BUTTON_LEFT_DOWN)
 	{
 		LHCoord    pos = mouse.LButtonPressedPos();
@@ -590,9 +590,9 @@ void Inp::PrssKey(LH_KEY key, uint16_t modifier)
 	default: {
 		char c;
 		if ((uint8_t)(modifier & LH_MOD_SHIFT))
-			c = LHSys::GetKeyboard().LHKeyToAscii(key, true);
+			c = LHSystem::GetKeyboard().LHKeyToAscii(key, true);
 		else
-			c = LHSys::GetKeyboard().LHKeyToAscii(key, false);
+			c = LHSystem::GetKeyboard().LHKeyToAscii(key, false);
 		if (c >= ' ' && c <= '~' && c != '\0' && Cursor < MaxLength - 1)
 		{
 			for (int i = sizeof(Text) - 1; i > Cursor; i--)

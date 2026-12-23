@@ -294,7 +294,7 @@ void Creature::UpdateSpellInfo(Spell* spell, PSysProcessInfo* info)
 		info->GesturePosition = handPos;
 	}
 	info->CameraForwardUnitVector = info->InterfacePosition - info->GesturePosition;
-	info->CameraForwardUnitVector.Normalise();
+	info->CameraForwardUnitVector.Normalize();
 }
 
 void Creature::ForceActionCastSpellOnObject(MAGIC_TYPE magic_type, Object* object)

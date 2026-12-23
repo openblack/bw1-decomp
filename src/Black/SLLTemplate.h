@@ -11,7 +11,7 @@ template <class T> struct SLLNode
 	SLLNode<T>* Prev;
 	T*          Data;
 
-	// BW1W120 inlined BW1M119 010e83e0
+	// BW1W120 00530ce0 BW1M119 010e83e0
 	SLLNode(T* data) : Next(NULL), Prev(NULL), Data(data) {}
 };
 

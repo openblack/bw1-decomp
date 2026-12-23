@@ -62,8 +62,6 @@ public:
 
 	// Override methods
 
-	// BW1W120 007695f0 BW1M119 015a3490
-	virtual ~GVillagerStateTableInfo();
 	// BW1W120 00769580 BW1M119 015a35b0
 	virtual GBaseInfo* GetBaseInfo(uint32_t& count);
 

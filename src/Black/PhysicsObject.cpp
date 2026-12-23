@@ -844,7 +844,7 @@ void PhysicsObject::AttemptToAddSoundEvent(PhysicsObject* physics_object, LHPoin
 		follow = false;
 	LHPoint camera;
 	GGame::g_game->GetCamera()->GetPosition(camera);
-	GGlobal::Global.audio->SamplePlayAnimEffect(object, camera.GetDistance(position), sound, 0,
+	GGlobal::Global.audio->SamplePlayAnimEffect(object, camera.GetRange(position), sound, 0,
 	                                            GGlobal::Global.audio->GetBank(AUDIO_SFX_BANK_TYPE_EDITOR), follow,
 	                                            0.0f, 0.0f);
 	PhysicsSoundEvent& event = SoundEvents[NumSoundEvents];

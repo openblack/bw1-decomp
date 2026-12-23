@@ -19,7 +19,7 @@ inline IncomingBubbleInfo* AddIncomingText(INCOMINGTEXTTYPE type, char16_t* text
 	GatheringBox* box = GatheringBox::Instance;
 	box->NumIncoming++;
 	IncomingBubbleInfo* info = NEW(282) IncomingBubbleInfo(type, text);
-	box->IncomingList.AddToEnd(info);
+	box->IncomingList.AddToLast(info);
 	box->UpdateIncomingText();
 	return info;
 }

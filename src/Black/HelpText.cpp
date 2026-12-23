@@ -14,7 +14,7 @@
 #include <Lionhead/LH3DLib/development/LH3DText.h>   /* For struct GatheringText */
 #include <Lionhead/LH3DLib/development/LHMatrix.h>   /* For struct LHMatrix */
 #include <Lionhead/LH3DLib/development/Zoomer.h>     /* For struct Zoomer */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>          /* For struct LHSys */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>          /* For LHSys */
 #include <Lionhead/LHLog/ver4.0/LHSPrintf.h>         /* For UNICODE_sprintf */
 
 #include "Audio.h"          /* For class GAudio */
@@ -121,11 +121,11 @@ void HelpText::SetToZero()
 	HighlightColour.Set(0xff, 0, 0, 0xff);
 	if (NeedsBiggerText())
 	{
-		DefaultTextSize = TextSize = LHSys::TheSystem.screen.height / HELP_TEXT_FONT_SIZE_BIGGER;
+		DefaultTextSize = TextSize = LHSys.screen.height / HELP_TEXT_FONT_SIZE_BIGGER;
 	}
 	else
 	{
-		DefaultTextSize = TextSize = LHSys::TheSystem.screen.height / HELP_TEXT_FONT_SIZE;
+		DefaultTextSize = TextSize = LHSys.screen.height / HELP_TEXT_FONT_SIZE;
 	}
 	BeingDrawn = false;
 	Alpha = LH3D_COLOR_OPAQUE;
@@ -134,7 +134,7 @@ void HelpText::SetToZero()
 	GoodFont = GatheringText::GetGameFont(GAME_FONT_GOOD);
 	NeutralFont = GatheringText::GetGameFont(GAME_FONT_NEUTRAL);
 	HighlightZoomer.x.SetPosition(0.0f);
-	HighlightZoomer.y.SetPosition(LHSys::TheSystem.screen.height);
+	HighlightZoomer.y.SetPosition(LHSys.screen.height);
 	HighlightZoomer.z.SetPosition(0.0f);
 	Reset(true);
 }
@@ -676,14 +676,14 @@ void HelpText::DrawPauseText()
 	float size = tan(LH3DTech::g_camera.fov * 0.5f) / 0.35f;
 #endif
 	GatheringText* font = GatheringText::GetGameFont(GAME_FONT_DEFAULT);
-	int            y = LHSys::GetScreen().Height() / 20;
+	int            y = LHSystem::GetScreen().Height() / 20;
 	LHPoint        centre;
-	LH3DTech::Get3DPointFromScreen(LHCoord(LHSys::GetScreen().Width() >> 1, LHSys::GetScreen().Height() >> 1), centre,
-	                               10.0f);
+	LH3DTech::Get3DPointFromScreen(LHCoord(LHSystem::GetScreen().Width() >> 1, LHSystem::GetScreen().Height() >> 1),
+	                               centre, 10.0f);
 	LHPoint top;
-	LH3DTech::Get3DPointFromScreen(LHCoord(LHSys::GetScreen().Width() >> 1, y), top, 10.0f);
+	LH3DTech::Get3DPointFromScreen(LHCoord(LHSystem::GetScreen().Width() >> 1, y), top, 10.0f);
 	// Fakematch, not original code: these no-ops make the compiler see centre.z before centre.y, which
-	// decides the order centre.SetSize() below adds its terms in, and they give the function the size at
+	// decides the order centre.ScaleToSize() below adds its terms in, and they give the function the size at
 	// which the compiler inlines the right text lookups. Nothing is emitted for them.
 	LHPoint* touch = &centre;
 	touch->z = touch->z;
@@ -691,12 +691,12 @@ void HelpText::DrawPauseText()
 	touch->x = touch->x;
 	centre -= LHPoint(LH3DTech::GetCameraPosition());
 	top -= LHPoint(LH3DTech::GetCameraPosition());
-	centre.SetSize(1.0f);
-	top.SetSize(1.0f);
+	centre.ScaleToSize(1.0f);
+	top.ScaleToSize(1.0f);
 	float pitch = acos(centre * top);
 	for (int i = 0; i < length; i++)
 	{
-		float   halfWidth = (uint16_t)(LHSys::GetScreen().Width() >> 1);
+		float   halfWidth = (uint16_t)(LHSystem::GetScreen().Width() >> 1);
 		float   spacing = halfWidth / length / distance * 30.0f;
 		LHPoint point;
 		LH3DTech::Get3DPointFromScreen(LHCoord(halfWidth - (length - 1) * spacing * 0.5f + i * spacing, y), point,
@@ -962,7 +962,7 @@ void HelpText::Draw3DText()
 				swprintf(buffer, L"%u:%02u", minutes, seconds % 60);
 			}
 			GatheringText::GetGameFont(GAME_FONT_DEFAULT)
-				->DrawTextRaw(buffer, wcslen(buffer), 20.0f, LHSys::GetScreen().Height() - 50,
+				->DrawTextRaw(buffer, wcslen(buffer), 20.0f, LHSystem::GetScreen().Height() - 50,
 			                  LH3DTech::g_info_transform.NearClip * 1.5f, 30.0f, &colour, false, NULL, 0.0f, 4096.0f);
 		}
 #endif

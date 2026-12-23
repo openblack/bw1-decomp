@@ -34,7 +34,7 @@ void RandomBuildingPlacementDefence::Create(Town* town, float radius)
 	MapCoords pos;
 	defence->Radius = radius;
 	defence->DefendedTown = town;
-	Defences.AddToEnd(defence);
+	Defences.AddToLast(defence);
 	if (defence->TownAltitude < 24.0f)
 	{
 		defence->State = RANDOM_BUILDING_PLACEMENT_DEFENCE_STATE_LOW_GROUND;
@@ -106,7 +106,7 @@ void RandomBuildingPlacementDefence::FindLevelCirclePoints(bool32_t)
 			GLandscape::ConvertMapCoordToLandscapePoint(coords, point);
 			if (fabs(LH3DIsland::GetAltitude(point) - altitude) < 10.0)
 			{
-				points.AddToEnd(NEW(109) LHPoint(point));
+				points.AddToLast(NEW(109) LHPoint(point));
 			}
 		}
 		else if (counter == quarter)

@@ -748,7 +748,7 @@ public:
 	// BW1W120 inlined BW1M119 0130fb80
 	PieceVillager() {}
 
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 inlined BW1M119 0112de60
 	PieceVillager(const MapCoords& coords, const GAnimalInfo* info, unsigned long age) : Animal(coords, info, age) {}
 
 	// Static methods
@@ -777,7 +777,7 @@ public:
 
 	// BW1W120 inlined BW1M119 0130fb10
 	PieceWolf() {}
-	// BW1W120 inlined BW1M119 inlined
+	// BW1W120 inlined BW1M119 01129fe0
 	PieceWolf(const MapCoords& coords, const GAnimalInfo* info, unsigned long age) : Wolf(coords, info, age) {}
 
 	// Static methods
@@ -837,7 +837,7 @@ public:
 	virtual char* GetDebugText();
 	// BW1W120 006dd670 BW1M119 0113aeb0
 	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_PUZZLE_SHEEP; }
-	// BW1W120 006dd4b0 BW1M119 inlined
+	// BW1W120 006dd4b0 BW1M119 null
 	virtual bool32_t CanBeFrighteningToCreature(Creature* creature);
 	// BW1W120 006dd690 BW1M119 0113af30
 	virtual bool32_t CanBecomeAPhysicsObject();

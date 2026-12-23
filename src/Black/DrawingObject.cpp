@@ -344,7 +344,7 @@ void Abode::Draw()
 		Get3DSoundPos(&pos);
 		LHPoint cameraPos;
 		GGame::g_game->GetCamera()->GetPosition(cameraPos);
-		float distance = pos.GetDistance(cameraPos);
+		float distance = pos.GetRange(cameraPos);
 		if (distance < ABODE_AMBIENT_SOUND_RANGE)
 		{
 			float time = GGameInfo::Info.GetVisualTime();
@@ -448,7 +448,7 @@ void Object::CheckSounds(const LH3DAnim* anim, long start_frame, long end_frame)
 			}
 			LHPoint cameraPos;
 			GGame::g_game->GetCamera()->GetPosition(cameraPos);
-			float distance = pos.GetDistance(cameraPos);
+			float distance = pos.GetRange(cameraPos);
 			long  voice;
 			if (anim->SoundType == ANIM_SOUND_TYPE_VOICE)
 			{
@@ -666,7 +666,7 @@ void DrawCreatureFightStats(float life1, float energy1, wchar_t* name1, float li
 	int oldDrawAlpha = SetupThing::DrawAlpha;
 	SetupThing::DrawAlpha = drawAlpha;
 
-	int unit = LHSys::TheSystem.screen.height / FIGHT_STATS_UNITS_PER_SCREEN;
+	int unit = LHSys.screen.height / FIGHT_STATS_UNITS_PER_SCREEN;
 	int xMin = 0;
 	int yMin = 0;
 	int xMax = unit * FIGHT_STATS_WIDTH;
@@ -741,8 +741,8 @@ void DrawCreatureStats(float life_loss, float energy_loss, float exhaustion, flo
 	int oldDrawAlpha = SetupThing::DrawAlpha;
 	SetupThing::DrawAlpha = drawAlpha;
 
-	int screenWidth = LHSys::TheSystem.screen.width;
-	int screenHeight = LHSys::TheSystem.screen.height;
+	int screenWidth = LHSys.screen.width;
+	int screenHeight = LHSys.screen.height;
 	int xMin = screenWidth / CREATURE_STATS_MARGIN;
 	int yMin = CreatureStatsDisplay::Interacting ? screenHeight / CREATURE_STATS_INTERACTING_TOP
 	                                             : screenHeight / CREATURE_STATS_MARGIN;
@@ -1235,11 +1235,11 @@ void OneOffSpellSeed::FaceCamera()
 			direction.x = -FACE_CAMERA_MIN_DIRECTION;
 		}
 	}
-	direction.Normalise();
+	direction.Normalize();
 
 	static LHPoint up(0.0f, 1.0f, 0.0f);
 	side = up + direction * -up.DotProductInline(direction);
-	side.Normalise();
+	side.Normalize();
 	cross.CrossProduct(side, direction);
 
 	rotation.m[0] = cross.x;
@@ -1535,11 +1535,11 @@ static void ConvertToCameraFacingMatrix(LHMatrix* matrix)
 			direction.x = -FACE_CAMERA_MIN_DIRECTION;
 		}
 	}
-	direction.Normalise();
+	direction.Normalize();
 
 	static LHPoint up(0.0f, 1.0f, 0.0f);
 	side = up + direction * -up.DotProductInline(direction);
-	side.Normalise();
+	side.Normalize();
 	cross.CrossProduct(side, direction);
 
 	rotation.m[0] = -direction.x;

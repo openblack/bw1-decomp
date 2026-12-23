@@ -393,12 +393,12 @@ void CHand::Show(bool32_t show)
 	{
 		if (!SpriteCursor)
 		{
-			LHSys::GetMouse().SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, false);
+			LHSystem::GetMouse().SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, false);
 			FrontEnd::SetCursorOff();
 		}
 		else
 		{
-			LHSys::GetMouse().SetCursor(MouseSprite, LH_MOUSE_IMAGE_TYPE_SURFACE, true);
+			LHSystem::GetMouse().SetCursor(MouseSprite, LH_MOUSE_IMAGE_TYPE_SURFACE, true);
 		}
 		CursorOn = false;
 	}
@@ -466,15 +466,15 @@ void CHand::ToggleMouseSprite()
 		}
 		else
 		{
-			void* mem = LHSys::TheSystem.mem.Alloc(sizeof(LHSurface));
+			void* mem = LHSys.mem.Alloc(sizeof(LHSurface));
 			MouseSprite = mem ? ::new (mem) LHSurface(CHAND_MOUSE_SPRITE_SIZE, CHAND_MOUSE_SPRITE_SIZE) : NULL;
 		}
 		if (mouse != NULL || MouseSprite->Initialise() == LH_OK)
 		{
 			LHColor transparent(0, 0, 0);
 			MouseSprite->SetTransparentColor(&transparent);
-			LHSys::GetMouse().Hotspot.x = CHAND_MOUSE_SPRITE_HOTSPOT;
-			LHSys::GetMouse().Hotspot.y = CHAND_MOUSE_SPRITE_HOTSPOT;
+			LHSystem::GetMouse().Hotspot.x = CHAND_MOUSE_SPRITE_HOTSPOT;
+			LHSystem::GetMouse().Hotspot.y = CHAND_MOUSE_SPRITE_HOTSPOT;
 			MouseSprite->Lock();
 			if (MouseSprite->LockedAddress)
 			{
@@ -488,12 +488,12 @@ void CHand::ToggleMouseSprite()
 	{
 		if (!SpriteCursor)
 		{
-			LHSys::GetMouse().SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, false);
+			LHSystem::GetMouse().SetCursor(NULL, LH_MOUSE_IMAGE_TYPE_HIDDEN, false);
 			FrontEnd::SetCursorOff();
 		}
 		else
 		{
-			LHSys::GetMouse().SetCursor(MouseSprite, LH_MOUSE_IMAGE_TYPE_SURFACE, true);
+			LHSystem::GetMouse().SetCursor(MouseSprite, LH_MOUSE_IMAGE_TYPE_SURFACE, true);
 		}
 	}
 }
@@ -518,7 +518,7 @@ void CHand::PrepareForDrawing()
 	static bool handHiddenByEditor = false;
 	if (GGame::g_game->MapEditorActive || GGame::g_game->HelpEditorActive)
 	{
-		LHCoord mousePos = LHSys::TheSystem.mouse.DefaultPos;
+		LHCoord mousePos = LHSys.mouse.DefaultPos;
 		if (mousePos.x < CHAND_EDITOR_PANEL_WIDTH)
 		{
 			if (!CursorOn)
@@ -562,7 +562,7 @@ void CHand::PrepareForDrawing()
 	}
 	else
 	{
-		ScreenPos = LHSys::TheSystem.mouse.Pos();
+		ScreenPos = LHSys.mouse.Pos();
 	}
 	ScreenPosChanged = PreviousScreenPos.x != ScreenPos.x;
 
@@ -657,12 +657,12 @@ void CHand::OperateInteractionCamera(long hand_state)
 	GInterface* iface = GGame::g_game->MyInterface();
 	if (hand_state == HAND_STATE_CREATURE_INTERACTION)
 	{
-		Object* collide = GGame::g_game->MyInterface()->interface_collide.object;
+		Object* collide = GGame::g_game->MyInterface()->GetHandRenderCollide().GetObjectA();
 		InteractCreature = dynamic_cast<Creature*>(collide);
 		if (InteractCreature != NULL)
 		{
 			InteractCreature3d = InteractCreature->physical->Creature3d;
-			Object* object = iface->interface_collide.GetObjectA();
+			Object* object = iface->GetHandRenderCollide().GetObjectA();
 			if (object == NULL)
 			{
 				SetEditorControl(false);
@@ -1049,7 +1049,7 @@ void CHand::DoPassiveModeDraw()
 	float   heading = PI_F - Heading;
 	LHPoint forward(sin(heading), 0.0f, -cos(heading));
 	LHPoint right = forward ^ up;
-	right.SetSize(1.0f);
+	right.ScaleToSize(1.0f);
 	forward = up ^ right;
 
 	LHMatrix rotation;
@@ -1089,7 +1089,7 @@ void CHand::PrepareMouseSprite()
 		LH3DHand::g_buffer = (uint16_t*)MouseSprite->LockedAddress;
 		DynamicShadow->DrawForMouse();
 		MouseSprite->Unlock();
-		LHSys::GetMouse().Hotspot.Set((short)LH3DHand::g_hotspot_x, (short)LH3DHand::g_hotspot_y);
+		LHSystem::GetMouse().Hotspot.Set((short)LH3DHand::g_hotspot_x, (short)LH3DHand::g_hotspot_y);
 	}
 }
 
@@ -1106,7 +1106,7 @@ float CHand::GetDistanceFromObject(Object* object)
 	GGame::g_game->GetCamera();
 	LHPoint cameraPos;
 	cameraPos = *LH3DTech::GetCameraPosition();
-	return cameraPos.GetDistance(objectPos) - radius;
+	return cameraPos.GetRange(objectPos) - radius;
 }
 
 void CHand::PickUpObject(Object* object, bool32_t allow_tug)
@@ -1243,7 +1243,7 @@ float CHand::WorkOutStandardDistanceFromView(bool32_t keep_clear_of_land)
 	float distance;
 	if (hit)
 	{
-		distance = cameraPos.GetDistance(hitPoint);
+		distance = cameraPos.GetRange(hitPoint);
 		if (keep_clear_of_land)
 		{
 			distance -= GetStandardSize() * DistanceScale * Size1;
@@ -1251,7 +1251,7 @@ float CHand::WorkOutStandardDistanceFromView(bool32_t keep_clear_of_land)
 	}
 	else
 	{
-		distance = cameraPos.GetDistance(position);
+		distance = cameraPos.GetRange(position);
 	}
 	return CLAMPED(distance, MinDistanceFromView, MaxDistanceFromUser);
 }
@@ -1264,7 +1264,7 @@ void CHand::FillStandardPositionMatrix(LHMatrix& matrix, const LHPoint& pos, con
 	float   heading = Heading + PI_F;
 	LHPoint forward(sin(heading), 0.0f, -cos(heading));
 	LHPoint right = forward ^ up;
-	right.SetSize(1.0f);
+	right.ScaleToSize(1.0f);
 	forward = up ^ right;
 
 	LHMatrix rotation;
@@ -1282,7 +1282,7 @@ void CHand::FillStandardObjectMatrix(LHMatrix& matrix, const LHPoint& pos, const
 	float   heading = Heading + PI_F;
 	LHPoint forward(sin(heading), 0.0f, -cos(heading));
 	LHPoint right = forward ^ up;
-	right.SetSize(1.0f);
+	right.ScaleToSize(1.0f);
 	forward = up ^ right;
 
 	LHMatrix rotation;

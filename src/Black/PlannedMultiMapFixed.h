@@ -41,7 +41,7 @@ public:
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 00648990 BW1M119 0111ea40
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 0055cbd0 BW1M119 inlined
+	// BW1W120 0055cbd0 BW1M119 0111b070
 	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_PLANNED_MULTI_MAP_FIXED; }
 	// BW1W120 0055cbe0 BW1M119 0111b0b0
 	virtual char* GetDebugText() { return "PlannedMultiMapFixed:"; }
@@ -51,7 +51,7 @@ public:
 	virtual void SetScale(float scale_) { scale = scale_; }
 	// BW1W120 00648940 BW1M119 0111ed50
 	virtual const char* GetText();
-	// BW1W120 00648950 BW1M119 inlined
+	// BW1W120 00648950 BW1M119 0111ec80
 	virtual BuildingSite* CreateBuildingSite();
 	// BW1W120 00469660 BW1M119 010c09d0
 	virtual MultiMapFixed* CreatePlanned(float food) { return NULL; }

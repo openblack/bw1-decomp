@@ -223,11 +223,11 @@ void MPFEFileTransfer::CompressAndEncode()
 	EncodedLength = CompressedLength + CompressedLength / 3;
 	SendText = NEW(281) char[EncodedLength + 1];
 	memset(SendText, 0, EncodedLength + 1);
-	Encode(SendText, compressed, CompressedLength);
+	UUEncode(SendText, compressed, CompressedLength);
 	delete compressed;
 }
 
-void MPFEFileTransfer::Encode(char* text, const char* data, unsigned long length)
+void UUEncode(char* text, char* data, unsigned long length)
 {
 	int text_index = 0;
 	int data_index = 0;
@@ -249,7 +249,7 @@ void MPFEFileTransfer::DecodeAndUncompress()
 {
 	unsigned long size = DataSize + DataSize % 3;
 	char*         compressed = NEW(302) char[CompressedLength];
-	Decode(compressed, SendText, EncodedLength);
+	UUDecode(compressed, SendText, EncodedLength);
 	char* data = NEW(305) char[size];
 	uncompress((Bytef*)data, &size, (Bytef*)compressed, CompressedLength);
 	memcpy(Data, data, DataSize);
@@ -257,7 +257,7 @@ void MPFEFileTransfer::DecodeAndUncompress()
 	delete compressed;
 }
 
-void MPFEFileTransfer::Decode(char* data, const char* text, unsigned long length)
+void UUDecode(char* data, char* text, unsigned long length)
 {
 	int text_index = 0;
 	int data_index = 0;

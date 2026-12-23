@@ -4,7 +4,7 @@
 
 #include <chlasm/HelpTextEnums.h> /* For HELP_TEXT_INTERRUPTION_01, HELP_TEXT_INTERRUPTION_06, HELP_TEXT_INTERRUPTION_14, HELP_TEXT_INTERRUPTION_19 */
 
-#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>    /* For NEW */
 
 #include "Game.h"
@@ -77,8 +77,8 @@ bool32_t HelpSpirit::IsHome() const
 void HelpSpirit::PlayAnim(float x, float y, ANIMLIST anim, float speed)
 {
 	HELPDUDE_ENUM dude = GetDudeType();
-	float         width = LHSys::TheSystem.screen.Width();
-	float         height = LHSys::TheSystem.screen.Height();
+	float         width = LHSys.screen.Width();
+	float         height = LHSys.screen.Height();
 	float         screenX = x * width;
 	float         screenY = y * height;
 	GGame::g_game->help_system->DudeControl->EmitDude(dude);
@@ -102,8 +102,8 @@ bool32_t HelpSpirit::IsPlayingAnim()
 void HelpSpirit::Cling(float x, float y)
 {
 	HELPDUDE_ENUM dude = GetDudeType();
-	float         width = LHSys::TheSystem.screen.Width();
-	float         height = LHSys::TheSystem.screen.Height();
+	float         width = LHSys.screen.Width();
+	float         height = LHSys.screen.Height();
 	float         screenX = x * width;
 	float         screenY = y * height;
 	GGame::g_game->help_system->DudeControl->ClingDude(dude, screenX, screenY);
@@ -112,8 +112,8 @@ void HelpSpirit::Cling(float x, float y)
 void HelpSpirit::Fly(float x, float y)
 {
 	HELPDUDE_ENUM dude = GetDudeType();
-	float         width = LHSys::TheSystem.screen.Width();
-	float         height = LHSys::TheSystem.screen.Height();
+	float         width = LHSys.screen.Width();
+	float         height = LHSys.screen.Height();
 	float         screenX = x * width;
 	float         screenY = y * height;
 	GGame::g_game->help_system->DudeControl->FlyToPos(dude, screenX, screenY);

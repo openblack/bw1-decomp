@@ -14,7 +14,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 005e6770 BW1M119 01516d40
+	// BW1W120 005e6790 BW1M119 01516d40
 	virtual ~GLanguage();
 
 	// Constructors

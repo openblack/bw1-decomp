@@ -103,9 +103,9 @@ public:
 
 	// Override methods
 
-	// BW1W120 00439580 BW1M119 null
+	// BW1W120 00439580 BW1M119 010b5190
 	virtual void CreateCollideData();
-	// BW1W120 00438e20 BW1M119 010b6510
+	// BW1W120 00438e50 BW1M119 010b6510
 	virtual ~BigForest();
 	// BW1W120 00438e60 BW1M119 010b6260
 	virtual void ToBeDeleted(bool32_t delete_now);

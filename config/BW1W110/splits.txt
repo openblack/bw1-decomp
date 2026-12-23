@@ -4616,19 +4616,20 @@ Lionhead/LHLib/ver5.0/LHSystem.cpp:
 	.bss        start:0x00E72F40 end:0x00E73A04 align:4
 
 Lionhead/LHLib/ver5.0/LHWin.cpp:
-	.text       start:0x007CB5C0 end:0x007CCC30
+	.text       start:0x007CB5C0 end:0x007CCC10
 	.text$x     start:0x008977F0 end:0x00897840 align:16
 	.rdata      start:0x0099151C end:0x00991528
 	.xdata$x    start:0x009AE240 end:0x009AE290 align:4
-	.CRT$XCU    start:0x009B74B0 end:0x009B74B8 align:4
+	.CRT$XCU    start:0x009B74B0 end:0x009B74B4 align:4
 	.data       start:0x00C1FFF4 end:0x00C2017C
-	.bss        start:0x00E73A04 end:0x00E7AAF8
+	.bss        start:0x00E73A08 end:0x00E7AAF8 align:8
 
 Lionhead/LHLib/ver5.0/LHScreen.cpp:
-	.text       start:0x007CCC30 end:0x007CED00
+	.text       start:0x007CCC10 end:0x007CED00
 	.text$x     start:0x00897840 end:0x00897860 align:4
 	.rdata      start:0x00991528 end:0x00991530
 	.xdata$x    start:0x009AE290 end:0x009AE2B8 align:4
+	.CRT$XCU    start:0x009B74B4 end:0x009B74B8 align:4
 	.data       start:0x00C2017C end:0x00C22E0C
 	.bss        start:0x00E7AAF8 end:0x00E7AFB0
 
@@ -4647,7 +4648,7 @@ Lionhead/LHLib/ver5.0/LHHeap2.cpp:
 	.rdata      start:0x00991530 end:0x009918E8
 	.xdata$x    start:0x009AE2B8 end:0x009AE358 align:4
 	.data       start:0x00C22EE8 end:0x00C22FC8
-	.bss        start:0x00E7EFC4 end:0x00E7EFD0
+	.bss        start:0x00E7EFC4 end:0x00E7EFCC
 
 Lionhead/LHLib/ver5.0/LHDraw.cpp:
 	.text       start:0x007D2620 end:0x007D3A30
@@ -4656,7 +4657,7 @@ Lionhead/LHLib/ver5.0/LHDraw.cpp:
 Lionhead/LHLib/ver5.0/LHText.cpp:
 	.text       start:0x007D3A30 end:0x007D4620
 	.data       start:0x00C22FCC end:0x00C22FD8
-	.bss        start:0x00E7EFD0 end:0x00E7F018
+	.bss        start:0x00E7EFD0 end:0x00E7F018 align:8
 
 Lionhead/LHLib/ver5.0/LHMouse.cpp:
 	.text       start:0x007D4620 end:0x007D60A0

@@ -51,7 +51,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 004dc040 BW1M119 0125f1e0
+	// BW1W120 004dc070 BW1M119 0125f1e0
 	virtual ~CreatureDesires();
 
 	// Constructors

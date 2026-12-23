@@ -103,7 +103,7 @@ void GPacket::SendObjectIndex(unsigned long index)
 void GPacket::ProcessPacket(uint8_t player_number)
 {
 	GPlayer*    player = GGame::g_game->GetPlayerFromReal(player_number);
-	GInterface* player_interface = GGame::g_game->GetPlayerInterfaceFromReal(player_number);
+	GInterface* player_interface = GGame::g_game->GetInterfaceFromReal(player_number);
 	LHPlayer*   net_player = LHNetBase::Instance.Session->GetPlayerFromNum(player_number);
 	switch (Type)
 	{

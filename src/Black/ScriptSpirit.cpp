@@ -4,7 +4,7 @@
 #include <windows.h>
 #include <Lionhead/LH3DLib/development/LHCoord.h> /* For struct LHCoord */
 #include <Lionhead/LH3DLib/development/LHPoint.h> /* For struct LHPoint */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>       /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>       /* For LHSys */
 #include <chlasm/HelpDudeAnim.h>                  /* For enum ANIMLIST */
 
 #include "Alignment.h"
@@ -252,6 +252,6 @@ void GScript::ScriptSpiritScreenPoint()
 	HELP_SPIRIT_TYPE spirit = ConvertScriptSpiritToHelpSpirit((SCRIPT_SPIRIT_TYPE)g_scriptDLL->ULONG_POP());
 	SCRIPT_ASSERT(y >= 0.0f && y <= 1.0f, "Invalid Y");
 	SCRIPT_ASSERT(x >= 0.0f && x <= 1.0f, "Invalid X");
-	LHCoord coord((long)(LHSys::TheSystem.screen.width * x), (long)(LHSys::TheSystem.screen.height * y));
+	LHCoord coord((long)(LHSys.screen.width * x), (long)(LHSys.screen.height * y));
 	GGame::g_game->help_system->SpiritPoint(spirit, coord);
 }

@@ -134,7 +134,7 @@ void CreatureDesires::InitialiseSources()
 		{
 			if (CreatureInitialDesireInfo::GetInfo()[i].Sources[j] != INVALID_CREATURE_DESIRE_SOURCE)
 			{
-				SourceLists[i].AddToEnd(
+				SourceLists[i].AddToLast(
 					NEW(117) CreatureDesireSource(CreatureInitialDesireInfo::GetInfo()[i].Sources[j], creature));
 			}
 		}

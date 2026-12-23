@@ -91,7 +91,7 @@ bool32_t GAudio::ThingMusicInRange(MUSIC_TYPE type, GameThingWithPos* thing)
 		LHPoint cameraPos;
 		GGame::g_game->GetCamera();
 		cameraPos = LH3DTech::g_camera.pos;
-		float distance = pos.GetDistance(cameraPos);
+		float distance = pos.GetRange(cameraPos);
 		if (distance < GetPlayDistance(type))
 		{
 			return true;

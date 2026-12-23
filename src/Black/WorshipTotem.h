@@ -80,7 +80,7 @@ public:
 	virtual float CalculatePeopleHidingIndicator();
 	// BW1W120 007807e0 BW1M119 015be5f0
 	virtual bool32_t IsSacrificeAltar();
-	// BW1W120 007807b0 BW1M119 inlined
+	// BW1W120 007807b0 BW1M119 015be520
 	virtual void SetSpecularColor(unsigned long color);
 	// BW1W120 007807c0 BW1M119 015be560
 	virtual unsigned long GetSpecularColor() { return 0; }

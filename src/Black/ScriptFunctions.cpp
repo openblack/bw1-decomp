@@ -13,7 +13,7 @@
 #include <Lionhead/LH3DLib/development/LH3DTech.h>   /* For IsObjectOnScreen, IsPointOnScreen */
 #include <Lionhead/LH3DLib/development/LHMatrix.h>   /* For struct LHMatrix */
 #include <Lionhead/LH3DLib/development/LHPoint.h>    /* For struct LHPoint */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>          /* For LHSys::TheSystem */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>          /* For LHSys */
 #include <Lionhead/LHLog/ver4.0/LHSPrintf.h>         /* For UNICODE_sprintf */
 
 #include "Abode.h"
@@ -1888,7 +1888,7 @@ void GScript::GetTargetRelativePos()
 	origin.x = dll->COORD_POP();
 	LHPoint direction;
 	direction = target - origin;
-	direction.Normalise();
+	direction.Normalize();
 	LHMatrix rotation;
 	rotation.SetRotationY(angle * DEGREES_TO_RADIANS);
 	rotation.TransformPoint(direction);
@@ -2474,12 +2474,12 @@ void GScript::DevFunction()
 
 void GScript::HasMouseWheel()
 {
-	g_scriptDLL->PUSH((void*)LHSys::GetMouse().GetMouseWheelPresent(), VMType_BOOLEAN);
+	g_scriptDLL->PUSH((void*)LHSystem::GetMouse().GetMouseWheelPresent(), VMType_BOOLEAN);
 }
 
 void GScript::GetNumberMouseButtons()
 {
-	g_scriptDLL->FLOAT_PUSH((float)LHSys::GetMouse().GetNumberOfButtons());
+	g_scriptDLL->FLOAT_PUSH((float)LHSystem::GetMouse().GetNumberOfButtons());
 }
 
 void GScript::GetFootballPitch()
@@ -3934,7 +3934,7 @@ void GScript::GetTempleEntrancePosition()
 		{
 			heart->Game3dObject->GetExtraPos(CITADEL_HEART_ENTRANCE_EXTRA_POS, &door);
 			door -= point;
-			door.Normalise();
+			door.Normalize();
 			door *= radius;
 			point += door;
 			point.y += height;

@@ -18,6 +18,9 @@ struct LH3DBoundingBox
 	struct LHPoint size; /* 0x10 */
 	float          DiagonalLength;
 
+	// BW1W120 null BW1M119 011cddc8 (LHCombined Release)
+	static uint8_t g_line[0x60];
+
 	// Non-virtual methods
 
 	// BW1W120 00868c80 BW1M119 01027120 (LHCombined Release)

@@ -75,7 +75,7 @@ public:
 
 	// Override methods
 
-	// BW1W120 0072eae0 BW1M119 011587b0
+	// BW1W120 0072ebd0 BW1M119 011587b0
 	virtual ~FireEffect();
 	// BW1W120 0072ebe0 BW1M119 01158400
 	virtual void ToBeDeleted(bool32_t delete_now);

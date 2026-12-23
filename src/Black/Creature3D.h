@@ -231,7 +231,7 @@ class LH3DCreature : public Morphable
 public:
 	// BW1W120 009d06ec
 	static float FightSpeed;
-	// BW1W120 00c64204 BW1M119 null
+	// BW1W120 00c64204 BW1M119 01a82a30
 	static LH3DCreature* SparklingCreature;
 
 	Creature* creature;
@@ -570,7 +570,7 @@ public:
 	bool32_t StartCatching(Object* object);
 	// BW1W120 00480c00 BW1M119 01200f10
 	bool32_t StartKickingAction(Object* object);
-	// BW1W120 00480c50 BW1M119 01200eb0
+	// BW1W120 00480c60 BW1M119 01200eb0
 	bool32_t StartFacialAction(long action, long time);
 	// BW1W120 00480c90 BW1M119 01200d90
 	float GetLookDirection();

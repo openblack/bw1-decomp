@@ -472,7 +472,7 @@ void Football::SetToZero()
 	Referee = NULL;
 	for (int i = 0; i < ARRAY_SIZE(MexicanWave); i++)
 	{
-		MexicanWave[i] = NULL;
+		MexicanWave[i].Clear();
 	}
 	ReadyForKickOff = false;
 	AvailableToVillagers = true;
@@ -676,7 +676,7 @@ bool32_t Football::AddVillagerToMexicanWave(Villager* villager)
 	{
 		if (MexicanWave[i].Get() == NULL)
 		{
-			MexicanWave[i] = villager;
+			MexicanWave[i].Set(villager);
 			NumInMexicanWave++;
 			return true;
 		}
@@ -690,7 +690,7 @@ bool32_t Football::RemoveVillagerFromMexicanWave(Villager* villager)
 	{
 		if (MexicanWave[i].Get() == villager)
 		{
-			MexicanWave[i] = NULL;
+			MexicanWave[i].Clear();
 			NumInMexicanWave--;
 			return true;
 		}

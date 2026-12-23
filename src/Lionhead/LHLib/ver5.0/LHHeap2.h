@@ -78,7 +78,7 @@ template <class T> class LHListHead2
 public:
 	// BW1W120 inlined BW1M119 0113b9e0 (LHCombined Release)
 	LHListHead2() : Head(NULL), FreeListCount(0) {}
-	// BW1W120 inlined BW1M119 0113b740 (LHCombined Release)
+	// BW1W120 007e1010 BW1M119 0113b740 (LHCombined Release)
 	~LHListHead2() {}
 
 	T*  Head;          /* 0x0 */

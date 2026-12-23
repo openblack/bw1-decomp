@@ -202,11 +202,19 @@ struct LHMouse
 	LHCoord LButtonPressedPos() { return ButtonPos[0]; }
 	// BW1W120 inlined BW1M119 010141f0
 	void ClearDeltaPos() { AccumDelta.Set(0, 0); }
+	// BW1W120 inlined BW1M119 015e7b90
+	LHCoord& GetDeltaPos() { return AccumDelta; }
+	// BW1W120 inlined BW1M119 01093b90
+	LHCoord DeltaPos()
+	{
+		UpdateDeltaPos();
+		return AccumDelta;
+	}
 
 	// BW1W120 007e4810 BW1M119 0103ca00 (LHCombined Release)
 	void UpdateDeltaPos();
 	// BW1W120 007e48c0 BW1M119 01146b10 (LHCombined Release)
-	int InitDirectInput();
+	static int InitDirectInput();
 	// BW1W120 007e49a0 BW1M119 01007030 (LHCombined Release)
 	int UpdateCurrentPos(LHCoord coord);
 	// BW1W120 007e4b40 BW1M119 01146a60 (LHCombined Release)
@@ -253,12 +261,12 @@ struct LHMouse
 
 	// BW1W120 007e4960
 	static int ShutdownDirectInput();
-
-	// Static members
-
-	// BW1W120 00c311a4
-	static uint8_t MouseWheelSkip;
 };
 static_assert(sizeof(LHMouse) == 360, "Data type is of wrong size");
+
+// BW1W120 00c311a4 BW1M119 011de844 (LHCombined Release)
+extern bool special_wheel_flag;
+// BW1W120 00e90650 BW1M119 0136d1b0 (LHCombined Release)
+extern CRITICAL_SECTION MouseControl;
 
 #endif /* BW1_DECOMP_LH_MOUSE_INCLUDED_H */

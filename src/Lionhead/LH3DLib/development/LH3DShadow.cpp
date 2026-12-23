@@ -28,7 +28,8 @@ int SoftTri::CLIPX = 0x80;
 int SoftTri::CLIPY = 0x40;
 
 static uint16_t g_corner_indices[6] = {0, 1, 2, 2, 1, 3};
-static uint8_t  bit_mask[9] = {0x00, 0x01, 0x03, 0x07, 0x0f, 0x1f, 0x3f, 0x7f, 0xff};
+// BW1W120 00c39b1c BW1M119 011d11ac (LHCombined Release)
+static uint8_t bit_to_nb[9] = {0x00, 0x01, 0x03, 0x07, 0x0f, 0x1f, 0x3f, 0x7f, 0xff};
 
 uint8_t  SoftTri::char2bit[SOFT_TRI_TABLE_SIZE];
 uint8_t  SoftTri::bit2char[SOFT_TRI_TABLE_SIZE];
@@ -171,7 +172,7 @@ void SoftTri::CalcColTab(short start, short count)
 		{
 			setBits++;
 		}
-		char2bit[i] = bit_mask[setBits];
+		char2bit[i] = bit_to_nb[setBits];
 	}
 }
 

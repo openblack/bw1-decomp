@@ -127,7 +127,7 @@ void MPFEPlayerDetails::RefreshPlayerQuery()
 			{
 				MPFETitleData* title = NEW(91) MPFETitleData(LHSPrintfW(L"%s", CHAR2WCHAR(table[i * columns])),
 				                                             LHSPrintfW(L"%s", CHAR2WCHAR(table[i * columns + 1])));
-				Titles.AddToEnd(title);
+				Titles.AddToLast(title);
 			}
 			if (rows > 0)
 			{
