@@ -2853,15 +2853,7 @@ void LH3DPrimitive::DrawSnow()
 	unsigned long grey = LH3DMesh::g_color & 0xff00ff00;
 	grey |= (grey >> 8) & 0xff;
 	grey |= (grey & 0xff00) << 8;
-	unsigned long blend =
-		(LH3DMesh::g_color & 0xff0000) +
-				((((grey & 0xff0000) - (LH3DMesh::g_color & 0xff0000)) * LH3D_SNOW_WHITENESS) >> 8) &
-			0xff0000 |
-		(LH3DMesh::g_color & 0xff00) + ((((grey & 0xff00) - (LH3DMesh::g_color & 0xff00)) * LH3D_SNOW_WHITENESS) >> 8) &
-			0xff00 |
-		(LH3DMesh::g_color & 0xff) + ((((grey & 0xff) - (LH3DMesh::g_color & 0xff)) * LH3D_SNOW_WHITENESS) >> 8) &
-			0xff |
-		grey & 0xff000000;
+	unsigned long blend = LH3D_BLEND_COLOR(LH3DMesh::g_color, grey, LH3D_SNOW_WHITENESS);
 	unsigned long snowColor = (blend & 0xffffff) + (LH3DMesh::g_color & 0xff000000);
 	g_current_primitive = this;
 	if (LH3DObject::g_current_object_in_draw && LH3DObject::g_current_object_in_draw->DrawAsFence)
