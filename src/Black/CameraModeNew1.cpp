@@ -200,7 +200,7 @@ void CameraModeNew1Controller::Init(LHPoint& origin, const LHPoint& focus)
 	}
 	FocusMoving = false;
 	LHPoint ground = focus;
-	ground.y = LH3DIsland::GetAltitude(LH3DMapCoords(ground.x, ground.z)) + 0.5f;
+	ground.y = LH3DIsland::GetAltitude(ground) + 0.5f;
 	LHSys.mouse.AccumDelta.x = 0;
 	LHSys.mouse.AccumDelta.y = 0;
 	DragFrames = 0;
@@ -214,12 +214,12 @@ void CameraModeNew1Controller::Init(LHPoint& origin, const LHPoint& focus)
 	Origin = origin;
 	ForwardSpeed = SideSpeed = 0;
 	LastTick = GetTickCount() - 1;
-	Heading.Current = Heading.Destination = GetHeading(origin, focus);
+	Heading.Reset(GetHeading(origin, focus));
 	FocusSmoother.Set(Focus, ground);
 	Pitch.Rate = Heading.Rate = FocusSmoother.Rate = -10.0f;
 	ClearancePitch.Rate = -4.0f;
-	Pitch.Current = Pitch.Destination = GetPitch(origin, focus);
-	ClearancePitch.Current = ClearancePitch.Destination = PI_F / 32;
+	Pitch.Reset(GetPitch(origin, focus));
+	ClearancePitch.Reset(PI_F / 32);
 	WrapHeading();
 }
 
