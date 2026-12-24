@@ -152,15 +152,18 @@ block_relocations:
   - source: 0x0055040F
 # GGame::Init's RAND_SEED 0x88f89f is an immediate, not a pointer into the GameSpy SDK's code.
   - source: 0x00552850
-# Game: the 0x00FF0000 and 0x00FFFFFF immediates in GGame::AddPlayerSparkles read as addresses inside NewCols.
+# Game: the 0x00FF0000, 0x00FFFFFF and 0x01010000 immediates in GGame::AddPlayerSparkles read as addresses inside
+# NewCols and MeshIntersect::WorldTris.
   - source: 0x00555B24
   - source: 0x00555B2C
   - source: 0x00555B50
   - source: 0x00555B88
   - source: 0x00555BB1
   - source: 0x00555BDD
+  - source: 0x00555BE3
   - source: 0x00555C21
   - source: 0x00555C4A
+  - source: 0x00555C50
   - source: 0x00555C8E
   - source: 0x00555CB4
   - source: 0x00555CF8
