@@ -2127,7 +2127,7 @@ int CreatureAgenda::ConstructSubActionsForSitDown(unsigned long param_1)
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_FACE_DOWN_SLOPE, NULL, NULL, NULL);
 			SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_STATIC_ACTION,
 			                                 NEW(1820)
-			                                     SubArgumentIntegerAndFloat(0x26, 10.0f + GAME_FLOAT_RAND(1820, 5.0f)),
+			                                     SubArgumentIntegerAndFloat(0x26, GAME_FLOAT_RAND(1820, 5.0f) + 10.0f),
 			                                 &Creature::LookAround, NULL);
 			return 0;
 		}
@@ -2143,7 +2143,7 @@ int CreatureAgenda::ConstructSubActionsForSitDown(unsigned long param_1)
 	                             &Creature::LookAtObjectArgument, NULL);
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_FACE_DOWN_SLOPE, NULL, NULL, NULL);
 	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_STATIC_ACTION,
-	                                 NEW(1830) SubArgumentIntegerAndFloat(0x26, 10.0f + GAME_FLOAT_RAND(1830, 5.0f)),
+	                                 NEW(1830) SubArgumentIntegerAndFloat(0x26, GAME_FLOAT_RAND(1830, 5.0f) + 10.0f),
 	                                 &Creature::LookAround, NULL);
 	return 0;
 }
@@ -3002,12 +3002,12 @@ int CreatureAgenda::ConstructSubActionsForSitOnTopOfHillWithFriend(unsigned long
 				SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_FACE_DOWN_SLOPE, NULL, NULL, NULL);
 				SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_STATIC_ACTION,
 				                         NEW(2502)
-				                             SubArgumentIntegerAndFloat(0x26, 10.0f + GAME_FLOAT_RAND(2502, 5.0f)),
+				                             SubArgumentIntegerAndFloat(0x26, GAME_FLOAT_RAND(2502, 5.0f) + 10.0f),
 				                         &Creature::LookAround, NULL);
 				SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_FACE_DOWN_SLOPE, NULL, NULL, NULL);
 				SubActionAgenda.AddMainSubAction(
 					CREATURE_SUB_STATE_ACTIONS_STATIC_ACTION,
-					NEW(2504) SubArgumentIntegerAndFloat(0x26, 10.0f + GAME_FLOAT_RAND(2504, 5.0f)),
+					NEW(2504) SubArgumentIntegerAndFloat(0x26, GAME_FLOAT_RAND(2504, 5.0f) + 10.0f),
 					&Creature::LookAround, NULL);
 				return 0;
 			}
@@ -3745,7 +3745,7 @@ int CreatureAgenda::ConstructSubActionsForHangAroundAtHome(unsigned long param_1
 			{
 				SubActionAgenda.AddMainSubAction(
 					CREATURE_SUB_STATE_ACTIONS_STATIC_ACTION,
-					NEW(3117) SubArgumentIntegerAndFloat(0x26, 10.0f + GAME_FLOAT_RAND(3117, 5.0f)), NULL, NULL);
+					NEW(3117) SubArgumentIntegerAndFloat(0x26, GAME_FLOAT_RAND(3117, 5.0f) + 10.0f), NULL, NULL);
 			}
 			else
 			{
@@ -3766,7 +3766,7 @@ int CreatureAgenda::ConstructSubActionsForHangAroundAtHome(unsigned long param_1
 				                             NEW(3130) SubArgumentPoint(heartPos), &Creature::LookAtPosition, NULL);
 				SubActionAgenda.AddMainSubAction(
 					CREATURE_SUB_STATE_ACTIONS_STATIC_ACTION,
-					NEW(3131) SubArgumentIntegerAndFloat(0x26, 10.0f + GAME_FLOAT_RAND(3131, 5.0f)), NULL, NULL);
+					NEW(3131) SubArgumentIntegerAndFloat(0x26, GAME_FLOAT_RAND(3131, 5.0f) + 10.0f), NULL, NULL);
 			}
 			break;
 		}
@@ -4348,11 +4348,11 @@ int CreatureAgenda::ConstructSubActionsForSitWithFriend(unsigned long param_1)
 			                             NEW(3618) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
 			                             &Creature::LookAtObjectArgument, NULL);
 			SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_STATIC_ACTION,
-			                         NEW(3619) SubArgumentIntegerAndFloat(0x26, 10.0f + GAME_FLOAT_RAND(3619, 5.0f)),
+			                         NEW(3619) SubArgumentIntegerAndFloat(0x26, GAME_FLOAT_RAND(3619, 5.0f) + 10.0f),
 			                         &Creature::LookAround, NULL);
 			SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_STATIC_ACTION,
 			                                 NEW(3620)
-			                                     SubArgumentIntegerAndFloat(0x26, 10.0f + GAME_FLOAT_RAND(3620, 5.0f)),
+			                                     SubArgumentIntegerAndFloat(0x26, GAME_FLOAT_RAND(3620, 5.0f) + 10.0f),
 			                                 &Creature::LookAtObjectArgument, NULL);
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 			                             NEW(3621) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
