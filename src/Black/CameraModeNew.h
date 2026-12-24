@@ -31,6 +31,12 @@ struct CameraSmoother
 
 	// Non-virtual methods
 
+	// BW1W120 inlined BW1M119 null
+	void Reset(float value)
+	{
+		Destination = value;
+		Current = value;
+	}
 	// BW1W120 0044ee30 BW1M119 null
 	void Update(float dt);
 	// BW1W120 0044ed50 BW1M119 null

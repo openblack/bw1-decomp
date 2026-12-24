@@ -15,31 +15,54 @@
 
 class GCamera;
 
+#define CAMERA_NEW1_DRAG_THRESHOLD   5
+#define CAMERA_NEW1_ZOOM_SENSITIVITY 5.0f
+#define CAMERA_NEW1_TILT_SENSITIVITY 0.006f
+#define CAMERA_NEW1_TURN_SENSITIVITY 0.004f
+#define CAMERA_NEW1_ZOOM_SPEED       0.01f
+#define CAMERA_NEW1_ZOOM_SLIDE       2.5f
+
+enum CAMERA_NEW1_STATE
+{
+	CAMERA_NEW1_STATE_HOVER = 0x1,
+	CAMERA_NEW1_STATE_ROTATE = 0x2,
+	CAMERA_NEW1_STATE_MOVE = 0x4,
+	CAMERA_NEW1_STATE_TILT = 0x8,
+	CAMERA_NEW1_STATE_ZOOM = 0x10,
+	CAMERA_NEW1_STATE_REVERSED = 0x80,
+	CAMERA_NEW1_STATE_HOVER_ROTATE = CAMERA_NEW1_STATE_HOVER | CAMERA_NEW1_STATE_ROTATE,
+	CAMERA_NEW1_STATE_HOVER_MOVE = CAMERA_NEW1_STATE_HOVER | CAMERA_NEW1_STATE_MOVE,
+	CAMERA_NEW1_STATE_HOVER_TILT = CAMERA_NEW1_STATE_HOVER | CAMERA_NEW1_STATE_TILT,
+	CAMERA_NEW1_STATE_HOVER_ROTATE_OR_MOVE = CAMERA_NEW1_STATE_HOVER_ROTATE | CAMERA_NEW1_STATE_MOVE,
+	CAMERA_NEW1_STATE_HOVER_TILT_OR_MOVE = CAMERA_NEW1_STATE_HOVER_TILT | CAMERA_NEW1_STATE_MOVE,
+	CAMERA_NEW1_STATE_TILT_REVERSED = CAMERA_NEW1_STATE_TILT | CAMERA_NEW1_STATE_REVERSED
+};
+
 struct CameraModeNew1Controller
 {
-	int              State;
-	bool32_t         FlyingToTarget;
-	int              WheelDelta;
-	uint8_t          KeyMoving;
-	bool32_t         FocusMoving;
-	bool32_t         SkipNextUpdate;
-	LHMatrix         ViewMatrix;
-	LHCoord          DragMousePos;
-	float            DragHeading;
-	int              DragFrames;
-	float            ScreenScale;
-	LHPoint          Origin;
-	LHPoint          Focus;
-	LHPoint          DragPoint;
-	float            ViewDistance;
-	CameraSmoother   Distance;
-	CameraSmoother3d FocusSmoother;
-	CameraSmoother   ClearancePitch;
-	CameraSmoother   Pitch;
-	CameraSmoother   Heading;
-	float            ForwardSpeed;
-	float            SideSpeed;
-	uint32_t         LastTick;
+	CAMERA_NEW1_STATE State;
+	bool32_t          FlyingToTarget;
+	int               WheelDelta;
+	uint8_t           KeyMoving;
+	bool32_t          FocusMoving;
+	bool32_t          SkipNextUpdate;
+	LHMatrix          ViewMatrix;
+	LHCoord           DragMousePos;
+	float             DragHeading;
+	int               DragFrames;
+	float             ScreenScale;
+	LHPoint           Origin;
+	LHPoint           Focus;
+	LHPoint           DragPoint;
+	float             ViewDistance;
+	CameraSmoother    Distance;
+	CameraSmoother3d  FocusSmoother;
+	CameraSmoother    ClearancePitch;
+	CameraSmoother    Pitch;
+	CameraSmoother    Heading;
+	float             ForwardSpeed;
+	float             SideSpeed;
+	uint32_t          LastTick;
 
 	// Constructors
 
@@ -99,7 +122,7 @@ public:
 
 	// Static data
 
-	// BW1W120 00c5b00c
+	// BW1W120 00c5b00c BW1M119 null
 	static float KeyHeldTime;
 
 	// Override methods
@@ -133,6 +156,11 @@ public:
 	CameraModeNew1(GCamera* camera, const LHPoint& focus, float distance);
 	// BW1W120 00450f00 BW1M119 null
 	CameraModeNew1(GCamera* camera);
+
+	// Non-virtual methods
+
+	// BW1W120 inlined BW1M119 null
+	void SetRotateAboutOrigin(bool32_t rotate_about_origin) { RotateAboutOrigin = rotate_about_origin; }
 };
 
 static_assert(sizeof(CameraModeNew1) == 0x188, "Data type is of wrong size");

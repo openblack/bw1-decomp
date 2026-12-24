@@ -200,7 +200,7 @@ void CameraModeNew1Controller::Init(LHPoint& origin, const LHPoint& focus)
 	}
 	FocusMoving = false;
 	LHPoint ground = focus;
-	ground.y = LH3DIsland::GetAltitude(LH3DMapCoords(ground.x, ground.z)) + 0.5f;
+	ground.y = LH3DIsland::GetAltitude(ground) + 0.5f;
 	LHSys.mouse.AccumDelta.x = 0;
 	LHSys.mouse.AccumDelta.y = 0;
 	DragFrames = 0;
@@ -208,18 +208,18 @@ void CameraModeNew1Controller::Init(LHPoint& origin, const LHPoint& focus)
 	ScreenScale = 800.0f / LHSys.screen.width;
 	LHSys.mouse.MouseWheelAccum = 0;
 	SkipNextUpdate = true;
-	State = 1;
+	State = CAMERA_NEW1_STATE_HOVER;
 	Distance.Current = Distance.Destination = ViewDistance = GetDistance(origin, focus);
 	Focus = focus;
 	Origin = origin;
 	ForwardSpeed = SideSpeed = 0;
 	LastTick = GetTickCount() - 1;
-	Heading.Current = Heading.Destination = GetHeading(origin, focus);
+	Heading.Reset(GetHeading(origin, focus));
 	FocusSmoother.Set(Focus, ground);
 	Pitch.Rate = Heading.Rate = FocusSmoother.Rate = -10.0f;
 	ClearancePitch.Rate = -4.0f;
-	Pitch.Current = Pitch.Destination = GetPitch(origin, focus);
-	ClearancePitch.Current = ClearancePitch.Destination = PI_F / 32;
+	Pitch.Reset(GetPitch(origin, focus));
+	ClearancePitch.Reset(PI_F / 32);
 	WrapHeading();
 }
 
@@ -238,7 +238,8 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 	if (FocusSmoother.Blending)
 	{
 		LHPoint remaining = FocusSmoother.Destination - FocusSmoother.Current;
-		if (remaining.GetNorme() > 10.0f)
+		float   length = remaining.GetNorme();
+		if (length > 10.0f)
 		{
 			FocusMoving = true;
 		}
@@ -250,26 +251,23 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 			float   angle = (i / 50) * QUARTER_PI_F + Heading.Current;
 			float   radius = (i % 50) * 20;
 			LHPoint offset(cos(angle) * radius, 0.0f, sin(angle) * radius);
-			LHPoint position(offset.x + Origin.x, Origin.y, offset.z + Origin.z);
-			if (IsPositionValid(position))
+			if (IsPositionValid(Origin + offset))
 			{
-				Origin = LHPoint(offset.x + Origin.x, Origin.y, offset.z + Origin.z);
-				LHPoint focus(offset.x + Focus.x, Focus.y, offset.z + Focus.z);
-				FocusSmoother.Destination = focus;
-				FocusSmoother.Current = focus;
+				Origin.Add(offset);
+				FocusSmoother.Reset(Focus + offset);
 				break;
 			}
 		}
 	}
 
-	LHPoint previousOrigin = Origin;
-	LHCoord mousePos = LHSys.mouse.EffectivePos;
+	LHPoint  previousOrigin(Origin);
+	LHPoint& origin = Origin;
+	LHCoord  mousePos = LHSys.mouse.EffectivePos;
 	LHSys.mouse.UpdateDeltaPos();
 	LHCoord delta;
 	delta.x = -LHSys.mouse.AccumDelta.x;
 	delta.y = -LHSys.mouse.AccumDelta.y;
-	LHSys.mouse.AccumDelta.x = 0;
-	LHSys.mouse.AccumDelta.y = 0;
+	LHSys.mouse.ClearDeltaPos();
 	LHPoint  hitPoint;
 	bool32_t hit = LH3DIsland::RayCastFrom2DPoint(mousePos, &hitPoint.x, &hitPoint.z, false, 0.0f);
 	bool32_t grabbing = GGame::g_game->MyInterface()->HandState.hand_state == HAND_STATE_GRIP_LANDSCAPE;
@@ -280,42 +278,42 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 	float    absMouseY = fabs(mouseY);
 	if (hit)
 	{
-		hitPoint.y = LH3DIsland::GetAltitude(LH3DMapCoords(hitPoint.x, hitPoint.z)) + 0.5f;
+		hitPoint.y = LH3DIsland::GetAltitude(hitPoint) + 0.5f;
 	}
 	if (!grabbing)
 	{
-		State = 1;
+		State = CAMERA_NEW1_STATE_HOVER;
 		DragFrames = 0;
 	}
-	if (State == 1)
+	if (State == CAMERA_NEW1_STATE_HOVER)
 	{
 		if (hit)
 		{
-			State = 5;
+			State = CAMERA_NEW1_STATE_HOVER_MOVE;
 		}
 		float radius = absMouseY * absMouseY * 0.5625f + absMouseX * absMouseX;
 		if (absMouseX < absMouseY)
 		{
 			if (mouseY > 0.47f || mouseY < -0.49f)
 			{
-				State = 9;
+				State = CAMERA_NEW1_STATE_HOVER_TILT;
 			}
 			else if (mouseY > 0.4f || mouseY < -0.45f)
 			{
-				State = 13;
+				State = CAMERA_NEW1_STATE_HOVER_TILT_OR_MOVE;
 			}
 		}
 		if (absMouseX > 0.47f)
 		{
-			State = 3;
+			State = CAMERA_NEW1_STATE_HOVER_ROTATE;
 		}
 		else if (absMouseX > 0.4f || radius > 0.2116f)
 		{
-			State = 7;
+			State = CAMERA_NEW1_STATE_HOVER_ROTATE_OR_MOVE;
 		}
 		if (!hit)
 		{
-			State = 9;
+			State = CAMERA_NEW1_STATE_HOVER_TILT;
 		}
 	}
 	if (grabbing)
@@ -342,7 +340,7 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 			}
 		}
 		DragFrames++;
-		if (State & 1)
+		if (State & CAMERA_NEW1_STATE_HOVER)
 		{
 			if (hit)
 			{
@@ -350,34 +348,48 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 			}
 			switch (State)
 			{
-			case 3:
-				State = 2;
+			case CAMERA_NEW1_STATE_HOVER_ROTATE:
+				State = CAMERA_NEW1_STATE_ROTATE;
 				break;
-			case 9:
-				State = mouseY < 0.0f ? 8 : 0x88;
+			case CAMERA_NEW1_STATE_HOVER_TILT:
+				if (mouseY < 0.0f)
+				{
+					State = CAMERA_NEW1_STATE_TILT;
+				}
+				else
+				{
+					State = CAMERA_NEW1_STATE_TILT_REVERSED;
+				}
 				break;
-			case 13:
+			case CAMERA_NEW1_STATE_HOVER_TILT_OR_MOVE:
 				if (DragFrames > 1 && (dragX != 0 || dragY != 0))
 				{
-					State = mouseY < 0.0f ? 8 : 0x88;
+					if (mouseY < 0.0f)
+					{
+						State = CAMERA_NEW1_STATE_TILT;
+					}
+					else
+					{
+						State = CAMERA_NEW1_STATE_TILT_REVERSED;
+					}
 					if (dragY > 0)
 					{
-						State = 4;
+						State = CAMERA_NEW1_STATE_MOVE;
 					}
 				}
 				break;
-			case 7:
+			case CAMERA_NEW1_STATE_HOVER_ROTATE_OR_MOVE:
 				if (DragFrames > 1 && (dragX != 0 || dragY != 0))
 				{
-					State = 2;
+					State = CAMERA_NEW1_STATE_ROTATE;
 					if (dragX > 0 && (float)fabs(atan((float)dragY / dragX)) < QUARTER_PI_F)
 					{
-						State = 4;
+						State = CAMERA_NEW1_STATE_MOVE;
 					}
 				}
 				break;
-			case 5:
-				State = 4;
+			case CAMERA_NEW1_STATE_HOVER_MOVE:
+				State = CAMERA_NEW1_STATE_MOVE;
 				break;
 			}
 		}
@@ -400,13 +412,13 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 		}
 		if (found)
 		{
-			float altitude = LH3DIsland::GetAltitude(LH3DMapCoords(target.x, target.z));
+			float altitude = LH3DIsland::GetAltitude(target);
 			if (altitude > 0.0f)
 			{
 				target.y = altitude + 0.5f;
 				LHPoint toTarget = target - Focus;
-				if ((float)sqrt(toTarget.x * toTarget.x + toTarget.z * toTarget.z + toTarget.y * toTarget.y) < 100.0f &&
-				    Distance.Destination > 50.0f)
+				float   length = toTarget.GetNorme();
+				if (length < 100.0f && Distance.Destination > 50.0f)
 				{
 					Distance.Destination = 50.0f;
 				}
@@ -421,36 +433,35 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 	}
 	if (zooming)
 	{
-		State = 0x10;
+		State = CAMERA_NEW1_STATE_ZOOM;
 	}
 
-	int      state = State;
-	bool32_t moved = false;
-	float    zoom = 0.0f;
-	float    turn = 0;
+	CAMERA_NEW1_STATE state = State;
+	float             zoom = 0.0f;
+	bool32_t          moved = false;
 	switch (state)
 	{
-	case 0x10:
-		zoom = delta.y * ScreenScale * 5.0f;
-		if (fabs(zoom) > 25.0)
+	case CAMERA_NEW1_STATE_ZOOM:
+		zoom = delta.y * ScreenScale * CAMERA_NEW1_ZOOM_SENSITIVITY;
+		if (fabs(zoom) > CAMERA_NEW1_ZOOM_SENSITIVITY * CAMERA_NEW1_DRAG_THRESHOLD)
 		{
 			moved = true;
 		}
 		DragMousePos = mousePos;
 		break;
-	case 8:
-	case 0x88: {
-		float pitch = delta.y * ScreenScale * 0.006f;
-		turn = delta.x * mouseY * 2 * ScreenScale * 0.004f;
-		if (fabs(pitch) > 0.03)
+	case CAMERA_NEW1_STATE_TILT:
+	case CAMERA_NEW1_STATE_TILT_REVERSED: {
+		float pitch = delta.y * ScreenScale * CAMERA_NEW1_TILT_SENSITIVITY;
+		float turn = (delta.x * mouseY * 2) * ScreenScale * CAMERA_NEW1_TURN_SENSITIVITY;
+		if (fabs(pitch) > CAMERA_NEW1_TILT_SENSITIVITY * CAMERA_NEW1_DRAG_THRESHOLD)
 		{
 			moved = true;
 		}
-		if (fabs(turn) > 0.02)
+		if (fabs(turn) > CAMERA_NEW1_TURN_SENSITIVITY * CAMERA_NEW1_DRAG_THRESHOLD)
 		{
 			moved = true;
 		}
-		if (state == 8)
+		if (state == CAMERA_NEW1_STATE_TILT)
 		{
 			Pitch.Destination += pitch;
 		}
@@ -474,17 +485,17 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 		}
 		break;
 	}
-	case 2: {
+	case CAMERA_NEW1_STATE_ROTATE: {
 		float x;
 		float z;
 		GetGroundPointFromScreen(mousePos, &x, &z);
 		float dragX;
 		float dragZ;
 		GetGroundPointFromScreen(DragMousePos, &dragX, &dragZ);
-		int   halfWidth = LHSys.screen.width / 2;
-		int   halfHeight = LHSys.screen.height / 2;
-		float angle = atan2((float)(mousePos.x - halfWidth), (float)(mousePos.y - halfHeight)) -
-		              atan2((float)(DragMousePos.x - halfWidth), (float)(DragMousePos.y - halfHeight));
+		LHCoord screen(LHSys.screen.width, LHSys.screen.height);
+		float   mouseAngle = atan2((float)(mousePos.x - screen.x / 2), (float)(mousePos.y - screen.y / 2));
+		float   dragAngle = atan2((float)(DragMousePos.x - screen.x / 2), (float)(DragMousePos.y - screen.y / 2));
+		float   angle = mouseAngle - dragAngle;
 		if (angle > PI_F)
 		{
 			angle -= TWO_PI;
@@ -515,10 +526,11 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 		DragHeading = heading;
 		break;
 	}
-	case 4: {
-		float x;
-		float z;
-		if (LH3DIsland::RayCastFrom2DPoint(DragMousePos, &x, &z, false, 0.0f) && hit)
+	case CAMERA_NEW1_STATE_MOVE: {
+		float    x;
+		float    z;
+		bool32_t dragHit = LH3DIsland::RayCastFrom2DPoint(DragMousePos, &x, &z, false, 0.0f);
+		if (hit && dragHit)
 		{
 			float limit = ViewDistance * 0.5f;
 			float moveX = hitPoint.x - x;
@@ -528,9 +540,10 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 				DragPoint.Add((hitPoint - DragPoint) * 0.5f);
 			}
 			float lagX = FocusSmoother.Destination.x - FocusSmoother.Current.x + (hitPoint.x - DragPoint.x);
-			float lagZ = hitPoint.z - DragPoint.z + (FocusSmoother.Destination.z - FocusSmoother.Current.z);
-			float cosAngle =
-				(lagZ * moveZ + lagX * moveX) / (sqrt(lagZ * lagZ + lagX * lagX) * sqrt(moveZ * moveZ + moveX * moveX));
+			float lagZ = FocusSmoother.Destination.z - FocusSmoother.Current.z + (hitPoint.z - DragPoint.z);
+			float lagLength = sqrt(lagZ * lagZ + lagX * lagX);
+			float length = sqrt(moveZ * moveZ + moveX * moveX);
+			float cosAngle = (lagZ * moveZ + lagX * moveX) / (lagLength * length);
 			if (cosAngle < 0.0f)
 			{
 				DragPoint.Add((hitPoint - DragPoint) * 0.5f);
@@ -540,7 +553,7 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 				moveX = (lagX - moveX) * cosAngle + moveX;
 				moveZ = (lagZ - moveZ) * cosAngle + moveZ;
 			}
-			float length = moveZ * moveZ + moveX * moveX;
+			length = moveZ * moveZ + moveX * moveX;
 			if (length > limit * limit)
 			{
 				length = limit / sqrt(length);
@@ -577,11 +590,11 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 	{
 		zoom *= 1.3f;
 	}
-	Distance.Destination -= sqrt(Distance.Destination) * zoom * 0.01f;
+	Distance.Destination -= sqrt(Distance.Destination) * zoom * CAMERA_NEW1_ZOOM_SPEED;
 	if (zoom > 0.0f && Pitch.Current < (PI_F / 12))
 	{
-		float speed = (1.0 - fabs(Pitch.Current) * 0.026525823) * (zoom / dt / Distance.Current);
-		SideSpeed -= speed * 0.025f;
+		float speed = (1.0 - fabs(Pitch.Current) / PI_F / 12) * (zoom / dt / Distance.Current);
+		SideSpeed -= speed * CAMERA_NEW1_ZOOM_SPEED * CAMERA_NEW1_ZOOM_SLIDE;
 	}
 	if (Distance.Destination < 0.5f)
 	{
@@ -591,13 +604,12 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 	{
 		Distance.Destination = 4000.0f;
 	}
-	LHPoint move(Distance.Current * ForwardSpeed * -0.25f * dt, 0.0f, -(Distance.Current * SideSpeed * -0.25f * dt));
-	float   angle = -(HALF_PI_F - Heading.Current);
-	float   cosAngle = cos(angle);
-	float   sinAngle = sin(angle);
-	float   x = move.x;
-	move.x = cosAngle * x + -sinAngle * move.z;
-	move.z = cosAngle * move.z + sinAngle * x;
+	float    forward = Distance.Current * ForwardSpeed * -0.25f;
+	float    side = Distance.Current * SideSpeed * -0.25f;
+	LHPoint  move(forward * dt, 0.0f, -(side * dt));
+	LHMatrix rotation;
+	rotation.SetRotationY(-(HALF_PI_F - Heading.Current));
+	rotation.TransformVector(move);
 	FocusSmoother.Destination.Add(move);
 	if (moved)
 	{
@@ -607,8 +619,7 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 	{
 		Pitch.Destination = HALF_PI_F - PI_F / 64;
 	}
-	FocusSmoother.Destination.y =
-		LH3DIsland::GetAltitude(LH3DMapCoords(FocusSmoother.Destination.x, FocusSmoother.Destination.z)) + 0.5f;
+	FocusSmoother.Destination.y = LH3DIsland::GetAltitude(FocusSmoother.Destination) + 0.5f;
 	FocusSmoother.Update(dt);
 	Focus = FocusSmoother.Current;
 	Heading.Update(dt);
@@ -632,10 +643,10 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 		ClearancePitch.Destination = PI_F / 3;
 	}
 	ClearancePitch.Update(dt);
-	float minimum = asin(0.5f / ViewDistance);
-	float minPitch = minimum + ClearancePitch.Current;
 	float heading = Heading.Current;
 	float pitch = Pitch.Current;
+	float minimum = asin(0.5f / ViewDistance);
+	float minPitch = minimum + ClearancePitch.Current;
 	if (pitch < minPitch)
 	{
 		pitch = minPitch;
@@ -645,27 +656,26 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 		Pitch.Destination = minPitch;
 	}
 	float cosPitch = cos(pitch);
-	Origin = LHPoint(cos(heading) * cosPitch, sin(pitch), sin(heading) * cosPitch) * ViewDistance + Focus;
-	GetPitch(Origin, Focus);
-	float ground = LH3DIsland::GetAltitude(LH3DMapCoords(Origin.x, Origin.z)) + 0.5f;
+	origin = LHPoint(cos(heading) * cosPitch, sin(pitch), sin(heading) * cosPitch) * ViewDistance + Focus;
+	GetPitch(origin, Focus);
+	float ground = LH3DIsland::GetAltitude(origin) + 0.5f;
 	if (ground > Origin.y)
 	{
 		Origin.y = ground;
-		ClearancePitch.Current = ClearancePitch.Destination = GetPitch(Origin, Focus) - minimum;
+		ClearancePitch.Reset(GetPitch(origin, Focus) - minimum);
 	}
 	if (search_clear)
 	{
-		LHPoint step = (previousOrigin - Origin) * 0.25f;
+		LHPoint step = (previousOrigin - origin) * 0.25f;
 		for (int i = 0; i < 4; i++)
 		{
-			if (IsPositionValid(Origin))
+			if (IsPositionValid(origin))
 			{
 				break;
 			}
-			Origin.Add(step);
+			origin.Add(step);
 			Focus.Add(step);
-			FocusSmoother.Destination = Focus;
-			FocusSmoother.Current = Focus;
+			FocusSmoother.Reset(Focus);
 		}
 	}
 }
@@ -685,7 +695,7 @@ void CameraModeNew1Controller::SetFocus(const LHPoint& focus)
 void CameraModeNew1Controller::SetOriginAndFocus(const LHPoint& origin, const LHPoint& focus)
 {
 	LHPoint ground = focus;
-	ground.y = LH3DIsland::GetAltitude(LH3DMapCoords(ground.x, ground.z)) + 0.5f;
+	ground.y = LH3DIsland::GetAltitude(ground) + 0.5f;
 	FocusSmoother.Destination = ground;
 	Heading.Destination = GetHeading(origin, ground);
 	Pitch.Destination = GetPitch(origin, ground);
@@ -701,7 +711,7 @@ CameraModeNew1::CameraModeNew1(GCamera* camera, int param_2) : CameraModeNew(cam
 		delete this;
 		return;
 	}
-	RotateAboutOrigin = false;
+	SetRotateAboutOrigin(false);
 	Controller.Init(this->camera->CameraOriginZoomer.GetCurrentValue(),
 	                this->camera->CameraHeadingZoomer.GetCurrentValue());
 	Controller.SetOriginAndFocus(Origin, Focus);
@@ -716,7 +726,7 @@ CameraModeNew1::CameraModeNew1(GCamera* camera, const LHPoint& focus, float dist
 		delete this;
 		return;
 	}
-	RotateAboutOrigin = false;
+	SetRotateAboutOrigin(false);
 	Controller.Init(this->camera->CameraOriginZoomer.GetCurrentValue(),
 	                this->camera->CameraHeadingZoomer.GetCurrentValue());
 	Controller.Distance.Destination = distance;
@@ -734,7 +744,7 @@ CameraModeNew1::CameraModeNew1(GCamera* camera) : CameraModeNew(camera)
 		delete this;
 		return;
 	}
-	RotateAboutOrigin = false;
+	SetRotateAboutOrigin(false);
 	Controller.Init(this->camera->CameraOriginZoomer.GetCurrentValue(),
 	                this->camera->CameraHeadingZoomer.GetCurrentValue());
 	Origin = Controller.Origin;
@@ -777,7 +787,7 @@ void CameraModeNew1::FlyTo(float x, float z, float distance, float pitch)
 		LHPoint focus;
 		focus.x = x;
 		focus.z = z;
-		focus.y = LH3DIsland::GetAltitude(LH3DMapCoords(focus.x, focus.z)) + 0.5f;
+		focus.y = LH3DIsland::GetAltitude(focus) + 0.5f;
 		Controller.FocusSmoother.Destination = focus;
 		Controller.FlyingToTarget = true;
 	}
@@ -843,13 +853,14 @@ void CameraModeNew1::ProcessKeyMovement(uint16_t key)
 	}
 	if (horizontal != 0 || vertical != 0)
 	{
-		float   forward = vertical;
-		float   zoom = (forward + 300.0f) * (1.0f / 300);
-		LHPoint origin = Controller.Origin;
-		LHPoint focus = Controller.FocusSmoother.Destination;
-		float   heading = Controller.Heading.Destination;
-		float   distance = Controller.Distance.Destination;
-		float   pitch = Controller.Pitch.Destination;
+		float   zoom = (vertical + 300.0f) / 300.0f;
+		LHPoint origin;
+		LHPoint focus;
+		origin = Controller.Origin;
+		focus = Controller.FocusSmoother.Destination;
+		float distance = Controller.Distance.Destination;
+		float heading = Controller.Heading.Destination;
+		float pitch = Controller.Pitch.Destination;
 		if (key & LH_MOD_CTRL)
 		{
 			heading += horizontal * PI_F / LHSys.screen.width;
@@ -859,43 +870,34 @@ void CameraModeNew1::ProcessKeyMovement(uint16_t key)
 		else if (key & LH_MOD_SHIFT)
 		{
 			heading += horizontal * PI_F / LHSys.screen.width;
-			float newPitch = pitch - forward * CameraFollowKeySpeed;
-			pitch = newPitch > CameraFollowMinPitch
-			            ? (newPitch < CameraFollowMaxPitch ? newPitch : CameraFollowMaxPitch)
-			            : CameraFollowMinPitch;
+			pitch = CLAMPED(pitch - vertical * CameraFollowKeySpeed, CameraFollowMinPitch, CameraFollowMaxPitch);
 			focus = Controller.FocusSmoother.Destination;
 		}
 		else if (!(key & LH_MOD_ALT))
 		{
-			float height = (origin.y - LH3DIsland::GetAltitude(LH3DMapCoords(origin.x, origin.z))) * 3.0f;
+			float height = (origin.y - LH3DIsland::GetAltitude(origin)) * 3.0f;
 			if (height < 30.0f)
 			{
 				height = 30.0f;
 			}
 			double slope = tan(pitch);
-			slope = slope > 0.2f ? (slope < 2.0 ? slope : 2.0) : 0.2f;
-			LHPoint move(-horizontal * height * 0.001f, 0.0f, forward * height * 0.001f / slope);
-			float   angle = -(HALF_PI_F - heading);
-			float   cosAngle = cos(angle);
-			float   sinAngle = sin(angle);
-			float   x = move.x;
-			move.x = cosAngle * x + -sinAngle * move.z;
-			move.z = cosAngle * move.z + sinAngle * x;
+			slope = CLAMPED(slope, 0.2f, 2.0);
+			LHPoint  move(-horizontal * height * 0.001f, 0.0f, vertical * height * 0.001f / slope);
+			LHMatrix rotation;
+			rotation.SetRotationY(-(HALF_PI_F - heading));
+			rotation.TransformVector(move);
 			origin.Add(move);
 			focus.Add(move);
 		}
-		focus.y = max(focus.y, LH3DIsland::GetAltitude(LH3DMapCoords(focus.x, focus.z)) + 1.0f);
+		focus.y = max(focus.y, LH3DIsland::GetAltitude(focus) + 1.0f);
 		if (RotateAboutOrigin)
 		{
 			float turn = heading - Controller.Heading.Destination;
 			heading -= turn + turn;
-			float   angle = -turn;
-			float   cosAngle = cos(angle);
-			float   sinAngle = sin(angle);
+			LHMatrix rotation;
+			rotation.SetRotationY(-turn);
 			LHPoint offset = focus - origin;
-			float   x = offset.x;
-			offset.x = cosAngle * x + -sinAngle * offset.z;
-			offset.z = cosAngle * offset.z + sinAngle * x;
+			rotation.TransformVector(offset);
 			focus = origin + offset;
 		}
 		Controller.FocusSmoother.Destination = focus;
@@ -909,7 +911,7 @@ void CameraModeNew1::ProcessKeyMovement(uint16_t key)
 void CameraModeNew1::Restart()
 {
 	Controller.Init(camera->CameraOriginZoomer.GetCurrentValue(), camera->CameraHeadingZoomer.GetCurrentValue());
-	RotateAboutOrigin = false;
+	SetRotateAboutOrigin(false);
 	Controller.SetOriginAndFocus(Origin, Focus);
 	Controller.WrapHeading();
 	Controller.StartBlend(true, 0.75f);
