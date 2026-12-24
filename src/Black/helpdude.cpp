@@ -52,6 +52,8 @@ int GetAlexTimeInc();
 #ifdef VERSION_BW1WCI
 // BW1WCI 00d93d1c BW1MCI119 01bb47a8
 void* HelpDude::s_TalkingDude;
+// BW1WCI 00d93d18 BW1MCI119 01bb47c4
+LH_AudioBank* HelpDude::s_PlayingBank;
 // BW1WCI 00d93d14 BW1MCI119 01bb47c0
 uint32_t HelpDude::s_PlayingSample;
 #else
@@ -867,14 +869,44 @@ void HelpDude::SaySentence(int sample, bool32_t dont_interrupt, int delay)
 	UpdateSaySentence();
 }
 
+#ifdef VERSION_BW1WCI
+int HelpDude::CalcLipSync(LH_AudioSystem* audio_system, float time, AutoVoiceParams& params, VoiceKey& key)
+{
+	if (s_PlayingSample)
+	{
+		float talkTime = (GetTickCount() - s_SampleStartTick) * 0.001f;
+		long  position = audio_system->LHSampleGetPlayPosition(s_PlayingBank, HELPDUDE_SAMPLE_OBJECT, s_PlayingSample);
+		if (position >= 0)
+		{
+			talkTime = position * 0.001f;
+			if (s_PlayingSample && s_SampleData)
+			{
+				params.CalcKey(&key, time, talkTime, s_SampleData, s_SampleCount, (float)s_SampleRate, s_VoiceBuffer,
+				               HELPDUDE_VOICE_SAMPLES);
+			}
+		}
+		else if (talkTime > 0.5f)
+		{
+			return -1;
+		}
+	}
+	return 0;
+}
+#endif
+
 float GetSampleAmplitude(LH_AudioSystem* audio_system, unsigned long sample, int window)
 {
 	if (sample)
 	{
 		float time = (GetTickCount() - s_SampleStartTick) / 1000.0f;
+#ifdef VERSION_BW1WCI
+		if (time >= 0.0f && time < s_SampleDuration && s_SampleData &&
+		    audio_system->LHSampleIsPlaying(HelpDude::s_PlayingBank, HELPDUDE_SAMPLE_OBJECT, sample))
+#else
 		if (time >= 0.0f && time < s_SampleDuration && s_SampleData &&
 		    audio_system->LHSampleIsPlaying(GGlobal::Global.audio->GetBank(AUDIO_SFX_BANK_TYPE_HELP_SPRITES),
 		                                    HELPDUDE_SAMPLE_OBJECT, sample))
+#endif
 		{
 			int start = (int)(time / s_SampleDuration * s_SampleCount);
 			int end = start + window;
@@ -912,6 +944,9 @@ float GetSampleAmplitude(LH_AudioSystem* audio_system, unsigned long sample, int
 
 LH_SampleInfo* HelpDude::PlaySample(LH_AudioSystem* audio_system, LH_SamplePlayOptions* options)
 {
+#ifdef VERSION_BW1WCI
+	s_PlayingBank = options->Bank;
+#endif
 	options->Flags = LH_SAMPLE_FLAG_KEEP_DATA;
 	LH_SampleInfo* info = audio_system->LHSamplePlay(options);
 	if (info)
@@ -950,8 +985,13 @@ void HelpDude::UpdateSaySentence()
 		return;
 	}
 	CurrentSentence = SaySample;
+#ifdef VERSION_BW1WCI
+	delete SentenceTags[(CurrentSentence - 1) % HELPDUDE_SENTENCE_TAG_SLOTS].Tags;
+	CurrentTags = &SentenceTags[(CurrentSentence - 1) % HELPDUDE_SENTENCE_TAG_SLOTS];
+#else
 	delete SentenceTags[CurrentSentence - 1].Tags;
 	CurrentTags = &SentenceTags[CurrentSentence - 1];
+#endif
 	AudioTag::ErrorCount = 0;
 	if (info->TagData)
 	{
@@ -991,9 +1031,16 @@ bool32_t HelpDude::IsTalking()
 			LastTalkTick = GetTickCount();
 			return true;
 		}
+
+#ifdef VERSION_BW1WCI
+		if (s_PlayingBank && s_PlayingSample)
+		{
+			if (AudioSystem->LHSampleIsPlaying(s_PlayingBank, HELPDUDE_SAMPLE_OBJECT, s_PlayingSample))
+#else
 		if (SentenceBank && s_PlayingSample)
 		{
 			if (AudioSystem->LHSampleIsPlaying(SentenceBank, HELPDUDE_SAMPLE_OBJECT, s_PlayingSample))
+#endif
 			{
 				LastTalkTick = GetTickCount();
 				return true;
@@ -1013,9 +1060,16 @@ float HelpDude::GetTalkedPercentage()
 			LastTalkTick = GetTickCount();
 			return 0.0f;
 		}
+
+#ifdef VERSION_BW1WCI
+		if (s_PlayingBank && s_PlayingSample)
+		{
+			float done = AudioSystem->LHSampleGetPercentageDone(s_PlayingBank, HELPDUDE_SAMPLE_OBJECT, s_PlayingSample);
+#else
 		if (SentenceBank && s_PlayingSample)
 		{
 			float done = AudioSystem->LHSampleGetPercentageDone(SentenceBank, HELPDUDE_SAMPLE_OBJECT, s_PlayingSample);
+#endif
 			if (done < 1.0f)
 			{
 				LastTalkTick = GetTickCount();
@@ -1026,8 +1080,29 @@ float HelpDude::GetTalkedPercentage()
 	return 1.0f;
 }
 
+#ifdef VERSION_BW1WCI
+void HelpDude::StopAllSentence(LH_AudioSystem* audio_system)
+{
+	if (s_PlayingBank && s_PlayingSample)
+	{
+		audio_system->LHSampleStop(s_PlayingBank, HELPDUDE_SAMPLE_OBJECT, s_PlayingSample);
+		s_PlayingSample = 0;
+		s_TalkingDude = NULL;
+	}
+}
+#endif
+
 void HelpDude::StopSentence()
 {
+#ifdef VERSION_BW1WCI
+	if (s_TalkingDude == this)
+	{
+		SayTick = 0;
+		ProcessAudioTags(s_SampleDuration + 100.0f, false);
+		StopAllSentence(AudioSystem);
+		CurrentTags = NULL;
+	}
+#else
 	SayTick = 0;
 	if (SentenceBank && s_PlayingSample && s_TalkingDude == this)
 	{
@@ -1037,6 +1112,7 @@ void HelpDude::StopSentence()
 		CurrentTags = NULL;
 		s_TalkingDude = NULL;
 	}
+#endif
 }
 
 void HelpDude::ApplyStandFrame(int frame)
@@ -1638,7 +1714,11 @@ int HelpDude::ApplyLipSync(float dt, bool32_t play_sound)
 	if (IsTalking() && s_PlayingSample)
 	{
 		TalkTime = (GetTickCount() - s_SampleStartTick) * 0.001f;
+#ifdef VERSION_BW1WCI
+		long position = AudioSystem->LHSampleGetPlayPosition(s_PlayingBank, HELPDUDE_SAMPLE_OBJECT, s_PlayingSample);
+#else
 		long position = AudioSystem->LHSampleGetPlayPosition(SentenceBank, HELPDUDE_SAMPLE_OBJECT, s_PlayingSample);
+#endif
 		if (position >= 0)
 		{
 			TalkTime = position * 0.001f;
@@ -3538,6 +3618,9 @@ void HelpDude::Uninit(bool reinit)
 
 void HelpDude::Init(bool32_t is_evil, LH_AudioSystem* audio_system)
 {
+#ifdef VERSION_BW1WCI
+	SentenceTags = NEW(3276) AudioTagList[HELPDUDE_SENTENCE_TAG_SLOTS];
+#endif
 	s_TalkingDude = NULL;
 	SizeScale = 1.0f;
 	Invisible = false;
@@ -3600,16 +3683,23 @@ void HelpDude::Init(bool32_t is_evil, LH_AudioSystem* audio_system)
 	TargetEmotionStrength = 0.0f;
 	PupilBone = 0;
 	memset(&Bones, 0, sizeof(Bones));
+#ifdef VERSION_BW1WCI
+	PupilU = HELPDUDE_PUPIL_U;
+	PupilV = HELPDUDE_PUPIL_V;
+	PupilScale = HELPDUDE_PUPIL_SCALE;
+#endif
 	BlinkTimer = 0.0f;
 	WingTime = 0.0f;
 	BobTime = 0.0f;
 	WobbleTime = 0.0f;
 	StateTime = 0.0f;
 	WingsBlend = 0.0f;
+#ifndef VERSION_BW1WCI
 	float& pupilU = PupilU;
 	pupilU = HELPDUDE_PUPIL_U;
 	PupilV = HELPDUDE_PUPIL_V;
 	PupilScale = HELPDUDE_PUPIL_SCALE;
+#endif
 	HoverX.SetPosition(0.0f);
 	HoverY.SetPosition(0.0f);
 	FingerSide = 0.12f;
@@ -3629,7 +3719,9 @@ void HelpDude::Init(bool32_t is_evil, LH_AudioSystem* audio_system)
 	AudioSystem = audio_system;
 	s_PlayingSample = 0;
 	SentenceBank = NULL;
+#ifndef VERSION_BW1WCI
 	SentenceTags = NULL;
+#endif
 	CurrentTags = NULL;
 	SentenceCount = 0;
 	CurrentSentence = 0;
