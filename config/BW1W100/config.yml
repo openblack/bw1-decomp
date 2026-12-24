@@ -3786,6 +3786,107 @@ add_relocations:
   - source: 0x007E98F7
     type: x86_rel32
     target: '??1?$LHLinkedList@PAULHSegmentDesc@@@@QAE@XZ'
+# The vftables of Animal and the classes derived from it: Animal::GetHoldLoweringMultiplier, which /OPT:ICF
+# folded into Villager's.
+  - source: 0x007EDC30
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007EE88C
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007EF4BC
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007F00E4
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007F0D0C
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007F1934
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007F255C
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007F3184
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007F3DAC
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007F49D4
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007F5614
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007F6244
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007F6E74
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007F7AA4
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007F86D4
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007F9304
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007F9F34
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007FAB64
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007FB794
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007FC3CC
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007FCFFC
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007FDC28
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007FE87C
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x007FF4B4
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x008000E4
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x00800D10
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x0082E2B0
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x0082EED8
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x0082FB00
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x00875DD0
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x008769F8
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x00877620
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x00878248
+    type: x86_abs32
+    target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
 # BuildingSite.cpp's BuildingSite and WorkshopBuildingSite vftables: BuildingSite::IsLinkedToThisBuildingSite,
 # folded into Animal::LookForFoodPos.
   - source: 0x00805DA4
