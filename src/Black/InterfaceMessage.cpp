@@ -37,6 +37,11 @@
 
 #include "Interface.h"
 
+#ifdef VERSION_BW1W100
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - 3)
+#endif
+
 LHReleasedOSFile GInterfaceMessageBuffer::RecordFile;
 
 // clang-format off
@@ -168,10 +173,10 @@ void GInterface::ProcessMessageBuffer()
 
 bool32_t GInterface::ProcessMessage(GInterfaceMessage* message)
 {
+#ifndef VERSION_BW1W100
 	if (!flags.IsLocked())
-	{
+#endif
 		SetCollide(message->GetCollide());
-	}
 
 	bool32_t                   result = true;
 	GInterfaceMessageCoordFunc process = GInterfaceMessageProcess::Get(message->Message).Process;
