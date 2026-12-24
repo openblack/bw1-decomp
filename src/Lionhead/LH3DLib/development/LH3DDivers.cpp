@@ -831,6 +831,20 @@ long LH3DWetFeet::GetSpriteOffsetFromCreatureType(unsigned long creature_type)
 	return g_wet_feet_sprites[creature_type].Offset;
 }
 
+static inline void PreTranslation(LHMatrix& matrix, float x, float y, float z)
+{
+	matrix._41 += matrix._11 * x + matrix._21 * y + matrix._31 * z;
+	matrix._42 += matrix._12 * x + matrix._22 * y + matrix._32 * z;
+	matrix._43 += matrix._13 * x + matrix._23 * y + matrix._33 * z;
+}
+
+static inline void PostTranslation(LHMatrix& matrix, float x, float y, float z)
+{
+	matrix.GetPos().x += x;
+	matrix.GetPos().y += y;
+	matrix.GetPos().z += z;
+}
+
 void LH3DWetFeet::Add(LHPoint* pos, float heading, float size, long creature_type, int left)
 {
 	if (!LH3DLevelOfDetail::g_b_use_creature_foot_print)
@@ -843,29 +857,27 @@ void LH3DWetFeet::Add(LHPoint* pos, float heading, float size, long creature_typ
 		LHPoint(LH3D_WET_FEET_CORNER, 0.0f, -LH3D_WET_FEET_CORNER),
 		LHPoint(-LH3D_WET_FEET_CORNER, 0.0f, -LH3D_WET_FEET_CORNER),
 	};
+	bool32_t aprilFool = false;
 #if !defined(VERSION_BW1WCI)
 	static bool32_t s_first = true;
-	bool32_t        aprilFool = false;
 	s_first = false;
-	time_t now;
-	time(&now);
-	tm* date = localtime(&now);
-	if (date->tm_mday == LH3D_WET_FEET_APRIL_FOOL_DAY && date->tm_mon == LH3D_WET_FEET_APRIL_FOOL_MONTH)
 	{
-		aprilFool = true;
+		time_t now;
+		time(&now);
+		tm* date = localtime(&now);
+		if (date->tm_mday == LH3D_WET_FEET_APRIL_FOOL_DAY && date->tm_mon == LH3D_WET_FEET_APRIL_FOOL_MONTH)
+		{
+			aprilFool = true;
+		}
 	}
 #endif
-	size *= g_wet_feet_sprites[creature_type].Scale;
+	size = size * g_wet_feet_sprites[creature_type].Scale;
 	long spriteType = creature_type;
-#if !defined(VERSION_BW1WCI)
 	if (aprilFool)
 	{
 		spriteType = LH3D_WET_FEET_APRIL_FOOL_TYPE;
 	}
 	else if (spriteType > static_cast<long>(ARRAY_SIZE(g_wet_feet_sprites)))
-#else
-	if (spriteType > static_cast<long>(ARRAY_SIZE(g_wet_feet_sprites)))
-#endif
 	{
 		spriteType = 0;
 	}
@@ -894,21 +906,16 @@ void LH3DWetFeet::Add(LHPoint* pos, float heading, float size, long creature_typ
 		}
 	}
 	LHMatrix matrix;
-	LHPoint& translation = matrix.GetPos();
 	matrix.SetRotationY(heading);
-	translation.z = -pos->z;
-	translation.y = -pos->y;
-	translation.x = -pos->x;
-	matrix.TransformVector(translation);
-	translation += *pos;
+	PreTranslation(matrix, -pos->x, -pos->y, -pos->z);
+	PostTranslation(matrix, pos->x, pos->y, pos->z);
 	long vertex = g_feet_count * LH3D_WET_FEET_VERTICES_PER_FOOT;
 	for (int corner = 0; corner < LH3D_WET_FEET_VERTICES_PER_FOOT; corner++, vertex++)
 	{
 		g_vertex_list[vertex] = LHPoint(pos);
 		g_vertex_list[vertex] += corners[corner] * size;
 		matrix.TransformPoint(g_vertex_list[vertex]);
-		LH3DMapCoords coords(g_vertex_list[vertex].x, g_vertex_list[vertex].z);
-		g_vertex_list[vertex].y = LH3DIsland::GetAltitude(coords) + LH3D_WET_FEET_HEIGHT;
+		g_vertex_list[vertex].y = LH3DIsland::GetAltitude(g_vertex_list[vertex]) + LH3D_WET_FEET_HEIGHT;
 		g_list_color[vertex] = LH3DColor(0, 0, 0, LH3D_WET_FEET_ALPHA);
 		g_list_uv[vertex * 2] =
 			g_wet_feet_uv[left][corner][0] * LH3D_WET_FEET_SPRITE_SIZE + g_wet_feet_sprites[spriteType].U;
@@ -2032,19 +2039,20 @@ Bitmap16B* Bitmap16B::CreateFromRawOnHD(char* name, bool32_t check_size, long fo
 	Bitmap16B* bitmap = Create(BITMAP_16B_RAW_SIZE, BITMAP_16B_RAW_SIZE, 0);
 	if (format == BITMAP_16B_RAW_FORMAT_RGBA)
 	{
-		const uint8_t* sourcePixel = fileData;
-		for (int pixelIndex = 0; pixelIndex < BITMAP_16B_RAW_SIZE * BITMAP_16B_RAW_SIZE; pixelIndex++, sourcePixel += 4)
+		int offset = 0;
+		for (int pixelIndex = 0; pixelIndex < BITMAP_16B_RAW_SIZE * BITMAP_16B_RAW_SIZE; pixelIndex++, offset += 4)
 		{
-			bitmap->Data[pixelIndex] = PackARGB4444(sourcePixel[3], sourcePixel[0], sourcePixel[1], sourcePixel[2]);
+			bitmap->Data[pixelIndex] =
+				PackARGB4444(fileData[offset + 3], fileData[offset], fileData[offset + 1], fileData[offset + 2]);
 		}
 	}
 	else
 	{
-		const uint8_t* sourcePixel = fileData;
-		for (int pixelIndex = 0; pixelIndex < BITMAP_16B_RAW_SIZE * BITMAP_16B_RAW_SIZE; pixelIndex++, sourcePixel += 3)
+		int offset = 0;
+		for (int pixelIndex = 0; pixelIndex < BITMAP_16B_RAW_SIZE * BITMAP_16B_RAW_SIZE; pixelIndex++, offset += 3)
 		{
 			bitmap->Data[pixelIndex] =
-				((sourcePixel[0] >> 3) << 10) | ((sourcePixel[1] >> 3) << 5) | (sourcePixel[2] >> 3);
+				((fileData[offset] >> 3) << 10) | ((fileData[offset + 1] >> 3) << 5) | (fileData[offset + 2] >> 3);
 		}
 	}
 	free(fileData);
@@ -2069,25 +2077,26 @@ void Bitmap16B::SaveOnHD(char* name)
 	LHSaveData(name, this, Width * Height * sizeof(uint16_t) + sizeof(Bitmap16B), NULL);
 }
 
+static inline void SetPlane(LHPlane& plane, float x, float y, float z, float distance)
+{
+	plane.Normal.Set(x, y, z);
+	plane.Distance = distance;
+}
+
 void UpdateClippingPlane(LHPlane* plane)
 {
-	float distance = plane->Distance;
-	LH3DPrimitive::g_clipping_plane_world.Normal.Set(plane->Normal.x, plane->Normal.y, plane->Normal.z);
-	LH3DPrimitive::g_clipping_plane_world.Distance = distance;
-	const LHPoint& worldNormal = LH3DPrimitive::g_clipping_plane_world.Normal;
-	LHPoint        normal;
-	normal.Set(worldNormal.x, worldNormal.y, worldNormal.z);
-	const float worldZ = worldNormal.z;
-	const float worldY = worldNormal.y;
-	float       distanceOverSquaredNormal = -(LH3DPrimitive::g_clipping_plane_world.Distance /
-	                                          (worldY * worldY + (worldZ * worldZ + worldNormal.x * worldNormal.x)));
-	LHPoint     pointOnPlane;
-	pointOnPlane.Set(worldNormal.x * distanceOverSquaredNormal, worldNormal.y * distanceOverSquaredNormal,
-	                 worldNormal.z * distanceOverSquaredNormal);
+	SetPlane(LH3DPrimitive::g_clipping_plane_world, plane->Normal.x, plane->Normal.y, plane->Normal.z, plane->Distance);
+	LHPoint normal(LH3DPrimitive::g_clipping_plane_world.Normal.x, LH3DPrimitive::g_clipping_plane_world.Normal.y,
+	               LH3DPrimitive::g_clipping_plane_world.Normal.z);
+	float   factor =
+		-LH3DPrimitive::g_clipping_plane_world.Distance / LH3DPrimitive::g_clipping_plane_world.Normal.GetSquareNorm();
+	LHPoint point(LH3DPrimitive::g_clipping_plane_world.Normal.x * factor,
+	              LH3DPrimitive::g_clipping_plane_world.Normal.y * factor,
+	              LH3DPrimitive::g_clipping_plane_world.Normal.z * factor);
 	LH3DTech::g_world_to_camera.TransformVector(normal);
 	LH3DPrimitive::g_clipping_plane_camera.Normal = normal;
-	LH3DTech::g_world_to_camera.TransformPoint(pointOnPlane);
-	LH3DPrimitive::g_clipping_plane_camera.Distance = -normal.DotProduct(pointOnPlane);
+	LH3DTech::g_world_to_camera.TransformPoint(point);
+	LH3DPrimitive::g_clipping_plane_camera.Distance = -normal.DotProduct(&point);
 }
 
 void LH3DTools::ConvertLandscape(int argc, char** argv)
@@ -2129,7 +2138,8 @@ void LH3DTools::ConvertLoadOnDiscIntoCT(int argc, char** argv)
 	{
 		alphaFlags = LH3D_TEXTURE_FLAGS_ALPHA;
 	}
-	LH3DTexture* texture = LH3DTexture::Create(argv[1], alphaFlags | LH3D_TEXTURE_TYPE_FILE, 0, NULL);
+	char*        path = argv[1];
+	LH3DTexture* texture = LH3DTexture::Create(path, alphaFlags | LH3D_TEXTURE_TYPE_FILE, 0, NULL);
 	texture->Activate(0);
 	LH3DCT* ct = LH3DCT::Create(NULL, (bool)alphaFlags);
 	if (texture->VRAMTex != NULL)
@@ -2231,12 +2241,8 @@ void __fastcall DrawLightLikeHand(float x, float z, uint8_t* light, long size, f
 		cellZ = 0;
 	}
 	int maxDarkness =
-		RGBA_GETGREEN(LandCell::g_darkness_to_color[LAND_CELL_MAX_DARKNESS]) * LAND_CELL_MIN_DARKNESS >> 8;
+		(int)RGBA_GETGREEN(LandCell::g_darkness_to_color[LAND_CELL_MAX_DARKNESS]) * LAND_CELL_MIN_DARKNESS >> 8;
 	long intensityWeight = (long)(intensity * LH3D_COLOR_CHANNEL_MAX);
-	if (clippedDepth <= 1)
-	{
-		return;
-	}
 	for (int brushColumn = 0; brushColumn < clippedWidth - 1; brushColumn++)
 	{
 		for (int brushRow = 0; brushRow < clippedDepth - 1; brushRow++)
@@ -2393,6 +2399,7 @@ EclairagePublic* EclairagePublic::Create(LHPoint* pos, long type)
 	EclairagePublic* light = (EclairagePublic*)LH3DMem::AllocClear(sizeof(EclairagePublic));
 	light->Pos.Set(pos);
 	light->Pos.x -= ECLAIRAGE_PUBLIC_OFFSET;
+	light->Pos.y -= 0.0f;
 	light->Pos.z -= ECLAIRAGE_PUBLIC_OFFSET;
 	light->Pos.y = LH3DIsland::GetAltitude(light->Pos);
 	light->Next = g_first;
@@ -3000,14 +3007,13 @@ static inline void SplitTileRow(uint8_t*& pageAlpha, uint8_t*& pageRgb, const ui
 
 void LH3DTools::BuildPaginationFromRawFile(int argc, char** argv)
 {
-	uint8_t*       alphaPage = (uint8_t*)LH3DMem::AllocClear(LH3D_TOOLS_PAGE_SIZE * LH3D_TOOLS_PAGE_SIZE);
-	uint8_t*       rgbPage = (uint8_t*)LH3DMem::AllocClear(LH3D_TOOLS_PAGE_SIZE * LH3D_TOOLS_PAGE_SIZE * 3);
-	uint8_t*       tilePixels = (uint8_t*)LH3DMem::AllocClear(LH3D_TOOLS_TILE_SIZE * LH3D_TOOLS_TILE_SIZE * 4);
-	const uint8_t* sourcePixel = tilePixels;
-	char*          inputName = argv[1];
-	uint32_t       size;
-	char           baseName[LH3D_TOOLS_TEXT_SIZE];
-	char           tilePath[LH3D_TOOLS_TEXT_SIZE];
+	uint8_t* alphaPage = (uint8_t*)LH3DMem::AllocClear(LH3D_TOOLS_PAGE_SIZE * LH3D_TOOLS_PAGE_SIZE);
+	uint8_t* rgbPage = (uint8_t*)LH3DMem::AllocClear(LH3D_TOOLS_PAGE_SIZE * LH3D_TOOLS_PAGE_SIZE * 3);
+	uint8_t* tilePixels = (uint8_t*)LH3DMem::AllocClear(LH3D_TOOLS_TILE_SIZE * LH3D_TOOLS_TILE_SIZE * 4);
+	char*    inputName = argv[1];
+	uint32_t size;
+	char     baseName[LH3D_TOOLS_TEXT_SIZE];
+	char     tilePath[LH3D_TOOLS_TEXT_SIZE];
 	LHFileLength(inputName, &size);
 	if (size != LH3D_TOOLS_TILE_SIZE * LH3D_TOOLS_TILE_SIZE * 4)
 	{
@@ -3017,11 +3023,11 @@ void LH3DTools::BuildPaginationFromRawFile(int argc, char** argv)
 	int tileIndex = 0;
 	while (true)
 	{
-		int      tileRow = (tileIndex / LH3D_TOOLS_PAGE_TILES) & (LH3D_TOOLS_PAGE_TILES - 1);
-		int      tileColumn = tileIndex & (LH3D_TOOLS_PAGE_TILES - 1);
-		int      pageOffset = tileRow * LH3D_TOOLS_PAGE_SIZE + tileColumn;
-		uint8_t* pageAlpha = alphaPage + pageOffset * LH3D_TOOLS_TILE_SIZE;
-		uint8_t* pageRgb = rgbPage + pageOffset * LH3D_TOOLS_TILE_SIZE * 3;
+		int            tileColumn = tileIndex & (LH3D_TOOLS_PAGE_TILES - 1);
+		int            tileRow = (tileIndex / LH3D_TOOLS_PAGE_TILES) & (LH3D_TOOLS_PAGE_TILES - 1);
+		uint8_t*       pageAlpha = alphaPage + (tileRow * LH3D_TOOLS_PAGE_SIZE + tileColumn) * LH3D_TOOLS_TILE_SIZE;
+		uint8_t*       pageRgb = rgbPage + (tileRow * LH3D_TOOLS_PAGE_SIZE + tileColumn) * LH3D_TOOLS_TILE_SIZE * 3;
+		const uint8_t* sourcePixel = tilePixels;
 		strcpy(baseName, inputName);
 		baseName[baseNameLength] = '\0';
 		sprintf(tilePath, "%s%d.raw", baseName, tileIndex);
@@ -3037,7 +3043,6 @@ void LH3DTools::BuildPaginationFromRawFile(int argc, char** argv)
 			pageAlpha += LH3D_TOOLS_PAGE_SIZE - LH3D_TOOLS_TILE_SIZE;
 			pageRgb += (LH3D_TOOLS_PAGE_SIZE - LH3D_TOOLS_TILE_SIZE) * 3;
 		}
-		sourcePixel = tilePixels;
 		tileIndex++;
 	}
 	strcpy(baseName, inputName);
@@ -3077,10 +3082,7 @@ Fish::Fish(LHPoint* pos)
 {
 	Sprite = LH3DSprite::Create(1, true);
 	Sprite->SetSize(Random(FISH_MIN_SIZE, FISH_MAX_SIZE));
-	long        frame = (long)Random(0.0f, FISH_SPRITE_FRAMES);
-	LH3DSprite* sprite = Sprite;
-	sprite->Frame = 0;
-	sprite->Frame |= frame;
+	Sprite->SetOffset((long)Random(0.0f, FISH_SPRITE_FRAMES));
 	Sprite->pos.SetNull();
 	Sprite->material = g_mat_misc0;
 	Sprite->angle = Random(0.0f, PI_F);
@@ -3307,7 +3309,7 @@ long FishRush::Draw()
 			Fishes[fishIndex]->Angle =
 				atan2(Fishes[fishIndex]->Pos.z - g_emergency.z, Fishes[fishIndex]->Pos.x - g_emergency.x);
 		}
-		Fishes[fishIndex]->Sprite->colour = colour;
+		Fishes[fishIndex]->Sprite->colour = colour.GetColor();
 		fishInChallenge += Fishes[fishIndex]->Draw(&Target);
 	}
 	return fishInChallenge;
@@ -3377,10 +3379,21 @@ RootsPile::RootsPile(const LHPoint& pos, float angle, float scale, long mesh)
 	Init(pos, angle, scale, mesh);
 }
 
+static inline float GetScale(const LH3DObject* object)
+{
+	return object->scale;
+}
+
+static inline float GetYAngle(const LH3DObject* object)
+{
+	return object->y_angle;
+}
+
 RootsPile::RootsPile(LH3DObject* object, long mesh)
 {
 	LHPoint& size = object->GetMesh()->GetBoundingBox().size;
-	Init(object->matrix.GetPos(), object->y_angle, (size.z + size.x) * object->scale * ROOTS_PILE_SIZE, mesh);
+	float    scale = (size.z + size.x) * GetScale(object) * ROOTS_PILE_SIZE;
+	Init(object->matrix.GetPos(), GetYAngle(object), scale, mesh);
 }
 
 void RootsPile::Init(const LHPoint& pos, float angle, float scale, long mesh)
@@ -3488,7 +3501,7 @@ void SuperVillager::DrawAll()
 	{
 		if (villager->AtIntro && g_b_caca_intro)
 		{
-			villager->Object->SetPosition(g_caca_intro, villager->Object->y_angle, villager->Object->scale);
+			villager->Object->SetPosition(g_caca_intro, GetYAngle(villager->Object), GetScale(villager->Object));
 		}
 		villager->AddDrawing();
 		villager = villager->Next;
@@ -3755,7 +3768,8 @@ FallingRoot::FallingRoot(LH3DObject* object, int mesh)
 	Object = LH3DObject::Create(LH3DObject::STATIC);
 	Object->SetMesh(LH3DMesh::GetPackedMesh(mesh), NULL, NULL);
 	LH3DBoundingBox& box = object->GetMesh()->BoundingBox;
-	Object->SetPosition(object->matrix.GetPos(), object->y_angle, object->scale * box.size.x * FALLING_ROOT_SIZE);
+	float            scale = GetScale(object) * box.size.x * FALLING_ROOT_SIZE;
+	Object->SetPosition(object->matrix.GetPos(), GetYAngle(object), scale);
 	Object->matrix = object->matrix;
 	Object->matrix.ScaleMatrixOnly(box.size.x * FALLING_ROOT_SIZE);
 	Reset();
@@ -3774,8 +3788,9 @@ void FallingRoot::Reset()
 	LH3DBoundingBox& box = Object->GetMesh()->BoundingBox;
 	float            width = max(box.size.x, box.size.z);
 	LHPoint          pos = Object->matrix.GetPos();
-	float            scale = Object->scale;
-	GroundHeight = LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z)) + width * scale / 10.0f;
+	float            size = width;
+	size *= GetScale(Object);
+	GroundHeight = LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z)) + size / 10.0f;
 	Time = 0.0f;
 }
 
@@ -4179,14 +4194,15 @@ void TouchMyEdge::PostDraw()
 	{
 		fade = 1.0f;
 	}
-	float    growth = LH3DTech::GetGameTimeInc() / LH3D_MILLISECONDS_PER_SECOND;
+	float    dt = LH3DTech::GetGameTimeInc() / LH3D_MILLISECONDS_PER_SECOND;
 	LHMatrix matrix = Matrix;
 	matrix.PostMultiply(LH3DTech::g_world_to_clipping);
-	growth *= TOUCH_MY_EDGE_GROWTH;
+	float growth = dt * TOUCH_MY_EDGE_GROWTH;
 	for (long ringIndex = 0; ringIndex < TOUCH_MY_EDGE_RINGS; ringIndex++)
 	{
 		LH3DSprite* sprite = &Sprites[ringIndex];
-		float       size = sprite->Size + growth;
+		float       size = sprite->Size;
+		size += growth;
 		if (size > TOUCH_MY_EDGE_MAX_SIZE)
 		{
 			FirstGrowth[ringIndex] = false;
@@ -4426,7 +4442,7 @@ Eureka* Eureka::g_first = NULL;
 CheveauxDeFeu::CheveauxDeFeu(LHPoint* pos, LHPoint* dir, LH3DMaterial* material)
 {
 	Dir = *dir;
-	Dir *= InverseSquareRoot(Dir.GetNormeSq());
+	Dir *= InverseSquareRoot(Dir.GetSquareNorm());
 	Start = Dir;
 	Start *= -CHEVEAUX_DE_FEU_RUN_UP;
 	Start += LHPoint(pos);
@@ -4758,7 +4774,7 @@ bool32_t DansLesNuages::Draw()
 		sprite->SetSize((LH3DTech::GetNearClipping() + DANS_LES_NUAGES_DISTANCE) * DANS_LES_NUAGES_SIZE);
 		sprite->pos = pos;
 		sprite->pos += Offsets[spriteIndex];
-		sprite->Frame = (long)Frames[spriteIndex] & (DANS_LES_NUAGES_FRAMES - 1);
+		sprite->SetOffset((long)Frames[spriteIndex] & (DANS_LES_NUAGES_FRAMES - 1));
 		sprite->colour = colour;
 		sprite->AddDrawing();
 	}
@@ -4974,15 +4990,21 @@ NewCollide::NewCollide(LH3DObject* object) : obj(NULL)
 	LHPoint   centre = mesh->BoundingBox.centre;
 	object->matrix.TransformPoint(centre);
 	centre.y = 0.0f;
-	float width = mesh->BoundingBox.size.x * object->scale;
-	float depth = mesh->BoundingBox.size.z * object->scale;
-	width = max(width, NEW_COLLIDE_MIN_SIZE);
-	depth = max(depth, NEW_COLLIDE_MIN_SIZE);
+	float width = mesh->BoundingBox.size.x * GetScale(object);
+	float depth = mesh->BoundingBox.size.z * GetScale(object);
+	if (width < NEW_COLLIDE_MIN_SIZE)
+	{
+		width = NEW_COLLIDE_MIN_SIZE;
+	}
+	if (depth < NEW_COLLIDE_MIN_SIZE)
+	{
+		depth = NEW_COLLIDE_MIN_SIZE;
+	}
 	if (width > depth)
 	{
 		if (width / depth > NEW_COLLIDE_MAX_RATIO)
 		{
-			obj = new Obj(&centre, width, depth, object->y_angle);
+			obj = new Obj(&centre, width, depth, GetYAngle(object));
 		}
 		else
 		{
@@ -4993,7 +5015,7 @@ NewCollide::NewCollide(LH3DObject* object) : obj(NULL)
 	{
 		if (depth / width > NEW_COLLIDE_MAX_RATIO)
 		{
-			obj = new Obj(&centre, width, depth, object->y_angle);
+			obj = new Obj(&centre, width, depth, GetYAngle(object));
 		}
 		else
 		{
@@ -5126,19 +5148,22 @@ void HowManyPeople::Draw(long max_people, long people, LHPoint* pos)
 		if (people == HOW_MANY_PEOPLE_ALL)
 		{
 			sprite->colour = HOW_MANY_PEOPLE_COLOUR_IN;
+		}
+		else if (spriteIndex >= people)
+		{
+			sprite->colour = HOW_MANY_PEOPLE_COLOUR_OUT;
+		}
+		else
+		{
+			sprite->colour = HOW_MANY_PEOPLE_COLOUR_IN;
+		}
+		if (people == HOW_MANY_PEOPLE_ALL)
+		{
 			g_sprites[spriteIndex].colour = HOW_MANY_PEOPLE_COLOUR_ALL;
 			g_sprites[spriteIndex].SetSize(1.0f / spacing);
 		}
 		else
 		{
-			if (spriteIndex < people)
-			{
-				sprite->colour = HOW_MANY_PEOPLE_COLOUR_IN;
-			}
-			else
-			{
-				sprite->colour = HOW_MANY_PEOPLE_COLOUR_OUT;
-			}
 			g_sprites[spriteIndex].SetSize(caca_scale / spacing);
 		}
 		sprite->pos = start;
@@ -5204,7 +5229,7 @@ void FishRush::PaulNet::PreDraw()
 		for (long segmentIndex = 0; segmentIndex < FISH_RUSH_NET_SEGMENTS; segmentIndex++)
 		{
 			float angle = segmentIndex * TWO_PI / FISH_RUSH_NET_SEGMENTS;
-			Points[segmentIndex].Set(radius * (float)cos(angle), 0.0f, radius * (float)sin(angle));
+			Points[segmentIndex].Set(radius * cosf(angle), 0.0f, radius * sinf(angle));
 			Points[segmentIndex] += Pos;
 			Bob[segmentIndex] = 0.0f;
 		}
@@ -5647,9 +5672,10 @@ cleanup:
 
 NewCollide::Obj::Obj(float collision_radius, LHPoint* center)
 {
+	float radiusSq = collision_radius * collision_radius;
 	position = *center;
 	radius = collision_radius;
-	r2 = collision_radius * collision_radius;
+	r2 = radiusSq;
 	angle = 0.0f;
 	BoundingBox.Set(collision_radius, 0.0f, collision_radius);
 	IteratorList = NULL;
