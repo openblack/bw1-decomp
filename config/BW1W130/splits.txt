@@ -2484,7 +2484,7 @@ Black/PSys3d.cpp:
 	.rdata      start:0x00963190 end:0x009632CC
 	.rdata$r    start:0x00A33948 end:0x00A33A3C
 	.CRT$XCU    start:0x00A472E8 end:0x00A47300 align:4
-	.data       start:0x00C82CFC end:0x00C82E0C
+	.data       start:0x00C82CFC end:0x00C82E14
 	.bss        start:0x00DCF268 end:0x00DCF2B0
 
 Black/PSysAtomCore.cpp:
@@ -2492,7 +2492,7 @@ Black/PSysAtomCore.cpp:
 	.rdata      start:0x009632CC end:0x009634DC
 	.rdata$r    start:0x00A33A40 end:0x00A33AEC
 	.CRT$XCU    start:0x00A47300 end:0x00A47310 align:4
-	.data       start:0x00C82E0C end:0x00C82F00
+	.data       start:0x00C82E14 end:0x00C82F00
 	.bss        start:0x00DCF2B0 end:0x00DCF2D0
 
 Black/PSysBase.cpp:
@@ -2550,7 +2550,7 @@ Black/PSysFireball.cpp:
 	.rdata$r    start:0x00A33D48 end:0x00A33DF4
 	.CRT$XCU    start:0x00A473AC end:0x00A473BC align:4
 	.data       start:0x00C82FA8 end:0x00C83048
-	.bss        start:0x00DCF548 end:0x00DCF884
+	.bss        start:0x00DCF548 end:0x00DCF888
 
 Black/PSysFlock.cpp:
 	.text       start:0x00687CE0 end:0x00689FA0
