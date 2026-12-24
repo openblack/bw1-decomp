@@ -1,5 +1,3 @@
-// LHLib saw an older LHLinkedList.h in which AddToLast was out of line; see the note there.
-#define LH_LINKED_LIST_ADD_TO_LAST_OUT_OF_LINE
 #include <Lionhead/LHLib/ver5.0/LHMemoryLeak.h>
 
 #include <stddef.h> /* For size_t */
@@ -41,34 +39,6 @@ FILE* LHMemoryLeak::f;
 static bool callstack_initialised;
 
 LHLinkedList<LHMemoryLeak*> LHMemoryLeak::leak_logs;
-
-template <> int LHLinkedList<char*>::AddToLast(char* val)
-{
-	LHLinkedNode<char*>* node;
-	if (!val)
-	{
-		goto fail;
-	}
-	node = new LHLinkedNode<char*>(val, NULL);
-	if (!node)
-	{
-		goto fail;
-	}
-	{
-		LHLinkedNode<char*>* last = GetLastNode();
-		if (last)
-		{
-			last->next.Set(node);
-			++count;
-			return 1;
-		}
-		head.Set(node);
-		++count;
-		return 1;
-	}
-fail:
-	return 0;
-}
 
 void LHMemoryLeak::LeakNode::LogError(const char* msg, bool logStack, bool allocStack)
 {
@@ -119,8 +89,14 @@ void LHMemoryLeak::LeakNode::GrabFunctionNamesFromDebugStack(LHDebugStack* debug
 		const char* name = debugStack->GetFunctionName(i);
 		char*       copy = NEW(63) char[strlen(name) + 1];
 		strcpy(copy, name);
-		LHLinkedList<char*>* list = allocStack ? &AllocStack : &DeleteStack;
-		list->AddToLast(copy);
+		if (allocStack)
+		{
+			AllocStack.AddToLast(copy);
+		}
+		else
+		{
+			DeleteStack.AddToLast(copy);
+		}
 	}
 }
 
