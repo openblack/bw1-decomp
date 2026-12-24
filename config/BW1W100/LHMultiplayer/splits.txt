@@ -126,7 +126,7 @@ Lionhead/LHMultiplayer/ver4.0/LHNetErrors.cpp:
 Lionhead/LHMultiplayer/ver4.0/LHNetEvent.cpp:
 	.text       start:0x100160C0 end:0x10017000
 	.CRT$XCU    start:0x1006104C end:0x10061050 align:4
-	.data       start:0x10062300 end:0x100625C8
+	.data       start:0x10062300 end:0x100625C6
 	.bss        start:0x10069408 end:0x10069410
 
 Lionhead/LHMultiplayer/ver4.0/LHNetTypes.cpp:

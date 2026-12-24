@@ -65,16 +65,7 @@ void LHMessageServer::Shutdown()
 {
 	if (Mode != LH_OPERATING_MODE_NONE)
 	{
-		LHDynamicQueueNode<LHNetEvent*>* next;
-		for (LHDynamicQueueNode<LHNetEvent*>* entry = EventQueue.Head; entry != NULL; entry = next)
-		{
-			next = entry->Next;
-			delete entry->Payload;
-			delete entry;
-		}
-		EventQueue.Count = 0;
-		EventQueue.Tail = NULL;
-		EventQueue.Head = NULL;
+		EventQueue.DeleteAll();
 
 		Checksums.DeleteAll();
 		FullChecksums.DeleteAll();
@@ -171,16 +162,7 @@ LH_RETURN LHMessageServer::RemoveConnection(LHConnection* connection)
 	if (player->GetUserID().IsType(LH_USER_ID::CATEGORY_PLAYER))
 		NumPlayers--;
 
-	LHDynamicQueueNode<LHNetEvent*>* next;
-	for (LHDynamicQueueNode<LHNetEvent*>* entry = EventQueue.Head; entry != NULL; entry = next)
-	{
-		next = entry->Next;
-		delete entry->Payload;
-		delete entry;
-	}
-	EventQueue.Count = 0;
-	EventQueue.Tail = NULL;
-	EventQueue.Head = NULL;
+	EventQueue.DeleteAll();
 
 	ProcessMServeClientSyncPacket(connection, NULL, true);
 	return LH_OK;

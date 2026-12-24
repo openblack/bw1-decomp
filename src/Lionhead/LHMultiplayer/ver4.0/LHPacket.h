@@ -6,10 +6,7 @@
 
 #include "LHNetUser.h" /* For struct LH_USER_ID */
 
-enum
-{
-	LH_PACKET_ALLOCATION_PADDING = 10,
-};
+#define LH_PACKET_ALLOCATION_PADDING 10
 
 struct LHPacketHeader
 {
