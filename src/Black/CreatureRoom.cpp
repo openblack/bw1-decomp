@@ -698,7 +698,7 @@ void CreatureRoom::UpdateBeltsAndMedals()
 			break;
 		}
 		int icon = level - column * CREATURE_ROOM_LEVELS_PER_BELT;
-		icon = icon <= 0 ? 0 : min(icon, CREATURE_ROOM_ICONS_PER_BELT);
+		icon = CLAMPED(icon, 0, CREATURE_ROOM_ICONS_PER_BELT);
 		if (icon == 0)
 		{
 			Objects[belt]->SetMesh(NULL, NULL, NULL);
