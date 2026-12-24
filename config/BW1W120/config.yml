@@ -62,6 +62,9 @@ block_relocations:
 # not pointers into GVillagerInfo::InfoList and g_list.
   - source: 0x0046B343
   - source: 0x0046B34B
+# MakeShape::MakeShapeNonCentredHorizontalLine's loop bound 0xe00000 is an immediate, not a pointer into
+# CreditsRoom::CreditsScrollText.
+  - source: 0x0050FD7D
 # GGame::Init's RAND_SEED 0x88f89f is an immediate, not a pointer into the GameSpy SDK's code.
   - source: 0x0054F4B0
 # GatheringInterface: player colour 0xafefff and special user IDs 9999998..10000015 are immediates.
