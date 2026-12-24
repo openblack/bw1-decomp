@@ -30,6 +30,8 @@ public:
 		Size = 0;
 	}
 
+	// BW1W120 inlined BW1M119 inlined
+	SLLNode<T>* GetHead() { return First; }
 	// BW1W120 inlined BW1M119 01002150
 	T* GetFirst() { return First != NULL ? First->Data : NULL; }
 	// BW1W120 inlined BW1M119 0104e650
@@ -38,7 +40,9 @@ public:
 	unsigned long GetSize() { return Size; }
 	// BW1W120 inlined BW1M119 inlined
 	T* GetCurrent() { return Current != NULL ? Current->Data : NULL; }
-	// BW1W120 inlined BW1M119 0101fef0
+	// BW1W120 inlined BW1M119 inlined
+	void MoveToFirst() { Current = First; }
+	// BW1W120 00530cd0 BW1M119 0101fef0
 	void MoveForward()
 	{
 		if (Current != NULL)

@@ -1152,7 +1152,7 @@ Black/Flock.cpp:
 	.rdata$r    start:0x0099C3E0 end:0x0099C434
 	.CRT$XCU    start:0x009B65D8 end:0x009B65DC align:4
 	.data       start:0x00BD9410 end:0x00BD9468
-	.bss        start:0x00CBF000 end:0x00CBF008
+	.bss        start:0x00CBF000 end:0x00CBF004
 
 Black/FootBall.cpp:
 	.text       start:0x0052E910 end:0x00531860

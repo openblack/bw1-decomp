@@ -14,6 +14,7 @@
 #include "Script.h"         /* For GScript::DeleteAllScriptCreatedGameThings */
 #include "Waterfall.h"      /* For GWaterfall::DesignedWaterFallNeedsReset */
 #include "Ball.h"
+#include "Flock.h"
 #include "PileFood.h"
 #include "Reward.h"
 #include "Whale.h"
