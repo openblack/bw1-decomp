@@ -2183,6 +2183,24 @@ void Creature::DisplayStatistics()
 	}
 }
 
+#ifndef VERSION_BW1W100
+float CreatureMental::CalculatePreviousActionLearningPriority()
+{
+	if (learning.previous_context_stack.GetSize() > 1)
+	{
+		CreatureContext* previous = learning.previous_context_stack.GetNth(1);
+		float            elapsed = GGame::g_game->data.GameTurn - previous->GameTurnWasSeen;
+		float            window = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
+			CreatureActionInfo::GetInfo()[previous->plan.creature_action].LearnWindow);
+		if (elapsed < window)
+		{
+			return 1.0f - elapsed / window;
+		}
+	}
+	return 0.0f;
+}
+#endif
+
 uint32_t Creature::ValidToSelectFightThisToMapCoord(GInterfaceStatus* status, const MapCoords& coords)
 {
 	return IsFighting() != false;
