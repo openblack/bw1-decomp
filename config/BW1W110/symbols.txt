@@ -50462,6 +50462,7 @@ _NumTriangles = .data:0x00C4D234; // type:object size:0x4 scope:local
 ?MovementMatrices@CPController@@2PAULHMatrix@@A = .data:0x00C4D238; // type:object size:0x90 scope:global
 _Unused = .data:0x00C4D2C8; // type:object size:0x4 scope:local
 _White = .data:0x00C4D2CC; // type:object size:0x4 scope:local
+_UnusedStatic = .data:0x00C4D2D0; // type:object size:0x8 scope:local
 _?cameraFocus@?1??ProcessOneGameTurn@Config@@QAEXXZ@4ULHPoint@@A = .data:0x00C4D2D8; // type:object size:0x10 scope:local
 _?cameraOrigin@?1??ProcessOneGameTurn@Config@@QAEXXZ@4ULHPoint@@A = .data:0x00C4D2E8; // type:object size:0xC scope:local
 _?$S337@?1??ProcessOneGameTurn@Config@@QAEXXZ@4EA = .data:0x00C4D2F4; // type:object size:0x1 scope:local

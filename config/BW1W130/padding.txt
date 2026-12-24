@@ -1092,6 +1092,11 @@
 0x0046A8CA call_indirect 0x008AE01C  # citadelpeople: __imp___TrackMouseEvent@4
 0x0046AAE2 copy_run 0x0046A8CA  # citadelpeople
 0x0046ACD7 jmp_run 0x0046AAE2  # citadelpeople
+0x0046B32B call_rel32 0x00403C49  # Collide
+0x0046B595 jmp_run 0x0046B32B  # Collide
+0x0046B5B3 jmp_run 0x0046B592  # Collide
+0x0046B849 copy_run 0x0046B5B3  # Collide
+0x0046B917 jmp_run 0x0046B849  # Collide
 0x0046B973 jmp_run 0x0046B917  # Config
 0x0046B99B call_rel32 0x00403C49  # Config
 0x0046BB75 jmp_run 0x0046B99B  # Config

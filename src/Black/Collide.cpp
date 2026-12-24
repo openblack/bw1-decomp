@@ -9,20 +9,25 @@
 #include "Landscape.h"       /* For GLandscape */
 #include "Object.h"          /* For Object */
 
+// BW1W120 00c5e498 BW1M119 null
+static uint32_t UnusedStatic[2] = {0};
+
 NewCollideDescriptor::NewCollideDescriptor(Object* obj)
 {
 	Game3DObject* object = obj->Game3dObject;
-	LHMatrix      backup = object->matrix;
+	LHMatrix&     matrix = object->matrix;
+	LHMatrix      backup = matrix;
 
 	float scale = obj->GetScale();
 	float y_angle = obj->GetYAngle();
-
-	LHPoint point;
-	GLandscape::ConvertMapCoordToLandscapePoint(obj->Pos, point);
-	object->LH3DObject::SetPosition(point, y_angle, scale);
+	{
+		LHPoint point;
+		GLandscape::ConvertMapCoordToLandscapePoint(obj->Pos, point);
+		object->LH3DObject::SetPosition(point, y_angle, scale);
+	}
 	Init(object);
 
-	object->matrix = backup;
+	matrix = backup;
 }
 
 NewCollideDescriptor::NewCollideDescriptor(Game3DObject* obj)
@@ -46,7 +51,9 @@ void NewCollideDescriptor::Init(Game3DObject* obj)
 
 	NewCollide* collide = NEW(46) NewCollide(obj);
 	LHPoint     pos = collide->obj->position;
-	float       radius = obj->scale * obj->GetMesh()->BoundingBox.DiagonalLength + COLLIDE_DESCRIPTOR_RADIUS_MARGIN;
+	LH3DMesh*   mesh = obj->GetMesh();
+	float       scale = obj->scale;
+	float       radius = scale * mesh->BoundingBox.DiagonalLength + COLLIDE_DESCRIPTOR_RADIUS_MARGIN;
 
 	MinX = (int)((pos.x - radius) / MAP_COORDS_METRES_PER_CELL);
 	MaxX = (int)((pos.x + radius) / MAP_COORDS_METRES_PER_CELL);
