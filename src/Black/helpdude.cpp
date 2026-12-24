@@ -37,15 +37,43 @@
 // BW1W120 005557e0 BW1M119 010caca0
 int GetAlexTimeInc();
 
+#define HELPDUDE_SAMPLE_OBJECT 9996
+#define HELPDUDE_VOICE_SAMPLES 0x200
+
 #define HELPDUDE_TRAIL_VERTICES  (HELPDUDE_TRAIL_LENGTH * 2)
 #define HELPDUDE_TRAIL_TRIANGLES (HELPDUDE_TRAIL_VERTICES - 2)
 #define HELPDUDE_TRAIL_WIDTH     1.0f
 
-// Scratch buffers for HelpDudeTrail::Draw.
-static LHPoint   s_TrailPositions[HELPDUDE_TRAIL_VERTICES];
+#ifdef VERSION_BW1WCI
+// BW1WCI 00d93d1c BW1MCI119 01bb47a8
+void* HelpDude::s_TalkingDude;
+// BW1WCI 00d93d14 BW1MCI119 01bb47c0
+uint32_t HelpDude::s_PlayingSample;
+#else
+// BW1W120 00d15aa0 BW1M119 01b1b9c0
+static HelpDude* s_TalkingDude;
+// BW1W120 00d15a9c BW1M119 01b1b9d8
+static uint32_t s_PlayingSample;
+#endif
+// BW1W120 00d15a98 BW1M119 01b1b9d4
+static uint32_t s_SampleStartTick;
+// BW1W120 00d15a94 BW1M119 01b1b9d0
+static int16_t* s_SampleData;
+// BW1W120 00d15a90 BW1M119 01b1b9cc
+static float s_SampleDuration;
+// BW1W120 00d15a8c BW1M119 01b1b9c8
+static int s_SampleCount;
+// BW1W120 00d15a88 BW1M119 01b1b9c4
+static int s_SampleRate;
+
+// BW1W120 00d15788 BW1M119 01b1b6c0
+static long s_TrailIndices[HELPDUDE_TRAIL_LENGTH * 6];
+// BW1W120 00d15488 BW1M119 01b1b3c0
+static LHPoint s_TrailPositions[HELPDUDE_TRAIL_VERTICES];
+// BW1W120 00d15284 BW1M119 01b1b1c0
 static LH3DColor s_TrailColours[HELPDUDE_TRAIL_VERTICES * 2];
-static float     s_TrailUVs[HELPDUDE_TRAIL_VERTICES * 2];
-static long      s_TrailIndices[HELPDUDE_TRAIL_LENGTH * 6];
+// BW1W120 00d15084 BW1M119 01b1afc0
+static float s_TrailUVs[HELPDUDE_TRAIL_VERTICES * 2];
 
 void HelpDudeTrail::Update(const LHPoint& pos, float dt)
 {
@@ -338,8 +366,10 @@ unsigned long GetFeelColour(float feel)
 #define HELPDUDE_FEEL_CELL    25
 #define HELPDUDE_FEEL_STEP    (1.0f / 16.0f)
 
-static const float          s_FeelDepth = 0.001f;
-static const unsigned short s_FeelQuadIndices[6] = {0, 1, 3, 3, 2, 0};
+// BW1W120 00900c30 BW1M119 null
+static const float s_FeelDepth = 0.001f;
+// BW1W120 00900c34 BW1M119 null
+static const uint16_t s_FeelQuadIndices[6] = {0, 1, 3, 3, 2, 0};
 
 void HelpDude::DrawFeel()
 {
@@ -701,10 +731,12 @@ void EyeBlinker::Update(EyePositions* out, EyePositions* in, float* timer, float
 	*timer = time;
 }
 
+// BW1W120 00bf027c BW1M119 01974f3c
 const char* HelpDude::EmotionNames[HELPDUDE_EMOTION_LAST] = {
 	"Normal", "Pleased", "Displeased", "Sad", "Sarcastic", "Afraid", "Confused", "Furious",
 };
 
+// BW1W120 00bf029c BW1M119 01974f5c
 const char* HelpDude::AnimNames[ANIM_LAST] = {
 	"Stand",         "Hover",         "Hover left",    "Hover right",   "Wingflap",        "L Eye Shut",
 	"R Eye Shut",    "Vowel E",       "Vowel O",       "Vowel S",       EmotionNames[0],   EmotionNames[1],
@@ -722,34 +754,21 @@ const char* HelpDude::AnimNames[ANIM_LAST] = {
 	"Spare 9",       "Spare 10",
 };
 
+// BW1W120 00bf03dc BW1M119 null
 static uint8_t s_AnimGroups[ANIM_LAST] = {
 	0, 0, 0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 5, 5,
 	5, 5, 5, 5, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5,
 	5, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
 
+// BW1W120 00d14084 BW1M119 01b19fc0
+static float s_VoiceBuffer[HELPDUDE_VOICE_SAMPLES * 2];
+
+// BW1W120 00d14070 BW1M119 01b19fac
 static LHColor s_DebugColours[6] = {
 	LHColor(200, 200, 200), LHColor(200, 150, 150), LHColor(150, 200, 150),
 	LHColor(150, 150, 200), LHColor(200, 200, 150), LHColor(150, 200, 200),
 };
-
-#define HELPDUDE_SAMPLE_OBJECT 9996
-
-static int      s_SampleRate;
-static int      s_SampleCount;
-static float    s_SampleDuration;
-static short*   s_SampleData;
-static uint32_t s_SampleStartTick;
-#ifdef VERSION_BW1WCI
-uint32_t HelpDude::s_PlayingSample;
-void*    HelpDude::s_TalkingDude;
-#else
-static uint32_t  s_PlayingSample;
-static HelpDude* s_TalkingDude;
-#endif
-
-#define HELPDUDE_VOICE_SAMPLES 0x200
-static float s_VoiceBuffer[HELPDUDE_VOICE_SAMPLES * 2];
 
 #ifndef VERSION_BW1WCI
 LH_AudioBank* HelpDude::SetSentenceBank(LH_AudioSystem* audio_system, LH_AudioBank* bank)
@@ -2281,6 +2300,7 @@ void HelpDude::Update1(float dt, bool32_t active, float min_z, bool32_t play_sou
 	if (blend != 0.0f)
 	{
 		blend = Smoothify(blend);
+		// BW1W120 00d15aa4 BW1M119 016d49ec
 		static float s_PointWobble = 0.0f;
 		s_PointWobble += dt * 0.3f;
 		LHMatrix camera = LH3DTech::g_world_to_camera;
@@ -3079,7 +3099,9 @@ void HelpDude::Draw(bool deferred)
 	int alpha = (int)(Visibility * 255.0f);
 	if (Invisible)
 	{
+		// BW1W120 00d15aa8 BW1M119 016d49e4
 		static int s_Flicker = 0;
+		// BW1W120 00d15aac BW1M119 016d49dc
 		static int s_NextFlicker = 0;
 		int        now = GetTickCount();
 		if (now > s_NextFlicker)
@@ -3155,6 +3177,7 @@ void HelpDude::Draw(bool deferred)
 		            offset.z * matrix.GetVectorZ().z + matrix.GetPos().z;
 		GlowSprite->pos = glowPos;
 		GlowSprite->colour = colour;
+		// BW1W120 00d15ab0 BW1M119 016d49d4
 		static int s_GlowTime = 0;
 		s_GlowTime += GetAlexTimeInc();
 		SetFrameMasked(s_GlowTime / HELPDUDE_GLOW_FRAME_TIME, GlowSprite);
