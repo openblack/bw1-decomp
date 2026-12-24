@@ -1923,7 +1923,12 @@ bool32_t Creature::ValidForLockedSelectProcess(GInterfaceStatus* status)
 	if (GetInfo()->CreatureType != CREATURE_TYPE_OGRE && !IsControlledByScript() &&
 #endif
 	    (mind->agenda.CurrentPlan.creature_action != CREATURE_DEAD ||
+#ifdef VERSION_BW1WCI
+	     (mind->agenda.SubActionAgenda.CurrentSubAction >= 5 &&
+	      (mind->agenda.SubActionAgenda.CurrentSubAction != 5 || mind->agenda.SubActionAgenda.SubActionState != 0))) &&
+#else
 	     mind->agenda.SubActionAgenda.CurrentSubAction > 2) &&
+#endif
 	    GetPlayer() != NULL && !ReceiveSpell->IsCreatureSpellActive(CREATURE_RECEIVE_SPELL_FREEZE))
 	{
 		return true;
@@ -1991,6 +1996,12 @@ uint32_t Creature::DestroyedByEffect(GPlayer* player, float amount)
 
 void Creature::Faint()
 {
+#ifdef VERSION_BW1WCI
+	if (mind->agenda.CurrentPlan.creature_action == CREATURE_TAKE_OBJECT_FROM_HAND)
+	{
+		return;
+	}
+#endif
 	if (Fainted)
 	{
 		return;
@@ -3190,6 +3201,9 @@ int Creature::MoveByTeleport(const MapCoords& pos)
 
 void Creature::TakeFromPlayersHand(GInterfaceStatus* status)
 {
+#ifdef VERSION_BW1WCI
+	Fainted = false;
+#endif
 	if (Flags & GAME_THING_WITH_POS_FLAG_INTERACTING)
 	{
 		return;
@@ -3215,6 +3229,12 @@ GAME_RETURNS Creature::InterfaceGiveObject(GInterfaceStatus* status, Object* obj
 
 uint32_t Creature::InterfaceValidToGiveObject(GInterfaceStatus* status, Object* object)
 {
+#ifdef VERSION_BW1WCI
+	if (mind->agenda.CurrentPlan.creature_action == CREATURE_DEAD && mind->agenda.SubActionAgenda.CurrentSubAction < 3)
+	{
+		return false;
+	}
+#endif
 	GPlayer* player = GetPlayer();
 	if (player != NULL && status != NULL)
 	{
@@ -4275,6 +4295,25 @@ void Creature::RespondToBeingStuck()
 		mind->desires.SuppressDesire(CREATURE_DESIRE_TO_FOLLOW_PLAYER_DESIRE, CREATURE_STUCK_SUPPRESS_SECONDS);
 	}
 }
+
+#ifdef VERSION_BW1WCI
+bool32_t Creature::HasPhysicalProblem()
+{
+	if (GetLife() < 0.4)
+	{
+		return true;
+	}
+	if (physical->GetEnergy() < 0.4)
+	{
+		return true;
+	}
+	if (physical->GetExhaustion() > 0.6f)
+	{
+		return true;
+	}
+	return false;
+}
+#endif
 
 void Creature::RespondToPhysicalProblems()
 {
