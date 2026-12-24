@@ -428,7 +428,7 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 				{
 					if (sub_mesh != NULL)
 					{
-						float y = (float)ScrollLineHeight * row - offset % ScrollLineHeight;
+						float y = ScrollLineHeight * row - offset % ScrollLineHeight;
 						if (y >= -(int)ScrollLineHeight && y <= 256.0f)
 						{
 							float   xOffset = (left - TEMPLE_ROOM_SCROLL_CENTRE) * widthScale;
@@ -497,7 +497,7 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 #endif
 				if (ScrollLineCounter > firstLine)
 				{
-					float y = (float)ScrollLineHeight * row - offset % ScrollLineHeight;
+					float y = ScrollLineHeight * row - offset % ScrollLineHeight;
 					if (sub_mesh == NULL)
 					{
 						font->DrawText2Texture(pixels, TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH, ScrollLine, wcslen(ScrollLine),

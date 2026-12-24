@@ -428,7 +428,7 @@ void TempleRoom::AddText(wchar_t* text, unsigned long help_text, unsigned long c
 			if (creature->physical->NumGameTicksAlive != 0)
 			{
 				attention = (float)creature->mind->AttitudeToPlayer.TotalNumGameTicksPlayerHasBeenWatchingMe /
-				            (float)creature->physical->NumGameTicksAlive;
+				            creature->physical->NumGameTicksAlive;
 			}
 			else
 			{
