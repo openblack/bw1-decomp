@@ -2,16 +2,15 @@
 #define BW1_DECOMP_SCRIPTED_CAMERA_INCLUDED_H
 
 #include <assert.h> /* For static_assert */
-#include <stdint.h> /* For uint8_t */
 
 #include <Lionhead/LH3DLib/development/LH3DWay.h> /* For struct LH3DWay::Running */
 
 struct ScriptedCamera
 {
 	// BW1W120 00447060 BW1M119 011a3dd0
-	static ScriptedCamera* Create(int path);
+	static ScriptedCamera* Create(long path);
 
-	uint32_t          Header; /* 0x0 */
+	int               Time; /* 0x0 */
 	LH3DWay::Running* PositionRunning;
 	LH3DWay::Running* FocusRunning;
 

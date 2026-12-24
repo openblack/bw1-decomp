@@ -119,12 +119,24 @@ PhysicsData EditorPhysics::PhysicsConstants[NUM_PHYSICS_CONSTANTS_TYPES];
 #if !defined(VERSION_BW1W100)
 void EditorPhysics::Draw()
 {
-	LH3DVideo::Col green = {0x64, 0xFA, 0x64, 0};
-	LH3DVideo::Col yellow = {0xFF, 0xFF, 0x32, 0};
-	LH3DVideo::Col black = {0, 0, 0, 0};
-	int            textY = 0;
-	int            height = Fonts[0].Height;
-	int            type;
+	LH3DVideo::Col green;
+	green.r = 0x64;
+	green.g = 0xFA;
+	green.b = 0x64;
+	green.a = 0;
+	LH3DVideo::Col yellow;
+	yellow.r = 0xFF;
+	yellow.g = 0xFF;
+	yellow.b = 0x32;
+	yellow.a = 0;
+	LH3DVideo::Col black;
+	black.r = 0;
+	black.g = 0;
+	black.b = 0;
+	black.a = 0;
+	int textY = 0;
+	int height = Fonts[0].Height;
+	int type;
 	for (type = 0; type < NUM_PHYSICS_CONSTANTS_TYPES; type++)
 	{
 		char* name = PhysicsConstantsTypeNames[type];

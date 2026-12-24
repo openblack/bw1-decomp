@@ -1,7 +1,7 @@
-#include "CameraEditor.h"
-
+#include "CellSize.h"                                        /* For CellSize */
 #include <Lionhead/LH3DLib/development/LH3DScaleConstants.h> /* For EighthScale */
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>  /* For PI_OVER_2 */
+#include "CameraEditor.h"
 
 #include <stdio.h>   /* For sprintf */
 #include <windows.h> /* For HINSTANCE */
@@ -26,27 +26,28 @@
 #define INVALID_FILE_ATTRIBUTES ((DWORD) - 1)
 #endif
 
-const float CAMERA_EDITOR_LARGE_STEP = 10.0f;
+static char TimeButtonText[0x100];
+// BW1W120 00c59ccc BW1M119 null
+static uint32_t UnusedStatic = 0;
+static char     SpeedButtonText[36] = {0};
 
-GCameraEditor* GCameraEditor::Instance;
+LHFile*                    GCameraEditor::SegFile = NULL;
+GCameraEditor*             GCameraEditor::Instance = NULL;
+GCameraEditor::ScriptInfo* GCameraEditor::Scripts = NULL;
+GCameraEditor::ScriptInfo* GCameraEditor::CurrentScript = NULL;
+GCameraEditor::CameraInfo* GCameraEditor::CurrentCamera = NULL;
+GCameraEditor::TName*      GCameraEditor::ScriptNames = NULL;
+GCameraEditor::TName*      GCameraEditor::CameraNames = NULL;
+int                        GCameraEditor::NumScripts = 0;
 
-static GCameraEditor::ScriptInfo* Scripts;
-static GCameraEditor::ScriptInfo* CurrentScript;
-static GCameraEditor::CameraInfo* CurrentCamera;
-static GCameraEditor::TName*      ScriptNames;
-static GCameraEditor::TName*      CameraNames;
-static int                        NumScripts;
-static LHFile*                    SegFile;
-static CAMERA_EDITOR_AXIS         Axis;
-static bool32_t                   Dirty;
-static bool32_t                   TryMe;
-static bool32_t                   InsertRequested;
-static int                        KeyDelay;
-static int                        BlinkTime;
-static bool32_t                   EditFocus = true;
-static float                      BlinkScale = 1.0f;
-static char                       TimeText[256];
-static char                       SpeedText[36];
+static CAMERA_EDITOR_AXIS Axis = CAMERA_EDITOR_AXIS_X;
+static bool32_t           Dirty = false;
+static bool32_t           TryMe = false;
+static bool32_t           InsertRequested = false;
+static int                KeyDelay = 0;
+static int                BlinkTime = 0;
+static bool32_t           EditFocus = true;
+static float              BlinkScale = 1.0f;
 
 static inline bool32_t IsDigit(char c)
 {
@@ -90,16 +91,17 @@ static inline int ParseInt(char* text)
 
 static inline void RebuildScriptNames()
 {
-	if (ScriptNames)
+	if (GCameraEditor::ScriptNames)
 	{
-		LH3DMem::Free(ScriptNames);
-		ScriptNames = NULL;
+		LH3DMem::Free(GCameraEditor::ScriptNames);
+		GCameraEditor::ScriptNames = NULL;
 	}
-	if (NumScripts)
+	if (GCameraEditor::NumScripts)
 	{
-		ScriptNames = (GCameraEditor::TName*)LH3DMem::AllocClear(NumScripts * sizeof(GCameraEditor::TName));
-		GCameraEditor::TName* name = ScriptNames;
-		for (GCameraEditor::ScriptInfo* script = Scripts; script; script = script->Next)
+		long size = GCameraEditor::NumScripts * sizeof(GCameraEditor::TName);
+		GCameraEditor::ScriptNames = (GCameraEditor::TName*)LH3DMem::AllocClear(size);
+		GCameraEditor::TName* name = GCameraEditor::ScriptNames;
+		for (GCameraEditor::ScriptInfo* script = GCameraEditor::Scripts; script; script = script->Next)
 		{
 			*name = script->Name;
 			name++;
@@ -109,17 +111,17 @@ static inline void RebuildScriptNames()
 
 static inline void RebuildCameraNames()
 {
-	if (CameraNames)
+	if (GCameraEditor::CameraNames)
 	{
-		LH3DMem::Free(CameraNames);
-		CameraNames = NULL;
+		LH3DMem::Free(GCameraEditor::CameraNames);
+		GCameraEditor::CameraNames = NULL;
 	}
-	if (CurrentScript)
+	if (GCameraEditor::CurrentScript)
 	{
-		GCameraEditor::TName* name =
-			(GCameraEditor::TName*)LH3DMem::AllocClear(CurrentScript->NumCameras * sizeof(GCameraEditor::TName));
-		CameraNames = name;
-		for (GCameraEditor::CameraInfo* camera = CurrentScript->Cameras; camera; camera = camera->Next)
+		long                  size = GCameraEditor::CurrentScript->NumCameras * sizeof(GCameraEditor::TName);
+		GCameraEditor::TName* name = (GCameraEditor::TName*)LH3DMem::AllocClear(size);
+		GCameraEditor::CameraNames = name;
+		for (GCameraEditor::CameraInfo* camera = GCameraEditor::CurrentScript->Cameras; camera; camera = camera->Next)
 		{
 			*name = camera->Name;
 			name++;
@@ -153,9 +155,9 @@ static inline GCameraEditor::InfoTrack* CreateTrack(int id)
 	}
 	GCameraEditor::InfoTrack* track = (GCameraEditor::InfoTrack*)LH3DMem::AllocClear(sizeof(GCameraEditor::InfoTrack));
 	track->Id = index;
-	track->Next = CurrentScript->Tracks;
-	track->Speed = CurrentScript->Speeds[index];
-	CurrentScript->Tracks = track;
+	track->Next = GCameraEditor::CurrentScript->Tracks;
+	track->Speed = GCameraEditor::CurrentScript->Speeds[index];
+	GCameraEditor::CurrentScript->Tracks = track;
 	return track;
 }
 
@@ -171,7 +173,7 @@ inline GCameraEditor::ScriptInfo::ScriptInfo(char* name)
 	NumScripts++;
 	for (int i = 0; i < CAMERA_EDITOR_MAX_TRACKS; i++)
 	{
-		Speeds[i] = -1.0f;
+		Speeds[i] = CAMERA_EDITOR_NO_SPEED;
 	}
 	for (int j = 0; j < CAMERA_EDITOR_MAX_TRACKS; j++)
 	{
@@ -222,7 +224,7 @@ inline GCameraEditor::GCameraEditor()
 	Mode = CAMERA_EDITOR_MODE_NORMAL;
 	ListCount = 0;
 	ListOffset = 0;
-	Selected = -1;
+	Selected = CAMERA_EDITOR_NO_SELECTION;
 	Instance = this;
 	Init();
 }
@@ -250,7 +252,7 @@ void GCameraEditor::Display()
 		KeyDelay = CAMERA_EDITOR_KEY_DELAY;
 	}
 	BlinkTime += GGame::g_game->GetCameraTimeInc();
-	BlinkScale = BlinkTime / 1000.0f;
+	BlinkScale = BlinkTime / (float)CAMERA_EDITOR_BLINK_CYCLE;
 	if (BlinkTime > CAMERA_EDITOR_BLINK_CYCLE)
 	{
 		BlinkTime = 0;
@@ -302,10 +304,10 @@ void GCameraEditor::Display()
 			BMan_Btn(this, CAMERA_EDITOR_WIDTH_STEP, 0, false, TryMe ? &red : &white, "Try Me",
 			         CAMERA_EDITOR_BUTTON_TRY_ME);
 			int speed = (int)CurrentCamera->Camera.Speed;
-			sprintf(SpeedText, "SPD: %d", speed);
-			if (speed == -1)
+			sprintf(SpeedButtonText, "SPD: %d", speed);
+			if (speed == CAMERA_EDITOR_NO_SPEED)
 			{
-				if (CurrentCamera->Track->Speed == -1.0f)
+				if (CurrentCamera->Track->Speed == CAMERA_EDITOR_NO_SPEED)
 				{
 					speed = CAMERA_EDITOR_DEFAULT_SPEED;
 				}
@@ -313,9 +315,9 @@ void GCameraEditor::Display()
 				{
 					speed = (int)CurrentCamera->Track->Speed;
 				}
-				sprintf(SpeedText, "SPD: D(%d)", speed);
+				sprintf(SpeedButtonText, "SPD: D(%d)", speed);
 			}
-			BMan_Btn(this, CAMERA_EDITOR_WIDTH_STEP, 0, false, &white, SpeedText, CAMERA_EDITOR_BUTTON_SPEED);
+			BMan_Btn(this, CAMERA_EDITOR_WIDTH_STEP, 0, false, &white, SpeedButtonText, CAMERA_EDITOR_BUTTON_SPEED);
 			BMan_Btn(this, CAMERA_EDITOR_WIDTH_SHORT, 0, false, &white, "INSERT", CAMERA_EDITOR_BUTTON_INSERT);
 		}
 		BMan_Btn(this, CAMERA_EDITOR_WIDTH_SHORT, 0, false, Dirty ? blink : &white, "Save", CAMERA_EDITOR_BUTTON_SAVE);
@@ -376,10 +378,10 @@ void GCameraEditor::Display()
 	}
 	if (CurrentCamera && CurrentCamera->Track)
 	{
-		sprintf(TimeText, "Time:%5d, (%5d)", CurrentCamera->Track->Time,
+		sprintf(TimeButtonText, "Time:%5d, (%5d)", CurrentCamera->Track->Time,
 		        CurrentScript->Times[CurrentCamera->Track->Id]);
 		BMan_Line();
-		BMan_Btn(this, CAMERA_EDITOR_WIDTH_NAME, 0, false, &white, TimeText, CAMERA_EDITOR_BUTTON_NONE);
+		BMan_Btn(this, CAMERA_EDITOR_WIDTH_NAME, 0, false, &white, TimeButtonText, CAMERA_EDITOR_BUTTON_NONE);
 	}
 	DisplaySubProcess();
 	if (InsertRequested && CurrentCamera && CurrentCamera->Track)
@@ -418,9 +420,9 @@ void GCameraEditor::StringFunction(long id, char* text, int data)
 		ScriptInfo* script;
 		if (text[0])
 		{
-			for (ScriptInfo* existing = Scripts; existing; existing = existing->Next)
+			for (script = Scripts; script; script = script->Next)
 			{
-				if (strcmp(existing->Name.Name, text) == 0)
+				if (strcmp(script->Name.Name, text) == 0)
 				{
 					return;
 				}
@@ -515,10 +517,10 @@ void GCameraEditor::ClickFunction(int id, int button, int data)
 		if (NumScripts)
 		{
 			InputEnabled = false;
+			Mode = CAMERA_EDITOR_MODE_CHOOSE_SCRIPT;
 			ListOffset = 0;
 			ListCount = 0;
 			MousePressed = false;
-			Mode = CAMERA_EDITOR_MODE_CHOOSE_SCRIPT;
 			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
 			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_UP;
 			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
@@ -529,10 +531,10 @@ void GCameraEditor::ClickFunction(int id, int button, int data)
 		if (NumScripts)
 		{
 			InputEnabled = false;
+			Mode = CAMERA_EDITOR_MODE_CHOOSE_CAMERA;
 			ListOffset = 0;
 			ListCount = 0;
 			MousePressed = false;
-			Mode = CAMERA_EDITOR_MODE_CHOOSE_CAMERA;
 			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOWN;
 			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_UP;
 			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOWN;
@@ -551,25 +553,23 @@ void GCameraEditor::ClickFunction(int id, int button, int data)
 	case CAMERA_EDITOR_BUTTON_INSERT: {
 		bool32_t   applySpeed = true;
 		int        next;
-		int        speed = -1;
+		int        speed = CAMERA_EDITOR_NO_SPEED;
 		bool32_t   interpolated = false;
-		LHPoint    savedFocus;
-		LHPoint    savedPosition;
 		InfoTrack* track = CurrentCamera->Track;
 		if (track)
 		{
-			int index = CurrentCamera->GetIndex();
-			savedPosition = LH3DTech::g_camera.pos;
-			savedFocus = LH3DTech::g_camera.foc;
+			int     index = CurrentCamera->GetIndex();
+			LHPoint savedPosition = LH3DTech::g_camera.pos;
+			LHPoint savedFocus = LH3DTech::g_camera.foc;
 			next = index + 1;
 			if (next < track->NumCameras)
 			{
 				interpolated = true;
-				if (track->Cameras[index]->Camera.Speed == -1.0f)
+				if (track->Cameras[index]->Camera.Speed == CAMERA_EDITOR_NO_SPEED)
 				{
 					applySpeed = false;
 				}
-				if (track->Cameras[next]->Camera.Speed == -1.0f)
+				if (track->Cameras[next]->Camera.Speed == CAMERA_EDITOR_NO_SPEED)
 				{
 					applySpeed = false;
 				}
@@ -633,12 +633,11 @@ void GCameraEditor::ClickFunction(int id, int button, int data)
 		{
 			current->Time += frames;
 		}
-		CameraInfo* camera = CurrentCamera;
-		InfoTrack*  cameraTrack = camera->Track;
-		int         found = -1;
+		InfoTrack* cameraTrack = CurrentCamera->Track;
+		int        found = -1;
 		for (int i = 0; i < cameraTrack->NumCameras; i++)
 		{
-			if (cameraTrack->Cameras[i] == camera)
+			if (cameraTrack->Cameras[i] == CurrentCamera)
 			{
 				found = i;
 			}
@@ -657,12 +656,11 @@ void GCameraEditor::ClickFunction(int id, int button, int data)
 		{
 			current->Time -= frames;
 		}
-		CameraInfo* camera = CurrentCamera;
-		InfoTrack*  cameraTrack = camera->Track;
-		int         found = -1;
+		InfoTrack* cameraTrack = CurrentCamera->Track;
+		int        found = -1;
 		for (int i = 0; i < cameraTrack->NumCameras; i++)
 		{
-			if (cameraTrack->Cameras[i] == camera)
+			if (cameraTrack->Cameras[i] == CurrentCamera)
 			{
 				found = i;
 			}
@@ -683,7 +681,7 @@ void GCameraEditor::ClickFunction(int id, int button, int data)
 		AdjustCamera(1.0f);
 		break;
 	case CAMERA_EDITOR_BUTTON_UP_TEN:
-		AdjustCamera(CAMERA_EDITOR_LARGE_STEP);
+		AdjustCamera(10.0f);
 		break;
 	case CAMERA_EDITOR_BUTTON_DOWN_TENTH:
 		AdjustCamera(-0.1f);
@@ -692,7 +690,7 @@ void GCameraEditor::ClickFunction(int id, int button, int data)
 		AdjustCamera(-1.0f);
 		break;
 	case CAMERA_EDITOR_BUTTON_DOWN_TEN:
-		AdjustCamera(-CAMERA_EDITOR_LARGE_STEP);
+		AdjustCamera(-10.0f);
 		break;
 	case CAMERA_EDITOR_BUTTON_AXIS_X:
 		Axis = CAMERA_EDITOR_AXIS_X;
@@ -746,16 +744,16 @@ void GCameraEditor::FinalDraw()
 	{
 		switch (Instance->Mode)
 		{
-		case 8:
+		case CAMERA_EDITOR_MODE_CHOOSE_CAMERA:
 			GetSelected(CurrentScript->NumCameras, CameraNames);
-			if (Instance->Selected != -1)
+			if (Instance->Selected != CAMERA_EDITOR_NO_SELECTION)
 			{
 				CurrentCamera = GetCamera(Instance->Selected);
 			}
 			break;
-		case 5:
+		case CAMERA_EDITOR_MODE_CHOOSE_SCRIPT:
 			GetSelected(NumScripts, ScriptNames);
-			if (Instance->Selected != -1)
+			if (Instance->Selected != CAMERA_EDITOR_NO_SELECTION)
 			{
 				ScriptInfo* previous = CurrentScript;
 				CurrentScript = GetScript(Instance->Selected);
@@ -841,8 +839,7 @@ void GCameraEditor::GetSelected(long count, TName* names)
 	int index = Instance->ListOffset;
 	for (int column = 0; column < CAMERA_EDITOR_LIST_COLUMNS; column++)
 	{
-		TName* name = names + index;
-		int    textY = CAMERA_EDITOR_LIST_TEXT_Y;
+		int textY = CAMERA_EDITOR_LIST_TEXT_Y;
 		for (int row = 0; row < CAMERA_EDITOR_LIST_ROWS; row++)
 		{
 			if (index < count)
@@ -910,12 +907,11 @@ void GCameraEditor::GetSelected(long count, TName* names)
 							Instance->InputEnabled = true;
 						}
 					}
-					Fonts[0].Mess(name->Name, textX + CAMERA_EDITOR_LIST_TEXT_INDENT, textY, &colour, &::white,
+					Fonts[0].Mess(names[index].Name, textX + CAMERA_EDITOR_LIST_TEXT_INDENT, textY, &colour, &::white,
 					              FONT_NO_CURSOR);
 				}
 				textY += Fonts[0].Height + CAMERA_EDITOR_LIST_LINE_GAP;
 				index++;
-				name++;
 			}
 		}
 		textX += Fonts[0].Length("0") * CAMERA_EDITOR_LIST_COLUMN_CHARS + CAMERA_EDITOR_LIST_TEXT_INDENT;
@@ -926,7 +922,7 @@ void GCameraEditor::GetSelected(long count, TName* names)
 	}
 	else
 	{
-		Instance->Selected = -1;
+		Instance->Selected = CAMERA_EDITOR_NO_SELECTION;
 	}
 }
 
@@ -934,8 +930,8 @@ void GCameraEditor::CreateSegFile()
 {
 	if (SegFile == NULL)
 	{
-		SegFile = NEW(839) LHReleasedFile(".\\Data\\camera.edt");
-		if (GetFileAttributes(".\\Data\\camera.edt") == INVALID_FILE_ATTRIBUTES)
+		SegFile = NEW(839) LHReleasedFile(CAMERA_EDITOR_FILE_PATH);
+		if (GetFileAttributes(CAMERA_EDITOR_FILE_PATH) == INVALID_FILE_ATTRIBUTES)
 		{
 			SegFile->Open(LH_FILE_NEW);
 			SegFile->Close();
@@ -975,7 +971,7 @@ void GCameraEditor::Destroy()
 	while (Scripts)
 	{
 		ScriptInfo* script = Scripts;
-		Scripts = script->Next;
+		Scripts = Scripts->Next;
 		delete script;
 	}
 	Scripts = NULL;
@@ -1202,18 +1198,18 @@ void GCameraEditor::DrawCross(LHPoint* point)
 	LHPoint   b;
 	a = *point;
 	b = *point;
-	b.x += 20.0f;
-	a.x -= 20.0f;
+	b.x += CAMERA_EDITOR_CROSS_SIZE;
+	a.x -= CAMERA_EDITOR_CROSS_SIZE;
 	LH3DLine::AddLine(b, a, &green, NULL);
 	a = *point;
 	b = *point;
-	b.y += 20.0f;
-	a.y -= 20.0f;
+	b.y += CAMERA_EDITOR_CROSS_SIZE;
+	a.y -= CAMERA_EDITOR_CROSS_SIZE;
 	LH3DLine::AddLine(b, a, &blue, NULL);
 	a = *point;
 	b = *point;
-	b.z += 20.0f;
-	a.z -= 20.0f;
+	b.z += CAMERA_EDITOR_CROSS_SIZE;
+	a.z -= CAMERA_EDITOR_CROSS_SIZE;
 	LH3DLine::AddLine(b, a, &yellow, NULL);
 }
 
@@ -1276,7 +1272,7 @@ GCameraEditor::CameraInfo* GCameraEditor::AddCamera(char* name, ScriptInfo* scri
 	{
 		camera->Camera.Position = LH3DTech::g_camera.pos;
 		camera->Camera.Focus = LH3DTech::g_camera.foc;
-		camera->Camera.Speed = -1.0f;
+		camera->Camera.Speed = CAMERA_EDITOR_NO_SPEED;
 	}
 	CameraInfo::BubbleSort();
 	RebuildCameraNames();
@@ -1290,6 +1286,18 @@ GCameraEditor::CameraInfo* GCameraEditor::AddCamera(char* name, ScriptInfo* scri
 	return camera;
 }
 
+static inline GCameraEditor::InfoTrack* FindTrack(int id)
+{
+	for (GCameraEditor::InfoTrack* track = GCameraEditor::CurrentScript->Tracks; track; track = track->Next)
+	{
+		if (track->Id == id)
+		{
+			return track;
+		}
+	}
+	return NULL;
+}
+
 GCameraEditor::InfoTrack* GCameraEditor::GetTrack(char* name)
 {
 	int        id;
@@ -1297,18 +1305,12 @@ GCameraEditor::InfoTrack* GCameraEditor::GetTrack(char* name)
 	if (IsAllDigits(name))
 	{
 		id = ParseInt(name);
-		for (track = CurrentScript->Tracks; track; track = track->Next)
+		track = FindTrack(id);
+		if (!track)
 		{
-			if (track->Id == id)
-			{
-				break;
-			}
+			track = CreateTrack(id);
 		}
-		if (track)
-		{
-			return track;
-		}
-		return CreateTrack(id);
+		return track;
 	}
 	if (*name != 'T')
 	{
@@ -1332,18 +1334,12 @@ GCameraEditor::InfoTrack* GCameraEditor::GetTrack(char* name)
 	{
 		return NULL;
 	}
-	for (track = CurrentScript->Tracks; track; track = track->Next)
+	track = FindTrack(id);
+	if (!track)
 	{
-		if (track->Id == id)
-		{
-			break;
-		}
+		track = CreateTrack(id);
 	}
-	if (track)
-	{
-		return track;
-	}
-	return CreateTrack(id);
+	return track;
 }
 
 int GCameraEditor::ParseNumber(char* text, int value)
@@ -1444,7 +1440,7 @@ void GCameraEditor::InfoTrack::Draw()
 			if (CurrentCamera->Track == this)
 			{
 				LHCoord mouse = LHSystem::GetMouse().Pos();
-				if (mouse.y >= LH3DTech::g_info_transform.resolution.y - 32)
+				if (mouse.y >= LH3DTech::g_info_transform.resolution.y - CAMERA_EDITOR_TIME_BAR_HEIGHT)
 				{
 					Time = (float)(PositionRunning->way->NumFrames * mouse.x) / LH3DTech::g_info_transform.resolution.x;
 				}
@@ -1504,8 +1500,8 @@ void GCameraEditor::InfoTrack::Rebuild()
 		{
 			CameraInfo* camera = Cameras[i];
 			PositionWay->SetPointIndexed(i, &camera->Camera.Position);
-			float speed = Speed == -1.0f ? (float)CAMERA_EDITOR_DEFAULT_SPEED : Speed;
-			if (camera->Camera.Speed != -1.0f)
+			float speed = Speed == CAMERA_EDITOR_NO_SPEED ? (float)CAMERA_EDITOR_DEFAULT_SPEED : Speed;
+			if (camera->Camera.Speed != CAMERA_EDITOR_NO_SPEED)
 			{
 				speed = camera->Camera.Speed;
 			}
@@ -1588,13 +1584,13 @@ void GCameraEditor::AdjustCamera(float delta)
 		}
 		switch (Axis)
 		{
-		case 0:
+		case CAMERA_EDITOR_AXIS_X:
 			point->x += delta;
 			break;
-		case 1:
+		case CAMERA_EDITOR_AXIS_Y:
 			point->y += delta;
 			break;
-		case 2:
+		case CAMERA_EDITOR_AXIS_Z:
 			point->z += delta;
 			break;
 		}
@@ -1725,7 +1721,7 @@ void GCameraEditor::SaveSegments(void* data, int size)
 	if (SegFile->Open(LH_FILE_NEW))
 	{
 		char text[0x400];
-		sprintf(text, "Can't open %s, may be not check-out!", ".\\Data\\camera.edt");
+		sprintf(text, "Can't open %s, may be not check-out!", CAMERA_EDITOR_FILE_PATH);
 		return;
 	}
 	LHSegment segment;
@@ -1763,12 +1759,12 @@ void GCameraEditor::SaveSegments(void* data, int size)
 				strcpy((char*)trackSegment.Name, name);
 				track->PositionWay->Type = CAMERA_EDITOR_WAY_TYPE;
 				track->FocusWay->Type = CAMERA_EDITOR_WAY_TYPE;
-				int   trackSize = track->FocusWay->Size + track->PositionWay->Size + 4;
+				int   trackSize = track->FocusWay->Size + track->PositionWay->Size + sizeof(int);
 				char* buffer = (char*)LH3DMem::AllocClear(trackSize);
 				trackSegment.Size = trackSize;
 				*(int*)buffer = script->Times[track->Id];
-				memcpy(buffer + 4, track->PositionWay, track->PositionWay->Size);
-				memcpy(buffer + 4 + track->PositionWay->Size, track->FocusWay, track->FocusWay->Size);
+				memcpy(buffer + sizeof(int), track->PositionWay, track->PositionWay->Size);
+				memcpy(buffer + sizeof(int) + track->PositionWay->Size, track->FocusWay, track->FocusWay->Size);
 				trackSegment.Data = (uint8_t*)buffer;
 				SegFile->WriteSegment(&trackSegment);
 				trackIndex++;
@@ -1794,10 +1790,10 @@ void GCameraEditor::Save()
 	char* buffer = (char*)LH3DMem::AllocClear(size);
 	script = Scripts;
 	char* out = buffer;
-	*(int*)out = CAMERA_EDITOR_FILE_VERSION;
-	*(int*)(out + 4) = count;
+	((int*)out)[0] = CAMERA_EDITOR_FILE_VERSION;
+	((int*)out)[1] = count;
 	out += CAMERA_EDITOR_FILE_HEADER_SIZE;
-	FILE* file = fopen("CameraPosEnum.h", "w");
+	FILE* file = fopen(CAMERA_EDITOR_POS_ENUM_PATH, "w");
 	if (file)
 	{
 		fprintf(file, "#pragma once\n\nenum ScriptCameraPosition\n{\n");
@@ -1861,7 +1857,7 @@ void GCameraEditor::LoadCameraFromHD(long index, CameraBin& bin)
 	}
 }
 
-ScriptedCamera* ScriptedCamera::Create(int path)
+ScriptedCamera* ScriptedCamera::Create(long path)
 {
 	GCameraEditor::CreateSegFile();
 	ScriptedCamera* camera = (ScriptedCamera*)LH3DMem::Alloc(sizeof(ScriptedCamera));
@@ -1872,30 +1868,30 @@ ScriptedCamera* ScriptedCamera::Create(int path)
 	char name[12];
 	sprintf(name, "Track%d", path);
 	LHSegment segment;
-	if (SegFile->GetSegment(name, &segment, true) == LH_FILE_RESULT_NOT_FOUND)
+	if (GCameraEditor::SegFile->GetSegment(name, &segment, true) == LH_FILE_RESULT_NOT_FOUND)
 	{
 		char text[0x100];
 		sprintf(text, "Cannot load track No %d", path);
 		return NULL;
 	}
-	uint32_t* header = (uint32_t*)segment.Data;
-	camera->Header = *header;
-	uint8_t* buffer = (uint8_t*)header;
-	buffer += 4;
-	LH3DWay* way = (LH3DWay*)LH3DMem::Alloc(*(uint16_t*)buffer);
-	memcpy(way, buffer, *(uint16_t*)buffer);
+	int* time = (int*)segment.Data;
+	camera->Time = *time;
+	uint8_t* buffer = (uint8_t*)time;
+	buffer += sizeof(int);
+	LH3DWay* way = (LH3DWay*)LH3DMem::Alloc(((LH3DWay*)buffer)->Size);
+	memcpy(way, buffer, ((LH3DWay*)buffer)->Size);
 	way->AdjustPtr();
 	camera->PositionRunning = NEW(1962) LH3DWay::Running(way);
-	buffer += *(uint16_t*)buffer;
-	way = (LH3DWay*)LH3DMem::Alloc(*(uint16_t*)buffer);
-	memcpy(way, buffer, *(uint16_t*)buffer);
+	buffer += ((LH3DWay*)buffer)->Size;
+	way = (LH3DWay*)LH3DMem::Alloc(((LH3DWay*)buffer)->Size);
+	memcpy(way, buffer, ((LH3DWay*)buffer)->Size);
 	way->AdjustPtr();
 	camera->FocusRunning = NEW(1968) LH3DWay::Running(way);
-	SegFile->FreeLastSeg();
+	GCameraEditor::SegFile->FreeLastSeg();
 	return camera;
 }
 
-void GCameraEditor::InfoTrack::Renumber(int threshold)
+void GCameraEditor::InfoTrack::Renumber(int after)
 {
 	char id[3];
 	if (Id > 9)
@@ -1910,7 +1906,7 @@ void GCameraEditor::InfoTrack::Renumber(int threshold)
 	{
 		CameraInfo* camera = Cameras[i];
 		int         index = camera->GetIndex();
-		if (index > threshold)
+		if (index > after)
 		{
 			index++;
 			if (index < 10)
