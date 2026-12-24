@@ -657,6 +657,11 @@ add_relocations:
   - source: 0x00460308
     type: x86_rel32
     target: '?GetDistanceInMetres@GUtils@@SAMPBUMapCoords@@0@Z'
+# Creature::DisplayStatistics loads the address of the desire's Name with LEA.
+  - source: 0x004604F4
+    type: x86_abs32
+    target: '?g_CreatureInitialDesireInfos@CreatureInitialDesireInfo@@2PAV1@A'
+    addend: 0x80
 # Creature::DisplayStatistics calls the folded GetSize method.
   - source: 0x00460B8D
     type: x86_rel32

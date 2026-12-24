@@ -1374,6 +1374,11 @@ add_relocations:
     type: x86_abs32
     target: '?Definitions@GContainerInfo@@2PAV1@A'
     addend: 0x50
+# Creature::DisplayStatistics loads the address of the desire's Name with LEA.
+  - source: 0x004785A4
+    type: x86_abs32
+    target: '?g_CreatureInitialDesireInfos@CreatureInitialDesireInfo@@2PAV1@A'
+    addend: 0x80
 # Game code calls wcsdup by its old name (OLDNAMES maps it onto _wcsdup): libcmt's wcsdup comes in its second pass,
 # after AMaths.
   - source: 0x0047B91E
