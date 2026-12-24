@@ -677,6 +677,12 @@ void load_variables();
 // BW1W120 0054b190 BW1M119 null
 void fn_0054B190();
 // BW1W120 0054b180 BW1M119 null
+#ifdef VERSION_BW1W130
+// BW1W120 null BW1M119 null
+void P5Bend_SetClickSensorLevel(int level);
+// BW1W120 null BW1M119 null
+void P5Motion_SetAcceleration(int level);
+#endif
 void fn_0054B180();
 // BW1W120 00550180 BW1M119 0136fcc0
 void LoadAllAnimations();
@@ -2148,6 +2154,13 @@ void GGame::ProcessTurn()
 	    (!g_game->help_system->WideScreen || g_game->help_system->WideScreenControl == 0))
 	{
 		if (!g_game->IsMultiplayerGame() && g_game->GameOverStarted == false &&
+#ifdef VERSION_BW1W130
+		++data.PlayedTurns;
+		if (LHSystem::GloveActive)
+		{
+			++data.GlovePlayedTurns;
+		}
+#endif
 		    g_game->data.GameTurn % LOW_MEMORY_CHECK_TURNS == 0 && StartTime != 0 &&
 		    MemoryState == GAME_MEMORY_STATE_NORMAL)
 		{
@@ -4864,9 +4877,22 @@ void DoCitadelDraw()
 	LH3DRender::FinishFrame();
 	LHSys.screen.Flip(true);
 	LHMouse& mouse = LHSys.mouse;
-	SetupThing::MouseCaptured =
-		mouse.Buttons & (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN);
-	SetupThing::RightClicked |= mouse.Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN;
+#ifdef VERSION_BW1W130
+	if (LHSystem::GloveActive)
+	{
+		P5Bend_Process();
+		SetupThing::MouseCaptured =
+			(mouse.Buttons & (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN)) |
+			(nP5ClickEdge[P5_INDEX] == -1) | (nP5ClickEdge[P5_MIDDLE] == -1) | (nP5ClickEdge[P5_THUMB] == -1);
+		SetupThing::RightClicked |= nP5ClickEdge[P5_THUMB] == -1;
+	}
+	else
+#endif
+	{
+		SetupThing::MouseCaptured =
+			mouse.Buttons & (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN);
+		SetupThing::RightClicked |= mouse.Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN;
+	}
 	SetupThing::DoubleClicked |=
 		mouse.ButtonPressed & (LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK | LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK);
 	mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK;
@@ -4993,6 +5019,38 @@ bool DoCitadelMultiplayer()
 	InCitadelMultiplayer = false;
 	if (LHSys.GetTerminate() == 1)
 		GGame::g_game->QuitBlack();
+#ifdef VERSION_BW1W130
+	unsigned long value;
+	if (LHNetGetCurrentProfileUlong("useglove", &value) == LH_OK)
+	{
+		LHSystem::GloveActive = GloveInstalled ? value : false;
+	}
+	else if (!GloveInstalled)
+	{
+		LHSystem::GloveActive = false;
+	}
+	else
+	{
+		LHNetSetCurrentProfileUlong("useglove", true);
+		LHSystem::GloveActive = true;
+	}
+	if (LHNetGetCurrentProfileUlong("glove_accel", &value) == LH_OK)
+	{
+		P5Motion_SetAcceleration(value);
+	}
+	else
+	{
+		P5Motion_SetAcceleration(0);
+	}
+	if (LHNetGetCurrentProfileUlong("glove_sense", &value) == LH_OK)
+	{
+		P5Bend_SetClickSensorLevel(value);
+	}
+	else
+	{
+		P5Bend_SetClickSensorLevel(2);
+	}
+#endif
 	return FrontEnd::MultiplayerGameRunning;
 }
 
