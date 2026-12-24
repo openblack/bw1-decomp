@@ -26,6 +26,7 @@
 
 #include <windows.h> /* For max */
 
+// BW1W120 00cadafc BW1M119 null
 static int Unused = 0;
 
 const float SpellCostToFightStaminaScale = 10000.0f;
@@ -35,12 +36,42 @@ const float CreatureSpellObjectRadiusScale = 1.1f;
 const float MagicBeamMinScale = 0.4f;
 const float MagicBeamMaxScale = 1.0f;
 
+static inline float GetNumTimesMagicActionSeen(const CreatureLearning& learning, MAGIC_TYPE type)
+{
+	float timesSeen = learning.NumTimesMagicActionSeen[type];
+	return timesSeen;
+}
+
+static inline float GetCastRadius(Object* object)
+{
+	float     castRadius = object->Get2DRadius() * CreatureSpellObjectRadiusScale;
+	Creature* creature = object->CastCreature();
+	if (creature != NULL)
+	{
+		castRadius = creature->GetCreature3D()->GetStandingHeight() * CreatureSpellObjectRadiusScale;
+	}
+	return castRadius;
+}
+
 bool32_t Creature::CastSpellOnObject(MAGIC_TYPE type, Object* object, float radius, bool32_t free_cast)
 {
 	MapCoords target;
 	DestroySpell();
 	LHPoint creaturePoint;
 	GLandscape::ConvertMapCoordToLandscapePoint(Pos, creaturePoint);
+#ifdef VERSION_BW1WCI
+	float knowledge = min(1.0f, GetNumTimesMagicActionSeen(mind->learning, type) /
+	                                max(1.0f, NumTimesMagicActionMustBeSeenBeforeItIsLearnt(type) - 1.0f));
+	if (knowledge < CREATURE_MAGIC_ACTION_LEARNT_KNOWLEDGE)
+	{
+		mind->agenda.ForcedActionFunction = &Creature::MessUpCastSpellOnObject;
+		mind->agenda.ForcedActionBelief = mind->AddBeliefAboutObject(this, object);
+		mind->agenda.ForcedActionArgument = type;
+		SendCandidateHelpScript(CREATURE_HELP_TYPE_ACTION_MESSED_UP, 1, NULL, NULL, 0);
+		mind->learning.NumTimesMagicActionSeen[type]++;
+		return false;
+	}
+#endif
 	if (IsFighting())
 	{
 		float cost = GMagicEffectInfo::GetInfo()[type].CostToCreate / SpellCostToFightStaminaScale;
@@ -52,9 +83,10 @@ bool32_t Creature::CastSpellOnObject(MAGIC_TYPE type, Object* object, float radi
 		GetCreature3D()->FightStamina -= cost;
 		CLAMP(GetCreature3D()->FightStamina, 0.0f, 1.0f);
 	}
-	if (min(1.0f, (float)mind->learning.NumTimesMagicActionSeen[type] /
-	                  max(1.0f, NumTimesMagicActionMustBeSeenBeforeItIsLearnt(type) - 1.0f)) <
-	    CREATURE_MAGIC_ACTION_LEARNT_KNOWLEDGE)
+#ifndef VERSION_BW1WCI
+	float knowledge = min(1.0f, GetNumTimesMagicActionSeen(mind->learning, type) /
+	                                max(1.0f, NumTimesMagicActionMustBeSeenBeforeItIsLearnt(type) - 1.0f));
+	if (knowledge < CREATURE_MAGIC_ACTION_LEARNT_KNOWLEDGE)
 	{
 		mind->agenda.ForcedActionFunction = &Creature::MessUpCastSpellOnObject;
 		mind->agenda.ForcedActionBelief = mind->AddBeliefAboutObject(this, object);
@@ -63,6 +95,7 @@ bool32_t Creature::CastSpellOnObject(MAGIC_TYPE type, Object* object, float radi
 		mind->learning.NumTimesMagicActionSeen[type]++;
 		return false;
 	}
+#endif
 	LHPoint centre;
 	float   sphereRadius;
 	object->GetBoundingSphere(centre, sphereRadius);
@@ -70,12 +103,7 @@ bool32_t Creature::CastSpellOnObject(MAGIC_TYPE type, Object* object, float radi
 	GLandscape::ConvertLandscapePointToMapCoord(centre, target);
 	GUtils::Get3DAngleFromXZ(Pos, target);
 	GMagicInfo* magicInfo = GMagicInfo::GetInfo()[type];
-	float       castRadius = object->Get2DRadius() * CreatureSpellObjectRadiusScale;
-	Creature*   creature = object->CastCreature();
-	if (creature != NULL)
-	{
-		castRadius = creature->GetCreature3D()->GetStandingHeight() * CreatureSpellObjectRadiusScale;
-	}
+	float       castRadius = GetCastRadius(object);
 	if (magicInfo->SpellSeedType == SPELL_SEED_TYPE_FIRE)
 	{
 		castRadius = GetHeight() / CreatureSpellHeightScale;
@@ -88,6 +116,9 @@ bool32_t Creature::CastSpellOnObject(MAGIC_TYPE type, Object* object, float radi
 	data.Life = life;
 	data.Duration = duration;
 	data.Target = SPELL_CAST_NO_TARGET;
+#ifdef VERSION_BW1WCI
+	data.CreatesReaction = true;
+#endif
 	if (HasEnoughEnergyToCastSpell(type) && magicInfo->CanCast(object, this))
 	{
 		PSysProcessInfo info;
@@ -110,9 +141,9 @@ bool32_t Creature::CastSpellAtPos(MAGIC_TYPE type, const MapCoords& coords, floa
 	LHPoint targetPoint;
 	GLandscape::ConvertMapCoordToLandscapePoint(coords, targetPoint);
 	GLandscape::ConvertLandscapePointToMapCoord(targetPoint, target);
-	if (min(1.0f, (float)mind->learning.NumTimesMagicActionSeen[type] /
-	                  max(1.0f, NumTimesMagicActionMustBeSeenBeforeItIsLearnt(type) - 1.0f)) <
-	    CREATURE_MAGIC_ACTION_LEARNT_KNOWLEDGE)
+	float knowledge = min(1.0f, GetNumTimesMagicActionSeen(mind->learning, type) /
+	                                max(1.0f, NumTimesMagicActionMustBeSeenBeforeItIsLearnt(type) - 1.0f));
+	if (knowledge < CREATURE_MAGIC_ACTION_LEARNT_KNOWLEDGE)
 	{
 		mind->agenda.ForcedActionFunction = &Creature::MessUpCastSpellAtPoint;
 		mind->agenda.ForcedActionPos = targetPoint;
@@ -137,6 +168,9 @@ bool32_t Creature::CastSpellAtPos(MAGIC_TYPE type, const MapCoords& coords, floa
 	data.Life = life;
 	data.Duration = duration;
 	data.Target = SPELL_CAST_NO_TARGET;
+#ifdef VERSION_BW1WCI
+	data.CreatesReaction = true;
+#endif
 	if (HasEnoughEnergyToCastSpell(type) && magicInfo->CanCast(coords, this))
 	{
 		PSysProcessInfo info;
