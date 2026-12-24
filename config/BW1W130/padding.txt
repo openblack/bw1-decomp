@@ -2989,6 +2989,10 @@
 0x006049B6 padding_bytes ff83c4088be963ffffff  # MagicWood
 0x00604A61 padding_bytes ced91c24e8508503008bc65ec21400  # MagicWood
 0x00604AA1 padding_bytes 010000005ec204005f33c05ec20400  # MagicWood
+0x00604AFB padding_bytes e9a1ffffff  # Map
+0x00604B23 padding_bytes 9090c705e892db000000003ec3  # Map
+0x00604B83 padding_bytes d80db4f38a00d91dec92db00c3  # Map
+0x00604C84 padding_bytes f38bcfe80a1de3ff5f5e5bc3  # Map
 0x00605A23 copy_run 0x006059C3  # MapCoords
 0x00605BE5 copy_run 0x00605A23  # MapCoords
 0x00605C69 copy_run 0x00605BE5  # MapCoords
