@@ -36,7 +36,7 @@ public:
 	float    field_0x4c;
 	char16_t NetworkName[32]; /* 0x50; passed to WCHAR2CHAR by SetupPlayers. */
 
-	// BW1W120 00d47988
+	// BW1W120 00d47988 BW1M119 01b42d04
 	static GPlayerInfo Info;
 
 	// Override methods
