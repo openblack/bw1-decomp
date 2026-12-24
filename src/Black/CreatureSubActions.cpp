@@ -2630,16 +2630,22 @@ int Creature::SubStatePerformGoToOtherSideOfObject()
 {
 	physical->Creature3d->SetRequiredSpeed(GetInfo()->RunSpeed);
 	GameThingWithPos* object = mind->agenda.SubActionAgenda.GetObjectArgument()->GetPointer();
-	LHPoint           pos = GetKickPos(object, mind->agenda.PosToRunAwayFrom.GetLHPoint());
-	LHPoint           delta = Pos.GetLHPoint() - pos;
-	float             distance = delta.GetNormSq();
-	if (distance < Get2DRadius() + object->Get2DRadius() + CREATURE_KICK_POSITION_TOLERANCE &&
+	LHPoint           target = mind->agenda.PosToRunAwayFrom.GetLHPoint();
+	LHPoint           objectPos = object->Pos.GetLHPoint();
+	LHPoint           direction = target - objectPos;
+	direction.Normalize();
+	LHPoint pos = objectPos - direction * Get2DRadius();
+	LHPoint delta = Pos.GetLHPoint() - pos;
+	float   radius = Get2DRadius();
+	float   distance = SquareRoot(delta * delta);
+	if (distance < radius + object->Get2DRadius() + CREATURE_KICK_POSITION_TOLERANCE &&
 	    !physical->Creature3d->IsMoving())
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	switch (StartMovingToPoint(NULL, pos, Get2DRadius() + object->Get2DRadius(), 0.0f))
 	{
 	case 0:
 	case 2:
+		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	case 3:
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	}
