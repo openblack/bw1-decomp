@@ -1,3 +1,4 @@
+#include "CreatureAttitudeConstants.h" /* For AttitudeFeedbackDecay */
 #include "GameTimeConstants.h"
 #include "TimerConstants.h"
 #include "Network.h"

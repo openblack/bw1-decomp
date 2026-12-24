@@ -2095,7 +2095,7 @@ Black/MPFETeamMessages.cpp:
 
 Black/MultiplayerDatabase.cpp:
 	.text       start:0x005E5CB0 end:0x005E6390
-	.rdata      start:0x0086E258 end:0x0086E294
+	.rdata      start:0x0086E258 end:0x0086E290
 	.rdata$r    start:0x008E6520 end:0x008E6604
 	.CRT$XCU    start:0x008F6B48 end:0x008F6B58 align:4
 	.data       start:0x00B21AF8 end:0x00B21BA4
@@ -2103,14 +2103,14 @@ Black/MultiplayerDatabase.cpp:
 
 Black/MusicMood.cpp:
 	.text       start:0x005E6390 end:0x005E6CA0
-	.rdata      start:0x0086E294 end:0x0086E2A0
+	.rdata      start:0x0086E290 end:0x0086E29C
 	.CRT$XCU    start:0x008F6B58 end:0x008F6B64 align:4
 	.data       start:0x00B21BA4 end:0x00B21BCF
 	.bss        start:0x00C61E70 end:0x00C61EA8
 
 Black/Network.cpp:
 	.text       start:0x005E6CA0 end:0x005E8810
-	.rdata      start:0x0086E2A0 end:0x0086E2BE
+	.rdata      start:0x0086E29C end:0x0086E2BE
 	.CRT$XCU    start:0x008F6B64 end:0x008F6B78 align:4
 	.data       start:0x00B21BD0 end:0x00B21C96
 	.bss        start:0x00C61EA8 end:0x00C62254 align:8

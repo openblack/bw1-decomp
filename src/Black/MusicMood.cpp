@@ -7,8 +7,8 @@
 #include "MusicMoodController.h"
 bool MusicMoodController::CreatureMusicMoodEnabled;
 #endif
+#include "CreatureAttitudeConstants.h" /* For AttitudeFeedbackDecay */
 #include "GameTimeConstants.h"
-#include "CreatureAttitudeConstants.h"
 #include "ColourConstants.h"
 #include "FrontEnd.h"
 #include "GatheringBox.h"

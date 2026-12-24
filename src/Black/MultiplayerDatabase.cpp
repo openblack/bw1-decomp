@@ -3,7 +3,7 @@
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
 #include "TimerConstants.h"
 #include "ColourConstants.h"   /* For White */
-#include "GameTimeConstants.h" /* For SecondsPerYear */
+#include "GameYearConstants.h" /* For TimeSecondsInGameYear */
 
 #include "MultiplayerDatabase.h"
 
@@ -30,8 +30,6 @@
 #include "StatsDatabase.h"     /* For class StatsDatabase */
 #include "ZipData.h"           /* For class ZipData */
 
-#include "CreatureAttitudeConstants.h"
-
 #if defined(VERSION_BW1W100) || defined(VERSION_BW1W110)
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) - ((line) < 184 ? 0 : (line) < 245 ? 2 : 8))
@@ -39,6 +37,9 @@
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) - ((line) < 245 ? 0 : 2))
 #endif
+
+// BW1W120 00d410c0 BW1M119 null
+static uint32_t UnusedStatic = 0;
 
 MultiplayerDatabase::MultiplayerDatabase()
 {

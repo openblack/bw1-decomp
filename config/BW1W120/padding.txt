@@ -919,6 +919,9 @@
 0x006317BB call_rel32 0x004017F9  # MPFEPlayerDetails
 0x0063285B call_rel32 0x004017F9  # MPFEStartGameData
 0x00632CCB call_rel32 0x004017F9  # MPFETeamMessages
+0x0063337B call_rel32 0x004017F9  # MultiplayerDatabase
+0x006333CB call_rel32 0x004017F9  # MultiplayerDatabase
+0x006338CB call_rel32 0x004017F9  # MultiplayerDatabase
 0x00633AAB call_rel32 0x004017F9  # MusicMood
 0x00633BEB call_rel32 0x004017F9  # MusicMood
 0x00633DEB call_rel32 0x004017F9  # MusicMood
