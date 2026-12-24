@@ -99,7 +99,7 @@ public:
 
 	// Static data
 
-	// BW1W120 00c5b00c
+	// BW1W120 00c5b00c BW1M119 null
 	static float KeyHeldTime;
 
 	// Override methods
