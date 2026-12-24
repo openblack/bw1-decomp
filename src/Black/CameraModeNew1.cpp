@@ -685,7 +685,7 @@ void CameraModeNew1Controller::SetFocus(const LHPoint& focus)
 void CameraModeNew1Controller::SetOriginAndFocus(const LHPoint& origin, const LHPoint& focus)
 {
 	LHPoint ground = focus;
-	ground.y = LH3DIsland::GetAltitude(LH3DMapCoords(ground.x, ground.z)) + 0.5f;
+	ground.y = LH3DIsland::GetAltitude(ground) + 0.5f;
 	FocusSmoother.Destination = ground;
 	Heading.Destination = GetHeading(origin, ground);
 	Pitch.Destination = GetPitch(origin, ground);
@@ -777,7 +777,7 @@ void CameraModeNew1::FlyTo(float x, float z, float distance, float pitch)
 		LHPoint focus;
 		focus.x = x;
 		focus.z = z;
-		focus.y = LH3DIsland::GetAltitude(LH3DMapCoords(focus.x, focus.z)) + 0.5f;
+		focus.y = LH3DIsland::GetAltitude(focus) + 0.5f;
 		Controller.FocusSmoother.Destination = focus;
 		Controller.FlyingToTarget = true;
 	}
