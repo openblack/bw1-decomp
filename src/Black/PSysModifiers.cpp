@@ -1598,8 +1598,9 @@ bool UR_AddDefensiveSphere::ModifyAtomCollection(AtomCollection* collection) con
 	if (data->FirstUpdate)
 	{
 		data->FirstUpdate = false;
-		LHPoint pos = *collection->GetCurrentParentPos();
-		data->Shield = TDefensiveShields::AddDefensiveSphere(collection->Manager, pos, SphereRadius->GetValue());
+		LHPoint      pos = *collection->GetCurrentParentPos();
+		PSysManager* manager = collection->Manager;
+		data->Shield = TDefensiveShields::AddDefensiveSphere(manager, pos, SphereRadius->GetValue());
 	}
 	else if (data->Shield)
 	{
