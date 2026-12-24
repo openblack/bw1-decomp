@@ -30,11 +30,6 @@ public:
 	bool32_t              LeashHit;
 	float                 LeashDistance;
 
-	// Constructors
-
-	// BW1W120 inlined BW1M119 01374260
-	GInterfaceCollide() {}
-
 	// Non-virtual methods
 
 	// BW1W120 005d5dd0
