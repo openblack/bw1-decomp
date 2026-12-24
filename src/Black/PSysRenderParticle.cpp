@@ -778,6 +778,7 @@ void GJMesh::CopyGJMesh(const GJMesh& source, GJMesh* dest)
 
 void GJPrimitive::ComputeNormalsFromTriangles()
 {
+	// BW1W120 00d4edd8 BW1M119 01b42b00
 	static GJVector<long> vertexCounts;
 	vertexCounts.SetSize(Positions.GetSize());
 	vertexCounts.FillWith(0);
@@ -1379,10 +1380,12 @@ RenderParticleVolBlendMesh::~RenderParticleVolBlendMesh()
 	}
 }
 
+// BW1W120 00d4ee10 BW1M119 null
 static int    Unused1 = 0;
 LH3DSprite*   GoldenShower::Sprite = NULL;
 LH3DMaterial* GoldenShower::Material = NULL;
-static int    Unused2 = 0;
+// BW1W120 00d4ee1c BW1M119 null
+static int Unused2 = 0;
 
 GoldenShower* GoldenShower::Create()
 {
@@ -1441,8 +1444,11 @@ void GoldenShower::AddDrawing()
 	                                  LH3DTech::GetValueForZSorter(point), 0);
 }
 
+// BW1W120 00938ec8 BW1M119 01656838
 const float GoldenShowerRise = -20.0f;
+// BW1W120 00938ecc BW1M119 0165683c
 const float GoldenShowerStartSize = 2.0f;
+// BW1W120 00938ed0 BW1M119 01656840
 const float GoldenShowerEndSize = 1.2f;
 
 void GoldenShower::Draw()
