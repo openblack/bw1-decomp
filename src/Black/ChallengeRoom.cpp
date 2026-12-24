@@ -229,7 +229,7 @@ void ChallengeRoom::PreToolTipProcess()
 	ToolTipAlign =
 		static_cast<KEYALIGN>(KEYALIGN_ARROW_UP | KEYALIGN_ARROW_DOWN | KEYALIGN_ARROW_LEFT | KEYALIGN_ARROW_RIGHT);
 	ButtonHighlighted = false;
-	if (camera->HighlightedDoor == WORLD_ROOM_DOOR_CHALLENGE && People == NULL)
+	if (camera->HighlightedDoor == WORLD_ROOM_DOOR_CHALLENGE && MouseState == TEMPLE_ROOM_MOUSE_IDLE)
 	{
 		ToolTipAction = BINDABLE_ACTION_MOVE;
 		ToolTipText = HELP_TEXT_TOOLTIP_41;
