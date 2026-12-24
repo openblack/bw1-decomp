@@ -64,12 +64,6 @@ void PlayPreIntroVideo();
 #define LOGO_BLUE_MASK     0x1f
 #define LOGO_CHANNEL_MASK  0xf8
 
-enum LOGO_SCREEN_DEPTH
-{
-	LOGO_SCREEN_DEPTH_24 = 24,
-	LOGO_SCREEN_DEPTH_32 = 32,
-};
-
 #define GAME_CD_VOLUME    "BNWCI"
 #define GAME_WINDOW_TITLE "Black & White Creature Isle"
 #define BW_UNINSTALL_REGISTRY_KEY                                                                                      \
