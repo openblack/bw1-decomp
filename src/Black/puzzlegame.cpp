@@ -32,9 +32,9 @@
 #include <chlasm/ScriptSfxEnum.h>                  /* For LH_SCRIPT_SAMPLE_WOLFPUZZLEBELL */
 
 // BW1W120 006d7190 BW1M119 01135070
-static int roundNice(float value);
+int roundNice(float value);
 // BW1W120 006dc0d0 BW1M119 inlined
-static int CountBits(int value);
+int CountBits(int value);
 // BW1W120 inlined BW1M119 inlined
 static inline bool CanStackOn(HanoiBlock* block, HanoiBlock* base);
 
@@ -588,6 +588,15 @@ void PuzzleGame::ToBeDeleted(bool32_t delete_now)
 	}
 	GGame::g_game->GameLists.puzzle_game.Remove(this);
 	GameThingWithPos::ToBeDeleted(delete_now);
+}
+
+int roundNice(float value)
+{
+	if (value >= 0.0f)
+	{
+		return (int)(value + 0.5);
+	}
+	return -roundNice(-value);
 }
 
 void PuzzleGame::RecreateFences()
@@ -1605,15 +1614,6 @@ int PuzzleGame::GetGridSize()
 	return 0;
 }
 
-static int roundNice(float value)
-{
-	if (value >= 0.0f)
-	{
-		return (int)(value + 0.5);
-	}
-	return -roundNice(-value);
-}
-
 void PuzzleGame::InitImmersionOther()
 {
 	int i;
@@ -1672,7 +1672,7 @@ uint32_t PuzzleGame::GetPuzzleGameStatus()
 	return SCRIPT_PUZZLE_GAME_STATUS_WON;
 }
 
-static int CountBits(int value)
+int CountBits(int value)
 {
 	int count = 0;
 	while (value != 0)
@@ -1734,6 +1734,28 @@ void PuzzleGame::InitImmersion()
 		CreateImmersionMushroomRing(i);
 	}
 }
+
+// BW1W120 00c09868 BW1M119 017236a4
+static uint32_t ImmersionGainAndFrequency[PUZZLE_IMMERSION_SLOT_COUNT][2] = {
+	{742, 5000}, //
+	{65, 9000},  //
+	{50, 6000},  //
+	{50, 10000}, //
+	{13, 5000},  //
+	{340, 5000}, //
+	{17, 8000},  //
+	{18, 8000},  //
+	{13, 10000}, //
+	{20, 5000},  //
+	{20, 5000},  //
+	{20, 5000},  //
+	{20, 5000},  //
+	{20, 5000},  //
+	{20, 5000},  //
+	{20, 5000},  //
+	{20, 5000},  //
+	{20, 5000},  //
+};
 
 void PuzzleGame::CreateImmersionMushroomRing(int index)
 {
@@ -1915,35 +1937,19 @@ void PuzzleGame::ProcessImmersion2()
 
 IMMERSION_EFFECT_TYPE PuzzleMobileObject::GetImmersionTexture()
 {
-	// BW1W120 00c09868 BW1M119 017236a4
-	static uint32_t gainAndFrequency[PUZZLE_IMMERSION_SLOT_COUNT][2] = {
-		{742, 5000}, //
-		{65, 9000},  //
-		{50, 6000},  //
-		{50, 10000}, //
-		{13, 5000},  //
-		{340, 5000}, //
-		{17, 8000},  //
-		{18, 8000},  //
-		{13, 10000}, //
-		{20, 5000},  //
-		{20, 5000},  //
-		{20, 5000},  //
-		{20, 5000},  //
-		{20, 5000},  //
-		{20, 5000},  //
-		{20, 5000},  //
-		{20, 5000},  //
-		{20, 5000},  //
-	};
 	if (ImmersionSlot < PUZZLE_IMMERSION_SLOT_COUNT)
 	{
 		GGame::g_game->MyInterface()->SetImmersionGainAndFrequency(IMMERSION_EFFECT_TYPE_MUSHROOM_CHALLENGE,
-		                                                           gainAndFrequency[ImmersionSlot][0],
-		                                                           gainAndFrequency[ImmersionSlot][1]);
+		                                                           ImmersionGainAndFrequency[ImmersionSlot][0],
+		                                                           ImmersionGainAndFrequency[ImmersionSlot][1]);
 		return IMMERSION_EFFECT_TYPE_MUSHROOM_CHALLENGE;
 	}
 	return IMMERSION_EFFECT_TYPE_NONE;
+}
+
+IMMERSION_EFFECT_TYPE PuzzleGrain::GetImmersionTexture()
+{
+	return IMMERSION_EFFECT_TYPE_MUSHROOM_CHALLENGE;
 }
 
 void PuzzleGame::TogglePt(int x, int z)
@@ -2201,54 +2207,9 @@ bool32_t PuzzleLion::DecideWhatToDo()
 	return true;
 }
 
-char* PuzzleHorse::GetDebugText()
-{
-	return "PuzzleLion: ";
-}
-
-char* PuzzleTortoise::GetDebugText()
-{
-	return "PuzzleSheep: ";
-}
-
-char* PuzzleCow::GetDebugText()
-{
-	return "PuzzleSheep: ";
-}
-
-char* PuzzlePig::GetDebugText()
-{
-	return "PuzzleSheep: ";
-}
-
-bool32_t PuzzleCow::CanBeFrighteningToCreature(Creature* creature)
-{
-	return false;
-}
-
-bool32_t PuzzleCow::CanBecomeAPhysicsObject()
-{
-	return false;
-}
-
 bool32_t PuzzleCow::DecideWhatToDo()
 {
 	return true;
-}
-
-bool32_t PuzzleHorse::CanBecomeAPhysicsObject()
-{
-	return false;
-}
-
-bool32_t PuzzlePig::CanBecomeAPhysicsObject()
-{
-	return false;
-}
-
-bool32_t PuzzleTortoise::CanBecomeAPhysicsObject()
-{
-	return false;
 }
 
 bool32_t PuzzleTortoise::DecideWhatToDo()
@@ -2266,11 +2227,6 @@ bool32_t PuzzlePig::DecideWhatToDo()
 	return true;
 }
 
-const char* ChessGamePuzzle::GetText()
-{
-	return "ChessGamePuzzle";
-}
-
 void ChessGamePuzzle::ToBeDeleted(bool32_t delete_now)
 {
 	GameThingWithPos::ToBeDeleted(delete_now);
@@ -2284,11 +2240,6 @@ void ChessPiece::ToBeDeleted(bool32_t delete_now)
 void ChessPiece::CallVirtualFunctionsForCreation(const MapCoords& coords)
 {
 	Object::CallVirtualFunctionsForCreation(coords);
-}
-
-uint32_t ChessPiece::SaveObject(LHOSFile& file, const MapCoords* coords)
-{
-	return 1;
 }
 
 bool32_t PuzzleTotem::NetworkFriendlyEndLockedSelect(GInterfaceStatus*)
@@ -2480,16 +2431,6 @@ void PuzzleSheep::AddToBoxPositionForChessGame(long x, long z)
 bool32_t PuzzleSheep::DecideWhatToDo()
 {
 	return true;
-}
-
-uint32_t PieceCow::ProcessNeeds()
-{
-	return 0;
-}
-
-uint32_t PieceCow::CheckNeeds()
-{
-	return 0;
 }
 
 bool32_t PuzzleGrain::Load(GameOSFile& file)
@@ -2885,6 +2826,7 @@ static const int TotemLinkTable1[PUZZLE_TOTEM_COUNT][PUZZLE_TOTEM_COUNT] = {
 	{0, 4, 0, 0, 0, 2}, {0, 0, 0, 0, 0, 0}, {1, 1, 0, 2, 0, 0},
 	{0, 0, 1, 0, 0, 0}, {0, 0, 0, 0, 0, 1}, {0, 3, 0, 1, 0, 0},
 };
+
 // BW1W120 0093a8b0 BW1M119 015fd610
 static const int TotemLinkTable2[PUZZLE_TOTEM_COUNT][PUZZLE_TOTEM_COUNT] = {
 	{1, 0, 0, 0, 0, 3}, {1, 1, 1, 1, 0, 0}, {1, 1, 0, 0, 0, 0},
@@ -2975,6 +2917,7 @@ static const char TheseusMaze1[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] =
 	"||..¯¯|.", //
 	".¯¯¯¯¯¯.", //
 };
+
 // BW1W120 0093a994 BW1M119 015fd6f4
 static const char TheseusMaze2[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
 	"¯¯¯¯¯¯.¬", //
@@ -2986,6 +2929,7 @@ static const char TheseusMaze2[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] =
 	"|......|", //
 	".¯¯....|", //
 };
+
 // BW1W120 0093a9e8 BW1M119 015fd748
 static const char TiltMaze1[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
 	"........", //
@@ -2997,6 +2941,7 @@ static const char TiltMaze1[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
 	"....¯.|.", //
 	".¬.|..¬.", //
 };
+
 // BW1W120 0093aa3c BW1M119 015fd79c
 static const char TiltMaze2[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
 	"¯¯¯¬¯¯¬¬", //
@@ -3008,6 +2953,7 @@ static const char TiltMaze2[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
 	".¯.||..|", //
 	"..|..|¯|", //
 };
+
 // BW1W120 0093aa90 BW1M119 015fd7f0
 static const char ChessMaze[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
 	"¯¯¯¯¯¯¯¯", //
