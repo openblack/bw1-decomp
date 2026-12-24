@@ -45,8 +45,6 @@
 
 #if defined(VERSION_BW1W130)
 // BW1W120 null BW1M119 null
-extern bool32_t GloveInstalled;
-// BW1W120 null BW1M119 null
 extern bool32_t HelpTextReloadPending;
 // BW1W120 null BW1M119 null
 extern int nP5ClickSensorLevel;
@@ -57,6 +55,7 @@ void P5Bend_SetClickSensitivityLevel(unsigned char level);
 void P5Motion_SetAcceleration(int level);
 #endif
 
+// BW1W120 00cc62b8 BW1M119 01b137a8
 static int PendingTabControlId = 0;
 
 DialogBoxOptions::DialogBoxOptions() {}
@@ -759,12 +758,12 @@ void MiniDialogBoxOptions::Init(uint32_t background_style, uint32_t tall_backgro
 	UseGlove = NEW(1046) SetupCheckBox(DIALOG_BOX_OPTIONS_CONTROL_ID_USE_GLOVE, 385, 450, false, BBSTYLE_CHECK_BOX_OFF,
 	                                   L"Use P5 Glove", 25);
 	UseGlove->style = BBSTYLE_CHECK_BOX_ON;
-	UseGlove->Hide(GloveInstalled == false);
+	UseGlove->Hide(LHSystem::Glove.m_P5Devices == NULL);
 	PushScroll =
 		NEW(1051) SetupCheckBox(DIALOG_BOX_OPTIONS_CONTROL_ID_MINI_PUSH_SCROLL, 585, 450, false, BBSTYLE_CHECK_BOX_OFF,
 	                            HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_116), 25);
 	PushScroll->style = BBSTYLE_CHECK_BOX_OFF;
-	if (GloveInstalled)
+	if (LHSystem::Glove.m_P5Devices != NULL)
 	{
 		MasterVolume =
 			NEW(1056) SetupSlider(DIALOG_BOX_OPTIONS_CONTROL_ID_MASTER_VOLUME, 250, 110, 300, 30, 0.0f,
@@ -978,6 +977,7 @@ static void MDOBack(SetupBox* box, SetupControl* control)
 		GGame::g_game->temple->GoToRoom(TEMPLE_ROOM_WORLD);
 }
 
+// BW1W120 00be8cac BW1M119 016d48f0
 static int LastVideoClickTime = -1;
 
 static bool VideoClickAllowed()
@@ -1046,7 +1046,7 @@ void MiniDialogBoxOptions::InitControls()
 	MusicVolume->Hide(audioInstalled == false);
 	SoundTitle->Hide(audioInstalled == false);
 	SoundsOffText->Hide(audioInstalled == true);
-	GloveTitle->Hide(GloveInstalled == false);
+	GloveTitle->Hide(LHSystem::Glove.m_P5Devices == NULL);
 	MasterVolume->value = GGlobal::Global.audio->SampleGetMasterVolume() * (1.0f / 127.0f);
 	MusicVolume->value = GGlobal::Global.audio->MusicGetMasterVolume() * (1.0f / 127.0f);
 	wcscpy(SoundTitle->label, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_SOUNDANDVIDEOCONTROL));
@@ -1055,7 +1055,7 @@ void MiniDialogBoxOptions::InitControls()
 	VideoButton->rect.end.y -= VideoButton->rect.start.y;
 	VideoDown->rect.end.y -= VideoDown->rect.start.y;
 	VideoUp->rect.end.y -= VideoUp->rect.start.y;
-	if (GloveInstalled)
+	if (LHSystem::Glove.m_P5Devices != NULL)
 	{
 		if (audioInstalled)
 		{

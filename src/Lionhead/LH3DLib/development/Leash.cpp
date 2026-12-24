@@ -11,12 +11,15 @@
 #define LEASH_WORLD_MIN   -1000.0f
 #define LEASH_MOTION_STEP 0.005f
 
+// BW1W120 009a3b78 BW1M119 inlined
 static const float LEASH_GRAVITY = -9.81f;
+// BW1W120 009a3b7c BW1M119 011acea0 (LHCombined Release)
 static const float LEASH_NODE_MASS = 0.8f;
+// BW1W120 009a3b80 BW1M119 011acec4 (LHCombined Release)
 static const float LEASH_STIFFNESS = 20000.0f;
+// BW1W120 009a3b84 BW1M119 011acebc (LHCombined Release)
 static const float LEASH_DRAG = -0.1f;
 #define LEASH_NODE_SPACING          (1.0f / (LEASH_NODE_COUNT + 1))
-#define LEASH_STEP_RATE             -200.0f
 #define LEASH_WORLD_MAX             6120.0f
 #define LEASH_VERTEX_COUNT          ((LEASH_NODE_COUNT + 2) * 4)
 #define LEASH_TRIANGLE_COUNT        ((LEASH_NODE_COUNT + 1) * 4)
@@ -150,7 +153,7 @@ void Leash::Update(LHPoint* start, LHPoint* end, float dt)
 	               CLAMPED(end->z, LEASH_WORLD_MIN, LEASH_WORLD_MAX));
 	if (dt < 0.0f)
 		dt = 0.0f;
-	int     steps = 1 - (int)(dt * LEASH_STEP_RATE);
+	int     steps = (int)(dt / LEASH_MOTION_STEP) + 1;
 	float   stepScale = 1.0f / steps;
 	LHPoint startStep = (newStart - Start) * stepScale;
 	LHPoint endStep = (newEnd - End) * stepScale;

@@ -46,7 +46,8 @@ public:
 	bool32_t      Enabled;      /* 0x17c */
 	uint32_t      SeedId;
 	HELP_TEXT     PickUpToolTip; /* 0x184 */
-	uint8_t       field_0x188[0x8];
+	uint32_t      field_0x188;
+	bool32_t      CastableInFight; /* 0x18c */
 
 	// Static data
 
@@ -103,7 +104,7 @@ public:
 	GMagicInfo* GetMagicInfo(GESTURE_TYPE gesture) const;
 
 	// Out of line: LoadBinary at 0042f620, Load at 0042f5b0.
-	INFO_DATA_BLOCK(Gesture, field_0x188)
+	INFO_DATA_BLOCK(Gesture, CastableInFight)
 	INFO_DERIVED_LOADERS(43, "SpellSeedInfo.h", GObjectInfo)
 
 	// BW1W120 0072b170 BW1M119 01535af0

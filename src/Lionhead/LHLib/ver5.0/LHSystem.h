@@ -193,6 +193,10 @@ struct LHSystem;
 // BW1W120 00e85040 BW1M119 01380f98 (LHCombined Release)
 extern LHSystem LHSys;
 
+#ifdef VERSION_BW1W130
+class CP5DLL;
+
+#endif
 struct LHSystem
 {
 	HINSTANCE  HInstance; /* 0x0  application instance */
@@ -219,6 +223,7 @@ struct LHSystem
 #ifdef VERSION_BW1W130
 	// Static members
 
+	static CP5DLL   Glove;
 	static bool32_t GloveActive;
 #endif
 

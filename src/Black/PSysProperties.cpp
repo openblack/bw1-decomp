@@ -14,6 +14,7 @@
 #include "PSysBaseModifiers.h" /* For the rule base classes and float providers */
 #include "PSysEvents.h"        /* For the event conditions */
 #include "PSysFileData.h"      /* For class PSysFileData */
+#include "PSysGesture.h"       /* For UR_GesturingRecognised */
 #include "PSysRules.h"         /* For the concrete rules */
 #include "LandscapeCollide.h"
 
@@ -32,6 +33,7 @@ enum PSYS_PROPERTIES_PADDING
 enum PSYS_PROPERTIES_PADDING
 {
 	PSYS_PROPERTIES_PADDING_0,
+#ifndef VERSION_BW1WCI
 	PSYS_PROPERTIES_PADDING_1,
 	PSYS_PROPERTIES_PADDING_2,
 	PSYS_PROPERTIES_PADDING_3,
@@ -39,6 +41,7 @@ enum PSYS_PROPERTIES_PADDING
 	PSYS_PROPERTIES_PADDING_5,
 	PSYS_PROPERTIES_PADDING_6,
 	PSYS_PROPERTIES_PADDING_7,
+#endif
 };
 #endif
 
