@@ -38,7 +38,8 @@ static const float RadiusScale = 1.0f;
 static const float HeatCapacityScale = 0.0625f;
 
 GMagicFireBallInfo GMagicFireBallInfo::Infos[MAGIC_FIREBALL_TYPE_LAST];
-static uint32_t    UnusedStatic = 0;
+// BW1W120 00d4e6d4 BW1M119 null
+static uint32_t UnusedStatic = 0;
 
 void MagicFireBall::DrawAllCollisions()
 {
