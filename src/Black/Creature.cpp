@@ -858,11 +858,7 @@ void Creature::SetToZero()
 	BeforeHandInteractState = CREATURE_HAND_INTERACT_STATE_NORMAL;
 	bubble = NULL;
 	bubble = NEW(746) Bubble();
-#ifdef VERSION_BW1WCI
-	bubble->SetDefaultSizes(250.0f, 300.0f, 19.0f);
-#else
-	bubble->SetDefaultSizes(250.0f, 100.0f, 19.0f);
-#endif
+	bubble->SetDefaultSizes(CREATURE_BUBBLE_WIDTH, CREATURE_BUBBLE_HEIGHT, CREATURE_BUBBLE_TEXT_SIZE);
 	Invisible = false;
 	field_0x10d0 = 0;
 	SubActionAgendaSaved = false;
