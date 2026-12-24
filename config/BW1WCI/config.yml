@@ -1240,6 +1240,11 @@ add_relocations:
   - source: 0x004840BE
     type: x86_rel32
     target: '_wcsdup'
+# Creature::FindSuitableActionToRemoveObstacle compares the Desire pointer one past the magic table.
+  - source: 0x00488AFC
+    type: x86_abs32
+    target: '?MagicActionKnownAboutInfo@CreatureMagicActionKnownAboutEntry@@2PAV1@A'
+    addend: 0x1390
 # Creature: references from code no function symbol covers.
   - source: 0x0048900C
     type: x86_abs32

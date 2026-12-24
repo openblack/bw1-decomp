@@ -1379,6 +1379,11 @@ add_relocations:
   - source: 0x0047B91E
     type: x86_rel32
     target: '_wcsdup'
+# Creature::FindSuitableActionToRemoveObstacle compares the Desire pointer one past the magic table.
+  - source: 0x0047FECD
+    type: x86_abs32
+    target: '?MagicActionKnownAboutInfo@CreatureMagicActionKnownAboutEntry@@2PAV1@A'
+    addend: 0x12B0
 # LH3DCreature::StateAction's jump table (dtk misses it): one entry per case block.
   - source: 0x004898BC
     type: x86_abs32

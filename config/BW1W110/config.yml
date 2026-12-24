@@ -633,6 +633,11 @@ add_relocations:
     type: x86_abs32
     target: '?GoToLastSpecifiedPos@Creature@@QAEXPAVCreatureBelief@@J@Z'
 
+# Creature::FindSuitableActionToRemoveObstacle compares the Desire pointer one past the magic table.
+  - source: 0x0047CB8D
+    type: x86_abs32
+    target: '?MagicActionKnownAboutInfo@CreatureMagicActionKnownAboutEntry@@2PAV1@A'
+    addend: 0x12B0
 # Creature: references from code no function symbol covers.
   - source: 0x0047D07C
     type: x86_abs32
