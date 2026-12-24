@@ -25,6 +25,8 @@ public:
 	float GetTotalDistance() const;
 	// BW1W120 0068c140 BW1M119 inlined
 	void GetUnitSquareRegion(LHRegionF* region);
+	// BW1W120 0068c330 BW1M119 inlined
+	long GetNumPoints() const;
 	// BW1W120 0068c340 BW1M119 0140da40
 	void LoadFromFile(GESTURE_TYPE type);
 	// BW1W120 0068c1d0 BW1M119 0140e130

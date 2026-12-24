@@ -94,4 +94,18 @@ struct LH3DColor
 	     8 |                                                                                                           \
 	 ((color) & 0xff000000))
 
+// Scales every channel, alpha included, by scale/256.
+#define LH3D_SCALE_COLOR_AND_ALPHA(color, scale)                                                                       \
+	((((((((color) >> 8) & 0xff0000) * (scale) & 0xff00ffff) | (((color) >> 8) & 0xff00) * (scale)) & 0xffff00ff) |    \
+	  (((color) >> 8) & 0xff) * (scale)) &                                                                             \
+	     0xffffff00 |                                                                                                  \
+	 (((color) & 0xff) * (scale)) >> 8)
+
+// Scales the four channels of color in place by scale/256.
+#define LH3D_SCALE_COLOR_CHANNELS(color, scale)                                                                        \
+	(color).a = (color).a * (scale) >> 8;                                                                              \
+	(color).r = (color).r * (scale) >> 8;                                                                              \
+	(color).g = (color).g * (scale) >> 8;                                                                              \
+	(color).b = (color).b * (scale) >> 8
+
 #endif /* BW1_DECOMP_LH3D_COLOR_INCLUDED_H */

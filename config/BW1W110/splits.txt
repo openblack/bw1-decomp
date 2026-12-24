@@ -2478,19 +2478,19 @@ Black/PSysGeom.cpp:
 	.rdata      start:0x00926474 end:0x009266E0
 	.rdata$r    start:0x009A3A10 end:0x009A3C6C
 	.CRT$XCU    start:0x009B6E04 end:0x009B6E14 align:4
-	.data       start:0x00BF1698 end:0x00BF1918
+	.data       start:0x00BF1698 end:0x00BF17C8
 	.bss        start:0x00D3D400 end:0x00D3D430
 
 Black/PSysGesture.cpp:
-	.text       start:0x0067D000 end:0x00681DC0
+	.text       start:0x0067D000 end:0x00681E80
 	.rdata      start:0x009266E0 end:0x00926A48
 	.rdata$r    start:0x009A3C70 end:0x009A3E24
 	.CRT$XCU    start:0x009B6E14 end:0x009B6E58 align:4
-	.data       start:0x00BF1918 end:0x00BF1A30
+	.data       start:0x00BF17C8 end:0x00BF1A30
 	.bss        start:0x00D3D430 end:0x00D3D864
 
 Black/PSysHandFX.cpp:
-	.text       start:0x00681DC0 end:0x00683D70
+	.text       start:0x00681E80 end:0x00683D70
 	.rdata      start:0x00926A48 end:0x00926BBC
 	.rdata$r    start:0x009A3E28 end:0x009A3EE4
 	.CRT$XCU    start:0x009B6E58 end:0x009B6E68 align:4
