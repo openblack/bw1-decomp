@@ -4289,17 +4289,28 @@ void Creature::RespondToEmergencies()
 			ForceActivityAndForceAction(CREATURE_DESIRE_TO_RESTORE_HEALTH, NULL, CREATURE_DRINK_FROM_THE_SEA,
 			                            mind->GetBeliefAboutObject(this), NULL, true, true);
 		}
+#ifdef VERSION_BW1W100
+		mind->agenda.CommandState.Commanded = true;
+#endif
 		CreatureAgenda& agenda = mind->agenda;
 		if (agenda.CurrentPlan.IsValid() && agenda.SubActionAgenda.IsValid())
 		{
+#ifndef VERSION_BW1W100
 			mind->agenda.CommandState.Commanded = true;
+#endif
 			RespondingToEmergency = true;
 			return;
 		}
 	}
 	else if (GetLife() < CREATURE_LOW_LIFE)
 	{
+#ifdef VERSION_BW1WCI
+		float life = GetLife();
+#endif
 		mind->SetCheatDominantDesire(CREATURE_DESIRE_TO_RESTORE_HEALTH, CREATURE_LOW_LIFE_DESIRE_SECONDS, true);
+#ifdef VERSION_BW1WCI
+		SetLife(life);
+#endif
 		RespondingToEmergency = true;
 		return;
 	}
@@ -4310,7 +4321,12 @@ void Creature::RespondToEmergencies()
 	                     : (float)mind->learning.NumTimesMagicActionSeen[MAGIC_TYPE_WATER] /
 	                           NumTimesMagicActionMustBeSeenBeforeItIsLearnt(MAGIC_TYPE_WATER);
 	Town* town = Pos.GetNearestTown(CREATURE_TOWN_ON_FIRE_RANGE);
-	if (town != NULL && mind->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_MAGIC, MAGIC_TYPE_WATER) &&
+	if (town == NULL)
+	{
+		return;
+	}
+	CreatureMental* mental = mind;
+	if (mental->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_MAGIC, MAGIC_TYPE_WATER) &&
 	    progress > CREATURE_MIN_WATER_SPELL_PROGRESS && HasEnoughEnergyToCastSpell(MAGIC_TYPE_WATER) &&
 	    mind->desires.IsActivated(CREATURE_DESIRE_COMPASSION) &&
 	    !mind->desires.IsSuppressed(CREATURE_DESIRE_COMPASSION) &&
@@ -4643,6 +4659,12 @@ CREATURE_ACTION Creature::FindSuitableActionToRemoveObstacle(Object* object)
 	{
 		return NO_ACTION_SPECIFIED;
 	}
+#ifdef VERSION_BW1WCI
+	if (object->IsCreature(this))
+	{
+		return CREATURE_TELL_CREATURE_TO_GO_AWAY;
+	}
+#endif
 	if (object->CanBePickedUpByCreature(this))
 	{
 		return CREATURE_THROW_AROUND;
@@ -4653,7 +4675,8 @@ CREATURE_ACTION Creature::FindSuitableActionToRemoveObstacle(Object* object)
 	}
 	for (unsigned long i = 0; i < MAGIC_TYPE_LAST; i++)
 	{
-		if (mind->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_MAGIC, i))
+		CreatureMental* mental = mind;
+		if (mental->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_MAGIC, i))
 		{
 			CREATURE_ACTION action = CreatureMagicActionKnownAboutEntry::MagicActionKnownAboutInfo[i].MimickingAction;
 			if (action != NO_ACTION_SPECIFIED &&
