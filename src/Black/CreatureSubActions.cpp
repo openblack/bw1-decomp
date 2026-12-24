@@ -80,6 +80,20 @@
 #include <math.h>
 #include <windows.h> /* For max, min */
 
+#if defined(VERSION_BW1W100)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - ((line) < 4569 ? 2 : 12))
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line)                                                                                            \
+	((line) + ((line) < 1481   ? 1                                                                                     \
+	           : (line) < 3347 ? 88                                                                                    \
+	           : (line) < 3538 ? 100                                                                                   \
+	           : (line) < 3615 ? 109                                                                                   \
+	           : (line) < 4970 ? 170                                                                                   \
+	                           : 179))
+#endif
+
 #pragma warning(disable : 4716)
 
 #define CREATURE_THROW_TIME(distance) ((float)sqrt((distance) / OBJECT_GRAVITY))
