@@ -52,7 +52,11 @@ bool32_t                       ChallengeRoom::ButtonHighlighted;
 bool32_t                       ChallengeRoom::ScrollSubMeshShown;
 SubmeshName*                   ChallengeRoom::ScrollSubMesh;
 
+// BW1W120 007843f0 BW1M119 inlined
 static void FindTextureFilenameHiRes(char* path, unsigned long index);
+// BW1W120 00784410 BW1M119 inlined
+static void FindTextureFilenameHiResAlpha(char* path, unsigned long index);
+// BW1W120 00784430 BW1M119 inlined
 static void FindTextureFilenameLoRes(char* path, unsigned long index);
 
 ChallengeRoom::ChallengeRoom() : PictureRoomBase("Challenge Room")
