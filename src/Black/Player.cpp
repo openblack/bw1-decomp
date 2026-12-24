@@ -1234,7 +1234,7 @@ unsigned long GPlayer::GetPlayerTotemForTown()
 {
 	if (creature.Get() != NULL)
 	{
-		return creature->GetInfo()->field_0x344;
+		return creature->GetInfo()->TownTotemMesh;
 	}
 	return 0xfa;
 }
