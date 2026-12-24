@@ -71,6 +71,9 @@ class GameOSFile;
 #define COMPUTER_PLAYER_SPELL_MAX_TURNS_TO_CREATE  2000.0f
 #define COMPUTER_PLAYER_LEASH_HEIGHT_SCALE         10.0f
 #define COMPUTER_PLAYER_LEASH_DISTANCE             200.0f
+#define COMPUTER_PLAYER_FOOD_SEARCH_CELLS          15
+#define COMPUTER_PLAYER_WORSHIPPER_RATIO_MIN_COUNT 0.0001f
+#define COMPUTER_PLAYER_DIRECT_PREFIX              "DIRECT"
 
 class GComputerAttitudeToPlayer : public GameThing
 {
@@ -344,6 +347,16 @@ public:
 	float FindSpellIconAndReturnDesireToCast(CPDesireNode& node, MAGIC_TYPE type, const MapCoords& pos);
 	// BW1W120 00664a50 BW1M119 014c7170
 	float GetSpellAvailableTimeDesireAndIcon(MAGIC_TYPE type, WorshipSpellIcon** icon);
+	// BW1W120 00664910 BW1M119 null
+	float GetSpellChargeDesireAndIcon(MAGIC_TYPE type, WorshipSpellIcon** icon);
+	// BW1W120 00664c20 BW1M119 null
+	GPlayer* FindPlayerWithBestAttitude(CPDesireNode& node);
+	// BW1W120 00664c90 BW1M119 null
+	Object* FindFoodNearHand(CPDesireNode& node);
+	// BW1W120 00664d80 BW1M119 null
+	bool32_t fn_00664D80(CPDesireNode& node);
+	// BW1W120 00664d90 BW1M119 null
+	bool32_t fn_00664D90(CPDesireNode& node);
 	// BW1W120 00665cf0 BW1M119 014c8a90
 	void AddSpellCast(Spell* spell);
 	// BW1W120 006669d0 BW1M119 014c7410
@@ -564,17 +577,23 @@ public:
 	// BW1W120 00664b40 BW1M119 014c6fe0
 	float FindPlayerToDefeatAndReturnHowSensibleToDefeat(CPDesireNode& node);
 	// BW1W120 006642b0 BW1M119 014c5ba0
-	void LoadPersonalltyTree(char* file_name);
+	bool LoadPersonalltyTree(char* file_name);
 	// BW1W120 00664000 BW1M119 014c6210
-	void SetPersonality(char* name, float value);
+	bool SetPersonality(char* name, float value);
 	// BW1W120 00664040 BW1M119 014c6140
-	void SetSuppression(char* name, float value);
+	bool SetSuppression(char* name, float value);
 	// BW1W120 00664240 BW1M119 014c5c70
-	void SavePersonalltyTree(char* file_name);
+	bool SavePersonalltyTree(char* file_name);
 	// BW1W120 00663bb0 BW1M119 014c6820
-	void QueueAction(char* action, GameThing* object, GameThing* target);
+	bool32_t QueueAction(char* action, GameThing* object, GameThing* target);
 	// BW1W120 00663be0 BW1M119 014c66a0
-	void ForceAction(char* action, GameThing* object, GameThing* target, float value);
+	bool ForceAction(char* action, GameThing* object, GameThing* target, float desire);
+	// BW1W120 00663cb0 BW1M119 null
+	bool ForceAction(char* action, GameThing* object, float value, float desire);
+	// BW1W120 00663cf0 BW1M119 null
+	bool ForceAction(char* action, GameThing* object, LHPoint point, float desire);
+	// BW1W120 00663d40 BW1M119 null
+	bool ForceAction(char* action, GameThing* object, MAGIC_TYPE magic_type, float desire);
 	// BW1W120 00664b00 BW1M119 014c70e0
 	float GetAttitudeToPlayer(GPlayer* player);
 	// BW1W120 00664b20 BW1M119 014c7050
@@ -763,7 +782,7 @@ public:
 	char                             Name[0x104];
 	GameThing*                       Target;
 	GameThing*                       Target2;
-	uint32_t                         field_0x120;
+	uint32_t                         QueuedTurn; /* 0x120 */
 	LHListNode<GComputerPlayerQueue> next;
 
 	// Override methods
@@ -781,7 +800,15 @@ public:
 
 	// BW1W120 00561bf0 BW1M119 inlined
 	GComputerPlayerQueue() {}
+	// BW1W120 00664320 BW1M119 014c5ab0
+	GComputerPlayerQueue(char* name, GameThing* object, GameThing* target);
 
+	// BW1W120 00664390 BW1M119 014c5920
+	void Add(GComputerPlayer& player);
+	// BW1W120 006643d0 BW1M119 014c57f0
+	void Remove(GComputerPlayer& player);
+	// BW1W120 00664420 BW1M119 014c56f0
+	static GComputerPlayerQueue* Create(GComputerPlayer& player, char* name, GameThing* object, GameThing* target);
 	// BW1W120 00664470 BW1M119 014c5680
 	void Destroy(GComputerPlayer& player);
 	// BW1W120 006644d0 BW1M119 01070f80
@@ -1296,9 +1323,25 @@ public:
 	// BW1W120 006562a0 BW1M119 014b2170
 	CPDesireNodeInfo* GetInfo() const;
 	// BW1W120 006563d0 BW1M119 014b2120
-	bool32_t IsChildren();
+	bool IsChildren();
+	// BW1W120 inlined BW1M119 014c6660
+	CPDesireNode* GetParent() { return Parent; }
+	// BW1W120 inlined BW1M119 inlined
+	char* GetName() { return GetInfo()->Name; }
 	// BW1W120 006563e0 BW1M119 014b20a0
 	bool32_t PerformDecidedAction(GComputerPlayer* player);
+	// BW1W120 00663da0 BW1M119 014c6490
+	bool ForceAction(GComputerPlayer* player, GameThing* object, GameThing* target, float desire);
+	// BW1W120 00663ea0 BW1M119 014c62e0
+	bool ForceAction(GComputerPlayer* player, GameThing* object, LHPoint point, float desire);
+	// BW1W120 00663f60 BW1M119 null
+	bool ForceAction(GComputerPlayer* player, GameThing* object, float value, float desire);
+	// BW1W120 006640a0 BW1M119 014c5f80
+	CPDesireNode* FindDesireNode(char* name, unsigned long& index);
+	// BW1W120 00664160 BW1M119 014c5e60
+	bool SaveNode(GameOSFile& file);
+	// BW1W120 006641d0 BW1M119 014c5d40
+	bool LoadNode(GameOSFile& file);
 	// BW1W120 00655d10 BW1M119 null
 	void SetEnabledOfTree(bool32_t enabled);
 	// BW1W120 00655fd0 BW1M119 null
@@ -1388,6 +1431,8 @@ public:
 	bool32_t PerformDecidedAction(GComputerPlayer* player);
 	// BW1W120 00656980 BW1M119 014b1400
 	float NewProcessOneGameTurn(GComputerPlayer* player);
+	// BW1W120 00664080 BW1M119 014c60d0
+	CPDesireNode* FindDesireNode(char* name, unsigned long index);
 };
 
 #endif /* BW1_DECOMP_PLAYER_COMPUTER_INCLUDED_H */

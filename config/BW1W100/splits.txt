@@ -2258,17 +2258,18 @@ Black/PlayerComputerInfo.cpp:
 	.bss        start:0x00C68E28 end:0x00C6CAA4
 
 Black/PlayerComputerInterface.cpp:
-	.text       start:0x0060E930 end:0x0060F8C0
+	.text       start:0x0060E930 end:0x0060F890
 	.rdata      start:0x0086EF24 end:0x0086EF30
-	.CRT$XCU    start:0x008F6C88 end:0x008F6C98 align:4
-	.data       start:0x00B25440 end:0x00B25448
-	.bss        start:0x00C6CAA4 end:0x00C6CAC0
+	.CRT$XCU    start:0x008F6C88 end:0x008F6C94 align:4
+	.data       start:0x00B25440 end:0x00B25494
+	.bss        start:0x00C6CAA4 end:0x00C6CAB4
 
 Black/PlayerComputerReact.cpp:
-	.text       start:0x0060F8C0 end:0x00610260
+	.text       start:0x0060F890 end:0x00610260
 	.rdata      start:0x0086EF30 end:0x0086EF40
-	.CRT$XCU    start:0x008F6C98 end:0x008F6C9C align:4
-	.data       start:0x00B25448 end:0x00B254F4
+	.CRT$XCU    start:0x008F6C94 end:0x008F6C9C align:4
+	.data       start:0x00B25494 end:0x00B254F4
+	.bss        start:0x00C6CAB4 end:0x00C6CAC0
 
 Black/PlayerComputerSpell.cpp:
 	.text       start:0x00610260 end:0x00611280
