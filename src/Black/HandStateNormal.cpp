@@ -32,13 +32,14 @@
 #include "SpellIcon.h"        /* For SpellIcon */
 #include "Utils.h"            /* For GUtils */
 
+// BW1W120 00d14048 BW1M119 null
 static int Unused = 0;
 
-// BW1W120 00d13f30
+// BW1W120 00d13f30 BW1M119 01b19ec0
 extern LHPoint HandLandPos;
-// BW1W120 00d13f3c
+// BW1W120 00d13f3c BW1M119 01b19ecc
 extern int GiveToCreatureTimeLeft;
-// BW1W120 00d13f4c
+// BW1W120 00d13f4c BW1M119 01b19ebc
 extern float HeldObjectHeight;
 
 HandStateNormal::HandStateNormal(CHand* hand) : HandState(hand)
@@ -51,10 +52,12 @@ bool HandStateNormal::AllowCameraTricons()
 	return true;
 }
 
+// BW1W120 00d13fb0 BW1M119 01b19f1c
 static Zoomer3d UpZoomer;
-static Zoomer   DistanceFromViewZoomer;
-LHPoint         FightIntersectionPos;
-bool32_t        FightIntersectionPosPending = false;
+// BW1W120 00d13f80 BW1M119 01b19eec
+static Zoomer DistanceFromViewZoomer;
+LHPoint       FightIntersectionPos;
+bool32_t      FightIntersectionPosPending = false;
 
 void HandStateNormal::Enter()
 {
@@ -65,11 +68,13 @@ void HandStateNormal::Enter()
 	DistanceFromViewZoomer.SetPosition(Hand->DistanceFromView);
 }
 
+// BW1W120 00d13f60 BW1M119 01b19ed0
 LHPoint HandUp;
 
 void ObtainRequiredHandPosition(CHand* hand, float dt, float tilt, float& unused, LHPoint& hand_pos, LHPoint& up,
                                 int& anim, bool use_camera_tricons, bool keep_clear_of_land)
 {
+	// BW1W120 00bf01cc BW1M119 01974924
 	static bool32_t firstTime = true;
 
 	if (firstTime)
@@ -342,8 +347,11 @@ void ObtainRequiredHandPosition(CHand* hand, float dt, float tilt, float& unused
 	                 : bubble != NULL ? gameInterface->GetHandRenderCollide().GetBubbleDistance()
 	                                  : (cameraPos - pos).GetNorme() - distanceOffset;
 
+	// BW1W120 00bf01d0
 	static float normalZoomTime = 0.28f;
+	// BW1W120 00bf01d4
 	static float fightZoomTime = 2.0f;
+	// BW1W120 00bf01d8
 	static float approachZoomTime = 0.1f;
 
 	double currentDistance = DistanceFromViewZoomer.GetCurrentValue();
