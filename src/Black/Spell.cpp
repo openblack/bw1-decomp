@@ -423,6 +423,12 @@ bool32_t Spell::ProcessMaintainRequest()
 			GLandscape::ConvertLandscapePointToMapCoord(ProcessInfo.GesturePosition, SpellCastPos);
 			if (!IsCastRuleOKAtPos())
 			{
+#ifdef VERSION_BW1W100
+				if (SpellSeedLink.Get() != NULL && SpellSeedLink->StoreChantsAndAgeFromSpell() != true)
+				{
+					CloseDown();
+				}
+#else
 				GInterfaceStatus* status = GetInterfaceStatus();
 				if (status != NULL && status == GGame::g_game->MyInterfaceStatus())
 				{
