@@ -81,6 +81,10 @@
 #elif defined(VERSION_BW1W110)
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) - ((line) < 231 ? 1 : (line) < 1009 ? 2 : (line) < 1899 ? 10 : 15))
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line)                                                                                            \
+	((line) - ((line) < 231 ? 1 : (line) < 1009 ? 2 : (line) < 1899 ? 0 : (line) < 2840 ? 5 : (line) < 3293 ? 1 : 0))
 #endif
 
 // BW1W120 0099a1f0
