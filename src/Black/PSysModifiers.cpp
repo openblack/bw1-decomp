@@ -1447,16 +1447,16 @@ void UR_OrientWithVelocity::ModifyAtomCore(AtomCore* core) const
 		data->SmoothedVelocity = core->Velocity;
 		data->SpinAngle = PSysManager::PSysFloatRand(TWO_PI);
 	}
-	data->SmoothedVelocity += (core->Velocity - data->SmoothedVelocity) * SmoothFactor;
-	LHPoint up = LHPoint(0.0f, 1.0f, 0.0f) * ProportionDefault;
-	LHPoint direction = up + data->SmoothedVelocity * -1.0f;
+	LHPoint velocity = core->Velocity;
+	data->SmoothedVelocity += (velocity - data->SmoothedVelocity) * SmoothFactor;
+	LHPoint direction = data->SmoothedVelocity * -1.0f + LHPoint(0.0f, 1.0f, 0.0f) * ProportionDefault;
 	if (direction.Normalize() != 0.0f)
 	{
 		float    yaw = atan2f(direction.z, direction.x);
-		float    pitch = HALF_PI_F - atan2f(direction.y, sqrtf(direction.x * direction.x + direction.z * direction.z));
+		float    pitch = atan2f(direction.y, sqrtf(direction.x * direction.x + direction.z * direction.z));
 		LHMatrix matrix;
 		matrix.SetIdentity();
-		matrix.PostRotateZ(pitch);
+		matrix.PostRotateZ(HALF_PI_F - pitch);
 		matrix.PostRotateY(yaw);
 		matrix.RotateY(fmodf(core->GetAtomAge() * SpinSpeed + data->SpinAngle, TWO_PI));
 		core->SetRotationMatrix(matrix);
