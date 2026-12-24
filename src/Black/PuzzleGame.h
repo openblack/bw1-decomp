@@ -186,6 +186,11 @@ public:
 	Chess();
 };
 
+struct TotemLinks
+{
+	int HeightChange[PUZZLE_TOTEM_COUNT];
+};
+
 class PuzzleGame : public GameThingWithPos
 {
 public:
@@ -306,7 +311,7 @@ public:
 	// BW1W120 006da350 BW1M119 0112f920
 	void InitTotem();
 	// BW1W120 006da520 BW1M119 inlined
-	const int (*GetTotemLinkTable())[PUZZLE_TOTEM_COUNT];
+	const TotemLinks* GetTotemLinkTable();
 	// BW1W120 006dab00 BW1M119 inlined
 	const char (*GetMaze())[PUZZLE_FENCE_GRID_SIZE];
 	// BW1W120 006dab60 BW1M119 inlined
