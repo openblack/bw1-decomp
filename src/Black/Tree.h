@@ -164,7 +164,7 @@ public:
 	// BW1W120 0074b7b0 BW1M119 0115f870
 	virtual float GetWoodValue();
 	// BW1W120 0074c390 BW1M119 0115df70
-	virtual float ApplyWaterSpell(SpellWater* param_1);
+	virtual float ApplyWaterSpell(SpellWater* spell);
 	// BW1W120 0055d8f0 BW1M119 01161870
 	virtual bool32_t IsResourceStore(RESOURCE_TYPE type) { return false; }
 	// BW1W120 0074b820 BW1M119 0115f7f0
