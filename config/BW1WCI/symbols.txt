@@ -47503,7 +47503,6 @@ _StartSystemMarker = .data:0x00C6F400; // type:object size:0x84 scope:local
 ??_C@_0FL@EPAI@SOFTWARE?2Microsoft?2Windows?2Curre@ = .data:0x00C6F530; // type:object size:0x5B scope:global data:string
 ??_C@_07HGKM@LogFile?$AA@ = .data:0x00C6F58C; // type:object size:0x8 scope:global data:string
 ??_C@_0DF@IDAL@You?5need?5DirectX?57?5or?5greater?5to@ = .data:0x00C6F594; // type:object size:0x35 scope:global data:string
-lbl_00C6F5C8 = .data:0x00C6F5C8; // type:object size:0x4
 ??_C@_05CKBG@Error?$AA@ = .data:0x00C6F5CC; // type:object size:0x6 scope:global data:string
 ??_C@_02MHMJ@?$CFu?$AA@ = .data:0x00C6F5D4; // type:object size:0x3 scope:global data:string comdat
 ??_C@_09CPJ@mpver?4txt?$AA@ = .data:0x00C6F5D8; // type:object size:0xA scope:global data:string
