@@ -2874,7 +2874,7 @@ void LH3DPrimitive::DrawSnow()
 			LH3DVertex* c = &vertices[triangle->C];
 			LHPoint     normal;
 			normal = a->normal + b->normal + c->normal;
-			normal *= InverseSquareRoot(normal.GetNormeSq());
+			normal *= InverseSquareRoot(normal.GetSquareNorm());
 
 			point->color = ScaleColor(snowColor, GetLightLevel(FloatToInt(g_vect_light * a->normal * LH3D_LIGHT_MAX)));
 			point->specular = LH3DMesh::g_specular;
@@ -3057,9 +3057,8 @@ void LH3DPrimitive::DrawSnow()
 				LHMatrix   inverse;
 				inverse.SetInverse(*matrix);
 				LHPoint sun = LH3DTech::g_sun_light_clipping;
-				LHPoint light;
-				TransformPointBy(&light, sun, &inverse);
-				float norm = light.GetNormeSq();
+				LHPoint light = inverse * sun;
+				float   norm = light.GetSquareNorm();
 				light *= InverseSquareRoot(norm);
 				for (int j = start; j < start + group->vertex_count; flags++, point++, vertex++, j++)
 				{
