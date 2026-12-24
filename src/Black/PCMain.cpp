@@ -689,6 +689,10 @@ int pc_main(int argc, char* argv[])
 #endif
 		slim::TbIME::DisableDefaultIme(LHSystem::GetScreen().MsWindowHandle);
 		PlayLogoScreens();
+#ifdef VERSION_BW1W130
+		Report3D("Initialise Glove\n");
+		LHSys.InitialiseGlove();
+#endif
 		LHResetFPU();
 		Report3D("InitialiseAudio\n");
 		GGlobal::Global.InitialiseAudio();
@@ -775,6 +779,9 @@ int pc_main(int argc, char* argv[])
 		}
 		FrontEnd::Close();
 		GGame::g_game->CloseOneTimeOnly();
+#ifdef VERSION_BW1W130
+		LHSys.CloseGlove();
+#endif
 	}
 	free_system();
 	return 0;
