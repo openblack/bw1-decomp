@@ -1683,7 +1683,11 @@ void GGame::ProcessGameCode()
 
 void GGame::ProcessGraphicsEngine(uint32_t unused_1, uint32_t unused_2)
 {
+#ifdef VERSION_BW1W130
+	ControlMap::UpdateDeltaPos();
+#else
 	ControlMap::MouseDelta = LHSystem::GetMouse().DeltaPos();
+#endif
 	camera->Update();
 	MyInterface()->PreDrawProcess();
 	Process3dEngine();
