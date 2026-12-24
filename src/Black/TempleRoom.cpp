@@ -132,7 +132,7 @@ void TempleRoom::DrawNameScrolls(int count, int fade, int highlighted, wchar_t**
 				SubmeshName& subMesh = subMeshNames->Names[NameScrollSubMeshes[i]];
 				wchar_t*     name = names[i];
 				LHMatrix     matrix = subMesh.Transform;
-				LHPoint      centre = (subMesh.BoxMin + subMesh.BoxMax) * 0.5f;
+				LHPoint      centre = (subMesh.BoxMax + subMesh.BoxMin) * 0.5f;
 				matrix.TransformPoint(centre);
 				matrix.NormaliseMatrixOnly();
 				LHPoint& rowY = matrix.GetVectorY();
@@ -140,16 +140,17 @@ void TempleRoom::DrawNameScrolls(int count, int fade, int highlighted, wchar_t**
 				rowY.y = -rowY.y;
 				rowY.z = -rowY.z;
 				matrix.GetPos() = centre;
-				int axisX = 1;
+				int   length = wcslen(name);
+				float size = size_scale * 2.1f;
+				float width = font->GetStringWidth(name, length, size, width_scale) * 0.8f;
+				int   axisX = 1;
 				if (RotateNameScrolls)
 				{
 					axisX = 0;
 				}
-				float     size = size_scale * 2.1f;
-				float     width = font->GetStringWidth(name, wcslen(name), size) * width_scale * 0.8f;
 				float     scale = width_scale * 0.8f;
-				float     x = width * -0.5f;
 				float     y = size * -0.5f;
+				float     x = width * -0.5f;
 				LH3DColor shadow(0, 0, 0, alpha);
 				font->DrawTextRawOriented(matrix, axisX, 2, name, wcslen(name), x, y - size_scale * 0.21f, -0.4f, size,
 				                          scale, &shadow, true, NULL);
@@ -368,11 +369,12 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 	if (sub_mesh != NULL)
 	{
 		matrix = sub_mesh->Transform;
-		LHPoint high = sub_mesh->BoxMax;
-		LHPoint low = sub_mesh->BoxMin;
+		LHPoint high, low;
+		high = sub_mesh->BoxMax;
+		low = sub_mesh->BoxMin;
 		matrix.TransformPoint(high);
 		matrix.TransformPoint(low);
-		LHPoint centre = (low + high) * 0.5f;
+		LHPoint centre = (high + low) * 0.5f;
 		matrix.NormaliseMatrixOnly();
 		LHMatrix inverse;
 		inverse.SetInverse(matrix);
@@ -392,6 +394,7 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 		widthScale = (float)fabs(localHigh.z - localLow.z) / ((256.0f / ScrollTextAreaWidth) * 256.0f);
 		heightScale = (float)fabs(localHigh.y - localLow.y) / ((256.0f / ScrollTextAreaHeight) * 256.0f);
 	}
+	wchar_t  token[16];
 	bool32_t done = false;
 	while (!done)
 	{
@@ -401,7 +404,6 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 		{
 			if (ScrollLine[0] == TEMPLE_ROOM_LINE_MARK_GESTURE || ScrollLine[0] == TEMPLE_ROOM_LINE_MARK_KEY)
 			{
-				wchar_t  token[16];
 				bool32_t isKey;
 				if (ScrollLine[0] == TEMPLE_ROOM_LINE_MARK_KEY)
 				{
@@ -417,12 +419,13 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 				{
 					if (sub_mesh != NULL)
 					{
-						float y = (float)ScrollLineHeight * row - (int)(offset % ScrollLineHeight);
+						float y = (float)ScrollLineHeight * row - offset % ScrollLineHeight;
 						if (y >= -(int)ScrollLineHeight && y <= 256.0f)
 						{
-							LHPoint position = matrix.GetPos() +
-							                   matrix.GetVectorZ() * ((left - TEMPLE_ROOM_SCROLL_CENTRE) * widthScale) +
-							                   matrix.GetVectorY() * ((y - TEMPLE_ROOM_SCROLL_CENTRE) * heightScale);
+							float   xOffset = (left - TEMPLE_ROOM_SCROLL_CENTRE) * widthScale;
+							float   yOffset = (y - TEMPLE_ROOM_SCROLL_CENTRE) * heightScale;
+							LHPoint position =
+								matrix.GetPos() + matrix.GetVectorZ() * xOffset + matrix.GetVectorY() * yOffset;
 							LHPoint topLeft = matrix.GetPos() +
 							                  matrix.GetVectorZ() * (-TEMPLE_ROOM_SCROLL_CENTRE * widthScale) +
 							                  matrix.GetVectorY() * (-TEMPLE_ROOM_SCROLL_CENTRE * heightScale);
@@ -450,7 +453,7 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 								LH3DColor shadow(0, 0, 0, 0xff);
 								float     size = abs(lineBottom - lineTop);
 								float     height = 0.0f;
-								float     tokenY = size + size + lineTop;
+								float     tokenY = lineTop + 2.0f * size;
 								if (isKey)
 								{
 									tokenY += size;
@@ -466,17 +469,16 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 			}
 			else
 			{
-				float textSize = ScrollLineHeight;
-				float width = font->GetStringWidth(ScrollLine, wcslen(ScrollLine), textSize);
-				left = (256.0f - width * (float)TEMPLE_ROOM_SCROLL_TEXT_ASPECT) * 0.5f;
+				float width = font->GetStringWidth(ScrollLine, wcslen(ScrollLine), ScrollLineHeight,
+				                                   TEMPLE_ROOM_SCROLL_TEXT_ASPECT);
+				left = (256.0f - width) * 0.5f;
 				if (ScrollLineCounter > firstLine)
 				{
-					float lineHeight = ScrollLineHeight;
-					float y = lineHeight * row - (int)(offset % ScrollLineHeight);
+					float y = (float)ScrollLineHeight * row - offset % ScrollLineHeight;
 					if (sub_mesh == NULL)
 					{
 						font->DrawText2Texture(pixels, TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH, ScrollLine, wcslen(ScrollLine),
-						                       left + 1.0f, y + 1.0f, lineHeight, TEMPLE_ROOM_SCROLL_TEXT_ASPECT,
+						                       left + 1.0f, y + 1.0f, ScrollLineHeight, TEMPLE_ROOM_SCROLL_TEXT_ASPECT,
 						                       TEMPLE_ROOM_SCROLL_SHADOW_COLOUR);
 						font->DrawText2Texture(pixels, TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH, ScrollLine, wcslen(ScrollLine),
 						                       left, y, ScrollLineHeight, TEMPLE_ROOM_SCROLL_TEXT_ASPECT,
@@ -484,7 +486,8 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 					}
 					else
 					{
-						font->GetStringWidth(ScrollLine, wcslen(ScrollLine), lineHeight);
+						font->GetStringWidth(ScrollLine, wcslen(ScrollLine), ScrollLineHeight,
+						                     TEMPLE_ROOM_SCROLL_TEXT_ASPECT);
 						if (y >= -(int)ScrollLineHeight && y <= 256.0f)
 						{
 							float aspect = widthScale * TEMPLE_ROOM_SCROLL_TEXT_ASPECT / heightScale;
