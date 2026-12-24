@@ -119,8 +119,14 @@ void LHMemoryLeak::LeakNode::GrabFunctionNamesFromDebugStack(LHDebugStack* debug
 		const char* name = debugStack->GetFunctionName(i);
 		char*       copy = NEW(63) char[strlen(name) + 1];
 		strcpy(copy, name);
-		LHLinkedList<char*>* list = allocStack ? &AllocStack : &DeleteStack;
-		list->AddToLast(copy);
+		if (allocStack)
+		{
+			AllocStack.AddToLast(copy);
+		}
+		else
+		{
+			DeleteStack.AddToLast(copy);
+		}
 	}
 }
 
