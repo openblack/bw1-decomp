@@ -3006,6 +3006,18 @@
 0x005DCB45 copy_run 0x005DC8BB  # InterfaceLeash
 0x005DCF22 copy_run 0x005DCB45  # InterfaceLeash
 0x005DD00A call_filler 0x004034F9 0xC3  # InterfaceLeash
+0x005DD731 padding_bytes e83551ffff5fb8010000e995fcffff  # InterfaceMessage
+0x005DD793 padding_bytes 5db8010000005b83e991ffffff  # InterfaceMessage
+0x005DD895 padding_bytes 0000b8010000e996ffffff  # InterfaceMessage
+0x005DDA56 padding_bytes 008bcde8cde935feffff  # InterfaceMessage
+0x005DDAB3 padding_bytes 010000005ec20800e996ffffff  # InterfaceMessage
+0x005DDCE7 padding_bytes 008bc75f5e5bc20c00  # InterfaceMessage
+0x005DDEE4 padding_bytes b8010000005b83c40cc20800  # InterfaceMessage
+0x005DE364 padding_bytes 5f5ec204005f33c05ec20400  # InterfaceMessage
+0x005DE4E3 padding_bytes 24efff5fb8010000005ec20400  # InterfaceMessage
+0x005DE601 padding_bytes 4858e85de3eaffb801000000c20400  # InterfaceMessage
+0x005DE644 padding_bytes 5bc204005f5e33c05bc20400  # InterfaceMessage
+0x005DE692 padding_bytes cfe8142007005f5ec3e9a4ffffff  # InterfaceMessage
 0x005E0D8B padding_bytes 005ec20400  # IpSpecialDialog
 0x005E0DB5 jmp_run 0x005E0D8B  # IpSpecialDialog
 0x005E0EAA call_filler 0x004034F9 0xC3  # IpSpecialDialog
