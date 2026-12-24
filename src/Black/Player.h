@@ -170,8 +170,10 @@ public:
 	static void UnsetupPlayers();
 	// BW1W120 0064d820 BW1M119 null
 	static unsigned long GetPlayerColour(unsigned long player_number);
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	// BW1W120 0064db40 BW1M119 null
 	static void HideGameOverDialogs();
+#endif
 
 	// Non-virtual methods
 
@@ -398,6 +400,7 @@ public:
 	unsigned long GetPlayerColour() const;
 	// BW1W120 0064d840 BW1M119 01496fc0
 	bool32_t SaveObject(LHOSFile& file, const MapCoords& coords);
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	// BW1W120 0064d950 BW1M119 null
 	unsigned long GetTotalWoodInStoragePits();
 	// BW1W120 0064d9b0 BW1M119 null
@@ -408,6 +411,7 @@ public:
 	void AddToCondition(int type, int value);
 	// BW1W120 0064daf0 BW1M119 null
 	void AddScoreHistory(float score);
+#endif
 	// BW1W120 0055da60 BW1M119 010345c0
 	GameStats* GetStats() { return game_stats; }
 	// BW1W120 inlined BW1M119 01086250

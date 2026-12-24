@@ -165,6 +165,7 @@ void Forest::Process()
 		if (chance < TurnsSinceTreeCreated * growth)
 		{
 			TurnsSinceTreeCreated = 0;
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 			Tree* tree = CreateNewTreeIfPossible();
 			if (tree != NULL)
 			{
@@ -174,6 +175,9 @@ void Forest::Process()
 					player->AddToCondition(WC_GROW_TREES, 1);
 				}
 			}
+#else
+			CreateNewTreeIfPossible();
+#endif
 		}
 	}
 }
