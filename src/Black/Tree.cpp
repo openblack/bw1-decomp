@@ -1,5 +1,6 @@
-#include "GameTimeConstants.h"
 #include "Tree.h"
+#include "TreeInfo.h"
+#include "GameTimeConstants.h"
 
 #include "ColourConstants.h"      /* For White */
 #include <chlasm/HelpTextEnums.h> /* For HELP_TEXT_* */
@@ -38,7 +39,6 @@
 #include "Global.h"
 #include "Landscape.h"
 #include "WorshipTotem.h"
-#include "TreeInfo.h"
 #include "Villager.h"
 
 #include <Lionhead/LH3DLib/development/LH3DIsland.h> /* For LH3DIsland */
@@ -84,17 +84,22 @@
 
 GTreeInfo GTreeInfo::Infos[TREE_INFO_LAST];
 
-static int   SwayTimer;
+// BW1W120 00da3a8c BW1M119 01a6ad2c
 static float SwayPhase[TREE_NUM_ANGLES];
+// BW1W120 00da3a4c BW1M119 01a6acec
 static float SwaySpeed[TREE_NUM_ANGLES];
-float        SwayX[TREE_NUM_ANGLES];
-float        SwayZ[TREE_NUM_ANGLES];
-static int   Brightness = -1;
-static float ForestSearchRadius = 25.0f;
+// BW1W120 00da5798 BW1M119 null
+static uint32_t UnusedStatic = 0;
+// BW1W120 00da579c BW1M119 01a6ace8
+static int SwayTimer = 0;
+float      SwayX[TREE_NUM_ANGLES];
+float      SwayZ[TREE_NUM_ANGLES];
+// BW1W120 00c22fa0 BW1M119 01736d6c
+static int Brightness = -1;
+// BW1W120 00da39c8 BW1M119 016d4680
 static float FireAlpha;
 
 static const float FlyingObjectBendAngle = PI_F * 0.15f;
-static const float FireAlphaCold = 230.0f;
 
 GBaseInfo* GTreeInfo::GetBaseInfo(uint32_t& num_infos)
 {
@@ -563,12 +568,13 @@ Object* Tree::EndPhysics(PhysicsObject* physics_object, bool insert_back_into_ma
 			{
 				status->GetInterface()->StartImmersion(IMMERSION_EFFECT_TYPE_PLANT_OBJECT, IMM_EFFECT_DONT_CHANGE);
 			}
-			int  count = 1000;
-			long spiralX = 1;
-			long spiralZ = 1;
+			static float forestSearchRadius = 25.0f;
+			int          count = 1000;
+			long         spiralX = 1;
+			long         spiralZ = 1;
 			for (; count != 0;)
 			{
-				if (GUtils::GetDistanceInMetres(Pos, searchPos) > ForestSearchRadius + 10.0f)
+				if (GUtils::GetDistanceInMetres(Pos, searchPos) > forestSearchRadius + 10.0f)
 				{
 					break;
 				}
@@ -576,7 +582,7 @@ Object* Tree::EndPhysics(PhysicsObject* physics_object, bool insert_back_into_ma
 				     object = object->GetMapChild(searchPos))
 				{
 					float distance = object->Pos.GetDistance(Pos) - object->Get2DRadius();
-					if (distance < ForestSearchRadius && (object->GetTown() != NULL || object->IsCitadelPart()))
+					if (distance < forestSearchRadius && (object->GetTown() != NULL || object->IsCitadelPart()))
 					{
 						nearBuilding = true;
 						if (object->GetTown() != NULL)
@@ -684,15 +690,17 @@ void Tree::SpecialDrawOnFire(bool selectable)
 		heat = (int)((GetTemperature() - GetCombustionTemperature()) * 255.0f /
 		             (maxTemperature - GetCombustionTemperature()));
 	}
-	uint32_t brightness = 50;
+	static const int   minBrightness = 50;
+	static const float coldAlpha = 230.0f;
+	uint32_t           brightness = minBrightness;
 	if (GetLife() > 0.9f)
 	{
-		brightness = (uint32_t)max(50.0f, 255.0f - (1.0f - GetLife()) * 2550.0f);
+		brightness = (uint32_t)max(minBrightness, 255.0f - (1.0f - GetLife()) * 2550.0f);
 	}
 	brightness = min(brightness, (uint32_t)Brightness);
 	unsigned long color = Game3dObject->color;
 	Game3dObject->color = LH3D_SCALE_COLOR(color, brightness);
-	FireAlpha = (255.0f - FireAlphaCold) * heat * (1.0f / 255.0f) + FireAlphaCold;
+	FireAlpha = (255.0f - coldAlpha) * heat * (1.0f / 255.0f) + coldAlpha;
 	FireAlpha = min(FireAlpha, 254.0f);
 	LH3DRender::g_b_active_g_alpha_ref = true;
 	LH3DRender::g_alpha_ref = (unsigned long)FireAlpha;
