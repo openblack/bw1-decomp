@@ -119,7 +119,7 @@ void CameraModeNew2Controller::Init(const LHPoint& origin, const LHPoint& focus)
 	Focus = focus;
 	Velocity = LHPoint(0.0f, 0.0f, 0.0f);
 	SpeedRamp = 0.0f;
-	DragState = 0;
+	DragState = CAMERA_NEW2_DRAG_STATE_NONE;
 	StartBlend(false, 1.0f);
 	UpdateAnglesFromFocus();
 	Heading.Current = Heading.Destination;
@@ -173,8 +173,7 @@ void CameraModeNew2Controller::UpdateAnglesFromFocus()
 	Origin = OriginSmoother.Current;
 	Heading.Destination = GetHeading(OriginSmoother.Destination, Focus);
 	Pitch.Destination = GetPitch(OriginSmoother.Destination, Focus);
-	FlyBlend = 0.0f;
-	AutoPitch = false;
+	ResetFlyBlend();
 	BasePitch = Pitch.Destination;
 	GetDirections(Heading.Current, Pitch.Current, &Forward, &FlatForward);
 }
@@ -287,11 +286,10 @@ void CameraModeNew2Controller::Update(float dt)
 	}
 	LHCoord mousePos = LHSys.mouse.EffectivePos;
 	LHSys.mouse.UpdateDeltaPos();
-	float zoom = LHSys.mouse.MouseWheelAccum * -0.0006f;
-	int   deltaY = -LHSys.mouse.AccumDelta.y;
-	int   deltaX = LHSys.mouse.AccumDelta.x;
-	LHSys.mouse.AccumDelta.x = 0;
-	LHSys.mouse.AccumDelta.y = 0;
+	float   zoom = LHSys.mouse.MouseWheelAccum * -0.0006f;
+	LHCoord delta = LHSys.mouse.AccumDelta;
+	delta.y = -delta.y;
+	LHSys.mouse.ClearDeltaPos();
 	if (GGame::g_game->control_map->IsActionPerformed(BINDABLE_ACTION_MOVE_FORWARDS))
 	{
 		zoom -= dt;
@@ -306,7 +304,7 @@ void CameraModeNew2Controller::Update(float dt)
 	bool32_t hit = LH3DIsland::RayCastFrom2DPoint(mousePos, &hitPoint.x, &hitPoint.z, false, 0.0f);
 	if (hit)
 	{
-		hitPoint.y = LH3DIsland::GetAltitude(LH3DMapCoords(hitPoint.x, hitPoint.z));
+		hitPoint.y = LH3DIsland::GetAltitude(hitPoint);
 	}
 	float hitDistance = 100.0f;
 	if (hit)
@@ -325,26 +323,26 @@ void CameraModeNew2Controller::Update(float dt)
 	float blend = fabs(FlyBlend);
 	CLAMP(blend, 0.0f, 1.0f);
 
-	if (DragState != 0)
+	if (DragState != CAMERA_NEW2_DRAG_STATE_NONE)
 	{
 		if (hit)
 		{
-			LHPoint away = Origin - hitPoint;
-			float   distance = away.Normalize();
-			DragDepth *= exp((HALF_PI_F - fabs(Pitch.Destination)) * ((float)deltaY / LHSys.screen.height) * 2);
+			float distance = (Origin - hitPoint).Normalize();
+			DragDepth *= exp((HALF_PI_F - fabs(Pitch.Destination)) * ((float)delta.y / LHSys.screen.height) * 2);
 			float turn = 0.0f;
 			float minDistance = fabs(Pitch.Destination) * 500.0 + 100.0;
-			if (distance < minDistance)
+			float range = distance;
+			if (range < minDistance)
 			{
-				distance = minDistance;
+				range = minDistance;
 			}
 			if (GGame::g_game->control_map->IsActionPerformed(BINDABLE_ACTION_MOVE_LEFT))
 			{
-				turn = -(minDistance * Params[CAMERA_NEW2_PARAM_KB_SPIN_SENS] * dt / distance);
+				turn = -(minDistance * Params[CAMERA_NEW2_PARAM_KB_SPIN_SENS] * dt / range);
 			}
 			if (GGame::g_game->control_map->IsActionPerformed(BINDABLE_ACTION_MOVE_RIGHT))
 			{
-				turn = minDistance * Params[CAMERA_NEW2_PARAM_KB_SPIN_SENS] * dt / distance;
+				turn = minDistance * Params[CAMERA_NEW2_PARAM_KB_SPIN_SENS] * dt / range;
 			}
 			Heading.Destination -= turn;
 		}
@@ -373,7 +371,7 @@ void CameraModeNew2Controller::Update(float dt)
 		}
 	}
 
-	if (zoom < 0.0f && DragState == 0)
+	if (zoom < 0.0f && DragState == CAMERA_NEW2_DRAG_STATE_NONE)
 	{
 		// Flying forward.
 		FlyPitch = Params[CAMERA_NEW2_PARAM_PITCH_SENS] * MouseY;
@@ -386,8 +384,7 @@ void CameraModeNew2Controller::Update(float dt)
 		if (FlyBlend < 0.0f)
 		{
 			BasePitch = Pitch.Destination;
-			FlyBlend = 0.0f;
-			AutoPitch = false;
+			ResetFlyBlend();
 		}
 		OriginSmoother.Blending = false;
 		if (SpeedRamp < 0.0f)
@@ -407,7 +404,7 @@ void CameraModeNew2Controller::Update(float dt)
 			AutoPitch = true;
 		}
 	}
-	else if (zoom > 0.0f && DragState == 0)
+	else if (zoom > 0.0f && DragState == CAMERA_NEW2_DRAG_STATE_NONE)
 	{
 		// Backing up.
 		OriginSmoother.Blending = false;
@@ -416,8 +413,7 @@ void CameraModeNew2Controller::Update(float dt)
 			if (FlyBlend > 0.0f)
 			{
 				BasePitch = Pitch.Destination;
-				FlyBlend = 0.0f;
-				AutoPitch = false;
+				ResetFlyBlend();
 			}
 			FlyBlend -= zoom * Params[CAMERA_NEW2_PARAM_INTO_BACKUP_SPEED];
 			if (FlyBlend < -1.0f)
@@ -462,50 +458,45 @@ void CameraModeNew2Controller::Update(float dt)
 		FlyBlend = -1.0f;
 	}
 
-	int     dragState = DragState;
-	LHPoint focus;
+	CAMERA_NEW2_DRAG_STATE dragState = DragState;
+	LHPoint                focus;
 	switch (DragState)
 	{
-	case 0:
+	case CAMERA_NEW2_DRAG_STATE_NONE:
 		if (handGrabbing && hit)
 		{
 			DragPoint = hitPoint;
-			dragState = 1;
-			LHPoint toHit = hitPoint - Origin;
-			DragDistance = sqrt(toHit.x * toHit.x + toHit.z * toHit.z + toHit.y * toHit.y);
-			DragDepth = LH3DTech::g_world_to_clipping._23 * DragPoint.y +
-			            LH3DTech::g_world_to_clipping._33 * DragPoint.z +
-			            LH3DTech::g_world_to_clipping._13 * DragPoint.x + LH3DTech::g_world_to_clipping._43;
+			dragState = CAMERA_NEW2_DRAG_STATE_LAND;
+			DragDistance = (hitPoint - Origin).GetNorme();
+			LHPoint clipped;
+			TransformPoint(clipped, DragPoint, LH3DTech::g_world_to_clipping);
+			DragDepth = clipped.z;
 			DragMousePos = mousePos;
 			OriginSmoother.Blending = false;
 		}
 		else
 		{
-			float speed = fabs(Velocity.DotProductInline(Forward));
+			float speed = fabs(Forward.DotProductInline(Velocity));
 			Heading.Destination += Params[CAMERA_NEW2_PARAM_TURN_SENS] * MouseX * blend * dt * speed * 2;
 			Velocity.Sub(sideDirection * blend * speed * MouseX * Params[CAMERA_NEW2_PARAM_AUTO_STRAFE_AMOUNT] * dt);
 		}
 		break;
-	case 1: {
+	case CAMERA_NEW2_DRAG_STATE_LAND: {
 		if (!handGrabbing)
 		{
-			dragState = 0;
+			dragState = CAMERA_NEW2_DRAG_STATE_NONE;
 		}
-		LHCoord centre;
-		centre.x = LHSys.screen.width / 2;
-		centre.y = LHSys.screen.height / 2;
+		LHCoord centre(LHSys.screen.width / 2, LHSys.screen.height / 2);
 		LHPoint centreRay;
 		LH3DTech::Get3DPointFromScreen(centre, centreRay, 10.0f);
-		LHCoord edge;
-		edge.x = LHSys.screen.width;
-		edge.y = LHSys.screen.height / 2;
+		LHCoord edge(LHSys.screen.width, LHSys.screen.height / 2);
 		LHPoint edgeRay;
 		LH3DTech::Get3DPointFromScreen(edge, edgeRay, 10.0f);
 		centreRay.Sub(LHPoint(LH3DTech::g_camera.pos));
 		edgeRay.Sub(LHPoint(LH3DTech::g_camera.pos));
 		centreRay.FastNormalizeInline();
 		edgeRay.FastNormalizeInline();
-		float halfWidth = tan(acos(edgeRay.x * centreRay.x + edgeRay.y * centreRay.y + edgeRay.z * centreRay.z));
+		float halfWidth = tan(acos(edgeRay * centreRay));
 		float halfHeight = LHSys.screen.height * halfWidth / LHSys.screen.width;
 		DragDepth += hitDistance * Params[CAMERA_NEW2_PARAM_KB_ZOOM_SENS] * zoom;
 		if (DragDepth < 5.0f)
@@ -514,17 +505,16 @@ void CameraModeNew2Controller::Update(float dt)
 		}
 		LHPoint look;
 		GetDirections(Heading.Destination, Pitch.Destination, &look, NULL);
-		look.FastNormalizeInline();
 		LHPoint up(0.0f, 1.0f, 0.0f);
 		LHPoint side;
 		side.CrossProduct(up, look);
+		look.FastNormalizeInline();
 		side.FastNormalizeInline();
 		LHPoint top;
 		top.CrossProduct(look, side);
-		float   distance = DragDepth;
-		LHPoint vertical = top * distance * halfHeight * MouseY * 2.0f;
-		focus = DragPoint - side * distance * halfWidth * MouseX * 2.0f + vertical;
-		Focus = focus;
+		LHPoint vertical = top * DragDepth * halfHeight * MouseY * 2.0f;
+		Focus = DragPoint - side * DragDepth * halfWidth * MouseX * 2.0f + vertical;
+		focus = Focus;
 		OriginSmoother.Destination = Focus - look * DragDepth;
 		if (DragDepth < 250.0f)
 		{
@@ -587,12 +577,10 @@ void CameraModeNew2Controller::Update(float dt)
 	Pitch.Update(dt);
 	UpdatePhysics(dt);
 
-	if (DragState != 0)
+	if (DragState != CAMERA_NEW2_DRAG_STATE_NONE)
 	{
-		LHPoint toFocus = OriginSmoother.Destination - focus;
-		Pitch.Destination =
-			-atan360(sqrt(toFocus.z * toFocus.z + toFocus.x * toFocus.x), OriginSmoother.Destination.y - focus.y);
-		Heading.Destination = atan360(focus.z - OriginSmoother.Destination.z, focus.x - OriginSmoother.Destination.x);
+		Pitch.Destination = GetPitch(OriginSmoother.Destination, focus);
+		Heading.Destination = GetHeading(OriginSmoother.Destination, focus);
 		LHPoint look;
 		GetDirections(Heading.Destination, Pitch.Destination, &look, NULL);
 		look.FastNormalizeInline();
@@ -602,8 +590,7 @@ void CameraModeNew2Controller::Update(float dt)
 			Pitch.Destination = -(PI_F / 2.3f);
 		}
 		BasePitch = Pitch.Destination;
-		FlyBlend = 0.0f;
-		AutoPitch = false;
+		ResetFlyBlend();
 	}
 	DragState = dragState;
 }

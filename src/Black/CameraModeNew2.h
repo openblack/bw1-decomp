@@ -43,6 +43,12 @@ enum CAMERA_NEW2_PARAM
 	_CAMERA_NEW2_PARAM_COUNT = 0x17
 };
 
+enum CAMERA_NEW2_DRAG_STATE
+{
+	CAMERA_NEW2_DRAG_STATE_NONE = 0x0,
+	CAMERA_NEW2_DRAG_STATE_LAND = 0x1
+};
+
 struct CameraModeNew2Param
 {
 	CAMERA_NEW2_PARAM Index;
@@ -64,32 +70,32 @@ static_assert(sizeof(CameraModeNew2Sphere) == 0x10, "Data type is of wrong size"
 
 struct CameraModeNew2Controller
 {
-	bool32_t             FlyingToTarget;
-	CameraModeNew2Sphere Spheres[0x20];
-	int                  SphereCount;
-	float                Params[_CAMERA_NEW2_PARAM_COUNT];
-	bool32_t             InvertPitch;
-	float                FlyBlend;
-	float                FlyPitch;
-	float                BasePitch;
-	float                BackupPitch;
-	bool32_t             AutoPitch;
-	float                MouseX;
-	float                MouseY;
-	int                  DragState;
-	LHPoint              DragPoint;
-	float                DragDistance;
-	float                DragDepth;
-	LHCoord              DragMousePos;
-	CameraSmoother       Heading;
-	CameraSmoother       Pitch;
-	float                SpeedRamp;
-	CameraSmoother3d     OriginSmoother;
-	LHPoint              Origin;
-	LHPoint              Focus;
-	LHPoint              Forward;
-	LHPoint              FlatForward;
-	LHPoint              Velocity;
+	bool32_t               FlyingToTarget;
+	CameraModeNew2Sphere   Spheres[0x20];
+	int                    SphereCount;
+	float                  Params[_CAMERA_NEW2_PARAM_COUNT];
+	bool32_t               InvertPitch;
+	float                  FlyBlend;
+	float                  FlyPitch;
+	float                  BasePitch;
+	float                  BackupPitch;
+	bool32_t               AutoPitch;
+	float                  MouseX;
+	float                  MouseY;
+	CAMERA_NEW2_DRAG_STATE DragState;
+	LHPoint                DragPoint;
+	float                  DragDistance;
+	float                  DragDepth;
+	LHCoord                DragMousePos;
+	CameraSmoother         Heading;
+	CameraSmoother         Pitch;
+	float                  SpeedRamp;
+	CameraSmoother3d       OriginSmoother;
+	LHPoint                Origin;
+	LHPoint                Focus;
+	LHPoint                Forward;
+	LHPoint                FlatForward;
+	LHPoint                Velocity;
 
 	// Static data
 
@@ -115,7 +121,15 @@ struct CameraModeNew2Controller
 	// BW1W120 inlined BW1M119 null
 	float GetPitch(const LHPoint& origin, const LHPoint& focus)
 	{
-		return -atan360(origin.GetDistance2D(focus), origin.y - focus.y);
+		LHPoint away = origin - focus;
+		float   distance = sqrt(away.x * away.x + away.z * away.z);
+		return -atan360(distance, origin.y - focus.y);
+	}
+	// BW1W120 inlined BW1M119 null
+	void ResetFlyBlend()
+	{
+		FlyBlend = 0.0f;
+		AutoPitch = false;
 	}
 	// BW1W120 00451c50 BW1M119 null
 	void ResetParams();
