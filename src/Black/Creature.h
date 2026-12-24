@@ -662,7 +662,7 @@ public:
 	// BW1W120 00478c00 BW1M119 011e0610
 	virtual void FillInEffectDefenceMultiplier(EffectNumbers& numbers);
 	// BW1W120 00478c80 BW1M119 011e01a0
-	virtual float ApplyEffect(EffectValues& values, int param_2);
+	virtual float ApplyEffect(EffectValues& values, bool32_t effect_flag);
 	// BW1W120 00476f70 BW1M119 011e3680
 	virtual uint32_t DestroyedByEffect(GPlayer* player, float amount);
 	// BW1W120 00479020 BW1M119 011e0120

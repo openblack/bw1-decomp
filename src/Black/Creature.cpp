@@ -2937,14 +2937,18 @@ void Creature::FillInEffectDefenceMultiplier(EffectNumbers& numbers)
 	}
 }
 
-float Creature::ApplyEffect(EffectValues& values, int param_2)
+float Creature::ApplyEffect(EffectValues& values, bool32_t effect_flag)
 {
 	float damage = GetDamageEffect(values);
 	if (damage <= 0.0f)
 	{
-		if (values.AppliedBy != this && IsFighting() && values.AppliedBy != GetPlayer())
+		if (values.AppliedBy != this && IsFighting())
 		{
-			return 0.0f;
+			GameThing* appliedBy = values.AppliedBy;
+			if (appliedBy != GetPlayer())
+			{
+				return 0.0f;
+			}
 		}
 	}
 	else if (values.AppliedBy == this)
@@ -2970,17 +2974,23 @@ float Creature::ApplyEffect(EffectValues& values, int param_2)
 			if (damage > 0.0f)
 			{
 				GetCreature3D()->FightHealth -= damage;
+#ifdef VERSION_BW1WCI
+				if (GetCreature3D()->FightHealth <= 0.0f && !GGame::g_game->script->FightLock)
+#else
 				if (GetCreature3D()->FightHealth <= 0.0f)
+#endif
 				{
 					if (GetCreature3D()->FightCreature != NULL)
 					{
-						Creature*       winner = GetCreature3D()->FightCreature->creature;
+						LH3DCreature*   opponent = GetCreature3D()->FightCreature;
+						Creature*       winner = opponent->creature;
 						CreatureBelief* belief = winner->mind->AddBeliefAboutObject(winner, this);
-						CreaturePlan    plan(CREATURE_DESIRE_TO_OBEY_PLAYER,
-						                     winner->GetCreature3D()->EvilGood >= -0.5f
-						                         ? CREATURE_SHOW_IMPRESSIVE_ANIMATION
-						                         : CREATURE_POO,
-						                     belief, belief, NULL, 1.0f);
+						CREATURE_ACTION action = CREATURE_SHOW_IMPRESSIVE_ANIMATION;
+						if (winner->GetCreature3D()->EvilGood < CREATURE_EVIL_VICTORY_ALIGNMENT)
+						{
+							action = CREATURE_POO;
+						}
+						CreaturePlan plan(CREATURE_DESIRE_TO_OBEY_PLAYER, action, belief, belief, NULL, 1.0f);
 						winner->ForceActivityAndForceAction(plan, true, true);
 						winner->mind->agenda.CommandState.Commanded = true;
 						winner->NumBattlesWon++;
@@ -3001,7 +3011,8 @@ float Creature::ApplyEffect(EffectValues& values, int param_2)
 	{
 		GetCreature3D()->TimeWarpHeal((long)(heal * CREATURE_TIME_WARP_HEAL_SCALE));
 	}
-	Creature* attacker = dynamic_cast<Creature*>(values.AppliedBy);
+	GameThing* appliedBy = values.AppliedBy;
+	Creature*  attacker = dynamic_cast<Creature*>(appliedBy);
 	if (attacker != NULL)
 	{
 		if (mind->learning.GameTurnNicenessLastUpdated == 0 ||
@@ -3022,7 +3033,7 @@ float Creature::ApplyEffect(EffectValues& values, int param_2)
 	}
 	if (!IsFighting())
 	{
-		return Object::ApplyEffect(values, param_2);
+		return Object::ApplyEffect(values, effect_flag);
 	}
 	return 1.0f;
 }
