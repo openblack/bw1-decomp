@@ -831,20 +831,6 @@ long LH3DWetFeet::GetSpriteOffsetFromCreatureType(unsigned long creature_type)
 	return g_wet_feet_sprites[creature_type].Offset;
 }
 
-static inline void PreTranslation(LHMatrix& matrix, float x, float y, float z)
-{
-	matrix._41 += matrix._11 * x + matrix._21 * y + matrix._31 * z;
-	matrix._42 += matrix._12 * x + matrix._22 * y + matrix._32 * z;
-	matrix._43 += matrix._13 * x + matrix._23 * y + matrix._33 * z;
-}
-
-static inline void PostTranslation(LHMatrix& matrix, float x, float y, float z)
-{
-	matrix.GetPos().x += x;
-	matrix.GetPos().y += y;
-	matrix.GetPos().z += z;
-}
-
 void LH3DWetFeet::Add(LHPoint* pos, float heading, float size, long creature_type, int left)
 {
 	if (!LH3DLevelOfDetail::g_b_use_creature_foot_print)
@@ -906,9 +892,13 @@ void LH3DWetFeet::Add(LHPoint* pos, float heading, float size, long creature_typ
 		}
 	}
 	LHMatrix matrix;
+	LHPoint& translation = matrix.GetPos();
 	matrix.SetRotationY(heading);
-	PreTranslation(matrix, -pos->x, -pos->y, -pos->z);
-	PostTranslation(matrix, pos->x, pos->y, pos->z);
+	translation.z = -pos->z;
+	translation.y = -pos->y;
+	translation.x = -pos->x;
+	matrix.TransformVector(translation);
+	translation += *pos;
 	long vertex = g_feet_count * LH3D_WET_FEET_VERTICES_PER_FOOT;
 	for (int corner = 0; corner < LH3D_WET_FEET_VERTICES_PER_FOOT; corner++, vertex++)
 	{
@@ -2077,15 +2067,11 @@ void Bitmap16B::SaveOnHD(char* name)
 	LHSaveData(name, this, Width * Height * sizeof(uint16_t) + sizeof(Bitmap16B), NULL);
 }
 
-static inline void SetPlane(LHPlane& plane, float x, float y, float z, float distance)
-{
-	plane.Normal.Set(x, y, z);
-	plane.Distance = distance;
-}
-
 void UpdateClippingPlane(LHPlane* plane)
 {
-	SetPlane(LH3DPrimitive::g_clipping_plane_world, plane->Normal.x, plane->Normal.y, plane->Normal.z, plane->Distance);
+	float distance = plane->Distance;
+	LH3DPrimitive::g_clipping_plane_world.Normal.Set(plane->Normal.x, plane->Normal.y, plane->Normal.z);
+	LH3DPrimitive::g_clipping_plane_world.Distance = distance;
 	LHPoint normal(LH3DPrimitive::g_clipping_plane_world.Normal.x, LH3DPrimitive::g_clipping_plane_world.Normal.y,
 	               LH3DPrimitive::g_clipping_plane_world.Normal.z);
 	float   factor =
@@ -3379,21 +3365,11 @@ RootsPile::RootsPile(const LHPoint& pos, float angle, float scale, long mesh)
 	Init(pos, angle, scale, mesh);
 }
 
-static inline float GetScale(const LH3DObject* object)
-{
-	return object->scale;
-}
-
-static inline float GetYAngle(const LH3DObject* object)
-{
-	return object->y_angle;
-}
-
 RootsPile::RootsPile(LH3DObject* object, long mesh)
 {
 	LHPoint& size = object->GetMesh()->GetBoundingBox().size;
-	float    scale = (size.z + size.x) * GetScale(object) * ROOTS_PILE_SIZE;
-	Init(object->matrix.GetPos(), GetYAngle(object), scale, mesh);
+	float    scale = (size.z + size.x) * object->scale * ROOTS_PILE_SIZE;
+	Init(object->matrix.GetPos(), object->GetHeading(), scale, mesh);
 }
 
 void RootsPile::Init(const LHPoint& pos, float angle, float scale, long mesh)
@@ -3501,7 +3477,8 @@ void SuperVillager::DrawAll()
 	{
 		if (villager->AtIntro && g_b_caca_intro)
 		{
-			villager->Object->SetPosition(g_caca_intro, GetYAngle(villager->Object), GetScale(villager->Object));
+			float scale = villager->Object->scale;
+			villager->Object->SetPosition(g_caca_intro, villager->Object->GetHeading(), scale);
 		}
 		villager->AddDrawing();
 		villager = villager->Next;
@@ -3768,8 +3745,9 @@ FallingRoot::FallingRoot(LH3DObject* object, int mesh)
 	Object = LH3DObject::Create(LH3DObject::STATIC);
 	Object->SetMesh(LH3DMesh::GetPackedMesh(mesh), NULL, NULL);
 	LH3DBoundingBox& box = object->GetMesh()->BoundingBox;
-	float            scale = GetScale(object) * box.size.x * FALLING_ROOT_SIZE;
-	Object->SetPosition(object->matrix.GetPos(), GetYAngle(object), scale);
+	float            scale = object->scale;
+	scale = scale * box.size.x * FALLING_ROOT_SIZE;
+	Object->SetPosition(object->matrix.GetPos(), object->GetHeading(), scale);
 	Object->matrix = object->matrix;
 	Object->matrix.ScaleMatrixOnly(box.size.x * FALLING_ROOT_SIZE);
 	Reset();
@@ -3789,7 +3767,8 @@ void FallingRoot::Reset()
 	float            width = max(box.size.x, box.size.z);
 	LHPoint          pos = Object->matrix.GetPos();
 	float            size = width;
-	size *= GetScale(Object);
+	float            scale = Object->scale;
+	size *= scale;
 	GroundHeight = LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z)) + size / 10.0f;
 	Time = 0.0f;
 }
@@ -4990,8 +4969,10 @@ NewCollide::NewCollide(LH3DObject* object) : obj(NULL)
 	LHPoint   centre = mesh->BoundingBox.centre;
 	object->matrix.TransformPoint(centre);
 	centre.y = 0.0f;
-	float width = mesh->BoundingBox.size.x * GetScale(object);
-	float depth = mesh->BoundingBox.size.z * GetScale(object);
+	float width = object->scale;
+	width *= mesh->BoundingBox.size.x;
+	float depth = object->scale;
+	depth *= mesh->BoundingBox.size.z;
 	if (width < NEW_COLLIDE_MIN_SIZE)
 	{
 		width = NEW_COLLIDE_MIN_SIZE;
@@ -5004,7 +4985,7 @@ NewCollide::NewCollide(LH3DObject* object) : obj(NULL)
 	{
 		if (width / depth > NEW_COLLIDE_MAX_RATIO)
 		{
-			obj = new Obj(&centre, width, depth, GetYAngle(object));
+			obj = new Obj(&centre, width, depth, object->GetHeading());
 		}
 		else
 		{
@@ -5015,7 +4996,7 @@ NewCollide::NewCollide(LH3DObject* object) : obj(NULL)
 	{
 		if (depth / width > NEW_COLLIDE_MAX_RATIO)
 		{
-			obj = new Obj(&centre, width, depth, GetYAngle(object));
+			obj = new Obj(&centre, width, depth, object->GetHeading());
 		}
 		else
 		{
