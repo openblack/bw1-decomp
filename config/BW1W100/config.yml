@@ -1006,6 +1006,14 @@ add_relocations:
   - source: 0x00598A41
     type: x86_abs32
     target: '_GUID_Feelit_SawtoothDown'
+# GInterface::ProcessMessage indexes the Process and LocalProcess member pointers with lea.
+  - source: 0x00599E2C
+    type: x86_abs32
+    target: '?Table@GInterfaceMessageProcess@@2PAU1@A'
+  - source: 0x00599EA4
+    type: x86_abs32
+    target: '?Table@GInterfaceMessageProcess@@2PAU1@A'
+    addend: 0x20
   - source: 0x0059D730
     type: x86_rel32
     target: '??0?$LHLinkedList@PAVLHPlayer@@@@QAE@XZ'

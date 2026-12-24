@@ -1130,6 +1130,14 @@ add_relocations:
   - source: 0x005D4148
     type: x86_abs32
     target: '__imp_?ChangeParameters@CImmPeriodic@@QAEHKKKJJJKPAUFEELIT_ENVELOPE@@@Z'
+# GInterface::ProcessMessage indexes the Process and LocalProcess member pointers with lea.
+  - source: 0x005D5063
+    type: x86_abs32
+    target: '?Table@GInterfaceMessageProcess@@2PAU1@A'
+  - source: 0x005D50DB
+    type: x86_abs32
+    target: '?Table@GInterfaceMessageProcess@@2PAU1@A'
+    addend: 0x20
 
 # Landscape.cpp: GLandscape::Open clears LH3DIsland::g_index_block up to its end, and GLandscape::Draw's two loops
 # over GWater::g_circle stop at its end (the first one tests the Flags member of each entry).
