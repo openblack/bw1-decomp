@@ -53,6 +53,7 @@
 #include <Lionhead/LH3DLib/development/LH3DZSorter.h> /* For LH3DZSorter::NewZObject */
 #include "Rand.h"                                     /* For GRand::LocalRand */
 #include "GameInfo.h"
+#include "Landscape.h"
 
 void DrawOffset::SetRefPos(const LHPoint& pos, float amount) {}
 
@@ -1118,39 +1119,30 @@ char* RenderParticleGameObject::GetDebugText()
 
 void RenderParticleGameObject::StopFlying()
 {
-	if (GameObject.Pointer)
+	if (GameObject.Get() != NULL && GameObject.IsValid())
 	{
-		if (GameObject.IsValid())
-		{
-			float yaw, pitch, roll;
-			Matrix.GetYXZ(&yaw, &pitch, &roll);
-			GameObject->SetXYZAngles(pitch, yaw, roll);
-			Object* object = GameObject.Get();
-			object->Pos.SetX(Matrix.GetPos().x);
-			object->Pos.SetZ(Matrix.GetPos().z);
-			object->Pos.SetAltitude(0.0f);
-			GameObject->Pos.altitude = 0.0f;
-			GameObject->EndPhysics(NULL, true);
-			GameObject->GameThing::Flags &= ~GAME_THING_FLAG_PSYS_FLYING;
-		}
+		float yaw, pitch, roll;
+		Matrix.GetYXZ(&yaw, &pitch, &roll);
+		GameObject->SetXYZAngles(pitch, yaw, roll);
+		GLandscape::ConvertLandscapePointToMapCoord(Matrix.GetPos(), GameObject.Get()->Pos);
+		GameObject.Get()->Pos.SetAltitude(0.0f);
+		GameObject->EndPhysics(NULL, true);
+		GameObject->GameThing::Flags &= ~GAME_THING_FLAG_PSYS_FLYING;
 	}
 }
 
 RenderParticleGameObject::~RenderParticleGameObject()
 {
-	if (GameObject.Pointer)
+	if (GameObject.Get() != NULL && GameObject.IsValid())
 	{
-		if (GameObject.IsValid())
+		if (KillLiving && GameObject->IsLiving())
 		{
-			if (KillLiving && GameObject->IsLiving())
-			{
-				StopFlying();
-				GameObject->DestroyedByEffect(Player, 1.0f);
-			}
-			else
-			{
-				GameObject->ToBeDeleted(false);
-			}
+			StopFlying();
+			GameObject->DestroyedByEffect(Player, 1.0f);
+		}
+		else
+		{
+			GameObject->ToBeDeleted(false);
 		}
 	}
 }
@@ -1190,16 +1182,14 @@ void RenderParticleGameObject::SetGameObject(AtomCore* core, Object* object)
 void RenderParticleGameObject::GameUpdate(AtomCore* core)
 {
 	Matrix = core->LastDrawPosInfo.Transform;
-	if (GameObject.Pointer)
+	if (GameObject.Get() == NULL)
 	{
-		GameObject.IsValid();
+		return;
 	}
-	if (GameObject.Pointer)
+	GameObject.IsValid();
+	if (GameObject.Get() != NULL && !(GameObject.Get()->Flags & GAME_THING_WITH_POS_FLAG_IN_MAP))
 	{
-		if (!(GameObject.Get()->Flags & GAME_THING_WITH_POS_FLAG_IN_MAP))
-		{
-			GameObject.Get()->Pos = MapCoords(Matrix.GetPos());
-		}
+		GameObject.Get()->Pos = MapCoords(Matrix.GetPos());
 	}
 }
 
@@ -1491,7 +1481,7 @@ void GoldenShower::Draw()
 			}
 			Sprite->colour = LH3DColor((uint8_t)(int)(Alpha * fade) << 24 | LH3D_COLOR_RGB_MASK);
 			uint8_t frame = (sparkle.Age / GOLDEN_SHOWER_FRAME_TIME + (j + FrameOffset)) % GOLDEN_SHOWER_FRAME_COUNT;
-			Sprite->SetFrame(frame);
+			Sprite->SetOffset(frame);
 			Sprite->SetRotation(sparkle.Angle);
 			Sprite->Draw();
 		}
