@@ -540,6 +540,45 @@ bool32_t CreditsRoom::CreditsScrollTextHistoryGet(CallbackData& data)
 void CreditsRoom::MakeCreditsText(bool32_t use_sub_mesh)
 {
 	TempleRoom::ClearText(CreditsScrollText);
+#ifdef VERSION_BW1WCI
+	TempleRoom::AddRawText(CreditsScrollText, L"Jonty Barnes");
+	TempleRoom::AddRawText(CreditsScrollText, L"Ken Malcolm");
+	TempleRoom::AddRawText(CreditsScrollText, L"Paul Nettleton");
+	TempleRoom::AddRawText(CreditsScrollText, L"Steve Lawrie");
+	TempleRoom::AddRawText(CreditsScrollText, L"Dan Deptford");
+	TempleRoom::AddRawText(CreditsScrollText, L"Mathew Wiggins");
+	TempleRoom::AddRawText(CreditsScrollText, L"Adam Clixby");
+	TempleRoom::AddRawText(CreditsScrollText, L"Paul McLaughlin");
+	TempleRoom::AddRawText(CreditsScrollText, L"Mark Healey");
+	TempleRoom::AddRawText(CreditsScrollText, L"Andy Bass");
+	TempleRoom::AddRawText(CreditsScrollText, L"Christian Bravery");
+	TempleRoom::AddRawText(CreditsScrollText, L"Jamie Durrant");
+	TempleRoom::AddRawText(CreditsScrollText, L"Martin Johnson");
+	TempleRoom::AddRawText(CreditsScrollText, L"Francis Pang");
+	TempleRoom::AddRawText(CreditsScrollText, L"Russell Shaw");
+	TempleRoom::AddRawText(CreditsScrollText, L"James Leach");
+	TempleRoom::AddRawText(CreditsScrollText, L"Andy Robson");
+	TempleRoom::AddRawText(CreditsScrollText, L"Nathan Smethurst");
+	TempleRoom::AddRawText(CreditsScrollText, L"Aaron Ludlow");
+	TempleRoom::AddRawText(CreditsScrollText, L"Joe Borthwick");
+	TempleRoom::AddRawText(CreditsScrollText, L"Richard Evans");
+	TempleRoom::AddRawText(CreditsScrollText, L"Thomas Barnet-Lamb");
+	TempleRoom::AddRawText(CreditsScrollText, L"Jean-Claude Cottier");
+	TempleRoom::AddRawText(CreditsScrollText, L"Alex Evans");
+	TempleRoom::AddRawText(CreditsScrollText, L"Ollie Purkiss");
+	TempleRoom::AddRawText(CreditsScrollText, L"Peter Molyneux");
+	TempleRoom::AddRawText(CreditsScrollText, L"Mark Webley");
+	TempleRoom::AddRawText(CreditsScrollText, L"Georg Backer");
+	TempleRoom::AddRawText(CreditsScrollText, L"Tim Rance");
+	TempleRoom::AddRawText(CreditsScrollText, L"Cathy Campos");
+	TempleRoom::AddRawText(CreditsScrollText, L"Claire Hedley");
+	TempleRoom::AddRawText(CreditsScrollText, L"Catherine Tutton");
+	TempleRoom::AddRawText(CreditsScrollText, L"Steve Hutchings");
+	TempleRoom::AddRawText(CreditsScrollText, L"Becky Harms");
+	TempleRoom::AddRawText(CreditsScrollText, L"Andrew Lindsay");
+	TempleRoom::AddRawText(CreditsScrollText, L"Rune Vendler");
+	TempleRoom::AddRawText(CreditsScrollText, L"Rob Burke");
+#else
 	TempleRoom::AddRawText(CreditsScrollText, L"Aaron Ludlow");
 	TempleRoom::AddRawText(CreditsScrollText, L"Alex Evans");
 	TempleRoom::AddRawText(CreditsScrollText, L"Andy Bass");
@@ -576,6 +615,7 @@ void CreditsRoom::MakeCreditsText(bool32_t use_sub_mesh)
 	TempleRoom::AddRawText(CreditsScrollText, L"Steve Lawrie");
 	TempleRoom::AddRawText(CreditsScrollText, L"Thomas Barnet-Lamb");
 	TempleRoom::AddRawText(CreditsScrollText, L"Tim Rance");
+#endif
 	TempleRoom::EndText(CreditsScrollText);
 	if (use_sub_mesh)
 	{
