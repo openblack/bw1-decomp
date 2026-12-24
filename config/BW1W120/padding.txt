@@ -1013,3 +1013,6 @@
 0x0069D35B call_rel32 0x004017F9  # PSysMagicSystem
 0x0069D37B call_rel32 0x004017F9  # PSysMagicSystem
 0x0069D72B call_rel32 0x004017F9  # PSysMagicSystem
+0x0069DC3B call_rel32 0x004017F9  # PSysModifiers
+0x0069F53B call_rel32 0x004017F9  # PSysModifiers
+0x006A00AB call_rel32 0x004017F9  # PSysModifiers
