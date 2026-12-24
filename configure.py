@@ -1614,7 +1614,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/Weather.cpp"),
             GameCodeObject(Matching, "Black/WeatherRain.cpp"),
             GameCodeObject(Matching, "Black/WeatherTemp.cpp"),
-            GameCodeObject(NonMatching, "Black/WeatherThing.cpp"),
+            GameCodeObject(Matching, "Black/WeatherThing.cpp"),
             GameCodeObject(Matching, "Black/WeatherWind.cpp"),
             GameCodeObject(NonMatching, "Black/Whale.cpp"),
             GameCodeObject(Matching, "Black/WinCondition.cpp"),

@@ -3,7 +3,7 @@
 #include "GameTimeConstants.h"
 #include "Script.h"
 
-#include <Lionhead/LH3DLib/development/LH3DStorm.h> /* For class LH3DStorm */
+#include <Lionhead/LH3DLib/development/LH3DStorm.h> /* For struct LH3DStorm */
 
 #include "AbodeInfo.h"
 #include "Game.h"

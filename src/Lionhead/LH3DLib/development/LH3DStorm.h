@@ -62,16 +62,6 @@ enum LH3D_STORM_PADDING
 	LH3D_STORM_PADDING_9,
 	LH3D_STORM_PADDING_10,
 	LH3D_STORM_PADDING_11,
-	LH3D_STORM_PADDING_12,
-	LH3D_STORM_PADDING_13,
-	LH3D_STORM_PADDING_14,
-	LH3D_STORM_PADDING_15,
-	LH3D_STORM_PADDING_16,
-	LH3D_STORM_PADDING_17,
-	LH3D_STORM_PADDING_18,
-	LH3D_STORM_PADDING_19,
-	LH3D_STORM_PADDING_20,
-	LH3D_STORM_PADDING_21,
 };
 
 struct LH3DStormCloud
@@ -88,9 +78,8 @@ static_assert(sizeof(LH3DStormCloud) == 0x30, "Data type is of wrong size");
 // win1.41 00c24780 mac inlined LH3DStorm::`RTTI Type Descriptor'
 // win1.41 009ba028 mac inlined LH3DStorm::`RTTI Base Class Descriptor'
 // win1.41 009a3b00 mac 101cd534 LH3DStorm::`vftable'
-class LH3DStorm
+struct LH3DStorm
 {
-public:
 	typedef void(__stdcall* LightningCallback)(LH3DStorm* storm, LHPoint& pos, float radius);
 	typedef float(__stdcall* RandomCallback)(float min, float max);
 

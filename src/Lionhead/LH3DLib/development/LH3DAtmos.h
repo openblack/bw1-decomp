@@ -19,7 +19,7 @@
 #define LH3D_ATMOS_TEXTURE_SIZE      256
 #define LH3D_ATMOS_GLOW_TEXTURE_SIZE 32
 
-class LH3DStorm;
+struct LH3DStorm;
 class RainCell;
 class SnowCell;
 class SnowCover;

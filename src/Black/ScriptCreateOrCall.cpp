@@ -421,7 +421,7 @@ GameThingWithPos* GScript::CreateScriptThing(const LHPoint& pos, SCRIPT_OBJECT_T
 		break;
 	case SCRIPT_OBJECT_TYPE_WEATHER_THING:
 		thing = WeatherThing::Create(coords, &GWeatherInfo::GetInfo()[subtype], WEATHER_SCRIPT_INNER_RADIUS,
-		                             WEATHER_SCRIPT_OUTER_RADIUS, WEATHER_SCRIPT_HEIGHT);
+		                             WEATHER_SCRIPT_OUTER_RADIUS, WEATHER_SCRIPT_TIME);
 		break;
 	case SCRIPT_OBJECT_TYPE_STORE: {
 		Pot* pot = MagicResource::Create(MapCoords(coords), NULL, (RESOURCE_TYPE)subtype, 1, NULL);

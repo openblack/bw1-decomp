@@ -16,7 +16,7 @@ class GClimateInfo;
 class GameOSFile;
 class LHOSFile;
 struct MapCoords;
-class LH3DStorm;
+struct LH3DStorm;
 struct LHPoint;
 struct WeatherInfo;
 

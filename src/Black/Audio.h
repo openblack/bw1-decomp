@@ -141,7 +141,7 @@ class GameOSFile;
 class GameThingWithPos;
 class LH_AudioBank;
 class LH_AudioSystem;
-class LH3DStorm;
+struct LH3DStorm;
 class LH_MusicPlayOptions;
 class ThingMusicInfo;
 class Town;
