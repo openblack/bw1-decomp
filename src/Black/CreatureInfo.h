@@ -85,7 +85,7 @@ public:
 	float    DehydrationHelpThreshold[2];
 	float    EmpathySourceIncrease; /* 0x338 */
 	float    field_0x33c[0x2];
-	uint32_t field_0x344;
+	uint32_t TownTotemMesh;
 	float    MaxAlignmentChangePerGameTurn;
 	float    field_0x34c;
 	float    InnateNiceness; /* 0x350 */

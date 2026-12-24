@@ -77,13 +77,13 @@ public:
 			PlayerTotals[i] = 0.0f;
 		}
 #endif
-		InternetLobby = internet_lobby;
-		PlayerIndex = player_index;
-		TeamGame = team_game;
 		CreatureUploadStarted = false;
 		StatsUploadStarted = false;
 		UploadErrorShown = false;
+		InternetLobby = internet_lobby;
 		Result = result;
+		PlayerIndex = player_index;
+		TeamGame = team_game;
 		Package = package;
 		Showing = true;
 		Show();

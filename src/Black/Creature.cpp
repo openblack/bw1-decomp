@@ -1525,7 +1525,9 @@ void Creature::DestroyObjectInHand(Object* object)
 	if (object->IsVillager(NULL))
 	{
 		((Villager*)object)->VillagerDead(DEATH_REASON_NONE, GetPlayer(), object->GetLife(), false);
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 		GetPlayer()->AddToCondition(WC_CREATURE_KILL_VILLAGERS, 1);
+#endif
 	}
 	object->ToBeDeleted(false);
 }

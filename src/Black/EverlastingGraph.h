@@ -40,7 +40,8 @@ public:
 				Index = 0;
 				for (unsigned long i = 0; i < Size; i += 2)
 				{
-					Data[Index] = (Data[i] + Data[i + 1]) * 0.5f;
+					T average = (Data[i] + Data[i + 1]) * 0.5f;
+					Data[Index] = average;
 					Index++;
 				}
 				memset(&Data[Index], 0, Index);

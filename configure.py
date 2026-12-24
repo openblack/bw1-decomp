@@ -1447,7 +1447,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/PictureRoom.cpp"),
             GameCodeObject(NonMatching, "Black/PlaceSupport.cpp"),
             GameCodeObject(Matching, "Black/PlannedMultiMapFixed.cpp"),
-            GameCodeObject(NonMatching, "Black/Player.cpp"),
+            GameCodeObject(Matching, "Black/Player.cpp"),
             GameCodeObject(NonMatching, "Black/PlayerAction.cpp"),
             GameCodeObject(NonMatching, "Black/PlayerActions.cpp"),
             GameCodeObject(NonMatching, "Black/PlayerComputer.cpp"),

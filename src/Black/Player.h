@@ -22,7 +22,9 @@
 #include "MultiplayerConstants.h" /* For MAX_MULTIPLAYER_PLAYERS */
 #include <map>
 
-#define MAX_PLAYER_INTERFACES 18
+#define MAX_PLAYER_INTERFACES      18
+#define PLAYER_TAUNT_COUNT         51
+#define PLAYER_SCORE_HISTORY_COUNT 500
 
 // Forward Declares
 
@@ -87,20 +89,19 @@ public:
 	MPFEStartGameData*  StartGameData;
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	std::map<int, WinCondition> Conditions;
-	float                       ScoreHistory[500];
+	float                       ScoreHistory[PLAYER_SCORE_HISTORY_COUNT];
 	int                         ScoreHistoryIndex;
 	float                       Score;
 #endif
-	PLAYER_TYPE   type;
-	char16_t      name[0x20];
-	unsigned long UserId;
-	bool32_t      CheatOn;
-	bool32_t      AllMagicEnabled;
-	// No reader found in either the BW1W120 or the BW1M119 GPlayer code.
+	PLAYER_TYPE               type;
+	char16_t                  name[0x20];
+	unsigned long             UserId;
+	bool32_t                  CheatOn;
+	bool32_t                  AllMagicEnabled;
 	uint32_t                  CheatField930;
 	int                       InfiniteInfluence;
 	bool32_t                  HasLost;
-	int                       field_0x93c;
+	bool32_t                  GameOverHandled;
 	uint32_t                  WindResistance;
 	GComputerPlayer*          ComputerPlayer;
 	uint32_t                  TotalPopulation;
@@ -169,8 +170,10 @@ public:
 	static void UnsetupPlayers();
 	// BW1W120 0064d820 BW1M119 null
 	static unsigned long GetPlayerColour(unsigned long player_number);
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	// BW1W120 0064db40 BW1M119 null
 	static void HideGameOverDialogs();
+#endif
 
 	// Non-virtual methods
 
@@ -228,6 +231,12 @@ public:
 	float GetAllPlayersTotalInfluencePower();
 	// BW1W120 inlined BW1M119 inlined
 	float GetInfluencePower() { return InfluencePower; }
+	// BW1W120 inlined BW1M119 inlined
+	bool32_t HasLostGame() { return HasLost; }
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+	// BW1W120 inlined BW1M119 null
+	float GetScore() { return Score; }
+#endif
 	// BW1W120 0064ad00 BW1M119 0104fab0
 	float CalculateInfluencePower();
 	// BW1W120 0064b430 BW1M119 null
@@ -391,6 +400,7 @@ public:
 	unsigned long GetPlayerColour() const;
 	// BW1W120 0064d840 BW1M119 01496fc0
 	bool32_t SaveObject(LHOSFile& file, const MapCoords& coords);
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	// BW1W120 0064d950 BW1M119 null
 	unsigned long GetTotalWoodInStoragePits();
 	// BW1W120 0064d9b0 BW1M119 null
@@ -401,6 +411,7 @@ public:
 	void AddToCondition(int type, int value);
 	// BW1W120 0064daf0 BW1M119 null
 	void AddScoreHistory(float score);
+#endif
 	// BW1W120 0055da60 BW1M119 010345c0
 	GameStats* GetStats() { return game_stats; }
 	// BW1W120 inlined BW1M119 01086250
@@ -417,13 +428,15 @@ public:
 
 	// Static data
 
-	// BW1W120 00d47a28
+#if !defined(VERSION_BW1W100) && !defined(VERSION_BW1W110)
+	// BW1W120 00d47a28 BW1M119 01b42cf4
 	static char* CreatureMindData;
-	// BW1W120 00d47980
+	// BW1W120 00d47980 BW1M119 01b42cf0
 	static unsigned long CreatureMindDataLength;
-	// BW1W120 00bff094
+#endif
+	// BW1W120 00bff094 BW1M119 01996f98
 	static char* PlayerNameText[_PLAYER_NAME_COUNT + 1];
-	// BW1W120 00bff0b8
+	// BW1W120 00bff0b8 BW1M119 01996fbc
 	static unsigned long PlayerColours[_PLAYER_NAME_COUNT];
 };
 
@@ -438,8 +451,5 @@ void ProcessExternalSpeech(char16_t* text, LH_USER_ID id, char16_t* name, unsign
 
 // BW1W120 0064d790 BW1M119 01024410
 long GetRemapedPlayer(unsigned long player);
-
-// BW1W120 0064af80 BW1M119 0149cbb0
-void PlayTauntSample(int taunt);
 
 #endif /* BW1_DECOMP_PLAYER_INCLUDED_H */
