@@ -2,7 +2,7 @@
 #define BW1_DECOMP_TEMPLE_INCLUDED_H
 
 #include <assert.h> /* For static_assert */
-#include <stdint.h> /* For uint32_t, uint8_t, uintptr_t */
+#include <stdint.h> /* For uint32_t, uint16_t, uint8_t */
 
 #include <Lionhead/LH3DLib/development/LH3DColor.h> /* For struct LH3DColor */
 #include <Lionhead/LH3DLib/development/LHCoord.h>   /* For struct LHCoord */
@@ -108,7 +108,7 @@ struct Temple
 	// BW1W120 007947c0 BW1M119 0153f560
 	bool32_t ProcessMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message);
 	// BW1W120 00794830 BW1M119 0153f3f0
-	void ProcessKey(LH_KEY key, unsigned short modifier);
+	bool32_t ProcessKey(LH_KEY key, uint16_t modifier);
 	// BW1W120 00794900 BW1M119 0153f2a0
 	bool32_t DoAction(BINDABLE_ACTIONS action);
 	// BW1W120 00794a20 BW1M119 0153f010
