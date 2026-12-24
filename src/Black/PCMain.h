@@ -11,21 +11,21 @@ extern bool AssertionKeyCapture;
 // BW1W120 00d019c8
 extern LH_KEY AssertionKey;
 
-// BW1W120 00d46abe
+// BW1W120 00d46abe BW1M119 019c8baa
 extern bool ARGS_FORCEINETCONN;
-// BW1W120 00d46abf
+// BW1W120 00d46abf BW1M119 019c8ba9
 extern bool ARGS_NOINETCONN;
-// BW1W120 00d46ac1
+// BW1W120 00d46ac1 BW1M119 019c8ba7
 extern bool ARGS_CONVERT;
-// BW1W120 00d46ac3
+// BW1W120 00d46ac3 BW1M119 019c8ba5
 extern bool ARGS_NOLOADMUSIC;
 #ifdef VERSION_BW1WCI
 // BW1WCI 00dc7e45 BW1MCI119 01a58bd0
 extern bool ARGS_JOYPAD;
 #endif
-// BW1W120 00d46ac5
+// BW1W120 00d46ac5 BW1M119 null
 extern bool QuittingMultiplayerGame;
-// BW1W120 00d46ab8
+// BW1W120 00d46ab8 BW1M119 019c8bb0
 extern bool CDFound;
 
 // BW1W120 006418f0 BW1M119 null
