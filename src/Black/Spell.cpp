@@ -153,6 +153,9 @@ bool32_t Spell::InitWithPos(GameThing* creator, const MapCoords& pos, SpellCastD
 	{
 		GetPlayer()->GetStats()->IncrementCorrectSpell(GetType());
 	}
+#ifdef VERSION_BW1WCI
+	CreatesReaction = cast_data->CreatesReaction;
+#endif
 	SetInitialChants(cast_data->Life);
 	SetMaxObjectsToCreate(cast_data->Target);
 	TimeRemaining = cast_data->Duration;
@@ -185,8 +188,12 @@ bool32_t Spell::InitWithPos(GameThing* creator, const MapCoords& pos, SpellCastD
 		return false;
 	}
 
-	if (GetMagicEffectInfo()->CreatesReactionOnCast && SpellReaction.Get() == NULL &&
-	    GetMagicEffectInfo()->ReactionType != REACTION_NONE)
+	if (
+#ifdef VERSION_BW1WCI
+		CreatesReaction &&
+#endif
+		GetMagicEffectInfo()->CreatesReactionOnCast && SpellReaction.Get() == NULL &&
+		GetMagicEffectInfo()->ReactionType != REACTION_NONE)
 	{
 		SpellReaction = Reaction::CreateReaction(this, GetMagicEffectInfo()->ReactionType, GetPlayer(), true);
 	}
@@ -410,6 +417,7 @@ bool32_t Spell::ProcessMaintainRequest()
 				{
 					status->GetInterface()->InterfaceActionForceToNormal();
 				}
+#endif
 			}
 		}
 		if (!ClosedDown)
@@ -706,8 +714,12 @@ bool32_t Spell::ApplyDefaultSpellEffect(const SpellEventInfo& info)
 				                                               GetMagicInfo()->GetMagicType());
 			}
 		}
-		if (GetMagicEffectInfo()->CreatesReactionOnEvent && SpellReaction.Get() == NULL &&
-		    GetMagicEffectInfo()->ReactionType != REACTION_NONE)
+		if (
+#ifdef VERSION_BW1WCI
+			CreatesReaction &&
+#endif
+			GetMagicEffectInfo()->CreatesReactionOnEvent && SpellReaction.Get() == NULL &&
+			GetMagicEffectInfo()->ReactionType != REACTION_NONE)
 		{
 			SpellReaction = Reaction::CreateReaction(this, GetMagicEffectInfo()->ReactionType, GetPlayer(), false);
 		}
