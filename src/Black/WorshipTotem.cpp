@@ -278,6 +278,9 @@ void WorshipTotem::DrawMagicSystem()
 void WorshipTotem::ResolveLoad()
 {
 	Object::ResolveLoad();
+#ifdef VERSION_BW1WCI
+	SetDiseapearFlag();
+#endif
 }
 
 bool32_t WorshipTotem::Load(GameOSFile& file)
