@@ -1,6 +1,6 @@
 #include <math.h> /* For fabs and fmod */
 
-#include <Lionhead/LH3DLib/development/LH3DColorHelpers.h>  /* For ScaleColourAndAlpha, LH3D_SCALE_COLOR_AND_ALPHA */
+#include <Lionhead/LH3DLib/development/LH3DColor.h>         /* For LH3D_SCALE_COLOR_CHANNELS */
 #include <Lionhead/LH3DLib/development/LH3DComplexObject.h> /* For struct LH3DComplexObject */
 #include <Lionhead/LH3DLib/development/LH3DIcon.h>          /* For struct LH3DIcon */
 #include <Lionhead/LH3DLib/development/LH3DIsland.h>        /* For struct LH3DIsland */
@@ -593,7 +593,7 @@ void UR_GesturingRecognised::ModifySubCollection(AtomCollection* collection, Ato
 				float     handPulse = 1.0f - sincePulse / HandPulseDuration;
 				CLAMP(handPulse, 0.0f, 1.0f);
 				uint8_t brightness = (uint8_t)(handPulse * 255.0f);
-				ScaleColourAndAlpha(colour, brightness);
+				LH3D_SCALE_COLOR_CHANNELS(colour, brightness);
 				hand->SetColorSpecular(hand->color, colour.GetColor());
 			}
 		}
