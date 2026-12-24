@@ -305,9 +305,11 @@ enum SUB_COLLIDE_RESULT
 
 struct SubCollideBlockPos
 {
+private:
 	uint16_t x; /* 0x0 */
 	uint16_t z;
 
+public:
 	// Non-virtual methods
 
 	// BW1W120 0060c3f0 BW1M119 inlined
