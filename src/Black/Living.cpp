@@ -13,6 +13,7 @@
 #include "Game.h"
 #include "GameInfo.h"
 #include "Creature3D.h"
+#include "Flock.h"
 #include "FootpathNode.h"
 #include "WorshipTotem.h"
 #include "Global.h"

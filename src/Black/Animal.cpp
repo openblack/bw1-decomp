@@ -246,7 +246,7 @@ uint32_t Animal::ProcessNeeds()
 			needs = true;
 		}
 	}
-	if (IAmFlockLeader() && flock->Shepherd == NULL)
+	if (IAmFlockLeader() && flock->Shepherd.Get() == NULL)
 	{
 		flock->TurnsSinceLeaderReturned++;
 	}
@@ -1481,7 +1481,7 @@ bool32_t Animal::LookForFlocksInSpiral(const MapCoords& coords, const GAnimalInf
 	{
 		return false;
 	}
-	if (flock.Get() != NULL && (flock->GetTown() != NULL || flock->Shepherd != NULL))
+	if (flock.Get() != NULL && (flock->GetTown() != NULL || flock->Shepherd.Get() != NULL))
 	{
 		return false;
 	}
@@ -1514,7 +1514,7 @@ bool32_t Animal::LookForFlocksAtPos(const MapCoords& coords, const GAnimalInfo* 
 		Animal* animal = (Animal*)object;
 		if (animal->flock.Get() == NULL || animal->IsDead() || this == animal || animal->flock.Get() == flock.Get() ||
 		    animal->GetInfo()->AnimalType != GetInfo()->AnimalType ||
-		    animal->flock->GetPlayer() != flock->GetPlayer() || animal->flock->Shepherd != NULL ||
+		    animal->flock->GetPlayer() != flock->GetPlayer() || animal->flock->Shepherd.Get() != NULL ||
 		    ((animal->flock->Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT) &&
 		     (flock->Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT)) ||
 		    flock->Members.GetSize() + animal->flock->Members.GetSize() > info->MaxFlockSize)

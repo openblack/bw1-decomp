@@ -2519,7 +2519,7 @@ Flock* Town::GetFlock(LIVING_TYPE living_type, int include_shepherded)
 	Flock* flock = NULL;
 	while ((flock = FlockList.FindNext(flock)) != NULL)
 	{
-		if (flock->Shepherd == NULL || include_shepherded == 1)
+		if (flock->Shepherd.Get() == NULL || include_shepherded == 1)
 		{
 			Living* first = flock->Members.GetFirst();
 			if (((const GLivingInfo*)first->GetInfo())->LivingType == living_type || living_type == LIVING_TYPE_ANY)
@@ -2870,7 +2870,7 @@ Flock* Town::FindBestFlock(Villager* villager, float* score)
 	for (LHLinkedNode<Flock*>* node = FlockList.GetStart(); node != NULL; node = node->next.Get())
 	{
 		Flock* flock = node->payload;
-		if (flock->Shepherd == NULL)
+		if (flock->Shepherd.Get() == NULL)
 		{
 			float distance = flock->Pos.GetDistance(villager->Pos);
 			float flockScore = GUtils::GetDistanceModifier(distance, 300.0f);

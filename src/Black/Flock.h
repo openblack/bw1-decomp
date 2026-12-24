@@ -8,11 +8,13 @@
 #include <chlasm/GStates.h>     /* For enum ANIMAL_STATES */
 #include <chlasm/ScriptEnums.h> /* For enum SCRIPT_OBJECT_TYPE */
 
-#include "Container.h"   /* For struct Container */
-#include "LHPTR.h"       /* For class LHPTR */
-#include "Living.h"      /* For struct Living */
-#include "MapCoords.h"   /* For struct MapCoords */
-#include "SLLTemplate.h" /* For class SLL */
+#include "Container.h"          /* For struct Container */
+#include "CreatureBeliefType.h" /* For enum CREATURE_BELIEF_TYPE */
+#include "GameThing.h"          /* For enum GAME_THING_TYPE */
+#include "LHPTR.h"              /* For class LHPTR */
+#include "Living.h"             /* For struct Living */
+#include "MapCoords.h"          /* For struct MapCoords */
+#include "SLLTemplate.h"        /* For class SLL */
 
 // Forward Declares
 
@@ -27,6 +29,7 @@ class GameThing;
 class GameThingWithPos;
 class Living;
 class Town;
+class Villager;
 
 #define FLOCK_MAGIC 0xaba52
 
@@ -46,7 +49,7 @@ enum FLOCK_FORMATION
 class Flock : public Container
 {
 public:
-	Living*                          Shepherd;
+	LHPTR<Villager>                  Shepherd;
 	LHPTR<Town>                      town;
 	LHPTR<CitadelHeart>              citadel_heart;
 	SLL<Living, &Living::FlockOrder> Members;
@@ -67,43 +70,43 @@ public:
 
 	// Override methods
 
+	// BW1W120 0052f860 BW1M119 010e7920
+	virtual bool32_t IsFlock() const { return true; }
+	// BW1W120 0052f870 BW1M119 010e7950
+	virtual Town* GetTown() { return town.Get(); }
+	// BW1W120 0052f880 BW1M119 010e7980
+	virtual bool32_t IsScriptContainer() const { return true; }
+	// BW1W120 0052f890 BW1M119 010e79c0
+	virtual const char* GetText() { return "Flock"; }
+	// BW1W120 0052f8a0 BW1M119 010e79f0
+	virtual uint32_t GetCreatureBeliefType() { return CREATURE_BELIEF_TYPE_FLOCK; }
+	// BW1W120 0052f8b0 BW1M119 010e7a30
+	virtual uint32_t GetCreatureBeliefListType() { return 0; }
+	// BW1W120 0052f8c0 BW1M119 010e7a70
+	virtual bool32_t IsSuitableForCreatureActivity() { return true; }
+	// BW1W120 0052f8d0 BW1M119 010e7ac0
+	virtual bool32_t IsActivityObjectWhichAngerAppliesTo(Creature* creature) { return true; }
+	// BW1W120 0052f8e0 BW1M119 010e7b20
+	virtual bool32_t IsActivityObjectWhichCompassionAppliesTo(Creature* creature) { return false; }
+	// BW1W120 0052f8f0 BW1M119 010e7b80
+	virtual bool32_t IsActivityObjectWhichPlayfulnessAppliesTo(Creature* creature) { return true; }
+	// BW1W120 0052f900 BW1M119 010e7be0
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_FLOCK; }
+	// BW1W120 0052f910 BW1M119 010e7c10
+	virtual char* GetDebugText() { return "Flock:"; }
 	// BW1W120 0052ffb0 BW1M119 010e9bf0
 	virtual void ToBeDeleted(bool32_t delete_now);
-	// BW1W120 0052f870 BW1M119 010e7950
-	virtual Town* GetTown();
-	// BW1W120 0052f910 BW1M119 010e7c10
-	virtual char* GetDebugText();
 	// BW1W120 00530930 BW1M119 010e7cf0
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 005305a0 BW1M119 010e8590
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 0052f900 BW1M119 010e7be0
-	virtual uint32_t GetSaveType();
-	// BW1W120 0052f8a0 BW1M119 010e79f0
-	virtual uint32_t GetCreatureBeliefType();
-	// BW1W120 0052f8b0 BW1M119 010e7a30
-	virtual uint32_t GetCreatureBeliefListType();
-	// BW1W120 0052f8d0 BW1M119 010e7ac0
-	virtual bool32_t IsActivityObjectWhichAngerAppliesTo(Creature* creature);
-	// BW1W120 0052f8e0 BW1M119 010e7b20
-	virtual bool32_t IsActivityObjectWhichCompassionAppliesTo(Creature* creature);
-	// BW1W120 0052f8f0 BW1M119 010e7b80
-	virtual bool32_t IsActivityObjectWhichPlayfulnessAppliesTo(Creature* creature);
-	// BW1W120 0052f8c0 BW1M119 010e7a70
-	virtual bool32_t IsSuitableForCreatureActivity();
-	// BW1W120 0052f860 BW1M119 010e7920
-	virtual bool32_t IsFlock() const;
-	// BW1W120 0052f880 BW1M119 010e7980
-	virtual bool32_t IsScriptContainer() const;
-	// BW1W120 0052f890 BW1M119 010e79c0
-	virtual const char* GetText();
 	// BW1W120 00530490 BW1M119 010e8ff0
 	virtual SCRIPT_OBJECT_TYPE GetScriptObjectType();
 
 	// Constructors
 
 	// BW1W120 inlined BW1M119 inlined
-	Flock() : Shepherd(NULL), SavedThing(NULL) { SetToZero(); }
+	Flock() : SavedThing(NULL) { SetToZero(); }
 	// BW1W120 0052f780 BW1M119 010eb000
 	Flock(const MapCoords& coords, const GFlockInfo* info, GPlayer* player, uint32_t magic);
 	// BW1W120 0052f950 BW1M119 010ead80
@@ -143,14 +146,20 @@ public:
 
 	// BW1W120 inlined BW1M119 01029620
 	SLL<Living, &Living::FlockOrder>* GetFlockMembers() { return &Members; }
+	// BW1W120 inlined BW1M119 inlined
+	void MoveToNextMember() { GetFlockMembers()->MoveForward(); }
 	// BW1W120 0052fc70 BW1M119 010ea2e0
 	bool32_t ForceLeaderInFlock(Living* living);
 	// BW1W120 00530180 BW1M119 010e95d0
 	Living* FindRandomFlockMember(Living* exclude);
 	// BW1W120 00530210 BW1M119 010e94a0
 	void MergeWithOtherFlock(Flock* flock);
+	// BW1W120 00530300 BW1M119 null
+	void fn_00530300();
 	// BW1W120 00530310 BW1M119 010e9030
 	uint32_t SaveObject(LHOSFile& file, const MapCoords& coords);
+	// BW1W120 00530470 BW1M119 null
+	bool32_t IsSmallerThan(Flock* flock);
 	// BW1W120 005300d0 BW1M119 010e97e0
 	bool32_t AllMembersWithinFlockDistance();
 	// BW1W120 0052ffd0 BW1M119 010e99e0

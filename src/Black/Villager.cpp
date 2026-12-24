@@ -28,6 +28,7 @@
 #include "DeadTree.h"
 #include "Field.h"
 #include "FireEffect.h"
+#include "Flock.h"
 #include "Football.h"
 #include "Footpath.h"
 #include "FootpathNode.h"
@@ -2033,7 +2034,7 @@ void Villager::ReleaseFromScript()
 	}
 	if (flock.Get())
 	{
-		if (flock->Shepherd == this)
+		if (flock->Shepherd.Get() == this)
 		{
 			flock->Shepherd = NULL;
 		}

@@ -19,7 +19,7 @@
 #include "Utils.h"
 
 Flock::Flock(const MapCoords& coords, const GFlockInfo* info, GPlayer* player, uint32_t magic)
-	: Container(coords, (const GContainerInfo*)info, player), Shepherd(NULL), SavedThing(NULL)
+	: Container(coords, (const GContainerInfo*)info, player), SavedThing(NULL)
 {
 	GGame::g_game->GameLists.flocks.Add(this);
 	ID = magic;
@@ -34,7 +34,7 @@ Flock::Flock(const MapCoords& coords, const GFlockInfo* info, GPlayer* player, u
 
 Flock::Flock(Living* living)
 	: Container(living->Pos, &GContainerInfo::Definitions[CONTAINER_INFO_FLOCK], GGame::g_game->GetNeutralPlayer()),
-	  Shepherd(NULL), SavedThing(NULL)
+	  SavedThing(NULL)
 {
 	GGame::g_game->GameLists.flocks.Add(this);
 	SetToZero();
@@ -49,7 +49,7 @@ Flock::Flock(Living* living)
 
 bool32_t Flock::AddLivingToFlock(Living* living)
 {
-	if (living->flock.Get() != NULL && living->flock.Get() != this && living->flock->Shepherd == living)
+	if (living->flock.Get() != NULL && living->flock.Get() != this && living->flock->Shepherd.Get() == living)
 	{
 		living->flock->Shepherd = NULL;
 	}
@@ -127,7 +127,7 @@ void Flock::DeleteDependancys()
 	{
 		GetTown()->RemoveFlock(this);
 	}
-	if (Shepherd != NULL)
+	if (Shepherd.Get() != NULL)
 	{
 		Shepherd->SetFlock(NULL);
 	}
@@ -135,9 +135,10 @@ void Flock::DeleteDependancys()
 	{
 		GGame::g_game->GameLists.flocks.Remove(this);
 	}
-	while (Members.First != NULL)
+	SLLNode<Living>* node;
+	while ((node = Members.GetHead()) != NULL)
 	{
-		Living* living = Members.First->Data;
+		Living* living = node->Data;
 		if (living != NULL)
 		{
 			if (living->flock.Get() == this)
@@ -150,13 +151,19 @@ void Flock::DeleteDependancys()
 			}
 		}
 	}
-	Shepherd = NULL;
-	town = NULL;
+	Shepherd.Clear();
+	town.Clear();
 	if (citadel_heart.Get() != NULL)
 	{
 		citadel_heart->AlignmentFlock = NULL;
-		citadel_heart = NULL;
+		citadel_heart.Clear();
 	}
+}
+
+void Flock::ToBeDeleted(bool32_t delete_now)
+{
+	DeleteDependancys();
+	GameThingWithPos::ToBeDeleted(delete_now);
 }
 
 Flock* Flock::FindClosestFlock(const MapCoords& coords, float max_distance)
@@ -181,7 +188,7 @@ Flock* Flock::FindClosestFlock(const MapCoords& coords, float max_distance)
 Living* Flock::FindClosestFlockMember(const MapCoords& coords, float max_distance, Living* exclude)
 {
 	Living* closest = NULL;
-	for (Members.Current = Members.First; Members.GetCurrent() != NULL; Members.MoveForward())
+	for (GetFlockMembers()->MoveToFirst(); GetFlockMembers()->GetCurrent() != NULL; MoveToNextMember())
 	{
 		Living* living = Members.GetCurrent();
 		if (exclude != living && !living->IsVillager(NULL))
@@ -199,8 +206,7 @@ Living* Flock::FindClosestFlockMember(const MapCoords& coords, float max_distanc
 
 bool32_t Flock::AllMembersWithinFlockDistance()
 {
-	for (GetFlockMembers()->Current = GetFlockMembers()->First; GetFlockMembers()->GetCurrent() != NULL;
-	     GetFlockMembers()->MoveForward())
+	for (GetFlockMembers()->MoveToFirst(); GetFlockMembers()->GetCurrent() != NULL; MoveToNextMember())
 	{
 		if (GUtils::GetDistanceInMetres(GetFlockPos(), &GetFlockMembers()->GetCurrent()->Pos) > GetFlockDistance())
 		{
@@ -212,7 +218,7 @@ bool32_t Flock::AllMembersWithinFlockDistance()
 
 void Flock::DeleteAllLivingInFlock()
 {
-	for (Members.Current = Members.First; Members.GetCurrent() != NULL;)
+	for (GetFlockMembers()->MoveToFirst(); GetFlockMembers()->GetCurrent() != NULL;)
 	{
 		Members.GetCurrent()->ToBeDeleted(false);
 	}
@@ -232,7 +238,7 @@ Living* Flock::FindRandomFlockMember(Living* exclude)
 			index = GAME_RAND(390, GetFlockMembers()->GetSize());
 		}
 		uint32_t count = 0;
-		for (Members.Current = Members.First; Members.GetCurrent() != NULL; Members.MoveForward(), count++)
+		for (GetFlockMembers()->MoveToFirst(); GetFlockMembers()->GetCurrent() != NULL; MoveToNextMember(), count++)
 		{
 			if (count >= index)
 			{
@@ -283,6 +289,8 @@ void Flock::SetToZero()
 	FeedingDisabled = false;
 }
 
+void Flock::fn_00530300() {}
+
 uint32_t Flock::SaveObject(LHOSFile& file, const MapCoords& coords)
 {
 	char text[200];
@@ -310,25 +318,9 @@ uint32_t Flock::SaveObject(LHOSFile& file, const MapCoords& coords)
 	return saved;
 }
 
-uint32_t Flock::GetSaveType()
+bool32_t Flock::IsSmallerThan(Flock* flock)
 {
-	return GAME_THING_TYPE_FLOCK;
-}
-
-char* Flock::GetDebugText()
-{
-	return "Flock:";
-}
-
-Town* Flock::GetTown()
-{
-	return town.Get();
-}
-
-void Flock::ToBeDeleted(bool32_t delete_now)
-{
-	DeleteDependancys();
-	GameThingWithPos::ToBeDeleted(delete_now);
+	return Members.GetSize() < flock->Members.GetSize();
 }
 
 SCRIPT_OBJECT_TYPE Flock::GetScriptObjectType()
@@ -336,20 +328,10 @@ SCRIPT_OBJECT_TYPE Flock::GetScriptObjectType()
 	return SCRIPT_OBJECT_TYPE_FLOCK;
 }
 
-uint32_t Flock::GetCreatureBeliefType()
-{
-	return CREATURE_BELIEF_TYPE_FLOCK;
-}
-
-uint32_t Flock::GetCreatureBeliefListType()
-{
-	return 0;
-}
-
 Animal* Flock::FindAnimal(int(__cdecl* callback)(GameThingWithPos*, SCRIPT_OBJECT_TYPE, uint32_t),
                           SCRIPT_OBJECT_TYPE type, uint32_t subtype)
 {
-	for (Members.Current = Members.First; Members.GetCurrent() != NULL; Members.MoveForward())
+	for (GetFlockMembers()->MoveToFirst(); GetFlockMembers()->GetCurrent() != NULL; MoveToNextMember())
 	{
 		Living* living = Members.GetCurrent();
 		if (living->IsAnimal() && callback(living, type, subtype))
@@ -363,7 +345,7 @@ Animal* Flock::FindAnimal(int(__cdecl* callback)(GameThingWithPos*, SCRIPT_OBJEC
 Living* Flock::FindLiving(int(__cdecl* callback)(GameThingWithPos*, SCRIPT_OBJECT_TYPE, uint32_t),
                           SCRIPT_OBJECT_TYPE type, uint32_t subtype)
 {
-	for (Members.Current = Members.First; Members.GetCurrent() != NULL; Members.MoveForward())
+	for (GetFlockMembers()->MoveToFirst(); GetFlockMembers()->GetCurrent() != NULL; MoveToNextMember())
 	{
 		Living* living = Members.GetCurrent();
 		if (callback(living, type, subtype))
@@ -388,12 +370,12 @@ bool32_t Flock::Save(GameOSFile& file)
 		file.WriteIt(zero);
 		file.WriteIt(none);
 		file.WriteIt(none);
-		file.WritePtr(Shepherd);
+		file.WritePtr(Shepherd.Get());
 		file.WritePtr(town.Get());
 		file.WritePtr(citadel_heart.Get());
 		uint32_t count = Members.GetSize();
 		file.WriteIt(count);
-		for (Members.Current = Members.First; Members.GetCurrent() != NULL; Members.MoveForward())
+		for (GetFlockMembers()->MoveToFirst(); GetFlockMembers()->GetCurrent() != NULL; MoveToNextMember())
 		{
 			file.WritePtr(Members.GetCurrent());
 		}
@@ -456,41 +438,6 @@ bool32_t Flock::Load(GameOSFile& file)
 		return true;
 	}
 	return false;
-}
-
-bool32_t Flock::IsSuitableForCreatureActivity()
-{
-	return true;
-}
-
-bool32_t Flock::IsActivityObjectWhichAngerAppliesTo(Creature* creature)
-{
-	return true;
-}
-
-bool32_t Flock::IsActivityObjectWhichCompassionAppliesTo(Creature* creature)
-{
-	return false;
-}
-
-bool32_t Flock::IsActivityObjectWhichPlayfulnessAppliesTo(Creature* creature)
-{
-	return true;
-}
-
-bool32_t Flock::IsFlock() const
-{
-	return true;
-}
-
-bool32_t Flock::IsScriptContainer() const
-{
-	return true;
-}
-
-const char* Flock::GetText()
-{
-	return "Flock";
 }
 
 void Flock::ResetForIteration()

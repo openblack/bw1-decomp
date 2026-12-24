@@ -21,7 +21,7 @@ bool32_t Villager::VillagerBecomesShepherd(Flock* new_flock)
 		if (town != NULL)
 			new_flock = town->GetFlock(LIVING_TYPE_ANY, 0);
 	}
-	if (new_flock != NULL && (new_flock->Shepherd == NULL || new_flock->Shepherd == this))
+	if (new_flock != NULL && (new_flock->Shepherd.Get() == NULL || new_flock->Shepherd.Get() == this))
 	{
 		SetFlock(new_flock);
 		flock->Shepherd = this;

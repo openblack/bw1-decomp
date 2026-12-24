@@ -10,6 +10,7 @@
 #include "Creature.h"
 #include "CreatureMental.h"
 #include "CreatureMentalBeliefs.h"
+#include "Flock.h"
 #include "Forest.h"
 #include "Game.h"
 #include "GameInfo.h"

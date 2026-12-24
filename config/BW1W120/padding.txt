@@ -528,6 +528,9 @@
 0x0052F0CB call_rel32 0x00401879  # Fixed
 0x0052F1EB call_rel32 0x00401879  # Fixed
 0x0052F50B call_rel32 0x00401879  # Fixed
+0x0053056B call_rel32 0x00401879  # Flock
+0x00530C9A call_indirect 0x008A96B0  # Flock: __imp_??0LHHttp2@@QAE@XZ
+0x00530CCB call_rel32 0x00401879  # Flock
 0x00530EBB call_rel32 0x00401879  # FootBall
 0x0053137B call_rel32 0x00401879  # FootBall
 0x005313DB call_rel32 0x00401879  # FootBall
