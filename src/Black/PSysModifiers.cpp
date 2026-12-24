@@ -827,9 +827,9 @@ bool UR_HandSprinkle::ModifyAtomCollection(AtomCollection* collection) const
 {
 	CollectionData* data;
 	collection->GetModifierData(this, data);
-	data->Age += PSysManager::TimeStep;
 	PSysManager* manager = collection->Manager;
-	LHPoint      pos;
+	data->Age += PSysManager::TimeStep;
+	LHPoint pos;
 	collection->Manager->GetCurrentGesturePosn(&pos);
 	if (pos.y - LH3DIsland::GetAltitude(pos) > HandSprinkleMaxHeight)
 	{
@@ -852,33 +852,33 @@ bool UR_HandSprinkle::ModifyAtomCollection(AtomCollection* collection) const
 		AtomCore* core = AtomCore::Create();
 		collection->InitNewAtom(core, NextGroups);
 		core->Particle = PCreator->CreateParticle(core);
-		core->LocalPos = pos;
+		core->SetLocalPos(pos);
 	}
 	bool isMine = manager->NetUnsafeIsMyInterfaceCasting();
 	if (isMine)
 	{
 		collection->InterpolateDrawPos = false;
 	}
-	for (AtomCore* core = collection->Atoms.First; core; core = core->Next)
+	for (GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms); !it.IsFinished(); it++)
 	{
-		LHPoint velocity = (pos - core->LocalPos) * PSysManager::OneOverTimeStep;
+		LHPoint velocity = (pos - it->GetLocalPos()) * PSysManager::OneOverTimeStep;
 		if (manager->IsHumanPlayerCasting())
 		{
 			velocity.y += InitSpeedYHumanPlayerCasting;
 		}
 		velocity.x = 0.0f;
 		velocity.z = 0.0f;
-		core->Velocity = velocity;
-		core->LocalPos = pos;
+		it->Velocity = velocity;
+		it->SetLocalPos(pos);
 		if (isMine)
 		{
-			if (core->Offset == NULL)
+			if (it->GetDrawOffset() == NULL)
 			{
-				core->SetDrawOffset(NEW(1130) DrawOffsetLT());
+				it->SetDrawOffset(NEW(1130) DrawOffsetLT());
 			}
-			if (core->Offset)
+			if (it->GetDrawOffset())
 			{
-				core->Offset->SetRefPos(pos, 1.0f);
+				it->GetDrawOffset()->SetRefPos(pos, 1.0f);
 			}
 		}
 	}
@@ -906,7 +906,7 @@ bool UR_FollowTargets::ModifyAtomCollection(AtomCollection* collection) const
 				AtomData* data;
 				core->GetModifierData(this, data);
 				data->Target = target;
-				core->Scale = target->GetScale();
+				core->SetScale(target->GetScale());
 				if (!SoundOneOnly || collection->Atoms.GetCount() == 1)
 				{
 					core->StartSound(SoundCreate);
@@ -932,27 +932,29 @@ bool UR_FollowTargets::ModifyAtomCollection(AtomCollection* collection) const
 			data->Target = NULL;
 		}
 	}
-	AtomCore* next;
-	for (AtomCore* core = collection->Atoms.First; core; core = next)
+	GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms);
+	while (!it.IsFinished())
 	{
-		next = core->Next;
+		GJDoubleLinkList<AtomCore>::Iterator next(it);
+		next++;
 		AtomData* data;
+		AtomCore* core = it.GetRef();
 		core->GetModifierData(this, data);
 		if (data->Target.Pointer)
 		{
 			if (!data->Target.IsValid() && RemoveAtomWhenTargetDies)
 			{
 				collection->DeleteFromAtomList(core);
-				continue;
+			}
+			else if (data->Target.Pointer)
+			{
+				LHPoint pos;
+				GLandscape::ConvertMapCoordToLandscapePoint(data->Target.Get()->Pos, pos);
+				collection->GlobalToLocal(&pos);
+				it->SetLocalPos(pos);
 			}
 		}
-		if (data->Target.Pointer)
-		{
-			LHPoint pos;
-			GLandscape::ConvertMapCoordToLandscapePoint(data->Target.Get()->Pos, pos);
-			collection->GlobalToLocal(&pos);
-			core->LocalPos = pos;
-		}
+		it = next;
 	}
 	return true;
 }
@@ -1051,29 +1053,31 @@ bool UR_HealSpellChakra::ModifyAtomCollection(AtomCollection* collection) const
 			data->SetTarget(object);
 			data->TargetRadius = object->Get2DRadius();
 			data->TargetHeight = object->GetHeight();
-			core->LocalPos = pos;
+			core->SetLocalPos(pos);
 		}
 	}
-	long      index = 0;
-	AtomCore* next;
-	for (AtomCore* core = collection->Atoms.First; core != NULL; core = next, index++)
+	long                                 index = 0;
+	GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms);
+	while (!it.IsFinished())
 	{
-		next = core->Next;
+		GJDoubleLinkList<AtomCore>::Iterator next(it);
+		next++;
 		AtomData* data = NULL;
-		for (GJDoubleLinkList<BaseAtomModifierData>::Iterator it(core->ModifierData); !it.IsFinished(); it++)
+		for (GJDoubleLinkList<BaseAtomModifierData>::Iterator modifier(it->ModifierData); !modifier.IsFinished();
+		     modifier++)
 		{
-			if (it->Modifier == this)
+			if (modifier->Modifier == this)
 			{
-				data = (AtomData*)it.GetRef();
+				data = (AtomData*)modifier.GetRef();
 				break;
 			}
 		}
 		if (data != NULL)
 		{
-			if (index == 0 && !data->SoundStarted && core->GetAtomAge() > SoundSpacing * index)
+			if (index == 0 && !data->SoundStarted && it->GetAtomAge() > SoundSpacing * index)
 			{
 				data->SoundStarted = true;
-				core->StartSound(SoundHeal);
+				it->StartSound(SoundHeal);
 			}
 			if (data->Target.Pointer != NULL)
 			{
@@ -1088,10 +1092,10 @@ bool UR_HealSpellChakra::ModifyAtomCollection(AtomCollection* collection) const
 			{
 				LHPoint pos;
 				GetTargetPos(target, &pos);
-				core->LocalPos = pos;
+				it->SetLocalPos(pos);
 				if (ScalePropObjectSize)
 				{
-					core->Scale = target->Get2DRadius();
+					it->SetScale(target->Get2DRadius());
 				}
 			}
 			else
@@ -1100,18 +1104,20 @@ bool UR_HealSpellChakra::ModifyAtomCollection(AtomCollection* collection) const
 			}
 			if (!data->Finished)
 			{
-				if (core->SubCollections.First == NULL)
+				if (it->SubCollections.Head() == NULL)
 				{
 					return false;
 				}
-				ModifySubCollection(core->SubCollections.First, data);
+				ModifySubCollection(it->SubCollections.Head(), data);
 				data->FirstUpdate = false;
 			}
 			if (data->Finished)
 			{
-				collection->DeleteFromAtomList(core);
+				collection->DeleteFromAtomList(it.GetRef());
 			}
 		}
+		it = next;
+		index++;
 	}
 	return true;
 }
@@ -2326,20 +2332,23 @@ bool ER_GlintsOnTarget::ModifyAtomCollection(AtomCollection* collection) const
 			data->Target = target;
 		}
 	}
-	AtomCore* next;
-	for (AtomCore* core = collection->Atoms.First; core; core = next)
+	GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms);
+	while (!it.IsFinished())
 	{
-		next = core->Next;
+		GJDoubleLinkList<AtomCore>::Iterator next(it);
+		next++;
+		AtomCore*       core = it.GetRef();
 		ParentAtomData* data;
 		core->GetModifierData(this, data);
 		if (data->Target.Pointer == NULL || !data->Target.IsValid())
 		{
 			collection->DeleteFromAtomList(core);
 		}
-		if (core->SubCollections.First)
+		if (core->SubCollections.Head())
 		{
-			ModifySubCollection(data, core->SubCollections.First);
+			ModifySubCollection(data, core->SubCollections.Head());
 		}
+		it = next;
 	}
 	return true;
 }
@@ -2363,7 +2372,7 @@ bool ER_GlintsOnTarget::ModifySubCollection(ParentAtomData* data, AtomCollection
 	long numVertices = data->Target->ForDrawFXGetNumVertices();
 	if (numVertices > 0)
 	{
-		while (data->NumToEmit > data->NumEmitted && collection->Atoms.Count < MaxAtoms)
+		while (data->NumToEmit > data->NumEmitted && collection->Atoms.GetCount() < MaxAtoms)
 		{
 			data->NumEmitted++;
 			AtomCore* core = AtomCore::Create();
@@ -2376,31 +2385,33 @@ bool ER_GlintsOnTarget::ModifySubCollection(ParentAtomData* data, AtomCollection
 			atomData->VertexIndex = PSysManager::PSysRand(numVertices);
 		}
 	}
-	AtomCore* next;
-	for (AtomCore* core = collection->Atoms.First; core; core = next)
+	GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms);
+	while (!it.IsFinished())
 	{
-		next = core->Next;
+		GJDoubleLinkList<AtomCore>::Iterator next(it);
+		next++;
 		AtomData* atomData;
-		core->GetModifierData(this, atomData);
+		it->GetModifierData(this, atomData);
 		LHPoint pos;
 		if (data->Target->ForDrawFXGetVertexPos(atomData->VertexIndex, &pos))
 		{
-			core->LocalPos = pos;
+			it->SetLocalPos(pos);
 		}
-		float pulse = 1.0f + cosf(core->GetAtomAge() * PulseSpeed * TWO_PI) * PulseMagnitude * 0.5f;
+		float pulse = 1.0f + (float)cos(it->GetAtomAge() * PulseSpeed * TWO_PI) * PulseMagnitude * 0.5f;
 		if (pulse < 0.0f)
 		{
 			pulse = 0.0f;
 		}
-		float age = core->GetAtomAge();
+		float age = it->GetAtomAge();
 		float size = age < AtomAgeMaxSize ? age / AtomAgeMaxSize
 		                                  : 1.0f - (age - AtomAgeMaxSize) / (AtomAgeZeroSize - AtomAgeMaxSize);
-		core->SetScale(pulse * boundf(0.0f, size, 1.0f));
-		core->SetAlpha((uint8_t)MaxAlpha);
+		it->SetScale(pulse * boundf(0.0f, size, 1.0f));
+		it->SetAlpha((uint8_t)MaxAlpha);
 		if (age > AtomAgeZeroSize)
 		{
-			collection->DeleteFromAtomList(core);
+			collection->DeleteFromAtomList(it.GetRef());
 		}
+		it = next;
 	}
 	return true;
 }
