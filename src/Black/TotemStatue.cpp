@@ -1,43 +1,43 @@
-#include "CellSize.h"
-#include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
-#include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
-#include "CreatureAttitudeConstants.h"
-#include "GameTimeConstants.h"
+#include "CellSize.h"                                        /* For CellSize, MaxFloat */
+#include <Lionhead/LH3DLib/development/LH3DScaleConstants.h> /* For EighthScale */
+#include <Lionhead/LH3DLib/development/LH3DMathConstants.h>  /* For PI, PI_OVER_2 */
+#include "CreatureAttitudeConstants.h"                       /* For AttitudeFeedbackDecay */
+#include "GameTimeConstants.h"                               /* For SecondsPerYear */
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 #include <string> /* For the std::ctype<unsigned short>::id guard */
 #endif
-#include "TotemStatue.h"
+#include "TotemStatue.h" /* For TotemStatue */
 
-#include <chlasm/HelpTextEnums.h>
-#include <math.h> /* For fabs */
+#include <chlasm/HelpTextEnums.h> /* For HELP_TEXT_TOOLTIP_PEOPLE_WORSHIPPING */
+#include <math.h>                 /* For fabs */
 
-#include <Lionhead/LH3DLib/development/LH3DMath.h>
-#include <Lionhead/LH3DLib/development/LH3DMesh.h>
-#include <Lionhead/LH3DLib/development/LH3DObjectInline.h>
-#include <Lionhead/LH3DLib/development/LH3DTech.h>
-#include <Lionhead/LHLib/ver5.0/LHTimer.inl>
+#include <Lionhead/LH3DLib/development/LH3DMath.h>         /* For HALF_PI_F */
+#include <Lionhead/LH3DLib/development/LH3DMesh.h>         /* For LH3DMesh::GetPackedMesh */
+#include <Lionhead/LH3DLib/development/LH3DObjectInline.h> /* For LH3DObject::SetPosition */
+#include <Lionhead/LH3DLib/development/LH3DTech.h>         /* For LH3DTech::g_timer */
+#include <Lionhead/LHLib/ver5.0/LHTimer.inl>               /* For LHTimer::MSeconds */
 
-#include "Audio.h" /* For GAudio */
-#include "Citadel.h"
-#include "CitadelHeart.h"
-#include "ControlHand.h"
-#include "Creature.h"
-#include "Game.h"
-#include "Game3DObject.h" /* For Game3DObject */
-#include "GameOSFile.h"
-#include "Global.h" /* For GGlobal */
-#include "Interface.h"
-#include "InterfaceStatus.h"
-#include "Player.h"
-#include "Reaction.h"
-#include "SoundGuidance.h"
-#include "SoundTag.h" /* For SoundTag */
-#include "ToolTips.h"
-#include "TotemStatueInfo.h"
-#include "Town.h"
-#include "TownCentre.h"
-#include "Utils.h"
-#include "WorshipSite.h"
+#include "Audio.h"           /* For GAudio */
+#include "Citadel.h"         /* For Citadel */
+#include "CitadelHeart.h"    /* For CitadelHeart */
+#include "ControlHand.h"     /* For ControlHandUpdateInfo */
+#include "Creature.h"        /* For Creature */
+#include "Game.h"            /* For GGame */
+#include "Game3DObject.h"    /* For Game3DObject */
+#include "GameOSFile.h"      /* For GameOSFile */
+#include "Global.h"          /* For GGlobal */
+#include "Interface.h"       /* For GInterface */
+#include "InterfaceStatus.h" /* For GInterfaceStatus */
+#include "Player.h"          /* For GPlayer */
+#include "Reaction.h"        /* For Reaction */
+#include "SoundGuidance.h"   /* For GGuidance */
+#include "SoundTag.h"        /* For SoundTag */
+#include "ToolTips.h"        /* For ToolTips */
+#include "TotemStatueInfo.h" /* For GTotemStatueInfo */
+#include "Town.h"            /* For Town */
+#include "TownCentre.h"      /* For TownCentre */
+#include "Utils.h"           /* For GUtils */
+#include "WorshipSite.h"     /* For WorshipSite */
 
 #include "ColourConstants.h" /* For White */
 
