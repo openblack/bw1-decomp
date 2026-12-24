@@ -6,6 +6,7 @@
 #include <stdint.h> /* For uint32_t */
 
 #include "GJBaseUtils.h"     /* For GJArray */
+#include "PSysModifiers.h"   /* For BaseAtomModifierData, BaseCollectionModifierData */
 #include "PSysSoundAction.h" /* For class PSysSoundAction */
 #include "Persistent.h"      /* For class Persistent, class FloatProvider */
 

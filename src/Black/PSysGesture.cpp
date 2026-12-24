@@ -1,5 +1,5 @@
-#include "PSysModifiers.h" /* For the rule base classes */
-#include "PSysRules.h"     /* For class UR_GesturingRecognised */
+#include "PSysGesture.h"
+#include "PSysRules.h" /* For class ZR_ChainGesture */
 
 #include <Lionhead/LHLib/ver5.0/LHWin.h>
 

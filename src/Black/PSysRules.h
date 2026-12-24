@@ -7,8 +7,7 @@
 
 #include <chlasm/AllMeshes.h> /* For enum MESH_LIST, enum ANIM_LIST */
 
-#include <Lionhead/LH3DLib/development/LHPoint.h>   /* For LHPoint */
-#include <Lionhead/LH3DLib/development/LHRegionF.h> /* For LHRegionF */
+#include <Lionhead/LH3DLib/development/LHPoint.h> /* For LHPoint */
 
 #include "GTPointer.h"            /* For GTPointer */
 #include "KPSplineInterpolator.h" /* For KPSplineInterpolator */
@@ -2491,84 +2490,6 @@ public:
 	uint8_t field_0x4f;
 };
 static_assert(sizeof(UR_VolFXOnObject) == 0x50, "Data type is of wrong size");
-
-class UR_GesturingRecognised : public AtomCreateRule
-{
-public:
-	class AtomData : public BaseAtomModifierData
-	{
-	public:
-		AtomData* Previous;
-		AtomData* Next;
-
-		// BW1W120 00688140 BW1M119 inlined
-		AtomData(const AtomCollectionModifier* modifier);
-
-		// BW1W120 006883c0 BW1M119 01017730
-		static void DrawLightSheets();
-		// BW1W120 00688320 BW1M119 inlined
-		void Draw();
-
-		// BW1W120 00688200 BW1M119 014129f0
-		virtual ~AtomData();
-	};
-
-	// BW1W120 006883e0 BW1M119 014127e0
-	UR_GesturingRecognised(PersistentOwner* owner);
-
-	// BW1W120 006880b0 BW1M119 01412bb0
-	static void OnClearMap();
-
-	// BW1W120 006884b0 BW1M119 01413180
-	~UR_GesturingRecognised();
-	// BW1W120 006b0560 BW1M119 01469720
-	virtual void DefineProperties(PropertyList* list);
-	// BW1W120 006884f0 BW1M119 0107ef00
-	virtual bool ModifyAtomCollection(AtomCollection* collection) const;
-
-	// BW1W120 00688910 BW1M119 014116b0
-	void ModifySubCollection(AtomCollection* collection, AtomData* data) const;
-	// BW1W120 00689440 BW1M119 014112f0
-	void FakeGestureOnLandscape(GESTURE_TYPE gesture, const LHPoint& pos, float scale, GInterfaceStatus* status);
-	// BW1W120 00689790 BW1M119 01410ad0
-	static void CopyRecSystemDataToPSys();
-
-	float            LightSheetHeightScale;
-	float            TimeToIdeal;
-	float            HeightOffset;
-	float            InterpGain;
-	float            DieAge;
-	float            LightSheetDieAge;
-	float            MaxAlpha;
-	long             NumAtoms;
-	ParticleCreator* SpriteCreator;
-	float            WiggleFreq;
-	float            WiggleMag;
-	float            WiggleMagY;
-	float            WiggleSpeed;
-	float            WigglePhaseSpeed;
-	float            DispersalTime;
-	float            ExplodeFactor;
-	float            ExplodePause;
-	long             CollectionAlphaPulse;
-	long             CollectionAlphaInit;
-	float            ShrinkTimeAfterDispersal;
-	float            HandPulseDuration;
-	uint32_t         field_0x80;
-	uint32_t         field_0x84;
-	uint32_t         field_0x88;
-	long             SparkleGroup;
-	bool             GoToIdeal;
-	bool             DoTransition;
-	uint8_t          field_0x92;
-	uint8_t          field_0x93;
-
-	// Static data
-
-	// BW1W120 00d4eb00
-	static LHRegionF TransformedRegion;
-};
-static_assert(sizeof(UR_GesturingRecognised) == 0x94, "Data type is of wrong size");
 
 class ER_BurstFromParentAtom : public AtomCreateRule
 {

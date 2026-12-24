@@ -14,6 +14,7 @@
 #include "PSysBaseModifiers.h" /* For the rule base classes and float providers */
 #include "PSysEvents.h"        /* For the event conditions */
 #include "PSysFileData.h"      /* For class PSysFileData */
+#include "PSysGesture.h"       /* For UR_GesturingRecognised */
 #include "PSysRules.h"         /* For the concrete rules */
 #include "LandscapeCollide.h"
 

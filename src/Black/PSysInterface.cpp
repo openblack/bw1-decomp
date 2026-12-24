@@ -18,12 +18,12 @@
 #include "MagicVortex.h"          /* For LandscapeVortex */
 #include "PSysEditor.h"           /* For PSysEditorInterface */
 #include "PSysFileData.h"         /* For PSysFileData */
-#include "PSysGesture.h"          /* For DisplayGestures */
+#include "PSysGesture.h"          /* For DisplayGestures, UR_GesturingRecognised */
 #include "PSysGlobal.h"           /* For PSysGlobal */
 #include "PSysLightMaps.h"        /* For PSysLightMaps */
 #include "PSysModifiers.h"        /* For DrawOffsetDecay */
 #include "PSysProperties.h"       /* For UR_Lightning_CollectionData */
-#include "PSysRules.h"            /* For UR_GesturingRecognised, UR_LightSheetOnObject, UR_VolFXOnObject */
+#include "PSysRules.h"            /* For UR_LightSheetOnObject, UR_VolFXOnObject */
 #include "PSysSound.h"            /* For PSysSoundsInterface */
 #include "PSysUtilityPSys.h"      /* For PSysUtilityPSys */
 

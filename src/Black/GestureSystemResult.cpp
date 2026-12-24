@@ -15,8 +15,7 @@
 #include "GestureSystemDataList.h"
 
 #include "GestureConstants.h"
-#include "PSysModifiers.h" /* For the rule base classes */
-#include "PSysRules.h"     /* For UR_GesturingRecognised::TransformedRegion */
+#include "PSysGesture.h" /* For UR_GesturingRecognised::TransformedRegion */
 
 static char* GestureNames[] = {
 	"None",
