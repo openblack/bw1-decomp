@@ -209,6 +209,10 @@
 0x00442AFA call_indirect 0x008A9034  # Camera: __imp__DirectInputCreateA@16
 0x0044306A call_indirect 0x008A9048  # Camera: __imp__TextOutA@20
 0x004430DA call_indirect 0x008A9328  # Camera: __imp_?LHEditBox@@YAHPBDKKKK0HPAD@Z
+0x00443B8B call_rel32 0x00401879  # CameraEditor
+0x0044552A call_indirect 0x008A901C  # CameraEditor: __imp___TrackMouseEvent@4
+0x00445E0B call_rel32 0x00401879  # CameraEditor
+0x0044634B call_rel32 0x00401879  # CameraEditor
 0x0044732B call_rel32 0x00401879  # camerahelp
 0x0044790A call_indirect 0x008A97AC  # camerahelp: __imp__ShellExecuteA@24
 0x00448C3B call_rel32 0x00401879  # camerahelp

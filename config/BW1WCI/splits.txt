@@ -315,7 +315,7 @@ Black/CameraEditor.cpp:
 	.rdata$r    start:0x00A18E38 end:0x00A18E9C
 	.CRT$XCU    start:0x00A36170 end:0x00A36178 align:4
 	.data       start:0x00A3D518 end:0x00A3D804
-	.bss        start:0x00CCD8D4 end:0x00CCDA40
+	.bss        start:0x00CCD8D4 end:0x00CCDA3C
 
 Black/camerahelp.cpp:
 	.text       start:0x0044D490 end:0x00450300
@@ -4856,12 +4856,12 @@ Lionhead/LH3DLib/development/LH3DDivers.cpp:
 	.xdata$x    start:0x00A2F6A0 end:0x00A2F7B8 align:4
 	.CRT$XCU    start:0x00A375A0 end:0x00A375E4 align:4
 	.data       start:0x00CAB6D0 end:0x00CABC6C
-	.bss        start:0x00F2E830 end:0x00F3E420 align:8
+	.bss        start:0x00F2E830 end:0x00F3E41C align:8
 
 Lionhead/LH3DLib/development/LH3DMem.cpp:
 	.text       start:0x008482F0 end:0x00848450
 	.data       start:0x00CABC6C end:0x00CABCBA
-	.bss        start:0x00F3E420 end:0x00F3E438
+	.bss        start:0x00F3E41C end:0x00F3E438
 
 Lionhead/LH3DLib/development/LH3DRender.cpp:
 	.text       start:0x00848450 end:0x0084D470
@@ -4955,13 +4955,13 @@ Lionhead/LH3DLib/development/LH3DMenu.cpp:
 Lionhead/LH3DLib/development/LH3DVideo.cpp:
 	.text       start:0x00860030 end:0x008603C0
 	.CRT$XCU    start:0x00A37610 end:0x00A37614 align:4
-	.bss        start:0x00F7AE60 end:0x00F7AEBB
+	.bss        start:0x00F7AE60 end:0x00F7AEB8
 
 Lionhead/LH3DLib/development/LH3DWay.cpp:
 	.text       start:0x008603C0 end:0x00861BA0
 	.rdata      start:0x00A13ED0 end:0x00A13ED4
 	.CRT$XCU    start:0x00A37614 end:0x00A37618 align:4
-	.bss        start:0x00F7AEBC end:0x00F7AEC0
+	.bss        start:0x00F7AEB8 end:0x00F7AEC0
 
 Lionhead/LH3DLib/development/Font.cpp:
 	.text       start:0x00861BA0 end:0x008621E0

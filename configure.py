@@ -431,6 +431,14 @@ if config.version == "BW1W100":
     # Nothing creates a CameraModeFlyAndClick in 1.00; /OPT:REF dropped its functions and the
     # CameraModeNew3 constructor only its Update calls.
     config.base_ldflags.append("/alternatename:??0CameraModeNew3@@QAE@PAVGCamera@@ABULHPoint@@M@Z=_abort")
+    # Nothing creates CameraEditor's GCameraEditor in 1.00; /OPT:REF dropped the editor
+    # and, with its InfoTrack::Rebuild, the LH3DWay members only that calls.
+    for _dead_function in [
+        "?Create@LH3DWay@@SAPAV1@J@Z",
+        "?SetPointIndexed@LH3DWay@@QAEXJPAULHPoint@@@Z",
+        "?FinishSetup@LH3DWay@@QAEXXZ",
+    ]:
+        config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
     # LHSystem's MemProfile_BeginEntry and MemProfile_EndEntry have no callers in
     # any version; 1.00's /OPT:REF dropped them and QueryProcessWorkingSet, the
     # only user of _getpid and OpenProcess.
@@ -1134,7 +1142,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/BWGameSpy.cpp"),
             GameCodeObject(Matching, "Black/BWLan.cpp"),
             GameCodeObject(Matching, "Black/Camera.cpp"),
-            GameCodeObject(NonMatching, "Black/CameraEditor.cpp"),
+            GameCodeObject(Matching, "Black/CameraEditor.cpp", pch=False),
             GameCodeObject(Matching, "Black/camerahelp.cpp"),
             GameCodeObject(NonMatching, "Black/CameraModeCannon.cpp"),
             GameCodeObject(Matching, "Black/CameraModeCitadel.cpp"),

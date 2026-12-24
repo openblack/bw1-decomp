@@ -10,9 +10,13 @@
 #include <Lionhead/LH3DLib/development/LHPoint.h> /* For struct LHPoint */
 #include <Lionhead/LH3DLib/development/Prss.h>    /* For struct Prss */
 
+class LHFile;
+
 #define CAMERA_EDITOR_NAME_LENGTH 0x21
 #define CAMERA_EDITOR_MAX_TRACKS  50
 
+#define CAMERA_EDITOR_FILE_PATH        ".\\Data\\camera.edt"
+#define CAMERA_EDITOR_POS_ENUM_PATH    "CameraPosEnum.h"
 #define CAMERA_EDITOR_FILE_VERSION     2
 #define CAMERA_EDITOR_FILE_HEADER_SIZE 8
 #define CAMERA_EDITOR_WAY_TYPE         'c'
@@ -21,9 +25,13 @@
 #define CAMERA_EDITOR_BLINK_CYCLE 1000
 #define CAMERA_EDITOR_BLINK_HALF  500
 
-#define CAMERA_EDITOR_INPUT_LENGTH  64
-#define CAMERA_EDITOR_DEFAULT_SPEED 100
-#define CAMERA_EDITOR_TIME_STEPS    15
+#define CAMERA_EDITOR_INPUT_LENGTH    64
+#define CAMERA_EDITOR_NO_SPEED        -1
+#define CAMERA_EDITOR_DEFAULT_SPEED   100
+#define CAMERA_EDITOR_NO_SELECTION    -1
+#define CAMERA_EDITOR_TIME_STEPS      15
+#define CAMERA_EDITOR_TIME_BAR_HEIGHT 32
+#define CAMERA_EDITOR_CROSS_SIZE      20.0f
 
 #define CAMERA_EDITOR_WIDTH_NAME   12
 #define CAMERA_EDITOR_WIDTH_SCRIPT 7
@@ -150,7 +158,7 @@ public:
 		// BW1W120 00446700 BW1M119 null
 		void RemoveCamera(CameraInfo* camera);
 		// BW1W120 004471f0 BW1M119 null
-		void Renumber(int index);
+		void Renumber(int after);
 		// BW1W120 00446450 BW1M119 011a4230
 		void Draw();
 	};
@@ -175,14 +183,29 @@ public:
 		static void BubbleSort();
 	};
 
-	// BW1W120 00c59cf8
+	// BW1W120 00c59cf4 BW1M119 01a75bd8
+	static LHFile* SegFile;
+	// BW1W120 00c59cf8 BW1M119 01a75bd4
 	static GCameraEditor* Instance;
-	bool32_t              InputEnabled;
-	CAMERA_EDITOR_MODE    Mode;
-	int                   ListOffset;
-	int                   ListCount;
-	bool32_t              MousePressed;
-	int                   Selected;
+	// BW1W120 00c59cfc BW1M119 01a75bd0
+	static ScriptInfo* Scripts;
+	// BW1W120 00c59d00 BW1M119 01a75bcc
+	static ScriptInfo* CurrentScript;
+	// BW1W120 00c59d04 BW1M119 01a75bc8
+	static CameraInfo* CurrentCamera;
+	// BW1W120 00c59d08 BW1M119 01a75bc4
+	static TName* ScriptNames;
+	// BW1W120 00c59d0c BW1M119 01a75bc0
+	static TName* CameraNames;
+	// BW1W120 00c59d10 BW1M119 01a75bbc
+	static int NumScripts;
+
+	bool32_t           InputEnabled;
+	CAMERA_EDITOR_MODE Mode;
+	int                ListOffset;
+	int                ListCount;
+	bool32_t           MousePressed;
+	int                Selected;
 
 	// Constructors
 

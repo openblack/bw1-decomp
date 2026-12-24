@@ -10,6 +10,9 @@ struct LH3DMemHeader
 	uint32_t Magic;
 };
 
+// BW1W120 00ef6538 BW1M119 null
+static uint32_t UnusedStatic = 0;
+
 bool32_t LH3DMem::g_panic = false;
 uint32_t LH3DMem::g_total_count = 0;
 uint32_t LH3DMem::g_total_amount = 0;

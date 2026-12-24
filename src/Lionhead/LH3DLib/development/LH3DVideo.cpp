@@ -4,30 +4,14 @@
 
 #include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys */
 
-LHColor video_colour;
-
 long LH3DVideo::screen_height;
 long LH3DVideo::screen_width;
 long tri_fill_16;
 long tri_fill_32;
 long (*LH3DVideo::RGB16)(long r, long g, long b);
 
-LH3DVideo::Col black;
-LH3DVideo::Col red;
-LH3DVideo::Col green;
-LH3DVideo::Col yellow;
-LH3DVideo::Col blue;
-LH3DVideo::Col magenta;
-LH3DVideo::Col cyan;
-LH3DVideo::Col white;
-LH3DVideo::Col grey;
-LH3DVideo::Col lred;
-LH3DVideo::Col lgreen;
-LH3DVideo::Col lyellow;
-LH3DVideo::Col lblue;
-LH3DVideo::Col lmagenta;
-LH3DVideo::Col lcyan;
-LH3DVideo::Col orange;
+LH3DVideo::Col black, red, green, yellow, blue, magenta, cyan, white, grey, lred, lgreen, lyellow, lblue, lmagenta,
+	lcyan, orange;
 
 uint16_t* LH3DVideo::nextline;
 

@@ -12,6 +12,9 @@ public:
 		uint8_t g;
 		uint8_t b;
 		uint8_t a;
+
+		// BW1W120 inlined BW1M119 inlined
+		Col() {}
 	};
 
 	// BW1W120 00ef64e0 BW1M119 01342190 (LHCombined Release)
