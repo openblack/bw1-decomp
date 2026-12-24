@@ -274,9 +274,9 @@ if config.version == "BW1W100":
     # SetGotoWorshipSpeed and CheckRequestGoHome have no callers in 1.00, so
     # they were dropped too, with the only users of WorshipSite's
     # GetWorshipSpeed and AddVillagerRequestingToGoHome. Nothing calls
-    # LH3DAnim::CreateCachedFile, the only user of LHFile::WriteSegment. Setup's
-    # BrushSizeCommandProcess has no callers in 1.00 either, and it is the only
-    # user of RandomBuildingPlacement's brush settings. VillagerShepherd's
+    # LH3DAnim::CreateCachedFile, the only user of LHFile::WriteSegment. Nothing
+    # calls RandomBuildingPlacement's functions in 1.00, the only users of
+    # RandomBuildingPlacementDefence's Create and ProcessAll. VillagerShepherd's
     # Villager::FindClosestFlockAnimal has no callers either, and it is the only
     # caller of Flock::FindClosestFlock.
     for _dead_function in [
@@ -286,9 +286,8 @@ if config.version == "BW1W100":
         "?GetWorshipSpeed@WorshipSite@@QAEMXZ",
         "?AddVillagerRequestingToGoHome@WorshipSite@@QAEXPAVVillager@@@Z",
         "?WriteSegment@LHFile@@QAEIPAULHSegment@@@Z",
-        "?BrushRadius@RandomBuildingPlacement@@2MA",
-        "?BrushDepth@RandomBuildingPlacement@@2MA",
-        "?BrushWidth@RandomBuildingPlacement@@2MA",
+        "?Create@RandomBuildingPlacementDefence@@SAXPAVTown@@M@Z",
+        "?ProcessAll@RandomBuildingPlacementDefence@@SAXXZ",
         "?FindClosestFlock@Flock@@SAPAV1@ABUMapCoords@@M@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
@@ -1492,7 +1491,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/PSysTornado.cpp"),
             GameCodeObject(NonMatching, "Black/puzzlegame.cpp"),
             GameCodeObject(Matching, "Black/Rand.cpp"),
-            GameCodeObject(NonMatching, "Black/RandomBuildingPlacement.cpp", pch=PCHExceptNoStringIn("BW1W120")),
+            GameCodeObject(Matching, "Black/RandomBuildingPlacement.cpp"),
             GameCodeObject(NonMatching, "Black/RandomBuildingPlacementDefence.cpp"),
             GameCodeObject(NonMatching, "Black/Rank.cpp"),
             GameCodeObject(NonMatching, "Black/Reaction.cpp"),

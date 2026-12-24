@@ -33,7 +33,6 @@ public:
 	MapCoords                               TownEdgePos;  /* 0x24 */
 	Town*                                   DefendedTown; /* 0x30 */
 
-#ifndef VERSION_BW1W100
 	// BW1W120 006e0120 BW1M119 null
 	static void ProcessAll();
 	// BW1W120 006e0160 BW1M119 null
@@ -45,7 +44,6 @@ public:
 	void FindLevelCirclePoints(bool32_t);
 	// BW1W120 006e06a0 BW1M119 null
 	void CheckPositions();
-#endif
 };
 
 static_assert(sizeof(RandomBuildingPlacementDefence) == 0x34, "Data type is of wrong size");
