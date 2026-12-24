@@ -13,7 +13,6 @@
 
 #include "Alignment.h"                  /* For class GAlignment */
 #include "BindableAction.h"             /* For struct BindableAction */
-#include "ColourConstants.h"            /* For White */
 #include "ControlMap.h"                 /* For class ControlMap */
 #include "Creature.h"                   /* For class Creature */
 #include "CreatureAttitudeConstants.h"  /* For AttitudeFeedbackDecay */
@@ -26,6 +25,7 @@
 #include "Game.h"                       /* For class GGame */
 #include "GameStats.h"                  /* For class GameStats */
 #include "GameTimeConstants.h"          /* For SecondsPerYear */
+#include "ColourConstants.h"            /* For White */
 #include "HelpText.h"                   /* For struct HelpTextData */
 #include "Player.h"                     /* For class GPlayer */
 #include "PlayerProfile.h"              /* For struct PlayerProfile */
