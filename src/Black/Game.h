@@ -70,6 +70,10 @@
 #define LOW_MEMORY_CHECK_START_DELAY        (60 * 60 * 1000)
 #define LOW_MEMORY_FREE_BYTES               0x80000
 #define INFLUENCE_UPDATE_TURNS              10
+#ifdef VERSION_BW1WCI
+#define LOW_MEMORY_LARGEST_BLOCK_BYTES   0x20000
+#define MULTIPLAYER_CREATURE_HEIGHT_TURN 3
+#endif
 
 enum GAME_LOBBY
 {
@@ -314,15 +318,12 @@ public:
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	uint32_t MultiplayerTimeLimit;
 #endif
-	bool32_t   InGameTurn;
-	GAME_LOBBY Lobby;
-	time_t     GameStartTime;
-	float      VillagerNamesFade;
-	Temple*    temple;
-	GMap       map;
-#ifdef VERSION_BW1WCI
-	uint8_t ci_field_0x201b04[0x10];
-#endif
+	bool32_t               InGameTurn;
+	GAME_LOBBY             Lobby;
+	time_t                 GameStartTime;
+	float                  VillagerNamesFade;
+	Temple*                temple;
+	GMap                   map;
 	uint32_t               LandNumber;
 	bool32_t               SkirmishGame;
 	bool32_t               GameOverStarted;
