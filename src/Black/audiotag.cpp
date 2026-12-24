@@ -47,9 +47,13 @@ enum AUDIO_TAG_PADDING
 #endif
 };
 
+// BW1W120 00c5616c BW1M119 01a74824
 static char s_TextBuffer[4096] = {0};
+// BW1W120 00c5716c BW1M119 01a75824
 static char s_NameBuffer[256] = {0};
+// BW1W120 00c5726c BW1M119 01a75924
 static char s_MessageBuffer[256] = {0};
+// BW1W120 00c5736c BW1M119 null
 static char s_LineBuffer[4096] = {0};
 
 int AudioTag::ErrorCount = 0;
