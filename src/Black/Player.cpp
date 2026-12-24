@@ -2,9 +2,9 @@
 #include "MapCellConstants.h"
 #include "CreatureAttitudeConstants.h"
 #include "GameTimeConstants.h"
+#include "HalfLifeConstants.h"
 #include "Player.h"
 
-#include <math.h>   /* For log */
 #include <stdio.h>  /* For sprintf */
 #include <string.h> /* For memmove */
 #include <wchar.h>  /* For wcscpy */
@@ -87,25 +87,12 @@ void DoOKGameRequestor(char16_t* text);
 #elif defined(VERSION_BW1W110)
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) - ((line) < 900 ? 3 : 207))
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - ((line) < 900 ? 3 : (line) < 2000 ? 193 : (line) < 2700 ? 187 : 186))
 #endif
 
-#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-struct LobbyServerAddress
-{
-	unsigned short Port;
-	char           Address[0x64];
-};
-
-static inline void PingLobbyServer()
-{
-	LobbyServerAddress server;
-	strcpy(server.Address, GNetwork::LobbyServerAddress);
-	server.Port = 2611;
-	LHTransportInfo info(LH_TRANSPORT_TYPE_TCP, strlen(server.Address) + 3, &server);
-	LHNetBase::Instance.Ping(&info);
-}
-#endif
-
+// BW1W120 00932be0 BW1M119 null
 const float PlayerUnknownThousand = 1000.0f;
 
 #define ISLAND_CENTRE_ZOOM_DISTANCE 2200.0f
@@ -115,8 +102,6 @@ inline float GetPlayerUnknownThousand()
 	return PlayerUnknownThousand;
 }
 
-static float OneOverLogHalf = 1.0f / (float)log(0.5);
-
 GPlayerInfo GPlayerInfo::Info;
 
 char*         GPlayer::PlayerNameText[_PLAYER_NAME_COUNT + 1] = {"PLAYER_ONE",   "PLAYER_TWO",  "PLAYER_THREE",
@@ -124,8 +109,14 @@ char*         GPlayer::PlayerNameText[_PLAYER_NAME_COUNT + 1] = {"PLAYER_ONE",  
                                                                  "PLAYER_SEVEN", "NEUTRAL",     ""};
 unsigned long GPlayer::PlayerColours[_PLAYER_NAME_COUNT] = {0xffff4646, 0xff47ff54, 0xffe347ff, 0xff47f9ff,
                                                             0xfffffd47, 0xff4777ff, 0xffffa247, 0xff000000};
-char*         GPlayer::CreatureMindData;
+
+// BW1W120 00d47a24 BW1M119 null
+static uint32_t UnusedStatic = 0;
+
+#if !defined(VERSION_BW1W100) && !defined(VERSION_BW1W110)
+char*         GPlayer::CreatureMindData = NULL;
 unsigned long GPlayer::CreatureMindDataLength;
+#endif
 
 GPlayer::GPlayer() : EditorIcon(NULL)
 {
@@ -492,7 +483,7 @@ void GPlayer::ProcessPlayers()
 				}
 				bool allComplete = true;
 				player->Score = 0.0f;
-				if (player->citadel.Get() == NULL && !player->HasLost)
+				if (player->citadel.Get() == NULL && !player->HasLostGame())
 				{
 					checkLosers = true;
 				}
@@ -529,7 +520,7 @@ void GPlayer::ProcessPlayers()
 				GPlayer* best = NULL;
 				int      numPlayers = 0;
 				GGame::g_game->GameOver = true;
-				PingLobbyServer();
+				LHNetBase::Instance.Ping(&LHTransportInfo(GNetwork::LobbyServerAddress, LH_TRANSPORT_DEFAULT_PORT));
 				for (player = GGame::g_game->GetNextActivePlayer(NULL); player != NULL;
 				     player = GGame::g_game->GetNextActivePlayer(player))
 				{
@@ -539,7 +530,7 @@ void GPlayer::ProcessPlayers()
 					{
 						player->ComputerPlayer->Active = false;
 					}
-					if (player == GGame::g_game->MyPlayer() && GGame::g_game->MyPlayer()->creature.Get() != NULL)
+					if (GGame::g_game->MyPlayer() == player && GGame::g_game->MyPlayer()->creature.Get() != NULL)
 					{
 						GameStats::GetPackage();
 						if (CreatureMindData != NULL)
@@ -551,31 +542,32 @@ void GPlayer::ProcessPlayers()
 							GGame::g_game->MyPlayer()->creature->SaveMindToMemory(&CreatureMindData);
 					}
 				}
-				GPlayer** slot = &ranking[numPlayers];
-				for (int rank = numPlayers; rank != 0; rank--)
+				int rank = 0;
+				while (rank != numPlayers)
 				{
 					for (player = GGame::g_game->GetNextActivePlayer(NULL); player != NULL;
 					     player = GGame::g_game->GetNextActivePlayer(player))
 					{
-						if (player->HasLost)
+						if (player->HasLostGame())
 						{
 							continue;
 						}
-						if (player->Score > bestScore)
+						if (player->GetScore() > bestScore)
 						{
-							bestScore = player->Score;
+							bestScore = player->GetScore();
 							best = player;
 						}
-						else if (player->Score == bestScore && best != NULL &&
+						else if (player->GetScore() == bestScore && best != NULL &&
 						         player->GetRelativeInfluencePower() > best->GetRelativeInfluencePower())
 						{
-							bestScore = player->Score;
+							bestScore = player->GetScore();
 							best = player;
 						}
 					}
 					best->HasLost = true;
 					bestScore = -1.0f;
-					*--slot = best;
+					rank++;
+					ranking[numPlayers - rank] = best;
 					if (winner == NULL)
 					{
 						winner = best;
@@ -583,7 +575,7 @@ void GPlayer::ProcessPlayers()
 					best = NULL;
 				}
 				winner->HasLost = false;
-				for (int i = 0; i < numPlayers - 1; i++)
+				for (int i = 0; i < rank - 1; i++)
 				{
 					if (ranking[i] != NULL)
 					{
@@ -591,7 +583,7 @@ void GPlayer::ProcessPlayers()
 					}
 				}
 				unsigned long team = GGame::g_game->MyInterface()->player->ClanID;
-				if (winner != GGame::g_game->MyPlayer() &&
+				if (GGame::g_game->MyPlayer() != winner &&
 				    GGame::g_game->MyPlayer()->GetPlayerNumber() < MAX_MULTIPLAYER_PLAYERS)
 				{
 					HideGameOverDialogs();
@@ -622,47 +614,50 @@ void GPlayer::ProcessPlayers()
 				for (player = GGame::g_game->GetNextActivePlayer(NULL); player != NULL;
 				     player = GGame::g_game->GetNextActivePlayer(player))
 				{
-					total += player->InfluencePower;
+					total += player->GetInfluencePower();
 				}
 				for (player = GGame::g_game->GetNextActivePlayer(NULL); player != NULL;
 				     player = GGame::g_game->GetNextActivePlayer(player))
 				{
-					player->AddScoreHistory(player->InfluencePower / total);
+					player->AddScoreHistory(player->GetInfluencePower() / total);
 				}
 			}
 #endif
 			for (player = GGame::g_game->GetNextActivePlayer(NULL); player != NULL;
 			     player = GGame::g_game->GetNextActivePlayer(player))
 			{
-				if (player->player_number >= MAX_MULTIPLAYER_PLAYERS || player->citadel.Get() != NULL ||
-				    player->HasLost)
+				if (player->player_number < MAX_MULTIPLAYER_PLAYERS && player->citadel.Get() == NULL &&
+				    !player->HasLostGame())
 				{
-					continue;
-				}
-				player->HasLost = true;
-				if (player->creature.Get() == NULL)
-				{
-					continue;
-				}
-#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-				if (player == GGame::g_game->MyPlayer())
-				{
-					GameStats::GetPackage();
-					if (CreatureMindData != NULL)
+					player->HasLost = true;
+#ifndef VERSION_BW1W100
+					if (player->creature.Get() != NULL)
 					{
-						delete CreatureMindData;
-						CreatureMindData = NULL;
-					}
-					CreatureMindDataLength = player->creature->SaveMindToMemory(&CreatureMindData);
-				}
+#ifndef VERSION_BW1W110
+						if (player == GGame::g_game->MyPlayer())
+						{
+							GameStats::GetPackage();
+#ifdef VERSION_BW1WCI
+							GGame::g_game->MyPlayer()->GetStats()->KeepPreviousStats = true;
 #endif
-				player->creature->ToBeDeleted(false);
+							if (CreatureMindData != NULL)
+							{
+								delete CreatureMindData;
+								CreatureMindData = NULL;
+							}
+							CreatureMindDataLength = player->creature->SaveMindToMemory(&CreatureMindData);
+						}
+#endif
+						player->creature->ToBeDeleted(false);
+					}
+#endif
+				}
 			}
 			for (player = GGame::g_game->GetNextActivePlayer(NULL); player != NULL;
 			     player = GGame::g_game->GetNextActivePlayer(player))
 			{
 				unsigned long team = GGame::g_game->MyInterface()->player->ClanID;
-				if (!player->HasLost || player->GameOverHandled)
+				if (!player->HasLostGame() || player->GameOverHandled)
 				{
 					continue;
 				}
@@ -685,7 +680,8 @@ void GPlayer::ProcessPlayers()
 						FrontEnd::EndGameDialog->GameContinues = false;
 						GGame::g_game->GameOver = true;
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-						PingLobbyServer();
+						LHNetBase::Instance.Ping(
+							&LHTransportInfo(GNetwork::LobbyServerAddress, LH_TRANSPORT_DEFAULT_PORT));
 						HideGameOverDialogs();
 #endif
 						FrontEnd::EndGameDialog->ShowResult(END_GAME_RESULT_LOST, GGame::g_game->PlayerIndex, team != 0,
@@ -705,7 +701,7 @@ void GPlayer::ProcessPlayers()
 				{
 					GGame::g_game->GameOver = true;
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-					PingLobbyServer();
+					LHNetBase::Instance.Ping(&LHTransportInfo(GNetwork::LobbyServerAddress, LH_TRANSPORT_DEFAULT_PORT));
 #endif
 					GGame::g_game->MyPlayerGameOver = true;
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
@@ -811,7 +807,7 @@ void GPlayer::Cheat(unsigned long level)
 	case 1:
 		if (CheatOn)
 		{
-			CheatOn = false;
+			CheatOn = 0;
 			InfiniteInfluence = 0;
 			AllMagicEnabled = FALSE;
 			CheatField930 = 0;
@@ -1737,17 +1733,27 @@ WorshipSpellIcon* GPlayer::FindBestSpellIconForSpellSeed(GInterfaceStatus* statu
 	Citadel*          playerCitadel = citadel.Get();
 	if (playerCitadel != NULL)
 	{
-		for (int i = 0; i < MAX_WORSHIP_SITES; i++)
+		for (unsigned long i = 0; i < MAX_WORSHIP_SITES; i++)
 		{
 			WorshipSite* site = playerCitadel->WorshipSites[i];
 			if (site != NULL)
 			{
 				float             chants = site->GetChantsAvailableForCharging(false);
 				WorshipSpellIcon* icon = site->GetSpellIconFromSeedType(type);
-				if (icon != NULL && icon->ValidForRequestSpell(status, POWER_UP_TYPE_NONE, true) && chants > bestChants)
+				if (icon != NULL && icon->ValidForRequestSpell(status, POWER_UP_TYPE_NONE, true))
 				{
-					bestChants = chants;
-					best = icon;
+#ifdef VERSION_BW1WCI
+					if (icon->GetChantNeededForSpellSeed() <= 0.0f)
+					{
+						best = icon;
+						break;
+					}
+#endif
+					if (chants > bestChants)
+					{
+						bestChants = chants;
+						best = icon;
+					}
 				}
 			}
 		}
@@ -1885,7 +1891,13 @@ MAGIC_TYPE GPlayer::GetNextMagicTypeToEnable()
 	for (unsigned long i = 0; i < 30; progress++, i++)
 	{
 		MAGIC_TYPE type = progress->MagicType;
+#ifdef VERSION_BW1WCI
+		if ((GGame::g_game->LandNumber >= GAME_NUM_CAMPAIGN_LANDS - 1 ||
+		     progress->AvailableOnLand[GGame::g_game->LandNumber] != 0) &&
+		    !IsMagicTypeEnabled(type))
+#else
 		if (progress->AvailableOnLand[GGame::g_game->LandNumber] != 0 && !IsMagicTypeEnabled(type))
+#endif
 		{
 			return type;
 		}
@@ -1987,18 +1999,18 @@ bool32_t GPlayer::Save(GameOSFile& file)
 {
 	if (GameThing::Save(file))
 	{
-		WRITE_SAFE(file, player_number);
-		WRITE_IT(file, *alignment);
+		file.WriteSafe(player_number);
+		file.WriteIt(*alignment);
 		file.WriteInfo(info);
 		file.WriteArray(TribalPower, TRIBE_TYPE_LAST);
 		file.WriteArray(MaxTribalPower, TRIBE_TYPE_LAST);
-		WRITE_IT(file, type);
+		file.WriteIt(type);
 		file.WriteArray(name, 0x20);
-		WRITE_IT(file, UserId);
-		WRITE_IT(file, CheatOn);
-		WRITE_IT(file, WindResistance);
-		WRITE_IT(file, AllMagicEnabled);
-		WRITE_IT(file, CheatField930);
+		file.WriteIt(UserId);
+		file.WriteIt(CheatOn);
+		file.WriteIt(WindResistance);
+		file.WriteIt(AllMagicEnabled);
+		file.WriteIt(CheatField930);
 		file.WriteIt(InfiniteInfluence);
 		file.WritePtr(ComputerPlayer);
 		file.WriteIt(TotalPopulation);
@@ -2067,7 +2079,12 @@ void GPlayer::SaveExtraData(GameOSFile& file)
 	file.WriteIt(playerNumber);
 }
 
-void GPlayer::ResolveLoad() {}
+void GPlayer::ResolveLoad()
+{
+#ifdef VERSION_BW1WCI
+	SetDiseapearFlag();
+#endif
+}
 
 void GPlayer::OnEndOfClearMap()
 {
@@ -2451,6 +2468,7 @@ bool32_t GPlayer::SaveObject(LHOSFile& file, const MapCoords& coords)
 	return TRUE;
 }
 
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 unsigned long GPlayer::GetTotalWoodInStoragePits()
 {
 	unsigned long total = 0;
@@ -2488,7 +2506,6 @@ unsigned long GPlayer::GetTotalFoodInStoragePits()
 	return total;
 }
 
-#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 void GPlayer::SetCondition(int type, int value)
 {
 	if (this != NULL && GGame::g_game->IsMultiplayerGame())
@@ -2525,7 +2542,6 @@ void GPlayer::AddScoreHistory(float score)
 	}
 	ScoreHistory[ScoreHistoryIndex] = score;
 }
-#endif
 
 void GPlayer::HideGameOverDialogs()
 {
@@ -2536,3 +2552,4 @@ void GPlayer::HideGameOverDialogs()
 	}
 	DialogBoxBase::HideAll();
 }
+#endif
