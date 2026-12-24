@@ -76,6 +76,10 @@ public:
 	const GMultiMapFixedInfo* GetInfo() { return info.Get(); }
 	// BW1W120 inlined BW1M119 0158e670
 	float GetAngle() { return YAngle; }
+	// BW1W120 006488e0 BW1M119 null
+	uint32_t GetGameTurnsSinceCreation();
+	// BW1W120 006488f0 BW1M119 null
+	float GetInfluence();
 
 	// Constructors
 
