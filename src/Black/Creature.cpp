@@ -3182,6 +3182,26 @@ void Creature::ForceMoveMapObjectWithoutWalking(const MapCoords& pos)
 	}
 }
 
+#ifdef VERSION_BW1WCI
+void Creature::ForceMoveMapObjectWithoutWalkingOrChangingWhatDoing(const MapCoords& pos)
+{
+	MoveMapObject(pos);
+	float size = physical->Size;
+	GetCreature3D()->SetSize(size);
+	LH3DCreature* creature3d = physical->Creature3d;
+	LHPoint       point;
+	GLandscape::ConvertMapCoordToLandscapePoint(pos, point);
+	creature3d->SetPos(point);
+	memcpy(creature3d->PreviousBuffer, creature3d->SafeBuffer0, creature3d->NumBoneMatrices * sizeof(LHMatrix));
+	creature3d->UpdateTime(1);
+	memcpy(creature3d->PreviousBuffer, creature3d->SafeBuffer0, creature3d->NumBoneMatrices * sizeof(LHMatrix));
+	creature3d->UpdateTime(1);
+	memcpy(creature3d->PreviousBuffer, creature3d->SafeBuffer0, creature3d->NumBoneMatrices * sizeof(LHMatrix));
+	creature3d->UpdateTime(1);
+	memcpy(creature3d->SafeBuffer1, creature3d->SafeBuffer0, creature3d->NumBoneMatrices * sizeof(LHMatrix));
+}
+#endif
+
 int Creature::MoveByTeleport(const MapCoords& pos)
 {
 	CreaturePlan plan(CREATURE_DESIRE_TO_OBEY_PLAYER, CREATURE_MOVE_TO_POS, NULL, mind->GetBeliefAboutObject(this),
