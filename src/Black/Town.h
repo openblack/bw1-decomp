@@ -154,7 +154,7 @@ public:
 	LHPTR<Graveyard>                 graveyard;
 	LHListHead<Workshop>             WorkshopList;
 	LHListHead<Abode>                AbodeList;
-	Town*                            next;
+	LHListNode<Town>                 next;
 	LHListHead<Meeting>              MeetingList;
 	LHListHead<Villager>             HomelessList;
 	LHListHead<Villager>             ExtraVillagerList;

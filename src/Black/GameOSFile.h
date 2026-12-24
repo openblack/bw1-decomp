@@ -301,6 +301,7 @@ public:
 	void ReadSafe(LHMatrix& value) { ReadIt(value); }
 	// BW1W120 inlined BW1M119 inlined
 	void ReadSafe(LH3DColor& value) { ReadIt(value); }
+	// Inliner IL size: 98
 	// BW1W120 005940e0 BW1M119 inlined
 	template <typename T> bool32_t ReadSafe(LHListHead<T>& list)
 	{
@@ -314,7 +315,7 @@ public:
 		{
 			T* element;
 			ReadPtr((GameThing**)&element);
-			element->next = NULL;
+			element->next.Set(NULL);
 			list.AddToLast(element);
 			count = count - 1;
 		}
@@ -385,6 +386,7 @@ public:
 		}
 		return true;
 	}
+	// Inliner IL size: 84
 	// BW1W120 00533d00 BW1M119 inlined
 	template <typename T> bool32_t ReadSafe(LHLinkedList<T>& list)
 	{
@@ -394,12 +396,11 @@ public:
 		}
 		long count;
 		ReadIt(count);
-		while (count > 0)
+		for (; count > 0; count--)
 		{
 			T element;
 			ReadPtr((GameThing**)&element);
 			list.AddToLast(element);
-			count--;
 		}
 		return true;
 	}

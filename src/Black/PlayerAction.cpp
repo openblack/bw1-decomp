@@ -263,11 +263,6 @@ bool32_t PlayerActionState::IsBusy()
 	return SubActions.count > 0;
 }
 
-GPlayer* PlayerActionState::GetPlayer()
-{
-	return GGame::g_game->GetPlayer(PlayerNumber);
-}
-
 float PlayerActionState::GetProgress()
 {
 	float progress = (float)((GGame::g_game->data.GameTurn - StartTurn) / GGameInfo::Info.NumGameTicksPerSecond());
@@ -281,6 +276,11 @@ float PlayerActionState::GetProgress()
 		CLAMP(progress, 0.0f, 1.0f);
 	}
 	return progress;
+}
+
+GPlayer* PlayerActionState::GetPlayer()
+{
+	return GGame::g_game->GetPlayer(PlayerNumber);
 }
 
 void PlayerActionState::UpdateHandPointAltitude()
@@ -304,10 +304,12 @@ void PlayerActionState::GetGesturePoint(GESTURE_TYPE type, float fraction, LHPoi
 	AnimatedGesture* gesture = AnimatedGestures::GetGesture(type);
 	LHPoint          offset;
 	gesture->GetPointAtFrac(fraction, &offset);
-	LHPoint origin = HandPointBeforeGesture;
-	point->x = offset.x * PLAYER_ACTION_GESTURE_SCALE + origin.x;
-	point->y = offset.z * PLAYER_ACTION_GESTURE_SCALE + origin.y;
-	point->z = origin.z;
+	LHPoint position = HandPointBeforeGesture;
+	position.x += offset.x * PLAYER_ACTION_GESTURE_SCALE;
+	point->x = position.x;
+	position.y += offset.z * PLAYER_ACTION_GESTURE_SCALE;
+	point->y = position.y;
+	point->z = position.z;
 }
 
 GESTURE_TYPE PlayerActionState::GetGesture(MAGIC_TYPE magic, unsigned long index)
@@ -345,6 +347,7 @@ PlayerSubAction::~PlayerSubAction()
 
 char* PlayerSubAction::GetText()
 {
+	// BW1W120 00d47b30 BW1M119 01b42e94
 	static char text[1024];
 	sprintf(text, "%s(", PlayerSubStateTableEntry::SubStateTable[Type].Name);
 	for (LHLinkedNode<PlayerSubActionArgument*>* node = Arguments.GetStart(); node; node = node->next.Get())
@@ -455,6 +458,7 @@ PlayerSubActionArgument& PlayerSubActionArgument::operator=(const PlayerSubActio
 	switch (other.Type)
 	{
 	case PLAYER_SUB_ACTION_ARGUMENT_TYPE_POINT:
+		PointValue = PointValue;
 		break;
 	case PLAYER_SUB_ACTION_ARGUMENT_TYPE_TEXT:
 		strncpy(Text, other.Text, sizeof(Text));
@@ -595,6 +599,7 @@ bool PlayerSubActionArgument::operator>(const PlayerSubActionArgument& other)
 
 char* PlayerSubActionArgument::GetText()
 {
+	// BW1W120 00d47a30 BW1M119 01b42d94
 	static char text[256];
 	switch (Type)
 	{
@@ -750,3 +755,29 @@ void PlayerActionState::DropObjectInHand()
 	status->HandPhysics.HandAngleZ = 0.0f;
 	GetPlayer()->GetLeaderInterfaceStatus()->GetInterface()->ApplyCoordToHandObject(&data);
 }
+
+#ifndef VERSION_BW1W100
+// BW1W120 006523d0 BW1M119 null
+void fn_006523D0() {}
+
+// BW1W120 006523e0 BW1M119 null
+void fn_006523E0() {}
+
+// BW1W120 006523f0 BW1M119 null
+void fn_006523F0() {}
+
+// BW1W120 00652400 BW1M119 null
+void fn_00652400() {}
+
+// BW1W120 00652410 BW1M119 null
+void fn_00652410() {}
+
+// BW1W120 00652420 BW1M119 null
+void fn_00652420() {}
+
+// BW1W120 00652430 BW1M119 null
+void fn_00652430() {}
+
+// BW1W120 00652440 BW1M119 null
+void fn_00652440() {}
+#endif

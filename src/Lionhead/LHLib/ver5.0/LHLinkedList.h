@@ -159,6 +159,7 @@ public:
 		return node == NULL ? NULL : node->payload;
 	}
 
+	// Inliner IL size: 130
 	// BW1W120 00595a80 BW1M119 01339810
 	bool32_t AddToLast(T val)
 	{
@@ -168,14 +169,10 @@ public:
 			if (node)
 			{
 				LHLinkedNode<T>* last = GetLastNode();
-				if (last)
-				{
+				if (last != NULL)
 					last->next.Set(node);
-				}
 				else
-				{
 					head.Set(node);
-				}
 				++count;
 				return true;
 			}
