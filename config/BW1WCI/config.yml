@@ -1240,6 +1240,14 @@ add_relocations:
   - source: 0x004840BE
     type: x86_rel32
     target: '_wcsdup'
+# Creature::AddSpeechItem calls the __chkstk entry of __alloca_probe.
+  - source: 0x004841D6
+    type: x86_rel32
+    target: '__chkstk'
+# Creature::SwapMinds calls the __chkstk entry of __alloca_probe.
+  - source: 0x00486C36
+    type: x86_rel32
+    target: '__chkstk'
 # Creature::FindSuitableActionToRemoveObstacle compares the Desire pointer one past the magic table.
   - source: 0x00488AFC
     type: x86_abs32
