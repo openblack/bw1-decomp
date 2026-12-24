@@ -3,7 +3,7 @@
 #include <math.h>   /* For fabs, sin */
 #include <stdio.h>  /* For sprintf */
 #include <stdlib.h> /* For abs */
-#include <string.h> /* For memset, strcpy, strstr, wcscat, wcslen, wcsncpy */
+#include <string.h> /* For memset, strcpy, strstr, wcscat, wcscmp, wcslen, wcsncpy */
 
 #include <chlasm/HelpTextEnums.h>                           /* For HELP_TEXT_TOOLTIP_05 */
 #include <Lionhead/LH3DLib/development/LH3DComplexObject.h> /* For struct LH3DComplexObject */
@@ -51,8 +51,11 @@
 #define TEMPLE_ROOM_SCROLL_TEXT_Z        -0.7f
 #define TEMPLE_ROOM_SCROLL_SHADOW_COLOUR 0xf000
 #define TEMPLE_ROOM_SCROLL_TEXT_COLOUR   0xfff0
-#define TEMPLE_ROOM_UPDATE_FRAMES        32
-#define TEMPLE_ROOM_HAND_COLOUR          0xffe0e0e0
+#ifdef VERSION_BW1WCI
+#define TEMPLE_ROOM_SCROLL_TYKE_TEXT_COLOUR 0xffff
+#endif
+#define TEMPLE_ROOM_UPDATE_FRAMES 32
+#define TEMPLE_ROOM_HAND_COLOUR   0xffe0e0e0
 
 // BW1W120 005760c0 BW1M119 013323b0
 bool ProcessGestureOrKey(wchar_t* text, float text_scale, float scale, float text_size, float shadow_offset, float left,
@@ -359,6 +362,12 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 	unsigned long firstLine = offset / ScrollLineHeight;
 	float         left = 0.0f;
 	float         row = 0.0f;
+#ifdef VERSION_BW1WCI
+	LH3DColor  creatureColour(0xff, 0xff, 0, 0xff);
+	LH3DColor  tykeColour(0xff, 0xff, 0xff, 0xff);
+	LH3DColor* textColour = &creatureColour;
+#endif
+	uint32_t textureColour = TEMPLE_ROOM_SCROLL_TEXT_COLOUR;
 	ResetScrollTexture(texture, offset);
 	uint16_t* pixels = texture->GetSRamTex()->Lock256x256(false);
 	ScrollLineCounter = 0;
@@ -472,6 +481,20 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 				float width = font->GetStringWidth(ScrollLine, wcslen(ScrollLine), ScrollLineHeight,
 				                                   TEMPLE_ROOM_SCROLL_TEXT_ASPECT);
 				left = (256.0f - width) * 0.5f;
+#ifdef VERSION_BW1WCI
+				if (wcscmp(ScrollLine, L"<TYKETEXTCOLOUR>") == 0)
+				{
+					textColour = &tykeColour;
+					textureColour = TEMPLE_ROOM_SCROLL_TYKE_TEXT_COLOUR;
+					continue;
+				}
+				if (wcscmp(ScrollLine, L"<CREATURETEXTCOLOUR>") == 0)
+				{
+					textColour = &creatureColour;
+					textureColour = TEMPLE_ROOM_SCROLL_TEXT_COLOUR;
+					continue;
+				}
+#endif
 				if (ScrollLineCounter > firstLine)
 				{
 					float y = (float)ScrollLineHeight * row - offset % ScrollLineHeight;
@@ -482,7 +505,7 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 						                       TEMPLE_ROOM_SCROLL_SHADOW_COLOUR);
 						font->DrawText2Texture(pixels, TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH, ScrollLine, wcslen(ScrollLine),
 						                       left, y, ScrollLineHeight, TEMPLE_ROOM_SCROLL_TEXT_ASPECT,
-						                       TEMPLE_ROOM_SCROLL_TEXT_COLOUR);
+						                       textureColour);
 					}
 					else
 					{
@@ -499,7 +522,12 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 							                          &LH3DColor(0, 0, 0, 0xff), true, NULL);
 							font->DrawTextRawOriented(matrix, 2, 1, ScrollLine, wcslen(ScrollLine), textX * widthScale,
 							                          textY, TEMPLE_ROOM_SCROLL_TEXT_Z, ScrollLineHeight * heightScale,
-							                          aspect, &LH3DColor(0xff, 0xff, 0, 0xff), true, NULL);
+							                          aspect,
+#ifdef VERSION_BW1WCI
+							                          textColour, true, NULL);
+#else
+							                          &LH3DColor(0xff, 0xff, 0, 0xff), true, NULL);
+#endif
 						}
 					}
 					row += 1.0f;
