@@ -343,9 +343,9 @@ uint32_t SpellFlockFlying::Process()
 			MapCoords pos = interpolated;
 			if (NumCreated != 0)
 			{
-				float offsetX = (GAME_FLOAT_RAND(463, FlyingPosVariation + FlyingPosVariation)) - FlyingPosVariation;
+				float offsetX = GAME_FLOAT_RAND(463, FlyingPosVariation + FlyingPosVariation) - FlyingPosVariation;
 				pos.SetMetersX(pos.MetersX() + offsetX);
-				float offsetZ = (GAME_FLOAT_RAND(464, FlyingPosVariation + FlyingPosVariation)) - FlyingPosVariation;
+				float offsetZ = GAME_FLOAT_RAND(464, FlyingPosVariation + FlyingPosVariation) - FlyingPosVariation;
 				pos.SetMetersZ(pos.MetersZ() + offsetZ);
 			}
 			if (!pos.InBounds())
@@ -483,9 +483,9 @@ uint32_t SpellFlockGround::Process()
 			pos.SetAltitude(0.0f);
 			if (NumCreated != 0)
 			{
-				float offsetX = (GAME_FLOAT_RAND(674, GroundPosVariation + GroundPosVariation)) - GroundPosVariation;
+				float offsetX = GAME_FLOAT_RAND(674, GroundPosVariation + GroundPosVariation) - GroundPosVariation;
 				pos.SetMetersX(pos.MetersX() + offsetX);
-				float offsetZ = (GAME_FLOAT_RAND(675, GroundPosVariation + GroundPosVariation)) - GroundPosVariation;
+				float offsetZ = GAME_FLOAT_RAND(675, GroundPosVariation + GroundPosVariation) - GroundPosVariation;
 				pos.SetMetersZ(pos.MetersZ() + offsetZ);
 			}
 			if (!pos.InBounds())

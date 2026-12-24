@@ -132,12 +132,12 @@ void FireFly::SetToZero()
 	Brightness = 0.0f;
 	Speed = GAME_FLOAT_RAND(120, 0.8f) + 0.6f;
 	WobbleSpeed = GAME_FLOAT_RAND(121, 0.8f) + 0.6f;
-	LargeOrbitPhase[0] = (GAME_FLOAT_RAND(123, TWO_PI));
-	LargeOrbitPhase[1] = (GAME_FLOAT_RAND(124, TWO_PI));
-	LargeOrbitPhase[2] = (GAME_FLOAT_RAND(125, TWO_PI));
-	SmallOrbitPhase[0] = (GAME_FLOAT_RAND(127, TWO_PI));
-	SmallOrbitPhase[1] = (GAME_FLOAT_RAND(128, TWO_PI));
-	SmallOrbitPhase[2] = (GAME_FLOAT_RAND(129, TWO_PI));
+	LargeOrbitPhase[0] = GAME_FLOAT_RAND(123, TWO_PI);
+	LargeOrbitPhase[1] = GAME_FLOAT_RAND(124, TWO_PI);
+	LargeOrbitPhase[2] = GAME_FLOAT_RAND(125, TWO_PI);
+	SmallOrbitPhase[0] = GAME_FLOAT_RAND(127, TWO_PI);
+	SmallOrbitPhase[1] = GAME_FLOAT_RAND(128, TWO_PI);
+	SmallOrbitPhase[2] = GAME_FLOAT_RAND(129, TWO_PI);
 	Hiding = true;
 }
 

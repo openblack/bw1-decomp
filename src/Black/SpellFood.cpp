@@ -133,9 +133,9 @@ uint32_t SpellWater::Process()
 		LHPoint castPoint;
 		GLandscape::ConvertMapCoordToLandscapePoint(SpellCastPos, castPoint);
 		LHPoint pos = castPoint;
-		float   radius = (GAME_FLOAT_RAND(172, GetMagicInfo()->GetConeRadius())) * SPELL_WATER_DROP_RADIUS_SCALE +
+		float   radius = GAME_FLOAT_RAND(172, GetMagicInfo()->GetConeRadius()) * SPELL_WATER_DROP_RADIUS_SCALE +
 		                 SPELL_WATER_DROP_MIN_RADIUS;
-		float   angle = (GAME_FLOAT_RAND(173, TWO_PI));
+		float   angle = GAME_FLOAT_RAND(173, TWO_PI);
 		pos += LHPoint(cosf(angle), 0.0f, sinf(angle)) * radius;
 		pos.y = LH3DIsland::GetAltitude(pos);
 		pos.y += SPELL_WATER_DROP_HEIGHT;
@@ -174,7 +174,7 @@ uint32_t SpellWater::Process()
 				0xffb9ca86, //
 				0xffbd9c8a, //
 			};
-			GWater::AddCircle(pos, GetMagicInfo()->GetSplashScale(), (GAME_FLOAT_RAND(209, TWO_PI)),
+			GWater::AddCircle(pos, GetMagicInfo()->GetSplashScale(), GAME_FLOAT_RAND(209, TWO_PI),
 			                  colours[GAME_RAND(209, SPELL_WATER_RIPPLE_COLOUR_COUNT)]);
 		}
 	}

@@ -1363,7 +1363,7 @@ void Villager::SetupReactToMagicShield(GameThingWithPos* thing, Reaction* reacti
 		if (!shield->IsUnder(Pos, edge))
 		{
 			float angle = GUtils::Get3DAngleFromXZ(reaction->GetPos(), Pos);
-			angle += (GAME_FLOAT_RAND(1577, QUARTER_PI_F)) - EIGHTH_PI_F;
+			angle += GAME_FLOAT_RAND(1577, QUARTER_PI_F) - EIGHTH_PI_F;
 			float     inside = shield->GetRadius() - edge;
 			float     distance = inside - POWER(GAME_FLOAT_RAND(1579, 1.0f), 3) * inside;
 			MapCoords pos = reaction->GetPos() + GUtils::GetPosFromAngle(angle, distance);
@@ -1392,7 +1392,7 @@ bool32_t Villager::AmazedByMagicShieldReaction()
 				ReactionPos.Init(Pos + GUtils::GetPosFromAngle(angle, VILLAGER_SHIELD_LOOK_DISTANCE));
 			}
 			float speed =
-				(GAME_FLOAT_RAND(1605, VILLAGER_SHIELD_ANIMATION_RAND_SPEED)) + VILLAGER_SHIELD_ANIMATION_MIN_SPEED;
+				GAME_FLOAT_RAND(1605, VILLAGER_SHIELD_ANIMATION_RAND_SPEED) + VILLAGER_SHIELD_ANIMATION_MIN_SPEED;
 			float frames = VILLAGER_SHIELD_ANIMATION_DURATION_SCALE / Game3dObject->GetCurrentAnim()->Duration * speed;
 			ANIM_LIST anim = GetAnimId();
 			LH3DAnim* pointing = LH3DAnim::GetPackedAnim(ANM_P_INTO_POINTING);
@@ -1618,7 +1618,7 @@ bool32_t Villager::PointAtDeadPerson()
 	{
 		TurnsUntilNextStateChange++;
 		if (TurnsUntilNextStateChange > (int)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-											(GAME_FLOAT_RAND(1860, VILLAGER_DEAD_PERSON_POINT_RAND_SECONDS)) +
+											GAME_FLOAT_RAND(1860, VILLAGER_DEAD_PERSON_POINT_RAND_SECONDS) +
 											VILLAGER_DEAD_PERSON_POINT_MIN_SECONDS))
 		{
 			SetTopState(VILLAGER_STATE_GO_TOWARDS_DEAD_PERSON);
@@ -1671,7 +1671,7 @@ bool32_t Villager::MournDeadPerson()
 	TurnsUntilNextStateChange++;
 	if (TurnsUntilNextStateChange >
 	    (int)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-			(GAME_FLOAT_RAND(1914, VILLAGER_DEAD_PERSON_MOURN_RAND_SECONDS)) + VILLAGER_DEAD_PERSON_MOURN_MIN_SECONDS))
+			GAME_FLOAT_RAND(1914, VILLAGER_DEAD_PERSON_MOURN_RAND_SECONDS) + VILLAGER_DEAD_PERSON_MOURN_MIN_SECONDS))
 	{
 		StopReactingAndSetState();
 	}

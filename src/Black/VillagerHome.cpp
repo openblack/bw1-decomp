@@ -222,17 +222,17 @@ bool32_t Villager::DoGoingHome(VILLAGER_STATES arrive_state, VILLAGER_STATES ten
 		{
 			endState = action.states[LIVING_ACTION_INDEX_TOP];
 			float angle = GAME_FLOAT_RAND(295, HALF_PI_F) - QUARTER_PI_F + GUtils::Get3DAngleFromXZ(town->Pos, Pos);
-			pos = town->Pos + GUtils::GetPosFromAngle(angle, (GAME_FLOAT_RAND(296, TOWN_FAR_APPROACH_DISTANCE)) +
+			pos = town->Pos + GUtils::GetPosFromAngle(angle, GAME_FLOAT_RAND(296, TOWN_FAR_APPROACH_DISTANCE) +
 			                                                     TOWN_FAR_MIN_DISTANCE);
 		}
 		else
 		{
-			pos += GUtils::GetPosFromAngle((GAME_FLOAT_RAND(300, TWO_PI)),
+			pos += GUtils::GetPosFromAngle(GAME_FLOAT_RAND(300, TWO_PI),
 			                               GAME_FLOAT_RAND(300, TOWN_NEAR_WANDER_DISTANCE) + TOWN_NEAR_MIN_DISTANCE);
 			if (!GetTentPos(pos))
 			{
 				endState = action.states[LIVING_ACTION_INDEX_TOP];
-				pos += GUtils::GetPosFromAngle((GAME_FLOAT_RAND(304, TWO_PI)),
+				pos += GUtils::GetPosFromAngle(GAME_FLOAT_RAND(304, TWO_PI),
 				                               GAME_FLOAT_RAND(304, TOWN_TENTLESS_WANDER_DISTANCE) +
 				                                   TOWN_TENTLESS_MIN_DISTANCE);
 			}
@@ -290,7 +290,7 @@ bool32_t Villager::GetTentPos(MapCoords& coords)
 				return true;
 			}
 		}
-		pos += GUtils::GetPosFromAngle((GAME_FLOAT_RAND(365, TWO_PI)),
+		pos += GUtils::GetPosFromAngle(GAME_FLOAT_RAND(365, TWO_PI),
 		                               GAME_FLOAT_RAND(365, TENT_RETRY_DISTANCE) + TENT_RETRY_MIN_DISTANCE);
 	}
 	return false;
@@ -377,7 +377,7 @@ bool32_t Villager::ArrivesHome()
 						float     angle = (GUtils::Get3DAngleFromXZ(abode->Pos, Pos) +
 						                   (EIGHTH_PI_F - GAME_FLOAT_RAND(465, QUARTER_PI_F)));
 						MapCoords spot =
-							Pos + GUtils::GetPosFromAngle(angle, (GAME_FLOAT_RAND(466, BROKEN_HOME_TENT_DISTANCE)) +
+							Pos + GUtils::GetPosFromAngle(angle, GAME_FLOAT_RAND(466, BROKEN_HOME_TENT_DISTANCE) +
 						                                             BROKEN_HOME_TENT_MIN_DISTANCE);
 						if (GetTentPos(spot))
 						{
@@ -854,8 +854,8 @@ bool32_t Villager::WaitForArtifactDance()
 		if (dance_group->Dancer->Pos.GetDistance(Pos) > ARTIFACT_DANCE_WAIT_DISTANCE)
 		{
 			MapCoords pos = dance_group->Dancer->Pos;
-			float     angle = (GAME_FLOAT_RAND(1107, QUARTER_PI_F)) + GUtils::Get3DAngleFromXZ(pos, Pos) - EIGHTH_PI_F;
-			pos += GUtils::GetPosFromAngle(angle, (GAME_FLOAT_RAND(1108, ARTIFACT_DANCE_WAIT_DISTANCE)));
+			float     angle = GAME_FLOAT_RAND(1107, QUARTER_PI_F) + GUtils::Get3DAngleFromXZ(pos, Pos) - EIGHTH_PI_F;
+			pos += GUtils::GetPosFromAngle(angle, GAME_FLOAT_RAND(1108, ARTIFACT_DANCE_WAIT_DISTANCE));
 			if (Town::FindClearArea(pos, pos, ARTIFACT_DANCE_WAIT_DISTANCE, ARTIFACT_DANCE_CLEAR_AREA_STEP, radius,
 			                        &Object::IsObject, this))
 			{

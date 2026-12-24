@@ -338,9 +338,9 @@ void FireEffect::Process()
 			for (int i = 0; i < 3; i++)
 			{
 				LHPoint pos;
-				pos.x = (GAME_FLOAT_RAND(626, quarterSize)) + anus.x - eighthSize;
-				pos.y = (GAME_FLOAT_RAND(627, size)) + anus.y - halfSize;
-				pos.z = (GAME_FLOAT_RAND(628, quarterSize)) + anus.z - eighthSize;
+				pos.x = GAME_FLOAT_RAND(626, quarterSize) + anus.x - eighthSize;
+				pos.y = GAME_FLOAT_RAND(627, size) + anus.y - halfSize;
+				pos.z = GAME_FLOAT_RAND(628, quarterSize) + anus.z - eighthSize;
 				LHPoint direction = anus - pos;
 				if (direction.GetNorm() > CREATURE_CUT_MIN_DISTANCE_SQUARED)
 				{

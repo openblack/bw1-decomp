@@ -165,7 +165,7 @@ uint32_t Rock::InterfaceTap(GInterfaceStatus* status)
 
 void Rock::SplitInTwo()
 {
-	float     angle = (GAME_FLOAT_RAND(251, TWO_PI));
+	float     angle = GAME_FLOAT_RAND(251, TWO_PI);
 	float     scale = GetScale() * SplitScale;
 	MapCoords offset = GUtils::GetPosFromAngle(angle, Get2DRadius() * SplitScale);
 	LHPoint   zero(0.0f, 0.0f, 0.0f);

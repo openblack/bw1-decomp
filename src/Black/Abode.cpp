@@ -1967,9 +1967,9 @@ MapCoords Abode::GetPosOutside(float divisions, float min_dist, float rand_dist)
 {
 	ArrivePos pos(GetArrivePos());
 	float     angle =
-		((GAME_FLOAT_RAND(2378, 2.0f * (float)M_PI / divisions)) - 2.0f * (float)M_PI / (divisions + divisions)) +
+		(GAME_FLOAT_RAND(2378, 2.0f * (float)M_PI / divisions) - 2.0f * (float)M_PI / (divisions + divisions)) +
 		GUtils::Get3DAngleFromXZ(Pos, pos);
-	float dist = (GAME_FLOAT_RAND(2379, rand_dist)) + min_dist;
+	float dist = GAME_FLOAT_RAND(2379, rand_dist) + min_dist;
 	pos += GUtils::GetPosFromAngle(angle, dist);
 	return pos;
 }

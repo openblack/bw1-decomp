@@ -98,7 +98,7 @@ bool32_t Dove::StartWander()
 	SetSpeed(GetDefaultSpeed());
 	MapCoords pos = CalcRandomPos(*GetDomainCentrePos(), (float)GetInfo()->WanderMinDistance, (float)GetDomainRadius());
 	float     variation = GetInfo()->FlyingAltitudeVariation;
-	float     altitude = variation + GetDestPos()->Altitude() - (GAME_FLOAT_RAND(125, variation * 2.0f));
+	float     altitude = variation + GetDestPos()->Altitude() - GAME_FLOAT_RAND(125, variation * 2.0f);
 	if (altitude > GetAltitudeNormal() + GetInfo()->MinFlyingAltitudeOffset &&
 	    altitude < GetAltitudeNormal() + GetInfo()->MaxFlyingAltitudeOffset)
 	{

@@ -126,9 +126,9 @@ void WeatherThing::UpdateStats()
 		Storm = GWeather::CreateWeather(Info);
 	}
 	Storm->ForkTimer = Storm->Info.ForkLightningMin +
-	                   (GAME_FLOAT_RAND(153, Storm->Info.ForkLightningMax - Storm->Info.ForkLightningMin));
+	                   GAME_FLOAT_RAND(153, Storm->Info.ForkLightningMax - Storm->Info.ForkLightningMin);
 	Storm->SheetTimer = Storm->Info.SheetLightningMin +
-	                    (GAME_FLOAT_RAND(154, Storm->Info.SheetLightningMax - Storm->Info.SheetLightningMin));
+	                    GAME_FLOAT_RAND(154, Storm->Info.SheetLightningMax - Storm->Info.SheetLightningMin);
 }
 
 void WeatherThing::SetProperties(float temperature, float rainfall, float snowfall, float overcast, float fall_speed)

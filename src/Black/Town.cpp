@@ -2379,7 +2379,7 @@ bool32_t Town::TryToCreateNewBuildingAt(PlannedAbode** planned, const MapCoords&
                                         TRIBE_TYPE tribe_type, Object* ignore_object, long abode_number,
                                         int skip_suitability_check)
 {
-	float angle = (GAME_FLOAT_RAND(2865, TWO_PI));
+	float angle = GAME_FLOAT_RAND(2865, TWO_PI);
 	for (unsigned long i = 0; i < 8; i++)
 	{
 		if (GetNewPlannedBuilding(planned, pos, angle, 1.0f, num_scaffolds, ignore_object, tribe_type, abode_number,

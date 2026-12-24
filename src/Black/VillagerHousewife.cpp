@@ -321,8 +321,8 @@ bool32_t Villager::HousewifeGossipsAroundStoragePit()
 		return true;
 	}
 	MapCoords pos = GetStoragePit()->Pos;
-	float     angle = (GAME_FLOAT_RAND(271, TWO_PI));
-	float     dist = (GAME_FLOAT_RAND(272, MetresPerMapCell * 0.5f)) + GetStoragePit()->Get2DRadius();
+	float     angle = GAME_FLOAT_RAND(271, TWO_PI);
+	float     dist = GAME_FLOAT_RAND(272, MetresPerMapCell * 0.5f) + GetStoragePit()->Get2DRadius();
 	pos += GUtils::GetPosFromAngle(angle, dist);
 	if (!pos.Collide((COLLIDE_TYPE)(COLLIDE_TYPE_WATER | COLLIDE_TYPE_FIXED | COLLIDE_TYPE_OFF_MAP)))
 	{

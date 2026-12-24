@@ -192,7 +192,7 @@ void RandomBuildingPlacement::CreateClimate(int climate_type)
 	maxZ -= minZ;
 	float outerRadius = max(maxZ, maxX) * 10.0f;
 	GClimate::Create(centre, &GClimateInfo::GetInfo()[climate_type], min(maxZ, maxX) * 10.0f, outerRadius,
-	                 (GAME_FLOAT_RAND(235, TWO_PI)), GClimate::NextId);
+	                 GAME_FLOAT_RAND(235, TWO_PI), GClimate::NextId);
 }
 
 void RandomBuildingPlacement::CreateCitadels(int num_players, int towns_per_player)
@@ -205,7 +205,7 @@ void RandomBuildingPlacement::CreateCitadels(int num_players, int towns_per_play
 	for (i = 0; i < num_players; i++)
 	{
 		GetCurrentPosition(&pos);
-		Citadel::CreateCitadel(pos, GCitadelHeartInfo::GetInfo(), i, (GAME_FLOAT_RAND(248, TWO_PI)), 1.0f);
+		Citadel::CreateCitadel(pos, GCitadelHeartInfo::GetInfo(), i, GAME_FLOAT_RAND(248, TWO_PI), 1.0f);
 		CentreX += CurrentPoint->X;
 		CentreY += CurrentPoint->Y;
 		CurrentPoint = Island->Group->Citadels.FindNext(CurrentPoint);
@@ -342,7 +342,7 @@ void RandomBuildingPlacement::CreateFishFarms()
 				MapCoords pos = town->Pos;
 				pos.SetMetersX(cos(angle) * distance + pos.MetersX());
 				pos.SetMetersZ(sin(angle) * distance + pos.MetersZ());
-				float yAngle = (GAME_FLOAT_RAND(367, TWO_PI));
+				float yAngle = GAME_FLOAT_RAND(367, TWO_PI);
 				if (GFishFarmInfo::GetInfo()->IsOkToCreateAtPos(pos, yAngle, 1.0f))
 				{
 					FishFarm::Create(pos, GFishFarmInfo::GetInfo(), town);
@@ -556,7 +556,7 @@ void RandomBuildingPlacement::CreateOneShotSpells(int count)
 		{
 			return;
 		}
-		for (float turned = 0.0f, angle = (GAME_FLOAT_RAND(579, TWO_PI)); turned <= TWO_PI; turned += PI_F / 45.0f)
+		for (float turned = 0.0f, angle = GAME_FLOAT_RAND(579, TWO_PI); turned <= TWO_PI; turned += PI_F / 45.0f)
 		{
 			float offsetX = cos(angle) * distance;
 			float offsetZ = sin(angle) * distance;
@@ -603,7 +603,7 @@ void RandomBuildingPlacement::CreateRocksBelowSlopes()
 					{
 						NEW(637)
 						Rock(neighbour, &GMobileStaticInfo::GetInfo()[MOBILE_STATIC_INFO_BOULDER1_SAND], NULL, NULL,
-						     (GAME_FLOAT_RAND(637, TWO_PI)), GAME_FLOAT_RAND(637, 0.2f) + 0.9f);
+						     GAME_FLOAT_RAND(637, TWO_PI), GAME_FLOAT_RAND(637, 0.2f) + 0.9f);
 						break;
 					}
 				}
