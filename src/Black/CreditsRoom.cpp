@@ -90,6 +90,8 @@ void CreditsRoom::TriggerIntroCamera(bool snap, Zoomer3d* position, Zoomer3d* fo
 	HistoryPage = 0;
 }
 
+CreditsRoom::~CreditsRoom() {}
+
 void CreditsRoom::PreToolTipProcess()
 {
 	ToolTipAction = BINDABLE_ACTION_MOVE;

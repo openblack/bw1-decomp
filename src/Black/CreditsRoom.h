@@ -176,6 +176,8 @@ public:
 
 	// BW1W120 0078b0b0 BW1M119 012aa830
 	CreditsRoom();
+	// BW1W120 0078b270 BW1M119 null
+	~CreditsRoom();
 
 	// BW1W120 0078ce70 BW1M119 012a79e0
 	static void DYKSave(GameOSFile& file);
