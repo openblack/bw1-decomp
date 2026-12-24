@@ -21,6 +21,9 @@
 #include "PhysicsObject.h"
 #include "PSysGlobal.h"
 
+// BW1W120 00d18250 BW1M119 null
+static uint32_t UnusedStatic[2] = {0};
+
 // BW1W120 inlined BW1M119 inlined
 inline bool IsLockOff(const GInterfaceFlags& flags)
 {
