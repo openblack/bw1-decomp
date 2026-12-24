@@ -2449,7 +2449,7 @@ bool ER_BurstFromParentAtom::ModifyAtomCollection(AtomCollection* collection) co
 		return false;
 	}
 	data->NumToEmit += rate * PSysManager::TimeStep;
-	while (data->NumToEmit > data->NumEmitted && collection->Atoms.Count < MaxAtoms)
+	while (data->NumToEmit > data->NumEmitted && collection->Atoms.GetCount() < MaxAtoms)
 	{
 		data->NumEmitted++;
 		AtomCore* core = AtomCore::Create();
@@ -2458,26 +2458,28 @@ bool ER_BurstFromParentAtom::ModifyAtomCollection(AtomCollection* collection) co
 		LHPoint pos;
 		parent->GetRandomSurfacePos(&pos);
 		collection->GlobalToLocal(&pos);
-		core->LocalPos = pos;
+		core->SetLocalPos(pos);
 	}
-	AtomCore* next;
-	for (AtomCore* core = collection->Atoms.First; core; core = next)
+	GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms);
+	while (!it.IsFinished())
 	{
-		next = core->Next;
-		float pulse = 1.0f + cosf(core->GetAtomAge() * PulseSpeed * TWO_PI) * PulseMagnitude * 0.5f;
+		GJDoubleLinkList<AtomCore>::Iterator next(it);
+		next++;
+		float pulse = 1.0f + (float)cos(it->GetAtomAge() * PulseSpeed * TWO_PI) * PulseMagnitude * 0.5f;
 		if (pulse < 0.0f)
 		{
 			pulse = 0.0f;
 		}
-		float age = core->GetAtomAge();
+		float age = it->GetAtomAge();
 		float size = age < AtomAgeMaxSize ? age / AtomAgeMaxSize
 		                                  : 1.0f - (age - AtomAgeMaxSize) / (AtomAgeZeroSize - AtomAgeMaxSize);
-		core->SetScale(pulse * boundf(0.0f, size, 1.0f));
-		core->SetAlpha((uint8_t)MaxAlpha);
+		it->SetScale(pulse * boundf(0.0f, size, 1.0f));
+		it->SetAlpha((uint8_t)MaxAlpha);
 		if (age > AtomAgeZeroSize)
 		{
-			collection->DeleteFromAtomList(core);
+			collection->DeleteFromAtomList(it.GetRef());
 		}
+		it = next;
 	}
 	return true;
 }
@@ -2521,7 +2523,7 @@ bool ER_EmitFromParentAtom::ModifyAtomCollection(AtomCollection* collection) con
 	if (EmitConditionOfParent == NULL || EmitConditionOfParent->TestConditionOnAtom(parent))
 	{
 		data->NumToEmit += PSysManager::TimeStep * rate;
-		while (data->NumToEmit > data->NumEmitted && collection->Atoms.Count < MaxAtoms)
+		while (data->NumToEmit > data->NumEmitted && collection->Atoms.GetCount() < MaxAtoms)
 		{
 			data->NumEmitted++;
 			LHPoint pos;
@@ -2532,30 +2534,32 @@ bool ER_EmitFromParentAtom::ModifyAtomCollection(AtomCollection* collection) con
 				collection->InitNewAtom(core, NextGroups);
 				core->Particle = PCreator->CreateParticle(core);
 				collection->GlobalToLocal(&pos);
-				core->LocalPos = pos;
+				core->SetLocalPos(pos);
 			}
 		}
 	}
-	AtomCore* next;
-	for (AtomCore* core = collection->Atoms.First; core; core = next)
+	GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms);
+	while (!it.IsFinished())
 	{
-		next = core->Next;
-		float age = core->GetAtomAge();
+		GJDoubleLinkList<AtomCore>::Iterator next(it);
+		next++;
+		float age = it->GetAtomAge();
 		if (DoScaling)
 		{
-			float pulse = 1.0f + cosf(core->GetAtomAge() * PulseSpeed * TWO_PI) * PulseMagnitude * 0.5f;
+			float pulse = 1.0f + (float)cos(it->GetAtomAge() * PulseSpeed * TWO_PI) * PulseMagnitude * 0.5f;
 			if (pulse < 0.0f)
 			{
 				pulse = 0.0f;
 			}
 			float size = age < AtomAgeMaxSize ? age / AtomAgeMaxSize
 			                                  : 1.0f - (age - AtomAgeMaxSize) / (AtomAgeZeroSize - AtomAgeMaxSize);
-			core->SetScale(pulse * boundf(0.0f, size, 1.0f));
+			it->SetScale(pulse * boundf(0.0f, size, 1.0f));
 		}
 		if (DeleteAtoms && age > AtomAgeZeroSize)
 		{
-			collection->DeleteFromAtomList(core);
+			collection->DeleteFromAtomList(it.GetRef());
 		}
+		it = next;
 	}
 	return true;
 }
