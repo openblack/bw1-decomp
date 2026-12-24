@@ -1,9 +1,9 @@
-#include "CellSize.h" /* For CellSize, ahead of PI in .rdata */
+#include "CellSize.h"
 #include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
 #include "GameTimeConstants.h"
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-#include <string> /* For the std::ctype<unsigned short>::id guard */
+#include <string>
 #endif
 #include "WorshipTotem.h"
 
@@ -32,11 +32,15 @@
 #include "WorshipSite.h"
 #include "WorshipSiteInfo.h"
 
+// BW1W120 00dccae0 BW1M119 016d4f70
 static float OneOverLogHalf = 1.0f / (float)log(0.5);
 
 const float AlwaysVisibleFraction = 0.35f;
+// BW1W120 0099e1ac BW1M119 0169cef8
 const float ChargeRingWaveHeight = 10.0f;
+// BW1W120 0099e1b0 BW1M119 0169cf0c
 const float ChargeRingScale = 1.5f;
+// BW1W120 0099e1b4 BW1M119 0169cf08
 const float ChargeRingRadius = 3.0f;
 
 WorshipTotem::WorshipTotem() {}
