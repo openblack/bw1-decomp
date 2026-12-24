@@ -617,9 +617,9 @@ bool32_t GInterface::RequestPowerUp(WorshipSpellIcon* icon, POWER_UP_TYPE type)
 // BW1W120 0054a770 BW1M119 0107d6c0
 void SetTurnOffMouseMove(bool turn_off);
 
-// BW1W120 00d18854
+// BW1W120 00d18854 BW1M119 01b1de08
 static uint32_t PlayBackPosition;
-// BW1W120 00d18858
+// BW1W120 00d18858 BW1M119 01b1de04
 static uint32_t PlayBackSize;
 
 inline void GInterfaceCollide::ClearPos()
@@ -837,6 +837,7 @@ void GInterfaceMessageBuffer::RecordCheck(GInterfaceMessage* message)
 	if (Recording)
 	{
 		EnterCriticalSection(&MouseControl);
+		// BW1W120 00d1885c BW1M119 016d4a60
 		static uint32_t lastKey = 0;
 		uint32_t        key = LHSystem::GetKeyboard().IsKeyDown(KB_SPACE);
 		if (key != lastKey)
