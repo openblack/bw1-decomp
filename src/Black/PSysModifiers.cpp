@@ -13,6 +13,7 @@ static const float OneOverMaxAlpha = 1.0f / 255.0f;
 
 #include <Lionhead/LH3DLib/development/LH3DCameraChecker.h> /* For LH3DCameraChecker::Create */
 #include <Lionhead/LH3DLib/development/LH3DMath.h>          /* For PI_F, TWO_PI */
+#include <Lionhead/LH3DLib/development/Water.h>             /* For GWater::AddCircle */
 
 #include "Audio.h"           /* For enum IMPACT_SOUND_LEVEL */
 #include "DefensiveSphere.h" /* For class DefensiveSphere, class TDefensiveShields */
@@ -1282,9 +1283,12 @@ void UpdateRuleGravityWithFloor::CreateImpactSound(AtomCore* core, const LHPoint
 				{
 					AtomDataRipple* data;
 					core->GetModifierData(this, data);
-					if (data->RippleCentre.GetDistance2DSq(pos) > RippleSpacing * RippleSpacing)
+					float dx = data->RippleCentre.x - pos.x;
+					float dz = data->RippleCentre.z - pos.z;
+					if (dx * dx + dz * dz > RippleSpacing * RippleSpacing)
 					{
 						data->RippleCentre = pos;
+						GWater::AddCircle(pos, 4.0f * core->GetRadius(), 0.0f, 0xffffffff);
 					}
 				}
 			}
