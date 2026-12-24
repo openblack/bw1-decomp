@@ -14,6 +14,7 @@
 struct InnerRoom;
 struct LH3DCamera;
 struct LH3DMesh;
+enum TempleRoomsEnum;
 
 #define INNER_CAMERA_NEAR_CLIP 0.2f
 
@@ -25,6 +26,14 @@ enum INNER_CAMERA_STATE
 	INNER_CAMERA_STATE_FOCUSED = 4,
 };
 
+enum INNER_CAMERA_DOOR_PHASE
+{
+	INNER_CAMERA_DOOR_PHASE_START = 0,
+	INNER_CAMERA_DOOR_PHASE_OPENING = 1,
+	INNER_CAMERA_DOOR_PHASE_COMPLETE = 2,
+	INNER_CAMERA_DOOR_PHASE_SKIPPED = 3,
+};
+
 enum INNER_CAMERA_HIT
 {
 	INNER_CAMERA_HIT_NONE = -1,
@@ -33,57 +42,57 @@ enum INNER_CAMERA_HIT
 
 struct InnerCamera
 {
-	Zoomer3d    ZoomerPos;
-	Zoomer3d    ZoomerFoc;
-	uint32_t    State;
-	uint32_t    field_0x128;
-	int32_t     HighlightedDoor;
-	int         TargetRoom;
-	uint32_t    PrevMouseMessage;
-	uint32_t    RightButtonDown;
-	uint32_t    ClickHitType;
-	uint32_t    field_0x140;
-	float       field_0x144;
-	uint32_t    field_0x148;
-	uint32_t    field_0x14c;
-	uint32_t    field_0x150;
-	uint32_t    field_0x154;
-	int         LastCoordX;
-	int         LastCoordY;
-	char        filename[0x100];
-	LHPoint     CameraFocus;
-	LHPoint     CameraPosition;
-	Zoomer3d    IntroStartFocus;
-	Zoomer3d    IntroStartPosition;
-	bool        BlendFromIntroStart;
-	uint8_t     field_0x399;
-	uint8_t     field_0x39a;
-	uint8_t     field_0x39b;
-	LHPoint     Pos0x39c;
-	LHPoint     Foc0x3a8;
-	LHPoint     DoorOffsets[2];
-	float       StateTime;
-	float       IntroTime;
-	LHPoint     current_pos;
-	LHPoint     CurrentFoc;
-	Point2D     ZoomScale;
-	uint8_t     field_0x3f4;
-	uint8_t     field_0x3f5[0x3];
-	uint32_t    MouseHitType;
-	float       field_0x3fc;
-	float       field_0x400;
-	uint8_t     field_0x404[0x1c];
-	float       field_0x420;
-	float       field_0x424;
-	uint32_t    field_0x428;
-	LHPoint     field_0x42c;
-	uint32_t    NextState;
-	LH3DCamera* lh3dcamera;
-	uint8_t     field_0x440[0xc];
-	int32_t     ClickedDoor;
-	float       ZoomProgress;
-	LHPoint     ZoomPosition;
-	LHPoint     ZoomFocus;
+	Zoomer3d                ZoomerPos;
+	Zoomer3d                ZoomerFoc;
+	uint32_t                State;
+	INNER_CAMERA_DOOR_PHASE DoorPhase;
+	int32_t                 HighlightedDoor;
+	TempleRoomsEnum         TargetRoom;
+	uint32_t                PrevMouseMessage;
+	uint32_t                RightButtonDown;
+	uint32_t                ClickHitType;
+	uint32_t                field_0x140;
+	float                   field_0x144;
+	uint32_t                field_0x148;
+	uint32_t                field_0x14c;
+	uint32_t                field_0x150;
+	uint32_t                field_0x154;
+	int                     LastCoordX;
+	int                     LastCoordY;
+	char                    filename[0x100];
+	LHPoint                 CameraFocus;
+	LHPoint                 CameraPosition;
+	Zoomer3d                IntroStartFocus;
+	Zoomer3d                IntroStartPosition;
+	bool                    BlendFromIntroStart;
+	uint8_t                 field_0x399;
+	uint8_t                 field_0x39a;
+	uint8_t                 field_0x39b;
+	LHPoint                 Pos0x39c;
+	LHPoint                 Foc0x3a8;
+	LHPoint                 DoorOffsets[2];
+	float                   StateTime;
+	float                   IntroTime;
+	LHPoint                 current_pos;
+	LHPoint                 CurrentFoc;
+	Point2D                 ZoomScale;
+	uint8_t                 field_0x3f4;
+	uint8_t                 field_0x3f5[0x3];
+	uint32_t                MouseHitType;
+	float                   field_0x3fc;
+	float                   field_0x400;
+	uint8_t                 field_0x404[0x1c];
+	float                   field_0x420;
+	float                   field_0x424;
+	uint32_t                field_0x428;
+	LHPoint                 field_0x42c;
+	uint32_t                NextState;
+	LH3DCamera*             lh3dcamera;
+	uint8_t                 field_0x440[0xc];
+	int32_t                 ClickedDoor;
+	float                   ZoomProgress;
+	LHPoint                 ZoomPosition;
+	LHPoint                 ZoomFocus;
 
 	// Override methods
 

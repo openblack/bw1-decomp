@@ -2,6 +2,8 @@
 
 #include "Audio.h"             /* For class GAudio */
 #include "ChallengeRoom.h"     /* For class ChallengeRoom, struct SnapShotData */
+#include "Citadel.h"           /* For class Citadel */
+#include "CitadelPeople.h"     /* For class CPController */
 #include "ColourConstants.h"   /* For White */
 #include "ControlMap.h"        /* For struct ControlMap */
 #include "CreatureRoom.h"      /* For class CreatureRoom */
@@ -219,6 +221,145 @@ bool32_t Temple::GoToRoom(TempleRoomsEnum room)
 	InnerRoom::FastCloseDoor();
 	SetNextRoom(TEMPLE_ROOM_COUNT);
 	return true;
+}
+
+void Temple::Update()
+{
+	Citadel* citadel = GGame::g_game->MyPlayer()->GetCitadel();
+	if (citadel != NULL && citadel->People != NULL)
+	{
+		citadel->People->Update(LH3DTech::g_delta_time * TEMPLE_SECONDS_PER_MILLISECOND);
+	}
+
+	if (ActiveRoom == rooms[TEMPLE_ROOM_CREATURE])
+	{
+		CreatureRoomTime += LH3DTech::g_delta_time;
+	}
+	else
+	{
+		CreatureRoomTime -= LH3DTech::g_delta_time;
+	}
+	CreatureRoomTime = CLAMPED(CreatureRoomTime, 0, TEMPLE_CREATURE_ROOM_TIME_MAX);
+
+	if (ActiveRoom != NULL)
+	{
+		if (ActiveRoom->camera->State == INNER_CAMERA_STATE_THROUGH_DOOR)
+		{
+			if (CurrentRoom != TEMPLE_ROOM_COUNT)
+			{
+				FadeLevel = 0.0f;
+				FadeTarget = 1.0f;
+				FadeColour = LH3D_COLOR_BLACK;
+				FadeCount = 0;
+				LeaveCitadel = true;
+			}
+			if (ActiveRoom->camera->DoorPhase == INNER_CAMERA_DOOR_PHASE_OPENING)
+			{
+				if (ActiveRoom == rooms[TEMPLE_ROOM_WORLD])
+				{
+					SetNextRoom(ActiveRoom->camera->TargetRoom);
+					if (NextRoom != NULL && NextRoom->EngineInitialised)
+					{
+						NextRoom->camera->Reinit();
+					}
+					InnerRoom::OpenDoor(RoomDoors[ActiveRoom->camera->TargetRoom], TEMPLE_WORLD_DOOR_START,
+					                    TEMPLE_WORLD_DOOR_SPEED);
+				}
+				else
+				{
+					SetNextRoom(TEMPLE_ROOM_WORLD);
+					for (int i = 0; i < TEMPLE_ROOM_COUNT; i++)
+					{
+						if (rooms[i] == ActiveRoom)
+						{
+							InnerRoom::OpenDoor(RoomDoors[i], 0.0f, TEMPLE_RETURN_DOOR_SPEED);
+						}
+					}
+				}
+			}
+			else if (ActiveRoom->camera->DoorPhase == INNER_CAMERA_DOOR_PHASE_COMPLETE)
+			{
+				if (ActiveRoom->camera->TargetRoom != TEMPLE_ROOM_COUNT && CurrentRoom == TEMPLE_ROOM_COUNT)
+				{
+					TempleRoom* previousRoom = ActiveRoom;
+					SetSelectedRoom(ActiveRoom->camera->TargetRoom);
+					ActiveRoom->TriggerIntroCamera(true, &previousRoom->camera->ZoomerPos,
+					                               &previousRoom->camera->ZoomerFoc);
+					SetNextRoom(TEMPLE_ROOM_COUNT);
+				}
+				else
+				{
+					FadeLevel = 1.0f;
+					FadeTarget = 0.0f;
+					FadeColour = LH3D_COLOR_WHITE;
+					FadeCount = 0;
+					LeaveCitadel = true;
+				}
+			}
+			else if (ActiveRoom->camera->DoorPhase == INNER_CAMERA_DOOR_PHASE_SKIPPED)
+			{
+				if (CurrentRoom != TEMPLE_ROOM_COUNT)
+				{
+					FadeLevel = 0.0f;
+					FadeTarget = 1.0f;
+					FadeColour = LH3D_COLOR_BLACK;
+					FadeCount = 0;
+					LeaveCitadel = true;
+				}
+				else if (ActiveRoom->camera->TargetRoom == TEMPLE_ROOM_COUNT)
+				{
+					LeaveCitadel = true;
+				}
+				else
+				{
+					FadeLevel = TEMPLE_FADE_START_LEVEL;
+					FadeTarget = 0.0f;
+					TempleRoom* previousRoom = ActiveRoom;
+					SetSelectedRoom(ActiveRoom->camera->TargetRoom);
+					ActiveRoom->camera->Reinit();
+					ActiveRoom->TriggerIntroCamera(true, &previousRoom->camera->ZoomerPos,
+					                               &previousRoom->camera->ZoomerFoc);
+					ActiveRoom->camera->NextState = INNER_CAMERA_STATE_FREE;
+					ActiveRoom->camera->UpdateState(ActiveRoom->inner_room, 1.0f, 0, 0, LHCoord(0, 0), false);
+					ActiveRoom->camera->Update(ActiveRoom->inner_room, 1.0f, 0, 0, LHCoord(0, 0), false);
+					ActiveRoom->camera->Update(ActiveRoom->inner_room, 1.0f, 0, 0, LHCoord(0, 0), false);
+					InnerRoom::FastCloseDoor();
+					SetNextRoom(TEMPLE_ROOM_COUNT);
+				}
+			}
+			else
+			{
+				InnerRoom::FastCloseDoor();
+				SetNextRoom(TEMPLE_ROOM_COUNT);
+			}
+		}
+		else
+		{
+			SetNextRoom(TEMPLE_ROOM_COUNT);
+		}
+		if (ActiveRoom->IsAvailable() == true)
+		{
+			ActiveRoom->Update();
+		}
+		else
+		{
+			SetSelectedRoom(TEMPLE_ROOM_COUNT);
+		}
+	}
+	if (ActiveRoom == NULL)
+	{
+		SetSelectedRoom(TEMPLE_ROOM_WORLD);
+	}
+	if (NextRoom != NULL && NextRoom->IsAvailable() == true)
+	{
+		NextRoom->Update();
+	}
+	InnerRoom::UpdateDoorState(LH3DTech::g_delta_time * TEMPLE_SECONDS_PER_MILLISECOND);
+	if (LeaveCitadel)
+	{
+		GGame::g_game->LeaveInsideCitadel();
+		LeaveCitadel = false;
+	}
 }
 
 void Temple::UpdateFade()
