@@ -208,7 +208,7 @@ void CameraModeNew1Controller::Init(LHPoint& origin, const LHPoint& focus)
 	ScreenScale = 800.0f / LHSys.screen.width;
 	LHSys.mouse.MouseWheelAccum = 0;
 	SkipNextUpdate = true;
-	State = 1;
+	State = CAMERA_NEW1_STATE_HOVER;
 	Distance.Current = Distance.Destination = ViewDistance = GetDistance(origin, focus);
 	Focus = focus;
 	Origin = origin;
@@ -282,38 +282,38 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 	}
 	if (!grabbing)
 	{
-		State = 1;
+		State = CAMERA_NEW1_STATE_HOVER;
 		DragFrames = 0;
 	}
-	if (State == 1)
+	if (State == CAMERA_NEW1_STATE_HOVER)
 	{
 		if (hit)
 		{
-			State = 5;
+			State = CAMERA_NEW1_STATE_HOVER_MOVE;
 		}
 		float radius = absMouseY * absMouseY * 0.5625f + absMouseX * absMouseX;
 		if (absMouseX < absMouseY)
 		{
 			if (mouseY > 0.47f || mouseY < -0.49f)
 			{
-				State = 9;
+				State = CAMERA_NEW1_STATE_HOVER_TILT;
 			}
 			else if (mouseY > 0.4f || mouseY < -0.45f)
 			{
-				State = 13;
+				State = CAMERA_NEW1_STATE_HOVER_TILT_OR_MOVE;
 			}
 		}
 		if (absMouseX > 0.47f)
 		{
-			State = 3;
+			State = CAMERA_NEW1_STATE_HOVER_ROTATE;
 		}
 		else if (absMouseX > 0.4f || radius > 0.2116f)
 		{
-			State = 7;
+			State = CAMERA_NEW1_STATE_HOVER_ROTATE_OR_MOVE;
 		}
 		if (!hit)
 		{
-			State = 9;
+			State = CAMERA_NEW1_STATE_HOVER_TILT;
 		}
 	}
 	if (grabbing)
@@ -340,7 +340,7 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 			}
 		}
 		DragFrames++;
-		if (State & 1)
+		if (State & CAMERA_NEW1_STATE_HOVER)
 		{
 			if (hit)
 			{
@@ -348,48 +348,48 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 			}
 			switch (State)
 			{
-			case 3:
-				State = 2;
+			case CAMERA_NEW1_STATE_HOVER_ROTATE:
+				State = CAMERA_NEW1_STATE_ROTATE;
 				break;
-			case 9:
+			case CAMERA_NEW1_STATE_HOVER_TILT:
 				if (mouseY < 0.0f)
 				{
-					State = 8;
+					State = CAMERA_NEW1_STATE_TILT;
 				}
 				else
 				{
-					State = 0x88;
+					State = CAMERA_NEW1_STATE_TILT_REVERSED;
 				}
 				break;
-			case 13:
+			case CAMERA_NEW1_STATE_HOVER_TILT_OR_MOVE:
 				if (DragFrames > 1 && (dragX != 0 || dragY != 0))
 				{
 					if (mouseY < 0.0f)
 					{
-						State = 8;
+						State = CAMERA_NEW1_STATE_TILT;
 					}
 					else
 					{
-						State = 0x88;
+						State = CAMERA_NEW1_STATE_TILT_REVERSED;
 					}
 					if (dragY > 0)
 					{
-						State = 4;
+						State = CAMERA_NEW1_STATE_MOVE;
 					}
 				}
 				break;
-			case 7:
+			case CAMERA_NEW1_STATE_HOVER_ROTATE_OR_MOVE:
 				if (DragFrames > 1 && (dragX != 0 || dragY != 0))
 				{
-					State = 2;
+					State = CAMERA_NEW1_STATE_ROTATE;
 					if (dragX > 0 && (float)fabs(atan((float)dragY / dragX)) < QUARTER_PI_F)
 					{
-						State = 4;
+						State = CAMERA_NEW1_STATE_MOVE;
 					}
 				}
 				break;
-			case 5:
-				State = 4;
+			case CAMERA_NEW1_STATE_HOVER_MOVE:
+				State = CAMERA_NEW1_STATE_MOVE;
 				break;
 			}
 		}
@@ -433,15 +433,15 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 	}
 	if (zooming)
 	{
-		State = 0x10;
+		State = CAMERA_NEW1_STATE_ZOOM;
 	}
 
-	int      state = State;
-	float    zoom = 0.0f;
-	bool32_t moved = false;
+	CAMERA_NEW1_STATE state = State;
+	float             zoom = 0.0f;
+	bool32_t          moved = false;
 	switch (state)
 	{
-	case 0x10:
+	case CAMERA_NEW1_STATE_ZOOM:
 		zoom = delta.y * ScreenScale * 5.0f;
 		if (fabs(zoom) > 5.0f * 5)
 		{
@@ -449,8 +449,8 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 		}
 		DragMousePos = mousePos;
 		break;
-	case 8:
-	case 0x88: {
+	case CAMERA_NEW1_STATE_TILT:
+	case CAMERA_NEW1_STATE_TILT_REVERSED: {
 		float pitch = delta.y * ScreenScale * 0.006f;
 		float turn = (delta.x * mouseY * 2) * ScreenScale * 0.004f;
 		if (fabs(pitch) > 0.006f * 5)
@@ -461,7 +461,7 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 		{
 			moved = true;
 		}
-		if (state == 8)
+		if (state == CAMERA_NEW1_STATE_TILT)
 		{
 			Pitch.Destination += pitch;
 		}
@@ -485,7 +485,7 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 		}
 		break;
 	}
-	case 2: {
+	case CAMERA_NEW1_STATE_ROTATE: {
 		float x;
 		float z;
 		GetGroundPointFromScreen(mousePos, &x, &z);
@@ -526,7 +526,7 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 		DragHeading = heading;
 		break;
 	}
-	case 4: {
+	case CAMERA_NEW1_STATE_MOVE: {
 		float    x;
 		float    z;
 		bool32_t dragHit = LH3DIsland::RayCastFrom2DPoint(DragMousePos, &x, &z, false, 0.0f);

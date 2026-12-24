@@ -15,31 +15,47 @@
 
 class GCamera;
 
+enum CAMERA_NEW1_STATE
+{
+	CAMERA_NEW1_STATE_HOVER = 0x1,
+	CAMERA_NEW1_STATE_ROTATE = 0x2,
+	CAMERA_NEW1_STATE_MOVE = 0x4,
+	CAMERA_NEW1_STATE_TILT = 0x8,
+	CAMERA_NEW1_STATE_ZOOM = 0x10,
+	CAMERA_NEW1_STATE_REVERSED = 0x80,
+	CAMERA_NEW1_STATE_HOVER_ROTATE = CAMERA_NEW1_STATE_HOVER | CAMERA_NEW1_STATE_ROTATE,
+	CAMERA_NEW1_STATE_HOVER_MOVE = CAMERA_NEW1_STATE_HOVER | CAMERA_NEW1_STATE_MOVE,
+	CAMERA_NEW1_STATE_HOVER_TILT = CAMERA_NEW1_STATE_HOVER | CAMERA_NEW1_STATE_TILT,
+	CAMERA_NEW1_STATE_HOVER_ROTATE_OR_MOVE = CAMERA_NEW1_STATE_HOVER_ROTATE | CAMERA_NEW1_STATE_MOVE,
+	CAMERA_NEW1_STATE_HOVER_TILT_OR_MOVE = CAMERA_NEW1_STATE_HOVER_TILT | CAMERA_NEW1_STATE_MOVE,
+	CAMERA_NEW1_STATE_TILT_REVERSED = CAMERA_NEW1_STATE_TILT | CAMERA_NEW1_STATE_REVERSED
+};
+
 struct CameraModeNew1Controller
 {
-	int              State;
-	bool32_t         FlyingToTarget;
-	int              WheelDelta;
-	uint8_t          KeyMoving;
-	bool32_t         FocusMoving;
-	bool32_t         SkipNextUpdate;
-	LHMatrix         ViewMatrix;
-	LHCoord          DragMousePos;
-	float            DragHeading;
-	int              DragFrames;
-	float            ScreenScale;
-	LHPoint          Origin;
-	LHPoint          Focus;
-	LHPoint          DragPoint;
-	float            ViewDistance;
-	CameraSmoother   Distance;
-	CameraSmoother3d FocusSmoother;
-	CameraSmoother   ClearancePitch;
-	CameraSmoother   Pitch;
-	CameraSmoother   Heading;
-	float            ForwardSpeed;
-	float            SideSpeed;
-	uint32_t         LastTick;
+	CAMERA_NEW1_STATE State;
+	bool32_t          FlyingToTarget;
+	int               WheelDelta;
+	uint8_t           KeyMoving;
+	bool32_t          FocusMoving;
+	bool32_t          SkipNextUpdate;
+	LHMatrix          ViewMatrix;
+	LHCoord           DragMousePos;
+	float             DragHeading;
+	int               DragFrames;
+	float             ScreenScale;
+	LHPoint           Origin;
+	LHPoint           Focus;
+	LHPoint           DragPoint;
+	float             ViewDistance;
+	CameraSmoother    Distance;
+	CameraSmoother3d  FocusSmoother;
+	CameraSmoother    ClearancePitch;
+	CameraSmoother    Pitch;
+	CameraSmoother    Heading;
+	float             ForwardSpeed;
+	float             SideSpeed;
+	uint32_t          LastTick;
 
 	// Constructors
 
