@@ -323,31 +323,14 @@ uint16_t BackgroundBox::g_index[BACKGROUND_BOX_INDICES] = {0, 1, 3, 1, 2, 3};
 float    DEFAULT_TRANS_TO_ADD = 0.2f;
 float    TRANS_TO_ADD = DEFAULT_TRANS_TO_ADD;
 
-LH3DCitadelLevelOfDetail LH3DLevelOfDetail::g_citadellod = {false, true, true, true, true, {0, 0, 0}};
-long                     LH3DLevelOfDetail::g_max_detail_idx = LH3D_DETAIL_CUSTOM;
-long                     LH3DLevelOfDetail::g_detail_idx = LH3D_DETAIL_DEFAULT;
-bool32_t                 LH3DLevelOfDetail::g_b_draw_clouds = true;
-bool32_t                 LH3DLevelOfDetail::g_b_draw_clouds_shadow = true;
-bool32_t                 LH3DLevelOfDetail::g_b_use_small_bump = true;
-bool32_t                 LH3DLevelOfDetail::g_b_use_weather_system = true;
-bool32_t                 LH3DLevelOfDetail::g_b_use_day_and_night = true;
-bool32_t                 LH3DLevelOfDetail::g_b_use_creature_foot_print = true;
-bool32_t                 LH3DLevelOfDetail::g_b_draw_dynamic_shadow = true;
-bool32_t                 LH3DLevelOfDetail::g_b_use_liquid_particle = true;
-bool32_t                 LH3DLevelOfDetail::g_b_use_hair = true;
-bool32_t                 LH3DLevelOfDetail::g_b_objects_cast_shadow = true;
-bool32_t                 LH3DLevelOfDetail::g_b_dynamic_lighting_on_objects = true;
-float                    LH3DLevelOfDetail::g_water_tilling = 1.0f;
-long                     LH3DLevelOfDetail::g_num_rainsplash = 0;
-float                    LH3DLevelOfDetail::g_colour_boost = 0.0f;
-long                     g_bulb_index = 0;
-int                      BackgroundBox::g_count = 0;
-float                    LH3DWideScreen::g_fvalue = 0.0f;
-LH3DTexture*             g_weather_texture = NULL;
-LH3DTexture*             g_sun_texture = NULL;
-LH3DMaterial*            BackgroundBox::g_material = NULL;
-bool32_t                 g_b_end_sequence = false;
-float                    g_b_end_sequence_dark = 0.0f;
+long          g_bulb_index = 0;
+int           BackgroundBox::g_count = 0;
+float         LH3DWideScreen::g_fvalue = 0.0f;
+LH3DTexture*  g_weather_texture = NULL;
+LH3DTexture*  g_sun_texture = NULL;
+LH3DMaterial* BackgroundBox::g_material = NULL;
+bool32_t      g_b_end_sequence = false;
+float         g_b_end_sequence_dark = 0.0f;
 
 bool32_t BackgroundBox::AddBox(LHRegion* region, LH3DColor* color)
 {
@@ -507,6 +490,27 @@ void LH3DJustFootPrint::SetOpacity(float opacity)
 }
 
 LH3DJustFootPrint* LH3DJustFootPrint::g_first = NULL;
+
+LH3DCitadelLevelOfDetail LH3DLevelOfDetail::g_citadellod = {false, true, true, true, true, {0, 0, 0}};
+long                     LH3DLevelOfDetail::g_max_detail_idx = LH3D_DETAIL_CUSTOM;
+long                     LH3DLevelOfDetail::g_detail_idx = LH3D_DETAIL_DEFAULT;
+bool32_t                 LH3DLevelOfDetail::g_b_draw_clouds = true;
+bool32_t                 LH3DLevelOfDetail::g_b_draw_clouds_shadow = true;
+bool32_t                 LH3DLevelOfDetail::g_b_use_small_bump = true;
+bool32_t                 LH3DLevelOfDetail::g_b_use_weather_system = true;
+bool32_t                 LH3DLevelOfDetail::g_b_use_day_and_night = true;
+bool32_t                 LH3DLevelOfDetail::g_b_use_creature_foot_print = true;
+bool32_t                 LH3DLevelOfDetail::g_b_use_repulse_by_hand = true;
+bool32_t                 LH3DLevelOfDetail::g_b_draw_dynamic_shadow = true;
+bool32_t                 LH3DLevelOfDetail::g_b_draw_reflection = true;
+bool32_t                 LH3DLevelOfDetail::g_b_use_liquid_particle = true;
+bool32_t                 LH3DLevelOfDetail::g_b_use_hair = true;
+bool32_t                 LH3DLevelOfDetail::g_b_poo = true;
+bool32_t                 LH3DLevelOfDetail::g_b_objects_cast_shadow = true;
+bool32_t                 LH3DLevelOfDetail::g_b_dynamic_lighting_on_objects = true;
+float                    LH3DLevelOfDetail::g_water_tilling = 1.0f;
+long                     LH3DLevelOfDetail::g_num_rainsplash = 0;
+float                    LH3DLevelOfDetail::g_colour_boost = 0.0f;
 
 static inline bool operator==(const LHMatrix& a, const LHMatrix& b)
 {
