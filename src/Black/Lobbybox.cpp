@@ -157,20 +157,20 @@ void LobbyBox::SendMessageA()
 {
 	if (wcslen(MessageEdit->label) > 0)
 	{
-		if (GameList->SelectedIndex < 0 && PlayerList->SelectedIndex < 0 && LHNetBase::Instance.Channel == NULL)
+		if (GameList->GetSelected() < 0 && PlayerList->GetSelected() < 0 && LHNetBase::Instance.Channel == NULL)
 		{
 			LHLobby::Chat(0, NULL, MessageEdit->label, (wcslen(MessageEdit->label) + 1) * 2);
 		}
-		else if (GameList->SelectedIndex >= 0 && LHNetBase::Instance.Channel == NULL)
+		else if (GameList->GetSelected() >= 0 && LHNetBase::Instance.Channel == NULL)
 		{
-			LHLocalLobbyInfo* lobby = (LHLocalLobbyInfo*)GameList->GetItemData(GameList->SelectedIndex);
+			LHLocalLobbyInfo* lobby = (LHLocalLobbyInfo*)GameList->GetItemData(GameList->GetSelected());
 			LHLobby::Chat(0, &lobby->BroadcastListener, MessageEdit->label, (wcslen(MessageEdit->label) + 1) * 2);
 		}
 		else if (LHNetBase::Instance.Channel != NULL)
 		{
-			if (PlayerList->SelectedIndex >= 0)
+			if (PlayerList->GetSelected() >= 0)
 			{
-				LH_USER_ID to = ((LHPlayer*)PlayerList->GetItemData(PlayerList->SelectedIndex))->UserId;
+				LH_USER_ID to = ((LHPlayer*)PlayerList->GetItemData(PlayerList->GetSelected()))->UserId;
 				LHNetBase::Instance.Channel->ChatOnChannel(MessageEdit->label, (wcslen(MessageEdit->label) + 1) * 2, to,
 				                                           false);
 			}
@@ -185,8 +185,8 @@ void LobbyBox::SendMessageA()
 			return;
 		}
 	}
-	GameList->SelectedIndex = -1;
-	PlayerList->SelectedIndex = -1;
+	GameList->SetSelected(-1);
+	PlayerList->SetSelected(-1);
 	MessageEdit->SetText(L"");
 }
 
@@ -235,14 +235,15 @@ void LobbyBox::SetUserColours()
 {
 	for (int i = 0; i < PlayerList->NumItems; i++)
 	{
-		MapList* maps = (MapList*)(i >= 0 && i < PlayerList->NumItems ? PlayerList->TagData[i] : NULL);
+		SetupList* players = PlayerList;
+		MapList*   maps = (MapList*)(i >= 0 && i < players->NumItems ? players->TagData[i] : NULL);
 		if (maps != NULL && maps->Host)
 		{
 			PlayerList->SetCol(i, 0xff);
 		}
 		else if (setupgamedata::Current.UseCustomMap)
 		{
-			maps = (MapList*)(i >= 0 && i < PlayerList->NumItems ? PlayerList->TagData[i] : NULL);
+			maps = (MapList*)(i >= 0 && i < players->NumItems ? players->TagData[i] : NULL);
 			if (maps != NULL)
 			{
 				if (maps->DoWeHaveInList(&setupgamedata::Current.CustomMap))
@@ -264,7 +265,7 @@ void LobbyBox::SetUserColours()
 
 void __stdcall LobbyBox::ControlCallback(int message, SetupBox* box, SetupControl* control, int x, int y)
 {
-	char    path[0x104];
+	char    path[MAX_PATH];
 	wchar_t text[0x400];
 	switch (message)
 	{
@@ -325,16 +326,16 @@ void __stdcall LobbyBox::ControlCallback(int message, SetupBox* box, SetupContro
 		if (control->id == LOBBY_BOX_CONTROL_ID_GAME_LIST)
 		{
 			Instance->SelectLobby();
-			if (Instance->GameList->SelectedIndex >= 0)
+			if (Instance->GameList->GetSelected() >= 0)
 			{
-				Instance->PlayerList->SelectedIndex = -1;
+				Instance->PlayerList->SetSelected(-1);
 			}
 		}
 		if (control->id == LOBBY_BOX_CONTROL_ID_PLAYER_LIST)
 		{
-			if (Instance->PlayerList->SelectedIndex >= 0)
+			if (Instance->PlayerList->GetSelected() >= 0)
 			{
-				Instance->GameList->SelectedIndex = -1;
+				Instance->GameList->SetSelected(-1);
 			}
 		}
 		if (control->id == LOBBY_BOX_CONTROL_ID_GAME_SETUP && !control->hidden)
@@ -343,9 +344,9 @@ void __stdcall LobbyBox::ControlCallback(int message, SetupBox* box, SetupContro
 		}
 		if (control->id == LOBBY_BOX_CONTROL_ID_START_GAME && !control->hidden)
 		{
+			bool missing = false;
 			if (setupgamedata::Current.UseCustomMap)
 			{
-				bool               missing = false;
 				ServerLandscapeMap map(NULL);
 				sprintf(path, ".\\Online Maps\\Thumbs\\%s.thm", setupgamedata::Current.CustomMap.FileName);
 				if (!map.LoadThumbnail(path))
@@ -369,8 +370,8 @@ void __stdcall LobbyBox::ControlCallback(int message, SetupBox* box, SetupContro
 				}
 				for (int i = 0; i < Instance->PlayerList->NumItems; i++)
 				{
-					if (!((MapList*)(i >= 0 && i < Instance->PlayerList->NumItems ? Instance->PlayerList->TagData[i]
-					                                                              : NULL))
+					SetupList* players = Instance->PlayerList;
+					if (!((MapList*)(i >= 0 && i < players->NumItems ? players->TagData[i] : NULL))
 					         ->DoWeHaveInList(&setupgamedata::Current.CustomMap))
 					{
 						missing = true;
@@ -408,8 +409,10 @@ void __stdcall LobbyBox::ControlCallback(int message, SetupBox* box, SetupContro
 				                 MSGBOXSTYLE_SINGLE_BUTTON, 0);
 				return;
 			}
-			char* name = WCHAR2CHAR(Instance->GameNameEdit->label);
-			if (LHNetBase::Instance.InternetLobby->ConnectToChannel(name, WCHAR2CHAR(Instance->PasswordEdit->label),
+			SetupEdit* password = Instance->PasswordEdit;
+			SetupEdit* gameName = Instance->GameNameEdit;
+			char*      name = WCHAR2CHAR(gameName->label);
+			if (LHNetBase::Instance.InternetLobby->ConnectToChannel(name, WCHAR2CHAR(password->label),
 			                                                        LH_NET_CHANNEL_MODE_GAME) != LH_OK)
 			{
 				box->MessageBoxA(
@@ -503,11 +506,11 @@ void __stdcall LobbyBox::ControlCallback(int message, SetupBox* box, SetupContro
 			case LOBBY_BOX_CONTROL_ID_START_GAME:
 				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELP_09));
 				break;
-			case LOBBY_BOX_CONTROL_ID_BACK:
-				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELP_11));
-				break;
 			case LOBBY_BOX_CONTROL_ID_GAME_SETUP:
 				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELP_10));
+				break;
+			case LOBBY_BOX_CONTROL_ID_BACK:
+				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELP_11));
 				break;
 			case LOBBY_BOX_CONTROL_ID_ONLINE_MAPS:
 				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_92));
@@ -521,7 +524,7 @@ void __stdcall LobbyBox::ControlCallback(int message, SetupBox* box, SetupContro
 		break;
 	}
 	}
-	if (Instance->GameList->SelectedIndex < 0)
+	if (Instance->GameList->GetSelected() < 0)
 	{
 		Instance->CreateButton->Hide(true);
 		Instance->JoinButton->Hide(true);
@@ -571,10 +574,10 @@ void LobbyBox::Disconnect()
 
 void LobbyBox::Connect()
 {
-	int selected = GameList->SelectedIndex;
-	if (selected >= 0)
+	SetupList* games = GameList;
+	if (games->GetSelected() >= 0)
 	{
-		LHLocalLobbyInfo* lobby = (LHLocalLobbyInfo*)GameList->GetItemData(selected);
+		LHLocalLobbyInfo* lobby = (LHLocalLobbyInfo*)games->GetItemData(games->GetSelected());
 		LHTransportInfo   info(lobby->ConnectionAcceptor.GetIP(), lobby->ConnectionAcceptor.GetPort());
 		if (LHNetBase::Instance.RemoteLobby->OpenRemoteLobby(LHNetBase::Instance.User, &info) == LH_OK)
 		{
@@ -1009,7 +1012,7 @@ void LobbyBox::LeaveGameState()
 	StartGameButton->Hide(true);
 	ChatList->DeleteAll();
 	PlayerList->DeleteAll();
-	GameList->SelectedIndex = -1;
+	GameList->SetSelected(-1);
 	MessageEdit->SetText(L"");
 	GameNameEdit->SetText(L"");
 	PasswordEdit->SetText(L"");
