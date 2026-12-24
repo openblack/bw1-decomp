@@ -1453,6 +1453,9 @@ void GGame::Loop()
 	}
 	ResetLocalGameTimer();
 	InputReset();
+#ifdef VERSION_BW1W100
+	FrontEnd::GatheringDialog->Show();
+#endif
 	PlayerProfile::SetCurrentProfile((char16_t*)LHNetGetCurrentProfileNameFromRegistry());
 	{
 		char16_t currentProfile[256];
@@ -1608,7 +1611,9 @@ void SetFPU()
 	LHResetFPU();
 }
 
+#ifndef VERSION_BW1W100
 void GGame::ProcessOneGameTurn()
+#endif
 {
 	SetFPU();
 	network.session->IsSinglePlayer();
@@ -1679,10 +1684,14 @@ void GGame::ProcessGameCode()
 		ProcessTurn();
 	}
 	EndTurn();
+#if defined(VERSION_BW1W100) || defined(VERSION_BW1W110) || defined(VERSION_BW1WCI)
+	ProcessGameCode();
+#else
 }
 
 void GGame::ProcessGraphicsEngine(uint32_t unused_1, uint32_t unused_2)
 {
+#endif
 #ifdef VERSION_BW1W130
 	ControlMap::UpdateDeltaPos();
 #else
@@ -2223,7 +2232,9 @@ void GGame::EndTurn()
 	GameFlags &= ~0x10u;
 	if ((GameFlags & GAME_FLAG_AUTO_SAVE_ENABLED) != 0 && GameOverStarted == false)
 	{
+#ifndef VERSION_BW1W100
 		GameOSFile::AutoSave(false);
+#endif
 	}
 	network.UpdateDebug();
 	if (GameOverStarted == false && g_game->SkirmishGame == false && !g_game->IsMultiplayerGame() &&
@@ -2438,6 +2449,7 @@ bool32_t GGame::InitOneTimeOnly()
 	RenderLoadingFrame("Initialising PSysGlobal...");
 	PSysGlobal::InitializeOneTimeOnly();
 	RenderLoadingFrame("...Finished PSysGlobal");
+#ifndef VERSION_BW1W100
 	dialog_box_options = NEW(4133) DialogBoxOptions;
 	dialog_box_options->Init(780, 500, DialogBoxOptions::ControlCallback);
 	dialog_box_options->setup_box->KeysPassThrough = true;
@@ -2447,6 +2459,7 @@ bool32_t GGame::InitOneTimeOnly()
 	dialog_box_save_message->Init(500, 250, DialogBoxSaveMessage::ControlCallback);
 	IPSpecialDialog::Instance = NEW(4145) IPSpecialDialog;
 	IPSpecialDialog::Instance->Init(700, 250, IPSpecialDialog::ControlCallback);
+#endif
 	control_map = NEW(4148) ControlMap;
 	control_map->LoadDefaults();
 	if (PlayerProfile::GetNumberOfProfiles() != 0 && LHNetGetCurrentProfileNameFromRegistry() != NULL)
@@ -2519,6 +2532,9 @@ bool32_t GGame::Init()
 	RenderTimeInc = 0;
 	Initialising = true;
 	LoadingFrameEnabled = 1;
+#ifdef VERSION_BW1W100
+	GSetup::LoadTextScripts();
+#endif
 	if (TipVideo == NULL)
 	{
 		StartTipOfTheDayText();
@@ -3163,7 +3179,11 @@ void GGame::SetPacket(PACKET_TYPE type, long first_value, long second_value)
 {
 	Packet.Type = (uint8_t)type;
 	Packet.ObjectIndex = first_value;
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	Packet.ObjectUniqueId = second_value;
+#else
+		sprintf(playerName, "Player[%d]", i);
+#endif
 	SendPacketCompressed(type, SETPACKET_FUNCTION_NUMBER_LONG_LONG);
 }
 
@@ -4156,7 +4176,11 @@ Town* GGame::FindClosestTown(const MapCoords& coords)
 		}
 	}
 	return closest;
+#ifdef VERSION_BW1W100
+				return;
+#else
 }
+#endif
 
 GPlayer* GGame::FindPlayerWithName(wchar_t* name)
 {
@@ -4597,7 +4621,9 @@ bool32_t GGame::Load(GameOSFile& file)
 		soundMap->UpdateFromMap(MapCoords(soundMap->GetReceiverPos()));
 		gesture_system->Reset();
 		help_system->Load(file);
+#ifndef VERSION_BW1W100
 		help_profile->Load(file);
+#endif
 		script->Load(file);
 		file.ReadIt(StartCameraCoords);
 		file.ReadPtr((GameThing**)&camera);
