@@ -3,7 +3,7 @@
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
 #include "TimerConstants.h"
 #include "ColourConstants.h"   /* For White */
-#include "GameTimeConstants.h" /* For SecondsPerYear */
+#include "GameYearConstants.h" /* For TimeSecondsInGameYear */
 
 #include "MultiplayerDatabase.h"
 
