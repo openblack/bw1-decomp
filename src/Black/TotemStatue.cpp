@@ -423,14 +423,3 @@ SCRIPT_OBJECT_TYPE TotemStatue::GetScriptObjectType()
 {
 	return SCRIPT_OBJECT_TYPE_TOTEM_STATUE;
 }
-
-MESH_LIST GTotemStatueInfo::GetMesh() const
-{
-	return Mesh;
-}
-
-GBaseInfo* GTotemStatueInfo::GetBaseInfo(uint32_t& info_count)
-{
-	info_count = TRIBE_TYPE_LAST;
-	return Infos;
-}
