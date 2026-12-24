@@ -21,6 +21,12 @@
 #include "PhysicsObject.h"
 #include "PSysGlobal.h"
 
+// BW1W120 inlined BW1M119 inlined
+inline bool IsLockOff(const GInterfaceFlags& flags)
+{
+	return flags.SelectLockOff || flags.ApplyLockOff;
+}
+
 bool32_t GInterface::InterfaceActionStateLockedSelect()
 {
 	if (flags.ApplyLockOff)
@@ -43,8 +49,10 @@ bool32_t GInterface::InterfaceActionStateCleanLockedSelect()
 	Object* object = Collide.GetObjectA();
 	if (object && !(object->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
 	{
+#ifndef VERSION_BW1W100
 		object->GetReadyForNetworkUnfriendlyEndLockedSelect();
 		object->NetworkUnfriendlyEndLockedSelect();
+#endif
 		GGame::g_game->SetPacket(PACKET_TYPE_END_LOCKED_SELECT, (unsigned long)object->GetIndexOffset());
 	}
 	PSysGlobal::StopMultiPickup(status);
@@ -54,7 +62,7 @@ bool32_t GInterface::InterfaceActionStateCleanLockedSelect()
 bool32_t GInterface::InterfaceActionStateUsingRecSystem()
 {
 	bool32_t result = true;
-	if (flags.SelectLockOff || flags.ApplyLockOff)
+	if (IsLockOff(flags))
 	{
 		flags.Flags = 0;
 		StopUsingRSystem();
@@ -294,10 +302,11 @@ bool32_t GInterface::InterfaceActionStateWaitForApplyRelease()
 		pos.SetWholeX(collidePos.WholeX());
 		pos.SetWholeZ(collidePos.WholeZ());
 		pos.SetAltitude(collidePos.Altitude());
-		Object* object = status->GetFirstObjectInCurrentHand();
-		if (pos.InBounds() && object && object->ValidToApplyThisToMapCoord(status, pos) && InInfluence)
+		Object* object = GetStatus()->GetFirstObjectInCurrentHand();
+		if (pos.InBounds() && object && object->ValidToApplyThisToMapCoord(GetStatus(), pos) && IsInInfluence())
 		{
-			InitialThrowInfo& throwInfo = GGame::g_game->MyInterface()->GetRenderHand()->ThrowInfo;
+			CHand*            renderHand = GGame::g_game->MyInterface()->GetRenderHand();
+			InitialThrowInfo& throwInfo = renderHand->ThrowInfo;
 			Object*           held = GGame::g_game->MyInterface()->GetRenderHand()->HeldObject;
 			if (held)
 			{
@@ -343,8 +352,7 @@ bool32_t GInterface::InterfaceActionStateNormal()
 	ResetActionState();
 	if (flags.Flags)
 	{
-		bool lockOff = flags.SelectLockOff || flags.ApplyLockOff;
-		if (lockOff)
+		if (IsLockOff(flags))
 		{
 			flags.Flags = 0;
 			return true;
@@ -516,7 +524,11 @@ bool32_t GInterface::InterfaceActionStateLeashInteract()
 			float            distance = sqrt(dx * dx + dy * dy + dz * dz);
 			distance = max(distance, leashObject->Get2DRadius() * 2);
 			GGame::g_game->SetPacket(PACKET_TYPE_SET_LEASH_LENGTH, distance);
+#ifdef VERSION_BW1WCI
+			if (!collidePos.IsZero() && collidePos.InBounds())
+#else
 			if (!collidePos.IsZero())
+#endif
 			{
 				GGame::g_game->SetPacket(PACKET_TYPE_LEASH_ACT_ON_MAP_COORD, collidePos);
 			}
