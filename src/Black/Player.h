@@ -100,7 +100,7 @@ public:
 	uint32_t                  CheatField930;
 	int                       InfiniteInfluence;
 	bool32_t                  HasLost;
-	int                       field_0x93c;
+	bool32_t                  GameOverHandled;
 	uint32_t                  WindResistance;
 	GComputerPlayer*          ComputerPlayer;
 	uint32_t                  TotalPopulation;

@@ -270,7 +270,7 @@ void GPlayer::SetToZero()
 	citadel = NULL;
 	creature = NULL;
 	HasLost = 0;
-	field_0x93c = 0;
+	GameOverHandled = false;
 	AlignmentSaveTurn = 0;
 	for (i = 0; i < TRIBE_TYPE_LAST; i++)
 	{
@@ -298,7 +298,7 @@ void GPlayer::SetToZero()
 	WindResistance = 0;
 	field_0xb4 = 0;
 	ComputerPlayer = NULL;
-	field_0x93c = 0;
+	GameOverHandled = false;
 	info = GPlayerInfo::GetInfo();
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	Conditions.clear();
@@ -533,7 +533,7 @@ void GPlayer::ProcessPlayers()
 				     player = GGame::g_game->GetNextActivePlayer(player))
 				{
 					numPlayers++;
-					player->field_0x93c = 1;
+					player->GameOverHandled = true;
 					if (player->ComputerPlayer != NULL)
 					{
 						player->ComputerPlayer->Active = 0;
@@ -661,7 +661,7 @@ void GPlayer::ProcessPlayers()
 			     player = GGame::g_game->GetNextActivePlayer(player))
 			{
 				unsigned long team = GGame::g_game->MyInterface()->player->ClanID;
-				if (!player->HasLost || player->field_0x93c)
+				if (!player->HasLost || player->GameOverHandled)
 				{
 					continue;
 				}
@@ -714,7 +714,7 @@ void GPlayer::ProcessPlayers()
 					                                    MPFEConnectionStatus::Status.IsInternetLobby(),
 					                                    GameStats::GetPackage());
 				}
-				player->field_0x93c = 1;
+				player->GameOverHandled = true;
 				if (player->ComputerPlayer != NULL)
 				{
 					player->ComputerPlayer->Active = 0;
@@ -2014,7 +2014,7 @@ bool32_t GPlayer::Save(GameOSFile& file)
 		file.WriteArray(Allies, _PLAYER_NAME_COUNT);
 		file.WritePtrArray((GameThing**)interfaces, 18);
 		file.WriteIt(HasLost);
-		file.WriteIt(field_0x93c);
+		file.WriteIt(GameOverHandled);
 		return true;
 	}
 	return false;
@@ -2053,7 +2053,7 @@ bool32_t GPlayer::Load(GameOSFile& file)
 		file.ReadArray(Allies);
 		file.ReadPtrArray((GameThing**)interfaces);
 		file.ReadIt(HasLost);
-		file.ReadIt(field_0x93c);
+		file.ReadIt(GameOverHandled);
 		return true;
 	}
 	return false;
