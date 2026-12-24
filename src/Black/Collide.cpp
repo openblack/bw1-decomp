@@ -9,6 +9,9 @@
 #include "Landscape.h"       /* For GLandscape */
 #include "Object.h"          /* For Object */
 
+// BW1W120 00c5e498 BW1M119 null
+static uint32_t UnusedStatic[2] = {0};
+
 NewCollideDescriptor::NewCollideDescriptor(Object* obj)
 {
 	Game3DObject* object = obj->Game3dObject;

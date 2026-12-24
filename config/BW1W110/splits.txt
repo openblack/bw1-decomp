@@ -452,7 +452,7 @@ Black/citadelpeople.cpp:
 Black/Collide.cpp:
 	.text       start:0x004699A0 end:0x00469FB0
 	.CRT$XCU    start:0x009B61EC end:0x009B61F0 align:4
-	.data       start:0x009BE178 end:0x009BE194
+	.data       start:0x009BE178 end:0x009BE191
 	.bss        start:0x00C4D2CC end:0x00C4D2D8
 
 Black/Config.cpp:
