@@ -328,7 +328,7 @@ float CPDesireNode::GetTimeSinceProcessed()
 	return 1.0f;
 }
 
-bool32_t CPDesireNode::IsChildren()
+bool CPDesireNode::IsChildren()
 {
 	return Children.count > 0;
 }

@@ -564,17 +564,17 @@ public:
 	// BW1W120 00664b40 BW1M119 014c6fe0
 	float FindPlayerToDefeatAndReturnHowSensibleToDefeat(CPDesireNode& node);
 	// BW1W120 006642b0 BW1M119 014c5ba0
-	void LoadPersonalltyTree(char* file_name);
+	bool LoadPersonalltyTree(char* file_name);
 	// BW1W120 00664000 BW1M119 014c6210
-	void SetPersonality(char* name, float value);
+	bool SetPersonality(char* name, float value);
 	// BW1W120 00664040 BW1M119 014c6140
-	void SetSuppression(char* name, float value);
+	bool SetSuppression(char* name, float value);
 	// BW1W120 00664240 BW1M119 014c5c70
-	void SavePersonalltyTree(char* file_name);
+	bool SavePersonalltyTree(char* file_name);
 	// BW1W120 00663bb0 BW1M119 014c6820
-	void QueueAction(char* action, GameThing* object, GameThing* target);
+	bool32_t QueueAction(char* action, GameThing* object, GameThing* target);
 	// BW1W120 00663be0 BW1M119 014c66a0
-	void ForceAction(char* action, GameThing* object, GameThing* target, float value);
+	bool ForceAction(char* action, GameThing* object, GameThing* target, float desire);
 	// BW1W120 00664b00 BW1M119 014c70e0
 	float GetAttitudeToPlayer(GPlayer* player);
 	// BW1W120 00664b20 BW1M119 014c7050
@@ -1296,7 +1296,7 @@ public:
 	// BW1W120 006562a0 BW1M119 014b2170
 	CPDesireNodeInfo* GetInfo() const;
 	// BW1W120 006563d0 BW1M119 014b2120
-	bool32_t IsChildren();
+	bool IsChildren();
 	// BW1W120 006563e0 BW1M119 014b20a0
 	bool32_t PerformDecidedAction(GComputerPlayer* player);
 	// BW1W120 00655d10 BW1M119 null
