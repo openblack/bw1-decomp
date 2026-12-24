@@ -220,6 +220,11 @@ struct LHSystem
 	// Static members
 
 	static bool32_t GloveActive;
+
+	// BW1W120 null BW1M119 null
+	void InitialiseGlove();
+	// BW1W120 null BW1M119 null
+	void CloseGlove();
 #endif
 
 	// Non-virtual methods
