@@ -25,15 +25,6 @@
 enum PSYS_PROPERTIES_PADDING
 {
 	PSYS_PROPERTIES_PADDING_0,
-	PSYS_PROPERTIES_PADDING_1,
-	PSYS_PROPERTIES_PADDING_2,
-	PSYS_PROPERTIES_PADDING_3,
-	PSYS_PROPERTIES_PADDING_4,
-	PSYS_PROPERTIES_PADDING_5,
-	PSYS_PROPERTIES_PADDING_6,
-	PSYS_PROPERTIES_PADDING_7,
-	PSYS_PROPERTIES_PADDING_8,
-	PSYS_PROPERTIES_PADDING_9,
 };
 #elif !defined(VERSION_BW1W130)
 enum PSYS_PROPERTIES_PADDING
@@ -44,8 +35,6 @@ enum PSYS_PROPERTIES_PADDING
 	PSYS_PROPERTIES_PADDING_3,
 	PSYS_PROPERTIES_PADDING_4,
 	PSYS_PROPERTIES_PADDING_5,
-	PSYS_PROPERTIES_PADDING_6,
-	PSYS_PROPERTIES_PADDING_7,
 };
 #endif
 
@@ -1379,10 +1368,10 @@ void ZR_SurfRevol::DefineProperties(PropertyList* list)
 	AtomCreateRule::DefineProperties(list);
 	list->AddIntegerProperty("FunctionIndex", &FunctionIndex, 0, 2);
 	list->AddFileNameProperty("TextureFileName", &TextureFileName, "raw");
-	list->AddBoolProperty("UseAdditiveAlpha", &UseAdditiveAlpha);
-	list->AddBoolProperty("MaterialUpdateZBuffer", &MaterialUpdateZBuffer);
-	list->AddBoolProperty("MaterialSetDoubleSided", &MaterialSetDoubleSided);
-	list->AddBoolProperty("MaterialUseTextureAlpha", &MaterialUseTextureAlpha);
+	list->AddBoolProperty("UseAdditiveAlpha", &MaterialProps.Additive);
+	list->AddBoolProperty("MaterialUpdateZBuffer", &MaterialProps.AlphaBlend);
+	list->AddBoolProperty("MaterialSetDoubleSided", &MaterialProps.cull);
+	list->AddBoolProperty("MaterialUseTextureAlpha", &MaterialProps.Transparent);
 	list->AddIntegerProperty("TextureHeight", &TextureHeight, 0, 256);
 	list->AddIntegerProperty("TextureWidth", &TextureWidth, 0, 256);
 	list->AddFloatProperty("SpeedU", &SpeedU, 0.0f, 2.0f);
