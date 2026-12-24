@@ -310,7 +310,7 @@ void HandStateCreature::Update(float dt, LHMatrix* buffer)
 				{
 					GGame::g_game->MyInterface()->StartImmersion(IMMERSION_EFFECT_TYPE_HIT, IMM_EFFECT_DONT_CHANGE);
 				}
-				int creatureIndex = Hand->InteractCreature->GetIndexOffset();
+				unsigned long creatureIndex = Hand->InteractCreature->GetIndexOffset();
 				GGame::g_game->SetPacket(PACKET_TYPE_CREATURE_INDIVIDUAL_ACTION, creatureIndex, slapAction, mirrored,
 				                         0);
 				if (HandValue > 0.25)
@@ -387,7 +387,7 @@ void HandStateCreature::Update(float dt, LHMatrix* buffer)
 						long     action = StrokeActions[nearest];
 						bool32_t mirrored = StrokeActionMirrored[nearest];
 						ActionStarted = Hand->InteractCreature3d->ForceIndividualAction(action, mirrored);
-						int creatureIndex = Hand->InteractCreature->GetIndexOffset();
+						unsigned long creatureIndex = Hand->InteractCreature->GetIndexOffset();
 						GGame::g_game->SetPacket(PACKET_TYPE_CREATURE_INDIVIDUAL_ACTION, creatureIndex, action,
 						                         mirrored, 0);
 						HandValue = min(1.0f, HandValueStrokeGain + HandValue);
