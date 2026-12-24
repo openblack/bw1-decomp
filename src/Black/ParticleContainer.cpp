@@ -164,6 +164,30 @@ bool32_t GParticleContainer::Init(const MapCoords& coords, PARTICLE_TYPE type, f
 	return ParticleSystem != NULL;
 }
 
+GParticleContainer* GParticleContainer::Create(const MapCoords& coords, GameThingWithPos* thing,
+                                               const GSpotVisualInfo* info, float scale, long duration)
+{
+	PARTICLE_TYPE       type = info->ParticleType;
+	GParticleContainer* container = NULL;
+	if (type != PARTICLE_TYPE_NONE)
+	{
+		container = NEW(225) GParticleContainer(coords, thing, info, scale);
+		if (container != NULL)
+		{
+			if (container->Init(coords, type, scale, duration) != true)
+			{
+				container->ToBeDeleted(false);
+				container = NULL;
+			}
+			else if (thing != NULL && info->AddsTarget)
+			{
+				container->AddTarget(thing);
+			}
+		}
+	}
+	return container;
+}
+
 GParticleContainer* GParticleContainer::CreateSpotVisual(const MapCoords& pos, SPOT_VISUAL_TYPE type, float scale,
                                                          GameThingWithPos* thing)
 {
