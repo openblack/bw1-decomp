@@ -1436,7 +1436,7 @@ void PuzzleGame::ProcessTheSius()
 				direction = clicked;
 		bool32_t    move = true;
 		const float quarterTurn = GAME_ANGLE_QUARTER_TURN;
-		// BW1W120 00d4eee0
+		// BW1W120 00d4eee0 BW1M119 016d4610
 		static float baseAngle = -quarterTurn;
 		float        angle = baseAngle;
 		switch (direction)
@@ -1737,7 +1737,7 @@ void PuzzleGame::InitImmersion()
 
 void PuzzleGame::CreateImmersionMushroomRing(int index)
 {
-	// BW1W120 00c098f8
+	// BW1W120 00c098f8 BW1M119 016d45f0
 	static float sizeVariation = 0.4f;
 
 	unsigned long seed = index * PUZZLE_IMMERSION_SEED_MULTIPLIER;
@@ -1761,16 +1761,16 @@ void PuzzleGame::CreateImmersionMushroomRing(int index)
 	ImmersionSlots[index] = mushroom;
 }
 
-// BW1W120 0093a818
+// BW1W120 0093a818 BW1M119 inlined
 static const float ImmersionRingDistance = 0.8f;
 
 MapCoords PuzzleGame::GetImmersionMushroomPos(int index)
 {
-	// BW1W120 00c098fc
+	// BW1W120 00c098fc BW1M119 016d45f4
 	static int positionVariation = 2500;
-	// BW1W120 00c09900
+	// BW1W120 00c09900 BW1M119 016d45f8
 	static float distanceVariation = 0.1f;
-	// BW1W120 00c09904
+	// BW1W120 00c09904 BW1M119 016d45fc
 	static float distanceOffset = 0.05f;
 
 	MapCoords     pos = Pos;
@@ -1915,7 +1915,7 @@ void PuzzleGame::ProcessImmersion2()
 
 IMMERSION_EFFECT_TYPE PuzzleMobileObject::GetImmersionTexture()
 {
-	// BW1W120 00c09868
+	// BW1W120 00c09868 BW1M119 017236a4
 	static uint32_t gainAndFrequency[PUZZLE_IMMERSION_SLOT_COUNT][2] = {
 		{742, 5000}, //
 		{65, 9000},  //
@@ -2582,9 +2582,9 @@ bool32_t PuzzlePig::MoveAllowedForChessGame(long x, long z)
 	return false;
 }
 
-// BW1W120 00d4eefc
+// BW1W120 00d4eefc BW1M119 null
 static int ChessReserved1 = 0;
-// BW1W120 00d4ef00
+// BW1W120 00d4ef00 BW1M119 null
 static int ChessReserved2 = 0;
 
 LHLinkedList<Living*> Chess::Pions[2];
@@ -2880,12 +2880,12 @@ void PuzzleGame::InitTotem()
 	}
 }
 
-// BW1W120 0093a820
+// BW1W120 0093a820 BW1M119 015fd580
 static const int TotemLinkTable1[PUZZLE_TOTEM_COUNT][PUZZLE_TOTEM_COUNT] = {
 	{0, 4, 0, 0, 0, 2}, {0, 0, 0, 0, 0, 0}, {1, 1, 0, 2, 0, 0},
 	{0, 0, 1, 0, 0, 0}, {0, 0, 0, 0, 0, 1}, {0, 3, 0, 1, 0, 0},
 };
-// BW1W120 0093a8b0
+// BW1W120 0093a8b0 BW1M119 015fd610
 static const int TotemLinkTable2[PUZZLE_TOTEM_COUNT][PUZZLE_TOTEM_COUNT] = {
 	{1, 0, 0, 0, 0, 3}, {1, 1, 1, 1, 0, 0}, {1, 1, 0, 0, 0, 0},
 	{1, 1, 1, 0, 1, 0}, {1, 1, 1, 0, 0, 0}, {2, 0, 0, 0, 0, 1},
@@ -2913,7 +2913,7 @@ bool32_t PuzzleTotem::NetworkUnfriendlyLockedSelect(ControlHandUpdateInfo* info)
 	}
 	if (Flags & GAME_THING_WITH_POS_FLAG_INTERACTING)
 	{
-		// BW1W120 00c09864
+		// BW1W120 00c09864 BW1M119 016d4608
 		static float heightChangeScale = 1.5f;
 		InteractHeightOffset += info->HeightChange / heightChangeScale;
 		float range = GetTotemRange();
@@ -2964,7 +2964,7 @@ PuzzleTotem* PuzzleTotem::Create(const MapCoords& coords, const GAbodeInfo* info
 	return NULL;
 }
 
-// BW1W120 0093a940
+// BW1W120 0093a940 BW1M119 015fd6a0
 static const char TheseusMaze1[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
 	"........", //
 	"¯¯¯¯¯¯¬.", //
@@ -2975,7 +2975,7 @@ static const char TheseusMaze1[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] =
 	"||..¯¯|.", //
 	".¯¯¯¯¯¯.", //
 };
-// BW1W120 0093a994
+// BW1W120 0093a994 BW1M119 015fd6f4
 static const char TheseusMaze2[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
 	"¯¯¯¯¯¯.¬", //
 	"|¯¯¯¯|.|", //
@@ -2986,7 +2986,7 @@ static const char TheseusMaze2[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] =
 	"|......|", //
 	".¯¯....|", //
 };
-// BW1W120 0093a9e8
+// BW1W120 0093a9e8 BW1M119 015fd748
 static const char TiltMaze1[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
 	"........", //
 	"¯¯¯¯¬¯¬.", //
@@ -2997,7 +2997,7 @@ static const char TiltMaze1[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
 	"....¯.|.", //
 	".¬.|..¬.", //
 };
-// BW1W120 0093aa3c
+// BW1W120 0093aa3c BW1M119 015fd79c
 static const char TiltMaze2[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
 	"¯¯¯¬¯¯¬¬", //
 	"..|.|..¬", //
@@ -3008,7 +3008,7 @@ static const char TiltMaze2[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
 	".¯.||..|", //
 	"..|..|¯|", //
 };
-// BW1W120 0093aa90
+// BW1W120 0093aa90 BW1M119 015fd7f0
 static const char ChessMaze[PUZZLE_FENCE_GRID_SIZE][PUZZLE_FENCE_GRID_SIZE] = {
 	"¯¯¯¯¯¯¯¯", //
 	"¯......|", //

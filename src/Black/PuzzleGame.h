@@ -168,15 +168,15 @@ class ChessPiece;
 class Chess
 {
 public:
-	// BW1W120 00d4eed0
+	// BW1W120 00d4eed0 BW1M119 01a22590
 	static LHLinkedList<Living*> Pions[2];
-	// BW1W120 00d4ef04
+	// BW1W120 00d4ef04 BW1M119 01a225b4
 	static Living* SelectedPion;
-	// BW1W120 00d4ef08
+	// BW1W120 00d4ef08 BW1M119 01a225b0
 	static PuzzleGame* Game;
-	// BW1W120 00d4ef0c
+	// BW1W120 00d4ef0c BW1M119 01a225ac
 	static GParticleContainer* SelectedVisual;
-	// BW1W120 00d4ef10
+	// BW1W120 00d4ef10 BW1M119 01a2258c
 	static bool32_t Active;
 
 	// BW1W120 006dc9f0 BW1M119 0112ae80
@@ -189,11 +189,11 @@ public:
 class PuzzleGame : public GameThingWithPos
 {
 public:
-	// BW1W120 00d4eee8
+	// BW1W120 00d4eee8 BW1M119 01a225b8
 	static LH3DMapCoords AppliedMapPos;
-	// BW1W120 00d4ef14
+	// BW1W120 00d4ef14 BW1M119 01b4698c
 	static int Reserved;
-	// BW1W120 00c09860
+	// BW1W120 00c09860 BW1M119 016d45ec
 	static float TotemScale;
 	// BW1W120 006d6680 BW1M119 011366f0
 	static PuzzleGame* Create(const MapCoords& coords, SCRIPT_PUZZLE_GAME_TYPE type, uint16_t y_angle, float scale);
