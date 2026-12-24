@@ -293,11 +293,23 @@ template <bool clockwise> struct MobileWallHug_InCircleStuff
 	}
 };
 
+enum SUB_COLLIDE_RESULT
+{
+	SUB_COLLIDE_RESULT_FIXED = 0x0,
+	SUB_COLLIDE_RESULT_WATER = 0x1,
+	SUB_COLLIDE_RESULT_CLEAR = 0x2,
+	SUB_COLLIDE_RESULT_PASSABLE = 0x3,
+	SUB_COLLIDE_RESULT_BLOCKED = 0x4,
+	SUB_COLLIDE_RESULT_SLOPE = 0x5,
+};
+
 struct SubCollideBlockPos
 {
+private:
 	uint16_t x; /* 0x0 */
 	uint16_t z;
 
+public:
 	// Non-virtual methods
 
 	// BW1W120 0060c3f0 BW1M119 inlined
@@ -311,6 +323,22 @@ struct SubCollideBlockPos
 	}
 	// BW1W120 007370b0 BW1M119 010818b0
 	static SubCollideBlockPos MakeSubCollideBlockPos(MapCoords& coords);
+	// BW1W120 00737100 BW1M119 null
+	int GetCellX() const;
+	// BW1W120 00737110 BW1M119 null
+	int GetCellZ() const;
+	// BW1W120 00737120 BW1M119 null
+	int GetBlockInCellX() const;
+	// BW1W120 00737140 BW1M119 null
+	int GetBlockInCellZ() const;
+	// BW1W120 00737160 BW1M119 null
+	uint16_t& X();
+	// BW1W120 00737170 BW1M119 null
+	uint16_t& Z();
+	// BW1W120 00737180 BW1M119 null
+	SUB_COLLIDE_RESULT Collide(int) const;
+	// BW1W120 007372c0 BW1M119 null
+	MapCoords ToMapCoords(float altitude) const;
 };
 
 struct CircleHugStateInfoT
@@ -382,21 +410,6 @@ struct CircleHugStateInfoT
 	void swap(MobileWallHug& mwh);
 	// BW1W120 0060a030 BW1M119 013cde50
 	void swapDirection(MobileWallHug& mwh);
-};
-
-struct LinearSquareSweepStruct
-{
-	float            dpmr; /* 0x0 */
-	float            dot_product;
-	float            dp2pr2ml2;
-	NewCollide::Obj* obj;
-
-	// Non-virtual methods
-
-	// BW1W120 inlined BW1M119 inlined
-	void Reset();
-	// BW1W120 inlined BW1M119 inlined
-	bool operator<(LinearSquareSweepStruct* other);
 };
 
 // BW1W120 00609a50 BW1M119 01015bf0

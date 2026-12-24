@@ -5494,6 +5494,8 @@
 0x0073A378 padding_bytes 9f3ca0e997ffffff  # TerrainMapInfo
 0x0073A4BB padding_bytes e83990ccff  # TerrainMapInfo
 0x0073A637 padding_bytes 00def983e97bfeffff  # TerrainMapInfo
+0x0073BF54 jmp_run 0x0073BDA6  # SubCollide
+0x0073C0EC copy_run 0x0073BF54  # SubCollide
 0x0073C143 padding_bytes 4c240c894e085e83c40cc20800  # Totem
 0x0073C16B call_rel32 0x004034F9  # Totem
 0x0073C204 copy_run 0x0073C16B  # Totem

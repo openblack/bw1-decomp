@@ -28,6 +28,21 @@
 #define ORIGINAL_LINE(line) ((line) < 1080 ? (line) : (line) - 8)
 #endif
 
+struct LinearSquareSweepStruct
+{
+	float            dpmr; /* 0x0 */
+	float            dot_product;
+	float            dp2pr2ml2;
+	NewCollide::Obj* obj;
+
+	// Non-virtual methods
+
+	// BW1W120 inlined BW1M119 inlined
+	void Reset();
+	// BW1W120 inlined BW1M119 inlined
+	bool operator<(LinearSquareSweepStruct* other);
+};
+
 inline CircleHugStateInfoT::CircleHugStateInfoT()
 {
 	NewCollide::g_collide_del_callback = OnDeletionOfNewcollideObjHandler;
