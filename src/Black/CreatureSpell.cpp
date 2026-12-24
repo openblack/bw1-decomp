@@ -35,33 +35,6 @@ const float CreatureSpellObjectRadiusScale = 1.1f;
 const float MagicBeamMinScale = 0.4f;
 const float MagicBeamMaxScale = 1.0f;
 
-float Creature::ConvertSpellChantsToEnergyDiff(float chants)
-{
-	const CreatureInfo* creatureInfo = GetInfo();
-	CreaturePhysical*   creaturePhysical = physical;
-	float               strength = creaturePhysical->strength;
-	return chants / ((creaturePhysical->GetUserSize() * creatureInfo->SpellChantSizeScale + strength + 1.0f) *
-	                 creatureInfo->SpellChantsPerEnergy);
-}
-
-float Creature::GetMaxSpellChantsAvailable()
-{
-	const CreatureInfo* creatureInfo = GetInfo();
-	CreaturePhysical*   creaturePhysical = physical;
-	float               strength = creaturePhysical->strength;
-	float               energy = creaturePhysical->Energy;
-	return (creaturePhysical->GetUserSize() + strength + 1.0f) * (energy - creatureInfo->MinSpellCastingEnergy) *
-	       creatureInfo->SpellChantsPerEnergy;
-}
-
-bool32_t Creature::HasEnoughEnergyToCastSpell(MAGIC_TYPE magic_type)
-{
-	float energyDiff = ConvertSpellChantsToEnergyDiff(GMagicEffectInfo::Infos[magic_type].CostToCreate);
-	GetCreature3D();
-	float exhaustion = physical->Exhaustion;
-	return exhaustion < CREATURE_MAX_SPELL_EXHAUSTION - energyDiff;
-}
-
 bool32_t Creature::CastSpellOnObject(MAGIC_TYPE type, Object* object, float radius, bool32_t free_cast)
 {
 	MapCoords target;
@@ -209,6 +182,33 @@ void Creature::DestroySpell()
 		SpotVisual->ToBeDeleted(false);
 		SpotVisual = NULL;
 	}
+}
+
+float Creature::ConvertSpellChantsToEnergyDiff(float chants)
+{
+	const CreatureInfo* creatureInfo = GetInfo();
+	CreaturePhysical*   creaturePhysical = physical;
+	float               strength = creaturePhysical->strength;
+	return chants / ((creaturePhysical->GetUserSize() * creatureInfo->SpellChantSizeScale + strength + 1.0f) *
+	                 creatureInfo->SpellChantsPerEnergy);
+}
+
+float Creature::GetMaxSpellChantsAvailable()
+{
+	const CreatureInfo* creatureInfo = GetInfo();
+	CreaturePhysical*   creaturePhysical = physical;
+	float               strength = creaturePhysical->strength;
+	float               energy = creaturePhysical->Energy;
+	return (creaturePhysical->GetUserSize() + strength + 1.0f) * (energy - creatureInfo->MinSpellCastingEnergy) *
+	       creatureInfo->SpellChantsPerEnergy;
+}
+
+bool32_t Creature::HasEnoughEnergyToCastSpell(MAGIC_TYPE magic_type)
+{
+	float energyDiff = ConvertSpellChantsToEnergyDiff(GMagicEffectInfo::Infos[magic_type].CostToCreate);
+	GetCreature3D();
+	float exhaustion = physical->Exhaustion;
+	return exhaustion < CREATURE_MAX_SPELL_EXHAUSTION - energyDiff;
 }
 
 float Creature::MaintainSpell(Spell* spell, float amount)
