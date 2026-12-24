@@ -55583,6 +55583,7 @@ _Speaker = .data:0x00D9C36C; // type:object size:0x4 scope:local
 _OneOverLogHalf = .data:0x00D9D370; // type:object size:0x4 scope:local
 _White = .data:0x00D9D374; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00D9D378; // type:object size:0x4 scope:local
+_UnusedStatic = .data:0x00D9D37C; // type:object size:0x8 scope:local
 _White = .data:0x00D9D384; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00D9D388; // type:object size:0x4 scope:local
 _Unused = .data:0x00D9D38C; // type:object size:0x4 scope:local
