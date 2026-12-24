@@ -4,6 +4,7 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t */
 
+#include "DrawingObject.h"
 #include "ChainJoint.h"  /* For class ChainJoint */
 #include "GJBaseUtils.h" /* For class GJArray */
 #include "PSysBase.h"    /* For struct PSysBase */
@@ -27,7 +28,7 @@ class GameThing;
 class Persistent;
 struct UVCoord;
 
-class Chain : public PSysBase
+class Chain : public PSysBase, public DrawingObject
 {
 public:
 	Persistent*         Creator;
