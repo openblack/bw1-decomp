@@ -288,8 +288,8 @@ void CreatureRoom::Draw()
 	{
 		Smokes[smoke]->pos = LHPoint(CREATURE_ROOM_SMOKE_X + (GRand::LocalFloatRand(CREATURE_ROOM_SMOKE_X_SPREAD)) -
 		                                 CREATURE_ROOM_SMOKE_X_SPREAD / 2,
-		                             CREATURE_ROOM_SMOKE_Y - (GRand::LocalFloatRand(CREATURE_ROOM_SMOKE_Y_SPREAD)),
-		                             (GRand::LocalFloatRand(CREATURE_ROOM_SMOKE_Z_SPREAD)) + CREATURE_ROOM_SMOKE_Z -
+		                             CREATURE_ROOM_SMOKE_Y - GRand::LocalFloatRand(CREATURE_ROOM_SMOKE_Y_SPREAD),
+		                             GRand::LocalFloatRand(CREATURE_ROOM_SMOKE_Z_SPREAD) + CREATURE_ROOM_SMOKE_Z -
 		                                 CREATURE_ROOM_SMOKE_Z_SPREAD / 2);
 		Smokes[smoke]->Draw();
 	}
@@ -953,7 +953,7 @@ void CreatureRoom::InitEngine()
 		Mists[mist] = LH3DObject::Create(LH3DObject::MIST);
 		Mists[mist]->SetPosition(LHPoint(CREATURE_ROOM_MIST_X + (GRand::LocalFloatRand(CREATURE_ROOM_MIST_SPREAD)) -
 		                                     CREATURE_ROOM_MIST_SPREAD / 2,
-		                                 CREATURE_ROOM_MIST_Y - (GRand::LocalFloatRand(CREATURE_ROOM_MIST_Y_SPREAD)),
+		                                 CREATURE_ROOM_MIST_Y - GRand::LocalFloatRand(CREATURE_ROOM_MIST_Y_SPREAD),
 		                                 CREATURE_ROOM_MIST_Z + (GRand::LocalFloatRand(CREATURE_ROOM_MIST_SPREAD)) -
 		                                     CREATURE_ROOM_MIST_SPREAD / 2),
 		                         0.0f, 1.0f);
