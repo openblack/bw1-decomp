@@ -1,9 +1,10 @@
 #ifndef BW1_DECOMP_GLOW_INCLUDED_H
 #define BW1_DECOMP_GLOW_INCLUDED_H
 
-#include <stdint.h> /* For uint8_t */
+#include <stdint.h> /* For uint32_t, uint8_t */
 
 #include "LH3DMaterial.h" /* For struct LH3DMaterial */
+#include "LHMatrix.h"     /* For struct LHMatrix */
 #include "LHPoint.h"      /* For struct LHPoint */
 
 // Forward Declares
@@ -12,9 +13,39 @@ class LH3DObject;
 struct LH3DColor;
 struct LH3DOrientSprite;
 
-#define GLOW_SPRITE_FRAME     22
-#define GLOW_CORE_SIZE_FACTOR 2.0f
-#define WHITE_GLOW_QUADS      8
+#define GLOW_SPRITE_FRAME        22
+#define GLOW_CORE_SIZE_FACTOR    2.0f
+#define GLOW_HALO_SIZE_FACTOR    1.2f
+#define GLOW_SHAFT_SIDES         8
+#define GLOW_HALO_COLOUR(colour) ((((colour) >> 1) & 0x7f7f7f) + 0xff808080)
+#define WHITE_GLOW_QUADS         8
+
+enum GLOW_TYPE
+{
+	GLOW_TYPE_SPOT = 1,
+};
+
+enum GLOW_FLAG
+{
+	GLOW_FLAG_SHAFT = 0x1,
+	GLOW_FLAG_ORIENTED = 0x8,
+};
+
+struct Glow
+{
+	uint32_t Size; /* 0x0 */
+	int      Type;
+	LHPoint  Colour;
+	LHPoint  Position; /* 0x14 */
+	uint8_t  field_0x20[0x18];
+	LHMatrix Orientation; /* 0x38 */
+	float    ShaftLength; /* 0x68 */
+	uint32_t Flags;
+	float    ConeAngle; /* 0x70 */
+	uint8_t  field_0x74[0x4c];
+	float    Intensity; /* 0xc0 */
+};
+static_assert(sizeof(Glow) == 0xc4, "Data type is of wrong size");
 
 class GlowManager
 {

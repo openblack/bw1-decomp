@@ -1,6 +1,6 @@
 #include "LightSheet.h"
 
-#include <math.h>   /* For cos, exp, sin, sqrt */
+#include <math.h>   /* For cos, exp, sin, sqrt, tan */
 #include <string.h> /* For memmove, memset */
 
 #include <Black/GJUtils.h>                   /* For GJUtils::Min2, GJUtils::Max2 */
@@ -254,6 +254,93 @@ void GlowManager::DrawGlowAtPoint(LHPoint& point, LH3DColor& colour, float size)
 	Sprite->colour = colour;
 	Sprite->pos = point;
 	Sprite->Draw();
+}
+
+void GlowManager::Draw(LH3DObject* object, float scale, bool volumetric)
+{
+	if (Data == NULL)
+	{
+		return;
+	}
+	Glow* glow = (Glow*)Data;
+
+	NumVertices = GLOW_SHAFT_SIDES * 2;
+	NumIndices = GLOW_SHAFT_SIDES * 6;
+	for (int side = 0; side < GLOW_SHAFT_SIDES; side++)
+	{
+		int next = (side + 1) % GLOW_SHAFT_SIDES;
+		Indices[side * 6] = side * 2;
+		Indices[side * 6 + 1] = side * 2 + 1;
+		Indices[side * 6 + 2] = next * 2 + 1;
+		Indices[side * 6 + 3] = next * 2 + 1;
+		Indices[side * 6 + 4] = next * 2;
+		Indices[side * 6 + 5] = side * 2;
+		UVs[side * 4] = 0.0625f;
+		UVs[side * 4 + 1] = 0.0625f;
+		UVs[side * 4 + 2] = 0.0625f;
+		UVs[side * 4 + 3] = 0.0625f;
+	}
+
+	for (int i = 0; i < NumGlows; i++)
+	{
+		float   size = glow->Colour.GetNorme() * glow->Intensity * scale * 0.05f;
+		LHPoint position = glow->Position;
+		object->matrix.TransformPoint(Sprite->pos, position);
+		((LH3DSprite*)Sprite)->SetSize(size * GLOW_CORE_SIZE_FACTOR);
+		if (glow->Flags & GLOW_FLAG_ORIENTED)
+		{
+			Sprite->SetUseMatrix();
+			LHMatrix orientation = glow->Orientation;
+			orientation.PostMultiply(object->matrix);
+			Sprite->SetMatrix(orientation);
+		}
+		else
+		{
+			Sprite->Flags &= ~LH3D_ORIENT_SPRITE_FLAG_USE_MATRIX;
+		}
+
+		unsigned long colour = LH3D_PACK_COLOR(clip256(glow->Colour.x), clip256(glow->Colour.y),
+		                                       clip256(glow->Colour.z), LH3D_COLOR_OPAQUE);
+		Sprite->SetColour(LH3DColor(colour));
+		Sprite->Draw();
+		Sprite->SetColour(LH3DColor(GLOW_HALO_COLOUR(colour)));
+		((LH3DSprite*)Sprite)->SetSize(size * GLOW_HALO_SIZE_FACTOR);
+		Sprite->Draw();
+
+		if (glow->Type == GLOW_TYPE_SPOT && volumetric && (glow->Flags & GLOW_FLAG_SHAFT))
+		{
+			unsigned long shaftColour = LH3D_PACK_COLOR(clip256(glow->Colour.x * 0.5f), clip256(glow->Colour.y * 0.5f),
+			                                            clip256(glow->Colour.z * 0.5f), LH3D_COLOR_OPAQUE);
+			LH3DColor*    colours = Colours;
+			LHPoint*      points = Points;
+			float*        uvs = UVs;
+			LHMatrix      orientation = glow->Orientation;
+			orientation.PostMultiply(object->matrix);
+			float radius = (float)tan(glow->ConeAngle / 360.0f * PI_F) * glow->ShaftLength;
+			Time += (int)LH3DTech::g_game_time_inc * 0.001f;
+			float phase = Time * 0.1f;
+			for (int side = 0; side < GLOW_SHAFT_SIDES; side++)
+			{
+				float   angle = side * PI_F * 2.0f / GLOW_SHAFT_SIDES;
+				float   s = sin(angle);
+				float   c = cos(angle);
+				LHPoint corner(s * radius, c * radius, -glow->ShaftLength);
+				orientation.TransformPoint(*points++, corner);
+				corner = LHPoint(s * size / 5.0f, c * size / 5.0f, 0.0f);
+				orientation.TransformPoint(*points++, corner);
+				*colours++ = LH3DColor(LH3D_COLOR_BLACK);
+				*colours++ = LH3DColor(shaftColour);
+				*uvs++ = (GetWibble(phase)) * 0.1f + 0.625f;
+				*uvs++ = (GetWibble(23.0f - phase)) * 0.1f + 0.375f;
+				*uvs++ = (GetWibble(52.0f - phase * 1.01f)) * 0.1f + 0.625f;
+				*uvs++ = (GetWibble(phase * 0.99f + 63.0f)) * 0.1f + 0.375f;
+				phase += QUARTER_PI_F;
+			}
+			LH3DTech::Draw3DWorldTriangle(NumVertices, Points, Colours, UVs, NumIndices / 3, Indices, LH3DAtmos::mat1,
+			                              false);
+		}
+		glow = (Glow*)((uint8_t*)glow + glow->Size);
+	}
 }
 
 void GlowManager::DrawWhiteScreen(unsigned long left_colour, unsigned long right_colour)
