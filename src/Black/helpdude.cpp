@@ -31,6 +31,7 @@
 #include "HelpDudeLipSync.h"
 #endif
 #include "HelpSystem.h"
+#include "HelpTextSamples.h"
 #include "Rand.h"
 
 #ifdef VERSION_BW1WCI
@@ -42,7 +43,6 @@
 // BW1W120 005557e0 BW1M119 010caca0
 int GetAlexTimeInc();
 
-#define HELPDUDE_SAMPLE_OBJECT 9996
 #define HELPDUDE_VOICE_SAMPLES 0x200
 
 #define HELPDUDE_TRAIL_VERTICES  (HELPDUDE_TRAIL_LENGTH * 2)
@@ -858,7 +858,7 @@ void HelpDude::SaySentence(int sample, bool32_t dont_interrupt, int delay)
 	}
 	SampleOptions.Bank = SentenceBank;
 	SampleOptions.SampleNumber = sample;
-	SampleOptions.AttachedObject = (Base*)HELPDUDE_SAMPLE_OBJECT;
+	SampleOptions.AttachedObject = (Base*)HELP_SPEECH_OBJECT_HELP_DUDE;
 	SampleOptions.Positional = 0;
 	SampleOptions.XPos = Transform._41;
 	SampleOptions.YPos = Transform._42;
@@ -875,13 +875,14 @@ int HelpDude::CalcLipSync(LH_AudioSystem* audio_system, float time, AutoVoicePar
 	if (s_PlayingSample)
 	{
 		float talkTime = (GetTickCount() - s_SampleStartTick) * 0.001f;
-		long  position = audio_system->LHSampleGetPlayPosition(s_PlayingBank, HELPDUDE_SAMPLE_OBJECT, s_PlayingSample);
+		long  position =
+			audio_system->LHSampleGetPlayPosition(s_PlayingBank, HELP_SPEECH_OBJECT_HELP_DUDE, s_PlayingSample);
 		if (position >= 0)
 		{
 			talkTime = position * 0.001f;
 			if (s_PlayingSample && s_SampleData)
 			{
-				params.CalcKey(&key, time, talkTime, s_SampleData, s_SampleCount, (float)s_SampleRate, s_VoiceBuffer,
+				params.CalcKey(&key, time, talkTime, s_SampleData, s_SampleCount, s_SampleRate, s_VoiceBuffer,
 				               HELPDUDE_VOICE_SAMPLES);
 			}
 		}
@@ -901,11 +902,11 @@ float GetSampleAmplitude(LH_AudioSystem* audio_system, unsigned long sample, int
 		float time = (GetTickCount() - s_SampleStartTick) / 1000.0f;
 #ifdef VERSION_BW1WCI
 		if (time >= 0.0f && time < s_SampleDuration && s_SampleData &&
-		    audio_system->LHSampleIsPlaying(HelpDude::s_PlayingBank, HELPDUDE_SAMPLE_OBJECT, sample))
+		    audio_system->LHSampleIsPlaying(HelpDude::s_PlayingBank, HELP_SPEECH_OBJECT_HELP_DUDE, sample))
 #else
 		if (time >= 0.0f && time < s_SampleDuration && s_SampleData &&
 		    audio_system->LHSampleIsPlaying(GGlobal::Global.audio->GetBank(AUDIO_SFX_BANK_TYPE_HELP_SPRITES),
-		                                    HELPDUDE_SAMPLE_OBJECT, sample))
+		                                    HELP_SPEECH_OBJECT_HELP_DUDE, sample))
 #endif
 		{
 			int start = (int)(time / s_SampleDuration * s_SampleCount);
@@ -1035,11 +1036,11 @@ bool32_t HelpDude::IsTalking()
 #ifdef VERSION_BW1WCI
 		if (s_PlayingBank && s_PlayingSample)
 		{
-			if (AudioSystem->LHSampleIsPlaying(s_PlayingBank, HELPDUDE_SAMPLE_OBJECT, s_PlayingSample))
+			if (AudioSystem->LHSampleIsPlaying(s_PlayingBank, HELP_SPEECH_OBJECT_HELP_DUDE, s_PlayingSample))
 #else
 		if (SentenceBank && s_PlayingSample)
 		{
-			if (AudioSystem->LHSampleIsPlaying(SentenceBank, HELPDUDE_SAMPLE_OBJECT, s_PlayingSample))
+			if (AudioSystem->LHSampleIsPlaying(SentenceBank, HELP_SPEECH_OBJECT_HELP_DUDE, s_PlayingSample))
 #endif
 			{
 				LastTalkTick = GetTickCount();
@@ -1064,11 +1065,13 @@ float HelpDude::GetTalkedPercentage()
 #ifdef VERSION_BW1WCI
 		if (s_PlayingBank && s_PlayingSample)
 		{
-			float done = AudioSystem->LHSampleGetPercentageDone(s_PlayingBank, HELPDUDE_SAMPLE_OBJECT, s_PlayingSample);
+			float done =
+				AudioSystem->LHSampleGetPercentageDone(s_PlayingBank, HELP_SPEECH_OBJECT_HELP_DUDE, s_PlayingSample);
 #else
 		if (SentenceBank && s_PlayingSample)
 		{
-			float done = AudioSystem->LHSampleGetPercentageDone(SentenceBank, HELPDUDE_SAMPLE_OBJECT, s_PlayingSample);
+			float done =
+				AudioSystem->LHSampleGetPercentageDone(SentenceBank, HELP_SPEECH_OBJECT_HELP_DUDE, s_PlayingSample);
 #endif
 			if (done < 1.0f)
 			{
@@ -1085,7 +1088,7 @@ void HelpDude::StopAllSentence(LH_AudioSystem* audio_system)
 {
 	if (s_PlayingBank && s_PlayingSample)
 	{
-		audio_system->LHSampleStop(s_PlayingBank, HELPDUDE_SAMPLE_OBJECT, s_PlayingSample);
+		audio_system->LHSampleStop(s_PlayingBank, HELP_SPEECH_OBJECT_HELP_DUDE, s_PlayingSample);
 		s_PlayingSample = 0;
 		s_TalkingDude = NULL;
 	}
@@ -1106,7 +1109,7 @@ void HelpDude::StopSentence()
 	SayTick = 0;
 	if (SentenceBank && s_PlayingSample && s_TalkingDude == this)
 	{
-		AudioSystem->LHSampleStop(SentenceBank, HELPDUDE_SAMPLE_OBJECT, s_PlayingSample);
+		AudioSystem->LHSampleStop(SentenceBank, HELP_SPEECH_OBJECT_HELP_DUDE, s_PlayingSample);
 		ProcessAudioTags(s_SampleDuration + 100.0f, false);
 		s_PlayingSample = 0;
 		CurrentTags = NULL;
@@ -1715,17 +1718,19 @@ int HelpDude::ApplyLipSync(float dt, bool32_t play_sound)
 	{
 		TalkTime = (GetTickCount() - s_SampleStartTick) * 0.001f;
 #ifdef VERSION_BW1WCI
-		long position = AudioSystem->LHSampleGetPlayPosition(s_PlayingBank, HELPDUDE_SAMPLE_OBJECT, s_PlayingSample);
+		long position =
+			AudioSystem->LHSampleGetPlayPosition(s_PlayingBank, HELP_SPEECH_OBJECT_HELP_DUDE, s_PlayingSample);
 #else
-		long position = AudioSystem->LHSampleGetPlayPosition(SentenceBank, HELPDUDE_SAMPLE_OBJECT, s_PlayingSample);
+		long position =
+			AudioSystem->LHSampleGetPlayPosition(SentenceBank, HELP_SPEECH_OBJECT_HELP_DUDE, s_PlayingSample);
 #endif
 		if (position >= 0)
 		{
 			TalkTime = position * 0.001f;
 			if (s_PlayingSample && s_SampleData)
 			{
-				VoiceParams.CalcKey(&Voice, dt, TalkTime, s_SampleData, s_SampleCount, (float)s_SampleRate,
-				                    s_VoiceBuffer, HELPDUDE_VOICE_SAMPLES);
+				VoiceParams.CalcKey(&Voice, dt, TalkTime, s_SampleData, s_SampleCount, s_SampleRate, s_VoiceBuffer,
+				                    HELPDUDE_VOICE_SAMPLES);
 			}
 			ApplyVoiceKey(&Voice);
 		}
