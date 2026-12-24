@@ -178,18 +178,6 @@ void DialogBoxOptions::SetVideoRadio(int level)
 	VideoLevel = level;
 }
 
-int DialogBoxOptions::GetVideoRadio()
-{
-	return VideoLevel;
-}
-
-#if defined(VERSION_BW1W130)
-int DialogBoxOptions::GetAccelerationRadio()
-{
-	return AccelerationLevel;
-}
-#endif
-
 #if defined(VERSION_BW1W130)
 void DialogBoxOptions::SetAccelerationRadio(int level)
 {
@@ -220,8 +208,20 @@ int DialogBoxOptions::GetClickSensorRadio()
 {
 	return ClickSensorLevel;
 }
-
 #endif
+
+int DialogBoxOptions::GetVideoRadio()
+{
+	return VideoLevel;
+}
+
+#if defined(VERSION_BW1W130)
+int DialogBoxOptions::GetAccelerationRadio()
+{
+	return AccelerationLevel;
+}
+#endif
+
 void DialogBoxOptions::SetTextRadio(int level)
 {
 	if (level < 0)
