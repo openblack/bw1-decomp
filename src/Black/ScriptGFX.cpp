@@ -23,11 +23,6 @@
 #include "Landscape.h"
 #include "ScriptDLL.h"
 
-#ifdef VERSION_BW1WCI
-// BW1WCI 00c64230 BW1MCI119 019fff44
-extern bool ShowInfluence;
-#endif
-
 static wchar_t TempTextBuffer[128];
 
 void GScript::SetClippingDistance()
