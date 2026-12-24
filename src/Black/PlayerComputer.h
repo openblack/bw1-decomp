@@ -71,6 +71,8 @@ class GameOSFile;
 #define COMPUTER_PLAYER_SPELL_MAX_TURNS_TO_CREATE  2000.0f
 #define COMPUTER_PLAYER_LEASH_HEIGHT_SCALE         10.0f
 #define COMPUTER_PLAYER_LEASH_DISTANCE             200.0f
+#define COMPUTER_PLAYER_FOOD_SEARCH_CELLS          15
+#define COMPUTER_PLAYER_WORSHIPPER_RATIO_MIN_COUNT 0.0001f
 #define COMPUTER_PLAYER_DIRECT_PREFIX              "DIRECT"
 
 class GComputerAttitudeToPlayer : public GameThing
@@ -347,6 +349,14 @@ public:
 	float GetSpellAvailableTimeDesireAndIcon(MAGIC_TYPE type, WorshipSpellIcon** icon);
 	// BW1W120 00664910 BW1M119 null
 	float GetSpellChargeDesireAndIcon(MAGIC_TYPE type, WorshipSpellIcon** icon);
+	// BW1W120 00664c20 BW1M119 null
+	GPlayer* FindPlayerWithBestAttitude(CPDesireNode& node);
+	// BW1W120 00664c90 BW1M119 null
+	Object* FindFoodNearHand(CPDesireNode& node);
+	// BW1W120 00664d80 BW1M119 null
+	bool32_t fn_00664D80(CPDesireNode& node);
+	// BW1W120 00664d90 BW1M119 null
+	bool32_t fn_00664D90(CPDesireNode& node);
 	// BW1W120 00665cf0 BW1M119 014c8a90
 	void AddSpellCast(Spell* spell);
 	// BW1W120 006669d0 BW1M119 014c7410
