@@ -106,7 +106,7 @@ struct Temple
 	// BW1W120 00794900 BW1M119 0153f2a0
 	bool32_t DoAction(BINDABLE_ACTIONS action);
 	// BW1W120 00794a20 BW1M119 0153f010
-	bool StartScript(unsigned long challenge_id);
+	bool32_t StartScript(unsigned long challenge_id);
 	// BW1W120 007949a0 BW1M119 0153f1d0
 	unsigned long GetNumberOfChallenges();
 	// BW1W120 007949b0 BW1M119 0153f170
