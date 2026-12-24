@@ -35,6 +35,15 @@ block_relocations:
 # not addresses.
   - source: 0x0046A473
   - source: 0x0046A47B
+# The setup boxes push the text colour 0xe0e0e0 as an immediate.
+  - source: 0x00542046
+  - source: 0x0054205F
+  - source: 0x00542064
+  - source: 0x00542069
+  - source: 0x005427B9
+  - source: 0x005427BE
+  - source: 0x005427D3
+  - source: 0x005427D8
 # Bubble::UpdateAndDraw's 0x7f7f7f colour mask is an immediate, not a pointer into LH3DPrimitive's code.
   - source: 0x0057337D
 # MapCoords::GetNearestTown's starting distance 10000000 is an immediate, not a pointer.
@@ -46,6 +55,31 @@ block_relocations:
   - source: 0x006155AC
   - source: 0x00619CA7
   - source: 0x00619D18
+# The setup boxes push the text colour 0xe0e0e0 as an immediate.
+  - source: 0x00621105
+  - source: 0x0062110C
+  - source: 0x00621123
+  - source: 0x00621128
+  - source: 0x00621158
+  - source: 0x0062115D
+  - source: 0x00621162
+  - source: 0x00621167
+  - source: 0x006229CD
+  - source: 0x006229D2
+  - source: 0x006229E9
+  - source: 0x006229EE
+  - source: 0x0062358D
+  - source: 0x00623592
+  - source: 0x006235A9
+  - source: 0x006235AE
+  - source: 0x00626FB0
+  - source: 0x00626FB7
+  - source: 0x00626FCE
+  - source: 0x00626FD3
+  - source: 0x00628300
+  - source: 0x00628305
+  - source: 0x0062831C
+  - source: 0x00628321
 # redbook_play's MCI_PLAY_PARMS::dwTo value 5100000 is an immediate, not a pointer into CreatureDesires::UpdateSources.
   - source: 0x0062AD8E
 # start_system's LOW_RES_VIDEO_MEMORY 13000000 and object heap size 0xc00000 are immediates, not pointers into
@@ -2452,6 +2486,11 @@ add_relocations:
     type: x86_abs32
     target: '?RoomDoors@Temple@@2PAHA'
     addend: 0x1C
+# ResetScrollTexture compares the blue channel pointer against the end of the pixel array.
+  - source: 0x00789CB3
+    type: x86_abs32
+    target: '?ScrollTexturePixels@TempleRoom@@2PAY02EA'
+    addend: 0x30002
 # UniverseRoom::~UniverseRoom's jump to PictureRoomBase::~PictureRoomBase (dtk leaves it unrelocated).
   - source: 0x0078C6E7
     type: x86_rel32
