@@ -406,6 +406,18 @@
 0x004EAC5B call_rel32 0x00401879  # CreatureMorph
 0x004EED7B call_rel32 0x00401879  # CreaturePen
 0x004EEF5B call_rel32 0x00401879  # CreaturePen
+0x004EF2BB call_rel32 0x00401879  # CreaturePhysical
+0x004EF4EA call_indirect 0x008A9958  # CreaturePhysical: __imp__BinkDoFrame@4
+0x004EF4FA call_indirect 0x008A9970  # CreaturePhysical: __imp__GetOpenFileNameA@4
+0x004EFA5B call_rel32 0x00401879  # CreaturePhysical
+0x004EFCDA call_indirect 0x008A902C  # CreaturePhysical: __imp__DirectDrawCreate@12
+0x004EFE9B call_rel32 0x00401879  # CreaturePhysical
+0x004EFEBB call_rel32 0x00401879  # CreaturePhysical
+0x004EFEDB call_rel32 0x00401879  # CreaturePhysical
+0x004EFF1A call_indirect 0x008A9034  # CreaturePhysical: __imp__DirectInputCreateA@16
+0x004EFFCB call_rel32 0x00401879  # CreaturePhysical
+0x004F00BB call_rel32 0x00401879  # CreaturePhysical
+0x004F00DB call_rel32 0x00401879  # CreaturePhysical
 0x004F036B call_rel32 0x00401879  # CreaturePlan
 0x004F11AB call_rel32 0x00401879  # CreaturePlan
 0x004F126B call_rel32 0x00401879  # CreaturePlan

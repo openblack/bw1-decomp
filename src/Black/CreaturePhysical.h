@@ -101,8 +101,6 @@ public:
 	float             Energy;
 	float             Itchiness;
 	uint16_t          Angle;
-	uint8_t           field_0x26;
-	uint8_t           field_0x27;
 	Object*           ObjectCarried;
 	float             AmountOfPoo;
 	float             Exhaustion;
@@ -156,6 +154,8 @@ public:
 
 	// BW1W120 004ef4f0 BW1M119 0127a570
 	float GetUserSize();
+	// BW1W120 004ef500 BW1M119 null
+	void SetUserSize(float size);
 	// BW1W120 inlined BW1M119 011db0c0
 	uint32_t GetAge() { return Age; }
 	// BW1W120 004efc20 BW1M119 01279cd0
