@@ -491,6 +491,13 @@ public:
 	virtual bool32_t IsCreature(Creature* creature);
 	// BW1W120 00474080 BW1M119 011ea8f0
 	virtual bool32_t IsCreature();
+#ifdef VERSION_BW1WCI
+	// Inliner IL size: 28
+	// BW1WCI 0048a270 BW1MCI119 011ea870
+	virtual bool32_t IsCreatureNotFighting(Creature* creature) { return !IsFighting(); }
+	// BW1WCI 00487540 BW1MCI119 011f0590
+	virtual bool IsInvisible();
+#endif
 	// BW1W120 004e4080 BW1M119 015edd20
 	virtual bool32_t IsCreatureNotTooNear(Creature* creature);
 	// BW1W120 0047b1f0 BW1M119 011dc080

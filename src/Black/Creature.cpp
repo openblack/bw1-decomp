@@ -4125,6 +4125,17 @@ bool32_t Creature::IsDancing()
 	return Living::IsDancing();
 }
 
+#ifdef VERSION_BW1WCI
+bool Creature::IsInvisible()
+{
+	if (Invisible == true)
+	{
+		return true;
+	}
+	return false;
+}
+#endif
+
 bool32_t Creature::IsOnHomeTeam()
 {
 #ifdef VERSION_BW1WCI
@@ -4791,7 +4802,11 @@ bool32_t Creature::FindNearbyWaterPoint(MapCoords* coords, float radius)
 HELP_TEXT Creature::GetQueryFirstEnumText()
 {
 	HELP_TEXT text = Object::GetQueryFirstEnumText();
+#ifdef VERSION_BW1WCI
+	if (GetInfo()->CreatureType != CREATURE_TYPE_OGRE && GetInfo()->CreatureType != CREATURE_TYPE_RHINO)
+#else
 	if (GetInfo()->CreatureType != CREATURE_TYPE_CHIMP && GetInfo()->CreatureType != CREATURE_TYPE_OGRE)
+#endif
 	{
 		if (GetPlayer() != GGame::g_game->MyPlayer())
 		{
