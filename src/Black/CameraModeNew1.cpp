@@ -701,7 +701,7 @@ CameraModeNew1::CameraModeNew1(GCamera* camera, int param_2) : CameraModeNew(cam
 		delete this;
 		return;
 	}
-	RotateAboutOrigin = false;
+	SetRotateAboutOrigin(false);
 	Controller.Init(this->camera->CameraOriginZoomer.GetCurrentValue(),
 	                this->camera->CameraHeadingZoomer.GetCurrentValue());
 	Controller.SetOriginAndFocus(Origin, Focus);
@@ -716,7 +716,7 @@ CameraModeNew1::CameraModeNew1(GCamera* camera, const LHPoint& focus, float dist
 		delete this;
 		return;
 	}
-	RotateAboutOrigin = false;
+	SetRotateAboutOrigin(false);
 	Controller.Init(this->camera->CameraOriginZoomer.GetCurrentValue(),
 	                this->camera->CameraHeadingZoomer.GetCurrentValue());
 	Controller.Distance.Destination = distance;
@@ -734,7 +734,7 @@ CameraModeNew1::CameraModeNew1(GCamera* camera) : CameraModeNew(camera)
 		delete this;
 		return;
 	}
-	RotateAboutOrigin = false;
+	SetRotateAboutOrigin(false);
 	Controller.Init(this->camera->CameraOriginZoomer.GetCurrentValue(),
 	                this->camera->CameraHeadingZoomer.GetCurrentValue());
 	Origin = Controller.Origin;
@@ -909,7 +909,7 @@ void CameraModeNew1::ProcessKeyMovement(uint16_t key)
 void CameraModeNew1::Restart()
 {
 	Controller.Init(camera->CameraOriginZoomer.GetCurrentValue(), camera->CameraHeadingZoomer.GetCurrentValue());
-	RotateAboutOrigin = false;
+	SetRotateAboutOrigin(false);
 	Controller.SetOriginAndFocus(Origin, Focus);
 	Controller.WrapHeading();
 	Controller.StartBlend(true, 0.75f);

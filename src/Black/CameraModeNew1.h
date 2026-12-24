@@ -133,6 +133,11 @@ public:
 	CameraModeNew1(GCamera* camera, const LHPoint& focus, float distance);
 	// BW1W120 00450f00 BW1M119 null
 	CameraModeNew1(GCamera* camera);
+
+	// Non-virtual methods
+
+	// BW1W120 inlined BW1M119 null
+	void SetRotateAboutOrigin(bool32_t rotate_about_origin) { RotateAboutOrigin = rotate_about_origin; }
 };
 
 static_assert(sizeof(CameraModeNew1) == 0x188, "Data type is of wrong size");
