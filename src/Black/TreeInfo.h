@@ -43,7 +43,7 @@ public:
 
 	// Static data
 
-	// BW1W120 00da3ad8
+	// BW1W120 00da3ad8 BW1M119 01a6ad78
 	static GTreeInfo Infos[TREE_INFO_LAST];
 
 	// Static methods
