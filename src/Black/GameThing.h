@@ -343,7 +343,22 @@ public:
 	static uint16_t NumCreatedGameThings;
 	static uint16_t GlobalSaveCount;
 	uint16_t        CreationIndex;
-	uint8_t         Flags; /* 0xa, see GAME_THING_FLAGS */
+	union {
+		uint8_t Flags; /* 0xa, see GAME_THING_FLAGS */
+		struct
+		{
+			uint8_t Unavailable : 1;
+			uint8_t Dead : 1;
+			uint8_t NoBurnDamage : 1;
+			uint8_t Fireproof : 1;
+			uint8_t PSysFlying : 1;
+			uint8_t Reappeared : 1;
+			uint8_t NameHidden : 1;
+#ifdef VERSION_BW1WCI
+			uint8_t NotLeashable : 1;
+#endif
+		};
+	};
 
 	// Static data
 
