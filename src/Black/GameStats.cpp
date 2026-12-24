@@ -2,8 +2,10 @@
 
 // The FLT_MAX constant of CellSize.h. That header cannot be included here: its fabricated GetCellSize() would put
 // CellSize into this unit's .rdata, which only holds MaxFloat.
+// BW1W120 008ffda8 BW1M119 0162024c
 const float MaxFloat = FLT_MAX;
 
+// BW1W120 008ffdac BW1M119 0162023c
 const float BeliefStatsScale = 1000.0f;
 
 #include "GameTimeConstants.h"
