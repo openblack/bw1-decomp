@@ -453,7 +453,7 @@ void InitStaticsValues()
 	memset(LH3DAtmos::amap, 0, LH3D_ATMOS_MAP_SIZE * LH3D_ATMOS_MAP_SIZE * sizeof(WeatherInfo));
 	memset(&LH3DAtmos::ambient, 0, sizeof(LH3DAtmos::ambient));
 	LH3DAtmos::amaptime = 1;
-	LH3DFade::SetColor(LH3DColor(0));
+	LH3DFade::SetColor(0);
 	CreatureRoom::CreatureInTemple = true;
 #ifndef VERSION_BW1W100
 	MusicMoodController::Init();
@@ -1892,12 +1892,12 @@ void GGame::Process3dEngine()
 			{
 				node->payload->physical->Creature3d->PrepareForDrawing();
 			}
-			CHand* hand = g_game->MyInterface()->hand.Get();
+			CHand* hand = g_game->MyInterface()->GetRenderHand();
 			if (hand)
 				hand->PrepareForDrawing();
 			PSysLightMaps::AddDrawing();
 			LH3DLandscape::TextureUpdateThread();
-			LH3DAtmos::Update3D((int)LH3DTech::g_game_time_inc * 0.001f);
+			LH3DAtmos::Update3D(LH3DTech::GetGameTimeInc() * 0.001f);
 			if (RenderLoopEnabled)
 				landscape.Draw();
 			drewLandscape = true;
@@ -1905,7 +1905,7 @@ void GGame::Process3dEngine()
 				players[PlayerIndex].creature->physical->Creature3d->DrawFightSparkles();
 			GInterface::DrawAllLeashes();
 			PhysicsObject::DrawAll();
-			MyInterface()->hand.Get()->UpdateHeldObject();
+			MyInterface()->GetRenderHand()->UpdateHeldObject();
 			if (GGlobal::Global.EditorMode)
 				GGlobal::Global.Editor->Display();
 			if (hand)
@@ -1915,7 +1915,7 @@ void GGame::Process3dEngine()
 				for (GInterfaceStatus* status = player->GetNextInterfaceStatus(NULL); status;
 				     status = player->GetNextInterfaceStatus(status))
 				{
-					if (status != MyInterface()->status)
+					if (status != MyInterface()->GetStatus())
 					{
 						GMagicHand* magicHand =
 							status->HandHoldingSomething ? &status->magic_hand[status->HandHoldingSomething - 1] : NULL;
@@ -1940,7 +1940,7 @@ void GGame::Process3dEngine()
 			GParticleContainer::DrawParticleContainers();
 			GPlayer::DrawPlayers();
 			TownCentre::DrawAll();
-			float time = (int)LH3DTech::g_game_time_inc * 0.001f;
+			float time = LH3DTech::GetGameTimeInc() * 0.001f;
 			for (ValueSpinner *spinner = ValueSpinner::first, *nextSpinner; spinner; spinner = nextSpinner)
 			{
 				nextSpinner = spinner->next;
@@ -1964,10 +1964,10 @@ void GGame::Process3dEngine()
 				for (i = 0; i < CameraModeNew3::ForceField->NumPoints - 1; ++i)
 					CameraModeNew3::ForceField->Points[i] = CameraModeNew3::ForceFieldPoints[i];
 				CameraModeNew3::ForceField->Points[i] = CameraModeNew3::ForceFieldPoints[0];
-				CameraModeNew3::ForceField->Update((int)LH3DTech::g_game_time_inc * 0.001f);
+				CameraModeNew3::ForceField->Update(LH3DTech::GetGameTimeInc() * 0.001f);
 				CameraModeNew3::ForceField->DoTheDrawing(CameraModeNew3::ForceFieldMaterial);
 			}
-			float step = (int)LH3DTech::g_game_time_inc * 0.003f;
+			float step = LH3DTech::GetGameTimeInc() * 0.003f;
 			float target = (GameFlags / GAME_FLAG_SHOW_VILLAGER_NAMES) & 1;
 			if (VillagerNamesFade < target)
 			{
@@ -2007,7 +2007,8 @@ void GGame::Process3dEngine()
 		for (PowerSpinRunner *spin = PowerSpinRunner::First, *nextSpin; spin; spin = nextSpin)
 		{
 			nextSpin = spin->Next;
-			if (spin->Update(MyInterface()->hand.Get()->DynamicShadow->matrix, (int)LH3DTech::g_game_time_inc * 0.001f))
+			if (spin->Update(MyInterface()->GetRenderHand()->DynamicShadow->matrix,
+			                 LH3DTech::GetGameTimeInc() * 0.001f))
 			{
 				if (LH3DRender::StartedFrame())
 				{
@@ -2120,7 +2121,7 @@ void GGame::ProcessTurn()
 	Reward::ProcessList();
 	GSpookyVoices::Process();
 	GGuidance::HelpSpritesCheckMoonPhase();
-	GGuidance::ProcessTownDesireSFX(*MyInterface()->status);
+	GGuidance::ProcessTownDesireSFX(*MyInterface()->GetStatus());
 	GConfirmation::Process();
 	Update3DInfluence();
 	camera->CheckStackedModesForValidity();
