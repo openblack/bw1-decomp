@@ -3072,17 +3072,6 @@ void HelpDude::SetHoverArea(float x, float y, float inner_radius, float outer_ra
 #define HELPDUDE_SPRITE_FRAMES   16
 #define HELPDUDE_GLOW_FRAME_TIME 200
 
-static inline void SetFrameMasked(int frame, LH3DSprite* sprite)
-{
-	sprite->Frame = frame;
-	sprite->Frame = frame & (HELPDUDE_SPRITE_FRAMES - 1);
-}
-
-static inline void SetFrameOnly(LH3DSprite* sprite, int frame)
-{
-	sprite->Frame = frame & (HELPDUDE_SPRITE_FRAMES - 1);
-}
-
 void HelpDude::Draw(bool deferred)
 {
 	float   unusedTop0 = 0.0f;
@@ -3166,7 +3155,7 @@ void HelpDude::Draw(bool deferred)
 		{
 			GlowSprite = LH3DSprite::Create(1, true);
 			GlowSprite->colour = 0xf0ffffff;
-			GlowSprite->material = g_smoke_mat;
+			GlowSprite->SetMaterial(g_smoke_mat);
 		}
 		int             unusedGlow0 = 0;
 		int             unusedGlow1 = 0;
@@ -3185,8 +3174,8 @@ void HelpDude::Draw(bool deferred)
 		// BW1W120 00d15ab0 BW1M119 016d49d4
 		static int s_GlowTime = 0;
 		s_GlowTime += GetAlexTimeInc();
-		SetFrameMasked(s_GlowTime / HELPDUDE_GLOW_FRAME_TIME, GlowSprite);
-		GlowSprite->SetShapeOnly((Size * GlowSize) * SizeScale * 100.0f, 0.3f);
+		GlowSprite->SetOffset((s_GlowTime / HELPDUDE_GLOW_FRAME_TIME) & (HELPDUDE_SPRITE_FRAMES - 1));
+		GlowSprite->SetShapeOnly(GlowSize * GetHoverScale() * 100.0f, 0.3f);
 		GlowSprite->Draw();
 	}
 
@@ -3226,15 +3215,15 @@ void HelpDude::Draw(bool deferred)
 				visible = true;
 				SmokeSprites[i].SetSize(
 					(SmokePuffs[i].Size - SmokePuffs[i].Shrink * SmokePuffs[i].Age * fade * 0.5f + 1.0f) * 0.12f);
-				SmokeSprites[i].angle = SmokePuffs[i].Spin * SmokePuffs[i].Age + i;
-				SetFrameOnly(&SmokeSprites[i], (int)(SmokePuffs[i].Age * 8.0f));
+				SmokeSprites[i].SetRotation(SmokePuffs[i].Spin * SmokePuffs[i].Age + i);
+				SmokeSprites[i].SetOffset((int)(SmokePuffs[i].Age * 8.0f) & (HELPDUDE_SPRITE_FRAMES - 1));
 				float x;
 				float y;
 				Convert3DToHover((LHPoint&)Object->matrix.GetPos(), &x, &y, true);
 				SmokeSprites[i].pos = ConvertHoverTo3D(SmokePuffs[i].Pos.x * 0.1f + x, SmokePuffs[i].Pos.y * 0.1f + y,
 				                                       -HoverZ.GetCurrentValue() - 0.6f, false);
 				SmokePuffs[i].Pos.y -= (SmokePuffs[i].Spin + 1.0f) * smokeDt * 3.0f * 0.1f;
-				SmokeSprites[i].material = g_smoke_mat;
+				SmokeSprites[i].SetMaterial(g_smoke_mat);
 				SmokeSprites[i].Draw();
 			}
 		}
