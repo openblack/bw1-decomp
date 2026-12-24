@@ -3660,12 +3660,12 @@ zlib/infblock.c:
 
 zlib/infcodes.c:
 	.text       start:0x00732860 end:0x00733070
-	.data       start:0x00B4E620 end:0x00B4E658
+	.data       start:0x00B4E620 end:0x00B4E654
 
 zlib/inftrees.c:
 	.text       start:0x00733070 end:0x007337B0
 	.rdata      start:0x008D61D0 end:0x008D63E8
-	.data       start:0x00B4E658 end:0x00B4F850
+	.data       start:0x00B4E658 end:0x00B4F850 align:8
 
 zlib/infutil.c:
 	.text       start:0x007337B0 end:0x007338F0

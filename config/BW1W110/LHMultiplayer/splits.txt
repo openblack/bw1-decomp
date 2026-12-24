@@ -268,12 +268,12 @@ LHMultiplayer/zlib/adler32.c:
 
 LHMultiplayer/zlib/zutil.c:
 	.text       start:0x10027970 end:0x100279D0
-	.data       start:0x10062D7C end:0x10062E14
+	.data       start:0x10062D7C end:0x10062E13
 
 LHMultiplayer/zlib/trees.c:
 	.text       start:0x100279D0 end:0x10029610
 	.rdata      start:0x1005084C end:0x1005127C
-	.data       start:0x10062E18 end:0x10062E5C
+	.data       start:0x10062E18 end:0x10062E5C align:8
 
 LHMultiplayer/zlib/infcodes.c:
 	.text       start:0x10029610 end:0x10029E20

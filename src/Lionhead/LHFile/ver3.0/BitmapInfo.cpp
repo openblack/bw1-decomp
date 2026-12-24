@@ -75,12 +75,12 @@ bool32_t BitmapInfo::WriteBitmap(void* data)
 {
 	LHOSFile file;
 	uint8_t* buffer = new uint8_t[Width * Height * BITMAP_INFO_BYTES_PER_PIXEL];
-	uint16_t red = RedMask;
-	uint16_t green = GreenMask;
-	uint16_t blue = BlueMask;
 	int      redShift = 0;
 	int      greenShift = 0;
 	int      blueShift = 0;
+	uint16_t red = RedMask;
+	uint16_t green = GreenMask;
+	uint16_t blue = BlueMask;
 	uint32_t index = 0;
 	uint32_t x = 0;
 	uint32_t y = 0;
@@ -189,7 +189,7 @@ bool32_t BitmapInfo::WriteBitmap(void* data)
 		uint32_t padding = (Width * BITMAP_INFO_BYTES_PER_PIXEL) % BITMAP_INFO_ROW_ALIGNMENT;
 		if (padding != 0)
 		{
-			file.Write(NULL, padding, &written);
+			file.Write(NULL, (Width * BITMAP_INFO_BYTES_PER_PIXEL) % BITMAP_INFO_ROW_ALIGNMENT, &written);
 		}
 	}
 

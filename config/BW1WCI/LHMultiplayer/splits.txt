@@ -273,12 +273,12 @@ LHMultiplayer/zlib/adler32.c:
 
 LHMultiplayer/zlib/zutil.c:
 	.text       start:0x10028000 end:0x10028060
-	.data       start:0x10063D84 end:0x10063E20
+	.data       start:0x10063D84 end:0x10063E1B
 
 LHMultiplayer/zlib/trees.c:
 	.text       start:0x10028060 end:0x10029CA0
 	.rdata      start:0x1005184C end:0x1005227C
-	.data       start:0x10063E20 end:0x10063E64
+	.data       start:0x10063E20 end:0x10063E64 align:8
 
 LHMultiplayer/zlib/infcodes.c:
 	.text       start:0x10029CA0 end:0x1002A4B0
@@ -286,7 +286,7 @@ LHMultiplayer/zlib/infcodes.c:
 
 LHMultiplayer/zlib/inftrees.c:
 	.text       start:0x1002A4B0 end:0x1002ABF0
-	.rdata      start:0x1005227C end:0x10052498
+	.rdata      start:0x1005227C end:0x10052494
 	.data       start:0x10063E98 end:0x10065090
 
 LHMultiplayer/zlib/infutil.c:
@@ -311,7 +311,7 @@ LHMultiplayer/lib/libcmt/delete.obj:
 
 LHMultiplayer/lib/libcmt/ehvecdtr.obj:
 	.text       start:0x1002B56D end:0x1002B670 align:1
-	.rdata      start:0x10052498 end:0x100524B8
+	.rdata      start:0x10052498 end:0x100524B8 align:8
 
 LHMultiplayer/lib/libcmt/strncpy.obj:
 	.text       start:0x1002B670 end:0x1002B76E align:1

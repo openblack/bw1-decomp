@@ -802,6 +802,11 @@ block_relocations:
   - source: 0x00A1EFD0
 # Characters of "yes", not an address.
   - source: 0x00A1F01C
+# deflate's configuration words 0x800080, 0x1000080, 0x800020 and 0x1020020 read as addresses.
+  - source: 0x00A1F2EC
+  - source: 0x00A1F2F8
+  - source: 0x00A1F300
+  - source: 0x00A1F30C
 # The import descriptors, lookup tables and hint/name table, and the export directory, hold RVAs
 # and names that read as addresses.
   - source: 0x00A3F968
@@ -3829,6 +3834,8 @@ add_relocations:
 
 common_symbols:
   - '__setjmpexused'
+  - '?_Stinit@?1??_Init@?$basic_filebuf@GU?$char_traits@G@std@@@std@@IAEXPAU_iobuf@@W4_Initfl@23@@Z@4HA'
+  - '??_B?1???id@?$collate@D@std@@$D@@9@51'
   - 'lbl_0102DA60'
   - '??_B?1???id@?$codecvt@DDH@std@@$D@@9@51'
   - '?_Stinit@?1??_Init@?$basic_filebuf@DU?$char_traits@D@std@@@std@@IAEXPAU_iobuf@@W4_Initfl@23@@Z@4HA'
@@ -3837,17 +3844,21 @@ common_symbols:
   - '??_B?1???id@?$numpunct@D@std@@$D@@9@51'
   - '?_Stz@?$fpos@H@std@@0HA'
   - '??_B?1???id@?$ctype@G@std@@$D@@9@51'
-  - 'lbl_0102DB00'
   - '?Pram@?$LHScriptX@G@@2U?$LHScriptPramX@G@@A'
   - '?Pram@?$LHScriptX@D@@2U?$LHScriptPramX@D@@A'
   - '_g_sortserverlist'
 add_references:
   - unit: 'Black/Workshop.cpp'
-    symbol: '__setjmpexused'
-  - unit: 'Black/Workshop.cpp'
     symbol: 'lbl_0102DA60'
-  - unit: 'Lionhead/LHFile/ver3.0/LHParseFile.cpp'
-    symbol: 'lbl_0102DB00'
+# link.exe keeps the COMMON of a library member loaded on a later pass (libcmt's longjmp.obj: __setjmpexused) with its
+# library's, after libcpmt's two; lld lays it ahead of every library's. Declared in the image's order by an object the
+# search reaches before libcpmt, the three stay where they are.
+  - unit: 'lib/IFC22/FeelitGuid.obj'
+    symbol: '?_Stinit@?1??_Init@?$basic_filebuf@GU?$char_traits@G@std@@@std@@IAEXPAU_iobuf@@W4_Initfl@23@@Z@4HA'
+  - unit: 'lib/IFC22/FeelitGuid.obj'
+    symbol: '??_B?1???id@?$collate@D@std@@$D@@9@51'
+  - unit: 'lib/IFC22/FeelitGuid.obj'
+    symbol: '__setjmpexused'
   - unit: 'Black/InterfaceImmersion.cpp'
     symbol: '__imp_?ChangeBaseParamsPolar@CImmEffect@@QAEHJKPAUFEELIT_ENVELOPE@@KKKKK@Z'
   - unit: 'Black/GJPersistent.cpp'

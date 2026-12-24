@@ -754,6 +754,11 @@ block_relocations:
 # Characters of "yes", not an address.
   - source: 0x00A0F16C
   - source: 0x00C63FD0
+# deflate's configuration words 0x800080, 0x1000080, 0x800020 and 0x1020020 read as addresses.
+  - source: 0x00A0F43C
+  - source: 0x00A0F448
+  - source: 0x00A0F450
+  - source: 0x00A0F45C
 # The import descriptors, lookup tables and hint/name table, which this image keeps as plain data,
 # and the export directory, hold RVAs and names that read as addresses.
   - source: 0x00A30268
