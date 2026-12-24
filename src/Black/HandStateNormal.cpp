@@ -407,7 +407,7 @@ void ObtainRequiredHandPosition(CHand* hand, float dt, float tilt, float& unused
 	{
 		UpZoomer.SetDestinationWithTime(normal, 0.4f);
 	}
-	UpZoomer.Update(LH3DTech::g_delta_time / 1000.0f);
+	UpZoomer.Update(LH3DTech::GetDeltaTime() / 1000.0f);
 
 	up = UpZoomer.GetCurrentValue();
 	up.Normalize();
