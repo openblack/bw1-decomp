@@ -2171,11 +2171,6 @@ void PileFood::Draw()
 	}
 }
 
-inline float Square(float x)
-{
-	return x * x;
-}
-
 void Animal::Draw()
 {
 	GInterface* playerInterface = GGame::g_game->MyInterface();
@@ -2186,27 +2181,7 @@ void Animal::Draw()
 	}
 	PreDrawScale(GetScale());
 	PreDrawShear();
-	AngleZoomer.CurrentTime += LH3DTech::GetGameTimeInc() * 0.001f;
-	if (AngleZoomer.CurrentTime >= AngleZoomer.duration)
-	{
-		AngleZoomer.CurrentValue = AngleZoomer.destination;
-		AngleZoomer.CurrentSpeed = AngleZoomer.DestinationSpeed;
-		AngleZoomer.TimeM2 = 0;
-		AngleZoomer.CurrentTime = AngleZoomer.duration;
-	}
-	else
-	{
-		// TODO: The target loads AngleZoomer.StartSpeed before AngleZoomer.CurrentTime for their product.
-		float t2 = Square(AngleZoomer.CurrentTime) * 0.5f;
-		float t3 = AngleZoomer.CurrentTime * t2 * (1.0f / 3.0f);
-		float t4 = t2 * t2 * (1.0f / 6.0f);
-		AngleZoomer.CurrentSpeed = AngleZoomer.StartSpeed +
-		                           AngleZoomer.NonLinearAcceleration.x * AngleZoomer.CurrentTime +
-		                           AngleZoomer.NonLinearAcceleration.y * t2 + AngleZoomer.NonLinearAcceleration.z * t3;
-		AngleZoomer.CurrentValue = AngleZoomer.StartValue + AngleZoomer.StartSpeed * AngleZoomer.CurrentTime +
-		                           AngleZoomer.NonLinearAcceleration.x * t2 + AngleZoomer.NonLinearAcceleration.y * t3 +
-		                           AngleZoomer.NonLinearAcceleration.z * t4;
-	}
+	AngleZoomer.Update(LH3DTech::GetGameTimeInc() * 0.001f);
 	float    angle = AngleZoomer.CurrentValue;
 	LHMatrix savedMatrix;
 	if (angle != 0.0f)
@@ -2241,26 +2216,7 @@ void SpellWolf::Draw()
 {
 	PreDrawScale(GetScale());
 	PreDrawShear();
-	AngleZoomer.CurrentTime += LH3DTech::GetGameTimeInc() * 0.001f;
-	if (AngleZoomer.CurrentTime >= AngleZoomer.duration)
-	{
-		AngleZoomer.CurrentValue = AngleZoomer.destination;
-		AngleZoomer.CurrentSpeed = AngleZoomer.DestinationSpeed;
-		AngleZoomer.TimeM2 = 0;
-		AngleZoomer.CurrentTime = AngleZoomer.duration;
-	}
-	else
-	{
-		float t2 = Square(AngleZoomer.CurrentTime) * 0.5f;
-		float t3 = AngleZoomer.CurrentTime * t2 * (1.0f / 3.0f);
-		float t4 = t2 * t2 * (1.0f / 6.0f);
-		AngleZoomer.CurrentSpeed = AngleZoomer.StartSpeed +
-		                           AngleZoomer.NonLinearAcceleration.x * AngleZoomer.CurrentTime +
-		                           AngleZoomer.NonLinearAcceleration.y * t2 + AngleZoomer.NonLinearAcceleration.z * t3;
-		AngleZoomer.CurrentValue = AngleZoomer.StartValue + AngleZoomer.StartSpeed * AngleZoomer.CurrentTime +
-		                           AngleZoomer.NonLinearAcceleration.x * t2 + AngleZoomer.NonLinearAcceleration.y * t3 +
-		                           AngleZoomer.NonLinearAcceleration.z * t4;
-	}
+	AngleZoomer.Update(LH3DTech::GetGameTimeInc() * 0.001f);
 	float    angle = AngleZoomer.CurrentValue;
 	LHMatrix savedMatrix;
 	if (angle != 0.0f)
