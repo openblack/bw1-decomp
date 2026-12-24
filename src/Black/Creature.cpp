@@ -2460,7 +2460,8 @@ void Creature::OutputCreatureInformation()
 	fprintf(GGame::g_game->CreatureLogFile, "\t\tAge %d\n", physical->Age);
 	fprintf(GGame::g_game->CreatureLogFile, "\t\tStrength %.3f\n", physical->GetStrength());
 	fprintf(GGame::g_game->CreatureLogFile, "\t\tFatness %.3f\n", physical->GetFatness());
-	fprintf(GGame::g_game->CreatureLogFile, "\t\tPreviousFatness %.3f\n", physical->PreviousFatness);
+	float previousFatness = physical->PreviousFatness;
+	fprintf(GGame::g_game->CreatureLogFile, "\t\tPreviousFatness %.3f\n", previousFatness);
 	fprintf(GGame::g_game->CreatureLogFile, "\t\tEnergy %.3f\n", physical->GetEnergy());
 	fprintf(GGame::g_game->CreatureLogFile, "\t\tAmountOfPoo %.3f\n", physical->GetAmountOfPoo());
 	fprintf(GGame::g_game->CreatureLogFile, "\t\tExhaustion %.3f\n", physical->GetExhaustion());
@@ -2484,10 +2485,10 @@ void Creature::OutputCreatureInformation()
 	{
 		fprintf(GGame::g_game->CreatureLogFile, "\t\tDesire[%d].Value: %.2f\n", desire,
 		        mind->desires.GetDesire(desire));
-		fprintf(GGame::g_game->CreatureLogFile, "\t\tDesire[%d].IncreaseTime: %.2f\n", desire,
-		        mind->desires.IncreaseTime[desire]);
-		fprintf(GGame::g_game->CreatureLogFile, "\t\tDesire[%d].Maximum: %.2f\n", desire,
-		        mind->desires.MaxLevels[desire]);
+		float increaseTime = mind->desires.IncreaseTime[desire];
+		fprintf(GGame::g_game->CreatureLogFile, "\t\tDesire[%d].IncreaseTime: %.2f\n", desire, increaseTime);
+		float maximum = mind->desires.MaxLevels[desire];
+		fprintf(GGame::g_game->CreatureLogFile, "\t\tDesire[%d].Maximum: %.2f\n", desire, maximum);
 	}
 }
 
