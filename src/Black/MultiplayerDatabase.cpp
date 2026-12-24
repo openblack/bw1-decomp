@@ -38,6 +38,9 @@
 #define ORIGINAL_LINE(line) ((line) - ((line) < 245 ? 0 : 2))
 #endif
 
+// BW1W120 00d410c0 BW1M119 null
+static uint32_t UnusedStatic = 0;
+
 MultiplayerDatabase::MultiplayerDatabase()
 {
 	Status = MULTIPLAYER_DATABASE_RESULT_IDLE;
