@@ -27007,6 +27007,7 @@ _ZoomTipPitch = .rdata:0x00868978; // type:object size:0x4 scope:local data:floa
 _AttitudeFeedbackDecay = .rdata:0x008689B4; // type:object size:0x4 scope:local data:float
 _NumDaysInYear = .rdata:0x008689B8; // type:object size:0x4 scope:local
 _SecondsInDay = .rdata:0x008689BC; // type:object size:0x4 scope:local
+_AttitudeFeedbackDecay = .rdata:0x008689C0; // type:object size:0x4 scope:local data:float
 _NumDaysInYear = .rdata:0x008689C4; // type:object size:0x4 scope:local
 _SecondsInDay = .rdata:0x008689C8; // type:object size:0x4 scope:local
 _GS_HALF_SECTOR_ANGLE = .rdata:0x008689D4; // type:object size:0x4 scope:local data:float

@@ -1,3 +1,4 @@
+#include "CreatureAttitudeConstants.h"
 #include "GameTimeConstants.h"
 #include "InterfaceMessageProcess.h"
 #include "InterfaceMessageBuffer.h"
