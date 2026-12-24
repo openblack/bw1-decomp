@@ -37,7 +37,7 @@ public:
 	// BW1W120 004397b0 BW1M119 010b68f0
 	virtual bool InteractsWithPhysicsObjects() { return false; }
 	// BW1W120 004397c0 BW1M119 010b6940
-	virtual void PhysicsEditorCreate(int type) { Pos.altitude = 0.0f; }
+	virtual void PhysicsEditorCreate(int type) { Pos.SetAltitude(0.0f); }
 	// BW1W120 004397d0 BW1M119 010b6990
 	virtual IMMERSION_EFFECT_TYPE GetInHandImmersionTexture() { return Object::GetInHandImmersionTexture(); }
 	// BW1W120 004397e0 BW1M119 010b69f0

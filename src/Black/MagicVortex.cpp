@@ -1272,7 +1272,7 @@ void LandscapeVortex::PreLandscapeDraw(bool process)
 		PSysProcessInfo info;
 		info.Strength = fraction;
 		LHPoint origin = Centre;
-		origin.y = LH3DIsland::GetAltitude(LH3DMapCoords(origin.x, origin.z));
+		origin.y = LH3DIsland::GetAltitude(origin);
 		origin.y -= GJUtils::Linterp(LoweredParticleHeight, RaisedParticleHeight, GetFractionHeight());
 		PreLandscapeParticle->SetOrigin(origin);
 		PreLandscapeParticle->Process(info, LH3DTech::GetGameTimeInc());
@@ -1315,7 +1315,7 @@ void LandscapeVortex::CallVirtualFunctionsForCreation(const MapCoords& coords)
 		if (preLandscape != PARTICLE_TYPE_NONE)
 		{
 			LHPoint position = Centre;
-			position.y = LH3DIsland::GetAltitude(LH3DMapCoords(position.x, position.z));
+			position.y = LH3DIsland::GetAltitude(position);
 			PreLandscapeParticle = PSysInterface::Create(NULL, preLandscape, position, LHPoint(0.0f, 0.0f, 0.0f), 1.0f,
 			                                             PSysInterface::NET_GAME_TYPE_LOCAL);
 		}

@@ -43,8 +43,8 @@ GVirtualInfluence::GVirtualInfluence(GInterfaceStatus* status)
 	SoundStartStrength = 1.0f;
 	MaxRadius = VIRTUAL_INFLUENCE_MAX_RADIUS;
 	Disabled = false;
-	LastPosInInfluence.SetToZero();
-	InfluenceEdgePos.SetToZero();
+	LastPosInInfluence.Clear();
+	InfluenceEdgePos.Clear();
 	SoundPlaying = false;
 }
 
@@ -67,7 +67,7 @@ void GVirtualInfluence::Process()
 	if (Influence::IsInPlayerRawInfluence(HandPos, InterfaceStatus->GetPlayer()))
 	{
 		LastPosInInfluence = HandPos;
-		InfluenceEdgePos.SetToZero();
+		InfluenceEdgePos.Clear();
 		LastTurnInInfluence = GGame::g_game->GetGameTurn();
 		Strength = min(Strength + VIRTUAL_INFLUENCE_STRENGTH_INCREASE, 1.0f);
 		return;
@@ -139,7 +139,7 @@ void GVirtualInfluence::Draw()
 	handPos.SetWholeZ((long)(renderPos.z * MAP_COORDS_UNITS_PER_CELL / MAP_COORDS_METRES_PER_CELL));
 	handPos.SetAltitude(0.0f);
 
-	if (Strength != 0.0f && LastPosInInfluence.x != 0 && !Disabled &&
+	if (Strength != 0.0f && LastPosInInfluence.WholeX() != 0 && !Disabled &&
 	    !Influence::IsInAntiInfluence(LastPosInInfluence, InterfaceStatus->GetPlayer()) &&
 	    Influence::IsInPlayerRawInfluence(LastPosInInfluence, InterfaceStatus->GetPlayer()) &&
 	    !Influence::IsInAntiInfluence(handPos, InterfaceStatus->GetPlayer()) &&
@@ -151,7 +151,7 @@ void GVirtualInfluence::Draw()
 			SoundStartStrength = Strength;
 			StartSound(Strength);
 		}
-		if (InfluenceEdgePos.x == 0)
+		if (InfluenceEdgePos.WholeX() == 0)
 		{
 			fn_class inInfluence(this);
 			for (long i = 0; i < VIRTUAL_INFLUENCE_BISECTION_ITERATIONS; i++)

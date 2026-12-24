@@ -270,12 +270,12 @@ void DanceGroup::ReassignChildGroupIndices()
 MapCoords DanceGroup::CalculateActualPos()
 {
 	MapCoords pos = behaviour->GetPos();
-	pos.x += GUtils::MetersToWholeX(Pos.x);
-	pos.z += GUtils::MetersToWholeZ(Pos.z);
+	pos.AddToWholeX(GUtils::MetersToWholeX(Pos.x));
+	pos.AddToWholeZ(GUtils::MetersToWholeZ(Pos.z));
 	for (DanceGroup* parent = Parent; parent != NULL; parent = parent->Parent)
 	{
-		pos.x += GUtils::MetersToWholeX(parent->Pos.x);
-		pos.z += GUtils::MetersToWholeZ(parent->Pos.z);
+		pos.AddToWholeX(GUtils::MetersToWholeX(parent->Pos.x));
+		pos.AddToWholeZ(GUtils::MetersToWholeZ(parent->Pos.z));
 	}
 	return pos;
 }

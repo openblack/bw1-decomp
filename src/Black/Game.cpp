@@ -853,7 +853,7 @@ GGame::GGame()
 #ifndef VERSION_BW1W100
 	settings = NEW(1032) Settings;
 #endif
-	((LH3DMapCoords&)StartCameraCoords).SetToZero();
+	StartCameraCoords.Clear();
 	FlyByFilename[0] = 0;
 	PendingMapFeaturesFile = NULL;
 	PlayerInfluenceMultiplier = 1.0f;
@@ -2082,10 +2082,8 @@ void GGame::ProcessTurn()
 {
 	Whale::ProcessAll();
 	LH3DAtmos::UpdateGame(GLandAlignement::VisualTime, 0.1f);
-	LHPoint wind = LH3DAtmos::GetWind(LH3DAtmos::ambient);
-	LH3DTech::g_ambient_wind_direction.x = wind.x;
+	LH3DTech::g_ambient_wind_direction.Set(LH3DAtmos::GetWind(LH3DAtmos::ambient));
 	LH3DTech::g_ambient_wind_direction.y = 0.0f;
-	LH3DTech::g_ambient_wind_direction.z = wind.z;
 	LH3DTech::g_ambient_wind_direction.FastNormalize();
 	PSysGlobal::GameLoopStart();
 	GGameInfo::Info.Process();
@@ -2120,7 +2118,7 @@ void GGame::ProcessTurn()
 	Reward::ProcessList();
 	GSpookyVoices::Process();
 	GGuidance::HelpSpritesCheckMoonPhase();
-	GGuidance::ProcessTownDesireSFX(*MyInterface()->status);
+	GGuidance::ProcessTownDesireSFX(*MyInterface()->GetStatus());
 	GConfirmation::Process();
 	Update3DInfluence();
 	camera->CheckStackedModesForValidity();
@@ -2132,7 +2130,9 @@ void GGame::ProcessTurn()
 		node->payload->ProcessTimer();
 		node = next;
 	}
+#ifndef VERSION_BW1W100
 	MusicMoodController::UpdateOnGameTurn(0.1f, false);
+#endif
 
 	if (g_game->help_system != NULL &&
 	    (!g_game->help_system->WideScreen || g_game->help_system->WideScreenControl == 0))
@@ -4020,10 +4020,7 @@ void GGame::ClearMap()
 	g_game->GetCamera()->ClearCameraStack();
 	MPFEData::Data.Reset();
 	InfluenceCircle::Reset();
-	LH3DMapCoords& startCoords = (LH3DMapCoords&)StartCameraCoords;
-	startCoords.x = 0;
-	startCoords.z = 0;
-	startCoords.altitude = 0.0f;
+	StartCameraCoords.Clear();
 	if (players[PlayerIndex].creature.Get() != NULL && players[PlayerIndex].GetLeaderInterfaceStatus() != NULL &&
 	    players[PlayerIndex].creature->RemoteCreature == false)
 	{

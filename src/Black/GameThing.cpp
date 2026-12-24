@@ -478,9 +478,7 @@ void GameThingWithPos::SetToZero()
 {
 	Flags = 0;
 	MapChild = NULL;
-	Pos.x = 0;
-	Pos.z = 0;
-	Pos.altitude = 0.0;
+	Pos.Clear();
 }
 
 uint32_t GameThing::JustAddResource(RESOURCE_TYPE type, uint32_t amount, bool poisoned)

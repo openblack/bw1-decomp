@@ -315,9 +315,10 @@ bool32_t PuzzleGame::IsComplete()
 			for (i = 0; i < PUZZLE_TOTEM_COUNT; i++)
 			{
 				MapCoords pos = Pos;
-				pos.x += (int)(LHSinTable[i * GAME_ANGLE_HALF_TURN / ARRAY_SIZE(Totems)] * Scale * 2);
-				pos.z += (int)(LHSinTable[i * GAME_ANGLE_HALF_TURN / ARRAY_SIZE(Totems) + LH_SIN_TABLE_COSINE_OFFSET] *
-				               Scale * 2);
+				pos.AddToWholeX((int)(LHSinTable[i * GAME_ANGLE_HALF_TURN / ARRAY_SIZE(Totems)] * Scale * 2));
+				pos.AddToWholeZ(
+					(int)(LHSinTable[i * GAME_ANGLE_HALF_TURN / ARRAY_SIZE(Totems) + LH_SIN_TABLE_COSINE_OFFSET] *
+				          Scale * 2));
 				GParticleContainer::CreateSpotVisualWithSpecifiedDuration(pos, SPOT_VISUAL_CREATURE_TARGET, 5.0f, 3,
 				                                                          NULL);
 			}
@@ -1056,10 +1057,11 @@ void PuzzleGame::Process()
 						if (GameType != SCRIPT_PUZZLE_GAME_TYPE_TOTEM_1 && GameType != SCRIPT_PUZZLE_GAME_TYPE_TOTEM_2)
 						{
 							MapCoords pos = Pos;
-							pos.x += (int)(LHSinTable[j * GAME_ANGLE_HALF_TURN / ARRAY_SIZE(Totems)] * Scale * 2);
-							pos.z += (int)(LHSinTable[j * GAME_ANGLE_HALF_TURN / ARRAY_SIZE(Totems) +
-							                          LH_SIN_TABLE_COSINE_OFFSET] *
-							               Scale * 2);
+							pos.AddToWholeX(
+								(int)(LHSinTable[j * GAME_ANGLE_HALF_TURN / ARRAY_SIZE(Totems)] * Scale * 2));
+							pos.AddToWholeZ((int)(LHSinTable[j * GAME_ANGLE_HALF_TURN / ARRAY_SIZE(Totems) +
+							                                 LH_SIN_TABLE_COSINE_OFFSET] *
+							                      Scale * 2));
 							SpotVisuals[j] =
 								GParticleContainer::CreateSpotVisual(pos, SPOT_VISUAL_CREATURE_TARGET, 5.0f, NULL);
 						}
@@ -1188,8 +1190,8 @@ void PuzzleGame::Process()
 			{
 				if (Way == PUZZLE_WAY_EVIL)
 				{
-					float dx = (int)(Lions[i]->Pos.x - Pos.x);
-					float dz = (int)(Lions[i]->Pos.z - Pos.z);
+					float dx = Lions[i]->Pos.WholeX() - Pos.WholeX();
+					float dz = Lions[i]->Pos.WholeZ() - Pos.WholeZ();
 					int   x = roundNice((ScaledCos * dx - ScaledSin * dz) /
 					                    (Scale * Scale * PUZZLE_CHESS_SCALED_ONE * PUZZLE_CHESS_SCALED_ONE));
 					int   z = roundNice((ScaledCos * dz + ScaledSin * dx) /
@@ -1210,8 +1212,8 @@ void PuzzleGame::Process()
 			{
 				if (Way == PUZZLE_WAY_GOOD)
 				{
-					float dx = (int)(Sheep[i]->Pos.x - Pos.x);
-					float dz = (int)(Sheep[i]->Pos.z - Pos.z);
+					float dx = Sheep[i]->Pos.WholeX() - Pos.WholeX();
+					float dz = Sheep[i]->Pos.WholeZ() - Pos.WholeZ();
 					int   x = roundNice((ScaledCos * dx - ScaledSin * dz) /
 					                    (Scale * Scale * PUZZLE_CHESS_SCALED_ONE * PUZZLE_CHESS_SCALED_ONE));
 					int   z = roundNice((ScaledCos * dz + ScaledSin * dx) /
@@ -1373,16 +1375,16 @@ void PuzzleGame::ProcessTheSius()
 		Goal->Pos != GetPosForObject(CellX * 2 + 1, CellY * 2 + 1);
 		Walker->Pos != GetPosForObject(TiltCellX * 2 + 1, TiltCellY * 2 + 1);
 		PUZZLE_DIRECTION direction = PUZZLE_DIRECTION_INVALID;
-		if ((AppliedMapPos.CellZ == 0 && AppliedMapPos.CellX == 0) ||
+		if ((AppliedMapPos.MapZ() == 0 && AppliedMapPos.MapX() == 0) ||
 		    Goal->GetTopState() == VILLAGER_STATE_MOVE_TO_POS || Walker->GetTopState() == VILLAGER_STATE_MOVE_TO_POS ||
-		    AppliedMapPos.x < Pos.x ||
-		    AppliedMapPos.x > GetPosForObject(GetGridSize() * 2 + 2, GetGridSize() * 2 + 2).x)
+		    (uint32_t)AppliedMapPos.WholeX() < Pos.WholeX() ||
+		    (uint32_t)AppliedMapPos.WholeX() > GetPosForObject(GetGridSize() * 2 + 2, GetGridSize() * 2 + 2).WholeX())
 			return;
-		uint32_t clickZ = AppliedMapPos.z;
-		if (clickZ < Pos.z || clickZ > GetPosForObject(GetGridSize() * 2 + 2, GetGridSize() * 2 + 2).z)
+		uint32_t clickZ = AppliedMapPos.WholeZ();
+		if (clickZ < Pos.WholeZ() || clickZ > GetPosForObject(GetGridSize() * 2 + 2, GetGridSize() * 2 + 2).WholeZ())
 			return;
-		float dx = (int)(AppliedMapPos.x - Pos.x);
-		float dz = (int)(AppliedMapPos.z - Pos.z);
+		float dx = AppliedMapPos.WholeX() - Pos.WholeX();
+		float dz = AppliedMapPos.WholeZ() - Pos.WholeZ();
 		int   x = (long)((ScaledCos * dx - ScaledSin * dz) /
 		                 (Scale * Scale * PUZZLE_CHESS_SCALED_ONE * PUZZLE_CHESS_SCALED_ONE)) /
 		              2 * 2 +
@@ -1579,8 +1581,8 @@ void PuzzleGame::ProcessTheSius()
 MapCoords PuzzleGame::GetPosForObject(int x, int y)
 {
 	MapCoords pos = Pos;
-	pos.x += ScaledCos * x + ScaledSin * y;
-	pos.z += ScaledCos * y - ScaledSin * x;
+	pos.AddToWholeX(ScaledCos * x + ScaledSin * y);
+	pos.AddToWholeZ(ScaledCos * y - ScaledSin * x);
 	return pos;
 }
 
@@ -1774,14 +1776,14 @@ MapCoords PuzzleGame::GetImmersionMushroomPos(int index)
 		distanceOffset -
 		LHRand(distanceVariation * PUZZLE_IMMERSION_RAND_RANGE, seed) * (1.0f / PUZZLE_IMMERSION_RAND_RANGE) +
 		ImmersionRingDistance;
-	pos.x +=
+	pos.AddToWholeX(
 		(int)((LHSinTable[(uint32_t)(index * GAME_ANGLE_FULL_TURN) / PUZZLE_IMMERSION_SLOT_COUNT] * distance) * Scale +
-	          jitter);
-	pos.z += (int)((LHSinTable[(uint32_t)(index * GAME_ANGLE_FULL_TURN) / PUZZLE_IMMERSION_SLOT_COUNT +
-	                           LH_SIN_TABLE_COSINE_OFFSET] *
-	                distance) *
-	                   Scale +
-	               jitter);
+	          jitter));
+	pos.AddToWholeZ((int)((LHSinTable[(uint32_t)(index * GAME_ANGLE_FULL_TURN) / PUZZLE_IMMERSION_SLOT_COUNT +
+	                                  LH_SIN_TABLE_COSINE_OFFSET] *
+	                       distance) *
+	                          Scale +
+	                      jitter));
 	return pos;
 }
 
@@ -1828,8 +1830,8 @@ void PuzzleGame::ProcessImmersion()
 		}
 		if (ImmersionSlots[i]->Pos != GetImmersionMushroomPos(i))
 		{
-			int dx = ImmersionSlots[i]->Pos.x - Pos.x;
-			int dz = ImmersionSlots[i]->Pos.z - Pos.z;
+			int dx = ImmersionSlots[i]->Pos.WholeX() - Pos.WholeX();
+			int dz = ImmersionSlots[i]->Pos.WholeZ() - Pos.WholeZ();
 			int x = GetGridX(this, dx, dz);
 			int z = GetGridZ(this, dx, dz);
 			GameBegun = true;
@@ -1889,8 +1891,8 @@ void PuzzleGame::ProcessImmersion2()
 		}
 		if (Immersion2Slots[i]->Pos != GetGrainPos(i))
 		{
-			int dx = Immersion2Slots[i]->Pos.x - Pos.x;
-			int dz = Immersion2Slots[i]->Pos.z - Pos.z;
+			int dx = Immersion2Slots[i]->Pos.WholeX() - Pos.WholeX();
+			int dz = Immersion2Slots[i]->Pos.WholeZ() - Pos.WholeZ();
 			int x = GetGridX(this, dx, dz);
 			int z = GetGridZ(this, dx, dz);
 			GameBegun = true;
@@ -2873,9 +2875,10 @@ void PuzzleGame::InitTotem()
 		for (i = 0; i < PUZZLE_TOTEM_COUNT; i++)
 		{
 			MapCoords pos = Pos;
-			pos.x += (int)(LHSinTable[i * GAME_ANGLE_HALF_TURN / ARRAY_SIZE(Totems)] * Scale * 2);
-			pos.z += (int)(LHSinTable[i * GAME_ANGLE_HALF_TURN / ARRAY_SIZE(Totems) + LH_SIN_TABLE_COSINE_OFFSET] *
-			               Scale * 2);
+			pos.AddToWholeX((int)(LHSinTable[i * GAME_ANGLE_HALF_TURN / ARRAY_SIZE(Totems)] * Scale * 2));
+			pos.AddToWholeZ(
+				(int)(LHSinTable[i * GAME_ANGLE_HALF_TURN / ARRAY_SIZE(Totems) + LH_SIN_TABLE_COSINE_OFFSET] * Scale *
+			          2));
 			Totems[i] = PuzzleTotem::Create(pos, &GAbodeInfo::GetInfo()[ABODE_INFO_JAPANESE_TOTEM], NULL, 0.0f,
 			                                TotemScale, 1.0f, false);
 			Totems[i]->MaxHeight = PUZZLE_TOTEM_GOAL_HEIGHT;
@@ -2932,7 +2935,7 @@ bool32_t PuzzleTotem::NetworkUnfriendlyLockedSelect(ControlHandUpdateInfo* info)
 			height = MaxHeight;
 		}
 		float altitude = range * -(1.0f - height / maxHeight);
-		InteractPos.altitude = InteractBasePos.Altitude() + altitude;
+		InteractPos.SetAltitude(InteractBasePos.Altitude() + altitude);
 		if (LastInteractAltitude != altitude)
 		{
 			LastInteractAltitude = altitude;
@@ -3385,10 +3388,10 @@ bool32_t PuzzleGame::InterfaceClickForChess(const MapCoords& coords)
 		return true;
 	}
 
-	long  clickX = coords.x;
-	long  originX = Chess::Game->GetPosForObject(0, 0).x;
-	long  clickZ = coords.z;
-	long  originZ = Chess::Game->GetPosForObject(0, 0).z;
+	long  clickX = coords.WholeX();
+	long  originX = Chess::Game->GetPosForObject(0, 0).WholeX();
+	long  clickZ = coords.WholeZ();
+	long  originZ = Chess::Game->GetPosForObject(0, 0).WholeZ();
 	float dz = (int)(clickZ - originZ);
 	float dx = (int)(clickX - originX);
 	long  x = (long)((Chess::Game->ScaledCos * dx - Chess::Game->ScaledSin * dz) /

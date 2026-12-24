@@ -23,7 +23,7 @@ void Object::CalculateWhereIWillBeAfterNSeconds(float seconds, LHPoint* outPos)
 {
 	MapCoords coords = Pos;
 	float     height = GetHeight() * 0.5f;
-	coords.altitude = height;
+	coords.SetAltitude(height);
 	GLandscape::ConvertMapCoordToLandscapePoint(coords, *outPos);
 }
 
@@ -33,7 +33,7 @@ void Abode::CalculateWhereIWillBeAfterNSeconds(float seconds, LHPoint* outPos)
 	MapCoords coords;
 	coords = Pos;
 	float height = GetHeight() * 0.5f;
-	coords.altitude = height;
+	coords.SetAltitude(height);
 	GLandscape::ConvertMapCoordToLandscapePoint(coords, *outPos);
 }
 #endif
@@ -42,7 +42,7 @@ void Villager::CalculateWhereIWillBeAfterNSeconds(float seconds, LHPoint* outPos
 {
 	MapCoords coords = Pos;
 	float     height = GetHeight() * 0.5f;
-	coords.altitude = height;
+	coords.SetAltitude(height);
 	GLandscape::ConvertMapCoordToLandscapePoint(coords, *outPos);
 	if (!GVillagerStateTableInfo::Infos[action.states[LIVING_ACTION_INDEX_TOP]].isFinalState)
 	{
@@ -66,5 +66,5 @@ void Creature::CalculateWhereIWillBeAfterNSeconds(float seconds, LHPoint* outPos
 	outPos->y += pos.y;
 	outPos->z += pos.z;
 	float heightOffset = physical->Creature3d->Size1 * 15.0f;
-	outPos->y = LH3DIsland::GetAltitude(LH3DMapCoords(outPos->x, outPos->z)) + heightOffset;
+	outPos->y = LH3DIsland::GetAltitude(*outPos) + heightOffset;
 }

@@ -76,8 +76,8 @@ void MobileObject::AddMobileObjectCheckSum()
 	     node = node->next.Get())
 	{
 		MobileObject* mobileObject = node->payload;
-		MobileObjectCheckSum += mobileObject->Pos.x;
-		MobileObjectCheckSum += mobileObject->Pos.z;
+		MobileObjectCheckSum += mobileObject->Pos.WholeX();
+		MobileObjectCheckSum += mobileObject->Pos.WholeZ();
 	}
 }
 
@@ -427,7 +427,7 @@ void MobileObject::PhysicsEditorCreate(bool32_t keep_altitude)
 		}
 		else
 		{
-			Pos.altitude = 0.0f;
+			Pos.SetAltitude(0.0f);
 		}
 	}
 }

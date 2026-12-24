@@ -94,7 +94,7 @@ void CreatureAgenda::Clear()
 	StartActionAgain = false;
 	CommandState.Commanded = false;
 	CommandState.ForcedByPlayerAction = false;
-	CommandState.Destination.SetToZero();
+	CommandState.Destination.Clear();
 	BodyActionStarted = false;
 	NumTurnsWithoutAction = 0;
 	NumTurnsPerformingAction = 0;

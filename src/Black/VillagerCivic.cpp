@@ -90,14 +90,15 @@ bool32_t Villager::RunAwayFromObjectReaction()
 		float distance = GUtils::GetDistanceInMetres(&Pos, &runFrom->Pos);
 		if (distance < GetReaction()->GetInfo()->MaxDistanceToRunAwayFromObject)
 		{
-			const uint16_t escapeHeading = Pos.x == runFrom->Pos.x && Pos.z == runFrom->Pos.z
-			                                   ? GameAngle
-			                                   : GUtils::GetAngleFromXZ(runFrom->Pos, Pos);
-			MapCoords      destination = runFrom->Pos;
-			destination.x += GUtils::GetXByAngleMetersDistance(
-				escapeHeading, GetReaction()->GetInfo()->MaxDistanceToRunAwayFromObject);
-			destination.z += GUtils::GetZByAngleMetersDistance(
-				escapeHeading, GetReaction()->GetInfo()->MaxDistanceToRunAwayFromObject);
+			const uint16_t escapeHeading =
+				Pos.WholeX() == runFrom->Pos.WholeX() && Pos.WholeZ() == runFrom->Pos.WholeZ()
+					? GameAngle
+					: GUtils::GetAngleFromXZ(runFrom->Pos, Pos);
+			MapCoords destination = runFrom->Pos;
+			destination.AddToWholeX(GUtils::GetXByAngleMetersDistance(
+				escapeHeading, GetReaction()->GetInfo()->MaxDistanceToRunAwayFromObject));
+			destination.AddToWholeZ(GUtils::GetZByAngleMetersDistance(
+				escapeHeading, GetReaction()->GetInfo()->MaxDistanceToRunAwayFromObject));
 			if (destination.InBounds())
 			{
 				SetupMoveToWithHug(destination, VILLAGER_STATE_RUN_AWAY_FROM_OBJECT_REACTION);

@@ -515,8 +515,8 @@ Abode* Villager::GetAbodeToHideInAtPos(const MapCoords& pos)
 	Abode* abode = (Abode*)pos.ToMap()->FindFixedOnMap(NULL);
 	while (abode != NULL)
 	{
-		if (abode->IsAbode() && abode->Pos.x == pos.x && abode->Pos.z == pos.z && abode->IsAvailable() &&
-		    abode->CanBeHiddenIn())
+		if (abode->IsAbode() && abode->Pos.WholeX() == pos.WholeX() && abode->Pos.WholeZ() == pos.WholeZ() &&
+		    abode->IsAvailable() && abode->CanBeHiddenIn())
 		{
 			return abode;
 		}
@@ -709,8 +709,8 @@ bool32_t Villager::ApproachObjectReaction()
 		long dz = GUtils::GetZByAngleHugeDistance(
 			angle, GUtils::MetersToWholeZ(distance - GetRequiredDistanceFromObjectToLookAt()));
 		MapCoords destination = Pos;
-		destination.x += dx;
-		destination.z += dz;
+		destination.AddToWholeX(dx);
+		destination.AddToWholeZ(dz);
 		SetupMoveToWithHug(destination, VILLAGER_STATE_APPROACH_OBJECT_REACTION);
 	}
 	else
@@ -1645,8 +1645,8 @@ bool32_t Villager::GoTowardsDeadPerson()
 			long      dx = GUtils::GetXByAngleHugeDistance(angle, GUtils::MetersToWholeX(moveDistance));
 			long      dz = GUtils::GetZByAngleHugeDistance(angle, GUtils::MetersToWholeZ(moveDistance));
 			MapCoords destination = Pos;
-			destination.x += dx;
-			destination.z += dz;
+			destination.AddToWholeX(dx);
+			destination.AddToWholeZ(dz);
 			SetupMoveToWithHug(destination, VILLAGER_STATE_GO_TOWARDS_DEAD_PERSON);
 			return true;
 		}
@@ -2078,7 +2078,7 @@ uint8_t Villager::ReactToMagicShieldStruckPriority(Reaction* reaction, Reaction*
 {
 	SpellShield* shield = dynamic_cast<SpellShield*>(reaction->GetInitiatingObject());
 	if (shield != NULL && GetFinalState() == VILLAGER_STATE_AMAZED_BY_MAGIC_SHIELD_REACTION &&
-	    (ReactionPos.x != shield->Pos.x || ReactionPos.z != shield->Pos.z))
+	    (ReactionPos.x != shield->Pos.WholeX() || ReactionPos.z != shield->Pos.WholeZ()))
 	{
 		return GInfoArrays::ReactionInfos[REACTION_REACT_TO_MAGIC_SHIELD_STRUCK].priority;
 	}

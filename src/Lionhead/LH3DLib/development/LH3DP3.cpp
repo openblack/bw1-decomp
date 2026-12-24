@@ -1230,8 +1230,8 @@ void __fastcall LH3DP3::GetColorAndSpecular(const LHPoint* pos, unsigned long* c
 
 void __fastcall LH3DP3::GetColorAndSpecular(const LH3DMapCoords& coords, unsigned long* color, unsigned long* specular)
 {
-	uint32_t  x = coords.CellX;
-	uint32_t  z = coords.CellZ;
+	uint32_t  x = coords.MapX();
+	uint32_t  z = coords.MapZ();
 	LandCell* cell = LH3DIsland::GetCell(x, z);
 	if (cell == NULL)
 	{

@@ -26,7 +26,7 @@ Game3DObject* Game3DObject::Create(LH3DObject::ObjectType type)
 float Game3DObject::GetAltitudeFondation() const
 {
 	const LH3DBoundingBox& box = GetMesh()->BoundingBox;
-	float                  baseAltitude = LH3DIsland::GetAltitude(LH3DMapCoords(matrix.GetPos().x, matrix.GetPos().z));
+	float                  baseAltitude = LH3DIsland::GetAltitude(matrix.GetPos());
 	float                  minAltitude = baseAltitude;
 	for (uint32_t i = 0; i < 8; i++)
 	{
@@ -75,7 +75,7 @@ float Game3DObject::GetAltitudeFondation() const
 			break;
 		}
 		matrix.TransformPoint(corner);
-		float altitude = LH3DIsland::GetAltitude(LH3DMapCoords(corner.x, corner.z));
+		float altitude = LH3DIsland::GetAltitude(corner);
 		minAltitude = min(altitude, minAltitude);
 	}
 	return minAltitude - baseAltitude;
@@ -137,7 +137,7 @@ bool32_t Game3DObject::GetSpecialPos(unsigned long index, MapCoords& coords, flo
 		coords = MapCoords(pos);
 		if (IsStaticMorphable())
 		{
-			coords.altitude += LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z)) - matrix.GetPos().y;
+			coords.altitude += LH3DIsland::GetAltitude(pos) - matrix.GetPos().y;
 		}
 		return TRUE;
 	}
@@ -155,7 +155,7 @@ bool32_t Game3DObject::GetSpecialPos(unsigned long index, MapCoords& coords, flo
 		coords = MapCoords(pos);
 		if (IsStaticMorphable())
 		{
-			coords.altitude += LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z)) - matrix.GetPos().y;
+			coords.altitude += LH3DIsland::GetAltitude(pos) - matrix.GetPos().y;
 		}
 		return TRUE;
 	}

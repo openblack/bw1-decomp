@@ -72,7 +72,7 @@ public:
 	// BW1W120 0055d710 BW1M119 013b70f0
 	virtual uint32_t GetCreatureMimicType() { return CREATURE_MIMIC_TYPE_MOBILE_OBJECT; }
 	// BW1W120 0055d720 BW1M119 013b7140
-	virtual void PhysicsEditorCreate(int keep_altitude) { Pos.altitude = 0.0f; }
+	virtual void PhysicsEditorCreate(int keep_altitude) { Pos.SetAltitude(0.0f); }
 	// BW1W120 004d1af0 BW1M119 01247a50
 	virtual float GetHowMuchCreatureWantsToLookAtMe();
 	// BW1W120 00609330 BW1M119 01008370

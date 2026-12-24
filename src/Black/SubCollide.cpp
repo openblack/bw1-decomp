@@ -40,8 +40,8 @@ bool32_t IsSlopeTOM(long x, long z)
 SubCollideBlockPos SubCollideBlockPos::MakeSubCollideBlockPos(MapCoords& coords)
 {
 	SubCollideBlockPos blockPos;
-	blockPos.x = (coords.CellX << 3) + (coords.FractionX >> 13);
-	blockPos.z = (coords.CellZ << 3) + (coords.FractionZ >> 13);
+	blockPos.x = (coords.MapX() << 3) + (coords.BlockX() >> 13);
+	blockPos.z = (coords.MapZ() << 3) + (coords.BlockZ() >> 13);
 	return blockPos;
 }
 
@@ -101,8 +101,8 @@ SUB_COLLIDE_RESULT SubCollideBlockPos::Collide(int) const
 MapCoords SubCollideBlockPos::ToMapCoords(float altitude) const
 {
 	MapCoords coords;
-	coords.x = x * MAP_COORDS_UNITS_PER_BLOCK + MAP_COORDS_UNITS_PER_BLOCK / 2;
-	coords.z = z * MAP_COORDS_UNITS_PER_BLOCK + MAP_COORDS_UNITS_PER_BLOCK / 2;
-	coords.altitude = altitude;
+	coords.SetWholeX(x * MAP_COORDS_UNITS_PER_BLOCK + MAP_COORDS_UNITS_PER_BLOCK / 2);
+	coords.SetWholeZ(z * MAP_COORDS_UNITS_PER_BLOCK + MAP_COORDS_UNITS_PER_BLOCK / 2);
+	coords.SetAltitude(altitude);
 	return coords;
 }

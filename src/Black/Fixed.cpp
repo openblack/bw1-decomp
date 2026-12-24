@@ -273,7 +273,7 @@ void MultiMapFixed::ToBeDeleted(bool32_t delete_now)
 MapCoords MultiMapFixed::GetDoorPos()
 {
 	MapCoords pos;
-	if (Game3dObject->GetDoorPosition(&pos) == 1 && pos.x != 0 && pos.z != 0)
+	if (Game3dObject->GetDoorPosition(&pos) == 1 && pos.WholeX() != 0 && pos.WholeZ() != 0)
 	{
 		return pos;
 	}

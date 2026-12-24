@@ -122,11 +122,11 @@ void SpellForest::AdjustSpellSeedPos(MapCoords* pos)
 	if (MagicForest.Get())
 	{
 		float height = MagicForest->GetHeightHighestTree();
-		pos->altitude = pos->GetAltitude() > height ? pos->GetAltitude() : height;
+		pos->SetAltitude(pos->GetAltitude() > height ? pos->GetAltitude() : height);
 	}
 	else
 	{
-		pos->altitude = -5.0f;
+		pos->SetAltitude(-5.0f);
 	}
 }
 

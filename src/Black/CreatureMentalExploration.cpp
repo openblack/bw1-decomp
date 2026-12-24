@@ -323,7 +323,7 @@ bool32_t ClearAreaState::FindClearArea(const MapCoords& pos, Creature* creature,
 			}
 			if (clear)
 			{
-				candidate.SetToZero();
+				candidate.Clear();
 				candidate.SetMapX(p.MapX() - (Size / 2) + x);
 				candidate.SetMapZ(p.MapZ() - (Size / 2) + z);
 				candidate.SetMetersX(candidate.MetersX() + Radius / 2);
@@ -380,7 +380,7 @@ void ClearAreaState::Draw()
 		{
 			for (z = 0; z < cells; z++)
 			{
-				cell.SetToZero();
+				cell.Clear();
 				cell.SetMapX(Pos.MapX() - (cells / 2) + x);
 				cell.SetMapZ(Pos.MapZ() - (cells / 2) + z);
 				float dx = (Pos.WholeX() * MetresPerMapCell) / MAP_COORDS_UNITS_PER_CELL -

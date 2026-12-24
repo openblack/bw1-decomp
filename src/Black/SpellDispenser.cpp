@@ -56,7 +56,7 @@ void SpellDispenser::CallVirtualFunctionsForCreation(const MapCoords& coords)
 	if (!(GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
 	{
 		LHPoint pos = coords.GetLHPoint();
-		pos.y = LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z));
+		pos.y = LH3DIsland::GetAltitude(pos);
 		Vortex = PSysInterface::Create(NULL, PARTICLE_TYPE_SPELLDISPENSER_VORTEX, pos, LHPoint(0.0f, 0.0f, 0.0f), 1.0f,
 		                               PSysInterface::NET_GAME_TYPE_LOCAL);
 		if (Vortex != NULL)

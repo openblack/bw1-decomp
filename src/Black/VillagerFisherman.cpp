@@ -66,7 +66,7 @@ bool32_t Villager::FishermanArrivesAtFishing()
 bool32_t Villager::IsAtValidFishingPos()
 {
 	FishFarm* fishFarm = (FishFarm*)TargetThing;
-	if (((short*)&Pos.x)[1] == ((short*)&fishFarm->Pos.x)[1] && ((short*)&Pos.z)[1] == ((short*)&fishFarm->Pos.z)[1])
+	if (Pos.MapX() == fishFarm->Pos.MapX() && Pos.MapZ() == fishFarm->Pos.MapZ())
 	{
 		return true;
 	}

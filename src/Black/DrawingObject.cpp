@@ -575,7 +575,7 @@ long Object::MoveAnimByDist(const LH3DAnim* anim, long frame, float distance)
 
 void Ball::Draw()
 {
-	GGlobal::Global.debug.SetMessage(BALL_DEBUG_CATEGORY, "height: %.2f", Pos.altitude);
+	GGlobal::Global.debug.SetMessage(BALL_DEBUG_CATEGORY, "height: %.2f", Pos.Altitude());
 	MobileObject::Draw();
 }
 
@@ -961,7 +961,7 @@ void Creature::Draw()
 	                                                                                              : GAME_FONT_NEUTRAL);
 
 	LHPoint bubblePos = physical->Creature3d->GetMatrixBuffer()->GetPos();
-	bubblePos.y = LH3DIsland::GetAltitude(LH3DMapCoords(bubblePos.x, bubblePos.z)) + GetHeight();
+	bubblePos.y = LH3DIsland::GetAltitude(bubblePos) + GetHeight();
 	LHLinkedNode<CreatureSpeechItem*>* speech = SpeechItems.GetStart();
 	bubble->Font = bubbleFont;
 	if (speech != NULL)
@@ -1871,8 +1871,8 @@ void Living::PreDrawShear()
 		LHPoint right = Game3dObject->matrix * LHPoint(1.0f, 0.0f, 0.0f);
 		LHPoint front = Game3dObject->matrix * LHPoint(0.0f, 0.0f, 1.0f);
 		float   height = Game3dObject->matrix._42;
-		float   shearX = LH3DIsland::GetAltitude(LH3DMapCoords(right.x, right.z)) - height;
-		float   shearZ = LH3DIsland::GetAltitude(LH3DMapCoords(front.x, front.z)) - height;
+		float   shearX = LH3DIsland::GetAltitude(right) - height;
+		float   shearZ = LH3DIsland::GetAltitude(front) - height;
 		shearX = min(shearX, LIVING_MAX_SHEAR);
 		shearZ = min(shearZ, LIVING_MAX_SHEAR);
 		shearX = max(shearX, -LIVING_MAX_SHEAR);
@@ -2127,7 +2127,7 @@ void PileWood::Draw()
 	if (altitude > -GetHeight())
 	{
 		MapCoords coords = Pos;
-		coords.altitude = AltitudeZoomer.GetCurrentValue();
+		coords.SetAltitude(AltitudeZoomer.GetCurrentValue());
 		SetPositionOnMap(Game3dObject, coords, GetYAngle(), GetScale());
 
 		MobileObject::Draw();
@@ -2152,7 +2152,7 @@ void PileFood::Draw()
 		}
 
 		MapCoords coords = Pos;
-		coords.altitude = AltitudeZoomer.GetCurrentValue();
+		coords.SetAltitude(AltitudeZoomer.GetCurrentValue());
 		SetPositionOnMap(Game3dObject, coords, GetYAngle(), GetScale());
 
 		if (IsPoisoned() && GetFireEffect() == NULL)

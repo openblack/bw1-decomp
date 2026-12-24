@@ -4,7 +4,6 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For int32_t, uint16_t, uint32_t */
 
-// fabricated
 typedef uint32_t LH3DMapCoordsFull;
 
 #define MAP_COORDS_UNITS_PER_CELL  ((float)0x10000)
@@ -15,6 +14,7 @@ typedef uint32_t LH3DMapCoordsFull;
 
 struct LH3DMapCoords
 {
+protected:
 	union {
 		LH3DMapCoordsFull x; /* 0x0 */
 		struct
@@ -31,9 +31,9 @@ struct LH3DMapCoords
 			uint16_t CellZ;
 		};
 	};
-	float altitude; /* 0x8 */
 
-	// Constructors
+public:
+	float altitude; /* 0x8 */
 
 	// Inliner IL size: 62
 	// BW1W120 00441b60 BW1M119 0104cbc0
@@ -81,7 +81,7 @@ struct LH3DMapCoords
 	void SetWholeZ(long _z) { z = _z; }
 	// BW1W120 inlined BW1M119 0104d890
 	void SetAltitude(float _altitude) { altitude = _altitude; }
-	// BW1W120 0054b820 BW1M119 inlined
+	// BW1W120 inlined BW1M119 inlined
 	void SetToZero()
 	{
 		SetWholeX(0);

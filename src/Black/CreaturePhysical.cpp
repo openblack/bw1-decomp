@@ -296,15 +296,11 @@ void Creature::ShrinkDownIfNearCitadel()
 					LHPoint normal;
 					if (i == 0)
 					{
-						normal.x = -s;
-						normal.y = 0.0f;
-						normal.z = c;
+						normal.Set(-s, 0.0f, c);
 					}
 					else
 					{
-						normal.x = s;
-						normal.y = 0.0f;
-						normal.z = -c;
+						normal.Set(s, 0.0f, -c);
 					}
 					if (normal.DotProductInline(offset) < 0.0f)
 					{

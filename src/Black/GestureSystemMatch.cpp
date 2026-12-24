@@ -333,19 +333,20 @@ void GestureSystemDataList::CalculateGesturePacket(GestureSystem* system, Gestur
 		GGame::g_game->landscape.GetLHPointFromScreenCoord(&screen, &position, NULL);
 		float   distance = GGame::g_game->GetCamera()->GetDistance(position);
 		LHCoord edgeScreen;
-		edgeScreen.Set((long)(centre.X() + extent * 0.5f), (long)centre.Y());
+		edgeScreen.Set((long)(centre.X() + (extent * 0.5f)), (long)centre.Y());
 		LHPoint edge;
 		GUtils::SetPointFromScreenPointAndDistance(&edgeScreen, distance, &edge);
 		LHPoint camera;
 		GGame::g_game->GetCamera()->GetPosition(camera);
-		LHPoint centreOffset = position - camera;
-		LHPoint edgeOffset = edge - camera;
-		float   angle = GGame::g_game->GetCamera()->CalculateRotationAngleY();
-		float   cosAngle = cos(angle);
-		float   sinAngle = -sin(angle);
-		LHPoint rotatedCentre(centreOffset.x * cosAngle + centreOffset.z * sinAngle, centreOffset.y, centreOffset.z);
-		LHPoint rotatedEdge(edgeOffset.x * cosAngle + edgeOffset.z * sinAngle, edgeOffset.y, edgeOffset.z);
-		size = (float)fabs(rotatedCentre.x - rotatedEdge.x) * GESTURE_PACKET_SIZE_SCALE;
+		LHPoint centreOffset;
+		LHPoint edgeOffset;
+		centreOffset = position - camera;
+		edgeOffset = edge - camera;
+		LHMatrix rotation;
+		rotation.SetRotationY(GGame::g_game->GetCamera()->CalculateRotationAngleY());
+		rotation.TransformPoint(centreOffset);
+		rotation.TransformPoint(edgeOffset);
+		size = (float)fabs(centreOffset.x - edgeOffset.x) * GESTURE_PACKET_SIZE_SCALE;
 		break;
 	}
 	default:
@@ -353,6 +354,6 @@ void GestureSystemDataList::CalculateGesturePacket(GestureSystem* system, Gestur
 		size = 1.0f;
 		break;
 	}
-	packet->Size = size;
 	packet->Position = position;
+	packet->Size = size;
 }

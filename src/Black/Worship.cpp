@@ -302,7 +302,7 @@ MapCoords WorshipSite::GetSpellIconPosFromSlot(unsigned long slot, float extra_r
 	GetSpecialPos(slot, &pos);
 	if (extra_radius > 0.0f)
 	{
-		pos.altitude = 0.0f;
+		pos.SetAltitude(0.0f);
 		float angle = GUtils::Get3DAngleFromXZ(Pos, pos);
 		pos += GUtils::GetPosFromAngle(angle, extra_radius);
 	}
@@ -1215,7 +1215,7 @@ bool32_t WorshipSite::GetSpecialPos(uint32_t index, MapCoords* pos)
 	{
 		LHPoint point;
 		Game3dObject->GetSpecialPos(index, point);
-		float altitude = point.y - LH3DIsland::GetAltitude(LH3DMapCoords(point.x, point.z));
+		float altitude = point.y - LH3DIsland::GetAltitude(point);
 		pos->SetWholeX((long)(point.x * MAP_COORDS_UNITS_PER_CELL / MAP_COORDS_METRES_PER_CELL));
 		pos->SetWholeZ((long)(point.z * MAP_COORDS_UNITS_PER_CELL / MAP_COORDS_METRES_PER_CELL));
 		pos->SetAltitude(altitude);

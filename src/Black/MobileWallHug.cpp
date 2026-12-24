@@ -572,8 +572,8 @@ int MobileWallHug::MoveTo()
 		break;
 	case MOVE_TO_STATES_FINAL_STEP: {
 		MapCoords pos = Pos;
-		pos.x = GetDestPos()->x;
-		pos.z = GetDestPos()->z;
+		pos.SetWholeX(GetDestPos()->WholeX());
+		pos.SetWholeZ(GetDestPos()->WholeZ());
 		MoveMapObject(pos);
 		return 10;
 	}
@@ -581,8 +581,8 @@ int MobileWallHug::MoveTo()
 		if (AreWeThere(0.0f) == 1)
 		{
 			MapCoords pos = Pos;
-			pos.x = GetDestPos()->x;
-			pos.z = GetDestPos()->z;
+			pos.SetWholeX(GetDestPos()->WholeX());
+			pos.SetWholeZ(GetDestPos()->WholeZ());
 			MoveMapObject(pos);
 			return 10;
 		}
@@ -600,13 +600,13 @@ int MobileWallHug::MoveTo()
 			InitStepsXZ();
 		}
 		MapCoords pos = Pos;
-		pos.x += step.x;
-		pos.z += step.z;
+		pos.AddToWholeX(step.x);
+		pos.AddToWholeZ(step.z);
 		result = MoveMapObject(pos);
 		if (AreWeThere(0.0f) == 1)
 		{
 			MoveState = MOVE_TO_STATES_FINAL_STEP;
-			step.Init(Pos.x - goal.x, Pos.z - goal.z, 0.0f);
+			step.Init(Pos.WholeX() - goal.WholeX(), Pos.WholeZ() - goal.WholeZ(), 0.0f);
 		}
 		break;
 	}
@@ -621,7 +621,7 @@ int MobileWallHug::MoveTo()
 		if (AreWeThere(0.0f) == 1)
 		{
 			MoveState = MOVE_TO_STATES_FINAL_STEP;
-			step.Init(Pos.x - goal.x, Pos.z - goal.z, 0.0f);
+			step.Init(Pos.WholeX() - goal.WholeX(), Pos.WholeZ() - goal.WholeZ(), 0.0f);
 		}
 		break;
 	case MOVE_TO_STATES_ORBIT_CW: {
@@ -638,14 +638,14 @@ int MobileWallHug::MoveTo()
 		if (AreWeThere(0.0f) == 1)
 		{
 			MoveState = MOVE_TO_STATES_FINAL_STEP;
-			step.Init(Pos.x - goal.x, Pos.z - goal.z, 0.0f);
+			step.Init(Pos.WholeX() - goal.WholeX(), Pos.WholeZ() - goal.WholeZ(), 0.0f);
 			break;
 		}
 		float limit = (float)turns * (1.0f / 0x4000) * (float)turns;
 		if (Pos.GetMetresDistanceSq(goal) < limit)
 		{
-			float dz = (float)Pos.z - (float)goal.z;
-			float dx = (float)Pos.x - (float)goal.x;
+			float dz = (float)Pos.WholeZ() - (float)goal.WholeZ();
+			float dx = (float)Pos.WholeX() - (float)goal.WholeX();
 			if (step.x * dz - step.z * dx < 0.0f && dx * step.x + dz * step.z < 0.0f)
 			{
 				InitStepsXZSetAngle(GUtils::GetAngleFromXZ(circle_hug_info.GetObjCoords(), Pos));
@@ -679,14 +679,14 @@ int MobileWallHug::MoveTo()
 		if (AreWeThere(0.0f) == 1)
 		{
 			MoveState = MOVE_TO_STATES_FINAL_STEP;
-			step.Init(Pos.x - goal.x, Pos.z - goal.z, 0.0f);
+			step.Init(Pos.WholeX() - goal.WholeX(), Pos.WholeZ() - goal.WholeZ(), 0.0f);
 			break;
 		}
 		float limit = (float)turns * (1.0f / 0x4000) * (float)turns;
 		if (Pos.GetMetresDistanceSq(goal) < limit)
 		{
-			float dz = (float)Pos.z - (float)goal.z;
-			float dx = (float)Pos.x - (float)goal.x;
+			float dz = (float)Pos.WholeZ() - (float)goal.WholeZ();
+			float dx = (float)Pos.WholeX() - (float)goal.WholeX();
 			if (step.x * dz - step.z * dx > 0.0f && dx * step.x + dz * step.z < 0.0f)
 			{
 				InitStepsXZSetAngle(GUtils::GetAngleFromXZ(circle_hug_info.GetObjCoords(), Pos));
@@ -717,13 +717,13 @@ int MobileWallHug::MoveTo()
 			break;
 		}
 		MapCoords pos = Pos;
-		pos.x += step.x;
-		pos.z += step.z;
+		pos.AddToWholeX(step.x);
+		pos.AddToWholeZ(step.z);
 		result = MoveMapObject(pos);
 		if (AreWeThere(0.0f) == 1)
 		{
 			MoveState = MOVE_TO_STATES_FINAL_STEP;
-			step.Init(Pos.x - goal.x, Pos.z - goal.z, 0.0f);
+			step.Init(Pos.WholeX() - goal.WholeX(), Pos.WholeZ() - goal.WholeZ(), 0.0f);
 			break;
 		}
 		float distSq = circle_hug_info.GetObjCoords().GetMetresDistanceSq(Pos);
@@ -760,8 +760,8 @@ int MobileWallHug::SimpleMoveTo()
 	int       result = 1;
 	MapCoords pos = Pos;
 	GetDestPos();
-	pos.x += step.x;
-	pos.z += step.z;
+	pos.AddToWholeX(step.x);
+	pos.AddToWholeZ(step.z);
 	if (MoveMapObject(pos) == OBJECT_MOVE_RESULT_CHANGED_CELL)
 	{
 		result = OBJECT_MOVE_RESULT_CHANGED_CELL;
@@ -844,7 +844,7 @@ int MobileWallHug::MoveToWander(const MapCoords* centre, long min_dist, long max
 int MobileWallHug::MoveByStep(int& direction)
 {
 	MapCoords pos = Pos;
-	MapCoords next((long)(pos.x + step.x), (long)(pos.z + step.z), pos.Altitude());
+	MapCoords next((long)(pos.WholeX() + step.x), (long)(pos.WholeZ() + step.z), pos.Altitude());
 	return MoveMapObject(next);
 }
 
@@ -1340,7 +1340,7 @@ inline bool IsLandscapeBlocker(NewCollide::Obj* obj)
 
 int MobileWallHug::MoveToCircleHug()
 {
-	MapCoords next((long)(Pos.x + step.x), (long)(Pos.z + step.z), Pos.Altitude());
+	MapCoords next((long)(Pos.WholeX() + step.x), (long)(Pos.WholeZ() + step.z), Pos.Altitude());
 	if (next.MapX() != Pos.MapX() || next.MapZ() != Pos.MapZ())
 	{
 		InitStepsXZ();

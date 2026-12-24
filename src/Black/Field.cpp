@@ -440,7 +440,7 @@ bool32_t Field::ToggleFieldCrop(const MapCoords& coords, const GMobileStaticInfo
 	for (crop = dynamic_cast<MobileStatic*>(coords.FindType((OBJECT_TYPE)info->type, NULL)); crop != NULL;
 	     crop = dynamic_cast<MobileStatic*>(coords.FindType((OBJECT_TYPE)info->type, crop)))
 	{
-		if (abs((int)(crop->Pos.x - coords.x)) < 0x1000 && abs((int)(crop->Pos.z - coords.z)) < 0x1000 &&
+		if (abs(crop->Pos.WholeX() - coords.WholeX()) < 0x1000 && abs(crop->Pos.WholeZ() - coords.WholeZ()) < 0x1000 &&
 		    crop->info == info && crop->GetYAngle() == y_angle && crop->GetScale() == scale)
 		{
 			crop->ToBeDeleted(false);
