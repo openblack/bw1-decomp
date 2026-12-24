@@ -762,8 +762,10 @@ long       LH3DWetFeet::g_feet_count = 0;
 LH3DColor* LH3DWetFeet::g_list_color = NULL;
 float*     LH3DWetFeet::g_list_uv = NULL;
 long*      LH3DWetFeet::g_list_index = NULL;
-int        g_wet_feet_time = 0;
+// BW1W120 00eb9988 BW1M119 011c27e0 (LHCombined Release)
+int g_wet_feet_time = 0;
 
+// BW1W120 00c38230 BW1M119 011ce89c (LHCombined Release)
 static LH3DWetFeetSprite g_wet_feet_sprites[] = {
 	{0, 0.0f, 0.0f, 2.0f},   //
 	{2, 0.25f, 0.0f, 1.0f},  //
@@ -787,6 +789,7 @@ static LH3DWetFeetSprite g_wet_feet_sprites[] = {
 	{4, 0.5f, 0.0f, 1.0f},   {0, 0.875f, 0.0f, 1.0f},
 #endif
 };
+// BW1W120 00c38350 BW1M119 011ce9bc (LHCombined Release)
 static float g_wet_feet_uv[2][LH3D_WET_FEET_VERTICES_PER_FOOT][2] = {
 	{{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}},
 	{{0.0f, 1.0f}, {1.0f, 1.0f}, {1.0f, 0.0f}, {0.0f, 0.0f}},
@@ -837,6 +840,7 @@ void LH3DWetFeet::Add(LHPoint* pos, float heading, float size, long creature_typ
 	{
 		return;
 	}
+	// BW1W120 00eaa390 BW1M119 011f2450 (LHCombined Release)
 	static LHPoint corners[LH3D_WET_FEET_VERTICES_PER_FOOT] = {
 		LHPoint(-LH3D_WET_FEET_CORNER, 0.0f, LH3D_WET_FEET_CORNER),
 		LHPoint(LH3D_WET_FEET_CORNER, 0.0f, LH3D_WET_FEET_CORNER),
@@ -845,6 +849,7 @@ void LH3DWetFeet::Add(LHPoint* pos, float heading, float size, long creature_typ
 	};
 	bool32_t aprilFool = false;
 #if !defined(VERSION_BW1WCI)
+	// BW1W120 00c38390 BW1M119 011c27e8 (LHCombined Release)
 	static bool32_t s_first = true;
 	s_first = false;
 	{
@@ -977,10 +982,11 @@ void LH3DWetFeet::Draw()
 	}
 }
 
-LHPoint       LH3DFeetShadow::g_vertex_list[LH3D_FEET_SHADOW_VERTICES];
-LH3DColor     LH3DFeetShadow::g_list_color[LH3D_FEET_SHADOW_VERTICES];
-float         LH3DFeetShadow::g_list_uv[LH3D_FEET_SHADOW_VERTICES * 2];
-long          LH3DFeetShadow::g_list_index[LH3D_FEET_SHADOW_INDICES];
+LHPoint   LH3DFeetShadow::g_vertex_list[LH3D_FEET_SHADOW_VERTICES];
+LH3DColor LH3DFeetShadow::g_list_color[LH3D_FEET_SHADOW_VERTICES];
+float     LH3DFeetShadow::g_list_uv[LH3D_FEET_SHADOW_VERTICES * 2];
+long      LH3DFeetShadow::g_list_index[LH3D_FEET_SHADOW_INDICES];
+// BW1W120 00eaa1a0 BW1M119 011f225c (LHCombined Release)
 LHPoint       g_feet_shadow_light;
 LHPoint       g_left(-1.0f, 0.0f, 1.0f);
 LHPoint       g_right(1.0f, 0.0f, -1.0f);
@@ -1018,8 +1024,10 @@ static inline void InitialiseFeetShadowQuads(const float (*uv)[2])
 
 void LH3DFeetShadow::Open()
 {
+	// BW1W120 00c38394 BW1M119 011c27d8 (LHCombined Release)
 	static bool32_t s_first = true;
-	static float    s_uv[4][2] = {
+	// BW1W120 00c38398 BW1M119 011ce9fc (LHCombined Release)
+	static float s_uv[4][2] = {
 		{0.0f, 0.0f},
 		{1.0f, 0.0f},
 		{1.0f, 1.0f},
@@ -2463,6 +2471,7 @@ void EclairagePublic::DrawAllPre()
 	}
 	EclairagePublic* light = g_first;
 	g_alpha = LH3DSky::ComputeAlphaEclairagePublique() * 0.5f;
+	// BW1W120 00eb99c0 BW1M119 011c27d0 (LHCombined Release)
 	static uint8_t* specular = NULL;
 	if (specular == NULL)
 	{
@@ -2493,8 +2502,10 @@ void EclairagePublic::DrawAllFinal()
 	{
 		return;
 	}
+	// BW1W120 00eb99c4 BW1M119 011c27c8 (LHCombined Release)
 	static int time = 0;
 	time += LH3DTech::g_game_time_inc;
+	// BW1W120 00c383c8 BW1M119 011c27c0 (LHCombined Release)
 	static int period = ECLAIRAGE_PUBLIC_FRAME_PERIOD;
 	if (time > period)
 	{
@@ -2558,6 +2569,7 @@ void EclairagePublic::DrawAllPost()
 	{
 		return;
 	}
+	// BW1W120 00eb99c8 BW1M119 011c27b8 (LHCombined Release)
 	static uint8_t* diffuse = NULL;
 	if (diffuse == NULL)
 	{
@@ -2609,6 +2621,7 @@ struct LH3DDetailSettings
 	bool32_t      UseLowLandscapeResolution[LH3D_DETAIL_COUNT];
 };
 
+// BW1W120 009a3704 BW1M119 011aaf48 (LHCombined Release)
 static const LH3DDetailSettings s_detail_settings = {
 	{2000, 3000, 4000, 5000, 5000, 5000, 5000},
 	{true, true, true, true, true, true, true},
@@ -2967,8 +2980,10 @@ void GlowVillager::AddGlow(LHPoint* pos, float size)
 
 void GlowVillager::SetNewFrame()
 {
+	// BW1W120 00c383d4 BW1M119 011c27b0 (LHCombined Release)
 	static long period = GLOW_VILLAGER_FRAME_PERIOD;
 	g_count = 0;
+	// BW1W120 00eb99ec BW1M119 011c27a8 (LHCombined Release)
 	static long time = 0;
 	time += LH3DTech::g_game_time_inc;
 	if (time > period)
@@ -3374,6 +3389,7 @@ RootsPile::RootsPile(LH3DObject* object, long mesh)
 
 void RootsPile::Init(const LHPoint& pos, float angle, float scale, long mesh)
 {
+	// BW1W120 00eb9a04 BW1M119 011c27a0 (LHCombined Release)
 	static LH3DMesh* pileMesh = NULL;
 	if (pileMesh == NULL)
 	{
@@ -3465,7 +3481,9 @@ void SuperVillager::ReleaseThisOne(LH3DAnimatedObject* object)
 	}
 }
 
-LHPoint  g_caca_intro(0.0f, 0.0f, 0.0f);
+// BW1W120 00ea9f30 BW1M119 011f1e24 (LHCombined Release)
+LHPoint g_caca_intro(0.0f, 0.0f, 0.0f);
+// BW1W120 00eb9a0c BW1M119 011f1e20 (LHCombined Release)
 bool32_t g_b_caca_intro = false;
 
 void SuperVillager::DrawAll()
@@ -3545,6 +3563,7 @@ void SuperVillager::Draw()
 			worldMatrix.RotateY(Heading - objectHeading);
 		}
 	}
+	// BW1W120 00c383d8 BW1M119 011c2798 (LHCombined Release)
 	static long blend_time = SUPER_VILLAGER_BLEND_TIME;
 	if (LastAnim == NULL)
 	{
@@ -3999,6 +4018,7 @@ void InfluenceCircle::Draw(bool32_t world_space)
 		g_material->Flags |= LH3DMaterial::FLAG_DOUBLE_SIDED;
 		g_material->Flags |= LH3DMaterial::FLAG_NEED_TILLING;
 	}
+	// BW1W120 00eb9a40 BW1M119 011c2790 (LHCombined Release)
 	static long time = 0;
 	time = (time + LH3DTech::GetGameTimeInc()) % INFLUENCE_CIRCLE_ANIM_PERIOD;
 	alpha = RGBA_MAKE(0, 0, 0, alpha);
@@ -4396,6 +4416,7 @@ bool32_t Eureka::Draw()
 			                  0.0f, EUREKA_TEXT_DEPTH);
 		}
 	}
+	// BW1W120 00eb9a70 BW1M119 011c2788 (LHCombined Release)
 	static LH3DObject* bulb = NULL;
 	if (bulb == NULL)
 	{
@@ -4502,8 +4523,11 @@ void CheveauxDeFeu::ComputePos(LHPoint* pos)
 
 void CheveauxDeFeu::Draw()
 {
+	// BW1W120 00eb9a78 BW1M119 011c2780 (LHCombined Release)
 	static long timer = 0;
+	// BW1W120 00c383e0 BW1M119 011c2778 (LHCombined Release)
 	static long stopTime = 500;
+	// BW1W120 00c383e4 BW1M119 011c2770 (LHCombined Release)
 	static long fadeTime = 1000;
 	if (State == CHEVEAUX_DE_FEU_STATE_GONE)
 	{
@@ -4521,6 +4545,7 @@ void CheveauxDeFeu::Draw()
 		}
 		if (State == CHEVEAUX_DE_FEU_STATE_FADING)
 		{
+			// BW1W120 00c383e8 BW1M119 011c2768 (LHCombined Release)
 			static long minAlpha = 50;
 			Sprites->colour =
 				RGBA_MAKE(0xff, 0xff, 0xff, (long)((float)timer / fadeTime * (0xff - minAlpha) + minAlpha));
@@ -4710,8 +4735,10 @@ void ResetAllWhenLandscapeChange()
 }
 
 DansLesNuages* DansLesNuages::g_first = NULL;
-long           MIN_TIME_DLN = 0;
-long           MAX_TIME_DLN = DANS_LES_NUAGES_MAX_TIME;
+// BW1W120 00eb9a94 BW1M119 011f1dbc (LHCombined Release)
+long MIN_TIME_DLN = 0;
+// BW1W120 00c383ec BW1M119 011ceaa4 (LHCombined Release)
+long MAX_TIME_DLN = DANS_LES_NUAGES_MAX_TIME;
 
 bool32_t DansLesNuages::Draw()
 {
@@ -5032,8 +5059,9 @@ long          HowManyPeople::g_count = 0;
 int           HowManyPeople::g_time = 0;
 LH3DMaterial* HowManyPeople::g_material = NULL;
 int           HowManyPeople::g_alpha = LH3D_COLOR_OPAQUE;
-float         caca_scale = 1.0f;
-LHPoint       HowManyPeople::g_dir(1.0f, 0.0f, 0.0f);
+// BW1W120 00c383f4 BW1M119 011ceaac (LHCombined Release)
+float   caca_scale = 1.0f;
+LHPoint HowManyPeople::g_dir(1.0f, 0.0f, 0.0f);
 
 void HowManyPeople::KnockKnock()
 {
@@ -5117,6 +5145,7 @@ void HowManyPeople::Draw(long max_people, long people, LHPoint* pos)
 			g_sprites[spriteIndex].SetSize(HOW_MANY_PEOPLE_SIZE);
 		}
 	}
+	// BW1W120 00c383f8 BW1M119 011c2760 (LHCombined Release)
 	static float spacing = HOW_MANY_PEOPLE_SPACING;
 	LHPoint      start = g_dir;
 	start *= -max_people * 0.5f;
@@ -5242,6 +5271,7 @@ long           GWater::g_count_activated_circle = 0;
 #ifndef VERSION_BW1W100
 void GWater::Process(LHPoint* pos)
 {
+	// BW1W120 00ea9ed0 BW1M119 011e3d80 (LHCombined Release)
 	static LHPoint origin(0.0f, 0.0f, 0.0f);
 	Time += LH3DTech::g_game_time_inc;
 	if (pos->y < GWATER_TOUCH_HEIGHT && Time > GWATER_TOUCH_PERIOD)
