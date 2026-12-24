@@ -1245,13 +1245,13 @@ void Creature::FinishActionSuccessfully()
 	    mind->agenda.CurrentPlan.ActivityObject != NULL && mind->agenda.CurrentPlan.ActivityObject->Pointer != NULL &&
 	    mind->agenda.CurrentPlan.ActivityObject->Pointer->IsTown())
 	{
-		Town* town = dynamic_cast<Town*>(mind->agenda.CurrentPlan.ActivityObject->Pointer);
+		Town* town = dynamic_cast<Town*>(mind->agenda.CurrentPlan.ActivityObject->GetPointer());
 		if (town != NULL && mind->TownDesireToHelp > TOWN_DESIRE_INFO_NONE &&
 		    mind->TownDesireToHelp < TOWN_DESIRE_INFO_LAST)
 		{
 			mind->agenda.GameTurnLastPlanDecided = GGame::g_game->data.GameTurn;
-			if (town->GetRawDesire(mind->TownDesireToHelp) > mind->TownDesireToHelpLevel &&
-			    mind->NumTimesTownDesireHelped <= GAME_RAND(1284, 2) + 2 &&
+			float desire = town->GetRawDesire(mind->TownDesireToHelp);
+			if (desire > mind->TownDesireToHelpLevel && mind->NumTimesTownDesireHelped <= GAME_RAND(1284, 2) + 2 &&
 			    mind->TownDesireToHelp != TOWN_DESIRE_INFO_FOR_RELAXATION)
 			{
 				mind->NumTimesTownDesireHelped++;
@@ -1287,7 +1287,7 @@ void Creature::FinishActionSuccessfully()
 	float howNiceChange = CreatureActionInfo::GetInfo()[action].HowNiceChange;
 	if (howNiceChange != 0.0f && mind->agenda.CurrentPlan.ObjectToActOn != NULL)
 	{
-		Creature* creature = dynamic_cast<Creature*>(mind->agenda.CurrentPlan.ObjectToActOn->Pointer);
+		Creature* creature = dynamic_cast<Creature*>(mind->agenda.CurrentPlan.ObjectToActOn->GetPointer());
 		if (creature != NULL)
 		{
 			mind->UpdateHowNiceIsCreature(creature, howNiceChange);
@@ -1516,8 +1516,8 @@ void Creature::UpdateOnCompletion()
 	{
 		CREATURE_ACTION action = mind->agenda.CurrentPlan.creature_action;
 		mind->PreviousActions.TurnsSinceLastDone[action] = 0;
-		mind->agenda.MinSecondsPerformingActionToLearn =
-			CreatureActionInfo::GetInfo()[action].MinSecondsPerformingActionToLearn;
+		float minSeconds = CreatureActionInfo::GetInfo()[action].MinSecondsPerformingActionToLearn;
+		mind->agenda.MinSecondsPerformingActionToLearn = minSeconds;
 	}
 }
 
