@@ -3569,7 +3569,9 @@ Black/WorshipTotem.cpp:
 	.rdata      start:0x00A1DB84 end:0x00A1E4BC
 	.rdata$r    start:0x00A3A790 end:0x00A3A7F4
 	.CRT$XCU    start:0x00A47B2C end:0x00A47B44 align:4
-	.data       start:0x00CA5CC0 end:0x00CA5CF8
+	.data       start:0x00CA5CC0 end:0x00CA5CCE align:4
+	.data       start:0x00CA5CCE end:0x00CA5CD0 skip
+	.data       start:0x00CA5CD0 end:0x00CA5CF8 align:4
 	.bss        start:0x00E4DC8C end:0x00E4DCA0
 
 Black/ZipData.cpp:
