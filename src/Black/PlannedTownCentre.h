@@ -31,6 +31,11 @@ public:
 
 	// Static methods
 
+#ifndef VERSION_BW1W100
+	// BW1W120 00744490 BW1M119 null
+	static PlannedTownCentre* CreateNoInit(const MapCoords& coords, const GAbodeInfo* info, Town* town, float y_angle,
+	                                       float scale);
+#endif
 	// BW1W120 007444d0 BW1M119 015638e0
 	static PlannedTownCentre* Create(const MapCoords& coords, const GAbodeInfo* info, Town* town, float y_angle,
 	                                 float scale);
