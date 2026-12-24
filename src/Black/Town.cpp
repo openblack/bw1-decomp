@@ -95,7 +95,7 @@ GTownInfo GTownInfo::Definitions[1];
 
 uint32_t Town::CheckSum;
 
-Town::Town() : next(NULL), NearestTown(NULL), playtime(NULL), town_centre(NULL), field_0xea8(0)
+Town::Town() : NearestTown(NULL), playtime(NULL), town_centre(NULL), field_0xea8(0)
 {
 	SetToZero();
 }
@@ -107,7 +107,7 @@ Town::Town(const MapCoords& coords, const GTownInfo* info, GPlayer* player, TRIB
 Town::Town(const MapCoords& coords, const GTownInfo* info, GPlayer* player, TRIBE_TYPE tribe_type, char* name,
            unsigned long id, bool32_t zero_base_influence)
 #endif
-	: Container(coords, info, player), next(NULL), NearestTown(NULL), playtime(NULL), town_centre(NULL), field_0xea8(0)
+	: Container(coords, info, player), NearestTown(NULL), playtime(NULL), town_centre(NULL), field_0xea8(0)
 {
 	SetToZero();
 	belief.Init(this);

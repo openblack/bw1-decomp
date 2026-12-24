@@ -4,6 +4,8 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t */
 
+#include <Lionhead/LHLib/ver5.0/LHListNode.h> /* For LHListNode */
+
 #include "MobileStatic.h" /* For struct MobileStatic */
 
 #define MAGIC_TELEPORT_RADIUS_METRES 6.0f
@@ -40,7 +42,7 @@ struct LivingDestPosPair
 class MagicTeleport : public MobileStatic
 {
 public:
-	MagicTeleport*                  next;
+	LHListNode<MagicTeleport>       next;
 	LHLinkedList<LivingDestPosPair> LivingMapCoordsPairs; /* 0x8c */
 	Reaction*                       TeleportReaction;
 	PSysInterface*                  PSys;
