@@ -3410,7 +3410,7 @@ int Creature::SubStatePerformKick()
 		return CREATURE_SUB_STATE_RESULT_CONTINUE;
 	}
 	CreatureSubActionAgenda* agenda = &mind->agenda.SubActionAgenda;
-	Object* object = dynamic_cast<Object*>(agenda->SubActions[agenda->CurrentSubAction].Belief->Pointer);
+	Object*                  object = dynamic_cast<Object*>(agenda->GetObjectArgument()->GetPointer());
 	if (object != physical->ObjectCarried && !(object->Flags & GAME_THING_WITH_POS_FLAG_UNAVAILABLE_FOR_STATE_CHANGE) &&
 	    object != NULL)
 	{
