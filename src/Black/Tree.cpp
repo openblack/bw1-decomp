@@ -1038,9 +1038,5 @@ float Tree::ApplyWaterSpell(SpellWater* spell)
 			}
 		}
 	}
-#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-	return 1.5f;
-#else
 	return 1.0f;
-#endif
 }
