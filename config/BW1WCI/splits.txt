@@ -3511,6 +3511,8 @@ Black/ZipData.cpp:
 
 Black/ChallengeRoom.cpp:
 	.text       start:0x00799800 end:0x0079D860
+	.rdata      start:0x00A0E5EC end:0x00A0E648
+	.rdata$r    start:0x00A2AEA0 end:0x00A2AF20
 	.CRT$XCU    start:0x00A37398 end:0x00A373A8 align:4
 	.data       start:0x00C98330 end:0x00C985FC
 	.bss        start:0x00E554F0 end:0x00E5952C
@@ -3523,24 +3525,24 @@ Black/ChallengeRoomCamera.cpp:
 
 Black/CreatureRoom.cpp:
 	.text       start:0x0079EAE0 end:0x007A2900
-	.rdata      start:0x00A0E5EC end:0x00A0E724
-	.rdata$r    start:0x00A2AEA0 end:0x00A2B02C
+	.rdata      start:0x00A0E648 end:0x00A0E724
+	.rdata$r    start:0x00A2AF20 end:0x00A2B02C
 	.CRT$XCU    start:0x00A373AC end:0x00A373C0 align:4
 	.data       start:0x00C9A3F0 end:0x00C9ACCC
-	.bss        start:0x00E59530 end:0x00E6A300
+	.bss        start:0x00E59530 end:0x00E6A2EC
 
 Black/CreatureRoomCamera.cpp:
 	.text       start:0x007A2900 end:0x007A3BD0
 	.rdata      start:0x00A0E724 end:0x00A0E75C
 	.CRT$XCU    start:0x00A373C0 end:0x00A373D8 align:4
-	.data       start:0x00C9ACCC end:0x00C9AD10
-	.bss        start:0x00E6A300 end:0x00E6A324
+	.data       start:0x00C9ACCC end:0x00C9AE30
+	.bss        start:0x00E6A2F0 end:0x00E6A324
 
 Black/CreditsRoom.cpp:
 	.text       start:0x007A3BD0 end:0x007A6160
 	.rdata      start:0x00A0E75C end:0x00A0E7B0
 	.rdata$r    start:0x00A2B030 end:0x00A2B07C
-	.data       start:0x00C9AD10 end:0x00C9B890
+	.data       start:0x00C9AE30 end:0x00C9B890
 	.bss        start:0x00E6A324 end:0x00E8A7DC
 
 Black/GameOptionsRoom.cpp:

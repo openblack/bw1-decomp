@@ -2694,6 +2694,11 @@ add_relocations:
     type: x86_abs32
     target: '?g_circle@GWater@@2PAUCircle@1@A'
     addend: 0xE00C
+# CreatureRoom::CreatureRoom's loop over Names stops at its end.
+  - source: 0x0070DE19
+    type: x86_abs32
+    target: '?Names@CreatureRoomScreenShots@@2PAY0PK@GA'
+    addend: 0x9C4
 # libcpmt's string.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list.
   - source: 0x00729250
     type: x86_abs32

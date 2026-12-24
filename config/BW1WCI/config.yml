@@ -401,6 +401,8 @@ block_relocations:
 # CreatureRoom: the 0x00FF0000 immediate in ApplyCitadelColoring, CreatureRoom::InitEngine read as addresses inside NewCols.
   - source: 0x0079EDC6
   - source: 0x007A07E0
+# CreatureRoom::InitEngine's light colour 0x404040 is an immediate, not a pointer into Abode::RemoveDamage.
+  - source: 0x007A0913
 # SaveGameRoom: the 0x01000000 immediate in SaveGameRoom::CreateSaveGameFiles read as addresses inside NewCols.
   - source: 0x007AAF3B
   - source: 0x007AAF99
@@ -2236,6 +2238,11 @@ add_relocations:
   - source: 0x00797FC0
     type: x86_rel32
     target: '?PlaceObjectInMagicHand@GInterface@@QAEHPAVObject@@@Z'
+# CreatureRoom::CreatureRoom's loop over Names stops at its end.
+  - source: 0x0079EC29
+    type: x86_abs32
+    target: '?Names@CreatureRoomScreenShots@@2PAY0PK@GA'
+    addend: 0x9C4
 # CreatureRoom: references from code no function symbol covers.
   - source: 0x0079F6C9
     type: x86_abs32
