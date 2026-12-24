@@ -72,7 +72,7 @@ Lionhead/LHMultiplayer/ver4.0/LHFileDownload.cpp:
 
 Lionhead/LHMultiplayer/ver4.0/LHHttp.cpp:
 	.text       start:0x10008F90 end:0x1000C4B0
-	.text$x     start:0x1004F0D0 end:0x1004F1C0
+	.text$x     start:0x1004F0D0 end:0x1004F1C0 align:16
 	.rdata      start:0x100505E4 end:0x10050634
 	.xdata$x    start:0x10052868 end:0x10052980
 	.CRT$XCU    start:0x10061018 end:0x1006101C align:4

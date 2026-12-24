@@ -56,7 +56,7 @@ LH_FILE_DOWNLOAD_RETURNS LHFileDownload::DownloadFile(char* host, unsigned short
 	State = LH_FILE_DOWNLOAD_STATE_IDLE;
 	if (Filename == NULL)
 	{
-		Filename = new char[LH_FILE_DOWNLOAD_FILENAME_LENGTH];
+		Filename = new char[400];
 	}
 	StopDownload();
 	strcpy(Filename, local_file);
@@ -92,7 +92,7 @@ LH_FILE_DOWNLOAD_RETURNS LHFileDownload::DownloadFile(char* host, unsigned short
 
 float LHFileDownload::GetPercentageDownloaded()
 {
-	if (TotalSize == (unsigned long)-1)
+	if (TotalSize == LH_FILE_DOWNLOAD_SIZE_UNKNOWN)
 	{
 		return 0.0f;
 	}
@@ -154,16 +154,17 @@ LH_FILE_DOWNLOAD_RETURNS LHFileDownload::Refresh()
 
 		switch (Http->SendRequestAsync())
 		{
+		case LH_HTTP_STATUS_SENDING:
+			State = LH_FILE_DOWNLOAD_STATE_SENDING_REQUEST;
+			return LH_FILE_DOWNLOAD_IN_PROGRESS;
 		case LH_HTTP_STATUS_TIMED_OUT:
 			State = LH_FILE_DOWNLOAD_STATE_IDLE;
 			StopDownload();
 			return LH_FILE_DOWNLOAD_TIMED_OUT;
-		case LH_HTTP_STATUS_SENDING:
-			State = LH_FILE_DOWNLOAD_STATE_SENDING_REQUEST;
-			return LH_FILE_DOWNLOAD_IN_PROGRESS;
 		case LH_HTTP_STATUS_REQUEST_SENT:
 			State = LH_FILE_DOWNLOAD_STATE_RECEIVING_HEADER;
 			return LH_FILE_DOWNLOAD_IN_PROGRESS;
+		case LH_HTTP_STATUS_SEND_FAILED:
 		default:
 			State = LH_FILE_DOWNLOAD_STATE_IDLE;
 			StopDownload();
@@ -174,58 +175,59 @@ LH_FILE_DOWNLOAD_RETURNS LHFileDownload::Refresh()
 	{
 		switch (Http->ReceiveHeaderAsync())
 		{
-		case LH_HTTP_STATUS_TIMED_OUT:
-			State = LH_FILE_DOWNLOAD_STATE_IDLE;
-			StopDownload();
-			return LH_FILE_DOWNLOAD_TIMED_OUT;
 		case LH_HTTP_STATUS_RECEIVING_HEADER:
 			State = LH_FILE_DOWNLOAD_STATE_RECEIVING_HEADER;
 			return LH_FILE_DOWNLOAD_IN_PROGRESS;
 		case LH_HTTP_STATUS_HEADER_RECEIVED:
-			break;
-		default:
-			State = LH_FILE_DOWNLOAD_STATE_IDLE;
-			StopDownload();
-			return LH_FILE_DOWNLOAD_REQUEST_FAILED;
-		}
-
-		Http->GetHeader(HeaderStatus);
-		if (HeaderStatus.Status != LH_HTTP_CODE_OK &&
-		    (Resume != true || HeaderStatus.Status != LH_HTTP_CODE_PARTIAL_CONTENT))
-		{
-			if (HeaderStatus.Status >= LH_HTTP_CODE_MULTIPLE_CHOICES &&
-			    HeaderStatus.Status < LH_HTTP_CODE_BAD_REQUEST && HeaderStatus.Location != NULL)
+			Http->GetHeader(HeaderStatus);
+			if (HeaderStatus.Status == LH_HTTP_CODE_OK ||
+			    (Resume == true && HeaderStatus.Status == LH_HTTP_CODE_PARTIAL_CONTENT))
+			{
+				HeaderStatus.Reset();
+				TotalSize = HeaderStatus.ContentLength;
+				BytesReceived = 0;
+				BytesDownloaded = 0;
+				if (TotalSize != LH_FILE_DOWNLOAD_SIZE_UNKNOWN)
+				{
+					GetDiskFreeSpace(NULL, &sectorsPerCluster, &bytesPerSector, &freeClusters, &totalClusters);
+					unsigned long sectors = LH_FILE_DOWNLOAD_ROUND_UP(BytesDownloaded, bytesPerSector);
+					if (LH_FILE_DOWNLOAD_ROUND_UP(sectors, sectorsPerCluster) >= freeClusters)
+					{
+						Http->Close();
+						delete Http;
+						Http = NULL;
+						State = LH_FILE_DOWNLOAD_STATE_IDLE;
+						return LH_FILE_DOWNLOAD_DISK_FULL;
+					}
+				}
+				Redirected = false;
+				Redirections = 0;
+				State = LH_FILE_DOWNLOAD_STATE_DOWNLOADING;
+				return LH_FILE_DOWNLOAD_IN_PROGRESS;
+			}
+			else if (HeaderStatus.Status >= LH_HTTP_CODE_MULTIPLE_CHOICES &&
+			         HeaderStatus.Status < LH_HTTP_CODE_BAD_REQUEST && HeaderStatus.Location != NULL)
 			{
 				Redirected = true;
 				State = LH_FILE_DOWNLOAD_STATE_SENDING_REQUEST;
 				return LH_FILE_DOWNLOAD_IN_PROGRESS;
 			}
-			HeaderStatus.Reset();
+			else
+			{
+				HeaderStatus.Reset();
+				State = LH_FILE_DOWNLOAD_STATE_IDLE;
+				return LH_FILE_DOWNLOAD_REQUEST_FAILED;
+			}
+		case LH_HTTP_STATUS_TIMED_OUT:
 			State = LH_FILE_DOWNLOAD_STATE_IDLE;
+			StopDownload();
+			return LH_FILE_DOWNLOAD_TIMED_OUT;
+		case LH_HTTP_STATUS_RECEIVE_FAILED:
+		default:
+			State = LH_FILE_DOWNLOAD_STATE_IDLE;
+			StopDownload();
 			return LH_FILE_DOWNLOAD_REQUEST_FAILED;
 		}
-
-		HeaderStatus.Reset();
-		TotalSize = HeaderStatus.ContentLength;
-		BytesReceived = 0;
-		BytesDownloaded = 0;
-		if (TotalSize != (unsigned long)-1)
-		{
-			GetDiskFreeSpace(NULL, &sectorsPerCluster, &bytesPerSector, &freeClusters, &totalClusters);
-			unsigned long sectors = LH_FILE_DOWNLOAD_ROUND_UP(BytesDownloaded, bytesPerSector);
-			if (LH_FILE_DOWNLOAD_ROUND_UP(sectors, sectorsPerCluster) >= freeClusters)
-			{
-				Http->Close();
-				delete Http;
-				Http = NULL;
-				State = LH_FILE_DOWNLOAD_STATE_IDLE;
-				return LH_FILE_DOWNLOAD_DISK_FULL;
-			}
-		}
-		Redirected = false;
-		Redirections = 0;
-		State = LH_FILE_DOWNLOAD_STATE_DOWNLOADING;
-		return LH_FILE_DOWNLOAD_IN_PROGRESS;
 	}
 	else if (State == LH_FILE_DOWNLOAD_STATE_DOWNLOADING)
 	{
@@ -234,12 +236,13 @@ LH_FILE_DOWNLOAD_RETURNS LHFileDownload::Refresh()
 		BytesReceived = BytesDownloaded;
 
 		float now = timeGetTime();
-		float elapsed = (now - LastSpeedTime) * 0.001f;
+		float elapsed = (now - LastSpeedTime) / 1000.0f;
+		float kilobytes = ((float)BytesDownloaded - (float)LastSpeedBytes) / 1000.0f;
 		if (elapsed > LH_FILE_DOWNLOAD_SPEED_INTERVAL)
 		{
 			if (elapsed != 0.0f)
 			{
-				TransferSpeed = ((float)BytesDownloaded - (float)LastSpeedBytes) * 0.001f / elapsed;
+				TransferSpeed = kilobytes / elapsed;
 			}
 			LastSpeedBytes = BytesDownloaded;
 			LastSpeedTime = now;
@@ -247,9 +250,6 @@ LH_FILE_DOWNLOAD_RETURNS LHFileDownload::Refresh()
 
 		switch (status)
 		{
-		case LH_HTTP_STATUS_TIMED_OUT:
-			StopDownload();
-			return LH_FILE_DOWNLOAD_TIMED_OUT;
 		case LH_HTTP_STATUS_RECEIVING:
 			State = LH_FILE_DOWNLOAD_STATE_DOWNLOADING;
 			return LH_FILE_DOWNLOAD_IN_PROGRESS;
@@ -345,6 +345,10 @@ LH_FILE_DOWNLOAD_RETURNS LHFileDownload::Refresh()
 			StopDownload();
 			State = LH_FILE_DOWNLOAD_STATE_IDLE;
 			return LH_FILE_DOWNLOAD_RECEIVE_FAILED;
+		case LH_HTTP_STATUS_TIMED_OUT:
+			StopDownload();
+			return LH_FILE_DOWNLOAD_TIMED_OUT;
+		case LH_HTTP_STATUS_RECEIVE_FAILED:
 		default:
 			StopDownload();
 			return LH_FILE_DOWNLOAD_RECEIVE_FAILED;
