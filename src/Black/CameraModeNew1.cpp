@@ -442,8 +442,8 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 	switch (state)
 	{
 	case CAMERA_NEW1_STATE_ZOOM:
-		zoom = delta.y * ScreenScale * 5.0f;
-		if (fabs(zoom) > 5.0f * 5)
+		zoom = delta.y * ScreenScale * CAMERA_NEW1_ZOOM_SENSITIVITY;
+		if (fabs(zoom) > CAMERA_NEW1_ZOOM_SENSITIVITY * CAMERA_NEW1_DRAG_THRESHOLD)
 		{
 			moved = true;
 		}
@@ -451,13 +451,13 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 		break;
 	case CAMERA_NEW1_STATE_TILT:
 	case CAMERA_NEW1_STATE_TILT_REVERSED: {
-		float pitch = delta.y * ScreenScale * 0.006f;
-		float turn = (delta.x * mouseY * 2) * ScreenScale * 0.004f;
-		if (fabs(pitch) > 0.006f * 5)
+		float pitch = delta.y * ScreenScale * CAMERA_NEW1_TILT_SENSITIVITY;
+		float turn = (delta.x * mouseY * 2) * ScreenScale * CAMERA_NEW1_TURN_SENSITIVITY;
+		if (fabs(pitch) > CAMERA_NEW1_TILT_SENSITIVITY * CAMERA_NEW1_DRAG_THRESHOLD)
 		{
 			moved = true;
 		}
-		if (fabs(turn) > 0.004f * 5)
+		if (fabs(turn) > CAMERA_NEW1_TURN_SENSITIVITY * CAMERA_NEW1_DRAG_THRESHOLD)
 		{
 			moved = true;
 		}
@@ -590,11 +590,11 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 	{
 		zoom *= 1.3f;
 	}
-	Distance.Destination -= sqrt(Distance.Destination) * zoom * 0.01f;
+	Distance.Destination -= sqrt(Distance.Destination) * zoom * CAMERA_NEW1_ZOOM_SPEED;
 	if (zoom > 0.0f && Pitch.Current < (PI_F / 12))
 	{
 		float speed = (1.0 - fabs(Pitch.Current) / PI_F / 12) * (zoom / dt / Distance.Current);
-		SideSpeed -= speed * 0.01f * 2.5f;
+		SideSpeed -= speed * CAMERA_NEW1_ZOOM_SPEED * CAMERA_NEW1_ZOOM_SLIDE;
 	}
 	if (Distance.Destination < 0.5f)
 	{
