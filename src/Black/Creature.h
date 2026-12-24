@@ -942,7 +942,7 @@ public:
 	void UpdateTattooDataFromLocalMachine();
 #ifdef VERSION_BW1WCI
 	// BW1WCI 0047e610 BW1MCI119 011ffa60
-	void Initialise(const MapCoords& coords, const CreatureInfo* info, GPlayer* player, bool32_t dumb);
+	void Initialise(const MapCoords& coords, const CreatureInfo* info, GPlayer* player, bool32_t dumb = false);
 #else
 	// BW1W120 00474350 BW1M119 011e8360
 	void Initialise(const MapCoords& coords, const CreatureInfo* info, GPlayer* player);
