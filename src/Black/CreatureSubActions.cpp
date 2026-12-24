@@ -1476,8 +1476,9 @@ int Creature::SubStatePerformLookAtCameraInWideScreen()
 
 int Creature::LookAtPoint(LHPoint& pos, float max_distance, unsigned long max_seconds)
 {
-	float   distance = GUtils::GetDistance(physical->Creature3d->GetPos(), pos);
-	LHPoint offset = physical->Creature3d->GetPos() - pos;
+	const LHPoint& origin = physical->Creature3d->GetPos();
+	float          distance = GUtils::GetDistance(origin, pos);
+	LHPoint        offset = physical->Creature3d->GetPos() - pos;
 	if (range_2d(offset) < 0.1f)
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	float heading = heading_from_direction_vector(pos - physical->Creature3d->GetPos());
