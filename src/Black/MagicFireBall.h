@@ -48,7 +48,7 @@ public:
 	// BW1W120 00682b30 BW1M119 01407ba0
 	virtual uint32_t GetSaveType();
 	// BW1W120 00682a50 BW1M119 01407740
-	virtual bool32_t IsMagicFireBall();
+	virtual MagicFireBall* IsMagicFireBall() { return this; }
 	// BW1W120 00682a80 BW1M119 01407820
 	virtual bool32_t CanBePickedUpByCreature(Creature* creature);
 	// BW1W120 00682a90 BW1M119 01407870
