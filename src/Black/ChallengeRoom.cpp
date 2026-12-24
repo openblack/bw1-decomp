@@ -34,6 +34,7 @@
 #include "GameTimeConstants.h"
 #include "HelpTextDataBase.h" /* For struct HelpTextDataBase */
 #include "WorldRoom.h"        /* For class WorldRoom */
+#include "WorldRoomCamera.h"  /* For enum WORLD_ROOM_DOOR */
 
 #define CHALLENGE_ROOM_HI_RES_PICTURE_FORMAT       "screenshots_hires_%i_map_0.raw"
 #define CHALLENGE_ROOM_HI_RES_ALPHA_PICTURE_FORMAT "screenshots_hires_%i_map_0a.raw"
@@ -69,7 +70,7 @@ ChallengeRoom::ChallengeRoom() : PictureRoomBase("Challenge Room")
 	FloorMeshName = !LH3DLevelOfDetail::g_citadellod.Lightmaps ? "data\\citadel\\engine\\challengefloorlo.l3d"
 	                                                           : "data\\citadel\\engine\\challengefloor.l3d";
 	ExtraMeshName = NULL;
-	RoomType = TEMPLE_ROOM_COUNT;
+	RoomType = WORLD_ROOM_DOOR_CHALLENGE;
 	strcpy(HelpScriptName, "CitadelChallengeRoomHelp");
 }
 
@@ -224,7 +225,7 @@ void ChallengeRoom::PreToolTipProcess()
 	ToolTipAlign =
 		static_cast<KEYALIGN>(KEYALIGN_ARROW_UP | KEYALIGN_ARROW_DOWN | KEYALIGN_ARROW_LEFT | KEYALIGN_ARROW_RIGHT);
 	ButtonHighlighted = false;
-	if (camera->HighlightedDoor == TEMPLE_ROOM_COUNT && People == NULL)
+	if (camera->HighlightedDoor == WORLD_ROOM_DOOR_CHALLENGE && People == NULL)
 	{
 		ToolTipAction = BINDABLE_ACTION_MOVE;
 		ToolTipText = HELP_TEXT_TOOLTIP_41;

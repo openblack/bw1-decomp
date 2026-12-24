@@ -65,7 +65,7 @@ struct TempleChallenge
 	// Constructors
 
 	// BW1W120 00781210 BW1M119 011be570
-	TempleChallenge(GameOSFile& param_1);
+	TempleChallenge(GameOSFile& file);
 
 	// BW1W120 00781230 BW1M119 011be4a0
 	TempleChallenge(uint16_t id, char* script_name, unsigned long help_text, float alignment, float success,
@@ -91,7 +91,7 @@ struct TempleChallenge
 	// BW1W120 00781460 BW1M119 011be010
 	void StartScript(bool32_t set_camera);
 	// BW1W120 007817a0 BW1M119 011bd0c0
-	void LoadChallenge(GameOSFile& param_1);
+	void LoadChallenge(GameOSFile& file);
 	// BW1W120 007814e0 BW1M119 011bd880
 	void SaveChallenge(GameOSFile& file);
 	// BW1W120 007813b0 BW1M119 011be190
