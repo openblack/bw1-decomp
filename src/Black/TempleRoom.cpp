@@ -230,14 +230,15 @@ bool32_t TempleRoom::LoadOptionData(char* file_name, unsigned long count, int (*
 	LH3DMesh*        mesh = LH3DMesh::CreateFromHD(file_name, 0);
 	SubmeshNameData* subMeshNames = reinterpret_cast<SubmeshNameData*>(mesh->GetNameData());
 	Controls = NEW(222) SubOptionEntry* [count];
-	unsigned long i;
-	for (i = 0; i < count; i++)
+	unsigned long i = 0;
+	for (unsigned long control = 0; control < count; control++)
 	{
 		char* controlName = controls[i].Name;
 		if (strstr(controlName, "LH_Button") || strstr(controlName, "LH_Buttom") || strstr(controlName, "LH_BUTTON"))
 		{
 			int subMesh = FindSubMeshByName(subMeshNames, controlName);
 			Controls[i] = NEW(232) SubOptionEntryButton(set_callbacks[i], get_callbacks[i], subMesh);
+			i++;
 		}
 		else if (strstr(controlName, "LH_CheckBox"))
 		{
@@ -250,6 +251,7 @@ bool32_t TempleRoom::LoadOptionData(char* file_name, unsigned long count, int (*
 			{
 				Controls[i] = NEW(248) SubOptionEntryCheckBoxChecked(set_callbacks[i], get_callbacks[i], subMesh);
 			}
+			i++;
 		}
 		else if (strstr(controlName, "LH_Slider"))
 		{
@@ -259,31 +261,37 @@ bool32_t TempleRoom::LoadOptionData(char* file_name, unsigned long count, int (*
 			sprintf(partName, "%s%s", controlName, "Thumb");
 			int thumb = FindSubMeshByName(subMeshNames, partName);
 			Controls[i] = NEW(268) SubOptionEntrySlider(set_callbacks[i], get_callbacks[i], track, thumb);
+			i++;
 		}
 		else if (strstr(controlName, "LH_Picture") || strstr(controlName, "LH_PICTURE"))
 		{
 			int subMesh = FindSubMeshByName(subMeshNames, controlName);
 			Controls[i] = NEW(276) SubOptionEntryPicture(set_callbacks[i], get_callbacks[i], subMesh);
+			i++;
 		}
 		else if (strstr(controlName, "LH_Scroll") || strstr(controlName, "LH_SCROLL"))
 		{
 			int subMesh = FindSubMeshByName(subMeshNames, controlName);
 			Controls[i] = NEW(284) SubOptionEntryScroll(set_callbacks[i], get_callbacks[i], subMesh);
+			i++;
 		}
 		else if (strstr(controlName, "LH_Text"))
 		{
 			int subMesh = FindSubMeshByName(subMeshNames, controlName);
 			Controls[i] = NEW(292) SubOptionEntryText(set_callbacks[i], get_callbacks[i], subMesh);
+			i++;
 		}
 		else if (strstr(controlName, "LH_ListBox"))
 		{
 			int subMesh = FindSubMeshByName(subMeshNames, controlName);
 			Controls[i] = NEW(300) SubOptionEntryListBox(set_callbacks[i], get_callbacks[i], subMesh);
+			i++;
 		}
 		else if (strstr(controlName, "LH_FRAME"))
 		{
 			int subMesh = FindSubMeshByName(subMeshNames, controlName);
 			Controls[i] = NEW(308) SubOptionEntryFrame(set_callbacks[i], get_callbacks[i], subMesh);
+			i++;
 		}
 	}
 	NumControls = count;
@@ -294,11 +302,10 @@ bool32_t TempleRoom::LoadOptionData(char* file_name, unsigned long count, int (*
 		sorted = true;
 		for (unsigned long j = 0; j < NumControls - 1; j++)
 		{
-			SubOptionEntry* entry = Controls[j];
-			SubOptionEntry* next = Controls[j + 1];
-			if (entry->SubMesh > next->SubMesh)
+			if (Controls[j]->SubMesh > Controls[j + 1]->SubMesh)
 			{
-				Controls[j] = next;
+				SubOptionEntry* entry = Controls[j];
+				Controls[j] = Controls[j + 1];
 				Controls[j + 1] = entry;
 				sorted = false;
 			}
@@ -322,7 +329,8 @@ uint32_t TempleRoom::FindSubMeshByName(SubmeshNameData* sub_mesh_names, char* na
 {
 	for (uint32_t i = 0; i < sub_mesh_names->Count; i++)
 	{
-		if (_stricmp(sub_mesh_names->Names[i].Name, name) == 0)
+		SubmeshName& subMesh = sub_mesh_names->Names[i];
+		if (_stricmp(subMesh.Name, name) == 0)
 		{
 			return i;
 		}
