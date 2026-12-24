@@ -1582,7 +1582,7 @@ void SpellSeedGraphic::DrawSpellGraphic(Object* object, bool draw_now, bool sele
 	{
 		float scale = info->DrawScale * Size;
 		YAngle += spinSpeed * dt;
-		float yAngle = fmod(YAngle, TWO_PI);
+		float yAngle = fmodf(YAngle, TWO_PI);
 		if (yAngle < 0.0f)
 		{
 			yAngle += TWO_PI;
@@ -1594,7 +1594,7 @@ void SpellSeedGraphic::DrawSpellGraphic(Object* object, bool draw_now, bool sele
 		{
 			Game3dObject->SetAnimatedUV(true);
 			UVFrame += uvFrameSpeed * dt;
-			float uvFrame = fmod(UVFrame, SPELL_UV_FRAMES);
+			float uvFrame = fmodf(UVFrame, SPELL_UV_FRAMES);
 			if (uvFrame < 0.0f)
 			{
 				uvFrame += SPELL_UV_FRAMES;
@@ -1612,7 +1612,8 @@ void SpellSeedGraphic::DrawSpellGraphic(Object* object, bool draw_now, bool sele
 			{
 				speed = pulseSpeed;
 			}
-			PulsePhase = fmod(PulsePhase + speed * dt, 1.0);
+			PulsePhase += speed * dt;
+			PulsePhase = fmod(PulsePhase, 1.0);
 			float pulse = ((float)sin(PulsePhase * TWO_PI) + 1.0f) * 0.5f;
 			SetPositionOnMap(Game3dObject, Pos, YAngle, scale);
 			switch (spellInfo->SpellType)
@@ -1758,8 +1759,10 @@ void SpellSeedGraphic::DrawSpellGraphic(Object* object, bool draw_now, bool sele
 			static float bandScaleFactor = 0.2f;
 			// BW1W120 00be8ea0 BW1M119 016d44e9
 			static uint8_t bandSpecular = 20;
-			BandAngle = fmod(BandAngle + bandAngleSpeed * dt, TWO_PI);
-			BandSpinAngle = fmod(BandSpinAngle + bandSpinSpeed * dt, TWO_PI);
+			BandAngle += bandAngleSpeed * dt;
+			BandAngle = fmod(BandAngle, TWO_PI);
+			BandSpinAngle += bandSpinSpeed * dt;
+			BandSpinAngle = fmod(BandSpinAngle, TWO_PI);
 			GPlayer* player =
 				GetPlayer() == GGame::g_game->GetNeutralPlayer() ? GGame::g_game->MyPlayer() : GetPlayer();
 			PUBand->SetColorSpecular((player->GetPlayerColour() & 0xFFFFFF) | ((BandAlpha * alpha >> 8) << 24),
