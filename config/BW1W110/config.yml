@@ -1903,6 +1903,36 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@DesireFunctions@@2PAV1@A'
     addend: 0x6E8
+# Tree's GTreeInfo::Infos destructor loop starts at the end of Infos, not the next .bss item.
+  - source: 0x0073DF67
+    type: x86_abs32
+    target: '?Infos@GTreeInfo@@2PAV1@A'
+    addend: 0x1CC0
+# Tree::PreDraw walks the sway tables with a base one element before each table.
+  - source: 0x0073E9F9
+    type: x86_abs32
+    target: '_SwaySpeed'
+    addend: -0x4
+  - source: 0x0073EA05
+    type: x86_abs32
+    target: '_SwayPhase'
+    addend: -0x4
+  - source: 0x0073EA0B
+    type: x86_abs32
+    target: '_SwayPhase'
+    addend: -0x4
+  - source: 0x0073EA1F
+    type: x86_abs32
+    target: '?SwayX@@3PAMA'
+    addend: -0x4
+  - source: 0x0073EA2B
+    type: x86_abs32
+    target: '?SwayZ@@3PAMA'
+    addend: -0x4
+# GTreeInfo::UpdateValue indexes Infos (dtk leaves the lea displacement unrelocated).
+  - source: 0x00740789
+    type: x86_abs32
+    target: '?Infos@GTreeInfo@@2PAV1@A'
 # VillagerReaction.cpp's Villager::SetupReactToNewBuilding: the lea of the dance info in GDanceInfo::Infos.
   - source: 0x00759DBA
     type: x86_abs32
