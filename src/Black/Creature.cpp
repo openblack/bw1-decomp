@@ -121,6 +121,36 @@
 #include "LandFeature.h"
 #include "CreatureFileName.h" /* For CreatureFileName */
 
+#if defined(VERSION_BW1W100)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line)                                                                                            \
+	((line) - ((line) <= 746 ? 27 : (line) <= 903 ? 31 : (line) <= 1375 ? 125 : (line) <= 3725 ? 128 : 135))
+#elif defined(VERSION_BW1W110)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - ((line) <= 1375 ? 0 : 1))
+#elif defined(VERSION_BW1W130)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 14)
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line)                                                                                            \
+	((line) + ((line) <= 746    ? 174                                                                                  \
+	           : (line) <= 774  ? 176                                                                                  \
+	           : (line) <= 890  ? 201                                                                                  \
+	           : (line) <= 903  ? 212                                                                                  \
+	           : (line) <= 1029 ? 297                                                                                  \
+	           : (line) <= 1375 ? 393                                                                                  \
+	           : (line) <= 3447 ? 431                                                                                  \
+	           : (line) <= 3608 ? 463                                                                                  \
+	           : (line) <= 3725 ? 468                                                                                  \
+	           : (line) <= 4291 ? 472                                                                                  \
+	           : (line) <= 4459 ? 471                                                                                  \
+	           : (line) <= 4857 ? 513                                                                                  \
+	           : (line) <= 5067 ? 518                                                                                  \
+	           : (line) <= 5558 ? 560                                                                                  \
+	                            : 568))
+#endif
+
 CreatureFileName Creature::FileName[CREATURE_TYPE_LAST] = {
 	{"bape", "Ape"},             //
 	{"bcow", "Cow"},             //
