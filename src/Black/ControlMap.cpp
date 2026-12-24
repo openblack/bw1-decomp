@@ -17,6 +17,10 @@
 #include "Game.h"
 #include "HelpText.h"
 #include "alexmfc.h" /* For SetupBox, SetupThing */
+#ifdef VERSION_BW1W130
+#include <P5/P5dll.h>    /* For CP5DLL */
+#include <P5/P5Motion.h> /* For fXMickey, fYMickey */
+#endif
 
 LHCoord ControlMap::MouseDelta;
 int     ControlMap::MouseWheelDelta = 0;
@@ -179,14 +183,23 @@ void BindableAction::GetMouseText(wchar_t* out_text)
 bool32_t BindableAction::GetRidOfKey(LH_KEY key, LH_KEY keymod)
 {
 #ifdef VERSION_BW1WCI
-	if (CompareKeys(this->key.key, key) && CompareKeys(this->key.keymod, keymod))
+	LH_KEY primary = this->key.key;
+	if (CompareKeys(primary, key))
+	{
+		LH_KEY modifier = this->key.keymod;
+		if (CompareKeys(modifier, keymod))
+		{
+			this->key.SetKey(KB_NONE, KB_NONE);
+			return true;
+		}
+	}
 #else
 	if (this->key.key == key && this->key.keymod == keymod)
-#endif
 	{
 		this->key.SetKey(KB_NONE, KB_NONE);
 		return true;
 	}
+#endif
 	return false;
 }
 
@@ -493,144 +506,145 @@ bool32_t ControlMap::CanThisKeyBeAssigned(LH_KEY key)
 void ControlMap::LoadDefaults()
 {
 	BindableActions[BINDABLE_ACTION_ACTION].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_APPLY));
-	BindableActions[BINDABLE_ACTION_ACTION].key = ControlKey(KB_NONE, KB_NONE);
-	BindableActions[BINDABLE_ACTION_ACTION].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_RIGHT);
+	SetActionKey(BINDABLE_ACTION_ACTION, ControlKey(KB_NONE, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_ACTION, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_RIGHT));
 	BindableActions[BINDABLE_ACTION_MOVE].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_SELECT));
-	BindableActions[BINDABLE_ACTION_MOVE].key = ControlKey(KB_NONE, KB_NONE);
-	BindableActions[BINDABLE_ACTION_MOVE].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_LEFT);
+	SetActionKey(BINDABLE_ACTION_MOVE, ControlKey(KB_NONE, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_MOVE, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_LEFT));
 	BindableActions[BINDABLE_ACTION_HELP].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_HELP));
-	BindableActions[BINDABLE_ACTION_HELP].key = ControlKey(KB_F1, KB_NONE);
-	BindableActions[BINDABLE_ACTION_HELP].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_HELP, ControlKey(KB_F1, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_HELP, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_MOVE_LEFT].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_MOVELEFT));
-	BindableActions[BINDABLE_ACTION_MOVE_LEFT].key = ControlKey(KB_LEFT, KB_NONE);
-	BindableActions[BINDABLE_ACTION_MOVE_LEFT].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_MOVE_LEFT, ControlKey(KB_LEFT, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_MOVE_LEFT, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_MOVE_RIGHT].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_MOVERIGHT));
-	BindableActions[BINDABLE_ACTION_MOVE_RIGHT].key = ControlKey(KB_RIGHT, KB_NONE);
-	BindableActions[BINDABLE_ACTION_MOVE_RIGHT].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_MOVE_RIGHT, ControlKey(KB_RIGHT, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_MOVE_RIGHT, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_MOVE_FORWARDS].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_MOVEFORWARD));
-	BindableActions[BINDABLE_ACTION_MOVE_FORWARDS].key = ControlKey(KB_UP, KB_NONE);
-	BindableActions[BINDABLE_ACTION_MOVE_FORWARDS].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_MOVE_FORWARDS, ControlKey(KB_UP, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_MOVE_FORWARDS, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_MOVE_BACKWARDS].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_MOVEBACKWARD));
-	BindableActions[BINDABLE_ACTION_MOVE_BACKWARDS].key = ControlKey(KB_DOWN, KB_NONE);
-	BindableActions[BINDABLE_ACTION_MOVE_BACKWARDS].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_MOVE_BACKWARDS, ControlKey(KB_DOWN, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_MOVE_BACKWARDS, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_ZOOM_OUT].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_ZOOMOUT));
-	BindableActions[BINDABLE_ACTION_ZOOM_OUT].key = ControlKey(KB_NONE, KB_NONE);
+	SetActionKey(BINDABLE_ACTION_ZOOM_OUT, ControlKey(KB_NONE, KB_NONE));
 	if (LHSystem::GetMouse().GetMouseWheelPresent())
 	{
-		BindableActions[BINDABLE_ACTION_ZOOM_OUT].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_WHEEL_DOWN);
+		SetActionMouse(BINDABLE_ACTION_ZOOM_OUT, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_WHEEL_DOWN));
 	}
 	else
 	{
-		BindableActions[BINDABLE_ACTION_ZOOM_OUT].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+		SetActionMouse(BINDABLE_ACTION_ZOOM_OUT, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	}
 	BindableActions[BINDABLE_ACTION_ZOOM_IN].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_ZOOMIN));
-	BindableActions[BINDABLE_ACTION_ZOOM_IN].key = ControlKey(KB_NONE, KB_NONE);
+	SetActionKey(BINDABLE_ACTION_ZOOM_IN, ControlKey(KB_NONE, KB_NONE));
 	if (LHSystem::GetMouse().GetMouseWheelPresent())
 	{
-		BindableActions[BINDABLE_ACTION_ZOOM_IN].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_WHEEL_UP);
+		SetActionMouse(BINDABLE_ACTION_ZOOM_IN, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_WHEEL_UP));
 	}
 	else
 	{
-		BindableActions[BINDABLE_ACTION_ZOOM_IN].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+		SetActionMouse(BINDABLE_ACTION_ZOOM_IN, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	}
 	BindableActions[BINDABLE_ACTION_ZOOM_ON].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_ZOOMON));
-	BindableActions[BINDABLE_ACTION_ZOOM_ON].key = ControlKey(KB_RCTRL, KB_NONE);
-	BindableActions[BINDABLE_ACTION_ZOOM_ON].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_ZOOM_ON, ControlKey(KB_RCTRL, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_ZOOM_ON, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_TILT_UP].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_TILTUP));
-	BindableActions[BINDABLE_ACTION_TILT_UP].key = ControlKey(KB_A, KB_NONE);
-	BindableActions[BINDABLE_ACTION_TILT_UP].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_TILT_UP, ControlKey(KB_A, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_TILT_UP, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_TILT_DOWN].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_TILTDOWN));
-	BindableActions[BINDABLE_ACTION_TILT_DOWN].key = ControlKey(KB_Q, KB_NONE);
-	BindableActions[BINDABLE_ACTION_TILT_DOWN].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_TILT_DOWN, ControlKey(KB_Q, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_TILT_DOWN, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_ROTATE_LEFT].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_ROTATELEFT));
-	BindableActions[BINDABLE_ACTION_ROTATE_LEFT].key = ControlKey(KB_Z, KB_NONE);
-	BindableActions[BINDABLE_ACTION_ROTATE_LEFT].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_ROTATE_LEFT, ControlKey(KB_Z, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_ROTATE_LEFT, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_ROTATE_RIGHT].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_ROTATERIGHT));
-	BindableActions[BINDABLE_ACTION_ROTATE_RIGHT].key = ControlKey(KB_U, KB_NONE);
-	BindableActions[BINDABLE_ACTION_ROTATE_RIGHT].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_ROTATE_RIGHT, ControlKey(KB_U, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_ROTATE_RIGHT, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_ROTATE_ON].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_TILTROTATEON));
-	BindableActions[BINDABLE_ACTION_ROTATE_ON].key = ControlKey(KB_RSHIFT, KB_NONE);
-	BindableActions[BINDABLE_ACTION_ROTATE_ON].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_ROTATE_ON, ControlKey(KB_RSHIFT, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_ROTATE_ON, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_ROTATE_AROUND_MOUSE_ON].SetName(
 		HelpTextData::GetTextL(HELP_TEXT_ACTIONS_TILTROTATEAROUNDMOUSE));
 	if (LHSystem::GetMouse().GetMouseWheelPresent())
 	{
-		BindableActions[BINDABLE_ACTION_ROTATE_AROUND_MOUSE_ON].mouse =
-			ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_MIDDLE);
-		BindableActions[BINDABLE_ACTION_ROTATE_AROUND_MOUSE_ON].key = ControlKey(KB_NONE, KB_NONE);
+		SetActionMouse(BINDABLE_ACTION_ROTATE_AROUND_MOUSE_ON, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_MIDDLE));
+		SetActionKey(BINDABLE_ACTION_ROTATE_AROUND_MOUSE_ON, ControlKey(KB_NONE, KB_NONE));
 	}
 	else
 	{
-		BindableActions[BINDABLE_ACTION_ROTATE_AROUND_MOUSE_ON].mouse =
-			ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
-		BindableActions[BINDABLE_ACTION_ROTATE_AROUND_MOUSE_ON].key = ControlKey(KB_0, KB_NONE);
+		SetActionMouse(BINDABLE_ACTION_ROTATE_AROUND_MOUSE_ON, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
+		SetActionKey(BINDABLE_ACTION_ROTATE_AROUND_MOUSE_ON, ControlKey(KB_0, KB_NONE));
 	}
 	BindableActions[BINDABLE_ACTION_ZOOM_TO_TEMPLE].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_ZOOMTO_CITADEL));
-	BindableActions[BINDABLE_ACTION_ZOOM_TO_TEMPLE].key = ControlKey(KB_SPACE, KB_NONE);
-	BindableActions[BINDABLE_ACTION_ZOOM_TO_TEMPLE].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_ZOOM_TO_TEMPLE, ControlKey(KB_SPACE, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_ZOOM_TO_TEMPLE, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_ZOOM_TO_CREATURE].SetName(
 		HelpTextData::GetTextL(HELP_TEXT_ACTIONS_ZOOMTO_CREATURE));
-	BindableActions[BINDABLE_ACTION_ZOOM_TO_CREATURE].key = ControlKey(KB_C, KB_NONE);
-	BindableActions[BINDABLE_ACTION_ZOOM_TO_CREATURE].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_ZOOM_TO_CREATURE, ControlKey(KB_C, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_ZOOM_TO_CREATURE, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
+#ifdef VERSION_BW1WCI
+	BindableActions[BINDABLE_ACTION_ZOOM_TO_TYKE].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_ZOOMTO_TYKE));
+	SetActionKey(BINDABLE_ACTION_ZOOM_TO_TYKE, ControlKey(KB_C, KB_LSHIFT));
+	SetActionMouse(BINDABLE_ACTION_ZOOM_TO_TYKE, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
+	BindableActions[BINDABLE_ACTION_CREATURE_SCREENSHOT].SetName(
+		HelpTextData::GetTextL(HELP_TEXT_ACTIONS_CREATURE_SCREENSHOT));
+	SetActionKey(BINDABLE_ACTION_CREATURE_SCREENSHOT, ControlKey(KB_I, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_CREATURE_SCREENSHOT, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
+#endif
 	BindableActions[BINDABLE_ACTION_ZOOM_TO_REALM].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_ZOOMTO_REALM));
-	BindableActions[BINDABLE_ACTION_ZOOM_TO_REALM].key = ControlKey(KB_F3, KB_NONE);
-	BindableActions[BINDABLE_ACTION_ZOOM_TO_REALM].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_ZOOM_TO_REALM, ControlKey(KB_F3, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_ZOOM_TO_REALM, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_ZOOM_TO_INSIDE_TEMPLE].SetName(
 		HelpTextData::GetTextL(HELP_TEXT_ACTIONS_ZOOMTO_INSIDECITADEL));
-	BindableActions[BINDABLE_ACTION_ZOOM_TO_INSIDE_TEMPLE].key = ControlKey(KB_F4, KB_NONE);
-	BindableActions[BINDABLE_ACTION_ZOOM_TO_INSIDE_TEMPLE].mouse =
-		ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_ZOOM_TO_INSIDE_TEMPLE, ControlKey(KB_F4, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_ZOOM_TO_INSIDE_TEMPLE, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_ZOOM_TO_CREATURE_ROOM].SetName(
 		HelpTextData::GetTextL(HELP_TEXT_ACTIONS_ZOOMTO_CREATUREROOM));
-	BindableActions[BINDABLE_ACTION_ZOOM_TO_CREATURE_ROOM].key = ControlKey(KB_F5, KB_NONE);
-	BindableActions[BINDABLE_ACTION_ZOOM_TO_CREATURE_ROOM].mouse =
-		ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_ZOOM_TO_CREATURE_ROOM, ControlKey(KB_F5, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_ZOOM_TO_CREATURE_ROOM, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_ZOOM_TO_CHALLENGE_ROOM].SetName(
 		HelpTextData::GetTextL(HELP_TEXT_ACTIONS_ZOOMTO_CHALLENGEROOM));
-	BindableActions[BINDABLE_ACTION_ZOOM_TO_CHALLENGE_ROOM].key = ControlKey(KB_F6, KB_NONE);
-	BindableActions[BINDABLE_ACTION_ZOOM_TO_CHALLENGE_ROOM].mouse =
-		ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_ZOOM_TO_CHALLENGE_ROOM, ControlKey(KB_F6, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_ZOOM_TO_CHALLENGE_ROOM, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_ZOOM_TO_SAVE_GAME_ROOM].SetName(
 		HelpTextData::GetTextL(HELP_TEXT_ACTIONS_ZOOMTO_SAVEGAMEROOM));
-	BindableActions[BINDABLE_ACTION_ZOOM_TO_SAVE_GAME_ROOM].key = ControlKey(KB_F7, KB_NONE);
-	BindableActions[BINDABLE_ACTION_ZOOM_TO_SAVE_GAME_ROOM].mouse =
-		ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_ZOOM_TO_SAVE_GAME_ROOM, ControlKey(KB_F7, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_ZOOM_TO_SAVE_GAME_ROOM, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_ZOOM_TO_OPTIONS_ROOM].SetName(
 		HelpTextData::GetTextL(HELP_TEXT_ACTIONS_ZOOMTO_OPTIONSROOM));
-	BindableActions[BINDABLE_ACTION_ZOOM_TO_OPTIONS_ROOM].key = ControlKey(KB_F8, KB_NONE);
-	BindableActions[BINDABLE_ACTION_ZOOM_TO_OPTIONS_ROOM].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_ZOOM_TO_OPTIONS_ROOM, ControlKey(KB_F8, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_ZOOM_TO_OPTIONS_ROOM, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_ZOOM_TO_LIBRARY].SetName(
 		HelpTextData::GetTextL(HELP_TEXT_ACTIONS_ZOOMTO_MULTIPLAYERROOM));
-	BindableActions[BINDABLE_ACTION_ZOOM_TO_LIBRARY].key = ControlKey(KB_F9, KB_NONE);
-	BindableActions[BINDABLE_ACTION_ZOOM_TO_LIBRARY].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_ZOOM_TO_LIBRARY, ControlKey(KB_F9, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_ZOOM_TO_LIBRARY, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_LEASH_UNLEASH_CREATURE].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_LEASH));
-	BindableActions[BINDABLE_ACTION_LEASH_UNLEASH_CREATURE].key = ControlKey(KB_L, KB_NONE);
-	BindableActions[BINDABLE_ACTION_LEASH_UNLEASH_CREATURE].mouse =
-		ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_LEASH_UNLEASH_CREATURE, ControlKey(KB_L, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_LEASH_UNLEASH_CREATURE, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_TALK].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_TALK));
-	BindableActions[BINDABLE_ACTION_TALK].key = ControlKey(KB_T, KB_NONE);
-	BindableActions[BINDABLE_ACTION_TALK].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_TALK, ControlKey(KB_T, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_TALK, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_SHOW_VILLAGER_NAMES].SetName(
 		HelpTextData::GetTextL(HELP_TEXT_ACTIONS_SHOWVILLAGERNAME));
-	BindableActions[BINDABLE_ACTION_SHOW_VILLAGER_NAMES].key = ControlKey(KB_N, KB_NONE);
-	BindableActions[BINDABLE_ACTION_SHOW_VILLAGER_NAMES].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_SHOW_VILLAGER_NAMES, ControlKey(KB_N, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_SHOW_VILLAGER_NAMES, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_SHOW_VILLAGER_DETAILS].SetName(
 		HelpTextData::GetTextL(HELP_TEXT_ACTIONS_SHOWVILLAGERDETAILS));
-	BindableActions[BINDABLE_ACTION_SHOW_VILLAGER_DETAILS].key = ControlKey(KB_S, KB_NONE);
-	BindableActions[BINDABLE_ACTION_SHOW_VILLAGER_DETAILS].mouse =
-		ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_SHOW_VILLAGER_DETAILS, ControlKey(KB_S, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_SHOW_VILLAGER_DETAILS, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_QUICK_SAVE].SetName(HelpTextData::GetTextL(HELP_TEXT_TOOLTIP_155));
-	BindableActions[BINDABLE_ACTION_QUICK_SAVE].key = ControlKey(KB_S, KB_LCTRL);
-	BindableActions[BINDABLE_ACTION_QUICK_SAVE].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_QUICK_SAVE, ControlKey(KB_S, KB_LCTRL));
+	SetActionMouse(BINDABLE_ACTION_QUICK_SAVE, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_QUICK_LOAD].SetName(HelpTextData::GetTextL(HELP_TEXT_TOOLTIP_154));
-	BindableActions[BINDABLE_ACTION_QUICK_LOAD].key = ControlKey(KB_L, KB_LCTRL);
-	BindableActions[BINDABLE_ACTION_QUICK_LOAD].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_QUICK_LOAD, ControlKey(KB_L, KB_LCTRL));
+	SetActionMouse(BINDABLE_ACTION_QUICK_LOAD, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_PREVIOUS_LEASH].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_PREVIOUS_LEASH));
-	BindableActions[BINDABLE_ACTION_PREVIOUS_LEASH].key = ControlKey(KB_V, KB_NONE);
-	BindableActions[BINDABLE_ACTION_PREVIOUS_LEASH].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_PREVIOUS_LEASH, ControlKey(KB_V, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_PREVIOUS_LEASH, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 	BindableActions[BINDABLE_ACTION_NEXT_LEASH].SetName(HelpTextData::GetTextL(HELP_TEXT_ACTIONS_NEXT_LEASH));
-	BindableActions[BINDABLE_ACTION_NEXT_LEASH].key = ControlKey(KB_B, KB_NONE);
-	BindableActions[BINDABLE_ACTION_NEXT_LEASH].mouse = ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE);
+	SetActionKey(BINDABLE_ACTION_NEXT_LEASH, ControlKey(KB_B, KB_NONE));
+	SetActionMouse(BINDABLE_ACTION_NEXT_LEASH, ControlMouse(ControlMouse::MOUSE_CONTROL_BUTTON_NONE));
 }
 
 void ControlMap::SetKey(unsigned long action, LH_KEY key, LH_KEY keymod)
@@ -651,7 +665,7 @@ void ControlMap::SetMouseButton(unsigned long action, ControlMouse::MOUSE_CONTRO
 	{
 		BindableActions[i].GetRidOfMouse(button);
 	}
-	BindableActions[action].mouse = ControlMouse(button);
+	SetActionMouse(action, ControlMouse(button));
 }
 
 void ControlMap::GetText(unsigned long action, wchar_t* out_text)
@@ -666,7 +680,50 @@ void ControlMap::GetText(unsigned long action, wchar_t* out_text)
 	wcscat(out_text, text);
 	wcscat(out_text, L" ");
 	text[0] = L'\0';
+#ifdef VERSION_BW1W130
+	if (LHSystem::GloveActive)
+	{
+		switch (action)
+		{
+		case BINDABLE_ACTION_MOVE:
+			wcscat(text, L"     (Make Gesture)");
+			break;
+		case BINDABLE_ACTION_ACTION:
+			wcscat(text, L"     (Make Gesture)");
+			break;
+		case BINDABLE_ACTION_ZOOM_OUT:
+			wcscat(text, L"     (Move Hand towards Receptor)");
+			break;
+		case BINDABLE_ACTION_ZOOM_IN:
+			wcscat(text, L"     (Move Hand Away from Receptor)");
+			break;
+		case BINDABLE_ACTION_ZOOM_ON:
+			wcscat(text, L"     (Make Gesture)");
+			break;
+		case BINDABLE_ACTION_ROTATE_AROUND_MOUSE_ON:
+			wcscat(text, L"     (Make Gesture)");
+			break;
+		case BINDABLE_ACTION_ZOOM_TO_TEMPLE:
+			wcscat(text, L"     ('A' Button)");
+			break;
+		case BINDABLE_ACTION_ZOOM_TO_CREATURE:
+			wcscat(text, L"     ('B' Button)");
+			break;
+		case BINDABLE_ACTION_LEASH_UNLEASH_CREATURE:
+			wcscat(text, L"     ('C' Button)");
+			break;
+		default:
+			BindableActions[action].GetMouseText(text);
+			break;
+		}
+	}
+	else
+	{
+		BindableActions[action].GetMouseText(text);
+	}
+#else
 	BindableActions[action].GetMouseText(text);
+#endif
 	wcscat(out_text, text);
 }
 
@@ -728,6 +785,20 @@ void ControlMap::ProcessActionsPerformed()
 		}
 	}
 }
+
+#ifdef VERSION_BW1W130
+void ControlMap::UpdateDeltaPos()
+{
+	if (LHSystem::GloveActive)
+	{
+		MouseDelta = LHCoord(fXMickey, fYMickey);
+	}
+	else
+	{
+		MouseDelta = LHSystem::GetMouse().DeltaPos();
+	}
+}
+#endif
 
 bool32_t ControlMap::IsActionPerformed(BINDABLE_ACTIONS action)
 {
@@ -933,8 +1004,8 @@ void ControlMap::LoadCurrentProfileKeys()
 		LH_RETURN mouseResult = LHNetGetCurrentProfileUlong(name, &mouse);
 		if (keyResult == LH_OK && keymodResult == LH_OK && mouseResult == LH_OK)
 		{
-			BindableActions[i].key = ControlKey((LH_KEY)key, (LH_KEY)keymod);
-			BindableActions[i].mouse = ControlMouse((ControlMouse::MOUSE_CONTROL_BUTTON)mouse);
+			SetActionKey(i, ControlKey((LH_KEY)key, (LH_KEY)keymod));
+			SetActionMouse(i, ControlMouse((ControlMouse::MOUSE_CONTROL_BUTTON)mouse));
 		}
 	}
 }

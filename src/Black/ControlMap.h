@@ -16,11 +16,11 @@
 
 struct ControlMap
 {
-	// BW1W120 00c5e8d0
+	// BW1W120 00c5e8d0 BW1M119 01a7e0d4
 	static LHCoord MouseDelta;
 	// BW1W120 inlined BW1M119 011ac280
 	static LHCoord DeltaPos() { return MouseDelta; }
-	// BW1W120 00c5e8d8
+	// BW1W120 00c5e8d8 BW1M119 01a7e0d0
 	static int     MouseWheelDelta;
 	BindableAction BindableActions[_BINDABLE_ACTION_SIZE];      /* 0x0 */
 	bool32_t       BindableActionStates[_BINDABLE_ACTION_SIZE]; /* 0x648c */
@@ -47,6 +47,10 @@ struct ControlMap
 	bool32_t IsActionDisabled(int action);
 	// BW1W120 0046f7c0 BW1M119 011d31f0
 	static bool32_t CanThisKeyBeAssigned(LH_KEY key);
+	// BW1W120 inlined BW1M119 inlined
+	void SetActionKey(unsigned long action, const ControlKey& key) { BindableActions[action].key = key; }
+	// BW1W120 inlined BW1M119 inlined
+	void SetActionMouse(unsigned long action, const ControlMouse& mouse) { BindableActions[action].mouse = mouse; }
 	// BW1W120 0046f890 BW1M119 011d26a0
 	void LoadDefaults();
 	// BW1W120 00470810 BW1M119 011d25e0
@@ -63,6 +67,10 @@ struct ControlMap
 	int IsMouseBeingUsed(ControlMouse::MOUSE_CONTROL_BUTTON button);
 	// BW1W120 00470ab0 BW1M119 01092cf0
 	void ProcessActionsPerformed();
+#ifdef VERSION_BW1W130
+	// BW1W120 null BW1M119 null
+	static void UpdateDeltaPos();
+#endif
 	// BW1W120 00470af0 BW1M119 01073e00
 	bool32_t IsActionPerformed(BINDABLE_ACTIONS action);
 	// BW1W120 00470b30 BW1M119 01092770
