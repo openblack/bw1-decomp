@@ -40,6 +40,7 @@ class GComputerSeen;
 class GComputerSpellCast;
 class GPlayer;
 class Scaffold;
+class Spell;
 class Town;
 class Villager;
 class PlayerActionState;
@@ -65,6 +66,11 @@ class GameOSFile;
 #define COMPUTER_PLAYER_TAKE_VILLAGER_MIN_REST     0.25f
 #define COMPUTER_PLAYER_TAKE_VILLAGER_MAX_DESIRE   0.75
 #define COMPUTER_PLAYER_TOWN_DROP_RADIUS_SCALE     1.25
+#define COMPUTER_PLAYER_CAST_SPELL_RADIUS_SCALE    1.5
+#define COMPUTER_PLAYER_SPELL_CAST_LINE_HEIGHT     20.0f
+#define COMPUTER_PLAYER_SPELL_MAX_TURNS_TO_CREATE  2000.0f
+#define COMPUTER_PLAYER_LEASH_HEIGHT_SCALE         10.0f
+#define COMPUTER_PLAYER_LEASH_DISTANCE             200.0f
 
 class GComputerAttitudeToPlayer : public GameThing
 {
@@ -336,6 +342,12 @@ public:
 	                                         WorshipSpellIcon** icon);
 	// BW1W120 00666820 BW1M119 014c7870
 	float FindSpellIconAndReturnDesireToCast(CPDesireNode& node, MAGIC_TYPE type, const MapCoords& pos);
+	// BW1W120 00664a50 BW1M119 014c7170
+	float GetSpellAvailableTimeDesireAndIcon(MAGIC_TYPE type, WorshipSpellIcon** icon);
+	// BW1W120 00665cf0 BW1M119 014c8a90
+	void AddSpellCast(Spell* spell);
+	// BW1W120 006669d0 BW1M119 014c7410
+	void ConsiderTeachingCreatureSpell(MAGIC_TYPE type);
 
 	// BW1W120 00658ff0 BW1M119 null
 	Creature* GetMyCreature(CPDesireNode& node);
@@ -813,7 +825,8 @@ public:
 class GComputerSpellCast : public GameThing
 {
 public:
-	uint8_t field_0x14[0x8];
+	GameThing* CastSpell;
+	uint32_t   StartTurn;
 
 	// Override methods
 
@@ -828,6 +841,10 @@ public:
 
 	// BW1W120 inlined BW1M119 inlined
 	GComputerSpellCast() {}
+	// BW1W120 00665b60 BW1M119 inlined
+	GComputerSpellCast(Spell* spell);
+	// BW1W120 00665f10 BW1M119 null
+	static void DrawAll(LHLinkedList<GComputerSpellCast*>& list);
 };
 
 #define PLAYER_ACTION_DEBUG_CATEGORY 4
