@@ -747,36 +747,38 @@ LH_ASSERT_RETURN FullScreenAssertFunction(char* text, char* file, uint16_t line,
 		int y = ASSERT_TEXT_TOP;
 		int height = Fonts[FONT_SIZE_MEDIUM].Height;
 		ResetRenderFPU(false);
-		if (LHSystem::GetScreen().Lock(0))
+		if (!LHSystem::GetScreen().Lock(0))
+		{
+			char header[128];
+			sprintf(header, "%s (%d)", file, line);
+			LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length(header), y + height, 0);
+			Fonts[FONT_SIZE_MEDIUM].Mess(header, 0, y, &green, &black, FONT_NO_CURSOR);
+			y += height;
+			LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_SMALL].Length(text), y + height, 0);
+			Fonts[FONT_SIZE_SMALL].Mess(text, 0, y, &green, &black, FONT_NO_CURSOR);
+			y += height;
+			LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("ESC - continue"), y + height, 0);
+			Fonts[FONT_SIZE_MEDIUM].Mess("ESC - continue", 0, y, &white, &black, FONT_NO_CURSOR);
+			y += height;
+			LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("I - ignore this assert"), y + height, 0);
+			Fonts[FONT_SIZE_MEDIUM].Mess("I - ignore this assert", 0, y, &white, &black, FONT_NO_CURSOR);
+			y += height;
+			LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("D - debug"), y + height, 0);
+			Fonts[FONT_SIZE_MEDIUM].Mess("D - debug", 0, y, &white, &black, FONT_NO_CURSOR);
+			y += height;
+			LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("N - no asserts"), y + height, 0);
+			Fonts[FONT_SIZE_MEDIUM].Mess("N - no asserts", 0, y, &white, &black, FONT_NO_CURSOR);
+			y += height;
+			LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("R - reminders only"), y + height, 0);
+			Fonts[FONT_SIZE_MEDIUM].Mess("R - reminders only", 0, y, &white, &black, FONT_NO_CURSOR);
+			y += height;
+			LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("X - exit"), y + height, 0);
+			Fonts[FONT_SIZE_MEDIUM].Mess("X - exit", 0, y, &white, &black, FONT_NO_CURSOR);
+			LHSystem::GetScreen().Unlock();
+			LHSystem::GetScreen().Flip(0);
+		}
+		else
 			return LH_ASSERT_RETURN_DEBUG;
-
-		char header[128];
-		sprintf(header, "%s (%d)", file, line);
-		LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length(header), y + height, 0);
-		Fonts[FONT_SIZE_MEDIUM].Mess(header, 0, y, &green, &black, FONT_NO_CURSOR);
-		y += height;
-		LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_SMALL].Length(text), y + height, 0);
-		Fonts[FONT_SIZE_SMALL].Mess(text, 0, y, &green, &black, FONT_NO_CURSOR);
-		y += height;
-		LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("ESC - continue"), y + height, 0);
-		Fonts[FONT_SIZE_MEDIUM].Mess("ESC - continue", 0, y, &white, &black, FONT_NO_CURSOR);
-		y += height;
-		LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("I - ignore this assert"), y + height, 0);
-		Fonts[FONT_SIZE_MEDIUM].Mess("I - ignore this assert", 0, y, &white, &black, FONT_NO_CURSOR);
-		y += height;
-		LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("D - debug"), y + height, 0);
-		Fonts[FONT_SIZE_MEDIUM].Mess("D - debug", 0, y, &white, &black, FONT_NO_CURSOR);
-		y += height;
-		LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("N - no asserts"), y + height, 0);
-		Fonts[FONT_SIZE_MEDIUM].Mess("N - no asserts", 0, y, &white, &black, FONT_NO_CURSOR);
-		y += height;
-		LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("R - reminders only"), y + height, 0);
-		Fonts[FONT_SIZE_MEDIUM].Mess("R - reminders only", 0, y, &white, &black, FONT_NO_CURSOR);
-		y += height;
-		LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("X - exit"), y + height, 0);
-		Fonts[FONT_SIZE_MEDIUM].Mess("X - exit", 0, y, &white, &black, FONT_NO_CURSOR);
-		LHSystem::GetScreen().Unlock();
-		LHSystem::GetScreen().Flip(0);
 
 		while (true)
 		{
