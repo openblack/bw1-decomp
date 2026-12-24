@@ -1,9 +1,9 @@
-#include "CellSize.h"
-#include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
-#include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
-#include "GameTimeConstants.h"
+#include "CellSize.h"                                        /* For CellSize */
+#include <Lionhead/LH3DLib/development/LH3DScaleConstants.h> /* For EighthScale */
+#include <Lionhead/LH3DLib/development/LH3DMathConstants.h>  /* For PI, PI_OVER_2 */
+#include "GameTimeConstants.h"                               /* For SecondsPerYear */
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-#include <string>
+#include <string> /* For the std::ctype<unsigned short>::id guard */
 #endif
 #include "WorshipTotem.h"
 
@@ -11,15 +11,15 @@
 
 #include <chlasm/AllMeshes.h> /* For MSH_S_PULSE_OUT */
 
-#include <Lionhead/LH3DLib/development/LH3DIsland.h>   /* For LH3DIsland::GetAltitude */
-#include <Lionhead/LH3DLib/development/LH3DMaterial.h> /* For struct MaterialProperties */
-#include <Lionhead/LH3DLib/development/LH3DMath.h>     /* For TWO_PI */
-#include <Lionhead/LH3DLib/development/LH3DMesh.h>     /* For LH3DMesh::GetPackedMesh */
-#include <Lionhead/LH3DLib/development/LH3DPrimitive.h>
-#include <Lionhead/LH3DLib/development/LH3DRender.h>  /* For LH3DRender::g_zsorter */
-#include <Lionhead/LH3DLib/development/LH3DTech.h>    /* For LH3DTech::GetValueForZSorter */
-#include <Lionhead/LH3DLib/development/LH3DZSorter.h> /* For LH3DZSorter */
-#include <Lionhead/LH3DLib/development/LHMatrix.h>    /* For struct LHMatrix */
+#include <Lionhead/LH3DLib/development/LH3DIsland.h>    /* For LH3DIsland::GetAltitude */
+#include <Lionhead/LH3DLib/development/LH3DMaterial.h>  /* For struct MaterialProperties */
+#include <Lionhead/LH3DLib/development/LH3DMath.h>      /* For TWO_PI */
+#include <Lionhead/LH3DLib/development/LH3DMesh.h>      /* For LH3DMesh::GetPackedMesh */
+#include <Lionhead/LH3DLib/development/LH3DPrimitive.h> /* For ScaleColor */
+#include <Lionhead/LH3DLib/development/LH3DRender.h>    /* For LH3DRender::g_zsorter */
+#include <Lionhead/LH3DLib/development/LH3DTech.h>      /* For LH3DTech::GetValueForZSorter */
+#include <Lionhead/LH3DLib/development/LH3DZSorter.h>   /* For LH3DZSorter */
+#include <Lionhead/LH3DLib/development/LHMatrix.h>      /* For struct LHMatrix */
 
 #include "ColourConstants.h" /* For White */
 #include "Dance.h"
