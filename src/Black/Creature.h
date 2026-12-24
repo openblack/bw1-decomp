@@ -61,6 +61,7 @@
 #define CREATURE_TELEPORT_DESTINATION_RADIUS              5.0f
 #define CREATURE_GESTURE_SIZE_SCALE                       1.3f
 #define CREATURE_DRINK_SUPPRESS_SECONDS                   20.0f
+#define CREATURE_GOOD_FOOD_THRESHOLD                      50.0f
 #define CREATURE_EAT_SUPPRESS_SECONDS                     20.0f
 #define CREATURE_PUT_OUT_FIRE_EFFECT_SCALE                5.0f
 #define CREATURE_FOLLOW_HAND_SECONDS                      30.0f

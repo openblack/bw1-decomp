@@ -464,6 +464,16 @@ int Creature::ActuallyEatObject(Object* object)
 	if (!isMushroom && !object->IsPileFood() && (food < 5.0 || poisoned))
 #endif
 	{
+#ifdef VERSION_BW1W100
+		float         feedback = GetInfo()->PoorFoodFeedback;
+		unsigned long lessonCount = 0;
+		bool32_t      learnt = mind->LearnParticularLessonFromFeedback(*mind->learning.GetCurrentContext(), feedback,
+		                                                               LESSON_TYPE_ACTION_OBJECT, false, &lessonCount,
+		                                                               LESSON_ORIGIN_TYPE_FEEDBACK_FROM_EATING);
+		SendCandidateHelpScript(learnt ? CREATURE_HELP_TYPE_SHOW_LESSON_DECREASE_OPINION
+		                               : CREATURE_HELP_TYPE_SHOW_LESSON_DECREASE_DESIRE,
+		                        CREATURE_DESIRE_HUNGER, NULL, NULL, false);
+#endif
 		mind->agenda.SubActionAgenda.NumSubActions = 0;
 		mind->desires.SuppressDesire(CREATURE_DESIRE_HUNGER, CREATURE_EAT_SUPPRESS_SECONDS);
 		if (!poisoned)
@@ -491,6 +501,19 @@ int Creature::ActuallyEatObject(Object* object)
 	mind->learning.ObjectEatenCounts[type]++;
 	mind->desires.SetLevel(CREATURE_DESIRE_HUNGER, mind->desires.GetDesire(CREATURE_DESIRE_HUNGER) -
 	                                                   food / (min(physical->Size, 0.8f) * GetInfo()->FoodSizeScale));
+#ifdef VERSION_BW1W100
+	if (food > CREATURE_GOOD_FOOD_THRESHOLD)
+	{
+		unsigned long lessonCount = 0;
+		float         feedback = GetInfo()->GoodFoodFeedback;
+		bool32_t      learnt = mind->LearnParticularLessonFromFeedback(*mind->learning.GetCurrentContext(), feedback,
+		                                                               LESSON_TYPE_ACTION_OBJECT, false, &lessonCount,
+		                                                               LESSON_ORIGIN_TYPE_FEEDBACK_FROM_EATING);
+		SendCandidateHelpScript(learnt ? CREATURE_HELP_TYPE_SHOW_LESSON_INCREASE_OPINION
+		                               : CREATURE_HELP_TYPE_SHOW_LESSON_INCREASE_DESIRE,
+		                        CREATURE_DESIRE_HUNGER, NULL, NULL, false);
+	}
+#endif
 	return CREATURE_SUB_STATE_RESULT_FINISHED;
 }
 
