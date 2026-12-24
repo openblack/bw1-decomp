@@ -57,8 +57,10 @@ bool HandStateNormal::AllowCameraTricons()
 static Zoomer3d UpZoomer;
 // BW1W120 00d13f80 BW1M119 01b19eec
 static Zoomer DistanceFromViewZoomer;
-LHPoint       FightIntersectionPos;
-bool32_t      FightIntersectionPosPending = false;
+// BW1W120 00d13f70 BW1M119 01b19edc
+LHPoint FightIntersectionPos;
+// BW1W120 00d1404c BW1M119 01b19ee8
+bool32_t FightIntersectionPosPending = false;
 
 void HandStateNormal::Enter()
 {
@@ -369,11 +371,11 @@ void ObtainRequiredHandPosition(CHand* hand, float dt, float tilt, float& unused
 	                                  : (cameraPos - pos).GetNorme() - distanceOffset;
 #endif
 
-	// BW1W120 00bf01d0
+	// BW1W120 00bf01d0 BW1M119 016d49cc
 	static float normalZoomTime = 0.28f;
-	// BW1W120 00bf01d4
+	// BW1W120 00bf01d4 BW1M119 016d49c4
 	static float fightZoomTime = 2.0f;
-	// BW1W120 00bf01d8
+	// BW1W120 00bf01d8 BW1M119 016d49bc
 	static float approachZoomTime = 0.1f;
 
 	double currentDistance = DistanceFromViewZoomer.GetCurrentValue();
