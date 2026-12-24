@@ -1892,7 +1892,7 @@ void Living::DrawScale(float scale)
 	{
 		DrawObjectOnFire();
 	}
-	else if (*(uint32_t*)&SpecularColor != 0)
+	else if (SpecularColor.GetColor() != 0)
 	{
 		DrawWithColor(this, 0xFFFFFFFF, SpecularColor.GetColor());
 	}
@@ -1915,7 +1915,7 @@ void Living::DrawScale(float scale)
 void Living::DrawScaleWithPlayerColor(float scale)
 {
 	PreDrawScale(scale);
-	if (*(uint32_t*)&SpecularColor == 0)
+	if (SpecularColor.GetColor() == 0)
 	{
 		Game3dObject->SetDrawWithGlobalAlpha(true);
 		uint32_t color = GetPlayer()->GetPlayerColour() | 0xFF000000;
@@ -2181,7 +2181,7 @@ void Animal::Draw()
 	{
 		DrawObjectOnFire();
 	}
-	else if (*(uint32_t*)&SpecularColor == 0)
+	else if (SpecularColor.GetColor() == 0)
 	{
 		Game3DObject* object = Game3dObject;
 		LH3DIsland::GetColorAndSpecularWithFog(&object->matrix.GetPos(), &object->color, &object->specular);
