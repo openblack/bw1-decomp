@@ -18,6 +18,10 @@
 #include <Lionhead/LHLib/ver5.0/LHKey.h>           /* For LH_MOD_SHIFT, LH_MOD_CTRL, LH_MOD_ALT */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>           /* For operator new(size_t, const char*, uint32_t) */
 
+#ifdef VERSION_BW1W130
+#include <P5/P5dll.h>
+#endif
+
 // Imported from LHLogR (IAT 008a9338): nonzero while the assert dialog is up.
 // BW1W120 10022db0
 __declspec(dllimport) bool InAssertDialog;
@@ -25,6 +29,7 @@ __declspec(dllimport) bool InAssertDialog;
 LHSystem LHSys;
 
 #ifdef VERSION_BW1W130
+CP5DLL   LHSystem::Glove;
 bool32_t LHSystem::GloveActive;
 #endif
 

@@ -12,6 +12,7 @@
 
 extern int nXPos, nYPos, nZPos;
 extern float fXMickey, fYMickey, fZMickey;
+extern int nP5MotionSwiped;
 extern float fAbsYawPos, fAbsPitchPos, fAbsRollPos;
 extern float fRelYawPos, fRelPitchPos, fRelRollPos;
 extern float fFilterX, fFilterY, fFilterZ;
