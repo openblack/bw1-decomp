@@ -23,13 +23,18 @@ class Town;
 
 class PrayerSite : public MultiMapFixed
 {
-public:
-	PrayerIcon*            FirstIcon;
-	PrayerIcon*            SecondIcon;
-	LHListNode<PrayerSite> next;
-	uint32_t               field_0x88;
-	uint32_t               field_0x8c;
+private:
+	PrayerIcon* FirstIcon;
+	PrayerIcon* SecondIcon;
 
+public:
+	LHListNode<PrayerSite> next;
+
+private:
+	uint32_t field_0x88;
+	uint32_t field_0x8c;
+
+public:
 	// Override methods
 	// BW1W120 00670830 BW1M119 null
 	virtual void ToBeDeleted(bool32_t delete_now);
