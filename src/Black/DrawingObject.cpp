@@ -828,6 +828,7 @@ void DrawCreatureStats(float life_loss, float energy_loss, float exhaustion, flo
 
 		int barLeft = (int)(xMin + labelWidth);
 		int barRight = (int)(barLeft + labelWidth);
+		int bottom = y + size / 2;
 		SetupThing::DrawTextA(barLeft - size / 4 + TEXT_SHADOW_OFFSET, y + TEXT_SHADOW_OFFSET,
 		                      CREATURE_STATS_TEXT_WIDTH, TEXTJUSTIFY_RIGHT, label, size / 2, &LH3DColor(0, 0, 0, 255),
 		                      0);
@@ -844,7 +845,7 @@ void DrawCreatureStats(float life_loss, float energy_loss, float exhaustion, flo
 		{
 			colour = value < 0.5f ? 0xffff0000 : 0xff00ff00;
 		}
-		DrawStatBar(colour, barLeft, y, barRight, y + size / 2, value, i == CREATURE_STAT_HAND);
+		DrawStatBar(colour, barLeft, y, barRight, bottom, value, i == CREATURE_STAT_HAND);
 		y += size;
 	}
 	SetupThing::DrawAlpha = oldDrawAlpha;
