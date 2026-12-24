@@ -22,11 +22,15 @@ public:
 	// Override methods
 
 	// BW1W120 006828a0 BW1M119 01407650
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
+	{
+		info_count = MAGIC_FIREBALL_TYPE_LAST;
+		return Infos;
+	}
 
 	// Static data
 
-	// BW1W120 00d4e3b0
+	// BW1W120 00d4e3b0 BW1M119 01b42150
 	static GMagicFireBallInfo Infos[MAGIC_FIREBALL_TYPE_LAST];
 
 	// Static methods

@@ -52,7 +52,9 @@
 #define ORIGINAL_LINE(line) ((line) + ((line) < 1000 ? 0 : 12))
 #endif
 
+// BW1W120 00981fb4 BW1M119 0169a4ac
 const float OneOffSpellSeedFramesPerSecond = 18.0f;
+// BW1W120 00981fb8 BW1M119 0169a4b4
 const float OneOffSpellSeedFrameUVSize = 0.25f;
 
 SpellSeed::SpellSeed() : SeedInfo(NULL), Icon(), SpellLink(), Status(NULL), Creator()
@@ -459,7 +461,7 @@ WorshipSite* SpellSeed::GetWorshipSite()
 
 bool32_t SpellSeed::ValidToApplyToMagicFireBall(GPlayer* player, Object* object) const
 {
-	return GetSeedType() == SPELL_SEED_TYPE_FIRE && object->IsMagicFireBall();
+	return GetSeedType() == SPELL_SEED_TYPE_FIRE && object->IsMagicFireBall() != NULL;
 }
 
 bool32_t SpellSeed::ValidToApplyToWorshipSite(GPlayer* player, Object* object) const
@@ -735,7 +737,7 @@ bool32_t SpellSeed::CanCast(Object* object, GPlayer* player) const
 		}
 		return ValidToApplyToWorshipSite(player, object) != false;
 	}
-	if (object->IsMagicFireBall())
+	if (object->IsMagicFireBall() != NULL)
 	{
 		return ValidToApplyToMagicFireBall(player, object) != false;
 	}

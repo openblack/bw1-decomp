@@ -984,6 +984,8 @@
 0x0067D56B call_rel32 0x004017F9  # PSysEditor
 0x0067D8AB call_rel32 0x004017F9  # PSysEvents
 0x0067DC3B call_rel32 0x004017F9  # PSysEvents
+0x00682F1B call_rel32 0x004017F9  # PSysFireball
+0x006833AB call_rel32 0x004017F9  # PSysFireball
 0x006856BB call_rel32 0x004017F9  # PSysFlying
 0x006975FB call_rel32 0x004017F9  # PSysLoad
 0x00697D5B call_rel32 0x004017F9  # PSysLoad

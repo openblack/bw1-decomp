@@ -1468,7 +1468,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/PSysEditor.cpp"),
             GameCodeObject(Matching, "Black/PSysEvents.cpp"),
             GameCodeObject(NonMatching, "Black/PSysExplosion.cpp"),
-            GameCodeObject(NonMatching, "Black/PSysFireball.cpp"),
+            GameCodeObject(Matching, "Black/PSysFireball.cpp"),
             GameCodeObject(NonMatching, "Black/PSysFlock.cpp"),
             GameCodeObject(Matching, "Black/PSysFlying.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/PSysGeom.cpp"),

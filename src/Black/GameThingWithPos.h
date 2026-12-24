@@ -25,6 +25,7 @@ class Creature;
 class GameOSFile;
 struct LHPoint;
 class Living;
+class MagicFireBall;
 class Object;
 class PileResource;
 class Reaction;
@@ -292,7 +293,7 @@ public:
 	// BW1W120 00405320 BW1M119 01569a10
 	virtual bool32_t IsBuildingMaterial() { return false; }
 	// BW1W120 00401b90 BW1M119 010a0bd0
-	virtual bool32_t IsMagicFireBall() { return false; }
+	virtual MagicFireBall* IsMagicFireBall() { return NULL; }
 	// BW1W120 00405330 BW1M119 0116d760
 	virtual bool32_t IsSuitableForCreatureAction() { return false; }
 	// BW1W120 00401ba0 BW1M119 0117dee0
