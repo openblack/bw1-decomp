@@ -10,17 +10,9 @@ template <typename T> class LHFastPointer
 
 public:
 	LHFastPointer() : Pointer(NULL) {}
-	T*   Get() const { return Pointer; }
-	void Set(T* pointer) { Pointer = pointer; }
-	void Clear() { Pointer = NULL; }
-
-	// Inliner IL size: 23
-	// BW1W120 inlined BW1M119 0129b970
-	T* operator->() { return Pointer; }
-	// Inliner IL size: 24
-	// BW1W120 inlined BW1M119 inlined
-	operator T*() const { return Pointer; }
-
+	T*            Get() const { return Pointer; }
+	void          Set(T* pointer) { Pointer = pointer; }
+	void          Clear() { Pointer = NULL; }
 	LHFastPointer operator=(T* pointer)
 	{
 		Pointer = pointer;
