@@ -156,9 +156,10 @@ block_relocations:
 # LHSystem's IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
   - source: 0x00C1FDC4
     end: 0x00C1FFC6
-# LHScript.cpp's wide strings SWAP_TEXTURE_AGP_VS_LOCAL and D3D_SETUP: the characters "TU" are text, not a pointer into
-# GGame::RemoveAllPlayerSparkles.
+# LHScript.cpp's wide strings SWAP_TEXTURE_AGP_VS_LOCAL and D3D_SETUP: the characters "TU" and "LO" are text, not pointers
+# into GGame::RemoveAllPlayerSparkles and CreatureMental::GetNthActionForPlan.
   - source: 0x00C239DC
+  - source: 0x00C239F4
   - source: 0x00C23A0C
 # MeshLodInfo's triangle tables (LH3DIsland) hold pairs of vertex indices that read as code addresses.
   - source: 0x00C26080
@@ -2812,6 +2813,22 @@ add_relocations:
   - source: 0x007D1999
     type: x86_abs32
     target: '__imp__HeapFree@12'
+# LHScriptX::ScanLine numbers the commands from 1 (&Commands[command - 1]), so its table base reads as a pointer into
+# LastParsedLine; GetNextWord steps through Commands in the same way.
+  - source: 0x007D750C
+    type: x86_abs32
+    target: '?Commands@?$LHScriptX@D@@2PAU?$LHScriptCommandX@D@@A'
+    addend: -0x10
+  - source: 0x007D7BC0
+    type: x86_abs32
+    target: '?Commands@?$LHScriptX@G@@2PAU?$LHScriptCommandX@G@@A'
+    addend: -0x10
+  - source: 0x007D8A4E
+    type: x86_abs32
+    target: '?Commands@?$LHScriptX@D@@2PAU?$LHScriptCommandX@D@@A'
+  - source: 0x007D9607
+    type: x86_abs32
+    target: '?Commands@?$LHScriptX@G@@2PAU?$LHScriptCommandX@G@@A'
 
 # LH3DIsland: loop bounds one past the end of an array (dtk reads them as the next symbol).
   - source: 0x007EF370

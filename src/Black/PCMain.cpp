@@ -182,27 +182,44 @@ enum LOGO_FADE
 };
 
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
-static bool32_t           SavedHasSSE2 = false;
+// BW1W120 00d46ab4 BW1M119 null
+static bool32_t SavedHasSSE2 = false;
+// BW1W120 00bfe7f8 BW1M119 null
 static volatile bool32_t* SSEFlag = &SavedHasSSE2;
 #endif
 
+// BW1W120 00d46ab8 BW1M119 019c8bb0
 bool CDFound = false;
 
+// BW1W120 00d46ab9 BW1M119 019c8baf
 static bool ARGS_NEWGAME = false;
+// BW1W120 00d46aba BW1M119 019c8bae
 static bool ARGS_MULTIPLAYER = false;
+// BW1W120 00d46abb BW1M119 019c8bad
 static bool ARGS_LAND = false;
+// BW1W120 00d46abc BW1M119 019c8bac
 static bool ARGS_SKIRMISH = false;
+// BW1W120 00d46abd BW1M119 019c8bab
 static bool ARGS_PREINTROVIDEO = false;
-bool        ARGS_FORCEINETCONN = false;
-bool        ARGS_NOINETCONN = false;
+// BW1W120 00d46abe BW1M119 019c8baa
+bool ARGS_FORCEINETCONN = false;
+// BW1W120 00d46abf BW1M119 019c8ba9
+bool ARGS_NOINETCONN = false;
+// BW1W120 00d46ac0 BW1M119 019c8ba8
 static bool ARGS_EDITOR = false;
-bool        ARGS_CONVERT = false;
+// BW1W120 00d46ac1 BW1M119 019c8ba7
+bool ARGS_CONVERT = false;
+// BW1W120 00d46ac2 BW1M119 019c8ba6
 static bool ARGS_VERSION = false;
-bool        ARGS_NOLOADMUSIC = false;
+// BW1W120 00d46ac3 BW1M119 019c8ba5
+bool ARGS_NOLOADMUSIC = false;
+// BW1W120 00d46ac4 BW1M119 019c8ba4
 static bool ARGS_SETTINGS = false;
 #ifdef VERSION_BW1WCI
+// BW1WCI 00dc7e45 BW1MCI119 01a58bd0
 bool ARGS_JOYPAD = false;
 #endif
+// BW1W120 00d46ac5 BW1M119 null
 bool QuittingMultiplayerGame = false;
 
 unsigned int GetFPUControlHighByte()
@@ -240,6 +257,7 @@ bool32_t FindGameCD()
 }
 
 #if defined(VERSION_BW1W100)
+// BW1W120 00bfe800 BW1M119 null
 static SafeDiscRecord StopDrawSpriteMarker = {
 	/* Seed */ {{0xf3, 0x05, 0xc9, 0x66, 0x33, 0x25, 0xbb, 0x66, 0xe6, 0x0b, 0x92, 0xcd,
                  0x89, 0x02, 0x04, 0x34, 0xcd, 0x17, 0x24, 0x9b, 0xbf, 0x1d, 0xed, 0x01}},
@@ -260,6 +278,7 @@ static SafeDiscRecord StopDrawSpriteMarker = {
 	/* Pad3 */ 0x00,
 };
 #elif defined(VERSION_BW1W110)
+// BW1W120 00bfe800 BW1M119 null
 static SafeDiscRecord StopDrawSpriteMarker = {
 	/* Seed */ {{0xf9, 0x0f, 0xf5, 0x2f, 0x01, 0xd6, 0x8b, 0x2f, 0xf2, 0x1f, 0xea, 0x5f,
                  0x3b, 0xa7, 0xbc, 0x8f, 0xe5, 0x3f, 0xd4, 0xbf, 0xdd, 0x4f, 0xc9, 0xef}},
@@ -280,6 +299,7 @@ static SafeDiscRecord StopDrawSpriteMarker = {
 	/* Unk3 */ {0xbf, 0xcd, 0x3e, 0xfc, 0xa1, 0x1c, 0x57, 0x1b},
 };
 #elif defined(VERSION_BW1W120)
+// BW1W120 00bfe800 BW1M119 null
 static SafeDiscRecord StopDrawSpriteMarker = {
 	/* Seed */ {{0x03, 0x00, 0x15, 0xff, 0xc7, 0xbc, 0xd6, 0xf1, 0xc4, 0x54, 0xbc, 0x0e,
                  0x8b, 0xa9, 0x6d, 0xe2, 0x4e, 0xfe, 0x21, 0xd3, 0x13, 0x53, 0xe4, 0xc5}},
@@ -293,6 +313,7 @@ static SafeDiscRecord StopDrawSpriteMarker = {
                 0xf4, 0x67, 0xca, 0xd7, 0x48, 0x3a, 0xbb, 0x9f, 0x9d, 0xfe, 0xad},
 };
 #elif defined(VERSION_BW1W130)
+// BW1W120 00bfe800 BW1M119 null
 static SafeDiscRecord StopDrawSpriteMarker = {
 	/* Seed */ {{0x03, 0x00, 0x15, 0xff, 0xb4, 0xa6, 0x24, 0xa9, 0x8f, 0x55, 0xb6, 0x56,
                  0x1d, 0xab, 0x79, 0x52, 0xaf, 0x00, 0x36, 0xfb, 0x3f, 0x56, 0xcc, 0xa5}},
@@ -306,6 +327,7 @@ static SafeDiscRecord StopDrawSpriteMarker = {
                 0x04, 0xe0, 0xe3, 0x45, 0x5a, 0xbe, 0x8c, 0xda, 0xaf, 0x74, 0x35},
 };
 #elif defined(VERSION_BW1WCI)
+// BW1WCI 00c6f268 BW1MCI119 null
 static SafeDiscRecord StopDrawSpriteMarker = {
 	/* Seed */ {{0x6a, 0x21, 0xa5, 0x79, 0x02, 0xd3, 0x23, 0x79, 0xd4, 0x42, 0x4a, 0xf3,
                  0xfe, 0x19, 0x8a, 0x6c, 0xa9, 0x85, 0x94, 0xe6, 0x12, 0xa7, 0x39, 0x60}},
@@ -327,6 +349,7 @@ void stop_draw_sprite_to_screen()
 }
 
 #if defined(VERSION_BW1W100)
+// BW1W120 00bfe888 BW1M119 null
 static SafeDiscRecord CmdLineStringMarker = {
 	/* Seed */ {{0xd8, 0x19, 0x49, 0x0b, 0x90, 0x38, 0x3b, 0x0b, 0xb0, 0xf2, 0xdd, 0x16,
                  0xf8, 0x5e, 0x84, 0x21, 0x62, 0x67, 0x24, 0x2d, 0x38, 0x81, 0x6d, 0x38}},
@@ -347,6 +370,7 @@ static SafeDiscRecord CmdLineStringMarker = {
 	/* Pad3 */ 0x00,
 };
 #elif defined(VERSION_BW1W110)
+// BW1W120 00bfe888 BW1M119 null
 static SafeDiscRecord CmdLineStringMarker = {
 	/* Seed */ {{0xa2, 0x28, 0x62, 0x5c, 0x22, 0xf2, 0x1c, 0x5c, 0x7c, 0x9d, 0x9f, 0xb8,
                  0x16, 0xf1, 0x45, 0x15, 0x8a, 0xa2, 0x88, 0x71, 0x2a, 0xcb, 0xea, 0xcd}},
@@ -367,6 +391,7 @@ static SafeDiscRecord CmdLineStringMarker = {
 	/* Unk3 */ {0x71, 0xbc, 0x1a, 0x0a, 0x2d, 0x7d, 0x08, 0x31},
 };
 #elif defined(VERSION_BW1W120)
+// BW1W120 00bfe888 BW1M119 null
 static SafeDiscRecord CmdLineStringMarker = {
 	/* Seed */ {{0xd3, 0xd5, 0x49, 0xff, 0x64, 0xd7, 0xdc, 0xb0, 0xef, 0x3f, 0xb6, 0x4f,
                  0xdd, 0x7f, 0x79, 0x60, 0xcc, 0xbf, 0x37, 0x10, 0xbf, 0xff, 0xcd, 0xc1}},
@@ -380,6 +405,7 @@ static SafeDiscRecord CmdLineStringMarker = {
                 0x3e, 0xe6, 0x76, 0x8c, 0x7e, 0xbc, 0x26, 0x7a, 0xbe, 0x4a, 0xd6},
 };
 #elif defined(VERSION_BW1W130)
+// BW1W120 00bfe888 BW1M119 null
 static SafeDiscRecord CmdLineStringMarker = {
 	/* Seed */ {{0x1b, 0xd9, 0x71, 0xff, 0x98, 0x9c, 0x88, 0xb1, 0x5b, 0x6f, 0x1a, 0x4e,
                  0xb5, 0xde, 0x21, 0x63, 0x10, 0x4e, 0x5a, 0x15, 0x6f, 0xbd, 0x7c, 0xc7}},
@@ -393,6 +419,7 @@ static SafeDiscRecord CmdLineStringMarker = {
                 0x22, 0x3e, 0x97, 0xd4, 0x91, 0x50, 0x49, 0x2e, 0x01, 0x75, 0xfb},
 };
 #elif defined(VERSION_BW1WCI)
+// BW1WCI 00c6f2f0 BW1MCI119 null
 static SafeDiscRecord CmdLineStringMarker = {
 	/* Seed */ {{0xa0, 0x6e, 0xd5, 0x6f, 0x50, 0x9c, 0x53, 0x6f, 0xf8, 0x0d, 0xc9, 0xdf,
                  0x00, 0x36, 0xe5, 0x4f, 0x82, 0xba, 0x55, 0xbf, 0x20, 0x29, 0x2b, 0x2f}},
@@ -423,6 +450,7 @@ bool IsACmdLineString(char* cmd_line, const char* cmd)
 }
 
 #if defined(VERSION_BW1W100)
+// BW1W120 00bfe910 BW1M119 null
 static SafeDiscRecord ScanParametersMarker = {
 	/* Seed */ {{0x59, 0x13, 0xf0, 0x2e, 0x89, 0x32, 0x82, 0x2e, 0xc2, 0xb5, 0x91, 0x5d,
                  0x0b, 0x2e, 0x8f, 0x8c, 0x67, 0x4d, 0xc0, 0xbb, 0xbd, 0x60, 0xb0, 0xea}},
@@ -443,6 +471,7 @@ static SafeDiscRecord ScanParametersMarker = {
 	/* Pad3 */ 0x00,
 };
 #elif defined(VERSION_BW1W110)
+// BW1W120 00bfe910 BW1M119 null
 static SafeDiscRecord ScanParametersMarker = {
 	/* Seed */ {{0x18, 0x4c, 0x38, 0x1b, 0x10, 0x97, 0x46, 0x1b, 0xf0, 0x2e, 0x0d, 0x36,
                  0xc8, 0x6d, 0xcb, 0x51, 0x63, 0x30, 0xe1, 0x6c, 0x78, 0x7c, 0x19, 0x88}},
@@ -463,6 +492,7 @@ static SafeDiscRecord ScanParametersMarker = {
 	/* Unk3 */ {0x52, 0x28, 0xfa, 0xf2, 0x26, 0x4d, 0xc3, 0x2f},
 };
 #elif defined(VERSION_BW1W120)
+// BW1W120 00bfe910 BW1M119 null
 static SafeDiscRecord ScanParametersMarker = {
 	/* Seed */ {{0xfb, 0xc1, 0x6b, 0xff, 0xc3, 0xcb, 0x65, 0xcd, 0xd0, 0x22, 0x0f, 0x32,
                  0xa3, 0x45, 0x0b, 0x9b, 0x70, 0x68, 0x38, 0x69, 0x43, 0x8b, 0x29, 0x37}},
@@ -476,6 +506,7 @@ static SafeDiscRecord ScanParametersMarker = {
                 0xdb, 0x28, 0xe4, 0xea, 0xfd, 0x59, 0xb2, 0xb3, 0x20, 0x49, 0x80},
 };
 #elif defined(VERSION_BW1W130)
+// BW1W120 00bfe910 BW1M119 null
 static SafeDiscRecord ScanParametersMarker = {
 	/* Seed */ {{0x8b, 0xca, 0x93, 0xff, 0x82, 0xb9, 0xb9, 0xd2, 0xc9, 0x4d, 0x2b, 0x2d,
                  0x91, 0x9b, 0x43, 0xa5, 0x5b, 0xe9, 0x94, 0x78, 0x27, 0x37, 0xb8, 0x4b}},
@@ -489,6 +520,7 @@ static SafeDiscRecord ScanParametersMarker = {
                 0x61, 0x98, 0x4b, 0x4c, 0xaf, 0xad, 0x1e, 0x0c, 0xfd, 0xf6, 0xf1},
 };
 #elif defined(VERSION_BW1WCI)
+// BW1WCI 00c6f378 BW1MCI119 null
 static SafeDiscRecord ScanParametersMarker = {
 	/* Seed */ {{0x84, 0x30, 0xcc, 0x73, 0xfc, 0xc3, 0x4a, 0x73, 0x90, 0xad, 0x1d, 0xe7,
                  0xfc, 0xef, 0x01, 0x5b, 0x13, 0xc2, 0x30, 0xcf, 0x94, 0xf2, 0xfc, 0x42}},
@@ -503,17 +535,29 @@ static SafeDiscRecord ScanParametersMarker = {
 };
 #endif
 
+// BW1W120 00931c34 BW1M119 015f7fe8
 static const char NEWGAME_SWITCH[] = "NEWGAME";
+// BW1W120 00931c3c BW1M119 015f7ff0
 static const char MULTIPLAYER_SWITCH[] = "MULTIPLAYER";
+// BW1W120 00931c48 BW1M119 015f7ffc
 static const char LAND_SWITCH[] = "LAND";
+// BW1W120 00931c50 BW1M119 015f8004
 static const char SKIRMISH_SWITCH[] = "SKIRMISH";
+// BW1W120 00931c5c BW1M119 015f8010
 static const char PREINTROVIDEO_SWITCH[] = "PREINTROVIDEO";
+// BW1W120 00931c6c BW1M119 015f8020
 static const char FORCEINETCONN_SWITCH[] = "FORCEINETCONN";
+// BW1W120 00931c7c BW1M119 015f8030
 static const char NOINETCONN_SWITCH[] = "NOINETCONN";
+// BW1W120 00931c88 BW1M119 015f803c
 static const char EDITOR_SWITCH[] = "EDITOR";
+// BW1W120 00931c90 BW1M119 015f8044
 static const char CONVERT_SWITCH[] = "CONVERT";
+// BW1W120 00931c98 BW1M119 015f804c
 static const char VERSION_SWITCH[] = "VERSION";
+// BW1W120 00931ca0 BW1M119 015f8054
 static const char NOLOADMUSIC_SWITCH[] = "NOLOADMUSIC";
+// BW1W120 00931cac BW1M119 015f8060
 static const char SETTINGS_SWITCH[] = "SETTINGS:";
 
 void ScanParameters()
@@ -706,6 +750,7 @@ void ResetRenderFPU(bool32_t enable)
 	LHResetFPU();
 }
 
+// BW1W120 00bfe994 BW1M119 017095d4
 static ASSERT_MODE AssertMode = ASSERT_MODE_DIALOG;
 
 LH_ASSERT_RETURN FullScreenAssertFunction(char* text, char* file, uint16_t line, char* code, bool32_t forced)
@@ -843,7 +888,9 @@ void WindowedAltTabFunction(int active)
 
 void __stdcall drawmfc(void* data)
 {
+	// BW1W120 00d46aa9 BW1M119 016d43f4
 	static bool BoxShowing;
+	// BW1W120 00d46aa8 BW1M119 016d43f5
 	static bool SavedTurnOffMouseMove;
 
 	if (GGame::g_game == NULL)
@@ -881,9 +928,13 @@ void __stdcall drawmfc(void* data)
 #ifndef VERSION_BW1WCI
 void Good_sleep_us(long us)
 {
-	static long          Pending = 0;
-	static long          Overshoot = 0;
-	static bool32_t      FrequencyKnown = false;
+	// BW1W120 00d46ac8 BW1M119 016d43f0
+	static long Pending = 0;
+	// BW1W120 00d46acc BW1M119 016d43e8
+	static long Overshoot = 0;
+	// BW1W120 00d46ad0 BW1M119 016d43e0
+	static bool32_t FrequencyKnown = false;
+	// BW1W120 00bfe998 BW1M119 019c8b78
 	static LARGE_INTEGER Frequency = {SLEEP_SAMPLE_US};
 
 	if (!FrequencyKnown)
@@ -1050,6 +1101,7 @@ void PlayLogoScreens()
 }
 
 #if defined(VERSION_BW1W100)
+// BW1W120 00bfe9a0 BW1M119 null
 static SafeDiscRecord StartSystemMarker = {
 	/* Seed */ {{0xfe, 0x35, 0x60, 0x75, 0x9e, 0x17, 0x12, 0x75, 0x3c, 0x4b, 0xb2, 0xea,
                  0xaa, 0x87, 0x7f, 0x60, 0xfd, 0xd7, 0x80, 0xd5, 0xf6, 0x0d, 0xe1, 0x4a}},
@@ -1070,6 +1122,7 @@ static SafeDiscRecord StartSystemMarker = {
 	/* Pad3 */ 0x00,
 };
 #elif defined(VERSION_BW1W110)
+// BW1W120 00bfe9a0 BW1M119 null
 static SafeDiscRecord StartSystemMarker = {
 	/* Seed */ {{0x01, 0x30, 0xb1, 0x63, 0x99, 0xeb, 0xcf, 0x63, 0xfa, 0xb9, 0x1c, 0xc7,
                  0x23, 0x0c, 0x70, 0x2b, 0x01, 0xc0, 0xc4, 0x8e, 0x05, 0xf0, 0x75, 0xf2}},
@@ -1090,6 +1143,7 @@ static SafeDiscRecord StartSystemMarker = {
 	/* Unk3 */ {0x40, 0x61, 0xe7, 0x18, 0xd9, 0x78, 0x46, 0x6d},
 };
 #elif defined(VERSION_BW1W120)
+// BW1W120 00bfe9a0 BW1M119 null
 static SafeDiscRecord StartSystemMarker = {
 	/* Seed */ {{0x03, 0xe8, 0x6a, 0xff, 0xba, 0xce, 0x8a, 0xdf, 0x19, 0x27, 0xe0, 0x20,
                  0x31, 0x4e, 0xd5, 0xbe, 0x4d, 0x75, 0xb5, 0x9d, 0x67, 0x9c, 0x95, 0x7c}},
@@ -1103,6 +1157,7 @@ static SafeDiscRecord StartSystemMarker = {
                 0x35, 0x76, 0x4d, 0x2e, 0x5c, 0x56, 0x2c, 0x3c, 0x83, 0x36, 0x0b},
 };
 #elif defined(VERSION_BW1W130)
+// BW1W120 00bfe9a0 BW1M119 null
 static SafeDiscRecord StartSystemMarker = {
 	/* Seed */ {{0x3b, 0xf3, 0x92, 0xff, 0x54, 0xd8, 0x97, 0xba, 0x8f, 0x2c, 0x05, 0x45,
                  0x1d, 0x59, 0x1f, 0x75, 0xab, 0x85, 0x1a, 0x30, 0x3f, 0xb2, 0x01, 0xeb}},
@@ -1116,6 +1171,7 @@ static SafeDiscRecord StartSystemMarker = {
                 0xa7, 0x79, 0x56, 0x42, 0xd4, 0x64, 0x11, 0xda, 0x00, 0x62, 0xcc},
 };
 #elif defined(VERSION_BW1WCI)
+// BW1WCI 00c6f400 BW1MCI119 null
 static SafeDiscRecord StartSystemMarker = {
 	/* Seed */ {{0xb1, 0x61, 0xc0, 0x7a, 0xb1, 0x95, 0x46, 0x7a, 0x0a, 0x31, 0x06, 0xf5,
                  0x93, 0xb6, 0x24, 0x70, 0xc1, 0x86, 0x01, 0xeb, 0x75, 0xe8, 0xc1, 0x65}},
@@ -1132,7 +1188,9 @@ static SafeDiscRecord StartSystemMarker = {
 
 int start_system()
 {
+	// BW1W120 00d46a98 BW1M119 019c8b90
 	static GUID PreferredDDrawGuid;
+	// BW1W120 00d46a88 BW1M119 019c8b80
 	static GUID PreferredDeviceGuid;
 
 	unsigned long value = 0;
@@ -1149,7 +1207,7 @@ int start_system()
 		value = 0;
 	LHLobby::MGJCallback = NetworkMGJCallbackFunc;
 	if (RegistryRetrieveULong(BWSETUP_REGISTRY_KEY, "ResetDisplay", &value) == LH_OK && value)
-		LHSystem::GetScreen().ResetDisplay();
+		LHSys.screen.ResetDisplay();
 	if (RegistryRetrieveULong(BWSETUP_REGISTRY_KEY, "CacheBusyTextures", &value) == LH_OK)
 		LH3DRender::g_b_swap_texture = value;
 	if (RegistryRetrieveULong(BWSETUP_REGISTRY_KEY, "DebugInfo", &value) == LH_OK)
@@ -1167,7 +1225,7 @@ int start_system()
 		value = 1;
 	if (value)
 	{
-		LHSystem::GetScreen().SetFullscreenMode(true);
+		LHSys.screen.SetFullscreenMode(true);
 		LHAssertCustomDraw = FullScreenAssertFunction;
 	}
 	if (RegistryRetrieveULong(BWSETUP_REGISTRY_KEY, "ScreenW", &screenWidth) != LH_OK || !screenWidth)
@@ -1191,25 +1249,24 @@ int start_system()
 			detail = (speed >= CPU_SPEED_LOW_DETAIL) + 1;
 	}
 	LH3DLevelOfDetail::UpdateFromRegistry(BWSETUP_REGISTRY_KEY, false, detail);
-	if (LHSystem::GetScreen().GetAvailableVidMem() < LOW_RES_VIDEO_MEMORY)
+	if (LHSys.screen.GetAvailableVidMem() < LOW_RES_VIDEO_MEMORY)
 		LH3DTexture::g_b_use_low_res = true;
-	LHSystem::GetScreen().SetFullscreenMode(true);
+	LHSys.screen.SetFullscreenMode(true);
 	g_b_p4_improvement = true;
-	if (LHSystem::GetScreen().Open(screenWidth, screenHeight, screenDepth))
+	if (LHSys.screen.Open(screenWidth, screenHeight, screenDepth))
 	{
 		LHSys.SetTerminate();
 		exit(0);
 	}
 
-	LHSprite::TransparentColor24.Set(0, 0, 0xfe);
 	LHSprite::TransparentColor16.Set(0, 0, 0xfe);
-	LHSystem::GetText().LoadFont("Data\\Font0-0.bmp", LHSystem::GetScreen().depth == 16 ? 3 : 1);
-	LH3DVideo::SetupVideo(LHSystem::GetScreen().RedShift, LHSystem::GetScreen().GreenShift,
-	                      LHSystem::GetScreen().BlueShift);
+	LHSprite::TransparentColor24.Set(0, 0, 0xfe);
+	LHSystem::GetText().LoadFont("Data\\Font0-0.bmp", LHSys.screen.depth == 16 ? 3 : 1);
+	LH3DVideo::SetupVideo(LHSys.screen.GetRedShift(), LHSys.screen.GetGreenShift(), LHSys.screen.GetBlueShift());
 	LoadFonts();
 	ReinitLoadingScreen();
 	ResetRenderFPU(true);
-	LHSystem::GetScreen().TextWindow.Set(0, 0, LHSystem::GetScreen().width - 1, LHSystem::GetScreen().height - 1);
+	LHSys.screen.TextWindow.Set(0, 0, LHSys.screen.width - 1, LHSys.screen.height - 1);
 
 	Base::ObjectHeap = UniqueKeyHeap::Create(OBJECT_HEAP_SIZE, HEAP_KEY_COUNT);
 	if (!Base::ObjectHeap)

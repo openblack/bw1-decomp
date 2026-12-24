@@ -3175,6 +3175,22 @@ add_relocations:
   - source: 0x007E08F7
     type: x86_abs32
     target: '__imp_??1CP5DLL@@QAE@XZ'
+# LHScriptX::ScanLine numbers the commands from 1 (&Commands[command - 1]), so its table base reads as a pointer into
+# LastParsedLine; GetNextWord steps through Commands in the same way.
+  - source: 0x007EC86C
+    type: x86_abs32
+    target: '?Commands@?$LHScriptX@D@@2PAU?$LHScriptCommandX@D@@A'
+    addend: -0x10
+  - source: 0x007ECF20
+    type: x86_abs32
+    target: '?Commands@?$LHScriptX@G@@2PAU?$LHScriptCommandX@G@@A'
+    addend: -0x10
+  - source: 0x007EDDAE
+    type: x86_abs32
+    target: '?Commands@?$LHScriptX@D@@2PAU?$LHScriptCommandX@D@@A'
+  - source: 0x007EE967
+    type: x86_abs32
+    target: '?Commands@?$LHScriptX@G@@2PAU?$LHScriptCommandX@G@@A'
 # LH3DIsland: loop bounds one past the end of an array (dtk reads them as the next symbol).
   - source: 0x008046D0
     type: x86_abs32

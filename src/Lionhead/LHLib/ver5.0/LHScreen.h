@@ -115,18 +115,18 @@ struct LHScreen
 	uint8_t GetMaxGreen() { return MaxGreen; }
 	// BW1W120 inlined BW1M119 01131d50 (LHCombined Release)
 	uint8_t GetMaxBlue() { return MaxBlue; }
-	// BW1W120 inlined BW1M119 01132c60 (LHCombined Release)
-	uint8_t GetRedScale() { return redScale; }
-	// BW1W120 inlined BW1M119 01132be0 (LHCombined Release)
-	uint8_t GetGreenScale() { return GreenScale; }
-	// BW1W120 inlined BW1M119 01132ce0 (LHCombined Release)
-	uint8_t GetBlueScale() { return BlueScale; }
-	// BW1W120 inlined BW1M119 01132c20 (LHCombined Release)
+	// BW1W120 007e8a30 BW1M119 01132c20 (LHCombined Release)
 	uint8_t GetRedShift() { return RedShift; }
-	// BW1W120 inlined BW1M119 01132ba0 (LHCombined Release)
+	// BW1W120 007e8a40 BW1M119 01132ba0 (LHCombined Release)
 	uint8_t GetGreenShift() { return GreenShift; }
-	// BW1W120 inlined BW1M119 01132ca0 (LHCombined Release)
+	// BW1W120 007e8a50 BW1M119 01132ca0 (LHCombined Release)
 	uint8_t GetBlueShift() { return BlueShift; }
+	// BW1W120 007e8a60 BW1M119 01132c60 (LHCombined Release)
+	uint8_t GetRedScale() { return redScale; }
+	// BW1W120 007e8a70 BW1M119 01132be0 (LHCombined Release)
+	uint8_t GetGreenScale() { return GreenScale; }
+	// BW1W120 007e8a80 BW1M119 01132ce0 (LHCombined Release)
+	uint8_t GetBlueScale() { return BlueScale; }
 
 	// BW1W120 007dd850 BW1M119 0114e610 (LHCombined Release)
 	void Destructor();
@@ -190,7 +190,7 @@ struct LHScreen
 	int IsAppMinimized();
 	// BW1W120 007e8a20 BW1M119 01145980 (LHCombined Release)
 	uint8_t Depth() { return depth; }
-	// BW1W120 007e9df0
+	// BW1W120 007e9df0 BW1M119 inlined
 	uint8_t MaxDepth() { return 32; }
 
 	// Static members

@@ -301,17 +301,17 @@ inline LHPixel16::LHPixel16(LHColor color)
 
 inline uint8_t LHPixel16::GetR()
 {
-	return (value & LHSystem::GetScreen().RedMask) >> LHSystem::GetScreen().RedShift;
+	return (value & LHSys.screen.RedMask) >> LHSys.screen.GetRedShift();
 }
 
 inline uint8_t LHPixel16::GetG()
 {
-	return (value & LHSystem::GetScreen().GreenMask) >> LHSystem::GetScreen().GreenShift;
+	return (value & LHSys.screen.GreenMask) >> LHSys.screen.GetGreenShift();
 }
 
 inline uint8_t LHPixel16::GetB()
 {
-	return (value & LHSystem::GetScreen().BlueMask) >> LHSystem::GetScreen().BlueShift;
+	return (value & LHSys.screen.BlueMask) >> LHSys.screen.GetBlueShift();
 }
 
 inline uint32_t LHPixel16::GetRShifted()

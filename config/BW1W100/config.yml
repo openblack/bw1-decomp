@@ -3144,6 +3144,22 @@ add_relocations:
   - source: 0x00748AA6
     type: x86_abs32
     target: '?Process@LayerCommunication@@UAEXXZ'
+# LHScriptX::ScanLine numbers the commands from 1 (&Commands[command - 1]), so its table base reads as a pointer into
+# LastParsedLine; GetNextWord steps through Commands in the same way.
+  - source: 0x0074DD8C
+    type: x86_abs32
+    target: '?Commands@?$LHScriptX@D@@2PAU?$LHScriptCommandX@D@@A'
+    addend: -0x10
+  - source: 0x0074E280
+    type: x86_abs32
+    target: '?Commands@?$LHScriptX@G@@2PAU?$LHScriptCommandX@G@@A'
+    addend: -0x10
+  - source: 0x0074EFCE
+    type: x86_abs32
+    target: '?Commands@?$LHScriptX@D@@2PAU?$LHScriptCommandX@D@@A'
+  - source: 0x0074FB87
+    type: x86_abs32
+    target: '?Commands@?$LHScriptX@G@@2PAU?$LHScriptCommandX@G@@A'
 
 # LH3DIsland: loop bounds one past the end of an array (dtk reads them as the next symbol).
   - source: 0x0075DB60
@@ -5173,6 +5189,8 @@ common_symbols:
   - '??_B?1???id@?$numpunct@D@std@@$D@@9@51'
   - '?_Stz@?$fpos@H@std@@0HA'
   - '??_B?1???id@?$ctype@G@std@@$D@@9@51'
+  - '?Pram@?$LHScriptX@G@@2U?$LHScriptPramX@G@@A'
+  - '?Pram@?$LHScriptX@D@@2U?$LHScriptPramX@D@@A'
 add_references:
   - unit: 'Black/GJPersistent.cpp'
     symbol: '?_Init_cnt@Init@ios_base@std@@0HA'
@@ -5292,8 +5310,6 @@ add_references:
     symbol: '?TransparentColor16@LHSprite@@2VLHPixel16@@A'
   - unit: 'Black/GestureSystemResult.cpp'
     symbol: '?FreeSpriteList@LHSpriteList@@QAEHH@Z'
-  - unit: 'Lionhead/LHLib/ver5.0/LHStringOps.cpp'
-    symbol: '_strspn'
   - unit: 'Lionhead/LHLib/ver5.0/LHSprite.cpp'
     symbol: 'pad_02_00B56F88_data'
   - unit: 'lib/libcmt/fpexcept.obj'

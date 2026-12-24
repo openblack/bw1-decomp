@@ -55,8 +55,11 @@ void LHEndMemorySnap();
 // BW1W120 007db640 BW1M119 null
 uint16_t IntArcTan2_2048(long x, long y);
 
+// BW1W120 00c30f6c BW1M119 011c2a64 (LHCombined Release)
 static uint32_t gMemProfileCount = 1;
+// BW1W120 00c30f70 BW1M119 011c2a78 (LHCombined Release)
 static bool32_t gFirstMemoryQuery = true;
+// BW1W120 00c30f74 BW1M119 null
 static uint16_t gIntArcTanTable[INT_ARC_TAN_TABLE_SIZE + 1] = {
 	0,   1,   2,   3,   5,   6,   7,   8,   10,  11,  12,  13,  15,  16,  17,  19,  20,  21,  22,  24,  25,  26,
 	27,  29,  30,  31,  32,  34,  35,  36,  38,  39,  40,  41,  43,  44,  45,  46,  48,  49,  50,  51,  53,  54,
@@ -72,14 +75,20 @@ static uint16_t gIntArcTanTable[INT_ARC_TAN_TABLE_SIZE + 1] = {
 	246, 247, 248, 248, 249, 250, 250, 251, 252, 252, 253, 254, 254, 255, 256,
 };
 
-static HANDLE  gProcess = NULL;
+// BW1W120 00e84578 BW1M119 011c2a7c (LHCombined Release)
+static HANDLE gProcess = NULL;
+// BW1W120 00e8457c BW1M119 011c2a68 (LHCombined Release)
 static FARPROC gGetProcessMemoryInfo = NULL;
+// BW1W120 00e84580 BW1M119 011c2a6c (LHCombined Release)
 static HMODULE gPsapi = NULL;
-static int     gProcessId = 0;
+// BW1W120 00e84584 BW1M119 011c2a70 (LHCombined Release)
+static int gProcessId = 0;
 // BW1W120 00e84588 BW1M119 0138805c (LHCombined Release)
 static MemProfileEntry LHMemSnapshots[MAX_MEM_PROFILE_ENTRIES] = {0};
-static char            gCommandLine[MAX_PATH] = {0};
-static char*           gArgv[MAX_COMMAND_LINE_ARGS] = {0};
+// BW1W120 00e84ee8 BW1M119 013889bc (LHCombined Release)
+static char gCommandLine[MAX_PATH] = {0};
+// BW1W120 00e84fec BW1M119 01388dbc (LHCombined Release)
+static char* gArgv[MAX_COMMAND_LINE_ARGS] = {0};
 
 void getargs(int* argc, char*** argv)
 {
@@ -316,7 +325,7 @@ void* operator new(size_t size, const char* file_name, uint32_t line)
 	return calloc(size, 1);
 }
 
-void FreeMemory(void* block)
+void operator delete(void* block, const char* file_name, uint32_t line)
 {
 	free(block);
 }
