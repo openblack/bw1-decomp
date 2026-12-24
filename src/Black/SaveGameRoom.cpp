@@ -1843,6 +1843,7 @@ bool32_t SaveGameRoom::SaveGameScrollSet(CallbackData& data)
 
 bool32_t SaveGameRoom::SaveGameScrollGet(CallbackData& data)
 {
+	// BW1W120 00e05fa8 BW1M119 016d4e74
 	static bool32_t scrollSoundPlayed = false;
 
 	data.Visible = true;

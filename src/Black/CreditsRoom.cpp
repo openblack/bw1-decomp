@@ -202,6 +202,7 @@ void CreditsRoom::Draw()
 {
 	PictureRoomBase::Draw();
 
+	// BW1W120 00e01e0c BW1M119 0196dd10
 	static wchar_t* signTexts[] = {
 		HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_TEMPLE_SCROLLS_02),
 		HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_TEMPLE_SCROLLS_03),
@@ -211,6 +212,7 @@ void CreditsRoom::Draw()
 		HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_TEMPLE_SCROLLS_05),
 		HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_TEMPLE_SCROLLS_04),
 	};
+	// BW1W120 00e01e08 BW1M119 016d48e0
 	static bool32_t scrollTextsStale = false;
 	RotateNameScrolls = true;
 	DrawNameScrolls(ARRAY_SIZE(signTexts), CREDITS_ROOM_NAME_SCROLL_FADE, -1, signTexts, NULL, 0.8f, 1.0f);
@@ -286,6 +288,7 @@ bool32_t CreditsRoom::CreditsScrollCreditsSet(CallbackData& data)
 
 bool32_t CreditsRoom::CreditsScrollCreditsGet(CallbackData& data)
 {
+	// BW1W120 00e01e28 BW1M119 016d48d8
 	static bool32_t scrollSoundPlayed = false;
 
 	data.Visible = true;
@@ -334,6 +337,7 @@ bool32_t CreditsRoom::CreditsScrollNavigationSet(CallbackData& data)
 
 bool32_t CreditsRoom::CreditsScrollNavigationGet(CallbackData& data)
 {
+	// BW1W120 00e01e2c BW1M119 016d48d0
 	static bool32_t scrollSoundPlayed = false;
 
 	data.Visible = true;
@@ -382,6 +386,7 @@ bool32_t CreditsRoom::CreditsScrollCreatureSet(CallbackData& data)
 
 bool32_t CreditsRoom::CreditsScrollCreatureGet(CallbackData& data)
 {
+	// BW1W120 00e01e30 BW1M119 016d48c8
 	static bool32_t scrollSoundPlayed = false;
 
 	data.Visible = true;
@@ -430,6 +435,7 @@ bool32_t CreditsRoom::CreditsScrollVillageLifeSet(CallbackData& data)
 
 bool32_t CreditsRoom::CreditsScrollVillageLifeGet(CallbackData& data)
 {
+	// BW1W120 00e01e34 BW1M119 016d48c0
 	static bool32_t scrollSoundPlayed = false;
 
 	data.Visible = true;
@@ -478,6 +484,7 @@ bool32_t CreditsRoom::CreditsScrollMiraclesSet(CallbackData& data)
 
 bool32_t CreditsRoom::CreditsScrollMiraclesGet(CallbackData& data)
 {
+	// BW1W120 00e01e38 BW1M119 016d48b8
 	static bool32_t scrollSoundPlayed = false;
 
 	data.Visible = true;
@@ -526,6 +533,7 @@ bool32_t CreditsRoom::CreditsScrollMiscalaneusSet(CallbackData& data)
 
 bool32_t CreditsRoom::CreditsScrollMiscalaneusGet(CallbackData& data)
 {
+	// BW1W120 00e01e3c BW1M119 016d48b0
 	static bool32_t scrollSoundPlayed = false;
 
 	data.Visible = true;
@@ -574,6 +582,7 @@ bool32_t CreditsRoom::CreditsScrollTextHistorySet(CallbackData& data)
 
 bool32_t CreditsRoom::CreditsScrollTextHistoryGet(CallbackData& data)
 {
+	// BW1W120 00e01e40 BW1M119 016d48a8
 	static bool32_t scrollSoundPlayed = false;
 
 	data.Visible = true;

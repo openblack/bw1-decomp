@@ -123,6 +123,7 @@ char* CreatureRoom::IconNames[CREATURE_ROOM_NUM_ICON_MESHES] = {
 	"I_MEDAL_GEM05.l3d",    //
 };
 
+// BW1W120 00c2700c BW1M119 01966f38
 static char* SignNames[] = {
 	"SIGN ATTRIBUTES", //
 	"SIGN LEARNING",   //
@@ -172,6 +173,7 @@ SPELL_SEED_TYPE CreatureRoom::MagicSpells[CREATURE_ROOM_NUM_MAGIC_SPELLS];
 float           CreatureRoom::MagicSpellStrengths[CREATURE_ROOM_NUM_MAGIC_SPELLS];
 float           CreatureRoom::MagicTotal;
 
+// BW1W120 0099eb80 BW1M119 0161ce88
 const double BeltLevels = 34.0;
 
 // BW1W120 00789bb0 BW1M119 inlined
@@ -289,6 +291,7 @@ void CreatureRoom::Draw()
 	TempleRoom::Draw();
 
 	WaterObject->SetNeedClipping(true);
+	// BW1W120 00de0f70 BW1M119 016d486c
 	static float waterOffset = 0.0f;
 	waterOffset += LH3DTech::g_delta_time * CREATURE_ROOM_WATER_SPEED;
 	waterOffset -= (int)waterOffset;
@@ -316,6 +319,7 @@ void CreatureRoom::Draw()
 		Mists[mist]->Draw();
 	}
 
+	// BW1W120 00de0f74 BW1M119 016d4864
 	static float angle = 0.0f;
 	angle += LH3DTech::g_delta_time * CREATURE_ROOM_SPIN_SPEED;
 	if (angle > TWO_PI)
@@ -377,8 +381,10 @@ void CreatureRoom::Draw()
 	}
 
 	CreatureRoomCamera* creatureCamera = static_cast<CreatureRoomCamera*>(camera);
-	static bool         turnPending = false;
-	static float        heading = 0.0f;
+	// BW1W120 00de0f78 BW1M119 016d4861
+	static bool turnPending = false;
+	// BW1W120 00de0f7c BW1M119 016d485c
+	static float heading = 0.0f;
 	if (creatureCamera->FocusedGroup == CREATURE_ROOM_GROUP_CREATURE && C3D != NULL)
 	{
 		if (FrontEnd::TattooDialog->C3D == NULL)
@@ -398,6 +404,7 @@ void CreatureRoom::Draw()
 		}
 		LHPoint look;
 		LH3DTech::Get3DPointFromScreen(LHSys.mouse.Pos(), look, CREATURE_ROOM_LOOK_DISTANCE);
+		// BW1W120 00de0f80 BW1M119 016d4854
 		static unsigned long lookStartTime = 0;
 		if (!SetupThing::MouseCaptured && !SetupThing::RightClicked)
 		{
@@ -466,7 +473,8 @@ void CreatureRoom::Draw()
 	InnerRoom::SetDoorMatrices();
 
 	InnerCamera* activeCamera = GGame::g_game->temple->ActiveRoom->camera;
-	static int   lastScroll = CREATURE_ROOM_SCROLL_NONE;
+	// BW1W120 00de0f84 BW1M119 016d484c
+	static int lastScroll = CREATURE_ROOM_SCROLL_NONE;
 	if (!ScrollZoomedIn)
 	{
 		if (activeCamera->ZoomProgress > CREATURE_ROOM_SCROLL_ZOOM)
@@ -998,6 +1006,7 @@ void CreatureRoom::DrawAdditional(bool reflection)
 	GGlobal::Global.audio->PlaySoundEffect(&options);
 	if (!reflection)
 	{
+		// BW1W120 00de0f90 BW1M119 01966f48
 		static wchar_t* signTexts[] = {
 			HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_TEMPLE_SCROLLS_11),
 			HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_TEMPLE_SCROLLS_08),
@@ -1268,6 +1277,7 @@ void CreatureRoom::MakeMagicScrollText(bool32_t use_scroll_submesh)
 					MagicTotal += strength;
 					if (strength > MagicSpellStrengths[CREATURE_ROOM_NUM_MAGIC_SPELLS - 1])
 					{
+						// BW1W120 00de0fa0 BW1M119 01adace4
 						static int sort;
 						MagicSpellStrengths[CREATURE_ROOM_NUM_MAGIC_SPELLS - 1] = strength;
 						MagicSpells[CREATURE_ROOM_NUM_MAGIC_SPELLS - 1] = GMagicInfo::Infos[magic]->SpellSeedType;
@@ -1323,6 +1333,7 @@ bool32_t CreatureRoom::CreatureScrollCreatureSet(CallbackData& data)
 
 bool32_t CreatureRoom::CreatureScrollCreatureGet(CallbackData& data)
 {
+	// BW1W120 00de0fa4 BW1M119 016d483c
 	static bool32_t scrollSoundPlayed = false;
 
 	data.Visible = true;
@@ -1382,6 +1393,7 @@ bool32_t CreatureRoom::CreatureScrollFightSet(CallbackData& data)
 
 bool32_t CreatureRoom::CreatureScrollFightGet(CallbackData& data)
 {
+	// BW1W120 00de0fa8 BW1M119 016d4834
 	static bool32_t scrollSoundPlayed = false;
 
 	data.Visible = true;
@@ -1441,6 +1453,7 @@ bool32_t CreatureRoom::CreatureScrollLikesSet(CallbackData& data)
 
 bool32_t CreatureRoom::CreatureScrollLikesGet(CallbackData& data)
 {
+	// BW1W120 00de0fac BW1M119 016d482c
 	static bool32_t scrollSoundPlayed = false;
 
 	data.Visible = true;
@@ -1500,6 +1513,7 @@ bool32_t CreatureRoom::CreatureScrollMagicSet(CallbackData& data)
 
 bool32_t CreatureRoom::CreatureScrollMagicGet(CallbackData& data)
 {
+	// BW1W120 00de0fb0 BW1M119 016d4824
 	static bool32_t scrollSoundPlayed = false;
 
 	data.Visible = true;

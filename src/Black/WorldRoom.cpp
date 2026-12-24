@@ -53,17 +53,20 @@
 
 #include "MapCoordsMeters.h" /* For MapCoords::MapMetersX */
 
+// BW1W120 00e3a15c BW1M119 016d4f3c
 static float OneOnLogHalf = 1.0f / static_cast<float>(log(0.5));
 
 #define NUM_SCROLL_SQUEAKS (LH_SAMPLE_G_SCROLLSQUEAK_06 - LH_SAMPLE_G_SCROLLSQUEAK_01 + 1)
 
 bool32_t WorldRoom::ShowInfluence = true;
 
+// BW1W120 00c2a47c BW1M119 019c3b8c
 static char* SignNames[] = {
 	"SIGN CREATURE", "SIGN OPTIONS",  "SIGN EXIT",      "SIGN MULTIPLKAYER",
 	"SIGN CREDITS",  "SIGN SAVEGAME", "SIGN CHALLENGE",
 };
 
+// BW1W120 00c2a498 BW1M119 019c3ba8
 static unsigned long SignColours[][3] = {
 	{0xec, 0xc6, 0x64}, {0xe5, 0xd4, 0x41}, {0xde, 0xe3, 0xef}, {0x6f, 0x92, 0xeb},
 	{0xd4, 0x6b, 0xfb}, {0x9c, 0xd1, 0x40}, {0xeb, 0x92, 0x6f},
@@ -75,6 +78,7 @@ bool32_t WorldRoom::DisplayInfluence = true;
 bool32_t WorldRoom::DisplayCreature = true;
 bool32_t WorldRoom::DisplayChallenges = true;
 
+// BW1W120 00e3a168 BW1M119 null
 static uint32_t UnusedStatic = 0;
 
 inline WorldRoom* GetWorldRoom()
@@ -583,6 +587,7 @@ void WorldRoom::Draw()
 	}
 	inner_room->DrawFloor(LH3D_COLOR_OPAQUE);
 
+	// BW1W120 00e3a16c BW1M119 016d4f34
 	static float waterAnimationTime = 0.0f;
 	waterAnimationTime += LH3DTech::g_delta_time * WORLD_ROOM_ANIMATION_TIME_SCALE;
 	uint32_t waterAlpha = static_cast<uint32_t>(CalcWorldRoomWaterAlpha(waterAnimationTime));
@@ -605,6 +610,7 @@ void WorldRoom::Draw()
 	                           waterAnimationTime * WORLD_ROOM_WATER_UPPER_V_SPEED);
 	WaterObject->Draw();
 
+	// BW1W120 00e3a170 BW1M119 016d4f2c
 	static bool32_t useGlobalAlpha = false;
 	LH3DMaterial::g_list_render_func =
 		useGlobalAlpha ? LH3DMaterial::g_list_render_func_global_alpha : LH3DMaterial::g_list_render_func_normal;
@@ -612,6 +618,7 @@ void WorldRoom::Draw()
 	Map->DrawMap();
 	TempleRoom::Draw();
 
+	// BW1W120 00e3a174 BW1M119 019c3bfc
 	static wchar_t* signTexts[] = {
 		HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_ROOM_CREATURE_TITLE),
 		HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_ROOM_GAMEOPTIONS_TITLE),
@@ -875,6 +882,7 @@ inline void UpdateWorldRoomScrollToolTip(WorldRoom* room, const CallbackData& da
 
 bool32_t WorldRoom::WorldScrollGet(CallbackData& data)
 {
+	// BW1W120 00e3a190 BW1M119 016d4f24
 	static bool32_t scrollSoundPlayed = false;
 
 	data.Visible = true;
