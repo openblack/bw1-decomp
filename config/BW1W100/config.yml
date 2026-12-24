@@ -2692,6 +2692,28 @@ add_relocations:
   - source: 0x006DD9E9
     type: x86_abs32
     target: '?Infos@GTreeInfo@@2PAV1@A'
+# GVillagerInfo::GetInfoFromText compares against GTribeInfo::Infos one past its last entry.
+  - source: 0x006E166C
+    type: x86_abs32
+    target: '?Infos@GTribeInfo@@2PAV1@A'
+    addend: 0x10C
+# Villager::AdjustTownModifier calls getint, which /OPT:ICF folded into LHStringOps<char>::makechar.
+  - source: 0x006E30D3
+    type: x86_rel32
+    target: '?getint@@YAIM@Z'
+  - source: 0x006E30E4
+    type: x86_rel32
+    target: '?getint@@YAIM@Z'
+# Villager's validate functions call WallhugValidate, which /OPT:ICF folded into Animal::SetStateSpeed.
+  - source: 0x006E6034
+    type: x86_rel32
+    target: '?WallhugValidate@Villager@@QAEXXZ'
+  - source: 0x006E6064
+    type: x86_rel32
+    target: '?WallhugValidate@Villager@@QAEXXZ'
+  - source: 0x006E6114
+    type: x86_rel32
+    target: '?WallhugValidate@Villager@@QAEXXZ'
 # GotoBuildingSite and ReenterBuildingState call the reference overload folded with the pointer overload.
   - source: 0x006E7EEF
     type: x86_rel32

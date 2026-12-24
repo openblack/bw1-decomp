@@ -1883,6 +1883,11 @@ add_relocations:
     type: x86_abs32
     target: '_InverseSqrtTable'
     addend: 0x1000
+# GVillagerInfo::GetInfoFromText compares against GTribeInfo::Infos one past its last entry.
+  - source: 0x00751A6C
+    type: x86_abs32
+    target: '?Infos@GTribeInfo@@2PAV1@A'
+    addend: 0x10C
 # VillagerReaction.cpp's Villager::SetupReactToNewBuilding: the lea of the dance info in GDanceInfo::Infos.
   - source: 0x0076609A
     type: x86_abs32
