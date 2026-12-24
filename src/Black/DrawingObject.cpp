@@ -1271,12 +1271,10 @@ void OneOffSpellSeed::DrawOutOfMap(bool selectable)
 		LHPoint savedPos = Game3dObject->matrix.GetPos();
 		LHPoint pos = Game3dObject->matrix * Game3dObject->GetMesh()->GetBoundingBox().centre;
 		LHPoint toCamera = *LH3DTech::GetCameraPosition() - pos;
-		float   invLength =
-			InverseSquareRoot(toCamera.x * toCamera.x + toCamera.y * toCamera.y + toCamera.z * toCamera.z);
-		toCamera.x *= invLength;
-		toCamera.y *= invLength;
-		toCamera.z *= invLength;
-		pos.Add(toCamera * GetRadius());
+		float   invLength = InverseSquareRoot(toCamera.GetSquareNorm());
+		toCamera *= invLength;
+		float radius = GetRadius();
+		pos.Add(toCamera * radius);
 		Game3dObject->matrix.GetPos() = pos;
 		Game3dObject->Flags2 |= LH3D_OBJECT_FLAGS2_OUT_OF_MAP;
 		Game3dObject->SetDrawWithGlobalAlpha(true);
@@ -1311,11 +1309,7 @@ void OneOffSpellSeed::Draw()
 		LHPoint savedPos = Game3dObject->matrix.GetPos();
 		LHPoint pos = Game3dObject->matrix * Game3dObject->GetMesh()->GetBoundingBox().centre;
 		LHPoint toCamera = *LH3DTech::GetCameraPosition() - pos;
-		float   invLength =
-			InverseSquareRoot(toCamera.x * toCamera.x + toCamera.y * toCamera.y + toCamera.z * toCamera.z);
-		toCamera.x *= invLength;
-		toCamera.y *= invLength;
-		toCamera.z *= invLength;
+		toCamera *= InverseSquareRoot(toCamera.GetSquareNorm());
 		pos.Add(toCamera * GetRadius());
 		Game3dObject->matrix.GetPos() = pos;
 		Game3dObject->SetDrawWithGlobalAlpha(true);
