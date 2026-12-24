@@ -1121,6 +1121,11 @@ add_relocations:
     type: x86_abs32
     target: '?g_offset_y@LH3DIcon@@2MA'
 
+# UpdateRuleGravityWithFloor::CreateImpactSound compares the flags pointer with the end of GWater::g_circle.
+  - source: 0x00647E87
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE00C
 # PSysProperties shared callback aliases and istream exception boundaries.
   - source: 0x006511C0
     type: x86_abs32
