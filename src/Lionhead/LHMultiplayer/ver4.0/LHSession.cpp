@@ -29,35 +29,6 @@
 LHDynamicQueue<LHNetEvent*>    LHSession::SuperPacketQ;
 LHDynamicQueue<unsigned long*> LHSession::SuperPacketNGTQ;
 
-template <class T> static inline void EmptyQueue(LHDynamicQueue<T>* queue)
-{
-	LHDynamicQueueNode<T>* node = queue->Head;
-	while (node != NULL)
-	{
-		LHDynamicQueueNode<T>* next = node->Next;
-		delete node->Payload;
-		delete node;
-		node = next;
-	}
-	queue->Count = 0;
-	queue->Tail = NULL;
-	queue->Head = NULL;
-}
-
-template <class T> static inline T RemoveFromQueue(LHDynamicQueue<T>* queue)
-{
-	LHDynamicQueueNode<T>* node = queue->Head;
-	T                      payload = node->Payload;
-	queue->Head = node->Next;
-	delete node;
-	if (--queue->Count == 0)
-	{
-		queue->Tail = NULL;
-		queue->Head = NULL;
-	}
-	return payload;
-}
-
 LH_RETURN LHSession::SendChecksum(unsigned long checksum, unsigned long game_turn, void* data, unsigned long length)
 {
 	LH_USER_ID    savedUser;
@@ -185,8 +156,8 @@ void LHSession::ClearAllData()
 	SuperPacketNumber = -1;
 	OOSChecksumCount = -1;
 	ChecksumCount = -1;
-	EmptyQueue(&SuperPacketQ);
-	EmptyQueue(&SuperPacketNGTQ);
+	SuperPacketQ.DeleteAll();
+	SuperPacketNGTQ.DeleteAll();
 	SendChecksums = true;
 	SendOOSChecksums = true;
 	LeftPlayer = NULL;
@@ -243,11 +214,11 @@ LH_RETURN LHSession::GetSuperPacketNextData(void** data, unsigned long* length, 
 {
 	if (!IsSinglePlayer() && GetLastEventRead()->GetType() != LH_NETEVENT_TYPE_MSERVE_SUPER_PACKET)
 		return LH_ERROR;
-	if (GameEventQ->Count == 0)
+	if (GameEventQ->GetCount() == 0)
 		return LH_FAIL;
 
 	ClearLastGameEventRead();
-	LastGameEventRead = RemoveFromQueue(GameEventQ);
+	LastGameEventRead = GameEventQ->RemoveFromFront();
 	*data = LastGameEventRead->GetDataPtr();
 	*length = LastGameEventRead->GetDataLen();
 	*player = LHPlayer::GetPlayerFromPlayerNumber(LastGameEventRead->GetUserID(), &Players);
@@ -262,7 +233,7 @@ void LHSession::ClearGameEventQ()
 	{
 		OwnsGameEventQ = false;
 		if (GameEventQ != NULL)
-			EmptyQueue(GameEventQ);
+			GameEventQ->DeleteAll();
 		delete GameEventQ;
 		GameEventQ = NULL;
 	}
@@ -359,8 +330,8 @@ LH_RETURN LHSession::ProcessMServeRequestLastSuperpacketData(LHNetEvent* net_eve
 void* LHSession::BuildSuperpacketDatablock(unsigned long first_turn, unsigned long* length)
 {
 	LHNetEvent*                         events[SUPER_PACKET_HISTORY_SIZE + 1];
-	LHDynamicQueueNode<LHNetEvent*>*    node = SuperPacketQ.Head;
-	LHDynamicQueueNode<unsigned long*>* turnNode = SuperPacketNGTQ.Head;
+	LHDynamicQueueNode<LHNetEvent*>*    node = SuperPacketQ.GetHead();
+	LHDynamicQueueNode<unsigned long*>* turnNode = SuperPacketNGTQ.GetHead();
 
 	memset(events, 0, sizeof(events));
 	for (; node != NULL; node = node->Next)
@@ -670,7 +641,7 @@ LH_RETURN LHSession::ProcessMServeSuperPacket(LHNetEvent* net_event)
 		}
 		else if (Mode == LH_OPERATING_MODE_SYNCHRONOUS)
 		{
-			EmptyQueue(GameEventQ);
+			GameEventQ->DeleteAll();
 		}
 	}
 
@@ -702,10 +673,10 @@ LH_RETURN LHSession::ProcessMServeSuperPacket(LHNetEvent* net_event)
 	unsigned long* number = new unsigned long;
 	*number = SuperPacketNumber;
 	SuperPacketNGTQ.Add(number);
-	if (SuperPacketQ.Count > SUPER_PACKET_HISTORY_SIZE)
+	if (SuperPacketQ.GetCount() > SUPER_PACKET_HISTORY_SIZE)
 	{
-		delete RemoveFromQueue(&SuperPacketQ);
-		number = RemoveFromQueue(&SuperPacketNGTQ);
+		delete SuperPacketQ.RemoveFromFront();
+		number = SuperPacketNGTQ.RemoveFromFront();
 		delete number;
 	}
 	return LH_OK;
@@ -935,7 +906,7 @@ unsigned long LHSession::GetUserDataLen(LHPlayer* player)
 void LHSession::EmptyEventQ()
 {
 	if (IsOpen())
-		EmptyQueue(GameEventQ);
+		GameEventQ->DeleteAll();
 }
 
 LHSession* LHSession::Create(bool host, LHNetUser* user, LHTransportInfo* transport_info, char* channel_name,
@@ -1043,8 +1014,8 @@ wait:
 	{
 		AddToIncomingEventQ(
 			LHNetEvent::CreateSimple(LH_NETEVENT_TYPE_MSERVE_HOST_MIGRATION_COMPLETE, LH_EVERYONE, 0, NULL));
-		while (playerLists.Count != 0)
-			AddToIncomingEventQ(RemoveFromQueue(&playerLists));
+		while (playerLists.GetCount() != 0)
+			AddToIncomingEventQ(playerLists.RemoveFromFront());
 	}
 	return LH_ERROR;
 }
@@ -1112,7 +1083,8 @@ LH_RETURN LHSession::HostSession(LHDynamicQueue<LHNetEvent*>* player_lists)
 		count++;
 	}
 
-	for (LHDynamicQueueNode<LHNetEvent*>* listNode = player_lists->Head; listNode != NULL; listNode = listNode->Next)
+	for (LHDynamicQueueNode<LHNetEvent*>* listNode = player_lists->GetHead(); listNode != NULL;
+	     listNode = listNode->Next)
 	{
 		LHNetEvent*             event = listNode->Payload;
 		char*                   channelName;
@@ -1140,7 +1112,7 @@ LH_RETURN LHSession::HostSession(LHDynamicQueue<LHNetEvent*>* player_lists)
 		unsigned short port = LH_MESSAGE_SERVER_PORT;
 		LHLobby::MSAcceptorInfo.Set(LH_TRANSPORT_TYPE_UDP, sizeof(port), &port);
 	}
-	unsigned long    playerListCount = player_lists->Count;
+	unsigned long    playerListCount = player_lists->GetCount();
 	LHMessageServer* server = LHLobby::StartInternalMessageServer(
 		user, LobbyChannel->GetName(), Players.count - playerListCount, GameTickInterval,
 		LH_OPERATING_MODE_ASYNCHRONOUS, SuperPacketNumber + 1, playerNames, playerIDs);

@@ -29,7 +29,7 @@ inline unsigned char* LHNetDecodeWideString(unsigned char* buffer, wchar_t** str
 	}
 	else if (*buffer != 1)
 	{
-		buffer = NULL;
+		return NULL;
 	}
 	else
 	{

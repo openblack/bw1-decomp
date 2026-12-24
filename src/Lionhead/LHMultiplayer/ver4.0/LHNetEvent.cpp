@@ -10,13 +10,6 @@
 #include "LHNetUtils.h"
 #include "LHPacketisableObject.h"
 
-enum
-{
-	LH_SUPER_PACKET_HEADER_SIZE = 2 * sizeof(unsigned char),
-	LH_SUPER_PACKET_EVENT_HEADER_SIZE = sizeof(unsigned char) + sizeof(unsigned short),
-	LH_EMPTY_SUPER_PACKET_LENGTH = 0xe,
-};
-
 LHNetMessageFormatDescriptor LHNetEvent::MessageDescriptors[] = {
 	{LH_NETEVENT_TYPE_LOBBY_SESSION_READY, "S"},
 	{LH_NETEVENT_TYPE_INTERNAL_LOBBY_NEW_LOCAL_LOBBY_LIST, "BP"},
@@ -87,16 +80,199 @@ char* LHNetEvent::UserFileDirectory;
 typedef LHLinkedList<LHPacketisableObject*> LHPacketisableObjectList;
 typedef LHPacketisableObject* (*LHPacketisableObjectFactory)();
 
+inline LHPacket* LHNetCreatePacket(unsigned long length)
+{
+	LHPacket* packet = (LHPacket*)calloc(length + LH_PACKET_ALLOCATION_PADDING, 1);
+	packet->SetDataLen(length);
+	return packet;
+}
+
+inline unsigned long LHNetGetEncodedStringLength(char* string)
+{
+	if (string != NULL)
+		return strlen(string) + 2;
+	return 1;
+}
+
+inline unsigned long LHNetGetEncodedWideStringLength(wchar_t* string)
+{
+	if (string != NULL)
+		return (wcslen(string) + 1) * sizeof(wchar_t) + 1;
+	return 1;
+}
+
+inline unsigned char* LHNetEncodeUCHAR(unsigned char* buffer, unsigned char value)
+{
+	*buffer = value;
+	return buffer + 1;
+}
+
 inline unsigned char* LHNetEncodeULONG(unsigned char* buffer, unsigned long value)
 {
 	memcpy(buffer, &value, sizeof(value));
 	return buffer + sizeof(value);
 }
 
+inline unsigned char* LHNetEncodeDouble(unsigned char* buffer, double value)
+{
+	memcpy(buffer, &value, sizeof(value));
+	return buffer + sizeof(value);
+}
+
+inline unsigned char* LHNetEncodeUserID(unsigned char* buffer, LH_USER_ID user_id)
+{
+	memcpy(buffer, &user_id, sizeof(user_id));
+	return buffer + sizeof(user_id);
+}
+
+inline unsigned char* LHNetEncodeString(unsigned char* buffer, char* string)
+{
+	if (string != NULL)
+	{
+		*buffer++ = 1;
+		strcpy((char*)buffer, string);
+		buffer += strlen(string) + 1;
+	}
+	else
+	{
+		*buffer++ = 0;
+	}
+	return buffer;
+}
+
+inline unsigned char* LHNetEncodeWideString(unsigned char* buffer, wchar_t* string)
+{
+	if (string != NULL)
+	{
+		*buffer++ = 1;
+		wcscpy((wchar_t*)buffer, string);
+		buffer += (wcslen(string) + 1) * sizeof(wchar_t);
+	}
+	else
+	{
+		*buffer++ = 0;
+	}
+	return buffer;
+}
+
+inline unsigned char* LHNetEncodeData(unsigned char* buffer, unsigned long length, void* data)
+{
+	memcpy(buffer, &length, sizeof(length));
+	buffer += sizeof(length);
+	if (length != 0)
+	{
+		if (data == NULL)
+			return NULL;
+		memcpy(buffer, data, length);
+		buffer += length;
+	}
+	return buffer;
+}
+
+inline unsigned char* LHNetEncodeShortData(unsigned char* buffer, unsigned short length, void* data)
+{
+	memcpy(buffer, &length, sizeof(length));
+	buffer += sizeof(length);
+	if (length != 0)
+	{
+		if (data == NULL)
+			return NULL;
+		memcpy(buffer, data, length);
+		buffer += length;
+	}
+	return buffer;
+}
+
+inline unsigned char* LHNetDecodeUCHAR(unsigned char* buffer, unsigned char* value)
+{
+	*value = *buffer;
+	return buffer + 1;
+}
+
 inline unsigned char* LHNetDecodeULONG(unsigned char* buffer, unsigned long* value)
 {
 	memcpy(value, buffer, sizeof(*value));
 	return buffer + sizeof(*value);
+}
+
+inline unsigned char* LHNetDecodeDouble(unsigned char* buffer, double* value)
+{
+	memcpy(value, buffer, sizeof(*value));
+	return buffer + sizeof(*value);
+}
+
+inline unsigned char* LHNetDecodeUserID(unsigned char* buffer, LH_USER_ID* user_id)
+{
+	memcpy(user_id, buffer, sizeof(*user_id));
+	return buffer + sizeof(*user_id);
+}
+
+inline unsigned char* LHNetDecodeString(unsigned char* buffer, char** string)
+{
+	if (*buffer == 0)
+	{
+		buffer++;
+		*string = NULL;
+	}
+	else
+	{
+		buffer++;
+		*string = (char*)buffer;
+		buffer += strlen((char*)buffer) + 1;
+	}
+	return buffer;
+}
+
+inline unsigned char* LHNetDecodeWideString(unsigned char* buffer, wchar_t** string)
+{
+	if (*buffer == 0)
+	{
+		buffer++;
+		*string = NULL;
+	}
+	else if (*buffer != 1)
+	{
+		return NULL;
+	}
+	else
+	{
+		buffer++;
+		*string = (wchar_t*)buffer;
+		buffer += (wcslen((wchar_t*)buffer) + 1) * sizeof(wchar_t);
+	}
+	return buffer;
+}
+
+inline unsigned char* LHNetDecodeData(unsigned char* buffer, unsigned long* length, void** data)
+{
+	memcpy(length, buffer, sizeof(*length));
+	buffer += sizeof(*length);
+	if (*length != 0)
+	{
+		*data = buffer;
+		buffer += *length;
+	}
+	else
+	{
+		*data = NULL;
+	}
+	return buffer;
+}
+
+inline unsigned char* LHNetDecodeShortData(unsigned char* buffer, unsigned short* length, void** data)
+{
+	memcpy(length, buffer, sizeof(*length));
+	buffer += sizeof(*length);
+	if (*length != 0)
+	{
+		*data = buffer;
+		buffer += *length;
+	}
+	else
+	{
+		*data = NULL;
+	}
+	return buffer;
 }
 
 LH_RETURN LHNetEvent::SetPacketHeader(LH_NETEVENT_TYPE type, LH_USER_ID user_id)
@@ -119,11 +295,8 @@ LHNetEvent* LHNetEvent::CreateFromPacket(LHPacket* packet)
 	if (packet == NULL)
 		return NULL;
 
-	LHNetEvent*   event = new LHNetEvent;
-	unsigned long length = packet->GetDataLen();
-	LHPacket*     copy = (LHPacket*)calloc(length + LH_PACKET_ALLOCATION_PADDING, 1);
-	copy->SetDataLen(length);
-	event->Packet = copy;
+	LHNetEvent* event = new LHNetEvent;
+	event->Packet = LHNetCreatePacket(packet->GetDataLen());
 	if (event->Packet == NULL)
 		return NULL;
 
@@ -136,11 +309,8 @@ LHNetEvent* LHNetEvent::CreateFromEvent(LHNetEvent* net_event)
 	if (net_event == NULL)
 		return NULL;
 
-	LHNetEvent*   event = new LHNetEvent;
-	unsigned long length = net_event->Packet->GetDataLen();
-	LHPacket*     copy = (LHPacket*)calloc(length + LH_PACKET_ALLOCATION_PADDING, 1);
-	copy->SetDataLen(length);
-	event->Packet = copy;
+	LHNetEvent* event = new LHNetEvent;
+	event->Packet = LHNetCreatePacket(net_event->Packet->GetDataLen());
 	if (event->Packet == NULL)
 		return NULL;
 
@@ -151,11 +321,8 @@ LHNetEvent* LHNetEvent::CreateFromEvent(LHNetEvent* net_event)
 
 LHNetEvent* LHNetEvent::CreateSimple(LH_NETEVENT_TYPE type, LH_USER_ID user_id, unsigned long length, void* data)
 {
-	LHNetEvent*   event = new LHNetEvent;
-	unsigned long packetLength = length + LH_NETEVENT_HEADER_SIZE;
-	LHPacket*     packet = (LHPacket*)calloc(packetLength + LH_PACKET_ALLOCATION_PADDING, 1);
-	packet->SetDataLen(packetLength);
-	event->Packet = packet;
+	LHNetEvent* event = new LHNetEvent;
+	event->Packet = LHNetCreatePacket(length + LH_NETEVENT_HEADER_SIZE);
 	if (event->Packet == NULL)
 	{
 		delete event;
@@ -217,8 +384,9 @@ LH_RETURN __cdecl LHNetEvent::VDecode(long type, LHNetMessageFormatDescriptor* d
 
 LHNetEvent* LHNetEvent::RawCreate(LH_USER_ID user_id, LH_NETEVENT_TYPE type, char* format, va_list args)
 {
+	LH_USER_ID     user;
 	LHNetEvent*    event = new LHNetEvent;
-	va_list        sizeArgs = args;
+	va_list        start = args;
 	unsigned long  length = 0;
 	unsigned short i;
 
@@ -227,58 +395,56 @@ LHNetEvent* LHNetEvent::RawCreate(LH_USER_ID user_id, LH_NETEVENT_TYPE type, cha
 		switch (format[i])
 		{
 		case 'I':
-			va_arg(sizeArgs, LH_USER_ID);
+			user = va_arg(args, LH_USER_ID);
 			length += sizeof(LH_USER_ID);
 			break;
 		case 'U':
-			va_arg(sizeArgs, unsigned long);
+			va_arg(args, unsigned long);
 			length += sizeof(unsigned long);
 			break;
-		case 'S': {
-			char* string = va_arg(sizeArgs, char*);
-			length += string != NULL ? strlen(string) + 2 : 1;
+		case 'S':
+			length += LHNetGetEncodedStringLength(va_arg(args, char*));
 			break;
-		}
-		case 'W': {
-			wchar_t* string = va_arg(sizeArgs, wchar_t*);
-			length += string != NULL ? 1 + (wcslen(string) + 1) * sizeof(wchar_t) : 1;
+		case 'W':
+			length += LHNetGetEncodedWideStringLength(va_arg(args, wchar_t*));
 			break;
-		}
 		case 'F':
-			va_arg(sizeArgs, double);
+			va_arg(args, double);
 			length += sizeof(double);
 			break;
 		case 'D': {
-			unsigned long dataLength = va_arg(sizeArgs, unsigned long);
-			va_arg(sizeArgs, void*);
+			unsigned long dataLength = va_arg(args, unsigned long);
+			va_arg(args, void*);
 			length += dataLength + sizeof(unsigned long);
 			break;
 		}
-		case 'E':
-			length += LHNetGetNetEventLength(va_arg(sizeArgs, LHNetEvent*));
+		case 'E': {
+			LHNetEvent* netEvent = va_arg(args, LHNetEvent*);
+			length += LHNetGetNetEventLength(netEvent);
 			break;
+		}
 		case 'P': {
-			LHPacketisableObject* object = va_arg(sizeArgs, LHPacketisableObject*);
+			LHPacketisableObject* object = va_arg(args, LHPacketisableObject*);
 			if (format[i + 1] == '*')
 			{
-				unsigned long options = va_arg(sizeArgs, unsigned long);
-				void*         context = va_arg(sizeArgs, void*);
 				i++;
-				length += object != NULL ? object->GetEncodedLength(options, context) + 1 : 1;
+				unsigned long options = va_arg(args, unsigned long);
+				void*         context = va_arg(args, void*);
+				length += object->NULLGetEncodedLength(options, context);
 			}
 			else
 			{
-				length += object != NULL ? object->GetEncodedLength(0, NULL) + 1 : 1;
+				length += object->NULLGetEncodedLength(0, NULL);
 			}
 			break;
 		}
 		case 'L': {
-			LHPacketisableObjectList* list = va_arg(sizeArgs, LHPacketisableObjectList*);
+			LHPacketisableObjectList* list = va_arg(args, LHPacketisableObjectList*);
 			if (format[i + 1] == '*')
 			{
-				unsigned long options = va_arg(sizeArgs, unsigned long);
-				void*         context = va_arg(sizeArgs, void*);
 				i++;
+				unsigned long options = va_arg(args, unsigned long);
+				void*         context = va_arg(args, void*);
 				length += LHPacketisableObject::GetEncodedListLength(list, options, context);
 			}
 			else
@@ -287,16 +453,18 @@ LHNetEvent* LHNetEvent::RawCreate(LH_USER_ID user_id, LH_NETEVENT_TYPE type, cha
 			}
 			break;
 		}
-		case 'Z':
-			length += LHNetGetEncodedStringListLength(va_arg(sizeArgs, LHLinkedList<char*>*));
+		case 'Z': {
+			LHLinkedList<char*>* strings = va_arg(args, LHLinkedList<char*>*);
+			length += LHNetGetEncodedStringListLength(strings);
 			break;
+		}
 		case 'B':
-			va_arg(sizeArgs, int);
+			va_arg(args, unsigned char);
 			length++;
 			break;
 		case 'X': {
-			char* fileName = va_arg(sizeArgs, char*);
-			va_arg(sizeArgs, LH_USER_ID);
+			char* fileName = va_arg(args, char*);
+			user = va_arg(args, LH_USER_ID);
 			length += LHNetGetEncodedFileLength(fileName);
 			break;
 		}
@@ -305,116 +473,60 @@ LHNetEvent* LHNetEvent::RawCreate(LH_USER_ID user_id, LH_NETEVENT_TYPE type, cha
 		}
 	}
 
-	length += LH_NETEVENT_HEADER_SIZE;
-	LHPacket* packet = (LHPacket*)calloc(length + LH_PACKET_ALLOCATION_PADDING, 1);
-	packet->SetDataLen(length);
-	event->Packet = packet;
+	event->Packet = LHNetCreatePacket(length + LH_NETEVENT_HEADER_SIZE);
 	if (event->Packet == NULL)
 	{
 		delete event;
 		return NULL;
 	}
 
-	event->SetPacketHeader(LH_NETEVENT_TYPE_NONE, LH_USER_ID(LH_ALL_USERS_ID));
+	event->SetPacketHeader(LH_NETEVENT_TYPE_NONE, LH_ALL_USERS_ID);
 	unsigned char* buffer = event->Packet->GetDataPtr() + LH_NETEVENT_HEADER_SIZE;
 
+	args = start;
 	for (i = 0; format[i] != '\0'; i++)
 	{
 		switch (format[i])
 		{
 		case 'I':
-			buffer = LHNetEncodeULONG(buffer, va_arg(args, LH_USER_ID));
+			user = va_arg(args, LH_USER_ID);
+			buffer = LHNetEncodeUserID(buffer, user);
 			break;
-		case 'U': {
-			unsigned long value = va_arg(args, unsigned long);
-			memcpy(buffer, &value, sizeof(value));
-			buffer += sizeof(value);
+		case 'U':
+			buffer = LHNetEncodeULONG(buffer, va_arg(args, unsigned long));
 			break;
-		}
-		case 'F': {
-			double value = va_arg(args, double);
-			memcpy(buffer, &value, sizeof(value));
-			buffer += sizeof(value);
+		case 'F':
+			buffer = LHNetEncodeDouble(buffer, va_arg(args, double));
 			break;
-		}
-		case 'S': {
-			char* string = va_arg(args, char*);
-			if (string != NULL)
-			{
-				*buffer++ = 1;
-				strcpy((char*)buffer, string);
-				buffer += strlen(string) + 1;
-			}
-			else
-			{
-				*buffer++ = 0;
-			}
+		case 'S':
+			buffer = LHNetEncodeString(buffer, va_arg(args, char*));
 			break;
-		}
-		case 'W': {
-			wchar_t* string = va_arg(args, wchar_t*);
-			if (string != NULL)
-			{
-				*buffer = 1;
-				wcscpy((wchar_t*)(buffer + 1), string);
-				buffer = buffer + 1 + (wcslen(string) + 1) * sizeof(wchar_t);
-			}
-			else
-			{
-				*buffer++ = 0;
-			}
+		case 'W':
+			buffer = LHNetEncodeWideString(buffer, va_arg(args, wchar_t*));
 			break;
-		}
 		case 'D': {
 			unsigned long dataLength = va_arg(args, unsigned long);
 			void*         data = va_arg(args, void*);
-			memcpy(buffer, &dataLength, sizeof(dataLength));
-			buffer += sizeof(dataLength);
-			if (dataLength != 0)
-			{
-				if (data != NULL)
-				{
-					memcpy(buffer, data, dataLength);
-					buffer += dataLength;
-				}
-				else
-				{
-					buffer = NULL;
-				}
-			}
+			buffer = LHNetEncodeData(buffer, dataLength, data);
 			break;
 		}
-		case 'E':
-			buffer = LHNetEncodeNetEvent(buffer, va_arg(args, LHNetEvent*));
+		case 'E': {
+			LHNetEvent* netEvent = va_arg(args, LHNetEvent*);
+			buffer = LHNetEncodeNetEvent(buffer, netEvent);
 			break;
+		}
 		case 'P': {
 			LHPacketisableObject* object = va_arg(args, LHPacketisableObject*);
 			if (format[i + 1] == '*')
 			{
+				i++;
 				unsigned long options = va_arg(args, unsigned long);
 				void*         context = va_arg(args, void*);
-				i++;
-				if (object != NULL)
-				{
-					*buffer = 1;
-					buffer = object->EncodeToBuffer(buffer + 1, options, context);
-				}
-				else
-				{
-					*buffer++ = 0;
-				}
+				buffer = object->NULLEncodeToBuffer(buffer, options, context);
 			}
 			else
 			{
-				if (object != NULL)
-				{
-					*buffer = 1;
-					buffer = object->EncodeToBuffer(buffer + 1, 0, NULL);
-				}
-				else
-				{
-					*buffer++ = 0;
-				}
+				buffer = object->NULLEncodeToBuffer(buffer, 0, NULL);
 			}
 			break;
 		}
@@ -422,9 +534,9 @@ LHNetEvent* LHNetEvent::RawCreate(LH_USER_ID user_id, LH_NETEVENT_TYPE type, cha
 			LHPacketisableObjectList* list = va_arg(args, LHPacketisableObjectList*);
 			if (format[i + 1] == '*')
 			{
+				i++;
 				unsigned long options = va_arg(args, unsigned long);
 				void*         context = va_arg(args, void*);
-				i++;
 				buffer = LHPacketisableObject::EncodeListToBuffer(buffer, list, options, context);
 			}
 			else
@@ -433,16 +545,18 @@ LHNetEvent* LHNetEvent::RawCreate(LH_USER_ID user_id, LH_NETEVENT_TYPE type, cha
 			}
 			break;
 		}
-		case 'Z':
-			buffer = LHNetEncodeStringList(buffer, va_arg(args, LHLinkedList<char*>*));
+		case 'Z': {
+			LHLinkedList<char*>* strings = va_arg(args, LHLinkedList<char*>*);
+			buffer = LHNetEncodeStringList(buffer, strings);
 			break;
+		}
 		case 'B':
-			*buffer++ = va_arg(args, unsigned char);
+			buffer = LHNetEncodeUCHAR(buffer, va_arg(args, unsigned char));
 			break;
 		case 'X': {
-			char*      fileName = va_arg(args, char*);
-			LH_USER_ID fileUser = va_arg(args, LH_USER_ID);
-			buffer = LHNetEncodeFile(buffer, fileUser, fileName);
+			char* fileName = va_arg(args, char*);
+			user = va_arg(args, LH_USER_ID);
+			buffer = LHNetEncodeFile(buffer, user, fileName);
 			break;
 		}
 		default:
@@ -466,100 +580,54 @@ LH_RETURN LHNetEvent::RawDecode(char* format, va_list args)
 		case '*':
 			break;
 		case 'I':
-			buffer = LHNetDecodeULONG(buffer, va_arg(args, unsigned long*));
+			buffer = LHNetDecodeUserID(buffer, va_arg(args, LH_USER_ID*));
 			break;
 		case 'U':
-			memcpy(va_arg(args, unsigned long*), buffer, sizeof(unsigned long));
-			buffer += sizeof(unsigned long);
+			buffer = LHNetDecodeULONG(buffer, va_arg(args, unsigned long*));
 			break;
 		case 'F':
-			memcpy(va_arg(args, double*), buffer, sizeof(double));
-			buffer += sizeof(double);
+			buffer = LHNetDecodeDouble(buffer, va_arg(args, double*));
 			break;
-		case 'S': {
-			char** string = va_arg(args, char**);
-			if (*buffer == 0)
-			{
-				buffer++;
-				*string = NULL;
-			}
-			else
-			{
-				buffer++;
-				*string = (char*)buffer;
-				buffer += strlen((char*)buffer) + 1;
-			}
+		case 'S':
+			buffer = LHNetDecodeString(buffer, va_arg(args, char**));
 			break;
-		}
-		case 'W': {
-			wchar_t** string = va_arg(args, wchar_t**);
-			if (*buffer == 0)
-			{
-				buffer++;
-				*string = NULL;
-			}
-			else if (*buffer == 1)
-			{
-				buffer++;
-				*string = (wchar_t*)buffer;
-				buffer += (wcslen((wchar_t*)buffer) + 1) * sizeof(wchar_t);
-			}
-			else
-			{
-				buffer = NULL;
-			}
+		case 'W':
+			buffer = LHNetDecodeWideString(buffer, va_arg(args, wchar_t**));
 			if (buffer == NULL)
 				return LH_ERROR;
 			break;
-		}
 		case 'D': {
 			unsigned long* dataLength = va_arg(args, unsigned long*);
 			void**         data = va_arg(args, void**);
-			memcpy(dataLength, buffer, sizeof(*dataLength));
-			buffer += sizeof(*dataLength);
-			if (*dataLength != 0)
-			{
-				*data = buffer;
-				buffer += *dataLength;
-			}
-			else
-			{
-				*data = NULL;
-			}
+			buffer = LHNetDecodeData(buffer, dataLength, data);
 			break;
 		}
-		case 'E':
-			buffer = LHNetDecodeNetEvent(buffer, va_arg(args, LHNetEvent**));
+		case 'E': {
+			LHNetEvent** netEvent = va_arg(args, LHNetEvent**);
+			buffer = LHNetDecodeNetEvent(buffer, netEvent);
 			break;
+		}
 		case 'L': {
 			LHPacketisableObjectFactory create = va_arg(args, LHPacketisableObjectFactory);
 			LHPacketisableObjectList*   list = va_arg(args, LHPacketisableObjectList*);
 			buffer = LHPacketisableObject::DecodeListFromBuffer(create, buffer, list);
 			break;
 		}
-		case 'P': {
-			LHPacketisableObject* object = va_arg(args, LHPacketisableObject*);
-			if (*buffer != 0)
-			{
-				buffer = object->DecodeFromBuffer(buffer + 1);
-			}
-			else
-			{
-				object->ClearObject();
-				buffer++;
-			}
+		case 'P':
+			buffer = va_arg(args, LHPacketisableObject*)->NULLDecodeFromBuffer(buffer);
+			break;
+		case 'Z': {
+			LHLinkedList<char*>* strings = va_arg(args, LHLinkedList<char*>*);
+			buffer = LHNetDecodeStringList(buffer, strings);
 			break;
 		}
-		case 'Z':
-			buffer = LHNetDecodeStringList(buffer, va_arg(args, LHLinkedList<char*>*));
-			break;
 		case 'B':
-			*va_arg(args, unsigned char*) = *buffer++;
+			buffer = LHNetDecodeUCHAR(buffer, va_arg(args, unsigned char*));
 			break;
 		case 'X': {
 			char**      fileName = va_arg(args, char**);
-			LH_USER_ID* fileUser = va_arg(args, LH_USER_ID*);
-			buffer = LHNetDecodeFile(buffer, fileName, fileUser);
+			LH_USER_ID* user = va_arg(args, LH_USER_ID*);
+			buffer = LHNetDecodeFile(buffer, fileName, user);
 			break;
 		}
 		default:
@@ -579,13 +647,10 @@ LHNetEvent* LHNetEvent::CreateMServeSuperPacket(LH_USER_ID user_id, long game_tu
 	LHNetEvent*                      event = new LHNetEvent;
 	LHDynamicQueueNode<LHNetEvent*>* node;
 
-	for (node = queue->Head; node != NULL; node = node->Next)
-		length += LH_SUPER_PACKET_EVENT_HEADER_SIZE + node->Payload->Packet->GetDataLen() - LH_NETEVENT_HEADER_SIZE;
+	for (node = queue->GetHead(); node != NULL; node = node->Next)
+		length += LH_SUPER_PACKET_EVENT_HEADER_SIZE + node->Payload->GetDataLen();
 
-	length += LH_NETEVENT_HEADER_SIZE + LH_SUPER_PACKET_HEADER_SIZE;
-	LHPacket* packet = (LHPacket*)calloc(length + LH_PACKET_ALLOCATION_PADDING, 1);
-	packet->SetDataLen(length);
-	event->Packet = packet;
+	event->Packet = LHNetCreatePacket(length + LH_NETEVENT_HEADER_SIZE + LH_SUPER_PACKET_HEADER_SIZE);
 	if (event->Packet == NULL)
 	{
 		delete event;
@@ -593,71 +658,30 @@ LHNetEvent* LHNetEvent::CreateMServeSuperPacket(LH_USER_ID user_id, long game_tu
 	}
 
 	unsigned char* buffer = event->Packet->GetDataPtr() + LH_NETEVENT_HEADER_SIZE;
-	*buffer++ = (unsigned char)game_turn;
-	*buffer++ = (unsigned char)queue->Count;
+	buffer = LHNetEncodeUCHAR(buffer, game_turn);
+	buffer = LHNetEncodeUCHAR(buffer, queue->GetCount());
 
 	if (remove_events)
 	{
-		while (queue->Count != 0)
+		while (queue->GetCount() != 0)
 		{
-			node = queue->Head;
-			LHNetEvent* playerEvent = node->Payload;
-			queue->Head = node->Next;
-			delete node;
-			if (--queue->Count == 0)
-			{
-				queue->Tail = NULL;
-				queue->Head = NULL;
-			}
-
+			LHNetEvent* playerEvent = queue->RemoveFromFront();
 			if (playerEvent->GetType() != LH_NETEVENT_TYPE_MSERVE_CLIENT_GAME_PACKET)
 				return NULL;
-
-			*buffer = (unsigned char)playerEvent->GetUserID();
-			unsigned char* data = playerEvent->Packet->GetDataPtr() + LH_NETEVENT_HEADER_SIZE;
-			unsigned short dataLength = playerEvent->Packet->GetDataLen() - LH_NETEVENT_HEADER_SIZE;
-			memcpy(buffer + 1, &dataLength, sizeof(dataLength));
-			buffer += 1 + sizeof(dataLength);
-			if (dataLength != 0)
-			{
-				if (data == NULL)
-				{
-					buffer = NULL;
-				}
-				else
-				{
-					memcpy(buffer, data, dataLength);
-					buffer += dataLength;
-				}
-			}
+			buffer = LHNetEncodeUCHAR(buffer, playerEvent->GetUserID());
+			buffer = LHNetEncodeShortData(buffer, playerEvent->GetDataLen(), playerEvent->GetDataPtr());
 			delete playerEvent;
 		}
 	}
 	else
 	{
-		for (node = queue->Head; node != NULL; node = node->Next)
+		for (node = queue->GetHead(); node != NULL; node = node->Next)
 		{
 			LHNetEvent* playerEvent = node->Payload;
 			if (playerEvent->GetType() != LH_NETEVENT_TYPE_MSERVE_CLIENT_GAME_PACKET)
 				return NULL;
-
-			*buffer = (unsigned char)playerEvent->GetUserID();
-			unsigned char* data = playerEvent->Packet->GetDataPtr() + LH_NETEVENT_HEADER_SIZE;
-			unsigned short dataLength = playerEvent->Packet->GetDataLen() - LH_NETEVENT_HEADER_SIZE;
-			memcpy(buffer + 1, &dataLength, sizeof(dataLength));
-			buffer += 1 + sizeof(dataLength);
-			if (dataLength != 0)
-			{
-				if (data == NULL)
-				{
-					buffer = NULL;
-				}
-				else
-				{
-					memcpy(buffer, data, dataLength);
-					buffer += dataLength;
-				}
-			}
+			buffer = LHNetEncodeUCHAR(buffer, playerEvent->GetUserID());
+			buffer = LHNetEncodeShortData(buffer, playerEvent->GetDataLen(), playerEvent->GetDataPtr());
 		}
 	}
 
@@ -668,9 +692,7 @@ LHNetEvent* LHNetEvent::CreateMServeSuperPacket(LH_USER_ID user_id, long game_tu
 LHNetEvent* LHNetEvent::CreateEmptyMServeSuperPacket(LH_USER_ID user_id, long game_turn)
 {
 	LHNetEvent* event = new LHNetEvent;
-	LHPacket*   packet = (LHPacket*)calloc(LH_EMPTY_SUPER_PACKET_LENGTH + LH_PACKET_ALLOCATION_PADDING, 1);
-	packet->SetDataLen(LH_EMPTY_SUPER_PACKET_LENGTH);
-	event->Packet = packet;
+	event->Packet = LHNetCreatePacket(LH_EMPTY_SUPER_PACKET_LENGTH);
 	if (event->GetPacket() == NULL)
 	{
 		delete event;
@@ -686,52 +708,31 @@ LHNetEvent* LHNetEvent::CreateEmptyMServeSuperPacket(LH_USER_ID user_id, long ga
 
 LH_RETURN LHNetEvent::DecodeMServeSuperPacket(LHDynamicQueue<LHNetEvent*>* queue, long* game_turn)
 {
+	LH_USER_ID     user_id;
+	LHNetEvent*    playerEvent;
+	unsigned char  value;
+	unsigned short dataLength;
+	void*          data;
+	unsigned short i;
+
 	if (GetType() != LH_NETEVENT_TYPE_MSERVE_SUPER_PACKET)
 		return LH_ERROR;
 
-	if (queue->Count != 0)
-	{
-		LHDynamicQueueNode<LHNetEvent*>* node;
-		LHDynamicQueueNode<LHNetEvent*>* next;
-		for (node = queue->Head; node != NULL; node = next)
-		{
-			next = node->Next;
-			delete node->Payload;
-			delete node;
-		}
-		queue->Count = 0;
-		queue->Tail = NULL;
-		queue->Head = NULL;
-	}
+	if (queue->GetCount() != 0)
+		queue->DeleteAll();
 
 	unsigned char* buffer = Packet->GetDataPtr() + LH_NETEVENT_HEADER_SIZE;
-	LHNetEvent*    playerEvent;
-	unsigned char  value;
-	memcpy(&value, buffer, sizeof(value));
-	buffer += sizeof(value);
+	buffer = LHNetDecodeUCHAR(buffer, &value);
 	*game_turn = value;
-	memcpy(&value, buffer, sizeof(value));
-	buffer += sizeof(value);
-	unsigned long  count = value;
-	unsigned short i;
+	buffer = LHNetDecodeUCHAR(buffer, &value);
+	unsigned long count = value;
 
 	for (i = 0; i < count; i++)
 	{
-		LH_USER_ID user_id(0);
-		user_id.Number = *buffer++;
-		unsigned short dataLength;
-		memcpy(&dataLength, buffer, sizeof(dataLength));
-		buffer += sizeof(dataLength);
-		void* data;
-		if (dataLength != 0)
-		{
-			data = buffer;
-			buffer += dataLength;
-		}
-		else
-		{
-			data = NULL;
-		}
+		buffer = LHNetDecodeUCHAR(buffer, &value);
+		user_id = LH_USER_ID(0);
+		user_id.Number = value;
+		buffer = LHNetDecodeShortData(buffer, &dataLength, &data);
 		playerEvent = CreateSimple(LH_NETEVENT_TYPE_MSERVE_CLIENT_GAME_PACKET, user_id, dataLength, data);
 		queue->Add(playerEvent);
 	}
@@ -763,12 +764,8 @@ void LHNetEvent::SetUDPinfo(LHTransportInfo* transport_info)
 
 LH_RETURN LHNetEvent::DecodeDataPacket(LHNetEvent* net_event, unsigned long* data_type, void** data, int* data_length)
 {
-	if (net_event == NULL)
-		goto fail;
-	if (net_event->GetType() != LH_NETEVENT_TYPE_MSERVE_CLIENT_DATA_PACKET)
-	{
-	fail:
+	bool32_t isDataPacket = net_event != NULL && net_event->GetType() == LH_NETEVENT_TYPE_MSERVE_CLIENT_DATA_PACKET;
+	if (!isDataPacket)
 		return LH_ERROR;
-	}
 	return net_event->VDecode(LH_NETEVENT_TYPE_MSERVE_CLIENT_DATA_PACKET, data_type, data_length, data);
 }

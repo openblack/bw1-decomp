@@ -16,11 +16,12 @@ public:
 
 template <class T> class LHDynamicQueue
 {
-public:
+private:
 	LHDynamicQueueNode<T>* Head;
 	LHDynamicQueueNode<T>* Tail;
 	unsigned long          Count;
 
+public:
 	// BW1W120 inlined BW1M119 010ee470 (LHCombined Release)
 	LHDynamicQueue()
 	{
@@ -46,6 +47,10 @@ public:
 	// BW1W120 100242f0 BW1M119 inlined
 	unsigned long AddToFront(const T& value);
 
+	// BW1W120 inlined BW1M119 inlined
+	LHDynamicQueueNode<T>* GetHead() { return Head; }
+	// BW1W120 inlined BW1M119 inlined
+	unsigned long GetCount() { return Count; }
 	// BW1W120 inlined BW1M119 inlined
 	T RemoveFromFront()
 	{

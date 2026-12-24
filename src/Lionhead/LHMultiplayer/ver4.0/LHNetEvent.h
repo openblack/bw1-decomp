@@ -116,10 +116,10 @@ enum LH_NETEVENT_TYPE
 	LH_NETEVENT_TYPE_MSERVE_CLIENT_DATA_PACKET = 7015,
 };
 
-enum
-{
-	LH_NETEVENT_HEADER_SIZE = sizeof(unsigned short) + sizeof(LH_USER_ID),
-};
+#define LH_NETEVENT_HEADER_SIZE           (sizeof(unsigned short) + sizeof(LH_USER_ID))
+#define LH_SUPER_PACKET_HEADER_SIZE       (2 * sizeof(unsigned char))
+#define LH_SUPER_PACKET_EVENT_HEADER_SIZE (sizeof(unsigned char) + sizeof(unsigned short))
+#define LH_EMPTY_SUPER_PACKET_LENGTH      (LH_NETEVENT_HEADER_SIZE + 2 * sizeof(long))
 
 struct LHNetMessageFormatDescriptor
 {
