@@ -635,9 +635,9 @@ bool CreateRuleFusedSphericalExplode::ModifyAtomCollection(AtomCollection* colle
 				core->StartSound(SoundExplode);
 			}
 		}
-		if (DisableParent && collection->ParentAtom)
+		if (DisableParent && collection->GetParentAtom())
 		{
-			collection->ParentAtom->InUse = false;
+			collection->GetParentAtom()->InUse = false;
 		}
 		return false;
 	}
