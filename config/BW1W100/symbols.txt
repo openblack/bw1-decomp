@@ -7590,6 +7590,7 @@ _$E_0051DB30 = .text:0x0051DB30; // type:function size:0x10 scope:local
 ??0GGame@@QAE@XZ = .text:0x0051E520; // type:function size:0x580
 ?Clear@MapCoords@@QAEXXZ = .text:0x0051EAA0; // type:function size:0x10
 ??0LHTimer@@QAE@XZ = .text:0x0051EAB0; // type:function size:0xFF scope:global
+??0InitialThrowInfo@@QAE@XZ = .text:0x0051EBB0; // type:label scope:global alias
 ??0PhysicsData@GPacket@@QAE@XZ = .text:0x0051EBB0; // type:function size:0x20 scope:global
 ??0MusicMoodPacket@@QAE@XZ = .text:0x0051EBD0; // type:function size:0x20
 ??0GKeyBuffer@@QAE@XZ = .text:0x0051EBF0; // type:function size:0x20
