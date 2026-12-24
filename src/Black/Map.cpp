@@ -316,9 +316,13 @@ Object* MapCell::FindTypeOnMap(OBJECT_TYPE type, Object* object) const
 			return FirstObjectFixed ? FirstObjectFixed : FirstObjectMobile;
 		}
 		Object* next = object->GetMapChild(*this);
-		if (next == NULL && DoesObjectTypeCountAsFixed(object->info->type))
+		if (next == NULL)
 		{
-			return FirstObjectMobile;
+			OBJECT_TYPE objectType = object->info->type;
+			if (DoesObjectTypeCountAsFixed(objectType))
+			{
+				return FirstObjectMobile;
+			}
 		}
 		return next;
 	}
