@@ -20,6 +20,8 @@ block_relocations:
   - source: 0x004ED56D
 # Bubble::UpdateAndDraw's 0x7f7f7f colour mask is an immediate, not a pointer into Swallow's vftable.
   - source: 0x00544025
+# LobbyBox::ProcessNetEvents stores the broadcast chat colour 0x8080ff as an immediate.
+  - source: 0x005B5F4B
 # MapCoords::GetNearestTown's starting distance 10000000 is an immediate, not a pointer.
   - source: 0x005BED88
 
