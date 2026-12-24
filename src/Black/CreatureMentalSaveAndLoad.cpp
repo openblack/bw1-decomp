@@ -66,8 +66,10 @@
 #define CREATURE_PHYSIQUE_PATH  ".\\scripts\\CreatureMind\\Physique%s"
 #define CREATURE_MIND_FILE_PATH ".\\scripts\\CreatureMind\\%s"
 
+// BW1W120 00cab160 BW1M119 016d47fc
 static float OneOverLogHalf = 1.0f / (float)log(0.5);
 
+// BW1W120 008d0598 BW1M119 016d47f8
 const uint32_t CreatureSaveVersion = CREATURE_MIND_VERSION_CURRENT;
 
 bool32_t Creature::Save(GameOSFile& file)

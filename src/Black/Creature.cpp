@@ -254,7 +254,9 @@ Creature* Creature::CreatureBeingLogged;
 
 float CreatureMusicFeedback::RecentFeedback;
 
+// BW1W120 008cbf54 BW1M119 016197b0
 static const float FightStaminaRecoveryRate = 0.0016666f;
+// BW1W120 008cc7c4 BW1M119 01619724
 static const float HandOverCreatureDecay = 0.9f;
 
 #define CREATURE_CHECKSUM_FLOAT_SCALE                1000.0f
@@ -1962,6 +1964,7 @@ void Creature::LookConfused(CreatureBelief* belief, long argument)
 	mind->agenda.CommandState.Commanded = true;
 }
 
+// BW1W120 008cbf64 BW1M119 01619788
 const float CanSeeObjectHeightScale = 50.0f;
 
 void Creature::SetHeadPos(MapCoords* pos)
@@ -2494,8 +2497,11 @@ void Creature::OutputCreatureInformation()
 	}
 }
 
-static bool        ReceivingFightImpact;
-static bool        ReactingToPhysicsImpact;
+// BW1W120 00c6414c BW1M119 016d47af
+static bool ReceivingFightImpact;
+// BW1W120 00c6414d BW1M119 016d47ae
+static bool ReactingToPhysicsImpact;
+// BW1W120 008cbf50 BW1M119 016d47a8
 static const float BlockingDamageScale = 0.1f;
 
 void Creature::BeCutAndScarredByEffect(EffectValues& values)
@@ -3229,7 +3235,9 @@ void Creature::GetRunAwayPoint(const LHPoint& from, LHPoint* point)
 	*point = result;
 }
 
+// BW1W120 008cc568 BW1M119 016196dc
 const float CreatureDistanceSpeedScale = 2.0f;
+// BW1W120 008cc56c BW1M119 01619738
 const float CreatureDistanceSpeedOffset = 5000.0f;
 
 int Creature::StartMovingToObject(CreatureBelief* belief, Object* object, float speed, float min_speed)
@@ -3284,8 +3292,9 @@ long Creature::GetPutDownAction()
 	{
 		return C_OBJECT_REMOVE_PUT_DOWN;
 	}
-	CreatureBelief*     belief = mind->AddBeliefAboutObject(this, held);
-	CreatureBelief*     activity = AddBeliefAboutAssociatedObject(belief);
+	CreatureBelief* belief = mind->AddBeliefAboutObject(this, held);
+	CreatureBelief* activity = AddBeliefAboutAssociatedObject(belief);
+	// BW1W120 00c5fcb8 BW1M119 01a7e518
 	static CreaturePlan plan;
 	if (mind->FindSomethingToDoOnParticularObject(activity, belief, plan))
 	{
@@ -3303,8 +3312,9 @@ long Creature::GetPutDownAction()
 
 void Creature::ForceMeToActOnObject(GameThingWithPos* object)
 {
-	CreatureBelief*     belief = mind->AddBeliefAboutObject(this, object);
-	CreatureBelief*     activity = AddBeliefAboutAssociatedObject(belief);
+	CreatureBelief* belief = mind->AddBeliefAboutObject(this, object);
+	CreatureBelief* activity = AddBeliefAboutAssociatedObject(belief);
+	// BW1W120 00c5fc80 BW1M119 01a7e4dc
 	static CreaturePlan plan;
 	if (mind->FindSomethingToDoOnParticularObject(activity, belief, plan))
 	{
@@ -3719,6 +3729,7 @@ void Creature::TakeSnapshotIfPriorityIsSufficient(float priority, CREATURE_ACTIO
 	TakeSnapshot(priority, action);
 }
 
+// BW1W120 00c5f880 BW1M119 01a7e0dc
 static wchar_t SnapshotName[0x200];
 
 void Creature::TakeSnapshot(float priority, CREATURE_ACTION action)

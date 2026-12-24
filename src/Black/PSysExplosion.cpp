@@ -60,10 +60,15 @@ char* UR_Explosion::CollectionData::GetDebugText()
 #define EXPLOSION_BEAM_DURATION          60
 #define EXPLODE_MESH_RANDOM_LIFT         0.5f
 
+// BW1W120 009357d4 BW1M119 0164e8a8
 static const float ExplosionRootsScale = 8.0f;
+// BW1W120 009357d8 BW1M119 0164e8ac
 static const float ExplosionWaterCircleGrowth = 10.0f;
+// BW1W120 009357dc BW1M119 inlined
 static const float ExplosionDebrisScale = 1.0f;
+// BW1W120 009357e4 BW1M119 0164e8a8
 static const float ExplosionSmokeScale = 8.0f;
+// BW1W120 009357e8 BW1M119 0164e8a4
 static const float ExplosionSmokeSeconds = 4.0f;
 
 struct TEdge
@@ -451,6 +456,7 @@ void ClipToPlane(LHPlane& plane, GJMesh* source, GJMesh* front, GJMesh* back)
 			bool hasNormals = primitive.Positions.GetSize() == primitive.Normals.GetSize();
 			bool hasColours = primitive.Positions.GetSize() == primitive.Colours.GetSize();
 
+			// BW1W120 00d4e368 BW1M119 01b42118
 			static GJVector<float> distances;
 			distances.SetSize(primitive.Positions.GetSize());
 			for (long vertex = 0; vertex < primitive.Positions.GetSize(); vertex++)
