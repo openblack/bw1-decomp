@@ -92,13 +92,16 @@ static float SwaySpeed[TREE_NUM_ANGLES];
 static uint32_t UnusedStatic = 0;
 // BW1W120 00da579c BW1M119 01a6ace8
 static int SwayTimer = 0;
-float      SwayX[TREE_NUM_ANGLES];
-float      SwayZ[TREE_NUM_ANGLES];
+// BW1W120 00da3a0c BW1M119 01a6aca8
+float SwayX[TREE_NUM_ANGLES];
+// BW1W120 00da39cc BW1M119 01a6ac68
+float SwayZ[TREE_NUM_ANGLES];
 // BW1W120 00c22fa0 BW1M119 01736d6c
 static int Brightness = -1;
 // BW1W120 00da39c8 BW1M119 016d4680
 static float FireAlpha;
 
+// BW1W120 0099a114 BW1M119 01613190
 static const float FlyingObjectBendAngle = PI_F * 0.15f;
 
 GBaseInfo* GTreeInfo::GetBaseInfo(uint32_t& num_infos)
@@ -568,6 +571,7 @@ Object* Tree::EndPhysics(PhysicsObject* physics_object, bool insert_back_into_ma
 			{
 				status->GetInterface()->StartImmersion(IMMERSION_EFFECT_TYPE_PLANT_OBJECT, IMM_EFFECT_DONT_CHANGE);
 			}
+			// BW1W120 00c22fa4 BW1M119 016d467c
 			static float forestSearchRadius = 25.0f;
 			int          count = 1000;
 			long         spiralX = 1;
@@ -690,7 +694,9 @@ void Tree::SpecialDrawOnFire(bool selectable)
 		heat = (int)((GetTemperature() - GetCombustionTemperature()) * 255.0f /
 		             (maxTemperature - GetCombustionTemperature()));
 	}
-	static const int   minBrightness = 50;
+	// BW1W120 0099a118 BW1M119 inlined
+	static const int minBrightness = 50;
+	// BW1W120 0099a11c BW1M119 0161317c
 	static const float coldAlpha = 230.0f;
 	uint32_t           brightness = minBrightness;
 	if (GetLife() > 0.9f)
