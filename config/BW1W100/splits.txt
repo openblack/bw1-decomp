@@ -1569,7 +1569,7 @@ Black/Influence.cpp:
 	.rdata      start:0x00868364 end:0x0086839C
 	.rdata$r    start:0x008E4EC8 end:0x008E4F14
 	.CRT$XCU    start:0x008F6844 end:0x008F684C align:4
-	.data       start:0x00B1E928 end:0x00B1EA18
+	.data       start:0x00B1E928 end:0x00B1E964
 	.bss        start:0x00C38DC8 end:0x00C38DF0
 
 Black/Interface.cpp:
@@ -1577,13 +1577,14 @@ Black/Interface.cpp:
 	.rdata      start:0x0086839C end:0x00868930
 	.rdata$r    start:0x008E4F18 end:0x008E50AC
 	.CRT$XCU    start:0x008F684C end:0x008F6870 align:4
-	.data       start:0x00B1EA18 end:0x00B1EA70
-	.bss        start:0x00C38DF0 end:0x00C38E30
+	.data       start:0x00B1E964 end:0x00B1EA69
+	.bss        start:0x00C38DF0 end:0x00C38E2C
 
 Black/InterfaceAction.cpp:
 	.text       start:0x00591000 end:0x00594F50
 	.rdata      start:0x00868930 end:0x00868948
 	.CRT$XCU    start:0x008F6870 end:0x008F6898 align:4
+	.data       start:0x00B1EA6C end:0x00B1EA6D
 	.bss        start:0x00C38E30 end:0x00C39344
 
 Black/InterfaceActionStates.cpp:
