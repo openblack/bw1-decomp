@@ -4849,13 +4849,14 @@ Lionhead/LH3DLib/development/LandCell.cpp:
 
 Lionhead/LH3DLib/development/Route.cpp:
 	.text       start:0x0082B090 end:0x0082C640
-	.rdata      start:0x009939E0 end:0x00993A00
+	.rdata      start:0x009939E0 end:0x009939EC
 	.CRT$XCU    start:0x009B7580 end:0x009B7588 align:4
 	.bss        start:0x00ECC6D4 end:0x00ECC6E4
 
 Lionhead/LH3DLib/development/LightSheet.cpp:
 	.text       start:0x0082C640 end:0x0082F0C0
 	.text$x     start:0x00897FD0 end:0x00898005 align:16
+	.rdata      start:0x009939EC end:0x00993A00
 	.xdata$x    start:0x009AEB48 end:0x009AEB98 align:4
 	.data       start:0x00C27EEC end:0x00C27F1C
 	.bss        start:0x00ECC6E4 end:0x00ECC6F4

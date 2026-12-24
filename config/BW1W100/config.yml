@@ -3329,7 +3329,7 @@ add_relocations:
   - source: 0x0078BF45
     type: x86_abs32
     target: '?bits@FontCache@@2PAEA'
-# Route: references from code no function symbol covers.
+# AEChurchLight::~AEChurchLight decrements the material count.
   - source: 0x007917D3
     type: x86_abs32
     target: '?g_count@LH3DMaterial@@2HA'
@@ -3342,6 +3342,16 @@ add_relocations:
     type: x86_abs32
     target: '?vtex@@3PAMA'
     addend: -0x4
+# LightSheet: folded AEChurchLight constructor, sprite release and volume effect destructor.
+  - source: 0x00792485
+    type: x86_abs32
+    target: '??0AEChurchLight@@QAE@XZ'
+  - source: 0x00792637
+    type: x86_rel32
+    target: '?Release@LH3DSprite@@QAEXXZ'
+  - source: 0x00793D38
+    type: x86_rel32
+    target: '??1LH3DGJAnimVolFX@@QAE@XZ'
 # LH3DSprite::Draw and DrawSpecial1 index utex from one element before it, inside the previous unit's data.
   - source: 0x007956C8
     type: x86_abs32
@@ -3897,6 +3907,10 @@ add_relocations:
   - source: 0x0080615C
     type: x86_abs32
     target: '?IsLinkedToThisBuildingSite@BuildingSite@@UAEHPAVPot@@@Z'
+# CameraModePath::IsStillValid shares its body with LH3DMesh::GetListPtrSubmesh.
+  - source: 0x00806BF4
+    type: x86_abs32
+    target: '?IsStillValid@CameraModePath@@UAEHXZ'
 # DanceShapeInfos' loaded shapes point at MakeShape::LoadShape, folded into Animal::SetStateSpeed.
   - source: 0x008137E4
     type: x86_abs32
