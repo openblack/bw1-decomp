@@ -477,7 +477,7 @@ public:
 	uint32_t                          ScriptAnimRepeats;
 #ifndef VERSION_BW1W100
 	bool32_t                ConfinedToObject;
-	GameThingWithPos*       ConfinementObject;
+	Creature*               ConfinementObject;
 	int                     ConfinementPlayerNumber;
 	LHLinkedList<Creature*> ConfinedCreatures;
 #endif

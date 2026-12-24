@@ -1352,7 +1352,7 @@ void Creature::ToBeDeleted(bool32_t delete_now)
 	}
 	if (ConfinementObject != NULL)
 	{
-		((Creature*)ConfinementObject)->ConfinedCreatures.Remove(this);
+		ConfinementObject->ConfinedCreatures.Remove(this);
 	}
 #endif
 }
