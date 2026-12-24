@@ -1,6 +1,8 @@
 #ifndef BW1_DECOMP_LH_SCRIPT_INCLUDED_H
 #define BW1_DECOMP_LH_SCRIPT_INCLUDED_H
 
+#include <stdint.h> /* For uint8_t */
+
 #include "LHReturn.h"
 
 // Forward Declares
@@ -43,10 +45,12 @@ enum LH_SCRIPT_COMMAND
 	LH_SCRIPT_COMMAND_LAST
 };
 
+#define LH_SCRIPT_MAX_PARAMS 12
+
 template <class T> struct LHScriptCommandX
 {
 	T*   name;
-	char params[12];
+	char params[LH_SCRIPT_MAX_PARAMS];
 
 	// BW1W120 007e7fb0 BW1M119 01152920 (LHCombined Release)
 	T* GetCommandAsText(T* text);
@@ -54,9 +58,9 @@ template <class T> struct LHScriptCommandX
 
 template <class T> struct LHScriptPramX
 {
-	T     text[12][2048];
-	long  number[12];
-	float flt[12]; // TODO: fabricated member name
+	T     text[LH_SCRIPT_MAX_PARAMS][2048];
+	long  number[LH_SCRIPT_MAX_PARAMS];
+	float flt[LH_SCRIPT_MAX_PARAMS];
 };
 
 enum LH_SCRIPT_RESOURCE_TYPE
@@ -67,14 +71,11 @@ enum LH_SCRIPT_RESOURCE_TYPE
 	LH_SCRIPT_RESOURCE_TYPE_SPRITE_LIST,
 };
 
-// The front-end resource bank filled by the LOAD_BMP/LOAD_SPRITES/LOAD_DATA
-// commands and read back by the front end. 100 slots embedded in LHSys at +0x924.
-// TODO: fabricated names; real home unknown.
 struct LHScriptResource
 {
-	LH_SCRIPT_RESOURCE_TYPE type;
-	void*                   data;
-	char                    name[256];
+	uint8_t type;
+	void*   data;
+	char    name[256];
 };
 
 enum LH_SCRIPT_VARIABLE_TYPE
@@ -92,8 +93,6 @@ template <class T> struct LHScriptVariable
 	LHScriptVariable<T>*    next;  /* 0xc */
 };
 
-// Text script engine: loads a plain-text script file and executes it line by
-// line. The host registers a command table.
 template <class T> class LHScriptX
 {
 public:
@@ -106,29 +105,33 @@ public:
 	T** conditionNames;
 	LH_RETURN(__cdecl* conditionCallback)(long condition, long* value);
 
-	// Built-in front-end setup command table: BW1W120 00c343c0 (<c>), 00c345b0 (<w>).
+	// BW1W120 00c343c0 BW1M119 011dbaa4 (LHCombined Release)
+	// BW1W120 00c345b0 BW1M119 011dbc94 (LHCombined Release)
 	static LHScriptCommandX<T> Commands[];
-	// Built-in condition names: BW1W120 00c347a0 (<c>), 00c347b8 (<w>).
+	// BW1W120 00c347a0 BW1M119 011dbe84 (LHCombined Release)
+	// BW1W120 00c347b8 BW1M119 011dbe9c (LHCombined Release)
 	static T* Conditions[];
-	// Comparison operator tokens: BW1W120 00c347d0 (<c>), 00c347f4 (<w>).
+	// BW1W120 00c347d0 BW1M119 011dbeb4 (LHCombined Release)
+	// BW1W120 00c347f4 BW1M119 011dbed8 (LHCombined Release)
 	static T* NamesToCondition[];
-	// Shared parameter buffer: BW1W120 00fb9d40 (<c>), 00fadce0 (<w>).
+	// BW1W120 00fb9d40 BW1M119 0136d664 (LHCombined Release)
+	// BW1W120 00fadce0 BW1M119 013736c4 (LHCombined Release)
 	static LHScriptPramX<T> Pram;
 
 	// Non-virtual methods
 
 	// BW1W120 007e7380 BW1M119 011531f0 (LHCombined Release)
 	LH_RETURN Load(char* file_name, long* param_2);
-	// BW1W120 007e72c0 BW1M119 01152e90 (LHCombined Release)
-	LH_RETURN Load(char* file_name, LHScriptCommandX<T>*                                new_commands,
-	               LH_RETURN(__cdecl* command_callback)(long, LHScriptPramX<T>*), long* param_4);
-	// BW1W120 007e7260
-	LH_RETURN Load(char* file_name, T** condition_names, LH_RETURN(__cdecl* condition_callback)(long, long*),
-	               long* param_4);
 	// BW1W120 007e7320 BW1M119 01153030 (LHCombined Release)
 	LH_RETURN Load(char* file_name, LHScriptCommandX<T>*                              new_commands,
 	               LH_RETURN(__cdecl* command_callback)(long, LHScriptPramX<T>*), T** condition_names,
 	               LH_RETURN(__cdecl* condition_callback)(long, long*), long*         param_6);
+	// BW1W120 007e72c0 BW1M119 01152e90 (LHCombined Release)
+	LH_RETURN Load(char* file_name, LHScriptCommandX<T>*                                new_commands,
+	               LH_RETURN(__cdecl* command_callback)(long, LHScriptPramX<T>*), long* param_4);
+	// BW1W120 007e7260 BW1M119 01152d10 (LHCombined Release)
+	LH_RETURN Load(char* file_name, T** condition_names, LH_RETURN(__cdecl* condition_callback)(long, long*),
+	               long* param_4);
 	// BW1W120 007e73d0 BW1M119 01152c40 (LHCombined Release)
 	LH_RETURN SetVariables(LHScriptCommandX<T>* new_commands,
 	                       LH_RETURN(__cdecl* command_callback)(long, LHScriptPramX<T>*), long* param_3);
@@ -155,7 +158,6 @@ public:
 	// BW1W120 007e9a10 BW1M119 01152570 (LHCombined Release)
 	LH_RETURN CreateVariable(long command, LHScriptPramX<T>* pram);
 	// BW1W120 007e9ad0 BW1M119 011544b0 (LHCombined Release)
-	// no-op for <c>; the <w> specialisation skips the UTF-16 byte-order mark
 	void PostFileOpenStuff(LHReleasedOSFile& file);
 	// BW1W120 007e9ca0 BW1M119 01154220 (LHCombined Release)
 	LH_RETURN GetConditionValue(T* name, long* value);
@@ -163,7 +165,7 @@ public:
 	char GetConditionState(long value1, unsigned char condition, long value2);
 };
 
-// BW1W120 007e6b70
+// BW1W120 007e6b70 BW1M119 null
 void bodge_to_force_compilation_of_versions();
 
 #endif /* BW1_DECOMP_LH_SCRIPT_INCLUDED_H */

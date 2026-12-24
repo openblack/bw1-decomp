@@ -11,20 +11,68 @@
 #include <LHALL/Released/Headers/LHReleasedOSFile.h>
 #include <Lionhead/LHLib/ver5.0/LHConvert.h>
 #include <Lionhead/LHLib/ver5.0/LHDraw.h>
+#include <Lionhead/LHLib/ver5.0/LHText.h>
 #include <Lionhead/LHLib/ver5.0/LHScreen.h>
 #include <Lionhead/LHLib/ver5.0/LHSprite.h>
 #include <Lionhead/LHLib/ver5.0/LHString.h>
-#include <Lionhead/LHLib/ver5.0/LHText.h>
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>
+#include <Lionhead/LHLib/ver5.0/LHPixel16Inline.h>
 #include <Lionhead/LHLib/ver5.0/LHWin.h>
 
-// NB this TU builds with /Ob0, so the LHSys accessors would not inline; the
-// system aggregate's members are reached through LHSys directly.
+#define LH_STRING_CONVERT_BUFFER_SIZE 1024
+
+enum LH_SCRIPT_CONDITION_VALUE
+{
+	LH_SCRIPT_CONDITION_VALUE_MAX_DEPTH,
+	LH_SCRIPT_CONDITION_VALUE_OK,
+	LH_SCRIPT_CONDITION_VALUE_FAIL,
+	LH_SCRIPT_CONDITION_VALUE_ERROR,
+	LH_SCRIPT_CONDITION_VALUE_NO_MEMORY,
+};
+
+enum LH_SCRIPT_CONDITION
+{
+	LH_SCRIPT_CONDITION_ASSIGN,
+	LH_SCRIPT_CONDITION_EQUAL,
+	LH_SCRIPT_CONDITION_LESS_GREATER,
+	LH_SCRIPT_CONDITION_NOT_EQUAL,
+	LH_SCRIPT_CONDITION_LESS,
+	LH_SCRIPT_CONDITION_GREATER,
+	LH_SCRIPT_CONDITION_LESS_EQUAL,
+	LH_SCRIPT_CONDITION_GREATER_EQUAL,
+};
+
+char* LHWCHAR2CHAR(wchar_t* string)
+{
+	static char buffer[LH_STRING_CONVERT_BUFFER_SIZE];
+	buffer[WideCharToMultiByte(CP_ACP, 0, string, -1, buffer, sizeof(buffer) - 1, NULL, NULL)] = '\0';
+	return buffer;
+}
+
+char* LHWCHAR2CHAR(const wchar_t* string)
+{
+	static char buffer[LH_STRING_CONVERT_BUFFER_SIZE];
+	buffer[WideCharToMultiByte(CP_ACP, 0, string, -1, buffer, sizeof(buffer) - 1, NULL, NULL)] = '\0';
+	return buffer;
+}
+
+wchar_t* LHCHAR2WCHAR(char* string)
+{
+	static wchar_t wbuffer[LH_STRING_CONVERT_BUFFER_SIZE];
+	wbuffer[MultiByteToWideChar(CP_ACP, 0, string, -1, wbuffer, ARRAY_SIZE(wbuffer) - 1)] = L'\0';
+	return wbuffer;
+}
+
+wchar_t* LHCHAR2WCHAR(const char* string)
+{
+	static wchar_t wbuffer[LH_STRING_CONVERT_BUFFER_SIZE];
+	wbuffer[MultiByteToWideChar(CP_ACP, 0, string, -1, wbuffer, ARRAY_SIZE(wbuffer) - 1)] = L'\0';
+	return wbuffer;
+}
 
 // BW1W120 00c341c0 BW1M119 011db8a4 (LHCombined Release)
 static char LastParsedLine[512] = "no line parsed yet";
 
-// BW1W120 00c343c0 BW1M119 011dbaa4 (LHCombined Release)
 LHScriptCommandX<char> LHScriptX<char>::Commands[] = {
 	{"OPEN_SCREEN", "NNNN    "},
 	{"BUILD_ALL_MNT_TEXTURE", "N       "},
@@ -59,7 +107,6 @@ LHScriptCommandX<char> LHScriptX<char>::Commands[] = {
 	{NULL, ""},
 };
 
-// BW1W120 00c345b0 BW1M119 011dbc94 (LHCombined Release)
 LHScriptCommandX<wchar_t> LHScriptX<wchar_t>::Commands[] = {
 	{L"OPEN_SCREEN", "NNNN    "},
 	{L"BUILD_ALL_MNT_TEXTURE", "N       "},
@@ -94,24 +141,16 @@ LHScriptCommandX<wchar_t> LHScriptX<wchar_t>::Commands[] = {
 	{NULL, ""},
 };
 
-// BW1W120 00c347a0 BW1M119 011dbe84 (LHCombined Release)
 char* LHScriptX<char>::Conditions[] = {"MAX_DEPTH", "LH_OK", "LH_FAIL", "LH_ERROR", "LH_NO_MEMORY", NULL};
 
-// BW1W120 00c347b8 BW1M119 011dbe9c (LHCombined Release)
 wchar_t* LHScriptX<wchar_t>::Conditions[] = {L"MAX_DEPTH", L"LH_OK", L"LH_FAIL", L"LH_ERROR", L"LH_NO_MEMORY", NULL};
 
-// BW1W120 00c347d0 BW1M119 011dbeb4 (LHCombined Release)
 char* LHScriptX<char>::NamesToCondition[] = {"=", "==", "<>", "!=", "<", ">", "<=", ">=", NULL};
 
-// BW1W120 00c347f4 BW1M119 011dbed8 (LHCombined Release)
 wchar_t* LHScriptX<wchar_t>::NamesToCondition[] = {L"=", L"==", L"<>", L"!=", L"<", L">", L"<=", L">=", NULL};
 
-// BW1W120 00fadce0
-LHScriptPramX<wchar_t> LHScriptX<wchar_t>::Pram;
-// BW1W120 00fb9d40
-LHScriptPramX<char> LHScriptX<char>::Pram;
+template <class T> LHScriptPramX<T> LHScriptX<T>::Pram;
 
-// BW1W120 007e7380 BW1M119 011531f0 (LHCombined Release)
 template <class T> LH_RETURN LHScriptX<T>::Load(char* file_name, long* param_2)
 {
 	DestroyVariables();
@@ -123,7 +162,6 @@ template <class T> LH_RETURN LHScriptX<T>::Load(char* file_name, long* param_2)
 	return result;
 }
 
-// BW1W120 007e72c0 BW1M119 01152e90 (LHCombined Release)
 template <class T>
 LH_RETURN LHScriptX<T>::Load(char* file_name, LHScriptCommandX<T>*                                new_commands,
                              LH_RETURN(__cdecl* command_callback)(long, LHScriptPramX<T>*), long* param_4)
@@ -138,7 +176,6 @@ LH_RETURN LHScriptX<T>::Load(char* file_name, LHScriptCommandX<T>*              
 	return result;
 }
 
-// BW1W120 007e7260 BW1M119 01152d10 (LHCombined Release)
 template <class T>
 LH_RETURN LHScriptX<T>::Load(char* file_name, T** condition_names, LH_RETURN(__cdecl* condition_callback)(long, long*),
                              long* param_4)
@@ -153,7 +190,6 @@ LH_RETURN LHScriptX<T>::Load(char* file_name, T** condition_names, LH_RETURN(__c
 	return result;
 }
 
-// BW1W120 007e7320 BW1M119 01153030 (LHCombined Release)
 template <class T>
 LH_RETURN LHScriptX<T>::Load(char* file_name, LHScriptCommandX<T>*                              new_commands,
                              LH_RETURN(__cdecl* command_callback)(long, LHScriptPramX<T>*), T** condition_names,
@@ -170,7 +206,6 @@ LH_RETURN LHScriptX<T>::Load(char* file_name, LHScriptCommandX<T>*              
 	return result;
 }
 
-// BW1W120 007e73d0 BW1M119 01152c40 (LHCombined Release)
 template <class T>
 LH_RETURN LHScriptX<T>::SetVariables(LHScriptCommandX<T>* new_commands,
                                      LH_RETURN(__cdecl* command_callback)(long, LHScriptPramX<T>*), long* param_3)
@@ -184,12 +219,8 @@ LH_RETURN LHScriptX<T>::SetVariables(LHScriptCommandX<T>* new_commands,
 	return LH_OK;
 }
 
-// BW1W120 007e8240 BW1M119 01151940 (LHCombined Release)
-// Dispatches the built-in front-end setup command set; indices <= 0 are
-// forwarded to the host command callback as command -1 - index.
 template <class T> LH_RETURN LHScriptX<T>::ProcessCommand(long command, LHScriptPramX<T>* pram)
 {
-	LH_RETURN result;
 	if (command > 0)
 	{
 		switch (command)
@@ -236,89 +267,102 @@ template <class T> LH_RETURN LHScriptX<T>::ProcessCommand(long command, LHScript
 			LHIlib::LH3DRenderSetAllocMouseSurface(pram->number[0]);
 			return LH_OK;
 		case LH_SCRIPT_COMMAND_LOAD_DATA: {
-			if ((unsigned long)pram->number[1] >= 100)
+			if (pram->number[1] >= ARRAY_SIZE(LHSys.mem.Banks))
 				return LH_ERROR;
-			result = (LH_RETURN)LHLoadDataToMemory(LHStringOps<T>::makechar(pram->text[0]),
-			                                       &LHSys.mem.Banks[pram->number[1]].data, NULL);
-			if (result)
-				return result;
-			LHSys.mem.Banks[pram->number[1]].type = LH_SCRIPT_RESOURCE_TYPE_DATA;
-			strcpy(LHSys.mem.Banks[pram->number[1]].name, LHStringOps<T>::makechar(pram->text[0]));
+			LH_RETURN result = (LH_RETURN)LHLoadDataToMemory(LHStringOps<T>::makechar(pram->text[0]),
+			                                                 &LHSys.mem.Banks[pram->number[1]].data, NULL);
+			if (result == LH_OK)
+			{
+				LHSys.mem.Banks[pram->number[1]].type = LH_SCRIPT_RESOURCE_TYPE_DATA;
+				strcpy(LHSys.mem.Banks[pram->number[1]].name, LHStringOps<T>::makechar(pram->text[0]));
+			}
 			return result;
 		}
-		// TODO: the original shares a single "return result" tail and the type=3 +
-		// strcpy success tail across the LOAD_BMP/LOAD_SPRITES* cases (see the
-		// shared blocks around 0x7E85E9 in the target); the exact source shape for
-		// that cross-case merge has not been found yet.
 		case LH_SCRIPT_COMMAND_LOAD_BMP: {
-			if ((unsigned long)pram->number[1] >= 100)
+			if (pram->number[1] >= ARRAY_SIZE(LHSys.mem.Banks))
 				return LH_ERROR;
 			LHSprite* sprite = NEW(312) LHSprite;
-			result = LH_ERROR;
+			LH_RETURN result = LH_ERROR;
 			LHSys.mem.Banks[pram->number[1]].data = sprite;
-			if (!sprite)
-				return result;
-			result = LHLoadABMP(LHStringOps<T>::makechar(pram->text[0]), sprite, 0);
-			if (result)
+			if (sprite != NULL)
 			{
-				delete sprite;
-				return result;
+				result = LHLoadABMP(LHStringOps<T>::makechar(pram->text[0]), sprite, 0);
+				if (result == LH_OK)
+				{
+					LHSys.mem.Banks[pram->number[1]].type = LH_SCRIPT_RESOURCE_TYPE_SPRITE;
+					strcpy(LHSys.mem.Banks[pram->number[1]].name, LHStringOps<T>::makechar(pram->text[0]));
+				}
+				else
+				{
+					delete sprite;
+				}
 			}
-			LHSys.mem.Banks[pram->number[1]].type = LH_SCRIPT_RESOURCE_TYPE_SPRITE;
-			strcpy(LHSys.mem.Banks[pram->number[1]].name, LHStringOps<T>::makechar(pram->text[0]));
-			return LH_OK;
+			return result;
 		}
 		case LH_SCRIPT_COMMAND_LOAD_SPRITES_DEPTH: {
-			if ((unsigned long)pram->number[1] >= 100)
+			if (pram->number[1] >= ARRAY_SIZE(LHSys.mem.Banks))
 				return LH_ERROR;
 			LHSpriteList* spriteList = NEW(333) LHSpriteList;
-			result = LH_ERROR;
+			LH_RETURN     result = LH_ERROR;
 			LHSys.mem.Banks[pram->number[1]].data = spriteList;
-			if (!spriteList)
-				return result;
-			if (pram->number[2] != 16 && pram->number[2] != 24)
+			if (spriteList != NULL)
 			{
-				delete spriteList;
-				return result;
+				if ((pram->number[2] == 16 || pram->number[2] == 24) &&
+				    (result = LHSys.convert.ToSprites(LHStringOps<T>::makechar(pram->text[0]), spriteList, NULL,
+				                                      pram->number[2] == 16 ? LH_CONVERT_FLAGS_MARKER_TRANSPARENT |
+				                                                                  LH_CONVERT_FLAGS_PIXEL16
+				                                                            : LH_CONVERT_FLAGS_MARKER_TRANSPARENT,
+				                                      NULL, NULL, NULL)) == LH_OK)
+				{
+					LHSys.mem.Banks[pram->number[1]].type = LH_SCRIPT_RESOURCE_TYPE_SPRITE_LIST;
+					strcpy(LHSys.mem.Banks[pram->number[1]].name, LHStringOps<T>::makechar(pram->text[0]));
+				}
+				else
+				{
+					delete spriteList;
+				}
 			}
-			result = LHSys.convert.ToSprites(LHStringOps<T>::makechar(pram->text[0]), spriteList, NULL,
-			                                 pram->number[2] == 16 ? 3 : 1, NULL, NULL, NULL);
-			if (result)
-			{
-				delete spriteList;
-				return result;
-			}
-			LHSys.mem.Banks[pram->number[1]].type = LH_SCRIPT_RESOURCE_TYPE_SPRITE_LIST;
-			strcpy(LHSys.mem.Banks[pram->number[1]].name, LHStringOps<T>::makechar(pram->text[0]));
 			return result;
 		}
 		case LH_SCRIPT_COMMAND_LOAD_SPRITES: {
-			if ((unsigned long)pram->number[1] >= 100)
+			if (pram->number[1] >= ARRAY_SIZE(LHSys.mem.Banks))
 				return LH_ERROR;
-			LHSpriteList* spriteList = NEW(358) LHSpriteList;
-			result = LH_ERROR;
+			LHSpriteList* spriteList = NEW(355) LHSpriteList;
+			LH_RETURN     result = LH_ERROR;
 			LHSys.mem.Banks[pram->number[1]].data = spriteList;
-			if (!spriteList)
-				return result;
-			result = LHSys.convert.ToSprites(LHStringOps<T>::makechar(pram->text[0]), spriteList, NULL,
-			                                 LHSys.screen.Depth() == 16 ? 3 : 1, NULL, NULL, NULL);
-			if (result)
+			if (spriteList != NULL)
 			{
-				delete spriteList;
-				return result;
+				result = LHSys.convert.ToSprites(LHStringOps<T>::makechar(pram->text[0]), spriteList, NULL,
+				                                 LHSys.screen.Depth() == 16
+				                                     ? LH_CONVERT_FLAGS_MARKER_TRANSPARENT | LH_CONVERT_FLAGS_PIXEL16
+				                                     : LH_CONVERT_FLAGS_MARKER_TRANSPARENT,
+				                                 NULL, NULL, NULL);
+				if (result == LH_OK)
+				{
+					LHSys.mem.Banks[pram->number[1]].type = LH_SCRIPT_RESOURCE_TYPE_SPRITE_LIST;
+					strcpy(LHSys.mem.Banks[pram->number[1]].name, LHStringOps<T>::makechar(pram->text[0]));
+				}
+				else
+				{
+					delete spriteList;
+				}
 			}
-			LHSys.mem.Banks[pram->number[1]].type = LH_SCRIPT_RESOURCE_TYPE_SPRITE_LIST;
-			strcpy(LHSys.mem.Banks[pram->number[1]].name, LHStringOps<T>::makechar(pram->text[0]));
 			return result;
 		}
-		case LH_SCRIPT_COMMAND_LOAD_FONT_DEPTH:
-			return LHSys.text.LoadFont(LHStringOps<T>::makechar(pram->text[0]), pram->number[1] != 16 ? 1 : 3);
-		case LH_SCRIPT_COMMAND_LOAD_FONT:
-			return LHSys.text.LoadFont(LHStringOps<T>::makechar(pram->text[0]), LHSys.screen.Depth() == 16 ? 3 : 1);
 		case LH_SCRIPT_COMMAND_SET_TRANSPARENCY:
 			LHSprite::TransparentColor16.Set(pram->number[0], pram->number[1], pram->number[2]);
 			LHSprite::TransparentColor24.Set(pram->number[0], pram->number[1], pram->number[2]);
 			return LH_OK;
+		case LH_SCRIPT_COMMAND_LOAD_FONT_DEPTH:
+			return LHSys.text.LoadFont(LHStringOps<T>::makechar(pram->text[0]),
+			                           pram->number[1] == 16
+			                               ? LH_CONVERT_FLAGS_MARKER_TRANSPARENT | LH_CONVERT_FLAGS_PIXEL16
+			                               : LH_CONVERT_FLAGS_MARKER_TRANSPARENT);
+		case LH_SCRIPT_COMMAND_LOAD_FONT:
+			return LHSys.text.LoadFont(LHStringOps<T>::makechar(pram->text[0]),
+			                           LHSys.screen.Depth() == 16
+			                               ? LH_CONVERT_FLAGS_MARKER_TRANSPARENT | LH_CONVERT_FLAGS_PIXEL16
+			                               : LH_CONVERT_FLAGS_MARKER_TRANSPARENT);
 		case LH_SCRIPT_COMMAND_SLONG:
 		case LH_SCRIPT_COMMAND_FLOAT:
 		case LH_SCRIPT_COMMAND_CBYTE:
@@ -332,28 +376,26 @@ template <class T> LH_RETURN LHScriptX<T>::ProcessCommand(long command, LHScript
 	return commandCallback(-1 - command, pram);
 }
 
-// BW1W120 007e7fb0 BW1M119 01152920 (LHCombined Release)
-// Renders "NAME(%d, %s, ...)\n" style prototype text for this command.
 template <class T> T* LHScriptCommandX<T>::GetCommandAsText(T* text)
 {
 	LHStringOps<T>::strcpy(text, name);
 	LHStringOps<T>::strcat(text, LHStringOps<T>::fromchar("("));
 	unsigned int length = LHStringOps<T>::strlen(text);
-	for (unsigned int i = 0; i < 12; i++)
+	for (unsigned int i = 0; i < ARRAY_SIZE(params); i++)
 	{
 		switch (params[i])
 		{
-		case 'A':
-			LHStringOps<T>::strcat(text, LHStringOps<T>::fromchar("%s, "));
-			break;
-		case 'F':
-			LHStringOps<T>::strcat(text, LHStringOps<T>::fromchar("%f, "));
-			break;
 		case 'L':
 			LHStringOps<T>::strcat(text, LHStringOps<T>::fromchar("\"%s\", "));
 			break;
+		case 'A':
+			LHStringOps<T>::strcat(text, LHStringOps<T>::fromchar("%s, "));
+			break;
 		case 'N':
 			LHStringOps<T>::strcat(text, LHStringOps<T>::fromchar("%d, "));
+			break;
+		case 'F':
+			LHStringOps<T>::strcat(text, LHStringOps<T>::fromchar("%f, "));
 			break;
 		}
 	}
@@ -363,10 +405,8 @@ template <class T> T* LHScriptCommandX<T>::GetCommandAsText(T* text)
 	return text;
 }
 
-// BW1W120 007e9ad0 BW1M119 011544b0 (LHCombined Release)
-void LHScriptX<char>::PostFileOpenStuff(LHReleasedOSFile& file) {}
+template <class T> void LHScriptX<T>::PostFileOpenStuff(LHReleasedOSFile& file) {}
 
-// BW1W120 007e8170 BW1M119 01154080 (LHCombined Release)
 template <class T> LH_RETURN LHScriptX<T>::LoadFile(char* file_name, long* param_2)
 {
 	LHReleasedOSFile file;
@@ -384,61 +424,42 @@ template <class T> LH_RETURN LHScriptX<T>::LoadFile(char* file_name, long* param
 	return LH_OK;
 }
 
-// BW1W120 007e7400 BW1M119 01152ac0 (LHCombined Release)
-// Reads one '\n'-terminated line character by character, then ScanLine()s it.
-// Returns false at end of file or on error.
 template <class T> bool LHScriptX<T>::LoadOneLine(LHReleasedOSFile& file, T* line)
 {
-	long      charsRead = 0;
-	size_t    bytesRead = 0;
 	LH_RETURN result = LH_OK;
-
-	if (file.Read(line, sizeof(T), &bytesRead) == 3)
+	long      charsRead = 0;
+	for (;; charsRead++)
 	{
-	fail:
-		result = LH_FAIL;
-	}
-	else
-	{
-		T* curChar = line;
-		while (1)
+		size_t bytesRead = 0;
+		if (file.Read(&line[charsRead], sizeof(T), &bytesRead) == LH_FILE_RESULT_ERROR || bytesRead == 0)
 		{
-			if (!bytesRead)
-				goto fail;
-			if (*curChar == '\n')
-				break;
-			charsRead++;
-			curChar++;
-			bytesRead = 0;
-			if (file.Read(curChar, sizeof(T), &bytesRead) == 3)
-				goto fail;
+			result = LH_FAIL;
+			break;
 		}
+		if (line[charsRead] == '\n')
+			break;
 	}
-	if (charsRead)
+	if (charsRead != 0)
 	{
 		line[charsRead] = 0;
 		lineNumber++;
-		strncpy(LastParsedLine, (char*)line, 511);
+		strncpy(LastParsedLine, (char*)line, sizeof(LastParsedLine) - 1);
 		if (ScanLine(line) == LH_ERROR)
 			result = LH_FAIL;
 	}
 	return result == LH_OK;
 }
 
-// BW1W120 007e74c0 BW1M119 01151360 (LHCombined Release)
-// Skips num_lines '\n'-terminated lines without processing them.
 template <class T> bool LHScriptX<T>::DontProcessNumLines(LHReleasedOSFile& file, T* line, unsigned long num_lines)
 {
 	LH_RETURN result = LH_OK;
 
-	for (unsigned long i = 0; i < num_lines; i++)
+	for (unsigned long i = 0; i < num_lines && result == LH_OK; i++)
 	{
-		if (result)
-			break;
 		for (T* curChar = line;; curChar++)
 		{
 			size_t bytesRead = 0;
-			if (file.Read(curChar, sizeof(T), &bytesRead) == 3 || !bytesRead)
+			if (file.Read(curChar, sizeof(T), &bytesRead) == LH_FILE_RESULT_ERROR || bytesRead == 0)
 				result = LH_FAIL;
 			if (*curChar == '\n')
 				break;
@@ -447,358 +468,274 @@ template <class T> bool LHScriptX<T>::DontProcessNumLines(LHReleasedOSFile& file
 	return result == LH_OK;
 }
 
-// BW1W120 007e7530 BW1M119 01151460 (LHCombined Release)
 template <class T> void LHScriptX<T>::InitIfLevel()
 {
 	ifLevel = -1;
 }
 
-// BW1W120 007e7540 BW1M119 011514a0 (LHCombined Release)
-// Core per-line tokeniser/executor: reads words with GetNextWord, handles
-// IF/ENDIF/REM and variable assignment, parses command arguments into Pram
-// per the command's parameter type string, and dispatches ProcessCommand.
 template <class T> LH_RETURN LHScriptX<T>::ScanLine(T* line)
 {
-	unsigned char endOfLine = 0;
+	unsigned char endOfLine = false;
 	T             word[1000];
 
-	while (1)
+	while (!endOfLine)
 	{
-		long                 processCount = 1;
-		unsigned long        firstParam = 0;
-		long                 command = GetNextWord(&line, word, &endOfLine);
+		long                 count = 1;
+		unsigned long        firstPram = 0;
 		LHScriptCommandX<T>* currentCommand;
+		long                 command = GetNextWord(&line, word, &endOfLine);
 
 		switch (command)
 		{
 		case LH_SCRIPT_COMMAND_NONE:
 			break;
-		case LH_SCRIPT_COMMAND_IF: // process the guarded command first, then IF on its result
-			if (ifLevel != -1 && !ifConditionStack[ifLevel])
-				return LH_OK;
-			command = GetNextWord(&line, word, &endOfLine);
-			if (command)
-				processCount = 2;
-			else
-				firstParam = 1;
-			goto process_command;
 		case LH_SCRIPT_COMMAND_ENDIF:
-			if (ifLevel-- > -1)
-				break;
-			return LH_ERROR;
+			if (ifLevel-- <= -1)
+				return LH_ERROR;
+			break;
 		case LH_SCRIPT_COMMAND_REM:
 			return LH_OK;
 		case LH_SCRIPT_COMMAND_VAR: {
 			LHScriptVariable<T>* variable = FindVariable(word);
-			if (!variable)
+			if (variable == NULL)
 				return LH_ERROR;
 			GetNextWord(&line, word, &endOfLine);
 			if (endOfLine || word[0] != '=')
 				return LH_ERROR;
 			GetNextWord(&line, word, &endOfLine);
-			if (variable->type == LH_SCRIPT_VARIABLE_TYPE_NUMBER)
+			switch (variable->type)
 			{
+			case LH_SCRIPT_VARIABLE_TYPE_NUMBER:
 				variable->value = LHStringOps<T>::atoi(word);
 				break;
-			}
-			if (variable->type != LH_SCRIPT_VARIABLE_TYPE_STRING)
-			{
-				if (variable->type == LH_SCRIPT_VARIABLE_TYPE_FLOAT)
-					*(float*)&variable->value = LHStringOps<T>::atof(word);
+			case LH_SCRIPT_VARIABLE_TYPE_FLOAT:
+				*(float*)&variable->value = LHStringOps<T>::atof(word);
+				break;
+			case LH_SCRIPT_VARIABLE_TYPE_STRING:
+				if (variable->value != 0)
+					delete (T*)variable->value;
+				size_t length = LHStringOps<T>::strlen(word);
+				variable->value = (long)NEW(737) T[length + 1];
+				if (variable->value == 0)
+					return LH_ERROR;
+				LHStringOps<T>::strcpy((T*)variable->value, word);
 				break;
 			}
-			if (variable->value)
-				delete (T*)variable->value;
-			unsigned int length = LHStringOps<T>::strlen(word);
-			T*           value = NEW(737) T[length + 1];
-			variable->value = (long)value;
-			if (!value)
-				return LH_ERROR;
-			LHStringOps<T>::strcpy(value, word);
 			break;
 		}
-		default:
-		process_command:
+		case LH_SCRIPT_COMMAND_IF:
 			if (ifLevel != -1 && !ifConditionStack[ifLevel])
 				return LH_OK;
-			if (command <= 0)
-				currentCommand = &commands[-1 - command];
+			command = GetNextWord(&line, word, &endOfLine);
+			if (command != LH_SCRIPT_COMMAND_NONE)
+				count = 2;
 			else
+				firstPram = 1;
+		default:
+			if (ifLevel != -1 && !ifConditionStack[ifLevel])
+				return LH_OK;
+			if (command > 0)
 				currentCommand = &Commands[command - 1];
-			if (processCount < 1)
-				break;
-			while (1)
+			else
+				currentCommand = &commands[-1 - command];
+			for (; count >= 1; count--)
 			{
-				unsigned long i = firstParam;
-				for (; i < 12; i++)
+				unsigned long i;
+				for (i = firstPram; i < ARRAY_SIZE(Pram.text) && currentCommand->params[i] != ' ' && !endOfLine; i++)
 				{
-					if (currentCommand->params[i] == ' ' || endOfLine)
-						break;
 					if (GetNextWord(&line, Pram.text[i], &endOfLine) == LH_SCRIPT_COMMAND_VAR)
 					{
 						LHScriptVariable<T>* variable = FindVariable(Pram.text[i]);
-						if (!variable)
+						if (variable == NULL)
 							return LH_ERROR;
-						if (variable->type != LH_SCRIPT_VARIABLE_TYPE_NUMBER)
+						switch (variable->type)
 						{
-							if (variable->type == LH_SCRIPT_VARIABLE_TYPE_STRING)
-							{
-								T* value = (T*)variable->value;
-								if (!value)
-									return LH_ERROR;
-								LHStringOps<T>::strcpy(Pram.text[i], value);
-							}
-							else if (variable->type == LH_SCRIPT_VARIABLE_TYPE_FLOAT)
-							{
-								if (currentCommand->params[i] != 'F')
-									return LH_ERROR;
-								Pram.flt[i] = *(float*)&variable->value;
-							}
-						}
-						else
-						{
+						case LH_SCRIPT_VARIABLE_TYPE_NUMBER:
 							if (currentCommand->params[i] != 'N')
 								return LH_ERROR;
 							Pram.number[i] = variable->value;
+							break;
+						case LH_SCRIPT_VARIABLE_TYPE_FLOAT:
+							if (currentCommand->params[i] != 'F')
+								return LH_ERROR;
+							Pram.flt[i] = *(float*)&variable->value;
+							break;
+						case LH_SCRIPT_VARIABLE_TYPE_STRING:
+							if (variable->value == 0)
+								return LH_ERROR;
+							LHStringOps<T>::strcpy(Pram.text[i], (T*)variable->value);
+							break;
 						}
 					}
-					else
-					{
-						char paramType = currentCommand->params[i];
-						if (paramType == 'N')
-							Pram.number[i] = LHStringOps<T>::atol(Pram.text[i]);
-						else if (paramType == 'F')
-							Pram.flt[i] = LHStringOps<T>::atof(Pram.text[i]);
-					}
+					else if (currentCommand->params[i] == 'N')
+						Pram.number[i] = LHStringOps<T>::atol(Pram.text[i]);
+					else if (currentCommand->params[i] == 'F')
+						Pram.flt[i] = LHStringOps<T>::atof(Pram.text[i]);
 				}
-				if (i != 12)
+				char* params = currentCommand->params;
+				if (i != ARRAY_SIZE(Pram.text) &&
+				    (params[i] == 'L' || params[i] == 'A' || params[i] == 'N' || params[i] == 'F'))
+					return LH_ERROR;
+				if (count == 2)
 				{
-					char paramType = currentCommand->params[i];
-					if (paramType == 'L' || paramType == 'A' || paramType == 'N' || paramType == 'F')
+					if (endOfLine == true)
 						return LH_ERROR;
-				}
-				if (processCount == 2)
-				{
-					if (endOfLine == 1)
-						return LH_ERROR;
-					long result = ProcessCommand(command, &Pram);
-					LHStringOps<T>::itoa(result, Pram.text[0], 10);
-					currentCommand = &Commands[26]; // IF
-					command = 27;
-					firstParam = 1;
+					LHStringOps<T>::itoa(ProcessCommand(command, &Pram), Pram.text[0], 10);
+					currentCommand = &Commands[LH_SCRIPT_COMMAND_IF - 1];
+					command = LH_SCRIPT_COMMAND_IF;
+					firstPram = 1;
 				}
 				else
 				{
 					ProcessCommand(command, &Pram);
 				}
-				processCount--;
-				if (processCount < 1)
-					break;
 			}
 			break;
 		}
-		if (endOfLine)
-			return LH_OK;
 	}
+	return LH_OK;
 }
 
-// BW1W120 007e8a90 BW1M119 01151f20 (LHCombined Release)
-// Extracts the next word/quoted string/operator token, upper-casing bare
-// words, and classifies it: 1..30 = built-in Commands index + 1,
-// -1 - index = host command table index, 30 = existing variable, 0 = none.
 template <class T> long LHScriptX<T>::GetNextWord(T** cursor, T* word, unsigned char* end_of_line)
 {
-	*word = 0;
 	T* out = word;
-	while (LHStringOps<T>::isspace(**cursor))
-	{
-		if (!**cursor)
-			break;
+
+	*out = 0;
+	while (LHStringOps<T>::isspace(**cursor) && **cursor != 0)
 		(*cursor)++;
-	}
-	if (**cursor == '\n' || !**cursor)
-		*end_of_line = 1;
+	if (**cursor == '\n' || **cursor == 0)
+		*end_of_line = true;
 	if (**cursor == '"')
 	{
 		(*cursor)++;
-		while (**cursor != '"')
-		{
-			if (!**cursor)
-				break;
-			if (**cursor == '\n')
-				break;
-			*out++ = **cursor;
-			(*cursor)++;
-		}
+		while (**cursor != '"' && **cursor != 0 && **cursor != '\n')
+			*out++ = *(*cursor)++;
 		*out = 0;
 		if (**cursor == '"')
 		{
 			(*cursor)++;
-			while (LHStringOps<T>::isspace(**cursor))
-			{
-				if (!**cursor)
-					break;
+			while (LHStringOps<T>::isspace(**cursor) && **cursor != 0)
 				(*cursor)++;
-			}
 			if (**cursor == ',' || **cursor == '(' || **cursor == ')' || **cursor == ':')
 				(*cursor)++;
 		}
-		if (**cursor == '\n' || !**cursor)
-			*end_of_line = 1;
-		return 0;
-	}
-	if (**cursor == '=' || **cursor == '!' || **cursor == '>' || **cursor == '<')
-	{
-		*out++ = **cursor;
-		(*cursor)++;
-		if (**cursor == '=' || **cursor == '>')
-		{
-			*out++ = **cursor;
-			(*cursor)++;
-		}
+		if (**cursor == '\n' || **cursor == 0)
+			*end_of_line = true;
 	}
 	else
 	{
-		while (!LHStringOps<T>::isspace(**cursor))
+		if (**cursor == '=' || **cursor == '!' || **cursor == '>' || **cursor == '<')
 		{
-			T c = **cursor;
-			if (!c)
-				break;
-			if (c == ',' || c == '(' || c == ')' || c == ':')
+			*out++ = *(*cursor)++;
+			if (**cursor == '=' || **cursor == '>')
+				*out++ = *(*cursor)++;
+		}
+		else
+		{
+			while (!LHStringOps<T>::isspace(**cursor) && **cursor != 0)
 			{
-				(*cursor)++;
-				break;
+				if (**cursor == ',' || **cursor == '(' || **cursor == ')' || **cursor == ':')
+				{
+					(*cursor)++;
+					break;
+				}
+				if (**cursor == '=' || **cursor == '!' || **cursor == '>' || **cursor == '<')
+					break;
+				*out++ = toupper(*(*cursor)++);
 			}
-			if (c == '=' || c == '!' || c == '>' || c == '<')
-				break;
-			(*cursor)++;
-			*out++ = toupper(c);
 		}
-	}
-	*out = 0;
-	if (**cursor == '\n' || !**cursor)
-		*end_of_line = 1;
+		*out = 0;
+		if (**cursor == '\n' || **cursor == 0)
+			*end_of_line = true;
 
-	// TODO: the built-in table search is 2 instructions off: the original
-	// schedules the tableCommand init between the entry test and the loop.
-	short                index = 0;
-	LHScriptCommandX<T>* tableCommand = Commands;
-	while (Commands[index].name)
-	{
-		if (!LHStringOps<T>::strcmp(word, tableCommand->name))
-			return index + 1;
-		index++;
-		tableCommand = &Commands[index];
-	}
-	if (commands)
-	{
-		short hostIndex = 0;
-		while (commands[hostIndex].name)
+		short index;
+		for (index = 0; Commands[index].name != NULL; index++)
 		{
-			if (!LHStringOps<T>::strcmp(word, commands[hostIndex].name))
-				return -1 - hostIndex;
-			hostIndex++;
+			if (!LHStringOps<T>::strcmp(word, Commands[index].name))
+				return index + 1;
 		}
+		if (commands != NULL)
+		{
+			for (index = 0; commands[index].name != NULL; index++)
+			{
+				if (!LHStringOps<T>::strcmp(word, commands[index].name))
+					return -1 - index;
+			}
+		}
+		if (FindVariable(word) != NULL)
+			return LH_SCRIPT_COMMAND_VAR;
 	}
-	if (!FindVariable(word))
-		return 0;
-	return 30;
+	return LH_SCRIPT_COMMAND_NONE;
 }
 
-// BW1W120 007e8cb0 BW1M119 011543d0 (LHCombined Release)
 template <class T> void LHScriptX<T>::DestroyVariables()
 {
 	LHScriptVariable<T>* variable = variables;
-	if (variable)
+	while (variable != NULL)
 	{
-		LHScriptVariable<T>* next;
-		do
+		if (variable->name != NULL)
+			delete variable->name;
+		switch (variable->type)
 		{
-			if (variable->name)
-				delete variable->name;
-			switch (variable->type)
-			{
-			case LH_SCRIPT_VARIABLE_TYPE_STRING:
-				if (variable->value)
-					delete (T*)variable->value;
-				break;
-			}
-			next = variable->next;
-			delete variable;
-			variable = next;
-		} while (next);
+		case LH_SCRIPT_VARIABLE_TYPE_STRING:
+			if (variable->value != 0)
+				delete (T*)variable->value;
+			break;
+		}
+		LHScriptVariable<T>* next = variable->next;
+		delete variable;
+		variable = next;
 	}
 	variables = NULL;
 }
 
-// BW1W120 007e8d10 BW1M119 011526d0 (LHCombined Release)
 template <class T> LHScriptVariable<T>* LHScriptX<T>::FindVariable(T* name)
 {
-	LHScriptVariable<T>* variable;
-	if (!*name)
-		goto fail;
-	variable = variables;
-	if (!variable)
-		goto fail;
-	while (1)
+	if (*name != 0)
 	{
-		if (!LHStringOps<T>::strcmp(name, variable->name))
-			break;
-		variable = variable->next;
-		if (!variable)
-			goto fail;
+		for (LHScriptVariable<T>* variable = variables; variable != NULL; variable = variable->next)
+		{
+			if (!LHStringOps<T>::strcmp(name, variable->name))
+				return variable;
+		}
 	}
-	return variable;
-fail:
 	return NULL;
 }
 
-// BW1W120 007e9910 BW1M119 01152310 (LHCombined Release)
-// Evaluates "value1 <condition> value2" and pushes the result on the if stack.
 template <class T> LH_RETURN LHScriptX<T>::CommandIf(T* value1, T* condition, T* value2)
 {
-	unsigned char conditionIndex = 0;
-	long          condition1;
-	long          condition2;
+	unsigned char index;
+	long          conditionValue1;
+	long          conditionValue2;
 
-	if (NamesToCondition[0])
+	for (index = 0; NamesToCondition[index] != NULL; index++)
 	{
-		T** name = NamesToCondition;
-		while (1)
-		{
-			if (!LHStringOps<T>::strcmp(*name, condition))
-				break;
-			conditionIndex++;
-			name = &NamesToCondition[conditionIndex];
-			if (!NamesToCondition[conditionIndex])
-				break;
-		}
+		if (!LHStringOps<T>::strcmp(NamesToCondition[index], condition))
+			break;
 	}
-	if (!NamesToCondition[conditionIndex])
+	if (NamesToCondition[index] == NULL)
 		return LH_ERROR;
-	if (GetConditionValue(value1, &condition1))
+	if (GetConditionValue(value1, &conditionValue1) != LH_OK)
 		return LH_ERROR;
-	if (GetConditionValue(value2, &condition2))
+	if (GetConditionValue(value2, &conditionValue2) != LH_OK)
 		return LH_ERROR;
 	ifLevel++;
-	if ((unsigned long)ifLevel >= 20)
+	if (ifLevel >= ARRAY_SIZE(ifConditionStack))
 		return LH_ERROR;
-	ifConditionStack[ifLevel] = GetConditionState(condition1, conditionIndex, condition2);
+	ifConditionStack[ifLevel] = GetConditionState(conditionValue1, index, conditionValue2);
 	return LH_OK;
 }
 
-// BW1W120 007e9a10 BW1M119 01152570 (LHCombined Release)
 template <class T> LH_RETURN LHScriptX<T>::CreateVariable(long command, LHScriptPramX<T>* pram)
 {
 	LHScriptVariable<T>* variable = NEW(1032) LHScriptVariable<T>;
-	if (variable)
+	if (variable != NULL)
 	{
-		memset(variable, 0, sizeof(LHScriptVariable<T>));
-		T* name = NEW(1035) T[LHStringOps<T>::strlen(pram->text[0]) + 1];
-		variable->name = name;
-		if (name)
+		memset(variable, 0, sizeof(*variable));
+		variable->name = NEW(1035) T[LHStringOps<T>::strlen(pram->text[0]) + 1];
+		if (variable->name != NULL)
 		{
-			LHStringOps<T>::strcpy(name, pram->text[0]);
+			LHStringOps<T>::strcpy(variable->name, pram->text[0]);
 			switch (command)
 			{
 			case LH_SCRIPT_COMMAND_SLONG - 1:
@@ -811,7 +748,7 @@ template <class T> LH_RETURN LHScriptX<T>::CreateVariable(long command, LHScript
 				variable->type = LH_SCRIPT_VARIABLE_TYPE_STRING;
 				break;
 			}
-			if (variables)
+			if (variables != NULL)
 				variable->next = variables;
 			variables = variable;
 			return LH_OK;
@@ -821,9 +758,6 @@ template <class T> LH_RETURN LHScriptX<T>::CreateVariable(long command, LHScript
 	return LH_ERROR;
 }
 
-// BW1W120 007e9ca0 BW1M119 01154220 (LHCombined Release)
-// Resolves a condition operand: numeric literal, built-in condition name,
-// or a host condition resolved through the condition callback.
 template <class T> LH_RETURN LHScriptX<T>::GetConditionValue(T* name, long* value)
 {
 	if (LHStringOps<T>::isdigit(*name) || *name == '-')
@@ -831,88 +765,339 @@ template <class T> LH_RETURN LHScriptX<T>::GetConditionValue(T* name, long* valu
 		*value = LHStringOps<T>::atoi(name);
 		return LH_OK;
 	}
-	long index = 0;
-	T**  names;
-	long hostIndex;
-	if (Conditions[0])
+	long index;
+	for (index = 0; Conditions[index] != NULL; index++)
 	{
-		T** current = Conditions;
-		T** walk = Conditions;
-		while (LHStringOps<T>::strcmp(*current, name))
+		if (!LHStringOps<T>::strcmp(Conditions[index], name))
 		{
-			T* next = walk[1];
-			walk++;
-			index++;
-			current = walk;
-			if (!next)
-				goto search_host;
-		}
-		switch (index)
-		{
-		case 0: // MAX_DEPTH
-			*value = LHSys.screen.MaxDepth();
-			return LH_OK;
-		case 1:
-			*value = LH_OK;
-			return LH_OK;
-		case 2:
-			*value = LH_FAIL;
-			return LH_OK;
-		case 3:
-			*value = LH_ERROR;
-			return LH_OK;
-		case 4:
-			*value = LH_NO_MEMORY;
-			return LH_OK;
-		default:
+			switch (index)
+			{
+			case LH_SCRIPT_CONDITION_VALUE_MAX_DEPTH:
+				*value = LHSys.screen.MaxDepth();
+				break;
+			case LH_SCRIPT_CONDITION_VALUE_OK:
+				*value = LH_OK;
+				break;
+			case LH_SCRIPT_CONDITION_VALUE_FAIL:
+				*value = LH_FAIL;
+				break;
+			case LH_SCRIPT_CONDITION_VALUE_ERROR:
+				*value = LH_ERROR;
+				break;
+			case LH_SCRIPT_CONDITION_VALUE_NO_MEMORY:
+				*value = LH_NO_MEMORY;
+				break;
+			}
 			return LH_OK;
 		}
 	}
-search_host:
-	names = conditionNames;
-	if (!names)
-		goto fail;
-	hostIndex = 0;
-	if (!names[0])
-		goto fail;
-	while (LHStringOps<T>::strcmp(names[hostIndex], name))
+	if (conditionNames != NULL)
 	{
-		names = conditionNames;
-		hostIndex++;
-		if (!names[hostIndex])
-			goto fail;
+		for (index = 0; conditionNames[index] != NULL; index++)
+		{
+			if (!LHStringOps<T>::strcmp(conditionNames[index], name))
+				return conditionCallback(index, value);
+		}
 	}
-	return conditionCallback(hostIndex, value);
-fail:
 	return LH_ERROR;
 }
 
-// BW1W120 007e9e00 BW1M119 01152450 (LHCombined Release)
-// Applies the comparison operator (index into NamesToCondition).
 template <class T> char LHScriptX<T>::GetConditionState(long value1, unsigned char condition, long value2)
 {
 	switch (condition)
 	{
-	case 0: // =
-	case 1: // ==
+	case LH_SCRIPT_CONDITION_ASSIGN:
+	case LH_SCRIPT_CONDITION_EQUAL:
 		return value1 == value2;
-	case 2: // <>
-	case 3: // !=
+	case LH_SCRIPT_CONDITION_LESS_GREATER:
+	case LH_SCRIPT_CONDITION_NOT_EQUAL:
 		return value1 != value2;
-	case 4: // <
+	case LH_SCRIPT_CONDITION_LESS:
 		return value1 < value2;
-	case 5: // >
+	case LH_SCRIPT_CONDITION_GREATER:
 		return value1 > value2;
-	case 6: // <=
+	case LH_SCRIPT_CONDITION_LESS_EQUAL:
 		return value1 <= value2;
-	case 7: // >=
+	case LH_SCRIPT_CONDITION_GREATER_EQUAL:
 		return value1 >= value2;
 	default:
-		return 0;
+		return false;
 	}
 }
 
-template class LHScriptX<char>;
-template class LHScriptX<wchar_t>;
-template struct LHScriptCommandX<char>;
-template struct LHScriptCommandX<wchar_t>;
+void LHScriptX<wchar_t>::PostFileOpenStuff(LHReleasedOSFile& file)
+{
+	size_t  bytesRead = 0;
+	wchar_t byteOrderMark;
+	file.Read(&byteOrderMark, sizeof(byteOrderMark), &bytesRead);
+}
+
+void bodge_to_force_compilation_of_versions()
+{
+	LHScriptX<char>           scriptC;
+	LHScriptX<wchar_t>        scriptW;
+	LHScriptCommandX<char>    commandC;
+	LHScriptCommandX<wchar_t> commandW;
+
+	scriptC.Load(NULL, (long*)NULL);
+	scriptC.Load(NULL, (LHScriptCommandX<char>*)NULL, NULL, (char**)NULL, NULL, NULL);
+	scriptC.Load(NULL, (LHScriptCommandX<char>*)NULL, NULL, (long*)NULL);
+	scriptC.Load(NULL, (char**)NULL, NULL, (long*)NULL);
+	scriptC.SetVariables(NULL, NULL, NULL);
+	LHReleasedOSFile file;
+	scriptC.LoadOneLine(file, NULL);
+	scriptC.DontProcessNumLines(file, NULL, 0);
+	scriptC.InitIfLevel();
+	scriptC.ScanLine(NULL);
+	scriptW.Load(NULL, (long*)NULL);
+	scriptW.Load(NULL, (LHScriptCommandX<wchar_t>*)NULL, NULL, (wchar_t**)NULL, NULL, NULL);
+	scriptW.Load(NULL, (LHScriptCommandX<wchar_t>*)NULL, NULL, (long*)NULL);
+	scriptW.Load(NULL, (wchar_t**)NULL, NULL, (long*)NULL);
+	scriptW.SetVariables(NULL, NULL, NULL);
+	scriptW.LoadOneLine(file, NULL);
+	scriptW.DontProcessNumLines(file, NULL, 0);
+	scriptW.InitIfLevel();
+	scriptW.ScanLine(NULL);
+	commandC.GetCommandAsText(NULL);
+	commandW.GetCommandAsText(NULL);
+}
+
+char* LHStringOps<char>::strcat(char* dst, const char* src)
+{
+	return ::strcat(dst, src);
+}
+
+char* LHStringOps<char>::strcpy(char* dst, const char* src)
+{
+	return ::strcpy(dst, src);
+}
+
+size_t LHStringOps<char>::strlen(const char* str)
+{
+	return ::strlen(str);
+}
+
+int LHStringOps<char>::strcmp(const char* string1, const char* string2)
+{
+	return ::strcmp(string1, string2);
+}
+
+const char* LHStringOps<char>::strchr(const char* str, int c)
+{
+	return ::strchr(str, c);
+}
+
+char* LHStringOps<char>::strchr(char* str, int c)
+{
+	return ::strchr(str, c);
+}
+
+const char* LHStringOps<char>::strrchr(const char* str, int c)
+{
+	return ::strrchr(str, c);
+}
+
+char* LHStringOps<char>::strrchr(char* str, int c)
+{
+	return ::strrchr(str, c);
+}
+
+const char* LHStringOps<char>::strstr(const char* str, const char* sub)
+{
+	return ::strstr(str, sub);
+}
+
+char* LHStringOps<char>::strstr(char* str, const char* sub)
+{
+	return ::strstr(str, sub);
+}
+
+const char* LHStringOps<char>::strpbrk(const char* str, const char* set)
+{
+	return ::strpbrk(str, set);
+}
+
+char* LHStringOps<char>::strpbrk(char* str, const char* set)
+{
+	return ::strpbrk(str, set);
+}
+
+size_t LHStringOps<char>::strspn(const char* str, const char* set)
+{
+	return ::strspn(str, set);
+}
+
+int LHStringOps<char>::isalpha(char c)
+{
+	return ::isalpha(c);
+}
+
+int LHStringOps<char>::isupper(char c)
+{
+	return ::isupper(c);
+}
+
+int LHStringOps<char>::islower(char c)
+{
+	return ::islower(c);
+}
+
+int LHStringOps<char>::isdigit(char c)
+{
+	return ::isdigit(c);
+}
+
+int LHStringOps<char>::isspace(char c)
+{
+	return ::isspace(c);
+}
+
+float LHStringOps<char>::atof(const char* str)
+{
+	return (float)::atof(str);
+}
+
+int LHStringOps<char>::atoi(const char* str)
+{
+	return ::atoi(str);
+}
+
+long LHStringOps<char>::atol(const char* str)
+{
+	return ::atol(str);
+}
+
+wchar_t* LHStringOps<wchar_t>::strcat(wchar_t* dst, const wchar_t* src)
+{
+	return ::wcscat(dst, src);
+}
+
+wchar_t* LHStringOps<wchar_t>::strcpy(wchar_t* dst, const wchar_t* src)
+{
+	return ::wcscpy(dst, src);
+}
+
+size_t LHStringOps<wchar_t>::strlen(const wchar_t* str)
+{
+	return ::wcslen(str);
+}
+
+int LHStringOps<wchar_t>::strcmp(const wchar_t* string1, const wchar_t* string2)
+{
+	return ::wcscmp(string1, string2);
+}
+
+const wchar_t* LHStringOps<wchar_t>::strchr(const wchar_t* str, wchar_t c)
+{
+	return ::wcschr(str, c);
+}
+
+wchar_t* LHStringOps<wchar_t>::strchr(wchar_t* str, wchar_t c)
+{
+	return (wchar_t*)::wcschr((const wchar_t*)str, c);
+}
+
+const wchar_t* LHStringOps<wchar_t>::strrchr(const wchar_t* str, wchar_t c)
+{
+	return ::wcsrchr(str, c);
+}
+
+wchar_t* LHStringOps<wchar_t>::strrchr(wchar_t* str, wchar_t c)
+{
+	return (wchar_t*)::wcsrchr((const wchar_t*)str, c);
+}
+
+const wchar_t* LHStringOps<wchar_t>::strstr(const wchar_t* str, const wchar_t* sub)
+{
+	return ::wcsstr(str, sub);
+}
+
+wchar_t* LHStringOps<wchar_t>::strstr(wchar_t* str, const wchar_t* sub)
+{
+	return (wchar_t*)::wcsstr((const wchar_t*)str, sub);
+}
+
+const wchar_t* LHStringOps<wchar_t>::strpbrk(const wchar_t* str, const wchar_t* set)
+{
+	return ::wcspbrk(str, set);
+}
+
+wchar_t* LHStringOps<wchar_t>::strpbrk(wchar_t* str, const wchar_t* set)
+{
+	return (wchar_t*)::wcspbrk((const wchar_t*)str, set);
+}
+
+size_t LHStringOps<wchar_t>::strspn(const wchar_t* str, const wchar_t* set)
+{
+	return ::wcsspn(str, set);
+}
+
+int LHStringOps<wchar_t>::isalpha(wchar_t c)
+{
+	return ::iswalpha(c);
+}
+
+int LHStringOps<wchar_t>::isupper(wchar_t c)
+{
+	return ::iswupper(c);
+}
+
+int LHStringOps<wchar_t>::islower(wchar_t c)
+{
+	return ::iswlower(c);
+}
+
+int LHStringOps<wchar_t>::isdigit(wchar_t c)
+{
+	return ::iswdigit(c);
+}
+
+int LHStringOps<wchar_t>::isspace(wchar_t c)
+{
+	return ::iswspace(c);
+}
+
+float LHStringOps<wchar_t>::atof(const wchar_t* str)
+{
+	return (float)::atof(LHWCHAR2CHAR(str));
+}
+
+int LHStringOps<wchar_t>::atoi(const wchar_t* str)
+{
+	return ::atoi(LHWCHAR2CHAR(str));
+}
+
+long LHStringOps<wchar_t>::atol(const wchar_t* str)
+{
+	return ::atol(LHWCHAR2CHAR(str));
+}
+
+char* LHStringOps<wchar_t>::makechar(wchar_t* string)
+{
+	return LHWCHAR2CHAR(string);
+}
+
+char* LHStringOps<char>::makechar(char* string)
+{
+	return string;
+}
+
+wchar_t* LHStringOps<wchar_t>::fromchar(char* string)
+{
+	return LHCHAR2WCHAR(string);
+}
+
+char* LHStringOps<char>::fromchar(char* string)
+{
+	return string;
+}
+
+char* LHStringOps<char>::itoa(int value, char* string, int radix)
+{
+	return ::_itoa(value, string, radix);
+}
+
+wchar_t* LHStringOps<wchar_t>::itoa(int value, wchar_t* string, int radix)
+{
+	return ::_itow(value, string, radix);
+}

@@ -6553,36 +6553,55 @@
 0x007EBB97 jmp_run 0x007EBB1A  # LHMem
 0x007EBBB2 jmp_run 0x007EBB97  # LHMem
 0x007EBBEA copy_run 0x007EBBB2  # LHMem
-0x007EBC7B call_rel32 0x004034F9  # LHString
-0x007EBCAB call_rel32 0x004034F9  # LHString
-0x007EBE72 jmp_run 0x007EBCAB  # LHString
-0x007EBE92 jmp_run 0x007EBE72  # LHString
-0x007EBED6 jmp_run 0x007EBE92  # LHStringOps
-0x007EBF23 copy_run 0x007EBED6  # LHStringOps
-0x007EBF6B call_rel32 0x004034F9  # LHStringOps
-0x007EBF83 copy_run 0x007EBF6B  # LHStringOps
-0x007EBFA3 copy_run 0x007EBF83  # LHStringOps
-0x007EBFC3 copy_run 0x007EBFA3  # LHStringOps
-0x007EBFE3 copy_run 0x007EBFC3  # LHStringOps
-0x007EC003 copy_run 0x007EBFE3  # LHStringOps
-0x007EC023 copy_run 0x007EC003  # LHStringOps
-0x007EC043 copy_run 0x007EC023  # LHStringOps
-0x007EC063 copy_run 0x007EC043  # LHStringOps
-0x007EC123 copy_run 0x007EC063  # LHStringOps
-0x007EC173 jmp_run 0x007EC123  # LHStringOps
-0x007EC193 jmp_run 0x007EC173  # LHStringOps
-0x007EC1B3 jmp_run 0x007EC193  # LHStringOps
-0x007EC1D3 jmp_run 0x007EC1B3  # LHStringOps
-0x007EC1F3 jmp_run 0x007EC1D3  # LHStringOps
-0x007EC213 jmp_run 0x007EC1F3  # LHStringOps
-0x007EC233 jmp_run 0x007EC213  # LHStringOps
-0x007EC253 jmp_run 0x007EC233  # LHStringOps
-0x007EC273 jmp_run 0x007EC253  # LHStringOps
-0x007EC304 copy_run 0x007EC273  # LHStringOps
-0x007EC324 copy_run 0x007EC304  # LHStringOps
-0x007EC385 copy_run 0x007EC324  # LHStringOps
-0x007EC3A8 copy_run 0x007EC385  # LHStringOps
-0x007EC3C8 copy_run 0x007EC3A8  # LHStringOps
+0x007EBC7B call_rel32 0x004034F9  # LHScript
+0x007EBCAB call_rel32 0x004034F9  # LHScript
+0x007EBE72 jmp_run 0x007EBCAB  # LHScript
+0x007EBE92 jmp_run 0x007EBE72  # LHScript
+0x007EBED6 jmp_run 0x007EBE92  # LHScript
+0x007EBF23 copy_run 0x007EBED6  # LHScript
+0x007EBF6B call_rel32 0x004034F9  # LHScript
+0x007EBF83 copy_run 0x007EBF6B  # LHScript
+0x007EBFA3 copy_run 0x007EBF83  # LHScript
+0x007EBFC3 copy_run 0x007EBFA3  # LHScript
+0x007EBFE3 copy_run 0x007EBFC3  # LHScript
+0x007EC003 copy_run 0x007EBFE3  # LHScript
+0x007EC023 copy_run 0x007EC003  # LHScript
+0x007EC043 copy_run 0x007EC023  # LHScript
+0x007EC063 copy_run 0x007EC043  # LHScript
+0x007EC123 copy_run 0x007EC063  # LHScript
+0x007EC173 jmp_run 0x007EC123  # LHScript
+0x007EC193 jmp_run 0x007EC173  # LHScript
+0x007EC1B3 jmp_run 0x007EC193  # LHScript
+0x007EC1D3 jmp_run 0x007EC1B3  # LHScript
+0x007EC1F3 jmp_run 0x007EC1D3  # LHScript
+0x007EC213 jmp_run 0x007EC1F3  # LHScript
+0x007EC233 jmp_run 0x007EC213  # LHScript
+0x007EC253 jmp_run 0x007EC233  # LHScript
+0x007EC273 jmp_run 0x007EC253  # LHScript
+0x007EC304 copy_run 0x007EC273  # LHScript
+0x007EC324 copy_run 0x007EC304  # LHScript
+0x007EC385 copy_run 0x007EC324  # LHScript
+0x007EC3A8 copy_run 0x007EC385  # LHScript
+0x007EC3C8 copy_run 0x007EC3A8  # LHScript
+0x007EC426 padding_bytes 52e837ecfdff83c40cc3  # LHScript: Load
+0x007EC486 padding_bytes a55f5e5b83c430c21000  # LHScript: Load
+0x007EC539 padding_bytes 5b83e946ffffff  # LHScript: Load
+0x007EC568 padding_bytes 5e5b83c430c20800  # LHScript: SetVariables
+0x007EC6A7 padding_bytes ffff8946045ec20c00  # LHScript: InitIfLevel
+0x007ECAC6 padding_bytes 909090c701ffffffffc3  # LHScript: Load
+0x007ECB26 padding_bytes a55f5e5b83c430c21000  # LHScript: Load
+0x007ECBD9 padding_bytes 5b83e946ffffff  # LHScript: Load
+0x007ECC08 padding_bytes 5e5b83c430c20800  # LHScript: SetVariables
+0x007ECCD4 padding_bytes 06ffffffff8946e928ffffff  # LHScript: LoadOneLine
+0x007ECD57 padding_bytes 0f94c083e974ffffff  # LHScript: InitIfLevel
+0x007EDBF4 padding_bytes 59c20c0090c701e957f1ffff  # LHScript: GetBlueScale
+0x007EDE74 padding_bytes 90909090909090e974fdffff  # LHScript: DestroyVariables
+0x007EE9D9 padding_bytes 0000e994f4ffff  # LHScript: GetNextWord
+0x007EEA79 padding_bytes 0000e959ffffff  # LHScript: FindVariable
+0x007EEB71 padding_bytes e85f33c05ec204008bc6e9f9feffff  # LHScript: CommandIf
+0x007EED41 padding_bytes 0e5f8844310833c05e83c408c20c00  # LHScript: CommandIf
+0x007EEE05 padding_bytes 310833c05e83c408c20c00  # LHScript: CreateVariable
+0x007EEF63 padding_bytes c4045f5eb8030000005bc20800  # LHScript: MaxDepth
 0x007EFCD1 padding_bytes feffff5f5e5d33c05b83e9d9ffffff  # LHDrawSprite
 0x007EFCF1 padding_bytes 00000090909090909090e9d1ffffff  # LHDrawSprite
 0x007F3711 padding_bytes 5f5e5db8020000005b83e98affffff  # LHSpriteList
