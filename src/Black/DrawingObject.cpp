@@ -1694,9 +1694,10 @@ void SpellSeedGraphic::DrawSpellGraphic(Object* object, bool draw_now, bool sele
 				}
 				else
 				{
-					LH3DIsland::GetColorAndSpecularWithFog(&Game3dObject->matrix.GetPos(), &Game3dObject->color,
-					                                       &Game3dObject->specular);
-					Game3dObject->AddForDrawing(NULL);
+					Game3DObject* object3d = Game3dObject;
+					LH3DIsland::GetColorAndSpecularWithFog(&object3d->matrix.GetPos(), &object3d->color,
+					                                       &object3d->specular);
+					object3d->AddForDrawing(NULL);
 				}
 				break;
 			}
