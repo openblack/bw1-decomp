@@ -44,6 +44,11 @@ GBaseInfo* GMagicFireBallInfo::GetBaseInfo(uint32_t& info_count)
 	return Infos;
 }
 
+void MagicFireBall::DrawAllCollisions()
+{
+	DrawCollisions();
+}
+
 void MagicFireBall::DrawCollisions()
 {
 	for (MagicFireBall* fireBall = GGame::g_game->GameLists.MagicFireBalls.Get(); fireBall != NULL;
@@ -59,9 +64,8 @@ MagicFireBall* MagicFireBall::Create(const MapCoords& coords, const GMagicFireBa
 	if (fireBall != NULL)
 	{
 		fireBall->CallVirtualFunctionsForCreation(coords);
-		PSysManager* manager = atom->Collection->Manager;
-		Spell*       spell = (Spell*)manager->OwnerSpell;
-		fireBall->SetTemperature(info->InitialTemperature * manager->ProcessInfo.Strength,
+		Spell* spell = (Spell*)atom->Collection->Manager->OwnerSpell;
+		fireBall->SetTemperature(info->InitialTemperature * atom->Collection->Manager->ProcessInfo.Strength,
 		                         spell != NULL ? spell->creator.Get() : NULL);
 		fireBall->CooledByRain = spell != NULL ? !spell->IsScriptCasting() : true;
 	}
