@@ -453,30 +453,12 @@ bool UR_CreatureSpellGeneric::ModifyAtomCollection(AtomCollection* collection) c
 		}
 		else
 		{
-			if (bonePos.x < minPos.x)
-			{
-				minPos.x = bonePos.x;
-			}
-			if (bonePos.y < minPos.y)
-			{
-				minPos.y = bonePos.y;
-			}
-			if (bonePos.z < minPos.z)
-			{
-				minPos.z = bonePos.z;
-			}
-			if (bonePos.x > maxPos.x)
-			{
-				maxPos.x = bonePos.x;
-			}
-			if (bonePos.y > maxPos.y)
-			{
-				maxPos.y = bonePos.y;
-			}
-			if (bonePos.z > maxPos.z)
-			{
-				maxPos.z = bonePos.z;
-			}
+			minPos.x = min(bonePos.x, minPos.x);
+			minPos.y = min(bonePos.y, minPos.y);
+			minPos.z = min(bonePos.z, minPos.z);
+			maxPos.x = max(bonePos.x, maxPos.x);
+			maxPos.y = max(bonePos.y, maxPos.y);
+			maxPos.z = max(bonePos.z, maxPos.z);
 		}
 	}
 
