@@ -8,9 +8,9 @@
 
 inline void LHPixel16::Set(uint8_t red, uint8_t green, uint8_t blue)
 {
-	value = ((blue >> LHSystem::GetScreen().GetBlueScale()) << LHSystem::GetScreen().GetBlueShift()) +
-	        ((green >> LHSystem::GetScreen().GetGreenScale()) << LHSystem::GetScreen().GetGreenShift()) +
-	        ((red >> LHSystem::GetScreen().GetRedScale()) << LHSystem::GetScreen().GetRedShift());
+	value = ((red >> LHSys.screen.GetRedScale()) << LHSys.screen.GetRedShift()) +
+	        ((green >> LHSys.screen.GetGreenScale()) << LHSys.screen.GetGreenShift()) +
+	        ((blue >> LHSys.screen.GetBlueScale()) << LHSys.screen.GetBlueShift());
 }
 
 #endif /* BW1_DECOMP_LH_PIXEL16_INLINE_INCLUDED_H */

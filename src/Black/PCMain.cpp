@@ -1149,7 +1149,7 @@ int start_system()
 		value = 0;
 	LHLobby::MGJCallback = NetworkMGJCallbackFunc;
 	if (RegistryRetrieveULong(BWSETUP_REGISTRY_KEY, "ResetDisplay", &value) == LH_OK && value)
-		LHSystem::GetScreen().ResetDisplay();
+		LHSys.screen.ResetDisplay();
 	if (RegistryRetrieveULong(BWSETUP_REGISTRY_KEY, "CacheBusyTextures", &value) == LH_OK)
 		LH3DRender::g_b_swap_texture = value;
 	if (RegistryRetrieveULong(BWSETUP_REGISTRY_KEY, "DebugInfo", &value) == LH_OK)
@@ -1167,7 +1167,7 @@ int start_system()
 		value = 1;
 	if (value)
 	{
-		LHSystem::GetScreen().SetFullscreenMode(true);
+		LHSys.screen.SetFullscreenMode(true);
 		LHAssertCustomDraw = FullScreenAssertFunction;
 	}
 	if (RegistryRetrieveULong(BWSETUP_REGISTRY_KEY, "ScreenW", &screenWidth) != LH_OK || !screenWidth)
@@ -1191,25 +1191,24 @@ int start_system()
 			detail = (speed >= CPU_SPEED_LOW_DETAIL) + 1;
 	}
 	LH3DLevelOfDetail::UpdateFromRegistry(BWSETUP_REGISTRY_KEY, false, detail);
-	if (LHSystem::GetScreen().GetAvailableVidMem() < LOW_RES_VIDEO_MEMORY)
+	if (LHSys.screen.GetAvailableVidMem() < LOW_RES_VIDEO_MEMORY)
 		LH3DTexture::g_b_use_low_res = true;
-	LHSystem::GetScreen().SetFullscreenMode(true);
+	LHSys.screen.SetFullscreenMode(true);
 	g_b_p4_improvement = true;
-	if (LHSystem::GetScreen().Open(screenWidth, screenHeight, screenDepth))
+	if (LHSys.screen.Open(screenWidth, screenHeight, screenDepth))
 	{
 		LHSys.SetTerminate();
 		exit(0);
 	}
 
-	LHSprite::TransparentColor24.Set(0, 0, 0xfe);
 	LHSprite::TransparentColor16.Set(0, 0, 0xfe);
-	LHSystem::GetText().LoadFont("Data\\Font0-0.bmp", LHSystem::GetScreen().depth == 16 ? 3 : 1);
-	LH3DVideo::SetupVideo(LHSystem::GetScreen().RedShift, LHSystem::GetScreen().GreenShift,
-	                      LHSystem::GetScreen().BlueShift);
+	LHSprite::TransparentColor24.Set(0, 0, 0xfe);
+	LHSystem::GetText().LoadFont("Data\\Font0-0.bmp", LHSys.screen.depth == 16 ? 3 : 1);
+	LH3DVideo::SetupVideo(LHSys.screen.GetRedShift(), LHSys.screen.GetGreenShift(), LHSys.screen.GetBlueShift());
 	LoadFonts();
 	ReinitLoadingScreen();
 	ResetRenderFPU(true);
-	LHSystem::GetScreen().TextWindow.Set(0, 0, LHSystem::GetScreen().width - 1, LHSystem::GetScreen().height - 1);
+	LHSys.screen.TextWindow.Set(0, 0, LHSys.screen.width - 1, LHSys.screen.height - 1);
 
 	Base::ObjectHeap = UniqueKeyHeap::Create(OBJECT_HEAP_SIZE, HEAP_KEY_COUNT);
 	if (!Base::ObjectHeap)
