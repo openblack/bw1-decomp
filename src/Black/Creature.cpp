@@ -3652,10 +3652,17 @@ void __stdcall CreatureMusicMoodUpdateCallback(MusicEmotion& emotion)
 	Creature*                creature = GGame::g_game->players[GGame::g_game->PlayerIndex].creature.Get();
 	CreatureEmotionsForMusic emotions;
 	creature->CalculateCurrentEmotionsForMusic(emotions);
+#ifdef VERSION_BW1W100
+	float mood = (emotions.Mood - creature->EmotionsForMusic.Mood) * CREATURE_MUSIC_MOOD_ARGUMENT_SCALE;
+	float fear = emotions.Fear - creature->EmotionsForMusic.Fear;
+	CLAMP(mood, 0.0f, 1.0f);
+	CLAMP(fear, 0.0f, 1.0f);
+#else
 	float mood = emotions.Mood - creature->EmotionsForMusic.Mood;
 	float fear = emotions.Fear - creature->EmotionsForMusic.Fear;
 	CLAMP(mood, -1.0f, 1.0f);
 	CLAMP(fear, -1.0f, 1.0f);
+#endif
 	emotion.Mood += mood;
 	emotion.Fear += fear;
 	creature->EmotionsForMusic.Fear = 0.0f;
@@ -3666,14 +3673,74 @@ void Creature::UpdateMoodsBasedOnMusic(MusicMoodPacket& packet)
 {
 	if (packet.MusicID)
 	{
+#ifdef VERSION_BW1W100
+		physical->Creature3d->EndAnyAnimsRapidly();
+		CreatureBelief* belief = mind->GetBeliefAboutObject(this);
+		CreaturePlan    plan(CREATURE_DESIRE_TO_IDLE_AROUND_WITH_PLAYER,
+		                     GAME_RAND(4206, 3) == 0 ? CREATURE_LOOK_AT_CAMERA : CREATURE_POINT_AT_CAMERA, NULL, belief,
+		                     NULL, 1.0f);
+		ForceActivityAndForceAction(plan, true, true);
+		mind->agenda.CommandState.Commanded = true;
+		float fear = packet.Emotion.Fear;
+		float mood = packet.Emotion.Mood;
+		void (Creature::*face)();
+		if (fear > 0.2f)
+		{
+			mind->agenda.ForcedActionFunction = &Creature::BeFrightened;
+			SendCandidateHelpScript(CREATURE_HELP_TYPE_MISCELLANEOUS_STACKED,
+			                        CREATURE_MISCELLANEOUS_HELP_STACKED_FRIGHTENING_MUSIC, NULL, NULL, 0);
+			face = &Creature::SetFaceForMoodFrightened;
+			mind->SetCheatDominantDesire(CREATURE_DESIRE_FEAR, 15.0f, true);
+		}
+		else if (mood == 0.0f)
+		{
+			mind->agenda.ForcedActionFunction = &Creature::LookCurious;
+			face = &Creature::SetFaceForActionCuriosity;
+		}
+		else if (mood > 0.5f)
+		{
+			mind->agenda.ForcedActionFunction = &Creature::DanceToMusic;
+			SendCandidateHelpScript(CREATURE_HELP_TYPE_MISCELLANEOUS_STACKED,
+			                        CREATURE_MISCELLANEOUS_HELP_STACKED_NICE_MUSIC, NULL, NULL, 0);
+			face = &Creature::SetFaceForActionSmile;
+			mind->SetCheatDominantDesire(CREATURE_DESIRE_TO_PLAY, 15.0f, true);
+		}
+		else if (mood > 0.0f)
+		{
+			mind->agenda.ForcedActionFunction = &Creature::BeHappy;
+			SendCandidateHelpScript(CREATURE_HELP_TYPE_MISCELLANEOUS_STACKED,
+			                        CREATURE_MISCELLANEOUS_HELP_STACKED_NICE_MUSIC, NULL, NULL, 0);
+			face = &Creature::SetFaceForActionSmile;
+			mind->SetCheatDominantDesire(CREATURE_DESIRE_TO_PLAY, 15.0f, true);
+		}
+		else
+		{
+			mind->agenda.ForcedActionFunction = &Creature::BeSad;
+			SendCandidateHelpScript(CREATURE_HELP_TYPE_MISCELLANEOUS_STACKED,
+			                        CREATURE_MISCELLANEOUS_HELP_STACKED_NASTY_MUSIC, NULL, NULL, 0);
+			face = &Creature::SetFaceForMoodSad;
+			mind->SetCheatDominantDesire(CREATURE_DESIRE_TO_PLAY, 15.0f, true);
+		}
+		mind->agenda.ForcedActionBelief = belief;
+		mind->agenda.ForcedActionArgument = (long)(mood * CREATURE_MUSIC_MOOD_ARGUMENT_SCALE);
+		for (uint32_t i = 0; i < 2; i++)
+		{
+			mind->agenda.SubActionAgenda.SubActions[i].FaceFunction = face;
+		}
+#else
 		MakeMyCreatureReactToMusic(packet.Emotion.Mood);
 		CreatureMusicFeedback::RecentFeedback = 0.0f;
+#endif
 	}
 }
 
 void Creature::CalculateCurrentEmotionsForMusic(CreatureEmotionsForMusic& emotions)
 {
+#ifdef VERSION_BW1W100
+	emotions.Mood = mind->AttitudeToPlayer.HowNicePlayerHasBeenToMe - mind->desires.Levels[CREATURE_DESIRE_SADNESS];
+#else
 	emotions.Mood = CreatureMusicFeedback::RecentFeedback;
+#endif
 	emotions.Fear = mind->desires.GetDesire(CREATURE_DESIRE_FEAR);
 }
 
