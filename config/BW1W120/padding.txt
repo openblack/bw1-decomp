@@ -260,6 +260,8 @@
 0x004C3CFA call_indirect 0x008A9520  # CreatureActionOpinions: __imp_?GetMPPacketSave@LHSession@@QAEPAVLHMPPacketSave@@XZ
 0x004C3F2B call_rel32 0x00401879  # CreatureActionOpinions
 0x004C409B call_rel32 0x00401879  # CreatureActionOpinions
+0x0047DA9B call_rel32 0x00401879  # Creature
+0x0047DB4B call_rel32 0x00401879  # Creature
 0x004C439B call_rel32 0x00401879  # CreatureDecideAction
 0x004C45BB call_rel32 0x00401879  # CreatureDecideAction
 0x004C463A call_indirect 0x008A9978  # CreatureDecideAction: __imp__CoFileTimeToDosDateTime@12
