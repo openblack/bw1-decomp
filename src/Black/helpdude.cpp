@@ -2129,7 +2129,12 @@ void HelpDude::Update1(float dt, bool32_t active, float min_z, bool32_t play_sou
 	StateTime += dt;
 
 	float pointTarget = 0.0f;
+#ifdef VERSION_BW1WCI
+	if ((State & HELPDUDESTATE_POINT) || (State == HELPDUDESTATE_ANIM && FlyToPoint != 0.0f) ||
+	    (State == HELPDUDESTATE_PLAY_ANIM && FlyToPoint != 0.0f))
+#else
 	if (State & HELPDUDESTATE_POINT)
+#endif
 	{
 		pointTarget = FlyToPoint;
 	}
