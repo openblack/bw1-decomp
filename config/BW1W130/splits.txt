@@ -2584,7 +2584,7 @@ Black/PSysFireball.cpp:
 	.rdata$r    start:0x00A33D48 end:0x00A33DF4
 	.CRT$XCU    start:0x00A473AC end:0x00A473BC align:4
 	.data       start:0x00C82FA8 end:0x00C83048
-	.bss        start:0x00DCF548 end:0x00DCF884
+	.bss        start:0x00DCF548 end:0x00DCF888
 
 Black/PSysFlock.cpp:
 	.text       start:0x00687CE0 end:0x00689FA0
