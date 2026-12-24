@@ -331,10 +331,17 @@ public:
 	int GetBlockInCellX() const;
 	// BW1W120 00737140 BW1M119 null
 	int GetBlockInCellZ() const;
+#if defined(VERSION_BW1W100) || defined(VERSION_BW1W110)
 	// BW1W120 00737160 BW1M119 null
 	uint16_t& X();
 	// BW1W120 00737170 BW1M119 null
 	uint16_t& Z();
+#else
+	// BW1W120 00737170 BW1M119 null
+	uint16_t& Z();
+	// BW1W120 00737160 BW1M119 null
+	uint16_t& X();
+#endif
 	// BW1W120 00737180 BW1M119 null
 	SUB_COLLIDE_RESULT Collide(int) const;
 	// BW1W120 007372c0 BW1M119 null
