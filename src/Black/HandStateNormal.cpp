@@ -8,6 +8,7 @@
 #include <Lionhead/LH3DLib/development/LH3DAnim.h>      /* For struct LH3DAnim */
 #include <Lionhead/LH3DLib/development/LH3DIsland.h>    /* For LH3DIsland */
 #include <Lionhead/LH3DLib/development/LH3DMath.h>      /* For SquareRoot */
+#include <Lionhead/LH3DLib/development/LH3DMesh.h>      /* For struct LH3DMesh */
 #include <Lionhead/LH3DLib/development/LH3DTech.h>      /* For LH3DTech::g_delta_time */
 #include <Lionhead/LH3DLib/development/LHMatrix.h>      /* For struct LHMatrix */
 #include <Lionhead/LH3DLib/development/MeshIntersect.h> /* For struct MeshIntersect */
@@ -343,9 +344,30 @@ void ObtainRequiredHandPosition(CHand* hand, float dt, float tilt, float& unused
 		normal.Normalize();
 	}
 
+#ifdef VERSION_BW1WCI
+	float distance;
+	if (leashInteract)
+	{
+		distance = (cameraPos - pos).GetNorme() - distanceOffset;
+	}
+	else if (bubble != NULL)
+	{
+		distance = gameInterface->GetHandRenderCollide().GetBubbleDistance();
+	}
+	else if (object != NULL && object->Game3dObject != NULL &&
+	         object->Game3dObject->GetMesh() == LH3DMesh::GetPackedMesh(MSH_B_CREATURE_DOJO))
+	{
+		distance = gameInterface->GetHandRenderCollide().ObjectDistance;
+	}
+	else
+	{
+		distance = (cameraPos - pos).GetNorme() - distanceOffset;
+	}
+#else
 	float distance = leashInteract    ? (cameraPos - pos).GetNorme() - distanceOffset
 	                 : bubble != NULL ? gameInterface->GetHandRenderCollide().GetBubbleDistance()
 	                                  : (cameraPos - pos).GetNorme() - distanceOffset;
+#endif
 
 	// BW1W120 00bf01d0
 	static float normalZoomTime = 0.28f;
