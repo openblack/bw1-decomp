@@ -395,7 +395,7 @@ public:
 	uint32_t                field_0x1068;
 	bool32_t                Invisible;
 	GPlayer*                owner;
-	Dance*                  dance;
+	LHFastPointer<Dance>    dance;
 	Spell*                  ActiveSpell;
 	GParticleContainer*     LeftHandMagicBeam;
 	GParticleContainer*     RightHandMagicBeam;

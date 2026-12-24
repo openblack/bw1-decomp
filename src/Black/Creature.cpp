@@ -639,7 +639,7 @@ Creature::Creature(const MapCoords& coords, const CreatureInfo* info, GPlayer* p
 #endif
 	: Living(coords, info),
 	  NumPeopleKilled(NumAnimalsKilled = NumCreaturesKilled = NumBattlesFought = NumBattlesWon = NumMushroomsEaten = 0),
-	  NumPoos(0), ReceiveSpell(NEW(664) CreatureReceiveSpell(this)), owner(NULL), dance(NULL), field_0x108c(0)
+	  NumPoos(0), ReceiveSpell(NEW(664) CreatureReceiveSpell(this)), owner(NULL), field_0x108c(0)
 {
 	SetToZero();
 	alignment = NEW(667) GAlignment();
@@ -1005,7 +1005,7 @@ void Creature::Initialise(const MapCoords& coords, const CreatureInfo* info, GPl
 
 Creature::Creature()
 	: NumPeopleKilled(NumAnimalsKilled = NumCreaturesKilled = NumBattlesFought = NumBattlesWon = NumMushroomsEaten = 0),
-	  NumPoos(0), ReceiveSpell(NEW(890) CreatureReceiveSpell(this)), owner(NULL), dance(NULL), field_0x108c(0)
+	  NumPoos(0), ReceiveSpell(NEW(890) CreatureReceiveSpell(this)), owner(NULL), field_0x108c(0)
 {
 	DevelopmentPhase = DEVELOPMENT_PHASE_INITIAL;
 	SetToZero();
