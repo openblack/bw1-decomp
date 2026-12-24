@@ -47,6 +47,9 @@ const float HandSpellPointThreshold = 100.0f;
 // BW1W120 009805a8 BW1M119 01699d40
 const float ChantSafetySeconds = 5.0f;
 
+// BW1W120 00d9d37c BW1M119 null
+static uint32_t UnusedStatic[2] = {0};
+
 uint8_t  Spell::MiniMapActivity[SPELL_MINI_MAP_SIZE][SPELL_MINI_MAP_SIZE];
 uint32_t Spell::MiniMapActivityDecay = SPELL_MINI_MAP_DECAY_STEP;
 
