@@ -3232,7 +3232,7 @@ const float CreatureDistanceSpeedOffset = 5000.0f;
 int Creature::StartMovingToObject(CreatureBelief* belief, Object* object, float speed, float min_speed)
 {
 	LH3DCreature* creature3d = physical->Creature3d;
-	if (creature3d->RequiredSpeed == GetInfo()->RunSpeed)
+	if (creature3d->GetRequiredSpeed() == GetInfo()->RunSpeed)
 	{
 		creature3d->RequiredBreathTime = creature3d->GetVeryFastBreathTime();
 	}
@@ -3248,13 +3248,14 @@ int Creature::StartMovingToObject(CreatureBelief* belief, Object* object, float 
 		speed = min_speed + 0.01f;
 	}
 	DestPos = object->Pos;
-	return physical->Creature3d->StartMovingToObject(object, speed, min_speed, time);
+	creature3d = physical->Creature3d;
+	return creature3d->StartMovingToObject(object, speed, min_speed, time);
 }
 
 int Creature::StartMovingToPoint(CreatureBelief* belief, const LHPoint& pos, float speed, float min_speed)
 {
 	LH3DCreature* creature3d = physical->Creature3d;
-	if (creature3d->RequiredSpeed == GetInfo()->RunSpeed)
+	if (creature3d->GetRequiredSpeed() == GetInfo()->RunSpeed)
 	{
 		creature3d->RequiredBreathTime = creature3d->GetVeryFastBreathTime();
 	}
@@ -3270,7 +3271,8 @@ int Creature::StartMovingToPoint(CreatureBelief* belief, const LHPoint& pos, flo
 		speed = min_speed + 0.01f;
 	}
 	GLandscape::ConvertLandscapePointToMapCoord(pos, DestPos);
-	return physical->Creature3d->StartMovingToPoint(pos, speed, min_speed, time);
+	creature3d = physical->Creature3d;
+	return creature3d->StartMovingToPoint(pos, speed, min_speed, time);
 }
 
 long Creature::GetPutDownAction()
