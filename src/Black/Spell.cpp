@@ -68,16 +68,6 @@ Spell::Spell()
 	SetToZero();
 }
 
-uint32_t Spell::GetSaveType()
-{
-	return GAME_THING_TYPE_SPELL;
-}
-
-char* Spell::GetDebugText()
-{
-	return "Spell:";
-}
-
 Spell::Spell(MAGIC_TYPE type, GameThing* caster)
 {
 	SetToZero();
