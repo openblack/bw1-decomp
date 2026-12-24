@@ -1744,7 +1744,9 @@ void UR_SphereSurfaceTracer::ModifyAtomCore(AtomCore* core) const
 	uint8_t alpha = (uint8_t)Alpha;
 	if (ScaleAlpha)
 	{
-		alpha = (uint8_t)boundf(0.0f, ScaleAlpha->GetValue() * alpha, PSYS_MAX_ALPHA);
+		float scaledAlpha = alpha;
+		scaledAlpha *= ScaleAlpha->GetValue();
+		alpha = (uint8_t)boundf(0.0f, scaledAlpha, PSYS_MAX_ALPHA);
 	}
 	core->SetAlpha(alpha);
 	if (OrientToSurface)
