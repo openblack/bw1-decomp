@@ -77,6 +77,12 @@ public:
 	static SubmeshName* MiscScrollSubMesh;
 	// BW1W120 00e01e60 BW1M119 01afb348
 	static SubmeshName* HistoryScrollSubMesh;
+	// BW1W120 00de1a04 BW1M119 01af7348
+	static wchar_t DidYouKnowScrollText[CREDITS_ROOM_TEXT_SIZE];
+	// BW1W120 00e01e64 BW1M119 01af7344
+	static long DidYouKnowScrollOffset;
+	// BW1W120 00e01e68 BW1M119 01af7340
+	static unsigned long DidYouKnowScrollNumLines;
 	// BW1W120 00e01e6c BW1M119 01af733c
 	static uint32_t NumNavigationSeen;
 	// BW1W120 00df9d1c BW1M119 01af727c

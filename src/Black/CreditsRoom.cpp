@@ -1166,6 +1166,67 @@ void CreditsRoom::DYKLoad(GameOSFile& file)
 	file.ReadIt(NumMiscSeen);
 }
 
+void CreditsRoom::Clear()
+{
+	CreditsScrollTexture = NULL;
+	NavigationScrollTexture = NULL;
+	CreatureScrollTexture = NULL;
+	HistoryScrollTexture = NULL;
+	VillageLifeScrollTexture = NULL;
+	MiraclesScrollTexture = NULL;
+	MiscScrollTexture = NULL;
+	NavigationScrollMaterial = NULL;
+	CreditsScrollMaterial = NULL;
+	CreatureScrollMaterial = NULL;
+	VillageLifeScrollMaterial = NULL;
+	MiraclesScrollMaterial = NULL;
+	MiscScrollMaterial = NULL;
+	HistoryScrollMaterial = NULL;
+	CreditsScrollSubMesh = NULL;
+	NavigationScrollSubMesh = NULL;
+	CreatureScrollSubMesh = NULL;
+	VillageLifeScrollSubMesh = NULL;
+	MiraclesScrollSubMesh = NULL;
+	MiscScrollSubMesh = NULL;
+	HistoryScrollSubMesh = NULL;
+	memset(DidYouKnowScrollText, 0, sizeof(DidYouKnowScrollText));
+	DidYouKnowScrollOffset = 0;
+	DidYouKnowScrollNumLines = 0;
+	NumNavigationSeen = 0;
+	memset(NavigationSeen, 0, sizeof(NavigationSeen));
+	NumCreatureSeen = 0;
+	memset(CreatureSeen, 0, sizeof(CreatureSeen));
+	NumVillageLifeSeen = 0;
+	memset(VillageLifeSeen, 0, sizeof(VillageLifeSeen));
+	NumMiraclesSeen = 0;
+	memset(MiraclesSeen, 0, sizeof(MiraclesSeen));
+	NumMiscSeen = 0;
+	memset(MiscSeen, 0, sizeof(MiscSeen));
+	memset(CreditsScrollText, 0, sizeof(CreditsScrollText));
+	CreditsScrollOffset = 0;
+	CreditsScrollNumLines = 0;
+	memset(NavigationScrollText, 0, sizeof(NavigationScrollText));
+	NavigationScrollOffset = 0;
+	NavigationScrollNumLines = 0;
+	memset(MiraclesScrollText, 0, sizeof(MiraclesScrollText));
+	MiraclesScrollOffset = 0;
+	MiraclesScrollNumLines = 0;
+	memset(CreatureScrollText, 0, sizeof(CreatureScrollText));
+	CreatureScrollOffset = 0;
+	CreatureScrollNumLines = 0;
+	memset(VillageLifeScrollText, 0, sizeof(VillageLifeScrollText));
+	VillageLifeScrollOffset = 0;
+	VillageLifeScrollNumLines = 0;
+	memset(MiscScrollText, 0, sizeof(MiscScrollText));
+	MiscScrollOffset = 0;
+	MiscScrollNumLines = 0;
+	memset(HistoryScrollText, 0, sizeof(HistoryScrollText));
+	HistoryScrollOffset = 0;
+	HistoryScrollNumLines = 0;
+	HistoryPage = 0;
+	SelectedScroll = CREDITS_ROOM_SCROLL_NONE;
+}
+
 int                 CreditsRoom::HistoryPage = 0;
 LH3DTexture*        CreditsRoom::CreditsScrollTexture;
 LH3DTexture*        CreditsRoom::NavigationScrollTexture;
@@ -1188,6 +1249,9 @@ SubmeshName*        CreditsRoom::VillageLifeScrollSubMesh = NULL;
 SubmeshName*        CreditsRoom::MiraclesScrollSubMesh = NULL;
 SubmeshName*        CreditsRoom::MiscScrollSubMesh = NULL;
 SubmeshName*        CreditsRoom::HistoryScrollSubMesh = NULL;
+wchar_t             CreditsRoom::DidYouKnowScrollText[CREDITS_ROOM_TEXT_SIZE];
+long                CreditsRoom::DidYouKnowScrollOffset = 0;
+unsigned long       CreditsRoom::DidYouKnowScrollNumLines = 0;
 uint32_t            CreditsRoom::NumNavigationSeen = 0;
 uint32_t            CreditsRoom::NavigationSeen[CREDITS_ROOM_DYK_MAX];
 uint32_t            CreditsRoom::NumCreatureSeen = 0;
