@@ -650,6 +650,11 @@ add_relocations:
   - source: 0x004796A6
     type: x86_rel32
     target: '__chkstk'
+# Creature::GenerateHTML stops one past the last entry in CreatureRoomScreenShots::Names.
+  - source: 0x0047B788
+    type: x86_abs32
+    target: '?Names@CreatureRoomScreenShots@@2PAY0PK@GA'
+    addend: 0x9C4
 # Creature::SwapMinds calls the __chkstk entry of __alloca_probe.
   - source: 0x0047BEE6
     type: x86_rel32
