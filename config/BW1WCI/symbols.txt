@@ -55301,6 +55301,7 @@ _?$S229@?1??StartFrameIncFrozVars@LH3DPrimitive@@SAXXZ@4EA = .data:0x00F7BEB4; /
 ?l_point@@3PAULHPoint@@A = .data:0x00F7BEB8; // type:object size:0x8CA0 scope:global
 ?l_bool@@3PAHA = .data:0x00F84B58; // type:object size:0x2EE0 scope:global
 ?g_vollightgj_u_dirn@@3ULHPoint@@A = .data:0x00F87A38; // type:object size:0xC scope:global
+?g_froz_wiggle_mat@LH3DPrimitive@@2ULHMatrix@@A = .data:0x00F87B48; // type:object size:0x30 scope:global
 ?g_clipping_plane_camera@LH3DPrimitive@@2ULHPlane@@A = .data:0x00F87B78; // type:object size:0x10 scope:global
 ?g_clipping_plane_world@LH3DPrimitive@@2ULHPlane@@A = .data:0x00F87B88; // type:object size:0x10 scope:global
 ?g_collide_count@LH3DPrimitive@@2HA = .data:0x00F87B98; // type:object size:0x4 scope:global
