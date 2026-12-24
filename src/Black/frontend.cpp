@@ -198,6 +198,7 @@ HistoryBox*              HistoryBox::Instance;
 
 char* WCHAR2CHAR(char16_t* text)
 {
+	// BW1W120 00cd06f8 BW1M119 01bb1514
 	static char buffer[FRONT_END_TEXT_BUFFER_SIZE];
 	buffer[WideCharToMultiByte(CP_ACP, 0, text, -1, buffer, sizeof(buffer) - 1, NULL, NULL)] = '\0';
 	return buffer;
@@ -301,6 +302,7 @@ void FrontEnd::DrawMouse()
 	                    v + 31.0f / 256.0f, SetupThing::ButtonMaterial, &colour, 0, -0xa000, 0xa000, false, 100.0f);
 
 	GatheringText* font = GatheringText::GetGameFont(GAME_FONT_DEFAULT);
+	// BW1W120 00cd0510 BW1M119 01bb14a0
 	static LHCoord lastPos;
 	LHCoord        current = LHSys.mouse.Pos();
 	if (current.x != lastPos.x || current.y != lastPos.y)
@@ -534,6 +536,7 @@ void FrontEnd::Run()
 			int alpha = fade * 255 / FRONT_END_FADE_TIME;
 			LH3DFade::SetColor(LH3DColor(CLAMPED(alpha, 0, LH3D_COLOR_CHANNEL_MAX) << 24));
 		}
+		// BW1W120 00cd0b20 BW1M119 null
 		static float time = 0.0f;
 		time += LH3DTech::g_delta_time * 0.001f;
 		CameraHelp::DrawMouseCallback();
@@ -1092,7 +1095,9 @@ void ProfileEditor::MakeCloseBox()
 
 void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupControl* control, int data1, int data2)
 {
-	static int      selectedIndex;
+	// BW1W120 00cd0500 BW1M119 016d4fbc
+	static int selectedIndex;
+	// BW1W120 00cd0504 BW1M119 016d4fb0
 	static uint32_t playerSymbol;
 
 	if (!RestartRequired)
@@ -1115,6 +1120,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 		SetupControl* hovered = box->FindControl(data1, data2);
 		SetupControl* tattoo = box->FindControl(PROFILE_EDITOR_CONTROL_ID_TATTOO);
 		wcscpy(tattoo->label, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_EDITTATOO));
+		// BW1W120 00cd0b40 BW1M119 019c6790
 		static char16_t* tooltips[PROFILE_EDITOR_NUM_TOOLTIPS] = {
 			HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_TATOOBACK),      //
 			HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_TATOOHEAD),      //
@@ -2637,6 +2643,7 @@ void TattooEditor::CreateFakeCreature()
 
 void TattooEditor::DrawC3D()
 {
+	// BW1W120 00cd0b74 BW1M119 016d4fa4
 	static unsigned long LookStartTime;
 	LHPoint              look;
 
@@ -2900,13 +2907,20 @@ static void __fastcall SetTint(LH3DColor* tint, LH3DColor colour);
 
 void __stdcall TattooEditor::ControlCallback(int message, SetupBox* box, SetupControl* control, int data1, int data2)
 {
-	TattooEditor*   editor = Instance;
-	static LHPoint  CameraPosition(0.0f, 20.0f, -30.0f);
-	static LHPoint  CameraFocus(0.0f, 7.0f, 0.0f);
-	static int      DragStartX;
-	static int      DragStartY;
-	static float    PitchSpeed;
-	static float    YawSpeed;
+	TattooEditor* editor = Instance;
+	// BW1W120 00cd04f0 BW1M119 01bb12f8
+	static LHPoint CameraPosition(0.0f, 20.0f, -30.0f);
+	// BW1W120 00cd04e0 BW1M119 01bb12ec
+	static LHPoint CameraFocus(0.0f, 7.0f, 0.0f);
+	// BW1W120 00cd04d4 BW1M119 016d4f94
+	static int DragStartX;
+	// BW1W120 00cd04d0 BW1M119 016d4f90
+	static int DragStartY;
+	// BW1W120 00cd04d8 BW1M119 016d4f8c
+	static float PitchSpeed;
+	// BW1W120 00cd04dc BW1M119 016d4f88
+	static float YawSpeed;
+	// BW1W120 00cd0b78 BW1M119 016d4f9c
 	static bool32_t Dragging;
 
 	switch (message)
@@ -3603,6 +3617,7 @@ void FrontEnd::JustDoABox(DialogBoxBase* box)
 			int alpha = fade * 255 / FRONT_END_FADE_TIME;
 			LH3DFade::SetColor(LH3DColor(CLAMPED(alpha, 0, LH3D_COLOR_CHANNEL_MAX) << 24));
 		}
+		// BW1W120 00cd0b8c BW1M119 016d4f80
 		static float time = 0.0f;
 		time += LH3DTech::g_delta_time * 0.001f;
 		CameraHelp::DrawMouseCallback();

@@ -11,6 +11,7 @@
 #include "Landscape.h"
 #include "Script.h"
 
+// BW1W120 00d16390 BW1M119 016d4a0c
 static GatheringText* BubbleFont;
 
 #include "ColourConstants.h" /* For White */
