@@ -33,11 +33,18 @@
 #include "Rand.h"               /* For GAME_FLOAT_RAND */
 #include "Utils.h"              /* For GUtils */
 
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 2)
+#endif
+
+// BW1W120 008d14c4 BW1M119 0161c3cc
 const float MinShrinkDistance = 14.0f;
+// BW1W120 008d14c8 BW1M119 0161c3bc
 const float MaxShrinkDistance = 16.0f;
 
 #ifdef VERSION_BW1WCI
-bool32_t CreaturePhysical::CreatingFemale;
+bool32_t CreaturePhysical::CreatingFemale = false;
 #endif
 
 CreaturePhysical::CreaturePhysical(const MapCoords& coords, uint16_t angle, const CreatureInfo* info,
@@ -55,8 +62,8 @@ CreaturePhysical::CreaturePhysical(const MapCoords& coords, uint16_t angle, cons
 	char name[256];
 	sprintf(name, "%s", Creature::FileName[info->CreatureType].BinaryName);
 	Creature3d->LoadBinary(name, false);
-	float value = info->LookTurnRate;
-	Creature3d->BaseLookTurnRate = value;
+	float lookTurnRate = info->LookTurnRate;
+	Creature3d->BaseLookTurnRate = lookTurnRate;
 	Creature3d->SetSize(info->StartSize);
 	Size = info->StartSize;
 	Creature3d->UpdateTime(GGameInfo::Info.MillisecondsPerGameTurn);
@@ -88,6 +95,11 @@ CreaturePhysical::CreaturePhysical(const MapCoords& coords, uint16_t angle, cons
 float CreaturePhysical::GetUserSize()
 {
 	return Creature3d->GetSize();
+}
+
+void CreaturePhysical::SetUserSize(float size)
+{
+	Creature3d->SetSize(size);
 }
 
 void CreaturePhysical::UpdateAttributesAsTimePasses(const CreatureInfo* info)
@@ -178,6 +190,7 @@ void CreaturePhysical::UpdateAttributesAsTimePasses(const CreatureInfo* info)
 	}
 }
 
+// BW1W120 004ef940 BW1M119 null
 void TestCreatureGrowth()
 {
 	FILE*    file = fopen("growth.txt", "w");
@@ -302,7 +315,7 @@ void Creature::ShrinkDownIfNearCitadel()
 					{
 						normal.Set(s, 0.0f, -c);
 					}
-					if (normal.DotProductInline(offset) < 0.0f)
+					if (normal * offset < 0.0f)
 					{
 						inFront = false;
 					}
@@ -312,9 +325,10 @@ void Creature::ShrinkDownIfNearCitadel()
 				{
 					distance = min(distance, MaxShrinkDistance);
 					distance = max(distance, MinShrinkDistance);
-					size = (physical->Size - CREATURE_CITADEL_SHRUNK_SIZE) * (distance - MinShrinkDistance) /
-					           (MaxShrinkDistance - MinShrinkDistance) +
-					       CREATURE_CITADEL_SHRUNK_SIZE;
+					size = physical->Size - CREATURE_CITADEL_SHRUNK_SIZE;
+					size *= distance - MinShrinkDistance;
+					size /= MaxShrinkDistance - MinShrinkDistance;
+					size += CREATURE_CITADEL_SHRUNK_SIZE;
 				}
 			}
 		}
@@ -424,6 +438,7 @@ void CreaturePhysical::SetEnvMapped(int env_mapped)
 		LH3DSubMesh* subMesh = mesh->submeshes[i];
 		for (int j = 0; j < subMesh->NumPrimitives; j++)
 		{
+			// BW1W120 00be01d0 BW1M119 016d4804
 			static int    envMap = LH3D_MATERIAL_ENV_MAP_ADDITIVE;
 			LH3DMaterial* material = subMesh->primitives_[j]->GetMaterial();
 			material->SetEnvMap(env_mapped ? envMap : LH3D_MATERIAL_ENV_MAP_NONE);

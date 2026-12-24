@@ -1704,6 +1704,32 @@
 0x004F12EB call_rel32 0x00403C49  # CreaturePen
 0x004F13D6 padding_bytes 000000e817e90bffffff  # CreaturePen
 0x004F15CA padding_bytes b80808c600c3  # CreaturePen
+0x004F1623 padding_bytes 5e8bc55d81c448010000c20800  # CreaturePhysical
+0x004F164B call_rel32 0x00403C49  # CreaturePhysical
+0x004F1827 copy_run 0x004F164B  # CreaturePhysical
+0x004F188A call_indirect 0x008AE01C  # CreaturePhysical: __imp___TrackMouseEvent@4
+0x004F1CC2 copy_run 0x004F188A  # CreaturePhysical
+0x004F1DEB call_rel32 0x00403C49  # CreaturePhysical
+0x004F1EE1 copy_run 0x004F1DEB  # CreaturePhysical
+0x004F1FF6 jmp_run 0x004F1EE1  # CreaturePhysical
+0x004F2022 copy_run 0x004F1FF6  # CreaturePhysical
+0x004F206A call_indirect 0x008AE060  # CreaturePhysical: __imp__SetTextColor@8
+0x004F2202 copy_run 0x004F206A  # CreaturePhysical
+0x004F222B call_rel32 0x00403C49  # CreaturePhysical
+0x004F224B call_rel32 0x00403C49  # CreaturePhysical
+0x004F226B call_rel32 0x00403C49  # CreaturePhysical
+0x004F22AA call_indirect 0x008AE3E0  # CreaturePhysical: __imp_?LogErrorCodeS@LHLogger@@SAHPAD0KPAULHErrorCode@@KZZ
+0x004F2334 jmp_run 0x004F22AA  # CreaturePhysical
+0x004F235B call_rel32 0x00403C49  # CreaturePhysical
+0x004F2383 copy_run 0x004F235B  # CreaturePhysical
+0x004F23B7 jmp_run 0x004F2383  # CreaturePhysical
+0x004F2425 copy_run 0x004F23B7  # CreaturePhysical
+0x004F244B call_rel32 0x00403C49  # CreaturePhysical
+0x004F246B call_rel32 0x00403C49  # CreaturePhysical
+0x004F24F9 jmp_run 0x004F246B  # CreaturePhysical
+0x004F2597 jmp_run 0x004F24F9  # CreaturePhysical
+0x004F2635 jmp_run 0x004F2597  # CreaturePhysical
+0x004F2672 jmp_run 0x004F2635  # CreaturePhysical
 0x004F26D3 jmp_run 0x004F2672  # CreaturePlan
 0x004F26FB call_rel32 0x00403C49  # CreaturePlan
 0x004F2887 copy_run 0x004F26FB  # CreaturePlan
