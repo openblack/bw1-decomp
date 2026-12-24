@@ -35,6 +35,8 @@ block_relocations:
 # not addresses.
   - source: 0x0046A473
   - source: 0x0046A47B
+# MakeShapeNonCentredHorizontalLine compares against 256 * 0xe000, the loop limit for DanceShapePoints.
+  - source: 0x0050E05D
 # The setup boxes push the text colour 0xe0e0e0 as an immediate.
   - source: 0x00542046
   - source: 0x0054205F
