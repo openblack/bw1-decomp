@@ -625,11 +625,63 @@ add_relocations:
     type: x86_abs32
     target: '?Definitions@GContainerInfo@@2PAV1@A'
     addend: 0x50
+# Creature::Initialise calls the folded GetInterface method.
+  - source: 0x0045ECC8
+    type: x86_rel32
+    target: '?GetInterface@GInterfaceStatus@@QAEPAVGInterface@@XZ'
+# Creature::Create calls the folded UpdateLeashes method.
+  - source: 0x0045F1A1
+    type: x86_rel32
+    target: '?UpdateLeashes@CitadelHeart@@QAEXXZ'
+# Creature::ToBeDeleted calls the folded GetInterface method.
+  - source: 0x0045F275
+    type: x86_rel32
+    target: '?GetInterface@GInterfaceStatus@@QAEPAVGInterface@@XZ'
+# Creature::ToBeDeleted calls the folded GetInterface method.
+  - source: 0x0045F293
+    type: x86_rel32
+    target: '?GetInterface@GInterfaceStatus@@QAEPAVGInterface@@XZ'
+# Creature::ToBeDeleted calls the folded GetInterface method.
+  - source: 0x0045F2CD
+    type: x86_rel32
+    target: '?GetInterface@GInterfaceStatus@@QAEPAVGInterface@@XZ'
+# Creature::ToBeDeleted calls the folded UpdateLeashes method.
+  - source: 0x0045F343
+    type: x86_rel32
+    target: '?UpdateLeashes@CitadelHeart@@QAEXXZ'
+# Creature::UpdateOnCompletion calls the folded GetLHPoint method.
+  - source: 0x004601B5
+    type: x86_rel32
+    target: '?GetLHPoint@MapCoords@@QBE?AULHPoint@@XZ'
+# Creature::CalculateErrorDisplacement calls the folded GetDistanceInMetres method.
+  - source: 0x00460308
+    type: x86_rel32
+    target: '?GetDistanceInMetres@GUtils@@SAMPBUMapCoords@@0@Z'
+# Creature::DisplayStatistics calls the folded GetSize method.
+  - source: 0x00460B8D
+    type: x86_rel32
+    target: '?GetSize@PreviousContextStack@@QAEKXZ'
+# Creature::DisplayStatistics calls the folded GetLHPoint method.
+  - source: 0x00460D8F
+    type: x86_rel32
+    target: '?GetLHPoint@MapCoords@@QBE?AULHPoint@@XZ'
+# Creature::IsHandOverCreature calls the folded GetInterface method.
+  - source: 0x00461946
+    type: x86_rel32
+    target: '?GetInterface@GInterfaceStatus@@QAEPAVGInterface@@XZ'
 # Game code calls wcsdup by its old name (OLDNAMES maps it onto _wcsdup): libcmt's wcsdup comes in its second pass,
 # after AMaths.
   - source: 0x0046328E
     type: x86_rel32
     target: '_wcsdup'
+# Creature::SwapMinds calls the folded Remove method.
+  - source: 0x00466312
+    type: x86_rel32
+    target: '?Remove@?$LHLinkedList@PAUArchiveMemoryBlocks@@@@QAEXPAUArchiveMemoryBlocks@@_N@Z'
+# Creature::AddToRoutePlan calls the folded reference copy constructor.
+  - source: 0x004670A6
+    type: x86_rel32
+    target: '??0Point2D@@QAE@ABU0@@Z'
 # Creature::TrappedInEnclosedSpace stores &Creature::GoToLastSpecifiedPos with a MOV EAX immediate:
 # without the relocation /OPT:REF drops the function.
   - source: 0x004675B2
