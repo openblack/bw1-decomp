@@ -190,10 +190,11 @@ public:
 
 class PrayerIcon : public SingleMapFixed
 {
-public:
+private:
 	uint32_t field_0x5c;
 	uint32_t field_0x60;
 
+public:
 	// Override methods
 
 	// BW1W120 00670980 BW1M119 null
