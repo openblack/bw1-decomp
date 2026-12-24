@@ -108,6 +108,8 @@ void CreditsRoom::Draw()
 {
 	PictureRoomBase::Draw();
 
+	// BW1W120 00e01e08 BW1M119 016d48e0
+	static bool32_t scrollTextsStale = false;
 	// BW1W120 00e01e0c BW1M119 0196dd10
 	static wchar_t* signTexts[] = {
 		HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_TEMPLE_SCROLLS_02),
@@ -118,8 +120,6 @@ void CreditsRoom::Draw()
 		HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_TEMPLE_SCROLLS_05),
 		HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_TEMPLE_SCROLLS_04),
 	};
-	// BW1W120 00e01e08 BW1M119 016d48e0
-	static bool32_t scrollTextsStale = false;
 	RotateNameScrolls = true;
 	DrawNameScrolls(ARRAY_SIZE(signTexts), CREDITS_ROOM_NAME_SCROLL_FADE, -1, signTexts, NULL, 0.8f, 1.0f);
 	RotateNameScrolls = false;
