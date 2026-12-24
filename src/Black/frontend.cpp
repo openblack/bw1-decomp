@@ -13,7 +13,6 @@
 #include <Lionhead/LH3DLib/development/LH3DDivers.h> /* For LH3DWideScreen */
 #include <Lionhead/LH3DLib/development/LH3DFade.h>   /* For LH3DFade */
 #include "camerahelp.h"                              /* For CameraHelp */
-#include "CreditsRoom.h"                             /* For CreditsRoom::HistoryPage */
 #include "HelpSystem.h"                              /* For HelpSystem */
 #include "CDBox.h"
 
@@ -102,6 +101,7 @@
 #include "Temple.h"
 #include "SetupGameData.h"
 #include "PlayerProfile.h" /* For PlayerProfile */
+#include "CreditsRoom.h"   /* For CreditsRoom::HistoryPage */
 #include "TimerConstants.h"
 
 #if defined(VERSION_BW1W100)

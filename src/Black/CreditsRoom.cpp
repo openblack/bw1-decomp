@@ -33,15 +33,6 @@
 #include "Temple.h"
 #include "WorldRoomCamera.h" /* For enum WORLD_ROOM_DOOR */
 
-int                 CreditsRoom::HistoryPage;
-CREDITS_ROOM_SCROLL CreditsRoom::SelectedScroll;
-uint32_t            CreditsRoom::NumDidYouKnowSeen[DYK_LAST];
-uint32_t            CreditsRoom::NavigationSeen[CREDITS_ROOM_DYK_MAX];
-uint32_t            CreditsRoom::CreatureSeen[CREDITS_ROOM_DYK_MAX];
-uint32_t            CreditsRoom::VillageLifeSeen[CREDITS_ROOM_DYK_MAX];
-uint32_t            CreditsRoom::MiraclesSeen[CREDITS_ROOM_DYK_MAX];
-uint32_t            CreditsRoom::MiscSeen[CREDITS_ROOM_DYK_MAX];
-
 bool32_t (*CreditsRoom::ControlSetCallbacks[CREDITS_ROOM_CONTROL_COUNT])(CallbackData& data) = {
 	CreditsScrollCreditsSet,  CreditsScrollNavigationSet,  CreditsScrollCreatureSet,   CreditsScrollVillageLifeSet,
 	CreditsScrollMiraclesSet, CreditsScrollMiscalaneusSet, CreditsScrollTextHistorySet};
@@ -54,91 +45,6 @@ ControlDescriptionData CreditsRoom::Controls[CREDITS_ROOM_CONTROL_COUNT] = {
 	{"LH_SCROLL_LIB01"}, {"LH_SCROLL_LIB02"}, {"LH_SCROLL_LIB03"}, {"LH_SCROLL_LIB04"},
 	{"LH_SCROLL_LIB05"}, {"LH_SCROLL_LIB06"}, {"LH_SCROLL_LIB07"},
 };
-
-// BW1W120 00dfdde0 BW1M119 01af2f6c
-static wchar_t creditsScrollText[CREDITS_ROOM_TEXT_SIZE];
-// BW1W120 00dfdddc BW1M119 01afb398
-static LH3DTexture* creditsScrollTexture;
-// BW1W120 00e01df8 BW1M119 01afb378
-static LH3DMaterial* creditsScrollMaterial;
-// BW1W120 00e01e80 BW1M119 01af2f68
-static long creditsScrollOffset;
-// BW1W120 00e01e84 BW1M119 01af2f64
-static unsigned long creditsScrollNumLines;
-// BW1W120 00df9ddc BW1M119 01aeef64
-static wchar_t navigationScrollText[CREDITS_ROOM_TEXT_SIZE];
-// BW1W120 00df9d18 BW1M119 01afb394
-static LH3DTexture* navigationScrollTexture;
-// BW1W120 00e01df4 BW1M119 01afb37c
-static LH3DMaterial* navigationScrollMaterial;
-// BW1W120 00e01e88 BW1M119 01aeef60
-static long navigationScrollOffset;
-// BW1W120 00e01e8c BW1M119 01aeef5c
-static unsigned long navigationScrollNumLines;
-// BW1W120 00df5d18 BW1M119 01ae6f54
-static wchar_t creatureScrollText[CREDITS_ROOM_TEXT_SIZE];
-// BW1W120 00df5c54 BW1M119 01afb390
-static LH3DTexture* creatureScrollTexture;
-// BW1W120 00e01df0 BW1M119 01afb374
-static LH3DMaterial* creatureScrollMaterial;
-// BW1W120 00e01e98 BW1M119 01ae6f50
-static long creatureScrollOffset;
-// BW1W120 00e01e9c BW1M119 01ae6f4c
-static unsigned long creatureScrollNumLines;
-// BW1W120 00df1c54 BW1M119 01ae2f4c
-static wchar_t villageLifeScrollText[CREDITS_ROOM_TEXT_SIZE];
-// BW1W120 00df1b90 BW1M119 01afb388
-static LH3DTexture* villageLifeScrollTexture;
-// BW1W120 00e01dec BW1M119 01afb370
-static LH3DMaterial* villageLifeScrollMaterial;
-// BW1W120 00e01ea0 BW1M119 01ae2f48
-static long villageLifeScrollOffset;
-// BW1W120 00e01ea4 BW1M119 01ae2f44
-static unsigned long villageLifeScrollNumLines;
-// BW1W120 00dedb90 BW1M119 01aeaf5c
-static wchar_t miraclesScrollText[CREDITS_ROOM_TEXT_SIZE];
-// BW1W120 00dedacc BW1M119 01afb384
-static LH3DTexture* miraclesScrollTexture;
-// BW1W120 00e01de8 BW1M119 01afb36c
-static LH3DMaterial* miraclesScrollMaterial;
-// BW1W120 00e01e90 BW1M119 01aeaf58
-static long miraclesScrollOffset;
-// BW1W120 00e01e94 BW1M119 01aeaf54
-static unsigned long miraclesScrollNumLines;
-// BW1W120 00de9acc BW1M119 01adef44
-static wchar_t miscScrollText[CREDITS_ROOM_TEXT_SIZE];
-// BW1W120 00de9a08 BW1M119 01afb380
-static LH3DTexture* miscScrollTexture;
-// BW1W120 00e01de4 BW1M119 01afb368
-static LH3DMaterial* miscScrollMaterial;
-// BW1W120 00e01ea8 BW1M119 01adef40
-static long miscScrollOffset;
-// BW1W120 00e01eac BW1M119 01adef3c
-static unsigned long miscScrollNumLines;
-// BW1W120 00de5a08 BW1M119 01adaf3c
-static wchar_t historyScrollText[CREDITS_ROOM_TEXT_SIZE];
-// BW1W120 00de5a04 BW1M119 01afb38c
-static LH3DTexture* historyScrollTexture;
-// BW1W120 00e01de0 BW1M119 01afb364
-static LH3DMaterial* historyScrollMaterial;
-// BW1W120 00e01eb0 BW1M119 01adaf38
-static long historyScrollOffset;
-// BW1W120 00e01eb4 BW1M119 01adaf34
-static unsigned long historyScrollNumLines;
-// BW1W120 00e01e48 BW1M119 01afb360
-static SubmeshName* creditsScrollSubMesh;
-// BW1W120 00e01e4c BW1M119 01afb35c
-static SubmeshName* navigationScrollSubMesh;
-// BW1W120 00e01e50 BW1M119 01afb358
-static SubmeshName* creatureScrollSubMesh;
-// BW1W120 00e01e54 BW1M119 01afb354
-static SubmeshName* villageLifeScrollSubMesh;
-// BW1W120 00e01e58 BW1M119 01afb350
-static SubmeshName* miraclesScrollSubMesh;
-// BW1W120 00e01e5c BW1M119 01afb34c
-static SubmeshName* miscScrollSubMesh;
-// BW1W120 00e01e60 BW1M119 01afb348
-static SubmeshName* historyScrollSubMesh;
 
 // BW1W120 00c27d7c BW1M119 0196dd2c
 static char* signNames[] = {
@@ -295,18 +201,18 @@ bool32_t CreditsRoom::CreditsScrollCreditsGet(CallbackData& data)
 	data.V0 = 0.0f;
 	data.U0 = 0.0f;
 	data.U1 = data.V1 = 1.0f;
-	data.Material = creditsScrollMaterial;
+	data.Material = CreditsScrollMaterial;
 	TempleRoom* room = GGame::g_game->temple->GetRoom(TEMPLE_ROOM_CREDITS);
 	if (data.ScrollAmount != 0)
 	{
-		long previousOffset = creditsScrollOffset;
-		creditsScrollOffset -= data.ScrollAmount;
-		creditsScrollOffset = TempleRoom::FindProperTextOffset(creditsScrollNumLines, creditsScrollOffset);
+		long previousOffset = CreditsScrollOffset;
+		CreditsScrollOffset -= data.ScrollAmount;
+		CreditsScrollOffset = TempleRoom::FindProperTextOffset(CreditsScrollNumLines, CreditsScrollOffset);
 		if (room->camera->ZoomProgress <= CREDITS_ROOM_SCROLL_TEXT_ZOOM_THRESHOLD)
 		{
 			MakeCreditsText(false);
 		}
-		if (creditsScrollOffset != previousOffset)
+		if (CreditsScrollOffset != previousOffset)
 		{
 			if (!scrollSoundPlayed)
 			{
@@ -344,18 +250,18 @@ bool32_t CreditsRoom::CreditsScrollNavigationGet(CallbackData& data)
 	data.V0 = 0.0f;
 	data.U0 = 0.0f;
 	data.U1 = data.V1 = 1.0f;
-	data.Material = navigationScrollMaterial;
+	data.Material = NavigationScrollMaterial;
 	TempleRoom* room = GGame::g_game->temple->GetRoom(TEMPLE_ROOM_CREDITS);
 	if (data.ScrollAmount != 0)
 	{
-		long previousOffset = navigationScrollOffset;
-		navigationScrollOffset -= data.ScrollAmount;
-		navigationScrollOffset = TempleRoom::FindProperTextOffset(navigationScrollNumLines, navigationScrollOffset);
+		long previousOffset = NavigationScrollOffset;
+		NavigationScrollOffset -= data.ScrollAmount;
+		NavigationScrollOffset = TempleRoom::FindProperTextOffset(NavigationScrollNumLines, NavigationScrollOffset);
 		if (room->camera->ZoomProgress <= CREDITS_ROOM_SCROLL_TEXT_ZOOM_THRESHOLD)
 		{
 			MakeNavigationText(false);
 		}
-		if (navigationScrollOffset != previousOffset)
+		if (NavigationScrollOffset != previousOffset)
 		{
 			if (!scrollSoundPlayed)
 			{
@@ -393,18 +299,18 @@ bool32_t CreditsRoom::CreditsScrollCreatureGet(CallbackData& data)
 	data.V0 = 0.0f;
 	data.U0 = 0.0f;
 	data.U1 = data.V1 = 1.0f;
-	data.Material = creatureScrollMaterial;
+	data.Material = CreatureScrollMaterial;
 	TempleRoom* room = GGame::g_game->temple->GetRoom(TEMPLE_ROOM_CREDITS);
 	if (data.ScrollAmount != 0)
 	{
-		long previousOffset = creatureScrollOffset;
-		creatureScrollOffset -= data.ScrollAmount;
-		creatureScrollOffset = TempleRoom::FindProperTextOffset(creatureScrollNumLines, creatureScrollOffset);
+		long previousOffset = CreatureScrollOffset;
+		CreatureScrollOffset -= data.ScrollAmount;
+		CreatureScrollOffset = TempleRoom::FindProperTextOffset(CreatureScrollNumLines, CreatureScrollOffset);
 		if (room->camera->ZoomProgress <= CREDITS_ROOM_SCROLL_TEXT_ZOOM_THRESHOLD)
 		{
 			MakeCreatureText(false);
 		}
-		if (creatureScrollOffset != previousOffset)
+		if (CreatureScrollOffset != previousOffset)
 		{
 			if (!scrollSoundPlayed)
 			{
@@ -442,18 +348,18 @@ bool32_t CreditsRoom::CreditsScrollVillageLifeGet(CallbackData& data)
 	data.V0 = 0.0f;
 	data.U0 = 0.0f;
 	data.U1 = data.V1 = 1.0f;
-	data.Material = villageLifeScrollMaterial;
+	data.Material = VillageLifeScrollMaterial;
 	TempleRoom* room = GGame::g_game->temple->GetRoom(TEMPLE_ROOM_CREDITS);
 	if (data.ScrollAmount != 0)
 	{
-		long previousOffset = villageLifeScrollOffset;
-		villageLifeScrollOffset -= data.ScrollAmount;
-		villageLifeScrollOffset = TempleRoom::FindProperTextOffset(villageLifeScrollNumLines, villageLifeScrollOffset);
+		long previousOffset = VillageLifeScrollOffset;
+		VillageLifeScrollOffset -= data.ScrollAmount;
+		VillageLifeScrollOffset = TempleRoom::FindProperTextOffset(VillageLifeScrollNumLines, VillageLifeScrollOffset);
 		if (room->camera->ZoomProgress <= CREDITS_ROOM_SCROLL_TEXT_ZOOM_THRESHOLD)
 		{
 			MakeVillageLifeText(false);
 		}
-		if (villageLifeScrollOffset != previousOffset)
+		if (VillageLifeScrollOffset != previousOffset)
 		{
 			if (!scrollSoundPlayed)
 			{
@@ -491,18 +397,18 @@ bool32_t CreditsRoom::CreditsScrollMiraclesGet(CallbackData& data)
 	data.V0 = 0.0f;
 	data.U0 = 0.0f;
 	data.U1 = data.V1 = 1.0f;
-	data.Material = miraclesScrollMaterial;
+	data.Material = MiraclesScrollMaterial;
 	TempleRoom* room = GGame::g_game->temple->GetRoom(TEMPLE_ROOM_CREDITS);
 	if (data.ScrollAmount != 0)
 	{
-		long previousOffset = miraclesScrollOffset;
-		miraclesScrollOffset -= data.ScrollAmount;
-		miraclesScrollOffset = TempleRoom::FindProperTextOffset(miraclesScrollNumLines, miraclesScrollOffset);
+		long previousOffset = MiraclesScrollOffset;
+		MiraclesScrollOffset -= data.ScrollAmount;
+		MiraclesScrollOffset = TempleRoom::FindProperTextOffset(MiraclesScrollNumLines, MiraclesScrollOffset);
 		if (room->camera->ZoomProgress <= CREDITS_ROOM_SCROLL_TEXT_ZOOM_THRESHOLD)
 		{
 			MakeMiraclesText(false);
 		}
-		if (miraclesScrollOffset != previousOffset)
+		if (MiraclesScrollOffset != previousOffset)
 		{
 			if (!scrollSoundPlayed)
 			{
@@ -540,18 +446,18 @@ bool32_t CreditsRoom::CreditsScrollMiscalaneusGet(CallbackData& data)
 	data.V0 = 0.0f;
 	data.U0 = 0.0f;
 	data.U1 = data.V1 = 1.0f;
-	data.Material = miscScrollMaterial;
+	data.Material = MiscScrollMaterial;
 	TempleRoom* room = GGame::g_game->temple->GetRoom(TEMPLE_ROOM_CREDITS);
 	if (data.ScrollAmount != 0)
 	{
-		long previousOffset = miscScrollOffset;
-		miscScrollOffset -= data.ScrollAmount;
-		miscScrollOffset = TempleRoom::FindProperTextOffset(miscScrollNumLines, miscScrollOffset);
+		long previousOffset = MiscScrollOffset;
+		MiscScrollOffset -= data.ScrollAmount;
+		MiscScrollOffset = TempleRoom::FindProperTextOffset(MiscScrollNumLines, MiscScrollOffset);
 		if (room->camera->ZoomProgress <= CREDITS_ROOM_SCROLL_TEXT_ZOOM_THRESHOLD)
 		{
 			MakeMiscText(false);
 		}
-		if (miscScrollOffset != previousOffset)
+		if (MiscScrollOffset != previousOffset)
 		{
 			if (!scrollSoundPlayed)
 			{
@@ -589,18 +495,18 @@ bool32_t CreditsRoom::CreditsScrollTextHistoryGet(CallbackData& data)
 	data.V0 = 0.0f;
 	data.U0 = 0.0f;
 	data.U1 = data.V1 = 1.0f;
-	data.Material = historyScrollMaterial;
+	data.Material = HistoryScrollMaterial;
 	TempleRoom* room = GGame::g_game->temple->GetRoom(TEMPLE_ROOM_CREDITS);
 	if (data.ScrollAmount != 0)
 	{
-		long previousOffset = historyScrollOffset;
-		historyScrollOffset -= data.ScrollAmount;
-		historyScrollOffset = TempleRoom::FindProperTextOffset(miraclesScrollNumLines, miraclesScrollOffset);
+		long previousOffset = HistoryScrollOffset;
+		HistoryScrollOffset -= data.ScrollAmount;
+		HistoryScrollOffset = TempleRoom::FindProperTextOffset(MiraclesScrollNumLines, MiraclesScrollOffset);
 		if (room->camera->ZoomProgress <= CREDITS_ROOM_SCROLL_TEXT_ZOOM_THRESHOLD)
 		{
 			MakeHistoryText(false);
 		}
-		if (historyScrollOffset != previousOffset)
+		if (HistoryScrollOffset != previousOffset)
 		{
 			if (!scrollSoundPlayed)
 			{
@@ -624,55 +530,55 @@ bool32_t CreditsRoom::CreditsScrollTextHistoryGet(CallbackData& data)
 
 void CreditsRoom::MakeCreditsText(bool32_t use_sub_mesh)
 {
-	TempleRoom::ClearText(creditsScrollText);
-	TempleRoom::AddRawText(creditsScrollText, L"Aaron Ludlow");
-	TempleRoom::AddRawText(creditsScrollText, L"Alex Evans");
-	TempleRoom::AddRawText(creditsScrollText, L"Andy Bass");
-	TempleRoom::AddRawText(creditsScrollText, L"Andy Robson");
-	TempleRoom::AddRawText(creditsScrollText, L"Catherine Tutton");
-	TempleRoom::AddRawText(creditsScrollText, L"Cathy Campos");
-	TempleRoom::AddRawText(creditsScrollText, L"Christian Bravery");
-	TempleRoom::AddRawText(creditsScrollText, L"Claire Hedley");
-	TempleRoom::AddRawText(creditsScrollText, L"Daniel Deptford");
-	TempleRoom::AddRawText(creditsScrollText, L"Eric Bailey");
-	TempleRoom::AddRawText(creditsScrollText, L"Georg Backer");
-	TempleRoom::AddRawText(creditsScrollText, L"Giles Jermy");
-	TempleRoom::AddRawText(creditsScrollText, L"James Leach");
-	TempleRoom::AddRawText(creditsScrollText, L"Jamie Durrant");
-	TempleRoom::AddRawText(creditsScrollText, L"Janice Nussey");
-	TempleRoom::AddRawText(creditsScrollText, L"Jason Hutchens");
-	TempleRoom::AddRawText(creditsScrollText, L"Jean-Claude Cottier");
-	TempleRoom::AddRawText(creditsScrollText, L"Jeremy Chatelaine");
-	TempleRoom::AddRawText(creditsScrollText, L"Joe Borthwick");
-	TempleRoom::AddRawText(creditsScrollText, L"Jonty Barnes");
-	TempleRoom::AddRawText(creditsScrollText, L"Ken Malcolm");
-	TempleRoom::AddRawText(creditsScrollText, L"Mark Healey");
-	TempleRoom::AddRawText(creditsScrollText, L"Mark Webley");
-	TempleRoom::AddRawText(creditsScrollText, L"Nathan Smethurst");
-	TempleRoom::AddRawText(creditsScrollText, L"Oliver Purkiss");
-	TempleRoom::AddRawText(creditsScrollText, L"Paul McLaughlin");
-	TempleRoom::AddRawText(creditsScrollText, L"Paul Nettleton");
-	TempleRoom::AddRawText(creditsScrollText, L"Pete Hawley");
-	TempleRoom::AddRawText(creditsScrollText, L"Peter Molyneux");
-	TempleRoom::AddRawText(creditsScrollText, L"Richard Evans");
-	TempleRoom::AddRawText(creditsScrollText, L"Russell Shaw");
-	TempleRoom::AddRawText(creditsScrollText, L"Scawen Roberts");
-	TempleRoom::AddRawText(creditsScrollText, L"Steve Jackson");
-	TempleRoom::AddRawText(creditsScrollText, L"Steve Lawrie");
-	TempleRoom::AddRawText(creditsScrollText, L"Thomas Barnet-Lamb");
-	TempleRoom::AddRawText(creditsScrollText, L"Tim Rance");
-	TempleRoom::EndText(creditsScrollText);
+	TempleRoom::ClearText(CreditsScrollText);
+	TempleRoom::AddRawText(CreditsScrollText, L"Aaron Ludlow");
+	TempleRoom::AddRawText(CreditsScrollText, L"Alex Evans");
+	TempleRoom::AddRawText(CreditsScrollText, L"Andy Bass");
+	TempleRoom::AddRawText(CreditsScrollText, L"Andy Robson");
+	TempleRoom::AddRawText(CreditsScrollText, L"Catherine Tutton");
+	TempleRoom::AddRawText(CreditsScrollText, L"Cathy Campos");
+	TempleRoom::AddRawText(CreditsScrollText, L"Christian Bravery");
+	TempleRoom::AddRawText(CreditsScrollText, L"Claire Hedley");
+	TempleRoom::AddRawText(CreditsScrollText, L"Daniel Deptford");
+	TempleRoom::AddRawText(CreditsScrollText, L"Eric Bailey");
+	TempleRoom::AddRawText(CreditsScrollText, L"Georg Backer");
+	TempleRoom::AddRawText(CreditsScrollText, L"Giles Jermy");
+	TempleRoom::AddRawText(CreditsScrollText, L"James Leach");
+	TempleRoom::AddRawText(CreditsScrollText, L"Jamie Durrant");
+	TempleRoom::AddRawText(CreditsScrollText, L"Janice Nussey");
+	TempleRoom::AddRawText(CreditsScrollText, L"Jason Hutchens");
+	TempleRoom::AddRawText(CreditsScrollText, L"Jean-Claude Cottier");
+	TempleRoom::AddRawText(CreditsScrollText, L"Jeremy Chatelaine");
+	TempleRoom::AddRawText(CreditsScrollText, L"Joe Borthwick");
+	TempleRoom::AddRawText(CreditsScrollText, L"Jonty Barnes");
+	TempleRoom::AddRawText(CreditsScrollText, L"Ken Malcolm");
+	TempleRoom::AddRawText(CreditsScrollText, L"Mark Healey");
+	TempleRoom::AddRawText(CreditsScrollText, L"Mark Webley");
+	TempleRoom::AddRawText(CreditsScrollText, L"Nathan Smethurst");
+	TempleRoom::AddRawText(CreditsScrollText, L"Oliver Purkiss");
+	TempleRoom::AddRawText(CreditsScrollText, L"Paul McLaughlin");
+	TempleRoom::AddRawText(CreditsScrollText, L"Paul Nettleton");
+	TempleRoom::AddRawText(CreditsScrollText, L"Pete Hawley");
+	TempleRoom::AddRawText(CreditsScrollText, L"Peter Molyneux");
+	TempleRoom::AddRawText(CreditsScrollText, L"Richard Evans");
+	TempleRoom::AddRawText(CreditsScrollText, L"Russell Shaw");
+	TempleRoom::AddRawText(CreditsScrollText, L"Scawen Roberts");
+	TempleRoom::AddRawText(CreditsScrollText, L"Steve Jackson");
+	TempleRoom::AddRawText(CreditsScrollText, L"Steve Lawrie");
+	TempleRoom::AddRawText(CreditsScrollText, L"Thomas Barnet-Lamb");
+	TempleRoom::AddRawText(CreditsScrollText, L"Tim Rance");
+	TempleRoom::EndText(CreditsScrollText);
 	if (use_sub_mesh)
 	{
-		creditsScrollNumLines = TempleRoom::FormatTextureForScroll(
-			creditsScrollTexture, TempleRoom::ScrollFont, creditsScrollText, creditsScrollOffset, creditsScrollSubMesh);
+		CreditsScrollNumLines = TempleRoom::FormatTextureForScroll(
+			CreditsScrollTexture, TempleRoom::ScrollFont, CreditsScrollText, CreditsScrollOffset, CreditsScrollSubMesh);
 	}
 	else
 	{
-		creditsScrollNumLines = TempleRoom::FormatTextureForScroll(creditsScrollTexture, TempleRoom::ScrollFont,
-		                                                           creditsScrollText, creditsScrollOffset, NULL);
+		CreditsScrollNumLines = TempleRoom::FormatTextureForScroll(CreditsScrollTexture, TempleRoom::ScrollFont,
+		                                                           CreditsScrollText, CreditsScrollOffset, NULL);
 	}
-	LH3DTexture* texture = creditsScrollMaterial->texture;
+	LH3DTexture* texture = CreditsScrollMaterial->texture;
 	uint32_t     textureType = texture->GetType();
 	if (textureType == LH3D_TEXTURE_TYPE_NAMED || textureType == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
 	{
@@ -682,27 +588,27 @@ void CreditsRoom::MakeCreditsText(bool32_t use_sub_mesh)
 
 void CreditsRoom::MakeNavigationText(bool32_t use_sub_mesh)
 {
-	TempleRoom::ClearText(navigationScrollText);
-	TempleRoom::AddText(navigationScrollText, HELP_TEXT_LIBRARY_ROOM_02, 0);
-	TempleRoom::AddNewLine(navigationScrollText);
-	for (uint32_t i = 0; i < NumDidYouKnowSeen[DYK_NAVIGATION]; i++)
+	TempleRoom::ClearText(NavigationScrollText);
+	TempleRoom::AddText(NavigationScrollText, HELP_TEXT_LIBRARY_ROOM_02, 0);
+	TempleRoom::AddNewLine(NavigationScrollText);
+	for (uint32_t i = 0; i < NumNavigationSeen; i++)
 	{
-		TempleRoom::AddText(navigationScrollText, NavigationSeen[i], 0);
-		TempleRoom::AddNewLine(navigationScrollText);
+		TempleRoom::AddText(NavigationScrollText, NavigationSeen[i], 0);
+		TempleRoom::AddNewLine(NavigationScrollText);
 	}
-	TempleRoom::EndText(navigationScrollText);
+	TempleRoom::EndText(NavigationScrollText);
 	if (use_sub_mesh)
 	{
-		navigationScrollNumLines =
-			TempleRoom::FormatTextureForScroll(navigationScrollTexture, TempleRoom::ScrollFont, navigationScrollText,
-		                                       navigationScrollOffset, navigationScrollSubMesh);
+		NavigationScrollNumLines =
+			TempleRoom::FormatTextureForScroll(NavigationScrollTexture, TempleRoom::ScrollFont, NavigationScrollText,
+		                                       NavigationScrollOffset, NavigationScrollSubMesh);
 	}
 	else
 	{
-		navigationScrollNumLines = TempleRoom::FormatTextureForScroll(
-			navigationScrollTexture, TempleRoom::ScrollFont, navigationScrollText, navigationScrollOffset, NULL);
+		NavigationScrollNumLines = TempleRoom::FormatTextureForScroll(
+			NavigationScrollTexture, TempleRoom::ScrollFont, NavigationScrollText, NavigationScrollOffset, NULL);
 	}
-	LH3DTexture* texture = navigationScrollMaterial->texture;
+	LH3DTexture* texture = NavigationScrollMaterial->texture;
 	uint32_t     textureType = texture->GetType();
 	if (textureType == LH3D_TEXTURE_TYPE_NAMED || textureType == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
 	{
@@ -712,27 +618,27 @@ void CreditsRoom::MakeNavigationText(bool32_t use_sub_mesh)
 
 void CreditsRoom::MakeCreatureText(bool32_t use_sub_mesh)
 {
-	TempleRoom::ClearText(creatureScrollText);
-	TempleRoom::AddText(creatureScrollText, HELP_TEXT_LIBRARY_ROOM_03, 0);
-	TempleRoom::AddNewLine(creatureScrollText);
-	for (uint32_t i = 0; i < NumDidYouKnowSeen[DYK_CREATURE]; i++)
+	TempleRoom::ClearText(CreatureScrollText);
+	TempleRoom::AddText(CreatureScrollText, HELP_TEXT_LIBRARY_ROOM_03, 0);
+	TempleRoom::AddNewLine(CreatureScrollText);
+	for (uint32_t i = 0; i < NumCreatureSeen; i++)
 	{
-		TempleRoom::AddText(creatureScrollText, CreatureSeen[i], 0);
-		TempleRoom::AddNewLine(creatureScrollText);
+		TempleRoom::AddText(CreatureScrollText, CreatureSeen[i], 0);
+		TempleRoom::AddNewLine(CreatureScrollText);
 	}
-	TempleRoom::EndText(creatureScrollText);
+	TempleRoom::EndText(CreatureScrollText);
 	if (use_sub_mesh)
 	{
-		creatureScrollNumLines =
-			TempleRoom::FormatTextureForScroll(creatureScrollTexture, TempleRoom::ScrollFont, creatureScrollText,
-		                                       creatureScrollOffset, creatureScrollSubMesh);
+		CreatureScrollNumLines =
+			TempleRoom::FormatTextureForScroll(CreatureScrollTexture, TempleRoom::ScrollFont, CreatureScrollText,
+		                                       CreatureScrollOffset, CreatureScrollSubMesh);
 	}
 	else
 	{
-		creatureScrollNumLines = TempleRoom::FormatTextureForScroll(creatureScrollTexture, TempleRoom::ScrollFont,
-		                                                            creatureScrollText, creatureScrollOffset, NULL);
+		CreatureScrollNumLines = TempleRoom::FormatTextureForScroll(CreatureScrollTexture, TempleRoom::ScrollFont,
+		                                                            CreatureScrollText, CreatureScrollOffset, NULL);
 	}
-	LH3DTexture* texture = creatureScrollMaterial->texture;
+	LH3DTexture* texture = CreatureScrollMaterial->texture;
 	uint32_t     textureType = texture->GetType();
 	if (textureType == LH3D_TEXTURE_TYPE_NAMED || textureType == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
 	{
@@ -742,27 +648,27 @@ void CreditsRoom::MakeCreatureText(bool32_t use_sub_mesh)
 
 void CreditsRoom::MakeVillageLifeText(bool32_t use_sub_mesh)
 {
-	TempleRoom::ClearText(villageLifeScrollText);
-	TempleRoom::AddText(villageLifeScrollText, HELP_TEXT_LIBRARY_ROOM_04, 0);
-	TempleRoom::AddNewLine(villageLifeScrollText);
-	for (uint32_t i = 0; i < NumDidYouKnowSeen[DYK_VILLAGE_LIFE]; i++)
+	TempleRoom::ClearText(VillageLifeScrollText);
+	TempleRoom::AddText(VillageLifeScrollText, HELP_TEXT_LIBRARY_ROOM_04, 0);
+	TempleRoom::AddNewLine(VillageLifeScrollText);
+	for (uint32_t i = 0; i < NumVillageLifeSeen; i++)
 	{
-		TempleRoom::AddText(villageLifeScrollText, VillageLifeSeen[i], 0);
-		TempleRoom::AddNewLine(villageLifeScrollText);
+		TempleRoom::AddText(VillageLifeScrollText, VillageLifeSeen[i], 0);
+		TempleRoom::AddNewLine(VillageLifeScrollText);
 	}
-	TempleRoom::EndText(villageLifeScrollText);
+	TempleRoom::EndText(VillageLifeScrollText);
 	if (use_sub_mesh)
 	{
-		villageLifeScrollNumLines =
-			TempleRoom::FormatTextureForScroll(villageLifeScrollTexture, TempleRoom::ScrollFont, villageLifeScrollText,
-		                                       villageLifeScrollOffset, villageLifeScrollSubMesh);
+		VillageLifeScrollNumLines =
+			TempleRoom::FormatTextureForScroll(VillageLifeScrollTexture, TempleRoom::ScrollFont, VillageLifeScrollText,
+		                                       VillageLifeScrollOffset, VillageLifeScrollSubMesh);
 	}
 	else
 	{
-		villageLifeScrollNumLines = TempleRoom::FormatTextureForScroll(
-			villageLifeScrollTexture, TempleRoom::ScrollFont, villageLifeScrollText, villageLifeScrollOffset, NULL);
+		VillageLifeScrollNumLines = TempleRoom::FormatTextureForScroll(
+			VillageLifeScrollTexture, TempleRoom::ScrollFont, VillageLifeScrollText, VillageLifeScrollOffset, NULL);
 	}
-	LH3DTexture* texture = villageLifeScrollMaterial->texture;
+	LH3DTexture* texture = VillageLifeScrollMaterial->texture;
 	uint32_t     textureType = texture->GetType();
 	if (textureType == LH3D_TEXTURE_TYPE_NAMED || textureType == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
 	{
@@ -772,27 +678,27 @@ void CreditsRoom::MakeVillageLifeText(bool32_t use_sub_mesh)
 
 void CreditsRoom::MakeMiraclesText(bool32_t use_sub_mesh)
 {
-	TempleRoom::ClearText(miraclesScrollText);
-	TempleRoom::AddText(miraclesScrollText, HELP_TEXT_LIBRARY_ROOM_05, 0);
-	TempleRoom::AddNewLine(miraclesScrollText);
-	for (uint32_t i = 0; i < NumDidYouKnowSeen[DYK_MIRACLES]; i++)
+	TempleRoom::ClearText(MiraclesScrollText);
+	TempleRoom::AddText(MiraclesScrollText, HELP_TEXT_LIBRARY_ROOM_05, 0);
+	TempleRoom::AddNewLine(MiraclesScrollText);
+	for (uint32_t i = 0; i < NumMiraclesSeen; i++)
 	{
-		TempleRoom::AddText(miraclesScrollText, MiraclesSeen[i], 0);
-		TempleRoom::AddNewLine(miraclesScrollText);
+		TempleRoom::AddText(MiraclesScrollText, MiraclesSeen[i], 0);
+		TempleRoom::AddNewLine(MiraclesScrollText);
 	}
-	TempleRoom::EndText(miraclesScrollText);
+	TempleRoom::EndText(MiraclesScrollText);
 	if (use_sub_mesh)
 	{
-		miraclesScrollNumLines =
-			TempleRoom::FormatTextureForScroll(miraclesScrollTexture, TempleRoom::ScrollFont, miraclesScrollText,
-		                                       miraclesScrollOffset, miraclesScrollSubMesh);
+		MiraclesScrollNumLines =
+			TempleRoom::FormatTextureForScroll(MiraclesScrollTexture, TempleRoom::ScrollFont, MiraclesScrollText,
+		                                       MiraclesScrollOffset, MiraclesScrollSubMesh);
 	}
 	else
 	{
-		miraclesScrollNumLines = TempleRoom::FormatTextureForScroll(miraclesScrollTexture, TempleRoom::ScrollFont,
-		                                                            miraclesScrollText, miraclesScrollOffset, NULL);
+		MiraclesScrollNumLines = TempleRoom::FormatTextureForScroll(MiraclesScrollTexture, TempleRoom::ScrollFont,
+		                                                            MiraclesScrollText, MiraclesScrollOffset, NULL);
 	}
-	LH3DTexture* texture = miraclesScrollMaterial->texture;
+	LH3DTexture* texture = MiraclesScrollMaterial->texture;
 	uint32_t     textureType = texture->GetType();
 	if (textureType == LH3D_TEXTURE_TYPE_NAMED || textureType == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
 	{
@@ -802,26 +708,26 @@ void CreditsRoom::MakeMiraclesText(bool32_t use_sub_mesh)
 
 void CreditsRoom::MakeMiscText(bool32_t use_sub_mesh)
 {
-	TempleRoom::ClearText(miscScrollText);
-	TempleRoom::AddText(miscScrollText, HELP_TEXT_LIBRARY_ROOM_06, 0);
-	TempleRoom::AddNewLine(miscScrollText);
-	for (uint32_t i = 0; i < NumDidYouKnowSeen[DYK_MISC]; i++)
+	TempleRoom::ClearText(MiscScrollText);
+	TempleRoom::AddText(MiscScrollText, HELP_TEXT_LIBRARY_ROOM_06, 0);
+	TempleRoom::AddNewLine(MiscScrollText);
+	for (uint32_t i = 0; i < NumMiscSeen; i++)
 	{
-		TempleRoom::AddText(miscScrollText, MiscSeen[i], 0);
-		TempleRoom::AddNewLine(miscScrollText);
+		TempleRoom::AddText(MiscScrollText, MiscSeen[i], 0);
+		TempleRoom::AddNewLine(MiscScrollText);
 	}
-	TempleRoom::EndText(miscScrollText);
+	TempleRoom::EndText(MiscScrollText);
 	if (use_sub_mesh)
 	{
-		miscScrollNumLines = TempleRoom::FormatTextureForScroll(miscScrollTexture, TempleRoom::ScrollFont,
-		                                                        miscScrollText, miscScrollOffset, miscScrollSubMesh);
+		MiscScrollNumLines = TempleRoom::FormatTextureForScroll(MiscScrollTexture, TempleRoom::ScrollFont,
+		                                                        MiscScrollText, MiscScrollOffset, MiscScrollSubMesh);
 	}
 	else
 	{
-		miscScrollNumLines = TempleRoom::FormatTextureForScroll(miscScrollTexture, TempleRoom::ScrollFont,
-		                                                        miscScrollText, miscScrollOffset, NULL);
+		MiscScrollNumLines = TempleRoom::FormatTextureForScroll(MiscScrollTexture, TempleRoom::ScrollFont,
+		                                                        MiscScrollText, MiscScrollOffset, NULL);
 	}
-	LH3DTexture* texture = miscScrollMaterial->texture;
+	LH3DTexture* texture = MiscScrollMaterial->texture;
 	uint32_t     textureType = texture->GetType();
 	if (textureType == LH3D_TEXTURE_TYPE_NAMED || textureType == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
 	{
@@ -831,9 +737,9 @@ void CreditsRoom::MakeMiscText(bool32_t use_sub_mesh)
 
 void CreditsRoom::MakeHistoryText(bool32_t use_sub_mesh)
 {
-	TempleRoom::ClearText(historyScrollText);
-	TempleRoom::AddText(historyScrollText, HELP_TEXT_LIBRARY_ROOM_07, 0);
-	TempleRoom::AddNewLine(historyScrollText);
+	TempleRoom::ClearText(HistoryScrollText);
+	TempleRoom::AddText(HistoryScrollText, HELP_TEXT_LIBRARY_ROOM_07, 0);
+	TempleRoom::AddNewLine(HistoryScrollText);
 	for (int i = 0; i < CREDITS_ROOM_HISTORY_LINES; i++)
 	{
 		HelpHistoryLine* line = GGame::g_game->help_system->GetFromHistory(HistoryPage + i);
@@ -841,79 +747,79 @@ void CreditsRoom::MakeHistoryText(bool32_t use_sub_mesh)
 		{
 			if (HistoryPage + i > 0)
 			{
-				TempleRoom::AddRawText(historyScrollText, LHSPrintfW(HelpTextDataBase::HelpTextDatabase.GetHelpText(
+				TempleRoom::AddRawText(HistoryScrollText, LHSPrintfW(HelpTextDataBase::HelpTextDatabase.GetHelpText(
 																		 HELP_TEXT_DIALOG_ADDITION_06),
 				                                                     HistoryPage + i));
 			}
 			switch (line->Narrator)
 			{
 			case HELP_TEXT_NARRATOR_GOOD_SPIRIT:
-				TempleRoom::AddRawText(historyScrollText,
+				TempleRoom::AddRawText(HistoryScrollText,
 				                       HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_131));
 				break;
 			case HELP_TEXT_NARRATOR_EVIL_SPIRIT:
-				TempleRoom::AddRawText(historyScrollText,
+				TempleRoom::AddRawText(HistoryScrollText,
 				                       HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_128));
 				break;
 			case HELP_TEXT_NARRATOR_WOMAN:
-				TempleRoom::AddRawText(historyScrollText,
+				TempleRoom::AddRawText(HistoryScrollText,
 				                       HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_18));
 				break;
 			case HELP_TEXT_NARRATOR_MAN:
-				TempleRoom::AddRawText(historyScrollText,
+				TempleRoom::AddRawText(HistoryScrollText,
 				                       HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_17));
 				break;
 			case HELP_TEXT_NARRATOR_OGRE:
-				TempleRoom::AddRawText(historyScrollText,
+				TempleRoom::AddRawText(HistoryScrollText,
 				                       HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_133));
 				break;
 			case HELP_TEXT_NARRATOR_KHAZAR:
-				TempleRoom::AddRawText(historyScrollText,
+				TempleRoom::AddRawText(HistoryScrollText,
 				                       HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_79));
 				break;
 			case HELP_TEXT_NARRATOR_LETHYS:
-				TempleRoom::AddRawText(historyScrollText,
+				TempleRoom::AddRawText(HistoryScrollText,
 				                       HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_82));
 				break;
 			case HELP_TEXT_NARRATOR_NEMESIS:
-				TempleRoom::AddRawText(historyScrollText,
+				TempleRoom::AddRawText(HistoryScrollText,
 				                       HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_95));
 				break;
 			case HELP_TEXT_NARRATOR_BOY:
-				TempleRoom::AddRawText(historyScrollText,
+				TempleRoom::AddRawText(HistoryScrollText,
 				                       HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_16));
 				break;
 			case HELP_TEXT_NARRATOR_BIG_VOICE:
-				TempleRoom::AddRawText(historyScrollText,
+				TempleRoom::AddRawText(HistoryScrollText,
 				                       HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_15));
 				break;
 			case HELP_TEXT_NARRATOR_TRAINER:
-				TempleRoom::AddRawText(historyScrollText,
+				TempleRoom::AddRawText(HistoryScrollText,
 				                       HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_134));
 				break;
 			default:
-				TempleRoom::AddRawText(historyScrollText,
+				TempleRoom::AddRawText(HistoryScrollText,
 				                       HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_135));
 				break;
 			}
-			TempleRoom::AddNewLine(historyScrollText);
-			TempleRoom::AddText(historyScrollText, line->Text, 0);
-			TempleRoom::AddNewLine(historyScrollText);
-			TempleRoom::AddNewLine(historyScrollText);
+			TempleRoom::AddNewLine(HistoryScrollText);
+			TempleRoom::AddText(HistoryScrollText, line->Text, 0);
+			TempleRoom::AddNewLine(HistoryScrollText);
+			TempleRoom::AddNewLine(HistoryScrollText);
 		}
 	}
-	TempleRoom::EndText(historyScrollText);
+	TempleRoom::EndText(HistoryScrollText);
 	if (use_sub_mesh)
 	{
-		historyScrollNumLines = TempleRoom::FormatTextureForScroll(
-			historyScrollTexture, TempleRoom::ScrollFont, historyScrollText, historyScrollOffset, historyScrollSubMesh);
+		HistoryScrollNumLines = TempleRoom::FormatTextureForScroll(
+			HistoryScrollTexture, TempleRoom::ScrollFont, HistoryScrollText, HistoryScrollOffset, HistoryScrollSubMesh);
 	}
 	else
 	{
-		historyScrollNumLines = TempleRoom::FormatTextureForScroll(historyScrollTexture, TempleRoom::ScrollFont,
-		                                                           historyScrollText, historyScrollOffset, NULL);
+		HistoryScrollNumLines = TempleRoom::FormatTextureForScroll(HistoryScrollTexture, TempleRoom::ScrollFont,
+		                                                           HistoryScrollText, HistoryScrollOffset, NULL);
 	}
-	LH3DTexture* texture = historyScrollMaterial->texture;
+	LH3DTexture* texture = HistoryScrollMaterial->texture;
 	uint32_t     textureType = texture->GetType();
 	if (textureType == LH3D_TEXTURE_TYPE_NAMED || textureType == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
 	{
@@ -929,65 +835,65 @@ void CreditsRoom::InitEngine()
 	}
 	PictureRoomBase::InitEngine();
 	HistoryPage = 0;
-	creditsScrollTexture = LH3DTexture::Create(CREDITS_ROOM_SCROLL_TEXTURE_PATH,
+	CreditsScrollTexture = LH3DTexture::Create(CREDITS_ROOM_SCROLL_TEXTURE_PATH,
 	                                           LH3D_TEXTURE_TYPE_SYSTEM_MEMORY | LH3D_TEXTURE_FLAGS_ALPHA, 0, NULL);
-	navigationScrollTexture = LH3DTexture::Create(CREDITS_ROOM_SCROLL_TEXTURE_PATH,
+	NavigationScrollTexture = LH3DTexture::Create(CREDITS_ROOM_SCROLL_TEXTURE_PATH,
 	                                              LH3D_TEXTURE_TYPE_SYSTEM_MEMORY | LH3D_TEXTURE_FLAGS_ALPHA, 0, NULL);
-	creatureScrollTexture = LH3DTexture::Create(CREDITS_ROOM_SCROLL_TEXTURE_PATH,
+	CreatureScrollTexture = LH3DTexture::Create(CREDITS_ROOM_SCROLL_TEXTURE_PATH,
 	                                            LH3D_TEXTURE_TYPE_SYSTEM_MEMORY | LH3D_TEXTURE_FLAGS_ALPHA, 0, NULL);
-	historyScrollTexture = LH3DTexture::Create(CREDITS_ROOM_SCROLL_TEXTURE_PATH,
+	HistoryScrollTexture = LH3DTexture::Create(CREDITS_ROOM_SCROLL_TEXTURE_PATH,
 	                                           LH3D_TEXTURE_TYPE_SYSTEM_MEMORY | LH3D_TEXTURE_FLAGS_ALPHA, 0, NULL);
-	villageLifeScrollTexture = LH3DTexture::Create(CREDITS_ROOM_SCROLL_TEXTURE_PATH,
+	VillageLifeScrollTexture = LH3DTexture::Create(CREDITS_ROOM_SCROLL_TEXTURE_PATH,
 	                                               LH3D_TEXTURE_TYPE_SYSTEM_MEMORY | LH3D_TEXTURE_FLAGS_ALPHA, 0, NULL);
-	miraclesScrollTexture = LH3DTexture::Create(CREDITS_ROOM_SCROLL_TEXTURE_PATH,
+	MiraclesScrollTexture = LH3DTexture::Create(CREDITS_ROOM_SCROLL_TEXTURE_PATH,
 	                                            LH3D_TEXTURE_TYPE_SYSTEM_MEMORY | LH3D_TEXTURE_FLAGS_ALPHA, 0, NULL);
-	miscScrollTexture = LH3DTexture::Create(CREDITS_ROOM_SCROLL_TEXTURE_PATH,
+	MiscScrollTexture = LH3DTexture::Create(CREDITS_ROOM_SCROLL_TEXTURE_PATH,
 	                                        LH3D_TEXTURE_TYPE_SYSTEM_MEMORY | LH3D_TEXTURE_FLAGS_ALPHA, 0, NULL);
-	creditsScrollMaterial =
-		LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA, creditsScrollTexture);
-	navigationScrollMaterial = LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA,
-	                                                      navigationScrollTexture);
-	creatureScrollMaterial =
-		LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA, creatureScrollTexture);
-	historyScrollMaterial =
-		LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA, historyScrollTexture);
-	villageLifeScrollMaterial = LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA,
-	                                                       villageLifeScrollTexture);
-	miraclesScrollMaterial =
-		LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA, miraclesScrollTexture);
-	miscScrollMaterial =
-		LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA, miscScrollTexture);
+	CreditsScrollMaterial =
+		LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA, CreditsScrollTexture);
+	NavigationScrollMaterial = LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA,
+	                                                      NavigationScrollTexture);
+	CreatureScrollMaterial =
+		LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA, CreatureScrollTexture);
+	HistoryScrollMaterial =
+		LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA, HistoryScrollTexture);
+	VillageLifeScrollMaterial = LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA,
+	                                                       VillageLifeScrollTexture);
+	MiraclesScrollMaterial =
+		LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA, MiraclesScrollTexture);
+	MiscScrollMaterial =
+		LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA, MiscScrollTexture);
 
 	SubmeshNameData* submeshNames = reinterpret_cast<SubmeshNameData*>(inner_room->Mesh->GetNameData());
 	for (uint32_t submeshIndex = 0; submeshIndex < submeshNames->Count; submeshIndex++)
 	{
 		if (!_stricmp("LH_SCROLL_LIB01", submeshNames->Names[submeshIndex].Name))
 		{
-			creditsScrollSubMesh = &submeshNames->Names[submeshIndex];
+			CreditsScrollSubMesh = &submeshNames->Names[submeshIndex];
 		}
 		if (!_stricmp("LH_SCROLL_LIB02", submeshNames->Names[submeshIndex].Name))
 		{
-			navigationScrollSubMesh = &submeshNames->Names[submeshIndex];
+			NavigationScrollSubMesh = &submeshNames->Names[submeshIndex];
 		}
 		if (!_stricmp("LH_SCROLL_LIB03", submeshNames->Names[submeshIndex].Name))
 		{
-			creatureScrollSubMesh = &submeshNames->Names[submeshIndex];
+			CreatureScrollSubMesh = &submeshNames->Names[submeshIndex];
 		}
 		if (!_stricmp("LH_SCROLL_LIB04", submeshNames->Names[submeshIndex].Name))
 		{
-			villageLifeScrollSubMesh = &submeshNames->Names[submeshIndex];
+			VillageLifeScrollSubMesh = &submeshNames->Names[submeshIndex];
 		}
 		if (!_stricmp("LH_SCROLL_LIB05", submeshNames->Names[submeshIndex].Name))
 		{
-			miraclesScrollSubMesh = &submeshNames->Names[submeshIndex];
+			MiraclesScrollSubMesh = &submeshNames->Names[submeshIndex];
 		}
 		if (!_stricmp("LH_SCROLL_LIB06", submeshNames->Names[submeshIndex].Name))
 		{
-			miscScrollSubMesh = &submeshNames->Names[submeshIndex];
+			MiscScrollSubMesh = &submeshNames->Names[submeshIndex];
 		}
 		if (!_stricmp("LH_SCROLL_LIB07", submeshNames->Names[submeshIndex].Name))
 		{
-			historyScrollSubMesh = &submeshNames->Names[submeshIndex];
+			HistoryScrollSubMesh = &submeshNames->Names[submeshIndex];
 		}
 	}
 	MakeCreditsText(false);
@@ -1005,76 +911,76 @@ void CreditsRoom::CloseEngine()
 	if (EngineInitialised)
 	{
 		PictureRoomBase::CloseEngine();
-		if (creditsScrollTexture != NULL)
+		if (CreditsScrollTexture != NULL)
 		{
-			creditsScrollTexture->Release();
+			CreditsScrollTexture->Release();
 		}
-		if (navigationScrollTexture != NULL)
+		if (NavigationScrollTexture != NULL)
 		{
-			navigationScrollTexture->Release();
+			NavigationScrollTexture->Release();
 		}
-		if (creatureScrollTexture != NULL)
+		if (CreatureScrollTexture != NULL)
 		{
-			creatureScrollTexture->Release();
+			CreatureScrollTexture->Release();
 		}
-		if (historyScrollTexture != NULL)
+		if (HistoryScrollTexture != NULL)
 		{
-			historyScrollTexture->Release();
+			HistoryScrollTexture->Release();
 		}
-		if (villageLifeScrollTexture != NULL)
+		if (VillageLifeScrollTexture != NULL)
 		{
-			villageLifeScrollTexture->Release();
+			VillageLifeScrollTexture->Release();
 		}
-		if (miraclesScrollTexture != NULL)
+		if (MiraclesScrollTexture != NULL)
 		{
-			miraclesScrollTexture->Release();
+			MiraclesScrollTexture->Release();
 		}
-		if (miscScrollTexture != NULL)
+		if (MiscScrollTexture != NULL)
 		{
-			miscScrollTexture->Release();
+			MiscScrollTexture->Release();
 		}
-		creditsScrollTexture = NULL;
-		navigationScrollTexture = NULL;
-		creatureScrollTexture = NULL;
-		historyScrollTexture = NULL;
-		villageLifeScrollTexture = NULL;
-		miraclesScrollTexture = NULL;
-		miscScrollTexture = NULL;
-		if (creditsScrollMaterial != NULL)
+		CreditsScrollTexture = NULL;
+		NavigationScrollTexture = NULL;
+		CreatureScrollTexture = NULL;
+		HistoryScrollTexture = NULL;
+		VillageLifeScrollTexture = NULL;
+		MiraclesScrollTexture = NULL;
+		MiscScrollTexture = NULL;
+		if (CreditsScrollMaterial != NULL)
 		{
-			creditsScrollMaterial->texture = NULL;
+			CreditsScrollMaterial->texture = NULL;
 		}
-		if (navigationScrollMaterial != NULL)
+		if (NavigationScrollMaterial != NULL)
 		{
-			navigationScrollMaterial->texture = NULL;
+			NavigationScrollMaterial->texture = NULL;
 		}
-		if (creatureScrollMaterial != NULL)
+		if (CreatureScrollMaterial != NULL)
 		{
-			creatureScrollMaterial->texture = NULL;
+			CreatureScrollMaterial->texture = NULL;
 		}
-		if (historyScrollMaterial != NULL)
+		if (HistoryScrollMaterial != NULL)
 		{
-			historyScrollMaterial->texture = NULL;
+			HistoryScrollMaterial->texture = NULL;
 		}
-		if (villageLifeScrollMaterial != NULL)
+		if (VillageLifeScrollMaterial != NULL)
 		{
-			villageLifeScrollMaterial->texture = NULL;
+			VillageLifeScrollMaterial->texture = NULL;
 		}
-		if (miraclesScrollMaterial != NULL)
+		if (MiraclesScrollMaterial != NULL)
 		{
-			miraclesScrollMaterial->texture = NULL;
+			MiraclesScrollMaterial->texture = NULL;
 		}
-		if (miscScrollMaterial != NULL)
+		if (MiscScrollMaterial != NULL)
 		{
-			miscScrollMaterial->texture = NULL;
+			MiscScrollMaterial->texture = NULL;
 		}
-		creditsScrollMaterial = NULL;
-		navigationScrollMaterial = NULL;
-		creatureScrollMaterial = NULL;
-		historyScrollMaterial = NULL;
-		villageLifeScrollMaterial = NULL;
-		miraclesScrollMaterial = NULL;
-		miscScrollMaterial = NULL;
+		CreditsScrollMaterial = NULL;
+		NavigationScrollMaterial = NULL;
+		CreatureScrollMaterial = NULL;
+		HistoryScrollMaterial = NULL;
+		VillageLifeScrollMaterial = NULL;
+		MiraclesScrollMaterial = NULL;
+		MiscScrollMaterial = NULL;
 	}
 }
 
@@ -1092,9 +998,9 @@ bool32_t CreditsRoom::HasDidYouKnowBeenSeen(unsigned long script_id, DYK_CATEGOR
 	switch (category)
 	{
 	case DYK_NAVIGATION:
-		if (NumDidYouKnowSeen[DYK_NAVIGATION] < CREDITS_ROOM_DYK_MAX)
+		if (NumNavigationSeen < CREDITS_ROOM_DYK_MAX)
 		{
-			for (unsigned int i = 0; i < NumDidYouKnowSeen[DYK_NAVIGATION]; i++)
+			for (unsigned int i = 0; i < NumNavigationSeen; i++)
 			{
 				if (NavigationSeen[i] == script_id)
 				{
@@ -1104,9 +1010,9 @@ bool32_t CreditsRoom::HasDidYouKnowBeenSeen(unsigned long script_id, DYK_CATEGOR
 		}
 		break;
 	case DYK_CREATURE:
-		if (NumDidYouKnowSeen[DYK_CREATURE] < CREDITS_ROOM_DYK_MAX)
+		if (NumCreatureSeen < CREDITS_ROOM_DYK_MAX)
 		{
-			for (unsigned int i = 0; i < NumDidYouKnowSeen[DYK_CREATURE]; i++)
+			for (unsigned int i = 0; i < NumCreatureSeen; i++)
 			{
 				if (CreatureSeen[i] == script_id)
 				{
@@ -1116,9 +1022,9 @@ bool32_t CreditsRoom::HasDidYouKnowBeenSeen(unsigned long script_id, DYK_CATEGOR
 		}
 		break;
 	case DYK_VILLAGE_LIFE:
-		if (NumDidYouKnowSeen[DYK_VILLAGE_LIFE] < CREDITS_ROOM_DYK_MAX)
+		if (NumVillageLifeSeen < CREDITS_ROOM_DYK_MAX)
 		{
-			for (unsigned int i = 0; i < NumDidYouKnowSeen[DYK_VILLAGE_LIFE]; i++)
+			for (unsigned int i = 0; i < NumVillageLifeSeen; i++)
 			{
 				if (VillageLifeSeen[i] == script_id)
 				{
@@ -1128,9 +1034,9 @@ bool32_t CreditsRoom::HasDidYouKnowBeenSeen(unsigned long script_id, DYK_CATEGOR
 		}
 		break;
 	case DYK_MIRACLES:
-		if (NumDidYouKnowSeen[DYK_MIRACLES] < CREDITS_ROOM_DYK_MAX)
+		if (NumMiraclesSeen < CREDITS_ROOM_DYK_MAX)
 		{
-			for (unsigned int i = 0; i < NumDidYouKnowSeen[DYK_MIRACLES]; i++)
+			for (unsigned int i = 0; i < NumMiraclesSeen; i++)
 			{
 				if (MiraclesSeen[i] == script_id)
 				{
@@ -1140,9 +1046,9 @@ bool32_t CreditsRoom::HasDidYouKnowBeenSeen(unsigned long script_id, DYK_CATEGOR
 		}
 		break;
 	case DYK_MISC:
-		if (NumDidYouKnowSeen[DYK_MISC] < CREDITS_ROOM_DYK_MAX)
+		if (NumMiscSeen < CREDITS_ROOM_DYK_MAX)
 		{
-			for (unsigned int i = 0; i < NumDidYouKnowSeen[DYK_MISC]; i++)
+			for (unsigned int i = 0; i < NumMiscSeen; i++)
 			{
 				if (MiscSeen[i] == script_id)
 				{
@@ -1160,73 +1066,73 @@ void CreditsRoom::AddDidYouKnow(unsigned long script_id, DYK_CATEGORY category)
 	switch (category)
 	{
 	case DYK_NAVIGATION:
-		if (NumDidYouKnowSeen[DYK_NAVIGATION] < CREDITS_ROOM_DYK_MAX)
+		if (NumNavigationSeen < CREDITS_ROOM_DYK_MAX)
 		{
-			for (unsigned int i = 0; i < NumDidYouKnowSeen[DYK_NAVIGATION]; i++)
+			for (unsigned int i = 0; i < NumNavigationSeen; i++)
 			{
 				if (NavigationSeen[i] == script_id)
 				{
 					return;
 				}
 			}
-			NavigationSeen[NumDidYouKnowSeen[DYK_NAVIGATION]] = script_id;
-			NumDidYouKnowSeen[DYK_NAVIGATION]++;
+			NavigationSeen[NumNavigationSeen] = script_id;
+			NumNavigationSeen++;
 		}
 		break;
 	case DYK_CREATURE:
-		if (NumDidYouKnowSeen[DYK_CREATURE] < CREDITS_ROOM_DYK_MAX)
+		if (NumCreatureSeen < CREDITS_ROOM_DYK_MAX)
 		{
-			for (unsigned int i = 0; i < NumDidYouKnowSeen[DYK_CREATURE]; i++)
+			for (unsigned int i = 0; i < NumCreatureSeen; i++)
 			{
 				if (CreatureSeen[i] == script_id)
 				{
 					return;
 				}
 			}
-			CreatureSeen[NumDidYouKnowSeen[DYK_CREATURE]] = script_id;
-			NumDidYouKnowSeen[DYK_CREATURE]++;
+			CreatureSeen[NumCreatureSeen] = script_id;
+			NumCreatureSeen++;
 		}
 		break;
 	case DYK_VILLAGE_LIFE:
-		if (NumDidYouKnowSeen[DYK_VILLAGE_LIFE] < CREDITS_ROOM_DYK_MAX)
+		if (NumVillageLifeSeen < CREDITS_ROOM_DYK_MAX)
 		{
-			for (unsigned int i = 0; i < NumDidYouKnowSeen[DYK_VILLAGE_LIFE]; i++)
+			for (unsigned int i = 0; i < NumVillageLifeSeen; i++)
 			{
 				if (VillageLifeSeen[i] == script_id)
 				{
 					return;
 				}
 			}
-			VillageLifeSeen[NumDidYouKnowSeen[DYK_VILLAGE_LIFE]] = script_id;
-			NumDidYouKnowSeen[DYK_VILLAGE_LIFE]++;
+			VillageLifeSeen[NumVillageLifeSeen] = script_id;
+			NumVillageLifeSeen++;
 		}
 		break;
 	case DYK_MIRACLES:
-		if (NumDidYouKnowSeen[DYK_MIRACLES] < CREDITS_ROOM_DYK_MAX)
+		if (NumMiraclesSeen < CREDITS_ROOM_DYK_MAX)
 		{
-			for (unsigned int i = 0; i < NumDidYouKnowSeen[DYK_MIRACLES]; i++)
+			for (unsigned int i = 0; i < NumMiraclesSeen; i++)
 			{
 				if (MiraclesSeen[i] == script_id)
 				{
 					return;
 				}
 			}
-			MiraclesSeen[NumDidYouKnowSeen[DYK_MIRACLES]] = script_id;
-			NumDidYouKnowSeen[DYK_MIRACLES]++;
+			MiraclesSeen[NumMiraclesSeen] = script_id;
+			NumMiraclesSeen++;
 		}
 		break;
 	case DYK_MISC:
-		if (NumDidYouKnowSeen[DYK_MISC] < CREDITS_ROOM_DYK_MAX)
+		if (NumMiscSeen < CREDITS_ROOM_DYK_MAX)
 		{
-			for (unsigned int i = 0; i < NumDidYouKnowSeen[DYK_MISC]; i++)
+			for (unsigned int i = 0; i < NumMiscSeen; i++)
 			{
 				if (MiscSeen[i] == script_id)
 				{
 					return;
 				}
 			}
-			MiscSeen[NumDidYouKnowSeen[DYK_MISC]] = script_id;
-			NumDidYouKnowSeen[DYK_MISC]++;
+			MiscSeen[NumMiscSeen] = script_id;
+			NumMiscSeen++;
 		}
 		break;
 	}
@@ -1234,28 +1140,83 @@ void CreditsRoom::AddDidYouKnow(unsigned long script_id, DYK_CATEGORY category)
 
 void CreditsRoom::DYKSave(GameOSFile& file)
 {
-	file.WriteArray(NavigationSeen, NumDidYouKnowSeen[DYK_NAVIGATION]);
-	file.WriteIt(NumDidYouKnowSeen[DYK_NAVIGATION]);
-	file.WriteArray(CreatureSeen, NumDidYouKnowSeen[DYK_CREATURE]);
-	file.WriteIt(NumDidYouKnowSeen[DYK_CREATURE]);
-	file.WriteArray(VillageLifeSeen, NumDidYouKnowSeen[DYK_VILLAGE_LIFE]);
-	file.WriteIt(NumDidYouKnowSeen[DYK_VILLAGE_LIFE]);
-	file.WriteArray(MiraclesSeen, NumDidYouKnowSeen[DYK_MIRACLES]);
-	file.WriteIt(NumDidYouKnowSeen[DYK_MIRACLES]);
-	file.WriteArray(MiscSeen, NumDidYouKnowSeen[DYK_MISC]);
-	file.WriteIt(NumDidYouKnowSeen[DYK_MISC]);
+	file.WriteArray(NavigationSeen, NumNavigationSeen);
+	file.WriteIt(NumNavigationSeen);
+	file.WriteArray(CreatureSeen, NumCreatureSeen);
+	file.WriteIt(NumCreatureSeen);
+	file.WriteArray(VillageLifeSeen, NumVillageLifeSeen);
+	file.WriteIt(NumVillageLifeSeen);
+	file.WriteArray(MiraclesSeen, NumMiraclesSeen);
+	file.WriteIt(NumMiraclesSeen);
+	file.WriteArray(MiscSeen, NumMiscSeen);
+	file.WriteIt(NumMiscSeen);
 }
 
 void CreditsRoom::DYKLoad(GameOSFile& file)
 {
 	file.ReadArray(NavigationSeen);
-	file.ReadIt(NumDidYouKnowSeen[DYK_NAVIGATION]);
+	file.ReadIt(NumNavigationSeen);
 	file.ReadArray(CreatureSeen);
-	file.ReadIt(NumDidYouKnowSeen[DYK_CREATURE]);
+	file.ReadIt(NumCreatureSeen);
 	file.ReadArray(VillageLifeSeen);
-	file.ReadIt(NumDidYouKnowSeen[DYK_VILLAGE_LIFE]);
+	file.ReadIt(NumVillageLifeSeen);
 	file.ReadArray(MiraclesSeen);
-	file.ReadIt(NumDidYouKnowSeen[DYK_MIRACLES]);
+	file.ReadIt(NumMiraclesSeen);
 	file.ReadArray(MiscSeen);
-	file.ReadIt(NumDidYouKnowSeen[DYK_MISC]);
+	file.ReadIt(NumMiscSeen);
 }
+
+int                 CreditsRoom::HistoryPage = 0;
+LH3DTexture*        CreditsRoom::CreditsScrollTexture;
+LH3DTexture*        CreditsRoom::NavigationScrollTexture;
+LH3DTexture*        CreditsRoom::CreatureScrollTexture;
+LH3DTexture*        CreditsRoom::HistoryScrollTexture;
+LH3DTexture*        CreditsRoom::VillageLifeScrollTexture;
+LH3DTexture*        CreditsRoom::MiraclesScrollTexture;
+LH3DTexture*        CreditsRoom::MiscScrollTexture;
+LH3DMaterial*       CreditsRoom::NavigationScrollMaterial;
+LH3DMaterial*       CreditsRoom::CreditsScrollMaterial;
+LH3DMaterial*       CreditsRoom::CreatureScrollMaterial;
+LH3DMaterial*       CreditsRoom::VillageLifeScrollMaterial;
+LH3DMaterial*       CreditsRoom::MiraclesScrollMaterial;
+LH3DMaterial*       CreditsRoom::MiscScrollMaterial;
+LH3DMaterial*       CreditsRoom::HistoryScrollMaterial;
+SubmeshName*        CreditsRoom::CreditsScrollSubMesh = NULL;
+SubmeshName*        CreditsRoom::NavigationScrollSubMesh = NULL;
+SubmeshName*        CreditsRoom::CreatureScrollSubMesh = NULL;
+SubmeshName*        CreditsRoom::VillageLifeScrollSubMesh = NULL;
+SubmeshName*        CreditsRoom::MiraclesScrollSubMesh = NULL;
+SubmeshName*        CreditsRoom::MiscScrollSubMesh = NULL;
+SubmeshName*        CreditsRoom::HistoryScrollSubMesh = NULL;
+uint32_t            CreditsRoom::NumNavigationSeen = 0;
+uint32_t            CreditsRoom::NavigationSeen[CREDITS_ROOM_DYK_MAX];
+uint32_t            CreditsRoom::NumCreatureSeen = 0;
+uint32_t            CreditsRoom::CreatureSeen[CREDITS_ROOM_DYK_MAX];
+uint32_t            CreditsRoom::NumVillageLifeSeen = 0;
+uint32_t            CreditsRoom::VillageLifeSeen[CREDITS_ROOM_DYK_MAX];
+uint32_t            CreditsRoom::NumMiraclesSeen = 0;
+uint32_t            CreditsRoom::MiraclesSeen[CREDITS_ROOM_DYK_MAX];
+uint32_t            CreditsRoom::NumMiscSeen = 0;
+uint32_t            CreditsRoom::MiscSeen[CREDITS_ROOM_DYK_MAX];
+wchar_t             CreditsRoom::CreditsScrollText[CREDITS_ROOM_TEXT_SIZE];
+long                CreditsRoom::CreditsScrollOffset = 0;
+unsigned long       CreditsRoom::CreditsScrollNumLines = 0;
+wchar_t             CreditsRoom::NavigationScrollText[CREDITS_ROOM_TEXT_SIZE];
+long                CreditsRoom::NavigationScrollOffset = 0;
+unsigned long       CreditsRoom::NavigationScrollNumLines = 0;
+wchar_t             CreditsRoom::MiraclesScrollText[CREDITS_ROOM_TEXT_SIZE];
+long                CreditsRoom::MiraclesScrollOffset = 0;
+unsigned long       CreditsRoom::MiraclesScrollNumLines = 0;
+wchar_t             CreditsRoom::CreatureScrollText[CREDITS_ROOM_TEXT_SIZE];
+long                CreditsRoom::CreatureScrollOffset = 0;
+unsigned long       CreditsRoom::CreatureScrollNumLines = 0;
+wchar_t             CreditsRoom::VillageLifeScrollText[CREDITS_ROOM_TEXT_SIZE];
+long                CreditsRoom::VillageLifeScrollOffset = 0;
+unsigned long       CreditsRoom::VillageLifeScrollNumLines = 0;
+wchar_t             CreditsRoom::MiscScrollText[CREDITS_ROOM_TEXT_SIZE];
+long                CreditsRoom::MiscScrollOffset = 0;
+unsigned long       CreditsRoom::MiscScrollNumLines = 0;
+wchar_t             CreditsRoom::HistoryScrollText[CREDITS_ROOM_TEXT_SIZE];
+long                CreditsRoom::HistoryScrollOffset = 0;
+unsigned long       CreditsRoom::HistoryScrollNumLines = 0;
+CREDITS_ROOM_SCROLL CreditsRoom::SelectedScroll = CREDITS_ROOM_SCROLL_NONE;
