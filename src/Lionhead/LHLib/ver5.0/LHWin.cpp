@@ -33,30 +33,44 @@ CP5DLL   LHSystem::Glove;
 bool32_t LHSystem::GloveActive;
 #endif
 
-static HANDLE          AppEvent;
-static HCURSOR         ArrowCursor;
-static HCURSOR         AppCursor;
+// BW1W120 00e8c0cc BW1M119 null
+static HANDLE AppEvent;
+// BW1W120 00e8c0d0 BW1M119 011c2a5c (LHCombined Release)
+static HCURSOR ArrowCursor;
+// BW1W120 00e8c0d4 BW1M119 null
+static HCURSOR AppCursor;
+// BW1W120 00e8c0d8 BW1M119 null
 static TRACKMOUSEEVENT TrackMouseEventInfo;
-static HACCEL          Accel;
+// BW1W120 00e8c0e8 BW1M119 null
+static HACCEL Accel;
 // BW1W120 00e8c0ec BW1M119 01388044 (LHCombined Release)
-HANDLE       AltTabObject = NULL;
-HMENU        LHMSWindowMenuHandle = NULL;
-HWND         LHMSWindowHandle = NULL;
-bool         ignore_mouse_thread = false;
-bool         ignore_special_mouse_moves = false;
-bool         turn_off_mouse_move_flag = false;
-static bool  AltTabPending = false;
-int          bAppMinimized = false;
+HANDLE AltTabObject = NULL;
+// BW1W120 00e8c0f0 BW1M119 01388048 (LHCombined Release)
+HMENU LHMSWindowMenuHandle = NULL;
+// BW1W120 00e8c0f4 BW1M119 0138804c (LHCombined Release)
+HWND LHMSWindowHandle = NULL;
+bool ignore_mouse_thread = false;
+// BW1W120 00e8c0f9 BW1M119 01388059 (LHCombined Release)
+bool ignore_special_mouse_moves = false;
+// BW1W120 00e8c0fa BW1M119 0138805a (LHCombined Release)
+bool turn_off_mouse_move_flag = false;
+// BW1W120 00e8c0fb BW1M119 011c2a60 (LHCombined Release)
+static bool AltTabPending = false;
+// BW1W120 00e8c0fc BW1M119 01388054 (LHCombined Release)
+int bAppMinimized = false;
+// BW1W120 00e8c100 BW1M119 01388050 (LHCombined Release)
 int          bAppResizing = false;
 slim::TbIME* slim::TbIME::Instance = NULL;
 // BW1W120 00e8c108 BW1M119 01388040 (LHCombined Release)
-bool        QuitMousePoll = false;
+bool QuitMousePoll = false;
+// BW1W120 00e8c109 BW1M119 null
 static bool TerminateRequested = false;
 void(__stdcall* UserMessageCallback)(unsigned long, unsigned long, unsigned long) = NULL;
 // BW1W120 00e8c110 BW1M119 01369174 (LHCombined Release)
 int              PublicInKey;
 CRITICAL_SECTION KeyboardControl;
 
+// BW1W120 00c311a4 BW1M119 011de844 (LHCombined Release)
 bool special_wheel_flag = true;
 // Whether the game window is the active application (WM_ACTIVATEAPP).
 // BW1W120 00c311a8 BW1M119 011de848 (LHCombined Release)
@@ -67,6 +81,7 @@ static int gTrackingMouse = 1;
 // UK-layout scancode -> ASCII; low half unshifted, high half shifted
 // (0x9C = 'GBP'). Zero rows cover keypad/function/extended scancodes with no character.
 // clang-format off
+// BW1W120 00c3122c BW1M119 011db7a4 (LHCombined Release)
 char LHKeyToAsciiTable[LH_KEY_TO_ASCII_TABLE_SIZE] = {
 	0,    0,    '1',  '2',  '3',    '4',  '5',  '6',  '7',  '8',  '9',  '0',  '-',  '=',  '\b', '\t',
 	'q',  'w',  'e',  'r',  't',    'y',  'u',  'i',  'o',  'p',  '[',  ']',  0,    0,    'a',  's',
@@ -277,6 +292,7 @@ void MouseInputThreadProc(void* arg)
 // and forward the new position to the mouse.
 void LHProcessMouseMove(HWND wnd, long position, unsigned long time)
 {
+	// BW1W120 00e8c0c0 BW1M119 011c2a58 (LHCombined Release)
 	static unsigned long lastTime;
 	if (!lastTime)
 		lastTime = time;
@@ -569,7 +585,8 @@ inline LHSurface* GetMouseSurface()
 
 LRESULT CALLBACK LHMSWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
-	LRESULT     result;
+	LRESULT result;
+	// BW1W120 00e8c0c4 BW1M119 null
 	static UINT queryCancelAutoPlay = RegisterWindowMessageA("QueryCancelAutoPlay");
 
 	// Does the IME wrapper want to handle this message?

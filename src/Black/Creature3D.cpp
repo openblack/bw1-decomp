@@ -78,21 +78,31 @@
 #define LH3D_CREATURE_FIGHT_QUEUE_ACTION_MASK 0x3fff
 
 // Size of a route-planner square in world units.
+// BW1W120 008cf098 BW1M119 01619f1c
 const float RouteSquareSize = 80.0f;
 // Fraction of the arena radius beyond which stepping further out is refused.
+// BW1W120 008cf09c BW1M119 01619eac
 const float ArenaEdgeFraction = 0.8f;
 // Radius of the impact search around the striking bone, as a fraction of the standing height.
+// BW1W120 008cf0a0 BW1M119 01619e6c
 const float ImpactSampleRadius = 0.2f;
 // Eye size per unit of creature size and extra head/eye scale (DrawNow).
+// BW1W120 008cf0a4 BW1M119 01619e14
 const float EyeSizeScale = 0.1f;
+// BW1W120 008cf0a8 BW1M119 inlined
 const float Const_8cf0a8 = 3000.0f;
+// BW1W120 008cf0ac BW1M119 inlined
 const float Const_8cf0ac = 15000.0f;
 // Strength of the blood colouring (ColourIntersectionPoint) in UpdateBlood and MorphTexture.
+// BW1W120 008cf0b0 BW1M119 01619e80
 const float BloodColourStrength = 0.75f;
 // Ticks a bruise of each type lasts while it heals.
+// BW1W120 008cf0b4 BW1M119 01619810
 const int BruiseHealTimes[8] = {32, 64, 64, 64, 64, 64, 64, 1};
 // Time step (seconds per game turn) and acceleration of a creature moving along its route (ProcessMoveStraight).
+// BW1W120 008cf0d4 BW1M119 inlined
 const float MoveTimeStep = 0.1f;
+// BW1W120 008cf0d8 BW1M119 inlined
 const float MoveAcceleration = 12.0f;
 
 inline float GCamera::GetDistance(const LHPoint& point)
@@ -104,7 +114,9 @@ inline float GCamera::GetDistance(const LHPoint& point)
 
 float LH3DCreature::FightSpeed = 1.1f;
 
-static int     NumObjectsEncountered;
+// BW1W120 00c641b0 BW1M119 01a829ec
+static int NumObjectsEncountered;
+// BW1W120 00c641b4 BW1M119 01a829f0
 static Object* ObjectsEncountered[16];
 
 float LH3DCreature::GetFightMul()
@@ -200,6 +212,7 @@ void LH3DCreature::PrepareAnims(float param_1, float param_2)
 
 void LH3DCreature::CycleLookCounter()
 {
+	// BW1W120 00c64208 BW1M119 null
 	static int counter;
 	if (++counter == 3)
 	{
@@ -220,13 +233,17 @@ void AddToVectorOfMovingLiving(Living* living, float time, LHPoint* pos)
 	}
 }
 
+// BW1W120 00c64198 BW1M119 01a829d4
 static LH3DColor BruiseColours[3];
+// BW1W120 00c641a4 BW1M119 01a829e0
 static LH3DColor BloodColours[3];
 LH3DCreature*    LH3DCreature::SparklingCreature;
-bool32_t         AlwaysSetLookPoint;
-bool32_t         LH3DCreature::LastFightIntersectionPending;
+// BW1W120 00c64210 BW1M119 01a829cc
+bool32_t AlwaysSetLookPoint;
+bool32_t LH3DCreature::LastFightIntersectionPending;
 // Set by CheckKeepInArenaRule while it steps the creature back into the arena, so that StartFightAction does not
 // refuse the step.
+// BW1W120 00c64214 BW1M119 01a829bc
 static bool32_t ForcedArenaStep;
 
 LH3DCreature::LH3DCreature(LH3DCreature& other, const LHPoint& pos, void* param_3)
@@ -1706,6 +1723,7 @@ void LH3DCreature::UpdateTime(int time)
 			GetBoite();
 		}
 	}
+	// BW1W120 009d06f0 BW1M119 016d47dc
 	static float CameraExclusionScale = 1.35f;
 	// The position is read without any inline call (an inline accessor inside the by-value argument is not
 	// expanded here), so the original probably named an LHPoint member of LHMatrix directly.
@@ -2148,6 +2166,7 @@ long LH3DCreature::GetStartState(LHPoint& param_1, LHPoint& param_2)
 
 LHPoint* LH3DCreature::GetDestination()
 {
+	// BW1W120 00c64188 BW1M119 01a829c0
 	static LHPoint destination;
 	destination.Set(RpFollow->Dest.x, 0.0f, RpFollow->Dest.y);
 	return &destination;
@@ -2650,6 +2669,7 @@ bool32_t LH3DCreature::StartObjectRemoveAction(long action)
 // Names of the physical actions for the creature statistics display ("PhysicalAction: %s" in
 // Creature::DisplayStatistics). The list predates most of LH3D_CREATURE_STATE and only matches it up to
 // FINISH_DANCE.
+// BW1W120 009d06f4 BW1M119 0175861c
 char PhysicalActionNames[38][64] = {
 	"Standing",    "Moving",     "StartStatic", "DoStatic",     "FinishStatic", "StartDance", "DoDance",
 	"FinishDance", "Individual", "ObjectKeep",  "ObjectRemove", "Throwing",     "PickingUp",  "Destruction",
@@ -3374,6 +3394,7 @@ void LH3DCreature::DrawTestTattoo(long slot)
 		info.Type = 0;
 		info.Slot = slot;
 		// A 64x64 white image with an "L" in it, with its four mip levels.
+		// BW1W120 00c64218 BW1M119 null
 		static unsigned char* testImage = NULL;
 		if (!testImage)
 		{
@@ -5736,6 +5757,7 @@ void LH3DCreature::DoBlendedAction()
 			LHPoint              pos = rock->Pos.GetLHPoint();
 			LH_SamplePlayOptions options;
 			options.Bank = GGlobal::Global.audio->GetBank(AUDIO_SFX_BANK_TYPE_IN_GAME);
+			// BW1W120 00c6421c BW1M119 016d47d4
 			static unsigned long rockTap;
 			options.SampleNumber = LH_SAMPLE_G_ROCKTAP_01_C2 + rockTap;
 			if (++rockTap == 4)
@@ -5763,6 +5785,7 @@ void LH3DCreature::DoBlendedAction()
 			LHPoint              pos = ActionObject->Pos.GetLHPoint();
 			LH_SamplePlayOptions options;
 			options.Bank = GGlobal::Global.audio->GetBank(AUDIO_SFX_BANK_TYPE_IN_GAME);
+			// BW1W120 00c64220 BW1M119 016d47cc
 			static unsigned long squashAnimal;
 			options.SampleNumber = LH_SAMPLE_G_SQUASHANIMAL_01 + squashAnimal;
 			if (++squashAnimal == 3)
@@ -6444,7 +6467,9 @@ uint32_t LH3DCreature::AddForDrawing()
 
 void LH3DCreature::DrawNow()
 {
+	// BW1W120 00c64224 BW1M119 016d47c4
 	static LH3DObject* eyeball;
+	// BW1W120 00c64228 BW1M119 016d47bc
 	static LH3DObject* eyelid;
 
 	bool32_t selected = false;

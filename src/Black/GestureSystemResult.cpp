@@ -17,6 +17,7 @@
 #include "GestureConstants.h"
 #include "PSysGesture.h" /* For UR_GesturingRecognised::TransformedRegion */
 
+// BW1W120 00bef308 BW1M119 null
 static char* GestureNames[] = {
 	"None",
 	"Spiral",

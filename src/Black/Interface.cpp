@@ -173,8 +173,10 @@ void __stdcall sparklecbstub(LiquidParticleGroup* group, unsigned long data)
 			return;
 		}
 	}
+	// BW1W120 00d17d14 BW1M119 016d4a3c
 	static LH3DSprite* sprite = NULL;
-	static float       angle = 0.0f;
+	// BW1W120 00d17d18 BW1M119 016d4a34
+	static float angle = 0.0f;
 	angle += LH3DTech::GetGameTimeInc() * INTERFACE_SPARKLE_ROTATION_SPEED;
 	angle = angle_correct(angle);
 	if (sprite == NULL)
@@ -220,6 +222,7 @@ void GInterface::DoGestureVisual(bool start_immersion)
 		StartImmersion(IMMERSION_EFFECT_TYPE_GESTURE_SUCCESS, IMM_EFFECT_DONT_CHANGE);
 	}
 	GGame::g_game->gesture_system->Reset();
+	// BW1W120 00bf1af8 BW1M119 016d4a2c
 	static float delay = INTERFACE_GESTURE_RECOGNISE_DELAY;
 	GestureRecogniseDelay = delay;
 }
@@ -957,7 +960,9 @@ void GInterface::ProcessPowerUpSystem()
 #ifdef VERSION_BW1W130
 			if (LHSystem::GloveActive && LHSystem::Glove.m_P5Devices->m_byButtons[2])
 			{
-				static bool  ready = true;
+				// BW1W120 null BW1M119 null
+				static bool ready = true;
+				// BW1W120 null BW1M119 null
 				static DWORD pressedTime = 0;
 				if (ready)
 				{
