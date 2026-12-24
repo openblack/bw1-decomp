@@ -1117,8 +1117,8 @@ void PuzzleGame::Process()
 				{
 					if (j != i)
 					{
-						TotemHeights[j] =
-							(GetTotemLinkTable()[i][j] * change + TotemHeights[j]) % (PUZZLE_TOTEM_GOAL_HEIGHT + 1);
+						TotemHeights[j] = (GetTotemLinkTable()[i].HeightChange[j] * change + TotemHeights[j]) %
+						                  (PUZZLE_TOTEM_GOAL_HEIGHT + 1);
 					}
 				}
 				for (j = 0; j < PUZZLE_TOTEM_COUNT; j++)
@@ -1970,18 +1970,19 @@ void PuzzleGame::InitTotem()
 }
 
 // BW1W120 0093a820 BW1M119 015fd580
-static const int TotemLinkTable1[PUZZLE_TOTEM_COUNT][PUZZLE_TOTEM_COUNT] = {
-	{0, 4, 0, 0, 0, 2}, {0, 0, 0, 0, 0, 0}, {1, 1, 0, 2, 0, 0},
-	{0, 0, 1, 0, 0, 0}, {0, 0, 0, 0, 0, 1}, {0, 3, 0, 1, 0, 0},
+static const TotemLinks TotemLinkTable1[PUZZLE_TOTEM_COUNT] = {
+	{{0, 4, 0, 0, 0, 2}}, {{0, 0, 0, 0, 0, 0}}, {{1, 1, 0, 2, 0, 0}},
+	{{0, 0, 1, 0, 0, 0}}, {{0, 0, 0, 0, 0, 1}}, {{0, 3, 0, 1, 0, 0}},
 };
 
 // BW1W120 0093a8b0 BW1M119 015fd610
-static const int TotemLinkTable2[PUZZLE_TOTEM_COUNT][PUZZLE_TOTEM_COUNT] = {
-	{1, 0, 0, 0, 0, 3}, {1, 1, 1, 1, 0, 0}, {1, 1, 0, 0, 0, 0},
-	{1, 1, 1, 0, 1, 0}, {1, 1, 1, 0, 0, 0}, {2, 0, 0, 0, 0, 1},
+static const TotemLinks TotemLinkTable2[PUZZLE_TOTEM_COUNT] = {
+	{{1, 0, 0, 0, 0, 3}}, {{1, 1, 1, 1, 0, 0}}, {{1, 1, 0, 0, 0, 0}},
+	{{1, 1, 1, 0, 1, 0}}, {{1, 1, 1, 0, 0, 0}}, {{2, 0, 0, 0, 0, 1}},
 };
 
-const int (*PuzzleGame::GetTotemLinkTable()) [PUZZLE_TOTEM_COUNT] {
+const TotemLinks* PuzzleGame::GetTotemLinkTable()
+{
 	switch (GameType)
 	{
 	case SCRIPT_PUZZLE_GAME_TYPE_TOTEM_1:
