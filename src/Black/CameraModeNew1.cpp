@@ -843,13 +843,14 @@ void CameraModeNew1::ProcessKeyMovement(uint16_t key)
 	}
 	if (horizontal != 0 || vertical != 0)
 	{
-		float   forward = vertical;
-		float   zoom = (forward + 300.0f) * (1.0f / 300);
-		LHPoint origin = Controller.Origin;
-		LHPoint focus = Controller.FocusSmoother.Destination;
-		float   heading = Controller.Heading.Destination;
-		float   distance = Controller.Distance.Destination;
-		float   pitch = Controller.Pitch.Destination;
+		float   zoom = (vertical + 300.0f) / 300.0f;
+		LHPoint origin;
+		LHPoint focus;
+		origin = Controller.Origin;
+		focus = Controller.FocusSmoother.Destination;
+		float distance = Controller.Distance.Destination;
+		float heading = Controller.Heading.Destination;
+		float pitch = Controller.Pitch.Destination;
 		if (key & LH_MOD_CTRL)
 		{
 			heading += horizontal * PI_F / LHSys.screen.width;
@@ -859,43 +860,34 @@ void CameraModeNew1::ProcessKeyMovement(uint16_t key)
 		else if (key & LH_MOD_SHIFT)
 		{
 			heading += horizontal * PI_F / LHSys.screen.width;
-			float newPitch = pitch - forward * CameraFollowKeySpeed;
-			pitch = newPitch > CameraFollowMinPitch
-			            ? (newPitch < CameraFollowMaxPitch ? newPitch : CameraFollowMaxPitch)
-			            : CameraFollowMinPitch;
+			pitch = CLAMPED(pitch - vertical * CameraFollowKeySpeed, CameraFollowMinPitch, CameraFollowMaxPitch);
 			focus = Controller.FocusSmoother.Destination;
 		}
 		else if (!(key & LH_MOD_ALT))
 		{
-			float height = (origin.y - LH3DIsland::GetAltitude(LH3DMapCoords(origin.x, origin.z))) * 3.0f;
+			float height = (origin.y - LH3DIsland::GetAltitude(origin)) * 3.0f;
 			if (height < 30.0f)
 			{
 				height = 30.0f;
 			}
 			double slope = tan(pitch);
-			slope = slope > 0.2f ? (slope < 2.0 ? slope : 2.0) : 0.2f;
-			LHPoint move(-horizontal * height * 0.001f, 0.0f, forward * height * 0.001f / slope);
-			float   angle = -(HALF_PI_F - heading);
-			float   cosAngle = cos(angle);
-			float   sinAngle = sin(angle);
-			float   x = move.x;
-			move.x = cosAngle * x + -sinAngle * move.z;
-			move.z = cosAngle * move.z + sinAngle * x;
+			slope = CLAMPED(slope, 0.2f, 2.0);
+			LHPoint  move(-horizontal * height * 0.001f, 0.0f, vertical * height * 0.001f / slope);
+			LHMatrix rotation;
+			rotation.SetRotationY(-(HALF_PI_F - heading));
+			rotation.TransformVector(move);
 			origin.Add(move);
 			focus.Add(move);
 		}
-		focus.y = max(focus.y, LH3DIsland::GetAltitude(LH3DMapCoords(focus.x, focus.z)) + 1.0f);
+		focus.y = max(focus.y, LH3DIsland::GetAltitude(focus) + 1.0f);
 		if (RotateAboutOrigin)
 		{
 			float turn = heading - Controller.Heading.Destination;
 			heading -= turn + turn;
-			float   angle = -turn;
-			float   cosAngle = cos(angle);
-			float   sinAngle = sin(angle);
+			LHMatrix rotation;
+			rotation.SetRotationY(-turn);
 			LHPoint offset = focus - origin;
-			float   x = offset.x;
-			offset.x = cosAngle * x + -sinAngle * offset.z;
-			offset.z = cosAngle * offset.z + sinAngle * x;
+			rotation.TransformVector(offset);
 			focus = origin + offset;
 		}
 		Controller.FocusSmoother.Destination = focus;
