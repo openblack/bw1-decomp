@@ -4493,14 +4493,27 @@ uint32_t Creature::CountNumberOfHitsInQueue()
 	uint32_t      hits = 0;
 	for (int i = 0; i < creature3d->FightQueueSize; i++)
 	{
+#ifdef VERSION_BW1WCI
+		if (creature3d->FightQueue[i] != CTR_HIT_BLOCK)
+#else
 		if (creature3d->FightQueue[i] == CTR_HIT_HIGH || creature3d->FightQueue[i] == CTR_HIT_MIDDLE ||
 		    creature3d->FightQueue[i] == CTR_HIT_LOW)
+#endif
 		{
 			hits++;
 		}
 	}
 	return hits;
 }
+
+#ifdef VERSION_BW1WCI
+void Creature::ClearFightQueue()
+{
+	LH3DCreature* creature3d = GetCreature3D();
+	creature3d->FightQueueSize = 0;
+	creature3d->NumFightIntersections = 0;
+}
+#endif
 
 bool32_t Creature::CreatureMustAvoid(Creature* creature)
 {
@@ -4795,7 +4808,11 @@ float Creature::ReduceLife(float value, GPlayer* player)
 	{
 		creature3d->FightHealth -= value;
 		creature3d->FightHealth = max(0.0f, creature3d->FightHealth);
+#ifdef VERSION_BW1WCI
+		if (creature3d->FightHealth <= 0.0f && !GGame::g_game->script->FightLock)
+#else
 		if (creature3d->FightHealth <= 0.0f)
+#endif
 		{
 			{
 				Creature*       opponent = creature3d->FightCreature->creature;
