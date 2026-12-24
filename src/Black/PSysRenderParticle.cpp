@@ -53,6 +53,7 @@
 #include <Lionhead/LH3DLib/development/LH3DZSorter.h> /* For LH3DZSorter::NewZObject */
 #include "Rand.h"                                     /* For GRand::LocalRand */
 #include "GameInfo.h"
+#include "Landscape.h"
 
 void DrawOffset::SetRefPos(const LHPoint& pos, float amount) {}
 
@@ -777,6 +778,7 @@ void GJMesh::CopyGJMesh(const GJMesh& source, GJMesh* dest)
 
 void GJPrimitive::ComputeNormalsFromTriangles()
 {
+	// BW1W120 00d4edd8 BW1M119 01b42b00
 	static GJVector<long> vertexCounts;
 	vertexCounts.SetSize(Positions.GetSize());
 	vertexCounts.FillWith(0);
@@ -1118,39 +1120,30 @@ char* RenderParticleGameObject::GetDebugText()
 
 void RenderParticleGameObject::StopFlying()
 {
-	if (GameObject.Pointer)
+	if (GameObject.Get() != NULL && GameObject.IsValid())
 	{
-		if (GameObject.IsValid())
-		{
-			float yaw, pitch, roll;
-			Matrix.GetYXZ(&yaw, &pitch, &roll);
-			GameObject->SetXYZAngles(pitch, yaw, roll);
-			Object* object = GameObject.Get();
-			object->Pos.SetX(Matrix.GetPos().x);
-			object->Pos.SetZ(Matrix.GetPos().z);
-			object->Pos.SetAltitude(0.0f);
-			GameObject->Pos.altitude = 0.0f;
-			GameObject->EndPhysics(NULL, true);
-			GameObject->GameThing::Flags &= ~GAME_THING_FLAG_PSYS_FLYING;
-		}
+		float yaw, pitch, roll;
+		Matrix.GetYXZ(&yaw, &pitch, &roll);
+		GameObject->SetXYZAngles(pitch, yaw, roll);
+		GLandscape::ConvertLandscapePointToMapCoord(Matrix.GetPos(), GameObject.Get()->Pos);
+		GameObject.Get()->Pos.SetAltitude(0.0f);
+		GameObject->EndPhysics(NULL, true);
+		GameObject->GameThing::Flags &= ~GAME_THING_FLAG_PSYS_FLYING;
 	}
 }
 
 RenderParticleGameObject::~RenderParticleGameObject()
 {
-	if (GameObject.Pointer)
+	if (GameObject.Get() != NULL && GameObject.IsValid())
 	{
-		if (GameObject.IsValid())
+		if (KillLiving && GameObject->IsLiving())
 		{
-			if (KillLiving && GameObject->IsLiving())
-			{
-				StopFlying();
-				GameObject->DestroyedByEffect(Player, 1.0f);
-			}
-			else
-			{
-				GameObject->ToBeDeleted(false);
-			}
+			StopFlying();
+			GameObject->DestroyedByEffect(Player, 1.0f);
+		}
+		else
+		{
+			GameObject->ToBeDeleted(false);
 		}
 	}
 }
@@ -1190,16 +1183,14 @@ void RenderParticleGameObject::SetGameObject(AtomCore* core, Object* object)
 void RenderParticleGameObject::GameUpdate(AtomCore* core)
 {
 	Matrix = core->LastDrawPosInfo.Transform;
-	if (GameObject.Pointer)
+	if (GameObject.Get() == NULL)
 	{
-		GameObject.IsValid();
+		return;
 	}
-	if (GameObject.Pointer)
+	GameObject.IsValid();
+	if (GameObject.Get() != NULL && !(GameObject.Get()->Flags & GAME_THING_WITH_POS_FLAG_IN_MAP))
 	{
-		if (!(GameObject.Get()->Flags & GAME_THING_WITH_POS_FLAG_IN_MAP))
-		{
-			GameObject.Get()->Pos = MapCoords(Matrix.GetPos());
-		}
+		GameObject.Get()->Pos = MapCoords(Matrix.GetPos());
 	}
 }
 
@@ -1389,10 +1380,12 @@ RenderParticleVolBlendMesh::~RenderParticleVolBlendMesh()
 	}
 }
 
+// BW1W120 00d4ee10 BW1M119 null
 static int    Unused1 = 0;
 LH3DSprite*   GoldenShower::Sprite = NULL;
 LH3DMaterial* GoldenShower::Material = NULL;
-static int    Unused2 = 0;
+// BW1W120 00d4ee1c BW1M119 null
+static int Unused2 = 0;
 
 GoldenShower* GoldenShower::Create()
 {
@@ -1451,8 +1444,11 @@ void GoldenShower::AddDrawing()
 	                                  LH3DTech::GetValueForZSorter(point), 0);
 }
 
+// BW1W120 00938ec8 BW1M119 01656838
 const float GoldenShowerRise = -20.0f;
+// BW1W120 00938ecc BW1M119 0165683c
 const float GoldenShowerStartSize = 2.0f;
+// BW1W120 00938ed0 BW1M119 01656840
 const float GoldenShowerEndSize = 1.2f;
 
 void GoldenShower::Draw()
@@ -1491,7 +1487,7 @@ void GoldenShower::Draw()
 			}
 			Sprite->colour = LH3DColor((uint8_t)(int)(Alpha * fade) << 24 | LH3D_COLOR_RGB_MASK);
 			uint8_t frame = (sparkle.Age / GOLDEN_SHOWER_FRAME_TIME + (j + FrameOffset)) % GOLDEN_SHOWER_FRAME_COUNT;
-			Sprite->SetFrame(frame);
+			Sprite->SetOffset(frame);
 			Sprite->SetRotation(sparkle.Angle);
 			Sprite->Draw();
 		}
