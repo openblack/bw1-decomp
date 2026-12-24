@@ -2392,6 +2392,11 @@ add_relocations:
     type: x86_abs32
     target: '?getline@std@@YAAAV?$basic_istream@DU?$char_traits@D@std@@@1@AAV21@AAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@D@Z'
     addend: 0x226
+# Temple::Update stops one past the last entry in RoomDoors.
+  - source: 0x00798EF8
+    type: x86_abs32
+    target: '?RoomDoors@Temple@@2PAHA'
+    addend: 0x1C
 # UniverseRoom::~UniverseRoom's jump to PictureRoomBase::~PictureRoomBase (dtk leaves it unrelocated).
   - source: 0x007A1EA7
     type: x86_rel32

@@ -2729,6 +2729,11 @@ add_relocations:
     type: x86_abs32
     target: '?g_circle@GWater@@2PAUCircle@1@A'
     addend: 0xE00C
+# Temple::Update stops one past the last entry in RoomDoors.
+  - source: 0x0071AC34
+    type: x86_abs32
+    target: '?RoomDoors@Temple@@2PAHA'
+    addend: 0x1C
 # libcpmt's string.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list.
   - source: 0x00729250
     type: x86_abs32
