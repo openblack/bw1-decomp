@@ -56,6 +56,11 @@
 #include <string.h>  /* For strlen */
 #include <windows.h> /* For max, min */
 
+#if defined(VERSION_BW1W100) || defined(VERSION_BW1W110) || defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - ((line) < 1179 ? 0 : 1))
+#endif
+
 #define TREE_WIND_ANGLE             0.0
 #define TREE_SWAY_SPEED_CHANGE_TIME 2000
 #define TREE_SWAY_PHASE_PER_FRAME   0.035f
@@ -168,12 +173,7 @@ void Tree::CallVirtualFunctionsForCreation(const MapCoords& coords)
 	Game3dObject->SetDynamicLighting(false);
 	Game3dObject->SetShadowOnTextureChroma(true);
 	Game3dObject->SetCastDynamicShadow(false);
-	float         scale = GetScale();
-	float         yAngle = GetYAngle();
-	Game3DObject* object = Game3dObject;
-	LHPoint       point;
-	GLandscape::ConvertMapCoordToLandscapePoint(coords, point);
-	object->LH3DObject::SetPosition(point, yAngle, scale);
+	SetPositionOnMap(Game3dObject, coords, GetYAngle(), GetScale());
 	Game3dObject->SetPaper(true);
 	AngleIndex = (int)(GetYAngle() * (TREE_NUM_ANGLES / TWO_PI) + 0.5f);
 	Game3dObject->importance = -0.1f;
@@ -280,8 +280,7 @@ void Tree::Draw()
 			{
 				LHPoint direction = Game3dObject->matrix.GetPos();
 				direction -= flyingPos;
-				direction *= InverseSquareRoot(direction.x * direction.x + direction.y * direction.y +
-				                               direction.z * direction.z);
+				direction *= InverseSquareRoot(direction.GetSquareNorm());
 				LHPoint  down(0.0f, -1.0f, 0.0f);
 				float    angle = LH3DMath::GetYAngle(&down, &direction) + HALF_PI_F;
 				float    bend = 1.0f - (TREE_BEND_MIN + distance * (radius - TREE_BEND_MIN) / radius) / radius;
@@ -740,41 +739,43 @@ uint32_t Tree::ApplyThisToObject(GInterfaceStatus* status, Object* object, Gestu
 	WorshipTotem* totem = dynamic_cast<WorshipTotem*>(object);
 	if (totem != NULL)
 	{
-		if (!(Flags & GAME_THING_WITH_POS_FLAG_INDESTRUCTIBLE))
+		if (Flags & GAME_THING_WITH_POS_FLAG_INDESTRUCTIBLE)
 		{
-			float        sacrifice = GetSacrificeValue();
-			WorshipSite* site = totem->Site.Get();
-			sacrifice *= GetLife();
-			site->ChantStore += sacrifice;
-			site->TotalSacrificeValue += sacrifice;
-			GoolooGooloo(this);
-			ToBeDeleted(false);
-			if (status != NULL)
-			{
-				LHPoint              pos = status->GetHandPos();
-				LH_SamplePlayOptions options;
-				options.Bank = GGlobal::Global.audio->AudioBanks[AUDIO_SFX_BANK_TYPE_IN_GAME];
-				options.SampleNumber = LH_SAMPLE_G_SACRIFICE_01;
-				options.AttachedObject = this;
-				options.Positional = true;
-				options.XPos = pos.x;
-				options.YPos = pos.y;
-				options.ZPos = pos.z;
-				options.Follow = false;
-				GGlobal::Global.audio->PlaySoundEffect(&options);
-			}
-			if (status == GGame::g_game->MyInterfaceStatus())
-			{
-				ValueSpinner* spinner = NEW(976) ValueSpinner;
-				char          text[12];
-				sprintf(text, "%3.0f", sacrifice);
-				LH3DColor colour(255, 0, 0);
-				LHPoint   pos = GGame::g_game->MyInterface()->GetHandRenderCollidePos().GetLHPoint();
-				spinner->Init(pos, CHAR2WCHAR(text), colour);
-			}
-			return GAME_RETURNS_RESOURCE_TAKEN;
+			return GAME_RETURNS_NONE;
 		}
-		return GAME_RETURNS_NONE;
+		float        sacrifice = GetSacrificeValue();
+		WorshipSite* site = totem->Site.Get();
+		sacrifice *= GetLife();
+		site->ChantStore += sacrifice;
+		site->TotalSacrificeValue += sacrifice;
+		GoolooGooloo(this);
+		ToBeDeleted(false);
+		if (status != NULL)
+		{
+			LHPoint              pos = status->GetHandPos();
+			LH_SamplePlayOptions options;
+			options.Bank = GGlobal::Global.audio->AudioBanks[AUDIO_SFX_BANK_TYPE_IN_GAME];
+			options.SampleNumber = LH_SAMPLE_G_SACRIFICE_01;
+			options.AttachedObject = this;
+			options.Positional = true;
+			options.XPos = pos.x;
+			options.YPos = pos.y;
+			options.ZPos = pos.z;
+			options.Follow = false;
+			GGlobal::Global.audio->PlaySoundEffect(&options);
+		}
+		if (status == GGame::g_game->MyInterfaceStatus())
+		{
+			ValueSpinner* spinner = NEW(976) ValueSpinner;
+			char          text[16];
+			sprintf(text, "%3.0f", sacrifice);
+			{
+				LH3DColor color(255, 0, 0);
+				LHPoint*  point = &GGame::g_game->MyInterface()->GetHandRenderCollidePos().GetLHPoint();
+				spinner->Init(*point, CHAR2WCHAR(text), color);
+			}
+		}
+		return GAME_RETURNS_RESOURCE_TAKEN;
 	}
 	if (object != NULL && object->IsResourceStore(RESOURCE_TYPE_WOOD) &&
 	    object->DeleteObjectAndTakeResource(this, status))
@@ -912,9 +913,11 @@ float Tree::Grow(float amount, bool instant, bool raise_target)
 			float         currentScale = GetScale();
 			float         yAngle = GetYAngle();
 			Game3DObject* object = Game3dObject;
-			LHPoint       point;
-			GLandscape::ConvertMapCoordToLandscapePoint(Pos, point);
-			object->LH3DObject::SetPosition(point, yAngle, currentScale);
+			{
+				LHPoint point;
+				GLandscape::ConvertMapCoordToLandscapePoint(Pos, point);
+				object->LH3DObject::SetPosition(point, yAngle, currentScale);
+			}
 		}
 	}
 	return GetScale() - scale;
