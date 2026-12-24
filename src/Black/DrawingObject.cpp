@@ -1037,12 +1037,8 @@ void MultiMapFixed::DrawBuilding(Game3DObject* object)
 
 void Object::DrawObjectOnFire()
 {
-	FireEffect*   fire = GetFireEffect();
-	uint32_t      specular = fire->GetFireEffectSpecularColor();
-	uint32_t      color = fire->GetFireEffectCharingColor();
-	Game3DObject* object = Game3dObject;
-	object->CombineColorFromPos(color, specular);
-	object->AddForDrawing(this);
+	FireEffect* fire = GetFireEffect();
+	DrawWithColor(this, fire->GetFireEffectCharingColor(), fire->GetFireEffectSpecularColor());
 	DrawFireEffect();
 }
 
@@ -1898,9 +1894,7 @@ void Living::DrawScale(float scale)
 	}
 	else if (*(uint32_t*)&SpecularColor != 0)
 	{
-		Game3DObject* object = Game3dObject;
-		object->CombineColorFromPos(0xFFFFFFFF, *(uint32_t*)&SpecularColor);
-		object->AddForDrawing(this);
+		DrawWithColor(this, 0xFFFFFFFF, SpecularColor.GetColor());
 	}
 	else if (IsPoisoned())
 	{
@@ -1930,9 +1924,7 @@ void Living::DrawScaleWithPlayerColor(float scale)
 	}
 	else
 	{
-		Game3DObject* object = Game3dObject;
-		object->CombineColorFromPos(0xFFFFFFFF, *(uint32_t*)&SpecularColor);
-		object->AddForDrawing(this);
+		DrawWithColor(this, 0xFFFFFFFF, SpecularColor.GetColor());
 	}
 }
 
@@ -2156,11 +2148,7 @@ void PileFood::Draw()
 
 		if (IsPoisoned() && GetFireEffect() == NULL)
 		{
-			uint32_t      specular = GetPoisonSpecular();
-			uint32_t      color = GetPoisonColor();
-			Game3DObject* game3dObject = Game3dObject;
-			game3dObject->CombineColorFromPos(color, specular);
-			game3dObject->AddForDrawing(this);
+			DrawWithColor(this, GetPoisonColor(), GetPoisonSpecular());
 		}
 		else
 		{
@@ -2201,9 +2189,7 @@ void Animal::Draw()
 	}
 	else
 	{
-		Game3DObject* object = Game3dObject;
-		object->CombineColorFromPos(0xFFFFFFFF, *(uint32_t*)&SpecularColor);
-		object->AddForDrawing(this);
+		DrawWithColor(this, 0xFFFFFFFF, SpecularColor.GetColor());
 	}
 	if (angle != 0.0f)
 	{
@@ -2230,19 +2216,13 @@ void SpellWolf::Draw()
 	FireEffect* fire = GetFireEffect();
 	if (fire != NULL)
 	{
-		uint32_t      color = Game3dObject->color;
-		uint32_t      charing = fire->GetFireEffectCharingColor();
-		uint32_t      specular = fire->GetFireEffectSpecularColor();
-		Game3DObject* object = Game3dObject;
-		object->CombineColorFromPos(GJUtils::ModulateColor(color, charing), specular);
-		object->AddForDrawing(this);
+		DrawWithColor(this, GJUtils::ModulateColor(Game3dObject->color, fire->GetFireEffectCharingColor()),
+		              fire->GetFireEffectSpecularColor());
 		DrawFireEffect();
 	}
 	else
 	{
-		Game3DObject* object = Game3dObject;
-		object->CombineColorFromPos(object->color, *(uint32_t*)&SpecularColor);
-		object->AddForDrawing(this);
+		DrawWithColor(this, Game3dObject->color, SpecularColor.GetColor());
 	}
 	if (angle != 0.0f)
 	{
