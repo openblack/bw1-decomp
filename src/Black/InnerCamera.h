@@ -14,6 +14,7 @@
 struct InnerRoom;
 struct LH3DCamera;
 struct LH3DMesh;
+enum TempleRoomsEnum;
 
 #define INNER_CAMERA_NEAR_CLIP 0.2f
 
@@ -25,6 +26,14 @@ enum INNER_CAMERA_STATE
 	INNER_CAMERA_STATE_FOCUSED = 4,
 };
 
+enum INNER_CAMERA_DOOR_PHASE
+{
+	INNER_CAMERA_DOOR_PHASE_START = 0,
+	INNER_CAMERA_DOOR_PHASE_OPENING = 1,
+	INNER_CAMERA_DOOR_PHASE_COMPLETE = 2,
+	INNER_CAMERA_DOOR_PHASE_SKIPPED = 3,
+};
+
 enum INNER_CAMERA_HIT
 {
 	INNER_CAMERA_HIT_NONE = -1,
@@ -33,12 +42,14 @@ enum INNER_CAMERA_HIT
 
 struct InnerCamera
 {
-	Zoomer3d    ZoomerPos;
-	Zoomer3d    ZoomerFoc;
-	uint32_t    State;
-	uint32_t    field_0x128;
-	int32_t     HighlightedDoor;
-	int         TargetRoom;
+	Zoomer3d ZoomerPos;
+	Zoomer3d ZoomerFoc;
+
+	uint32_t                State;
+	INNER_CAMERA_DOOR_PHASE DoorPhase;
+	int32_t                 HighlightedDoor;
+	TempleRoomsEnum         TargetRoom;
+
 	uint32_t    PrevMouseMessage;
 	uint32_t    RightButtonDown;
 	uint32_t    ClickHitType;

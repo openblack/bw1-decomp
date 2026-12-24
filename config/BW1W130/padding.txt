@@ -6378,6 +6378,12 @@
 0x007944a2 padding_bytes 059c94ca00ffffffff5b83c40cc3  # PictureRoom
 0x007944e4 padding_bytes 24045052e8e1b00000c20800  # PictureRoom
 0x00794534 padding_bytes 00c7059c30e800e9a4ffffff  # PictureRoom
+0x0079888B call_rel32 0x004034F9  # Temple
+0x0079893B call_rel32 0x004034F9  # Temple
+0x0079895B call_rel32 0x004034F9  # Temple
+0x00798C29 padding_bytes ff52245ec20c00  # Temple
+0x00799654 padding_bytes 7c891dd072eb00e9c5ffffff  # Temple
+0x00799712 padding_bytes 8b41203b411c750389e934ffffff  # Temple
 0x007A1CDB call_rel32 0x004034F9  # UniverseRoom
 0x007A1D05 copy_run 0x007A1CDB  # UniverseRoom
 0x007A1E63 copy_run 0x007A1D03  # UniverseRoom
