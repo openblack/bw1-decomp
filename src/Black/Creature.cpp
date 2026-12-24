@@ -4196,15 +4196,59 @@ void Creature::TakeSnapshotIfPriorityIsSufficient(float priority, CREATURE_ACTIO
 
 static wchar_t SnapshotName[0x200];
 
+#ifdef VERSION_BW1WCI
+void Creature::TakeSnapshot(float priority, CREATURE_ACTION action, long position)
+#else
 void Creature::TakeSnapshot(float priority, CREATURE_ACTION action)
+#endif
 {
+#ifndef VERSION_BW1WCI
 	uint32_t index = Snapshots.count;
+#endif
 	swprintf(SnapshotName, L" %s",
 	         HelpTextDataBase::HelpTextDatabase.GetHelpText(mind->agenda.CurrentPlan.CreatureDesire +
 	                                                        HELP_TEXT_CREATURE_CURRENT_DESIRE_01));
+#ifndef VERSION_BW1WCI
 	CreatureRoom::TakeScreenShot(index, SnapshotName);
+#endif
 	SnapshotData* snapshot = NEW(4459) SnapshotData(priority, physical->GetAge(), action);
+#ifdef VERSION_BW1WCI
+	if (position == -1)
+	{
+		Snapshots.AddToLast(snapshot);
+	}
+	else if (position == 0)
+	{
+		Snapshots.Add(snapshot);
+	}
+	else
+	{
+		LHLinkedNode<SnapshotData*>* previous = Snapshots.GetNodeAtPosition(position - 1);
+		LHLinkedNode<SnapshotData*>* entry = new LHLinkedNode<SnapshotData*>(snapshot, previous->next.Get());
+		if (entry != NULL)
+		{
+			previous->next.Set(entry);
+			Snapshots.count++;
+		}
+	}
+	int index = 0;
+	for (LHLinkedNode<SnapshotData*>* node = Snapshots.GetStart();; node = node->next.Get())
+	{
+		if (node == NULL)
+		{
+			index = -1;
+			break;
+		}
+		if (node->payload == snapshot)
+		{
+			break;
+		}
+		index++;
+	}
+	CreatureRoom::TakeScreenShot(index, SnapshotName);
+#else
 	Snapshots.AddToLast(snapshot);
+#endif
 }
 
 void Creature::RemoveSnapshot(SnapshotData* snapshot)

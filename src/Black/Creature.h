@@ -2533,8 +2533,13 @@ public:
 	void ConsiderTakingSnapshot();
 	// BW1W120 0047bbe0 BW1M119 011db100
 	void TakeSnapshotIfPriorityIsSufficient(float priority, CREATURE_ACTION action);
+#ifdef VERSION_BW1WCI
+	// BW1WCI 00486900 BW1MCI119 011f1770
+	void TakeSnapshot(float priority, CREATURE_ACTION action, long position = -1);
+#else
 	// BW1W120 0047bc50 BW1M119 011dae60
 	void TakeSnapshot(float priority, CREATURE_ACTION action);
+#endif
 	// BW1W120 0047bd30 BW1M119 011dacd0
 	void RemoveSnapshot(SnapshotData* snapshot);
 	// BW1W120 0047bd90 BW1M119 011dabb0
