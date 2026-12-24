@@ -3344,6 +3344,16 @@ add_relocations:
     type: x86_abs32
     target: '?ScrollTexturePixels@TempleRoom@@2PAY02EA'
     addend: 0x30002
+# TempleRoom::AddText calls GetNodeAtPosition for CreatureAttitudeToCreature*, folded with DanceGroup*.
+  - source: 0x00721EE5
+    type: x86_rel32
+    target: '?GetNodeAtPosition@?$LHLinkedList@PAVCreatureAttitudeToCreature@@@@QAEPAV?$LHLinkedNode@PAVCreatureAttitudeToCreature@@@@J@Z'
+  - source: 0x007224ED
+    type: x86_rel32
+    target: '?GetNodeAtPosition@?$LHLinkedList@PAVCreatureAttitudeToCreature@@@@QAEPAV?$LHLinkedNode@PAVCreatureAttitudeToCreature@@@@J@Z'
+  - source: 0x0072258C
+    type: x86_rel32
+    target: '?GetNodeAtPosition@?$LHLinkedList@PAVCreatureAttitudeToCreature@@@@QAEPAV?$LHLinkedNode@PAVCreatureAttitudeToCreature@@@@J@Z'
 # libcpmt's string.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list.
   - source: 0x00729250
     type: x86_abs32

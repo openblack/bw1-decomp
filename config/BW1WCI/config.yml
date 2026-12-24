@@ -2835,6 +2835,10 @@ add_relocations:
     type: x86_abs32
     target: '?ScrollTexturePixels@TempleRoom@@2PAY02EA'
     addend: 0x30002
+# TempleRoom::AddText probes its stack frame through the __chkstk alias of __alloca_probe.
+  - source: 0x007B3126
+    type: x86_rel32
+    target: '__chkstk'
 # UniverseRoom::~UniverseRoom's jump to PictureRoomBase::~PictureRoomBase (dtk leaves it unrelocated).
   - source: 0x007B5067
     type: x86_rel32

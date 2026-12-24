@@ -52193,6 +52193,7 @@ lbl_00C9BC0C = .data:0x00C9BC0C; // type:object size:0x1D data:string
 ??_C@_17MDIM@?$AA?$DM?$AAE?$AA?$DO?$AA?$AA@ = .data:0x00C9D8E4; // type:object size:0x8 scope:global data:wstring comdat
 ??_C@_17CCMJ@?$AA?$DM?$AAN?$AA?$DO?$AA?$AA@ = .data:0x00C9D8EC; // type:object size:0x8 scope:global data:wstring comdat
 lbl_00C9D8F0 = .data:0x00C9D8F0; // type:object size:0x2 data:string
+??_C@_1O@FECH@?$AA?$CF?$AAs?$AA?3?$AA?5?$AA?$CF?$AAi?$AA?$AA@ = .data:0x00C9D8F4; // type:object size:0xE scope:global data:wstring comdat
 ??_C@_15CBMG@?$AA?$CF?$AAi?$AA?$AA@ = .data:0x00C9D904; // type:object size:0x6 scope:global data:wstring comdat
 ??_C@_15MDDG@?$AA$?$AAI?$AA?$AA@ = .data:0x00C9D90C; // type:object size:0x6 scope:global data:wstring comdat
 ??_C@_15JEBB@?$AA$?$AAs?$AA?$AA@ = .data:0x00C9D914; // type:object size:0x6 scope:global data:wstring comdat
