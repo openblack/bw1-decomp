@@ -36,9 +36,12 @@
 #include "FrontEnd.h"              /* For WCHAR2CHAR */
 #include "alexmfc.h"
 
-LobbyBox* LobbyBox::Instance;
+// BW1W120 00d31af4 BW1M119 01bb2e24
+LobbyBox* LobbyBox::Instance = NULL;
 
+// BW1W120 0092b65c BW1M119 0169db50
 static const char LandscapeLoadedTag[] = "lOaDeDLaNdScApE";
+// BW1W120 0092b66c BW1M119 0169db60
 static const char MapsPresentTag[] = "I-_H_A_V_E_-M_A+P-z";
 
 // BW1W120 005f5200 BW1M119 inlined
