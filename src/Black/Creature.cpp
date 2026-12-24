@@ -2151,7 +2151,11 @@ GInterfaceStatus* Creature::GetInterfaceStatusLookingAtCreature()
 			if (distance < CREATURE_LOOKED_AT_MAX_DISTANCE)
 			{
 				float dot = viewDirection * toCreature;
+#ifdef VERSION_BW1W100
+				float minCos = cos(CameraFieldOfView * LHSys.screen.Height() * 0.5f / LHSys.screen.Width());
+#else
 				float minCos = cos(CameraFieldOfView * 4.0f / 3.0f * 0.5f);
+#endif
 				if (dot > minCos && (nearest == NULL || distance < nearestDistance))
 				{
 					nearest = status;
