@@ -865,7 +865,6 @@ void ChannelBox::InitControls()
 	CurrentTab = CHANNEL_BOX_TAB_TEAMS;
 	SelectedTeam = MPFEData::MAX_TEAMS;
 	TextureFormat format;
-	format.Type = 0;
 	ThumbnailTexture = LH3DTexture::Create(NULL, LH3D_TEXTURE_TYPE_SYSTEM_MEMORY | LH3D_TEXTURE_FLAGS_ALPHA,
 	                                       LH3D_TEXTURE_ID_NONE, &format);
 	ThumbnailMaterial =

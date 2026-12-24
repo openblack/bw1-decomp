@@ -4870,9 +4870,9 @@ Lionhead/LH3DLib/development/LH3DFade.cpp:
 
 Lionhead/LH3DLib/development/LH3DSRAMTex.cpp:
 	.text       start:0x007C29F0 end:0x007C37E0
-	.text$x     start:0x007EA1A0 end:0x007EA1CD align:4
+	.text$x     start:0x007EA1A0 end:0x007EA1B5 align:4
 	.xdata$x    start:0x008EFA18 end:0x008EFA40 align:4
-	.data       start:0x00B5B6D0 end:0x00B5B780
+	.data       start:0x00B5B6D0 end:0x00B5B77E
 	.bss        start:0x00EC4040 end:0x00EC4058
 
 Lionhead/LH3DLib/development/LH3DLandscape.cpp:
@@ -5122,6 +5122,7 @@ jpeg/jfdctflt.c:
 
 lib/dinput/dilib1.obj:
 	.text       start:0x007E8800 end:0x007E8870 align:16
+	.text$x     start:0x007EA1B5 end:0x007EA1CD align:1
 	.rdata      start:0x008DA514 end:0x008DA550 align:4
 	.data       start:0x00B5DF34 end:0x00B5DF40
 	.bss        start:0x00ECC654 end:0x00ECC698

@@ -458,8 +458,7 @@ bool32_t LH3DDivers::Open()
 	BackgroundBox::Open();
 	g_weather_texture = LH3DTexture::Create(LH3D_DIVERS_WEATHER_TEXTURE_PATH,
 	                                        LH3D_TEXTURE_TYPE_FILE | LH3D_TEXTURE_FLAGS_ALPHA, 0, NULL);
-	TextureFormat format;
-	format.Type = LH3D_TEXTURE_FORMAT_555;
+	TextureFormat format(LH3D_TEXTURE_FORMAT_555);
 	g_sun_texture = LH3DTexture::Create(LH3D_DIVERS_SUN_TEXTURE_PATH, LH3D_TEXTURE_TYPE_FILE, 0, &format);
 	return true;
 }
@@ -1034,8 +1033,7 @@ void LH3DFeetShadow::Open()
 
 	InitialiseFeetShadowQuads(s_uv);
 
-	TextureFormat format;
-	format.Type = LH3D_TEXTURE_FORMAT_32X32_4444;
+	TextureFormat format(LH3D_TEXTURE_FORMAT_32X32_4444);
 	g_texture_shadow_feet =
 		LH3DTexture::Create(NULL, LH3D_TEXTURE_TYPE_SYSTEM_MEMORY | LH3D_TEXTURE_FLAGS_ALPHA, 0xffffffff, &format);
 	uint8_t* heights = (uint8_t*)LH3DMem::AllocClear(LH3D_FEET_SHADOW_TEXTURE_SIZE * LH3D_FEET_SHADOW_TEXTURE_SIZE);

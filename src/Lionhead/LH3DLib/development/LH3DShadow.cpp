@@ -41,8 +41,7 @@ int      SoftTri::miny;
 
 TShadowInfo* TShadowInfo::Create()
 {
-	TextureFormat format;
-	format.Type = LH3D_TEXTURE_FORMAT_32X32_4444;
+	TextureFormat format(LH3D_TEXTURE_FORMAT_32X32_4444);
 
 	TShadowInfo* shadow = (TShadowInfo*)LH3DMem::AllocClear(sizeof(TShadowInfo));
 	shadow->Texture = LH3DTexture::Create(

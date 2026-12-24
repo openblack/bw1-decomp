@@ -754,8 +754,7 @@ void LH3DAtmos::Init(unsigned long init_flags)
 	superglow = 0.0f;
 	alignment = 0.5f;
 	moonpos = LHPoint(4000.0f, 0.0f, 0.0f);
-	TextureFormat glowFormat;
-	glowFormat.Type = LH3D_TEXTURE_FORMAT_32X32_4444;
+	TextureFormat glowFormat(LH3D_TEXTURE_FORMAT_32X32_4444);
 	tex1 = LH3DTexture::Create(
 		NULL, LH3D_TEXTURE_TYPE_SYSTEM_MEMORY | LH3D_TEXTURE_FLAGS_ALPHA | LH3D_TEXTURE_FLAGS_ALLOC_VRAM,
 		(unsigned long)-1, &glowFormat);

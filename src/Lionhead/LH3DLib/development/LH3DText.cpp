@@ -271,8 +271,7 @@ wchar_t THAI_PROCESS(wchar_t c)
 
 void CachePage::Init()
 {
-	TextureFormat format;
-	format.Type = LH3D_TEXTURE_FORMAT_ALWAYS_256X256_4444;
+	TextureFormat format(LH3D_TEXTURE_FORMAT_ALWAYS_256X256_4444);
 	if (!LH3DTexture::g_b_use_low_res)
 		format.Type = LH3D_TEXTURE_FORMAT_4444;
 	LH3DTexture* texture = LH3DTexture::Create(NULL, LH3D_TEXTURE_TYPE_SYSTEM_MEMORY | LH3D_TEXTURE_FLAGS_ALPHA,
