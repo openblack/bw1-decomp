@@ -157,9 +157,8 @@ void HulaHoopVis::Draw()
 		                 ? (1.0f - fraction) / (1.0f - HULA_HOOP_VIS_FADE_OUT_START)
 		                 : 1.0f;
 		Sprite->colour = LH3DColor(((int)(alpha * fade) << 24) + rgb);
-		float size =
-			(sin(fraction * HULA_HOOP_VIS_WOBBLE_FREQUENCY + spin) * HULA_HOOP_VIS_WOBBLE_SIZE + (fraction + 1.0f)) *
-			Radius;
+		float angle = fraction * HULA_HOOP_VIS_WOBBLE_FREQUENCY + spin;
+		float size = (sin(angle) * HULA_HOOP_VIS_WOBBLE_SIZE + (fraction + 1.0f)) * Radius;
 		Sprite->SetSize(size);
 		Sprite->pos = Point;
 		Sprite->pos.y += height;
