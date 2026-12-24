@@ -332,6 +332,12 @@ uint32_t Villager::ProcessState()
 	ProcessFoodSpeedup();
 	CallValidate(LIVING_ACTION_INDEX_TOP);
 	CallValidate(LIVING_ACTION_INDEX_FINAL);
+#ifdef VERSION_BW1WCI
+	if (mother != NULL && !mother->IsAvailable())
+	{
+		mother = NULL;
+	}
+#endif
 	uint32_t result;
 	bool32_t inOutAnimation = (Flags & VILLAGER_FLAG_IN_TRANSITION_ANIMATION) != 0;
 	if (inOutAnimation)
@@ -2261,6 +2267,12 @@ void Villager::SetStateSpeed(uint8_t state)
 				{
 					modifier = town->GetInfo()->LandBeliefSpeedModifier[GGame::g_game->LandNumber];
 				}
+#ifdef VERSION_BW1WCI
+				else
+				{
+					modifier = town->GetInfo()->SkirmishBeliefSpeedModifier;
+				}
+#endif
 			}
 			else
 			{
@@ -2643,6 +2655,9 @@ void Villager::ResolveLoad()
 {
 	Living::ResolveLoad();
 	Game3dObject->SetIsGlowing(GVillagerInfo::GetDiscipleInfo()[DiscipleType].IsGlowing);
+#ifdef VERSION_BW1WCI
+	SetDiseapearFlag();
+#endif
 }
 
 bool32_t Villager::CallSaveStateFunction(GameOSFile& file, STATE_TYPE state_type)
