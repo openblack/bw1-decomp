@@ -41,6 +41,9 @@
 	 : (line) < 200  ? (line) - 35                                                                                     \
 	 : (line) < 1000 ? (line) + 70                                                                                     \
 	                 : (line))
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) < 940 ? (line) : (line) + 1)
 #endif
 
 #if defined(VERSION_BW1W130)
@@ -274,7 +277,8 @@ void __stdcall DialogBoxOptions::ControlCallback(int event, SetupBox* box, Setup
 		if (id >= FRONT_END_TAB_FIRST_ID && id < FRONT_END_TAB_FIRST_ID + FRONT_END_TAB_ID_RANGE &&
 		    id != FRONT_END_TAB_FIRST_ID + OPTIONS_TAB_MINI_OPTIONS)
 		{
-			box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_VIDEOCHANGE),
+			box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(
+								 HELP_TEXT_ID(HELP_TEXT_DIALOG_VIDEOCHANGE, HELP_TEXT_DIALOG_VIDEOCHANGE_CI)),
 			                 MSGBOXSTYLE_SINGLE_BUTTON, 0);
 			GGame::g_game->dialog_box_options->AppliedVideoLevel = GGame::g_game->dialog_box_options->VideoLevel;
 			PendingTabControlId = id;
@@ -287,7 +291,8 @@ void __stdcall DialogBoxOptions::ControlCallback(int event, SetupBox* box, Setup
 		{
 			if (GGame::g_game->dialog_box_options->AppliedVideoLevel != GGame::g_game->dialog_box_options->VideoLevel)
 			{
-				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_VIDEOCHANGE),
+				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(
+									 HELP_TEXT_ID(HELP_TEXT_DIALOG_VIDEOCHANGE, HELP_TEXT_DIALOG_VIDEOCHANGE_CI)),
 				                 MSGBOXSTYLE_SINGLE_BUTTON, 0);
 				GGame::g_game->dialog_box_options->AppliedVideoLevel = GGame::g_game->dialog_box_options->VideoLevel;
 				PendingTabControlId = 0;
@@ -406,7 +411,8 @@ void __stdcall DialogBoxOptions::ControlCallback(int event, SetupBox* box, Setup
 		{
 			if (GGame::g_game->dialog_box_options->AppliedVideoLevel != GGame::g_game->dialog_box_options->VideoLevel)
 			{
-				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_VIDEOCHANGE),
+				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(
+									 HELP_TEXT_ID(HELP_TEXT_DIALOG_VIDEOCHANGE, HELP_TEXT_DIALOG_VIDEOCHANGE_CI)),
 				                 MSGBOXSTYLE_SINGLE_BUTTON, 0);
 				GGame::g_game->dialog_box_options->AppliedVideoLevel = GGame::g_game->dialog_box_options->VideoLevel;
 				PendingTabControlId = 0;
@@ -713,7 +719,7 @@ void __stdcall DialogBoxImmersion::ControlCallback(int event, SetupBox* box, Set
 		return;
 	case SETUP_MESSAGE_UPDATE: {
 		DialogBoxImmersion* immersion = GGame::g_game->dialog_box_options->immersion;
-		int textId = immersion->Level <= 0 ? HELP_TEXT_IMMERSION_MOUSE_EXTRA_01
+		int textId = immersion->Level <= 0 ? HELP_TEXT_ID(HELP_TEXT_IMMERSION_MOUSE_EXTRA_01, HELP_TEXT_PAUSE_STATS_140)
 		                                   : (immersion->Level >= 2) + HELP_TEXT_IMMERSION_MOUSE_EXTRA_02;
 		wcscpy(immersion->Description->label, HelpTextDataBase::HelpTextDatabase.GetHelpText(textId));
 		if (GatheringText::bubmat != NULL)
@@ -950,9 +956,10 @@ void MiniDialogBoxOptions::Init(uint32_t background_style, uint32_t tall_backgro
 	                               BBSTYLE_LEFT_ARROW);
 	Back->ContinueButtonCallback = MDOBack;
 	Back->text_size = GetMidTextSize();
-	QuitButton = NEW(1003) SetupBigButton(DIALOG_BOX_OPTIONS_CONTROL_ID_QUIT_GAME, 730, 530,
-	                                      HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_QUIT), 40, 1,
-	                                      BBSTYLE_RIGHT_ARROW);
+	QuitButton = NEW(1003) SetupBigButton(
+		DIALOG_BOX_OPTIONS_CONTROL_ID_QUIT_GAME, 730, 530,
+		HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_ID(HELP_TEXT_DIALOG_QUIT, HELP_TEXT_QUIT_CI_FULL)), 40,
+		1, BBSTYLE_RIGHT_ARROW);
 	QuitButton->ContinueButtonCallback = MDOBack;
 	QuitButton->text_size = GetMidTextSize();
 	QuitButton->ContinueButtonCallback = MMQuitButton;
@@ -975,7 +982,8 @@ static void MDOBack(SetupBox* box, SetupControl* control)
 {
 	if (GGame::g_game->dialog_box_options->AppliedVideoLevel != GGame::g_game->dialog_box_options->VideoLevel)
 	{
-		box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_VIDEOCHANGE),
+		box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(
+							 HELP_TEXT_ID(HELP_TEXT_DIALOG_VIDEOCHANGE, HELP_TEXT_DIALOG_VIDEOCHANGE_CI)),
 		                 MSGBOXSTYLE_SINGLE_BUTTON, 0);
 		GGame::g_game->dialog_box_options->AppliedVideoLevel = GGame::g_game->dialog_box_options->VideoLevel;
 		PendingTabControlId = 0;
