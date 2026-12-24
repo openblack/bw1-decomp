@@ -3929,12 +3929,12 @@ zlib/infblock.c:
 
 zlib/infcodes.c:
 	.text       start:0x007C3CE0 end:0x007C44F0
-	.data       start:0x00C2C120 end:0x00C2C158
+	.data       start:0x00C2C120 end:0x00C2C154
 
 zlib/inftrees.c:
 	.text       start:0x007C44F0 end:0x007C4C30
 	.rdata      start:0x009A03A8 end:0x009A05C0
-	.data       start:0x00C2C158 end:0x00C2D350
+	.data       start:0x00C2C158 end:0x00C2D350 align:8
 
 zlib/infutil.c:
 	.text       start:0x007C4C30 end:0x007C4D70

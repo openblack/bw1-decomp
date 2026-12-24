@@ -170,12 +170,12 @@ LHAudio/zlib/zutil.c:
 
 LHAudio/zlib/infcodes.c:
 	.text       start:0x1001CEF0 end:0x1001D700
-	.data       start:0x1003DA30 end:0x1003DA68
+	.data       start:0x1003DA30 end:0x1003DA64
 
 LHAudio/zlib/inftrees.c:
 	.text       start:0x1001D700 end:0x1001DE40
 	.rdata      start:0x10031F2C end:0x10032144
-	.data       start:0x1003DA68 end:0x1003EC60
+	.data       start:0x1003DA68 end:0x1003EC60 align:8
 
 LHAudio/zlib/infutil.c:
 	.text       start:0x1001DE40 end:0x1001DF80
