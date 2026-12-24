@@ -41,6 +41,10 @@
 #include <Lionhead/LHLog/ver4.0/LHRegistry.h>               /* For RegistryRetrieveGUID, RegistryRetrieveULong */
 #include <Lionhead/LHLog/ver4.0/LHVersion.h>                /* For LHVersion::ModuleChecksum */
 #include <Lionhead/LHMultiplayer/ver4.0/LHLobby.h>          /* For LHLobby */
+#ifdef VERSION_BW1WCI
+#include <Lionhead/LHMultiplayer/ver4.0/LHNetUtils.h>
+#include <Lionhead/LHRedirectFileAccess/LHRedirectFileAccess.h>
+#endif
 
 #include "alexmfc.h"
 #include "Audio.h"
@@ -211,10 +215,12 @@ static bool ARGS_EDITOR = false;
 bool ARGS_CONVERT = false;
 // BW1W120 00d46ac2 BW1M119 019c8ba6
 static bool ARGS_VERSION = false;
+#ifndef VERSION_BW1W100
 // BW1W120 00d46ac3 BW1M119 019c8ba5
 bool ARGS_NOLOADMUSIC = false;
 // BW1W120 00d46ac4 BW1M119 019c8ba4
 static bool ARGS_SETTINGS = false;
+#endif
 #ifdef VERSION_BW1WCI
 // BW1WCI 00dc7e45 BW1MCI119 01a58bd0
 bool ARGS_JOYPAD = false;
@@ -246,7 +252,7 @@ bool32_t FindGameCD()
 		GetVolumeInformationA(rootPath, volumeName, sizeof(volumeName), &volumeSerialNumber, &maximumComponentLength,
 		                      &fileSystemFlags, fileSystemName, sizeof(fileSystemName));
 		drive++;
-		if (strcmp(volumeName, "BNW") == 0 && strcmp(fileSystemName, "CDFS") == 0)
+		if (strcmp(volumeName, GAME_CD_VOLUME) == 0 && strcmp(fileSystemName, "CDFS") == 0)
 		{
 			g_GameDriveCharacter = drive - 1;
 			CDFound = true;
@@ -519,10 +525,16 @@ static const char EDITOR_SWITCH[] = "EDITOR";
 static const char CONVERT_SWITCH[] = "CONVERT";
 // BW1W120 00931c98 BW1M119 015f804c
 static const char VERSION_SWITCH[] = "VERSION";
+#ifndef VERSION_BW1W100
 // BW1W120 00931ca0 BW1M119 015f8054
 static const char NOLOADMUSIC_SWITCH[] = "NOLOADMUSIC";
 // BW1W120 00931cac BW1M119 015f8060
 static const char SETTINGS_SWITCH[] = "SETTINGS:";
+#endif
+#ifdef VERSION_BW1WCI
+// BW1WCI 00989f20 BW1MCI119 0163ac7c
+static const char JOYPAD_SWITCH[] = "JOYPAD";
+#endif
 
 void ScanParameters()
 {
@@ -553,6 +565,7 @@ void ScanParameters()
 				ARGS_CONVERT = true;
 			if (IsACmdLineString(cmdLine, VERSION_SWITCH))
 				ARGS_VERSION = true;
+#ifndef VERSION_BW1W100
 			if (IsACmdLineString(cmdLine, NOLOADMUSIC_SWITCH))
 				ARGS_NOLOADMUSIC = true;
 			if (IsACmdLineString(cmdLine, SETTINGS_SWITCH))
@@ -564,6 +577,11 @@ void ScanParameters()
 					*dst++ = *src++;
 				ARGS_SETTINGS = true;
 			}
+#endif
+#ifdef VERSION_BW1WCI
+			if (IsACmdLineString(cmdLine, JOYPAD_SWITCH))
+				ARGS_JOYPAD = true;
+#endif
 		}
 		cmdLine++;
 	}
@@ -577,8 +595,13 @@ int pc_main(int argc, char* argv[])
 		finit
 		fwait
 	}
+#ifdef VERSION_BW1WCI
+	LHRedirectFileAccess();
+#endif
 	LHClearFPUExceptions(_EM_ZERODIVIDE | _EM_OVERFLOW);
-#if !defined(VERSION_BW1W100) && !defined(VERSION_BW1W110)
+#ifdef VERSION_BW1WCI
+	LHNetSetProfileSubtype("CI");
+#elif !defined(VERSION_BW1W100) && !defined(VERSION_BW1W110)
 	LoadConditionTemplate("Online Maps\\ConditionTemplate.txt");
 #endif
 	SetFPU();
@@ -596,20 +619,68 @@ int pc_main(int argc, char* argv[])
 	DirectXSetupGetVersion(&version, &revision);
 	if (version < DIRECTX_VERSION_REQUIRED)
 	{
+#ifdef VERSION_BW1WCI
+		ignore_mouse_thread = true;
+#else
 		LHTerminate();
+#endif
 		MessageBoxA(NULL, "You need DirectX 7 or greater to play Black & White.", "Error", MB_SYSTEMMODAL);
+#ifdef VERSION_BW1WCI
+		LHTerminate();
+#endif
 		PostQuitMessage(0);
 		return 0;
 	}
 
+#ifdef VERSION_BW1WCI
+	char            logFile[32];
+	unsigned long   size = sizeof(logFile);
+	bool            installed = true;
+	LH_REG_KEY_TYPE oldKey = LHRegistryGetCurrentKey();
+	LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_LOCAL_MACHINE);
+	if (RegistryRetrieveString(BW_UNINSTALL_REGISTRY_KEY, "LogFile", logFile, &size) != LH_OK)
+		installed = false;
+	if (LHOSFile::Exists(BW_EXE_PATH) != LH_FILE_RESULT_OK)
+		installed = false;
+	if (LHOSFile::Exists(BW_MESHES_PATH) != LH_FILE_RESULT_OK)
+		installed = false;
+	if (!installed)
+	{
+		ignore_mouse_thread = true;
+		MessageBoxA(NULL, "You must have Black & White installed to play Creature Isle.", "Error", MB_SYSTEMMODAL);
+		LHTerminate();
+		PostQuitMessage(0);
+		return 0;
+	}
+	LHRegistrySetCurrentKey(oldKey);
+#endif
+
 	if (start_system() == 0)
 	{
-#ifdef VERSION_BW1W110
+#if defined(VERSION_BW1W100) || defined(VERSION_BW1WCI)
+		DWORD startTime = timeGetTime();
+#ifdef VERSION_BW1WCI
+		if (!ARGS_NOLOADMUSIC)
+		{
+#endif
+			while (!FindGameCD())
+			{
+				Sleep(CD_RETRY_MS);
+				if (timeGetTime() - startTime >= CD_TIMEOUT_MS)
+				{
+					PostQuitMessage(0);
+					return 0;
+				}
+			}
+#ifdef VERSION_BW1WCI
+		}
+#endif
+#elif defined(VERSION_BW1W110)
 		timeGetTime();
 		if (!ARGS_NOLOADMUSIC)
 			FindGameCD();
 #endif
-		SetWindowTextA(LHSystem::GetScreen().MsWindowHandle, "Black & White");
+		SetWindowTextA(LHSystem::GetScreen().MsWindowHandle, GAME_WINDOW_TITLE);
 		InitialiseStartup();
 		SetFPU();
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
@@ -653,7 +724,7 @@ int pc_main(int argc, char* argv[])
 				if (LHSocket::InitFlag)
 				{
 					DoCitadelMultiplayer();
-#if !defined(VERSION_BW1W100) && !defined(VERSION_BW1W110)
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 					QuittingMultiplayerGame = true;
 					BWGameSpy::Instance.LeaveGameChannel();
 					QuittingMultiplayerGame = false;
@@ -1044,7 +1115,11 @@ void PlayLogoScreens()
 				switch (++state)
 				{
 				case LOGO_FADE_HOLD:
+#ifdef VERSION_BW1W100
+					fade.SetDestination(2.0f, 4.7f);
+#else
 					fade.SetDestination(2.0f, 1.7f);
+#endif
 					break;
 				default:
 					fade.SetDestination(0.0f, 1.1f);
@@ -1206,7 +1281,9 @@ int start_system()
 	if (LHSys.screen.GetAvailableVidMem() < LOW_RES_VIDEO_MEMORY)
 		LH3DTexture::g_b_use_low_res = true;
 	LHSys.screen.SetFullscreenMode(true);
+#ifndef VERSION_BW1W100
 	g_b_p4_improvement = true;
+#endif
 	if (LHSys.screen.Open(screenWidth, screenHeight, screenDepth))
 	{
 		LHSys.SetTerminate();
