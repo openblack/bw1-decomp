@@ -22,7 +22,7 @@ static LH_RETURN BaseProcessEvent(LHNetEvent* event, LHConnection* connection, v
 // BW1W120 10005c70 BW1M119 010e29b0 (LHCombined Release)
 static LH_RETURN BaseAddConnection(LHConnection* connection, void* context);
 // BW1W120 10006290 BW1M119 010e0f90 (LHCombined Release)
-static void ProcessEventHook(void* context);
+void ProcessEventHook(void* context);
 // BW1W120 100062a0 BW1M119 010e0f20 (LHCombined Release)
 static void LHConnectionServerThread(void* context);
 
@@ -376,7 +376,7 @@ long LHConnectionServer::GetPlayerNumberFromSignal(HANDLE signal)
 	return LH_SERVER_SIGNAL_NONE;
 }
 
-static void ProcessEventHook(void* context)
+void ProcessEventHook(void* context)
 {
 	if (context != NULL)
 		((LHConnectionServer*)context)->ProcessEventLoop();
