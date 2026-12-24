@@ -941,6 +941,8 @@
 0x00644C3B call_rel32 0x004017F9  # PhysicsObject
 0x00644EFB call_rel32 0x004017F9  # PhysicsObject
 0x0065D3BB call_rel32 0x004017F9  # PlayerComputerFind
+0x006659FB call_rel32 0x004017F9  # PlayerComputerSpell
+0x00665B5B call_rel32 0x004017F9  # PlayerComputerSpell
 0x0066B57B call_rel32 0x004017F9  # PlayerMessage
 0x0066B73B call_rel32 0x004017F9  # PlayerProfile
 0x0066B79B call_rel32 0x004017F9  # PlayerProfile
