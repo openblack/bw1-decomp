@@ -1472,6 +1472,15 @@ void Creature::FinishActionGeneric(bool32_t stop_moving, bool32_t end_actions)
 
 void Creature::StopWhatIAmDoing(bool32_t stop_moving, bool32_t end_actions)
 {
+#ifdef VERSION_BW1WCI
+	Creature* tyke = ConfinedCreatures.GetHead();
+	if (tyke != NULL && tyke->mind->agenda.CurrentPlan.creature_action == CREATURE_LOOK_FOREVER)
+	{
+		tyke->FinishActionUnsuccessfully("master finished to tyke finishing", true, true);
+	}
+	Fainted = false;
+	mind->agenda.CommandState.CommandedByMaster = false;
+#endif
 	if (mind->agenda.SubActionAgenda.NumSubActions > 0)
 	{
 		CREATURE_SUB_STATE_ACTIONS action =
@@ -1516,13 +1525,25 @@ void Creature::StopWhatIAmDoing(bool32_t stop_moving, bool32_t end_actions)
 	mind->agenda.Clear();
 	mind->agenda.CurrentPlan.CreatureDesire = NUM_CREATURE_DESIRES;
 	mind->agenda.SubActionAgenda.ClearSubActionAgenda();
+#ifdef VERSION_BW1WCI
+	if (ActiveSpell == NULL || ActiveSpell->GetType() != MAGIC_TYPE_CREATURE_SPELL_FAST)
+	{
+		DestroySpell();
+		ReceiveSpell->CtrGestureCloseDown();
+	}
+#else
 	DestroySpell();
 	ReceiveSpell->CtrGestureCloseDown();
+#endif
 	if (dance != NULL)
 	{
 		dance->SetState(DANCE_STATE_WAITING);
 	}
+#ifdef VERSION_BW1WCI
+	if ((GetPlayer() != NULL && GetPlayer()->type != PLAYER_TYPE_COMPUTER) || IsFemale())
+#else
 	if (GetPlayer() != NULL && GetPlayer()->type != PLAYER_TYPE_COMPUTER)
+#endif
 	{
 		physical->Creature3d->SetRequiredSpeed(GetInfo()->WalkSpeed);
 	}
