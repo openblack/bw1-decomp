@@ -269,7 +269,7 @@ void GPlayer::SetToZero()
 	ComputerPlayer = NULL;
 	citadel = NULL;
 	creature = NULL;
-	HasLost = 0;
+	HasLost = false;
 	GameOverHandled = false;
 	AlignmentSaveTurn = 0;
 	for (i = 0; i < TRIBE_TYPE_LAST; i++)
@@ -287,7 +287,7 @@ void GPlayer::SetToZero()
 		Allies[i].Value = 0.0f;
 	}
 	game_stats = NULL;
-	CheatOn = 0;
+	CheatOn = false;
 	AllMagicEnabled = FALSE;
 	CheatField930 = 0;
 	InfiniteInfluence = 0;
@@ -302,7 +302,7 @@ void GPlayer::SetToZero()
 	info = GPlayerInfo::GetInfo();
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	Conditions.clear();
-	for (i = 0; i < 500; i++)
+	for (i = 0; i < PLAYER_SCORE_HISTORY_COUNT; i++)
 	{
 		ScoreHistory[i] = 0.0f;
 	}
@@ -401,11 +401,11 @@ void GPlayer::ClaimTown(Town* town)
 	TownCentre* centre = town->town_centre;
 	if (centre != NULL)
 	{
-		Reaction::CreateReaction(centre, 0x1f, town->GetPlayer(), 0);
+		Reaction::CreateReaction(centre, REACTION_REACT_TO_TOWN_CELEBRATION, town->GetPlayer(), false);
 	}
 	else
 	{
-		Reaction::CreateReaction(town, 0x1f, town->GetPlayer(), 0);
+		Reaction::CreateReaction(town, REACTION_REACT_TO_TOWN_CELEBRATION, town->GetPlayer(), false);
 	}
 	if (this != GGame::g_game->GetNeutralPlayer())
 	{
@@ -414,8 +414,9 @@ void GPlayer::ClaimTown(Town* town)
 		{
 			pos = town->town_centre->Pos;
 		}
-		GParticleContainer::CreateSpotVisual(pos, (SPOT_VISUAL_TYPE)6, 1.0f, NULL);
-		GParticleContainer* visual = GParticleContainer::CreateSpotVisual(pos, (SPOT_VISUAL_TYPE)0x1f, 1.0f, NULL);
+		GParticleContainer::CreateSpotVisual(pos, SPOT_VISUAL_TOWN_FIREWORKS, 1.0f, NULL);
+		GParticleContainer* visual =
+			GParticleContainer::CreateSpotVisual(pos, SPOT_VISUAL_PLAYER_ICON_FOUNTAIN, 1.0f, NULL);
 		if (visual != NULL)
 		{
 			visual->SetPlayer(this);
@@ -536,7 +537,7 @@ void GPlayer::ProcessPlayers()
 					player->GameOverHandled = true;
 					if (player->ComputerPlayer != NULL)
 					{
-						player->ComputerPlayer->Active = 0;
+						player->ComputerPlayer->Active = false;
 					}
 					if (player == GGame::g_game->MyPlayer() && GGame::g_game->MyPlayer()->creature.Get() != NULL)
 					{
@@ -572,7 +573,7 @@ void GPlayer::ProcessPlayers()
 							best = player;
 						}
 					}
-					best->HasLost = 1;
+					best->HasLost = true;
 					bestScore = -1.0f;
 					*--slot = best;
 					if (winner == NULL)
@@ -581,7 +582,7 @@ void GPlayer::ProcessPlayers()
 					}
 					best = NULL;
 				}
-				winner->HasLost = 0;
+				winner->HasLost = false;
 				for (int i = 0; i < numPlayers - 1; i++)
 				{
 					if (ranking[i] != NULL)
@@ -638,7 +639,7 @@ void GPlayer::ProcessPlayers()
 				{
 					continue;
 				}
-				player->HasLost = 1;
+				player->HasLost = true;
 				if (player->creature.Get() == NULL)
 				{
 					continue;
@@ -696,8 +697,8 @@ void GPlayer::ProcessPlayers()
 				{
 					if (!FrontEnd::EndGameDialog->Showing)
 					{
-						DoOKGameRequestor(
-							LHSPrintfW(HelpTextDataBase::HelpTextDatabase.GetHelpText(0x108e), player->name));
+						DoOKGameRequestor(LHSPrintfW(
+							HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_WIN_GAME_03), player->name));
 					}
 				}
 				else
@@ -717,7 +718,7 @@ void GPlayer::ProcessPlayers()
 				player->GameOverHandled = true;
 				if (player->ComputerPlayer != NULL)
 				{
-					player->ComputerPlayer->Active = 0;
+					player->ComputerPlayer->Active = false;
 				}
 			}
 		}
@@ -810,7 +811,7 @@ void GPlayer::Cheat(unsigned long level)
 	case 1:
 		if (CheatOn)
 		{
-			CheatOn = 0;
+			CheatOn = false;
 			InfiniteInfluence = 0;
 			AllMagicEnabled = FALSE;
 			CheatField930 = 0;
@@ -1072,7 +1073,8 @@ void PlayTauntSample(int taunt)
 	GInterface* iface = GGame::g_game->MyInterface();
 	if (iface != NULL)
 	{
-		iface->status->guidance->HelpSpiritSay(taunt + 0x859, GGuidance::GUIDANCE_SFX_TYPE_TOWN_DESIRE);
+		iface->status->guidance->HelpSpiritSay(taunt + HELP_TEXT_MULTIPLAYER_TAUNTS_EA_01,
+		                                       GGuidance::GUIDANCE_SFX_TYPE_TOWN_DESIRE);
 	}
 }
 
@@ -1085,11 +1087,11 @@ void ProcessSpeech(unsigned char* data, LHPlayer* player, bool taunt)
 	if (taunt)
 	{
 		unsigned long tauntIndex = *(unsigned long*)text;
-		if (tauntIndex >= 0x33)
+		if (tauntIndex >= PLAYER_TAUNT_COUNT)
 		{
 			return;
 		}
-		text = HelpTextDataBase::HelpTextDatabase.GetHelpText(tauntIndex + 0x859);
+		text = HelpTextDataBase::HelpTextDatabase.GetHelpText(tauntIndex + HELP_TEXT_MULTIPLAYER_TAUNTS_EA_01);
 		PlayTauntSample(tauntIndex);
 	}
 	recipients = numRecipients != 0 ? &data[2] : NULL;
@@ -1236,7 +1238,7 @@ unsigned long GPlayer::GetPlayerTotemForTown()
 	{
 		return creature->GetInfo()->TownTotemMesh;
 	}
-	return 0xfa;
+	return MSH_B_SPELLHAND;
 }
 
 float GPlayer::GetMaxAlignmentChangePerGameTurn()
@@ -2513,9 +2515,9 @@ void GPlayer::AddToCondition(int type, int value)
 
 void GPlayer::AddScoreHistory(float score)
 {
-	if (ScoreHistoryIndex == 499)
+	if (ScoreHistoryIndex == PLAYER_SCORE_HISTORY_COUNT - 1)
 	{
-		memmove(&ScoreHistory[0], &ScoreHistory[1], 499 * sizeof(float));
+		memmove(&ScoreHistory[0], &ScoreHistory[1], (PLAYER_SCORE_HISTORY_COUNT - 1) * sizeof(float));
 	}
 	else
 	{

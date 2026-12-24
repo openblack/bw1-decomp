@@ -22,7 +22,9 @@
 #include "MultiplayerConstants.h" /* For MAX_MULTIPLAYER_PLAYERS */
 #include <map>
 
-#define MAX_PLAYER_INTERFACES 18
+#define MAX_PLAYER_INTERFACES      18
+#define PLAYER_TAUNT_COUNT         51
+#define PLAYER_SCORE_HISTORY_COUNT 500
 
 // Forward Declares
 
@@ -87,7 +89,7 @@ public:
 	MPFEStartGameData*  StartGameData;
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	std::map<int, WinCondition> Conditions;
-	float                       ScoreHistory[500];
+	float                       ScoreHistory[PLAYER_SCORE_HISTORY_COUNT];
 	int                         ScoreHistoryIndex;
 	float                       Score;
 #endif
