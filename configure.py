@@ -1221,7 +1221,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/CreatureTests.cpp"),
             GameCodeObject(Matching, "Black/CreatureWhatToDoNext.cpp"),
             GameCodeObject(Matching, "Black/Creche.cpp"),
-            GameCodeObject(NonMatching, "Black/CreditsRoom.cpp"),
+            GameCodeObject(Matching, "Black/CreditsRoom.cpp"),
             GameCodeObject(Matching, "Black/CreditsRoomCamera.cpp"),
             GameCodeObject(Matching, "Black/CreditText.cpp"),
             GameCodeObject(Matching, "Black/Creed.cpp"),
