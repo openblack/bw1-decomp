@@ -54595,6 +54595,7 @@ _LastThrowHandPos = .data:0x00D17D28; // type:object size:0xC scope:local
 _LastThrowVelocity = .data:0x00D17D38; // type:object size:0xC scope:local
 ?StateTable@InterfaceActionStateTableEntry@@2PAU1@A = .data:0x00D17DA8; // type:object size:0x480 scope:global
 _HandPositionSequence = .data:0x00D1822C; // type:object size:0x4 scope:local
+_UnusedStatic = .data:0x00D18250; // type:object size:0x8 scope:local
 _White = .data:0x00D18258; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00D1825C; // type:object size:0x4 scope:local
 _UnusedStatic = .data:0x00D18260; // type:object size:0x8 scope:local
