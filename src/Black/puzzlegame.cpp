@@ -3703,29 +3703,25 @@ ChessPiece* ChessPiece::Create(const MapCoords& coords, uint8_t team, uint8_t ty
 	switch (type)
 	{
 	case CHESS_PIECE_TYPE_PION:
-		piece = NEW(4221) ChessPion(coords, &GAnimatedStaticInfo::Infos[ANIMATED_STATIC_INFO_CHESS_PION_TEAMA + team],
-		                            0.0f, 1.0f, 1.0f, false);
+		piece = NEW(4221) ChessPion(coords, &GAnimatedStaticInfo::Infos[ANIMATED_STATIC_INFO_CHESS_PION_TEAMA + team]);
 		break;
 	case CHESS_PIECE_TYPE_TOWER:
-		piece = NEW(4224) ChessTower(coords, &GAnimatedStaticInfo::Infos[ANIMATED_STATIC_INFO_CHESS_TOWER_TEAMA + team],
-		                             0.0f, 1.0f, 1.0f, false);
+		piece =
+			NEW(4224) ChessTower(coords, &GAnimatedStaticInfo::Infos[ANIMATED_STATIC_INFO_CHESS_TOWER_TEAMA + team]);
 		break;
 	case CHESS_PIECE_TYPE_KNIGHT:
 		piece =
-			NEW(4227) ChessKnight(coords, &GAnimatedStaticInfo::Infos[ANIMATED_STATIC_INFO_CHESS_KNIGHT_TEAMA + team],
-		                          0.0f, 1.0f, 1.0f, false);
+			NEW(4227) ChessKnight(coords, &GAnimatedStaticInfo::Infos[ANIMATED_STATIC_INFO_CHESS_KNIGHT_TEAMA + team]);
 		break;
 	case CHESS_PIECE_TYPE_MAD:
-		piece = NEW(4230) ChessMad(coords, &GAnimatedStaticInfo::Infos[ANIMATED_STATIC_INFO_CHESS_MAD_TEAMA + team],
-		                           0.0f, 1.0f, 1.0f, false);
+		piece = NEW(4230) ChessMad(coords, &GAnimatedStaticInfo::Infos[ANIMATED_STATIC_INFO_CHESS_MAD_TEAMA + team]);
 		break;
 	case CHESS_PIECE_TYPE_QUEEN:
-		piece = NEW(4233) ChessQueen(coords, &GAnimatedStaticInfo::Infos[ANIMATED_STATIC_INFO_CHESS_QUEEN_TEAMA + team],
-		                             0.0f, 1.0f, 1.0f, false);
+		piece =
+			NEW(4233) ChessQueen(coords, &GAnimatedStaticInfo::Infos[ANIMATED_STATIC_INFO_CHESS_QUEEN_TEAMA + team]);
 		break;
 	case CHESS_PIECE_TYPE_KING:
-		piece = NEW(4236) ChessKing(coords, &GAnimatedStaticInfo::Infos[ANIMATED_STATIC_INFO_CHESS_KING_TEAMA + team],
-		                            0.0f, 1.0f, 1.0f, false);
+		piece = NEW(4236) ChessKing(coords, &GAnimatedStaticInfo::Infos[ANIMATED_STATIC_INFO_CHESS_KING_TEAMA + team]);
 		break;
 	}
 	piece->CallVirtualFunctionsForCreation(coords);

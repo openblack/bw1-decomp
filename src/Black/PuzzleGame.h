@@ -421,9 +421,8 @@ public:
 	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* coords) { return 1; }
 
 	// BW1W120 inlined BW1M119 null
-	ChessPiece(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
-	           bool32_t under_construction)
-		: AnimatedStatic(coords, info, y_angle, scale, percent_built, under_construction)
+	ChessPiece(const MapCoords& coords, const GFeatureInfo* info)
+		: AnimatedStatic(coords, info, 0.0f, 1.0f, 1.0f, false)
 	{
 	}
 };
@@ -442,11 +441,7 @@ public:
 	MESH_LIST GetMesh();
 
 	// BW1W120 inlined BW1M119 null
-	ChessPion(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
-	          bool32_t under_construction)
-		: ChessPiece(coords, info, y_angle, scale, percent_built, under_construction)
-	{
-	}
+	ChessPion(const MapCoords& coords, const GFeatureInfo* info) : ChessPiece(coords, info) {}
 };
 
 class ChessTower : public ChessPiece
@@ -463,11 +458,7 @@ public:
 	MESH_LIST GetMesh();
 
 	// BW1W120 inlined BW1M119 null
-	ChessTower(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
-	           bool32_t under_construction)
-		: ChessPiece(coords, info, y_angle, scale, percent_built, under_construction)
-	{
-	}
+	ChessTower(const MapCoords& coords, const GFeatureInfo* info) : ChessPiece(coords, info) {}
 };
 
 class ChessKnight : public ChessPiece
@@ -484,11 +475,7 @@ public:
 	MESH_LIST GetMesh();
 
 	// BW1W120 inlined BW1M119 null
-	ChessKnight(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
-	            bool32_t under_construction)
-		: ChessPiece(coords, info, y_angle, scale, percent_built, under_construction)
-	{
-	}
+	ChessKnight(const MapCoords& coords, const GFeatureInfo* info) : ChessPiece(coords, info) {}
 };
 
 class ChessMad : public ChessPiece
@@ -505,11 +492,7 @@ public:
 	MESH_LIST GetMesh();
 
 	// BW1W120 inlined BW1M119 null
-	ChessMad(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
-	         bool32_t under_construction)
-		: ChessPiece(coords, info, y_angle, scale, percent_built, under_construction)
-	{
-	}
+	ChessMad(const MapCoords& coords, const GFeatureInfo* info) : ChessPiece(coords, info) {}
 };
 
 class ChessQueen : public ChessPiece
@@ -526,11 +509,7 @@ public:
 	MESH_LIST GetMesh();
 
 	// BW1W120 inlined BW1M119 null
-	ChessQueen(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
-	           bool32_t under_construction)
-		: ChessPiece(coords, info, y_angle, scale, percent_built, under_construction)
-	{
-	}
+	ChessQueen(const MapCoords& coords, const GFeatureInfo* info) : ChessPiece(coords, info) {}
 };
 
 class ChessKing : public ChessPiece
@@ -547,11 +526,7 @@ public:
 	MESH_LIST GetMesh();
 
 	// BW1W120 inlined BW1M119 null
-	ChessKing(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
-	          bool32_t under_construction)
-		: ChessPiece(coords, info, y_angle, scale, percent_built, under_construction)
-	{
-	}
+	ChessKing(const MapCoords& coords, const GFeatureInfo* info) : ChessPiece(coords, info) {}
 };
 
 class PieceHorse : public Horse
