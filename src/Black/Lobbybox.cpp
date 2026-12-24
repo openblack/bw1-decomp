@@ -613,29 +613,37 @@ void LobbyBox::ShowMessage(char16_t* text, SetupBox* box)
 
 void LobbyBox::ProcessNetEvents(int internet, int keep_connection, SetupBox* box)
 {
-	LHSPrintf       mserve_text;
-	LH_USER_ID      mserve_user;
-	LHTransportInfo mserve_info;
+	LHSPrintf       mserveText;
+	LH_USER_ID      mserveUser;
+	LHTransportInfo mserveInfo;
 	LHLobbyChannel* channel;
-	LH_USER_ID      broadcast_user;
+	LH_USER_ID      broadcastUser;
+	char*           channelName;
+	char*           mserveName;
+	char*           checksumText;
+	bool32_t        mgj;
+	unsigned long   gameDataLength;
+	void*           data;
+	LHPlayer*       player;
+	bool32_t        isPrivate;
 
-	bool lobby_ready = LHNetBase::Instance.Lobby->Open && !LHNetBase::Instance.Lobby->IsDisconnected() &&
-	                   LHNetBase::Instance.Lobby->CheckForEvents();
-	bool remote_ready = LHNetBase::Instance.RemoteLobby->Open && !LHNetBase::Instance.RemoteLobby->IsDisconnected() &&
-	                    LHNetBase::Instance.RemoteLobby->CheckForEvents();
-	bool internet_ready = LHNetBase::Instance.InternetLobby->Open &&
-	                      !LHNetBase::Instance.InternetLobby->IsDisconnected() &&
-	                      LHNetBase::Instance.InternetLobby->CheckForEvents();
+	bool lobbyReady = LHNetBase::Instance.Lobby->Open && !LHNetBase::Instance.Lobby->IsDisconnected() &&
+	                  LHNetBase::Instance.Lobby->CheckForEvents();
+	bool remoteReady = LHNetBase::Instance.RemoteLobby->Open && !LHNetBase::Instance.RemoteLobby->IsDisconnected() &&
+	                   LHNetBase::Instance.RemoteLobby->CheckForEvents();
+	bool internetReady = LHNetBase::Instance.InternetLobby->Open &&
+	                     !LHNetBase::Instance.InternetLobby->IsDisconnected() &&
+	                     LHNetBase::Instance.InternetLobby->CheckForEvents();
 	LHLobby* connection;
-	if (lobby_ready)
+	if (lobbyReady)
 	{
 		connection = LHNetBase::Instance.Lobby;
 	}
-	else if (remote_ready)
+	else if (remoteReady)
 	{
 		connection = LHNetBase::Instance.RemoteLobby;
 	}
-	else if (internet_ready)
+	else if (internetReady)
 	{
 		connection = LHNetBase::Instance.InternetLobby;
 	}
@@ -666,7 +674,7 @@ void LobbyBox::ProcessNetEvents(int internet, int keep_connection, SetupBox* box
 		{
 			connection->ConnectToChannel((char*)LH_CHANNEL_DEFAULT_NAME, NULL, LH_NET_CHANNEL_MODE_GAME);
 			wcscpy(StatusText->label,
-			       LHSPrintfW(L"%s %s", LHNetBase::Instance.User->Name,
+			       LHSPrintfW(L"%s %s", LHNetBase::Instance.User->GetName(),
 			                  HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ONLAN)));
 		}
 		else
@@ -676,7 +684,7 @@ void LobbyBox::ProcessNetEvents(int internet, int keep_connection, SetupBox* box
 			LHNetBase::Instance.InternetLobby->GetTransportInfo(&info, false);
 			wcscpy(address, CHAR2WCHAR(info.GetIP()));
 			wcscpy(StatusText->label,
-			       LHSPrintfW(L"%s %s %s", LHNetBase::Instance.User->Name,
+			       LHSPrintfW(L"%s %s %s", LHNetBase::Instance.User->GetName(),
 			                  HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ONLOBBY), address));
 		}
 		break;
@@ -728,21 +736,16 @@ void LobbyBox::ProcessNetEvents(int internet, int keep_connection, SetupBox* box
 			LHNetBase::Instance.Channel = LHNetBase::Instance.Lobby->FindChannel(event->GetChannelName());
 			Instance->SendMapsPresentString();
 			ResetUsers(LHNetBase::Instance.Lobby, LHNetBase::Instance.Channel);
-			if (LHNetBase::Instance.Lobby->FindChannel(event->GetChannelName())->Players.count == 1)
+			if (LHNetBase::Instance.Lobby->FindChannel(event->GetChannelName())->GetSize() == 1)
 			{
 				LHNetBase::Instance.Channel = NULL;
 			}
 		}
 		break;
 	case LH_NETEVENT_TYPE_LOBBY_CHAT_ON_CHANNEL: {
-		LHPlayer* player;
-		void*     data;
-		bool32_t  is_private;
-		connection->GetChatOnChannelInfo(event, &channel, &player, &data, &is_private);
-		LHPlayer*                me = channel->GetPlayer(connection->GetNetUser()->GetID());
-		LH_USER_ID               user_id;
-		LHLinkedNode<LHPlayer*>* last = channel->GetPlayerList()->GetLastNode();
-		LHPlayer*                host = last != NULL ? last->payload : NULL;
+		connection->GetChatOnChannelInfo(event, &channel, &player, &data, &isPrivate);
+		LHPlayer* me = channel->GetPlayer(connection->GetNetUser()->GetID());
+		LHPlayer* host = channel->GetPlayerList()->GetLast();
 		if (wcslen((wchar_t*)data) != 0)
 		{
 			TextConversion conversion((char*)data);
@@ -795,8 +798,8 @@ void LobbyBox::ProcessNetEvents(int internet, int keep_connection, SetupBox* box
 			}
 			else
 			{
-				ChatList->AddString(LHSPrintfW(L"%s: %s", player->GetName(), data), is_private ? 0x80 : 0,
-				                    is_private ? 0xff : 0, is_private ? 0x80 : 0);
+				ChatList->AddString(LHSPrintfW(L"%s: %s", player->GetName(), data), isPrivate ? 0x80 : 0,
+				                    isPrivate ? 0xff : 0, isPrivate ? 0x80 : 0);
 			}
 		}
 		ChatList->AutoScroll(true);
@@ -815,26 +818,21 @@ void LobbyBox::ProcessNetEvents(int internet, int keep_connection, SetupBox* box
 		break;
 	}
 	case LH_NETEVENT_TYPE_LOBBY_CONNECT_TO_MSERVE: {
-		char*         channel_name;
-		char*         mserve_name;
-		bool32_t      mgj;
-		unsigned long game_data_length;
-		void*         game_data;
-		event->VDecode(LH_NETEVENT_TYPE_LOBBY_CONNECT_TO_MSERVE, &channel_name, &mserve_user, &mserve_info,
-		               &mserve_name, &mgj, &game_data_length, &game_data);
+		event->VDecode(LH_NETEVENT_TYPE_LOBBY_CONNECT_TO_MSERVE, &channelName, &mserveUser, &mserveInfo, &mserveName,
+		               &mgj, &gameDataLength, &data);
 		channel = connection->FindChannel(event->GetChannelName());
-		switch (mserve_info.type)
+		switch (mserveInfo.type)
 		{
 		case LH_TRANSPORT_TYPE_SYNC:
-			mserve_text.SetString(
+			mserveText.SetString(
 				WCHAR2CHAR(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_INTERNALSYNCRONOUS)));
 			break;
 		case LH_TRANSPORT_TYPE_TCP: {
-			char* user = WCHAR2CHAR(channel->GetPlayer(mserve_user) != NULL
-			                            ? channel->GetPlayer(mserve_user)->Name
+			char* user = WCHAR2CHAR(channel->GetPlayer(mserveUser) != NULL
+			                            ? channel->GetPlayer(mserveUser)->GetName()
 			                            : HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_USER));
-			mserve_text.SetString("MServe Info: %s:%d(%s@%s)\n", mserve_info.GetIP(), mserve_info.GetPort(), user,
-			                      mserve_name);
+			mserveText.SetString("MServe Info: %s:%d(%s@%s)\n", mserveInfo.GetIP(), mserveInfo.GetPort(), user,
+			                     mserveName);
 			break;
 		}
 		}
@@ -845,18 +843,21 @@ void LobbyBox::ProcessNetEvents(int internet, int keep_connection, SetupBox* box
 		break;
 	case LH_NETEVENT_TYPE_LOBBY_VERIFY_CODE_CHECKSUMS: {
 		channel = connection->FindChannel(event->GetChannelName());
-		char* channel_name;
-		char* text;
-		event->VDecode(LH_NETEVENT_TYPE_LOBBY_VERIFY_CODE_CHECKSUMS, &channel_name, &text);
+		event->VDecode(LH_NETEVENT_TYPE_LOBBY_VERIFY_CODE_CHECKSUMS, &channelName, &checksumText);
 		setup_box->MessageBoxA(
 			LHSPrintfW(L"%s\n%s\n",
 		               HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_WARNINGVERSIONMISMATCH),
-		               CHAR2WCHAR(text)),
+		               CHAR2WCHAR(checksumText)),
 			MSGBOXSTYLE_SINGLE_BUTTON, 0);
 		break;
 	}
 	case LH_NETEVENT_TYPE_INTERNAL_LOBBY_NEW_LOCAL_LOBBY_LIST: {
-		LHLocalLobbyInfo* selected = (LHLocalLobbyInfo*)GameList->GetItemData(GameList->SelectedIndex);
+		LHLocalLobbyInfo* selected = NULL;
+		int               index = GameList->GetSelected();
+		if (index >= 0)
+		{
+			selected = index < GameList->NumItems ? (LHLocalLobbyInfo*)GameList->ItemData[index] : NULL;
+		}
 		GameList->DeleteAll();
 		for (LHLocalLobbyInfo* lobby = LHLobby::GetNextLocalLobby(NULL); lobby != NULL;
 		     lobby = LHLobby::GetNextLocalLobby(lobby))
@@ -878,8 +879,9 @@ void LobbyBox::ProcessNetEvents(int internet, int keep_connection, SetupBox* box
 	}
 	case LH_NETEVENT_TYPE_LOBBY_SESSION_READY: {
 		channel = connection->FindChannel(event->GetChannelName());
-		LHNetBase::Instance.Channel = connection->FindChannel(event->GetChannelName());
+		LHLobbyChannel* current = connection->GetChannel(event);
 		LHNetBase::Instance.Session = channel->GetSession();
+		LHNetBase::Instance.Channel = current;
 		LHNetBase::Instance.CurrentLobby = connection;
 		LHNetBase::Instance.WaitUntilGameLoopStarted();
 		DialogBoxBase::HideAll();
@@ -890,11 +892,11 @@ void LobbyBox::ProcessNetEvents(int internet, int keep_connection, SetupBox* box
 	case LH_NETEVENT_TYPE_LOBBY_BROADCAST_CHAT: {
 		wchar_t*      name;
 		unsigned long length;
-		void*         data;
+		void*         broadcastData;
 		wchar_t       message[0x100];
 		char          sender[100];
-		event->VDecode(LH_NETEVENT_TYPE_LOBBY_BROADCAST_CHAT, &broadcast_user, &name, &length, &data);
-		wcscpy(message, (wchar_t*)data);
+		event->VDecode(LH_NETEVENT_TYPE_LOBBY_BROADCAST_CHAT, &broadcastUser, &name, &length, &broadcastData);
+		wcscpy(message, (wchar_t*)broadcastData);
 		ChatList->AddString(LHSPrintfW(L"%s: %s", name, message), 0x80, 0x80, 0xff);
 		ChatList->AutoScroll(true);
 		strcpy(sender, WCHAR2CHAR(name));
