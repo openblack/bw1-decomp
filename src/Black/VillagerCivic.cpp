@@ -146,8 +146,7 @@ bool32_t Villager::SetupWaitForWood(BuildingSite* site)
 	const float minimumWaitDistanceMetres = 2.0f;
 	const float waitDistanceVariationMetres = 2.0f;
 	const float travelDistance = GAME_FLOAT_RAND(202, waitDistanceVariationMetres) + minimumWaitDistanceMetres;
-	const float distance = offset.GetNorme();
-	offset *= travelDistance / distance;
+	offset *= travelDistance / offset.GetNorme();
 	LHPoint   destination = Pos.Get3DPoint() + offset;
 	MapCoords position(destination);
 	return SetupMoveToWithHug(position, VILLAGER_STATE_WAIT_FOR_WOOD);
