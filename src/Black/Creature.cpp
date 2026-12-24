@@ -5282,8 +5282,13 @@ void Creature::AutoScale()
 	{
 		return;
 	}
+#ifdef VERSION_BW1W100
+	float height = myCreature->ReceiveSpell->GetPhysicalHeightToMentalSave();
+	height += (height * AutoScaleValue - physical->Size) * 0.5f;
+#else
 	float height = myCreature->ReceiveSpell->GetPhysicalHeightToMentalSave() * AutoScaleValue;
 	height = physical->Size + (height - physical->Size) * 0.5f;
+#endif
 	ReceiveSpell->SetPhysicalHeightMentalLoaded(min(height, CREATURE_MAX_AUTO_SCALE_HEIGHT));
 }
 
