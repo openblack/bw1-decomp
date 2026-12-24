@@ -3768,6 +3768,17 @@
 0x00666019 padding_bytes a3d4e916d8ffff  # PlayerComputerInfo
 0x00668422 padding_bytes dc00a3e8c2dc00a3ecc2dc005bc3  # PlayerComputerInfo
 0x00668E26 padding_bytes c35b5f5ec35f32c05ec3  # PlayerComputerInterface
+0x0066A2D3 jmp_run 0x0066A175  # PlayerComputerSpell
+0x0066A2FB jmp_run 0x0066A2D3  # PlayerComputerSpell
+0x0066A45B jmp_run 0x0066A2FB  # PlayerComputerSpell
+0x0066A48A copy_run 0x0066A45B  # PlayerComputerSpell
+0x0066A4FA jmp_run 0x0066A48A  # PlayerComputerSpell
+0x0066A56A copy_run 0x0066A4FA  # PlayerComputerSpell
+0x0066A5E5 copy_run 0x0066A56A  # PlayerComputerSpell
+0x0066A6C4 copy_run 0x0066A5E5  # PlayerComputerSpell
+0x0066B149 copy_run 0x0066A6C4  # PlayerComputerSpell
+0x0066B1E5 copy_run 0x0066B149  # PlayerComputerSpell
+0x0066B379 jmp_run 0x0066B1E5  # PlayerComputerSpell
 0x0066B3D3 padding_bytes 000000005f5e5b83e999ffffff  # PlayerComputerTown
 0x0066B5E6 padding_bytes 24085f5d83c418c20800  # PlayerComputerTown
 0x0066B925 padding_bytes 8a005f5d5b83c42cc20400  # PlayerComputerTown

@@ -2315,27 +2315,29 @@ Black/PlayerComputerInfo.cpp:
 
 Black/PlayerComputerInterface.cpp:
 	.text       start:0x00659570 end:0x0065A930
-	.rdata      start:0x00922CD0 end:0x00922CF4
+	.rdata      start:0x00922CD0 end:0x00922CDC
 	.CRT$XCU    start:0x009B6CD0 end:0x009B6CE0 align:4
 	.data       start:0x00BF0DC0 end:0x00BF0DC8
 	.bss        start:0x00D3A9D4 end:0x00D3A9F0
 
 Black/PlayerComputerReact.cpp:
 	.text       start:0x0065A930 end:0x0065B330
+	.rdata      start:0x00922CDC end:0x00922CEC
 	.CRT$XCU    start:0x009B6CE0 end:0x009B6CE4 align:4
 	.data       start:0x00BF0DC8 end:0x00BF0E74
 
 Black/PlayerComputerSpell.cpp:
 	.text       start:0x0065B330 end:0x0065C400
+	.rdata      start:0x00922CEC end:0x00922CF4
 	.CRT$XCU    start:0x009B6CE4 end:0x009B6CEC align:4
-	.data       start:0x00BF0E74 end:0x00BF0EAC
+	.data       start:0x00BF0E74 end:0x00BF0EB4
 	.bss        start:0x00D3A9F0 end:0x00D3A9FC
 
 Black/PlayerComputerTown.cpp:
 	.text       start:0x0065C400 end:0x00660E80
 	.rdata      start:0x00922CF4 end:0x00922D08
 	.CRT$XCU    start:0x009B6CEC end:0x009B6CF0 align:4
-	.data       start:0x00BF0EAC end:0x00BF1070
+	.data       start:0x00BF0EB4 end:0x00BF1070
 	.bss        start:0x00D3A9FC end:0x00D3AA00
 
 Black/PlayerMessage.cpp:
