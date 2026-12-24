@@ -53376,6 +53376,7 @@ _PauseTextFade = .data:0x00D95F2C; // type:object size:0x4 scope:local
 ?Info@GInfluenceInfo@@2V1@A = .data:0x00D95F38; // type:object size:0x1C scope:global
 data_0x00d95f54 = .data:0x00D95F54; // type:object size:0x4 scope:local
 ?StateTable@InterfaceActionStateTableEntry@@2PAU1@A = .data:0x00D96020; // type:object size:0x480 scope:global
+_UnusedStatic = .data:0x00D964C8; // type:object size:0x8 scope:local
 _White = .data:0x00D964D0; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00D964D4; // type:object size:0x4 scope:local
 _UnusedStatic = .data:0x00D964D8; // type:object size:0x8 scope:local

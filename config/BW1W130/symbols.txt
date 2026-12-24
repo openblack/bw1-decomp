@@ -54026,6 +54026,7 @@ _PauseTextFade = .data:0x00D98C8C; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00D98CB4; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00D98CE0; // type:object size:0x4 scope:local
 ?StateTable@InterfaceActionStateTableEntry@@2PAU1@A = .data:0x00D98D80; // type:object size:0x480 scope:global
+_UnusedStatic = .data:0x00D99228; // type:object size:0x8 scope:local
 _White = .data:0x00D99230; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00D99234; // type:object size:0x4 scope:local
 _UnusedStatic = .data:0x00D99238; // type:object size:0x8 scope:local
