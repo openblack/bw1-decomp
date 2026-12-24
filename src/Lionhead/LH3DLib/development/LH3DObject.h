@@ -98,9 +98,6 @@ public:
 		LINKED_TYPE_CI_PAD6,
 		LINKED_TYPE_CI_PAD7,
 		LINKED_TYPE_CI_PAD8,
-		LINKED_TYPE_CI_PAD9,
-		LINKED_TYPE_CI_PAD10,
-		LINKED_TYPE_CI_PAD11,
 #endif
 	};
 
@@ -568,6 +565,9 @@ public:
 
 	// Non-virtual functions
 
+	// Inliner IL size: <= 40
+	// BW1W120 inlined BW1M119 01380e10
+	float GetHeading() { return y_angle; }
 	// BW1W120 0080b440 BW1M119 01080190 (LHCombined Release)
 	void SetEnvMap(ENV_MAP_TYPE env_map);
 	// BW1W120 0080bec0 BW1M119 0101c8e0 (LHCombined Release)
