@@ -459,7 +459,7 @@ WorshipSite* SpellSeed::GetWorshipSite()
 
 bool32_t SpellSeed::ValidToApplyToMagicFireBall(GPlayer* player, Object* object) const
 {
-	return GetSeedType() == SPELL_SEED_TYPE_FIRE && object->IsMagicFireBall();
+	return GetSeedType() == SPELL_SEED_TYPE_FIRE && object->IsMagicFireBall() != NULL;
 }
 
 bool32_t SpellSeed::ValidToApplyToWorshipSite(GPlayer* player, Object* object) const
@@ -735,7 +735,7 @@ bool32_t SpellSeed::CanCast(Object* object, GPlayer* player) const
 		}
 		return ValidToApplyToWorshipSite(player, object) != false;
 	}
-	if (object->IsMagicFireBall())
+	if (object->IsMagicFireBall() != NULL)
 	{
 		return ValidToApplyToMagicFireBall(player, object) != false;
 	}

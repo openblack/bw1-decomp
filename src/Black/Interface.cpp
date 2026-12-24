@@ -628,8 +628,8 @@ void GInterface::ProcessPowerUpSystem()
 	Object* collideObject = Collide.GetObjectA();
 	if (handObject != NULL && collideObject != NULL)
 	{
-		SpellSeed* handSeed = handObject->IsSpellSeed();
-		bool32_t   fireBall = collideObject->IsMagicFireBall();
+		SpellSeed*     handSeed = handObject->IsSpellSeed();
+		MagicFireBall* fireBall = collideObject->IsMagicFireBall();
 		if (handSeed != NULL && GSpellSeedInfo::GetTypeFromInfo(handSeed->GetSpellSeedInfo()) == SPELL_SEED_TYPE_FIRE &&
 		    fireBall)
 		{

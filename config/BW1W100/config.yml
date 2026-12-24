@@ -4109,7 +4109,7 @@ add_relocations:
     target: '?IsField@GameThingWithPos@@UAEHXZ'
   - source: 0x008D3D30
     type: x86_abs32
-    target: '?IsMagicFireBall@GameThingWithPos@@UAEHXZ'
+    target: '?IsMagicFireBall@GameThingWithPos@@UAEPAVMagicFireBall@@XZ'
   - source: 0x008D3D38
     type: x86_abs32
     target: '?IsCitadelHeart@GameThingWithPos@@UAEHXZ'
