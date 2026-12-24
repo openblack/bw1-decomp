@@ -354,9 +354,6 @@ LHInetWeather         LHInetWeather::Weather;
 unsigned long GGame::IncomingQueueHistory[INCOMING_QUEUE_HISTORY_COUNT];
 int           GGame::PacketTimeHistory[PACKET_TIME_HISTORY_COUNT];
 
-// BW1W120 00bec284
-extern TempleRoomsEnum CurrentRoom;
-
 __declspec(naked) void* GetFramePointer()
 {
 	__asm
@@ -4846,6 +4843,7 @@ void DoCitadelDraw()
 	mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK;
 }
 
+// BW1W120 00bec284 BW1M119 0170ba38
 TempleRoomsEnum CurrentRoom = TEMPLE_ROOM_COUNT;
 static bool     InCitadelMultiplayer = false;
 

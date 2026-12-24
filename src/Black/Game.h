@@ -170,6 +170,7 @@ class HelpSystem;
 struct LHFilePath;
 struct Settings;
 struct Temple;
+enum TempleRoomsEnum;
 class Town;
 class LHVideoPlayer;
 class LH_AudioBank;
@@ -178,6 +179,9 @@ class FallingSpell;
 class LHPlayer;
 struct SetupBox;
 struct SetupControl;
+
+// BW1W120 00bec284 BW1M119 0170ba38
+extern TempleRoomsEnum CurrentRoom;
 
 enum GAME_FLAGS
 {
