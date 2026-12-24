@@ -3682,14 +3682,14 @@ Black/TempleEngine.cpp:
 	.text       start:0x007AD2B0 end:0x007B0A10
 	.rdata      start:0x00A0E988 end:0x00A0E9DC
 	.rdata$r    start:0x00A2B4BC end:0x00A2B4EC
-	.data       start:0x00C9D760 end:0x00C9D794
+	.data       start:0x00C9D760 end:0x00C9D784
 
 Black/TempleRoom.cpp:
 	.text       start:0x007B0A10 end:0x007B3090
 	.rdata      start:0x00A0E9DC end:0x00A0EA48
 	.rdata$r    start:0x00A2B4EC end:0x00A2B51C
 	.CRT$XCU    start:0x00A37408 end:0x00A37428 align:4
-	.data       start:0x00C9D794 end:0x00C9D8F4
+	.data       start:0x00C9D784 end:0x00C9D8F4
 	.bss        start:0x00E8E958 end:0x00EBEA64
 
 Black/TempleRoomAddText.cpp:

@@ -72,9 +72,11 @@ static uint8_t FrameCounter;
 // BW1W120 00e3613c BW1M119 01b53964
 static int field_0xe3613c;
 
-float         TempleRoom::ScrollTextAreaWidth = 237.0f;
-float         TempleRoom::ScrollTextAreaHeight = 255.0f;
-unsigned long TempleRoom::ScrollVisibleLines = TEMPLE_ROOM_SCROLL_VISIBLE_LINES;
+float            TempleRoom::ScrollTextAreaWidth = 237.0f;
+float            TempleRoom::ScrollTextAreaHeight = 255.0f;
+unsigned long    TempleRoom::ScrollVisibleLines = TEMPLE_ROOM_SCROLL_VISIBLE_LINES;
+BINDABLE_ACTIONS TempleRoom::ToolTipAction = BINDABLE_ACTION_MOVE;
+unsigned long    TempleRoom::ToolTipText = HELP_TEXT_TOOLTIP_05;
 
 wchar_t        TempleRoom::ScrollLine[TEMPLE_ROOM_SCROLL_LINE_LENGTH];
 uint8_t        TempleRoom::ScrollTexturePixels[TEMPLE_ROOM_SCROLL_TEXTURE_PIXELS][3];
@@ -90,6 +92,7 @@ bool           TempleRoom::DrawHandPending;
 bool32_t       TempleRoom::RotateNameScrolls;
 float          TempleRoom::HighlightTime;
 GatheringText* TempleRoom::ScrollFont;
+KEYALIGN       TempleRoom::ToolTipAlign;
 
 void TempleRoom::InitNameScrolls(char** names, int count)
 {
