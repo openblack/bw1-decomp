@@ -1273,7 +1273,9 @@ void Creature::FinishActionSuccessfully()
 {
 	CREATURE_ACTION action = mind->agenda.CurrentPlan.creature_action;
 	LastSuccessfulAction = action;
+#ifndef VERSION_BW1W100
 	UpdateTykesFromAction();
+#endif
 	if (mind->agenda.CurrentPlan.CreatureDesire == CREATURE_DESIRE_COMPASSION && mind->CanChooseTownDesireToHelp &&
 	    mind->agenda.CurrentPlan.ActivityObject != NULL && mind->agenda.CurrentPlan.ActivityObject->Pointer != NULL &&
 	    mind->agenda.CurrentPlan.ActivityObject->Pointer->IsTown())
@@ -1965,7 +1967,9 @@ void Creature::Faint()
 	{
 		return;
 	}
+#ifndef VERSION_BW1W100
 	ReceiveSpell->TryFinishAllSpells();
+#endif
 	GetCreature3D()->EndAnyAnimsRapidly();
 	GetCreature3D()->StopMoving();
 	GInterfaceStatus* status = GetInterfaceStatusLeashOn();
@@ -2400,7 +2404,6 @@ void Creature::UpdateDesiresFromEffect(EFFECT_TYPE type)
 		CREATURE_DESIRE_ANGER,      //
 		CREATURE_DESIRE_COMPASSION, //
 		CREATURE_DESIRE_ANGER,      //
-
 	};
 	if (type == EFFECT_TYPE_ALIGNMENT_MODIFICATION)
 	{
