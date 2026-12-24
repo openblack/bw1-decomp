@@ -354,7 +354,7 @@ uint32_t Villager::LookAtFlyingObjectAnimation()
 	}
 	if (ReactionObject.Get() != NULL)
 	{
-		float altitude = ReactionObject->Pos.altitude;
+		float altitude = ReactionObject->Pos.Altitude();
 		if (altitude - LH3DIsland::GetAltitude(ReactionObject->Pos) > VILLAGER_LOOK_AT_FLYING_OBJECT_MIN_HEIGHT)
 		{
 			return ANM_P_LOOK_AT_HAND;

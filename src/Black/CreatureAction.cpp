@@ -2209,7 +2209,7 @@ int CreatureAgenda::ConstructSubActionsForBuildHome(unsigned long param_1)
 	LHMatrix matrix;
 	creature->HomeObject->GetExtraPos(creature->HomeBuildingObjects.count, &matrix);
 	LHPoint pos(matrix._41, matrix._42, matrix._43);
-	pos.y = LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z));
+	pos.y = LH3DIsland::GetAltitude(pos);
 	LHPoint homePos;
 	GLandscape::ConvertMapCoordToLandscapePoint(creature->HomePos, homePos);
 	LHPoint direction = pos - homePos;
@@ -3730,11 +3730,10 @@ int CreatureAgenda::ConstructSubActionsForHangAroundAtHome(unsigned long param_1
 			}
 			else
 			{
-				direction.x = 1.0f;
-				direction.y = 0.0f;
-				direction.z = 0.0f;
+				direction.Set(1.0f, 0.0f, 0.0f);
 			}
-			LHPoint pos = home + direction * (creature->ConfinementRadius * 0.8f);
+			float   distance = creature->ConfinementRadius * 0.8f;
+			LHPoint pos = home + direction * distance;
 			LHPoint lookPos = home + direction * 50.0f;
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
 			                             NEW(3113) SubArgumentPointAndFloat(pos, 2.0f),
@@ -5915,9 +5914,7 @@ int CreatureAgenda::ConstructSubActionsForGetFriendToGiveMeFish(unsigned long pa
 			}
 			else
 			{
-				direction.x = 1.0f;
-				direction.y = 0.0f;
-				direction.z = 1.0f;
+				direction.Set(1.0f, 0.0f, 1.0f);
 			}
 			LHPoint target = coastPos + direction * creature->GetHeight() * 4.0f;
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_REQUEST_PARTNER,

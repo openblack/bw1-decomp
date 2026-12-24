@@ -165,7 +165,7 @@ uint32_t Creature::SubStateInitiatePickUpParameter(CreatureBelief* belief)
 	switch (creature3d->GetBlendedActionStatus(object, &pos, LH3D_CREATURE_STATE_PICKING_UP))
 	{
 	case 0: {
-		float height = fabs(object->Pos.altitude - Pos.altitude);
+		float height = fabs(object->Pos.Altitude() - Pos.Altitude());
 		if (object->Pos.GetDistance(Pos) < height && height > 5.0f)
 			return CREATURE_SUB_STATE_RESULT_FAILURE;
 		if (creature3d->StartBlendedAction(object, LH3D_CREATURE_STATE_PICKING_UP))
@@ -2502,7 +2502,7 @@ int Creature::SubStatePerformFollowHand()
 		{
 			if (GUtils::ConvertWholeDistanceToMeters(GUtils::GetDistance(Pos, handCoords)) < distance)
 				return CREATURE_SUB_STATE_RESULT_FINISHED;
-			if (handCoords.x == 0 && handCoords.z == 0 && handCoords.altitude == 0.0f)
+			if (handCoords.WholeX() == 0 && handCoords.WholeZ() == 0 && handCoords.Altitude() == 0.0f)
 				return CREATURE_SUB_STATE_RESULT_FINISHED;
 			StartMovingToPoint(NULL, handPoint, distance, 0.0f);
 			return CREATURE_SUB_STATE_RESULT_CONTINUE;

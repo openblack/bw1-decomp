@@ -242,7 +242,8 @@ void GFootpath::RemovePos(const MapCoords& coords)
 {
 	for (GFootpathNode* node = nodes.head; node != NULL; node = node->next)
 	{
-		if (node->coords.x == coords.x && node->coords.z == coords.z && node->coords.Altitude() == coords.Altitude())
+		if (node->coords.WholeX() == coords.WholeX() && node->coords.WholeZ() == coords.WholeZ() &&
+		    node->coords.Altitude() == coords.Altitude())
 		{
 			nodes.Remove(node);
 		}
@@ -256,7 +257,7 @@ bool32_t GFootpath::ContainsPos(const MapCoords& coords)
 	{
 		do
 		{
-			if (node->coords.x == coords.x && node->coords.z == coords.z &&
+			if (node->coords.WholeX() == coords.WholeX() && node->coords.WholeZ() == coords.WholeZ() &&
 			    node->coords.Altitude() == coords.Altitude())
 			{
 				return true;
@@ -1051,19 +1052,19 @@ void GFootpath::SendFootpathsAroundObsticle(float radius, const MapCoords& coord
 		GFootpathNode* after = NULL;
 		bool32_t       found = false;
 		int            distance = GUtils::ConvertMetersToWholeDistance(radius);
-		uint32_t       minX = coords.x - distance;
-		uint32_t       maxX = coords.x + distance;
-		uint32_t       minZ = coords.z - distance;
-		uint32_t       maxZ = coords.z + distance;
+		uint32_t       minX = coords.WholeX() - distance;
+		uint32_t       maxX = coords.WholeX() + distance;
+		uint32_t       minZ = coords.WholeZ() - distance;
+		uint32_t       maxZ = coords.WholeZ() + distance;
 		float          insideSq = (distance * distance) * FOOTPATH_OBSTACLE_INSIDE_SCALE;
 		if (footpath->nodes.head != NULL)
 		{
 			for (GFootpathNode* node = footpath->nodes.head->next; node != NULL; node = node->next)
 			{
-				if (!(node->IsHidden() || node->Temporary) && node->next != NULL && node->coords.x >= minX &&
-				    node->coords.x <= maxX && node->coords.z >= minZ && node->coords.z <= maxZ &&
-				    tbl_square((float)node->coords.x - (float)coords.x) +
-				            tbl_square((float)node->coords.z - (float)coords.z) <
+				if (!(node->IsHidden() || node->Temporary) && node->next != NULL && node->coords.WholeX() >= minX &&
+				    node->coords.WholeX() <= maxX && node->coords.WholeZ() >= minZ && node->coords.WholeZ() <= maxZ &&
+				    tbl_square((float)(uint32_t)node->coords.WholeX() - (float)(uint32_t)coords.WholeX()) +
+				            tbl_square((float)(uint32_t)node->coords.WholeZ() - (float)(uint32_t)coords.WholeZ()) <
 				        insideSq)
 				{
 					node->Hidden = true;
@@ -1086,12 +1087,12 @@ void GFootpath::SendFootpathsAroundObsticle(float radius, const MapCoords& coord
 				if (RangesOverlap(previous->coords.WholeX(), node->coords.WholeX(), minX, maxX) &&
 				    RangesOverlap(previous->coords.WholeZ(), node->coords.WholeZ(), minZ, maxZ))
 				{
-					if (tbl_square((float)previous->coords.x - (float)coords.x) +
-					        tbl_square((float)previous->coords.z - (float)coords.z) >
+					if (tbl_square((float)(uint32_t)previous->coords.WholeX() - (float)(uint32_t)coords.WholeX()) +
+					        tbl_square((float)(uint32_t)previous->coords.WholeZ() - (float)(uint32_t)coords.WholeZ()) >
 					    insideSq)
 					{
-						if (tbl_square((float)node->coords.x - (float)coords.x) +
-						        tbl_square((float)node->coords.z - (float)coords.z) >
+						if (tbl_square((float)(uint32_t)node->coords.WholeX() - (float)(uint32_t)coords.WholeX()) +
+						        tbl_square((float)(uint32_t)node->coords.WholeZ() - (float)(uint32_t)coords.WholeZ()) >
 						    insideSq)
 						{
 							LHPoint start;
@@ -1219,10 +1220,10 @@ void GFootpath::StopGoingRoundObsticle(float radius, const MapCoords& coords)
 	for (GFootpath* footpath = GGame::g_game->GameLists.footpaths.head; footpath != NULL; footpath = footpath->next)
 	{
 		uint32_t       distance = GUtils::ConvertMetersToWholeDistance(FOOTPATH_OBSTACLE_RANGE(radius));
-		uint32_t       minX = coords.x - distance;
-		uint32_t       maxX = coords.x + distance;
-		uint32_t       minZ = coords.z - distance;
-		uint32_t       maxZ = coords.z + distance;
+		uint32_t       minX = coords.WholeX() - distance;
+		uint32_t       maxX = coords.WholeX() + distance;
+		uint32_t       minZ = coords.WholeZ() - distance;
+		uint32_t       maxZ = coords.WholeZ() + distance;
 		GFootpathNode* previous = NULL;
 		GFootpathNode* before = NULL;
 		GFootpathNode* after = NULL;
@@ -1236,9 +1237,9 @@ void GFootpath::StopGoingRoundObsticle(float radius, const MapCoords& coords)
 				before = previous;
 				for (after = node; after != NULL && (after->Temporary || after->IsHidden());)
 				{
-					if (after->Hidden && after->coords.x > minX && after->coords.x < maxX && after->coords.z > minZ &&
-					    after->coords.z < maxZ && after->GetDistance(coords) < FOOTPATH_OBSTACLE_RANGE(radius) &&
-					    before != after)
+					if (after->Hidden && after->coords.WholeX() > minX && after->coords.WholeX() < maxX &&
+					    after->coords.WholeZ() > minZ && after->coords.WholeZ() < maxZ &&
+					    after->GetDistance(coords) < FOOTPATH_OBSTACLE_RANGE(radius) && before != after)
 					{
 						after->Hidden = false;
 						footpath->AssertValid();
@@ -1282,8 +1283,8 @@ void GFootpath::StopGoingRoundObsticle(float radius, const MapCoords& coords)
 						after = GetNextPermanentNode(node);
 						found = true;
 					}
-					if (node->InsideObstacle && node->Temporary && node->coords.x > minX && node->coords.x < maxX &&
-					    node->coords.z > minZ && node->coords.z < maxZ &&
+					if (node->InsideObstacle && node->Temporary && node->coords.WholeX() > minX &&
+					    node->coords.WholeX() < maxX && node->coords.WholeZ() > minZ && node->coords.WholeZ() < maxZ &&
 					    node->GetDistance(coords) < FOOTPATH_OBSTACLE_RANGE(radius) && found)
 					{
 						previous->next = node->next;
@@ -1303,8 +1304,8 @@ void GFootpath::StopGoingRoundObsticle(float radius, const MapCoords& coords)
 		{
 			for (node = footpath->nodes.head; node != NULL;)
 			{
-				if (lastKept != NULL && node->InsideObstacle && node->Temporary && node->coords.x > minX &&
-				    node->coords.x < maxX && node->coords.z > minZ && node->coords.z < maxZ &&
+				if (lastKept != NULL && node->InsideObstacle && node->Temporary && node->coords.WholeX() > minX &&
+				    node->coords.WholeX() < maxX && node->coords.WholeZ() > minZ && node->coords.WholeZ() < maxZ &&
 				    node->GetDistance(coords) < FOOTPATH_OBSTACLE_RANGE(radius))
 				{
 					lastKept->next = node->next;
@@ -1332,8 +1333,9 @@ void GFootpath::StopGoingRoundObsticle(float radius, const MapCoords& coords)
 						after = GetNextPermanentNode(node);
 						found = true;
 					}
-					if (node->Temporary && node->coords.x > minX && node->coords.x < maxX && node->coords.z > minZ &&
-					    node->coords.z < maxZ && node->GetDistance(coords) < FOOTPATH_OBSTACLE_RANGE(radius))
+					if (node->Temporary && node->coords.WholeX() > minX && node->coords.WholeX() < maxX &&
+					    node->coords.WholeZ() > minZ && node->coords.WholeZ() < maxZ &&
+					    node->GetDistance(coords) < FOOTPATH_OBSTACLE_RANGE(radius))
 					{
 						if (found)
 						{

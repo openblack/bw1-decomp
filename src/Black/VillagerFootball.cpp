@@ -123,7 +123,7 @@ void Villager::FootballAttackerShootProcess(Football* football)
 	Ball* ball = (Ball*)football->GetBall();
 	if (IsTouching(ball, GetHeight()))
 	{
-		float ballAltitude = ball->Pos.altitude;
+		float ballAltitude = ball->Pos.Altitude();
 		if (GetHeight() > ballAltitude)
 		{
 			MapCoords goalPos = football->GetGoalPosition(football->IsPlayerOnHomeTeam(this));
@@ -142,7 +142,7 @@ void Villager::FootballAttackerPassProcess(Football* football)
 	Ball* ball = (Ball*)football->GetBall();
 	if (IsTouching(ball, GetHeight()))
 	{
-		float ballAltitude = ball->Pos.altitude;
+		float ballAltitude = ball->Pos.Altitude();
 		if (GetHeight() > ballAltitude)
 		{
 			int index = football->GetHowCloseToGoalIndex(this) - 1;
@@ -173,7 +173,7 @@ void Villager::FootballAttackerLobNearGoalProcess(Football* football)
 	Ball* ball = (Ball*)football->GetBall();
 	if (IsTouching(ball, GetHeight()))
 	{
-		float ballAltitude = ball->Pos.altitude;
+		float ballAltitude = ball->Pos.Altitude();
 		if (GetHeight() > ballAltitude)
 		{
 			MapCoords goalPos = football->GetGoalPosition(football->IsPlayerOnHomeTeam(this));
@@ -197,7 +197,7 @@ void Villager::FootballAttackerDribbleProcess(Football* football)
 	Ball* ball = (Ball*)football->GetBall();
 	if (IsTouching(ball, GetHeight()))
 	{
-		float ballAltitude = ball->Pos.altitude;
+		float ballAltitude = ball->Pos.Altitude();
 		if (GetHeight() > ballAltitude)
 		{
 			LHPoint myPoint = Pos.GetLHPoint();
@@ -230,8 +230,8 @@ void Villager::FootballAttackerMoveToBePassedProcess(Football* football)
 	across.x = -along.z;
 	across.z = along.x;
 	across.Normalize();
-	LHPoint   base = from + along * (GAME_FLOAT_RAND(247, 0.2f) + 0.6);
-	LHPoint   target = base + across * (GAME_FLOAT_RAND(248, 18.0f) - 9.0f);
+	LHPoint target = from + along * (GAME_FLOAT_RAND(247, 0.2f) + 0.6);
+	target = target + across * (GAME_FLOAT_RAND(248, 18.0f) - 9.0f);
 	MapCoords targetPos;
 	GLandscape::ConvertLandscapePointToMapCoord(target, targetPos);
 	SetupMoveToPos(targetPos, VILLAGER_STATE_FOOTBALL_ATTACKER);
@@ -243,7 +243,7 @@ void Villager::FootballAttackerGoToBallProcess(Football* football)
 	Ball* ball = (Ball*)football->GetBall();
 	if (IsTouching(ball, GetHeight()))
 	{
-		float ballAltitude = ball->Pos.altitude;
+		float ballAltitude = ball->Pos.Altitude();
 		if (GetHeight() > ballAltitude)
 		{
 			FootballSubStateDone = true;
@@ -418,7 +418,7 @@ void Villager::FootballDefenderSaveProcess(Football* football)
 	Ball* ball = (Ball*)football->GetBall();
 	if (IsTouching(ball, GetHeight()))
 	{
-		float ballAltitude = ball->Pos.altitude;
+		float ballAltitude = ball->Pos.Altitude();
 		if (GetHeight() > ballAltitude)
 		{
 			MapCoords goalPos = football->GetGoalPosition(football->IsPlayerOnHomeTeam(this));
@@ -446,7 +446,7 @@ void Villager::FootballDefenderDribbleProcess(Football* football)
 	Ball* ball = (Ball*)football->GetBall();
 	if (IsTouching(ball, GetHeight()))
 	{
-		float ballAltitude = ball->Pos.altitude;
+		float ballAltitude = ball->Pos.Altitude();
 		if (GetHeight() > ballAltitude)
 		{
 			LHPoint myPoint = Pos.GetLHPoint();
@@ -481,7 +481,7 @@ void Villager::FootballDefenderGoToBallProcess(Football* football)
 	Ball* ball = (Ball*)football->GetBall();
 	if (IsTouching(ball, GetHeight()))
 	{
-		float ballAltitude = ball->Pos.altitude;
+		float ballAltitude = ball->Pos.Altitude();
 		if (GetHeight() > ballAltitude)
 		{
 			FootballSubStateDone = true;
@@ -520,7 +520,7 @@ void Villager::FootballDefenderPassProcess(Football* football)
 	Ball* ball = (Ball*)football->GetBall();
 	if (IsTouching(ball, GetHeight()))
 	{
-		float ballAltitude = ball->Pos.altitude;
+		float ballAltitude = ball->Pos.Altitude();
 		if (GetHeight() > ballAltitude)
 		{
 			int index = football->GetHowCloseToGoalIndex(this) - 1;
@@ -656,7 +656,7 @@ void Villager::FootballGoalieSaveProcess(Football* football)
 	Ball* ball = (Ball*)football->GetBall();
 	if (IsTouching(ball, GetHeight()))
 	{
-		float ballAltitude = ball->Pos.altitude;
+		float ballAltitude = ball->Pos.Altitude();
 		if (GetHeight() > ballAltitude)
 		{
 			MapCoords target = football->Pos;
@@ -697,7 +697,7 @@ void Villager::FootballGoalieGoToBallProcess(Football* football)
 	Ball* ball = (Ball*)football->GetBall();
 	if (IsTouching(ball, GetHeight()))
 	{
-		float ballAltitude = ball->Pos.altitude;
+		float ballAltitude = ball->Pos.Altitude();
 		if (GetHeight() > ballAltitude)
 		{
 			FootballSubStateDone = true;
@@ -737,7 +737,7 @@ void Villager::FootballGoaliePassProcess(Football* football)
 	Ball* ball = (Ball*)football->GetBall();
 	if (IsTouching(ball, GetHeight()))
 	{
-		float ballAltitude = ball->Pos.altitude;
+		float ballAltitude = ball->Pos.Altitude();
 		if (GetHeight() > ballAltitude)
 		{
 			int index = football->GetHowCloseToGoalIndex(this) - 1;
@@ -872,7 +872,7 @@ bool32_t Villager::ArrivedAtPutDownBallForDeadBallEnd()
 	Ball*     ball = (Ball*)football->GetBall();
 	if (IsTouching(ball, GetHeight()))
 	{
-		float ballAltitude = ball->Pos.altitude;
+		float ballAltitude = ball->Pos.Altitude();
 		if (GetHeight() > ballAltitude)
 		{
 			ball->KickBallAtDestination(football->Pos, 10.0f, 0);

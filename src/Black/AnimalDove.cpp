@@ -102,11 +102,11 @@ bool32_t Dove::StartWander()
 	if (altitude > GetAltitudeNormal() + GetInfo()->MinFlyingAltitudeOffset &&
 	    altitude < GetAltitudeNormal() + GetInfo()->MaxFlyingAltitudeOffset)
 	{
-		pos.altitude = altitude;
+		pos.SetAltitude(altitude);
 	}
 	else
 	{
-		pos.altitude = GetAltitudeNormal();
+		pos.SetAltitude(GetAltitudeNormal());
 	}
 	SetupMoveToPos(pos, ANIMAL_STATE_DECIDE_WHAT_TO_DO);
 	SetState(LIVING_ACTION_INDEX_TOP, ANIMAL_STATE_SPECIAL_MOVE_TO_POS);
@@ -175,7 +175,7 @@ bool32_t Dove::SpecialMoveToPos()
 bool32_t Dove::IsWithinStep(const MapCoords& coords)
 {
 	int speed = GetSpeed();
-	return abs(Pos.x - coords.x) < speed && abs(Pos.z - coords.z) < speed;
+	return abs(Pos.WholeX() - coords.WholeX()) < speed && abs(Pos.WholeZ() - coords.WholeZ()) < speed;
 }
 
 bool32_t Dove::LandAtPos()
@@ -216,7 +216,7 @@ bool32_t Dove::LandAtPos()
 						LHPoint point;
 						object->GetLandingPoint(LandingPointIndex, &point);
 						GLandscape::ConvertLandscapePointToMapCoord(point, landPos);
-						landPos.altitude = point.y - LH3DIsland::GetAltitude(point);
+						landPos.SetAltitude(point.y - LH3DIsland::GetAltitude(point));
 						SetupMoveToPos(landPos, GetFlockDestinationState());
 						SetState(LIVING_ACTION_INDEX_TOP, ANIMAL_STATE_SPECIAL_MOVE_TO_POS);
 						return true;
@@ -243,11 +243,11 @@ bool32_t Dove::Sleeps()
 		LHPoint point;
 		landedOn->GetLandingPoint(LandingPointIndex, &point);
 		GLandscape::ConvertLandscapePointToMapCoord(point, Pos);
-		Pos.altitude = point.y - LH3DIsland::GetAltitude(point);
+		Pos.SetAltitude(point.y - LH3DIsland::GetAltitude(point));
 	}
 	else
 	{
-		Pos.altitude = 0.0f;
+		Pos.SetAltitude(0.0f);
 	}
 	if (this == flock->Members.GetLast())
 	{
@@ -512,13 +512,13 @@ bool32_t Dove::Load(GameOSFile& file)
 
 bool32_t Dove::CanBeStompedOnByCreature(Creature* creature)
 {
-	float altitude = Pos.altitude;
+	float altitude = Pos.Altitude();
 	return creature->GetHeight() * 0.25f > altitude;
 }
 
 bool32_t Dove::CanBePickedUpByCreature(Creature* creature)
 {
-	return Pos.altitude < 1.0f;
+	return Pos.Altitude() < 1.0f;
 }
 
 bool32_t Dove::Dying()

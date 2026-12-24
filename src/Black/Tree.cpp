@@ -561,10 +561,9 @@ Object* Tree::EndPhysics(PhysicsObject* physics_object, bool insert_back_into_ma
 			bool32_t  nearBuilding = false;
 			Forest*   nearestForest = NULL;
 			float     nearestDistance = 99999.0f;
-			Pos.altitude = 0.0f;
-			LHPoint       point = Game3dObject->matrix.GetPos();
-			LH3DMapCoords cell(point.x, point.z);
-			point.y = LH3DIsland::GetAltitude(cell);
+			Pos.SetAltitude(0.0f);
+			LHPoint point = Game3dObject->matrix.GetPos();
+			point.y = LH3DIsland::GetAltitude(point);
 			SmokyStuff::Create(&point, 1, 1.0f, 0xffffffff);
 			GInterfaceStatus* status = GetInterfaceStatusWhoLastDroppedMe();
 			if (status != NULL)

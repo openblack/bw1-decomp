@@ -1259,7 +1259,7 @@ void CameraModeNew3::SetupVia(LHPoint& pos, LHPoint& focus, LHPoint& via, float 
 {
 	field_0x104 = (pos + via) * 0.5f;
 	field_0x104.y += via.GetDistance2D(pos) * time;
-	float altitude = LH3DIsland::GetAltitude(LH3DMapCoords(field_0x104.x, field_0x104.z)) + 10.0f;
+	float altitude = LH3DIsland::GetAltitude(field_0x104) + 10.0f;
 	if (altitude > field_0x104.y)
 	{
 		field_0x104.y = altitude;
@@ -1284,9 +1284,9 @@ void CameraModeNew3::ZoomToCitadel(float x, float z, float distance, float pitch
 			LHPoint direction = focus - origin;
 			direction.Normalize();
 			direction *= Length0x1c0;
-			LHPoint point = origin + direction;
+			direction += origin;
 			float   heading = GCamera::GetHeadingFromPoints(origin, focus);
-			LHPoint target = point;
+			LHPoint target = direction;
 			target.y = LH3DIsland::GetAltitude(LH3DMapCoords(target.x, target.z)) + CameraExclusion::Margin;
 			LHPoint position;
 			GCamera::SetPointFromPointDistanceHeadingAndPitch(&position, target, distance, heading, pitch);
@@ -1297,9 +1297,7 @@ void CameraModeNew3::ZoomToCitadel(float x, float z, float distance, float pitch
 	}
 	if (field_0x8 == 1)
 	{
-		float dx = x - focus.x;
-		float dz = z - focus.z;
-		if (dx * dx + dz * dz > CitadelZoomRange * CitadelZoomRange)
+		if ((x - focus.x) * (x - focus.x) + (z - focus.z) * (z - focus.z) > CitadelZoomRange * CitadelZoomRange)
 		{
 			field_0x8 = 0;
 		}
@@ -1308,6 +1306,7 @@ void CameraModeNew3::ZoomToCitadel(float x, float z, float distance, float pitch
 	{
 		FlyToPosFoc(field_0x24, field_0x30, 0.4f);
 		field_0x8 = 0;
+		field_0x2f8 = 0;
 	}
 	else
 	{
@@ -1315,13 +1314,13 @@ void CameraModeNew3::ZoomToCitadel(float x, float z, float distance, float pitch
 		field_0x30 = focus;
 		float   heading = GCamera::GetHeadingFromPoints(origin, focus);
 		LHPoint target(x, 0.0f, z);
-		target.y = LH3DIsland::GetAltitude(LH3DMapCoords(x, z)) + CameraExclusion::Margin;
+		target.y = LH3DIsland::GetAltitude(target) + CameraExclusion::Margin;
 		LHPoint position;
 		GCamera::SetPointFromPointDistanceHeadingAndPitch(&position, target, distance, heading, pitch);
 		FlyToPosFoc(position, target, 0.4f);
 		field_0x8 = 1;
+		field_0x2f8 = 0;
 	}
-	field_0x2f8 = 0;
 	CameraHelp::CameraHelpCallback(CameraHelpReason_ZoomToCitadel, LHPoint(0.0f, 0.0f, 0.0f), 0);
 }
 
@@ -1535,9 +1534,7 @@ void CameraModeNew3::FlyToPosFoc(LHPoint& pos, LHPoint& focus, float time)
 		LHPoint origin = camera->CameraOriginZoomer.GetCurrentValue();
 		SetupVia(pos, focus, origin, time);
 	}
-	LHPoint origin(camera->CameraOriginZoomer.x.GetCurrentValue(), camera->CameraOriginZoomer.y.GetCurrentValue(),
-	               camera->CameraOriginZoomer.z.GetCurrentValue());
-	if (origin.GetRange(pos) > FlySoundDistance * 1.5f)
+	if (camera->CameraOriginZoomer.GetCurrentValue().GetRange(pos) > FlySoundDistance * 1.5f)
 	{
 		GGlobal::Global.audio->PlaySoundEffect(NULL, (GetTickCount() & 3) + 0x2e, 3, 0, 0, 0,
 		                                       AUDIO_SFX_BANK_TYPE_IN_GAME);
@@ -1929,7 +1926,7 @@ void CameraModeNew3::UpdateClickParams(LHPoint& pos, LHPoint& focus, bool grab)
 
 float CameraModeNew3::GetAltitude(LHPoint& pos)
 {
-	float altitude = LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z));
+	float altitude = LH3DIsland::GetAltitude(pos);
 	if (CameraExclusion::UseExclusions)
 	{
 		for (CameraExclusion* exclusion = NearbyExclusions; exclusion != NULL; exclusion = exclusion->NextNearby)
@@ -1954,7 +1951,7 @@ float CameraModeNew3::GetAltitude(LHPoint& pos)
 
 void CameraModeNew3::SetAltitudeAndNormal(LHPoint& pos, LHPoint& normal)
 {
-	float altitude = LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z));
+	float altitude = LH3DIsland::GetAltitude(pos);
 	LH3DIsland::GetNormal(pos, &normal);
 	for (CameraExclusion* exclusion = NearbyExclusions; exclusion != NULL; exclusion = exclusion->NextNearby)
 	{
@@ -2422,7 +2419,7 @@ void CameraModeNew3::Update()
 			{
 				GLandscape::ConvertMapCoordToLandscapePoint(GrabObject->Pos, GrabCentre);
 			}
-			GrabCentre.y = LH3DIsland::GetAltitude(LH3DMapCoords(GrabCentre.x, GrabCentre.z));
+			GrabCentre.y = LH3DIsland::GetAltitude(GrabCentre);
 			GCamera::GetHeadingAndPitchFromPoints(originDest, focusDest, &GrabHeading, &GrabPitch);
 			float distance = originDest.GetRange(focusDest);
 			if (distance > 300.0f)
@@ -2462,7 +2459,7 @@ void CameraModeNew3::Update()
 				GrabObject = NULL;
 			}
 		}
-		GrabCentre.y = LH3DIsland::GetAltitude(LH3DMapCoords(GrabCentre.x, GrabCentre.z));
+		GrabCentre.y = LH3DIsland::GetAltitude(GrabCentre);
 		GrabFocus = GrabCentre;
 		GCamera::SetPointFromPointDistanceHeadingAndPitch(&GrabOrigin, GrabFocus, GrabRadius, GrabHeading, GrabPitch);
 		CameraGrabZoomer.SetDestination(1.0f, 0.5f);
@@ -2532,8 +2529,8 @@ void CameraModeNew3::Update()
 	LHCoord   screenCentre(screen.Width() / 2, screen.Height() / 2);
 	ScreenCentreHit =
 		LH3DIsland::RayCastFrom2DPoint(screenCentre, &ScreenCentreHitPoint.x, &ScreenCentreHitPoint.z, true, 0.0f);
-	MouseHitPoint.y = LH3DIsland::GetAltitude(LH3DMapCoords(MouseHitPoint.x, MouseHitPoint.z));
-	ScreenCentreHitPoint.y = LH3DIsland::GetAltitude(LH3DMapCoords(ScreenCentreHitPoint.x, ScreenCentreHitPoint.z));
+	MouseHitPoint.y = LH3DIsland::GetAltitude(MouseHitPoint);
+	ScreenCentreHitPoint.y = LH3DIsland::GetAltitude(ScreenCentreHitPoint);
 
 	if (ElapsedTime > FlyTime * 3.0f)
 	{
@@ -2734,11 +2731,10 @@ void CameraModeNew3::Update()
 	{
 		CameraHelp::CameraHelpCallback(CameraHelpReason_CollideWithGround, originDest, 0);
 	}
-	float groundAltitude = LH3DIsland::GetAltitude(LH3DMapCoords(originDest.x, originDest.z)) + 3.0f;
+	float groundAltitude = LH3DIsland::GetAltitude(originDest) + 3.0f;
 	float maxHeight = UseMaxHeight ? MaxHeight : 30000.0f;
 	float maxDistance = UseMaxDistance ? MaxDistance : 30000.0f;
-	float maxAltitude =
-		min(maxHeight, LH3DIsland::GetAltitude(LH3DMapCoords(originDest.x, originDest.z)) + maxDistance);
+	float maxAltitude = min(maxHeight, LH3DIsland::GetAltitude(originDest) + maxDistance);
 	if (zoom != 0.0f)
 	{
 		CameraHelp::CameraHelpCallback(CameraHelpReason_Zooming, originDest, helpFlags);
@@ -3294,7 +3290,7 @@ void CameraModeNew3::Update()
 			}
 			if (found)
 			{
-				target.y = LH3DIsland::GetAltitude(LH3DMapCoords(target.x, target.z));
+				target.y = LH3DIsland::GetAltitude(target);
 				LHPoint closest;
 				LHPoint direction(1.0f, 0.0f, 0.0f);
 				if (!CameraExclusion::InsideInclusion(target, direction, &closest, NULL))
@@ -3511,7 +3507,7 @@ void CameraModeNew3::Update()
 		local_86 = false;
 		if (MouseButtons == CAMERA_MODE_MOUSE_STATUS_NONE || autoPitched)
 		{
-			pos.y = LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z)) + CameraHelp::AutoPitchHeight;
+			pos.y = LH3DIsland::GetAltitude(pos) + CameraHelp::AutoPitchHeight;
 			local_4a = true;
 		}
 	}

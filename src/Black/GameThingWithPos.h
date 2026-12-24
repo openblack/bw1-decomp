@@ -145,7 +145,7 @@ public:
 	// BW1W120 00405260 BW1M119 010cf1e0
 	virtual MapCoords GetArrivePos() { return Pos; }
 	// BW1W120 00401980 BW1M119 0142f120
-	virtual void PhysicsEditorCreate(int type) { Pos.altitude = 0.0f; }
+	virtual void PhysicsEditorCreate(int type) { Pos.SetAltitude(0.0f); }
 	// BW1W120 00405280 BW1M119 015685e0
 	virtual uint32_t GetCreatureBeliefType() { return CREATURE_BELIEF_TYPE_SMALL_OBJECT; }
 	// BW1W120 00401990 BW1M119 01365f90

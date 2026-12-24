@@ -17,15 +17,15 @@ struct MapBox
 
 JustMapXZ::JustMapXZ(const MapCoords& coords)
 {
-	x = coords.CellX;
-	z = coords.CellZ;
+	x = coords.MapX();
+	z = coords.MapZ();
 }
 
 bool32_t MapBox::Overlaps(const MapBox& other, const MapCoords& pos, const MapCoords& other_pos) const
 {
-	return pos.x + Width >= other_pos.x && pos.x <= other_pos.x + other.Width && pos.z + Depth >= other_pos.z &&
-	       pos.z <= other_pos.z + other.Depth && pos.Altitude() + Height >= other_pos.Altitude() &&
-	       pos.Altitude() <= other_pos.Altitude() + other.Height;
+	return pos.WholeX() + Width >= other_pos.WholeX() && pos.WholeX() <= other_pos.WholeX() + other.Width &&
+	       pos.WholeZ() + Depth >= other_pos.WholeZ() && pos.WholeZ() <= other_pos.WholeZ() + other.Depth &&
+	       pos.Altitude() + Height >= other_pos.Altitude() && pos.Altitude() <= other_pos.Altitude() + other.Height;
 }
 
 bool32_t JustMapXZ::InBounds()
@@ -45,7 +45,7 @@ void JustMapXZ::StepByAngle(unsigned short angle)
 
 void JustMapXZ::Init(const MapCoords& coords)
 {
-	Init(coords.CellX, coords.CellZ);
+	Init(coords.MapX(), coords.MapZ());
 }
 
 void JustWholeMapXZ::Init(const MapCoords& coords)
@@ -100,7 +100,7 @@ void JustWholeMapXZ::Divide(int divisor)
 
 JustMapXZ JustMapXZ::operator=(const MapCoords& coords)
 {
-	x = coords.CellX;
-	z = coords.CellZ;
+	x = coords.MapX();
+	z = coords.MapZ();
 	return *this;
 }

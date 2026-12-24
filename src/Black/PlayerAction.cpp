@@ -216,7 +216,7 @@ bool PlayerActionState::Process()
 	}
 	GetPlayer()->GetLeaderInterfaceStatus()->CameraPos = HandPoint;
 	MapCoords handCoords(HandPoint);
-	handCoords.altitude = 0.0f;
+	handCoords.SetAltitude(0.0f);
 	GetPlayer()->GetLeaderInterfaceStatus()->UpdateHandInfo(handCoords, HandPoint);
 	for (LHLinkedNode<PlayerSubAction*>* node = SubActions.GetStart(); node != NULL; node = node->next.Get())
 	{

@@ -189,8 +189,8 @@ int GUtils::FastDistance(long x1, long z1, long x2, long z2)
 
 int GUtils::FastMapDistance(const MapCoords& from, const MapCoords& to)
 {
-	long dx = abs(to.CellX - from.CellX);
-	long dz = abs(to.CellZ - from.CellZ);
+	long dx = abs(to.MapX() - from.MapX());
+	long dz = abs(to.MapZ() - from.MapZ());
 	return dx < dz ? (dx >> 1) + dz : (dz >> 1) + dx;
 }
 
@@ -1080,8 +1080,8 @@ void GUtils::Circle::DrawCircleOnMap(const MapCoords& centre, float radius, cons
 		LHPoint to = centre_point + GetPointFromAngle(next, radius);
 		if (on_land)
 		{
-			from.y = LH3DIsland::GetAltitude(LH3DMapCoords(from.x, from.z)) + height;
-			to.y = LH3DIsland::GetAltitude(LH3DMapCoords(to.x, to.z)) + height;
+			from.y = LH3DIsland::GetAltitude(from) + height;
+			to.y = LH3DIsland::GetAltitude(to) + height;
 		}
 	}
 }

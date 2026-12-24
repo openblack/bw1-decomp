@@ -124,7 +124,7 @@ void GJUtils::Linterp(const MapCoords& from, const MapCoords& to, float t, MapCo
 {
 	result->SetWholeX(FloatToInt((to.WholeX() - from.WholeX()) * t) + from.WholeX());
 	result->SetWholeZ(FloatToInt((to.WholeZ() - from.WholeZ()) * t) + from.WholeZ());
-	result->SetAltitude(from.altitude + (to.altitude - from.altitude) * t);
+	result->SetAltitude(from.Altitude() + (to.Altitude() - from.Altitude()) * t);
 }
 
 LH3DMaterial* GlobalTextures2::GetPlayerSymbolMaterial()

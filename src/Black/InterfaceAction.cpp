@@ -469,7 +469,7 @@ bool32_t GInterface::InterfaceActionSetLandscapeMovement()
 	{
 		float   maxDistance = GGame::g_game->MyInterface()->GetRenderHand()->GetMaxDistanceFromUser() - 1.0f;
 		LHPoint handPos = GGame::g_game->MyInterface()->GetRenderHand()->GetPos();
-		handPos.y = LH3DIsland::GetAltitude(LH3DMapCoords(handPos.x, handPos.z));
+		handPos.y = LH3DIsland::GetAltitude(handPos);
 		LHPoint rayOrigin = *LH3DTech::GetCameraPosition();
 		handPos -= rayOrigin;
 		LHPoint direction = handPos;
@@ -477,7 +477,7 @@ bool32_t GInterface::InterfaceActionSetLandscapeMovement()
 		for (float length = handPos.GetNormSq(); length > INTERFACE_LANDSCAPE_MIN_HAND_DISTANCE; length -= 1.0f)
 		{
 			LHPoint point = direction * length + rayOrigin;
-			point.y = LH3DIsland::GetAltitude(LH3DMapCoords(point.x, point.z));
+			point.y = LH3DIsland::GetAltitude(point);
 			point -= rayOrigin;
 			if (point.GetNormSq() <= maxDistance)
 			{

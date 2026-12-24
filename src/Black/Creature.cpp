@@ -1974,7 +1974,7 @@ void Creature::UpdateLocation()
 	MapCoords coords;
 	LHPoint   pos = physical->Creature3d->GetPos();
 	GLandscape::ConvertLandscapePointToMapCoord(pos, coords);
-	coords.altitude = pos.y - LH3DIsland::GetAltitude(pos);
+	coords.SetAltitude(pos.y - LH3DIsland::GetAltitude(pos));
 	if (coords.InBounds() && InCreatureHand == NULL)
 	{
 		MoveMapObject(coords);
@@ -2960,8 +2960,8 @@ void Creature::ReactToPhysicsImpact(PhysicsObject* physics_object, bool transfer
 	if (damage > CREATURE_MIN_PHYSICS_IMPACT_DAMAGE)
 	{
 		GLandscape::ConvertLandscapePointToMapCoord(hitter->Physics.Matrix.GetPos(), values.coords);
-		values.coords.altitude =
-			hitter->Physics.Matrix.GetPos().y - LH3DIsland::GetAltitude(hitter->Physics.Matrix.GetPos());
+		values.coords.SetAltitude(hitter->Physics.Matrix.GetPos().y -
+		                          LH3DIsland::GetAltitude(hitter->Physics.Matrix.GetPos()));
 		ReactingToPhysicsImpact = true;
 		ApplyEffect(values, 0);
 		ReactingToPhysicsImpact = false;

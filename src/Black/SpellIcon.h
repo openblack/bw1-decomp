@@ -66,7 +66,7 @@ public:
 	LHPTR<const GSpellSeedInfo>     seed_info;
 	uint32_t                        field_0x84;
 	TChargingData                   ChargingData;
-	LH3DMapCoords                   SpellCoords;
+	MapCoords                       SpellCoords;
 	unsigned long                   SpecularColor;
 
 	// Override methods

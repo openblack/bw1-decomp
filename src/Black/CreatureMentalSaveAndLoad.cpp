@@ -1100,8 +1100,8 @@ void CreatureActionsKnownAbout::Load(Archive& archive)
 void CreatureBelief::Save(Archive& archive)
 {
 	archive << (int)GetType();
-	archive << (unsigned long)Pos.x;
-	archive << (unsigned long)Pos.z;
+	archive << (unsigned long)Pos.WholeX();
+	archive << (unsigned long)Pos.WholeZ();
 	archive << (unsigned long)GetNumAttributes();
 	for (unsigned long i = 0; i < GetNumAttributes(); i++)
 	{

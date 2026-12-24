@@ -55,7 +55,7 @@ void HandStateMultiPickUp::Update(float dt, LHMatrix* buffer)
 	if (interactObject != NULL)
 	{
 		LHPoint& pos = Hand->GetPos();
-		pos.y = LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z));
+		pos.y = LH3DIsland::GetAltitude(pos);
 		Hand->position.y += interactObject->GetHeight() + HandHeightAboveInteractObject;
 	}
 

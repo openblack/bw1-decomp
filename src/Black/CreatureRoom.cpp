@@ -763,7 +763,7 @@ void CreatureRoom::UpdateBeltsAndMedals()
 		coords.SetWholeX((long)(MAP_COORDS_UNITS_PER_CELL * pos.x / MAP_COORDS_METRES_PER_CELL));
 		coords.SetWholeZ((long)(MAP_COORDS_UNITS_PER_CELL * pos.z / MAP_COORDS_METRES_PER_CELL));
 		coords.SetAltitude(0.0f);
-		coords.altitude = pos.y - LH3DIsland::GetAltitude(pos);
+		coords.SetAltitude(pos.y - LH3DIsland::GetAltitude(pos));
 		if (SpellSeeds[seed] == NULL && MagicSpells[seed] != -1)
 		{
 			SpellSeeds[seed] = SpellSeedGraphic::Create(coords, (SPELL_SEED_TYPE)MagicSpells[seed],

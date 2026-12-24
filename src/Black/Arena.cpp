@@ -98,8 +98,7 @@ void GLightSheet::Init()
 		LHPoint& point = LHPoint(cos(angle), 0.0f, sin(angle));
 		point *= Radius;
 		point += Origin;
-		LH3DMapCoords coords(point.x, point.z);
-		point.y = LH3DIsland::GetAltitude(coords);
+		point.y = LH3DIsland::GetAltitude(point);
 		Points[i] = point;
 	}
 }

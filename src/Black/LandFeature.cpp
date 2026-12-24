@@ -196,9 +196,8 @@ float LandFeature::GetNearClipping()
 	{
 		return LAND_FEATURE_NEAR_CLIPPING_FORCED;
 	}
-	LHPoint       pos = LH3DTech::g_camera.pos;
-	LH3DMapCoords coords(pos.x, pos.z);
-	float         height = LH3DTech::g_camera.pos.y - LH3DIsland::GetAltitude(coords);
+	LHPoint pos = LH3DTech::g_camera.pos;
+	float   height = LH3DTech::g_camera.pos.y - LH3DIsland::GetAltitude(pos);
 	if (height <= 0.0f)
 	{
 		return LAND_FEATURE_NEAR_CLIPPING_MIN;
@@ -556,7 +555,7 @@ void DesignedWaterFall()
 			marker = NEW(547) ScriptMarker(coords);
 			sound = SoundTag::Create(marker, LH_SAMPLE_G_WATERFLOW, false, LH_SAMPLE_PLAY_TYPE_ONCE, -1, false, true,
 			                         AUDIO_SFX_BANK_TYPE_IN_GAME, 0);
-			archPos.y = LH3DIsland::GetAltitude(LH3DMapCoords(archPos.x, archPos.z));
+			archPos.y = LH3DIsland::GetAltitude(archPos);
 			object->SetPosition(archPos, archAngle, archScale);
 			object->UpdateMelting();
 		}
@@ -574,7 +573,7 @@ void DesignedWaterFall()
 			dinosaur->SetDynamicLighting(true);
 			dinosaur->importance = 10.0f;
 			dinosaur->SetDisappear(false);
-			dinosaurPos.y = LH3DIsland::GetAltitude(LH3DMapCoords(dinosaurPos.x, dinosaurPos.z));
+			dinosaurPos.y = LH3DIsland::GetAltitude(dinosaurPos);
 			dinosaur->SetPosition(dinosaurPos, dinosaurAngle, dinosaurScale);
 			dinosaur->UpdateMelting();
 			LH3DJustFootPrint::Create(dinosaur);

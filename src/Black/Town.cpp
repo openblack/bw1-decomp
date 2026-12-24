@@ -1719,9 +1719,7 @@ void Town::SetToZero()
 			ResourceLastRemovedTurn[player][type] = 0;
 		}
 	}
-	CongregationPos.SetWholeX(0);
-	CongregationPos.SetWholeZ(0);
-	CongregationPos.SetAltitude(0);
+	CongregationPos.Clear();
 	EmptyTownTimer = 0;
 	LastAddedInfluence = 0.0f;
 }
@@ -2447,7 +2445,7 @@ float Town::GetWonderPower(const MapCoords& pos)
 	MapCoords coords;
 	coords.SetWholeX(pos.WholeX());
 	coords.SetWholeZ(pos.WholeZ());
-	coords.SetAltitude(pos.altitude);
+	coords.SetAltitude(pos.Altitude());
 	float power = GetRawDesire(TOWN_DESIRE_INFO_TO_BUILD_WONDER);
 	float radius = max(power * 15.0f, 15.0f);
 	int   count = GUtils::GetMapCellSpiralSizeFromRadius(radius);
@@ -3928,7 +3926,7 @@ bool32_t Town::CheckForClearArea(MapCoords& pos, float radius, int (Object::*cal
 	MapCoords coords;
 	coords.SetWholeX(pos.WholeX());
 	coords.SetWholeZ(pos.WholeZ());
-	coords.altitude = pos.Altitude();
+	coords.SetAltitude(pos.Altitude());
 	int  count = GUtils::GetMapCellSpiralSizeFromRadius(radius);
 	long spiralX = 1;
 	long spiralZ = 1;
@@ -3959,7 +3957,7 @@ void Town::CheckWhenNewBuildingCreated(MultiMapFixed& building)
 {
 	if (building.Pos.GetDistance(CongregationPos) - building.Get2DRadius() < 7.5f)
 	{
-		CongregationPos.SetToZero();
+		CongregationPos.Clear();
 	}
 }
 

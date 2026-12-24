@@ -358,7 +358,7 @@ void Abode::CallVirtualFunctionsForCreation(const MapCoords& coords_)
 	if (!isStatic)
 	{
 		float minAltitude = min(-(Get2DRadius() / 5.0f), -0.8f);
-		Pos.altitude = max(Game3dObject->GetAltitudeFondation(), minAltitude);
+		Pos.SetAltitude(max(Game3dObject->GetAltitudeFondation(), minAltitude));
 	}
 	float            scale = GetScale();
 	float            yAngle = GetYAngle();
@@ -452,7 +452,7 @@ void Abode::CreateAbodeSurroundingObjects()
 		if (highlight != NULL)
 		{
 			highlight->SetScriptId(GetInfo()->DidYouKnow, GetInfo()->DykCategory);
-			highlight->Pos.altitude = 0.0f;
+			highlight->Pos.SetAltitude(0.0f);
 			highlight->SetDrawHeight(0.0f);
 		}
 	}
@@ -461,7 +461,7 @@ void Abode::CreateAbodeSurroundingObjects()
 		MapCoords coords(point);
 		if (!GStreetLantern::IsALaternWithinDistance(coords, 40.0f))
 		{
-			coords.altitude = 0.0f;
+			coords.SetAltitude(0.0f);
 #ifdef VERSION_BW1WCI
 			GStreetLantern::Create(coords, &GMobileStaticInfo::GetInfo()[MOBILE_STATIC_INFO_STREET_LANTERN], 1.0f);
 #else
@@ -1955,11 +1955,11 @@ float Abode::GetInfluence()
 
 struct ArrivePos : public MapCoords
 {
-	ArrivePos(const LH3DMapCoords& other)
+	ArrivePos(const MapCoords& other)
 	{
 		SetWholeX(other.WholeX());
 		SetWholeZ(other.WholeZ());
-		SetAltitude(other.altitude);
+		SetAltitude(other.Altitude());
 	}
 };
 

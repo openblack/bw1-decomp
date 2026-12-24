@@ -108,7 +108,7 @@ bool32_t Totem::NetworkUnfriendlyLockedSelect(ControlHandUpdateInfo* info)
 		float range = GetTotemRange();
 		height += info->HeightChange;
 		CLAMP(height, -range, 0.0f);
-		InteractPos.altitude = InteractBasePos.GetAltitude() + height;
+		InteractPos.SetAltitude(InteractBasePos.GetAltitude() + height);
 	}
 	return true;
 }
@@ -132,7 +132,7 @@ float Totem::GetTotemHeightOnWorshipPercentage()
 void Totem::InitTotemPosFromWorshipPercentage()
 {
 	float height = GetTotemHeightOnWorshipPercentage();
-	Pos.altitude = InteractBasePos.GetAltitude() + height;
+	Pos.SetAltitude(InteractBasePos.GetAltitude() + height);
 }
 
 void Totem::DebugText(int unused) {}

@@ -57,7 +57,7 @@ void SetTurnOffMouseMove(bool turn_off);
 
 inline void GInterfaceCollide::ClearPos()
 {
-	pos.SetToZero();
+	pos.Clear();
 	PosDistance = FLT_MAX;
 }
 
@@ -191,15 +191,10 @@ void GInterface::SetToZero()
 	Limits.Clear();
 	memset(OtherCreatureSelected, 0, sizeof(OtherCreatureSelected));
 	LastRClickedObject.Clear();
-	LastRClickedPos.SetWholeX(0);
-	LastRClickedPos.SetWholeZ(0);
-	LastRClickedPos.SetAltitude(0.0f);
+	LastRClickedPos.Clear();
 	LastCollideObject = NULL;
 	MessageBuffers.Count = 0;
-	Collide.ClearPos();
-	Collide.ClearObject();
-	Collide.ClearBubble();
-	Collide.ClearLeash();
+	Collide.Clear();
 	ActionState = INTERFACE_ACTION_STATE_NORMAL;
 	InterfaceActionForceToNormal();
 	field_0x4c = 0;

@@ -1695,7 +1695,7 @@ bool32_t MapCoords::GetClearAreaForActivity(Creature* creature, MapCoords* resul
 					}
 				}
 			}
-			result->SetToZero();
+			result->Clear();
 			result->SetMapX(coords.MapX());
 			result->SetMapZ(coords.MapZ());
 			return true;

@@ -2599,8 +2599,8 @@ bool32_t caca_jc_bodge = true;
 
 static inline bool IsOnMap(const LH3DMapCoords& coords)
 {
-	return (int16_t)coords.CellX >= 0 && (int16_t)coords.CellX < LAND_MAP_SIZE && (int16_t)coords.CellZ >= 0 &&
-	       (int16_t)coords.CellZ < LAND_MAP_SIZE;
+	return (int16_t)coords.MapX() >= 0 && (int16_t)coords.MapX() < LAND_MAP_SIZE && (int16_t)coords.MapZ() >= 0 &&
+	       (int16_t)coords.MapZ() < LAND_MAP_SIZE;
 }
 
 float __fastcall LH3DIsland::GetAltitude(const LH3DMapCoords& coords)

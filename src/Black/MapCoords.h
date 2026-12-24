@@ -228,12 +228,13 @@ struct MapCoords : public LH3DMapCoords
 
 	// Non-virtual methods
 
-	// BW1W120 inlined BW1M119 01081a00
+	// Inliner IL size: 53
+	// BW1W120 0054b820 BW1M119 01081a00
 	void Clear()
 	{
-		x = 0;
-		z = 0;
-		altitude = 0.0f;
+		SetWholeX(0);
+		SetWholeZ(0);
+		SetAltitude(0.0f);
 	}
 	// BW1W120 00602880 BW1M119 011a5f70
 	char* ConvertToText(char* buff);

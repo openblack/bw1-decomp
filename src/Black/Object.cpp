@@ -1605,8 +1605,7 @@ bool32_t Object::IsActuallyInTheAir()
 		if (physicsObject != NULL)
 		{
 			float height = physicsObject->Physics.Matrix.GetPos().y -
-			               LH3DIsland::GetAltitude(LH3DMapCoords(physicsObject->Physics.Matrix.GetPos().x,
-			                                                     physicsObject->Physics.Matrix.GetPos().z)) +
+			               LH3DIsland::GetAltitude(physicsObject->Physics.Matrix.GetPos()) +
 			               physicsObject->Physics.Radius;
 			return physicsObject->Physics.Velocity.GetNorme() > OBJECT_IN_FLIGHT_SPEED ||
 			       height > OBJECT_IN_FLIGHT_HEIGHT;

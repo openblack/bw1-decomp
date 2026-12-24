@@ -396,6 +396,6 @@ bool32_t Dance::RemoveFootpath(GFootpath* footpath)
 MapCoords Dance::GetArrivePos()
 {
 	MapCoords pos = Pos;
-	pos.x += MAP_COORDS_HALF_CELL;
+	pos.AddToWholeX(MAP_COORDS_HALF_CELL);
 	return pos;
 }

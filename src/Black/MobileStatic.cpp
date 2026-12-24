@@ -151,8 +151,8 @@ uint32_t MobileStatic::SaveObject(LHOSFile& file, const MapCoords* coords)
 			for (MobileStatic* other = dynamic_cast<MobileStatic*>(pos.FindType(OBJECT_TYPE_MOBILE_STATIC, NULL));
 			     other != NULL; other = dynamic_cast<MobileStatic*>(pos.FindType(OBJECT_TYPE_MOBILE_STATIC, other)))
 			{
-				if (pos.x == other->Pos.x && pos.z == other->Pos.z && pos.Altitude() == other->Pos.Altitude() &&
-				    other != this && info == other->info)
+				if (pos.WholeX() == other->Pos.WholeX() && pos.WholeZ() == other->Pos.WholeZ() &&
+				    pos.Altitude() == other->Pos.Altitude() && other != this && info == other->info)
 				{
 					other->CheckAndSetSaved();
 				}

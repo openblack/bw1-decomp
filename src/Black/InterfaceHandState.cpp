@@ -228,7 +228,7 @@ void GInterface::CalculatePickUpOrCatch(BINDABLE_ACTIONS* action, unsigned long*
 	Object* object = GGame::g_game->MyInterface()->GetCollide().GetObjectA();
 	if (!GGame::g_game->MyInterface()->Limits.IsOnlyInteractWithHighlights())
 	{
-		if (object && object->IsFlying() && object->Pos.altitude >= 0.0f)
+		if (object && object->IsFlying() && object->Pos.Altitude() >= 0.0f)
 		{
 			*action = BINDABLE_ACTION_ACTION;
 			*text = HELP_TEXT_TOOLTIP_14;

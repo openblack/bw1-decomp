@@ -3840,7 +3840,7 @@ void LH3DCreature::DoStaticAction()
 				MobileObject* poo =
 					MobileObject::Create(coords, &GMobileObjectInfo::GetInfo()[MOBILE_OBJECT_INFO_LUMP_OF_POO], NULL,
 				                         GAME_FLOAT_RAND(4870, 6.2831855f), Size1 * 1.5f);
-				poo->Pos.altitude = anus.y - GetAltitude(anus);
+				poo->Pos.SetAltitude(anus.y - GetAltitude(anus));
 				float   angle = Heading + 3.1415927f;
 				LHPoint velocity(5.0f * (float)sin(angle), 0.0f, 5.0f * -(float)cos(angle));
 				LHPoint spin(0.0f, 0.0f, 0.0f);
@@ -4368,7 +4368,7 @@ void LH3DCreature::DoKickingAction()
 					float randomAngle = (GAME_RAND(5459, 11) - 5) / 10.0f;
 					float randomHeight1 = GAME_RAND(5460, 100) / 100.0f;
 					float randomHeight2 = GAME_RAND(5461, 100) / 100.0f;
-					float altitude = LH3DIsland::GetAltitude(LH3DMapCoords(kickPos.x, kickPos.z));
+					float altitude = LH3DIsland::GetAltitude(kickPos);
 					if (kickPos.y < altitude)
 					{
 						kickPos.y = altitude;
@@ -5860,7 +5860,7 @@ void LH3DCreature::DoDiscardAction()
 			}
 			else
 			{
-				HeldObject->Pos.altitude = handPos.y - altitude;
+				HeldObject->Pos.SetAltitude(handPos.y - altitude);
 				UpdateHeldObjects3Angles();
 				GPlayer* player = creature ? creature->GetPlayer() : NULL;
 				LogCurrentBufferMatrixes(SafeBuffer0, NumBoneMatrices, MoveState);
@@ -6033,7 +6033,7 @@ void LH3DCreature::DoThrowingAction()
 		LHPoint handPos;
 		LH3DAnim::GetGraspPoint(SafeBuffer0, meshes[CurrentMesh], handPos, hand);
 		GLandscape::ConvertLandscapePointToMapCoord(handPos, HeldObject->Pos);
-		HeldObject->Pos.altitude = handPos.y - GetAltitude(handPos);
+		HeldObject->Pos.SetAltitude(handPos.y - GetAltitude(handPos));
 		UpdateHeldObjects3Angles();
 		LHPoint gravity(0.0f, -9.81f, 0.0f);
 		LHPoint velocity =
@@ -6108,7 +6108,7 @@ void LH3DCreature::DoMovingAction()
 	UpdateMotion();
 	bool isStationary =
 		RpFollow->FollowState == RPFOLLOW_STATE_STOPPED || RpFollow->FollowState == RPFOLLOW_STATE_PLANNING;
-	position.y = LH3DIsland::GetAltitude(LH3DMapCoords(position.x, position.z));
+	position.y = LH3DIsland::GetAltitude(position);
 	if (isStationary && !wasStationary)
 	{
 		for (LHLinkedNode<Creature*>* node = Creature::CreatureList.GetStart(); node != NULL; node = node->next.Get())

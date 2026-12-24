@@ -927,8 +927,8 @@ void Spell::MiniMapActivitySet(MapCoords pos, uint8_t activity)
 {
 	if (pos.InBounds())
 	{
-		uint8_t x = pos.CellX / SPELL_MINI_MAP_CELLS_PER_ENTRY;
-		uint8_t z = pos.CellZ / SPELL_MINI_MAP_CELLS_PER_ENTRY;
+		uint8_t x = pos.MapX() / SPELL_MINI_MAP_CELLS_PER_ENTRY;
+		uint8_t z = pos.MapZ() / SPELL_MINI_MAP_CELLS_PER_ENTRY;
 		if (z < SPELL_MINI_MAP_SIZE && x < SPELL_MINI_MAP_SIZE)
 		{
 			MiniMapActivity[x][z] = activity;

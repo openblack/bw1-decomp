@@ -50,9 +50,9 @@ struct GLandscape
 	// BW1W120 006137f0 BW1M119 0101c4a0
 	static void ConvertLandscapePointToMapCoord(const LHPoint& point, MapCoords& coords)
 	{
-		coords.x = (LH3DMapCoordsFull)(point.x / (MAP_COORDS_METRES_PER_CELL / MAP_COORDS_UNITS_PER_CELL));
-		coords.z = (LH3DMapCoordsFull)(point.z / (MAP_COORDS_METRES_PER_CELL / MAP_COORDS_UNITS_PER_CELL));
-		coords.altitude = 0.0f;
+		coords.SetWholeX(point.x / (MAP_COORDS_METRES_PER_CELL / MAP_COORDS_UNITS_PER_CELL));
+		coords.SetWholeZ(point.z / (MAP_COORDS_METRES_PER_CELL / MAP_COORDS_UNITS_PER_CELL));
+		coords.SetAltitude(0.0f);
 	}
 	// BW1W120 inlined BW1M119 01056c70
 	static void ConvertLHPointToMapCoord(const LHPoint& point, MapCoords& coords)

@@ -509,7 +509,7 @@ public:
 	// BW1W120 inlined BW1M119 inlined
 	static LandCell* GetCell(const LH3DMapCoords& coords)
 	{
-		return GetCell((int16_t)coords.CellX, (int16_t)coords.CellZ);
+		return GetCell((int16_t)coords.MapX(), (int16_t)coords.MapZ());
 	}
 	// BW1W120 inlined BW1M119 0103b9a0 (LHCombined Release)
 	static int GetIndex(long x, long z)

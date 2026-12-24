@@ -177,8 +177,8 @@ void GPacket::ProcessPacket(uint8_t player_number)
 		Citadel::CreateCitadel(MapCoords(CellX, CellZ), GCitadelHeartInfo::GetInfo(), player_number, 0.0f, 1.0f);
 		break;
 	case PACKET_TYPE_CREATE_TREE: {
-		unsigned short z = Start.CellZ;
-		unsigned short x = Start.CellX;
+		unsigned short z = Start.MapZ();
+		unsigned short x = Start.MapX();
 		Tree::Create(MapCoords(x, z), &GTreeInfo::GetInfo()[GAME_RAND(185, TREE_INFO_LAST)], NULL, 1.0f, 0.0f, 1.0f);
 	}
 	break;
@@ -720,7 +720,7 @@ void GPacket::ProcessPacket(uint8_t player_number)
 					LHPoint   point = home + (home - heart);
 					MapCoords coords;
 					GLandscape::ConvertLandscapePointToMapCoord(point, coords);
-					Creature* tyke = Creature::Load(tykeName, MapCoords(coords.CellX, coords.CellZ), NULL,
+					Creature* tyke = Creature::Load(tykeName, MapCoords(coords.MapX(), coords.MapZ()), NULL,
 					                                player->StartGameData, true);
 					if (tyke != NULL)
 					{

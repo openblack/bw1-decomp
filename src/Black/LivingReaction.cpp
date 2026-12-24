@@ -683,8 +683,8 @@ bool32_t Living::FollowingObjectReaction()
 		long dz = GUtils::GetZByAngleHugeDistance(
 			angle, GUtils::MetersToWholeZ(distance - GetReaction()->GetInfo()->MaxDistanceToRunAwayFromObject));
 		MapCoords destination = Pos;
-		destination.x += dx;
-		destination.z += dz;
+		destination.AddToWholeX(dx);
+		destination.AddToWholeZ(dz);
 		SetupMoveToWithHug(destination, VILLAGER_STATE_FOLLOWING_OBJECT_REACTION);
 	}
 	else

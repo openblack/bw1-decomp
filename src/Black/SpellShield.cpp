@@ -623,7 +623,7 @@ PhysicalShield::PhysicalShield(const MapCoords& coords, GMapShieldInfo* info, Sp
 	SetToZero();
 	CreationTurn = GGame::g_game->GetGameTurn();
 	SetScale(Scale);
-	Pos.altitude = SpellInfo.Get()->PhysicalShieldHeightPerScale * Scale + SpellInfo.Get()->PhysicalShieldBaseHeight;
+	Pos.SetAltitude(SpellInfo.Get()->PhysicalShieldHeightPerScale * Scale + SpellInfo.Get()->PhysicalShieldBaseHeight);
 	float spin = spell->GetAngularVelocity() * PhysicalShieldAngularVelocityScale;
 	spin = CLAMPED(spin, -PhysicalShieldMaxAngularVelocity, PhysicalShieldMaxAngularVelocity);
 	float startSpin = spin;
@@ -819,8 +819,8 @@ void PhysicalShield::ProcessShield()
 	BobPhase = phase;
 	LastTransform = Transform;
 	GMagicShieldInfo* info = SpellInfo.Get();
-	Pos.altitude = (sinf(BobPhase) + 1.0f) * info->PhysicalShieldBobHeightPerScale * scale * 0.5f +
-	               (info->PhysicalShieldHeightPerScale * Scale + info->PhysicalShieldBaseHeight);
+	Pos.SetAltitude((sinf(BobPhase) + 1.0f) * info->PhysicalShieldBobHeightPerScale * scale * 0.5f +
+	                (info->PhysicalShieldHeightPerScale * Scale + info->PhysicalShieldBaseHeight));
 	LHPoint pos;
 	GLandscape::ConvertMapCoordToLandscapePoint(Pos, pos);
 	Transform.Scale = scale;

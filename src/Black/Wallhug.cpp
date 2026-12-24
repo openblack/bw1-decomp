@@ -8,10 +8,10 @@
 
 bool32_t Wallhug::Start(const MapCoords& pos, const MapCoords& dest, int direction, COLLIDE_TYPE type)
 {
-	long x = pos.x / MAP_COORDS_UNITS_PER_BLOCK;
-	long z = pos.z / MAP_COORDS_UNITS_PER_BLOCK;
-	long destX = dest.x / MAP_COORDS_UNITS_PER_BLOCK;
-	long destZ = dest.z / MAP_COORDS_UNITS_PER_BLOCK;
+	long x = (uint32_t)pos.WholeX() / MAP_COORDS_UNITS_PER_BLOCK;
+	long z = (uint32_t)pos.WholeZ() / MAP_COORDS_UNITS_PER_BLOCK;
+	long destX = (uint32_t)dest.WholeX() / MAP_COORDS_UNITS_PER_BLOCK;
+	long destZ = (uint32_t)dest.WholeZ() / MAP_COORDS_UNITS_PER_BLOCK;
 	int  turn = FindBestTurn(x, z, destX, destZ, direction, type);
 	if (turn == WALLHUG_TURN_NONE)
 	{
@@ -81,16 +81,16 @@ bool32_t Wallhug::HasChangedBlock(const MapCoords& from, const MapCoords& to)
 
 void Wallhug::GetBlockCentre(long x, long z, const MapCoords& pos, MapCoords& centre)
 {
-	centre.x = x * MAP_COORDS_UNITS_PER_BLOCK + MAP_COORDS_UNITS_PER_BLOCK / 2;
-	centre.z = z * MAP_COORDS_UNITS_PER_BLOCK + MAP_COORDS_UNITS_PER_BLOCK / 2;
+	centre.SetWholeX(x * MAP_COORDS_UNITS_PER_BLOCK + MAP_COORDS_UNITS_PER_BLOCK / 2);
+	centre.SetWholeZ(z * MAP_COORDS_UNITS_PER_BLOCK + MAP_COORDS_UNITS_PER_BLOCK / 2);
 }
 
 int Wallhug::Step(const MapCoords& pos, const MapCoords& dest, MapCoords& next, COLLIDE_TYPE type)
 {
-	long          x = pos.x / MAP_COORDS_UNITS_PER_BLOCK;
-	long          z = pos.z / MAP_COORDS_UNITS_PER_BLOCK;
-	unsigned long destX = dest.x;
-	unsigned long destZ = dest.z;
+	long          x = (uint32_t)pos.WholeX() / MAP_COORDS_UNITS_PER_BLOCK;
+	long          z = (uint32_t)pos.WholeZ() / MAP_COORDS_UNITS_PER_BLOCK;
+	unsigned long destX = dest.WholeX();
+	unsigned long destZ = dest.WholeZ();
 	int result = Step(x, z, destX / MAP_COORDS_UNITS_PER_BLOCK, destZ / MAP_COORDS_UNITS_PER_BLOCK, Direction, Distance,
 	                  Turn, type);
 	if (result != WALLHUG_RESULT_FAILED)
@@ -261,17 +261,17 @@ int Wallhug::MoveBy(MapCoords& pos, long dx, long dz, int& direction, COLLIDE_TY
 	unsigned long step = pos.GetCollideStep();
 	MapCoords     next(pos.WholeX() + dx, pos.WholeZ() + dz, pos.GetAltitude());
 	MapCoords     edge = pos;
-	if (next.x / step != pos.x / step)
+	if (next.WholeX() / step != pos.WholeX() / step)
 	{
-		if (next.z / step != pos.z / step)
+		if (next.WholeZ() / step != pos.WholeZ() / step)
 		{
 			if (abs(dz) > abs(dx))
 			{
-				edge.z += dz;
-				edge.x -= edge.x % step;
+				edge.AddToWholeZ(dz);
+				edge.SetWholeX(edge.WholeX() - (edge.WholeX() % step));
 				if (dx > 0)
 				{
-					edge.x += step - 1;
+					edge.AddToWholeX(step - 1);
 				}
 				if (!edge.Collide(type))
 				{
@@ -285,11 +285,11 @@ int Wallhug::MoveBy(MapCoords& pos, long dx, long dz, int& direction, COLLIDE_TY
 			}
 			else
 			{
-				edge.x += dx;
-				edge.z -= pos.z % step;
+				edge.AddToWholeX(dx);
+				edge.SetWholeZ(edge.WholeZ() - (pos.WholeZ() % step));
 				if (dz > 0)
 				{
-					edge.z += step - 1;
+					edge.AddToWholeZ(step - 1);
 				}
 				if (!edge.Collide(type))
 				{
@@ -307,7 +307,7 @@ int Wallhug::MoveBy(MapCoords& pos, long dx, long dz, int& direction, COLLIDE_TY
 			direction = dx > 0 ? WALLHUG_DIRECTION_EAST : WALLHUG_DIRECTION_WEST;
 		}
 	}
-	else if (next.z / step != pos.z / step)
+	else if (next.WholeZ() / step != pos.WholeZ() / step)
 	{
 		direction = dz > 0 ? WALLHUG_DIRECTION_NORTH : WALLHUG_DIRECTION_SOUTH;
 	}

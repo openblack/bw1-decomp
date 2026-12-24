@@ -865,7 +865,7 @@ uint32_t GLandscape::Draw()
 	{
 		StoragePit* pit = nearest->GetStoragePit();
 		MapCoords   coords = pit->Pos + GUtils::GetPosFromAngle(pit->GetYAngle(), pit->Get2DRadius());
-		coords.altitude = 0.0f;
+		coords.SetAltitude(0.0f);
 		LHPoint point;
 		ConvertMapCoordToLandscapePoint(coords, point);
 		LandFeature::DrawWorm(&point);
@@ -1143,9 +1143,8 @@ bool32_t __fastcall GLandscape::GetLHPointFromScreenCoord(LHCoord* coord, LHPoin
 	{
 		point->Set(x, 0.0f, z);
 	}
-	LHPoint       copy(*point);
-	LH3DMapCoords coords(copy.x, copy.z);
-	point->y = LH3DIsland::GetAltitude(coords);
+	LHPoint copy(*point);
+	point->y = LH3DIsland::GetAltitude(copy);
 	if (depth != NULL)
 	{
 		*depth = LH3DTech::g_world_to_clipping.m[2] * point->x + LH3DTech::g_world_to_clipping.m[5] * point->y +

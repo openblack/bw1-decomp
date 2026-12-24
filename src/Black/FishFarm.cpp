@@ -352,12 +352,9 @@ void FishFarm::CallVirtualFunctionsForCreation(const MapCoords& coords)
 		for (int i = 0; i < FISH_FARM_SHORE_DIRECTIONS; i++)
 		{
 			float angle = (i * TWO_PI) / FISH_FARM_SHORE_DIRECTIONS;
-			pos.x = cos(angle) * radius;
-			pos.y = 0.0f;
-			pos.z = sin(angle) * radius;
+			pos.Set(cos(angle) * radius, 0.0f, sin(angle) * radius);
 			pos += center;
-			LH3DMapCoords mapCoords(pos.x, pos.z);
-			if (LH3DIsland::GetAltitude(mapCoords) == 0.0f)
+			if (LH3DIsland::GetAltitude(pos) == 0.0f)
 			{
 				if (++waterCount[i] == FISH_FARM_SHORE_WATER_REPEATS)
 				{

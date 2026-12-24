@@ -556,10 +556,10 @@ void Animal::SetTowardsAngle(uint16_t angle)
 int Animal::MoveTo3D()
 {
 	int   result;
-	float destAltitude = GetDestPos()->altitude;
+	float destAltitude = GetDestPos()->Altitude();
 	if (destAltitude < ANIMAL_MIN_FLYING_ALTITUDE)
 	{
-		float altitude = Pos.altitude;
+		float altitude = Pos.Altitude();
 		float verticalSpeed = GetInfo()->VerticalSpeed;
 		if (altitude > destAltitude + verticalSpeed)
 		{

@@ -408,7 +408,7 @@ public:
 	// BW1W120 00402700 BW1M119 01064db0
 	virtual FOOD_TYPE GetFoodType() { return info->GetFoodType(); }
 	// BW1W120 00402710 BW1M119 01034f80
-	virtual bool32_t IsMoving() const { return Pos.x != coords.x || Pos.z != coords.z; }
+	virtual bool32_t IsMoving() const { return Pos.WholeX() != coords.WholeX() || Pos.WholeZ() != coords.WholeZ(); }
 	// BW1W120 00639390 BW1M119 013db7b0
 	virtual float GetImpressiveValue();
 	// BW1W120 00402730 BW1M119 013ee160

@@ -202,27 +202,27 @@ void CreatureVisionState::CalculatePosToLookAt(uint16_t cell_x, uint16_t cell_z,
 		switch (SpiralStep * 4 / (half * 8))
 		{
 		case 0:
-			out->CellX = cell_x + along - half;
-			out->CellZ = cell_z - half;
+			out->SetMapX(cell_x + along - half);
+			out->SetMapZ(cell_z - half);
 			break;
 		case 1:
-			out->CellX = cell_x + half;
-			out->CellZ = cell_z + along - half;
+			out->SetMapX(cell_x + half);
+			out->SetMapZ(cell_z + along - half);
 			break;
 		case 2:
-			out->CellX = cell_x + half - along;
-			out->CellZ = cell_z + half;
+			out->SetMapX(cell_x + half - along);
+			out->SetMapZ(cell_z + half);
 			break;
 		case 3:
-			out->CellX = cell_x - half;
-			out->CellZ = cell_z + half - along;
+			out->SetMapX(cell_x - half);
+			out->SetMapZ(cell_z + half - along);
 			break;
 		}
 	}
 	else
 	{
-		out->CellX = cell_x;
-		out->CellZ = cell_z;
+		out->SetMapX(cell_x);
+		out->SetMapZ(cell_z);
 	}
 }
 
@@ -378,7 +378,7 @@ bool32_t Creature::LookFromSideToSide(MapCoords* destination)
 int Creature::LookDown(MapCoords* destination)
 {
 	*destination = Pos;
-	destination->altitude = 0;
+	destination->SetAltitude(0);
 	return true;
 }
 
@@ -399,9 +399,9 @@ int Creature::LookAtPartner(MapCoords* destination)
 {
 	if (mind->agenda.SubActionAgenda.Partner != NULL)
 	{
-		destination->x = mind->agenda.SubActionAgenda.Partner->Pos.WholeX();
-		destination->z = mind->agenda.SubActionAgenda.Partner->Pos.WholeZ();
-		destination->altitude = mind->agenda.SubActionAgenda.Partner->GetHeight();
+		destination->SetWholeX(mind->agenda.SubActionAgenda.Partner->Pos.WholeX());
+		destination->SetWholeZ(mind->agenda.SubActionAgenda.Partner->Pos.WholeZ());
+		destination->SetAltitude(mind->agenda.SubActionAgenda.Partner->GetHeight());
 		return true;
 	}
 	return false;
@@ -412,9 +412,9 @@ int Creature::LookAtDependents(MapCoords* destination)
 	if (ControlledVillagers.count > 0)
 	{
 		Villager* villager = ControlledVillagers.GetAtPosition(GAME_RAND(515, ControlledVillagers.count));
-		destination->x = villager->Pos.WholeX();
-		destination->z = villager->Pos.WholeZ();
-		destination->altitude = villager->GetHeight();
+		destination->SetWholeX(villager->Pos.WholeX());
+		destination->SetWholeZ(villager->Pos.WholeZ());
+		destination->SetAltitude(villager->GetHeight());
 		return true;
 	}
 	return false;
@@ -508,28 +508,28 @@ int Creature::LookAtObjectArgumentTop(MapCoords* destination)
 	{
 		return false;
 	}
-	destination->x = belief->GetPos().WholeX();
-	destination->z = belief->GetPos().WholeZ();
+	destination->SetWholeX(belief->GetPos().WholeX());
+	destination->SetWholeZ(belief->GetPos().WholeZ());
 	Creature* creature = dynamic_cast<Creature*>(object);
 	if (creature != NULL)
 	{
 		if (creature->IsInHandInteract())
 		{
-			destination->altitude = creature->GetHeight();
+			destination->SetAltitude(creature->GetHeight());
 			return true;
 		}
 		LH3DCreature* creature3d = creature->physical->Creature3d;
 		float         groundAltitude = destination->GetAltitude();
-		destination->altitude = creature3d->GetHeadPos()->y - groundAltitude;
+		destination->SetAltitude(creature3d->GetHeadPos()->y - groundAltitude);
 		return true;
 	}
 	if (object->Game3dObject != NULL)
 	{
 		float scale = object->GetScale();
-		destination->altitude = scale * object->Game3dObject->GetMesh()->BoundingBox.size.y * 2;
+		destination->SetAltitude(scale * object->Game3dObject->GetMesh()->BoundingBox.size.y * 2);
 		return true;
 	}
-	destination->altitude = 0;
+	destination->SetAltitude(0);
 	return true;
 }
 
@@ -540,8 +540,8 @@ int Creature::LookAtObjectArgumentBottom(MapCoords* destination)
 	{
 		return false;
 	}
-	destination->x = mind->agenda.CurrentPlan.ObjectToActOn->GetPos().WholeX();
-	destination->z = mind->agenda.CurrentPlan.ObjectToActOn->GetPos().WholeZ();
+	destination->SetWholeX(mind->agenda.CurrentPlan.ObjectToActOn->GetPos().WholeX());
+	destination->SetWholeZ(mind->agenda.CurrentPlan.ObjectToActOn->GetPos().WholeZ());
 	return true;
 }
 
@@ -557,14 +557,14 @@ int Creature::LookAtObjectArgument(MapCoords* destination)
 			LH3DCreature* creature3d = physical->Creature3d;
 			if (!(creature3d->IsMoving() && distance < CREATURE_LOOK_MIN_DISTANCE_WHEN_MOVING))
 			{
-				destination->x = object != NULL ? object->Pos.WholeX() : belief->GetPos().WholeX();
-				destination->z = object != NULL ? object->Pos.WholeZ() : belief->GetPos().WholeZ();
+				destination->SetWholeX(object != NULL ? object->Pos.WholeX() : belief->GetPos().WholeX());
+				destination->SetWholeZ(object != NULL ? object->Pos.WholeZ() : belief->GetPos().WholeZ());
 				if (object != NULL)
 				{
-					destination->altitude = object->GetHeight() + object->Pos.Altitude();
+					destination->SetAltitude(object->GetHeight() + object->Pos.Altitude());
 					return true;
 				}
-				destination->altitude = 0;
+				destination->SetAltitude(0);
 				return true;
 			}
 		}
@@ -615,7 +615,7 @@ int Creature::LookAtHand(MapCoords* destination)
 	{
 		LHPoint point = GetNearestHandInterfaceStatus()->ReportedHandPos;
 		GLandscape::ConvertLandscapePointToMapCoord(point, *destination);
-		destination->altitude = point.y - LH3DIsland::GetAltitude(point);
+		destination->SetAltitude(point.y - LH3DIsland::GetAltitude(point));
 		return true;
 	}
 	return false;
@@ -636,7 +636,7 @@ int Creature::LookAtCamera(MapCoords* destination)
 	{
 		LHPoint point = GetNearestCameraInterfaceStatus()->CameraPos;
 		GLandscape::ConvertLandscapePointToMapCoord(point, *destination);
-		destination->altitude = point.y - LH3DIsland::GetAltitude(point);
+		destination->SetAltitude(point.y - LH3DIsland::GetAltitude(point));
 		return true;
 	}
 	return false;
@@ -701,7 +701,7 @@ MapCoords CreatureInterestingThingToLookAt::GetPosToLookAt()
 	{
 		MapCoords pos = Thing->Pos;
 		float     height = Thing->GetHeight();
-		pos.altitude = height;
+		pos.SetAltitude(height);
 		return pos;
 	}
 	return coords;

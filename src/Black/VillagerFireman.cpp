@@ -94,16 +94,18 @@ float GetViaPoint(const MapCoords& from, const MapCoords& to, const MapCoords& o
 	cross = negObstacleDirX * targetDirZ + targetDirX * obstacleDirZ;
 	if ((cross < 0.0f && side <= 0.0f) || side < 0.0f)
 	{
-		via.x = (long)((-(cosine * obstacleDirZ) - sine * obstacleDirX) * clearance + obstacle.x);
-		via.z = (long)((cosine * obstacleDirX - sine * obstacleDirZ) * clearance + obstacle.z);
+		via.SetWholeX(
+			(long)((-(cosine * obstacleDirZ) - sine * obstacleDirX) * clearance + (uint32_t)obstacle.WholeX()));
+		via.SetWholeZ((long)((cosine * obstacleDirX - sine * obstacleDirZ) * clearance + (uint32_t)obstacle.WholeZ()));
 		result = -(float)acos(dot);
 		if (via_found != NULL)
 			*via_found = true;
 	}
 	else
 	{
-		via.x = (long)((cosine * obstacleDirZ - sine * obstacleDirX) * clearance + obstacle.x);
-		via.z = (long)((-(cosine * obstacleDirX) - sine * obstacleDirZ) * clearance + obstacle.z);
+		via.SetWholeX((long)((cosine * obstacleDirZ - sine * obstacleDirX) * clearance + (uint32_t)obstacle.WholeX()));
+		via.SetWholeZ(
+			(long)((-(cosine * obstacleDirX) - sine * obstacleDirZ) * clearance + (uint32_t)obstacle.WholeZ()));
 		result = (float)acos(dot);
 		if (via_found != NULL)
 			*via_found = true;

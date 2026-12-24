@@ -1353,7 +1353,7 @@ bool32_t CitadelHeart::GetSpecialPos(unsigned long index, float angle, MapCoords
 		{
 			LH3DMapCoords  pointCoords(extra.x, extra.z);
 			const LHPoint& pos = *(LHPoint*)&Game3dObject->matrix._41;
-			LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z));
+			LH3DIsland::GetAltitude(pos);
 			LH3DIsland::GetAltitude(pointCoords);
 		}
 		GLandscape::ConvertLandscapePointToMapCoord(extra, *coords);

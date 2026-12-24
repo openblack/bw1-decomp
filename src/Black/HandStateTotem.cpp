@@ -81,7 +81,7 @@ void HandStateTotem::Update(float dt, LHMatrix* buffer)
 			if (heightChange < 0.0f)
 			{
 				LHPoint& pos = Hand->GetPos();
-				float    altitude = LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z));
+				float    altitude = LH3DIsland::GetAltitude(pos);
 				float    heightAboveGround = Hand->GetPos().y - altitude;
 				if (-heightChange > heightAboveGround)
 				{

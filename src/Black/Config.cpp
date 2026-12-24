@@ -120,7 +120,7 @@ void Config::ProcessOneGameTurn()
 
 	uint32_t gameTurn = GGame::g_game->data.GetGameTurn();
 	LHPoint  pos(CONFIG_TEST_POSITION_X, 0.0f, CONFIG_TEST_POSITION_Z);
-	pos.y = LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z));
+	pos.y = LH3DIsland::GetAltitude(pos);
 	GGame::g_game->GetCamera()->CameraOriginZoomer.SetPosition(cameraOrigin);
 	GGame::g_game->GetCamera()->CameraHeadingZoomer.SetPosition(cameraFocus);
 	switch (gameTurn)

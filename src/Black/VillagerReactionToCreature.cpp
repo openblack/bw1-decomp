@@ -184,8 +184,8 @@ bool32_t Villager::ApproachCreatureReaction()
 			long      dx = GUtils::GetXByAngleHugeDistance(angle, GUtils::MetersToWholeX(distance - InspectDistance));
 			long      dz = GUtils::GetZByAngleHugeDistance(angle, GUtils::MetersToWholeZ(distance - InspectDistance));
 			MapCoords destination = Pos;
-			destination.x += dx;
-			destination.z += dz;
+			destination.AddToWholeX(dx);
+			destination.AddToWholeZ(dz);
 			SetupMoveToCreatureReaction(destination, VILLAGER_STATE_APPROACH_CREATURE_REACTION);
 			UpdateAttitudeToCreature();
 			return true;

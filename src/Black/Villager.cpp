@@ -835,8 +835,8 @@ bool Villager::GetRandomLookAhead(MapCoords* pos, float distance)
 	uint16_t angle = GameAngle;
 	angle = (angle + GAME_RAND(1012, 0x200) - 0x100) & 0x7ff;
 	*pos = Pos;
-	pos->x += GUtils::GetXByAngleMetersDistance(angle, distance);
-	pos->z += GUtils::GetXByAngleMetersDistance(angle, distance);
+	pos->AddToWholeX(GUtils::GetXByAngleMetersDistance(angle, distance));
+	pos->AddToWholeZ(GUtils::GetXByAngleMetersDistance(angle, distance));
 	return pos->InBounds() != false;
 }
 

@@ -860,7 +860,7 @@ void GScript::SetPosition()
 			MapCoords coords(pos);
 			if (!thing->IsScriptMarker())
 			{
-				coords.altitude = 0.0f;
+				coords.SetAltitude(0.0f);
 			}
 			if (object != NULL)
 			{
