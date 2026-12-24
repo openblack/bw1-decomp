@@ -224,10 +224,7 @@ static LH3DColor BruiseColours[3];
 static LH3DColor BloodColours[3];
 LH3DCreature*    LH3DCreature::SparklingCreature;
 bool32_t         AlwaysSetLookPoint;
-// fabricated name. Set when AddFightIntersection(long, MeshIntersect&) records a hit, cleared by
-// ValidateLastFightIntersection and ReceivedFightImpact3d. Interface.cpp and InterfaceAction.cpp write it too, so the
-// original has external linkage.
-static int LastFightIntersectionPending;
+bool32_t         LH3DCreature::LastFightIntersectionPending;
 // Set by CheckKeepInArenaRule while it steps the creature back into the arena, so that StartFightAction does not
 // refuse the step.
 static bool32_t ForcedArenaStep;
