@@ -2436,6 +2436,8 @@ public:
 	static void ReleaseTykeFromMaster(Creature* tyke, Creature* master);
 	// BW1WCI 0047ef30 BW1MCI119 011fe6b0
 	void SetTyke(Creature* master);
+	// BW1WCI 0047f090 BW1MCI119 011fe5e0
+	void CopyDecisionTrees(Creature* master);
 	// Inliner IL size: 24
 	// BW1WCI 0048a250 BW1MCI119 011ea920
 	void SetFemale() { BodyFlags |= CREATURE_BODY_FLAGS_FEMALE; }

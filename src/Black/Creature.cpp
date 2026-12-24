@@ -1091,6 +1091,81 @@ Creature* Creature::CreateCreature(const MapCoords& coords, const CreatureInfo* 
 	return NULL;
 }
 
+#ifdef VERSION_BW1WCI
+void Creature::SetTyke(Creature* master)
+{
+	if (master == NULL)
+	{
+		return;
+	}
+	ConfinedToObject = true;
+	ConfinementObject = master;
+	int index = 0;
+	for (LHLinkedNode<Creature*>* node = CreatureList.GetStart();; node = node->next.Get())
+	{
+		if (node == NULL)
+		{
+			index = -1;
+			break;
+		}
+		if (node->payload == master)
+		{
+			break;
+		}
+		index++;
+	}
+	ConfinementPlayerNumber = index;
+	master->ConfinedCreatures.AddToLast(this);
+	MoveToDevelopmentPhase(DEVELOPMENT_PHASE_FULLY_MATURE, 0);
+	FollowMaster = true;
+	DistanceFromHome = MaxFloat;
+	if (!Friends.IsThisInList(master))
+	{
+		Friends.Add(master);
+	}
+	if (!master->Friends.IsThisInList(this))
+	{
+		master->Friends.Add(this);
+	}
+	CopyDecisionTrees(master);
+	for (uint32_t i = 0; i < OBJECT_TYPE_LAST; i++)
+	{
+		mind->learning.ObjectEatenNoFoodCounts[i] = master->mind->learning.ObjectEatenNoFoodCounts[i];
+	}
+	ReactionsEnabled = true;
+}
+
+void Creature::CopyDecisionTrees(Creature* master)
+{
+	for (int i = 0; i < DECISION_TREES_PER_TYPE; i++)
+	{
+		master->mind->decision_tree_collection.agendas[DECISION_TREE_TYPE_ACTIVITY_OBJECT].contents[i]->Copy(
+			mind->decision_tree_collection.agendas[DECISION_TREE_TYPE_ACTIVITY_OBJECT].contents[i]);
+		master->mind->decision_tree_collection.agendas[DECISION_TREE_TYPE_ACTION_OBJECT].contents[i]->Copy(
+			mind->decision_tree_collection.agendas[DECISION_TREE_TYPE_ACTIVITY_OBJECT].contents[i]);
+	}
+}
+
+void DecisionTreeAgenda::Copy(DecisionTreeAgenda* destination)
+{
+	LHLinkedNode<CreatureLearningEpisode*>* next;
+	for (LHLinkedNode<CreatureLearningEpisode*>* node = Examples.GetStart(); node != NULL; node = next)
+	{
+		next = node->next.Get();
+		CreatureLearningEpisode* episode = node->payload;
+		CreatureLearningContext* source = episode->Context;
+		float                    feedback = episode->Feedback;
+		CreatureLearningContext* context = NEW(934) CreatureLearningContext();
+		context->Type = source->Type;
+		context->Goal = source->Goal;
+		context->Action = source->Action;
+		context->Belief = source->Belief->Copy();
+		destination->AddExample(NEW(939) CreatureLearningEpisode(context, feedback));
+	}
+	destination->ConstructBestTreeForExamples(Examples);
+}
+#endif
+
 #if !defined(VERSION_BW1W100) && !defined(VERSION_BW1WCI)
 Creature* Creature::CreateTyke(Creature* master, const MapCoords& coords, const CreatureInfo* info)
 {
