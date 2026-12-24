@@ -1270,7 +1270,9 @@ void Creature::FinishActionSuccessfully()
 {
 	CREATURE_ACTION action = mind->agenda.CurrentPlan.creature_action;
 	LastSuccessfulAction = action;
+#ifndef VERSION_BW1W100
 	UpdateTykesFromAction();
+#endif
 	if (mind->agenda.CurrentPlan.CreatureDesire == CREATURE_DESIRE_COMPASSION && mind->CanChooseTownDesireToHelp &&
 	    mind->agenda.CurrentPlan.ActivityObject != NULL && mind->agenda.CurrentPlan.ActivityObject->Pointer != NULL &&
 	    mind->agenda.CurrentPlan.ActivityObject->Pointer->IsTown())
@@ -1556,7 +1558,9 @@ void Creature::DestroyObjectInHand(Object* object)
 	if (object->IsVillager(NULL))
 	{
 		((Villager*)object)->VillagerDead(DEATH_REASON_NONE, GetPlayer(), object->GetLife(), false);
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 		GetPlayer()->AddToCondition(WC_CREATURE_KILL_VILLAGERS, 1);
+#endif
 	}
 	object->ToBeDeleted(false);
 }
@@ -1960,7 +1964,9 @@ void Creature::Faint()
 	{
 		return;
 	}
+#ifndef VERSION_BW1W100
 	ReceiveSpell->TryFinishAllSpells();
+#endif
 	GetCreature3D()->EndAnyAnimsRapidly();
 	GetCreature3D()->StopMoving();
 	GInterfaceStatus* status = GetInterfaceStatusLeashOn();
@@ -2394,7 +2400,6 @@ void Creature::UpdateDesiresFromEffect(EFFECT_TYPE type)
 		CREATURE_DESIRE_ANGER,      //
 		CREATURE_DESIRE_COMPASSION, //
 		CREATURE_DESIRE_ANGER,      //
-
 	};
 	if (type == EFFECT_TYPE_ALIGNMENT_MODIFICATION)
 	{
