@@ -15,6 +15,7 @@
 #include "Waterfall.h"      /* For GWaterfall::DesignedWaterFallNeedsReset */
 #include "Ball.h"
 #include "Flock.h"
+#include "MagicFireBall.h"
 #include "PileFood.h"
 #include "Reward.h"
 #include "Whale.h"

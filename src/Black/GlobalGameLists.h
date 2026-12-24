@@ -189,7 +189,6 @@ public:
 #include "GameThingWithPos.h"  /* For struct GameThingWithPos */
 #include "Influence.h"         /* For struct InfluenceRing */
 #include "Living.h"            /* For struct Living */
-#include "MagicFireBall.h"     /* For struct MagicFireBall */
 #include "MapShield.h"         /* For struct MapShield */
 #include "Mist.h"              /* For struct Mist */
 #include "MultiMapFixed.h"     /* For struct MultiMapFixed */
