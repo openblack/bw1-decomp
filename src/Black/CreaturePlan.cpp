@@ -1096,16 +1096,15 @@ float LimitActionPriority(float priority)
 CreatureBelief* CreatureMental::FindBestObjectToUseForAction(CREATURE_DESIRES desire, CREATURE_ACTION action,
                                                              CreatureBelief* object_to_act_on)
 {
-	float           bestPriority = 0.0f;
-	CreatureBelief* bestBelief = NULL;
+	BoundedNumber<PercentageBounds> bestPriority = 0.0f;
+	CreatureBelief*                 bestBelief = NULL;
 	for (CreatureBelief* belief = beliefs.lists[CREATURE_BELIEF_LIST_TYPE_OBJECT].Head; belief != NULL;
 	     belief = belief->Next)
 	{
 		if (object_to_act_on != belief && IsObjectSuitableToUse(belief, action))
 		{
-			float distancePriority = CalculateDistancePriority(desire, belief);
-			float priority = GetUsefulnessOfUsingObject(belief, action) * distancePriority;
-			CLAMP(priority, 0.0f, 1.0f);
+			float                           distancePriority = CalculateDistancePriority(desire, belief);
+			BoundedNumber<PercentageBounds> priority = GetUsefulnessOfUsingObject(belief, action) * distancePriority;
 			if (priority > bestPriority)
 			{
 				bestPriority = priority;

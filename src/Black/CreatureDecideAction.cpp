@@ -1,5 +1,4 @@
 #include "MaxFloat.h"
-#include "MapCellConstants.h"
 #include "CreatureDesireTableEntry.h"
 #include "CreaturePlanConstants.h"
 #include "CreatureAttitudeConstants.h"
@@ -8,7 +7,6 @@
 #include "ColourConstants.h" /* For White */
 #include "Creature.h"        /* For struct Creature */
 #include "CreatureMental.h"  /* For struct CreatureMental */
-#include "MapCoordsMeters.h" /* For MapCoords::MetersX */
 
 bool32_t Creature::ForceActivityAndDecideAction(CREATURE_DESIRES desire, CreatureBelief* activity_object)
 {
@@ -38,6 +36,12 @@ void Creature::ForceActivityAndForceAction(CREATURE_DESIRES desire, CreatureBeli
 
 void Creature::ForceActivityAndForceAction(CreaturePlan& plan, bool32_t forced_by_player, bool32_t stop_current_action)
 {
+#ifdef VERSION_BW1WCI
+	if (Fainted && !(Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT))
+	{
+		return;
+	}
+#endif // VERSION_BW1WCI
 	if (reaction.Get() != NULL)
 	{
 		StopReacting();
@@ -63,15 +67,14 @@ void Creature::CommandActivityAndAction(CREATURE_DESIRES desire, CreatureBelief*
 float CreatureMental::CalculateDesirabilityOfProposedActivity(CREATURE_DESIRES  desire,
                                                               GameThingWithPos* activity_object)
 {
-	CreatureBelief* belief = AddBeliefAboutObject(creature.Get(), activity_object);
-	float           distancePriority = CalculateDistancePriority(desire, belief);
-	float           desireLevel = desires.Levels[desire];
-	float           desirability = GetActivityObjectUsefulness(belief, desire) * desireLevel * distancePriority;
-	CLAMP(desirability, 0.0f, 1.0f);
+	CreatureBelief*                 belief = AddBeliefAboutObject(creature.Get(), activity_object);
+	float                           distancePriority = CalculateDistancePriority(desire, belief);
+	float                           desireLevel = desires.Levels[desire];
+	BoundedNumber<PercentageBounds> desirability;
+	desirability = GetActivityObjectUsefulness(belief, desire) * desireLevel * distancePriority;
 	return desirability;
 }
 
-#ifndef VERSION_BW1W100
 float CreatureMental::CalculateDesirabilityOfProposedAction(CREATURE_DESIRES desire, GameThingWithPos* activity_object,
                                                             CREATURE_ACTION action, GameThingWithPos* object_to_act_on,
                                                             GameThingWithPos* object_to_use)
@@ -82,9 +85,9 @@ float CreatureMental::CalculateDesirabilityOfProposedAction(CREATURE_DESIRES des
 	{
 		activityObject = AddBeliefAboutObject(creature.Get(), activity_object);
 	}
-	CreaturePlan plan(desire, action, activityObject, objectToActOn, NULL, 0.0f);
-	float        priority = creature.Get()->GetActionPriority(action, plan);
-	CLAMP(priority, 0.0f, 1.0f);
+	CreaturePlan                    plan(desire, action, activityObject, objectToActOn, NULL, 0.0f);
+	BoundedNumber<PercentageBounds> priority;
+	priority = creature.Get()->GetActionPriority(action, plan);
 	if (object_to_use != NULL)
 	{
 		CreatureBelief* objectToUse = AddBeliefAboutObject(creature.Get(), object_to_use);
@@ -94,13 +97,11 @@ float CreatureMental::CalculateDesirabilityOfProposedAction(CREATURE_DESIRES des
 	{
 		priority *= MinimumUsefulness;
 	}
-	CLAMP(priority, 0.0f, 1.0f);
 	priority += creature.Get()->GetActionPriorityModificationFromWhenLastDone(action);
-	CLAMP(priority, 0.0f, 1.0f);
 	return priority;
 }
 
-float CreatureMental::FUN004c47d0(CREATURE_DESIRES desire, GameThingWithPos* activity_object)
+float CreatureMental::CalculateDesirabilityOfBestAction(CREATURE_DESIRES desire, GameThingWithPos* activity_object)
 {
 	CreatureBelief* belief = activity_object ? AddBeliefAboutObject(creature.Get(), activity_object) : NULL;
 	CreaturePlan    plan;
@@ -115,14 +116,18 @@ float CreatureMental::FUN004c47d0(CREATURE_DESIRES desire, GameThingWithPos* act
 	return 0.0f;
 }
 
-float CreatureMental::FUN004c4870(CREATURE_DESIRES desire, GameThingWithPos* activity_object, CREATURE_ACTION action,
-                                  GameThingWithPos* object_to_act_on, GameThingWithPos* object_to_use)
+float CreatureMental::CalculateRelativeDesirabilityOfProposedAction(CREATURE_DESIRES  desire,
+                                                                    GameThingWithPos* activity_object,
+                                                                    CREATURE_ACTION   action,
+                                                                    GameThingWithPos* object_to_act_on,
+                                                                    GameThingWithPos* object_to_use)
 {
-	return CalculateDesirabilityOfProposedAction(desire, activity_object, action, object_to_act_on, object_to_use) -
-	       FUN004c47d0(desire, activity_object);
+	float actionDesirability =
+		CalculateDesirabilityOfProposedAction(desire, activity_object, action, object_to_act_on, object_to_use);
+	float bestActionDesirability = CalculateDesirabilityOfBestAction(desire, activity_object);
+	return actionDesirability - bestActionDesirability;
 }
 
-#endif // VERSION_BW1W100
 uint32_t Creature::CreatureActionIndex[NUM_CREATURE_ACTIONS];
 
 void Creature::ComputeActionIndices()
