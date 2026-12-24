@@ -60,6 +60,7 @@
 #define CREATURE_ROOM_BELTS_PER_ROW             7
 #define CREATURE_ROOM_BELT_DEFAULT_LEVEL        24
 #define CREATURE_ROOM_LEVELS_PER_BELT           5
+#define CREATURE_ROOM_BELT_LEVELS               34.0
 #define CREATURE_ROOM_ICONS_PER_BELT            4
 #define CREATURE_ROOM_NUM_BELT_ICONS            (CREATURE_ROOM_BELTS_PER_ROW * CREATURE_ROOM_ICONS_PER_BELT)
 #define CREATURE_ROOM_BELT_COLOUR               0xffa0a0a0
@@ -81,8 +82,10 @@
 #define CREATURE_ROOM_YAWN_ROLL                 23
 #define CREATURE_ROOM_MAX_DELTA_TIME            200
 #define CREATURE_ROOM_CREATURE_COLOUR           0xffe0e0e0
+#define CREATURE_ROOM_REFLECTED_CREATURE_COLOUR 0xff606060
 #define CREATURE_ROOM_NUM_SPARKLES              4
 #define CREATURE_ROOM_SPARKLE_FRAMES            32
+#define CREATURE_ROOM_SPARKLE_FRAME_TIME        32
 #define CREATURE_ROOM_INNER_ROOM_X              120.0f
 #define CREATURE_ROOM_INNER_ROOM_Z              -120.0f
 #define CREATURE_ROOM_INNER_ROOM_RADIUS         45.0f
@@ -114,15 +117,20 @@
 #define CREATURE_ROOM_FIRE_SMOKE_SPREAD         1.0f
 #define CREATURE_ROOM_FIRE_SMOKE_HEIGHT         2.0f
 #define CREATURE_ROOM_FIRE_SMOKE_SCALE          2.0f
-#define CREATURE_ROOM_MIST_X                    -30.0f
+#define CREATURE_ROOM_MIST_X                    160.0f
 #define CREATURE_ROOM_MIST_Y                    -45.0f
 #define CREATURE_ROOM_MIST_Y_SPREAD             8.0f
-#define CREATURE_ROOM_MIST_Z                    160.0f
+#define CREATURE_ROOM_MIST_Z                    -30.0f
 #define CREATURE_ROOM_MIST_SPREAD               1.0f
 #define CREATURE_ROOM_MIST_FIRST_SIZE           10
 #define CREATURE_ROOM_MIST_SIZE_STEP            0.5f
 #define CREATURE_ROOM_MIST_COLOUR               0x204080c0
 #define CREATURE_ROOM_OBJECT_COLOUR             0xff808080
+#ifdef VERSION_BW1WCI
+#define CREATURE_ROOM_TYKE_TEXT_COLOUR       L"<TYKETEXTCOLOUR>"
+#define CREATURE_ROOM_TYKE_DISTANCE          -1.5f
+#define CREATURE_ROOM_TYKE_DISTANCE_PER_SIZE 0.4f
+#endif
 
 enum CREATURE_ROOM_SCROLL
 {
@@ -149,93 +157,91 @@ class SpellSeedGraphic;
 class CreatureRoom : public TempleRoom
 {
 public:
-	// BW1W120 00d96270
+	// BW1W120 00d96270 BW1M119 01b4b3e8
 	static bool32_t CreatureInTemple;
-	// BW1W120 00de0f48
+	// BW1W120 00de0f48 BW1M119 01adaeec
 	static LHPoint CameraFocus;
-	// BW1W120 00de0f58
+	// BW1W120 00de0f58 BW1M119 01adaef8
 	static LHPoint CameraPosition;
-	// BW1W120 00de0fec
+	// BW1W120 00de0fec BW1M119 01acab74
 	static bool32_t ScrollToolTipSet;
-	// BW1W120 00de1000
+	// BW1W120 00de1000 BW1M119 01acab60
 	static CREATURE_ROOM_SCROLL SelectedScroll;
-	// BW1W120 00de1004
+	// BW1W120 00de1004 BW1M119 01acab5c
 	static bool32_t ScrollZoomedIn;
-	// BW1W120 00dd0c10
+	// BW1W120 00dd0c10 BW1M119 01acabcc
 	static char ScreenShotFilename[0x104];
-	// BW1W120 00de0fc4
+	// BW1W120 00de0fc4 BW1M119 01acacd0
 	static char* ScreenShotBuffer;
-	// BW1W120 00de0f88
-	static LH3DTexture* IconsTexture;
-	// BW1W120 00de0f8c
+	// BW1W120 00de0f8c BW1M119 01adace8
 	static bool HandOnCreature;
-	// BW1W120 00de0d48
-	static char IconPath[0x200];
 
-	// BW1W120 00ddcd24
+	// BW1W120 00ddcd24 BW1M119 01ad6ce4
 	static wchar_t CreatureScrollText[CREATURE_ROOM_SCROLL_TEXT_SIZE];
-	// BW1W120 00ddcd20
+	// BW1W120 00ddcd20 BW1M119 01acaba8
 	static unsigned long CreatureScrollNumLines;
-	// BW1W120 00de0fb4
+	// BW1W120 00de0fb4 BW1M119 01ad6ce0
 	static long CreatureScrollOffset;
-	// BW1W120 00de0fc8
+	// BW1W120 00de0fc8 BW1M119 01acabc8
 	static LH3DTexture* CreatureScrollTexture;
-	// BW1W120 00de0fcc
+	// BW1W120 00de0fcc BW1M119 01acabc4
 	static LH3DMaterial* CreatureScrollMaterial;
-	// BW1W120 00de0ffc
+	// BW1W120 00de0ffc BW1M119 01acab64
 	static SubmeshName* CreatureScrollSubMesh;
-	// BW1W120 00dd8d20
+	// BW1W120 00dd8d20 BW1M119 01ad2ce0
 	static wchar_t FightScrollText[CREATURE_ROOM_SCROLL_TEXT_SIZE];
-	// BW1W120 00dd8d1c
+	// BW1W120 00dd8d1c BW1M119 01acaba0
 	static unsigned long FightScrollNumLines;
-	// BW1W120 00de0fb8
+	// BW1W120 00de0fb8 BW1M119 01ad2cdc
 	static long FightScrollOffset;
-	// BW1W120 00de0fd0
+	// BW1W120 00de0fd0 BW1M119 01acabc0
 	static LH3DTexture* FightScrollTexture;
-	// BW1W120 00de0fd4
+	// BW1W120 00de0fd4 BW1M119 01acabbc
 	static LH3DMaterial* FightScrollMaterial;
-	// BW1W120 00de0ff0
+	// BW1W120 00de0ff0 BW1M119 01acab70
 	static SubmeshName* FightScrollSubMesh;
-	// BW1W120 00dd4d1c
+	// BW1W120 00dd4d1c BW1M119 01acecdc
 	static wchar_t LikesScrollText[CREATURE_ROOM_SCROLL_TEXT_SIZE];
-	// BW1W120 00dd4d18
+	// BW1W120 00dd4d18 BW1M119 01acaba4
 	static unsigned long LikesScrollNumLines;
-	// BW1W120 00de0fbc
+	// BW1W120 00de0fbc BW1M119 01acecd8
 	static long LikesScrollOffset;
-	// BW1W120 00de0fd8
+	// BW1W120 00de0fd8 BW1M119 01acabb8
 	static LH3DTexture* LikesScrollTexture;
-	// BW1W120 00de0fdc
+	// BW1W120 00de0fdc BW1M119 01acabb4
 	static LH3DMaterial* LikesScrollMaterial;
-	// BW1W120 00de0ff4
+	// BW1W120 00de0ff4 BW1M119 01acab6c
 	static SubmeshName* LikesScrollSubMesh;
-	// BW1W120 00dd0d18
+	// BW1W120 00dd0d18 BW1M119 01acacd8
 	static wchar_t MagicScrollText[CREATURE_ROOM_SCROLL_TEXT_SIZE];
-	// BW1W120 00dd0d14
+	// BW1W120 00dd0d14 BW1M119 01acab9c
 	static unsigned long MagicScrollNumLines;
-	// BW1W120 00de0fc0
+	// BW1W120 00de0fc0 BW1M119 01acacd4
 	static long MagicScrollOffset;
-	// BW1W120 00de0fe0
+	// BW1W120 00de0fe0 BW1M119 01acabb0
 	static LH3DTexture* MagicScrollTexture;
-	// BW1W120 00de0fe4
+	// BW1W120 00de0fe4 BW1M119 01acabac
 	static LH3DMaterial* MagicScrollMaterial;
-	// BW1W120 00de0ff8
+	// BW1W120 00de0ff8 BW1M119 01acab68
 	static SubmeshName* MagicScrollSubMesh;
 
-	// BW1W120 00de0d28
+	// BW1W120 00de0d28 BW1M119 01acab8c
 	static SPELL_SEED_TYPE MagicSpells[CREATURE_ROOM_NUM_MAGIC_SPELLS];
-	// BW1W120 00de0d38
+	// BW1W120 00de0d38 BW1M119 01acab7c
 	static float MagicSpellStrengths[CREATURE_ROOM_NUM_MAGIC_SPELLS];
-	// BW1W120 00de0fe8
+	// BW1W120 00de0fe8 BW1M119 01acab78
 	static float MagicTotal;
+	// BW1W120 00de0fa0 BW1M119 01adace4
+	static int SortIndex;
 
-	// BW1W120 00c26f38
+	// BW1W120 00c26f38 BW1M119 01966e64
 	static char* IconNames[CREATURE_ROOM_NUM_ICON_MESHES];
 
-	// BW1W120 00c27838
+	// BW1W120 00c27838 BW1M119 01967a6c
 	static bool32_t (*ControlSetCallbacks[CREATURE_ROOM_CONTROL_COUNT])(CallbackData& data);
-	// BW1W120 00c27848
+	// BW1W120 00c27848 BW1M119 01967a7c
 	static bool32_t (*ControlGetCallbacks[CREATURE_ROOM_CONTROL_COUNT])(CallbackData& data);
-	// BW1W120 00c27858
+	// BW1W120 00c27858 BW1M119 01967a8c
 	static ControlDescriptionData Controls[CREATURE_ROOM_CONTROL_COUNT];
 
 	// BW1W120 00789b30 BW1M119 01286900
@@ -265,7 +271,7 @@ public:
 	SpellSeedGraphic* SpellSeeds[CREATURE_ROOM_NUM_SPELL_SEEDS]; /* 0xec */
 	LH3DCreature*     C3D;                                       /* 0xfc */
 #ifdef VERSION_BW1WCI
-	LH3DCreature* field_0x100;
+	LH3DCreature* TykeC3D;
 #endif
 	bool32_t                 CreatureAsleep;                            /* 0x100 */
 	LHPoint                  CreaturePos;                               /* 0x104 */
