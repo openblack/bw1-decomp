@@ -119,6 +119,13 @@ enum CREATURE_RESPONSE
 	CREATURE_RESPONSE_UNDECIDED
 };
 
+#ifdef VERSION_BW1WCI
+enum CREATURE_BODY_FLAGS
+{
+	CREATURE_BODY_FLAGS_FEMALE = 0x80
+};
+#endif
+
 enum CREATURE_PHYSICAL_PROBLEM
 {
 	CREATURE_PHYSICAL_PROBLEM_LOW_ENERGY,
@@ -863,8 +870,13 @@ public:
 
 	// BW1W120 00474690 BW1M119 011e7610
 	Creature();
+#ifdef VERSION_BW1WCI
+	// BW1WCI 0047de00 BW1MCI119 01200170
+	Creature(const MapCoords& coords, const CreatureInfo* info, GPlayer* player, bool32_t dumb);
+#else
 	// BW1W120 00473b90 BW1M119 011e8a20
 	Creature(const MapCoords& coords, const CreatureInfo* info, GPlayer* player);
+#endif
 
 	// Non-virtual methods
 
@@ -904,8 +916,13 @@ public:
 	LH3DCreature* GetCreature3D();
 	// BW1W120 0047d980 BW1M119 011d68c0
 	void UpdateTattooDataFromLocalMachine();
+#ifdef VERSION_BW1WCI
+	// BW1WCI 0047e610 BW1MCI119 011ffa60
+	void Initialise(const MapCoords& coords, const CreatureInfo* info, GPlayer* player, bool32_t dumb);
+#else
 	// BW1W120 00474350 BW1M119 011e8360
 	void Initialise(const MapCoords& coords, const CreatureInfo* info, GPlayer* player);
+#endif
 	// BW1W120 004cb3c0 BW1M119 012431a0
 	void GiveCreatureInitialLessons();
 	// BW1W120 004cb410 BW1M119 01242da0
@@ -2419,6 +2436,12 @@ public:
 	static void ReleaseTykeFromMaster(Creature* tyke, Creature* master);
 	// BW1WCI 0047ef30 BW1MCI119 011fe6b0
 	void SetTyke(Creature* master);
+	// Inliner IL size: 24
+	// BW1WCI 0048a250 BW1MCI119 011ea920
+	void SetFemale() { BodyFlags |= CREATURE_BODY_FLAGS_FEMALE; }
+	// Inliner IL size: 26
+	// BW1WCI 0048a260 BW1MCI119 011ea8e0
+	bool32_t IsFemale() { return BodyFlags & CREATURE_BODY_FLAGS_FEMALE; }
 	// BW1WCI 00488430 BW1MCI119 011ed930
 	void ClearFightQueue();
 	// BW1WCI 00508f90 BW1MCI119 012ac1a0

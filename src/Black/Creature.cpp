@@ -629,14 +629,22 @@ uint32_t Creature::ProcessState()
 
 #define CREATURE_DEFAULT_NAME HELP_TEXT_CHIMP_NAME_01
 
+#ifdef VERSION_BW1WCI
+Creature::Creature(const MapCoords& coords, const CreatureInfo* info, GPlayer* player, bool32_t dumb)
+#else
 Creature::Creature(const MapCoords& coords, const CreatureInfo* info, GPlayer* player)
+#endif
 	: Living(coords, info),
 	  NumPeopleKilled(NumAnimalsKilled = NumCreaturesKilled = NumBattlesFought = NumBattlesWon = NumMushroomsEaten = 0),
 	  NumPoos(0), ReceiveSpell(NEW(664) CreatureReceiveSpell(this)), owner(NULL), dance(NULL), field_0x108c(0)
 {
 	SetToZero();
 	alignment = NEW(667) GAlignment();
+#ifdef VERSION_BW1WCI
+	Initialise(coords, info, player, dumb);
+#else
 	Initialise(coords, info, player);
+#endif
 }
 
 ANIM_LIST Creature::GetAnimId()
@@ -875,8 +883,15 @@ void __stdcall CreatureMusicMoodCallback(MusicMoodPacket packet);
 // BW1W120 0047b310 BW1M119 011dbcc0
 void __stdcall CreatureMusicMoodUpdateCallback(MusicEmotion& emotion);
 
+#ifdef VERSION_BW1WCI
+void Creature::Initialise(const MapCoords& coords, const CreatureInfo* info, GPlayer* player, bool32_t dumb)
+#else
 void Creature::Initialise(const MapCoords& coords, const CreatureInfo* info, GPlayer* player)
+#endif
 {
+#ifdef VERSION_BW1WCI
+	Dumb = dumb;
+#endif
 	physical = NEW(766) CreaturePhysical(coords, GetGameAngle(), info, this);
 	owner = player;
 	if (player != NULL)
@@ -884,7 +899,11 @@ void Creature::Initialise(const MapCoords& coords, const CreatureInfo* info, GPl
 		player->SetCreature(this);
 	}
 	mind = NULL;
+#ifdef VERSION_BW1WCI
+	mind = NEW(774) CreatureMental(this, info, coords, player, dumb);
+#else
 	mind = NEW(774) CreatureMental(this, info, coords, player);
+#endif
 	physical->Creature3d->MorphTexture();
 	ActionForced = ReactionsEnabled = LearningEnabled = true;
 	mind->agenda.creature = this;
@@ -893,6 +912,9 @@ void Creature::Initialise(const MapCoords& coords, const CreatureInfo* info, GPl
 	mind->agenda.CommandState.TakingFromHand = false;
 	mind->agenda.CommandState.Commanded = false;
 	mind->agenda.CommandState.ForcedByPlayerAction = false;
+#ifdef VERSION_BW1WCI
+	mind->agenda.CommandState.CommandedByMaster = false;
+#endif
 	mind->ExplorationMap.UpdateMap(Pos, this);
 	dance = NULL;
 	for (int i = 0; i < DEVELOPMENT_PHASE_LAST; i++)
@@ -902,8 +924,15 @@ void Creature::Initialise(const MapCoords& coords, const CreatureInfo* info, GPl
 	ActionPriorityUpdateIndex = 0;
 	Reaction::CreateReaction(this, REACTION_REACT_TO_CREATURE, player, false);
 	mind->ContextBelief = mind->CreateBeliefAboutContext();
+#ifdef VERSION_BW1WCI
+	if (!(GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		CreatureList.AddToLast(this);
+	}
+#else
 	GiveCreatureInitialLessons();
 	CreatureList.Add(this);
+#endif
 	if (CreatureBeingLogged == NULL)
 	{
 		CreatureBeingLogged = this;
@@ -958,6 +987,21 @@ void Creature::Initialise(const MapCoords& coords, const CreatureInfo* info, GPl
 	CanDie = true;
 	AutoScaleEnabled = false;
 	AutoScaleValue = 0.0f;
+#ifdef VERSION_BW1WCI
+	AntiSpellActive = false;
+	FastActive = false;
+	FollowMaster = false;
+	DistanceFromHome = 0.0f;
+	Navigation = true;
+	CanDrop = true;
+	RightHandOnly = false;
+	BodyFlags = 0;
+	GameTurnLastHealedConfinedCreature = 0;
+	GameTurnLastFedConfinedCreature = 0;
+	GameTurnLastSleptWithConfinedCreature = 0;
+	GameTurnLastCastFastSpell = 0;
+	HasYoung = false;
+#endif
 }
 
 Creature::Creature()
@@ -973,14 +1017,30 @@ int Living::DecideWhatToDo()
 	return 0;
 }
 
-#ifndef VERSION_BW1WCI
+#ifdef VERSION_BW1WCI
+Creature* Creature::CreateFemale(const MapCoords& coords, const CreatureInfo* info, GPlayer* player, bool32_t dumb)
+{
+	CreaturePhysical::CreatingFemale = true;
+	Creature* creature = Create(coords, info, player, dumb);
+	CreaturePhysical::CreatingFemale = false;
+	creature->SetFemale();
+	return creature;
+}
+
+Creature* Creature::Create(const MapCoords& coords, const CreatureInfo* info, GPlayer* player, bool32_t dumb)
+#else
 Creature* Creature::Create(const MapCoords& coords, const CreatureInfo* info, GPlayer* player)
+#endif
 {
 	if (!coords.InBounds() && player != NULL)
 	{
 		return NULL;
 	}
+#ifdef VERSION_BW1WCI
+	Creature* creature = NEW(903) Creature(coords, info, player, dumb);
+#else
 	Creature* creature = NEW(903) Creature(coords, info, player);
+#endif
 	if (creature != NULL)
 	{
 		creature->CallVirtualFunctionsForCreation(coords);
@@ -1007,10 +1067,12 @@ Creature* Creature::Create(const MapCoords& coords, const CreatureInfo* info, GP
 		creature->Game3dObject->Release();
 		creature->Game3dObject = NULL;
 		creature->Game3dObject = (Game3DObject*)creature->physical->Creature3d->DynamicShadow;
+#ifdef VERSION_BW1WCI
+		creature->mind->AddBeliefAboutObject(creature, creature);
+#endif
 	}
 	return creature;
 }
-#endif
 
 Creature* Creature::CreateCreature(const MapCoords& coords, const CreatureInfo* info, GPlayer* player)
 {
