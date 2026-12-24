@@ -11,7 +11,7 @@
 #include <Lionhead/LH3DLib/development/LH3DTexture.h>        /* For struct LH3DTexture */
 #include <Lionhead/LH3DLib/development/ScriptedScreenShot.h> /* For class ScriptedScreenShot */
 #include <Lionhead/LH3DLib/development/SubMeshDrawData.h>    /* For enum SUB_MESH_DRAW_TYPE */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>                  /* For struct LHSys */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>                  /* For struct LHSystem */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>                     /* For NEW */
 #include <Lionhead/LHLog/ver4.0/LHSPrintf.h>                 /* For UNICODE_sprintf */
 #include <Lionhead/LHMultiplayer/ver4.0/LHSession.h>         /* For class LHSession */
@@ -270,7 +270,7 @@ void ChallengeRoom::Draw()
 		TempleChallenge* challenge = Challenges.GetAtPosition(HiResPictureIndex);
 		wcscpy(text, HelpTextDataBase::HelpTextDatabase.GetHelpText(challenge->GetHelpText()));
 		uint32_t textWidth = ScrollFont->GetStringWidth(text, wcslen(text), GetScrollTextSize());
-		uint32_t x = (LHSys::GetScreen().Width() - textWidth) / 2;
+		uint32_t x = (LHSystem::GetScreen().Width() - textWidth) / 2;
 		ScrollFont->DrawTextRaw(text, wcslen(text), x, CHALLENGE_ROOM_TEXT_TOP, CHALLENGE_ROOM_TEXT_Z,
 		                        GetScrollTextSize(), &black, false, NULL, 0.0f, CHALLENGE_ROOM_TEXT_CLIP_BOTTOM);
 		ScrollFont->DrawTextRaw(text, wcslen(text), x + CHALLENGE_ROOM_TEXT_SHADOW_OFFSET,
@@ -298,7 +298,7 @@ void ChallengeRoom::Draw()
 			HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_ROOM_CITADEL_CHALLENGE_ROOM_PERCENTCOMPLETE),
 			percent);
 		textWidth = ScrollFont->GetStringWidth(text, wcslen(text), GetScrollTextSize());
-		x = (LHSys::GetScreen().Width() - textWidth) / 2;
+		x = (LHSystem::GetScreen().Width() - textWidth) / 2;
 		uint32_t y = GetScrollTextSize() + CHALLENGE_ROOM_TEXT_TOP;
 		ScrollFont->DrawTextRaw(text, wcslen(text), x, y, CHALLENGE_ROOM_TEXT_Z, GetScrollTextSize(), &black, false,
 		                        NULL, 0.0f, CHALLENGE_ROOM_TEXT_CLIP_BOTTOM);
@@ -2054,7 +2054,7 @@ void ChallengeRoom::UpdateChallenge(SnapShotData& data, unsigned long count, voi
 		NEW(2853) TempleChallenge(data.Challenge, data.ScriptName, data.HelpText, data.Alignment, data.Success,
 	                              data.Position, data.Focus, count, values, types);
 	challenge->Quest = data.Type;
-	Challenges.AddToEnd(challenge);
+	Challenges.AddToLast(challenge);
 }
 
 unsigned long ChallengeRoom::GetNumberOfChallenges()
@@ -2142,7 +2142,7 @@ void ChallengeRoom::ChallengeLoad(GameOSFile& file)
 	file.ReadIt(count);
 	for (uint32_t i = 0; i < count; i++)
 	{
-		Challenges.AddToEnd(NEW(3049) TempleChallenge(file));
+		Challenges.AddToLast(NEW(3049) TempleChallenge(file));
 	}
 }
 
