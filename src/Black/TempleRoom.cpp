@@ -665,15 +665,15 @@ void TempleRoom::ResetScrollTexture(LH3DTexture* texture, unsigned long offset)
 {
 	int row = 0;
 	offset %= TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH;
-	uint16_t*     pixels = texture->GetSRamTex()->Lock256x256(false);
-	unsigned long start = offset * TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH;
+	uint16_t* pixels = texture->GetSRamTex()->Lock256x256(false);
+
 	unsigned long i;
-	for (i = start; i < TEMPLE_ROOM_SCROLL_TEXTURE_PIXELS; i++)
+	for (i = offset * TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH; i < TEMPLE_ROOM_SCROLL_TEXTURE_PIXELS; i++)
 	{
 		pixels[row++] = 0xf000 | ((ScrollTexturePixels[i][0] >> 4) << 8) | ((ScrollTexturePixels[i][1] >> 4) << 4) |
 		                (ScrollTexturePixels[i][2] >> 4);
 	}
-	for (i = 0; i < start; i++)
+	for (i = 0; i < offset * TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH; i++)
 	{
 		pixels[row++] = 0xf000 | ((ScrollTexturePixels[i][0] >> 4) << 8) | ((ScrollTexturePixels[i][1] >> 4) << 4) |
 		                (ScrollTexturePixels[i][2] >> 4);
@@ -818,12 +818,12 @@ long TempleRoom::FindProperTextOffset(unsigned long num_lines, long offset)
 
 void TempleRoom::OnClearMap()
 {
-	memset(ScrollTexturePixels, 0, sizeof(ScrollTexturePixels));
-	memset(ScrollLine, 0, sizeof(ScrollLine));
 	ScrollVisibleLines = TEMPLE_ROOM_SCROLL_VISIBLE_LINES;
 	ScrollLineHeight = TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH / TEMPLE_ROOM_SCROLL_VISIBLE_LINES;
+	memset(ScrollTexturePixels, 0, sizeof(ScrollTexturePixels));
 	ScrollTextureLoaded = false;
 	field_0xe36128 = 0;
+	memset(ScrollLine, 0, sizeof(ScrollLine));
 	ScrollLineCounter = 0;
 	FrameCounter = 0;
 	HighlightTime = 0.0f;
