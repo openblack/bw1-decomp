@@ -47,6 +47,22 @@ void Good_sleep_us(long us);
 void PlayLogoScreens();
 // BW1W120 006426f0 BW1M119 0115e760
 void PlayPreIntroVideo();
+
+#define CD_RETRY_MS   1000
+#define CD_TIMEOUT_MS 30000
+
+#ifdef VERSION_BW1WCI
+#define GAME_CD_VOLUME    "BNWCI"
+#define GAME_WINDOW_TITLE "Black & White Creature Isle"
+#define BW_UNINSTALL_REGISTRY_KEY                                                                                      \
+	"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{E51B4CD9-A0A6-4324-B26A-31B3F2DE26CE}"
+#define BW_EXE_PATH    "..\\runblack.exe"
+#define BW_MESHES_PATH "..\\Data\\AllMeshes.g3d"
+#else
+#define GAME_CD_VOLUME    "BNW"
+#define GAME_WINDOW_TITLE "Black & White"
+#endif
+
 #define START_SYSTEM_OUT_OF_MEMORY 3
 
 // BW1W120 00642d80 BW1M119 015cd990
