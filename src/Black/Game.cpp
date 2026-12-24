@@ -86,6 +86,7 @@ char* const GGame::NetworkPassword = "Password";
 #include <Lionhead/LHMultiplayer/ver4.0/LHPlayer.h>
 
 #include "Audio.h"
+#include "Balance.h"
 #include "Belief.h"
 #include "Bookmark.h"
 #include "Camera.h"
@@ -110,6 +111,7 @@ char* const GGame::NetworkPassword = "Password";
 #include "GatheringBox.h"
 #include "GameInfo.h"
 #include "GameOSFile.h"
+#include "GameOSFileInline.h"
 #include "GameStats.h"
 #include "GestureSystem.h"
 #include "GestureSystemData.h"
@@ -123,6 +125,7 @@ char* const GGame::NetworkPassword = "Password";
 #include "HelpSystem.h"
 #include "HelpText.h"
 #include "Interface.h"
+#include "Joypad.h"
 #include "LandBalance.h"
 #include "LandAlignement.h"
 #include "Living.h"
@@ -196,6 +199,7 @@ char* const GGame::NetworkPassword = "Password";
 #include "ToolTips.h"
 #include "Weather.h"
 #include "LoadingScreen.h"
+#include "SpotVisualAlex.h"
 #include "ExtraFeatures.h"
 #include "logo.h"
 #include <Lionhead/LH3DLib/development/LH3DFade.h>
@@ -260,6 +264,7 @@ inline void ValueSpinner::AddDrawing()
 	}
 }
 
+// BW1W120 00bea970 BW1M119 0170a044
 char CountryCodes[GAME_LANGUAGE_LAST][3] = {
 	"uk", //
 	"us", //
@@ -289,10 +294,11 @@ uint8_t GGame::RealPlayerMap[GAME_MAX_REAL_PLAYERS] = {
 };
 
 // clang-format off
+// BW1W120 00bea9b4 BW1M119 0170a094
 static PACKET_DATA_TYPE SetPacketDataTypes[SETPACKET_FUNCTION_NUMBER_LAST][PACKET_DATA_TYPE_LAST] = {
-	{PACKET_DATA_TYPE_CELL_X, PACKET_DATA_TYPE_CELL_Z, PACKET_DATA_TYPE_FIRST_VALUE, PACKET_DATA_TYPE_SECOND_VALUE},                                                                    // 0x0
-	{PACKET_DATA_TYPE_FIRST_SHORT, PACKET_DATA_TYPE_SECOND_SHORT, PACKET_DATA_TYPE_THIRD_SHORT, PACKET_DATA_TYPE_FOURTH_SHORT},                                                         // 0x1
-	{PACKET_DATA_TYPE_CELL_X, PACKET_DATA_TYPE_CELL_Z, PACKET_DATA_TYPE_FIRST_USHORT},                                                                                                  // 0x2
+	{PACKET_DATA_TYPE_CELL_X, PACKET_DATA_TYPE_CELL_Z, PACKET_DATA_TYPE_FIRST_VALUE, PACKET_DATA_TYPE_SECOND_VALUE},                                                                    // SETPACKET_FUNCTION_NUMBER_CELL_USHORT_USHORT
+	{PACKET_DATA_TYPE_FIRST_SHORT, PACKET_DATA_TYPE_SECOND_SHORT, PACKET_DATA_TYPE_THIRD_SHORT, PACKET_DATA_TYPE_FOURTH_SHORT},                                                         // SETPACKET_FUNCTION_NUMBER_SHORT_SHORT_SHORT_SHORT
+	{PACKET_DATA_TYPE_CELL_X, PACKET_DATA_TYPE_CELL_Z, PACKET_DATA_TYPE_FIRST_USHORT},                                                                                                  // SETPACKET_FUNCTION_NUMBER_CELL_USHORT
 	{PACKET_DATA_TYPE_CELL_X, PACKET_DATA_TYPE_CELL_Z, PACKET_DATA_TYPE_LONG_VALUE},                                                                                                    // SETPACKET_FUNCTION_NUMBER_SHORT_SHORT_LONG
 	{PACKET_DATA_TYPE_OBJECT, PACKET_DATA_TYPE_SECOND_VALUE},                                                                                                                           // SETPACKET_FUNCTION_NUMBER_OBJECT_VALUE
 	{PACKET_DATA_TYPE_FIRST_LONG, PACKET_DATA_TYPE_SECOND_LONG},                                                                                                                        // SETPACKET_FUNCTION_NUMBER_LONG_LONG
@@ -335,18 +341,21 @@ bool                    GGame::InternetAvailable = false;
 uint32_t                GGame::NetworkTurnsThisFrame = 0;
 uint32_t                GGame::RepairMissingMothers = 0;
 int                     GGame::LoadingFrameEnabled = 0;
-bool                    VideoUnskippable = false;
-int                     GGame::VideoFramesReady = 0;
-int                     GGame::VideoFinished = 0;
-static bool32_t         VideoMusicStarted = false;
-LH_AudioBank*           GGame::IntroSoundBank = NULL;
-static UINT             VideoTimer = 0;
-int                     GGame::VideoPreviousPause = 0;
-bool32_t                GGame::VideoPreviousWideScreen = false;
-float                   GGame::VideoLetterboxScale = 1.0f;
-uint32_t                GGame::TutorialState = 0;
-char                    GGame::LoadGameFilename[MAX_PATH];
-bool                    GGame::SavingMap;
+// BW1W120 00d01984 BW1M119 019c9720
+bool VideoUnskippable = false;
+int  GGame::VideoFramesReady = 0;
+int  GGame::VideoFinished = 0;
+// BW1W120 00d01990 BW1M119 019c96fc
+static bool32_t VideoMusicStarted = false;
+LH_AudioBank*   GGame::IntroSoundBank = NULL;
+// BW1W120 00d01998 BW1M119 019c96f4
+static UINT VideoTimer = 0;
+int         GGame::VideoPreviousPause = 0;
+bool32_t    GGame::VideoPreviousWideScreen = false;
+float       GGame::VideoLetterboxScale = 1.0f;
+uint32_t    GGame::TutorialState = 0;
+char        GGame::LoadGameFilename[MAX_PATH];
+bool        GGame::SavingMap;
 
 LHInetWeatherLocation LHInetWeather::CurrentLocation;
 LHInetWeather         LHInetWeather::Weather;
@@ -380,12 +389,14 @@ void GetStackLimits(void** limit, void** base)
 
 GGlobal GGlobal::Global;
 
-UniqueKeyHeap*   Base::ObjectHeap;
-HeapStore*       Base::ObjectHeapStore;
+UniqueKeyHeap* Base::ObjectHeap;
+HeapStore*     Base::ObjectHeapStore;
+// BW1W120 00cd3b14 BW1M119 019c9728
 UniqueKeyHeap*   LocalObjectHeap;
 FallingSpell*    GGame::FallingSpellVideo;
 CRITICAL_SECTION GGame::VideoTimerSection;
 
+// BW1W120 00d019a8 BW1M119 016d4458
 static bool       TurnOffMouseMove = false;
 bool              GGame::ScriptRebootRequested = false;
 uint32_t          GGame::StartTime = 0;
@@ -453,7 +464,7 @@ void InitStaticsValues()
 	memset(LH3DAtmos::amap, 0, LH3D_ATMOS_MAP_SIZE * LH3D_ATMOS_MAP_SIZE * sizeof(WeatherInfo));
 	memset(&LH3DAtmos::ambient, 0, sizeof(LH3DAtmos::ambient));
 	LH3DAtmos::amaptime = 1;
-	LH3DFade::SetColor(LH3DColor(0));
+	LH3DFade::SetColor(0);
 	CreatureRoom::CreatureInTemple = true;
 #ifndef VERSION_BW1W100
 	MusicMoodController::Init();
@@ -529,6 +540,7 @@ void StartVideoTimer()
 
 // clang-format off
 #if defined(VERSION_BW1W100)
+// BW1W120 00bec170 BW1M119 null
 static SafeDiscRecord LoadAndInitVideoMarker = {
 	/* Seed */ {{0x56, 0x74, 0xba, 0x06, 0xbe, 0xe6, 0xcb, 0x06, 0x7c, 0xc9, 0x06, 0x0d, 0x42, 0x82, 0x7e, 0x14, 0x59, 0xd1, 0xe9, 0x1a, 0xae, 0x45, 0xa4, 0x21}},
 	/* Pad0 */ {0x00, 0x00, 0x00, 0x00},
@@ -547,6 +559,7 @@ static SafeDiscRecord LoadAndInitVideoMarker = {
 	/* Pad3 */ 0x00,
 };
 #elif defined(VERSION_BW1W110)
+// BW1W120 00bec170 BW1M119 null
 static SafeDiscRecord LoadAndInitVideoMarker = {
 	/* Seed */ {{0xef, 0x41, 0xd9, 0x38, 0xd7, 0xf7, 0xa4, 0x38, 0xd6, 0x58, 0xcc, 0x71, 0xdd, 0x46, 0xdf, 0xaa, 0xbd, 0x07, 0x65, 0xe3, 0xab, 0x49, 0x3e, 0x1c}},
 	/* Pad0 */ {0x00, 0x00, 0x00, 0x00},
@@ -565,6 +578,7 @@ static SafeDiscRecord LoadAndInitVideoMarker = {
 	/* Unk3 */ {0x36, 0xc3, 0x37, 0xe9, 0x34, 0xc5, 0x22, 0x76},
 };
 #elif defined(VERSION_BW1W120)
+// BW1W120 00bec170 BW1M119 null
 static SafeDiscRecord LoadAndInitVideoMarker = {
 	/* Seed */ {{0x13, 0xe9, 0x6a, 0xff, 0x42, 0x84, 0x0f, 0xc3, 0x31, 0x45, 0x64, 0x3c, 0x61, 0x8a, 0xdd, 0x87, 0x91, 0xcf, 0x39, 0x4a, 0xc7, 0x14, 0x84, 0x0e}},
 	/* Pad0 */ {0x00, 0x00, 0x00, 0x00},
@@ -572,6 +586,7 @@ static SafeDiscRecord LoadAndInitVideoMarker = {
 	/* Unk1 */ {0x59, 0xe0, 0xd2, 0x27, 0x9f, 0x4c, 0x95, 0x55, 0xf4, 0xb8, 0x59, 0x8a, 0x29, 0x37, 0x1c, 0xba, 0x6e, 0x93, 0xe0, 0x00, 0x00, 0x00, 0x00, 0xa9, 0x22, 0x3b, 0xa7, 0x18, 0xf9, 0x5b, 0x67, 0x4f, 0x3e, 0xa6, 0x2b, 0x80, 0xb2, 0xc6, 0x03, 0x6e, 0x6a, 0xbd, 0xee, 0xad, 0xc8, 0x2e, 0xb2, 0xdc, 0x0d, 0xb5, 0x76, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf7, 0x5f, 0xb8, 0xb5, 0x7e, 0x4e, 0x12, 0x12, 0x7c, 0x1e, 0x3c, 0xec, 0x78, 0xcc, 0x7d, 0xad, 0x06, 0xad, 0x2c, 0x0b, 0x06, 0xad, 0x2c, 0x0b, 0x3d, 0xf2, 0x88, 0xcf, 0x64, 0x37, 0x17, 0x92},
 };
 #elif defined(VERSION_BW1W130)
+// BW1W120 00bec170 BW1M119 null
 static SafeDiscRecord LoadAndInitVideoMarker = {
 	/* Seed */ {{0x4b, 0xf4, 0x92, 0xff, 0x51, 0xf8, 0xf1, 0x89, 0x52, 0x32, 0x62, 0x76, 0xa7, 0x64, 0xd1, 0x13, 0xf4, 0x96, 0x33, 0x9c, 0x4b, 0xc9, 0x9d, 0x26}},
 	/* Pad0 */ {0x00, 0x00, 0x00, 0x00},
@@ -674,10 +689,26 @@ void InitialiseLiquidParticles();
 extern "C" unsigned __int64 GetCreatureFileChecksum();
 // BW1W120 0042b460 BW1M119 0118ad30
 void load_variables();
+#ifdef VERSION_BW1W130
+// BW1W120 null BW1M119 null
+void P5Bend_SetClickSensorLevel(int level);
+// BW1W120 null BW1M119 null
+void P5Motion_SetAcceleration(int level);
+#endif
 // BW1W120 0054b190 BW1M119 null
 void fn_0054B190();
 // BW1W120 0054b180 BW1M119 null
 void fn_0054B180();
+#ifndef VERSION_BW1W100
+// BW1W120 0054d840 BW1M119 null
+void DisplayPlayerTextMessages();
+// BW1W120 005507c0 BW1M119 null
+void fn_005507C0();
+// BW1W120 00552aa0 BW1M119 null
+void fn_00552AA0();
+// BW1W120 00552ab0 BW1M119 null
+void fn_00552AB0();
+#endif
 // BW1W120 00550180 BW1M119 0136fcc0
 void LoadAllAnimations();
 // BW1W120 004496b0 BW1M119 011a5210
@@ -784,7 +815,12 @@ void CheckSquareFunction(int x, int z, RPHolder* holder)
 			MapCellIterator iter = cell->GetFirstIterator();
 			while (iter.object != NULL)
 			{
+#ifdef VERSION_BW1WCI
+				if ((creature == NULL || creature->Navigation) && iter.object->CreatureMustAvoid(creature) &&
+				    holder->SquareDoesNotContain((int)iter.object, x, z))
+#else
 				if (iter.object->CreatureMustAvoid(creature) && holder->SquareDoesNotContain((int)iter.object, x, z))
+#endif
 				{
 					iter.object->AddToRoutePlan(holder, creature, 0, NULL);
 				}
@@ -841,7 +877,7 @@ GGame::GGame()
 	GWater::InitialiseCircles();
 	field_0x2502e8 = 0;
 	field_0x2502ec = 0;
-	field_0x205d3c = 0;
+	GlobalTimerMilliseconds = 0;
 	SoundMap = NEW(1022) GSoundMap;
 	help_system = NULL;
 	help_profile = NULL;
@@ -958,6 +994,7 @@ void GGame::ToBeDeleted(int delete_now)
 
 // clang-format off
 #if defined(VERSION_BW1W100)
+// BW1W120 00bec1f8 BW1M119 null
 static SafeDiscRecord RenderLoadingFrameMarker = {
 	/* Seed */ {{0x88, 0x00, 0x10, 0x79, 0xf8, 0x93, 0x61, 0x79, 0x70, 0x23, 0x52, 0xf2, 0x28, 0xf2, 0x61, 0x6b, 0x22, 0x02, 0x40, 0xe4, 0xa8, 0x02, 0x50, 0x5d}},
 	/* Pad0 */ {0x00, 0x00, 0x00, 0x00},
@@ -976,6 +1013,7 @@ static SafeDiscRecord RenderLoadingFrameMarker = {
 	/* Pad3 */ 0x00,
 };
 #elif defined(VERSION_BW1W110)
+// BW1W120 00bec1f8 BW1M119 null
 static SafeDiscRecord RenderLoadingFrameMarker = {
 	/* Seed */ {{0x6f, 0x0e, 0x41, 0x40, 0xaf, 0xb8, 0x3c, 0x40, 0x46, 0xc7, 0xfc, 0x80, 0x1d, 0xb2, 0x97, 0xc0, 0xbe, 0x39, 0x04, 0x01, 0x2b, 0x48, 0x45, 0x41}},
 	/* Pad0 */ {0x00, 0x00, 0x00, 0x00},
@@ -994,6 +1032,7 @@ static SafeDiscRecord RenderLoadingFrameMarker = {
 	/* Unk3 */ {0x94, 0x1d, 0x07, 0xc7, 0x9e, 0x74, 0xac, 0x5e},
 };
 #elif defined(VERSION_BW1W120)
+// BW1W120 00bec1f8 BW1M119 null
 static SafeDiscRecord RenderLoadingFrameMarker = {
 	/* Seed */ {{0xa3, 0xe9, 0x6a, 0xff, 0xf6, 0xbb, 0x42, 0x83, 0x0d, 0x7a, 0x29, 0x7c, 0x19, 0xf4, 0x47, 0x07, 0x26, 0x6e, 0x69, 0x8b, 0x37, 0xe8, 0xb0, 0x0f}},
 	/* Pad0 */ {0x00, 0x00, 0x00, 0x00},
@@ -1001,6 +1040,7 @@ static SafeDiscRecord RenderLoadingFrameMarker = {
 	/* Unk1 */ {0x62, 0xda, 0x93, 0x4f, 0xdc, 0xed, 0x17, 0x59, 0x76, 0x17, 0x9a, 0x6a, 0xd0, 0x5e, 0x1e, 0x76, 0x4a, 0x60, 0xa2, 0x00, 0x00, 0x00, 0x00, 0xc1, 0x55, 0x4f, 0x25, 0x8c, 0x3e, 0xdd, 0xaa, 0x9f, 0xb8, 0xe4, 0x2e, 0xa0, 0xb2, 0xc6, 0x03, 0x0a, 0xdb, 0xb1, 0xb1, 0xb5, 0xac, 0x11, 0x35, 0xc0, 0x26, 0x3b, 0xb9, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x7c, 0xf1, 0x13, 0x2f, 0x41, 0x15, 0xba, 0x9f, 0xcd, 0x9f, 0x47, 0x59, 0xd2, 0xf9, 0xee, 0x6b, 0x12, 0x03, 0x72, 0xd0, 0x12, 0x03, 0x72, 0xd0, 0x17, 0x7d, 0x85, 0x54, 0x28, 0xf7, 0xac, 0xd8},
 };
 #elif defined(VERSION_BW1W130)
+// BW1W120 00bec1f8 BW1M119 null
 static SafeDiscRecord RenderLoadingFrameMarker = {
 	/* Seed */ {{0xdb, 0xf4, 0x92, 0xff, 0xce, 0xe3, 0x82, 0x81, 0x45, 0x29, 0x11, 0x7e, 0x89, 0x52, 0x37, 0x03, 0xce, 0x7b, 0x26, 0x85, 0x17, 0xa5, 0x51, 0x07}},
 	/* Pad0 */ {0x00, 0x00, 0x00, 0x00},
@@ -1008,6 +1048,7 @@ static SafeDiscRecord RenderLoadingFrameMarker = {
 	/* Unk1 */ {0xce, 0x40, 0x89, 0x9f, 0xf7, 0x73, 0x0b, 0xe1, 0x00, 0x4d, 0x8d, 0x2a, 0x4a, 0x9c, 0x0f, 0x6e, 0x73, 0x8f, 0x91, 0x00, 0x00, 0x00, 0x00, 0x81, 0x8c, 0x88, 0x17, 0xf4, 0xc5, 0xa9, 0x95, 0x3f, 0xef, 0xd8, 0x17, 0xe0, 0x5d, 0x3a, 0x04, 0x5a, 0xec, 0x0d, 0x99, 0xc5, 0x41, 0xa5, 0x1b, 0x08, 0x6b, 0x54, 0x9c, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x11, 0x85, 0xfe, 0x93, 0x55, 0x00, 0xc2, 0x63, 0x42, 0x08, 0x95, 0x30, 0xfc, 0x9b, 0x33, 0x9a, 0xaa, 0x62, 0x7d, 0xa8, 0xaa, 0x62, 0x7d, 0xa8, 0xe7, 0x8b, 0x6c, 0x2a, 0x30, 0xb5, 0x9f, 0xac},
 };
 #elif defined(VERSION_BW1WCI)
+// BW1WCI 00c5cc98 BW1MCI119 null
 static SafeDiscRecord RenderLoadingFrameMarker = {
 	/* Seed */ {{0x43, 0x43, 0xc3, 0x2f, 0xdb, 0x8f, 0x46, 0x2f, 0x86, 0x72, 0x00, 0x5f, 0x29, 0xc0, 0x1f, 0x8f, 0x0e, 0x0d, 0x0d, 0xbf, 0x4f, 0x50, 0xd0, 0xee}},
 	/* Pad0 */ {0x00, 0x00, 0x00, 0x00},
@@ -1049,6 +1090,13 @@ void GGame::StartGame()
 	}
 }
 
+#ifndef VERSION_BW1W100
+void GGame::SampleGlobalTimer()
+{
+	GlobalTimerMilliseconds = GGlobal::Global.debug.field_0x0.MSeconds();
+}
+#endif
+
 void GGame::Delete() {}
 
 void GGame::ProcessFrameInputs()
@@ -1072,6 +1120,9 @@ void GGame::ProcessFrameInputs()
 	BMan_Zero();
 	EnterCriticalSection(&MouseControl);
 	MyInterface()->ProcessFrameUpdates();
+#ifdef VERSION_BW1WCI
+	g_joypad.Process();
+#endif
 	LeaveCriticalSection(&MouseControl);
 }
 
@@ -1267,10 +1318,18 @@ void GGame::DoAreYoSureLeaveLand0Requestor(wchar_t* text)
 
 void GGame::DoYesNoSkipTutorialRequestersIfNecessary()
 {
-	g_game->GameFlags &= ~GAME_FLAG_SKIP_TUTORIAL;
-	g_game->GameFlags &= ~GAME_FLAG_SKIP_TRAINING;
-	g_game->GameFlags &= ~GAME_FLAG_KEEP_CREATURE;
+	g_game->CanSkipTutorial = false;
+	g_game->CanSkipCreatureTraining = false;
+	g_game->KeepingOldCreature = false;
+#ifdef VERSION_BW1WCI
+	if ((PlayerProfile::GetNumberOfProfiles() > 1 || g_game->CurrentProfileHasACreature() ||
+	     (g_game->GameFlags & (GAME_FLAG_STARTUP_ALLOW_SKIP | GAME_FLAG_STARTUP_FORCE_INTRO)) ==
+	         GAME_FLAG_STARTUP_ALLOW_SKIP) &&
+	    (g_game->GameFlags & (GAME_FLAG_STARTUP_ALLOW_SKIP | GAME_FLAG_STARTUP_FORCE_INTRO)) !=
+	        GAME_FLAG_STARTUP_FORCE_INTRO)
+#else
 	if (PlayerProfile::GetNumberOfProfiles() > 1 || g_game->CurrentProfileHasACreature())
+#endif
 	{
 		PauseGame(1);
 		FrontEnd::SkipDialog->Show();
@@ -1289,6 +1348,7 @@ void GGame::ProcessNetworkPackets()
 	}
 	if ((GameFlags & GAME_FLAG_PAUSED) && (GGlobal::Global.EditorMode || ViewMode == GAME_VIEW_MODE_INSIDE_CITADEL))
 	{
+		// BW1W120 00cd3ae8 BW1M119 016d4454
 		static DWORD lastPausedTurn = GetTickCount();
 		if (GetTickCount() - lastPausedTurn > GAME_MILLISECONDS_PER_TURN)
 		{
@@ -1399,6 +1459,7 @@ void GGame::Loop()
 	SetGameTimeInc(0);
 	TimeInc = 0;
 	TurnFraction = 0.0f;
+	// BW1W120 00bec27c BW1M119 016d444c
 	static uint32_t playLogoOnFirstLoop = 1;
 	if (playLogoOnFirstLoop)
 	{
@@ -1415,6 +1476,9 @@ void GGame::Loop()
 			GGlobal::Global.audio->StopPlayingSoundEffect(LH_SAMPLE_LOGO, 0, AUDIO_SFX_BANK_TYPE_IN_GAME);
 		}
 	}
+#ifdef VERSION_BW1W100
+	FrontEnd::GatheringDialog->Show();
+#endif
 	if (showMainMenu)
 	{
 		FrontEnd::MainMenuDialog->Show();
@@ -1483,11 +1547,14 @@ void GGame::Loop()
 		{
 			if ((GameFlags & GAME_FLAG_PAUSED) == 0)
 			{
-				static int      PreviousLoopTimerSample = 0;
+				// BW1W120 00d019b4 BW1M119 016d4444
+				static int PreviousLoopTimerSample = 0;
+				// BW1W120 00d019b8 BW1M119 016d443c
 				static uint32_t PreviousLoopGameTurn = 0;
-				static int      LoopTimeRemainder = 0;
-				int             sample = timer.MSeconds();
-				int             delta = sample - PreviousLoopTimerSample;
+				// BW1W120 00d019bc BW1M119 016d4434
+				static int LoopTimeRemainder = 0;
+				int        sample = timer.MSeconds();
+				int        delta = sample - PreviousLoopTimerSample;
 				PreviousLoopTimerSample = sample;
 				uint32_t gameTurn = GetGameTurn();
 				if (PreviousLoopGameTurn == gameTurn)
@@ -1570,7 +1637,9 @@ void GGame::Loop()
 			}
 			g_enable_callbacks = callbacksEnabled;
 		}
+#ifndef VERSION_BW1W100
 		if (g_game->LandNumber != GAME_LAND_NUMBER_PLAYGROUND)
+#endif
 		{
 			if (FrontEnd::PreviousProfile[0] == 0 ||
 			    (g_game->GameMode != GAME_MODE_RESTART &&
@@ -1611,6 +1680,28 @@ void SetFPU()
 void GGame::ProcessOneGameTurn()
 {
 	SetFPU();
+#ifdef VERSION_BW1WCI
+	if (data.GetGameTurn() == MULTIPLAYER_CREATURE_HEIGHT_TURN && IsMultiplayerGame())
+	{
+		float    totalHeight = 0.0f;
+		uint32_t count = 0;
+		for (GPlayer* player = GetNextActivePlayer(NULL); player != NULL; player = GetNextActivePlayer(player))
+		{
+			if (player->type == PLAYER_TYPE_HUMAN && player->creature.Get() != NULL)
+			{
+				totalHeight += player->creature->GetHeight();
+				count++;
+			}
+		}
+		for (GPlayer* other = GetNextActivePlayer(NULL); other != NULL; other = GetNextActivePlayer(other))
+		{
+			if (other->type == PLAYER_TYPE_COMPUTER && other->creature.Get() != NULL && count != 0)
+			{
+				other->creature->SetHeight(totalHeight / count);
+			}
+		}
+	}
+#endif
 	network.session->IsSinglePlayer();
 	if (config != NULL)
 	{
@@ -1619,10 +1710,14 @@ void GGame::ProcessOneGameTurn()
 	FramesThisTurn = 0;
 	GameTimeMilliseconds += GGameInfo::Info.MillisecondsPerGameTurn;
 	ProcessGameInputs();
+#if defined(VERSION_BW1W100) || defined(VERSION_BW1W110) || defined(VERSION_BW1WCI)
+	ProcessGameCode();
+#else
 	if (!g_game->GameOver)
 	{
 		ProcessGameCode();
 	}
+#endif
 	ProcessWeather();
 	DoWallHuggerLookahead();
 	if (RepairMissingMothers == 1)
@@ -1681,6 +1776,13 @@ void GGame::ProcessGameCode()
 	EndTurn();
 }
 
+#ifndef VERSION_BW1W100
+void DisplayPlayerTextMessages()
+{
+	GGlobal::Global.DisplayPlayerTextMessages();
+}
+#endif
+
 void GGame::ProcessGraphicsEngine(uint32_t unused_1, uint32_t unused_2)
 {
 #ifdef VERSION_BW1W130
@@ -1714,6 +1816,7 @@ void GGame::FinishedVideo()
 
 void GGame::PlayIntro(char* video_path, char* sound_path)
 {
+#ifndef VERSION_BW1WCI
 	ClearTipVideo();
 	field_0x250530 = 0;
 	EnterVideoSection();
@@ -1736,6 +1839,7 @@ void GGame::PlayIntro(char* video_path, char* sound_path)
 		help_system->SetWideScreen(!help_system->WideScreen, 0);
 	}
 	help_system->SetWideScreenTrasitionOff();
+#endif
 }
 
 void GGame::CancelIntro()
@@ -1775,14 +1879,17 @@ void GGame::Process3dEngine()
 	}
 	LH3DRender::StartFrame();
 	EnterVideoSection();
+#ifndef VERSION_BW1WCI
 	if (g_game->VideoPlayer && g_game->VideoPlayer->Bink)
 	{
 		BinkService(g_game->VideoPlayer->Bink);
 	}
+#endif
 	if (VideoFinished)
 	{
 		FinishedVideo();
 	}
+#ifndef VERSION_BW1WCI
 	if (VideoPlayer)
 	{
 		VideoFade = 1.0f;
@@ -1842,6 +1949,7 @@ void GGame::Process3dEngine()
 			}
 		}
 	}
+#endif
 	bool videoOnly = VideoPlayer && VideoFade == 1.0f;
 	if (FallingSpellVideo)
 		videoOnly = false;
@@ -1892,12 +2000,12 @@ void GGame::Process3dEngine()
 			{
 				node->payload->physical->Creature3d->PrepareForDrawing();
 			}
-			CHand* hand = g_game->MyInterface()->hand.Get();
+			CHand* hand = g_game->MyInterface()->GetRenderHand();
 			if (hand)
 				hand->PrepareForDrawing();
 			PSysLightMaps::AddDrawing();
 			LH3DLandscape::TextureUpdateThread();
-			LH3DAtmos::Update3D((int)LH3DTech::g_game_time_inc * 0.001f);
+			LH3DAtmos::Update3D(LH3DTech::GetGameTimeInc() * 0.001f);
 			if (RenderLoopEnabled)
 				landscape.Draw();
 			drewLandscape = true;
@@ -1905,7 +2013,7 @@ void GGame::Process3dEngine()
 				players[PlayerIndex].creature->physical->Creature3d->DrawFightSparkles();
 			GInterface::DrawAllLeashes();
 			PhysicsObject::DrawAll();
-			MyInterface()->hand.Get()->UpdateHeldObject();
+			MyInterface()->GetRenderHand()->UpdateHeldObject();
 			if (GGlobal::Global.EditorMode)
 				GGlobal::Global.Editor->Display();
 			if (hand)
@@ -1915,7 +2023,7 @@ void GGame::Process3dEngine()
 				for (GInterfaceStatus* status = player->GetNextInterfaceStatus(NULL); status;
 				     status = player->GetNextInterfaceStatus(status))
 				{
-					if (status != MyInterface()->status)
+					if (status != MyInterface()->GetStatus())
 					{
 						GMagicHand* magicHand =
 							status->HandHoldingSomething ? &status->magic_hand[status->HandHoldingSomething - 1] : NULL;
@@ -1940,7 +2048,7 @@ void GGame::Process3dEngine()
 			GParticleContainer::DrawParticleContainers();
 			GPlayer::DrawPlayers();
 			TownCentre::DrawAll();
-			float time = (int)LH3DTech::g_game_time_inc * 0.001f;
+			float time = LH3DTech::GetGameTimeInc() * 0.001f;
 			for (ValueSpinner *spinner = ValueSpinner::first, *nextSpinner; spinner; spinner = nextSpinner)
 			{
 				nextSpinner = spinner->next;
@@ -1964,10 +2072,10 @@ void GGame::Process3dEngine()
 				for (i = 0; i < CameraModeNew3::ForceField->NumPoints - 1; ++i)
 					CameraModeNew3::ForceField->Points[i] = CameraModeNew3::ForceFieldPoints[i];
 				CameraModeNew3::ForceField->Points[i] = CameraModeNew3::ForceFieldPoints[0];
-				CameraModeNew3::ForceField->Update((int)LH3DTech::g_game_time_inc * 0.001f);
+				CameraModeNew3::ForceField->Update(LH3DTech::GetGameTimeInc() * 0.001f);
 				CameraModeNew3::ForceField->DoTheDrawing(CameraModeNew3::ForceFieldMaterial);
 			}
-			float step = (int)LH3DTech::g_game_time_inc * 0.003f;
+			float step = LH3DTech::GetGameTimeInc() * 0.003f;
 			float target = (GameFlags / GAME_FLAG_SHOW_VILLAGER_NAMES) & 1;
 			if (VillagerNamesFade < target)
 			{
@@ -2007,8 +2115,15 @@ void GGame::Process3dEngine()
 		for (PowerSpinRunner *spin = PowerSpinRunner::First, *nextSpin; spin; spin = nextSpin)
 		{
 			nextSpin = spin->Next;
-			if (spin->Update(MyInterface()->hand.Get()->DynamicShadow->matrix, (int)LH3DTech::g_game_time_inc * 0.001f))
+			if (spin->Update(MyInterface()->GetRenderHand()->DynamicShadow->matrix,
+			                 LH3DTech::GetGameTimeInc() * 0.001f))
 			{
+#ifdef VERSION_BW1WCI
+				if (g_game->help_system->IsInScriptWideScreen())
+				{
+					continue;
+				}
+#endif
 				if (LH3DRender::StartedFrame())
 				{
 					LH3DRender::g_zsorter->NewZObject(spin, (LH3DZSorter::DrawCallback)&PowerSpin::Draw,
@@ -2016,14 +2131,22 @@ void GGame::Process3dEngine()
 				}
 			}
 		}
+#ifdef VERSION_BW1WCI
+		SpotVisualAlex::DrawAll();
+#endif
 		if (GCameraEditor::Instance)
 			GCameraEditor::Draw3DPart();
 	}
 	g_enable_callbacks = true;
 	if (ViewMode == GAME_VIEW_MODE_WORLD)
-		InfluenceCircle::Draw(1);
-	else if (ViewMode != GAME_VIEW_MODE_FALLING_SPELL_VIDEO && dynamic_cast<class WorldRoom*>(temple->ActiveRoom) &&
-	         WorldRoom::ShowInfluence)
+	{
+#ifdef VERSION_BW1WCI
+		if (ShowInfluence)
+#endif
+			InfluenceCircle::Draw(1);
+	}
+	else if (ViewMode != GAME_VIEW_MODE_FALLING_SPELL_VIDEO &&
+	         dynamic_cast<class WorldRoom*>(temple->GetActiveRoom()) && WorldRoom::ShowInfluence)
 		InfluenceCircle::Draw(0);
 	LH3DRender::FinishFrame();
 	VillagerNameBlock::DeleteAll();
@@ -2033,9 +2156,7 @@ void GGame::Process3dEngine()
 	Creature::DrawLeashInfo();
 	Town::DisplayHowImpressed();
 	GPlayer::DrawComputerPlayers();
-#ifdef VERSION_BW1WCI
-	script->DrawCountDownTimer();
-#else
+#ifndef VERSION_BW1WCI
 	if (script->CountDownTimerEnabled && script->CountDownTimerVisible)
 	{
 		char  text[256];
@@ -2061,6 +2182,13 @@ void GGame::StartTurn()
 	if ((GameFlags & GAME_FLAG_PAUSED) == 0)
 	{
 		++data.GameTurn;
+#ifdef VERSION_BW1W130
+		++data.PlayedTurns;
+		if (LHSystem::GloveActive)
+		{
+			++data.GlovePlayedTurns;
+		}
+#endif
 	}
 	GGlobal::Global.debug.ClearMessages(-1);
 	for (LHLinkedNode<CellBox*>* node = GGlobal::Global.debug.CellBoxes.GetStart(); node != NULL;
@@ -2120,7 +2248,7 @@ void GGame::ProcessTurn()
 	Reward::ProcessList();
 	GSpookyVoices::Process();
 	GGuidance::HelpSpritesCheckMoonPhase();
-	GGuidance::ProcessTownDesireSFX(*MyInterface()->status);
+	GGuidance::ProcessTownDesireSFX(*MyInterface()->GetStatus());
 	GConfirmation::Process();
 	Update3DInfluence();
 	camera->CheckStackedModesForValidity();
@@ -2132,23 +2260,59 @@ void GGame::ProcessTurn()
 		node->payload->ProcessTimer();
 		node = next;
 	}
+#ifndef VERSION_BW1W100
 	MusicMoodController::UpdateOnGameTurn(0.1f, false);
+#endif
 
 	if (g_game->help_system != NULL &&
 	    (!g_game->help_system->WideScreen || g_game->help_system->WideScreenControl == 0))
 	{
+#ifdef VERSION_BW1WCI
+		if (g_game->GetCamera() != NULL && g_game->GetCamera()->GetCurrentMode()->CanSaveGameInThisMode() &&
+		    !g_game->IsMultiplayerGame() && g_game->GameOverStarted == false &&
+#else
 		if (!g_game->IsMultiplayerGame() && g_game->GameOverStarted == false &&
+#endif
 		    g_game->data.GameTurn % LOW_MEMORY_CHECK_TURNS == 0 && StartTime != 0 &&
 		    MemoryState == GAME_MEMORY_STATE_NORMAL)
 		{
 			if (timeGetTime() > StartTime + LOW_MEMORY_CHECK_START_DELAY)
 			{
+#ifdef VERSION_BW1WCI
+				bool      fragmented = false;
+				int       total = 0;
+				FreeList* node = NULL;
+				int       largest = 0;
+				while (true)
+				{
+					node = node ? node->Next : Base::ObjectHeap->Head;
+					if (!node)
+					{
+						break;
+					}
+					if ((int)node->Size > largest)
+					{
+						largest = node->Size;
+					}
+					total += node->Size;
+				}
+				if (largest < LOW_MEMORY_LARGEST_BLOCK_BYTES)
+				{
+					fragmented = true;
+				}
+				if (((unsigned int)total < LOW_MEMORY_FREE_BYTES || fragmented) &&
+#else
 				if ((unsigned int)Base::ObjectHeap->GetFreeMemory() < LOW_MEMORY_FREE_BYTES &&
+#endif
 				    abs((int)(g_game->InstantSaveTurn - g_game->data.GameTurn)) > INSTANT_SAVE_MINIMUM_TURNS)
 				{
 					MemoryState = GAME_MEMORY_STATE_SAVE_REQUESTED;
 					g_game->InstantSaveTurn = g_game->data.GameTurn;
+#ifdef VERSION_BW1WCI
+					SetPacket(PACKET_TYPE_INSTANT_SAVE, (uint16_t)SAVE_GAME_ROOM_INSTANT_SAVE_SLOT, (uint16_t)0);
+#else
 					SetPacket(PACKET_TYPE_INSTANT_SAVE);
+#endif
 				}
 			}
 		}
@@ -2313,6 +2477,7 @@ bool32_t GGame::Close()
 	help_system->ToBeDeleted(0);
 	help_system = NULL;
 	help_profile = NULL;
+#ifndef VERSION_BW1W100
 	CreatureDanceLineInput* lineInput = CreatureDanceLineIn;
 	if (lineInput != NULL)
 	{
@@ -2322,6 +2487,7 @@ bool32_t GGame::Close()
 	}
 	CreatureDanceLineIn = NULL;
 	MusicMoodController::CreatureMusicMoodEnabled = 0;
+#endif
 	GameThing::ProcessDeadList(1);
 	SoundMap->Reset();
 	camera->ToBeDeleted(0);
@@ -2384,6 +2550,9 @@ void __stdcall water_drop_cb(LHPoint& position, float size, unsigned long colour
 bool32_t GGame::InitOneTimeOnly()
 {
 	Report3D("InitOneTimeOnly\n");
+#ifdef VERSION_BW1WCI
+	LoadingFrameEnabled = LOADING_FRAME_ANIMATED;
+#endif
 #ifndef VERSION_BW1W100
 	settings->ParseConfigFile(NULL);
 #endif
@@ -2391,11 +2560,20 @@ bool32_t GGame::InitOneTimeOnly()
 	key_buffer.Init(0x80);
 	Report3D("LoadTextScript\n");
 	RenderLoadingFrame(true);
+#ifdef VERSION_BW1W100
+	GSetup::LoadTextScripts();
+#endif
+#ifdef VERSION_BW1WCI
+	Report3D("CreatureFileCheckSum\n");
+#endif
 	RenderLoadingFrame(true);
 #ifndef VERSION_BW1W100
 	MPFEData::CreatureFileChecksum = GetCreatureFileChecksum();
 #endif
 	Report3D("LHNetUseProfile\n");
+#ifdef VERSION_BW1WCI
+	RenderLoadingFrame(true);
+#endif
 	UserMessageCallback = camera_editor_callback;
 	g_water_drop_cb = water_drop_cb;
 	LHNetUseProfile(LHNetGetCurrentProfileNameFromRegistry());
@@ -2417,26 +2595,48 @@ bool32_t GGame::InitOneTimeOnly()
 	RenderLoadingFrame(true);
 	GGameInfo::Info.CurrentYear = (uint32_t)(int)GGameInfo::Info.GetYear();
 	LHResetFPU();
+#ifdef VERSION_BW1WCI
+	Report3D("SetupUtils\n");
+#endif
 	RenderLoadingFrame(true);
 	GUtils::SetupUtils();
 	LHResetFPU();
 	RenderLoadingFrame(true);
+#ifdef VERSION_BW1WCI
+	Report3D("LoadFiles\n");
+#endif
 	if (LoadFiles() != true)
 	{
 		return false;
 	}
 	LHResetFPU();
+#ifdef VERSION_BW1WCI
+	Report3D("load_variables\n");
+	GBalance balance;
+	balance.LoadVariables(GameLists.BaseInfos);
+#else
 	RenderLoadingFrame("Loading variables...");
 	Report3D("load_variables\n");
 	load_variables();
+#endif
 	LHResetFPU();
 	LHResetFPU();
 	RenderLoadingFrame(true);
 	Report3D("SetupStatics\n");
 	GInterface::SetupStatics();
+#ifdef VERSION_BW1WCI
+	Report3D("Initialising PSysGlobal...\n");
+	RenderLoadingFrame(true);
+#else
 	RenderLoadingFrame("Initialising PSysGlobal...");
+#endif
 	PSysGlobal::InitializeOneTimeOnly();
+#ifdef VERSION_BW1WCI
+	Report3D("...Finished PSysGlobal\n");
+	RenderLoadingFrame(true);
+#else
 	RenderLoadingFrame("...Finished PSysGlobal");
+#endif
 	dialog_box_options = NEW(4133) DialogBoxOptions;
 	dialog_box_options->Init(780, 500, DialogBoxOptions::ControlCallback);
 	dialog_box_options->setup_box->KeysPassThrough = true;
@@ -2448,6 +2648,10 @@ bool32_t GGame::InitOneTimeOnly()
 	IPSpecialDialog::Instance->Init(700, 250, IPSpecialDialog::ControlCallback);
 	control_map = NEW(4148) ControlMap;
 	control_map->LoadDefaults();
+#ifdef VERSION_BW1WCI
+	Report3D("Profile Names\n");
+	RenderLoadingFrame(true);
+#endif
 	if (PlayerProfile::GetNumberOfProfiles() != 0 && LHNetGetCurrentProfileNameFromRegistry() != NULL)
 	{
 		char16_t profile[256];
@@ -2455,6 +2659,10 @@ bool32_t GGame::InitOneTimeOnly()
 		PlayerProfile::GetCurrentProfile(profile);
 		PlayerProfile::GetProfileByName(profile, PlayerProfile::Profile);
 	}
+#ifdef VERSION_BW1WCI
+	Report3D("Player Symbols!\n");
+	RenderLoadingFrame(true);
+#endif
 	PlayerSymbol::OpenOnce();
 	char internetOptions = 0;
 	if (ARGS_FORCEINETCONN)
@@ -2469,8 +2677,14 @@ bool32_t GGame::InitOneTimeOnly()
 	MultiplayerTimeLimit = GAME_DEFAULT_MULTIPLAYER_TIME_LIMIT;
 #endif
 	Report3D("LHCheckForInternetConnection\n");
+#ifdef VERSION_BW1WCI
+	RenderLoadingFrame(true);
+#endif
 	InternetAvailable = LHCheckForInternetConnection(internetOptions);
 	Report3D("GetNumberOfProfiles\n");
+#ifdef VERSION_BW1WCI
+	RenderLoadingFrame(true);
+#endif
 	if (InternetAvailable == true && PlayerProfile::GetNumberOfProfiles() > 0)
 	{
 		char userPath[256];
@@ -2495,10 +2709,29 @@ bool32_t GGame::InitOneTimeOnly()
 	{
 		Mail = NULL;
 	}
+#ifdef VERSION_BW1WCI
+	Report3D("SpecialVillager::InitOnStartup\n");
+	RenderLoadingFrame(true);
+#endif
 	SpecialVillager::InitOnStartup();
+#ifdef VERSION_BW1WCI
+	Report3D("InitNetworkDebugFiles\n");
+	RenderLoadingFrame(true);
+#endif
 	fn_0054B190();
+#ifdef VERSION_BW1WCI
+	Report3D("GLandBalance::Init\n");
+	RenderLoadingFrame(true);
+#endif
 	GLandBalance::Init();
+#ifdef VERSION_BW1WCI
+	Report3D("GameHeapStore\n");
+	RenderLoadingFrame(true);
+#endif
 	Base::ObjectHeapStore->Store();
+#ifdef VERSION_BW1WCI
+	LoadingFrameEnabled = LOADING_FRAME_DISABLED;
+#endif
 	return true;
 }
 
@@ -2756,8 +2989,10 @@ bool32_t GGame::Init()
 	return true;
 }
 
-bool   GGame::Initialising = false;
-bool   AssertionKeyCapture = false;
+bool GGame::Initialising = false;
+// BW1W120 00d019c5 BW1M119 019c9604
+bool AssertionKeyCapture = false;
+// BW1W120 00d019c8 BW1M119 019c9600
 LH_KEY AssertionKey = KB_NONE;
 
 void GGame::KeyHandler(unsigned short message, LH_KEY key, unsigned short modifier, unsigned short previous_key_state,
@@ -2784,6 +3019,7 @@ uint32_t GGame::MouseHandler(void* context, LH_MOUSE_EVENT_TYPE event_type, unsi
 		return (event_type & LH_MOUSE_EVENT_TYPE_REDRAW_MASK) == 0 &&
 		       ((event_type & LH_MOUSE_EVENT_TYPE_TIMER) == 0 || !LHSys.mouse.AnimType);
 	}
+	// BW1W120 00d019cc BW1M119 016d440c
 	static long MouseMoveTime = 0;
 	if ((long)time_delta > 0)
 	{
@@ -2974,7 +3210,11 @@ void GGame::SetupPlayers()
 	for (unsigned int i = 0; i < PLAYER_NAME_NEUTRAL; ++i)
 	{
 		char playerName[200];
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 		sprintf(playerName, "Player[%d]", i + 1);
+#else
+		sprintf(playerName, "Player[%d]", i);
+#endif
 		if (players[i].GetNextInterfaceStatus(NULL) == NULL)
 		{
 			players[i].Init(PLAYER_TYPE_0, (uint8_t)i, CHAR2WCHAR(playerName), (uint8_t)i);
@@ -2991,6 +3231,10 @@ void GGame::Dump()
 	map.Dump();
 	GameLists.Dump();
 }
+
+#ifndef VERSION_BW1W100
+void fn_005507C0() {}
+#endif
 
 void GGame::LoopThroughPlayers()
 {
@@ -3140,6 +3384,38 @@ unsigned long GGame::GetNoPlayers() const
 	}
 	return count;
 }
+
+#ifndef VERSION_BW1W100
+void GGame::SetPacket(PACKET_TYPE type, unsigned short cell_x, unsigned short cell_z, unsigned short first_value,
+                      unsigned short second_value)
+{
+	Packet.Type = (uint8_t)type;
+	Packet.CellX = cell_x;
+	Packet.CellZ = cell_z;
+	Packet.FirstShort = first_value;
+	Packet.SecondShort = second_value;
+	SendPacketCompressed(type, SETPACKET_FUNCTION_NUMBER_CELL_USHORT_USHORT);
+}
+
+void GGame::SetPacket(PACKET_TYPE type, short first_value, short second_value, short third_value, short fourth_value)
+{
+	Packet.Type = (uint8_t)type;
+	Packet.ShortX = first_value;
+	Packet.ShortZ = second_value;
+	Packet.FirstShort = third_value;
+	Packet.SecondShort = fourth_value;
+	SendPacketCompressed(type, SETPACKET_FUNCTION_NUMBER_SHORT_SHORT_SHORT_SHORT);
+}
+
+void GGame::SetPacket(PACKET_TYPE type, unsigned short cell_x, unsigned short cell_z, unsigned short value)
+{
+	Packet.Type = (uint8_t)type;
+	Packet.CellX = cell_x;
+	Packet.CellZ = cell_z;
+	Packet.FirstShort = value;
+	SendPacketCompressed(type, SETPACKET_FUNCTION_NUMBER_CELL_USHORT);
+}
+#endif
 
 void GGame::SetPacket(PACKET_TYPE type, short x, short z, long value)
 {
@@ -3914,8 +4190,15 @@ void GGame::AddPlayerSparkles()
 {
 	if (g_game->ViewMode != GAME_VIEW_MODE_WORLD)
 		return;
+#ifdef VERSION_BW1WCI
+	INTERFACE_ACTION_STATE state = g_game->MyInterface()->ActionState;
+	if (state == INTERFACE_ACTION_STATE_FIGHTING || state == INTERFACE_ACTION_STATE_FIGHT_APPLY ||
+	    state == INTERFACE_ACTION_STATE_FIGHT_SELECT)
+		return;
+#else
 	if (MyInterface()->ActionState == INTERFACE_ACTION_STATE_FIGHTING)
 		return;
+#endif
 	for (GPlayer* player = GetNextPlayer(NULL); player != NULL; player = GetNextPlayer(player))
 	{
 		if (player->type == PLAYER_TYPE_0)
@@ -3928,7 +4211,11 @@ void GGame::AddPlayerSparkles()
 			if (status == MyInterface()->status)
 				continue;
 			if (player->type == PLAYER_TYPE_HUMAN && status->GetInterface()->player == NULL)
+#ifdef VERSION_BW1W100
+				return;
+#else
 				continue;
+#endif
 			LHPoint  pos = status->GetCameraPos();
 			LHPoint  velocity(0.0f, 0.0f, 0.0f);
 			uint32_t colour = player->GetPlayer3DColor().GetColor() & LH3D_COLOR_RGB_MASK;
@@ -3979,6 +4266,12 @@ void GGame::RemoveAllPlayerSparkles()
 void GGame::ToggleMapEditor() {}
 
 void GGame::ToggleHelpEditor() {}
+
+#ifndef VERSION_BW1W100
+void fn_00552AA0() {}
+
+void fn_00552AB0() {}
+#endif
 
 void GGame::LoadMyCreatureIntoNewMap(unsigned long x, unsigned long z)
 {
@@ -4035,6 +4328,18 @@ void GGame::ClearMap()
 		sprintf(physiquePath, ".\\Scripts\\CreatureMind\\Physique%s",
 		        players[PlayerIndex].GetLeaderInterfaceStatus()->GetInterface()->player->UserFilename);
 		players[PlayerIndex].creature->Save3D(physiquePath);
+#ifdef VERSION_BW1WCI
+		if (players[PlayerIndex].creature->ConfinedCreatures.count > 0)
+		{
+			Creature* tyke = players[PlayerIndex].creature->ConfinedCreatures.GetHead();
+			if (tyke != NULL)
+			{
+				sprintf(mindPath, ".\\Scripts\\CreatureMind\\T%s",
+				        players[PlayerIndex].GetLeaderInterfaceStatus()->GetInterface()->player->UserFilename);
+				tyke->mind->SaveMind(mindPath);
+			}
+		}
+#endif
 	}
 	CameraExclusion::RemoveAll();
 	CameraExclusion::ResetExclusionFile(CAMERA_EXCLUSION_ID_DEFAULT);
@@ -4207,6 +4512,25 @@ uint32_t GGame::SaveObject(LHOSFile& file, const MapCoords& coords)
 	return 1;
 }
 
+#ifndef VERSION_BW1W100
+void GGame::RestartFromGameFile()
+{
+	uint32_t gathering = g_game->Gathering;
+	GSetup::SaveAllMap(LHLobby::GameFile);
+	if (g_game->network.session->MGJInProgressFlag)
+	{
+		g_game->network.session->SavesCompleteForMGJ();
+	}
+	PSysGlobal::ResetUtilityPSys();
+	g_game->map.DeleteAllObjects();
+	delete g_game;
+	Base::ObjectHeap->SetToZero();
+	g_game = NEW(6709) GGame;
+	g_game->Gathering = gathering;
+	g_game->PendingMapFeaturesFile = LHLobby::GameFile;
+}
+#endif
+
 void GGame::Draw()
 {
 	GArena::DrawAll();
@@ -4309,6 +4633,25 @@ void GGame::OnNewGame()
 	SaveGameRoom::CreateSaveGameFiles(path);
 
 	bool started = false;
+#ifdef VERSION_BW1WCI
+	if (g_game->script != NULL && GScript::ScriptsLoaded && !(g_game->GameFlags & GAME_FLAG_PAUSED))
+	{
+		if (g_game->LandNumber == GAME_LAND_NUMBER_FIRST)
+		{
+			if (g_game->script->StartScript("LandControlAll"))
+			{
+				started = true;
+			}
+		}
+		else if (g_game->LandNumber == GAME_LAND_NUMBER_CREATURE_ISLE)
+		{
+			if (g_game->script->StartScript("IsleControl"))
+			{
+				started = true;
+			}
+		}
+	}
+#else
 	if (g_game->script != NULL && GScript::ScriptsLoaded && g_game->LandNumber == GAME_LAND_NUMBER_FIRST)
 	{
 		if (g_game->script->StartScript("LandControlAll"))
@@ -4316,7 +4659,10 @@ void GGame::OnNewGame()
 			started = true;
 		}
 	}
+#endif
+#ifndef VERSION_BW1W100
 	DoYesNoSkipTutorialRequestersIfNecessary();
+#endif
 	if (started && !(g_game->GameFlags & GAME_FLAG_PAUSED))
 	{
 		g_game->script->SetupScreenFadeTo(0, 0, 0, 0);
@@ -4404,7 +4750,11 @@ void GGame::LeaveInsideCitadel()
 void GGame::GoInsideCitadel(unsigned long room, bool32_t force)
 {
 	Citadel* citadel = NULL;
+#ifdef VERSION_BW1WCI
+	if (force || (g_game->GetCamera() != NULL && !g_game->GetCamera()->GetCurrentMode()->IsScriptedMode()))
+#else
 	if (force || !g_game->help_system->IsInScriptWideScreen())
+#endif
 		citadel = g_game->players[g_game->PlayerIndex].citadel.Get();
 	if (citadel == NULL && CurrentRoom == TEMPLE_ROOM_COUNT && !g_game->GameOverStarted)
 		return;
@@ -4469,6 +4819,9 @@ bool32_t GGame::Save(GameOSFile& file)
 		{
 			file.WritePtr(&players[player]);
 		}
+#ifdef VERSION_BW1WCI
+		file.WriteSafe(map.BlockedCells);
+#endif
 		file.WriteSafe(data);
 		file.WriteIt(PlayerIndex);
 		unsigned char creatureFlags = 0;
@@ -4549,6 +4902,9 @@ bool32_t GGame::Save(GameOSFile& file)
 #ifndef VERSION_BW1W100
 		file.WriteIt(script_creature_curse);
 #endif
+#ifdef VERSION_BW1WCI
+		settings->Save(file);
+#endif
 		return true;
 	}
 	return false;
@@ -4567,6 +4923,9 @@ bool32_t GGame::Load(GameOSFile& file)
 			GameThing* player;
 			file.ReadPtr(&player);
 		}
+#ifdef VERSION_BW1WCI
+		file.ReadSafe(map.BlockedCells);
+#endif
 		file.ReadSafe(data);
 		file.ReadIt(PlayerIndex);
 		file.ReadIt(GameOSFile::LoadedCreatureFlags);
@@ -4650,6 +5009,9 @@ bool32_t GGame::Load(GameOSFile& file)
 #ifndef VERSION_BW1W100
 		file.ReadIt(script_creature_curse);
 #endif
+#ifdef VERSION_BW1WCI
+		settings->Load(file);
+#endif
 		return true;
 	}
 	return false;
@@ -4683,6 +5045,38 @@ void GGame::ReadRegistrySettings()
 	{
 		AutoSaveEnabled = autoSave;
 	}
+#ifdef VERSION_BW1W130
+	unsigned long value;
+	if (LHNetGetCurrentProfileUlong("useglove", &value) == LH_OK)
+	{
+		LHSystem::GloveActive = GloveInstalled ? value : false;
+	}
+	else if (!GloveInstalled)
+	{
+		LHSystem::GloveActive = false;
+	}
+	else
+	{
+		LHNetSetCurrentProfileUlong("useglove", true);
+		LHSystem::GloveActive = true;
+	}
+	if (LHNetGetCurrentProfileUlong("glove_accel", &value) == LH_OK)
+	{
+		P5Motion_SetAcceleration(value);
+	}
+	else
+	{
+		P5Motion_SetAcceleration(0);
+	}
+	if (LHNetGetCurrentProfileUlong("glove_sense", &value) == LH_OK)
+	{
+		P5Bend_SetClickSensorLevel(value);
+	}
+	else
+	{
+		P5Bend_SetClickSensorLevel(2);
+	}
+#endif
 }
 
 unsigned long GGame::GetNumberOfPlayersThatHaveLost()
@@ -4837,20 +5231,36 @@ void DoCitadelDraw()
 	LH3DRender::FinishFrame();
 	LHSys.screen.Flip(true);
 	LHMouse& mouse = LHSys.mouse;
-	SetupThing::MouseCaptured =
-		mouse.Buttons & (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN);
-	SetupThing::RightClicked |= mouse.Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN;
+#ifdef VERSION_BW1W130
+	if (LHSystem::GloveActive)
+	{
+		P5Bend_Process();
+		SetupThing::MouseCaptured =
+			(mouse.Buttons & (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN)) |
+			(nP5ClickEdge[P5_INDEX] == -1) | (nP5ClickEdge[P5_MIDDLE] == -1) | (nP5ClickEdge[P5_THUMB] == -1);
+		SetupThing::RightClicked |= nP5ClickEdge[P5_THUMB] == -1;
+	}
+	else
+#endif
+	{
+		SetupThing::MouseCaptured =
+			mouse.Buttons & (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN);
+		SetupThing::RightClicked |= mouse.Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN;
+	}
 	SetupThing::DoubleClicked |=
 		mouse.ButtonPressed & (LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK | LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK);
 	mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK;
 	mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK;
 }
 
+// BW1W120 00bec284 BW1M119 0170ba38
 TempleRoomsEnum CurrentRoom = TEMPLE_ROOM_COUNT;
-static bool     InCitadelMultiplayer = false;
+// BW1W120 00d019d0 BW1M119 019c95fc
+static bool InCitadelMultiplayer = false;
 
 // clang-format off
 #if defined(VERSION_BW1W100)
+// BW1W120 00bec288 BW1M119 null
 static SafeDiscRecord DoCitadelMultiplayerMarker = {
 	/* Seed */ {{0xf5, 0x4b, 0x0d, 0x35, 0xf5, 0xdf, 0x7c, 0x35, 0x12, 0x9f, 0x68, 0x6a, 0xcf, 0x99, 0x75, 0x9f, 0xd7, 0x2f, 0x35, 0xd4, 0xc9, 0x7b, 0x42, 0x09}},
 	/* Pad0 */ {0x00, 0x00, 0x00, 0x00},
@@ -4869,6 +5279,7 @@ static SafeDiscRecord DoCitadelMultiplayerMarker = {
 	/* Pad3 */ 0x00,
 };
 #elif defined(VERSION_BW1W110)
+// BW1W120 00bec288 BW1M119 null
 static SafeDiscRecord DoCitadelMultiplayerMarker = {
 	/* Seed */ {{0x4a, 0x79, 0xbe, 0x39, 0x1a, 0xce, 0xc3, 0x39, 0x3c, 0xc2, 0x02, 0x73, 0xde, 0x40, 0x6e, 0xad, 0x2b, 0xe5, 0xf9, 0xe6, 0x72, 0x5e, 0xb8, 0x20}},
 	/* Pad0 */ {0x00, 0x00, 0x00, 0x00},
@@ -4887,6 +5298,7 @@ static SafeDiscRecord DoCitadelMultiplayerMarker = {
 	/* Unk3 */ {0x44, 0xd5, 0x50, 0xbd, 0x40, 0xb4, 0xcb, 0xfb},
 };
 #elif defined(VERSION_BW1W120)
+// BW1W120 00bec288 BW1M119 null
 static SafeDiscRecord DoCitadelMultiplayerMarker = {
 	/* Seed */ {{0xcb, 0x3c, 0x6a, 0xff, 0xab, 0xa0, 0x71, 0x91, 0x20, 0x62, 0x1a, 0x6e, 0x43, 0xc4, 0x21, 0x23, 0x60, 0x26, 0x5a, 0xb5, 0x83, 0x88, 0x7c, 0x47}},
 	/* Pad0 */ {0x00, 0x00, 0x00, 0x00},
@@ -4894,6 +5306,7 @@ static SafeDiscRecord DoCitadelMultiplayerMarker = {
 	/* Unk1 */ {0xea, 0x96, 0xd9, 0xc1, 0x4c, 0x8b, 0x6b, 0xe2, 0xee, 0xed, 0xfd, 0x02, 0x11, 0xc6, 0x8f, 0x23, 0x73, 0xf8, 0x21, 0x00, 0x00, 0x00, 0x00, 0x03, 0x44, 0xd6, 0xb1, 0x63, 0x37, 0x37, 0x44, 0x83, 0x99, 0x29, 0xd6, 0x20, 0xb2, 0xc6, 0x03, 0x6b, 0xc7, 0xfc, 0x68, 0xc3, 0x5d, 0x24, 0xfa, 0xe3, 0xbf, 0xde, 0x8c, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x75, 0xdf, 0x36, 0x94, 0xe1, 0xfd, 0xf1, 0x55, 0x33, 0x24, 0xa9, 0x19, 0xc8, 0xd4, 0x13, 0x1f, 0xa3, 0x0c, 0x3f, 0xf7, 0xa3, 0x0c, 0x3f, 0xf7, 0xc1, 0x6e, 0x51, 0x89, 0xe3, 0xd0, 0x4b, 0x1b},
 };
 #elif defined(VERSION_BW1W130)
+// BW1W120 00bec288 BW1M119 null
 static SafeDiscRecord DoCitadelMultiplayerMarker = {
 	/* Seed */ {{0xbb, 0x46, 0x92, 0xff, 0x28, 0xeb, 0xad, 0x97, 0x0b, 0x20, 0x3e, 0x68, 0x15, 0x40, 0x69, 0x2f, 0x21, 0x60, 0xaf, 0xc7, 0x2f, 0x80, 0xed, 0x5f}},
 	/* Pad0 */ {0x00, 0x00, 0x00, 0x00},
@@ -4901,6 +5314,7 @@ static SafeDiscRecord DoCitadelMultiplayerMarker = {
 	/* Unk1 */ {0xa0, 0x23, 0xf6, 0x43, 0xc0, 0x61, 0x8e, 0x4f, 0xa0, 0xe7, 0x26, 0x5a, 0x00, 0xe4, 0xbe, 0x60, 0x20, 0x3a, 0x55, 0x00, 0x00, 0x00, 0x00, 0x5d, 0x50, 0x4e, 0xe9, 0x7a, 0x60, 0xbe, 0x85, 0x87, 0x80, 0xfc, 0x1d, 0x00, 0x58, 0x3a, 0x04, 0x34, 0xe6, 0xf5, 0xb4, 0x99, 0xc0, 0x30, 0x4c, 0xa6, 0xe0, 0xf6, 0xe4, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x7b, 0xc8, 0xc0, 0x6e, 0x0b, 0x0b, 0x25, 0xab, 0x36, 0x7b, 0x44, 0x32, 0x52, 0xe1, 0x6a, 0xe4, 0xa0, 0x0d, 0x72, 0xe4, 0xa0, 0x0d, 0x72, 0xf3, 0xc0, 0x43, 0x0a, 0xfe, 0xe0, 0x81, 0xa2},
 };
 #elif defined(VERSION_BW1WCI)
+// BW1WCI 00c5cd28 BW1MCI119 null
 static SafeDiscRecord DoCitadelMultiplayerMarker = {
 	/* Seed */ {{0x31, 0x39, 0x3e, 0x5d, 0x19, 0xf4, 0xbb, 0x5d, 0x42, 0x38, 0xfa, 0xba, 0x73, 0x31, 0xec, 0x17, 0xc7, 0xe4, 0xf8, 0x74, 0xf5, 0x1d, 0x37, 0xd2}},
 	/* Pad0 */ {0x00, 0x00, 0x00, 0x00},
@@ -4969,8 +5383,10 @@ bool DoCitadelMultiplayer()
 	return FrontEnd::MultiplayerGameRunning;
 }
 
+// BW1W120 00d019d4 BW1M119 019c95f8
 bool32_t UserPaused = false;
-bool     FreeMove = false;
+// BW1W120 00d019d8 BW1M119 null
+bool FreeMove = false;
 
 void GGame::ResetState()
 {
@@ -5095,8 +5511,14 @@ void GGame::SetUnusedCitadelComputerPlayers()
 			player->ToggleComputerPlayer(true);
 			Creature* creature = Creature::Create(player->citadel.Get()->GetCreatureHomePos(),
 			                                      &CreatureInfo::GetInfo()[creatureType], player);
+#ifdef VERSION_BW1WCI
+			wcsncpy(creature->name,
+			        HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_SPOOKY_NAMES_01 + nameIndex),
+			        ARRAY_SIZE(creature->name));
+#else
 			wcsncpy(creature->name, HelpTextDataBase::HelpTextDatabase.GetHelpText(nameIndex),
 			        ARRAY_SIZE(creature->name));
+#endif
 			for (unsigned long phase = DEVELOPMENT_PHASE_FIRST; phase < DEVELOPMENT_PHASE_FULLY_MATURE; phase++)
 			{
 				creature->MoveToDevelopmentPhase((DEVELOPMENT_PHASE)phase, 0);

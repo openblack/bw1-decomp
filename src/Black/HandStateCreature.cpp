@@ -28,9 +28,12 @@
 #include "Interface.h"        /* For GInterface */
 #include "Utils.h"            /* For GUtils */
 
+// BW1W120 00d13ef8 BW1M119 null
 static int Unused = 0;
 
+// BW1W120 00900aa0 BW1M119 01620834
 const float HandValueStrokeGain = 0.1f;
+// BW1W120 00900aa4 BW1M119 01620834
 const float HandValueSlapLoss = 0.1f;
 
 enum HAND_STATE_CREATURE_STROKE_BONE
@@ -46,6 +49,7 @@ enum HAND_STATE_CREATURE_STROKE_BONE
 	HAND_STATE_CREATURE_STROKE_BONE_HAND_L
 };
 
+// BW1W120 00bf00e0 BW1M119 01974524
 static long StrokeActions[HAND_STATE_CREATURE_NUM_STROKE_BONES] = {
 	C_REWARD_HEAD,     //
 	C_REWARD_ARMPIT_R, //
@@ -58,6 +62,7 @@ static long StrokeActions[HAND_STATE_CREATURE_NUM_STROKE_BONES] = {
 	C_REWARD_HAND_R,   //
 };
 
+// BW1W120 00bf0104 BW1M119 01974548
 static bool32_t StrokeActionMirrored[HAND_STATE_CREATURE_NUM_STROKE_BONES] = {
 	false, //
 	false, //
@@ -70,6 +75,7 @@ static bool32_t StrokeActionMirrored[HAND_STATE_CREATURE_NUM_STROKE_BONES] = {
 	true,  //
 };
 
+// BW1W120 00bf0128 BW1M119 0197456c
 static long StrokeFacialActions[HAND_STATE_CREATURE_NUM_STROKE_BONES] = {
 	C_FACE_AAH,   //
 	C_FACE_SMILE, //
@@ -310,7 +316,7 @@ void HandStateCreature::Update(float dt, LHMatrix* buffer)
 				{
 					GGame::g_game->MyInterface()->StartImmersion(IMMERSION_EFFECT_TYPE_HIT, IMM_EFFECT_DONT_CHANGE);
 				}
-				int creatureIndex = Hand->InteractCreature->GetIndexOffset();
+				unsigned long creatureIndex = Hand->InteractCreature->GetIndexOffset();
 				GGame::g_game->SetPacket(PACKET_TYPE_CREATURE_INDIVIDUAL_ACTION, creatureIndex, slapAction, mirrored,
 				                         0);
 				if (HandValue > 0.25)
@@ -387,7 +393,7 @@ void HandStateCreature::Update(float dt, LHMatrix* buffer)
 						long     action = StrokeActions[nearest];
 						bool32_t mirrored = StrokeActionMirrored[nearest];
 						ActionStarted = Hand->InteractCreature3d->ForceIndividualAction(action, mirrored);
-						int creatureIndex = Hand->InteractCreature->GetIndexOffset();
+						unsigned long creatureIndex = Hand->InteractCreature->GetIndexOffset();
 						GGame::g_game->SetPacket(PACKET_TYPE_CREATURE_INDIVIDUAL_ACTION, creatureIndex, action,
 						                         mirrored, 0);
 						HandValue = min(1.0f, HandValueStrokeGain + HandValue);

@@ -117,6 +117,7 @@ block_relocations:
 # SetupOnlineLandscapes::ControlCallback's map-list colour 0xff0000 reads as an address inside NewCols.
   - source: 0x0055DAA7
 # Game: the 0x00FF0000, 0x00FFFFFF, 0x01000000 immediates in GGame::DoYesNoSkipTutorialRequestersIfNecessary, GGame::AddPlayerSparkles read as addresses inside NewCols.
+# AddPlayerSparkles' 0x01010000 reads as an address inside MeshIntersect::WorldTris.
   - source: 0x005614C2
   - source: 0x00566CA7
   - source: 0x00566CAF
@@ -124,6 +125,7 @@ block_relocations:
   - source: 0x00566D0B
   - source: 0x00566D29
   - source: 0x00566D73
+  - source: 0x00566D78
   - source: 0x00566DC1
   - source: 0x00566DFB
 # GGame::Loop's DrawBg colour 0xffffff reads as an address inside NewCols.

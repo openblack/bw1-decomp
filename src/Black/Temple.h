@@ -115,6 +115,8 @@ struct Temple
 	void UpdateChallenge(SnapShotData& data, unsigned long count, void** values, VMType* types, int take_picture);
 	// BW1W120 007949e0 BW1M119 0153f110
 	void SetCameraToLookAtSubMesh(unsigned long sub_mesh, float pitch, float yaw, float roll);
+	// BW1W120 inlined BW1M119 inlined
+	TempleRoom* GetActiveRoom() { return ActiveRoom; }
 	// BW1W120 inlined BW1M119 015aef90
 	TempleRoom*& GetRoom(TempleRoomsEnum room) { return rooms[room]; }
 	// BW1W120 00793c60 BW1M119 01540790

@@ -45,8 +45,6 @@
 
 #if defined(VERSION_BW1W130)
 // BW1W120 null BW1M119 null
-extern bool32_t GloveInstalled;
-// BW1W120 null BW1M119 null
 extern bool32_t HelpTextReloadPending;
 // BW1W120 null BW1M119 null
 extern int nP5ClickSensorLevel;
@@ -57,6 +55,7 @@ void P5Bend_SetClickSensitivityLevel(unsigned char level);
 void P5Motion_SetAcceleration(int level);
 #endif
 
+// BW1W120 00cc62b8 BW1M119 01b137a8
 static int PendingTabControlId = 0;
 
 DialogBoxOptions::DialogBoxOptions() {}
@@ -978,6 +977,7 @@ static void MDOBack(SetupBox* box, SetupControl* control)
 		GGame::g_game->temple->GoToRoom(TEMPLE_ROOM_WORLD);
 }
 
+// BW1W120 00be8cac BW1M119 016d48f0
 static int LastVideoClickTime = -1;
 
 static bool VideoClickAllowed()

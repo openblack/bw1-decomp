@@ -70,6 +70,10 @@
 #define LOW_MEMORY_CHECK_START_DELAY        (60 * 60 * 1000)
 #define LOW_MEMORY_FREE_BYTES               0x80000
 #define INFLUENCE_UPDATE_TURNS              10
+#ifdef VERSION_BW1WCI
+#define LOW_MEMORY_LARGEST_BLOCK_BYTES   0x20000
+#define MULTIPLAYER_CREATURE_HEIGHT_TURN 3
+#endif
 
 enum GAME_LOBBY
 {
@@ -314,15 +318,12 @@ public:
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	uint32_t MultiplayerTimeLimit;
 #endif
-	bool32_t   InGameTurn;
-	GAME_LOBBY Lobby;
-	time_t     GameStartTime;
-	float      VillagerNamesFade;
-	Temple*    temple;
-	GMap       map;
-#ifdef VERSION_BW1WCI
-	uint8_t ci_field_0x201b04[0x10];
-#endif
+	bool32_t               InGameTurn;
+	GAME_LOBBY             Lobby;
+	time_t                 GameStartTime;
+	float                  VillagerNamesFade;
+	Temple*                temple;
+	GMap                   map;
 	uint32_t               LandNumber;
 	bool32_t               SkirmishGame;
 	bool32_t               GameOverStarted;
@@ -345,7 +346,7 @@ public:
 	GlobalGameLists        GameLists;
 	uint32_t               MaxFireFlies;
 	int                    TotalObjects;
-	uint32_t               field_0x205d3c;
+	uint32_t               GlobalTimerMilliseconds;
 	int                    GameTimeMilliseconds;
 	uint32_t               FramesThisTurn;
 	uint32_t               TimeInc;
@@ -503,6 +504,10 @@ public:
 	void UpdateFallingSpellVideo();
 	// BW1W120 00553a10 BW1M119 0159ec40
 	void EndFallingSpellVideo();
+#ifndef VERSION_BW1W100
+	// BW1W120 0054c2e0 BW1M119 null
+	void SampleGlobalTimer();
+#endif
 	// BW1W120 0054e4f0 BW1M119 01086050
 	void StartTurn();
 	// BW1W120 0054e5c0 BW1M119 01068d80
@@ -517,6 +522,15 @@ public:
 	void ReadRegistrySettings();
 	// BW1W120 00555a80 BW1M119 013ca140
 	void SetUnusedCitadelComputerPlayers();
+#ifndef VERSION_BW1W100
+	// BW1W120 00550ac0 BW1M119 null
+	void SetPacket(PACKET_TYPE type, unsigned short cell_x, unsigned short cell_z, unsigned short first_value,
+	               unsigned short second_value);
+	// BW1W120 00550b10 BW1M119 null
+	void SetPacket(PACKET_TYPE type, short first_value, short second_value, short third_value, short fourth_value);
+	// BW1W120 00550b60 BW1M119 null
+	void SetPacket(PACKET_TYPE type, unsigned short cell_x, unsigned short cell_z, unsigned short value);
+#endif
 	// BW1W120 00550ba0 BW1M119 0142e3c0
 	void SetPacket(PACKET_TYPE type, short x, short z, long value);
 	// BW1W120 00550c20 BW1M119 013de280
@@ -525,6 +539,10 @@ public:
 	void SwitchProfile(LH_KEY key);
 	// BW1W120 005530c0 BW1M119 013e6c90
 	uint32_t SaveObject(LHOSFile& file, const MapCoords& coords);
+#ifndef VERSION_BW1W100
+	// BW1W120 005532f0 BW1M119 null
+	static void RestartFromGameFile();
+#endif
 	// BW1W120 0054ff80 BW1M119 010a2a00
 	static void KeyHandler(unsigned short message, LH_KEY key, unsigned short modifier,
 	                       unsigned short previous_key_state, void* context);

@@ -3,6 +3,9 @@
 
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint16_t, uint32_t, uint8_t */
+#ifdef VERSION_BW1WCI
+#include <set>
+#endif
 
 #include <chlasm/Enum.h>                      /* For enum OBJECT_TYPE */
 #include <Lionhead/LHLib/ver5.0/LHListHead.h> /* For struct LHListHead */
@@ -162,6 +165,9 @@ public:
 	uint16_t             InfluenceX;
 	uint8_t              field_0x200046[0x2];
 	LHListHead<GameArea> Areas;
+#ifdef VERSION_BW1WCI
+	std::set<long> BlockedCells;
+#endif
 
 	// Constructors
 
@@ -225,6 +231,10 @@ public:
 	virtual void Dump();
 };
 
+#ifdef VERSION_BW1WCI
+static_assert(sizeof(GMap) == 0x200060, "GMap size is incorrect");
+#else
 static_assert(sizeof(GMap) == 0x200050, "GMap size is incorrect");
+#endif
 
 #endif /* BW1_DECOMP_MAP_INCLUDED_H */

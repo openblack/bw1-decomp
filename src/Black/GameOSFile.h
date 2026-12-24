@@ -3,6 +3,9 @@
 
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint16_t, uint32_t, uint8_t */
+#ifdef VERSION_BW1WCI
+#include <set>
+#endif
 
 #include <Lionhead/LH3DLib/development/LHMatrix.h>   /* For struct LHMatrix */
 #include <Lionhead/LH3DLib/development/LHPoint.h>    /* For struct LHPoint */
@@ -149,6 +152,12 @@ public:
 
 	// Non-virtual methods
 
+#ifdef VERSION_BW1WCI
+	// BW1WCI inlined BW1MCI119 inlined
+	void WriteSafe(std::set<long>& values);
+	// BW1WCI inlined BW1MCI119 inlined
+	void ReadSafe(std::set<long>& values);
+#endif
 	// BW1W120 inlined BW1M119 013bc2a0
 	void WriteSafe(uint8_t& value)
 	{
