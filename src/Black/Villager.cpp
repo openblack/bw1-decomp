@@ -568,7 +568,11 @@ bool32_t Villager::CheckEveryTime()
 			return CheckHungry();
 		}
 	}
+#ifdef VERSION_BW1W100
+	if (GVillagerInfo::DiscipleInfos[DiscipleType].UsesNothingToDoState == true &&
+#else
 	if (IsDisciple() && GVillagerInfo::DiscipleInfos[DiscipleType].UsesNothingToDoState == true &&
+#endif
 	    action.states[LIVING_ACTION_INDEX_FINAL] == VILLAGER_STATE_DISCIPLE_NOTHING_TO_DO && GetTown() != NULL &&
 	    GetTown()->DesireDirty)
 	{
@@ -596,10 +600,27 @@ struct DeathGuidance
 {
 	bool32_t KillingPeople;
 	bool32_t LosingVillagers;
+#ifndef VERSION_BW1W100
 	bool32_t DeathSFX;
+#endif
 };
 
 // clang-format off
+#ifdef VERSION_BW1W100
+// BW1W120 0099a368 BW1M119 0169b73c
+static const DeathGuidance DeathReasonGuidanceSFXArray[DEATH_REASON_LAST] = {
+	/* [DEATH_REASON_NONE]                     = */ {false, false},
+	/* [DEATH_REASON_STARVING]                 = */ {false, false},
+	/* [DEATH_REASON_SPELL]                    = */ {true,  true},
+	/* [DEATH_REASON_ANIMAL]                   = */ {false, true},
+	/* [DEATH_REASON_CHANT]                    = */ {false, false},
+	/* [DEATH_REASON_PLAYER_INTERACTION]       = */ {true,  true},
+	/* [DEATH_REASON_PLAYER_INTERACTION_DROWN] = */ {true,  false},
+	/* [DEATH_REASON_SACRIFICE]                = */ {false, false},
+	/* [DEATH_REASON_EXHAUSTION]               = */ {false, false},
+	/* [DEATH_REASON_OLD_AGE]                  = */ {false, false},
+};
+#else
 // BW1W120 0099a368 BW1M119 0169b73c
 static const DeathGuidance DeathReasonGuidanceSFXArray[DEATH_REASON_LAST] = {
 	/* [DEATH_REASON_NONE]                     = */ {false, false, false},
@@ -613,6 +634,7 @@ static const DeathGuidance DeathReasonGuidanceSFXArray[DEATH_REASON_LAST] = {
 	/* [DEATH_REASON_EXHAUSTION]               = */ {false, false, true},
 	/* [DEATH_REASON_OLD_AGE]                  = */ {false, false, false},
 };
+#endif
 // clang-format on
 
 void Villager::VillagerDead(DEATH_REASON reason, GPlayer* player, float damage, bool32_t drop_resource)
@@ -652,7 +674,9 @@ void Villager::VillagerDead(DEATH_REASON reason, GPlayer* player, float damage, 
 	}
 	else if (owner->IsMemberOfThisPlayer(myStatus))
 	{
+#ifndef VERSION_BW1W100
 		if (DeathReasonGuidanceSFXArray[reason].DeathSFX)
+#endif
 		{
 			GGuidance::VillagerDeathSFX(*GGame::g_game->MyInterfaceStatus());
 		}
