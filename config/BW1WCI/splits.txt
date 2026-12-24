@@ -2985,18 +2985,18 @@ Black/SoundTag.cpp:
 	.bss        start:0x00E21D34 end:0x00E21D44
 
 Black/SpecialVillager.cpp:
-	.text       start:0x0073A3E0 end:0x0073AFC0
+	.text       start:0x0073A3E0 end:0x0073AF90
 	.rdata      start:0x009E9984 end:0x009EA348
 	.rdata$r    start:0x00A29C18 end:0x00A29CCC
-	.CRT$XCU    start:0x00A37138 end:0x00A3714C align:4
+	.CRT$XCU    start:0x00A37138 end:0x00A37148 align:4
 	.data       start:0x00C95C9C end:0x00C95CC0
 	.bss        start:0x00E21D44 end:0x00E23EE8
 
 Black/Spell.cpp:
-	.text       start:0x0073AFC0 end:0x0073D790
+	.text       start:0x0073AF90 end:0x0073D790
 	.rdata      start:0x009EA348 end:0x009EA8F8
 	.rdata$r    start:0x00A29CD0 end:0x00A29D0C
-	.CRT$XCU    start:0x00A3714C end:0x00A37154 align:4
+	.CRT$XCU    start:0x00A37148 end:0x00A37154 align:4
 	.data       start:0x00C95CC0 end:0x00C95CE0
 	.bss        start:0x00E23EE8 end:0x00E24EFC
 
