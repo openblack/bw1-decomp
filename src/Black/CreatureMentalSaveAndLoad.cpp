@@ -40,6 +40,7 @@
 #include "SaveGameRoom.h"
 #include "Script.h"
 #include "Serialise.h"
+#include "Spell.h"
 #include "Utils.h"
 
 #if defined(VERSION_BW1W100)

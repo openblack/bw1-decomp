@@ -50,6 +50,7 @@
 #include "GenerateCreatureHTML.h"
 #include "FrontEnd.h" /* For WCHAR2CHAR */
 #include "Game.h"
+#include "Spell.h"
 #include "GameInfo.h"
 #include "InterfaceStatus.h"
 #include "LeashStatus.h"

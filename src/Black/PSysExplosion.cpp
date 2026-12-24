@@ -31,6 +31,7 @@
 #include "MagicInfo.h"
 #include "PSysAtomCore.h"
 #include "PSysManager.h"
+#include "Spell.h"
 #include "SpellEventInfo.h"
 #include "Utils.h"
 
