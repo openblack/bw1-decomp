@@ -1374,6 +1374,16 @@ add_relocations:
     type: x86_abs32
     target: '?Definitions@GContainerInfo@@2PAV1@A'
     addend: 0x50
+# The CreatureInfo destructor loop starts one past the end of Infos.
+  - source: 0x00474F97
+    type: x86_abs32
+    target: '?Infos@CreatureInfo@@2PAV1@A'
+    addend: 0x3CD4
+# The DifferentCreatureInfo destructor loop starts one past the end of Infos.
+  - source: 0x00475077
+    type: x86_abs32
+    target: '?Infos@DifferentCreatureInfo@@2PAV1@A'
+    addend: 0x72C
 # Creature::DisplayStatistics loads the address of the desire's Name with LEA.
   - source: 0x004785A4
     type: x86_abs32
@@ -1392,6 +1402,11 @@ add_relocations:
   - source: 0x0047E276
     type: x86_rel32
     target: '__chkstk'
+# Creature::CopyDifferentCreatureInfoToCreatureInfo compares the source field one past the last entry.
+  - source: 0x0047EAF1
+    type: x86_abs32
+    target: '?Infos@DifferentCreatureInfo@@2PAV1@A'
+    addend: 0x740
 # Creature::FindSuitableActionToRemoveObstacle compares the Desire pointer one past the magic table.
   - source: 0x0047FECD
     type: x86_abs32
