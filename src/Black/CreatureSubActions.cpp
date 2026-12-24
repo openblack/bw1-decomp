@@ -3878,7 +3878,6 @@ int Creature::SubStateInitiateRespondToDice()
 			switch (die->GetValue())
 			{
 			case CREATURE_DICE_WINNING_ROLL:
-
 				switch (GAME_RAND(5556, CREATURE_DICE_REACTION_WEIGHTS))
 				{
 				case 0:
@@ -3900,7 +3899,6 @@ int Creature::SubStateInitiateRespondToDice()
 				}
 				break;
 			default:
-
 				switch (GAME_RAND(5589, CREATURE_DICE_REACTION_WEIGHTS))
 				{
 				case 0:
