@@ -18,6 +18,7 @@
 
 #include "Audio.h"               /* For class GAudio */
 #include "ChallengeRoomCamera.h" /* For struct ChallengeRoomCamera */
+#include "ControlHand.h"         /* For CHand::GloveHelpCue */
 #include "DialogBoxBase.h"
 #include "FrontEnd.h"
 #include "Global.h"
@@ -98,11 +99,17 @@ void CreditsRoom::PreToolTipProcess()
 	ToolTipText = HELP_TEXT_TOOLTIP_MOVE;
 	ToolTipAlign =
 		static_cast<KEYALIGN>(KEYALIGN_ARROW_UP | KEYALIGN_ARROW_DOWN | KEYALIGN_ARROW_LEFT | KEYALIGN_ARROW_RIGHT);
+#ifdef VERSION_BW1W130
+	CHand::GloveHelpCue = CHAND_GLOVE_HELP_CUE_DEFAULT;
+#endif
 	if (camera->HighlightedDoor == WORLD_ROOM_DOOR_CREDITS && MouseState == TEMPLE_ROOM_MOUSE_IDLE)
 	{
 		ToolTipAction = BINDABLE_ACTION_MOVE;
 		ToolTipText = HELP_TEXT_TOOLTIP_41;
 		ToolTipAlign = KEYALIGN_ANCHOR_LEFT;
+#ifdef VERSION_BW1W130
+		CHand::GloveHelpCue = CHAND_GLOVE_HELP_CUE_INTERACT;
+#endif
 	}
 }
 
