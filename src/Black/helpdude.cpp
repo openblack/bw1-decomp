@@ -750,8 +750,13 @@ const char* HelpDude::AnimNames[ANIM_LAST] = {
 	"Dodgy",         "Dismiss",       "Rude",          "HeadSlap",      "KnockScreen",     "Wanker",
 	"HandGun",       "Burp",          "Fart",          "Triumph",       "Shrug",           "ClingL",
 	"ClingR",        "ClingU",        "ClingD",        "GimmeFive",     "Look L/R Stable", "Look U/D Stable",
-	"Chuckle",       "Spare 4",       "Spare 5",       "Spare 6",       "Spare 7",         "Spare 8",
-	"Spare 9",       "Spare 10",
+	"Chuckle",
+#ifdef VERSION_BW1WCI
+	"Blow",
+#else
+	"Spare 4",
+#endif
+	"Spare 5",       "Spare 6",       "Spare 7",       "Spare 8",       "Spare 9",         "Spare 10",
 };
 
 // BW1W120 00bf03dc BW1M119 null
