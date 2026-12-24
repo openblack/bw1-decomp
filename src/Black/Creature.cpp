@@ -1199,6 +1199,22 @@ void Creature::ToBeDeleted(bool32_t delete_now)
 	}
 	Reaction::RemoveAllReactionsInitiatedByObject(this);
 	Living::ToBeDeleted(delete_now);
+#ifdef VERSION_BW1WCI
+	if (ConfinedCreatures.count > 0)
+	{
+		for (LHLinkedNode<Creature*>* node = ConfinedCreatures.head.Get(); node != NULL; node = node->next.Get())
+		{
+			Creature* tyke = node->payload;
+			tyke->ConfinedToObject = false;
+			tyke->ConfinementObject = NULL;
+			tyke->ConfinementPlayerNumber = -1;
+		}
+	}
+	if (ConfinementObject != NULL)
+	{
+		((Creature*)ConfinementObject)->ConfinedCreatures.Remove(this);
+	}
+#endif
 }
 
 Creature::~Creature()
@@ -4237,7 +4253,11 @@ void Creature::CreateLightbulb(float progress)
 		pos.y += CREATURE_LIGHTBULB_HEIGHT_ABOVE_HEAD;
 		wchar_t text[EUREKA_TEXT_LENGTH];
 		swprintf(text, L"%.0f%%", progress * 100.0f);
+#ifdef VERSION_BW1WCI
+		NEW(5067) Eureka(&pos, text, size, 1.0f, ConfinedToObject ? &LH3DColor(0xff, 0xff, 0xff) : NULL);
+#else
 		NEW(5067) Eureka(&pos, text, size, 1.0f, NULL);
+#endif
 	}
 }
 
