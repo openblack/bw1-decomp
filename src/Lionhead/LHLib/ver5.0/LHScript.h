@@ -1,8 +1,6 @@
 #ifndef BW1_DECOMP_LH_SCRIPT_INCLUDED_H
 #define BW1_DECOMP_LH_SCRIPT_INCLUDED_H
 
-#include <stdint.h> /* For uint8_t */
-
 #include "LHReturn.h"
 
 // Forward Declares

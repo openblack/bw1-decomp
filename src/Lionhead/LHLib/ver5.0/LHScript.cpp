@@ -1,3 +1,5 @@
+#include <stdint.h> /* For uint8_t */
+
 #include <Lionhead/LHLib/ver5.0/LHScript.h>
 
 #include <ctype.h>
