@@ -1,5 +1,6 @@
 #include "PSysGeom.h"
 #include <math.h>
+#include <string> /* For std::string */
 #include <Lionhead/LH3DLib/development/LH3DMaterial.h>
 #include "GJPrimitive.h"
 #ifndef VERSION_BW1WCI
