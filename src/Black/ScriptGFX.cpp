@@ -23,6 +23,7 @@
 #include "Landscape.h"
 #include "ScriptDLL.h"
 
+// BW1W120 00d96278 BW1M119 01b4b5ec
 static wchar_t TempTextBuffer[128];
 
 void GScript::SetClippingDistance()
