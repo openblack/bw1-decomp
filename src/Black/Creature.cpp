@@ -1213,7 +1213,8 @@ void Creature::UpdateTykesFromAction()
 #ifdef VERSION_BW1WCI
 				if (action == CREATURE_EAT_FROM_FIELD)
 				{
-					tyke->mind->ConsiderLearningAction(CREATURE_ACTION_LEARNING_TYPE_NORMAL, CREATURE_MOVE_TO_POS);
+					tyke->mind->ConsiderLearningAction(CREATURE_ACTION_LEARNING_TYPE_NORMAL,
+					                                   CREATURE_ACTION_KNOWN_ABOUT_USE_FIELD);
 				}
 				GameThingWithPos* object = mind->agenda.CurrentPlan.ObjectToActOn->Pointer;
 #endif
