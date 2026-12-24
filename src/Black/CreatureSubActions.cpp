@@ -110,6 +110,7 @@
 #define CREATURE_DANCE_LOOK_AT_RANGE           0.1f
 #define CREATURE_COMMUNICATE_FEEDBACK_SECONDS  10.0f
 #define CREATURE_COMMUNICATE_SUPPRESS_SECONDS  60.0f
+// BW1W120 008d1664 BW1M119 0161d6c4
 const float TransportSeconds = 2.0f;
 #define CREATURE_TRANSPORT_HOME_FIZZ_SECONDS    2.0f
 #define CREATURE_TRANSPORT_HOME_MAX_NEED        0.9f
@@ -2844,6 +2845,7 @@ int Creature::SubStateInitiateGesture()
 
 int Creature::SubStatePerformGesture()
 {
+	// BW1W120 00be652c BW1M119 016d48a0
 	static float  gestureSpeed = 30.0f;
 	LH3DCreature* creature3d = physical->Creature3d;
 	GESTURE_TYPE  type = (GESTURE_TYPE)mind->agenda.SubActionAgenda.GetIntegerArgument();
@@ -3081,9 +3083,13 @@ int Creature::SubStatePerformSwapMindWithOtherCreature()
 	Creature* other = dynamic_cast<Creature*>(mind->agenda.CurrentPlan.ObjectToActOn->GetPointer());
 	if (other != NULL && SwapMindEffect != NULL && GGame::g_game->data.GameTurn % 3 == 0)
 	{
-		static float  plasmaWidth = 1.5f;
-		static float  plasmaSpeed = 1.0f;
-		static float  plasmaMinAlpha = 40.0f;
+		// BW1W120 00be6530 BW1M119 016d4898
+		static float plasmaWidth = 1.5f;
+		// BW1W120 00be6534 BW1M119 016d4890
+		static float plasmaSpeed = 1.0f;
+		// BW1W120 00be6538 BW1M119 016d4888
+		static float plasmaMinAlpha = 40.0f;
+		// BW1W120 00be653c BW1M119 016d4880
 		static float  plasmaMaxAlpha = 75.0f;
 		LH3DCreature* creature3d = physical->Creature3d;
 		LH3DCreature* otherCreature3d = other->physical->Creature3d;
