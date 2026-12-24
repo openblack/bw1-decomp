@@ -42,6 +42,11 @@
 #define CREATURE_PHYSICAL_PROBLEM_MIN_LIFE       0.4
 #define CREATURE_PHYSICAL_PROBLEM_MIN_ENERGY     0.4
 #define CREATURE_PHYSICAL_PROBLEM_MAX_EXHAUSTION 0.6f
+#define CREATURE_TYKE_MIMIC_DISTANCE             300.0f
+#define CREATURE_TYKE_DESIRE_SECONDS             5.0f
+#else
+#define CREATURE_TYKE_MIMIC_DISTANCE 100.0f
+#define CREATURE_TYKE_DESIRE_SECONDS 30.0f
 #endif
 
 #define NUM_CREATURE_IMPRESSIVE_SPELLS                    5
@@ -109,8 +114,6 @@
 #define CREATURE_FACING_DIRECTION_OFFSET                  2.5f
 #define CREATURE_SCARY_ALIGNMENT                          -0.25f
 #define CREATURE_SIZE_TO_HEIGHT                           15.0f
-#define CREATURE_TYKE_MIMIC_DISTANCE                      100.0f
-#define CREATURE_TYKE_DESIRE_SECONDS                      30.0f
 #define CREATURE_MAX_EYE_LID_LEVEL                        0.73f
 #define CREATURE_LONG_SUPPRESS_SECONDS                    120.0f
 #define CREATURE_SHORT_SUPPRESS_SECONDS                   60.0f
@@ -897,10 +900,12 @@ public:
 
 	// BW1W120 00474130 BW1M119 011e87b0
 	void SetToZero();
-#ifndef VERSION_BW1WCI
+#ifdef VERSION_BW1WCI
+	// BW1WCI 0047f200 BW1MCI119 011fde60
+#else
 	// BW1W120 00474c50 BW1M119 011e6de0
-	void UpdateTykesFromAction();
 #endif
+	void UpdateTykesFromAction();
 	// BW1W120 004753f0 BW1M119 011e5db0
 	void CantFindRoute();
 	// BW1W120 004d0650 BW1M119 01249d60

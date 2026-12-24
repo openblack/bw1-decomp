@@ -39,6 +39,9 @@
 #include "CreatureActionInfo.h"
 #include "CreatureMusicFeedback.h"
 #include "LandBalance.h"
+#ifdef VERSION_BW1WCI
+#include "MagicTeleport.h"
+#endif
 #include "MusicMoodController.h"
 #include "Packet.h"
 #include "Reaction.h"
@@ -1181,25 +1184,48 @@ Creature* Creature::CreateTyke(Creature* master, const MapCoords& coords, const 
 	tyke->MoveToDevelopmentPhase(DEVELOPMENT_PHASE_FULLY_MATURE, 0);
 	return tyke;
 }
+#endif
 
+#ifndef VERSION_BW1W100
 void Creature::UpdateTykesFromAction()
 {
+#ifdef VERSION_BW1WCI
+	if (ConfinedCreatures.count > 0 && mind->agenda.CurrentPlan.IsValid())
+#else
 	if (ConfinedCreatures.count > 0)
+#endif
 	{
 		CREATURE_ACTION action = mind->agenda.CurrentPlan.creature_action;
 		for (LHLinkedNode<Creature*>* node = ConfinedCreatures.head.Get(); node != NULL; node = node->next.Get())
 		{
 			Creature* tyke = node->payload;
+#ifdef VERSION_BW1WCI
+			if (!(tyke->Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT) &&
+			    action != CREATURE_NOTICE_HELPFUL_ACTION && action != CREATURE_SHOW_CREATURE_YOU_HATE_HIM &&
+			    action != CREATURE_PUKE && tyke->IsFacingObject(this) &&
+			    GUtils::GetDistanceInMetres(Pos, tyke->Pos) < CREATURE_TYKE_MIMIC_DISTANCE &&
+			    !tyke->HasPhysicalProblem() && !tyke->mind->agenda.CommandState.Commanded)
+#else
 			if (tyke->IsFacingObject(this) &&
 			    GUtils::GetDistanceInMetres(Pos, tyke->Pos) < CREATURE_TYKE_MIMIC_DISTANCE)
+#endif
 			{
+#ifdef VERSION_BW1WCI
+				if (action == CREATURE_EAT_FROM_FIELD)
+				{
+					tyke->mind->ConsiderLearningAction(CREATURE_ACTION_LEARNING_TYPE_NORMAL, CREATURE_MOVE_TO_POS);
+				}
+				GameThingWithPos* object = mind->agenda.CurrentPlan.ObjectToActOn->Pointer;
+#endif
 				DETECTED_PLAYER_ACTION mimicAction = CreatureActionInfo::GetInfo()[action].TykeMimicAction;
 				if (mimicAction != DETECTED_PLAYER_ACTION_LAST)
 				{
+#ifndef VERSION_BW1WCI
 					GameThingWithPos* object = mind->agenda.CurrentPlan.ObjectToActOn->Pointer;
-					MAGIC_TYPE        magicType = CreatureActionInfo::GetInfo()[action].MagicType;
-					float             priority = CreatureMimicInfo::GetInfo()[mimicAction].Priority;
-					bool32_t          mimic = false;
+#endif
+					MAGIC_TYPE magicType = CreatureActionInfo::GetInfo()[action].MagicType;
+					float      priority = CreatureMimicInfo::GetInfo()[mimicAction].Priority;
+					bool32_t   mimic = false;
 					if (!tyke->mind->agenda.MimicState.Mimicking)
 					{
 						if (priority > 0.0f)
@@ -1223,8 +1249,30 @@ void Creature::UpdateTykesFromAction()
 					if (mimic)
 					{
 						tyke->MimicPlayer(mimicAction, object, magicType);
+#ifdef VERSION_BW1WCI
+						tyke->mind->agenda.CommandState.CommandedByMaster = true;
+#endif
 					}
 				}
+#ifdef VERSION_BW1WCI
+				else if (action == CREATURE_GO_TO_TELEPORT)
+				{
+					MagicTeleport* teleport = dynamic_cast<MagicTeleport*>(object);
+					if (teleport != NULL)
+					{
+						tyke->DestPosBeforeTeleport = tyke->DestPos = DestPos;
+						teleport->AddLivingMapCoordsPair(tyke, DestPos);
+						CreatureBelief* belief = tyke->mind->AddBeliefAboutObject(tyke, teleport);
+						tyke->ForceActivityAndForceAction(CREATURE_DESIRE_CURIOSITY, NULL, CREATURE_GO_TO_TELEPORT,
+						                                  belief, NULL, false, true);
+						tyke->mind->agenda.CommandState.Commanded = true;
+						tyke->mind->agenda.CommandState.ControlledByTeleport = true;
+						tyke->ReactionObject = teleport;
+						Reaction* reaction = Reaction::GetReactionInitiatedByObject(teleport);
+						tyke->AddReaction(reaction, VILLAGER_STATE_INVALID_STATE);
+					}
+				}
+#endif
 				else
 				{
 					if (GAME_RAND(1029, 100) > 50)
@@ -1249,18 +1297,44 @@ void Creature::UpdateTykesFromAction()
 						}
 						tyke->ForceActivityAndForceAction(plan, true, true);
 						tyke->mind->agenda.CommandState.Commanded = true;
+#ifdef VERSION_BW1WCI
+						tyke->mind->agenda.CommandState.CommandedByMaster = true;
+#endif
 					}
 					else
 					{
+#ifdef VERSION_BW1WCI
+						CREATURE_DESIRES desire = CreatureActionInfo::GetInfo()[action].PlanIndex;
+						switch (desire)
+						{
+						case CREATURE_DESIRE_TO_IDLE_AROUND_WITH_PLAYER:
+						case CREATURE_DESIRE_TO_ATTRACT_PLAYERS_ATTENTION:
+						case CREATURE_DESIRE_TO_OBEY_PLAYER:
+						case CREATURE_DESIRE_TO_OBEY_CREATURE:
+						case CREATURE_DESIRE_TO_TELL_PLAYER_WHAT_YOU_THINK_OF_HIM:
+						case CREATURE_DESIRE_TO_PLAY_WITH_PLAYER:
+						case CREATURE_DESIRE_TO_FOLLOW_PLAYER_DESIRE:
+							break;
+						default:
+							float life = tyke->GetLife();
+							float energy = tyke->physical->GetEnergy();
+							float exhaustion = tyke->physical->GetExhaustion();
+							tyke->mind->SetCheatDominantDesire(desire, CREATURE_TYKE_DESIRE_SECONDS, true);
+							tyke->mind->agenda.CommandState.CommandedByMaster = true;
+							tyke->SetLife(life);
+							tyke->physical->SetEnergy(energy);
+							tyke->physical->Exhaustion = exhaustion;
+						}
+#else
 						tyke->mind->SetCheatDominantDesire(CreatureActionInfo::GetInfo()[action].PlanIndex,
 						                                   CREATURE_TYKE_DESIRE_SECONDS, true);
+#endif
 					}
 				}
 			}
 		}
 	}
 }
-
 #endif
 
 void Creature::ToBeDeleted(bool32_t delete_now)
