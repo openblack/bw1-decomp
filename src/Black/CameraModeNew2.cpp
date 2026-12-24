@@ -119,7 +119,7 @@ void CameraModeNew2Controller::Init(const LHPoint& origin, const LHPoint& focus)
 	Focus = focus;
 	Velocity = LHPoint(0.0f, 0.0f, 0.0f);
 	SpeedRamp = 0.0f;
-	DragState = 0;
+	DragState = CAMERA_NEW2_DRAG_STATE_NONE;
 	StartBlend(false, 1.0f);
 	UpdateAnglesFromFocus();
 	Heading.Current = Heading.Destination;
@@ -325,7 +325,7 @@ void CameraModeNew2Controller::Update(float dt)
 	float blend = fabs(FlyBlend);
 	CLAMP(blend, 0.0f, 1.0f);
 
-	if (DragState != 0)
+	if (DragState != CAMERA_NEW2_DRAG_STATE_NONE)
 	{
 		if (hit)
 		{
@@ -373,7 +373,7 @@ void CameraModeNew2Controller::Update(float dt)
 		}
 	}
 
-	if (zoom < 0.0f && DragState == 0)
+	if (zoom < 0.0f && DragState == CAMERA_NEW2_DRAG_STATE_NONE)
 	{
 		// Flying forward.
 		FlyPitch = Params[CAMERA_NEW2_PARAM_PITCH_SENS] * MouseY;
@@ -407,7 +407,7 @@ void CameraModeNew2Controller::Update(float dt)
 			AutoPitch = true;
 		}
 	}
-	else if (zoom > 0.0f && DragState == 0)
+	else if (zoom > 0.0f && DragState == CAMERA_NEW2_DRAG_STATE_NONE)
 	{
 		// Backing up.
 		OriginSmoother.Blending = false;
@@ -462,15 +462,15 @@ void CameraModeNew2Controller::Update(float dt)
 		FlyBlend = -1.0f;
 	}
 
-	int     dragState = DragState;
-	LHPoint focus;
+	CAMERA_NEW2_DRAG_STATE dragState = DragState;
+	LHPoint                focus;
 	switch (DragState)
 	{
-	case 0:
+	case CAMERA_NEW2_DRAG_STATE_NONE:
 		if (handGrabbing && hit)
 		{
 			DragPoint = hitPoint;
-			dragState = 1;
+			dragState = CAMERA_NEW2_DRAG_STATE_LAND;
 			LHPoint toHit = hitPoint - Origin;
 			DragDistance = sqrt(toHit.x * toHit.x + toHit.z * toHit.z + toHit.y * toHit.y);
 			DragDepth = LH3DTech::g_world_to_clipping._23 * DragPoint.y +
@@ -486,10 +486,10 @@ void CameraModeNew2Controller::Update(float dt)
 			Velocity.Sub(sideDirection * blend * speed * MouseX * Params[CAMERA_NEW2_PARAM_AUTO_STRAFE_AMOUNT] * dt);
 		}
 		break;
-	case 1: {
+	case CAMERA_NEW2_DRAG_STATE_LAND: {
 		if (!handGrabbing)
 		{
-			dragState = 0;
+			dragState = CAMERA_NEW2_DRAG_STATE_NONE;
 		}
 		LHCoord centre;
 		centre.x = LHSys.screen.width / 2;
@@ -587,7 +587,7 @@ void CameraModeNew2Controller::Update(float dt)
 	Pitch.Update(dt);
 	UpdatePhysics(dt);
 
-	if (DragState != 0)
+	if (DragState != CAMERA_NEW2_DRAG_STATE_NONE)
 	{
 		LHPoint toFocus = OriginSmoother.Destination - focus;
 		Pitch.Destination =
