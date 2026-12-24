@@ -16,6 +16,7 @@
 #include "ColourConstants.h"            /* For White */
 #include "ControlMap.h"                 /* For class ControlMap */
 #include "Creature.h"                   /* For class Creature */
+#include "CreatureAttitudeConstants.h"  /* For AttitudeFeedbackDecay */
 #include "CreatureAttitudeToCreature.h" /* For class CreatureAttitudeToCreature */
 #include "CreatureBeliefType.h"         /* For enum CREATURE_BELIEF_TYPE */
 #include "CreatureMental.h"             /* For class CreatureMental */
@@ -30,6 +31,7 @@
 #include "PlayerProfile.h"              /* For struct PlayerProfile */
 #include "Setup.h"                      /* For SCRIPT_TEXT_NON_BREAKING_SPACE */
 #include "Temple.h"                     /* For struct Temple */
+#include "TimerConstants.h"             /* For MillisecondsPerSecond */
 
 #ifdef VERSION_BW1WCI
 #undef ORIGINAL_LINE

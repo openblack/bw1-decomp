@@ -3558,7 +3558,8 @@ Black/TempleRoomAddText.cpp:
 	.text       start:0x00721110 end:0x00723400
 	.rdata      start:0x008D51B8 end:0x008D51CC
 	.CRT$XCU    start:0x008F7380 end:0x008F7388 align:4
-	.data       start:0x00B4CE38 end:0x00B4CE90
+	.data       start:0x00B4CE38 end:0x00B4CE8C
+	.bss        start:0x00D56AD4 end:0x00D56ADC
 
 Black/UniverseRoom.cpp:
 	.text       start:0x00723400 end:0x007237C0
