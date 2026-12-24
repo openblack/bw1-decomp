@@ -540,7 +540,6 @@ bool SetupOnlineLandscapes::LoadThumbnail(char* path, SetupBox* box, char16_t* m
 	char* file_data = data;
 	data = thumbnail->GetImageData();
 	TextureFormat format;
-	format.Type = 0;
 	Thumbnail = LH3DTexture::Create(NULL, LH3D_TEXTURE_TYPE_SYSTEM_MEMORY | LH3D_TEXTURE_FLAGS_ALPHA,
 	                                LH3D_TEXTURE_ID_NONE, &format);
 	ThumbnailMaterial =

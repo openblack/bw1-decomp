@@ -7,10 +7,23 @@
 
 #include <re_common.h> /* For bool32_t */
 
+enum LH3D_TEXTURE_FORMAT
+{
+	LH3D_TEXTURE_FORMAT_4444,
+	LH3D_TEXTURE_FORMAT_555,
+	LH3D_TEXTURE_FORMAT_32X32_4444,
+	LH3D_TEXTURE_FORMAT_ALWAYS_256X256_4444,
+	LH3D_TEXTURE_FORMAT_256X256_8888,
+	LH3D_TEXTURE_FORMAT_MESH_SKIN = LH3D_TEXTURE_FORMAT_555,
+};
+
 struct TextureFormat
 {
 	uint32_t Type; /* 0x0 */
 
+	// Inliner IL size: <= 40
+	// BW1W120 inlined BW1M119 inlined
+	TextureFormat(LH3D_TEXTURE_FORMAT type = LH3D_TEXTURE_FORMAT_4444) : Type(type) {}
 	// BW1W120 00838500 BW1M119 01034c80 (LHCombined Release)
 	int GetWidth();
 	// BW1W120 00838530 BW1M119 01034790 (LHCombined Release)
@@ -22,17 +35,6 @@ struct TextureFormat
 };
 static_assert(sizeof(TextureFormat) == 0x4, "Data type is of wrong size");
 
-enum LH3D_TEXTURE_FORMAT
-{
-	LH3D_TEXTURE_FORMAT_4444,
-	LH3D_TEXTURE_FORMAT_555,
-	LH3D_TEXTURE_FORMAT_32X32_4444,
-	LH3D_TEXTURE_FORMAT_ALWAYS_256X256_4444,
-	LH3D_TEXTURE_FORMAT_256X256_8888,
-};
-
-#define LH3D_TEXTURE_FORMAT_MESH_SKIN LH3D_TEXTURE_FORMAT_555
-
 enum LH3D_TEXTURE_TYPE
 {
 	LH3D_TEXTURE_TYPE_FILE = 0x1,
@@ -41,13 +43,6 @@ enum LH3D_TEXTURE_TYPE
 	LH3D_TEXTURE_TYPE_NAMED = 0x8,
 	LH3D_TEXTURE_TYPE_CT_FILE = 0x10,
 	LH3D_TEXTURE_TYPE_CT = 0x20,
-};
-
-enum LH3D_TEXTURE_PACK_TYPE
-{
-	LH3D_TEXTURE_PACK_TYPE_RAW = 0x0,
-	LH3D_TEXTURE_PACK_TYPE_CT = 0x1,
-	LH3D_TEXTURE_PACK_TYPE_CT_ALPHA = 0x2,
 };
 
 #define LH3D_TEXTURE_ID_NONE 0xffffffff
@@ -121,6 +116,8 @@ struct LH3DSRAMTex
 	~LH3DSRAMTex();
 	// BW1W120 00870610 BW1M119 010b5d00 (LHCombined Release)
 	void Release();
+	// BW1W120 008704b0 BW1M119 010b5eb0 (LHCombined Release)
+	void __fastcall LoadInSRAM(IDirectDrawSurface7* surface);
 	// BW1W120 008704c0 BW1M119 010367b0 (LHCombined Release)
 	void __fastcall CopyInVRAM(IDirectDrawSurface7* surface);
 	// BW1W120 00870fb0 BW1M119 010b52c0 (LHCombined Release)
@@ -141,6 +138,9 @@ struct LH3DSRAMTex
 	uint16_t* GetSoftSurface();
 	// BW1W120 inlined BW1M119 010b6420 (LHCombined Release)
 	LH3DTexture* GetTexture() { return Texture; }
+	// Inliner IL size: 46
+	// BW1W120 inlined BW1M119 inlined
+	bool32_t IsStatic();
 };
 
 struct LH3DTexture
@@ -245,8 +245,6 @@ struct LH3DTexture
 	TextureFormat GetFormat() { return format; }
 	// BW1W120 inlined BW1M119 010b6460 (LHCombined Release)
 	bool32_t IsStatic() { return GetType() == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY; }
-	// BW1W120 inlined BW1M119 inlined
-	uint32_t GetId() { return id; }
 };
 static_assert(sizeof(LH3DTexture) == 0x140, "Data type is of wrong size");
 

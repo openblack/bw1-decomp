@@ -342,7 +342,6 @@ void MiniMap::Init()
 {
 	memset(Cells, 0, sizeof(Cells));
 	TextureFormat format;
-	memset(&format, 0, sizeof(format));
 	Texture = LH3DTexture::Create(NULL, MINI_MAP_TEXTURE_FLAGS, MINI_MAP_TEXTURE_ID, &format);
 	Material = LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA, Texture);
 	Material->Flags &= ~LH3DMaterial::FLAG_DOUBLE_SIDED;

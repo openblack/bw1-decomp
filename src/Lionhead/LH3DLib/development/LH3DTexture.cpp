@@ -77,6 +77,13 @@
 #define LH3D_PIXEL_4444_ALPHA_LEVEL(pixel) ((pixel) >> 12)
 #define LH3D_PIXEL_4444_MASK(pixel)        (((pixel) >> 8) & 0xf0)
 
+enum LH3D_TEXTURE_PACK_TYPE
+{
+	LH3D_TEXTURE_PACK_TYPE_RAW = 0x0,
+	LH3D_TEXTURE_PACK_TYPE_CT = 0x1,
+	LH3D_TEXTURE_PACK_TYPE_CT_ALPHA = 0x2,
+};
+
 #ifndef VERSION_BW1W100
 struct TexturePackEntry
 {
@@ -225,9 +232,8 @@ void LH3DTexture::SetPackedTexture()
 	LHSegment segment;
 	if (g_cached_tex_file.GetSegment(LH3D_TEXTURE_INFO_SEGMENT, &segment, true) != LH_FILE_RESULT_NOT_FOUND)
 	{
-		TextureFormat format;
-		format.Type = LH3D_TEXTURE_FORMAT_555;
-		long* data = (long*)segment.Data;
+		TextureFormat format(LH3D_TEXTURE_FORMAT_555);
+		long*         data = (long*)segment.Data;
 		g_count_pack = *data;
 		long* entry = data + 1;
 		g_pack = (LH3DTexture**)LH3DMem::AllocClear(g_count_pack * sizeof(LH3DTexture*));
@@ -298,8 +304,7 @@ bool32_t LH3DTexture::Close()
 LH3DTexture* LH3DTexture::Create(void* source, unsigned long flags, unsigned long id, TextureFormat* format)
 {
 	TextureFormat defaultFormat;
-	defaultFormat.Type = LH3D_TEXTURE_FORMAT_4444;
-	LH3DTexture* texture = (LH3DTexture*)LH3DMem::AllocClear(sizeof(LH3DTexture));
+	LH3DTexture*  texture = (LH3DTexture*)LH3DMem::AllocClear(sizeof(LH3DTexture));
 	if (format == NULL)
 	{
 		format = &defaultFormat;
@@ -525,8 +530,8 @@ void LH3DTexture::Activate(int stage)
 			bool32_t processed;
 			if (desc.lpSurface != NULL)
 			{
-				processed =
-					ProcessFunc((uint16_t*)desc.lpSurface, desc.lPitch / LH3D_TEXTURE_PIXEL_BYTES, (void*)GetId());
+				void* data = (void*)id;
+				processed = ProcessFunc((uint16_t*)desc.lpSurface, desc.lPitch / LH3D_TEXTURE_PIXEL_BYTES, data);
 			}
 			else
 			{
