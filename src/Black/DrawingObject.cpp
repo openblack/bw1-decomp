@@ -1437,8 +1437,6 @@ void SpellIcon::Draw()
 		DrawBuilding(Game3dObject);
 		return;
 	}
-	// TODO: Inline budget: the target inlines both SetPosition calls below but keeps every LHMatrix helper inside them
-	// (SetScale, PostTranslation, RotateY, Translation) as a call; this build has budget left to inline most of them.
 	if (SpecularColor == 0)
 	{
 		SetPositionOnLand(Game3dObject, Pos, GetYAngle(), GetScale(), this);
