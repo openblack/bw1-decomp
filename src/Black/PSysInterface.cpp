@@ -105,6 +105,7 @@ void PSysGlobal::StopAVISequence(SCRIPT_AVI_SEQUENCE sequence)
 
 void PSysGlobal::LoadNextFileData()
 {
+	// BW1W120 00d4ebf0 BW1M119 016d4dac
 	static long preloadIndex = 0;
 	if (preloadIndex != ARRAY_SIZE(PreloadTypes) && GGame::g_game->GetGameTurn() % PSYS_PRELOAD_INTERVAL == 0)
 	{

@@ -52,7 +52,9 @@
 #define ORIGINAL_LINE(line) ((line) + ((line) < 1000 ? 0 : 12))
 #endif
 
+// BW1W120 00981fb4 BW1M119 0169a4ac
 const float OneOffSpellSeedFramesPerSecond = 18.0f;
+// BW1W120 00981fb8 BW1M119 0169a4b4
 const float OneOffSpellSeedFrameUVSize = 0.25f;
 
 SpellSeed::SpellSeed() : SeedInfo(NULL), Icon(), SpellLink(), Status(NULL), Creator()

@@ -30,7 +30,7 @@ public:
 
 	// Static data
 
-	// BW1W120 00d4e3b0
+	// BW1W120 00d4e3b0 BW1M119 01b42150
 	static GMagicFireBallInfo Infos[MAGIC_FIREBALL_TYPE_LAST];
 
 	// Static methods
