@@ -279,6 +279,7 @@ bool UR_Rope::ModifyAtomCollection(AtomCollection* collection) const
 	first->Velocity = (anchor - first->LocalPos) * oneOverTimeStep;
 	first->LocalPos = anchor;
 
+	// BW1W120 00d4e6d8 BW1M119 01b42480
 	static GJVector<LHPoint> oldPositions;
 	oldPositions.SetSize(collection->Atoms.GetCount());
 	long index = 0;

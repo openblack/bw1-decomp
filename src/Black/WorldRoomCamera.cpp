@@ -115,9 +115,13 @@ void WorldRoomCamera::UpdateState(InnerRoom* room, float delta_time, int button_
 void WorldRoomCamera::UpdateMain(InnerRoom* room, float delta_time, int button_state, int right_button,
                                  const LHCoord& coord, bool pressed_outside_control)
 {
+	// BW1W120 00e3a1e8 BW1M119 01bb04a8
 	static LHPoint nearPos(0.0f, 14.400001f, 14.400001f);
+	// BW1W120 00e3a1d8 BW1M119 01bb049c
 	static LHPoint nearFoc(0.0f, 0.0f, 4.0f);
+	// BW1W120 00e3a1c8 BW1M119 01bb0490
 	static LHPoint farPos(0.0f, 8.0f, 20.0f);
+	// BW1W120 00e3a1b8 BW1M119 01bb0484
 	static LHPoint farFoc(0.0f, 12.0f, 0.0f);
 
 	int door = CalcDoorHit(room, coord, 45.0f, true);
@@ -270,7 +274,9 @@ void WorldRoomCamera::UpdateMain(InnerRoom* room, float delta_time, int button_s
 			Temple::LeaveCitadel = true;
 		}
 
+		// BW1W120 00e3a1fc BW1M119 016d4f4c
 		static float distanceRamp = 0.0f;
+		// BW1W120 00e3a200 BW1M119 016d4f44
 		static float rotationRamp = 0.0f;
 		float        rotationSpeed = 0.0f;
 		float        distanceSpeed = 0.0f;
