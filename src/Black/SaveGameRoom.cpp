@@ -548,7 +548,7 @@ void SaveGameRoom::PreToolTipProcess()
 #ifdef VERSION_BW1W130
 	CHand::GloveHelpCue = CHAND_GLOVE_HELP_CUE_DEFAULT;
 #endif
-	if (camera->HighlightedDoor == WORLD_ROOM_DOOR_SAVE_GAME && People == NULL)
+	if (camera->HighlightedDoor == WORLD_ROOM_DOOR_SAVE_GAME && MouseState == TEMPLE_ROOM_MOUSE_IDLE)
 	{
 		ToolTipAction = BINDABLE_ACTION_MOVE;
 		ToolTipText = HELP_TEXT_TOOLTIP_41;
@@ -1843,6 +1843,7 @@ bool32_t SaveGameRoom::SaveGameScrollSet(CallbackData& data)
 
 bool32_t SaveGameRoom::SaveGameScrollGet(CallbackData& data)
 {
+	// BW1W120 00e05fa8 BW1M119 016d4e74
 	static bool32_t scrollSoundPlayed = false;
 
 	data.Visible = true;

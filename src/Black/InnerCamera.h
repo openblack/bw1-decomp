@@ -21,6 +21,7 @@ enum INNER_CAMERA_STATE
 {
 	INNER_CAMERA_STATE_INTRO = 0,
 	INNER_CAMERA_STATE_FREE = 1,
+	INNER_CAMERA_STATE_FLY = 2,
 	INNER_CAMERA_STATE_THROUGH_DOOR = 3,
 	INNER_CAMERA_STATE_FOCUSED = 4,
 };
@@ -79,7 +80,7 @@ struct InnerCamera
 	LHPoint     field_0x42c;
 	uint32_t    NextState;
 	LH3DCamera* lh3dcamera;
-	uint8_t     field_0x440[0xc];
+	LHPoint     HitNormal;
 	int32_t     ClickedDoor;
 	float       ZoomProgress;
 	LHPoint     ZoomPosition;
