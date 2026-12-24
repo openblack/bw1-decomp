@@ -16,7 +16,13 @@
 #include "GameTimeConstants.h" /* For SecondsPerYear */
 #include "Setup.h"             /* For SCRIPT_TEXT_NON_BREAKING_SPACE */
 
-#define TEMPLE_ROOM_SCROLL_TEXT_WIDTH 230
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - 1)
+#endif
+
+#define TEMPLE_ROOM_SCROLL_TEXT_WIDTH  230
+#define TEMPLE_ROOM_SCROLL_TEXT_ASPECT 1.75f
 
 void TempleRoom::AddRawText(wchar_t* text, wchar_t* raw_text)
 {
@@ -29,7 +35,11 @@ void TempleRoom::AddRawText(wchar_t* text, wchar_t* raw_text)
 
 void TempleRoom::SubstituteInteger(wchar_t* text, wchar_t* source, unsigned long value)
 {
+#if defined(VERSION_BW1W100)
+	wchar_t number[4];
+#else
 	wchar_t number[128];
+#endif
 	memset(number, 0, sizeof(number));
 	wchar_t* rest = wcsstr(source, L"$I");
 	if (rest == NULL)
@@ -38,8 +48,12 @@ void TempleRoom::SubstituteInteger(wchar_t* text, wchar_t* source, unsigned long
 	}
 	size_t length = wcslen(source);
 	rest += 2;
-	size_t  restLength = wcslen(rest);
+	size_t restLength = wcslen(rest);
+#if defined(VERSION_BW1WCI)
+	wchar_t line[128];
+#else
 	wchar_t line[64];
+#endif
 	memset(line, 0, sizeof(line));
 	wcsncat(line, source, length - restLength - 2);
 	UNICODE_sprintf(number, L"%i", value);
@@ -163,8 +177,7 @@ void TempleRoom::SeeIfAnyCuttingUpOfTheTextNeedsDoing(wchar_t* text, wchar_t* ne
 	uint32_t width = TEMPLE_ROOM_SCROLL_TEXT_WIDTH;
 	while (width >= TEMPLE_ROOM_SCROLL_TEXT_WIDTH)
 	{
-		float textSize = ScrollLineHeight;
-		width = ScrollFont->GetStringWidth(line, wcslen(line), textSize) * 1.75f;
+		width = ScrollFont->GetStringWidth(line, wcslen(line), ScrollLineHeight, TEMPLE_ROOM_SCROLL_TEXT_ASPECT);
 		if (width >= TEMPLE_ROOM_SCROLL_TEXT_WIDTH)
 		{
 			float    ratio = (float)TEMPLE_ROOM_SCROLL_TEXT_WIDTH / width;
