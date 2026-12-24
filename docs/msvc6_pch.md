@@ -221,8 +221,8 @@ the offsets of what follows them (§1).
   versions: about 11600 statements in all in 1.20 and 1.30, with `LH3DMapCoords`'s default constructor
   (`LH3DMapCoordsInline.h`) held back between them. `Camera` emits it after `??_GGCamera` and
   before `CantExitCurrentMode`, as the image has it, only with the right number of statements
-  ahead of it: 1544 in 1.20 and 1.30 (LHTimer's functions ahead of `Object.h` give the code of the other 64),
-  2592 in 1.10 and 2656 in Creature Isle, since the game and LH3DLib
+  ahead of it: 1456 in 1.20 and 1.30 (LHTimer's functions ahead of `Object.h` give the code of the other 64),
+  2504 in 1.10 and 2568 in Creature Isle, since the game and LH3DLib
   share one `LHMatrix.h` and one `LHPoint.h` (1497, 2496 and 2568 before), where `Camera.cpp` also includes
   `HelpSystem.h` (without it the constructor comes out after `GCamera::Save`). The inline code of `Player.h` and `GameOSFile.h`
   counts too: `GPlayer::GetTribePowerValue` and the `NEW` in `ReadSafeElements` moved the window up by about 6 statements. `MapCoords`'s two-float
@@ -262,7 +262,8 @@ including `MobileObject.h` and four other headers (#860) moved it down by 300 (2
 where `Villager.h` gained four inline accessors in the same change), the inline code #854 added
 to headers it includes moved it up by 8, and `GGame::OtherPlayer()`'s inline body (#878, `Game.h`) moved it
 by 8 in 1.20 and 1.30. `GlobalGameLists.h` no longer including `Flock.h`, whose short virtuals now have
-their bodies in the class, took 40 off in 1.10, 1.20, 1.30 and Creature Isle (32 to 43 work in all four).
+their bodies in the class, took 40 off in 1.10, 1.20, 1.30 and Creature Isle (32 to 43 work in all four),
+and no longer including `Spell.h` took another 88 off (80 does not work in 1.10, 96 in none of the four).
 `tools/comdat-scan.py order --unit Abode` shows the
 functions out of order; one `BLACK_PCH_REPEAT_64` line is 2.3 KB in the first function and 3.8 KB in
 the second.
