@@ -650,6 +650,12 @@ void TempleRoom::DrawAdditional(bool reflection)
 	Citadel* citadel = GGame::g_game->MyPlayer()->GetCitadel();
 	if (LH3DLevelOfDetail::g_citadellod.People && DrawHandPending && citadel != NULL && citadel->People != NULL)
 	{
+#if defined(VERSION_BW1WCI)
+		if (GGame::g_game->temple->ActiveRoom == GGame::g_game->temple->GetRoom(TEMPLE_ROOM_CREDITS))
+		{
+			return;
+		}
+#endif
 		citadel->People->Draw(reflection);
 		InnerRoom::SetDoorMatrices();
 	}
