@@ -316,7 +316,7 @@ void* operator new(size_t size, const char* file_name, uint32_t line)
 	return calloc(size, 1);
 }
 
-void FreeMemory(void* block)
+void operator delete(void* block, const char* file_name, uint32_t line)
 {
 	free(block);
 }
