@@ -56,6 +56,9 @@ enum PACKET_TYPE;
 #define INTERFACE_POWER_UP_VISUAL_DURATION    5.0f
 #define INTERFACE_HIDDEN_SCRIPT_LAND          1
 #define INTERFACE_HIDDEN_SCRIPT_NAME          "HiddenScript"
+#define INTERFACE_FIGHT_SPELL_LEARNT          0.999f
+#define INTERFACE_GLOVE_SWIPE_MICKEYS         500.0f
+#define INTERFACE_GLOVE_SWIPE_RETURN_MICKEYS  -200.0f
 
 // Forward Declares
 
@@ -272,6 +275,8 @@ public:
 	static bool32_t ImmersionWasPlaying;
 	// BW1W120 00bf2320 BW1M119 019787a0
 	static ImmersionData ImmersionTable[IMMERSION_EFFECT_TYPE_LAST];
+	// BW1W120 00d17d10 BW1M119 01b1d974
+	static bool AlwaysDrawGesture;
 
 	// BW1W120 005d9510 BW1M119 0136fa00
 	void SetLocalLeashFromInterfaceStatus();
@@ -343,6 +348,8 @@ public:
 	void UpdateHelpProfile();
 	// BW1W120 005cecf0 BW1M119 0109edf0
 	void AddLocalScreenCursorXY(LHCoord* coord);
+	// BW1W120 005ced40 BW1M119 null
+	bool32_t IsHandNotInteracting();
 	// BW1W120 005ced60 BW1M119 01362920
 	Object* RemoveFromCurrentHand();
 	// BW1W120 005cee30 BW1M119 013623c0
@@ -353,6 +360,8 @@ public:
 	bool32_t IsPowerUpSystem();
 	// BW1W120 005cef80 BW1M119 inlined
 	bool32_t StartLeashSelectionSystem();
+	// BW1W120 005cefa0 BW1M119 null
+	bool32_t fn_005CEFA0();
 	// BW1W120 005cefb0 BW1M119 0107c1d0
 	bool32_t IsLeashSelectionSystem();
 	// BW1W120 005cf010 BW1M119 013620e0
@@ -367,8 +376,10 @@ public:
 	bool32_t IsGestureMatched(GESTURE_TYPE gesture);
 	// BW1W120 005cf270 BW1M119 01361c50
 	GESTURE_TYPE GetPowerUpResult();
+	// BW1W120 005cf290 BW1M119 null
+	bool32_t IsCameraModeNew3();
 	// BW1W120 005cf2d0 BW1M119 01081940
-	bool32_t CanPlayerGestureWhenCameraMoving();
+	bool CanPlayerGestureWhenCameraMoving();
 	// BW1W120 005cfae0 BW1M119 013612e0
 	bool DoSpellSelectionSystem(LookingForArray& looking_for);
 	// BW1W120 005cfde0 BW1M119 01360f80
@@ -493,7 +504,7 @@ public:
 	// BW1W120 005d9130 BW1M119 01033f60
 	void UpdateAllLeashes();
 	// BW1W120 005d94a0 BW1M119 01033e80
-	void UpdateLocalLeashesFromInterfaceStatus();
+	static void UpdateLocalLeashesFromInterfaceStatus();
 	// BW1W120 005d9d80 BW1M119 010042e0
 	bool32_t SendMessageA(INTERFACE_MESSAGE_TYPES message, LHCoord* coord);
 	// BW1W120 005d9dd0 BW1M119 0109e2e0

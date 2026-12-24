@@ -49,11 +49,6 @@ class InterfaceHandState : public Base
 public:
 	HAND_STATE hand_state; /* 0x8 */
 
-	// Override methods
-
-	// BW1W120 005ce360 BW1M119 01364200
-	virtual ~InterfaceHandState() {}
-
 	// Non-virtual methods
 
 	// BW1W120 inlined BW1M119 01023650

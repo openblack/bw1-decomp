@@ -48,6 +48,12 @@ public:
 
 	// Non-virtual methods
 
+	// BW1W120 inlined BW1M119 inlined
+	void Clear()
+	{
+		Flags = 0;
+		ClickFlags = 0;
+	}
 	// BW1W120 inlined BW1M119 0107de10
 	bool32_t IsLocked() const { return LockFlags; }
 	// BW1W120 inlined BW1M119 01000000
@@ -72,11 +78,6 @@ public:
 	void SetSelectLock();
 	// BW1W120 005d6540 BW1M119 015e1820
 	void SetApplyLock();
-
-	// Override methods
-
-	// BW1W120 005ce340 BW1M119 01364290
-	virtual ~GInterfaceFlags() {}
 };
 
 #endif /* BW1_DECOMP_INTERFACE_FLAGS_INCLUDED_H */
