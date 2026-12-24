@@ -10,8 +10,7 @@
 #include <Lionhead/LHLog/ver4.0/LHRegistry.h>               /* For RegistryRetrieveULong */
 #include <Lionhead/LHMultiplayer/ver4.0/LHNetUtils.h>       /* For LHNetGetCurrentProfileUlong */
 
-#include "ColourConstants.h"   /* For White */
-#include "GameTimeConstants.h" /* For SecondsPerYear */
+#include "ColourConstants.h" /* For White */
 #include "Audio.h"
 #include "DialogBoxImmersion.h"
 #include "ControlHand.h"         /* For CHand::ReadRegistrySettings */
@@ -25,8 +24,9 @@
 #include "MainMenu.h" /* For MMQuitButton */
 #include "MiniDialogBoxOptions.h"
 #include "PlayerProfile.h"
-#include "SecretCreature.h" /* For BWSETUP_REGISTRY_KEY */
-#include "Temple.h"         /* For Temple::GoToRoom */
+#include "GameTimeConstants.h" /* For SecondsPerYear */
+#include "SecretCreature.h"    /* For BWSETUP_REGISTRY_KEY */
+#include "Temple.h"            /* For Temple::GoToRoom */
 #include "alexmfc.h"
 #if defined(VERSION_BW1W130)
 #include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys */
@@ -57,7 +57,15 @@ void P5Bend_SetClickSensitivityLevel(unsigned char level);
 void P5Motion_SetAcceleration(int level);
 #endif
 
+// BW1W120 00cc62a8 BW1M119 null
+static int UnusedStatic;
+// BW1W120 00cc62a4 BW1M119 null
+static int UnusedStatic2;
+// BW1W120 00cc62b4 BW1M119 null
+static int UnusedStatic3 = 0;
 static int PendingTabControlId = 0;
+// BW1W120 00cc62bc BW1M119 null
+static int UnusedStatic4 = 0;
 
 DialogBoxOptions::DialogBoxOptions() {}
 
