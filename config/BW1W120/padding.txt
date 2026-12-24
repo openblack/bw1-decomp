@@ -897,6 +897,9 @@
 0x0062A2BB call_rel32 0x004017F9  # MPFEChannelSelector
 0x0062AC4B call_rel32 0x004017F9  # MPFEChooseConnection
 0x0062B8BB call_rel32 0x004017F9  # MPFEChooseConnection
+0x0062B90B call_rel32 0x004017F9  # MPFEClanDetails
+0x0062B95B call_rel32 0x004017F9  # MPFEClanDetails
+0x0062C15B call_rel32 0x004017F9  # MPFEClanDetails
 0x0062C6AB call_rel32 0x004017F9  # MPFEConditionMessages
 0x0062C6FB call_rel32 0x004017F9  # MPFEConditionMessages
 0x0062DB2B call_rel32 0x004017F9  # MPFECreatureDownload

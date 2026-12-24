@@ -2,7 +2,7 @@
 #include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
 #include "ColourConstants.h"   /* For White */
-#include "GameTimeConstants.h" /* For SecondsPerYear */
+#include "GameYearConstants.h" /* For TimeSecondsInGameYear */
 
 #include "MPFEClanDetails.h"
 
@@ -29,6 +29,9 @@
 #include "MPFEResetClan.h"         /* For MPFEResetClan */
 
 #include <Lionhead/LHLib/ver5.0/LHOrderedLinkedList.h> /* For LHOrderedLinkedListIterator */
+
+// BW1W120 00d40e00 BW1M119 null
+static double UnusedStatic = 0;
 
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 #define MPFE_CLAN_DETAILS_QUERY "CLANGETINFO2 NULL,%u"
