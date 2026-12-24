@@ -1419,7 +1419,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/MPFEStartGameData.cpp", pch=False),
             GameCodeObject(Matching, "Black/MPFETeamMessages.cpp", pch=False),
             GameCodeObject(Matching, "Black/MPFETykeMessages.cpp", pch=False),
-            GameCodeObject(NonMatching, "Black/MultiplayerDatabase.cpp", pch=False),
+            GameCodeObject(Matching, "Black/MultiplayerDatabase.cpp", pch=False),
             GameCodeObject(Matching, "Black/MusicMood.cpp"),
             GameCodeObject(Matching, "Black/Network.cpp"),
             GameCodeObject(Matching, "Black/Object.cpp"),
