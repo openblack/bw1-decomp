@@ -111,6 +111,8 @@ public:
 	static void GameLoopStart();
 	// BW1W120 0068f5b0 BW1M119 01085520
 	static void GameLoopEnd();
+	// BW1W120 0068f870 BW1M119 inlined
+	static void ResetUtilityPSys();
 	// BW1W120 0068f820 BW1M119 014185d0
 	static void OnClearMap();
 	// BW1W120 00681230 BW1M119 013fe990

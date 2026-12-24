@@ -294,9 +294,9 @@ uint8_t GGame::RealPlayerMap[GAME_MAX_REAL_PLAYERS] = {
 
 // clang-format off
 static PACKET_DATA_TYPE SetPacketDataTypes[SETPACKET_FUNCTION_NUMBER_LAST][PACKET_DATA_TYPE_LAST] = {
-	{PACKET_DATA_TYPE_CELL_X, PACKET_DATA_TYPE_CELL_Z, PACKET_DATA_TYPE_FIRST_VALUE, PACKET_DATA_TYPE_SECOND_VALUE},                                                                    // 0x0
-	{PACKET_DATA_TYPE_FIRST_SHORT, PACKET_DATA_TYPE_SECOND_SHORT, PACKET_DATA_TYPE_THIRD_SHORT, PACKET_DATA_TYPE_FOURTH_SHORT},                                                         // 0x1
-	{PACKET_DATA_TYPE_CELL_X, PACKET_DATA_TYPE_CELL_Z, PACKET_DATA_TYPE_FIRST_USHORT},                                                                                                  // 0x2
+	{PACKET_DATA_TYPE_CELL_X, PACKET_DATA_TYPE_CELL_Z, PACKET_DATA_TYPE_FIRST_VALUE, PACKET_DATA_TYPE_SECOND_VALUE},                                                                    // SETPACKET_FUNCTION_NUMBER_CELL_USHORT_USHORT
+	{PACKET_DATA_TYPE_FIRST_SHORT, PACKET_DATA_TYPE_SECOND_SHORT, PACKET_DATA_TYPE_THIRD_SHORT, PACKET_DATA_TYPE_FOURTH_SHORT},                                                         // SETPACKET_FUNCTION_NUMBER_SHORT_SHORT_SHORT_SHORT
+	{PACKET_DATA_TYPE_CELL_X, PACKET_DATA_TYPE_CELL_Z, PACKET_DATA_TYPE_FIRST_USHORT},                                                                                                  // SETPACKET_FUNCTION_NUMBER_CELL_USHORT
 	{PACKET_DATA_TYPE_CELL_X, PACKET_DATA_TYPE_CELL_Z, PACKET_DATA_TYPE_LONG_VALUE},                                                                                                    // SETPACKET_FUNCTION_NUMBER_SHORT_SHORT_LONG
 	{PACKET_DATA_TYPE_OBJECT, PACKET_DATA_TYPE_SECOND_VALUE},                                                                                                                           // SETPACKET_FUNCTION_NUMBER_OBJECT_VALUE
 	{PACKET_DATA_TYPE_FIRST_LONG, PACKET_DATA_TYPE_SECOND_LONG},                                                                                                                        // SETPACKET_FUNCTION_NUMBER_LONG_LONG
@@ -688,6 +688,16 @@ void P5Motion_SetAcceleration(int level);
 void fn_0054B190();
 // BW1W120 0054b180 BW1M119 null
 void fn_0054B180();
+#ifndef VERSION_BW1W100
+// BW1W120 0054d840 BW1M119 null
+void DisplayPlayerTextMessages();
+// BW1W120 005507c0 BW1M119 null
+void fn_005507C0();
+// BW1W120 00552aa0 BW1M119 null
+void fn_00552AA0();
+// BW1W120 00552ab0 BW1M119 null
+void fn_00552AB0();
+#endif
 // BW1W120 00550180 BW1M119 0136fcc0
 void LoadAllAnimations();
 // BW1W120 004496b0 BW1M119 011a5210
@@ -856,7 +866,7 @@ GGame::GGame()
 	GWater::InitialiseCircles();
 	field_0x2502e8 = 0;
 	field_0x2502ec = 0;
-	field_0x205d3c = 0;
+	GlobalTimerMilliseconds = 0;
 	SoundMap = NEW(1022) GSoundMap;
 	help_system = NULL;
 	help_profile = NULL;
@@ -1063,6 +1073,13 @@ void GGame::StartGame()
 		Loop();
 	}
 }
+
+#ifndef VERSION_BW1W100
+void GGame::SampleGlobalTimer()
+{
+	GlobalTimerMilliseconds = GGlobal::Global.debug.field_0x0.MSeconds();
+}
+#endif
 
 void GGame::Delete() {}
 
@@ -1737,6 +1754,13 @@ void GGame::ProcessGameCode()
 	}
 	EndTurn();
 }
+
+#ifndef VERSION_BW1W100
+void DisplayPlayerTextMessages()
+{
+	GGlobal::Global.DisplayPlayerTextMessages();
+}
+#endif
 
 void GGame::ProcessGraphicsEngine(uint32_t unused_1, uint32_t unused_2)
 {
@@ -3184,6 +3208,10 @@ void GGame::Dump()
 	GameLists.Dump();
 }
 
+#ifndef VERSION_BW1W100
+void fn_005507C0() {}
+#endif
+
 void GGame::LoopThroughPlayers()
 {
 	for (GPlayer* player = GetNextPlayer(NULL); player != NULL; player = GetNextPlayer(player))
@@ -3332,6 +3360,38 @@ unsigned long GGame::GetNoPlayers() const
 	}
 	return count;
 }
+
+#ifndef VERSION_BW1W100
+void GGame::SetPacket(PACKET_TYPE type, unsigned short cell_x, unsigned short cell_z, unsigned short first_value,
+                      unsigned short second_value)
+{
+	Packet.Type = (uint8_t)type;
+	Packet.CellX = cell_x;
+	Packet.CellZ = cell_z;
+	Packet.FirstShort = first_value;
+	Packet.SecondShort = second_value;
+	SendPacketCompressed(type, SETPACKET_FUNCTION_NUMBER_CELL_USHORT_USHORT);
+}
+
+void GGame::SetPacket(PACKET_TYPE type, short first_value, short second_value, short third_value, short fourth_value)
+{
+	Packet.Type = (uint8_t)type;
+	Packet.ShortX = first_value;
+	Packet.ShortZ = second_value;
+	Packet.FirstShort = third_value;
+	Packet.SecondShort = fourth_value;
+	SendPacketCompressed(type, SETPACKET_FUNCTION_NUMBER_SHORT_SHORT_SHORT_SHORT);
+}
+
+void GGame::SetPacket(PACKET_TYPE type, unsigned short cell_x, unsigned short cell_z, unsigned short value)
+{
+	Packet.Type = (uint8_t)type;
+	Packet.CellX = cell_x;
+	Packet.CellZ = cell_z;
+	Packet.FirstShort = value;
+	SendPacketCompressed(type, SETPACKET_FUNCTION_NUMBER_CELL_USHORT);
+}
+#endif
 
 void GGame::SetPacket(PACKET_TYPE type, short x, short z, long value)
 {
@@ -4183,6 +4243,12 @@ void GGame::ToggleMapEditor() {}
 
 void GGame::ToggleHelpEditor() {}
 
+#ifndef VERSION_BW1W100
+void fn_00552AA0() {}
+
+void fn_00552AB0() {}
+#endif
+
 void GGame::LoadMyCreatureIntoNewMap(unsigned long x, unsigned long z)
 {
 	if (players[PlayerIndex].creature.Get() == NULL)
@@ -4421,6 +4487,25 @@ uint32_t GGame::SaveObject(LHOSFile& file, const MapCoords& coords)
 	GSetup::WriteToFile(this, file, text, strlen(text));
 	return 1;
 }
+
+#ifndef VERSION_BW1W100
+void GGame::RestartFromGameFile()
+{
+	uint32_t gathering = g_game->Gathering;
+	GSetup::SaveAllMap(LHLobby::GameFile);
+	if (g_game->network.session->MGJInProgressFlag)
+	{
+		g_game->network.session->SavesCompleteForMGJ();
+	}
+	PSysGlobal::ResetUtilityPSys();
+	g_game->map.DeleteAllObjects();
+	delete g_game;
+	Base::ObjectHeap->SetToZero();
+	g_game = NEW(6709) GGame;
+	g_game->Gathering = gathering;
+	g_game->PendingMapFeaturesFile = LHLobby::GameFile;
+}
+#endif
 
 void GGame::Draw()
 {
