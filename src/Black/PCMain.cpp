@@ -1061,27 +1061,76 @@ bool32_t SkipLogoPressed()
 	return false;
 }
 
+#ifdef VERSION_BW1WCI
+void ConvertLogoScanline(uint16_t* source, uint8_t* dest, int width)
+{
+	if (LH3DTexture::g_b_use_565)
+	{
+		for (int x = 0; x < width; ++x, ++source)
+		{
+			dest[x * LOGO_PIXEL_BYTES + 2] += (*source & LOGO_BLUE_MASK) << 3;
+			dest[x * LOGO_PIXEL_BYTES + 1] += (*source >> 3) & LOGO_CHANNEL_MASK;
+			dest[x * LOGO_PIXEL_BYTES] += (*source >> 8) & LOGO_CHANNEL_MASK;
+		}
+	}
+	else
+	{
+		for (int x = 0; x < width; ++x, ++source)
+		{
+			dest[x * LOGO_PIXEL_BYTES] = *source << 3;
+			dest[x * LOGO_PIXEL_BYTES + 1] = (*source >> 2) & LOGO_CHANNEL_MASK;
+			dest[x * LOGO_PIXEL_BYTES + 2] = (*source >> 7) & LOGO_CHANNEL_MASK;
+		}
+	}
+	if (LHSystem::GetScreen().Width() < width)
+	{
+		for (int x = 0; x < width - 1; ++x)
+		{
+			dest[x * LOGO_PIXEL_BYTES] = (dest[x * LOGO_PIXEL_BYTES] + dest[(x + 1) * LOGO_PIXEL_BYTES]) >> 1;
+			dest[x * LOGO_PIXEL_BYTES + 1] =
+				(dest[x * LOGO_PIXEL_BYTES + 1] + dest[(x + 1) * LOGO_PIXEL_BYTES + 1]) >> 1;
+			dest[x * LOGO_PIXEL_BYTES + 2] =
+				(dest[x * LOGO_PIXEL_BYTES + 2] + dest[(x + 1) * LOGO_PIXEL_BYTES + 2]) >> 1;
+		}
+	}
+}
+#endif
+
 void PlayLogoScreens()
 {
 	char filename[256];
-	if (!CDFound || (sprintf(filename, "%c:\\logo.bik", g_GameDriveCharacter), LHOSFile::Exists(filename)))
-		strcpy(filename, ".\\data\\logo.bik");
+#ifdef VERSION_BW1WCI
+	if (CDFound && (sprintf(filename, LOGO_CD_PATH "1.jpg", g_GameDriveCharacter),
+	                LHOSFile::Exists(filename) == LH_FILE_RESULT_OK))
+		sprintf(filename, LOGO_CD_PATH, g_GameDriveCharacter);
+	else
+		strcpy(filename, LOGO_PATH);
+#else
+	if (!CDFound || (sprintf(filename, LOGO_CD_PATH, g_GameDriveCharacter), LHOSFile::Exists(filename)))
+		strcpy(filename, LOGO_PATH);
 	if (LHOSFile::Exists(filename))
 		return;
+#endif
 
 	InputReset();
-	int       video = 1;
+	int video = 1;
+#ifndef VERSION_BW1WCI
 	LH3DColor colour;
 	colour.b = LH3D_COLOR_CHANNEL_MAX;
 	colour.g = LH3D_COLOR_CHANNEL_MAX;
 	colour.r = LH3D_COLOR_CHANNEL_MAX;
+#endif
 	do
 	{
 		LHVideoPlayer* player = NEW(960) LHVideoPlayer;
 		player->Init(filename, true, false);
+#ifdef VERSION_BW1WCI
+		player->CurrentFrame = video;
+#else
 		player->CurrentFrame = -1;
 		if (player->Bink)
 			BinkGoto(player->Bink, video, 0);
+#endif
 		player->UnpackNextFrame();
 		LH3DRender::StartFrame();
 		player->CopyToTextures();
@@ -1133,12 +1182,99 @@ void PlayLogoScreens()
 					break;
 				}
 			}
+#ifdef VERSION_BW1WCI
+			if (!LH3DTexture::g_b_use_low_res)
+			{
+				LH3DColor colour(LH3D_COLOR_CHANNEL_MAX, LH3D_COLOR_CHANNEL_MAX, LH3D_COLOR_CHANNEL_MAX, alpha);
+#else
 			colour.a = alpha;
-			player->DoDrawToScreen(colour, -1, -1, LHSystem::GetScreen().Width(), LHSystem::GetScreen().Height(), false,
-			                       false);
+#endif
+				player->DoDrawToScreen(colour, -1, -1, LHSystem::GetScreen().Width(), LHSystem::GetScreen().Height(),
+				                       false, false);
+#ifdef VERSION_BW1WCI
+			}
+#endif
 			g_enable_callbacks = false;
 			LH3DRender::FinishFrame();
 			g_enable_callbacks = true;
+#ifdef VERSION_BW1WCI
+			if (LH3DTexture::g_b_use_low_res)
+			{
+				LHScreen&      screen = LHSystem::GetScreen();
+				DDSURFACEDESC2 desc;
+				memset(&desc, 0, sizeof(desc));
+				desc.dwSize = sizeof(desc);
+				screen.GetBackSurface()->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_NOSYSLOCK | DDLOCK_WRITEONLY, NULL);
+				int depth = screen.Depth();
+				int redScale = screen.GetRedScale();
+				int greenScale = screen.GetGreenScale();
+				int blueScale = screen.GetBlueScale();
+				int redShift = screen.GetRedShift();
+				int greenShift = screen.GetGreenShift();
+				int blueShift = screen.GetBlueShift();
+				if (desc.lpSurface)
+				{
+					uint8_t row[LOGO_MAX_WIDTH * LOGO_PIXEL_BYTES];
+					uint8_t nextRow[LOGO_MAX_WIDTH * LOGO_PIXEL_BYTES];
+					memset(row, 0, sizeof(row));
+					memset(nextRow, 0, sizeof(nextRow));
+					for (int y = 0; y < screen.Height(); ++y)
+					{
+						int sourceY = player->Height * y / screen.Height();
+						ConvertLogoScanline(player->Buffer + player->Width * sourceY, row, player->Width);
+						if (screen.Height() < player->Height && sourceY < player->Height - 1)
+						{
+							ConvertLogoScanline(player->Buffer + player->Width * (sourceY + 1), nextRow, player->Width);
+							for (int i = 0; i < player->Width * LOGO_PIXEL_BYTES; ++i)
+								row[i] = (row[i] + nextRow[i]) >> 1;
+						}
+						for (int channel = 0; channel < player->Width * LOGO_PIXEL_BYTES; ++channel)
+							row[channel] = row[channel] * alpha >> 8;
+
+						int step = (player->Width << LOGO_FRACTION_BITS) / screen.Width();
+						int sourceX = 0;
+						if (depth == LOGO_SCREEN_DEPTH_24)
+						{
+							uint8_t* dest = (uint8_t*)desc.lpSurface + y * desc.lPitch;
+							for (int x = 0; x < screen.Width(); ++x)
+							{
+								int offset = (sourceX >> LOGO_FRACTION_BITS) * LOGO_PIXEL_BYTES;
+								*dest++ = row[offset];
+								*dest++ = row[offset + 1];
+								*dest++ = row[offset + 2];
+								sourceX += step;
+							}
+						}
+						else if (depth == LOGO_SCREEN_DEPTH_32)
+						{
+							uint8_t* dest = (uint8_t*)desc.lpSurface + y * desc.lPitch;
+							for (int x = 0; x < screen.Width(); ++x)
+							{
+								int offset = (sourceX >> LOGO_FRACTION_BITS) * LOGO_PIXEL_BYTES;
+								*dest++ = row[offset];
+								*dest++ = row[offset + 1];
+								*dest++ = row[offset + 2];
+								++dest;
+								sourceX += step;
+							}
+						}
+						else
+						{
+							uint16_t* dest = (uint16_t*)desc.lpSurface + y * (desc.lPitch / 2);
+							for (int x = 0; x < screen.Width(); ++x)
+							{
+								int offset = (sourceX >> LOGO_FRACTION_BITS) * LOGO_PIXEL_BYTES;
+								*dest++ = ((row[offset + 2] >> redScale) << redShift) |
+								          ((row[offset + 1] >> greenScale) << greenShift) |
+								          ((row[offset] >> blueScale) << blueShift);
+								sourceX += step;
+							}
+						}
+					}
+				}
+				screen.GetBackSurface()->Unlock(NULL);
+			}
+#endif
 			LHSystem::GetScreen().Flip(1);
 		} while (state < LOGO_FADE_DONE);
 		player->Close();
