@@ -1,7 +1,7 @@
-#include "ParticleConstants.h"
-#include "HalfLifeConstants.h"
 #include "MagicFireBall.h"
 #include "MagicFireBallInfo.h"
+#include "ParticleConstants.h"
+#include "HalfLifeConstants.h"
 
 #include <windows.h> /* For GetTickCount */
 
@@ -29,6 +29,7 @@
 
 #define FIREBALL_COLLISION_MIN_ALPHA 30
 #define FIREBALL_PAST_SAMPLES        (LH_SAMPLE_G_FIREBALLPAST_05 - LH_SAMPLE_G_FIREBALLPAST_01 + 1)
+#define FIREBALL_PAST_DISTANCE       40.0f
 #define FIREBALL_PAST_MIN_SPEED      20.0f
 
 // BW1W120 00935910 BW1M119 inlined
@@ -37,12 +38,7 @@ static const float RadiusScale = 1.0f;
 static const float HeatCapacityScale = 0.0625f;
 
 GMagicFireBallInfo GMagicFireBallInfo::Infos[MAGIC_FIREBALL_TYPE_LAST];
-
-GBaseInfo* GMagicFireBallInfo::GetBaseInfo(uint32_t& info_count)
-{
-	info_count = MAGIC_FIREBALL_TYPE_LAST;
-	return Infos;
-}
+static uint32_t    UnusedStatic = 0;
 
 void MagicFireBall::DrawAllCollisions()
 {
@@ -89,76 +85,6 @@ void MagicFireBall::Init()
 {
 	Atom = NULL;
 	CooledByRain = true;
-}
-
-bool32_t MagicFireBall::CanBecomeAPhysicsObject()
-{
-	return false;
-}
-
-bool32_t MagicFireBall::CanBePickedUpByCreature(Creature* creature)
-{
-	return false;
-}
-
-bool32_t MagicFireBall::CanBeSetOnFire(Creature* creature)
-{
-	return false;
-}
-
-bool32_t MagicFireBall::CanBeStompedOnByCreature(Creature* creature)
-{
-	return false;
-}
-
-bool32_t MagicFireBall::CanBeThrownByCreature(Creature* creature)
-{
-	return false;
-}
-
-bool32_t MagicFireBall::CanBePutInAStoragePit(Creature* creature)
-{
-	return false;
-}
-
-bool32_t MagicFireBall::CanBeDestroyedByStoning(Creature* creature)
-{
-	return false;
-}
-
-bool32_t MagicFireBall::CanBeStonedAndEatenByCreature(Creature* creature)
-{
-	return false;
-}
-
-bool32_t MagicFireBall::CanBeExaminedByCreature(Creature* creature)
-{
-	return false;
-}
-
-bool32_t MagicFireBall::CanBeFoughtByCreature(Creature* creature)
-{
-	return false;
-}
-
-bool32_t MagicFireBall::CanActAsAContainer(Creature* creature)
-{
-	return false;
-}
-
-uint32_t MagicFireBall::SaveObject(LHOSFile& file, const MapCoords* coords)
-{
-	return 0;
-}
-
-uint32_t MagicFireBall::GetSaveType()
-{
-	return GAME_THING_TYPE_MAGIC_FIREBALL;
-}
-
-char* MagicFireBall::GetDebugText()
-{
-	return "FireBall:";
 }
 
 MagicFireBall::~MagicFireBall() {}
@@ -317,9 +243,6 @@ AttatchFireBallToAtom::AtomData::~AtomData()
 	}
 }
 
-// BW1W120 009361b8 BW1M119 0164e9d0
-static const float FireBallPastDistanceSq = 1600.0f;
-
 bool AttatchFireBallToAtom::ModifyAtomCollection(AtomCollection* collection) const
 {
 	for (AtomCore* atom = collection->Atoms.First; atom != NULL; atom = atom->Next)
@@ -358,10 +281,10 @@ bool AttatchFireBallToAtom::ModifyAtomCollection(AtomCollection* collection) con
 			LHPoint camera;
 			GGame::g_game->GetCamera()->GetPosition(camera);
 			LHPoint last = atom->LastDrawPosInfo.Transform.GetPos() - camera;
-			if (last.GetNormeSq() < FireBallPastDistanceSq)
+			if (last.GetNormeSq() < FIREBALL_PAST_DISTANCE * FIREBALL_PAST_DISTANCE)
 			{
 				LHPoint current = atom->DrawPosInfo.Transform.GetPos() - camera;
-				if (current.GetNormeSq() > FireBallPastDistanceSq &&
+				if (current.GetNormeSq() > FIREBALL_PAST_DISTANCE * FIREBALL_PAST_DISTANCE &&
 				    atom->Velocity.GetNormeSq() > FIREBALL_PAST_MIN_SPEED * FIREBALL_PAST_MIN_SPEED)
 				{
 					GGlobal::Global.audio->PlaySoundEffect(
