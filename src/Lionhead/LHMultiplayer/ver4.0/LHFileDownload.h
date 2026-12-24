@@ -6,14 +6,11 @@
 #include "LHHttp.h" /* For struct LHHttpHeaderStatus */
 #include "LHMultiplayerExport.h"
 
-class LHHttp2;
+#define LH_FILE_DOWNLOAD_MAX_REDIRECTIONS 10
+#define LH_FILE_DOWNLOAD_SPEED_INTERVAL   4.0f
+#define LH_FILE_DOWNLOAD_SIZE_UNKNOWN     ((unsigned long)-1)
 
-enum
-{
-	LH_FILE_DOWNLOAD_FILENAME_LENGTH = 400,
-	LH_FILE_DOWNLOAD_MAX_REDIRECTIONS = 10,
-	LH_FILE_DOWNLOAD_SPEED_INTERVAL = 4,
-};
+class LHHttp2;
 
 enum LH_FILE_DOWNLOAD_STATE
 {

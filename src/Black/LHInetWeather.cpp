@@ -6,7 +6,8 @@
 #include <windows.h>
 #include <wininet.h>
 
-#include <Lionhead/LHLib/ver5.0/LHWin.h> /* For operator new(size_t, const char*, uint32_t) */
+#include <Lionhead/LHLib/ver5.0/LHLinkedListIterator.h> /* For class LHLinkedListIterator */
+#include <Lionhead/LHLib/ver5.0/LHWin.h>                /* For operator new(size_t, const char*, uint32_t) */
 #include <Lionhead/LHLog/ver4.0/LHRegistry.h>
 #include <Lionhead/LHLog/ver4.0/LHSPrintf.h>
 #include <Lionhead/LHLog/ver4.0/LHVersion.h>
@@ -671,11 +672,11 @@ LH_RETURN LHInetWeather::SaveWeatherData()
 	}
 	fwrite(LH_INETWEATHER_FILE_ID, strlen(LH_INETWEATHER_FILE_ID), 1, file);
 	fwrite(&Locations.count, sizeof(Locations.count), 1, file);
-	for (LHLinkedNode<LHInetWeatherLocation*>* node = Locations.head.Get(); node != NULL; node = node->next.Get())
+	for (LHLinkedListIterator<LHInetWeatherLocation*> it = Locations.GetStart(); it; it++)
 	{
-		if (node->payload != NULL)
+		if (it.Get() != NULL)
 		{
-			fwrite(node->payload, sizeof(LHInetWeatherLocation), 1, file);
+			fwrite(it.Get(), sizeof(LHInetWeatherLocation), 1, file);
 		}
 	}
 	fclose(file);
@@ -743,9 +744,9 @@ LHInetWeatherData* LHInetWeather::GetWeatherData(int16_t id)
 	{
 		return NULL;
 	}
-	for (LHLinkedNode<LHInetWeatherData*>* node = WeatherData.head.Get(); node != NULL; node = node->next.Get())
+	for (LHLinkedListIterator<LHInetWeatherData*> it = WeatherData.GetStart(); it; it++)
 	{
-		LHInetWeatherData* data = node->payload;
+		LHInetWeatherData* data = it.Get();
 		if (data != NULL && data->Id == id)
 		{
 			return data;
@@ -824,9 +825,9 @@ LH_RETURN LHInetWeather::CalculateWeatherPreset(LH_INETWEATHER_WEATHERTYPES type
 
 char* LHInetWeather::LHGetCountryForTag(char* tag)
 {
-	for (LHLinkedNode<LHCountryInfo*>* node = Countries.head.Get(); node != NULL; node = node->next.Get())
+	for (LHLinkedListIterator<LHCountryInfo*> it = Countries.GetStart(); it; it++)
 	{
-		LHCountryInfo* country = node->payload;
+		LHCountryInfo* country = it.Get();
 		if (country != NULL && strcmp(country->Tag, tag) == 0)
 		{
 			return country->Name;
@@ -1130,9 +1131,9 @@ LHInetWeatherLocation* LHInetWeather::GetWeather(uint8_t index)
 #ifndef VERSION_BW1W100
 LHInetWeatherLocation* LHInetWeather::FindLocationByDate(int8_t day, int8_t month, int16_t year)
 {
-	for (LHLinkedNode<LHInetWeatherLocation*>* node = Locations.head.Get(); node != NULL; node = node->next.Get())
+	for (LHLinkedListIterator<LHInetWeatherLocation*> it = Locations.GetStart(); it; it++)
 	{
-		LHInetWeatherLocation* location = node->payload;
+		LHInetWeatherLocation* location = it.Get();
 		int8_t                 locationDay;
 		int8_t                 locationMonth;
 		int16_t                locationYear;
