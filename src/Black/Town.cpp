@@ -1284,6 +1284,7 @@ PBall* Town::GetPBall()
 	return NULL;
 }
 
+// BW1W120 00da2768 BW1M119 01b85778
 static uint32_t* LastPlaythingCount;
 
 bool32_t Town::AddPlaythingIfNoneThere(Object* plaything)
@@ -2431,6 +2432,7 @@ float Town::GetNewPlannedBuilding(PlannedAbode** planned, const MapCoords& pos, 
 
 Game3DObject* GAbodeInfo::GetTemporaryMesh() const
 {
+	// BW1W120 00da2914 BW1M119 016d4eec
 	static Game3DObject* temporaryMesh = NULL;
 	if (temporaryMesh == NULL)
 	{
