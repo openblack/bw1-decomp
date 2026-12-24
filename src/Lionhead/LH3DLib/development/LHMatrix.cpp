@@ -72,44 +72,20 @@ float __cdecl angle_correct(float angle)
 	return angle;
 }
 
-inline float Element(const LHMatrix& matrix, int index)
-{
-	return matrix.m[index];
-}
-
 void LHMatrix::GetYXZ(float* y, float* x, float* z) const
 {
 	LHMatrix m = *this;
-	*y = atan360(Element(m, 8), -Element(m, 6));
+	float    c = m._33;
+	float    s = m._31;
+	*y = atan360(c, -s);
 	m.PostRotateY(-*y);
-	*x = atan360(Element(m, 8), Element(m, 7));
+	c = m._33;
+	s = m._32;
+	*x = atan360(c, s);
 	m.PostRotateX(-*x);
-	*z = atan360(Element(m, 0), -Element(m, 1));
-}
-
-void LHMatrix::NormaliseMatrixOnly()
-{
-	float scale = (InverseSquareRoot(_11 * _11 + _12 * _12 + _13 * _13));
-	_11 *= scale;
-	_12 *= scale;
-	_13 *= scale;
-	scale = (InverseSquareRoot(_21 * _21 + _22 * _22 + _23 * _23));
-	_21 *= scale;
-	_22 *= scale;
-	_23 *= scale;
-	scale = (InverseSquareRoot(_31 * _31 + _32 * _32 + _33 * _33));
-	_31 *= scale;
-	_32 *= scale;
-	_33 *= scale;
-}
-
-void LHMatrix::Print()
-{
-	Report3D("Matrix:%d\n", this);
-	Report3D("   %5.5f, %5.5f, %5.5f\n", _11, _12, _13);
-	Report3D("   %5.5f, %5.5f, %5.5f\n", _21, _22, _23);
-	Report3D("   %5.5f, %5.5f, %5.5f\n", _31, _32, _33);
-	Report3D("   %5.5f, %5.5f, %5.5f\n", _41, _42, _43);
+	c = m._11;
+	s = m._12;
+	*z = atan360(c, -s);
 }
 
 void LHMatrix::SetYXZMatrixOnly(float y, float x, float z)
@@ -141,18 +117,18 @@ void LHMatrix::SetZXYMatrixOnly(float z, float x, float y)
 	PostRotateZ(z);
 }
 
-void __fastcall LHMatrix::PreMultiply(const LHMatrix& matrix)
+void __fastcall LHMatrix::PreMultiply(const LHMatrix& other)
 {
 	LHMatrix copy;
 	copy.Set(*this);
-	LHMATRIX_MULTIPLY(*this, matrix, copy);
+	LHMATRIX_MULTIPLY(*this, other, copy);
 }
 
-void __fastcall LHMatrix::PostMultiply(const LHMatrix& matrix)
+void __fastcall LHMatrix::PostMultiply(const LHMatrix& other)
 {
 	LHMatrix copy;
 	copy.Set(*this);
-	LHMATRIX_MULTIPLY(*this, copy, matrix);
+	LHMATRIX_MULTIPLY(*this, copy, other);
 }
 
 void __fastcall LHMatrix::SetFromVectorAndAngle(const LHPoint& vector, float angle)
@@ -185,36 +161,60 @@ void __fastcall LHMatrix::SetFromVectorAndAngle(const LHPoint& vector, float ang
 // BW1W120 00c371d4 BW1M119 011d1830 (LHCombined Release)
 static float MIN_INVERSE_MATRIX_DET = INVERSE_EPSILON;
 
-inline void Invert(LHMatrix& result, const LHMatrix& r)
-{
-	float det = (r._32 * r._13 - r._33 * r._12) * r._21 + (r._23 * r._12 - r._13 * r._22) * r._31 +
-	            (r._33 * r._22 - r._32 * r._23) * r._11;
-	if (fabs(det) < MIN_INVERSE_MATRIX_DET)
-	{
-		det = det < 0.0f ? -MIN_INVERSE_MATRIX_DET : MIN_INVERSE_MATRIX_DET;
-	}
-	float inverse = 1.0f / det;
-	result._11 = (r._33 * r._22 - r._32 * r._23) * inverse;
-	result._21 = (r._31 * r._23 - r._33 * r._21) * inverse;
-	result._31 = (r._32 * r._21 - r._31 * r._22) * inverse;
-	result._12 = (r._13 * r._32 - r._33 * r._12) * inverse;
-	result._22 = (r._33 * r._11 - r._31 * r._13) * inverse;
-	result._32 = (r._31 * r._12 - r._11 * r._32) * inverse;
-	result._13 = (r._23 * r._12 - r._13 * r._22) * inverse;
-	result._23 = (r._13 * r._21 - r._11 * r._23) * inverse;
-	result._33 = (r._11 * r._22 - r._21 * r._12) * inverse;
-	result._41 = -(r._42 * result._21 + r._43 * result._31 + r._41 * result._11);
-	result._42 = -(result._32 * r._43 + r._41 * result._12 + result._22 * r._42);
-	result._43 = -(r._41 * result._13 + result._33 * r._43 + result._23 * r._42);
-}
+#define LHMATRIX_INVERT(result, matrix)                                                                                \
+	float det = (matrix)._11 * ((matrix)._22 * (matrix)._33 - (matrix)._32 * (matrix)._23) +                           \
+	            (matrix)._21 * ((matrix)._32 * (matrix)._13 - (matrix)._12 * (matrix)._33) +                           \
+	            (matrix)._31 * ((matrix)._12 * (matrix)._23 - (matrix)._22 * (matrix)._13);                            \
+	if (fabs(det) < MIN_INVERSE_MATRIX_DET)                                                                            \
+	{                                                                                                                  \
+		det = det < 0.0f ? -MIN_INVERSE_MATRIX_DET : MIN_INVERSE_MATRIX_DET;                                           \
+	}                                                                                                                  \
+	float inverse = 1.0f / det;                                                                                        \
+	(result)._11 = ((matrix)._22 * (matrix)._33 - (matrix)._32 * (matrix)._23) * inverse;                              \
+	(result)._21 = ((matrix)._31 * (matrix)._23 - (matrix)._21 * (matrix)._33) * inverse;                              \
+	(result)._31 = ((matrix)._21 * (matrix)._32 - (matrix)._31 * (matrix)._22) * inverse;                              \
+	(result)._12 = ((matrix)._32 * (matrix)._13 - (matrix)._12 * (matrix)._33) * inverse;                              \
+	(result)._22 = ((matrix)._11 * (matrix)._33 - (matrix)._31 * (matrix)._13) * inverse;                              \
+	(result)._32 = ((matrix)._31 * (matrix)._12 - (matrix)._11 * (matrix)._32) * inverse;                              \
+	(result)._13 = ((matrix)._12 * (matrix)._23 - (matrix)._22 * (matrix)._13) * inverse;                              \
+	(result)._23 = ((matrix)._21 * (matrix)._13 - (matrix)._11 * (matrix)._23) * inverse;                              \
+	(result)._33 = ((matrix)._11 * (matrix)._22 - (matrix)._21 * (matrix)._12) * inverse;                              \
+	(result)._41 = -((matrix)._41 * (result)._11 + (matrix)._42 * (result)._21 + (matrix)._43 * (result)._31);         \
+	(result)._42 = -((matrix)._41 * (result)._12 + (matrix)._42 * (result)._22 + (matrix)._43 * (result)._32);         \
+	(result)._43 = -((matrix)._41 * (result)._13 + (matrix)._42 * (result)._23 + (matrix)._43 * (result)._33)
 
-void __fastcall LHMatrix::SetInverse(const LHMatrix& r)
+void __fastcall LHMatrix::SetInverse(const LHMatrix& other)
 {
-	Invert(*this, r);
+	LHMATRIX_INVERT(*this, other);
 }
 
 void LHMatrix::SetInverse()
 {
 	LHMatrix copy = *this;
-	Invert(*this, copy);
+	LHMATRIX_INVERT(*this, copy);
+}
+
+void LHMatrix::NormaliseMatrixOnly()
+{
+	float scale = (InverseSquareRoot(_11 * _11 + _12 * _12 + _13 * _13));
+	_11 *= scale;
+	_12 *= scale;
+	_13 *= scale;
+	scale = (InverseSquareRoot(_21 * _21 + _22 * _22 + _23 * _23));
+	_21 *= scale;
+	_22 *= scale;
+	_23 *= scale;
+	scale = (InverseSquareRoot(_31 * _31 + _32 * _32 + _33 * _33));
+	_31 *= scale;
+	_32 *= scale;
+	_33 *= scale;
+}
+
+void LHMatrix::Print()
+{
+	Report3D("Matrix:%d\n", this);
+	Report3D("   %5.5f, %5.5f, %5.5f\n", _11, _12, _13);
+	Report3D("   %5.5f, %5.5f, %5.5f\n", _21, _22, _23);
+	Report3D("   %5.5f, %5.5f, %5.5f\n", _31, _32, _33);
+	Report3D("   %5.5f, %5.5f, %5.5f\n", _41, _42, _43);
 }

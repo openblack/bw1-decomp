@@ -4748,7 +4748,7 @@ Lionhead/LH3DLib/development/LH3DSmoke.cpp:
 Lionhead/LH3DLib/development/LHMatrix.cpp:
 	.text       start:0x007EA7A0 end:0x007EB540
 	.rdata      start:0x00992AAC end:0x00992AB0
-	.data       start:0x00C26024 end:0x00C2604C
+	.data       start:0x00C26024 end:0x00C2604B
 
 Lionhead/LH3DLib/development/PhysOb.cpp:
 	.text       start:0x007EB540 end:0x007EE5C0
