@@ -680,8 +680,8 @@ bool32_t Spell::ApplyDefaultSpellEffect(const SpellEventInfo& info)
 				if (((Object*)info.Target)->IsEffectReceiver(&values))
 				{
 					((Object*)info.Target)->ApplyEffect(values, false);
-					if (GetMagicInfo()->MagicType == MAGIC_TYPE_HEAL ||
-					    GetMagicInfo()->MagicType == MAGIC_TYPE_HEAL_PU_ONE)
+					if (GetMagicInfo()->GetMagicType() == MAGIC_TYPE_HEAL ||
+					    GetMagicInfo()->GetMagicType() == MAGIC_TYPE_HEAL_PU_ONE)
 					{
 						if (((Object*)info.Target)->IsPoisoned())
 						{
@@ -698,12 +698,12 @@ bool32_t Spell::ApplyDefaultSpellEffect(const SpellEventInfo& info)
 		}
 		if (target != NULL && GetPlayer() != NULL && !IsCreatureCasting())
 		{
-			MAGIC_TYPE             magicType = GetMagicInfo()->MagicType;
+			MAGIC_TYPE             magicType = GetMagicInfo()->GetMagicType();
 			DETECTED_PLAYER_ACTION action = CreatureMimicState::ComputeDetectedAction(target, magicType, GetPlayer());
 			if (action != DETECTED_PLAYER_ACTION_LAST)
 			{
 				GetPlayer()->ConsiderMakingCreatureMimicPlayer(GetInterfaceStatus(), action, target,
-				                                               GetMagicInfo()->MagicType);
+				                                               GetMagicInfo()->GetMagicType());
 			}
 		}
 		if (GetMagicEffectInfo()->CreatesReactionOnEvent && SpellReaction.Get() == NULL &&
