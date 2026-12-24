@@ -1336,11 +1336,12 @@ void Creature::FinishActionUnsuccessfully(char* reason, bool32_t stop_moving, bo
 void Creature::FinishActionGeneric(bool32_t stop_moving, bool32_t end_actions)
 {
 	StopWhatIAmDoing(stop_moving, end_actions);
-	if (mind->agenda.SubActionAgenda.Partner != NULL)
+	Creature* partner = mind->agenda.SubActionAgenda.Partner;
+	if (partner != NULL)
 	{
 		mind->IsDemobilised = false;
 		mind->agenda.SubActionAgenda.Partner = NULL;
-		FinishActionUnsuccessfully("Stopping because my partner told me to", true, true);
+		partner->FinishActionUnsuccessfully("Stopping because my partner told me to", true, true);
 	}
 }
 
