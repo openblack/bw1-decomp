@@ -39,6 +39,11 @@
 #include "Temple.h"            /* For class Temple */
 #include "alexmfc.h"           /* For struct SetupBox */
 
+#if defined(VERSION_BW1W130)
+#include <P5/P5dll.h>    /* For CP5DLL */
+#include <P5/P5Motion.h> /* For nXPos, nYPos */
+#endif
+
 #define TEMPLE_ROOM_SCROLL_TEXTURE_PATH  "Data\\Textures\\ChallengeScroll.raw"
 #define TEMPLE_ROOM_SCROLL_VISIBLE_LINES 24
 #define TEMPLE_ROOM_SCROLL_CENTRE        128.0f
@@ -53,10 +58,6 @@
 bool ProcessGestureOrKey(wchar_t* text, float text_scale, float scale, float text_size, float shadow_offset, float left,
                          float top, float fade_top, float right, float box_bottom, float fade_bottom, float bottom,
                          float z, float& y, float& height, LH3DColor& colour, LH3DColor& shadow_colour);
-
-// Inliner IL size: 108
-// BW1W120 inlined BW1M119 inlined
-inline void ToBoxFraction(LHPoint& point, const LHPoint& box_min, const LHPoint& box_max);
 
 // BW1W120 00e36114 BW1M119 01b83a40
 static int ScrollOffset;
@@ -591,21 +592,17 @@ void TempleRoom::PreDraw()
 	}
 }
 
-inline void ToBoxFraction(LHPoint& point, const LHPoint& box_min, const LHPoint& box_max)
-{
-	point.x = (point.x - box_min.x) / (box_max.x - box_min.x);
-	point.y = (point.y - box_min.y) / (box_max.y - box_min.y);
-	point.z = (point.z - box_min.z) / (box_max.z - box_min.z);
-}
-
 void TempleRoom::Draw()
 {
 	CurrentHitSubMesh = inner_room->Draw(false, ControlDrawData, NumControls);
 	SubmeshNameData* subMeshNames = reinterpret_cast<SubmeshNameData*>(inner_room->Mesh->GetNameData());
-	LHPoint          boxMin = subMeshNames->Names[CurrentHitSubMesh].BoxMin;
-	LHPoint          boxMax = subMeshNames->Names[CurrentHitSubMesh].BoxMax;
+	SubmeshName&     subMesh = subMeshNames->Names[CurrentHitSubMesh];
+	LHPoint          boxMin = subMesh.BoxMin;
+	LHPoint          boxMax = subMesh.BoxMax;
 	HitUV = LH3DMesh::g_local_point;
-	ToBoxFraction(HitUV, boxMin, boxMax);
+	HitUV.x = (HitUV.x - boxMin.x) / (boxMax.x - boxMin.x);
+	HitUV.y = (HitUV.y - boxMin.y) / (boxMax.y - boxMin.y);
+	HitUV.z = (HitUV.z - boxMin.z) / (boxMax.z - boxMin.z);
 	if (MouseState == TEMPLE_ROOM_MOUSE_IDLE)
 	{
 		if (HitSubMesh != CurrentHitSubMesh)
@@ -616,13 +613,26 @@ void TempleRoom::Draw()
 	}
 	HitLocalPoint = LH3DMesh::g_local_point;
 	HandPos = LH3DMesh::g_world_point;
-	LHCoord cursor = LHSystem::GetMouse().Pos();
+	int mouseX;
+	int mouseY;
+#if defined(VERSION_BW1W130)
+	if (LHSystem::GloveActive)
+	{
+		mouseX = nXPos;
+		mouseY = nYPos;
+	}
+	else
+#endif
+	{
+		mouseX = LHSystem::GetMouse().Pos().X();
+		mouseY = LHSystem::GetMouse().Pos().Y();
+	}
 	float   distance;
 	float   angle;
 	float   height;
 	bool    onFloor;
 	LHPoint point;
-	if (camera->RayCast(cursor.x, cursor.y, inner_room, &distance, &angle, &height, &onFloor, &point) && onFloor)
+	if (camera->RayCast(mouseX, mouseY, inner_room, &distance, &angle, &height, &onFloor, &point) && onFloor)
 	{
 		HandPos = point;
 		HandUp = camera->HitNormal;
@@ -698,14 +708,14 @@ bool32_t TempleRoom::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message)
 	}
 	SetupBox::Showing = showing;
 	bool32_t blocked = SetupBox::Showing && SetupBox::GetCurrentActiveBox() != NULL;
-	int      held;
+	bool32_t doubleClick = false;
 	if (GGame::g_game->help_system != NULL)
 	{
 		if (GGame::g_game->help_system->WideScreen)
 		{
 			blocked = true;
 		}
-		if (!blocked)
+		if (!GGame::g_game->help_system->WideScreen && !blocked)
 		{
 			switch (message)
 			{
@@ -726,36 +736,29 @@ bool32_t TempleRoom::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message)
 				{
 					MouseState = TEMPLE_ROOM_MOUSE_OFF_CONTROL;
 				}
-				held = MouseHeld;
 				break;
 			case INTERFACE_MESSAGE_TYPES_MOVE_BUTTON_RELEASED:
 			case INTERFACE_MESSAGE_TYPES_APPLY_BUTTON_RELEASED:
 				MouseHeld = false;
 				MouseState = TEMPLE_ROOM_MOUSE_IDLE;
-				held = MouseHeld;
 				break;
 			case INTERFACE_MESSAGE_TYPES_MOVE_BUTTON_DOUBLE_CLICK:
-				held = 2;
-				break;
-			default:
-				held = MouseHeld;
+				doubleClick = true;
 				break;
 			}
 		}
-		else
+		if (blocked)
 		{
 			MouseHeld = false;
 			ScrollState = 0;
 			MouseState = TEMPLE_ROOM_MOUSE_IDLE;
-			held = 0;
 		}
 	}
-	else
-	{
-		held = blocked ? 0 : MouseHeld;
-	}
-	camera->Update(inner_room, LH3DTech::g_delta_time * 0.001f, held, blocked ? 0 : ScrollState, coord,
-	               MouseState == TEMPLE_ROOM_MOUSE_OFF_CONTROL);
+	camera->Update(inner_room, LH3DTech::g_delta_time * 0.001f,
+	               blocked       ? 0
+	               : doubleClick ? 2
+	                             : MouseHeld,
+	               blocked ? 0 : ScrollState, coord, MouseState == TEMPLE_ROOM_MOUSE_OFF_CONTROL);
 	return true;
 }
 
