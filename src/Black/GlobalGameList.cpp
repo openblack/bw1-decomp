@@ -10,6 +10,7 @@
 #include "FootpathFinder.h" /* For GFootpathFinder::GameTurnProcess */
 #include "Game.h"           /* For GGame */
 #include "GameOSFile.h"     /* For GameOSFile */
+#include "MagicFireBall.h"  /* For MagicFireBall */
 #include "PuzzleGame.h"     /* For PuzzleGame::AppliedMapPos */
 #include "Script.h"         /* For GScript::DeleteAllScriptCreatedGameThings */
 #include "Waterfall.h"      /* For GWaterfall::DesignedWaterFallNeedsReset */
