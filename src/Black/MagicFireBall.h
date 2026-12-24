@@ -31,6 +31,40 @@ public:
 
 	// Override methods
 
+	// BW1W120 00682a40 BW1M119 01407700
+	virtual bool32_t IsTuggable() { return false; }
+	// BW1W120 00682a50 BW1M119 01407740
+	virtual MagicFireBall* IsMagicFireBall() { return this; }
+	// BW1W120 00682a60 BW1M119 01407780
+	virtual bool InteractsWithPhysicsObjects() { return false; }
+	// BW1W120 00682a70 BW1M119 014077d0
+	virtual bool32_t CanBecomeAPhysicsObject() { return false; }
+	// BW1W120 00682a80 BW1M119 01407820
+	virtual bool32_t CanBePickedUpByCreature(Creature* creature) { return false; }
+	// BW1W120 00682a90 BW1M119 01407870
+	virtual bool32_t CanBeSetOnFire(Creature* creature) { return false; }
+	// BW1W120 00682aa0 BW1M119 014078c0
+	virtual bool32_t CanBeStompedOnByCreature(Creature* creature) { return false; }
+	// BW1W120 00682ab0 BW1M119 01407910
+	virtual bool32_t CanBeThrownByCreature(Creature* creature) { return false; }
+	// BW1W120 00682ac0 BW1M119 01407960
+	virtual bool32_t CanBePutInAStoragePit(Creature* creature) { return false; }
+	// BW1W120 00682ad0 BW1M119 014079b0
+	virtual bool32_t CanBeDestroyedByStoning(Creature* creature) { return false; }
+	// BW1W120 00682ae0 BW1M119 01407a00
+	virtual bool32_t CanBeStonedAndEatenByCreature(Creature* creature) { return false; }
+	// BW1W120 00682af0 BW1M119 01407a60
+	virtual bool32_t CanBeExaminedByCreature(Creature* creature) { return false; }
+	// BW1W120 00682b00 BW1M119 01407ab0
+	virtual bool32_t CanBeFoughtByCreature(Creature* creature) { return false; }
+	// BW1W120 00682b10 BW1M119 01407b00
+	virtual bool32_t CanActAsAContainer(Creature* creature) { return false; }
+	// BW1W120 00682b20 BW1M119 01407b50
+	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* coords) { return 0; }
+	// BW1W120 00682b30 BW1M119 01407ba0
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_MAGIC_FIREBALL; }
+	// BW1W120 00682b40 BW1M119 01407be0
+	virtual char* GetDebugText() { return "FireBall:"; }
 	// BW1W120 00682be0 BW1M119 014072a0
 	virtual ~MagicFireBall();
 	// BW1W120 00682c30 BW1M119 01406ff0
@@ -39,36 +73,10 @@ public:
 	virtual GPlayer* GetPlayer();
 	// BW1W120 00682d20 BW1M119 01406f50
 	virtual float Get2DRadius();
-	// BW1W120 00682b40 BW1M119 01407be0
-	virtual char* GetDebugText();
 	// BW1W120 00683320 BW1M119 01405fc0
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 006832b0 BW1M119 014060b0
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 00682b30 BW1M119 01407ba0
-	virtual uint32_t GetSaveType();
-	// BW1W120 00682a50 BW1M119 01407740
-	virtual MagicFireBall* IsMagicFireBall() { return this; }
-	// BW1W120 00682a80 BW1M119 01407820
-	virtual bool32_t CanBePickedUpByCreature(Creature* creature);
-	// BW1W120 00682a90 BW1M119 01407870
-	virtual bool32_t CanBeSetOnFire(Creature* creature);
-	// BW1W120 00682aa0 BW1M119 014078c0
-	virtual bool32_t CanBeStompedOnByCreature(Creature* creature);
-	// BW1W120 00682ab0 BW1M119 01407910
-	virtual bool32_t CanBeThrownByCreature(Creature* creature);
-	// BW1W120 00682ac0 BW1M119 01407960
-	virtual bool32_t CanBePutInAStoragePit(Creature* creature);
-	// BW1W120 00682ad0 BW1M119 014079b0
-	virtual bool32_t CanBeDestroyedByStoning(Creature* creature);
-	// BW1W120 00682ae0 BW1M119 01407a00
-	virtual bool32_t CanBeStonedAndEatenByCreature(Creature* creature);
-	// BW1W120 00682af0 BW1M119 01407a60
-	virtual bool32_t CanBeExaminedByCreature(Creature* creature);
-	// BW1W120 00682b00 BW1M119 01407ab0
-	virtual bool32_t CanBeFoughtByCreature(Creature* creature);
-	// BW1W120 00682b10 BW1M119 01407b00
-	virtual bool32_t CanActAsAContainer(Creature* creature);
 	// BW1W120 00682d30 BW1M119 01406ef0
 	virtual float GetHeight();
 	// BW1W120 00682d10 BW1M119 01406fb0
@@ -85,18 +93,10 @@ public:
 	virtual bool32_t ValidForPlaceInHand(GInterfaceStatus* status);
 	// BW1W120 00682e80 BW1M119 014068e0
 	virtual bool32_t InterfaceSetInMagicHand(GInterfaceStatus* status);
-	// BW1W120 00682a40 BW1M119 01407700
-	virtual bool32_t IsTuggable() { return false; }
 	// BW1W120 00682e40 BW1M119 01406b70
 	virtual uint32_t InterfaceValidToTap(GInterfaceStatus* status);
 	// BW1W120 00682e50 BW1M119 01406a30
 	virtual uint32_t InterfaceTap(GInterfaceStatus* status);
-	// BW1W120 00682a60 BW1M119 01407780
-	virtual bool InteractsWithPhysicsObjects() { return false; }
-	// BW1W120 00682a70 BW1M119 014077d0
-	virtual bool32_t CanBecomeAPhysicsObject();
-	// BW1W120 00682b20 BW1M119 01407b50
-	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* coords);
 
 	// Constructors
 
