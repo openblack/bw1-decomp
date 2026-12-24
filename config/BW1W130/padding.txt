@@ -1118,6 +1118,27 @@
 0x004749E2 copy_run 0x00473F14  # CPUCheck
 0x00474A06 copy_run 0x004749E2  # CPUCheck
 0x004C5C93 padding_bytes 005f5e5d33c05b83e9cbf8ffff  # CreatureActionOpinions
+0x004C5CBB call_rel32 0x00403C49  # CreatureActionOpinions
+0x004C5CE5 copy_run 0x004C5CBB  # CreatureActionOpinions
+0x004C5D1B call_rel32 0x00403C49  # CreatureActionOpinions
+0x004C5D74 jmp_run 0x004C5D1B  # CreatureActionOpinions
+0x004C5DD9 jmp_run 0x004C5D74  # CreatureActionOpinions
+0x004C5E49 copy_run 0x004C5DD9  # CreatureActionOpinions
+0x004C5EB7 jmp_run 0x004C5E49  # CreatureActionOpinions
+0x004C5F29 copy_run 0x004C5EB7  # CreatureActionOpinions
+0x004C5F79 jmp_run 0x004C5F29  # CreatureActionOpinions
+0x004C5FFA call_indirect 0x008AE8A0  # CreatureActionOpinions: __imp__timeSetEvent@20
+0x004C608A call_indirect 0x008AE95C  # CreatureActionOpinions: __imp__BinkSetSoundOnOff@8
+0x004C6162 copy_run 0x004C608A  # CreatureActionOpinions
+0x004C6212 jmp_run 0x004C6162  # CreatureActionOpinions
+0x004C6248 copy_run 0x004C6212  # CreatureActionOpinions
+0x004C62E1 copy_run 0x004C6248  # CreatureActionOpinions
+0x004C6389 copy_run 0x004C62E1  # CreatureActionOpinions
+0x004C642B call_rel32 0x00403C49  # CreatureActionOpinions
+0x004C64A5 copy_run 0x004C642B  # CreatureActionOpinions
+0x004C6525 copy_run 0x004C64A5  # CreatureActionOpinions
+0x004C65A5 copy_run 0x004C6525  # CreatureActionOpinions
+0x004C6625 copy_run 0x004C65A5  # CreatureActionOpinions
 0x004C6703 padding_bytes 00c20400d90598f38a00c20400  # CreatureActionOpinions
 0x004C672B call_rel32 0x00403C49  # CreatureDecideAction
 0x004C67D6 jmp_run 0x004C672B  # CreatureDecideAction

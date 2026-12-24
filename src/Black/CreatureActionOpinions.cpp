@@ -1,5 +1,3 @@
-#include "MapCellConstants.h"
-#include "CreatureAttitudeConstants.h"
 #include "GameTimeConstants.h"
 
 #include "ColourConstants.h"      /* For White */
@@ -12,9 +10,48 @@
 #include "InterfaceStatus.h"      /* For struct GInterfaceStatus */
 #include "Town.h"                 /* For struct Town */
 #include "Utils.h"                /* For GUtils::GetDistanceInMetres */
-#include "MapCoordsMeters.h"      /* For MapCoords::MetersX */
 
+#include <assert.h> /* For static_assert */
 #include <minmax.h>
+
+#define NUM_CREATURE_ACTION_SAMPLES 20
+
+struct CreatureActionSampleStack
+{
+	float    Samples[NUM_CREATURE_ACTION_SAMPLES]; /* 0x0 */
+	uint32_t NextSlot;                             /* 0x50 */
+	uint32_t Size;
+
+	// Non-virtual methods
+
+	// BW1W120 inlined BW1M119 null
+	void Clear()
+	{
+		NextSlot = 0;
+		Size = 0;
+	}
+	// BW1W120 inlined BW1M119 null
+	float& GetNth(unsigned long n)
+	{
+		long index = NextSlot - 1 - n;
+		if (index < 0)
+		{
+			index += NUM_CREATURE_ACTION_SAMPLES;
+		}
+		return Samples[index];
+	}
+};
+static_assert(sizeof(CreatureActionSampleStack) == 0x58, "Data type is of wrong size");
+
+struct CreatureActionSamples
+{
+	CreatureActionSampleStack Stacks[NUM_CREATURE_ACTIONS];
+
+	// Constructors
+
+	// BW1W120 004c3a50 BW1M119 null
+	CreatureActionSamples();
+};
 
 CreatureActionOpinions::CreatureActionOpinions(const CreatureInfo* info)
 {
@@ -54,13 +91,20 @@ void Creature::UpdateActionPriority()
 	}
 }
 
-#ifndef VERSION_BW1W100
-const float InverseHomeRange = 0.004f;
-#endif // VERSION_BW1W100
-const float InverseNumDangerousSpells = 1.0f / MAGIC_TYPE_LAST;
-const float NeglectedTime = 120.0f;
-
-#ifndef VERSION_BW1W100
+CreatureActionSamples::CreatureActionSamples()
+{
+	for (int i = 0; i < NUM_CREATURE_ACTIONS; i++)
+	{
+		Stacks[i].Clear();
+	}
+	for (int action = 0; action < NUM_CREATURE_ACTIONS; action++)
+	{
+		for (uint32_t n = 0; n < NUM_CREATURE_ACTION_SAMPLES; n++)
+		{
+			Stacks[action].GetNth(n) = 0.0f;
+		}
+	}
+}
 
 void Creature::ConsiderSamplingWeighting(CREATURE_ACTION action, float weight) {}
 
@@ -100,7 +144,7 @@ float Creature::HowNearIsHome(CreaturePlan& plan)
 {
 	float distance = GUtils::GetDistanceInMetres(Pos, HomePos);
 	distance = min(distance, 250.0f);
-	return (1.0f - distance * InverseHomeRange) * 2.0f - 1.0f;
+	return (1.0f - distance / 250.0f) * 2.0f - 1.0f;
 }
 
 float Creature::HowDangerousIsObject(CreaturePlan& plan)
@@ -152,7 +196,7 @@ float Creature::HowManyDangerousSpellsOpponentKnows(CreaturePlan& plan)
 			{
 				known += opponent->mind->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_MAGIC, spell);
 			}
-			return known * InverseNumDangerousSpells;
+			return known / (float)MAGIC_TYPE_LAST;
 		}
 	}
 	return 0.0f;
@@ -225,7 +269,7 @@ float Creature::HowAbusiveIsPlayer(CreaturePlan& plan)
 float Creature::HowNeglectfulIsPlayer(CreaturePlan& plan)
 {
 	float neglect =
-		mind->AttitudeToPlayer.TicksSinceAttention / GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(NeglectedTime);
+		mind->AttitudeToPlayer.TicksSinceAttention / GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(120.0f);
 	CLAMP(neglect, 0.0f, 1.0f);
 	return neglect;
 }
@@ -240,10 +284,13 @@ float Creature::HowNearIsCamera(CreaturePlan& plan)
 	if (GetPlayer() != NULL)
 	{
 		LHPoint   cameraPos = GetNearestCameraInterfaceStatus()->GetCameraPos();
-		MapCoords camera(cameraPos.x, cameraPos.z);
-		float     distance = GUtils::GetDistanceInMetres(Pos, camera);
+		MapCoords camera;
+		camera.SetX(cameraPos.x);
+		camera.SetZ(cameraPos.z);
+		camera.SetAltitude(0.0f);
+		float distance = GUtils::GetDistanceInMetres(Pos, camera);
 		distance = min(distance, 250.0f);
-		return 1.0f - distance * InverseHomeRange;
+		return 1.0f - distance / 250.0f;
 	}
 	return 0.0f;
 }
@@ -327,4 +374,3 @@ float Creature::HowInterestingIsPlayer(CreaturePlan& plan)
 {
 	return mind->AttitudeToPlayer.Interest;
 }
-#endif // VERSION_BW1W100
