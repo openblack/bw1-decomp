@@ -121,7 +121,15 @@ struct CameraModeNew2Controller
 	// BW1W120 inlined BW1M119 null
 	float GetPitch(const LHPoint& origin, const LHPoint& focus)
 	{
-		return -atan360(origin.GetDistance2D(focus), origin.y - focus.y);
+		LHPoint away = origin - focus;
+		float   distance = sqrt(away.x * away.x + away.z * away.z);
+		return -atan360(distance, origin.y - focus.y);
+	}
+	// BW1W120 inlined BW1M119 null
+	void ResetFlyBlend()
+	{
+		FlyBlend = 0.0f;
+		AutoPitch = false;
 	}
 	// BW1W120 00451c50 BW1M119 null
 	void ResetParams();
