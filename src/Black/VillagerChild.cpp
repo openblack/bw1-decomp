@@ -74,14 +74,6 @@ uint32_t Villager::ChildGotoCreche()
 	return false;
 }
 
-// BW1W120 inlined BW1M119 inlined
-static inline void OffsetPoint(LHPoint& point, float x, float y, float z)
-{
-	point.x += x;
-	point.y += y;
-	point.z += z;
-}
-
 // BW1W120 00757a50 BW1M119 0102d690
 void GetNextDstPromemade(Creche* creche, long& state, MapCoords* dst, const MapCoords& pos)
 {
@@ -139,7 +131,7 @@ void GetNextDstPromemade(Creche* creche, long& state, MapCoords* dst, const MapC
 	{
 		LHPoint point;
 		creche->Game3dObject->GetExtraPos(index, &point);
-		OffsetPoint(point, GAME_FLOAT_RAND(144, 1.0f) - 0.5f, 0.0f, GAME_FLOAT_RAND(144, 1.0f) - 0.5f);
+		point.Add(GAME_FLOAT_RAND(144, 1.0f) - 0.5f, 0.0f, GAME_FLOAT_RAND(144, 1.0f) - 0.5f);
 		*dst = MapCoords(point);
 	}
 	else

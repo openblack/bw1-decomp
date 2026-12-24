@@ -143,6 +143,14 @@ struct LHPoint
 		y += other.y;
 		z += other.z;
 	}
+	// Inliner IL size: <= 40, always inlined and never charged
+	// BW1W120 inlined BW1M119 inlined
+	void Add(float x, float y, float z)
+	{
+		this->x += x;
+		this->y += y;
+		this->z += z;
+	}
 	// BW1W120 007ff0c0 BW1M119 01016330 (LHCombined Release)
 	void Mul(float rhs)
 	{
