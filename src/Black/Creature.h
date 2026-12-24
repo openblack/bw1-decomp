@@ -111,6 +111,19 @@
 #define CREATURE_FIGHT_MIN_HEIGHT_RATIO                   0.5f
 #define CREATURE_FIGHT_MAX_HEIGHT_RATIO                   2.0f
 
+#ifdef VERSION_BW1WCI
+#define CREATURE_FOOD_POT_VALUE                  250.0f
+#define CREATURE_CREATED_POT_FOOD                100
+#define CREATURE_CREATED_POT_SCALE               2.55f
+#define CREATURE_THROW_EGG_HEIGHT                8.0f
+#define CREATURE_DICE_WINNING_ROLL               6
+#define CREATURE_DICE_REACTION_WEIGHTS           10
+#define CREATURE_PLANNED_BUILDING_CLEARANCE      5.0f
+#define CREATURE_PLANNED_BUILDING_APPROACH_SCALE 1.5f
+#define CREATURE_PLANNED_BUILDING_TURN_THRESHOLD 0.1f
+#define CREATURE_KICK_POSITION_TOLERANCE         1.0f
+#endif
+
 enum CREATURE_RESPONSE
 {
 	CREATURE_RESPONSE_ACCEPT,
@@ -166,6 +179,9 @@ class CreatureSpeechItem;
 class Dance;
 struct EffectNumbers;
 class EffectValues;
+#ifdef VERSION_BW1WCI
+class GAbodeInfo;
+#endif
 class GAlignment;
 class GArena;
 struct GatheringText;
@@ -193,6 +209,9 @@ struct MusicMoodPacket;
 struct PSysProcessInfo;
 struct PhysOb;
 class PhysicsObject;
+#ifdef VERSION_BW1WCI
+class PlannedAbode;
+#endif
 struct RPHolder;
 class Reaction;
 struct SnapshotData
@@ -411,9 +430,9 @@ public:
 	float                   AutoScaleValue;
 	MapCoords               GoNearStartPos;
 #ifdef VERSION_BW1WCI
-	uint32_t ci_field_0x119c;
-	bool32_t Navigation;
-	bool32_t HasYoung;
+	PlannedAbode* PlannedBuilding;
+	bool32_t      Navigation;
+	bool32_t      HasYoung;
 #endif
 	TattooInfo                        Tattoos[0x8];
 	uint32_t*                         TattooData;
@@ -2163,12 +2182,18 @@ public:
 	// BW1W120 00508b40 BW1M119 01294b70
 	int AbortEat();
 #ifdef VERSION_BW1WCI
+	// BW1WCI 00489f20 BW1MCI119 011eac60
+	bool32_t FindInfoAndPosForAbode(Town* town, GAbodeInfo** info, MapCoords* pos);
+	// BW1WCI 0048a070 BW1MCI119 011ea960
+	bool32_t FindInfoAndPosForCivicBuilding(Town* town, GAbodeInfo** info, MapCoords* pos);
 	// BW1WCI 005133c0 BW1MCI119 012c39b0
 	int SubStateInitiateCastPlannedAbode();
 	// BW1WCI 00513430 BW1MCI119 012c3870
 	int SubStatePerformCastPlannedAbode();
 	// BW1WCI 00513500 BW1MCI119 012c37e0
 	int SubStateFinishCastPlannedAbode();
+	// BW1WCI 005184e0 BW1MCI119 012bae60
+	LHPoint GetKickPos(GameThingWithPos* object, LHPoint& target);
 	// BW1WCI 005185f0 BW1MCI119 012bacd0
 	int SubStateInitiateGoToOtherSideOfObject();
 	// BW1WCI 00518690 BW1MCI119 012ba980

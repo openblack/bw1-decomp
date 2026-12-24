@@ -56,6 +56,9 @@
 #include "Object.h"
 #include "OneOffSpellSeed.h"
 #include "PSysProperties.h"
+#ifdef VERSION_BW1WCI
+#include "PlannedAbode.h"
+#endif
 #include "Player.h"
 #include "Pot.h"
 #include "PotInfo.h"
@@ -116,14 +119,6 @@
 #define CREATURE_DANCE_LOOK_AT_RANGE           0.1f
 #define CREATURE_COMMUNICATE_FEEDBACK_SECONDS  10.0f
 #define CREATURE_COMMUNICATE_SUPPRESS_SECONDS  60.0f
-#ifdef VERSION_BW1WCI
-#define CREATURE_FOOD_POT_VALUE        250.0f
-#define CREATURE_CREATED_POT_FOOD      100
-#define CREATURE_CREATED_POT_SCALE     2.55f
-#define CREATURE_THROW_EGG_HEIGHT      8.0f
-#define CREATURE_DICE_WINNING_ROLL     6
-#define CREATURE_DICE_REACTION_WEIGHTS 10
-#endif
 // BW1W120 008d1664 BW1M119 0161d6c4
 const float TransportSeconds = 2.0f;
 #define CREATURE_TRANSPORT_HOME_FIZZ_SECONDS    2.0f
@@ -667,6 +662,26 @@ int Creature::SubStateInitiateCastPlannedAbode()
 	{
 		TurnsUntilNextStateChange =
 			GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(mind->agenda.SubActionAgenda.GetFloatArgument());
+		return CREATURE_SUB_STATE_RESULT_FINISHED;
+	}
+	return CREATURE_SUB_STATE_RESULT_CONTINUE;
+}
+
+int Creature::SubStatePerformCastPlannedAbode()
+{
+	if (physical->Creature3d->MoveState == LH3D_CREATURE_STATE_DO_STATIC)
+	{
+		long duration =
+			GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(mind->agenda.SubActionAgenda.GetFloatArgument());
+		PlannedAbode* target = PlannedBuilding;
+		LHPoint       handPos;
+		physical->Creature3d->FillAverageHandPos(handPos);
+		MapCoords pos;
+		pos.Set(handPos);
+		GParticleContainer* beam = GParticleContainer::CreateSpotVisualWithSpecifiedDuration(
+			pos, SPOT_VISUAL_MAGIC_BEAM, 1.0f, duration, this);
+		beam->AddTarget(target);
+		TurnsUntilNextStateChange = duration;
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	}
 	return CREATURE_SUB_STATE_RESULT_CONTINUE;
@@ -2039,7 +2054,6 @@ int Creature::SubStateInitiateDanceDuringEditing()
 	return CREATURE_SUB_STATE_RESULT_FAILURE;
 }
 
-#ifndef VERSION_BW1WCI
 int Creature::SubStatePerformDance()
 {
 	MapCoords dancePos;
@@ -2172,7 +2186,6 @@ int Creature::SubStatePerformDance()
 	}
 	return CREATURE_SUB_STATE_RESULT_CONTINUE;
 }
-#endif
 
 int Creature::SubStateInitiatePracticeDance()
 {
@@ -2563,6 +2576,53 @@ int Creature::SubStatePerformObserveObject()
 	mind->ObjectsInspected.Inspected[mind->agenda.SubActionAgenda.GetIntegerArgument()] = true;
 	return CREATURE_SUB_STATE_RESULT_FINISHED;
 }
+
+#ifdef VERSION_BW1WCI
+LHPoint Creature::GetKickPos(GameThingWithPos* object, LHPoint& target)
+{
+	LHPoint pos = object->Pos.GetLHPoint();
+	LHPoint direction = target - pos;
+	direction.Normalize();
+	LHPoint kickPos = pos - direction * Get2DRadius();
+	return kickPos;
+}
+
+int Creature::SubStateInitiateGoToOtherSideOfObject()
+{
+	physical->Creature3d->SetRequiredSpeed(GetInfo()->RunSpeed);
+	GameThingWithPos* object = mind->agenda.SubActionAgenda.GetObjectArgument()->GetPointer();
+	LHPoint           pos = GetKickPos(object, mind->agenda.PosToRunAwayFrom.GetLHPoint());
+	switch (StartMovingToPoint(NULL, pos, Get2DRadius() + object->Get2DRadius(), 0.0f))
+	{
+	case 0:
+	case 2:
+		return CREATURE_SUB_STATE_RESULT_FINISHED;
+	case 3:
+		return CREATURE_SUB_STATE_RESULT_FINISHED;
+	}
+	return CREATURE_SUB_STATE_RESULT_FINISHED;
+}
+
+int Creature::SubStatePerformGoToOtherSideOfObject()
+{
+	physical->Creature3d->SetRequiredSpeed(GetInfo()->RunSpeed);
+	GameThingWithPos* object = mind->agenda.SubActionAgenda.GetObjectArgument()->GetPointer();
+	LHPoint           pos = GetKickPos(object, mind->agenda.PosToRunAwayFrom.GetLHPoint());
+	LHPoint           delta = Pos.GetLHPoint() - pos;
+	float             distance = delta.GetNormSq();
+	if (distance < Get2DRadius() + object->Get2DRadius() + CREATURE_KICK_POSITION_TOLERANCE &&
+	    !physical->Creature3d->IsMoving())
+		return CREATURE_SUB_STATE_RESULT_FINISHED;
+	switch (StartMovingToPoint(NULL, pos, Get2DRadius() + object->Get2DRadius(), 0.0f))
+	{
+	case 0:
+	case 2:
+	case 3:
+		return CREATURE_SUB_STATE_RESULT_FINISHED;
+	}
+	return CREATURE_SUB_STATE_RESULT_CONTINUE;
+}
+#endif
 
 int Creature::SubStatePerformFollowInterestingObject()
 {
@@ -3831,6 +3891,96 @@ int Creature::SubStateInitiateRespondToDice()
 			}
 			return physical->Creature3d->StartIndividualAction(action) ? CREATURE_SUB_STATE_RESULT_FINISHED
 			                                                           : CREATURE_SUB_STATE_RESULT_CONTINUE;
+		}
+	}
+	return CREATURE_SUB_STATE_RESULT_FAILURE;
+}
+
+int Creature::SubStatePerformCreatePlannedAbode()
+{
+	CreatureBelief* belief = mind->agenda.CurrentPlan.ActivityObject;
+	if (belief != NULL && belief->GetPointer() != NULL)
+	{
+		Town* town = dynamic_cast<Town*>(belief->GetPointer());
+		if (town != NULL)
+		{
+			GAbodeInfo* info;
+			MapCoords   pos;
+			if (FindInfoAndPosForAbode(town, &info, &pos))
+			{
+				PlannedBuilding = PlannedAbode::Create(pos, info, town, 0.0f, 1.0f);
+				return CREATURE_SUB_STATE_RESULT_FINISHED;
+			}
+		}
+	}
+	return CREATURE_SUB_STATE_RESULT_FAILURE;
+}
+
+int Creature::SubStatePerformCreatePlannedCivicBuilding()
+{
+	CreatureBelief* belief = mind->agenda.CurrentPlan.ActivityObject;
+	if (belief != NULL && belief->GetPointer() != NULL)
+	{
+		Town* town = dynamic_cast<Town*>(belief->GetPointer());
+		if (town != NULL)
+		{
+			GAbodeInfo* info;
+			MapCoords   pos;
+			if (FindInfoAndPosForCivicBuilding(town, &info, &pos))
+			{
+				PlannedBuilding = PlannedAbode::Create(pos, info, town, 0.0f, 1.0f);
+				return CREATURE_SUB_STATE_RESULT_FINISHED;
+			}
+		}
+	}
+	return CREATURE_SUB_STATE_RESULT_FAILURE;
+}
+
+int Creature::SubStateInitiateGoNearPlannedObject()
+{
+	if (PlannedBuilding != NULL)
+	{
+		if (physical->Creature3d->IsPerformingBodyAction())
+			return CREATURE_SUB_STATE_RESULT_CONTINUE;
+		float   distance = Get2DRadius() * 2.0f + CREATURE_PLANNED_BUILDING_CLEARANCE;
+		LHPoint pos;
+		GLandscape::ConvertMapCoordToLandscapePoint(PlannedBuilding->Pos, pos);
+		StartMovingToPoint(NULL, pos, distance * CREATURE_PLANNED_BUILDING_APPROACH_SCALE, distance);
+		return CREATURE_SUB_STATE_RESULT_FINISHED;
+	}
+	return CREATURE_SUB_STATE_RESULT_FAILURE;
+}
+
+int Creature::SubStateInitiateTurnToFacePlannedObject()
+{
+	if (PlannedBuilding != NULL)
+	{
+		LHPoint direction;
+		direction.x = PlannedBuilding->Pos.MetersX() - Pos.MetersX();
+		direction.y = 0.0f;
+		direction.z = PlannedBuilding->Pos.MetersZ() - Pos.MetersZ();
+		if (range_2d(direction) < CREATURE_PLANNED_BUILDING_TURN_THRESHOLD)
+			return CREATURE_SUB_STATE_RESULT_FINISHED;
+		float heading = heading_from_direction_vector(direction);
+		return physical->StartTurning(heading) ? CREATURE_SUB_STATE_RESULT_FINISHED
+		                                       : CREATURE_SUB_STATE_RESULT_CONTINUE;
+	}
+	return CREATURE_SUB_STATE_RESULT_FAILURE;
+}
+
+int Creature::SubStatePerformAddPlannedObject()
+{
+	if (PlannedBuilding != NULL)
+	{
+		CreatureBelief* belief = mind->agenda.CurrentPlan.ActivityObject;
+		if (belief != NULL && belief->GetPointer() != NULL)
+		{
+			Town* town = dynamic_cast<Town*>(belief->GetPointer());
+			if (town != NULL)
+			{
+				town->AddBuildingSiteNoFixedCheck(PlannedBuilding);
+				return CREATURE_SUB_STATE_RESULT_FINISHED;
+			}
 		}
 	}
 	return CREATURE_SUB_STATE_RESULT_FAILURE;
