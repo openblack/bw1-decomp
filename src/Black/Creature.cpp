@@ -2025,8 +2025,10 @@ void Creature::Update3DCreatureFromAttributes()
 	physical->PreviousFatness = fatness;
 	physical->Creature3d->SetThinFat(fatness * 2.0f - 1.0f);
 	physical->Creature3d->SetEvilGood(alignment->GetValue());
-	LH3DCreature* creature3d = physical->Creature3d;
-	creature3d->SetWeakStrong(CreaturePhysical::ConvertStrengthTo3D(physical->GetStrength(), GetInfo()->CreatureType));
+	const CreatureInfo* info = GetInfo();
+	float               strength = physical->GetStrength();
+	LH3DCreature*       creature3d = physical->Creature3d;
+	creature3d->SetWeakStrong(CreaturePhysical::ConvertStrengthTo3D(strength, info->CreatureType));
 }
 
 bool32_t Creature::CanSeeAnObject(Object* object)
@@ -2166,17 +2168,21 @@ LHPoint Creature::GetFurthestEdgeOfObject(Object* object)
 	GLandscape::ConvertMapCoordToLandscapePoint(object->Pos, point);
 	uint16_t angle =
 		(uint16_t)GUtils::GetAngleFromDXDZ(Pos.WholeX() - object->Pos.WholeX(), Pos.WholeZ() - object->Pos.WholeZ());
-	float x =
-		point.x - GUtils::GetXByAngle(angle, physical->Creature3d->BodyRadius +
-	                                             object->GetScale() *
-	                                                 max(object->Game3dObject->GetMesh()->GetBoundingBox().size.x,
-	                                                     object->Game3dObject->GetMesh()->GetBoundingBox().size.z));
-	float z =
-		point.z - GUtils::GetZByAngle(angle, physical->Creature3d->BodyRadius +
-	                                             object->GetScale() *
-	                                                 max(object->Game3dObject->GetMesh()->GetBoundingBox().size.x,
-	                                                     object->Game3dObject->GetMesh()->GetBoundingBox().size.z));
-	return LHPoint(x, 0.0f, z);
+	float         xRadius = physical->Creature3d->GetBodyRadius();
+	Game3DObject* object3d = object->Game3dObject;
+	float         scale = object->GetScale();
+	LHPoint       result;
+	result.x =
+		point.x - GUtils::GetXByAngle(angle, xRadius + scale * max(object3d->GetMesh()->GetBoundingBox().size.x,
+	                                                               object3d->GetMesh()->GetBoundingBox().size.z));
+	float zRadius = physical->Creature3d->GetBodyRadius();
+	object3d = object->Game3dObject;
+	scale = object->GetScale();
+	result.y = 0.0f;
+	result.z =
+		point.z - GUtils::GetZByAngle(angle, zRadius + scale * max(object3d->GetMesh()->GetBoundingBox().size.x,
+	                                                               object3d->GetMesh()->GetBoundingBox().size.z));
+	return result;
 }
 
 void Creature::UpdateAttitudeToPlayer()
