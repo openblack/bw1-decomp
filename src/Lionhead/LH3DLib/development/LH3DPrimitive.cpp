@@ -32,6 +32,7 @@ float    LH3DPrimitive::g_size_fine_wall = 0.2f;
 float    LH3DPrimitive::g_size_thick_wall = 0.35f;
 bool32_t LH3DPrimitive::g_draw_depth = true;
 
+// BW1W120 00f05188 BW1M119 012bf339 (LHCombined Release)
 bool g_volfx_gj_cover_surface;
 
 int            LH3DPrimitive::g_current_index_primitive;
@@ -50,7 +51,9 @@ LHPlane        LH3DPrimitive::g_clipping_plane_world;
 LHPlane        LH3DPrimitive::g_clipping_plane_camera;
 LHMatrix       LH3DPrimitive::g_froz_wiggle_mat;
 
+// BW1W120 00c392b8 BW1M119 011d0da8 (LHCombined Release)
 float wiggle_speed = 2.0f;
+// BW1W120 00c392bc BW1M119 011d0dac (LHCombined Release)
 float wiggle_amp = 0.02f;
 
 static inline void RotatePointBy(LHPoint* out, const LHPoint& in, const LHMatrix* m)
@@ -2042,6 +2045,7 @@ void LH3DPrimitive::DrawFroz()
 	}
 }
 
+// BW1W120 00f030d8 BW1M119 012bf32c (LHCombined Release)
 LHPoint g_vollightgj_u_dirn(0.0f, 1.0f, 0.0f);
 
 void LH3DPrimitive::DrawVolLightGJ()
@@ -3831,8 +3835,10 @@ void LH3DPrimitive::DrawRefMapMT()
 	}
 }
 
+// BW1W120 00f001f8 BW1M119 012bc448 (LHCombined Release)
 bool32_t l_bool[LH3D_MAX_L_POINTS];
-LHPoint  l_point[LH3D_MAX_L_POINTS];
+// BW1W120 00ef7558 BW1M119 012b37a8 (LHCombined Release)
+LHPoint l_point[LH3D_MAX_L_POINTS];
 
 void LH3DPrimitive::DrawNormals() {}
 
@@ -6365,6 +6371,7 @@ void LH3DPrimitive::DrawUnclipped()
 
 void LH3DPrimitive::StartFrameIncFrozVars()
 {
+	// BW1W120 00ef7548 BW1M119 012b376c (LHCombined Release)
 	static LHPoint angles(0.0f, 0.0f, 0.0f);
 	float          speed = LH3DTech::GetGameTimeInc() * wiggle_speed * 0.001f;
 	angles += LHPoint(speed, speed * 1.1f, speed * 1.3f);
