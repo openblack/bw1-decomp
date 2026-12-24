@@ -29,6 +29,7 @@
 #define MAP_NEUTRAL_ALIGNMENT    0x7f
 #define MAP_CELL_LINE_HEIGHT     0.3f
 #define MAP_CELL_COLLIDE_RADIUS  0.5f
+#define CELLS_TO_METRES(cells)   ((cells) * MetresPerMapCell)
 
 GMap::GMap()
 {
@@ -426,11 +427,14 @@ void MapCell::ShowMapCell(LH3DColor* colour)
 	LH3DColor col = colour ? *colour : LH3DColor(0xff, 0xff, 0xff, 0xff);
 	LHPoint   p0(GetX() * MetresPerMapCell, 0.0f, GetZ() * MetresPerMapCell);
 	LHPoint   p1 = p0;
-	p1.x += MetresPerMapCell;
-	LHPoint p2 = p1;
-	p2.z += MetresPerMapCell;
-	LHPoint p3 = p2;
-	p3.x = p0.x;
+	p1.x += CELLS_TO_METRES(1);
+	p1.z += CELLS_TO_METRES(0);
+	LHPoint p2 = p0;
+	p2.x += CELLS_TO_METRES(1);
+	p2.z += CELLS_TO_METRES(1);
+	LHPoint p3 = p0;
+	p3.x += CELLS_TO_METRES(0);
+	p3.z += CELLS_TO_METRES(1);
 	p0.y = LH3DIsland::GetAltitude(p0) + MAP_CELL_LINE_HEIGHT;
 	p1.y = LH3DIsland::GetAltitude(p1) + MAP_CELL_LINE_HEIGHT;
 	p2.y = LH3DIsland::GetAltitude(p2) + MAP_CELL_LINE_HEIGHT;
