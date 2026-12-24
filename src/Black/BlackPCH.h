@@ -91,8 +91,6 @@ inline void BlackPCHCodeAfterBaseInfo(float* values)
 	values[0] += values[1];
 	values[0] += values[1];
 	values[0] += values[1];
-	values[0] += values[1];
-	values[0] += values[1];
 }
 
 #include <chlasm/AllMeshes.h>
@@ -397,20 +395,13 @@ enum BLACK_PCH_PADDING
 	BLACK_PCH_PADDING_38,
 	BLACK_PCH_PADDING_39,
 	BLACK_PCH_PADDING_40,
+#if !defined(VERSION_BW1W120) && !defined(VERSION_BW1W130)
 	BLACK_PCH_PADDING_41,
 	BLACK_PCH_PADDING_42,
-#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
-	BLACK_PCH_PADDING_43,
-	BLACK_PCH_PADDING_44,
-	BLACK_PCH_PADDING_45,
-	BLACK_PCH_PADDING_46,
-	BLACK_PCH_PADDING_47,
 #endif
 #ifdef VERSION_BW1WCI
-	BLACK_PCH_PADDING_48,
-	BLACK_PCH_PADDING_49,
-	BLACK_PCH_PADDING_50,
-	BLACK_PCH_PADDING_51,
+	BLACK_PCH_PADDING_43,
+	BLACK_PCH_PADDING_44,
 #endif
 };
 #else

@@ -387,13 +387,6 @@ inline MapCoords::MapCoords(float x, float z, float altitude)
 	this->altitude = altitude;
 }
 
-static inline void MovePoint(LHPoint& point, float x, float y, float z)
-{
-	point.x += x;
-	point.y += y;
-	point.z += z;
-}
-
 static inline float GetHeading(LH3DObject* object)
 {
 	return object->y_angle;
@@ -973,8 +966,7 @@ void GWater::Circle::Draw()
 {
 	if (Drift)
 	{
-		MovePoint(Pos, g_speed * LH3DTech::g_ambient_wind_direction.x, 0.0f,
-		          g_speed * LH3DTech::g_ambient_wind_direction.z);
+		Pos.Add(g_speed * LH3DTech::g_ambient_wind_direction.x, 0.0f, g_speed * LH3DTech::g_ambient_wind_direction.z);
 	}
 	g_sprite_circle->pos.Set(Pos);
 	Age += (long)(LH3DTech::GetGameTimeInc() * AgeSpeed);

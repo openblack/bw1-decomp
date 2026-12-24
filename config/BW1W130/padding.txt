@@ -5692,6 +5692,15 @@
 0x00754454 jmp_run 0x00754435  # UtilsMath
 0x007544F2 jmp_run 0x00754454  # UtilsMath
 0x00754513 jmp_run 0x007544F2  # UtilsMath
+0x0075C69B padding_bytes e993ffffff  # VillagerChild
+0x0075C7C3 padding_bytes d80d28a3a100d91d8cafe300c3  # VillagerChild
+0x0075CA57 padding_bytes 01000000e963fdffff  # VillagerChild
+0x0075CC56 padding_bytes 345e5d8919e9f7fdffff  # VillagerChild
+0x0075CCEB padding_bytes e80968caff  # VillagerChild
+0x0075CD18 padding_bytes ffffb8e9cbffffff  # VillagerChild
+0x0075CE55 padding_bytes e8080000b801e9b8feffff  # VillagerChild
+0x0075CEA8 padding_bytes 5e59c333c05e59c3  # VillagerChild
+0x0075CEF2 padding_bytes 82e1ffff5fb8010000e9a8ffffff  # VillagerChild
 0x0075CF53 padding_bytes 0000005ec2040033e992ffffff  # VillagerCivic
 0x0075D112 padding_bytes 00d80d38a3a100d91de933feffff  # VillagerCivic
 0x0075D16B padding_bytes e88963caff  # VillagerCivic

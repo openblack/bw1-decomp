@@ -1154,7 +1154,7 @@ public:
 	// BW1W120 00757f90 BW1M119 0157b920
 	bool32_t CheckNeedNewAbode();
 	// BW1W120 00758080 BW1M119 0157b850
-	void MoveVillagerToAbode(Abode* abode);
+	bool32_t MoveVillagerToAbode(Abode* abode);
 	// BW1W120 007580d0 BW1M119 0157b7a0
 	uint32_t MakeChildOrphaned(Villager* dead_villager);
 	// BW1W120 00758180 BW1M119 01098ee0
