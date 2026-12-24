@@ -623,16 +623,41 @@ add_relocations:
     type: x86_abs32
     target: '?Definitions@GContainerInfo@@2PAV1@A'
     addend: 0x50
+# The CreatureInfo destructor loop starts one past the end of Infos.
+  - source: 0x00471CC7
+    type: x86_abs32
+    target: '?Infos@CreatureInfo@@2PAV1@A'
+    addend: 0x3CD4
+# The DifferentCreatureInfo destructor loop starts one past the end of Infos.
+  - source: 0x00471DA7
+    type: x86_abs32
+    target: '?Infos@DifferentCreatureInfo@@2PAV1@A'
+    addend: 0x72C
+# Creature::DisplayStatistics loads the address of the desire's Name with LEA.
+  - source: 0x00475264
+    type: x86_abs32
+    target: '?g_CreatureInitialDesireInfos@CreatureInitialDesireInfo@@2PAV1@A'
+    addend: 0x80
 # Game code calls wcsdup by its old name (OLDNAMES maps it onto _wcsdup): libcmt's wcsdup comes in its second pass,
 # after AMaths.
   - source: 0x004785DE
     type: x86_rel32
     target: '_wcsdup'
+# Creature::CopyDifferentCreatureInfoToCreatureInfo compares the source field one past the last entry.
+  - source: 0x0047B7B1
+    type: x86_abs32
+    target: '?Infos@DifferentCreatureInfo@@2PAV1@A'
+    addend: 0x740
 # Creature: references from code no function symbol covers.
   - source: 0x0047CAC2
     type: x86_abs32
     target: '?GoToLastSpecifiedPos@Creature@@QAEXPAVCreatureBelief@@J@Z'
 
+# Creature::FindSuitableActionToRemoveObstacle compares the Desire pointer one past the magic table.
+  - source: 0x0047CB8D
+    type: x86_abs32
+    target: '?MagicActionKnownAboutInfo@CreatureMagicActionKnownAboutEntry@@2PAV1@A'
+    addend: 0x12B0
 # Creature: references from code no function symbol covers.
   - source: 0x0047D07C
     type: x86_abs32

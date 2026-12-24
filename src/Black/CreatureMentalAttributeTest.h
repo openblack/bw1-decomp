@@ -348,6 +348,10 @@ struct DecisionTreeAgenda
 	// BW1W120 004d4490 BW1M119 01254ab0
 	~DecisionTreeAgenda();
 
+#ifdef VERSION_BW1WCI
+	// BW1WCI 0047f0f0 BW1MCI119 011fe3c0
+	void Copy(DecisionTreeAgenda* destination);
+#endif
 	// BW1W120 004d4270 BW1M119 01255080
 	void Initialise(LHLinkedList<CreatureLearningEpisode*>& examples);
 	// BW1W120 004d42c0 BW1M119 01254e90

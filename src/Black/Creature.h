@@ -29,6 +29,30 @@
 
 // Forward Declares
 
+#ifdef VERSION_BW1W100
+#define CREATURE_MUSIC_FEAR_THRESHOLD        0.2f
+#define CREATURE_MUSIC_DANCE_THRESHOLD       0.5f
+#define CREATURE_MUSIC_DESIRE_SECONDS        15.0f
+#define CREATURE_MUSIC_FACE_SUB_ACTIONS      2
+#define CREATURE_MUSIC_LOOK_AT_CAMERA_CHANCE 3
+#endif
+#define CREATURE_BUBBLE_WIDTH     250.0f
+#define CREATURE_BUBBLE_TEXT_SIZE 19.0f
+#ifdef VERSION_BW1WCI
+#define CREATURE_BUBBLE_HEIGHT                   300.0f
+#define CREATURE_DEAD_SELECT_SUB_ACTION          5
+#define CREATURE_DEAD_GIVE_SUB_ACTION            3
+#define CREATURE_PHYSICAL_PROBLEM_MIN_LIFE       0.4
+#define CREATURE_PHYSICAL_PROBLEM_MIN_ENERGY     0.4
+#define CREATURE_PHYSICAL_PROBLEM_MAX_EXHAUSTION 0.6f
+#define CREATURE_TYKE_MIMIC_DISTANCE             300.0f
+#define CREATURE_TYKE_DESIRE_SECONDS             5.0f
+#else
+#define CREATURE_BUBBLE_HEIGHT       100.0f
+#define CREATURE_TYKE_MIMIC_DISTANCE 100.0f
+#define CREATURE_TYKE_DESIRE_SECONDS 30.0f
+#endif
+
 #define NUM_CREATURE_IMPRESSIVE_SPELLS                    5
 #define CREATURE_DEVELOPMENT_CONFINEMENT_RADIUS           12.0f
 #define CREATURE_MIN_IMPRESSIVE_SIZE                      1.0f
@@ -94,8 +118,6 @@
 #define CREATURE_FACING_DIRECTION_OFFSET                  2.5f
 #define CREATURE_SCARY_ALIGNMENT                          -0.25f
 #define CREATURE_SIZE_TO_HEIGHT                           15.0f
-#define CREATURE_TYKE_MIMIC_DISTANCE                      100.0f
-#define CREATURE_TYKE_DESIRE_SECONDS                      30.0f
 #define CREATURE_MAX_EYE_LID_LEVEL                        0.73f
 #define CREATURE_LONG_SUPPRESS_SECONDS                    120.0f
 #define CREATURE_SHORT_SUPPRESS_SECONDS                   60.0f
@@ -118,6 +140,13 @@ enum CREATURE_RESPONSE
 	CREATURE_RESPONSE_ALREADY_PARTNER,
 	CREATURE_RESPONSE_UNDECIDED
 };
+
+#ifdef VERSION_BW1WCI
+enum CREATURE_BODY_FLAGS
+{
+	CREATURE_BODY_FLAGS_FEMALE = 0x80
+};
+#endif
 
 enum CREATURE_PHYSICAL_PROBLEM
 {
@@ -455,7 +484,7 @@ public:
 	uint32_t                          ScriptAnimRepeats;
 #ifndef VERSION_BW1W100
 	bool32_t                ConfinedToObject;
-	GameThingWithPos*       ConfinementObject;
+	Creature*               ConfinementObject;
 	int                     ConfinementPlayerNumber;
 	LHLinkedList<Creature*> ConfinedCreatures;
 #endif
@@ -491,6 +520,13 @@ public:
 	virtual bool32_t IsCreature(Creature* creature);
 	// BW1W120 00474080 BW1M119 011ea8f0
 	virtual bool32_t IsCreature();
+#ifdef VERSION_BW1WCI
+	// Inliner IL size: 28
+	// BW1WCI 0048a270 BW1MCI119 011ea870
+	virtual bool32_t IsCreatureNotFighting(Creature* creature) { return !IsFighting(); }
+	// BW1WCI 00487540 BW1MCI119 011f0590
+	virtual bool IsInvisible();
+#endif
 	// BW1W120 004e4080 BW1M119 015edd20
 	virtual bool32_t IsCreatureNotTooNear(Creature* creature);
 	// BW1W120 0047b1f0 BW1M119 011dc080
@@ -626,7 +662,7 @@ public:
 	// BW1W120 00478c00 BW1M119 011e0610
 	virtual void FillInEffectDefenceMultiplier(EffectNumbers& numbers);
 	// BW1W120 00478c80 BW1M119 011e01a0
-	virtual float ApplyEffect(EffectValues& values, int param_2);
+	virtual float ApplyEffect(EffectValues& values, bool32_t effect_flag);
 	// BW1W120 00476f70 BW1M119 011e3680
 	virtual uint32_t DestroyedByEffect(GPlayer* player, float amount);
 	// BW1W120 00479020 BW1M119 011e0120
@@ -856,17 +892,24 @@ public:
 
 	// BW1W120 00474690 BW1M119 011e7610
 	Creature();
+#ifdef VERSION_BW1WCI
+	// BW1WCI 0047de00 BW1MCI119 01200170
+	Creature(const MapCoords& coords, const CreatureInfo* info, GPlayer* player, bool32_t dumb);
+#else
 	// BW1W120 00473b90 BW1M119 011e8a20
 	Creature(const MapCoords& coords, const CreatureInfo* info, GPlayer* player);
+#endif
 
 	// Non-virtual methods
 
 	// BW1W120 00474130 BW1M119 011e87b0
 	void SetToZero();
-#ifndef VERSION_BW1WCI
+#ifdef VERSION_BW1WCI
+	// BW1WCI 0047f200 BW1MCI119 011fde60
+#else
 	// BW1W120 00474c50 BW1M119 011e6de0
-	void UpdateTykesFromAction();
 #endif
+	void UpdateTykesFromAction();
 	// BW1W120 004753f0 BW1M119 011e5db0
 	void CantFindRoute();
 	// BW1W120 004d0650 BW1M119 01249d60
@@ -897,8 +940,13 @@ public:
 	LH3DCreature* GetCreature3D();
 	// BW1W120 0047d980 BW1M119 011d68c0
 	void UpdateTattooDataFromLocalMachine();
+#ifdef VERSION_BW1WCI
+	// BW1WCI 0047e610 BW1MCI119 011ffa60
+	void Initialise(const MapCoords& coords, const CreatureInfo* info, GPlayer* player, bool32_t dumb = false);
+#else
 	// BW1W120 00474350 BW1M119 011e8360
 	void Initialise(const MapCoords& coords, const CreatureInfo* info, GPlayer* player);
+#endif
 	// BW1W120 004cb3c0 BW1M119 012431a0
 	void GiveCreatureInitialLessons();
 	// BW1W120 004cb410 BW1M119 01242da0
@@ -2412,6 +2460,14 @@ public:
 	static void ReleaseTykeFromMaster(Creature* tyke, Creature* master);
 	// BW1WCI 0047ef30 BW1MCI119 011fe6b0
 	void SetTyke(Creature* master);
+	// BW1WCI 0047f090 BW1MCI119 011fe5e0
+	void CopyDecisionTrees(Creature* master);
+	// Inliner IL size: 24
+	// BW1WCI 0048a250 BW1MCI119 011ea920
+	void SetFemale() { BodyFlags |= CREATURE_BODY_FLAGS_FEMALE; }
+	// Inliner IL size: 26
+	// BW1WCI 0048a260 BW1MCI119 011ea8e0
+	bool32_t IsFemale() { return BodyFlags & CREATURE_BODY_FLAGS_FEMALE; }
 	// BW1WCI 00488430 BW1MCI119 011ed930
 	void ClearFightQueue();
 	// BW1WCI 00508f90 BW1MCI119 012ac1a0
@@ -2477,8 +2533,13 @@ public:
 	void ConsiderTakingSnapshot();
 	// BW1W120 0047bbe0 BW1M119 011db100
 	void TakeSnapshotIfPriorityIsSufficient(float priority, CREATURE_ACTION action);
+#ifdef VERSION_BW1WCI
+	// BW1WCI 00486900 BW1MCI119 011f1770
+	void TakeSnapshot(float priority, CREATURE_ACTION action, long position = -1);
+#else
 	// BW1W120 0047bc50 BW1M119 011dae60
 	void TakeSnapshot(float priority, CREATURE_ACTION action);
+#endif
 	// BW1W120 0047bd30 BW1M119 011dacd0
 	void RemoveSnapshot(SnapshotData* snapshot);
 	// BW1W120 0047bd90 BW1M119 011dabb0

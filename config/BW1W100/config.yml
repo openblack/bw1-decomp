@@ -625,16 +625,93 @@ add_relocations:
     type: x86_abs32
     target: '?Definitions@GContainerInfo@@2PAV1@A'
     addend: 0x50
+# The CreatureInfo destructor loop starts one past the end of Infos.
+  - source: 0x0045D757
+    type: x86_abs32
+    target: '?Infos@CreatureInfo@@2PAV1@A'
+    addend: 0x3CD4
+# The DifferentCreatureInfo destructor loop starts one past the end of Infos.
+  - source: 0x0045D837
+    type: x86_abs32
+    target: '?Infos@DifferentCreatureInfo@@2PAV1@A'
+    addend: 0x72C
+# Creature::Initialise calls the folded GetInterface method.
+  - source: 0x0045ECC8
+    type: x86_rel32
+    target: '?GetInterface@GInterfaceStatus@@QAEPAVGInterface@@XZ'
+# Creature::Create calls the folded UpdateLeashes method.
+  - source: 0x0045F1A1
+    type: x86_rel32
+    target: '?UpdateLeashes@CitadelHeart@@QAEXXZ'
+# Creature::ToBeDeleted calls the folded GetInterface method.
+  - source: 0x0045F275
+    type: x86_rel32
+    target: '?GetInterface@GInterfaceStatus@@QAEPAVGInterface@@XZ'
+# Creature::ToBeDeleted calls the folded GetInterface method.
+  - source: 0x0045F293
+    type: x86_rel32
+    target: '?GetInterface@GInterfaceStatus@@QAEPAVGInterface@@XZ'
+# Creature::ToBeDeleted calls the folded GetInterface method.
+  - source: 0x0045F2CD
+    type: x86_rel32
+    target: '?GetInterface@GInterfaceStatus@@QAEPAVGInterface@@XZ'
+# Creature::ToBeDeleted calls the folded UpdateLeashes method.
+  - source: 0x0045F343
+    type: x86_rel32
+    target: '?UpdateLeashes@CitadelHeart@@QAEXXZ'
+# Creature::UpdateOnCompletion calls the folded GetLHPoint method.
+  - source: 0x004601B5
+    type: x86_rel32
+    target: '?GetLHPoint@MapCoords@@QBE?AULHPoint@@XZ'
+# Creature::CalculateErrorDisplacement calls the folded GetDistanceInMetres method.
+  - source: 0x00460308
+    type: x86_rel32
+    target: '?GetDistanceInMetres@GUtils@@SAMPBUMapCoords@@0@Z'
+# Creature::DisplayStatistics loads the address of the desire's Name with LEA.
+  - source: 0x004604F4
+    type: x86_abs32
+    target: '?g_CreatureInitialDesireInfos@CreatureInitialDesireInfo@@2PAV1@A'
+    addend: 0x80
+# Creature::DisplayStatistics calls the folded GetSize method.
+  - source: 0x00460B8D
+    type: x86_rel32
+    target: '?GetSize@PreviousContextStack@@QAEKXZ'
+# Creature::DisplayStatistics calls the folded GetLHPoint method.
+  - source: 0x00460D8F
+    type: x86_rel32
+    target: '?GetLHPoint@MapCoords@@QBE?AULHPoint@@XZ'
+# Creature::IsHandOverCreature calls the folded GetInterface method.
+  - source: 0x00461946
+    type: x86_rel32
+    target: '?GetInterface@GInterfaceStatus@@QAEPAVGInterface@@XZ'
 # Game code calls wcsdup by its old name (OLDNAMES maps it onto _wcsdup): libcmt's wcsdup comes in its second pass,
 # after AMaths.
   - source: 0x0046328E
     type: x86_rel32
     target: '_wcsdup'
+# Creature::SwapMinds calls the folded Remove method.
+  - source: 0x00466312
+    type: x86_rel32
+    target: '?Remove@?$LHLinkedList@PAUArchiveMemoryBlocks@@@@QAEXPAUArchiveMemoryBlocks@@_N@Z'
+# Creature::CopyDifferentCreatureInfoToCreatureInfo compares the source field one past the last entry.
+  - source: 0x004664A1
+    type: x86_abs32
+    target: '?Infos@DifferentCreatureInfo@@2PAV1@A'
+    addend: 0x740
+# Creature::AddToRoutePlan calls the folded reference copy constructor.
+  - source: 0x004670A6
+    type: x86_rel32
+    target: '??0Point2D@@QAE@ABU0@@Z'
 # Creature::TrappedInEnclosedSpace stores &Creature::GoToLastSpecifiedPos with a MOV EAX immediate:
 # without the relocation /OPT:REF drops the function.
   - source: 0x004675B2
     type: x86_abs32
     target: '?GoToLastSpecifiedPos@Creature@@QAEXPAVCreatureBelief@@J@Z'
+# Creature::FindSuitableActionToRemoveObstacle compares the Desire pointer one past the magic table.
+  - source: 0x0046767D
+    type: x86_abs32
+    target: '?MagicActionKnownAboutInfo@CreatureMagicActionKnownAboutEntry@@2PAV1@A'
+    addend: 0x12B0
 # Creature3D: references from code no function symbol covers.
   - source: 0x004746F1
     type: x86_abs32

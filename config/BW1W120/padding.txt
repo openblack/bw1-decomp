@@ -253,6 +253,8 @@
 0x0047190A call_indirect 0x008A9978  # ControlMap: __imp__CoFileTimeToDosDateTime@12
 0x0047193A call_indirect 0x008A9004  # ControlMap: __imp__RegCloseKey@4
 0x00471ADB call_rel32 0x00401879  # CPUCheck
+0x0047DA9B call_rel32 0x00401879  # Creature
+0x0047DB4B call_rel32 0x00401879  # Creature
 0x004C392B call_rel32 0x00401879  # CreatureActionOpinions
 0x004C398B call_rel32 0x00401879  # CreatureActionOpinions
 0x004C3A9B call_rel32 0x00401879  # CreatureActionOpinions
