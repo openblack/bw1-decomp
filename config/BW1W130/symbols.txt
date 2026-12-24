@@ -14226,7 +14226,6 @@ _$E_0062F670 = .text:0x0062F670; // type:function size:0x13 scope:local
 ??_EMPFEChangeClanRequest@@UAEPAXI@Z = .text:0x0062FE60; // type:label scope:global alias
 ??_GMPFEChangeClanRequest@@UAEPAXI@Z = .text:0x0062FE60; // type:function size:0x30 scope:global
 ?ProcessIncoming@MPFEChangeClanRequest@@SAXPAGPAUMPFEPlayerDetails@@@Z = .text:0x0062FE90; // type:function size:0x1C2
-fn_00630053 = .text:0x00630053; // type:function size:0xB
 ??0MPFEResetClan@@QAE@K@Z = .text:0x00630060; // type:function size:0xC1
 ??_EMPFEResetClan@@UAEPAXI@Z = .text:0x00630130; // type:label scope:global alias
 ??_GMPFEResetClan@@UAEPAXI@Z = .text:0x00630130; // type:function size:0x30
