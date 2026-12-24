@@ -559,6 +559,9 @@ if config.version == "BW1WCI":
 # link resolves its shared COMDATs first-wins, as lld-link does, so its recompiled
 # units link as compiled.
 config.icf_links = ["LHLog"]
+# Built with /Gy, LHVersion.cpp's static LHLogDebugBreak is a COMDAT too: the fold kept
+# LogUtils.cpp's, the later of the two.
+config.icf_static_folds["LHLog"] = ["?LHLogDebugBreak@@YAXXZ"]
 if config.version == "BW1W100":
     config.icf_links.append("runblack")
     # CRT statics identical in two objects, folded onto the copy the image kept: a_map.obj's
@@ -579,11 +582,7 @@ if config.version == "BW1W100":
         "_piGetBasicUserInfoCallback",
     ]
     # The other way round in LHLogR.dll: ehvecdtr.obj's ArrayUnwindFilter folded onto frame.obj's.
-    config.icf_static_folds["LHLog"] = ["?ArrayUnwindFilter@@YAHPAU_EXCEPTION_POINTERS@@@Z"]
-if config.version in ("BW1W120", "BW1W130"):
-    # Built with /Gy, LHVersion.cpp's static LHLogDebugBreak is a COMDAT too: the fold kept
-    # LogUtils.cpp's, the later of the two.
-    config.icf_static_folds["LHLog"] = ["?LHLogDebugBreak@@YAXXZ"]
+    config.icf_static_folds["LHLog"].append("?ArrayUnwindFilter@@YAHPAU_EXCEPTION_POINTERS@@@Z")
 if config.version == "BW1WCI":
     config.icf_links.append("LHAudio")
     # Built with /Gy, the LHFile and LHAudio units' static LHLogDebugBreak copies are COMDATs:
@@ -2487,7 +2486,7 @@ config.libs = [
             Object(NonMatching, "Lionhead/LHLog/ver4.0/LHGenLog.cpp", pch=lhlog_pch),
             Object(Matching, "Lionhead/LHLog/ver4.0/LHLogProps.cpp", pch=lhlog_pch),
             Object(Matching, "Lionhead/LHLog/ver4.0/LHVersion.cpp", pch=lhlog_pch),
-            Object(NonMatching, "Lionhead/LHLog/ver4.0/LogUtils.cpp", pch=lhlog_pch),
+            Object(Matching, "Lionhead/LHLog/ver4.0/LogUtils.cpp", pch=lhlog_pch),
             # libcmt_lhlog: SP4's libcmt in 1.00 and 1.10, Visual Studio .NET 2002's in 1.20.
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\new.obj", module="LHLog", progress_category="sdk"),
             LibObject(Matching, "libcmt_lhlog", "build\\intel\\mt_obj\\fclose.obj", module="LHLog", progress_category="sdk"),

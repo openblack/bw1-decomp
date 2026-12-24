@@ -75,7 +75,7 @@ Lionhead/LHLog/ver4.0/LHVersion.cpp:
 
 Lionhead/LHLog/ver4.0/LogUtils.cpp:
 	.text       start:0x100093B0 end:0x10009BD0
-	.data       start:0x1001DB90 end:0x1001DCA0 align:4
+	.data       start:0x1001DB90 end:0x1001DC98 align:4
 	.bss        start:0x1002ACB8 end:0x1002ACC0
 
 LHLog/lib/libcmt_lhlog/new.obj:
@@ -107,7 +107,7 @@ LHLog/lib/libcmt_lhlog/splitpat.obj:
 
 LHLog/lib/libcmt_lhlog/exsup.obj:
 	.text       start:0x1000A024 end:0x1000A114 align:1
-	.data       start:0x1001DCA0 end:0x1001DCB0
+	.data       start:0x1001DCA0 end:0x1001DCB0 align:16
 
 LHLog/lib/libcmt_lhlog/exsup3.obj:
 	.text       start:0x1000A114 end:0x1000A200 align:1
