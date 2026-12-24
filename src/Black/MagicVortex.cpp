@@ -677,8 +677,7 @@ void LandscapeVortex::ThrowOutObject(Object* object, GPlayer* player, float angl
 	float   height = object->GetHeight() * 0.5f;
 	float   speed = (GAME_FLOAT_RAND(713, 5.0f) + 8.0f) * strength;
 	LHPoint velocity((float)sin(angle) * speed, 0.0f, -((float)cos(angle) * speed));
-	float   up = (GAME_FLOAT_RAND(716, 5.0f) + 10.0f) * strength;
-	velocity.y = up;
+	velocity.y = (GAME_FLOAT_RAND(716, 5.0f) + 10.0f) * strength;
 	LHPoint spin = velocity ^ LHPoint(0.0f, 1.0f, 0.0f);
 	spin *= 1.0f / height;
 	object->InitialisePhysics(velocity, spin, this, true, NULL);
