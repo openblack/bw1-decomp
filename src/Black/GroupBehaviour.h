@@ -154,6 +154,7 @@ public:
 
 static_assert(sizeof(DanceEditState) == 0xe8, "Data type is of wrong size");
 
+#ifndef VERSION_BW1WCI
 enum GROUP_BEHAVIOUR_PADDING
 {
 	GROUP_BEHAVIOUR_PADDING_0,
@@ -226,5 +227,6 @@ enum GROUP_BEHAVIOUR_PADDING
 	GROUP_BEHAVIOUR_PADDING_61,
 #endif
 };
+#endif
 
 #endif /* BW1_DECOMP_GROUP_BEHAVIOUR_INCLUDED_H */

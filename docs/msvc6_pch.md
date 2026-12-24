@@ -221,8 +221,8 @@ the offsets of what follows them (§1).
   versions: about 11600 statements in all in 1.20 and 1.30, with `LH3DMapCoords`'s default constructor
   (`LH3DMapCoordsInline.h`) held back between them. `Camera` emits it after `??_GGCamera` and
   before `CantExitCurrentMode`, as the image has it, only with the right number of statements
-  ahead of it: 1544 in 1.20 and 1.30 (LHTimer's functions ahead of `Object.h` give the code of the other 64),
-  2592 in 1.10 and 2656 in Creature Isle, since the game and LH3DLib
+  ahead of it: 1520 in 1.20 and 1.30 (LHTimer's functions ahead of `Object.h` give the code of the other 64),
+  2568 in 1.10 and 2632 in Creature Isle, since the game and LH3DLib
   share one `LHMatrix.h` and one `LHPoint.h` (1497, 2496 and 2568 before), where `Camera.cpp` also includes
   `HelpSystem.h` (without it the constructor comes out after `GCamera::Save`). The inline code of `Player.h` and `GameOSFile.h`
   counts too: `GPlayer::GetTribePowerValue` and the `NEW` in `ReadSafeElements` moved the window up by about 6 statements. `MapCoords`'s two-float
@@ -242,8 +242,8 @@ the offsets of what follows them (§1).
   `LHMatrix::TransformPoint`. 37 enumerators after the split in 1.20 and 1.30 (33 to 43 work;
   `WorshipSite::SaveObject` sets the lower end, `Object::SetUpPhysObAsATree` the upper), 10 in 1.10, 8 in
   Creature Isle, and 35 after 1.00's stand-ins put the affected functions back (`MapCoords`'s two-float
-  constructor in its class costs 2 more, so the enums now hold 36 in 1.20 and 1.30, 31 in 1.10, 57 in Creature
-  Isle and 25 in 1.00: `WorshipSite::SaveObject` in 1.10 matches with up to 33 without it and up to 31 with it), with `LHNetBase`'s statics declared
+  constructor in its class costs 2 more, so the enum now holds 48 in 1.20 and 1.30, 43 in 1.10 and 1.00, and 22 in
+  Creature Isle: `WorshipSite::SaveObject` in 1.10 matches with up to 33 without it and up to 31 with it), with `LHNetBase`'s statics declared
   with its static `UpdateUserData`, after `Shutdown` (`GSLobbyBox::StartSession`; under the CI build,
   whose window sits lower, only this place and the next keep it in 1.30 and Creature Isle together), `LH3DMesh::IsBoned` declared (`LH3DAnim::CreateCachedFile`
   in Creature Isle).
