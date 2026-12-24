@@ -387,16 +387,6 @@ bool32_t Spell::IsCastRuleOKAtPos()
 	return true;
 }
 
-float Spell::CalculateCostToMaintain()
-{
-	return GetMagicEffectInfo()->CostToMaintain;
-}
-
-void Spell::SetFree(bool free)
-{
-	Free = free;
-}
-
 bool32_t Spell::ProcessMaintainRequest()
 {
 	Age += GGameInfo::Info.MillisecondsPerGameTurn * SPELL_SECONDS_PER_MILLISECOND;
@@ -508,6 +498,16 @@ float Spell::GetSpellStrength()
 		strength *= SpellSeedLink->PSysPower;
 	}
 	return strength * StrengthMult;
+}
+
+float Spell::CalculateCostToMaintain()
+{
+	return GetMagicEffectInfo()->CostToMaintain;
+}
+
+void Spell::SetFree(bool free)
+{
+	Free = free;
 }
 
 float Spell::PayForOneGameTurn()
@@ -782,6 +782,26 @@ bool32_t SpellWithObjects::ProcessSpellObjectsAndRemoveToBeDeleted()
 		}
 	}
 	return processed;
+}
+
+bool32_t SpellWithObjects::Load(GameOSFile& file)
+{
+	if (Spell::Load(file))
+	{
+		file.ReadSafe(Objects);
+		return true;
+	}
+	return false;
+}
+
+bool32_t SpellWithObjects::Save(GameOSFile& file)
+{
+	if (Spell::Save(file))
+	{
+		file.WriteSafe(Objects);
+		return true;
+	}
+	return false;
 }
 
 uint32_t SpellWithObjects::Process()
@@ -1168,26 +1188,6 @@ bool32_t Spell::Load(GameOSFile& file)
 		file.ReadIt(InitialCastPos);
 		file.ReadIt(HandSpellPointAmount);
 		file.ReadIt(SpellPointAmount);
-		return true;
-	}
-	return false;
-}
-
-bool32_t SpellWithObjects::Save(GameOSFile& file)
-{
-	if (Spell::Save(file))
-	{
-		file.WriteSafe(Objects);
-		return true;
-	}
-	return false;
-}
-
-bool32_t SpellWithObjects::Load(GameOSFile& file)
-{
-	if (Spell::Load(file))
-	{
-		file.ReadSafe(Objects);
 		return true;
 	}
 	return false;
