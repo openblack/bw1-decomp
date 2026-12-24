@@ -387,21 +387,6 @@ inline MapCoords::MapCoords(float x, float z, float altitude)
 	this->altitude = altitude;
 }
 
-static inline float GetHeading(LH3DObject* object)
-{
-	return object->y_angle;
-}
-
-static inline void SetHeading(LH3DObject* object, float heading)
-{
-	object->y_angle = heading;
-}
-
-static inline float GetScale(LH3DObject* object)
-{
-	return object->scale;
-}
-
 static inline void AddDrawObject(Object* object)
 {
 	if (GLandscape::DrawObjectCount != GLANDSCAPE_MAX_DRAW_OBJECTS - 1 && !object->InDrawList &&
@@ -736,7 +721,8 @@ uint32_t GLandscape::Draw()
 					if (villager->AtIntro && IntroActive)
 					{
 						LH3DAnimatedObject* object = villager->Object;
-						object->SetPosition(kiddos, GetHeading(object), GetScale(object));
+						float               scale = object->scale;
+						object->SetPosition(kiddos, object->GetHeading(), scale);
 					}
 					villager->Shadow->Shadow->Prepare(villager->Object);
 					LH3DAnimatedObject* object = villager->Object;
@@ -922,7 +908,7 @@ public:
 		Object3D->SetMesh(object->GetMesh(), NULL, NULL);
 		Object3D->matrix = object->matrix;
 		Object3D->scale = object->scale;
-		SetHeading(Object3D, GetHeading(object));
+		Object3D->y_angle = object->GetHeading();
 		Object3D->color = object->color;
 		Object3D->specular = object->specular;
 		if (!object->IsShadowOnTextureChroma())
