@@ -704,6 +704,8 @@
 0x005CDA5A call_indirect 0x008A9328  # Influence
 0x005CDB3B call_rel32 0x004017F9  # Influence
 0x005CDB4A call_indirect 0x008A901C  # Influence: __imp___TrackMouseEvent@4
+0x005D475B call_rel32 0x004017F9  # InterfaceActionStates
+0x005D518B call_rel32 0x004017F9  # InterfaceActionStates
 0x005D597B call_rel32 0x004017F9  # InterfaceCollide
 0x005D5DEA call_indirect 0x008A98FC  # InterfaceCollide
 0x005D640B call_rel32 0x004017F9  # InterfaceCollide
