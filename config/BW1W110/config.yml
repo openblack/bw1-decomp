@@ -56,6 +56,8 @@ block_relocations:
   - source: 0x00706629
 # VillagerName::Add's colour blend term 0x7f8000 is an immediate, not a pointer into LH3DMesh::ComputeBoundingBox.
   - source: 0x00756854
+# CreatureRoom::InitEngine's light colour 0x404040 is an immediate, not a pointer into Abode::AddVillagerToAbode.
+  - source: 0x00777D72
 # CreateGameWindow, LHResetMSWindow and LHScreen::ChangeMode's window style WS_OVERLAPPEDWINDOW (0xcf0000) is an
 # immediate, not a pointer into GGlobal::Global.
   - source: 0x007CB8E7
@@ -1929,6 +1931,11 @@ add_relocations:
     type: x86_abs32
     target: '?g_circle@GWater@@2PAUCircle@1@A'
     addend: 0xE00C
+# CreatureRoom::CreatureRoom's loop over Names stops at its end.
+  - source: 0x00776339
+    type: x86_abs32
+    target: '?Names@CreatureRoomScreenShots@@2PAY0PK@GA'
+    addend: 0x9C4
 # UniverseRoom::~UniverseRoom's jump to PictureRoomBase::~PictureRoomBase (dtk leaves it unrelocated).
   - source: 0x0078C6E7
     type: x86_rel32
