@@ -1363,7 +1363,8 @@ void SpellSeed::DrawOutOfMap(bool selectable)
 
 void Object::DrawInHand(GInterfaceStatus* status)
 {
-	if (status == GGame::g_game->MyInterface()->status)
+	GInterface* myInterface = GGame::g_game->MyInterface();
+	if (status == myInterface->status)
 	{
 		GInterface* playerInterface = GGame::g_game->MyInterface();
 		playerInterface->hand.Get()->DrawTheHeldObject();
@@ -1386,8 +1387,7 @@ void Object::DrawInHand(GInterfaceStatus* status)
 		}
 		else
 		{
-			int time = status->HandMoveTime;
-			time = min(time, duration);
+			int     time = min(status->HandMoveTime, duration);
 			LHPoint delta = handPos - status->HandMoveStart;
 			LHPoint target = status->HandMoveStart + delta * ((float)time / duration);
 			SetPositionOnMap(Game3dObject, MapCoords(target), 0.0f, scale);
