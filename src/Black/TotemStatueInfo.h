@@ -27,7 +27,7 @@ public:
 
 	// Static data
 
-	// BW1W120 00da1d18
+	// BW1W120 00da1d18 BW1M119 01b84d34
 	static GTotemStatueInfo Infos[TRIBE_TYPE_LAST];
 
 	// Static methods

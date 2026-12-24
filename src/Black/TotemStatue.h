@@ -13,6 +13,10 @@
 #include "LHPTR.h"         /* For LHPTR */
 
 #define TOTEM_STATUE_ZOOM_TIME_PER_PERCENTAGE 5200.0f
+#define TOTEM_STATUE_DRAG_RANGE               10.0f
+#define TOTEM_STATUE_RISE                     8.0f
+#define TOTEM_STATUE_MESH_OFFSET              2.729f
+#define TOTEM_STATUE_PREVIEW_ALPHA            0x80
 
 // Forward Declares
 
@@ -43,13 +47,13 @@ public:
 	uint32_t          field_0x84;
 	float             WorshipSpeed2;
 	Game3DObject*     Game3dObject;
-	float             field_0x90;
-	float             field_0x94;
-	uint32_t          field_0x98;
+	float             LastHeight;
+	float             PreviewHeight;
+	float             HeightOffset;
 	Zoomer            zoomer;
 	bool32_t          Moving;
-	uint32_t          field_0xd0;
-	uint32_t          field_0xd4;
+	uint32_t          LastUpdateTime;
+	bool32_t          SuppressToolTip;
 
 	// Override methods
 
@@ -104,23 +108,23 @@ public:
 	// BW1W120 00737d60 BW1M119 0154e980
 	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
 	// BW1W120 00738500 BW1M119 0154dfa0
-	virtual bool32_t ValidForLockedSelectProcess(GInterfaceStatus* param_1);
+	virtual bool32_t ValidForLockedSelectProcess(GInterfaceStatus* status);
 	// BW1W120 00738590 BW1M119 0154dec0
-	virtual bool32_t NetworkFriendlyStartLockedSelect(GInterfaceStatus* param_1);
+	virtual bool32_t NetworkFriendlyStartLockedSelect(GInterfaceStatus* status);
 	// BW1W120 007385e0 BW1M119 0154de10
 	virtual bool32_t NetworkUnfriendlyStartLockedSelect();
 	// BW1W120 007386a0 BW1M119 0154dc40
-	virtual bool32_t NetworkUnfriendlyLockedSelect(ControlHandUpdateInfo* param_1);
+	virtual bool32_t NetworkUnfriendlyLockedSelect(ControlHandUpdateInfo* info);
 	// BW1W120 00738630 BW1M119 0154dd50
 	virtual bool32_t NetworkUnfriendlyEndLockedSelect();
 	// BW1W120 00738690 BW1M119 0154dcf0
-	virtual bool32_t NetworkFriendlyEndLockedSelect(GInterfaceStatus* param_1);
+	virtual bool32_t NetworkFriendlyEndLockedSelect(GInterfaceStatus* status);
 	// BW1W120 00561130 BW1M119 0154c860
 	virtual bool32_t IsEffectReceiver(EffectValues* effect) { return false; }
 	// BW1W120 00737d40 BW1M119 0154ec00
 	virtual bool InteractsWithPhysicsObjects();
 	// BW1W120 00737d50 BW1M119 0154ebb0
-	virtual void ReactToPhysicsImpact(PhysicsObject* param_1, bool param_2);
+	virtual void ReactToPhysicsImpact(PhysicsObject* physics_object, bool transferred_damage);
 	// BW1W120 00561140 BW1M119 0154c8b0
 	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* coords) { return 0; }
 	// BW1W120 00561090 BW1M119 0154c590
@@ -147,7 +151,7 @@ public:
 	// BW1W120 inlined BW1M119 inlined
 	TotemStatue() {}
 	// BW1W120 00737b20 BW1M119 0154f2c0
-	TotemStatue(TownCentre* tc, const GTotemStatueInfo* info);
+	TotemStatue(TownCentre* centre, const GTotemStatueInfo* info);
 
 	// Non-virtual methods
 
@@ -157,6 +161,8 @@ public:
 	float GetWorshipPercentage();
 	// BW1W120 007381c0 BW1M119 0154e470
 	void SetPlayersCreature();
+	// BW1W120 00738240 BW1M119 null
+	bool32_t HasNonNeutralPlayer();
 	// BW1W120 00738260 BW1M119 0154e430
 	float GetWorshipSpeed();
 	// BW1W120 00738270 BW1M119 0154e350
