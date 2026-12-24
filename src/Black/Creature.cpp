@@ -850,7 +850,11 @@ void Creature::SetToZero()
 	BeforeHandInteractState = CREATURE_HAND_INTERACT_STATE_NORMAL;
 	bubble = NULL;
 	bubble = NEW(746) Bubble();
+#ifdef VERSION_BW1WCI
+	bubble->SetDefaultSizes(250.0f, 300.0f, 19.0f);
+#else
 	bubble->SetDefaultSizes(250.0f, 100.0f, 19.0f);
+#endif
 	Invisible = false;
 	field_0x10d0 = 0;
 	SubActionAgendaSaved = false;
@@ -863,6 +867,9 @@ void Creature::SetToZero()
 	ConfinedToObject = false;
 	ConfinementObject = NULL;
 	ConfinementPlayerNumber = -1;
+#ifdef VERSION_BW1WCI
+	ScriptScale = 0.0f;
+#endif
 #endif
 }
 
@@ -1259,6 +1266,14 @@ void Creature::GetFinalDestPos(MapCoords* out)
 
 void Creature::CantFindRoute()
 {
+#ifdef VERSION_BW1WCI
+	if ((Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT) &&
+	    mind->agenda.SubActionAgenda.SubActions[mind->agenda.SubActionAgenda.CurrentSubAction].Action ==
+	        CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS)
+	{
+		return;
+	}
+#endif
 	if (mind->agenda.belief != NULL)
 	{
 		mind->agenda.belief->SetNavigationBlockedFlag();
@@ -3534,6 +3549,12 @@ float Creature::GetImpressiveIntensity(IMPRESSIVE_TYPE type)
 
 void Creature::SetScale(float scale)
 {
+#ifdef VERSION_BW1WCI
+	if (ScriptScale > 0.0f)
+	{
+		return;
+	}
+#endif
 	physical->Creature3d->SetSize(scale);
 	physical->Size = scale;
 }
@@ -3991,6 +4012,12 @@ bool32_t Creature::IsDancing()
 
 bool32_t Creature::IsOnHomeTeam()
 {
+#ifdef VERSION_BW1WCI
+	if (GetPlayer() == NULL)
+	{
+		return false;
+	}
+#endif
 	return !(GetPlayer()->GetPlayerNumber() & 1);
 }
 
@@ -4045,6 +4072,12 @@ void Creature::BodgeForceCatch(GameThingWithPos* object)
 
 SCRIPT_OBJECT_TYPE Creature::GetScriptObjectType()
 {
+#ifdef VERSION_BW1WCI
+	if (Dumb)
+	{
+		return SCRIPT_OBJECT_TYPE_DUMB_CREATURE;
+	}
+#endif
 	return SCRIPT_OBJECT_TYPE_CREATURE;
 }
 
@@ -4790,6 +4823,12 @@ float Creature::IncreaseLife(float value)
 
 void Creature::SetHeight(float height)
 {
+#ifdef VERSION_BW1WCI
+	if (ScriptScale > 0.0f)
+	{
+		return;
+	}
+#endif
 	float size = height * CREATURE_HEIGHT_TO_SIZE;
 	physical->Size = size;
 	GetCreature3D()->Size1 = size;
@@ -4871,6 +4910,12 @@ void MakeMyCreatureReactToMusic(float mood)
 	{
 		return;
 	}
+#ifdef VERSION_BW1WCI
+	if (creature->Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT)
+	{
+		return;
+	}
+#endif
 	creature->physical->Creature3d->EndAnyAnimsRapidly();
 	CreatureBelief* belief = creature->mind->GetBeliefAboutObject(creature);
 	CreaturePlan plan(CREATURE_DESIRE_TO_IDLE_AROUND_WITH_PLAYER,
