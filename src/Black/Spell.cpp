@@ -5,6 +5,7 @@
 #include "ColourConstants.h"   /* For White */
 #include "HalfLifeConstants.h" /* For OneOverLogHalf */
 
+#include "Creature.h"                /* For Creature */
 #include "CreatureMimic.h"           /* For CreatureMimicState */
 #include "Debug.h"                   /* For GDebug */
 #include "DefensiveShield.h"         /* For DefensiveShield */
@@ -78,6 +79,16 @@ Spell::Spell(MAGIC_TYPE type, GameThing* caster)
 	{
 		creator = caster;
 		GPlayer* player = caster->GetPlayer();
+#ifdef VERSION_BW1WCI
+		if (player == NULL)
+		{
+			Creature* creature = caster->CastCreature();
+			if (creature != NULL && creature->ConfinedToObject && creature->ConfinementObject != NULL)
+			{
+				player = creature->ConfinementObject->GetPlayer();
+			}
+		}
+#endif
 		Player = player != NULL ? player : GGame::g_game->GetNeutralPlayer();
 		magic_type = type;
 		GGame::g_game->GameLists.spells.AddToFirst(this);
