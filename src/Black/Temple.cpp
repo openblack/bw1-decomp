@@ -3,19 +3,23 @@
 #include "Audio.h"             /* For class GAudio */
 #include "ChallengeRoom.h"     /* For class ChallengeRoom, struct SnapShotData */
 #include "ColourConstants.h"   /* For White */
+#include "ControlMap.h"        /* For struct ControlMap */
 #include "CreatureRoom.h"      /* For class CreatureRoom */
 #include "CreditsRoom.h"       /* For class CreditsRoom */
+#include "DialogBoxBase.h"     /* For class DialogBoxBase */
 #include "Game.h"              /* For class GGame */
 #include "GameOptionsRoom.h"   /* For class GameOptionsRoom */
 #include "GameTimeConstants.h" /* For SecondsPerYear */
 #include "Global.h"            /* For struct GGlobal */
 #include "HelpSystem.h"        /* For class HelpSystem */
+#include "InnerCamera.h"       /* For struct InnerCamera */
 #include "Interface.h"         /* For class GInterface */
 #include "LoadingScreen.h"     /* For RenderLoadingFrame */
 #include "SaveGameRoom.h"      /* For class SaveGameRoom */
 #include "Script.h"            /* For class GScript */
 #include "UniverseRoom.h"      /* For class UniverseRoom */
 #include "WorldRoom.h"         /* For class WorldRoom */
+#include "alexmfc.h"           /* For struct SetupBox */
 
 #include <Lionhead/LH3DLib/development/LH3DFade.h> /* For class LH3DFade */
 #include <Lionhead/LH3DLib/development/LH3DTech.h> /* For LH3DTech::g_camera, LH3DTech::g_delta_time */
@@ -186,6 +190,37 @@ void Temple::CloseEngine()
 	FadeCount = 0;
 }
 
+bool32_t Temple::GoToRoom(TempleRoomsEnum room)
+{
+	if (CurrentRoom != TEMPLE_ROOM_COUNT && room != CurrentRoom)
+	{
+		LeaveCitadel = true;
+	}
+	if (rooms[room] == ActiveRoom)
+	{
+		return false;
+	}
+	if (!rooms[room]->IsAvailable())
+	{
+		return false;
+	}
+	DialogBoxBase::HideAll();
+	SetupBox::SetCurrentActiveBox(NULL);
+	FadeLevel = TEMPLE_FADE_START_LEVEL;
+	FadeTarget = 0.0f;
+	TempleRoom* previousRoom = ActiveRoom;
+	SetSelectedRoom(room);
+	ActiveRoom->camera->Reinit();
+	ActiveRoom->TriggerIntroCamera(true, &previousRoom->camera->ZoomerPos, &previousRoom->camera->ZoomerFoc);
+	ActiveRoom->camera->NextState = INNER_CAMERA_STATE_FREE;
+	ActiveRoom->camera->UpdateState(ActiveRoom->inner_room, 1.0f, 0, 0, LHCoord(0, 0), false);
+	ActiveRoom->camera->Update(ActiveRoom->inner_room, 1.0f, 0, 0, LHCoord(0, 0), false);
+	ActiveRoom->camera->Update(ActiveRoom->inner_room, 1.0f, 0, 0, LHCoord(0, 0), false);
+	InnerRoom::FastCloseDoor();
+	SetNextRoom(TEMPLE_ROOM_COUNT);
+	return true;
+}
+
 void Temple::UpdateFade()
 {
 	if (FadeLevel >= FadeTarget)
@@ -255,6 +290,40 @@ bool32_t Temple::ProcessMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message)
 			}
 		}
 		return ActiveRoom->UpdateMouse(coord, message);
+	}
+	return false;
+}
+
+bool32_t Temple::ProcessKey(LH_KEY key, uint16_t modifier)
+{
+	if (key == KB_ESCAPE && modifier == 0)
+	{
+		if (ActiveRoom == rooms[TEMPLE_ROOM_SAVE_GAME] && CurrentRoom != TEMPLE_ROOM_COUNT)
+		{
+			if (GGame::g_game != NULL)
+			{
+				GGame::g_game->LeaveInsideCitadel();
+			}
+		}
+		else if (ActiveRoom != rooms[TEMPLE_ROOM_WORLD])
+		{
+			GoToRoom(TEMPLE_ROOM_WORLD);
+		}
+		else if (GGame::g_game != NULL)
+		{
+			GGame::g_game->LeaveInsideCitadel();
+		}
+		return true;
+	}
+	BINDABLE_ACTIONS action =
+		(BINDABLE_ACTIONS)GGame::g_game->control_map->GetActionFromKeys(key, GGame::GetKeyFromModifier(modifier));
+	if (action != BINDABLE_ACTION_NONE && DoAction(action))
+	{
+		return true;
+	}
+	if (ActiveRoom != NULL)
+	{
+		return ActiveRoom->UpdateKeyboard(key, modifier);
 	}
 	return false;
 }
