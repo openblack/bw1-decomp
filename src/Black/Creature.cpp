@@ -4252,13 +4252,7 @@ void Creature::TakeSnapshot(float priority, CREATURE_ACTION action)
 	}
 	else
 	{
-		LHLinkedNode<SnapshotData*>* previous = Snapshots.GetNodeAtPosition(position - 1);
-		LHLinkedNode<SnapshotData*>* entry = new LHLinkedNode<SnapshotData*>(snapshot, previous->next.Get());
-		if (entry != NULL)
-		{
-			previous->next.Set(entry);
-			Snapshots.count++;
-		}
+		Snapshots.InsertAfter(snapshot, Snapshots.GetNodeAtPosition(position - 1));
 	}
 	int index = 0;
 	for (LHLinkedNode<SnapshotData*>* node = Snapshots.GetStart();; node = node->next.Get())
