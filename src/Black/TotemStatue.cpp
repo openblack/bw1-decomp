@@ -138,6 +138,31 @@ void TotemStatue::CallVirtualFunctionsForCreation(const MapCoords& coords)
 	SuppressToolTip = false;
 }
 
+uint32_t TotemStatue::Process()
+{
+	uint32_t now = LH3DTech::g_timer.MSeconds();
+	float    elapsed = now - LastUpdateTime;
+	zoomer.Update(elapsed);
+	LastUpdateTime = now;
+	if (fabs(zoomer.GetCurrentValue() - zoomer.GetDestination()) < TOTEM_STATUE_SETTLED_DISTANCE && Moving)
+	{
+		Moving = false;
+		SoundTag::Remove(this, LH_SAMPLE_G_TOTUMMOVE, AUDIO_SFX_BANK_TYPE_IN_GAME, true);
+		LH_SamplePlayOptions options;
+		LHPoint              pos = GetPos().GetLHPoint();
+		options.Bank = GGlobal::Global.audio->AudioBanks[AUDIO_SFX_BANK_TYPE_IN_GAME];
+		options.SampleNumber = LH_SAMPLE_G_VILLAGEBELL;
+		options.AttachedObject = this;
+		options.Positional = true;
+		options.XPos = pos.x;
+		options.YPos = pos.y;
+		options.ZPos = pos.z;
+		options.Follow = false;
+		GGlobal::Global.audio->PlaySoundEffect(&options);
+	}
+	return true;
+}
+
 void TotemStatue::AddToPlayer()
 {
 	if (GetTown() != NULL)

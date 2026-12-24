@@ -13,6 +13,7 @@
 #include "LHPTR.h"         /* For LHPTR */
 
 #define TOTEM_STATUE_ZOOM_TIME_PER_PERCENTAGE 5200.0f
+#define TOTEM_STATUE_SETTLED_DISTANCE         0.005f
 #define TOTEM_STATUE_DRAG_RANGE               10.0f
 #define TOTEM_STATUE_RISE                     8.0f
 #define TOTEM_STATUE_MESH_OFFSET              2.729f
