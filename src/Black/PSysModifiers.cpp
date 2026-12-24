@@ -1785,10 +1785,10 @@ bool UR_ForestPath::ModifyAtomCollection(AtomCollection* collection) const
 	RadiusSpline.EvalAtT(collection->GetAge(), &radius);
 	float height;
 	HeightSpline.EvalAtT(collection->GetAge(), &height);
-	for (AtomCore* core = collection->Atoms.First; core; core = core->Next)
+	for (GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms); !it.IsFinished(); it++)
 	{
 		AtomData* data;
-		core->GetModifierData(this, data);
+		it->GetModifierData(this, data);
 		if (data->FirstUpdate)
 		{
 			data->FirstUpdate = false;
@@ -1796,9 +1796,10 @@ bool UR_ForestPath::ModifyAtomCollection(AtomCollection* collection) const
 			data->InitialPhi = PSysManager::PSysFloatRand(TWO_PI);
 			data->InitialPsi = PSysManager::PSysFloatRand(TWO_PI);
 		}
-		float theta = (float)fmod(core->GetAtomAge() * ThetaSpeed + data->InitialTheta, TWO_PI);
-		float phi = (float)fmod(core->GetAtomAge() * PhiSpeed + data->InitialPhi, TWO_PI);
-		float sphereRadius = radius * SphereRadius;
+		float theta = fmodf(it->GetAtomAge() * ThetaSpeed + data->InitialTheta, TWO_PI);
+		float phi = fmodf(it->GetAtomAge() * PhiSpeed + data->InitialPhi, TWO_PI);
+		float sphereRadius = SphereRadius;
+		sphereRadius *= radius;
 		if (ScaleSphereRadius)
 		{
 			sphereRadius *= ScaleSphereRadius->GetValue();
@@ -1811,8 +1812,9 @@ bool UR_ForestPath::ModifyAtomCollection(AtomCollection* collection) const
 			pos += *collection->GetCurrentParentPos();
 		}
 		pos.y += height;
-		core->Velocity = (pos - core->LocalPos) * PSysManager::OneOverTimeStep;
-		core->LocalPos = pos;
+		LHPoint& velocity = it->Velocity;
+		velocity = (pos - it->GetLocalPos()) * PSysManager::OneOverTimeStep;
+		it->SetLocalPos(pos);
 	}
 	return true;
 }
