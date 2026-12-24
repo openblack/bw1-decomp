@@ -325,16 +325,22 @@ int CarpetRight::Tiles[CARPET_QUADS] = {
 };
 #endif
 
-float      HandRadius = 1.0f;
+float HandRadius = 1.0f;
+// BW1W120 00bf357c BW1M119 01979af8
 static int LightHandSize = 12;
 #ifdef VERSION_BW1WCI
+// BW1WCI 00c64230 BW1MCI119 019fff44
 bool ShowInfluence = true;
 #endif
-static int      Unused = 0;
-bool32_t        HandHoldingAbove = false;
-bool32_t        HandIsOverLand = false;
+// BW1W120 00d20174 BW1M119 null
+static int Unused = 0;
+// BW1W120 00d20178 BW1M119 01b24314
+bool32_t HandHoldingAbove = false;
+bool32_t HandIsOverLand = false;
+// BW1W120 00d20180 BW1M119 01b242f4
 static uint8_t* LightHand = NULL;
-static float    LightHandAlpha = 0.0f;
+// BW1W120 00d20184 BW1M119 01b242d4
+static float LightHandAlpha = 0.0f;
 
 Object*  GLandscape::DrawObjects[GLANDSCAPE_MAX_DRAW_OBJECTS];
 uint32_t GLandscape::DrawObjectActive[GLANDSCAPE_MAX_DRAW_OBJECTS];
@@ -376,8 +382,10 @@ LHPoint CarpetRight::Points[CARPET_QUADS] = {
 };
 #endif
 
-LHPoint        HandPosOnLand(0.0f, 0.0f, 0.0f);
+LHPoint HandPosOnLand(0.0f, 0.0f, 0.0f);
+// BW1W120 00d1a370 BW1M119 01b242f8
 static LHPoint HandPos[4];
+// BW1W120 00d1a360 BW1M119 01b242e8
 static LHPoint CenterWorld(2560.0f, 0.0f, 2560.0f);
 
 inline MapCoords::MapCoords(float x, float z, float altitude)
@@ -432,7 +440,9 @@ static inline LandBlock* GetLandBlock(long x, long z)
 
 void DrawHandGlowOnWater(LHPoint pos, unsigned long colour)
 {
-	static const long  indices[6] = {0, 1, 2, 2, 3, 0};
+	// BW1W120 0092b2e0 BW1M119 0164bb10
+	static const long indices[6] = {0, 1, 2, 2, 3, 0};
+	// BW1W120 0092b2f8 BW1M119 0164bb28
 	static const float uvs[8] = {0.75f, 0.375f, 0.796875f, 0.375f, 0.796875f, 0.421875f, 0.75f, 0.421875f};
 
 	if (!LH3DAtmos::inited || LH3DAtmos::mat1 == NULL)
@@ -541,8 +551,9 @@ uint32_t GLandscape::Draw()
 
 	{
 		LH3DComplexObject* hand = GGame::g_game->MyInterface()->GetRenderHand()->DynamicShadow;
-		static float       handRadiusScale = 1.2f;
-		float              radius =
+		// BW1W120 00bf3580 BW1M119 016d4bb0
+		static float handRadiusScale = 1.2f;
+		float        radius =
 			handRadiusScale * GGame::g_game->MyInterface()->GetRenderHand()->DynamicShadow->scale * HAND_SIZE;
 		LH3DSubMesh* submesh = hand->GetMesh()->submeshes[0];
 		LHPoint      first(hand->BoneMatrices[1].GetPos());
@@ -734,7 +745,9 @@ uint32_t GLandscape::Draw()
 						UpdateClippingPlane(&plane);
 						object->SetColorSpecular(SWIMMER_COLOUR, 0);
 						object->DrawCutByPlane();
+						// BW1W120 00d20188 BW1M119 016d4ba8
 						static int swimCircleTimer = 0;
+						// BW1W120 00bf3584 BW1M119 016d4ba0
 						static int swimCircleTime = 1000;
 						swimCircleTimer += LH3DTech::GetGameTimeInc();
 						if (swimCircleTimer > swimCircleTime)
@@ -806,6 +819,7 @@ uint32_t GLandscape::Draw()
 #ifdef VERSION_BW1WCI
 	if (LH3DTexture::g_b_use_low_res && GGame::g_game->LandNumber == CARPET_LAND_NUMBER)
 	{
+		// BW1WCI 00d9e6f0 BW1MCI119 017559b8
 		static CarpetRight* carpet = NULL;
 		if (carpet == NULL)
 		{
@@ -857,6 +871,7 @@ uint32_t GLandscape::Draw()
 		LandFeature::DrawWorm(&point);
 	}
 #ifndef VERSION_BW1WCI
+	// BW1W120 00d2018c BW1M119 016d4b98
 	static bool32_t checkAltitudes = false;
 	if (checkAltitudes)
 	{
@@ -879,11 +894,14 @@ uint32_t GLandscape::Draw()
 	return 1;
 }
 
-bool32_t               LandscapeLoaded = false;
+// BW1W120 00d20190 BW1M119 01b242d0
+bool32_t LandscapeLoaded = false;
+// BW1W120 00d20194 BW1M119 01b242cc
 static Desintegration* FirstDesintegration = NULL;
-static int             DesintegrationTime = 500;
-int                    GLandscape::DrawListRebuildCount = 1;
-int                    GLandscape::DrawObjectCount = 0;
+// BW1W120 00bf3588 BW1M119 01979afc
+static int DesintegrationTime = 500;
+int        GLandscape::DrawListRebuildCount = 1;
+int        GLandscape::DrawObjectCount = 0;
 
 class Desintegration : public DrawingObject
 {
@@ -1282,8 +1300,10 @@ void ProcessAllObjectsOnCells()
 	DesignedWaterFall();
 	Desintegration::DrawAll();
 
+	// BW1W120 00d2019c BW1M119 016d4b90
 	static uint32_t lastRebuildTurn = 0;
 	LH3DTech::g_current_matrix = &LH3DTech::g_local_to_clipping;
+	// BW1W120 00bf3590 BW1M119 016d4b88
 	static bool32_t redraw = true;
 	if (GLandscape::DrawListRebuildCount != 0 ||
 	    GGame::g_game->data.GetGameTurn() > lastRebuildTurn + DRAW_LIST_REBUILD_TURNS ||
@@ -1334,9 +1354,12 @@ void ProcessAllObjectsOnCells()
 	g_caca_object_processed = GLandscape::DrawObjectCount;
 	if (!redraw)
 	{
+		// BW1W120 00d1a350 BW1M119 01b1e4fc
 		static LHPoint lastCameraPos(0.0f, 0.0f, 0.0f);
+		// BW1W120 00d1a340 BW1M119 01b1e4f0
 		static LHPoint lastCameraTarget(0.0f, 0.0f, 0.0f);
-		static float   maxCameraMoveSq = 1.0f;
+		// BW1W120 00bf3594 BW1M119 016d4b80
+		static float maxCameraMoveSq = 1.0f;
 		if (LH3DTech::GetCameraPosition()->GetDistanceSq(lastCameraPos) > maxCameraMoveSq ||
 		    LH3DTech::GetCameraTarget()->GetDistanceSq(lastCameraTarget) > maxCameraMoveSq)
 		{
@@ -1581,6 +1604,7 @@ void Desintegration::Draw()
 
 void GoolooGooloo(Object* object)
 {
+	// BW1W120 00d201a0 BW1M119 016d4b78
 	static int count = 0;
 
 	if (object == NULL)

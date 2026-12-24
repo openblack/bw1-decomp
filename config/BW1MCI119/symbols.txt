@@ -30187,6 +30187,7 @@ lbl_0174018C = .code0:0x0174018C; // type:label
 lbl_017401A8 = .code0:0x017401A8; // type:label
 lbl_0174B720 = .pidata1:0x0174B720; // type:object size:0x8000
 lbl_01753720 = .pidata1:0x01753720; // type:object size:0x27E0
+lbl_017559B8 = .pidata1:0x017559B8; // type:object size:0x4
 lbl_01755F00 = .pidata1:0x01755F00; // type:object size:0x8
 lbl_01755F08 = .pidata1:0x01755F08; // type:object size:0x8
 lbl_01755F10 = .pidata1:0x01755F10; // type:object size:0x8
