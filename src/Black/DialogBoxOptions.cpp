@@ -45,8 +45,6 @@
 
 #if defined(VERSION_BW1W130)
 // BW1W120 null BW1M119 null
-extern bool32_t GloveInstalled;
-// BW1W120 null BW1M119 null
 extern bool32_t HelpTextReloadPending;
 // BW1W120 null BW1M119 null
 extern int nP5ClickSensorLevel;
