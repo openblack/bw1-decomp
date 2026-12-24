@@ -2,6 +2,7 @@
 
 #include "ParticleConstants.h"
 
+// BW1W120 0093753c BW1M119 01651f64
 static const float OneOverMaxAlpha = 1.0f / 255.0f;
 
 #include "GameTimeConstants.h"
@@ -310,6 +311,7 @@ void UR_InitialSpin::ModifyAtomCore(AtomCore* core) const
 	core->RotationMatrix.RotateY(spin * PSysManager::TimeStep);
 }
 
+// BW1W120 0093754c BW1M119 01651fc8
 static const float MaxThrowSpeed = 200.0f;
 
 float GetMaxThrowSpeed();
@@ -656,6 +658,7 @@ UR_FireWorkSimple::UR_FireWorkSimple(PersistentOwner* owner) : OnceOnlyCreateRul
 	FracParentsVelocity = 0.0f;
 }
 
+// BW1W120 00937550 BW1M119 01651850
 static const uint32_t FireworkColours[] = {
 	0xffeb02ff, //
 	0xffffffff, //
@@ -821,6 +824,7 @@ void UR_HandSprinkle::KeyPointsGetArray(GJArray<float>* array)
 	KeyPoints.CopyToArray(array);
 }
 
+// BW1W120 00937568 BW1M119 01651fbc
 static const float HandSprinkleMaxHeight = 58.0f;
 
 bool UR_HandSprinkle::ModifyAtomCollection(AtomCollection* collection) const
@@ -975,6 +979,7 @@ UR_HealSpellChakra::UR_HealSpellChakra(PersistentOwner* owner) : AtomCreateRule(
 	AtomAgeZeroAlpha = 3.0f;
 }
 
+// BW1W120 00d4ed38 BW1M119 01b42a70
 static LHLinkedList<Object*> ObjectsWithChakra;
 
 inline long GetChakraIndex(Object* object)
@@ -1169,6 +1174,7 @@ bool UR_HealInHand::ModifyAtomCollection(AtomCollection* collection) const
 	return true;
 }
 
+// BW1W120 0093756c BW1M119 01651868
 static const uint8_t LightningForkFlickerAlphas[LIGHTNING_FORK_FLICKER_NUM_ALPHAS] = {10, 30, 40, 200, 220, 255};
 
 bool LightningForkFlicker::ModifyAtomCollection(AtomCollection* collection) const
@@ -1286,6 +1292,7 @@ void UpdateRuleGravityWithFloor::CreateImpactSound(AtomCore* core, const LHPoint
 	}
 }
 
+// BW1W120 00937574 BW1M119 01651870
 static const float SurfaceBounceFactors[SOUND_SURFACE_TYPE_LAST] = {
 	1.0f, //
 	1.0f, //
@@ -1374,6 +1381,7 @@ bool UpdateRuleGravityWithFloor::ModifyAtomCollection(AtomCollection* collection
 	return true;
 }
 
+// BW1W120 00937598 BW1M119 01651fac
 static const float ShieldDeflectionRadiusScale = 1.25f;
 
 void UpdateRuleGravityWithFloor::DoAnyShieldDeflections(AtomCore* core, const LHPoint& previous_pos)
