@@ -56,7 +56,7 @@ Lionhead/LHMultiplayer/ver4.0/LHConnectionServer.cpp:
 
 Lionhead/LHMultiplayer/ver4.0/LHDatabase.cpp:
 	.text       start:0x10007140 end:0x10008410
-	.text$x     start:0x1004EFF0 end:0x1004F060
+	.text$x     start:0x1004EFF0 end:0x1004F060 align:16
 	.rdata      start:0x100505C0 end:0x100505D8
 	.xdata$x    start:0x10052758 end:0x100527E0
 	.CRT$XCU    start:0x10061014 end:0x10061018 align:4
