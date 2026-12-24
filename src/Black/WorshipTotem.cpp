@@ -7,7 +7,7 @@
 #endif
 #include "WorshipTotem.h"
 
-#include <math.h> /* For cos, log, sin */
+#include <math.h> /* For cos, fabs, log, sin */
 
 #include <chlasm/AllMeshes.h> /* For MSH_S_PULSE_OUT */
 
@@ -125,16 +125,10 @@ void WorshipTotem::SetSinkFromWorshipSpeed()
 
 void WorshipTotem::SetWorshipSpeedFromSink()
 {
-	float depth = GetMaxSinkDepth();
-	float speed = (depth - fabs(Pos.Altitude())) / depth;
-	if (speed < 0.0f)
-	{
-		speed = 0.0f;
-	}
-	else if (speed > 1.0f)
-	{
-		speed = 1.0f;
-	}
+	const float& altitude = Pos.Altitude();
+	float        depth = GetMaxSinkDepth();
+	float        speed = (depth - (float)fabs(altitude)) / depth;
+	CLAMP(speed, 0.0f, 1.0f);
 	Site->dance->SetWorshipSpeed(speed);
 }
 #endif // VERSION_BW1W100
