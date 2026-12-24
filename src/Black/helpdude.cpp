@@ -82,27 +82,6 @@ void HelpDudeTrail::Update(const LHPoint& pos, float dt)
 
 #define HELPDUDE_TRAIL_MAX_ALPHA 64
 
-static inline float NormaliseTrailDirection(LHPoint& point)
-{
-	float px = point.x;
-	float py = point.y;
-	float pz = point.z;
-	float length;
-	if (px == 0.0f && py == 0.0f && pz == 0.0f)
-	{
-		length = 0.0f;
-	}
-	else
-	{
-		length = sqrt(pz * pz + py * py + px * px);
-		float scale = 1.0f / length;
-		point.x = scale * px;
-		point.y = scale * py;
-		point.z = scale * pz;
-	}
-	return length;
-}
-
 void HelpDudeTrail::Draw(HelpDude* dude, LH3DMaterial* material)
 {
 	float sideScale = 1.0f;
@@ -139,7 +118,7 @@ void HelpDudeTrail::Draw(HelpDude* dude, LH3DMaterial* material)
 		LHPoint* from = &Points[(Head + prev) & (HELPDUDE_TRAIL_LENGTH - 1)];
 		LHPoint* to = &Points[(Head + next) & (HELPDUDE_TRAIL_LENGTH - 1)];
 		LHPoint  dir = *to - *from;
-		float    width = NormaliseTrailDirection(dir);
+		float    width = dir.Normalize();
 		if (width > 0.0001f)
 		{
 			width += 0.2f;
