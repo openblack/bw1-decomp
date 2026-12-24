@@ -113,17 +113,19 @@ public:
 			}
 		}
 	}
+	// Inliner IL size: 72
+	// BW1W120 0052a0f0 BW1M119 01156a70
 	inline LHLinkedNode<T>* GetLastNode()
 	{
 		LHLinkedNode<T>* node = head.Get();
 		if (node)
 		{
 			LHLinkedNode<T>* last;
-			do
+			while (node)
 			{
 				last = node;
 				node = node->next.Get();
-			} while (node);
+			}
 			return last;
 		}
 		return NULL;
