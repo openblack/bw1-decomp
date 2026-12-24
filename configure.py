@@ -1235,7 +1235,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/Debug.cpp"),
             GameCodeObject(Matching, "Black/DialogBoxKeyBinding.cpp"),
             GameCodeObject(Matching, "Black/DialogBoxMain.cpp"),
-            GameCodeObject(NonMatching, "Black/DialogBoxOptions.cpp"),
+            GameCodeObject(Matching, "Black/DialogBoxOptions.cpp"),
             GameCodeObject(Matching, "Black/DialogBoxSaveMessage.cpp"),
             GameCodeObject(NonMatching, "Black/Die.cpp"),
             GameCodeObject(NonMatching, "Black/Dolphin.cpp"),
