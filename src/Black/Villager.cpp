@@ -218,7 +218,7 @@ Villager* Villager::Create(const MapCoords& coords, const GVillagerInfo* info, u
 
 void Villager::CallVirtualFunctionsForCreation(const MapCoords& coords)
 {
-	// BW1W120 00da6bd0
+	// BW1W120 00da6bd0 BW1M119 016d4f0c
 	static LH3DMesh* skeletonMesh = LH3DMesh::GetPackedMesh(VILLAGER_SKELETON_MESH);
 
 	Living::CallVirtualFunctionsForCreation(coords);
@@ -1828,7 +1828,7 @@ void Villager::DebugShowTime(uint32_t time, uint8_t current, uint8_t destination
 
 void Villager::SetAge(uint32_t age)
 {
-	// BW1W120 00da6bc8
+	// BW1W120 00da6bc8 BW1M119 016d4f04
 	static LH3DMesh* skeletonMesh = LH3DMesh::GetPackedMesh(VILLAGER_SKELETON_MESH);
 
 	uint32_t teenAge = ((const GVillagerInfo*)info)->TeenAge;
@@ -3178,7 +3178,7 @@ void Villager::ForceMoveVillagerToAbode(Abode* abode)
 
 void Villager::SetSkeleton(bool32_t skeleton)
 {
-	// BW1W120 00da6bc0
+	// BW1W120 00da6bc0 BW1M119 016d4efc
 	static LH3DMesh* skeletonMesh = LH3DMesh::GetPackedMesh(VILLAGER_SKELETON_MESH);
 
 	status = (status & ~LIVING_STATUS_SKELETON) | ((skeleton & 1) << 6);
