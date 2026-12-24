@@ -59,9 +59,9 @@ void Villager::SetupScriptWanderToPos(const MapCoords& pos, float radius, unsign
 void Villager::SetupNewScriptWander()
 {
 	MapCoords destination(GetScriptDestinationPos());
-	float     angle = (GAME_FLOAT_RAND(60, TWO_PI));
+	float     angle = GAME_FLOAT_RAND(60, TWO_PI);
 	float     distance = ScriptWanderRadius;
-	distance = (GAME_FLOAT_RAND(61, distance));
+	distance = GAME_FLOAT_RAND(61, distance);
 	GUtils::AddDistanceFromAngle(&destination, angle, distance);
 	SetupMoveToWithHug(destination, VILLAGER_STATE_SCRIPT_WANDER_AROUND_POSITION);
 	TurnsUntilNextStateChange = GetScriptULData1() + GAME_RAND(65, GetScriptULData2() - GetScriptULData1());

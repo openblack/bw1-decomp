@@ -2233,7 +2233,7 @@ int Creature::SubStatePerformHealHimself()
 
 int Creature::SubStateInitialiseInspectCreature()
 {
-	float seconds = (GAME_FLOAT_RAND(3347, CREATURE_INSPECT_RANDOM_SECONDS)) + CREATURE_INSPECT_MIN_SECONDS;
+	float seconds = GAME_FLOAT_RAND(3347, CREATURE_INSPECT_RANDOM_SECONDS) + CREATURE_INSPECT_MIN_SECONDS;
 	TurnsUntilNextStateChange = (int16_t)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(seconds);
 	return CREATURE_SUB_STATE_RESULT_FINISHED;
 }
@@ -2430,7 +2430,7 @@ int Creature::SubStatePerformFollowInterestingObject()
 	        CREATURE_FOLLOW_INTERESTING_OBJECT_MAX_SECONDS)
 	{
 		TurnsUntilNextStateChange = (int16_t)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
-			(GAME_FLOAT_RAND(3615, CREATURE_FOLLOW_INTERESTING_OBJECT_RANDOM_SECONDS)) +
+			GAME_FLOAT_RAND(3615, CREATURE_FOLLOW_INTERESTING_OBJECT_RANDOM_SECONDS) +
 			CREATURE_FOLLOW_INTERESTING_OBJECT_MIN_SECONDS);
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	}
@@ -2468,8 +2468,8 @@ int Creature::SubStateFinishFollowInterestingObject()
 
 int Creature::SubStatePerformLookAtFlyingObject()
 {
-	float    seconds = (GAME_FLOAT_RAND(3666, CREATURE_LOOK_AT_FLYING_OBJECT_MIN_SECONDS)) +
-	                   CREATURE_LOOK_AT_FLYING_OBJECT_MIN_SECONDS;
+	float seconds =
+		GAME_FLOAT_RAND(3666, CREATURE_LOOK_AT_FLYING_OBJECT_MIN_SECONDS) + CREATURE_LOOK_AT_FLYING_OBJECT_MIN_SECONDS;
 	Object*  object = dynamic_cast<Object*>(mind->agenda.SubActionAgenda.GetObjectArgument()->Pointer);
 	bool32_t inAir = object->IsActuallyInTheAir();
 	if ((object->Flags & GAME_THING_WITH_POS_FLAG_IN_PHYSICS) && inAir)

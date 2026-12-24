@@ -823,7 +823,7 @@ void BuildingSite::ComputePosForBuilders()
 MapCoords BuildingSite::GetRandomBuildPos(Object* object, long* index)
 {
 	float angle = GUtils::Get3DAngleFromXZ(GetBuilding()->Pos, object->Pos);
-	float randomAngle = (GAME_FLOAT_RAND(892, HALF_PI_F));
+	float randomAngle = GAME_FLOAT_RAND(892, HALF_PI_F);
 	return GetNearestEdge(angle + (randomAngle - QUARTER_PI_F), 0.0f, index);
 }
 

@@ -50,7 +50,7 @@ void RainInfo::Process(float time_raining, float rain)
 		GClimateRainInfo::Info
 			.RainHourAdjustment[(int)LH3DSky::OldSkoolTime2Time((float)(int)GGameInfo::Info.GetVisualTime())];
 	Rain = (GClimateRainInfo::Info.RainGain + 1.0f) * Rain +
-	       ((GAME_FLOAT_RAND(61, (float)(time_raining * 0.02))) + GAME_FLOAT_RAND(61, (float)(rain * 0.02))) +
+	       (GAME_FLOAT_RAND(61, (float)(time_raining * 0.02)) + GAME_FLOAT_RAND(61, (float)(rain * 0.02))) +
 	       hour_adjustment + month_adjustment;
 	if (Rain > 1.0)
 	{

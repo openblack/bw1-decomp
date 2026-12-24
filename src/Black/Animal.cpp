@@ -115,7 +115,7 @@ void Animal::SetScaleForAge(uint32_t age)
 	}
 	else
 	{
-		SetScale(max(1.0f + (0.05f - (GAME_FLOAT_RAND(119, 0.1f))), GetScale()));
+		SetScale(max(1.0f + (0.05f - GAME_FLOAT_RAND(119, 0.1f)), GetScale()));
 	}
 }
 

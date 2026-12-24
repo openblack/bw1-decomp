@@ -627,7 +627,7 @@ MapCoords GClimate::FindWhereToCreateStorm()
 		if (!(Flags & CLIMATE_FLAG_DISABLED))
 		{
 			found = true;
-			float angle = (GAME_FLOAT_RAND(868, TWO_PI));
+			float angle = GAME_FLOAT_RAND(868, TWO_PI);
 			float distance = GAME_FLOAT_RAND(870, 1.0f);
 			distance *= distance;
 			distance = distance * InnerRadius / CLIMATE_METRES_PER_CELL;

@@ -148,7 +148,7 @@ void BigForest::AddTreeAround()
 		{
 			float targetScale = GAME_FLOAT_RAND(193, BIG_FOREST_TREE_SCALE_RANDOM);
 			targetScale += BIG_FOREST_TREE_SCALE_BASE;
-			Tree::Create(pos, &GTreeInfo::Infos[TREE_INFO_PINE], forest, targetScale, (GAME_FLOAT_RAND(194, TWO_PI)),
+			Tree::Create(pos, &GTreeInfo::Infos[TREE_INFO_PINE], forest, targetScale, GAME_FLOAT_RAND(194, TWO_PI),
 			             BIG_FOREST_TREE_INITIAL_SCALE);
 			return;
 		}
@@ -168,8 +168,8 @@ void BigForest::AddTreeAround()
 			{
 				float targetScale = GAME_FLOAT_RAND(193, BIG_FOREST_TREE_SCALE_RANDOM);
 				targetScale += BIG_FOREST_TREE_SCALE_BASE;
-				Tree::Create(pos, &GTreeInfo::Infos[TREE_INFO_PINE], forest, targetScale,
-				             (GAME_FLOAT_RAND(194, TWO_PI)), BIG_FOREST_TREE_INITIAL_SCALE);
+				Tree::Create(pos, &GTreeInfo::Infos[TREE_INFO_PINE], forest, targetScale, GAME_FLOAT_RAND(194, TWO_PI),
+				             BIG_FOREST_TREE_INITIAL_SCALE);
 				return;
 			}
 		}

@@ -92,7 +92,7 @@ void Creature::BeSad(CreatureBelief* belief, long argument)
 		mind->agenda.SubActionAgenda.AddMainSubAction(
 			CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
 			NEW(61) SubArgumentInteger(
-				GGameInfo::Info.ConvertRealWorldSecondsToGameTicks((GAME_FLOAT_RAND(61, 1.0f)) + 1.0f)),
+				GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(GAME_FLOAT_RAND(61, 1.0f) + 1.0f)),
 			&Creature::LookStoned, &Creature::SetFaceForMoodSad);
 		break;
 	}
@@ -211,7 +211,7 @@ void Creature::MessUpGeneric(CreatureBelief* belief, long argument)
 	{
 		mind->agenda.SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION,
 		                                          NEW(142) SubArgumentInteger(C_INDIVIDUAL_SAD), NULL, NULL);
-		mind->desires.ChangeSource(SADNESS, (GAME_FLOAT_RAND(143, 0.3f)));
+		mind->desires.ChangeSource(SADNESS, GAME_FLOAT_RAND(143, 0.3f));
 	}
 }
 
@@ -227,7 +227,7 @@ void Creature::MessUpGenericWithHelpText(CreatureBelief* belief, long argument)
 	{
 		mind->agenda.SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION,
 		                                          NEW(157) SubArgumentInteger(C_INDIVIDUAL_SAD), NULL, NULL);
-		mind->desires.ChangeSource(SADNESS, (GAME_FLOAT_RAND(158, 0.3f)));
+		mind->desires.ChangeSource(SADNESS, GAME_FLOAT_RAND(158, 0.3f));
 	}
 	SendCandidateHelpScript(CREATURE_HELP_TYPE_ACTION_MESSED_UP, mind->agenda.ForcedActionArgument, NULL, NULL, 0);
 }

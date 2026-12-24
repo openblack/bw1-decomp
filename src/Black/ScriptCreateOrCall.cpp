@@ -674,8 +674,8 @@ void GScript::PopulateContainer()
 	GLandscape::ConvertMapCoordToLandscapePoint(container->Pos, centre);
 	for (uint32_t i = 0; i < count; i++)
 	{
-		float   offsetX = (GAME_FLOAT_RAND(FILELINE(579, 672), spread + spread)) - spread;
-		float   offsetY = (GAME_FLOAT_RAND(FILELINE(580, 673), spread + spread)) - spread;
+		float   offsetX = GAME_FLOAT_RAND(FILELINE(579, 672), spread + spread) - spread;
+		float   offsetY = GAME_FLOAT_RAND(FILELINE(580, 673), spread + spread) - spread;
 		LHPoint pos;
 		pos = centre;
 		pos.x += offsetX;

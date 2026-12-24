@@ -175,7 +175,7 @@ float GComputerPlayer::FindMyCreatureAndReturnHowSensibleToPlayfullyThrowFoodAtC
 	if (creature)
 	{
 		node.RelevantObject = creature;
-		return (GAME_FLOAT_RAND(197, 0.3f)) + 0.2f;
+		return GAME_FLOAT_RAND(197, 0.3f) + 0.2f;
 	}
 	return 0.0f;
 }
@@ -186,7 +186,7 @@ float GComputerPlayer::FindMyCreatureAndReturnHowSensibleToPlayfullySlapCreature
 	if (creature)
 	{
 		node.RelevantObject = creature;
-		return (GAME_FLOAT_RAND(208, 0.1f));
+		return GAME_FLOAT_RAND(208, 0.1f);
 	}
 	return 0.0f;
 }
@@ -197,7 +197,7 @@ float GComputerPlayer::FindMyCreatureAndReturnHowSensibleToPlayfullyStrokeCreatu
 	if (creature)
 	{
 		node.RelevantObject = creature;
-		return (GAME_FLOAT_RAND(222, 0.1f)) + 0.1f;
+		return GAME_FLOAT_RAND(222, 0.1f) + 0.1f;
 	}
 	return 0.0f;
 }
@@ -208,7 +208,7 @@ float GComputerPlayer::FindMyCreatureAndReturnHowSensibleToPlayfullyLeashCreatur
 	if (creature && !creature->GetInterfaceStatusLeashOn())
 	{
 		node.RelevantObject = creature;
-		return (GAME_FLOAT_RAND(236, 0.3f)) + 0.2f;
+		return GAME_FLOAT_RAND(236, 0.3f) + 0.2f;
 	}
 	return 0.0f;
 }
@@ -656,8 +656,8 @@ bool32_t GComputerPlayer::ThrowFoodAtCreature(CPDesireNode& node)
 		                          PlayerSubActionArgument::CreateList(NEW(707) PlayerSubActionArgument(pos)));
 		LHPoint target = creature->Pos.GetLHPoint();
 		target.y = GetHeightOfCreatureIgnoringShrinkingNearCitadel(*creature);
-		target.x += (GAME_FLOAT_RAND(711, 4.0f)) - 2.0f;
-		target.z += (GAME_FLOAT_RAND(712, 4.0f)) - 2.0f;
+		target.x += GAME_FLOAT_RAND(711, 4.0f) - 2.0f;
+		target.z += GAME_FLOAT_RAND(712, 4.0f) - 2.0f;
 		ActionState->AddSubAction(PLAYER_SUB_ACTION_THROW_OBJECT_IN_HAND_AT_POS,
 		                          PlayerSubActionArgument::CreateList(NEW(713) PlayerSubActionArgument(target)));
 		return true;
@@ -820,8 +820,8 @@ bool32_t GComputerPlayer::AddSubActionsToThrowTreeNearCreature(Creature* creatur
 		LHPoint pos;
 		pos = creature->Pos.ConvertToLHPoint();
 		float radius = GetHeightOfCreatureIgnoringShrinkingNearCitadel(*creature) * 3.0f;
-		pos.x += (GAME_FLOAT_RAND(866, radius * 2.0f)) - radius;
-		pos.z += (GAME_FLOAT_RAND(867, radius * 2.0f)) - radius;
+		pos.x += GAME_FLOAT_RAND(866, radius * 2.0f) - radius;
+		pos.z += GAME_FLOAT_RAND(867, radius * 2.0f) - radius;
 		ActionState->AddSubAction(PLAYER_SUB_ACTION_THROW_OBJECT_IN_HAND_AT_POS,
 		                          PlayerSubActionArgument::CreateList(NEW(868) PlayerSubActionArgument(pos)));
 		return true;
