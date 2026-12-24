@@ -1507,11 +1507,66 @@ void Creature::CantFindRoute()
 	physical->Creature3d->PlayASoundEffect(SOUND_ACTION_REFUSAL, 0, false);
 }
 
-#ifndef VERSION_BW1WCI
 void Creature::FinishActionSuccessfully()
 {
 	CREATURE_ACTION action = mind->agenda.CurrentPlan.creature_action;
 	LastSuccessfulAction = action;
+#ifdef VERSION_BW1WCI
+	if (ConfinedCreatures.count > 0)
+	{
+		for (LHLinkedNode<Creature*>* node = ConfinedCreatures.GetStart(); node != NULL; node = node->next.Get())
+		{
+			Creature* tyke = node->payload;
+			if (tyke->mind->agenda.CurrentPlan.creature_action == CREATURE_LOOK_FOREVER)
+			{
+				tyke->FinishActionUnsuccessfully("master finished and tyke still stuck", true, true);
+			}
+		}
+	}
+	if (ConfinedToObject && ConfinementObject != NULL &&
+	    !(ConfinementObject->Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT) && !ConfinementObject->IsFighting())
+	{
+		GInterfaceStatus* status = ConfinementObject->GetInterfaceStatusLeashOn();
+		if (status == NULL || status->LeashStatus->ObjectAttachedTo == NULL)
+		{
+			ConfinementObject->FindBestPlanForParticularGoal(mind->agenda.CurrentPlan.CreatureDesire);
+			CreaturePlan& plan =
+				ConfinementObject->mind->agenda.PlanState.plans[mind->agenda.CurrentPlan.CreatureDesire];
+			if (ConfinementObject->CanSeeAnObject(this) && ConfinementObject->CanSeePos(Pos) &&
+			    !ConfinementObject->mind->agenda.MimicState.Mimicking)
+			{
+				CreatureBelief* object = mind->agenda.CurrentPlan.ObjectToActOn;
+				CreatureBelief* expected = plan.ObjectToActOn;
+				if (object != NULL && expected != NULL && dynamic_cast<Object*>(object->Pointer) != NULL &&
+				    dynamic_cast<Object*>(expected->Pointer) != NULL)
+				{
+					OBJECT_TYPE type = dynamic_cast<Object*>(object->Pointer)->info->type;
+					if (type != dynamic_cast<Object*>(expected->Pointer)->info->type)
+					{
+						switch (mind->agenda.CurrentPlan.CreatureDesire)
+						{
+						case CREATURE_DESIRE_HUNGER:
+						case CREATURE_DESIRE_TO_IDLE_AROUND_WITH_PLAYER:
+						case CREATURE_DESIRE_TO_ATTRACT_PLAYERS_ATTENTION:
+						case CREATURE_DESIRE_TO_MANIFEST_STATE:
+						case CREATURE_DESIRE_TO_TELL_PLAYER_WHAT_YOU_THINK_OF_HIM:
+							break;
+						default:
+							CreatureBelief* belief =
+								ConfinementObject->mind->AddBeliefAboutObject(ConfinementObject, this);
+							ConfinementObject->ForceActivityAndForceAction(CREATURE_DESIRE_TO_BE_FRIENDS, belief,
+							                                               CREATURE_SHOW_CREATURE_YOU_HATE_HIM, belief,
+							                                               NULL, true, true);
+							ConfinementObject->mind->agenda.CommandState.Commanded = true;
+							mind->RespondToPlayerFeedback(-1.0f);
+							return;
+						}
+					}
+				}
+			}
+		}
+	}
+#endif
 #ifndef VERSION_BW1W100
 	UpdateTykesFromAction();
 #endif
@@ -1586,7 +1641,6 @@ void Creature::FinishActionSuccessfully()
 		mind->agenda.MimicState.StageProgress++;
 	}
 }
-#endif
 
 void Creature::FinishActionUnsuccessfully(char* reason, bool32_t stop_moving, bool32_t end_actions)
 {
