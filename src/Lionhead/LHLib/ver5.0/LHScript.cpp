@@ -44,6 +44,7 @@ enum LH_SCRIPT_CONDITION
 
 char* LHWCHAR2CHAR(wchar_t* string)
 {
+	// BW1W120 00e91adc BW1M119 01380b24 (LHCombined Release)
 	static char buffer[LH_STRING_CONVERT_BUFFER_SIZE];
 	buffer[WideCharToMultiByte(CP_ACP, 0, string, -1, buffer, sizeof(buffer) - 1, NULL, NULL)] = '\0';
 	return buffer;
@@ -51,6 +52,7 @@ char* LHWCHAR2CHAR(wchar_t* string)
 
 char* LHWCHAR2CHAR(const wchar_t* string)
 {
+	// BW1W120 00e916dc BW1M119 01380724 (LHCombined Release)
 	static char buffer[LH_STRING_CONVERT_BUFFER_SIZE];
 	buffer[WideCharToMultiByte(CP_ACP, 0, string, -1, buffer, sizeof(buffer) - 1, NULL, NULL)] = '\0';
 	return buffer;
@@ -58,6 +60,7 @@ char* LHWCHAR2CHAR(const wchar_t* string)
 
 wchar_t* LHCHAR2WCHAR(char* string)
 {
+	// BW1W120 00e90edc BW1M119 0137ff24 (LHCombined Release)
 	static wchar_t wbuffer[LH_STRING_CONVERT_BUFFER_SIZE];
 	wbuffer[MultiByteToWideChar(CP_ACP, 0, string, -1, wbuffer, ARRAY_SIZE(wbuffer) - 1)] = L'\0';
 	return wbuffer;
@@ -65,6 +68,7 @@ wchar_t* LHCHAR2WCHAR(char* string)
 
 wchar_t* LHCHAR2WCHAR(const char* string)
 {
+	// BW1W120 00e906dc BW1M119 0137f724 (LHCombined Release)
 	static wchar_t wbuffer[LH_STRING_CONVERT_BUFFER_SIZE];
 	wbuffer[MultiByteToWideChar(CP_ACP, 0, string, -1, wbuffer, ARRAY_SIZE(wbuffer) - 1)] = L'\0';
 	return wbuffer;
