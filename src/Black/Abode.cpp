@@ -41,6 +41,7 @@
 #include "SoundGuidance.h"
 #ifndef VERSION_BW1W100
 #pragma data_seg(".CRT$XCU")
+// BW1W120 009c6004 BW1M119 null
 static void* CrtPad[15] = {0};
 #pragma data_seg()
 #endif
@@ -121,12 +122,14 @@ inline float GCamera::GetDistance(const LHPoint& point)
 
 GAbodeInfo GAbodeInfo::AbodeInfos[ABODE_INFO_LAST];
 
+// BW1W120 00c4cc68 BW1M119 null
 static int  Unused = 0;
 Town*       Abode::KnockedTown = NULL;
 LH3DObject* Windmill::Sails = NULL;
 float       Windmill::SailsAngle = 0.0f;
 float       Windmill::WindPhase = 0.0f;
-static int  KnockSample = 0;
+// BW1W120 00c4cc7c BW1M119 016d446c
+static int KnockSample = 0;
 
 // Process turns an empty abode stands before it loses life.
 #define ABODE_NEGLECT_TURNS 1000
@@ -143,6 +146,7 @@ static int  KnockSample = 0;
 #define WORKSHOP_SMOKE_COLOUR 0x00808080
 
 // The hand animation for knocking on an abode.
+// BW1W120 inlined BW1M119 inlined
 static const long KnockAnimation = 0x39;
 
 Abode::Abode(const MapCoords& coords, const GAbodeInfo* info, Town* _town, float y_angle, float scale, float food,
@@ -2023,7 +2027,8 @@ float Abode::CalculateDesireToGainMale()
 		Town* town = GetTown();
 		if (town != NULL)
 		{
-			desire = ((float)town->stats.NumMales + 0.001f) / ((float)town->stats.NumFemales + 0.001f) -
+			desire = ((float)town->stats.NumVillagersOfSex[SEX_MALE] + 0.001f) /
+			             ((float)town->stats.NumVillagersOfSex[SEX_FEMALE] + 0.001f) -
 			         ((float)AdultMaleCount + 0.001f) / ((float)(AdultCount - AdultMaleCount) + 0.001f);
 		}
 	}
