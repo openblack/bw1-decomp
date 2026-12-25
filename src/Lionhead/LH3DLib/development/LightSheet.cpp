@@ -764,13 +764,7 @@ void LH3DGJAnimVolFX::AddDrawing()
 	}
 	if (Object->IsDisappear())
 	{
-		const LHPoint& pos = Object->matrix.GetPos();
-		float          z = pos.z;
-		float          y = pos.y;
-		float          x = pos.x;
-		float          distanceSq = (x - LH3DTech::g_camera.pos.x) * (x - LH3DTech::g_camera.pos.x) +
-		                            (y - LH3DTech::g_camera.pos.y) * (y - LH3DTech::g_camera.pos.y) +
-		                            (z - LH3DTech::g_camera.pos.z) * (z - LH3DTech::g_camera.pos.z);
+		float distanceSq = LH3DTech::GetValueForZSorter(Object->matrix.GetPos());
 		if (distanceSq > (Object->GetMesh()->GetBoundingBox().DiagonalLength * Object->scale *
 		                  LH3D_GJ_ANIM_VOL_FX_DISAPPEAR_DISTANCE) *
 		                     (Object->GetMesh()->GetBoundingBox().DiagonalLength * Object->scale *
