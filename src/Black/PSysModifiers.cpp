@@ -3097,7 +3097,7 @@ bool ER_MultiPickup::ModifyAtomCollection(AtomCollection* collection) const
 			core->GetModifierData(this, atomData);
 			LHPoint& start = atomData->StartPos;
 			start = gesturePos;
-			start.y = LH3DIsland::GetAltitude(start);
+			start.Set(start.X(), LH3DIsland::GetAltitude(start), start.Z());
 		}
 	}
 	GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms);
