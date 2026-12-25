@@ -74,6 +74,7 @@ class Object:
             "env": None,
             # Per-unit objdiff diff options, written to the unit in objdiff.json.
             "objdiff_options": None,
+            "incremental_dtor_slot": None,
             # Executable to invoke, relative to the compiler directory. Defaults
             # to cl.exe; hand-supplied compilers may keep their own name/layout.
             "compiler_exe": None,
@@ -1173,6 +1174,12 @@ def generate_build_ninja(
             description="COPY $out",
         )
         n.newline()
+        n.rule(
+            name="incremental",
+            command="$python tools/incremental.py $in $directory $unit $slot $out",
+            description="INCREMENTAL $out",
+        )
+        n.newline()
         n.comment("Fold a recompiled unit's COMDATs onto the image's copies in an ICF link (see icf_links)")
         n.rule(
             name="fold",
@@ -2005,6 +2012,21 @@ def generate_build_ninja(
                         },
                     )
                     built_obj_path = folded
+                slot = obj.options["incremental_dtor_slot"]
+                if slot is not None:
+                    directory = config.config_path.parent / link_step.name
+                    output = built_obj_path.with_suffix(".incremental.o")
+                    n.build(
+                        outputs=output,
+                        rule="incremental",
+                        inputs=built_obj_path,
+                        implicit=[
+                            "tools/incremental.py", "tools/decomp_binary.py", "tools/port_version.py",
+                            directory / "symbols.txt", directory / "splits.txt",
+                        ],
+                        variables={"directory": serialize_path(directory), "unit": obj_name, "slot": str(slot)},
+                    )
+                    built_obj_path = output
             # An archive link takes dtk's object, or the member the libraries held.
             entry: Dict[str, Any] = {
                 "unit": obj_name,
@@ -2698,6 +2720,8 @@ def generate_objdiff_config(
             unit_config["base_path"] = (
                 obj.src_path if src_is_obj else obj.src_obj_path
             )
+            if obj.completed and obj.options["incremental_dtor_slot"] is not None:
+                unit_config["base_path"] = obj.src_obj_path.with_suffix(".incremental.o")
             unit_config["metadata"]["source_path"] = obj.src_path
 
         # Filter out include directories
