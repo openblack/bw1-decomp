@@ -3983,14 +3983,14 @@ lib/libcmt/acos.obj:
 
 lib/libcmt/asctime.obj:
 	.text       start:0x007E01EB end:0x007E02DD align:1
-	.bss        start:0x00F0CAC0 end:0x00F0CAE0
+	.bss        start:0x00F0CAC0 end:0x00F0CADA
 
 lib/libcmt/localtim.obj:
 	.text       start:0x007E02DD end:0x007E043D align:1
 
 lib/libcmt/time.obj:
 	.text       start:0x007E043D end:0x007E0520 align:1
-	.bss        start:0x00F0CAE0 end:0x00F0CAF8
+	.bss        start:0x00F0CAE0 end:0x00F0CAF8 align:8
 
 lib/libcmt/pow.obj:
 	.text       start:0x007E0520 end:0x007E0740 align:1
@@ -4072,15 +4072,15 @@ lib/libcmt/memchr.obj:
 
 lib/libcmt/lconv.obj:
 	.text       start:0x007E1725 end:0x007E172B align:1
-	.data       start:0x00CA0B20 end:0x00CA0B60
-	.bss        start:0x00F0CAF8 end:0x00F0CAFC
+	.data       start:0x00CA0B20 end:0x00CA0B5C
+	.bss        start:0x00F0CAF8 end:0x00F0CAF9
 
 lib/libcmt/strtol.obj:
 	.text       start:0x007E172B end:0x007E195E align:1
 
 lib/libcmt/dosmap.obj:
 	.text       start:0x007E195E end:0x007E19F0 align:1
-	.data       start:0x00CA0B60 end:0x00CA0CC8 align:1
+	.data       start:0x00CA0B60 end:0x00CA0CC8 align:8
 
 lib/libcmt/strncpy.obj:
 	.text       start:0x007E19F0 end:0x007E1AF0 align:1
@@ -4141,7 +4141,7 @@ lib/libcmt/ieee87.obj:
 
 lib/libcmt/crt0dat.obj:
 	.text       start:0x007E2754 end:0x007E28A0 align:1
-	.bss        start:0x00F0CAFC end:0x00F0CB40
+	.bss        start:0x00F0CAFC end:0x00F0CB40 align:4
 
 lib/libcmt/llshr.obj:
 	.text       start:0x007E28A0 end:0x007E28D0 align:1
@@ -4194,7 +4194,7 @@ lib/libcmt/_file.obj:
 	.CRT$XIC    start:0x00A37680 end:0x00A37684 align:4
 	.CRT$XPX    start:0x00A37698 end:0x00A3769C align:4
 	.data       start:0x00CA0E40 end:0x00CA10C0
-	.bss        start:0x00F0CB58 end:0x00F0CB60
+	.bss        start:0x00F0CB58 end:0x00F0CB5C
 
 lib/libcmt/fputc.obj:
 	.text       start:0x007E3868 end:0x007E38B3 align:1
@@ -4226,7 +4226,7 @@ lib/libcmt/fgetwc.obj:
 lib/libcmt/mlock.obj:
 	.text       start:0x007E3F02 end:0x007E4025 align:1
 	.data       start:0x00CA10C0 end:0x00CA1180
-	.bss        start:0x00F0CB60 end:0x00F0CBC0
+	.bss        start:0x00F0CB60 end:0x00F0CBC0 align:8
 
 lib/libcmt/nlsdata2.obj:
 	.bss        start:0x00F0CBC0 end:0x00F0CBE0 align:8
@@ -4243,10 +4243,10 @@ lib/libcmt/strtod.obj:
 	.text       start:0x007E42E9 end:0x007E4393 align:1
 
 lib/libcmt/ctype.obj:
-	.data       start:0x00CA1180 end:0x00CA138C align:1
+	.data       start:0x00CA1180 end:0x00CA138A align:1
 
 lib/libcmt/nlsdata1.obj:
-	.data       start:0x00CA138C end:0x00CA1398 align:1
+	.data       start:0x00CA138C end:0x00CA1398 align:4
 
 lib/libcmt/strftime.obj:
 	.text       start:0x007E4393 end:0x007E4F9B align:1
