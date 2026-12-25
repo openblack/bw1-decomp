@@ -1819,6 +1819,11 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@GTerrainMaterialInfo@@2PAV1@A'
     addend: 0x12D0
+# The totem statue info destructor walks backward from one past the array.
+  - source: 0x00737AC7
+    type: x86_abs32
+    target: '?Infos@GTotemStatueInfo@@2PAV1@A'
+    addend: 0xA44
 # CMP is the end of GMagicInfo::Infos for Town::SaveObject's loop over the town's magic types.
   - source: 0x0073BDF8
     type: x86_abs32

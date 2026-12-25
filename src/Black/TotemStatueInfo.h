@@ -20,14 +20,18 @@ public:
 
 	// Override methods
 
-	// BW1W120 00737a80 BW1M119 0154f530
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
 	// BW1W120 00737a70 BW1M119 0154c6e0
-	virtual MESH_LIST GetMesh() const;
+	virtual MESH_LIST GetMesh() const { return Mesh; }
+	// BW1W120 00737a80 BW1M119 0154f530
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
+	{
+		info_count = TRIBE_TYPE_LAST;
+		return Infos;
+	}
 
 	// Static data
 
-	// BW1W120 00da1d18
+	// BW1W120 00da1d18 BW1M119 01b84d34
 	static GTotemStatueInfo Infos[TRIBE_TYPE_LAST];
 
 	// Static methods

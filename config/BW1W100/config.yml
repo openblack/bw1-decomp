@@ -2640,6 +2640,15 @@ add_relocations:
     type: x86_abs32
     target: '?g_b_need_tilling@LH3DRender@@2HA'
 
+# The totem statue info destructor walks backward from one past the array.
+  - source: 0x006CB987
+    type: x86_abs32
+    target: '?Infos@GTotemStatueInfo@@2PAV1@A'
+    addend: 0xA44
+# TotemStatue::Process calls GetLHPoint, folded with ConvertToLHPoint.
+  - source: 0x006CBF32
+    type: x86_rel32
+    target: '?GetLHPoint@MapCoords@@QBE?AULHPoint@@XZ'
 # CMP is the end of GMagicInfo::Infos for Town::SaveObject's loop over the town's magic types.
   - source: 0x006CEF58
     type: x86_abs32
