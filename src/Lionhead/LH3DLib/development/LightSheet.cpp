@@ -34,11 +34,11 @@ LH3DOrientSprite* __fastcall LH3DOrientSprite::Create(long count, bool32_t use_m
 	LH3DOrientSprite* sprites = (LH3DOrientSprite*)LH3DMem::Alloc(count * sizeof(LH3DOrientSprite));
 	for (long i = 0; i < count; i++)
 	{
-		sprites[i].pos.x = sprites[i].pos.y = sprites[i].pos.z = 0.0f;
+		sprites[i].pos.SetNull();
 		sprites[i].Size = sprites[i].Aspect = 1.0f;
 		sprites[i].angle = 0.0f;
-		sprites[i].colour = LH3DColor(LH3D_COLOR_WHITE);
-		sprites[i].specular = LH3DColor(0);
+		sprites[i].SetColour(LH3DColor(LH3D_COLOR_WHITE));
+		sprites[i].SetSpecular(LH3DColor(0));
 		sprites[i].Flags = 0;
 		sprites[i].FramesPerRow = LH3D_SPRITE_DEFAULT_FRAMES_PER_ROW;
 		sprites[i].OffsetX = 0.0f;
@@ -252,7 +252,7 @@ void GlowManager::DrawGlowAtPoint(LHPoint& point, LH3DColor& colour, float size)
 	((LH3DSprite*)Sprite)->SetSize(size * GLOW_CORE_SIZE_FACTOR);
 	Sprite->Flags &= ~LH3D_ORIENT_SPRITE_FLAG_USE_MATRIX;
 	Sprite->colour = colour;
-	Sprite->pos = point;
+	Sprite->SetPosition(point);
 	Sprite->Draw();
 }
 
@@ -493,8 +493,7 @@ void LightSheet::PulseForceField(LHPoint position, float radius)
 	{
 		for (int i = 0; i < NumPoints; i++)
 		{
-			float distance = sqrt((Points[i].z - position.z) * (Points[i].z - position.z) +
-			                      (Points[i].x - position.x) * (Points[i].x - position.x));
+			float distance = Points[i].GetDistance2D(position);
 			if (distance < radius)
 			{
 				Intensity[i] += 1.0f - distance / radius;
@@ -783,7 +782,7 @@ void LH3DGJAnimVolFX::Draw()
 	g_vol_fx_offset_v = V;
 	g_vol_fx_texture_frac_u = TextureFracU;
 	g_vol_fx_texture_frac_v = TextureFracV;
-	g_vol_fx_zoom = Object->GetMesh()->BoundingBox.DiagonalLength * Intensity;
+	g_vol_fx_zoom = Object->GetMesh()->GetBoundingBox().DiagonalLength * Intensity;
 	Object->DrawVolLightGJ(Color, Specular, Material);
 }
 
