@@ -36,9 +36,12 @@
 #include "FrontEnd.h"              /* For WCHAR2CHAR */
 #include "alexmfc.h"
 
-LobbyBox* LobbyBox::Instance;
+// BW1W120 00d31af4 BW1M119 01bb2e24
+LobbyBox* LobbyBox::Instance = NULL;
 
+// BW1W120 0092b65c BW1M119 0169db50
 static const char LandscapeLoadedTag[] = "lOaDeDLaNdScApE";
+// BW1W120 0092b66c BW1M119 0169db60
 static const char MapsPresentTag[] = "I-_H_A_V_E_-M_A+P-z";
 
 // BW1W120 005f5200 BW1M119 inlined
@@ -150,6 +153,51 @@ void LobbyBox::InitControls()
 	OnlineMapsButton->Hide(false);
 }
 
+void LobbyBox::SendMessageA()
+{
+	if (wcslen(MessageEdit->label) > 0)
+	{
+		if (GameList->GetSelected() < 0 && PlayerList->GetSelected() < 0 && LHNetBase::Instance.Channel == NULL)
+		{
+			LHLobby::Chat(0, NULL, MessageEdit->label, (wcslen(MessageEdit->label) + 1) * 2);
+		}
+		else if (GameList->GetSelected() >= 0 && LHNetBase::Instance.Channel == NULL)
+		{
+			LHLocalLobbyInfo* lobby = (LHLocalLobbyInfo*)GameList->GetItemData(GameList->GetSelected());
+			LHLobby::Chat(0, &lobby->BroadcastListener, MessageEdit->label, (wcslen(MessageEdit->label) + 1) * 2);
+		}
+		else if (LHNetBase::Instance.Channel != NULL)
+		{
+			if (PlayerList->GetSelected() >= 0)
+			{
+				LH_USER_ID to = ((LHPlayer*)PlayerList->GetItemData(PlayerList->GetSelected()))->UserId;
+				LHNetBase::Instance.Channel->ChatOnChannel(MessageEdit->label, (wcslen(MessageEdit->label) + 1) * 2, to,
+				                                           false);
+			}
+			else
+			{
+				LHNetBase::Instance.Channel->ChatOnChannel(MessageEdit->label, (wcslen(MessageEdit->label) + 1) * 2, 0,
+				                                           false);
+			}
+		}
+		else
+		{
+			return;
+		}
+	}
+	GameList->SetSelected(-1);
+	PlayerList->SetSelected(-1);
+	MessageEdit->SetText(L"");
+}
+
+void LobbyBox::SendMapsPresentString()
+{
+	MapList maps;
+	maps.GenerateFromFilesOnDisk();
+	char* list = maps.EncodeList();
+	SendSecretChatMessage(MapsPresentTag, list, NULL);
+}
+
 void LobbyBox::SendSecretChatMessage(const char* tag, char* text, char* recipient)
 {
 	size_t length = strlen(tag);
@@ -187,14 +235,15 @@ void LobbyBox::SetUserColours()
 {
 	for (int i = 0; i < PlayerList->NumItems; i++)
 	{
-		MapList* maps = (MapList*)(i >= 0 && i < PlayerList->NumItems ? PlayerList->TagData[i] : NULL);
+		SetupList* players = PlayerList;
+		MapList*   maps = (MapList*)(i >= 0 && i < players->NumItems ? players->TagData[i] : NULL);
 		if (maps != NULL && maps->Host)
 		{
 			PlayerList->SetCol(i, 0xff);
 		}
 		else if (setupgamedata::Current.UseCustomMap)
 		{
-			maps = (MapList*)(i >= 0 && i < PlayerList->NumItems ? PlayerList->TagData[i] : NULL);
+			maps = (MapList*)(i >= 0 && i < players->NumItems ? players->TagData[i] : NULL);
 			if (maps != NULL)
 			{
 				if (maps->DoWeHaveInList(&setupgamedata::Current.CustomMap))
@@ -216,7 +265,7 @@ void LobbyBox::SetUserColours()
 
 void __stdcall LobbyBox::ControlCallback(int message, SetupBox* box, SetupControl* control, int x, int y)
 {
-	char    path[0x104];
+	char    path[MAX_PATH];
 	wchar_t text[0x400];
 	switch (message)
 	{
@@ -277,16 +326,16 @@ void __stdcall LobbyBox::ControlCallback(int message, SetupBox* box, SetupContro
 		if (control->id == LOBBY_BOX_CONTROL_ID_GAME_LIST)
 		{
 			Instance->SelectLobby();
-			if (Instance->GameList->SelectedIndex >= 0)
+			if (Instance->GameList->GetSelected() >= 0)
 			{
-				Instance->PlayerList->SelectedIndex = -1;
+				Instance->PlayerList->SetSelected(-1);
 			}
 		}
 		if (control->id == LOBBY_BOX_CONTROL_ID_PLAYER_LIST)
 		{
-			if (Instance->PlayerList->SelectedIndex >= 0)
+			if (Instance->PlayerList->GetSelected() >= 0)
 			{
-				Instance->GameList->SelectedIndex = -1;
+				Instance->GameList->SetSelected(-1);
 			}
 		}
 		if (control->id == LOBBY_BOX_CONTROL_ID_GAME_SETUP && !control->hidden)
@@ -295,9 +344,9 @@ void __stdcall LobbyBox::ControlCallback(int message, SetupBox* box, SetupContro
 		}
 		if (control->id == LOBBY_BOX_CONTROL_ID_START_GAME && !control->hidden)
 		{
+			bool missing = false;
 			if (setupgamedata::Current.UseCustomMap)
 			{
-				bool               missing = false;
 				ServerLandscapeMap map(NULL);
 				sprintf(path, ".\\Online Maps\\Thumbs\\%s.thm", setupgamedata::Current.CustomMap.FileName);
 				if (!map.LoadThumbnail(path))
@@ -321,8 +370,8 @@ void __stdcall LobbyBox::ControlCallback(int message, SetupBox* box, SetupContro
 				}
 				for (int i = 0; i < Instance->PlayerList->NumItems; i++)
 				{
-					if (!((MapList*)(i >= 0 && i < Instance->PlayerList->NumItems ? Instance->PlayerList->TagData[i]
-					                                                              : NULL))
+					SetupList* players = Instance->PlayerList;
+					if (!((MapList*)(i >= 0 && i < players->NumItems ? players->TagData[i] : NULL))
 					         ->DoWeHaveInList(&setupgamedata::Current.CustomMap))
 					{
 						missing = true;
@@ -360,8 +409,10 @@ void __stdcall LobbyBox::ControlCallback(int message, SetupBox* box, SetupContro
 				                 MSGBOXSTYLE_SINGLE_BUTTON, 0);
 				return;
 			}
-			char* name = WCHAR2CHAR(Instance->GameNameEdit->label);
-			if (LHNetBase::Instance.InternetLobby->ConnectToChannel(name, WCHAR2CHAR(Instance->PasswordEdit->label),
+			SetupEdit* password = Instance->PasswordEdit;
+			SetupEdit* gameName = Instance->GameNameEdit;
+			char*      name = WCHAR2CHAR(gameName->label);
+			if (LHNetBase::Instance.InternetLobby->ConnectToChannel(name, WCHAR2CHAR(password->label),
 			                                                        LH_NET_CHANNEL_MODE_GAME) != LH_OK)
 			{
 				box->MessageBoxA(
@@ -455,11 +506,11 @@ void __stdcall LobbyBox::ControlCallback(int message, SetupBox* box, SetupContro
 			case LOBBY_BOX_CONTROL_ID_START_GAME:
 				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELP_09));
 				break;
-			case LOBBY_BOX_CONTROL_ID_BACK:
-				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELP_11));
-				break;
 			case LOBBY_BOX_CONTROL_ID_GAME_SETUP:
 				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELP_10));
+				break;
+			case LOBBY_BOX_CONTROL_ID_BACK:
+				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_HELP_11));
 				break;
 			case LOBBY_BOX_CONTROL_ID_ONLINE_MAPS:
 				info->SetText(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_92));
@@ -473,7 +524,7 @@ void __stdcall LobbyBox::ControlCallback(int message, SetupBox* box, SetupContro
 		break;
 	}
 	}
-	if (Instance->GameList->SelectedIndex < 0)
+	if (Instance->GameList->GetSelected() < 0)
 	{
 		Instance->CreateButton->Hide(true);
 		Instance->JoinButton->Hide(true);
@@ -481,64 +532,6 @@ void __stdcall LobbyBox::ControlCallback(int message, SetupBox* box, SetupContro
 	if (wcslen(Instance->GameNameEdit->label) > 0)
 	{
 		Instance->CreateButton->Hide(false);
-	}
-}
-
-void LobbyBox::SendMessageA()
-{
-	if (wcslen(MessageEdit->label) > 0)
-	{
-		if (GameList->SelectedIndex < 0 && PlayerList->SelectedIndex < 0 && LHNetBase::Instance.Channel == NULL)
-		{
-			LHLobby::Chat(0, NULL, MessageEdit->label, (wcslen(MessageEdit->label) + 1) * 2);
-		}
-		else if (GameList->SelectedIndex >= 0 && LHNetBase::Instance.Channel == NULL)
-		{
-			LHLocalLobbyInfo* lobby = (LHLocalLobbyInfo*)GameList->GetItemData(GameList->SelectedIndex);
-			LHLobby::Chat(0, &lobby->BroadcastListener, MessageEdit->label, (wcslen(MessageEdit->label) + 1) * 2);
-		}
-		else if (LHNetBase::Instance.Channel != NULL)
-		{
-			if (PlayerList->SelectedIndex >= 0)
-			{
-				LH_USER_ID to = ((LHPlayer*)PlayerList->GetItemData(PlayerList->SelectedIndex))->UserId;
-				LHNetBase::Instance.Channel->ChatOnChannel(MessageEdit->label, (wcslen(MessageEdit->label) + 1) * 2, to,
-				                                           false);
-			}
-			else
-			{
-				LHNetBase::Instance.Channel->ChatOnChannel(MessageEdit->label, (wcslen(MessageEdit->label) + 1) * 2, 0,
-				                                           false);
-			}
-		}
-		else
-		{
-			return;
-		}
-	}
-	GameList->SelectedIndex = -1;
-	PlayerList->SelectedIndex = -1;
-	MessageEdit->SetText(L"");
-}
-
-void LobbyBox::SendMapsPresentString()
-{
-	MapList maps;
-	maps.GenerateFromFilesOnDisk();
-	char* list = maps.EncodeList();
-	SendSecretChatMessage(MapsPresentTag, list, NULL);
-}
-
-void LobbyBox::ShowMessage(char16_t* text, SetupBox* box)
-{
-	if (PendingMessages.count == 0 && !Instance->OnHold)
-	{
-		box->MessageBoxA(text, MSGBOXSTYLE_SINGLE_BUTTON, 0);
-		delete text;
-	}
-	else
-	{
-		PendingMessages.AddToLast(text);
 	}
 }
 
@@ -581,10 +574,10 @@ void LobbyBox::Disconnect()
 
 void LobbyBox::Connect()
 {
-	int selected = GameList->SelectedIndex;
-	if (selected >= 0)
+	SetupList* games = GameList;
+	if (games->GetSelected() >= 0)
 	{
-		LHLocalLobbyInfo* lobby = (LHLocalLobbyInfo*)GameList->GetItemData(selected);
+		LHLocalLobbyInfo* lobby = (LHLocalLobbyInfo*)games->GetItemData(games->GetSelected());
 		LHTransportInfo   info(lobby->ConnectionAcceptor.GetIP(), lobby->ConnectionAcceptor.GetPort());
 		if (LHNetBase::Instance.RemoteLobby->OpenRemoteLobby(LHNetBase::Instance.User, &info) == LH_OK)
 		{
@@ -605,31 +598,52 @@ void LobbyBox::Connect()
 	}
 }
 
+void LobbyBox::ShowMessage(char16_t* text, SetupBox* box)
+{
+	if (PendingMessages.count == 0 && !Instance->OnHold)
+	{
+		box->MessageBoxA(text, MSGBOXSTYLE_SINGLE_BUTTON, 0);
+		delete text;
+	}
+	else
+	{
+		PendingMessages.AddToLast(text);
+	}
+}
+
 void LobbyBox::ProcessNetEvents(int internet, int keep_connection, SetupBox* box)
 {
-	LHSPrintf       mserve_text;
-	LH_USER_ID      mserve_user;
-	LHTransportInfo mserve_info;
+	LHSPrintf       mserveText;
+	LH_USER_ID      mserveUser;
+	LHTransportInfo mserveInfo;
 	LHLobbyChannel* channel;
-	LH_USER_ID      broadcast_user;
+	LH_USER_ID      broadcastUser;
+	char*           channelName;
+	char*           mserveName;
+	char*           checksumText;
+	bool32_t        mgj;
+	unsigned long   gameDataLength;
+	void*           data;
+	LHPlayer*       player;
+	bool32_t        isPrivate;
 
-	bool lobby_ready = LHNetBase::Instance.Lobby->Open && !LHNetBase::Instance.Lobby->IsDisconnected() &&
-	                   LHNetBase::Instance.Lobby->CheckForEvents();
-	bool remote_ready = LHNetBase::Instance.RemoteLobby->Open && !LHNetBase::Instance.RemoteLobby->IsDisconnected() &&
-	                    LHNetBase::Instance.RemoteLobby->CheckForEvents();
-	bool internet_ready = LHNetBase::Instance.InternetLobby->Open &&
-	                      !LHNetBase::Instance.InternetLobby->IsDisconnected() &&
-	                      LHNetBase::Instance.InternetLobby->CheckForEvents();
+	bool lobbyReady = LHNetBase::Instance.Lobby->Open && !LHNetBase::Instance.Lobby->IsDisconnected() &&
+	                  LHNetBase::Instance.Lobby->CheckForEvents();
+	bool remoteReady = LHNetBase::Instance.RemoteLobby->Open && !LHNetBase::Instance.RemoteLobby->IsDisconnected() &&
+	                   LHNetBase::Instance.RemoteLobby->CheckForEvents();
+	bool internetReady = LHNetBase::Instance.InternetLobby->Open &&
+	                     !LHNetBase::Instance.InternetLobby->IsDisconnected() &&
+	                     LHNetBase::Instance.InternetLobby->CheckForEvents();
 	LHLobby* connection;
-	if (lobby_ready)
+	if (lobbyReady)
 	{
 		connection = LHNetBase::Instance.Lobby;
 	}
-	else if (remote_ready)
+	else if (remoteReady)
 	{
 		connection = LHNetBase::Instance.RemoteLobby;
 	}
-	else if (internet_ready)
+	else if (internetReady)
 	{
 		connection = LHNetBase::Instance.InternetLobby;
 	}
@@ -660,7 +674,7 @@ void LobbyBox::ProcessNetEvents(int internet, int keep_connection, SetupBox* box
 		{
 			connection->ConnectToChannel((char*)LH_CHANNEL_DEFAULT_NAME, NULL, LH_NET_CHANNEL_MODE_GAME);
 			wcscpy(StatusText->label,
-			       LHSPrintfW(L"%s %s", LHNetBase::Instance.User->Name,
+			       LHSPrintfW(L"%s %s", LHNetBase::Instance.User->GetName(),
 			                  HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ONLAN)));
 		}
 		else
@@ -670,7 +684,7 @@ void LobbyBox::ProcessNetEvents(int internet, int keep_connection, SetupBox* box
 			LHNetBase::Instance.InternetLobby->GetTransportInfo(&info, false);
 			wcscpy(address, CHAR2WCHAR(info.GetIP()));
 			wcscpy(StatusText->label,
-			       LHSPrintfW(L"%s %s %s", LHNetBase::Instance.User->Name,
+			       LHSPrintfW(L"%s %s %s", LHNetBase::Instance.User->GetName(),
 			                  HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ONLOBBY), address));
 		}
 		break;
@@ -722,21 +736,16 @@ void LobbyBox::ProcessNetEvents(int internet, int keep_connection, SetupBox* box
 			LHNetBase::Instance.Channel = LHNetBase::Instance.Lobby->FindChannel(event->GetChannelName());
 			Instance->SendMapsPresentString();
 			ResetUsers(LHNetBase::Instance.Lobby, LHNetBase::Instance.Channel);
-			if (LHNetBase::Instance.Lobby->FindChannel(event->GetChannelName())->Players.count == 1)
+			if (LHNetBase::Instance.Lobby->FindChannel(event->GetChannelName())->GetSize() == 1)
 			{
 				LHNetBase::Instance.Channel = NULL;
 			}
 		}
 		break;
 	case LH_NETEVENT_TYPE_LOBBY_CHAT_ON_CHANNEL: {
-		LHPlayer* player;
-		void*     data;
-		bool32_t  is_private;
-		connection->GetChatOnChannelInfo(event, &channel, &player, &data, &is_private);
-		LHPlayer*                me = channel->GetPlayer(connection->GetNetUser()->GetID());
-		LH_USER_ID               user_id;
-		LHLinkedNode<LHPlayer*>* last = channel->GetPlayerList()->GetLastNode();
-		LHPlayer*                host = last != NULL ? last->payload : NULL;
+		connection->GetChatOnChannelInfo(event, &channel, &player, &data, &isPrivate);
+		LHPlayer* me = channel->GetPlayer(connection->GetNetUser()->GetID());
+		LHPlayer* host = channel->GetPlayerList()->GetLast();
 		if (wcslen((wchar_t*)data) != 0)
 		{
 			TextConversion conversion((char*)data);
@@ -789,8 +798,8 @@ void LobbyBox::ProcessNetEvents(int internet, int keep_connection, SetupBox* box
 			}
 			else
 			{
-				ChatList->AddString(LHSPrintfW(L"%s: %s", player->GetName(), data), is_private ? 0x80 : 0,
-				                    is_private ? 0xff : 0, is_private ? 0x80 : 0);
+				ChatList->AddString(LHSPrintfW(L"%s: %s", player->GetName(), data), isPrivate ? 0x80 : 0,
+				                    isPrivate ? 0xff : 0, isPrivate ? 0x80 : 0);
 			}
 		}
 		ChatList->AutoScroll(true);
@@ -809,26 +818,21 @@ void LobbyBox::ProcessNetEvents(int internet, int keep_connection, SetupBox* box
 		break;
 	}
 	case LH_NETEVENT_TYPE_LOBBY_CONNECT_TO_MSERVE: {
-		char*         channel_name;
-		char*         mserve_name;
-		bool32_t      mgj;
-		unsigned long game_data_length;
-		void*         game_data;
-		event->VDecode(LH_NETEVENT_TYPE_LOBBY_CONNECT_TO_MSERVE, &channel_name, &mserve_user, &mserve_info,
-		               &mserve_name, &mgj, &game_data_length, &game_data);
+		event->VDecode(LH_NETEVENT_TYPE_LOBBY_CONNECT_TO_MSERVE, &channelName, &mserveUser, &mserveInfo, &mserveName,
+		               &mgj, &gameDataLength, &data);
 		channel = connection->FindChannel(event->GetChannelName());
-		switch (mserve_info.type)
+		switch (mserveInfo.type)
 		{
 		case LH_TRANSPORT_TYPE_SYNC:
-			mserve_text.SetString(
+			mserveText.SetString(
 				WCHAR2CHAR(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_INTERNALSYNCRONOUS)));
 			break;
 		case LH_TRANSPORT_TYPE_TCP: {
-			char* user = WCHAR2CHAR(channel->GetPlayer(mserve_user) != NULL
-			                            ? channel->GetPlayer(mserve_user)->Name
+			char* user = WCHAR2CHAR(channel->GetPlayer(mserveUser) != NULL
+			                            ? channel->GetPlayer(mserveUser)->GetName()
 			                            : HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_USER));
-			mserve_text.SetString("MServe Info: %s:%d(%s@%s)\n", mserve_info.GetIP(), mserve_info.GetPort(), user,
-			                      mserve_name);
+			mserveText.SetString("MServe Info: %s:%d(%s@%s)\n", mserveInfo.GetIP(), mserveInfo.GetPort(), user,
+			                     mserveName);
 			break;
 		}
 		}
@@ -839,18 +843,21 @@ void LobbyBox::ProcessNetEvents(int internet, int keep_connection, SetupBox* box
 		break;
 	case LH_NETEVENT_TYPE_LOBBY_VERIFY_CODE_CHECKSUMS: {
 		channel = connection->FindChannel(event->GetChannelName());
-		char* channel_name;
-		char* text;
-		event->VDecode(LH_NETEVENT_TYPE_LOBBY_VERIFY_CODE_CHECKSUMS, &channel_name, &text);
+		event->VDecode(LH_NETEVENT_TYPE_LOBBY_VERIFY_CODE_CHECKSUMS, &channelName, &checksumText);
 		setup_box->MessageBoxA(
 			LHSPrintfW(L"%s\n%s\n",
 		               HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_WARNINGVERSIONMISMATCH),
-		               CHAR2WCHAR(text)),
+		               CHAR2WCHAR(checksumText)),
 			MSGBOXSTYLE_SINGLE_BUTTON, 0);
 		break;
 	}
 	case LH_NETEVENT_TYPE_INTERNAL_LOBBY_NEW_LOCAL_LOBBY_LIST: {
-		LHLocalLobbyInfo* selected = (LHLocalLobbyInfo*)GameList->GetItemData(GameList->SelectedIndex);
+		LHLocalLobbyInfo* selected = NULL;
+		int               index = GameList->GetSelected();
+		if (index >= 0)
+		{
+			selected = index < GameList->NumItems ? (LHLocalLobbyInfo*)GameList->ItemData[index] : NULL;
+		}
 		GameList->DeleteAll();
 		for (LHLocalLobbyInfo* lobby = LHLobby::GetNextLocalLobby(NULL); lobby != NULL;
 		     lobby = LHLobby::GetNextLocalLobby(lobby))
@@ -872,8 +879,9 @@ void LobbyBox::ProcessNetEvents(int internet, int keep_connection, SetupBox* box
 	}
 	case LH_NETEVENT_TYPE_LOBBY_SESSION_READY: {
 		channel = connection->FindChannel(event->GetChannelName());
-		LHNetBase::Instance.Channel = connection->FindChannel(event->GetChannelName());
+		LHLobbyChannel* current = connection->GetChannel(event);
 		LHNetBase::Instance.Session = channel->GetSession();
+		LHNetBase::Instance.Channel = current;
 		LHNetBase::Instance.CurrentLobby = connection;
 		LHNetBase::Instance.WaitUntilGameLoopStarted();
 		DialogBoxBase::HideAll();
@@ -884,94 +892,17 @@ void LobbyBox::ProcessNetEvents(int internet, int keep_connection, SetupBox* box
 	case LH_NETEVENT_TYPE_LOBBY_BROADCAST_CHAT: {
 		wchar_t*      name;
 		unsigned long length;
-		void*         data;
+		void*         broadcastData;
 		wchar_t       message[0x100];
 		char          sender[100];
-		event->VDecode(LH_NETEVENT_TYPE_LOBBY_BROADCAST_CHAT, &broadcast_user, &name, &length, &data);
-		wcscpy(message, (wchar_t*)data);
+		event->VDecode(LH_NETEVENT_TYPE_LOBBY_BROADCAST_CHAT, &broadcastUser, &name, &length, &broadcastData);
+		wcscpy(message, (wchar_t*)broadcastData);
 		ChatList->AddString(LHSPrintfW(L"%s: %s", name, message), 0x80, 0x80, 0xff);
 		ChatList->AutoScroll(true);
 		strcpy(sender, WCHAR2CHAR(name));
 		break;
 	}
 	}
-}
-
-void LobbyBox::LeaveGameState()
-{
-	MessageEdit->rect.start.x = 250;
-	ChatList->rect.start.x = 250;
-	ChatRoomText->rect.start.x = 250;
-	wcscpy(BackButton->label, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_BACK));
-	wcscpy(ChatRoomText->label, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_CHATROOM));
-	PlayerList->rect.end.y = InfoEdit->rect.end.y;
-	if (LHNetBase::Instance.InternetLobby != NULL && LHNetBase::Instance.InternetLobby->Open)
-	{
-		GameList->rect.end.y = GameList->rect.start.y + 325;
-	}
-	else
-	{
-		GameList->rect.end.y = MessageEdit->rect.end.y;
-	}
-	GameListText->Hide(false);
-	GameList->Hide(false);
-	StartGameButton->Hide(true);
-	ChatList->DeleteAll();
-	PlayerList->DeleteAll();
-	GameList->SelectedIndex = -1;
-	MessageEdit->SetText(L"");
-	GameNameEdit->SetText(L"");
-	PasswordEdit->SetText(L"");
-	CreateButton->Hide(true);
-	JoinButton->Hide(true);
-	RefreshButton->Hide(true);
-	GameNameEdit->Hide(true);
-	PasswordEdit->Hide(true);
-	PasswordText->Hide(true);
-	GameSetupButton->Hide(true);
-	OnlineMapsButton->Hide(false);
-	if (LHNetBase::Instance.State == LH_NET_STATE_INTERNET)
-	{
-		RefreshButton->Hide(false);
-		GameNameEdit->Hide(false);
-		PasswordEdit->Hide(false);
-		PasswordText->Hide(false);
-		CreateButton->Hide(false);
-	}
-}
-
-void LobbyBox::LockInGameState(bool host, char16_t* name)
-{
-	MessageEdit->rect.start.x = 40;
-	ChatList->rect.start.x = 40;
-	ChatRoomText->rect.start.x = 40;
-	wcscpy(ChatRoomText->label, name);
-	CreateButton->Hide(true);
-	GameList->Hide(true);
-	JoinButton->Hide(true);
-	RefreshButton->Hide(true);
-	GameNameEdit->Hide(true);
-	PasswordEdit->Hide(true);
-	PasswordText->Hide(true);
-	GameListText->Hide(true);
-	GameSetupButton->Hide(true);
-	OnlineMapsButton->Hide(true);
-	if (host)
-	{
-		StartGameButton->Hide(false);
-		GameSetupButton->Hide(false);
-		memset(&setupgamedata::Current.CustomMap, 0, sizeof(LandscapeDetails));
-		OnlineMapsButton->Hide(true);
-		PlayerList->rect.end.y = ChatList->rect.end.y;
-	}
-	else
-	{
-		StartGameButton->Hide(true);
-		GameSetupButton->Hide(true);
-		OnlineMapsButton->Hide(true);
-		PlayerList->rect.end.y = InfoEdit->rect.end.y;
-	}
-	GameNameEdit->SetText(L"");
 }
 
 void LobbyBox::SelectLobby()
@@ -1025,6 +956,83 @@ void LobbyBox::SelectLobby()
 				GameList->rect.end.y = MessageEdit->rect.end.y;
 			}
 		}
+	}
+}
+
+void LobbyBox::LockInGameState(bool host, char16_t* name)
+{
+	MessageEdit->rect.start.x = 40;
+	ChatList->rect.start.x = 40;
+	ChatRoomText->rect.start.x = 40;
+	wcscpy(ChatRoomText->label, name);
+	CreateButton->Hide(true);
+	GameList->Hide(true);
+	JoinButton->Hide(true);
+	RefreshButton->Hide(true);
+	GameNameEdit->Hide(true);
+	PasswordEdit->Hide(true);
+	PasswordText->Hide(true);
+	GameListText->Hide(true);
+	GameSetupButton->Hide(true);
+	OnlineMapsButton->Hide(true);
+	if (host)
+	{
+		StartGameButton->Hide(false);
+		GameSetupButton->Hide(false);
+		memset(&setupgamedata::Current.CustomMap, 0, sizeof(LandscapeDetails));
+		OnlineMapsButton->Hide(true);
+		PlayerList->rect.end.y = ChatList->rect.end.y;
+	}
+	else
+	{
+		StartGameButton->Hide(true);
+		GameSetupButton->Hide(true);
+		OnlineMapsButton->Hide(true);
+		PlayerList->rect.end.y = InfoEdit->rect.end.y;
+	}
+	GameNameEdit->SetText(L"");
+}
+
+void LobbyBox::LeaveGameState()
+{
+	MessageEdit->rect.start.x = 250;
+	ChatList->rect.start.x = 250;
+	ChatRoomText->rect.start.x = 250;
+	wcscpy(BackButton->label, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_BACK));
+	wcscpy(ChatRoomText->label, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_CHATROOM));
+	PlayerList->rect.end.y = InfoEdit->rect.end.y;
+	if (LHNetBase::Instance.InternetLobby != NULL && LHNetBase::Instance.InternetLobby->Open)
+	{
+		GameList->rect.end.y = GameList->rect.start.y + 325;
+	}
+	else
+	{
+		GameList->rect.end.y = MessageEdit->rect.end.y;
+	}
+	GameListText->Hide(false);
+	GameList->Hide(false);
+	StartGameButton->Hide(true);
+	ChatList->DeleteAll();
+	PlayerList->DeleteAll();
+	GameList->SetSelected(-1);
+	MessageEdit->SetText(L"");
+	GameNameEdit->SetText(L"");
+	PasswordEdit->SetText(L"");
+	CreateButton->Hide(true);
+	JoinButton->Hide(true);
+	RefreshButton->Hide(true);
+	GameNameEdit->Hide(true);
+	PasswordEdit->Hide(true);
+	PasswordText->Hide(true);
+	GameSetupButton->Hide(true);
+	OnlineMapsButton->Hide(false);
+	if (LHNetBase::Instance.State == LH_NET_STATE_INTERNET)
+	{
+		RefreshButton->Hide(false);
+		GameNameEdit->Hide(false);
+		PasswordEdit->Hide(false);
+		PasswordText->Hide(false);
+		CreateButton->Hide(false);
 	}
 }
 
