@@ -31,7 +31,7 @@ public:
 	uint32_t             LoopCount;
 	bool32_t             Doppler;
 	bool32_t             Positional;
-	int                  Delay;
+	bool32_t             Delay;
 	bool32_t             Active;
 	uint16_t             TurnsElapsed;
 

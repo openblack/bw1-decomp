@@ -71,7 +71,7 @@ void SoundTag::Set(GameThingWithPos* thing, const LHPoint& pos, const LHPoint& o
 	}
 	else
 	{
-		Delay = 0;
+		Delay = false;
 	}
 	TurnsElapsed = 0;
 }
@@ -134,7 +134,7 @@ void SoundTag::Process()
 			ToBeDeleted(false);
 		}
 	}
-	else if (Delay != 0)
+	else if (Delay)
 	{
 		CheckDelay();
 	}
@@ -146,7 +146,7 @@ void SoundTag::Process()
 
 void SoundTag::CheckDelay()
 {
-	float seconds = (float)TurnsElapsed * (float)GGameInfo::Info.MillisecondsPerGameTurn * 0.001f;
+	float seconds = GAME_TICKS_TO_REAL_WORLD_SECONDS(TurnsElapsed);
 	float cameraDistanceSq = GGame::g_game->GetCamera()->GetDistanceSq(Pos);
 	float maxDistance = GGlobal::Global.audio->GetGSFXSampleMaxDistance(Sample, GetBank());
 	float travelled = SpeedOfSound * seconds;
@@ -158,7 +158,7 @@ void SoundTag::CheckDelay()
 	{
 		GGlobal::Global.audio->PlaySoundEffect(this, Pos, Sample, PlayType, LoopCount, Doppler, Positional, GetBank());
 	}
-	Delay = 0;
+	Delay = false;
 }
 
 SoundTag* SoundTag::Create(GameThingWithPos* thing, unsigned long sample, bool follow, unsigned long play_type,
@@ -184,7 +184,7 @@ SoundTag* SoundTag::Create(const LHPoint& pos, unsigned long sample, bool follow
 {
 	SoundTag* tag =
 		NEW(226) SoundTag(pos, sample, follow, play_type, loop_count, doppler, positional, atmos_type, delay);
-	if (tag != NULL && (!positional || delay == 0))
+	if (tag != NULL && (!positional || !delay))
 	{
 		LH_SamplePlayOptions options;
 		options.Bank = GGlobal::Global.audio->AtmosBanks[atmos_type];
@@ -208,7 +208,7 @@ SoundTag* SoundTag::Create(const LHPoint& pos, unsigned long sample, bool follow
 {
 	SoundTag* tag =
 		NEW(258) SoundTag(pos, sample, follow, play_type, loop_count, doppler, positional, bank_type, delay);
-	if (tag != NULL && (!positional || delay == 0))
+	if (tag != NULL && (!positional || !delay))
 	{
 		LH_SamplePlayOptions options;
 		options.Bank = GGlobal::Global.audio->AudioBanks[bank_type];
