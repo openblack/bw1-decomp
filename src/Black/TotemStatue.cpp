@@ -150,7 +150,7 @@ uint32_t TotemStatue::Process()
 		SoundTag::Remove(this, LH_SAMPLE_G_TOTUMMOVE, AUDIO_SFX_BANK_TYPE_IN_GAME, true);
 		LH_SamplePlayOptions options;
 		LHPoint              pos = GetPos().GetLHPoint();
-		options.Bank = GGlobal::Global.audio->AudioBanks[AUDIO_SFX_BANK_TYPE_IN_GAME];
+		options.Bank = GGlobal::Global.audio->GetBank(AUDIO_SFX_BANK_TYPE_IN_GAME);
 		options.SampleNumber = LH_SAMPLE_G_VILLAGEBELL;
 		options.AttachedObject = this;
 		options.Positional = true;
