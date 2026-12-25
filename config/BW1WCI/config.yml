@@ -1919,6 +1919,11 @@ add_relocations:
     type: x86_abs32
     target: '?PlayerColours@GPlayer@@2PAKA'
 
+# UpdateRuleGravityWithFloor::CreateImpactSound compares the flags pointer with the end of GWater::g_circle.
+  - source: 0x006B6547
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE00C
 # PSysModifiers: references from code no function symbol covers.
   - source: 0x006BC12E
     type: x86_abs32

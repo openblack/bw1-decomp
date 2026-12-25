@@ -2,6 +2,7 @@
 
 #include "ParticleConstants.h"
 
+// BW1W120 0093753c BW1M119 01651f64
 static const float OneOverMaxAlpha = 1.0f / 255.0f;
 
 #include "GameTimeConstants.h"
@@ -12,6 +13,7 @@ static const float OneOverMaxAlpha = 1.0f / 255.0f;
 
 #include <Lionhead/LH3DLib/development/LH3DCameraChecker.h> /* For LH3DCameraChecker::Create */
 #include <Lionhead/LH3DLib/development/LH3DMath.h>          /* For PI_F, TWO_PI */
+#include <Lionhead/LH3DLib/development/Water.h>             /* For GWater::AddCircle */
 
 #include "Audio.h"           /* For enum IMPACT_SOUND_LEVEL */
 #include "DefensiveSphere.h" /* For class DefensiveSphere, class TDefensiveShields */
@@ -310,6 +312,7 @@ void UR_InitialSpin::ModifyAtomCore(AtomCore* core) const
 	core->RotationMatrix.RotateY(spin * PSysManager::TimeStep);
 }
 
+// BW1W120 0093754c BW1M119 01651fc8
 static const float MaxThrowSpeed = 200.0f;
 
 float GetMaxThrowSpeed();
@@ -632,9 +635,9 @@ bool CreateRuleFusedSphericalExplode::ModifyAtomCollection(AtomCollection* colle
 				core->StartSound(SoundExplode);
 			}
 		}
-		if (DisableParent && collection->ParentAtom)
+		if (DisableParent && collection->GetParentAtom())
 		{
-			collection->ParentAtom->InUse = false;
+			collection->GetParentAtom()->InUse = false;
 		}
 		return false;
 	}
@@ -656,6 +659,7 @@ UR_FireWorkSimple::UR_FireWorkSimple(PersistentOwner* owner) : OnceOnlyCreateRul
 	FracParentsVelocity = 0.0f;
 }
 
+// BW1W120 00937550 BW1M119 01651850
 static const uint32_t FireworkColours[] = {
 	0xffeb02ff, //
 	0xffffffff, //
@@ -821,15 +825,16 @@ void UR_HandSprinkle::KeyPointsGetArray(GJArray<float>* array)
 	KeyPoints.CopyToArray(array);
 }
 
+// BW1W120 00937568 BW1M119 01651fbc
 static const float HandSprinkleMaxHeight = 58.0f;
 
 bool UR_HandSprinkle::ModifyAtomCollection(AtomCollection* collection) const
 {
 	CollectionData* data;
 	collection->GetModifierData(this, data);
-	data->Age += PSysManager::TimeStep;
 	PSysManager* manager = collection->Manager;
-	LHPoint      pos;
+	data->Age += PSysManager::TimeStep;
+	LHPoint pos;
 	collection->Manager->GetCurrentGesturePosn(&pos);
 	if (pos.y - LH3DIsland::GetAltitude(pos) > HandSprinkleMaxHeight)
 	{
@@ -852,33 +857,33 @@ bool UR_HandSprinkle::ModifyAtomCollection(AtomCollection* collection) const
 		AtomCore* core = AtomCore::Create();
 		collection->InitNewAtom(core, NextGroups);
 		core->Particle = PCreator->CreateParticle(core);
-		core->LocalPos = pos;
+		core->SetLocalPos(pos);
 	}
 	bool isMine = manager->NetUnsafeIsMyInterfaceCasting();
 	if (isMine)
 	{
 		collection->InterpolateDrawPos = false;
 	}
-	for (AtomCore* core = collection->Atoms.First; core; core = core->Next)
+	for (GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms); !it.IsFinished(); it++)
 	{
-		LHPoint velocity = (pos - core->LocalPos) * PSysManager::OneOverTimeStep;
+		LHPoint velocity = (pos - it->GetLocalPos()) * PSysManager::OneOverTimeStep;
 		if (manager->IsHumanPlayerCasting())
 		{
 			velocity.y += InitSpeedYHumanPlayerCasting;
 		}
 		velocity.x = 0.0f;
 		velocity.z = 0.0f;
-		core->Velocity = velocity;
-		core->LocalPos = pos;
+		it->Velocity = velocity;
+		it->SetLocalPos(pos);
 		if (isMine)
 		{
-			if (core->Offset == NULL)
+			if (it->GetDrawOffset() == NULL)
 			{
-				core->SetDrawOffset(NEW(1130) DrawOffsetLT());
+				it->SetDrawOffset(NEW(1130) DrawOffsetLT());
 			}
-			if (core->Offset)
+			if (it->GetDrawOffset())
 			{
-				core->Offset->SetRefPos(pos, 1.0f);
+				it->GetDrawOffset()->SetRefPos(pos, 1.0f);
 			}
 		}
 	}
@@ -906,7 +911,7 @@ bool UR_FollowTargets::ModifyAtomCollection(AtomCollection* collection) const
 				AtomData* data;
 				core->GetModifierData(this, data);
 				data->Target = target;
-				core->Scale = target->GetScale();
+				core->SetScale(target->GetScale());
 				if (!SoundOneOnly || collection->Atoms.GetCount() == 1)
 				{
 					core->StartSound(SoundCreate);
@@ -932,27 +937,29 @@ bool UR_FollowTargets::ModifyAtomCollection(AtomCollection* collection) const
 			data->Target = NULL;
 		}
 	}
-	AtomCore* next;
-	for (AtomCore* core = collection->Atoms.First; core; core = next)
+	GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms);
+	while (!it.IsFinished())
 	{
-		next = core->Next;
+		GJDoubleLinkList<AtomCore>::Iterator next(it);
+		next++;
 		AtomData* data;
+		AtomCore* core = it.GetRef();
 		core->GetModifierData(this, data);
 		if (data->Target.Pointer)
 		{
 			if (!data->Target.IsValid() && RemoveAtomWhenTargetDies)
 			{
 				collection->DeleteFromAtomList(core);
-				continue;
+			}
+			else if (data->Target.Pointer)
+			{
+				LHPoint pos;
+				GLandscape::ConvertMapCoordToLandscapePoint(data->Target.Get()->Pos, pos);
+				collection->GlobalToLocal(&pos);
+				it->SetLocalPos(pos);
 			}
 		}
-		if (data->Target.Pointer)
-		{
-			LHPoint pos;
-			GLandscape::ConvertMapCoordToLandscapePoint(data->Target.Get()->Pos, pos);
-			collection->GlobalToLocal(&pos);
-			core->LocalPos = pos;
-		}
+		it = next;
 	}
 	return true;
 }
@@ -973,6 +980,7 @@ UR_HealSpellChakra::UR_HealSpellChakra(PersistentOwner* owner) : AtomCreateRule(
 	AtomAgeZeroAlpha = 3.0f;
 }
 
+// BW1W120 00d4ed38 BW1M119 01b42a70
 static LHLinkedList<Object*> ObjectsWithChakra;
 
 inline long GetChakraIndex(Object* object)
@@ -1051,29 +1059,31 @@ bool UR_HealSpellChakra::ModifyAtomCollection(AtomCollection* collection) const
 			data->SetTarget(object);
 			data->TargetRadius = object->Get2DRadius();
 			data->TargetHeight = object->GetHeight();
-			core->LocalPos = pos;
+			core->SetLocalPos(pos);
 		}
 	}
-	long      index = 0;
-	AtomCore* next;
-	for (AtomCore* core = collection->Atoms.First; core != NULL; core = next, index++)
+	long                                 index = 0;
+	GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms);
+	while (!it.IsFinished())
 	{
-		next = core->Next;
+		GJDoubleLinkList<AtomCore>::Iterator next(it);
+		next++;
 		AtomData* data = NULL;
-		for (GJDoubleLinkList<BaseAtomModifierData>::Iterator it(core->ModifierData); !it.IsFinished(); it++)
+		for (GJDoubleLinkList<BaseAtomModifierData>::Iterator modifier(it->ModifierData); !modifier.IsFinished();
+		     modifier++)
 		{
-			if (it->Modifier == this)
+			if (modifier->Modifier == this)
 			{
-				data = (AtomData*)it.GetRef();
+				data = (AtomData*)modifier.GetRef();
 				break;
 			}
 		}
 		if (data != NULL)
 		{
-			if (index == 0 && !data->SoundStarted && core->GetAtomAge() > SoundSpacing * index)
+			if (index == 0 && !data->SoundStarted && it->GetAtomAge() > SoundSpacing * index)
 			{
 				data->SoundStarted = true;
-				core->StartSound(SoundHeal);
+				it->StartSound(SoundHeal);
 			}
 			if (data->Target.Pointer != NULL)
 			{
@@ -1088,10 +1098,10 @@ bool UR_HealSpellChakra::ModifyAtomCollection(AtomCollection* collection) const
 			{
 				LHPoint pos;
 				GetTargetPos(target, &pos);
-				core->LocalPos = pos;
+				it->SetLocalPos(pos);
 				if (ScalePropObjectSize)
 				{
-					core->Scale = target->Get2DRadius();
+					it->SetScale(target->Get2DRadius());
 				}
 			}
 			else
@@ -1100,18 +1110,20 @@ bool UR_HealSpellChakra::ModifyAtomCollection(AtomCollection* collection) const
 			}
 			if (!data->Finished)
 			{
-				if (core->SubCollections.First == NULL)
+				if (it->SubCollections.Head() == NULL)
 				{
 					return false;
 				}
-				ModifySubCollection(core->SubCollections.First, data);
+				ModifySubCollection(it->SubCollections.Head(), data);
 				data->FirstUpdate = false;
 			}
 			if (data->Finished)
 			{
-				collection->DeleteFromAtomList(core);
+				collection->DeleteFromAtomList(it.GetRef());
 			}
 		}
+		it = next;
+		index++;
 	}
 	return true;
 }
@@ -1163,6 +1175,7 @@ bool UR_HealInHand::ModifyAtomCollection(AtomCollection* collection) const
 	return true;
 }
 
+// BW1W120 0093756c BW1M119 01651868
 static const uint8_t LightningForkFlickerAlphas[LIGHTNING_FORK_FLICKER_NUM_ALPHAS] = {10, 30, 40, 200, 220, 255};
 
 bool LightningForkFlicker::ModifyAtomCollection(AtomCollection* collection) const
@@ -1273,6 +1286,8 @@ void UpdateRuleGravityWithFloor::CreateImpactSound(AtomCore* core, const LHPoint
 					if (data->RippleCentre.GetDistance2DSq(pos) > RippleSpacing * RippleSpacing)
 					{
 						data->RippleCentre = pos;
+						LHPoint centre = pos;
+						GWater::AddCircle(centre, 4.0f * core->GetRadius(), 0.0f, 0xffffffff);
 					}
 				}
 			}
@@ -1280,6 +1295,7 @@ void UpdateRuleGravityWithFloor::CreateImpactSound(AtomCore* core, const LHPoint
 	}
 }
 
+// BW1W120 00937574 BW1M119 01651870
 static const float SurfaceBounceFactors[SOUND_SURFACE_TYPE_LAST] = {
 	1.0f, //
 	1.0f, //
@@ -1304,7 +1320,7 @@ bool UpdateRuleGravityWithFloor::ModifyAtomCollection(AtomCollection* collection
 	bool  useDamping = UseDamping && (!DisableDampingForNonHuman || collection->Manager->IsHumanPlayerCasting());
 	bool  useWind = UseWind && (!DisableWindForNonHuman || collection->Manager->IsHumanPlayerCasting());
 	float timeStep = PSysManager::TimeStep;
-	for (AtomCore* core = collection->Atoms.First; core; core = core->Next)
+	for (GJDoubleLinkList<AtomCore>::Iterator core(collection->Atoms); !core.IsFinished(); core++)
 	{
 		LHPoint velocity = core->Velocity;
 		LHPoint pos;
@@ -1339,7 +1355,7 @@ bool UpdateRuleGravityWithFloor::ModifyAtomCollection(AtomCollection* collection
 			float speed = normal.DotProductInline(velocity);
 			if (speed < 0.0f)
 			{
-				CreateImpactSound(core, globalPos, speed);
+				CreateImpactSound(core.GetRef(), globalPos, speed);
 				LHPoint normalVelocity = normal * speed;
 				LHPoint tangentVelocity = velocity - normalVelocity;
 				LHPoint direction = tangentVelocity;
@@ -1362,12 +1378,13 @@ bool UpdateRuleGravityWithFloor::ModifyAtomCollection(AtomCollection* collection
 		core->Velocity = velocity;
 		if (CheckShieldDeflections)
 		{
-			DoAnyShieldDeflections(core, pos);
+			DoAnyShieldDeflections(core.GetRef(), pos);
 		}
 	}
 	return true;
 }
 
+// BW1W120 00937598 BW1M119 01651fac
 static const float ShieldDeflectionRadiusScale = 1.25f;
 
 void UpdateRuleGravityWithFloor::DoAnyShieldDeflections(AtomCore* core, const LHPoint& previous_pos)
@@ -1429,16 +1446,19 @@ void UR_OrientWithVelocity::ModifyAtomCore(AtomCore* core) const
 		data->SmoothedVelocity = core->Velocity;
 		data->SpinAngle = PSysManager::PSysFloatRand(TWO_PI);
 	}
-	data->SmoothedVelocity += (core->Velocity - data->SmoothedVelocity) * SmoothFactor;
-	LHPoint up = LHPoint(0.0f, 1.0f, 0.0f) * ProportionDefault;
-	LHPoint direction = up + data->SmoothedVelocity * -1.0f;
+	LHPoint velocity = core->Velocity;
+	data->SmoothedVelocity += (velocity - data->SmoothedVelocity) * SmoothFactor;
+	LHPoint direction = data->SmoothedVelocity * -1.0f + LHPoint(0.0f, 1.0f, 0.0f) * ProportionDefault;
 	if (direction.Normalize() != 0.0f)
 	{
-		float    yaw = atan2f(direction.z, direction.x);
-		float    pitch = HALF_PI_F - atan2f(direction.y, sqrtf(direction.x * direction.x + direction.z * direction.z));
+		float    x = direction.X();
+		float    y = direction.Y();
+		float    z = direction.Z();
+		float    yaw = atan2f(z, x);
+		float    pitch = atan2f(y, sqrtf(x * x + z * z));
 		LHMatrix matrix;
 		matrix.SetIdentity();
-		matrix.PostRotateZ(pitch);
+		matrix.PostRotateZ(HALF_PI_F - pitch);
 		matrix.PostRotateY(yaw);
 		matrix.RotateY(fmodf(core->GetAtomAge() * SpinSpeed + data->SpinAngle, TWO_PI));
 		core->SetRotationMatrix(matrix);
@@ -1584,8 +1604,9 @@ bool UR_AddDefensiveSphere::ModifyAtomCollection(AtomCollection* collection) con
 	if (data->FirstUpdate)
 	{
 		data->FirstUpdate = false;
-		LHPoint pos = *collection->GetCurrentParentPos();
-		data->Shield = TDefensiveShields::AddDefensiveSphere(collection->Manager, pos, SphereRadius->GetValue());
+		LHPoint      pos = *collection->GetCurrentParentPos();
+		PSysManager* manager = collection->Manager;
+		data->Shield = TDefensiveShields::AddDefensiveSphere(manager, pos, SphereRadius->GetValue());
 	}
 	else if (data->Shield)
 	{
@@ -1613,13 +1634,13 @@ bool UpdateRuleShieldSpark::ModifyAtomCollection(AtomCollection* collection) con
 	{
 		LHPoint pos;
 		targets.TakeTarget(&pos);
-		if (MaxNumAtomsForCollection == -1 || MaxNumAtomsForCollection > collection->Atoms.Count)
+		if (MaxNumAtomsForCollection == -1 || MaxNumAtomsForCollection > collection->Atoms.GetCount())
 		{
 			collection->GlobalToLocal(&pos);
 			AtomCore* core = AtomCore::Create();
 			core->Particle = PCreator->CreateParticle(core);
 			collection->InitNewAtom(core, NextGroups);
-			core->LocalPos = pos;
+			core->SetLocalPos(pos);
 			core->StartSound(SoundSpark);
 			AtomData* data;
 			core->GetModifierData(this, data);
@@ -1627,27 +1648,30 @@ bool UpdateRuleShieldSpark::ModifyAtomCollection(AtomCollection* collection) con
 			data->RandomAngleY = PSysManager::PSysFloatRand(TWO_PI);
 			data->RandomAngleZ = PSysManager::PSysFloatRand(TWO_PI);
 			data->NumWiggles = (long)(PSysManager::PSysFloatRand(4.0f) + 2.0f);
-			float yaw = atan2f(pos.z, pos.x);
-			float elevation = atan2f(pos.y, sqrtf(pos.x * pos.x + pos.z * pos.z));
+			float yaw = atan2f(pos.Z(), pos.X());
+			float horizontalSq = pos.X() * pos.X() + pos.Z() * pos.Z();
+			float elevation = atan2f(pos.Y(), sqrt(horizontalSq));
 			data->Orientation.SetIdentity();
 			data->Orientation.PostRotateZ(HALF_PI_F - elevation);
 			data->Orientation.PostRotateY(yaw);
 		}
 	}
-	AtomCore* next;
-	for (AtomCore* core = collection->Atoms.First; core; core = next)
+	GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms);
+	while (!it.IsFinished())
 	{
-		next = core->Next;
+		GJDoubleLinkList<AtomCore>::Iterator next(it);
+		next++;
 		AtomData* data;
-		core->GetModifierData(this, data);
-		if (core->GetAtomAge() > SparkLife)
+		it->GetModifierData(this, data);
+		if (it->GetAtomAge() > SparkLife)
 		{
-			collection->DeleteFromAtomList(core);
+			collection->DeleteFromAtomList(it.GetRef());
 		}
-		else if (core->SubCollections.First)
+		else if (it->SubCollections.Head())
 		{
-			ModifySubCollection(core, core->SubCollections.First, data);
+			ModifySubCollection(it.GetRef(), it->SubCollections.Head(), data);
 		}
+		it = next;
 	}
 	return true;
 }
@@ -1658,7 +1682,7 @@ bool UpdateRuleShieldSpark::ModifySubCollection(AtomCore* core, AtomCollection* 
 	{
 		return false;
 	}
-	long numAtoms = collection->Atoms.Count;
+	long numAtoms = collection->Atoms.GetCount();
 	if (numAtoms == 0)
 	{
 		return true;
@@ -1669,7 +1693,7 @@ bool UpdateRuleShieldSpark::ModifySubCollection(AtomCore* core, AtomCollection* 
 	scale *= SphereRadius->GetValue();
 	uint8_t alpha = (uint8_t)boundf(0.0f, 510.0f * (1.0f - age / SparkLife), PSYS_MAX_ALPHA);
 	long    i = 0;
-	for (AtomCore* atom = collection->Atoms.First; atom; atom = atom->Next, i++)
+	for (GJDoubleLinkList<AtomCore>::Iterator atom(collection->Atoms); !atom.IsFinished(); atom++, i++)
 	{
 		float   t = oneOverNumAtoms * (numAtoms - i);
 		LHPoint pos;
@@ -1678,7 +1702,7 @@ bool UpdateRuleShieldSpark::ModifySubCollection(AtomCore* core, AtomCollection* 
 		pos.z = sinf(2.0f * age + data->RandomAngleZ) * sinf((data->NumWiggles + 1) * t * PI_F) * WiggleAmpl;
 		pos *= SphereRadius->GetValue();
 		data->Orientation.TransformVector(pos);
-		atom->Scale = scale;
+		atom->SetScale(scale);
 		LHPoint globalPos = pos;
 		collection->LocalToGlobal(&globalPos);
 		float height = globalPos.y - LH3DIsland::GetAltitude(globalPos);
@@ -1688,8 +1712,8 @@ bool UpdateRuleShieldSpark::ModifySubCollection(AtomCore* core, AtomCollection* 
 			collection->GlobalToLocal(&globalPos);
 			pos = globalPos;
 		}
-		atom->Velocity = (pos - atom->LocalPos) * PSysManager::OneOverTimeStep;
-		atom->LocalPos = pos;
+		atom->Velocity = (pos - atom->GetLocalPos()) * PSysManager::OneOverTimeStep;
+		atom->SetLocalPos(pos);
 		atom->SetAlpha(alpha);
 	}
 	return true;
@@ -1725,7 +1749,9 @@ void UR_SphereSurfaceTracer::ModifyAtomCore(AtomCore* core) const
 	uint8_t alpha = (uint8_t)Alpha;
 	if (ScaleAlpha)
 	{
-		alpha = (uint8_t)boundf(0.0f, ScaleAlpha->GetValue() * alpha, PSYS_MAX_ALPHA);
+		float scaledAlpha = alpha;
+		scaledAlpha *= ScaleAlpha->GetValue();
+		alpha = (uint8_t)boundf(0.0f, scaledAlpha, PSYS_MAX_ALPHA);
 	}
 	core->SetAlpha(alpha);
 	if (OrientToSurface)
@@ -1764,10 +1790,10 @@ bool UR_ForestPath::ModifyAtomCollection(AtomCollection* collection) const
 	RadiusSpline.EvalAtT(collection->GetAge(), &radius);
 	float height;
 	HeightSpline.EvalAtT(collection->GetAge(), &height);
-	for (AtomCore* core = collection->Atoms.First; core; core = core->Next)
+	for (GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms); !it.IsFinished(); it++)
 	{
 		AtomData* data;
-		core->GetModifierData(this, data);
+		it->GetModifierData(this, data);
 		if (data->FirstUpdate)
 		{
 			data->FirstUpdate = false;
@@ -1775,9 +1801,10 @@ bool UR_ForestPath::ModifyAtomCollection(AtomCollection* collection) const
 			data->InitialPhi = PSysManager::PSysFloatRand(TWO_PI);
 			data->InitialPsi = PSysManager::PSysFloatRand(TWO_PI);
 		}
-		float theta = (float)fmod(core->GetAtomAge() * ThetaSpeed + data->InitialTheta, TWO_PI);
-		float phi = (float)fmod(core->GetAtomAge() * PhiSpeed + data->InitialPhi, TWO_PI);
-		float sphereRadius = radius * SphereRadius;
+		float theta = fmodf(it->GetAtomAge() * ThetaSpeed + data->InitialTheta, TWO_PI);
+		float phi = fmodf(it->GetAtomAge() * PhiSpeed + data->InitialPhi, TWO_PI);
+		float sphereRadius = SphereRadius;
+		sphereRadius *= radius;
 		if (ScaleSphereRadius)
 		{
 			sphereRadius *= ScaleSphereRadius->GetValue();
@@ -1790,8 +1817,9 @@ bool UR_ForestPath::ModifyAtomCollection(AtomCollection* collection) const
 			pos += *collection->GetCurrentParentPos();
 		}
 		pos.y += height;
-		core->Velocity = (pos - core->LocalPos) * PSysManager::OneOverTimeStep;
-		core->LocalPos = pos;
+		LHPoint& velocity = it->Velocity;
+		velocity = (pos - it->GetLocalPos()) * PSysManager::OneOverTimeStep;
+		it->SetLocalPos(pos);
 	}
 	return true;
 }
@@ -2013,14 +2041,13 @@ void UR_Trail::UpdateTrail(AtomCollection* collection, CollectionData* data) con
 			length += segmentLength;
 		}
 
-		long      index;
-		AtomCore* core;
+		long index;
 		if (UseNonLinearSpacing)
 		{
-			float last = collection->Atoms.Count - 1.0f;
+			float last = collection->Atoms.GetCount() - 1.0f;
 			float area = last * last * 0.5f;
 			index = 0;
-			for (core = collection->Atoms.First; core; core = core->Next)
+			for (GJDoubleLinkList<AtomCore>::Iterator core(collection->Atoms); !core.IsFinished(); core++)
 			{
 				PosScaleRotation pos;
 				FindInterpPos(fraction * (area - index * index * 0.5f) / area, trail, &pos);
@@ -2043,10 +2070,11 @@ void UR_Trail::UpdateTrail(AtomCollection* collection, CollectionData* data) con
 		else
 		{
 			index = 0;
-			for (core = collection->Atoms.First; core; core = core->Next)
+			for (GJDoubleLinkList<AtomCore>::Iterator core(collection->Atoms); !core.IsFinished(); core++)
 			{
 				PosScaleRotation pos;
-				FindInterpPos(fraction * (collection->Atoms.Count - index) / collection->Atoms.Count, trail, &pos);
+				FindInterpPos(fraction * (collection->Atoms.GetCount() - index) / collection->Atoms.GetCount(), trail,
+				              &pos);
 				core->SetLocalPos(pos.Position);
 				core->SetScale(pos.Scale);
 				core->SetRotationMatrix(pos.Rotation);
@@ -2065,9 +2093,9 @@ void UR_Trail::UpdateTrail(AtomCollection* collection, CollectionData* data) con
 		}
 
 		index = 0;
-		for (core = collection->Atoms.First; core; core = core->Next)
+		for (GJDoubleLinkList<AtomCore>::Iterator core(collection->Atoms); !core.IsFinished(); core++)
 		{
-			float t = index / (collection->Atoms.Count - 1.0f);
+			float t = index / (collection->Atoms.GetCount() - 1.0f);
 			if (UseScaling)
 			{
 				core->SetScale(t * FadeTailScale);
@@ -2078,12 +2106,14 @@ void UR_Trail::UpdateTrail(AtomCollection* collection, CollectionData* data) con
 			}
 			if (UseAlpha)
 			{
-				float maxAlpha = index == collection->Atoms.Count - 1 ? PSYS_MAX_ALPHA : FadeTailAlpha * PSYS_MAX_ALPHA;
+				float maxAlpha =
+					index == collection->Atoms.GetCount() - 1 ? PSYS_MAX_ALPHA : FadeTailAlpha * PSYS_MAX_ALPHA;
 				core->SetAlpha((uint8_t)boundf(0.0f, maxAlpha * t, PSYS_MAX_ALPHA));
 			}
 			else if (ModifyAlpha)
 			{
-				float maxAlpha = index == collection->Atoms.Count - 1 ? PSYS_MAX_ALPHA : FadeTailAlpha * PSYS_MAX_ALPHA;
+				float maxAlpha =
+					index == collection->Atoms.GetCount() - 1 ? PSYS_MAX_ALPHA : FadeTailAlpha * PSYS_MAX_ALPHA;
 				core->SetAlpha(
 					(uint8_t)boundf(0.0f, maxAlpha * core->GetAlpha() * t * OneOverMaxAlpha, PSYS_MAX_ALPHA));
 			}
@@ -2326,20 +2356,23 @@ bool ER_GlintsOnTarget::ModifyAtomCollection(AtomCollection* collection) const
 			data->Target = target;
 		}
 	}
-	AtomCore* next;
-	for (AtomCore* core = collection->Atoms.First; core; core = next)
+	GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms);
+	while (!it.IsFinished())
 	{
-		next = core->Next;
+		GJDoubleLinkList<AtomCore>::Iterator next(it);
+		next++;
+		AtomCore*       core = it.GetRef();
 		ParentAtomData* data;
 		core->GetModifierData(this, data);
 		if (data->Target.Pointer == NULL || !data->Target.IsValid())
 		{
 			collection->DeleteFromAtomList(core);
 		}
-		if (core->SubCollections.First)
+		if (core->SubCollections.Head())
 		{
-			ModifySubCollection(data, core->SubCollections.First);
+			ModifySubCollection(data, core->SubCollections.Head());
 		}
+		it = next;
 	}
 	return true;
 }
@@ -2363,7 +2396,7 @@ bool ER_GlintsOnTarget::ModifySubCollection(ParentAtomData* data, AtomCollection
 	long numVertices = data->Target->ForDrawFXGetNumVertices();
 	if (numVertices > 0)
 	{
-		while (data->NumToEmit > data->NumEmitted && collection->Atoms.Count < MaxAtoms)
+		while (data->NumToEmit > data->NumEmitted && collection->Atoms.GetCount() < MaxAtoms)
 		{
 			data->NumEmitted++;
 			AtomCore* core = AtomCore::Create();
@@ -2376,31 +2409,33 @@ bool ER_GlintsOnTarget::ModifySubCollection(ParentAtomData* data, AtomCollection
 			atomData->VertexIndex = PSysManager::PSysRand(numVertices);
 		}
 	}
-	AtomCore* next;
-	for (AtomCore* core = collection->Atoms.First; core; core = next)
+	GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms);
+	while (!it.IsFinished())
 	{
-		next = core->Next;
+		GJDoubleLinkList<AtomCore>::Iterator next(it);
+		next++;
 		AtomData* atomData;
-		core->GetModifierData(this, atomData);
+		it->GetModifierData(this, atomData);
 		LHPoint pos;
 		if (data->Target->ForDrawFXGetVertexPos(atomData->VertexIndex, &pos))
 		{
-			core->LocalPos = pos;
+			it->SetLocalPos(pos);
 		}
-		float pulse = 1.0f + cosf(core->GetAtomAge() * PulseSpeed * TWO_PI) * PulseMagnitude * 0.5f;
+		float pulse = 1.0f + (float)cos(it->GetAtomAge() * PulseSpeed * TWO_PI) * PulseMagnitude * 0.5f;
 		if (pulse < 0.0f)
 		{
 			pulse = 0.0f;
 		}
-		float age = core->GetAtomAge();
+		float age = it->GetAtomAge();
 		float size = age < AtomAgeMaxSize ? age / AtomAgeMaxSize
 		                                  : 1.0f - (age - AtomAgeMaxSize) / (AtomAgeZeroSize - AtomAgeMaxSize);
-		core->SetScale(pulse * boundf(0.0f, size, 1.0f));
-		core->SetAlpha((uint8_t)MaxAlpha);
+		it->SetScale(pulse * boundf(0.0f, size, 1.0f));
+		it->SetAlpha((uint8_t)MaxAlpha);
 		if (age > AtomAgeZeroSize)
 		{
-			collection->DeleteFromAtomList(core);
+			collection->DeleteFromAtomList(it.GetRef());
 		}
+		it = next;
 	}
 	return true;
 }
@@ -2438,7 +2473,7 @@ bool ER_BurstFromParentAtom::ModifyAtomCollection(AtomCollection* collection) co
 		return false;
 	}
 	data->NumToEmit += rate * PSysManager::TimeStep;
-	while (data->NumToEmit > data->NumEmitted && collection->Atoms.Count < MaxAtoms)
+	while (data->NumToEmit > data->NumEmitted && collection->Atoms.GetCount() < MaxAtoms)
 	{
 		data->NumEmitted++;
 		AtomCore* core = AtomCore::Create();
@@ -2447,26 +2482,28 @@ bool ER_BurstFromParentAtom::ModifyAtomCollection(AtomCollection* collection) co
 		LHPoint pos;
 		parent->GetRandomSurfacePos(&pos);
 		collection->GlobalToLocal(&pos);
-		core->LocalPos = pos;
+		core->SetLocalPos(pos);
 	}
-	AtomCore* next;
-	for (AtomCore* core = collection->Atoms.First; core; core = next)
+	GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms);
+	while (!it.IsFinished())
 	{
-		next = core->Next;
-		float pulse = 1.0f + cosf(core->GetAtomAge() * PulseSpeed * TWO_PI) * PulseMagnitude * 0.5f;
+		GJDoubleLinkList<AtomCore>::Iterator next(it);
+		next++;
+		float pulse = 1.0f + (float)cos(it->GetAtomAge() * PulseSpeed * TWO_PI) * PulseMagnitude * 0.5f;
 		if (pulse < 0.0f)
 		{
 			pulse = 0.0f;
 		}
-		float age = core->GetAtomAge();
+		float age = it->GetAtomAge();
 		float size = age < AtomAgeMaxSize ? age / AtomAgeMaxSize
 		                                  : 1.0f - (age - AtomAgeMaxSize) / (AtomAgeZeroSize - AtomAgeMaxSize);
-		core->SetScale(pulse * boundf(0.0f, size, 1.0f));
-		core->SetAlpha((uint8_t)MaxAlpha);
+		it->SetScale(pulse * boundf(0.0f, size, 1.0f));
+		it->SetAlpha((uint8_t)MaxAlpha);
 		if (age > AtomAgeZeroSize)
 		{
-			collection->DeleteFromAtomList(core);
+			collection->DeleteFromAtomList(it.GetRef());
 		}
+		it = next;
 	}
 	return true;
 }
@@ -2510,7 +2547,7 @@ bool ER_EmitFromParentAtom::ModifyAtomCollection(AtomCollection* collection) con
 	if (EmitConditionOfParent == NULL || EmitConditionOfParent->TestConditionOnAtom(parent))
 	{
 		data->NumToEmit += PSysManager::TimeStep * rate;
-		while (data->NumToEmit > data->NumEmitted && collection->Atoms.Count < MaxAtoms)
+		while (data->NumToEmit > data->NumEmitted && collection->Atoms.GetCount() < MaxAtoms)
 		{
 			data->NumEmitted++;
 			LHPoint pos;
@@ -2521,30 +2558,32 @@ bool ER_EmitFromParentAtom::ModifyAtomCollection(AtomCollection* collection) con
 				collection->InitNewAtom(core, NextGroups);
 				core->Particle = PCreator->CreateParticle(core);
 				collection->GlobalToLocal(&pos);
-				core->LocalPos = pos;
+				core->SetLocalPos(pos);
 			}
 		}
 	}
-	AtomCore* next;
-	for (AtomCore* core = collection->Atoms.First; core; core = next)
+	GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms);
+	while (!it.IsFinished())
 	{
-		next = core->Next;
-		float age = core->GetAtomAge();
+		GJDoubleLinkList<AtomCore>::Iterator next(it);
+		next++;
+		float age = it->GetAtomAge();
 		if (DoScaling)
 		{
-			float pulse = 1.0f + cosf(core->GetAtomAge() * PulseSpeed * TWO_PI) * PulseMagnitude * 0.5f;
+			float pulse = 1.0f + (float)cos(it->GetAtomAge() * PulseSpeed * TWO_PI) * PulseMagnitude * 0.5f;
 			if (pulse < 0.0f)
 			{
 				pulse = 0.0f;
 			}
 			float size = age < AtomAgeMaxSize ? age / AtomAgeMaxSize
 			                                  : 1.0f - (age - AtomAgeMaxSize) / (AtomAgeZeroSize - AtomAgeMaxSize);
-			core->SetScale(pulse * boundf(0.0f, size, 1.0f));
+			it->SetScale(pulse * boundf(0.0f, size, 1.0f));
 		}
 		if (DeleteAtoms && age > AtomAgeZeroSize)
 		{
-			collection->DeleteFromAtomList(core);
+			collection->DeleteFromAtomList(it.GetRef());
 		}
+		it = next;
 	}
 	return true;
 }
@@ -2887,14 +2926,16 @@ bool UR_WillowWisp::ModifyAtomCollection(AtomCollection* collection) const
 	collection->GetModifierData(this, data);
 	if (DeleteAtomsAtDieAge)
 	{
-		AtomCore* next;
-		for (AtomCore* core = collection->Atoms.First; core; core = next)
+		GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms);
+		while (!it.IsFinished())
 		{
-			next = core->Next;
-			if (core->GetAtomAge() > DieAge)
+			GJDoubleLinkList<AtomCore>::Iterator next(it);
+			next++;
+			if (it->GetAtomAge() > DieAge)
 			{
-				collection->DeleteFromAtomList(core);
+				collection->DeleteFromAtomList(it.GetRef());
 			}
+			it = next;
 		}
 	}
 	LHPoint parentPos = *collection->GetCurrentParentPos();
@@ -2911,7 +2952,7 @@ bool UR_WillowWisp::ModifyAtomCollection(AtomCollection* collection) const
 	}
 	float     rate = MaxAtoms / DieAge;
 	bool      doDrawOffsets = DoDrawOffsets && manager->NetUnsafeIsMyInterfaceCasting();
-	AtomCore* parent = collection->ParentAtom;
+	AtomCore* parent = collection->GetParentAtom();
 	if (EmitConditionOfParent == NULL || (parent && EmitConditionOfParent->TestConditionOnAtom(parent)))
 	{
 		float numToEmit = PSysManager::TimeStep * rate;
@@ -2953,7 +2994,7 @@ bool UR_WillowWisp::ModifyAtomCollection(AtomCollection* collection) const
 			if (RandomRadiusMax > 0.0f)
 			{
 				float angle = PSysManager::PSysFloatRand(TWO_PI);
-				pos += LHPoint((float)cos(angle), 0.0f, (float)sin(angle)) *
+				pos += LHPoint(cosf(angle), 0.0f, sinf(angle)) *
 				       PSysManager::PSysFloatRand(RandomRadiusMin, RandomRadiusMax);
 			}
 			LHPoint randomVelocity;
@@ -2970,7 +3011,7 @@ bool UR_WillowWisp::ModifyAtomCollection(AtomCollection* collection) const
 				pos.z = parentPos.z;
 				pos += core->Velocity * step;
 			}
-			core->LocalPos = pos;
+			core->SetLocalPos(pos);
 			if (doDrawOffsets)
 			{
 				core->SetDrawOffset(NEW(3823) DrawOffsetDecay(manager->GetNetUnsafePos() - pos));
@@ -3054,27 +3095,30 @@ bool ER_MultiPickup::ModifyAtomCollection(AtomCollection* collection) const
 			}
 			AtomData* atomData;
 			core->GetModifierData(this, atomData);
-			atomData->StartPos = gesturePos;
-			atomData->StartPos.y = LH3DIsland::GetAltitude(atomData->StartPos);
+			LHPoint& start = atomData->StartPos;
+			start = gesturePos;
+			start.Set(start.X(), LH3DIsland::GetAltitude(start), start.Z());
 		}
 	}
-	AtomCore* next;
-	for (AtomCore* core = collection->Atoms.First; core; core = next)
+	GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms);
+	while (!it.IsFinished())
 	{
-		next = core->Next;
-		float age = core->GetAtomAge();
+		GJDoubleLinkList<AtomCore>::Iterator next(it);
+		next++;
+		float age = it->GetAtomAge();
 		if (age > RaiseTime)
 		{
-			collection->DeleteFromAtomList(core);
+			collection->DeleteFromAtomList(it.GetRef());
 		}
 		else
 		{
 			AtomData* atomData;
-			core->GetModifierData(this, atomData);
+			it->GetModifierData(this, atomData);
 			LHPoint pos = GJUtils::Linterp(atomData->StartPos, gesturePos, age / RaiseTime);
-			core->Velocity = (pos - core->LocalPos) * PSysManager::OneOverTimeStep;
-			core->LocalPos = pos;
+			it->Velocity = (pos - it->GetLocalPos()) * PSysManager::OneOverTimeStep;
+			it->SetLocalPos(pos);
 		}
+		it = next;
 	}
 	return true;
 }

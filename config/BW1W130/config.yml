@@ -2121,6 +2121,11 @@ add_relocations:
     type: x86_abs32
     target: '?InfoList@GPotInfo@@2PAV1@A'
     addend: 0x180c
+# UpdateRuleGravityWithFloor::CreateImpactSound compares the flags pointer with the end of GWater::g_circle.
+  - source: 0x006A60D7
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE00C
 # istream::operator>>(unsigned long&) returns the address of its catch continuation.
   - source: 0x006CB9ED
     type: x86_abs32
