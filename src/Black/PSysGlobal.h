@@ -36,6 +36,8 @@ public:
 
 	// BW1W120 00c02978
 	static long CitadelHeartBeamMesh;
+	// BW1W120 00c0297c BW1M119 0198a8bc
+	static long TownCentreBeamMesh;
 	// BW1W120 00c0299c
 	static bool32_t DrawParticles;
 	// BW1W120 00c029a0
