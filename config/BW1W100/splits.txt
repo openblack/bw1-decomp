@@ -1,6 +1,7 @@
 Sections:
 	.text       type:code align:4096
-	.text$x     type:code vaddr:0x007E9310 end:0x007EA1CD
+	.text$x     type:code vaddr:0x007E9310 end:0x007EA1B5
+	.text$y     type:code vaddr:0x007EA1B5 end:0x007EA1CD
 	.rdata      type:rodata align:4096
 	.idata$5    type:rodata vaddr:0x007EB000 end:0x007EB8FC
 	.rdata$r    type:rodata vaddr:0x008DA598 end:0x008EE130
@@ -5118,12 +5119,20 @@ jpeg/jfdctflt.c:
 	.text       start:0x007E8580 end:0x007E87F0
 	.rdata      start:0x008DA504 end:0x008DA514
 
+lib/libcimt/_ios.obj:
+	.rdata      start:0x008DA514 end:0x008DA520 align:4
+	.data       start:0x00B5DF34 end:0x00B5DF3C align:4
+	.bss        start:0x00ECC658 end:0x00ECC694 align:8
+
+lib/libcimt/filebuf.obj:
+	.rdata      start:0x008DA520 end:0x008DA538 align:4
+
 lib/dinput/dilib1.obj:
 	.text       start:0x007E8800 end:0x007E8870 align:16
-	.text$x     start:0x007EA1B5 end:0x007EA1CD align:1
-	.rdata      start:0x008DA514 end:0x008DA550 align:4
-	.data       start:0x00B5DF34 end:0x00B5DF40
-	.bss        start:0x00ECC654 end:0x00ECC698
+	.rdata      start:0x008DA538 end:0x008DA550 align:8
+
+text_tail/strlen.c:
+	.text$y     start:0x007EA1B5 end:0x007EA1CD align:1
 
 lib/libcmt/wcsdup.obj:
 	.text       start:0x007E894E end:0x007E897C align:1
@@ -5152,7 +5161,7 @@ lib/libcmt/ehvecdtr.obj:
 
 lib/libcmt/strspn.obj:
 	.text       start:0x007E8EA0 end:0x007E8EDE align:1
-	.data       start:0x00B5DF40 end:0x00B5DF40 align:1
+	.data       start:0x00B5DF40 end:0x00B5DF40 align:8
 
 lib/libcmt/ehvecctr.obj:
 	.text       start:0x007E8EDE end:0x007E8F60 align:1
@@ -5161,7 +5170,7 @@ lib/libcmt/ehvecctr.obj:
 lib/libcmt/clock.obj:
 	.text       start:0x007E8F60 end:0x007E8FD8 align:1
 	.CRT$XIC    start:0x008F7570 end:0x008F7574 align:4
-	.bss        start:0x00ECC698 end:0x00ECC6A0
+	.bss        start:0x00ECC698 end:0x00ECC6A0 align:8
 
 lib/libcmt/towlower.obj:
 	.text       start:0x007E8FD8 end:0x007E904D align:1

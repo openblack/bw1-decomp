@@ -196,7 +196,7 @@ config.lld_link_tag = "bw1-decomp-029"
 # from in 1.00, 1.10 and Creature Isle; 1.20 and 1.30 took them from libcmt.
 lhlog_eh = "..\\build\\intel\\mt_obj\\" if config.version in ("BW1W120", "BW1W130") else "build\\intel\\mt_obj\\"
 config.static_libs = {
-    "BW1W100": {"msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libc": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.4", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.0", "amaths": "amaths-2.0", "dinput": "directx7.0/lib", "dxguid": "directx7.0/lib"},
+    "BW1W100": {"libcimt": "msvc6.0", "libcimt_deps": "msvc6.0:libcimt", "msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libc": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.4", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.0", "amaths": "amaths-2.0", "dinput": "directx7.0/lib", "dxguid": "directx7.0/lib"},
     "BW1W110": {"msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libc": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.4", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.0", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "dxguid": "directx7.0/lib", "dinput": "directx7.0/lib", "libircmt": "icc-5.0.115"},
     "BW1W120": {"msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libcmt_lhlog": "msvc7.0:libcmt", "libcmt": "msvc6.5", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.5", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "dxguid": "directx7.0/lib", "dinput": "directx7.0/lib", "libircmt": "icc-5.0.115"},
     "BW1W130": {"msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libcmt_lhlog": "msvc7.0:libcmt", "libcmt": "msvc6.5", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.5", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "dxguid": "directx7.0/lib", "dinput": "directx7.0/lib", "libircmt": "icc-5.0.115"},
@@ -1071,8 +1071,8 @@ runblack_libraries = [
     "LHJpeg",
     *(["LHRedirectFileAccess"] if config.version == "BW1WCI" else []),
     "DSETUP.dll",
-    *(["dinput"] if config.version == "BW1W100" else []),
-    *(["libcimt"] if config.version != "BW1WCI" else []),
+    *(["libcimt", "libcimt_deps", "dinput"] if config.version == "BW1W100" else []),
+    *(["libcimt"] if config.version not in ("BW1W100", "BW1WCI") else []),
     "libircmt",
     # 1.30 also imports from P5DLL.dll, whose thunks sit just ahead of IMM32's.
     *(["P5DLL.dll"] if config.version == "BW1W130" else []),
@@ -1089,6 +1089,7 @@ config.libs = [
         "progress_category": "game",
         "libraries": runblack_libraries,
         "objects": [
+            Object(NonMatching, "text_tail/strlen.c", progress_category="sdk"),
             GameCodeObject(Matching, "Black/Abode.cpp"),
             GameCodeObject(Matching, "Black/alexmfc.cpp"),
             GameCodeObject(Matching, "Black/Alignment.cpp"),
@@ -1727,8 +1728,7 @@ config.libs = [
         "cflags": cflags_runblack,
         "progress_category": "game",
         "objects": [
-            # 1.00 took an earlier SDK's dinput.lib, whose object differs.
-            LibObject(NonMatching, "dinput", "obj\\i386\\dilib1.obj", progress_category="sdk"),
+            LibObject(Matching, "dinput", "obj\\i386\\dilib1.obj", progress_category="sdk"),
             LibObject(Matching, "dinput", "obj\\i386\\dilib3.obj", progress_category="sdk"),
         ],
     },

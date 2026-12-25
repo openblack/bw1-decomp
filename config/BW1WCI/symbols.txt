@@ -30441,7 +30441,6 @@ _?LogErrorCodeS@LHLogger@@SAHPAD0KPAULHErrorCode@@KZZ = .text:0x008D01F0; // typ
 ?WriteBitmap@BitmapInfo@@QAEHPAX@Z = .text:0x008D0350; // type:function size:0x4F0 scope:global
 __TrackMouseEvent@4 = .text:0x008D0840; // type:function size:0x6
 _c_rgodfDIMouse = .text:0x008D0850; // type:object size:0x70 scope:local
-fn_008D0850 = .text:0x008D0850; // type:function size:0x9
 _DirectInputCreateA@16 = .text:0x008D08C0; // type:function size:0x6
 _c_rgodfDIJoy = .text:0x008D08D0; // type:object size:0x2C0 scope:local
 fn_008D08D0 = .text:0x008D08D0; // type:function size:0x9

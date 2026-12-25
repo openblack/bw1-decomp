@@ -29669,7 +29669,6 @@ _CoFileTimeToDosDateTime@12 = .text:0x00895224; // type:function size:0x6
 ?WriteBitmap@BitmapInfo@@QAEHPAX@Z = .text:0x008953A0; // type:function size:0x4F0 scope:global
 __TrackMouseEvent@4 = .text:0x00895890; // type:function size:0x6
 _c_rgodfDIMouse = .text:0x008958A0; // type:object size:0x70 scope:local
-fn_008958A0 = .text:0x008958A0; // type:function size:0x9
 _DirectInputCreateA@16 = .text:0x00895910; // type:function size:0x6
 ?LHWaveGetQMixerDirectSoundObject@LH_AudioSystem@@QAEPAXXZ = .text:0x00895916; // type:function size:0x6
 __wcsdup = .text:0x0089591C; // type:function scope:global

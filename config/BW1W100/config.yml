@@ -5408,7 +5408,7 @@ add_references:
   - unit: 'lib/libcmt/trnsctrl.obj'
     symbol: '___initmbctable'
   - unit: 'Lionhead/LHLib/ver5.0/LHMouse.cpp'
-    symbol: 'fn_007E8800'
+    symbol: '?basefield@ios@@2JB'
   - unit: 'Black/ControlHand.cpp'
     symbol: '??0LHReleasedOSFile@@QAE@XZ'
   - unit: 'Black/Creature3D.cpp'
@@ -5468,7 +5468,7 @@ add_references:
   - unit: 'lib/libcmt/fpexcept.obj'
     symbol: 'pad_02_00B53140_data'
   - unit: 'Lionhead/LHLib/ver5.0/LHMouse.cpp'
-    symbol: 'pad_02_00B5DF34_data'
+    symbol: '?openprot@filebuf@@2HB'
 force_size: 0x0081b58f
 linker_version: "6.0"
 safe_disc_version: "2.10.30"
