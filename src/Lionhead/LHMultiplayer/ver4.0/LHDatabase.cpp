@@ -1,4 +1,5 @@
 #define LH_MULTIPLAYER_EXPORTS
+#include "LHNetUser.h"
 #include "LHDatabase.h"
 
 #include <io.h>
@@ -7,7 +8,6 @@
 #include <time.h>
 
 #include <Lionhead/LHLog/ver4.0/LHSPrintf.h>
-#include "LHNetUser.h"
 #include "LHNetUtils.h"
 #include "LHTransportInfo.h"
 
@@ -15,9 +15,9 @@ static const char LH_SQLBWGAMEDATABASE_SERVER[] = "db.bwgame.com";
 static const char LH_SQLBWGAMEDATABASE_URL[] = "/query/";
 
 // BW1W120 10068640 BW1M119 011d1af4 (LHCombined Release)
-char LH_SQLBWGAMEDATABASE_SERVER_USED[LH_DATABASE_SERVER_LENGTH] = "";
+char LH_SQLBWGAMEDATABASE_SERVER_USED[252] = "";
 // BW1W120 1006873c BW1M119 011d1bf0 (LHCombined Release)
-char LH_SQLBWGAMEDATABASE_URL_USED[LH_DATABASE_URL_LENGTH] = "";
+char LH_SQLBWGAMEDATABASE_URL_USED[0x400] = "";
 // BW1W120 10061368 BW1M119 011d1ff0 (LHCombined Release)
 unsigned short LH_SQLBWGAMEDATABASE_PORT_USED = LH_HTTP_DEFAULT_PORT;
 
@@ -30,17 +30,6 @@ unsigned long ctemptwo[4] = {0xf81b, 0x1a04, 0x2e44, 0x4c4c};
 // BW1W120 1006139c BW1M119 011d2024 (LHCombined Release)
 unsigned long cryptuse[4] = {0xaa9c, 0xccc3, 0xffcf, 0xbbbb};
 
-// BW1W120 10007230 BW1M119 inlined
-void ResetCryptKey();
-// BW1W120 10007500 BW1M119 inlined
-char* FindFieldStart(char* text);
-// BW1W120 10007530 BW1M119 inlined
-char* FindFieldEnd(char* text);
-// BW1W120 10007560 BW1M119 inlined
-void CopyURIWithoutQuery(char* destination, char* source);
-// BW1W120 10007590 BW1M119 inlined
-int URIEncodedLength(char* text);
-
 void ResetCryptKey()
 {
 	memcpy(cryptuse, cryptkey, sizeof(cryptuse));
@@ -51,12 +40,12 @@ void encipher(unsigned long* v, unsigned long* w, const unsigned long* k)
 	unsigned long y = v[0];
 	unsigned long z = v[1];
 	unsigned long sum = 0;
-	unsigned long delta = 0x9e3779b9;
+	unsigned long delta = LH_TEA_DELTA;
 	unsigned long a = k[0];
 	unsigned long b = k[1];
 	unsigned long c = k[2];
 	unsigned long d = k[3];
-	unsigned long n = 32;
+	unsigned long n = LH_TEA_ROUNDS;
 
 	while (n-- > 0)
 	{
@@ -73,13 +62,13 @@ void decipher(unsigned long* v, unsigned long* w, const unsigned long* k)
 {
 	unsigned long y = v[0];
 	unsigned long z = v[1];
-	unsigned long sum = 0xc6ef3720;
-	unsigned long delta = 0x9e3779b9;
+	unsigned long sum = LH_TEA_DELTA * LH_TEA_ROUNDS;
+	unsigned long delta = LH_TEA_DELTA;
 	unsigned long a = k[0];
 	unsigned long b = k[1];
 	unsigned long c = k[2];
 	unsigned long d = k[3];
-	unsigned long n = 32;
+	unsigned long n = LH_TEA_ROUNDS;
 
 	while (n-- > 0)
 	{
@@ -223,7 +212,7 @@ LH_RETURN URIEncode(char* source, char* destination)
 		}
 		else
 		{
-			char escape[LH_DATABASE_URI_ESCAPE_BUFFER_SIZE];
+			char escape[0x10];
 			sprintf(escape, "%c%02X", '%', (unsigned char)*source);
 			for (char* p = escape; *p != '\0'; p++, destination++)
 			{
@@ -335,62 +324,70 @@ DBSTATUS db_get_status_async(DBInfo* info)
 			time(&info->RequestTime);
 			info->State = DBINFO_STATE_RECEIVING_HEADER;
 			return DBSTATUS_PENDING;
-		case LH_HTTP_STATUS_TIMED_OUT:
+		case LH_HTTP_STATUS_SENDING:
+			return DBSTATUS_PENDING;
 		case LH_HTTP_STATUS_SEND_FAILED:
+		case LH_HTTP_STATUS_TIMED_OUT:
 			info->Http->Close();
 			info->Reset();
-			return DBSTATUS_PENDING;
-		case LH_HTTP_STATUS_SENDING:
 			return DBSTATUS_PENDING;
 		}
 		break;
 
 	case DBINFO_STATE_RECEIVING_HEADER:
-		if (info->Http == NULL)
+		if (info != NULL && info->Http != NULL)
 		{
-			return DBSTATUS_ERROR;
-		}
-		switch (info->Http->ReceiveHeaderAsync())
-		{
-		case LH_HTTP_STATUS_RECEIVING_HEADER:
-			return DBSTATUS_PENDING;
-		case LH_HTTP_STATUS_HEADER_RECEIVED:
-			info->Http->GetHeader(info->HeaderStatus);
-			if (info->HeaderStatus.Status == LH_HTTP_CODE_OK)
+			switch (info->Http->ReceiveHeaderAsync())
 			{
-				info->State = DBINFO_STATE_RECEIVING_DOCUMENT;
+			case LH_HTTP_STATUS_HEADER_RECEIVED:
+				info->Http->GetHeader(info->HeaderStatus);
+				if (info->HeaderStatus.Status == LH_HTTP_CODE_OK)
+				{
+					info->State = DBINFO_STATE_RECEIVING_DOCUMENT;
+					return DBSTATUS_PENDING;
+				}
+				if (info->HeaderStatus.Status >= LH_HTTP_CODE_MULTIPLE_CHOICES &&
+				    info->HeaderStatus.Status < LH_HTTP_CODE_BAD_REQUEST && info->HeaderStatus.Location != NULL)
+				{
+					time(&info->RequestTime);
+					info->State = DBINFO_STATE_REDIRECTED;
+					return DBSTATUS_PENDING;
+				}
+				break;
+			case LH_HTTP_STATUS_RECEIVING_HEADER:
 				return DBSTATUS_PENDING;
+			case LH_HTTP_STATUS_SEND_FAILED:
+			default:
+				info->Http->Close();
+				info->Reset();
+				return DBSTATUS_ERROR;
 			}
-			if (info->HeaderStatus.Status >= LH_HTTP_CODE_MULTIPLE_CHOICES &&
-			    info->HeaderStatus.Status < LH_HTTP_CODE_BAD_REQUEST && info->HeaderStatus.Location != NULL)
-			{
-				time(&info->RequestTime);
-				info->State = DBINFO_STATE_REDIRECTED;
-				return DBSTATUS_PENDING;
-			}
-			return DBSTATUS_ERROR;
-		default:
-			info->Http->Close();
-			info->Reset();
-			return DBSTATUS_ERROR;
 		}
+		return DBSTATUS_ERROR;
 
 	case DBINFO_STATE_RECEIVING_DOCUMENT:
-		status = info->Http->ReceiveDocumentAsync();
-		switch (status)
+		if (info != NULL)
 		{
-		case LH_HTTP_STATUS_RECEIVING:
-			return DBSTATUS_PENDING;
-		case LH_HTTP_STATUS_RECEIVED:
-			info->State = DBINFO_STATE_DOCUMENT_RECEIVED;
-			return DBSTATUS_PENDING;
+			status = info->Http->ReceiveDocumentAsync();
+			switch (status)
+			{
+			case LH_HTTP_STATUS_RECEIVING:
+				return DBSTATUS_PENDING;
+			case LH_HTTP_STATUS_RECEIVED:
+				info->State = DBINFO_STATE_DOCUMENT_RECEIVED;
+				return DBSTATUS_PENDING;
+			case LH_HTTP_STATUS_SEND_FAILED:
+				break;
+			}
+			if (status == LH_HTTP_STATUS_RECEIVING)
+			{
+				return DBSTATUS_PENDING;
+			}
 		}
-		if (status == LH_HTTP_STATUS_RECEIVING)
-			return DBSTATUS_PENDING;
 		break;
 
 	case DBINFO_STATE_DOCUMENT_RECEIVED:
-		if (info->Http != NULL)
+		if (info != NULL && info->Http != NULL)
 		{
 			unsigned long size = info->Http->GetDocumentSize();
 			if (size > 0)
@@ -407,7 +404,10 @@ DBSTATUS db_get_status_async(DBInfo* info)
 		return DBSTATUS_ERROR;
 	}
 
-	info->Reset();
+	if (info != NULL)
+	{
+		info->Reset();
+	}
 	return DBSTATUS_ERROR;
 }
 
@@ -454,10 +454,10 @@ DBSTATUS db_execute_transaction_async(DBInfo* info, char* transaction, LHNetUser
 			if (LH_SQLBWGAMEDATABASE_SERVER_USED[0] == '\0')
 			{
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-				char serverName[LH_DATABASE_SERVER_NAME_LENGTH];
+				char serverName[0x100];
 				memset(serverName, 0, sizeof(serverName));
 				strcpy(serverName, LH_SQLBWGAMEDATABASE_SERVER);
-				FILE* file = fopen("dburl", "rt");
+				FILE* file = fopen(LH_DATABASE_SERVER_OVERRIDE_PATH, "rt");
 				if (file != NULL)
 				{
 					memset(serverName, 0, sizeof(serverName));
@@ -490,14 +490,14 @@ DBSTATUS db_execute_transaction_async(DBInfo* info, char* transaction, LHNetUser
 		delete server;
 
 		char language[LH_DATABASE_LANGUAGE_LENGTH];
-		strcpy(language, "en");
+		strcpy(language, LH_DATABASE_DEFAULT_LANGUAGE);
 		LHGetInstalledBWVersion(&version, language);
 
 		char*         encrypted = new char[strlen(transaction) + LH_DATABASE_BUFFER_PADDING];
 		char*         encoded = NULL;
 		unsigned long encodedLength = 0;
 		ResetCryptKey();
-		int encryptedLength = MyCrypt(transaction, encrypted, strlen(transaction), 0);
+		int encryptedLength = MyCrypt(transaction, encrypted, strlen(transaction), false);
 		LHWebEncode(encrypted, encryptedLength, &encoded, &encodedLength);
 		delete encrypted;
 
@@ -578,9 +578,8 @@ LH_RETURN db_parse_sql_returnbuffer(char* buffer, char*** data, unsigned long* n
 		}
 		*data = fields;
 
-		char** field = fields;
-		char*  start;
-		char*  end;
+		char* start;
+		char* end;
 		do
 		{
 			start = FindFieldStart(buffer);
@@ -589,11 +588,10 @@ LH_RETURN db_parse_sql_returnbuffer(char* buffer, char*** data, unsigned long* n
 			{
 				start++;
 				unsigned long length = end - start;
-				*field = new char[length + 1];
-				memcpy(*field, start, length);
-				(*field)[length] = '\0';
+				fields[count] = new char[length + 1];
+				memcpy(fields[count], start, length);
+				fields[count][length] = '\0';
 				count++;
-				field++;
 				buffer = end + 1;
 			}
 		} while (end != NULL && start != NULL);
