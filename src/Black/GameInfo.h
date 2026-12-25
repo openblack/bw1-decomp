@@ -104,4 +104,8 @@ public:
 
 static_assert(sizeof(GGameInfo) == 0x58, "GGameInfo size is incorrect");
 
+#define GAME_INFO_SECONDS_PER_MILLISECOND 0.001f
+#define GAME_TICKS_TO_REAL_WORLD_SECONDS(ticks)                                                                        \
+	(((float)(ticks)) * GGameInfo::Info.MillisecondsPerGameTurn * GAME_INFO_SECONDS_PER_MILLISECOND)
+
 #endif /* BW1_DECOMP_GAME_INFO_INCLUDED_H */

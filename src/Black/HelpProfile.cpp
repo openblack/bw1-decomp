@@ -128,7 +128,7 @@ void HelpProfile::Trigger(HELP_EVENT_TYPE type)
 	accumulators[type].Trigger();
 	if (type >= HELP_EVENT_TYPE_14 && type <= HELP_EVENT_TYPE_23)
 		accumulators[HELP_EVENT_TYPE_24].Trigger();
-	if (type >= HELP_EVENT_TYPE_1 && type <= HELP_EVENT_TYPE_42)
+	if (type >= HELP_EVENT_TYPE_1 && type <= HELP_EVENT_TYPE_HELP_QUERY)
 		accumulators[HELP_EVENT_TYPE_43].Trigger();
 	if (type >= HELP_EVENT_TYPE_9 && type <= HELP_EVENT_TYPE_11)
 		accumulators[HELP_EVENT_TYPE_11].Trigger();

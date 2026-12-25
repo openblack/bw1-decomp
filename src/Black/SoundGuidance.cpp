@@ -1412,7 +1412,7 @@ void GGuidance::HelpSpiritSay(unsigned long text, GUIDANCE_SFX_TYPE sfx)
 	{
 		GGame::g_game->help_system->RunMessage(text, text, "MultiHelpJustTalkWithText");
 	}
-	GGame::g_game->help_system->TriggerCategory(HELP_SET_CATEGORY_8);
+	GGame::g_game->help_system->TriggerCategory(HELP_SET_CATEGORY_GUIDANCE);
 	if (sfx < GUIDANCE_SFX_TYPE_LAST)
 	{
 		LastPlayed[sfx] = GGame::g_game->data.GetGameTurn();

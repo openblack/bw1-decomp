@@ -278,7 +278,7 @@ void GInterface::CalculateObjectInHand(BINDABLE_ACTIONS* action, unsigned long* 
 	{
 		*action = BINDABLE_ACTION_ACTION;
 		*text = HELP_TEXT_TOOLTIP_10;
-		*event = HELP_EVENT_TYPE_42;
+		*event = HELP_EVENT_TYPE_HELP_QUERY;
 		ToolTips::SubmitToolTips(*text, *action, *align, false, event);
 		return;
 	}

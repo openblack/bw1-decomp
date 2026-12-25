@@ -441,11 +441,6 @@ if config.version == "BW1W100":
         "?Sprite24To16@LHDraw@@QAE?AW4LH_RETURN@@JJPAULHSprite@@KPAVLHPixel16@@K@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
-    # HelpSystem::ProcessObjectInHand has no callers in 1.00; /OPT:REF dropped it and
-    # HasTimeElapsedSinceCategoryTriggered, which only it calls.
-    config.base_ldflags.append(
-        "/alternatename:?HasTimeElapsedSinceCategoryTriggered@HelpSystem@@QBEHW4HELP_SET_CATEGORY@@M@Z=_abort"
-    )
     # Only ieeemisc.obj's _isnan and _fpclass are called in 1.00; /OPT:REF dropped
     # its _scalb, the only user of ldexp, which the link does not take.
     config.base_ldflags.append("/alternatename:_ldexp=_abort")
@@ -1326,7 +1321,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/HelpSystemConditions.cpp"),
             GameCodeObject(Matching, "Black/HelpSystemInfo.cpp"),
             GameCodeObject(Matching, "Black/HelpSystemLevel.cpp"),
-            GameCodeObject(NonMatching, "Black/HelpSystemMessage.cpp"),
+            GameCodeObject(Matching, "Black/HelpSystemMessage.cpp"),
             GameCodeObject(Matching, "Black/HelpSystemProcess.cpp"),
             GameCodeObject(NonMatching, "Black/HelpSystemQuery.cpp"),
             GameCodeObject(Matching, "Black/HelpSystemToolTips.cpp"),

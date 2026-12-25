@@ -1624,7 +1624,7 @@ Black/HelpSystemMessage.cpp:
 	.text       start:0x005C8A30 end:0x005C8FB0
 	.rdata      start:0x0092A4B4 end:0x0092A4BC
 	.CRT$XCU    start:0x009C6BE4 end:0x009C6BF0 align:4
-	.data       start:0x00BF0D60 end:0x00BF19A4
+	.data       start:0x00BF0D60 end:0x00BF19A2
 	.bss        start:0x00D1639C end:0x00D163A4
 
 Black/HelpSystemProcess.cpp:
