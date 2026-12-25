@@ -128,9 +128,9 @@ bool32_t TShadowInfo::IsUseable()
 
 static inline void TranslateMatrix(LHMatrix& matrix, float x, float y, float z)
 {
-	matrix._41 = matrix._41 + x;
-	matrix._42 = matrix._42 + y;
-	matrix._43 = matrix._43 + z;
+	matrix.GetPos().x = matrix.GetPos().x + x;
+	matrix.GetPos().y = matrix.GetPos().y + y;
+	matrix.GetPos().z = matrix.GetPos().z + z;
 }
 
 void TShadowInfo::Prepare()
@@ -139,14 +139,14 @@ void TShadowInfo::Prepare()
 	ScaleU = 1.0f / (MaxX - MinX);
 	ScaleV = 1.0f / (MaxZ - MinZ);
 	TranslateMatrix(Projection, -Light.x, -Light.y, -Light.z);
-	Projection._11 *= ScaleU;
-	Projection._13 *= ScaleV;
-	Projection._21 *= ScaleU;
-	Projection._23 *= ScaleV;
-	Projection._31 *= ScaleU;
-	Projection._33 *= ScaleV;
-	Projection._41 *= ScaleU;
-	Projection._43 *= ScaleV;
+	Projection.GetVectorX().x *= ScaleU;
+	Projection.GetVectorX().z *= ScaleV;
+	Projection.GetVectorY().x *= ScaleU;
+	Projection.GetVectorY().z *= ScaleV;
+	Projection.GetVectorZ().x *= ScaleU;
+	Projection.GetVectorZ().z *= ScaleV;
+	Projection.GetPos().x *= ScaleU;
+	Projection.GetPos().z *= ScaleV;
 	LightUV.Set((Light.x - MinX) * ScaleU, GroundHeight - Light.y, (Light.z - MinZ) * ScaleV);
 }
 

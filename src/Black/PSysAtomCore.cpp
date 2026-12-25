@@ -147,18 +147,18 @@ void AtomCore::CompLocalMatrix(LHMatrix* matrix) const
 	*matrix = RotationMatrix;
 	float scale = Scale * BaseScale;
 	float stretchedScale = scale * StretchHeight;
-	matrix->_11 *= scale;
-	matrix->_12 *= scale;
-	matrix->_13 *= scale;
-	matrix->_21 *= stretchedScale;
-	matrix->_22 *= stretchedScale;
-	matrix->_23 *= stretchedScale;
-	matrix->_31 *= scale;
-	matrix->_32 *= scale;
-	matrix->_33 *= scale;
-	matrix->_41 = LocalPos.x;
-	matrix->_42 = LocalPos.y;
-	matrix->_43 = LocalPos.z;
+	matrix->GetVectorX().x *= scale;
+	matrix->GetVectorX().y *= scale;
+	matrix->GetVectorX().z *= scale;
+	matrix->GetVectorY().x *= stretchedScale;
+	matrix->GetVectorY().y *= stretchedScale;
+	matrix->GetVectorY().z *= stretchedScale;
+	matrix->GetVectorZ().x *= scale;
+	matrix->GetVectorZ().y *= scale;
+	matrix->GetVectorZ().z *= scale;
+	matrix->GetPos().x = LocalPos.x;
+	matrix->GetPos().y = LocalPos.y;
+	matrix->GetPos().z = LocalPos.z;
 }
 
 void AtomCore::CalculateGlobalPos(LHMatrix* matrix) const
@@ -191,9 +191,7 @@ void AtomCore::SetFrame(long frame)
 void AtomCore::SetRotationMatrix(const LHMatrix& matrix)
 {
 	RotationMatrix = matrix;
-	RotationMatrix._41 = 0.0f;
-	RotationMatrix._42 = 0.0f;
-	RotationMatrix._43 = 0.0f;
+	RotationMatrix.GetPos().Set(0.0f, 0.0f, 0.0f);
 }
 
 void AtomCore::SetAngleXYZ(float angle_x, float angle_y, float angle_z)

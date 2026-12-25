@@ -91,9 +91,9 @@
 
 inline void GCamera::GetUpVector(LHPoint& up)
 {
-	up.x = LH3DTech::g_world_to_camera._12;
-	up.y = LH3DTech::g_world_to_camera._22;
-	up.z = LH3DTech::g_world_to_camera._32;
+	up.x = LH3DTech::g_world_to_camera.GetVectorX().y;
+	up.y = LH3DTech::g_world_to_camera.GetVectorY().y;
+	up.z = LH3DTech::g_world_to_camera.GetVectorZ().y;
 }
 
 struct MusicTypeInfo
@@ -455,9 +455,9 @@ void GAudio::Update3DAudioPositions()
 	{
 		position = LHPoint(LH3DTech::GetCameraPosition());
 		focus = LHPoint(LH3DTech::GetCameraTarget());
-		up.x = LH3DTech::g_world_to_camera._12;
-		up.y = LH3DTech::g_world_to_camera._22;
-		up.z = LH3DTech::g_world_to_camera._32;
+		up.x = LH3DTech::g_world_to_camera.GetVectorX().y;
+		up.y = LH3DTech::g_world_to_camera.GetVectorY().y;
+		up.z = LH3DTech::g_world_to_camera.GetVectorZ().y;
 	}
 	else
 	{

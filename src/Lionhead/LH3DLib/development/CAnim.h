@@ -40,7 +40,7 @@ struct CAnim
 {
 	int      Duration;
 	bool32_t Cyclic;
-	float    field_0x8;
+	float    UnusedSavedValue;
 	float    Distance;
 	LHPoint  Movement;
 	int      FrameCount;
@@ -73,7 +73,7 @@ struct CAnim
 	// BW1W120 0085fd00 BW1M119 0113df70 (LHCombined Release)
 	CAnim(LH3DMesh* mesh, LHMatrix* base, LHMatrix* inverse_base, LH3DAnim* anim);
 	// BW1W120 0085fff0 BW1M119 01080ca0 (LHCombined Release)
-	CAnim(CAnim* anim, RemapInfo* remap, CFrame* stand, CFrame* mirror, float blend);
+	CAnim(CAnim* anim, RemapInfo* remap, CFrame* old_stand, CFrame* new_stand, float blend);
 
 	// Non-virtual methods
 

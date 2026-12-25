@@ -510,9 +510,12 @@ LH3DJustFootPrint* LH3DJustFootPrint::g_first = NULL;
 
 static inline bool operator==(const LHMatrix& a, const LHMatrix& b)
 {
-	return a.m[0] == b.m[0] && a.m[1] == b.m[1] && a.m[2] == b.m[2] && a.m[3] == b.m[3] && a.m[4] == b.m[4] &&
-	       a.m[5] == b.m[5] && a.m[6] == b.m[6] && a.m[7] == b.m[7] && a.m[8] == b.m[8] && a.m[9] == b.m[9] &&
-	       a.m[10] == b.m[10] && a.m[11] == b.m[11];
+	return a.GetVectorX().x == b.GetVectorX().x && a.GetVectorX().y == b.GetVectorX().y &&
+	       a.GetVectorX().z == b.GetVectorX().z && a.GetVectorY().x == b.GetVectorY().x &&
+	       a.GetVectorY().y == b.GetVectorY().y && a.GetVectorY().z == b.GetVectorY().z &&
+	       a.GetVectorZ().x == b.GetVectorZ().x && a.GetVectorZ().y == b.GetVectorZ().y &&
+	       a.GetVectorZ().z == b.GetVectorZ().z && a.GetPos().x == b.GetPos().x && a.GetPos().y == b.GetPos().y &&
+	       a.GetPos().z == b.GetPos().z;
 }
 
 static LandBlock* GetLandBlock(long block_x, long block_z)

@@ -453,9 +453,12 @@ void GCamera::ClipToCameraRadius(LHPoint* point)
 bool32_t GCamera::TranslatePointToScreen(float* x, float* y, LHPoint* point)
 {
 	LHMatrix& matrix = LH3DTech::g_copy_of_world_to_clipping;
-	*x = matrix._31 * point->z + matrix._11 * point->x + matrix._21 * point->y + matrix._41;
-	*y = matrix._32 * point->z + matrix._12 * point->x + matrix._22 * point->y + matrix._42;
-	float depth = matrix._33 * point->z + matrix._13 * point->x + matrix._23 * point->y + matrix._43;
+	*x = matrix.GetVectorZ().x * point->z + matrix.GetVectorX().x * point->x + matrix.GetVectorY().x * point->y +
+	     matrix.GetPos().x;
+	*y = matrix.GetVectorZ().y * point->z + matrix.GetVectorX().y * point->x + matrix.GetVectorY().y * point->y +
+	     matrix.GetPos().y;
+	float depth = matrix.GetVectorZ().z * point->z + matrix.GetVectorX().z * point->x +
+	              matrix.GetVectorY().z * point->y + matrix.GetPos().z;
 	if (depth < LH3DTech::g_info_transform.NearClip)
 	{
 		return false;

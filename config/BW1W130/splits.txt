@@ -1620,7 +1620,7 @@ Black/HelpSystemMessage.cpp:
 	.text       start:0x005CC210 end:0x005CC790
 	.rdata      start:0x009582B0 end:0x009582B8
 	.CRT$XCU    start:0x00A46BEC end:0x00A46BF8 align:4
-	.data       start:0x00C716A0 end:0x00C722E4
+	.data       start:0x00C716A0 end:0x00C722E2
 	.bss        start:0x00D97374 end:0x00D9737C
 
 Black/HelpSystemProcess.cpp:
@@ -2484,7 +2484,7 @@ Black/PSys3d.cpp:
 	.rdata      start:0x00963190 end:0x009632CC
 	.rdata$r    start:0x00A33948 end:0x00A33A3C
 	.CRT$XCU    start:0x00A472E8 end:0x00A47300 align:4
-	.data       start:0x00C82CFC end:0x00C82E0C
+	.data       start:0x00C82CFC end:0x00C82E14
 	.bss        start:0x00DCF268 end:0x00DCF2B0
 
 Black/PSysAtomCore.cpp:
@@ -2492,7 +2492,7 @@ Black/PSysAtomCore.cpp:
 	.rdata      start:0x009632CC end:0x009634DC
 	.rdata$r    start:0x00A33A40 end:0x00A33AEC
 	.CRT$XCU    start:0x00A47300 end:0x00A47310 align:4
-	.data       start:0x00C82E0C end:0x00C82F00
+	.data       start:0x00C82E14 end:0x00C82F00
 	.bss        start:0x00DCF2B0 end:0x00DCF2D0
 
 Black/PSysBase.cpp:
@@ -2614,7 +2614,7 @@ Black/PSysLoad.cpp:
 Black/PSysLocal.cpp:
 	.text       start:0x0069EF40 end:0x0069F480
 	.CRT$XCU    start:0x00A4749C end:0x00A474A8 align:4
-	.bss        start:0x00DCFE60 end:0x00DCFE78
+	.bss        start:0x00DCFE60 end:0x00DCFE74 align:8
 
 Black/PSysMagicSystem.cpp:
 	.text       start:0x0069F480 end:0x006A22C0
@@ -3220,7 +3220,7 @@ Black/TownCentre.cpp:
 	.rdata      start:0x00A19A5C end:0x00A19A70
 	.rdata$r    start:0x00A39E08 end:0x00A39E54
 	.CRT$XCU    start:0x00A47904 end:0x00A4790C align:4
-	.data       start:0x00CA39FC end:0x00CA3B3C
+	.data       start:0x00CA39FC end:0x00CA3A4C
 	.bss        start:0x00E23AD8 end:0x00E23AE4
 
 Black/TownDesire.cpp:
@@ -3228,7 +3228,7 @@ Black/TownDesire.cpp:
 	.rdata      start:0x00A19A70 end:0x00A19AF4
 	.rdata$r    start:0x00A39E58 end:0x00A39EF4
 	.CRT$XCU    start:0x00A4790C end:0x00A4792C align:4
-	.data       start:0x00CA3B3C end:0x00CA3CC4
+	.data       start:0x00CA3A50 end:0x00CA3CC4
 	.bss        start:0x00E23AE4 end:0x00E24B78
 
 Black/TownSpellIcon.cpp:
@@ -3569,7 +3569,9 @@ Black/WorshipTotem.cpp:
 	.rdata      start:0x00A1DB84 end:0x00A1E4BC
 	.rdata$r    start:0x00A3A790 end:0x00A3A7F4
 	.CRT$XCU    start:0x00A47B2C end:0x00A47B44 align:4
-	.data       start:0x00CA5CC0 end:0x00CA5CF8
+	.data       start:0x00CA5CC0 end:0x00CA5CCE align:4
+	.data       start:0x00CA5CCE end:0x00CA5CD0 skip
+	.data       start:0x00CA5CD0 end:0x00CA5CF8 align:4
 	.bss        start:0x00E4DC8C end:0x00E4DCA0
 
 Black/ZipData.cpp:
@@ -4996,13 +4998,14 @@ Lionhead/LH3DLib/development/LandCell.cpp:
 
 Lionhead/LH3DLib/development/Route.cpp:
 	.text       start:0x00840410 end:0x008419C0
-	.rdata      start:0x00A234C8 end:0x00A234E8
+	.rdata      start:0x00A234C8 end:0x00A234D4
 	.CRT$XCU    start:0x00A47E08 end:0x00A47E10 align:4
 	.bss        start:0x00F5EEC4 end:0x00F5EED4
 
 Lionhead/LH3DLib/development/LightSheet.cpp:
 	.text       start:0x008419C0 end:0x00844440
 	.text$x     start:0x008AD2D0 end:0x008AD305 align:16
+	.rdata      start:0x00A234D4 end:0x00A234E8
 	.xdata$x    start:0x00A3F078 end:0x00A3F0C8 align:4
 	.data       start:0x00CB9FD4 end:0x00CBA004
 	.bss        start:0x00F5EED4 end:0x00F5EEE4

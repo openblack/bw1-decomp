@@ -10,8 +10,7 @@
 #include <Lionhead/LHLog/ver4.0/LHRegistry.h>               /* For RegistryRetrieveULong */
 #include <Lionhead/LHMultiplayer/ver4.0/LHNetUtils.h>       /* For LHNetGetCurrentProfileUlong */
 
-#include "ColourConstants.h"   /* For White */
-#include "GameTimeConstants.h" /* For SecondsPerYear */
+#include "ColourConstants.h" /* For White */
 #include "Audio.h"
 #include "DialogBoxImmersion.h"
 #include "ControlHand.h"         /* For CHand::ReadRegistrySettings */
@@ -25,8 +24,9 @@
 #include "MainMenu.h" /* For MMQuitButton */
 #include "MiniDialogBoxOptions.h"
 #include "PlayerProfile.h"
-#include "SecretCreature.h" /* For BWSETUP_REGISTRY_KEY */
-#include "Temple.h"         /* For Temple::GoToRoom */
+#include "GameTimeConstants.h" /* For SecondsPerYear */
+#include "SecretCreature.h"    /* For BWSETUP_REGISTRY_KEY */
+#include "Temple.h"            /* For Temple::GoToRoom */
 #include "alexmfc.h"
 #if defined(VERSION_BW1W130)
 #include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys */
@@ -41,6 +41,9 @@
 	 : (line) < 200  ? (line) - 35                                                                                     \
 	 : (line) < 1000 ? (line) + 70                                                                                     \
 	                 : (line))
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) < 940 ? (line) : (line) + 1)
 #endif
 
 #if defined(VERSION_BW1W130)
@@ -57,7 +60,16 @@ void P5Bend_SetClickSensitivityLevel(unsigned char level);
 void P5Motion_SetAcceleration(int level);
 #endif
 
+// BW1W120 00cc62a8 BW1M119 null
+static int UnusedStatic;
+// BW1W120 00cc62a4 BW1M119 null
+static int UnusedStatic2;
+// BW1W120 00cc62b4 BW1M119 null
+static int UnusedStatic3 = 0;
+// BW1W120 00cc62b8 BW1M119 01b137a8
 static int PendingTabControlId = 0;
+// BW1W120 00cc62bc BW1M119 null
+static int UnusedStatic4 = 0;
 
 DialogBoxOptions::DialogBoxOptions() {}
 
@@ -178,18 +190,6 @@ void DialogBoxOptions::SetVideoRadio(int level)
 	VideoLevel = level;
 }
 
-int DialogBoxOptions::GetVideoRadio()
-{
-	return VideoLevel;
-}
-
-#if defined(VERSION_BW1W130)
-int DialogBoxOptions::GetAccelerationRadio()
-{
-	return AccelerationLevel;
-}
-#endif
-
 #if defined(VERSION_BW1W130)
 void DialogBoxOptions::SetAccelerationRadio(int level)
 {
@@ -220,8 +220,20 @@ int DialogBoxOptions::GetClickSensorRadio()
 {
 	return ClickSensorLevel;
 }
-
 #endif
+
+int DialogBoxOptions::GetVideoRadio()
+{
+	return VideoLevel;
+}
+
+#if defined(VERSION_BW1W130)
+int DialogBoxOptions::GetAccelerationRadio()
+{
+	return AccelerationLevel;
+}
+#endif
+
 void DialogBoxOptions::SetTextRadio(int level)
 {
 	if (level < 0)
@@ -266,7 +278,8 @@ void __stdcall DialogBoxOptions::ControlCallback(int event, SetupBox* box, Setup
 		if (id >= FRONT_END_TAB_FIRST_ID && id < FRONT_END_TAB_FIRST_ID + FRONT_END_TAB_ID_RANGE &&
 		    id != FRONT_END_TAB_FIRST_ID + OPTIONS_TAB_MINI_OPTIONS)
 		{
-			box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_VIDEOCHANGE),
+			box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(
+								 HELP_TEXT_ID(HELP_TEXT_DIALOG_VIDEOCHANGE, HELP_TEXT_DIALOG_VIDEOCHANGE_CI)),
 			                 MSGBOXSTYLE_SINGLE_BUTTON, 0);
 			GGame::g_game->dialog_box_options->AppliedVideoLevel = GGame::g_game->dialog_box_options->VideoLevel;
 			PendingTabControlId = id;
@@ -279,7 +292,8 @@ void __stdcall DialogBoxOptions::ControlCallback(int event, SetupBox* box, Setup
 		{
 			if (GGame::g_game->dialog_box_options->AppliedVideoLevel != GGame::g_game->dialog_box_options->VideoLevel)
 			{
-				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_VIDEOCHANGE),
+				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(
+									 HELP_TEXT_ID(HELP_TEXT_DIALOG_VIDEOCHANGE, HELP_TEXT_DIALOG_VIDEOCHANGE_CI)),
 				                 MSGBOXSTYLE_SINGLE_BUTTON, 0);
 				GGame::g_game->dialog_box_options->AppliedVideoLevel = GGame::g_game->dialog_box_options->VideoLevel;
 				PendingTabControlId = 0;
@@ -398,7 +412,8 @@ void __stdcall DialogBoxOptions::ControlCallback(int event, SetupBox* box, Setup
 		{
 			if (GGame::g_game->dialog_box_options->AppliedVideoLevel != GGame::g_game->dialog_box_options->VideoLevel)
 			{
-				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_VIDEOCHANGE),
+				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(
+									 HELP_TEXT_ID(HELP_TEXT_DIALOG_VIDEOCHANGE, HELP_TEXT_DIALOG_VIDEOCHANGE_CI)),
 				                 MSGBOXSTYLE_SINGLE_BUTTON, 0);
 				GGame::g_game->dialog_box_options->AppliedVideoLevel = GGame::g_game->dialog_box_options->VideoLevel;
 				PendingTabControlId = 0;
@@ -705,7 +720,7 @@ void __stdcall DialogBoxImmersion::ControlCallback(int event, SetupBox* box, Set
 		return;
 	case SETUP_MESSAGE_UPDATE: {
 		DialogBoxImmersion* immersion = GGame::g_game->dialog_box_options->immersion;
-		int textId = immersion->Level <= 0 ? HELP_TEXT_IMMERSION_MOUSE_EXTRA_01
+		int textId = immersion->Level <= 0 ? HELP_TEXT_ID(HELP_TEXT_IMMERSION_MOUSE_EXTRA_01, HELP_TEXT_PAUSE_STATS_140)
 		                                   : (immersion->Level >= 2) + HELP_TEXT_IMMERSION_MOUSE_EXTRA_02;
 		wcscpy(immersion->Description->label, HelpTextDataBase::HelpTextDatabase.GetHelpText(textId));
 		if (GatheringText::bubmat != NULL)
@@ -942,9 +957,10 @@ void MiniDialogBoxOptions::Init(uint32_t background_style, uint32_t tall_backgro
 	                               BBSTYLE_LEFT_ARROW);
 	Back->ContinueButtonCallback = MDOBack;
 	Back->text_size = GetMidTextSize();
-	QuitButton = NEW(1003) SetupBigButton(DIALOG_BOX_OPTIONS_CONTROL_ID_QUIT_GAME, 730, 530,
-	                                      HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_QUIT), 40, 1,
-	                                      BBSTYLE_RIGHT_ARROW);
+	QuitButton = NEW(1003) SetupBigButton(
+		DIALOG_BOX_OPTIONS_CONTROL_ID_QUIT_GAME, 730, 530,
+		HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_ID(HELP_TEXT_DIALOG_QUIT, HELP_TEXT_QUIT_CI_FULL)), 40,
+		1, BBSTYLE_RIGHT_ARROW);
 	QuitButton->ContinueButtonCallback = MDOBack;
 	QuitButton->text_size = GetMidTextSize();
 	QuitButton->ContinueButtonCallback = MMQuitButton;
@@ -967,7 +983,8 @@ static void MDOBack(SetupBox* box, SetupControl* control)
 {
 	if (GGame::g_game->dialog_box_options->AppliedVideoLevel != GGame::g_game->dialog_box_options->VideoLevel)
 	{
-		box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_VIDEOCHANGE),
+		box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(
+							 HELP_TEXT_ID(HELP_TEXT_DIALOG_VIDEOCHANGE, HELP_TEXT_DIALOG_VIDEOCHANGE_CI)),
 		                 MSGBOXSTYLE_SINGLE_BUTTON, 0);
 		GGame::g_game->dialog_box_options->AppliedVideoLevel = GGame::g_game->dialog_box_options->VideoLevel;
 		PendingTabControlId = 0;
@@ -978,6 +995,7 @@ static void MDOBack(SetupBox* box, SetupControl* control)
 		GGame::g_game->temple->GoToRoom(TEMPLE_ROOM_WORLD);
 }
 
+// BW1W120 00be8cac BW1M119 016d48f0
 static int LastVideoClickTime = -1;
 
 static bool VideoClickAllowed()

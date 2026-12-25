@@ -120,7 +120,7 @@ bool32_t HelpSystem::ProcessObjectInHand()
 	Object* object = GGame::g_game->MyInterface()->GetStatus()->GetFirstObjectInCurrentHand();
 	if (object != NULL && !(object->Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT))
 	{
-		if (HasTimeElapsedSinceCategoryTriggered(HELP_SET_CATEGORY_7, InHandMessageDelay) &&
+		if (HasTimeElapsedSinceCategoryTriggered(HELP_SET_CATEGORY_IN_HAND_FIRST_TIME, InHandMessageDelay) &&
 		    object != LastObjectInHand && object->GetHandHelpMessageSet() &&
 		    ConditionSuccess(object, (HELP_SYSTEM_MESSAGE_SET)object->GetHandHelpMessageSet(),
 		                     (HELP_SYSTEM_CONDITION)object->GetHandHelpCondition()) &&

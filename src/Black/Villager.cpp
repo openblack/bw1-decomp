@@ -81,6 +81,10 @@
 #elif defined(VERSION_BW1W110)
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) - ((line) < 231 ? 1 : (line) < 1009 ? 2 : (line) < 1899 ? 10 : 15))
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line)                                                                                            \
+	((line) - ((line) < 231 ? 1 : (line) < 1009 ? 2 : (line) < 1899 ? 0 : (line) < 2840 ? 5 : (line) < 3293 ? 1 : 0))
 #endif
 
 // BW1W120 0099a1f0
@@ -120,7 +124,7 @@ const DiscipleInfo GVillagerInfo::DiscipleInfos[VILLAGER_DISCIPLE_LAST] = {
 // clang-format on
 
 Villager::Villager(const MapCoords& coords, const GVillagerInfo* info, uint32_t age, bool32_t skeleton)
-	: Living(coords, info)
+	: Living(coords, info), building_site(NULL)
 {
 	SetToZero();
 	if (age < info->TeenAge)
@@ -214,6 +218,7 @@ Villager* Villager::Create(const MapCoords& coords, const GVillagerInfo* info, u
 
 void Villager::CallVirtualFunctionsForCreation(const MapCoords& coords)
 {
+	// BW1W120 00da6bd0 BW1M119 016d4f0c
 	static LH3DMesh* skeletonMesh = LH3DMesh::GetPackedMesh(VILLAGER_SKELETON_MESH);
 
 	Living::CallVirtualFunctionsForCreation(coords);
@@ -328,6 +333,12 @@ uint32_t Villager::ProcessState()
 	ProcessFoodSpeedup();
 	CallValidate(LIVING_ACTION_INDEX_TOP);
 	CallValidate(LIVING_ACTION_INDEX_FINAL);
+#ifdef VERSION_BW1WCI
+	if (mother != NULL && !mother->IsAvailable())
+	{
+		mother = NULL;
+	}
+#endif
 	uint32_t result;
 	bool32_t inOutAnimation = (Flags & VILLAGER_FLAG_IN_TRANSITION_ANIMATION) != 0;
 	if (inOutAnimation)
@@ -558,7 +569,11 @@ bool32_t Villager::CheckEveryTime()
 			return CheckHungry();
 		}
 	}
+#ifdef VERSION_BW1W100
+	if (GVillagerInfo::DiscipleInfos[DiscipleType].UsesNothingToDoState == true &&
+#else
 	if (IsDisciple() && GVillagerInfo::DiscipleInfos[DiscipleType].UsesNothingToDoState == true &&
+#endif
 	    action.states[LIVING_ACTION_INDEX_FINAL] == VILLAGER_STATE_DISCIPLE_NOTHING_TO_DO && GetTown() != NULL &&
 	    GetTown()->DesireDirty)
 	{
@@ -586,10 +601,27 @@ struct DeathGuidance
 {
 	bool32_t KillingPeople;
 	bool32_t LosingVillagers;
+#ifndef VERSION_BW1W100
 	bool32_t DeathSFX;
+#endif
 };
 
 // clang-format off
+#ifdef VERSION_BW1W100
+// BW1W120 0099a368 BW1M119 0169b73c
+static const DeathGuidance DeathReasonGuidanceSFXArray[DEATH_REASON_LAST] = {
+	/* [DEATH_REASON_NONE]                     = */ {false, false},
+	/* [DEATH_REASON_STARVING]                 = */ {false, false},
+	/* [DEATH_REASON_SPELL]                    = */ {true,  true},
+	/* [DEATH_REASON_ANIMAL]                   = */ {false, true},
+	/* [DEATH_REASON_CHANT]                    = */ {false, false},
+	/* [DEATH_REASON_PLAYER_INTERACTION]       = */ {true,  true},
+	/* [DEATH_REASON_PLAYER_INTERACTION_DROWN] = */ {true,  false},
+	/* [DEATH_REASON_SACRIFICE]                = */ {false, false},
+	/* [DEATH_REASON_EXHAUSTION]               = */ {false, false},
+	/* [DEATH_REASON_OLD_AGE]                  = */ {false, false},
+};
+#else
 // BW1W120 0099a368 BW1M119 0169b73c
 static const DeathGuidance DeathReasonGuidanceSFXArray[DEATH_REASON_LAST] = {
 	/* [DEATH_REASON_NONE]                     = */ {false, false, false},
@@ -603,6 +635,7 @@ static const DeathGuidance DeathReasonGuidanceSFXArray[DEATH_REASON_LAST] = {
 	/* [DEATH_REASON_EXHAUSTION]               = */ {false, false, true},
 	/* [DEATH_REASON_OLD_AGE]                  = */ {false, false, false},
 };
+#endif
 // clang-format on
 
 void Villager::VillagerDead(DEATH_REASON reason, GPlayer* player, float damage, bool32_t drop_resource)
@@ -642,7 +675,9 @@ void Villager::VillagerDead(DEATH_REASON reason, GPlayer* player, float damage, 
 	}
 	else if (owner->IsMemberOfThisPlayer(myStatus))
 	{
+#ifndef VERSION_BW1W100
 		if (DeathReasonGuidanceSFXArray[reason].DeathSFX)
+#endif
 		{
 			GGuidance::VillagerDeathSFX(*GGame::g_game->MyInterfaceStatus());
 		}
@@ -1286,10 +1321,10 @@ int GVillagerInfo::GetInfoFromText(char* text)
 		size_t len = strlen(tribeText);
 		if (strnicmp(text, tribeText, len) == 0 && text[len] == '_')
 		{
-			char* numberText = &text[len + 1];
 			for (uint32_t number = 0; number < VILLAGER_NUMBER_LAST; number++)
 			{
-				if (_stricmp(numberText, InfoList[tribe * VILLAGER_NUMBER_LAST + number].GetVillagerNumberText()) == 0)
+				if (_stricmp(&text[len + 1], InfoList[tribe * VILLAGER_NUMBER_LAST + number].GetVillagerNumberText()) ==
+				    0)
 				{
 					return tribe * VILLAGER_NUMBER_LAST + number;
 				}
@@ -1332,7 +1367,7 @@ uint32_t Villager::SaveObject(LHOSFile& file, const MapCoords* origin)
 		}
 		else if (GetAbode() != NULL && origin == NULL)
 		{
-			relative = GetAbode()->GetDoorPos();
+			relative = (origin != NULL) ? (GetAbode()->GetDoorPos() - *origin) : GetAbode()->GetDoorPos();
 			sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_VILLAGER_POS),
 			        relative.ConvertToText(coordText), Pos.ConvertToText(posText), GetVillagerText(villagerText),
 			        GetAge());
@@ -1793,6 +1828,7 @@ void Villager::DebugShowTime(uint32_t time, uint8_t current, uint8_t destination
 
 void Villager::SetAge(uint32_t age)
 {
+	// BW1W120 00da6bc8 BW1M119 016d4f04
 	static LH3DMesh* skeletonMesh = LH3DMesh::GetPackedMesh(VILLAGER_SKELETON_MESH);
 
 	uint32_t teenAge = ((const GVillagerInfo*)info)->TeenAge;
@@ -1844,12 +1880,12 @@ void Villager::SetScaleForAge(uint32_t age)
 	const GVillagerInfo* villagerInfo = (const GVillagerInfo*)info;
 	if (age < villagerInfo->TeenAge)
 	{
-		float scaleDiff = villagerInfo->ageToScale.values[age + 1] - GetScale();
+		float scaleDiff = villagerInfo->ageToScale.values[age + 2] - GetScale();
 		SetScale(GAME_FLOAT_RAND(2351, scaleDiff * 0.75f) + GetScale());
 	}
 	else
 	{
-		SetScale(max(1.0f + (0.05f - GAME_FLOAT_RAND(2355, 0.1f)), GetScale()));
+		SetScale(max(1.0f + (0.05f - (GAME_FLOAT_RAND(2355, 0.1f))), GetScale()));
 	}
 }
 
@@ -2151,7 +2187,7 @@ MapCoords Villager::FindPosOutsideAbode(Abode* abode)
 	}
 	float angle = GUtils::Get3DAngleFromXZ(abode->Pos, abode->GetArrivePos());
 	float distance = GAME_FLOAT_RAND(2710, 1.5f) + 1.5f;
-	angle += 0.39269909f - GAME_FLOAT_RAND(2711, 0.7853982f);
+	angle += EIGHTH_PI_F - (GAME_FLOAT_RAND(2711, QUARTER_PI_F));
 	MapCoords pos = abode->GetArrivePos() + GUtils::GetPosFromAngle(angle, distance);
 	return pos;
 }
@@ -2257,6 +2293,12 @@ void Villager::SetStateSpeed(uint8_t state)
 				{
 					modifier = town->GetInfo()->LandBeliefSpeedModifier[GGame::g_game->LandNumber];
 				}
+#ifdef VERSION_BW1WCI
+				else
+				{
+					modifier = town->GetInfo()->SkirmishBeliefSpeedModifier;
+				}
+#endif
 			}
 			else
 			{
@@ -2265,20 +2307,23 @@ void Villager::SetStateSpeed(uint8_t state)
 		}
 		speedScale *= modifier * belief + 1.0f;
 	}
-	float speed;
 	if (GetLife() <= GetInfo()->LifeWhenCrawlsWounded)
 	{
-		speed = (GAME_FLOAT_RAND(2840, 0.2f) + 0.4f) * (&GetInfo()->speed)[SPEED_ID_WANDER] * speedScale;
+		speedScale *= (GAME_FLOAT_RAND(2840, 0.2f) + 0.4f) * (&GetInfo()->speed)[SPEED_ID_WANDER];
 	}
 	else if (GetLife() <= GetInfo()->LifeWhenWalksWounded)
 	{
-		speed = (GAME_FLOAT_RAND(2844, 0.25f) + 0.5f) * (&GetInfo()->speed)[SPEED_ID_DEFAULT] * speedScale;
+		speedScale *= (GAME_FLOAT_RAND(2844, 0.25f) + 0.5f) * (&GetInfo()->speed)[SPEED_ID_DEFAULT];
 	}
 	else
 	{
 		if (town != NULL && town->IsInStateOfEmergency())
 		{
-			speedScale = (GAME_FLOAT_RAND(2848, 0.5f) + 0.75f) * (&GetInfo()->speed)[SPEED_ID_FLEEING] * speedScale;
+			speedScale *= ((GAME_FLOAT_RAND(2848, 0.5f)) + 0.75f) * (&GetInfo()->speed)[SPEED_ID_FLEEING];
+			if (IsFoodSpeedUp())
+			{
+				speedScale *= GetInfo()->FoodPowerupIncrease;
+			}
 		}
 		else
 		{
@@ -2321,10 +2366,13 @@ void Villager::SetStateSpeed(uint8_t state)
 				foodLoad = 1.0f;
 			}
 			speedScale = baseSpeed * foodLoad * woodLoad * townNeeds * speedScale;
+			if (IsFoodSpeedUp())
+			{
+				speedScale *= GetInfo()->FoodPowerupIncrease;
+			}
 		}
-		speed = IsFoodSpeedUp() ? speedScale * GetInfo()->FoodPowerupIncrease : speedScale;
 	}
-	SetSpeed(speed, true);
+	SetSpeed(speedScale, true);
 }
 
 uint32_t Villager::SetupNothingToDo()
@@ -2373,10 +2421,11 @@ uint32_t Villager::GetChillOutPos(MapCoords& coords)
 	if (town != NULL)
 	{
 		MapCoords congregationPos = town->GetCongregationPos();
-		float     radius = ((const GTownInfo*)town->info.Get())->ChillOutRadius / 10.0f;
-		float     angle =
-			(GAME_FLOAT_RAND(2940, 0.7853982f) - 0.39269909f) + GUtils::Get3DAngleFromXZ(congregationPos, Pos);
-		coords = congregationPos + GUtils::GetPosFromAngle(angle, GAME_FLOAT_RAND(2941, radius * 9.0f) + radius);
+		float     radius = town->GetInfo()->ChillOutRadius;
+		radius /= 10.0f;
+		float angle =
+			(GAME_FLOAT_RAND(2940, QUARTER_PI_F) - EIGHTH_PI_F) + GUtils::Get3DAngleFromXZ(congregationPos, Pos);
+		coords = congregationPos + GUtils::GetPosFromAngle(angle, (GAME_FLOAT_RAND(2941, radius * 9.0f)) + radius);
 		return 1;
 	}
 	return 0;
@@ -2427,14 +2476,17 @@ MapCoords Villager::GetResourceDropoffPos(RESOURCE_TYPE resource_type)
 	if (town != NULL)
 	{
 		pit = town->GetStoragePit();
-		if (pit == NULL || !pit->IsFunctional())
+		if (pit != NULL && pit->IsFunctional())
 		{
-			town->GetTemporaryResourceStorePotOrPos(Pos, tempPos, resource_type);
-			return tempPos;
+			return pit->GetArrivePos();
 		}
-		return pit->GetArrivePos();
+		town->GetTemporaryResourceStorePotOrPos(Pos, tempPos, resource_type);
+		return tempPos;
 	}
-	return Pos;
+	else
+	{
+		return Pos;
+	}
 }
 
 bool32_t Villager::IsFinalState(uint8_t state)
@@ -2629,6 +2681,9 @@ void Villager::ResolveLoad()
 {
 	Living::ResolveLoad();
 	Game3dObject->SetIsGlowing(GVillagerInfo::GetDiscipleInfo()[DiscipleType].IsGlowing);
+#ifdef VERSION_BW1WCI
+	SetDiseapearFlag();
+#endif
 }
 
 bool32_t Villager::CallSaveStateFunction(GameOSFile& file, STATE_TYPE state_type)
@@ -3123,6 +3178,7 @@ void Villager::ForceMoveVillagerToAbode(Abode* abode)
 
 void Villager::SetSkeleton(bool32_t skeleton)
 {
+	// BW1W120 00da6bc0 BW1M119 016d4efc
 	static LH3DMesh* skeletonMesh = LH3DMesh::GetPackedMesh(VILLAGER_SKELETON_MESH);
 
 	status = (status & ~LIVING_STATUS_SKELETON) | ((skeleton & 1) << 6);

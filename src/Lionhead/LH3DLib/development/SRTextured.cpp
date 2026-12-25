@@ -38,9 +38,12 @@ SubCollideDataRender::~SubCollideDataRender()
 
 static inline void TransformPoint(Vertex3D* point, const LHPoint& position, const LHMatrix* matrix)
 {
-	point->x = matrix->m[0] * position.x + matrix->m[3] * position.y + matrix->m[6] * position.z + matrix->m[9];
-	point->y = matrix->m[1] * position.x + matrix->m[4] * position.y + matrix->m[7] * position.z + matrix->m[10];
-	point->rhw = matrix->m[2] * position.x + matrix->m[5] * position.y + matrix->m[8] * position.z + matrix->m[11];
+	point->x = matrix->GetVectorX().x * position.x + matrix->GetVectorY().x * position.y +
+	           matrix->GetVectorZ().x * position.z + matrix->GetPos().x;
+	point->y = matrix->GetVectorX().y * position.x + matrix->GetVectorY().y * position.y +
+	           matrix->GetVectorZ().y * position.z + matrix->GetPos().y;
+	point->rhw = matrix->GetVectorX().z * position.x + matrix->GetVectorY().z * position.y +
+	             matrix->GetVectorZ().z * position.z + matrix->GetPos().z;
 }
 
 static inline int FloorBlock(float value)

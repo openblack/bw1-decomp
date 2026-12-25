@@ -1624,7 +1624,7 @@ Black/HelpSystemMessage.cpp:
 	.text       start:0x005C8A30 end:0x005C8FB0
 	.rdata      start:0x0092A4B4 end:0x0092A4BC
 	.CRT$XCU    start:0x009C6BE4 end:0x009C6BF0 align:4
-	.data       start:0x00BF0D60 end:0x00BF19A4
+	.data       start:0x00BF0D60 end:0x00BF19A2
 	.bss        start:0x00D1639C end:0x00D163A4
 
 Black/HelpSystemProcess.cpp:
@@ -2605,7 +2605,7 @@ Black/PSysLoad.cpp:
 Black/PSysLocal.cpp:
 	.text       start:0x0069A640 end:0x0069AB80
 	.CRT$XCU    start:0x009C7480 end:0x009C748C align:4
-	.bss        start:0x00D4ECB0 end:0x00D4ECC8
+	.bss        start:0x00D4ECB0 end:0x00D4ECC4 align:8
 
 Black/PSysMagicSystem.cpp:
 	.text       start:0x0069AB80 end:0x0069D9D0
@@ -3211,7 +3211,7 @@ Black/TownCentre.cpp:
 	.rdata      start:0x0099A06C end:0x0099A080
 	.rdata$r    start:0x009B9B88 end:0x009B9BD4
 	.CRT$XCU    start:0x009C78E4 end:0x009C78EC align:4
-	.data       start:0x00C22C4C end:0x00C22D84
+	.data       start:0x00C22C4C end:0x00C22C94
 	.bss        start:0x00DA2920 end:0x00DA292C
 
 Black/TownDesire.cpp:
@@ -3219,7 +3219,7 @@ Black/TownDesire.cpp:
 	.rdata      start:0x0099A080 end:0x0099A104
 	.rdata$r    start:0x009B9BD8 end:0x009B9C74
 	.CRT$XCU    start:0x009C78EC end:0x009C790C align:4
-	.data       start:0x00C22D84 end:0x00C22F04
+	.data       start:0x00C22C98 end:0x00C22F04
 	.bss        start:0x00DA292C end:0x00DA39C0
 
 Black/TownSpellIcon.cpp:
@@ -3561,7 +3561,10 @@ Black/WorshipTotem.cpp:
 	.rdata      start:0x0099E194 end:0x0099EACC
 	.rdata$r    start:0x009BA510 end:0x009BA574
 	.CRT$XCU    start:0x009C7B0C end:0x009C7B24 align:4
-	.data       start:0x00C24E44 end:0x00C24E78
+	.data       start:0x00C24E44 end:0x00C24E52 align:4
+	.data       start:0x00C24E52 end:0x00C24E54 skip
+	.data       start:0x00C24E54 end:0x00C24E75 align:4
+	.data       start:0x00C24E75 end:0x00C24E78 skip
 	.bss        start:0x00DCCAD4 end:0x00DCCAE8
 
 Black/ZipData.cpp:

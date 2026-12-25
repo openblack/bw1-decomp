@@ -1,24 +1,25 @@
-#include "CellSize.h" /* For CellSize, ahead of PI in .rdata */
-#include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
-#include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
-#include "GameTimeConstants.h"
+#include "CellSize.h"                                        /* For CellSize */
+#include <Lionhead/LH3DLib/development/LH3DScaleConstants.h> /* For EighthScale */
+#include <Lionhead/LH3DLib/development/LH3DMathConstants.h>  /* For PI, PI_OVER_2 */
+#include "GameTimeConstants.h"                               /* For SecondsPerYear */
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 #include <string> /* For the std::ctype<unsigned short>::id guard */
 #endif
 #include "WorshipTotem.h"
 
-#include <math.h> /* For cos, log, sin */
+#include <math.h> /* For cosf, fabs, log, sinf */
 
 #include <chlasm/AllMeshes.h> /* For MSH_S_PULSE_OUT */
 
-#include <Lionhead/LH3DLib/development/LH3DIsland.h>   /* For LH3DIsland::GetAltitude */
-#include <Lionhead/LH3DLib/development/LH3DMaterial.h> /* For struct MaterialProperties */
-#include <Lionhead/LH3DLib/development/LH3DMath.h>     /* For TWO_PI */
-#include <Lionhead/LH3DLib/development/LH3DMesh.h>     /* For LH3DMesh::GetPackedMesh */
-#include <Lionhead/LH3DLib/development/LH3DRender.h>   /* For LH3DRender::g_zsorter */
-#include <Lionhead/LH3DLib/development/LH3DTech.h>     /* For LH3DTech::GetValueForZSorter */
-#include <Lionhead/LH3DLib/development/LH3DZSorter.h>  /* For LH3DZSorter */
-#include <Lionhead/LH3DLib/development/LHMatrix.h>     /* For struct LHMatrix */
+#include <Lionhead/LH3DLib/development/LH3DIsland.h>    /* For LH3DIsland::GetAltitude */
+#include <Lionhead/LH3DLib/development/LH3DMaterial.h>  /* For struct MaterialProperties */
+#include <Lionhead/LH3DLib/development/LH3DMath.h>      /* For TWO_PI */
+#include <Lionhead/LH3DLib/development/LH3DMesh.h>      /* For LH3DMesh::GetPackedMesh */
+#include <Lionhead/LH3DLib/development/LH3DPrimitive.h> /* For ScaleColor */
+#include <Lionhead/LH3DLib/development/LH3DRender.h>    /* For LH3DRender::g_zsorter */
+#include <Lionhead/LH3DLib/development/LH3DTech.h>      /* For LH3DTech::GetValueForZSorter */
+#include <Lionhead/LH3DLib/development/LH3DZSorter.h>   /* For LH3DZSorter */
+#include <Lionhead/LH3DLib/development/LHMatrix.h>      /* For struct LHMatrix */
 
 #include "ColourConstants.h" /* For White */
 #include "Dance.h"
@@ -32,11 +33,15 @@
 #include "WorshipSite.h"
 #include "WorshipSiteInfo.h"
 
+// BW1W120 00dccae0 BW1M119 016d4f70
 static float OneOverLogHalf = 1.0f / (float)log(0.5);
 
 const float AlwaysVisibleFraction = 0.35f;
+// BW1W120 0099e1ac BW1M119 0169cef8
 const float ChargeRingWaveHeight = 10.0f;
+// BW1W120 0099e1b0 BW1M119 0169cf0c
 const float ChargeRingScale = 1.5f;
+// BW1W120 0099e1b4 BW1M119 0169cf08
 const float ChargeRingRadius = 3.0f;
 
 WorshipTotem::WorshipTotem() {}
@@ -121,16 +126,10 @@ void WorshipTotem::SetSinkFromWorshipSpeed()
 
 void WorshipTotem::SetWorshipSpeedFromSink()
 {
-	float depth = GetMaxSinkDepth();
-	float speed = (depth - fabs(Pos.Altitude())) / depth;
-	if (speed < 0.0f)
-	{
-		speed = 0.0f;
-	}
-	else if (speed > 1.0f)
-	{
-		speed = 1.0f;
-	}
+	const float& altitude = Pos.Altitude();
+	float        depth = GetMaxSinkDepth();
+	float        speed = (depth - (float)fabs(altitude)) / depth;
+	CLAMP(speed, 0.0f, 1.0f);
 	Site->dance->SetWorshipSpeed(speed);
 }
 #endif // VERSION_BW1W100
@@ -233,41 +232,44 @@ void WorshipTotem::TChargingData::Draw(WorshipTotem* totem)
 	}
 
 	float charge = site->GetChantStore() / site->GetChantBatteryMax();
-	charge = charge > 0.0f ? (charge < 1.0f ? charge : 1.0f) : 0.0f;
-
+	charge = boundf(0.0f, charge, 1.0f);
 	site->GetIsSupplyingChants();
 
+	LightSheet* sheet = &Sheet;
 	if (!SheetInitialised)
 	{
 		SheetInitialised = true;
-		Sheet.Init(WORSHIP_TOTEM_CHARGE_RING_POINTS);
+		sheet->Init(WORSHIP_TOTEM_CHARGE_RING_POINTS);
 		for (int i = 0; i < WORSHIP_TOTEM_CHARGE_RING_POINTS; i++)
 		{
-			float   angle = ((float)i * TWO_PI) / (WORSHIP_TOTEM_CHARGE_RING_POINTS - 1);
-			LHPoint point(cos(angle) * ChargeRingRadius, 0.0f, sin(angle) * ChargeRingRadius);
-			Sheet.Points[i] = matrix * point;
+#ifdef VERSION_BW1W130
+			const float& angle = (i * TWO_PI) * (1.0f / (WORSHIP_TOTEM_CHARGE_RING_POINTS - 1));
+#else
+			const float& angle = (i * TWO_PI) / (WORSHIP_TOTEM_CHARGE_RING_POINTS - 1);
+#endif
+			LHPoint point(cosf(angle), 0.0f, sinf(angle));
+			point *= ChargeRingRadius;
+			matrix.TransformPoint(point);
+			sheet->Points[i] = point;
 		}
-		Sheet.WaveHeight = ChargeRingWaveHeight;
-		Sheet.SetScaleFac(ChargeRingScale);
+		sheet->SetWaveHeight(ChargeRingWaveHeight);
+		sheet->SetScaleFac(ChargeRingScale);
 	}
 
+	unsigned long sheetColour = colour;
 	if (site->IsWorshipSiteOverloaded())
 	{
-		uint32_t pulse = (uint32_t)(site->OverloadPulse * 255.0f) & 0xff;
-		colour = (((colour & 0xff00) * pulse & 0xff0000) | ((colour & 0xff) * pulse & 0xff00) |
-		          ((colour & 0xff0000) * pulse & 0xff0000ff)) >>
-		             8 |
-		         (colour & 0xff000000);
+		sheetColour = ScaleColor(sheetColour, (uint8_t)(site->OverloadPulse * 255.0f));
 	}
-	Sheet.Colour = colour & 0xffffff;
-	Sheet.PulseLevel = charge;
-	Sheet.ScrollSpeed = -site->GetOverloadedValue();
-	Sheet.Update((float)LH3DTech::g_delta_time * 0.001f);
-	Sheet.Material = GlobalTextures::GetLightSheetMaterial();
+	sheet->Colour = sheetColour & LH3D_COLOR_RGB_MASK;
+	sheet->PulseLevel = charge;
+	sheet->ScrollSpeed = -site->GetOverloadedValue();
+	sheet->Update((float)LH3DTech::GetDeltaTime() * 0.001f);
+	sheet->Material = GlobalTextures::GetLightSheetMaterial();
 	if (LH3DRender::StartedFrame())
 	{
-		LH3DRender::g_zsorter->NewZObject(&Sheet, (LH3DZSorter::DrawCallback)&LightSheet::Draw,
-		                                  LH3DTech::GetValueForZSorter(Sheet.Centre), 0);
+		LH3DRender::g_zsorter->NewZObject(sheet, (LH3DZSorter::DrawCallback)&LightSheet::Draw,
+		                                  LH3DTech::GetValueForZSorter(sheet->Centre), 0);
 	}
 }
 
@@ -280,6 +282,9 @@ void WorshipTotem::DrawMagicSystem()
 void WorshipTotem::ResolveLoad()
 {
 	Object::ResolveLoad();
+#ifdef VERSION_BW1WCI
+	SetDiseapearFlag();
+#endif
 }
 
 bool32_t WorshipTotem::Load(GameOSFile& file)

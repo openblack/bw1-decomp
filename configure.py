@@ -441,11 +441,6 @@ if config.version == "BW1W100":
         "?Sprite24To16@LHDraw@@QAE?AW4LH_RETURN@@JJPAULHSprite@@KPAVLHPixel16@@K@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
-    # HelpSystem::ProcessObjectInHand has no callers in 1.00; /OPT:REF dropped it and
-    # HasTimeElapsedSinceCategoryTriggered, which only it calls.
-    config.base_ldflags.append(
-        "/alternatename:?HasTimeElapsedSinceCategoryTriggered@HelpSystem@@QBEHW4HELP_SET_CATEGORY@@M@Z=_abort"
-    )
     # Only ieeemisc.obj's _isnan and _fpclass are called in 1.00; /OPT:REF dropped
     # its _scalb, the only user of ldexp, which the link does not take.
     config.base_ldflags.append("/alternatename:_ldexp=_abort")
@@ -567,6 +562,7 @@ if config.version == "BW1W100":
     # peerRand.c's Util_RandInt, longrand and nextlongrand, which the image kept for both,
     # peerPing.c's buffer free was folded onto chatSocket.c's static ciBufferFree, and
     # peerOperations.c's piGetBasicUserInfoCallback onto peerGlobalCallbacks.c's.
+    # DialogBoxOptions's IDBack was folded onto GameStatsFrontEnd's OnClickBackToGame.
     config.icf_static_folds["runblack"] = [
         "_strncnt",
         "_get_int_arg",
@@ -576,6 +572,7 @@ if config.version == "BW1W100":
         "_Util_RandInt",
         "_ciBufferFree",
         "_piGetBasicUserInfoCallback",
+        "?OnClickBackToGame@@YAXPAUSetupBox@@PAUSetupControl@@@Z",
     ]
     # The other way round in LHLogR.dll: ehvecdtr.obj's ArrayUnwindFilter folded onto frame.obj's.
     config.icf_static_folds["LHLog"].append("?ArrayUnwindFilter@@YAHPAU_EXCEPTION_POINTERS@@@Z")
@@ -1238,7 +1235,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/Debug.cpp"),
             GameCodeObject(Matching, "Black/DialogBoxKeyBinding.cpp"),
             GameCodeObject(Matching, "Black/DialogBoxMain.cpp"),
-            GameCodeObject(NonMatching, "Black/DialogBoxOptions.cpp"),
+            GameCodeObject(Matching, "Black/DialogBoxOptions.cpp"),
             GameCodeObject(Matching, "Black/DialogBoxSaveMessage.cpp"),
             GameCodeObject(NonMatching, "Black/Die.cpp"),
             GameCodeObject(NonMatching, "Black/Dolphin.cpp"),
@@ -1326,7 +1323,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/HelpSystemConditions.cpp"),
             GameCodeObject(Matching, "Black/HelpSystemInfo.cpp"),
             GameCodeObject(Matching, "Black/HelpSystemLevel.cpp"),
-            GameCodeObject(NonMatching, "Black/HelpSystemMessage.cpp"),
+            GameCodeObject(Matching, "Black/HelpSystemMessage.cpp"),
             GameCodeObject(Matching, "Black/HelpSystemProcess.cpp"),
             GameCodeObject(NonMatching, "Black/HelpSystemQuery.cpp"),
             GameCodeObject(Matching, "Black/HelpSystemToolTips.cpp"),
@@ -1367,7 +1364,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/LivingStates.cpp", pch=False),
             GameCodeObject(Matching, "Black/LoaderAnon.cpp"),
             GameCodeObject(Matching, "Black/LoadingScreen.cpp", pch=False),
-            GameCodeObject(NonMatching, "Black/Lobbybox.cpp"),
+            GameCodeObject(Matching, "Black/Lobbybox.cpp"),
             GameCodeObject(Matching, "Black/LocalBase.cpp"),
             GameCodeObject(Matching, "Black/logo.cpp"),
             GameCodeObject(Matching, "Black/MagicCreatureSpellInfo.cpp"),
@@ -1473,7 +1470,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/PSysInterface.cpp"),
             GameCodeObject(NonMatching, "Black/PSysLightning.cpp"),
             GameCodeObject(Matching, "Black/PSysLoad.cpp"),
-            GameCodeObject(NonMatching, "Black/PSysLocal.cpp"),
+            GameCodeObject(Matching, "Black/PSysLocal.cpp"),
             GameCodeObject(NonMatching, "Black/PSysMagicSystem.cpp"),
             GameCodeObject(NonMatching, "Black/PSysModifiers.cpp"),
             GameCodeObject(NonMatching, "Black/PSysPCreator.cpp"),
@@ -1481,7 +1478,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/PSysRenderParticle.cpp"),
             GameCodeObject(Matching, "Black/PSysSave.cpp"),
             GameCodeObject(Matching, "Black/PSysShield.cpp"),
-            GameCodeObject(NonMatching, "Black/PSysShieldSphere.cpp"),
+            GameCodeObject(Matching, "Black/PSysShieldSphere.cpp"),
             GameCodeObject(NonMatching, "Black/PSysSound.cpp"),
             GameCodeObject(NonMatching, "Black/PSysTornado.cpp"),
             GameCodeObject(NonMatching, "Black/puzzlegame.cpp"),
@@ -1567,10 +1564,10 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/TotemStatue.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/Town.cpp", extra_cflags=["/vmg"], pch=False),
             GameCodeObject(Matching, "Black/TownAttitudeToCreature.cpp"),
-            GameCodeObject(NonMatching, "Black/TownCentre.cpp"),
+            GameCodeObject(Matching, "Black/TownCentre.cpp"),
             GameCodeObject(NonMatching, "Black/TownDesire.cpp"),
             GameCodeObject(Matching, "Black/TownSpellIcon.cpp"),
-            GameCodeObject(NonMatching, "Black/TownStats.cpp"),
+            GameCodeObject(Matching, "Black/TownStats.cpp"),
             GameCodeObject(NonMatching, "Black/Tree.cpp"),
             GameCodeObject(Matching, "Black/TribeInfo.cpp", pch=PCH_PENDING),
             GameCodeObject(Matching, "Black/UniverseRoom.cpp"),
@@ -1997,8 +1994,7 @@ config.libs = [
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\mbtoupr.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\sehsupp.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\typname.obj", progress_category="sdk"),
-            # Creature Isle's is not the one of the libcmt.lib the rest of its CRT comes from.
-            LibObject(NonMatching, "libcmt", "build\\intel\\mt_obj\\undname.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\undname.obj", progress_category="sdk"),
         ],
     },
     {
@@ -2084,7 +2080,7 @@ config.libs = [
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DObjectCollide.cpp"),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DPrimitive.cpp", pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DVRAMTex.cpp", pch=True),
-            LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/CAnim.cpp"),
+            LH3DLibObject(Matching, "Lionhead/LH3DLib/development/CAnim.cpp"),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DHand.cpp", pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/RPFollow.cpp", extra_cflags=["/GX", *cflags_route_planner], pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/MeshIntersect.cpp", pch=True),
@@ -2657,7 +2653,7 @@ config.libs = [
             MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHNetUtils.cpp"),
             MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHPacketisableObject.cpp"),
             MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHPlayer.cpp"),
-            MultiplayerObject(NonMatching, "Lionhead/LHMultiplayer/ver4.0/LHPOP3.cpp"),
+            MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHPOP3.cpp"),
             MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHSerial.cpp"),
             MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHServerListener.cpp"),
             MultiplayerObject(Matching, "Lionhead/LHMultiplayer/ver4.0/LHSession.cpp"),

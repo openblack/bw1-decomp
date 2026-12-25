@@ -132,7 +132,7 @@ bool32_t Game3DObject::GetSpecialPos(unsigned long index, MapCoords& coords, flo
 	float    zAngle;
 	if (GetExtraPos(index, &extra))
 	{
-		LHPoint pos(extra.m[9], extra.m[10], extra.m[11]);
+		LHPoint pos(extra.GetPos().x, extra.GetPos().y, extra.GetPos().z);
 		extra.GetYXZ(&y_angle, &xAngle, &zAngle);
 		coords = MapCoords(pos);
 		if (IsStaticMorphable())
@@ -150,7 +150,7 @@ bool32_t Game3DObject::GetSpecialPos(unsigned long index, MapCoords& coords, flo
 	LHMatrix extra;
 	if (GetExtraPos(index, &extra))
 	{
-		LHPoint pos(extra.m[9], extra.m[10], extra.m[11]);
+		LHPoint pos(extra.GetPos().x, extra.GetPos().y, extra.GetPos().z);
 		extra.GetYXZ(&y_angle, &x_angle, &z_angle);
 		coords = MapCoords(pos);
 		if (IsStaticMorphable())
@@ -243,7 +243,7 @@ void __fastcall Game3DObject::AddForDrawing(Object* object)
 	{
 		if (!(Flags2 & LH3D_OBJECT_FLAGS2_OUT_OF_MAP))
 		{
-			SetSnowlevel(*(LHPoint*)&matrix.m[9]);
+			SetSnowlevel(matrix.GetPos());
 		}
 		int step = (int)LH3DTech::g_game_time_inc >> 4;
 		if (SnowLevel > snowLevel + step)
@@ -271,7 +271,7 @@ void __fastcall Game3DObject::SetPosition(const MapCoords& coords, float x_angle
 {
 	this->scale = scale;
 	this->y_angle = y_angle;
-	GLandscape::ConvertMapCoordToLandscapePoint(coords, *(LHPoint*)&matrix.m[9]);
+	GLandscape::ConvertMapCoordToLandscapePoint(coords, matrix.GetPos());
 	matrix.SetYXZMatrixOnly(y_angle, x_angle, z_angle);
 	matrix.PreScale(scale, scale, scale);
 }
@@ -280,7 +280,7 @@ void __fastcall Game3DObject::SetPosition(LHPoint& point, float x_angle, float y
 {
 	this->scale = scale;
 	this->y_angle = y_angle;
-	*(LHPoint*)&matrix.m[9] = point;
+	matrix.GetPos() = point;
 	matrix.SetYXZMatrixOnly(y_angle, x_angle, z_angle);
 	matrix.PreScale(scale, scale, scale);
 }

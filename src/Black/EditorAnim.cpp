@@ -75,7 +75,7 @@ Prss* AnimEdit::ProcessTurn()
 					if (BoneSelected[i])
 					{
 						bool mirrored = false;
-						if (Creature->BaseMatrices[i]._41 > 0.0f)
+						if (Creature->BaseMatrices[i].GetPos().x > 0.0f)
 							mirrored = true;
 						if (Mode == ANIM_EDIT_MODE_ANGLE)
 						{
@@ -168,22 +168,22 @@ void AnimEdit::Display()
 				LHPoint origin;
 				LHPoint axis;
 				LHPoint end;
-				origin.Set(matrices[bone]._41, matrices[bone]._42, matrices[bone]._43);
-				axis.Set(matrices[bone]._11, matrices[bone]._12, matrices[bone]._13);
+				origin.Set(matrices[bone].GetPos().x, matrices[bone].GetPos().y, matrices[bone].GetPos().z);
+				axis.Set(matrices[bone].GetVectorX().x, matrices[bone].GetVectorX().y, matrices[bone].GetVectorX().z);
 				axis.SetSize(ANIM_EDIT_AXIS_LENGTH);
 				end = origin + axis;
 				LH3DTech::TransformProjectFlagClipping(&projected, &clip, &end, 1);
 				BMan_SetX((int)projected.x);
 				BMan_SetY((int)projected.y);
 				BMan_Btn(this, ANIM_EDIT_AXIS_LABEL_WIDTH, 0, false, &grey, "x", ANIM_EDIT_BUTTON_LABEL);
-				axis.Set(matrices[bone]._21, matrices[bone]._22, matrices[bone]._23);
+				axis.Set(matrices[bone].GetVectorY().x, matrices[bone].GetVectorY().y, matrices[bone].GetVectorY().z);
 				axis.SetSize(ANIM_EDIT_AXIS_LENGTH);
 				end = origin + axis;
 				LH3DTech::TransformProjectFlagClipping(&projected, &clip, &end, 1);
 				BMan_SetX((int)projected.x);
 				BMan_SetY((int)projected.y);
 				BMan_Btn(this, ANIM_EDIT_AXIS_LABEL_WIDTH, 0, false, &grey, "y", ANIM_EDIT_BUTTON_LABEL);
-				axis.Set(matrices[bone]._31, matrices[bone]._32, matrices[bone]._33);
+				axis.Set(matrices[bone].GetVectorZ().x, matrices[bone].GetVectorZ().y, matrices[bone].GetVectorZ().z);
 				axis.SetSize(ANIM_EDIT_AXIS_LENGTH);
 				end = origin + axis;
 				LH3DTech::TransformProjectFlagClipping(&projected, &clip, &end, 1);
@@ -191,7 +191,7 @@ void AnimEdit::Display()
 				BMan_SetY((int)projected.y);
 				BMan_Btn(this, ANIM_EDIT_AXIS_LABEL_WIDTH, 0, false, &grey, "z", ANIM_EDIT_BUTTON_LABEL);
 			}
-			LHPoint center(matrices[bone]._41, matrices[bone]._42, matrices[bone]._43);
+			LHPoint center(matrices[bone].GetPos().x, matrices[bone].GetPos().y, matrices[bone].GetPos().z);
 			LH3DTech::TransformProjectFlagClipping(&projected, &clip, &center, 1);
 			if (clip == 0)
 				BMan_Pnt(this, (int)projected.x, (int)projected.y, bone, 0, BoneSelected[bone], &lyellow,
@@ -549,7 +549,7 @@ void AnimEdit::GroundAdjust()
 	LH3DAnim::FinishTransform(buffer, Creature->GetMesh(), matrix);
 	for (int i = 2; i < Creature->NumBoneMatrices; i++)
 	{
-		float height = buffer[i]._42;
+		float height = buffer[i].GetPos().y;
 		if (found)
 		{
 			if (lowest >= height)

@@ -2,8 +2,10 @@
 
 // The FLT_MAX constant of CellSize.h. That header cannot be included here: its fabricated GetCellSize() would put
 // CellSize into this unit's .rdata, which only holds MaxFloat.
+// BW1W120 008ffda8 BW1M119 0162024c
 const float MaxFloat = FLT_MAX;
 
+// BW1W120 008ffdac BW1M119 0162023c
 const float BeliefStatsScale = 1000.0f;
 
 #include "GameTimeConstants.h"
@@ -202,8 +204,8 @@ void GameStats::FillInTownStatsStructure()
 	for (Town* town = GetPlayer()->towns.Get(); town != NULL; town = town->next)
 	{
 		TownStats.FinalTotalPopulation += town->stats.GetPopulation();
-		TownStats.FinalMalePopulation += town->stats.NumMales;
-		TownStats.FinalFemalePopulation += town->stats.NumFemales;
+		TownStats.FinalMalePopulation += town->stats.NumVillagersOfSex[SEX_MALE];
+		TownStats.FinalFemalePopulation += town->stats.NumVillagersOfSex[SEX_FEMALE];
 		TownStats.FinalTotalPopulationCapacity += town->stats.MaxVillagersInAbodes;
 		TownStats.FinalTotalPopulationCapacity += town->stats.MaxChildrenInAbodes;
 		TownStats.TownsOwned++;

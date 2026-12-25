@@ -751,7 +751,7 @@ void CreatureRoom::UpdateBeltsAndMedals()
 		                                &Objects[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT]->matrix);
 		Objects[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT]->matrix.NormaliseMatrixOnly();
 		Objects[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT]->matrix.RotateX(-HALF_PI_F);
-		Objects[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT]->matrix._42 += CREATURE_ROOM_SPIN_OBJECT_HEIGHT;
+		Objects[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT]->matrix.GetPos().y += CREATURE_ROOM_SPIN_OBJECT_HEIGHT;
 		Colours[spin + CREATURE_ROOM_FIRST_SPIN_OBJECT] = CREATURE_ROOM_BELT_COLOUR;
 	}
 

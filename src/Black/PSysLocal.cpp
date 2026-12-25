@@ -67,7 +67,8 @@ bool UR_AtomsAtEPTarget::ModifyAtomCollection(AtomCollection* collection) const
 			{
 				return false;
 			}
-			long count = object3d->GetMesh()->ExtraDataCount;
+			LH3DMesh* mesh = object3d->GetMesh();
+			long      count = mesh->ExtraDataCount;
 			if (count == 0)
 			{
 				count = ATOMS_AT_EP_TARGET_DEFAULT_ATOM_COUNT;
@@ -84,9 +85,9 @@ bool UR_AtomsAtEPTarget::ModifyAtomCollection(AtomCollection* collection) const
 	{
 		if (!data->Target.IsValid())
 		{
-			while (collection->Atoms.First)
+			while (AtomCore* core = collection->Atoms.Head())
 			{
-				collection->DeleteFromAtomList(collection->Atoms.First);
+				collection->DeleteFromAtomList(core);
 			}
 		}
 		else

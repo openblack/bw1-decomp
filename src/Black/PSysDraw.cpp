@@ -6,6 +6,8 @@
 
 #include "HalfLifeConstants.h"
 
+#include <string>
+
 #include "Camera.h"
 #include "Chain.h"
 #include "DrawData.h"
@@ -54,7 +56,9 @@
 #include <Lionhead/LH3DLib/development/LH3DTech.h>
 #include <Lionhead/LH3DLib/development/LH3DZSorter.h>
 
+// BW1W120 009357b8 BW1M119 0164e4d8
 const float MaxDrawInterpolation = 5.0f;
+// BW1W120 009357bc BW1M119 0164e4b4
 const float ChainSunLight = 1.0f - CHAIN_AMBIENT_LIGHT;
 
 // BW1W120 00c0215c
@@ -193,10 +197,14 @@ void AtomCore::DoDrawLoopDrawing(float interpolation)
 	}
 }
 
-static GJVector<LHPoint>   TransformedVertices;
+// BW1W120 00d4e2a0 BW1M119 01b42050
+static GJVector<LHPoint> TransformedVertices;
+// BW1W120 00d4e288 BW1M119 01b42030
 static GJVector<LH3DColor> LitColours;
-static GJVector<LHPoint>   ScratchPoints;
-static GJVector<UVCoord>   ScratchUVs;
+// BW1W120 00d4e270 BW1M119 01b42010
+static GJVector<LHPoint> ScratchPoints;
+// BW1W120 00d4e258 BW1M119 01b41ff0
+static GJVector<UVCoord> ScratchUVs;
 
 void ParticleChainJoint::DrawAt(const DrawData& data)
 {
@@ -364,9 +372,9 @@ void RenderParticleMist::DrawAt(const DrawData& data)
 	{
 		Mist->Scale = data.DrawPos->Scale;
 		const LHMatrix* matrix = &data.DrawPos->Transform;
-		if (TakeRatioFromMatrix && (float)fabs(matrix->_11) > PARTICLE_MIST_MIN_MATRIX_SCALE)
+		if (TakeRatioFromMatrix && (float)fabs(matrix->GetVectorX().x) > PARTICLE_MIST_MIN_MATRIX_SCALE)
 		{
-			Mist->Ratio = matrix->_22 / matrix->_11;
+			Mist->Ratio = matrix->GetVectorY().y / matrix->GetVectorX().x;
 		}
 		LH3DColor topColour = LH3DSky::topcol;
 		topColour.a = LH3D_COLOR_OPAQUE;
@@ -516,7 +524,7 @@ void Particle3DSprite::DrawAt(const DrawData& data)
 		}
 		if (!IgnoreRotation && PSysGlobal::RotateSprites)
 		{
-			Sprite->SetRotation(atan2(data.DrawPos->Transform._13, data.DrawPos->Transform._11));
+			Sprite->SetRotation(atan2(data.DrawPos->Transform.GetVectorX().z, data.DrawPos->Transform.GetVectorX().x));
 		}
 		LHPoint pos = data.DrawPos->Transform.GetPos();
 		if (CentreAtBase)
@@ -648,12 +656,18 @@ void Chain::Draw()
 		GGame::g_game->GetCamera();
 		LHPoint cameraPosition;
 		cameraPosition = *LH3DTech::GetCameraPosition();
-		static GJVector<LH3DColor>    colours;
-		static GJVector<UVCoord>      uvs;
-		static GJVector<LH3DLine>     lines;
+		// BW1W120 00d4e240 BW1M119 01b41fd0
+		static GJVector<LH3DColor> colours;
+		// BW1W120 00d4e228 BW1M119 01b41fb0
+		static GJVector<UVCoord> uvs;
+		// BW1W120 00d4e210 BW1M119 01b41f90
+		static GJVector<LH3DLine> lines;
+		// BW1W120 00d4e208 BW1M119 01b41f7c
 		static GJArray<SLONGTriangle> triangles;
-		static GJVector<LHPoint>      points;
-		static GJVector<LHPoint>      normals;
+		// BW1W120 00d4e1f0 BW1M119 01b41f5c
+		static GJVector<LHPoint> points;
+		// BW1W120 00d4e1d8 BW1M119 01b41f3c
+		static GJVector<LHPoint> normals;
 		points.SetSize((Joints.GetSize() - 1) * CHAIN_POINTS_PER_SEGMENT);
 		normals.SetSize((Joints.GetSize() - 1) * 2);
 		colours.SetSize(points.GetSize() * 2);
@@ -874,6 +888,7 @@ void RenderParticleGJMesh::DrawAt(const DrawData& data)
 					inverse.SetInverse(data.DrawPos->Transform);
 					inverse.TransformVector(view);
 					view.SetLength(1.0f);
+					// BW1W120 00c0234c BW1M119 016d4c84
 					static float fadeStart = 0.7f;
 					for (k = 0; k < primitive.Colours.GetSize(); k++)
 					{
@@ -914,7 +929,8 @@ void RenderParticleGJMesh::DrawAt(const DrawData& data)
 					}
 					else
 					{
-						long                       numColours = colours->GetSize();
+						long numColours = colours->GetSize();
+						// BW1W120 00d4e1c0 BW1M119 01b41f1c
 						static GJVector<LH3DColor> interleaved;
 						interleaved.SetSize(numColours * 2);
 						LH3DColor* out = interleaved.GetMemBuffer();

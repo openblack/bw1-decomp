@@ -551,7 +551,7 @@ void CameraHelp::DrawKeyOrMouse(CH_ANIMTYPE anim_type, int key, int mouse_type, 
 {
 	if ((align & KEYALIGN_AT_HAND) == KEYALIGN_AT_HAND)
 	{
-		LHPoint handPos = *(LHPoint*)&GGame::g_game->MyInterface()->GetRenderHand()->Get3DObject()->matrix._41;
+		LHPoint handPos = GGame::g_game->MyInterface()->GetRenderHand()->Get3DObject()->matrix.GetPos();
 		int     screenX;
 		int     screenY;
 		float   depth;

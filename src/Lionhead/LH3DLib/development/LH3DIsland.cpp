@@ -598,8 +598,8 @@ unsigned long LH3DIsland::GetFogValue(const LHPoint* pos, unsigned long specular
 	float   x = point.x;
 	float   y = point.y;
 	float   z = point.z;
-	point.z = x * LH3DTech::g_world_to_clipping._13 + y * LH3DTech::g_world_to_clipping._23 +
-	          z * LH3DTech::g_world_to_clipping._33 + LH3DTech::g_world_to_clipping._43;
+	point.z = x * LH3DTech::g_world_to_clipping.GetVectorX().z + y * LH3DTech::g_world_to_clipping.GetVectorY().z +
+	          z * LH3DTech::g_world_to_clipping.GetVectorZ().z + LH3DTech::g_world_to_clipping.GetPos().z;
 	float distance = point.z;
 	if (point.z < g_fog_min)
 	{

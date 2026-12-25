@@ -1611,7 +1611,7 @@ Black/HelpSystemMessage.cpp:
 	.text       start:0x005DDFF0 end:0x005DE540
 	.rdata      start:0x00981A5C end:0x00981A64
 	.CRT$XCU    start:0x00A3688C end:0x00A36894 align:4
-	.data       start:0x00C61878 end:0x00C624BC
+	.data       start:0x00C61878 end:0x00C624BA
 	.bss        start:0x00D94628 end:0x00D94630
 
 Black/HelpSystemProcess.cpp:
@@ -2574,7 +2574,7 @@ Black/PSysLoad.cpp:
 Black/PSysLocal.cpp:
 	.text       start:0x006AF3F0 end:0x006AF900
 	.CRT$XCU    start:0x00A36F08 end:0x00A36F10 align:4
-	.bss        start:0x00DD0098 end:0x00DD00B0
+	.bss        start:0x00DD0098 end:0x00DD00AC align:8
 
 Black/PSysMagicSystem.cpp:
 	.text       start:0x006AF900 end:0x006B2730
@@ -3175,7 +3175,7 @@ Black/TownCentre.cpp:
 	.rdata      start:0x00A09984 end:0x00A09998
 	.rdata$r    start:0x00A2A5C0 end:0x00A2A60C
 	.CRT$XCU    start:0x00A37238 end:0x00A3723C align:4
-	.data       start:0x00C96390 end:0x00C964C4
+	.data       start:0x00C96390 end:0x00C963D4
 	.bss        start:0x00E2A878 end:0x00E2A884
 
 Black/TownDesire.cpp:
@@ -3183,7 +3183,7 @@ Black/TownDesire.cpp:
 	.rdata      start:0x00A09998 end:0x00A09A1C
 	.rdata$r    start:0x00A2A610 end:0x00A2A6AC
 	.CRT$XCU    start:0x00A3723C end:0x00A37254 align:4
-	.data       start:0x00C964C4 end:0x00C9663C
+	.data       start:0x00C963D8 end:0x00C9663C
 	.bss        start:0x00E2A884 end:0x00E2B918
 
 Black/TownSpellIcon.cpp:
@@ -3503,7 +3503,9 @@ Black/WorshipTotem.cpp:
 	.rdata      start:0x00A0DC70 end:0x00A0E5EC
 	.rdata$r    start:0x00A2AE38 end:0x00A2AE9C
 	.CRT$XCU    start:0x00A37384 end:0x00A37398 align:4
-	.data       start:0x00C98300 end:0x00C9832E
+	.data       start:0x00C98300 end:0x00C9830E align:4
+	.data       start:0x00C9830E end:0x00C98310 skip
+	.data       start:0x00C98310 end:0x00C9832E align:4
 	.bss        start:0x00E553F0 end:0x00E554F0
 
 Black/ZipData.cpp:
@@ -4905,13 +4907,14 @@ Lionhead/LH3DLib/development/LandCell.cpp:
 
 Lionhead/LH3DLib/development/Route.cpp:
 	.text       start:0x00858960 end:0x00859F10
-	.rdata      start:0x00A13E40 end:0x00A13E60
+	.rdata      start:0x00A13E40 end:0x00A13E4C
 	.CRT$XCU    start:0x00A375FC end:0x00A37604 align:4
 	.bss        start:0x00F6268C end:0x00F6269C
 
 Lionhead/LH3DLib/development/LightSheet.cpp:
 	.text       start:0x00859F10 end:0x0085C990
 	.text$x     start:0x008D3250 end:0x008D3285 align:16
+	.rdata      start:0x00A13E4C end:0x00A13E60
 	.xdata$x    start:0x00A2F8B0 end:0x00A2F900 align:4
 	.data       start:0x00CAC6A8 end:0x00CAC6D8
 	.bss        start:0x00F6269C end:0x00F626AC

@@ -207,18 +207,20 @@ void GJUtils::QuaternionToMatrix(const Quaternion* quaternion, LHMatrix* matrix)
 	float yy = quaternion->Y * ys;
 	float yz = quaternion->Y * zs;
 	float zz = quaternion->Z * zs;
-	matrix->_11 = 1.0f - (yy + zz);
-	matrix->_12 = xy + wz;
-	matrix->_13 = xz - wy;
-	matrix->_21 = xy - wz;
-	matrix->_22 = 1.0f - (xx + zz);
-	matrix->_23 = yz + wx;
-	matrix->_31 = xz + wy;
-	matrix->_32 = yz - wx;
-	matrix->_33 = 1.0f - (xx + yy);
-	matrix->_43 = 0.0f;
-	matrix->_42 = 0.0f;
-	matrix->_41 = 0.0f;
+
+	LHPoint* rows = &matrix->GetVectorX();
+	rows[0].x = 1.0f - (yy + zz);
+	rows[0].y = xy + wz;
+	rows[0].z = xz - wy;
+	rows[1].x = xy - wz;
+	rows[1].y = 1.0f - (xx + zz);
+	rows[1].z = yz + wx;
+	rows[2].x = xz + wy;
+	rows[2].y = yz - wx;
+	rows[2].z = 1.0f - (xx + yy);
+	rows[3].z = 0.0f;
+	rows[3].y = 0.0f;
+	rows[3].x = 0.0f;
 }
 
 void GJUtils::SetRotateByQuaternion(float angle, const LHPoint* axis, LHMatrix* matrix)

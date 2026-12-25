@@ -179,7 +179,7 @@ float RenderParticle::GetRadius(float radius) const
 
 void RenderParticle::GetRandomSurfacePos(const LHMatrix& matrix, LHPoint* pos)
 {
-	*pos = LHPoint(matrix._41, matrix._42, matrix._43);
+	*pos = LHPoint(matrix.GetPos().x, matrix.GetPos().y, matrix.GetPos().z);
 }
 
 Particle3DObj::Particle3DObj()
@@ -279,8 +279,8 @@ float Particle3DObj::GetLowestPoint(const LHMatrix& matrix)
 						point.z = box->size.z + box->centre.z;
 						break;
 					}
-					float height =
-						(point.x * matrix.m[1] + point.z * matrix.m[7]) + point.y * matrix.m[4] + matrix.m[10];
+					float height = (point.x * matrix.GetVectorX().y + point.z * matrix.GetVectorZ().y) +
+					               point.y * matrix.GetVectorY().y + matrix.GetPos().y;
 					if (height < lowest)
 					{
 						lowest = height;
@@ -455,7 +455,7 @@ void RenderParticleGameObjectRef::GetRandomSurfacePos(const LHMatrix& matrix, LH
 	GetRandomSurfacePosInit();
 	if (GameObject.Pointer == NULL)
 	{
-		*pos = LHPoint(matrix._41, matrix._42, matrix._43);
+		*pos = LHPoint(matrix.GetPos().x, matrix.GetPos().y, matrix.GetPos().z);
 		return;
 	}
 	Game3DObject* object3D = GameObject.Get()->Game3dObject;
@@ -472,9 +472,9 @@ void RenderParticleGameObjectRef::GetRandomSurfacePos(const LHMatrix& matrix, LH
 		}
 		LHMatrix bone =
 			LH3DMesh::g_current_list_matrix[PSysManager::PSysRand(mesh->flags & LH3D_MESH_FLAGS_BONE_COUNT_MASK)];
-		pos->x = bone._41;
-		pos->y = bone._42;
-		pos->z = bone._43;
+		pos->x = bone.GetPos().x;
+		pos->y = bone.GetPos().y;
+		pos->z = bone.GetPos().z;
 		return;
 	}
 	LH3DMesh* mesh = object3D->GetMesh();

@@ -46,6 +46,7 @@ class GArena;
 #include <Lionhead/LHFile/ver3.0/LHFile.h>
 
 #if defined(VERSION_BW1W100) || defined(VERSION_BW1W110) || defined(VERSION_BW1WCI)
+
 inline void BlackPCHCodeBeforeObject(float* values)
 {
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
@@ -53,8 +54,7 @@ inline void BlackPCHCodeBeforeObject(float* values)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	values[0] += values[1];
+
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
@@ -63,6 +63,7 @@ inline void BlackPCHCodeBeforeObject(float* values)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 }
+
 #else
 #include <string>
 #endif
@@ -82,8 +83,7 @@ inline void BlackPCHCodeAfterBaseInfo(float* values)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	values[0] += values[1];
+
 	values[0] += values[1];
 	values[0] += values[1];
 	values[0] += values[1];
@@ -386,22 +386,20 @@ enum BLACK_PCH_PADDING
 	BLACK_PCH_PADDING_29,
 	BLACK_PCH_PADDING_30,
 	BLACK_PCH_PADDING_31,
+#if !defined(VERSION_BW1W120) && !defined(VERSION_BW1W130)
 	BLACK_PCH_PADDING_32,
 	BLACK_PCH_PADDING_33,
 	BLACK_PCH_PADDING_34,
 	BLACK_PCH_PADDING_35,
+#ifndef VERSION_BW1WCI
 	BLACK_PCH_PADDING_36,
 	BLACK_PCH_PADDING_37,
 	BLACK_PCH_PADDING_38,
 	BLACK_PCH_PADDING_39,
 	BLACK_PCH_PADDING_40,
-#if !defined(VERSION_BW1W120) && !defined(VERSION_BW1W130)
 	BLACK_PCH_PADDING_41,
 	BLACK_PCH_PADDING_42,
 #endif
-#ifdef VERSION_BW1WCI
-	BLACK_PCH_PADDING_43,
-	BLACK_PCH_PADDING_44,
 #endif
 };
 #else

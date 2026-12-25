@@ -1,12 +1,21 @@
 #include "GameTimeConstants.h"
 #include "TownCentre.h"
 
+#include <Lionhead/LH3DLib/development/LH3DMaterial.h> /* For struct MaterialProperties */
+#include <Lionhead/LH3DLib/development/LH3DMesh.h>     /* For LH3DMesh::GetPackedMesh */
+#include <Lionhead/LH3DLib/development/LH3DText.h>     /* For CHAR2WCHAR */
+#include <Lionhead/LH3DLib/development/ValueSpinner.h> /* For struct ValueSpinner */
+
 #include "AbodeInfo.h"
 #include "BuildingSite.h"
 #include "Game.h"
 #include "Game3DObject.h"
 #include "GameOSFile.h"
+#include "GJUtils.h"
+#include "Landscape.h"
 #include "PlannedTownCentre.h"
+#include "Player.h"
+#include "PSysGlobal.h"
 #include "Scaffold.h"
 #include "Setup.h"
 #include "SpellIconInfo.h"
@@ -19,7 +28,24 @@
 
 #ifdef VERSION_BW1W100
 #undef ORIGINAL_LINE
-#define ORIGINAL_LINE(line) ((line) - 19)
+#define ORIGINAL_LINE(line) ((line) - ((line) < 400 ? 2 : 19))
+#endif
+
+// BW1W120 00da2924 BW1M119 null
+static uint32_t UnusedStatic[2] = {0};
+
+#ifndef VERSION_BW1W100
+class VarSpeedValueSpinner : public ValueSpinner
+{
+public:
+	float Speed;
+
+	// BW1W120 inlined BW1M119 null
+	VarSpeedValueSpinner() { Speed = VALUE_SPINNER_RISE_PER_SECOND; }
+
+	// BW1W120 00744780 BW1M119 null
+	virtual void UpdatePosition(float time) { point.y += time * Speed; }
+};
 #endif
 
 TownCentre::TownCentre(const MapCoords& coords, const GAbodeInfo* info, Town* town, float y_angle, float scale,
@@ -109,6 +135,39 @@ void TownCentre::DeleteDependancys()
 	Abode::DeleteDependancys();
 }
 
+TownCentre* TownCentre::Create(const MapCoords& coords, const GAbodeInfo* info, Town* town, float y_angle, float scale,
+                               float food, int wood)
+{
+	TownCentre* centre = NEW(124) TownCentre(coords, info, town, y_angle, scale, food, wood);
+	if (centre != NULL)
+	{
+		centre->CallVirtualFunctionsForCreation();
+	}
+	return centre;
+}
+
+void TownCentre::CallVirtualFunctionsForCreation(const MapCoords& coords)
+{
+	Abode::CallVirtualFunctionsForCreation(Pos);
+	Game3dObject->UpdateMelting();
+	GameObject = LH3DObject::Create(LH3DObject::STATIC);
+	GameObject->SetMesh(LH3DMesh::GetPackedMesh(PSysGlobal::TownCentreBeamMesh), NULL, NULL);
+	LH3DMesh*          mesh = GameObject->GetMesh();
+	MaterialProperties props;
+	props.ApplyToMesh = true;
+	props.Transparent = true;
+	props.Additive = true;
+	props.AlphaBlend = false;
+	props.cull = false;
+	GJUtils::SetMaterialProperties(mesh, props);
+	GameObject->SetDisappear(false);
+}
+
+void TownCentre::CallVirtualFunctionsForCreation()
+{
+	CallVirtualFunctionsForCreation(Pos);
+}
+
 bool TownCentre::CreateTotemIfNecessary()
 {
 	if (town.Get() != NULL && town.Get()->IsAvailable() && totem_statue.Get() == NULL && IsBuilt())
@@ -139,6 +198,10 @@ uint32_t TownCentre::Process()
 #endif
 	return true;
 }
+
+#ifndef VERSION_BW1W100
+void TownCentre::fn_00743E70(int param_1) {}
+#endif
 
 void TownCentre::MakeFunctional()
 {
@@ -172,6 +235,25 @@ void TownCentre::MakeFunctional()
 		worshipSite->AddTownSpells(owner);
 	}
 	CreatePSys();
+}
+
+MapCoords TownCentre::GetTotemPos()
+{
+	MapCoords pos;
+	GetSpecialPos(TOWN_CENTRE_SPECIAL_POS_TOTEM, &pos);
+	return pos;
+}
+
+bool32_t TownCentre::GetFreeSpellIconPos(MapCoords& pos, float& y_angle)
+{
+	for (int i = 0; i < MAX_TOWN_CENTRE_SPELLS; i++)
+	{
+		if (icons[i] == NULL)
+		{
+			return Game3dObject->GetSpecialPos(i, pos, y_angle) != false;
+		}
+	}
+	return false;
 }
 
 TownCentreSpellIcon* TownCentre::FindSpellIcon(SPELL_SEED_TYPE type)
@@ -214,6 +296,30 @@ void TownCentre::RemovePowerUp(SPELL_SEED_TYPE seed_type, POWER_UP_TYPE power_up
 	{
 		icon->SetPULevel(power_up_type, false);
 	}
+}
+
+bool32_t TownCentre::AddSpell(SPELL_SEED_TYPE seed_type)
+{
+	MapCoords pos;
+	for (int i = 0; i < MAX_TOWN_CENTRE_SPELLS; i++)
+	{
+		if (icons[i] != NULL && icons[i]->GetSpellSeedType() == seed_type)
+		{
+			return false;
+		}
+	}
+	for (int slot = 0; slot < MAX_TOWN_CENTRE_SPELLS; slot++)
+	{
+		float yAngle;
+		if (icons[slot] == NULL && GetFreeSpellIconPos(pos, yAngle))
+		{
+			icons[slot] =
+				TownCentreSpellIcon::Create(pos, &GSpellIconInfo::GetInfo()[SPELL_ICON_INFO_TOWN_CENTRE],
+			                                &GSpellSeedInfo::GetInfo()[seed_type], this, yAngle, GetScale(), 1.0f, 0);
+			return true;
+		}
+	}
+	return false;
 }
 
 int TownCentre::GetNumberOfSpells()
@@ -334,6 +440,14 @@ PlannedTownCentre::PlannedTownCentre(const MapCoords& coords, const GAbodeInfo* 
 {
 }
 
+#ifndef VERSION_BW1W100
+PlannedTownCentre* PlannedTownCentre::CreateNoInit(const MapCoords& coords, const GAbodeInfo* info, Town* town,
+                                                   float y_angle, float scale)
+{
+	return NEW(497) PlannedTownCentre(coords, info, town, y_angle, scale);
+}
+#endif
+
 PlannedTownCentre* PlannedTownCentre::Create(const MapCoords& coords, const GAbodeInfo* info, Town* town, float y_angle,
                                              float scale)
 {
@@ -341,6 +455,13 @@ PlannedTownCentre* PlannedTownCentre::Create(const MapCoords& coords, const GAbo
 	planned->Init(town);
 	return planned;
 }
+
+#ifndef VERSION_BW1W100
+bool TownCentre::IsMagicTypeHeld(MAGIC_TYPE type)
+{
+	return GetTown()->MagicTypesHeld[type] > 0;
+}
+#endif
 
 MultiMapFixed* PlannedTownCentre::CreatePlannedNoFixedCheck(float food)
 {
@@ -355,6 +476,10 @@ MultiMapFixed* PlannedTownCentre::CreatePlannedNoFixedCheck(float food)
 	return NULL;
 }
 
+#ifndef VERSION_BW1W100
+void TownCentre::fn_007445C0() {}
+#endif
+
 float TownCentre::ReduceLife(float value, GPlayer* player)
 {
 	float result = Abode::ReduceLife(value, player);
@@ -364,6 +489,33 @@ float TownCentre::ReduceLife(float value, GPlayer* player)
 	}
 	return result;
 }
+
+#ifndef VERSION_BW1W100
+void TownCentre::ShowBeliefInPlayers()
+{
+	Town* town = GetTown();
+	int   numPlayers = town->GetNumPlayersWithBelief();
+	for (uint32_t i = 0; i < _PLAYER_NAME_COUNT; i++)
+	{
+		GPlayer* player = GGame::g_game->GetPlayer(i);
+		float    belief = town->GetBeliefInPlayer(player);
+		if (belief > 0.0f)
+		{
+			belief *= 100.0f;
+			int                   order = town->GetBeliefOrderForPlayer(i);
+			VarSpeedValueSpinner* spinner = NEW(662) VarSpeedValueSpinner;
+			spinner->Speed += (numPlayers - order) * 2.0f;
+			LHPoint point;
+			GLandscape::ConvertMapCoordToLandscapePoint(Pos, point);
+			point.y += GetHeight();
+			LH3DColor color = player->GetPlayer3DColor();
+			char      text[0x40];
+			sprintf(text, "%d", (int)belief);
+			spinner->Init(point, CHAR2WCHAR(text), color);
+		}
+	}
+}
+#endif
 
 void TownCentre::DrawAll()
 {

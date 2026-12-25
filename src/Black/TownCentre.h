@@ -10,10 +10,11 @@
 #include "Abode.h" /* For struct Abode */
 #include "LHPTR.h" /* For LHPTR */
 
-#define MAX_TOWN_CENTRE_SPELLS    6
-#define TOWN_CENTRE_DOOR_OFFSET_X 2.0f
-#define TOWN_CENTRE_DOOR_OFFSET_Z (-12.0f)
-#define TOWN_CENTRE_SCRIPT_SCALE  1000.0f
+#define MAX_TOWN_CENTRE_SPELLS        6
+#define TOWN_CENTRE_SPECIAL_POS_TOTEM 6
+#define TOWN_CENTRE_DOOR_OFFSET_X     2.0f
+#define TOWN_CENTRE_DOOR_OFFSET_Z     (-12.0f)
+#define TOWN_CENTRE_SCRIPT_SCALE      1000.0f
 
 // Forward Declares
 
@@ -85,6 +86,8 @@ public:
 	virtual uint32_t GetDiscipleStateIfInteractedWith(GInterfaceStatus* status, Villager* villager);
 	// BW1W120 00743cf0 BW1M119 01564b10
 	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
+	// BW1W120 00743d90 BW1M119 inlined
+	void CallVirtualFunctionsForCreation();
 	// BW1W120 0055db20 BW1M119 01565450
 	virtual LH3DObject::ObjectType Get3DType() { return LH3DObject::MORPHABLE; }
 	// BW1W120 0055db10 BW1M119 01565400
@@ -142,7 +145,9 @@ public:
 	// BW1W120 00743da0 BW1M119 015649b0
 	bool CreateTotemIfNecessary();
 	// BW1W120 00743f20 BW1M119 015646c0
-	MapCoords* GetTotemPos(MapCoords* coords);
+	MapCoords GetTotemPos();
+	// BW1W120 00743f60 BW1M119 inlined
+	bool32_t GetFreeSpellIconPos(MapCoords& pos, float& y_angle);
 	// BW1W120 00743fa0 BW1M119 015645f0
 	TownCentreSpellIcon* FindSpellIcon(SPELL_SEED_TYPE type);
 	// BW1W120 00743ff0 BW1M119 01564520
@@ -167,6 +172,17 @@ public:
 
 	// BW1W120 0069bca0 BW1M119 0142fce0
 	void DeletePSys();
+
+#ifndef VERSION_BW1W100
+	// BW1W120 00743e70 BW1M119 null
+	void fn_00743E70(int param_1);
+	// BW1W120 00744530 BW1M119 null
+	bool IsMagicTypeHeld(MAGIC_TYPE type);
+	// BW1W120 007445c0 BW1M119 null
+	void fn_007445C0();
+	// BW1W120 00744610 BW1M119 null
+	void ShowBeliefInPlayers();
+#endif
 };
 
 #endif /* BW1_DECOMP_TOWN_CENTRE_INCLUDED_H */

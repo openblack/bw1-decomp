@@ -2264,6 +2264,12 @@ public:
 	void CopyPlayerSpell(CreatureBelief* belief, long magic_type);
 	// BW1W120 004f2930 BW1M119 012817f0
 	bool32_t LearnActionFromReaction(CREATURE_ACTION_LEARNING_TYPE type, unsigned long action);
+#ifndef VERSION_BW1W100
+	// BW1W120 004f2950 BW1M119 012816d0
+	bool32_t LearnActionAndConsiderShowingLesson(CREATURE_ACTION_LEARNING_TYPE type, unsigned long action,
+	                                             void (Creature::*lesson)(CreatureBelief* belief, long data),
+	                                             CreatureBelief* belief);
+#endif // VERSION_BW1W100
 	// BW1W120 004f30b0 BW1M119 01280120
 	void SetupReactToNiceMagic(Reaction* reaction, MAGIC_TYPE magic_type, GameThingWithPos* thing);
 	// BW1W120 004f3210 BW1M119 0127fd10

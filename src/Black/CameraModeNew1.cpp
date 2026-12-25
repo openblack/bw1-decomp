@@ -104,29 +104,28 @@ void CameraModeNew1Controller::SetViewMatrix(const LHPoint& origin, const LHPoin
 	LHPoint up(0.0f, 1.0f, 0.0f);
 	LHPoint side = forward ^ up;
 	side.FastNormalizeInline();
-	LHPoint top = side ^ forward;
-	ViewMatrix._11 = forward.x;
-	ViewMatrix._21 = forward.y;
-	ViewMatrix._31 = forward.z;
-	ViewMatrix._12 = top.x;
-	ViewMatrix._22 = top.y;
-	ViewMatrix._32 = top.z;
-	ViewMatrix._13 = side.x;
-	ViewMatrix._23 = side.y;
-	ViewMatrix._33 = side.z;
-	ViewMatrix._41 = 0.0f;
-	ViewMatrix._42 = 0.0f;
-	ViewMatrix._43 = 0.0f;
+	LHPoint  top = side ^ forward;
+	LHPoint* rows = &ViewMatrix.GetVectorX();
+	rows[0].x = forward.x;
+	rows[1].x = forward.y;
+	rows[2].x = forward.z;
+	rows[0].y = top.x;
+	rows[1].y = top.y;
+	rows[2].y = top.z;
+	rows[0].z = side.x;
+	rows[1].z = side.y;
+	rows[2].z = side.z;
+	ViewMatrix.GetPos().Set(0.0f, 0.0f, 0.0f);
 	LHPoint translation = ViewMatrix * origin;
-	ViewMatrix._41 = -translation.x;
-	ViewMatrix._42 = -translation.y;
-	ViewMatrix._43 = -translation.z;
+	rows[3].x = -translation.x;
+	rows[3].y = -translation.y;
+	rows[3].z = -translation.z;
 }
 
 bool32_t CameraModeNew1Controller::GetGroundPointFromScreen(const LHCoord& screen, float* x, float* z)
 {
-	LHPoint normal(ViewMatrix._12, ViewMatrix._22, ViewMatrix._32);
-	float   planeDistance = -ViewMatrix._42;
+	LHPoint normal(ViewMatrix.GetVectorX().y, ViewMatrix.GetVectorY().y, ViewMatrix.GetVectorZ().y);
+	float   planeDistance = -ViewMatrix.GetPos().y;
 	LHPoint dir;
 	LH3DTech::Get3DPointFromScreen(screen, dir, 0.0f);
 	dir.Sub(Origin);

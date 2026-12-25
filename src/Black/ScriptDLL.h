@@ -25,6 +25,7 @@ enum VMScriptType
 	VMScriptType_Script = 0x1,
 	VMScriptType_Help = 0x2,
 	VMScriptType_RunWhilePaused = 0x18,
+	VMScriptType_MultiplayerHelp = 0x40,
 	VMScriptType_StoppableHelp = 0x4a,
 	VMScriptType_Multiplayer = 0x60,
 	VMScriptType_All = 0x7f,
@@ -92,8 +93,6 @@ public:
 	float(__cdecl* GetGlobalVariableValueProc)(LHTransport* library_end, const char* name);
 	float(__cdecl* GetLocalVariableValueProc)(LHTransport* library_end, const char* script_name, const char* name);
 #endif
-
-	// Non-virtual methods
 
 	// BW1W120 006f6bc0 BW1M119 010457b0
 	uint32_t POP(VMType* type);

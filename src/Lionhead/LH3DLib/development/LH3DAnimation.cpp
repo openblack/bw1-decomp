@@ -117,9 +117,9 @@ float LH3DAnim::SetTransform(LHMatrix* bones, LH3DMesh* mesh, long time, LHMatri
 			{
 				matrix->PostMultiply(transform);
 			}
-			if (matrix->m[10] > maxHeight)
+			if (matrix->GetPos().y > maxHeight)
 			{
-				maxHeight = matrix->m[10];
+				maxHeight = matrix->GetPos().y;
 			}
 			matrix++;
 			fromMatrices++;
@@ -164,46 +164,88 @@ void LH3DAnim::CombineTransform(LHMatrix* bones, long time, float weight, bool32
 		{
 			if (first)
 			{
-				matrix->m[0] = ((toMatrices->m[0] - fromMatrices->m[0]) * blend + fromMatrices->m[0]) * weight;
-				matrix->m[1] = ((toMatrices->m[1] - fromMatrices->m[1]) * blend + fromMatrices->m[1]) * weight;
-				matrix->m[2] = ((toMatrices->m[2] - fromMatrices->m[2]) * blend + fromMatrices->m[2]) * weight;
-				matrix->m[3] = ((toMatrices->m[3] - fromMatrices->m[3]) * blend + fromMatrices->m[3]) * weight;
-				matrix->m[4] = ((toMatrices->m[4] - fromMatrices->m[4]) * blend + fromMatrices->m[4]) * weight;
-				matrix->m[5] = ((toMatrices->m[5] - fromMatrices->m[5]) * blend + fromMatrices->m[5]) * weight;
-				matrix->m[6] = ((toMatrices->m[6] - fromMatrices->m[6]) * blend + fromMatrices->m[6]) * weight;
-				matrix->m[7] = ((toMatrices->m[7] - fromMatrices->m[7]) * blend + fromMatrices->m[7]) * weight;
-				matrix->m[8] = ((toMatrices->m[8] - fromMatrices->m[8]) * blend + fromMatrices->m[8]) * weight;
-				matrix->m[9] = ((toMatrices->m[9] - fromMatrices->m[9]) * blend + fromMatrices->m[9]) * weight;
-				matrix->m[10] = ((toMatrices->m[10] - fromMatrices->m[10]) * blend + fromMatrices->m[10]) * weight;
-				matrix->m[11] = ((toMatrices->m[11] - fromMatrices->m[11]) * blend + fromMatrices->m[11]) * weight;
+				matrix->GetVectorX().x = ((toMatrices->GetVectorX().x - fromMatrices->GetVectorX().x) * blend +
+				                          fromMatrices->GetVectorX().x) *
+				                         weight;
+				matrix->GetVectorX().y = ((toMatrices->GetVectorX().y - fromMatrices->GetVectorX().y) * blend +
+				                          fromMatrices->GetVectorX().y) *
+				                         weight;
+				matrix->GetVectorX().z = ((toMatrices->GetVectorX().z - fromMatrices->GetVectorX().z) * blend +
+				                          fromMatrices->GetVectorX().z) *
+				                         weight;
+				matrix->GetVectorY().x = ((toMatrices->GetVectorY().x - fromMatrices->GetVectorY().x) * blend +
+				                          fromMatrices->GetVectorY().x) *
+				                         weight;
+				matrix->GetVectorY().y = ((toMatrices->GetVectorY().y - fromMatrices->GetVectorY().y) * blend +
+				                          fromMatrices->GetVectorY().y) *
+				                         weight;
+				matrix->GetVectorY().z = ((toMatrices->GetVectorY().z - fromMatrices->GetVectorY().z) * blend +
+				                          fromMatrices->GetVectorY().z) *
+				                         weight;
+				matrix->GetVectorZ().x = ((toMatrices->GetVectorZ().x - fromMatrices->GetVectorZ().x) * blend +
+				                          fromMatrices->GetVectorZ().x) *
+				                         weight;
+				matrix->GetVectorZ().y = ((toMatrices->GetVectorZ().y - fromMatrices->GetVectorZ().y) * blend +
+				                          fromMatrices->GetVectorZ().y) *
+				                         weight;
+				matrix->GetVectorZ().z = ((toMatrices->GetVectorZ().z - fromMatrices->GetVectorZ().z) * blend +
+				                          fromMatrices->GetVectorZ().z) *
+				                         weight;
+				matrix->GetPos().x =
+					((toMatrices->GetPos().x - fromMatrices->GetPos().x) * blend + fromMatrices->GetPos().x) * weight;
+				matrix->GetPos().y =
+					((toMatrices->GetPos().y - fromMatrices->GetPos().y) * blend + fromMatrices->GetPos().y) * weight;
+				matrix->GetPos().z =
+					((toMatrices->GetPos().z - fromMatrices->GetPos().z) * blend + fromMatrices->GetPos().z) * weight;
 			}
 			else
 			{
 				LHMatrix m;
-				m.m[0] = ((toMatrices->m[0] - fromMatrices->m[0]) * blend + fromMatrices->m[0]) * weight;
-				m.m[1] = ((toMatrices->m[1] - fromMatrices->m[1]) * blend + fromMatrices->m[1]) * weight;
-				m.m[2] = ((toMatrices->m[2] - fromMatrices->m[2]) * blend + fromMatrices->m[2]) * weight;
-				m.m[3] = ((toMatrices->m[3] - fromMatrices->m[3]) * blend + fromMatrices->m[3]) * weight;
-				m.m[4] = ((toMatrices->m[4] - fromMatrices->m[4]) * blend + fromMatrices->m[4]) * weight;
-				m.m[5] = ((toMatrices->m[5] - fromMatrices->m[5]) * blend + fromMatrices->m[5]) * weight;
-				m.m[6] = ((toMatrices->m[6] - fromMatrices->m[6]) * blend + fromMatrices->m[6]) * weight;
-				m.m[7] = ((toMatrices->m[7] - fromMatrices->m[7]) * blend + fromMatrices->m[7]) * weight;
-				m.m[8] = ((toMatrices->m[8] - fromMatrices->m[8]) * blend + fromMatrices->m[8]) * weight;
-				m.m[9] = ((toMatrices->m[9] - fromMatrices->m[9]) * blend + fromMatrices->m[9]) * weight;
-				m.m[10] = ((toMatrices->m[10] - fromMatrices->m[10]) * blend + fromMatrices->m[10]) * weight;
-				m.m[11] = ((toMatrices->m[11] - fromMatrices->m[11]) * blend + fromMatrices->m[11]) * weight;
-				matrix->m[0] += m.m[0];
-				matrix->m[1] += m.m[1];
-				matrix->m[2] += m.m[2];
-				matrix->m[3] += m.m[3];
-				matrix->m[4] += m.m[4];
-				matrix->m[5] += m.m[5];
-				matrix->m[6] += m.m[6];
-				matrix->m[7] += m.m[7];
-				matrix->m[8] += m.m[8];
-				matrix->m[9] += m.m[9];
-				matrix->m[10] += m.m[10];
-				matrix->m[11] += m.m[11];
+				m.GetVectorX().x = ((toMatrices->GetVectorX().x - fromMatrices->GetVectorX().x) * blend +
+				                    fromMatrices->GetVectorX().x) *
+				                   weight;
+				m.GetVectorX().y = ((toMatrices->GetVectorX().y - fromMatrices->GetVectorX().y) * blend +
+				                    fromMatrices->GetVectorX().y) *
+				                   weight;
+				m.GetVectorX().z = ((toMatrices->GetVectorX().z - fromMatrices->GetVectorX().z) * blend +
+				                    fromMatrices->GetVectorX().z) *
+				                   weight;
+				m.GetVectorY().x = ((toMatrices->GetVectorY().x - fromMatrices->GetVectorY().x) * blend +
+				                    fromMatrices->GetVectorY().x) *
+				                   weight;
+				m.GetVectorY().y = ((toMatrices->GetVectorY().y - fromMatrices->GetVectorY().y) * blend +
+				                    fromMatrices->GetVectorY().y) *
+				                   weight;
+				m.GetVectorY().z = ((toMatrices->GetVectorY().z - fromMatrices->GetVectorY().z) * blend +
+				                    fromMatrices->GetVectorY().z) *
+				                   weight;
+				m.GetVectorZ().x = ((toMatrices->GetVectorZ().x - fromMatrices->GetVectorZ().x) * blend +
+				                    fromMatrices->GetVectorZ().x) *
+				                   weight;
+				m.GetVectorZ().y = ((toMatrices->GetVectorZ().y - fromMatrices->GetVectorZ().y) * blend +
+				                    fromMatrices->GetVectorZ().y) *
+				                   weight;
+				m.GetVectorZ().z = ((toMatrices->GetVectorZ().z - fromMatrices->GetVectorZ().z) * blend +
+				                    fromMatrices->GetVectorZ().z) *
+				                   weight;
+				m.GetPos().x =
+					((toMatrices->GetPos().x - fromMatrices->GetPos().x) * blend + fromMatrices->GetPos().x) * weight;
+				m.GetPos().y =
+					((toMatrices->GetPos().y - fromMatrices->GetPos().y) * blend + fromMatrices->GetPos().y) * weight;
+				m.GetPos().z =
+					((toMatrices->GetPos().z - fromMatrices->GetPos().z) * blend + fromMatrices->GetPos().z) * weight;
+				matrix->GetVectorX().x += m.GetVectorX().x;
+				matrix->GetVectorX().y += m.GetVectorX().y;
+				matrix->GetVectorX().z += m.GetVectorX().z;
+				matrix->GetVectorY().x += m.GetVectorY().x;
+				matrix->GetVectorY().y += m.GetVectorY().y;
+				matrix->GetVectorY().z += m.GetVectorY().z;
+				matrix->GetVectorZ().x += m.GetVectorZ().x;
+				matrix->GetVectorZ().y += m.GetVectorZ().y;
+				matrix->GetVectorZ().z += m.GetVectorZ().z;
+				matrix->GetPos().x += m.GetPos().x;
+				matrix->GetPos().y += m.GetPos().y;
+				matrix->GetPos().z += m.GetPos().z;
 			}
 			fromMatrices++;
 			toMatrices++;
@@ -338,13 +380,13 @@ float LH3DAnim::SetTransform(LHMatrix* bones, LH3DMesh* mesh, LHMatrix& transfor
 			{
 				matrix->PostMultiply(transform);
 			}
-			if (matrix->m[10] > maxHeight)
+			if (matrix->GetPos().y > maxHeight)
 			{
-				maxHeight = matrix->m[10];
+				maxHeight = matrix->GetPos().y;
 			}
-			if (matrix->m[10] < minHeight)
+			if (matrix->GetPos().y < minHeight)
 			{
-				minHeight = matrix->m[10];
+				minHeight = matrix->GetPos().y;
 			}
 			matrix++;
 			bone++;

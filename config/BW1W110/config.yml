@@ -1327,6 +1327,11 @@ add_relocations:
     type: x86_abs32
     target: '?PlayerColours@GPlayer@@2PAKA'
 
+# UpdateRuleGravityWithFloor::CreateImpactSound compares the flags pointer with the end of GWater::g_circle.
+  - source: 0x00696CA7
+    type: x86_abs32
+    target: '?g_circle@GWater@@2PAUCircle@1@A'
+    addend: 0xE00C
 # PSysModifiers: references from code no function symbol covers.
   - source: 0x0069C88E
     type: x86_abs32
@@ -1880,6 +1885,11 @@ add_relocations:
   - source: 0x0072B558
     type: x86_abs32
     target: '?g_game@GGame@@2PAV1@A'
+# The totem statue info destructor walks backward from one past the array.
+  - source: 0x0072BE27
+    type: x86_abs32
+    target: '?Infos@GTotemStatueInfo@@2PAV1@A'
+    addend: 0xA44
 # CMP is the end of GMagicInfo::Infos for Town::SaveObject's loop over the town's magic types.
   - source: 0x00730128
     type: x86_abs32
@@ -1934,6 +1944,11 @@ add_relocations:
   - source: 0x00740789
     type: x86_abs32
     target: '?Infos@GTreeInfo@@2PAV1@A'
+# GVillagerInfo::GetInfoFromText compares against GTribeInfo::Infos one past its last entry.
+  - source: 0x00745B1C
+    type: x86_abs32
+    target: '?Infos@GTribeInfo@@2PAV1@A'
+    addend: 0x10C
 # VillagerReaction.cpp's Villager::SetupReactToNewBuilding: the lea of the dance info in GDanceInfo::Infos.
   - source: 0x00759DBA
     type: x86_abs32

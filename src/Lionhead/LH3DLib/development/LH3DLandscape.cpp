@@ -706,7 +706,7 @@ void __fastcall LH3DLandscape::DrawShadowOnTexture(uint16_t* dest, unsigned long
 				{
 					LH3DObject::g_current_object_in_draw = object;
 					LH3DTech::g_current_matrix = &object->matrix;
-					shadow.GroundHeight = object->matrix._42;
+					shadow.GroundHeight = object->matrix.GetPos().y;
 					object->GetMesh()->CalculateShadowOntoTexture(shadow_buffer, size, &shadow);
 				}
 				drawn = true;
@@ -1133,8 +1133,8 @@ void __fastcall DrawTriangle::AddEdge(Vertex3D* a, Vertex3D* b)
 	{                                                                                                                  \
 		float x = (position).x;                                                                                        \
 		float z = (position).y;                                                                                        \
-		float groundX = g_mat.m[0] * x + g_mat.m[6] * z + heightX + g_mat.m[9];                                        \
-		float groundZ = g_mat.m[2] * x + g_mat.m[8] * z + heightZ + g_mat.m[11];                                       \
+		float groundX = g_mat.GetVectorX().x * x + g_mat.GetVectorZ().x * z + heightX + g_mat.GetPos().x;              \
+		float groundZ = g_mat.GetVectorX().z * x + g_mat.GetVectorZ().z * z + heightZ + g_mat.GetPos().z;              \
 		(corner).x = (groundX - TransX0) * size * LH3D_T_SHADOW_SCALE;                                                 \
 		(corner).z = (groundZ - TransZ0) * size * LH3D_T_SHADOW_SCALE;                                                 \
 		(corner).uv = (texture);                                                                                       \

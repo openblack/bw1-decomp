@@ -25,22 +25,18 @@ enum HELP_TEXT_INTERACTION
 
 enum HELP_SET_CATEGORY
 {
-	HELP_SET_CATEGORY_0 = 0x0,
-	HELP_SET_CATEGORY_1 = 0x1,
-	HELP_SET_CATEGORY_2 = 0x2,
-	HELP_SET_CATEGORY_3 = 0x3,
-	HELP_SET_CATEGORY_4 = 0x4,
-	HELP_SET_CATEGORY_5 = 0x5,
-	HELP_SET_CATEGORY_6 = 0x6,
-	HELP_SET_CATEGORY_7 = 0x7,
-	HELP_SET_CATEGORY_8 = 0x8,
+	HELP_SET_CATEGORY_NONE = 0x0,
+	HELP_SET_CATEGORY_IN_HAND = 0x1,
+	HELP_SET_CATEGORY_BANTER = 0x2,
+	HELP_SET_CATEGORY_INTERFACE = 0x3,
+	HELP_SET_CATEGORY_OBJECT_QUERY = 0x4,
+	HELP_SET_CATEGORY_VILLAGER_QUERY = 0x5,
+	HELP_SET_CATEGORY_SPECIAL_GUIDE = 0x6,
+	HELP_SET_CATEGORY_IN_HAND_FIRST_TIME = 0x7,
+	HELP_SET_CATEGORY_GUIDANCE = 0x8,
 	_HELP_SET_CATEGORY_COUNT = 0x9
 };
 
-// Real names + values from the game's localized help data (infotxtzspell/InfoHelp1.txt,
-// "ENUM_HELP_SYSTEM_MESSAGE_SET"). HelpSystem::RunMessageSet() indexes a 0x14-stride
-// definition table at 0xbf0d68 by this value. The _FIRST/_LAST entries are the game's
-// own range sentinels (intentional duplicate values).
 enum HELP_SYSTEM_MESSAGE_SET
 {
 	HELP_SYSTEM_MESSAGE_SET_NONE = 0,
@@ -307,7 +303,7 @@ enum HELP_EVENT_TYPE
 	HELP_EVENT_TYPE_39 = 0x27,
 	HELP_EVENT_TYPE_40 = 0x28,
 	HELP_EVENT_TYPE_41 = 0x29,
-	HELP_EVENT_TYPE_42 = 0x2a,
+	HELP_EVENT_TYPE_HELP_QUERY = 0x2a,
 	HELP_EVENT_TYPE_43 = 0x2b,
 	HELP_EVENT_TYPE_44 = 0x2c,
 	HELP_EVENT_TYPE_45 = 0x2d,
@@ -666,17 +662,23 @@ public:
 	void GetStartAndEndTextForSet(HELP_SYSTEM_MESSAGE_SET set, unsigned long* start_text, unsigned long* end_text,
 	                              GameThingWithPos* thing);
 	// BW1W120 005c8b80 BW1M119 0135b8c0
-	uint32_t RunMessageSet(HELP_SYSTEM_MESSAGE_SET set, GameThingWithPos* thing);
+	bool32_t RunMessageSet(HELP_SYSTEM_MESSAGE_SET set, GameThingWithPos* thing);
 	// BW1W120 005c8c10 BW1M119 0135b820
-	uint32_t GetRandomTextFromSet(HELP_SYSTEM_MESSAGE_SET set);
+	unsigned long GetRandomTextFromSet(HELP_SYSTEM_MESSAGE_SET set);
 	// BW1W120 005c8c40 BW1M119 0135b770
-	uint32_t StopHelpScriptsForNewHelp();
+	bool32_t StopHelpScriptsForNewHelp();
 	// BW1W120 005c8c80 BW1M119 0135b710
-	uint32_t StopRunningScripts();
+	bool32_t StopRunningScripts();
+	// BW1W120 005c8c90 BW1M119 0135b660
+	bool32_t RunMessage(char* script);
 	// BW1W120 005c8ce0 BW1M119 0135b520
-	uint32_t RunMessage(unsigned long start_text, unsigned long end_text, char* script);
+	bool32_t RunMessage(unsigned long start_text, unsigned long end_text, char* script);
+	// BW1W120 005c8d90 BW1M119 null
+	bool32_t RunMessage(unsigned long start_text, unsigned long end_text, GameThingWithPos* thing, char* script);
+	// BW1W120 005c8f20 BW1M119 null
+	bool32_t HasTimeElapsedSinceLastMessage(float seconds) const;
 	// BW1W120 005c9490 BW1M119 inlined
-	uint32_t RunNotInterestedMessage();
+	bool32_t RunNotInterestedMessage();
 	// BW1W120 005c94a0 BW1M119 0135c210
 	void GetHelpQueryOnGameThingWithPos(GameThingWithPos* thing);
 	// BW1W120 005c9780 BW1M119 0135bf60

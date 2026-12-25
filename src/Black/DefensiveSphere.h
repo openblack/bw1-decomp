@@ -20,14 +20,16 @@ public:
 
 	// Override methods
 
+	// BW1W120 006d0ce0 BW1M119 01420620
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_DEFENSIVE_SPHERE; }
+#ifndef VERSION_BW1W100
 	// BW1W120 006d0cf0 BW1M119 01420660
-	virtual char* GetDebugText();
+	virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
+#endif
 	// BW1W120 00699cd0 BW1M119 01420a00
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 006d06b0 BW1M119 01487a50
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 006d0ce0 BW1M119 01420620
-	virtual uint32_t GetSaveType();
 	// BW1W120 006d0d50 BW1M119 0148ec10
 	virtual void FindIntersect(const LHPoint& from, const LHPoint& to, float radius, LHPoint* intersect);
 	// BW1W120 006d0d80 BW1M119 0148eba0
