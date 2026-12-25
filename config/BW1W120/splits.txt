@@ -1853,12 +1853,17 @@ Black/Living.cpp:
 	.data       start:0x00BF3A80 end:0x00BF3B14
 	.bss        start:0x00D20558 end:0x00D30888
 
-Black/LivingProjectile.cpp:
-	.text       start:0x005EF880 end:0x005F0EE0
-	.rdata      start:0x0092B620 end:0x0092B630
-	.CRT$XCU    start:0x009C6E0C end:0x009C6E1C align:4
-	.data       start:0x00BF3B14 end:0x00BF3B3C
+Black/LivingDance.cpp:
+	.text       start:0x005EF880 end:0x005EFD80
+	.rdata      start:0x0092B620 end:0x0092B628
+	.CRT$XCU    start:0x009C6E0C end:0x009C6E18 align:4
 	.bss        start:0x00D30888 end:0x00D30890
+
+Black/LivingProjectile.cpp:
+	.text       start:0x005EFD80 end:0x005F0EE0
+	.rdata      start:0x0092B628 end:0x0092B630
+	.CRT$XCU    start:0x009C6E18 end:0x009C6E1C align:4
+	.data       start:0x00BF3B14 end:0x00BF3B3C
 
 Black/LivingReaction.cpp:
 	.text       start:0x005F0EE0 end:0x005F2770

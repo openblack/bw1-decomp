@@ -3020,6 +3020,16 @@
 0x005EF406 padding_bytes d800e88895f6ffc21400  # LHNetBase
 0x005EF557 padding_bytes 1de2ff33e9a6feffff  # LHNetBase
 0x005EF796 padding_bytes c95e74058be9b7fdffff  # LHNetBase
+0x005F3343 copy_run 0x005CB894  # LivingDance
+0x005F336B copy_run 0x005F3343  # LivingDance
+0x005F3456 jmp_run 0x005F336B  # LivingDance
+0x005F3485 copy_run 0x005F3456  # LivingDance
+0x005F3924 copy_run 0x005F3485  # LivingProjectile
+0x005F3981 copy_run 0x005F3924  # LivingProjectile
+0x005F39D6 jmp_run 0x005F3981  # LivingProjectile
+0x005F3F7A jmp_run 0x005F39D6  # LivingProjectile
+0x005F481A jmp_run 0x005F3F76  # LivingProjectile
+0x005F4945 copy_run 0x005F4945  # LivingProjectile
 0x005F49A3 copy_run 0x005F4945  # LivingReaction
 0x005F49CB copy_run 0x005F49A3  # LivingReaction
 0x005F4A47 copy_run 0x005F49CB  # LivingReaction

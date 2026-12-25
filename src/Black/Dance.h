@@ -120,6 +120,8 @@ public:
 	uint32_t GetGameTurnsActiveFor();
 	// BW1W120 inlined BW1M119 inlined
 	uint32_t GetDuration() const { return Duration; }
+	// BW1W120 inlined BW1M119 inlined
+	GameThingWithPos* GetTarget() const;
 	// BW1W120 0050c460 BW1M119 012abe30
 	GDanceInfo* GetInfo();
 	// BW1W120 0050c340 BW1M119 012ac220
