@@ -6282,6 +6282,17 @@
 0x0075ED04 padding_bytes 00005ec2040033c05ec20400  # VillagerFarmer
 0x0075F028 padding_bytes 00b8010000005ec3  # VillagerFarmer
 0x0075F141 padding_bytes 1c85c975ba5f5e5d33c05b83c440c3  # VillagerFarmer
+0x0075F1A3 copy_run 0x0075F141  # VillagerFireman
+0x0075F541 copy_run 0x0075F1A3  # VillagerFireman
+0x0075F863 copy_run 0x0075F541  # VillagerFireman
+0x0075FA22 copy_run 0x0075F863  # VillagerFireman
+0x0075FB69 copy_run 0x0075FA22  # VillagerFireman
+0x0075FB9B call_rel32 0x004034F9  # VillagerFireman
+0x0075FD09 copy_run 0x0075FB9B  # VillagerFireman
+0x0075FDF3 jmp_run 0x0075FD09  # VillagerFireman
+0x0075FF4B call_rel32 0x004034F9  # VillagerFireman
+0x007601A9 copy_run 0x0075FF4B  # VillagerFireman
+0x007601D3 jmp_run 0x007601A9  # VillagerFireman
 0x00760713 padding_bytes 00000000b8010000e995ffffff  # VillagerFood
 0x00760764 padding_bytes 0d68a3a100d91dc0afe300c3  # VillagerFood
 0x00760976 padding_bytes b801000000e9e4fdffff  # VillagerFood
