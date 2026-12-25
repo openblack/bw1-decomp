@@ -455,7 +455,7 @@ void JoypadSpells::Draw()
 		{
 			LH3DColor boxColor(0, 0, 0, 0x60);
 			EditorIconBase::DrawBox(&boxRegion, &boxColor, LH3D_COLOR_CHANNEL_MAX, false);
-			LHRegion  barRegion = boxRegion;
+			LHRegion  barRegion = textRegion;
 			float     charged = min(Chants[type] / GMagicInfo::Infos[type]->GetChantsRequiredToCreate(), 1.0f);
 			LH3DColor barColor;
 			if (charged < 1.0f)
