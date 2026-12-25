@@ -10,6 +10,17 @@ uint32_t HelpSystem::StopRunningScripts()
 	return HelpSystem::StopHelpScriptsForNewHelp();
 }
 
+bool32_t HelpSystem::RunMessage(char* script)
+{
+	if (StopRunningScripts())
+	{
+		LastMessageTime = GGame::g_game->data.GetGameTurn();
+		GGame::g_game->script->StartScript(script);
+		return true;
+	}
+	return false;
+}
+
 uint32_t HelpSystem::RunMessage(unsigned long start_text, unsigned long end_text, char* script)
 {
 	if (start_text > end_text || !StopRunningScripts())

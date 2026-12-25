@@ -102,6 +102,21 @@ bool32_t Creature::LearnActionFromReaction(CREATURE_ACTION_LEARNING_TYPE type, u
 	return false;
 }
 
+#ifndef VERSION_BW1W100
+bool32_t Creature::LearnActionAndConsiderShowingLesson(CREATURE_ACTION_LEARNING_TYPE type, unsigned long action,
+                                                       void (Creature::*lesson)(CreatureBelief* belief, long data),
+                                                       CreatureBelief* belief)
+{
+	if (mind->ConsiderLearningAction(type, action))
+	{
+		mind->agenda.ForcedActionFunction = lesson;
+		mind->agenda.ForcedActionBelief = belief;
+		return true;
+	}
+	return false;
+}
+#endif // VERSION_BW1W100
+
 uint32_t Creature::StandardNumGameTurnsToReactFunction(GameThingWithPos* thing, uint32_t reaction, float distance)
 {
 	float maxDistance = GInfoArrays::ReactionInfos[reaction].MaxReactionDistance;
