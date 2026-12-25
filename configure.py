@@ -1997,8 +1997,7 @@ config.libs = [
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\mbtoupr.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\sehsupp.obj", progress_category="sdk"),
             LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\typname.obj", progress_category="sdk"),
-            # Creature Isle's is not the one of the libcmt.lib the rest of its CRT comes from.
-            LibObject(NonMatching, "libcmt", "build\\intel\\mt_obj\\undname.obj", progress_category="sdk"),
+            LibObject(Matching, "libcmt", "build\\intel\\mt_obj\\undname.obj", progress_category="sdk"),
         ],
     },
     {
