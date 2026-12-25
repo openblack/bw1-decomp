@@ -17,7 +17,7 @@ static float OneOverLogHalf = 1.0f / (float)log(0.5);
 static LHPoint ZeroPoint(0.0f, 0.0f, 0.0f);
 
 // UV size of one texel of a 256x256 texture.
-// BW1W120 008d86cc BW1M119 null
+// BW1W120 008d86cc BW1M119 015fb1d0
 static const float UVTextureScale = 1.0f / 256.0f;
 
 #include <Lionhead/LH3DLib/development/LH3DAnim.h>   /* For struct LH3DAnim */
@@ -1565,15 +1565,15 @@ static void ConvertToCameraFacingMatrix(LHMatrix* matrix)
 
 void SpellSeedGraphic::DrawSpellGraphic(Object* object, bool draw_now, bool selectable, unsigned char alpha)
 {
-	// BW1W120 008d86f0 BW1M119 null
+	// BW1W120 008d86f0 BW1M119 015fb1c8
 	static const float uvFrameSpeed = -15.0f;
-	// BW1W120 008d86f4 BW1M119 null
+	// BW1W120 008d86f4 BW1M119 015fb188
 	static const float pulseSpeed = 0.5f;
-	// BW1W120 008d86f8 BW1M119 null
+	// BW1W120 008d86f8 BW1M119 015fb1d4
 	static const float freezePulseSpeed = 0.35f;
 	// BW1W120 008d86fc BW1M119 016d44ac
 	static const float maxAlpha = 255.0f;
-	// BW1W120 008d8700 BW1M119 null
+	// BW1W120 008d8700 BW1M119 015fb18c
 	static const float spinSpeed = 2.0f;
 
 	bool32_t        onScreen = LH3DObject::g_b_last_on_screen;
