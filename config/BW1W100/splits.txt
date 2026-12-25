@@ -5033,7 +5033,7 @@ GameSpy/pinger/pingerMain.c:
 	.data       start:0x00B5CC84 end:0x00B5CC88
 	.bss        start:0x00ECC628 end:0x00ECC654
 
-lib/dxguid/dxguid.obj:
+dxguid/DXGuid7.c:
 	.rdata      start:0x008D9CA0 end:0x008D9D40 align:8
 
 Lionhead/LHLib/ver5.0/LHJpeg.cpp:

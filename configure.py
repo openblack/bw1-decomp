@@ -2152,6 +2152,9 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             # 1.30 took a later SDK's dxguid.lib, and 1.00's link kept only the GUIDs it used.
+            Object(Matching, "dxguid/DXGuid7.c", compiler_version=config.linker_version,
+                   cflags=["/MT", "/O2", "/Z7", "/I", f"build/compilers/{config.linker_version}/include"],
+                   progress_category="sdk"),
             Object(Matching, "dxguid/DXGuid8.c", compiler_version=msvc70_version,
                    cflags=["/MT", "/O2", "/Z7", "/I", f"build/compilers/{msvc70_version}/include"],
                    progress_category="sdk"),
