@@ -128,7 +128,11 @@ def layout(obj, directory, unit, deleting_destructor_slot):
                         relocations.append((offset, reference(obj.symbols[r.symbol_index]), r.type))
                 if slots:
                     raise ValueError(f"Unplaced relocations in {name}")
-                if not sec.bss:
+                if sec.bss:
+                    for offset in range(end - start):
+                        if offset not in occupied and (offset == 0 or offset - 1 in occupied):
+                            definitions[f"gap_02_{start + offset:08X}_data"] = (offset, index, 0, 3)
+                else:
                     for label, address in addresses.items():
                         if start <= address < end and address - start not in occupied:
                             definitions[label] = (address - start, index, 0, 3)
