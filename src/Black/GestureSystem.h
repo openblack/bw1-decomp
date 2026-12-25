@@ -18,7 +18,8 @@ struct LHCoord;
 struct LHRegion;
 struct LHRegionF;
 
-#define GESTURE_POSITION_EPSILON 0.0001f
+#define GESTURE_POSITION_EPSILON  0.0001f
+#define GESTURE_DRAW_MIN_DISTANCE 2.0f
 
 class GestureSystem : public Base
 {
@@ -125,13 +126,13 @@ public:
 	// BW1W120 0057c8f0 BW1M119 01334740
 	void RepeatPoint(LHCoord* screen_point);
 	// BW1W120 0057a9c0 BW1M119 null
-	void fn_0057A9C0(LHRegion* rect, long start, long end);
+	void DrawSamples(LHRegion* rect, long start, long end);
 	// BW1W120 0057b0e0 BW1M119 null
-	void fn_0057B0E0(LHRegion* rect, GestureSystemData* data);
+	void DrawGestureData(LHRegion* rect, GestureSystemData* data);
 	// BW1W120 0057b460 BW1M119 null
-	void fn_0057B460(LHRegion* rect);
+	void DrawResult(LHRegion* rect);
 	// BW1W120 0057b4b0 BW1M119 null
-	void fn_0057B4B0(LHRegion* rect);
+	void DrawScreenSamples(LHRegion* rect);
 };
 
 #endif /* BW1_DECOMP_GESTURE_SYSTEM_INCLUDED_H */
