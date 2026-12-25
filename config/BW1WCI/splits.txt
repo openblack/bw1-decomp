@@ -1042,18 +1042,21 @@ Black/DialogBoxSaveMessage.cpp:
 
 Black/Die.cpp:
 	.text       start:0x00528CB0 end:0x005294D0
+	.rdata      start:0x00906B74 end:0x00907514
+	.rdata$r    start:0x00A1C360 end:0x00A1C3C4 align:8
 	.data       start:0x00C59944 end:0x00C59964
 
 Black/Dolphin.cpp:
 	.text       start:0x005294D0 end:0x0052ADB0
+	.rdata      start:0x00907514 end:0x00908698
+	.rdata$r    start:0x00A1C3C8 end:0x00A1C48C align:8
 	.CRT$XCU    start:0x00A36544 end:0x00A36550 align:4
 	.data       start:0x00C59964 end:0x00C599E4
 	.bss        start:0x00D3E3A0 end:0x00D3E498
 
 Black/DrawingObject.cpp:
 	.text       start:0x0052ADB0 end:0x00531AF0
-	.rdata      start:0x00906B74 end:0x00908730
-	.rdata$r    start:0x00A1C360 end:0x00A1C48C
+	.rdata      start:0x00908698 end:0x00908730
 	.CRT$XCU    start:0x00A36550 end:0x00A36560 align:4
 	.data       start:0x00C599E4 end:0x00C59AC0
 	.bss        start:0x00D3E498 end:0x00D3E500
