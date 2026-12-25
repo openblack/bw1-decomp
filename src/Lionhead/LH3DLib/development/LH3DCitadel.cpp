@@ -238,7 +238,7 @@ bool32_t LH3DCitadel::ProcessAlignement()
 					LHPoint     position = vertex->position;
 					matrix.TransformPoint(position);
 					float altitude = LH3DIsland::GetAltitude(position);
-					vertex->position.y -= matrix._42 - altitude;
+					vertex->position.y -= matrix.GetPos().y - altitude;
 				}
 			}
 		}

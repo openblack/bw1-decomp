@@ -1551,8 +1551,8 @@ void HelpDude::ApplyWingsHover(bool32_t stable_wings, float dt, bool32_t play_so
 		identity.SetIdentity();
 		LH3DAnim::FinishTransform(BoneMatrices, Mesh, identity);
 		LH3DAnim::FinishTransform(BaseBoneMatrices, Mesh, identity);
-		float* bones = BoneMatrices->m;
-		float* base = BaseBoneMatrices->m;
+		float* bones = &BoneMatrices->GetVectorX().x;
+		float* base = &BaseBoneMatrices->GetVectorX().x;
 		for (int i = 0; i < BoneCount * (int)(sizeof(LHMatrix) / sizeof(float)); i++, bones++, base++)
 		{
 			*bones = (*base - *bones) * WingsBlend + *bones;
@@ -2305,9 +2305,9 @@ void HelpDude::Update1(float dt, bool32_t active, float min_z, bool32_t play_sou
 		static float s_PointWobble = 0.0f;
 		s_PointWobble += dt * 0.3f;
 		LHMatrix camera = LH3DTech::g_world_to_camera;
-		camera._41 = 0.0f;
-		camera._42 = 0.0f;
-		camera._43 = 0.0f;
+		camera.GetPos().x = 0.0f;
+		camera.GetPos().y = 0.0f;
+		camera.GetPos().z = 0.0f;
 		camera.SetInverse();
 		LHPoint target;
 		target = PointAt.GetCurrentValue();
@@ -2318,7 +2318,7 @@ void HelpDude::Update1(float dt, bool32_t active, float min_z, bool32_t play_sou
 		{
 			target.y = ground;
 		}
-		*(LHPoint*)&camera._41 = target;
+		camera.GetPos() = target;
 		Transform.SetBlend(Transform, camera, blend);
 		Transform.NormaliseMatrixOnly();
 		float pointScale = (blend * 3.0f + 1.0f) * GetHoverScale();
@@ -2564,12 +2564,12 @@ void HelpDude::Update1(float dt, bool32_t active, float min_z, bool32_t play_sou
 		{
 			target = PointAt.GetCurrentValue();
 		}
-		hand._41 += hand._11 * side;
-		hand._42 += hand._12 * side;
-		hand._43 += hand._13 * side;
-		hand._41 += hand._31 * forward;
-		hand._42 += hand._32 * forward;
-		hand._43 += hand._33 * forward;
+		hand.GetPos().x += hand.GetVectorX().x * side;
+		hand.GetPos().y += hand.GetVectorX().y * side;
+		hand.GetPos().z += hand.GetVectorX().z * side;
+		hand.GetPos().x += hand.GetVectorZ().x * forward;
+		hand.GetPos().y += hand.GetVectorZ().y * forward;
+		hand.GetPos().z += hand.GetVectorZ().z * forward;
 		LHPoint finger = hand.GetPos();
 		float   x;
 		float   y;
@@ -3039,7 +3039,8 @@ void HelpDude::ApplyEyelidMovement(EyePositions& eyes)
 void HelpDude::FinishAnimStack(LHMatrix& transform)
 {
 	LH3DAnim::FinishTransform(BoneMatrices, Mesh, transform);
-	Object->SetPosition(LHPoint(BoneMatrices->_41, BoneMatrices->_42, BoneMatrices->_43), 0.0f, 1.0f);
+	Object->SetPosition(LHPoint(BoneMatrices->GetPos().x, BoneMatrices->GetPos().y, BoneMatrices->GetPos().z), 0.0f,
+	                    1.0f);
 	Object->SetMesh(Mesh, NULL, NULL);
 	Object->BoneMatrices = BoneMatrices;
 }
@@ -3167,9 +3168,12 @@ void HelpDude::Draw(bool deferred)
 		const LHPoint&  offset = GlowOffset;
 		const LHMatrix& matrix = Object->matrix;
 		LHPoint         glowPos;
-		glowPos.x = offset.x * matrix.m[0] + offset.y * matrix.m[3] + offset.z * matrix.m[6] + matrix.m[9];
-		glowPos.y = offset.x * matrix.m[1] + offset.y * matrix.m[4] + offset.z * matrix.m[7] + matrix.m[10];
-		glowPos.z = offset.x * matrix.m[2] + offset.y * matrix.m[5] + offset.z * matrix.m[8] + matrix.m[11];
+		glowPos.x = offset.x * matrix.GetVectorX().x + offset.y * matrix.GetVectorY().x +
+		            offset.z * matrix.GetVectorZ().x + matrix.GetPos().x;
+		glowPos.y = offset.x * matrix.GetVectorX().y + offset.y * matrix.GetVectorY().y +
+		            offset.z * matrix.GetVectorZ().y + matrix.GetPos().y;
+		glowPos.z = offset.x * matrix.GetVectorX().z + offset.y * matrix.GetVectorY().z +
+		            offset.z * matrix.GetVectorZ().z + matrix.GetPos().z;
 		GlowSprite->pos = glowPos;
 		GlowSprite->colour = colour;
 		static int s_GlowTime = 0;
@@ -3854,7 +3858,7 @@ int HelpDude::PlaySoundFX(int anim, float time, LH_AudioBank* bank)
 		if (info->Sounds[i].Time >= last || (end >= 1.0f && end - 1.0f > info->Sounds[i].Time))
 		{
 			LHPoint camera = *LH3DTech::GetCameraPosition();
-			LHPoint pos(Transform._41, Transform._42, Transform._43);
+			LHPoint pos(Transform.GetPos().x, Transform.GetPos().y, Transform.GetPos().z);
 			float   dx = camera.x - pos.x;
 			float   dy = camera.y - pos.y;
 			float   dz = camera.z - pos.z;

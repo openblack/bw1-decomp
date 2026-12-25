@@ -251,8 +251,8 @@ void RequestChangeTexture(LH3DObject* object)
 		LH3DBoundingBox& box = object->GetMesh()->GetBoundingBox();
 		box.unknown = 0;
 		LHMatrix matrix = object->matrix;
-		float    y = -object->matrix._42;
-		matrix._42 += y;
+		float    y = -object->matrix.GetPos().y;
+		matrix.GetPos().y += y;
 		for (int i = 0; i < 8; i++)
 		{
 			LHPoint corner;

@@ -3536,19 +3536,19 @@ void CameraModeNew3::Update()
 	up = forward ^ side;
 	up.FastNormalizeInline();
 	LHMatrix matrix;
-	matrix._41 = originDest.x;
-	matrix._42 = originDest.y;
-	matrix._43 = originDest.z;
+	matrix.GetPos().x = originDest.x;
+	matrix.GetPos().y = originDest.y;
+	matrix.GetPos().z = originDest.z;
 	float margin = CameraExclusion::Margin;
-	matrix._11 = margin * side.x;
-	matrix._12 = margin * side.y;
-	matrix._13 = margin * side.z;
-	matrix._21 = margin * up.x;
-	matrix._22 = margin * up.y;
-	matrix._23 = margin * up.z;
-	matrix._31 = margin * forward.x;
-	matrix._32 = margin * forward.y;
-	matrix._33 = margin * forward.z;
+	matrix.GetVectorX().x = margin * side.x;
+	matrix.GetVectorX().y = margin * side.y;
+	matrix.GetVectorX().z = margin * side.z;
+	matrix.GetVectorY().x = margin * up.x;
+	matrix.GetVectorY().y = margin * up.y;
+	matrix.GetVectorY().z = margin * up.z;
+	matrix.GetVectorZ().x = margin * forward.x;
+	matrix.GetVectorZ().y = margin * forward.y;
+	matrix.GetVectorZ().z = margin * forward.z;
 	if (CameraExclusion::UseExclusions)
 	{
 		for (CameraExclusion* exclusion = NearbyExclusions; exclusion != NULL; exclusion = exclusion->NextNearby)

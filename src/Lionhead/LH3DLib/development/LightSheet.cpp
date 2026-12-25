@@ -53,9 +53,12 @@ LH3DOrientSprite* __fastcall LH3DOrientSprite::Create(long count, bool32_t use_m
 
 static inline void TransformOrientSpriteToClipping(Vertex3D* out, const LHPoint* in, const LHMatrix* matrix)
 {
-	out->x = in->x * matrix->_11 + (in->y * matrix->_21) + (in->z * matrix->_31) + matrix->_41;
-	out->y = in->x * matrix->_12 + in->y * matrix->_22 + in->z * matrix->_32 + matrix->_42;
-	out->rhw = in->x * matrix->_13 + in->y * matrix->_23 + in->z * matrix->_33 + matrix->_43;
+	out->x = in->x * matrix->GetVectorX().x + (in->y * matrix->GetVectorY().x) + (in->z * matrix->GetVectorZ().x) +
+	         matrix->GetPos().x;
+	out->y = in->x * matrix->GetVectorX().y + in->y * matrix->GetVectorY().y + in->z * matrix->GetVectorZ().y +
+	         matrix->GetPos().y;
+	out->rhw = in->x * matrix->GetVectorX().z + in->y * matrix->GetVectorY().z + in->z * matrix->GetVectorZ().z +
+	           matrix->GetPos().z;
 }
 
 void LH3DOrientSprite::Draw()

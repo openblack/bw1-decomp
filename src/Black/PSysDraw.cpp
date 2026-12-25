@@ -372,9 +372,9 @@ void RenderParticleMist::DrawAt(const DrawData& data)
 	{
 		Mist->Scale = data.DrawPos->Scale;
 		const LHMatrix* matrix = &data.DrawPos->Transform;
-		if (TakeRatioFromMatrix && (float)fabs(matrix->_11) > PARTICLE_MIST_MIN_MATRIX_SCALE)
+		if (TakeRatioFromMatrix && (float)fabs(matrix->GetVectorX().x) > PARTICLE_MIST_MIN_MATRIX_SCALE)
 		{
-			Mist->Ratio = matrix->_22 / matrix->_11;
+			Mist->Ratio = matrix->GetVectorY().y / matrix->GetVectorX().x;
 		}
 		LH3DColor topColour = LH3DSky::topcol;
 		topColour.a = LH3D_COLOR_OPAQUE;
@@ -524,7 +524,7 @@ void Particle3DSprite::DrawAt(const DrawData& data)
 		}
 		if (!IgnoreRotation && PSysGlobal::RotateSprites)
 		{
-			Sprite->SetRotation(atan2(data.DrawPos->Transform._13, data.DrawPos->Transform._11));
+			Sprite->SetRotation(atan2(data.DrawPos->Transform.GetVectorX().z, data.DrawPos->Transform.GetVectorX().x));
 		}
 		LHPoint pos = data.DrawPos->Transform.GetPos();
 		if (CentreAtBase)

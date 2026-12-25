@@ -2208,7 +2208,7 @@ int CreatureAgenda::ConstructSubActionsForBuildHome(unsigned long param_1)
 {
 	LHMatrix matrix;
 	creature->HomeObject->GetExtraPos(creature->HomeBuildingObjects.count, &matrix);
-	LHPoint pos(matrix._41, matrix._42, matrix._43);
+	LHPoint pos(matrix.GetPos().x, matrix.GetPos().y, matrix.GetPos().z);
 	pos.y = LH3DIsland::GetAltitude(pos);
 	LHPoint homePos;
 	GLandscape::ConvertMapCoordToLandscapePoint(creature->HomePos, homePos);

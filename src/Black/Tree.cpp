@@ -278,10 +278,11 @@ void Tree::Draw()
 		FlyingObjects* flying = &FlyingObjects::Getg_list()[DrawIndex];
 		Game3DObject*  object = Game3dObject;
 		float          scale = GetScale();
-		if (flying->Pos.y <= scale * object->GetMesh()->GetBoundingBox().size.y * 2.0f + Game3dObject->matrix._42)
+		if (flying->Pos.y <=
+		    scale * object->GetMesh()->GetBoundingBox().size.y * 2.0f + Game3dObject->matrix.GetPos().y)
 		{
 			LHPoint flyingPos = flying->Pos;
-			flyingPos.y = Game3dObject->matrix._42;
+			flyingPos.y = Game3dObject->matrix.GetPos().y;
 			float distance = LH3DMath::GetDistance(&flyingPos, &Game3dObject->matrix.GetPos());
 			float radius = flying->Radius;
 			if (distance < radius)

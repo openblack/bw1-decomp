@@ -16,9 +16,10 @@ float PhysOb::MaximumVelocity = PHYS_OB_MAXIMUM_VELOCITY;
 // BW1W120 inlined BW1M119 inlined
 inline void __fastcall InverseTransformVector(const LHMatrix& matrix, LHPoint& result, const LHPoint& vector)
 {
-	result.x = vector.x * matrix.m[0] + vector.y * matrix.m[1] + vector.z * matrix.m[2];
-	result.y = vector.x * matrix.m[3] + vector.y * matrix.m[4] + vector.z * matrix.m[5];
-	result.z = vector.x * matrix.m[6] + vector.y * matrix.m[7] + vector.z * matrix.m[8];
+	const float* m = &matrix.GetVectorX().x;
+	result.x = vector.x * m[0] + vector.y * m[1] + vector.z * m[2];
+	result.y = vector.x * m[3] + vector.y * m[4] + vector.z * m[5];
+	result.z = vector.x * m[6] + vector.y * m[7] + vector.z * m[8];
 }
 
 void PhysOb::DeInitialise()
@@ -88,15 +89,15 @@ void PhysOb::SetUpMoi()
 		{
 			v->RestDistance = v->Distance = v->Pos.GetNorme();
 			LHPoint& p = v->Pos;
-			InertiaTensor.m[0] += (p.y * p.y + p.z * p.z) * massPerVertex;
-			InertiaTensor.m[1] -= p.x * p.y * massPerVertex;
-			InertiaTensor.m[3] -= p.x * p.y * massPerVertex;
-			InertiaTensor.m[4] += (p.x * p.x + p.z * p.z) * massPerVertex;
-			InertiaTensor.m[2] -= p.x * p.z * massPerVertex;
-			InertiaTensor.m[6] -= p.x * p.z * massPerVertex;
-			InertiaTensor.m[8] += (p.x * p.x + p.y * p.y) * massPerVertex;
-			InertiaTensor.m[5] -= p.x * p.z * massPerVertex;
-			InertiaTensor.m[7] -= p.y * p.z * massPerVertex;
+			InertiaTensor.GetVectorX().x += (p.y * p.y + p.z * p.z) * massPerVertex;
+			InertiaTensor.GetVectorX().y -= p.x * p.y * massPerVertex;
+			InertiaTensor.GetVectorY().x -= p.x * p.y * massPerVertex;
+			InertiaTensor.GetVectorY().y += (p.x * p.x + p.z * p.z) * massPerVertex;
+			InertiaTensor.GetVectorX().z -= p.x * p.z * massPerVertex;
+			InertiaTensor.GetVectorZ().x -= p.x * p.z * massPerVertex;
+			InertiaTensor.GetVectorZ().z += (p.x * p.x + p.y * p.y) * massPerVertex;
+			InertiaTensor.GetVectorY().z -= p.x * p.z * massPerVertex;
+			InertiaTensor.GetVectorZ().y -= p.y * p.z * massPerVertex;
 			v++;
 		}
 		InverseInertiaTensor.SetInverse(InertiaTensor);

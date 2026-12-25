@@ -148,16 +148,18 @@ PhysicsObject* PhysicsObject::AddObject(Object* object, const LHPoint& velocity,
 	object->SetUpPhysOb(&physics->Physics);
 	LHPoint spin;
 
-	spin.x = physics->Physics.InertiaTensor.m[0] * angular_velocity.x +
-	         (physics->Physics.InertiaTensor.m[3] * angular_velocity.y +
-	          physics->Physics.InertiaTensor.m[6] * angular_velocity.z) +
-	         physics->Physics.InertiaTensor.m[9];
-	spin.y = physics->Physics.InertiaTensor.m[1] * angular_velocity.x +
-	         physics->Physics.InertiaTensor.m[4] * angular_velocity.y +
-	         physics->Physics.InertiaTensor.m[7] * angular_velocity.z + physics->Physics.InertiaTensor.m[10];
-	spin.z = physics->Physics.InertiaTensor.m[2] * angular_velocity.x +
-	         physics->Physics.InertiaTensor.m[5] * angular_velocity.y +
-	         physics->Physics.InertiaTensor.m[8] * angular_velocity.z + physics->Physics.InertiaTensor.m[11];
+	spin.x = physics->Physics.InertiaTensor.GetVectorX().x * angular_velocity.x +
+	         (physics->Physics.InertiaTensor.GetVectorY().x * angular_velocity.y +
+	          physics->Physics.InertiaTensor.GetVectorZ().x * angular_velocity.z) +
+	         physics->Physics.InertiaTensor.GetPos().x;
+	spin.y = physics->Physics.InertiaTensor.GetVectorX().y * angular_velocity.x +
+	         physics->Physics.InertiaTensor.GetVectorY().y * angular_velocity.y +
+	         physics->Physics.InertiaTensor.GetVectorZ().y * angular_velocity.z +
+	         physics->Physics.InertiaTensor.GetPos().y;
+	spin.z = physics->Physics.InertiaTensor.GetVectorX().z * angular_velocity.x +
+	         physics->Physics.InertiaTensor.GetVectorY().z * angular_velocity.y +
+	         physics->Physics.InertiaTensor.GetVectorZ().z * angular_velocity.z +
+	         physics->Physics.InertiaTensor.GetPos().z;
 	TransformVector(physics->Physics.Matrix, physics->Physics.AngularVelocity, spin);
 	physics->Physics.Velocity = velocity;
 	if (physics->Physics.Velocity.GetNormeSq() > PhysOb::MaximumVelocity * PhysOb::MaximumVelocity)
@@ -1068,8 +1070,9 @@ void PhysicsObject::DrawAllUnderWater()
 			else
 				mesh->matrix = PredictionMatrices[NumPredictionFrames];
 			mesh->matrix.NormaliseMatrixOnly();
+			float* m = &mesh->matrix.GetVectorX().x;
 			for (int j = 0; j < 9; j++)
-				mesh->matrix.m[j] *= PredictionPhysOb.Scale;
+				m[j] *= PredictionPhysOb.Scale;
 			LHPoint centre;
 			TransformVector(mesh->matrix, centre, PredictionPhysOb.CentreOfMass);
 			mesh->matrix.GetPos() -= centre;

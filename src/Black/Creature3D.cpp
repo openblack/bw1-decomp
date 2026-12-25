@@ -1090,12 +1090,12 @@ bool32_t LH3DCreature::ThrowAtPointGivenTime(LHPoint& pos, float time)
 long LH3DCreature::FindMirrorBone(long bone)
 {
 	LHMatrix* matrices = BaseMatrices;
-	LHPoint   pos(matrices[bone]._41, matrices[bone]._42, matrices[bone]._43);
+	LHPoint   pos(matrices[bone].GetPos().x, matrices[bone].GetPos().y, matrices[bone].GetPos().z);
 	long      mirror = -1;
 	float     best = 100.0f;
 	for (long i = 0; i < NumBoneMatrices; i++)
 	{
-		LHPoint mirrored(-matrices[i]._41, matrices[i]._42, matrices[i]._43);
+		LHPoint mirrored(-matrices[i].GetPos().x, matrices[i].GetPos().y, matrices[i].GetPos().z);
 		float   distance = mirrored.GetRange(pos);
 		if (distance < best)
 		{
@@ -1143,12 +1143,12 @@ void LH3DCreature::AddEvilGoodSparkles()
 		unsigned long colour;
 		for (int i = 0; i < 3.0f; i++)
 		{
-			float         x = (int)(GRand::LocalRand(101) - 50) * 0.02f;
-			float         y = (int)(GRand::LocalRand(101) - 50) * 0.02f;
-			float         z = (int)(GRand::LocalRand(101) - 50) * 0.02f;
-			float         scale = GetStandingHeight() * 0.05f;
-			LHMatrix*     matrix = &SafeBuffer0[GRand::LocalRand(NumBoneMatrices)];
-			LHPoint       pos(matrix->_41 + x * scale, matrix->_42 + y * scale, matrix->_43 + z * scale);
+			float     x = (int)(GRand::LocalRand(101) - 50) * 0.02f;
+			float     y = (int)(GRand::LocalRand(101) - 50) * 0.02f;
+			float     z = (int)(GRand::LocalRand(101) - 50) * 0.02f;
+			float     scale = GetStandingHeight() * 0.05f;
+			LHMatrix* matrix = &SafeBuffer0[GRand::LocalRand(NumBoneMatrices)];
+			LHPoint pos(matrix->GetPos().x + x * scale, matrix->GetPos().y + y * scale, matrix->GetPos().z + z * scale);
 			unsigned long alpha = (unsigned long)(EvilGood * 32.0f) << 24;
 			switch (GRand::LocalRand(6))
 			{
@@ -1191,7 +1191,7 @@ void LH3DCreature::AddEvilGoodSparkles()
 			float     z = (int)(GRand::LocalRand(101) - 50) * 0.02f;
 			float     scale = GetStandingHeight() * 0.05f;
 			LHMatrix* matrix = &SafeBuffer0[GRand::LocalRand(NumBoneMatrices)];
-			LHPoint   pos(matrix->_41 + x * scale, matrix->_42 + y * scale, matrix->_43 + z * scale);
+			LHPoint pos(matrix->GetPos().x + x * scale, matrix->GetPos().y + y * scale, matrix->GetPos().z + z * scale);
 			switch (GRand::LocalRand(6))
 			{
 			case 0:
@@ -1919,13 +1919,13 @@ void LH3DCreature::PlayASoundEffect(long param_1, long param_2, bool param_3)
 			LHMatrix* matrix = &matrices[RightFoot];
 			LHMatrix* mirror = &matrices[GetMirrorBone(RightFoot)];
 			bool32_t  left = false;
-			if (mirror->_42 < matrix->_42)
+			if (mirror->GetPos().y < matrix->GetPos().y)
 			{
 				left = true;
 				matrix = mirror;
 			}
 			LHPoint origin(0.0f, 0.0f, 0.0f);
-			LHPoint axis(matrix->_11, matrix->_21, matrix->_31);
+			LHPoint axis(matrix->GetVectorX().x, matrix->GetVectorY().x, matrix->GetVectorZ().x);
 			LH3DMath::GetYAngle(&origin, &axis);
 			float yAngle;
 			float xAngle;
@@ -1936,7 +1936,7 @@ void LH3DCreature::PlayASoundEffect(long param_1, long param_2, bool param_3)
 			{
 				type = creature->GetInfo()->CreatureType;
 			}
-			LHPoint footPos(matrix->_41, matrix->_42, matrix->_43);
+			LHPoint footPos(matrix->GetPos().x, matrix->GetPos().y, matrix->GetPos().z);
 			LH3DWetFeet::Add(&footPos, yAngle + 3.1415927f, Size1 * 4.0f, type, left);
 			if (footPos.y < 1.0f)
 			{
@@ -3468,9 +3468,12 @@ bool32_t LH3DCreature::CheckKeepInArenaRule()
 			LHMatrix rotation;
 			rotation.SetRotationY(-Heading);
 			ForcedArenaStep = true;
-			LHPoint local;
-			local.x = toCentre.x * rotation._11 + toCentre.y * rotation._21 + toCentre.z * rotation._31;
-			local.z = toCentre.x * rotation._13 + toCentre.y * rotation._23 + toCentre.z * rotation._33;
+			LHPoint  local;
+			LHPoint& rowX = rotation.GetVectorX();
+			LHPoint& rowY = rotation.GetVectorY();
+			LHPoint& rowZ = rotation.GetVectorZ();
+			local.x = toCentre.x * rowX.x + toCentre.y * rowY.x + toCentre.z * rowZ.x;
+			local.z = toCentre.x * rowX.z + toCentre.y * rowY.z + toCentre.z * rowZ.z;
 			if (1.5f * (float)fabs(local.x) > (float)fabs(local.z))
 			{
 				if (local.x < 0.0f)
@@ -5141,7 +5144,7 @@ void LH3DCreature::DoFightActionAction()
 			CycleAnim[0]->FillBuffer(SafeBuffer1, GetMesh(), BaseMatrices, InverseBaseMatrices, oldTime, frame, NULL,
 			                         true);
 			LH3DAnim::FinishTransform(SafeBuffer1, GetMesh(), positionMatrix);
-			LHPoint start(bone->_41, bone->_42, bone->_43);
+			LHPoint start(bone->GetPos().x, bone->GetPos().y, bone->GetPos().z);
 			long    step = AnimTimeInc / 30;
 			bool    noHit = true;
 			LHPoint hitPos;
@@ -5157,7 +5160,7 @@ void LH3DCreature::DoFightActionAction()
 				                         true);
 				LH3DAnim::FinishTransform(SafeBuffer1, GetMesh(), positionMatrix);
 				LHPoint prev = start;
-				start.Set(bone->_41, bone->_42, bone->_43);
+				start.Set(bone->GetPos().x, bone->GetPos().y, bone->GetPos().z);
 				LHPoint velocity(0.0f, 0.0f, 0.0f);
 				float   scale = CurrentAnim == C_FIGHT_ATTACK_SPECIAL ? 2.0f : 1.0f;
 				AddLiquidParticle(start, velocity, 0x30ffffff, scale * Size1 * 2.0f, 4);
@@ -5893,41 +5896,41 @@ void LH3DCreature::UpdateHeldObjects3Angles()
 	matrix.NormaliseMatrixOnly();
 	float scale = HeldObject->GetScale();
 	// Scaled column by column (the translation row too).
-	matrix._11 *= scale;
-	matrix._21 *= scale;
-	matrix._31 *= scale;
-	matrix._41 *= scale;
-	matrix._12 *= scale;
-	matrix._22 *= scale;
-	matrix._32 *= scale;
-	matrix._42 *= scale;
-	matrix._13 *= scale;
-	matrix._23 *= scale;
-	matrix._33 *= scale;
-	matrix._43 *= scale;
+	matrix.GetVectorX().x *= scale;
+	matrix.GetVectorY().x *= scale;
+	matrix.GetVectorZ().x *= scale;
+	matrix.GetPos().x *= scale;
+	matrix.GetVectorX().y *= scale;
+	matrix.GetVectorY().y *= scale;
+	matrix.GetVectorZ().y *= scale;
+	matrix.GetPos().y *= scale;
+	matrix.GetVectorX().z *= scale;
+	matrix.GetVectorY().z *= scale;
+	matrix.GetVectorZ().z *= scale;
+	matrix.GetPos().z *= scale;
 	// Swap the Y and Z axes (the Mac's GetVectorY/GetVectorZ rows). The temporary is assigned, not
 	// copy-constructed: LHPoint's copy constructor copies member-wise and lets cl6 forward the scaled values.
 	LHPoint temp;
-	temp = *(LHPoint*)&matrix._31;
-	*(LHPoint*)&matrix._31 = *(LHPoint*)&matrix._21;
-	*(LHPoint*)&matrix._21 = temp;
+	temp = matrix.GetVectorZ();
+	matrix.GetVectorZ() = matrix.GetVectorY();
+	matrix.GetVectorY() = temp;
 	if (UseLeftHand)
 	{
-		matrix._21 = -matrix._21;
-		matrix._22 = -matrix._22;
-		matrix._23 = -matrix._23;
-		matrix._11 = -matrix._11;
-		matrix._12 = -matrix._12;
-		matrix._13 = -matrix._13;
+		matrix.GetVectorY().x = -matrix.GetVectorY().x;
+		matrix.GetVectorY().y = -matrix.GetVectorY().y;
+		matrix.GetVectorY().z = -matrix.GetVectorY().z;
+		matrix.GetVectorX().x = -matrix.GetVectorX().x;
+		matrix.GetVectorX().y = -matrix.GetVectorX().y;
+		matrix.GetVectorX().z = -matrix.GetVectorX().z;
 	}
 	else
 	{
-		matrix._31 = -matrix._31;
-		matrix._32 = -matrix._32;
-		matrix._33 = -matrix._33;
-		matrix._11 = -matrix._11;
-		matrix._12 = -matrix._12;
-		matrix._13 = -matrix._13;
+		matrix.GetVectorZ().x = -matrix.GetVectorZ().x;
+		matrix.GetVectorZ().y = -matrix.GetVectorZ().y;
+		matrix.GetVectorZ().z = -matrix.GetVectorZ().z;
+		matrix.GetVectorX().x = -matrix.GetVectorX().x;
+		matrix.GetVectorX().y = -matrix.GetVectorX().y;
+		matrix.GetVectorX().z = -matrix.GetVectorX().z;
 	}
 	float x;
 	float y;
@@ -6715,7 +6718,7 @@ void LH3DCreature::GetEyePoint(long eye, LHPoint* position, LHPoint* normal)
 	else
 	{
 		LHMatrix* head = &SafeBuffer0[HeadBone];
-		position->Set(head->_41, head->_42, head->_43);
+		position->Set(head->GetPos().x, head->GetPos().y, head->GetPos().z);
 		normal->Set(0.0f, -1.0f, 0.0f);
 	}
 }
@@ -6730,7 +6733,7 @@ void LH3DCreature::GetLipPoint(LHPoint* result)
 	else
 	{
 		LHMatrix* head = &GetSafeBuffer()[HeadBone];
-		result->Set(head->_41, head->_42, head->_43);
+		result->Set(head->GetPos().x, head->GetPos().y, head->GetPos().z);
 	}
 }
 
@@ -6744,7 +6747,7 @@ void LH3DCreature::GetVomPoint(LHPoint* result)
 	else
 	{
 		LHMatrix* head = &GetSafeBuffer()[HeadBone];
-		result->Set(head->_41, head->_42, head->_43);
+		result->Set(head->GetPos().x, head->GetPos().y, head->GetPos().z);
 	}
 }
 
@@ -6756,39 +6759,39 @@ void LH3DCreature::FillHeldObjectMatrix(LHMatrix* matrices)
 		matrix.NormaliseMatrixOnly();
 		float scale = HeldObject->GetScale();
 		// Scaled column by column (the translation row too), as in UpdateHeldObjects3Angles.
-		matrix._11 *= scale;
-		matrix._21 *= scale;
-		matrix._31 *= scale;
-		matrix._41 *= scale;
-		matrix._12 *= scale;
-		matrix._22 *= scale;
-		matrix._32 *= scale;
-		matrix._42 *= scale;
-		matrix._13 *= scale;
-		matrix._23 *= scale;
-		matrix._33 *= scale;
-		matrix._43 *= scale;
+		matrix.GetVectorX().x *= scale;
+		matrix.GetVectorY().x *= scale;
+		matrix.GetVectorZ().x *= scale;
+		matrix.GetPos().x *= scale;
+		matrix.GetVectorX().y *= scale;
+		matrix.GetVectorY().y *= scale;
+		matrix.GetVectorZ().y *= scale;
+		matrix.GetPos().y *= scale;
+		matrix.GetVectorX().z *= scale;
+		matrix.GetVectorY().z *= scale;
+		matrix.GetVectorZ().z *= scale;
+		matrix.GetPos().z *= scale;
 		LHPoint temp;
-		temp = *(LHPoint*)&matrix._31;
-		*(LHPoint*)&matrix._31 = *(LHPoint*)&matrix._21;
-		*(LHPoint*)&matrix._21 = temp;
+		temp = matrix.GetVectorZ();
+		matrix.GetVectorZ() = matrix.GetVectorY();
+		matrix.GetVectorY() = temp;
 		if (UseLeftHand)
 		{
-			matrix._21 = -matrix._21;
-			matrix._22 = -matrix._22;
-			matrix._23 = -matrix._23;
-			matrix._11 = -matrix._11;
-			matrix._12 = -matrix._12;
-			matrix._13 = -matrix._13;
+			matrix.GetVectorY().x = -matrix.GetVectorY().x;
+			matrix.GetVectorY().y = -matrix.GetVectorY().y;
+			matrix.GetVectorY().z = -matrix.GetVectorY().z;
+			matrix.GetVectorX().x = -matrix.GetVectorX().x;
+			matrix.GetVectorX().y = -matrix.GetVectorX().y;
+			matrix.GetVectorX().z = -matrix.GetVectorX().z;
 		}
 		else
 		{
-			matrix._31 = -matrix._31;
-			matrix._32 = -matrix._32;
-			matrix._33 = -matrix._33;
-			matrix._11 = -matrix._11;
-			matrix._12 = -matrix._12;
-			matrix._13 = -matrix._13;
+			matrix.GetVectorZ().x = -matrix.GetVectorZ().x;
+			matrix.GetVectorZ().y = -matrix.GetVectorZ().y;
+			matrix.GetVectorZ().z = -matrix.GetVectorZ().z;
+			matrix.GetVectorX().x = -matrix.GetVectorX().x;
+			matrix.GetVectorX().y = -matrix.GetVectorX().y;
+			matrix.GetVectorX().z = -matrix.GetVectorX().z;
 		}
 		if (HeldObject && HeldObject->Game3dObject)
 		{
@@ -6797,9 +6800,9 @@ void LH3DCreature::FillHeldObjectMatrix(LHMatrix* matrices)
 			LHPoint graspPoint;
 			LH3DAnim::GetGraspPoint(matrices, meshes[CurrentMesh], graspPoint, hand);
 			// Hang the object below the hand along the (swapped) Y axis.
-			LHPoint offset = *(LHPoint*)&matrix._21;
+			LHPoint offset = matrix.GetVectorY();
 			offset.SetSize(HeldObject->GetHeight() * HeldObject->GetHoldLoweringMultiplier());
-			*(LHPoint*)&HeldObject->Game3dObject->matrix._41 = graspPoint - offset;
+			HeldObject->Game3dObject->matrix.GetPos() = graspPoint - offset;
 		}
 	}
 }

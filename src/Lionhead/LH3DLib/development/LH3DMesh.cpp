@@ -1161,12 +1161,12 @@ void LH3DMesh::CalculateShadow(LHMatrix* matrix, TShadowInfo* shadow)
 	SoftTri::CLIPY = LH3D_MESH_SHADOW_CLIP_Y;
 	{
 		LHPoint direction;
-		direction.x = matrix->_41 - shadow->Light.x;
-		direction.y = matrix->_42 - shadow->Light.y;
-		direction.z = matrix->_43 - shadow->Light.z;
+		direction.x = matrix->GetPos().x - shadow->Light.x;
+		direction.y = matrix->GetPos().y - shadow->Light.y;
+		direction.z = matrix->GetPos().z - shadow->Light.z;
 		shadow->Direction = direction;
 	}
-	shadow->GroundHeight = matrix->_42;
+	shadow->GroundHeight = matrix->GetPos().y;
 	shadow->MinX = shadow->MinZ = LH3D_MESH_SHADOW_FAR;
 	shadow->MaxX = shadow->MaxZ = -LH3D_MESH_SHADOW_FAR;
 	shadow->MinDepth = LH3D_MESH_SHADOW_FAR;

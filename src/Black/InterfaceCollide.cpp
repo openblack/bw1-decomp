@@ -91,12 +91,13 @@ bool32_t GInterface::SendObjectDrawCollision(Object* object, float distance, LH3
 					const float     x = centre.x;
 					const float     y = centre.y;
 					const float     z = centre.z;
-					centre.x = matrix.m[0] * x + matrix.m[3] * y + matrix.m[6] * z + matrix.m[9];
-					const float yFromX = matrix.m[1] * x;
-					centre.y = yFromX + matrix.m[4] * y + matrix.m[7] * z + matrix.m[10];
-					const float zFromY = matrix.m[5] * y;
-					const float zFromX = matrix.m[2] * x;
-					centre.z = zFromX + zFromY + matrix.m[8] * z + matrix.m[11];
+					centre.x = matrix.GetVectorX().x * x + matrix.GetVectorY().x * y + matrix.GetVectorZ().x * z +
+					           matrix.GetPos().x;
+					const float yFromX = matrix.GetVectorX().y * x;
+					centre.y = yFromX + matrix.GetVectorY().y * y + matrix.GetVectorZ().y * z + matrix.GetPos().y;
+					const float zFromY = matrix.GetVectorY().z * y;
+					const float zFromX = matrix.GetVectorX().z * x;
+					centre.z = zFromX + zFromY + matrix.GetVectorZ().z * z + matrix.GetPos().z;
 					radius = box->DiagonalLength * lh3d_object->scale;
 				}
 				else

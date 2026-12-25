@@ -337,7 +337,7 @@ void AnimatedStatic::Draw()
 					float     offset = height * i - GATE_STONE_RISE_SCALE * height * progress;
 					GateStones[i]->matrix = Game3dObject->matrix;
 					LH3DMesh* mesh = Game3dObject->GetMesh();
-					GateStones[i]->matrix._42 +=
+					GateStones[i]->matrix.GetPos().y +=
 						mesh->BoundingBox.size.y * 2.0f + offset - ANIMATED_STATIC_GATE_STONE_SINK;
 					GateStones[i]->AddForDrawing(NULL);
 				}
@@ -352,7 +352,7 @@ void AnimatedStatic::Draw()
 					float height = i * GateStones[i]->GetMesh()->BoundingBox.size.y * 2.0f;
 					GateStones[i]->matrix = Game3dObject->matrix;
 					LH3DMesh* mesh = Game3dObject->GetMesh();
-					GateStones[i]->matrix._42 +=
+					GateStones[i]->matrix.GetPos().y +=
 						mesh->BoundingBox.size.y * 2.0f + height - ANIMATED_STATIC_GATE_STONE_SINK;
 					GateStones[i]->SetSnowlevel(GateStones[i]->matrix.GetPos());
 					GateStones[i]->color = Game3dObject->color;
@@ -607,14 +607,15 @@ void AnimatedStatic::AddToRoutePlan(RPHolder* holder, Creature* creature, bool32
 	{
 		LHMatrix matrix;
 		GetWorldMatrix(&matrix);
-		float radius = box->DiagonalLength * ANIMATED_STATIC_ROUTE_DIAGONAL_SCALE;
+		LHPoint& pos = matrix.GetPos();
+		float    radius = box->DiagonalLength * ANIMATED_STATIC_ROUTE_DIAGONAL_SCALE;
 		if (add_function != NULL)
 		{
-			add_function((int)this, Point2D(matrix._41, matrix._43), radius, update);
+			add_function((int)this, Point2D(pos.x, pos.z), radius, update);
 		}
 		else
 		{
-			holder->AddObject((int)this, Point2D(matrix._41, matrix._43), radius, update);
+			holder->AddObject((int)this, Point2D(pos.x, pos.z), radius, update);
 		}
 	}
 }

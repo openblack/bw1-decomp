@@ -249,21 +249,21 @@ LH3D_CLEANING_MODE LH3DRender::g_mode_cleaning = LH3D_CLEANING_MODE_SCREEN;
 
 void LH3DRender::SetD3DMatrix(D3DMATRIX& d3d_matrix, LHMatrix& matrix)
 {
-	d3d_matrix._11 = matrix._11;
-	d3d_matrix._12 = matrix._12;
-	d3d_matrix._13 = matrix._13;
+	d3d_matrix._11 = matrix.GetVectorX().x;
+	d3d_matrix._12 = matrix.GetVectorX().y;
+	d3d_matrix._13 = matrix.GetVectorX().z;
 	d3d_matrix._14 = 0.0f;
-	d3d_matrix._21 = matrix._21;
-	d3d_matrix._22 = matrix._22;
-	d3d_matrix._23 = matrix._23;
+	d3d_matrix._21 = matrix.GetVectorY().x;
+	d3d_matrix._22 = matrix.GetVectorY().y;
+	d3d_matrix._23 = matrix.GetVectorY().z;
 	d3d_matrix._24 = 0.0f;
-	d3d_matrix._31 = matrix._31;
-	d3d_matrix._32 = matrix._32;
-	d3d_matrix._33 = matrix._33;
+	d3d_matrix._31 = matrix.GetVectorZ().x;
+	d3d_matrix._32 = matrix.GetVectorZ().y;
+	d3d_matrix._33 = matrix.GetVectorZ().z;
 	d3d_matrix._34 = 0.0f;
-	d3d_matrix._41 = matrix._41;
-	d3d_matrix._42 = matrix._42;
-	d3d_matrix._43 = matrix._43;
+	d3d_matrix._41 = matrix.GetPos().x;
+	d3d_matrix._42 = matrix.GetPos().y;
+	d3d_matrix._43 = matrix.GetPos().z;
 	d3d_matrix._44 = 1.0f;
 }
 

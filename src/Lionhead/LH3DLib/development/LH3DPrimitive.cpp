@@ -58,9 +58,9 @@ float wiggle_amp = 0.02f;
 
 static inline void RotatePointBy(LHPoint* out, const LHPoint& in, const LHMatrix* m)
 {
-	out->x = m->m[0] * in.x + m->m[3] * in.y + m->m[6] * in.z;
-	out->y = m->m[1] * in.x + m->m[4] * in.y + m->m[7] * in.z;
-	out->z = m->m[2] * in.x + m->m[5] * in.y + m->m[8] * in.z;
+	out->x = m->GetVectorX().x * in.x + m->GetVectorY().x * in.y + m->GetVectorZ().x * in.z;
+	out->y = m->GetVectorX().y * in.x + m->GetVectorY().y * in.y + m->GetVectorZ().y * in.z;
+	out->z = m->GetVectorX().z * in.x + m->GetVectorY().z * in.y + m->GetVectorZ().z * in.z;
 }
 
 static inline void TransformToClipping(Vertex3D* point, const LHPoint& position, const LHMatrix* matrix)
@@ -114,9 +114,12 @@ float LH3DPrimitive::GetFogFactor(const LHPoint& point)
 {
 	Vertex3D  vertex;
 	LHMatrix* matrix = LH3DTech::g_current_matrix;
-	vertex.x = matrix->m[0] * point.x + matrix->m[3] * point.y + matrix->m[6] * point.z + matrix->m[9];
-	vertex.y = matrix->m[1] * point.x + matrix->m[4] * point.y + matrix->m[7] * point.z + matrix->m[10];
-	vertex.rhw = matrix->m[2] * point.x + matrix->m[5] * point.y + matrix->m[8] * point.z + matrix->m[11];
+	vertex.x = matrix->GetVectorX().x * point.x + matrix->GetVectorY().x * point.y + matrix->GetVectorZ().x * point.z +
+	           matrix->GetPos().x;
+	vertex.y = matrix->GetVectorX().y * point.x + matrix->GetVectorY().y * point.y + matrix->GetVectorZ().y * point.z +
+	           matrix->GetPos().y;
+	vertex.rhw = matrix->GetVectorX().z * point.x + matrix->GetVectorY().z * point.y +
+	             matrix->GetVectorZ().z * point.z + matrix->GetPos().z;
 	if (vertex.rhw < g_fog_min)
 	{
 		return 0.0f;
@@ -132,9 +135,12 @@ unsigned long LH3DPrimitive::ApplyFog(const LHPoint& point, LH3DColor* color)
 {
 	Vertex3D  vertex;
 	LHMatrix* matrix = LH3DTech::g_current_matrix;
-	vertex.x = matrix->m[0] * point.x + matrix->m[3] * point.y + matrix->m[6] * point.z + matrix->m[9];
-	vertex.y = matrix->m[1] * point.x + matrix->m[4] * point.y + matrix->m[7] * point.z + matrix->m[10];
-	vertex.rhw = matrix->m[2] * point.x + matrix->m[5] * point.y + matrix->m[8] * point.z + matrix->m[11];
+	vertex.x = matrix->GetVectorX().x * point.x + matrix->GetVectorY().x * point.y + matrix->GetVectorZ().x * point.z +
+	           matrix->GetPos().x;
+	vertex.y = matrix->GetVectorX().y * point.x + matrix->GetVectorY().y * point.y + matrix->GetVectorZ().y * point.z +
+	           matrix->GetPos().y;
+	vertex.rhw = matrix->GetVectorX().z * point.x + matrix->GetVectorY().z * point.y +
+	             matrix->GetVectorZ().z * point.z + matrix->GetPos().z;
 	if (vertex.rhw < g_fog_min)
 	{
 		vertex.color = g_fog_table[0][0];
@@ -620,8 +626,8 @@ void LH3DPrimitive::DrawTextureShadow()
 		return;
 	}
 	LHPoint light = DEFAULT_SUN;
-	light.x += LH3DTech::g_local_to_clipping.m[9] - LH3DObject::g_current_object_in_draw->matrix.m[9];
-	light.z += LH3DTech::g_local_to_clipping.m[11] - LH3DObject::g_current_object_in_draw->matrix.m[11];
+	light.x += LH3DTech::g_local_to_clipping.GetPos().x - LH3DObject::g_current_object_in_draw->matrix.GetPos().x;
+	light.z += LH3DTech::g_local_to_clipping.GetPos().z - LH3DObject::g_current_object_in_draw->matrix.GetPos().z;
 	LH3DTShadow::g_bitmap = bitmap;
 	for (int i = 0; i < NumTriangles; i++, indices += 3)
 	{
@@ -1755,10 +1761,12 @@ void __fastcall LH3DPrimitive::DrawVolLight(LHPoint* light, float intensity)
 			TransformToClipping(point, vertex->position, LH3DTech::g_current_matrix);
 			LHMatrix* matrix = LH3DTech::g_current_matrix;
 			LHPoint&  position = vertex->position;
-			float     x = matrix->m[0] * position.x + matrix->m[3] * position.y + matrix->m[6] * position.z;
-			float     y = matrix->m[1] * position.x + matrix->m[4] * position.y + matrix->m[7] * position.z;
-			float     z =
-				matrix->m[2] * vertex->normal.x + matrix->m[5] * vertex->normal.y + matrix->m[8] * vertex->normal.z;
+			float     x = matrix->GetVectorX().x * position.x + matrix->GetVectorY().x * position.y +
+			              matrix->GetVectorZ().x * position.z;
+			float     y = matrix->GetVectorX().y * position.x + matrix->GetVectorY().y * position.y +
+			              matrix->GetVectorZ().y * position.z;
+			float     z = matrix->GetVectorX().z * vertex->normal.x + matrix->GetVectorY().z * vertex->normal.y +
+			              matrix->GetVectorZ().z * vertex->normal.z;
 			point->specular = specular;
 			point->color = color;
 			point->uv.x = vertex->uv.x;
@@ -2434,19 +2442,22 @@ int __fastcall LH3DPrimitive::ComputeProjectedPoints(float* projected, TShadowIn
 	if (!LH3DSubMesh::g_current_sub_mesh->Skinned)
 	{
 		LH3DVertex* vertex = Vertices;
-		float       height = -LH3DObject::g_current_object_in_draw->matrix.m[10];
-		LH3DTech::g_current_matrix->m[10] += height;
+		float       height = -LH3DObject::g_current_object_in_draw->matrix.GetPos().y;
+		LH3DTech::g_current_matrix->GetPos().y += height;
 		for (int i = 0; i < NumVertices; i++, vertex++)
 		{
-			float x = LH3DTech::g_current_matrix->m[0] * vertex->position.x +
-			          LH3DTech::g_current_matrix->m[3] * vertex->position.y +
-			          LH3DTech::g_current_matrix->m[6] * vertex->position.z + LH3DTech::g_current_matrix->m[9];
-			float y = LH3DTech::g_current_matrix->m[1] * vertex->position.x +
-			          LH3DTech::g_current_matrix->m[4] * vertex->position.y +
-			          LH3DTech::g_current_matrix->m[7] * vertex->position.z + LH3DTech::g_current_matrix->m[10];
-			float z = LH3DTech::g_current_matrix->m[2] * vertex->position.x +
-			          LH3DTech::g_current_matrix->m[5] * vertex->position.y +
-			          LH3DTech::g_current_matrix->m[8] * vertex->position.z + LH3DTech::g_current_matrix->m[11];
+			float x = LH3DTech::g_current_matrix->GetVectorX().x * vertex->position.x +
+			          LH3DTech::g_current_matrix->GetVectorY().x * vertex->position.y +
+			          LH3DTech::g_current_matrix->GetVectorZ().x * vertex->position.z +
+			          LH3DTech::g_current_matrix->GetPos().x;
+			float y = LH3DTech::g_current_matrix->GetVectorX().y * vertex->position.x +
+			          LH3DTech::g_current_matrix->GetVectorY().y * vertex->position.y +
+			          LH3DTech::g_current_matrix->GetVectorZ().y * vertex->position.z +
+			          LH3DTech::g_current_matrix->GetPos().y;
+			float z = LH3DTech::g_current_matrix->GetVectorX().z * vertex->position.x +
+			          LH3DTech::g_current_matrix->GetVectorY().z * vertex->position.y +
+			          LH3DTech::g_current_matrix->GetVectorZ().z * vertex->position.z +
+			          LH3DTech::g_current_matrix->GetPos().z;
 			if (y < 0.0f)
 			{
 				y = 0.0f;
@@ -2484,25 +2495,25 @@ int __fastcall LH3DPrimitive::ComputeProjectedPoints(float* projected, TShadowIn
 				maxZ = z;
 			}
 		}
-		LH3DTech::g_current_matrix->m[10] -= height;
+		LH3DTech::g_current_matrix->GetPos().y -= height;
 	}
 	else
 	{
-		float       height = -LH3DObject::g_current_object_in_draw->matrix.m[10];
+		float       height = -LH3DObject::g_current_object_in_draw->matrix.GetPos().y;
 		LH3DVertex* vertex = Vertices;
 		for (int i = 0; i < NumVertexGroups; i++)
 		{
 			LH3DGroup* group = &VertexGroups[i];
 			LHMatrix   matrix = LH3DMesh::g_current_matrix[group->BoneIndex];
-			matrix.m[10] += height;
+			matrix.GetPos().y += height;
 			for (int j = 0; j < group->vertex_count; j++, vertex++)
 			{
-				float x = matrix.m[0] * vertex->position.x + matrix.m[3] * vertex->position.y +
-				          matrix.m[6] * vertex->position.z + matrix.m[9];
-				float y = matrix.m[1] * vertex->position.x + matrix.m[4] * vertex->position.y +
-				          matrix.m[7] * vertex->position.z + matrix.m[10];
-				float z = matrix.m[2] * vertex->position.x + matrix.m[5] * vertex->position.y +
-				          matrix.m[8] * vertex->position.z + matrix.m[11];
+				float x = matrix.GetVectorX().x * vertex->position.x + matrix.GetVectorY().x * vertex->position.y +
+				          matrix.GetVectorZ().x * vertex->position.z + matrix.GetPos().x;
+				float y = matrix.GetVectorX().y * vertex->position.x + matrix.GetVectorY().y * vertex->position.y +
+				          matrix.GetVectorZ().y * vertex->position.z + matrix.GetPos().y;
+				float z = matrix.GetVectorX().z * vertex->position.x + matrix.GetVectorY().z * vertex->position.y +
+				          matrix.GetVectorZ().z * vertex->position.z + matrix.GetPos().z;
 				float depth = z * shadow->Direction.z + x * shadow->Direction.x;
 				if (depth < minDepth)
 				{
@@ -6381,7 +6392,7 @@ void LH3DPrimitive::DrawInBuildInside()
 	LH3DVertex*    vertex = Vertices;
 	Vertex3D*      point = LH3DTech::g_cache_t_points;
 	float          wallSize = Material.IsDoubleSided() ? g_size_fine_wall : g_size_thick_wall;
-	float          height = g_clipping_plane_world.Distance - LH3DObject::g_current_object_in_draw->matrix.m[10];
+	float          height = g_clipping_plane_world.Distance - LH3DObject::g_current_object_in_draw->matrix.GetPos().y;
 	int            i;
 	if (LH3DObject::g_current_object_in_draw->IsMorphWithLand())
 	{
@@ -6559,7 +6570,7 @@ void LH3DPrimitive::DrawInBuild()
 	LH3DInBuild::g_edge_count = 0;
 	LH3DInBuild::g_b_fuck = false;
 	g_current_primitive = this;
-	float          height = g_clipping_plane_world.Distance - LH3DObject::g_current_object_in_draw->matrix.m[10];
+	float          height = g_clipping_plane_world.Distance - LH3DObject::g_current_object_in_draw->matrix.GetPos().y;
 	unsigned long* flags = LH3DTech::g_cache_flags;
 	LH3DVertex*    vertex = Vertices;
 	Vertex3D*      point = LH3DTech::g_cache_t_points;

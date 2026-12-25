@@ -826,10 +826,10 @@ void CHand::SetUpPositionMatrix(LHMatrix& matrix)
 	matrix.SetScale(Size2);
 	if (HandOrientation)
 	{
-		matrix._11 = -matrix._11;
-		matrix._12 = -matrix._12;
-		matrix._13 = -matrix._13;
-		matrix._41 = -matrix._41;
+		matrix.GetVectorX().x = -matrix.GetVectorX().x;
+		matrix.GetVectorX().y = -matrix.GetVectorX().y;
+		matrix.GetVectorX().z = -matrix.GetVectorX().z;
+		matrix.GetPos().x = -matrix.GetPos().x;
 	}
 }
 
