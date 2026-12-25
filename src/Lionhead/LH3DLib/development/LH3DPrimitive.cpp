@@ -32,6 +32,7 @@ float    LH3DPrimitive::g_size_fine_wall = 0.2f;
 float    LH3DPrimitive::g_size_thick_wall = 0.35f;
 bool32_t LH3DPrimitive::g_draw_depth = true;
 
+// BW1W120 00f05188 BW1M119 012bf339 (LHCombined Release)
 bool g_volfx_gj_cover_surface;
 
 int            LH3DPrimitive::g_current_index_primitive;
@@ -50,7 +51,9 @@ LHPlane        LH3DPrimitive::g_clipping_plane_world;
 LHPlane        LH3DPrimitive::g_clipping_plane_camera;
 LHMatrix       LH3DPrimitive::g_froz_wiggle_mat;
 
+// BW1W120 00c392b8 BW1M119 011d0da8 (LHCombined Release)
 float wiggle_speed = 2.0f;
+// BW1W120 00c392bc BW1M119 011d0dac (LHCombined Release)
 float wiggle_amp = 0.02f;
 
 static inline void RotatePointBy(LHPoint* out, const LHPoint& in, const LHMatrix* m)
@@ -2042,6 +2045,7 @@ void LH3DPrimitive::DrawFroz()
 	}
 }
 
+// BW1W120 00f030d8 BW1M119 012bf32c (LHCombined Release)
 LHPoint g_vollightgj_u_dirn(0.0f, 1.0f, 0.0f);
 
 void LH3DPrimitive::DrawVolLightGJ()
@@ -2849,15 +2853,7 @@ void LH3DPrimitive::DrawSnow()
 	unsigned long grey = LH3DMesh::g_color & 0xff00ff00;
 	grey |= (grey >> 8) & 0xff;
 	grey |= (grey & 0xff00) << 8;
-	unsigned long blend =
-		(LH3DMesh::g_color & 0xff0000) +
-				((((grey & 0xff0000) - (LH3DMesh::g_color & 0xff0000)) * LH3D_SNOW_WHITENESS) >> 8) &
-			0xff0000 |
-		(LH3DMesh::g_color & 0xff00) + ((((grey & 0xff00) - (LH3DMesh::g_color & 0xff00)) * LH3D_SNOW_WHITENESS) >> 8) &
-			0xff00 |
-		(LH3DMesh::g_color & 0xff) + ((((grey & 0xff) - (LH3DMesh::g_color & 0xff)) * LH3D_SNOW_WHITENESS) >> 8) &
-			0xff |
-		grey & 0xff000000;
+	unsigned long blend = LH3D_BLEND_COLOR(LH3DMesh::g_color, grey, LH3D_SNOW_WHITENESS);
 	unsigned long snowColor = (blend & 0xffffff) + (LH3DMesh::g_color & 0xff000000);
 	g_current_primitive = this;
 	if (LH3DObject::g_current_object_in_draw && LH3DObject::g_current_object_in_draw->DrawAsFence)
@@ -2878,7 +2874,7 @@ void LH3DPrimitive::DrawSnow()
 			LH3DVertex* c = &vertices[triangle->C];
 			LHPoint     normal;
 			normal = a->normal + b->normal + c->normal;
-			normal *= InverseSquareRoot(normal.GetNormeSq());
+			normal *= InverseSquareRoot(normal.GetSquareNorm());
 
 			point->color = ScaleColor(snowColor, GetLightLevel(FloatToInt(g_vect_light * a->normal * LH3D_LIGHT_MAX)));
 			point->specular = LH3DMesh::g_specular;
@@ -3061,9 +3057,8 @@ void LH3DPrimitive::DrawSnow()
 				LHMatrix   inverse;
 				inverse.SetInverse(*matrix);
 				LHPoint sun = LH3DTech::g_sun_light_clipping;
-				LHPoint light;
-				TransformPointBy(&light, sun, &inverse);
-				float norm = light.GetNormeSq();
+				LHPoint light = inverse * sun;
+				float   norm = light.GetSquareNorm();
 				light *= InverseSquareRoot(norm);
 				for (int j = start; j < start + group->vertex_count; flags++, point++, vertex++, j++)
 				{
@@ -3831,8 +3826,10 @@ void LH3DPrimitive::DrawRefMapMT()
 	}
 }
 
+// BW1W120 00f001f8 BW1M119 012bc448 (LHCombined Release)
 bool32_t l_bool[LH3D_MAX_L_POINTS];
-LHPoint  l_point[LH3D_MAX_L_POINTS];
+// BW1W120 00ef7558 BW1M119 012b37a8 (LHCombined Release)
+LHPoint l_point[LH3D_MAX_L_POINTS];
 
 void LH3DPrimitive::DrawNormals() {}
 
@@ -6365,6 +6362,7 @@ void LH3DPrimitive::DrawUnclipped()
 
 void LH3DPrimitive::StartFrameIncFrozVars()
 {
+	// BW1W120 00ef7548 BW1M119 012b376c (LHCombined Release)
 	static LHPoint angles(0.0f, 0.0f, 0.0f);
 	float          speed = LH3DTech::GetGameTimeInc() * wiggle_speed * 0.001f;
 	angles += LHPoint(speed, speed * 1.1f, speed * 1.3f);
