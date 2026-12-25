@@ -1283,12 +1283,11 @@ void UpdateRuleGravityWithFloor::CreateImpactSound(AtomCore* core, const LHPoint
 				{
 					AtomDataRipple* data;
 					core->GetModifierData(this, data);
-					float dx = data->RippleCentre.x - pos.x;
-					float dz = data->RippleCentre.z - pos.z;
-					if (dx * dx + dz * dz > RippleSpacing * RippleSpacing)
+					if (data->RippleCentre.GetDistance2DSq(pos) > RippleSpacing * RippleSpacing)
 					{
 						data->RippleCentre = pos;
-						GWater::AddCircle(pos, 4.0f * core->GetRadius(), 0.0f, 0xffffffff);
+						LHPoint centre = pos;
+						GWater::AddCircle(centre, 4.0f * core->GetRadius(), 0.0f, 0xffffffff);
 					}
 				}
 			}
