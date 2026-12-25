@@ -3659,7 +3659,7 @@ lib/libcpmt/xlock.obj:
 	.text       start:0x007C6F9B end:0x007C704C align:1
 	.bss        start:0x00F0C380 end:0x00F0C39C align:8
 
-lib/IFC22/FeelitGuid.obj:
+IFC22/FeelitGuid.c:
 	.rdata      start:0x00A0EB60 end:0x00A0ED90 align:8
 
 lib/libcpmt/string.obj:
