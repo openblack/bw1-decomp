@@ -36,14 +36,14 @@ Lionhead/LHMultiplayer/ver4.0/LHChannel.cpp:
 	.rdata      start:0x1005029C end:0x1005058C
 	.xdata$x    start:0x100524E8 end:0x100526B0
 	.CRT$XCU    start:0x10061004 end:0x10061008 align:4
-	.data       start:0x100610D0 end:0x100610F8
-	.bss        start:0x10068400 end:0x10068408
+	.data       start:0x100610D0 end:0x100610F3
+	.bss        start:0x10068400 end:0x10068404
 
 Lionhead/LHMultiplayer/ver4.0/LHConnection.cpp:
 	.text       start:0x10004650 end:0x10005500
 	.CRT$XCU    start:0x10061008 end:0x10061010 align:4
-	.data       start:0x100610F8 end:0x100612AC
-	.bss        start:0x10068408 end:0x100685E0
+	.data       start:0x100610F8 end:0x100612A9 align:8
+	.bss        start:0x10068408 end:0x100685E0 align:8
 
 Lionhead/LHMultiplayer/ver4.0/LHConnectionServer.cpp:
 	.text       start:0x10005500 end:0x10007140
@@ -51,7 +51,7 @@ Lionhead/LHMultiplayer/ver4.0/LHConnectionServer.cpp:
 	.rdata      start:0x1005058C end:0x100505C0
 	.xdata$x    start:0x100526B0 end:0x10052758
 	.CRT$XCU    start:0x10061010 end:0x10061014 align:4
-	.data       start:0x100612AC end:0x10061368
+	.data       start:0x100612AC end:0x10061368 align:4
 	.bss        start:0x100685E0 end:0x100685E4
 
 Lionhead/LHMultiplayer/ver4.0/LHDatabase.cpp:
@@ -121,12 +121,12 @@ Lionhead/LHMultiplayer/ver4.0/LHMPPacketSave.cpp:
 	.bss        start:0x10069400 end:0x10069408
 
 Lionhead/LHMultiplayer/ver4.0/LHNetErrors.cpp:
-	.data       start:0x10061D30 end:0x10062300
+	.data       start:0x10061D30 end:0x100622F9
 
 Lionhead/LHMultiplayer/ver4.0/LHNetEvent.cpp:
 	.text       start:0x100160C0 end:0x10017000
 	.CRT$XCU    start:0x1006104C end:0x10061050 align:4
-	.data       start:0x10062300 end:0x100625C6
+	.data       start:0x10062300 end:0x100625C6 align:8
 	.bss        start:0x10069408 end:0x10069410
 
 Lionhead/LHMultiplayer/ver4.0/LHNetTypes.cpp:
@@ -200,14 +200,14 @@ Lionhead/LHMultiplayer/ver4.0/LHSNMP.cpp:
 	.text       start:0x1001F2D0 end:0x1001FC70
 	.text$x     start:0x1004F930 end:0x1004F950
 	.xdata$x    start:0x10053188 end:0x100531B0
-	.data       start:0x10062A18 end:0x10062A78
+	.data       start:0x10062A18 end:0x10062A75
 
 Lionhead/LHMultiplayer/ver4.0/LHSocket.cpp:
 	.text       start:0x1001FC70 end:0x10021D90
 	.text$x     start:0x1004F950 end:0x1004F970
 	.xdata$x    start:0x100531B0 end:0x100531D8
 	.CRT$XCU    start:0x10061080 end:0x10061084 align:4
-	.data       start:0x10062A78 end:0x10062A80
+	.data       start:0x10062A78 end:0x10062A80 align:4
 	.bss        start:0x1006A558 end:0x1006A560
 
 Lionhead/LHMultiplayer/ver4.0/LHTCPServerListener.cpp:
