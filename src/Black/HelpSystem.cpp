@@ -756,8 +756,7 @@ void HelpSystem::CalculateEndReadGameTurn(wchar_t* text)
 	int   numWords = Text->CountWords(text);
 	float multiplier = GetReadSpeedMultiplier();
 	int   readTurns = HelpSystemInfo::Info.ReadTimePerWord * numWords + HelpSystemInfo::Info.BaseReadTime;
-	float seconds =
-		multiplier * ((float)readTurns * GGameInfo::Info.MillisecondsPerGameTurn * HELP_SYSTEM_SECONDS_PER_MS);
+	float seconds = multiplier * GAME_TICKS_TO_REAL_WORLD_SECONDS(readTurns);
 	TextStartGameTurn = GGame::g_game->data.GetGameTurn();
 	EndReadGameTurn = TextStartGameTurn + GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(seconds);
 	int   now = LH3DTech::g_timer.MSeconds();
@@ -1071,7 +1070,7 @@ bool32_t HelpSystem::IsClickToContinueTimeComplete() const
 		return (uint32_t)(LH3DTech::g_timer.MSeconds() - TextStartTime) * HELP_SYSTEM_SECONDS_PER_MS >= minTime;
 	}
 	int turns = GGame::g_game->data.GetGameTurn() - TextStartGameTurn;
-	return (float)turns * GGameInfo::Info.MillisecondsPerGameTurn * HELP_SYSTEM_SECONDS_PER_MS >= minTime;
+	return GAME_TICKS_TO_REAL_WORLD_SECONDS(turns) >= minTime;
 }
 
 #ifdef VERSION_BW1WCI

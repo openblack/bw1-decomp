@@ -134,6 +134,9 @@
 #include "PlannedCitadelPart.h"
 #include "PlannedFeature.h"
 #include "PlannedMultiMapFixed.h"
+#ifdef VERSION_BW1WCI
+#include "PlannedSpellDispenser.h"
+#endif
 #include "PlannedTownCentre.h"
 #include "PlannedTownCitadelHeart.h"
 #include "PlayerComputer.h"
@@ -211,6 +214,14 @@
 #include <Lionhead/LHLib/ver5.0/LHWin.h>
 #include <Lionhead/LHMultiplayer/ver4.0/LHNetUtils.h>
 #include "Creed.h"
+
+#if defined(VERSION_BW1W100)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - ((line) < 440 ? 2 : (line) < 1654 ? 6 : 23))
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + ((line) < 666 ? 4 : (line) < 1363 ? 6 : (line) < 1364 ? 44 : 47))
+#endif
 
 #define LOAD_SAVE_BOX_HALF_HEIGHT   30
 #define LOAD_SAVE_BOX_SHADOW_HEIGHT 15
@@ -1126,6 +1137,11 @@ void GameOSFile::LoadInstance(GameThing** out_thing)
 	case GAME_THING_TYPE_MISSIONARY_CONTROL:
 		thing = NEW(1361) MissionaryControl;
 		break;
+#ifdef VERSION_BW1WCI
+	case GAME_THING_TYPE_PLANNED_SPELL_DISPENSER:
+		thing = NEW(1363) PlannedSpellDispenser;
+		break;
+#endif
 	case GAME_THING_TYPE_ATOM_CORE:
 		thing = NEW(1364) AtomCore;
 		break;

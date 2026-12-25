@@ -31,7 +31,7 @@
 #define QUERY_DESIRE_MAX     1.0f
 #define QUERY_DESIRE_PERCENT 100.0f
 
-uint32_t HelpSystem::RunNotInterestedMessage()
+bool32_t HelpSystem::RunNotInterestedMessage()
 {
 	return RunMessageSet(HELP_SYSTEM_MESSAGE_SET_NOT_INTERESTED, NULL);
 }

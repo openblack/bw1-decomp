@@ -2547,6 +2547,7 @@ bool32_t GGame::Init()
 	help_system = HelpSystem::Create();
 	temple = NEW(4351) Temple;
 	script->Reset(1);
+#ifndef VERSION_BW1W100
 	FootballEnabled = BWCheckFeatureIsEnabled("football") != 0;
 	MusicMoodController::CreatureMusicMoodEnabled = BWCheckFeatureIsEnabled("CreatureMusicMood");
 	if (BWCheckFeatureIsEnabled("CreatureDanceLineIn") && CreatureDanceLineIn == NULL)
@@ -2559,6 +2560,7 @@ bool32_t GGame::Init()
 			CreatureDanceLineIn = NULL;
 		}
 	}
+#endif
 	RenderLoadingFrame("Initialising map...");
 	if (map.Init(LAND_MAP_SIZE, LAND_MAP_SIZE, 0) == true)
 	{
@@ -2603,8 +2605,9 @@ bool32_t GGame::Init()
 		case GAME_START_TYPE_MULTIPLAYER: {
 			char* mapName = NULL;
 			GameFlags &= ~GAME_FLAG_ACTIVATE_CREATURE_DESIRES;
-			if (network.session->LobbyChannel->GetGameDataLength())
-				mapName = (char*)network.session->LobbyChannel->GetGameData();
+			uint32_t gameDataLength = network.session->GetGameDataLength();
+			if (gameDataLength != 0)
+				mapName = (char*)network.session->GetGameData();
 			if (mapName && strcmp(mapName, "oos") == 0)
 			{
 				GSetup::CreateMultiplayerCreatures = 0;
@@ -2701,6 +2704,9 @@ bool32_t GGame::Init()
 	field_0x205e78 = 0;
 	FinishInitialisation();
 	MeshIntersect::InitialiseMeshIntersect();
+#ifdef VERSION_BW1W100
+	MusicMoodController::Init(GGlobal::Global.audio->AudioSystem);
+#endif
 	Initialised = true;
 	field_0x205d60 = 0;
 	RenderLoadingFrame(true);
