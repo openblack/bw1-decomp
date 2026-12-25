@@ -14,6 +14,14 @@
 		value -= period;                                                                                               \
 	}
 
+#ifdef VERSION_BW1WCI
+#define WRAP_BELOW(value, low, period)                                                                                 \
+	if (value < low)                                                                                                   \
+	{                                                                                                                  \
+		value += period;                                                                                               \
+	}
+#endif
+
 #define LH3D_BLEND(from, to, t)                 ((from) + ((to) - (from)) * (t))
 #define LH3D_WEIGHTED_BLEND(from, to, t)        ((from) * (1.0f - (t)) + ((to) * (t)))
 #define LH3D_BLEND2(from, to_b, to_c, t_b, t_c) ((from) + ((to_b) - (from)) * (t_b) + ((to_c) - (from)) * (t_c))
