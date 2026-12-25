@@ -326,6 +326,9 @@ add_relocations:
   - source: 0x00717ADA
     type: x86_rel32
     target: '_strnicmp'
+  - source: 0x007215DB
+    type: x86_abs32
+    target: '?MiniMapActivity@Spell@@2PAY0EA@EA'
   - source: 0x00751A1C
     type: x86_rel32
     target: '_strnicmp'

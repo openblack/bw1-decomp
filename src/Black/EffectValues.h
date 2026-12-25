@@ -4,7 +4,8 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t */
 
-#include <chlasm/Enum.h> /* For enum EFFECT_TYPE, enum MAGIC_TYPE */
+#include <chlasm/Enum.h>                         /* For enum EFFECT_TYPE, enum MAGIC_TYPE */
+#include <Lionhead/LHLib/ver5.0/LHFastPointer.h> /* For class LHFastPointer */
 
 #include "Base.h"          /* For struct Base */
 #include "EffectNumbers.h" /* For struct EffectNumbers */
@@ -20,17 +21,17 @@ class GameThing;
 class EffectValues : public Base
 {
 public:
-	EffectNumbers      numbers; /* 0x8 */
-	float              Radius;
-	GameThing*         AppliedBy;
-	MapCoords          coords;
-	const GEffectInfo* Info;
-	GPlayer*           player;
+	EffectNumbers                    numbers; /* 0x8 */
+	float                            Radius;
+	GameThing*                       AppliedBy;
+	MapCoords                        coords;
+	LHFastPointer<const GEffectInfo> Info;
+	GPlayer*                         player;
 
 	// Constructors
 
 	// BW1W120 inlined BW1M119 inlined
-	EffectValues() : AppliedBy(NULL), Info(NULL) { SetToZero(); }
+	EffectValues() : AppliedBy(NULL) { SetToZero(); }
 	// BW1W120 00524ef0 BW1M119 010d0a60
 	EffectValues(const GEffectInfo* info, GameThing* source, GPlayer* player);
 	// BW1W120 00524f60 BW1M119 null
