@@ -35,9 +35,6 @@
 #define LH3D_ATMOS_WIND_ARROW_PATH   "data\\WeatherSystem\\arrow.l3d"
 #define LH3D_ATMOS_GLOW_UV_MIN       (0.5f / LH3D_ATMOS_GLOW_TEXTURE_SIZE)
 #define LH3D_ATMOS_GLOW_UV_MAX       ((LH3D_ATMOS_GLOW_SIZE - 0.5f) / LH3D_ATMOS_GLOW_TEXTURE_SIZE)
-#define LH3D_ATMOS_COOLING_ALTITUDE  50.0f
-#define LH3D_ATMOS_HIGH_ALTITUDE     200.0f
-#define LH3D_ATMOS_LAPSE_RATE        0.075f
 #define LH3D_ATMOS_CLOUD_HEIGHT      160.0f
 #define LH3D_ATMOS_CLOUD_HEIGHT_MIN  40.0f
 #define LH3D_ATMOS_CLOUD_HEIGHT_MAX  640.0f
@@ -506,6 +503,7 @@ WeatherInfo* LH3DAtmos::FindAtmos(int x, int z)
 	return &amap[z * LH3D_ATMOS_MAP_SIZE + x];
 }
 
+#ifndef VERSION_BW1W100
 WeatherInfo* LH3DAtmos::FindAtmos(LHPoint& point)
 {
 	int x = (int)(point.x / LH3D_ATMOS_CELL_SIZE);
@@ -517,22 +515,7 @@ WeatherInfo* LH3DAtmos::FindAtmos(LHPoint& point)
 	}
 	return &amap[z * LH3D_ATMOS_MAP_SIZE + x];
 }
-
-static inline void ApplyAltitude(WeatherInfo& weather, float altitude)
-{
-	if (altitude > LH3D_ATMOS_COOLING_ALTITUDE)
-	{
-		if (altitude > LH3D_ATMOS_HIGH_ALTITUDE)
-		{
-			weather.Temperature -=
-				(int)((LH3D_ATMOS_HIGH_ALTITUDE - LH3D_ATMOS_COOLING_ALTITUDE) * LH3D_ATMOS_LAPSE_RATE);
-		}
-		else
-		{
-			weather.Temperature -= (int)((altitude - LH3D_ATMOS_COOLING_ALTITUDE) * LH3D_ATMOS_LAPSE_RATE);
-		}
-	}
-}
+#endif
 
 WeatherInfo LH3DAtmos::GetWeather(const LHPoint& point, int recalc)
 {
@@ -544,10 +527,11 @@ WeatherInfo LH3DAtmos::GetWeather(const LHPoint& point, int recalc)
 		RecalcAtmos(info, x, z);
 	}
 	WeatherInfo weather = *info;
-	ApplyAltitude(weather, point.y);
+	weather.ApplyAltitude(point.y);
 	return weather;
 }
 
+#ifndef VERSION_BW1W100
 float LH3DAtmos::GetWindSpeedAtPoint(const LHPoint& point, bool smooth)
 {
 	LHPoint wind = GetWindAtPoint(point, smooth);
@@ -562,6 +546,7 @@ int8_t LH3DAtmos::GetTemperatureAtPoint(const LHPoint& point, bool smooth)
 	}
 	return GetWeather(point, true).Temperature;
 }
+#endif
 
 LHPoint LH3DAtmos::GetWindAtPoint(const LHPoint& point, bool smooth)
 {
@@ -611,10 +596,10 @@ WeatherInfo LH3DAtmos::GetWeatherSmooth(const LHPoint& point, int recalc)
 		int ambientWeight = (int)((point.y - LH3D_ATMOS_HIGH_ALTITUDE) * 0.25f);
 		ambientWeight = min(fullBlendWeight, ambientWeight);
 		blendScratch.Interpolate(cellBlend, ambient, ambientWeight);
-		ApplyAltitude(blendScratch, point.y);
+		blendScratch.ApplyAltitude(point.y);
 		return blendScratch;
 	}
-	ApplyAltitude(cellBlend, point.y);
+	cellBlend.ApplyAltitude(point.y);
 	return cellBlend;
 }
 
@@ -845,6 +830,7 @@ void LH3DAtmos::Close()
 	mat0 = NULL;
 }
 
+#ifndef VERSION_BW1W100
 bool LH3DAtmos::IsAreaVisible(float x, float z, float size)
 {
 	float   ground = LH3DIsland::GetAltitude(LHPoint(x, 0.0f, z));
@@ -902,6 +888,7 @@ bool LH3DAtmos::IsAreaVisible(float x, float z, float size)
 	}
 	return true;
 }
+#endif
 
 void LH3DAtmos::Render3DFinal()
 {
@@ -1066,7 +1053,7 @@ void LH3DAtmos::DrawWindField()
 			pos.y = LH3DIsland::GetAltitude(pos);
 			pos.y += 5.0f;
 			LHPoint wind = GetWindAtPoint(pos, false);
-			if (sqrt(wind.x * wind.x + wind.y * wind.y + wind.z * wind.z) > 0.5)
+			if (wind.GetNorme() > 0.5)
 			{
 				DrawWindArrow(pos, wind);
 				pos.y += 5.0f;
@@ -1093,8 +1080,8 @@ void LH3DAtmos::UpdateGlow()
 		GLOW_CHANNEL_RED,
 	};
 
-	int stepX = LHSys.screen.width >> 4;
-	int height = LHSys.screen.height;
+	int stepX = LHSys.screen.Width() >> 4;
+	int height = LHSys.screen.Height();
 	int offsetX = stepX / 2;
 	int offsetY = height / LH3D_ATMOS_GLOW_SIZE / 2;
 	int shiftR = GlowChannelShift(LHSys.screen.redScale, LHSys.screen.RedShift);
@@ -1113,7 +1100,7 @@ void LH3DAtmos::UpdateGlow()
 		unsigned long pitch = LHSys.screen.backPitchBytes;
 		pitch >>= 1;
 		long* glow = glowtab[0];
-		if (LHSys.screen.depth <= 16)
+		if (LHSys.screen.Depth() <= LH_SCREEN_DEPTH_16)
 		{
 			for (int y = 0; y < LH3D_ATMOS_GLOW_SIZE; y++)
 			{
@@ -1141,20 +1128,19 @@ void LH3DAtmos::UpdateGlow()
 		}
 		else
 		{
-			int bytes = LHSys.screen.depth >> 3;
+			int bytes = LHSys.screen.Depth() / 8;
 			pitch = LHSys.screen.backPitchBytes;
-			int offsetBytes = offsetX * bytes;
 			int stepBytes = bytes * stepX;
 			for (int y = 0; y < LH3D_ATMOS_GLOW_SIZE; y++)
 			{
 				uint8_t* src = (uint8_t*)LHSys.screen.backAddress +
-				               (y * height / LH3D_ATMOS_GLOW_SIZE + offsetY) * pitch + offsetBytes;
+				               (y * height / LH3D_ATMOS_GLOW_SIZE + offsetY) * pitch + offsetX * bytes;
 				for (int x = 0; x < LH3D_ATMOS_GLOW_SIZE; x++)
 				{
-					long blue =
-						(shiftB > 0 ? *(unsigned long*)src << shiftB : *(unsigned long*)src >> -shiftB) & channelMask;
-					long green =
-						(shiftG > 0 ? *(unsigned long*)src << shiftG : *(unsigned long*)src >> -shiftG) & channelMask;
+					long blue = shiftB > 0 ? ((*(unsigned long*)src << shiftB) & channelMask)
+					                       : ((*(unsigned long*)src >> -shiftB) & channelMask);
+					long green = shiftG > 0 ? ((*(unsigned long*)src << shiftG) & channelMask)
+					                        : ((*(unsigned long*)src >> -shiftG) & channelMask);
 					long red = shiftR > 0 ? ((*(unsigned long*)src << shiftR) & channelMask)
 					                      : ((*(unsigned long*)src >> -shiftR) & channelMask);
 					glow[GLOW_CHANNEL_BLUE] += (blue - glow[GLOW_CHANNEL_BLUE]) / 8;

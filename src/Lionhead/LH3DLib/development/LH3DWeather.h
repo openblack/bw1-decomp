@@ -3,7 +3,12 @@
 
 #include <assert.h> /* For static_assert */
 
-#include "LHPoint.h" /* For struct LHPoint */
+#include "LHPoint.h"     /* For struct LHPoint */
+#include "WeatherInfo.h" /* For struct WeatherInfo */
+
+#define LH3D_ATMOS_COOLING_ALTITUDE 50.0f
+#define LH3D_ATMOS_HIGH_ALTITUDE    200.0f
+#define LH3D_ATMOS_LAPSE_RATE       0.075f
 
 #define RAIN_CELL_LINES      128
 #define RAIN_CELL_LINE_SLOTS 256
@@ -91,5 +96,21 @@ public:
 	void Draw2(float x, float z, float angle, int count, int alpha);
 };
 static_assert(sizeof(SnowCell) == 0x3400, "Data type is of wrong size");
+
+inline void WeatherInfo::ApplyAltitude(float altitude)
+{
+	if (altitude <= LH3D_ATMOS_COOLING_ALTITUDE)
+	{
+		return;
+	}
+	if (altitude > LH3D_ATMOS_HIGH_ALTITUDE)
+	{
+		Temperature -= (int)((LH3D_ATMOS_HIGH_ALTITUDE - LH3D_ATMOS_COOLING_ALTITUDE) * LH3D_ATMOS_LAPSE_RATE);
+	}
+	else
+	{
+		Temperature -= (int)((altitude - LH3D_ATMOS_COOLING_ALTITUDE) * LH3D_ATMOS_LAPSE_RATE);
+	}
+}
 
 #endif /* BW1_DECOMP_LH3D_WEATHER_INCLUDED_H */
