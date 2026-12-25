@@ -53502,6 +53502,7 @@ _UnusedStatic = .data:0x00D984EC; // type:object size:0x4 scope:local
 ?g_joypad@@3VJoypad@@A = .data:0x00D984F0; // type:object size:0x134 scope:global
 _White = .data:0x00D98624; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00D98628; // type:object size:0x4 scope:local
+_Unused = .data:0x00D9862C; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00D98630; // type:object size:0x4 scope:local
 _EighthScale = .data:0x00D98634; // type:object size:0x4 scope:local
 _PI_OVER_2 = .data:0x00D98638; // type:object size:0x4 scope:local

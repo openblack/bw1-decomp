@@ -48,8 +48,9 @@
 // BW1WCI 009828c4 BW1MCI119 null
 const float SpeedPerStickMovement = 1.2f;
 
-float  Joypad::Scale = 1.5f;
-Joypad g_joypad;
+float      Joypad::Scale = 1.5f;
+Joypad     g_joypad;
+static int Unused = 0;
 
 Joypad::Joypad()
 {
