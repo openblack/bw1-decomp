@@ -1,13 +1,22 @@
 #include "GameTimeConstants.h"
 #include "DanceKey.h"
+#include "DanceShape.h" /* For DanceShapeInfos */
 #include "GameOSFile.h" /* For class GameOSFile */
 #include "GroupBehaviour.h"
+
+#include <stdio.h>  /* For sprintf */
+#include <string.h> /* For strcpy, strlen */
 
 #include <Lionhead/LHLib/ver5.0/LHStack.h> /* For class LHStack */
 
 #include "GameInfo.h" /* For class GGameInfo */
 
 #define DANCE_KEY_FRAME_MAX_REMOVED_GROUPS 256
+
+// BW1W120 008d2874 BW1M119 null
+extern const char DanceGroupActionTypeNames[_DANCE_GROUP_ACTION_TYPE_COUNT][64];
+// BW1W120 008d2e74 BW1M119 null
+extern const char DanceGroupMovementKindNames[][64];
 
 DanceKeyAction::DanceKeyAction()
 {
@@ -25,6 +34,100 @@ DanceKeyAction::DanceKeyAction(LHDynamicStack<unsigned long>& groups, DANCE_GROU
 	}
 	Type = type;
 	Argument = argument;
+}
+
+const char* DanceKeyAction::GetActionText()
+{
+	static char text[256];
+
+	sprintf(text, "%s on {", DanceGroupActionTypeNames[Type]);
+	for (LHDynamicStackNode<unsigned long>* node = Groups.head; node != NULL; node = node->next)
+	{
+		sprintf(text + strlen(text), "%d, ", node->value);
+	}
+	strcpy(text + strlen(text), "} ");
+	switch (Type)
+	{
+	case DANCE_GROUP_ACTION_TYPE_SET_SHAPE:
+		sprintf(text + strlen(text), "(%s)", DanceShapeInfos[Argument.Value].Name);
+		break;
+	case DANCE_GROUP_ACTION_TYPE_SET_POS:
+		sprintf(text + strlen(text), "(%.2f, %.2f)", Argument.FloatValue, Argument.FloatValue2);
+		break;
+	case DANCE_GROUP_ACTION_TYPE_SET_ACTION:
+		sprintf(text + strlen(text), "(%s(%s))", DanceGroupMovementKindNames[Argument.Action.Kind],
+		        Argument.Action.GetArgumentText());
+		break;
+	case DANCE_GROUP_ACTION_TYPE_PROPORTION:
+		sprintf(text + strlen(text), "(%s, Proportion: %d, Numerator: %d)", Argument.Value ? "Fixed" : "Proportion",
+		        Argument.Value2, Argument.Value3);
+		break;
+	case DANCE_GROUP_ACTION_TYPE_CHANGE_GROUP:
+		sprintf(text + strlen(text), "(%d, %d)", Argument.Value, Argument.Value2);
+		break;
+	case DANCE_GROUP_ACTION_TYPE_ADD_PATH:
+	case DANCE_GROUP_ACTION_TYPE_SHOW_GROUP:
+	case DANCE_GROUP_ACTION_TYPE_HIDE_GROUP:
+	case DANCE_GROUP_ACTION_TYPE_OFFSET_ANGLE:
+		sprintf(text + strlen(text), "(%d)", Argument.Value);
+		break;
+	case DANCE_GROUP_ACTION_TYPE_SET_PATH:
+		sprintf(text + strlen(text), "(%s)", Argument.Value ? "True" : "False");
+		break;
+	case DANCE_GROUP_ACTION_TYPE_SET_SIZE:
+	case DANCE_GROUP_ACTION_TYPE_SET_ANGLE:
+		sprintf(text + strlen(text), "(%.2f)", Argument.FloatValue);
+		break;
+	case DANCE_GROUP_ACTION_TYPE_SET_CAMERA:
+		sprintf(text + strlen(text), "((%.1f, %.1f, %.1f), (%.1f, %.1f, %.1f))", Argument.CameraPoints[0][0],
+		        Argument.CameraPoints[0][1], Argument.CameraPoints[0][2], Argument.CameraPoints[1][0],
+		        Argument.CameraPoints[1][1], Argument.CameraPoints[1][2]);
+		break;
+	case DANCE_GROUP_ACTION_TYPE_SET_CAMERA_TRAVEL_TIME:
+		sprintf(text + strlen(text), "%.1f", Argument.FloatValue);
+		break;
+	case DANCE_GROUP_ACTION_TYPE_ATTACH_LIGHT_TO_GROUP:
+		sprintf(text + strlen(text), "(%d)", Argument.Value);
+		break;
+	case DANCE_GROUP_ACTION_TYPE_SET_LIGHT_BITMAP:
+		sprintf(text + strlen(text), "(%d)", Argument.Value);
+		break;
+	case DANCE_GROUP_ACTION_TYPE_SET_LIGHT_ON_OR_OFF:
+	case DANCE_GROUP_ACTION_TYPE_SET_LIGHT_SYNCHRONISATION_ON_OR_OFF:
+		sprintf(text + strlen(text), Argument.Value ? "true" : "false");
+		break;
+	case DANCE_GROUP_ACTION_TYPE_REMOVE_PATH:
+	case DANCE_GROUP_ACTION_TYPE_WAIT_FOR_SIGNAL:
+	case DANCE_GROUP_ACTION_TYPE_SET_STATE:
+	case DANCE_GROUP_ACTION_TYPE_SET_STATE_OF_PROPORTION:
+	case DANCE_GROUP_ACTION_TYPE_SET_LIVING_TYPE:
+	case DANCE_GROUP_ACTION_TYPE_SET_VILLAGER_TYPE:
+		sprintf(text + strlen(text), "()");
+		break;
+	}
+	return text;
+}
+
+const char* DancerAction::GetArgumentText() const
+{
+	static char text[256];
+
+	text[0] = '\0';
+	switch (Kind)
+	{
+	case DANCE_GROUP_MOVEMENT_KIND_ROTATE_DANCERS:
+	case DANCE_GROUP_MOVEMENT_KIND_ROTATE_SHAPE:
+	case DANCE_GROUP_MOVEMENT_KIND_CHANGE_SIZE:
+	case DANCE_GROUP_MOVEMENT_KIND_FACE_DIRECTION:
+	case DANCE_GROUP_MOVEMENT_KIND_CREATURE_FACE_DIRECTION:
+	case DANCE_GROUP_MOVEMENT_KIND_CREATURE_POINT:
+		sprintf(text, "%.2f", Param1.Value);
+		break;
+	case DANCE_GROUP_MOVEMENT_KIND_MOVE_TO_POS:
+		sprintf(text, "%.2f, %.2f", Pos.x, Pos.z);
+		break;
+	}
+	return text;
 }
 
 bool32_t DanceKeyAction::Save(GameOSFile& file)
@@ -51,11 +154,6 @@ bool32_t DanceKeyAction::Load(GameOSFile& file)
 	return false;
 }
 
-uint32_t DanceKeyAction::GetSaveType()
-{
-	return GAME_THING_TYPE_DANCE_KEY_ACTION;
-}
-
 DanceKeyFrame::DanceKeyFrame(int time, LHDynamicStack<unsigned long>& groups, DANCE_GROUP_ACTION_TYPE action_type,
                              const DanceGroupActionArgument& arguments)
 {
@@ -64,49 +162,10 @@ DanceKeyFrame::DanceKeyFrame(int time, LHDynamicStack<unsigned long>& groups, DA
 	EditFlags = 0;
 }
 
-uint32_t DanceKeyFrame::GetSaveType()
-{
-	return GAME_THING_TYPE_DANCE_KEY_FRAME;
-}
-
-char* DanceKeyAction::GetDebugText()
-{
-	return "DanceKeyAction:";
-}
-
-char* DanceKeyFrame::GetDebugText()
-{
-	return "DanceKeyFrame:";
-}
-
 void DanceKeyFrame::ToBeDeleted(int delete_now)
 {
 	Actions.ToBeDeletedAll();
 	GameThing::ToBeDeleted(delete_now);
-}
-
-bool32_t DanceKeyFrame::Save(GameOSFile& file)
-{
-	if (GameThing::Save(file))
-	{
-		WRITE_IT(file, Time);
-		file.WriteSafe(Actions);
-		WRITE_IT(file, EditFlags);
-		return true;
-	}
-	return false;
-}
-
-bool32_t DanceKeyFrame::Load(GameOSFile& file)
-{
-	if (GameThing::Load(file))
-	{
-		file.ReadIt(Time);
-		file.ReadSafe(Actions);
-		file.ReadIt(EditFlags);
-		return true;
-	}
-	return false;
 }
 
 bool32_t DanceKeyFrame::IsTimeEqualTo(float time)
@@ -179,11 +238,11 @@ void DanceKeyFrame::AddAction(LHDynamicStack<unsigned long>& groups, DANCE_GROUP
 		if (GroupList1SubsumesGroupList2(Actions.GetAtPosition(i)->Groups, groups))
 		{
 			LHStack<unsigned long, DANCE_KEY_FRAME_MAX_REMOVED_GROUPS> removedGroups;
-			removedGroups.SetToZero();
-			uint32_t numRemovedGroups = 0;
+			uint32_t                                                   numRemovedGroups = 0;
 			while (Actions.GetAtPosition(i)->Groups.GetSize() > 0)
 			{
-				removedGroups[numRemovedGroups++] = Actions.GetAtPosition(i)->Groups.Pop();
+				removedGroups[numRemovedGroups] = Actions.GetAtPosition(i)->Groups.Pop();
+				numRemovedGroups++;
 			}
 			for (uint32_t j = 0; j < numRemovedGroups; j++)
 			{
@@ -196,4 +255,43 @@ void DanceKeyFrame::AddAction(LHDynamicStack<unsigned long>& groups, DANCE_GROUP
 		}
 	}
 	Actions.AddToLast(NEW(278) DanceKeyAction(groups, action_type, arguments));
+}
+
+void GroupBehaviour::DumpKeyFrames()
+{
+	for (LHOrderedLinkedListIterator<DanceKeyFrame> keyFrame(KeyFrames); keyFrame.MoreToDo(); keyFrame++)
+	{
+		for (LHLinkedNode<DanceKeyAction*>* action = keyFrame.Get()->Actions.GetStart(); action != NULL;
+		     action = action->next.Get())
+		{
+			for (LHDynamicStackNode<unsigned long>* group = action->payload->Groups.head; group != NULL;
+			     group = group->next)
+			{
+			}
+		}
+	}
+}
+
+bool32_t DanceKeyFrame::Save(GameOSFile& file)
+{
+	if (GameThing::Save(file))
+	{
+		WRITE_IT(file, Time);
+		file.WriteSafe(Actions);
+		WRITE_IT(file, EditFlags);
+		return true;
+	}
+	return false;
+}
+
+bool32_t DanceKeyFrame::Load(GameOSFile& file)
+{
+	if (GameThing::Load(file))
+	{
+		file.ReadIt(Time);
+		file.ReadSafe(Actions);
+		file.ReadIt(EditFlags);
+		return true;
+	}
+	return false;
 }

@@ -111,11 +111,7 @@ bool32_t Living::PerformDance(const MapCoords& centre, uint8_t state, unsigned l
 		}
 		break;
 	case DANCE_GROUP_MOVEMENT_KIND_LOOK_AT:
-#ifdef VERSION_BW1WCI
-		ReactionObject = dance_group->GetGroup(dance_group->Action.Param1.Direction)->Dancers.GetHead();
-#else
 		ReactionObject = dance_group->GetGroup(dance_group->Action.Param1.Integer)->Dancers.GetHead();
-#endif
 		LookAtObject(ReactionObject.Get(), LIVING_LOOK_AT_SPEED_NORMAL);
 		break;
 	case DANCE_GROUP_MOVEMENT_KIND_SPIN_AROUND:

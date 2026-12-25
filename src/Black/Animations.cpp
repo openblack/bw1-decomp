@@ -308,19 +308,11 @@ uint32_t Villager::DanceAnimation()
 	case DANCE_GROUP_MOVEMENT_KIND_MALE_C:
 		return ANM_P_M_DANCE_C;
 	case DANCE_GROUP_MOVEMENT_KIND_PLAY_ANIM:
-#ifdef VERSION_BW1WCI
-		if (IsMaleVillager())
-		{
-			return DanceAnimEntry::GetDanceAnimTable()[dance_group->Action.Param1.Direction].MaleAnim;
-		}
-		return DanceAnimEntry::GetDanceAnimTable()[dance_group->Action.Param1.Direction].FemaleAnim;
-#else
 		if (IsMaleVillager())
 		{
 			return DanceAnimEntry::GetDanceAnimTable()[dance_group->Action.Param1.Integer].MaleAnim;
 		}
 		return DanceAnimEntry::GetDanceAnimTable()[dance_group->Action.Param1.Integer].FemaleAnim;
-#endif
 	case DANCE_GROUP_MOVEMENT_KIND_STAND_STILL:
 		if (dance_group->Parent != NULL && dance_group->Parent->Action.Kind == DANCE_GROUP_MOVEMENT_KIND_ROTATE_DANCERS)
 		{
