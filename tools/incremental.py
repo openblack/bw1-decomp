@@ -26,9 +26,10 @@ def write_object(sections, definitions):
     out = bytearray(20 + 40 * len(sections))
     for i, (name, flags, data, relocations) in enumerate(sections):
         start = len(out)
-        out.extend(data)
+        if not flags & 0x80:
+            out.extend(data)
         struct.pack_into("<8sIIIIIIHHI", out, 20 + 40 * i, name.encode(), 0, 0, len(data),
-                         start, len(out) if relocations else 0, 0, len(relocations), 0, flags)
+                         0 if flags & 0x80 else start, len(out) if relocations else 0, 0, len(relocations), 0, flags)
         for offset, target, kind in relocations:
             out.extend(struct.pack("<IIH", offset, symbol(target), kind))
 
@@ -41,7 +42,8 @@ def layout(obj, directory, unit, deleting_destructor_slot):
     _, units = parse_splits(directory / "splits.txt")
     owner, = (item for item in units if item["name"] == unit)
     ranges = {name: (lo, hi) for name, lo, hi, _ in owner["secs"]}
-    addresses = {s["name"]: s["addr"] for s in parse_symbols(directory / "symbols.txt") if "name" in s}
+    symbols = {s["name"]: s for s in parse_symbols(directory / "symbols.txt") if "name" in s}
+    addresses = {key: sym["addr"] for key, sym in symbols.items()}
     thunks = {}
     for name in addresses:
         if name.startswith("@ILT+"):
@@ -70,17 +72,25 @@ def layout(obj, directory, unit, deleting_destructor_slot):
     for sec in obj.sections:
         if sec.name.startswith((".debug", ".drectve")):
             continue
-        lo, hi = ranges[sec.name]
+        group = sec.name
+        lo, hi = ranges[group]
         members = [s for s in obj.symbols.values() if s.section == sec.index
                    and s.storage in (2, 3, 6) and s.name != sec.name]
         anchor = next(s for s in members if s.value == 0)
         key = symbol_name(anchor)
         start = addresses[key]
+        if group in (".bss", ".CRT$XCU"):
+            start = lo
+        if group == ".rdata" and ".rdata$a" in ranges:
+            late_start, late_end = ranges[".rdata$a"]
+            if late_start <= start < late_end:
+                group = ".rdata$a"
+                lo, hi = late_start, late_end
         if not lo <= start < hi:
             if not (sec.flags & 0x1000 and key.startswith(("??1", "??_C", "__unwindfunclet$??1", "__ehfuncinfo$??1"))):
                 raise ValueError(f"{key} is outside {unit}")
             continue
-        groups[sec.name].append((start, sec, members))
+        groups[group].append((start, sec, members))
 
     sections = []
     definitions = {}
@@ -92,14 +102,50 @@ def layout(obj, directory, unit, deleting_destructor_slot):
         for i, (start, sec, members) in enumerate(contributions):
             end = contributions[i + 1][0] if i + 1 < len(contributions) else hi
             code = bool(sec.flags & 0x20)
+            if name in (".bss", ".CRT$XCU"):
+                if len(contributions) != 1:
+                    raise ValueError(f"Multiple {name} contributions")
+                index = len(sections) + 1
+                relocations = []
+                slots = {r.offset: r for r in sec.relocations}
+                occupied = set()
+                ordered = sorted(members, key=lambda item: item.value)
+                for j, sym in enumerate(ordered):
+                    limit = ordered[j + 1].value if j + 1 < len(ordered) else sec.size
+                    size = symbols[sym.name]["size"]
+                    if not 0 < size <= limit - sym.value:
+                        raise ValueError(f"Incorrect storage size for {sym.name}")
+                    offset = addresses[sym.name] - start
+                    span = range(offset, offset + size)
+                    if offset < 0 or offset + size > end - start or occupied.intersection(span):
+                        raise ValueError(f"Invalid allocation for {sym.name}")
+                    occupied.update(span)
+                    definitions[sym.name] = (offset, index, sym.type, sym.storage)
+                    if not sec.bss:
+                        r = slots.pop(sym.value)
+                        if size != 4 or obj.bytes(sec.index, r.offset, size) != bytes(size):
+                            raise ValueError(f"Unexpected initializer {sym.name}")
+                        relocations.append((offset, reference(obj.symbols[r.symbol_index]), r.type))
+                if slots:
+                    raise ValueError(f"Unplaced relocations in {name}")
+                if not sec.bss:
+                    for label, address in addresses.items():
+                        if start <= address < end and address - start not in occupied:
+                            definitions[label] = (address - start, index, 0, 3)
+                sections.append((name, sec.flags, bytes(end - start), relocations))
+                continue
             data = obj.bytes(sec.index, 0, sec.size)
+            reserve = end - start - sec.size
             divisor = 4 if code else 10 if name == ".xdata$x" else 5
             alignment = min(end & -end, 16)
             limit = start + sec.size + sec.size // divisor
             aligned = (limit + alignment - 1) & -alignment
             if aligned != end:
-                raise ValueError(f"{unit} {name} ends at {aligned:#x}, expected {end:#x}")
-            reserve = aligned - start - sec.size
+                anchor = next(sym for sym in members if sym.value == 0)
+                if symbols[symbol_name(anchor)]["size"] != sec.size:
+                    raise ValueError(f"Unverified incremental contribution at {start:#x}")
+            if reserve < 0:
+                raise ValueError(f"{unit} outgrew {name} at {start:#x}")
             merge = name == ".rdata" and i > 0
             index = len(sections) if merge else len(sections) + 1
             offset = start - lo if merge else 0
