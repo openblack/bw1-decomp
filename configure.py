@@ -2292,6 +2292,9 @@ config.libs = [
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/LHAudioWave.cpp"),
             AudioObject(Matching, "Lionhead/LHAudio/ver7.0/Version.cpp"),
             # LHFile ver3.0, built with asserts, linked from its static library.
+            Object(Matching, "LHAudio/IUnknown.c", progress_category="sdk"),
+            Object(Matching, "LHAudio/DXGuid.c", progress_category="sdk"),
+            LibObject(Matching, "dxguid", "obj\\i386\\dxguid.obj", module="LHAudio", progress_category="sdk"),
             Object(Matching, "LHAudio/LHFile/ver3.0/LHFile.cpp", source="Lionhead/LHFile/ver3.0/LHFile.cpp", cflags=cflags_lhfile_audio),
             Object(Matching, "LHAudio/LHFile/ver3.0/LHOSFile.cpp", source="Lionhead/LHFile/ver3.0/LHOSFile.cpp", cflags=cflags_lhfile_audio),
             Object(Matching, "LHAudio/LHFile/ver3.0/Version.cpp", source="Lionhead/LHFile/ver3.0/Version.cpp", cflags=cflags_lhfile_audio),

@@ -124,6 +124,12 @@ Lionhead/LHAudio/ver7.0/Version.cpp:
 	.data       start:0x1003C238 end:0x1003C3CC
 	.bss        start:0x10056478 end:0x10056618
 
+LHAudio/IUnknown.c:
+	.rdata      start:0x10030478 end:0x10030488 align:8
+
+LHAudio/lib/dxguid/dxguid.obj:
+	.rdata      start:0x10030488 end:0x10031EC8 align:8
+
 LHAudio/LHFile/ver3.0/LHFile.cpp:
 	.text       start:0x10015F50 end:0x1001A0B0
 	.text$x     start:0x1002F1E0 end:0x1002F1F8
