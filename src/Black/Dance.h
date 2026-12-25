@@ -65,7 +65,7 @@ public:
 	// BW1W120 0050b970 BW1M119 012ace10
 	virtual void ToBeDeleted(int delete_now);
 	// BW1W120 0050c250 BW1M119 012ac440
-	virtual int Get3DSoundPos(LHPoint* param_1);
+	virtual int Get3DSoundPos(LHPoint* pos);
 	// BW1W120 0050b720 BW1M119 012ab210
 	virtual GFootpathLink* GetFootpathLink();
 	// BW1W120 0050ca60 BW1M119 012ab4c0
