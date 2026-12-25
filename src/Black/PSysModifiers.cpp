@@ -1451,8 +1451,11 @@ void UR_OrientWithVelocity::ModifyAtomCore(AtomCore* core) const
 	LHPoint direction = data->SmoothedVelocity * -1.0f + LHPoint(0.0f, 1.0f, 0.0f) * ProportionDefault;
 	if (direction.Normalize() != 0.0f)
 	{
-		float    yaw = atan2f(direction.z, direction.x);
-		float    pitch = atan2f(direction.y, sqrtf(direction.x * direction.x + direction.z * direction.z));
+		float    x = direction.X();
+		float    y = direction.Y();
+		float    z = direction.Z();
+		float    yaw = atan2f(z, x);
+		float    pitch = atan2f(y, sqrtf(x * x + z * z));
 		LHMatrix matrix;
 		matrix.SetIdentity();
 		matrix.PostRotateZ(HALF_PI_F - pitch);
@@ -1645,8 +1648,9 @@ bool UpdateRuleShieldSpark::ModifyAtomCollection(AtomCollection* collection) con
 			data->RandomAngleY = PSysManager::PSysFloatRand(TWO_PI);
 			data->RandomAngleZ = PSysManager::PSysFloatRand(TWO_PI);
 			data->NumWiggles = (long)(PSysManager::PSysFloatRand(4.0f) + 2.0f);
-			float yaw = atan2f(pos.z, pos.x);
-			float elevation = atan2f(pos.y, sqrt(pos.x * pos.x + pos.z * pos.z));
+			float yaw = atan2f(pos.Z(), pos.X());
+			float horizontalSq = pos.X() * pos.X() + pos.Z() * pos.Z();
+			float elevation = atan2f(pos.Y(), sqrt(horizontalSq));
 			data->Orientation.SetIdentity();
 			data->Orientation.PostRotateZ(HALF_PI_F - elevation);
 			data->Orientation.PostRotateY(yaw);
