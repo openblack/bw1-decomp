@@ -21,14 +21,7 @@
 #include <LHALL/Released/Headers/LHReleasedOSFile.h> /* For class LHReleasedOSFile */
 #include <chlasm/ScriptEnums.h>
 
-#if defined(VERSION_BW1W100)
-enum PSYS_PROPERTIES_PADDING
-{
-	PSYS_PROPERTIES_PADDING_0,
-	PSYS_PROPERTIES_PADDING_1,
-	PSYS_PROPERTIES_PADDING_2,
-};
-#elif !defined(VERSION_BW1W130)
+#if !defined(VERSION_BW1W100) && !defined(VERSION_BW1W130)
 enum PSYS_PROPERTIES_PADDING
 {
 	PSYS_PROPERTIES_PADDING_0,
@@ -1775,12 +1768,6 @@ void EventConditionParentFrameTime::DefineProperties(PropertyList* list)
 	TEventCondition::DefineProperties(list);
 	list->AddIntegerProperty("StartFrame", &StartFrame, -1, 255);
 	list->AddIntegerProperty("StopFrame", &StopFrame, -1, 255);
-}
-
-inline LandscapeCollide::LandscapeCollide(PersistentOwner* owner) : AtomCollectionModifier(owner)
-{
-	Flags |= PSYS_MODIFIER_FLAGS_LANDSCAPE_COLLISION;
-	SendEvent = true;
 }
 
 void LandscapeCollide::DefineProperties(PropertyList* list)

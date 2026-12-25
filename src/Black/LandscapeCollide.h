@@ -8,7 +8,12 @@
 class LandscapeCollide : public AtomCollectionModifier
 {
 public:
-	inline LandscapeCollide(PersistentOwner* owner);
+	// BW1W120 inlined BW1M119 inlined
+	LandscapeCollide(PersistentOwner* owner) : AtomCollectionModifier(owner)
+	{
+		Flags |= PSYS_MODIFIER_FLAGS_LANDSCAPE_COLLISION;
+		SendEvent = true;
+	}
 
 	// BW1W120 006b4c10 BW1M119 0145d6d0
 	virtual void DefineProperties(PropertyList* list);

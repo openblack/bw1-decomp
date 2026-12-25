@@ -148,7 +148,7 @@ public:
 inline void HeapDiagnosticLogger::MarkFreeBlocks(std::vector<Accumulator>& freeBlocks, LHPool* pool,
                                                  unsigned char* first_block, unsigned int block_size)
 {
-	for (void** block = (void**)pool->FreeHead; block != NULL; block = (void**)*block)
+	for (LHPoolBlock* block = pool->FreeHead; block != NULL; block = block->Next)
 	{
 		freeBlocks[((unsigned char*)block - first_block) / block_size].Bytes = block_size;
 	}
@@ -156,7 +156,7 @@ inline void HeapDiagnosticLogger::MarkFreeBlocks(std::vector<Accumulator>& freeB
 
 inline void HeapDiagnosticLogger::AddFreeBlocks(FreeList* free_list)
 {
-	for (FreeList* node = free_list; node != NULL; node = node->Next)
+	for (FreeList* node = free_list; node != NULL; node = node->Next.Get())
 	{
 		unsigned int size = node->Size;
 		FreeBlocks[node] = size;
@@ -225,7 +225,7 @@ void* Base::operator new(size_t size)
 
 void HeapDiagnosticLogger::TraverseNoPools(::Heap& heap)
 {
-	AddFreeBlocks(heap.Head);
+	AddFreeBlocks(heap.FreeNodes.Get());
 	AllocationSizeMap::iterator freeBlock = FreeBlocks.begin();
 	AllocationSizeMap::iterator poolChunk = PoolChunks.begin();
 	PoolSpace = 0;

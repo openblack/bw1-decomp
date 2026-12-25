@@ -5412,6 +5412,8 @@ add_references:
   - unit: 'Black/PCMain.cpp'
     symbol: '__controlfp'
   - unit: 'Black/camerahelp.cpp'
+    symbol: '_light_table'
+  - unit: 'Black/camerahelp.cpp'
     symbol: '?StringWidth@LHText@@QAEHPAD0@Z'
   - unit: 'Black/ControlHand.cpp'
     symbol: '?Alloc@LHMem@@QAEPAXI@Z'
