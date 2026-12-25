@@ -11,13 +11,10 @@
 #include "LHConnection.h" /* For enum LH_OPERATING_MODE */
 #include "LHNetUser.h"    /* For LH_USER_ID, LH_MAX_NAME_LENGTH */
 
+#define LH_MAX_GAME_PLAYERS 32
+
 class LHNetUser;
 class LHTransportInfo;
-
-enum
-{
-	LH_MAX_GAME_PLAYERS = 32,
-};
 
 struct LHMPServerStartInfo
 {
@@ -40,6 +37,9 @@ struct LHMPServerStartInfo
 
 	// BW1W120 inlined BW1M119 inlined
 	LHMPServerStartInfo() { memset(this, 0, sizeof(*this)); }
+
+	// BW1W120 inlined BW1M119 010eea20 (LHCombined Release)
+	void ClearAllData();
 };
 static_assert(sizeof(LHMPServerStartInfo) == 0xcbc, "Data type is of wrong size");
 
