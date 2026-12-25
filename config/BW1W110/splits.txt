@@ -2522,7 +2522,7 @@ Black/PSysLoad.cpp:
 Black/PSysLocal.cpp:
 	.text       start:0x0068FB70 end:0x00690080
 	.CRT$XCU    start:0x009B6EBC end:0x009B6EC4 align:4
-	.bss        start:0x00D3D980 end:0x00D3D998
+	.bss        start:0x00D3D980 end:0x00D3D994 align:8
 
 Black/PSysMagicSystem.cpp:
 	.text       start:0x00690080 end:0x00692E90
