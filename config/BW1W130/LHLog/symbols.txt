@@ -40,6 +40,8 @@
 ?GetFunctionNameThatCalledThisFunction@LHDebugStack@@SAHPAUHINSTANCE__@@PAD@Z = .text:0x10002330; // type:function size:0x50 nocomdat
 ?UpdateStack@LHDebugStack@@AAEHPAU_EXCEPTION_POINTERS@@@Z = .text:0x10002380; // type:function size:0x150 nocomdat
 ?UpdateStackInformation@LHDebugStack@@QAEXXZ = .text:0x100024D0; // type:function size:0x80 nocomdat
+.LUpdateStackInformation_filter = .text:0x10002519; // type:label scope:local
+.LUpdateStackInformation_handler = .text:0x10002526; // type:label scope:local
 ?GetCurrentStackString@@YAPADXZ = .text:0x10002550; // type:function size:0x140 nocomdat
 ?MSeconds@LHTimer@@QAEHXZ = .text:0x10002690; // type:function size:0x50 comdat nocomdat
 ?SetSpeedUpFactor@LHTimer@@QAEXM@Z = .text:0x100026E0; // type:function size:0x50 comdat nocomdat
@@ -1012,7 +1014,7 @@ __imp__SendDlgItemMessageA@20 = .rdata:0x100151E4; // type:object size:0x4
 ??_C@_02HCKGKOFO@?$CI?$CJ?$AA@ = .rdata:0x100180AC; // type:object size:0x3 scope:global data:string comdat
 ??_C@_02DKCKIIND@?$CFs?$AA@ = .rdata:0x100180B0; // type:object size:0x3 scope:global data:string comdat
 ??_C@_0BD@BGPMFGOF@?$DMUnknown?5Function?$DO?$AA@ = .rdata:0x100180B4; // type:object size:0x13 scope:global data:string comdat
-$T58071 = .rdata:0x100180C8; // type:object size:0xC scope:local
+$T58071 = .rdata:0x100180C8; // type:object size:0xC scope:local align:8
 ??_C@_01CLKCMJKC@?5?$AA@ = .rdata:0x100180D4; // type:object size:0x2 scope:global data:string comdat
 ??_C@_04NDEFFIOH@Arse?$AA@ = .rdata:0x100180D8; // type:object size:0x5 scope:global data:string comdat
 ??_C@_0CB@OPFADFEF@?$CK?$CK?$CK?$CKThread?5Local?5Storage?5problem@ = .rdata:0x100180E0; // type:object size:0x21 scope:global data:string comdat
