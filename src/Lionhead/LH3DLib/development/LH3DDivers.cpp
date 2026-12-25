@@ -2080,13 +2080,13 @@ void UpdateClippingPlane(LHPlane* plane)
 	float distance = plane->Distance;
 	LH3DPrimitive::g_clipping_plane_world.Normal.Set(plane->Normal.x, plane->Normal.y, plane->Normal.z);
 	LH3DPrimitive::g_clipping_plane_world.Distance = distance;
-	LHPoint normal(LH3DPrimitive::g_clipping_plane_world.Normal.x, LH3DPrimitive::g_clipping_plane_world.Normal.y,
-	               LH3DPrimitive::g_clipping_plane_world.Normal.z);
+	LHPoint normal(LH3DPrimitive::g_clipping_plane_world.Normal.X(), LH3DPrimitive::g_clipping_plane_world.Normal.Y(),
+	               LH3DPrimitive::g_clipping_plane_world.Normal.Z());
 	float   factor =
 		-LH3DPrimitive::g_clipping_plane_world.Distance / LH3DPrimitive::g_clipping_plane_world.Normal.GetSquareNorm();
-	LHPoint point(LH3DPrimitive::g_clipping_plane_world.Normal.x * factor,
-	              LH3DPrimitive::g_clipping_plane_world.Normal.y * factor,
-	              LH3DPrimitive::g_clipping_plane_world.Normal.z * factor);
+	LHPoint point(LH3DPrimitive::g_clipping_plane_world.Normal.X() * factor,
+	              LH3DPrimitive::g_clipping_plane_world.Normal.Y() * factor,
+	              LH3DPrimitive::g_clipping_plane_world.Normal.Z() * factor);
 	LH3DTech::g_world_to_camera.TransformVector(normal);
 	LH3DPrimitive::g_clipping_plane_camera.Normal = normal;
 	LH3DTech::g_world_to_camera.TransformPoint(point);
@@ -3383,7 +3383,7 @@ RootsPile::RootsPile(const LHPoint& pos, float angle, float scale, long mesh)
 RootsPile::RootsPile(LH3DObject* object, long mesh)
 {
 	LHPoint& size = object->GetMesh()->GetBoundingBox().size;
-	float    scale = (size.z + size.x) * object->scale * ROOTS_PILE_SIZE;
+	float    scale = (size.Z() + size.X()) * object->scale * ROOTS_PILE_SIZE;
 	Init(object->matrix.GetPos(), object->GetHeading(), scale, mesh);
 }
 
@@ -3765,7 +3765,7 @@ FallingRoot::FallingRoot(LH3DObject* object, int mesh)
 	Object->SetMesh(LH3DMesh::GetPackedMesh(mesh), NULL, NULL);
 	LH3DBoundingBox& box = object->GetMesh()->BoundingBox;
 	float            scale = object->scale;
-	scale = scale * box.size.x * FALLING_ROOT_SIZE;
+	scale = scale * box.size.X() * FALLING_ROOT_SIZE;
 	Object->SetPosition(object->matrix.GetPos(), object->GetHeading(), scale);
 	Object->matrix = object->matrix;
 	Object->matrix.ScaleMatrixOnly(box.size.x * FALLING_ROOT_SIZE);
@@ -3788,7 +3788,7 @@ void FallingRoot::Reset()
 	float            size = width;
 	float            scale = Object->scale;
 	size *= scale;
-	GroundHeight = LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z)) + size / 10.0f;
+	GroundHeight = LH3DIsland::GetAltitude(LH3DMapCoords(pos.X(), pos.Z())) + size / 10.0f;
 	Time = 0.0f;
 }
 
@@ -4996,10 +4996,8 @@ NewCollide::NewCollide(LH3DObject* object) : obj(NULL)
 	LHPoint   centre = mesh->BoundingBox.centre;
 	object->matrix.TransformPoint(centre);
 	centre.y = 0.0f;
-	float width = object->scale;
-	width *= mesh->BoundingBox.size.x;
-	float depth = object->scale;
-	depth *= mesh->BoundingBox.size.z;
+	float width = object->scale * mesh->BoundingBox.size.X();
+	float depth = object->scale * mesh->BoundingBox.size.Z();
 	if (width < NEW_COLLIDE_MIN_SIZE)
 	{
 		width = NEW_COLLIDE_MIN_SIZE;
