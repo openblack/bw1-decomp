@@ -2199,7 +2199,7 @@ Black/MPFETykeMessages.cpp:
 	.rdata      start:0x00988BA0 end:0x00988BAC
 	.rdata$r    start:0x00A236A0 end:0x00A236EC
 	.CRT$XCU    start:0x00A36BD8 end:0x00A36BDC align:4
-	.data       start:0x00C6E890 end:0x00C6E8B8
+	.data       start:0x00C6E890 end:0x00C6E8B4
 	.bss        start:0x00DC226C end:0x00DC2278
 
 Black/MultiplayerDatabase.cpp:
@@ -2207,7 +2207,7 @@ Black/MultiplayerDatabase.cpp:
 	.rdata      start:0x00988BAC end:0x00988BE4
 	.rdata$r    start:0x00A236F0 end:0x00A237D4
 	.CRT$XCU    start:0x00A36BDC end:0x00A36BEC align:4
-	.data       start:0x00C6E8B8 end:0x00C6E964
+	.data       start:0x00C6E8B8 end:0x00C6E964 align:8
 	.bss        start:0x00DC2278 end:0x00DC2290
 
 Black/MusicMood.cpp:
