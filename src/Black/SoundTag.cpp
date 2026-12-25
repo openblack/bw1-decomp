@@ -189,9 +189,9 @@ SoundTag* SoundTag::Create(const LHPoint& pos, unsigned long sample, bool follow
 		LH_SamplePlayOptions options;
 		options.Bank = GGlobal::Global.audio->AtmosBanks[atmos_type];
 		options.SampleNumber = sample;
-		options.XPos = pos.x;
-		options.YPos = pos.y;
-		options.ZPos = pos.z;
+		options.XPos = pos.X();
+		options.YPos = pos.Y();
+		options.ZPos = pos.Z();
 		options.LoopCount = loop_count;
 		options.AttachedObject = tag;
 		options.Positional = positional;
@@ -213,9 +213,9 @@ SoundTag* SoundTag::Create(const LHPoint& pos, unsigned long sample, bool follow
 		LH_SamplePlayOptions options;
 		options.Bank = GGlobal::Global.audio->AudioBanks[bank_type];
 		options.SampleNumber = sample;
-		options.XPos = pos.x;
-		options.YPos = pos.y;
-		options.ZPos = pos.z;
+		options.XPos = pos.X();
+		options.YPos = pos.Y();
+		options.ZPos = pos.Z();
 		options.LoopCount = loop_count;
 		options.AttachedObject = tag;
 		options.Positional = positional;
