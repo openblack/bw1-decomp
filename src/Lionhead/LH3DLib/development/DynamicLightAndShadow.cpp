@@ -6,15 +6,10 @@
 
 #define DYNAMIC_LIGHT_FRAC_ONE     255.0f
 #define DYNAMIC_LIGHT_CENTRE_SCALE 5.0f
-#define DYNAMIC_LIGHT_MAP_SIZE     512
-#define DYNAMIC_LIGHT_BLOCK_CELLS  16
 #define DYNAMIC_LIGHT_FRAC_MASK    0xff
-#define DYNAMIC_LIGHT_PIXEL_SIZE_1 1
-#define DYNAMIC_LIGHT_PIXEL_SIZE_3 3
-#define DYNAMIC_LIGHT_PIXEL_SIZE_4 4
-
-unsigned int                     DynamicLightAndShadow::g_current_nb_stored;
-DynamicLightAndShadow::StoreInfo DynamicLightAndShadow::g_info[DYNAMIC_LIGHT_AND_SHADOW_MAX_LIGHTS];
+#define DYNAMIC_LIGHT_GREY_BYTES   1
+#define DYNAMIC_LIGHT_RGB_BYTES    3
+#define DYNAMIC_LIGHT_RGBA_BYTES   4
 
 void __fastcall DynamicLightAndShadow::FillStoreInfo(StoreInfo* info, LHPoint* pos, uint8_t* map, long size,
                                                      bool32_t centred, float intensity, LightType type,
@@ -46,24 +41,27 @@ void __fastcall DynamicLightAndShadow::AddLight(LHPoint* pos, uint8_t* map, long
 	}
 }
 
+unsigned int                     DynamicLightAndShadow::g_current_nb_stored;
+DynamicLightAndShadow::StoreInfo DynamicLightAndShadow::g_info[DYNAMIC_LIGHT_AND_SHADOW_MAX_LIGHTS];
+
 void __fastcall DynamicLightAndShadow::Draw(StoreInfo* info)
 {
 	uint8_t* map = info->Map;
 	info->Visible = true;
-	int pitchScale = DYNAMIC_LIGHT_PIXEL_SIZE_1;
+	int pixelSize = DYNAMIC_LIGHT_GREY_BYTES;
 	switch (info->Type)
 	{
 	case LIGHT_TYPE_LIGHT:
-		pitchScale = DYNAMIC_LIGHT_PIXEL_SIZE_3;
+		pixelSize = DYNAMIC_LIGHT_RGB_BYTES;
 		break;
 	case LIGHT_TYPE_SHADOW:
-		pitchScale = DYNAMIC_LIGHT_PIXEL_SIZE_1;
+		pixelSize = DYNAMIC_LIGHT_GREY_BYTES;
 		break;
-	case LIGHT_TYPE_4:
-		pitchScale = DYNAMIC_LIGHT_PIXEL_SIZE_1;
+	case LIGHT_TYPE_GREY:
+		pixelSize = DYNAMIC_LIGHT_GREY_BYTES;
 		break;
-	case LIGHT_TYPE_8:
-		pitchScale = DYNAMIC_LIGHT_PIXEL_SIZE_4;
+	case LIGHT_TYPE_RGBA:
+		pixelSize = DYNAMIC_LIGHT_RGBA_BYTES;
 		break;
 	}
 	float fx = info->Pos.x / LAND_CELL_SIZE;
@@ -94,13 +92,13 @@ void __fastcall DynamicLightAndShadow::Draw(StoreInfo* info)
 	}
 	fracZ &= DYNAMIC_LIGHT_FRAC_MASK;
 	fracX &= DYNAMIC_LIGHT_FRAC_MASK;
-	if (info->X > DYNAMIC_LIGHT_MAP_SIZE - info->Pitch)
+	if (info->X > LAND_MAP_SIZE - info->Pitch)
 	{
-		if (info->X >= DYNAMIC_LIGHT_MAP_SIZE)
+		if (info->X >= LAND_MAP_SIZE)
 		{
 			info->Visible = false;
 		}
-		info->SizeX = DYNAMIC_LIGHT_MAP_SIZE - info->X;
+		info->SizeX = LAND_MAP_SIZE - info->X;
 	}
 	else if (info->X < 0)
 	{
@@ -109,16 +107,16 @@ void __fastcall DynamicLightAndShadow::Draw(StoreInfo* info)
 			info->Visible = false;
 		}
 		info->SizeX += info->X;
-		map -= info->X * info->Pitch * pitchScale;
+		map -= info->X * info->Pitch * pixelSize;
 		info->X = 0;
 	}
-	if (info->Z > DYNAMIC_LIGHT_MAP_SIZE - info->Pitch)
+	if (info->Z > LAND_MAP_SIZE - info->Pitch)
 	{
-		if (info->Z >= DYNAMIC_LIGHT_MAP_SIZE)
+		if (info->Z >= LAND_MAP_SIZE)
 		{
 			info->Visible = false;
 		}
-		info->SizeZ = DYNAMIC_LIGHT_MAP_SIZE - info->Z;
+		info->SizeZ = LAND_MAP_SIZE - info->Z;
 	}
 	else if (info->Z < 0)
 	{
@@ -127,15 +125,15 @@ void __fastcall DynamicLightAndShadow::Draw(StoreInfo* info)
 			info->Visible = false;
 		}
 		info->SizeZ += info->Z;
-		map -= info->Z * pitchScale;
+		map -= info->Z * pixelSize;
 		info->Z = 0;
 	}
 	if (info->Visible)
 	{
-		int startZ = info->Z / DYNAMIC_LIGHT_BLOCK_CELLS;
-		int endX = (info->X + info->SizeX) / DYNAMIC_LIGHT_BLOCK_CELLS + 1;
-		int endZ = (info->Z + info->SizeZ) / DYNAMIC_LIGHT_BLOCK_CELLS + 1;
-		int startX = info->X / DYNAMIC_LIGHT_BLOCK_CELLS;
+		int startZ = info->Z / LAND_MESH_LOD_0_CELLS;
+		int endX = (info->X + info->SizeX) / LAND_MESH_LOD_0_CELLS + 1;
+		int endZ = (info->Z + info->SizeZ) / LAND_MESH_LOD_0_CELLS + 1;
+		int startX = info->X / LAND_MESH_LOD_0_CELLS;
 		for (int blockX = startX; blockX < endX; blockX++)
 		{
 			for (int blockZ = startZ; blockZ < endZ; blockZ++)
@@ -172,10 +170,10 @@ void __fastcall DynamicLightAndShadow::Clear(StoreInfo* info)
 {
 	if (info->Visible && info->Type > 0 && info->Type <= LIGHT_TYPE_SHADOW)
 	{
-		int startZ = info->Z / DYNAMIC_LIGHT_BLOCK_CELLS;
-		int endX = (info->X + info->SizeX) / DYNAMIC_LIGHT_BLOCK_CELLS;
-		int endZ = (info->Z + info->SizeZ) / DYNAMIC_LIGHT_BLOCK_CELLS;
-		int startX = info->X / DYNAMIC_LIGHT_BLOCK_CELLS;
+		int startZ = info->Z / LAND_MESH_LOD_0_CELLS;
+		int endX = (info->X + info->SizeX) / LAND_MESH_LOD_0_CELLS;
+		int endZ = (info->Z + info->SizeZ) / LAND_MESH_LOD_0_CELLS;
+		int startX = info->X / LAND_MESH_LOD_0_CELLS;
 		for (int blockX = startX; blockX <= endX; blockX++)
 		{
 			for (int blockZ = startZ; blockZ <= endZ; blockZ++)

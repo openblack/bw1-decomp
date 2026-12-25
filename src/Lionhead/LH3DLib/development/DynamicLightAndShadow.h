@@ -16,8 +16,8 @@ public:
 	{
 		LIGHT_TYPE_LIGHT = 1,
 		LIGHT_TYPE_SHADOW = 2,
-		LIGHT_TYPE_4 = 4,
-		LIGHT_TYPE_8 = 8,
+		LIGHT_TYPE_GREY = 4,
+		LIGHT_TYPE_RGBA = 8,
 	};
 
 	struct StoreInfo
