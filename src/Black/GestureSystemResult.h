@@ -36,6 +36,6 @@ struct GestureSystemResult
 #define GESTURE_DEBUG_CATEGORY 10
 
 // BW1W120 0057b980 BW1M119 null
-void fn_0057B980();
+void ShowMatchingGestures();
 
 #endif /* BW1_DECOMP_GESTURE_SYSTEM_RESULT_INCLUDED_H */

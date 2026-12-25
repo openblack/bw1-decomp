@@ -1849,6 +1849,11 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@GSpellIconInfo@@2PAV1@A'
     addend: 0x258
+# The map shield destructor walks backward from one past the array.
+  - source: 0x007203C7
+    type: x86_abs32
+    target: '?Infos@GMapShieldInfo@@2PAV1@A'
+    addend: 0x210
 # SpellWater: references from code no function symbol covers.
   - source: 0x00722422
     type: x86_abs32

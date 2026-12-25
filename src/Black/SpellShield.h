@@ -59,22 +59,22 @@ public:
 
 	// BW1W120 0072b500 BW1M119 0153bfd0
 	virtual void ToBeDeleted(bool32_t delete_now);
-	// BW1W120 0072b450 BW1M119 0153ac60
-	virtual float GetRadius();
+	// BW1W120 0072b430 BW1M119 0153cde0
+	virtual SpellShield* IsSpellShield() { return this; }
 	// BW1W120 0072b440 BW1M119 0153acc0
-	virtual float Get2DRadius();
-	// BW1W120 0072b470 BW1M119 0153ce60
-	virtual char* GetDebugText();
+	virtual float Get2DRadius() { return GetSpellMagnitude(); }
+	// BW1W120 0072b450 BW1M119 0153ac60
+	virtual float GetRadius() { return Get2DRadius(); }
 	// BW1W120 0072bb40 BW1M119 0153af90
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 0072bc40 BW1M119 0153ad10
 	virtual bool32_t Save(GameOSFile& file);
 	// BW1W120 0072b460 BW1M119 0153ce20
-	virtual uint32_t GetSaveType();
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_SPELL_SHIELD; }
 	// BW1W120 0072ba80 BW1M119 0153b430
 	virtual float GetImpressiveValue(Living* living, Reaction* reaction);
-	// BW1W120 0072b430 BW1M119 0153cde0
-	virtual SpellShield* IsSpellShield();
+	// BW1W120 0072b470 BW1M119 0153ce60
+	virtual char* GetDebugText() { return "SpellShield:"; }
 	// BW1W120 0072b780 BW1M119 0153bbe0
 	virtual void UpdateStruckReaction();
 	// BW1W120 0072b7c0 BW1M119 0153bb40

@@ -39,6 +39,11 @@
 #include "Utils.h"
 #include "Villager.h"
 
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 5)
+#endif
+
 const float MagicShieldScalePerRadius = 0.017f;
 const float PhysicalShieldMaxAngularVelocity = 3.0f;
 const float PhysicalShieldAngularVelocityScale = 1.0f;
@@ -48,7 +53,6 @@ const float PhysicalShieldGrowTime = 1.5f;
 const float PhysicalShieldDyingDuration = 1.5f;
 const float PhysicalShieldSpinSpeed = 0.15f;
 const float PhysicalShieldBobSpeed = 1.3f;
-const float PhysicalShieldConstant9 = 0.0f;
 
 LHListHead<SpellShield> SpellShield::Shields;
 
@@ -65,31 +69,6 @@ void SpellShield::SetToZero()
 SpellShield::SpellShield()
 {
 	SetToZero();
-}
-
-SpellShield* SpellShield::IsSpellShield()
-{
-	return this;
-}
-
-float SpellShield::Get2DRadius()
-{
-	return GetSpellMagnitude();
-}
-
-float SpellShield::GetRadius()
-{
-	return Get2DRadius();
-}
-
-uint32_t SpellShield::GetSaveType()
-{
-	return GAME_THING_TYPE_SPELL_SHIELD;
-}
-
-char* SpellShield::GetDebugText()
-{
-	return "SpellShield:";
 }
 
 SpellShield::SpellShield(MAGIC_TYPE type, GameThing* creator) : SpellWithObjects(type, creator)
@@ -115,8 +94,13 @@ bool32_t SpellShield::InitWithPos(GameThing* creator, const MapCoords& pos, Spel
 	radius = max(radius, magicInfo->MinRadius);
 	data->Radius = radius;
 	bool32_t result = Spell::InitWithPos(creator, pos, data, info);
-	ShieldReaction = Reaction::CreateReaction(this, REACTION_REACT_TO_MAGIC_SHIELD, GetPlayer(), false);
-	ShieldReaction->Radius = radius + SHIELD_REACTION_EXTRA_RADIUS;
+#ifdef VERSION_BW1WCI
+	if (CreatesReaction)
+#endif
+	{
+		ShieldReaction = Reaction::CreateReaction(this, REACTION_REACT_TO_MAGIC_SHIELD, GetPlayer(), false);
+		ShieldReaction->Radius = radius + SHIELD_REACTION_EXTRA_RADIUS;
+	}
 	radius = GetSpellMagnitude();
 	NearestTown = pos.GetNearestTown(SHIELD_NEAREST_TOWN_DISTANCE);
 	for (GPlayer* player = GGame::g_game->GetNextActivePlayer(NULL); player != NULL;
@@ -144,7 +128,12 @@ void SpellShield::UpdateStruckReaction()
 {
 	if (StruckReaction == NULL)
 	{
-		StruckReaction = Reaction::CreateReaction(this, REACTION_REACT_TO_MAGIC_SHIELD_STRUCK, GetPlayer(), false);
+#ifdef VERSION_BW1WCI
+		if (CreatesReaction)
+#endif
+		{
+			StruckReaction = Reaction::CreateReaction(this, REACTION_REACT_TO_MAGIC_SHIELD_STRUCK, GetPlayer(), false);
+		}
 	}
 	else
 	{
@@ -156,7 +145,12 @@ void SpellShield::SetUpDestroyedReaction()
 {
 	Reaction::RemoveAllReactionsOfTypeInitiatedByObject(this, REACTION_REACT_TO_MAGIC_SHIELD);
 	ShieldReaction = NULL;
-	Reaction::CreateReaction(this, REACTION_REACT_TO_MAGIC_SHIELD_DESTROYED, GetPlayer(), false);
+#ifdef VERSION_BW1WCI
+	if (CreatesReaction)
+#endif
+	{
+		Reaction::CreateReaction(this, REACTION_REACT_TO_MAGIC_SHIELD_DESTROYED, GetPlayer(), false);
+	}
 }
 
 float SpellShield::CalculateCostToMaintain()
@@ -198,9 +192,7 @@ bool PhysicalShield::IsPointDefinietlyWithinShieldVolume(const MapCoords& pos)
 	LHPoint point = pos.GetLHPoint();
 	LHPoint centre = Pos.GetLHPoint();
 	float   radius = Get2DRadius();
-	float   dx = point.x - centre.x;
-	float   dz = point.z - centre.z;
-	float   distanceSquared = dx * dx + dz * dz;
+	float   distanceSquared = point.GetDistance2DSq(centre);
 	if (distanceSquared < radius * radius)
 	{
 		float height = GetHeight();
@@ -311,16 +303,6 @@ bool32_t SpellShield::IsUnder(MapCoords& pos, float extra_distance)
 
 GMapShieldInfo GMapShieldInfo::Infos[MAP_SHIELD_INFO_LAST];
 
-uint32_t PhysicalShield::GetSaveType()
-{
-	return GAME_THING_TYPE_PHYSICAL_SHIELD;
-}
-
-bool PhysicalShield::GetAlwaysRemainsInPhysicsInternalSystem()
-{
-	return true;
-}
-
 MapShield* MapShield::Create(const MapCoords& coords, SpellShield* shield, float radius)
 {
 	if (shield->magic_type == MAGIC_TYPE_SHIELD)
@@ -347,6 +329,7 @@ MapShield* MapShield::Create(const MapCoords& coords, SpellShield* shield, float
 	return NULL;
 }
 
+#ifndef VERSION_BW1W100
 MapShield* MapShield::GetNextShieldAtPos(const MapCoords& pos, MapShield* previous)
 {
 	MapShield* shield;
@@ -367,6 +350,7 @@ MapShield* MapShield::GetNextShieldAtPos(const MapCoords& pos, MapShield* previo
 	}
 	return NULL;
 }
+#endif
 
 void MapShield::DrawShields()
 {
@@ -487,16 +471,6 @@ bool MapShield::ShouldPhysicsRaiseObjectUntilNotIntersectingThis(Object* object)
 
 MagicShield::MagicShield() {}
 
-uint32_t MagicShield::GetSaveType()
-{
-	return GAME_THING_TYPE_MAGIC_SHIELD;
-}
-
-char* MagicShield::GetDebugText()
-{
-	return "MagicShield:";
-}
-
 MagicShield::MagicShield(const MapCoords& coords, GMapShieldInfo* info, SpellShield* spell, float radius)
 	: MapShield(coords, info, spell)
 {
@@ -575,7 +549,7 @@ bool32_t PhysicalShield::Load(GameOSFile& file)
 {
 	if (MapShield::Load(file))
 	{
-		file.ReadIt(field_0x68);
+		file.ReadIt(UnusedSavedValue);
 		file.ReadIt(CreationTurn);
 		file.ReadIt(Transform);
 		file.ReadIt(LastTransform);
@@ -598,7 +572,7 @@ bool32_t PhysicalShield::Save(GameOSFile& file)
 {
 	if (MapShield::Save(file))
 	{
-		file.WriteIt(field_0x68);
+		file.WriteIt(UnusedSavedValue);
 		file.WriteIt(CreationTurn);
 		file.WriteIt(Transform);
 		file.WriteIt(LastTransform);
@@ -651,7 +625,7 @@ void PhysicalShield::SetToZero()
 	StartScale = 1.0f;
 	EndSpinSpeed = 1.0f;
 	StartSpinSpeed = 1.0f;
-	field_0x68 = 1.0f;
+	UnusedSavedValue = 1.0f;
 	DyingTime = 0.0f;
 	Transform.Matrix.SetIdentity();
 	Transform.Scale = 1.0f;
@@ -715,6 +689,23 @@ void PhysicalShield::DoPostCallVirtualFunctionThings(float radius)
 	}
 }
 
+LH3DObject::ObjectType PhysicalShield::Get3DType()
+{
+	return LH3DObject::MORPHABLE;
+}
+
+float PhysicalShield::ApplyEffect(EffectValues& values, int unused)
+{
+	return Object::ApplyEffect(values, unused);
+}
+
+uint32_t PhysicalShield::DestroyedByEffect(GPlayer* player, float damage)
+{
+	return Object::DestroyedByEffect(player, damage);
+}
+
+void PhysicalShield::Draw() {}
+
 void PhysicalShield::SetUpPhysOb(PhysOb* phys_ob)
 {
 	Game3dObject->UpdateMelting();
@@ -733,7 +724,7 @@ void PhysicalShield::DrawShield()
 	{
 		float strength = spell.Get()->GetSpellStrength();
 		Alpha = (uint8_t)(min(1.0f, strength) * 255.0f);
-		Alpha = Alpha < PHYSICAL_SHIELD_MIN_ALPHA ? PHYSICAL_SHIELD_MIN_ALPHA : Alpha;
+		Alpha = max(PHYSICAL_SHIELD_MIN_ALPHA, Alpha);
 	}
 	uint8_t alpha = Alpha;
 	if (age > PhysicalShieldFadeInTime)
@@ -849,37 +840,6 @@ void PhysicalShield::SetShieldScale(float scale)
 	SetScale(scale);
 }
 
-float PhysicalShield::GetImpressiveValue(Living* living, Reaction* reaction)
-{
-	if (living->IsVillager(NULL) && living->GetTown() != NULL)
-	{
-		Town*      town = living->GetTown();
-		GameThing* attacker = town->LastAttackingPlayer;
-		if (attacker == GetPlayer() && reaction->type == REACTION_REACT_TO_MAGIC_SHIELD)
-		{
-			return 0.0f;
-		}
-	}
-	return Object::GetImpressiveValue(living, reaction);
-}
-
-LH3DObject::ObjectType PhysicalShield::Get3DType()
-{
-	return LH3DObject::MORPHABLE;
-}
-
-float PhysicalShield::ApplyEffect(EffectValues& values, int param_2)
-{
-	return Object::ApplyEffect(values, param_2);
-}
-
-uint32_t PhysicalShield::DestroyedByEffect(GPlayer* player, float damage)
-{
-	return Object::DestroyedByEffect(player, damage);
-}
-
-void PhysicalShield::Draw() {}
-
 bool PhysicalShield::InteractsWithPhysicsObjects()
 {
 	return true;
@@ -924,9 +884,18 @@ PHYSICS_CONSTANTS_TYPE PhysicalShield::GetPhysicsConstantsType()
 	return PHYSICS_CONSTANTS_TYPE_SPELL_SHIELD;
 }
 
-char* PhysicalShield::GetDebugText()
+float PhysicalShield::GetImpressiveValue(Living* living, Reaction* reaction)
 {
-	return "PhysicalShield:";
+	if (living->IsVillager(NULL) && living->GetTown() != NULL)
+	{
+		Town*      town = living->GetTown();
+		GameThing* attacker = town->LastAttackingPlayer;
+		if (attacker == GetPlayer() && reaction->type == REACTION_REACT_TO_MAGIC_SHIELD)
+		{
+			return 0.0f;
+		}
+	}
+	return Object::GetImpressiveValue(living, reaction);
 }
 
 GMagicHealInfo* SpellHeal::GetMagicInfo() const
@@ -953,31 +922,6 @@ SpellStormAndTornado::SpellStormAndTornado()
 	next = StormsAndTornados.head;
 	StormsAndTornados.count++;
 	StormsAndTornados.head = this;
-}
-
-SpellStormAndTornado* SpellStormAndTornado::IsSpellStormAndTornado()
-{
-	return this;
-}
-
-float SpellStormAndTornado::Get2DRadius()
-{
-	return GetSpellMagnitude();
-}
-
-float SpellStormAndTornado::GetRadius()
-{
-	return Get2DRadius();
-}
-
-uint32_t SpellStormAndTornado::GetSaveType()
-{
-	return GAME_THING_TYPE_SPELL_STORM_AND_TORNADO;
-}
-
-char* SpellStormAndTornado::GetDebugText()
-{
-	return "SpellStormAndTornado:";
 }
 
 SpellStormAndTornado::SpellStormAndTornado(MAGIC_TYPE type, GameThing* creator) : Spell(type, creator)

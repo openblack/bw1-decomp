@@ -821,7 +821,11 @@ void HelpDude::FreeSentenceBank()
 }
 #endif
 
+#ifdef VERSION_BW1WCI
+void HelpDude::SaySentence(unsigned long sample, bool32_t dont_interrupt, int delay)
+#else
 void HelpDude::SaySentence(int sample, bool32_t dont_interrupt, int delay)
+#endif
 {
 	s_TalkingDude = this;
 	if (!SentenceBank)

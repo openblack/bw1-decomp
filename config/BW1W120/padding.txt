@@ -277,6 +277,7 @@
 0x004C5C6A call_indirect 0x008A93CC  # CreatureDevelopment: __imp_??0LHVersion@@QAE@PAULHVersionBlock@@@Z
 0x004C5EDA call_indirect 0x008A911C  # CreatureDevelopment: __imp__ImmSetCompositionStringA@24
 0x004C5F4A call_indirect 0x008A9070  # CreatureDevelopment: __imp__SelectObject@8
+0x004C5FDB call_rel32 0x00401879  # CreatureDirectControl
 0x004C765B call_rel32 0x00401879  # CreatureDump
 0x004C7E2B call_rel32 0x00401879  # CreatureEmpathy
 0x004C80EA call_indirect 0x008A9328  # CreatureEmpathy: __imp_?LHEditBox@@YAHPBDKKKK0HPAD@Z
@@ -413,6 +414,12 @@
 0x004F1B5B call_rel32 0x00401879  # CreaturePlan
 0x004F218B call_rel32 0x00401879  # CreaturePreviousActionContext
 0x004F231B call_rel32 0x00401879  # CreaturePreviousContext
+0x004F267B call_rel32 0x00401879  # CreatureReaction
+0x004F2BEB call_rel32 0x00401879  # CreatureReaction
+0x004F2E4B call_rel32 0x00401879  # CreatureReaction
+0x004F2E9B call_rel32 0x00401879  # CreatureReaction
+0x004F2EDB call_rel32 0x00401879  # CreatureReaction
+0x004F359B call_rel32 0x00401879  # CreatureReaction
 0x004F3C9B call_rel32 0x00401879  # CreatureReceiveSpell
 0x004F477A call_indirect 0x008A9090  # CreatureReceiveSpell
 0x004F4C4A call_indirect 0x008A903C  # CreatureReceiveSpell
@@ -977,6 +984,10 @@
 0x0064AFAB call_rel32 0x004017F9  # Player
 0x0064D12B call_rel32 0x004017F9  # Player
 0x0065D3BB call_rel32 0x004017F9  # PlayerComputerFind
+0x00664F9B call_rel32 0x004017F9  # PlayerComputerReact
+0x0066502B call_rel32 0x004017F9  # PlayerComputerReact
+0x0066565B call_rel32 0x004017F9  # PlayerComputerReact
+0x0066586B call_rel32 0x004017F9  # PlayerComputerReact
 0x006659FB call_rel32 0x004017F9  # PlayerComputerSpell
 0x00665B5B call_rel32 0x004017F9  # PlayerComputerSpell
 0x0066B57B call_rel32 0x004017F9  # PlayerMessage

@@ -37,18 +37,18 @@ public:
 
 	// BW1W120 0072da20 BW1M119 01537090
 	virtual void ToBeDeleted(bool32_t delete_now);
-	// BW1W120 0072d960 BW1M119 015369e0
-	virtual float GetRadius();
+	// BW1W120 0072d940 BW1M119 01536930
+	virtual SpellStormAndTornado* IsSpellStormAndTornado() { return this; }
 	// BW1W120 0072d950 BW1M119 01536980
-	virtual float Get2DRadius();
-	// BW1W120 0072d980 BW1M119 01536a90
-	virtual char* GetDebugText();
+	virtual float Get2DRadius() { return GetSpellMagnitude(); }
+	// BW1W120 0072d960 BW1M119 015369e0
+	virtual float GetRadius() { return Get2DRadius(); }
 	// BW1W120 0072d970 BW1M119 01536a50
-	virtual uint32_t GetSaveType();
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_SPELL_STORM_AND_TORNADO; }
 	// BW1W120 0072db90 BW1M119 01536c80
 	virtual uint32_t Process();
-	// BW1W120 0072d940 BW1M119 01536930
-	virtual SpellStormAndTornado* IsSpellStormAndTornado();
+	// BW1W120 0072d980 BW1M119 01536a90
+	virtual char* GetDebugText() { return "SpellStormAndTornado:"; }
 	// BW1W120 0072dca0 BW1M119 01536c00
 	virtual void Draw();
 	// BW1W120 0072daa0 BW1M119 01536f30

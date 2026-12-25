@@ -1,16 +1,16 @@
-#include "GameTimeConstants.h"
 #include "CreatureAttitudeConstants.h"
+#include "GameTimeConstants.h"
 #include "Creature.h"
 
 #include "ColourConstants.h" /* For White */
 
-#include "Balance.h"
 #include "CreatureAgenda.h"
 #include "CreatureInfo.h"
 #include "CreatureMental.h"
 #include "CreatureMentalBelief.h"
 #include "Game.h"
 #include "GameInfo.h"
+#include "InfoArrays.h"
 #include "InterfaceStatus.h"
 #include "LeashStatus.h"
 #include "MagicTeleport.h"
@@ -23,6 +23,14 @@
 #include "ReactionInfo.h"
 #include "Spell.h"
 #include "Utils.h"
+
+#ifdef VERSION_BW1W100
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - 5)
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 29)
+#endif
 
 #define CREATURE_IMPRESSIVENESS_SCALE             4.0f
 #define CREATURE_IMPRESSIVENESS_OF_CREATURE_SCALE 3.0f
@@ -78,8 +86,12 @@ bool32_t Creature::IsAvailableForReaction(REACTION reaction)
 {
 	if (IsFunctional() != false && ReactionsEnabled != false && IsBeingUsedInTheDanceEditor() == false &&
 	    !(Flags & GAME_THING_WITH_POS_FLAG_ON_STRUCTURE) && !(Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT) &&
-	    (mind->agenda.CommandState.Commanded == false || LeashControl != LEASH_CONTROL_NONE) && IsFighting() == false &&
-	    mind->agenda.CurrentPlan.creature_action != CREATURE_FIGHT &&
+	    (mind->agenda.CommandState.Commanded == false || LeashControl != LEASH_CONTROL_NONE
+#ifdef VERSION_BW1WCI
+	     || ConfinedToObject != false
+#endif
+	     ) &&
+	    IsFighting() == false && mind->agenda.CurrentPlan.creature_action != CREATURE_FIGHT &&
 	    (mind->agenda.SubActionAgenda.Partner == NULL ||
 	     mind->agenda.SubActionAgenda.Partner->mind->agenda.CurrentPlan.creature_action != CREATURE_FIGHT) &&
 	    Fainted == false && FightStarted == false && FightEnded == false &&
@@ -189,16 +201,42 @@ uint8_t Creature::ReactToCreaturePriority(Reaction* reaction, Reaction* current_
 	if (reaction->GetInitiatingObject() == this || mind->agenda.CommandState.Commanded != false ||
 	    mind->agenda.SubActionAgenda.Partner != NULL ||
 	    (mind->agenda.CurrentPlan.ObjectToActOn != NULL &&
-	     mind->agenda.CurrentPlan.ObjectToActOn->Pointer == reaction->GetInitiatingObject())
-#ifndef VERSION_BW1W100
-	    || (ConfinedToObject != false && ConfinementObject == reaction->GetInitiatingObject())
-#endif
-	)
+	     mind->agenda.CurrentPlan.ObjectToActOn->Pointer == reaction->GetInitiatingObject()))
 	{
 		return 0;
 	}
-	float                        delay = GetInfo()->SecondsBeforeReactingToSameCreatureAgain;
-	CreatureBelief*              creatureBelief = mind->AddBeliefAboutObject(this, reaction->GetInitiatingObject());
+#ifdef VERSION_BW1WCI
+	GInterfaceStatus* status = GetInterfaceStatusLeashOn();
+	if (status != NULL && status->LeashStatus->ObjectAttachedTo != NULL)
+	{
+		return 0;
+	}
+#endif
+#ifndef VERSION_BW1W100
+	if (ConfinedToObject != false && ConfinementObject == reaction->GetInitiatingObject())
+	{
+		return 0;
+	}
+#endif
+#ifdef VERSION_BW1WCI
+	Creature* creature = reaction->GetInitiatingObject()->CastCreature();
+	if (creature == NULL)
+	{
+		return 0;
+	}
+	if (ConfinedCreatures.count > 0 && ConfinedCreatures.Find(creature) != NULL)
+	{
+		return 0;
+	}
+#endif
+	float           delay = GetInfo()->SecondsBeforeReactingToSameCreatureAgain;
+	CreatureBelief* creatureBelief = mind->AddBeliefAboutObject(this, reaction->GetInitiatingObject());
+#ifdef VERSION_BW1WCI
+	if (creatureBelief == NULL)
+	{
+		return 0;
+	}
+#endif
 	CreatureBeliefAboutCreature* belief = dynamic_cast<CreatureBeliefAboutCreature*>(creatureBelief);
 	if (belief->GameTurnLastReactedTo != 0 && GGame::g_game->data.GameTurn - belief->GameTurnLastReactedTo <=
 	                                              (uint32_t)(delay * GGameInfo::Info.NumGameTicksPerSecond()))
@@ -316,7 +354,13 @@ void Creature::SetupReactToMagicShield(GameThingWithPos* thing, Reaction* reacti
 void Creature::SetupReactToNiceMagic(Reaction* reaction, MAGIC_TYPE magic_type, GameThingWithPos* thing)
 {
 	if (reaction->GetPlayer() != NULL && reaction->GetPlayer() != GetPlayer() &&
-	    reaction->GetPlayer()->IsAllied(GetPlayer()) == false)
+	    reaction->GetPlayer()->IsAllied(GetPlayer()) == false
+#ifdef VERSION_BW1WCI
+	    && (ConfinedToObject == false ||
+	        (ConfinementObject != NULL &&
+	         ((Creature*)ConfinementObject)->mind->agenda.CurrentPlan.creature_action == CREATURE_CAST_MAGIC_FOOD))
+#endif
+	)
 	{
 		return;
 	}
@@ -362,7 +406,8 @@ void Creature::SetupReactToNastyMagic(Reaction* reaction, MAGIC_TYPE magic_type,
 {
 	mind->desires.ChangeSource(FEAR_FROM_SEEING_SCAREY_MAGIC, CREATURE_FEAR_OF_SCAREY_MAGIC);
 	float fear = mind->desires.GetDesire(CREATURE_DESIRE_FEAR);
-	if (GetInterfaceStatusLeashOn() != NULL && GetInterfaceStatusLeashOn()->LeashStatus->LeashType == LEASH_TYPE_ROPE)
+	if (GetInterfaceStatusLeashOn() != NULL &&
+	    GetInterfaceStatusLeashOn()->LeashStatus->GetLeashType() == LEASH_TYPE_ROPE)
 	{
 		fear = 0.0f;
 	}
@@ -409,34 +454,38 @@ void Creature::SetupReactToNastyMagic(Reaction* reaction, MAGIC_TYPE magic_type,
 		}
 	}
 	GInterfaceStatus* status = GetInterfaceStatusLeashOn();
-	if (status != NULL && mind->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_MAGIC, magic_type))
+	if (status != NULL)
 	{
-		MapCoords pos = status->GetHandCollide();
-		Object*   object = NULL;
-		long      x = 1;
-		long      z = 1;
-		int       count = CREATURE_SEARCH_HAND_OBJECT_CELLS;
-		while (count != 0)
+		CreatureMental* mental = mind;
+		if (mental->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_MAGIC, magic_type))
 		{
-			if (pos.InBounds() == true)
+			MapCoords pos = status->GetHandCollide();
+			Object*   object = NULL;
+			int       count = CREATURE_SEARCH_HAND_OBJECT_CELLS;
+			long      x = 1;
+			long      z = 1;
+			while (count != 0)
 			{
-				for (object = pos.ToMap()->FindTypeOnMap(OBJECT_TYPE_ANY, NULL); object != NULL;
-				     object = pos.ToMap()->FindTypeOnMap(OBJECT_TYPE_ANY, object))
+				if (pos.InBounds() == true)
 				{
-					if (object != this)
+					object = NULL;
+					while ((object = pos.ToMap()->FindTypeOnMap(OBJECT_TYPE_ANY, object)) != NULL)
 					{
-						goto found;
+						if (object != this)
+						{
+							goto found;
+						}
 					}
 				}
+				count--;
+				pos += *GUtils::Spiral(x, z);
 			}
-			count--;
-			pos += *GUtils::Spiral(x, z);
-		}
-	found:
-		if (object != NULL)
-		{
-			ForceActionCastSpellOnObject(magic_type, object);
-			LeashControl = LEASH_CONTROL_PULL;
+		found:
+			if (object != NULL)
+			{
+				ForceActionCastSpellOnObject(magic_type, object);
+				LeashControl = LEASH_CONTROL_PULL;
+			}
 		}
 	}
 	ReactionObject = thing;

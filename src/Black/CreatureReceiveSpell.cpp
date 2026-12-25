@@ -1,4 +1,5 @@
 #include "MapCellConstants.h"
+#include "CreatureAttitudeConstants.h"
 #include "GameTimeConstants.h"
 #include "CreatureReceiveSpell.h"
 #include "CreatureReceiveSpellEntry.h"
@@ -29,8 +30,6 @@
 static const float CheatDominantDesireSeconds = 20000.0f;
 static const float InvisibleFizzMin = 0.0f;
 static const float InvisibleFizzMax = 0.75f;
-
-#include "CreatureAttitudeConstants.h"
 
 #ifdef VERSION_BW1WCI
 #undef ORIGINAL_LINE
@@ -631,15 +630,9 @@ void Creature::ReceiveSpellTransitionFreeze()
 	bool32_t inRange = ratio >= 0.0f && ratio <= 1.0f;
 	if (!inRange)
 	{
-		if (ratio < 0.0f)
-			ratio = 0.0f;
-		else if (ratio > 1.0f)
-			ratio = 1.0f;
+		CLAMP(ratio, 0.0f, 1.0f);
 	}
-	if (ratio < 0.0f)
-		ratio = 0.0f;
-	if (ratio > 1.0f)
-		ratio = 1.0f;
+	CLAMP(ratio, 0.0f, 1.0f);
 	physical->TimeScale = 1.0f - ratio;
 	FrozAmount = ratio;
 }
@@ -779,10 +772,7 @@ void Creature::ReceiveSpellTransitionInvisible()
 	bool32_t inRange = ratio >= 0.0f && ratio <= 1.0f;
 	if (!inRange)
 	{
-		if (ratio < 0.0f)
-			ratio = 0.0f;
-		else if (ratio > 1.0f)
-			ratio = 1.0f;
+		CLAMP(ratio, 0.0f, 1.0f);
 	}
 	SetFizz(InvisibleFizzMin + (InvisibleFizzMax - InvisibleFizzMin) * ratio, 0.0f, false);
 }

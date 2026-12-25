@@ -2321,6 +2321,11 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@GSpellIconInfo@@2PAV1@A'
     addend: 0x258
+# The map shield destructor walks backward from one past the array.
+  - source: 0x00730867
+    type: x86_abs32
+    target: '?Infos@GMapShieldInfo@@2PAV1@A'
+    addend: 0x210
 # The totem statue info destructor walks backward from one past the array.
   - source: 0x0073C8A7
     type: x86_abs32
