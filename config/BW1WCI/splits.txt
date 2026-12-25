@@ -4694,7 +4694,7 @@ Lionhead/LHLib/ver5.0/LHScreen.cpp:
 	.rdata      start:0x00A11968 end:0x00A11970
 	.xdata$x    start:0x00A2EFF8 end:0x00A2F020 align:4
 	.CRT$XCU    start:0x00A37534 end:0x00A37538 align:4
-	.data       start:0x00CA498C end:0x00CA7630
+	.data       start:0x00CA498C end:0x00CA7629
 	.bss        start:0x00F14A98 end:0x00F14F50
 
 Lionhead/LHLib/ver5.0/LHDrawLine.cpp:
@@ -4703,9 +4703,9 @@ Lionhead/LHLib/ver5.0/LHDrawLine.cpp:
 Lionhead/LHLib/ver5.0/LHHeap2.cpp:
 	.text       start:0x007FD6C0 end:0x007FF040
 	.text$x     start:0x008D2AE0 end:0x008D2B70 align:4
-	.rdata      start:0x00A11970 end:0x00A11D2C
+	.rdata      start:0x00A11970 end:0x00A11978
 	.xdata$x    start:0x00A2F020 end:0x00A2F0C0 align:4
-	.data       start:0x00CA7630 end:0x00CA770C
+	.data       start:0x00CA762C end:0x00CA770B
 	.bss        start:0x00F14F50 end:0x00F14F58
 
 Lionhead/LHLib/ver5.0/LHDraw.cpp:
@@ -4719,7 +4719,7 @@ Lionhead/LHLib/ver5.0/LHText.cpp:
 
 Lionhead/LHLib/ver5.0/LHMouse.cpp:
 	.text       start:0x00801040 end:0x00802AC0
-	.text$x     start:0x008D2B70 end:0x008D2BE0 align:4
+	.text$x     start:0x008D2B70 end:0x008D2BE0 align:16
 	.xdata$x    start:0x00A2F0C0 end:0x00A2F118 align:4
 	.data       start:0x00CA771C end:0x00CA774E
 	.bss        start:0x00F14FA0 end:0x00F14FC0 align:8
@@ -4740,6 +4740,7 @@ Lionhead/LHLib/ver5.0/LHScript.cpp:
 
 Lionhead/LHLib/ver5.0/LHDrawSprite.cpp:
 	.text       start:0x008068E0 end:0x0080B170
+	.rdata      start:0x00A11978 end:0x00A1197C
 	.CRT$XCU    start:0x00A37538 end:0x00A37540 align:4
 	.bss        start:0x00F1682C end:0x00F16840
 
@@ -4751,6 +4752,7 @@ Lionhead/LHLib/ver5.0/LHFlic.cpp:
 	.data       start:0x00CA8368 end:0x00CA8395
 
 Lionhead/LHLib/ver5.0/LHSelfMod.cpp:
+	.rdata      start:0x00A1197C end:0x00A12600
 	.data       start:0x00CA8398 end:0x00CA9FC4 align:4
 
 Lionhead/LHLib/ver5.0/LHConvert.cpp:
@@ -4762,7 +4764,6 @@ Lionhead/LHLib/ver5.0/LHSprite.cpp:
 
 Lionhead/LHLib/ver5.0/LHDrawScaledSprite.cpp:
 	.text       start:0x0080E5F0 end:0x008107E0
-	.rdata      start:0x00A11D2C end:0x00A12600
 
 Lionhead/LHLib/ver5.0/TbIME.cpp:
 	.text       start:0x008107E0 end:0x008111E0

@@ -4651,9 +4651,9 @@ Lionhead/LHLib/ver5.0/LHMemoryLeak.cpp:
 Lionhead/LHLib/ver5.0/LHHeap2.cpp:
 	.text       start:0x007D0DB0 end:0x007D2620
 	.text$x     start:0x00897860 end:0x008978F0 align:4
-	.rdata      start:0x00991530 end:0x009918E8
+	.rdata      start:0x00991530 end:0x00991538
 	.xdata$x    start:0x009AE2B8 end:0x009AE358 align:4
-	.data       start:0x00C22EE8 end:0x00C22FC8
+	.data       start:0x00C22EE8 end:0x00C22FC7
 	.bss        start:0x00E7EFC4 end:0x00E7EFCC
 
 Lionhead/LHLib/ver5.0/LHDraw.cpp:
@@ -4667,7 +4667,7 @@ Lionhead/LHLib/ver5.0/LHText.cpp:
 
 Lionhead/LHLib/ver5.0/LHMouse.cpp:
 	.text       start:0x007D4620 end:0x007D60A0
-	.text$x     start:0x008978F0 end:0x00897960 align:4
+	.text$x     start:0x008978F0 end:0x00897960 align:16
 	.xdata$x    start:0x009AE358 end:0x009AE3B0 align:4
 	.data       start:0x00C22FD8 end:0x00C2300A
 	.bss        start:0x00E7F018 end:0x00E7F038
@@ -4706,7 +4706,6 @@ Lionhead/LHLib/ver5.0/LHSprite.cpp:
 
 Lionhead/LHLib/ver5.0/LHDrawScaledSprite.cpp:
 	.text       start:0x007E17A0 end:0x007E3990
-	.rdata      start:0x009918E8 end:0x009921BC
 
 Lionhead/LHLib/ver5.0/TbIME.cpp:
 	.text       start:0x007E3990 end:0x007E4380
@@ -4715,6 +4714,7 @@ Lionhead/LHLib/ver5.0/TbIME.cpp:
 	.CRT$XCU    start:0x009B74C4 end:0x009B74C8 align:4
 
 Lionhead/LHLib/ver5.0/LHSelfMod.cpp:
+	.rdata      start:0x00991538 end:0x009921BC
 	.data       start:0x00C23C70 end:0x00C2589C align:4
 
 Lionhead/LHLib/ver5.0/TbIMEImpl.cpp:

@@ -127,6 +127,11 @@ struct Zoomer3d
 	Zoomer y; /* 0x30 */
 	Zoomer z; /* 0x60 */
 
+	// Constructors
+
+	// BW1W120 005c2d40 BW1M119 01202d30
+	Zoomer3d() {}
+
 	// Non-virtual methods
 
 	// BW1W120 004605d0 BW1M119 010347d0

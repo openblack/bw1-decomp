@@ -1,92 +1,77 @@
 #include <Lionhead/LHLib/ver5.0/LHHeap2.h>
 
-#include <stddef.h> /* For size_t */
-#include <stdlib.h> /* For rand */
-#include <string.h> /* For memset, memcpy, strlen */
-#include <stdio.h>  /* For sprintf */
-#include <windows.h>
+#include <stdio.h>   /* For sprintf */
+#include <stdlib.h>  /* For rand */
+#include <string.h>  /* For memset, memcpy, strlen */
+#include <windows.h> /* For HeapAlloc, HeapCreate, HeapFree */
 
-#include <Lionhead/LHLib/ver5.0/LHWin.h> /* For operator new(size_t, const char*, uint32_t) */
+#include <Lionhead/LHLib/ver5.0/LHWin.h> /* For NEW */
 
-// When set, HeapWithPools bypasses the LHPool buckets and routes every request
-// straight to the underlying Heap free-list allocator. Defaults to true (pools off).
+#define HEAP_FREE_MEMORY_FILL           0xff
+#define HEAP_DEFRAGMENT_FREE_LIST_COUNT 10.0f
+#define HEAP_TEST_RECORD_COUNT          1000
+#define HEAP_TEST_MAX_DATA_SIZE         1000
+#define HEAP_TEST_FAILED_RESET_COUNT    10000
+#define LH_POOL_MEMORY_SIZE             0x2000
+
+#ifdef VERSION_BW1WCI
+#define LH_POOL_MIN_MEMORY_SIZE 0x1000
+#define LH_POOL_MEMORY_SIZE_16  0x50000
+#define LH_POOL_MEMORY_SIZE_112 0x24000
+#define LH_POOL_MEMORY_SIZE_128 0x14000
+
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 5)
+#endif
+
 // BW1W120 00c34098 BW1M119 011da730 (LHCombined Release)
 bool DoNotUsePools = true;
 
-// =============================================================================
-// Heap
-// =============================================================================
-
-Heap::Heap(unsigned char* base, unsigned int size, unsigned int a4)
+Heap::Heap(uint8_t* base, unsigned long size, unsigned long key_count)
 {
-	Tail = NULL;
-	Size = size;
 	MemoryPool = base;
-	field_24 = a4;
+	Size = size;
+	KeyCount = key_count;
 	SetToZero();
 }
 
 void Heap::SetToZero()
 {
 	memset(MemoryPool, 0, Size);
-	Head = NULL;
-	FreeListCount = 0;
-	Tail = NULL;
+	FreeNodes.Clear();
 	Deallocates = 0;
 	InitialFreeNode = (FreeList*)MemoryPool;
 	InitialFreeNode->Init(Size);
-	FreeList* tail = Tail;
-	FreeList* initialFreeNode = InitialFreeNode;
-	if (tail)
-	{
-		tail->Next = initialFreeNode;
-		initialFreeNode->Prev = Tail;
-		initialFreeNode->Next = NULL;
-	}
-	else
-	{
-		Head = initialFreeNode;
-	}
-	Tail = initialFreeNode;
-	FreeListCount = FreeListCount + 1;
+	FreeNodes.AddToTail(InitialFreeNode);
 	Allocates = 1;
 }
 
 Heap::~Heap()
 {
-	FreeList* node = Head;
-	while (node)
-	{
-		FreeList* next = node->Next;
-		node->Next = NULL;
-		node->Prev = NULL;
-		node = next;
-	}
-	Head = NULL;
-	FreeListCount = 0;
+	FreeNodes.RemoveAll();
 	if (MemoryPool)
 	{
-		operator delete(MemoryPool);
+		delete MemoryPool;
 	}
 }
 
-Heap* Heap::Create(unsigned int size, unsigned int a2)
+Heap* Heap::Create(unsigned long size, unsigned long key_count)
 {
-	unsigned char* pool = NEW(62) unsigned char[size];
+	uint8_t* pool = NEW(62) uint8_t[size];
 	if (!pool)
 	{
 		return NULL;
 	}
-	Heap* heap = NEW(66) Heap(pool, size, a2);
+	Heap* heap = NEW(66) Heap(pool, size, key_count);
 	if (!heap)
 	{
-		operator delete(pool);
+		delete pool;
 		return NULL;
 	}
 	return heap;
 }
 
-void* Heap::New(int size)
+void* Heap::New(unsigned long size)
 {
 	FreeList* node = FindFreeInFreeList(size);
 	if (!node)
@@ -97,7 +82,7 @@ void* Heap::New(int size)
 	if (node)
 	{
 		void* result;
-		if (node->Size == (unsigned int)size)
+		if (node->Size == size)
 		{
 			DeleteFreeList(node);
 			result = node;
@@ -112,83 +97,50 @@ void* Heap::New(int size)
 	return NULL;
 }
 
-void* Heap::NewArray(unsigned int size)
+void* Heap::NewArray(unsigned long size)
 {
-	unsigned int* block = (unsigned int*)New(size + 4);
+	uint32_t* block = (uint32_t*)New(size + sizeof(uint32_t));
 	if (block)
 	{
-		*block = size + 4;
+		*block = size + sizeof(uint32_t);
 		return block + 1;
 	}
 	return NULL;
 }
 
-int Heap::Delete(void* ptr, unsigned int size)
+void Heap::Delete(void* ptr, unsigned long size)
 {
 	++Deallocates;
-	return (int)NewFreeList((unsigned char*)ptr, size);
+	NewFreeList((uint8_t*)ptr, size);
 }
 
-int Heap::DeleteArray(void* ptr)
+void Heap::DeleteArray(void* ptr)
 {
-	return Delete((char*)ptr - 4, *((unsigned int*)ptr - 1));
+	uint32_t* block = (uint32_t*)ptr - 1;
+	Delete(block, *block);
 }
 
-FreeList* Heap::NewFreeList(const unsigned char* addr, unsigned int size)
+FreeList* Heap::NewFreeList(const uint8_t* addr, unsigned long size)
 {
 	++Allocates;
-	((FreeList*)addr)->Init(size);
-	if (Tail)
-	{
-		Tail->Next = (FreeList*)addr;
-		((FreeList*)addr)->Prev = Tail;
-		((FreeList*)addr)->Next = NULL;
-	}
-	else
-	{
-		Head = (FreeList*)addr;
-	}
-	Tail = (FreeList*)addr;
-	++FreeListCount;
-	return (FreeList*)addr;
-}
-
-FreeList* Heap::DeleteFreeList(FreeList* node)
-{
-	if (Head == node)
-	{
-		Head = node->Next;
-	}
-	else
-	{
-		node->Prev->Next = node->Next;
-	}
-	if (Tail == node)
-	{
-		Tail = node->Prev;
-	}
-	else
-	{
-		node->Next->Prev = node->Prev;
-	}
-	--FreeListCount;
-	node->Next = NULL;
-	node->Prev = NULL;
-	--Deallocates;
+	FreeList* node = (FreeList*)addr;
+	node->Init(size);
+	FreeNodes.AddToTail(node);
 	return node;
 }
 
-FreeList* Heap::FindFreeInFreeList(unsigned int size) const
+void Heap::DeleteFreeList(FreeList* node)
+{
+	FreeNodes.Remove(node);
+	--Deallocates;
+}
+
+FreeList* Heap::FindFreeInFreeList(unsigned long size) const
 {
 	FreeList* node = NULL;
-	while (1)
+	while ((node = FreeNodes.GetNext(node)) != NULL)
 	{
-		node = node ? node->Next : Head;
-		if (!node)
-		{
-			break;
-		}
-		if (node->Size >= size + 12 || node->Size == size)
+		if (node->Size >= size + sizeof(FreeList) || node->Size == size)
 		{
 			return node;
 		}
@@ -196,43 +148,38 @@ FreeList* Heap::FindFreeInFreeList(unsigned int size) const
 	return NULL;
 }
 
-int Heap::ExtendFreeList(unsigned char* addr, unsigned int size)
+bool32_t Heap::ExtendFreeList(uint8_t* addr, unsigned long size)
 {
 	FreeList* node = NULL;
-	while (1)
+	while ((node = FreeNodes.GetNext(node)) != NULL)
 	{
-		node = node ? node->Next : Head;
-		if (!node)
-		{
-			break;
-		}
 		if (node->ExtendSizeIfAddressNextTo(addr, size))
 		{
-			return 1;
+			return true;
 		}
 	}
-	return 0;
+	return false;
 }
 
-int Heap::IsAddressInMemoryPool(const void* addr) const
+bool32_t Heap::IsAddressInMemoryPool(const void* addr) const
 {
-	return addr >= MemoryPool && addr < &MemoryPool[Size - 4];
+	return addr >= MemoryPool && addr < &MemoryPool[Size - sizeof(uint32_t)];
 }
 
 int Heap::GetOffsetFromAddress(const void* addr) const
 {
-	return (unsigned char*)addr - MemoryPool;
+	return (uint8_t*)addr - MemoryPool;
 }
 
 void Heap::Defragment()
 {
-	for (FreeList* node = Head; node != NULL;)
+	for (FreeList* node = FreeNodes.Get(); node != NULL;)
 	{
-		FreeList*    next = node->Next;
-		unsigned int size = node->Size;
-		for (FreeList* other = Head; other != NULL; other = other->Next)
+		FreeList* next = node->Next.Get();
+		uint32_t  size = node->Size;
+		for (FreeList* other = FreeNodes.Get(); other != NULL; other = other->Next.Get())
 		{
-			if (other != node && other->ExtendSizeIfAddressNextTo((const unsigned char*)node, size))
+			if (other != node && other->ExtendSizeIfAddressNextTo((const uint8_t*)node, size))
 			{
 				DeleteFreeList(node);
 				break;
@@ -242,49 +189,39 @@ void Heap::Defragment()
 	}
 }
 
-int Heap::GetFreeMemory() const
+unsigned long Heap::GetFreeMemory() const
 {
-	int       total = 0;
+	uint32_t  total = 0;
 	FreeList* node = NULL;
-	while (1)
+	while ((node = FreeNodes.GetNext(node)) != NULL)
 	{
-		node = node ? node->Next : Head;
-		if (!node)
-		{
-			break;
-		}
 		total += node->Size;
 	}
 	return total;
 }
 
-int Heap::GetMemoryUsed() const
+unsigned long Heap::GetMemoryUsed() const
 {
-	unsigned int size = Size;
+	uint32_t size = Size;
 	return size - GetFreeMemory();
 }
 
-void* Heap::GetAddressFromOffset(unsigned int offset) const
+void* Heap::GetAddressFromOffset(unsigned long offset) const
 {
 	return &MemoryPool[offset];
 }
 
-double Heap::GetDesireToDefragment() const
+float Heap::GetDesireToDefragment() const
 {
-	return (unsigned int)FreeListCount * 0.1f;
+	return FreeNodes.GetCount() / HEAP_DEFRAGMENT_FREE_LIST_COUNT;
 }
 
-unsigned int Heap::GetLargestMemoryFragment() const
+unsigned long Heap::GetLargestMemoryFragment() const
 {
-	FreeList*    node = NULL;
-	unsigned int largest = 0;
-	while (1)
+	FreeList* node = NULL;
+	uint32_t  largest = 0;
+	while ((node = FreeNodes.GetNext(node)) != NULL)
 	{
-		node = node ? node->Next : Head;
-		if (!node)
-		{
-			break;
-		}
 		if (node->Size > largest)
 		{
 			largest = node->Size;
@@ -295,180 +232,78 @@ unsigned int Heap::GetLargestMemoryFragment() const
 
 char* Heap::GetDebugText(char* buf) const
 {
-	int deallocates = Deallocates;
-	int allocates = Allocates;
-	int freeListCount = FreeListCount;
 	sprintf(buf,
 	        "\nMemoryPool: %p, Size: %d FreeMemory: %d MemoryUsed: %d FreeListCount: %d\n"
 	        "Allocates: %d Dealocates: %d Largest: %d\n",
-	        MemoryPool, Size, GetFreeMemory(), GetMemoryUsed(), freeListCount, allocates, deallocates,
-	        GetLargestMemoryFragment());
+	        MemoryPool, Size, GetFreeMemory(), GetMemoryUsed(), FreeNodes.GetCount(), GetNumberOfNews(),
+	        GetNumberOfDeletes(), GetLargestMemoryFragment());
 	return buf;
 }
 
-// =============================================================================
-// FreeList
-// =============================================================================
+Heap& Heap::operator=(const Heap& other)
+{
+	FreeList* lowest = other.FreeNodes.Get();
+	uint32_t  size = lowest->Size;
+	for (FreeList* node = other.FreeNodes.Get(); node != NULL; node = node->Next.Get())
+	{
+		if (lowest > node)
+		{
+			size = node->Size;
+			lowest = node;
+		}
+	}
+	if (lowest == (FreeList*)other.MemoryPool)
+	{
+		*(FreeList*)MemoryPool = *(FreeList*)other.MemoryPool;
+		memset(MemoryPool + sizeof(FreeList), size - sizeof(FreeList), HEAP_FREE_MEMORY_FILL);
+		memcpy(MemoryPool + size, other.MemoryPool + size, Size - size);
+	}
+	else
+	{
+		memcpy(MemoryPool, other.MemoryPool, Size);
+	}
+	Size = other.Size;
+	Allocates = other.Allocates;
+	Deallocates = other.Deallocates;
+	InitialFreeNode = other.InitialFreeNode;
+	KeyCount = other.KeyCount;
+	field_0x28 = other.field_0x28;
+	FreeNodes = other.FreeNodes;
+	return *this;
+}
 
-FreeList* FreeList::Init(unsigned int size)
+UniqueKeyHeap& UniqueKeyHeap::operator=(const UniqueKeyHeap& other)
+{
+	Heap::operator=(other);
+	NextUniqueId = other.NextUniqueId;
+	return *this;
+}
+
+void FreeList::Init(unsigned long size)
 {
 	Size = size;
-	return (FreeList*)size;
 }
 
-int FreeList::ExtendSizeIfAddressNextTo(const unsigned char* addr, unsigned int size)
+bool32_t FreeList::ExtendSizeIfAddressNextTo(const uint8_t* addr, unsigned long size)
 {
-	if (addr == (const unsigned char*)((char*)this + Size))
+	if (addr == (uint8_t*)this + Size)
 	{
 		Size += size;
-		return 1;
+		return true;
 	}
-	return 0;
+	return false;
 }
 
-void* FreeList::UseMemory(unsigned int size)
+void* FreeList::UseMemory(unsigned long size)
 {
-	unsigned int newSize = Size - size;
-	Size = newSize;
-	return (char*)this + newSize;
-}
-
-// =============================================================================
-// HeapWithPools
-// =============================================================================
-
-void* HeapWithPools::New(int size)
-{
-	unsigned int blockSize = HEAP_POOL_SIZE_STEP * (((unsigned int)size + HEAP_POOL_SIZE_STEP - 1) >> 3);
-	if (DoNotUsePools || (unsigned int)size >= HEAP_POOL_COUNT * HEAP_POOL_SIZE_STEP)
-	{
-		return Heap::New(size);
-	}
-	return LHPool::AllocateFromPool(Pools[((unsigned int)size - 1) >> 3], blockSize, this);
-}
-
-int HeapWithPools::Delete(void* ptr, unsigned int size)
-{
-	unsigned int blockSize = HEAP_POOL_SIZE_STEP * ((size + HEAP_POOL_SIZE_STEP - 1) >> 3);
-	if (DoNotUsePools || size >= HEAP_POOL_COUNT * HEAP_POOL_SIZE_STEP)
-	{
-		return Heap::Delete(ptr, size);
-	}
-	return LHPool::ReleaseFromPool(Pools[(size - 1) >> 3], ptr, blockSize, this);
-}
-
-// =============================================================================
-// LHPool
-// =============================================================================
-
-int LHPool::GetCapacity(int blockSize)
-{
-	return 0x2000 / blockSize;
-}
-
-int LHPool::GetSize(int blockSize)
-{
-	return blockSize * GetCapacity(blockSize);
-}
-
-void* LHPool::AllocateFromPool(LHPool*& slot, int blockSize, Heap* heap)
-{
-	LHPool** link = &slot;
-	LHPool*  chunk = slot;
-	while (chunk && !chunk->FreeHead)
-	{
-		link = &chunk->Next;
-		chunk = chunk->Next;
-	}
-	if (chunk)
-	{
-		void* block = chunk->FreeHead;
-		chunk->FreeHead = *(void**)block;
-		return block;
-	}
-	int capacity = GetCapacity(blockSize);
-	chunk = (LHPool*)heap->New(blockSize * capacity + 8);
-	if (chunk)
-	{
-		LHPool* block = chunk + 1;
-		chunk->Next = NULL;
-		int remaining = capacity - 1;
-		block->Next = NULL;
-		while (remaining)
-		{
-			block->FreeHead = (void*)remaining;
-			block = (LHPool*)((char*)block + blockSize);
-			--remaining;
-			block->Next = (LHPool*)((char*)block - blockSize);
-		}
-		block->FreeHead = (void*)remaining;
-		chunk->FreeHead = block;
-	}
-	*link = chunk;
-	if (chunk)
-	{
-		void** freeHead = (void**)chunk->FreeHead;
-		chunk->FreeHead = *freeHead;
-		return freeHead;
-	}
-	return heap->New(blockSize);
-}
-
-int LHPool::ReleaseFromPool(LHPool*& slot, void* ptr, int blockSize, Heap* heap)
-{
-	int result = 0;
-	for (LHPool* chunk = slot; chunk != NULL;)
-	{
-		int offset = (unsigned char*)ptr - (unsigned char*)chunk - 8;
-		if (offset < 0 || offset >= blockSize * GetCapacity(blockSize))
-		{
-			result = 0;
-		}
-		else
-		{
-			if (chunk->FreeHead)
-			{
-				*(void**)ptr = chunk->FreeHead;
-				*((int*)ptr + 1) = *((int*)chunk->FreeHead + 1);
-				chunk->FreeHead = ptr;
-			}
-			else
-			{
-				chunk->FreeHead = ptr;
-				*(void**)ptr = NULL;
-				*((int*)ptr + 1) = GetCapacity(blockSize);
-			}
-			result = 2 - (--*((int*)chunk->FreeHead + 1) != 0);
-		}
-		if (result)
-		{
-			if (!--result)
-			{
-				return result;
-			}
-			if (!--result)
-			{
-				LHPool* next = chunk->Next;
-				result = heap->Delete(chunk, blockSize * GetCapacity(blockSize) + 8);
-				slot = next;
-				return result;
-			}
-		}
-		else
-		{
-			chunk = chunk->Next;
-		}
-	}
+	void* result = (uint8_t*)this + Size - size;
+	Size -= size;
 	return result;
 }
 
-// =============================================================================
-// UniqueKeyHeap
-// =============================================================================
-
-UniqueKeyHeap::UniqueKeyHeap(unsigned char* base, unsigned int size, unsigned int a4) : HeapWithPools(base, size, a4)
+UniqueKeyHeap::UniqueKeyHeap(uint8_t* base, unsigned long size, unsigned long key_count)
+	: HeapWithPools(base, size, key_count)
 {
-	memset(Pools, 0, sizeof(Pools));
 	NextUniqueId = 1;
 }
 
@@ -478,72 +313,68 @@ void UniqueKeyHeap::SetToZero()
 	NextUniqueId = 1;
 }
 
-UniqueKeyHeap* UniqueKeyHeap::Create(unsigned int size, unsigned int a2)
+UniqueKeyHeap* UniqueKeyHeap::Create(unsigned long size, unsigned long key_count)
 {
-	unsigned char* pool = NEW(437) unsigned char[size];
+	uint8_t* pool = NEW(437) uint8_t[size];
 	if (!pool)
 	{
 		return NULL;
 	}
-	UniqueKeyHeap* heap = NEW(441) UniqueKeyHeap(pool, size, a2);
+	UniqueKeyHeap* heap = NEW(441) UniqueKeyHeap(pool, size, key_count);
 	if (!heap)
 	{
-		operator delete(pool);
+		delete pool;
 		return NULL;
 	}
 	return heap;
 }
 
-void* UniqueKeyHeap::New(int size)
+void* UniqueKeyHeap::New(unsigned long size)
 {
-	HeapKey* key = (HeapKey*)HeapWithPools::New(size + 4);
-	if (key)
+	void* block = HeapWithPools::New(size + sizeof(HeapKey));
+	if (block)
 	{
-		return UseUniqueId(key);
+		return UseUniqueId(block);
 	}
 	return NULL;
 }
 
-void* UniqueKeyHeap::NewArray(unsigned int size)
+void* UniqueKeyHeap::NewArray(unsigned long size)
 {
-	HeapKey* key = (HeapKey*)Heap::NewArray(size + 4);
-	if (key)
+	void* block = Heap::NewArray(size + sizeof(HeapKey));
+	if (block)
 	{
-		return UseUniqueId(key);
+		return UseUniqueId(block);
 	}
 	return NULL;
 }
 
-int UniqueKeyHeap::Delete(void* ptr, unsigned int size)
+void UniqueKeyHeap::Delete(void* ptr, unsigned long size)
 {
 	HeapKey* key = GetKeyFromAddress(ptr);
-	int      result = CheckKeyIsValid(key);
-	if (result)
+	if (CheckKeyIsValid(key))
 	{
 		key->UniqueId = 0;
-		result = HeapWithPools::Delete(key, size + 4);
+		HeapWithPools::Delete(key, size + sizeof(HeapKey));
 	}
-	return result;
 }
 
-int UniqueKeyHeap::DeleteArray(void* ptr)
+void UniqueKeyHeap::DeleteArray(void* ptr)
 {
 	HeapKey* key = GetKeyFromAddress(ptr);
-	int      result = CheckKeyIsValid(key);
-	if (result)
+	if (CheckKeyIsValid(key))
 	{
 		key->UniqueId = 0;
-		result = Heap::DeleteArray(key);
+		Heap::DeleteArray(key);
 	}
-	return result;
 }
 
-void* UniqueKeyHeap::UseUniqueId(HeapKey* key)
+void* UniqueKeyHeap::UseUniqueId(void* block)
 {
-	unsigned int id = NextUniqueId;
-	NextUniqueId = id + 1;
+	HeapKey* key = (HeapKey*)block;
+	uint32_t id = NextUniqueId++;
 	key->UniqueId = id;
-	return &key[1];
+	return key + 1;
 }
 
 char* UniqueKeyHeap::GetDebugText(char* buf) const
@@ -553,17 +384,15 @@ char* UniqueKeyHeap::GetDebugText(char* buf) const
 	return buf;
 }
 
-int UniqueKeyHeap::CheckKeyIsValid(const HeapKey* key) const
+bool32_t UniqueKeyHeap::CheckKeyIsValid(const HeapKey* key) const
 {
-	int result = IsAddressInMemoryPool(key);
-	if (!result)
+	if (!IsAddressInMemoryPool(key))
 	{
-		return result;
+		return false;
 	}
-	result = key->UniqueId;
-	if (!result)
+	if (key->UniqueId == 0)
 	{
-		return result;
+		return false;
 	}
 	return key->UniqueId < NextUniqueId;
 }
@@ -585,176 +414,351 @@ int UniqueKeyHeap::GetUniqueIdFromAddressNoCheck(void* addr) const
 
 HeapKey* UniqueKeyHeap::GetKeyFromAddress(void* addr) const
 {
-	return (HeapKey*)((char*)addr - 4);
+	return (HeapKey*)addr - 1;
 }
 
-int UniqueKeyHeap::IsUniqueIdAtAddressTheSame(void* addr, unsigned int id) const
+bool32_t UniqueKeyHeap::IsUniqueIdAtAddressTheSame(void* addr, unsigned long id) const
 {
-	return GetUniqueIdFromAddressNoCheck(addr) == (int)id;
+	return GetUniqueIdFromAddressNoCheck(addr) == id;
 }
 
 char* UniqueKeyHeap::GetDebugTextAtAddress(void* addr, char* buf) const
 {
-	unsigned int offset = GetOffsetFromAddress(addr);
+	int offset = GetOffsetFromAddress(addr);
 	sprintf(buf, "%p: [key=%d, offset=%d, off->addr=%d]\n", addr, GetKeyFromAddress(addr), offset,
 	        GetAddressFromOffset(offset));
 	return buf;
 }
 
-// =============================================================================
-// UniqueKeyHeap — standalone Win32-heap integrity stress test (diagnostic only)
-// =============================================================================
-
-// Win32 heap and failure counter used by the Test/Alloc/Check diagnostic.
-// BW1W120 00e90600 BW1M119 01369170 (LHCombined Release)
-HANDLE mmm_heap;
 // BW1W120 00e905fc BW1M119 0136916c (LHCombined Release)
-int failed;
+int failed = 0;
+// BW1W120 00e90600 BW1M119 01369170 (LHCombined Release)
+HANDLE mmm_heap = NULL;
 
-int UniqueKeyHeap::Check(timcheck* rec)
+void UniqueKeyHeap::Check(timcheck* rec)
 {
-	int             checksum = 0;
-	unsigned short* buffer = (unsigned short*)rec->Buffer;
-	short           count = *buffer;
-	unsigned char*  result = (unsigned char*)(buffer + 4);
-	if (count > 0)
+	HeapTestBlock* block = rec->Block;
+	int16_t        dataSize = block->DataSize;
+	uint8_t*       data = (uint8_t*)(block + 1);
+	int16_t        checkSum = 0;
+	for (int16_t i = 0; i < dataSize; ++i)
 	{
-		int n = count;
-		do
-		{
-			checksum += *result;
-			++result;
-			--n;
-		} while (n);
+		checkSum += data[i];
 	}
-	return (int)result;
 }
 
-int UniqueKeyHeap::Alloc(timcheck* rec)
+void UniqueKeyHeap::Alloc(timcheck* rec)
 {
-	int count = rand() % 1000;
-	rec->Size = (unsigned short)(count + 8);
-	unsigned short* buffer = (unsigned short*)HeapAlloc(mmm_heap, 0, (short)count + 8);
-	rec->Buffer = buffer;
-	if (!buffer)
+	int16_t dataSize = rand() % HEAP_TEST_MAX_DATA_SIZE;
+	rec->Size = dataSize + sizeof(HeapTestBlock);
+	rec->Block = (HeapTestBlock*)HeapAlloc(mmm_heap, 0, dataSize + sizeof(HeapTestBlock));
+	if (!rec->Block)
 	{
-		return ++failed;
+		failed++;
+		return;
 	}
-	rec->Size = (unsigned short)(count + 8);
-	*buffer = (unsigned short)count;
-	unsigned char* data = (unsigned char*)rec->Buffer + 8;
-	short          checksum = 0;
-	for (int i = 0; i < (short)count; ++i)
+	rec->Size = dataSize + sizeof(HeapTestBlock);
+	rec->Block->DataSize = dataSize;
+	uint8_t* data = (uint8_t*)(rec->Block + 1);
+	int      i;
+	int16_t  checkSum;
+	for (i = 0, checkSum = 0; i < dataSize; ++i)
 	{
-		unsigned char value = (unsigned char)rand();
-		data[i] = value;
-		checksum += value;
+		data[i] = rand();
+		checkSum += data[i];
 	}
-	((unsigned short*)rec->Buffer)[1] = checksum;
-	int result = checksum + 1;
-	((int*)rec->Buffer)[1] = result;
-	return result;
+	rec->Block->CheckSum = checkSum;
+	rec->Block->NextCheckSum = checkSum + 1;
 }
 
 void UniqueKeyHeap::Test()
 {
-	timcheck records[1000];
+	timcheck records[HEAP_TEST_RECORD_COUNT];
 
 	int iteration = 0;
 	failed = 0;
 	mmm_heap = HeapCreate(0, Size, Size);
 	memset(records, 0, sizeof(records));
-	while (1)
+	while (true)
 	{
 		++iteration;
-		int index = rand() % 1000;
-		if (records[index].Buffer)
+		int index = rand() % HEAP_TEST_RECORD_COUNT;
+		if (records[index].Block)
 		{
 			Check(&records[index]);
-			HeapFree(mmm_heap, 0, records[index].Buffer);
-			records[index].Buffer = NULL;
+			HeapFree(mmm_heap, 0, records[index].Block);
+			records[index].Block = NULL;
 			records[index].Size = 0;
 		}
 		else
 		{
 			Alloc(&records[index]);
 		}
-		if (iteration % 10000 == 0)
+		if (iteration % HEAP_TEST_FAILED_RESET_COUNT == 0)
 		{
 			failed = 0;
 		}
 	}
 }
 
-// =============================================================================
-// HeapStore
-// =============================================================================
-
-int HeapStore::Init(UniqueKeyHeap* heap)
+void HeapStore::Init(UniqueKeyHeap* heap)
 {
-	Head = NULL;
-	FreeListCount = 0;
-	Tail = NULL;
+	FreeNodes.Clear();
 	LiveHeap = heap;
-	return (int)heap;
 }
 
-// TODO: Store/Restore deep-copy the std::map<int,LHPool*> pool map with inlined
-// MSVC _Tree operations. Faithful matching of that inlined STL code is deferred;
-// the scalar/pool-byte snapshot below reflects the observed behaviour.
 void HeapStore::Store()
 {
-	NextUniqueId = LiveHeap->NextUniqueId; // SavedNextUniqueId slot (0xbc)
+	NextUniqueId = LiveHeap->NextUniqueId;
 	MemoryPool = LiveHeap->MemoryPool;
 	Size = LiveHeap->Size;
 	Allocates = LiveHeap->Allocates;
 	Deallocates = LiveHeap->Deallocates;
 	InitialFreeNode = LiveHeap->InitialFreeNode;
-	field_24 = LiveHeap->field_24;
-	field_28 = LiveHeap->field_28;
-	SavedFirstNodeValue = LiveHeap->Head->Size;
+	KeyCount = LiveHeap->KeyCount;
+	field_0x28 = LiveHeap->field_0x28;
+	FirstFreeNodeSize = LiveHeap->FreeNodes.Head->Size;
 
-	for (int i = 60; i < 188; i += 4)
+	for (int i = 0; i < HEAP_POOL_COUNT; i++)
 	{
-		*(void**)((char*)this + i) = *(void**)((char*)LiveHeap + i);
+		Pools[i] = LiveHeap->Pools[i];
 	}
-	PoolMap = LiveHeap->PoolMap; // deep copy
+	PoolMap = LiveHeap->PoolMap;
 
-	Head = LiveHeap->Head;
-	Tail = LiveHeap->Tail;
-	FreeListCount = LiveHeap->FreeListCount;
-	DoNotUsePools = 0;
+	FreeNodes.Head = LiveHeap->FreeNodes.Head;
+	FreeNodes.Tail = LiveHeap->FreeNodes.Tail;
+	FreeNodes.Count = LiveHeap->FreeNodes.Count;
+	DoNotUsePools = false;
 }
 
-void* HeapStore::Restore()
+void HeapStore::Restore()
 {
-	LiveHeap->NextUniqueId = NextUniqueId; // SavedNextUniqueId slot (0xbc)
+	LiveHeap->NextUniqueId = NextUniqueId;
 	LiveHeap->MemoryPool = MemoryPool;
 	LiveHeap->Size = Size;
 	LiveHeap->Allocates = Allocates;
 	LiveHeap->Deallocates = Deallocates;
 	LiveHeap->InitialFreeNode = InitialFreeNode;
-	LiveHeap->field_24 = field_24;
-	LiveHeap->field_28 = field_28;
-	LiveHeap->Head = Head;
-	LiveHeap->Tail = Tail;
-	LiveHeap->FreeListCount = FreeListCount;
+	LiveHeap->KeyCount = KeyCount;
+	LiveHeap->field_0x28 = field_0x28;
+	LiveHeap->FreeNodes.Head = FreeNodes.Head;
+	LiveHeap->FreeNodes.Tail = FreeNodes.Tail;
+	LiveHeap->FreeNodes.Count = FreeNodes.Count;
 
-	for (int i = 60; i < 188; i += 4)
+	for (int i = 0; i < HEAP_POOL_COUNT; i++)
 	{
-		*(void**)((char*)LiveHeap + i) = *(void**)((char*)this + i);
+		LiveHeap->Pools[i] = Pools[i];
 	}
 	LiveHeap->PoolMap = PoolMap;
 
-	FreeList* tail = LiveHeap->Tail;
+	FreeList* tail = LiveHeap->FreeNodes.Tail;
 	if (tail)
 	{
 		tail->Next = NULL;
 	}
-	FreeList* head = LiveHeap->Head;
+	FreeList* head = LiveHeap->FreeNodes.Head;
 	if (head)
 	{
-		head->Size = SavedFirstNodeValue;
+		head->Size = FirstFreeNodeSize;
 	}
-	return head;
+}
+
+// BW1W120 inlined BW1M119 inlined
+static inline LHPool* CreatePool(int block_size, Heap* heap)
+{
+	int     capacity = LHPool::GetCapacity(block_size);
+	LHPool* pool = (LHPool*)heap->New(block_size * capacity + sizeof(LHPool));
+#ifdef VERSION_BW1WCI
+	while (!pool)
+	{
+		if (capacity <= LH_POOL_MIN_MEMORY_SIZE / block_size)
+		{
+			return NULL;
+		}
+		capacity /= 2;
+		pool = (LHPool*)heap->New(block_size * capacity + sizeof(LHPool));
+	}
+	pool->Size = block_size * capacity;
+#else
+	if (!pool)
+	{
+		return NULL;
+	}
+#endif
+	pool->Next = NULL;
+	LHPoolBlock* block = (LHPoolBlock*)(pool + 1);
+	block->Next = NULL;
+	while (--capacity)
+	{
+		block->UsedCount = capacity;
+		block = (LHPoolBlock*)((char*)block + block_size);
+		block->Next = (LHPoolBlock*)((char*)block - block_size);
+	}
+	block->UsedCount = capacity;
+	pool->FreeHead = block;
+	return pool;
+}
+
+void* LHPool::AllocateFromPool(LHPool*& slot, int block_size, Heap* heap)
+{
+	if (!slot)
+	{
+		slot = CreatePool(block_size, heap);
+#ifdef VERSION_BW1WCI
+		return slot ? slot->Pop() : NULL;
+#else
+		return slot ? slot->Pop() : heap->New(block_size);
+#endif
+	}
+	if (slot->FreeHead)
+	{
+		return slot->Pop();
+	}
+	return AllocateFromPool(slot->Next, block_size, heap);
+}
+
+#if defined(VERSION_BW1W100)
+void LHPool::ReleaseFromPool(LHPool*& slot, void* ptr, int block_size, Heap* heap)
+{
+	if (slot)
+	{
+		switch (slot->Release(ptr, block_size))
+		{
+		case LH_POOL_RELEASE_NOT_IN_POOL:
+			ReleaseFromPool(slot->Next, ptr, block_size, heap);
+			break;
+		case LH_POOL_RELEASE_POOL_EMPTY:
+			LHPool* pool = slot;
+			LHPool* next = pool->Next;
+			heap->Delete(pool, pool->GetSize(block_size) + sizeof(LHPool));
+			slot = next;
+			break;
+		}
+	}
+}
+#elif defined(VERSION_BW1WCI)
+void LHPool::ReleaseFromPool(LHPool*& slot, void* ptr, int block_size, Heap* heap)
+{
+	LHPool** link = &slot;
+	bool32_t done = false;
+	while (!done)
+	{
+		LHPool* pool = *link;
+		if (!pool)
+		{
+			done = true;
+		}
+		else
+		{
+			switch (pool->Release(ptr, block_size))
+			{
+			case LH_POOL_RELEASE_NOT_IN_POOL:
+				link = &(*link)->Next;
+				break;
+			case LH_POOL_RELEASE_DONE:
+				done = true;
+				break;
+			case LH_POOL_RELEASE_POOL_EMPTY:
+				LHPool* next = (*link)->Next;
+				heap->Delete(*link, (*link)->Size + sizeof(LHPool));
+				*link = next;
+				done = true;
+				break;
+			}
+		}
+	}
+}
+#else
+void LHPool::ReleaseFromPool(LHPool*& slot, void* ptr, int block_size, Heap* heap)
+{
+	LHPool*  pool = slot;
+	bool32_t done = false;
+	while (!done)
+	{
+		if (!pool)
+		{
+			done = true;
+		}
+		else
+		{
+			switch (pool->Release(ptr, block_size))
+			{
+			case LH_POOL_RELEASE_NOT_IN_POOL:
+				pool = pool->Next;
+				break;
+			case LH_POOL_RELEASE_DONE:
+				done = true;
+				break;
+			case LH_POOL_RELEASE_POOL_EMPTY:
+				LHPool* next = pool->Next;
+				heap->Delete(pool, pool->GetSize(block_size) + sizeof(LHPool));
+				slot = next;
+				done = true;
+				break;
+			}
+		}
+	}
+}
+#endif
+
+void* HeapWithPools::New(unsigned long size)
+{
+	int blockSize = (size + HEAP_POOL_SIZE_STEP - 1) / HEAP_POOL_SIZE_STEP * HEAP_POOL_SIZE_STEP;
+	if (DoNotUsePools)
+	{
+		return Heap::New(size);
+	}
+	else if (size < HEAP_POOL_MAX_SIZE)
+	{
+		return LHPool::AllocateFromPool(Pools[(size - 1) / HEAP_POOL_SIZE_STEP], blockSize, this);
+	}
+	else if (size < HEAP_POOL_MAP_MAX_SIZE)
+	{
+		return LHPool::AllocateFromPool(PoolMap[blockSize], blockSize, this);
+	}
+	else
+	{
+		return Heap::New(size);
+	}
+}
+
+void HeapWithPools::Delete(void* ptr, unsigned long size)
+{
+	int blockSize = (size + HEAP_POOL_SIZE_STEP - 1) / HEAP_POOL_SIZE_STEP * HEAP_POOL_SIZE_STEP;
+	if (DoNotUsePools)
+	{
+		Heap::Delete(ptr, size);
+	}
+	else if (size < HEAP_POOL_MAX_SIZE)
+	{
+		LHPool::ReleaseFromPool(Pools[(size - 1) / HEAP_POOL_SIZE_STEP], ptr, blockSize, this);
+	}
+	else if (size < HEAP_POOL_MAP_MAX_SIZE)
+	{
+		LHPool::ReleaseFromPool(PoolMap[blockSize], ptr, blockSize, this);
+	}
+	else
+	{
+		Heap::Delete(ptr, size);
+	}
+}
+
+int LHPool::GetCapacity(int block_size)
+{
+#ifdef VERSION_BW1WCI
+	switch (block_size)
+	{
+	case 16:
+		return LH_POOL_MEMORY_SIZE_16 / block_size;
+	case 128:
+		return LH_POOL_MEMORY_SIZE_128 / block_size;
+	case 80:
+	case 48:
+	case 72:
+		return LH_POOL_MEMORY_SIZE / block_size;
+	case 112:
+		return LH_POOL_MEMORY_SIZE_112 / block_size;
+	}
+#endif
+	return LH_POOL_MEMORY_SIZE / block_size;
 }

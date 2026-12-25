@@ -3708,31 +3708,25 @@ add_relocations:
   - source: 0x00C3021A
     type: x86_abs32
     target: 'label63'
-# LHSelfMod's span loops read the table after LH_MOD_ALT (dtk misses these displacements).
+# LHSelfMod's span loops read its reciprocal table (dtk misses these displacements).
   - source: 0x00FC130C
     type: x86_abs32
-    target: 'lbl_009A1622'
-    addend: 0x16
+    target: 'lbl_009A1638'
   - source: 0x00FC1398
     type: x86_abs32
-    target: 'lbl_009A1622'
-    addend: 0x16
+    target: 'lbl_009A1638'
   - source: 0x00FC14B8
     type: x86_abs32
-    target: 'lbl_009A1622'
-    addend: 0x16
+    target: 'lbl_009A1638'
   - source: 0x00FC1548
     type: x86_abs32
-    target: 'lbl_009A1622'
-    addend: 0x16
+    target: 'lbl_009A1638'
   - source: 0x00FC1814
     type: x86_abs32
-    target: 'lbl_009A1622'
-    addend: 0x16
+    target: 'lbl_009A1638'
   - source: 0x00FC18A4
     type: x86_abs32
-    target: 'lbl_009A1622'
-    addend: 0x16
+    target: 'lbl_009A1638'
 common_symbols:
   - '__setjmpexused'
   - '?_Stinit@?1??_Init@?$basic_filebuf@GU?$char_traits@G@std@@@std@@IAEXPAU_iobuf@@W4_Initfl@23@@Z@4HA'

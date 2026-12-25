@@ -427,8 +427,8 @@ if config.version == "BW1W100":
         "?FinishSetup@LH3DWay@@QAEXXZ",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
-    # LHSystem's MemProfile_BeginEntry and MemProfile_EndEntry have no callers in
-    # any version; 1.00's /OPT:REF dropped them and QueryProcessWorkingSet, the
+    # LHSystem's LHSnapshotMemoryUsage and LHEndMemorySnap have no callers in
+    # any version; 1.00's /OPT:REF dropped them and LHGetCurrentMemoryUsage, the
     # only user of _getpid and OpenProcess.
     config.base_ldflags.append("/alternatename:__getpid=_abort")
     config.base_ldflags.append("/alternatename:__imp__OpenProcess@12=__imp__ExitProcess@4")
@@ -746,6 +746,14 @@ cflags_icc = lh3dlib_includes(cflags_icc)
 cflags_gold = ["/D_GOLD", "/D_GOLD_"]
 cflags_runblack = [*cflags_base, *cflags_gold]
 cflags_gamecode = [*cflags_runblack, "/G6"]
+# LHLib and slim came from VC6 SP4's compiler (Utc12_CPP 8799) in every version but 1.30: 1.20's Rich
+# header lists 30 C++ objects of it, 1.30's, whose LHLib and slim are rebuilt with SP5, the other 7
+# (LHDLL, LHFile, LHJpeg). LHHeap2 needs it: SP5's <xtree> takes a _Lockit in _Tree::erase, and
+# HeapWithPools::PoolMap's copy of that function has none except in 1.30.
+lhlib_compiler_version = config.linker_version if config.version == "BW1W130" else "MSVC/6.4"
+if lhlib_compiler_version != config.linker_version:
+    config.extra_compilers[lhlib_compiler_version] = ("compilers_msvc", "6.4")
+cflags_lhlib = [f.replace(config.linker_version, lhlib_compiler_version) for f in cflags_runblack]
 # LH3DLib was also compiled for Pentium Pro, like LH3DP3.cpp's ICC banner says:
 # without /G6, LH3DMath::GetYAngle and the LH3DObjectCollide functions schedule
 # their integer instructions differently around the x87 code.
@@ -1999,8 +2007,8 @@ config.libs = [
         "lib": "LHLib",
         "static_library": True,
         "title": "LHLib",
-        "compiler_version": config.linker_version,
-        "cflags": cflags_runblack,
+        "compiler_version": lhlib_compiler_version,
+        "cflags": cflags_lhlib,
         "progress_category": "game",
         "objects": [
             # TODO(#298): It's likely that LH3DLib was compiled with `/Gr` that sets __thiscall as __fastcall (e.g. first argument is in edx)
@@ -2015,7 +2023,7 @@ config.libs = [
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHDrawScaledSprite.cpp", progress_category="sdk"),
             Object(Matching, "Lionhead/LHLib/ver5.0/LHSurface.cpp", progress_category="sdk"),
             Object(Matching, "Lionhead/LHLib/ver5.0/LHText.cpp", progress_category="sdk"),
-            Object(NonMatching, "Lionhead/LHLib/ver5.0/LHHeap2.cpp", progress_category="sdk", extra_cflags=["/GX"]),
+            Object(Matching, "Lionhead/LHLib/ver5.0/LHHeap2.cpp", progress_category="sdk", extra_cflags=["/GX", "/GR-"]),
             Object(Matching, "Lionhead/LHLib/ver5.0/LHMouse.cpp", progress_category="sdk", extra_cflags=["/GX"]),
             Object(Matching, "Lionhead/LHLib/ver5.0/LHScript.cpp", progress_category="sdk", extra_cflags=["/GX", "/Ob0"]),
             Object(Matching, "Lionhead/LHLib/ver5.0/LHSpriteList.cpp", progress_category="sdk"),
@@ -2029,8 +2037,8 @@ config.libs = [
         "lib": "slim",
         "static_library": True,
         "title": "slim",
-        "compiler_version": config.linker_version,
-        "cflags": cflags_runblack,
+        "compiler_version": lhlib_compiler_version,
+        "cflags": cflags_lhlib,
         "progress_category": "game",
         "objects": [
             Object(Matching, "Lionhead/LHLib/ver5.0/TbIME.cpp", progress_category="sdk", extra_cflags=["/GX"]),
