@@ -3600,14 +3600,14 @@ Black/CreatureRoom.cpp:
 	.rdata      start:0x00A1E508 end:0x00A1E5EC
 	.rdata$r    start:0x00A3A878 end:0x00A3A984
 	.CRT$XCU    start:0x00A47B64 end:0x00A47B7C align:4
-	.data       start:0x00CA7DC0 end:0x00CA9150
+	.data       start:0x00CA7DC0 end:0x00CA8680
 	.bss        start:0x00E51DC8 end:0x00E62B98
 
 Black/CreatureRoomCamera.cpp:
 	.text       start:0x0078EBF0 end:0x0078FE80
-	.rdata      start:0x00A1E5EC end:0x00A1E674
-	.rdata$r    start:0x00A3A988 end:0x00A3A9D8
+	.rdata      start:0x00A1E5EC end:0x00A1E624
 	.CRT$XCU    start:0x00A47B7C end:0x00A47B90 align:4
+	.data       start:0x00CA8680 end:0x00CA87E8
 	.bss        start:0x00E62B98 end:0x00E62BBC
 
 Black/CreatureRoomInfo.cpp:
@@ -3617,11 +3617,20 @@ Black/CreatureRoomInfo.cpp:
 Black/Credits.cpp:
 	.text       start:0x0078FEB0 end:0x0078FEE0
 	.CRT$XCU    start:0x00A47B94 end:0x00A47B98 align:4
+	.data       start:0x00CA87E8 end:0x00CA8C0C
 
 Black/CreditsRoom.cpp:
-	.text       start:0x0078FEE0 end:0x007924C0
-	.CRT$XCU    start:0x00A47B98 end:0x00A47BA8 align:4
+	.text       start:0x0078FEE0 end:0x00792490
+	.rdata      start:0x00A1E624 end:0x00A1E674
+	.rdata$r    start:0x00A3A988 end:0x00A3A9D4
+	.CRT$XCU    start:0x00A47B98 end:0x00A47BA4 align:4
+	.data       start:0x00CA8C0C end:0x00CA8F58
 	.bss        start:0x00E62BBC end:0x00E83074
+
+Black/CreditsRoomCamera.cpp:
+	.text       start:0x00792490 end:0x007924C0
+	.CRT$XCU    start:0x00A47BA4 end:0x00A47BA8 align:4
+	.data       start:0x00CA8F58 end:0x00CA9150
 
 Black/GameOptionsRoom.cpp:
 	.text       start:0x007924C0 end:0x00792800
