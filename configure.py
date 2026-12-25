@@ -1530,7 +1530,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/SoundConfirmation.cpp"),
             GameCodeObject(Matching, "Black/SoundGuidance.cpp", objdiff_options=slow_report_options),
             GameCodeObject(Matching, "Black/SoundMap.cpp"),
-            GameCodeObject(Matching, "Black/SoundTag.cpp"),
+            GameCodeObject(NonMatching, "Black/SoundTag.cpp"),
             GameCodeObject(NonMatching, "Black/SpecialField.cpp"),
             GameCodeObject(NonMatching, "Black/SpecialVillager.cpp", pch=False),
             GameCodeObject(Matching, "Black/Spell.cpp"),
