@@ -118,7 +118,7 @@ struct LH3DAnim
 
 	ANM_Name        name;
 	int             Duration;
-	float           field_0x24;
+	float           UnusedSavedValue;
 	float           Distance;
 	LHPoint         Movement;
 	int             NumFrames;

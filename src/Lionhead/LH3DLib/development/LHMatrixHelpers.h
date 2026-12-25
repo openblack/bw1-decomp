@@ -3,7 +3,7 @@
 
 #include <math.h> /* For cos, sin */
 
-#include "LH3DMath.h" /* For LH3D_BLEND2 */
+#include "LH3DMath.h" /* For LH3D_BLEND, LH3D_BLEND2 */
 #include "LHMatrix.h" /* For struct LHMatrix */
 #include "LHPoint.h"  /* For struct LHPoint */
 
@@ -59,5 +59,51 @@ inline void SetBlend(LHMatrix& matrix, const LHMatrix& from, const LHMatrix& to_
 	matrix._42 = LH3D_BLEND2(from._42, to_b._42, to_c._42, t_b, t_c);
 	matrix._43 = LH3D_BLEND2(from._43, to_b._43, to_c._43, t_b, t_c);
 }
+
+// Blends the rotation of from towards to by t into result; result keeps its translation.
+#define LHMATRIX_BLEND_MATRIX_ONLY(result, from, to, t)                                                                \
+	(result)._11 = ((to)._11 - (from)._11) * (t) + (from)._11;                                                         \
+	(result)._12 = ((to)._12 - (from)._12) * (t) + (from)._12;                                                         \
+	(result)._13 = ((to)._13 - (from)._13) * (t) + (from)._13;                                                         \
+	(result)._21 = ((to)._21 - (from)._21) * (t) + (from)._21;                                                         \
+	(result)._22 = ((to)._22 - (from)._22) * (t) + (from)._22;                                                         \
+	(result)._23 = ((to)._23 - (from)._23) * (t) + (from)._23;                                                         \
+	(result)._31 = ((to)._31 - (from)._31) * (t) + (from)._31;                                                         \
+	(result)._32 = ((to)._32 - (from)._32) * (t) + (from)._32;                                                         \
+	(result)._33 = ((to)._33 - (from)._33) * (t) + (from)._33
+
+// Blends the rotation of from towards to_b by t_b and to_c by t_c into result; result keeps its translation.
+#define LHMATRIX_BLEND2_MATRIX_ONLY(result, from, to_b, to_c, t_b, t_c)                                                \
+	(result)._11 = LH3D_BLEND2((from)._11, (to_b)._11, (to_c)._11, t_b, t_c);                                          \
+	(result)._12 = LH3D_BLEND2((from)._12, (to_b)._12, (to_c)._12, t_b, t_c);                                          \
+	(result)._13 = LH3D_BLEND2((from)._13, (to_b)._13, (to_c)._13, t_b, t_c);                                          \
+	(result)._21 = LH3D_BLEND2((from)._21, (to_b)._21, (to_c)._21, t_b, t_c);                                          \
+	(result)._22 = LH3D_BLEND2((from)._22, (to_b)._22, (to_c)._22, t_b, t_c);                                          \
+	(result)._23 = LH3D_BLEND2((from)._23, (to_b)._23, (to_c)._23, t_b, t_c);                                          \
+	(result)._31 = LH3D_BLEND2((from)._31, (to_b)._31, (to_c)._31, t_b, t_c);                                          \
+	(result)._32 = LH3D_BLEND2((from)._32, (to_b)._32, (to_c)._32, t_b, t_c);                                          \
+	(result)._33 = LH3D_BLEND2((from)._33, (to_b)._33, (to_c)._33, t_b, t_c)
+
+// Blends from towards to by t into result; result is evaluated once for every component.
+#define LHPOINT_BLEND(result, from, to, t)                                                                             \
+	(result).x = LH3D_BLEND((from).x, (to).x, t);                                                                      \
+	(result).y = LH3D_BLEND((from).y, (to).y, t);                                                                      \
+	(result).z = LH3D_BLEND((from).z, (to).z, t)
+
+// Blends from towards to by t into result with one call to Set; result is evaluated once.
+#define LHPOINT_BLEND_SET(result, from, to, t)                                                                         \
+	(result).Set(LH3D_BLEND((from).x, (to).x, t), LH3D_BLEND((from).y, (to).y, t), LH3D_BLEND((from).z, (to).z, t))
+
+// Blends from towards to by t and stores the blend less base in result; result is evaluated once for every component.
+#define LHPOINT_BLEND_SUB(result, from, to, t, base)                                                                   \
+	(result).x = LH3D_BLEND((from).x, (to).x, t) - (base).x;                                                           \
+	(result).y = LH3D_BLEND((from).y, (to).y, t) - (base).y;                                                           \
+	(result).z = LH3D_BLEND((from).z, (to).z, t) - (base).z
+
+// Blends from towards to_b by t_b and to_c by t_c into result; result is evaluated once for every component.
+#define LHPOINT_BLEND2(result, from, to_b, to_c, t_b, t_c)                                                             \
+	(result).x = LH3D_BLEND2((from).x, (to_b).x, (to_c).x, t_b, t_c);                                                  \
+	(result).y = LH3D_BLEND2((from).y, (to_b).y, (to_c).y, t_b, t_c);                                                  \
+	(result).z = LH3D_BLEND2((from).z, (to_b).z, (to_c).z, t_b, t_c)
 
 #endif /* BW1_DECOMP_LH_MATRIX_HELPERS_INCLUDED_H */
