@@ -3321,7 +3321,7 @@ Black/VillagerFireman.cpp:
 	.text       start:0x0075F180 end:0x00760270
 	.rdata      start:0x00A1A350 end:0x00A1A360
 	.CRT$XCU    start:0x00A479C4 end:0x00A479CC align:4
-	.data       start:0x00CA4514 end:0x00CA4540
+	.data       start:0x00CA4514 end:0x00CA453F
 	.bss        start:0x00E3AFB8 end:0x00E3AFBC
 
 Black/VillagerFisherman.cpp:
