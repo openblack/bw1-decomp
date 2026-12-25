@@ -81,6 +81,7 @@ static void* CrtPad[15] = {0};
 #include "WinCondition.h"
 #include "Wonder.h"
 #include "Workshop.h"
+#include "ArrivePos.h"
 
 #define M_PI 3.14159265358979323846
 
@@ -1953,16 +1954,6 @@ float Abode::GetInfluence()
 	float influence = MultiMapFixed::GetInfluence();
 	return (GetNumAdultsInAbode() + ChildCount + 1.0f) * influence;
 }
-
-struct ArrivePos : public MapCoords
-{
-	ArrivePos(const MapCoords& other)
-	{
-		SetWholeX(other.WholeX());
-		SetWholeZ(other.WholeZ());
-		SetAltitude(other.Altitude());
-	}
-};
 
 MapCoords Abode::GetPosOutside(float divisions, float min_dist, float rand_dist)
 {
