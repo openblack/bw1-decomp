@@ -4958,6 +4958,8 @@
 0x006D54C3 copy_run 0x006D54AB  # PSysShield
 0x006D5508 copy_run 0x006D54C3  # PSysShield
 0x006D5528 copy_run 0x006D5508  # PSysShield
+0x006D55E6 copy_run 0x006D5528  # PSysShieldSphere
+0x006D563A jmp_run 0x006D55E6  # PSysShieldSphere
 0x006D5663 copy_run 0x006D5637  # PSysShieldSphere
 0x006D5689 copy_run 0x006D5663  # PSysShieldSphere
 0x006D56A9 copy_run 0x006D5689  # PSysShieldSphere
