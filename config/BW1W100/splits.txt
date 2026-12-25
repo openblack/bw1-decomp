@@ -2994,10 +2994,11 @@ Black/TerrainMaterialInfo.cpp:
 
 Black/TerrainMapInfo.cpp:
 	.text       start:0x006CAF80 end:0x006CB0A0
+	.rdata      start:0x008D0B8C end:0x008D0B90
 
 Black/TOMnavigator.cpp:
 	.text       start:0x006CB0A0 end:0x006CB1C0
-	.rdata      start:0x008D0B8C end:0x008D0B94
+	.rdata      start:0x008D0B90 end:0x008D0B94
 
 Black/SubCollide.cpp:
 	.text       start:0x006CB1C0 end:0x006CB2F0

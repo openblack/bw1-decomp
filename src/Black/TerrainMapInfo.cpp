@@ -1,6 +1,6 @@
 #include "TerrainMap.h"
 
-#include "MapCellConstants.h"
+#include "MapCoordsMeters.h"
 
 #include <Lionhead/LH3DLib/development/LH3DIsland.h>
 
