@@ -1,6 +1,7 @@
 #include "InterfaceMessageBuffer.h"
 #include "Abode.h"
 #include "PlannedAbode.h"
+#include "ArrivePos.h"
 #include "Lionhead/LH3DLib/development/LH3DSmoke.h"
 #include <Lionhead/LH3DLib/development/LH3DMesh.h> /* For struct LH3DMesh */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>           /* For operator new(size_t, const char*, uint32_t) */
@@ -1956,16 +1957,6 @@ float Abode::GetInfluence()
 	float influence = MultiMapFixed::GetInfluence();
 	return (GetNumAdultsInAbode() + ChildCount + 1.0f) * influence;
 }
-
-struct ArrivePos : public MapCoords
-{
-	ArrivePos(const MapCoords& other)
-	{
-		SetWholeX(other.WholeX());
-		SetWholeZ(other.WholeZ());
-		SetAltitude(other.Altitude());
-	}
-};
 
 MapCoords Abode::GetPosOutside(float divisions, float min_dist, float rand_dist)
 {

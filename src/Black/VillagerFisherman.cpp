@@ -3,6 +3,7 @@
 
 #include <windows.h>
 
+#include "ArrivePos.h"
 #include "FishFarm.h"
 #include "GameInfo.h"
 #include "Rand.h"
@@ -24,6 +25,7 @@ bool32_t Villager::FishermanLookForWater()
 	return false;
 }
 
+#ifndef VERSION_BW1W100
 bool32_t Villager::VillagerBecomesFisherman()
 {
 	if (FishermanLookForWater() == true)
@@ -34,12 +36,13 @@ bool32_t Villager::VillagerBecomesFisherman()
 	}
 	return false;
 }
+#endif
 
 bool32_t Villager::VillagerBecomesFisherman(FishFarm* fish_farm)
 {
 	SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
 	TargetThing = fish_farm;
-	MapCoords pos = ((FishFarm*)TargetThing)->GetArrivePos();
+	ArrivePos pos(((FishFarm*)TargetThing)->GetArrivePos());
 	SetupMoveToOnFootpath(*(FishFarm*)TargetThing, pos, VILLAGER_STATE_FISHERMAN_ARRIVES_AT_FISHING);
 	return true;
 }
