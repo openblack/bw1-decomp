@@ -1103,11 +1103,12 @@ void GatheringText::DrawTextRawOriented(LHMatrix& matrix, int axis_x, int axis_y
 		if (axis_x == 1 || axis_y == 1)
 			axis_z = 2;
 	}
-	LHPoint xvec;
-	LHPoint yvec;
-	xvec = *(LHPoint*)&matrix.m[axis_x * 3];
-	yvec = *(LHPoint*)&matrix.m[axis_y * 3];
-	LHPoint zvec((LHPoint*)&matrix.m[axis_z * 3]);
+	LHPoint  xvec;
+	LHPoint  yvec;
+	LHPoint* rows = &matrix.GetVectorX();
+	xvec = rows[axis_x];
+	yvec = rows[axis_y];
+	LHPoint zvec(&rows[axis_z]);
 	LHPoint offset;
 	offset = LHPoint(0.0f, 0.0f, 0.0f);
 	if (x != 0.0f)

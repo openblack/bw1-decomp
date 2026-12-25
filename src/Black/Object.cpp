@@ -1161,10 +1161,7 @@ void Object::GetWorldMatrix(LHMatrix* out)
 		}
 		else
 		{
-			out->SetIdentity();
-			out->m[9] = position.x;
-			out->m[10] = position.y;
-			out->m[11] = position.z;
+			out->Translation(position);
 			out->RotateY(yAngle);
 		}
 	}
@@ -2150,7 +2147,7 @@ bool32_t Object::IsDrowning()
 	if (Flags & GAME_THING_WITH_POS_FLAG_IN_PHYSICS)
 	{
 		PhysicsObject* physicsObject = PhysicsObject::SearchForPhysicsObject(this);
-		if (physicsObject != NULL && physicsObject->Physics.Matrix.m[10] < 0.0f)
+		if (physicsObject != NULL && physicsObject->Physics.Matrix.GetPos().y < 0.0f)
 		{
 			return true;
 		}

@@ -266,8 +266,10 @@ bool Leash::CheckCollide(int x, int y, float radius, LHPoint* hit, float* depth)
 				if (hit != NULL)
 					*hit = point;
 				if (depth != NULL)
-					*depth = LH3DTech::g_world_to_camera.m[11] + point.x * LH3DTech::g_world_to_camera.m[2] +
-					         point.y * LH3DTech::g_world_to_camera.m[5] + point.z * LH3DTech::g_world_to_camera.m[8];
+					*depth = LH3DTech::g_world_to_camera.GetPos().z +
+					         point.x * LH3DTech::g_world_to_camera.GetVectorX().z +
+					         point.y * LH3DTech::g_world_to_camera.GetVectorY().z +
+					         point.z * LH3DTech::g_world_to_camera.GetVectorZ().z;
 				return true;
 			}
 		}

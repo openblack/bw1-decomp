@@ -1234,10 +1234,10 @@ void LH3DStaticObject::DrawTextureShadow(unsigned long tile_x, unsigned long til
 	LH3DSubMesh::g_current_status = ((LH3DObject*)this)->GetStatus();
 	uint8_t* buffer = shadow_buffer;
 	LH3DTech::g_local_to_clipping.Set(matrix);
-	float height = -matrix._42;
-	LH3DTech::g_local_to_clipping._41 -= tile_x * LH3D_T_SHADOW_TILE_SIZE;
-	LH3DTech::g_local_to_clipping._42 += height;
-	LH3DTech::g_local_to_clipping._43 -= tile_z * LH3D_T_SHADOW_TILE_SIZE;
+	float height = -matrix.GetPos().y;
+	LH3DTech::g_local_to_clipping.GetPos().x -= tile_x * LH3D_T_SHADOW_TILE_SIZE;
+	LH3DTech::g_local_to_clipping.GetPos().y += height;
+	LH3DTech::g_local_to_clipping.GetPos().z -= tile_z * LH3D_T_SHADOW_TILE_SIZE;
 	ComputeShadowFactors();
 	LH3DTShadow::g_buffer = buffer;
 	LH3DMesh* drawnMesh = mesh;
@@ -1592,11 +1592,14 @@ void LH3DMeshedObject::DrawExtraMetric()
 	{
 		LHMatrix matrix;
 		GetExtraPos(i, &matrix);
-		LHPoint pos(matrix._41, matrix._42, matrix._43);
-		LHPoint axis[3];
-		axis[0].Set(matrix._11, matrix._21, matrix._31);
-		axis[1].Set(matrix._12, matrix._22, matrix._32);
-		axis[2].Set(matrix._13, matrix._23, matrix._33);
+		LHPoint  pos(matrix.GetPos().x, matrix.GetPos().y, matrix.GetPos().z);
+		LHPoint& rowX = matrix.GetVectorX();
+		LHPoint& rowY = matrix.GetVectorY();
+		LHPoint& rowZ = matrix.GetVectorZ();
+		LHPoint  axis[3];
+		axis[0].Set(rowX.x, rowY.x, rowZ.x);
+		axis[1].Set(rowX.y, rowY.y, rowZ.y);
+		axis[2].Set(rowX.z, rowY.z, rowZ.z);
 		axis[0] += pos;
 		axis[1] += pos;
 		axis[2] += pos;
@@ -1978,7 +1981,7 @@ found:
 		LHPoint point;
 		LH3DTech::Get3DPointFromScreen(screen, point,
 		                               LH3DTech::GetNearClipping() / LH3DPrimitive::g_vertex_inside_triangle.rhw);
-		if (point.y > matrix._42 + GetMesh()->BoundingBox.size.y * scale * ((LH3DCitadel*)this)->Life * 2.0f)
+		if (point.y > matrix.GetPos().y + GetMesh()->BoundingBox.size.y * scale * ((LH3DCitadel*)this)->Life * 2.0f)
 		{
 			return false;
 		}
@@ -2902,7 +2905,7 @@ void LH3DComplexObject::DoFrozPart()
 			LH3DMesh::g_color = frozColor;
 			LH3DMesh::g_specular = objectSpecular;
 			LH3DTech::g_world_to_local.SetInverse(matrix);
-			if (matrix._42 < LH3D_OBJECT_FROZ_LOW_ALTITUDE)
+			if (matrix.GetPos().y < LH3D_OBJECT_FROZ_LOW_ALTITUDE)
 			{
 				LH3DMesh* drawnMesh = mesh;
 				LH3DMesh::InitMatrixDrawing();
@@ -3213,7 +3216,7 @@ void LH3DComplexObject::PrepareShadow()
 	}
 	float   maxDistance = GetMesh()->BoundingBox.DiagonalLength * scale * LH3D_COMPLEX_OBJECT_SHADOW_DISTANCE_SCALE;
 	LHPoint sun = LH3DTech::GetSun();
-	LHPoint toSun(sun.x - matrix._41, sun.y - matrix._42, sun.z - matrix._43);
+	LHPoint toSun(sun.x - matrix.GetPos().x, sun.y - matrix.GetPos().y, sun.z - matrix.GetPos().z);
 	float   distance = sqrt(toSun.x * toSun.x + toSun.z * toSun.z);
 	if (distance < maxDistance)
 	{
@@ -3569,7 +3572,7 @@ void LH3DMeshedObject::AddDrawing()
 	{
 		if (IsHuman())
 		{
-			if (IsHumanShadowed() && matrix._42 > LH3D_OBJECT_FEET_SHADOW_MIN_HEIGHT)
+			if (IsHumanShadowed() && matrix.GetPos().y > LH3D_OBJECT_FEET_SHADOW_MIN_HEIGHT)
 			{
 				g_left *= LH3D_OBJECT_FEET_SHADOW_SCALE;
 				g_right *= LH3D_OBJECT_FEET_SHADOW_SCALE;
@@ -3620,9 +3623,9 @@ void LH3DMeshedObject::AddDrawing()
 	}
 	if (needSorting)
 	{
-		float dy = matrix._42 - LH3DTech::g_camera.pos.y;
-		float dz = matrix._43 - LH3DTech::g_camera.pos.z;
-		float dx = matrix._41 - LH3DTech::g_camera.pos.x;
+		float dy = matrix.GetPos().y - LH3DTech::g_camera.pos.y;
+		float dz = matrix.GetPos().z - LH3DTech::g_camera.pos.z;
+		float dx = matrix.GetPos().x - LH3DTech::g_camera.pos.x;
 		LH3DRender::g_zsorter->NewZObject(this, (LH3DZSorter::DrawCallback)&LH3DObject::Draw,
 		                                  dx * dx + dy * dy + dz * dz, 0);
 	}
@@ -3729,7 +3732,7 @@ void LH3DStaticObject::MeltBorder()
 				LHPoint     pos = vertex->position;
 				matrix.TransformPoint(pos);
 				float altitude = LH3DIsland::GetAltitude(pos);
-				vertex->position.y -= matrix._42 - altitude;
+				vertex->position.y -= matrix.GetPos().y - altitude;
 			}
 		}
 	}
@@ -3868,6 +3871,10 @@ inline void UpdateClippingPlane(LHPlane* plane)
 	normal.y = LH3DPrimitive::g_clipping_plane_world.Normal.y;
 	normal.z = LH3DPrimitive::g_clipping_plane_world.Normal.z;
 	const LHMatrix& worldToCamera = LH3DTech::g_world_to_camera;
+	LHPoint&        rowX = worldToCamera.GetVectorX();
+	LHPoint&        rowY = worldToCamera.GetVectorY();
+	LHPoint&        rowZ = worldToCamera.GetVectorZ();
+	LHPoint&        pos = worldToCamera.GetPos();
 	float           factor = -LH3DPrimitive::g_clipping_plane_world.Distance /
 	                         (normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
 	LHPoint         point;
@@ -3877,15 +3884,15 @@ inline void UpdateClippingPlane(LHPlane* plane)
 	float nx = normal.x;
 	float ny = normal.y;
 	float nz = normal.z;
-	normal.x = worldToCamera.m[0] * nx + worldToCamera.m[3] * ny + worldToCamera.m[6] * nz;
-	normal.y = worldToCamera.m[1] * nx + worldToCamera.m[4] * ny + worldToCamera.m[7] * nz;
-	normal.z = worldToCamera.m[2] * nx + worldToCamera.m[5] * ny + worldToCamera.m[8] * nz;
+	normal.x = rowX.x * nx + rowY.x * ny + rowZ.x * nz;
+	normal.y = rowX.y * nx + rowY.y * ny + rowZ.y * nz;
+	normal.z = rowX.z * nx + rowY.z * ny + rowZ.z * nz;
 	float x = point.x;
 	float y = point.y;
 	float z = point.z;
-	point.x = worldToCamera.m[0] * x + worldToCamera.m[3] * y + worldToCamera.m[6] * z + worldToCamera.m[9];
-	point.y = worldToCamera.m[1] * x + worldToCamera.m[4] * y + worldToCamera.m[7] * z + worldToCamera.m[10];
-	point.z = worldToCamera.m[2] * x + worldToCamera.m[5] * y + worldToCamera.m[8] * z + worldToCamera.m[11];
+	point.x = rowX.x * x + rowY.x * y + rowZ.x * z + pos.x;
+	point.y = rowX.y * x + rowY.y * y + rowZ.y * z + pos.y;
+	point.z = rowX.z * x + rowY.z * y + rowZ.z * z + pos.z;
 	LH3DPrimitive::g_clipping_plane_camera.Normal = normal;
 	LH3DPrimitive::g_clipping_plane_camera.Distance = -normal.DotProduct(&point);
 }
@@ -3965,7 +3972,7 @@ void LH3DStaticObject::DrawPartialyBuilt(float built)
 	LH3DPrimitive::UpdatePreComputeLight(&matrix);
 	LHPlane buildPlane;
 	buildPlane.Normal.y = -1.0f;
-	buildPlane.Distance = matrix.m[10] + GetMesh()->BoundingBox.size.y * scale * built * 2.0f;
+	buildPlane.Distance = matrix.GetPos().y + GetMesh()->BoundingBox.size.y * scale * built * 2.0f;
 	UpdateClippingPlane(&buildPlane);
 	int maxState = GetMesh()->ComputeMaxState();
 	if (maxState < LH3D_STATIC_OBJECT_FIRST_BUILD_STATE)
@@ -4019,9 +4026,9 @@ void LH3DStaticObject::DrawPartialyBuilt(float built)
 						LHPlane savedCamera = LH3DPrimitive::g_clipping_plane_camera;
 						LHPlane cutPlane;
 						cutPlane.Normal.y = -1.0f;
-						cutPlane.Distance = matrix.m[10] + (1.0f - (built - LH3D_STATIC_OBJECT_BUILD_CUT_START) /
-						                                               LH3D_STATIC_OBJECT_BUILD_CUT_LENGTH) *
-						                                       GetMesh()->BoundingBox.size.y * scale * 2.0f;
+						cutPlane.Distance = matrix.GetPos().y + (1.0f - (built - LH3D_STATIC_OBJECT_BUILD_CUT_START) /
+						                                                    LH3D_STATIC_OBJECT_BUILD_CUT_LENGTH) *
+						                                            GetMesh()->BoundingBox.size.y * scale * 2.0f;
 						UpdateClippingPlane(&cutPlane);
 						submesh->primitives_[j]->DrawInBuild();
 						LH3DPrimitive::g_clipping_plane_world = savedWorld;

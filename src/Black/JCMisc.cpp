@@ -961,8 +961,9 @@ void Intro::SetPosKiddos(LHPoint* pos)
 	LHMatrix matrix = LH3DMesh::g_current_list_matrix[((ExtraBone*)Hand->GetMesh()->GetExtraBoneData())->BoneIndex[0]];
 	matrix.PreMultiply(bones->Matrix[0]);
 	static float kiddosHeight = 0.65f;
-	matrix._42 -= kiddosHeight;
-	*pos = matrix.GetPos();
+	LHPoint&     kiddosPos = matrix.GetPos();
+	kiddosPos.y -= kiddosHeight;
+	*pos = kiddosPos;
 }
 
 #ifndef VERSION_BW1WCI
@@ -992,11 +993,11 @@ void PetitNavire::PreDraw()
 		Boat->matrix.RotateY(HALF_PI_F);
 		LHMatrix flip;
 		flip.SetScale(1.0f);
-		flip._11 = -1.0f;
+		flip.GetVectorX().x = -1.0f;
 		Boat->matrix.PreMultiply(flip);
 		float boatAltitude = LH3DIsland::GetAltitude(Boat->matrix.GetPos());
 		float startAltitude = LH3DIsland::GetAltitude(LH3DMapCoords(StartPos.x, StartPos.z));
-		Boat->matrix._42 += boatAltitude - startAltitude;
+		Boat->matrix.GetPos().y += boatAltitude - startAltitude;
 		if (Shadow != NULL)
 		{
 			Shadow->Prepare(Boat);
@@ -1028,7 +1029,7 @@ void PetitNavire::PreDraw()
 		Boat->matrix.RotateY(HALF_PI_F);
 		LHMatrix flip;
 		flip.SetScale(1.0f);
-		flip._11 = -1.0f;
+		flip.GetVectorX().x = -1.0f;
 		Boat->matrix.PreMultiply(flip);
 		Boat->color = PETIT_NAVIRE_BOAT_COLOR;
 		Boat->DrawUnderWater();

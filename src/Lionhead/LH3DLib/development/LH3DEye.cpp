@@ -132,18 +132,18 @@ void LH3DEye::Draw()
 	float zero = 0.0f;
 
 	LHMatrix turn;
-	turn._11 = -c - zero;
-	turn._12 = 0.0f;
-	turn._13 = zero - s;
-	turn._21 = zero - zero;
-	turn._22 = 1.0f;
-	turn._23 = zero + zero;
-	turn._31 = zero - s;
-	turn._32 = 0.0f;
-	turn._33 = c + zero;
-	turn._41 = zero - zero;
-	turn._42 = 0.0f;
-	turn._43 = zero + zero;
+	turn.GetVectorX().x = -c - zero;
+	turn.GetVectorX().y = 0.0f;
+	turn.GetVectorX().z = zero - s;
+	turn.GetVectorY().x = zero - zero;
+	turn.GetVectorY().y = 1.0f;
+	turn.GetVectorY().z = zero + zero;
+	turn.GetVectorZ().x = zero - s;
+	turn.GetVectorZ().y = 0.0f;
+	turn.GetVectorZ().z = c + zero;
+	turn.GetPos().x = zero - zero;
+	turn.GetPos().y = 0.0f;
+	turn.GetPos().z = zero + zero;
 
 	LHMatrix matrix = LH3DMesh::g_current_list_matrix[Bones->BoneIndex[0]];
 	matrix.PostMultiply(LH3DTech::g_clipping_to_world);
@@ -152,10 +152,12 @@ void LH3DEye::Draw()
 
 	LHMatrix look;
 	look.SetYXZMatrixOnly(g_angle_light[Type][0], g_angle_light[Type][1], 0.0f);
-	LHPoint direction(-look._31, -look._32, -look._33);
-	LHPoint normal(direction.x * matrix._11 + direction.y * matrix._21 + direction.z * matrix._31,
-	               direction.x * matrix._12 + direction.y * matrix._22 + direction.z * matrix._32,
-	               direction.x * matrix._13 + direction.y * matrix._23 + direction.z * matrix._33);
+	LHPoint direction(-look.GetVectorZ().x, -look.GetVectorZ().y, -look.GetVectorZ().z);
+	LHPoint normal(
+		direction.x * matrix.GetVectorX().x + direction.y * matrix.GetVectorY().x + direction.z * matrix.GetVectorZ().x,
+		direction.x * matrix.GetVectorX().y + direction.y * matrix.GetVectorY().y + direction.z * matrix.GetVectorZ().y,
+		direction.x * matrix.GetVectorX().z + direction.y * matrix.GetVectorY().z +
+			direction.z * matrix.GetVectorZ().z);
 	normal *= InverseSquareRoot(normal.GetSquareNorm());
 	int           intensity = (int)((normal * sun) * LH3D_EYE_LIGHT_SCALE);
 	unsigned long color = ScaleColor(Object->color, GetLightLevel(intensity));
@@ -176,10 +178,13 @@ void LH3DEye::Draw()
 	secondMatrix->PreMultiply(turn);
 
 	look.SetYXZMatrixOnly(g_angle_light[Type][2], g_angle_light[Type][3], 0.0f);
-	direction.Set(-look._31, -look._32, -look._33);
-	normal.Set(direction.x * secondMatrix->_11 + direction.y * secondMatrix->_21 + direction.z * secondMatrix->_31,
-	           direction.x * secondMatrix->_12 + direction.y * secondMatrix->_22 + direction.z * secondMatrix->_32,
-	           direction.x * secondMatrix->_13 + direction.y * secondMatrix->_23 + direction.z * secondMatrix->_33);
+	direction.Set(-look.GetVectorZ().x, -look.GetVectorZ().y, -look.GetVectorZ().z);
+	normal.Set(direction.x * secondMatrix->GetVectorX().x + direction.y * secondMatrix->GetVectorY().x +
+	               direction.z * secondMatrix->GetVectorZ().x,
+	           direction.x * secondMatrix->GetVectorX().y + direction.y * secondMatrix->GetVectorY().y +
+	               direction.z * secondMatrix->GetVectorZ().y,
+	           direction.x * secondMatrix->GetVectorX().z + direction.y * secondMatrix->GetVectorY().z +
+	               direction.z * secondMatrix->GetVectorZ().z);
 	normal *= InverseSquareRoot(normal.GetSquareNorm());
 	intensity = (int)((normal * sun) * LH3D_EYE_LIGHT_SCALE);
 	color = ScaleColor(Object->color, GetLightLevel(intensity));

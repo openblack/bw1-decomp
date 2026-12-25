@@ -77,18 +77,18 @@ static inline void LerpColors(Vertex3D* result, const Vertex3D* in, const Vertex
 
 static inline void SetScaled(LHMatrix& matrix, const LHMatrix& source, float x, float y, float z)
 {
-	matrix.m[0] = source.m[0] * x;
-	matrix.m[3] = source.m[3] * x;
-	matrix.m[6] = source.m[6] * x;
-	matrix.m[9] = source.m[9] * x;
-	matrix.m[1] = source.m[1] * y;
-	matrix.m[4] = source.m[4] * y;
-	matrix.m[7] = source.m[7] * y;
-	matrix.m[10] = source.m[10] * y;
-	matrix.m[2] = source.m[2] * z;
-	matrix.m[5] = source.m[5] * z;
-	matrix.m[8] = source.m[8] * z;
-	matrix.m[11] = source.m[11] * z;
+	matrix.GetVectorX().x = source.GetVectorX().x * x;
+	matrix.GetVectorY().x = source.GetVectorY().x * x;
+	matrix.GetVectorZ().x = source.GetVectorZ().x * x;
+	matrix.GetPos().x = source.GetPos().x * x;
+	matrix.GetVectorX().y = source.GetVectorX().y * y;
+	matrix.GetVectorY().y = source.GetVectorY().y * y;
+	matrix.GetVectorZ().y = source.GetVectorZ().y * y;
+	matrix.GetPos().y = source.GetPos().y * y;
+	matrix.GetVectorX().z = source.GetVectorX().z * z;
+	matrix.GetVectorY().z = source.GetVectorY().z * z;
+	matrix.GetVectorZ().z = source.GetVectorZ().z * z;
+	matrix.GetPos().z = source.GetPos().z * z;
 }
 
 static inline float NormSq(const LHPoint& p)
@@ -234,22 +234,17 @@ void __fastcall LH3DTech::UpdateViewPort(long width, long height)
 
 uint32_t __fastcall LH3DTech::ProjectPoint(LHPoint* point, int* x, int* y)
 {
-	float w = g_world_to_clipping.m[2] * point->x + g_world_to_clipping.m[5] * point->y +
-	          g_world_to_clipping.m[8] * point->z + g_world_to_clipping.m[11];
+	const float* m = &g_world_to_clipping.GetVectorX().x;
+	float        w = m[2] * point->x + m[5] * point->y + m[8] * point->z + m[11];
 	if (w < g_info_transform.NearClip)
 	{
 		return LH3D_PROJECT_BEHIND_CAMERA;
 	}
 	float rhw = 1.0f / w;
-	float sy = (1.0f - (g_world_to_clipping.m[1] * point->x + g_world_to_clipping.m[4] * point->y +
-	                    g_world_to_clipping.m[7] * point->z + g_world_to_clipping.m[10]) *
-	                       rhw) *
-	           g_info_transform.HalfRes.y;
-	*x = (int)(((g_world_to_clipping.m[0] * point->x + g_world_to_clipping.m[3] * point->y +
-	             g_world_to_clipping.m[6] * point->z + g_world_to_clipping.m[9]) *
-	                rhw +
-	            1.0f) *
-	           g_info_transform.HalfRes.x);
+	float sy =
+		(1.0f - (m[1] * point->x + m[4] * point->y + m[7] * point->z + m[10]) * rhw) * g_info_transform.HalfRes.y;
+	*x =
+		(int)(((m[0] * point->x + m[3] * point->y + m[6] * point->z + m[9]) * rhw + 1.0f) * g_info_transform.HalfRes.x);
 	*y = (int)sy;
 	if (*x < 0 || *y < 0 || *x >= g_info_transform.resolution.x || *y >= g_info_transform.resolution.y)
 	{
@@ -277,22 +272,16 @@ uint32_t __fastcall LH3DTech::ProjectPoint(LHPoint* point, int* x, int* y)
 #ifndef VERSION_BW1W100
 uint32_t __fastcall LH3DTech::ProjectPoint(LHPoint* point, float* x, float* y)
 {
-	float w = g_world_to_clipping.m[2] * point->x + g_world_to_clipping.m[5] * point->y +
-	          g_world_to_clipping.m[8] * point->z + g_world_to_clipping.m[11];
+	const float* m = &g_world_to_clipping.GetVectorX().x;
+	float        w = m[2] * point->x + m[5] * point->y + m[8] * point->z + m[11];
 	if (w < g_info_transform.NearClip)
 	{
 		return LH3D_PROJECT_BEHIND_CAMERA;
 	}
 	float rhw = 1.0f / w;
-	float sy = (1.0f - (g_world_to_clipping.m[1] * point->x + g_world_to_clipping.m[4] * point->y +
-	                    g_world_to_clipping.m[7] * point->z + g_world_to_clipping.m[10]) *
-	                       rhw) *
-	           g_info_transform.HalfRes.y;
-	*x = ((g_world_to_clipping.m[0] * point->x + g_world_to_clipping.m[3] * point->y +
-	       g_world_to_clipping.m[6] * point->z + g_world_to_clipping.m[9]) *
-	          rhw +
-	      1.0f) *
-	     g_info_transform.HalfRes.x;
+	float sy =
+		(1.0f - (m[1] * point->x + m[4] * point->y + m[7] * point->z + m[10]) * rhw) * g_info_transform.HalfRes.y;
+	*x = ((m[0] * point->x + m[3] * point->y + m[6] * point->z + m[9]) * rhw + 1.0f) * g_info_transform.HalfRes.x;
 	*y = sy;
 	if (*x < 0.0f || *y < 0.0f || *x >= g_info_transform.resolution.x || *y >= g_info_transform.resolution.y)
 	{
@@ -320,12 +309,10 @@ uint32_t __fastcall LH3DTech::ProjectPoint(LHPoint* point, float* x, float* y)
 
 uint32_t __fastcall LH3DTech::ProjectPoint(LHPoint* point, int* x, int* y, float* depth)
 {
-	float cx = g_world_to_clipping.m[0] * point->x + g_world_to_clipping.m[3] * point->y +
-	           g_world_to_clipping.m[6] * point->z + g_world_to_clipping.m[9];
-	float cy = g_world_to_clipping.m[1] * point->x + g_world_to_clipping.m[4] * point->y +
-	           g_world_to_clipping.m[7] * point->z + g_world_to_clipping.m[10];
-	float w = g_world_to_clipping.m[2] * point->x + g_world_to_clipping.m[5] * point->y +
-	          g_world_to_clipping.m[8] * point->z + g_world_to_clipping.m[11];
+	const float* m = &g_world_to_clipping.GetVectorX().x;
+	float        cx = m[0] * point->x + m[3] * point->y + m[6] * point->z + m[9];
+	float        cy = m[1] * point->x + m[4] * point->y + m[7] * point->z + m[10];
+	float        w = m[2] * point->x + m[5] * point->y + m[8] * point->z + m[11];
 	*depth = w;
 	if (w < g_info_transform.NearClip)
 	{
@@ -344,12 +331,10 @@ uint32_t __fastcall LH3DTech::ProjectPoint(LHPoint* point, int* x, int* y, float
 
 uint32_t __fastcall LH3DTech::ProjectPoint(LHPoint* point, float* x, float* y, float* depth)
 {
-	float cx = g_world_to_clipping.m[0] * point->x + g_world_to_clipping.m[3] * point->y +
-	           g_world_to_clipping.m[6] * point->z + g_world_to_clipping.m[9];
-	float cy = g_world_to_clipping.m[1] * point->x + g_world_to_clipping.m[4] * point->y +
-	           g_world_to_clipping.m[7] * point->z + g_world_to_clipping.m[10];
-	float w = g_world_to_clipping.m[2] * point->x + g_world_to_clipping.m[5] * point->y +
-	          g_world_to_clipping.m[8] * point->z + g_world_to_clipping.m[11];
+	const float* m = &g_world_to_clipping.GetVectorX().x;
+	float        cx = m[0] * point->x + m[3] * point->y + m[6] * point->z + m[9];
+	float        cy = m[1] * point->x + m[4] * point->y + m[7] * point->z + m[10];
+	float        w = m[2] * point->x + m[5] * point->y + m[8] * point->z + m[11];
 	*depth = w;
 	if (w < g_info_transform.NearClip)
 	{
@@ -417,18 +402,19 @@ void __fastcall LH3DTech::UpdateWorldToCamera(LHMatrix& matrix, LHPoint& positio
 	right.Normalize();
 	LHPoint side;
 	side.CrossProduct(right, look);
-	matrix.m[0] = side.x;
-	matrix.m[3] = side.y;
-	matrix.m[6] = side.z;
-	matrix.m[1] = right.x;
-	matrix.m[4] = right.y;
-	matrix.m[7] = right.z;
-	matrix.m[2] = look.x;
-	matrix.m[5] = look.y;
-	matrix.m[8] = look.z;
-	matrix.m[9] = -position.x * matrix.m[0] - position.y * matrix.m[3] - position.z * matrix.m[6];
-	matrix.m[10] = -position.x * matrix.m[1] - position.y * matrix.m[4] - position.z * matrix.m[7];
-	matrix.m[11] = -position.x * matrix.m[2] - position.y * matrix.m[5] - position.z * matrix.m[8];
+	float* m = &matrix.GetVectorX().x;
+	m[0] = side.x;
+	m[3] = side.y;
+	m[6] = side.z;
+	m[1] = right.x;
+	m[4] = right.y;
+	m[7] = right.z;
+	m[2] = look.x;
+	m[5] = look.y;
+	m[8] = look.z;
+	m[9] = -position.x * m[0] - position.y * m[3] - position.z * m[6];
+	m[10] = -position.x * m[1] - position.y * m[4] - position.z * m[7];
+	m[11] = -position.x * m[2] - position.y * m[5] - position.z * m[8];
 }
 
 void __fastcall LH3DTech::UpdateCamera(const LHPoint& position, const LHPoint& focus)
@@ -1075,12 +1061,12 @@ void __fastcall LH3DTech::TransformProjectFlagClipping(Vertex3D* out, unsigned l
 {
 	for (long i = 0; i < count; i++)
 	{
-		out->x = points->x * g_current_matrix->m[0] + points->y * g_current_matrix->m[3] +
-		         points->z * g_current_matrix->m[6] + g_current_matrix->m[9];
-		out->y = points->x * g_current_matrix->m[1] + points->y * g_current_matrix->m[4] +
-		         points->z * g_current_matrix->m[7] + g_current_matrix->m[10];
-		out->rhw = points->x * g_current_matrix->m[2] + points->y * g_current_matrix->m[5] +
-		           points->z * g_current_matrix->m[8] + g_current_matrix->m[11];
+		out->x = points->x * g_current_matrix->GetVectorX().x + points->y * g_current_matrix->GetVectorY().x +
+		         points->z * g_current_matrix->GetVectorZ().x + g_current_matrix->GetPos().x;
+		out->y = points->x * g_current_matrix->GetVectorX().y + points->y * g_current_matrix->GetVectorY().y +
+		         points->z * g_current_matrix->GetVectorZ().y + g_current_matrix->GetPos().y;
+		out->rhw = points->x * g_current_matrix->GetVectorX().z + points->y * g_current_matrix->GetVectorY().z +
+		           points->z * g_current_matrix->GetVectorZ().z + g_current_matrix->GetPos().z;
 		SetClipFlags(clip_flags, out);
 		if (*clip_flags == CLIP_CODE_NONE)
 		{
@@ -1119,15 +1105,15 @@ void __fastcall LH3DTech::TransformProject(Vertex3D* out, LHPoint* points, long 
 		float x = points->x;
 		float y = points->y;
 		float z = points->z;
-		out->rhw = 1.0f / (g_current_matrix->m[2] * x + g_current_matrix->m[5] * y + g_current_matrix->m[8] * z +
-		                   g_current_matrix->m[11]);
-		out->x = ((g_current_matrix->m[0] * x + g_current_matrix->m[3] * y + g_current_matrix->m[6] * z +
-		           g_current_matrix->m[9]) *
+		out->rhw = 1.0f / (g_current_matrix->GetVectorX().z * x + g_current_matrix->GetVectorY().z * y +
+		                   g_current_matrix->GetVectorZ().z * z + g_current_matrix->GetPos().z);
+		out->x = ((g_current_matrix->GetVectorX().x * x + g_current_matrix->GetVectorY().x * y +
+		           g_current_matrix->GetVectorZ().x * z + g_current_matrix->GetPos().x) *
 		              out->rhw +
 		          1.0f) *
 		         g_info_transform.HalfRes.x;
-		out->y = (1.0f - (g_current_matrix->m[1] * x + g_current_matrix->m[4] * y + g_current_matrix->m[7] * z +
-		                  g_current_matrix->m[10]) *
+		out->y = (1.0f - (g_current_matrix->GetVectorX().y * x + g_current_matrix->GetVectorY().y * y +
+		                  g_current_matrix->GetVectorZ().y * z + g_current_matrix->GetPos().y) *
 		                     out->rhw) *
 		         g_info_transform.HalfRes.y;
 		out++;
@@ -1334,12 +1320,12 @@ void __fastcall LH3DTech::Draw3DWorldTriangle_(long num_points, LHPoint* positio
 	unsigned long* flags = g_cache_flags;
 	for (long i = 0; i < (uint16_t)num_points; i++)
 	{
-		vertex->x =
-			positions->x * matrix->m[0] + positions->y * matrix->m[3] + positions->z * matrix->m[6] + matrix->m[9];
-		vertex->y =
-			positions->x * matrix->m[1] + positions->y * matrix->m[4] + positions->z * matrix->m[7] + matrix->m[10];
-		vertex->rhw =
-			positions->x * matrix->m[2] + positions->y * matrix->m[5] + positions->z * matrix->m[8] + matrix->m[11];
+		vertex->x = positions->x * matrix->GetVectorX().x + positions->y * matrix->GetVectorY().x +
+		            positions->z * matrix->GetVectorZ().x + matrix->GetPos().x;
+		vertex->y = positions->x * matrix->GetVectorX().y + positions->y * matrix->GetVectorY().y +
+		            positions->z * matrix->GetVectorZ().y + matrix->GetPos().y;
+		vertex->rhw = positions->x * matrix->GetVectorX().z + positions->y * matrix->GetVectorY().z +
+		              positions->z * matrix->GetVectorZ().z + matrix->GetPos().z;
 		SetClipFlags(flags, vertex);
 		if (*flags == CLIP_CODE_NONE)
 		{
@@ -1432,12 +1418,12 @@ void __fastcall LH3DTech::Draw3DWorldTriangle(long num_points, LHPoint* position
 	unsigned long* flags = g_cache_flags;
 	for (i = 0; i < (uint16_t)num_points; i++)
 	{
-		vertex->x =
-			positions->x * matrix->m[0] + positions->y * matrix->m[3] + positions->z * matrix->m[6] + matrix->m[9];
-		vertex->y =
-			positions->x * matrix->m[1] + positions->y * matrix->m[4] + positions->z * matrix->m[7] + matrix->m[10];
-		vertex->rhw =
-			positions->x * matrix->m[2] + positions->y * matrix->m[5] + positions->z * matrix->m[8] + matrix->m[11];
+		vertex->x = positions->x * matrix->GetVectorX().x + positions->y * matrix->GetVectorY().x +
+		            positions->z * matrix->GetVectorZ().x + matrix->GetPos().x;
+		vertex->y = positions->x * matrix->GetVectorX().y + positions->y * matrix->GetVectorY().y +
+		            positions->z * matrix->GetVectorZ().y + matrix->GetPos().y;
+		vertex->rhw = positions->x * matrix->GetVectorX().z + positions->y * matrix->GetVectorY().z +
+		              positions->z * matrix->GetVectorZ().z + matrix->GetPos().z;
 		SetClipFlags(flags, vertex);
 		if (*flags == CLIP_CODE_NONE)
 		{
@@ -1588,12 +1574,12 @@ void __fastcall LH3DTech::Draw3DWorldTriangleSpecular(long num_points, LHPoint* 
 	unsigned long* flags = g_cache_flags;
 	for (long i = 0; i < (uint16_t)num_points; i++)
 	{
-		vertex->x =
-			positions->x * matrix->m[0] + positions->y * matrix->m[3] + positions->z * matrix->m[6] + matrix->m[9];
-		vertex->y =
-			positions->x * matrix->m[1] + positions->y * matrix->m[4] + positions->z * matrix->m[7] + matrix->m[10];
-		vertex->rhw =
-			positions->x * matrix->m[2] + positions->y * matrix->m[5] + positions->z * matrix->m[8] + matrix->m[11];
+		vertex->x = positions->x * matrix->GetVectorX().x + positions->y * matrix->GetVectorY().x +
+		            positions->z * matrix->GetVectorZ().x + matrix->GetPos().x;
+		vertex->y = positions->x * matrix->GetVectorX().y + positions->y * matrix->GetVectorY().y +
+		            positions->z * matrix->GetVectorZ().y + matrix->GetPos().y;
+		vertex->rhw = positions->x * matrix->GetVectorX().z + positions->y * matrix->GetVectorY().z +
+		              positions->z * matrix->GetVectorZ().z + matrix->GetPos().z;
 		SetClipFlags(flags, vertex);
 		if (*flags == CLIP_CODE_NONE)
 		{
@@ -1706,12 +1692,12 @@ void __fastcall LH3DTech::Draw3DWorldTriangleMT(long num_points, LHPoint* positi
 	unsigned long* flags = g_cache_flags;
 	for (long i = 0; i < (uint16_t)num_points; i++)
 	{
-		vertex->x =
-			positions->x * matrix->m[0] + positions->y * matrix->m[3] + positions->z * matrix->m[6] + matrix->m[9];
-		vertex->y =
-			positions->x * matrix->m[1] + positions->y * matrix->m[4] + positions->z * matrix->m[7] + matrix->m[10];
-		vertex->rhw =
-			positions->x * matrix->m[2] + positions->y * matrix->m[5] + positions->z * matrix->m[8] + matrix->m[11];
+		vertex->x = positions->x * matrix->GetVectorX().x + positions->y * matrix->GetVectorY().x +
+		            positions->z * matrix->GetVectorZ().x + matrix->GetPos().x;
+		vertex->y = positions->x * matrix->GetVectorX().y + positions->y * matrix->GetVectorY().y +
+		            positions->z * matrix->GetVectorZ().y + matrix->GetPos().y;
+		vertex->rhw = positions->x * matrix->GetVectorX().z + positions->y * matrix->GetVectorY().z +
+		              positions->z * matrix->GetVectorZ().z + matrix->GetPos().z;
 		SetClipFlags(flags, vertex);
 		if (*flags == CLIP_CODE_NONE)
 		{

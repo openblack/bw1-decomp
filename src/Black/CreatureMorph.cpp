@@ -529,8 +529,9 @@ void LH3DCreature::GetPositionMatrix(LHMatrix* matrix)
 	slopeZ = max(slopeZ, -LH3D_CREATURE_MAX_SLOPE);
 	LHMatrix slope;
 	slope.SetIdentity();
-	slope._12 = slopeX;
-	slope._32 = slopeZ;
+	LHPoint* rows = &slope.GetVectorX();
+	rows[0].y = slopeX;
+	rows[2].y = slopeZ;
 	matrix->PostMultiply(slope);
 	PostScale(*matrix, Size2);
 	matrix->PostTranslation(position);
@@ -666,8 +667,8 @@ void LH3DCreature::UpdateBuffers()
 						                         CycleTime[i], frame, mirrorBones, true);
 						ApplyYoungOldToBuffer(SafeBuffer1, headScale, feetScale, growScale);
 						LH3DAnim::FinishTransform(SafeBuffer1, GetMesh(), transform);
-						CombineFloats(WorkBuffer->m, SafeBuffer1->m, CycleWeight[i], bufferSize / (int)sizeof(float),
-						              first);
+						CombineFloats(&WorkBuffer->GetVectorX().x, &SafeBuffer1->GetVectorX().x, CycleWeight[i],
+						              bufferSize / (int)sizeof(float), first);
 						first = false;
 						LOG_CURRENT_BUFFER_MATRIXES(WorkBuffer);
 					}
@@ -1141,7 +1142,7 @@ void LH3DCreature::ValidateKissPositions()
 				else
 				{
 					LHMatrix* head = &LH3DMesh::g_current_list_matrix[HeadBone];
-					position.Set(head->_41, head->_42, head->_43);
+					position.Set(head->GetPos().x, head->GetPos().y, head->GetPos().z);
 				}
 				if (i == C_MISC_KISS_HI)
 				{
@@ -1265,19 +1266,19 @@ void LH3DCreature::ValidateDestructionPositions()
 				LHMatrix* footMatrix = &LH3DMesh::g_current_list_matrix[RightFoot];
 				if (i == C_DESTROY_BACK_LEFT)
 				{
-					DestructionPositions[0].Set(footMatrix->_41, footMatrix->_42, footMatrix->_43);
+					DestructionPositions[0].Set(footMatrix->GetPos().x, footMatrix->GetPos().y, footMatrix->GetPos().z);
 				}
 				else if (i == C_DESTROY_BACK_RIGHT)
 				{
-					DestructionPositions[1].Set(footMatrix->_41, footMatrix->_42, footMatrix->_43);
+					DestructionPositions[1].Set(footMatrix->GetPos().x, footMatrix->GetPos().y, footMatrix->GetPos().z);
 				}
 				else if (i == C_DESTROY_FRONT_LEFT)
 				{
-					DestructionPositions[2].Set(footMatrix->_41, footMatrix->_42, footMatrix->_43);
+					DestructionPositions[2].Set(footMatrix->GetPos().x, footMatrix->GetPos().y, footMatrix->GetPos().z);
 				}
 				else if (i == C_DESTROY_FRONT_RIGHT)
 				{
-					DestructionPositions[3].Set(footMatrix->_41, footMatrix->_42, footMatrix->_43);
+					DestructionPositions[3].Set(footMatrix->GetPos().x, footMatrix->GetPos().y, footMatrix->GetPos().z);
 				}
 			}
 		}
@@ -1301,12 +1302,12 @@ void LH3DCreature::ValidateFightPositions()
 				                 InverseBaseMatrices, AttackHitTimes[attack], frame, NULL, true);
 				LH3DAnim::FinishTransform(LH3DMesh::g_current_list_matrix, meshes[0], identity);
 				LHMatrix* bone = &LH3DMesh::g_current_list_matrix[AttackBones[attack]];
-				AttackPositions[attack].Set(bone->_41, bone->_42, bone->_43);
+				AttackPositions[attack].Set(bone->GetPos().x, bone->GetPos().y, bone->GetPos().z);
 				anim->FillBuffer(LH3DMesh::g_current_list_matrix, meshes[CurrentMesh], BaseMatrices,
 				                 InverseBaseMatrices,
 				                 AttackHitTimes[attack] - LH3D_CREATURE_ATTACK_VELOCITY_SAMPLE_TIME, frame, NULL, true);
 				LH3DAnim::FinishTransform(LH3DMesh::g_current_list_matrix, meshes[0], identity);
-				LHPoint previousPosition(bone->_41, bone->_42, bone->_43);
+				LHPoint previousPosition(bone->GetPos().x, bone->GetPos().y, bone->GetPos().z);
 				AttackVelocities[attack] =
 					(AttackPositions[attack] - previousPosition) * LH3D_CREATURE_ATTACK_VELOCITY_SCALE;
 				AttackPositions[attack].x = 0.0f;

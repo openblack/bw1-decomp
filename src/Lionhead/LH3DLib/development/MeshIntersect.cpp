@@ -72,16 +72,16 @@ bool32_t MeshIntersect::GetNearestIntersection(LH3DMesh* mesh, const LHMatrix* m
 			{
 				for (long g = 0; g < primitive->NumVertexGroups; g++)
 				{
-					LH3DGroup*      group = &primitive->VertexGroups[g];
-					const LHMatrix* matrix = &matrices[group->BoneIndex];
+					LH3DGroup*   group = &primitive->VertexGroups[g];
+					const float* m = &matrices[group->BoneIndex].GetVectorX().x;
 					for (long i = 0; i < group->vertex_count; i++)
 					{
 						float x = vertices[v].position.x;
 						float y = vertices[v].position.y;
 						float z = vertices[v].position.z;
-						points[v].x = x * matrix->m[0] + y * matrix->m[3] + z * matrix->m[6] + matrix->m[9];
-						points[v].y = x * matrix->m[1] + y * matrix->m[4] + z * matrix->m[7] + matrix->m[10];
-						points[v].z = x * matrix->m[2] + y * matrix->m[5] + z * matrix->m[8] + matrix->m[11];
+						points[v].x = x * m[0] + y * m[3] + z * m[6] + m[9];
+						points[v].y = x * m[1] + y * m[4] + z * m[7] + m[10];
+						points[v].z = x * m[2] + y * m[5] + z * m[8] + m[11];
 						GpIdx[v] = g;
 						v++;
 					}
@@ -94,9 +94,12 @@ bool32_t MeshIntersect::GetNearestIntersection(LH3DMesh* mesh, const LHMatrix* m
 					float x = vertices[v].position.x;
 					float y = vertices[v].position.y;
 					float z = vertices[v].position.z;
-					points[v].x = x * matrices->m[0] + y * matrices->m[3] + z * matrices->m[6] + matrices->m[9];
-					points[v].y = x * matrices->m[1] + y * matrices->m[4] + z * matrices->m[7] + matrices->m[10];
-					points[v].z = x * matrices->m[2] + y * matrices->m[5] + z * matrices->m[8] + matrices->m[11];
+					points[v].x = x * matrices->GetVectorX().x + y * matrices->GetVectorY().x +
+					              z * matrices->GetVectorZ().x + matrices->GetPos().x;
+					points[v].y = x * matrices->GetVectorX().y + y * matrices->GetVectorY().y +
+					              z * matrices->GetVectorZ().y + matrices->GetPos().y;
+					points[v].z = x * matrices->GetVectorX().z + y * matrices->GetVectorY().z +
+					              z * matrices->GetVectorZ().z + matrices->GetPos().z;
 					GpIdx[v] = 0;
 				}
 			}
@@ -239,9 +242,12 @@ void MeshIntersect::SetUpWorldPoints(LH3DMesh* mesh, const LHMatrix* matrices, M
 						float x = vertices[v].position.x;
 						float y = vertices[v].position.y;
 						float z = vertices[v].position.z;
-						points[numPoints].x = x * matrix->m[0] + y * matrix->m[3] + z * matrix->m[6] + matrix->m[9];
-						points[numPoints].y = x * matrix->m[1] + y * matrix->m[4] + z * matrix->m[7] + matrix->m[10];
-						points[numPoints].z = x * matrix->m[2] + y * matrix->m[5] + z * matrix->m[8] + matrix->m[11];
+						points[numPoints].x = x * matrix->GetVectorX().x + y * matrix->GetVectorY().x +
+						                      z * matrix->GetVectorZ().x + matrix->GetPos().x;
+						points[numPoints].y = x * matrix->GetVectorX().y + y * matrix->GetVectorY().y +
+						                      z * matrix->GetVectorZ().y + matrix->GetPos().y;
+						points[numPoints].z = x * matrix->GetVectorX().z + y * matrix->GetVectorY().z +
+						                      z * matrix->GetVectorZ().z + matrix->GetPos().z;
 						GpIdx[v] = g;
 						v++;
 						numPoints++;
@@ -255,11 +261,12 @@ void MeshIntersect::SetUpWorldPoints(LH3DMesh* mesh, const LHMatrix* matrices, M
 					float x = vertices[v].position.x;
 					float y = vertices[v].position.y;
 					float z = vertices[v].position.z;
-					points[numPoints].x = x * matrices->m[0] + y * matrices->m[3] + z * matrices->m[6] + matrices->m[9];
-					points[numPoints].y =
-						x * matrices->m[1] + y * matrices->m[4] + z * matrices->m[7] + matrices->m[10];
-					points[numPoints].z =
-						x * matrices->m[2] + y * matrices->m[5] + z * matrices->m[8] + matrices->m[11];
+					points[numPoints].x = x * matrices->GetVectorX().x + y * matrices->GetVectorY().x +
+					                      z * matrices->GetVectorZ().x + matrices->GetPos().x;
+					points[numPoints].y = x * matrices->GetVectorX().y + y * matrices->GetVectorY().y +
+					                      z * matrices->GetVectorZ().y + matrices->GetPos().y;
+					points[numPoints].z = x * matrices->GetVectorX().z + y * matrices->GetVectorY().z +
+					                      z * matrices->GetVectorZ().z + matrices->GetPos().z;
 					GpIdx[v] = 0;
 					numPoints++;
 				}
@@ -392,9 +399,12 @@ bool32_t MeshIntersect::CreateFromTextureRef(LH3DMesh* mesh, LHMatrix* matrices,
 						float    y = vertices[v].position.y;
 						float    z = vertices[v].position.z;
 						LHPoint* point = &WorldPoints[v];
-						point->x = x * matrix->m[0] + y * matrix->m[3] + z * matrix->m[6] + matrix->m[9];
-						point->y = x * matrix->m[1] + y * matrix->m[4] + z * matrix->m[7] + matrix->m[10];
-						point->z = x * matrix->m[2] + y * matrix->m[5] + z * matrix->m[8] + matrix->m[11];
+						point->x = x * matrix->GetVectorX().x + y * matrix->GetVectorY().x +
+						           z * matrix->GetVectorZ().x + matrix->GetPos().x;
+						point->y = x * matrix->GetVectorX().y + y * matrix->GetVectorY().y +
+						           z * matrix->GetVectorZ().y + matrix->GetPos().y;
+						point->z = x * matrix->GetVectorX().z + y * matrix->GetVectorY().z +
+						           z * matrix->GetVectorZ().z + matrix->GetPos().z;
 						GpIdx[v] = g;
 						v++;
 					}
@@ -408,9 +418,12 @@ bool32_t MeshIntersect::CreateFromTextureRef(LH3DMesh* mesh, LHMatrix* matrices,
 					float    y = vertices[v].position.y;
 					float    z = vertices[v].position.z;
 					LHPoint* point = &WorldPoints[v];
-					point->x = x * matrices->m[0] + y * matrices->m[3] + z * matrices->m[6] + matrices->m[9];
-					point->y = x * matrices->m[1] + y * matrices->m[4] + z * matrices->m[7] + matrices->m[10];
-					point->z = x * matrices->m[2] + y * matrices->m[5] + z * matrices->m[8] + matrices->m[11];
+					point->x = x * matrices->GetVectorX().x + y * matrices->GetVectorY().x +
+					           z * matrices->GetVectorZ().x + matrices->GetPos().x;
+					point->y = x * matrices->GetVectorX().y + y * matrices->GetVectorY().y +
+					           z * matrices->GetVectorZ().y + matrices->GetPos().y;
+					point->z = x * matrices->GetVectorX().z + y * matrices->GetVectorY().z +
+					           z * matrices->GetVectorZ().z + matrices->GetPos().z;
 					GpIdx[v] = 0;
 				}
 			}
@@ -765,9 +778,9 @@ void MeshIntersect::GetWorldPositionInwardNormalAndAverageMatrix(LH3DMesh* mesh,
 	boneMatrix.NormaliseMatrixOnly();
 	AddMatrix(*matrix, boneMatrix);
 	matrix->NormaliseMatrixOnly();
-	matrix->_41 = 0.0f;
-	matrix->_42 = 0.0f;
-	matrix->_43 = 0.0f;
+	matrix->GetPos().x = 0.0f;
+	matrix->GetPos().y = 0.0f;
+	matrix->GetPos().z = 0.0f;
 	LHPoint ab = b - a;
 	LHPoint ac = c - a;
 	normal->CrossProduct(ac, ab);

@@ -1147,8 +1147,9 @@ bool32_t __fastcall GLandscape::GetLHPointFromScreenCoord(LHCoord* coord, LHPoin
 	point->y = LH3DIsland::GetAltitude(copy);
 	if (depth != NULL)
 	{
-		*depth = LH3DTech::g_world_to_clipping.m[2] * point->x + LH3DTech::g_world_to_clipping.m[5] * point->y +
-		         LH3DTech::g_world_to_clipping.m[8] * point->z + LH3DTech::g_world_to_clipping.m[11];
+		*depth = LH3DTech::g_world_to_clipping.GetVectorX().z * point->x +
+		         LH3DTech::g_world_to_clipping.GetVectorY().z * point->y +
+		         LH3DTech::g_world_to_clipping.GetVectorZ().z * point->z + LH3DTech::g_world_to_clipping.GetPos().z;
 	}
 	GGame::g_game->GetCamera()->ClipToCameraRadius(point);
 	return true;

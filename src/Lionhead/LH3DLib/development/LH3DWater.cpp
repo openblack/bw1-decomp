@@ -232,9 +232,12 @@ void __fastcall LH3DWater::Transform(LHPoint* points, long count)
 		float     x = points->x;
 		float     y = points->y;
 		float     z = points->z;
-		out->x = matrix->m[6] * z + matrix->m[3] * y + matrix->m[0] * x + matrix->m[9];
-		out->y = matrix->m[7] * z + matrix->m[4] * y + matrix->m[1] * x + matrix->m[10];
-		out->rhw = matrix->m[8] * z + matrix->m[5] * y + matrix->m[2] * x + matrix->m[11];
+		out->x =
+			matrix->GetVectorZ().x * z + matrix->GetVectorY().x * y + matrix->GetVectorX().x * x + matrix->GetPos().x;
+		out->y =
+			matrix->GetVectorZ().y * z + matrix->GetVectorY().y * y + matrix->GetVectorX().y * x + matrix->GetPos().y;
+		out->rhw =
+			matrix->GetVectorZ().z * z + matrix->GetVectorY().z * y + matrix->GetVectorX().z * x + matrix->GetPos().z;
 		if (out->rhw < LH3DTech::g_info_transform.NearClip)
 		{
 			*flags = LH3DTech::CLIP_CODE_NEAR;
@@ -397,8 +400,8 @@ void __fastcall LH3DWater::DrawSea(LH3DMaterial* material)
 		}
 		float alphaSlope = (float)(255 - g_water_alpha) / (g_far_water - g_near_water);
 		frame = (frame + 2) & (LH3D_WATER_WAVES - 1);
-		float depth = LH3DTech::g_world_to_camera.m[8] * leftPoint.z + LH3DTech::g_world_to_camera.m[2] * leftPoint.x +
-		              LH3DTech::g_world_to_camera.m[11];
+		float depth = LH3DTech::g_world_to_camera.GetVectorZ().z * leftPoint.z +
+		              LH3DTech::g_world_to_camera.GetVectorX().z * leftPoint.x + LH3DTech::g_world_to_camera.GetPos().z;
 		if (depth > g_far_water)
 		{
 			g_points[vertex + 1].color = (g_water_alpha << 24) | g_color_water;

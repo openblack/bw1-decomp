@@ -272,7 +272,8 @@ void Abode::Draw()
 	Game3DObject* object = Game3dObject;
 	if (PresentAtHome && GGameInfo::Info.IsVisualNight())
 	{
-		float t = fabs(object->matrix._43 + object->matrix._41) * ABODE_WINDOW_FLICKER_PHASE_SCALE + object->matrix._42;
+		float t = fabs(object->matrix.GetPos().z + object->matrix.GetPos().x) * ABODE_WINDOW_FLICKER_PHASE_SCALE +
+		          object->matrix.GetPos().y;
 		t = t - (int)t + GLandAlignement::VisualTime;
 		int brightness = 0;
 		if (t > ABODE_WINDOW_LIGHTS_ON_HOUR)
@@ -1251,9 +1252,7 @@ void OneOffSpellSeed::FaceCamera()
 	rotation.m[2] = side.x;
 	rotation.m[5] = side.y;
 	rotation.m[8] = side.z;
-	rotation.m[11] = 0.0f;
-	rotation.m[10] = 0.0f;
-	rotation.m[9] = 0.0f;
+	rotation.GetPos().SetNull();
 	rotation.SetInverse();
 	Game3dObject->matrix.PostMultiply(rotation);
 	Game3dObject->matrix.ScaleMatrixOnly(Game3dObject->scale);
@@ -1282,13 +1281,13 @@ void OneOffSpellSeed::DrawOutOfMap(bool selectable)
 		toCamera.y *= invLength;
 		toCamera.z *= invLength;
 		pos.Add(toCamera * GetRadius());
-		*(LHPoint*)&Game3dObject->matrix.m[9] = pos;
+		Game3dObject->matrix.GetPos() = pos;
 		Game3dObject->Flags2 |= LH3D_OBJECT_FLAGS2_OUT_OF_MAP;
 		Game3dObject->SetDrawWithGlobalAlpha(true);
 		Game3DObject* object = Game3dObject;
 		object->CombineColorFromPos((SpellSeedAlpha << 24) | 0xFFFFFF, 0);
 		object->AddForDrawing(selectable ? this : NULL);
-		*(LHPoint*)&Game3dObject->matrix.m[9] = savedPos;
+		Game3dObject->matrix.GetPos() = savedPos;
 		Game3dObject->Flags2 &= ~LH3D_OBJECT_FLAGS2_OUT_OF_MAP;
 		bool32_t onScreen = LH3DObject::g_b_last_on_screen;
 		if (LH3DObject::g_b_last_on_screen)
@@ -1322,12 +1321,12 @@ void OneOffSpellSeed::Draw()
 		toCamera.y *= invLength;
 		toCamera.z *= invLength;
 		pos.Add(toCamera * GetRadius());
-		*(LHPoint*)&Game3dObject->matrix.m[9] = pos;
+		Game3dObject->matrix.GetPos() = pos;
 		Game3dObject->SetDrawWithGlobalAlpha(true);
 		Game3DObject* object = Game3dObject;
 		object->CombineColorFromPos((SpellSeedAlpha << 24) | 0xFFFFFF, 0);
 		object->AddForDrawing(this);
-		*(LHPoint*)&Game3dObject->matrix.m[9] = savedPos;
+		Game3dObject->matrix.GetPos() = savedPos;
 		bool32_t onScreen = LH3DObject::g_b_last_on_screen;
 		if (LH3DObject::g_b_last_on_screen)
 		{
@@ -1478,7 +1477,7 @@ void GInterface::SendInvisibleDrawCollision(Object* object, LHPoint* pos, float 
 		LHPoint  top = *pos;
 		LHMatrix cameraToWorld = LH3DTech::g_world_to_camera;
 		cameraToWorld.SetInverse();
-		LHPoint up(cameraToWorld.m[3], cameraToWorld.m[4], cameraToWorld.m[5]);
+		LHPoint up(cameraToWorld.GetVectorY().x, cameraToWorld.GetVectorY().y, cameraToWorld.GetVectorY().z);
 		up *= radius;
 		top.Add(up);
 		int   topX;
@@ -1520,6 +1519,8 @@ static void ConvertToCameraFacingMatrix(LHMatrix* matrix)
 	LHPoint  side;
 	LHPoint  cross;
 	LHMatrix rotation;
+	LHPoint* rotationRows = &rotation.GetVectorX();
+	LHPoint* matrixRows = &matrix->GetVectorX();
 
 	matrix->SetTranslateOnly(LHPoint(0.0f, 0.0f, 0.0f));
 	GGame::g_game->GetCamera()->GetPosition(cameraPos);
@@ -1542,23 +1543,21 @@ static void ConvertToCameraFacingMatrix(LHMatrix* matrix)
 	side.Normalize();
 	cross.CrossProduct(side, direction);
 
-	rotation.m[0] = -direction.x;
-	rotation.m[3] = -direction.y;
-	rotation.m[6] = -direction.z;
-	rotation.m[1] = side.x;
-	rotation.m[4] = side.y;
-	rotation.m[7] = side.z;
-	rotation.m[2] = cross.x;
-	rotation.m[5] = cross.y;
-	rotation.m[8] = cross.z;
-	rotation.m[11] = 0.0f;
-	rotation.m[10] = 0.0f;
-	rotation.m[9] = 0.0f;
+	rotationRows[0].x = -direction.x;
+	rotationRows[1].x = -direction.y;
+	rotationRows[2].x = -direction.z;
+	rotationRows[0].y = side.x;
+	rotationRows[1].y = side.y;
+	rotationRows[2].y = side.z;
+	rotationRows[0].z = cross.x;
+	rotationRows[1].z = cross.y;
+	rotationRows[2].z = cross.z;
+	rotation.GetPos().SetNull();
 	rotation.SetInverse();
 	matrix->PostMultiplyMatrixOnly(rotation);
-	matrix->m[9] = pos.x;
-	matrix->m[10] = pos.y;
-	matrix->m[11] = pos.z;
+	matrixRows[3].x = pos.x;
+	matrixRows[3].y = pos.y;
+	matrixRows[3].z = pos.z;
 }
 
 void SpellSeedGraphic::DrawSpellGraphic(Object* object, bool draw_now, bool selectable, unsigned char alpha)
@@ -1767,9 +1766,9 @@ void SpellSeedGraphic::DrawSpellGraphic(Object* object, bool draw_now, bool sele
 				PUBand->matrix.PostRotateZ(bandTiltZ);
 				PUBand->matrix.PostRotateY(tilt);
 				PUBand->matrix.PostRotateZ(bandRollZ);
-				PUBand->matrix.m[9] = BandPos.x;
-				PUBand->matrix.m[10] = BandPos.y;
-				PUBand->matrix.m[11] = BandPos.z;
+				PUBand->matrix.GetPos().x = BandPos.x;
+				PUBand->matrix.GetPos().y = BandPos.y;
+				PUBand->matrix.GetPos().z = BandPos.z;
 				float bandScale = bandScaleFactor * BandScale * size;
 				PUBand->scale = bandScale;
 				PUBand->matrix.ScaleMatrixOnly(bandScale);
@@ -1870,7 +1869,7 @@ void Living::PreDrawShear()
 	{
 		LHPoint right = Game3dObject->matrix * LHPoint(1.0f, 0.0f, 0.0f);
 		LHPoint front = Game3dObject->matrix * LHPoint(0.0f, 0.0f, 1.0f);
-		float   height = Game3dObject->matrix._42;
+		float   height = Game3dObject->matrix.GetPos().y;
 		float   shearX = LH3DIsland::GetAltitude(right) - height;
 		float   shearZ = LH3DIsland::GetAltitude(front) - height;
 		shearX = min(shearX, LIVING_MAX_SHEAR);
@@ -1879,8 +1878,8 @@ void Living::PreDrawShear()
 		shearZ = max(shearZ, -LIVING_MAX_SHEAR);
 		LHMatrix shear;
 		shear.SetIdentity();
-		shear._12 = shearX;
-		shear._32 = shearZ;
+		shear.GetVectorX().y = shearX;
+		shear.GetVectorZ().y = shearZ;
 		Game3dObject->matrix.PreMultiply(shear);
 	}
 }

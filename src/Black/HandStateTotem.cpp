@@ -142,12 +142,15 @@ void HandStateTotem::Update(float dt, LHMatrix* buffer)
 
 void ProjectPoint(Vertex3D* vertex, unsigned long* flags, LHPoint* point)
 {
-	vertex->x = point->x * LH3DTech::g_current_matrix->m[0] + point->y * LH3DTech::g_current_matrix->m[3] +
-	            point->z * LH3DTech::g_current_matrix->m[6] + LH3DTech::g_current_matrix->m[9];
-	vertex->y = point->x * LH3DTech::g_current_matrix->m[1] + point->y * LH3DTech::g_current_matrix->m[4] +
-	            point->z * LH3DTech::g_current_matrix->m[7] + LH3DTech::g_current_matrix->m[10];
-	vertex->rhw = point->x * LH3DTech::g_current_matrix->m[2] + point->y * LH3DTech::g_current_matrix->m[5] +
-	              point->z * LH3DTech::g_current_matrix->m[8] + LH3DTech::g_current_matrix->m[11];
+	vertex->x = point->x * LH3DTech::g_current_matrix->GetVectorX().x +
+	            point->y * LH3DTech::g_current_matrix->GetVectorY().x +
+	            point->z * LH3DTech::g_current_matrix->GetVectorZ().x + LH3DTech::g_current_matrix->GetPos().x;
+	vertex->y = point->x * LH3DTech::g_current_matrix->GetVectorX().y +
+	            point->y * LH3DTech::g_current_matrix->GetVectorY().y +
+	            point->z * LH3DTech::g_current_matrix->GetVectorZ().y + LH3DTech::g_current_matrix->GetPos().y;
+	vertex->rhw = point->x * LH3DTech::g_current_matrix->GetVectorX().z +
+	              point->y * LH3DTech::g_current_matrix->GetVectorY().z +
+	              point->z * LH3DTech::g_current_matrix->GetVectorZ().z + LH3DTech::g_current_matrix->GetPos().z;
 	*flags = vertex->rhw < LH3DTech::g_info_transform.NearClip;
 	if (*flags == LH3DTech::CLIP_CODE_NONE)
 	{
