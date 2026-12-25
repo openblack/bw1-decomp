@@ -62,8 +62,8 @@ Lionhead/LHLog/ver4.0/LHGenLog.cpp:
 
 Lionhead/LHLog/ver4.0/LHLogProps.cpp:
 	.text       start:0x10003CF0 end:0x10006570
-	.data       start:0x1001CFB4 end:0x1001D1D8
-	.bss        start:0x1002A330 end:0x1002AAE8
+	.data       start:0x1001CFB4 end:0x1001D1D2 align:4
+	.bss        start:0x1002A330 end:0x1002AAE8 align:8
 
 Lionhead/LHLog/ver4.0/LHVersion.cpp:
 	.text       start:0x10006570 end:0x10009360

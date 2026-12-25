@@ -4316,6 +4316,13 @@ modules:
   splits: config/BW1W130/LHMultiplayer/splits.txt
   generate_exports: true
   generate_imports: true
+  add_relocations:
+    - source: 0x100506E8
+      type: x86_abs32
+      target: '??_ELHTCPServerListener@@UAEPAXI@Z'
+    - source: 0x10050714
+      type: x86_abs32
+      target: '??_ELHServerListener@@UAEPAXI@Z'
 
 - object: LHDialogLib.dll
   hash: 64a22b88a51adc4bc119777642263e419ea8d09e
