@@ -13,19 +13,14 @@
 #include "LHSocketTCP.h"
 #include "LHTransportInfo.h"
 
-enum
-{
-	LH_POP3_MONTH_COUNT = 12,
-	LH_POP3_MONTH_NAME_LENGTH = 5,
-};
-
 struct LHPOP3Month
 {
-	char          Name[LH_POP3_MONTH_NAME_LENGTH];
-	unsigned char Number;
+	char    Name[5];
+	uint8_t Number;
 };
 
-static LHPOP3Month Months[LH_POP3_MONTH_COUNT] = {
+// BW1W120 10062920 BW1M119 011d2d80 (LHCombined Release)
+LHPOP3Month MonthAbbr[] = {
 	{"Jan", 1}, {"Feb", 2}, {"Mar", 3}, {"Apr", 4},  {"May", 5},  {"Jun", 6},
 	{"Jul", 7}, {"Aug", 8}, {"Sep", 9}, {"Oct", 10}, {"Nov", 11}, {"Dec", 12},
 };
@@ -34,8 +29,8 @@ static time_t LastReceiveTime;
 
 LH_RETURN lookforfirstchars(char* text, char* prefix)
 {
-	unsigned long i;
-	unsigned long length;
+	uint32_t i;
+	uint32_t length;
 
 	if (text == NULL)
 		return LH_ERROR;
@@ -72,7 +67,7 @@ LH_RETURN qdec(char* text, char* output, long* length)
 			hex[1] = *++text;
 			hex[2] = '\0';
 			sscanf(hex, "%x", &value);
-			*output = (char)value;
+			*output = value;
 		}
 		else
 		{
@@ -87,13 +82,13 @@ LH_RETURN qdec(char* text, char* output, long* length)
 
 LH_RETURN base64dec(char* text, char* output, long* length)
 {
-	int           count = 0;
-	bool          done = false;
-	long          position = *length;
-	unsigned char in[4];
-	unsigned char out[3];
-	char          c;
-	bool          skip;
+	int     count = 0;
+	bool    done = false;
+	long    position = *length;
+	uint8_t in[4];
+	uint8_t out[3];
+	char    c;
+	bool    skip;
 
 	memset(in, 0, sizeof(in));
 	while (*text != '\0' && *text != '?')
@@ -121,7 +116,7 @@ LH_RETURN base64dec(char* text, char* output, long* length)
 			count--;
 			done = true;
 			if (count < 0)
-				count = 3;
+				count = ARRAY_SIZE(in) - 1;
 		}
 		else if (c == '+' || c == '/')
 		{
@@ -137,7 +132,7 @@ LH_RETURN base64dec(char* text, char* output, long* length)
 			if (!done)
 			{
 				in[count] = c;
-				count = (count + 1) & 3;
+				count = (count + 1) % ARRAY_SIZE(in);
 			}
 			if (count == 0 || done == true)
 			{
@@ -179,9 +174,10 @@ LH_RETURN lookfordecoding(char* text, char* output, long* length)
 		start = strstr(text, "=?");
 		if (start != NULL)
 		{
-			encoded = strstr(start + strlen("=?") + 1, "?");
-			encoding = tolower(encoded[1]);
-			encoded += 3;
+			start += strlen("=?") + 1;
+			encoded = strstr(start, "?");
+			encoding = tolower(*++encoded);
+			encoded += 2;
 			switch (encoding)
 			{
 			case 'q':
@@ -199,7 +195,7 @@ LH_RETURN lookfordecoding(char* text, char* output, long* length)
 LH_RETURN LHParseMailDate(char* line, long* date)
 {
 	struct tm time;
-	char      buffer[LH_POP3_DATE_LENGTH];
+	char      buffer[200];
 	long      i;
 	char      month;
 	long      zone;
@@ -228,10 +224,10 @@ LH_RETURN LHParseMailDate(char* line, long* date)
 	for (i = 0; *text != ' ' && *text != '\0'; text++)
 		buffer[i++] = *text;
 	buffer[i] = '\0';
-	for (month = 0; month < LH_POP3_MONTH_COUNT; month++)
+	for (month = 0; month < ARRAY_SIZE(MonthAbbr); month++)
 	{
-		if (strcmp(buffer, Months[month].Name) == 0)
-			time.tm_mon = Months[month].Number - 1;
+		if (strcmp(buffer, MonthAbbr[month].Name) == 0)
+			time.tm_mon = MonthAbbr[month].Number - 1;
 	}
 
 	text++;
@@ -315,16 +311,17 @@ LH_RETURN LHParseMailDate(char* line, long* date)
 
 LHPOP3Mail* GetLastMail(LHLinkedList<LHPOP3Mail*>& mails)
 {
-	long                       highest = 0;
-	LHPOP3Mail*                last = NULL;
-	LHLinkedNode<LHPOP3Mail*>* node;
+	long        highest = 0;
+	LHPOP3Mail* last = NULL;
+	LHPOP3Mail* mail;
 
-	for (node = mails.GetStart(); node != NULL; node = node->next.Get())
+	for (LHLinkedListIterator<LHPOP3Mail*> it = mails.GetStart(); it; it++)
 	{
-		if (node->payload != NULL && node->payload->Number > highest)
+		mail = it.Get();
+		if (mail != NULL && mail->Number > highest)
 		{
-			highest = node->payload->Number;
-			last = node->payload;
+			highest = mail->Number;
+			last = mail;
 		}
 	}
 	return last;
@@ -442,33 +439,33 @@ LH_RETURN LHPOP3::ScanLines(char* data, long length, char* remainder, long* rema
 {
 	char*       current = data;
 	char*       out = remainder;
-	char*       line_start = data;
-	long        line_length = 0;
-	long        i;
+	char*       lineStart = data;
+	long        lineLength = 0;
+	long        i = 0;
 	char*       text;
 	LHPOP3Line* line;
 
-	for (i = 0; i < length; i++)
+	while (i < length)
 	{
-		if (current[0] == '\r' && current[1] == '\n' && i + 2 != length - 1 && multi_line == true)
+		if (current[0] == '\r' && current[1] == '\n' && i + LH_POP3_LINE_END_LENGTH != length - 1 && multi_line == true)
 		{
-			text = new char[line_length + 10];
+			text = new char[lineLength + LH_POP3_LINE_SLACK];
 			line = new LHPOP3Line;
-			memcpy(text, line_start, line_length + 2);
-			text[line_length + 2] = '\0';
-			line->Length = line_length + 2;
+			memcpy(text, lineStart, lineLength + LH_POP3_LINE_END_LENGTH);
+			text[lineLength + LH_POP3_LINE_END_LENGTH] = '\0';
+			line->Length = lineLength + LH_POP3_LINE_END_LENGTH;
 			line->Data = text;
 			Lines.Add(line);
-			line_start = current + 2;
+			lineStart = current + LH_POP3_LINE_END_LENGTH;
 			if (current[-1] == '.' && current[-2] == '\n' && current[-3] == '\r')
 			{
 				current[-1] = '.';
 			}
 			else
 			{
-				line_length = -1;
-				memset(remainder, 0, LH_POP3_LINE_LENGTH);
+				memset(remainder, 0, sizeof(Received));
 				out = remainder - 1;
+				lineLength = -1;
 			}
 			current++;
 			i++;
@@ -478,11 +475,12 @@ LH_RETURN LHPOP3::ScanLines(char* data, long length, char* remainder, long* rema
 			*out = *current;
 		}
 		current++;
-		line_length++;
+		i++;
+		lineLength++;
 		out++;
 	}
 	*out = '\0';
-	*remainder_length = line_length;
+	*remainder_length = lineLength;
 	return LH_OK;
 }
 
@@ -496,7 +494,7 @@ LH_RETURN LHPOP3::SearchForSpecialChar(char* data, long length, char* line, char
 
 	for (i = 0; i != length; i++)
 	{
-		if (data[0] == '\r' && data[1] == '\n' && i + 2 != length)
+		if (data[0] == '\r' && data[1] == '\n' && i + LH_POP3_LINE_END_LENGTH != length)
 		{
 			out[0] = '\r';
 			out[1] = '\n';
@@ -526,21 +524,22 @@ LH_RETURN LHPOP3::SearchForSpecialChar(char* data, long length, char* line, char
 
 LH_RETURN LHPOP3::SendCommandAsync(char* command, char** response, bool multi_line)
 {
-	char          buffer[LH_POP3_COMMAND_BUFFER_SIZE];
-	char          previous[LH_POP3_COMMAND_BUFFER_SIZE];
-	unsigned long length = LH_POP3_RECEIVE_SIZE;
-	time_t        now = 0;
-	LH_RETURN     result;
-	long          total;
-	long          offset;
-	char*         text;
-	LHPOP3Line*   line;
+	char        buffer[0x800];
+	char        previous[sizeof(buffer)];
+	uint32_t    length = LH_POP3_RECEIVE_SIZE;
+	time_t      now = 0;
+	LH_RETURN   result;
+	long        total;
+	long        offset;
+	char*       text;
+	LHPOP3Line* line;
 
 	switch (CommandState)
 	{
 	case LH_POP3_STATE_IDLE:
 		if (Socket == NULL)
 		{
+			delete Socket;
 			Socket = NULL;
 			return LH_ERROR;
 		}
@@ -554,84 +553,89 @@ LH_RETURN LHPOP3::SendCommandAsync(char* command, char** response, bool multi_li
 		return LH_FAIL;
 
 	case LH_POP3_STATE_WAITING:
+		if (Timeout + LastReceiveTime < now)
+		{
+			ReceivedLength = 0;
+			delete Socket;
+			Socket = NULL;
+			return LH_ERROR;
+		}
 		if (Socket->IsReadData() != LH_OK)
 			return LH_FAIL;
 		result = Socket->ReceiveRaw(buffer, (long*)&length);
-		if (result == LH_ERROR)
+		if (result == LH_ERROR && length == LH_POP3_RECEIVE_SIZE)
 		{
-			if (length == LH_POP3_RECEIVE_SIZE)
-			{
-				ReceivedLength = 0;
-				delete Socket;
-				Socket = NULL;
-				return LH_ERROR;
-			}
-			return LH_FAIL;
-		}
-		if (result != LH_OK)
-			return LH_FAIL;
-		if (length > 0)
-		{
-			time(&LastReceiveTime);
-
-			if (ReceivedLength > 0)
-			{
-				memcpy(previous, buffer, sizeof(previous));
-				memset(buffer, 0, sizeof(buffer));
-				memcpy(buffer, Received, ReceivedLength);
-				memcpy(buffer + ReceivedLength, previous, length);
-			}
-			memset(Received, 0, sizeof(Received));
-			if (buffer[0] == '-')
-			{
-				if (tolower(buffer[1]) == 'e' && tolower(buffer[2]) == 'r' && tolower(buffer[3]) == 'r')
-					multi_line = false;
-			}
-			ScanLines(buffer, length + ReceivedLength, Received, (long*)&ReceivedLength, multi_line);
-
-			if (Received[ReceivedLength - 1] == '\n' && Received[ReceivedLength - 2] == '\r' && !multi_line)
-			{
-				CommandState = LH_POP3_STATE_DONE;
-				*response = new char[ReceivedLength + 10];
-				memset(*response, 0, ReceivedLength + 10);
-				memcpy(*response, Received, ReceivedLength);
-				ReceivedLength = 0;
-				return LH_OK;
-			}
-			if (Received[0] != '.' || Received[1] != '\0' || multi_line != true)
-				return LH_FAIL;
-
 			ReceivedLength = 0;
-			total = 0;
-			CommandState = LH_POP3_STATE_DONE;
-			offset = 0;
-			for (LHLinkedListIterator<LHPOP3Line*> it = Lines.GetStart(); it; it++)
+			delete Socket;
+			Socket = NULL;
+			return LH_ERROR;
+		}
+		if (result == LH_OK)
+		{
+			if (length > 0)
 			{
-				line = it.Get();
-				if (line != NULL && line->Length != 0 && line->Data != NULL)
-					total += line->Length;
-			}
-			text = new char[total + 100];
-			*response = text;
-			for (LHLinkedListIterator<LHPOP3Line*> it2 = Lines.GetStart(); it2; it2++)
-			{
-				line = it2.Get();
-				if (line != NULL)
+				time(&LastReceiveTime);
+
+				if (ReceivedLength > 0)
 				{
-					memcpy(text + offset, line->Data, line->Length);
-					offset += line->Length;
+					memcpy(previous, buffer, sizeof(previous));
+					memset(buffer, 0, sizeof(buffer));
+					memcpy(buffer, Received, ReceivedLength);
+					memcpy(buffer + ReceivedLength, previous, length);
+				}
+				memset(Received, 0, sizeof(Received));
+				if (buffer[0] == '-' && tolower(buffer[1]) == 'e' && tolower(buffer[2]) == 'r' &&
+				    tolower(buffer[3]) == 'r')
+					multi_line = false;
+				ScanLines(buffer, length + ReceivedLength, Received, (long*)&ReceivedLength, multi_line);
+
+				if (Received[ReceivedLength - 1] == '\n' && Received[ReceivedLength - 2] == '\r' && !multi_line)
+				{
+					CommandState = LH_POP3_STATE_DONE;
+					*response = new char[ReceivedLength + LH_POP3_LINE_SLACK];
+					memset(*response, 0, ReceivedLength + LH_POP3_LINE_SLACK);
+					memcpy(*response, Received, ReceivedLength);
+					ReceivedLength = 0;
+					return LH_OK;
+				}
+				if (Received[0] == '.' && Received[1] == '\0' && multi_line == true)
+				{
+					ReceivedLength = 0;
+					CommandState = LH_POP3_STATE_DONE;
+					total = 0;
+					offset = 0;
+					for (LHLinkedListIterator<LHPOP3Line*> it = Lines.GetStart(); it; it++)
+					{
+						line = it.Get();
+						if (line != NULL && line->Length != 0 && line->Data != NULL)
+							total += line->Length;
+					}
+					text = new char[total + LH_POP3_MULTI_LINE_SLACK];
+					*response = text;
+					for (LHLinkedListIterator<LHPOP3Line*> it2 = Lines.GetStart(); it2; it2++)
+					{
+						line = it2.Get();
+						if (line != NULL)
+						{
+							memcpy(text + offset, line->Data, line->Length);
+							offset += line->Length;
+						}
+					}
+					return LH_OK;
 				}
 			}
-			return LH_OK;
+			else
+			{
+				time(&now);
+			}
 		}
-		else
-		{
-			time(&now);
-		}
-		return LH_FAIL;
+		break;
 
 	case LH_POP3_STATE_DONE:
 		CommandState = LH_POP3_STATE_IDLE;
+		return LH_FAIL;
+
+	default:
 		return LH_FAIL;
 	}
 	return LH_FAIL;
@@ -639,7 +643,7 @@ LH_RETURN LHPOP3::SendCommandAsync(char* command, char** response, bool multi_li
 
 LH_RETURN LHPOP3::OpenConnectionAsync()
 {
-	char      reply[LH_POP3_REPLY_LENGTH];
+	char      reply[200];
 	char*     response = reply;
 	LH_RETURN result;
 
@@ -652,8 +656,8 @@ LH_RETURN LHPOP3::OpenConnectionAsync()
 			Socket = NULL;
 		}
 		Socket = new LHSocketTCP;
-		LHTransportInfo transport_info(Server, (unsigned short)Port);
-		if (Socket->Connect(&transport_info) != LH_OK)
+		LHTransportInfo transportInfo(Server, Port);
+		if (Socket->Connect(&transportInfo) != LH_OK)
 		{
 			delete Socket;
 			Socket = NULL;
@@ -670,10 +674,10 @@ LH_RETURN LHPOP3::OpenConnectionAsync()
 		if (result == LH_OK)
 		{
 			ConnectState = LH_POP3_STATE_DONE;
-			return LH_FAIL;
+			break;
 		}
 		if (result == LH_ERROR)
-			return result;
+			return LH_ERROR;
 		break;
 
 	case LH_POP3_STATE_DONE:
@@ -703,52 +707,52 @@ LH_RETURN LHPOP3::LoginAsync(LH_POP3_ACTION* action)
 		if (result == LH_OK)
 		{
 			*action = LH_POP3_ACTION_SEND_NEXT;
-			return LH_FAIL;
+			break;
 		}
-		if (result != LH_FAIL)
-			return LH_ERROR;
-		*action = LH_POP3_ACTION_RECEIVED;
-		return result;
+		if (result == LH_FAIL)
+		{
+			*action = LH_POP3_ACTION_RECEIVED;
+			break;
+		}
+		return LH_ERROR;
 
 	case LH_POP3_ACTION_SEND_NEXT:
 		result = SendCommandAsync(LHSPrintf("PASS %s", Password), &Response, false);
 		if (result == LH_OK)
 		{
 			*action = LH_POP3_ACTION_RECEIVED_NEXT;
-			return LH_FAIL;
+			break;
 		}
 		if (result == LH_ERROR)
-			break;
-		return LH_FAIL;
+			return LH_ERROR;
+		break;
 
 	case LH_POP3_ACTION_RECEIVED_NEXT:
-		if (strncmp(_strlwr(Response), "+ok", 3) == 0)
+		if (strncmp(_strlwr(Response), "+ok", sizeof("+ok") - 1) == 0)
 		{
 			*action = LH_POP3_ACTION_DONE;
 			return LH_OK;
 		}
 		delete Socket;
 		Socket = NULL;
-		break;
+		return LH_ERROR;
 
 	default:
 		delete Socket;
 		Socket = NULL;
-		break;
+		return LH_ERROR;
 	}
-	return LH_ERROR;
+	return LH_FAIL;
 }
 
 LH_RETURN LHPOP3::GetMsgListAsync(LHLinkedList<LHPOP3Mail*>& mails, LH_POP3_ACTION* action)
 {
-	LH_RETURN                  result;
-	LHPOP3Mail*                last;
-	LHPOP3Mail*                mail;
-	LHLinkedNode<LHPOP3Mail*>* mail_node;
-	LHLinkedNode<LHPOP3Line*>* node;
-	LHPOP3Line*                line;
-	long                       number;
-	long                       size;
+	LH_RETURN   result;
+	LHPOP3Mail* last;
+	LHPOP3Mail* mail;
+	LHPOP3Line* line;
+	long        number;
+	long        size;
 
 	if (Socket == NULL)
 		return LH_ERROR;
@@ -762,24 +766,21 @@ LH_RETURN LHPOP3::GetMsgListAsync(LHLinkedList<LHPOP3Mail*>& mails, LH_POP3_ACTI
 			Response = NULL;
 		}
 		*action = LH_POP3_ACTION_SEND;
-		return LH_FAIL;
+		break;
 
 	case LH_POP3_ACTION_SEND:
 		result = SendCommandAsync("LIST", &Response, true);
 		if (result == LH_OK)
-		{
 			*action = LH_POP3_ACTION_RECEIVED;
-			return LH_FAIL;
-		}
-		if (result == LH_ERROR)
-			break;
+		else if (result == LH_ERROR)
+			return LH_ERROR;
 		return LH_FAIL;
 
 	case LH_POP3_ACTION_DONE:
 		*action = LH_POP3_ACTION_START;
 		return LH_FAIL;
 
-	case LH_POP3_ACTION_RECEIVED:
+	case LH_POP3_ACTION_RECEIVED: {
 		last = GetLastMail(mails);
 		if (last == NULL)
 		{
@@ -788,16 +789,16 @@ LH_RETURN LHPOP3::GetMsgListAsync(LHLinkedList<LHPOP3Mail*>& mails, LH_POP3_ACTI
 			NrOfAllMails = 0;
 		}
 		NrOfNewMails = 0;
-		for (mail_node = mails.GetStart(); mail_node != NULL; mail_node = mail_node->next.Get())
+		for (LHLinkedListIterator<LHPOP3Mail*> it = mails.GetStart(); it; it++)
 		{
-			if (mail_node->payload != NULL)
-				mail_node->payload->New = false;
+			if (it.Get() != NULL)
+				it.Get()->New = false;
 		}
-		for (node = Lines.GetStart(); node != NULL; node = node->next.Get())
+		for (LHLinkedListIterator<LHPOP3Line*> it2 = Lines.GetStart(); it2; it2++)
 		{
-			line = node->payload;
-			if (line != NULL && strncmp(_strlwr(line->Data), "+ok", 3) != 0 &&
-			    strncmp(_strlwr(line->Data), ".", 1) != 0)
+			line = it2.Get();
+			if (line != NULL && strncmp(_strlwr(line->Data), "+ok", sizeof("+ok") - 1) != 0 &&
+			    strncmp(_strlwr(line->Data), ".", sizeof(".") - 1) != 0)
 			{
 				sscanf(line->Data, "%ld %ld\r\n", &number, &size);
 				if (number > last->Number)
@@ -816,6 +817,7 @@ LH_RETURN LHPOP3::GetMsgListAsync(LHLinkedList<LHPOP3Mail*>& mails, LH_POP3_ACTI
 		NrOfAllMails = mails.count;
 		*action = LH_POP3_ACTION_START;
 		return LH_OK;
+	}
 
 	case LH_POP3_ACTION_SEND_NEXT:
 		if (SendCommandAsync("UIDL", &Response, true) == LH_OK)
@@ -823,7 +825,7 @@ LH_RETURN LHPOP3::GetMsgListAsync(LHLinkedList<LHPOP3Mail*>& mails, LH_POP3_ACTI
 		return LH_FAIL;
 
 	case LH_POP3_ACTION_RECEIVED_NEXT:
-		if (strncmp(_strlwr(Response), "+ok", 3) == 0)
+		if (strncmp(_strlwr(Response), "+ok", sizeof("+ok") - 1) == 0)
 		{
 		}
 		*action = LH_POP3_ACTION_DONE;
@@ -832,9 +834,9 @@ LH_RETURN LHPOP3::GetMsgListAsync(LHLinkedList<LHPOP3Mail*>& mails, LH_POP3_ACTI
 	default:
 		delete Socket;
 		Socket = NULL;
-		break;
+		return LH_ERROR;
 	}
-	return LH_ERROR;
+	return LH_FAIL;
 }
 
 LH_RETURN LHPOP3::LogoutAsync(LH_POP3_ACTION* action)
@@ -856,21 +858,24 @@ LH_RETURN LHPOP3::LogoutAsync(LH_POP3_ACTION* action)
 	case LH_POP3_ACTION_SEND:
 		result = SendCommandAsync("QUIT", &Response, false);
 		if (result == LH_OK)
+		{
 			*action = LH_POP3_ACTION_DONE;
-		else if (result == LH_ERROR)
-			result = LH_ERROR;
-		else
-			return LH_FAIL;
-		return result;
+			return LH_OK;
+		}
+		if (result == LH_ERROR)
+			return LH_ERROR;
+		break;
 
 	case LH_POP3_ACTION_DONE:
 		*action = LH_POP3_ACTION_START;
-		return LH_FAIL;
-	}
+		break;
 
-	delete Socket;
-	Socket = NULL;
-	return LH_ERROR;
+	default:
+		delete Socket;
+		Socket = NULL;
+		return LH_ERROR;
+	}
+	return LH_FAIL;
 }
 
 LH_RETURN LHPOP3::GetMailNameSubject(long number, LHPOP3Mail& mail, LH_POP3_ACTION* action)
@@ -896,11 +901,11 @@ LH_RETURN LHPOP3::GetMailNameSubject(long number, LHPOP3Mail& mail, LH_POP3_ACTI
 		if (result == LH_OK)
 		{
 			*action = LH_POP3_ACTION_RECEIVED;
-			return LH_FAIL;
+			break;
 		}
 		if (result == LH_ERROR)
-			break;
-		return LH_FAIL;
+			return LH_ERROR;
+		break;
 
 	case LH_POP3_ACTION_RECEIVED: {
 		memset(From, 0, sizeof(From));
@@ -917,8 +922,9 @@ LH_RETURN LHPOP3::GetMailNameSubject(long number, LHPOP3Mail& mail, LH_POP3_ACTI
 		for (LHLinkedListIterator<LHPOP3Line*> it2 = lines.GetStart(); it2; it2++)
 		{
 			line = it2.Get();
-			if (line != NULL && strncmp(line->Data, "+OK", 3) != 0 && strncmp(line->Data, "+Ok", 3) != 0 &&
-			    strncmp(line->Data, "+ok", 3) != 0 && strncmp(line->Data, ".", 1) != 0)
+			if (line != NULL && strncmp(line->Data, "+OK", sizeof("+OK") - 1) != 0 &&
+			    strncmp(line->Data, "+Ok", sizeof("+Ok") - 1) != 0 &&
+			    strncmp(line->Data, "+ok", sizeof("+ok") - 1) != 0 && strncmp(line->Data, ".", sizeof(".") - 1) != 0)
 			{
 				ParseLine(line->Data, line->Length, From, &FromLength, LH_POP3_PARSE_FROM, sizeof(From));
 				SubjectStatus = ParseLine(line->Data, line->Length, Subject, &SubjectLength, LH_POP3_PARSE_SUBJECT,
@@ -942,12 +948,12 @@ LH_RETURN LHPOP3::GetMailNameSubject(long number, LHPOP3Mail& mail, LH_POP3_ACTI
 			Response = NULL;
 		}
 		*action = LH_POP3_ACTION_START;
-		return LH_FAIL;
+		break;
 
 	default:
 		delete Socket;
 		Socket = NULL;
-		break;
+		return LH_ERROR;
 	}
-	return LH_ERROR;
+	return LH_FAIL;
 }

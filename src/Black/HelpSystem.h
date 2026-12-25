@@ -673,6 +673,8 @@ public:
 	uint32_t StopHelpScriptsForNewHelp();
 	// BW1W120 005c8c80 BW1M119 0135b710
 	uint32_t StopRunningScripts();
+	// BW1W120 005c8c90 BW1M119 0135b660
+	bool32_t RunMessage(char* script);
 	// BW1W120 005c8ce0 BW1M119 0135b520
 	uint32_t RunMessage(unsigned long start_text, unsigned long end_text, char* script);
 	// BW1W120 005c9490 BW1M119 inlined

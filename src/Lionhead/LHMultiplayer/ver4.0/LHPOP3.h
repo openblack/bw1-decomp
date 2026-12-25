@@ -2,6 +2,7 @@
 #define BW1_DECOMP_LH_POP3_INCLUDED_H
 
 #include <assert.h> /* For static_assert */
+#include <stdint.h> /* For uint32_t */
 #include <string.h> /* For memset */
 
 #include <Lionhead/LHLib/ver5.0/LHLinkedList.h>
@@ -10,22 +11,14 @@
 
 class LHSocketTCP;
 
-enum
-{
-	LH_POP3_DEFAULT_PORT = 110,
-	LH_POP3_DEFAULT_TIMEOUT = 45,
-	LH_POP3_SERVER_LENGTH = 200,
-	LH_POP3_USER_LENGTH = 150,
-	LH_POP3_PASSWORD_LENGTH = 150,
-	LH_POP3_UIDL_LENGTH = 50,
-	LH_POP3_FROM_LENGTH = 200,
-	LH_POP3_SUBJECT_LENGTH = 200,
-	LH_POP3_LINE_LENGTH = 1024,
-	LH_POP3_RECEIVE_SIZE = 1024,
-	LH_POP3_COMMAND_BUFFER_SIZE = 2048,
-	LH_POP3_REPLY_LENGTH = 200,
-	LH_POP3_DATE_LENGTH = 200,
-};
+#define LH_POP3_DEFAULT_PORT     110
+#define LH_POP3_DEFAULT_TIMEOUT  45
+#define LH_POP3_FROM_LENGTH      200
+#define LH_POP3_SUBJECT_LENGTH   200
+#define LH_POP3_RECEIVE_SIZE     0x400
+#define LH_POP3_LINE_END_LENGTH  (sizeof("\r\n") - 1)
+#define LH_POP3_LINE_SLACK       10
+#define LH_POP3_MULTI_LINE_SLACK 100
 
 enum LH_POP3_ACTION
 {
@@ -55,13 +48,13 @@ class LH_MULTIPLAYER_API LHPOP3Mail
 public:
 	long Number;
 	long Size;
-	char UIDL[LH_POP3_UIDL_LENGTH];       /* 0x8 */
+	char UIDL[50];                        /* 0x8 */
 	char From[LH_POP3_FROM_LENGTH];       /* 0x3a */
 	char Subject[LH_POP3_SUBJECT_LENGTH]; /* 0x102 */
 	bool New;                             /* 0x1ca */
 	long Date;                            /* 0x1cc */
 
-	// BW1W120 10011b90
+	// BW1W120 10011b90 BW1M119 inlined
 	LHPOP3Mail()
 	{
 		Number = 0;
@@ -81,7 +74,7 @@ public:
 	char* Data;
 	long  Length;
 
-	// BW1W120 10011c00
+	// BW1W120 10011c00 BW1M119 inlined
 	LHPOP3Line()
 	{
 		Data = NULL;
@@ -100,26 +93,26 @@ static_assert(sizeof(LHPOP3Line) == 0x8, "LHPOP3Line size is incorrect");
 class LH_MULTIPLAYER_API LHPOP3
 {
 public:
-	char                      Server[LH_POP3_SERVER_LENGTH];
-	long                      Port;                              /* 0xc8 */
-	char                      User[LH_POP3_USER_LENGTH];         /* 0xcc */
-	char                      Password[LH_POP3_PASSWORD_LENGTH]; /* 0x162 */
-	long                      Timeout;                           /* 0x1f8 */
-	LHSocketTCP*              Socket;                            /* 0x1fc */
-	bool                      Connected;                         /* 0x200 */
-	unsigned long             NrOfNewMails;                      /* 0x204 */
-	unsigned long             NrOfAllMails;                      /* 0x208 */
-	LH_POP3_STATE             CommandState;                      /* 0x20c */
-	LH_POP3_STATE             ConnectState;                      /* 0x210 */
-	LHLinkedList<LHPOP3Line*> Lines;                             /* 0x214 */
-	char                      Received[LH_POP3_LINE_LENGTH];     /* 0x21c */
-	unsigned long             ReceivedLength;                    /* 0x61c */
-	char*                     Response;                          /* 0x620 */
-	LH_RETURN                 SubjectStatus;                     /* 0x624 */
-	char                      From[LH_POP3_LINE_LENGTH];         /* 0x628 */
-	char                      Subject[LH_POP3_LINE_LENGTH];      /* 0xa28 */
-	long                      FromLength;                        /* 0xe28 */
-	long                      SubjectLength;                     /* 0xe2c */
+	char                      Server[200];
+	long                      Port;            /* 0xc8 */
+	char                      User[150];       /* 0xcc */
+	char                      Password[150];   /* 0x162 */
+	uint32_t                  Timeout;         /* 0x1f8 */
+	LHSocketTCP*              Socket;          /* 0x1fc */
+	bool                      Connected;       /* 0x200 */
+	uint32_t                  NrOfNewMails;    /* 0x204 */
+	uint32_t                  NrOfAllMails;    /* 0x208 */
+	LH_POP3_STATE             CommandState;    /* 0x20c */
+	LH_POP3_STATE             ConnectState;    /* 0x210 */
+	LHLinkedList<LHPOP3Line*> Lines;           /* 0x214 */
+	char                      Received[0x400]; /* 0x21c */
+	uint32_t                  ReceivedLength;  /* 0x61c */
+	char*                     Response;        /* 0x620 */
+	LH_RETURN                 SubjectStatus;   /* 0x624 */
+	char                      From[0x400];     /* 0x628 */
+	char                      Subject[0x400];  /* 0xa28 */
+	long                      FromLength;      /* 0xe28 */
+	long                      SubjectLength;   /* 0xe2c */
 
 	// BW1W120 1001a9c0 BW1M119 0110a160 (LHCombined Release)
 	LHPOP3();
@@ -141,9 +134,9 @@ public:
 	// BW1W120 1001bb70 BW1M119 01108120 (LHCombined Release)
 	LH_RETURN GetMailNameSubject(long number, LHPOP3Mail& mail, LH_POP3_ACTION* action);
 
-	// BW1W120 10011c50
+	// BW1W120 10011c50 BW1M119 inlined
 	unsigned long GetNrOfNewMails() { return NrOfNewMails; }
-	// BW1W120 10011c60
+	// BW1W120 10011c60 BW1M119 inlined
 	unsigned long GetNrofAllMails() { return NrOfAllMails; }
 
 private:
