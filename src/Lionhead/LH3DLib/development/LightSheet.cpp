@@ -1,11 +1,16 @@
 #include "LightSheet.h"
 
-#include <math.h>   /* For cos, exp, sqrt */
+#include <math.h>   /* For cos, exp, sin, sqrt, tan */
 #include <string.h> /* For memmove, memset */
 
-#include "Glow.h"             /* For GlowManager */
+#include <Black/GJUtils.h>                   /* For GJUtils::Min2, GJUtils::Max2 */
+#include <Lionhead/LHFile/ver3.0/LHOSFile.h> /* For LHFileLength, LHLoadData */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>  /* For LHSys */
+
+#include "Glow.h"             /* For AEChurchLight, GlowManager */
+#include "LH3DAtmos.h"        /* For LH3DAtmos */
 #include "LH3DBoundingBox.h"  /* For LH3DBoundingBox */
-#include "LH3DColor.h"        /* For LH3D_SCALE_COLOR */
+#include "LH3DColor.h"        /* For LH3DColor */
 #include "LH3DGJAnimVolFX.h"  /* For LH3DGJAnimVolFX */
 #include "LH3DMath.h"         /* For PI_F */
 #include "LH3DMem.h"          /* For LH3DMem */
@@ -19,47 +24,21 @@
 #include "LH3DZSorter.h"      /* For LH3DZSorter */
 #include "LHMatrix.h"         /* For LHMatrix */
 
-#include "Glow.h"
-#include "LH3DSprite.h"
-
-#include "LH3DMem.h"         /* For LH3DMem */
-#include "LH3DRender.h"      /* For LH3DRender */
-#include "LH3DTech.h"        /* For LH3DTech */
-#include "LH3DTechHelpers.h" /* For SetClipFlags */
-#include "LHMatrix.h"        /* For LHMatrix */
-
-#ifndef VERSION_BW1W100
 inline void AllocateChurchLight()
 {
 	new AEChurchLight[1];
 }
-
-inline AEChurchLight::~AEChurchLight()
-{
-	operator delete(Colours);
-	operator delete(Points);
-	operator delete(Indices);
-	operator delete(UVs);
-	LH3DMaterial* material = Material;
-	if (material != NULL)
-	{
-		LH3DMaterial::g_count--;
-		material->texture = NULL;
-		operator delete(material);
-	}
-}
-#endif
 
 LH3DOrientSprite* __fastcall LH3DOrientSprite::Create(long count, bool32_t use_material)
 {
 	LH3DOrientSprite* sprites = (LH3DOrientSprite*)LH3DMem::Alloc(count * sizeof(LH3DOrientSprite));
 	for (long i = 0; i < count; i++)
 	{
-		sprites[i].pos.x = sprites[i].pos.y = sprites[i].pos.z = 0.0f;
+		sprites[i].pos.SetNull();
 		sprites[i].Size = sprites[i].Aspect = 1.0f;
 		sprites[i].angle = 0.0f;
-		sprites[i].colour = LH3DColor(LH3D_COLOR_WHITE);
-		sprites[i].specular = LH3DColor(0);
+		sprites[i].SetColour(LH3DColor(LH3D_COLOR_WHITE));
+		sprites[i].SetSpecular(LH3DColor(0));
 		sprites[i].Flags = 0;
 		sprites[i].FramesPerRow = LH3D_SPRITE_DEFAULT_FRAMES_PER_ROW;
 		sprites[i].OffsetX = 0.0f;
@@ -169,14 +148,316 @@ void LH3DOrientSprite::Draw()
 	}
 }
 
+void AEChurchLight::FlipYs(float height)
+{
+	LHPoint* point = Points;
+	for (int i = 0; i < NumVertexPairs; i++)
+	{
+		point[0].y = height - point[0].y;
+		point[1].y = height - point[1].y;
+		point += 2;
+	}
+}
+
+void AEChurchLight::CalcLighting(float length, LHPoint* position)
+{
+	if (position != NULL)
+	{
+		Position = *position;
+	}
+	LHPoint* point = Points;
+	if (length != 0.0f)
+	{
+		Length = length;
+	}
+	for (int i = 0; i < NumVertexPairs; i++)
+	{
+		float ratio = Length / (point[0] - Position).GetNorme();
+		point[1] = point[0] + (point[0] - Position) * ratio;
+		point += 2;
+	}
+}
+
+void AEChurchLight::DrawLight()
+{
+	int remaining = NumVertices / 4;
+	int done = 0;
+	while (remaining != 0)
+	{
+		int count = remaining;
+		if (count > QuadsPerBatch)
+		{
+			count = QuadsPerBatch;
+		}
+		LH3DTech::Draw3DWorldTriangle(count * 4, &Points[done * 4], &Colours[done * 4], &UVs[done * 8], count * 2,
+		                              Indices, Material, false);
+		done += count;
+		remaining -= count;
+	}
+}
+
+AEChurchLight::AEChurchLight()
+{
+	NumQuads = 0;
+}
+
+GlowManager::GlowManager()
+{
+	Sprite = LH3DOrientSprite::Create(1, true);
+	Time = 0.0f;
+	Sprite->SetSpecular(LH3DColor(0));
+	Sprite->material = LH3DAtmos::mat1;
+	Sprite->SetFrame(GLOW_SPRITE_FRAME);
+	Data = NULL;
+	NumGlows = 0;
+	Colours = LH3DAtmos::v_col[LH3D_ATMOS_BUFFER_SHARED];
+	Points = LH3DAtmos::v_pnt[LH3D_ATMOS_BUFFER_SHARED];
+	UVs = LH3DAtmos::v_uv[LH3D_ATMOS_BUFFER_SHARED];
+	Indices = LH3DAtmos::v_idx[LH3D_ATMOS_BUFFER_SHARED];
+}
+
+GlowManager::~GlowManager()
+{
+	((LH3DSprite*)Sprite)->Release();
+	delete[] Data;
+}
+
+void GlowManager::Load(char* file_name)
+{
+	uint32_t length;
+	LHFileLength(file_name, &length);
+	delete[] Data;
+	Data = new uint8_t[length];
+	LHLoadData(file_name, Data, length, NULL);
+	NumGlows = *(int*)(Data + length - sizeof(NumGlows));
+}
+
+int GlowManager::clip256(float channel)
+{
+	int value = (int)(channel * 128.0f);
+	if (value > LH3D_COLOR_CHANNEL_MAX)
+	{
+		return LH3D_COLOR_CHANNEL_MAX;
+	}
+	return max(0, value);
+}
+
+float GlowManager::GetWibble(float phase)
+{
+	return sin(phase);
+}
+
 void GlowManager::DrawGlowAtPoint(LHPoint& point, LH3DColor& colour, float size)
 {
 	((LH3DSprite*)Sprite)->SetSize(size * GLOW_CORE_SIZE_FACTOR);
 	Sprite->Flags &= ~LH3D_ORIENT_SPRITE_FLAG_USE_MATRIX;
 	Sprite->colour = colour;
-	Sprite->pos = point;
+	Sprite->SetPosition(point);
 	Sprite->Draw();
 }
+
+void GlowManager::Draw(LH3DObject* object, float scale, bool volumetric)
+{
+	if (Data == NULL)
+	{
+		return;
+	}
+	Glow* glow = (Glow*)Data;
+
+	NumVertices = GLOW_SHAFT_SIDES * 2;
+	NumIndices = GLOW_SHAFT_SIDES * 6;
+	for (int side = 0; side < GLOW_SHAFT_SIDES; side++)
+	{
+		int next = (side + 1) % GLOW_SHAFT_SIDES;
+		Indices[side * 6] = side * 2;
+		Indices[side * 6 + 1] = side * 2 + 1;
+		Indices[side * 6 + 2] = next * 2 + 1;
+		Indices[side * 6 + 3] = next * 2 + 1;
+		Indices[side * 6 + 4] = next * 2;
+		Indices[side * 6 + 5] = side * 2;
+		UVs[side * 4] = 0.0625f;
+		UVs[side * 4 + 1] = 0.0625f;
+		UVs[side * 4 + 2] = 0.0625f;
+		UVs[side * 4 + 3] = 0.0625f;
+	}
+
+	for (int i = 0; i < NumGlows; i++)
+	{
+		float   size = glow->Colour.GetNorme() * glow->Intensity * scale * 0.05f;
+		LHPoint position = glow->Position;
+		object->matrix.TransformPoint(Sprite->pos, position);
+		((LH3DSprite*)Sprite)->SetSize(size * GLOW_CORE_SIZE_FACTOR);
+		if (glow->Flags & GLOW_FLAG_ORIENTED)
+		{
+			Sprite->SetUseMatrix();
+			LHMatrix orientation = glow->Orientation;
+			orientation.PostMultiply(object->matrix);
+			Sprite->SetMatrix(orientation);
+		}
+		else
+		{
+			Sprite->Flags &= ~LH3D_ORIENT_SPRITE_FLAG_USE_MATRIX;
+		}
+
+		unsigned long colour = LH3D_PACK_COLOR(clip256(glow->Colour.x), clip256(glow->Colour.y),
+		                                       clip256(glow->Colour.z), LH3D_COLOR_OPAQUE);
+		Sprite->SetColour(LH3DColor(colour));
+		Sprite->Draw();
+		Sprite->SetColour(LH3DColor(GLOW_HALO_COLOUR(colour)));
+		((LH3DSprite*)Sprite)->SetSize(size * GLOW_HALO_SIZE_FACTOR);
+		Sprite->Draw();
+
+		if (glow->Type == GLOW_TYPE_SPOT && volumetric && (glow->Flags & GLOW_FLAG_SHAFT))
+		{
+			unsigned long shaftColour = LH3D_PACK_COLOR(clip256(glow->Colour.x * 0.5f), clip256(glow->Colour.y * 0.5f),
+			                                            clip256(glow->Colour.z * 0.5f), LH3D_COLOR_OPAQUE);
+			LH3DColor*    colours = Colours;
+			LHPoint*      points = Points;
+			float*        uvs = UVs;
+			LHMatrix      orientation = glow->Orientation;
+			orientation.PostMultiply(object->matrix);
+			float radius = (float)tan(glow->ConeAngle / 360.0f * PI_F) * glow->ShaftLength;
+			Time += (int)LH3DTech::g_game_time_inc * 0.001f;
+			float phase = Time * 0.1f;
+			for (int side = 0; side < GLOW_SHAFT_SIDES; side++)
+			{
+				float   angle = side * PI_F * 2.0f / GLOW_SHAFT_SIDES;
+				float   s = sin(angle);
+				float   c = cos(angle);
+				LHPoint corner(s * radius, c * radius, -glow->ShaftLength);
+				orientation.TransformPoint(*points++, corner);
+				corner = LHPoint(s * size / 5.0f, c * size / 5.0f, 0.0f);
+				orientation.TransformPoint(*points++, corner);
+				*colours++ = LH3DColor(LH3D_COLOR_BLACK);
+				*colours++ = LH3DColor(shaftColour);
+				*uvs++ = (GetWibble(phase)) * 0.1f + 0.625f;
+				*uvs++ = (GetWibble(23.0f - phase)) * 0.1f + 0.375f;
+				*uvs++ = (GetWibble(52.0f - phase * 1.01f)) * 0.1f + 0.625f;
+				*uvs++ = (GetWibble(phase * 0.99f + 63.0f)) * 0.1f + 0.375f;
+				phase += QUARTER_PI_F;
+			}
+			LH3DTech::Draw3DWorldTriangle(NumVertices, Points, Colours, UVs, NumIndices / 3, Indices, LH3DAtmos::mat1,
+			                              false);
+		}
+		glow = (Glow*)((uint8_t*)glow + glow->Size);
+	}
+}
+
+void GlowManager::DrawWhiteScreen(unsigned long left_colour, unsigned long right_colour)
+{
+	NumVertices = 4;
+	NumIndices = 6;
+	long*      index = Indices;
+	float*     uv = UVs;
+	LH3DColor* colour = Colours;
+	LHPoint*   points = Points;
+	*index++ = 0;
+	*index++ = 1;
+	*index++ = 3;
+	*index++ = 3;
+	*index++ = 2;
+	*index++ = 0;
+	*colour++ = LH3DColor(left_colour);
+	*colour++ = LH3DColor(right_colour);
+	*colour++ = LH3DColor(left_colour);
+	*colour++ = LH3DColor(right_colour);
+	*colour++ = LH3DColor(left_colour);
+	*colour++ = LH3DColor(right_colour);
+	*colour++ = LH3DColor(left_colour);
+	*colour++ = LH3DColor(right_colour);
+	*uv++ = 0.5f;
+	*uv++ = 0.25f;
+	*uv++ = 0.75f;
+	*uv++ = 0.25f;
+	*uv++ = 0.5f;
+	*uv++ = 0.5f;
+	*uv++ = 0.75f;
+	*uv++ = 0.5f;
+	LH3DTech::Get3DPointFromScreen(LHCoord(0, 0), points[0], 10.0f);
+	LH3DTech::Get3DPointFromScreen(LHCoord(LHSys.screen.Width(), 0), points[1], 10.0f);
+	LH3DTech::Get3DPointFromScreen(LHCoord(0, LHSys.screen.Height()), points[2], 10.0f);
+	LH3DTech::Get3DPointFromScreen(LHCoord(LHSys.screen.Width(), LHSys.screen.Height()), points[3], 10.0f);
+	LH3DTech::Draw3DWorldTriangleSpecular(NumVertices, Points, Colours, UVs, NumIndices / 3, Indices, LH3DAtmos::mat1);
+}
+
+void GlowManager::DrawWhiteGlow(LHPoint start, LHPoint end, float start_height, float end_height, float start_radius,
+                                float end_radius, unsigned long colour)
+{
+	float      phase = Time * 0.1f;
+	long*      index = Indices;
+	float*     uvs = UVs;
+	LH3DColor* colours = Colours;
+	LHPoint*   points = Points;
+	NumVertices = WHITE_GLOW_QUADS * 4;
+	NumIndices = WHITE_GLOW_QUADS * 6 + (WHITE_GLOW_QUADS / 2 - 1) * 18;
+
+	LHPoint across = end - start;
+	float   x = across.x;
+	across.x = across.z;
+	across.z = -x;
+	across.SetLength(1.0f);
+
+	for (int i = 0; i < WHITE_GLOW_QUADS; i++)
+	{
+		float offset = (i - WHITE_GLOW_QUADS / 2.0f) * 0.25f;
+		*index++ = i * 4;
+		*index++ = i * 4 + 1;
+		*index++ = i * 4 + 3;
+		*index++ = i * 4 + 3;
+		*index++ = i * 4 + 2;
+		*index++ = i * 4;
+		*colours++ = LH3DColor(colour);
+		*colours++ = LH3DColor(colour);
+		*colours++ = LH3DColor(0);
+		*colours++ = LH3DColor(0);
+		*uvs++ = (GetWibble(phase)) * 0.1f + 0.625f;
+		*uvs++ = (GetWibble(52.0f - phase * 1.01f)) * 0.1f + 0.375f;
+		*uvs++ = (GetWibble(23.0f - phase)) * 0.1f + 0.625f;
+		*uvs++ = (GetWibble(phase * 0.99f + 63.0f)) * 0.1f + 0.375f;
+		phase += QUARTER_PI_F;
+		*uvs++ = (GetWibble(phase)) * 0.1f + 0.625f;
+		*uvs++ = (GetWibble(52.0f - phase * 1.01f)) * 0.1f + 0.375f;
+		*uvs++ = (GetWibble(23.0f - phase)) * 0.1f + 0.625f;
+		*uvs++ = (GetWibble(phase * 0.99f + 63.0f)) * 0.1f + 0.375f;
+		phase += QUARTER_PI_F;
+
+		points[0] = start + across * start_radius * offset;
+		points[1] = points[0];
+		points[1].y += start_height;
+		points[2] = end + across * end_radius * offset;
+		points[2].y -= (end_height - start_height) * 0.5f;
+		points[3] = points[2];
+		points[3].y += end_height;
+		points += 4;
+	}
+
+	for (int j = 0; j < WHITE_GLOW_QUADS / 2 - 1; j++)
+	{
+		int left = j * 4;
+		int right = (WHITE_GLOW_QUADS - j - 1) * 4;
+		*index++ = left;
+		*index++ = right;
+		*index++ = right + 2;
+		*index++ = right + 2;
+		*index++ = left + 2;
+		*index++ = left;
+		*index++ = left + 1;
+		*index++ = right + 1;
+		*index++ = right + 3;
+		*index++ = right + 3;
+		*index++ = left + 3;
+		*index++ = left + 1;
+		*index++ = left;
+		*index++ = left + 1;
+		*index++ = right + 1;
+		*index++ = right + 1;
+		*index++ = right;
+		*index++ = left;
+	}
+	LH3DTech::Draw3DWorldTriangle(NumVertices, Points, Colours, UVs, NumIndices / 3, Indices, LH3DAtmos::mat1, false);
+}
+
+void GlowManager::DrawFogLayer(LHPoint, LHPoint, int, int, float, unsigned long, LH3DMaterial*) {}
 
 void LightSheet::Update(float time)
 {
@@ -193,7 +474,7 @@ void LightSheet::Update(float time)
 		}
 		for (int i = 0; i < NumPoints; i++)
 		{
-			Heights[i] = (cos((float)i * (PI_F * 6) / (NumPoints - 1) - WavePhase * 3.0f) * 0.3f + 0.8f) * WaveHeight;
+			Heights[i] = (cos((float)i * 6.0f * PI_F / (NumPoints - 1) - WavePhase * 3.0f) * 0.3f + 0.8f) * WaveHeight;
 		}
 	}
 	else
@@ -212,8 +493,7 @@ void LightSheet::PulseForceField(LHPoint position, float radius)
 	{
 		for (int i = 0; i < NumPoints; i++)
 		{
-			float distance = sqrt((Points[i].z - position.z) * (Points[i].z - position.z) +
-			                      (Points[i].x - position.x) * (Points[i].x - position.x));
+			float distance = Points[i].GetDistance2D(position);
 			if (distance < radius)
 			{
 				Intensity[i] += 1.0f - distance / radius;
@@ -314,13 +594,15 @@ void LightSheet::DoTheDrawing(LH3DMaterial* material)
 		ScrollOffset *= 0.2f;
 	}
 	ScrollOffset = ScrollOffset - (float)(int)ScrollOffset;
-	float time = LH3DTech::g_delta_time * 0.0003f + AnimationTime;
+	const float speed = 0.3f;
+	float       time = AnimationTime + speed / 1000.0f * LH3DTech::GetDeltaTime();
 	if (ForceFieldMode)
 	{
-		bool32_t active = false;
+		const float intensitySteps = 50.0f;
+		bool32_t    active = false;
 		for (int i = 0; i < NumPoints; i++)
 		{
-			if (Intensity[i] > 0.02f)
+			if (Intensity[i] > 1.0f / intensitySteps)
 			{
 				active = true;
 			}
@@ -345,15 +627,10 @@ void LightSheet::DoTheDrawing(LH3DMaterial* material)
 				position[2] = (Points[i] - Centre) * ScaleFac + Centre;
 				position[2].y += Heights[i];
 				position[1] = position[0] + (position[2] - position[0]) * 0.5f;
+				position += LIGHT_SHEET_VERTICES_PER_POINT;
 				int alpha = (int)(Intensity[i] * LH3D_COLOR_CHANNEL_MAX);
-				if (alpha > LH3D_COLOR_CHANNEL_MAX)
-				{
-					alpha = LH3D_COLOR_CHANNEL_MAX;
-				}
-				if (alpha < 0)
-				{
-					alpha = 0;
-				}
+				alpha = GJUtils::Min2(alpha, LH3D_COLOR_CHANNEL_MAX);
+				alpha = GJUtils::Max2(0, alpha);
 				uint32_t color = (Colour & LH3D_COLOR_RGB_MASK) + (alpha << 24);
 				*colour++ = color;
 				*colour++ = 0;
@@ -379,7 +656,6 @@ void LightSheet::DoTheDrawing(LH3DMaterial* material)
 					*uv++ = distance * 0.1f + ScrollOffset;
 					*uv++ = 1.0f;
 				}
-				position += LIGHT_SHEET_VERTICES_PER_POINT;
 			}
 			else
 			{
@@ -388,17 +664,15 @@ void LightSheet::DoTheDrawing(LH3DMaterial* material)
 				float height = Heights[i] * Intensity[i];
 				position[2].y += height;
 				position[1] = position[0] + (position[2] - position[0]) * 0.25f;
+				position += LIGHT_SHEET_VERTICES_PER_POINT;
 				uint32_t alpha = (long)(height * 50.0f);
-				if (alpha > LH3D_COLOR_CHANNEL_MAX)
-				{
-					alpha = LH3D_COLOR_CHANNEL_MAX;
-				}
+				alpha = min(LH3D_COLOR_CHANNEL_MAX, alpha);
 				uint32_t color = LH3D_SCALE_COLOR(Colour, alpha);
-				*colour++ = 0xff000000;
+				*colour++ = LH3D_COLOR_BLACK;
 				*colour++ = 0;
-				*colour++ = color | 0xff000000;
+				*colour++ = color | LH3D_COLOR_BLACK;
 				*colour++ = LH3D_HALF_COLOR(color);
-				*colour++ = 0xff000000;
+				*colour++ = LH3D_COLOR_BLACK;
 				*colour++ = 0;
 				*uv++ = distance;
 				*uv++ = 1.0f - ScrollOffset;
@@ -406,7 +680,6 @@ void LightSheet::DoTheDrawing(LH3DMaterial* material)
 				*uv++ = 0.75f - ScrollOffset;
 				*uv++ = distance;
 				*uv++ = -ScrollOffset;
-				position += LIGHT_SHEET_VERTICES_PER_POINT;
 			}
 			distance += (Points[i] - Points[(i + 1) % NumPoints]).GetNormSq() * direction * 0.1f;
 			if (distance < 0.0f && direction < 0.0f)
@@ -433,10 +706,15 @@ float   LH3DGJAnimVolFX::g_vol_fx_xy_for_color_255 = 2.0f;
 float   LH3DGJAnimVolFX::g_vol_fx_zoom = 1.0f;
 uint8_t LH3DGJAnimVolFX::g_vol_fx_go_by_norm = LH3D_GJ_ANIM_VOL_FX_U_BY_NORMAL_Y;
 
+// BW1W120 00c390b8 BW1M119 011c2930 (LHCombined Release)
 static float g_default_intensity = 0.5f;
+// BW1W120 00c390bc BW1M119 011c2934 (LHCombined Release)
 static float g_default_u_speed = 0.2f;
+// BW1W120 00c390c0 BW1M119 011c2938 (LHCombined Release)
 static float g_default_v_speed = 0.5f;
+// BW1W120 00c390c4 BW1M119 011c293c (LHCombined Release)
 static float g_default_texture_frac_u = 0.5f;
+// BW1W120 00c390c8 BW1M119 011c2940 (LHCombined Release)
 static float g_default_texture_frac_v = 0.2f;
 
 float LH3DGJAnimVolFX::g_vol_fx_offset_u;
@@ -456,7 +734,7 @@ void LH3DGJAnimVolFX::Release()
 
 LH3DGJAnimVolFX::LH3DGJAnimVolFX(LH3DObject* object, LH3DMaterial* material)
 {
-	Color = 0xffffffff;
+	Color = LH3D_COLOR_WHITE;
 	Specular = 0;
 	Object = object;
 	Material = material;
@@ -485,11 +763,10 @@ void LH3DGJAnimVolFX::AddDrawing()
 	}
 	if (Object->IsDisappear())
 	{
-		LHPoint pos = Object->matrix.GetPos();
-		float   distanceSq = (pos - LH3DTech::g_camera.pos).GetNormeSq();
-		if (distanceSq > Object->GetMesh()->BoundingBox.DiagonalLength * Object->scale *
-		                     LH3D_GJ_ANIM_VOL_FX_DISAPPEAR_DISTANCE *
-		                     (Object->GetMesh()->BoundingBox.DiagonalLength * Object->scale *
+		float distanceSq = LH3DTech::GetValueForZSorter(Object->matrix.GetPos());
+		if (distanceSq > (Object->GetMesh()->GetBoundingBox().DiagonalLength * Object->scale *
+		                  LH3D_GJ_ANIM_VOL_FX_DISAPPEAR_DISTANCE) *
+		                     (Object->GetMesh()->GetBoundingBox().DiagonalLength * Object->scale *
 		                      LH3D_GJ_ANIM_VOL_FX_DISAPPEAR_DISTANCE))
 		{
 			return;
@@ -505,7 +782,7 @@ void LH3DGJAnimVolFX::Draw()
 	g_vol_fx_offset_v = V;
 	g_vol_fx_texture_frac_u = TextureFracU;
 	g_vol_fx_texture_frac_v = TextureFracV;
-	g_vol_fx_zoom = Object->GetMesh()->BoundingBox.DiagonalLength * Intensity;
+	g_vol_fx_zoom = Object->GetMesh()->GetBoundingBox().DiagonalLength * Intensity;
 	Object->DrawVolLightGJ(Color, Specular, Material);
 }
 
