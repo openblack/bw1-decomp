@@ -494,6 +494,9 @@
 0x00511B9B call_rel32 0x00401879  # Debug
 0x00512C8A call_indirect 0x008A90A8  # DialogBoxKeyBinding: __imp_?OpenFile@CImmProject@@QAEHPBDPAVCImmDevice@@@Z
 0x005136AA call_indirect 0x008A903C  # DialogBoxMain: __imp__DirectXSetupGetVersion@8
+0x005137DB call_rel32 0x00401879  # DialogBoxOptions
+0x005140AB call_rel32 0x00401879  # DialogBoxOptions
+0x005148AB call_rel32 0x00401879  # DialogBoxOptions
 0x00515B7B call_rel32 0x00401879  # DialogBoxSaveMessage
 0x0051CCFB call_rel32 0x00401879  # EditorAnim
 0x0051EF7B call_rel32 0x00401879  # EditorHug

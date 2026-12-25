@@ -562,6 +562,7 @@ if config.version == "BW1W100":
     # peerRand.c's Util_RandInt, longrand and nextlongrand, which the image kept for both,
     # peerPing.c's buffer free was folded onto chatSocket.c's static ciBufferFree, and
     # peerOperations.c's piGetBasicUserInfoCallback onto peerGlobalCallbacks.c's.
+    # DialogBoxOptions's IDBack was folded onto GameStatsFrontEnd's OnClickBackToGame.
     config.icf_static_folds["runblack"] = [
         "_strncnt",
         "_get_int_arg",
@@ -571,6 +572,7 @@ if config.version == "BW1W100":
         "_Util_RandInt",
         "_ciBufferFree",
         "_piGetBasicUserInfoCallback",
+        "?OnClickBackToGame@@YAXPAUSetupBox@@PAUSetupControl@@@Z",
     ]
     # The other way round in LHLogR.dll: ehvecdtr.obj's ArrayUnwindFilter folded onto frame.obj's.
     config.icf_static_folds["LHLog"].append("?ArrayUnwindFilter@@YAHPAU_EXCEPTION_POINTERS@@@Z")
@@ -1233,7 +1235,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/Debug.cpp"),
             GameCodeObject(Matching, "Black/DialogBoxKeyBinding.cpp"),
             GameCodeObject(Matching, "Black/DialogBoxMain.cpp"),
-            GameCodeObject(NonMatching, "Black/DialogBoxOptions.cpp"),
+            GameCodeObject(Matching, "Black/DialogBoxOptions.cpp"),
             GameCodeObject(Matching, "Black/DialogBoxSaveMessage.cpp"),
             GameCodeObject(NonMatching, "Black/Die.cpp"),
             GameCodeObject(NonMatching, "Black/Dolphin.cpp"),
