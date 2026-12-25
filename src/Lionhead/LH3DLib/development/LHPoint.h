@@ -211,6 +211,12 @@ struct LHPoint
 		float pz = z;
 		return sqrt(px * px + py * py + pz * pz);
 	}
+	// BW1W120 inlined BW1M119 inlined
+	float X() const { return x; }
+	// BW1W120 inlined BW1M119 inlined
+	float Y() const { return y; }
+	// BW1W120 inlined BW1M119 inlined
+	float Z() const { return z; }
 	// BW1W120 00677d40 BW1M119 0101fdf0
 	void Set(float x, float y, float z)
 	{
