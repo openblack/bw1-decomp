@@ -1031,8 +1031,11 @@ add_relocations:
     type: x86_abs32
     target: '?WantKey@SetupBox@@2_NA'
 
-# LHNetBase::UDPSend: the catch funclet's continuation address and the catch handler entry in its .xdata$x handler
-# table point inside the function (dtk leaves both unrelocated).
+# LHNetBase::UDPSend: dtk leaves the catch handler's store unrelocated, and the catch funclet's continuation address
+# and the catch handler entry in its .xdata$x handler table, which point inside the function.
+  - source: 0x005AA471
+    type: x86_abs32
+    target: '?InternetAvailable@GGame@@2_NA'
   - source: 0x005AA477
     type: x86_abs32
     target: '?UDPSend@LHNetBase@@QAEXPAVLHNetEvent@@@Z'
