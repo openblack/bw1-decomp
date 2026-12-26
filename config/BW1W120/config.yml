@@ -3770,11 +3770,11 @@ add_references:
 # link.exe keeps the COMMON of a library member loaded on a later pass (libcmt's longjmp.obj: __setjmpexused) with its
 # library's, after libcpmt's two; lld lays it ahead of every library's. Declared in the image's order by an object the
 # search reaches before libcpmt, the three stay where they are.
-  - unit: 'lib/IFC22/FeelitGuid.obj'
+  - unit: 'Lionhead/LHDLL/ver1.0/LHDLL.cpp'
     symbol: '?_Stinit@?1??_Init@?$basic_filebuf@GU?$char_traits@G@std@@@std@@IAEXPAU_iobuf@@W4_Initfl@23@@Z@4HA'
-  - unit: 'lib/IFC22/FeelitGuid.obj'
+  - unit: 'Lionhead/LHDLL/ver1.0/LHDLL.cpp'
     symbol: '??_B?1???id@?$collate@D@std@@$D@@9@51'
-  - unit: 'lib/IFC22/FeelitGuid.obj'
+  - unit: 'Lionhead/LHDLL/ver1.0/LHDLL.cpp'
     symbol: '__setjmpexused'
   - unit: 'Black/InterfaceImmersion.cpp'
     symbol: '__imp_?ChangeBaseParamsPolar@CImmEffect@@QAEHJKPAUFEELIT_ENVELOPE@@KKKKK@Z'

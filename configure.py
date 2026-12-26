@@ -1660,7 +1660,7 @@ config.libs = [
         "cflags": cflags_runblack,
         "progress_category": "sdk",
         "objects": [
-            LibObject(NonMatching, "IFC22", "\\Dev\\FEELIt\\FEELitAPI\\FEELitPrivate\\ObjectFiles\\FeelitGuid\\Release\\FeelitGuid.obj"),
+            Object(Matching, "IFC22/FeelitGuid.c", progress_category="sdk"),
         ],
     },
     {
