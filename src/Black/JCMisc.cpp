@@ -1,6 +1,8 @@
 #include "JCMisc.h"
 
 #include <io.h>      /* For _unlink */
+#include <math.h>    /* For cos */
+#include <stddef.h>  /* For offsetof */
 #include <stdio.h>   /* For sprintf, fopen, fwrite, fclose */
 #include <string.h>  /* For memset, strcat */
 #include <windows.h> /* For BITMAPINFOHEADER, RGBQUAD, BitBlt, CreateDIBSection, LoadImageA, min */
@@ -53,6 +55,11 @@
 #include "PlayerSymbol.h"
 #include "Tree.h"
 
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + ((line) < 1000 ? 2 : (line) < 1199 ? 5 : 17))
+#endif
+
 struct SymbolBitmapInfo
 {
 	BITMAPINFOHEADER Header;
@@ -68,6 +75,7 @@ static void CopyBlock(LH3DSurfDesc* dest, LH3DSurfDesc* source, long source_bloc
 // BW1W120 005df3a0 BW1M119 01379fa0
 static void BuildMipMap(uint8_t* data);
 
+// BW1W120 00d19b28 BW1M119 01b1dfb4
 static GTattoo Tattoos[GTATTOO_PLAYERS];
 FlyingObjects  FlyingObjects::g_list[FLYING_OBJECTS_LIST_SIZE];
 bool32_t       IntroActive = false;
@@ -727,6 +735,12 @@ long    Intro::State = INTRO_STATE_NONE;
 
 void Intro::Process()
 {
+#ifdef VERSION_BW1WCI
+	if (AndyEye::Current != NULL)
+	{
+		AndyEye::Current->Draw();
+	}
+#endif
 	if (State == INTRO_STATE_NONE)
 	{
 		return;
@@ -903,8 +917,13 @@ void Intro::Create(long type)
 		}
 		break;
 	case SJC_IL_ETAIT_UN_PETIT_NAVIRE:
-		NEW(1099) PetitNavire(0);
+		NEW(1099) PetitNavire(PETIT_NAVIRE_TYPE_LAUNCH);
 		break;
+#ifdef VERSION_BW1WCI
+	case SJC_CI_BOAT_ARRIVAL:
+		NEW(1103) PetitNavire(PETIT_NAVIRE_TYPE_BOAT_ARRIVAL);
+		break;
+#endif
 	}
 }
 
@@ -966,21 +985,47 @@ void Intro::SetPosKiddos(LHPoint* pos)
 	*pos = kiddosPos;
 }
 
-#ifndef VERSION_BW1WCI
+// BW1W120 00d19a08 BW1M119 01b1de18
 static LHPoint StartPos(1881.0833f, 8.1316f, 3154.1094f);
+// BW1W120 00d199f8 BW1M119 01b1de0c
 static LHPoint EndPos(1456.54f, 0.0f, 3263.06f);
+#ifdef VERSION_BW1WCI
+// BW1WCI 00d97c80 BW1MCI119 01bb6c14
+static LHPoint BoatLaunchPos(687.897f, 0.0f, 1089.821f);
+// BW1WCI 00d97c70 BW1MCI119 01bb6c08
+static LHPoint BoatCrashPos(308.0f, 0.0f, 1162.0f);
+#endif
 
 void PetitNavire::PreDraw()
 {
+#ifdef VERSION_BW1WCI
+	if (Type == PETIT_NAVIRE_TYPE_LAUNCH || Type == PETIT_NAVIRE_TYPE_BOAT_LAUNCH ||
+	    Type == PETIT_NAVIRE_TYPE_BOAT_CRASH || Type == PETIT_NAVIRE_TYPE_BOAT_CRASH2)
+#else
 	if (Type == PETIT_NAVIRE_TYPE_LAUNCH)
+#endif
 	{
 		Timer += LH3DTech::GetGameTimeInc();
 		LastFrame = Frame;
 		if (!Pushing || Timer > PETIT_NAVIRE_PUSH_TIME)
 		{
-			Frame += LH3DTech::GetGameTimeInc();
+#ifdef VERSION_BW1WCI
+			if (Type == PETIT_NAVIRE_TYPE_BOAT_CRASH2)
+			{
+				static int CrashSlowdown = 2;
+				Frame += LH3DTech::GetGameTimeInc() / CrashSlowdown;
+			}
+			else
+#endif
+			{
+				Frame += LH3DTech::GetGameTimeInc();
+			}
 		}
+#ifdef VERSION_BW1WCI
+		if (Frame > LaunchAnim->Duration - PETIT_NAVIRE_LAUNCH_END_FRAMES && Type != PETIT_NAVIRE_TYPE_BOAT_LAUNCH)
+#else
 		if (Frame > LaunchAnim->Duration - PETIT_NAVIRE_LAUNCH_END_FRAMES)
+#endif
 		{
 			delete this;
 			NEW(1199) PetitNavire(PETIT_NAVIRE_TYPE_SAIL_AWAY);
@@ -989,7 +1034,27 @@ void PetitNavire::PreDraw()
 
 		LHMatrix transform;
 		transform.Translation(StartPos);
+#ifdef VERSION_BW1WCI
+		switch (Type)
+		{
+		case PETIT_NAVIRE_TYPE_BOAT_LAUNCH:
+			transform.Translation(BoatLaunchPos);
+			transform.RotateY(-HALF_PI_F);
+			SetTransformSpecial(BoatLaunchAnim, &Boat->matrix, Frame, transform);
+			break;
+		case PETIT_NAVIRE_TYPE_BOAT_CRASH:
+		case PETIT_NAVIRE_TYPE_BOAT_CRASH2:
+			transform.Translation(BoatCrashPos);
+			transform.RotateY(HALF_PI_F);
+			SetTransformSpecial(BoatCrashAnim, &Boat->matrix, Frame, transform);
+			break;
+		default:
+			SetTransformSpecial(LaunchAnim, &Boat->matrix, Frame, transform);
+			break;
+		}
+#else
 		SetTransformSpecial(LaunchAnim, &Boat->matrix, Frame, transform);
+#endif
 		Boat->matrix.RotateY(HALF_PI_F);
 		LHMatrix flip;
 		flip.SetScale(1.0f);
@@ -1006,10 +1071,15 @@ void PetitNavire::PreDraw()
 		Boat->DrawUnderWater();
 		LH3DIsland::GetColorAndSpecular(&Boat->matrix.GetPos(), &Boat->color, &Boat->specular);
 	}
+#ifdef VERSION_BW1WCI
+	if (Type == PETIT_NAVIRE_TYPE_SAIL_AWAY || Type == PETIT_NAVIRE_TYPE_BOAT_ARRIVAL)
+#else
 	if (Type == PETIT_NAVIRE_TYPE_SAIL_AWAY)
+#endif
 	{
-		Frame = SailAwayAnim->IsCyclic() ? (Frame + LH3DTech::GetGameTimeInc()) % SailAwayAnim->Duration
-		                                 : min(SailAwayAnim->Duration - 1, Frame + LH3DTech::GetGameTimeInc());
+		long inc = LH3DTech::GetGameTimeInc();
+		Frame = SailAwayAnim->IsCyclic() ? (Frame + inc) % SailAwayAnim->Duration
+		                                 : min(SailAwayAnim->Duration - 1, Frame + inc);
 		Timer += LH3DTech::GetGameTimeInc();
 		if (Timer > PETIT_NAVIRE_SAIL_AWAY_TIME)
 		{
@@ -1018,6 +1088,16 @@ void PetitNavire::PreDraw()
 		}
 
 		LHPoint pos = EndPos;
+#ifdef VERSION_BW1WCI
+		if (Type == PETIT_NAVIRE_TYPE_BOAT_ARRIVAL)
+		{
+			pos.Set(-67.0f, 0.0f, 897.0f);
+		}
+		if (Type == PETIT_NAVIRE_TYPE_BOAT_LAUNCH)
+		{
+			pos.Set(BoatLaunchPos);
+		}
+#endif
 		LHPoint direction(-1.0f, 0.0f, -1.0f);
 		direction *= InverseSquareRoot(2.0f);
 		direction *= Timer * PETIT_NAVIRE_SAIL_SPEED / PETIT_NAVIRE_MILLISECONDS_PER_SECOND;
@@ -1040,11 +1120,27 @@ void PetitNavire::PreDraw()
 void PetitNavire::PostDraw()
 {
 	float timeInc = LH3DTech::GetGameTimeInc();
+#ifdef VERSION_BW1WCI
+	if (Type == PETIT_NAVIRE_TYPE_LAUNCH || Type == PETIT_NAVIRE_TYPE_BOAT_LAUNCH ||
+	    Type == PETIT_NAVIRE_TYPE_BOAT_CRASH || Type == PETIT_NAVIRE_TYPE_BOAT_CRASH2)
+#else
 	if (Type == PETIT_NAVIRE_TYPE_LAUNCH)
+#endif
 	{
-		static long  CreakFrame = 100;
-		static long  SlideFrame = 1500;
-		static long  SplashFrame = 3900;
+		static long CreakFrame = 100;
+		static long SlideFrame = 1500;
+		static long SplashFrame = 3900;
+#ifdef VERSION_BW1WCI
+		static long SmokeInterval = 200;
+		static long SplashSmokeStart = 3900;
+		static long SplashSmokeEnd = 6500;
+		static long DustSmokeStart = 1130;
+#else
+		static const long SmokeInterval = 200;
+		static const long SplashSmokeStart = 3900;
+		static const long SplashSmokeEnd = 6500;
+		static const long DustSmokeStart = 1130;
+#endif
 		static float SailorXOffsets[PETIT_NAVIRE_SAILOR_COUNT] = {5.2f, 5.3f, 5.5f, 5.0f, 5.0f};
 		static long  SailorFrameOffsets[PETIT_NAVIRE_SAILOR_COUNT] = {5, 500, 1500, 455, 2000};
 		static float SailorZOffsets[PETIT_NAVIRE_SAILOR_COUNT] = {1.0f, -0.7f, 0.0f, 0.4f, -0.2f};
@@ -1071,11 +1167,22 @@ void PetitNavire::PostDraw()
 		}
 
 		SmokeTimer += (long)timeInc;
-		if (SmokeTimer > PETIT_NAVIRE_SMOKE_INTERVAL)
+#ifdef VERSION_BW1WCI
+		if (Type == PETIT_NAVIRE_TYPE_BOAT_LAUNCH)
 		{
-			if (Frame > PETIT_NAVIRE_SPLASH_SMOKE_START)
+			SplashSmokeStart = 3300;
+		}
+		if (Type == PETIT_NAVIRE_TYPE_BOAT_CRASH || Type == PETIT_NAVIRE_TYPE_BOAT_CRASH2)
+		{
+			SplashSmokeStart = 30000;
+			DustSmokeStart = 500;
+		}
+#endif
+		if (SmokeTimer > SmokeInterval)
+		{
+			if (Frame > SplashSmokeStart)
 			{
-				if (Frame < PETIT_NAVIRE_SPLASH_SMOKE_END)
+				if (Frame < SplashSmokeEnd)
 				{
 					for (int i = 0; i < PETIT_NAVIRE_SMOKE_PUFF_COUNT; i++)
 					{
@@ -1090,44 +1197,91 @@ void PetitNavire::PostDraw()
 					}
 				}
 			}
-			else if (Frame > PETIT_NAVIRE_DUST_SMOKE_START)
+			else if (Frame > DustSmokeStart)
 			{
 				for (int i = 0; i < PETIT_NAVIRE_SMOKE_PUFF_COUNT; i++)
 				{
 					LHPoint pos = Boat->matrix.GetPos();
-					float   z = Random(-20.0f, 20.0f);
-					pos.x += Random(-2.0f, 2.0f);
-					pos.z += z;
-					SmokyStuff::Create(&pos, PETIT_NAVIRE_SMOKY_STUFF_TYPE, 5.0f, LH3DColor(0xb8, 0x8c, 0x38, 0xff));
+#ifdef VERSION_BW1WCI
+					if (Type == PETIT_NAVIRE_TYPE_BOAT_CRASH || Type == PETIT_NAVIRE_TYPE_BOAT_CRASH2)
+					{
+						float z = Random(-4.0f, 4.0f);
+						pos.x += Random(-20.0f, 20.0f);
+						pos.z += z;
+						if (Frame < 2080)
+						{
+							SmokyStuff::Create(&pos, PETIT_NAVIRE_SMOKY_STUFF_TYPE, 5.0f,
+							                   LH3DColor(0xb8, 0x8c, 0x38, 0xff));
+						}
+					}
+					else
+#endif
+					{
+						float z = Random(-20.0f, 20.0f);
+						pos.x += Random(-2.0f, 2.0f);
+						pos.z += z;
+						SmokyStuff::Create(&pos, PETIT_NAVIRE_SMOKY_STUFF_TYPE, 5.0f,
+						                   LH3DColor(0xb8, 0x8c, 0x38, 0xff));
+					}
 				}
 			}
 			SmokeTimer = 0;
 		}
-		Boat->AddDrawing();
-
-		for (int i = 0; i < PETIT_NAVIRE_SAILOR_COUNT; i++)
+#ifdef VERSION_BW1WCI
+		if (Type == PETIT_NAVIRE_TYPE_BOAT_LAUNCH)
 		{
-			if (Frame > PETIT_NAVIRE_SAILOR_RELEASE_FRAME)
-			{
-				if (Pushing)
-				{
-					Timer = 0;
-				}
-				Sailor->SetCurrentAnim(SailorAnims[i % PETIT_NAVIRE_SAILOR_ANIM_COUNT]);
-				Pushing = false;
-			}
-			LHPoint pos = StartPos;
-			pos.x += SailorXOffsets[i];
-			pos.z += (i - 2.5f) * 3.0f + 10.0f + SailorZOffsets[i];
-			pos.y = LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z));
-			Sailor->SetPosition(pos, -HALF_PI_F, 1.0f);
-			long time = (Timer + SailorFrameOffsets[i]) % Sailor->GetCurrentAnim()->Duration;
-			Sailor->SetCurrentCycleTime(time);
-			LH3DIsland::GetColorAndSpecular(&Sailor->matrix.GetPos(), &Sailor->color, &Sailor->color);
+			Boat->DrawCutByPlane();
+		}
+		else
+#endif
+		{
+			Boat->AddDrawing();
+		}
+
+#ifdef VERSION_BW1WCI
+		if (Type == PETIT_NAVIRE_TYPE_BOAT_LAUNCH)
+		{
+			LHMatrix matrix;
+			matrix.SetIdentity();
+			matrix.GetPos().Set(4.566f, 10.818f, 5.144f);
+			matrix.PostMultiply(Boat->matrix);
+			Sailor->SetPosition(matrix.GetPos(), 0.0f, 1.0f);
+			Sailor->matrix = matrix;
+			Sailor->SetCurrentAnim(SailorAnims[2]);
+			Sailor->SetCurrentCycleTime(Timer % SailorAnims[2]->Duration);
 			Sailor->AddDrawing();
 		}
+		if (Type == PETIT_NAVIRE_TYPE_LAUNCH)
+#endif
+		{
+			for (int i = 0; i < PETIT_NAVIRE_SAILOR_COUNT; i++)
+			{
+				if (Frame > PETIT_NAVIRE_SAILOR_RELEASE_FRAME)
+				{
+					if (Pushing)
+					{
+						Timer = 0;
+					}
+					Sailor->SetCurrentAnim(SailorAnims[i % PETIT_NAVIRE_SAILOR_ANIM_COUNT]);
+					Pushing = false;
+				}
+				LHPoint pos = StartPos;
+				pos.x += SailorXOffsets[i];
+				pos.z += (i - 2.5f) * 3.0f + 10.0f + SailorZOffsets[i];
+				pos.y = LH3DIsland::GetAltitude(LH3DMapCoords(pos.x, pos.z));
+				Sailor->SetPosition(pos, -HALF_PI_F, 1.0f);
+				long time = (Timer + SailorFrameOffsets[i]) % Sailor->GetCurrentAnim()->Duration;
+				Sailor->SetCurrentCycleTime(time);
+				LH3DIsland::GetColorAndSpecular(&Sailor->matrix.GetPos(), &Sailor->color, &Sailor->color);
+				Sailor->AddDrawing();
+			}
+		}
 	}
+#ifdef VERSION_BW1WCI
+	if (Type == PETIT_NAVIRE_TYPE_SAIL_AWAY || Type == PETIT_NAVIRE_TYPE_BOAT_ARRIVAL)
+#else
 	if (Type == PETIT_NAVIRE_TYPE_SAIL_AWAY)
+#endif
 	{
 		static float SmokeRise = 100.0f;
 		static float SmokeBaseSize = 10.0f;
@@ -1154,6 +1308,12 @@ void PetitNavire::PostDraw()
 			}
 		}
 
+#ifdef VERSION_BW1WCI
+		if (Type != PETIT_NAVIRE_TYPE_SAIL_AWAY)
+		{
+			return;
+		}
+#endif
 		matrix.SetRotationY(-1.0f);
 		matrix.SetTranslateOnly(LHPoint(-1.778f, 10.78f, 1.83f));
 		matrix.PostMultiply(Boat->matrix);
@@ -1249,10 +1409,35 @@ PetitNavire::PetitNavire(long type)
 	TitanicAnim = LH3DAnim::GetPackedAnim(ANM_P_TITANIC);
 	SittingAnim = LH3DAnim::GetPackedAnim(ANM_P_SITTING_SWINGING_LEGS);
 	ScrubbingAnim = LH3DAnim::GetPackedAnim(ANM_P_SCRUBBS);
+#ifdef VERSION_BW1WCI
+	BoatLaunchAnim = LH3DAnim::Load(PETIT_NAVIRE_BOAT_LAUNCH_ANIM_PATH);
+	if (Type == PETIT_NAVIRE_TYPE_BOAT_CRASH)
+	{
+		BoatCrashAnim = LH3DAnim::Load(PETIT_NAVIRE_BOAT_CRASH_ANIM_PATH);
+	}
+	else
+	{
+		BoatCrashAnim = LH3DAnim::Load(PETIT_NAVIRE_BOAT_CRASH2_ANIM_PATH);
+	}
+	BoatCrashAnim->Flags &= ~LH3D_ANIM_FLAG_CYCLIC;
+	BoatLaunchAnim->Flags &= ~LH3D_ANIM_FLAG_CYCLIC;
+#endif
 	Frame = 0;
+#ifdef VERSION_BW1WCI
+	if (Type == PETIT_NAVIRE_TYPE_BOAT_CRASH2)
+	{
+		Frame = 1260;
+	}
+#endif
 
 	Boat = LH3DObject::Create(LH3DObject::STATIC);
 	LHPoint pos = StartPos;
+#ifdef VERSION_BW1WCI
+	if (type == PETIT_NAVIRE_TYPE_BOAT_ARRIVAL)
+	{
+		pos.Set(-67.0f, 0.0f, 897.0f);
+	}
+#endif
 	Boat->SetPosition(pos, 0.0f, 1.0f);
 	Boat->SetMesh(LH3DMesh::GetPackedMesh(MSH_O_ARK), NULL, NULL);
 	Boat->SetDynamicLighting(true);
@@ -1277,6 +1462,12 @@ PetitNavire::PetitNavire(long type)
 	Sailor->SetHuman();
 	Sailor->SetCastDynamicShadow(true);
 	Pushing = true;
+#ifdef VERSION_BW1WCI
+	if (Type == PETIT_NAVIRE_TYPE_BOAT_CRASH || Type == PETIT_NAVIRE_TYPE_BOAT_CRASH2)
+	{
+		Pushing = false;
+	}
+#endif
 	Current = this;
 
 	if (Type == PETIT_NAVIRE_TYPE_SAIL_AWAY)
@@ -1293,7 +1484,7 @@ PetitNavire::PetitNavire(long type)
 		GrainPile->SetNeedSorting(false);
 		GrainPile->SetDynamicLighting(true);
 		GrainPile->SetDisappear(false);
-
+#ifndef VERSION_BW1WCI
 		Smoke = LH3DSprite::Create(PETIT_NAVIRE_SMOKE_COUNT, true);
 		for (int i = 0; i < PETIT_NAVIRE_SMOKE_COUNT; i++)
 		{
@@ -1303,6 +1494,7 @@ PetitNavire::PetitNavire(long type)
 			Smoke[i].SetOffset(PETIT_NAVIRE_SMOKE_FRAME);
 			SmokeTimes[i] = (i * PETIT_NAVIRE_SMOKE_PERIOD) / PETIT_NAVIRE_SMOKE_COUNT;
 		}
+#endif
 	}
 	else
 	{
@@ -1310,6 +1502,20 @@ PetitNavire::PetitNavire(long type)
 		GrainPile = NULL;
 		Sailor->SetHumanShadowed(true);
 	}
+#ifdef VERSION_BW1WCI
+	Smoke = LH3DSprite::Create(PETIT_NAVIRE_SMOKE_COUNT, true);
+	if (Type == PETIT_NAVIRE_TYPE_SAIL_AWAY || Type == PETIT_NAVIRE_TYPE_BOAT_ARRIVAL)
+	{
+		for (int i = 0; i < PETIT_NAVIRE_SMOKE_COUNT; i++)
+		{
+			Smoke[i].SetMaterial(g_smoke_mat);
+			Smoke[i].SetRotation(PI_F + QUARTER_PI_F);
+			Smoke[i].SetHorizontal();
+			Smoke[i].SetOffset(PETIT_NAVIRE_SMOKE_FRAME);
+			SmokeTimes[i] = (i * PETIT_NAVIRE_SMOKE_PERIOD) / PETIT_NAVIRE_SMOKE_COUNT;
+		}
+	}
+#endif
 	LastFrame = 0;
 }
 
@@ -1319,7 +1525,11 @@ PetitNavire::~PetitNavire()
 	{
 		LaunchAnim->Release();
 		SailAwayAnim->Release();
-		memset(&LaunchAnim, 0, PETIT_NAVIRE_ANIM_COUNT * sizeof(LH3DAnim*));
+#ifdef VERSION_BW1WCI
+		BoatLaunchAnim->Release();
+		BoatCrashAnim->Release();
+#endif
+		memset(&LaunchAnim, 0, offsetof(PetitNavire, Frame));
 		if (Shadow != NULL)
 		{
 			Shadow->Release();
@@ -1348,7 +1558,6 @@ PetitNavire::~PetitNavire()
 		Current = NULL;
 	}
 }
-#endif
 
 void CopyBlockComputerSymbol(LH3DSurfDesc* surface, long symbol, long block)
 {
@@ -1419,3 +1628,202 @@ void PlayerSymbol::UpdateComputerSumbol(int player_number, int symbol)
 	}
 	SymbolsTexture->Unlock();
 }
+
+#ifdef VERSION_BW1WCI
+AndyEye::AndyEye()
+{
+	if (Material == NULL)
+	{
+		Material = LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA_NZ,
+		                                      LH3DTexture::Create(ANDY_EYE_TEXTURE_PATH, 0x41, -1, NULL));
+		Material->Flags |= LH3DMaterial::FLAG_DOUBLE_SIDED;
+	}
+	Timer = 0;
+	Active = true;
+	Sprites = LH3DSprite::Create(ANDY_EYE_SPRITE_COUNT, true);
+	for (int i = 0; i < ANDY_EYE_SPRITE_COUNT; i++)
+	{
+		Sprites[i].SetMaterial(Material);
+		Sprites[i].FramesPerRow = 2;
+		Sprites[i].SetOffset(i);
+	}
+	ZoomAmount = 0.0f;
+	Zoom = false;
+}
+
+void AndyEye::Release()
+{
+	if (Sprites != NULL)
+	{
+		Sprites->Release();
+		Sprites = NULL;
+	}
+	delete this;
+}
+
+void AndyEye::Draw()
+{
+	if (!Active)
+	{
+		return;
+	}
+	float nearClipping = LH3DTech::GetNearClipping();
+	LH3DTech::SetNearClipping(ANDY_EYE_NEAR_CLIPPING);
+	LH3DTech::UpdateCamera(LHPoint(100.0f, 100.0f, 100.0f), LHPoint(110.0f, 100.0f, 100.0f));
+	if (Zoom)
+	{
+		ZoomAmount += LH3DTech::GetGameTimeInc() / ANDY_EYE_ZOOM_TIME;
+		if (ZoomAmount > 1.0f)
+		{
+			ZoomAmount = 1.0f;
+		}
+	}
+	LHPoint pos = LHPoint(LH3DTech::GetCameraTarget());
+	pos -= LHPoint(LH3DTech::GetCameraPosition());
+	pos.SetLength(LH3DTech::GetNearClipping() + 0.1f);
+	pos += LHPoint(LH3DTech::GetCameraPosition());
+	Timer += LH3DTech::GetGameTimeInc();
+	float size = (ZoomAmount * 32.0f + 16.0f) * 0.005f;
+	if (Timer > ANDY_EYE_PERIOD)
+	{
+		Timer &= ANDY_EYE_PERIOD;
+	}
+	float angle = (float)cos((Timer / (float)ANDY_EYE_PERIOD) * TWO_PI) * (size * 0.01f);
+	for (int i = 0; i < ANDY_EYE_SPRITE_COUNT; i++)
+	{
+		Sprites[i].SetSize(size);
+		Sprites[i].pos.Set(pos);
+		if (i == 1)
+		{
+			LHPoint* eyePos = &Sprites[1].pos;
+			eyePos->z += angle * 180.0f;
+			Sprites[1].SetSize(size * 2.3f);
+			Sprites[1].SetRotation(angle);
+		}
+		Sprites[i].Draw();
+	}
+	Timer += LH3DTech::GetGameTimeInc();
+	LH3DTech::SetNearClipping(nearClipping);
+	LH3DTech::UpdateCamera(*LH3DTech::GetCameraPosition(), *LH3DTech::GetCameraTarget());
+}
+
+BlurryAndy::BlurryAndy()
+{
+	Sprites = LH3DSprite::Create(BLURRY_ANDY_SPRITE_COUNT, true);
+	CreateTimer = 0;
+	static LH3DMaterial* material = NULL;
+	if (material == NULL)
+	{
+		material = LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA_ADDITIF_NZ,
+		                                      LH3DTexture::Create(BLURRY_ANDY_TEXTURE_PATH, 0x41, -1, NULL));
+	}
+	for (int i = 0; i < BLURRY_ANDY_SPRITE_COUNT; i++)
+	{
+		Active[i] = false;
+		Times[i] = 0;
+		Angles[i] = 0.0f;
+		Sprites[i].SetMaterial(material);
+		Sprites[i].SetOffset(58);
+		Angles[i] = Random(0.0f, TWO_PI);
+	}
+}
+
+BlurryAndy::~BlurryAndy()
+{
+	if (Sprites != NULL)
+	{
+		Sprites->Release();
+	}
+	Sprites = NULL;
+}
+
+void BlurryAndy::Init(long index, LHPoint* pos, float size)
+{
+	float spread = Size * 0.1f;
+	if (index < BLURRY_ANDY_FIXED_SPRITE_COUNT)
+	{
+		Times[index] = BLURRY_ANDY_LIFETIME / 2;
+		spread = 0.0f;
+	}
+	else
+	{
+		Times[index] = 0;
+	}
+	Active[index] = true;
+	Sprites[index].pos.Set(*pos);
+	Sprites[index].pos += LHPoint(Random(-spread, spread), Random(-spread, spread), Random(-spread, spread));
+}
+
+void BlurryAndy::Draw(long index)
+{
+	if (index > BLURRY_ANDY_FIXED_SPRITE_COUNT - 1)
+	{
+		Times[index] += LH3DTech::GetGameTimeInc();
+	}
+	long time = Times[index];
+	if (time > BLURRY_ANDY_LIFETIME)
+	{
+		Active[index] = false;
+		return;
+	}
+	float t = time / (float)BLURRY_ANDY_LIFETIME;
+	float fade;
+	if (time > BLURRY_ANDY_LIFETIME / 2)
+	{
+		fade = (BLURRY_ANDY_LIFETIME - time) / (BLURRY_ANDY_LIFETIME / 2.0f);
+	}
+	else
+	{
+		fade = 1.0f - (BLURRY_ANDY_LIFETIME / 2 - time) / (BLURRY_ANDY_LIFETIME / 2.0f);
+	}
+	static int maxAlpha = 50;
+	int        alpha = (int)(fade * maxAlpha);
+	if (index < BLURRY_ANDY_FIXED_SPRITE_COUNT)
+	{
+		alpha = 100;
+	}
+	*(uint32_t*)&Sprites[index].colour = alpha << 24 | 0xffffff;
+	Sprites[index].SetSize((t * 0.1f + 0.3f) * Size);
+	Sprites[index].SetRotation(Angles[index] + t);
+	Sprites[index].AddDrawing();
+}
+
+void BlurryAndy::CreateOne(LHPoint* pos, float size)
+{
+	Size = size;
+	long     i = BLURRY_ANDY_FIXED_SPRITE_COUNT;
+	long     best = -1;
+	bool32_t searching = true;
+	for (; searching && i < BLURRY_ANDY_SPRITE_COUNT; i++)
+	{
+		if (!Active[i])
+		{
+			searching = false;
+			best = i;
+		}
+		else if (best == -1)
+		{
+			best = i;
+		}
+		else if (Times[best] < Times[i])
+		{
+			best = i;
+		}
+	}
+	if (best != -1)
+	{
+		Init(best, pos, size);
+	}
+}
+
+void BlurryAndy::DrawAll()
+{
+	for (int i = 0; i < BLURRY_ANDY_SPRITE_COUNT; i++)
+	{
+		if (Active[i])
+		{
+			Draw(i);
+		}
+	}
+}
+#endif

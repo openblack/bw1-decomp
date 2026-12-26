@@ -28,7 +28,7 @@ struct LH3DSprite;
 class Intro
 {
 public:
-	// BW1W120 00d19c94
+	// BW1W120 00d19c94 BW1M119 01b1de5c
 	static bool32_t HandAnimFinished;
 	// BW1W120 00bf2af4 BW1M119 019792e8
 	static float HandScale;
@@ -72,37 +72,34 @@ public:
 // BW1W120 00d19c34 BW1M119 01b1dfb0
 extern bool32_t IntroActive;
 
-#ifdef VERSION_BW1WCI
-enum PETIT_NAVIRE_TYPE
-{
-	PETIT_NAVIRE_TYPE_BOAT_LAUNCH = 11,
-	PETIT_NAVIRE_TYPE_BOAT_CRASH = 12,
-	PETIT_NAVIRE_TYPE_BOAT_CRASH2 = 13,
-};
-#else
 enum PETIT_NAVIRE_TYPE
 {
 	PETIT_NAVIRE_TYPE_LAUNCH = 0,
 	PETIT_NAVIRE_TYPE_SAIL_AWAY = 1,
-};
+#ifdef VERSION_BW1WCI
+	PETIT_NAVIRE_TYPE_BOAT_ARRIVAL = 2,
+	PETIT_NAVIRE_TYPE_BOAT_LAUNCH = 11,
+	PETIT_NAVIRE_TYPE_BOAT_CRASH = 12,
+	PETIT_NAVIRE_TYPE_BOAT_CRASH2 = 13,
 #endif
+};
 
 #define PETIT_NAVIRE_SAILOR_ANIM_COUNT 3
-#define PETIT_NAVIRE_ANIM_COUNT        (PETIT_NAVIRE_SAILOR_ANIM_COUNT + 6)
 #define PETIT_NAVIRE_SMOKE_COUNT       5
 
 #define PETIT_NAVIRE_LAUNCH_ANIM_PATH    INTRO_MISC_PATH "Boat1.anm"
 #define PETIT_NAVIRE_SAIL_AWAY_ANIM_PATH INTRO_MISC_PATH "Boat2.anm"
+#ifdef VERSION_BW1WCI
+#define PETIT_NAVIRE_BOAT_LAUNCH_ANIM_PATH INTRO_MISC_PATH "Boat3.anm"
+#define PETIT_NAVIRE_BOAT_CRASH_ANIM_PATH  INTRO_MISC_PATH "Boat4.anm"
+#define PETIT_NAVIRE_BOAT_CRASH2_ANIM_PATH INTRO_MISC_PATH "Boat5.anm"
+#endif
 
 #define PETIT_NAVIRE_PUSH_TIME               3000
 #define PETIT_NAVIRE_LAUNCH_END_FRAMES       400
 #define PETIT_NAVIRE_SAIL_AWAY_TIME          60000
 #define PETIT_NAVIRE_SAIL_SPEED              5.0f
 #define PETIT_NAVIRE_MILLISECONDS_PER_SECOND 1000.0f
-#define PETIT_NAVIRE_SMOKE_INTERVAL          200
-#define PETIT_NAVIRE_SPLASH_SMOKE_START      3900
-#define PETIT_NAVIRE_SPLASH_SMOKE_END        6500
-#define PETIT_NAVIRE_DUST_SMOKE_START        1130
 #define PETIT_NAVIRE_SMOKE_PUFF_COUNT        2
 #define PETIT_NAVIRE_SAILOR_COUNT            5
 #define PETIT_NAVIRE_SAILOR_RELEASE_FRAME    850
@@ -118,40 +115,37 @@ public:
 	// BW1WCI 00d97f4c BW1MCI119 01bb6c38
 	static PetitNavire* Current;
 
-#ifndef VERSION_BW1WCI
-	LH3DAnim*          LaunchAnim;                                  /* 0x00 */
-	LH3DAnim*          SailAwayAnim;                                /* 0x04 */
-	LH3DAnim*          PushAnim;                                    /* 0x08 */
-	LH3DAnim*          SailorAnims[PETIT_NAVIRE_SAILOR_ANIM_COUNT]; /* 0x0c */
-	LH3DAnim*          TitanicAnim;                                 /* 0x18 */
-	LH3DAnim*          SittingAnim;                                 /* 0x1c */
-	LH3DAnim*          ScrubbingAnim;                               /* 0x20 */
-	long               Frame;                                       /* 0x24 */
-	LH3DObject*        Boat;                                        /* 0x28 */
-	LH3DDynamicShadow* Shadow;                                      /* 0x2c */
-	long               Type;                                        /* 0x30 */
-	long               Timer;                                       /* 0x34 */
-	long               SmokeTimer;                                  /* 0x38 */
-	LH3DObject*        Sailor;                                      /* 0x3c */
-	LH3DObject*        Cow;                                         /* 0x40 */
-	LH3DObject*        GrainPile;                                   /* 0x44 */
-	bool32_t           Pushing;                                     /* 0x48 */
-	LH3DSprite*        Smoke;                                       /* 0x4c */
-	long               SmokeTimes[PETIT_NAVIRE_SMOKE_COUNT];        /* 0x50 */
-	long               LastFrame;                                   /* 0x64 */
+	LH3DAnim* LaunchAnim;                                  /* 0x00 */
+	LH3DAnim* SailAwayAnim;                                /* 0x04 */
+	LH3DAnim* PushAnim;                                    /* 0x08 */
+	LH3DAnim* SailorAnims[PETIT_NAVIRE_SAILOR_ANIM_COUNT]; /* 0x0c */
+	LH3DAnim* TitanicAnim;                                 /* 0x18 */
+	LH3DAnim* SittingAnim;                                 /* 0x1c */
+	LH3DAnim* ScrubbingAnim;                               /* 0x20 */
+#ifdef VERSION_BW1WCI
+	LH3DAnim* BoatLaunchAnim;
+	LH3DAnim* BoatCrashAnim;
+#endif
+	long               Frame;                                /* 0x24 */
+	LH3DObject*        Boat;                                 /* 0x28 */
+	LH3DDynamicShadow* Shadow;                               /* 0x2c */
+	long               Type;                                 /* 0x30 */
+	long               Timer;                                /* 0x34 */
+	long               SmokeTimer;                           /* 0x38 */
+	LH3DObject*        Sailor;                               /* 0x3c */
+	LH3DObject*        Cow;                                  /* 0x40 */
+	LH3DObject*        GrainPile;                            /* 0x44 */
+	bool32_t           Pushing;                              /* 0x48 */
+	LH3DSprite*        Smoke;                                /* 0x4c */
+	long               SmokeTimes[PETIT_NAVIRE_SMOKE_COUNT]; /* 0x50 */
+	long               LastFrame;                            /* 0x64 */
 
 	// BW1W120 005e1020 BW1M119 01377830
-	PetitNavire(long type);
-	// BW1W120 005e13c0 BW1M119 013776a0
-	~PetitNavire();
-#else
-	uint8_t field_0x0[0x70];
-
 	// BW1WCI 005f68a0 BW1MCI119 0139c630
 	PetitNavire(long type);
+	// BW1W120 005e13c0 BW1M119 013776a0
 	// BW1WCI 005f6cc0 BW1MCI119 0139c460
 	~PetitNavire();
-#endif
 	// BW1W120 005dff20 BW1M119 01379010
 	// BW1WCI 005f53d0 BW1MCI119 0139e170
 	void PreDraw();
@@ -167,15 +161,24 @@ static_assert(sizeof(PetitNavire) == 0x68, "Data type is of wrong size");
 #ifdef VERSION_BW1WCI
 static_assert(sizeof(PetitNavire) == 0x70, "Data type is of wrong size");
 
+#define ANDY_EYE_TEXTURE_PATH  ".\\Data\\Textures\\AndyEye.raw"
+#define ANDY_EYE_SPRITE_COUNT  3
+#define ANDY_EYE_NEAR_CLIPPING 0.01f
+#define ANDY_EYE_ZOOM_TIME     7000.0f
+#define ANDY_EYE_PERIOD        0x3fff
+
 class AndyEye
 {
 public:
 	// BW1WCI 00d97f54 BW1MCI119 01bb6c04
 	static AndyEye* Current;
 
-	uint8_t field_0x0[0x14];
-	bool    Zoom;
-	uint8_t field_0x15[0x3];
+	LH3DMaterial* Material;   /* 0x0 */
+	LH3DSprite*   Sprites;    /* 0x4 */
+	long          Timer;      /* 0x8 */
+	bool32_t      Active;     /* 0xc */
+	float         ZoomAmount; /* 0x10 */
+	bool          Zoom;       /* 0x14 */
 
 	// BW1WCI 005f6f30 BW1MCI119 0139bf10
 	AndyEye();
@@ -185,6 +188,36 @@ public:
 	void Draw();
 };
 static_assert(sizeof(AndyEye) == 0x18, "Data type is of wrong size");
+
+#define BLURRY_ANDY_TEXTURE_PATH       ".\\Data\\Textures\\misc0.raw"
+#define BLURRY_ANDY_SPRITE_COUNT       60
+#define BLURRY_ANDY_FIXED_SPRITE_COUNT 2
+#define BLURRY_ANDY_LIFETIME           1000
+
+class BlurryAndy
+{
+public:
+	LH3DSprite* Sprites;                          /* 0x0 */
+	bool32_t    Active[BLURRY_ANDY_SPRITE_COUNT]; /* 0x4 */
+	long        Times[BLURRY_ANDY_SPRITE_COUNT];  /* 0xf4 */
+	float       Angles[BLURRY_ANDY_SPRITE_COUNT]; /* 0x1e4 */
+	float       Size;                             /* 0x2d4 */
+	long        CreateTimer;                      /* 0x2d8 */
+
+	// BW1WCI 005f7340 BW1MCI119 0139b9b0
+	BlurryAndy();
+	// BW1WCI 005f73e0 BW1MCI119 0139b910
+	~BlurryAndy();
+	// BW1WCI 005f7400 BW1MCI119 0139b7c0
+	void Init(long index, LHPoint* pos, float size);
+	// BW1WCI 005f74c0 BW1MCI119 0139b5b0
+	void Draw(long index);
+	// BW1WCI 005f75d0 BW1MCI119 0139b4d0
+	void CreateOne(LHPoint* pos, float size);
+	// BW1WCI 005f7640 BW1MCI119 0139b430
+	void DrawAll();
+};
+static_assert(sizeof(BlurryAndy) == 0x2dc, "Data type is of wrong size");
 #endif
 
 #endif /* BW1_DECOMP_INTRO_INCLUDED_H */

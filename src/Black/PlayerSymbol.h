@@ -35,15 +35,15 @@ struct LH3DTexture;
 class PlayerSymbol
 {
 public:
-	// BW1W120 00d19c38
+	// BW1W120 00d19c38 BW1M119 01b1df58
 	static LH3DTexture* TattooTexture;
-	// BW1W120 00d19c3c
+	// BW1W120 00d19c3c BW1M119 01b1df54
 	static LH3DTexture* SymbolsTexture;
-	// BW1W120 00d19c40
+	// BW1W120 00d19c40 BW1M119 01b1df50
 	static LH3DTexture* OriginalTattooTexture;
-	// BW1W120 00d19c44
+	// BW1W120 00d19c44 BW1M119 01b1df4c
 	static int NumUserSymbols;
-	// BW1W120 00d19c48
+	// BW1W120 00d19c48 BW1M119 01b1df5c
 	static uint8_t* UserSymbols[];
 
 	// BW1W120 005de5e0 BW1M119 0137b600

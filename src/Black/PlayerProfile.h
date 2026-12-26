@@ -30,7 +30,7 @@ enum PLAYER_PROFILE_USER_DATA_FLAG
 
 struct PlayerProfile
 {
-	// BW1W120 00d4bd38
+	// BW1W120 00d4bd38 BW1M119 01b46164
 	static PlayerProfile Profile;
 	wchar_t              CreatureName[0x100];   /* 0x0 */
 	wchar_t              CurrentProfile[0x100]; /* 0x200 */
