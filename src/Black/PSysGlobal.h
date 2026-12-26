@@ -89,8 +89,6 @@ public:
 	static bool32_t RunGameLoop;
 	// BW1W120 00c029f4 BW1M119 0198a934
 	static bool32_t RunDrawLoop;
-	// BW1W120 00c029f8 BW1M119 null
-	static bool32_t ProcessUtilityPSys;
 	// BW1W120 00c029fc BW1M119 0198a938
 	static bool32_t ProcessFire;
 	// BW1W120 00c02a00 BW1M119 0198a93c

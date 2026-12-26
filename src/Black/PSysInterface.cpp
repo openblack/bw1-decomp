@@ -80,7 +80,6 @@ bool32_t PSysGlobal::ProcessObjectArcs = true;
 bool32_t PSysGlobal::ExplosionsDestroyObjects = true;
 bool32_t PSysGlobal::RunGameLoop = true;
 bool32_t PSysGlobal::RunDrawLoop = true;
-bool32_t PSysGlobal::ProcessUtilityPSys = true;
 bool32_t PSysGlobal::ProcessFire = true;
 bool32_t PSysGlobal::ProcessManaPath = true;
 bool32_t PSysGlobal::ProcessGesture = true;
