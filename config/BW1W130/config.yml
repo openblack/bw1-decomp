@@ -1743,6 +1743,84 @@ add_relocations:
   - source: 0x00512CE3
     type: x86_rel32
     target: '?MoveFromObjectToObject@FireEffect@@SAXPAVObject@@0@Z'
+# AnimEdit::PrssKey's absolute operands and its two-level switch table (dtk leaves them unrelocated).
+  - source: 0x005212A4
+    type: x86_abs32
+    target: '??_C@_0CG@EJJA@D?3?2Work?2Games?2dd?2Black?2EditorAni@'
+  - source: 0x0052135B
+    type: x86_abs32
+    target: '?g_game@GGame@@2PAV1@A'
+  - source: 0x00521387
+    type: x86_abs32
+    target: '?g_game@GGame@@2PAV1@A'
+  - source: 0x0052139D
+    type: x86_abs32
+    target: '__real@4@4000c90fdb0000000000'
+  - source: 0x005213AB
+    type: x86_abs32
+    target: '?g_game@GGame@@2PAV1@A'
+  - source: 0x005213C8
+    type: x86_abs32
+    target: '__real@4@3fffc90fdb0000000000'
+  - source: 0x005213D6
+    type: x86_abs32
+    target: '?g_game@GGame@@2PAV1@A'
+  - source: 0x005213F3
+    type: x86_abs32
+    target: '__real@4@3fffc90fdb0000000000'
+  - source: 0x00521408
+    type: x86_abs32
+    target: '?g_game@GGame@@2PAV1@A'
+  - source: 0x00521424
+    type: x86_abs32
+    target: '?g_game@GGame@@2PAV1@A'
+  - source: 0x00521456
+    type: x86_abs32
+    target: '?g_game@GGame@@2PAV1@A'
+  - source: 0x0052146C
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x4CE
+  - source: 0x00521470
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x316
+  - source: 0x00521474
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x439
+  - source: 0x00521478
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x48F
+  - source: 0x0052147C
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x3E9
+  - source: 0x00521480
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x464
+  - source: 0x00521484
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x67
+  - source: 0x00521488
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x40E
+  - source: 0x0052148C
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x3C3
+  - source: 0x00521490
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x2E2
+  - source: 0x00521494
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x4DF
 # GFeatureInfo::Infos' destructor loop and Feature::GetInfoFromText end at the end of the array, the end of the unit's
 # .bss, not at the next unit's data. GFlowersInfo::Infos' destructor loop starts from its end, not at the guard of
 # GFeatureInfo::Infos.

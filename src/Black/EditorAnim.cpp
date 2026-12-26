@@ -51,8 +51,18 @@ Prss* AnimEdit::ProcessTurn()
 		FrameCount = 0;
 		FrameTime = 0;
 	}
-	Creature->CycleTime[0] = Anim->Cyclic ? KeyIndex * Anim->Duration / Anim->FrameCount
-	                                      : KeyIndex * Anim->Duration / (Anim->FrameCount - 1);
+	long time;
+	if (Anim->Cyclic)
+	{
+		time = KeyIndex * Anim->Duration;
+		time /= Anim->FrameCount;
+	}
+	else
+	{
+		time = KeyIndex * Anim->Duration;
+		time /= Anim->FrameCount - 1;
+	}
+	Creature->CycleTime[0] = time;
 	ProcessSubProcess();
 	if (DragAxis != ANIM_EDIT_DRAG_AXIS_NONE)
 	{
@@ -113,8 +123,9 @@ Prss* AnimEdit::ProcessTurn()
 						else
 						{
 							LHPoint* original = &UndoStack[0]->frames[KeyIndex]->Positions[FindBone(i, Mode)];
-							float    distance = Creature->MeshSize * delta / ANIM_EDIT_DRAG_PIXELS;
-							LHPoint  offset;
+							float    distance = Creature->MeshSize;
+							distance *= delta / ANIM_EDIT_DRAG_PIXELS;
+							LHPoint offset;
 							switch (DragAxis)
 							{
 							case ANIM_EDIT_DRAG_AXIS_X:
@@ -128,7 +139,7 @@ Prss* AnimEdit::ProcessTurn()
 								break;
 							}
 							LHPoint* position = &Anim->frames[KeyIndex]->Positions[FindBone(i, Mode)];
-							*position = *original;
+							position->Set(*original);
 							*position += offset;
 						}
 					}

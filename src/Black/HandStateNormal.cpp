@@ -8,6 +8,7 @@
 #include <Lionhead/LH3DLib/development/LH3DAnim.h>      /* For struct LH3DAnim */
 #include <Lionhead/LH3DLib/development/LH3DIsland.h>    /* For LH3DIsland */
 #include <Lionhead/LH3DLib/development/LH3DMath.h>      /* For SquareRoot */
+#include <Lionhead/LH3DLib/development/LH3DMesh.h>      /* For struct LH3DMesh */
 #include <Lionhead/LH3DLib/development/LH3DTech.h>      /* For LH3DTech::g_delta_time */
 #include <Lionhead/LH3DLib/development/LHMatrix.h>      /* For struct LHMatrix */
 #include <Lionhead/LH3DLib/development/MeshIntersect.h> /* For struct MeshIntersect */
@@ -32,13 +33,14 @@
 #include "SpellIcon.h"        /* For SpellIcon */
 #include "Utils.h"            /* For GUtils */
 
+// BW1W120 00d14048 BW1M119 null
 static int Unused = 0;
 
-// BW1W120 00d13f30
+// BW1W120 00d13f30 BW1M119 01b19ec0
 extern LHPoint HandLandPos;
-// BW1W120 00d13f3c
+// BW1W120 00d13f3c BW1M119 01b19ecc
 extern int GiveToCreatureTimeLeft;
-// BW1W120 00d13f4c
+// BW1W120 00d13f4c BW1M119 01b19ebc
 extern float HeldObjectHeight;
 
 HandStateNormal::HandStateNormal(CHand* hand) : HandState(hand)
@@ -51,10 +53,14 @@ bool HandStateNormal::AllowCameraTricons()
 	return true;
 }
 
+// BW1W120 00d13fb0 BW1M119 01b19f1c
 static Zoomer3d UpZoomer;
-static Zoomer   DistanceFromViewZoomer;
-LHPoint         FightIntersectionPos;
-bool32_t        FightIntersectionPosPending = false;
+// BW1W120 00d13f80 BW1M119 01b19eec
+static Zoomer DistanceFromViewZoomer;
+// BW1W120 00d13f70 BW1M119 01b19edc
+LHPoint FightIntersectionPos;
+// BW1W120 00d1404c BW1M119 01b19ee8
+bool32_t FightIntersectionPosPending = false;
 
 void HandStateNormal::Enter()
 {
@@ -65,11 +71,13 @@ void HandStateNormal::Enter()
 	DistanceFromViewZoomer.SetPosition(Hand->DistanceFromView);
 }
 
+// BW1W120 00d13f60 BW1M119 01b19ed0
 LHPoint HandUp;
 
 void ObtainRequiredHandPosition(CHand* hand, float dt, float tilt, float& unused, LHPoint& hand_pos, LHPoint& up,
                                 int& anim, bool use_camera_tricons, bool keep_clear_of_land)
 {
+	// BW1W120 00bf01cc BW1M119 01974924
 	static bool32_t firstTime = true;
 
 	if (firstTime)
@@ -338,12 +346,36 @@ void ObtainRequiredHandPosition(CHand* hand, float dt, float tilt, float& unused
 		normal.Normalize();
 	}
 
+#ifdef VERSION_BW1WCI
+	float distance;
+	if (leashInteract)
+	{
+		distance = (cameraPos - pos).GetNorme() - distanceOffset;
+	}
+	else if (bubble != NULL)
+	{
+		distance = gameInterface->GetHandRenderCollide().GetBubbleDistance();
+	}
+	else if (object != NULL && object->Game3dObject != NULL &&
+	         object->Game3dObject->GetMesh() == LH3DMesh::GetPackedMesh(MSH_B_CREATURE_DOJO))
+	{
+		distance = gameInterface->GetHandRenderCollide().ObjectDistance;
+	}
+	else
+	{
+		distance = (cameraPos - pos).GetNorme() - distanceOffset;
+	}
+#else
 	float distance = leashInteract    ? (cameraPos - pos).GetNorme() - distanceOffset
 	                 : bubble != NULL ? gameInterface->GetHandRenderCollide().GetBubbleDistance()
 	                                  : (cameraPos - pos).GetNorme() - distanceOffset;
+#endif
 
+	// BW1W120 00bf01d0 BW1M119 016d49cc
 	static float normalZoomTime = 0.28f;
+	// BW1W120 00bf01d4 BW1M119 016d49c4
 	static float fightZoomTime = 2.0f;
+	// BW1W120 00bf01d8 BW1M119 016d49bc
 	static float approachZoomTime = 0.1f;
 
 	double currentDistance = DistanceFromViewZoomer.GetCurrentValue();
@@ -407,7 +439,7 @@ void ObtainRequiredHandPosition(CHand* hand, float dt, float tilt, float& unused
 	{
 		UpZoomer.SetDestinationWithTime(normal, 0.4f);
 	}
-	UpZoomer.Update(LH3DTech::g_delta_time / 1000.0f);
+	UpZoomer.Update(LH3DTech::GetDeltaTime() / 1000.0f);
 
 	up = UpZoomer.GetCurrentValue();
 	up.Normalize();

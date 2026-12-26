@@ -843,6 +843,84 @@ add_relocations:
   - source: 0x0050EBC3
     type: x86_rel32
     target: '?MoveFromObjectToObject@FireEffect@@SAXPAVObject@@0@Z'
+# AnimEdit::PrssKey's absolute operands and its two-level switch table (dtk leaves them unrelocated).
+  - source: 0x0051C24C
+    type: x86_abs32
+    target: '??_C@_0BM@IPHE@C?3?2dev?2Black?2EditorAnim?4cpp?$AA@'
+  - source: 0x0051C303
+    type: x86_abs32
+    target: '?g_game@GGame@@2PAV1@A'
+  - source: 0x0051C32F
+    type: x86_abs32
+    target: '?g_game@GGame@@2PAV1@A'
+  - source: 0x0051C345
+    type: x86_abs32
+    target: '__real@4@4000c90fdb0000000000'
+  - source: 0x0051C353
+    type: x86_abs32
+    target: '?g_game@GGame@@2PAV1@A'
+  - source: 0x0051C370
+    type: x86_abs32
+    target: '__real@4@3fffc90fdb0000000000'
+  - source: 0x0051C37E
+    type: x86_abs32
+    target: '?g_game@GGame@@2PAV1@A'
+  - source: 0x0051C39B
+    type: x86_abs32
+    target: '__real@4@3fffc90fdb0000000000'
+  - source: 0x0051C3B0
+    type: x86_abs32
+    target: '?g_game@GGame@@2PAV1@A'
+  - source: 0x0051C3CC
+    type: x86_abs32
+    target: '?g_game@GGame@@2PAV1@A'
+  - source: 0x0051C3FE
+    type: x86_abs32
+    target: '?g_game@GGame@@2PAV1@A'
+  - source: 0x0051C414
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x4C6
+  - source: 0x0051C418
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x30E
+  - source: 0x0051C41C
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x431
+  - source: 0x0051C420
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x487
+  - source: 0x0051C424
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x3E1
+  - source: 0x0051C428
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x45C
+  - source: 0x0051C42C
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x67
+  - source: 0x0051C430
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x406
+  - source: 0x0051C434
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x3BB
+  - source: 0x0051C438
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x2DA
+  - source: 0x0051C43C
+    type: x86_abs32
+    target: '?PrssKey@AnimEdit@@UAEXW4LH_KEY@@G@Z'
+    addend: 0x4D7
 # EditorHug: references from code no function symbol covers.
   - source: 0x0051D11D
     type: x86_abs32

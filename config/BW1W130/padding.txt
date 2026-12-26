@@ -2011,6 +2011,14 @@
 0x005189D7 jmp_run 0x005189B4  # DialogBoxOptions
 0x00518B63 copy_run 0x005189D7  # DialogBoxSaveMessage
 0x00518D2B call_rel32 0x00403C49  # DialogBoxSaveMessage
+0x0051FE23 padding_bytes 84ea1f008bcee85d93ffff5ec3  # Black/EditorAnim.cpp
+0x0051FE4B call_rel32 0x00403C49  # Black/EditorAnim.cpp
+0x00520E26 padding_bytes 05e872d400ffffffffc3  # Black/EditorAnim.cpp
+0x00520EA3 padding_bytes c4285f5e5d5b81c490000000c3  # Black/EditorAnim.cpp
+0x00520F68 padding_bytes 440200005f5e5bc3  # Black/EditorAnim.cpp
+0x00521646 padding_bytes 1e64320083c4085f5ec3  # Black/EditorAnim.cpp
+0x00521D35 padding_bytes 003b481c7ccfe906f9ffff  # Black/EditorAnim.cpp
+0x00521EE4 padding_bytes 33b40f008986e40600005ec3  # Black/EditorAnim.cpp
 0x00522003 padding_bytes 00000083c6044b75de5f5e5bc3  # EditorHug
 0x00522CCB call_rel32 0x00403C49  # Black/EditorIcon.cpp
 0x00522DB2 padding_bytes d78d00e87b0000008be90bffffff  # Black/EditorIcon.cpp
