@@ -52,7 +52,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from decomp_binary import Coff  # noqa: E402
-from decomp_common import ROOT, load_project, resolve_unit  # noqa: E402
+from decomp_common import ROOT, compiler_object_path, load_project, resolve_unit  # noqa: E402
 
 IMAGE_SCN_LNK_COMDAT = 0x1000
 SELECTIONS = {1: "NODUPLICATES", 2: "ANY", 3: "SAME_SIZE", 4: "EXACT_MATCH", 5: "ASSOCIATIVE", 6: "LARGEST"}
@@ -161,7 +161,7 @@ def where(units, project, summary, limit):
         image = images.setdefault(config_dir, Image(config_dir))
         source = entry["metadata"]["source_path"]
         split_unit = source[len("src/"):] if source.startswith("src/") else source
-        compiled = functions(ROOT / entry["base_path"])
+        compiled = functions(ROOT / compiler_object_path(entry))
         target = defined_names(ROOT / entry["target_path"])
         extra = [name for name in compiled if name not in target]
         kept = collections.Counter()
@@ -294,9 +294,9 @@ def class_runs(names):
 def order(units, base, runs):
     print(f"{'unit':40} {'.text':>11} {'.bss':>7} {'RTTI':>7} {'CRT':>7}  ctype guard (target/ours)")
     for entry in units:
-        compiled_path = ROOT / entry["base_path"]
+        compiled_path = ROOT / compiler_object_path(entry)
         if base:
-            compiled_path = Path(base) / Path(entry["base_path"]).name
+            compiled_path = Path(base) / compiled_path.name
         if not compiled_path.is_file():
             continue
         target, target_guard = emission_order(ROOT / entry["target_path"])
@@ -442,7 +442,7 @@ def main():
     if args.command == "order":
         if args.prefix:
             units = [unit for unit in project["units"] if unit["name"].startswith(args.prefix)
-                     and unit.get("base_path") and unit.get("target_path")]
+                     and compiler_object_path(unit) and unit.get("target_path")]
         else:
             units = [resolve_unit(unit=args.unit, source=args.source)]
         order(units, args.base, args.runs)
@@ -453,7 +453,7 @@ def main():
     else:
         units = [resolve_unit(unit=args.unit, source=args.source)]
     missing = [unit["name"] for unit in units
-               if not (ROOT / unit.get("base_path", "")).is_file() or not (ROOT / unit["target_path"]).is_file()]
+               if not (ROOT / (compiler_object_path(unit) or "")).is_file() or not (ROOT / unit["target_path"]).is_file()]
     if missing:
         print("missing objects (run ninja first): " + ", ".join(missing), file=sys.stderr)
         return 1

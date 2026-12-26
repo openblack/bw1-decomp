@@ -98,8 +98,8 @@ LHDialog/lib/msvcrtd/cinitexe.obj:
 	.CRT$XIZ    start:0x1001B524 end:0x1001B528
 
 LHDialog/link/incremental_padding:
-	.rdata$a    start:0x10019A74 end:0x10019B58 align:4
 	.text$x     start:0x100076E3 end:0x10018750 align:1
+	.rdata$a    start:0x10019A74 end:0x10019B58 align:4
 	.rdata$r    start:0x10019C1C end:0x10019D48
 	.xdata$x    start:0x1001A518 end:0x1001A6F0
 	.CRT$XCA    start:0x1001B004 end:0x1001B104
