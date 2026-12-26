@@ -32,7 +32,7 @@ public:
 
 	// Static data
 
-	// BW1W120 00cd01e0
+	// BW1W120 00cd01e0 BW1M119 01b13a30
 	static GFootballPositionInfo Infos[FOOTBALL_POSITION_INFO_LAST];
 
 	// Static methods
@@ -48,16 +48,23 @@ public:
 class GPFootballPositionInfo : public GBaseInfo
 {
 public:
-	uint8_t field_0x10[0x14];
+	float    XOffset;
+	float    ZOffset;
+	uint8_t  field_0x18[0x8];
+	uint32_t Side;
 
 	// Override methods
 
 	// BW1W120 00643690 BW1M119 0111afb0
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& num_infos)
+	{
+		num_infos = ARRAY_SIZE(Infos);
+		return GetInfo();
+	}
 
 	// Static data
 
-	// BW1W120 00d46c10
+	// BW1W120 00d46c10 BW1M119 01a1fd0c
 	static GPFootballPositionInfo Infos[PFOOTBALL_POSITION_INFO_LAST];
 
 	// Static methods
@@ -66,7 +73,7 @@ public:
 	static GPFootballPositionInfo* GetInfo() { return Infos; }
 
 	// TODO(#377): The original declared this class in PFootball.h.
-	INFO_DATA_BLOCK(field_0x10, field_0x10)
+	INFO_DATA_BLOCK(XOffset, Side)
 	INFO_ROOT_LOADERS(24, "PFootball.h")
 };
 
