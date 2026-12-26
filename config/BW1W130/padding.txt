@@ -9343,6 +9343,15 @@
 0x00884DF6 jmp_run 0x00884DC2  # LHIlib
 0x00884E5A jmp_run 0x00884DF6  # LHIlib
 0x00884ECA copy_run 0x00884E5A  # LHIlib
+0x00885082 copy_run 0x00884ECA  # LH3DShadow
+0x00885344 copy_run 0x00885082  # LH3DShadow
+0x00885504 copy_run 0x00885344  # LH3DShadow
+0x00885729 copy_run 0x00885504  # LH3DShadow
+0x008858EA copy_run 0x00885729  # LH3DShadow
+0x00885B86 copy_run 0x008858EA  # LH3DShadow
+0x00885BB6 jmp_run 0x00885B86  # LH3DShadow
+0x00886097 jmp_run 0x00885BB6  # LH3DShadow
+0x008861C7 copy_run 0x00886097  # LH3DShadow
 0x00886201 copy_run 0x008861C7  # SRTextured
 0x0088686B call_rel32 0x004034F9  # SRTextured
 0x008868CA copy_run 0x0088686B  # SRTextured
