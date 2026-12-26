@@ -24,7 +24,7 @@ public:
 	uint32_t SurfaceType;
 	uint32_t Level;
 	uint32_t Alignment;
-	uint32_t FadeStep;
+	long     FadeStep;
 	uint8_t  Looping : 1;
 	uint8_t  TravelsAtSpeedOfSound : 1;
 	uint8_t  SoftRelease : 1;
