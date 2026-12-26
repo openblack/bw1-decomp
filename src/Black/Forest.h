@@ -152,8 +152,10 @@ public:
 	static Forest* FindClosestForest(const MapCoords& pos, float max_distance, bool32_t empty_only);
 	// BW1W120 00539da0 BW1M119 01027d10
 	void Process();
+#ifndef VERSION_BW1W100
 	// BW1W120 00539d90 BW1M119 null
-	void DebugShowText();
+	void fn_00539D90();
+#endif
 	// BW1W120 0053a7c0 BW1M119 010fa470
 	uint32_t SaveObject(LHOSFile& file, const MapCoords& coords);
 

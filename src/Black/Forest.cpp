@@ -80,7 +80,9 @@ void Forest::ProcessForests()
 	}
 }
 
-void Forest::DebugShowText() {}
+#ifndef VERSION_BW1W100
+void Forest::fn_00539D90() {}
+#endif
 
 void Forest::Process()
 {
