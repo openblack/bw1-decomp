@@ -6,14 +6,13 @@
 #include "GameThingWithPos.h" /* For class GameThingWithPos */
 
 #ifdef VERSION_BW1WCI
+#include "Game.h"                                     /* For class GGame */
 #include <Lionhead/LH3DLib/development/LH3DColor.h>   /* For struct LH3DColor */
 #include <Lionhead/LH3DLib/development/LH3DRender.h>  /* For LH3DRender::g_started_frame, LH3DRender::g_zsorter */
 #include <Lionhead/LH3DLib/development/LH3DTech.h>    /* For LH3DTech::GetValueForZSorter */
 #include <Lionhead/LH3DLib/development/LH3DZSorter.h> /* For LH3DZSorter::NewZObject */
 #include <Lionhead/LH3DLib/development/LHPoint.h>     /* For struct LHPoint */
 #include <Lionhead/LHFile/ver3.0/LHFile.h>            /* For class LHFile */
-
-#include "Game.h" /* For class GGame */
 
 struct LH3DMaterial;
 struct LH3DSprite;
