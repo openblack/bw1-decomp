@@ -71,7 +71,7 @@ Lionhead/LHLog/ver4.0/LHGenLog.cpp:
 Lionhead/LHLog/ver4.0/LHLogProps.cpp:
 	.text       start:0x10003C30 end:0x10006300
 	.text$yd    start:0x10014100 end:0x10014110
-	.rdata      start:0x10018450 end:0x10018644
+	.rdata      start:0x10018450 end:0x10018643
 	.data       start:0x1001DD40 end:0x1001DD48
 	.bss        start:0x10028430 end:0x10028BE0
 
