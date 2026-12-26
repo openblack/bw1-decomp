@@ -13,6 +13,11 @@ public:
 	{
 		IDD = IDD_SYSTEM_SPEC_DIALOG
 	};
+	enum TestMode
+	{
+		SelfTest = 0,
+		InteractiveMode = 1
+	};
 	CString       Memory;
 	CString       OS;
 	CString       Processor;

@@ -2909,7 +2909,7 @@ config.libs = [
             Object(Matching, "Lionhead/LHDialogLib/version_1.0/LHEditDialog.cpp", pch=lhdialog_pch, incremental_dtor_slot=70),
             Object(Matching, "Lionhead/LHDialogLib/version_1.0/LHEditDialogSizable.cpp", pch=lhdialog_pch, incremental_dtor_slot=90),
             Object(Matching, "Lionhead/LHDialogLib/version_1.0/LHProgressDialog.cpp", pch=lhdialog_pch, incremental_dtor_slot=100),
-            Object(NonMatching, "Lionhead/LHDialogLib/version_1.0/LHSystemSpecDialog.cpp", pch=lhdialog_pch),
+            Object(Matching, "Lionhead/LHDialogLib/version_1.0/LHSystemSpecDialog.cpp", pch=lhdialog_pch, incremental_dtor_slot=5),
             Object(Matching, "Lionhead/LHDialogLib/version_1.0/LHSystemSpecSummaryDialog.cpp", pch=lhdialog_pch, incremental_dtor_slot=165),
             Object(NonMatching, "MFC/dllmodul.cpp", cflags=cflags_mfcs42d),
             LibObject(Matching, "msvcrtd", "build\\intel\\xdll_obj\\atonexit.obj", module="LHDialog", progress_category="sdk"),

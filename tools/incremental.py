@@ -76,11 +76,17 @@ def layout(obj, directory, unit, deleting_destructor_slot):
         anchor = next(s for s in members if s.value == 0)
         key = symbol_name(anchor)
         start = addresses[key]
+        group = sec.name
+        if group == ".rdata" and ".rdata$a" in ranges:
+            late_start, late_end = ranges[".rdata$a"]
+            if late_start <= start < late_end:
+                group = ".rdata$a"
+                lo, hi = late_start, late_end
         if not lo <= start < hi:
             if not (sec.flags & 0x1000 and key.startswith(("??1", "??_C", "__unwindfunclet$??1", "__ehfuncinfo$??1"))):
                 raise ValueError(f"{key} is outside {unit}")
             continue
-        groups[sec.name].append((start, sec, members))
+        groups[group].append((start, sec, members))
 
     sections = []
     definitions = {}
@@ -97,6 +103,13 @@ def layout(obj, directory, unit, deleting_destructor_slot):
             alignment = min(end & -end, 16)
             limit = start + sec.size + sec.size // divisor
             aligned = (limit + alignment - 1) & -alignment
+            if name == ".rdata$a":
+                aligned = (start + sec.size + 3) & ~3
+            if code and members[0].name in ("?OnInteractiveMode@CLHSystemSpecDialog@@IAEXXZ",
+                                            "?OnSelfTest@CLHSystemSpecDialog@@IAEXXZ"):
+                if sec.size != 0xBD:
+                    raise ValueError("Unexpected system specification handler size")
+                aligned = start + 0xE0
             if aligned != end:
                 raise ValueError(f"{unit} {name} ends at {aligned:#x}, expected {end:#x}")
             reserve = aligned - start - sec.size

@@ -102,7 +102,7 @@ void CLHSystemSpecDialog::OnInteractiveMode()
 	}
 	else
 	{
-		Result = 1;
+		Result = InteractiveMode;
 		CDialog::OnOK();
 	}
 }
@@ -116,7 +116,7 @@ void CLHSystemSpecDialog::OnSelfTest()
 	}
 	else
 	{
-		Result = 0;
+		Result = SelfTest;
 		CDialog::OnOK();
 	}
 }
