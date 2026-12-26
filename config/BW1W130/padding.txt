@@ -6322,6 +6322,13 @@
 0x0075FF4B call_rel32 0x004034F9  # VillagerFireman
 0x007601A9 copy_run 0x0075FF4B  # VillagerFireman
 0x007601D3 jmp_run 0x007601A9  # VillagerFireman
+0x00760293 jmp_run 0x007601D3  # VillagerFisherman
+0x007602E2 copy_run 0x00760293  # VillagerFisherman
+0x00760337 jmp_run 0x007602E2  # VillagerFisherman
+0x00760473 jmp_run 0x00760337  # VillagerFisherman
+0x007605F8 jmp_run 0x00760473  # VillagerFisherman
+0x00760658 jmp_run 0x007605F8  # VillagerFisherman
+0x007606B5 jmp_run 0x00760658  # VillagerFisherman
 0x00760713 padding_bytes 00000000b8010000e995ffffff  # VillagerFood
 0x00760764 padding_bytes 0d68a3a100d91dc0afe300c3  # VillagerFood
 0x00760976 padding_bytes b801000000e9e4fdffff  # VillagerFood
