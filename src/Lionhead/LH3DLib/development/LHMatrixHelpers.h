@@ -60,6 +60,20 @@ inline void SetBlend(LHMatrix& matrix, const LHMatrix& from, const LHMatrix& to_
 	matrix._43 = LH3D_BLEND2(from._43, to_b._43, to_c._43, t_b, t_c);
 }
 
+#define LHMATRIX_SET_VECTORS(result, x_axis, y_axis, z_axis, position)                                                 \
+	(result)._11 = (x_axis).x;                                                                                         \
+	(result)._12 = (x_axis).y;                                                                                         \
+	(result)._13 = (x_axis).z;                                                                                         \
+	(result)._21 = (y_axis).x;                                                                                         \
+	(result)._22 = (y_axis).y;                                                                                         \
+	(result)._23 = (y_axis).z;                                                                                         \
+	(result)._31 = (z_axis).x;                                                                                         \
+	(result)._32 = (z_axis).y;                                                                                         \
+	(result)._33 = (z_axis).z;                                                                                         \
+	(result)._41 = (position).x;                                                                                       \
+	(result)._42 = (position).y;                                                                                       \
+	(result)._43 = (position).z
+
 // Blends the rotation of from towards to by t into result; result keeps its translation.
 #define LHMATRIX_BLEND_MATRIX_ONLY(result, from, to, t)                                                                \
 	(result)._11 = ((to)._11 - (from)._11) * (t) + (from)._11;                                                         \
