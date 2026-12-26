@@ -17,7 +17,7 @@ from pathlib import Path
 
 import cl6_paths
 from decomp_binary import Coff
-from decomp_common import ROOT, resolve_unit
+from decomp_common import ROOT, compiler_object_path, resolve_unit
 
 REL32 = 0x14
 
@@ -36,8 +36,10 @@ def ninja_command(target):
 
 def compile_command(unit):
     """Return (argv, source, obj) for the unit's base object, as Ninja would run it."""
-    obj = unit["base_path"]
+    obj = compiler_object_path(unit)
     argv = ninja_command(obj)
+    if "&&" in argv:
+        argv = argv[:argv.index("&&")]
     source = next(a for a in argv if a.endswith((".cpp", ".c")) and not a.startswith("/"))
     cl6_map = cl6_paths.launcher_map(argv)
     if cl6_map and cl6_paths.to_checkout(cl6_map, source):

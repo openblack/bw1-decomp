@@ -343,11 +343,11 @@ def pch_sources(records, root):
 def select_edges(edges, root, changed=None, unit=None, source=None, pchs=None):
     if unit or source:
         try:
-            from decomp_common import resolve_unit
+            from decomp_common import compiler_object_path, resolve_unit
         except ModuleNotFoundError as error:
             raise RuntimeError('tools/decomp_common.py is required for --unit/--source selection.') from error
         resolved = resolve_unit(unit=unit, source=source, root=root)
-        base = resolved.get('base_path')
+        base = compiler_object_path(resolved)
         if not base:
             raise ValueError('Selected unit has no buildable base_path')
         selected = [edge for edge in edges if edge.output == canonical(base, root)]

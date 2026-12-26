@@ -787,6 +787,7 @@ cflags_lhdialog = [
     "/GZ",
     "/I", f"build/compilers/{config.linker_version}/include",
     "/I", f"build/compilers/{config.linker_version}/mfc/include",
+    "/I", "include",
     "/DWIN32",
     "/D_DEBUG",
     "/D_WINDOWS",

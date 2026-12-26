@@ -30,6 +30,14 @@ def load_project(root=ROOT) -> dict:
     return project
 
 
+def compiler_object_path(unit):
+    base = unit.get("base_path")
+    source = unit.get("metadata", {}).get("source_path")
+    if base and source and Path(base).name == Path(source).stem + ".incremental.o":
+        return base[:-len(".incremental.o")] + ".o"
+    return base
+
+
 def _source_path(path, root):
     return os.path.normcase(str((Path(root) / str(path).replace("\\", "/")).resolve()))
 
