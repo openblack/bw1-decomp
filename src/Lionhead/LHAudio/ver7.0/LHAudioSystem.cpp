@@ -99,7 +99,7 @@ void LH_AudioSystem::Create()
 #ifdef VERSION_BW1WCI
 	if (RedirectFileAccess)
 	{
-		LHRedirectFileAccess();
+		LHFAR_InitialiseForModule();
 	}
 #endif
 	if (!SystemInstalled)

@@ -3842,6 +3842,15 @@ add_relocations:
     type: x86_abs32
     target: '_jinit_color_converter'
     addend: 0x19d
+# LHFAR_InitialiseForModule reads the import addresses out of its own two mov instructions.
+  - source: 0x008CD0F3
+    type: x86_abs32
+    target: '_LHFAR_InitialiseForModule'
+    addend: 0x1C
+  - source: 0x008CD106
+    type: x86_abs32
+    target: '_LHFAR_InitialiseForModule'
+    addend: 0x2F
 # istream::operator>>(unsigned long&) EH funclet: mov eax, <its exception-state table>.
   - source: 0x008D1621
     type: x86_abs32

@@ -144,7 +144,7 @@ jobs:
       run: python tools/split-gaps.py --check --allow-padding -v BW1W120 -s .bss --range 0xC3C680-0xFAC888
 
     - name: BW1W130 .bss
-      run: python tools/split-gaps.py --check --allow-padding -v BW1W130 -s .bss --range 0xCBD5C0-0x102D9EC --range 0x102DA00-0x102DA48
+      run: python tools/split-gaps.py --check --allow-padding -v BW1W130 -s .bss --range 0xCBD5C0-0x102DA48
 
     - name: BW1WCI .bss
       run: python tools/split-gaps.py --check --allow-padding -v BW1WCI -s .bss --range 0xCAFE40-0xF0CAB0 --range 0xF0CAB8-0xF0CBFC --range 0xF0CC40-0x10313C8
