@@ -118,7 +118,7 @@ Black/AnimalReaction.cpp:
 	.text       start:0x004201C0 end:0x004207C0
 	.rdata      start:0x008C38C8 end:0x008C38D4
 	.CRT$XCU    start:0x00A460D4 end:0x00A460DC align:4
-	.data       start:0x00A49450 end:0x00A49480
+	.data       start:0x00A49450 end:0x00A4947A
 	.bss        start:0x00CD5C58 end:0x00CD5C5C
 
 Black/AnimalSpellWolf.cpp:
@@ -126,7 +126,7 @@ Black/AnimalSpellWolf.cpp:
 	.rdata      start:0x008C38D4 end:0x008C4520
 	.rdata$r    start:0x00A27978 end:0x00A279E8
 	.CRT$XCU    start:0x00A460DC end:0x00A460E4 align:4
-	.data       start:0x00A49480 end:0x00A494D8
+	.data       start:0x00A49480 end:0x00A494D8 align:8
 	.bss        start:0x00CD5C5C end:0x00CD5C60
 
 Black/AnimalTiger.cpp:
@@ -550,14 +550,14 @@ Black/CreatureAnimInfo.cpp:
 	.text       start:0x004C6CB0 end:0x004C6FA0
 	.rdata      start:0x008D4358 end:0x008D4364
 	.CRT$XCU    start:0x00A463C8 end:0x00A463D4 align:4
-	.data       start:0x00A59D2C end:0x00A59D30
+	.data       start:0x00A59D2C end:0x00A59D2F
 	.bss        start:0x00D03600 end:0x00D03608
 
 Black/CreatureAttitudeToCreature.cpp:
 	.text       start:0x004C6FA0 end:0x004C7370
 	.rdata      start:0x008D4364 end:0x008D4378
 	.CRT$XCU    start:0x00A463D4 end:0x00A463E0 align:4
-	.data       start:0x00A59D30 end:0x00A59D68
+	.data       start:0x00A59D30 end:0x00A59D68 align:4
 	.bss        start:0x00D03608 end:0x00D03610
 
 Black/CreatureDecision.cpp:
@@ -1867,7 +1867,7 @@ Black/LivingReaction.cpp:
 	.text       start:0x005F4980 end:0x005F6210
 	.rdata      start:0x00959430 end:0x00959440
 	.CRT$XCU    start:0x00A46E24 end:0x00A46E30 align:4
-	.data       start:0x00C74510 end:0x00C7453C
+	.data       start:0x00C74510 end:0x00C7453A
 	.bss        start:0x00DB1868 end:0x00DB1878
 
 Black/LivingStates.cpp:
@@ -1879,7 +1879,7 @@ Black/LivingStates.cpp:
 Black/LoaderAnon.cpp:
 	.text       start:0x005F6590 end:0x005F7710
 	.CRT$XCU    start:0x00A46E3C end:0x00A46E40 align:4
-	.data       start:0x00C7453C end:0x00C7458C
+	.data       start:0x00C7453C end:0x00C7458C align:4
 	.bss        start:0x00DB1888 end:0x00DB1894
 
 Black/LoadingScreen.cpp:

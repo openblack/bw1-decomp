@@ -531,14 +531,14 @@ Black/CreatureAnimInfo.cpp:
 	.text       start:0x004C3890 end:0x004C3B50
 	.rdata      start:0x008BF340 end:0x008BF34C
 	.CRT$XCU    start:0x009B62A8 end:0x009B62B0 align:4
-	.data       start:0x009C8D6C end:0x009C8D70
+	.data       start:0x009C8D6C end:0x009C8D6F
 	.bss        start:0x00C71478 end:0x00C71480
 
 Black/CreatureAttitudeToCreature.cpp:
 	.text       start:0x004C3B50 end:0x004C3EF0
 	.rdata      start:0x008BF34C end:0x008BF360
 	.CRT$XCU    start:0x009B62B0 end:0x009B62B8 align:4
-	.data       start:0x009C8D70 end:0x009C8D9C
+	.data       start:0x009C8D70 end:0x009C8D9C align:4
 	.bss        start:0x00C71480 end:0x00C71488
 
 Black/CreatureDecision.cpp:
