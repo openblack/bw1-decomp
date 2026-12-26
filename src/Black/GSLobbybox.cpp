@@ -51,10 +51,12 @@ GSLobbyBox* GSLobbyBox::Instance;
 // BW1W120 005f5200 BW1M119 inlined
 char* SkipTag(char* text, const char* tag);
 
+// BW1W120 00900a18 BW1M119 null
 static const char LandscapeLoadedTag[] = "lOaDeDLaNdScApE";
+// BW1W120 00900a28 BW1M119 null
 static const char MapsPresentTag[] = "I-_H_A_V_E_-M_A+P-z";
 
-// BW1W120 00beff64
+// BW1W120 00beff64 BW1M119 null
 static char SecretMessageSeparator = ':';
 
 void DecodeBlock(const char* in, char* out, int count);
@@ -996,7 +998,9 @@ void GSLobbyBox::SendMessageA()
 	wchar_t player[0x80];
 	if (wcslen(MessageEdit->label) > 0 && PlayerList->GetSelected() >= 0)
 	{
-		PlayerList->GetString(PlayerList->GetSelected(), player);
+		SetupList* players = PlayerList;
+		int        selected = players->GetSelected();
+		players->GetString(selected, player);
 		strcpy(nick, LHSPrintf("%s", ENCODE_NAME(player)));
 		peerMessagePlayer(LHNetBase::Instance.Peer, nick, LHSPrintf("%s", ENCODE_NAME(MessageEdit->label)),
 		                  NormalMessage);
@@ -1039,7 +1043,6 @@ void GSLobbyBox::PlayerUTM(const char* nick, const char* command, const char* pa
 	}
 }
 
-// BW1W120 0059c0e0 BW1M119 null
 struct GSLobbyBoxFileTransfer
 {
 	char     Nick[0x80];
@@ -1051,6 +1054,7 @@ struct GSLobbyBoxFileTransfer
 };
 static_assert(sizeof(GSLobbyBoxFileTransfer) == 0x94, "Data type is of wrong size");
 
+// BW1W120 0059c0e0 BW1M119 null
 void FreeFileTransfer(void* element)
 {
 	GSLobbyBoxFileTransfer* transfer = (GSLobbyBoxFileTransfer*)element;
