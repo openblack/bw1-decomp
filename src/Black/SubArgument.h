@@ -26,7 +26,7 @@ public:
 	// BW1W120 purecall BW1M119 purecall
 	virtual void SetArgumentOfSubActionAgenda(CreatureSubActionAgenda* agenda, uint32_t index) = 0;
 	// BW1W120 0047c880 BW1M119 011ea130
-	virtual bool32_t HasDestination() { return 0; }
+	virtual bool32_t HasDestination() { return false; }
 	// BW1W120 0047c890 BW1M119 011ea170
 	virtual LHPoint* GetDestination() { return NULL; }
 	// BW1W120 004791b0 BW1M119 011ea1b0
@@ -188,7 +188,7 @@ public:
 	// BW1W120 004ff780 BW1M119 01293ef0
 	virtual void SetArgumentOfSubActionAgenda(CreatureSubActionAgenda* agenda, uint32_t index);
 	// BW1W120 004791c0 BW1M119 01294570
-	virtual bool32_t HasDestination() { return 1; }
+	virtual bool32_t HasDestination() { return true; }
 	// BW1W120 004791d0 BW1M119 012945b0
 	virtual LHPoint* GetDestination() { return &Point; }
 };
@@ -214,7 +214,7 @@ public:
 	// BW1W120 004ff820 BW1M119 01293d00
 	virtual void SetArgumentOfSubActionAgenda(CreatureSubActionAgenda* agenda, uint32_t index);
 	// BW1W120 0047a1b0 BW1M119 012943c0
-	virtual bool32_t HasDestination() { return 1; }
+	virtual bool32_t HasDestination() { return true; }
 	// BW1W120 0047a1c0 BW1M119 01294410
 	virtual LHPoint* GetDestination() { return &Point; }
 };
@@ -244,7 +244,7 @@ public:
 	// BW1W120 004ff7b0 BW1M119 01293e40
 	virtual void SetArgumentOfSubActionAgenda(CreatureSubActionAgenda* agenda, uint32_t index);
 	// BW1W120 0049cfc0 BW1M119 012944b0
-	virtual bool32_t HasDestination() { return 1; }
+	virtual bool32_t HasDestination() { return true; }
 	// BW1W120 0049cfd0 BW1M119 01294510
 	virtual LHPoint* GetDestination() { return &Point; }
 };
@@ -305,7 +305,7 @@ public:
 	// BW1W120 004ff860 BW1M119 01293c40
 	virtual void SetArgumentOfSubActionAgenda(CreatureSubActionAgenda* agenda, uint32_t index);
 	// BW1W120 00506550 BW1M119 012942a0
-	virtual bool32_t HasDestination() { return 1; }
+	virtual bool32_t HasDestination() { return true; }
 	// BW1W120 00506560 BW1M119 01294300
 	virtual LHPoint* GetDestination() { return &Point; }
 	// BW1W120 00506570 BW1M119 01294360
