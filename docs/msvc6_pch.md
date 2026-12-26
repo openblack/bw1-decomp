@@ -352,8 +352,8 @@ before `LandscapeSize`, the route planner's map size. `RPHolder.h` defines that 
 `RPHolder::AddObject`.
 
 Statics named after the Mac symbols, whose names were not picked, give the same answer without
-the header statics: `Alignment`, `Creature`, `Field`, `GatheringInterface`, `PrayerSite`,
-`SpellSeedInfo` and `Weather` hold theirs in reverse `.CRT$XCU` order, against their hash order,
+the header statics: `Alignment`, `Creature`, `Field`, `GatheringInterface`, `PrayerSite`
+and `Weather` hold theirs in reverse `.CRT$XCU` order, against their hash order,
 and `CreatureLessonChooser`'s six local `text` buffers are in reverse function order.
 `EditorIconBase`'s four colours are exactly in hash order, and so are `CPUCheck`'s four `Driver*`
 buffers, which the executables place through immediates in every version: their definition
@@ -457,7 +457,7 @@ shares it) or of our sources.
   `Belief`, `CPUCheck`, `EditorIconBase`, `GestureSystem`, `GestureSystemData`,
   `GestureSystemDataList`, `GestureSystemMatch`, `GestureSystemSamples`, `Language`, `LivingStates`,
   `LoadingScreen`, `MPFEConditionMessages`, `MPFECreatureDownload`, `MPFEDatabase`, `PlayerMessage`,
-  `SpellShield`, `TotemStatue`, `VillagerStates`, `WorshipTotem`. Either mechanism gives
+  `SpellSeedInfo`, `SpellShield`, `TotemStatue`, `VillagerStates`, `WorshipTotem`. Either mechanism gives
   this. `/YX` needs no twenty overrides set by hand (and `CPUCheck`'s leading includes, DirectDraw's, are its own), and it
   fits the GestureSystem files: five are in
   hash order, and `GestureSystemResult`, which follows `GestureSystemMatch` in link order and

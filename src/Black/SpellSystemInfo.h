@@ -34,18 +34,18 @@ public:
 	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
 	{
 		info_count = SPELL_SYSTEM_INFO_LAST;
-		return Infos;
+		return GetInfo();
 	}
 
 	// Static data
 
-	// BW1W120 00da0560
-	static GSpellSystemInfo Infos[SPELL_SYSTEM_INFO_LAST];
+	// BW1W120 00da0560 BW1M119 01b5363c
+	static GSpellSystemInfo Info[SPELL_SYSTEM_INFO_LAST];
 
 	// Static methods
 
 	// BW1W120 inlined BW1M119 01074fa0
-	static GSpellSystemInfo* GetInfo() { return Infos; }
+	static GSpellSystemInfo* GetInfo() { return Info; }
 
 	// TODO(#377): The original declared this class in SpellSeedInfo.h.
 	INFO_DATA_BLOCK(RepeatSpellGesture, field_0x44)

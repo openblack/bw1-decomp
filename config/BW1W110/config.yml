@@ -378,7 +378,7 @@ add_relocations:
     addend: 0x2E98
   - source: 0x0042BBD7
     type: x86_abs32
-    target: '?Infos@GSpellSeedInfo@@2PAV1@A'
+    target: '?Info@GSpellSeedInfo@@2PAV1@A'
     addend: 0x2EE0
   - source: 0x0042BC3A
     type: x86_abs32
@@ -386,7 +386,7 @@ add_relocations:
     addend: 0x2E98
   - source: 0x0042BC92
     type: x86_abs32
-    target: '?Infos@GSpellSeedInfo@@2PAV1@A'
+    target: '?Info@GSpellSeedInfo@@2PAV1@A'
     addend: 0x2EE0
   - source: 0x0042BCFA
     type: x86_abs32

@@ -3111,7 +3111,7 @@ Black/SpellSeedInfo.cpp:
 	.rdata$r    start:0x00A39720 end:0x00A397C4
 	.CRT$XCU    start:0x00A47810 end:0x00A47824 align:4
 	.data       start:0x00CA3498 end:0x00CA34D8
-	.bss        start:0x00E1E810 end:0x00E21764
+	.bss        start:0x00E1E810 end:0x00E21760
 
 Black/SpellShield.cpp:
 	.text       start:0x0072FD10 end:0x00732800
@@ -3119,7 +3119,7 @@ Black/SpellShield.cpp:
 	.rdata$r    start:0x00A397C8 end:0x00A39A04
 	.CRT$XCU    start:0x00A47824 end:0x00A4784C align:4
 	.data       start:0x00CA34D8 end:0x00CA35F0
-	.bss        start:0x00E21764 end:0x00E219B8
+	.bss        start:0x00E21760 end:0x00E219B8
 
 Black/SpellWater.cpp:
 	.text       start:0x00732800 end:0x00732ED0
