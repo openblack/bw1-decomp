@@ -2609,6 +2609,7 @@ _$E_004251A0 = .text:0x004251A0; // type:function size:0x1F scope:local
 ?Load@GAbodeInfo@@QAEKPAPAEPAVLHFile@@@Z = .text:0x00428200; // type:function size:0x90 scope:global comdat
 ?LoadBinary@GAbodeInfo@@QAEXPAVLHFile@@@Z = .text:0x00428290; // type:function size:0xC0 scope:global comdat
 ??0GBaseInfo@@QAE@XZ = .text:0x00428350; // type:function size:0x20 scope:global comdat
+??_GCreatureDamageMap@@UAEPAXI@Z = .text:0x00428370; // type:label scope:global alias
 ??_EGBaseInfo@@UAEPAXI@Z = .text:0x00428370; // type:label scope:global alias
 ??_GGBaseInfo@@UAEPAXI@Z = .text:0x00428370; // type:function size:0x20 scope:global comdat
 ?Load@CreatureInfo@@QAEKPAPAEPAVLHFile@@@Z = .text:0x00428390; // type:function size:0xA0 scope:global comdat
