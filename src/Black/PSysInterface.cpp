@@ -33,6 +33,7 @@
 #include "PSysRules.h"            /* For UR_GesturingRecognised, UR_LightSheetOnObject, UR_VolFXOnObject */
 #include "PSysSound.h"            /* For PSysSoundsInterface */
 #include "PSysUtilityPSys.h"      /* For PSysUtilityPSys */
+#include "Spell.h"                /* For class Spell */
 #include "SpellPointInf.h"        /* For SpellPointInf */
 #include "SpriteBank.h"           /* For SpriteBank */
 
