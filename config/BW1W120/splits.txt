@@ -3446,9 +3446,13 @@ Black/VortexSave.cpp:
 	.data       start:0x00C246C4 end:0x00C246EC
 
 Black/Wallhug.cpp:
-	.text       start:0x007700B0 end:0x00770AD0
-	.CRT$XCU    start:0x009C7A74 end:0x009C7A7C align:4
+	.text       start:0x007700B0 end:0x00770AA0
+	.CRT$XCU    start:0x009C7A74 end:0x009C7A78 align:4
 	.data       start:0x00C246EC end:0x00C24708
+
+Black/Waterfall.cpp:
+	.text       start:0x00770AA0 end:0x00770AD0
+	.CRT$XCU    start:0x009C7A78 end:0x009C7A7C align:4
 
 Black/WayPoint.cpp:
 	.text       start:0x00770AD0 end:0x00770D60
