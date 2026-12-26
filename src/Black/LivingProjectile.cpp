@@ -1,178 +1,32 @@
-#include "GameTimeConstants.h"
-#include "ColourConstants.h" /* For White */
 #include "Animal.h"
 #include "PhysicsConstantsType.h" /* For enum PHYSICS_CONSTANTS_TYPE */
 #include "Villager.h"
 
-#include <Lionhead/LH3DLib/development/PhysOb.h> /* For struct IPoint, struct PhysOb, struct PTri */
-#include <Lionhead/LH3DLib/development/LH3DMath.h> /* For HALF_PI_F, PI_F, TWO_PI, angle_correct, heading_from_direction_vector */
+#include <Lionhead/LH3DLib/development/PhysOb.h>   /* For struct IPoint, struct PhysOb, struct PTri */
+#include <Lionhead/LH3DLib/development/LH3DMath.h> /* For HALF_PI_F, PI_F, angle_correct, heading_from_direction_vector */
 
-#include "Creature.h"
-#include "Dance.h"
 #include "EditorPhysics.h"
 #include "Game.h"
-#include "DanceGroup.h"
-#include "DanceInfo.h"
-#include "GroupBehaviour.h"
 #include "PhysicsObject.h"
-#include "Town.h"
-#include "TownInfo.h"
-#include "Utils.h"
 #include "VillagerInfo.h"
 #include "VillagerStateTableInfo.h"
 
-#define LIVING_DANCE_BELIEF_POPULATION_EPSILON 0.001f
-#define LIVING_DANCE_HUG_DISTANCE              4.0f
-#define LIVING_FALL_SIDE_THRESHOLD             0.5f
-#define LIVING_MINIMUM_PHYSICS_WEIGHT          0.01f
-#define LIVING_PHYS_OB_NUM_VERTICES            12
-#define LIVING_PHYS_OB_NUM_FACES               20
-#define LIVING_PHYS_OB_WIND_RESIST_SCALE       2.0f
-#define VILLAGER_PHYS_OB_MIDDLE_WIDTH          0.9f
-#define VILLAGER_PHYS_OB_OUTER_WIDTH           0.8f
-#define ANIMAL_PHYS_OB_MIDDLE_WIDTH            0.3f
-#define ANIMAL_PHYS_OB_MIDDLE_DEPTH            0.9f
-#define ANIMAL_PHYS_OB_OUTER_WIDTH             0.25f
-#define ANIMAL_PHYS_OB_OUTER_DEPTH             0.8f
-#define VILLAGER_LANDED_ON_SIDE_EMPATHY        0.5f
-#define VILLAGER_LANDED_UPRIGHT_EMPATHY        0.1f
-#define VILLAGER_DROWN_DAMAGE                  0.01f
+#define LIVING_FALL_SIDE_THRESHOLD       0.5f
+#define LIVING_MINIMUM_PHYSICS_WEIGHT    0.01f
+#define LIVING_PHYS_OB_NUM_VERTICES      12
+#define LIVING_PHYS_OB_NUM_FACES         20
+#define LIVING_PHYS_OB_WIND_RESIST_SCALE 2.0f
+#define VILLAGER_PHYS_OB_MIDDLE_WIDTH    0.9f
+#define VILLAGER_PHYS_OB_OUTER_WIDTH     0.8f
+#define ANIMAL_PHYS_OB_MIDDLE_WIDTH      0.3f
+#define ANIMAL_PHYS_OB_MIDDLE_DEPTH      0.9f
+#define ANIMAL_PHYS_OB_OUTER_WIDTH       0.25f
+#define ANIMAL_PHYS_OB_OUTER_DEPTH       0.8f
+#define VILLAGER_LANDED_ON_SIDE_EMPATHY  0.5f
+#define VILLAGER_LANDED_UPRIGHT_EMPATHY  0.1f
+#define VILLAGER_DROWN_DAMAGE            0.01f
 
 static const float PhysObDepths[] = {0.7f, 0.32f};
-
-void Living::AddToDanceGroup(DanceGroup* group)
-{
-	if (group != NULL)
-	{
-		dance_group = group;
-		DanceIndex = group->Dancers.count;
-		group->Dancers.AddToLast(this);
-	}
-}
-
-void Living::RemoveFromDance(bool32_t is_worshipping)
-{
-	if (dance_group.Get() != NULL)
-	{
-		dance_group->behaviour->NumDancers--;
-		if (dance_group->Proportion.Fixed)
-		{
-			dance_group->NumDancersAssigned--;
-		}
-		dance_group->Dancers.Remove(this);
-		dance_group->ReassignIndices();
-		dance_group = NULL;
-	}
-}
-
-void Living::CalculateDancePosition(const MapCoords& centre, MapCoords* pos)
-{
-	GroupBehaviour::CalculateDancePosition(centre, pos, dance_group.Get(), DanceIndex);
-}
-
-bool32_t Living::PerformDance(const MapCoords& centre, uint8_t state, unsigned long kind)
-{
-	MapCoords dancePos;
-	CalculateDancePosition(centre, &dancePos);
-	GUtils::GetDistanceInMetres(centre, dancePos);
-	float distance = GUtils::GetDistanceInMetres(&Pos, &dancePos);
-	switch (kind)
-	{
-	case DANCE_GROUP_MOVEMENT_KIND_FACE_IN:
-		SetGameAngle(dance_group->GetAngleFromPosToGroupCentre(Pos));
-		break;
-	case DANCE_GROUP_MOVEMENT_KIND_FACE_OUT: {
-		float angle = dance_group->GetAngleFromPosToGroupCentre(Pos) + GAME_ANGLE_HALF_TURN;
-		if (angle > GAME_ANGLE_FULL_TURN)
-		{
-			angle -= GAME_ANGLE_FULL_TURN;
-		}
-		SetGameAngle(angle);
-		break;
-	}
-	case DANCE_GROUP_MOVEMENT_KIND_FACE_DIRECTION: {
-		float angle = dance_group->behaviour->GetAngle() + dance_group->Action.Param2;
-		if (angle > TWO_PI)
-		{
-			angle -= TWO_PI;
-		}
-		SetGameAngle(GUtils::ConvertAngle3DToGame(angle));
-		break;
-	}
-	case DANCE_GROUP_MOVEMENT_KIND_ROTATE_SHAPE:
-		if (distance == 0.0f)
-		{
-			float angle = dance_group->Angle + GAME_ANGLE_HALF_TURN;
-			if (angle > GAME_ANGLE_FULL_TURN)
-			{
-				angle -= GAME_ANGLE_FULL_TURN;
-			}
-			SetGameAngle(angle);
-		}
-		break;
-	case DANCE_GROUP_MOVEMENT_KIND_LOOK_AT:
-		ReactionObject = dance_group->GetGroup(dance_group->Action.Param1.Integer)->Dancers.GetHead();
-		LookAtObject(ReactionObject.Get(), LIVING_LOOK_AT_SPEED_NORMAL);
-		break;
-	case DANCE_GROUP_MOVEMENT_KIND_SPIN_AROUND:
-		SpinAround();
-		break;
-	case DANCE_GROUP_MOVEMENT_KIND_IMPRESSED: {
-		Villager* villager = dynamic_cast<Villager*>(this);
-		if (villager != NULL)
-		{
-			Town* town = villager->GetTown();
-			if (town != NULL)
-			{
-				GameThingWithPos* target = dance_group->Dancer != NULL ? dance_group->Dancer->Target : NULL;
-				GPlayer*          player = target != NULL ? target->GetPlayer() : NULL;
-				if (player != NULL)
-				{
-					Creature* creature = target->CastCreature();
-					if (creature != NULL)
-					{
-						float impressiveness =
-							dance_group->Dancer != NULL
-								? creature->GetImpressiveSize() * dance_group->Dancer->GetInfo()->Impressiveness
-								: 0.0f;
-						town->belief.AddToBelief(player,
-						                         impressiveness *
-						                             ((town->GetInfo()->PopulationForUnmodifiedBelief +
-						                               LIVING_DANCE_BELIEF_POPULATION_EPSILON) /
-						                              (town->GetPopulation() + LIVING_DANCE_BELIEF_POPULATION_EPSILON)),
-						                         villager, true, GUIDANCE_ALIGNMENT_GOOD);
-					}
-				}
-			}
-		}
-		break;
-	}
-	default:
-		break;
-	}
-	if (distance > 0.0f)
-	{
-		Villager* villager = dynamic_cast<Villager*>(this);
-		if (villager != NULL)
-		{
-			if (distance > LIVING_DANCE_HUG_DISTANCE)
-			{
-				villager->SetupMoveToWithHug(dancePos, state);
-			}
-			else
-			{
-				villager->SetupMoveToPos(dancePos, (VILLAGER_STATES)state);
-			}
-			villager->action.SetState(LIVING_ACTION_INDEX_TOP, VILLAGER_STATE_MOVE_TO_DANCE_POS);
-		}
-		else
-		{
-			SetupMoveToPos(dancePos, state);
-		}
-		MoveToPos();
-	}
-	return true;
-}
 
 PhysicsObject* Living::InitialisePhysicsFromHand(LHPoint& velocity, LHPoint& angular_velocity, GInterfaceStatus* status,
                                                  Object* thrower, bool32_t dont_replant)
@@ -443,6 +297,9 @@ void Animal::SetUpPhysOb(PhysOb* phys_ob)
 Object* Villager::EndPhysics(PhysicsObject* physics_object, bool insert_back_into_map)
 {
 	LANDED_TYPES side = LANDED_DEFAULT;
+#ifdef VERSION_BW1WCI
+	DrawYAngle = GetYAngle();
+#endif
 	if (physics_object != NULL)
 	{
 		float angle;

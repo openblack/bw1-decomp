@@ -775,6 +775,8 @@
 0x005EB01A call_indirect 0x008A9754  # LHNetBase: __imp_?LHSampleSet3DPosition@LH_AudioSystem@@QAEPAULH_SampleInfo@@PAU2@MMMH@Z
 0x005EB46B call_rel32 0x004017F9  # LHNetBase
 0x005EB88B call_rel32 0x004017F9  # LHNetBase
+0x005EF8CB call_rel32 0x004017F9  # LivingDance
+0x005EFF2B call_rel32 0x004017F9  # LivingProjectile
 0x005F0F2B call_rel32 0x004017F9  # LivingReaction
 0x005F10AA call_indirect 0x008A97AC  # LivingReaction
 0x005F179A call_indirect 0x008A9994  # LivingReaction
