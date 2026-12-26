@@ -48018,8 +48018,8 @@ _?interval@?1??AddManaPathSprite@PSysGlobal@@SAXABUMapCoords@@0ULH3DColor@@M@Z@4
 ??_C@_0CM@PMOB@?4?2Data?2Spells?2ZSpellFiles?2SF_Sim@ = .data:0x00C74C3C; // type:object size:0x2C scope:global data:string comdat
 ??_C@_0DA@OCAA@?4?2Data?2Spells?2ZSpellFiles?2SF_Spe@ = .data:0x00C74C68; // type:object size:0x30 scope:global data:string comdat
 ??_C@_0CM@LBP@?4?2Data?2Spells?2ZSpellFiles?2SF_Fir@ = .data:0x00C74C98; // type:object size:0x2C scope:global data:string comdat
-??_C@_0BP@ODMP@C?3?2dev?2black?2PSysInterface?4cpp?$AA@ = .data:0x00C74CC4; // type:object size:0x21 data:string comdat
-lbl_00C74CE5 = .data:0x00C74CE5; // type:object size:0x17
+??_C@_0BP@ODMP@C?3?2dev?2black?2PSysInterface?4cpp?$AA@ = .data:0x00C74CC4; // type:object size:0x1F data:string comdat
+??_C@_0BG@KDOA@C?3?2dev?2black?2PSys3d?4h?$AA@ = .data:0x00C74CE4; // type:object size:0x16 scope:global data:string comdat
 ??_C@_0P@OOFF@data?2intro?4bik?$AA@ = .data:0x00C74CFC; // type:object size:0xF scope:global data:string comdat
 ??_R0?AVUR_Lightning_CollectionData@@@8 = .data:0x00C74D10; // type:object size:0x2A
 ??_R0?AVUR_Lightning@@@8 = .data:0x00C74D40; // type:object size:0x1B
