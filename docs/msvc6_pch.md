@@ -454,11 +454,11 @@ shares it) or of our sources.
 
 - **The target contradicts `/Yu`** (header statics not in reverse `.CRT$XCU` order, or
   Mac-named statics or the unit's own, placed by the executable, in hash order): `Base`,
-  `Belief`, `CPUCheck`, `EditorIconBase`, `GestureSystem`, `GestureSystemData`,
+  `Belief`, `CPUCheck`, `EditorIconBase`, `Furniture`, `GestureSystem`, `GestureSystemData`,
   `GestureSystemDataList`, `GestureSystemMatch`, `GestureSystemSamples`, `Language`, `LivingStates`,
   `LoadingScreen`, `MPFEConditionMessages`, `MPFECreatureDownload`, `MPFEDatabase`, `PlayerMessage`,
   `SpellShield`, `TotemStatue`, `VillagerStates`, `WorshipTotem`. Either mechanism gives
-  this. `/YX` needs no twenty overrides set by hand (and `CPUCheck`'s leading includes, DirectDraw's, are its own), and it
+  this. `/YX` needs no twenty-one overrides set by hand (and `CPUCheck`'s leading includes, DirectDraw's, are its own), and it
   fits the GestureSystem files: five are in
   hash order, and `GestureSystemResult`, which follows `GestureSystemMatch` in link order and
   would reuse the PCH it had rebuilt, is the only one of the six in `/Yu` order.

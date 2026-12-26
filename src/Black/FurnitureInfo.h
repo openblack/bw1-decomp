@@ -23,18 +23,18 @@ public:
 	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
 	{
 		info_count = FURNITURE_INFO_LAST;
-		return Infos;
+		return Info;
 	}
 
 	// Static data
 
-	// BW1W120 00cd1690
-	static GFurnitureInfo Infos[FURNITURE_INFO_LAST];
+	// BW1W120 00cd1690 BW1M119 01a14df8
+	static GFurnitureInfo Info[FURNITURE_INFO_LAST];
 
 	// Static methods
 
 	// BW1W120 inlined BW1M119 010fbca0
-	static GFurnitureInfo* GetInfo() { return Infos; }
+	static GFurnitureInfo* GetInfo() { return Info; }
 
 	// TODO(#377): The original declared this class in Furniture.h.
 	INFO_DATA_BLOCK(field_0x100, field_0x100)

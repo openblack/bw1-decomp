@@ -1253,7 +1253,7 @@ Black/Furniture.cpp:
 	.rdata      start:0x008E3D68 end:0x008E4610
 	.rdata$r    start:0x00A2D1E0 end:0x00A2D28C
 	.CRT$XCU    start:0x00A46910 end:0x00A46920 align:4
-	.data       start:0x00C6B190 end:0x00C6B200
+	.data       start:0x00C6B190 end:0x00C6B1FB
 	.bss        start:0x00D52648 end:0x00D545D4
 
 Black/Game.cpp:

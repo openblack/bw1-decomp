@@ -2319,6 +2319,12 @@
 0x0054D321 copy_run 0x0054CE63  # FrontEndSetupMultiplayer
 0x0054D516 jmp_run 0x0054D321  # FrontEndSetupMultiplayer
 0x0054D597 jmp_run 0x0054D516  # FrontEndSetupMultiplayer
+0x0054D5EB call_rel32 0x00403C49  # Furniture
+0x0054D615 jmp_run 0x0054D5EB  # Furniture
+0x0054D6C3 copy_run 0x0054D613  # Furniture
+0x0054D6F3 jmp_run 0x0054D6C3  # Furniture
+0x0054D776 jmp_run 0x0054D6F3  # Furniture
+0x0054D7AA copy_run 0x0054D776  # Furniture
 0x0055A6B2 jmp_run 0x0055A642  # GameArea
 0x0055A716 jmp_run 0x0055A6B2  # GameArea
 0x0055A7C2 copy_run 0x0055A716  # GameArea
