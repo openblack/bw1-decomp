@@ -96,7 +96,7 @@ GJArray<const char*>   GJPSysInterface::FileNames;
 
 uint32_t PSysInterface::PSysCheckSum;
 
-// BW1W120 00936c4c BW1M119 null
+// BW1W120 00936c4c BW1M119 01650804
 static const float PhaseCycleSeconds = 3.33f;
 
 // BW1W120 00d4ebec BW1M119 01b4291c

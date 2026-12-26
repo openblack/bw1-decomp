@@ -104,7 +104,7 @@ public:
 	static bool32_t WireframeMeshes;
 	// BW1W120 00d4ec08
 	static bool32_t FadeMeshEdges;
-	// BW1W120 00d4ec0c BW1M119 null
+	// BW1W120 00d4ec0c BW1M119 01b42904
 	static long SpellEventMode;
 	// BW1W120 00d4ec14
 	static bool32_t ChainSharpJoints;
