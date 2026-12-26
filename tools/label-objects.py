@@ -198,11 +198,33 @@ def demote_code_labels(data):
     return bytes(out), demoted
 
 
+def exception_tables(obj):
+    for section in obj.sections:
+        if section.name != ".xdata$x" or not section.size:
+            continue
+        labels = sorted((s.value, s.name) for s in obj.symbols.values()
+                        if s.section == section.index and not s.name.startswith("."))
+        references = sorted((r.offset, r.type, obj.symbols[r.symbol_index].name)
+                            for r in section.relocations)
+        yield labels, obj.bytes(section.index, 0, section.size), references
+
+
+def check_exception_tables(target, data):
+    expected = list(exception_tables(funclets.Coff.read(target)))
+    compiled = list(exception_tables(funclets.Coff(data)))
+    if not expected:
+        sys.exit(f"{target}: missing exception data")
+    for table in expected:
+        if not table[0] or compiled.count(table) != 1:
+            sys.exit(f"{target}: no unique compiled exception table for {table[0]}")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("target", type=Path, help="the target's split object")
     p.add_argument("compiled", type=Path, help="our compiled object (rewritten in place)")
     p.add_argument("-n", "--dry-run", action="store_true")
+    p.add_argument("--check-xdata", action="store_true")
     args = p.parse_args()
     original = args.compiled.read_bytes()
     data, demoted = demote_code_labels(original)
@@ -221,6 +243,8 @@ def main():
         return 0
     if mapping:
         data, renamed = rename_symbols(data, mapping)
+    if args.check_xdata:
+        check_exception_tables(args.target, data)
     if data != original:
         args.compiled.write_bytes(data)
     return 0
