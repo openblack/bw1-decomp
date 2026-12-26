@@ -976,15 +976,15 @@ Black/DialogBoxKeyBinding.cpp:
 	.rdata      start:0x00816E8C end:0x00816EB4
 	.rdata$r    start:0x008DF658 end:0x008DF6BC
 	.CRT$XCU    start:0x008F64D0 end:0x008F64D8 align:4
-	.data       start:0x00B16700 end:0x00B16798
-	.bss        start:0x00BE7398 end:0x00BE75B8
+	.data       start:0x00B16700 end:0x00B16796
+	.bss        start:0x00BE7398 end:0x00BE75B5
 
 Black/DialogBoxMain.cpp:
 	.text       start:0x004EFEE0 end:0x004F02D0
 	.rdata      start:0x00816EB4 end:0x00816EE4
 	.rdata$r    start:0x008DF6BC end:0x008DF738
-	.data       start:0x00B16798 end:0x00B167D0
-	.bss        start:0x00BE75B8 end:0x00BE7604
+	.data       start:0x00B16798 end:0x00B167D0 align:8
+	.bss        start:0x00BE75B8 end:0x00BE7604 align:8
 
 Black/DialogBoxOptions.cpp:
 	.text       start:0x004F02D0 end:0x004F22B0
@@ -2692,13 +2692,13 @@ Black/ScriptFunctions.cpp:
 Black/ScriptFunctionTable.cpp:
 	.text       start:0x00699A40 end:0x006A2590
 	.CRT$XCU    start:0x008F6FDC end:0x008F6FE4 align:4
-	.data       start:0x00B30FC0 end:0x00B436A0
+	.data       start:0x00B30FC0 end:0x00B4369D
 	.bss        start:0x00CB700C end:0x00CB7010
 
 Black/ScriptGFX.cpp:
 	.text       start:0x006A2590 end:0x006A2EA0
 	.CRT$XCU    start:0x008F6FE4 end:0x008F6FE8 align:4
-	.data       start:0x00B436A0 end:0x00B4372F
+	.data       start:0x00B436A0 end:0x00B4372F align:4
 	.bss        start:0x00CB7010 end:0x00CB7114
 
 Black/ScriptHighlight.cpp:
