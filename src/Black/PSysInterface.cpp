@@ -270,13 +270,13 @@ static bool32_t IsPickupWood(PSysGlobal::PICKUP_TYPE type)
 	return isWood[type];
 }
 
-// BW1W120 inlined BW1M119 inlined
+// BW1W120 0068f920 BW1M119 inlined
 static IMMERSION_EFFECT_TYPE PickupImmersion(bool32_t wood)
 {
 	return wood ? IMMERSION_EFFECT_TYPE_SPRINKLE_WOOD : IMMERSION_EFFECT_TYPE_SPRINKLE_FOOD;
 }
 
-// BW1W120 inlined BW1M119 inlined
+// BW1W120 0068fa40 BW1M119 inlined
 static uint32_t PickupSample(bool32_t wood)
 {
 	return wood ? LH_SAMPLE_G_PICKUPWOOD : LH_SAMPLE_G_PICKUPFOOD;
