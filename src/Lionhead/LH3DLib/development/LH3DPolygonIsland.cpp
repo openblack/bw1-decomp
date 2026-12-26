@@ -46,13 +46,17 @@ static float level_heights[16] = {
 	230.0f, //
 	255.0f, //
 };
-int            add_x[8] = {-1, 0, 1, 1, 1, 0, -1, -1};
-int            add_y[8] = {-1, -1, -1, 0, 1, 1, 1, 0};
-float          LH3DPolygonIsland::knot_scale = 1.0f;
-static int     bumps_level_6[8] = {140, 170, 190, 210, 220, 230, 240, 255};
-static int     bumps_level_7[8] = {40, 50, 60, 70, 70, 70, 80, 90};
-static int     bumps_level_8[8] = {8, 8, 8, 10, 10, 10, 15, 15};
-static int     bumps_level_9[8] = {5, 5, 5, 5, 5, 5, 5, 5};
+int        add_x[8] = {-1, 0, 1, 1, 1, 0, -1, -1};
+int        add_y[8] = {-1, -1, -1, 0, 1, 1, 1, 0};
+float      LH3DPolygonIsland::knot_scale = 1.0f;
+static int bumps_level_6[8] = {140, 170, 190, 210, 220, 230, 240, 255};
+// BW1W120 00c39a2c BW1M119 011d0cc0 (LHCombined Release)
+static int bumps_level_7[8] = {40, 50, 60, 70, 70, 70, 80, 90};
+// BW1W120 00c39a4c BW1M119 011d0ce0 (LHCombined Release)
+static int bumps_level_8[8] = {8, 8, 8, 10, 10, 10, 15, 15};
+// BW1W120 00c39a6c BW1M119 011d0d00 (LHCombined Release)
+static int bumps_level_9[8] = {5, 5, 5, 5, 5, 5, 5, 5};
+// BW1W120 00c39a8c BW1M119 011d0d20 (LHCombined Release)
 static int     bumps_level_10[8] = {5, 6, 7, 10, 15, 20, 25, 30};
 static uint8_t island_indices[] = {0, 0, 1, 0, 2, 3, 2, 3, 3, 2, 0, 0};
 
