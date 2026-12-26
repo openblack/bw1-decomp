@@ -25,6 +25,10 @@ extern volatile bool IsPentiumPro;
 extern volatile bool IsPentiumIII;
 // BW1W120 00e83a30 BW1M119 null
 extern volatile bool IsPentium4;
+#ifndef VERSION_BW1W100
+// BW1W120 00c37c00 BW1M119 011cf514 (LHCombined Release)
+extern bool32_t P4_ACTIVATED;
+#endif
 // BW1W120 00e83a2c BW1M119 null
 extern volatile bool32_t HasCMOV;
 // BW1W120 00e83a28 BW1M119 null

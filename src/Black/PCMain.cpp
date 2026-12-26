@@ -17,7 +17,7 @@
 #include <Lionhead/LH3DLib/development/Font.h>              /* For Fonts, LoadFonts, FreeFonts */
 #include <Lionhead/LH3DLib/development/LH3DAtmos.h>         /* For LH3DAtmos */
 #include <Lionhead/LH3DLib/development/LH3DLevelOfDetail.h> /* For LH3DLevelOfDetail */
-#include <Lionhead/LH3DLib/development/LH3DP3.h>            /* For HasSSE2 */
+#include <Lionhead/LH3DLib/development/LH3DP3.h>            /* For HasSSE2, P4_ACTIVATED */
 #include <Lionhead/LH3DLib/development/LH3DRender.h>        /* For LH3DRender */
 #include <Lionhead/LH3DLib/development/LH3DTech.h>          /* For LH3DTech::g_delta_time, Report3D */
 #include <Lionhead/LH3DLib/development/LH3DText.h>          /* For GatheringText */
@@ -55,6 +55,7 @@
 #include "FrontEnd.h"
 #include "Game.h"
 #include "GameOSFile.h"
+#include "GameVideo.h"
 #include "GatheringBox.h"
 #include "Global.h"
 #include "LHNetBase.h"
@@ -98,13 +99,6 @@ void SetFPU();
 bool DoCitadelMultiplayer();
 // BW1W120 007dedd0
 void LHClearFPUExceptions(unsigned int mask);
-
-// BW1W120 00bea970 BW1M119 0170a044
-extern char CountryCodes[GAME_LANGUAGE_LAST][3];
-// BW1W120 00d01984 BW1M119 019c9720
-extern bool VideoUnskippable;
-// BW1W120 00c37c00 BW1M119 011cf514 (LHCombined Release)
-extern bool32_t P4_ACTIVATED;
 
 // BW1W120 006418c0 BW1M119 null
 unsigned int GetFPUControlHighByte();

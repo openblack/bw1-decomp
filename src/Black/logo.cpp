@@ -121,8 +121,6 @@ static SafeDiscRecord Record = {
 };
 #endif
 
-// BW1W120 00c37c00 BW1M119 011cf514 (LHCombined Release)
-extern bool32_t P4_ACTIVATED;
 // BW1W120 00ea1aa4 BW1M119 012b3728 (LHCombined Release)
 extern LH3DMaterial* g_mat_p4;
 // BW1W120 00ea1aac BW1M119 012b3720 (LHCombined Release)
