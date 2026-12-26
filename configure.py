@@ -1346,7 +1346,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/JCGameBlock.cpp"),
             GameCodeObject(NonMatching, "Black/JCMisc.cpp"),
             GameCodeObject(Matching, "Black/JobInfo.cpp"),
-            GameCodeObject(NonMatching, "Black/Joypad.cpp"),
+            GameCodeObject(Matching, "Black/Joypad.cpp"),
             GameCodeObject(Matching, "Black/JustMapXZ.cpp"),
             GameCodeObject(Matching, "Black/KeyBuffer.cpp"),
             GameCodeObject(Matching, "Black/LandAlignement.cpp", pch=False),
