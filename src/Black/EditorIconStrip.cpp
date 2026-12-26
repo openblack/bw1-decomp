@@ -275,4 +275,4 @@ void PDMStrip::DeleteAllShows(int unused)
 	Shows.DeleteAll();
 }
 
-void PDMStrip::fn_00524640(int unused_1, int unused_2) {}
+void PDMStrip::UnreferencedEmptyFunction(int unused_1, int unused_2) {}
