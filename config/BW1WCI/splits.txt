@@ -3001,7 +3001,7 @@ Black/SpecialVillager.cpp:
 	.rdata$r    start:0x00A29C80 end:0x00A29CCC
 	.CRT$XCU    start:0x00A37138 end:0x00A37148 align:4
 	.data       start:0x00C95C78 end:0x00C95CC0
-	.bss        start:0x00E21D3C end:0x00E23EE8
+	.bss        start:0x00E21D40 end:0x00E23EE8
 
 Black/Spell.cpp:
 	.text       start:0x0073AF90 end:0x0073D790
