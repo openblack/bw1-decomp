@@ -18,6 +18,7 @@
 #include "Flock.h"
 #include "PileFood.h"
 #include "Reward.h"
+#include "Spell.h"
 #include "Whale.h"
 #ifdef VERSION_BW1WCI
 #include "Abode.h"          /* For class Abode */

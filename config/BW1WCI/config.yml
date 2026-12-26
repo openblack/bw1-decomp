@@ -990,6 +990,9 @@ add_relocations:
   - source: 0x007330A5
     type: x86_rel32
     target: '_strnicmp'
+  - source: 0x0073CC0B
+    type: x86_abs32
+    target: '?MiniMapActivity@Spell@@2PAY0EA@EA'
   - source: 0x0076E27C
     type: x86_rel32
     target: '_strnicmp'

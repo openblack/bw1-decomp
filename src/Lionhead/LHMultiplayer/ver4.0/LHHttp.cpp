@@ -252,9 +252,11 @@ LH_RETURN LHHttp::GetServerResponseHeader(unsigned short* status)
 	else if (strncmp(line, "http/1.0", strlen("http/1.0")) == 0)
 		sscanf(line, "%s %d", word, status);
 
-	length = sizeof(line);
-	while (GetUntilCRLF(line, &length) == LH_OK)
+	do
 	{
+		length = sizeof(line);
+		if (GetUntilCRLF(line, &length) != LH_OK)
+			return LH_FAIL;
 		if (length != 0 || strcmp(line, "") != 0)
 		{
 			strcpy(original, line);
@@ -285,14 +287,10 @@ LH_RETURN LHHttp::GetServerResponseHeader(unsigned short* status)
 				return LH_FAIL;
 			}
 		}
-		if (strcmp(line, "") == 0)
-		{
-			HeaderReceived = true;
-			return LH_OK;
-		}
-		length = sizeof(line);
-	}
-	return LH_FAIL;
+	} while (strcmp(line, "") != 0);
+
+	HeaderReceived = true;
+	return LH_OK;
 }
 
 LH_RETURN LHHttp::UploadFile(char* file, char* uri)
@@ -341,6 +339,7 @@ LH_RETURN LHHttp::GetUntilCRLF(char* line, unsigned long* length)
 	unsigned long count = 0;
 	char          received;
 	long          received_length;
+	LH_RETURN     result;
 	char          buffer[LH_HTTP_RESPONSE_LINE_LENGTH];
 
 	if (Socket == NULL)
@@ -351,7 +350,8 @@ LH_RETURN LHHttp::GetUntilCRLF(char* line, unsigned long* length)
 	do
 	{
 		received_length = 1;
-		if (Socket->ReceiveRaw(&received, &received_length) != LH_OK)
+		result = Socket->ReceiveRaw(&received, &received_length);
+		if (result != LH_OK)
 			return LH_FAIL;
 		if (received_length != 0)
 		{
@@ -362,7 +362,7 @@ LH_RETURN LHHttp::GetUntilCRLF(char* line, unsigned long* length)
 			else
 				buffer[count++] = received;
 		}
-	} while (received_length != 0);
+	} while (received_length != 0 && result != LH_FAIL);
 
 	if (line == NULL)
 		return LH_FAIL;
@@ -802,14 +802,18 @@ void LHHttp2::Reset()
 
 LH_RETURN LHHttp2::Open(char* host, unsigned short port)
 {
+#ifndef VERSION_BW1W100
 	unsigned long server_port = 0;
-	LH_RETURN     result;
+#endif
+	LH_RETURN result;
 
 	Socket = new LHSocketTCP;
+#ifndef VERSION_BW1W100
 	if (RegistryRetrieveULong("Software\\Lionhead Studios Ltd\\Black & White\\BWSetup", "ServerPort", &server_port) ==
 	        LH_OK &&
 	    server_port != 0 && port == LH_HTTP_DEFAULT_PORT)
 		port = (unsigned short)server_port;
+#endif
 
 	LHTransportInfo transport_info(host, port);
 	result = Socket->Connect(&transport_info);
@@ -961,8 +965,7 @@ LH_HTTP_STATUS LHHttp2::SendRequestAsync()
 	}
 
 	size = RequestLength - SendSize;
-	if (size >= LH_HTTP_BLOCK_SIZE)
-		size = LH_HTTP_BLOCK_SIZE;
+	size = min(size, LH_HTTP_BLOCK_SIZE);
 	sent = 0;
 	if (SendRawData(Request + SendSize, size, &sent, true) == LH_ERROR)
 	{
@@ -1013,8 +1016,12 @@ LH_HTTP_STATUS LHHttp2::ReceiveHeaderAsync()
 	{
 		for (i = 0; i < LH_HTTP_BLOCK_SIZE && count != 0; i++)
 		{
+#ifdef VERSION_BW1W100
+			Socket->ReceiveRaw(HeaderLine + HeaderLineLength, &count);
+#else
 			if (Socket->ReceiveRaw(HeaderLine + HeaderLineLength, &count) != LH_OK)
 				return LH_HTTP_STATUS_TIMED_OUT;
+#endif
 			if (count != 0)
 			{
 				if (HeaderLine[HeaderLineLength] == '\r')
@@ -1132,8 +1139,12 @@ LH_HTTP_STATUS LHHttp2::GetUntilCRLF(char* line, unsigned long* length)
 	{
 		for (i = 0; i < LH_HTTP_BLOCK_SIZE && count != 0; i++)
 		{
+#ifdef VERSION_BW1W100
+			Socket->ReceiveRaw(line + *length, &count);
+#else
 			if (Socket->ReceiveRaw(line + *length, &count) != LH_OK)
 				return LH_HTTP_STATUS_TIMED_OUT;
+#endif
 			if (count != 0)
 			{
 				if (line[*length] == '\r')
@@ -1194,8 +1205,10 @@ LH_HTTP_STATUS LHHttp2::ReceiveDocumentAsync()
 				memset(ChunkLine, 0, sizeof(ChunkLine));
 				ChunkLineLength = 0;
 			}
+#ifndef VERSION_BW1W100
 			else if (status == LH_HTTP_STATUS_TIMED_OUT)
 				return status;
+#endif
 		}
 		else if (CurrentPart != NULL)
 		{
@@ -1204,10 +1217,13 @@ LH_HTTP_STATUS LHHttp2::ReceiveDocumentAsync()
 				if (IsDataAvailable() == LH_OK)
 				{
 					size = CurrentPart->Size - CurrentPart->Received;
-					if (size >= LH_HTTP_BLOCK_SIZE)
-						size = LH_HTTP_BLOCK_SIZE;
+					size = min(size, LH_HTTP_BLOCK_SIZE);
+#ifdef VERSION_BW1W100
+					Socket->ReceiveRaw(CurrentPart->Data + CurrentPart->Received, (long*)&size);
+#else
 					if (Socket->ReceiveRaw(CurrentPart->Data + CurrentPart->Received, (long*)&size) != LH_OK)
 						return LH_HTTP_STATUS_RECEIVE_FAILED;
+#endif
 					CurrentPart->Received += size;
 					ReadSize += size;
 					time(&LastActivity);

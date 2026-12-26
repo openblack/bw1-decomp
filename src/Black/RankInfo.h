@@ -15,9 +15,9 @@ class Base;
 class GRankInfo : public GBaseInfo
 {
 public:
-	uint32_t field_0x10;
-	uint32_t field_0x14;
-	uint32_t field_0x18;
+	uint32_t Angle;
+	uint32_t Distance;
+	uint32_t RowSpacing;
 
 	// Static data
 
@@ -32,7 +32,11 @@ public:
 	// Override methods
 
 	// BW1W120 006e0810 BW1M119 0113cc20
-	virtual GBaseInfo* GetBaseInfo(uint32_t& num_infos);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& num_infos)
+	{
+		num_infos = GRANK_INFO_COUNT;
+		return Infos;
+	}
 };
 
 #endif /* BW1_DECOMP_RANK_INFO_INCLUDED_H */

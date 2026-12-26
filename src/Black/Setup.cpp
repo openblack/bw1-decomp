@@ -1696,22 +1696,22 @@ LH_RETURN GSetup::LoadMapFeatures(char* file_name)
 		int index = separator - MapFilename;
 		if (index >= 0)
 		{
-			strcpy(GFootpath::LinkFilename, "data\\landscape\\");
-			strcat(GFootpath::LinkFilename, &MapFilename[index + 1]);
-			int length = strlen(GFootpath::LinkFilename);
+			strcpy(GFootpath::LinksFilename, "data\\landscape\\");
+			strcat(GFootpath::LinksFilename, &MapFilename[index + 1]);
+			int length = strlen(GFootpath::LinksFilename);
 			if (length > FOOTPATH_LINK_EXTENSION_LENGTH)
 			{
-				GFootpath::LinkFilename[length - FOOTPATH_LINK_EXTENSION_LENGTH] = '.';
-				GFootpath::LinkFilename[length - 3] = 'f';
-				GFootpath::LinkFilename[length - 2] = 'o';
-				GFootpath::LinkFilename[length - 1] = 't';
+				GFootpath::LinksFilename[length - FOOTPATH_LINK_EXTENSION_LENGTH] = '.';
+				GFootpath::LinksFilename[length - 3] = 'f';
+				GFootpath::LinksFilename[length - 2] = 'o';
+				GFootpath::LinksFilename[length - 1] = 't';
 			}
-			GFootpath::LinksLoaded = false;
+			GFootpath::LoadedFootpaths = false;
 			FILETIME time;
-			if (GetFileUpdateTime(GFootpath::LinkFilename, time) == true)
+			if (GetFileUpdateTime(GFootpath::LinksFilename, time) == true)
 			{
-				GFootpathLink::LoadAll(GFootpath::LinkFilename);
-				GFootpath::LinksLoaded = true;
+				GFootpathLink::LoadAll(GFootpath::LinksFilename);
+				GFootpath::LoadedFootpaths = true;
 			}
 		}
 	}

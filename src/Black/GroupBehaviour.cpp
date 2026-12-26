@@ -721,9 +721,16 @@ void GroupBehaviour::LoadDance(const char* file_name)
 		}
 		DanceGroups.GetAtPosition(group)->Initialise();
 	}
-	for (node = KeyFrames.GetHead(); node != NULL && node->data->Time <= Time; node = node->next)
+	for (node = KeyFrames.GetHead(); node != NULL; node = node->next)
 	{
-		UpdateGroupsFromKeyFrame(node->data);
+		if (node->data->Time <= Time)
+		{
+			UpdateGroupsFromKeyFrame(node->data);
+		}
+		else
+		{
+			break;
+		}
 	}
 	UpdateNumeratorsAndDenominator();
 	if (DanceFileVersion >= GROUP_BEHAVIOUR_DANCE_FILE_VERSION_NAMES)

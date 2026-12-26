@@ -1459,7 +1459,7 @@ void GGame::ProcessTomKey(LH_KEY key, unsigned short modifier)
 			{
 				GFootpath::GenerateRoutesForTown(node->payload, GENERATE_FOOTPATHS_MAX_ROUTES);
 			}
-			GFootpathLink::SaveAll(GFootpath::LinkFilename);
+			GFootpathLink::SaveAll(GFootpath::LinksFilename);
 		}
 		break;
 	}

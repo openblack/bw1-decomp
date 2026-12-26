@@ -109,6 +109,8 @@ public:
 	void UpdateGroupBasedOnDancerAction(DanceGroup& dance_group, const DancerAction& action, long time);
 	// BW1W120 00597190 BW1M119 01101ed0
 	void UpdateNumeratorsAndDenominator();
+	// BW1W120 0050f190 BW1M119 inlined
+	void DumpKeyFrames();
 	// BW1W120 00597230 BW1M119 null
 	void IncrementEditFlags(float time);
 	// BW1W120 00597400 BW1M119 011018b0
@@ -145,10 +147,10 @@ public:
 	// BW1W120 0050cc80 BW1M119 null
 	virtual ~DanceEditState();
 	// BW1W120 0050cc90 BW1M119 null
-	virtual void ToBeDeleted(int delete_now);
+	virtual void ToBeDeleted(bool32_t delete_now);
 
 	// Constructors
-
+	// BW1W120 0050cc20 BW1M119 null
 	DanceEditState();
 };
 

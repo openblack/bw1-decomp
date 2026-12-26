@@ -11,6 +11,7 @@
 #include "Landscape.h"
 #include "Script.h"
 
+// BW1W120 00d16390 BW1M119 016d4a0c
 static GatheringText* BubbleFont;
 
 #include "ColourConstants.h" /* For White */
@@ -34,10 +35,9 @@ void HelpSystem::SetBubbleProperties(Object* object, unsigned long script_id, DY
 		if (BubbleObject != object)
 		{
 			BubbleText = script_id;
-			uint32_t num_dyk_seen =
-				CreditsRoom::NumDidYouKnowSeen[DYK_NAVIGATION] + CreditsRoom::NumDidYouKnowSeen[DYK_CREATURE] +
-				CreditsRoom::NumDidYouKnowSeen[DYK_VILLAGE_LIFE] + CreditsRoom::NumDidYouKnowSeen[DYK_MIRACLES] +
-				CreditsRoom::NumDidYouKnowSeen[DYK_MISC];
+			uint32_t num_dyk_seen = CreditsRoom::NumNavigationSeen + CreditsRoom::NumCreatureSeen +
+			                        CreditsRoom::NumVillageLifeSeen + CreditsRoom::NumMiraclesSeen +
+			                        CreditsRoom::NumMiscSeen;
 			if (num_dyk_seen == 0)
 			{
 				GGame::g_game->script->StartScriptStoppingHelpScriptsInControl("FirstDYKExplained");

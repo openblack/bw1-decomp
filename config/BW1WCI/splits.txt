@@ -955,25 +955,32 @@ Black/Creed.cpp:
 
 Black/Dance.cpp:
 	.text       start:0x0051E600 end:0x0051FC40
-	.rdata      start:0x00900B7C end:0x00902304
+	.rdata      start:0x00900B7C end:0x009022F8
 	.rdata$r    start:0x00A1BDC0 end:0x00A1BED0
 	.CRT$XCU    start:0x00A364E4 end:0x00A364F4 align:4
-	.data       start:0x00C57350 end:0x00C58ECC
+	.data       start:0x00C57350 end:0x00C58DA8
 	.bss        start:0x00D25C50 end:0x00D3DD90 align:8
 
+Black/DanceEditState.cpp:
+	.text       start:0x0051FC40 end:0x0051FD50
+	.rdata      start:0x009022F8 end:0x00902860
+	.rdata$r    start:0x00A1BED0 end:0x00A1BF28
+	.CRT$XCU    start:0x00A364F4 end:0x00A364FC align:4
+	.bss        start:0x00D3DD90 end:0x00D3DD98
+
 Black/DanceGroup.cpp:
-	.text       start:0x0051FC40 end:0x005212C0
-	.rdata      start:0x00902304 end:0x009029AC
-	.rdata$r    start:0x00A1BED0 end:0x00A1BF78
-	.CRT$XCU    start:0x00A364F4 end:0x00A36510 align:4
-	.bss        start:0x00D3DD90 end:0x00D3DDB4
+	.text       start:0x0051FD50 end:0x005212C0
+	.rdata      start:0x00902860 end:0x009029AC
+	.rdata$r    start:0x00A1BF28 end:0x00A1BF78
+	.CRT$XCU    start:0x00A364FC end:0x00A36510 align:4
+	.bss        start:0x00D3DD98 end:0x00D3DDB4
 
 Black/DanceKey.cpp:
 	.text       start:0x005212C0 end:0x00522460
 	.rdata      start:0x009029AC end:0x00902BD4
 	.rdata$r    start:0x00A1BF78 end:0x00A1C018
 	.CRT$XCU    start:0x00A36510 end:0x00A36514 align:4
-	.data       start:0x00C58ECC end:0x00C58EE8
+	.data       start:0x00C58DA8 end:0x00C58EE8
 	.bss        start:0x00D3DDB4 end:0x00D3DFB8
 
 Black/DanceLight.cpp:
@@ -1042,18 +1049,21 @@ Black/DialogBoxSaveMessage.cpp:
 
 Black/Die.cpp:
 	.text       start:0x00528CB0 end:0x005294D0
+	.rdata      start:0x00906B74 end:0x00907514
+	.rdata$r    start:0x00A1C360 end:0x00A1C3C4 align:8
 	.data       start:0x00C59944 end:0x00C59964
 
 Black/Dolphin.cpp:
 	.text       start:0x005294D0 end:0x0052ADB0
+	.rdata      start:0x00907514 end:0x00908698
+	.rdata$r    start:0x00A1C3C8 end:0x00A1C48C align:8
 	.CRT$XCU    start:0x00A36544 end:0x00A36550 align:4
 	.data       start:0x00C59964 end:0x00C599E4
 	.bss        start:0x00D3E3A0 end:0x00D3E498
 
 Black/DrawingObject.cpp:
 	.text       start:0x0052ADB0 end:0x00531AF0
-	.rdata      start:0x00906B74 end:0x00908730
-	.rdata$r    start:0x00A1C360 end:0x00A1C48C
+	.rdata      start:0x00908698 end:0x00908730
 	.CRT$XCU    start:0x00A36550 end:0x00A36560 align:4
 	.data       start:0x00C599E4 end:0x00C59AC0
 	.bss        start:0x00D3E498 end:0x00D3E500
@@ -1205,7 +1215,7 @@ Black/FootballProcess.cpp:
 	.rdata      start:0x0090E22C end:0x0090E238
 	.CRT$XCU    start:0x00A36618 end:0x00A36620 align:4
 	.data       start:0x00C5AAF8 end:0x00C5AC68
-	.bss        start:0x00D4A388 end:0x00D4A39C
+	.bss        start:0x00D4A388 end:0x00D4A398
 
 Black/Footpath.cpp:
 	.text       start:0x00549940 end:0x0054E590
@@ -1213,7 +1223,7 @@ Black/Footpath.cpp:
 	.rdata$r    start:0x00A1CF98 end:0x00A1D0D4
 	.CRT$XCU    start:0x00A36620 end:0x00A36638 align:4
 	.data       start:0x00C5AC68 end:0x00C5AD58
-	.bss        start:0x00D4A39C end:0x00D4A4E0
+	.bss        start:0x00D4A398 end:0x00D4A4E0
 
 Black/Forest.cpp:
 	.text       start:0x0054E590 end:0x00550090
@@ -2196,7 +2206,7 @@ Black/MPFETykeMessages.cpp:
 	.rdata      start:0x00988BA0 end:0x00988BAC
 	.rdata$r    start:0x00A236A0 end:0x00A236EC
 	.CRT$XCU    start:0x00A36BD8 end:0x00A36BDC align:4
-	.data       start:0x00C6E890 end:0x00C6E8B8
+	.data       start:0x00C6E890 end:0x00C6E8B4
 	.bss        start:0x00DC226C end:0x00DC2278
 
 Black/MultiplayerDatabase.cpp:
@@ -2204,7 +2214,7 @@ Black/MultiplayerDatabase.cpp:
 	.rdata      start:0x00988BAC end:0x00988BE4
 	.rdata$r    start:0x00A236F0 end:0x00A237D4
 	.CRT$XCU    start:0x00A36BDC end:0x00A36BEC align:4
-	.data       start:0x00C6E8B8 end:0x00C6E964
+	.data       start:0x00C6E8B8 end:0x00C6E964 align:8
 	.bss        start:0x00DC2278 end:0x00DC2290
 
 Black/MusicMood.cpp:
@@ -2985,18 +2995,18 @@ Black/SoundTag.cpp:
 	.bss        start:0x00E21D34 end:0x00E21D44
 
 Black/SpecialVillager.cpp:
-	.text       start:0x0073A3E0 end:0x0073AFC0
+	.text       start:0x0073A3E0 end:0x0073AF90
 	.rdata      start:0x009E9984 end:0x009EA348
 	.rdata$r    start:0x00A29C18 end:0x00A29CCC
-	.CRT$XCU    start:0x00A37138 end:0x00A3714C align:4
+	.CRT$XCU    start:0x00A37138 end:0x00A37148 align:4
 	.data       start:0x00C95C9C end:0x00C95CC0
 	.bss        start:0x00E21D44 end:0x00E23EE8
 
 Black/Spell.cpp:
-	.text       start:0x0073AFC0 end:0x0073D790
+	.text       start:0x0073AF90 end:0x0073D790
 	.rdata      start:0x009EA348 end:0x009EA8F8
 	.rdata$r    start:0x00A29CD0 end:0x00A29D0C
-	.CRT$XCU    start:0x00A3714C end:0x00A37154 align:4
+	.CRT$XCU    start:0x00A37148 end:0x00A37154 align:4
 	.data       start:0x00C95CC0 end:0x00C95CE0
 	.bss        start:0x00E23EE8 end:0x00E24EFC
 
@@ -3532,18 +3542,25 @@ Black/CreatureRoom.cpp:
 	.bss        start:0x00E59530 end:0x00E6A300
 
 Black/CreatureRoomCamera.cpp:
-	.text       start:0x007A2900 end:0x007A3BD0
+	.text       start:0x007A2900 end:0x007A3B80
 	.rdata      start:0x00A0E724 end:0x00A0E75C
-	.CRT$XCU    start:0x00A373C0 end:0x00A373D8 align:4
-	.data       start:0x00C9ACCC end:0x00C9AD10
+	.CRT$XCU    start:0x00A373C0 end:0x00A373D0 align:4
+	.data       start:0x00C9ACCC end:0x00C9AE30
 	.bss        start:0x00E6A300 end:0x00E6A324
 
+Black/Credits.cpp:
+	.data       start:0x00C9AE30 end:0x00C9B254
+
 Black/CreditsRoom.cpp:
-	.text       start:0x007A3BD0 end:0x007A6160
+	.text       start:0x007A3B80 end:0x007A6160
 	.rdata      start:0x00A0E75C end:0x00A0E7B0
 	.rdata$r    start:0x00A2B030 end:0x00A2B07C
-	.data       start:0x00C9AD10 end:0x00C9B890
+	.CRT$XCU    start:0x00A373D0 end:0x00A373D8 align:4
+	.data       start:0x00C9B254 end:0x00C9B698
 	.bss        start:0x00E6A324 end:0x00E8A7DC
+
+Black/CreditsRoomCamera.cpp:
+	.data       start:0x00C9B698 end:0x00C9B890
 
 Black/GameOptionsRoom.cpp:
 	.text       start:0x007A6160 end:0x007A6470
@@ -3647,7 +3664,7 @@ Lionhead/LH3DLib/development/LH3DP3.cpp:
 
 Lionhead/LHDLL/ver1.0/LHDLL.cpp:
 	.text       start:0x007C5170 end:0x007C6CC0
-	.text$x     start:0x008D1630 end:0x008D1648 align:4
+	.text$x     start:0x008D1630 end:0x008D1648 align:16
 	.rdata      start:0x00A0EB54 end:0x00A0EB5C
 	.xdata$x    start:0x00A2CDD8 end:0x00A2CE00 align:4
 	.CRT$XCU    start:0x00A374C0 end:0x00A374C8 align:4
@@ -3976,14 +3993,14 @@ lib/libcmt/acos.obj:
 
 lib/libcmt/asctime.obj:
 	.text       start:0x007E01EB end:0x007E02DD align:1
-	.bss        start:0x00F0CAC0 end:0x00F0CAE0
+	.bss        start:0x00F0CAC0 end:0x00F0CADA
 
 lib/libcmt/localtim.obj:
 	.text       start:0x007E02DD end:0x007E043D align:1
 
 lib/libcmt/time.obj:
 	.text       start:0x007E043D end:0x007E0520 align:1
-	.bss        start:0x00F0CAE0 end:0x00F0CAF8
+	.bss        start:0x00F0CAE0 end:0x00F0CAF8 align:8
 
 lib/libcmt/pow.obj:
 	.text       start:0x007E0520 end:0x007E0740 align:1
@@ -4065,15 +4082,15 @@ lib/libcmt/memchr.obj:
 
 lib/libcmt/lconv.obj:
 	.text       start:0x007E1725 end:0x007E172B align:1
-	.data       start:0x00CA0B20 end:0x00CA0B60
-	.bss        start:0x00F0CAF8 end:0x00F0CAFC
+	.data       start:0x00CA0B20 end:0x00CA0B5C
+	.bss        start:0x00F0CAF8 end:0x00F0CAF9
 
 lib/libcmt/strtol.obj:
 	.text       start:0x007E172B end:0x007E195E align:1
 
 lib/libcmt/dosmap.obj:
 	.text       start:0x007E195E end:0x007E19F0 align:1
-	.data       start:0x00CA0B60 end:0x00CA0CC8 align:1
+	.data       start:0x00CA0B60 end:0x00CA0CC8 align:8
 
 lib/libcmt/strncpy.obj:
 	.text       start:0x007E19F0 end:0x007E1AF0 align:1
@@ -4134,7 +4151,7 @@ lib/libcmt/ieee87.obj:
 
 lib/libcmt/crt0dat.obj:
 	.text       start:0x007E2754 end:0x007E28A0 align:1
-	.bss        start:0x00F0CAFC end:0x00F0CB40
+	.bss        start:0x00F0CAFC end:0x00F0CB40 align:4
 
 lib/libcmt/llshr.obj:
 	.text       start:0x007E28A0 end:0x007E28D0 align:1
@@ -4187,7 +4204,7 @@ lib/libcmt/_file.obj:
 	.CRT$XIC    start:0x00A37680 end:0x00A37684 align:4
 	.CRT$XPX    start:0x00A37698 end:0x00A3769C align:4
 	.data       start:0x00CA0E40 end:0x00CA10C0
-	.bss        start:0x00F0CB58 end:0x00F0CB60
+	.bss        start:0x00F0CB58 end:0x00F0CB5C
 
 lib/libcmt/fputc.obj:
 	.text       start:0x007E3868 end:0x007E38B3 align:1
@@ -4219,7 +4236,7 @@ lib/libcmt/fgetwc.obj:
 lib/libcmt/mlock.obj:
 	.text       start:0x007E3F02 end:0x007E4025 align:1
 	.data       start:0x00CA10C0 end:0x00CA1180
-	.bss        start:0x00F0CB60 end:0x00F0CBC0
+	.bss        start:0x00F0CB60 end:0x00F0CBC0 align:8
 
 lib/libcmt/nlsdata2.obj:
 	.bss        start:0x00F0CBC0 end:0x00F0CBE0 align:8
@@ -4236,10 +4253,10 @@ lib/libcmt/strtod.obj:
 	.text       start:0x007E42E9 end:0x007E4393 align:1
 
 lib/libcmt/ctype.obj:
-	.data       start:0x00CA1180 end:0x00CA138C align:1
+	.data       start:0x00CA1180 end:0x00CA138A align:1
 
 lib/libcmt/nlsdata1.obj:
-	.data       start:0x00CA138C end:0x00CA1398 align:1
+	.data       start:0x00CA138C end:0x00CA1398 align:4
 
 lib/libcmt/strftime.obj:
 	.text       start:0x007E4393 end:0x007E4F9B align:1

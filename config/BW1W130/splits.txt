@@ -948,26 +948,33 @@ Black/Creed.cpp:
 
 Black/Dance.cpp:
 	.text       start:0x0050D8D0 end:0x0050EF60
-	.rdata      start:0x008D7860 end:0x008D8F98
+	.rdata      start:0x008D7860 end:0x008D8F8C
 	.rdata$r    start:0x00A2B7C8 end:0x00A2B8D8
 	.CRT$XCU    start:0x00A466C4 end:0x00A466DC align:4
-	.data       start:0x00C66EF8 end:0x00C68A7C
+	.data       start:0x00C66EF8 end:0x00C68958
 	.bss        start:0x00D2EB30 end:0x00D46C70 align:8
 
+Black/DanceEditState.cpp:
+	.text       start:0x0050EF60 end:0x0050F0A0
+	.rdata      start:0x008D8F8C end:0x008D94B4
+	.rdata$r    start:0x00A2B8D8 end:0x00A2B930
+	.CRT$XCU    start:0x00A466DC end:0x00A466E8 align:4
+	.bss        start:0x00D46C70 end:0x00D46C78
+
 Black/DanceGroup.cpp:
-	.text       start:0x0050EF60 end:0x005106A0
-	.rdata      start:0x008D8F98 end:0x008D95EC
-	.rdata$r    start:0x00A2B8D8 end:0x00A2B980
-	.CRT$XCU    start:0x00A466DC end:0x00A46708 align:4
-	.bss        start:0x00D46C70 end:0x00D46E94
+	.text       start:0x0050F0A0 end:0x005106A0
+	.rdata      start:0x008D94B4 end:0x008D95EC
+	.rdata$r    start:0x00A2B930 end:0x00A2B980
+	.CRT$XCU    start:0x00A466E8 end:0x00A46708 align:4
+	.bss        start:0x00D46C78 end:0x00D46C94
 
 Black/DanceKey.cpp:
 	.text       start:0x005106A0 end:0x00511870
 	.rdata      start:0x008D95EC end:0x008D97F4
 	.rdata$r    start:0x00A2B980 end:0x00A2BA20
 	.CRT$XCU    start:0x00A46708 end:0x00A46710 align:4
-	.data       start:0x00C68A7C end:0x00C68AA0
-	.bss        start:0x00D46E94 end:0x00D46E98
+	.data       start:0x00C68958 end:0x00C68AA0
+	.bss        start:0x00D46C94 end:0x00D46E98
 
 Black/DanceLight.cpp:
 	.text       start:0x00511870 end:0x00511CF0
@@ -1198,7 +1205,7 @@ Black/FootballProcess.cpp:
 	.rdata      start:0x008E2F88 end:0x008E2F94
 	.CRT$XCU    start:0x00A468B0 end:0x00A468BC align:4
 	.data       start:0x00C6A844 end:0x00C6A9B0
-	.bss        start:0x00D51308 end:0x00D5131C
+	.bss        start:0x00D51308 end:0x00D51318
 
 Black/Footpath.cpp:
 	.text       start:0x00537D90 end:0x0053CA50
@@ -1206,7 +1213,7 @@ Black/Footpath.cpp:
 	.rdata$r    start:0x00A2C870 end:0x00A2C9AC
 	.CRT$XCU    start:0x00A468BC end:0x00A468D8 align:4
 	.data       start:0x00C6A9B0 end:0x00C6AAA8
-	.bss        start:0x00D5131C end:0x00D51460
+	.bss        start:0x00D51318 end:0x00D51460
 
 Black/Forest.cpp:
 	.text       start:0x0053CA50 end:0x0053E5A0
@@ -3321,7 +3328,7 @@ Black/VillagerFireman.cpp:
 	.text       start:0x0075F180 end:0x00760270
 	.rdata      start:0x00A1A350 end:0x00A1A360
 	.CRT$XCU    start:0x00A479C4 end:0x00A479CC align:4
-	.data       start:0x00CA4514 end:0x00CA4540
+	.data       start:0x00CA4514 end:0x00CA453F
 	.bss        start:0x00E3AFB8 end:0x00E3AFBC
 
 Black/VillagerFisherman.cpp:
@@ -3455,9 +3462,13 @@ Black/VortexSave.cpp:
 	.data       start:0x00CA54F4 end:0x00CA5524
 
 Black/Wallhug.cpp:
-	.text       start:0x00774E90 end:0x007758B0
-	.CRT$XCU    start:0x00A47A94 end:0x00A47A9C align:4
+	.text       start:0x00774E90 end:0x00775880
+	.CRT$XCU    start:0x00A47A94 end:0x00A47A98 align:4
 	.data       start:0x00CA5524 end:0x00CA5547
+
+Black/Waterfall.cpp:
+	.text       start:0x00775880 end:0x007758B0
+	.CRT$XCU    start:0x00A47A98 end:0x00A47A9C align:4
 
 Black/WayPoint.cpp:
 	.text       start:0x007758B0 end:0x00775B40
@@ -3600,14 +3611,14 @@ Black/CreatureRoom.cpp:
 	.rdata      start:0x00A1E508 end:0x00A1E5EC
 	.rdata$r    start:0x00A3A878 end:0x00A3A984
 	.CRT$XCU    start:0x00A47B64 end:0x00A47B7C align:4
-	.data       start:0x00CA7DC0 end:0x00CA9150
+	.data       start:0x00CA7DC0 end:0x00CA8680
 	.bss        start:0x00E51DC8 end:0x00E62B98
 
 Black/CreatureRoomCamera.cpp:
 	.text       start:0x0078EBF0 end:0x0078FE80
-	.rdata      start:0x00A1E5EC end:0x00A1E674
-	.rdata$r    start:0x00A3A988 end:0x00A3A9D8
+	.rdata      start:0x00A1E5EC end:0x00A1E624
 	.CRT$XCU    start:0x00A47B7C end:0x00A47B90 align:4
+	.data       start:0x00CA8680 end:0x00CA87E8
 	.bss        start:0x00E62B98 end:0x00E62BBC
 
 Black/CreatureRoomInfo.cpp:
@@ -3617,11 +3628,20 @@ Black/CreatureRoomInfo.cpp:
 Black/Credits.cpp:
 	.text       start:0x0078FEB0 end:0x0078FEE0
 	.CRT$XCU    start:0x00A47B94 end:0x00A47B98 align:4
+	.data       start:0x00CA87E8 end:0x00CA8C0C
 
 Black/CreditsRoom.cpp:
-	.text       start:0x0078FEE0 end:0x007924C0
-	.CRT$XCU    start:0x00A47B98 end:0x00A47BA8 align:4
+	.text       start:0x0078FEE0 end:0x00792490
+	.rdata      start:0x00A1E624 end:0x00A1E674
+	.rdata$r    start:0x00A3A988 end:0x00A3A9D4
+	.CRT$XCU    start:0x00A47B98 end:0x00A47BA4 align:4
+	.data       start:0x00CA8C0C end:0x00CA8F58
 	.bss        start:0x00E62BBC end:0x00E83074
+
+Black/CreditsRoomCamera.cpp:
+	.text       start:0x00792490 end:0x007924C0
+	.CRT$XCU    start:0x00A47BA4 end:0x00A47BA8 align:4
+	.data       start:0x00CA8F58 end:0x00CA9150
 
 Black/GameOptionsRoom.cpp:
 	.text       start:0x007924C0 end:0x00792800

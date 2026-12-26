@@ -7,12 +7,6 @@
 
 GTerrainMaterialInfo GTerrainMaterialInfo::Infos[TERRAIN_MATERIAL_TYPE_LAST];
 
-GBaseInfo* GTerrainMaterialInfo::GetBaseInfo(uint32_t& info_count)
-{
-	info_count = TERRAIN_MATERIAL_TYPE_LAST;
-	return Infos;
-}
-
 ATMOS_TYPE Terrain::GetAtmosType(uint16_t x, uint16_t z)
 {
 	LandCell* cell = LH3DIsland::GetCell(x, z);
@@ -33,6 +27,13 @@ GTerrainMaterialInfo* Terrain::GetMaterialInfo(uint16_t x, uint16_t z)
 	return &GTerrainMaterialInfo::GetInfo()[type];
 }
 
+#ifndef VERSION_BW1W100
+float GTerrainMaterialInfo::GetSurfaceFriction(uint16_t x, uint16_t z)
+{
+	return Terrain::GetMaterialInfo(x, z)->SurfaceFriction;
+}
+#endif
+
 TERRAIN_MATERIAL_TYPE Terrain::GetTerrainMaterial(uint16_t x, uint16_t z)
 {
 	if (GClimate::GetSnow(MapCoords(x, z).GetLHPoint()) >= TERRAIN_SNOW_THRESHOLD)
@@ -46,3 +47,10 @@ TERRAIN_MATERIAL_TYPE Terrain::GetTerrainMaterial(uint16_t x, uint16_t z)
 	}
 	return type;
 }
+
+#ifndef VERSION_BW1W100
+IMMERSION_EFFECT_TYPE GTerrainMaterialInfo::GetImmersionTexture(const MapCoords& coords)
+{
+	return Terrain::GetMaterialInfo(coords.MapX(), coords.MapZ())->ImmersionTexture;
+}
+#endif

@@ -65,6 +65,7 @@
 #include "Setup.h"
 #include "alexmfc.h" /* For SetupBox */
 #include "SoundGuidance.h"
+#include "Spell.h"
 #include "SpellIcon.h"
 #include "SpellSeedInfo.h"
 #include "StoragePit.h"
