@@ -16,13 +16,13 @@
 #include <Lionhead/LHLib/ver5.0/LHListNode.h>           /* For struct LHListNode */
 
 #include "Animal.h"           /* For struct Animal */
-#include "AnimalCow.h"        /* For struct Cow */
-#include "AnimalHorse.h"      /* For struct Horse */
 #include "AnimalLion.h"       /* For struct Lion */
-#include "AnimalPig.h"        /* For struct Pig */
-#include "AnimalSheep.h"      /* For struct Sheep */
-#include "AnimalTortoise.h"   /* For struct Tortoise */
 #include "AnimalWolf.h"       /* For struct Wolf */
+#include "AnimalCow.h"        /* For struct Cow */
+#include "AnimalSheep.h"      /* For struct Sheep */
+#include "AnimalHorse.h"      /* For struct Horse */
+#include "AnimalPig.h"        /* For struct Pig */
+#include "AnimalTortoise.h"   /* For struct Tortoise */
 #include "AnimatedStatic.h"   /* For struct AnimatedStatic */
 #include "GameThingWithPos.h" /* For struct GameThingWithPos */
 #include "MobileObject.h"     /* For struct MobileObject */
@@ -67,6 +67,7 @@
 #define PUZZLE_IMMERSION_ANGLE_RANGE      205884
 #define PUZZLE_IMMERSION_WINNING_MUSHROOM 8
 #define PUZZLE_CHESS_SCALED_ONE           (0x10000 / PUZZLE_LION_SHEEP_SCALE_DIVISOR)
+#define PUZZLE_IMMERSION_SCALED_ONE       (0x10000 / 2)
 #define PUZZLE_IMMERSION2_ALTAR_X         3
 #define PUZZLE_IMMERSION2_ALTAR_Y         -2
 #define PUZZLE_THESEUS_SPOT_DURATION      10
@@ -167,15 +168,15 @@ class ChessPiece;
 class Chess
 {
 public:
-	// BW1W120 00d4eed0
+	// BW1W120 00d4eed0 BW1M119 01a22590
 	static LHLinkedList<Living*> Pions[2];
-	// BW1W120 00d4ef04
+	// BW1W120 00d4ef04 BW1M119 01a225b4
 	static Living* SelectedPion;
-	// BW1W120 00d4ef08
+	// BW1W120 00d4ef08 BW1M119 01a225b0
 	static PuzzleGame* Game;
-	// BW1W120 00d4ef0c
+	// BW1W120 00d4ef0c BW1M119 01a225ac
 	static GParticleContainer* SelectedVisual;
-	// BW1W120 00d4ef10
+	// BW1W120 00d4ef10 BW1M119 01a2258c
 	static bool32_t Active;
 
 	// BW1W120 006dc9f0 BW1M119 0112ae80
@@ -185,14 +186,19 @@ public:
 	Chess();
 };
 
+struct TotemLinks
+{
+	int HeightChange[PUZZLE_TOTEM_COUNT];
+};
+
 class PuzzleGame : public GameThingWithPos
 {
 public:
-	// BW1W120 00d4eee8
+	// BW1W120 00d4eee8 BW1M119 01a225b8
 	static LH3DMapCoords AppliedMapPos;
-	// BW1W120 00d4ef14
+	// BW1W120 00d4ef14 BW1M119 01b4698c
 	static int Reserved;
-	// BW1W120 00c09860
+	// BW1W120 00c09860 BW1M119 016d45ec
 	static float TotemScale;
 	// BW1W120 006d6680 BW1M119 011366f0
 	static PuzzleGame* Create(const MapCoords& coords, SCRIPT_PUZZLE_GAME_TYPE type, uint16_t y_angle, float scale);
@@ -305,7 +311,7 @@ public:
 	// BW1W120 006da350 BW1M119 0112f920
 	void InitTotem();
 	// BW1W120 006da520 BW1M119 inlined
-	const int (*GetTotemLinkTable())[PUZZLE_TOTEM_COUNT];
+	const TotemLinks* GetTotemLinkTable();
 	// BW1W120 006dab00 BW1M119 inlined
 	const char (*GetMaze())[PUZZLE_FENCE_GRID_SIZE];
 	// BW1W120 006dab60 BW1M119 inlined
@@ -391,7 +397,7 @@ public:
 	// BW1W120 006dde30 BW1M119 null
 	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 006ddda0 BW1M119 null
-	virtual const char* GetText();
+	virtual const char* GetText() { return "ChessGamePuzzle"; }
 
 	// BW1W120 006dde60 BW1M119 null
 	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
@@ -417,75 +423,11 @@ public:
 	// BW1W120 006dde50 BW1M119 null
 	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
 	// BW1W120 006de260 BW1M119 null
-	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* coords);
+	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* coords) { return 1; }
 
 	// BW1W120 inlined BW1M119 null
-	ChessPiece(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
-	           bool32_t under_construction)
-		: AnimatedStatic(coords, info, y_angle, scale, percent_built, under_construction)
-	{
-	}
-};
-
-class ChessKing : public ChessPiece
-{
-public:
-	// Override methods
-
-	// BW1W120 006de3b0 BW1M119 null
-	virtual CHESS_PIECE_TYPE GetPieceType() { return CHESS_PIECE_TYPE_KING; }
-
-	// Non-virtual methods
-
-	// BW1W120 006de4d0 BW1M119 null
-	MESH_LIST GetMesh();
-
-	// BW1W120 inlined BW1M119 null
-	ChessKing(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
-	          bool32_t under_construction)
-		: ChessPiece(coords, info, y_angle, scale, percent_built, under_construction)
-	{
-	}
-};
-
-class ChessKnight : public ChessPiece
-{
-public:
-	// Override methods
-
-	// BW1W120 006de2f0 BW1M119 null
-	virtual CHESS_PIECE_TYPE GetPieceType() { return CHESS_PIECE_TYPE_KNIGHT; }
-
-	// Non-virtual methods
-
-	// BW1W120 006de4a0 BW1M119 null
-	MESH_LIST GetMesh();
-
-	// BW1W120 inlined BW1M119 null
-	ChessKnight(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
-	            bool32_t under_construction)
-		: ChessPiece(coords, info, y_angle, scale, percent_built, under_construction)
-	{
-	}
-};
-
-class ChessMad : public ChessPiece
-{
-public:
-	// Override methods
-
-	// BW1W120 006de330 BW1M119 null
-	virtual CHESS_PIECE_TYPE GetPieceType() { return CHESS_PIECE_TYPE_MAD; }
-
-	// Non-virtual methods
-
-	// BW1W120 006de4b0 BW1M119 null
-	MESH_LIST GetMesh();
-
-	// BW1W120 inlined BW1M119 null
-	ChessMad(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
-	         bool32_t under_construction)
-		: ChessPiece(coords, info, y_angle, scale, percent_built, under_construction)
+	ChessPiece(const MapCoords& coords, const GFeatureInfo* info)
+		: AnimatedStatic(coords, info, 0.0f, 1.0f, 1.0f, false)
 	{
 	}
 };
@@ -504,32 +446,7 @@ public:
 	MESH_LIST GetMesh();
 
 	// BW1W120 inlined BW1M119 null
-	ChessPion(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
-	          bool32_t under_construction)
-		: ChessPiece(coords, info, y_angle, scale, percent_built, under_construction)
-	{
-	}
-};
-
-class ChessQueen : public ChessPiece
-{
-public:
-	// Override methods
-
-	// BW1W120 006de370 BW1M119 null
-	virtual CHESS_PIECE_TYPE GetPieceType() { return CHESS_PIECE_TYPE_QUEEN; }
-
-	// Non-virtual methods
-
-	// BW1W120 006de4c0 BW1M119 null
-	MESH_LIST GetMesh();
-
-	// BW1W120 inlined BW1M119 null
-	ChessQueen(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
-	           bool32_t under_construction)
-		: ChessPiece(coords, info, y_angle, scale, percent_built, under_construction)
-	{
-	}
+	ChessPion(const MapCoords& coords, const GFeatureInfo* info) : ChessPiece(coords, info) {}
 };
 
 class ChessTower : public ChessPiece
@@ -546,11 +463,75 @@ public:
 	MESH_LIST GetMesh();
 
 	// BW1W120 inlined BW1M119 null
-	ChessTower(const MapCoords& coords, const GFeatureInfo* info, float y_angle, float scale, float percent_built,
-	           bool32_t under_construction)
-		: ChessPiece(coords, info, y_angle, scale, percent_built, under_construction)
-	{
-	}
+	ChessTower(const MapCoords& coords, const GFeatureInfo* info) : ChessPiece(coords, info) {}
+};
+
+class ChessKnight : public ChessPiece
+{
+public:
+	// Override methods
+
+	// BW1W120 006de2f0 BW1M119 null
+	virtual CHESS_PIECE_TYPE GetPieceType() { return CHESS_PIECE_TYPE_KNIGHT; }
+
+	// Non-virtual methods
+
+	// BW1W120 006de4a0 BW1M119 null
+	MESH_LIST GetMesh();
+
+	// BW1W120 inlined BW1M119 null
+	ChessKnight(const MapCoords& coords, const GFeatureInfo* info) : ChessPiece(coords, info) {}
+};
+
+class ChessMad : public ChessPiece
+{
+public:
+	// Override methods
+
+	// BW1W120 006de330 BW1M119 null
+	virtual CHESS_PIECE_TYPE GetPieceType() { return CHESS_PIECE_TYPE_MAD; }
+
+	// Non-virtual methods
+
+	// BW1W120 006de4b0 BW1M119 null
+	MESH_LIST GetMesh();
+
+	// BW1W120 inlined BW1M119 null
+	ChessMad(const MapCoords& coords, const GFeatureInfo* info) : ChessPiece(coords, info) {}
+};
+
+class ChessQueen : public ChessPiece
+{
+public:
+	// Override methods
+
+	// BW1W120 006de370 BW1M119 null
+	virtual CHESS_PIECE_TYPE GetPieceType() { return CHESS_PIECE_TYPE_QUEEN; }
+
+	// Non-virtual methods
+
+	// BW1W120 006de4c0 BW1M119 null
+	MESH_LIST GetMesh();
+
+	// BW1W120 inlined BW1M119 null
+	ChessQueen(const MapCoords& coords, const GFeatureInfo* info) : ChessPiece(coords, info) {}
+};
+
+class ChessKing : public ChessPiece
+{
+public:
+	// Override methods
+
+	// BW1W120 006de3b0 BW1M119 null
+	virtual CHESS_PIECE_TYPE GetPieceType() { return CHESS_PIECE_TYPE_KING; }
+
+	// Non-virtual methods
+
+	// BW1W120 006de4d0 BW1M119 null
+	MESH_LIST GetMesh();
+
+	// BW1W120 inlined BW1M119 null
+	ChessKing(const MapCoords& coords, const GFeatureInfo* info) : ChessPiece(coords, info) {}
 };
 
 class PieceHorse : public Horse
@@ -786,69 +767,11 @@ public:
 	static PieceWolf* Create(const MapCoords& coords, const GAnimalInfo* info, unsigned long age);
 };
 
-class PieceCow : public Cow
-{
-public:
-	// Override methods
-
-	// BW1W120 006dd490 BW1M119 01139dc0
-	virtual uint32_t ProcessNeeds();
-	// BW1W120 006dd4a0 BW1M119 01139e00
-	virtual uint32_t CheckNeeds();
-
-	// BW1W120 inlined BW1M119 01129d00
-	PieceCow(const MapCoords& coords, const GAnimalInfo* info, unsigned long age) : Cow(coords, info, age) {}
-};
-
 // BW1W120 inlined BW1M119 inlined
 inline bool GetChessTeam(long& team)
 {
 	return (bool&)team;
 }
-
-class PuzzleCow : public PieceCow
-{
-public:
-	long BoxX; /* 0x148 */
-	long BoxZ;
-	long Team; /* 0x150 */
-
-	// Override methods
-
-	// BW1W120 006db140 BW1M119 0112df20
-	virtual bool32_t DecideWhatToDo();
-	// BW1W120 006dcb30 BW1M119 0112aca0
-	virtual void AddToBoxPositionForChessGame(long x, long z);
-	// BW1W120 006ddc00 BW1M119 01128420
-	virtual bool32_t MoveAllowedForChessGame(long x, long z);
-	// BW1W120 006ddcb0 BW1M119 011283b0
-	virtual bool32_t AttackAllowedForChessGame(long x, long z);
-	// BW1W120 006dd6a0 BW1M119 0113af70
-	virtual long GetBoxXForChessGame() { return BoxX; }
-	// BW1W120 006dd6b0 BW1M119 0113afb0
-	virtual long GetBoxZForChessGame() { return BoxZ; }
-	// BW1W120 006dd6c0 BW1M119 0113aff0
-	virtual void SetBoxXForChessGame(long x) { BoxX = x; }
-	// BW1W120 006dd6d0 BW1M119 0113b030
-	virtual void SetBoxZForChessGame(long z) { BoxZ = z; }
-	// BW1W120 006dd6e0 BW1M119 0113b070
-	virtual bool GetTeamForChessGame() { return GetChessTeam(Team); }
-	// BW1W120 006dd680 BW1M119 0113aef0
-	virtual char* GetDebugText();
-	// BW1W120 006dd670 BW1M119 0113aeb0
-	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_PUZZLE_SHEEP; }
-	// BW1W120 006dd4b0 BW1M119 null
-	virtual bool32_t CanBeFrighteningToCreature(Creature* creature);
-	// BW1W120 006dd690 BW1M119 0113af30
-	virtual bool32_t CanBecomeAPhysicsObject();
-
-	// BW1W120 inlined BW1M119 inlined
-	PuzzleCow(const MapCoords& coords, const GAnimalInfo* info, unsigned long age) : PieceCow(coords, info, age)
-	{
-		SetScale(CHESS_PIECE_SCALE);
-		Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
-	}
-};
 
 class PuzzleGrain : public PileFood
 {
@@ -912,7 +835,7 @@ public:
 	// BW1W120 00561a60 BW1M119 0113aac0
 	virtual bool32_t CanBecomeAPhysicsObject() { return false; }
 	// BW1W120 006dc550 BW1M119 0112b6f0
-	virtual IMMERSION_EFFECT_TYPE GetImmersionTexture() { return IMMERSION_EFFECT_TYPE_MUSHROOM_CHALLENGE; }
+	virtual IMMERSION_EFFECT_TYPE GetImmersionTexture();
 
 	// BW1W120 inlined BW1M119 inlined
 	PuzzleGrain() { ResourceType = RESOURCE_TYPE_NONE; }
@@ -936,9 +859,9 @@ public:
 	// Override methods
 
 	// BW1W120 006dd520 BW1M119 0113b3f0
-	virtual char* GetDebugText();
+	virtual char* GetDebugText() { return "PuzzleLion: "; }
 	// BW1W120 006dd530 BW1M119 0113b430
-	virtual bool32_t CanBecomeAPhysicsObject();
+	virtual bool32_t CanBecomeAPhysicsObject() { return false; }
 	// BW1W120 006db120 BW1M119 0112dfa0
 	virtual bool32_t DecideWhatToDo();
 	// BW1W120 006dcad0 BW1M119 0112ad60
@@ -1042,6 +965,91 @@ public:
 	}
 };
 
+class PuzzleTortoise : public PieceTortoise
+{
+public:
+	long BoxX; /* 0x148 */
+	long BoxZ;
+	long Team; /* 0x150 */
+
+	// Override methods
+
+	// BW1W120 006db150 BW1M119 0112dee0
+	virtual bool32_t DecideWhatToDo();
+	// BW1W120 006dcb00 BW1M119 0112ad00
+	virtual void AddToBoxPositionForChessGame(long x, long z);
+	// BW1W120 006ddb30 BW1M119 011285e0
+	virtual bool32_t MoveAllowedForChessGame(long x, long z);
+	// BW1W120 006ddbe0 BW1M119 01128570
+	virtual bool32_t AttackAllowedForChessGame(long x, long z);
+	// BW1W120 006dd5c0 BW1M119 0113abb0
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_PUZZLE_SHEEP; }
+	// BW1W120 006dd5d0 BW1M119 0113abf0
+	virtual char* GetDebugText() { return "PuzzleSheep: "; }
+	// BW1W120 006dd5e0 BW1M119 0113ac30
+	virtual bool32_t CanBecomeAPhysicsObject() { return false; }
+	// BW1W120 006dd5f0 BW1M119 0113ac80
+	virtual long GetBoxXForChessGame() { return BoxX; }
+	// BW1W120 006dd600 BW1M119 0113acd0
+	virtual long GetBoxZForChessGame() { return BoxZ; }
+	// BW1W120 006dd610 BW1M119 0113ad20
+	virtual void SetBoxXForChessGame(long x) { BoxX = x; }
+	// BW1W120 006dd620 BW1M119 0113ad70
+	virtual void SetBoxZForChessGame(long z) { BoxZ = z; }
+	// BW1W120 006dd630 BW1M119 0113adc0
+	virtual bool GetTeamForChessGame() { return GetChessTeam(Team); }
+
+	// BW1W120 inlined BW1M119 inlined
+	PuzzleTortoise(const MapCoords& coords, const GAnimalInfo* info, unsigned long age)
+		: PieceTortoise(coords, info, age)
+	{
+		SetScale(CHESS_PIECE_SCALE);
+		Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
+	}
+};
+
+class PuzzleCow : public PieceCow
+{
+public:
+	long BoxX; /* 0x148 */
+	long BoxZ;
+	long Team; /* 0x150 */
+
+	// Override methods
+
+	// BW1W120 006db140 BW1M119 0112df20
+	virtual bool32_t DecideWhatToDo();
+	// BW1W120 006dcb30 BW1M119 0112aca0
+	virtual void AddToBoxPositionForChessGame(long x, long z);
+	// BW1W120 006ddc00 BW1M119 01128420
+	virtual bool32_t MoveAllowedForChessGame(long x, long z);
+	// BW1W120 006ddcb0 BW1M119 011283b0
+	virtual bool32_t AttackAllowedForChessGame(long x, long z);
+	// BW1W120 006dd670 BW1M119 0113aeb0
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_PUZZLE_SHEEP; }
+	// BW1W120 006dd680 BW1M119 0113aef0
+	virtual char* GetDebugText() { return "PuzzleSheep: "; }
+	// BW1W120 006dd690 BW1M119 0113af30
+	virtual bool32_t CanBecomeAPhysicsObject() { return false; }
+	// BW1W120 006dd6a0 BW1M119 0113af70
+	virtual long GetBoxXForChessGame() { return BoxX; }
+	// BW1W120 006dd6b0 BW1M119 0113afb0
+	virtual long GetBoxZForChessGame() { return BoxZ; }
+	// BW1W120 006dd6c0 BW1M119 0113aff0
+	virtual void SetBoxXForChessGame(long x) { BoxX = x; }
+	// BW1W120 006dd6d0 BW1M119 0113b030
+	virtual void SetBoxZForChessGame(long z) { BoxZ = z; }
+	// BW1W120 006dd6e0 BW1M119 0113b070
+	virtual bool GetTeamForChessGame() { return GetChessTeam(Team); }
+
+	// BW1W120 inlined BW1M119 inlined
+	PuzzleCow(const MapCoords& coords, const GAnimalInfo* info, unsigned long age) : PieceCow(coords, info, age)
+	{
+		SetScale(CHESS_PIECE_SCALE);
+		Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
+	}
+};
+
 class PuzzlePig : public PiecePig
 {
 public:
@@ -1051,12 +1059,6 @@ public:
 
 	// Override methods
 
-	// BW1W120 006dd730 BW1M119 0113b190
-	virtual char* GetDebugText();
-	// BW1W120 006dd720 BW1M119 0113b150
-	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_PUZZLE_SHEEP; }
-	// BW1W120 006dd740 BW1M119 0113b1d0
-	virtual bool32_t CanBecomeAPhysicsObject();
 	// BW1W120 006db130 BW1M119 0112df60
 	virtual bool32_t DecideWhatToDo();
 	// BW1W120 006dcb60 BW1M119 0112ac40
@@ -1065,6 +1067,12 @@ public:
 	virtual bool32_t MoveAllowedForChessGame(long x, long z);
 	// BW1W120 006ddd10 BW1M119 01128290
 	virtual bool32_t AttackAllowedForChessGame(long x, long z);
+	// BW1W120 006dd720 BW1M119 0113b150
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_PUZZLE_SHEEP; }
+	// BW1W120 006dd730 BW1M119 0113b190
+	virtual char* GetDebugText() { return "PuzzleSheep: "; }
+	// BW1W120 006dd740 BW1M119 0113b1d0
+	virtual bool32_t CanBecomeAPhysicsObject() { return false; }
 	// BW1W120 006dd750 BW1M119 0113b210
 	virtual long GetBoxXForChessGame() { return BoxX; }
 	// BW1W120 006dd760 BW1M119 0113b250
@@ -1122,49 +1130,6 @@ public:
 	PuzzleSheep() { Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP; }
 	// BW1W120 inlined BW1M119 inlined
 	PuzzleSheep(const MapCoords& coords, const GAnimalInfo* info, unsigned long age) : PieceSheep(coords, info, age)
-	{
-		SetScale(CHESS_PIECE_SCALE);
-		Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
-	}
-};
-
-class PuzzleTortoise : public PieceTortoise
-{
-public:
-	long BoxX; /* 0x148 */
-	long BoxZ;
-	long Team; /* 0x150 */
-
-	// Override methods
-
-	// BW1W120 006db150 BW1M119 0112dee0
-	virtual bool32_t DecideWhatToDo();
-	// BW1W120 006dcb00 BW1M119 0112ad00
-	virtual void AddToBoxPositionForChessGame(long x, long z);
-	// BW1W120 006ddb30 BW1M119 011285e0
-	virtual bool32_t MoveAllowedForChessGame(long x, long z);
-	// BW1W120 006ddbe0 BW1M119 01128570
-	virtual bool32_t AttackAllowedForChessGame(long x, long z);
-	// BW1W120 006dd5f0 BW1M119 0113ac80
-	virtual long GetBoxXForChessGame() { return BoxX; }
-	// BW1W120 006dd600 BW1M119 0113acd0
-	virtual long GetBoxZForChessGame() { return BoxZ; }
-	// BW1W120 006dd610 BW1M119 0113ad20
-	virtual void SetBoxXForChessGame(long x) { BoxX = x; }
-	// BW1W120 006dd620 BW1M119 0113ad70
-	virtual void SetBoxZForChessGame(long z) { BoxZ = z; }
-	// BW1W120 006dd630 BW1M119 0113adc0
-	virtual bool GetTeamForChessGame() { return GetChessTeam(Team); }
-	// BW1W120 006dd5d0 BW1M119 0113abf0
-	virtual char* GetDebugText();
-	// BW1W120 006dd5c0 BW1M119 0113abb0
-	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_PUZZLE_SHEEP; }
-	// BW1W120 006dd5e0 BW1M119 0113ac30
-	virtual bool32_t CanBecomeAPhysicsObject();
-
-	// BW1W120 inlined BW1M119 inlined
-	PuzzleTortoise(const MapCoords& coords, const GAnimalInfo* info, unsigned long age)
-		: PieceTortoise(coords, info, age)
 	{
 		SetScale(CHESS_PIECE_SCALE);
 		Flags |= GAME_THING_WITH_POS_FLAG_CANNOT_BE_PICKED_UP;
