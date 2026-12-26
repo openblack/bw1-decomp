@@ -12,6 +12,7 @@
 #include <Lionhead/LHAudio/ver7.0/LH_SamplePlayOptions.h>
 #include <Lionhead/LHLib/ver5.0/LHWin.h> /* For NEW */
 
+// BW1W120 00980530 BW1M119 01699c58
 const float SpeedOfSound = 347.0f;
 
 SoundTag::SoundTag(GameThingWithPos* thing, const LHPoint& offset, unsigned long sample, bool follow,
