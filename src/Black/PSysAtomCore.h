@@ -31,6 +31,13 @@ class PSysSound;
 class PSysSoundAction;
 class RenderParticle;
 
+enum PSYS_SOUND_ALIGNMENT
+{
+	PSYS_SOUND_ALIGNMENT_EVIL = 1,
+	PSYS_SOUND_ALIGNMENT_NEUTRAL = 2,
+	PSYS_SOUND_ALIGNMENT_GOOD = 3,
+};
+
 class AtomCollection : public PSysBase
 {
 public:
