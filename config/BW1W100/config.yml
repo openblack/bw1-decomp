@@ -3916,6 +3916,129 @@ add_relocations:
   - source: 0x00878248
     type: x86_abs32
     target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x00803B94
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x00803BA4
+    type: x86_abs32
+    target: '?Get3DSoundPos@Base@@UAEHPAULHPoint@@@Z'
+  - source: 0x00803BA8
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x00803BAC
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
+  - source: 0x00803BB0
+    type: x86_abs32
+    target: '?GetPlayer@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x00803BB4
+    type: x86_abs32
+    target: '?SetPlayer@GameThing@@UAEXPAVGPlayer@@@Z'
+  - source: 0x00803BBC
+    type: x86_abs32
+    target: '?RemoveDance@GameThing@@UAEXXZ'
+  - source: 0x00803BC4
+    type: x86_abs32
+    target: '?IsCreature@GameThing@@UAEHPAVCreature@@@Z'
+  - source: 0x00803BC8
+    type: x86_abs32
+    target: '?IsCreature@GameThing@@UAEHXZ'
+  - source: 0x00803BCC
+    type: x86_abs32
+    target: '?IsCreatureNotTooNear@GameThing@@UAEHPAVCreature@@@Z'
+  - source: 0x00803BD0
+    type: x86_abs32
+    target: '?GetDrawImportance@GameThing@@UAEMXZ'
+  - source: 0x00803BD8
+    type: x86_abs32
+    target: '?GetComputerSeen@GameThing@@UAEPAVGComputerSeen@@XZ'
+  - source: 0x00803BDC
+    type: x86_abs32
+    target: '?GetTown@GameThing@@UAEPAVTown@@XZ'
+  - source: 0x00803BE4
+    type: x86_abs32
+    target: '?SetVillagerActivity@GameThing@@UAEIPAVVillager@@@Z'
+  - source: 0x00803BE8
+    type: x86_abs32
+    target: '?UpdateVillagerActivityEffect@GameThing@@UAEIPAVVillager@@@Z'
+  - source: 0x00803BF0
+    type: x86_abs32
+    target: '?UpdateSpellInfo@GameThing@@UAEXPAVSpell@@PAUPSysProcessInfo@@@Z'
+  - source: 0x00803BF4
+    type: x86_abs32
+    target: '?GetRadius@GameThing@@UAEMXZ'
+  - source: 0x00803BF8
+    type: x86_abs32
+    target: '?Get2DRadius@GameThing@@UAEMXZ'
+  - source: 0x00803BFC
+    type: x86_abs32
+    target: '?GetPlayerWhoLastPickedMeUp@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x00803C00
+    type: x86_abs32
+    target: '?GetPlayerWhoLastDroppedMe@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x00803C04
+    type: x86_abs32
+    target: '?IsFootpathLink@GameThing@@UAEHXZ'
+  - source: 0x00803C08
+    type: x86_abs32
+    target: '?GetFootpathLink@GameThing@@UAEPAVGFootpathLink@@XZ'
+  - source: 0x00803C0C
+    type: x86_abs32
+    target: '?AddFootpathLink@GameThing@@UAEIPAVGFootpath@@@Z'
+  - source: 0x00803C1C
+    type: x86_abs32
+    target: '?RemoveFootpath@GameThing@@UAEHPAVGFootpath@@@Z'
+  - source: 0x00803C24
+    type: x86_abs32
+    target: '?JustRemoveResource@GameThing@@UAEIW4RESOURCE_TYPE@@IPA_N@Z'
+  - source: 0x00803C28
+    type: x86_abs32
+    target: '?JustGetResource@GameThing@@UAEIW4RESOURCE_TYPE@@IPA_N@Z'
+  - source: 0x00803C2C
+    type: x86_abs32
+    target: '?GetResource@GameThing@@UAEIW4RESOURCE_TYPE@@@Z'
+  - source: 0x00803C38
+    type: x86_abs32
+    target: '?CastCreature@GameThing@@UAEPAVCreature@@XZ'
+  - source: 0x00803C3C
+    type: x86_abs32
+    target: '?CastPlayer@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x00803C40
+    type: x86_abs32
+    target: '?CastOneOffSpellSeed@GameThing@@UAEPAVOneOffSpellSeed@@XZ'
+  - source: 0x00803C44
+    type: x86_abs32
+    target: '?CastAbode@GameThing@@UAEPAVAbode@@XZ'
+  - source: 0x00803C48
+    type: x86_abs32
+    target: '?CastMultiMapFixed@GameThing@@UAEPAVMultiMapFixed@@XZ'
+  - source: 0x00803C4C
+    type: x86_abs32
+    target: '?CastSpellIcon@GameThing@@UAEPAVSpellIcon@@XZ'
+  - source: 0x00803C50
+    type: x86_abs32
+    target: '?CastTree@GameThing@@UAEPAVTree@@XZ'
+  - source: 0x00803C54
+    type: x86_abs32
+    target: '?IsDeletedOnNewMap@GameThing@@UAEHXZ'
+  - source: 0x00803C5C
+    type: x86_abs32
+    target: '?GetTownArtifactValue@GameThing@@UAEMXZ'
+  - source: 0x00803C64
+    type: x86_abs32
+    target: '?DrawInHand@GameThing@@UAEXPAVGInterfaceStatus@@@Z'
+  - source: 0x00803C70
+    type: x86_abs32
+    target: '?GetSampleForAttack@GameThing@@UAEIXZ'
+  - source: 0x00803C74
+    type: x86_abs32
+    target: '?GetGuidanceResourceType@GameThing@@UAEIXZ'
+  - source: 0x00803C78
+    type: x86_abs32
+    target: '?GetShowNeedsPos@GameThing@@UAEIIPAUMapCoords@@@Z'
+  - source: 0x00803C8C
+    type: x86_abs32
+    target: '?ResolveLoad@GameThing@@UAEXXZ'
 # BuildingSite.cpp's BuildingSite and WorkshopBuildingSite vftables: BuildingSite::IsLinkedToThisBuildingSite,
 # folded into Animal::LookForFoodPos.
   - source: 0x00805DA4
@@ -3924,10 +4047,49 @@ add_relocations:
   - source: 0x0080615C
     type: x86_abs32
     target: '?IsLinkedToThisBuildingSite@BuildingSite@@UAEHPAVPot@@@Z'
+  - source: 0x008061D4
+    type: x86_abs32
+    target: '?LeaveMainRoom@BWLan@@UAEXXZ'
+  - source: 0x008061E8
+    type: x86_abs32
+    target: '?InitialiseLobbyState@BWLan@@UAE_NXZ'
+  - source: 0x008061F0
+    type: x86_abs32
+    target: '?StartGame@BWLan@@UAEXXZ'
+  - source: 0x008061FC
+    type: x86_abs32
+    target: '?KickPlayerFromChannel@BWLan@@UAEXPAUMPFEPlayerDetails@@@Z'
+  - source: 0x00806200
+    type: x86_abs32
+    target: '?BanPlayerInChannel@BWLan@@UAEXPAUMPFEPlayerDetails@@@Z'
 # CameraModePath::IsStillValid shares its body with LH3DMesh::GetListPtrSubmesh.
   - source: 0x00806BF4
     type: x86_abs32
     target: '?IsStillValid@CameraModePath@@UAEHXZ'
+  - source: 0x0080E7EC
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x0080E7FC
+    type: x86_abs32
+    target: '?Get3DSoundPos@Base@@UAEHPAULHPoint@@@Z'
+  - source: 0x0080E800
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x0080E804
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
+  - source: 0x0080E80C
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x0080E81C
+    type: x86_abs32
+    target: '?Get3DSoundPos@Base@@UAEHPAULHPoint@@@Z'
+  - source: 0x0080E820
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x0080E824
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
 # DanceShapeInfos' loaded shapes point at MakeShape::LoadShape, folded into Animal::SetStateSpeed.
   - source: 0x008137E4
     type: x86_abs32
@@ -4028,10 +4190,322 @@ add_relocations:
   - source: 0x00814864
     type: x86_abs32
     target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x0081D750
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x0081D760
+    type: x86_abs32
+    target: '?Get3DSoundPos@Base@@UAEHPAULHPoint@@@Z'
+  - source: 0x0081D764
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x0081D768
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
+  - source: 0x00868330
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x00868340
+    type: x86_abs32
+    target: '?Get3DSoundPos@Base@@UAEHPAULHPoint@@@Z'
+  - source: 0x00868344
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x00868348
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
 # CImmMouse's local vtable: deleting destructor.
   - source: 0x00868980
     type: x86_abs32
     target: '??_ECImmMouse@@UAEPAXI@Z'
+  - source: 0x00868FF8
+    type: x86_abs32
+    target: '?InitSubDialogs@DialogBoxBase@@UAEXXZ'
+  - source: 0x00869000
+    type: x86_abs32
+    target: '?CloseNotification@DialogBoxBase@@UAEXXZ'
+  - source: 0x00869008
+    type: x86_abs32
+    target: '?WantsMouseControl@DialogBoxBase@@UAE_NXZ'
+  - source: 0x0086915C
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x0086916C
+    type: x86_abs32
+    target: '?Get3DSoundPos@Base@@UAEHPAULHPoint@@@Z'
+  - source: 0x00869170
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x00869174
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
+  - source: 0x0087507C
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x0087508C
+    type: x86_abs32
+    target: '?Get3DSoundPos@Base@@UAEHPAULHPoint@@@Z'
+  - source: 0x00875090
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x00875094
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
+  - source: 0x00875098
+    type: x86_abs32
+    target: '?GetPlayer@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x0087509C
+    type: x86_abs32
+    target: '?SetPlayer@GameThing@@UAEXPAVGPlayer@@@Z'
+  - source: 0x008750A4
+    type: x86_abs32
+    target: '?RemoveDance@GameThing@@UAEXXZ'
+  - source: 0x008750AC
+    type: x86_abs32
+    target: '?IsCreature@GameThing@@UAEHPAVCreature@@@Z'
+  - source: 0x008750B0
+    type: x86_abs32
+    target: '?IsCreature@GameThing@@UAEHXZ'
+  - source: 0x008750B4
+    type: x86_abs32
+    target: '?IsCreatureNotTooNear@GameThing@@UAEHPAVCreature@@@Z'
+  - source: 0x008750B8
+    type: x86_abs32
+    target: '?GetDrawImportance@GameThing@@UAEMXZ'
+  - source: 0x008750C0
+    type: x86_abs32
+    target: '?GetComputerSeen@GameThing@@UAEPAVGComputerSeen@@XZ'
+  - source: 0x008750C4
+    type: x86_abs32
+    target: '?GetTown@GameThing@@UAEPAVTown@@XZ'
+  - source: 0x008750CC
+    type: x86_abs32
+    target: '?SetVillagerActivity@GameThing@@UAEIPAVVillager@@@Z'
+  - source: 0x008750D0
+    type: x86_abs32
+    target: '?UpdateVillagerActivityEffect@GameThing@@UAEIPAVVillager@@@Z'
+  - source: 0x008750D8
+    type: x86_abs32
+    target: '?UpdateSpellInfo@GameThing@@UAEXPAVSpell@@PAUPSysProcessInfo@@@Z'
+  - source: 0x008750DC
+    type: x86_abs32
+    target: '?GetRadius@GameThing@@UAEMXZ'
+  - source: 0x008750E0
+    type: x86_abs32
+    target: '?Get2DRadius@GameThing@@UAEMXZ'
+  - source: 0x008750E4
+    type: x86_abs32
+    target: '?GetPlayerWhoLastPickedMeUp@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x008750E8
+    type: x86_abs32
+    target: '?GetPlayerWhoLastDroppedMe@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x008750EC
+    type: x86_abs32
+    target: '?IsFootpathLink@GameThing@@UAEHXZ'
+  - source: 0x008750F0
+    type: x86_abs32
+    target: '?GetFootpathLink@GameThing@@UAEPAVGFootpathLink@@XZ'
+  - source: 0x008750F4
+    type: x86_abs32
+    target: '?AddFootpathLink@GameThing@@UAEIPAVGFootpath@@@Z'
+  - source: 0x00875104
+    type: x86_abs32
+    target: '?RemoveFootpath@GameThing@@UAEHPAVGFootpath@@@Z'
+  - source: 0x0087510C
+    type: x86_abs32
+    target: '?JustRemoveResource@GameThing@@UAEIW4RESOURCE_TYPE@@IPA_N@Z'
+  - source: 0x00875110
+    type: x86_abs32
+    target: '?JustGetResource@GameThing@@UAEIW4RESOURCE_TYPE@@IPA_N@Z'
+  - source: 0x00875114
+    type: x86_abs32
+    target: '?GetResource@GameThing@@UAEIW4RESOURCE_TYPE@@@Z'
+  - source: 0x00875120
+    type: x86_abs32
+    target: '?CastCreature@GameThing@@UAEPAVCreature@@XZ'
+  - source: 0x00875124
+    type: x86_abs32
+    target: '?CastPlayer@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x00875128
+    type: x86_abs32
+    target: '?CastOneOffSpellSeed@GameThing@@UAEPAVOneOffSpellSeed@@XZ'
+  - source: 0x0087512C
+    type: x86_abs32
+    target: '?CastAbode@GameThing@@UAEPAVAbode@@XZ'
+  - source: 0x00875130
+    type: x86_abs32
+    target: '?CastMultiMapFixed@GameThing@@UAEPAVMultiMapFixed@@XZ'
+  - source: 0x00875134
+    type: x86_abs32
+    target: '?CastSpellIcon@GameThing@@UAEPAVSpellIcon@@XZ'
+  - source: 0x00875138
+    type: x86_abs32
+    target: '?CastTree@GameThing@@UAEPAVTree@@XZ'
+  - source: 0x0087513C
+    type: x86_abs32
+    target: '?IsDeletedOnNewMap@GameThing@@UAEHXZ'
+  - source: 0x00875144
+    type: x86_abs32
+    target: '?GetTownArtifactValue@GameThing@@UAEMXZ'
+  - source: 0x0087514C
+    type: x86_abs32
+    target: '?DrawInHand@GameThing@@UAEXPAVGInterfaceStatus@@@Z'
+  - source: 0x00875154
+    type: x86_abs32
+    target: '?GetDebugText@DefensiveShield@@UAEPADXZ'
+  - source: 0x00875158
+    type: x86_abs32
+    target: '?GetSampleForAttack@GameThing@@UAEIXZ'
+  - source: 0x0087515C
+    type: x86_abs32
+    target: '?GetGuidanceResourceType@GameThing@@UAEIXZ'
+  - source: 0x00875160
+    type: x86_abs32
+    target: '?GetShowNeedsPos@GameThing@@UAEIIPAUMapCoords@@@Z'
+  - source: 0x00875174
+    type: x86_abs32
+    target: '?ResolveLoad@GameThing@@UAEXXZ'
+  - source: 0x00879348
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x0087934C
+    type: x86_abs32
+    target: '??_EGScriptOpposingCreature@@UAEPAXI@Z'
+  - source: 0x00879358
+    type: x86_abs32
+    target: '?Get3DSoundPos@Base@@UAEHPAULHPoint@@@Z'
+  - source: 0x0087935C
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x00879360
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
+  - source: 0x00879364
+    type: x86_abs32
+    target: '?GetDebugText@GBaseInfo@@UBEPBDXZ'
+  - source: 0x00879370
+    type: x86_abs32
+    target: '?UpdateValue@GBaseInfo@@UAEXMKK@Z'
+  - source: 0x008D24EC
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x008D24FC
+    type: x86_abs32
+    target: '?Get3DSoundPos@Base@@UAEHPAULHPoint@@@Z'
+  - source: 0x008D2500
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x008D2504
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
+  - source: 0x008D2508
+    type: x86_abs32
+    target: '?GetPlayer@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x008D250C
+    type: x86_abs32
+    target: '?SetPlayer@GameThing@@UAEXPAVGPlayer@@@Z'
+  - source: 0x008D2514
+    type: x86_abs32
+    target: '?RemoveDance@GameThing@@UAEXXZ'
+  - source: 0x008D251C
+    type: x86_abs32
+    target: '?IsCreature@GameThing@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2520
+    type: x86_abs32
+    target: '?IsCreature@GameThing@@UAEHXZ'
+  - source: 0x008D2524
+    type: x86_abs32
+    target: '?IsCreatureNotTooNear@GameThing@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2528
+    type: x86_abs32
+    target: '?GetDrawImportance@GameThing@@UAEMXZ'
+  - source: 0x008D2530
+    type: x86_abs32
+    target: '?GetComputerSeen@GameThing@@UAEPAVGComputerSeen@@XZ'
+  - source: 0x008D2534
+    type: x86_abs32
+    target: '?GetTown@GameThing@@UAEPAVTown@@XZ'
+  - source: 0x008D253C
+    type: x86_abs32
+    target: '?SetVillagerActivity@GameThing@@UAEIPAVVillager@@@Z'
+  - source: 0x008D2540
+    type: x86_abs32
+    target: '?UpdateVillagerActivityEffect@GameThing@@UAEIPAVVillager@@@Z'
+  - source: 0x008D2548
+    type: x86_abs32
+    target: '?UpdateSpellInfo@GameThing@@UAEXPAVSpell@@PAUPSysProcessInfo@@@Z'
+  - source: 0x008D254C
+    type: x86_abs32
+    target: '?GetRadius@GameThing@@UAEMXZ'
+  - source: 0x008D2550
+    type: x86_abs32
+    target: '?Get2DRadius@GameThing@@UAEMXZ'
+  - source: 0x008D2554
+    type: x86_abs32
+    target: '?GetPlayerWhoLastPickedMeUp@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x008D2558
+    type: x86_abs32
+    target: '?GetPlayerWhoLastDroppedMe@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x008D255C
+    type: x86_abs32
+    target: '?IsFootpathLink@GameThing@@UAEHXZ'
+  - source: 0x008D2560
+    type: x86_abs32
+    target: '?GetFootpathLink@GameThing@@UAEPAVGFootpathLink@@XZ'
+  - source: 0x008D2564
+    type: x86_abs32
+    target: '?AddFootpathLink@GameThing@@UAEIPAVGFootpath@@@Z'
+  - source: 0x008D2574
+    type: x86_abs32
+    target: '?RemoveFootpath@GameThing@@UAEHPAVGFootpath@@@Z'
+  - source: 0x008D257C
+    type: x86_abs32
+    target: '?JustRemoveResource@GameThing@@UAEIW4RESOURCE_TYPE@@IPA_N@Z'
+  - source: 0x008D2580
+    type: x86_abs32
+    target: '?JustGetResource@GameThing@@UAEIW4RESOURCE_TYPE@@IPA_N@Z'
+  - source: 0x008D2584
+    type: x86_abs32
+    target: '?GetResource@GameThing@@UAEIW4RESOURCE_TYPE@@@Z'
+  - source: 0x008D2590
+    type: x86_abs32
+    target: '?CastCreature@GameThing@@UAEPAVCreature@@XZ'
+  - source: 0x008D2594
+    type: x86_abs32
+    target: '?CastPlayer@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x008D2598
+    type: x86_abs32
+    target: '?CastOneOffSpellSeed@GameThing@@UAEPAVOneOffSpellSeed@@XZ'
+  - source: 0x008D259C
+    type: x86_abs32
+    target: '?CastAbode@GameThing@@UAEPAVAbode@@XZ'
+  - source: 0x008D25A0
+    type: x86_abs32
+    target: '?CastMultiMapFixed@GameThing@@UAEPAVMultiMapFixed@@XZ'
+  - source: 0x008D25A4
+    type: x86_abs32
+    target: '?CastSpellIcon@GameThing@@UAEPAVSpellIcon@@XZ'
+  - source: 0x008D25A8
+    type: x86_abs32
+    target: '?CastTree@GameThing@@UAEPAVTree@@XZ'
+  - source: 0x008D25AC
+    type: x86_abs32
+    target: '?IsDeletedOnNewMap@GameThing@@UAEHXZ'
+  - source: 0x008D25B4
+    type: x86_abs32
+    target: '?GetTownArtifactValue@GameThing@@UAEMXZ'
+  - source: 0x008D25BC
+    type: x86_abs32
+    target: '?DrawInHand@GameThing@@UAEXPAVGInterfaceStatus@@@Z'
+  - source: 0x008D25C8
+    type: x86_abs32
+    target: '?GetSampleForAttack@GameThing@@UAEIXZ'
+  - source: 0x008D25CC
+    type: x86_abs32
+    target: '?GetGuidanceResourceType@GameThing@@UAEIXZ'
+  - source: 0x008D25D0
+    type: x86_abs32
+    target: '?GetShowNeedsPos@GameThing@@UAEIIPAUMapCoords@@@Z'
 # Preserve the typed vtable targets where DTK picks a folded alias or leaves a raw pointer.
   - source: 0x008D3B18
     type: x86_abs32
