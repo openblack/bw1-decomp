@@ -12,6 +12,8 @@
 #if defined(VERSION_BW1WCI)
 #include <Lionhead/LHLib/ver5.0/LHWin.h> /* For operator new(size_t, const char*, uint32_t) */
 
+#include "LHPTR.h" /* For class LHPTR */
+
 #define FOOTPATH_FINDER_SOURCE_FILE SOURCE_DIRECTORY "Footpath.h"
 #endif
 
@@ -23,24 +25,22 @@ class GFootpathNode;
 class GameOSFile;
 class GameThingWithPos;
 
-#if defined(VERSION_BW1WCI)
-struct GFootpathPlanner
-{
-	RPHolder holder; /* 0x0 */
-	RPlan    plan;   /* 0x6402c */
-};
-#endif
-
 class GFootpathFinder : public GameThing
 {
 public:
 #if defined(VERSION_BW1WCI)
-	GFootpathPlanner* planner; /* 0x14 */
-	GameThingWithPos* From;    /* 0x18 */
-	GameThingWithPos* To;
-	GFootpath*        Footpath; /* 0x20 */
-	GFootpathNode*    StartNode;
-	GFootpathNode*    DestNode; /* 0x28 */
+	struct ExternalStuff
+	{
+		RPHolder holder;
+		RPlan    plan;
+	};
+
+	LHPTR<ExternalStuff> External;
+	GameThingWithPos*    From;
+	GameThingWithPos*    To;
+	GFootpath*           Footpath;
+	GFootpathNode*       StartNode;
+	GFootpathNode*       DestNode;
 #else
 	RPHolder          holder; /* 0x14 */
 	RPlan             plan;   /* 0x64040 */
@@ -57,20 +57,20 @@ public:
 	virtual ~GFootpathFinder();
 	// BW1W120 005391c0 BW1M119 010eb9b0
 	virtual void ToBeDeleted(bool32_t delete_now);
+	// BW1W120 00538fd0 BW1M119 010eb1a0
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_GFOOTPATH_FINDER; }
 	// BW1W120 00538fe0 BW1M119 010eb1e0
 	virtual char* GetDebugText() { return "Footpath pathfinder:"; }
 	// BW1W120 005390e0 BW1M119 010ebc90
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 00539150 BW1M119 010ebbd0
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 00538fd0 BW1M119 010eb1a0
-	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_GFOOTPATH_FINDER; }
 
 	// Constructors
 
 	// BW1W120 inlined BW1M119 inlined
 #if defined(VERSION_BW1WCI)
-	GFootpathFinder() { planner = new (FOOTPATH_FINDER_SOURCE_FILE, 112) GFootpathPlanner; }
+	GFootpathFinder() { External = new (FOOTPATH_FINDER_SOURCE_FILE, 112) ExternalStuff; }
 #else
 	GFootpathFinder() {}
 #endif

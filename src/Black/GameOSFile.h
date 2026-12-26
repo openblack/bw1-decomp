@@ -506,7 +506,8 @@ public:
 			int      written = 0;
 			uint32_t count = stack.GetSize();
 			WriteIt(stack.GetSizeRef());
-			for (long i = stack.GetSize() - 1; i >= 0; i--)
+			long i = stack.GetSize() - 1;
+			while (i >= 0)
 			{
 				if (++written > (int)count)
 				{
@@ -519,6 +520,10 @@ public:
 				}
 				T value = stack.GetNthMember(i);
 				WriteIt(value);
+				if (--i < 0)
+				{
+					break;
+				}
 			}
 		}
 	}

@@ -37,14 +37,14 @@ public:
 
 	// BW1W120 00538970 BW1M119 010ed310
 	virtual void ToBeDeleted(bool32_t delete_now);
+	// BW1W120 00534d50 BW1M119 010f4120
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_GFOOTPATH_NODE; }
 	// BW1W120 00534d60 BW1M119 010f4160
 	virtual char* GetDebugText() { return "Footpath node:"; }
 	// BW1W120 00538c10 BW1M119 010ec6c0
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 00538d70 BW1M119 010ec3c0
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 00534d50 BW1M119 010f4120
-	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_GFOOTPATH_NODE; }
 	// BW1W120 00538ea0 BW1M119 010ec380
 	virtual void ResolveLoad();
 

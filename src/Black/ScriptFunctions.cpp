@@ -991,7 +991,7 @@ void GScript::MoveGameThing()
 		MapCoords coords(pos);
 		coords.altitude = 0.0f;
 		coords.MakeInBounds();
-		((Dolphin*)thing)->SetupMoveToPos(coords, DOLPHIN_STATE_MOVE, DOLPHIN_STATE_IDLE);
+		((Dolphin*)thing)->SetupMoveToPos(coords, DOLPHIN_STATE_SWIM, DOLPHIN_STATE_BOB);
 		return;
 	}
 #endif

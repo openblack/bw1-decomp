@@ -161,6 +161,14 @@ enum VILLAGER_STATE_RESULT
 #define VILLAGER_WANDER_TURNS_RANGE              40
 #define VILLAGER_MOVE_AROUND_FIRE_MAX_ITERATIONS 1000
 
+#define VILLAGER_MOVE_AROUND_FIRE_CLEARANCE       1.0f
+#define VILLAGER_VIA_POINT_MIN_DISTANCE           0.0001f
+#define VILLAGER_FIRE_FIGHTING_POS_RANGE          1.0f
+#define VILLAGER_FIRE_FIGHTING_MAX_EXTRA_DISTANCE 2.0f
+#define VILLAGER_FLEE_FIRE_DISTANCE_RANGE         10.0f
+#define VILLAGER_ON_FIRE_RUN_RANGE                6.0f
+#define VILLAGER_ON_FIRE_RUN_MIN                  4.0f
+
 #define BROKEN_HOME_TENT_DISTANCE     5.0f
 #define BROKEN_HOME_TENT_MIN_DISTANCE 5.0f
 
@@ -1849,6 +1857,10 @@ public:
 	LHPTR<Object> GetToSexPartner();
 	// BW1W120 inlined BW1M119 0157dee0
 	uint32_t GetBuildingPosIndex();
+	// BW1W120 inlined BW1M119 0157d580
+	uint32_t* GetBuildingPosIndexPtr();
+	// BW1W120 inlined BW1M119 014f54b0
+	SEX_TYPE GetSex();
 	// BW1W120 inlined BW1M119 0157df20
 	BuildingSite* GetBuildingSite();
 	// BW1W120 007686d0 BW1M119 0159e610

@@ -7,6 +7,14 @@
 
 #include "HalfLifeConstants.h"
 
+#ifdef VERSION_BW1W130
+class AppearanceUpdateRule;
+class AddSoundToAtom;
+#else
+class AddSoundToAtom;
+class AppearanceUpdateRule;
+#endif
+
 #include "PSysProperties.h"
 
 #include "GJProperty.h"        /* For class PropertyList */
@@ -27,18 +35,12 @@ enum PSYS_PROPERTIES_PADDING
 	PSYS_PROPERTIES_PADDING_0,
 	PSYS_PROPERTIES_PADDING_1,
 	PSYS_PROPERTIES_PADDING_2,
+	PSYS_PROPERTIES_PADDING_3,
 };
 #elif !defined(VERSION_BW1W130)
 enum PSYS_PROPERTIES_PADDING
 {
 	PSYS_PROPERTIES_PADDING_0,
-	PSYS_PROPERTIES_PADDING_1,
-	PSYS_PROPERTIES_PADDING_2,
-	PSYS_PROPERTIES_PADDING_3,
-	PSYS_PROPERTIES_PADDING_4,
-	PSYS_PROPERTIES_PADDING_5,
-	PSYS_PROPERTIES_PADDING_6,
-	PSYS_PROPERTIES_PADDING_7,
 };
 #endif
 
@@ -2286,3 +2288,6 @@ void RegisterPersistent::RegisterPersistentClasses()
 	RegisterConditions();
 	RegisterModifiers();
 }
+
+// BW1W120 00d4eda8 BW1M119 null
+static int Unused = 0;

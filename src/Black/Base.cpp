@@ -103,8 +103,15 @@ public:
 
 	// BW1WCI 004396f0 BW1MCI119 011dbdf0
 	void TraverseNoPools(::Heap& heap);
-	// BW1WCI inlined BW1MCI119 null
-	void AddFreeBlocks(FreeList* free_list);
+	// BW1WCI inlined BW1MCI119 inlined
+	void AddFreeBlocks(FreeList* free_list)
+	{
+		for (FreeList* node = free_list; node != NULL; node = node->Next)
+		{
+			unsigned int size = node->Size;
+			FreeBlocks[node] = size;
+		}
+	}
 	// BW1WCI inlined BW1MCI119 null
 	void AddBlock(unsigned char*& address, AllocationSizeMap::iterator& freeBlock,
 	              AllocationSizeMap::iterator& poolChunk);
@@ -151,15 +158,6 @@ inline void HeapDiagnosticLogger::MarkFreeBlocks(std::vector<Accumulator>& freeB
 	for (void** block = (void**)pool->FreeHead; block != NULL; block = (void**)*block)
 	{
 		freeBlocks[((unsigned char*)block - first_block) / block_size].Bytes = block_size;
-	}
-}
-
-inline void HeapDiagnosticLogger::AddFreeBlocks(FreeList* free_list)
-{
-	for (FreeList* node = free_list; node != NULL; node = node->Next)
-	{
-		unsigned int size = node->Size;
-		FreeBlocks[node] = size;
 	}
 }
 

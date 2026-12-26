@@ -22,7 +22,6 @@ float GetViaPoint(const MapCoords& from, const MapCoords& to, const MapCoords& o
                   MapCoords& via, float mover_radius, bool* via_found, bool* start_inside, float side);
 
 const float FireBeatingValue = -8.0f;
-const float WholePerMetre = MAP_COORDS_UNITS_PER_CELL / MAP_COORDS_METRES_PER_CELL;
 
 bool32_t Villager::DecideHowToPutOutFire(FireEffect* fire)
 {
@@ -39,87 +38,64 @@ bool32_t Villager::DecideHowToPutOutFire(FireEffect* fire)
 float GetViaPoint(const MapCoords& from, const MapCoords& to, const MapCoords& obstacle, float obstacle_radius,
                   MapCoords& via, float mover_radius, bool* via_found, bool* start_inside, float side)
 {
-	float toObstacleX;
-	float toObstacleZ;
-	float obstacleDistance;
-	float clearance;
-	float sine;
-	float cosine;
-	float obstacleDirX;
-	float obstacleDirZ;
-	float toTargetX;
-	float toTargetZ;
-	float targetDistance;
-	float targetDirX;
-	float targetDirZ;
-	float dot;
-	float negObstacleDirX;
-	float cross;
-	float result;
-	float toViaX;
-	float toViaZ;
-	float viaDistX;
-	float viaDistZ;
-	obstacle_radius = obstacle_radius * WholePerMetre;
-	mover_radius = mover_radius * WholePerMetre;
-	if (via_found != NULL)
-		*via_found = false;
+	obstacle_radius *= MAP_COORDS_UNITS_PER_CELL / MAP_COORDS_METRES_PER_CELL;
+	mover_radius *= MAP_COORDS_UNITS_PER_CELL / MAP_COORDS_METRES_PER_CELL;
 	if (start_inside != NULL)
 		*start_inside = false;
-	toObstacleX = obstacle.WholeX() - from.WholeX();
-	toObstacleZ = obstacle.WholeZ() - from.WholeZ();
-	obstacleDistance = (float)sqrt(toObstacleZ * toObstacleZ + toObstacleX * toObstacleX);
+	if (via_found != NULL)
+		*via_found = false;
+	float toObstacleX = obstacle.WholeX() - from.WholeX();
+	float toObstacleZ = obstacle.WholeZ() - from.WholeZ();
+	float obstacleDistance = (float)sqrt(toObstacleZ * toObstacleZ + toObstacleX * toObstacleX);
 	if (obstacleDistance <= obstacle_radius)
 	{
 		if (start_inside != NULL)
 			*start_inside = true;
 		return 0.0f;
 	}
-	clearance = obstacle_radius + mover_radius;
-	sine = clearance / obstacleDistance;
-	cosine = (float)sqrt(1.0f - sine * sine);
-	obstacleDirX = toObstacleX / obstacleDistance;
-	obstacleDirZ = toObstacleZ / obstacleDistance;
-	toTargetX = to.WholeX() - from.WholeX();
-	toTargetZ = to.WholeZ() - from.WholeZ();
-	targetDistance = (float)sqrt(toTargetZ * toTargetZ + toTargetX * toTargetX);
-	if (targetDistance < 0.0001f)
+	float clearance = obstacle_radius + mover_radius;
+	float sine = clearance / obstacleDistance;
+	float cosine = (float)sqrt(1.0f - sine * sine);
+	toObstacleX /= obstacleDistance;
+	toObstacleZ /= obstacleDistance;
+	float toTargetX = to.WholeX() - from.WholeX();
+	float toTargetZ = to.WholeZ() - from.WholeZ();
+	float targetDistance = (float)sqrt(toTargetZ * toTargetZ + toTargetX * toTargetX);
+	if (targetDistance < VILLAGER_VIA_POINT_MIN_DISTANCE)
 		return 0.0f;
-	targetDirX = toTargetX / targetDistance;
-	targetDirZ = toTargetZ / targetDistance;
-	dot = targetDirX * obstacleDirX + targetDirZ * obstacleDirZ;
+	toTargetX /= targetDistance;
+	toTargetZ /= targetDistance;
+	float dot = toTargetX * toObstacleX + toTargetZ * toObstacleZ;
 	if (!(dot > cosine))
 		return 0.0f;
-	negObstacleDirX = -obstacleDirX;
-	cross = negObstacleDirX * targetDirZ + targetDirX * obstacleDirZ;
+	float cross = (-toObstacleX) * toTargetZ + toTargetX * toObstacleZ;
+	float result;
 	if ((cross < 0.0f && side <= 0.0f) || side < 0.0f)
 	{
-		via.SetWholeX(
-			(long)((-(cosine * obstacleDirZ) - sine * obstacleDirX) * clearance + (uint32_t)obstacle.WholeX()));
-		via.SetWholeZ((long)((cosine * obstacleDirX - sine * obstacleDirZ) * clearance + (uint32_t)obstacle.WholeZ()));
+		via.SetWholeX((long)((-toObstacleZ * cosine - toObstacleX * sine) * clearance + (uint32_t)obstacle.WholeX()));
+		via.SetWholeZ((long)((toObstacleX * cosine - toObstacleZ * sine) * clearance + (uint32_t)obstacle.WholeZ()));
 		result = -(float)acos(dot);
 		if (via_found != NULL)
 			*via_found = true;
 	}
 	else
 	{
-		via.SetWholeX((long)((cosine * obstacleDirZ - sine * obstacleDirX) * clearance + (uint32_t)obstacle.WholeX()));
-		via.SetWholeZ(
-			(long)((-(cosine * obstacleDirX) - sine * obstacleDirZ) * clearance + (uint32_t)obstacle.WholeZ()));
+		via.SetWholeX((long)((toObstacleZ * cosine - toObstacleX * sine) * clearance + (uint32_t)obstacle.WholeX()));
+		via.SetWholeZ((long)((-toObstacleX * cosine - toObstacleZ * sine) * clearance + (uint32_t)obstacle.WholeZ()));
 		result = (float)acos(dot);
 		if (via_found != NULL)
 			*via_found = true;
 	}
-	toViaX = to.WholeX() - obstacle.WholeX();
-	toViaZ = to.WholeZ() - obstacle.WholeZ();
+	float toViaX = to.WholeX() - obstacle.WholeX();
+	float toViaZ = to.WholeZ() - obstacle.WholeZ();
 	if ((float)sqrt(toViaZ * toViaZ + toViaX * toViaX) < obstacle_radius)
 	{
 		if (start_inside != NULL)
 			*start_inside = true;
 		return result;
 	}
-	viaDistX = via.WholeX() - from.WholeX();
-	viaDistZ = via.WholeZ() - from.WholeZ();
+	float viaDistX = via.WholeX() - from.WholeX();
+	float viaDistZ = via.WholeZ() - from.WholeZ();
 	if ((float)sqrt(viaDistZ * viaDistZ + viaDistX * viaDistX) < targetDistance)
 		return result;
 	return 0.0f;
@@ -129,7 +105,7 @@ void Villager::FUN_0075a760() {}
 
 bool32_t Villager::SetupMoveAroundFire(const MapCoords& pos, VILLAGER_STATES state)
 {
-	if (SetTopState(VILLAGER_STATE_MOVE_AROUND_FIRE) == 1)
+	if (SetTopState(VILLAGER_STATE_MOVE_AROUND_FIRE) == true)
 	{
 		FirePos.Init(pos);
 		SetState(LIVING_ACTION_INDEX_PREVIOUS, state);
@@ -166,7 +142,7 @@ bool32_t Villager::MoveAroundFire()
 	MapCoords via;
 	float     side = 0.0f;
 	float     result = GetViaPoint(Pos, *GetDestPos(), fire->GetObjectA()->Pos, fire->GetSafeFireRadius(), via,
-	                               Get2DRadius() + 1.0f, &viaFound, &startInside, 0.0f);
+	                               Get2DRadius() + VILLAGER_MOVE_AROUND_FIRE_CLEARANCE, &viaFound, &startInside, side);
 	if (result != 0.0f)
 	{
 		side = result;
@@ -183,8 +159,10 @@ bool32_t Villager::MoveAroundFire()
 	FireEffect* other = fire->GetFirstCaused();
 	while (other != NULL)
 	{
-		result = GetViaPoint(Pos, pos, other->GetObjectA()->Pos, other->GetSafeFireRadius(), via, Get2DRadius() + 1.0f,
-		                     &viaFound, &startInside, side);
+		viaFound = false;
+		startInside = false;
+		result = GetViaPoint(Pos, pos, other->GetObjectA()->Pos, other->GetSafeFireRadius(), via,
+		                     Get2DRadius() + VILLAGER_MOVE_AROUND_FIRE_CLEARANCE, &viaFound, &startInside, side);
 		if (result == 0.0f && (!viaFound || !startInside))
 		{
 			other = other->GetNextCaused();
@@ -219,9 +197,8 @@ bool32_t Villager::GetFireFightingPos(FireEffect* fire, MapCoords* pos)
 			MapCoords centre;
 			fire->GetFireCentre(&centre);
 			float angle = GUtils::Get3DAngleFromXZ(centre, Pos);
-			float radius = Get2DRadius() + max(object->Get2DRadius(), fire->GetSafeFireRadius());
-			float random = GAME_FLOAT_RAND(307, 1.0f);
-			float distance = radius + random;
+			float distance = (Get2DRadius() + max(object->Get2DRadius(), fire->GetSafeFireRadius())) +
+			                 GAME_FLOAT_RAND(307, VILLAGER_FIRE_FIGHTING_POS_RANGE);
 			*pos = object->Pos + GUtils::GetPosFromAngle(angle, distance);
 			return true;
 		}
@@ -247,7 +224,8 @@ bool32_t Villager::AreWeAtFireFightingPos(FireEffect* fire, float extra_distance
 
 bool32_t Villager::PutOutFireByBeating()
 {
-	if (AreWeAtFireFightingPos(fire_effect, 2.0f))
+	FireEffect* fire = fire_effect;
+	if (AreWeAtFireFightingPos(fire, VILLAGER_FIRE_FIGHTING_MAX_EXTRA_DISTANCE))
 	{
 		if (!LookAtObject(fire_effect->GetObjectA(), LIVING_LOOK_AT_SPEED_FAST) || !IsReadyForNewAnimation(1))
 			return true;
@@ -263,7 +241,8 @@ bool32_t Villager::PutOutFireByBeating()
 	else
 	{
 		MapCoords pos;
-		if (GetFireFightingPos(fire_effect, &pos))
+		fire = fire_effect;
+		if (GetFireFightingPos(fire, &pos))
 		{
 			SetupMoveAroundFire(pos, VILLAGER_STATE_PUT_OUT_FIRE_BY_BEATING);
 			return true;
@@ -442,28 +421,31 @@ bool32_t Villager::OnFire()
 	{
 		if (fire_effect->GetObjectA() == NULL)
 			return false;
-		FireEffect* fire = fire_effect;
-		float       distance;
+		float distance;
 		if (Object::fire_effect->IsOnFire())
 		{
-			distance = GAME_FLOAT_RAND(616, 10.0f) + fire->GetMaxFireRadius();
+			FireEffect* fire = fire_effect;
+			distance = GAME_FLOAT_RAND(616, VILLAGER_FLEE_FIRE_DISTANCE_RANGE) + fire->GetMaxFireRadius();
 		}
 		else
 		{
-			float fireDistance = GUtils::GetDistanceInMetres(Pos, fire->GetObjectA()->Pos);
+			FireEffect* fire = fire_effect;
+			float       fireDistance = GUtils::GetDistanceInMetres(Pos, fire->GetObjectA()->Pos);
 			if (fire->GetMaxFireRadius() < fireDistance)
 				return FinishBeingOnFire();
 			float fireRadius = fire_effect->GetFireRadius();
 			distance = GAME_FLOAT_RAND(626, fire_effect->GetMaxFireRadius() - fireRadius + 1.0f) + fireRadius;
 		}
-		GetFleeingPositionFromStationaryObject(&destination, fire_effect->GetObjectA(), distance);
+		FireEffect* fire = fire_effect;
+		GetFleeingPositionFromStationaryObject(&destination, fire->GetObjectA(), distance);
 	}
 	else
 	{
 		if (!Object::fire_effect->IsOnFire())
 			return FinishBeingOnFire();
 		float angle = GAME_FLOAT_RAND(637, TWO_PI);
-		destination = Pos + GUtils::GetPosFromAngle(angle, GAME_FLOAT_RAND(638, 6.0f) + 4.0f);
+		float distance = GAME_FLOAT_RAND(638, VILLAGER_ON_FIRE_RUN_RANGE) + VILLAGER_ON_FIRE_RUN_MIN;
+		destination = Pos + GUtils::GetPosFromAngle(angle, distance);
 	}
 	SetupMoveToWithHug(destination, VILLAGER_STATE_ON_FIRE);
 	if (action.states[LIVING_ACTION_INDEX_PREVIOUS] == VILLAGER_STATE_INVALID_STATE)

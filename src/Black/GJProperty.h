@@ -195,6 +195,9 @@ static_assert(sizeof(StringProperty) == 0x10, "Data type is of wrong size");
 class FileNameProperty : public StringProperty
 {
 public:
+	// BW1W120 inlined BW1M119 inlined
+	FileNameProperty() {}
+
 	std::string Extension;
 };
 static_assert(sizeof(FileNameProperty) == 0x20, "Data type is of wrong size");

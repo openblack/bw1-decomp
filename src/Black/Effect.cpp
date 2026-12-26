@@ -34,12 +34,12 @@ void operator++(MAGIC_TYPE& type, int)
 	type = (MAGIC_TYPE)(type + 1);
 }
 
-EffectValues::EffectValues(const GEffectInfo* info, GameThing* source, GPlayer* player) : AppliedBy(NULL), Info(NULL)
+EffectValues::EffectValues(const GEffectInfo* info, GameThing* source, GPlayer* player) : AppliedBy(NULL)
 {
 	Setup(info, source, player);
 }
 
-EffectValues::EffectValues(const EffectValues& rhs) : numbers(rhs.numbers), AppliedBy(NULL), Info(NULL)
+EffectValues::EffectValues(const EffectValues& rhs) : numbers(rhs.numbers), AppliedBy(NULL)
 {
 	Radius = rhs.Radius;
 	AppliedBy = rhs.AppliedBy;
@@ -48,13 +48,13 @@ EffectValues::EffectValues(const EffectValues& rhs) : numbers(rhs.numbers), Appl
 	Info = rhs.Info;
 }
 
-EffectValues::EffectValues(EFFECT_INFO info, GameThing* source, GPlayer* player) : AppliedBy(NULL), Info(NULL)
+EffectValues::EffectValues(EFFECT_INFO info, GameThing* source, GPlayer* player) : AppliedBy(NULL)
 {
 	Setup(&GEffectInfo::Infos[info], source, player);
 }
 
 EffectValues::EffectValues(EFFECT_TYPE type, float value, GameThing* source, float radius, GPlayer* player)
-	: AppliedBy(NULL), Info(NULL)
+	: AppliedBy(NULL)
 {
 	SetToZero();
 	numbers.values[type] = value;
@@ -75,7 +75,7 @@ void EffectValues::SetupValues(const GEffectInfo* info)
 	for (int i = 0; i < EFFECT_TYPE_LAST; i++)
 		numbers.values[i] = info->GetValue(i);
 	Radius = info->GetRadius();
-	Info = info;
+	Info.Set(info);
 }
 
 int EffectValues::ApplyEffectToMapPos(const MapCoords& coords)

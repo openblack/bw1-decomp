@@ -43,14 +43,14 @@ public:
 	virtual ~GFootpath();
 	// BW1W120 00534f00 BW1M119 010f3910
 	virtual void ToBeDeleted(bool32_t delete_now);
+	// BW1W120 00534de0 BW1M119 010f4340
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_GFOOTPATH; }
 	// BW1W120 00534df0 BW1M119 010f4380
 	virtual char* GetDebugText() { return "Footpath:"; }
 	// BW1W120 00535f10 BW1M119 010f1c30
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 00535e00 BW1M119 010f1f70
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 00534de0 BW1M119 010f4340
-	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_GFOOTPATH; }
 	// BW1W120 00534e40 BW1M119 010f3d80
 	virtual void ResolveLoad();
 
@@ -140,16 +140,16 @@ public:
 	bool32_t SaveObject(LHOSFile& file, const MapCoords* offset);
 	// BW1W120 00538eb0 BW1M119 010ec330
 	void AssertValid();
-	// BW1W120 00538900
+	// BW1W120 00538900 BW1M119 null
 	static void DeleteAll();
-	// BW1W120 005356f0
+	// BW1W120 005356f0 BW1M119 null
 	static bool GenerateRoutesForTown(Town* town, int max_routes);
 
-	// BW1W120 00cd035c
-	static char LinkFilename[];
-	// BW1W120 00cd0488
-	static bool32_t LinksLoaded;
-	// BW1W120 00cd0494
+	// BW1W120 00cd035c BW1M119 01a149c4
+	static char LinksFilename[];
+	// BW1W120 00cd0488 BW1M119 01a149c0
+	static bool32_t LoadedFootpaths;
+	// BW1W120 00cd0494 BW1M119 null
 	static GFootpath* CurrentFootpath;
 };
 

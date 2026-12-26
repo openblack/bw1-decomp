@@ -5,6 +5,7 @@
 #include "ColourConstants.h"   /* For White */
 #include "HalfLifeConstants.h" /* For OneOverLogHalf */
 
+#include "Creature.h"                /* For Creature */
 #include "CreatureMimic.h"           /* For CreatureMimicState */
 #include "Debug.h"                   /* For GDebug */
 #include "DefensiveShield.h"         /* For DefensiveShield */
@@ -39,9 +40,15 @@
 #include "Utils.h"            /* For GUtils */
 #include "WorshipSite.h"      /* For WorshipSite */
 
+// BW1W120 009805a0 BW1M119 01699d34
 const float SpellPointThreshold = 100.0f;
+// BW1W120 009805a4 BW1M119 01699d34
 const float HandSpellPointThreshold = 100.0f;
+// BW1W120 009805a8 BW1M119 01699d40
 const float ChantSafetySeconds = 5.0f;
+
+// BW1W120 00d9d37c BW1M119 null
+static uint32_t UnusedStatic[2] = {0};
 
 uint8_t  Spell::MiniMapActivity[SPELL_MINI_MAP_SIZE][SPELL_MINI_MAP_SIZE];
 uint32_t Spell::MiniMapActivityDecay = SPELL_MINI_MAP_DECAY_STEP;
@@ -61,16 +68,6 @@ Spell::Spell()
 	SetToZero();
 }
 
-uint32_t Spell::GetSaveType()
-{
-	return GAME_THING_TYPE_SPELL;
-}
-
-char* Spell::GetDebugText()
-{
-	return "Spell:";
-}
-
 Spell::Spell(MAGIC_TYPE type, GameThing* caster)
 {
 	SetToZero();
@@ -78,6 +75,16 @@ Spell::Spell(MAGIC_TYPE type, GameThing* caster)
 	{
 		creator = caster;
 		GPlayer* player = caster->GetPlayer();
+#ifdef VERSION_BW1WCI
+		if (player == NULL)
+		{
+			Creature* creature = caster->CastCreature();
+			if (creature != NULL && creature->ConfinedToObject && creature->ConfinementObject != NULL)
+			{
+				player = creature->ConfinementObject->GetPlayer();
+			}
+		}
+#endif
 		Player = player != NULL ? player : GGame::g_game->GetNeutralPlayer();
 		magic_type = type;
 		GGame::g_game->GameLists.spells.AddToFirst(this);
@@ -153,6 +160,9 @@ bool32_t Spell::InitWithPos(GameThing* creator, const MapCoords& pos, SpellCastD
 	{
 		GetPlayer()->GetStats()->IncrementCorrectSpell(GetType());
 	}
+#ifdef VERSION_BW1WCI
+	CreatesReaction = cast_data->CreatesReaction;
+#endif
 	SetInitialChants(cast_data->Life);
 	SetMaxObjectsToCreate(cast_data->Target);
 	TimeRemaining = cast_data->Duration;
@@ -185,8 +195,12 @@ bool32_t Spell::InitWithPos(GameThing* creator, const MapCoords& pos, SpellCastD
 		return false;
 	}
 
-	if (GetMagicEffectInfo()->CreatesReactionOnCast && SpellReaction.Get() == NULL &&
-	    GetMagicEffectInfo()->ReactionType != REACTION_NONE)
+	if (
+#ifdef VERSION_BW1WCI
+		CreatesReaction &&
+#endif
+		GetMagicEffectInfo()->CreatesReactionOnCast && SpellReaction.Get() == NULL &&
+		GetMagicEffectInfo()->ReactionType != REACTION_NONE)
 	{
 		SpellReaction = Reaction::CreateReaction(this, GetMagicEffectInfo()->ReactionType, GetPlayer(), true);
 	}
@@ -387,16 +401,6 @@ bool32_t Spell::IsCastRuleOKAtPos()
 	return true;
 }
 
-float Spell::CalculateCostToMaintain()
-{
-	return GetMagicEffectInfo()->CostToMaintain;
-}
-
-void Spell::SetFree(bool free)
-{
-	Free = free;
-}
-
 bool32_t Spell::ProcessMaintainRequest()
 {
 	Age += GGameInfo::Info.MillisecondsPerGameTurn * SPELL_SECONDS_PER_MILLISECOND;
@@ -415,11 +419,18 @@ bool32_t Spell::ProcessMaintainRequest()
 			GLandscape::ConvertLandscapePointToMapCoord(ProcessInfo.GesturePosition, SpellCastPos);
 			if (!IsCastRuleOKAtPos())
 			{
+#ifdef VERSION_BW1W100
+				if (SpellSeedLink.Get() != NULL && SpellSeedLink->StoreChantsAndAgeFromSpell() != true)
+				{
+					CloseDown();
+				}
+#else
 				GInterfaceStatus* status = GetInterfaceStatus();
 				if (status != NULL && status == GGame::g_game->MyInterfaceStatus())
 				{
 					status->GetInterface()->InterfaceActionForceToNormal();
 				}
+#endif
 			}
 		}
 		if (!ClosedDown)
@@ -508,6 +519,16 @@ float Spell::GetSpellStrength()
 		strength *= SpellSeedLink->PSysPower;
 	}
 	return strength * StrengthMult;
+}
+
+float Spell::CalculateCostToMaintain()
+{
+	return GetMagicEffectInfo()->CostToMaintain;
+}
+
+void Spell::SetFree(bool free)
+{
+	Free = free;
 }
 
 float Spell::PayForOneGameTurn()
@@ -680,8 +701,8 @@ bool32_t Spell::ApplyDefaultSpellEffect(const SpellEventInfo& info)
 				if (((Object*)info.Target)->IsEffectReceiver(&values))
 				{
 					((Object*)info.Target)->ApplyEffect(values, false);
-					if (GetMagicInfo()->MagicType == MAGIC_TYPE_HEAL ||
-					    GetMagicInfo()->MagicType == MAGIC_TYPE_HEAL_PU_ONE)
+					if (GetMagicInfo()->GetMagicType() == MAGIC_TYPE_HEAL ||
+					    GetMagicInfo()->GetMagicType() == MAGIC_TYPE_HEAL_PU_ONE)
 					{
 						if (((Object*)info.Target)->IsPoisoned())
 						{
@@ -698,16 +719,20 @@ bool32_t Spell::ApplyDefaultSpellEffect(const SpellEventInfo& info)
 		}
 		if (target != NULL && GetPlayer() != NULL && !IsCreatureCasting())
 		{
-			MAGIC_TYPE             magicType = GetMagicInfo()->MagicType;
+			MAGIC_TYPE             magicType = GetMagicInfo()->GetMagicType();
 			DETECTED_PLAYER_ACTION action = CreatureMimicState::ComputeDetectedAction(target, magicType, GetPlayer());
 			if (action != DETECTED_PLAYER_ACTION_LAST)
 			{
 				GetPlayer()->ConsiderMakingCreatureMimicPlayer(GetInterfaceStatus(), action, target,
-				                                               GetMagicInfo()->MagicType);
+				                                               GetMagicInfo()->GetMagicType());
 			}
 		}
-		if (GetMagicEffectInfo()->CreatesReactionOnEvent && SpellReaction.Get() == NULL &&
-		    GetMagicEffectInfo()->ReactionType != REACTION_NONE)
+		if (
+#ifdef VERSION_BW1WCI
+			CreatesReaction &&
+#endif
+			GetMagicEffectInfo()->CreatesReactionOnEvent && SpellReaction.Get() == NULL &&
+			GetMagicEffectInfo()->ReactionType != REACTION_NONE)
 		{
 			SpellReaction = Reaction::CreateReaction(this, GetMagicEffectInfo()->ReactionType, GetPlayer(), false);
 		}
@@ -782,6 +807,26 @@ bool32_t SpellWithObjects::ProcessSpellObjectsAndRemoveToBeDeleted()
 		}
 	}
 	return processed;
+}
+
+bool32_t SpellWithObjects::Load(GameOSFile& file)
+{
+	if (Spell::Load(file))
+	{
+		file.ReadSafe(Objects);
+		return true;
+	}
+	return false;
+}
+
+bool32_t SpellWithObjects::Save(GameOSFile& file)
+{
+	if (Spell::Save(file))
+	{
+		file.WriteSafe(Objects);
+		return true;
+	}
+	return false;
 }
 
 uint32_t SpellWithObjects::Process()
@@ -1168,26 +1213,6 @@ bool32_t Spell::Load(GameOSFile& file)
 		file.ReadIt(InitialCastPos);
 		file.ReadIt(HandSpellPointAmount);
 		file.ReadIt(SpellPointAmount);
-		return true;
-	}
-	return false;
-}
-
-bool32_t SpellWithObjects::Save(GameOSFile& file)
-{
-	if (Spell::Save(file))
-	{
-		file.WriteSafe(Objects);
-		return true;
-	}
-	return false;
-}
-
-bool32_t SpellWithObjects::Load(GameOSFile& file)
-{
-	if (Spell::Load(file))
-	{
-		file.ReadSafe(Objects);
 		return true;
 	}
 	return false;

@@ -1,4 +1,4 @@
-#include "MaxFloat.h"
+#include "CellSize.h"
 #include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
 #include <Lionhead/LH3DLib/development/RPHolder.h>
@@ -42,10 +42,25 @@ static const double ArcStepScale = 0.35;
 static const float  ObstacleRangeMargin = 0.4f;
 static const float  ObstacleRangeScale = 1.03f;
 
+// BW1W120 00cd0358 BW1M119 null
+static int UnusedStatic;
+// BW1W120 00cd0484 BW1M119 null
+static int unused;
+// BW1W120 00cd0490 BW1M119 null
+static int unused2;
+// BW1W120 00cd0498 BW1M119 null
+static int UnusedInt;
+
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + ((line) < 2856 ? 0 : 1))
+#endif
+
 #define FOOTPATH_SCRIPT_LINE_LENGTH        100
 #define FOOTPATH_LINK_SCRIPT_LINE_LENGTH   200
 #define FOOTPATH_FAR_DISTANCE              9999990.0f
-#define FOOTPATH_LINK_SAVE_MAX_DISTANCE_SQ 0.0025
+#define FOOTPATH_LINK_SAVE_MAX_DISTANCE    0.05
+#define FOOTPATH_LINK_SAVE_MAX_DISTANCE_SQ (FOOTPATH_LINK_SAVE_MAX_DISTANCE * FOOTPATH_LINK_SAVE_MAX_DISTANCE)
 #define FOOTPATH_FINDER_UPDATES_PER_TURN   20
 #define FOOTPATH_ID_NOT_FOUND              -1
 #define FOOTPATH_NEAR_DISTANCE             40.0f
@@ -65,15 +80,23 @@ static const float  ObstacleRangeScale = 1.03f;
 #define MOVE_OUT_OF_OBJECT_NUDGE           0.01f
 #define MOVE_OUT_OF_OBJECT_EXTRA_RADIUS    0.1f
 
+#if defined(VERSION_BW1WCI)
+#define FOOTPATH_FINDER_HOLDER External->holder
+#define FOOTPATH_FINDER_PLAN   External->plan
+#else
+#define FOOTPATH_FINDER_HOLDER holder
+#define FOOTPATH_FINDER_PLAN   plan
+#endif
+
 class MoveOutOfObject
 {
 public:
-	// BW1W120 00cd0468
-	static Point2D ObjectCentre;
-	// BW1W120 00cd0470
-	static Point2D Target;
-	// BW1W120 00cd0478
-	static Point2D* Point;
+	// BW1W120 00cd0470 BW1M119 01a149ac
+	static Point2D NextCoords;
+	// BW1W120 00cd0468 BW1M119 01a149b4
+	static Point2D ObjectCoords;
+	// BW1W120 00cd0478 BW1M119 01a149bc
+	static Point2D* PointAddress;
 
 	// BW1W120 inlined BW1M119 inlined
 	static bool FindCircleExit(const Point2D& start, const Point2D& end, const Point2D& centre, float radius,
@@ -101,9 +124,9 @@ public:
 	static void CallbackFunction(int object_id, Point2D pos, float radius, int update)
 	{
 		Point2D exit;
-		if (FindCircleExit(ObjectCentre, *Point, pos, radius + MOVE_OUT_OF_OBJECT_EXTRA_RADIUS, exit))
+		if (FindCircleExit(ObjectCoords, *PointAddress, pos, radius + MOVE_OUT_OF_OBJECT_EXTRA_RADIUS, exit))
 		{
-			*Point = exit;
+			*PointAddress = exit;
 		}
 	}
 
@@ -112,14 +135,14 @@ public:
 	{
 		RPHolder* holder = NEW(981) RPHolder;
 		holder->ObjectMargin = FOOTPATH_ROUTE_OBJECT_MARGIN;
-		Target = target;
-		Point = point;
-		ObjectCentre = ConvertMapCoordsToPoint2D(structure->GetPos());
-		if (*Point == ObjectCentre)
+		NextCoords = target;
+		PointAddress = point;
+		ObjectCoords = ConvertMapCoordsToPoint2D(structure->GetPos());
+		if (*PointAddress == ObjectCoords)
 		{
-			Point2D direction = Target - *Point;
+			Point2D direction = NextCoords - *PointAddress;
 			direction.Normalize();
-			*Point += direction * MOVE_OUT_OF_OBJECT_NUDGE;
+			*PointAddress += direction * MOVE_OUT_OF_OBJECT_NUDGE;
 		}
 		structure->AddToRoutePlan(holder, NULL, 0, CallbackFunction);
 		delete holder;
@@ -127,7 +150,7 @@ public:
 };
 
 // BW1W120 00537260 BW1M119 inlined
-static bool32_t RangesOverlap(int start, int end, int low, int high);
+bool32_t RangesOverlap(int start, int end, int low, int high);
 
 template <typename T> inline T tbl_square(T value)
 {
@@ -144,18 +167,6 @@ static inline Point2D RotateClockwise(const Point2D& point, float cos_angle, flo
 static inline Point2D RotateAnticlockwise(const Point2D& point, float cos_angle, float sin_angle)
 {
 	return Point2D(point.x * cos_angle - point.y * sin_angle, point.y * cos_angle + point.x * sin_angle);
-}
-
-// BW1W120 inlined BW1M119 inlined
-static inline LHPoint RotateClockwise(const LHPoint& point, double cos_angle, double sin_angle)
-{
-	return LHPoint(point.x * cos_angle + point.z * sin_angle, 0.0f, point.z * cos_angle - point.x * sin_angle);
-}
-
-// BW1W120 inlined BW1M119 inlined
-static inline LHPoint RotateAnticlockwise(const LHPoint& point, double cos_angle, double sin_angle)
-{
-	return LHPoint(point.x * cos_angle - point.z * sin_angle, 0.0f, point.z * cos_angle + point.x * sin_angle);
 }
 
 GFootpathNode::GFootpathNode(const MapCoords& coords, bool32_t real, bool32_t temporary)
@@ -531,13 +542,13 @@ MapCoords ConvertPoint2DToMapCoords(const Point2D& point)
 	return coords;
 }
 
-char       GFootpath::LinkFilename[MAX_PATH];
-bool32_t   GFootpath::LinksLoaded;
+char       GFootpath::LinksFilename[MAX_PATH];
+bool32_t   GFootpath::LoadedFootpaths;
 GFootpath* GFootpath::CurrentFootpath;
 
-Point2D  MoveOutOfObject::ObjectCentre;
-Point2D  MoveOutOfObject::Target;
-Point2D* MoveOutOfObject::Point;
+Point2D  MoveOutOfObject::NextCoords;
+Point2D  MoveOutOfObject::ObjectCoords;
+Point2D* MoveOutOfObject::PointAddress;
 
 void GFootpath::GenerateRoutesBetween(GameThingWithPos* from, GameThingWithPos* to)
 {
@@ -711,8 +722,8 @@ GFootpath* GFootpathLink::GetNearestPathTo(const MapCoords& pos, const MapCoords
 		GFootpath* footpath = link->payload;
 		if (footpath->Active)
 		{
-			GFootpathNode* last = footpath->nodes.GetLast();
-			GFootpathNode* first = footpath->nodes.head;
+			GFootpathNode* last = link->payload->nodes.GetLast();
+			GFootpathNode* first = link->payload->nodes.head;
 			if (first != NULL && last != NULL)
 			{
 				bool32_t       reverse = first->GetDistance(dest) < last->GetDistance(dest);
@@ -746,8 +757,8 @@ GFootpath* GFootpathLink::GetNearestPathToQuick(const MapCoords& pos, const MapC
 		GFootpath* footpath = link->payload;
 		if (footpath->Active)
 		{
-			GFootpathNode* last = footpath->nodes.GetLast();
-			GFootpathNode* first = footpath->nodes.head;
+			GFootpathNode* last = link->payload->nodes.GetLast();
+			GFootpathNode* first = link->payload->nodes.head;
 			if (first != NULL && last != NULL)
 			{
 				bool reverse = first->coords.GetMetresDistanceSq(dest) < last->coords.GetMetresDistanceSq(dest);
@@ -1024,7 +1035,7 @@ GFootpathLinkSave::GFootpathLinkSave(PlannedMultiMapFixed* planned)
 	coords = planned->Pos;
 }
 
-static bool32_t RangesOverlap(int start, int end, int low, int high)
+bool32_t RangesOverlap(int start, int end, int low, int high)
 {
 	int maximum;
 	if (start < end)
@@ -1104,8 +1115,10 @@ void GFootpath::SendFootpathsAroundObsticle(float radius, const MapCoords& coord
 							end.y = start.y = centre.y = 0.0f;
 							LHPoint direction = end - start;
 							LHPoint offset = centre - start;
-							LHPoint nearest = direction * ((offset * direction) / direction.GetNormeSq()) + start;
-							float   chordSq = radius * radius - centre.GetDistanceSq(nearest);
+							LHPoint nearest = direction * (((offset * direction) / (direction.GetNormeSq()))) + start;
+							LHPoint gap = centre - nearest;
+							float   chordSq =
+								radius * radius - (tbl_square(gap.z) + tbl_square(gap.x) + tbl_square(gap.y));
 							previous->ClearToNextNode();
 							node->ClearFromPreviousNode();
 							if (chordSq > FOOTPATH_OBSTACLE_MIN_CHORD_SQ)
@@ -1114,7 +1127,7 @@ void GFootpath::SendFootpathsAroundObsticle(float radius, const MapCoords& coord
 								{
 									break;
 								}
-								direction.FastNormalizeInline();
+								direction.Normalize();
 								direction *= SquareRoot(chordSq);
 								MapCoords entryCoords;
 								MapCoords exitCoords;
@@ -1129,7 +1142,9 @@ void GFootpath::SendFootpathsAroundObsticle(float radius, const MapCoords& coord
 										GLandscape::ConvertLandscapePointToMapCoord(entry + centre, entryCoords);
 										previous->next = NEW(2290) GFootpathNode(entryCoords, true, true);
 										previous = previous->next;
-										entry = RotateClockwise(entry, FOOTPATH_DETOUR_COS, FOOTPATH_DETOUR_SIN);
+										entry =
+											LHPoint(entry.x * FOOTPATH_DETOUR_COS + entry.z * FOOTPATH_DETOUR_SIN, 0.0f,
+										            entry.z * FOOTPATH_DETOUR_COS - entry.x * FOOTPATH_DETOUR_SIN);
 									}
 								}
 								else
@@ -1139,7 +1154,9 @@ void GFootpath::SendFootpathsAroundObsticle(float radius, const MapCoords& coord
 										GLandscape::ConvertLandscapePointToMapCoord(entry + centre, entryCoords);
 										previous->next = NEW(2300) GFootpathNode(entryCoords, true, true);
 										previous = previous->next;
-										entry = RotateAnticlockwise(entry, FOOTPATH_DETOUR_COS, FOOTPATH_DETOUR_SIN);
+										entry =
+											LHPoint(entry.x * FOOTPATH_DETOUR_COS - entry.z * FOOTPATH_DETOUR_SIN, 0.0f,
+										            entry.z * FOOTPATH_DETOUR_COS + entry.x * FOOTPATH_DETOUR_SIN);
 									}
 								}
 								previous->next = NEW(2305) GFootpathNode(exitCoords, true, true);
@@ -1427,8 +1444,9 @@ void GFootpath::ConvertCreaturePlanToFootpath(RPHolder& holder, RPlan& plan, GFo
 	start->ClearToNextNode();
 	GFootpathNode* rest = EraseNodesBetween(start, end);
 	GFootpathNode* node = start;
-	node->next = NEW(2587) GFootpathNode(ConvertPoint2DToMapCoords(plan.Start), true, true);
-	node = node->next;
+	GFootpathNode* added = NEW(2587) GFootpathNode(ConvertPoint2DToMapCoords(plan.Start), true, true);
+	node->next = added;
+	node = added;
 	for (; routeNode != NULL; previous = routeNode, routeNode = routeNode->Next)
 	{
 		if (routeNode->Arc == true && previous->Avoid != ROUTE_NODE_NO_AVOID)
@@ -1446,8 +1464,9 @@ void GFootpath::ConvertCreaturePlanToFootpath(RPHolder& holder, RPlan& plan, GFo
 			{
 				while ((from - to).GetNormSq() > stepSq)
 				{
-					node->next = NEW(2611) GFootpathNode(ConvertPoint2DToMapCoords(centre + from), true, true);
-					node = node->next;
+					added = NEW(2611) GFootpathNode(ConvertPoint2DToMapCoords(centre + from), true, true);
+					node->next = added;
+					node = added;
 					from = RotateClockwise(from, FOOTPATH_ARC_COS, FOOTPATH_ARC_SIN);
 				}
 			}
@@ -1455,26 +1474,31 @@ void GFootpath::ConvertCreaturePlanToFootpath(RPHolder& holder, RPlan& plan, GFo
 			{
 				while ((from - to).GetNormSq() > stepSq)
 				{
-					node->next = NEW(2621) GFootpathNode(ConvertPoint2DToMapCoords(centre + from), true, true);
-					node = node->next;
+					added = NEW(2621) GFootpathNode(ConvertPoint2DToMapCoords(centre + from), true, true);
+					node->next = added;
+					node = added;
 					from = RotateAnticlockwise(from, FOOTPATH_ARC_COS, FOOTPATH_ARC_SIN);
 				}
 			}
-			node->next = NEW(2627) GFootpathNode(ConvertPoint2DToMapCoords(to + centre), true, true);
-			node = node->next;
+			added = NEW(2627) GFootpathNode(ConvertPoint2DToMapCoords(to + centre), true, true);
+			node->next = added;
+			node = added;
 		}
 		else if (routeNode->Next != NULL)
 		{
-			node->next = NEW(2634) GFootpathNode(ConvertPoint2DToMapCoords(routeNode->End), true, true);
-			node = node->next;
+			added = NEW(2634) GFootpathNode(ConvertPoint2DToMapCoords(routeNode->End), true, true);
+			node->next = added;
+			node = added;
 		}
 	}
-	node->next = NEW(2646) GFootpathNode(ConvertPoint2DToMapCoords(plan.Dest), true, true);
-	node = node->next;
+	added = NEW(2646) GFootpathNode(ConvertPoint2DToMapCoords(plan.Dest), true, true);
+	node->next = added;
+	node = added;
 	if (obstacle != NULL)
 	{
-		node->next = NEW(2650) GFootpathNode(*obstacle, true, true);
-		node = node->next;
+		added = NEW(2650) GFootpathNode(*obstacle, true, true);
+		node->next = added;
+		node = added;
 		node->InsideObstacle = true;
 	}
 	node->next = rest;
@@ -1689,7 +1713,7 @@ void GFootpath::AssertValid()
 GFootpathFinder::GFootpathFinder(GameThingWithPos* from, GameThingWithPos* to)
 {
 #if defined(VERSION_BW1WCI)
-	planner = NEW(2855) GFootpathPlanner;
+	External = NEW(2855) ExternalStuff;
 #endif
 	GGame::g_game->GameLists.footpath_finder.Add(this);
 	Footpath = NEW(2856) GFootpath(from, to);
@@ -1704,30 +1728,36 @@ GFootpathFinder::GFootpathFinder(GameThingWithPos* from, GameThingWithPos* to)
 	Init();
 }
 
-GFootpathFinder::~GFootpathFinder() {}
+GFootpathFinder::~GFootpathFinder()
+{
+#if defined(VERSION_BW1WCI)
+	if (External.Get() != NULL)
+	{
+		delete External.Get();
+	}
+	External = NULL;
+#endif
+}
 
 void GFootpathFinder::GameTurnProcess()
 {
-#if defined(VERSION_BW1WCI)
-	RPlan& plan = planner->plan;
-#endif
 	if (From->IsAvailable() == false || To->IsAvailable() == false || Footpath->IsAvailable() == false)
 	{
 		ToBeDeleted(false);
 		return;
 	}
-	if (plan.State == RPLAN_STATE_PLANNING)
+	if (FOOTPATH_FINDER_PLAN.State == RPLAN_STATE_PLANNING)
 	{
 		for (int i = 0; i < FOOTPATH_FINDER_UPDATES_PER_TURN; i++)
 		{
-			plan.GameTurnUpdate(0);
-			if (plan.State != RPLAN_STATE_PLANNING)
+			FOOTPATH_FINDER_PLAN.GameTurnUpdate(0);
+			if (FOOTPATH_FINDER_PLAN.State != RPLAN_STATE_PLANNING)
 			{
 				return;
 			}
 		}
 	}
-	else if (plan.State == RPLAN_STATE_SUCCEEDED && plan.CurrentRoute != NULL)
+	else if (FOOTPATH_FINDER_PLAN.State == RPLAN_STATE_SUCCEEDED && FOOTPATH_FINDER_PLAN.CurrentRoute != NULL)
 	{
 		Done();
 	}
@@ -1778,13 +1808,9 @@ void GFootpathFinder::ToBeDeleted(bool32_t delete_now)
 
 void GFootpathFinder::Done()
 {
-#if defined(VERSION_BW1WCI)
-	RPHolder& holder = planner->holder;
-	RPlan&    plan = planner->plan;
-#endif
 	StartNode = Footpath->nodes.head;
 	DestNode = Footpath->nodes.GetLast();
-	GFootpath::ConvertCreaturePlanToFootpath(holder, plan, StartNode, DestNode, NULL);
+	GFootpath::ConvertCreaturePlanToFootpath(FOOTPATH_FINDER_HOLDER, FOOTPATH_FINDER_PLAN, StartNode, DestNode, NULL);
 	for (GFootpathNode* node = Footpath->nodes.head; node != NULL; node = node->next)
 	{
 		if (!node->IsHidden())
@@ -1812,14 +1838,9 @@ void GFootpathFinder::Init()
 	{
 		MoveOutOfObject::Move(&dest, structure, start);
 	}
-#if defined(VERSION_BW1WCI)
-	planner->plan.SetStart(start, FOOTPATH_ROUTE_OBJECT_MARGIN, &planner->holder, ROUTE_NODE_NO_AVOID,
-	                       ROUTE_NODE_NO_AVOID, 0);
-	planner->plan.SetDest(dest, 0.0f, 0.0f, 0.0f, ROUTE_NODE_NO_AVOID, 0,
-	                      (start.GetRange(dest) + FOOTPATH_ROUTE_EXTRA_LENGTH) * FOOTPATH_ROUTE_LENGTH_FACTOR, true);
-#else
-	plan.SetStart(start, FOOTPATH_ROUTE_OBJECT_MARGIN, &holder, ROUTE_NODE_NO_AVOID, ROUTE_NODE_NO_AVOID, 0);
-	plan.SetDest(dest, 0.0f, 0.0f, 0.0f, ROUTE_NODE_NO_AVOID, 0,
-	             (start.GetRange(dest) + FOOTPATH_ROUTE_EXTRA_LENGTH) * FOOTPATH_ROUTE_LENGTH_FACTOR, true);
-#endif
+	FOOTPATH_FINDER_PLAN.SetStart(start, FOOTPATH_ROUTE_OBJECT_MARGIN, &FOOTPATH_FINDER_HOLDER, ROUTE_NODE_NO_AVOID,
+	                              ROUTE_NODE_NO_AVOID, 0);
+	FOOTPATH_FINDER_PLAN.SetDest(dest, 0.0f, 0.0f, 0.0f, ROUTE_NODE_NO_AVOID, 0,
+	                             (start.GetRange(dest) + FOOTPATH_ROUTE_EXTRA_LENGTH) * FOOTPATH_ROUTE_LENGTH_FACTOR,
+	                             true);
 }

@@ -94,10 +94,8 @@ enum DANCE_GROUP_MOVEMENT_KIND
 };
 
 union DancerActionParam {
-	float Value;
-#ifndef VERSION_BW1WCI
-	int32_t Integer;
-#endif
+	float    Value;
+	int32_t  Integer;
 	bool32_t Direction;
 };
 
@@ -134,6 +132,8 @@ struct DancerAction
 		Param2 = 0;
 		Param1.Value = 0;
 	}
+	// BW1W120 0050e7e0 BW1M119 inlined
+	const char* GetArgumentText() const;
 };
 
 static_assert(sizeof(DancerAction) == 0x10, "Data type is of wrong size");
@@ -152,6 +152,9 @@ struct DanceGroupActionArgument
 	uint32_t     Unused;
 	DancerAction Action;
 	float        CameraPoints[2][3];
+
+	// BW1W120 null BW1M119 012adcc0
+	void SwapIfNeeded(DANCE_GROUP_ACTION_TYPE type);
 };
 
 static_assert(sizeof(DanceGroupActionArgument) == 0x38, "Data type is of wrong size");
@@ -302,6 +305,8 @@ public:
 	DancePos& GetPos();
 	// BW1W120 inlined BW1M119 null
 	float GetAngle();
+	// BW1W120 inlined BW1M119 0138c300
+	long GetActionGroupID();
 };
 
 static_assert(sizeof(DanceGroup) == 0x17c, "Data type is of wrong size");

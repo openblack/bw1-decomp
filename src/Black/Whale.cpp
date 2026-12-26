@@ -62,6 +62,8 @@ void Whale::Draw()
 
 void Whale::PreDraw()
 {
+	LHPoint   from;
+	LHPoint   to;
 	long      inc = LH3DTech::GetGameTimeInc();
 	long      frame = Game3dObject->GetCurrentCycleTime();
 	LH3DAnim* anim = Game3dObject->GetCurrentAnim();
@@ -71,18 +73,11 @@ void Whale::PreDraw()
 	float dx = Pos.MetersX() - coords.MetersX();
 	float dz = Pos.MetersZ() - coords.MetersZ();
 	float distance = sqrt(dx * dx + dz * dz);
-	float angle;
-	if (coords == Pos)
-	{
-		angle = Heading;
-	}
-	else
-	{
-		angle = LH3DMath::GetYAngle(&LHPoint(Pos.MetersX() - coords.MetersX(), 0.0f, Pos.MetersZ() - coords.MetersZ()));
-	}
+	float angle =
+		coords == Pos
+			? Heading
+			: LH3DMath::GetYAngle(&LHPoint(Pos.MetersX() - coords.MetersX(), 0.0f, Pos.MetersZ() - coords.MetersZ()));
 
-	LHPoint from;
-	LHPoint to;
 	GLandscape::ConvertMapCoordToLandscapePoint(coords, from);
 	GLandscape::ConvertMapCoordToLandscapePoint(Pos, to);
 	float   fraction = GGame::g_game->TurnFraction;
@@ -92,9 +87,7 @@ void Whale::PreDraw()
 	((LH3DObject*)Game3dObject)->SetPosition(pos, angle, GetScale());
 	Heading = angle;
 
-	LHPlane plane;
-	plane.Normal.Set(0.0f, -1.0f, 0.0f);
-	plane.Distance = 0.0f;
+	LHPlane plane(LHPoint(0.0f, -1.0f, 0.0f), 0.0f);
 	UpdateClippingPlane(&plane);
 	Game3DObject* object = Game3dObject;
 	object->SetColorSpecular(WHALE_COLOUR, 0);
@@ -165,9 +158,9 @@ uint32_t Whale::Process()
 	return true;
 }
 
-void Whale::ResolveLoad()
+bool32_t Whale::Save(GameOSFile& file)
 {
-	Object::ResolveLoad();
+	return MobileObject::Save(file) != false;
 }
 
 bool32_t Whale::Load(GameOSFile& file)
@@ -175,7 +168,10 @@ bool32_t Whale::Load(GameOSFile& file)
 	return MobileObject::Load(file) != false;
 }
 
-bool32_t Whale::Save(GameOSFile& file)
+void Whale::ResolveLoad()
 {
-	return MobileObject::Save(file) != false;
+	Object::ResolveLoad();
+#ifdef VERSION_BW1WCI
+	SetDiseapearFlag();
+#endif
 }

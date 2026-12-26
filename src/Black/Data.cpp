@@ -22,15 +22,15 @@ GData::GData()
 	int squadValues[GSQUAD_INFO_COUNT][GSQUAD_INFO_NUM_SLOTS + 1] = {{3, 0, 1, 2}, {5, 0, 1, 2, 3, 4}};
 	for (uint32_t i = 0; i < GRANK_INFO_COUNT; i++)
 	{
-		GRankInfo::GetInfo()[i].field_0x10 = rankValues[i][0];
-		GRankInfo::GetInfo()[i].field_0x14 = rankValues[i][1];
-		GRankInfo::GetInfo()[i].field_0x18 = rankValues[i][2];
+		GRankInfo::GetInfo()[i].Angle = rankValues[i][0];
+		GRankInfo::GetInfo()[i].Distance = rankValues[i][1];
+		GRankInfo::GetInfo()[i].RowSpacing = rankValues[i][2];
 	}
 	for (uint32_t j = 0; j < GSQUAD_INFO_COUNT; j++)
 	{
-		GSquadInfo::GetInfo()[j].field_0x10 = squadValues[j][0];
+		GSquadInfo::GetInfo()[j].NumRanks = squadValues[j][0];
 		for (uint32_t k = 0; k < GSQUAD_INFO_NUM_SLOTS; k++)
-			GSquadInfo::GetInfo()[j].field_0x14[k] = squadValues[j][1 + k];
+			GSquadInfo::GetInfo()[j].Ranks[k] = squadValues[j][1 + k];
 	}
 	InteractDesire = 0.0f;
 	WorldPopulation = 0;

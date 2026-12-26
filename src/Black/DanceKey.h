@@ -27,14 +27,14 @@ public:
 
 	// Override methods
 
+	// BW1W120 0050e380 BW1M119 012b1ea0
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_DANCE_KEY_ACTION; }
 	// BW1W120 0050e390 BW1M119 012b1ee0
-	virtual char* GetDebugText();
+	virtual char* GetDebugText() { return "DanceKeyAction:"; }
 	// BW1W120 0050ea00 BW1M119 012b16f0
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 0050e880 BW1M119 012b1920
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 0050e380 BW1M119 012b1ea0
-	virtual uint32_t GetSaveType();
 
 	// Constructors
 
@@ -43,6 +43,11 @@ public:
 	// BW1W120 0050e3e0 BW1M119 012b1b40
 	DanceKeyAction(LHDynamicStack<unsigned long>& groups, DANCE_GROUP_ACTION_TYPE type,
 	               const DanceGroupActionArgument& argument);
+
+	// Non-virtual methods
+
+	// BW1W120 0050e490 BW1M119 inlined
+	const char* GetActionText();
 };
 
 static_assert(sizeof(DanceKeyAction) == 0x58, "Data type is of wrong size");
@@ -58,14 +63,14 @@ public:
 
 	// BW1W120 0050ebf0 BW1M119 012b1300
 	virtual void ToBeDeleted(int delete_now);
+	// BW1W120 0050ebb0 BW1M119 012b00a0
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_DANCE_KEY_FRAME; }
 	// BW1W120 0050ebc0 BW1M119 012b00e0
-	virtual char* GetDebugText();
+	virtual char* GetDebugText() { return "DanceKeyFrame:"; }
 	// BW1W120 0050f2f0 BW1M119 012b0120
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 0050f1c0 BW1M119 012b05a0
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 0050ebb0 BW1M119 012b00a0
-	virtual uint32_t GetSaveType();
 
 	// Constructors
 

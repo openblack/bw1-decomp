@@ -19,16 +19,6 @@
 #include "Utils.h"           /* For class GUtils */
 #include "VillagerInfo.h"    /* For class GVillagerInfo */
 
-DanceEditState::DanceEditState() {}
-
-DanceEditState::~DanceEditState() {}
-
-void DanceEditState::ToBeDeleted(int delete_now) {}
-
-void DanceEditState::UpdateEveryRender() {}
-
-void DanceEditState::UpdateEveryGameTurn() {}
-
 uint32_t DanceGroup::GetSaveType()
 {
 	return GAME_THING_TYPE_DANCE_GROUP;

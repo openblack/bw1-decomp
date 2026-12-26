@@ -16,8 +16,8 @@ class Base;
 class GSquadInfo : public GBaseInfo
 {
 public:
-	uint32_t field_0x10;
-	uint32_t field_0x14[GSQUAD_INFO_NUM_SLOTS];
+	uint32_t NumRanks;
+	uint32_t Ranks[GSQUAD_INFO_NUM_SLOTS];
 
 	// Static data
 
@@ -32,7 +32,11 @@ public:
 	// Override methods
 
 	// BW1W120 006e0750 BW1M119 0113cb70
-	virtual GBaseInfo* GetBaseInfo(uint32_t& num_infos);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& num_infos)
+	{
+		num_infos = GSQUAD_INFO_COUNT;
+		return Infos;
+	}
 };
 
 #endif /* BW1_DECOMP_SQUAD_INFO_INCLUDED_H */

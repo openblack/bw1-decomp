@@ -198,7 +198,6 @@ public:
 #include "Reaction.h"          /* For struct Reaction */
 #include "ScriptHighlight.h"   /* For struct ScriptHighlight */
 #include "SoundTag.h"          /* For struct SoundTag */
-#include "Spell.h"             /* For struct Spell */
 #include "Stream.h"            /* For struct GStream */
 #include "StreetLantern.h"     /* For struct GStreetLantern */
 #include "StreetLight.h"       /* For struct GStreetLight */
