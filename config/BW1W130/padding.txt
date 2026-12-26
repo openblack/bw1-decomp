@@ -7429,6 +7429,15 @@
 0x0083FD8A copy_run 0x0083FCFB  # LH3DAnimation
 0x0084000B call_rel32 0x004034F9  # LandCell
 0x00840405 copy_run 0x0084000B  # LandCell
+0x00840433 jmp_run 0x00840405  # Route
+0x00840463 copy_run 0x00840433  # Route
+0x00840501 copy_run 0x00840463  # Route
+0x008405D9 jmp_run 0x00840501  # Route
+0x008408F4 jmp_run 0x008405D9  # Route
+0x008409E8 copy_run 0x008408F4  # Route
+0x00840B6B call_rel32 0x004034F9  # Route
+0x00840CE5 copy_run 0x00840B6B  # Route
+0x008419B1 jmp_run 0x00840CE5  # Route
 0x00841A51 padding_bytes 5f5e5d33c05b81c49c00e951ffffff  # LH3DOrientSprite
 0x00841AA9 padding_bytes 8bc65e5bc20400  # LH3DOrientSprite
 0x00841F89 padding_bytes f7ff83c4045ec3  # LH3DOrientSprite
