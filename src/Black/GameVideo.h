@@ -25,7 +25,7 @@ void StartVideoTimer();
 // BW1W120 0054ab20 BW1M119 01507220
 void LoadAndInitVideo(char* path, int fade_seconds);
 
-// BW1W120 00d01984
+// BW1W120 00d01984 BW1M119 019c9720
 extern bool VideoUnskippable;
 
 #endif /* BW1_DECOMP_GAME_VIDEO_INCLUDED_H */
