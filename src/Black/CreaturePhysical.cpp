@@ -47,6 +47,9 @@ const float MaxShrinkDistance = 16.0f;
 bool32_t CreaturePhysical::CreatingFemale = false;
 #endif
 
+// BW1W120 004ef940 BW1M119 null
+void TestCreatureGrowth();
+
 CreaturePhysical::CreaturePhysical(const MapCoords& coords, uint16_t angle, const CreatureInfo* info,
                                    Creature* creature)
 	: creature(NULL), Creature3d(NULL)
@@ -190,7 +193,6 @@ void CreaturePhysical::UpdateAttributesAsTimePasses(const CreatureInfo* info)
 	}
 }
 
-// BW1W120 004ef940 BW1M119 null
 void TestCreatureGrowth()
 {
 	FILE*    file = fopen("growth.txt", "w");
