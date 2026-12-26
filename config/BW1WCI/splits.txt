@@ -3182,12 +3182,19 @@ Black/TownCentre.cpp:
 	.bss        start:0x00E2A878 end:0x00E2A884
 
 Black/TownDesire.cpp:
-	.text       start:0x00761480 end:0x00765400
-	.rdata      start:0x00A09998 end:0x00A09A1C
+	.text       start:0x00761480 end:0x00763D40
+	.rdata      start:0x00A09998 end:0x00A09A0C
 	.rdata$r    start:0x00A2A610 end:0x00A2A6AC
-	.CRT$XCU    start:0x00A3723C end:0x00A37254 align:4
-	.data       start:0x00C963D8 end:0x00C9663C
-	.bss        start:0x00E2A884 end:0x00E2B918
+	.CRT$XCU    start:0x00A3723C end:0x00A37250 align:4
+	.data       start:0x00C963D8 end:0x00C965B8
+	.bss        start:0x00E2A884 end:0x00E2B90C
+
+Black/TownProcess.cpp:
+	.text       start:0x00763D40 end:0x00765400
+	.rdata      start:0x00A09A0C end:0x00A09A1C
+	.CRT$XCU    start:0x00A37250 end:0x00A37254 align:4
+	.data       start:0x00C965B8 end:0x00C9663C
+	.bss        start:0x00E2B90C end:0x00E2B918
 
 Black/TownSpellIcon.cpp:
 	.text       start:0x00765400 end:0x00765B80

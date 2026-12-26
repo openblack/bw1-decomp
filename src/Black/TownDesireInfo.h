@@ -10,6 +10,7 @@
 
 #include "BaseInfo.h"    /* For struct GBaseInfo */
 #include "InfoLoaders.h" /* For INFO_DATA_BLOCK */
+#include "TownDesire.h"  /* For class TownDesire */
 
 // Forward Declares
 
@@ -51,7 +52,7 @@ public:
 	// Override methods
 
 	// BW1W120 00744b20 BW1M119 015681c0
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count);
 
 	// Static methods
 
@@ -67,5 +68,18 @@ public:
 	INFO_DATA_BLOCK(AssociatedPrayerSite, HelpCondition)
 	INFO_ROOT_LOADERS(46, "TownDesire.h")
 };
+
+#ifndef VERSION_BW1W100
+// BW1W120 007465b0 BW1M119 null
+TOWN_DESIRE_INFO& operator++(TOWN_DESIRE_INFO& desire);
+// BW1W120 007465c0 BW1M119 null
+TOWN_DESIRE_INFO& operator++(TOWN_DESIRE_INFO& desire, int);
+#endif
+
+// BW1W120 inlined BW1M119 inlined
+inline float GetTotalRawDesire(TownDesire& desire, TOWN_DESIRE_INFO type)
+{
+	return desire.RawDesire[type] + desire.DesireBoost[type] + desire.DesireCheat[type];
+}
 
 #endif /* BW1_DECOMP_TOWN_DESIRE_INFO_INCLUDED_H */
