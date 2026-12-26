@@ -448,6 +448,11 @@ if config.version == "BW1W100":
         "?ConvertUnstartedAbodesToPlanned@Town@@QAEXXZ",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    # GSLobbybox's GSLobbyBox::StartSession has no callers in 1.00; /OPT:REF dropped it and
+    # its LHNetEvent::CreateFromPacket import.
+    config.base_ldflags.append(
+        "/alternatename:__imp_?CreateFromPacket@LHNetEvent@@SAPAV1@PAVLHPacket@@@Z=__imp__ExitProcess@4"
+    )
     # Only ieeemisc.obj's _isnan and _fpclass are called in 1.00; /OPT:REF dropped
     # its _scalb, the only user of ldexp, which the link does not take.
     config.base_ldflags.append("/alternatename:_ldexp=_abort")
@@ -1306,7 +1311,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/Group.cpp"),
             GameCodeObject(NonMatching, "Black/GroupBehaviour.cpp"),
             GameCodeObject(Matching, "Black/GSFunctions.cpp"),
-            GameCodeObject(NonMatching, "Black/GSLobbybox.cpp"),
+            GameCodeObject(Matching, "Black/GSLobbybox.cpp"),
             GameCodeObject(Matching, "Black/GStates.cpp"),
             GameCodeObject(Matching, "Black/HandStateCamera.cpp"),
             GameCodeObject(Matching, "Black/HandStateCitadel.cpp"),

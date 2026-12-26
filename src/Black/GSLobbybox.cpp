@@ -46,15 +46,17 @@
 #include "SetupMultiplayerMain.h"  /* For SetupMultiplayerMain::Instance */
 #include "SetupOnlineLandscapes.h" /* For SetupOnlineLandscapes::Instance */
 
-GSLobbyBox* GSLobbyBox::Instance;
+GSLobbyBox* GSLobbyBox::Instance = NULL;
 
 // BW1W120 005f5200 BW1M119 inlined
 char* SkipTag(char* text, const char* tag);
 
+// BW1W120 00900a18 BW1M119 null
 static const char LandscapeLoadedTag[] = "lOaDeDLaNdScApE";
+// BW1W120 00900a28 BW1M119 null
 static const char MapsPresentTag[] = "I-_H_A_V_E_-M_A+P-z";
 
-// BW1W120 00beff64
+// BW1W120 00beff64 BW1M119 null
 static char SecretMessageSeparator = ':';
 
 void DecodeBlock(const char* in, char* out, int count);
@@ -462,7 +464,21 @@ void GSLobbyBox::FreeSendBuffer()
 }
 
 // BW1W120 0059b1d0 BW1M119 null
-void GameStartedCallback(PEER peer, unsigned int ip, const char* message, void* param);
+static void GameStartedCallback(PEER peer, unsigned int ip, const char* message, void* param)
+{
+	GSLobbyBox* box = (GSLobbyBox*)param;
+	char*       data = box->GameData;
+	box->StartSendingCharacterFile();
+	box->HostIP = ip;
+	if (data != NULL)
+	{
+		free(data);
+	}
+	data = (char*)malloc(strlen(message) * 3 / 4 + 5);
+	Decode((char*)message, data, &box->GameDataLength);
+	box->GameData = data;
+	peerStopListingGames(LHNetBase::Instance.Peer);
+}
 
 void __stdcall GSLobbyBox::ControlCallback(int message, SetupBox* box, SetupControl* control, int x, int y)
 {
@@ -748,22 +764,6 @@ void __stdcall GSLobbyBox::ControlCallback(int message, SetupBox* box, SetupCont
 	}
 }
 
-void GameStartedCallback(PEER peer, unsigned int ip, const char* message, void* param)
-{
-	GSLobbyBox* box = (GSLobbyBox*)param;
-	char*       data = box->GameData;
-	box->StartSendingCharacterFile();
-	box->HostIP = ip;
-	if (data != NULL)
-	{
-		free(data);
-	}
-	data = (char*)malloc(strlen(message) * 3 / 4 + 5);
-	Decode((char*)message, data, &box->GameDataLength);
-	box->GameData = data;
-	peerStopListingGames(LHNetBase::Instance.Peer);
-}
-
 void GSLobbyBox::SetCreateButtonText(char16_t* text, bool show)
 {
 	wcscpy(CreateButton->label, text);
@@ -996,7 +996,9 @@ void GSLobbyBox::SendMessageA()
 	wchar_t player[0x80];
 	if (wcslen(MessageEdit->label) > 0 && PlayerList->GetSelected() >= 0)
 	{
-		PlayerList->GetString(PlayerList->GetSelected(), player);
+		SetupList* players = PlayerList;
+		int        selected = players->GetSelected();
+		players->GetString(selected, player);
 		strcpy(nick, LHSPrintf("%s", ENCODE_NAME(player)));
 		peerMessagePlayer(LHNetBase::Instance.Peer, nick, LHSPrintf("%s", ENCODE_NAME(MessageEdit->label)),
 		                  NormalMessage);
@@ -1039,7 +1041,6 @@ void GSLobbyBox::PlayerUTM(const char* nick, const char* command, const char* pa
 	}
 }
 
-// BW1W120 0059c0e0 BW1M119 null
 struct GSLobbyBoxFileTransfer
 {
 	char     Nick[0x80];
@@ -1051,6 +1052,7 @@ struct GSLobbyBoxFileTransfer
 };
 static_assert(sizeof(GSLobbyBoxFileTransfer) == 0x94, "Data type is of wrong size");
 
+// BW1W120 0059c0e0 BW1M119 null
 void FreeFileTransfer(void* element)
 {
 	GSLobbyBoxFileTransfer* transfer = (GSLobbyBoxFileTransfer*)element;
