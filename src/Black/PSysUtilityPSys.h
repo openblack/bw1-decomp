@@ -10,6 +10,7 @@
 
 // Forward Declares
 
+class GJPSysInterface;
 class PSysInterface;
 
 class PSysUtilityPSys
@@ -74,7 +75,7 @@ public:
 	// BW1W120 006714d0 BW1M119 013e71f0
 	void ResetPickupPSys();
 	// BW1W120 00671420 BW1M119 013e7280
-	void CreatePutdownPSys(RESOURCE_TYPE type, bool poisoned, float scale);
+	GJPSysInterface* CreatePutdownPSys(RESOURCE_TYPE type, bool poisoned, float scale);
 	// BW1W120 00671ad0 BW1M119 0101b4a0
 	PSysInterface* GetOrCreateSpellPointPSys();
 };
