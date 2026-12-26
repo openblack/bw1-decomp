@@ -5004,14 +5004,13 @@ Lionhead/LH3DLib/development/Leash.cpp:
 Lionhead/LH3DLib/development/LH3DObjectCollide.cpp:
 	.text       start:0x00867330 end:0x00867CC0
 	.rdata      start:0x00A13EF4 end:0x00A13EF8
-	.bss        start:0x00F7BEA4 end:0x00F7BEA8
 
 Lionhead/LH3DLib/development/LH3DPrimitive.cpp:
 	.text       start:0x00867CC0 end:0x0087C520
 	.rdata      start:0x00A13EF8 end:0x00A13F18
 	.CRT$XCU    start:0x00A37620 end:0x00A37634 align:4
 	.data       start:0x00CAC828 end:0x00CAC884
-	.bss        start:0x00F7BEA8 end:0x00F89BF8
+	.bss        start:0x00F7BEA8 end:0x00F89BF8 align:8
 
 Lionhead/LH3DLib/development/LH3DVRAMTex.cpp:
 	.text       start:0x0087C520 end:0x0087D1B0

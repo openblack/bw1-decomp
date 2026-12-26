@@ -1,7 +1,8 @@
 #include "LH3DObjectCollide.h"
 
-#include <stdlib.h> /* For free, malloc */
-#include <string.h> /* For memcpy, memset */
+#include <stdlib.h>  /* For free, malloc */
+#include <string.h>  /* For memcpy, memset */
+#include <windows.h> /* For max */
 
 #include "LH3DMath.h"                  /* For InverseSquareRoot */
 #include "LH3DMem.h"                   /* For LH3DMem */
@@ -67,31 +68,10 @@ LH3DObjectCollide* LH3DObjectCollide::Create(LH3DObject* object)
 				}
 				else
 				{
-					if (collide->MinX > a.x)
-						collide->MinX = a.x;
-					if (collide->MaxX < a.x)
-						collide->MaxX = a.x;
-					if (collide->MinZ > a.z)
-						collide->MinZ = a.z;
-					if (collide->MaxZ < a.z)
-						collide->MaxZ = a.z;
+					collide->ExtendRange(a);
 				}
-				if (collide->MinX > b.x)
-					collide->MinX = b.x;
-				if (collide->MaxX < b.x)
-					collide->MaxX = b.x;
-				if (collide->MinZ > b.z)
-					collide->MinZ = b.z;
-				if (collide->MaxZ < b.z)
-					collide->MaxZ = b.z;
-				if (collide->MinX > c.x)
-					collide->MinX = c.x;
-				if (collide->MaxX < c.x)
-					collide->MaxX = c.x;
-				if (collide->MinZ > c.z)
-					collide->MinZ = c.z;
-				if (collide->MaxZ < c.z)
-					collide->MaxZ = c.z;
+				collide->ExtendRange(b);
+				collide->ExtendRange(c);
 
 				collide->Triangles[index].Init(&a, &b, &c);
 				index++;
@@ -126,7 +106,7 @@ void LH3DObjectCollide::Triangle::Init(LHPoint* a, LHPoint* b, LHPoint* c)
 	ab -= LHPoint(a);
 	ac -= LHPoint(a);
 	Normal.CrossProduct(ab, ac);
-	Normal *= InverseSquareRoot(Normal.GetSquareNorm());
+	Normal *= InverseSquareRoot(((Normal.x) * (Normal.x)) + ((Normal.y) * (Normal.y)) + ((Normal.z) * (Normal.z)));
 	Distance = -Normal.DotProduct(LHPoint(a));
 	Points[0] = *a;
 	Points[1] = *b;
@@ -218,8 +198,7 @@ void LH3DObjectCollide::Sorting()
 	for (int i = 0; i < NumTriangles; i++)
 	{
 		Triangles[i].Active = true;
-		if (Triangles[i].GetValue() > value)
-			value = Triangles[i].GetValue();
+		value = max(Triangles[i].GetValue(), value);
 	}
 
 	Triangle* next = sorted;

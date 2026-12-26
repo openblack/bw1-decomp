@@ -2086,7 +2086,7 @@ config.libs = [
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LHVideoPlayer.cpp", pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DHair.cpp", extra_cflags=["/GX", "/Gy"] if config.version == "BW1W100" else ["/GX"], pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/Leash.cpp"),
-            LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DObjectCollide.cpp"),
+            LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DObjectCollide.cpp", extra_cflags=["/Gy"] if config.version == "BW1W100" else []),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LH3DPrimitive.cpp", pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DVRAMTex.cpp", pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/CAnim.cpp"),
