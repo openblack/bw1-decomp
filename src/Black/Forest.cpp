@@ -20,7 +20,15 @@
 #include "Utils.h"        /* For GUtils */
 #include "WinCondition.h" /* For WC_GROW_TREES */
 
+#if !defined(VERSION_BW1W120) && !defined(VERSION_BW1W130)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - ((line) < 191 ? 0 : (line) < 579 ? 10 : 11))
+#endif
+
 GForestInfo GForestInfo::Info;
+
+// BW1W120 00cd04a0 BW1M119 null
+static int Unused;
 
 uint32_t Forest::NextId = 1;
 uint32_t Forest::LastTreeCreatedTurn = 0;
@@ -35,62 +43,7 @@ Forest::Forest(const MapCoords& coords, GameThing* creator)
 	id = NextId++;
 }
 
-bool32_t Forest::IsFunctional()
-{
-	return IsAvailable() == true && GetCount() != 0;
-}
-
-uint32_t Forest::GetCreatureBeliefType()
-{
-	return 1;
-}
-
-uint32_t Forest::GetCreatureBeliefListType()
-{
-	return 0;
-}
-
-bool32_t Forest::IsSuitableForCreatureActivity()
-{
-	return true;
-}
-
-bool32_t Forest::IsActivityObjectWhichAngerAppliesTo(Creature* creature)
-{
-	return true;
-}
-
-const char* Forest::GetText()
-{
-	return "Forest";
-}
-
-bool32_t Forest::IsForest()
-{
-	return true;
-}
-
-bool32_t Forest::IsFootpathLink()
-{
-	return true;
-}
-
-GFootpathLink* Forest::GetFootpathLink()
-{
-	return FootpathLink;
-}
-
-uint32_t Forest::GetSaveType()
-{
-	return GAME_THING_TYPE_FOREST;
-}
-
-char* Forest::GetDebugText()
-{
-	return "Forest:";
-}
-
-Forest::Forest(const MapCoords& coords, uint32_t forest_id) : Container(coords, GForestInfo::GetInfo(), NULL)
+Forest::Forest(const MapCoords& coords, unsigned long forest_id) : Container(coords, GForestInfo::GetInfo(), NULL)
 {
 	IsScenic = false;
 	FootpathLink = NULL;
@@ -126,6 +79,8 @@ void Forest::ProcessForests()
 		forest->Process();
 	}
 }
+
+void Forest::DebugShowText() {}
 
 void Forest::Process()
 {
@@ -182,7 +137,11 @@ void Forest::Process()
 	}
 }
 
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 Tree* Forest::CreateNewTreeIfPossible()
+#else
+void Forest::CreateNewTreeIfPossible()
+#endif
 {
 	long                                        count = GAME_RAND(191, Trees0.GetSize() / 2 + 1);
 	OrderedNode<SortTreesOnDistanceFromForest>* node = Trees0.GetHead();
@@ -191,7 +150,11 @@ Tree* Forest::CreateNewTreeIfPossible()
 		node = node->next;
 		count--;
 	}
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 	return TryToCreateTreeAt(node->GetData());
+#else
+	TryToCreateTreeAt(node->GetData());
+#endif
 }
 
 Tree* Forest::TryToCreateTreeAt(Tree* tree)
