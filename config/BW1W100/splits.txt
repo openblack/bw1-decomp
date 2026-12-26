@@ -1737,7 +1737,7 @@ Black/LHNetBase.cpp:
 	.rdata$r    start:0x008E5300 end:0x008E53B4
 	.xdata$x    start:0x008EE768 end:0x008EE7C0 align:4
 	.CRT$XCU    start:0x008F697C end:0x008F698C align:4
-	.data       start:0x00B20654 end:0x00B20720
+	.data       start:0x00B20654 end:0x00B20700
 	.bss        start:0x00C412E0 end:0x00C41668
 
 Black/Living.cpp:
@@ -1745,7 +1745,7 @@ Black/Living.cpp:
 	.rdata      start:0x008691EC end:0x00869414
 	.rdata$r    start:0x008E53B8 end:0x008E5454
 	.CRT$XCU    start:0x008F698C end:0x008F69A4 align:4
-	.data       start:0x00B20720 end:0x00B207A4
+	.data       start:0x00B20700 end:0x00B207A4
 	.bss        start:0x00C41668 end:0x00C51998
 
 Black/LivingProjectile.cpp:

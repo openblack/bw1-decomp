@@ -35,7 +35,7 @@ inline void LHTimer::Stop()
 inline int LHTimer::MSeconds()
 {
 	unsigned long ticks = GetTickCount() - TickCount;
-	return ticks * SpeedUpFactor + (uint32_t)ElapsedTime;
+	return ticks * SpeedUpFactor + ElapsedTime;
 }
 
 inline float LHTimer::GetSpeedUpFactor()
