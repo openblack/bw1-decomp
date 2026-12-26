@@ -25,12 +25,12 @@ public:
 
 	// Constructors
 
-	// BW1W120 0066c350 BW1M119 null
+	// BW1W120 0066c350 BW1M119 inlined
 	Playtime(Town* town);
 
 	// Non-virtual methods
 
-	// BW1W120 0066c4b0 BW1M119 null
+	// BW1W120 0066c4b0 BW1M119 inlined
 	void Process();
 	// BW1W120 0066c5c0 BW1M119 null
 	void FUN_0066c5c0();

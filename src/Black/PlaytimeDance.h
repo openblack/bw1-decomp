@@ -46,21 +46,21 @@ public:
 
 	// Non-virtual methods
 
-	// BW1W120 inlined BW1M119 null
+	// BW1W120 inlined BW1M119 inlined
 	bool operator<(PlaytimeElement& other) { return GetPriority() > other.GetPriority(); }
-	// BW1W120 0066c680 BW1M119 null
+	// BW1W120 0066c680 BW1M119 inlined
 	void Init(const MapCoords& pos, const GPlaytimeInfo* playtime_info, Town* owner);
-	// BW1W120 0066c6d0 BW1M119 null
+	// BW1W120 0066c6d0 BW1M119 inlined
 	bool32_t Process();
-	// BW1W120 0066c7b0 BW1M119 null
+	// BW1W120 0066c7b0 BW1M119 inlined
 	void SetState(uint32_t state);
-	// BW1W120 0066c860 BW1M119 null
+	// BW1W120 0066c860 BW1M119 inlined
 	bool32_t IsInProgress();
-	// BW1W120 0066c890 BW1M119 null
+	// BW1W120 0066c890 BW1M119 inlined
 	Dance* CreateDance(const MapCoords& pos);
-	// BW1W120 0066c9f0 BW1M119 null
+	// BW1W120 0066c9f0 BW1M119 inlined
 	float GetPriority();
-	// BW1W120 0066cad0 BW1M119 null
+	// BW1W120 0066cad0 BW1M119 inlined
 	bool32_t fn_0066CAD0();
 	// BW1W120 0066c9d0 BW1M119 0111f460
 	MultiMapFixed* GetStructure();
