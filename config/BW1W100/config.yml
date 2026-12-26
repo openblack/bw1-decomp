@@ -3916,6 +3916,795 @@ add_relocations:
   - source: 0x00878248
     type: x86_abs32
     target: '?GetHoldLoweringMultiplier@Animal@@UAEMXZ'
+  - source: 0x00802B88
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x00802B9C
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x00802BA0
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
+  - source: 0x00802BA4
+    type: x86_abs32
+    target: '?GetPlayer@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x00802BA8
+    type: x86_abs32
+    target: '?SetPlayer@GameThing@@UAEXPAVGPlayer@@@Z'
+  - source: 0x00802BB0
+    type: x86_abs32
+    target: '?RemoveDance@GameThing@@UAEXXZ'
+  - source: 0x00802BB8
+    type: x86_abs32
+    target: '?IsCreature@GameThing@@UAEHPAVCreature@@@Z'
+  - source: 0x00802BBC
+    type: x86_abs32
+    target: '?IsCreature@GameThing@@UAEHXZ'
+  - source: 0x00802BC0
+    type: x86_abs32
+    target: '?IsCreatureNotTooNear@GameThing@@UAEHPAVCreature@@@Z'
+  - source: 0x00802BC4
+    type: x86_abs32
+    target: '?GetDrawImportance@GameThing@@UAEMXZ'
+  - source: 0x00802BCC
+    type: x86_abs32
+    target: '?GetComputerSeen@GameThing@@UAEPAVGComputerSeen@@XZ'
+  - source: 0x00802BD0
+    type: x86_abs32
+    target: '?GetTown@GameThing@@UAEPAVTown@@XZ'
+  - source: 0x00802BD8
+    type: x86_abs32
+    target: '?SetVillagerActivity@GameThing@@UAEIPAVVillager@@@Z'
+  - source: 0x00802BDC
+    type: x86_abs32
+    target: '?UpdateVillagerActivityEffect@GameThing@@UAEIPAVVillager@@@Z'
+  - source: 0x00802BE4
+    type: x86_abs32
+    target: '?UpdateSpellInfo@GameThing@@UAEXPAVSpell@@PAUPSysProcessInfo@@@Z'
+  - source: 0x00802BE8
+    type: x86_abs32
+    target: '?GetRadius@GameThing@@UAEMXZ'
+  - source: 0x00802BEC
+    type: x86_abs32
+    target: '?Get2DRadius@GameThing@@UAEMXZ'
+  - source: 0x00802BF0
+    type: x86_abs32
+    target: '?GetPlayerWhoLastPickedMeUp@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x00802BF4
+    type: x86_abs32
+    target: '?GetPlayerWhoLastDroppedMe@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x00802BF8
+    type: x86_abs32
+    target: '?IsFootpathLink@GameThing@@UAEHXZ'
+  - source: 0x00802BFC
+    type: x86_abs32
+    target: '?GetFootpathLink@GameThing@@UAEPAVGFootpathLink@@XZ'
+  - source: 0x00802C00
+    type: x86_abs32
+    target: '?AddFootpathLink@GameThing@@UAEIPAVGFootpath@@@Z'
+  - source: 0x00802C10
+    type: x86_abs32
+    target: '?RemoveFootpath@GameThing@@UAEHPAVGFootpath@@@Z'
+  - source: 0x00802C18
+    type: x86_abs32
+    target: '?JustRemoveResource@GameThing@@UAEIW4RESOURCE_TYPE@@IPA_N@Z'
+  - source: 0x00802C1C
+    type: x86_abs32
+    target: '?JustGetResource@GameThing@@UAEIW4RESOURCE_TYPE@@IPA_N@Z'
+  - source: 0x00802C20
+    type: x86_abs32
+    target: '?GetResource@GameThing@@UAEIW4RESOURCE_TYPE@@@Z'
+  - source: 0x00802C2C
+    type: x86_abs32
+    target: '?CastCreature@GameThing@@UAEPAVCreature@@XZ'
+  - source: 0x00802C30
+    type: x86_abs32
+    target: '?CastPlayer@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x00802C34
+    type: x86_abs32
+    target: '?CastOneOffSpellSeed@GameThing@@UAEPAVOneOffSpellSeed@@XZ'
+  - source: 0x00802C38
+    type: x86_abs32
+    target: '?CastAbode@GameThing@@UAEPAVAbode@@XZ'
+  - source: 0x00802C3C
+    type: x86_abs32
+    target: '?CastMultiMapFixed@GameThing@@UAEPAVMultiMapFixed@@XZ'
+  - source: 0x00802C40
+    type: x86_abs32
+    target: '?CastSpellIcon@GameThing@@UAEPAVSpellIcon@@XZ'
+  - source: 0x00802C44
+    type: x86_abs32
+    target: '?CastTree@GameThing@@UAEPAVTree@@XZ'
+  - source: 0x00802C48
+    type: x86_abs32
+    target: '?IsDeletedOnNewMap@GameThing@@UAEHXZ'
+  - source: 0x00802C50
+    type: x86_abs32
+    target: '?GetTownArtifactValue@GameThing@@UAEMXZ'
+  - source: 0x00802C58
+    type: x86_abs32
+    target: '?DrawInHand@GameThing@@UAEXPAVGInterfaceStatus@@@Z'
+  - source: 0x00802C64
+    type: x86_abs32
+    target: '?GetSampleForAttack@GameThing@@UAEIXZ'
+  - source: 0x00802C68
+    type: x86_abs32
+    target: '?GetGuidanceResourceType@GameThing@@UAEIXZ'
+  - source: 0x00802C6C
+    type: x86_abs32
+    target: '?GetShowNeedsPos@GameThing@@UAEIIPAUMapCoords@@@Z'
+  - source: 0x00802C80
+    type: x86_abs32
+    target: '?ResolveLoad@GameThing@@UAEXXZ'
+  - source: 0x00802C88
+    type: x86_abs32
+    target: '?GetPos@GameThingWithPos@@UAE?AUMapCoords@@XZ'
+  - source: 0x00802C8C
+    type: x86_abs32
+    target: '?GetArrivePos@GameThingWithPos@@UAE?AUMapCoords@@XZ'
+  - source: 0x00802C98
+    type: x86_abs32
+    target: '?GetCreatureBeliefListType@GameThingWithPos@@UAEIXZ'
+  - source: 0x00802C9C
+    type: x86_abs32
+    target: '?GetCitadel@GameThingWithPos@@UAEPAVCitadel@@XZ'
+  - source: 0x00802CA0
+    type: x86_abs32
+    target: '?GetOrigin@GameThingWithPos@@UAEIXZ'
+  - source: 0x00802CA4
+    type: x86_abs32
+    target: '?GetLife@GameThingWithPos@@UAEMXZ'
+  - source: 0x00802CAC
+    type: x86_abs32
+    target: '?SetScale@GameThingWithPos@@UAEXM@Z'
+  - source: 0x00802CB4
+    type: x86_abs32
+    target: '?GetPSysPower@GameThingWithPos@@UBEMXZ'
+  - source: 0x00802CB8
+    type: x86_abs32
+    target: '?GetSpeedInMetres@GameThingWithPos@@UBEMXZ'
+  - source: 0x00802CBC
+    type: x86_abs32
+    target: '?SetSpeedInMetres@GameThingWithPos@@UAEXMH@Z'
+  - source: 0x00802CC0
+    type: x86_abs32
+    target: '?GetRunningSpeedInMetres@GameThingWithPos@@UAEMXZ'
+  - source: 0x00802CC8
+    type: x86_abs32
+    target: '?GetDefaultSpeedInMetres@GameThingWithPos@@UAEMXZ'
+  - source: 0x00802CCC
+    type: x86_abs32
+    target: '?SetHeight@GameThingWithPos@@UAEXM@Z'
+  - source: 0x00802CD0
+    type: x86_abs32
+    target: '?SetMaxHeight@GameThingWithPos@@UAEXM@Z'
+  - source: 0x00802CD4
+    type: x86_abs32
+    target: '?GetMaxHeight@GameThingWithPos@@UAEMXZ'
+  - source: 0x00802CDC
+    type: x86_abs32
+    target: '?GetSpeedInMetresPerSecond@GameThingWithPos@@UBEMXZ'
+  - source: 0x00802CE0
+    type: x86_abs32
+    target: '?SetSpeedInMetresPerSecond@GameThingWithPos@@UAEXMH@Z'
+  - source: 0x00802CE4
+    type: x86_abs32
+    target: '?GetRunningSpeedInMetresPerSecond@GameThingWithPos@@UAEMXZ'
+  - source: 0x00802CE8
+    type: x86_abs32
+    target: '?GetDefaultSpeedInMetresPerSecond@GameThingWithPos@@UAEMXZ'
+  - source: 0x00802CEC
+    type: x86_abs32
+    target: '?IsAnimate@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802CF8
+    type: x86_abs32
+    target: '?GetInteractPos@GameThingWithPos@@UAE?AUMapCoords@@XZ'
+  - source: 0x00802CFC
+    type: x86_abs32
+    target: '?IsMoving@GameThingWithPos@@UBEHXZ'
+  - source: 0x00802D04
+    type: x86_abs32
+    target: '?IsDrowning@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802D0C
+    type: x86_abs32
+    target: '?GetOverwritePickUpToolTip@GameThingWithPos@@UAEIXZ'
+  - source: 0x00802D10
+    type: x86_abs32
+    target: '?IsStompable@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802D1C
+    type: x86_abs32
+    target: '?GetOverwriteInteractableToolTip@GameThingWithPos@@UAEIXZ'
+  - source: 0x00802D20
+    type: x86_abs32
+    target: '?GetOverwriteDropToolTip@GameThingWithPos@@UAEIXZ'
+  - source: 0x00802D24
+    type: x86_abs32
+    target: '?GetOverwriteTapToolTip@GameThingWithPos@@UAEIXZ'
+  - source: 0x00802D28
+    type: x86_abs32
+    target: '?IsCastShadowAtNight@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802D2C
+    type: x86_abs32
+    target: '?CleanupWhenDeleted@GameThingWithPos@@UAEXH@Z'
+  - source: 0x00802D30
+    type: x86_abs32
+    target: '?GetImpressiveType@GameThingWithPos@@UAE?AW4IMPRESSIVE_TYPE@@XZ'
+  - source: 0x00802D34
+    type: x86_abs32
+    target: '?GetImpressiveIntensity@GameThingWithPos@@UAEMW4IMPRESSIVE_TYPE@@@Z'
+  - source: 0x00802D38
+    type: x86_abs32
+    target: '?GetImpressiveValue@GameThingWithPos@@UAEMPAVLiving@@PAVReaction@@@Z'
+  - source: 0x00802D40
+    type: x86_abs32
+    target: '?IsTown@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802D44
+    type: x86_abs32
+    target: '?IsTown@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802D48
+    type: x86_abs32
+    target: '?IsActivityObjectWhichAngerAppliesTo@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802D4C
+    type: x86_abs32
+    target: '?IsActivityObjectWhichCompassionAppliesTo@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802D50
+    type: x86_abs32
+    target: '?IsActivityObjectWhichPlayfulnessAppliesTo@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802D54
+    type: x86_abs32
+    target: '?IsTownBelongingToAnotherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802D58
+    type: x86_abs32
+    target: '?TrueFunction@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802D5C
+    type: x86_abs32
+    target: '?FalseFunction@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802D60
+    type: x86_abs32
+    target: '?IsNotLiving@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802D64
+    type: x86_abs32
+    target: '?IsSuitableForCreatureActivity@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802D68
+    type: x86_abs32
+    target: '?IsTownCentre@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802D6C
+    type: x86_abs32
+    target: '?IsTotemStatue@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802D70
+    type: x86_abs32
+    target: '?IsTownDesireFlag@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802D78
+    type: x86_abs32
+    target: '?IsRock@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802D7C
+    type: x86_abs32
+    target: '?IsSpellDispenser@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802D80
+    type: x86_abs32
+    target: '?IsMist@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802D84
+    type: x86_abs32
+    target: '?IsQueryIcon@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802D88
+    type: x86_abs32
+    target: '?IsStreetLight@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802D8C
+    type: x86_abs32
+    target: '?IsStreetLantern@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802D90
+    type: x86_abs32
+    target: '?IsAbode@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802D94
+    type: x86_abs32
+    target: '?IsField@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802D98
+    type: x86_abs32
+    target: '?IsField@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802D9C
+    type: x86_abs32
+    target: '?IsBuildingMaterial@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802DA0
+    type: x86_abs32
+    target: '?IsMagicFireBall@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802DA4
+    type: x86_abs32
+    target: '?IsSuitableForCreatureAction@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802DA8
+    type: x86_abs32
+    target: '?IsCitadelHeart@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802DB0
+    type: x86_abs32
+    target: '?CanBeHealedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802DB4
+    type: x86_abs32
+    target: '?CanBeEatenByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802DBC
+    type: x86_abs32
+    target: '?CanBeAttackedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802DC0
+    type: x86_abs32
+    target: '?CanBeFrighteningToCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802DC4
+    type: x86_abs32
+    target: '?CanBeHelpedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802DC8
+    type: x86_abs32
+    target: '?CanBePlayedWithByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802DCC
+    type: x86_abs32
+    target: '?CanBeImpressedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802DD0
+    type: x86_abs32
+    target: '?CanBeInspectedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802DD4
+    type: x86_abs32
+    target: '?CanBePoodUponByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802DD8
+    type: x86_abs32
+    target: '?CanBeBefriendedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802DDC
+    type: x86_abs32
+    target: '?CanBeSleptNextToByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802DE0
+    type: x86_abs32
+    target: '?CanBePickedUpByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802DE4
+    type: x86_abs32
+    target: '?CanBeStrokedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802DE8
+    type: x86_abs32
+    target: '?CanBeKissedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802DEC
+    type: x86_abs32
+    target: '?CanBeSetOnFire@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802DF0
+    type: x86_abs32
+    target: '?CanBeStompedOnByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802DF4
+    type: x86_abs32
+    target: '?CanBeThrownByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802DF8
+    type: x86_abs32
+    target: '?CanBeGivenToVillager@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802DFC
+    type: x86_abs32
+    target: '?CanBePutInAStoragePit@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E00
+    type: x86_abs32
+    target: '?CanBeDestroyedByStoning@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E08
+    type: x86_abs32
+    target: '?CanBeExaminedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E0C
+    type: x86_abs32
+    target: '?CanBeFoughtByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E10
+    type: x86_abs32
+    target: '?CanReceiveGifts@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E14
+    type: x86_abs32
+    target: '?CanActAsAContainer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E18
+    type: x86_abs32
+    target: '?IsBeingBuilt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E1C
+    type: x86_abs32
+    target: '?NeedsRepair@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E20
+    type: x86_abs32
+    target: '?IsOnFire@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E28
+    type: x86_abs32
+    target: '?CanBeUsedForBuilding@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E2C
+    type: x86_abs32
+    target: '?IsMushroom@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E30
+    type: x86_abs32
+    target: '?CanBeUsedForRepair@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E34
+    type: x86_abs32
+    target: '?CanBeGivenToTown@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E38
+    type: x86_abs32
+    target: '?CanBeUsedToHoldWater@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E3C
+    type: x86_abs32
+    target: '?CanBePutInFoodPile@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E40
+    type: x86_abs32
+    target: '?CanBePutInWoodPile@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E44
+    type: x86_abs32
+    target: '?CanHaveMagicFoodCastOnMe@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E48
+    type: x86_abs32
+    target: '?CanHaveMagicWoodCastOnMe@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E4C
+    type: x86_abs32
+    target: '?CanBeBroughtBackToCitadel@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E50
+    type: x86_abs32
+    target: '?IsVillager@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E54
+    type: x86_abs32
+    target: '?IsVillagerFarFromHome@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E58
+    type: x86_abs32
+    target: '?IsVillagerInTownWithoutManyBreeders@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E5C
+    type: x86_abs32
+    target: '?IsVillagerNotWorshipping@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E60
+    type: x86_abs32
+    target: '?IsVillagerBelongingToOtherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E64
+    type: x86_abs32
+    target: '?IsCow@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E68
+    type: x86_abs32
+    target: '?CanBePoodOn@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E6C
+    type: x86_abs32
+    target: '?IsVillagerWhoHasNotBeenImpressedRecently@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E70
+    type: x86_abs32
+    target: '?IsVillagerWhoHasNotBeenDancedWithRecently@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E74
+    type: x86_abs32
+    target: '?DoesVillagerBelongToATownWhichIsAlreadyImpressed@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E78
+    type: x86_abs32
+    target: '?DoesTotemBelongToATownWhichIsVeryImpressedIndeed@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E7C
+    type: x86_abs32
+    target: '?IsDominantCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E80
+    type: x86_abs32
+    target: '?CanBeDancedWith@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E84
+    type: x86_abs32
+    target: '?IsAggressive@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E88
+    type: x86_abs32
+    target: '?IsStoragePit@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E8C
+    type: x86_abs32
+    target: '?IsWorshipSite@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802E90
+    type: x86_abs32
+    target: '?IsWorshipSite@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802E94
+    type: x86_abs32
+    target: '?GetWorshipSite@GameThingWithPos@@UAEPAVWorshipSite@@XZ'
+  - source: 0x00802E98
+    type: x86_abs32
+    target: '?IsWorkshop@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802E9C
+    type: x86_abs32
+    target: '?IsWorkshop@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802EA0
+    type: x86_abs32
+    target: '?IsBuildingWhichIsBeingBuilt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802EA4
+    type: x86_abs32
+    target: '?IsStoragePitWithFoodInIt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802EA8
+    type: x86_abs32
+    target: '?IsFieldWhichNeedsWatering@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802EAC
+    type: x86_abs32
+    target: '?IsFieldWithFoodInIt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802EB0
+    type: x86_abs32
+    target: '?IsFieldBelongingToAnotherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802EB4
+    type: x86_abs32
+    target: '?IsStoragePitBelongingToAnotherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802EB8
+    type: x86_abs32
+    target: '?IsStoragePitBelongingToMyPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802EBC
+    type: x86_abs32
+    target: '?BenefitsFromHavingWaterSprinkledOnIt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802EC0
+    type: x86_abs32
+    target: '?IsTree@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802EC4
+    type: x86_abs32
+    target: '?IsTree@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802EC8
+    type: x86_abs32
+    target: '?IsTreeNotTooNearPlannedForest@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802ECC
+    type: x86_abs32
+    target: '?IsTreeBigEnoughForCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802ED0
+    type: x86_abs32
+    target: '?IsAFoodPileOutsideStoragePit@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802ED4
+    type: x86_abs32
+    target: '?IsAWoodPileOutsideStoragePit@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802ED8
+    type: x86_abs32
+    target: '?IsDoingSomethingInteresting@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802EE4
+    type: x86_abs32
+    target: '?IsCitadelPart@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802EE8
+    type: x86_abs32
+    target: '?IsCitadelPart@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802EEC
+    type: x86_abs32
+    target: '?IsPlayingFootball@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802EF0
+    type: x86_abs32
+    target: '?IsPlayingFootballAndMySideHasJustScored@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802EF4
+    type: x86_abs32
+    target: '?IsPlayingFootballAndOtherSideHasJustScored@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802EFC
+    type: x86_abs32
+    target: '?IsAnimalBelongingToOtherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F00
+    type: x86_abs32
+    target: '?IsOneOffSpellBelongingToOtherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F04
+    type: x86_abs32
+    target: '?IsOneOffSpellAggressive@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F08
+    type: x86_abs32
+    target: '?IsOneOffSpellCompassionate@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F0C
+    type: x86_abs32
+    target: '?IsOneOffSpellPlayful@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F10
+    type: x86_abs32
+    target: '?IsOneOffSpellToRestoreHealth@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F14
+    type: x86_abs32
+    target: '?CanBeKickedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F18
+    type: x86_abs32
+    target: '?CanBeStolenByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F20
+    type: x86_abs32
+    target: '?IsStealableSpell@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F24
+    type: x86_abs32
+    target: '?IsStealableScaffold@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F28
+    type: x86_abs32
+    target: '?IsTownBelongingToOtherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F2C
+    type: x86_abs32
+    target: '?IsTotemWithStealableSpell@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F30
+    type: x86_abs32
+    target: '?IsCreatureAvailableForJointActivity@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F34
+    type: x86_abs32
+    target: '?IsCreatureNotAvailableForJointActivity@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F38
+    type: x86_abs32
+    target: '?IsToyAwayFromHome@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F3C
+    type: x86_abs32
+    target: '?IsToy@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F40
+    type: x86_abs32
+    target: '?IsToyBall@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F44
+    type: x86_abs32
+    target: '?IsToyDie@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F48
+    type: x86_abs32
+    target: '?IsToyCuddly@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F4C
+    type: x86_abs32
+    target: '?IsLiving@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802F54
+    type: x86_abs32
+    target: '?IsFence@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802F58
+    type: x86_abs32
+    target: '?IsSpellIcon@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802F60
+    type: x86_abs32
+    target: '?CanBeUsedForThrowingDamageByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F64
+    type: x86_abs32
+    target: '?IsCreatureWhoSeemsFriendly@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F68
+    type: x86_abs32
+    target: '?CanBeThrownInTheSeaPlayfully@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00802F70
+    type: x86_abs32
+    target: '?GetHowMuchCreatureWantsToLookAtMe@GameThingWithPos@@UAEMXZ'
+  - source: 0x00802F74
+    type: x86_abs32
+    target: '?IsFlock@GameThingWithPos@@UBEHXZ'
+  - source: 0x00802F78
+    type: x86_abs32
+    target: '?IsDance@GameThingWithPos@@UBEHXZ'
+  - source: 0x00802F7C
+    type: x86_abs32
+    target: '?IsReward@GameThingWithPos@@UBEHXZ'
+  - source: 0x00802F80
+    type: x86_abs32
+    target: '?IsScriptContainer@GameThingWithPos@@UBEHXZ'
+  - source: 0x00802F84
+    type: x86_abs32
+    target: '?IsWeather@GameThingWithPos@@UBEHXZ'
+  - source: 0x00802F88
+    type: x86_abs32
+    target: '?IsSpell@GameThingWithPos@@UBEHXZ'
+  - source: 0x00802F8C
+    type: x86_abs32
+    target: '?IsDeletedWhenReleasedFromScript@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802F90
+    type: x86_abs32
+    target: '?IsMobileWallHug@GameThingWithPos@@UBEHXZ'
+  - source: 0x00802F94
+    type: x86_abs32
+    target: '?IsActive@GameThingWithPos@@UBEHXZ'
+  - source: 0x00802F98
+    type: x86_abs32
+    target: '?IsObjectTurningTooFastForCameraToFollowSmoothly@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802FA0
+    type: x86_abs32
+    target: '?AttitudeToCreatureEating@GameThingWithPos@@UAEIXZ'
+  - source: 0x00802FA8
+    type: x86_abs32
+    target: '?CalculateDesireForFood@GameThingWithPos@@UAEMXZ'
+  - source: 0x00802FAC
+    type: x86_abs32
+    target: '?CalculateDesireForRest@GameThingWithPos@@UAEMXZ'
+  - source: 0x00802FB0
+    type: x86_abs32
+    target: '?CalculatePeopleHidingIndicator@GameThingWithPos@@UAEMXZ'
+  - source: 0x00802FB4
+    type: x86_abs32
+    target: '?GetHeight@GameThingWithPos@@UAEMXZ'
+  - source: 0x00802FB8
+    type: x86_abs32
+    target: '?IsReadyForNewScriptAction@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802FBC
+    type: x86_abs32
+    target: '?ForDrawFXGetNumVertices@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802FCC
+    type: x86_abs32
+    target: '?GetDeathReason@GameThingWithPos@@UAE?AW4DEATH_REASON@@XZ'
+  - source: 0x00802FD4
+    type: x86_abs32
+    target: '?IsMaleVillager@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802FD8
+    type: x86_abs32
+    target: '?IsFemaleVillager@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802FDC
+    type: x86_abs32
+    target: '?IsAnimal@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802FE0
+    type: x86_abs32
+    target: '?IsAChild@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802FE4
+    type: x86_abs32
+    target: '?IsHouse@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802FE8
+    type: x86_abs32
+    target: '?IsObject@GameThingWithPos@@UBEHXZ'
+  - source: 0x00802FEC
+    type: x86_abs32
+    target: '?IsFootball@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802FF0
+    type: x86_abs32
+    target: '?IsCitadel@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802FF4
+    type: x86_abs32
+    target: '?IsForest@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802FF8
+    type: x86_abs32
+    target: '?IsMobileObject@GameThingWithPos@@UAEHXZ'
+  - source: 0x00802FFC
+    type: x86_abs32
+    target: '?IsMobileStatic@GameThingWithPos@@UAEHXZ'
+  - source: 0x00803000
+    type: x86_abs32
+    target: '?IsAnyKindOfTree@GameThingWithPos@@UAEHXZ'
+  - source: 0x00803004
+    type: x86_abs32
+    target: '?IsDeadTree@GameThingWithPos@@UAEHXZ'
+  - source: 0x00803008
+    type: x86_abs32
+    target: '?IsPileFood@GameThingWithPos@@UAEHXZ'
+  - source: 0x0080300C
+    type: x86_abs32
+    target: '?IsFeature@GameThingWithPos@@UAEHXZ'
+  - source: 0x00803010
+    type: x86_abs32
+    target: '?IsScriptMarker@GameThingWithPos@@UAEHXZ'
+  - source: 0x00803014
+    type: x86_abs32
+    target: '?IsScriptHighlight@GameThingWithPos@@UAEHXZ'
+  - source: 0x00803018
+    type: x86_abs32
+    target: '?IsWonder@GameThingWithPos@@UAEHXZ'
+  - source: 0x0080301C
+    type: x86_abs32
+    target: '?IsInfluenceRing@GameThingWithPos@@UAEHXZ'
+  - source: 0x00803020
+    type: x86_abs32
+    target: '?IsPuzzleGame@GameThingWithPos@@UAEHXZ'
+  - source: 0x00803024
+    type: x86_abs32
+    target: '?IsScaffold@GameThingWithPos@@UAEHXZ'
+  - source: 0x00803028
+    type: x86_abs32
+    target: '?IsSkeleton@GameThingWithPos@@UBEHXZ'
+  - source: 0x0080302C
+    type: x86_abs32
+    target: '?IsPoisoned@GameThingWithPos@@UAE_NXZ'
+  - source: 0x00803030
+    type: x86_abs32
+    target: '?IsSpeedUp@GameThingWithPos@@UAE_NXZ'
+  - source: 0x00803034
+    type: x86_abs32
+    target: '?IsParticleContainer@GameThingWithPos@@UAEHXZ'
+  - source: 0x00803038
+    type: x86_abs32
+    target: '?IsSacrificeAltar@GameThingWithPos@@UAEHXZ'
+  - source: 0x0080303C
+    type: x86_abs32
+    target: '?IsPot@GameThingWithPos@@UAEHXZ'
+  - source: 0x00803040
+    type: x86_abs32
+    target: '?IsComputerPlayer@GameThingWithPos@@UAEHXZ'
+  - source: 0x00803048
+    type: x86_abs32
+    target: '?SetSkeleton@GameThingWithPos@@UAEXH@Z'
+  - source: 0x0080304C
+    type: x86_abs32
+    target: '?IsSpellSeed@GameThingWithPos@@UAEPAVSpellSeed@@XZ'
+  - source: 0x00803050
+    type: x86_abs32
+    target: '?IsSpellShield@GameThingWithPos@@UAEPAVSpellShield@@XZ'
+  - source: 0x00803054
+    type: x86_abs32
+    target: '?IsPileResource@GameThingWithPos@@UAEPAVPileResource@@XZ'
+  - source: 0x00803058
+    type: x86_abs32
+    target: '?IsScriptTimer@GameThingWithPos@@UAEHXZ'
+  - source: 0x0080305C
+    type: x86_abs32
+    target: '?CreateBuildingSite@GameThingWithPos@@UAEPAVBuildingSite@@XZ'
+  - source: 0x00803060
+    type: x86_abs32
+    target: '?GetQueryFirstEnumText@GameThingWithPos@@UAE?AW4HELP_TEXT@@XZ'
+  - source: 0x00803064
+    type: x86_abs32
+    target: '?GetQueryLastEnumText@GameThingWithPos@@UAE?AW4HELP_TEXT@@XZ'
+  - source: 0x00803068
+    type: x86_abs32
+    target: '?GetFOVHelpMessageSet@GameThingWithPos@@UAEIXZ'
+  - source: 0x0080306C
+    type: x86_abs32
+    target: '?GetFOVHelpCondition@GameThingWithPos@@UAEIXZ'
+  - source: 0x00803070
+    type: x86_abs32
+    target: '?GetScriptObjectType@GameThingWithPos@@UAE?AW4SCRIPT_OBJECT_TYPE@@XZ'
+  - source: 0x00803074
+    type: x86_abs32
+    target: '?GetFacingDirection@GameThingWithPos@@UAEMXZ'
+  - source: 0x00803078
+    type: x86_abs32
+    target: '?SetAffectedByWind@GameThingWithPos@@UAEXH@Z'
+  - source: 0x0080307C
+    type: x86_abs32
+    target: '?GetReactionPower@GameThingWithPos@@UAEMXZ'
+  - source: 0x00803084
+    type: x86_abs32
+    target: '?CleanUpBeforeReset@GameThingWithPos@@UAEXXZ'
 # BuildingSite.cpp's BuildingSite and WorkshopBuildingSite vftables: BuildingSite::IsLinkedToThisBuildingSite,
 # folded into Animal::LookForFoodPos.
   - source: 0x00805DA4
@@ -3924,10 +4713,889 @@ add_relocations:
   - source: 0x0080615C
     type: x86_abs32
     target: '?IsLinkedToThisBuildingSite@BuildingSite@@UAEHPAVPot@@@Z'
+  - source: 0x00806788
+    type: x86_abs32
+    target: '?CanPlayerGestureWhenCameraMoving@CameraMode@@UAEHXZ'
+  - source: 0x0080678C
+    type: x86_abs32
+    target: '?Update@CameraMode@@UAEXXZ'
+  - source: 0x00806790
+    type: x86_abs32
+    target: '?Validate@CameraMode@@UAEXXZ'
+  - source: 0x00806794
+    type: x86_abs32
+    target: '?Restart@CameraMode@@UAEXXZ'
+  - source: 0x00806798
+    type: x86_abs32
+    target: '?IsStillValid@CameraMode@@UAEHXZ'
+  - source: 0x0080679C
+    type: x86_abs32
+    target: '?Cleanup@CameraMode@@UAEXXZ'
+  - source: 0x008067A0
+    type: x86_abs32
+    target: '?CanExit@CameraMode@@UAEHXZ'
+  - source: 0x008067A4
+    type: x86_abs32
+    target: '?MouseIsLocked@CameraMode@@UAEHXZ'
+  - source: 0x008067A8
+    type: x86_abs32
+    target: '?GetMousePos@CameraMode@@UAEXPAULHCoord@@@Z'
+  - source: 0x008067AC
+    type: x86_abs32
+    target: '?ProcessKeyMovement@CameraMode@@UAEXG@Z'
+  - source: 0x008067B0
+    type: x86_abs32
+    target: '?ProcessMouseMovement@CameraMode@@UAEXXZ'
+  - source: 0x008067B4
+    type: x86_abs32
+    target: '?Delete@CameraMode@@UAEXXZ'
+  - source: 0x008067BC
+    type: x86_abs32
+    target: '?GetSaveID@CameraMode@@UAEHXZ'
+  - source: 0x008067C0
+    type: x86_abs32
+    target: '?Load@CameraMode@@UAEXPAVGameOSFile@@@Z'
+  - source: 0x008067C4
+    type: x86_abs32
+    target: '?Save@CameraMode@@UAEXPAVGameOSFile@@@Z'
 # CameraModePath::IsStillValid shares its body with LH3DMesh::GetListPtrSubmesh.
   - source: 0x00806BF4
     type: x86_abs32
     target: '?IsStillValid@CameraModePath@@UAEHXZ'
+  - source: 0x00806C30
+    type: x86_abs32
+    target: '?CanPlayerGestureWhenCameraMoving@CameraModeScript@@UAEHXZ'
+  - source: 0x00806C3C
+    type: x86_abs32
+    target: '?Restart@CameraMode@@UAEXXZ'
+  - source: 0x00806C40
+    type: x86_abs32
+    target: '?IsStillValid@CameraModeScript@@UAEHXZ'
+  - source: 0x00806C44
+    type: x86_abs32
+    target: '?Cleanup@CameraMode@@UAEXXZ'
+  - source: 0x00806C4C
+    type: x86_abs32
+    target: '?MouseIsLocked@CameraMode@@UAEHXZ'
+  - source: 0x00806C50
+    type: x86_abs32
+    target: '?GetMousePos@CameraMode@@UAEXPAULHCoord@@@Z'
+  - source: 0x00806C58
+    type: x86_abs32
+    target: '?ProcessMouseMovement@CameraMode@@UAEXXZ'
+  - source: 0x00806C7C
+    type: x86_abs32
+    target: '?GetComputerPlayerFollow@CameraModeScript@@UAEJXZ'
+  - source: 0x00806D08
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x00806D0C
+    type: x86_abs32
+    target: '??_EGCitadelInfo@@UAEPAXI@Z'
+  - source: 0x00806D18
+    type: x86_abs32
+    target: '?Get3DSoundPos@Base@@UAEHPAULHPoint@@@Z'
+  - source: 0x00806D1C
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x00806D20
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
+  - source: 0x00806D24
+    type: x86_abs32
+    target: '?GetDebugText@GBaseInfo@@UBEPBDXZ'
+  - source: 0x00806D30
+    type: x86_abs32
+    target: '?UpdateValue@GBaseInfo@@UAEXMKK@Z'
+  - source: 0x00806D38
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x00806D4C
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x00806D50
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
+  - source: 0x00806D58
+    type: x86_abs32
+    target: '?SetPlayer@GameThing@@UAEXPAVGPlayer@@@Z'
+  - source: 0x00806D60
+    type: x86_abs32
+    target: '?RemoveDance@GameThing@@UAEXXZ'
+  - source: 0x00806D68
+    type: x86_abs32
+    target: '?IsCreature@GameThing@@UAEHPAVCreature@@@Z'
+  - source: 0x00806D6C
+    type: x86_abs32
+    target: '?IsCreature@GameThing@@UAEHXZ'
+  - source: 0x00806D70
+    type: x86_abs32
+    target: '?IsCreatureNotTooNear@GameThing@@UAEHPAVCreature@@@Z'
+  - source: 0x00806D74
+    type: x86_abs32
+    target: '?GetDrawImportance@GameThing@@UAEMXZ'
+  - source: 0x00806D7C
+    type: x86_abs32
+    target: '?GetComputerSeen@GameThing@@UAEPAVGComputerSeen@@XZ'
+  - source: 0x00806D80
+    type: x86_abs32
+    target: '?GetTown@GameThing@@UAEPAVTown@@XZ'
+  - source: 0x00806D88
+    type: x86_abs32
+    target: '?SetVillagerActivity@GameThing@@UAEIPAVVillager@@@Z'
+  - source: 0x00806D8C
+    type: x86_abs32
+    target: '?UpdateVillagerActivityEffect@GameThing@@UAEIPAVVillager@@@Z'
+  - source: 0x00806D94
+    type: x86_abs32
+    target: '?UpdateSpellInfo@GameThing@@UAEXPAVSpell@@PAUPSysProcessInfo@@@Z'
+  - source: 0x00806D98
+    type: x86_abs32
+    target: '?GetRadius@GameThing@@UAEMXZ'
+  - source: 0x00806D9C
+    type: x86_abs32
+    target: '?Get2DRadius@GameThing@@UAEMXZ'
+  - source: 0x00806DA0
+    type: x86_abs32
+    target: '?GetPlayerWhoLastPickedMeUp@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x00806DA4
+    type: x86_abs32
+    target: '?GetPlayerWhoLastDroppedMe@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x00806DA8
+    type: x86_abs32
+    target: '?IsFootpathLink@GameThing@@UAEHXZ'
+  - source: 0x00806DAC
+    type: x86_abs32
+    target: '?GetFootpathLink@GameThing@@UAEPAVGFootpathLink@@XZ'
+  - source: 0x00806DB0
+    type: x86_abs32
+    target: '?AddFootpathLink@GameThing@@UAEIPAVGFootpath@@@Z'
+  - source: 0x00806DC0
+    type: x86_abs32
+    target: '?RemoveFootpath@GameThing@@UAEHPAVGFootpath@@@Z'
+  - source: 0x00806DC8
+    type: x86_abs32
+    target: '?JustRemoveResource@GameThing@@UAEIW4RESOURCE_TYPE@@IPA_N@Z'
+  - source: 0x00806DCC
+    type: x86_abs32
+    target: '?JustGetResource@GameThing@@UAEIW4RESOURCE_TYPE@@IPA_N@Z'
+  - source: 0x00806DD0
+    type: x86_abs32
+    target: '?GetResource@GameThing@@UAEIW4RESOURCE_TYPE@@@Z'
+  - source: 0x00806DDC
+    type: x86_abs32
+    target: '?CastCreature@GameThing@@UAEPAVCreature@@XZ'
+  - source: 0x00806DE0
+    type: x86_abs32
+    target: '?CastPlayer@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x00806DE4
+    type: x86_abs32
+    target: '?CastOneOffSpellSeed@GameThing@@UAEPAVOneOffSpellSeed@@XZ'
+  - source: 0x00806DE8
+    type: x86_abs32
+    target: '?CastAbode@GameThing@@UAEPAVAbode@@XZ'
+  - source: 0x00806DEC
+    type: x86_abs32
+    target: '?CastMultiMapFixed@GameThing@@UAEPAVMultiMapFixed@@XZ'
+  - source: 0x00806DF0
+    type: x86_abs32
+    target: '?CastSpellIcon@GameThing@@UAEPAVSpellIcon@@XZ'
+  - source: 0x00806DF4
+    type: x86_abs32
+    target: '?CastTree@GameThing@@UAEPAVTree@@XZ'
+  - source: 0x00806DF8
+    type: x86_abs32
+    target: '?IsDeletedOnNewMap@GameThing@@UAEHXZ'
+  - source: 0x00806E00
+    type: x86_abs32
+    target: '?GetTownArtifactValue@GameThing@@UAEMXZ'
+  - source: 0x00806E08
+    type: x86_abs32
+    target: '?DrawInHand@GameThing@@UAEXPAVGInterfaceStatus@@@Z'
+  - source: 0x00806E14
+    type: x86_abs32
+    target: '?GetSampleForAttack@GameThing@@UAEIXZ'
+  - source: 0x00806E18
+    type: x86_abs32
+    target: '?GetGuidanceResourceType@GameThing@@UAEIXZ'
+  - source: 0x00806E1C
+    type: x86_abs32
+    target: '?GetShowNeedsPos@GameThing@@UAEIIPAUMapCoords@@@Z'
+  - source: 0x00806E30
+    type: x86_abs32
+    target: '?ResolveLoad@GameThing@@UAEXXZ'
+  - source: 0x00806E38
+    type: x86_abs32
+    target: '?GetPos@GameThingWithPos@@UAE?AUMapCoords@@XZ'
+  - source: 0x00806E3C
+    type: x86_abs32
+    target: '?GetArrivePos@GameThingWithPos@@UAE?AUMapCoords@@XZ'
+  - source: 0x00806E44
+    type: x86_abs32
+    target: '?GetCreatureBeliefType@Citadel@@UAEIXZ'
+  - source: 0x00806E48
+    type: x86_abs32
+    target: '?GetCreatureBeliefListType@Citadel@@UAEIXZ'
+  - source: 0x00806E4C
+    type: x86_abs32
+    target: '?GetCitadel@GameThingWithPos@@UAEPAVCitadel@@XZ'
+  - source: 0x00806E50
+    type: x86_abs32
+    target: '?GetOrigin@Citadel@@UAEIXZ'
+  - source: 0x00806E54
+    type: x86_abs32
+    target: '?GetLife@GameThingWithPos@@UAEMXZ'
+  - source: 0x00806E5C
+    type: x86_abs32
+    target: '?SetScale@GameThingWithPos@@UAEXM@Z'
+  - source: 0x00806E64
+    type: x86_abs32
+    target: '?GetPSysPower@GameThingWithPos@@UBEMXZ'
+  - source: 0x00806E68
+    type: x86_abs32
+    target: '?GetSpeedInMetres@GameThingWithPos@@UBEMXZ'
+  - source: 0x00806E6C
+    type: x86_abs32
+    target: '?SetSpeedInMetres@GameThingWithPos@@UAEXMH@Z'
+  - source: 0x00806E70
+    type: x86_abs32
+    target: '?GetRunningSpeedInMetres@GameThingWithPos@@UAEMXZ'
+  - source: 0x00806E78
+    type: x86_abs32
+    target: '?GetDefaultSpeedInMetres@GameThingWithPos@@UAEMXZ'
+  - source: 0x00806E7C
+    type: x86_abs32
+    target: '?SetHeight@GameThingWithPos@@UAEXM@Z'
+  - source: 0x00806E80
+    type: x86_abs32
+    target: '?SetMaxHeight@GameThingWithPos@@UAEXM@Z'
+  - source: 0x00806E84
+    type: x86_abs32
+    target: '?GetMaxHeight@GameThingWithPos@@UAEMXZ'
+  - source: 0x00806E8C
+    type: x86_abs32
+    target: '?GetSpeedInMetresPerSecond@GameThingWithPos@@UBEMXZ'
+  - source: 0x00806E90
+    type: x86_abs32
+    target: '?SetSpeedInMetresPerSecond@GameThingWithPos@@UAEXMH@Z'
+  - source: 0x00806E94
+    type: x86_abs32
+    target: '?GetRunningSpeedInMetresPerSecond@GameThingWithPos@@UAEMXZ'
+  - source: 0x00806E98
+    type: x86_abs32
+    target: '?GetDefaultSpeedInMetresPerSecond@GameThingWithPos@@UAEMXZ'
+  - source: 0x00806E9C
+    type: x86_abs32
+    target: '?IsAnimate@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806EA8
+    type: x86_abs32
+    target: '?GetInteractPos@GameThingWithPos@@UAE?AUMapCoords@@XZ'
+  - source: 0x00806EAC
+    type: x86_abs32
+    target: '?IsMoving@GameThingWithPos@@UBEHXZ'
+  - source: 0x00806EB4
+    type: x86_abs32
+    target: '?IsDrowning@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806EBC
+    type: x86_abs32
+    target: '?GetOverwritePickUpToolTip@GameThingWithPos@@UAEIXZ'
+  - source: 0x00806EC0
+    type: x86_abs32
+    target: '?IsStompable@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806ECC
+    type: x86_abs32
+    target: '?GetOverwriteInteractableToolTip@GameThingWithPos@@UAEIXZ'
+  - source: 0x00806ED0
+    type: x86_abs32
+    target: '?GetOverwriteDropToolTip@GameThingWithPos@@UAEIXZ'
+  - source: 0x00806ED4
+    type: x86_abs32
+    target: '?GetOverwriteTapToolTip@GameThingWithPos@@UAEIXZ'
+  - source: 0x00806ED8
+    type: x86_abs32
+    target: '?IsCastShadowAtNight@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806EDC
+    type: x86_abs32
+    target: '?CleanupWhenDeleted@GameThingWithPos@@UAEXH@Z'
+  - source: 0x00806EE0
+    type: x86_abs32
+    target: '?GetImpressiveType@GameThingWithPos@@UAE?AW4IMPRESSIVE_TYPE@@XZ'
+  - source: 0x00806EE4
+    type: x86_abs32
+    target: '?GetImpressiveIntensity@GameThingWithPos@@UAEMW4IMPRESSIVE_TYPE@@@Z'
+  - source: 0x00806EE8
+    type: x86_abs32
+    target: '?GetImpressiveValue@GameThingWithPos@@UAEMPAVLiving@@PAVReaction@@@Z'
+  - source: 0x00806EF0
+    type: x86_abs32
+    target: '?IsTown@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806EF4
+    type: x86_abs32
+    target: '?IsTown@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806EF8
+    type: x86_abs32
+    target: '?IsActivityObjectWhichAngerAppliesTo@Citadel@@UAEHPAVCreature@@@Z'
+  - source: 0x00806EFC
+    type: x86_abs32
+    target: '?IsActivityObjectWhichCompassionAppliesTo@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806F00
+    type: x86_abs32
+    target: '?IsActivityObjectWhichPlayfulnessAppliesTo@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806F04
+    type: x86_abs32
+    target: '?IsTownBelongingToAnotherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806F08
+    type: x86_abs32
+    target: '?TrueFunction@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806F0C
+    type: x86_abs32
+    target: '?FalseFunction@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806F10
+    type: x86_abs32
+    target: '?IsNotLiving@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806F14
+    type: x86_abs32
+    target: '?IsSuitableForCreatureActivity@Citadel@@UAEHXZ'
+  - source: 0x00806F18
+    type: x86_abs32
+    target: '?IsTownCentre@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806F1C
+    type: x86_abs32
+    target: '?IsTotemStatue@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806F20
+    type: x86_abs32
+    target: '?IsTownDesireFlag@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806F28
+    type: x86_abs32
+    target: '?IsRock@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806F2C
+    type: x86_abs32
+    target: '?IsSpellDispenser@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806F30
+    type: x86_abs32
+    target: '?IsMist@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806F34
+    type: x86_abs32
+    target: '?IsQueryIcon@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806F38
+    type: x86_abs32
+    target: '?IsStreetLight@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806F3C
+    type: x86_abs32
+    target: '?IsStreetLantern@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806F40
+    type: x86_abs32
+    target: '?IsAbode@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806F44
+    type: x86_abs32
+    target: '?IsField@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806F48
+    type: x86_abs32
+    target: '?IsField@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806F4C
+    type: x86_abs32
+    target: '?IsBuildingMaterial@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806F50
+    type: x86_abs32
+    target: '?IsMagicFireBall@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806F54
+    type: x86_abs32
+    target: '?IsSuitableForCreatureAction@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806F58
+    type: x86_abs32
+    target: '?IsCitadelHeart@GameThingWithPos@@UAEHXZ'
+  - source: 0x00806F60
+    type: x86_abs32
+    target: '?CanBeHealedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806F64
+    type: x86_abs32
+    target: '?CanBeEatenByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806F6C
+    type: x86_abs32
+    target: '?CanBeAttackedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806F70
+    type: x86_abs32
+    target: '?CanBeFrighteningToCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806F74
+    type: x86_abs32
+    target: '?CanBeHelpedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806F78
+    type: x86_abs32
+    target: '?CanBePlayedWithByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806F7C
+    type: x86_abs32
+    target: '?CanBeImpressedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806F80
+    type: x86_abs32
+    target: '?CanBeInspectedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806F84
+    type: x86_abs32
+    target: '?CanBePoodUponByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806F88
+    type: x86_abs32
+    target: '?CanBeBefriendedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806F8C
+    type: x86_abs32
+    target: '?CanBeSleptNextToByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806F90
+    type: x86_abs32
+    target: '?CanBePickedUpByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806F94
+    type: x86_abs32
+    target: '?CanBeStrokedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806F98
+    type: x86_abs32
+    target: '?CanBeKissedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806F9C
+    type: x86_abs32
+    target: '?CanBeSetOnFire@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FA0
+    type: x86_abs32
+    target: '?CanBeStompedOnByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FA4
+    type: x86_abs32
+    target: '?CanBeThrownByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FA8
+    type: x86_abs32
+    target: '?CanBeGivenToVillager@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FAC
+    type: x86_abs32
+    target: '?CanBePutInAStoragePit@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FB0
+    type: x86_abs32
+    target: '?CanBeDestroyedByStoning@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FB8
+    type: x86_abs32
+    target: '?CanBeExaminedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FBC
+    type: x86_abs32
+    target: '?CanBeFoughtByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FC0
+    type: x86_abs32
+    target: '?CanReceiveGifts@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FC4
+    type: x86_abs32
+    target: '?CanActAsAContainer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FC8
+    type: x86_abs32
+    target: '?IsBeingBuilt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FCC
+    type: x86_abs32
+    target: '?NeedsRepair@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FD0
+    type: x86_abs32
+    target: '?IsOnFire@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FD8
+    type: x86_abs32
+    target: '?CanBeUsedForBuilding@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FDC
+    type: x86_abs32
+    target: '?IsMushroom@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FE0
+    type: x86_abs32
+    target: '?CanBeUsedForRepair@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FE4
+    type: x86_abs32
+    target: '?CanBeGivenToTown@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FE8
+    type: x86_abs32
+    target: '?CanBeUsedToHoldWater@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FEC
+    type: x86_abs32
+    target: '?CanBePutInFoodPile@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FF0
+    type: x86_abs32
+    target: '?CanBePutInWoodPile@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FF4
+    type: x86_abs32
+    target: '?CanHaveMagicFoodCastOnMe@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FF8
+    type: x86_abs32
+    target: '?CanHaveMagicWoodCastOnMe@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00806FFC
+    type: x86_abs32
+    target: '?CanBeBroughtBackToCitadel@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807000
+    type: x86_abs32
+    target: '?IsVillager@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807004
+    type: x86_abs32
+    target: '?IsVillagerFarFromHome@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807008
+    type: x86_abs32
+    target: '?IsVillagerInTownWithoutManyBreeders@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0080700C
+    type: x86_abs32
+    target: '?IsVillagerNotWorshipping@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807010
+    type: x86_abs32
+    target: '?IsVillagerBelongingToOtherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807014
+    type: x86_abs32
+    target: '?IsCow@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807018
+    type: x86_abs32
+    target: '?CanBePoodOn@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0080701C
+    type: x86_abs32
+    target: '?IsVillagerWhoHasNotBeenImpressedRecently@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807020
+    type: x86_abs32
+    target: '?IsVillagerWhoHasNotBeenDancedWithRecently@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807024
+    type: x86_abs32
+    target: '?DoesVillagerBelongToATownWhichIsAlreadyImpressed@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807028
+    type: x86_abs32
+    target: '?DoesTotemBelongToATownWhichIsVeryImpressedIndeed@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0080702C
+    type: x86_abs32
+    target: '?IsDominantCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807030
+    type: x86_abs32
+    target: '?CanBeDancedWith@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807034
+    type: x86_abs32
+    target: '?IsAggressive@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807038
+    type: x86_abs32
+    target: '?IsStoragePit@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0080703C
+    type: x86_abs32
+    target: '?IsWorshipSite@GameThingWithPos@@UAEHXZ'
+  - source: 0x00807040
+    type: x86_abs32
+    target: '?IsWorshipSite@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807044
+    type: x86_abs32
+    target: '?GetWorshipSite@GameThingWithPos@@UAEPAVWorshipSite@@XZ'
+  - source: 0x00807048
+    type: x86_abs32
+    target: '?IsWorkshop@GameThingWithPos@@UAEHXZ'
+  - source: 0x0080704C
+    type: x86_abs32
+    target: '?IsWorkshop@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807050
+    type: x86_abs32
+    target: '?IsBuildingWhichIsBeingBuilt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807054
+    type: x86_abs32
+    target: '?IsStoragePitWithFoodInIt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807058
+    type: x86_abs32
+    target: '?IsFieldWhichNeedsWatering@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0080705C
+    type: x86_abs32
+    target: '?IsFieldWithFoodInIt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807060
+    type: x86_abs32
+    target: '?IsFieldBelongingToAnotherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807064
+    type: x86_abs32
+    target: '?IsStoragePitBelongingToAnotherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807068
+    type: x86_abs32
+    target: '?IsStoragePitBelongingToMyPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0080706C
+    type: x86_abs32
+    target: '?BenefitsFromHavingWaterSprinkledOnIt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807070
+    type: x86_abs32
+    target: '?IsTree@GameThingWithPos@@UAEHXZ'
+  - source: 0x00807074
+    type: x86_abs32
+    target: '?IsTree@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807078
+    type: x86_abs32
+    target: '?IsTreeNotTooNearPlannedForest@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0080707C
+    type: x86_abs32
+    target: '?IsTreeBigEnoughForCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807080
+    type: x86_abs32
+    target: '?IsAFoodPileOutsideStoragePit@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807084
+    type: x86_abs32
+    target: '?IsAWoodPileOutsideStoragePit@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807088
+    type: x86_abs32
+    target: '?IsDoingSomethingInteresting@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807094
+    type: x86_abs32
+    target: '?IsCitadelPart@GameThingWithPos@@UAEHXZ'
+  - source: 0x00807098
+    type: x86_abs32
+    target: '?IsCitadelPart@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0080709C
+    type: x86_abs32
+    target: '?IsPlayingFootball@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070A0
+    type: x86_abs32
+    target: '?IsPlayingFootballAndMySideHasJustScored@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070A4
+    type: x86_abs32
+    target: '?IsPlayingFootballAndOtherSideHasJustScored@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070AC
+    type: x86_abs32
+    target: '?IsAnimalBelongingToOtherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070B0
+    type: x86_abs32
+    target: '?IsOneOffSpellBelongingToOtherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070B4
+    type: x86_abs32
+    target: '?IsOneOffSpellAggressive@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070B8
+    type: x86_abs32
+    target: '?IsOneOffSpellCompassionate@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070BC
+    type: x86_abs32
+    target: '?IsOneOffSpellPlayful@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070C0
+    type: x86_abs32
+    target: '?IsOneOffSpellToRestoreHealth@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070C4
+    type: x86_abs32
+    target: '?CanBeKickedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070C8
+    type: x86_abs32
+    target: '?CanBeStolenByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070D0
+    type: x86_abs32
+    target: '?IsStealableSpell@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070D4
+    type: x86_abs32
+    target: '?IsStealableScaffold@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070D8
+    type: x86_abs32
+    target: '?IsTownBelongingToOtherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070DC
+    type: x86_abs32
+    target: '?IsTotemWithStealableSpell@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070E0
+    type: x86_abs32
+    target: '?IsCreatureAvailableForJointActivity@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070E4
+    type: x86_abs32
+    target: '?IsCreatureNotAvailableForJointActivity@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070E8
+    type: x86_abs32
+    target: '?IsToyAwayFromHome@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070EC
+    type: x86_abs32
+    target: '?IsToy@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070F0
+    type: x86_abs32
+    target: '?IsToyBall@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070F4
+    type: x86_abs32
+    target: '?IsToyDie@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070F8
+    type: x86_abs32
+    target: '?IsToyCuddly@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008070FC
+    type: x86_abs32
+    target: '?IsLiving@GameThingWithPos@@UAEHXZ'
+  - source: 0x00807104
+    type: x86_abs32
+    target: '?IsFence@GameThingWithPos@@UAEHXZ'
+  - source: 0x00807108
+    type: x86_abs32
+    target: '?IsSpellIcon@GameThingWithPos@@UAEHXZ'
+  - source: 0x00807110
+    type: x86_abs32
+    target: '?CanBeUsedForThrowingDamageByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807114
+    type: x86_abs32
+    target: '?IsCreatureWhoSeemsFriendly@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807118
+    type: x86_abs32
+    target: '?CanBeThrownInTheSeaPlayfully@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x00807120
+    type: x86_abs32
+    target: '?GetHowMuchCreatureWantsToLookAtMe@Citadel@@UAEMXZ'
+  - source: 0x00807124
+    type: x86_abs32
+    target: '?IsFlock@GameThingWithPos@@UBEHXZ'
+  - source: 0x00807128
+    type: x86_abs32
+    target: '?IsDance@GameThingWithPos@@UBEHXZ'
+  - source: 0x0080712C
+    type: x86_abs32
+    target: '?IsReward@GameThingWithPos@@UBEHXZ'
+  - source: 0x00807130
+    type: x86_abs32
+    target: '?IsScriptContainer@GameThingWithPos@@UBEHXZ'
+  - source: 0x00807134
+    type: x86_abs32
+    target: '?IsWeather@GameThingWithPos@@UBEHXZ'
+  - source: 0x00807138
+    type: x86_abs32
+    target: '?IsSpell@GameThingWithPos@@UBEHXZ'
+  - source: 0x0080713C
+    type: x86_abs32
+    target: '?IsDeletedWhenReleasedFromScript@GameThingWithPos@@UAEHXZ'
+  - source: 0x00807140
+    type: x86_abs32
+    target: '?IsMobileWallHug@GameThingWithPos@@UBEHXZ'
+  - source: 0x00807144
+    type: x86_abs32
+    target: '?IsActive@GameThingWithPos@@UBEHXZ'
+  - source: 0x00807148
+    type: x86_abs32
+    target: '?IsObjectTurningTooFastForCameraToFollowSmoothly@GameThingWithPos@@UAEHXZ'
+  - source: 0x00807150
+    type: x86_abs32
+    target: '?AttitudeToCreatureEating@GameThingWithPos@@UAEIXZ'
+  - source: 0x00807158
+    type: x86_abs32
+    target: '?CalculateDesireForFood@GameThingWithPos@@UAEMXZ'
+  - source: 0x0080715C
+    type: x86_abs32
+    target: '?CalculateDesireForRest@GameThingWithPos@@UAEMXZ'
+  - source: 0x00807160
+    type: x86_abs32
+    target: '?CalculatePeopleHidingIndicator@GameThingWithPos@@UAEMXZ'
+  - source: 0x00807164
+    type: x86_abs32
+    target: '?GetHeight@GameThingWithPos@@UAEMXZ'
+  - source: 0x00807168
+    type: x86_abs32
+    target: '?IsReadyForNewScriptAction@GameThingWithPos@@UAEHXZ'
+  - source: 0x0080716C
+    type: x86_abs32
+    target: '?ForDrawFXGetNumVertices@GameThingWithPos@@UAEHXZ'
+  - source: 0x0080717C
+    type: x86_abs32
+    target: '?GetDeathReason@GameThingWithPos@@UAE?AW4DEATH_REASON@@XZ'
+  - source: 0x00807184
+    type: x86_abs32
+    target: '?IsMaleVillager@GameThingWithPos@@UAEHXZ'
+  - source: 0x00807188
+    type: x86_abs32
+    target: '?IsFemaleVillager@GameThingWithPos@@UAEHXZ'
+  - source: 0x0080718C
+    type: x86_abs32
+    target: '?IsAnimal@GameThingWithPos@@UAEHXZ'
+  - source: 0x00807190
+    type: x86_abs32
+    target: '?IsAChild@GameThingWithPos@@UAEHXZ'
+  - source: 0x00807194
+    type: x86_abs32
+    target: '?IsHouse@GameThingWithPos@@UAEHXZ'
+  - source: 0x00807198
+    type: x86_abs32
+    target: '?IsObject@GameThingWithPos@@UBEHXZ'
+  - source: 0x0080719C
+    type: x86_abs32
+    target: '?IsFootball@GameThingWithPos@@UAEHXZ'
+  - source: 0x008071A0
+    type: x86_abs32
+    target: '?IsCitadel@Citadel@@UAEHXZ'
+  - source: 0x008071A4
+    type: x86_abs32
+    target: '?IsForest@GameThingWithPos@@UAEHXZ'
+  - source: 0x008071A8
+    type: x86_abs32
+    target: '?IsMobileObject@GameThingWithPos@@UAEHXZ'
+  - source: 0x008071AC
+    type: x86_abs32
+    target: '?IsMobileStatic@GameThingWithPos@@UAEHXZ'
+  - source: 0x008071B0
+    type: x86_abs32
+    target: '?IsAnyKindOfTree@GameThingWithPos@@UAEHXZ'
+  - source: 0x008071B4
+    type: x86_abs32
+    target: '?IsDeadTree@GameThingWithPos@@UAEHXZ'
+  - source: 0x008071B8
+    type: x86_abs32
+    target: '?IsPileFood@GameThingWithPos@@UAEHXZ'
+  - source: 0x008071BC
+    type: x86_abs32
+    target: '?IsFeature@GameThingWithPos@@UAEHXZ'
+  - source: 0x008071C0
+    type: x86_abs32
+    target: '?IsScriptMarker@GameThingWithPos@@UAEHXZ'
+  - source: 0x008071C4
+    type: x86_abs32
+    target: '?IsScriptHighlight@GameThingWithPos@@UAEHXZ'
+  - source: 0x008071C8
+    type: x86_abs32
+    target: '?IsWonder@GameThingWithPos@@UAEHXZ'
+  - source: 0x008071CC
+    type: x86_abs32
+    target: '?IsInfluenceRing@GameThingWithPos@@UAEHXZ'
+  - source: 0x008071D0
+    type: x86_abs32
+    target: '?IsPuzzleGame@GameThingWithPos@@UAEHXZ'
+  - source: 0x008071D4
+    type: x86_abs32
+    target: '?IsScaffold@GameThingWithPos@@UAEHXZ'
+  - source: 0x008071D8
+    type: x86_abs32
+    target: '?IsSkeleton@GameThingWithPos@@UBEHXZ'
+  - source: 0x008071DC
+    type: x86_abs32
+    target: '?IsPoisoned@GameThingWithPos@@UAE_NXZ'
+  - source: 0x008071E0
+    type: x86_abs32
+    target: '?IsSpeedUp@GameThingWithPos@@UAE_NXZ'
+  - source: 0x008071E4
+    type: x86_abs32
+    target: '?IsParticleContainer@GameThingWithPos@@UAEHXZ'
+  - source: 0x008071E8
+    type: x86_abs32
+    target: '?IsSacrificeAltar@GameThingWithPos@@UAEHXZ'
+  - source: 0x008071EC
+    type: x86_abs32
+    target: '?IsPot@GameThingWithPos@@UAEHXZ'
+  - source: 0x008071F0
+    type: x86_abs32
+    target: '?IsComputerPlayer@GameThingWithPos@@UAEHXZ'
+  - source: 0x008071F8
+    type: x86_abs32
+    target: '?SetSkeleton@GameThingWithPos@@UAEXH@Z'
+  - source: 0x008071FC
+    type: x86_abs32
+    target: '?IsSpellSeed@GameThingWithPos@@UAEPAVSpellSeed@@XZ'
+  - source: 0x00807200
+    type: x86_abs32
+    target: '?IsSpellShield@GameThingWithPos@@UAEPAVSpellShield@@XZ'
+  - source: 0x00807204
+    type: x86_abs32
+    target: '?IsPileResource@GameThingWithPos@@UAEPAVPileResource@@XZ'
+  - source: 0x00807208
+    type: x86_abs32
+    target: '?IsScriptTimer@GameThingWithPos@@UAEHXZ'
+  - source: 0x0080720C
+    type: x86_abs32
+    target: '?CreateBuildingSite@GameThingWithPos@@UAEPAVBuildingSite@@XZ'
+  - source: 0x00807210
+    type: x86_abs32
+    target: '?GetQueryFirstEnumText@GameThingWithPos@@UAE?AW4HELP_TEXT@@XZ'
+  - source: 0x00807214
+    type: x86_abs32
+    target: '?GetQueryLastEnumText@GameThingWithPos@@UAE?AW4HELP_TEXT@@XZ'
+  - source: 0x00807218
+    type: x86_abs32
+    target: '?GetFOVHelpMessageSet@GameThingWithPos@@UAEIXZ'
+  - source: 0x0080721C
+    type: x86_abs32
+    target: '?GetFOVHelpCondition@GameThingWithPos@@UAEIXZ'
+  - source: 0x00807220
+    type: x86_abs32
+    target: '?GetScriptObjectType@GameThingWithPos@@UAE?AW4SCRIPT_OBJECT_TYPE@@XZ'
+  - source: 0x00807224
+    type: x86_abs32
+    target: '?GetFacingDirection@GameThingWithPos@@UAEMXZ'
+  - source: 0x00807228
+    type: x86_abs32
+    target: '?SetAffectedByWind@GameThingWithPos@@UAEXH@Z'
+  - source: 0x0080722C
+    type: x86_abs32
+    target: '?GetReactionPower@GameThingWithPos@@UAEMXZ'
+  - source: 0x00807234
+    type: x86_abs32
+    target: '?CleanUpBeforeReset@GameThingWithPos@@UAEXXZ'
 # DanceShapeInfos' loaded shapes point at MakeShape::LoadShape, folded into Animal::SetStateSpeed.
   - source: 0x008137E4
     type: x86_abs32
@@ -4032,6 +5700,1722 @@ add_relocations:
   - source: 0x00868980
     type: x86_abs32
     target: '??_ECImmMouse@@UAEPAXI@Z'
+  - source: 0x0086D570
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x0086D584
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x0086D588
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
+  - source: 0x0086D598
+    type: x86_abs32
+    target: '?RemoveDance@GameThing@@UAEXXZ'
+  - source: 0x0086D5A0
+    type: x86_abs32
+    target: '?IsCreature@GameThing@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D5A4
+    type: x86_abs32
+    target: '?IsCreature@GameThing@@UAEHXZ'
+  - source: 0x0086D5A8
+    type: x86_abs32
+    target: '?IsCreatureNotTooNear@GameThing@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D5B4
+    type: x86_abs32
+    target: '?GetComputerSeen@GameThing@@UAEPAVGComputerSeen@@XZ'
+  - source: 0x0086D5C0
+    type: x86_abs32
+    target: '?SetVillagerActivity@GameThing@@UAEIPAVVillager@@@Z'
+  - source: 0x0086D5C4
+    type: x86_abs32
+    target: '?UpdateVillagerActivityEffect@GameThing@@UAEIPAVVillager@@@Z'
+  - source: 0x0086D5CC
+    type: x86_abs32
+    target: '?UpdateSpellInfo@GameThing@@UAEXPAVSpell@@PAUPSysProcessInfo@@@Z'
+  - source: 0x0086D5D0
+    type: x86_abs32
+    target: '?GetRadius@Object@@UAEMXZ'
+  - source: 0x0086D5D8
+    type: x86_abs32
+    target: '?GetPlayerWhoLastPickedMeUp@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x0086D5DC
+    type: x86_abs32
+    target: '?GetPlayerWhoLastDroppedMe@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x0086D5E0
+    type: x86_abs32
+    target: '?IsFootpathLink@GameThing@@UAEHXZ'
+  - source: 0x0086D5E4
+    type: x86_abs32
+    target: '?GetFootpathLink@GameThing@@UAEPAVGFootpathLink@@XZ'
+  - source: 0x0086D5E8
+    type: x86_abs32
+    target: '?AddFootpathLink@GameThing@@UAEIPAVGFootpath@@@Z'
+  - source: 0x0086D5F8
+    type: x86_abs32
+    target: '?RemoveFootpath@GameThing@@UAEHPAVGFootpath@@@Z'
+  - source: 0x0086D614
+    type: x86_abs32
+    target: '?CastCreature@GameThing@@UAEPAVCreature@@XZ'
+  - source: 0x0086D618
+    type: x86_abs32
+    target: '?CastPlayer@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x0086D61C
+    type: x86_abs32
+    target: '?CastOneOffSpellSeed@GameThing@@UAEPAVOneOffSpellSeed@@XZ'
+  - source: 0x0086D620
+    type: x86_abs32
+    target: '?CastAbode@GameThing@@UAEPAVAbode@@XZ'
+  - source: 0x0086D624
+    type: x86_abs32
+    target: '?CastMultiMapFixed@GameThing@@UAEPAVMultiMapFixed@@XZ'
+  - source: 0x0086D628
+    type: x86_abs32
+    target: '?CastSpellIcon@GameThing@@UAEPAVSpellIcon@@XZ'
+  - source: 0x0086D62C
+    type: x86_abs32
+    target: '?CastTree@GameThing@@UAEPAVTree@@XZ'
+  - source: 0x0086D630
+    type: x86_abs32
+    target: '?IsDeletedOnNewMap@GameThing@@UAEHXZ'
+  - source: 0x0086D638
+    type: x86_abs32
+    target: '?GetTownArtifactValue@GameThing@@UAEMXZ'
+  - source: 0x0086D64C
+    type: x86_abs32
+    target: '?GetSampleForAttack@GameThing@@UAEIXZ'
+  - source: 0x0086D654
+    type: x86_abs32
+    target: '?GetShowNeedsPos@GameThing@@UAEIIPAUMapCoords@@@Z'
+  - source: 0x0086D670
+    type: x86_abs32
+    target: '?GetPos@GameThingWithPos@@UAE?AUMapCoords@@XZ'
+  - source: 0x0086D674
+    type: x86_abs32
+    target: '?GetArrivePos@GameThingWithPos@@UAE?AUMapCoords@@XZ'
+  - source: 0x0086D67C
+    type: x86_abs32
+    target: '?GetCreatureBeliefType@Pot@@UAEIXZ'
+  - source: 0x0086D680
+    type: x86_abs32
+    target: '?GetCreatureBeliefListType@GameThingWithPos@@UAEIXZ'
+  - source: 0x0086D684
+    type: x86_abs32
+    target: '?GetCitadel@GameThingWithPos@@UAEPAVCitadel@@XZ'
+  - source: 0x0086D688
+    type: x86_abs32
+    target: '?GetOrigin@GameThingWithPos@@UAEIXZ'
+  - source: 0x0086D69C
+    type: x86_abs32
+    target: '?GetPSysPower@GameThingWithPos@@UBEMXZ'
+  - source: 0x0086D6A0
+    type: x86_abs32
+    target: '?GetSpeedInMetres@GameThingWithPos@@UBEMXZ'
+  - source: 0x0086D6A4
+    type: x86_abs32
+    target: '?SetSpeedInMetres@GameThingWithPos@@UAEXMH@Z'
+  - source: 0x0086D6A8
+    type: x86_abs32
+    target: '?GetRunningSpeedInMetres@GameThingWithPos@@UAEMXZ'
+  - source: 0x0086D6B0
+    type: x86_abs32
+    target: '?GetDefaultSpeedInMetres@GameThingWithPos@@UAEMXZ'
+  - source: 0x0086D6B4
+    type: x86_abs32
+    target: '?SetHeight@GameThingWithPos@@UAEXM@Z'
+  - source: 0x0086D6B8
+    type: x86_abs32
+    target: '?SetMaxHeight@GameThingWithPos@@UAEXM@Z'
+  - source: 0x0086D6BC
+    type: x86_abs32
+    target: '?GetMaxHeight@GameThingWithPos@@UAEMXZ'
+  - source: 0x0086D6C4
+    type: x86_abs32
+    target: '?GetSpeedInMetresPerSecond@GameThingWithPos@@UBEMXZ'
+  - source: 0x0086D6C8
+    type: x86_abs32
+    target: '?SetSpeedInMetresPerSecond@GameThingWithPos@@UAEXMH@Z'
+  - source: 0x0086D6CC
+    type: x86_abs32
+    target: '?GetRunningSpeedInMetresPerSecond@GameThingWithPos@@UAEMXZ'
+  - source: 0x0086D6D0
+    type: x86_abs32
+    target: '?GetDefaultSpeedInMetresPerSecond@GameThingWithPos@@UAEMXZ'
+  - source: 0x0086D6D4
+    type: x86_abs32
+    target: '?IsAnimate@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D6E0
+    type: x86_abs32
+    target: '?GetInteractPos@GameThingWithPos@@UAE?AUMapCoords@@XZ'
+  - source: 0x0086D6F4
+    type: x86_abs32
+    target: '?GetOverwritePickUpToolTip@GameThingWithPos@@UAEIXZ'
+  - source: 0x0086D6F8
+    type: x86_abs32
+    target: '?IsStompable@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D708
+    type: x86_abs32
+    target: '?GetOverwriteDropToolTip@GameThingWithPos@@UAEIXZ'
+  - source: 0x0086D70C
+    type: x86_abs32
+    target: '?GetOverwriteTapToolTip@GameThingWithPos@@UAEIXZ'
+  - source: 0x0086D710
+    type: x86_abs32
+    target: '?IsCastShadowAtNight@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D71C
+    type: x86_abs32
+    target: '?GetImpressiveIntensity@GameThingWithPos@@UAEMW4IMPRESSIVE_TYPE@@@Z'
+  - source: 0x0086D724
+    type: x86_abs32
+    target: '?GetUpdateOfBoredomValue@Object@@UAEMPAVReaction@@PAVGameThingWithPos@@@Z'
+  - source: 0x0086D728
+    type: x86_abs32
+    target: '?IsTown@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D72C
+    type: x86_abs32
+    target: '?IsTown@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D730
+    type: x86_abs32
+    target: '?IsActivityObjectWhichAngerAppliesTo@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D734
+    type: x86_abs32
+    target: '?IsActivityObjectWhichCompassionAppliesTo@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D738
+    type: x86_abs32
+    target: '?IsActivityObjectWhichPlayfulnessAppliesTo@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D73C
+    type: x86_abs32
+    target: '?IsTownBelongingToAnotherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D740
+    type: x86_abs32
+    target: '?TrueFunction@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D744
+    type: x86_abs32
+    target: '?FalseFunction@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D748
+    type: x86_abs32
+    target: '?IsNotLiving@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D74C
+    type: x86_abs32
+    target: '?IsSuitableForCreatureActivity@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D750
+    type: x86_abs32
+    target: '?IsTownCentre@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D754
+    type: x86_abs32
+    target: '?IsTotemStatue@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D758
+    type: x86_abs32
+    target: '?IsTownDesireFlag@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D760
+    type: x86_abs32
+    target: '?IsRock@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D764
+    type: x86_abs32
+    target: '?IsSpellDispenser@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D768
+    type: x86_abs32
+    target: '?IsMist@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D76C
+    type: x86_abs32
+    target: '?IsQueryIcon@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D770
+    type: x86_abs32
+    target: '?IsStreetLight@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D774
+    type: x86_abs32
+    target: '?IsStreetLantern@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D778
+    type: x86_abs32
+    target: '?IsAbode@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D77C
+    type: x86_abs32
+    target: '?IsField@PileResource@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D780
+    type: x86_abs32
+    target: '?IsField@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D788
+    type: x86_abs32
+    target: '?IsMagicFireBall@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D790
+    type: x86_abs32
+    target: '?IsCitadelHeart@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D798
+    type: x86_abs32
+    target: '?CanBeHealedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D7A8
+    type: x86_abs32
+    target: '?CanBeFrighteningToCreature@Object@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D7AC
+    type: x86_abs32
+    target: '?CanBeHelpedByCreature@Object@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D7B0
+    type: x86_abs32
+    target: '?CanBePlayedWithByCreature@MobileObject@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D7B4
+    type: x86_abs32
+    target: '?CanBeImpressedByCreature@Object@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D7C0
+    type: x86_abs32
+    target: '?CanBeBefriendedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D7C4
+    type: x86_abs32
+    target: '?CanBeSleptNextToByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D7D0
+    type: x86_abs32
+    target: '?CanBeKissedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D7D4
+    type: x86_abs32
+    target: '?CanBeSetOnFire@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D7D8
+    type: x86_abs32
+    target: '?CanBeStompedOnByCreature@MobileObject@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D7E0
+    type: x86_abs32
+    target: '?CanBeGivenToVillager@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D7E8
+    type: x86_abs32
+    target: '?CanBeDestroyedByStoning@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D7F0
+    type: x86_abs32
+    target: '?CanBeExaminedByCreature@Object@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D7F4
+    type: x86_abs32
+    target: '?CanBeFoughtByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D7F8
+    type: x86_abs32
+    target: '?CanReceiveGifts@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D7FC
+    type: x86_abs32
+    target: '?CanActAsAContainer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D800
+    type: x86_abs32
+    target: '?IsBeingBuilt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D804
+    type: x86_abs32
+    target: '?NeedsRepair@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D810
+    type: x86_abs32
+    target: '?CanBeUsedForBuilding@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D818
+    type: x86_abs32
+    target: '?CanBeUsedForRepair@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D81C
+    type: x86_abs32
+    target: '?CanBeGivenToTown@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D82C
+    type: x86_abs32
+    target: '?CanHaveMagicFoodCastOnMe@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D830
+    type: x86_abs32
+    target: '?CanHaveMagicWoodCastOnMe@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D838
+    type: x86_abs32
+    target: '?IsVillager@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D83C
+    type: x86_abs32
+    target: '?IsVillagerFarFromHome@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D840
+    type: x86_abs32
+    target: '?IsVillagerInTownWithoutManyBreeders@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D844
+    type: x86_abs32
+    target: '?IsVillagerNotWorshipping@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D848
+    type: x86_abs32
+    target: '?IsVillagerBelongingToOtherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D84C
+    type: x86_abs32
+    target: '?IsCow@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D850
+    type: x86_abs32
+    target: '?CanBePoodOn@Object@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D854
+    type: x86_abs32
+    target: '?IsVillagerWhoHasNotBeenImpressedRecently@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D858
+    type: x86_abs32
+    target: '?IsVillagerWhoHasNotBeenDancedWithRecently@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D85C
+    type: x86_abs32
+    target: '?DoesVillagerBelongToATownWhichIsAlreadyImpressed@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D860
+    type: x86_abs32
+    target: '?DoesTotemBelongToATownWhichIsVeryImpressedIndeed@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D864
+    type: x86_abs32
+    target: '?IsDominantCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D868
+    type: x86_abs32
+    target: '?CanBeDancedWith@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D86C
+    type: x86_abs32
+    target: '?IsAggressive@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D870
+    type: x86_abs32
+    target: '?IsStoragePit@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D874
+    type: x86_abs32
+    target: '?IsWorshipSite@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D878
+    type: x86_abs32
+    target: '?IsWorshipSite@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D87C
+    type: x86_abs32
+    target: '?GetWorshipSite@GameThingWithPos@@UAEPAVWorshipSite@@XZ'
+  - source: 0x0086D880
+    type: x86_abs32
+    target: '?IsWorkshop@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D884
+    type: x86_abs32
+    target: '?IsWorkshop@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D888
+    type: x86_abs32
+    target: '?IsBuildingWhichIsBeingBuilt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D88C
+    type: x86_abs32
+    target: '?IsStoragePitWithFoodInIt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D890
+    type: x86_abs32
+    target: '?IsFieldWhichNeedsWatering@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D894
+    type: x86_abs32
+    target: '?IsFieldWithFoodInIt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D898
+    type: x86_abs32
+    target: '?IsFieldBelongingToAnotherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D89C
+    type: x86_abs32
+    target: '?IsStoragePitBelongingToAnotherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D8A0
+    type: x86_abs32
+    target: '?IsStoragePitBelongingToMyPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D8A4
+    type: x86_abs32
+    target: '?BenefitsFromHavingWaterSprinkledOnIt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D8A8
+    type: x86_abs32
+    target: '?IsTree@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D8AC
+    type: x86_abs32
+    target: '?IsTree@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D8B0
+    type: x86_abs32
+    target: '?IsTreeNotTooNearPlannedForest@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D8B4
+    type: x86_abs32
+    target: '?IsTreeBigEnoughForCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D8B8
+    type: x86_abs32
+    target: '?IsAFoodPileOutsideStoragePit@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D8BC
+    type: x86_abs32
+    target: '?IsAWoodPileOutsideStoragePit@MagicWood@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D8C0
+    type: x86_abs32
+    target: '?IsDoingSomethingInteresting@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D8CC
+    type: x86_abs32
+    target: '?IsCitadelPart@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D8D0
+    type: x86_abs32
+    target: '?IsCitadelPart@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D8D4
+    type: x86_abs32
+    target: '?IsPlayingFootball@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D8D8
+    type: x86_abs32
+    target: '?IsPlayingFootballAndMySideHasJustScored@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D8DC
+    type: x86_abs32
+    target: '?IsPlayingFootballAndOtherSideHasJustScored@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D8E4
+    type: x86_abs32
+    target: '?IsAnimalBelongingToOtherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D8E8
+    type: x86_abs32
+    target: '?IsOneOffSpellBelongingToOtherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D8EC
+    type: x86_abs32
+    target: '?IsOneOffSpellAggressive@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D8F0
+    type: x86_abs32
+    target: '?IsOneOffSpellCompassionate@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D8F4
+    type: x86_abs32
+    target: '?IsOneOffSpellPlayful@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D8F8
+    type: x86_abs32
+    target: '?IsOneOffSpellToRestoreHealth@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D900
+    type: x86_abs32
+    target: '?CanBeStolenByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D908
+    type: x86_abs32
+    target: '?IsStealableSpell@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D90C
+    type: x86_abs32
+    target: '?IsStealableScaffold@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D910
+    type: x86_abs32
+    target: '?IsTownBelongingToOtherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D914
+    type: x86_abs32
+    target: '?IsTotemWithStealableSpell@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D918
+    type: x86_abs32
+    target: '?IsCreatureAvailableForJointActivity@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D91C
+    type: x86_abs32
+    target: '?IsCreatureNotAvailableForJointActivity@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D920
+    type: x86_abs32
+    target: '?IsToyAwayFromHome@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D924
+    type: x86_abs32
+    target: '?IsToy@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D928
+    type: x86_abs32
+    target: '?IsToyBall@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D92C
+    type: x86_abs32
+    target: '?IsToyDie@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D930
+    type: x86_abs32
+    target: '?IsToyCuddly@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D934
+    type: x86_abs32
+    target: '?IsLiving@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D93C
+    type: x86_abs32
+    target: '?IsFence@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D940
+    type: x86_abs32
+    target: '?IsSpellIcon@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D948
+    type: x86_abs32
+    target: '?CanBeUsedForThrowingDamageByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D94C
+    type: x86_abs32
+    target: '?IsCreatureWhoSeemsFriendly@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D950
+    type: x86_abs32
+    target: '?CanBeThrownInTheSeaPlayfully@MobileObject@@UAEHPAVCreature@@@Z'
+  - source: 0x0086D958
+    type: x86_abs32
+    target: '?GetHowMuchCreatureWantsToLookAtMe@GameThingWithPos@@UAEMXZ'
+  - source: 0x0086D95C
+    type: x86_abs32
+    target: '?IsFlock@GameThingWithPos@@UBEHXZ'
+  - source: 0x0086D960
+    type: x86_abs32
+    target: '?IsDance@GameThingWithPos@@UBEHXZ'
+  - source: 0x0086D964
+    type: x86_abs32
+    target: '?IsReward@GameThingWithPos@@UBEHXZ'
+  - source: 0x0086D968
+    type: x86_abs32
+    target: '?IsScriptContainer@GameThingWithPos@@UBEHXZ'
+  - source: 0x0086D96C
+    type: x86_abs32
+    target: '?IsWeather@GameThingWithPos@@UBEHXZ'
+  - source: 0x0086D970
+    type: x86_abs32
+    target: '?IsSpell@GameThingWithPos@@UBEHXZ'
+  - source: 0x0086D974
+    type: x86_abs32
+    target: '?IsDeletedWhenReleasedFromScript@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D978
+    type: x86_abs32
+    target: '?IsMobileWallHug@GameThingWithPos@@UBEHXZ'
+  - source: 0x0086D97C
+    type: x86_abs32
+    target: '?IsActive@GameThingWithPos@@UBEHXZ'
+  - source: 0x0086D980
+    type: x86_abs32
+    target: '?IsObjectTurningTooFastForCameraToFollowSmoothly@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D988
+    type: x86_abs32
+    target: '?AttitudeToCreatureEating@GameThingWithPos@@UAEIXZ'
+  - source: 0x0086D990
+    type: x86_abs32
+    target: '?CalculateDesireForFood@GameThingWithPos@@UAEMXZ'
+  - source: 0x0086D994
+    type: x86_abs32
+    target: '?CalculateDesireForRest@GameThingWithPos@@UAEMXZ'
+  - source: 0x0086D998
+    type: x86_abs32
+    target: '?CalculatePeopleHidingIndicator@GameThingWithPos@@UAEMXZ'
+  - source: 0x0086D9A0
+    type: x86_abs32
+    target: '?IsReadyForNewScriptAction@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D9A4
+    type: x86_abs32
+    target: '?ForDrawFXGetNumVertices@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D9B4
+    type: x86_abs32
+    target: '?GetDeathReason@GameThingWithPos@@UAE?AW4DEATH_REASON@@XZ'
+  - source: 0x0086D9BC
+    type: x86_abs32
+    target: '?IsMaleVillager@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D9C0
+    type: x86_abs32
+    target: '?IsFemaleVillager@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D9C4
+    type: x86_abs32
+    target: '?IsAnimal@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D9C8
+    type: x86_abs32
+    target: '?IsAChild@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D9CC
+    type: x86_abs32
+    target: '?IsHouse@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D9D0
+    type: x86_abs32
+    target: '?IsObject@Object@@UBEHXZ'
+  - source: 0x0086D9D4
+    type: x86_abs32
+    target: '?IsFootball@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D9D8
+    type: x86_abs32
+    target: '?IsCitadel@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D9DC
+    type: x86_abs32
+    target: '?IsForest@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D9E0
+    type: x86_abs32
+    target: '?IsMobileObject@MobileObject@@UAEHXZ'
+  - source: 0x0086D9E4
+    type: x86_abs32
+    target: '?IsMobileStatic@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D9E8
+    type: x86_abs32
+    target: '?IsAnyKindOfTree@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D9EC
+    type: x86_abs32
+    target: '?IsDeadTree@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D9F0
+    type: x86_abs32
+    target: '?IsPileFood@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D9F4
+    type: x86_abs32
+    target: '?IsFeature@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D9F8
+    type: x86_abs32
+    target: '?IsScriptMarker@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086D9FC
+    type: x86_abs32
+    target: '?IsScriptHighlight@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086DA00
+    type: x86_abs32
+    target: '?IsWonder@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086DA04
+    type: x86_abs32
+    target: '?IsInfluenceRing@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086DA08
+    type: x86_abs32
+    target: '?IsPuzzleGame@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086DA0C
+    type: x86_abs32
+    target: '?IsScaffold@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086DA10
+    type: x86_abs32
+    target: '?IsSkeleton@GameThingWithPos@@UBEHXZ'
+  - source: 0x0086DA1C
+    type: x86_abs32
+    target: '?IsParticleContainer@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086DA20
+    type: x86_abs32
+    target: '?IsSacrificeAltar@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086DA24
+    type: x86_abs32
+    target: '?IsPot@Pot@@UAEHXZ'
+  - source: 0x0086DA28
+    type: x86_abs32
+    target: '?IsComputerPlayer@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086DA30
+    type: x86_abs32
+    target: '?SetSkeleton@GameThingWithPos@@UAEXH@Z'
+  - source: 0x0086DA34
+    type: x86_abs32
+    target: '?IsSpellSeed@GameThingWithPos@@UAEPAVSpellSeed@@XZ'
+  - source: 0x0086DA38
+    type: x86_abs32
+    target: '?IsSpellShield@GameThingWithPos@@UAEPAVSpellShield@@XZ'
+  - source: 0x0086DA3C
+    type: x86_abs32
+    target: '?IsPileResource@PileResource@@UAEPAV1@XZ'
+  - source: 0x0086DA40
+    type: x86_abs32
+    target: '?IsScriptTimer@GameThingWithPos@@UAEHXZ'
+  - source: 0x0086DA44
+    type: x86_abs32
+    target: '?CreateBuildingSite@GameThingWithPos@@UAEPAVBuildingSite@@XZ'
+  - source: 0x0086DA58
+    type: x86_abs32
+    target: '?GetScriptObjectType@Pot@@UAE?AW4SCRIPT_OBJECT_TYPE@@XZ'
+  - source: 0x0086DA5C
+    type: x86_abs32
+    target: '?GetFacingDirection@GameThingWithPos@@UAEMXZ'
+  - source: 0x0086DA60
+    type: x86_abs32
+    target: '?SetAffectedByWind@GameThingWithPos@@UAEXH@Z'
+  - source: 0x0086DA64
+    type: x86_abs32
+    target: '?GetReactionPower@GameThingWithPos@@UAEMXZ'
+  - source: 0x0086DA6C
+    type: x86_abs32
+    target: '?CleanUpBeforeReset@GameThingWithPos@@UAEXXZ'
+  - source: 0x0086DA74
+    type: x86_abs32
+    target: '?GetXAngle@MobileObject@@UAEMXZ'
+  - source: 0x0086DA98
+    type: x86_abs32
+    target: '?UpdateFrom3DPosition@Object@@UAEXXZ'
+  - source: 0x0086DAA0
+    type: x86_abs32
+    target: '?IsReachable@Object@@UAEHXZ'
+  - source: 0x0086DAA4
+    type: x86_abs32
+    target: '?BlocksTownClearArea@Mobile@@UBEHXZ'
+  - source: 0x0086DAA8
+    type: x86_abs32
+    target: '?Create3DObject@MobileObject@@UAEXXZ'
+  - source: 0x0086DAC0
+    type: x86_abs32
+    target: '?RemoveMapObjectFromCell@MobileObject@@UAEXPAUMapCell@@@Z'
+  - source: 0x0086DAF4
+    type: x86_abs32
+    target: '?GetSpotEffectPower@Object@@UAEMXZ'
+  - source: 0x0086DAFC
+    type: x86_abs32
+    target: '?GetHoldType@MobileObject@@UAE?AW4HOLD_TYPE@@XZ'
+  - source: 0x0086DB08
+    type: x86_abs32
+    target: '?GetHoldYRotate@Object@@UAEMXZ'
+  - source: 0x0086DB0C
+    type: x86_abs32
+    target: '?HandShouldFeelWithMeshIntersect@Object@@UAEHXZ'
+  - source: 0x0086DB10
+    type: x86_abs32
+    target: '?SetSpecularColor@Object@@UAEXK@Z'
+  - source: 0x0086DB14
+    type: x86_abs32
+    target: '?GetSpecularColor@Object@@UAEKXZ'
+  - source: 0x0086DB18
+    type: x86_abs32
+    target: '?SetBeliefSprite@Object@@UAEXPAULH3DSprite@@@Z'
+  - source: 0x0086DB1C
+    type: x86_abs32
+    target: '?GetBeliefSprite@Object@@UAEPAULH3DSprite@@XZ'
+  - source: 0x0086DB50
+    type: x86_abs32
+    target: '?ScaffoldMoved@Object@@UAEXPAVScaffold@@@Z'
+  - source: 0x0086DB58
+    type: x86_abs32
+    target: '?GetFireGPHXDrawn@Object@@UAEXPA_N000@Z'
+  - source: 0x0086DB64
+    type: x86_abs32
+    target: '?GetDefaultFireRadius@Object@@UAEMXZ'
+  - source: 0x0086DB6C
+    type: x86_abs32
+    target: '?Process@Object@@UAEIXZ'
+  - source: 0x0086DB70
+    type: x86_abs32
+    target: '?ProcessBySpell@Object@@UAEIPAVSpell@@@Z'
+  - source: 0x0086DB78
+    type: x86_abs32
+    target: '?GetMesh@MobileObject@@UBE?AW4MESH_LIST@@XZ'
+  - source: 0x0086DB8C
+    type: x86_abs32
+    target: '?GetDrawRegion@Object@@UAEXPAULHRegion@@@Z'
+  - source: 0x0086DB90
+    type: x86_abs32
+    target: '?ProcessState@Object@@UAEIXZ'
+  - source: 0x0086DB94
+    type: x86_abs32
+    target: '?GetProjectileSpeed@Object@@UAEMXZ'
+  - source: 0x0086DB98
+    type: x86_abs32
+    target: '?CanBePickedUp@MobileObject@@UAEHXZ'
+  - source: 0x0086DB9C
+    type: x86_abs32
+    target: '?CanBeCrushed@Object@@UAEHXZ'
+  - source: 0x0086DBB4
+    type: x86_abs32
+    target: '?GetDiscipleStateIfInteractedWith@Object@@UAEIPAVGInterfaceStatus@@PAVVillager@@@Z'
+  - source: 0x0086DBE0
+    type: x86_abs32
+    target: '?IsSpellSeedReturnPoint@Object@@UBEHXZ'
+  - source: 0x0086DBE4
+    type: x86_abs32
+    target: '?IsABeliever@Object@@UAEHXZ'
+  - source: 0x0086DBE8
+    type: x86_abs32
+    target: '?AsMultiMapFixed@Object@@UAEPAVMultiMapFixed@@XZ'
+  - source: 0x0086DBFC
+    type: x86_abs32
+    target: '?DoCreatureMimicAfterAddingResource@Object@@UAEHW4RESOURCE_TYPE@@AAVGInterfaceStatus@@@Z'
+  - source: 0x0086DC00
+    type: x86_abs32
+    target: '?GetResourceType@PileWood@@UAE?AW4RESOURCE_TYPE@@XZ'
+  - source: 0x0086DC04
+    type: x86_abs32
+    target: '?GetDefaultResource@Pot@@UAEHXZ'
+  - source: 0x0086DC10
+    type: x86_abs32
+    target: '?IsLockedInInteract@PileResource@@UAEHXZ'
+  - source: 0x0086DC38
+    type: x86_abs32
+    target: '?GetTribalPower@Object@@UAEMW4TRIBE_TYPE@@@Z'
+  - source: 0x0086DC48
+    type: x86_abs32
+    target: '?IsReadyForNetworkUnfriendlyLockedSelect@Object@@UAEHXZ'
+  - source: 0x0086DC4C
+    type: x86_abs32
+    target: '?NetworkUnfriendlyLockedSelect@PileResource@@UAEHPAUControlHandUpdateInfo@@@Z'
+  - source: 0x0086DC50
+    type: x86_abs32
+    target: '?GetReadyForNetworkUnfriendlyEndLockedSelect@Object@@UAEHXZ'
+  - source: 0x0086DC54
+    type: x86_abs32
+    target: '?IsReadyForNetworkUnfriendlyEndLockedSelect@Object@@UAEHXZ'
+  - source: 0x0086DC60
+    type: x86_abs32
+    target: '?ValidAsInterfaceTarget@Object@@UAEHXZ'
+  - source: 0x0086DC64
+    type: x86_abs32
+    target: '?ValidAsInterfaceLeashTarget@Object@@UAEHXZ'
+  - source: 0x0086DC68
+    type: x86_abs32
+    target: '?SelectOnlyAfterRecSystem@Object@@UAEHXZ'
+  - source: 0x0086DC78
+    type: x86_abs32
+    target: '?ValidToRemoveFromHand@Object@@UAEHPAVGInterfaceStatus@@ABUMapCoords@@@Z'
+  - source: 0x0086DC80
+    type: x86_abs32
+    target: '?ValidToShakeFromHand@Object@@UAEHXZ'
+  - source: 0x0086DC84
+    type: x86_abs32
+    target: '?InterfaceMustBeInInfluenceForInteraction@Object@@UAEHXZ'
+  - source: 0x0086DC88
+    type: x86_abs32
+    target: '?IsTuggable@PileResource@@UAEHXZ'
+  - source: 0x0086DC94
+    type: x86_abs32
+    target: '?ValidToApplyThisToMapCoord@Mobile@@UAEIPAVGInterfaceStatus@@ABUMapCoords@@@Z'
+  - source: 0x0086DC9C
+    type: x86_abs32
+    target: '?ValidForLockedApplyProcess@Object@@UAEIPAVGInterfaceStatus@@@Z'
+  - source: 0x0086DCA0
+    type: x86_abs32
+    target: '?ApplyUnlockProcess@Object@@UAEIPAVGInterfaceStatus@@@Z'
+  - source: 0x0086DCA4
+    type: x86_abs32
+    target: '?IsInterfacePowerUpWhenInHand@Object@@UBEIXZ'
+  - source: 0x0086DCA8
+    type: x86_abs32
+    target: '?ApplyOnlyAfterRecSystem@Object@@UAEIXZ'
+  - source: 0x0086DCAC
+    type: x86_abs32
+    target: '?ApplyOnlyAfterReleased@Mobile@@UAEIXZ'
+  - source: 0x0086DCB0
+    type: x86_abs32
+    target: '?InterfaceValidToTap@Object@@UAEIPAVGInterfaceStatus@@@Z'
+  - source: 0x0086DCB4
+    type: x86_abs32
+    target: '?InterfaceTap@Object@@UAEIPAVGInterfaceStatus@@@Z'
+  - source: 0x0086DCB8
+    type: x86_abs32
+    target: '?InterfaceValidToGiveObject@Object@@UAEIPAVGInterfaceStatus@@PAV1@@Z'
+  - source: 0x0086DCC0
+    type: x86_abs32
+    target: '?InterfaceValidToInteractAsMapCoordsObject@Object@@UAEIPAVGInterfaceStatus@@@Z'
+  - source: 0x0086DCC4
+    type: x86_abs32
+    target: '?InterfaceInteractAsMapCoordsObject@Object@@UAEIPAVGInterfaceStatus@@@Z'
+  - source: 0x0086DCCC
+    type: x86_abs32
+    target: '?ValidToSelectFightThisToMapCoord@Object@@UAEIPAVGInterfaceStatus@@ABUMapCoords@@@Z'
+  - source: 0x0086DCD0
+    type: x86_abs32
+    target: '?ValidToApplyFightThisToMapCoord@Object@@UAEIPAVGInterfaceStatus@@ABUMapCoords@@@Z'
+  - source: 0x0086DCD8
+    type: x86_abs32
+    target: '?ApplyFightThisToMapCoord@Object@@UAEIPAVGInterfaceStatus@@ABUMapCoords@@@Z'
+  - source: 0x0086DCDC
+    type: x86_abs32
+    target: '?ValidToFightThisToObject@Object@@UAEIPAVGInterfaceStatus@@ABUMapCoords@@@Z'
+  - source: 0x0086DCE0
+    type: x86_abs32
+    target: '?FightThisToObject@Object@@UAEIPAVGInterfaceStatus@@PAV1@@Z'
+  - source: 0x0086DCEC
+    type: x86_abs32
+    target: '?GetImportance@Object@@UAEMXZ'
+  - source: 0x0086DD04
+    type: x86_abs32
+    target: '?DropSfx@Object@@UAEIXZ'
+  - source: 0x0086DD10
+    type: x86_abs32
+    target: '?ChecksVerticesVObjects@Object@@UAE_NXZ'
+  - source: 0x0086DD18
+    type: x86_abs32
+    target: '?PhysicallyDestroysAbodes@Object@@UAE_NXZ'
+  - source: 0x0086DD24
+    type: x86_abs32
+    target: '?GetAlwaysRemainsInPhysicsInternalSystem@Object@@UAE_NXZ'
+  - source: 0x0086DD28
+    type: x86_abs32
+    target: '?HasSunk@Object@@UAEHXZ'
+  - source: 0x0086DD30
+    type: x86_abs32
+    target: '?AddToRoutePlan@MobileObject@@UAEXPAURPHolder@@PAVCreature@@HP6AXHUPoint2D@@MH@Z@Z'
+  - source: 0x0086DD38
+    type: x86_abs32
+    target: '?VillagerMustAvoid@Object@@UAEHPAVVillager@@@Z'
+  - source: 0x0086DD3C
+    type: x86_abs32
+    target: '?IsFireMan@Object@@UAEHXZ'
+  - source: 0x0086DD40
+    type: x86_abs32
+    target: '?IsARootedObject@Object@@UAEHXZ'
+  - source: 0x0086DD48
+    type: x86_abs32
+    target: '?IsSolidToNewAbode@Object@@UAEHXZ'
+  - source: 0x0086DD4C
+    type: x86_abs32
+    target: '?RemoveFromGame@Object@@UAEIXZ'
+  - source: 0x0086DD58
+    type: x86_abs32
+    target: '?GetTastiness@MobileObject@@UAEIXZ'
+  - source: 0x0086DD5C
+    type: x86_abs32
+    target: '?IsScary@Object@@UAEHXZ'
+  - source: 0x0086DD64
+    type: x86_abs32
+    target: '?DiscipleInHandNear@Object@@UAEXAAVVillager@@AAVGInterfaceStatus@@@Z'
+  - source: 0x0086DD6C
+    type: x86_abs32
+    target: '?GetTownArtifact@Object@@UAEPAVGameThing@@XZ'
+  - source: 0x0086DD70
+    type: x86_abs32
+    target: '?IsTownArtifact@Object@@UAEHXZ'
+  - source: 0x0086DD7C
+    type: x86_abs32
+    target: '?GetObjectCollide@Object@@UAEIXZ'
+  - source: 0x0086DD84
+    type: x86_abs32
+    target: '?IsPushable@Object@@UAEHXZ'
+  - source: 0x0086DD90
+    type: x86_abs32
+    target: '?GetCarriedTreeType@Object@@UAEIXZ'
+  - source: 0x0086DD94
+    type: x86_abs32
+    target: '?GetFacingPitch@Object@@UAEMXZ'
+  - source: 0x0086DDB8
+    type: x86_abs32
+    target: '?GetInHandImmersionTexture@Object@@UAE?AW4IMMERSION_EFFECT_TYPE@@XZ'
+  - source: 0x0086DDBC
+    type: x86_abs32
+    target: '?ShouldFootpathsGoRound@Object@@UAEHXZ'
+  - source: 0x0086DDC4
+    type: x86_abs32
+    target: '?StandAnimation@Object@@UAEIXZ'
+  - source: 0x0086DDC8
+    type: x86_abs32
+    target: '?GetCollideData@Object@@UAEPAVNewCollide@@XZ'
+  - source: 0x0086DDE0
+    type: x86_abs32
+    target: '?GetHandPotInfoType@PileWood@@UBEIXZ'
+  - source: 0x008D25EC
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x008D2600
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x008D2604
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
+  - source: 0x008D2608
+    type: x86_abs32
+    target: '?GetPlayer@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x008D260C
+    type: x86_abs32
+    target: '?SetPlayer@GameThing@@UAEXPAVGPlayer@@@Z'
+  - source: 0x008D2614
+    type: x86_abs32
+    target: '?RemoveDance@GameThing@@UAEXXZ'
+  - source: 0x008D261C
+    type: x86_abs32
+    target: '?IsCreature@GameThing@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2620
+    type: x86_abs32
+    target: '?IsCreature@GameThing@@UAEHXZ'
+  - source: 0x008D2624
+    type: x86_abs32
+    target: '?IsCreatureNotTooNear@GameThing@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2628
+    type: x86_abs32
+    target: '?GetDrawImportance@GameThing@@UAEMXZ'
+  - source: 0x008D2630
+    type: x86_abs32
+    target: '?GetComputerSeen@GameThing@@UAEPAVGComputerSeen@@XZ'
+  - source: 0x008D2634
+    type: x86_abs32
+    target: '?GetTown@GameThing@@UAEPAVTown@@XZ'
+  - source: 0x008D263C
+    type: x86_abs32
+    target: '?SetVillagerActivity@GameThing@@UAEIPAVVillager@@@Z'
+  - source: 0x008D2640
+    type: x86_abs32
+    target: '?UpdateVillagerActivityEffect@GameThing@@UAEIPAVVillager@@@Z'
+  - source: 0x008D2648
+    type: x86_abs32
+    target: '?UpdateSpellInfo@GameThing@@UAEXPAVSpell@@PAUPSysProcessInfo@@@Z'
+  - source: 0x008D264C
+    type: x86_abs32
+    target: '?GetRadius@GameThing@@UAEMXZ'
+  - source: 0x008D2650
+    type: x86_abs32
+    target: '?Get2DRadius@GameThing@@UAEMXZ'
+  - source: 0x008D2654
+    type: x86_abs32
+    target: '?GetPlayerWhoLastPickedMeUp@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x008D2658
+    type: x86_abs32
+    target: '?GetPlayerWhoLastDroppedMe@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x008D265C
+    type: x86_abs32
+    target: '?IsFootpathLink@GameThing@@UAEHXZ'
+  - source: 0x008D2660
+    type: x86_abs32
+    target: '?GetFootpathLink@GameThing@@UAEPAVGFootpathLink@@XZ'
+  - source: 0x008D2664
+    type: x86_abs32
+    target: '?AddFootpathLink@GameThing@@UAEIPAVGFootpath@@@Z'
+  - source: 0x008D2674
+    type: x86_abs32
+    target: '?RemoveFootpath@GameThing@@UAEHPAVGFootpath@@@Z'
+  - source: 0x008D267C
+    type: x86_abs32
+    target: '?JustRemoveResource@GameThing@@UAEIW4RESOURCE_TYPE@@IPA_N@Z'
+  - source: 0x008D2680
+    type: x86_abs32
+    target: '?JustGetResource@GameThing@@UAEIW4RESOURCE_TYPE@@IPA_N@Z'
+  - source: 0x008D2684
+    type: x86_abs32
+    target: '?GetResource@GameThing@@UAEIW4RESOURCE_TYPE@@@Z'
+  - source: 0x008D2690
+    type: x86_abs32
+    target: '?CastCreature@GameThing@@UAEPAVCreature@@XZ'
+  - source: 0x008D2694
+    type: x86_abs32
+    target: '?CastPlayer@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x008D2698
+    type: x86_abs32
+    target: '?CastOneOffSpellSeed@GameThing@@UAEPAVOneOffSpellSeed@@XZ'
+  - source: 0x008D269C
+    type: x86_abs32
+    target: '?CastAbode@GameThing@@UAEPAVAbode@@XZ'
+  - source: 0x008D26A0
+    type: x86_abs32
+    target: '?CastMultiMapFixed@GameThing@@UAEPAVMultiMapFixed@@XZ'
+  - source: 0x008D26A4
+    type: x86_abs32
+    target: '?CastSpellIcon@GameThing@@UAEPAVSpellIcon@@XZ'
+  - source: 0x008D26A8
+    type: x86_abs32
+    target: '?CastTree@GameThing@@UAEPAVTree@@XZ'
+  - source: 0x008D26AC
+    type: x86_abs32
+    target: '?IsDeletedOnNewMap@GameThing@@UAEHXZ'
+  - source: 0x008D26B4
+    type: x86_abs32
+    target: '?GetTownArtifactValue@GameThing@@UAEMXZ'
+  - source: 0x008D26BC
+    type: x86_abs32
+    target: '?DrawInHand@GameThing@@UAEXPAVGInterfaceStatus@@@Z'
+  - source: 0x008D26C8
+    type: x86_abs32
+    target: '?GetSampleForAttack@GameThing@@UAEIXZ'
+  - source: 0x008D26CC
+    type: x86_abs32
+    target: '?GetGuidanceResourceType@GameThing@@UAEIXZ'
+  - source: 0x008D26D0
+    type: x86_abs32
+    target: '?GetShowNeedsPos@GameThing@@UAEIIPAUMapCoords@@@Z'
+  - source: 0x008D26E4
+    type: x86_abs32
+    target: '?ResolveLoad@GameThing@@UAEXXZ'
+  - source: 0x008D26EC
+    type: x86_abs32
+    target: '?GetPos@GameThingWithPos@@UAE?AUMapCoords@@XZ'
+  - source: 0x008D26F0
+    type: x86_abs32
+    target: '?GetArrivePos@GameThingWithPos@@UAE?AUMapCoords@@XZ'
+  - source: 0x008D26FC
+    type: x86_abs32
+    target: '?GetCreatureBeliefListType@GameThingWithPos@@UAEIXZ'
+  - source: 0x008D2700
+    type: x86_abs32
+    target: '?GetCitadel@GameThingWithPos@@UAEPAVCitadel@@XZ'
+  - source: 0x008D2704
+    type: x86_abs32
+    target: '?GetOrigin@GameThingWithPos@@UAEIXZ'
+  - source: 0x008D2708
+    type: x86_abs32
+    target: '?GetLife@GameThingWithPos@@UAEMXZ'
+  - source: 0x008D2710
+    type: x86_abs32
+    target: '?SetScale@GameThingWithPos@@UAEXM@Z'
+  - source: 0x008D2718
+    type: x86_abs32
+    target: '?GetPSysPower@GameThingWithPos@@UBEMXZ'
+  - source: 0x008D271C
+    type: x86_abs32
+    target: '?GetSpeedInMetres@GameThingWithPos@@UBEMXZ'
+  - source: 0x008D2720
+    type: x86_abs32
+    target: '?SetSpeedInMetres@GameThingWithPos@@UAEXMH@Z'
+  - source: 0x008D2724
+    type: x86_abs32
+    target: '?GetRunningSpeedInMetres@GameThingWithPos@@UAEMXZ'
+  - source: 0x008D272C
+    type: x86_abs32
+    target: '?GetDefaultSpeedInMetres@GameThingWithPos@@UAEMXZ'
+  - source: 0x008D2730
+    type: x86_abs32
+    target: '?SetHeight@GameThingWithPos@@UAEXM@Z'
+  - source: 0x008D2734
+    type: x86_abs32
+    target: '?SetMaxHeight@GameThingWithPos@@UAEXM@Z'
+  - source: 0x008D2738
+    type: x86_abs32
+    target: '?GetMaxHeight@GameThingWithPos@@UAEMXZ'
+  - source: 0x008D2740
+    type: x86_abs32
+    target: '?GetSpeedInMetresPerSecond@GameThingWithPos@@UBEMXZ'
+  - source: 0x008D2744
+    type: x86_abs32
+    target: '?SetSpeedInMetresPerSecond@GameThingWithPos@@UAEXMH@Z'
+  - source: 0x008D2748
+    type: x86_abs32
+    target: '?GetRunningSpeedInMetresPerSecond@GameThingWithPos@@UAEMXZ'
+  - source: 0x008D274C
+    type: x86_abs32
+    target: '?GetDefaultSpeedInMetresPerSecond@GameThingWithPos@@UAEMXZ'
+  - source: 0x008D2750
+    type: x86_abs32
+    target: '?IsAnimate@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D275C
+    type: x86_abs32
+    target: '?GetInteractPos@GameThingWithPos@@UAE?AUMapCoords@@XZ'
+  - source: 0x008D2760
+    type: x86_abs32
+    target: '?IsMoving@GameThingWithPos@@UBEHXZ'
+  - source: 0x008D2768
+    type: x86_abs32
+    target: '?IsDrowning@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2770
+    type: x86_abs32
+    target: '?GetOverwritePickUpToolTip@GameThingWithPos@@UAEIXZ'
+  - source: 0x008D2774
+    type: x86_abs32
+    target: '?IsStompable@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2780
+    type: x86_abs32
+    target: '?GetOverwriteInteractableToolTip@GameThingWithPos@@UAEIXZ'
+  - source: 0x008D2784
+    type: x86_abs32
+    target: '?GetOverwriteDropToolTip@GameThingWithPos@@UAEIXZ'
+  - source: 0x008D2788
+    type: x86_abs32
+    target: '?GetOverwriteTapToolTip@GameThingWithPos@@UAEIXZ'
+  - source: 0x008D278C
+    type: x86_abs32
+    target: '?IsCastShadowAtNight@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2790
+    type: x86_abs32
+    target: '?CleanupWhenDeleted@GameThingWithPos@@UAEXH@Z'
+  - source: 0x008D2794
+    type: x86_abs32
+    target: '?GetImpressiveType@GameThingWithPos@@UAE?AW4IMPRESSIVE_TYPE@@XZ'
+  - source: 0x008D2798
+    type: x86_abs32
+    target: '?GetImpressiveIntensity@GameThingWithPos@@UAEMW4IMPRESSIVE_TYPE@@@Z'
+  - source: 0x008D279C
+    type: x86_abs32
+    target: '?GetImpressiveValue@GameThingWithPos@@UAEMPAVLiving@@PAVReaction@@@Z'
+  - source: 0x008D27A4
+    type: x86_abs32
+    target: '?IsTown@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D27A8
+    type: x86_abs32
+    target: '?IsTown@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D27AC
+    type: x86_abs32
+    target: '?IsActivityObjectWhichAngerAppliesTo@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D27B0
+    type: x86_abs32
+    target: '?IsActivityObjectWhichCompassionAppliesTo@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D27B4
+    type: x86_abs32
+    target: '?IsActivityObjectWhichPlayfulnessAppliesTo@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D27B8
+    type: x86_abs32
+    target: '?IsTownBelongingToAnotherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D27BC
+    type: x86_abs32
+    target: '?TrueFunction@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D27C0
+    type: x86_abs32
+    target: '?FalseFunction@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D27C4
+    type: x86_abs32
+    target: '?IsNotLiving@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D27C8
+    type: x86_abs32
+    target: '?IsSuitableForCreatureActivity@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D27CC
+    type: x86_abs32
+    target: '?IsTownCentre@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D27D0
+    type: x86_abs32
+    target: '?IsTotemStatue@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D27D4
+    type: x86_abs32
+    target: '?IsTownDesireFlag@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D27DC
+    type: x86_abs32
+    target: '?IsRock@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D27E0
+    type: x86_abs32
+    target: '?IsSpellDispenser@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D27E4
+    type: x86_abs32
+    target: '?IsMist@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D27E8
+    type: x86_abs32
+    target: '?IsQueryIcon@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D27EC
+    type: x86_abs32
+    target: '?IsStreetLight@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D27F0
+    type: x86_abs32
+    target: '?IsStreetLantern@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D27F4
+    type: x86_abs32
+    target: '?IsAbode@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D27F8
+    type: x86_abs32
+    target: '?IsField@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D27FC
+    type: x86_abs32
+    target: '?IsField@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2800
+    type: x86_abs32
+    target: '?IsBuildingMaterial@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2804
+    type: x86_abs32
+    target: '?IsMagicFireBall@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2808
+    type: x86_abs32
+    target: '?IsSuitableForCreatureAction@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D280C
+    type: x86_abs32
+    target: '?IsCitadelHeart@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2814
+    type: x86_abs32
+    target: '?CanBeHealedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2818
+    type: x86_abs32
+    target: '?CanBeEatenByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2820
+    type: x86_abs32
+    target: '?CanBeAttackedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2824
+    type: x86_abs32
+    target: '?CanBeFrighteningToCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2828
+    type: x86_abs32
+    target: '?CanBeHelpedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D282C
+    type: x86_abs32
+    target: '?CanBePlayedWithByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2830
+    type: x86_abs32
+    target: '?CanBeImpressedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2834
+    type: x86_abs32
+    target: '?CanBeInspectedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2838
+    type: x86_abs32
+    target: '?CanBePoodUponByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D283C
+    type: x86_abs32
+    target: '?CanBeBefriendedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2840
+    type: x86_abs32
+    target: '?CanBeSleptNextToByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2844
+    type: x86_abs32
+    target: '?CanBePickedUpByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2848
+    type: x86_abs32
+    target: '?CanBeStrokedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D284C
+    type: x86_abs32
+    target: '?CanBeKissedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2850
+    type: x86_abs32
+    target: '?CanBeSetOnFire@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2854
+    type: x86_abs32
+    target: '?CanBeStompedOnByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2858
+    type: x86_abs32
+    target: '?CanBeThrownByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D285C
+    type: x86_abs32
+    target: '?CanBeGivenToVillager@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2860
+    type: x86_abs32
+    target: '?CanBePutInAStoragePit@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2864
+    type: x86_abs32
+    target: '?CanBeDestroyedByStoning@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D286C
+    type: x86_abs32
+    target: '?CanBeExaminedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2870
+    type: x86_abs32
+    target: '?CanBeFoughtByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2874
+    type: x86_abs32
+    target: '?CanReceiveGifts@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2878
+    type: x86_abs32
+    target: '?CanActAsAContainer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D287C
+    type: x86_abs32
+    target: '?IsBeingBuilt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2880
+    type: x86_abs32
+    target: '?NeedsRepair@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2884
+    type: x86_abs32
+    target: '?IsOnFire@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D288C
+    type: x86_abs32
+    target: '?CanBeUsedForBuilding@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2890
+    type: x86_abs32
+    target: '?IsMushroom@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2894
+    type: x86_abs32
+    target: '?CanBeUsedForRepair@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2898
+    type: x86_abs32
+    target: '?CanBeGivenToTown@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D289C
+    type: x86_abs32
+    target: '?CanBeUsedToHoldWater@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28A0
+    type: x86_abs32
+    target: '?CanBePutInFoodPile@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28A4
+    type: x86_abs32
+    target: '?CanBePutInWoodPile@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28A8
+    type: x86_abs32
+    target: '?CanHaveMagicFoodCastOnMe@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28AC
+    type: x86_abs32
+    target: '?CanHaveMagicWoodCastOnMe@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28B0
+    type: x86_abs32
+    target: '?CanBeBroughtBackToCitadel@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28B4
+    type: x86_abs32
+    target: '?IsVillager@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28B8
+    type: x86_abs32
+    target: '?IsVillagerFarFromHome@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28BC
+    type: x86_abs32
+    target: '?IsVillagerInTownWithoutManyBreeders@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28C0
+    type: x86_abs32
+    target: '?IsVillagerNotWorshipping@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28C4
+    type: x86_abs32
+    target: '?IsVillagerBelongingToOtherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28C8
+    type: x86_abs32
+    target: '?IsCow@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28CC
+    type: x86_abs32
+    target: '?CanBePoodOn@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28D0
+    type: x86_abs32
+    target: '?IsVillagerWhoHasNotBeenImpressedRecently@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28D4
+    type: x86_abs32
+    target: '?IsVillagerWhoHasNotBeenDancedWithRecently@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28D8
+    type: x86_abs32
+    target: '?DoesVillagerBelongToATownWhichIsAlreadyImpressed@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28DC
+    type: x86_abs32
+    target: '?DoesTotemBelongToATownWhichIsVeryImpressedIndeed@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28E0
+    type: x86_abs32
+    target: '?IsDominantCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28E4
+    type: x86_abs32
+    target: '?CanBeDancedWith@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28E8
+    type: x86_abs32
+    target: '?IsAggressive@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28EC
+    type: x86_abs32
+    target: '?IsStoragePit@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28F0
+    type: x86_abs32
+    target: '?IsWorshipSite@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D28F4
+    type: x86_abs32
+    target: '?IsWorshipSite@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D28F8
+    type: x86_abs32
+    target: '?GetWorshipSite@GameThingWithPos@@UAEPAVWorshipSite@@XZ'
+  - source: 0x008D28FC
+    type: x86_abs32
+    target: '?IsWorkshop@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2900
+    type: x86_abs32
+    target: '?IsWorkshop@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2904
+    type: x86_abs32
+    target: '?IsBuildingWhichIsBeingBuilt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2908
+    type: x86_abs32
+    target: '?IsStoragePitWithFoodInIt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D290C
+    type: x86_abs32
+    target: '?IsFieldWhichNeedsWatering@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2910
+    type: x86_abs32
+    target: '?IsFieldWithFoodInIt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2914
+    type: x86_abs32
+    target: '?IsFieldBelongingToAnotherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2918
+    type: x86_abs32
+    target: '?IsStoragePitBelongingToAnotherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D291C
+    type: x86_abs32
+    target: '?IsStoragePitBelongingToMyPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2920
+    type: x86_abs32
+    target: '?BenefitsFromHavingWaterSprinkledOnIt@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2924
+    type: x86_abs32
+    target: '?IsTree@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2928
+    type: x86_abs32
+    target: '?IsTree@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D292C
+    type: x86_abs32
+    target: '?IsTreeNotTooNearPlannedForest@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2930
+    type: x86_abs32
+    target: '?IsTreeBigEnoughForCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2934
+    type: x86_abs32
+    target: '?IsAFoodPileOutsideStoragePit@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2938
+    type: x86_abs32
+    target: '?IsAWoodPileOutsideStoragePit@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D293C
+    type: x86_abs32
+    target: '?IsDoingSomethingInteresting@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2948
+    type: x86_abs32
+    target: '?IsCitadelPart@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D294C
+    type: x86_abs32
+    target: '?IsCitadelPart@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2950
+    type: x86_abs32
+    target: '?IsPlayingFootball@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2954
+    type: x86_abs32
+    target: '?IsPlayingFootballAndMySideHasJustScored@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2958
+    type: x86_abs32
+    target: '?IsPlayingFootballAndOtherSideHasJustScored@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2960
+    type: x86_abs32
+    target: '?IsAnimalBelongingToOtherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2964
+    type: x86_abs32
+    target: '?IsOneOffSpellBelongingToOtherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2968
+    type: x86_abs32
+    target: '?IsOneOffSpellAggressive@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D296C
+    type: x86_abs32
+    target: '?IsOneOffSpellCompassionate@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2970
+    type: x86_abs32
+    target: '?IsOneOffSpellPlayful@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2974
+    type: x86_abs32
+    target: '?IsOneOffSpellToRestoreHealth@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2978
+    type: x86_abs32
+    target: '?CanBeKickedByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D297C
+    type: x86_abs32
+    target: '?CanBeStolenByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2984
+    type: x86_abs32
+    target: '?IsStealableSpell@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2988
+    type: x86_abs32
+    target: '?IsStealableScaffold@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D298C
+    type: x86_abs32
+    target: '?IsTownBelongingToOtherPlayer@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2990
+    type: x86_abs32
+    target: '?IsTotemWithStealableSpell@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2994
+    type: x86_abs32
+    target: '?IsCreatureAvailableForJointActivity@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D2998
+    type: x86_abs32
+    target: '?IsCreatureNotAvailableForJointActivity@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D299C
+    type: x86_abs32
+    target: '?IsToyAwayFromHome@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D29A0
+    type: x86_abs32
+    target: '?IsToy@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D29A4
+    type: x86_abs32
+    target: '?IsToyBall@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D29A8
+    type: x86_abs32
+    target: '?IsToyDie@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D29AC
+    type: x86_abs32
+    target: '?IsToyCuddly@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D29B0
+    type: x86_abs32
+    target: '?IsLiving@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D29B8
+    type: x86_abs32
+    target: '?IsFence@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D29BC
+    type: x86_abs32
+    target: '?IsSpellIcon@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D29C4
+    type: x86_abs32
+    target: '?CanBeUsedForThrowingDamageByCreature@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D29C8
+    type: x86_abs32
+    target: '?IsCreatureWhoSeemsFriendly@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D29CC
+    type: x86_abs32
+    target: '?CanBeThrownInTheSeaPlayfully@GameThingWithPos@@UAEHPAVCreature@@@Z'
+  - source: 0x008D29D4
+    type: x86_abs32
+    target: '?GetHowMuchCreatureWantsToLookAtMe@GameThingWithPos@@UAEMXZ'
+  - source: 0x008D29D8
+    type: x86_abs32
+    target: '?IsFlock@GameThingWithPos@@UBEHXZ'
+  - source: 0x008D29DC
+    type: x86_abs32
+    target: '?IsDance@GameThingWithPos@@UBEHXZ'
+  - source: 0x008D29E0
+    type: x86_abs32
+    target: '?IsReward@GameThingWithPos@@UBEHXZ'
+  - source: 0x008D29E4
+    type: x86_abs32
+    target: '?IsScriptContainer@GameThingWithPos@@UBEHXZ'
+  - source: 0x008D29E8
+    type: x86_abs32
+    target: '?IsWeather@GameThingWithPos@@UBEHXZ'
+  - source: 0x008D29EC
+    type: x86_abs32
+    target: '?IsSpell@GameThingWithPos@@UBEHXZ'
+  - source: 0x008D29F0
+    type: x86_abs32
+    target: '?IsDeletedWhenReleasedFromScript@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D29F4
+    type: x86_abs32
+    target: '?IsMobileWallHug@GameThingWithPos@@UBEHXZ'
+  - source: 0x008D29F8
+    type: x86_abs32
+    target: '?IsActive@GameThingWithPos@@UBEHXZ'
+  - source: 0x008D29FC
+    type: x86_abs32
+    target: '?IsObjectTurningTooFastForCameraToFollowSmoothly@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A04
+    type: x86_abs32
+    target: '?AttitudeToCreatureEating@GameThingWithPos@@UAEIXZ'
+  - source: 0x008D2A0C
+    type: x86_abs32
+    target: '?CalculateDesireForFood@GameThingWithPos@@UAEMXZ'
+  - source: 0x008D2A10
+    type: x86_abs32
+    target: '?CalculateDesireForRest@GameThingWithPos@@UAEMXZ'
+  - source: 0x008D2A14
+    type: x86_abs32
+    target: '?CalculatePeopleHidingIndicator@GameThingWithPos@@UAEMXZ'
+  - source: 0x008D2A18
+    type: x86_abs32
+    target: '?GetHeight@GameThingWithPos@@UAEMXZ'
+  - source: 0x008D2A1C
+    type: x86_abs32
+    target: '?IsReadyForNewScriptAction@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A20
+    type: x86_abs32
+    target: '?ForDrawFXGetNumVertices@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A30
+    type: x86_abs32
+    target: '?GetDeathReason@GameThingWithPos@@UAE?AW4DEATH_REASON@@XZ'
+  - source: 0x008D2A38
+    type: x86_abs32
+    target: '?IsMaleVillager@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A3C
+    type: x86_abs32
+    target: '?IsFemaleVillager@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A40
+    type: x86_abs32
+    target: '?IsAnimal@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A44
+    type: x86_abs32
+    target: '?IsAChild@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A48
+    type: x86_abs32
+    target: '?IsHouse@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A4C
+    type: x86_abs32
+    target: '?IsObject@GameThingWithPos@@UBEHXZ'
+  - source: 0x008D2A50
+    type: x86_abs32
+    target: '?IsFootball@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A54
+    type: x86_abs32
+    target: '?IsCitadel@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A58
+    type: x86_abs32
+    target: '?IsForest@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A5C
+    type: x86_abs32
+    target: '?IsMobileObject@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A60
+    type: x86_abs32
+    target: '?IsMobileStatic@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A64
+    type: x86_abs32
+    target: '?IsAnyKindOfTree@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A68
+    type: x86_abs32
+    target: '?IsDeadTree@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A6C
+    type: x86_abs32
+    target: '?IsPileFood@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A70
+    type: x86_abs32
+    target: '?IsFeature@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A74
+    type: x86_abs32
+    target: '?IsScriptMarker@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A78
+    type: x86_abs32
+    target: '?IsScriptHighlight@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A7C
+    type: x86_abs32
+    target: '?IsWonder@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A80
+    type: x86_abs32
+    target: '?IsInfluenceRing@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A84
+    type: x86_abs32
+    target: '?IsPuzzleGame@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A88
+    type: x86_abs32
+    target: '?IsScaffold@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A8C
+    type: x86_abs32
+    target: '?IsSkeleton@GameThingWithPos@@UBEHXZ'
+  - source: 0x008D2A90
+    type: x86_abs32
+    target: '?IsPoisoned@GameThingWithPos@@UAE_NXZ'
+  - source: 0x008D2A94
+    type: x86_abs32
+    target: '?IsSpeedUp@GameThingWithPos@@UAE_NXZ'
+  - source: 0x008D2A98
+    type: x86_abs32
+    target: '?IsParticleContainer@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2A9C
+    type: x86_abs32
+    target: '?IsSacrificeAltar@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2AA0
+    type: x86_abs32
+    target: '?IsPot@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2AA4
+    type: x86_abs32
+    target: '?IsComputerPlayer@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2AAC
+    type: x86_abs32
+    target: '?SetSkeleton@GameThingWithPos@@UAEXH@Z'
+  - source: 0x008D2AB0
+    type: x86_abs32
+    target: '?IsSpellSeed@GameThingWithPos@@UAEPAVSpellSeed@@XZ'
+  - source: 0x008D2AB4
+    type: x86_abs32
+    target: '?IsSpellShield@GameThingWithPos@@UAEPAVSpellShield@@XZ'
+  - source: 0x008D2AB8
+    type: x86_abs32
+    target: '?IsPileResource@GameThingWithPos@@UAEPAVPileResource@@XZ'
+  - source: 0x008D2ABC
+    type: x86_abs32
+    target: '?IsScriptTimer@GameThingWithPos@@UAEHXZ'
+  - source: 0x008D2AC0
+    type: x86_abs32
+    target: '?CreateBuildingSite@GameThingWithPos@@UAEPAVBuildingSite@@XZ'
+  - source: 0x008D2AC4
+    type: x86_abs32
+    target: '?GetQueryFirstEnumText@GameThingWithPos@@UAE?AW4HELP_TEXT@@XZ'
+  - source: 0x008D2AC8
+    type: x86_abs32
+    target: '?GetQueryLastEnumText@GameThingWithPos@@UAE?AW4HELP_TEXT@@XZ'
+  - source: 0x008D2ACC
+    type: x86_abs32
+    target: '?GetFOVHelpMessageSet@GameThingWithPos@@UAEIXZ'
+  - source: 0x008D2AD0
+    type: x86_abs32
+    target: '?GetFOVHelpCondition@GameThingWithPos@@UAEIXZ'
+  - source: 0x008D2AD4
+    type: x86_abs32
+    target: '?GetScriptObjectType@GameThingWithPos@@UAE?AW4SCRIPT_OBJECT_TYPE@@XZ'
+  - source: 0x008D2AD8
+    type: x86_abs32
+    target: '?GetFacingDirection@GameThingWithPos@@UAEMXZ'
+  - source: 0x008D2ADC
+    type: x86_abs32
+    target: '?SetAffectedByWind@GameThingWithPos@@UAEXH@Z'
+  - source: 0x008D2AE0
+    type: x86_abs32
+    target: '?GetReactionPower@GameThingWithPos@@UAEMXZ'
+  - source: 0x008D2AE8
+    type: x86_abs32
+    target: '?CleanUpBeforeReset@GameThingWithPos@@UAEXXZ'
 # Preserve the typed vtable targets where DTK picks a folded alias or leaves a raw pointer.
   - source: 0x008D3B18
     type: x86_abs32

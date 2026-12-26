@@ -392,14 +392,14 @@ Black/CameraModeScript.cpp:
 	.rdata      start:0x00806C28 end:0x00806C80
 	.rdata$r    start:0x008DCBD8 end:0x008DCC24 align:8
 	.CRT$XCU    start:0x008F6168 end:0x008F616C align:4
-	.data       start:0x008FCE14 end:0x008FCE40
+	.data       start:0x008FCE14 end:0x008FCE3F
 	.bss        start:0x00B7FA1C end:0x00B7FA20
 
 Black/CameraModeTwoObjects.cpp:
 	.text       start:0x0044D560 end:0x0044DE90
 	.rdata      start:0x00806C80 end:0x00806CEC
 	.rdata$r    start:0x008DCC28 end:0x008DCC74
-	.data       start:0x008FCE40 end:0x008FCE98
+	.data       start:0x008FCE40 end:0x008FCE98 align:8
 	.bss        start:0x00B7FA20 end:0x00B7FA24
 
 Black/CarriedObject.cpp:
@@ -409,17 +409,17 @@ Black/CarriedObject.cpp:
 Black/Citadel.cpp:
 	.text       start:0x0044E280 end:0x0044F810
 	.rdata      start:0x00806CEC end:0x00807240
-	.rdata$r    start:0x008DCC78 end:0x008DCD58 align:8
+	.rdata$r    start:0x008DCC78 end:0x008DCD54 align:8
 	.CRT$XCU    start:0x008F616C end:0x008F6174 align:4
-	.data       start:0x008FCE98 end:0x008FCFB4
+	.data       start:0x008FCE98 end:0x008FCFB1
 	.bss        start:0x00B7FA68 end:0x00B7FAC8 align:8
 
 Black/CitadelHeart.cpp:
 	.text       start:0x0044F810 end:0x004545B0
 	.rdata      start:0x00807240 end:0x008099C4
-	.rdata$r    start:0x008DCD58 end:0x008DD074
+	.rdata$r    start:0x008DCD58 end:0x008DD074 align:8
 	.CRT$XCU    start:0x008F6174 end:0x008F61A4 align:4
-	.data       start:0x008FCFB4 end:0x008FD1DC
+	.data       start:0x008FCFB4 end:0x008FD1DC align:4
 	.bss        start:0x00B7FAC8 end:0x00B7FC74
 
 Black/CitadelPart.cpp:
@@ -2778,7 +2778,7 @@ Black/ScriptTimer.cpp:
 	.text       start:0x006AA990 end:0x006AAC70
 	.rdata      start:0x0088E3B8 end:0x0088E3C0
 	.CRT$XCU    start:0x008F7034 end:0x008F7038 align:4
-	.data       start:0x00B43D0C end:0x00B43D30
+	.data       start:0x00B43D0C end:0x00B43D29
 	.bss        start:0x00CB9DC8 end:0x00CB9DCC
 
 Black/SecretCreature.cpp:
@@ -2786,7 +2786,7 @@ Black/SecretCreature.cpp:
 	.rdata      start:0x0088E3C0 end:0x0088E3E8
 	.rdata$r    start:0x008EC150 end:0x008EC194 align:8
 	.CRT$XCU    start:0x008F7038 end:0x008F703C align:4
-	.data       start:0x00B43D30 end:0x00B43DA2
+	.data       start:0x00B43D30 end:0x00B43DA2 align:8
 	.bss        start:0x00CB9DD0 end:0x00CB9DE0 align:8
 
 Black/Serialise.cpp:
@@ -2988,14 +2988,14 @@ Black/StreetLantern.cpp:
 
 Black/StreetLight.cpp:
 	.text       start:0x006CAAE0 end:0x006CAD70
-	.data       start:0x00B45B34 end:0x00B45B58
+	.data       start:0x00B45B34 end:0x00B45B51
 
 Black/TerrainMaterialInfo.cpp:
 	.text       start:0x006CAD70 end:0x006CAF80
 	.rdata      start:0x008D0B50 end:0x008D0B8C
 	.rdata$r    start:0x008ECA78 end:0x008ECAC4
 	.CRT$XCU    start:0x008F7158 end:0x008F7160 align:4
-	.data       start:0x00B45B58 end:0x00B45B7C
+	.data       start:0x00B45B58 end:0x00B45B7C align:8
 	.bss        start:0x00CC16B0 end:0x00CC2988
 
 Black/TerrainMapInfo.cpp:
@@ -3276,14 +3276,14 @@ Black/WayPoint.cpp:
 	.text       start:0x006FDD20 end:0x006FDF50
 	.rdata      start:0x008D25E8 end:0x008D2AEC
 	.rdata$r    start:0x008ED068 end:0x008ED0BC
-	.data       start:0x00B47570 end:0x00B475BC
+	.data       start:0x00B47570 end:0x00B475BA
 
 Black/Weather.cpp:
 	.text       start:0x006FDF50 end:0x00700C60
 	.rdata      start:0x008D2AEC end:0x008D2B80
 	.rdata$r    start:0x008ED0C0 end:0x008ED1C4
 	.CRT$XCU    start:0x008F7298 end:0x008F72A4 align:4
-	.data       start:0x00B475BC end:0x00B477F0
+	.data       start:0x00B475BC end:0x00B477F0 align:4
 	.bss        start:0x00CEBE2C end:0x00CEC560
 
 Black/WeatherRain.cpp:
