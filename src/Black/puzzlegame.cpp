@@ -98,7 +98,7 @@ int CountBits(int value);
 // BW1W120 inlined BW1M119 inlined
 static inline bool CanStackOn(HanoiBlock* block, HanoiBlock* base);
 
-// BW1W120 0093a818 BW1M119 inlined
+// BW1W120 0093a818 BW1M119 015fdb44
 static const float ImmersionRingDistance = 0.8f;
 
 float         PuzzleGame::TotemScale = 1.0f;
