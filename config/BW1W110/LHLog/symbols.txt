@@ -36,6 +36,8 @@
 ?Initialise@LHDebugStack@@SAHXZ = .text:0x10002190; // type:function size:0xF0 nocomdat
 ?CloseDown@LHDebugStack@@SAXXZ = .text:0x10002280; // type:function size:0x30 nocomdat
 ?UpdateStackInformation@LHDebugStack@@QAEXXZ = .text:0x100022B0; // type:function size:0x70 nocomdat
+.LUpdateStackInformation_filter = .text:0x100022F0; // type:label scope:local
+.LUpdateStackInformation_handler = .text:0x100022FD; // type:label scope:local
 ?UpdateStack@LHDebugStack@@AAEHPAU_EXCEPTION_POINTERS@@@Z = .text:0x10002320; // type:function size:0x130 nocomdat
 ?GetFunctionName@LHDebugStack@@SAHPAUHINSTANCE__@@PAXPAD@Z = .text:0x10002450; // type:function size:0xC0 nocomdat
 ?GetFunctionNameThatCalledThisFunction@LHDebugStack@@SAHPAUHINSTANCE__@@PAD@Z = .text:0x10002510; // type:function size:0x40 nocomdat
