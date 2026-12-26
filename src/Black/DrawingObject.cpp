@@ -10,10 +10,10 @@
 #include <Lionhead/LH3DLib/development/LHPoint.h> /* For struct LHPoint */
 #include "Creed.h"
 
-// BW1W120 00cc62fc BW1M119 null
+// BW1W120 00cc62fc BW1M119 016d4534
 static float OneOverLogHalf = 1.0f / (float)log(0.5);
 
-// BW1W120 00cc62f0 BW1M119 null
+// BW1W120 00cc62f0 BW1M119 01a0adc4
 static LHPoint ZeroPoint(0.0f, 0.0f, 0.0f);
 
 // UV size of one texel of a 256x256 texture.

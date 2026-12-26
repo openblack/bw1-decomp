@@ -29629,6 +29629,7 @@ appearSoundPlayed = .pidata1:0x016D4518; // type:object size:0x4 scope:local
 unused = .pidata1:0x016D4520; // type:object size:0x4 scope:local
 bubbleFont = .pidata1:0x016D4528; // type:object size:0x4 scope:local
 labelWidth = .pidata1:0x016D4530; // type:object size:0x4 scope:local
+OneOverLogHalf = .pidata1:0x016D4534; // type:object size:0x4 scope:local
 forestSearchRadius = .pidata1:0x016D467C; // type:object size:0x4 scope:local
 FireAlpha = .pidata1:0x016D4680; // type:object size:0x4 scope:local
 lbl_016D47A8 = .pidata1:0x016D47A8; // type:object size:0x4 scope:local
