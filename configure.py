@@ -2072,7 +2072,7 @@ config.libs = [
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DLine.cpp", extra_cflags=["/Gy"] if config.version == "BW1W100" else [], pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DAnimation.cpp", extra_cflags=cflags_lh3d_animation, pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LandCell.cpp", pch=True),
-            Object(NonMatching, "Lionhead/LH3DLib/development/Route.cpp", progress_category="sdk"),
+            LH3DLibObject(Matching, "Lionhead/LH3DLib/development/Route.cpp", extra_cflags=cflags_route_planner, pch=True),
             LH3DLibObject(NonMatching, "Lionhead/LH3DLib/development/LightSheet.cpp", extra_cflags=["/GX"], pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DZSorter.cpp", extra_cflags=["/Gy"] if config.version == "BW1W100" else [], pch=True),
             LH3DLibObject(Matching, "Lionhead/LH3DLib/development/LH3DStorm.cpp", extra_cflags=["/GX", "/GR-"], pch=True),
