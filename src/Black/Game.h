@@ -771,4 +771,7 @@ template <typename T> inline void GTPointer<T>::SetGameTurnValidated()
 	GameTurnValidated = GGame::g_game->data.GameTurn;
 }
 
+// BW1W120 00bea970 BW1M119 0170a044
+extern char CountryCodes[GAME_LANGUAGE_LAST][3];
+
 #endif /* BW1_DECOMP_GAME_INCLUDED_H */

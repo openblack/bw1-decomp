@@ -17,7 +17,7 @@
 #include <Lionhead/LH3DLib/development/Font.h>              /* For Fonts, LoadFonts, FreeFonts */
 #include <Lionhead/LH3DLib/development/LH3DAtmos.h>         /* For LH3DAtmos */
 #include <Lionhead/LH3DLib/development/LH3DLevelOfDetail.h> /* For LH3DLevelOfDetail */
-#include <Lionhead/LH3DLib/development/LH3DP3.h>            /* For HasSSE2 */
+#include <Lionhead/LH3DLib/development/LH3DP3.h>            /* For HasSSE2, P4_ACTIVATED */
 #include <Lionhead/LH3DLib/development/LH3DRender.h>        /* For LH3DRender */
 #include <Lionhead/LH3DLib/development/LH3DTech.h>          /* For LH3DTech::g_delta_time, Report3D */
 #include <Lionhead/LH3DLib/development/LH3DText.h>          /* For GatheringText */
@@ -41,6 +41,10 @@
 #include <Lionhead/LHLog/ver4.0/LHRegistry.h>               /* For RegistryRetrieveGUID, RegistryRetrieveULong */
 #include <Lionhead/LHLog/ver4.0/LHVersion.h>                /* For LHVersion::ModuleChecksum */
 #include <Lionhead/LHMultiplayer/ver4.0/LHLobby.h>          /* For LHLobby */
+#ifdef VERSION_BW1WCI
+#include <Lionhead/LHMultiplayer/ver4.0/LHNetUtils.h>           /* For LHNetSetProfileSubtype */
+#include <Lionhead/LHRedirectFileAccess/LHRedirectFileAccess.h> /* For LHRedirectFileAccess */
+#endif
 
 #include "alexmfc.h"
 #include "Audio.h"
@@ -51,6 +55,7 @@
 #include "FrontEnd.h"
 #include "Game.h"
 #include "GameOSFile.h"
+#include "GameVideo.h"
 #include "GatheringBox.h"
 #include "Global.h"
 #include "LHNetBase.h"
@@ -94,13 +99,6 @@ void SetFPU();
 bool DoCitadelMultiplayer();
 // BW1W120 007dedd0
 void LHClearFPUExceptions(unsigned int mask);
-
-// BW1W120 00bea970
-extern char CountryCodes[GAME_LANGUAGE_LAST][3];
-// BW1W120 00d01984
-extern bool VideoUnskippable;
-// BW1W120 00c37c00
-extern bool32_t g_b_p4_improvement;
 
 // BW1W120 006418c0 BW1M119 null
 unsigned int GetFPUControlHighByte();
@@ -181,6 +179,14 @@ enum LOGO_FADE
 	LOGO_FADE_DONE,
 };
 
+#ifdef VERSION_BW1WCI
+enum LOGO_SCREEN_DEPTH
+{
+	LOGO_SCREEN_DEPTH_24 = 24,
+	LOGO_SCREEN_DEPTH_32 = 32,
+};
+#endif
+
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
 // BW1W120 00d46ab4 BW1M119 null
 static bool32_t SavedHasSSE2 = false;
@@ -211,10 +217,12 @@ static bool ARGS_EDITOR = false;
 bool ARGS_CONVERT = false;
 // BW1W120 00d46ac2 BW1M119 019c8ba6
 static bool ARGS_VERSION = false;
+#ifndef VERSION_BW1W100
 // BW1W120 00d46ac3 BW1M119 019c8ba5
 bool ARGS_NOLOADMUSIC = false;
 // BW1W120 00d46ac4 BW1M119 019c8ba4
 static bool ARGS_SETTINGS = false;
+#endif
 #ifdef VERSION_BW1WCI
 // BW1WCI 00dc7e45 BW1MCI119 01a58bd0
 bool ARGS_JOYPAD = false;
@@ -246,7 +254,7 @@ bool32_t FindGameCD()
 		GetVolumeInformationA(rootPath, volumeName, sizeof(volumeName), &volumeSerialNumber, &maximumComponentLength,
 		                      &fileSystemFlags, fileSystemName, sizeof(fileSystemName));
 		drive++;
-		if (strcmp(volumeName, "BNW") == 0 && strcmp(fileSystemName, "CDFS") == 0)
+		if (strcmp(volumeName, GAME_CD_VOLUME) == 0 && strcmp(fileSystemName, "CDFS") == 0)
 		{
 			g_GameDriveCharacter = drive - 1;
 			CDFound = true;
@@ -555,10 +563,16 @@ static const char EDITOR_SWITCH[] = "EDITOR";
 static const char CONVERT_SWITCH[] = "CONVERT";
 // BW1W120 00931c98 BW1M119 015f804c
 static const char VERSION_SWITCH[] = "VERSION";
+#ifndef VERSION_BW1W100
 // BW1W120 00931ca0 BW1M119 015f8054
 static const char NOLOADMUSIC_SWITCH[] = "NOLOADMUSIC";
 // BW1W120 00931cac BW1M119 015f8060
 static const char SETTINGS_SWITCH[] = "SETTINGS:";
+#endif
+#ifdef VERSION_BW1WCI
+// BW1WCI 00989f20 BW1MCI119 0163ac7c
+static const char JOYPAD_SWITCH[] = "JOYPAD";
+#endif
 
 void ScanParameters()
 {
@@ -589,6 +603,7 @@ void ScanParameters()
 				ARGS_CONVERT = true;
 			if (IsACmdLineString(cmdLine, VERSION_SWITCH))
 				ARGS_VERSION = true;
+#ifndef VERSION_BW1W100
 			if (IsACmdLineString(cmdLine, NOLOADMUSIC_SWITCH))
 				ARGS_NOLOADMUSIC = true;
 			if (IsACmdLineString(cmdLine, SETTINGS_SWITCH))
@@ -600,6 +615,11 @@ void ScanParameters()
 					*dst++ = *src++;
 				ARGS_SETTINGS = true;
 			}
+#endif
+#ifdef VERSION_BW1WCI
+			if (IsACmdLineString(cmdLine, JOYPAD_SWITCH))
+				ARGS_JOYPAD = true;
+#endif
 		}
 		cmdLine++;
 	}
@@ -613,8 +633,13 @@ int pc_main(int argc, char* argv[])
 		finit
 		fwait
 	}
+#ifdef VERSION_BW1WCI
+	LHRedirectFileAccess();
+#endif
 	LHClearFPUExceptions(_EM_ZERODIVIDE | _EM_OVERFLOW);
-#if !defined(VERSION_BW1W100) && !defined(VERSION_BW1W110)
+#ifdef VERSION_BW1WCI
+	LHNetSetProfileSubtype("CI");
+#elif !defined(VERSION_BW1W100) && !defined(VERSION_BW1W110)
 	LoadConditionTemplate("Online Maps\\ConditionTemplate.txt");
 #endif
 	SetFPU();
@@ -632,20 +657,64 @@ int pc_main(int argc, char* argv[])
 	DirectXSetupGetVersion(&version, &revision);
 	if (version < DIRECTX_VERSION_REQUIRED)
 	{
+#ifdef VERSION_BW1WCI
+		ignore_mouse_thread = true;
+#else
 		LHTerminate();
+#endif
 		MessageBoxA(NULL, "You need DirectX 7 or greater to play Black & White.", "Error", MB_SYSTEMMODAL);
+#ifdef VERSION_BW1WCI
+		LHTerminate();
+#endif
 		PostQuitMessage(0);
 		return 0;
 	}
 
+#ifdef VERSION_BW1WCI
+	char            logFile[32];
+	unsigned long   size = sizeof(logFile);
+	bool            installed = true;
+	LH_REG_KEY_TYPE oldKey = LHRegistryGetCurrentKey();
+	LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_LOCAL_MACHINE);
+	if (RegistryRetrieveString(BW_UNINSTALL_REGISTRY_KEY, "LogFile", logFile, &size) != LH_OK)
+		installed = false;
+	if (LHOSFile::Exists(BW_EXE_PATH) != LH_FILE_RESULT_OK)
+		installed = false;
+	if (LHOSFile::Exists(BW_MESHES_PATH) != LH_FILE_RESULT_OK)
+		installed = false;
+	if (!installed)
+	{
+		ignore_mouse_thread = true;
+		MessageBoxA(NULL, "You must have Black & White installed to play Creature Isle.", "Error", MB_SYSTEMMODAL);
+		LHTerminate();
+		PostQuitMessage(0);
+		return 0;
+	}
+	LHRegistrySetCurrentKey(oldKey);
+#endif
+
 	if (start_system() == 0)
 	{
-#ifdef VERSION_BW1W110
+#if defined(VERSION_BW1W100) || defined(VERSION_BW1WCI)
+		DWORD startTime = timeGetTime();
+#ifdef VERSION_BW1WCI
+		if (!ARGS_NOLOADMUSIC)
+#endif
+			while (!FindGameCD())
+			{
+				Sleep(CD_RETRY_MS);
+				if (timeGetTime() - startTime >= CD_TIMEOUT_MS)
+				{
+					PostQuitMessage(0);
+					return 0;
+				}
+			}
+#elif defined(VERSION_BW1W110)
 		timeGetTime();
 		if (!ARGS_NOLOADMUSIC)
 			FindGameCD();
 #endif
-		SetWindowTextA(LHSystem::GetScreen().MsWindowHandle, "Black & White");
+		SetWindowTextA(LHSystem::GetScreen().MsWindowHandle, GAME_WINDOW_TITLE);
 		InitialiseStartup();
 		SetFPU();
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
@@ -654,6 +723,10 @@ int pc_main(int argc, char* argv[])
 #endif
 		slim::TbIME::DisableDefaultIme(LHSystem::GetScreen().MsWindowHandle);
 		PlayLogoScreens();
+#ifdef VERSION_BW1W130
+		Report3D("Initialise Glove\n");
+		LHSys.InitialiseGlove();
+#endif
 		LHResetFPU();
 		Report3D("InitialiseAudio\n");
 		GGlobal::Global.InitialiseAudio();
@@ -689,7 +762,7 @@ int pc_main(int argc, char* argv[])
 				if (LHSocket::InitFlag)
 				{
 					DoCitadelMultiplayer();
-#if !defined(VERSION_BW1W100) && !defined(VERSION_BW1W110)
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 					QuittingMultiplayerGame = true;
 					BWGameSpy::Instance.LeaveGameChannel();
 					QuittingMultiplayerGame = false;
@@ -740,6 +813,9 @@ int pc_main(int argc, char* argv[])
 		}
 		FrontEnd::Close();
 		GGame::g_game->CloseOneTimeOnly();
+#ifdef VERSION_BW1W130
+		LHSys.CloseGlove();
+#endif
 	}
 	free_system();
 	return 0;
@@ -783,36 +859,38 @@ LH_ASSERT_RETURN FullScreenAssertFunction(char* text, char* file, uint16_t line,
 		int y = ASSERT_TEXT_TOP;
 		int height = Fonts[FONT_SIZE_MEDIUM].Height;
 		ResetRenderFPU(false);
-		if (LHSystem::GetScreen().Lock(0))
+		if (!LHSystem::GetScreen().Lock(0))
+		{
+			char header[128];
+			sprintf(header, "%s (%d)", file, line);
+			LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length(header), y + height, 0);
+			Fonts[FONT_SIZE_MEDIUM].Mess(header, 0, y, &green, &black, FONT_NO_CURSOR);
+			y += height;
+			LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_SMALL].Length(text), y + height, 0);
+			Fonts[FONT_SIZE_SMALL].Mess(text, 0, y, &green, &black, FONT_NO_CURSOR);
+			y += height;
+			LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("ESC - continue"), y + height, 0);
+			Fonts[FONT_SIZE_MEDIUM].Mess("ESC - continue", 0, y, &white, &black, FONT_NO_CURSOR);
+			y += height;
+			LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("I - ignore this assert"), y + height, 0);
+			Fonts[FONT_SIZE_MEDIUM].Mess("I - ignore this assert", 0, y, &white, &black, FONT_NO_CURSOR);
+			y += height;
+			LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("D - debug"), y + height, 0);
+			Fonts[FONT_SIZE_MEDIUM].Mess("D - debug", 0, y, &white, &black, FONT_NO_CURSOR);
+			y += height;
+			LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("N - no asserts"), y + height, 0);
+			Fonts[FONT_SIZE_MEDIUM].Mess("N - no asserts", 0, y, &white, &black, FONT_NO_CURSOR);
+			y += height;
+			LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("R - reminders only"), y + height, 0);
+			Fonts[FONT_SIZE_MEDIUM].Mess("R - reminders only", 0, y, &white, &black, FONT_NO_CURSOR);
+			y += height;
+			LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("X - exit"), y + height, 0);
+			Fonts[FONT_SIZE_MEDIUM].Mess("X - exit", 0, y, &white, &black, FONT_NO_CURSOR);
+			LHSystem::GetScreen().Unlock();
+			LHSystem::GetScreen().Flip(0);
+		}
+		else
 			return LH_ASSERT_RETURN_DEBUG;
-
-		char header[128];
-		sprintf(header, "%s (%d)", file, line);
-		LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length(header), y + height, 0);
-		Fonts[FONT_SIZE_MEDIUM].Mess(header, 0, y, &green, &black, FONT_NO_CURSOR);
-		y += height;
-		LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_SMALL].Length(text), y + height, 0);
-		Fonts[FONT_SIZE_SMALL].Mess(text, 0, y, &green, &black, FONT_NO_CURSOR);
-		y += height;
-		LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("ESC - continue"), y + height, 0);
-		Fonts[FONT_SIZE_MEDIUM].Mess("ESC - continue", 0, y, &white, &black, FONT_NO_CURSOR);
-		y += height;
-		LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("I - ignore this assert"), y + height, 0);
-		Fonts[FONT_SIZE_MEDIUM].Mess("I - ignore this assert", 0, y, &white, &black, FONT_NO_CURSOR);
-		y += height;
-		LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("D - debug"), y + height, 0);
-		Fonts[FONT_SIZE_MEDIUM].Mess("D - debug", 0, y, &white, &black, FONT_NO_CURSOR);
-		y += height;
-		LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("N - no asserts"), y + height, 0);
-		Fonts[FONT_SIZE_MEDIUM].Mess("N - no asserts", 0, y, &white, &black, FONT_NO_CURSOR);
-		y += height;
-		LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("R - reminders only"), y + height, 0);
-		Fonts[FONT_SIZE_MEDIUM].Mess("R - reminders only", 0, y, &white, &black, FONT_NO_CURSOR);
-		y += height;
-		LH3DVideo::RectFill(0, y, Fonts[FONT_SIZE_MEDIUM].Length("X - exit"), y + height, 0);
-		Fonts[FONT_SIZE_MEDIUM].Mess("X - exit", 0, y, &white, &black, FONT_NO_CURSOR);
-		LHSystem::GetScreen().Unlock();
-		LHSystem::GetScreen().Flip(0);
 
 		while (true)
 		{
@@ -1017,27 +1095,76 @@ bool32_t SkipLogoPressed()
 	return false;
 }
 
+#ifdef VERSION_BW1WCI
+void ConvertLogoScanline(uint16_t* source, uint8_t* dest, int width)
+{
+	if (LH3DTexture::g_b_use_565)
+	{
+		for (int x = 0; x < width; ++x, ++source)
+		{
+			dest[x * LOGO_PIXEL_BYTES + 2] += (*source & LOGO_BLUE_MASK) << 3;
+			dest[x * LOGO_PIXEL_BYTES + 1] += (*source >> 3) & LOGO_CHANNEL_MASK;
+			dest[x * LOGO_PIXEL_BYTES] += (*source >> 8) & LOGO_CHANNEL_MASK;
+		}
+	}
+	else
+	{
+		for (int x = 0; x < width; ++x, ++source)
+		{
+			dest[x * LOGO_PIXEL_BYTES] = *source << 3;
+			dest[x * LOGO_PIXEL_BYTES + 1] = (*source >> 2) & LOGO_CHANNEL_MASK;
+			dest[x * LOGO_PIXEL_BYTES + 2] = (*source >> 7) & LOGO_CHANNEL_MASK;
+		}
+	}
+	if (LHSystem::GetScreen().Width() < width)
+	{
+		for (int x = 0; x < width - 1; ++x)
+		{
+			dest[x * LOGO_PIXEL_BYTES] = (dest[x * LOGO_PIXEL_BYTES] + dest[(x + 1) * LOGO_PIXEL_BYTES]) >> 1;
+			dest[x * LOGO_PIXEL_BYTES + 1] =
+				(dest[x * LOGO_PIXEL_BYTES + 1] + dest[(x + 1) * LOGO_PIXEL_BYTES + 1]) >> 1;
+			dest[x * LOGO_PIXEL_BYTES + 2] =
+				(dest[x * LOGO_PIXEL_BYTES + 2] + dest[(x + 1) * LOGO_PIXEL_BYTES + 2]) >> 1;
+		}
+	}
+}
+#endif
+
 void PlayLogoScreens()
 {
 	char filename[256];
-	if (!CDFound || (sprintf(filename, "%c:\\logo.bik", g_GameDriveCharacter), LHOSFile::Exists(filename)))
-		strcpy(filename, ".\\data\\logo.bik");
+#ifdef VERSION_BW1WCI
+	if (CDFound && (sprintf(filename, LOGO_CD_PATH "1.jpg", g_GameDriveCharacter),
+	                LHOSFile::Exists(filename) == LH_FILE_RESULT_OK))
+		sprintf(filename, LOGO_CD_PATH, g_GameDriveCharacter);
+	else
+		strcpy(filename, LOGO_PATH);
+#else
+	if (!CDFound || (sprintf(filename, LOGO_CD_PATH, g_GameDriveCharacter), LHOSFile::Exists(filename)))
+		strcpy(filename, LOGO_PATH);
 	if (LHOSFile::Exists(filename))
 		return;
+#endif
 
 	InputReset();
-	int       video = 1;
+	int video = 1;
+#ifndef VERSION_BW1WCI
 	LH3DColor colour;
 	colour.b = LH3D_COLOR_CHANNEL_MAX;
 	colour.g = LH3D_COLOR_CHANNEL_MAX;
 	colour.r = LH3D_COLOR_CHANNEL_MAX;
+#endif
 	do
 	{
 		LHVideoPlayer* player = NEW(960) LHVideoPlayer;
 		player->Init(filename, true, false);
+#ifdef VERSION_BW1WCI
+		player->CurrentFrame = video;
+#else
 		player->CurrentFrame = -1;
 		if (player->Bink)
 			BinkGoto(player->Bink, video, 0);
+#endif
 		player->UnpackNextFrame();
 		LH3DRender::StartFrame();
 		player->CopyToTextures();
@@ -1078,19 +1205,110 @@ void PlayLogoScreens()
 				switch (++state)
 				{
 				case LOGO_FADE_HOLD:
+#ifdef VERSION_BW1W100
+					fade.SetDestination(2.0f, 4.7f);
+#else
 					fade.SetDestination(2.0f, 1.7f);
+#endif
 					break;
 				default:
 					fade.SetDestination(0.0f, 1.1f);
 					break;
 				}
 			}
+#ifdef VERSION_BW1WCI
+			if (!LH3DTexture::g_b_use_low_res)
+			{
+				LH3DColor colour(LH3D_COLOR_CHANNEL_MAX, LH3D_COLOR_CHANNEL_MAX, LH3D_COLOR_CHANNEL_MAX, alpha);
+				player->DoDrawToScreen(colour, -1, -1, LHSystem::GetScreen().Width(), LHSystem::GetScreen().Height(),
+				                       false, false);
+			}
+#else
 			colour.a = alpha;
 			player->DoDrawToScreen(colour, -1, -1, LHSystem::GetScreen().Width(), LHSystem::GetScreen().Height(), false,
 			                       false);
+#endif
 			g_enable_callbacks = false;
 			LH3DRender::FinishFrame();
 			g_enable_callbacks = true;
+#ifdef VERSION_BW1WCI
+			if (LH3DTexture::g_b_use_low_res)
+			{
+				LHScreen&      screen = LHSystem::GetScreen();
+				DDSURFACEDESC2 desc;
+				memset(&desc, 0, sizeof(desc));
+				desc.dwSize = sizeof(desc);
+				screen.GetBackSurface()->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_NOSYSLOCK | DDLOCK_WRITEONLY, NULL);
+				int depth = screen.Depth();
+				int redScale = screen.GetRedScale();
+				int greenScale = screen.GetGreenScale();
+				int blueScale = screen.GetBlueScale();
+				int redShift = screen.GetRedShift();
+				int greenShift = screen.GetGreenShift();
+				int blueShift = screen.GetBlueShift();
+				if (desc.lpSurface)
+				{
+					uint8_t row[LOGO_MAX_WIDTH * LOGO_PIXEL_BYTES];
+					uint8_t nextRow[LOGO_MAX_WIDTH * LOGO_PIXEL_BYTES];
+					memset(row, 0, sizeof(row));
+					memset(nextRow, 0, sizeof(nextRow));
+					for (int y = 0; y < screen.Height(); ++y)
+					{
+						int sourceY = player->Height * y / screen.Height();
+						ConvertLogoScanline(player->Buffer + player->Width * sourceY, row, player->Width);
+						if (screen.Height() < player->Height && sourceY < player->Height - 1)
+						{
+							ConvertLogoScanline(player->Buffer + player->Width * (sourceY + 1), nextRow, player->Width);
+							for (int i = 0; i < player->Width * LOGO_PIXEL_BYTES; ++i)
+								row[i] = (row[i] + nextRow[i]) >> 1;
+						}
+						for (int channel = 0; channel < player->Width * LOGO_PIXEL_BYTES; ++channel)
+							row[channel] = row[channel] * alpha >> 8;
+
+						int step = (player->Width << LOGO_FRACTION_BITS) / screen.Width();
+						int sourceX = 0;
+						if (depth == LOGO_SCREEN_DEPTH_24)
+						{
+							uint8_t* dest = (uint8_t*)desc.lpSurface + y * desc.lPitch;
+							for (int x = 0; x < screen.Width(); ++x)
+							{
+								int offset = (sourceX >> LOGO_FRACTION_BITS) * LOGO_PIXEL_BYTES;
+								*dest++ = row[offset];
+								*dest++ = row[offset + 1];
+								*dest++ = row[offset + 2];
+								sourceX += step;
+							}
+						}
+						else if (depth == LOGO_SCREEN_DEPTH_32)
+						{
+							uint8_t* dest = (uint8_t*)desc.lpSurface + y * desc.lPitch;
+							for (int x = 0; x < screen.Width(); ++x)
+							{
+								int offset = (sourceX >> LOGO_FRACTION_BITS) * LOGO_PIXEL_BYTES;
+								*dest++ = row[offset];
+								*dest++ = row[offset + 1];
+								*dest++ = row[offset + 2];
+								++dest;
+								sourceX += step;
+							}
+						}
+						else
+						{
+							uint16_t* dest = (uint16_t*)desc.lpSurface + y * (desc.lPitch / 2);
+							for (int x = 0; x < screen.Width(); ++x)
+							{
+								int offset = (sourceX >> LOGO_FRACTION_BITS) * LOGO_PIXEL_BYTES;
+								*dest++ = ((row[offset + 2] >> redScale) << redShift) |
+								          ((row[offset + 1] >> greenScale) << greenShift) |
+								          ((row[offset] >> blueScale) << blueShift);
+								sourceX += step;
+							}
+						}
+					}
+				}
+				screen.GetBackSurface()->Unlock(NULL);
+			}
+#endif
 			LHSystem::GetScreen().Flip(1);
 		} while (state < LOGO_FADE_DONE);
 		player->Close();
@@ -1252,7 +1470,9 @@ int start_system()
 	if (LHSys.screen.GetAvailableVidMem() < LOW_RES_VIDEO_MEMORY)
 		LH3DTexture::g_b_use_low_res = true;
 	LHSys.screen.SetFullscreenMode(true);
-	g_b_p4_improvement = true;
+#ifndef VERSION_BW1W100
+	P4_ACTIVATED = true;
+#endif
 	if (LHSys.screen.Open(screenWidth, screenHeight, screenDepth))
 	{
 		LHSys.SetTerminate();
