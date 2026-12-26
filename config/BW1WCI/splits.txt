@@ -3657,7 +3657,7 @@ Lionhead/LH3DLib/development/LH3DP3.cpp:
 
 Lionhead/LHDLL/ver1.0/LHDLL.cpp:
 	.text       start:0x007C5170 end:0x007C6CC0
-	.text$x     start:0x008D1630 end:0x008D1648 align:4
+	.text$x     start:0x008D1630 end:0x008D1648 align:16
 	.rdata      start:0x00A0EB54 end:0x00A0EB5C
 	.xdata$x    start:0x00A2CDD8 end:0x00A2CE00 align:4
 	.CRT$XCU    start:0x00A374C0 end:0x00A374C8 align:4
