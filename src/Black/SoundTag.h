@@ -20,23 +20,24 @@ class SoundTag : public LocalBase
 {
 public:
 	LHListNode<SoundTag> next;
-	GameThingWithPos*    AttachedThing;
-	LHPoint              Pos;
-	LHPoint              Offset;
-	uint32_t             Sample;
-	uint32_t             BankIndex;
-	bool                 Follow;
-	bool32_t             IsAtmospheric;
-	uint32_t             PlayType;
-	uint32_t             LoopCount;
-	bool32_t             Doppler;
-	bool32_t             Positional;
-	bool32_t             Delay;
-	bool32_t             Active;
-	uint16_t             TurnsElapsed;
 
-	// Override methods
+private:
+	GameThingWithPos* AttachedThing;
+	LHPoint           Pos;
+	LHPoint           Offset;
+	uint32_t          Sample;
+	uint32_t          BankIndex;
+	bool              Follow;
+	bool32_t          IsAtmospheric;
+	uint32_t          PlayType;
+	uint32_t          LoopCount;
+	bool32_t          Doppler;
+	bool32_t          Positional;
+	bool32_t          Delay;
+	bool32_t          Active;
+	uint16_t          TurnsElapsed;
 
+public:
 	// BW1W120 0071e5a0 BW1M119 0151c1b0
 	virtual ~SoundTag();
 	// BW1W120 0071ecb0 BW1M119 0151b5d0
@@ -85,8 +86,6 @@ public:
 	// BW1W120 0071e460 BW1M119 0151c3d0
 	SoundTag(const LHPoint& pos, unsigned long sample, bool follow, unsigned long play_type, unsigned long loop_count,
 	         bool32_t doppler, bool32_t positional, ATMOS_TYPE atmos_type, bool32_t delay);
-
-	// Non-virtual methods
 
 	// BW1W120 0071e4f0 BW1M119 010a21f0
 	void Set(GameThingWithPos* thing, const LHPoint& pos, const LHPoint& offset, unsigned long sample, bool follow,
