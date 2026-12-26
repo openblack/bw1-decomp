@@ -557,7 +557,7 @@ Black/CreatureAttitudeToCreature.cpp:
 	.text       start:0x004C4C10 end:0x004C4FE0
 	.rdata      start:0x008CF35C end:0x008CF370
 	.CRT$XCU    start:0x009C63CC end:0x009C63D8 align:4
-	.data       start:0x009D9770 end:0x009D97A0
+	.data       start:0x009D9770 end:0x009D979F
 	.bss        start:0x00C82648 end:0x00C82650
 
 Black/CreatureDecision.cpp:
@@ -570,7 +570,7 @@ Black/CreatureDevelopment.cpp:
 	.text       start:0x004C5530 end:0x004C5F90
 	.rdata      start:0x008CF380 end:0x008CF390
 	.CRT$XCU    start:0x009C63E4 end:0x009C63F4 align:4
-	.data       start:0x009D97A0 end:0x009D97C8
+	.data       start:0x009D97A0 end:0x009D97C8 align:4
 	.bss        start:0x00C82658 end:0x00C82820
 
 Black/CreatureDirectControl.cpp:
@@ -638,7 +638,7 @@ Black/CreatureLook.cpp:
 	.rdata      start:0x008CF85C end:0x008CF89C
 	.rdata$r    start:0x009AA270 end:0x009AA2BC
 	.CRT$XCU    start:0x009C645C end:0x009C6468 align:4
-	.data       start:0x009DD7E8 end:0x009DD830
+	.data       start:0x009DD7E8 end:0x009DD82D
 	.bss        start:0x00C82F38 end:0x00C82F40
 
 Black/CreatureMental.cpp:
@@ -646,7 +646,7 @@ Black/CreatureMental.cpp:
 	.rdata      start:0x008CF89C end:0x008CF928
 	.rdata$r    start:0x009AA2C0 end:0x009AA3FC
 	.CRT$XCU    start:0x009C6468 end:0x009C6474 align:4
-	.data       start:0x009DD830 end:0x009DD8C0
+	.data       start:0x009DD830 end:0x009DD8C0 align:8
 	.bss        start:0x00C82F40 end:0x00C82F60
 
 Black/CreatureMentalActionTests.cpp:
@@ -1023,17 +1023,17 @@ Black/DialogBoxKeyBinding.cpp:
 Black/DialogBoxMain.cpp:
 	.text       start:0x005133A0 end:0x005137C0
 	.rdata      start:0x008D85C4 end:0x008D85F4
-	.rdata$r    start:0x009AB92C end:0x009AB9A8
+	.rdata$r    start:0x009AB92C end:0x009AB9A4
 	.CRT$XCU    start:0x009C6748 end:0x009C674C align:4
-	.data       start:0x00BE8C70 end:0x00BE8CAC
+	.data       start:0x00BE8C70 end:0x00BE8CAA
 	.bss        start:0x00CC6258 end:0x00CC62A4
 
 Black/DialogBoxOptions.cpp:
 	.text       start:0x005137C0 end:0x00515990
 	.rdata      start:0x008D85F4 end:0x008D8694
-	.rdata$r    start:0x009AB9A8 end:0x009ABA94
+	.rdata$r    start:0x009AB9A8 end:0x009ABA94 align:8
 	.CRT$XCU    start:0x009C674C end:0x009C6758 align:4
-	.data       start:0x00BE8CAC end:0x00BE8DF0
+	.data       start:0x00BE8CAC end:0x00BE8DF0 align:4
 	.bss        start:0x00CC62A4 end:0x00CC62C0
 
 Black/DialogBoxSaveMessage.cpp:
@@ -2066,7 +2066,7 @@ Black/MorphableObject.cpp:
 	.text       start:0x00617090 end:0x0061A110
 	.rdata      start:0x00930690 end:0x009306A8
 	.CRT$XCU    start:0x009C6F58 end:0x009C6F64 align:4
-	.data       start:0x00BF42D0 end:0x00BF456C
+	.data       start:0x00BF42D0 end:0x00BF456B
 	.bss        start:0x00D3EEFC end:0x00D3F00C
 
 Black/Mouse.cpp:
@@ -2076,7 +2076,7 @@ Black/Mouse.cpp:
 Black/MPFEAlexDialog.cpp:
 	.text       start:0x0061A640 end:0x00622470
 	.CRT$XCU    start:0x009C6F68 end:0x009C6F70 align:4
-	.data       start:0x00BF456C end:0x00BF4668
+	.data       start:0x00BF456C end:0x00BF4668 align:4
 	.bss        start:0x00D3F00C end:0x00D3F030
 
 Black/MPFEChannelData.cpp:
@@ -3145,13 +3145,13 @@ Black/StoragePit.cpp:
 Black/Stream.cpp:
 	.text       start:0x00733A70 end:0x007346E0
 	.CRT$XCU    start:0x009C7880 end:0x009C7884 align:4
-	.data       start:0x00C22A3C end:0x00C22A98
+	.data       start:0x00C22A3C end:0x00C22A95
 	.bss        start:0x00DA09FC end:0x00DA0A10
 
 Black/StreetLantern.cpp:
 	.text       start:0x007346E0 end:0x00734D90
 	.CRT$XCU    start:0x009C7884 end:0x009C7888 align:4
-	.data       start:0x00C22A98 end:0x00C22ABC
+	.data       start:0x00C22A98 end:0x00C22ABC align:4
 	.bss        start:0x00DA0A10 end:0x00DA0A18
 
 Black/StreetLight.cpp:
@@ -3239,14 +3239,14 @@ Black/TownSpellIcon.cpp:
 Black/TownStats.cpp:
 	.text       start:0x007491F0 end:0x00749CD0
 	.CRT$XCU    start:0x009C7914 end:0x009C7918 align:4
-	.data       start:0x00C22F28 end:0x00C22FA0
+	.data       start:0x00C22F28 end:0x00C22F9E
 
 Black/Tree.cpp:
 	.text       start:0x00749CD0 end:0x0074C830
 	.rdata      start:0x0099A10C end:0x0099A184
 	.rdata$r    start:0x009B9C78 end:0x009B9CCC
 	.CRT$XCU    start:0x009C7918 end:0x009C7928 align:4
-	.data       start:0x00C22FA0 end:0x00C22FDC
+	.data       start:0x00C22FA0 end:0x00C22FDC align:4
 	.bss        start:0x00DA39C8 end:0x00DA57A0
 
 Black/TribeInfo.cpp:
@@ -3293,14 +3293,14 @@ Black/VillagerChild.cpp:
 	.text       start:0x00757890 end:0x00758150
 	.rdata      start:0x0099A934 end:0x0099A940
 	.CRT$XCU    start:0x009C797C end:0x009C7984 align:4
-	.data       start:0x00C236E0 end:0x00C23704
+	.data       start:0x00C236E0 end:0x00C23702
 	.bss        start:0x00DB9DD4 end:0x00DB9DD8
 
 Black/VillagerCivic.cpp:
 	.text       start:0x00758150 end:0x00759840
 	.rdata      start:0x0099A940 end:0x0099A950
 	.CRT$XCU    start:0x009C7984 end:0x009C7990 align:4
-	.data       start:0x00C23704 end:0x00C2372C
+	.data       start:0x00C23704 end:0x00C2372C align:4
 	.bss        start:0x00DB9DD8 end:0x00DB9DF4
 
 Black/VillagerDance.cpp:
