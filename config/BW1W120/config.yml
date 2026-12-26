@@ -245,9 +245,11 @@ block_relocations:
   - source: 0x00C302DC
 # The country code "DEC\0" in getqloc's locale tables reads as 0x00434544, inside LoadIt<GFurnitureInfo>.
   - source: 0x00C30B04
-# LHSystem's IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
+# LHUtils' IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
   - source: 0x00C30F74
     end: 0x00C31176
+# LHKeyBoard's LHKeyToAsciiTable: '\\' between zeros reads as a code address.
+  - source: 0x00C31280
 # The "hee\0" of LHScreen's "banshee" reads as an address inside CPDesire::GetChildIndex.
   - source: 0x00C3137C
 # The script keyword "..._DEPTH" ends in "PTH\0", which reads as 0x00485450, inside LH3DCreature::StateSwitch.
@@ -3727,28 +3729,28 @@ add_relocations:
 # LHSelfMod's span loops read the table after LH_MOD_ALT (dtk misses these displacements).
   - source: 0x00FC130C
     type: x86_abs32
-    target: 'lbl_009A1622'
-    addend: 0x16
+    target: '?LH_MOD_ALT@@3GB'
+    addend: 0x18
   - source: 0x00FC1398
     type: x86_abs32
-    target: 'lbl_009A1622'
-    addend: 0x16
+    target: '?LH_MOD_ALT@@3GB'
+    addend: 0x18
   - source: 0x00FC14B8
     type: x86_abs32
-    target: 'lbl_009A1622'
-    addend: 0x16
+    target: '?LH_MOD_ALT@@3GB'
+    addend: 0x18
   - source: 0x00FC1548
     type: x86_abs32
-    target: 'lbl_009A1622'
-    addend: 0x16
+    target: '?LH_MOD_ALT@@3GB'
+    addend: 0x18
   - source: 0x00FC1814
     type: x86_abs32
-    target: 'lbl_009A1622'
-    addend: 0x16
+    target: '?LH_MOD_ALT@@3GB'
+    addend: 0x18
   - source: 0x00FC18A4
     type: x86_abs32
-    target: 'lbl_009A1622'
-    addend: 0x16
+    target: '?LH_MOD_ALT@@3GB'
+    addend: 0x18
 common_symbols:
   - '__setjmpexused'
   - '?_Stinit@?1??_Init@?$basic_filebuf@GU?$char_traits@G@std@@@std@@IAEXPAU_iobuf@@W4_Initfl@23@@Z@4HA'

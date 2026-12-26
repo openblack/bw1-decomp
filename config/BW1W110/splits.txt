@@ -4629,24 +4629,35 @@ lib/libcmt/setmode.obj:
 lib/libcmt/constpow.obj:
 	.data       start:0x00C1FB00 end:0x00C1FDBC align:1
 
-Lionhead/LHLib/ver5.0/LHSystem.cpp:
+Lionhead/LHLib/ver5.0/LHUtils.cpp:
 	.text       start:0x007CB220 end:0x007CB5C0 align:16
 	.data       start:0x00C1FDBC end:0x00C1FFF2
 	.bss        start:0x00E72F40 end:0x00E73A04 align:4
 
-Lionhead/LHLib/ver5.0/LHWin.cpp:
-	.text       start:0x007CB5C0 end:0x007CCC10
-	.text$x     start:0x008977F0 end:0x00897840 align:16
-	.rdata      start:0x0099151C end:0x00991528
-	.xdata$x    start:0x009AE240 end:0x009AE290 align:4
+Lionhead/LHLib/ver5.0/LHSystem.cpp:
+	.text       start:0x007CB5C0 end:0x007CB6F0
+	.text$x     start:0x008977F0 end:0x00897810 align:16
+	.xdata$x    start:0x009AE240 end:0x009AE268 align:4
 	.CRT$XCU    start:0x009B74B0 end:0x009B74B4 align:4
-	.data       start:0x00C1FFF4 end:0x00C2017C
-	.bss        start:0x00E73A08 end:0x00E7AAF8 align:8
+	.bss        start:0x00E73A08 end:0x00E7AA84 align:8
+
+Lionhead/LHLib/ver5.0/LHWin.cpp:
+	.text       start:0x007CB6F0 end:0x007CC8C0
+	.text$x     start:0x00897810 end:0x00897840 align:16
+	.xdata$x    start:0x009AE268 end:0x009AE290 align:4
+	.data       start:0x00C1FFF4 end:0x00C2007C
+	.bss        start:0x00E7AA88 end:0x00E7AAD8 align:8
+
+Lionhead/LHLib/ver5.0/LHKeyBoard.cpp:
+	.text       start:0x007CC8C0 end:0x007CCC10
+	.rdata      start:0x0099151C end:0x00991522
+	.data       start:0x00C2007C end:0x00C2017C
+	.bss        start:0x00E7AAD8 end:0x00E7AAF8 align:8
 
 Lionhead/LHLib/ver5.0/LHScreen.cpp:
 	.text       start:0x007CCC10 end:0x007CED00
-	.text$x     start:0x00897840 end:0x00897860 align:4
-	.rdata      start:0x00991528 end:0x00991530
+	.text$x     start:0x00897840 end:0x00897860 align:16
+	.rdata      start:0x00991528 end:0x00991530 align:8
 	.xdata$x    start:0x009AE290 end:0x009AE2B8 align:4
 	.CRT$XCU    start:0x009B74B4 end:0x009B74B8 align:4
 	.data       start:0x00C2017C end:0x00C22E0C
