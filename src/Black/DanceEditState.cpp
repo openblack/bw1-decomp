@@ -4,9 +4,9 @@
 #include "GroupBehaviour.h"
 
 // BW1W120 0050cca0 BW1M119 null
-void fn_0050CCA0();
+void UnreferencedEmptyDanceEditFunction1();
 // BW1W120 0050ccb0 BW1M119 null
-void fn_0050CCB0();
+void UnreferencedEmptyDanceEditFunction2();
 
 DanceEditState::DanceEditState() {}
 
@@ -14,9 +14,9 @@ DanceEditState::~DanceEditState() {}
 
 void DanceEditState::ToBeDeleted(bool32_t delete_now) {}
 
-void fn_0050CCA0() {}
+void UnreferencedEmptyDanceEditFunction1() {}
 
-void fn_0050CCB0() {}
+void UnreferencedEmptyDanceEditFunction2() {}
 
 void DanceEditState::UpdateEveryRender() {}
 
