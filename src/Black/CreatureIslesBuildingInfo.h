@@ -15,7 +15,7 @@ public:
 
 	// Static data
 
-	// BW1WCI 00cfa098 BW1MCI119 null
+	// BW1WCI 00cfa098 BW1MCI119 01c56fc0
 	static GCreatureIslesBuldingsInfo Infos[CREATURE_ISLES_BUILDINGS_INFO_LAST];
 
 	// Static methods

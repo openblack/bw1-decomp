@@ -78,9 +78,9 @@ public:
 
 	// Static data
 
-	// BW1WCI 00cfa2f8 BW1MCI119 null
+	// BW1WCI 00cfa2f8 BW1MCI119 01c57218
 	static CreatureIslesBuilding* First;
-	// BW1WCI 00cfa2f4 BW1MCI119 null
+	// BW1WCI 00cfa2f4 BW1MCI119 01c5721c
 	static LH3DObject* TotemObject;
 
 	// Override methods

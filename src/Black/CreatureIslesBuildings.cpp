@@ -29,7 +29,7 @@ LH3DObject*            CreatureIslesBuilding::TotemObject;
 
 GCreatureIslesBuldingsInfo GCreatureIslesBuldingsInfo::Infos[CREATURE_ISLES_BUILDINGS_INFO_LAST];
 
-// BW1WCI 00a4d66c BW1MCI119 null
+// BW1WCI 00a4d66c BW1MCI119 01a53820
 static MESH_LIST TotemMeshes[DOJO_TOTEM_COUNT] = {
 	MSH_B_DOJO_COW,        //
 	MSH_B_DOJO_WOLF,       //
