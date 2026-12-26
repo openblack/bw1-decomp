@@ -197,24 +197,24 @@ Black/AudioAnalyse.cpp:
 Black/AudioAtmos.cpp:
 	.text       start:0x00422ED0 end:0x00423130
 	.rdata      start:0x00803B80 end:0x00803B90
-	.data       start:0x008F9D98 end:0x008FA0F0
+	.data       start:0x008F9D98 end:0x008FA0ED
 
 Black/AudioMusicThing.cpp:
 	.text       start:0x00423130 end:0x00423C10
 	.rdata      start:0x00803B90 end:0x00803C90
 	.rdata$r    start:0x008DBD98 end:0x008DBDE4 align:8
-	.data       start:0x008FA0F0 end:0x008FA148
+	.data       start:0x008FA0F0 end:0x008FA145 align:8
 
 Black/AudioSFX.cpp:
 	.text       start:0x00423C10 end:0x00424500
 	.CRT$XCU    start:0x008F60AC end:0x008F60B0 align:4
-	.data       start:0x008FA148 end:0x008FA2AC
+	.data       start:0x008FA148 end:0x008FA2AA align:4
 	.bss        start:0x00B77A28 end:0x00B77A2C
 
 Black/audiotag.cpp:
 	.text       start:0x00424500 end:0x004250F0
 	.rdata      start:0x00803C90 end:0x00803C94
-	.data       start:0x008FA2AC end:0x008FA370
+	.data       start:0x008FA2AC end:0x008FA370 align:4
 	.bss        start:0x00B77A2C end:0x00B79C38
 
 Black/Balance.cpp:
@@ -510,14 +510,14 @@ Black/CreatureDecideAction.cpp:
 	.text       start:0x004AB8B0 end:0x004ABBE0
 	.rdata      start:0x0080E1F4 end:0x0080E208
 	.CRT$XCU    start:0x008F625C end:0x008F6264 align:4
-	.data       start:0x00907DEC end:0x00907E14
+	.data       start:0x00907DEC end:0x00907E13
 	.bss        start:0x00BA3478 end:0x00BA39A0
 
 Black/CreatureAnimInfo.cpp:
 	.text       start:0x004ABBE0 end:0x004ABEA0
 	.rdata      start:0x0080E208 end:0x0080E214
 	.CRT$XCU    start:0x008F6264 end:0x008F626C align:4
-	.data       start:0x00907E14 end:0x00907E18
+	.data       start:0x00907E14 end:0x00907E18 align:4
 	.bss        start:0x00BA39A0 end:0x00BA39A8
 
 Black/CreatureAttitudeToCreature.cpp:
@@ -587,7 +587,7 @@ Black/CreatureLeash.cpp:
 	.text       start:0x004B1FF0 end:0x004B2AA0
 	.rdata      start:0x0080E664 end:0x0080E678
 	.CRT$XCU    start:0x008F62C0 end:0x008F62C8 align:4
-	.data       start:0x0090B980 end:0x0090B9D0
+	.data       start:0x0090B980 end:0x0090B9CC
 	.bss        start:0x00BA3C7C end:0x00BA3C84
 
 Black/CreatureLessonChooser.cpp:
@@ -595,7 +595,7 @@ Black/CreatureLessonChooser.cpp:
 	.rdata      start:0x0080E678 end:0x0080E6F4
 	.rdata$r    start:0x008DE0A8 end:0x008DE148 align:8
 	.CRT$XCU    start:0x008F62C8 end:0x008F62D0 align:4
-	.data       start:0x0090B9D0 end:0x0090BB38
+	.data       start:0x0090B9D0 end:0x0090BB38 align:8
 	.bss        start:0x00BA3C84 end:0x00BA4298
 
 Black/CreatureLook.cpp:
@@ -625,14 +625,14 @@ Black/CreatureMentalAgenda.cpp:
 	.rdata      start:0x0080E7DC end:0x0080E828
 	.rdata$r    start:0x008DE2D8 end:0x008DE374
 	.CRT$XCU    start:0x008F62E8 end:0x008F62F0 align:4
-	.data       start:0x0090BC10 end:0x0090BC68
+	.data       start:0x0090BC10 end:0x0090BC65
 	.bss        start:0x00BA42C8 end:0x00BA42D0
 
 Black/CreatureMentalAttribute.cpp:
 	.text       start:0x004B6E40 end:0x004B77C0
 	.rdata      start:0x0080E828 end:0x0080E838
 	.CRT$XCU    start:0x008F62F0 end:0x008F62F8 align:4
-	.data       start:0x0090BC68 end:0x00B0CDC0
+	.data       start:0x0090BC68 end:0x00B0CDC0 align:4
 	.bss        start:0x00BA42D0 end:0x00BA4518
 
 Black/CreatureMentalAttributeTest.cpp:
@@ -832,7 +832,7 @@ Black/CreatureSelect.cpp:
 	.text       start:0x004D6E20 end:0x004D6E70
 	.rdata      start:0x008103F8 end:0x00810404
 	.CRT$XCU    start:0x008F641C end:0x008F6424 align:4
-	.data       start:0x00B0EAD4 end:0x00B0EADC
+	.data       start:0x00B0EAD4 end:0x00B0EADB
 	.bss        start:0x00BCEE38 end:0x00BCEE44
 
 Black/CreatureShowLesson.cpp:
@@ -851,7 +851,7 @@ Black/CreatureSpell.cpp:
 	.text       start:0x004D6F40 end:0x004D8320
 	.rdata      start:0x0081041C end:0x00810440
 	.CRT$XCU    start:0x008F6434 end:0x008F643C align:4
-	.data       start:0x00B0EADC end:0x00B0EAF4
+	.data       start:0x00B0EADC end:0x00B0EAF4 align:4
 	.bss        start:0x00BCEE54 end:0x00BCEE60
 
 Black/CreatureSubAction.cpp:
@@ -1198,7 +1198,7 @@ Black/GameArea.cpp:
 	.rdata      start:0x0081D74C end:0x0081D76C
 	.rdata$r    start:0x008E0E08 end:0x008E0E54 align:8
 	.CRT$XCU    start:0x008F662C end:0x008F6630 align:4
-	.data       start:0x00B19A70 end:0x00B19A88
+	.data       start:0x00B19A70 end:0x00B19A87
 	.bss        start:0x00C22D28 end:0x00C22D38
 
 Black/GameInfo.cpp:
@@ -1206,7 +1206,7 @@ Black/GameInfo.cpp:
 	.rdata      start:0x0081D76C end:0x0081D7B4
 	.rdata$r    start:0x008E0E58 end:0x008E0EA4
 	.CRT$XCU    start:0x008F6630 end:0x008F6638 align:4
-	.data       start:0x00B19A88 end:0x00B19AC0
+	.data       start:0x00B19A88 end:0x00B19AC0 align:4
 	.bss        start:0x00C22D38 end:0x00C22D98
 
 Black/GameOSFile.cpp:
@@ -1645,13 +1645,13 @@ Black/IpSpecialDialog.cpp:
 	.rdata      start:0x00868FE4 end:0x00869014
 	.rdata$r    start:0x008E51C0 end:0x008E520C
 	.CRT$XCU    start:0x008F68FC end:0x008F6904 align:4
-	.data       start:0x00B1F8E0 end:0x00B1F92C
+	.data       start:0x00B1F8E0 end:0x00B1F929
 	.bss        start:0x00C39990 end:0x00C39AE8
 
 Black/JCGameBlock.cpp:
 	.text       start:0x0059D970 end:0x0059DD60
 	.CRT$XCU    start:0x008F6904 end:0x008F6908 align:4
-	.data       start:0x00B1F92C end:0x00B1F94C
+	.data       start:0x00B1F92C end:0x00B1F94C align:4
 	.bss        start:0x00C39AE8 end:0x00C3AB08
 
 Black/JCMisc.cpp:
@@ -1781,9 +1781,9 @@ Black/LoadingScreen.cpp:
 
 Black/Lobbybox.cpp:
 	.text       start:0x005B34D0 end:0x005B69D0
-	.rdata      start:0x00869448 end:0x00869478
+	.rdata      start:0x00869448 end:0x00869474
 	.CRT$XCU    start:0x008F69C8 end:0x008F69D0 align:4
-	.data       start:0x00B20868 end:0x00B208F8
+	.data       start:0x00B20868 end:0x00B208F2
 	.bss        start:0x00C529F4 end:0x00C52A00
 
 Black/LocalBase.cpp:
@@ -1791,9 +1791,9 @@ Black/LocalBase.cpp:
 
 Black/logo.cpp:
 	.text       start:0x005B6A20 end:0x005B8120
-	.rdata      start:0x00869478 end:0x008694DC
+	.rdata      start:0x00869478 end:0x008694DC align:8
 	.CRT$XCU    start:0x008F69D0 end:0x008F69E4 align:4
-	.data       start:0x00B208F8 end:0x00B209E4
+	.data       start:0x00B208F8 end:0x00B209E4 align:8
 	.bss        start:0x00C52A00 end:0x00C58BE0
 
 Black/MagicCreatureSpellInfo.cpp:
@@ -2645,7 +2645,7 @@ Black/ScriptCreateOrCall.cpp:
 	.text       start:0x0068B190 end:0x0068DAD0
 	.rdata      start:0x0087931C end:0x00879338
 	.CRT$XCU    start:0x008F6FB0 end:0x008F6FB8 align:4
-	.data       start:0x00B2FB98 end:0x00B30250
+	.data       start:0x00B2FB98 end:0x00B3024B
 	.bss        start:0x00CB6BDC end:0x00CB6BE8
 
 Black/ScriptCreature.cpp:
@@ -2653,7 +2653,7 @@ Black/ScriptCreature.cpp:
 	.rdata      start:0x00879338 end:0x00879374
 	.rdata$r    start:0x008EBF90 end:0x008EBFDC align:8
 	.CRT$XCU    start:0x008F6FB8 end:0x008F6FC4 align:4
-	.data       start:0x00B30250 end:0x00B30578
+	.data       start:0x00B30250 end:0x00B30573 align:8
 	.bss        start:0x00CB6BE8 end:0x00CB6DD4
 
 Black/ScriptDebug.cpp:
@@ -2666,7 +2666,7 @@ Black/ScriptDLL.cpp:
 	.rdata      start:0x00879374 end:0x00879380
 	.rdata$r    start:0x008EBFE0 end:0x008EC044 align:8
 	.CRT$XCU    start:0x008F6FC8 end:0x008F6FCC align:4
-	.data       start:0x00B30578 end:0x00B3078E
+	.data       start:0x00B30578 end:0x00B3078E align:8
 	.bss        start:0x00CB6DE8 end:0x00CB6DEC
 
 Black/ScriptFind.cpp:
@@ -3264,13 +3264,13 @@ Black/VortexSave.cpp:
 	.text       start:0x006FD4F0 end:0x006FDD20
 	.rdata      start:0x008D24E8 end:0x008D25E8
 	.rdata$r    start:0x008ED018 end:0x008ED064
-	.data       start:0x00B4754C end:0x00B47570
+	.data       start:0x00B4754C end:0x00B4756E
 
 Black/WayPoint.cpp:
 	.text       start:0x006FDD20 end:0x006FDF50
 	.rdata      start:0x008D25E8 end:0x008D2AEC
 	.rdata$r    start:0x008ED068 end:0x008ED0BC
-	.data       start:0x00B47570 end:0x00B475BC
+	.data       start:0x00B47570 end:0x00B475BC align:8
 
 Black/Weather.cpp:
 	.text       start:0x006FDF50 end:0x00700C60
