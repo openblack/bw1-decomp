@@ -33,7 +33,7 @@ public:
 	// BW1W120 0066c4b0 BW1M119 inlined
 	void Process();
 	// BW1W120 0066c5c0 BW1M119 null
-	void FUN_0066c5c0();
+	void OnConvertUnstartedAbodesToPlanned();
 	// BW1W120 0066c5e0 BW1M119 0111f6f0
 	void AddStructure(MultiMapFixed* structure);
 	// BW1W120 0066c610 BW1M119 0111f650

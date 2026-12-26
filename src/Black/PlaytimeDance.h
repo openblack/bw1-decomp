@@ -61,7 +61,7 @@ public:
 	// BW1W120 0066c9f0 BW1M119 inlined
 	float GetPriority();
 	// BW1W120 0066cad0 BW1M119 inlined
-	bool32_t fn_0066CAD0();
+	bool32_t OnConvertUnstartedAbodesToPlanned();
 	// BW1W120 0066c9d0 BW1M119 0111f460
 	MultiMapFixed* GetStructure();
 	// BW1W120 0066ca40 BW1M119 0111f300

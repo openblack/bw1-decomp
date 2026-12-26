@@ -52,11 +52,11 @@ void Playtime::Process()
 	}
 }
 
-void Playtime::FUN_0066c5c0()
+void Playtime::OnConvertUnstartedAbodesToPlanned()
 {
 	for (int i = 0; i < PLAYTIME_INFO_LAST; i++)
 	{
-		Elements[i].fn_0066CAD0();
+		Elements[i].OnConvertUnstartedAbodesToPlanned();
 	}
 }
 
@@ -257,7 +257,7 @@ void PlaytimeElement::RemoveStructure(MultiMapFixed* structure)
 	}
 }
 
-bool32_t PlaytimeElement::fn_0066CAD0()
+bool32_t PlaytimeElement::OnConvertUnstartedAbodesToPlanned()
 {
 	return false;
 }

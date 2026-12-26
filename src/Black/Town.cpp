@@ -1083,7 +1083,7 @@ void Town::ConvertUnstartedAbodesToPlanned()
 	}
 	if (playtime != NULL)
 	{
-		playtime->FUN_0066c5c0();
+		playtime->OnConvertUnstartedAbodesToPlanned();
 	}
 }
 
