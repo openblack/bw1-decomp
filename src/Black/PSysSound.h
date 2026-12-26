@@ -32,17 +32,19 @@ public:
 	virtual ~PSysSound();
 	// BW1W120 006d1000 BW1M119 0148f340
 	virtual bool32_t Get3DSoundPos(LHPoint* pos);
+	// BW1W120 006d0f30 BW1M119 0148edc0
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_PSYS_SOUND; }
 	// BW1W120 006d0f40 BW1M119 0148ee00
-	virtual char* GetDebugText();
+	virtual char* GetDebugText() { return "SpellSound:"; }
 	// BW1W120 006d13a0 BW1M119 0148efd0
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 006d14a0 BW1M119 0148ee40
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 006d0f30 BW1M119 0148edc0
-	virtual uint32_t GetSaveType();
 
 	// BW1W120 006d0ee0 BW1M119 0148f690
 	PSysSound();
+	// BW1W120 006d0f70 BW1M119 0148f550
+	PSysSound(AtomCore* core, const PSysSoundAction& action);
 
 	// BW1W120 006d0ec0 BW1M119 inlined
 	void AddToList();
