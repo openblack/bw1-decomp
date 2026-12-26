@@ -38,6 +38,27 @@ def write_object(sections, definitions):
     return out + symbols + strings
 
 
+def check_dialog_bss(sec, ordered, symbols):
+    sizes = {
+        "?theApp@@3VCLHDialogLibApp@@A": 0xC8,
+        "_CameraParamsDialog": 0x6C,
+        "_ProgressDialog": 0xE8,
+        "_DialogType": 4,
+    }
+    alignment_code = (sec.flags >> 20) & 0xF
+    if [sym.name for sym in ordered] != list(sizes) or alignment_code != 4:
+        raise ValueError("Unexpected LHDialogLib BSS layout")
+    end = 0
+    for sym in ordered:
+        size = sizes[sym.name]
+        aligned = (end + 7) & ~7
+        if sym.value != aligned or symbols[sym.name]["size"] != size:
+            raise ValueError(f"Incorrect BSS allocation for {sym.name}")
+        end = sym.value + size
+    if end != sec.size:
+        raise ValueError("Incorrect LHDialogLib BSS extent")
+
+
 def layout(obj, directory, unit, deleting_destructor_slot):
     _, units = parse_splits(directory / "splits.txt")
     owner, = (item for item in units if item["name"] == unit)
@@ -110,10 +131,12 @@ def layout(obj, directory, unit, deleting_destructor_slot):
                 slots = {r.offset: r for r in sec.relocations}
                 occupied = set()
                 ordered = sorted(members, key=lambda item: item.value)
+                if sec.bss:
+                    check_dialog_bss(sec, ordered, symbols)
                 for j, sym in enumerate(ordered):
                     limit = ordered[j + 1].value if j + 1 < len(ordered) else sec.size
                     size = symbols[sym.name]["size"]
-                    if not 0 < size <= limit - sym.value:
+                    if not sec.bss and size != limit - sym.value:
                         raise ValueError(f"Incorrect storage size for {sym.name}")
                     offset = addresses[sym.name] - start
                     span = range(offset, offset + size)

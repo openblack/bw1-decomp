@@ -283,3 +283,8 @@ CLHDialogLibApp::CLHDialogLibApp() {}
 
 // BW1W120 1001bc00
 CLHDialogLibApp theApp;
+
+C_ASSERT(sizeof(theApp) == 0xc8);
+C_ASSERT(sizeof(CameraParamsDialog) == 0x6c);
+C_ASSERT(sizeof(ProgressDialog) == 0xe8);
+C_ASSERT(sizeof(DialogType) == 4);
