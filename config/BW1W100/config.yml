@@ -5330,6 +5330,75 @@ add_relocations:
   - source: 0x00B5271A
     type: x86_abs32
     target: 'label63'
+  - source: 0x0083E874
+    type: x86_abs32
+    target: '?DrawTheHeldObject@HandState@@UAEXXZ'
+  - source: 0x0083E878
+    type: x86_abs32
+    target: '?Exit@HandState@@UAEXXZ'
+  - source: 0x0083E880
+    type: x86_abs32
+    target: '?AllowCameraTricons@HandStateCamera@@UAE_NXZ'
+  - source: 0x0083E8A0
+    type: x86_abs32
+    target: '?DrawTheHeldObject@HandState@@UAEXXZ'
+  - source: 0x0083E8A4
+    type: x86_abs32
+    target: '?Exit@HandState@@UAEXXZ'
+  - source: 0x0083E8AC
+    type: x86_abs32
+    target: '?AllowCameraTricons@HandState@@UAE_NXZ'
+  - source: 0x0083E960
+    type: x86_abs32
+    target: '?Exit@HandState@@UAEXXZ'
+  - source: 0x0083E96C
+    type: x86_abs32
+    target: '?GetTiltForRender@HandStateHolding@@UAEMXZ'
+  - source: 0x0083E970
+    type: x86_abs32
+    target: '?GetRaiseForRender@HandStateHolding@@UAEMXZ'
+  - source: 0x0083E974
+    type: x86_abs32
+    target: '?OverrideHandPos@HandStateHolding@@UAEXPAULHPoint@@@Z'
+  - source: 0x0083E98C
+    type: x86_abs32
+    target: '?Exit@HandStateMultiPickUp@@UAEXXZ'
+  - source: 0x0083E994
+    type: x86_abs32
+    target: '?AllowCameraTricons@HandState@@UAE_NXZ'
+  - source: 0x0083E9E0
+    type: x86_abs32
+    target: '?DrawTheHeldObject@HandState@@UAEXXZ'
+  - source: 0x0083E9E4
+    type: x86_abs32
+    target: '?Exit@HandState@@UAEXXZ'
+  - source: 0x0083E9EC
+    type: x86_abs32
+    target: '?AllowCameraTricons@HandState@@UAE_NXZ'
+  - source: 0x0083EA00
+    type: x86_abs32
+    target: '?DrawTheHeldObject@HandState@@UAEXXZ'
+  - source: 0x0083EA0C
+    type: x86_abs32
+    target: '?AllowCameraTricons@HandState@@UAE_NXZ'
+  - source: 0x0083EA38
+    type: x86_abs32
+    target: '?DrawTheHeldObject@HandStateTug@@UAEXXZ'
+  - source: 0x0083EA3C
+    type: x86_abs32
+    target: '?Exit@HandState@@UAEXXZ'
+  - source: 0x0083EA44
+    type: x86_abs32
+    target: '?AllowCameraTricons@HandState@@UAE_NXZ'
+  - source: 0x008D51E4
+    type: x86_abs32
+    target: '?Draw@UniverseRoom@@UAEXXZ'
+  - source: 0x008D520C
+    type: x86_abs32
+    target: '?PreToolTipProcess@TempleRoom@@UAEXXZ'
+  - source: 0x008D5218
+    type: x86_abs32
+    target: '?MakeScrollText@UniverseRoom@@UAEXPAULH3DTexture@@@Z'
 
 
 dead_strip: true
