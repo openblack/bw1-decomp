@@ -1,7 +1,7 @@
 #include "LH3DWay.h"
 
 #include "LH3DLine.h" /* For LH3DLine */
-#include "LH3DMath.h" /* For LH3DMath, InverseSquareRoot */
+#include "LH3DMath.h" /* For InverseSquareRoot */
 #include "LH3DMem.h"  /* For LH3DMem */
 
 // Default distance of a segment's control points from its ends, as a fraction of its length.
@@ -34,18 +34,15 @@ struct BezierLine
 	// BW1W120 inlined BW1M119 010d37a0 (LHCombined Release)
 	void GetPoint(LHPoint* point, float t)
 	{
-		float u2 = (1.0f - t) * (1.0f - t);
-		float t2 = t * t;
+		float u2 = ((1.0f - t) * (1.0f - t));
+		float t2 = (t * t);
 		float b0 = (1.0f - t) * u2;
 		float b1 = 3.0f * u2 * t;
 		float b2 = 3.0f * (1.0f - t) * t2;
 		float b3 = t2 * t;
-		float x = P0.x * b0 + P1.x * b1 + P2.x * b2 + P3.x * b3;
-		float y = P0.y * b0 + P1.y * b1 + P2.y * b2 + P3.y * b3;
-		float z = P0.z * b0 + P1.z * b1 + P2.z * b2 + P3.z * b3;
-		point->x = x;
-		point->y = y;
-		point->z = z;
+		point->x = P0.x * b0 + P1.x * b1 + P2.x * b2 + P3.x * b3;
+		point->y = P0.y * b0 + P1.y * b1 + P2.y * b2 + P3.y * b3;
+		point->z = P0.z * b0 + P1.z * b1 + P2.z * b2 + P3.z * b3;
 	}
 };
 
@@ -109,10 +106,10 @@ void LH3DWay::FinishSetup()
 
 	LHPoint tangent;
 	ComputeTangant(0, &tangent);
-	tangent *= InverseSquareRoot(tangent.GetNormeSq());
+	LH3D_WAY_MAKE_UNIT(tangent);
 	LHPoint next;
 	ComputeTangant(NumPoints - 2, &next);
-	next *= InverseSquareRoot(next.GetNormeSq());
+	LH3D_WAY_MAKE_UNIT(next);
 	SetNormal(0, &tangent);
 	SetNormal(NumPoints - 1, &next);
 
@@ -121,7 +118,7 @@ void LH3DWay::FinishSetup()
 		ComputeTangant(i, &tangent);
 		ComputeTangant(i + 1, &next);
 		tangent += next;
-		tangent *= InverseSquareRoot(tangent.GetNormeSq());
+		LH3D_WAY_MAKE_UNIT(tangent);
 		SetNormal(i + 1, &tangent);
 	}
 
@@ -130,12 +127,12 @@ void LH3DWay::FinishSetup()
 		LHPoint* extra = &ListExtra[j * 2];
 		float    length = GetLenghtSegment(j);
 		LHPoint  normal = g_normal[j];
-		extra[0] = Points[j];
 		normal *= length * Tension;
+		extra[0].Set(Points[j]);
 		extra[0] += normal;
 		normal.Set(g_normal[j + 1]);
-		extra[1].Set(Points[j + 1]);
 		normal *= length * Tension;
+		extra[1].Set(Points[j + 1]);
 		extra[1] -= normal;
 	}
 
@@ -155,14 +152,14 @@ float LH3DWay::GetMassSegment(long segment)
 {
 	LHPoint* end = &Points[segment + 1];
 	LHPoint* start = &Points[segment];
-	return LH3DMath::GetDistance(end, start);
+	return GetDistance(end, start);
 }
 
 float LH3DWay::GetLenghtSegment(long segment)
 {
 	LHPoint* end = &Points[segment + 1];
 	LHPoint* start = &Points[segment];
-	return LH3DMath::GetDistance(end, start);
+	return GetDistance(end, start);
 }
 
 void LH3DWay::SetNormal(long index, LHPoint* normal)
@@ -201,7 +198,8 @@ void LH3DWay::Draw()
 			LHPoint from;
 			LHPoint to;
 			line.GetPoint(&from, t);
-			line.GetPoint(&to, t + 1.0f / steps);
+			t += 1.0f / steps;
+			line.GetPoint(&to, t);
 			LH3DLine::AddLine(from, to, &color, NULL);
 		}
 	}
@@ -252,18 +250,18 @@ void LH3DWay::DrawDisturb(long segment)
 	for (long i = 0; i < LH3D_WAY_DISTURB_STEPS; i++)
 	{
 		line.GetPoint(&point, i / (float)LH3D_WAY_DISTURB_STEPS);
-		total += LH3DMath::GetDistance(&point, &previous);
+		total += LH3DWay::GetDistance(&point, &previous);
 		previous = point;
 	}
 
 	previous = Points[segment];
 	float   distance = 0.0f;
 	LHPoint last(0.0f, 0.0f, 0.0f);
-	for (long j = 0; j < LH3D_WAY_DISTURB_STEPS; j++)
+	for (i = 0; i < LH3D_WAY_DISTURB_STEPS; i++)
 	{
-		float t = j / (float)LH3D_WAY_DISTURB_STEPS;
+		float t = i / (float)LH3D_WAY_DISTURB_STEPS;
 		line.GetPoint(&point, t);
-		distance += LH3DMath::GetDistance(&point, &previous);
+		distance += LH3DWay::GetDistance(&point, &previous);
 		previous = point;
 		LHPoint graph(t * LH3D_WAY_DISTURB_SCALE, (distance / total) * LH3D_WAY_DISTURB_SCALE, 0.0f);
 		LH3DLine::AddLine(last, graph, NULL, NULL);
@@ -290,7 +288,7 @@ void LH3DWay::Running::ComputeTransform()
 	for (long i = 0; i < LH3D_WAY_TRANSFORM_SIZE; i++)
 	{
 		line.GetPoint(&point, i * (1.0f / (LH3D_WAY_TRANSFORM_SIZE - 1)));
-		total += LH3DMath::GetDistance(&point, &previous);
+		total += LH3DWay::GetDistance(&point, &previous);
 		previous = point;
 	}
 
@@ -298,21 +296,16 @@ void LH3DWay::Running::ComputeTransform()
 	Transform[LH3D_WAY_TRANSFORM_SIZE - 1] = 1.0f;
 	previous = way->Points[Segment];
 	float distance = 0.0f;
-	for (long j = 0; j < LH3D_WAY_TRANSFORM_SIZE - 1; j++)
+	for (i = 0; i < LH3D_WAY_TRANSFORM_SIZE - 1; i++)
 	{
-		line.GetPoint(&point, j * (1.0f / (LH3D_WAY_TRANSFORM_SIZE - 1)));
-		distance += LH3DMath::GetDistance(&point, &previous);
+		line.GetPoint(&point, i * (1.0f / (LH3D_WAY_TRANSFORM_SIZE - 1)));
+		distance += LH3DWay::GetDistance(&point, &previous);
 		previous = point;
-		if (j != 0)
+		if (i != 0)
 		{
-			Transform[j] = ((LH3D_WAY_TRANSFORM_SIZE - 1) * distance) / total;
+			Transform[i] = ((LH3D_WAY_TRANSFORM_SIZE - 1) * distance) / total;
 		}
 	}
-}
-
-LHPoint* LH3DWay::GetListExtra(long segment)
-{
-	return &ListExtra[segment * 2];
 }
 
 void LH3DWay::Running::GetPosAtTime(long time, LHPoint* point)
@@ -373,7 +366,6 @@ void LH3DWay::Running::GetPosAtTime(long time, LHPoint* point)
 		fraction = fraction * weight + next * (1.0f - weight);
 	}
 found:
-
 	BezierLine line(way->Points[Segment], way->GetListExtra(Segment)[0], way->GetListExtra(Segment)[1],
 	                way->Points[Segment + 1]);
 	line.GetPoint(point, fraction);
