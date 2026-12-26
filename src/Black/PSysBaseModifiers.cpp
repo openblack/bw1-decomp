@@ -24,11 +24,11 @@ float FloatProvider::GetValueForCollection(AtomCollection* collection)
 	return Value;
 }
 
-// BW1W120 00c022a0
+// BW1W120 00c022a0 BW1M119 01988104
 static bool32_t BeamWiggleUsesNoise = true;
-// BW1W120 00c022a4
+// BW1W120 00c022a4 BW1M119 01988108
 static bool32_t BeamWiggleTapers = true;
-// BW1W120 00c022a8
+// BW1W120 00c022a8 BW1M119 01988168
 static bool32_t PlasmaWiggleUsesNoise = true;
 
 AtomCollectionModifier::AtomCollectionModifier(PersistentOwner* owner) : Persistent(owner), Group(-1)
