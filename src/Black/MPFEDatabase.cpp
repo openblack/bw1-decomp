@@ -11,10 +11,10 @@
 LHLinkedList<LandscapeDetails*> MPFEDatabase::Landscapes;
 DBInfo                          MPFEDatabase::Query;
 
-static float spare;
-static float temp;
+static float data_0x00D40E60_unused_BW1W120;
+static float data_0x00D40EC0_unused_BW1W120;
 #if defined(VERSION_BW1W100) || defined(VERSION_BW1W110) || defined(VERSION_BW1WCI)
-static float Unused;
+static float data_0x00DC2088_unused_BW1WCI;
 #endif
 
 MPFEDatabase::MPFEDatabase()
