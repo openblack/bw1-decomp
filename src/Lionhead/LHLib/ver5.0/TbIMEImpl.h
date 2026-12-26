@@ -11,10 +11,11 @@
 #include <re_common.h> /* For bool32_t */
 #include <stdint.h>    /* For uint8_t, uint32_t */
 
+#include "TbIME.h" /* For TB_IME_WM_CHAR */
+
 #define TB_IME_STRING_LENGTH        0x100
 #define TB_IME_CANDIDATE_LIST_COUNT 32
 #define TB_IME_NO_CANDIDATE_LIST    (-1)
-#define TB_IME_WM_CHAR              (WM_USER + 0x10)
 
 namespace slim
 {

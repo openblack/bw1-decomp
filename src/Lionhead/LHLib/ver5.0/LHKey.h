@@ -125,11 +125,11 @@ enum LHKeyMod
 };
 static_assert(sizeof(enum LHKeyMod) == 0x4, "Data type is of wrong size");
 
-// BW1W120 009a161c
+// BW1W120 009a161c BW1M119 011b1500 (LHCombined Release)
 extern const unsigned short LH_MOD_SHIFT;
-// BW1W120 009a161e
+// BW1W120 009a161e BW1M119 011b1502 (LHCombined Release)
 extern const unsigned short LH_MOD_CTRL;
-// BW1W120 009a1620
+// BW1W120 009a1620 BW1M119 011b1504 (LHCombined Release)
 extern const unsigned short LH_MOD_ALT;
 
 #endif /* BW1_DECOMP_LH_KEY_INCLUDED_H */

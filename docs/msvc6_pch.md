@@ -194,6 +194,8 @@ takes a `pch` argument that selects its library's PCH:
 - `MultiplayerObject` uses `lhmultiplayer_pch`, `src/Lionhead/LHMultiplayer/ver4.0/StdAfx.h`, for every
   unit of LHMultiplayerR.dll. `LHNetUtils`, `LHSession` and `LHLobby` hold several uninitialised statics,
   in reverse order of first mention.
+- LHLib's `LHSystem`, `LHWin` and `LHKeyBoard` use `lhlib_pch`, `src/Lionhead/LHLib/ver5.0/LHLibPCH.h`:
+  the statics of `LHWin` and `LHKeyBoard` come in reverse order of first mention.
 
 Every unit using a PCH is compiled with `/FI<header> /Yu<header>`: the header is forced in,
 so the unit's source does not include it. The PCH is built once per version at the source's

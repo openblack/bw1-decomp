@@ -273,7 +273,7 @@ int LHMouse::SetPosition(LHCoord* position)
 	if (turn_off_mouse_move_flag)
 	{
 		ImageMode = LH_MOUSE_IMAGE_TYPE_HIDDEN;
-		PostMessageA(LHSys.screen.MsWindowHandle, WM_APP + 7, 0, 0);
+		PostMessageA(LHSys.screen.MsWindowHandle, LH_WM_UPDATE_CURSOR, 0, 0);
 		LHSys.mouse.UpdateCurrentPos(*position);
 		LHSys.mouse.Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_0x4);
 	}
@@ -493,7 +493,7 @@ int LHMouse::SetCursor(void* image, LH_MOUSE_IMAGE_TYPE image_type, bool32_t rea
 				DoubleBuffered = false;
 			}
 			LeaveCriticalSection(&MouseControl);
-			PostMessageA(LHSys.screen.MsWindowHandle, WM_APP + 7, 0, 0);
+			PostMessageA(LHSys.screen.MsWindowHandle, LH_WM_UPDATE_CURSOR, 0, 0);
 		}
 		if ((ImageMode & ~LH_MOUSE_IMAGE_TYPE_SYSTEM_MASK) != 0)
 		{
@@ -502,7 +502,7 @@ int LHMouse::SetCursor(void* image, LH_MOUSE_IMAGE_TYPE image_type, bool32_t rea
 			return 0;
 		}
 		SetDoubleBuffered(false);
-		PostMessageA(LHSys.screen.MsWindowHandle, WM_APP + 7, 0, 0);
+		PostMessageA(LHSys.screen.MsWindowHandle, LH_WM_UPDATE_CURSOR, 0, 0);
 	}
 	LeaveCriticalSection(&MouseControl);
 	return 0;
@@ -708,7 +708,7 @@ void LHMouse::SetAnimFrame()
 		else
 		{
 			CurrentFrame = 0;
-			PostMessageA(LHSys.screen.MsWindowHandle, WM_APP + 6, 0, 0);
+			PostMessageA(LHSys.screen.MsWindowHandle, LH_WM_STOP_ANIMATION, 0, 0);
 		}
 		break;
 	case LH_ANIMATE_TYPE_PING_PONG:
@@ -726,7 +726,7 @@ void LHMouse::SetAnimFrame()
 		else if (CurrentFrame)
 			--CurrentFrame;
 		else
-			PostMessageA(LHSys.screen.MsWindowHandle, WM_APP + 6, 0, 0);
+			PostMessageA(LHSys.screen.MsWindowHandle, LH_WM_STOP_ANIMATION, 0, 0);
 		break;
 	case LH_ANIMATE_TYPE_ONCE:
 		if (FrameCount16)
@@ -829,7 +829,7 @@ void LHMouse::Animate(LH_ANIMATE_TYPE anim_type, uint16_t param, unsigned long f
 	switch (anim_type)
 	{
 	case LH_ANIMATE_TYPE_STOP: {
-		PostMessageA(LHSys.screen.MsWindowHandle, WM_APP + 6, 0, 0);
+		PostMessageA(LHSys.screen.MsWindowHandle, LH_WM_STOP_ANIMATION, 0, 0);
 		LH_MOUSE_IMAGE_TYPE savedMode = DefaultImageMode;
 		FrameCount = 0;
 		CurrentFrame = 0;
@@ -841,13 +841,13 @@ void LHMouse::Animate(LH_ANIMATE_TYPE anim_type, uint16_t param, unsigned long f
 		else
 		{
 			SetDoubleBuffered(false);
-			PostMessageA(LHSys.screen.MsWindowHandle, WM_APP + 7, 0, 0);
+			PostMessageA(LHSys.screen.MsWindowHandle, LH_WM_UPDATE_CURSOR, 0, 0);
 		}
 		break;
 	}
 	case LH_ANIMATE_TYPE_LOOP:
 	case LH_ANIMATE_TYPE_PING_PONG:
-		PostMessageA(LHSys.screen.MsWindowHandle, WM_APP + 6, 0, 0);
+		PostMessageA(LHSys.screen.MsWindowHandle, LH_WM_STOP_ANIMATION, 0, 0);
 		if (FrameBank)
 			ImageMode = LH_MOUSE_IMAGE_TYPE_ANIMATED;
 		AnimReverse = false;
@@ -862,7 +862,7 @@ void LHMouse::Animate(LH_ANIMATE_TYPE anim_type, uint16_t param, unsigned long f
 		CurrentFrame = 0;
 		FrameCount = FrameCount16 ? FrameCount16 : frame_count;
 		Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_0x100);
-		PostMessageA(LHSys.screen.MsWindowHandle, WM_APP + 5, 0, 0);
+		PostMessageA(LHSys.screen.MsWindowHandle, LH_WM_START_ANIMATION, 0, 0);
 		break;
 	default:
 		break;
