@@ -4,6 +4,7 @@
 #include <assert.h>    /* For static_assert */
 #include <re_common.h> /* For bool32_t */
 #include <stdint.h>    /* For uint8_t */
+#include <string.h>    /* For memcpy */
 
 #include <Lionhead/LHLib/ver5.0/LHLinkedList.h> /* For LHLinkedList */
 
@@ -27,18 +28,21 @@ public:
 		int     Y;
 		uint8_t Used;
 
+		// BW1W120 inlined BW1M119 inlined
 		SPoint()
 		{
 			X = 0;
 			Y = 0;
 			Used = 0;
 		}
+		// BW1W120 inlined BW1M119 inlined
 		SPoint(int x, int y)
 		{
 			X = x;
 			Y = y;
 			Used = 0;
 		}
+		// BW1W120 inlined BW1M119 inlined
 		SPoint(SPoint& point)
 		{
 			X = point.X;
@@ -84,6 +88,7 @@ public:
 		PresenceNode Nodes[N][N];
 		int          Size;
 
+		// BW1W120 inlined BW1M119 inlined
 		PresenceMap()
 		{
 			Reset(false);
@@ -119,6 +124,75 @@ public:
 		}
 		// BW1W120 0087f4f0 BW1M119 null
 		uint8_t CountNeighbours(int x, int y);
+		// Inliner IL size: 200
+		// BW1W120 inlined BW1M119 null
+		void Generate(char* map, int range)
+		{
+			int scale = range / Size;
+			Reset(false);
+			for (int px = 0; px < Size; px++)
+			{
+				for (int py = 0; py < Size; py++)
+				{
+					for (int i = 0; i < scale; i++)
+					{
+						for (int j = 0; j < scale; j++)
+						{
+							if (map[(py * scale + j) * range + px * scale + i])
+								Set(px, py, true, N);
+						}
+					}
+				}
+			}
+		}
+		// Inliner IL size: 165
+		// BW1W120 inlined BW1M119 null
+		void Erode(int passes)
+		{
+			PresenceNode nodes[N][N];
+			for (int pass = 0; pass < passes; pass++)
+			{
+				for (int x = 0; x < Size; x++)
+				{
+					for (int y = 0; y < Size; y++)
+					{
+						nodes[x][y].Present = CountNeighbours(x, y) == ARRAY_SIZE(add_x);
+					}
+				}
+				memcpy(Nodes, nodes, sizeof(nodes));
+			}
+		}
+		// Inliner IL size: 140
+		// BW1W120 inlined BW1M119 null
+		void Grow(int threshold)
+		{
+			PresenceNode nodes[N][N];
+			for (int x = 0; x < Size; x++)
+			{
+				for (int y = 0; y < Size; y++)
+				{
+					nodes[x][y].Present = (char)CountNeighbours(x, y) > threshold;
+				}
+			}
+			memcpy(Nodes, nodes, sizeof(nodes));
+		}
+		// Inliner IL size: 179
+		// BW1W120 inlined BW1M119 null
+		void FindEdges()
+		{
+			PresenceNode nodes[N][N];
+			for (int x = 0; x < Size; x++)
+			{
+				for (int y = 0; y < Size; y++)
+				{
+					if (Get(x, y, N))
+						nodes[x][y].Present = CountNeighbours(x, y) != ARRAY_SIZE(add_x);
+					else
+						nodes[x][y].Present = false;
+				}
+			}
+			memcpy(Nodes, nodes, sizeof(nodes));
+		}
 		// BW1W120 0087f130 BW1M119 null
 		void RemoveCorners();
 	};
@@ -198,6 +272,7 @@ public:
 		{
 			uint8_t* Data;
 
+			// BW1W120 inlined BW1M119 inlined
 			LevelMassAmalgamation() { Data = NULL; }
 			// BW1W120 0087a5e0 BW1M119 01090400 (LHCombined Release)
 			~LevelMassAmalgamation()
@@ -222,6 +297,12 @@ public:
 		LevelGroup();
 		// BW1W120 0087a5f0 BW1M119 0108fe20 (LHCombined Release)
 		~LevelGroup();
+		// Inliner IL size: 29
+		// BW1W120 inlined BW1M119 null
+		Level* GetBase() { return Levels.GetAtPosition(0); }
+		// Inliner IL size: 23
+		// BW1W120 inlined BW1M119 null
+		char* GetGlobalMap() { return GlobalMap; }
 		// BW1W120 0087a710 BW1M119 0108fb50 (LHCombined Release)
 		void Generate(float x, float y, float radius);
 		// BW1W120 0087a8e0 BW1M119 0108f5c0 (LHCombined Release)

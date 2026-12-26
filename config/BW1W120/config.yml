@@ -3313,6 +3313,10 @@ add_relocations:
     type: x86_abs32
     target: '_?points@?1??DrawBox@CollideBox@@QAEXPAULH3DColor@@@Z@4PAY02ULHPoint@@A'
     addend: 0x12c
+# PlaceInAlphabet indexes name_characters with a base displacement in lea.
+  - source: 0x0087B572
+    type: x86_abs32
+    target: '_name_characters'
 # SRTextured.cpp's DrawCollide and DrawMaskForBuildingPos: the triangle corners' g_cache_t_points entries (dtk leaves
 # the lea displacement unrelocated).
   - source: 0x00881491
