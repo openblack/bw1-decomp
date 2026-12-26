@@ -202,6 +202,16 @@ class IncludeTests(Fixture):
         self.assertEqual(a.reasons, ['changed precompiled header source'])
         self.assertEqual(problems, [])
 
+    def test_probe_preserves_windows_directory_change_before_compilation(self):
+        import msvc_probe
+
+        unit = {'base_path': 'build/a.o'}
+        compile_args = ['cd', '/d', 'src', '&&', 'cl.exe', '/c', 'a.cpp', '/Fo..\\build\\a.o']
+        label = ['&&', 'python', r'..\tools\label-objects.py', 'original.o', r'..\build\a.o']
+        for command in (compile_args, compile_args + label):
+            with patch.object(msvc_probe, 'ninja_command', return_value=command):
+                self.assertEqual(msvc_probe.compile_command(unit), (compile_args, 'a.cpp', 'build/a.o'))
+
     def test_incremental_report_uses_original_compiler_edge(self):
         a = self.edge('a', '')
         common = types.ModuleType('decomp_common')

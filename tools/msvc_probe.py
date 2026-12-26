@@ -38,8 +38,8 @@ def compile_command(unit):
     """Return (argv, source, obj) for the unit's base object, as Ninja would run it."""
     obj = compiler_object_path(unit)
     argv = ninja_command(obj)
-    if "&&" in argv:
-        argv = argv[:argv.index("&&")]
+    if len(argv) >= 5 and argv[-5] == "&&" and argv[-3].replace("\\", "/").endswith("/label-objects.py"):
+        argv = argv[:-5]
     source = next(a for a in argv if a.endswith((".cpp", ".c")) and not a.startswith("/"))
     cl6_map = cl6_paths.launcher_map(argv)
     if cl6_map and cl6_paths.to_checkout(cl6_map, source):
