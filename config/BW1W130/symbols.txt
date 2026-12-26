@@ -18946,6 +18946,7 @@ _$E_006D5590 = .text:0x006D5590; // type:function size:0x10 scope:local
 ?GetSaveType@DefensiveSphere@@UAEIXZ = .text:0x006D55D0; // type:function size:0x10 scope:global comdat
 ?GetDebugText@DefensiveSphere@@UAEPADXZ = .text:0x006D55E0; // type:function size:0x6 scope:global comdat
 ??_GDefensiveSphere@@UAEPAXI@Z = .text:0x006D55F0; // type:function size:0x20 scope:global comdat
+??_EDefensiveSphere@@UAEPAXI@Z = .text:0x006D55F0; // type:label scope:global alias
 ??0DefensiveSphere@@QAE@PAVPSysManager@@@Z = .text:0x006D5610; // type:function size:0x2A scope:global
 ?FindIntersect@DefensiveSphere@@UAEXABULHPoint@@0MPAU2@@Z = .text:0x006D5640; // type:function size:0x23
 ?DeflectOffShield@DefensiveSphere@@UAEXABULHPoint@@PAU2@@Z = .text:0x006D5670; // type:function size:0x19
