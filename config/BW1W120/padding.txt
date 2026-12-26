@@ -477,6 +477,7 @@
 0x0050AB3A call_indirect 0x008A9570  # Creche: __imp_?db_free_data@@YAXPAPAD@Z
 0x0050ABFB call_rel32 0x00401879  # CreditText
 0x0050B49B call_rel32 0x00401879
+0x0050CC1B call_rel32 0x00401879  # DanceEditState
 0x0050E9FB call_rel32 0x00401879  # DanceKey
 0x0050F77B call_rel32 0x00401879  # DanceLight
 0x0050F99B call_rel32 0x00401879  # DanceShape

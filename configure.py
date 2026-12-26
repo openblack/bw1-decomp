@@ -1226,6 +1226,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/CreditText.cpp"),
             GameCodeObject(Matching, "Black/Creed.cpp"),
             GameCodeObject(NonMatching, "Black/Dance.cpp"),
+            GameCodeObject(Matching, "Black/DanceEditState.cpp"),
             GameCodeObject(NonMatching, "Black/DanceGroup.cpp"),
             GameCodeObject(Matching, "Black/DanceKey.cpp"),
             GameCodeObject(Matching, "Black/DanceLight.cpp"),

@@ -1905,6 +1905,11 @@
 0x0050D844 copy_run 0x0050D82B
 0x0050D863 copy_run 0x0050D844
 0x0050D898 jmp_run 0x0050D863
+0x0050EF83 padding_bytes 890f8957048977085f5ec20400  # DanceEditState
+0x0050EFAB padding_bytes e8994cefff  # DanceEditState
+0x0050EFD7 padding_bytes 706cd400e9cbffffff  # DanceEditState
+0x0050F009 padding_bytes d981ac000000c3  # DanceEditState
+0x0050F061 padding_bytes 56e87679f2ff83c4088bc65ec20400  # DanceEditState
 0x005106C3 copy_run 0x004E701A  # DanceKey
 0x00510726 copy_run 0x005106C3  # DanceKey
 0x00510812 jmp_run 0x00510726  # DanceKey

@@ -147,10 +147,10 @@ public:
 	// BW1W120 0050cc80 BW1M119 null
 	virtual ~DanceEditState();
 	// BW1W120 0050cc90 BW1M119 null
-	virtual void ToBeDeleted(int delete_now);
+	virtual void ToBeDeleted(bool32_t delete_now);
 
 	// Constructors
-
+	// BW1W120 0050cc20 BW1M119 null
 	DanceEditState();
 };
 
