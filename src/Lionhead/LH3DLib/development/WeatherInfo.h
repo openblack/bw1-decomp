@@ -39,6 +39,8 @@ struct WeatherInfo
 		WindX = from.WindX + (((to.WindX - from.WindX) * weight) >> 8);
 		WindZ = from.WindZ + (((to.WindZ - from.WindZ) * weight) >> 8);
 	}
+	// BW1W120 inlined BW1M119 inlined
+	void ApplyAltitude(float altitude);
 };
 
 static_assert(sizeof(WeatherInfo) == 8, "WeatherInfo size is incorrect");

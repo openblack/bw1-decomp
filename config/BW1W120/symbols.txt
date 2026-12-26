@@ -52993,7 +52993,6 @@ _?build_table@?1??DrawChar2Texture@GatheringText@@QAEXPAUCacheEntry@@PAGHMMMM1@Z
 ??_C@_0BH@BOFN@data?2Textures?2snow?4raw?$AA@ = .data:0x00C38E64; // type:object size:0x17 scope:global data:string
 ??_C@_0BI@NPDF@data?2textures?2atmos?4raw?$AA@ = .data:0x00C38E7C; // type:object size:0x18 scope:global data:string
 ??_C@_0BN@NEKO@data?2WeatherSystem?2arrow?4l3d?$AA@ = .data:0x00C38E94; // type:object size:0x1D scope:global data:string
-lbl_00C38EB1 = .data:0x00C38EB1; // type:object size:0x3
 ??_C@_0BD@ECAC@Data?2AllMeshes?4g3d?$AA@ = .data:0x00C38EB4; // type:object size:0x13 scope:global data:string
 ??_C@_0P@ONHF@Can?8t?5load?5?$CFs?6?$AA@ = .data:0x00C38EC8; // type:object size:0xF scope:global data:string
 ??_C@_04NLOI@INFO?$AA@ = .data:0x00C38ED8; // type:object size:0x5 scope:global data:string

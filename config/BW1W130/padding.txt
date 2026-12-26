@@ -7320,6 +7320,7 @@
 0x00838E3B padding_bytes e8b9a6bcff  # ValueSpinner
 0x00838E91 jmp_run 0x00838E3B  # LH3DWeather
 0x00838F28 padding_bytes 90909090909090c3  # LH3DWeather
+0x00838F2F copy_run 0x00838F28  # LH3DWeather
 0x00838F49 padding_bytes 93feffd91e5ec3  # LH3DWeather
 0x00839028 padding_bytes c61c4f75f35f5ec3  # LH3DWeather
 0x008392A9 padding_bytes 5b83c41cc20400  # LH3DWeather
@@ -7343,6 +7344,7 @@
 0x0083C291 jmp_run 0x0083BB19  # LH3DWeather
 0x0083C387 padding_bytes bf30d5f500f3ab5fc3  # LH3DWeather
 0x0083C417 jmp_run 0x0083C387  # LH3DWeather
+0x0083C419 jmp_run 0x0083C387  # LH3DWeather
 0x0083C45B call_rel32 0x004034F9  # LH3DWeather
 0x0083EA0B call_rel32 0x004034F9  # LH3DLine
 0x0083EB08 copy_run 0x0083EA0B  # LH3DAnimation
