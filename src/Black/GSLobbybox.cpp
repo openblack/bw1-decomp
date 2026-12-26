@@ -464,7 +464,21 @@ void GSLobbyBox::FreeSendBuffer()
 }
 
 // BW1W120 0059b1d0 BW1M119 null
-static void GameStartedCallback(PEER peer, unsigned int ip, const char* message, void* param);
+static void GameStartedCallback(PEER peer, unsigned int ip, const char* message, void* param)
+{
+	GSLobbyBox* box = (GSLobbyBox*)param;
+	char*       data = box->GameData;
+	box->StartSendingCharacterFile();
+	box->HostIP = ip;
+	if (data != NULL)
+	{
+		free(data);
+	}
+	data = (char*)malloc(strlen(message) * 3 / 4 + 5);
+	Decode((char*)message, data, &box->GameDataLength);
+	box->GameData = data;
+	peerStopListingGames(LHNetBase::Instance.Peer);
+}
 
 void __stdcall GSLobbyBox::ControlCallback(int message, SetupBox* box, SetupControl* control, int x, int y)
 {
@@ -748,22 +762,6 @@ void __stdcall GSLobbyBox::ControlCallback(int message, SetupBox* box, SetupCont
 		Instance->SelectedServer = NULL;
 		Instance->SetCreateButtonText(HelpTextData::GetTextL(HELP_TEXT_DIALOG_ADDITION_43), true);
 	}
-}
-
-static void GameStartedCallback(PEER peer, unsigned int ip, const char* message, void* param)
-{
-	GSLobbyBox* box = (GSLobbyBox*)param;
-	char*       data = box->GameData;
-	box->StartSendingCharacterFile();
-	box->HostIP = ip;
-	if (data != NULL)
-	{
-		free(data);
-	}
-	data = (char*)malloc(strlen(message) * 3 / 4 + 5);
-	Decode((char*)message, data, &box->GameDataLength);
-	box->GameData = data;
-	peerStopListingGames(LHNetBase::Instance.Peer);
 }
 
 void GSLobbyBox::SetCreateButtonText(char16_t* text, bool show)

@@ -35,8 +35,7 @@ public:
 	}
 	inline LHLinkedNode<T>* GetStart() const { return head.Get(); }
 	T                       GetHead() { return head.Get() != NULL ? head.Get()->payload : NULL; }
-	// For LHPlayer*. NULL starts at the head.
-	// BW1W120 00555cc0
+	// BW1W120 00555cc0 BW1M119 0151bf90
 	T FindNext(T value)
 	{
 		if (value == NULL)
