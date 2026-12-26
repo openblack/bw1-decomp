@@ -44061,6 +44061,7 @@ _SecondsPerYear = .data:0x00C6FB34; // type:object size:0x4 scope:local
 _ParticleZeroPoint = .data:0x00C6FB38; // type:object size:0xC scope:local
 __Wios_init = .data:0x00C6FB44; // type:object size:0x1 scope:local
 data_0x00c6fb45 = .data:0x00C6FB45; // type:object size:0x1 scope:local
+_Unused = .data:0x00C6FB48; // type:object size:0x4 scope:local
 ?_Nilrefs@?$_Tree@PAPAVPersistent@@U?$pair@QAPAVPersistent@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@U_Kfn@?$map@PAPAVPersistent@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@PAPAVPersistent@@@3@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@3@@3@U?$less@PAPAVPersistent@@@3@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@3@@std@@1IA = .data:0x00C6FB4C; // type:object size:0x4 scope:global comdat
 ?List@PSysLightMaps@@3ULightMapList@@A = .data:0x00C6FB50; // type:object size:0x28 scope:global
 _?vertexCounts@?1??ComputeNormalsFromTriangles@GJPrimitive@@QAEXXZ@4V?$GJVector@J@@A = .data:0x00C6FB78; // type:object size:0x14 scope:local
