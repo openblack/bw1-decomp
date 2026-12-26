@@ -79,7 +79,9 @@ void LH3DEye::Draw()
 		}
 	}
 
+	// BW1W120 00faa7e8 BW1M119 011c2818 (LHCombined Release)
 	static float targetAngle = 0.0f;
+	// BW1W120 00c3a214 BW1M119 011c2810 (LHCombined Release)
 	static float turnSpeed = 0.7f;
 	float        step = turnSpeed * LH3DTech::GetGameTimeInc() / 1000.0f;
 	if (targetAngle != Angle)
@@ -106,8 +108,11 @@ void LH3DEye::Draw()
 		targetAngle = Random(-0.25f, 0.25f);
 	}
 
-	static float    minLidClosure = 0.0f;
+	// BW1W120 00faa7ec BW1M119 011c2808 (LHCombined Release)
+	static float minLidClosure = 0.0f;
+	// BW1W120 00faa7f0 BW1M119 011c2800 (LHCombined Release)
 	static uint32_t targetTime = 0;
+	// BW1W120 00c3a218 BW1M119 011c27f8 (LHCombined Release)
 	static uint32_t targetInterval = 300;
 	targetTime += LH3DTech::GetGameTimeInc();
 	if (targetTime > targetInterval)
