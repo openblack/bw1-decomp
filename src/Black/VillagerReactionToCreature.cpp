@@ -131,9 +131,9 @@ bool32_t Villager::InspectCreatureReaction()
 	if (ReactionObject.Get() != NULL && ReactionObject->IsAvailable())
 	{
 		InspectDistance = VILLAGER_INSPECT_CREATURE_START_DISTANCE;
-		uint32_t minTurns = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_INSPECT_CREATURE_MIN_SECONDS);
+		uint32_t minTurns = GameInfo.ConvertRealWorldSecondsToGameTicks(VILLAGER_INSPECT_CREATURE_MIN_SECONDS);
 		uint32_t extraTurns =
-			GAME_RAND(160, GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_INSPECT_CREATURE_RAND_SECONDS));
+			GAME_RAND(160, GameInfo.ConvertRealWorldSecondsToGameTicks(VILLAGER_INSPECT_CREATURE_RAND_SECONDS));
 		InspectTurnsUntilApproach = minTurns + extraTurns;
 		SetTopState(VILLAGER_STATE_PERFORM_INSPECT_CREATURE_REACTION);
 		UpdateAttitudeToCreature();
@@ -190,9 +190,9 @@ bool32_t Villager::ApproachCreatureReaction()
 			UpdateAttitudeToCreature();
 			return true;
 		}
-		uint32_t minTurns = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_INSPECT_CREATURE_MIN_SECONDS);
-		uint32_t extraTurns = GAME_RAND(
-			231, GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_REINSPECT_CREATURE_RAND_SECONDS));
+		uint32_t minTurns = GameInfo.ConvertRealWorldSecondsToGameTicks(VILLAGER_INSPECT_CREATURE_MIN_SECONDS);
+		uint32_t extraTurns =
+			GAME_RAND(231, GameInfo.ConvertRealWorldSecondsToGameTicks(VILLAGER_REINSPECT_CREATURE_RAND_SECONDS));
 		InspectTurnsUntilApproach = minTurns + extraTurns;
 		InspectDistance -= VILLAGER_INSPECT_CREATURE_DISTANCE_STEP;
 		SetTopState(VILLAGER_STATE_PERFORM_INSPECT_CREATURE_REACTION);
@@ -251,7 +251,7 @@ bool32_t Villager::PerformRespectCreatureReaction()
 		}
 		TurnsUntilNextStateChange++;
 		if (TurnsUntilNextStateChange >
-		    (int)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(VILLAGER_RESPECT_CREATURE_SECONDS))
+		    (int)GameInfo.ConvertRealWorldSecondsToGameTicks(VILLAGER_RESPECT_CREATURE_SECONDS))
 		{
 			SetTopState(VILLAGER_STATE_FINISH_RESPECT_CREATURE_REACTION);
 		}

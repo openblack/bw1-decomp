@@ -930,14 +930,7 @@ void GGuidance::ProcessHeartBeatSFX()
 				}
 			}
 		}
-		if (HeartBeatValue < 0.0f)
-		{
-			HeartBeatValue = 0.0f;
-		}
-		else if (HeartBeatValue > 1.0f)
-		{
-			HeartBeatValue = 1.0f;
-		}
+		CLAMP(HeartBeatValue, 0.0f, 1.0f);
 	}
 	HeartBeatSFX(HeartBeatValue);
 	GGlobal::Global.debug.SetMessage(GUIDANCE_DEBUG_CATEGORY, "HeartBeatvalue: %.2f", HeartBeatValue);
@@ -983,7 +976,7 @@ void GGuidance::HeartBeatSFX(float value)
 		     HeartBeatBeatsPerMinute) *
 			0.1f;
 	}
-	HeartBeatPhase += GetHeartBeatFrequency(HeartBeatBeatsPerMinute) * GGameInfo::Info.MillisecondsPerGameTurn * 0.001f;
+	HeartBeatPhase += GetHeartBeatFrequency(HeartBeatBeatsPerMinute) * GameInfo.MillisecondsPerGameTurn * 0.001f;
 	while (HeartBeatPhase > 1.0f)
 	{
 		HeartBeatPhase -= 1.0f;
@@ -1387,7 +1380,7 @@ void GGuidance::HelpSpritesCheckPlayerWatching(GPlayer* player)
 
 void GGuidance::HelpSpritesCheckMoonPhase()
 {
-	if (--MoonPhaseCountdown < 1 && GGameInfo::Info.IsVisualNight())
+	if (--MoonPhaseCountdown < 1 && GameInfo.IsVisualNight())
 	{
 		bool32_t changed;
 		float    rotation = LH3DSky::CalcMoonRot(changed) - PI_F;
@@ -1427,14 +1420,7 @@ uint32_t GHelpSpritesGuidance::GetRandomSample() const
 
 uint32_t GHelpSpritesGuidance::GetRandomSampleBasedOnValue(float value) const
 {
-	if (value < 0.0f)
-	{
-		value = 0.0f;
-	}
-	else if (value > 1.0f)
-	{
-		value = 1.0f;
-	}
+	CLAMP(value, 0.0f, 1.0f);
 	return Samples[GRand::LocalRand((long)(GetNumSamples() * value))];
 }
 

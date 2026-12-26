@@ -200,7 +200,7 @@ void GScript::SpellAtPos()
 void GScript::SpecialEffectOnPos()
 {
 	float   seconds = g_scriptDLL->FLOAT_POP();
-	long    duration = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(seconds);
+	long    duration = GameInfo.ConvertRealWorldSecondsToGameTicks(seconds);
 	LHPoint pos;
 	g_scriptDLL->POINT_POP(pos);
 	SPOT_VISUAL_TYPE    type = (SPOT_VISUAL_TYPE)g_scriptDLL->ULONG_POP();
@@ -222,7 +222,7 @@ void GScript::SpecialEffectOnId()
 	float             seconds = g_scriptDLL->FLOAT_POP();
 	GameThingWithPos* thing = GetScriptGameThing(g_scriptDLL->THING_OR_NULL_POP());
 	SPOT_VISUAL_TYPE  type = (SPOT_VISUAL_TYPE)g_scriptDLL->ULONG_POP();
-	long              duration = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(seconds);
+	long              duration = GameInfo.ConvertRealWorldSecondsToGameTicks(seconds);
 	SCRIPT_ASSERT(thing != NULL, "Thing invalid");
 	if (thing != NULL)
 	{
@@ -368,7 +368,7 @@ void GScript::GetSpellLastCastTime()
 	if (player != NULL)
 	{
 		int   turns = GGame::g_game->data.GetGameTurn() - player->LastSpell.GameTurn;
-		float seconds = (float)turns * GGameInfo::Info.MillisecondsPerGameTurn * SCRIPT_SECONDS_PER_MILLISECOND;
+		float seconds = (float)turns * GameInfo.MillisecondsPerGameTurn * SCRIPT_SECONDS_PER_MILLISECOND;
 		g_scriptDLL->FLOAT_PUSH(seconds);
 	}
 	else
@@ -439,7 +439,7 @@ void GScript::SetMagicProperties()
 			dispenser->DispensedMagicType = type;
 			if (seconds > 0.0f)
 			{
-				dispenser->SetProduceEvery(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(seconds));
+				dispenser->SetProduceEvery(GameInfo.ConvertRealWorldSecondsToGameTicks(seconds));
 			}
 			else
 			{

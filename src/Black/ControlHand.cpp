@@ -1299,7 +1299,7 @@ void CHand::FillStandardObjectMatrix(LHMatrix& matrix, const LHPoint& pos, const
 
 void CHand::GameTurnUpdate()
 {
-	HandStateGrain::Process(GGameInfo::Info.MillisecondsPerGameTurn * CHAND_SECONDS_PER_MILLISECOND);
+	HandStateGrain::Process(GameInfo.MillisecondsPerGameTurn * CHAND_SECONDS_PER_MILLISECOND);
 	if (HeldObject != NULL)
 	{
 		if (HeldObject->IsAvailable() != true)

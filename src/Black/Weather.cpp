@@ -84,8 +84,8 @@ GClimate::GClimate(long id) : Pos(0.0f, 0.0f)
 		GGame::g_game->climate = NULL;
 	}
 	Info = GClimateInfo::GetInfo();
-	Rain.Init(Info->TimeRaining[GGameInfo::Info.GetSeason()], Info->RainAmount[GGameInfo::Info.GetSeason()]);
-	Temp.Init(Info->MinTemp[GGameInfo::Info.GetSeason()], Info->MaxTemp[GGameInfo::Info.GetSeason()]);
+	Rain.Init(Info->TimeRaining[GameInfo.GetSeason()], Info->RainAmount[GameInfo.GetSeason()]);
+	Temp.Init(Info->MinTemp[GameInfo.GetSeason()], Info->MaxTemp[GameInfo.GetSeason()]);
 	Wind.Init();
 	InnerRadius = 5120.0f;
 	OuterRadius = 5120.0f;
@@ -118,8 +118,8 @@ GClimate::GClimate(const MapCoords& coords, const GClimateInfo* info, float inne
 		InnerRadius = outer_radius;
 		OuterRadius = inner_radius;
 	}
-	Rain.Init(Info->TimeRaining[GGameInfo::Info.GetSeason()], Info->RainAmount[GGameInfo::Info.GetSeason()]);
-	Temp.Init(Info->MinTemp[GGameInfo::Info.GetSeason()], Info->MaxTemp[GGameInfo::Info.GetSeason()]);
+	Rain.Init(Info->TimeRaining[GameInfo.GetSeason()], Info->RainAmount[GameInfo.GetSeason()]);
+	Temp.Init(Info->MinTemp[GameInfo.GetSeason()], Info->MaxTemp[GameInfo.GetSeason()]);
 	Wind.Init();
 	Wind.Angle = rotation;
 	MaxStorms = (uint32_t)(outer_radius / CLIMATE_STORM_SPACING + 1.0f);
@@ -349,7 +349,7 @@ void GClimate::ProcessAll()
 		GClimate* climate = NULL;
 		bool      found = false;
 		GGlobal::Global.debug.SetMessage("RelativeTime: %f",
-		                                 LH3DSky::OldSkoolTime2Time((float)(long)GGameInfo::Info.GetVisualTime()));
+		                                 LH3DSky::OldSkoolTime2Time((float)(long)GameInfo.GetVisualTime()));
 		while ((climate = GGame::g_game->GameLists.climates.FindNext(climate)) != NULL)
 		{
 			LHPoint centre;
@@ -358,7 +358,7 @@ void GClimate::ProcessAll()
 			{
 				GGlobal::Global.debug.SetMessage("%s", climate->Info->Name);
 				GGlobal::Global.debug.SetMessage("The Desire To Rain is: %f", climate->Rain.Rain);
-				LH3DSky::Time2SkyType(GGameInfo::Info.GetVisualTime());
+				LH3DSky::Time2SkyType(GameInfo.GetVisualTime());
 				GGlobal::Global.debug.SetMessage("The temperature is: %f", climate->Temp.GetActualTemp());
 				GGlobal::Global.debug.SetMessage("Raining Turns: %d", climate->Rain.TurnsRaining);
 				if (climate->Rain.TurnsRaining > 0)
@@ -387,7 +387,7 @@ void GClimate::ProcessAll()
 		{
 			GGlobal::Global.debug.SetMessage("%s", GGame::g_game->climate->Info->Name);
 			GGlobal::Global.debug.SetMessage("The Desire To Rain is: %f", GGame::g_game->climate->Rain.Rain);
-			LH3DSky::Time2SkyType(GGameInfo::Info.GetVisualTime());
+			LH3DSky::Time2SkyType(GameInfo.GetVisualTime());
 			GGlobal::Global.debug.SetMessage("The temperature is: %f", GGame::g_game->climate->Temp.GetActualTemp());
 			GGlobal::Global.debug.SetMessage("Raining Turns: %d", GGame::g_game->climate->Rain.TurnsRaining);
 			if (GGame::g_game->climate->Rain.TurnsRaining > 0)
@@ -416,7 +416,7 @@ void GClimate::ProcessAll()
 	{
 		GGlobal::Global.debug.SetMessage("%s", GGame::g_game->climate->Info->Name);
 		GGlobal::Global.debug.SetMessage("The Desire To Rain is: %f", GGame::g_game->climate->Rain.Rain);
-		LH3DSky::Time2SkyType(GGameInfo::Info.GetVisualTime());
+		LH3DSky::Time2SkyType(GameInfo.GetVisualTime());
 		GGlobal::Global.debug.SetMessage("The temperature is: %f", GGame::g_game->climate->Temp.GetActualTemp());
 		GGlobal::Global.debug.SetMessage("Raining Turns: %d", GGame::g_game->climate->Rain.TurnsRaining);
 		if (GGame::g_game->climate->Rain.TurnsRaining > 0)
@@ -440,13 +440,13 @@ void GClimate::ProcessAll()
 		}
 	}
 	bool newDay = false;
-	if (LastDay != (long)GGameInfo::Info.GetDay())
+	if (LastDay != (long)GameInfo.GetDay())
 	{
 		newDay = true;
-		LastDay = (long)GGameInfo::Info.GetDay();
-		if (LastSeason != GGameInfo::Info.GetSeason())
+		LastDay = (long)GameInfo.GetDay();
+		if (LastSeason != GameInfo.GetSeason())
 		{
-			LastSeason = Season = GGameInfo::Info.GetSeason();
+			LastSeason = Season = GameInfo.GetSeason();
 		}
 	}
 	GClimate* climate = NULL;

@@ -575,7 +575,7 @@ void SpellDove::StartFadeOut(float time)
 
 uint32_t SpellDove::ProcessFadeOut()
 {
-	ScaleZoomer.Update(GGameInfo::Info.MillisecondsPerGameTurn * 0.001f);
+	ScaleZoomer.Update(GameInfo.MillisecondsPerGameTurn * 0.001f);
 	if (ScaleZoomer.GetCurrentValue() == 0.0f)
 	{
 		ToBeDeleted(false);
@@ -588,7 +588,7 @@ bool32_t SpellDove::SetDying()
 	if (ScaleZoomer.GetDestination() != 0.0f)
 	{
 		int turns = GetNumTurnsToDieOver();
-		StartFadeOut(((float)turns + 0.0f) * GGameInfo::Info.MillisecondsPerGameTurn * 0.001f);
+		StartFadeOut(((float)turns + 0.0f) * GameInfo.MillisecondsPerGameTurn * 0.001f);
 	}
 	return true;
 }

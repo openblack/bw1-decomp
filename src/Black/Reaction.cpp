@@ -242,7 +242,7 @@ void Reaction::ProcessReactions()
 {
 	GGlobal::Global.debug.SetMessage(REACTION_DEBUG_CATEGORY, "NumReactions: %d",
 	                                 GGame::g_game->GameLists.reactions.count);
-	GGlobal::Global.debug.SetMessage(REACTION_DEBUG_CATEGORY, GGameInfo::Info.IsVisualNight() ? "Night" : "Day");
+	GGlobal::Global.debug.SetMessage(REACTION_DEBUG_CATEGORY, GameInfo.IsVisualNight() ? "Night" : "Day");
 	const MapCoords& pos = GGame::g_game->MyInterface()->status->Pos;
 	Citadel*         citadel = pos.GetNearestCitadel(MaxFloat);
 	WorshipSite*     nearestSite = NULL;
@@ -449,7 +449,7 @@ void Reaction::ApplyReactionToLivingObjectsAtSquare(long x, long z, GameThingWit
 						                              REACTION_PRIORITY_RATIO_OFFSET);
 						float secondsReacting = (GGame::g_game->data.GameTurn -
 						                         living->GetGameTurnReactionStarted(living->reaction->type)) /
-						                        GGameInfo::Info.NumGameTicksPerSecond();
+						                        GameInfo.NumGameTicksPerSecond();
 						if (secondsReacting >= secondsNeeded ||
 						    (secondsReacting >= REACTION_MIN_SECONDS_BEFORE_INTERRUPT &&
 						     living->reaction->type == REACTION_REACT_TO_HAND_PICK_UP))

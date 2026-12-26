@@ -43,7 +43,7 @@ Prss* AnimEdit::ProcessTurn()
 		delete this;
 		return NULL;
 	}
-	FrameTime += GGameInfo::Info.MillisecondsPerGameTurn;
+	FrameTime += GameInfo.MillisecondsPerGameTurn;
 	FrameCount++;
 	if (FrameCount == ANIM_EDIT_FRAME_RATE_SAMPLES)
 	{
@@ -552,8 +552,7 @@ void AnimEdit::GroundAdjust()
 		float height = buffer[i].GetPos().y;
 		if (found)
 		{
-			if (lowest >= height)
-				lowest = height;
+			lowest = min(lowest, height);
 		}
 		else
 		{

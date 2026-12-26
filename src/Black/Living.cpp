@@ -266,12 +266,12 @@ bool32_t Living::IsDeathState(uint32_t state) const
 
 uint32_t Living::GetAge()
 {
-	return (GGame::g_game->data.GameTurn - BirthTurn) / GGameInfo::Info.TimeScale;
+	return (GGame::g_game->data.GameTurn - BirthTurn) / GameInfo.TimeScale;
 }
 
 void Living::SetAge(uint32_t age)
 {
-	BirthTurn = GGame::g_game->data.GameTurn - age * GGameInfo::Info.TimeScale;
+	BirthTurn = GGame::g_game->data.GameTurn - age * GameInfo.TimeScale;
 }
 
 void Living::PopFromAgenda()

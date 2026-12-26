@@ -141,7 +141,7 @@ CreatureHelpState::CreatureHelpState()
 void Creature::UpdateHelp()
 {
 	float                     seconds = (float)((GGame::g_game->data.GameTurn - HelpState.LastProblemHelpTurn) /
-	                                            (1000 / GGameInfo::Info.MillisecondsPerGameTurn));
+	                                            (1000 / GameInfo.MillisecondsPerGameTurn));
 	CREATURE_PHYSICAL_PROBLEM problem = CREATURE_PHYSICAL_PROBLEM_LAST;
 	if (seconds > GetInfo()->ProblemHelpIntervalSeconds)
 	{
@@ -207,7 +207,7 @@ void Creature::UpdateHelp()
 		return;
 	}
 	seconds = (float)((GGame::g_game->data.GameTurn - HelpState.LastTutorialHelpTurn) /
-	                  (1000 / GGameInfo::Info.MillisecondsPerGameTurn));
+	                  (1000 / GameInfo.MillisecondsPerGameTurn));
 	if (seconds > GetInfo()->TutorialHelpIntervalSeconds)
 	{
 		uint32_t          oldest = 0xFFFFFFFF;
@@ -221,7 +221,7 @@ void Creature::UpdateHelp()
 				tutorial = (CREATURE_TUTORIAL)i;
 			}
 		}
-		seconds = (float)((GGame::g_game->data.GameTurn - oldest) / (1000 / GGameInfo::Info.MillisecondsPerGameTurn));
+		seconds = (float)((GGame::g_game->data.GameTurn - oldest) / (1000 / GameInfo.MillisecondsPerGameTurn));
 		if (oldest == 0 && tutorial == CREATURE_TUTORIAL_SELECT)
 		{
 			seconds = MaxFloat;
@@ -361,7 +361,7 @@ bool32_t Creature::HelpHasntBeenDisplayedRecently(CREATURE_HELP_TYPE type, unsig
 		if (entry->Help == help)
 		{
 			uint32_t turns = GGame::g_game->data.GameTurn - entry->LastDisplayedTurn;
-			float    seconds = (float)(turns / (1000 / GGameInfo::Info.MillisecondsPerGameTurn));
+			float    seconds = (float)(turns / (1000 / GameInfo.MillisecondsPerGameTurn));
 			float repeat = type == CREATURE_HELP_TYPE_CURRENT_DESIRE ? HELP_DESIRE_REPEAT_SECONDS : HELP_REPEAT_SECONDS;
 			if (entry->LastDisplayedTurn != 0 && seconds < repeat)
 			{
@@ -385,7 +385,7 @@ void Creature::AddToHelpStack(CREATURE_HELP_TYPE type, unsigned long help, GameT
 			if (entry->LastDisplayedTurn != 0)
 			{
 				uint32_t turns = GGame::g_game->data.GameTurn - entry->LastDisplayedTurn;
-				if ((float)(turns / (1000 / GGameInfo::Info.MillisecondsPerGameTurn)) <= HELP_REPEAT_SECONDS)
+				if ((float)(turns / (1000 / GameInfo.MillisecondsPerGameTurn)) <= HELP_REPEAT_SECONDS)
 				{
 					return;
 				}

@@ -395,7 +395,7 @@ uint32_t Creature::ProcessState()
 		{
 			mind->desires.UnsuppressDesire(mind->desires.CheatDominantDesire);
 			mind->desires.CheatDominantDesireTurns++;
-			if (mind->desires.CheatDominantDesireTurns / GGameInfo::Info.NumGameTicksPerSecond() >
+			if (mind->desires.CheatDominantDesireTurns / GameInfo.NumGameTicksPerSecond() >
 			    mind->desires.CheatDominantDesireSeconds)
 			{
 				mind->desires.UnsuppressAllDesires();
@@ -465,7 +465,7 @@ uint32_t Creature::ProcessState()
 		if (GGlobal::Global.CreatureProcessingEnabled && mind->debug.IsProcessing &&
 		    !(Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT) && !mind->IsDemobilised)
 		{
-			for (uint32_t i = 0; i < NUM_CREATURE_ACTIONS * 3 / GGameInfo::Info.NumGameTicksPerSecond(); i++)
+			for (uint32_t i = 0; i < NUM_CREATURE_ACTIONS * 3 / GameInfo.NumGameTicksPerSecond(); i++)
 			{
 				UpdateActionPriority();
 			}
@@ -534,7 +534,7 @@ uint32_t Creature::ProcessState()
 		}
 		if (FizzSpeed != 0.0f)
 		{
-			FizzCurr += GGameInfo::Info.MillisecondsPerGameTurn * FizzSpeed * 0.001f;
+			FizzCurr += GameInfo.MillisecondsPerGameTurn * FizzSpeed * 0.001f;
 			if (FizzSpeed > 0.0f)
 			{
 				if (FizzCurr > FizzDest)
@@ -560,7 +560,7 @@ uint32_t Creature::ProcessState()
 			object->FrozParam = CREATURE_FROZ_COLOUR;
 		}
 		object->FrozAmount = FrozAmount;
-		creature3d->UpdateTime(physical->TimeScale * GGameInfo::Info.MillisecondsPerGameTurn);
+		creature3d->UpdateTime(physical->TimeScale * GameInfo.MillisecondsPerGameTurn);
 	}
 
 	alignment->Update(*this);
@@ -1678,14 +1678,12 @@ void Creature::DisplayStatistics()
 		                                     ? (float)mind->AttitudeToPlayer.TotalNumGameTicksPlayerHasBeenWatchingMe /
 		                                           (float)physical->NumGameTicksAlive
 		                                     : 0.0f);
-		GGlobal::Global.debug.SetMessage(
-			CREATURE_DEBUG_CATEGORY, "NumSecondsPlayerHasIgnoredMe: %d",
-			mind->AttitudeToPlayer.TicksSinceAttention /
-				(CREATURE_MILLISECONDS_PER_SECOND / GGameInfo::Info.MillisecondsPerGameTurn));
-		GGlobal::Global.debug.SetMessage(
-			CREATURE_DEBUG_CATEGORY, "NumSecondsSinceLastInteract: %.1f",
-			mind->AttitudeToPlayer.TicksSinceInteraction /
-				(CREATURE_MILLISECONDS_PER_SECOND / GGameInfo::Info.MillisecondsPerGameTurn));
+		GGlobal::Global.debug.SetMessage(CREATURE_DEBUG_CATEGORY, "NumSecondsPlayerHasIgnoredMe: %d",
+		                                 mind->AttitudeToPlayer.TicksSinceAttention /
+		                                     (CREATURE_MILLISECONDS_PER_SECOND / GameInfo.MillisecondsPerGameTurn));
+		GGlobal::Global.debug.SetMessage(CREATURE_DEBUG_CATEGORY, "NumSecondsSinceLastInteract: %.1f",
+		                                 mind->AttitudeToPlayer.TicksSinceInteraction /
+		                                     (CREATURE_MILLISECONDS_PER_SECOND / GameInfo.MillisecondsPerGameTurn));
 		GGlobal::Global.debug.SetMessage(CREATURE_DEBUG_CATEGORY, "IsPlayerLookingAtCreature: %d",
 		                                 GetInterfaceStatusLookingAtCreature() != NULL);
 		GGlobal::Global.debug.SetMessage(CREATURE_DEBUG_CATEGORY, "CreatureCanSeePlayerHand: %d",
@@ -2759,7 +2757,7 @@ bool32_t Creature::IsHandNear()
 
 bool32_t Creature::IsAreaNew()
 {
-	uint32_t turnsPerSecond = CREATURE_MILLISECONDS_PER_SECOND / GGameInfo::Info.MillisecondsPerGameTurn;
+	uint32_t turnsPerSecond = CREATURE_MILLISECONDS_PER_SECOND / GameInfo.MillisecondsPerGameTurn;
 	uint32_t seconds = mind->ExplorationMap.GetNumGameTurnsCreatureHasStayedInRegion(Pos) / turnsPerSecond;
 	return (float)seconds < CREATURE_NEW_AREA_SECONDS;
 }
@@ -3422,7 +3420,7 @@ float Creature::GetScreenWidthInWorldMetres()
 bool32_t Creature::HasPerformedActionInLastNSeconds(CREATURE_ACTION action, float seconds)
 {
 	uint32_t turns = mind->PreviousActions.TurnsSinceLastDone[action];
-	if ((float)(turns / (1000 / GGameInfo::Info.MillisecondsPerGameTurn)) < seconds && turns != 0)
+	if ((float)(turns / (1000 / GameInfo.MillisecondsPerGameTurn)) < seconds && turns != 0)
 	{
 		return true;
 	}
@@ -3653,10 +3651,7 @@ void Creature::GenerateHTML()
 	                               (float)physical->NumGameTicksAlive
 	                         : 0.0f;
 	uint32_t attentionLevel = (uint32_t)(attention * CREATURE_HTML_ATTENTION_LEVELS);
-	if (attentionLevel > CREATURE_HTML_ATTENTION_LEVELS - 1)
-	{
-		attentionLevel = CREATURE_HTML_ATTENTION_LEVELS - 1;
-	}
+	attentionLevel = min(CREATURE_HTML_ATTENTION_LEVELS - 1, attentionLevel);
 	parser->AddKeyValue("how_much_attention_player_has_given_me",
 	                    LHSPrintf("%ld", attentionLevel + HELP_TEXT_HOW_MUCH_01));
 
@@ -3680,8 +3675,8 @@ void Creature::GenerateHTML()
 
 void Creature::ConsiderTakingSnapshot()
 {
-	float seconds = (float)((GGame::g_game->data.GameTurn - GameTurnOfLastSnapshot) /
-	                        (1000 / GGameInfo::Info.MillisecondsPerGameTurn));
+	float seconds =
+		(float)((GGame::g_game->data.GameTurn - GameTurnOfLastSnapshot) / (1000 / GameInfo.MillisecondsPerGameTurn));
 	if (GetInterfaceStatusLookingAtCreature() && seconds > 10.0f && physical->Creature3d->field_0x5268)
 	{
 		CREATURE_ACTION action = mind->agenda.CurrentPlan.creature_action;
@@ -4184,7 +4179,7 @@ void Creature::RespondToBeingStuck()
 	{
 		NumTurnsStuck++;
 	}
-	if (NumTurnsStuck > (uint32_t)(GGameInfo::Info.NumGameTicksPerSecond() * CREATURE_STUCK_SECONDS))
+	if (NumTurnsStuck > (uint32_t)(GameInfo.NumGameTicksPerSecond() * CREATURE_STUCK_SECONDS))
 	{
 		NumTurnsStuck = 0;
 		mind->agenda.MimicState.Mimicking = false;
@@ -4237,12 +4232,8 @@ void Creature::RespondToEmergencies()
 	if (IsOnFire())
 	{
 		GetCreature3D()->SetRequiredSpeed(GetInfo()->RunSpeed);
-		if (((float)mind->learning.NumTimesMagicActionSeen[MAGIC_TYPE_WATER] /
-		                 NumTimesMagicActionMustBeSeenBeforeItIsLearnt(MAGIC_TYPE_WATER) >
-		             1.0f
-		         ? 1.0f
-		         : (float)mind->learning.NumTimesMagicActionSeen[MAGIC_TYPE_WATER] /
-		               NumTimesMagicActionMustBeSeenBeforeItIsLearnt(MAGIC_TYPE_WATER)) >
+		if (min(1.0f, (float)mind->learning.NumTimesMagicActionSeen[MAGIC_TYPE_WATER] /
+		                  NumTimesMagicActionMustBeSeenBeforeItIsLearnt(MAGIC_TYPE_WATER)) >
 		        CREATURE_MIN_WATER_SPELL_PROGRESS &&
 		    HasEnoughEnergyToCastSpell(MAGIC_TYPE_WATER))
 		{
@@ -4273,12 +4264,8 @@ void Creature::RespondToEmergencies()
 		RespondingToEmergency = true;
 		return;
 	}
-	float progress = (float)mind->learning.NumTimesMagicActionSeen[MAGIC_TYPE_WATER] /
-	                             NumTimesMagicActionMustBeSeenBeforeItIsLearnt(MAGIC_TYPE_WATER) >
-	                         1.0f
-	                     ? 1.0f
-	                     : (float)mind->learning.NumTimesMagicActionSeen[MAGIC_TYPE_WATER] /
-	                           NumTimesMagicActionMustBeSeenBeforeItIsLearnt(MAGIC_TYPE_WATER);
+	float progress = min(1.0f, (float)mind->learning.NumTimesMagicActionSeen[MAGIC_TYPE_WATER] /
+	                               NumTimesMagicActionMustBeSeenBeforeItIsLearnt(MAGIC_TYPE_WATER));
 	Town* town = Pos.GetNearestTown(CREATURE_TOWN_ON_FIRE_RANGE);
 	if (town != NULL && mind->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_MAGIC, MAGIC_TYPE_WATER) &&
 	    progress > CREATURE_MIN_WATER_SPELL_PROGRESS && HasEnoughEnergyToCastSpell(MAGIC_TYPE_WATER) &&
@@ -4453,10 +4440,7 @@ float Creature::GetImpressiveSize()
 float Creature::GetDamageDonebyFlyingObject(float damage)
 {
 	float amount = damage / (GetCreature3D()->GetMass() * OBJECT_GRAVITY);
-	if (CREATURE_MAX_FLYING_OBJECT_DAMAGE < amount)
-	{
-		amount = CREATURE_MAX_FLYING_OBJECT_DAMAGE;
-	}
+	amount = min(CREATURE_MAX_FLYING_OBJECT_DAMAGE, amount);
 	return amount / CREATURE_MAX_FLYING_OBJECT_DAMAGE;
 }
 
@@ -4646,7 +4630,7 @@ float Creature::GetBigSize()
 		{
 			size = GetCreature3D()->Size1;
 		}
-		return MaxBigSize < size ? MaxBigSize : size;
+		return min(MaxBigSize, size);
 	}
 	return MaxBigSize;
 }
@@ -4661,7 +4645,7 @@ float Creature::GetSmallSize()
 		{
 			size = GetCreature3D()->Size1;
 		}
-		return MaxSmallSize < size ? MaxSmallSize : size;
+		return min(MaxSmallSize, size);
 	}
 	return MaxSmallSize;
 }

@@ -408,7 +408,7 @@ void SpellIcon::TChargingData::Draw(SpellIcon* icon)
 	{
 		long  chargingTurns = GGame::g_game->GetGameTurn() - worshipIcon->GetTurnChargingStarted();
 		float chargingSeconds =
-			(chargingTurns + GGame::g_game->TurnFraction) * GGameInfo::Info.MillisecondsPerGameTurn * 0.001f;
+			(chargingTurns + GGame::g_game->TurnFraction) * GameInfo.MillisecondsPerGameTurn * 0.001f;
 		float flash = 0.0f;
 		if (chargingSeconds < SpellIconFlashDuration)
 		{

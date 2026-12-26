@@ -44,25 +44,25 @@
 void GScript::SetGameTime()
 {
 	float time = g_scriptDLL->FLOAT_POP();
-	GGameInfo::Info.ForceVisualTime(LH3DSky::OldSkoolTime2Time(time));
+	GameInfo.ForceVisualTime(LH3DSky::OldSkoolTime2Time(time));
 }
 
 void GScript::GetGameTime()
 {
-	g_scriptDLL->FLOAT_PUSH(LH3DSky::Time2OldSkoolTime(GGameInfo::Info.GetVisualTime()));
+	g_scriptDLL->FLOAT_PUSH(LH3DSky::Time2OldSkoolTime(GameInfo.GetVisualTime()));
 }
 
 void GScript::GameTimeOnOff()
 {
 	bool32_t on = g_scriptDLL->ULONG_POP();
-	GGameInfo::Info.SetVisualTimeScale(on != false);
+	GameInfo.SetVisualTimeScale(on != false);
 }
 
 void GScript::MoveGameTime()
 {
 	float duration = g_scriptDLL->FLOAT_POP();
 	float time = g_scriptDLL->FLOAT_POP();
-	GGameInfo::Info.SetVisualTime(LH3DSky::OldSkoolTime2Time(time), duration);
+	GameInfo.SetVisualTime(LH3DSky::OldSkoolTime2Time(time), duration);
 }
 
 void GScript::GetRealTime()
@@ -182,7 +182,7 @@ void GScript::SetTimerTime()
 		}
 		else if (thing->IsSpellDispenser())
 		{
-			uint32_t ticks = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(seconds);
+			uint32_t ticks = GameInfo.ConvertRealWorldSecondsToGameTicks(seconds);
 			if (ticks > 0)
 			{
 				((SpellDispenser*)thing)->SetProduceEvery(ticks);
@@ -234,13 +234,13 @@ void GScript::SetGameTimeProperties()
 	float percentageDusk = g_scriptDLL->FLOAT_POP();
 	float percentageNight = g_scriptDLL->FLOAT_POP();
 	float duration = g_scriptDLL->FLOAT_POP();
-	GGameInfo::Info.SetVisualTimeCycle(duration, percentageNight, percentageDusk);
+	GameInfo.SetVisualTimeCycle(duration, percentageNight, percentageDusk);
 }
 
 void GScript::ResetGameTimeProperties()
 {
-	GGameInfo::Info.SetVisualTimeCycle(GGameInfo::DefaultVisualTimeCycle[0], GGameInfo::DefaultVisualTimeCycle[1],
-	                                   GGameInfo::DefaultVisualTimeCycle[2]);
+	GameInfo.SetVisualTimeCycle(GGameInfo::DefaultVisualTimeCycle[0], GGameInfo::DefaultVisualTimeCycle[1],
+	                            GGameInfo::DefaultVisualTimeCycle[2]);
 }
 
 #ifdef VERSION_BW1WCI
@@ -248,7 +248,7 @@ void GScript::InitialiseCountDownTimer(float seconds, bool32_t counts_up)
 {
 	CountDownTimerCountsUp = counts_up;
 	CountDownTimerEnabled = true;
-	CountDownTimerRemaining = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(seconds);
+	CountDownTimerRemaining = GameInfo.ConvertRealWorldSecondsToGameTicks(seconds);
 }
 
 void GScript::ProcessTimer()
@@ -269,7 +269,7 @@ void GScript::ProcessTimer()
 float GScript::GetCountDownTimerRemainingTime()
 {
 	float remaining = (int)CountDownTimerRemaining;
-	return remaining * GGameInfo::Info.MillisecondsPerGameTurn * SCRIPT_SECONDS_PER_MILLISECOND;
+	return remaining * GameInfo.MillisecondsPerGameTurn * SCRIPT_SECONDS_PER_MILLISECOND;
 }
 
 bool32_t GScript::IsCountDownTimerDrawn()

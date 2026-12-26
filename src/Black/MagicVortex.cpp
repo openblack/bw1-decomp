@@ -976,7 +976,7 @@ float LandscapeVortex::GetTimeSinceFadeStarted()
 		return 0.0f;
 	}
 	return ((float)(GGame::g_game->data.GameTurn - FadeStartTurn) + GGame::g_game->TurnFraction) *
-	       GGameInfo::Info.MillisecondsPerGameTurn * 0.001f;
+	       GameInfo.MillisecondsPerGameTurn * 0.001f;
 }
 
 float LandscapeVortex::GetFractionLightmap()

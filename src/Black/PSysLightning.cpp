@@ -371,7 +371,7 @@ void UR_Lightning::CreateTargets(AtomCollection* collection, UR_Lightning_Collec
 		data->ForkTargets[i].SetCapacity(data->NumLightningObjects);
 		data->ForkTargets[i].SetExpandable(false);
 	}
-	long    ticks = (long)(AverageLightmapLife / (GGameInfo::Info.MillisecondsPerGameTurn * 0.001f));
+	long    ticks = (long)(AverageLightmapLife / (GameInfo.MillisecondsPerGameTurn * 0.001f));
 	LHPoint centre(0, 0, 0);
 	for (long j = 0; j < data->Targets.GetSize(); j++)
 	{
@@ -487,8 +487,7 @@ void UR_Lightning::RecursiveUpdateForkStructure(long depth, UR_Lightning_Collect
 	if (collection->ParticleChain && NumTexturesToTile != -1)
 	{
 		long tiles = (long)(NumTexturesToTile * length / data->TargetDistance);
-		if (tiles < 1)
-			tiles = 1;
+		tiles = max(1, tiles);
 		collection->ParticleChain->NumTexturesForWholeChain = tiles;
 	}
 	bool      opaque = scale <= 1.0f;
@@ -558,7 +557,7 @@ void UR_Lightning::RecursiveUpdateForkStructure(long depth, UR_Lightning_Collect
 	{
 		LightningObjectInfo& target = data->Targets[targets[0]];
 		target.LightMapTicks =
-			PSysManager::PSysRand((long)(AverageLightmapLife / (GGameInfo::Info.MillisecondsPerGameTurn * 0.001f)));
+			PSysManager::PSysRand((long)(AverageLightmapLife / (GameInfo.MillisecondsPerGameTurn * 0.001f)));
 		CreateLightMapAtom(manager, centre);
 		if (!target.Hit && data->TimeSinceSearch > LIGHTNING_ARC_DELAY)
 		{

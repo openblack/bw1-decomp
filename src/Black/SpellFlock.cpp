@@ -325,7 +325,7 @@ uint32_t SpellFlockFlying::Process()
 	if (NumCreated < GetNumberToCreate())
 	{
 		float oldNumToCreate = NumToCreate;
-		NumToCreate += GetNumToEmitPerSecond() * GGameInfo::Info.MillisecondsPerGameTurn * 0.001f;
+		NumToCreate += GetNumToEmitPerSecond() * GameInfo.MillisecondsPerGameTurn * 0.001f;
 		MapCoords oldPos = LastPos;
 		GLandscape::ConvertLHPointToMapCoord(ProcessInfo.GesturePosition, LastPos);
 		while (NumCreated < NumToCreate)
@@ -417,10 +417,7 @@ void SpellFlockFlying::Draw()
 	if (PSys != NULL)
 	{
 		int elapsed = LH3DTech::g_game_time_inc;
-		if (elapsed <= 1)
-		{
-			elapsed = 1;
-		}
+		elapsed = max(elapsed, 1);
 		PSys->SetMagnitude(GGame::g_game->MyInterface()->GetRenderHand()->GetDistanceScale());
 		if (PSys->Process(PSysProcessInfo(), elapsed) == 5)
 		{
@@ -467,7 +464,7 @@ uint32_t SpellFlockGround::Process()
 	if (NumCreated < GetNumberToCreate())
 	{
 		float oldNumToCreate = NumToCreate;
-		NumToCreate += GetNumToEmitPerSecond() * GGameInfo::Info.MillisecondsPerGameTurn * 0.001f;
+		NumToCreate += GetNumToEmitPerSecond() * GameInfo.MillisecondsPerGameTurn * 0.001f;
 		MapCoords oldPos = LastPos;
 		GLandscape::ConvertLHPointToMapCoord(ProcessInfo.GesturePosition, LastPos);
 		while (NumCreated < NumToCreate)

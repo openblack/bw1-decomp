@@ -181,7 +181,7 @@ bool32_t Wolf::HideInLair()
 	{
 		return true;
 	}
-	if (GGameInfo::Info.GetVisualTime() <= WOLF_LAIR_MIN_VISUAL_TIME)
+	if (GameInfo.GetVisualTime() <= WOLF_LAIR_MIN_VISUAL_TIME)
 	{
 		return true;
 	}

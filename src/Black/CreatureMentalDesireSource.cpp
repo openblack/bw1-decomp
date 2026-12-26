@@ -221,7 +221,7 @@ float CreatureDesires::GetIncrementFromSources(CREATURE_DESIRES desire)
 		source->AccumulatedIncrement += sourceIncrement;
 		increment += sourceIncrement;
 	}
-	return increment / (GGameInfo::Info.NumGameTicksPerSecond() * IncreaseTime[desire]);
+	return increment / (GameInfo.NumGameTicksPerSecond() * IncreaseTime[desire]);
 }
 
 CREATURE_DESIRE_SOURCE CreatureDesires::GetDominantSource(unsigned long desire)

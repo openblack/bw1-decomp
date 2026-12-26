@@ -3866,7 +3866,7 @@ void GScript::TimeSinceObjectAttacked()
 		{
 			seconds = ((float)(int)(GGame::g_game->data.GetGameTurn() -
 			                        ((Town*)thing)->PlayerInteract[player->GetPlayerNumber()].LastDamageTurn)) *
-			          GGameInfo::Info.MillisecondsPerGameTurn * SCRIPT_SECONDS_PER_MILLISECOND;
+			          GameInfo.MillisecondsPerGameTurn * SCRIPT_SECONDS_PER_MILLISECOND;
 		}
 	}
 	g_scriptDLL->FLOAT_PUSH(seconds);

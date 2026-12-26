@@ -170,7 +170,7 @@ void DanceKeyFrame::ToBeDeleted(int delete_now)
 
 bool32_t DanceKeyFrame::IsTimeEqualTo(float time)
 {
-	int32_t ticksPerHalfSecond = GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f) / DANCE_KEY_FRAMES_PER_SECOND;
+	int32_t ticksPerHalfSecond = GameInfo.ConvertRealWorldSecondsToGameTicks(1.0f) / DANCE_KEY_FRAMES_PER_SECOND;
 	return (int32_t)Time / ticksPerHalfSecond == (int32_t)time / ticksPerHalfSecond;
 }
 

@@ -23,15 +23,15 @@ TempInfo::TempInfo()
 
 void TempInfo::Init(float min_temp, float max_temp)
 {
-	float scale = TempHourAdjustment[(int)LH3DSky::OldSkoolTime2Time((float)(int)GGameInfo::Info.GetVisualTime())];
-	scale *= TempMonthAdjustment[(int)GGameInfo::Info.GetMonth() - 1];
+	float scale = TempHourAdjustment[(int)LH3DSky::OldSkoolTime2Time((float)(int)GameInfo.GetVisualTime())];
+	scale *= TempMonthAdjustment[(int)GameInfo.GetMonth() - 1];
 	GoalTemp = ActualTemp = (max_temp - min_temp) * scale + min_temp;
 }
 
 void TempInfo::Process(float min_temp, float max_temp)
 {
-	float scale = TempHourAdjustment[(int)LH3DSky::OldSkoolTime2Time((float)(int)GGameInfo::Info.GetVisualTime())];
-	scale *= TempMonthAdjustment[(int)GGameInfo::Info.GetMonth() - 1];
+	float scale = TempHourAdjustment[(int)LH3DSky::OldSkoolTime2Time((float)(int)GameInfo.GetVisualTime())];
+	scale *= TempMonthAdjustment[(int)GameInfo.GetMonth() - 1];
 	GoalTemp = (max_temp - min_temp) * scale + min_temp;
 	if (GetGoalTemp() > GetActualTemp())
 	{

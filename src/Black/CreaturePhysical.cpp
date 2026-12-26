@@ -59,7 +59,7 @@ CreaturePhysical::CreaturePhysical(const MapCoords& coords, uint16_t angle, cons
 	Creature3d->BaseLookTurnRate = value;
 	Creature3d->SetSize(info->StartSize);
 	Size = info->StartSize;
-	Creature3d->UpdateTime(GGameInfo::Info.MillisecondsPerGameTurn);
+	Creature3d->UpdateTime(GameInfo.MillisecondsPerGameTurn);
 	Creature3d->PrepareForDrawing();
 	Creature3d->MorphTexture();
 	Creature3d->SetRequiredSpeed(info->WalkSpeed);
@@ -92,7 +92,7 @@ float CreaturePhysical::GetUserSize()
 
 void CreaturePhysical::UpdateAttributesAsTimePasses(const CreatureInfo* info)
 {
-	if (NumGameTicksAlive % (info->SecondsPerAgeIncrease * GGameInfo::Info.NumGameTicksPerSecond()) == 0)
+	if (NumGameTicksAlive % (info->SecondsPerAgeIncrease * GameInfo.NumGameTicksPerSecond()) == 0)
 	{
 		Age++;
 	}
@@ -159,7 +159,7 @@ void CreaturePhysical::UpdateAttributesAsTimePasses(const CreatureInfo* info)
 
 	if (creature->DevelopmentPhase >= DEVELOPMENT_PHASE_LEASH_PULL_AND_PICKUP)
 	{
-		Dehydration += 1.0f / GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(info->DehydrationTime);
+		Dehydration += 1.0f / GameInfo.ConvertRealWorldSecondsToGameTicks(info->DehydrationTime);
 		CLAMP(Dehydration, 0.0f, 1.0f);
 	}
 
@@ -374,7 +374,7 @@ bool32_t CreaturePhysical::IsTotalDesireLevelAbove(float value)
 
 bool32_t CreaturePhysical::IsIgnoredByPlayerForLongerThan(float seconds)
 {
-	return creature->mind->AttitudeToPlayer.TicksSinceAttention > seconds * GGameInfo::Info.NumGameTicksPerSecond();
+	return creature->mind->AttitudeToPlayer.TicksSinceAttention > seconds * GameInfo.NumGameTicksPerSecond();
 }
 
 bool32_t CreaturePhysical::AlwaysFalse(float value)

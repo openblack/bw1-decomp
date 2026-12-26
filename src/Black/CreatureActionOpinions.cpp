@@ -268,8 +268,7 @@ float Creature::HowAbusiveIsPlayer(CreaturePlan& plan)
 
 float Creature::HowNeglectfulIsPlayer(CreaturePlan& plan)
 {
-	float neglect =
-		mind->AttitudeToPlayer.TicksSinceAttention / GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(120.0f);
+	float neglect = mind->AttitudeToPlayer.TicksSinceAttention / GameInfo.ConvertRealWorldSecondsToGameTicks(120.0f);
 	CLAMP(neglect, 0.0f, 1.0f);
 	return neglect;
 }

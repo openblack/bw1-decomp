@@ -30,14 +30,14 @@ void ScriptTimer::SetTime(unsigned long time)
 
 void ScriptTimer::SetTime(float seconds)
 {
-	SetTime((unsigned long)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(seconds));
+	SetTime((unsigned long)GameInfo.ConvertRealWorldSecondsToGameTicks(seconds));
 }
 
 float ScriptTimer::GetTimeInSecondsRemaining()
 {
 	int   turns = (int)(DurationTurns - GetTurnsSinceSet()) < 0 ? 0 : DurationTurns - GetTurnsSinceSet();
 	float time = (float)turns;
-	return time * GGameInfo::Info.MillisecondsPerGameTurn * 0.001f;
+	return time * GameInfo.MillisecondsPerGameTurn * 0.001f;
 }
 
 int ScriptTimer::GetTurnsSinceSet()
@@ -47,7 +47,7 @@ int ScriptTimer::GetTurnsSinceSet()
 
 float ScriptTimer::GetTimeInSecondsSinceSet()
 {
-	return (float)GetTurnsSinceSet() * GGameInfo::Info.MillisecondsPerGameTurn * 0.001f;
+	return (float)GetTurnsSinceSet() * GameInfo.MillisecondsPerGameTurn * 0.001f;
 }
 
 bool32_t ScriptTimer::Save(GameOSFile& file)

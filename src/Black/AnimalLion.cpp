@@ -49,7 +49,7 @@ int Lion::DecideWhatToDo()
 		return true;
 	}
 
-	if (GGameInfo::Info.GetVisualTime() > LION_SLEEP_TIME)
+	if (GameInfo.GetVisualTime() > LION_SLEEP_TIME)
 	{
 		SetTopState(ANIMAL_STATE_SEEK_SLEEP);
 		Tiredness = GetInfo()->TirednessThreshold;

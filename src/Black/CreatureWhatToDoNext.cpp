@@ -91,8 +91,7 @@ void Creature::BeSad(CreatureBelief* belief, long argument)
 	case 3:
 		mind->agenda.SubActionAgenda.AddMainSubAction(
 			CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
-			NEW(61) SubArgumentInteger(
-				GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(GAME_FLOAT_RAND(61, 1.0f) + 1.0f)),
+			NEW(61) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(GAME_FLOAT_RAND(61, 1.0f) + 1.0f)),
 			&Creature::LookStoned, &Creature::SetFaceForMoodSad);
 		break;
 	}
@@ -121,20 +120,19 @@ void Creature::BecomeHigh(CreatureBelief* belief, long argument)
 	ForceActivityAndForceAction(CREATURE_DESIRE_TO_GET_HIGH, NULL, CREATURE_GET_HIGH, mind->GetBeliefAboutObject(this),
 	                            NULL, true, true);
 	mind->agenda.SubActionAgenda.ClearSubActionAgenda();
-	mind->agenda.SubActionAgenda.AddSubAction(
-		CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
-		NEW(91) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(3.0f)), &Creature::LookAtCamera,
-		&Creature::SetFaceForActionAmazed);
+	mind->agenda.SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
+	                                          NEW(91)
+	                                              SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(3.0f)),
+	                                          &Creature::LookAtCamera, &Creature::SetFaceForActionAmazed);
 	mind->agenda.SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TALK, NULL,
 	                                          &Creature::LookAtObjectFlutteringEyelids, NULL);
+	mind->agenda.SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
+	                                          NEW(93)
+	                                              SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(2.0f)),
+	                                          &Creature::LookStoned, &Creature::SetFaceForActionSmile);
 	mind->agenda.SubActionAgenda.AddSubAction(
-		CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
-		NEW(93) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(2.0f)), &Creature::LookStoned,
-		&Creature::SetFaceForActionSmile);
-	mind->agenda.SubActionAgenda.AddSubAction(
-		CREATURE_SUB_STATE_ACTIONS_WAIT,
-		NEW(94) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(3.1f)), &Creature::LookAtCamera,
-		&Creature::SetFaceForActionSmile);
+		CREATURE_SUB_STATE_ACTIONS_WAIT, NEW(94) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(3.1f)),
+		&Creature::LookAtCamera, &Creature::SetFaceForActionSmile);
 	mind->agenda.SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION,
 	                                          NEW(95) SubArgumentInteger(C_MISC_LAUGH), &Creature::LookStoned, NULL);
 	if (GAME_RAND(96, 2) == 0)
@@ -147,9 +145,8 @@ void Creature::BecomeHigh(CreatureBelief* belief, long argument)
 	                                          NEW(100) SubArgumentInteger(C_INDIVIDUAL_CONFUSED), &Creature::LookStoned,
 	                                          &Creature::SetFaceForActionAmazed);
 	mind->agenda.SubActionAgenda.AddSubAction(
-		CREATURE_SUB_STATE_ACTIONS_WAIT,
-		NEW(101) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.1f)), &Creature::LookAtCamera,
-		&Creature::SetFaceForActionSmile);
+		CREATURE_SUB_STATE_ACTIONS_WAIT, NEW(101) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(1.1f)),
+		&Creature::LookAtCamera, &Creature::SetFaceForActionSmile);
 	if (GAME_RAND(102, 2) == 0)
 	{
 		mind->agenda.SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION,
@@ -191,10 +188,10 @@ void Creature::BecomeHigh(CreatureBelief* belief, long argument)
 			                                          NEW(125) SubArgumentInteger(C_MISC_CRY), NULL, NULL);
 		}
 	}
-	mind->agenda.SubActionAgenda.AddSubAction(
-		CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
-		NEW(128) SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(3.0f)), &Creature::LookAtCamera,
-		&Creature::SetFaceForActionAmazed);
+	mind->agenda.SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_CAMERA,
+	                                          NEW(128)
+	                                              SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(3.0f)),
+	                                          &Creature::LookAtCamera, &Creature::SetFaceForActionAmazed);
 	mind->agenda.SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TALK, NULL, &Creature::LookStoned, NULL);
 	mind->agenda.SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION,
 	                                          NEW(130) SubArgumentInteger(C_MISC_LAUGH), &Creature::LookStoned, NULL);
