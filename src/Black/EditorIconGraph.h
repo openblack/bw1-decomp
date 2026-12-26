@@ -43,7 +43,7 @@ public:
 	float     MinValue;    /* 0x15c */
 	float     MaxValue;
 	uint32_t  Columns;
-	uint32_t  UsedColumns;
+	int       UsedColumns;
 	float*    History;
 	uint32_t* SamplesPerColumn;
 	uint32_t  SampleCount;
@@ -54,8 +54,10 @@ public:
 	uint32_t  Series;
 	LH3DColor Colors[EDITOR_ICON_GRAPH_COLOR_COUNT]; /* 0x18c */
 
+	// BW1W120 00cc63b0 BW1M119 null
 	static LHLinkedList<EditorIconGraph*> Graphs;
-	static bool32_t                       Dirty;
+	// BW1W120 00cc63bc BW1M119 null
+	static bool32_t Dirty;
 
 	// BW1W120 00521170 BW1M119 null
 	EditorIconGraph(LHRegion* region, const char* text, float min_value, float max_value, uint32_t columns,
@@ -101,6 +103,13 @@ public:
 	LH3DColor GetSeriesColor(uint32_t series, float value);
 	// BW1W120 00521f80 BW1M119 null
 	void DrawLine(unsigned long x1, unsigned long y1, unsigned long x2, unsigned long y2, LHPixel16& color);
+	// BW1W120 inlined BW1M119 null
+	void DrawLine(unsigned long x1, unsigned long y1, unsigned long x2, unsigned long y2, LH3DColor& color)
+	{
+		LHPixel16 pixel;
+		pixel.Set(color.GetR(), color.GetG(), color.GetB());
+		DrawLine(x1, y1, x2, y2, pixel);
+	}
 
 	// BW1W120 00521f50 BW1M119 null
 	static void DrawAll();
