@@ -5119,18 +5119,18 @@ Lionhead/LH3DLib/development/LandBlock.cpp:
 	.bss        start:0x0102DD40 end:0x0102DD48
 
 Lionhead/LH3DLib/development/LH3DWater.cpp:
-	.text       start:0x00898400 end:0x00899470
+	.text       start:0x00898400 end:0x00899480
 	.rdata      start:0x00A13F84 end:0x00A13F98
 	.data       start:0x00CACEBC end:0x00CACF24
-	.bss        start:0x0102DD48 end:0x0102DE00
+	.bss        start:0x0102DD48 end:0x0102DE04
 
 Lionhead/LH3DLib/development/LH3DPolygonIsland.cpp:
-	.text       start:0x00899470 end:0x0089E810
+	.text       start:0x00899480 end:0x0089E810
 	.text$x     start:0x008D34F0 end:0x008D3730 align:16
 	.rdata      start:0x00A13F98 end:0x00A13FDC
 	.xdata$x    start:0x00A2FB98 end:0x00A2FDF0 align:4
 	.data       start:0x00CACF24 end:0x00CAD07C
-	.bss        start:0x0102DE00 end:0x0102DE24
+	.bss        start:0x0102DE04 end:0x0102DE24
 
 Lionhead/LH3DLib/development/LH3DCT.cpp:
 	.text       start:0x0089E810 end:0x0089EB40
