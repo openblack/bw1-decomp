@@ -202,6 +202,19 @@ class IncludeTests(Fixture):
         self.assertEqual(a.reasons, ['changed precompiled header source'])
         self.assertEqual(problems, [])
 
+    def test_incremental_report_uses_original_compiler_edge(self):
+        a = self.edge('a', '')
+        common = types.ModuleType('decomp_common')
+        common.resolve_unit = unittest.mock.Mock(return_value={
+            'base_path': 'build/a.incremental.o', 'metadata': {'source_path': 'src/a.cpp'},
+        })
+        with patch.dict(sys.modules, {'decomp_common': common}):
+            for selector in ({'unit': 'a'}, {'source': 'src/a.cpp'}):
+                selected, inputs, problems = verify.select_edges([a], self.root, **selector)
+                self.assertEqual(selected, [a])
+                self.assertEqual(inputs, {a.source})
+                self.assertEqual(problems, [])
+
     def test_explicit_unit_uses_common_contract_and_formats_only_source(self):
         a = self.edge('a', '#include "other.h"\n')
         self.write('include/other.h')

@@ -40,6 +40,7 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 import cl6_paths  # noqa: E402
+from decomp_common import compiler_object_path
 SOURCE_SUFFIXES = {'.c', '.cc', '.cp', '.cpp', '.cxx', '.c++'}
 HEADER_SUFFIXES = {'.h', '.hh', '.hp', '.hpp', '.hxx', '.h++', '.inl', '.inc', '.ipp', '.tpp', '.pch', '.pch++'}
 DIRECTIVE = re.compile(r'^\s*#\s*(include|include_next|import)\s+([^\r\n]+)', re.M)
@@ -343,7 +344,7 @@ def pch_sources(records, root):
 def select_edges(edges, root, changed=None, unit=None, source=None, pchs=None):
     if unit or source:
         try:
-            from decomp_common import compiler_object_path, resolve_unit
+            from decomp_common import resolve_unit
         except ModuleNotFoundError as error:
             raise RuntimeError('tools/decomp_common.py is required for --unit/--source selection.') from error
         resolved = resolve_unit(unit=unit, source=source, root=root)
