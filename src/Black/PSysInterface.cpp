@@ -116,6 +116,7 @@ template <class T> static inline void FillArray(GJArray<T>& array, const T& valu
 
 void GJPSysInterface::InitFileNames()
 {
+	// BW1W120 00d4ebe8 BW1M119 01b42920
 	static bool initialised = false;
 	if (initialised)
 	{
@@ -264,6 +265,7 @@ void PSysGlobal::RotatePlayerColours()
 // BW1W120 0068f8b0 BW1M119 inlined
 static bool32_t IsPickupWood(PSysGlobal::PICKUP_TYPE type)
 {
+	// BW1W120 00936c50 BW1M119 0164f060
 	static const bool32_t isWood[] = {false, false, true, false};
 	return isWood[type];
 }
@@ -608,7 +610,9 @@ void PSysGlobal::StartMultiPutdown(GInterfaceStatus* status, RESOURCE_TYPE type,
 
 void PSysGlobal::AddManaPathSprite(const MapCoords& start, const MapCoords& end, LH3DColor color, float alpha)
 {
+	// BW1W120 00d4ec24 BW1M119 016d4da4
 	static float elapsed = 0.0f;
+	// BW1W120 00c02a0c BW1M119 016d4d9c
 	static float interval = 10.0f;
 	elapsed += (long)LH3DTech::g_game_time_inc * alpha;
 	if (elapsed > interval)
