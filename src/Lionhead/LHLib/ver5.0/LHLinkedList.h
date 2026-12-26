@@ -213,7 +213,7 @@ public:
 			delete val;
 		}
 	}
-	// Returns the matching node, not its payload (BW1M119 012564c0 for CreatureBelief*).
+	// BW1W120 inlined BW1M119 012564c0
 	LHLinkedNode<T>* Find(T value);
 	// The flag stops after the first match; it never controls payload ownership.
 	inline void Remove(T val, bool only_first = false)

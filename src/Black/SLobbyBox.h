@@ -23,7 +23,7 @@ struct SetupStaticText;
 class GSLobbyBox : public DialogBoxBase
 {
 public:
-	// BW1W120 00d09190
+	// BW1W120 00d09190 BW1M119 01bb2e20
 	static GSLobbyBox* Instance;
 
 	uint32_t                field_0x10;
@@ -33,7 +33,6 @@ public:
 	bool                    ControlsInitialised; /* 0x20 */
 	bool                    MapChanged;
 	bool                    OnHold;
-	uint8_t                 field_0x23;
 	bool32_t                CreatingGame; /* 0x24 */
 	char16_t                RoomName[0x100];
 	SetupList*              GameList; /* 0x228 */
@@ -68,7 +67,6 @@ public:
 	unsigned int            HostIP; /* 0x2a0 */
 	LHSession*              HostSession;
 	bool                    Hosting;
-	uint8_t                 field_0x2a9[0x3];
 	GServer                 SelectedServer;
 	DArray                  FileTransfers; /* 0x2b0 */
 
@@ -134,7 +132,7 @@ public:
 	// BW1W120 0059cc50 BW1M119 015d8cd0
 	void LeaveGameState();
 
-	// BW1W120 inlined
+	// BW1W120 inlined BW1M119 inlined
 	~GSLobbyBox() {}
 };
 static_assert(sizeof(GSLobbyBox) == 0x2b4, "Data type is of wrong size");
