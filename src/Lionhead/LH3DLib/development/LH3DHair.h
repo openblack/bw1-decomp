@@ -182,6 +182,8 @@ struct HairGroup
 };
 static_assert(sizeof(HairGroup) == 0x7c, "Data type is of wrong size");
 
+// BW1W120 00ef7524 BW1M119 011ff12c (LHCombined Release)
+extern LH3DMaterial* AMat;
 // BW1W120 00ef752c BW1M119 011ff138 (LHCombined Release)
 extern LH3DColor caca_color_hair;
 // BW1W120 00ef7528 BW1M119 011ff134 (LHCombined Release)
