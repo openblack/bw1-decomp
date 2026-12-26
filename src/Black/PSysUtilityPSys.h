@@ -55,7 +55,7 @@ public:
 	~PSysUtilityPSys();
 
 	// BW1W120 inlined BW1M119 inlined
-	static void Create() { Instance = new (PSYS_3D_SOURCE_FILE, ORIGINAL_LINE(244)) PSysUtilityPSys(); }
+	static void Create();
 
 	// BW1W120 006722a0 BW1M119 013e69f0
 	void InitialiseOneTimeOnly();

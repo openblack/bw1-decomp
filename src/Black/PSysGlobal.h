@@ -9,7 +9,6 @@
 #define PSYS_PRELOAD_INTERVAL   20
 #define PSYS_PRELOAD_TYPE_COUNT 7
 
-#define PSYS_3D_SOURCE_FILE SOURCE_DIRECTORY "PSys3d.h"
 #define PSYS_FILE_DATA_PATH ".\\Data\\Spells\\ZSpellFiles\\"
 
 // Forward Declares

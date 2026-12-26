@@ -5,7 +5,6 @@
 #include <stdint.h> /* For uint32_t, uint8_t */
 
 #include "GJBaseUtils.h"   /* For class GJArray */
-#include "PSysGlobal.h"    /* For PSYS_3D_SOURCE_FILE */
 #include "PSysInterface.h" /* For struct PSysInterface */
 #include "PSysManager.h"   /* For class PSysManager */
 
@@ -81,11 +80,7 @@ public:
 	// BW1W120 0055ec90 BW1M119 inlined
 	GJPSysInterface() { manager = NULL; }
 	// BW1W120 inlined BW1M119 inlined
-	GJPSysInterface(const PSysFileData& file_data, Spell* spell)
-	{
-		manager = new (PSYS_3D_SOURCE_FILE, ORIGINAL_LINE(524)) PSysManager(file_data);
-		manager->OwnerSpell = (GameThing*)spell;
-	}
+	GJPSysInterface(const PSysFileData& file_data, Spell* spell);
 
 	// Static methods
 
