@@ -10,8 +10,10 @@
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>        /* For LHSys */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>           /* For NEW */
 
+// BW1W120 00cc63b0 BW1M119 null
 LHLinkedList<EditorIconGraph*> EditorIconGraph::Graphs;
-bool32_t                       EditorIconGraph::Dirty;
+// BW1W120 00cc63bc BW1M119 null
+bool32_t EditorIconGraph::Dirty;
 
 EditorIconGraph::EditorIconGraph(LHRegion* region, const char* text, float min_value, float max_value, uint32_t columns,
                                  uint32_t series, uint32_t* samples_per_column)
@@ -71,14 +73,6 @@ void EditorIconGraph::Draw(bool32_t parent_active)
 	Dirty = true;
 }
 
-static inline void DrawMarkerLine(EditorIconGraph* graph, LHPixel16& pixel, int x0, int y, int x1)
-{
-	pixel.Set(graph->Colors[EDITOR_ICON_GRAPH_COLOR_MARKER].GetR(),
-	          graph->Colors[EDITOR_ICON_GRAPH_COLOR_MARKER].GetG(),
-	          graph->Colors[EDITOR_ICON_GRAPH_COLOR_MARKER].GetB());
-	graph->DrawLine(x0, y, x1, y, pixel);
-}
-
 void EditorIconGraph::DrawGraph(bool32_t parent_active)
 {
 	if (!Changed && !Toggled)
@@ -90,33 +84,36 @@ void EditorIconGraph::DrawGraph(bool32_t parent_active)
 	{
 		Toggled = !Toggled;
 	}
-	LHPixel16 pixel;
-	pixel.Set(GetInactiveColor()->GetR(), GetInactiveColor()->GetG(), GetInactiveColor()->GetB());
+	LHPixel16 background;
+	background.Set(GetInactiveColor()->GetR(), GetInactiveColor()->GetG(), GetInactiveColor()->GetB());
 	LHRegion region = *GetRegion();
-	LHSystem::GetDraw().Box16(region.X1(), region.Y1(), region.X2(), region.Y2(), pixel,
+	LHSystem::GetDraw().Box16(region.X1(), region.Y1(), region.X2(), region.Y2(), background,
 	                          LH_DRAW_STYLE_SOLID | LH_DRAW_STYLE_FILL);
-	pixel.Set(GetActiveColor()->GetR(), GetActiveColor()->GetG(), GetActiveColor()->GetB());
+	LHPixel16 foreground;
+	foreground.Set(GetActiveColor()->GetR(), GetActiveColor()->GetG(), GetActiveColor()->GetB());
 	region.Set((int)GraphLeft(), (int)GraphTop(), (int)GraphWidth(), (int)GraphHeight());
-	LHSystem::GetDraw().Box16(region.X1(), region.Y1(), region.X2(), region.Y2(), pixel,
+	LHSystem::GetDraw().Box16(region.X1(), region.Y1(), region.X2(), region.Y2(), foreground,
 	                          LH_DRAW_STYLE_SOLID | LH_DRAW_STYLE_FILL);
 	if (HasMarker && MarkerValue >= MinValue && MarkerValue < MaxValue)
 	{
-		int x0 = (int)GetX(0);
-		int x1 = (int)GetX(Columns - 1);
-		int y = (int)GetY(MarkerValue);
-		DrawMarkerLine(this, pixel, x0, y, x1);
+		LH3DColor& color = Colors[EDITOR_ICON_GRAPH_COLOR_MARKER];
+		int        x0 = (int)GetX(0);
+		int        x1 = (int)GetX(Columns - 1);
+		int        y = (int)GetY(MarkerValue);
+		DrawLine(x0, y, x1, y, color);
 	}
 	int prevX;
 	int prevY;
 	for (uint32_t series = 0; series < Series; series++)
 	{
-		for (int column = 0; column < UsedColumns; column++)
+		for (uint32_t column = 0; column < UsedColumns; column++)
 		{
 			int       x = (int)GetX(column);
 			int       y = (int)GetY(History[series * Columns + column]);
 			LH3DColor color = GetSeriesColor(series, History[series * Columns + column]);
 			int       fromX = column ? prevX : x;
 			int       fromY = column ? prevY : y;
+			LHPixel16 pixel;
 			pixel.Set(color.GetR(), color.GetG(), color.GetB());
 			DrawLine(fromX, fromY, x, y, pixel);
 			prevX = x;
@@ -125,7 +122,7 @@ void EditorIconGraph::DrawGraph(bool32_t parent_active)
 	}
 	if (Text && *Text)
 	{
-		char buffer[256];
+		char buffer[300];
 		region.end.XSet(region.end.X() + 1);
 		region.end.YSet(region.start.Y() + EDITOR_ICON_GRAPH_TITLE_HEIGHT);
 		sprintf(buffer, Text,
@@ -139,8 +136,7 @@ void EditorIconGraph::DrawGraph(bool32_t parent_active)
 	if (IsMouseOver())
 	{
 		LHCoord mouse = LHSystem::GetMouse().Pos();
-		float   mouseX = (float)mouse.X();
-		int     column = (int)((mouseX - GetX(0)) / (GraphWidth() / Columns));
+		int     column = (int)(((float)mouse.X() - GetX(0)) / (GraphWidth() / Columns));
 		if (column <= 0)
 		{
 			column = 0;
@@ -155,11 +151,11 @@ void EditorIconGraph::DrawGraph(bool32_t parent_active)
 		}
 		float value = SampleCount != 0 && column + 1 == UsedColumns ? Accumulator[0] / SampleCount : History[column];
 		LH3DColor color = GetSeriesColor(0, value);
-		char      buffer[256];
+		char      buffer[300];
 		sprintf(buffer, Text && *Text ? Text : EDITOR_ICON_GRAPH_TOOLTIP_FORMAT, value);
-		mouse = LHSystem::GetMouse().Pos();
-		region.Set(mouse.X(), mouse.Y(), region.Width(), region.Height());
-		LHSystem::GetText().Draw(mouse.X() + EDITOR_ICON_GRAPH_MARGIN, mouse.Y() + EDITOR_ICON_GRAPH_MARGIN, buffer, 1);
+		region.Set(LHSystem::GetMouse().Pos().X(), LHSystem::GetMouse().Pos().Y(), region.Width(), region.Height());
+		LHSystem::GetText().Draw(region.start.X() + EDITOR_ICON_GRAPH_MARGIN,
+		                         region.start.Y() + EDITOR_ICON_GRAPH_MARGIN, buffer, 1);
 		DrawText(region, buffer, true, NULL, &color, DefaultIconFont);
 	}
 }
