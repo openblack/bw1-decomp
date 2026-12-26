@@ -12,7 +12,9 @@
 #include "LHPlayer.h"
 #include "LHSession.h"
 
-static char*       PacketSaveFileName = "C:\\lhmp.pac";
+#define LH_PACKET_SAVE_PATH "C:\\lhmp.pac"
+
+static char*       PacketSaveFileName = LH_PACKET_SAVE_PATH;
 static LHNetEvent* ReadEvent;
 
 void LHMPPacketSave::Open(LH_PACKET_SOURCE source, LHSession* session)

@@ -14,6 +14,8 @@
 #include "LHSocketTCP.h"
 #include "LHTransportInfo.h"
 
+#define LH_HTTP_SETUP_KEY "Software\\Lionhead Studios Ltd\\Black & White\\BWSetup"
+
 LH_RETURN lookforfirstchars(char* text, char* prefix);
 
 static char* UserAgent = "User-Agent: Lionhead Studios - Black&White";
@@ -809,9 +811,8 @@ LH_RETURN LHHttp2::Open(char* host, unsigned short port)
 
 	Socket = new LHSocketTCP;
 #ifndef VERSION_BW1W100
-	if (RegistryRetrieveULong("Software\\Lionhead Studios Ltd\\Black & White\\BWSetup", "ServerPort", &server_port) ==
-	        LH_OK &&
-	    server_port != 0 && port == LH_HTTP_DEFAULT_PORT)
+	if (RegistryRetrieveULong(LH_HTTP_SETUP_KEY, "ServerPort", &server_port) == LH_OK && server_port != 0 &&
+	    port == LH_HTTP_DEFAULT_PORT)
 		port = (unsigned short)server_port;
 #endif
 
