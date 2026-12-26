@@ -839,21 +839,21 @@ Black/CreaturePreviousContext.cpp:
 
 Black/CreatureReaction.cpp:
 	.text       start:0x004F49C0 end:0x004F5FE0
-	.rdata      start:0x008D6588 end:0x008D6598
+	.rdata      start:0x008D6588 end:0x008D6594
 	.CRT$XCU    start:0x00A465F8 end:0x00A46604 align:4
 	.data       start:0x00C60958 end:0x00C609D4
-	.bss        start:0x00D2EA6C end:0x00D2EA78
+	.bss        start:0x00D2EA6C end:0x00D2EA74
 
 Black/CreatureReceiveSpell.cpp:
 	.text       start:0x004F5FE0 end:0x004F83F0
-	.rdata      start:0x008D6598 end:0x008D65B0
+	.rdata      start:0x008D6594 end:0x008D65AC
 	.CRT$XCU    start:0x00A46604 end:0x00A46618 align:4
 	.data       start:0x00C609D8 end:0x00C610B8
 	.bss        start:0x00D2EA78 end:0x00D2EA84
 
 Black/CreatureRespond.cpp:
 	.text       start:0x004F83F0 end:0x004F8950
-	.rdata      start:0x008D65B0 end:0x008D65B8
+	.rdata      start:0x008D65AC end:0x008D65B8
 	.CRT$XCU    start:0x00A46618 end:0x00A46624 align:4
 	.bss        start:0x00D2EA88 end:0x00D2EA90
 
@@ -1553,7 +1553,7 @@ Black/HelpDudeControl.cpp:
 	.rdata      start:0x00905D48 end:0x0092EB48
 	.CRT$XCU    start:0x00A46BA4 end:0x00A46BA8 align:4
 	.data       start:0x00C7107C end:0x00C710C4
-	.bss        start:0x00D96A8C end:0x00D96AA0
+	.bss        start:0x00D96A8C end:0x00D96A9C
 
 Black/HelpDudeLipSync.cpp:
 	.text       start:0x005C73A0 end:0x005C78C0

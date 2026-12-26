@@ -4,18 +4,56 @@
 
 #include <windows.h>
 
-#include <Lionhead/LH3DLib/development/LH3DMaterial.h> /* For struct LH3DMaterial */
-#include <Lionhead/LH3DLib/development/LH3DRender.h>   /* For LH3DRender */
-#include <Lionhead/LH3DLib/development/LH3DTech.h>     /* For LH3DTech::g_delta_time */
-#include <Lionhead/LH3DLib/development/LH3DTexture.h>  /* For struct LH3DTexture */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>            /* For LHSys */
-#include <chlasm/HelpTextEnums.h>                      /* For HELP_TEXT_LAST */
+#include <Lionhead/LH3DLib/development/LH3DComplexObject.h> /* For LH3DComplexObject */
+#include <Lionhead/LH3DLib/development/LH3DMaterial.h>      /* For struct LH3DMaterial */
+#include <Lionhead/LH3DLib/development/LH3DRender.h>        /* For LH3DRender */
+#include <Lionhead/LH3DLib/development/LH3DTech.h>          /* For LH3DTech::g_delta_time */
+#include <Lionhead/LH3DLib/development/LH3DTexture.h>       /* For struct LH3DTexture */
+#include <Lionhead/LHFile/ver3.0/LHReleasedFile.h>          /* For LHReleasedFile */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>                 /* For LHSys */
+#include <Lionhead/LHLib/ver5.0/LHWin.h>                    /* For NEW */
+#include <chlasm/HelpTextEnums.h>                           /* For HELP_TEXT_LAST */
 
 #include "Game.h"                 /* For GGame */
 #include "GloveHelpTextSamples.h" /* For GloveHelpTextSamples */
 #include "HelpSpirit.h"           /* For HelpSpirit */
 #include "HelpTextSamples.h"      /* For HelpTextSamples */
 #include "Rand.h"                 /* For GRand */
+
+int HelpDudeControl::Init(const char* good_file, const char* evil_file, LH_AudioSystem* audio_system)
+{
+	memset(this, 0, sizeof(*this));
+	AudioSystem = audio_system;
+	Dudes[HELPDUDE_GOOD] = NEW(35) HelpDude(false);
+	Dudes[HELPDUDE_EVIL] = NEW(36) HelpDude(true);
+	LHReleasedFile goodFile(good_file);
+	LHReleasedFile evilFile(evil_file);
+	if (goodFile.Open(LH_FILE_READ_ONLY) != LH_FILE_RESULT_OK)
+	{
+		return -1;
+	}
+	Dudes[HELPDUDE_GOOD]->Load(&goodFile, audio_system);
+	goodFile.Close();
+	if (evilFile.Open(LH_FILE_READ_ONLY) != LH_FILE_RESULT_OK)
+	{
+		return -1;
+	}
+	Dudes[HELPDUDE_EVIL]->Load(&evilFile, audio_system);
+	evilFile.Close();
+	Dudes[HELPDUDE_GOOD]->TalkDepth *= HELPDUDE_TALK_DEPTH_SCALE;
+	Dudes[HELPDUDE_EVIL]->TalkDepth *= HELPDUDE_TALK_DEPTH_SCALE;
+	LH3DRender::RegisterFinishFrameCallback(HELPDUDE_DRAW_PRIORITY, false, DrawTrailCallbackStub, this);
+	LH3DRender::RegisterFinishFrameCallback(HELPDUDE_DRAW_PRIORITY, true, DrawCallbackStub, this);
+	for (int i = 0; i < HELPDUDE_LAST; i++)
+	{
+		States[i] = HELPDUDE_CONTROL_STATE_HOME;
+		StateTimes[i] = 0.0f;
+		Dudes[i]->SetPos(GetHomePos((HELPDUDE_ENUM)i));
+		Dudes[i]->Object->EnvMap = LH3DObject::ENV_MAP_TYPE_DEFAULT;
+	}
+	ActiveDude = 0;
+	return 0;
+}
 
 void __stdcall HelpDudeControl::DrawCallbackStub(void* data)
 {
@@ -435,6 +473,35 @@ void HelpDudeControl::ClearLookPoint(HELPDUDE_ENUM dude)
 {
 	HasLookPoint[dude] = false;
 }
+
+#ifdef VERSION_BW1WCI
+void HelpDudeControl::PlayAnimAtPosFlyIn(HELPDUDE_ENUM dude, const LHPoint& pos, ANIMLIST anim, float speed)
+{
+	if (States[dude] == HELPDUDE_CONTROL_STATE_HOME)
+	{
+		return;
+	}
+	if (anim == ANIM_STAND)
+	{
+		if (Dudes[dude]->IsAnimPlaying())
+		{
+			Dudes[dude]->SetState(HELPDUDESTATE_HOVER, false);
+		}
+		return;
+	}
+	Dudes[dude]->PlayAnimAtPosFlyIn(pos, anim, speed);
+	PointMode[dude] = HELPDUDE_POINT_MODE_NONE;
+	FlyToPoint[dude] = true;
+	PointSideOffset[dude] = 0.0f;
+	PointHeightOffset[dude] = 0.0f;
+}
+
+void HelpDudeControl::StopAnimAtPosFlyIn(HELPDUDE_ENUM dude)
+{
+	Dudes[dude]->StopAnimAtPosFlyIn();
+	FlyToPoint[dude] = false;
+}
+#endif
 
 void HelpDudeControl::Update(float time_inc, float alignment)
 {

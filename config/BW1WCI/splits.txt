@@ -847,21 +847,21 @@ Black/CreaturePreviousContext.cpp:
 
 Black/CreatureReaction.cpp:
 	.text       start:0x00503F00 end:0x005055A0
-	.rdata      start:0x008FF808 end:0x008FF818
+	.rdata      start:0x008FF808 end:0x008FF814
 	.CRT$XCU    start:0x00A36458 end:0x00A36460 align:4
 	.data       start:0x00C50708 end:0x00C5075F
-	.bss        start:0x00D25B84 end:0x00D25B90
+	.bss        start:0x00D25B84 end:0x00D25B8C
 
 Black/CreatureReceiveSpell.cpp:
 	.text       start:0x005055A0 end:0x00507C90
-	.rdata      start:0x008FF818 end:0x008FF830
+	.rdata      start:0x008FF814 end:0x008FF82C
 	.CRT$XCU    start:0x00A36460 end:0x00A36470 align:4
 	.data       start:0x00C50760 end:0x00C50F08
 	.bss        start:0x00D25B90 end:0x00D25B9C
 
 Black/CreatureRespond.cpp:
 	.text       start:0x00507C90 end:0x00508210
-	.rdata      start:0x008FF830 end:0x008FF838
+	.rdata      start:0x008FF82C end:0x008FF838
 	.CRT$XCU    start:0x00A36470 end:0x00A36478 align:4
 	.bss        start:0x00D25BA0 end:0x00D25BA8
 
@@ -3057,18 +3057,18 @@ Black/SpellSeed.cpp:
 	.bss        start:0x00E251C8 end:0x00E251E0
 
 Black/SpellSeedInfo.cpp:
-	.text       start:0x007466C0 end:0x00746D50
+	.text       start:0x007466C0 end:0x00746BD0
 	.rdata      start:0x009EC730 end:0x009EC7A8
 	.rdata$r    start:0x00A29ED8 end:0x00A29F7C
-	.CRT$XCU    start:0x00A37190 end:0x00A371BC align:4
+	.CRT$XCU    start:0x00A37190 end:0x00A371A0 align:4
 	.data       start:0x00C95E68 end:0x00C95EA8
 	.bss        start:0x00E251E0 end:0x00E284D4
 
 Black/SpellShield.cpp:
-	.text       start:0x00746D50 end:0x007496B0
+	.text       start:0x00746BD0 end:0x007496B0
 	.rdata      start:0x009EC7A8 end:0x009EED90
 	.rdata$r    start:0x00A29F80 end:0x00A2A1BC
-	.CRT$XCU    start:0x00A371BC end:0x00A371C4 align:4
+	.CRT$XCU    start:0x00A371A0 end:0x00A371C4 align:4
 	.data       start:0x00C95EA8 end:0x00C95FB8
 	.bss        start:0x00E284D4 end:0x00E28740
 
