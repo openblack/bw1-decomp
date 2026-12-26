@@ -4032,6 +4032,24 @@ add_relocations:
   - source: 0x00868980
     type: x86_abs32
     target: '??_ECImmMouse@@UAEPAXI@Z'
+  - source: 0x008D11B8
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x008D11C8
+    type: x86_abs32
+    target: '?Get3DSoundPos@Base@@UAEHPAULHPoint@@@Z'
+  - source: 0x008D11CC
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x008D11D0
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
+  - source: 0x008D11D4
+    type: x86_abs32
+    target: '?GetDebugText@GBaseInfo@@UBEPBDXZ'
+  - source: 0x008D11E0
+    type: x86_abs32
+    target: '?UpdateValue@GBaseInfo@@UAEXMKK@Z'
 # Preserve the typed vtable targets where DTK picks a folded alias or leaves a raw pointer.
   - source: 0x008D3B18
     type: x86_abs32

@@ -1959,12 +1959,12 @@ Black/Meeting.cpp:
 	.rdata      start:0x0092004C end:0x00920558
 	.rdata$r    start:0x009A1DF0 end:0x009A1E44
 	.CRT$XCU    start:0x009B6A98 end:0x009B6A9C align:4
-	.data       start:0x00BE3590 end:0x00BE35C4
+	.data       start:0x00BE3590 end:0x00BE35C1
 	.bss        start:0x00D27154 end:0x00D27158
 
 Black/Mist.cpp:
 	.text       start:0x00600C20 end:0x006014B0
-	.data       start:0x00BE35C4 end:0x00BE35E0
+	.data       start:0x00BE35C4 end:0x00BE35E0 align:4
 
 Black/Mobile.cpp:
 	.text       start:0x006014B0 end:0x00601660
@@ -2071,16 +2071,16 @@ Black/MPFECreatureDownload.cpp:
 	.text       start:0x00625150 end:0x006255D0
 	.rdata      start:0x009207E4 end:0x009207EC
 	.CRT$XCU    start:0x009B6B30 end:0x009B6B3C align:4
-	.data       start:0x00BECA28 end:0x00BECA50
-	.bss        start:0x00D2FB38 end:0x00D2FB48
+	.data       start:0x00BECA28 end:0x00BECA4B
+	.bss        start:0x00D2FB38 end:0x00D2FB44
 
 Black/MPFEDatabase.cpp:
 	.text       start:0x006255D0 end:0x00625B50
 	.rdata      start:0x009207EC end:0x009207F8
 	.rdata$r    start:0x009A2498 end:0x009A24DC
 	.CRT$XCU    start:0x009B6B3C end:0x009B6B48 align:4
-	.data       start:0x00BECA50 end:0x00BECA7C
-	.bss        start:0x00D2FB48 end:0x00D2FBB4
+	.data       start:0x00BECA50 end:0x00BECA7C align:8
+	.bss        start:0x00D2FB48 end:0x00D2FBB4 align:8
 
 Black/MPFEDownloads.cpp:
 	.text       start:0x00625B50 end:0x006261B0

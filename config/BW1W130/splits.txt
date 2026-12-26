@@ -2018,13 +2018,13 @@ Black/Meeting.cpp:
 	.rdata      start:0x0095DE84 end:0x0095E390
 	.rdata$r    start:0x00A321C0 end:0x00A32214
 	.CRT$XCU    start:0x00A46F1C end:0x00A46F24 align:4
-	.data       start:0x00C74C10 end:0x00C74C4C
+	.data       start:0x00C74C10 end:0x00C74C4B
 	.bss        start:0x00DB9314 end:0x00DB9318
 
 Black/Mist.cpp:
 	.text       start:0x00609D80 end:0x0060A640
 	.CRT$XCU    start:0x00A46F24 end:0x00A46F28 align:4
-	.data       start:0x00C74C4C end:0x00C74C70
+	.data       start:0x00C74C4C end:0x00C74C70 align:4
 
 Black/Mobile.cpp:
 	.text       start:0x0060A640 end:0x0060A820
@@ -2141,16 +2141,16 @@ Black/MPFECreatureDownload.cpp:
 	.text       start:0x00631810 end:0x00631CC0
 	.rdata      start:0x0095E660 end:0x0095E668
 	.CRT$XCU    start:0x00A47004 end:0x00A47014 align:4
-	.data       start:0x00C7E288 end:0x00C7E2B0
-	.bss        start:0x00DC1E30 end:0x00DC1E40
+	.data       start:0x00C7E288 end:0x00C7E2AB
+	.bss        start:0x00DC1E30 end:0x00DC1E3C
 
 Black/MPFEDatabase.cpp:
 	.text       start:0x00631CC0 end:0x00632240
 	.rdata      start:0x0095E668 end:0x0095E674
 	.rdata$r    start:0x00A329F8 end:0x00A32A3C
 	.CRT$XCU    start:0x00A47014 end:0x00A47020 align:4
-	.data       start:0x00C7E2B0 end:0x00C7E2DC
-	.bss        start:0x00DC1E40 end:0x00DC1EA8
+	.data       start:0x00C7E2B0 end:0x00C7E2DC align:8
+	.bss        start:0x00DC1E40 end:0x00DC1EA8 align:8
 
 Black/MPFEDownloads.cpp:
 	.text       start:0x00632240 end:0x006328D0
@@ -3219,7 +3219,7 @@ Black/TownAttitudeToCreature.cpp:
 	.rdata      start:0x00A19A20 end:0x00A19A5C
 	.rdata$r    start:0x00A39DB8 end:0x00A39E04
 	.CRT$XCU    start:0x00A478F8 end:0x00A47904 align:4
-	.data       start:0x00CA39A8 end:0x00CA39FC
+	.data       start:0x00CA39A8 end:0x00CA39FA
 	.bss        start:0x00E23AD0 end:0x00E23AD8
 
 Black/TownCentre.cpp:
@@ -3227,7 +3227,7 @@ Black/TownCentre.cpp:
 	.rdata      start:0x00A19A5C end:0x00A19A70
 	.rdata$r    start:0x00A39E08 end:0x00A39E54
 	.CRT$XCU    start:0x00A47904 end:0x00A4790C align:4
-	.data       start:0x00CA39FC end:0x00CA3A4C
+	.data       start:0x00CA39FC end:0x00CA3A4C align:4
 	.bss        start:0x00E23AD8 end:0x00E23AE4
 
 Black/TownDesire.cpp:
