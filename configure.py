@@ -765,8 +765,19 @@ cflags_route_planner = ["/Gy"] if config.version == "BW1W100" else []
 cflags_lh3d_animation = ["/GX", "/Gy"] if config.version == "BW1W100" else ["/GX"]
 # LHDLL was built without RTTI: its vftable has no locator in front. 1.00 drops its unreferenced
 # Read, Write and LookIn, and folds ResetAPI, GetAPI and Valid. It is not Gold (runblack keeps its
-# asserts), and its asserts call LHLog's older LHAssertStatement, without a priority.
-cflags_lhdll = [*cflags_base, "/GX", "/GR-", "/DTARGET_LHDLL"]
+# asserts), and its asserts call LHLog's older LHAssertStatement, without a priority. It was built with
+# VC6 SP3: the Rich headers of 1.00 to 1.30 list two C++ objects from its compiler (Utc12_CPP 8447).
+# Its uninitialised statics are in hash order, while LHLogDebugBreak and White's initializer come in the
+# middle of its code: the unit makes its own precompiled header, as /YX does (docs/msvc6_pch.md).
+lhdll_compiler_version = "MSVC/6.3"
+config.extra_compilers[lhdll_compiler_version] = ("compilers_msvc", "6.3")
+cflags_lhdll = [
+    *(f.replace(config.linker_version, lhdll_compiler_version) for f in cflags_base if f != "/GR"),
+    "/GX",
+    "/DTARGET_LHDLL",
+    "/YcBlack/ColourConstants.h",
+    f"/Fp{_out}/src/Lionhead/LHDLL/ver1.0/LHDLL.pch",
+]
 if config.version == "BW1W100":
     cflags_lhdll.append("/Gy")
 
@@ -1644,11 +1655,11 @@ config.libs = [
         "lib": "LHDLL",
         "static_library": True,
         "title": "LHDLL",
-        "compiler_version": config.linker_version,
+        "compiler_version": lhdll_compiler_version,
         "cflags": cflags_runblack,
         "progress_category": "game",
         "objects": [
-            Object(NonMatching, "Lionhead/LHDLL/ver1.0/LHDLL.cpp", progress_category="sdk", cflags=cflags_lhdll),
+            Object(Matching, "Lionhead/LHDLL/ver1.0/LHDLL.cpp", progress_category="sdk", cflags=cflags_lhdll),
         ],
     },
     {

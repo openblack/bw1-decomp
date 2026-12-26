@@ -2452,6 +2452,26 @@ add_relocations:
   - source: 0x007B1A6C
     type: x86_rel32
     target: '?CheckCPU@LH3DP3@@SAXXZ$A'
+# LHDLL.cpp's calls of its static LHLogDebugBreak that the image makes through the import thunk of DebugBreak, which
+# holds the same jmp: restored by tools/post_link_patch.py.
+  - source: 0x007B218A
+    type: x86_rel32
+    target: '?LHLogDebugBreak@@YAXXZ'
+  - source: 0x007B28DA
+    type: x86_rel32
+    target: '?LHLogDebugBreak@@YAXXZ'
+  - source: 0x007B29D2
+    type: x86_rel32
+    target: '?LHLogDebugBreak@@YAXXZ'
+  - source: 0x007B2AC8
+    type: x86_rel32
+    target: '?LHLogDebugBreak@@YAXXZ'
+  - source: 0x007B37D5
+    type: x86_rel32
+    target: '?LHLogDebugBreak@@YAXXZ'
+  - source: 0x007B3B91
+    type: x86_rel32
+    target: '?LHLogDebugBreak@@YAXXZ'
 # libcpmt's string.obj: the fs:[0] stores of its EH functions, which dtk's split leaves without __except_list.
   - source: 0x007B4022
     type: x86_abs32

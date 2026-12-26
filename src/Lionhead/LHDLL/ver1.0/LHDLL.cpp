@@ -1,24 +1,32 @@
 #include "LHDLL.h"
 
+#include <Lionhead/LHLib/ver5.0/LHTimer.h>
+
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h> /* For LoadLibrary, GetProcAddress, FreeLibrary */
+
 #include <stdio.h>  /* For sprintf */
 #include <stdlib.h> /* For malloc, free */
 #include <string.h> /* For strlen, strrchr, strcmp */
 
-#include <windows.h> /* For LoadLibrary, GetProcAddress, FreeLibrary */
+#include <Lionhead/LHLog/ver4.0/LHLogMacros.h>
+
+#include <Lionhead/LHLib/ver5.0/LHMouse.h>
+#include <Lionhead/LHLib/ver5.0/LHSurface.h>
+
+#include <Black/ColourConstants.h> /* For White */
+
+// BW1W120 00e83a54 BW1M119 null
+static char* LHLogLibraryName;
 
 #include "LHDLLTransport.h"
 
-#include <Lionhead/LHLog/ver4.0/LHLogMacros.h>
-
-static char* LHLogLibraryName;
-
 #include <LHTemplate.h>
-
-#include <Black/ColourConstants.h> /* For White */
 
 #define LH_DLL_PATH_SEPARATOR '\\'
 #define LH_DLL_RELEASE_SUFFIX "R"
 
+// BW1W120 00c2ab20 BW1M119 null
 static char* RegistryKey = "Software\\Lionhead Studios Ltd\\BWSetup";
 
 LHNetMessageFormatDescriptor LHDLL::_message[] = {
