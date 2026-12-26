@@ -21,7 +21,7 @@ enum DIALOG_TYPE
 };
 
 // BW1W120 1001bbb0
-static int DialogType;
+static DIALOG_TYPE DialogType;
 // BW1W120 1001bac8
 static CLHProgressDialog ProgressDialog;
 // BW1W120 1001ba58
@@ -164,13 +164,13 @@ int LHSystemSpecBox(char* os, char* processor, char* memory, char* video, char* 
 	return dialog.Result;
 }
 
-void LHSystemSpecSummaryBox(char* text)
+void LHSystemSpecSummaryBox(char* result)
 {
 	AFX_MANAGE_STATE(AfxGetStaticModuleState());
 	CLHSystemSpecSummaryDialog dialog;
 
 	dialog.DoModal();
-	strcpy(text, dialog.Text);
+	strcpy(result, dialog.Text);
 }
 
 void LHCameraParamsStart()
