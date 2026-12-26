@@ -3194,7 +3194,7 @@ void Creature::GetGesturePoint(GESTURE_TYPE type, float frac, LHPoint* point)
 void Creature::GetRunAwayPoint(const LHPoint& from, LHPoint* point)
 {
 	MapCoords pos = Pos;
-	float     distance = GAME_RAND(3725, 40) + GetInfo()->field_0x2e0[2];
+	float     distance = GAME_RAND(3725, 40) + GetInfo()->RunAwayDistance;
 	LHPoint   direction(Pos.MapMetersX() - from.x, 0.0f, Pos.MapMetersZ() - from.z);
 	if ((float)fabs(direction.x) > 0.001f || (float)fabs(direction.z) > 0.001f)
 	{

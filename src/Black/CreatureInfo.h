@@ -66,7 +66,8 @@ public:
 	float    MaxDesireLevelFeedbackScale;
 	float    field_0x2d4[0x2];
 	float    SecondsBeforeReactingToSameCreatureAgain;
-	float    field_0x2e0[0x2];
+	float    PoorFoodFeedback;
+	float    GoodFoodFeedback;
 	float    RunAwayDistance;
 	float    LookSideToSideMaxAngle;
 	float    LookSideToSideSpeed;
