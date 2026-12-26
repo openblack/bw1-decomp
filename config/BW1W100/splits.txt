@@ -333,7 +333,7 @@ Black/CameraModeDance.cpp:
 	.text       start:0x0043E960 end:0x0043EAB0
 	.rdata      start:0x00806834 end:0x00806880
 	.rdata$r    start:0x008DC9F8 end:0x008DCA44 align:8
-	.data       start:0x008FC868 end:0x008FC8B8
+	.data       start:0x008FC868 end:0x008FC8B6
 
 Black/CameraModeFlyAndClick.cpp:
 	.text       start:0x0043EAB0 end:0x0043EAE0
@@ -346,14 +346,14 @@ Black/CameraModeFollow.cpp:
 	.rdata      start:0x008068A8 end:0x00806940
 	.rdata$r    start:0x008DCA48 end:0x008DCA94
 	.CRT$XCU    start:0x008F6148 end:0x008F6150 align:4
-	.data       start:0x008FC8B8 end:0x008FC908
+	.data       start:0x008FC8B8 end:0x008FC908 align:4
 	.bss        start:0x00B7C888 end:0x00B7C890
 
 Black/CameraModeFollowHeading.cpp:
 	.text       start:0x00440AF0 end:0x00441170
 	.rdata      start:0x00806940 end:0x0080699C
 	.rdata$r    start:0x008DCA98 end:0x008DCAE4 align:8
-	.data       start:0x008FC908 end:0x008FC950
+	.data       start:0x008FC908 end:0x008FC94E
 	.bss        start:0x00B7C890 end:0x00B7C894
 
 Black/CameraModeFree.cpp:
@@ -369,7 +369,7 @@ Black/CameraModeNew1.cpp:
 Black/CameraModeNew2.cpp:
 	.text       start:0x00441EC0 end:0x00441EE0
 	.rdata      start:0x00806A70 end:0x00806A78
-	.data       start:0x008FC950 end:0x008FCCC8
+	.data       start:0x008FC950 end:0x008FCCC8 align:8
 
 Black/CameraModeNew3.cpp:
 	.text       start:0x00441EE0 end:0x0044C890
@@ -399,7 +399,7 @@ Black/CameraModeTwoObjects.cpp:
 	.text       start:0x0044D560 end:0x0044DE90
 	.rdata      start:0x00806C80 end:0x00806CEC
 	.rdata$r    start:0x008DCC28 end:0x008DCC74
-	.data       start:0x008FCE40 end:0x008FCE98
+	.data       start:0x008FCE40 end:0x008FCE96
 	.bss        start:0x00B7FA20 end:0x00B7FA24
 
 Black/CarriedObject.cpp:
@@ -411,7 +411,7 @@ Black/Citadel.cpp:
 	.rdata      start:0x00806CEC end:0x00807240
 	.rdata$r    start:0x008DCC78 end:0x008DCD58 align:8
 	.CRT$XCU    start:0x008F616C end:0x008F6174 align:4
-	.data       start:0x008FCE98 end:0x008FCFB4
+	.data       start:0x008FCE98 end:0x008FCFB4 align:8
 	.bss        start:0x00B7FA68 end:0x00B7FAC8 align:8
 
 Black/CitadelHeart.cpp:

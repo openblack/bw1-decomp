@@ -341,14 +341,14 @@ Black/CameraModeDance.cpp:
 	.text       start:0x0044A000 end:0x0044A1A0
 	.rdata      start:0x008B7790 end:0x008B77DC
 	.rdata$r    start:0x00998890 end:0x009988DC
-	.data       start:0x009BD6B8 end:0x009BD708
+	.data       start:0x009BD6B8 end:0x009BD706
 
 Black/CameraModeFlyAndClick.cpp:
 	.text       start:0x0044A1A0 end:0x0044AB80
 	.rdata      start:0x008B77DC end:0x008B7850
 	.rdata$r    start:0x009988E0 end:0x0099892C
 	.CRT$XCU    start:0x009B6188 end:0x009B618C align:4
-	.data       start:0x009BD708 end:0x009BD764
+	.data       start:0x009BD708 end:0x009BD764 align:8
 	.bss        start:0x00C49E34 end:0x00C49E38
 
 Black/CameraModeFollow.cpp:
@@ -363,14 +363,14 @@ Black/CameraModeFollowHeading.cpp:
 	.text       start:0x0044CC40 end:0x0044D360
 	.rdata      start:0x008B78E8 end:0x008B7944
 	.rdata$r    start:0x00998980 end:0x009989CC
-	.data       start:0x009BD7B0 end:0x009BD828
+	.data       start:0x009BD7B0 end:0x009BD826
 	.bss        start:0x00C49E40 end:0x00C49E44
 
 Black/CameraModeFree.cpp:
 	.text       start:0x0044D360 end:0x0044E0F0
 	.rdata      start:0x008B7944 end:0x008B79BC
 	.rdata$r    start:0x009989D0 end:0x00998A1C
-	.data       start:0x009BD828 end:0x009BD830
+	.data       start:0x009BD828 end:0x009BD830 align:4
 
 Black/CameraModeNew1.cpp:
 	.text       start:0x0044E0F0 end:0x00450FC0
@@ -412,7 +412,7 @@ Black/CameraModeTwoObjects.cpp:
 	.text       start:0x00460E20 end:0x00461770
 	.rdata      start:0x008B7DA0 end:0x008B7E0C
 	.rdata$r    start:0x00998C00 end:0x00998C4C
-	.data       start:0x009BDD88 end:0x009BDDE0
+	.data       start:0x009BDD88 end:0x009BDDDE
 	.bss        start:0x00C4CFD0 end:0x00C4CFD4
 
 Black/CarriedObject.cpp:
@@ -424,7 +424,7 @@ Black/Citadel.cpp:
 	.rdata      start:0x008B7E0C end:0x008B8360
 	.rdata$r    start:0x00998C50 end:0x00998D30
 	.CRT$XCU    start:0x009B61B0 end:0x009B61B8 align:4
-	.data       start:0x009BDDE0 end:0x009BDEFC
+	.data       start:0x009BDDE0 end:0x009BDEFC align:8
 	.bss        start:0x00C4D018 end:0x00C4D078
 
 Black/CitadelHeart.cpp:

@@ -353,14 +353,14 @@ Black/CameraModeDance.cpp:
 	.rdata      start:0x008C779C end:0x008C77E8
 	.rdata$r    start:0x009A8990 end:0x009A89DC
 	.CRT$XCU    start:0x009C6238 end:0x009C623C align:4
-	.data       start:0x009CE0A8 end:0x009CE0F8
+	.data       start:0x009CE0A8 end:0x009CE0F6
 
 Black/CameraModeFlyAndClick.cpp:
 	.text       start:0x0044AD30 end:0x0044B750
 	.rdata      start:0x008C77E8 end:0x008C785C
 	.rdata$r    start:0x009A89E0 end:0x009A8A2C
 	.CRT$XCU    start:0x009C623C end:0x009C6244 align:4
-	.data       start:0x009CE0F8 end:0x009CE158
+	.data       start:0x009CE0F8 end:0x009CE158 align:8
 	.bss        start:0x00C5AFFC end:0x00C5B000
 
 Black/CameraModeFollow.cpp:
@@ -376,7 +376,7 @@ Black/CameraModeFollowHeading.cpp:
 	.rdata      start:0x008C78F4 end:0x008C7950
 	.rdata$r    start:0x009A8A80 end:0x009A8ACC
 	.CRT$XCU    start:0x009C6250 end:0x009C6254 align:4
-	.data       start:0x009CE1A8 end:0x009CE220
+	.data       start:0x009CE1A8 end:0x009CE21E
 	.bss        start:0x00C5B008 end:0x00C5B00C
 
 Black/CameraModeFree.cpp:
@@ -384,7 +384,7 @@ Black/CameraModeFree.cpp:
 	.rdata      start:0x008C7950 end:0x008C79AC
 	.rdata$r    start:0x009A8AD0 end:0x009A8B1C
 	.CRT$XCU    start:0x009C6254 end:0x009C6258 align:4
-	.data       start:0x009CE220 end:0x009CE228
+	.data       start:0x009CE220 end:0x009CE228 align:4
 
 Black/CameraModeNew1.cpp:
 	.text       start:0x0044ED50 end:0x00451C50
@@ -430,7 +430,7 @@ Black/CameraModeTwoObjects.cpp:
 	.rdata      start:0x008C7DB0 end:0x008C7E1C
 	.rdata$r    start:0x009A8D00 end:0x009A8D4C
 	.CRT$XCU    start:0x009C628C end:0x009C6290 align:4
-	.data       start:0x009CE790 end:0x009CE7F0
+	.data       start:0x009CE790 end:0x009CE7E9
 	.bss        start:0x00C5E198 end:0x00C5E19C
 
 Black/CarriedObject.cpp:
@@ -442,7 +442,7 @@ Black/Citadel.cpp:
 	.rdata      start:0x008C7E1C end:0x008C8370
 	.rdata$r    start:0x009A8D50 end:0x009A8E30
 	.CRT$XCU    start:0x009C6290 end:0x009C629C align:4
-	.data       start:0x009CE7F0 end:0x009CE90C
+	.data       start:0x009CE7F0 end:0x009CE90C align:8
 	.bss        start:0x00C5E1E0 end:0x00C5E240
 
 Black/CitadelHeart.cpp:
@@ -1078,7 +1078,7 @@ Black/EditorIconBase.cpp:
 	.rdata      start:0x008D895C end:0x008D89A4
 	.rdata$r    start:0x009ABD2C end:0x009ABD5C
 	.CRT$XCU    start:0x009C679C end:0x009C67B8 align:4
-	.data       start:0x00BE9238 end:0x00BE9260
+	.data       start:0x00BE9238 end:0x00BE925F
 	.bss        start:0x00CC6368 end:0x00CC63A0
 
 Black/EditorIconGraph.cpp:
@@ -1086,7 +1086,7 @@ Black/EditorIconGraph.cpp:
 	.rdata      start:0x008D89A4 end:0x008D89FC
 	.rdata$r    start:0x009ABD60 end:0x009ABDAC
 	.CRT$XCU    start:0x009C67B8 end:0x009C67C8 align:4
-	.data       start:0x00BE9260 end:0x00BE92B2
+	.data       start:0x00BE9260 end:0x00BE92B2 align:8
 	.bss        start:0x00CC63A0 end:0x00CC63C4
 
 Black/EditorIconPDM.cpp:

@@ -348,15 +348,15 @@ Black/CameraModeCtrInteract.cpp:
 Black/CameraModeDance.cpp:
 	.text       start:0x00451F90 end:0x00452130
 	.rdata      start:0x008F3728 end:0x008F378C
-	.rdata$r    start:0x00A18FD8 end:0x00A19028
-	.data       start:0x00A3DB88 end:0x00A3DBD8
+	.rdata$r    start:0x00A18FD8 end:0x00A19024
+	.data       start:0x00A3DB88 end:0x00A3DBD6
 
 Black/CameraModeFlyAndClick.cpp:
 	.text       start:0x00452130 end:0x00452B10
 	.rdata      start:0x008F378C end:0x008F3818
-	.rdata$r    start:0x00A19028 end:0x00A19074
+	.rdata$r    start:0x00A19028 end:0x00A19074 align:8
 	.CRT$XCU    start:0x00A36190 end:0x00A36194 align:4
-	.data       start:0x00A3DBD8 end:0x00A3DC34
+	.data       start:0x00A3DBD8 end:0x00A3DC34 align:8
 	.bss        start:0x00CCED1C end:0x00CCED20
 
 Black/CameraModeFollow.cpp:
@@ -370,16 +370,16 @@ Black/CameraModeFollow.cpp:
 Black/CameraModeFollowHeading.cpp:
 	.text       start:0x00455150 end:0x00455870
 	.rdata      start:0x008F38CC end:0x008F3940
-	.rdata$r    start:0x00A190C8 end:0x00A19118
-	.data       start:0x00A3DC80 end:0x00A3DCF8
+	.rdata$r    start:0x00A190C8 end:0x00A19114
+	.data       start:0x00A3DC80 end:0x00A3DCF6
 	.bss        start:0x00CCED28 end:0x00CCED2C
 
 Black/CameraModeFree.cpp:
 	.text       start:0x00455870 end:0x00456B50
 	.rdata      start:0x008F3940 end:0x008F3A28
-	.rdata$r    start:0x00A19118 end:0x00A191B4
+	.rdata$r    start:0x00A19118 end:0x00A191B4 align:8
 	.CRT$XCU    start:0x00A3619C end:0x00A361A4 align:4
-	.data       start:0x00A3DCF8 end:0x00A3DD40
+	.data       start:0x00A3DCF8 end:0x00A3DD40 align:4
 	.bss        start:0x00CCED2C end:0x00CCED34
 
 Black/CameraModeNew1.cpp:
@@ -424,14 +424,14 @@ Black/CameraModeTwoObjects.cpp:
 	.text       start:0x00469A60 end:0x0046A3D0
 	.rdata      start:0x008F3EA8 end:0x008F3F2C
 	.rdata$r    start:0x00A19398 end:0x00A193E4
-	.data       start:0x00A3E298 end:0x00A3E2F0
+	.data       start:0x00A3E298 end:0x00A3E2EE
 
 Black/Cannon.cpp:
 	.text       start:0x0046A3D0 end:0x0046C130
 	.rdata      start:0x008F3F2C end:0x008F5204
 	.rdata$r    start:0x00A193E8 end:0x00A194AC
 	.CRT$XCU    start:0x00A361C0 end:0x00A361C4 align:4
-	.data       start:0x00A3E2F0 end:0x00A3E378
+	.data       start:0x00A3E2F0 end:0x00A3E378 align:8
 	.bss        start:0x00CD1EC0 end:0x00CD46E4
 
 Black/CarriedObject.cpp:
