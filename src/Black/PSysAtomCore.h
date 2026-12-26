@@ -31,6 +31,13 @@ class PSysSound;
 class PSysSoundAction;
 class RenderParticle;
 
+enum PSYS_SOUND_ALIGNMENT
+{
+	PSYS_SOUND_ALIGNMENT_EVIL = 1,
+	PSYS_SOUND_ALIGNMENT_NEUTRAL = 2,
+	PSYS_SOUND_ALIGNMENT_GOOD = 3,
+};
+
 class AtomCollection : public PSysBase
 {
 public:
@@ -74,11 +81,14 @@ public:
 
 	// BW1W120 00674830 BW1M119 013eaf30
 	AtomCollection();
-
-	// Static methods
+	// BW1W120 006748b0 BW1M119 0109b230
+	AtomCollection(AtomCore* parent_atom, PSysManager* manager, long group);
 
 	// BW1W120 00674820 BW1M119 013eb040
 	static void OnClearMap();
+
+	// BW1W120 00d4e11c BW1M119 01b41e9c
+	static long NumCollections;
 
 	// Non-virtual methods
 
@@ -92,8 +102,16 @@ public:
 	void GetCurrentParentPosInLocals(LHPoint* pos);
 	// BW1W120 006751d0 BW1M119 013e8b70
 	void LocalToGlobal(LHPoint* pos) const;
+	// BW1W120 006752d0 BW1M119 inlined
+	void LocalToGlobal(LHMatrix* matrix) const;
+	// BW1W120 00675330 BW1M119 null
+	void GlobalToLocal(LHMatrix* matrix) const;
 	// BW1W120 00675410 BW1M119 0101bd00
 	void GlobalToLocal(LHPoint* pos) const;
+	// BW1W120 00674b80 BW1M119 null
+	void GetCurrentParentGlobalPos(LHPoint* pos);
+	// BW1W120 00674bd0 BW1M119 inlined
+	void InsertIntoAtomList(AtomCore* core);
 	// BW1W120 00674c00 BW1M119 01014d10
 	void DeleteFromAtomList(AtomCore* core);
 	// BW1W120 00674c60 BW1M119 01075e70
@@ -112,16 +130,26 @@ public:
 	void DoDrawLoopDrawing(float interpolation);
 	// BW1W120 006751a0 BW1M119 010544a0
 	void CalculateDrawPos(const CalculateDrawPosInfo* parent_info);
+	// BW1W120 006750e0 BW1M119 01054130
+	void ApplyModifiers();
+	// BW1W120 00674f80 BW1M119 013e9a90
+	void RecursiveMoveAllGlobalAtomsBy(const LHPoint& offset);
+	// BW1W120 00674df0 BW1M119 null
+	long CountModifiersOfType(long flags);
 	// BW1W120 00674e50 BW1M119 01065520
 	bool IsThereAModifierOfType(long flags);
 	// BW1W120 00674970 BW1M119 inlined
 	void Init();
-	// BW1W120 00674f80 BW1M119 013e9a90
-	void RecursiveMoveAllGlobalAtomsBy(const LHPoint& offset);
+	// BW1W120 00674ab0 BW1M119 inlined
+	void AddModifiersOfGroup(long group);
+	// BW1W120 00674ef0 BW1M119 inlined
+	void AddModifier(const AtomCollectionModifier* modifier);
+	// BW1W120 00674f30 BW1M119 null
+	void AddModifierToGroup(long group, const AtomCollectionModifier* modifier);
 	// BW1W120 00675010 BW1M119 inlined
-	void RemoveAllModifiers();
-	// BW1W120 006750e0 BW1M119 01054130
-	void ApplyModifiers();
+	void RemoveModifiersOfType(long flags);
+	// BW1W120 00675090 BW1M119 null
+	void RemoveModifiersOfTypeFromGroup(long group, long flags);
 
 	template <class T> void FindModifier(const T*& modifier) const
 	{
@@ -228,6 +256,11 @@ public:
 
 	// BW1W120 006737f0 BW1M119 01080a00
 	static AtomCore* Create();
+	// BW1W120 006737e0 BW1M119 013ed4c0
+	static void OnClearMap();
+
+	// BW1W120 00d4e118 BW1M119 01b41ea0
+	static long NumCores;
 
 	// Non-virtual methods
 
@@ -239,7 +272,7 @@ public:
 	void DeleteSubCollections();
 	// BW1W120 00673ca0 BW1M119 013ecfc0
 	long GetIndexInCollection();
-	// BW1W120 00673d20 BW1M119 010899a0
+	// BW1W120 006744b0 BW1M119 010899a0
 	void PostMultTransToTop(LHMatrix* matrix) const;
 	// BW1W120 00673af0 BW1M119 013ed2e0
 	void SetDrawOffset(DrawOffset* offset);
@@ -249,6 +282,8 @@ public:
 	void AddSubCollection(long group);
 	// BW1W120 00673bd0 BW1M119 013ed0b0
 	void MoveToBaseGroup(long group);
+	// BW1W120 00673c00 BW1M119 inlined
+	void MoveToCollection(AtomCollection* collection);
 	// BW1W120 00673cc0 BW1M119 0103a160
 	float GetAtomAge() const;
 	// BW1W120 00673ce0 BW1M119 01027290
@@ -260,8 +295,12 @@ public:
 		*globalPosition = position;
 		LocalToGlobal(globalPosition);
 	}
+	// BW1W120 00673d20 BW1M119 inlined
+	void LocalToGlobal(LHMatrix* matrix) const;
 	// BW1W120 00673d40 BW1M119 0101bc90
 	void GlobalToLocal(LHPoint* pos) const;
+	// BW1W120 00673d60 BW1M119 null
+	void GlobalToLocal(LHMatrix* matrix) const;
 	// BW1W120 00673d80 BW1M119 013ec870
 	void CalculateGlobalPos(LHPoint* pos) const;
 	// BW1W120 00673e40 BW1M119 013ec560
@@ -292,6 +331,8 @@ public:
 	PSysSound* GetSoundOfAction(long action);
 	// BW1W120 00674570 BW1M119 013eb150
 	bool HasActiveSoundOfAction(long action);
+	// BW1W120 006745b0 BW1M119 null
+	bool HasActiveSound();
 	// BW1W120 006745d0 BW1M119 0109f6c0
 	void StartSound(const PSysSoundAction& action);
 	// BW1W120 006747e0 BW1M119 013eb080
@@ -300,10 +341,16 @@ public:
 	const LHPoint& GetLocalPos() const { return LocalPos; }
 	// BW1W120 inlined BW1M119 013e9d00
 	void SetLocalPos(const LHPoint& pos) { LocalPos = pos; }
+	// BW1W120 inlined BW1M119 01054cd0
+	GJDoubleLinkList<AtomCollection>& GetSubCollections() { return SubCollections; }
 	// BW1W120 inlined BW1M119 013eb3d0
 	AtomCore* GetParentAtom() const { return Collection ? Collection->ParentAtom : NULL; }
+	// BW1W120 inlined BW1M119 013eb420
+	bool32_t GetTransmitsTransform() const { return Collection->TransmitsTransform; }
 	// BW1W120 inlined BW1M119 inlined
 	DrawOffset* GetDrawOffset() const { return Offset; }
+	// BW1W120 inlined BW1M119 inlined
+	void InsertSubCollection(AtomCollection* collection) { SubCollections.InsertIntoList(collection); }
 	// BW1W120 inlined BW1M119 013eb5b0
 	float GetCombinedScale() const { return Scale * BaseScale; }
 	// BW1W120 inlined BW1M119 inlined
@@ -367,21 +414,5 @@ static_assert(offsetof(AtomCore, DrawPosInfo) == 0x98, "Data member is at wrong 
 static_assert(offsetof(AtomCore, AnimInfo) == 0x110, "Data member is at wrong offset");
 static_assert(offsetof(AtomCore, Collection) == 0x120, "Data member is at wrong offset");
 static_assert(sizeof(AtomCore) == 0x130, "Data type is of wrong size");
-
-inline void AtomCollection::SetParentAtom(AtomCore* parent)
-{
-	ParentAtom = parent;
-	if (parent != NULL)
-	{
-		parent->SubCollections.InsertIntoList(this);
-	}
-	for (AtomCore* atom = parent; atom != NULL; atom = atom->GetParentAtom())
-	{
-		if (atom->Collection->TransmitsTransform)
-		{
-			InGlobalCoords = false;
-		}
-	}
-}
 
 #endif /* BW1_DECOMP_P_SYS_ATOM_CORE_INCLUDED_H */

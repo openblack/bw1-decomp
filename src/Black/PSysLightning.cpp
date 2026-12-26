@@ -487,8 +487,7 @@ void UR_Lightning::RecursiveUpdateForkStructure(long depth, UR_Lightning_Collect
 	if (collection->ParticleChain && NumTexturesToTile != -1)
 	{
 		long tiles = (long)(NumTexturesToTile * length / data->TargetDistance);
-		if (tiles < 1)
-			tiles = 1;
+		tiles = max(1, tiles);
 		collection->ParticleChain->NumTexturesForWholeChain = tiles;
 	}
 	bool      opaque = scale <= 1.0f;
@@ -1136,8 +1135,8 @@ bool UR_LightningStrike::ModifyAtomCollection(AtomCollection* collection) const
 			{
 				sound.Level = LIGHTNING_STRIKE_LEVEL_QUIET;
 			}
-			sound.Flag1 = 1;
-			sound.Flag5 = 1;
+			sound.TravelsAtSpeedOfSound = true;
+			sound.AtLandAltitude = true;
 			atom->StartSound(sound);
 		}
 	}

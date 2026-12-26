@@ -14,6 +14,9 @@ public:
 	int   FrameCount; /* 0x4: signed conversion and wraparound in CalculateDrawPos */
 	bool  Loop;       /* 0x8 */
 	bool  LoopAnim;   /* 0x9 */
+
+	// BW1W120 inlined BW1M119 inlined
+	PSysAnimInfo() : FrameRate(1.0f), FrameCount(1), Loop(false), LoopAnim(false) {}
 };
 
 static_assert(offsetof(PSysAnimInfo, FrameCount) == 0x4, "PSysAnimInfo frame count offset is incorrect");

@@ -54,8 +54,10 @@ inline float Bias(float bias, float t);
 // BW1W120 inlined BW1M119 inlined
 inline float SmoothStep(float from, float to, float t);
 
+// BW1W120 00d4eec0 BW1M119 01b42ba8
 static UR_Tornado::CollectionData* Data = NULL;
-static AtomCollection*             Collection = NULL;
+// BW1W120 00d4eec4 BW1M119 01b42ba4
+static AtomCollection* Collection = NULL;
 
 // BW1W120 00c09784 BW1M119 01996a7c
 static bool32_t AverageLandHeight = true;
@@ -1098,6 +1100,7 @@ bool UR_CloudGather::ModifyAtomCollection(AtomCollection* collection) const
 	}
 	float cloudRatioScale = SmoothStep(CloudRatioMaxCollection, 1.0f, collection->GetAge() / CLOUD_GATHER_FORM_TIME);
 	float radiusScale = SmoothStep(CollectionRadiusInitialScale, 1.0f, collection->GetAge() / CLOUD_GATHER_FORM_TIME);
+	// BW1W120 00d4ee88 BW1M119 01b42b84
 	static GJVector<AtomCore*> lightningAtoms;
 	if (CollectLightningAtoms)
 	{
@@ -1238,8 +1241,8 @@ bool UR_CloudGather::ModifyAtomCollection(AtomCollection* collection) const
 			{
 				sound.Level = 1;
 			}
-			sound.Flag1 = 1;
-			sound.Flag5 = 1;
+			sound.TravelsAtSpeedOfSound = 1;
+			sound.AtLandAltitude = 1;
 			core->StartSound(sound);
 			data->LightningAtom = core;
 			data->LightningCollection->SetParentAtom(core);
