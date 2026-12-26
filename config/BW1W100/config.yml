@@ -198,9 +198,12 @@ block_relocations:
   - source: 0x007BE5B8
   - source: 0x007BE73B
   - source: 0x007BF268
-# LHSystem's IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
+# LHUtils' IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
   - source: 0x00B53474
     end: 0x00B53676
+# LHKeyBoard's LHKeyToAsciiTable: '\\' and '|' between zeros read as code addresses.
+  - source: 0x00B53754
+  - source: 0x00B537D4
 # MeshLodInfo's triangle tables (LH3DIsland) hold pairs of vertex indices that read as code addresses.
   - source: 0x00B59374
     end: 0x00B59D34

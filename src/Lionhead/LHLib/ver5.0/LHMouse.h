@@ -9,6 +9,13 @@
 
 #include "LHScreen.h"
 
+#define LH_MOUSE_TIMER_ID 1
+
+#define LH_WM_START_ANIMATION   (WM_APP + 5)
+#define LH_WM_STOP_ANIMATION    (WM_APP + 6)
+#define LH_WM_UPDATE_CURSOR     (WM_APP + 7)
+#define LH_WM_MOUSE_THREAD_MOVE (WM_APP + 9)
+
 enum LH_MOUSE_IMAGE_TYPE
 {
 	LH_MOUSE_IMAGE_TYPE_0x00 = 0x0,

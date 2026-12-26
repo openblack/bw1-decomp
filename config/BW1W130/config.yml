@@ -919,9 +919,12 @@ block_relocations:
   - source: 0x00CB19C4
 # Characters of "ESB", not an address.
   - source: 0x00CB1A14
-# LHSystem's IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
+# LHUtils' IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
   - source: 0x00CB1E34
     end: 0x00CB2036
+# LHKeyBoard's LHKeyToAsciiTable: '\\' and '|' between zeros read as code addresses.
+  - source: 0x00CB2154
+  - source: 0x00CB21D4
 # Characters of "REM", not an address.
   - source: 0x00CB5B20
 # The script keyword "..._DEPTH" ends in "PTH\0", which reads as 0x00485450, inside LH3DCreature::StateSwitch.
@@ -3205,7 +3208,7 @@ add_relocations:
     type: x86_abs32
     target: '___pioinfo'
     addend: 0x100
-# LHWin jumps to CP5DLL's destructor through its import slot.
+# LHSystem jumps to CP5DLL's destructor through its import slot.
   - source: 0x007E08F7
     type: x86_abs32
     target: '__imp_??1CP5DLL@@QAE@XZ'

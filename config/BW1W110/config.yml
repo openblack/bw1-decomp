@@ -153,9 +153,12 @@ block_relocations:
   - source: 0x00C1AD9C
 # The country code "DEC\0" in getqloc's locale tables reads as 0x00434544, inside LoadIt<GMagicFireBallInfo>.
   - source: 0x00C1F954
-# LHSystem's IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
+# LHUtils' IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
   - source: 0x00C1FDC4
     end: 0x00C1FFC6
+# LHKeyBoard's LHKeyToAsciiTable: '\\' and '|' between zeros read as code addresses.
+  - source: 0x00C200D0
+  - source: 0x00C20150
 # LHScript.cpp's wide strings SWAP_TEXTURE_AGP_VS_LOCAL and D3D_SETUP: the characters "TU" and "LO" are text, not pointers
 # into GGame::RemoveAllPlayerSparkles and CreatureMental::GetNthActionForPlan.
   - source: 0x00C239DC

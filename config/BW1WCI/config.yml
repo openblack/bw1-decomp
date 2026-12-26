@@ -472,7 +472,7 @@ block_relocations:
   - source: 0x007F8CAD
   - source: 0x007F9BD5
   - source: 0x007FAFE9
-# LHWin: the 0x01000000 immediate in LHKeyboard::ProcessKeyboard read as addresses inside NewCols.
+# LHKeyBoard: the 0x01000000 immediate in LHKeyboard::ProcessKeyboard read as addresses inside NewCols.
   - source: 0x007F9C8D
 # LHScreen: the 0x01000000, 0x01000400 immediates in LHScreen::ChangeMode, LHScreen::Clear, LHScreen::LHFlip and others read as addresses inside NewCols.
   - source: 0x007FB1D7
@@ -833,9 +833,11 @@ block_relocations:
   - source: 0x00CA394C
 # The country code "DEC\0" in getqloc's locale tables reads as 0x00434544, inside LoadIt<GFurnitureInfo>.
   - source: 0x00CA4164
-# LHSystem's IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
+# LHUtils' IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
   - source: 0x00CA45D4
     end: 0x00CA47D6
+# LHKeyBoard's LHKeyToAsciiTable: '|' between zeros reads as a code address.
+  - source: 0x00CA4960
 # Characters of "banshee", not an address.
   - source: 0x00CA49DC
 # GInfoFileTable::InfoFiles entries ending in "txt\0" read as 0x00747874, inside Town::ProcessTownEmergency.

@@ -24,12 +24,16 @@
 
 #define LH_KEYBOARD_CHAR_BUFFER_SIZE 16
 
+#define LH_WM_USER_FIRST (WM_USER + 0x100)
+#define LH_WM_USER_END   (WM_USER + 0x200)
+
 // Commands LHMSWindowProc leaves in LHSystem::LastCommand; menu commands use the values above these.
 enum LH_COMMAND
 {
 	LH_COMMAND_CREATED = 0x8001,
 	LH_COMMAND_MINIMISED = 0x8002,
 	LH_COMMAND_RESIZED = 0x8003,
+	LH_COMMAND_MOVED = 0x8004,
 	LH_COMMAND_ACTIVATED = 0x8008,
 };
 
@@ -82,7 +86,7 @@ struct LHKeyboard
 	// BW1W120 007dcd30 BW1M119 0113ea90 (LHCombined Release)
 	int GetKeyValue(LH_KEY& key, unsigned char& mod);
 	// BW1W120 007dcda0 BW1M119 0113e9f0 (LHCombined Release)
-	int SetKeyValue();
+	void SetKeyValue();
 	// fabricated
 	// BW1W120 inlined BW1M119 inlined
 	void ClearKey() { CurrentKey = KB_NONE; }
@@ -140,7 +144,7 @@ struct TbIMEData;
 // The IME helper, constructed on window creation (LHWin.cpp).
 struct TbIME
 {
-	// BW1W120 00e8c104
+	// BW1W120 00e8c104 BW1M119 null
 	static TbIME* Instance;
 
 	TbIMEData* Data;
@@ -189,6 +193,12 @@ struct TbIME
 };
 } // namespace slim
 
+#ifdef VERSION_BW1W130
+class CP5DLL;
+// BW1W120 null BW1M119 null
+extern CP5DLL Glove;
+#endif
+
 struct LHSystem;
 // BW1W120 00e85040 BW1M119 01380f98 (LHCombined Release)
 extern LHSystem LHSys;
@@ -219,13 +229,20 @@ struct LHSystem
 #ifdef VERSION_BW1W130
 	// Static members
 
+	// BW1W120 null BW1M119 null
 	static bool32_t GloveActive;
 #endif
 
 	// Non-virtual methods
 
 	// BW1W120 007db8a0 BW1M119 0115d9b0 (LHCombined Release)
-	LRESULT SetTerminate();
+	void SetTerminate();
+#ifdef VERSION_BW1W130
+	// BW1W120 null BW1M119 null
+	void InitialiseGlove();
+	// BW1W120 null BW1M119 null
+	void CloseGlove();
+#endif
 	// BW1W120 inlined BW1M119 inlined
 	uint32_t GetTerminate() const { return Terminate; }
 	// BW1W120 inlined BW1M119 inlined
@@ -247,8 +264,6 @@ static_assert(sizeof(LHSystem) == 0x6df8, "Data type is of wrong size");
 static_assert(sizeof(LHSystem) == 0x707c, "Data type is of wrong size");
 #endif
 
-// BW1W120 00e8c0f0 BW1M119 01388048 (LHCombined Release)
-extern HMENU LHMSWindowMenuHandle;
 // BW1W120 00e8c0f4 BW1M119 0138804c (LHCombined Release)
 extern HWND LHMSWindowHandle;
 // BW1W120 00e8c0f8 BW1M119 01388058 (LHCombined Release)
@@ -268,7 +283,7 @@ extern void(__stdcall* UserMessageCallback)(unsigned long, unsigned long, unsign
 bool AreMessagesWaitingForOurWindow();
 // BW1W120 007db940 BW1M119 0115fdb0 (LHCombined Release)
 void ProcessWindowMessages();
-// BW1W120 007dbed0
+// BW1W120 007dbed0 BW1M119 null
 void LHTerminate();
 // BW1W120 007db8e0 BW1M119 0115fe80 (LHCombined Release)
 int TurnOffMenu();
