@@ -32239,7 +32239,6 @@ __real@4@3ff783126f0000000000 = .rdata:0x008F15D4; // type:object size:0x4 scope
 __real@4@4006a300000000000000 = .rdata:0x008F15D8; // type:object size:0x4 scope:global data:float comdat
 __real@4@4005a200000000000000 = .rdata:0x008F15DC; // type:object size:0x4 scope:global data:float comdat
 __real@4@3ff7be37c60000000000 = .rdata:0x008F15E0; // type:object size:0x4 scope:global data:float comdat
-lbl_008F15E4 = .rdata:0x008F15E4; // type:object size:0x4
 __real@8@3fffc000000000000000 = .rdata:0x008F15E8; // type:object size:0x8 scope:global data:double comdat
 __real@4@3ff8a3d70a0000000000 = .rdata:0x008F15F0; // type:object size:0x4 scope:global data:float comdat
 __real@4@3ffee666660000000000 = .rdata:0x008F15F4; // type:object size:0x4 scope:global data:float comdat
