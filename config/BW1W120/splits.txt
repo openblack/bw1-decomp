@@ -2179,7 +2179,7 @@ Black/MPFEGameStartMessages.cpp:
 	.rdata$r    start:0x009B2910 end:0x009B2AEC
 	.CRT$XCU    start:0x009C7040 end:0x009C7054 align:4
 	.data       start:0x00BFD930 end:0x00BFDA80
-	.bss        start:0x00D40F1C end:0x00D40F30
+	.bss        start:0x00D40F1C end:0x00D40F2C
 
 Black/MPFELogin.cpp:
 	.text       start:0x006304E0 end:0x00631130
