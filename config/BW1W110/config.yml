@@ -1281,6 +1281,11 @@ add_relocations:
     type: x86_abs32
     target: '?g_game@GGame@@2PAV1@A'
 
+# PlayerComputerTown.cpp compares against GVillagerInfo::DiscipleInfos one past its last entry.
+  - source: 0x00660A56
+    type: x86_abs32
+    target: '?DiscipleInfos@GVillagerInfo@@2QBUDiscipleInfo@@B'
+    addend: 0x180
 # PlayerMessage calls strdup by its old name (OLDNAMES maps it onto _strdup): libcmt's strdup comes in only
 # through its own members, 213th of its first pass.
   - source: 0x00660FD1

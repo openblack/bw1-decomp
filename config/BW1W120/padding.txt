@@ -1001,6 +1001,11 @@
 0x00663D9B call_rel32 0x004017F9  # PlayerComputerInterface
 0x006659FB call_rel32 0x004017F9  # PlayerComputerSpell
 0x00665B5B call_rel32 0x004017F9  # PlayerComputerSpell
+0x00667FBB call_rel32 0x004017F9  # PlayerComputerTown
+0x0066878B call_rel32 0x004017F9  # PlayerComputerTown
+0x0066957B call_rel32 0x004017F9  # PlayerComputerTown
+0x0066A0CB call_rel32 0x004017F9  # PlayerComputerTown
+0x0066AD6B call_rel32 0x004017F9  # PlayerComputerTown
 0x0066B57B call_rel32 0x004017F9  # PlayerMessage
 0x0066B73B call_rel32 0x004017F9  # PlayerProfile
 0x0066B79B call_rel32 0x004017F9  # PlayerProfile
