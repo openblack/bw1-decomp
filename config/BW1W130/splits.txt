@@ -95,7 +95,7 @@ Black/AnimalDove.cpp:
 Black/AnimalLeopard.cpp:
 	.text       start:0x0041FBE0 end:0x0041FD00
 	.rdata      start:0x008C1428 end:0x008C205C
-	.rdata$r    start:0x00A27830 end:0x00A278B8
+	.rdata$r    start:0x00A27830 end:0x00A278B4
 	.CRT$XCU    start:0x00A460BC end:0x00A460C4 align:4
 	.data       start:0x00A49378 end:0x00A493E4
 	.bss        start:0x00CD5C4C end:0x00CD5C50
@@ -103,7 +103,7 @@ Black/AnimalLeopard.cpp:
 Black/AnimalLion.cpp:
 	.text       start:0x0041FD00 end:0x00420160
 	.rdata      start:0x008C205C end:0x008C38C0
-	.rdata$r    start:0x00A278B8 end:0x00A27978
+	.rdata$r    start:0x00A278B8 end:0x00A27978 align:8
 	.CRT$XCU    start:0x00A460C4 end:0x00A460CC align:4
 	.data       start:0x00A493E4 end:0x00A49450
 	.bss        start:0x00CD5C50 end:0x00CD5C54
@@ -132,17 +132,17 @@ Black/AnimalSpellWolf.cpp:
 Black/AnimalTiger.cpp:
 	.text       start:0x00421390 end:0x004215D0
 	.rdata      start:0x008C4520 end:0x008C5154
-	.rdata$r    start:0x00A279E8 end:0x00A27A58
+	.rdata$r    start:0x00A279E8 end:0x00A27A54
 	.CRT$XCU    start:0x00A460E4 end:0x00A460EC align:4
-	.data       start:0x00A494D8 end:0x00A49528
+	.data       start:0x00A494D8 end:0x00A49522
 	.bss        start:0x00CD5C60 end:0x00CD5C64
 
 Black/AnimalWolf.cpp:
 	.text       start:0x004215D0 end:0x00421E10
 	.rdata      start:0x008C5154 end:0x008C69B8
-	.rdata$r    start:0x00A27A58 end:0x00A27B38
+	.rdata$r    start:0x00A27A58 end:0x00A27B38 align:8
 	.CRT$XCU    start:0x00A460EC end:0x00A460F4 align:4
-	.data       start:0x00A49528 end:0x00A495A8
+	.data       start:0x00A49528 end:0x00A495A8 align:8
 	.bss        start:0x00CD5C64 end:0x00CD5C68
 
 Black/AnimatedStatic.cpp:
@@ -274,21 +274,21 @@ Black/BigForest.cpp:
 Black/Bonfire.cpp:
 	.text       start:0x004395C0 end:0x00439AD0
 	.rdata      start:0x008CB218 end:0x008CBB2C
-	.rdata$r    start:0x00A28778 end:0x00A28810
+	.rdata$r    start:0x00A28778 end:0x00A2880C
 	.CRT$XCU    start:0x00A461B0 end:0x00A461B4 align:4
-	.data       start:0x00A4D638 end:0x00A4D6B8
+	.data       start:0x00A4D638 end:0x00A4D6B7
 
 Black/Bookmark.cpp:
 	.text       start:0x00439AD0 end:0x0043AD90
 	.rdata      start:0x008CBB2C end:0x008CBB50
 	.CRT$XCU    start:0x00A461B4 end:0x00A461C4 align:4
-	.data       start:0x00A4D6B8 end:0x00A4D72C
+	.data       start:0x00A4D6B8 end:0x00A4D72C align:4
 	.bss        start:0x00CD9A60 end:0x00CD9C0C
 
 Black/BuildingSite.cpp:
 	.text       start:0x0043AD90 end:0x0043DD40
 	.rdata      start:0x008CBB50 end:0x008CC050
-	.rdata$r    start:0x00A28810 end:0x00A28968
+	.rdata$r    start:0x00A28810 end:0x00A28968 align:8
 	.CRT$XCU    start:0x00A461C4 end:0x00A461D4 align:4
 	.data       start:0x00A4D730 end:0x00A4D832
 	.bss        start:0x00CD9C10 end:0x00CD9E1C
@@ -1648,7 +1648,7 @@ Black/HelpSystemToolTips.cpp:
 	.rdata      start:0x009582D0 end:0x00958310
 	.rdata$r    start:0x00A31670 end:0x00A316BC
 	.CRT$XCU    start:0x00A46C0C end:0x00A46C18 align:4
-	.data       start:0x00C72300 end:0x00C72368
+	.data       start:0x00C72300 end:0x00C72367
 	.bss        start:0x00D97398 end:0x00D98BB8
 
 Black/HelpText.cpp:
@@ -1656,7 +1656,7 @@ Black/HelpText.cpp:
 	.rdata      start:0x00958310 end:0x00958350
 	.rdata$r    start:0x00A316C0 end:0x00A3170C
 	.CRT$XCU    start:0x00A46C18 end:0x00A46C34 align:4
-	.data       start:0x00C72368 end:0x00C723F8
+	.data       start:0x00C72368 end:0x00C723F8 align:4
 	.bss        start:0x00D98BB8 end:0x00D98C90
 
 Black/Influence.cpp:
@@ -3057,7 +3057,7 @@ Black/SpellCreature.cpp:
 	.rdata      start:0x009EBDFC end:0x009EC360
 	.rdata$r    start:0x00A39558 end:0x00A395AC
 	.CRT$XCU    start:0x00A477B8 end:0x00A477C4 align:4
-	.data       start:0x00CA32C0 end:0x00CA32EC
+	.data       start:0x00CA32C0 end:0x00CA32EB
 	.bss        start:0x00E1E534 end:0x00E1E540
 
 Black/SpellDispenser.cpp:
@@ -3065,14 +3065,14 @@ Black/SpellDispenser.cpp:
 	.rdata      start:0x009EC360 end:0x009ECC9C
 	.rdata$r    start:0x00A395B0 end:0x00A39614
 	.CRT$XCU    start:0x00A477C4 end:0x00A477CC align:4
-	.data       start:0x00CA32F0 end:0x00CA333C
+	.data       start:0x00CA32F0 end:0x00CA333A align:8
 	.bss        start:0x00E1E540 end:0x00E1E548
 
 Black/SpellFlock.cpp:
 	.text       start:0x00727B20 end:0x007296C0
 	.rdata      start:0x009ECC9C end:0x009ECCE0
 	.CRT$XCU    start:0x00A477CC end:0x00A477D8 align:4
-	.data       start:0x00CA333C end:0x00CA3364
+	.data       start:0x00CA333C end:0x00CA3364 align:4
 	.bss        start:0x00E1E548 end:0x00E1E560
 
 Black/SpellFood.cpp:
