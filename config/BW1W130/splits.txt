@@ -353,14 +353,14 @@ Black/CameraModeDance.cpp:
 	.rdata      start:0x008CC79C end:0x008CC7E8
 	.rdata$r    start:0x00A28C10 end:0x00A28C5C
 	.CRT$XCU    start:0x00A46238 end:0x00A4623C align:4
-	.data       start:0x00A4E438 end:0x00A4E490
+	.data       start:0x00A4E438 end:0x00A4E48E
 
 Black/CameraModeFlyAndClick.cpp:
 	.text       start:0x0044B4D0 end:0x0044BEF0
 	.rdata      start:0x008CC7E8 end:0x008CC85C
 	.rdata$r    start:0x00A28C60 end:0x00A28CAC
 	.CRT$XCU    start:0x00A4623C end:0x00A46244 align:4
-	.data       start:0x00A4E490 end:0x00A4E4F7
+	.data       start:0x00A4E490 end:0x00A4E4F7 align:8
 	.bss        start:0x00CDBF44 end:0x00CDBF48
 
 Black/CameraModeFollow.cpp:
@@ -376,7 +376,7 @@ Black/CameraModeFollowHeading.cpp:
 	.rdata      start:0x008CC8F4 end:0x008CC950
 	.rdata$r    start:0x00A28D00 end:0x00A28D4C
 	.CRT$XCU    start:0x00A46250 end:0x00A46254 align:4
-	.data       start:0x00A4E550 end:0x00A4E5D0
+	.data       start:0x00A4E550 end:0x00A4E5CE
 	.bss        start:0x00CDBF50 end:0x00CDBF54
 
 Black/CameraModeFree.cpp:
@@ -384,7 +384,7 @@ Black/CameraModeFree.cpp:
 	.rdata      start:0x008CC950 end:0x008CC9AC
 	.rdata$r    start:0x00A28D50 end:0x00A28D9C
 	.CRT$XCU    start:0x00A46254 end:0x00A46258 align:4
-	.data       start:0x00A4E5D0 end:0x00A4E5D8
+	.data       start:0x00A4E5D0 end:0x00A4E5D8 align:4
 
 Black/CameraModeNew1.cpp:
 	.text       start:0x0044F4F0 end:0x004523F0
@@ -1078,7 +1078,7 @@ Black/EditorIconBase.cpp:
 	.rdata      start:0x008DD964 end:0x008DD9AC
 	.rdata$r    start:0x00A2BFAC end:0x00A2BFDC
 	.CRT$XCU    start:0x00A467A4 end:0x00A467C0 align:4
-	.data       start:0x00C69A38 end:0x00C69A68
+	.data       start:0x00C69A38 end:0x00C69A66
 	.bss        start:0x00D47328 end:0x00D47360
 
 Black/EditorIconGraph.cpp:
@@ -1086,7 +1086,7 @@ Black/EditorIconGraph.cpp:
 	.rdata      start:0x008DD9AC end:0x008DDA04
 	.rdata$r    start:0x00A2BFE0 end:0x00A2C02C
 	.CRT$XCU    start:0x00A467C0 end:0x00A467D0 align:4
-	.data       start:0x00C69A68 end:0x00C69AC8
+	.data       start:0x00C69A68 end:0x00C69AC8 align:8
 	.bss        start:0x00D47360 end:0x00D47384
 
 Black/EditorIconPDM.cpp:

@@ -3924,10 +3924,118 @@ add_relocations:
   - source: 0x0080615C
     type: x86_abs32
     target: '?IsLinkedToThisBuildingSite@BuildingSite@@UAEHPAVPot@@@Z'
+  - source: 0x00806838
+    type: x86_abs32
+    target: '??_ECameraModeDance@@UAEPAXI@Z'
+  - source: 0x0080683C
+    type: x86_abs32
+    target: '?CanPlayerGestureWhenCameraMoving@CameraModeDance@@UAEHXZ'
+  - source: 0x00806844
+    type: x86_abs32
+    target: '?Validate@CameraMode@@UAEXXZ'
+  - source: 0x00806848
+    type: x86_abs32
+    target: '?Restart@CameraMode@@UAEXXZ'
+  - source: 0x00806850
+    type: x86_abs32
+    target: '?Cleanup@CameraMode@@UAEXXZ'
+  - source: 0x00806854
+    type: x86_abs32
+    target: '?CanExit@CameraModeDance@@UAEHXZ'
+  - source: 0x00806858
+    type: x86_abs32
+    target: '?MouseIsLocked@CameraMode@@UAEHXZ'
+  - source: 0x0080685C
+    type: x86_abs32
+    target: '?GetMousePos@CameraMode@@UAEXPAULHCoord@@@Z'
+  - source: 0x00806864
+    type: x86_abs32
+    target: '?ProcessMouseMovement@CameraMode@@UAEXXZ'
+  - source: 0x00806870
+    type: x86_abs32
+    target: '?GetSaveID@CameraMode@@UAEHXZ'
+  - source: 0x00806874
+    type: x86_abs32
+    target: '?Load@CameraMode@@UAEXPAVGameOSFile@@@Z'
+  - source: 0x00806878
+    type: x86_abs32
+    target: '?Save@CameraMode@@UAEXPAVGameOSFile@@@Z'
+  - source: 0x00806950
+    type: x86_abs32
+    target: '??_ECameraModeFollowHeading@@UAEPAXI@Z'
+  - source: 0x00806954
+    type: x86_abs32
+    target: '?CanPlayerGestureWhenCameraMoving@CameraMode@@UAEHXZ'
+  - source: 0x0080695C
+    type: x86_abs32
+    target: '?Validate@CameraMode@@UAEXXZ'
+  - source: 0x00806960
+    type: x86_abs32
+    target: '?Restart@CameraMode@@UAEXXZ'
+  - source: 0x00806964
+    type: x86_abs32
+    target: '?IsStillValid@CameraModeFollowHeading@@UAEHXZ'
+  - source: 0x00806968
+    type: x86_abs32
+    target: '?Cleanup@CameraMode@@UAEXXZ'
+  - source: 0x0080696C
+    type: x86_abs32
+    target: '?CanExit@CameraMode@@UAEHXZ'
+  - source: 0x00806970
+    type: x86_abs32
+    target: '?MouseIsLocked@CameraMode@@UAEHXZ'
+  - source: 0x00806974
+    type: x86_abs32
+    target: '?GetMousePos@CameraMode@@UAEXPAULHCoord@@@Z'
+  - source: 0x00806978
+    type: x86_abs32
+    target: '?ProcessKeyMovement@CameraMode@@UAEXG@Z'
+  - source: 0x0080697C
+    type: x86_abs32
+    target: '?ProcessMouseMovement@CameraMode@@UAEXXZ'
+  - source: 0x00806980
+    type: x86_abs32
+    target: '?Delete@CameraMode@@UAEXXZ'
 # CameraModePath::IsStillValid shares its body with LH3DMesh::GetListPtrSubmesh.
   - source: 0x00806BF4
     type: x86_abs32
     target: '?IsStillValid@CameraModePath@@UAEHXZ'
+  - source: 0x00806CA0
+    type: x86_abs32
+    target: '??_ECameraModeTwoObjects@@UAEPAXI@Z'
+  - source: 0x00806CA4
+    type: x86_abs32
+    target: '?CanPlayerGestureWhenCameraMoving@CameraMode@@UAEHXZ'
+  - source: 0x00806CAC
+    type: x86_abs32
+    target: '?Validate@CameraMode@@UAEXXZ'
+  - source: 0x00806CB0
+    type: x86_abs32
+    target: '?Restart@CameraMode@@UAEXXZ'
+  - source: 0x00806CB8
+    type: x86_abs32
+    target: '?Cleanup@CameraMode@@UAEXXZ'
+  - source: 0x00806CBC
+    type: x86_abs32
+    target: '?CanExit@CameraMode@@UAEHXZ'
+  - source: 0x00806CC0
+    type: x86_abs32
+    target: '?MouseIsLocked@CameraMode@@UAEHXZ'
+  - source: 0x00806CC4
+    type: x86_abs32
+    target: '?GetMousePos@CameraMode@@UAEXPAULHCoord@@@Z'
+  - source: 0x00806CCC
+    type: x86_abs32
+    target: '?ProcessMouseMovement@CameraMode@@UAEXXZ'
+  - source: 0x00806CD8
+    type: x86_abs32
+    target: '?GetSaveID@CameraMode@@UAEHXZ'
+  - source: 0x00806CDC
+    type: x86_abs32
+    target: '?Load@CameraMode@@UAEXPAVGameOSFile@@@Z'
+  - source: 0x00806CE0
+    type: x86_abs32
+    target: '?Save@CameraMode@@UAEXPAVGameOSFile@@@Z'
 # DanceShapeInfos' loaded shapes point at MakeShape::LoadShape, folded into Animal::SetStateSpeed.
   - source: 0x008137E4
     type: x86_abs32
@@ -4028,6 +4136,15 @@ add_relocations:
   - source: 0x00814864
     type: x86_abs32
     target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00817118
+    type: x86_abs32
+    target: '?GetPDMRegion@EditorIconBase@@UAEPAULHRegion@@XZ'
+  - source: 0x00817138
+    type: x86_abs32
+    target: '?GetText@EditorIconBase@@UAEPADXZ'
+  - source: 0x0081713C
+    type: x86_abs32
+    target: '?IsScrollable@EditorIconBase@@UAEHXZ'
 # CImmMouse's local vtable: deleting destructor.
   - source: 0x00868980
     type: x86_abs32
