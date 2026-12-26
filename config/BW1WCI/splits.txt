@@ -73,14 +73,14 @@ Black/Animal.cpp:
 
 Black/AnimalAnimation.cpp:
 	.text       start:0x0041CAE0 end:0x0041DEC0
-	.data       start:0x00A38778 end:0x00A387A0
+	.data       start:0x00A38778 end:0x00A38799
 
 Black/AnimalCow.cpp:
 	.text       start:0x0041DEC0 end:0x0041EAB0
 	.rdata      start:0x008D8194 end:0x008E0BCC
 	.rdata$r    start:0x00A17348 end:0x00A17810
 	.CRT$XCU    start:0x00A36090 end:0x00A36094 align:4
-	.data       start:0x00A387A0 end:0x00A389A8
+	.data       start:0x00A387A0 end:0x00A389A8 align:8
 	.bss        start:0x00CC8840 end:0x00CC8844
 
 Black/AnimalDove.cpp:
@@ -465,13 +465,13 @@ Black/CitadelPart.cpp:
 Black/citadelpeople.cpp:
 	.text       start:0x004734C0 end:0x00474370
 	.rdata      start:0x008F8F54 end:0x008F8F5C
-	.data       start:0x00A3E6CC end:0x00A3E710
+	.data       start:0x00A3E6CC end:0x00A3E70F
 	.bss        start:0x00CD4940 end:0x00CD49E4
 
 Black/Collide.cpp:
 	.text       start:0x00474370 end:0x00474980
 	.CRT$XCU    start:0x00A36200 end:0x00A36204 align:4
-	.data       start:0x00A3E710 end:0x00A3E729
+	.data       start:0x00A3E710 end:0x00A3E729 align:4
 	.bss        start:0x00CD49E4 end:0x00CD49F0
 
 Black/Config.cpp:
@@ -896,7 +896,7 @@ Black/CreatureSpell.cpp:
 	.text       start:0x00509700 end:0x0050AA60
 	.rdata      start:0x008FF894 end:0x008FF8B8
 	.CRT$XCU    start:0x00A36498 end:0x00A364A0 align:4
-	.data       start:0x00C51024 end:0x00C5103C
+	.data       start:0x00C51024 end:0x00C51039
 	.bss        start:0x00D25BD0 end:0x00D25BDC
 
 Black/CreatureSubAction.cpp:
@@ -1408,18 +1408,18 @@ Black/GJSpline.cpp:
 	.text       start:0x005A4C80 end:0x005A5480
 	.rdata      start:0x00932938 end:0x00932940 align:8
 	.CRT$XCU    start:0x00A367CC end:0x00A367D0 align:4
-	.data       start:0x00C608DC end:0x00C608FC
+	.data       start:0x00C608DC end:0x00C608F9
 	.bss        start:0x00D848B0 end:0x00D848C0
 
 Black/GJVnoise.cpp:
 	.text       start:0x005A5480 end:0x005A5B40
 	.rdata      start:0x00932940 end:0x00932944
-	.data       start:0x00C608FC end:0x00C60A18
+	.data       start:0x00C608FC end:0x00C60A18 align:4
 	.bss        start:0x00D848C0 end:0x00D84CC4
 
 Black/Global.cpp:
 	.text       start:0x005A5B40 end:0x005A5EC0
-	.data       start:0x00C60A18 end:0x00C60A38
+	.data       start:0x00C60A18 end:0x00C60A35
 
 Black/GlobalGameList.cpp:
 	.text       start:0x005A5EC0 end:0x005AB220
@@ -1431,7 +1431,7 @@ Black/GraveYard.cpp:
 	.text       start:0x005AB220 end:0x005AB5B0
 	.rdata      start:0x00932950 end:0x0093295C
 	.CRT$XCU    start:0x00A367DC end:0x00A367E0 align:4
-	.data       start:0x00C60A38 end:0x00C60A54
+	.data       start:0x00C60A38 end:0x00C60A54 align:4
 	.bss        start:0x00D84CD4 end:0x00D84CD8
 
 Black/GroupBehaviour.cpp:
@@ -1553,12 +1553,12 @@ Black/HelpDudeControl.cpp:
 
 Black/HelpDudeLipSync.cpp:
 	.text       start:0x005D9350 end:0x005D9870
-	.data       start:0x00C612DC end:0x00C61300
+	.data       start:0x00C612DC end:0x00C612FD
 
 Black/HelpEditor.cpp:
 	.text       start:0x005D9870 end:0x005D9A90
 	.CRT$XCU    start:0x00A36868 end:0x00A3686C align:4
-	.data       start:0x00C61300 end:0x00C61370
+	.data       start:0x00C61300 end:0x00C61370 align:4
 	.bss        start:0x00D93D40 end:0x00D93D58
 
 Black/HelpProfile.cpp:
@@ -1591,7 +1591,7 @@ Black/HelpSystemBanter.cpp:
 Black/HelpSystemBubble.cpp:
 	.text       start:0x005DD950 end:0x005DDCD0
 	.CRT$XCU    start:0x00A36880 end:0x00A36884 align:4
-	.data       start:0x00C61808 end:0x00C61840
+	.data       start:0x00C61808 end:0x00C6183E
 	.bss        start:0x00D94614 end:0x00D9461C
 
 Black/HelpSystemConditions.cpp:
@@ -1608,7 +1608,7 @@ Black/HelpSystemInfo.cpp:
 Black/HelpSystemLevel.cpp:
 	.text       start:0x005DDF90 end:0x005DDFF0
 	.rdata      start:0x00981A58 end:0x00981A5C
-	.data       start:0x00C61840 end:0x00C61878
+	.data       start:0x00C61840 end:0x00C61878 align:8
 
 Black/HelpSystemMessage.cpp:
 	.text       start:0x005DDFF0 end:0x005DE540
@@ -2758,14 +2758,14 @@ Black/ScriptContainer.cpp:
 Black/ScriptControl.cpp:
 	.text       start:0x007063F0 end:0x00706870
 	.CRT$XCU    start:0x00A37044 end:0x00A37048 align:4
-	.data       start:0x00C7D18C end:0x00C7D1A8
+	.data       start:0x00C7D18C end:0x00C7D1A4
 	.bss        start:0x00E17120 end:0x00E17324
 
 Black/ScriptCreateOrCall.cpp:
 	.text       start:0x00706870 end:0x00709620
 	.rdata      start:0x0099ACE0 end:0x0099ACF0
 	.CRT$XCU    start:0x00A37048 end:0x00A37050 align:4
-	.data       start:0x00C7D1A8 end:0x00C7D930
+	.data       start:0x00C7D1A8 end:0x00C7D930 align:8
 	.bss        start:0x00E17324 end:0x00E17330
 
 Black/ScriptCreature.cpp:
@@ -3030,14 +3030,14 @@ Black/SpellFood.cpp:
 	.text       start:0x00740620 end:0x00740E90
 	.rdata      start:0x009EB868 end:0x009EB86C
 	.CRT$XCU    start:0x00A37168 end:0x00A37170 align:4
-	.data       start:0x00C95D6C end:0x00C95D88
+	.data       start:0x00C95D6C end:0x00C95D87
 	.bss        start:0x00E24F28 end:0x00E24F38
 
 Black/SpellForest.cpp:
 	.text       start:0x00740E90 end:0x007417E0
 	.rdata      start:0x009EB86C end:0x009EB880
 	.CRT$XCU    start:0x00A37170 end:0x00A37174 align:4
-	.data       start:0x00C95D88 end:0x00C95DA8
+	.data       start:0x00C95D88 end:0x00C95DA5 align:4
 	.bss        start:0x00E24F38 end:0x00E24F40
 
 Black/SpellIcon.cpp:
@@ -3045,7 +3045,7 @@ Black/SpellIcon.cpp:
 	.rdata      start:0x009EB880 end:0x009EBE6C
 	.rdata$r    start:0x00A29DD0 end:0x00A29E7C
 	.CRT$XCU    start:0x00A37174 end:0x00A37184 align:4
-	.data       start:0x00C95DA8 end:0x00C95E28
+	.data       start:0x00C95DA8 end:0x00C95E28 align:8
 	.bss        start:0x00E24F40 end:0x00E251C8
 
 Black/SpellSeed.cpp:
