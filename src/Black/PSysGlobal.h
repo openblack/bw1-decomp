@@ -9,11 +9,14 @@
 #define PSYS_PRELOAD_INTERVAL   20
 #define PSYS_PRELOAD_TYPE_COUNT 7
 
+#define PSYS_FILE_DATA_PATH ".\\Data\\Spells\\ZSpellFiles\\"
+
 // Forward Declares
 
 class GInterfaceStatus;
 class GameThingWithPos;
 struct LH3DColor;
+struct LH3DTexture;
 struct LHPoint;
 struct MapCoords;
 class Object;
@@ -70,6 +73,10 @@ public:
 	static bool32_t ApplyLightningEffect;
 	// BW1W120 00c029d4 BW1M119 0198a914
 	static bool32_t ApplyManaPathNoise;
+	// BW1W120 00c029d8 BW1M119 0198a918
+	static bool32_t UpdateParticles;
+	// BW1W120 00c029dc BW1M119 0198a91c
+	static bool32_t AnimateAtoms;
 	// BW1W120 00c029e0 BW1M119 0198a920
 	static bool32_t CameraPathsEnabled;
 	// BW1W120 00c029e4 BW1M119 0198a924
@@ -82,12 +89,20 @@ public:
 	static bool32_t RunGameLoop;
 	// BW1W120 00c029f4 BW1M119 0198a934
 	static bool32_t RunDrawLoop;
+	// BW1W120 00c029fc BW1M119 0198a938
+	static bool32_t ProcessFire;
+	// BW1W120 00c02a00 BW1M119 0198a93c
+	static bool32_t ProcessManaPath;
+	// BW1W120 00c02a04 BW1M119 0198a940
+	static bool32_t ProcessGesture;
 	// BW1W120 00c02a08 BW1M119 0198a944
 	static bool32_t ProcessBeliefSprites;
 	// BW1W120 00d4ec00
 	static bool32_t WireframeMeshes;
 	// BW1W120 00d4ec08
 	static bool32_t FadeMeshEdges;
+	// BW1W120 00d4ec0c BW1M119 01b42904
+	static long SpellEventMode;
 	// BW1W120 00d4ec14
 	static bool32_t ChainSharpJoints;
 	// BW1W120 00d4ec1c
@@ -105,8 +120,16 @@ public:
 	static void CreateBeliefSprite(GameThingWithPos* thing, const LHPoint& point, long value, unsigned long color);
 	// BW1W120 0068f750 BW1M119 01418710
 	static void InitializeOneTimeOnly();
+	// BW1W120 0068f870 BW1M119 inlined
+	static void ResetUtilityPSys();
 	// BW1W120 0068f7e0 BW1M119 01418680
 	static void CloseOneTimeOnly();
+	// BW1W120 0068f530 BW1M119 null
+	static LH3DTexture* CreateSharedTexture(const char* path);
+	// BW1W120 0068f700 BW1M119 null
+	static long GetTimerCount();
+	// BW1W120 0068f880 BW1M119 null
+	static void RotatePlayerColours();
 	// BW1W120 0068f540 BW1M119 inlined
 	static void LoadNextFileData();
 	// BW1W120 0068f590 BW1M119 01091210

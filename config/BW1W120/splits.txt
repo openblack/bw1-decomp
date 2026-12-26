@@ -2578,14 +2578,14 @@ Black/PSysHandFX.cpp:
 	.rdata      start:0x00936AD0 end:0x00936C44
 	.rdata$r    start:0x009B4108 end:0x009B41C4
 	.CRT$XCU    start:0x009C7418 end:0x009C742C align:4
-	.data       start:0x00C028B0 end:0x00C0422C
+	.data       start:0x00C028B0 end:0x00C02978
 	.bss        start:0x00D4EB94 end:0x00D4EBB0
 
 Black/PSysInterface.cpp:
 	.text       start:0x0068E840 end:0x0068FD20
 	.rdata      start:0x00936C44 end:0x00936C60
 	.CRT$XCU    start:0x009C742C end:0x009C7448 align:4
-	.data       start:0x00C0422C end:0x00C04280
+	.data       start:0x00C02978 end:0x00C04280
 	.bss        start:0x00D4EBB0 end:0x00D4EC28
 
 Black/PSysLightning.cpp:
