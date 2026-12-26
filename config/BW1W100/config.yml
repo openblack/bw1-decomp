@@ -4032,6 +4032,147 @@ add_relocations:
   - source: 0x00868980
     type: x86_abs32
     target: '??_ECImmMouse@@UAEPAXI@Z'
+  - source: 0x00869048
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x0086904C
+    type: x86_abs32
+    target: '??_EGJobInfo@@UAEPAXI@Z'
+  - source: 0x00869058
+    type: x86_abs32
+    target: '?Get3DSoundPos@Base@@UAEHPAULHPoint@@@Z'
+  - source: 0x0086905C
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x00869060
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
+  - source: 0x00869064
+    type: x86_abs32
+    target: '?GetDebugText@GBaseInfo@@UBEPBDXZ'
+  - source: 0x00869070
+    type: x86_abs32
+    target: '?UpdateValue@GBaseInfo@@UAEXMKK@Z'
+  - source: 0x00869D8C
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x00869D9C
+    type: x86_abs32
+    target: '?Get3DSoundPos@Base@@UAEHPAULHPoint@@@Z'
+  - source: 0x00869DA4
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
+  - source: 0x00869DA8
+    type: x86_abs32
+    target: '?GetPlayer@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x00869DAC
+    type: x86_abs32
+    target: '?SetPlayer@GameThing@@UAEXPAVGPlayer@@@Z'
+  - source: 0x00869DB4
+    type: x86_abs32
+    target: '?RemoveDance@GameThing@@UAEXXZ'
+  - source: 0x00869DBC
+    type: x86_abs32
+    target: '?IsCreature@GameThing@@UAEHPAVCreature@@@Z'
+  - source: 0x00869DC0
+    type: x86_abs32
+    target: '?IsCreature@GameThing@@UAEHXZ'
+  - source: 0x00869DC4
+    type: x86_abs32
+    target: '?IsCreatureNotTooNear@GameThing@@UAEHPAVCreature@@@Z'
+  - source: 0x00869DC8
+    type: x86_abs32
+    target: '?GetDrawImportance@GameThing@@UAEMXZ'
+  - source: 0x00869DD0
+    type: x86_abs32
+    target: '?GetComputerSeen@GameThing@@UAEPAVGComputerSeen@@XZ'
+  - source: 0x00869DD4
+    type: x86_abs32
+    target: '?GetTown@GameThing@@UAEPAVTown@@XZ'
+  - source: 0x00869DDC
+    type: x86_abs32
+    target: '?SetVillagerActivity@GameThing@@UAEIPAVVillager@@@Z'
+  - source: 0x00869DE0
+    type: x86_abs32
+    target: '?UpdateVillagerActivityEffect@GameThing@@UAEIPAVVillager@@@Z'
+  - source: 0x00869DE8
+    type: x86_abs32
+    target: '?UpdateSpellInfo@GameThing@@UAEXPAVSpell@@PAUPSysProcessInfo@@@Z'
+  - source: 0x00869DEC
+    type: x86_abs32
+    target: '?GetRadius@GameThing@@UAEMXZ'
+  - source: 0x00869DF0
+    type: x86_abs32
+    target: '?Get2DRadius@GameThing@@UAEMXZ'
+  - source: 0x00869DF4
+    type: x86_abs32
+    target: '?GetPlayerWhoLastPickedMeUp@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x00869DF8
+    type: x86_abs32
+    target: '?GetPlayerWhoLastDroppedMe@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x00869DFC
+    type: x86_abs32
+    target: '?IsFootpathLink@GameThing@@UAEHXZ'
+  - source: 0x00869E00
+    type: x86_abs32
+    target: '?GetFootpathLink@GameThing@@UAEPAVGFootpathLink@@XZ'
+  - source: 0x00869E04
+    type: x86_abs32
+    target: '?AddFootpathLink@GameThing@@UAEIPAVGFootpath@@@Z'
+  - source: 0x00869E14
+    type: x86_abs32
+    target: '?RemoveFootpath@GameThing@@UAEHPAVGFootpath@@@Z'
+  - source: 0x00869E1C
+    type: x86_abs32
+    target: '?JustRemoveResource@GameThing@@UAEIW4RESOURCE_TYPE@@IPA_N@Z'
+  - source: 0x00869E20
+    type: x86_abs32
+    target: '?JustGetResource@GameThing@@UAEIW4RESOURCE_TYPE@@IPA_N@Z'
+  - source: 0x00869E24
+    type: x86_abs32
+    target: '?GetResource@GameThing@@UAEIW4RESOURCE_TYPE@@@Z'
+  - source: 0x00869E30
+    type: x86_abs32
+    target: '?CastCreature@GameThing@@UAEPAVCreature@@XZ'
+  - source: 0x00869E34
+    type: x86_abs32
+    target: '?CastPlayer@GameThing@@UAEPAVGPlayer@@XZ'
+  - source: 0x00869E38
+    type: x86_abs32
+    target: '?CastOneOffSpellSeed@GameThing@@UAEPAVOneOffSpellSeed@@XZ'
+  - source: 0x00869E3C
+    type: x86_abs32
+    target: '?CastAbode@GameThing@@UAEPAVAbode@@XZ'
+  - source: 0x00869E40
+    type: x86_abs32
+    target: '?CastMultiMapFixed@GameThing@@UAEPAVMultiMapFixed@@XZ'
+  - source: 0x00869E44
+    type: x86_abs32
+    target: '?CastSpellIcon@GameThing@@UAEPAVSpellIcon@@XZ'
+  - source: 0x00869E48
+    type: x86_abs32
+    target: '?CastTree@GameThing@@UAEPAVTree@@XZ'
+  - source: 0x00869E4C
+    type: x86_abs32
+    target: '?IsDeletedOnNewMap@GameThing@@UAEHXZ'
+  - source: 0x00869E54
+    type: x86_abs32
+    target: '?GetTownArtifactValue@GameThing@@UAEMXZ'
+  - source: 0x00869E5C
+    type: x86_abs32
+    target: '?DrawInHand@GameThing@@UAEXPAVGInterfaceStatus@@@Z'
+  - source: 0x00869E68
+    type: x86_abs32
+    target: '?GetSampleForAttack@GameThing@@UAEIXZ'
+  - source: 0x00869E6C
+    type: x86_abs32
+    target: '?GetGuidanceResourceType@GameThing@@UAEIXZ'
+  - source: 0x00869E70
+    type: x86_abs32
+    target: '?GetShowNeedsPos@GameThing@@UAEIIPAUMapCoords@@@Z'
+  - source: 0x00869E84
+    type: x86_abs32
+    target: '?ResolveLoad@GameThing@@UAEXXZ'
 # Preserve the typed vtable targets where DTK picks a folded alias or leaves a raw pointer.
   - source: 0x008D3B18
     type: x86_abs32
@@ -5074,6 +5215,27 @@ add_relocations:
   - source: 0x0079858F
     type: x86_abs32
     target: '__real@4@3ffaa3d70a0000000000'
+  - source: 0x008D4EF8
+    type: x86_abs32
+    target: '?UpdateMouse@CreditsRoom@@UAEHULHCoord@@W4INTERFACE_MESSAGE_TYPES@@@Z'
+  - source: 0x008D4EFC
+    type: x86_abs32
+    target: '?UpdateKeyboard@CreditsRoom@@UAEHW4LH_KEY@@G@Z'
+  - source: 0x008D4F20
+    type: x86_abs32
+    target: '?MakeScrollText@CreditsRoom@@UAEXPAULH3DTexture@@@Z'
+  - source: 0x008D4F48
+    type: x86_abs32
+    target: '?UpdateMouse@GameOptionsRoom@@UAEHULHCoord@@W4INTERFACE_MESSAGE_TYPES@@@Z'
+  - source: 0x008D4F4C
+    type: x86_abs32
+    target: '?UpdateKeyboard@GameOptionsRoom@@UAEHW4LH_KEY@@G@Z'
+  - source: 0x008D4F64
+    type: x86_abs32
+    target: '?PreToolTipProcess@TempleRoom@@UAEXXZ'
+  - source: 0x008D4F70
+    type: x86_abs32
+    target: '?MakeScrollText@GameOptionsRoom@@UAEXPAULH3DTexture@@@Z'
 # libcpmt's ios.obj names these bodies as its own symbols; /OPT:ICF kept another identical copy.
   - source: 0x008D5560
     type: x86_abs32

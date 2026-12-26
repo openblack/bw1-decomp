@@ -1757,14 +1757,14 @@ Black/JobInfo.cpp:
 	.rdata      start:0x00982880 end:0x009828B8
 	.rdata$r    start:0x00A22290 end:0x00A222DC
 	.CRT$XCU    start:0x00A369A8 end:0x00A369B0 align:4
-	.data       start:0x00C63F08 end:0x00C63F20
+	.data       start:0x00C63F08 end:0x00C63F1F
 	.bss        start:0x00D97F60 end:0x00D984F0
 
 Black/Joypad.cpp:
 	.text       start:0x005F77B0 end:0x005F8DA0
 	.rdata      start:0x009828B8 end:0x009828D0
 	.CRT$XCU    start:0x00A369B0 end:0x00A369BC align:4
-	.data       start:0x00C63F20 end:0x00C63F78
+	.data       start:0x00C63F20 end:0x00C63F78 align:4
 	.bss        start:0x00D984F0 end:0x00D98630
 
 Black/JustMapXZ.cpp:
@@ -1931,11 +1931,11 @@ Black/MagicHand.cpp:
 	.text       start:0x00613080 end:0x00613500
 	.rdata      start:0x009836D4 end:0x009837E4
 	.rdata$r    start:0x00A22598 end:0x00A225E4
-	.data       start:0x00C64BA0 end:0x00C64BC8
+	.data       start:0x00C64BA0 end:0x00C64BC7
 
 Black/MagicInfo.cpp:
 	.text       start:0x00613500 end:0x006139B0
-	.data       start:0x00C64BC8 end:0x00C64BE3
+	.data       start:0x00C64BC8 end:0x00C64BE3 align:4
 	.bss        start:0x00DB6350 end:0x00DB6408
 
 Black/MagicLivingInfo.cpp:
@@ -2393,14 +2393,14 @@ Black/PlayerComputerSpell.cpp:
 	.text       start:0x0067AB00 end:0x0067BBD0
 	.rdata      start:0x0098B07C end:0x0098B084
 	.CRT$XCU    start:0x00A36D30 end:0x00A36D38 align:4
-	.data       start:0x00C72784 end:0x00C727C4
+	.data       start:0x00C72784 end:0x00C727C1
 	.bss        start:0x00DCD090 end:0x00DCD09C
 
 Black/PlayerComputerTown.cpp:
 	.text       start:0x0067BBD0 end:0x00680650
 	.rdata      start:0x0098B084 end:0x0098B098
 	.CRT$XCU    start:0x00A36D38 end:0x00A36D3C align:4
-	.data       start:0x00C727C4 end:0x00C72980
+	.data       start:0x00C727C4 end:0x00C72980 align:4
 	.bss        start:0x00DCD09C end:0x00DCD0A0
 
 Black/PlayerMessage.cpp:
@@ -3266,7 +3266,7 @@ Black/VillagerCivic.cpp:
 	.text       start:0x00774950 end:0x00776010
 	.rdata      start:0x00A0A298 end:0x00A0A2A8
 	.CRT$XCU    start:0x00A372AC end:0x00A372B4 align:4
-	.data       start:0x00C96E30 end:0x00C96E54
+	.data       start:0x00C96E30 end:0x00C96E53
 	.bss        start:0x00E429D8 end:0x00E429F4
 
 Black/VillagerDance.cpp:
@@ -3285,7 +3285,7 @@ Black/VillagerFireman.cpp:
 	.text       start:0x00776B20 end:0x00777BF0
 	.rdata      start:0x00A0A2B8 end:0x00A0A2C8
 	.CRT$XCU    start:0x00A372C0 end:0x00A372C4 align:4
-	.data       start:0x00C96E54 end:0x00C96E75
+	.data       start:0x00C96E54 end:0x00C96E75 align:4
 	.bss        start:0x00E42A00 end:0x00E42A04
 
 Black/VillagerFisherman.cpp:
@@ -3556,18 +3556,18 @@ Black/CreditsRoom.cpp:
 	.rdata      start:0x00A0E75C end:0x00A0E7B0
 	.rdata$r    start:0x00A2B030 end:0x00A2B07C
 	.CRT$XCU    start:0x00A373D0 end:0x00A373D8 align:4
-	.data       start:0x00C9B254 end:0x00C9B698
+	.data       start:0x00C9B254 end:0x00C9B694
 	.bss        start:0x00E6A324 end:0x00E8A7DC
 
 Black/CreditsRoomCamera.cpp:
-	.data       start:0x00C9B698 end:0x00C9B890
+	.data       start:0x00C9B698 end:0x00C9B890 align:8
 
 Black/GameOptionsRoom.cpp:
 	.text       start:0x007A6160 end:0x007A6470
 	.rdata      start:0x00A0E7B0 end:0x00A0E804
 	.rdata$r    start:0x00A2B080 end:0x00A2B0CC align:8
 	.CRT$XCU    start:0x00A373D8 end:0x00A373E0 align:4
-	.data       start:0x00C9B890 end:0x00C9B9D8
+	.data       start:0x00C9B890 end:0x00C9B9D2
 	.bss        start:0x00E8A7DC end:0x00E8A7E4
 
 Black/InterfaceHelp.cpp:
@@ -3577,7 +3577,7 @@ Black/SubOptionEntry.cpp:
 	.text       start:0x007A64E0 end:0x007A7310
 	.rdata      start:0x00A0E804 end:0x00A0E8A4
 	.rdata$r    start:0x00A2B0D0 end:0x00A2B3E4
-	.data       start:0x00C9B9D8 end:0x00C9BB6C
+	.data       start:0x00C9B9D8 end:0x00C9BB6C align:8
 
 Black/PathCreator.cpp:
 	.text       start:0x007A7310 end:0x007A7B40
