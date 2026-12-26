@@ -3928,6 +3928,18 @@ add_relocations:
   - source: 0x00806BF4
     type: x86_abs32
     target: '?IsStillValid@CameraModePath@@UAEHXZ'
+  - source: 0x0080E718
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x0080E728
+    type: x86_abs32
+    target: '?Get3DSoundPos@Base@@UAEHPAULHPoint@@@Z'
+  - source: 0x0080E72C
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x0080E730
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
 # DanceShapeInfos' loaded shapes point at MakeShape::LoadShape, folded into Animal::SetStateSpeed.
   - source: 0x008137E4
     type: x86_abs32
@@ -4028,6 +4040,15 @@ add_relocations:
   - source: 0x00814864
     type: x86_abs32
     target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00816EC0
+    type: x86_abs32
+    target: '?InitSubDialogs@DialogBoxBase@@UAEXXZ'
+  - source: 0x00816EC8
+    type: x86_abs32
+    target: '?CloseNotification@DialogBoxBase@@UAEXXZ'
+  - source: 0x00816ED0
+    type: x86_abs32
+    target: '?WantsMouseControl@DialogBoxBase@@UAE_NXZ'
 # CImmMouse's local vtable: deleting destructor.
   - source: 0x00868980
     type: x86_abs32
