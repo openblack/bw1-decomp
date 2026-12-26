@@ -23,6 +23,9 @@ jobs:
     # Checkout the repository
     - name: Checkout
       uses: actions/checkout@v4
+      with:
+        # BW1W120 also needs the parents of the pull request's merge commit, for the min/max check.
+        fetch-depth: ${{ matrix.version == 'BW1W120' && 2 || 1 }}
 
     # Copy the original files to the workspace
     - name: Prepare
@@ -62,3 +65,12 @@ jobs:
       with:
         name: ${{ matrix.version }}_report
         path: build/${{ matrix.version }}/report.json
+
+    # Fail on a hand-expanded min/max/CLAMP in the lines the pull request changes, when the macro is
+    # proven to compile to the same bytes. HEAD is the merge commit and HEAD^1 the base branch, so this
+    # sees the pull request's changes only. Last, so that a failure does not hold back the report.
+    - name: Check min/max/CLAMP macros
+      if: github.event_name == 'pull_request' && matrix.version == 'BW1W120'
+      run: |
+        git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        python tools/minmax-scan.py --verify --check --diff-base HEAD^1

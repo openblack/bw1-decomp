@@ -6,6 +6,7 @@
 2. Copies `/orig` into the workspace.
 3. Runs `configure.py --version <VERSION>`, then `ninja all_source build/<VERSION>/ok`: builds every source object, links and verifies every artifact hash against `config/<VERSION>/build.sha1`.
 4. Outside the merge queue, also builds `progress build/<VERSION>/report.json` and uploads `report.json` as a build artifact for [decomp.dev](https://decomp.dev) to consume.
+5. For pull requests, in the BW1W120 job, runs `tools/minmax-scan.py --verify --check` on the changed `.cpp` lines: it fails only when a hand-expanded `min`/`max`/`CLAMP` is proven to compile to the same bytes as the macro, and prints the rewrite.
 
 The container is built and pushed by [openblack/bw1-build](https://github.com/openblack/bw1-build) (private — contains game assets). Its package settings grant this repo's Actions runner the **Read** role so the workflow can pull it.
 
