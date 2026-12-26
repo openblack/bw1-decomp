@@ -24,13 +24,11 @@
 #include "HelpText.h"  /* For HelpTextDataBase::HelpTextDatabase */
 #include "Interface.h" /* For GInterface::player */
 #include "InterfaceStatus.h"
-#include "MultiplayerConditionBox.h"
 #include "Player.h" /* For GPlayer::GetPlayer3DColor */
 #include "SoundGuidance.h"
 #include "WinCondition.h"
 #include "StatsBox.h"
-#include "GameTimeConstants.h" /* For SecondsPerYear */
-#include "ColourConstants.h"   /* For White */
+#include "TimerConstants.h" /* For MillisecondsPerSecond */
 #include "alexmfc.h"
 
 #if defined(VERSION_BW1W100) || defined(VERSION_BW1W110)
@@ -90,6 +88,11 @@ struct StatDetails
 StatsBox*   StatsBox::Instance;
 bool32_t    StatsBox::TotalTitleDrawn;
 EndGameBox* EndGameBox::Instance;
+
+#include "GameTimeConstants.h" /* For SecondsPerYear */
+#include "ColourConstants.h"   /* For White */
+#include "MultiplayerConditionBox.h"
+
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 MultiplayerConditionBox* MultiplayerConditionBox::Instance;
 #endif
@@ -211,6 +214,8 @@ void StatsBox::ADDFLOATPLAYER(wchar_t* name, float* value, int decimal_places, f
 	LH3DColor*   colour = &Package->PerPlayer[0].Colour;
 	int          num_players = Package->NumPlayers;
 	float*       stat_value = value;
+	int          value_stride = sizeof(GameStatsPackage::GameStatsPerPlayer);
+	int          colour_stride = sizeof(GameStatsPackage::GameStatsPerPlayer);
 	StatDetails* details = &StatsBuffer[index];
 	details->Display = display;
 	details->DecimalPlaces = decimal_places;
@@ -219,8 +224,7 @@ void StatsBox::ADDFLOATPLAYER(wchar_t* name, float* value, int decimal_places, f
 #if defined(VERSION_BW1WCI)
 	details->ShowTotal = true;
 #endif
-	for (int i = 0; i < num_players;
-	     i++, stat_value = (float*)((uint8_t*)stat_value + sizeof(GameStatsPackage::GameStatsPerPlayer)))
+	for (int i = 0; i < num_players; i++, stat_value = (float*)((uint8_t*)stat_value + value_stride))
 	{
 		details->Values[i] = *stat_value;
 		details->Values[i] = details->Values[i] > -STAT_DETAILS_INF
@@ -229,8 +233,7 @@ void StatsBox::ADDFLOATPLAYER(wchar_t* name, float* value, int decimal_places, f
 		if (details->Values[i] > details->Max)
 			details->Max = details->Values[i];
 	}
-	for (int j = 0; j < num_players;
-	     j++, colour = (LH3DColor*)((uint8_t*)colour + sizeof(GameStatsPackage::GameStatsPerPlayer)))
+	for (int j = 0; j < num_players; j++, colour = (LH3DColor*)((uint8_t*)colour + colour_stride))
 		details->Colors[j] = *colour;
 	details->ShowMax = show_max;
 	if (details->ShowMax != SHOWMAXTYPE_LARGEST)
@@ -273,6 +276,8 @@ void StatsBox::ADDULONGPLAYER(wchar_t* name, unsigned long* value, float max, SH
 	LH3DColor*     colour = &Package->PerPlayer[0].Colour;
 	int            num_players = Package->NumPlayers;
 	unsigned long* stat_value = value;
+	int            value_stride = sizeof(GameStatsPackage::GameStatsPerPlayer);
+	int            colour_stride = sizeof(GameStatsPackage::GameStatsPerPlayer);
 	StatDetails*   details = &StatsBuffer[index];
 	details->Display = display;
 	details->DecimalPlaces = 0;
@@ -281,15 +286,13 @@ void StatsBox::ADDULONGPLAYER(wchar_t* name, unsigned long* value, float max, SH
 #if defined(VERSION_BW1WCI)
 	details->ShowTotal = true;
 #endif
-	for (int i = 0; i < num_players;
-	     i++, stat_value = (unsigned long*)((uint8_t*)stat_value + sizeof(GameStatsPackage::GameStatsPerPlayer)))
+	for (int i = 0; i < num_players; i++, stat_value = (unsigned long*)((uint8_t*)stat_value + value_stride))
 	{
 		details->Values[i] = *stat_value;
 		if (details->Values[i] > details->Max)
 			details->Max = details->Values[i];
 	}
-	for (int j = 0; j < num_players;
-	     j++, colour = (LH3DColor*)((uint8_t*)colour + sizeof(GameStatsPackage::GameStatsPerPlayer)))
+	for (int j = 0; j < num_players; j++, colour = (LH3DColor*)((uint8_t*)colour + colour_stride))
 		details->Colors[j] = *colour;
 	details->ShowMax = show_max;
 	if (details->ShowMax != SHOWMAXTYPE_LARGEST)
@@ -329,23 +332,27 @@ void StatsBox::ADDFLOATPLAYERWITHTYKE(wchar_t* name, float* value, float* tyke_v
 		tyke_value = (float*)((uint8_t*)tyke_value + sizeof(GameStatsPackage::GameStatsPerPlayer));
 	}
 
+	LH3DColor*   colour = colours;
+	float*       stat_value = values;
+	int          value_stride = sizeof(float);
+	int          colour_stride = sizeof(LH3DColor);
 	StatDetails* details = &StatsBuffer[index];
 	details->Display = display;
 	details->DecimalPlaces = decimal_places;
 	details->NumValues = num_values;
 	details->Max = 0.0f;
 	details->ShowTotal = true;
-	for (int j = 0; j < num_values; j++)
+	for (int j = 0; j < num_values; j++, stat_value = (float*)((uint8_t*)stat_value + value_stride))
 	{
-		details->Values[j] = values[j];
+		details->Values[j] = *stat_value;
 		details->Values[j] = details->Values[j] > -STAT_DETAILS_INF
 		                         ? details->Values[j] < STAT_DETAILS_INF ? details->Values[j] : STAT_DETAILS_INF
 		                         : -STAT_DETAILS_INF;
 		if (details->Values[j] > details->Max)
 			details->Max = details->Values[j];
 	}
-	for (int k = 0; k < num_values; k++)
-		details->Colors[k] = colours[k];
+	for (int k = 0; k < num_values; k++, colour = (LH3DColor*)((uint8_t*)colour + colour_stride))
+		details->Colors[k] = *colour;
 	details->ShowMax = show_max;
 	if (details->ShowMax != SHOWMAXTYPE_LARGEST)
 		details->Max = max;
@@ -381,20 +388,24 @@ void StatsBox::ADDULONGPLAYERWITHTYKE(wchar_t* name, unsigned long* value, unsig
 		tyke_value = (unsigned long*)((uint8_t*)tyke_value + sizeof(GameStatsPackage::GameStatsPerPlayer));
 	}
 
-	StatDetails* details = &StatsBuffer[index];
+	LH3DColor*     colour = colours;
+	unsigned long* stat_value = values;
+	int            value_stride = sizeof(unsigned long);
+	int            colour_stride = sizeof(LH3DColor);
+	StatDetails*   details = &StatsBuffer[index];
 	details->Display = display;
 	details->DecimalPlaces = 0;
 	details->NumValues = num_values;
 	details->Max = 0.0f;
 	details->ShowTotal = true;
-	for (int j = 0; j < num_values; j++)
+	for (int j = 0; j < num_values; j++, stat_value = (unsigned long*)((uint8_t*)stat_value + value_stride))
 	{
-		details->Values[j] = values[j];
+		details->Values[j] = *stat_value;
 		if (details->Values[j] > details->Max)
 			details->Max = details->Values[j];
 	}
-	for (int k = 0; k < num_values; k++)
-		details->Colors[k] = colours[k];
+	for (int k = 0; k < num_values; k++, colour = (LH3DColor*)((uint8_t*)colour + colour_stride))
+		details->Colors[k] = *colour;
 	details->ShowMax = show_max;
 	if (details->ShowMax != SHOWMAXTYPE_LARGEST)
 		details->Max = max;
@@ -418,6 +429,8 @@ void StatsBox::ADDFLOATSINGLE(wchar_t* name, float* value, int decimal_places, f
 
 	LH3DColor*   colour = &GGame::g_game->MyPlayer()->GetPlayer3DColor();
 	float*       stat_value = value;
+	int          value_stride = sizeof(float);
+	int          colour_stride = sizeof(LH3DColor);
 	StatDetails* details = &StatsBuffer[index];
 	details->Display = display;
 	details->DecimalPlaces = decimal_places;
@@ -426,7 +439,7 @@ void StatsBox::ADDFLOATSINGLE(wchar_t* name, float* value, int decimal_places, f
 #if defined(VERSION_BW1WCI)
 	details->ShowTotal = true;
 #endif
-	for (int i = 0; i < 1; i++, stat_value++)
+	for (int i = 0; i < 1; i++, stat_value = (float*)((uint8_t*)stat_value + value_stride))
 	{
 		details->Values[i] = *stat_value;
 		details->Values[i] = details->Values[i] > -STAT_DETAILS_INF
@@ -435,7 +448,7 @@ void StatsBox::ADDFLOATSINGLE(wchar_t* name, float* value, int decimal_places, f
 		if (details->Values[i] > details->Max)
 			details->Max = details->Values[i];
 	}
-	for (int j = 0; j < 1; j++, colour++)
+	for (int j = 0; j < 1; j++, colour = (LH3DColor*)((uint8_t*)colour + colour_stride))
 		details->Colors[j] = *colour;
 	details->ShowMax = show_max;
 	if (details->ShowMax != SHOWMAXTYPE_LARGEST)
@@ -461,6 +474,8 @@ void StatsBox::ADDULONGSINGLE(wchar_t* name, unsigned long* value, float max, SH
 
 	LH3DColor*     colour = &GGame::g_game->MyPlayer()->GetPlayer3DColor();
 	unsigned long* stat_value = value;
+	int            value_stride = sizeof(unsigned long);
+	int            colour_stride = sizeof(LH3DColor);
 	StatDetails*   details = &StatsBuffer[index];
 	details->Display = display;
 	details->DecimalPlaces = 0;
@@ -469,13 +484,13 @@ void StatsBox::ADDULONGSINGLE(wchar_t* name, unsigned long* value, float max, SH
 #if defined(VERSION_BW1WCI)
 	details->ShowTotal = true;
 #endif
-	for (int i = 0; i < 1; i++, stat_value++)
+	for (int i = 0; i < 1; i++, stat_value = (unsigned long*)((uint8_t*)stat_value + value_stride))
 	{
 		details->Values[i] = *stat_value;
 		if (details->Values[i] > details->Max)
 			details->Max = details->Values[i];
 	}
-	for (int j = 0; j < 1; j++, colour++)
+	for (int j = 0; j < 1; j++, colour = (LH3DColor*)((uint8_t*)colour + colour_stride))
 		details->Colors[j] = *colour;
 	details->ShowMax = show_max;
 	if (details->ShowMax != SHOWMAXTYPE_LARGEST)
@@ -1348,7 +1363,11 @@ void EndGameBox::Init(uint32_t width, uint32_t height,
 {
 	DialogBoxBase::Init(width, height, callback);
 
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+	float tab_width = (float)width / END_GAME_BOX_NUM_TABS;
+#else
 	float tab_width = width * (1.0f / END_GAME_BOX_NUM_TABS);
+#endif
 	float x = (uint32_t)(400 - width / 2);
 	Instance = this;
 	CurrentTab = END_GAME_BOX_TAB_GAME_OVER;
@@ -1761,24 +1780,23 @@ uint32_t __stdcall MultiplayerConditionBox::ConditionDraw(SetupList* list, int i
 		}
 		if (num_players != 0)
 		{
-			int column_width = (x_max - x_min) / 3 / num_players;
-			int x = x_min + (x_max - x_min) / 3 * 2;
+			int third = (x_max - x_min) / 3;
+			int column_width = third / num_players;
 			for (uint32_t i = 0; i < num_players; i++)
 			{
-				GPlayer*                              player = players[i];
-				std::map<int, WinCondition>::iterator it = player->Conditions.find(type);
+				std::map<int, WinCondition>::iterator it = players[i]->Conditions.find(type);
+				int                                   x = x_min + third * 2 + i * column_width;
 				uint32_t                              value = it->second.Current;
 				if (value > (uint32_t)it->second.Target)
 					value = it->second.Target;
 				if (!it->second.Completed)
-					SetupThing::DrawText(x, clip_max, column_width, TEXTJUSTIFY_CENTRE, LHSPrintfW(L"%u", value), 26,
-					                     &player->GetPlayer3DColor(), 0);
+					SetupThing::DrawText(x, clip_min, column_width, TEXTJUSTIFY_CENTRE, LHSPrintfW(L"%u", value), 26,
+					                     &players[i]->GetPlayer3DColor(), 0);
 				else
 					SetupThing::DrawText(
-						x, clip_max, column_width, TEXTJUSTIFY_CENTRE,
+						x, clip_min, column_width, TEXTJUSTIFY_CENTRE,
 						HelpTextDataBase::MultiplayerTextDatabase.GetHelpText(HELP_TEXT_MULTIPLAYER_CONDITION_DONE), 26,
-						&player->GetPlayer3DColor(), 0);
-				x += column_width;
+						&players[i]->GetPlayer3DColor(), 0);
 			}
 		}
 	}
@@ -1814,10 +1832,10 @@ void MultiplayerConditionBox::InitControls()
 	for (it = GGame::g_game->MyPlayer()->Conditions.begin(); it != GGame::g_game->MyPlayer()->Conditions.end(); ++it)
 	{
 		WinCondition& condition = it->second;
-		ConditionList->AddString(LHSPrintfW(L"%s (%u)",
-		                                    HelpTextDataBase::MultiplayerTextDatabase.GetHelpText(condition.Type + 1),
-		                                    it->second.Target),
-		                         0, 0, 0);
+		int           target = condition.Target;
+		ConditionList->AddString(
+			LHSPrintfW(L"%s (%u)", HelpTextDataBase::MultiplayerTextDatabase.GetHelpText(it->second.Type + 1), target),
+			0, 0, 0);
 		ConditionList->SetItemData(ConditionList->NumItems - 1, condition.Type);
 		ConditionList->SetListBoxDraw(ConditionList->NumItems - 1, ConditionDraw);
 	}

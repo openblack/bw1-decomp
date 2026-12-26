@@ -39,8 +39,6 @@ enum STATS_BOX_TAB
 	STATS_BOX_TAB_GENERAL = 5,
 };
 
-// How a detail row writes its value: on its own, against the row's maximum, or as a percentage. A row whose
-// maximum is the largest of its values writes it on its own.
 enum SHOWMAXTYPE
 {
 	SHOWMAXTYPE_NONE = 0,
@@ -49,7 +47,6 @@ enum SHOWMAXTYPE
 	SHOWMAXTYPE_LARGEST = 3,
 };
 
-// Whether a detail row draws its values as a bar graph, as text, or as either following the box's check box.
 enum GRAPHDISPLAYTYPE
 {
 	GRAPHDISPLAYTYPE_BAR = 0,
@@ -84,9 +81,9 @@ public:
 	// BW1W120 0056d990 BW1M119 01325e30
 	virtual void InitControls();
 
-	// BW1W120 00d06068
+	// BW1W120 00d06068 BW1M119 01b199e8
 	static StatsBox* Instance;
-	// BW1W120 00d06064
+	// BW1W120 00d06064 BW1M119 01b199ec
 	static bool32_t TotalTitleDrawn;
 
 	// BW1W120 0056da00 BW1M119 013254f0
@@ -101,7 +98,7 @@ public:
 		}
 	}
 
-	// BW1W120 inlined
+	// BW1W120 inlined BW1M119 inlined
 	StatsBox() { StatsBuffer = NULL; }
 
 	// BW1W120 0056af90 BW1M119 01328610

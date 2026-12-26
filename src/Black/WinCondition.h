@@ -22,8 +22,6 @@ enum WIN_CONDITION_TYPE
 	WC_LAST = 15,
 };
 
-// TODO: Original Windows-only class name is unrecovered. Fields are
-// established by initialization, target adjustment and GPlayer's victory checks.
 class WinCondition
 {
 public:
@@ -32,22 +30,21 @@ public:
 	int  Target;
 	bool Completed;
 
-	// BW1W120 00775370
+	// BW1W120 00775370 BW1M119 null
 	WinCondition();
-	// Real emitted RET destructor; preserves insertion temporaries.
-	// BW1W120 00775380
+	// BW1W120 00775380 BW1M119 null
 	~WinCondition();
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-	// BW1W120 00775390
+	// BW1W120 00775390 BW1M119 null
 	void Init(int type);
-	// BW1W120 007753b0
+	// BW1W120 007753b0 BW1M119 null
 	void AdjustTarget(int amount);
-	// BW1W120 007753e0
+	// BW1W120 007753e0 BW1M119 null
 	void SetTarget(int target);
 #endif
-	// BW1W120 00775720
+	// BW1W120 00775720 BW1M119 null
 	void Add(int amount);
-	// BW1W120 00775740
+	// BW1W120 00775740 BW1M119 null
 	void Set(int value);
 };
 
