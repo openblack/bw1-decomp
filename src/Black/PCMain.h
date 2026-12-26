@@ -6,6 +6,33 @@
 
 #include <re_common.h> /* For bool32_t */
 
+#define CD_RETRY_MS   1000
+#define CD_TIMEOUT_MS 30000
+
+#ifdef VERSION_BW1WCI
+#define LOGO_CD_PATH       "%c:\\logo"
+#define LOGO_PATH          ".\\data\\logo"
+#define LOGO_MAX_WIDTH     1024
+#define LOGO_PIXEL_BYTES   3
+#define LOGO_FRACTION_BITS 16
+#define LOGO_BLUE_MASK     0x1f
+#define LOGO_CHANNEL_MASK  0xf8
+
+#define GAME_CD_VOLUME    "BNWCI"
+#define GAME_WINDOW_TITLE "Black & White Creature Isle"
+#define BW_UNINSTALL_REGISTRY_KEY                                                                                      \
+	"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{E51B4CD9-A0A6-4324-B26A-31B3F2DE26CE}"
+#define BW_EXE_PATH    "..\\runblack.exe"
+#define BW_MESHES_PATH "..\\Data\\AllMeshes.g3d"
+#else
+#define LOGO_CD_PATH      "%c:\\logo.bik"
+#define LOGO_PATH         ".\\data\\logo.bik"
+#define GAME_CD_VOLUME    "BNW"
+#define GAME_WINDOW_TITLE "Black & White"
+#endif
+
+#define START_SYSTEM_OUT_OF_MEMORY 3
+
 // BW1W120 00d019c5
 extern bool AssertionKeyCapture;
 // BW1W120 00d019c8
@@ -51,33 +78,6 @@ void ConvertLogoScanline(uint16_t* source, uint8_t* dest, int width);
 void PlayLogoScreens();
 // BW1W120 006426f0 BW1M119 0115e760
 void PlayPreIntroVideo();
-
-#define CD_RETRY_MS   1000
-#define CD_TIMEOUT_MS 30000
-
-#ifdef VERSION_BW1WCI
-#define LOGO_CD_PATH       "%c:\\logo"
-#define LOGO_PATH          ".\\data\\logo"
-#define LOGO_MAX_WIDTH     1024
-#define LOGO_PIXEL_BYTES   3
-#define LOGO_FRACTION_BITS 16
-#define LOGO_BLUE_MASK     0x1f
-#define LOGO_CHANNEL_MASK  0xf8
-
-#define GAME_CD_VOLUME    "BNWCI"
-#define GAME_WINDOW_TITLE "Black & White Creature Isle"
-#define BW_UNINSTALL_REGISTRY_KEY                                                                                      \
-	"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{E51B4CD9-A0A6-4324-B26A-31B3F2DE26CE}"
-#define BW_EXE_PATH    "..\\runblack.exe"
-#define BW_MESHES_PATH "..\\Data\\AllMeshes.g3d"
-#else
-#define LOGO_CD_PATH      "%c:\\logo.bik"
-#define LOGO_PATH         ".\\data\\logo.bik"
-#define GAME_CD_VOLUME    "BNW"
-#define GAME_WINDOW_TITLE "Black & White"
-#endif
-
-#define START_SYSTEM_OUT_OF_MEMORY 3
 
 // BW1W120 00642d80 BW1M119 015cd990
 int start_system();
