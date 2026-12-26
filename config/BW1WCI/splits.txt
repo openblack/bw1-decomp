@@ -3070,12 +3070,18 @@ Black/SpellShield.cpp:
 	.rdata$r    start:0x00A29F80 end:0x00A2A1BC
 	.CRT$XCU    start:0x00A371BC end:0x00A371C4 align:4
 	.data       start:0x00C95EA8 end:0x00C95FB8
-	.bss        start:0x00E284D4 end:0x00E28740
+	.bss        start:0x00E284D4 end:0x00E28730
 
 Black/SpellWater.cpp:
-	.text       start:0x007496B0 end:0x00749A00
-	.rdata      start:0x009EED90 end:0x009EEDA0
-	.CRT$XCU    start:0x00A371C4 end:0x00A371D4 align:4
+	.text       start:0x007496B0 end:0x00749700
+	.rdata      start:0x009EED90 end:0x009EED98
+	.CRT$XCU    start:0x00A371C4 end:0x00A371CC align:4
+	.bss        start:0x00E28730 end:0x00E2873C
+
+Black/SpinningSprite.cpp:
+	.text       start:0x00749700 end:0x00749A00
+	.rdata      start:0x009EED98 end:0x009EEDA0
+	.CRT$XCU    start:0x00A371CC end:0x00A371D4 align:4
 	.data       start:0x00C95FB8 end:0x00C95FD8
 	.bss        start:0x00E28740 end:0x00E28750
 

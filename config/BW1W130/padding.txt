@@ -6024,6 +6024,14 @@
 0x0072F726 copy_run 0x0072F6E2  # SpellSeed
 0x0072F748 copy_run 0x0072F726  # SpellSeed
 0x0072F768 copy_run 0x0072F748  # SpellSeed
+0x0073281B padding_bytes e8d90ccdff  # SpellWater
+0x00732845 padding_bytes c705b819e2000000003ec3  # SpellWater
+0x0073289B padding_bytes e8590ccdff  # SpinningSprite
+0x007328C5 padding_bytes c705c819e2000000003ec3  # SpinningSprite
+0x007328F7 padding_bytes 8a00d91de9c3ffffff  # SpinningSprite
+0x0073292A padding_bytes 1dcc19e200c3  # SpinningSprite
+0x00732C5B padding_bytes e89908cdff  # SpinningSprite
+0x00732E2A padding_bytes f40083c408c3  # SpinningSprite
 0x00732EEB padding_bytes e80906cdff  # SpookyVoices
 0x007330C7 padding_bytes 041ae200ffffffffc3  # SpookyVoices
 0x007334F9 padding_bytes e200e9c7fbffff  # SpookyVoices
