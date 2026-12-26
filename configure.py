@@ -1411,7 +1411,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/MPFEPlayerDetails.cpp"),
             GameCodeObject(Matching, "Black/MPFEStartGameData.cpp", pch=False),
             GameCodeObject(Matching, "Black/MPFETeamMessages.cpp", pch=False),
-            GameCodeObject(Matching, "Black/MPFETykeMessages.cpp", pch=False),
+            GameCodeObject(Matching, "Black/MPFETykeMessages.cpp", pch=False, objdiff_options={"combineDataSections": False}),
             GameCodeObject(Matching, "Black/MultiplayerDatabase.cpp", pch=False),
             GameCodeObject(Matching, "Black/MusicMood.cpp"),
             GameCodeObject(Matching, "Black/Network.cpp"),
