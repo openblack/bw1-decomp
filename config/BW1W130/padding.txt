@@ -2715,6 +2715,8 @@
 0x005BB636 jmp_run 0x005BB3B9  # HandStateTug
 0x005BC424 copy_run 0x005BB636  # HandStateTug
 0x005BC458 jmp_run 0x005BC424  # HandStateTug
+0x005BC4A1 padding_bytes 794083c714b90c000000f3a55f5ec3  # helpdude
+0x005BC4C1 padding_bytes 0000009090909090909090909090c3  # helpdude
 0x005C7413 jmp_run 0x005C7365  # HelpDudeLipSync
 0x005C7488 copy_run 0x005C7413  # HelpDudeLipSync
 0x005C75B5 jmp_run 0x005C7488  # HelpDudeLipSync

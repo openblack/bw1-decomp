@@ -1546,7 +1546,7 @@ Black/helpdude.cpp:
 	.rdata$r    start:0x00A31428 end:0x00A314C4
 	.CRT$XCU    start:0x00A46B90 end:0x00A46BA4 align:4
 	.data       start:0x00C70B84 end:0x00C7107C
-	.bss        start:0x00D95048 end:0x00D96A8C
+	.bss        start:0x00D95048 end:0x00D96A8C align:8
 
 Black/HelpDudeControl.cpp:
 	.text       start:0x005C6010 end:0x005C73A0

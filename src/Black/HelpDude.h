@@ -39,6 +39,9 @@ class LH3DObject;
 #define HELPDUDE_SMOKE_PUFFS    16
 #define HELPDUDE_EYE_BONES      3
 #define HELPDUDE_HOME_EDGES     4
+#ifdef VERSION_BW1WCI
+#define HELPDUDE_SENTENCE_TAG_SLOTS 0x100
+#endif
 
 enum HELPDUDE_LOOK
 {
@@ -458,6 +461,8 @@ struct HelpDude : public LocalBase
 #ifdef VERSION_BW1WCI
 	// BW1WCI 00d93d14 BW1MCI119 01bb47c0
 	static uint32_t s_PlayingSample;
+	// BW1WCI 00d93d18 BW1MCI119 01bb47c4
+	static LH_AudioBank* s_PlayingBank;
 	// BW1WCI 00d93d1c BW1MCI119 01bb47a8
 	static void* s_TalkingDude;
 #endif
@@ -465,6 +470,8 @@ struct HelpDude : public LocalBase
 	// Static methods
 
 #ifdef VERSION_BW1WCI
+	// BW1WCI 005d0b00 BW1MCI119 01371ad0
+	static void StopAllSentence(LH_AudioSystem* audio_system);
 	// BW1WCI 005d05e0 BW1MCI119 01372010
 	static int CalcLipSync(LH_AudioSystem* audio_system, float time, AutoVoiceParams& params, VoiceKey& key);
 #endif

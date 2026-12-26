@@ -20,6 +20,8 @@ block_relocations:
   - source: 0x004ED56D
 # Bubble::UpdateAndDraw's 0x7f7f7f colour mask is an immediate, not a pointer into Swallow's vftable.
   - source: 0x00544025
+# HelpDude::Draw's evil smoke tint 0x7f1f1f falls inside Goat's vftable.
+  - source: 0x005835D6
 # LobbyBox::ProcessNetEvents stores the broadcast chat colour 0x8080ff as an immediate.
   - source: 0x005B5F4B
 # MapCoords::GetNearestTown's starting distance 10000000 is an immediate, not a pointer.
@@ -972,6 +974,33 @@ add_relocations:
   - source: 0x0053F06D
     type: x86_abs32
     target: '?mat0@LH3DAtmos@@2PAULH3DMaterial@@A'
+
+# HelpDude::ApplyLipSync's switch table and the case block reached through it.
+  - source: 0x0057FC89
+    type: x86_abs32
+    target: '__real@4@00000000000000000000'
+  - source: 0x0057FCB1
+    type: x86_abs32
+    target: '__real@4@3fff8000000000000000'
+  - source: 0x0057FD36
+    type: x86_abs32
+    target: '__real@4@3fff8000000000000000'
+  - source: 0x0057FDE8
+    type: x86_abs32
+    target: '?ApplyLipSync@HelpDude@@QAEHMH@Z'
+    addend: 0x19C
+  - source: 0x0057FDEC
+    type: x86_abs32
+    target: '?ApplyLipSync@HelpDude@@QAEHMH@Z'
+    addend: 0x233
+  - source: 0x0057FDF0
+    type: x86_abs32
+    target: '?ApplyLipSync@HelpDude@@QAEHMH@Z'
+    addend: 0x233
+  - source: 0x0057FDF4
+    type: x86_abs32
+    target: '?ApplyLipSync@HelpDude@@QAEHMH@Z'
+    addend: 0x19C
 
 # HelpDudeControl: references from code no function symbol covers.
   - source: 0x00585A66
