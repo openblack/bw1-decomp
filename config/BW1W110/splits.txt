@@ -1174,7 +1174,7 @@ Black/FootballProcess.cpp:
 	.rdata      start:0x008CDF70 end:0x008CDF7C
 	.CRT$XCU    start:0x009B65E8 end:0x009B65F0 align:4
 	.data       start:0x00BD94EC end:0x00BD9658
-	.bss        start:0x00CBF180 end:0x00CBF194
+	.bss        start:0x00CBF180 end:0x00CBF190
 
 Black/Footpath.cpp:
 	.text       start:0x00532680 end:0x00537310
@@ -1182,7 +1182,7 @@ Black/Footpath.cpp:
 	.rdata$r    start:0x0099C4F0 end:0x0099C62C
 	.CRT$XCU    start:0x009B65F0 end:0x009B6608 align:4
 	.data       start:0x00BD9658 end:0x00BD9748
-	.bss        start:0x00CBF194 end:0x00CBF2D8
+	.bss        start:0x00CBF190 end:0x00CBF2D8
 
 Black/Forest.cpp:
 	.text       start:0x00537310 end:0x00538E00

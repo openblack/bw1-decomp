@@ -23,14 +23,14 @@ public:
 
 	// Override methods
 
+	// BW1W120 005371d0 BW1M119 010f41a0
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_GFOOTPATH_LINK_SAVE; }
 	// BW1W120 005371e0 BW1M119 010f41e0
 	virtual char* GetDebugText() { return "Footpath link for map save:"; }
 	// BW1W120 005370a0 BW1M119 010ef6e0
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 00537110 BW1M119 010ef5e0
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 005371d0 BW1M119 010f41a0
-	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_GFOOTPATH_LINK_SAVE; }
 
 	// Constructors
 
