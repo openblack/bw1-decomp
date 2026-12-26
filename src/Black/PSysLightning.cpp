@@ -1136,8 +1136,8 @@ bool UR_LightningStrike::ModifyAtomCollection(AtomCollection* collection) const
 			{
 				sound.Level = LIGHTNING_STRIKE_LEVEL_QUIET;
 			}
-			sound.Flag1 = 1;
-			sound.Flag5 = 1;
+			sound.TravelsAtSpeedOfSound = 1;
+			sound.AtLandAltitude = 1;
 			atom->StartSound(sound);
 		}
 	}

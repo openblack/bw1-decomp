@@ -1238,8 +1238,8 @@ bool UR_CloudGather::ModifyAtomCollection(AtomCollection* collection) const
 			{
 				sound.Level = 1;
 			}
-			sound.Flag1 = 1;
-			sound.Flag5 = 1;
+			sound.TravelsAtSpeedOfSound = 1;
+			sound.AtLandAltitude = 1;
 			core->StartSound(sound);
 			data->LightningAtom = core;
 			data->LightningCollection->SetParentAtom(core);
