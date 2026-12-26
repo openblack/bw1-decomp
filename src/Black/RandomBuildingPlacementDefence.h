@@ -22,7 +22,7 @@ enum RANDOM_BUILDING_PLACEMENT_DEFENCE_STATE
 class RandomBuildingPlacementDefence
 {
 public:
-	// BW1W120 00d4f5a0
+	// BW1W120 00d4f5a0 BW1M119 null
 	static LHLinkedList<RandomBuildingPlacementDefence*> Defences;
 
 	RANDOM_BUILDING_PLACEMENT_DEFENCE_STATE State; /* 0x0 */
@@ -41,7 +41,7 @@ public:
 	// BW1W120 006e0490 BW1M119 null
 	void Process();
 	// BW1W120 006e04c0 BW1M119 null
-	void FindLevelCirclePoints(bool32_t);
+	void FindLevelCirclePoints(bool32_t high_ground);
 	// BW1W120 006e06a0 BW1M119 null
 	void CheckPositions();
 };

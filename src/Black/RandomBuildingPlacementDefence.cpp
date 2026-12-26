@@ -51,8 +51,8 @@ void RandomBuildingPlacementDefence::Create(Town* town, float radius)
 			for (float turned = 0.0f; turned < TWO_PI; turned += PI_F / 20.0f, angle += PI_F / 20.0f)
 			{
 				pos = town->Pos;
-				pos.SetMetersX(cos(angle) * distance + pos.MetersX());
-				pos.SetMetersZ(sin(angle) * distance + pos.MetersZ());
+				AddMetersX(pos, cos(angle) * distance);
+				AddMetersZ(pos, sin(angle) * distance);
 				LHPoint point;
 				GLandscape::ConvertMapCoordToLandscapePoint(pos, point);
 				if (LH3DIsland::GetAltitude(point) < 30.0f)
@@ -60,8 +60,8 @@ void RandomBuildingPlacementDefence::Create(Town* town, float radius)
 					float edge = radius * 0.6f;
 					defence->LowGroundPos = pos;
 					pos = town->Pos;
-					pos.SetMetersX(cos(angle) * edge + pos.MetersX());
-					pos.SetMetersZ(sin(angle) * edge + pos.MetersZ());
+					AddMetersX(pos, cos(angle) * edge);
+					AddMetersZ(pos, sin(angle) * edge);
 					defence->TownEdgePos = pos;
 					defence->CheckPositions();
 					return;
@@ -84,7 +84,7 @@ void RandomBuildingPlacementDefence::Process()
 	}
 }
 
-void RandomBuildingPlacementDefence::FindLevelCirclePoints(bool32_t)
+void RandomBuildingPlacementDefence::FindLevelCirclePoints(bool32_t high_ground)
 {
 	LHLinkedList<LHPoint*> points;
 	MapCoords              coords;
