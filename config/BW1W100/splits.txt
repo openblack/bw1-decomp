@@ -2948,10 +2948,16 @@ Black/SpellShield.cpp:
 	.bss        start:0x00CC124C end:0x00CC14A0
 
 Black/SpellWater.cpp:
-	.text       start:0x006C43E0 end:0x006C4480
-	.rdata      start:0x008BBEA8 end:0x008BBEB8
-	.CRT$XCU    start:0x008F711C end:0x008F712C align:4
-	.bss        start:0x00CC14A0 end:0x00CC14C0
+	.text       start:0x006C43E0 end:0x006C4430
+	.rdata      start:0x008BBEA8 end:0x008BBEB0
+	.CRT$XCU    start:0x008F711C end:0x008F7124 align:4
+	.bss        start:0x00CC14A0 end:0x00CC14AC
+
+Black/SpinningSprite.cpp:
+	.text       start:0x006C4430 end:0x006C4480
+	.rdata      start:0x008BBEB0 end:0x008BBEB8
+	.CRT$XCU    start:0x008F7124 end:0x008F712C align:4
+	.bss        start:0x00CC14B0 end:0x00CC14C0
 
 Black/SpookyVoices.cpp:
 	.text       start:0x006C4480 end:0x006C4BF0
