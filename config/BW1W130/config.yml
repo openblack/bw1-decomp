@@ -4324,3 +4324,311 @@ modules:
   splits: config/BW1W130/LHDialog/splits.txt
   generate_exports: true
   generate_imports: true
+  add_relocations:
+  # The fs:[0] accesses of its EH functions, which dtk's split leaves without __except_list.
+  - source: 0x10001A2C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10001A34
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10001AAF
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10001C8C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10001C94
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10001DDA
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10001E5C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10001E64
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10001EBA
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10001F0C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10001F14
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10001F6A
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10001FBC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10001FC4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x1000201A
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100020BC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100020C4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002163
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100021BC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100021C4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100022F7
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100023DC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100023E4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x1000243A
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x1000248C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002494
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100024EA
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x1000258C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002594
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002621
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x1000267C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002684
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002750
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100027BC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100027C4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x1000281A
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x1000286C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002874
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100028CA
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x1000291C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002924
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100029A8
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002A4C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002A54
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002AE6
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002B3C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002B44
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002B9F
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002BEC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002BF4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002C4D
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002C9C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002CA4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002F03
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002FCC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10002FD4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10003076
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100030CC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100030D4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x1000315D
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100031BC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100031C4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x1000321B
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x1000325C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10003264
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100032E4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x1000333C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10003344
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100033BC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x1000340C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10003414
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10003494
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100034EC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100034F4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10003598
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100035EC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100035F4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10003698
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100036EC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100036F4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10003798
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100037EC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100037F4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10003862
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10003B4C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10003B54
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10003C1F
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10003EEC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10003EF4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10003FBB
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100043DC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100043E4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10004474
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100046DC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x100046E4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10004867
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10004F9C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10004FA4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10005027
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x1000562C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10005634
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x1000567F
+    type: x86_abs32
+    target: '__except_list'

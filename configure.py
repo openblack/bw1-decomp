@@ -243,12 +243,25 @@ if _debug_directory_unit is not None:
 elif args.debug:
     config.base_ldflags.append("/debug")
 # LHDialogLib.dll, the same binary in every version, is the one image link.exe
-# linked with /INCREMENTAL. Past the last .text$x funclet it filled .text with
-# int3 up to 0x10008750 and then reserved 64 KiB it never wrote, so those bytes
-# are whatever the disk held there: the tail of the link's own PDB globals, then
-# part of an LH3DLib debug build's LH3DTech.obj. No compiler produced any of it,
-# so the split's copy is linked as it is and the report leaves it out.
-config.linker_padding_units = {"LHDialog": ["LHDialog/link/incremental_padding"]}
+# linked with /INCREMENTAL. No compiler produced what that added to .text, so the
+# split's copy is linked as it is and the report leaves it out:
+# - incremental_table: a jmp to each function, which the calls go through, and the
+#   int3 around them.
+# - incremental_fill: the int3 after the import thunks and after the last .text$x
+#   funclet.
+# - incremental_padding: 64 KiB reserved but never written, so whatever the disk
+#   held there: the tail of the link's own PDB globals, then part of an LH3DLib
+#   debug build's LH3DTech.obj.
+config.linker_padding_units = {
+    "LHDialog": [
+        "LHDialog/link/incremental_table",
+        "LHDialog/link/incremental_fill",
+        "LHDialog/link/incremental_padding",
+    ]
+}
+# lld-link makes its import tables and thunks, and the int3 that aligns ti_inst.obj.
+config.generated_imports = {"LHDialog": {"image": "LHDialogLib.dll", "dlls": ["MFC42D.DLL", "KERNEL32.dll"]}}
+config.linker_made_units = {"LHDialog": ["auto_00_10005C33_text", "auto_03_1001D000_idata"]}
 # 1.00 was linked with /OPT:REF. Some of the CRT objects it links carry
 # unreferenced COMDATs that still name kernel32 imports the shipped exe never
 # uses (mlock's _lockerr_exit -> FatalAppExitA, winsig's signal ->
@@ -506,6 +519,22 @@ def pe_export_names(path):
 _lhlog_dll = Path("orig") / config.version / ("lhlogr.dll" if config.version == "BW1W100" else "LHLogR.dll")
 config.module_ldflags["LHLog"] += [
     f"/include:{_name}" for _name in (pe_export_names(_lhlog_dll) if _lhlog_dll.exists() else []) if _name.startswith("?")
+]
+
+# References the split objects lack or list in another order. afx.h's directives in each unit load
+# dllmodul.obj, then stdafx.obj from mfcs42d.lib. LHDialogLib.cpp's to msvcrtd, in cl's order, place
+# dllsupp.obj's empty, 16-byte aligned .text (__except_list) before strcpy's thunk.
+config.module_ldflags["LHDialog"] = [
+    f"/include:{_name}"
+    for _name in [
+        "__afxForceUSRDLL",
+        "__afxForceSTDAFX",
+        "__chkesp",
+        "_atexit",
+        "___CxxFrameHandler",
+        "__except_list",
+        "_strcpy",
+    ]
 ]
 
 if config.version == "BW1WCI":
@@ -1006,6 +1035,10 @@ lh3dlib_pch = PrecompiledHeader("LH3DLibPCH.h", "src/Lionhead/LH3DLib/developmen
 # LHDialogLib's AppWizard precompiled header. Built without it, a /ZI unit's __FILE__ is the
 # compiler's lower-case full name of the file, while its strings keep their case in the image.
 lhdialog_pch = PrecompiledHeader("stdafx.h", "src/Lionhead/LHDialogLib/version_1.0/StdAfx.cpp", forced=False)
+
+# MFC's precompiled header for mfcs42d.lib: what atlbase.h defines is in stdafx.obj alone, as only
+# /Yu leaves it out of dllmodul.obj.
+mfcs42d_pch = PrecompiledHeader("stdafx.h", "src/MFC/stdafx.cpp", forced=False)
 
 # LHaudiodllR.dll's precompiled header: its units' function-local statics sit in .bss in
 # reverse order of first mention, as only /Yu lays them out.
@@ -2894,6 +2927,7 @@ config.libs = [
         "compiler_version": config.linker_version,
         "cflags": cflags_lhdialog,
         "progress_category": "sdk",
+        "libraries": ["MFC42D.DLL", "mfcs42d", "msvcrtd", "KERNEL32.dll"],
         "objects": [
             Object(NonMatching, "Lionhead/LHDialogLib/version_1.0/LHCameraParamsDialog.cpp", pch=lhdialog_pch),
             Object(NonMatching, "Lionhead/LHDialogLib/version_1.0/LHDialogLib.cpp", pch=lhdialog_pch),
@@ -2902,7 +2936,28 @@ config.libs = [
             Object(NonMatching, "Lionhead/LHDialogLib/version_1.0/LHProgressDialog.cpp", pch=lhdialog_pch),
             Object(NonMatching, "Lionhead/LHDialogLib/version_1.0/LHSystemSpecDialog.cpp", pch=lhdialog_pch),
             Object(NonMatching, "Lionhead/LHDialogLib/version_1.0/LHSystemSpecSummaryDialog.cpp", pch=lhdialog_pch),
-            Object(NonMatching, "MFC/dllmodul.cpp", cflags=cflags_mfcs42d),
+        ],
+    },
+    {
+        "lib": "mfcs42d",
+        "static_library": True,
+        "title": "MFCS42D",
+        "compiler_version": config.linker_version,
+        "cflags": cflags_mfcs42d,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "MFC/dllmodul.cpp", pch=mfcs42d_pch),
+            Object(Matching, "MFC/stdafx.cpp"),
+        ],
+    },
+    {
+        "lib": "msvcrtd",
+        "static_library": True,
+        "title": "MSVCRTD",
+        "compiler_version": config.linker_version,
+        "cflags": cflags_lhdialog,
+        "progress_category": "sdk",
+        "objects": [
             LibObject(Matching, "msvcrtd", "build\\intel\\xdll_obj\\atonexit.obj", module="LHDialog", progress_category="sdk"),
             LibObject(Matching, "msvcrtd", "build\\intel\\xdll_obj\\crtdll.obj", module="LHDialog", progress_category="sdk"),
             LibObject(Matching, "msvcrtd", "build\\intel\\xdll_obj\\ti_inst.obj", module="LHDialog", progress_category="sdk"),

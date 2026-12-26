@@ -201,10 +201,10 @@ jobs:
       run: python tools/split-gaps.py --check -v BW1W100 -m LHAudio -s '.CRT$XCA' -s '.CRT$XCU' -s '.CRT$XCZ' -s '.CRT$XIA' -s '.CRT$XIC' -s '.CRT$XIY' -s '.CRT$XIZ' -s '.CRT$XPA' -s '.CRT$XPX' -s '.CRT$XPZ' -s '.CRT$XTA' -s '.CRT$XTB' -s '.CRT$XTZ'
 
     - name: BW1W100 LHDialog
-      run: python tools/split-gaps.py --check --allow-padding -v BW1W100 -m LHDialog -s .text -s '.text$x' -s .rdata -s '.rdata$r' -s '.xdata$x' -s .data -s .bss --skip 0x10005238-0x10005550 --skip 0x100059B0-0x100059C0 --skip 0x10005A18-0x10005A30 --skip 0x1001B928-0x1001BA58 --skip 0x1001CDC4-0x1001CDE4
+      run: python tools/split-gaps.py --check --allow-padding -v BW1W100 -m LHDialog -s .text -s '.text$f' -s '.text$x' -s '.text$xz' -s .rdata -s '.rdata$r' -s '.rdata$rz' -s '.xdata$x' -s '.xdata$xz' -s .data -s .bss -s '.bss$z' --skip 0x10005238-0x10005550 --skip 0x100059B0-0x100059C0 --skip 0x10005A18-0x10005A30 --skip 0x10005CA0-0x10005D42 --skip 0x1001B928-0x1001BA58 --skip 0x1001CDC4-0x1001CDE4
 
     - name: BW1W100 LHDialog .CRT
-      run: python tools/split-gaps.py --check -v BW1W100 -m LHDialog -s '.CRT$XCA' -s '.CRT$XCL' -s '.CRT$XCU' -s '.CRT$XCZ' -s '.CRT$XIA' -s '.CRT$XIZ'
+      run: python tools/split-gaps.py --check -v BW1W100 -m LHDialog -s '.CRT$XCA' -s '.CRT$XCAZ' -s '.CRT$XCL' -s '.CRT$XCLZ' -s '.CRT$XCU' -s '.CRT$XCUZ' -s '.CRT$XCZ' -s '.CRT$XCZZ' -s '.CRT$XIA' -s '.CRT$XIAZ' -s '.CRT$XIZ' -s '.CRT$XIZZ'
 
     - name: BW1W100 LHLog
       run: python tools/split-gaps.py --check --allow-padding -v BW1W100 -m LHLog -s .text -s '.text$x' -s .rdata -s '.xdata$x' -s .data -s .bss --skip 0x10020690-0x100207A0 --skip 0x10020858-0x100208A0 --skip 0x10020BF0-0x10020C0C --skip 0x1002AEE8-0x1002AEF4 --skip 0x1002AF10-0x1002C3DC
@@ -225,10 +225,10 @@ jobs:
       run: python tools/split-gaps.py --check -v BW1W110 -m LHAudio -s '.CRT$XCA' -s '.CRT$XCU' -s '.CRT$XCZ' -s '.CRT$XIA' -s '.CRT$XIC' -s '.CRT$XIY' -s '.CRT$XIZ' -s '.CRT$XPA' -s '.CRT$XPX' -s '.CRT$XPZ' -s '.CRT$XTA' -s '.CRT$XTB' -s '.CRT$XTZ'
 
     - name: BW1W110 LHDialog
-      run: python tools/split-gaps.py --check --allow-padding -v BW1W110 -m LHDialog -s .text -s '.text$x' -s .rdata -s '.rdata$r' -s '.xdata$x' -s .data -s .bss --skip 0x10005238-0x10005550 --skip 0x100059B0-0x100059C0 --skip 0x10005A18-0x10005A30 --skip 0x1001B928-0x1001BA58 --skip 0x1001CDC4-0x1001CDE4
+      run: python tools/split-gaps.py --check --allow-padding -v BW1W110 -m LHDialog -s .text -s '.text$f' -s '.text$x' -s '.text$xz' -s .rdata -s '.rdata$r' -s '.rdata$rz' -s '.xdata$x' -s '.xdata$xz' -s .data -s .bss -s '.bss$z' --skip 0x10005238-0x10005550 --skip 0x100059B0-0x100059C0 --skip 0x10005A18-0x10005A30 --skip 0x10005CA0-0x10005D42 --skip 0x1001B928-0x1001BA58 --skip 0x1001CDC4-0x1001CDE4
 
     - name: BW1W110 LHDialog .CRT
-      run: python tools/split-gaps.py --check -v BW1W110 -m LHDialog -s '.CRT$XCA' -s '.CRT$XCL' -s '.CRT$XCU' -s '.CRT$XCZ' -s '.CRT$XIA' -s '.CRT$XIZ'
+      run: python tools/split-gaps.py --check -v BW1W110 -m LHDialog -s '.CRT$XCA' -s '.CRT$XCAZ' -s '.CRT$XCL' -s '.CRT$XCLZ' -s '.CRT$XCU' -s '.CRT$XCUZ' -s '.CRT$XCZ' -s '.CRT$XCZZ' -s '.CRT$XIA' -s '.CRT$XIAZ' -s '.CRT$XIZ' -s '.CRT$XIZZ'
 
     - name: BW1W110 LHLog
       run: python tools/split-gaps.py --check --allow-padding -v BW1W110 -m LHLog -s .text -s '.text$x' -s .rdata -s '.xdata$x' -s .data -s .bss --skip 0x10020690-0x100207A0 --skip 0x10020858-0x100208A0 --skip 0x10020BF0-0x10020C0C --skip 0x1002AEE8-0x1002AEF4 --skip 0x1002AF10-0x1002C3DC
@@ -249,10 +249,10 @@ jobs:
       run: python tools/split-gaps.py --check -v BW1W120 -m LHAudio -s '.CRT$XCA' -s '.CRT$XCU' -s '.CRT$XCZ' -s '.CRT$XIA' -s '.CRT$XIC' -s '.CRT$XIY' -s '.CRT$XIZ' -s '.CRT$XPA' -s '.CRT$XPX' -s '.CRT$XPZ' -s '.CRT$XTA' -s '.CRT$XTB' -s '.CRT$XTZ'
 
     - name: BW1W120 LHDialog
-      run: python tools/split-gaps.py --check --allow-padding -v BW1W120 -m LHDialog -s .text -s '.text$x' -s .rdata -s '.rdata$r' -s '.xdata$x' -s .data -s .bss --skip 0x10005238-0x10005550 --skip 0x100059B0-0x100059C0 --skip 0x10005A18-0x10005A30 --skip 0x1001B928-0x1001BA58 --skip 0x1001CDC4-0x1001CDE4
+      run: python tools/split-gaps.py --check --allow-padding -v BW1W120 -m LHDialog -s .text -s '.text$f' -s '.text$x' -s '.text$xz' -s .rdata -s '.rdata$r' -s '.rdata$rz' -s '.xdata$x' -s '.xdata$xz' -s .data -s .bss -s '.bss$z' --skip 0x10005238-0x10005550 --skip 0x100059B0-0x100059C0 --skip 0x10005A18-0x10005A30 --skip 0x10005CA0-0x10005D42 --skip 0x1001B928-0x1001BA58 --skip 0x1001CDC4-0x1001CDE4
 
     - name: BW1W120 LHDialog .CRT
-      run: python tools/split-gaps.py --check -v BW1W120 -m LHDialog -s '.CRT$XCA' -s '.CRT$XCL' -s '.CRT$XCU' -s '.CRT$XCZ' -s '.CRT$XIA' -s '.CRT$XIZ'
+      run: python tools/split-gaps.py --check -v BW1W120 -m LHDialog -s '.CRT$XCA' -s '.CRT$XCAZ' -s '.CRT$XCL' -s '.CRT$XCLZ' -s '.CRT$XCU' -s '.CRT$XCUZ' -s '.CRT$XCZ' -s '.CRT$XCZZ' -s '.CRT$XIA' -s '.CRT$XIAZ' -s '.CRT$XIZ' -s '.CRT$XIZZ'
 
     - name: BW1W120 LHLog
       run: python tools/split-gaps.py --check --allow-padding -v BW1W120 -m LHLog -s .text -s '.text$x' -s '.text$yc' -s '.text$yd' -s .rdata -s '.xdata$x' -s .data -s .bss --skip 0x1000ED34-0x1000EDBC --skip 0x10019390-0x100193B0 --skip 0x1001E950-0x1001E990 --skip 0x1001EA28-0x1001EA40 --skip 0x100290C8-0x100290CC --skip 0x100290D4-0x1002911C --skip 0x10029150-0x1002A5DC
@@ -273,10 +273,10 @@ jobs:
       run: python tools/split-gaps.py --check -v BW1W130 -m LHAudio -s '.CRT$XCA' -s '.CRT$XCU' -s '.CRT$XCZ' -s '.CRT$XIA' -s '.CRT$XIC' -s '.CRT$XIY' -s '.CRT$XIZ' -s '.CRT$XPA' -s '.CRT$XPX' -s '.CRT$XPZ' -s '.CRT$XTA' -s '.CRT$XTB' -s '.CRT$XTZ'
 
     - name: BW1W130 LHDialog
-      run: python tools/split-gaps.py --check --allow-padding -v BW1W130 -m LHDialog -s .text -s '.text$x' -s .rdata -s '.rdata$r' -s '.xdata$x' -s .data -s .bss --skip 0x10005238-0x10005550 --skip 0x100059B0-0x100059C0 --skip 0x10005A18-0x10005A30 --skip 0x1001B928-0x1001BA58 --skip 0x1001CDC4-0x1001CDE4
+      run: python tools/split-gaps.py --check --allow-padding -v BW1W130 -m LHDialog -s .text -s '.text$f' -s '.text$x' -s '.text$xz' -s .rdata -s '.rdata$r' -s '.rdata$rz' -s '.xdata$x' -s '.xdata$xz' -s .data -s .bss -s '.bss$z' --skip 0x10005238-0x10005550 --skip 0x100059B0-0x100059C0 --skip 0x10005A18-0x10005A30 --skip 0x10005CA0-0x10005D42 --skip 0x1001B928-0x1001BA58 --skip 0x1001CDC4-0x1001CDE4
 
     - name: BW1W130 LHDialog .CRT
-      run: python tools/split-gaps.py --check -v BW1W130 -m LHDialog -s '.CRT$XCA' -s '.CRT$XCL' -s '.CRT$XCU' -s '.CRT$XCZ' -s '.CRT$XIA' -s '.CRT$XIZ'
+      run: python tools/split-gaps.py --check -v BW1W130 -m LHDialog -s '.CRT$XCA' -s '.CRT$XCAZ' -s '.CRT$XCL' -s '.CRT$XCLZ' -s '.CRT$XCU' -s '.CRT$XCUZ' -s '.CRT$XCZ' -s '.CRT$XCZZ' -s '.CRT$XIA' -s '.CRT$XIAZ' -s '.CRT$XIZ' -s '.CRT$XIZZ'
 
     - name: BW1W130 LHLog
       run: python tools/split-gaps.py --check --allow-padding -v BW1W130 -m LHLog -s .text -s '.text$x' -s '.text$yc' -s '.text$yd' -s .rdata -s '.xdata$x' -s .data -s .bss --skip 0x1000ED34-0x1000EDBC --skip 0x10019390-0x100193B0 --skip 0x1001E950-0x1001E990 --skip 0x1001EA28-0x1001EA40 --skip 0x100290C8-0x100290CC --skip 0x100290D4-0x1002911C --skip 0x10029150-0x1002A5DC
@@ -297,10 +297,10 @@ jobs:
       run: python tools/split-gaps.py --check -v BW1WCI -m LHAudio -s '.CRT$XCA' -s '.CRT$XCU' -s '.CRT$XCZ' -s '.CRT$XIA' -s '.CRT$XIC' -s '.CRT$XIY' -s '.CRT$XIZ' -s '.CRT$XPA' -s '.CRT$XPX' -s '.CRT$XPZ' -s '.CRT$XTA' -s '.CRT$XTB' -s '.CRT$XTZ'
 
     - name: BW1WCI LHDialog
-      run: python tools/split-gaps.py --check --allow-padding -v BW1WCI -m LHDialog -s .text -s '.text$x' -s .rdata -s '.rdata$r' -s '.xdata$x' -s .data -s .bss --skip 0x10005238-0x10005550 --skip 0x100059B0-0x100059C0 --skip 0x10005A18-0x10005A30 --skip 0x1001B928-0x1001BA58 --skip 0x1001CDC4-0x1001CDE4
+      run: python tools/split-gaps.py --check --allow-padding -v BW1WCI -m LHDialog -s .text -s '.text$f' -s '.text$x' -s '.text$xz' -s .rdata -s '.rdata$r' -s '.rdata$rz' -s '.xdata$x' -s '.xdata$xz' -s .data -s .bss -s '.bss$z' --skip 0x10005238-0x10005550 --skip 0x100059B0-0x100059C0 --skip 0x10005A18-0x10005A30 --skip 0x10005CA0-0x10005D42 --skip 0x1001B928-0x1001BA58 --skip 0x1001CDC4-0x1001CDE4
 
     - name: BW1WCI LHDialog .CRT
-      run: python tools/split-gaps.py --check -v BW1WCI -m LHDialog -s '.CRT$XCA' -s '.CRT$XCL' -s '.CRT$XCU' -s '.CRT$XCZ' -s '.CRT$XIA' -s '.CRT$XIZ'
+      run: python tools/split-gaps.py --check -v BW1WCI -m LHDialog -s '.CRT$XCA' -s '.CRT$XCAZ' -s '.CRT$XCL' -s '.CRT$XCLZ' -s '.CRT$XCU' -s '.CRT$XCUZ' -s '.CRT$XCZ' -s '.CRT$XCZZ' -s '.CRT$XIA' -s '.CRT$XIAZ' -s '.CRT$XIZ' -s '.CRT$XIZZ'
 
     - name: BW1WCI LHLog
       run: python tools/split-gaps.py --check --allow-padding -v BW1WCI -m LHLog -s .text -s '.text$x' -s .rdata -s '.xdata$x' -s .data -s .bss --skip 0x10020690-0x100207A0 --skip 0x10020858-0x100208A0 --skip 0x10020BF0-0x10020C0C --skip 0x1002AEE8-0x1002AEF4 --skip 0x1002AF10-0x1002C3DC
