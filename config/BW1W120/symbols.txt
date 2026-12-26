@@ -52023,7 +52023,6 @@ lbl_00C0DB94 = .data:0x00C0DB94; // type:object size:0x4
 ??_C@_0BB@MKFP@SET_SCRIPT_FLOAT?$AA@ = .data:0x00C204E0; // type:object size:0x11 scope:global data:string comdat
 ??_C@_0BF@FLOD@SET_SCRIPT_STATE_POS?$AA@ = .data:0x00C204F4; // type:object size:0x15 scope:global data:string comdat
 ??_C@_0BB@MOIH@SET_SCRIPT_STATE?$AA@ = .data:0x00C2050C; // type:object size:0x11 scope:global data:string comdat
-lbl_00C2051D = .data:0x00C2051D; // type:object size:0x3
 ??_C@_0BE@HCIG@Data?2MISC?2sable?4l3d?$AA@ = .data:0x00C20520; // type:object size:0x14 scope:global data:string comdat
 ??_C@_0BN@PEOO@Data?2MISC?2Intro?2nors_boy?4l3d?$AA@ = .data:0x00C20534; // type:object size:0x1D scope:global data:string comdat
 ??_C@_0BP@EMIJ@Data?2MISC?2Intro?2nors_woman?4l3d?$AA@ = .data:0x00C20554; // type:object size:0x1F scope:global data:string comdat
