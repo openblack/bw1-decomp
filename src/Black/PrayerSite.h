@@ -44,7 +44,7 @@ public:
 	virtual Town* GetTown();
 	// BW1W120 006708b0 BW1M119 null
 	virtual uint32_t Process();
-	// BW1W120 006707f0 BW1M119 null
+	// BW1W120 006707f0 BW1M119 inlined
 	virtual MESH_LIST GetMesh() const { return info->GetMesh(); }
 	// BW1W120 00670a10 BW1M119 null
 	virtual bool32_t CreatureMustAvoid(Creature* creature);
