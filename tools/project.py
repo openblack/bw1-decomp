@@ -2026,6 +2026,7 @@ def generate_build_ninja(
                         ],
                         variables={"directory": serialize_path(directory), "unit": obj_name, "slot": str(slot)},
                     )
+                    source_inputs.append(output)
                     built_obj_path = output
             # An archive link takes dtk's object, or the member the libraries held.
             entry: Dict[str, Any] = {

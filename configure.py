@@ -2906,7 +2906,7 @@ config.libs = [
             Object(NonMatching, "Lionhead/LHDialogLib/version_1.0/LHCameraParamsDialog.cpp", pch=lhdialog_pch),
             Object(NonMatching, "Lionhead/LHDialogLib/version_1.0/LHDialogLib.cpp", pch=lhdialog_pch),
             Object(Matching, "Lionhead/LHDialogLib/version_1.0/LHEditDialog.cpp", pch=lhdialog_pch, incremental_dtor_slot=70),
-            Object(NonMatching, "Lionhead/LHDialogLib/version_1.0/LHEditDialogSizable.cpp", pch=lhdialog_pch),
+            Object(Matching, "Lionhead/LHDialogLib/version_1.0/LHEditDialogSizable.cpp", pch=lhdialog_pch, incremental_dtor_slot=90),
             Object(Matching, "Lionhead/LHDialogLib/version_1.0/LHProgressDialog.cpp", pch=lhdialog_pch, incremental_dtor_slot=100),
             Object(NonMatching, "Lionhead/LHDialogLib/version_1.0/LHSystemSpecDialog.cpp", pch=lhdialog_pch),
             Object(Matching, "Lionhead/LHDialogLib/version_1.0/LHSystemSpecSummaryDialog.cpp", pch=lhdialog_pch, incremental_dtor_slot=165),
