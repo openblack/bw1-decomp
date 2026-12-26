@@ -991,6 +991,7 @@
 0x0066D69B call_rel32 0x004017F9  # Pot
 0x0066D9FB call_rel32 0x004017F9  # Pot
 0x0066E0FB call_rel32 0x004017F9  # Pot
+0x0067087B call_rel32 0x004017F9  # PrayerSite
 0x006755AB call_rel32 0x004017F9  # PSysBase
 0x00677D3B call_rel32 0x004017F9  # PSysBeam
 0x0067A66B call_rel32 0x004017F9  # PSysDraw

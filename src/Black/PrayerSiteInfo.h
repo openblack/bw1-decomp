@@ -28,7 +28,7 @@ public:
 
 	// Static data
 
-	// BW1W120 00d4df90
+	// BW1W120 00d4df90 BW1M119 01a22464
 	static GPrayerSiteInfo Infos[PRAYER_SITE_INFO_LAST];
 
 	// Static methods

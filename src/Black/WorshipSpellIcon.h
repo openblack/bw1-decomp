@@ -23,6 +23,7 @@ class Base;
 class Citadel;
 class EffectValues;
 class GPlayer;
+class GPrayerIconInfo;
 class GSpellIconInfo;
 class GSpellSeedInfo;
 class GameOSFile;
@@ -32,6 +33,7 @@ class GInterfaceStatus;
 class LHOSFile;
 struct MapCoords;
 class Object;
+class PrayerSite;
 struct PSysProcessInfo;
 class Spell;
 class Town;
@@ -188,24 +190,43 @@ public:
 
 class PrayerIcon : public SingleMapFixed
 {
+private:
+	uint32_t field_0x5c;
+	uint32_t field_0x60;
+
 public:
 	// Override methods
+
 	// BW1W120 00670980 BW1M119 null
-	virtual void ToBeDeleted(bool32_t delete_now) {}
+	virtual void ToBeDeleted(bool32_t delete_now);
 	// BW1W120 006709a0 BW1M119 null
-	virtual GPlayer* GetPlayer() { return NULL; }
+	virtual GPlayer* GetPlayer();
 	// BW1W120 006709b0 BW1M119 null
-	virtual Town* GetTown() { return NULL; }
-	// BW1W120 00670940 BW1M119 null
-	virtual uint32_t GetCreatureBeliefType();
+	virtual Town* GetTown();
+	// BW1W120 00670940 BW1M119 inlined
+	virtual uint32_t GetCreatureBeliefType() { return CREATURE_BELIEF_TYPE_MOBILE_OBJECT; }
 	// BW1W120 006709e0 BW1M119 null
-	virtual Citadel* GetCitadel() { return NULL; }
+	virtual Citadel* GetCitadel();
 	// BW1W120 006709d0 BW1M119 null
 	virtual uint32_t Process();
-	// BW1W120 00670950 BW1M119 null
-	virtual MESH_LIST GetMesh() const;
+	// BW1W120 00670950 BW1M119 inlined
+	virtual MESH_LIST GetMesh() const { return SingleMapFixed::GetMesh(); }
 	// BW1W120 006709f0 BW1M119 null
-	virtual void Draw() {}
+	virtual void Draw();
+
+	// Constructors
+
+	// BW1W120 00670900 BW1M119 null
+	PrayerIcon(const MapCoords& coords, const GPrayerIconInfo* info, PrayerSite* site, float y_angle, float scale);
+
+	// Non-virtual methods
+
+	// BW1W120 00670990 BW1M119 null
+	int fn_00670990();
+	// BW1W120 006709c0 BW1M119 null
+	int fn_006709C0();
+	// BW1W120 00670a00 BW1M119 null
+	int fn_00670A00();
 };
 
 #endif /* BW1_DECOMP_WORSHIP_SPELL_ICON_INCLUDED_H */
