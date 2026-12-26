@@ -203,13 +203,13 @@ public:
 	virtual GPlayer* GetPlayer();
 	// BW1W120 006709b0 BW1M119 null
 	virtual Town* GetTown();
-	// BW1W120 00670940 BW1M119 null
+	// BW1W120 00670940 BW1M119 inlined
 	virtual uint32_t GetCreatureBeliefType() { return CREATURE_BELIEF_TYPE_MOBILE_OBJECT; }
 	// BW1W120 006709e0 BW1M119 null
 	virtual Citadel* GetCitadel();
 	// BW1W120 006709d0 BW1M119 null
 	virtual uint32_t Process();
-	// BW1W120 00670950 BW1M119 null
+	// BW1W120 00670950 BW1M119 inlined
 	virtual MESH_LIST GetMesh() const { return SingleMapFixed::GetMesh(); }
 	// BW1W120 006709f0 BW1M119 null
 	virtual void Draw();
