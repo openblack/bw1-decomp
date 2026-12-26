@@ -10,11 +10,14 @@
 #include <Lionhead/LH3DLib/development/LHPoint.h> /* For struct LHPoint */
 #include "Creed.h"
 
+// BW1W120 00cc62fc BW1M119 016d4534
 static float OneOverLogHalf = 1.0f / (float)log(0.5);
 
+// BW1W120 00cc62f0 BW1M119 01a0adc4
 static LHPoint ZeroPoint(0.0f, 0.0f, 0.0f);
 
 // UV size of one texel of a 256x256 texture.
+// BW1W120 008d86cc BW1M119 015fb1d0
 static const float UVTextureScale = 1.0f / 256.0f;
 
 #include <Lionhead/LH3DLib/development/LH3DAnim.h>   /* For struct LH3DAnim */
@@ -267,6 +270,7 @@ static inline void DrawWithColor(Object* self, unsigned long color, unsigned lon
 
 void Abode::Draw()
 {
+	// BW1W120 008d86d0 BW1M119 015fb034
 	static const uint32_t windowFlicker[ABODE_WINDOW_FLICKER_STEPS] = {0, 7, 3, 5, 4, 2, 6, 1};
 
 	Game3DObject* object = Game3dObject;
@@ -712,6 +716,7 @@ void DrawCreatureFightStats(float life1, float energy1, wchar_t* name1, float li
 
 void DrawCreatureStats(float life_loss, float energy_loss, float exhaustion, float hand_value, int alpha)
 {
+	// BW1W120 00cc6314 BW1M119 016d4530
 	static float labelWidth = 0.0f;
 
 	if (GGame::g_game->ViewMode != GAME_VIEW_MODE_WORLD)
@@ -823,6 +828,7 @@ void DrawCreatureStats(float life_loss, float energy_loss, float exhaustion, flo
 
 		int barLeft = (int)(xMin + labelWidth);
 		int barRight = (int)(barLeft + labelWidth);
+		int bottom = y + size / 2;
 		SetupThing::DrawTextA(barLeft - size / 4 + TEXT_SHADOW_OFFSET, y + TEXT_SHADOW_OFFSET,
 		                      CREATURE_STATS_TEXT_WIDTH, TEXTJUSTIFY_RIGHT, label, size / 2, &LH3DColor(0, 0, 0, 255),
 		                      0);
@@ -839,7 +845,7 @@ void DrawCreatureStats(float life_loss, float energy_loss, float exhaustion, flo
 		{
 			colour = value < 0.5f ? 0xffff0000 : 0xff00ff00;
 		}
-		DrawStatBar(colour, barLeft, y, barRight, y + size / 2, value, i == CREATURE_STAT_HAND);
+		DrawStatBar(colour, barLeft, y, barRight, bottom, value, i == CREATURE_STAT_HAND);
 		y += size;
 	}
 	SetupThing::DrawAlpha = oldDrawAlpha;
@@ -953,8 +959,10 @@ void Creature::Draw()
 		LH3DLine::AddLine(mind->debug.MarkerPos, top, &LH3DColor(255, 0, 0), NULL);
 	}
 
+	// BW1W120 00cc6318 BW1M119 016d4528
 	static GatheringText* bubbleFont = NULL;
-	static int            unused = 1;
+	// BW1W120 00be8e88 BW1M119 016d4520
+	static int unused = 1;
 
 	bubbleFont =
 		GatheringText::GetGameFont(alignment->GetValue() > CREATURE_BUBBLE_ALIGNMENT_THRESHOLD    ? GAME_FONT_GOOD
@@ -1037,12 +1045,8 @@ void MultiMapFixed::DrawBuilding(Game3DObject* object)
 
 void Object::DrawObjectOnFire()
 {
-	FireEffect*   fire = GetFireEffect();
-	uint32_t      specular = fire->GetFireEffectSpecularColor();
-	uint32_t      color = fire->GetFireEffectCharingColor();
-	Game3DObject* object = Game3dObject;
-	object->CombineColorFromPos(color, specular);
-	object->AddForDrawing(this);
+	FireEffect* fire = GetFireEffect();
+	DrawWithColor(this, fire->GetFireEffectCharingColor(), fire->GetFireEffectSpecularColor());
 	DrawFireEffect();
 }
 
@@ -1094,7 +1098,9 @@ void MobileObject::Draw()
 
 void Scaffold::DrawInHand(GInterfaceStatus* status)
 {
+	// BW1W120 00cc631c BW1M119 016d4518
 	static bool32_t appearSoundPlayed = false;
+	// BW1W120 00cc6320 BW1M119 016d4510
 	static bool32_t disappearSoundPlayed = false;
 
 	Object::DrawInHand(status);
@@ -1203,10 +1209,12 @@ void Creed::DrawOutOfMap(bool selectable)
 void SpellSeed::Draw() {}
 
 // Alpha of the one-off spell seed models.
+// BW1W120 00be8e8c BW1M119 016d44a5
 static uint8_t SpellSeedAlpha = 150;
 
 void OneOffSpellSeed::FaceCamera()
 {
+	// BW1W120 00be8e8d BW1M119 016d450d
 	static bool faceCamera = true;
 	if (!faceCamera)
 	{
@@ -1238,6 +1246,7 @@ void OneOffSpellSeed::FaceCamera()
 	}
 	direction.Normalize();
 
+	// BW1W120 00cc62d0 BW1M119 01a0ad88
 	static LHPoint up(0.0f, 1.0f, 0.0f);
 	side = up + direction * -up.DotProductInline(direction);
 	side.Normalize();
@@ -1275,12 +1284,10 @@ void OneOffSpellSeed::DrawOutOfMap(bool selectable)
 		LHPoint savedPos = Game3dObject->matrix.GetPos();
 		LHPoint pos = Game3dObject->matrix * Game3dObject->GetMesh()->GetBoundingBox().centre;
 		LHPoint toCamera = *LH3DTech::GetCameraPosition() - pos;
-		float   invLength =
-			InverseSquareRoot(toCamera.x * toCamera.x + toCamera.y * toCamera.y + toCamera.z * toCamera.z);
-		toCamera.x *= invLength;
-		toCamera.y *= invLength;
-		toCamera.z *= invLength;
-		pos.Add(toCamera * GetRadius());
+		float   invLength = InverseSquareRoot(toCamera.GetSquareNorm());
+		toCamera *= invLength;
+		float radius = GetRadius();
+		pos.Add(toCamera * radius);
 		Game3dObject->matrix.GetPos() = pos;
 		Game3dObject->Flags2 |= LH3D_OBJECT_FLAGS2_OUT_OF_MAP;
 		Game3dObject->SetDrawWithGlobalAlpha(true);
@@ -1315,11 +1322,7 @@ void OneOffSpellSeed::Draw()
 		LHPoint savedPos = Game3dObject->matrix.GetPos();
 		LHPoint pos = Game3dObject->matrix * Game3dObject->GetMesh()->GetBoundingBox().centre;
 		LHPoint toCamera = *LH3DTech::GetCameraPosition() - pos;
-		float   invLength =
-			InverseSquareRoot(toCamera.x * toCamera.x + toCamera.y * toCamera.y + toCamera.z * toCamera.z);
-		toCamera.x *= invLength;
-		toCamera.y *= invLength;
-		toCamera.z *= invLength;
+		toCamera *= InverseSquareRoot(toCamera.GetSquareNorm());
 		pos.Add(toCamera * GetRadius());
 		Game3dObject->matrix.GetPos() = pos;
 		Game3dObject->SetDrawWithGlobalAlpha(true);
@@ -1361,7 +1364,8 @@ void SpellSeed::DrawOutOfMap(bool selectable)
 
 void Object::DrawInHand(GInterfaceStatus* status)
 {
-	if (status == GGame::g_game->MyInterface()->status)
+	GInterface* myInterface = GGame::g_game->MyInterface();
+	if (status == myInterface->status)
 	{
 		GInterface* playerInterface = GGame::g_game->MyInterface();
 		playerInterface->hand.Get()->DrawTheHeldObject();
@@ -1384,8 +1388,7 @@ void Object::DrawInHand(GInterfaceStatus* status)
 		}
 		else
 		{
-			int time = status->HandMoveTime;
-			time = min(time, duration);
+			int     time = min(status->HandMoveTime, duration);
 			LHPoint delta = handPos - status->HandMoveStart;
 			LHPoint target = status->HandMoveStart + delta * ((float)time / duration);
 			SetPositionOnMap(Game3dObject, MapCoords(target), 0.0f, scale);
@@ -1447,8 +1450,6 @@ void SpellIcon::Draw()
 		DrawBuilding(Game3dObject);
 		return;
 	}
-	// TODO: Inline budget: the target inlines both SetPosition calls below but keeps every LHMatrix helper inside them
-	// (SetScale, PostTranslation, RotateY, Translation) as a call; this build has budget left to inline most of them.
 	if (SpecularColor == 0)
 	{
 		SetPositionOnLand(Game3dObject, Pos, GetYAngle(), GetScale(), this);
@@ -1507,6 +1508,7 @@ void GInterface::SendInvisibleDrawCollision(Object* object, LHPoint* pos, float 
 
 static void ConvertToCameraFacingMatrix(LHMatrix* matrix)
 {
+	// BW1W120 00be8e8e BW1M119 016d450a
 	static bool cameraFacing = true;
 	if (!cameraFacing)
 	{
@@ -1538,6 +1540,7 @@ static void ConvertToCameraFacingMatrix(LHMatrix* matrix)
 	}
 	direction.Normalize();
 
+	// BW1W120 00cc62c0 BW1M119 01a0ad7c
 	static LHPoint up(0.0f, 1.0f, 0.0f);
 	side = up + direction * -up.DotProductInline(direction);
 	side.Normalize();
@@ -1562,10 +1565,15 @@ static void ConvertToCameraFacingMatrix(LHMatrix* matrix)
 
 void SpellSeedGraphic::DrawSpellGraphic(Object* object, bool draw_now, bool selectable, unsigned char alpha)
 {
+	// BW1W120 008d86f0 BW1M119 015fb1c8
 	static const float uvFrameSpeed = -15.0f;
+	// BW1W120 008d86f4 BW1M119 015fb188
 	static const float pulseSpeed = 0.5f;
+	// BW1W120 008d86f8 BW1M119 015fb1d4
 	static const float freezePulseSpeed = 0.35f;
+	// BW1W120 008d86fc BW1M119 016d44ac
 	static const float maxAlpha = 255.0f;
+	// BW1W120 008d8700 BW1M119 015fb18c
 	static const float spinSpeed = 2.0f;
 
 	bool32_t        onScreen = LH3DObject::g_b_last_on_screen;
@@ -1575,7 +1583,7 @@ void SpellSeedGraphic::DrawSpellGraphic(Object* object, bool draw_now, bool sele
 	{
 		float scale = info->DrawScale * Size;
 		YAngle += spinSpeed * dt;
-		float yAngle = fmod(YAngle, TWO_PI);
+		float yAngle = fmodf(YAngle, TWO_PI);
 		if (yAngle < 0.0f)
 		{
 			yAngle += TWO_PI;
@@ -1587,7 +1595,7 @@ void SpellSeedGraphic::DrawSpellGraphic(Object* object, bool draw_now, bool sele
 		{
 			Game3dObject->SetAnimatedUV(true);
 			UVFrame += uvFrameSpeed * dt;
-			float uvFrame = fmod(UVFrame, SPELL_UV_FRAMES);
+			float uvFrame = fmodf(UVFrame, SPELL_UV_FRAMES);
 			if (uvFrame < 0.0f)
 			{
 				uvFrame += SPELL_UV_FRAMES;
@@ -1605,7 +1613,8 @@ void SpellSeedGraphic::DrawSpellGraphic(Object* object, bool draw_now, bool sele
 			{
 				speed = pulseSpeed;
 			}
-			PulsePhase = fmod(PulsePhase + speed * dt, 1.0);
+			PulsePhase += speed * dt;
+			PulsePhase = fmod(PulsePhase, 1.0);
 			float pulse = ((float)sin(PulsePhase * TWO_PI) + 1.0f) * 0.5f;
 			SetPositionOnMap(Game3dObject, Pos, YAngle, scale);
 			switch (spellInfo->SpellType)
@@ -1687,9 +1696,10 @@ void SpellSeedGraphic::DrawSpellGraphic(Object* object, bool draw_now, bool sele
 				}
 				else
 				{
-					LH3DIsland::GetColorAndSpecularWithFog(&Game3dObject->matrix.GetPos(), &Game3dObject->color,
-					                                       &Game3dObject->specular);
-					Game3dObject->AddForDrawing(NULL);
+					Game3DObject* object3d = Game3dObject;
+					LH3DIsland::GetColorAndSpecularWithFog(&object3d->matrix.GetPos(), &object3d->color,
+					                                       &object3d->specular);
+					object3d->AddForDrawing(NULL);
 				}
 				break;
 			}
@@ -1740,21 +1750,31 @@ void SpellSeedGraphic::DrawSpellGraphic(Object* object, bool draw_now, bool sele
 		float size = Size;
 		if (PUBand != NULL)
 		{
-			static float   bandSpinSpeed = 1.0f;
-			static float   bandAngleSpeed = 10.3f;
-			static float   bandTiltZ = 0.3f;
-			static float   bandScaleFactor = 0.2f;
+			// BW1W120 00be8e90 BW1M119 016d4504
+			static float bandSpinSpeed = 1.0f;
+			// BW1W120 00be8e94 BW1M119 016d44fc
+			static float bandAngleSpeed = 10.3f;
+			// BW1W120 00be8e98 BW1M119 016d44f4
+			static float bandTiltZ = 0.3f;
+			// BW1W120 00be8e9c BW1M119 016d44ec
+			static float bandScaleFactor = 0.2f;
+			// BW1W120 00be8ea0 BW1M119 016d44e9
 			static uint8_t bandSpecular = 20;
-			BandAngle = fmod(BandAngle + bandAngleSpeed * dt, TWO_PI);
-			BandSpinAngle = fmod(BandSpinAngle + bandSpinSpeed * dt, TWO_PI);
+			BandAngle += bandAngleSpeed * dt;
+			BandAngle = fmod(BandAngle, TWO_PI);
+			BandSpinAngle += bandSpinSpeed * dt;
+			BandSpinAngle = fmod(BandSpinAngle, TWO_PI);
 			GPlayer* player =
 				GetPlayer() == GGame::g_game->GetNeutralPlayer() ? GGame::g_game->MyPlayer() : GetPlayer();
 			PUBand->SetColorSpecular((player->GetPlayerColour() & 0xFFFFFF) | ((BandAlpha * alpha >> 8) << 24),
 			                         (bandSpecular << 16) | (bandSpecular << 8) | bandSpecular);
 			for (int i = 0; i < power_up_type + 1; i++)
 			{
+				// BW1W120 00be8ea4 BW1M119 016d44e4
 				static float bandTiltY = 1.0f;
+				// BW1W120 00be8ea8 BW1M119 016d44dc
 				static float bandOffset = 0.5f;
+				// BW1W120 00be8eac BW1M119 016d44d4
 				static float bandRollZ = 0.2f;
 				float        tilt = i == 0 ? -bandTiltY : bandTiltY;
 				float        offset = i == 0 ? 0.0f : bandOffset;
@@ -1896,11 +1916,9 @@ void Living::DrawScale(float scale)
 	{
 		DrawObjectOnFire();
 	}
-	else if (*(uint32_t*)&SpecularColor != 0)
+	else if (SpecularColor.GetColor() != 0)
 	{
-		Game3DObject* object = Game3dObject;
-		object->CombineColorFromPos(0xFFFFFFFF, *(uint32_t*)&SpecularColor);
-		object->AddForDrawing(this);
+		DrawWithColor(this, 0xFFFFFFFF, SpecularColor.GetColor());
 	}
 	else if (IsPoisoned())
 	{
@@ -1921,7 +1939,7 @@ void Living::DrawScale(float scale)
 void Living::DrawScaleWithPlayerColor(float scale)
 {
 	PreDrawScale(scale);
-	if (*(uint32_t*)&SpecularColor == 0)
+	if (SpecularColor.GetColor() == 0)
 	{
 		Game3dObject->SetDrawWithGlobalAlpha(true);
 		uint32_t color = GetPlayer()->GetPlayerColour() | 0xFF000000;
@@ -1930,9 +1948,7 @@ void Living::DrawScaleWithPlayerColor(float scale)
 	}
 	else
 	{
-		Game3DObject* object = Game3dObject;
-		object->CombineColorFromPos(0xFFFFFFFF, *(uint32_t*)&SpecularColor);
-		object->AddForDrawing(this);
+		DrawWithColor(this, 0xFFFFFFFF, SpecularColor.GetColor());
 	}
 }
 
@@ -2146,6 +2162,7 @@ void PileFood::Draw()
 		{
 			float raised = altitude / GetHeight() + 1.0f;
 			raised = CLAMPED(raised, 0.0f, 1.0f);
+			// BW1W120 00be8eb0 BW1M119 016d44cc
 			static float uvSpeed = 0.25f;
 			static_cast<LH3DObject*>(Game3dObject)->SetAnimatedUV(0.0f, (1.0f - raised) * uvSpeed);
 		}
@@ -2156,11 +2173,7 @@ void PileFood::Draw()
 
 		if (IsPoisoned() && GetFireEffect() == NULL)
 		{
-			uint32_t      specular = GetPoisonSpecular();
-			uint32_t      color = GetPoisonColor();
-			Game3DObject* game3dObject = Game3dObject;
-			game3dObject->CombineColorFromPos(color, specular);
-			game3dObject->AddForDrawing(this);
+			DrawWithColor(this, GetPoisonColor(), GetPoisonSpecular());
 		}
 		else
 		{
@@ -2169,11 +2182,6 @@ void PileFood::Draw()
 
 		SetPositionOnMap(Game3dObject, Pos, GetYAngle(), GetScale());
 	}
-}
-
-inline float Square(float x)
-{
-	return x * x;
 }
 
 void Animal::Draw()
@@ -2186,27 +2194,7 @@ void Animal::Draw()
 	}
 	PreDrawScale(GetScale());
 	PreDrawShear();
-	AngleZoomer.CurrentTime += LH3DTech::GetGameTimeInc() * 0.001f;
-	if (AngleZoomer.CurrentTime >= AngleZoomer.duration)
-	{
-		AngleZoomer.CurrentValue = AngleZoomer.destination;
-		AngleZoomer.CurrentSpeed = AngleZoomer.DestinationSpeed;
-		AngleZoomer.TimeM2 = 0;
-		AngleZoomer.CurrentTime = AngleZoomer.duration;
-	}
-	else
-	{
-		// TODO: The target loads AngleZoomer.StartSpeed before AngleZoomer.CurrentTime for their product.
-		float t2 = Square(AngleZoomer.CurrentTime) * 0.5f;
-		float t3 = AngleZoomer.CurrentTime * t2 * (1.0f / 3.0f);
-		float t4 = t2 * t2 * (1.0f / 6.0f);
-		AngleZoomer.CurrentSpeed = AngleZoomer.StartSpeed +
-		                           AngleZoomer.NonLinearAcceleration.x * AngleZoomer.CurrentTime +
-		                           AngleZoomer.NonLinearAcceleration.y * t2 + AngleZoomer.NonLinearAcceleration.z * t3;
-		AngleZoomer.CurrentValue = AngleZoomer.StartValue + AngleZoomer.StartSpeed * AngleZoomer.CurrentTime +
-		                           AngleZoomer.NonLinearAcceleration.x * t2 + AngleZoomer.NonLinearAcceleration.y * t3 +
-		                           AngleZoomer.NonLinearAcceleration.z * t4;
-	}
+	AngleZoomer.Update(LH3DTech::GetGameTimeInc() * 0.001f);
 	float    angle = AngleZoomer.CurrentValue;
 	LHMatrix savedMatrix;
 	if (angle != 0.0f)
@@ -2218,7 +2206,7 @@ void Animal::Draw()
 	{
 		DrawObjectOnFire();
 	}
-	else if (*(uint32_t*)&SpecularColor == 0)
+	else if (SpecularColor.GetColor() == 0)
 	{
 		Game3DObject* object = Game3dObject;
 		LH3DIsland::GetColorAndSpecularWithFog(&object->matrix.GetPos(), &object->color, &object->specular);
@@ -2226,9 +2214,7 @@ void Animal::Draw()
 	}
 	else
 	{
-		Game3DObject* object = Game3dObject;
-		object->CombineColorFromPos(0xFFFFFFFF, *(uint32_t*)&SpecularColor);
-		object->AddForDrawing(this);
+		DrawWithColor(this, 0xFFFFFFFF, SpecularColor.GetColor());
 	}
 	if (angle != 0.0f)
 	{
@@ -2241,26 +2227,7 @@ void SpellWolf::Draw()
 {
 	PreDrawScale(GetScale());
 	PreDrawShear();
-	AngleZoomer.CurrentTime += LH3DTech::GetGameTimeInc() * 0.001f;
-	if (AngleZoomer.CurrentTime >= AngleZoomer.duration)
-	{
-		AngleZoomer.CurrentValue = AngleZoomer.destination;
-		AngleZoomer.CurrentSpeed = AngleZoomer.DestinationSpeed;
-		AngleZoomer.TimeM2 = 0;
-		AngleZoomer.CurrentTime = AngleZoomer.duration;
-	}
-	else
-	{
-		float t2 = Square(AngleZoomer.CurrentTime) * 0.5f;
-		float t3 = AngleZoomer.CurrentTime * t2 * (1.0f / 3.0f);
-		float t4 = t2 * t2 * (1.0f / 6.0f);
-		AngleZoomer.CurrentSpeed = AngleZoomer.StartSpeed +
-		                           AngleZoomer.NonLinearAcceleration.x * AngleZoomer.CurrentTime +
-		                           AngleZoomer.NonLinearAcceleration.y * t2 + AngleZoomer.NonLinearAcceleration.z * t3;
-		AngleZoomer.CurrentValue = AngleZoomer.StartValue + AngleZoomer.StartSpeed * AngleZoomer.CurrentTime +
-		                           AngleZoomer.NonLinearAcceleration.x * t2 + AngleZoomer.NonLinearAcceleration.y * t3 +
-		                           AngleZoomer.NonLinearAcceleration.z * t4;
-	}
+	AngleZoomer.Update(LH3DTech::GetGameTimeInc() * 0.001f);
 	float    angle = AngleZoomer.CurrentValue;
 	LHMatrix savedMatrix;
 	if (angle != 0.0f)
@@ -2274,19 +2241,13 @@ void SpellWolf::Draw()
 	FireEffect* fire = GetFireEffect();
 	if (fire != NULL)
 	{
-		uint32_t      color = Game3dObject->color;
-		uint32_t      charing = fire->GetFireEffectCharingColor();
-		uint32_t      specular = fire->GetFireEffectSpecularColor();
-		Game3DObject* object = Game3dObject;
-		object->CombineColorFromPos(GJUtils::ModulateColor(color, charing), specular);
-		object->AddForDrawing(this);
+		DrawWithColor(this, GJUtils::ModulateColor(Game3dObject->color, fire->GetFireEffectCharingColor()),
+		              fire->GetFireEffectSpecularColor());
 		DrawFireEffect();
 	}
 	else
 	{
-		Game3DObject* object = Game3dObject;
-		object->CombineColorFromPos(object->color, *(uint32_t*)&SpecularColor);
-		object->AddForDrawing(this);
+		DrawWithColor(this, Game3dObject->color, SpecularColor.GetColor());
 	}
 	if (angle != 0.0f)
 	{
@@ -2351,7 +2312,9 @@ void TownArtifact::Draw()
 
 void Workshop::DrawScaffold()
 {
+	// BW1W120 00cc6324 BW1M119 016d44c4
 	static int pulseTime = 0;
+	// BW1W120 00be8eb4 BW1M119 016d44bc
 	static int pulsePeriod = 2000;
 
 	pulseTime += LH3DTech::g_game_time_inc;
@@ -2380,6 +2343,7 @@ void Workshop::DrawScaffold()
 			color = (color & 0xffffff) | (alpha << 24);
 			ScaffoldPreview->SetColorSpecular(color, specular);
 
+			// BW1W120 00be8eb8 BW1M119 016d44b4
 			static int minAlphaRef = 10;
 			LH3DRender::g_b_active_g_alpha_ref =
 				max(alpha * SCAFFOLD_PREVIEW_MAX_ALPHA_REF / MAX_DRAW_ALPHA - minAlphaRef, 0);
