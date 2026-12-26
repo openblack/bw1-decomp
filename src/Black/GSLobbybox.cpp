@@ -46,7 +46,7 @@
 #include "SetupMultiplayerMain.h"  /* For SetupMultiplayerMain::Instance */
 #include "SetupOnlineLandscapes.h" /* For SetupOnlineLandscapes::Instance */
 
-GSLobbyBox* GSLobbyBox::Instance;
+GSLobbyBox* GSLobbyBox::Instance = NULL;
 
 // BW1W120 005f5200 BW1M119 inlined
 char* SkipTag(char* text, const char* tag);
@@ -464,7 +464,7 @@ void GSLobbyBox::FreeSendBuffer()
 }
 
 // BW1W120 0059b1d0 BW1M119 null
-void GameStartedCallback(PEER peer, unsigned int ip, const char* message, void* param);
+static void GameStartedCallback(PEER peer, unsigned int ip, const char* message, void* param);
 
 void __stdcall GSLobbyBox::ControlCallback(int message, SetupBox* box, SetupControl* control, int x, int y)
 {
@@ -750,7 +750,7 @@ void __stdcall GSLobbyBox::ControlCallback(int message, SetupBox* box, SetupCont
 	}
 }
 
-void GameStartedCallback(PEER peer, unsigned int ip, const char* message, void* param)
+static void GameStartedCallback(PEER peer, unsigned int ip, const char* message, void* param)
 {
 	GSLobbyBox* box = (GSLobbyBox*)param;
 	char*       data = box->GameData;

@@ -35,6 +35,33 @@ public:
 	}
 	inline LHLinkedNode<T>* GetStart() const { return head.Get(); }
 	T                       GetHead() { return head.Get() != NULL ? head.Get()->payload : NULL; }
+	// For LHPlayer*. NULL starts at the head.
+	// BW1W120 00555cc0
+	T FindNext(T value)
+	{
+		if (value == NULL)
+		{
+			if (GetStart() != NULL)
+			{
+				return GetStart()->payload;
+			}
+		}
+		else
+		{
+			for (LHLinkedNode<T>* node = head.Get(); node != NULL; node = node->next.Get())
+			{
+				if (node->payload == value)
+				{
+					if (node->next.Get() != NULL)
+					{
+						return node->next.Get()->payload;
+					}
+					break;
+				}
+			}
+		}
+		return NULL;
+	}
 	// BW1W120 10013b80
 	inline bool32_t Add(T val)
 	{
@@ -86,17 +113,6 @@ public:
 		while ((node = head.Get()) != NULL)
 		{
 			Remove(node->payload);
-		}
-	}
-	// BW1W120 0047ef90 BW1M119 01100fc0
-	void DeleteAll()
-	{
-		LHLinkedNode<T>* node;
-		while ((node = head.Get()) != NULL)
-		{
-			T val = node->payload;
-			Remove(val);
-			delete val;
 		}
 	}
 	// BW1W120 00592600 BW1M119 null
@@ -187,35 +203,19 @@ public:
 		}
 		return false;
 	}
+	// BW1W120 0047ef90 BW1M119 01100fc0
+	void DeleteAll()
+	{
+		LHLinkedNode<T>* node;
+		while ((node = head.Get()) != NULL)
+		{
+			T val = node->payload;
+			Remove(val);
+			delete val;
+		}
+	}
 	// Returns the matching node, not its payload (BW1M119 012564c0 for CreatureBelief*).
 	LHLinkedNode<T>* Find(T value);
-	// For LHPlayer*. NULL starts at the head.
-	// BW1W120 00555cc0
-	T FindNext(T value)
-	{
-		if (value == NULL)
-		{
-			if (GetStart() != NULL)
-			{
-				return GetStart()->payload;
-			}
-		}
-		else
-		{
-			for (LHLinkedNode<T>* node = head.Get(); node != NULL; node = node->next.Get())
-			{
-				if (node->payload == value)
-				{
-					if (node->next.Get() != NULL)
-					{
-						return node->next.Get()->payload;
-					}
-					break;
-				}
-			}
-		}
-		return NULL;
-	}
 	// The flag stops after the first match; it never controls payload ownership.
 	inline void Remove(T val, bool only_first = false)
 	{
