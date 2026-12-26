@@ -4028,6 +4028,18 @@ add_relocations:
   - source: 0x00814864
     type: x86_abs32
     target: '?LoadShape@MakeShape@@SAXK@Z'
+  - source: 0x00816E94
+    type: x86_abs32
+    target: '?Destroy@DialogBoxKeyBinding@@UAEXXZ'
+  - source: 0x00816E98
+    type: x86_abs32
+    target: '?InitSubDialogs@DialogBoxBase@@UAEXXZ'
+  - source: 0x00816EA0
+    type: x86_abs32
+    target: '?CloseNotification@DialogBoxBase@@UAEXXZ'
+  - source: 0x00816EA8
+    type: x86_abs32
+    target: '?WantsMouseControl@DialogBoxBase@@UAE_NXZ'
 # CImmMouse's local vtable: deleting destructor.
   - source: 0x00868980
     type: x86_abs32

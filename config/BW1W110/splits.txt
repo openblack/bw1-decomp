@@ -996,15 +996,15 @@ Black/DialogBoxKeyBinding.cpp:
 	.rdata      start:0x008C858C end:0x008C85B4
 	.rdata$r    start:0x0099B7C8 end:0x0099B82C
 	.CRT$XCU    start:0x009B6514 end:0x009B651C align:4
-	.data       start:0x00BD8144 end:0x00BD81D8
-	.bss        start:0x00CB4E70 end:0x00CB5090
+	.data       start:0x00BD8144 end:0x00BD81D6
+	.bss        start:0x00CB4E70 end:0x00CB508D
 
 Black/DialogBoxMain.cpp:
 	.text       start:0x00511570 end:0x00511960
 	.rdata      start:0x008C85B4 end:0x008C85E4
 	.rdata$r    start:0x0099B82C end:0x0099B8A8
-	.data       start:0x00BD81D8 end:0x00BD8210
-	.bss        start:0x00CB5090 end:0x00CB50DC
+	.data       start:0x00BD81D8 end:0x00BD8210 align:8
+	.bss        start:0x00CB5090 end:0x00CB50DC align:8
 
 Black/DialogBoxOptions.cpp:
 	.text       start:0x00511960 end:0x00513B00
@@ -2353,15 +2353,15 @@ Black/PlayerMessage.cpp:
 	.rdata      start:0x00922D08 end:0x00922D28
 	.rdata$r    start:0x009A2FC8 end:0x009A3014
 	.CRT$XCU    start:0x009B6CF0 end:0x009B6CF4 align:4
-	.data       start:0x00BF1070 end:0x00BF10B4
-	.bss        start:0x00D3AA00 end:0x00D3AA08
+	.data       start:0x00BF1070 end:0x00BF10B3
+	.bss        start:0x00D3AA00 end:0x00D3AA04
 
 Black/PlayerProfile.cpp:
 	.text       start:0x00661010 end:0x006618C0
 	.rdata      start:0x00922D28 end:0x00922D38
 	.CRT$XCU    start:0x009B6CF4 end:0x009B6D00 align:4
-	.data       start:0x00BF10B4 end:0x00BF1138
-	.bss        start:0x00D3AA08 end:0x00D3B238
+	.data       start:0x00BF10B4 end:0x00BF1138 align:4
+	.bss        start:0x00D3AA08 end:0x00D3B238 align:8
 
 Black/PlaytimeDance.cpp:
 	.text       start:0x006618C0 end:0x00662340
@@ -2764,13 +2764,13 @@ Black/ScriptFunctions.cpp:
 Black/ScriptFunctionTable.cpp:
 	.text       start:0x006F4EF0 end:0x006FDB50
 	.CRT$XCU    start:0x009B702C end:0x009B7034 align:4
-	.data       start:0x00BFCCD0 end:0x00C0F658
+	.data       start:0x00BFCCD0 end:0x00C0F655
 	.bss        start:0x00D84F44 end:0x00D84F48
 
 Black/ScriptGFX.cpp:
 	.text       start:0x006FDB50 end:0x006FE470
 	.CRT$XCU    start:0x009B7034 end:0x009B7038 align:4
-	.data       start:0x00C0F658 end:0x00C0F6E7
+	.data       start:0x00C0F658 end:0x00C0F6E7 align:4
 	.bss        start:0x00D84F48 end:0x00D8504C
 
 Black/ScriptHighlight.cpp:
