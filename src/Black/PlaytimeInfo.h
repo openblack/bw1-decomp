@@ -29,7 +29,7 @@ public:
 
 	// Static data
 
-	// BW1W120 00d4c598
+	// BW1W120 00d4c598 BW1M119 01a20a74
 	static GPlaytimeInfo Infos[PLAYTIME_INFO_LAST];
 
 	// Static methods
