@@ -3741,6 +3741,16 @@ add_relocations:
   - source: 0x007B7DBB
     type: x86_abs32
     target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+# LH3DLandscape::BlendCountry and BlendCountry128 compare against the end of g_coeff plus 8 (dtk leaves the
+# immediate unrelocated).
+  - source: 0x007C40A2
+    type: x86_abs32
+    target: '?g_coeff@LH3DLandscape@@2PAY03KA'
+    addend: 0x1008
+  - source: 0x007C6740
+    type: x86_abs32
+    target: '?g_coeff@LH3DLandscape@@2PAY03KA'
+    addend: 0x1008
 # LH3DCitadel.cpp's ProcessAlignement: the leas of the texture names of the player's alignments (dtk leaves the
 # displacements unrelocated).
   - source: 0x007CE0DB
