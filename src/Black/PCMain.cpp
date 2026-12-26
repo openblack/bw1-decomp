@@ -103,8 +103,8 @@ void LHClearFPUExceptions(unsigned int mask);
 extern char CountryCodes[GAME_LANGUAGE_LAST][3];
 // BW1W120 00d01984 BW1M119 019c9720
 extern bool VideoUnskippable;
-// BW1W120 00c37c00 BW1M119 null
-extern bool32_t g_b_p4_improvement;
+// BW1W120 00c37c00 BW1M119 011cf514 (LHCombined Release)
+extern bool32_t P4_ACTIVATED;
 
 // BW1W120 006418c0 BW1M119 null
 unsigned int GetFPUControlHighByte();
@@ -1477,7 +1477,7 @@ int start_system()
 		LH3DTexture::g_b_use_low_res = true;
 	LHSys.screen.SetFullscreenMode(true);
 #ifndef VERSION_BW1W100
-	g_b_p4_improvement = true;
+	P4_ACTIVATED = true;
 #endif
 	if (LHSys.screen.Open(screenWidth, screenHeight, screenDepth))
 	{
