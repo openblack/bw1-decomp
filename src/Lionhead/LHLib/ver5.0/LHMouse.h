@@ -90,13 +90,13 @@ enum LH_MOUSE_EVENT_TYPE
 {
 	LH_MOUSE_EVENT_TYPE_0x1 = 0x1,
 	LH_MOUSE_EVENT_TYPE_TIMER = 0x2,
-	LH_MOUSE_EVENT_TYPE_0x4 = 0x4,
+	LH_MOUSE_EVENT_TYPE_MOVE = 0x4,
 	LH_MOUSE_EVENT_TYPE_0x8 = 0x8,
 	LH_MOUSE_EVENT_TYPE_BUTTON = 0x40,
 	LH_MOUSE_EVENT_TYPE_0x80 = 0x80,
 	LH_MOUSE_EVENT_TYPE_0x100 = 0x100,
 	LH_MOUSE_EVENT_TYPE_0x200 = 0x200,
-	LH_MOUSE_EVENT_TYPE_DEFAULT_MASK = LH_MOUSE_EVENT_TYPE_0x1 | LH_MOUSE_EVENT_TYPE_TIMER | LH_MOUSE_EVENT_TYPE_0x4,
+	LH_MOUSE_EVENT_TYPE_DEFAULT_MASK = LH_MOUSE_EVENT_TYPE_0x1 | LH_MOUSE_EVENT_TYPE_TIMER | LH_MOUSE_EVENT_TYPE_MOVE,
 	LH_MOUSE_EVENT_TYPE_CALLBACK_MASK = LH_MOUSE_EVENT_TYPE_DEFAULT_MASK | LH_MOUSE_EVENT_TYPE_BUTTON,
 	LH_MOUSE_EVENT_TYPE_REDRAW_MASK = 0x3FF & ~(LH_MOUSE_EVENT_TYPE_TIMER | LH_MOUSE_EVENT_TYPE_BUTTON),
 };
@@ -238,8 +238,10 @@ struct LHMouse
 	// Inliner IL size: 37
 	// BW1W120 inlined BW1M119 01145180 (LHCombined Release)
 	void Lock();
+	// BW1W120 inlined BW1M119 01144f10 (LHCombined Release)
+	void Unlock();
 	// Inliner IL size: 62
-	// BW1W120 inlined
+	// BW1W120 inlined BW1M119 inlined
 	void SetDoubleBuffered(bool32_t double_buffered);
 	// BW1W120 007e4f90 BW1M119 011462b0 (LHCombined Release)
 	int SetWorkingArea(uint16_t width, uint16_t height);
@@ -266,7 +268,7 @@ struct LHMouse
 
 	// Static methods
 
-	// BW1W120 007e4960
+	// BW1W120 007e4960 BW1M119 null
 	static int ShutdownDirectInput();
 };
 static_assert(sizeof(LHMouse) == 360, "Data type is of wrong size");

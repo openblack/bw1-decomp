@@ -275,7 +275,7 @@ int LHMouse::SetPosition(LHCoord* position)
 		ImageMode = LH_MOUSE_IMAGE_TYPE_HIDDEN;
 		PostMessageA(LHSys.screen.MsWindowHandle, LH_WM_UPDATE_CURSOR, 0, 0);
 		LHSys.mouse.UpdateCurrentPos(*position);
-		LHSys.mouse.Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_0x4);
+		LHSys.mouse.Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_MOVE);
 	}
 	else
 	{

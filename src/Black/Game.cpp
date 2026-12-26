@@ -2782,7 +2782,7 @@ void GGame::KeyHandler(unsigned short message, LH_KEY key, unsigned short modifi
 uint32_t GGame::MouseHandler(void* context, LH_MOUSE_EVENT_TYPE event_type, unsigned long frame,
                              unsigned long time_delta)
 {
-	if (event_type != LH_MOUSE_EVENT_TYPE_0x4)
+	if (event_type != LH_MOUSE_EVENT_TYPE_MOVE)
 	{
 		return (event_type & LH_MOUSE_EVENT_TYPE_REDRAW_MASK) == 0 &&
 		       ((event_type & LH_MOUSE_EVENT_TYPE_TIMER) == 0 || !LHSys.mouse.AnimType);

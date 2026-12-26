@@ -27,7 +27,6 @@
 #define LH_WM_USER_FIRST (WM_USER + 0x100)
 #define LH_WM_USER_END   (WM_USER + 0x200)
 
-// Commands LHMSWindowProc leaves in LHSystem::LastCommand; menu commands use the values above these.
 enum LH_COMMAND
 {
 	LH_COMMAND_CREATED = 0x8001,
@@ -41,7 +40,6 @@ struct LHKeyEvent
 {
 	LH_KEY  Key;
 	uint8_t Mod;
-	uint8_t _pad[3];
 };
 
 // BW1W120 00e8c118 BW1M119 01369178 (LHCombined Release)
@@ -56,7 +54,7 @@ struct LHKeyboard
 	uint8_t      ModifierFlags;
 	uint8_t      StringBuffer[0x1F];
 	LHKeyEvent   KeyEventRing[29];
-	uint8_t      _pad214[0x8];
+	uint8_t      field_0x214[0x8];
 	unsigned int RingRead;
 	unsigned int RingWrite;
 	unsigned int StringMax;
@@ -87,7 +85,6 @@ struct LHKeyboard
 	int GetKeyValue(LH_KEY& key, unsigned char& mod);
 	// BW1W120 007dcda0 BW1M119 0113e9f0 (LHCombined Release)
 	void SetKeyValue();
-	// fabricated
 	// BW1W120 inlined BW1M119 inlined
 	void ClearKey() { CurrentKey = KB_NONE; }
 	// BW1W120 inlined BW1M119 0115fd60 (LHCombined Release)
@@ -141,35 +138,27 @@ namespace slim
 {
 struct TbIMEData;
 
-// The IME helper, constructed on window creation (LHWin.cpp).
 struct TbIME
 {
-	// BW1W120 00e8c104 BW1M119 null
+	// BW1W120 00e8c104 BW1M119 01bb2f70
 	static TbIME* Instance;
 
 	TbIMEData* Data;
-
-	// Constructors
 
 	// BW1W120 007f3b80 BW1M119 01172120 (LHCombined Release)
 	TbIME();
 	// BW1W120 007f3c10 BW1M119 011720b0 (LHCombined Release)
 	~TbIME();
 
-	// Static methods
-
 	// BW1W120 007f42b0 BW1M119 01171cb0 (LHCombined Release)
 	static wchar_t ConvertCHAR8toCHAR16(char c);
 	// BW1W120 007f4300 BW1M119 01171c70 (LHCombined Release)
 	static void DisableDefaultIme(void* window);
 
-	// Non-virtual methods
-
 	// BW1W120 007f3d00 BW1M119 01172070 (LHCombined Release)
 	void Activate(void* window);
 	// BW1W120 007f3d10 BW1M119 01172030 (LHCombined Release)
 	void UnActivate();
-	// Returns a byte (callers test al, not eax).
 	// BW1W120 007f3d20 BW1M119 01171fe0 (LHCombined Release)
 	bool ProcessMessage(HWND wnd, UINT& msg, WPARAM& w, LPARAM& l, LRESULT& result);
 	// BW1W120 007f3d50 BW1M119 01171fa0 (LHCombined Release)
@@ -200,15 +189,16 @@ extern CP5DLL Glove;
 #endif
 
 struct LHSystem;
+
 // BW1W120 00e85040 BW1M119 01380f98 (LHCombined Release)
 extern LHSystem LHSys;
 
 struct LHSystem
 {
-	HINSTANCE  HInstance; /* 0x0  application instance */
-	int        CmdShow;   /* 0x4  WinMain's nCmdShow */
+	HINSTANCE  HInstance; /* 0x0 */
+	int        CmdShow;   /* 0x4 */
 	uint32_t   field_0x8; /* 0x8 */
-	uint32_t   Terminate; /* 0xc  set once SetTerminate() has run */
+	uint32_t   Terminate; /* 0xc */
 	LHScreen   screen;    /* 0x10 */
 	LHMouse    mouse;     /* 0x1c4 */
 	LHKeyboard keyboard;  /* 0x32c */
@@ -227,8 +217,6 @@ struct LHSystem
 	void* CommandCallbackContext;                                        /* 0x7078 */
 
 #ifdef VERSION_BW1W130
-	// Static members
-
 	// BW1W130 00f0d268 BW1M119 null
 	static bool32_t GloveActive;
 
@@ -237,8 +225,6 @@ struct LHSystem
 	// BW1W130 007e09c0 BW1M119 null
 	void CloseGlove();
 #endif
-
-	// Non-virtual methods
 
 	// BW1W120 007db8a0 BW1M119 0115d9b0 (LHCombined Release)
 	void SetTerminate();

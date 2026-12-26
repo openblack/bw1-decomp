@@ -48,8 +48,6 @@ struct MemProfileEntry
 void getargs(int* argc, char*** argv);
 // BW1W120 007db4d0 BW1M119 01160750 (LHCombined Release)
 DWORD LHGetCurrentMemoryUsage();
-// BW1W120 007db5a0 BW1M119 011606d0 (LHCombined Release)
-void LHSnapshotMemoryUsage(char* name);
 // BW1W120 007db5d0 BW1M119 01160640 (LHCombined Release)
 void LHEndMemorySnap();
 // BW1W120 007db640 BW1M119 null
@@ -59,7 +57,7 @@ uint16_t IntArcTan2_2048(long x, long y);
 static uint32_t gMemProfileCount = 1;
 // BW1W120 00c30f70 BW1M119 011c2a78 (LHCombined Release)
 static bool32_t gFirstMemoryQuery = true;
-// BW1W120 00c30f74 BW1M119 null
+// BW1W120 00c30f74 BW1M119 011de84c (LHCombined Release)
 static uint16_t gIntArcTanTable[INT_ARC_TAN_TABLE_SIZE + 1] = {
 	0,   1,   2,   3,   5,   6,   7,   8,   10,  11,  12,  13,  15,  16,  17,  19,  20,  21,  22,  24,  25,  26,
 	27,  29,  30,  31,  32,  34,  35,  36,  38,  39,  40,  41,  43,  44,  45,  46,  48,  49,  50,  51,  53,  54,
@@ -312,7 +310,7 @@ uint16_t IntArcTan2_2048(long x, long y)
 	}
 }
 
-extern "C" float __cdecl Atan2Positive(float x, float y)
+float __cdecl LHFlArcTan(float x, float y)
 {
 	float angle = atan2(y, x);
 	if (angle < 0.0f)

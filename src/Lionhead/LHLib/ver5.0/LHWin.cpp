@@ -57,7 +57,6 @@ bool QuitMousePoll = false;
 static bool TerminateRequested = false;
 void(__stdcall* UserMessageCallback)(unsigned long, unsigned long, unsigned long) = NULL;
 
-// BW1W120 00c311a4 BW1M119 011de844 (LHCombined Release)
 bool special_wheel_flag = true;
 // BW1W120 00c311a8 BW1M119 011de848 (LHCombined Release)
 int bAppActivated = true;
@@ -614,7 +613,7 @@ void LHProcessMouseMove(HWND wnd, long position, unsigned long time)
 		SetCursor(NULL);
 	LHSystem::GetMouse().UpdateCurrentPos(LHCoord(x, y));
 	LHSystem::GetMouse().DoubleBuffered = true;
-	LHSystem::GetMouse().Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_0x4);
+	LHSystem::GetMouse().Draw(LH_SCREEN_BUFFER_0x1, LH_MOUSE_EVENT_TYPE_MOVE);
 }
 
 int LHResetMSWindow(unsigned short width, unsigned short height)

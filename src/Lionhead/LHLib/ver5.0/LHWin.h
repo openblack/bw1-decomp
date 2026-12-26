@@ -22,13 +22,16 @@
 // BW1W120 00c3122c BW1M119 011db7a4 (LHCombined Release)
 extern char LHKeyToAsciiTable[LH_KEY_TO_ASCII_TABLE_SIZE];
 
-// BW1W120 007db770 BW1M119 null
-extern "C" float __cdecl Atan2Positive(float x, float y);
+// BW1W120 007db5a0 BW1M119 011606d0 (LHCombined Release)
+void LHSnapshotMemoryUsage(char* name);
+
+// BW1W120 007db770 BW1M119 0101c0a0 (LHCombined Release)
+float __cdecl LHFlArcTan(float x, float y);
 
 // BW1W120 007db790 BW1M119 null
 void* operator new(size_t size, const char* file_name, uint32_t line);
 
-// TODO: address of the definition in the binary not yet identified.
+// BW1W120 007db7a0 BW1M119 null
 void operator delete(void* block, const char* file_name, uint32_t line);
 
 #ifndef ORIGINAL_LINE
@@ -36,8 +39,5 @@ void operator delete(void* block, const char* file_name, uint32_t line);
 #endif
 
 #define NEW(line) new (__FILE__, ORIGINAL_LINE(line))
-
-// BW1W120 007db7a0
-void FreeMemory(void* block);
 
 #endif /* BW1_DECOMP_LH_WIN_INCLUDED_H */
