@@ -562,9 +562,9 @@ void PSysGlobal::SetMultiPickUpFraction(GInterfaceStatus* status, PICKUP_TYPE ty
 	options.SampleNumber = PickupSample(wood);
 	options.AttachedObject = NULL;
 	options.Positional = true;
-	options.XPos = pos.x;
-	options.YPos = pos.y;
-	options.ZPos = pos.z;
+	options.XPos = pos.X();
+	options.YPos = pos.Y();
+	options.ZPos = pos.Z();
 	options.Follow = false;
 	GGlobal::Global.audio->PlaySoundEffect(&options);
 	GGlobal::Global.audio->SampleSetPitch(GGlobal::Global.audio->GetBank(AUDIO_SFX_BANK_TYPE_IN_GAME), 0,
