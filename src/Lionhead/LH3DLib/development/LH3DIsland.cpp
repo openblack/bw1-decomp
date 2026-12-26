@@ -3603,11 +3603,12 @@ bool32_t LH3DIsland::IsSteep(long x, long z)
 	return false;
 }
 
-bool32_t g_b_p4_improvement = true;
+// BW1W120 00c37c00 BW1M119 011cf514 (LHCombined Release)
+bool32_t P4_ACTIVATED = true;
 
 bool32_t IsP4Improvement()
 {
-	if (IsPentium4 && LH3DLevelOfDetail::g_detail_idx == 4 && g_b_p4_improvement)
+	if (IsPentium4 && LH3DLevelOfDetail::g_detail_idx == 4 && P4_ACTIVATED)
 	{
 		return true;
 	}
