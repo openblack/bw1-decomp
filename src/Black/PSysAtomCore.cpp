@@ -360,7 +360,8 @@ void AtomCore::SetRotationMatrix(const LHMatrix& matrix)
 
 void AtomCore::SetMatrix(const LHMatrix& matrix)
 {
-	LocalPos.Set(matrix._41, matrix._42, matrix._43);
+	const LHPoint& pos = matrix.GetPos();
+	LocalPos.Set(pos.X(), pos.Y(), pos.Z());
 	Scale = matrix.GetVectorY().GetNorme();
 	RotationMatrix = matrix;
 	RotationMatrix.ScaleMatrixOnly(1.0f / Scale);
