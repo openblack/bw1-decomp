@@ -307,7 +307,9 @@ LH3DMesh* GJUtils::LoadMeshFile(const char* path, const MaterialProperties& prop
 
 LH3DMaterial* GlobalTextures::GetLightSheetMaterial()
 {
-	static LH3DTexture*  texture = NULL;
+	// BW1W120 00d06578 BW1M119 016d4938
+	static LH3DTexture* texture = NULL;
+	// BW1W120 00d0657c BW1M119 016d4930
 	static LH3DMaterial* material = NULL;
 	if (!material)
 	{
@@ -322,7 +324,9 @@ LH3DMaterial* GlobalTextures::GetLightSheetMaterial()
 
 LH3DMaterial* GlobalTextures::GetAdditiveSmokeMaterial()
 {
-	static LH3DTexture*  texture = NULL;
+	// BW1W120 00d06580 BW1M119 016d4928
+	static LH3DTexture* texture = NULL;
+	// BW1W120 00d06584 BW1M119 016d4920
 	static LH3DMaterial* material = NULL;
 	if (!material)
 	{
@@ -355,7 +359,9 @@ LH3DMaterial* GlobalTextures::GetFrozMaterial(FROZ_MAT_TYPE type)
 
 LH3DMaterial* GlobalTextures::GetFizzMaterial()
 {
-	static LH3DTexture*  texture = NULL;
+	// BW1W120 00d06588 BW1M119 016d4918
+	static LH3DTexture* texture = NULL;
+	// BW1W120 00d0658c BW1M119 016d4910
 	static LH3DMaterial* material = NULL;
 	if (!material)
 	{
@@ -388,7 +394,9 @@ LH3DMaterial* GlobalTextures::GetAnimVolFXMaterial(VOL_FX_MAT_TYPE type)
 
 LH3DMaterial* GlobalTextures::GetHighlightMaterial()
 {
-	static LH3DTexture*  texture = NULL;
+	// BW1W120 00d06590 BW1M119 016d4908
+	static LH3DTexture* texture = NULL;
+	// BW1W120 00d06594 BW1M119 016d4900
 	static LH3DMaterial* material = NULL;
 	if (!material)
 	{
