@@ -2017,6 +2017,13 @@
 0x00518B63 copy_run 0x005189D7  # DialogBoxSaveMessage
 0x00518D2B call_rel32 0x00403C49  # DialogBoxSaveMessage
 0x00522003 padding_bytes 00000083c6044b75de5f5e5bc3  # EditorHug
+0x005222CA padding_bytes ff1534e08a00  # EditorHug
+0x00522341 padding_bytes 00e81f50320083c4045f8bc65e5dc3  # EditorHug
+0x005224F8 jmp_run 0x00522341  # EditorHug
+0x00522784 padding_bytes 4d32005e5b81c43c040000c3  # EditorHug
+0x00522B89 padding_bytes 89385f5ec20800  # EditorHug
+0x00522BCB padding_bytes e87910eeff  # EditorHug
+0x00522C13 jmp_run 0x00522BCB  # EditorHug
 0x00522CCB call_rel32 0x00403C49  # Black/EditorIcon.cpp
 0x00522DB2 padding_bytes d78d00e87b0000008be90bffffff  # Black/EditorIcon.cpp
 0x00522E71 padding_bytes 8bcee836010000895e40e932ffffff  # Black/EditorIcon.cpp
