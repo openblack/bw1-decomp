@@ -44,6 +44,10 @@
 #include "Creature.h"
 #include "Creature3D.h"
 #include "DialogBoxBase.h"
+#ifdef VERSION_BW1WCI
+#include "Field.h"
+#include "FieldTypeInfo.h"
+#endif
 #include "Footpath.h"
 #include "FootpathLink.h"
 #include "FrontEnd.h"
@@ -69,6 +73,9 @@
 #include "PlayerProfile.h"
 #include "PSysEditor.h"
 #include "SafeDisc.h"
+#ifdef VERSION_BW1WCI
+#include "SaveGameRoom.h"
+#endif
 #include "Script.h"
 #include "Setup.h"
 #include "StartGameBox.h"
@@ -76,6 +83,14 @@
 #include "Temple.h"
 #include "Town.h"
 #include "alexmfc.h"
+
+#if defined(VERSION_BW1W100)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - 19)
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + ((line) <= 902 ? 34 : (line) < 3934 ? 0 : 322))
+#endif
 
 #if defined(VERSION_BW1W100)
 static SafeDiscMarker Markers[3] = {
@@ -276,7 +291,14 @@ char* DeveloperKeyConfigs[DEVELOPER_PROFILE_COUNT] = {
 float DebugValue = 30.0f;
 int   DebugFlagA = 1;
 int   DebugFlagB = 1;
+#ifdef VERSION_BW1WCI
+// BW1WCI 00c6ec24 BW1MCI119 null
+static bool IncreasingFieldHeight = true;
+#endif
 char* LandFilenames[] = {
+#ifdef VERSION_BW1WCI
+	PC_INPUT_CREATURE_ISLE_LAND, //
+#else
 	".\\scripts\\land1.txt",                  //
 	".\\scripts\\land2.txt",                  //
 	".\\scripts\\land3.txt",                  //
@@ -288,7 +310,8 @@ char* LandFilenames[] = {
 	".\\scripts\\playgrounds\\threegods.txt", //
 	".\\scripts\\playgrounds\\twogods.txt",   //
 	".\\scripts\\playgrounds\\fourgods.txt",  //
-	"",                                       //
+#endif
+	"", //
 };
 
 Text2DCJ Text2DCJ::Display;
@@ -509,6 +532,7 @@ void GGame::ProcessKey(LH_KEY key, unsigned short modifier)
 	{
 		switch (key)
 		{
+#ifndef VERSION_BW1W100
 		case KB_T:
 			if ((modifier & LH_MOD_ALT) && (modifier & LH_MOD_CTRL))
 			{
@@ -524,6 +548,7 @@ void GGame::ProcessKey(LH_KEY key, unsigned short modifier)
 				}
 			}
 			break;
+#endif
 		case KB_ESCAPE:
 			if (!(modifier & LH_MOD_SHIFT) && !(modifier & LH_MOD_CTRL))
 			{
@@ -660,8 +685,20 @@ void GGame::ProcessMapKeys()
 
 uint32_t GGame::ProcessBindableKeys(LH_KEY key, LH_KEY modifier_key, unsigned long mouse_button)
 {
+#ifdef VERSION_BW1WCI
+	if (SetupBox::WantKey)
+	{
+		return true;
+	}
+#endif
 	if (key != KB_NONE)
 	{
+#ifdef VERSION_BW1WCI
+		if (BindableAction::CompareKeys(key, modifier_key))
+		{
+			modifier_key = KB_NONE;
+		}
+#endif
 		int action = g_game->control_map->GetActionFromKeys(key, modifier_key);
 		if (action != -1)
 		{
@@ -694,6 +731,16 @@ uint32_t GGame::ProcessBindableKeys(LH_KEY key, LH_KEY modifier_key, unsigned lo
 
 uint32_t GGame::DoAction(unsigned long action)
 {
+#ifdef VERSION_BW1WCI
+	if (g_game->GetCamera() == NULL || g_game->GetCamera()->GetCurrentMode()->IsScriptedMode())
+	{
+		return false;
+	}
+	if (!g_game->GetCamera()->GetCurrentMode()->IsLockedForMovement())
+	{
+		switch (action)
+		{
+#else
 	if (g_game->help_system->IsInScriptWideScreen())
 	{
 		return false;
@@ -703,36 +750,77 @@ uint32_t GGame::DoAction(unsigned long action)
 	case BINDABLE_ACTION_HELP:
 		g_game->help_system->HelpQuery();
 		return true;
-	case BINDABLE_ACTION_ZOOM_TO_TEMPLE:
-		MyPlayer()->ZoomToCitadel(false);
-		return true;
-	case BINDABLE_ACTION_ZOOM_TO_CREATURE: {
-		Creature* creature = MyPlayer()->creature.Get();
-		ZoomToCreaturePlayer = MyPlayer();
-		if (creature != NULL)
-		{
-			CameraModeFollow* follow = dynamic_cast<CameraModeFollow*>(g_game->GetCamera()->GetCurrentMode());
-			if (follow != NULL && follow->Target == creature)
+#endif
+		case BINDABLE_ACTION_ZOOM_TO_TEMPLE:
+			MyPlayer()->ZoomToCitadel(false);
+			return true;
+		case BINDABLE_ACTION_ZOOM_TO_CREATURE: {
+			Creature* creature = MyPlayer()->creature.Get();
+			ZoomToCreaturePlayer = MyPlayer();
+			if (creature != NULL)
 			{
-				g_game->GetCamera()->PopViewMode();
-				if (dynamic_cast<CameraModeNew3*>(g_game->GetCamera()->GetCurrentMode()) == NULL)
+				CameraModeFollow* follow = dynamic_cast<CameraModeFollow*>(g_game->GetCamera()->GetCurrentMode());
+				if (follow != NULL && follow->Target == creature)
 				{
-					NEW(894) CameraModeNew3(g_game->GetCamera());
+					g_game->GetCamera()->PopViewMode();
+					if (dynamic_cast<CameraModeNew3*>(g_game->GetCamera()->GetCurrentMode()) == NULL)
+					{
+						NEW(894) CameraModeNew3(g_game->GetCamera());
+					}
+				}
+				else
+				{
+					LHPoint  origin = g_game->GetCamera()->CameraOriginZoomer.GetCurrentValue();
+					LHPoint& pos = creature->Game3dObject->matrix.GetPos();
+					float    dx = pos.x - origin.x;
+					float    dz = pos.z - origin.z;
+					NEW(902)
+					CameraModeFollow(camera, creature, 1.0f, false,
+					                 (float)sqrt(dz * dz + dx * dx) < ZOOM_TO_CREATURE_NEAR_DISTANCE);
 				}
 			}
-			else
-			{
-				LHPoint  origin = g_game->GetCamera()->CameraOriginZoomer.GetCurrentValue();
-				LHPoint& pos = creature->Game3dObject->matrix.GetPos();
-				float    dx = pos.x - origin.x;
-				float    dz = pos.z - origin.z;
-				NEW(902)
-				CameraModeFollow(camera, creature, 1.0f, false,
-				                 (float)sqrt(dz * dz + dx * dx) < ZOOM_TO_CREATURE_NEAR_DISTANCE);
-			}
+			return true;
 		}
-		return true;
+#ifdef VERSION_BW1WCI
+		case BINDABLE_ACTION_ZOOM_TO_TYKE: {
+			Creature* creature = MyPlayer()->creature.Get();
+			ZoomToCreaturePlayer = MyPlayer();
+			if (creature != NULL && creature->ConfinedCreatures.count > 0)
+			{
+				Creature* tyke = creature->ConfinedCreatures.GetStart()->payload;
+				if (tyke != NULL)
+				{
+					CameraModeFollow* follow = dynamic_cast<CameraModeFollow*>(g_game->GetCamera()->GetCurrentMode());
+					if (follow != NULL && follow->Target == tyke)
+					{
+						g_game->GetCamera()->PopViewMode();
+						if (dynamic_cast<CameraModeNew3*>(g_game->GetCamera()->GetCurrentMode()) == NULL)
+						{
+							NEW(966) CameraModeNew3(g_game->GetCamera());
+						}
+					}
+					else
+					{
+						LHPoint  origin = g_game->GetCamera()->CameraOriginZoomer.GetCurrentValue();
+						LHPoint& pos = tyke->Game3dObject->matrix.GetPos();
+						float    dx = pos.x - origin.x;
+						float    dz = pos.z - origin.z;
+						NEW(973)
+						CameraModeFollow(camera, tyke, 1.0f, false,
+						                 (float)sqrt(dz * dz + dx * dx) < ZOOM_TO_CREATURE_NEAR_DISTANCE);
+					}
+				}
+			}
+			return true;
+		}
+		}
 	}
+	switch (action)
+	{
+	case BINDABLE_ACTION_HELP:
+		g_game->help_system->HelpQuery();
+		return true;
+#endif
 	case BINDABLE_ACTION_ZOOM_TO_REALM:
 		g_game->MyPlayer()->ZoomToCitadel(true);
 		return true;
@@ -771,7 +859,9 @@ uint32_t GGame::DoAction(unsigned long action)
 			return true;
 		}
 	case BINDABLE_ACTION_SHOW_VILLAGER_DETAILS:
+#ifndef VERSION_BW1WCI
 		if (!g_game->help_system->IsInScriptWideScreen())
+#endif
 		{
 			Object* object = g_game->MyInterface()->GetHandRenderCollide().GetObjectA();
 			Living* living = dynamic_cast<Living*>(object);
@@ -786,13 +876,21 @@ uint32_t GGame::DoAction(unsigned long action)
 		}
 		return true;
 	case BINDABLE_ACTION_QUICK_SAVE:
+#ifdef VERSION_BW1WCI
+		if (!g_game->IsMultiplayerGame() && !g_game->GameOverStarted)
+#else
 		if (!g_game->IsMultiplayerGame() && !g_game->help_system->IsInScriptWideScreen() && !g_game->GameOverStarted)
+#endif
 		{
 			uint32_t turn = g_game->data.GameTurn;
 			if (abs((int)(g_game->InstantSaveTurn - turn)) > INSTANT_SAVE_MINIMUM_TURNS)
 			{
 				g_game->InstantSaveTurn = turn;
+#ifdef VERSION_BW1WCI
+				SetPacket(PACKET_TYPE_INSTANT_SAVE, (uint16_t)SAVE_GAME_ROOM_INSTANT_SAVE_SLOT, (uint16_t)0);
+#else
 				SetPacket(PACKET_TYPE_INSTANT_SAVE);
+#endif
 			}
 		}
 		return true;
@@ -1252,6 +1350,43 @@ void GGame::ProcessJeremyKey(LH_KEY key, unsigned short modifier)
 			g_game->GameFlags |= GAME_FLAG_FORCE_GAME_TURN;
 		}
 		break;
+#ifdef VERSION_BW1WCI
+	case KB_X: {
+		const MapCoords& hand = g_game->MyInterfaceStatus()->GetHandCollide();
+		MapCoords        pos;
+		pos.SetWholeX(hand.WholeX());
+		pos.SetWholeZ(hand.WholeZ());
+		pos.SetAltitude(hand.Altitude());
+		SpecialField* field =
+			dynamic_cast<SpecialField*>(pos.FindNearType(OBJECT_TYPE_ABODE, SPECIAL_FIELD_SEARCH_RADIUS));
+		if (field != NULL)
+		{
+			float height = field->GetHeight();
+			if (IncreasingFieldHeight)
+			{
+				height += SPECIAL_FIELD_HEIGHT_STEP;
+				if (height >= 1.0f)
+				{
+					IncreasingFieldHeight = false;
+				}
+			}
+			else
+			{
+				height -= SPECIAL_FIELD_HEIGHT_STEP;
+				if (height <= 0.0f)
+				{
+					IncreasingFieldHeight = true;
+				}
+			}
+			field->SetHeight(height);
+		}
+		else
+		{
+			SpecialField::Create(pos, &GFieldTypeInfo::GetInfo()[FIELD_INFO_TYPE_SPECIAL_CROP], NULL, 0.0f, 1.0f, 0);
+		}
+		break;
+	}
+#endif
 	default:
 		ProcessDebugKey(key, modifier);
 		break;
