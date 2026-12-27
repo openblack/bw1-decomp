@@ -1,5 +1,6 @@
 #ifndef BW1_DECOMP_WIN_CONDITION_INCLUDED_H
 #define BW1_DECOMP_WIN_CONDITION_INCLUDED_H
+
 #include <assert.h>
 
 enum WIN_CONDITION_TYPE
@@ -49,4 +50,5 @@ public:
 };
 
 static_assert(sizeof(WinCondition) == 0x10, "WinCondition size is incorrect");
+
 #endif

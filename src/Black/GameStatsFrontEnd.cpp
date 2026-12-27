@@ -107,8 +107,8 @@ uint32_t StatDetails::Draw(SetupList* list, int index, int x_min, int y_min, int
 	{
 		if ((style != BBSTYLE_CHECK_BOX_OFF || Display == GRAPHDISPLAYTYPE_BAR) && Display != GRAPHDISPLAYTYPE_TEXT)
 		{
-			clip_min = clip_min > y_min ? clip_min < y_max ? clip_min : y_max : y_min;
-			clip_max = clip_max > y_min ? clip_max < y_max ? clip_max : y_max : y_min;
+			clip_min = CLAMPED(clip_min, y_min, y_max);
+			clip_max = CLAMPED(clip_max, y_min, y_max);
 			if (clip_min < clip_max - 10 && NumValues >= 1 && NumValues <= STATS_BOX_NUM_SCORE_GRAPHS)
 			{
 				SetupHSBarGraph* graph = StatsBox::Instance->ScoreGraphs[NumValues - 1];
@@ -227,9 +227,7 @@ void StatsBox::ADDFLOATPLAYER(wchar_t* name, float* value, int decimal_places, f
 	for (int i = 0; i < num_players; i++, stat_value = (float*)((uint8_t*)stat_value + value_stride))
 	{
 		details->Values[i] = *stat_value;
-		details->Values[i] = details->Values[i] > -STAT_DETAILS_INF
-		                         ? details->Values[i] < STAT_DETAILS_INF ? details->Values[i] : STAT_DETAILS_INF
-		                         : -STAT_DETAILS_INF;
+		details->Values[i] = CLAMPED(details->Values[i], -STAT_DETAILS_INF, STAT_DETAILS_INF);
 		if (details->Values[i] > details->Max)
 			details->Max = details->Values[i];
 	}
@@ -345,9 +343,7 @@ void StatsBox::ADDFLOATPLAYERWITHTYKE(wchar_t* name, float* value, float* tyke_v
 	for (int j = 0; j < num_values; j++, stat_value = (float*)((uint8_t*)stat_value + value_stride))
 	{
 		details->Values[j] = *stat_value;
-		details->Values[j] = details->Values[j] > -STAT_DETAILS_INF
-		                         ? details->Values[j] < STAT_DETAILS_INF ? details->Values[j] : STAT_DETAILS_INF
-		                         : -STAT_DETAILS_INF;
+		details->Values[j] = CLAMPED(details->Values[j], -STAT_DETAILS_INF, STAT_DETAILS_INF);
 		if (details->Values[j] > details->Max)
 			details->Max = details->Values[j];
 	}
@@ -442,9 +438,7 @@ void StatsBox::ADDFLOATSINGLE(wchar_t* name, float* value, int decimal_places, f
 	for (int i = 0; i < 1; i++, stat_value = (float*)((uint8_t*)stat_value + value_stride))
 	{
 		details->Values[i] = *stat_value;
-		details->Values[i] = details->Values[i] > -STAT_DETAILS_INF
-		                         ? details->Values[i] < STAT_DETAILS_INF ? details->Values[i] : STAT_DETAILS_INF
-		                         : -STAT_DETAILS_INF;
+		details->Values[i] = CLAMPED(details->Values[i], -STAT_DETAILS_INF, STAT_DETAILS_INF);
 		if (details->Values[i] > details->Max)
 			details->Max = details->Values[i];
 	}
