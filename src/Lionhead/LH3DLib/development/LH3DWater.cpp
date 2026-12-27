@@ -20,7 +20,7 @@
 #define LH3D_WATER_LINE_INDICES      6
 #define LH3D_WATER_SEA_RANGE         2000.0f
 #define LH3D_WATER_SEA_RANGE_TILLING 1800.0f
-#define LH3D_WATER_SEA_SCROLL        (-1.0f / 330.0f)
+#define LH3D_WATER_SEA_SCROLL        (-0.1f / 33.0f)
 #define LH3D_WATER_SEA_WAVE_LENGTH   0.90000004f
 #define LH3D_WATER_SEA_EPSILON       0.0001f
 #define LH3D_WATER_SEA_FAR_WAVES     (1.0f / 70.0f)
@@ -29,7 +29,7 @@
 #define LH3D_WATER_SEA_WAVE_RAMP     0.025f
 #define LH3D_WATER_SIMPLE_EXTENT     70000.0f
 #define LH3D_WATER_SIMPLE_TILING     50.0f
-#define LH3D_WATER_SIMPLE_SCROLL     (-1.0f / 330000.0f)
+#define LH3D_WATER_SIMPLE_SCROLL     (-0.0001f / 33.0f)
 
 static float g_w_max;
 static float g_w_min;
