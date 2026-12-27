@@ -112,9 +112,27 @@ public:
 			FreeBlocks[node] = size;
 		}
 	}
-	// BW1WCI inlined BW1MCI119 null
+	// BW1WCI inlined BW1MCI119 inlined
 	void AddBlock(unsigned char*& address, AllocationSizeMap::iterator& freeBlock,
-	              AllocationSizeMap::iterator& poolChunk);
+	              AllocationSizeMap::iterator& poolChunk)
+	{
+		if (freeBlock != FreeBlocks.end() && (unsigned char*)freeBlock->first <= address)
+		{
+			address += freeBlock->second;
+			Heap.LostInFragmentation += freeBlock->second;
+			freeBlock++;
+		}
+		else if (poolChunk != PoolChunks.end() && (unsigned char*)poolChunk->first <= address)
+		{
+			address += poolChunk->second;
+			PoolSpace += poolChunk->second;
+			poolChunk++;
+		}
+		else
+		{
+			AttemptSkipAsAllocated(address, Heap, 0);
+		}
+	}
 	// BW1WCI 00439830 BW1MCI119 013643a0
 	void AttemptSkipAsAllocated(unsigned char*& address, AllocedObjs& stats, unsigned long block_size);
 	// BW1WCI 004399b0 BW1MCI119 011dc180
@@ -141,9 +159,15 @@ public:
 		AllocedObjs() : Allocated(0), LostInFragmentation(0), ControlStructures(0), Unidentified(0) {}
 	};
 
-	// BW1WCI inlined BW1MCI119 null
+	// BW1WCI inlined BW1MCI119 inlined
 	void MarkFreeBlocks(std::vector<Accumulator>& freeBlocks, LHPool* pool, unsigned char* first_block,
-	                    unsigned int block_size);
+	                    unsigned int block_size)
+	{
+		for (void** block = (void**)pool->FreeHead; block != NULL; block = (void**)*block)
+		{
+			freeBlocks[((unsigned char*)block - first_block) / block_size].Bytes = block_size;
+		}
+	}
 
 	AllocedObjs       Heap;
 	AllocedObjs       Pools;
@@ -151,36 +175,6 @@ public:
 	AllocationSizeMap PoolChunks;
 	AllocationSizeMap FreeBlocks;
 };
-
-inline void HeapDiagnosticLogger::MarkFreeBlocks(std::vector<Accumulator>& freeBlocks, LHPool* pool,
-                                                 unsigned char* first_block, unsigned int block_size)
-{
-	for (void** block = (void**)pool->FreeHead; block != NULL; block = (void**)*block)
-	{
-		freeBlocks[((unsigned char*)block - first_block) / block_size].Bytes = block_size;
-	}
-}
-
-inline void HeapDiagnosticLogger::AddBlock(unsigned char*& address, AllocationSizeMap::iterator& freeBlock,
-                                           AllocationSizeMap::iterator& poolChunk)
-{
-	if (freeBlock != FreeBlocks.end() && (unsigned char*)freeBlock->first <= address)
-	{
-		address += freeBlock->second;
-		Heap.LostInFragmentation += freeBlock->second;
-		freeBlock++;
-	}
-	else if (poolChunk != PoolChunks.end() && (unsigned char*)poolChunk->first <= address)
-	{
-		address += poolChunk->second;
-		PoolSpace += poolChunk->second;
-		poolChunk++;
-	}
-	else
-	{
-		AttemptSkipAsAllocated(address, Heap, 0);
-	}
-}
 
 class LastAllocationData : public AllocationList
 {
