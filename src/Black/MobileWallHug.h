@@ -266,16 +266,16 @@ template <bool clockwise> struct MobileWallHug_InCircleStuff
 		if (clockwise)
 		{
 			mwh->InitStepsXZSetAngle((mwh->GameAngle -
-			                          (uint16_t)(speed / mwh->circle_hug_info.GetObjectPtr()->radius * 2048.0f /
-			                                     (2.0f * 3.1415927f) / ((float)0x10000 / 10.0f)) -
+			                          (uint16_t)(speed / mwh->circle_hug_info.GetObjectPtr()->radius /
+			                                     (2.0f * 3.1415927f / 2048.0f) / ((float)0x10000 / 10.0f)) -
 			                          1) &
 			                         0x7ff);
 		}
 		else
 		{
 			mwh->InitStepsXZSetAngle((mwh->GameAngle +
-			                          (uint16_t)(speed / mwh->circle_hug_info.GetObjectPtr()->radius * 2048.0f /
-			                                     (2.0f * 3.1415927f) / ((float)0x10000 / 10.0f)) +
+			                          (uint16_t)(speed / mwh->circle_hug_info.GetObjectPtr()->radius /
+			                                     (2.0f * 3.1415927f / 2048.0f) / ((float)0x10000 / 10.0f)) +
 			                          1) &
 			                         0x7ff);
 		}
@@ -285,7 +285,11 @@ template <bool clockwise> struct MobileWallHug_InCircleStuff
 		{
 			MoveToCircleHugCircleSquareSweep(mwh, next);
 		}
-		if (mwh->circle_hug_info.TurnsToObj != 0xff && mwh->circle_hug_info.TurnsToObj-- == 0)
+		if (mwh->circle_hug_info.TurnsToObj == 0xff)
+		{
+			return mwh->MoveMapObject(next);
+		}
+		if (mwh->circle_hug_info.TurnsToObj-- == 0)
 		{
 			MoveToCircleHugCircleSquareSweep(mwh, next);
 			return mwh->MoveMapObject(next);
