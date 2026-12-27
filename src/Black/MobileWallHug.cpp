@@ -2098,7 +2098,7 @@ void MobileWallHug::ProcessRemoveFromMap(MultiMapFixed* map_fixed)
 			}
 		}
 	}
-	for (std::set<MultiMapFixed*>::iterator it = processed.begin(); it != processed.end(); ++it)
+	for (std::set<MultiMapFixed*>::iterator it = processed.begin(); it != processed.end(); it++)
 	{
 		for (CollideObjIterator obj((*it)); obj.IsValid(); obj.Next())
 		{
@@ -2107,7 +2107,7 @@ void MobileWallHug::ProcessRemoveFromMap(MultiMapFixed* map_fixed)
 			if (found != g_CircleHugStateInfo.ObjToMwh.end())
 			{
 				for (std::set<MobileWallHug*>::iterator mwh = (*found).second.begin(); mwh != (*found).second.end();
-				     ++mwh)
+				     mwh++)
 				{
 					MobileWallHug* hugger = *mwh;
 					hugger->circle_hug_info.EntryDistance = 0xffff;
