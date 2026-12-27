@@ -233,7 +233,7 @@ public:
 				count--;
 				delete node;
 				if (only_first)
-					break;
+					return;
 			}
 			else
 			{
