@@ -16,9 +16,7 @@
 #include <chlasm/HelpTextEnums.h> /* For HELP_TEXT_* */
 #include <Lionhead/LH3DLib/development/LH3DAtmos.h>
 
-#ifndef VERSION_BW1W100
 #include "ColourConstants.h" /* For White */
-#endif
 #include "FrontEnd.h"
 #include "Game.h"
 #include "gatheringinterface.h"
@@ -321,7 +319,6 @@ uint16_t LHInetWeather::GetLocationCount()
 	return Locations.count;
 }
 
-#ifndef VERSION_BW1W100
 LH_RETURN LHInetWeather::CheckInternetConnection()
 {
 	short         connected;
@@ -374,7 +371,6 @@ LH_RETURN LHInetWeather::CheckInternetConnection()
 	}
 	return LH_FAIL;
 }
-#endif
 
 LH_RETURN LHInetWeather::DecodeUserLocation(LHInetWeatherLocation& location)
 {
@@ -440,12 +436,12 @@ LH_RETURN LHInetWeather::DecodeUserLocation(LHInetWeatherLocation& location)
 	return LH_OK;
 }
 
-#ifndef VERSION_BW1W100
 LH_RETURN LHInetWeather::GetDocument(char* request, unsigned long* size, char** document)
 {
 	return LH_FAIL;
 }
 
+#ifndef VERSION_BW1W100
 LH_RETURN LHInetWeather::SendRequest(char* request, unsigned long* size, char** document)
 {
 	return Offline == true ? LH_OK : LH_FAIL;
@@ -503,7 +499,6 @@ LH_RETURN LHInetWeather::GetLocationDataForUser(char* user_name, char* password,
 	return result;
 }
 
-#ifndef VERSION_BW1W100
 LH_RETURN LHInetWeather::QueryWeatherByLocation(LHInetWeatherLocation& location)
 {
 	if (Offline == true)
@@ -536,7 +531,6 @@ LH_RETURN LHInetWeather::QueryWeatherByLocation(LHInetWeatherLocation& location)
 	}
 	return DecodeWeatherData(location);
 }
-#endif
 
 LH_RETURN LHInetWeather::QueryWeather(LHInetWeatherLocation& location)
 {
@@ -1063,7 +1057,7 @@ void LHInetWeather::ProcessWeather()
 					AddIncomingText(INCOMINGTEXTTYPE_WEATHER, LHSPrintfW(L"%s %s", helpText, CHAR2WCHAR(text)));
 				if (bubble != NULL)
 				{
-					bubble->Weather = GetWeatherBubbleIcon(CurrentLocation.WeatherType);
+					bubble->Weather = GetWeatherBubbleIcon(CurrentLocation.GetWeatherType());
 				}
 			}
 			else
