@@ -338,6 +338,14 @@ void Workshop::RemoveScaffold(Scaffold* scaffold)
 	}
 }
 
+#ifndef VERSION_BW1W100
+void Workshop::FreeScaffoldSlot(unsigned long index)
+{
+	if (index < ARRAY_SIZE(ScaffoldSlots))
+		ScaffoldSlots[index] = WORKSHOP_SCAFFOLD_SLOT_EMPTY;
+}
+#endif
+
 uint32_t Workshop::AddResource(RESOURCE_TYPE type, uint32_t amount, GInterfaceStatus* status, bool poisoned,
                                const MapCoords* coords, int from_other_player)
 {
