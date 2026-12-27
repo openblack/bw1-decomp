@@ -1110,47 +1110,40 @@ void LandBlock::ComputeInfo()
 		switch (corner)
 		{
 		case 0:
-			point.x = bounds.centre.x + bounds.size.x;
-			point.y = bounds.centre.y + bounds.size.y;
-			point.z = bounds.centre.z + bounds.size.z;
+			point.Set(bounds.centre.x + bounds.size.x, bounds.centre.y + bounds.size.y,
+			          bounds.centre.z + bounds.size.z);
 			break;
 		case 1:
-			point.x = bounds.centre.x - bounds.size.x;
-			point.y = bounds.centre.y + bounds.size.y;
-			point.z = bounds.centre.z + bounds.size.z;
+			point.Set(bounds.centre.x - bounds.size.x, bounds.centre.y + bounds.size.y,
+			          bounds.centre.z + bounds.size.z);
 			break;
 		case 2:
-			point.x = bounds.centre.x + bounds.size.x;
-			point.y = bounds.centre.y + bounds.size.y;
-			point.z = bounds.centre.z - bounds.size.z;
+			point.Set(bounds.centre.x + bounds.size.x, bounds.centre.y + bounds.size.y,
+			          bounds.centre.z - bounds.size.z);
 			break;
 		case 3:
-			point.x = bounds.centre.x + bounds.size.x;
-			point.y = bounds.centre.y - bounds.size.y;
-			point.z = bounds.centre.z + bounds.size.z;
+			point.Set(bounds.centre.x + bounds.size.x, bounds.centre.y - bounds.size.y,
+			          bounds.centre.z + bounds.size.z);
 			break;
 		case 4:
-			point.x = bounds.centre.x - bounds.size.x;
-			point.y = bounds.centre.y + bounds.size.y;
-			point.z = bounds.centre.z - bounds.size.z;
+			point.Set(bounds.centre.x - bounds.size.x, bounds.centre.y + bounds.size.y,
+			          bounds.centre.z - bounds.size.z);
 			break;
 		case 5:
-			point.x = bounds.centre.x + bounds.size.x;
-			point.y = bounds.centre.y - bounds.size.y;
-			point.z = bounds.centre.z - bounds.size.z;
+			point.Set(bounds.centre.x + bounds.size.x, bounds.centre.y - bounds.size.y,
+			          bounds.centre.z - bounds.size.z);
 			break;
 		case 6:
-			point.x = bounds.centre.x - bounds.size.x;
-			point.y = bounds.centre.y - bounds.size.y;
-			point.z = bounds.centre.z - bounds.size.z;
+			point.Set(bounds.centre.x - bounds.size.x, bounds.centre.y - bounds.size.y,
+			          bounds.centre.z - bounds.size.z);
 			break;
 		default:
-			point.x = bounds.centre.x - bounds.size.x;
-			point.y = bounds.centre.y - bounds.size.y;
-			point.z = bounds.centre.z + bounds.size.z;
+			point.Set(bounds.centre.x - bounds.size.x, bounds.centre.y - bounds.size.y,
+			          bounds.centre.z + bounds.size.z);
 			break;
 		}
-		LHPoint clip = LH3DTech::g_world_to_clipping * point;
+		LHPoint clip = point;
+		LH3DTech::g_world_to_clipping.TransformPoint(clip);
 		if (clip.z < LH3DTech::g_info_transform.NearClip)
 		{
 			outsideNear |= bit;
