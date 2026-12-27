@@ -236,10 +236,7 @@ void Scaffold::SetPhantomMeshAndPosition()
 		return;
 	MultiMapFixed* building = building_site->GetBuilding();
 	HandObject->SetMesh(LH3DMesh::GetPackedMesh(building->info->GetMesh()), NULL, NULL);
-	MapCoords pos = building->Pos;
-	float     scale = building->GetScale();
-	float     yAngle = building->GetYAngle();
-	SetPositionOnMap(HandObject, pos, yAngle, scale);
+	SetPositionOnMap(HandObject, MapCoords(building->Pos), building->GetYAngle(), building->GetScale());
 	HandObject->UpdateMelting();
 }
 

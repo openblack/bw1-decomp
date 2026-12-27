@@ -6417,6 +6417,8 @@
 0x006ECB8B padding_bytes d809dec1c3  # Scaffold
 0x006ECBE3 padding_bytes d80db4f38a00d91d786be100c3  # Scaffold
 0x006ED142 padding_bytes 005ec39090909090b811000000c3  # Scaffold
+0x006ED794 jmp_run 0x006ED566  # Scaffold
+0x006EEB28 copy_run 0x006EE6B1  # Scaffold
 0x006EF368 padding_bytes f40000005ec20400  # Scaffold
 0x006EF472 padding_bytes c40cc20400909090b8e9d6ffffff  # Scaffold
 0x006EF9BB jmp_run 0x006EF815  # Script
