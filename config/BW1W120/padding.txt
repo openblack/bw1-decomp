@@ -986,6 +986,13 @@
 0x0064A78B call_rel32 0x004017F9  # Player
 0x0064AFAB call_rel32 0x004017F9  # Player
 0x0064D12B call_rel32 0x004017F9  # Player
+0x00658FEB call_rel32 0x004017F9  # PlayerComputerCreature
+0x0065906B call_rel32 0x004017F9  # PlayerComputerCreature
+0x0065909B call_rel32 0x004017F9  # PlayerComputerCreature
+0x006590CB call_rel32 0x004017F9  # PlayerComputerCreature
+0x006590FB call_rel32 0x004017F9  # PlayerComputerCreature
+0x0065958B call_rel32 0x004017F9  # PlayerComputerCreature
+0x0065C7AB call_rel32 0x004017F9  # PlayerComputerCreature
 0x0065D3BB call_rel32 0x004017F9  # PlayerComputerFind
 0x006659FB call_rel32 0x004017F9  # PlayerComputerSpell
 0x00665B5B call_rel32 0x004017F9  # PlayerComputerSpell
