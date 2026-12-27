@@ -135,7 +135,9 @@
 #include "PlannedFeature.h"
 #include "PlannedMultiMapFixed.h"
 #ifdef VERSION_BW1WCI
+#include "Dolphin.h"
 #include "PlannedSpellDispenser.h"
+#include "SpotVisualAlex.h"
 #endif
 #include "PlannedTownCentre.h"
 #include "PlannedTownCitadelHeart.h"
@@ -220,7 +222,7 @@
 #define ORIGINAL_LINE(line) ((line) - ((line) < 440 ? 2 : (line) < 1654 ? 6 : 23))
 #elif defined(VERSION_BW1WCI)
 #undef ORIGINAL_LINE
-#define ORIGINAL_LINE(line) ((line) + ((line) < 666 ? 4 : (line) < 1363 ? 6 : (line) < 1364 ? 44 : 47))
+#define ORIGINAL_LINE(line) ((line) + ((line) < 666 ? 4 : 6))
 #endif
 
 #define LOAD_SAVE_BOX_HALF_HEIGHT   30
@@ -294,17 +296,11 @@ void LoadSaveBox(wchar_t* text, bool finished)
 		SetupThing::DrawBox(width - edge, top, width, bottom, 0xff404040, 0xff202020, 0xff202020, 0xff404040, 0, 0);
 		SetupThing::DrawLine(-1, top, width, top, 0xf0f0f0f0, 0, 0.0f, 100.0f);
 		SetupThing::DrawLine(-1, bottom, width, bottom, 0xf0f0f0f0, 0, 0.0f, 100.0f);
-		LH3DColor color;
-		color.b = 0;
-		color.g = 0;
-		color.r = 0;
-		color.a = 0xff;
-		SetupThing::DrawTextWrap(101, 201, 701, 401, 401, true, text, GetBigTextSize(), &color, true, false);
-		color.b = 0xff;
-		color.g = 0xff;
-		color.r = 0xff;
-		color.a = 0xff;
-		SetupThing::DrawTextWrap(100, 200, 700, 400, 400, true, text, GetBigTextSize(), &color, true, false);
+		SetupThing::DrawTextWrap(101, 201, 701, 401, 401, true, text, GetBigTextSize(), &LH3DColor(0, 0, 0), true,
+		                         false);
+		SetupThing::DrawTextWrap(100, 200, 700, 400, 400, true, text, GetBigTextSize(),
+		                         &LH3DColor(LH3D_COLOR_CHANNEL_MAX, LH3D_COLOR_CHANNEL_MAX, LH3D_COLOR_CHANNEL_MAX),
+		                         true, false);
 		LH3DRender::FinishFrame();
 		LHSys.screen.Flip(true);
 	}
@@ -1138,9 +1134,22 @@ void GameOSFile::LoadInstance(GameThing** out_thing)
 		thing = NEW(1361) MissionaryControl;
 		break;
 #ifdef VERSION_BW1WCI
-	case GAME_THING_TYPE_PLANNED_SPELL_DISPENSER:
-		thing = NEW(1363) PlannedSpellDispenser;
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) (line)
+	case GAME_THING_TYPE_DOLPHIN:
+		thing = NEW(1383) Dolphin;
 		break;
+	case GAME_THING_TYPE_FENCE_VIS:
+		thing = NEW(1399) FenceVis;
+		break;
+	case GAME_THING_TYPE_HULA_HOOP_VIS:
+		thing = NEW(1403) HulaHoopVis;
+		break;
+	case GAME_THING_TYPE_PLANNED_SPELL_DISPENSER:
+		thing = NEW(1407) PlannedSpellDispenser;
+		break;
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 47)
 #endif
 	case GAME_THING_TYPE_ATOM_CORE:
 		thing = NEW(1364) AtomCore;
