@@ -1,4 +1,4 @@
-#include "MapCoordsMeters.h" /* For MetresPerMapCell, ahead of GameTimeConstants.h's constants in .rdata */
+#include "MapCoordsMeters.h"
 #include "GameTimeConstants.h"
 #include "Villager.h"
 
@@ -310,9 +310,9 @@ float Villager::FootballAttackerShootPriority(Football* football)
 	long      angle = GUtils::GetAngleFromXZ(Pos, goalPos);
 	MapCoords centre = football->GetGoalPosition(football->IsPlayerOnHomeTeam(this) == false);
 	uint32_t  diff = labs(angle - GUtils::GetAngleFromXZ(centre, goalPos));
-	if (diff > 0x400)
+	if (diff > GAME_ANGLE_HALF_TURN)
 	{
-		diff = 0x800 - diff;
+		diff = GAME_ANGLE_FULL_TURN - diff;
 	}
 	float alignment = 1.0f - (float)(diff >> 11);
 	CLAMP(alignment, 0.1f, 1.0f);
@@ -949,7 +949,7 @@ bool32_t Villager::ArrivedAtPutDownBallForDeadBallEnd()
 	}
 #endif
 	StartMoveToObject(ball, VILLAGER_STATE_ARRIVED_AT_PICK_UP_BALL_FOR_DEAD_BALL);
-	football->SetPlayState(Football::FOOTBALL_STATES_1);
+	football->SetPlayState(Football::FOOTBALL_STATES_IN_PLAY);
 	return true;
 }
 
