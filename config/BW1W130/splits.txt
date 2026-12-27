@@ -1893,7 +1893,7 @@ Black/Lobbybox.cpp:
 	.text       start:0x005F8C50 end:0x005FC230
 	.rdata      start:0x00959454 end:0x00959480
 	.CRT$XCU    start:0x00A46E4C end:0x00A46E58 align:4
-	.data       start:0x00C74624 end:0x00C746B8
+	.data       start:0x00C74624 end:0x00C746B6
 	.bss        start:0x00DB2AC4 end:0x00DB2AD0
 
 Black/LocalBase.cpp:
