@@ -220,7 +220,7 @@ inline void __fastcall TransformVector(const LHMatrix& matrix, LHPoint& result, 
 
 // Inliner IL size: 156
 // BW1W120 inlined BW1M119 inlined
-inline void __fastcall InverseTransformVector(const LHMatrix& matrix, LHPoint& result, const LHPoint& vector)
+inline void __fastcall InverseTransformVector(LHPoint& result, const LHPoint& vector, const LHMatrix& matrix)
 {
 	result.x = vector.x * matrix.m[0] + vector.y * matrix.m[1] + vector.z * matrix.m[2];
 	result.y = vector.x * matrix.m[3] + vector.y * matrix.m[4] + vector.z * matrix.m[5];

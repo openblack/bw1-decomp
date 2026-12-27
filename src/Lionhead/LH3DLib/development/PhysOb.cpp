@@ -749,7 +749,7 @@ int PhysOb::UpdateMotion()
 	AngularVelocity += TotalTorque * PHYS_OB_TIME_STEP;
 	AngularVelocity *= RotDamp;
 	LHPoint local;
-	InverseTransformVector(Matrix, local, AngularVelocity);
+	InverseTransformVector(local, AngularVelocity, Matrix);
 	LHPoint spin;
 	TransformVector(InverseInertiaTensor, spin, local);
 	float spinSq = spin.GetNormeSq();
