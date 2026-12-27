@@ -56,6 +56,10 @@ static const float UVTextureScale = 1.0f / 256.0f;
 #include "Global.h"
 #include "Interface.h"
 #include "InterfaceStatus.h"
+#ifdef VERSION_BW1WCI
+#include "Joypad.h"
+#include "Script.h"
+#endif
 #include "Living.h"
 #include "MagicHand.h"
 #include "MobileObject.h"
@@ -256,7 +260,7 @@ static inline void SetPositionOnLand(Game3DObject* object, const MapCoords& coor
 {
 	LHPoint point;
 	GLandscape::ConvertAbsoluteMapCoordToLandscapePoint(coords, point);
-	point.y += LH3DIsland::GetAltitudeAndSetColorSpecular(coords, &object->color, &object->specular);
+	point.y = point.y + LH3DIsland::GetAltitudeAndSetColorSpecular(coords, &object->color, &object->specular);
 	object->LH3DObject::SetPosition(point, y_angle, scale);
 	object->AddForDrawing(owner);
 }
@@ -491,6 +495,13 @@ void Object::CheckSounds(const LH3DAnim* anim, long start_frame, long end_frame)
 			if (event->Sound == ANIM_SOUND_EVENT_BANTER_AT_HOME || event->Sound == ANIM_SOUND_EVENT_BANTER_1 ||
 			    event->Sound == ANIM_SOUND_EVENT_BANTER_2)
 			{
+#ifdef VERSION_BW1WCI
+				HelpSystem* help = GGame::g_game->help_system;
+				if (help == NULL || (help->WideScreen && help->GetWideScreenControl()))
+				{
+					continue;
+				}
+#endif
 				if (event->Sound == ANIM_SOUND_EVENT_BANTER_AT_HOME)
 				{
 					if (IsVillager(NULL))
@@ -515,7 +526,11 @@ void Object::CheckSounds(const LH3DAnim* anim, long start_frame, long end_frame)
 					HelpSystem* help = GGame::g_game->help_system;
 					if (help != NULL && help->WideScreen && help->GetWideScreenControl())
 					{
+#ifdef VERSION_BW1WCI
+						continue;
+#else
 						return;
+#endif
 					}
 				}
 				if (((LH3DAnim*)anim)->GetIndexInCache() == ANM_P_THROWN)
@@ -536,7 +551,11 @@ void Object::CheckSounds(const LH3DAnim* anim, long start_frame, long end_frame)
 							GGlobal::Global.audio->GetBank(AUDIO_SFX_BANK_TYPE_EDITOR), 1, 0.0f, 0.0f);
 					}
 				}
+#ifdef VERSION_BW1WCI
+				else if (GGame::g_game->script->PlayVillagerSounds || !IsVillager(NULL))
+#else
 				else
+#endif
 				{
 					GGlobal::Global.audio->SamplePlayAnimEffect(
 						this, distance, sound, event->Variation,
@@ -994,6 +1013,9 @@ void Creature::Draw()
 	{
 		smoke->AddDrawing();
 	}
+#ifdef VERSION_BW1WCI
+	g_joypad.Draw();
+#endif
 }
 
 void Rock::Draw()
@@ -1864,7 +1886,8 @@ void Living::PreDrawScale(float scale)
 	    !(Game3dObject->GetCurrentAnim()->Flags & LH3D_ANIM_FLAG_TIME_BASED))
 #endif
 	{
-		float distance = (float)(speed * GGame::g_game->RenderTimeInc) / (GetScale() * LIVING_SPEED_DISTANCE_SCALE);
+		float distance =
+			(float)(GetSpeed() * GGame::g_game->RenderTimeInc) / (GetScale() * LIVING_SPEED_DISTANCE_SCALE);
 		Game3dObject->SetCurrentCycleTime(
 			MoveAnimByDist(Game3dObject->GetCurrentAnim(), Game3dObject->GetCurrentCycleTime(), distance));
 		LHPoint oldPos;
@@ -2038,11 +2061,22 @@ void Villager::Draw()
 			rate = rate * (2.0f * (fabs(diff) / HALF_PI_F));
 		}
 		float step = (int)LH3DTech::g_game_time_inc * rate;
+#ifdef VERSION_BW1WCI
+		if (Game3dObject == NULL || fabs(diff) < step || Game3dObject->GetDontDraw())
+#else
 		if (Game3dObject == NULL || fabs(diff) < step)
+#endif
 		{
 			DrawYAngle = GetYAngle();
 			DrawScale(GetScale());
+#ifdef VERSION_BW1WCI
+			if (!Game3dObject->GetDontDraw())
+			{
+				DrawCarriedObject();
+			}
+#else
 			DrawCarriedObject();
+#endif
 		}
 		else
 		{
