@@ -139,7 +139,7 @@ inline CircleHugStateInfoT::performance CircleHugStateInfoT::evaluate(MobileWall
 	villager->goal = mwh->goal;
 	villager->step.Init(mwh->step.x, mwh->step.z, mwh->step.altitude);
 	villager->GameAngle = mwh->GameAngle;
-	villager->SetSpeed(mwh->speed * 4, true);
+	villager->SetSpeed(mwh->GetSpeed() * 4, true);
 
 	performance result;
 	if (swapped)
