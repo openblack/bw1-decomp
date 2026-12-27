@@ -3433,7 +3433,7 @@ Black/ViscousLiquid.cpp:
 	.rdata$r    start:0x00A2A900 end:0x00A2A964
 	.CRT$XCU    start:0x00A37338 end:0x00A37340 align:4
 	.data       start:0x00C97D78 end:0x00C97DA8
-	.bss        start:0x00E53D80 end:0x00E53D94
+	.bss        start:0x00E53D80 end:0x00E53D90
 
 Black/VortexSave.cpp:
 	.text       start:0x0078BBD0 end:0x0078C400
@@ -3457,7 +3457,7 @@ Black/Weather.cpp:
 	.rdata$r    start:0x00A2AA10 end:0x00A2AB14
 	.CRT$XCU    start:0x00A37340 end:0x00A3734C align:4
 	.data       start:0x00C97E54 end:0x00C98088
-	.bss        start:0x00E53D94 end:0x00E544C8
+	.bss        start:0x00E53D90 end:0x00E544C4
 
 Black/WeatherRain.cpp:
 	.text       start:0x0078FEC0 end:0x007900F0
