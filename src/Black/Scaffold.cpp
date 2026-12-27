@@ -24,6 +24,7 @@
 #include "Game.h"
 #include "Game3DObject.h"
 #include "GameOSFile.h"
+#include "GameReturns.h"
 #include "Global.h"
 #include "AbodeInfo.h"
 #include "InterfaceStatus.h"
@@ -33,7 +34,6 @@
 #include "PhysicsObject.h"
 #include "Player.h"
 #include "Town.h"
-#include "TownInline.h"
 #include "Workshop.h"
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>
 #include <chlasm/LHSample.h>
@@ -343,7 +343,8 @@ bool32_t Scaffold::CheckPosForTownBuild(Town* town)
 	}
 	if (GetTown() != NULL)
 	{
-		GAbodeInfo* townCentreInfo = GAbodeInfo::Find(GetTown()->GetTribeType(), ABODE_NUMBER_TOWN_CENTRE);
+		TRIBE_TYPE  tribeType = GetTown()->tribe_type;
+		GAbodeInfo* townCentreInfo = GAbodeInfo::Find(tribeType, ABODE_NUMBER_TOWN_CENTRE);
 		if (townCentreInfo->ScaffoldsRequired > 0 && townCentreInfo->ScaffoldsRequired <= value)
 		{
 			Game3DObject* mesh = townCentreInfo->GetTemporaryMesh();
@@ -510,9 +511,9 @@ bool32_t Scaffold::BuildBuilding(GPlayer* player, bool32_t destroy_things_in_way
 			if (GetTown() == NULL)
 				return false;
 #ifdef VERSION_BW1W100
-			town = NEW(525) Town(Pos, GTownInfo::GetInfo(), player, GetTown()->GetTribeType(), NULL, FLOCK_MAGIC);
+			town = NEW(525) Town(Pos, GTownInfo::GetInfo(), player, GetTown()->tribe_type, NULL, FLOCK_MAGIC);
 #else
-			town = NEW(525) Town(Pos, GTownInfo::GetInfo(), player, GetTown()->GetTribeType(), NULL, FLOCK_MAGIC, true);
+			town = NEW(525) Town(Pos, GTownInfo::GetInfo(), player, GetTown()->tribe_type, NULL, FLOCK_MAGIC, true);
 #endif
 			town->AssignForestsToTown();
 			town->GiveTownAllOtherTownsSpells(GetTown());
@@ -717,11 +718,11 @@ uint32_t Scaffold::ApplyThisToObject(GInterfaceStatus* status, Object* target, G
 		if (spotVisual != NULL)
 			spotVisual->SetPlayer(status->GetPlayer());
 		status->GetInterface()->StartImmersion(IMMERSION_EFFECT_TYPE_COMMAND_SUCCESS, IMM_EFFECT_DONT_CHANGE);
-		return 1;
+		return GAME_RETURNS_KEEP_IN_HAND;
 	}
 	if (target->IsStoragePit(NULL) && target->DeleteObjectAndTakeResource(this, status))
-		return 3;
-	return 0;
+		return GAME_RETURNS_RESOURCE_TAKEN;
+	return GAME_RETURNS_NONE;
 }
 
 void Scaffold::Combine(Scaffold* other)
@@ -945,7 +946,7 @@ void Scaffold::Draw()
 		uint32_t alpha = color >> 24;
 		alpha = alpha / (building_site->GetBuilding()->GetPercentBuilt() * SCAFFOLD_PHANTOM_FADE_RATE +
 		                 SCAFFOLD_PHANTOM_ALPHA_DIVISOR);
-		color = (color & 0xFFFFFF) | (alpha << 24);
+		color = (color & LH3D_COLOR_RGB_MASK) | (alpha << 24);
 		HandObject->SetColorSpecular(color, specular);
 		LH3DRender::g_alpha_ref = SCAFFOLD_PHANTOM_ALPHA_REF;
 		LH3DRender::g_b_active_g_alpha_ref = true;
