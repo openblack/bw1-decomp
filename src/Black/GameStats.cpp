@@ -43,6 +43,9 @@ const float BeliefStatsScale = 1000.0f;
 #if defined(VERSION_BW1W130)
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) + ((line) < 1680 ? 16 : (line) == 1680 ? 17 : 22))
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 30)
 #endif
 
 const uint32_t   GameStats::UpdateInterval = 10;
@@ -300,7 +303,11 @@ uint32_t GameStats::GetTotalWonders()
 
 float GameStats::GetAlignmentChange()
 {
+#ifdef VERSION_BW1WCI
+	return (GetPlayer()->GetAlignmentValue() - StartAlignment) * 1000.0f;
+#else
 	return GetPlayer()->GetAlignmentValue() - StartAlignment;
+#endif
 }
 
 float GameStats::GetFinalTotalBelief()
@@ -319,21 +326,47 @@ float GameStats::GetFinalAreaOfInfluence()
 	return GetPlayer()->InfluencePower;
 }
 
+#ifdef VERSION_BW1WCI
+Creature* GameStats::GetCreatureOrTyke()
+{
+	Creature* creature = GetPlayer()->GetCreature();
+	if (creature != NULL && FillingInConfinedCreature)
+	{
+		return creature->ConfinedCreatures.GetHead();
+	}
+	return creature;
+}
+#endif
+
 float GameStats::GetCreatureGrowth()
 {
+#ifdef VERSION_BW1WCI
+	if (GetPlayer() != NULL && GetCreatureOrTyke() != NULL && StartCreatureSize > 0.0f)
+	{
+		return GetCreatureOrTyke()->GetSize() / StartCreatureSize - 1.0f;
+	}
+#else
 	if (GetPlayer() != NULL && GetPlayer()->GetCreature() != NULL && StartCreatureSize > 0.0f)
 	{
 		return GetPlayer()->GetCreature()->GetSize() / StartCreatureSize - 1.0f;
 	}
+#endif
 	return 0.0f;
 }
 
 float GameStats::GetCreatureAlignmentChange()
 {
+#ifdef VERSION_BW1WCI
+	if (GetPlayer() != NULL && GetCreatureOrTyke() != NULL)
+	{
+		return (GetCreatureOrTyke()->GetAlignment()->GetValue() - StartCreatureAlignment) * 1000.0f;
+	}
+#else
 	if (GetPlayer() != NULL && GetPlayer()->GetCreature() != NULL)
 	{
 		return GetPlayer()->GetCreature()->alignment->Value - StartCreatureAlignment;
 	}
+#endif
 	return 0.0f;
 }
 
@@ -432,7 +465,11 @@ uint32_t GameStats::GetNumFightSteps()
 
 uint32_t GameStats::GetCreatureAge()
 {
+#ifdef VERSION_BW1WCI
+	Creature* creature = GetCreatureOrTyke();
+#else
 	Creature* creature = GetPlayer()->GetCreature();
+#endif
 	if (creature != NULL)
 	{
 		return creature->GetAge();
@@ -442,7 +479,11 @@ uint32_t GameStats::GetCreatureAge()
 
 float GameStats::GetCreatureAlignment()
 {
+#ifdef VERSION_BW1WCI
+	Creature* creature = GetCreatureOrTyke();
+#else
 	Creature* creature = GetPlayer()->GetCreature();
+#endif
 	if (creature != NULL)
 	{
 		return creature->alignment->Value;
@@ -452,7 +493,11 @@ float GameStats::GetCreatureAlignment()
 
 uint32_t GameStats::GetCreatureNumPeopleKilled()
 {
+#ifdef VERSION_BW1WCI
+	Creature* creature = GetCreatureOrTyke();
+#else
 	Creature* creature = GetPlayer()->GetCreature();
+#endif
 	if (creature != NULL)
 	{
 		return creature->NumPeopleKilled;
@@ -462,7 +507,11 @@ uint32_t GameStats::GetCreatureNumPeopleKilled()
 
 uint32_t GameStats::GetCreatureNumAnimalsKilled()
 {
+#ifdef VERSION_BW1WCI
+	Creature* creature = GetCreatureOrTyke();
+#else
 	Creature* creature = GetPlayer()->GetCreature();
+#endif
 	if (creature != NULL)
 	{
 		return creature->NumAnimalsKilled;
@@ -472,7 +521,11 @@ uint32_t GameStats::GetCreatureNumAnimalsKilled()
 
 uint32_t GameStats::GetCreatureNumCreaturesKilled()
 {
+#ifdef VERSION_BW1WCI
+	Creature* creature = GetCreatureOrTyke();
+#else
 	Creature* creature = GetPlayer()->GetCreature();
+#endif
 	if (creature != NULL)
 	{
 		return creature->NumCreaturesKilled;
@@ -482,7 +535,11 @@ uint32_t GameStats::GetCreatureNumCreaturesKilled()
 
 uint32_t GameStats::GetCreatureNumBattlesFought()
 {
+#ifdef VERSION_BW1WCI
+	Creature* creature = GetCreatureOrTyke();
+#else
 	Creature* creature = GetPlayer()->GetCreature();
+#endif
 	if (creature != NULL)
 	{
 		return creature->NumBattlesFought;
@@ -492,7 +549,11 @@ uint32_t GameStats::GetCreatureNumBattlesFought()
 
 uint32_t GameStats::GetCreatureNumBattlesWon()
 {
+#ifdef VERSION_BW1WCI
+	Creature* creature = GetCreatureOrTyke();
+#else
 	Creature* creature = GetPlayer()->GetCreature();
+#endif
 	if (creature != NULL)
 	{
 		return creature->NumBattlesWon;
@@ -502,7 +563,11 @@ uint32_t GameStats::GetCreatureNumBattlesWon()
 
 float GameStats::GetCreatureDamage()
 {
+#ifdef VERSION_BW1WCI
+	Creature* creature = GetCreatureOrTyke();
+#else
 	Creature* creature = GetPlayer()->GetCreature();
+#endif
 	if (creature != NULL)
 	{
 		return (1.0f - creature->GetLife()) * 100.0f;
@@ -512,7 +577,11 @@ float GameStats::GetCreatureDamage()
 
 float GameStats::GetCreatureHunger()
 {
+#ifdef VERSION_BW1WCI
+	Creature* creature = GetCreatureOrTyke();
+#else
 	Creature* creature = GetPlayer()->GetCreature();
+#endif
 	if (creature != NULL)
 	{
 		return (1.0f - creature->physical->GetEnergy()) * 100.0f;
@@ -522,7 +591,11 @@ float GameStats::GetCreatureHunger()
 
 float GameStats::GetCreatureTiredness()
 {
+#ifdef VERSION_BW1WCI
+	Creature* creature = GetCreatureOrTyke();
+#else
 	Creature* creature = GetPlayer()->GetCreature();
+#endif
 	if (creature != NULL)
 	{
 		return creature->physical->GetExhaustion() * 100.0f;
@@ -532,7 +605,11 @@ float GameStats::GetCreatureTiredness()
 
 uint32_t GameStats::GetCreatureNumPoos()
 {
+#ifdef VERSION_BW1WCI
+	Creature* creature = GetCreatureOrTyke();
+#else
 	Creature* creature = GetPlayer()->GetCreature();
+#endif
 	if (creature != NULL)
 	{
 		return creature->NumPoos;
@@ -542,7 +619,11 @@ uint32_t GameStats::GetCreatureNumPoos()
 
 uint32_t GameStats::GetCreatureNumMushroomsEaten()
 {
+#ifdef VERSION_BW1WCI
+	Creature* creature = GetCreatureOrTyke();
+#else
 	Creature* creature = GetPlayer()->GetCreature();
+#endif
 	if (creature != NULL)
 	{
 		return creature->NumMushroomsEaten;
@@ -766,11 +847,31 @@ uint32_t GameStats::GetNumPlayersInGame()
 
 GameStatsPackage* GameStats::GetPackage()
 {
+#ifdef VERSION_BW1WCI
+	GameStatsPackage previous = Package;
+#endif
 	Package.SetToZero();
 	Package.NumPlayers = min(GetNumPlayersInGame(), 4);
 	for (uint32_t i = 0; i < 4; i++)
 	{
 		GGame::g_game->GetPlayer(i)->GetStats()->FillInGameStatsPerPlayer(Package.PerPlayer[i]);
+#ifdef VERSION_BW1WCI
+		Package.PlayerHasTyke[i] = false;
+		if (i < Package.NumPlayers && GGame::g_game->GetPlayer(i)->GetCreature() != NULL &&
+		    GGame::g_game->GetPlayer(i)->GetCreature()->ConfinedCreatures.count > 0)
+		{
+			Package.PlayerHasTyke[i] = true;
+			GGame::g_game->GetPlayer(i)->GetStats()->FillingInConfinedCreature = true;
+			GGame::g_game->GetPlayer(i)->GetStats()->FillInGameStatsPerPlayer(Package.TykePerPlayer[i]);
+			GGame::g_game->GetPlayer(i)->GetStats()->FillingInConfinedCreature = false;
+		}
+		if (GGame::g_game->GetPlayer(i)->GetStats()->KeepPreviousStats)
+		{
+			Package.PlayerHasTyke[i] = previous.PlayerHasTyke[i];
+			Package.PerPlayer[i] = previous.PerPlayer[i];
+			Package.TykePerPlayer[i] = previous.TykePerPlayer[i];
+		}
+#endif
 	}
 	AddToTotalLinesOfCodeExecuted();
 	Package.TotalLinesOfCodeExecuted = TotalLinesOfCodeExecuted;
@@ -811,6 +912,12 @@ static inline void CopyGraph(EverlastingGraph<float, 500, 50>& graph, GameStatsP
 void GameStats::FillInGameStatsPerPlayer(GameStatsPackage::GameStatsPerPlayer& stats)
 {
 	stats.Colour = GetPlayer()->GetPlayer3DColor();
+#ifdef VERSION_BW1WCI
+	if (FillingInConfinedCreature)
+	{
+		stats.Colour = LH3DColor(0xc8, 0xc8, 0xc8, LH3D_COLOR_OPAQUE);
+	}
+#endif
 	stats.TotalScore = 0.0f;
 	for (int k = 0; k < 4; k++)
 	{
@@ -933,8 +1040,14 @@ char* GameStats::GetDatabaseStatsString()
 void GameStatsPackage::SetToZero()
 {
 	NumPlayers = 0;
+#ifdef VERSION_BW1WCI
+	memset(TykePerPlayer, 0, sizeof(TykePerPlayer));
+#endif
 	for (int i = 0; i < 4; i++)
 	{
+#ifdef VERSION_BW1WCI
+		PlayerHasTyke[i] = false;
+#endif
 		GameStatsPerPlayer& stats = PerPlayer[i];
 		stats.Colour.a = 0xff;
 		stats.Colour.r = 0;
@@ -1928,13 +2041,20 @@ void GameStats::PlayerLostTheGame(GPlayer& player, int reason)
 		if (other != &player && !other->HasLost && other->type == PLAYER_TYPE_HUMAN)
 		{
 			lastOpponent = other;
-#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
 			if (player.type == PLAYER_TYPE_HUMAN || GGame::g_game->SkirmishGame)
 #else
 			if (player.type == PLAYER_TYPE_HUMAN)
 #endif
 			{
-				other->GetStats()->NumGodsDefeated++;
+				GameStats* stats = other->GetStats();
+				stats->NumGodsDefeated++;
+#ifdef VERSION_BW1WCI
+				if (stats->Player != NULL)
+				{
+					Package.PerPlayer[stats->Player->GetPlayerNumber()].NumGodsDefeated++;
+				}
+#endif
 			}
 		}
 	}
