@@ -2376,11 +2376,17 @@ Black/PlayerComputerInfo.cpp:
 	.bss        start:0x00DC93F8 end:0x00DCD074
 
 Black/PlayerComputerInterface.cpp:
-	.text       start:0x00678D40 end:0x0067A0D0
-	.rdata      start:0x0098B060 end:0x0098B06C
-	.CRT$XCU    start:0x00A36D1C end:0x00A36D28 align:4
+	.text       start:0x00678D40 end:0x00679A90
+	.rdata      start:0x0098B060 end:0x0098B064
+	.CRT$XCU    start:0x00A36D1C end:0x00A36D24 align:4
 	.data       start:0x00C726D0 end:0x00C72724
-	.bss        start:0x00DCD074 end:0x00DCD084
+	.bss        start:0x00DCD074 end:0x00DCD080
+
+Black/PlayerComputerPlayer.cpp:
+	.text       start:0x00679A90 end:0x0067A0D0
+	.rdata      start:0x0098B064 end:0x0098B06C
+	.CRT$XCU    start:0x00A36D24 end:0x00A36D28 align:4
+	.bss        start:0x00DCD080 end:0x00DCD084
 
 Black/PlayerComputerReact.cpp:
 	.text       start:0x0067A0D0 end:0x0067AB00
