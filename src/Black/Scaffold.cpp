@@ -10,7 +10,7 @@
 #include "FireEffect.h"
 #include "Flock.h"
 #include "Interface.h"
-#include "Map.h"
+#include "MapCellIteratorInline.h"
 #include "Rand.h"
 #include "Script.h"
 #include "Setup.h"
@@ -33,7 +33,7 @@
 #include "ParticleContainer.h"
 #include "PhysicsObject.h"
 #include "Player.h"
-#include "Town.h"
+#include "TownInline.h"
 #include "Workshop.h"
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>
 #include <chlasm/LHSample.h>
@@ -340,8 +340,7 @@ bool32_t Scaffold::CheckPosForTownBuild(Town* town)
 	}
 	if (GetTown() != NULL)
 	{
-		TRIBE_TYPE  tribeType = GetTown()->tribe_type;
-		GAbodeInfo* townCentreInfo = GAbodeInfo::Find(tribeType, ABODE_NUMBER_TOWN_CENTRE);
+		GAbodeInfo* townCentreInfo = GAbodeInfo::Find(GetTribeType(GetTown()), ABODE_NUMBER_TOWN_CENTRE);
 		if (townCentreInfo->ScaffoldsRequired > 0 && townCentreInfo->ScaffoldsRequired <= value)
 		{
 			Game3DObject* mesh = townCentreInfo->GetTemporaryMesh();
@@ -508,9 +507,9 @@ bool32_t Scaffold::BuildBuilding(GPlayer* player, bool32_t destroy_things_in_way
 			if (GetTown() == NULL)
 				return false;
 #ifdef VERSION_BW1W100
-			town = NEW(525) Town(Pos, GTownInfo::GetInfo(), player, GetTown()->tribe_type, NULL, FLOCK_MAGIC);
+			town = NEW(525) Town(Pos, GTownInfo::GetInfo(), player, GetTribeType(GetTown()), NULL, FLOCK_MAGIC);
 #else
-			town = NEW(525) Town(Pos, GTownInfo::GetInfo(), player, GetTown()->tribe_type, NULL, FLOCK_MAGIC, true);
+			town = NEW(525) Town(Pos, GTownInfo::GetInfo(), player, GetTribeType(GetTown()), NULL, FLOCK_MAGIC, true);
 #endif
 			town->AssignForestsToTown();
 			town->GiveTownAllOtherTownsSpells(GetTown());
@@ -1111,39 +1110,37 @@ void Scaffold::DestroyThingsInWay()
 	long spiralZ = 1;
 	for (int count = SCAFFOLD_DESTROY_SEARCH_CELLS; count != 0; count--)
 	{
-		for (MapCellIterator it = coords.GetFirstIterator(); it.object != NULL;
-		     it.object = it.object->GetMapChild(*it.cell), it.MoveToMobileObsIfNeededAndPoss())
+		for (MapCellIterator it = coords.GetFirstIterator(); it; it++)
 		{
-			bool32_t isAbode = it.object->IsAbode();
+			bool32_t isAbode = it->IsAbode();
 			float    limit = isAbode ? abodeRadius : radius;
-			Object*  thing = it.object;
-			if (Pos.GetDistance(thing->Pos) - thing->Get2DRadius() <= limit)
+			if (Pos.GetDistance(it->Pos) - it->Get2DRadius() <= limit)
 			{
-				if (!it->IsFixed() && it.object->CanBecomeAPhysicsObject() &&
+				if (!it->IsFixed() && it->CanBecomeAPhysicsObject() &&
 				    !(it->GameThingWithPos::Flags & GAME_THING_WITH_POS_FLAG_IMMOVABLE))
 				{
 					LHPoint edge = GetNearestEdgeOfObject(it);
 					edge -= Pos.Get3DPoint();
+					edge *= 2.0f;
 					edge.y = 0.5f;
-					edge.x *= 2.0f;
-					edge.z *= 2.0f;
-					LHPoint velocity;
-					float   longest = max(edge.x, edge.z);
-					velocity.x = edge.x / longest;
+					LHPoint velocity = edge;
+					float   x = velocity.X();
+					float   z = velocity.Z();
+					float   longest = max(x, z);
+					velocity.x = x / longest;
+					velocity.z = z / longest;
+					velocity *= 2.0f;
 					velocity.y = 0.2f;
-					velocity.z = edge.z / longest;
-					velocity.x *= 2.0f;
-					velocity.z *= 2.0f;
 					edge += Pos.Get3DPoint();
 					coords.Set(edge);
-					it.object->ActualMoveMapObject(coords);
-					it.object->InitialisePhysics(velocity, LHPoint(0.0f, 0.0f, 0.0f), NULL, true, NULL);
+					it->ActualMoveMapObject(coords);
+					it->InitialisePhysics(velocity, LHPoint(0.0f, 0.0f, 0.0f), NULL, true, NULL);
 				}
 				else
 				{
 					if (isAbode)
-						((MultiMapFixed*)it.object)->SetShouldNotBeAddedToPlanned(true);
-					it.object->ToBeDeleted(false);
+						((MultiMapFixed*)(Object*)it)->SetShouldNotBeAddedToPlanned(true);
+					it->ToBeDeleted(false);
 				}
 			}
 		}
