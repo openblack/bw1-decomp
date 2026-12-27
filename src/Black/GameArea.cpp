@@ -28,7 +28,7 @@ GameArea::~GameArea()
 void GameArea::Draw()
 {
 	LH3DColor color(0xcd, 0, 0xcd);
-	GUtils::Circle::DrawCircleOnMap(Pos, Radius, color, 0.5f, 1);
+	GUtils::Circle::DrawCircleOnMap(Pos, Radius, color, 0.5f, true);
 }
 #endif
 
