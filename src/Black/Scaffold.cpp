@@ -689,6 +689,7 @@ uint32_t Scaffold::ValidToApplyThisToObject(GInterfaceStatus* status, Object* ta
 
 uint32_t Scaffold::ApplyThisToObject(GInterfaceStatus* status, Object* target, GestureSystemPacketData* gesture)
 {
+	// BW1W120 00d95af8 BW1M119 016d462c
 	static int combineSoundVariation;
 	if (target->IsScaffold() && !target->IsInMagicHand() &&
 	    !(target->GameThingWithPos::Flags & GAME_THING_WITH_POS_FLAG_IN_CREATURE_HAND))
