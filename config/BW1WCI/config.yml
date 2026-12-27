@@ -1252,6 +1252,12 @@ add_relocations:
     type: x86_abs32
     target: '?Bans@BWGameSpy@@2PAY0CA@DA'
     addend: -0x20
+# CameraModeNew2Controller::ResetParams stops one past the last parameter.
+  - source: 0x00459A2F
+    type: x86_abs32
+    target: '?ParamTable@CameraModeNew2Controller@@2PAUCameraModeNew2Param@@A'
+    addend: 0x1CC
+
 # CarriedObject::Reset: loop bound one past the end of Objects (dtk reads it as the next address).
   - source: 0x0046C4EC
     type: x86_abs32

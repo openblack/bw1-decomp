@@ -613,6 +613,12 @@ add_relocations:
   - source: 0x0044BC98
     type: x86_rel32
     target: '?SuggestBestCameraPos@CameraModeNew3@@SAXULHPoint@@0AAU2@1@Z'
+# CameraModeNew2Controller::ResetParams stops one past the last parameter.
+  - source: 0x00450FCF
+    type: x86_abs32
+    target: '?ParamTable@CameraModeNew2Controller@@2PAUCameraModeNew2Param@@A'
+    addend: 0x1CC
+
 # CameraModeNew3: references from code no function symbol covers.
   - source: 0x00455F2F
     type: x86_abs32

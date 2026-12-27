@@ -241,6 +241,10 @@
 0x00459BDB call_rel32 0x00401879  # CameraModeNew3
 0x0045A38B call_rel32 0x00401879  # CameraModeNew3
 0x0045A4CB call_rel32 0x00401879  # CameraModeNew3
+0x00451DDA call_indirect 0x008A9024  # CameraModeNew2
+0x004520EA call_indirect 0x008A9034  # CameraModeNew2
+0x004525CB call_rel32 0x00401879  # CameraModeNew2
+0x004541BA call_indirect 0x008A90B0  # CameraModeNew2
 0x00460ECA call_indirect 0x008A9310  # CameraModePath
 0x00460F4B call_rel32 0x00401879  # CameraModePath
 0x0046113B call_rel32 0x00401879  # CameraModeScript
