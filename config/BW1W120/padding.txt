@@ -237,6 +237,15 @@
 0x0046312B call_rel32 0x00401879  # Citadel
 0x00463A2A call_indirect 0x008A9034  # Citadel: __imp__DirectInputCreateA@16
 0x0046408B call_rel32 0x00401879  # Citadel
+0x004642AB call_rel32 0x00401879  # CitadelHeart
+0x004645CB call_rel32 0x00401879  # CitadelHeart
+0x0046494A call_indirect 0x008A9090  # CitadelHeart
+0x00464A9A call_indirect 0x008A903C  # CitadelHeart
+0x00464EBA call_indirect 0x008A9820  # CitadelHeart
+0x00465BFB call_rel32 0x00401879  # CitadelHeart
+0x00467E0B call_rel32 0x00401879  # CitadelHeart
+0x00467FBA call_indirect 0x008A9430  # CitadelHeart
+0x0046893B call_rel32 0x00401879  # CitadelHeart
 0x004695BA call_indirect 0x008A9998  # CitadelPart: __imp_?Release@Dialup@@QAEXXZ
 0x0046975A call_indirect 0x008A9254  # CitadelPart: __imp__WaitForSingleObject@8
 0x00469DFA call_indirect 0x008A9724  # citadelpeople: __imp_??1LH_MusicPlayOptions@@QAE@XZ

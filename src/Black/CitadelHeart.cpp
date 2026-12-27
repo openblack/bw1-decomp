@@ -1,7 +1,8 @@
 #include "GameTimeConstants.h"
 #include "CitadelHeart.h"
 
-#include <math.h> /* For log */
+#include <math.h>      /* For log */
+#include <re_common.h> /* For ARRAY_SIZE */
 
 #include <Lionhead/LH3DLib/development/InfluenceCircle.h>   /* For InfluenceCircle::g_b_valid */
 #include <Lionhead/LH3DLib/development/LH3DArena.h>         /* For g_b_end_sequence */
@@ -67,6 +68,11 @@
 #include "Town.h"
 #include "TribeInfo.h"
 #include "WorshipSite.h"
+
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + ((line) < 997 ? 0 : (line) < 1504 ? 1 : (line) < 2338 ? 2 : 3))
+#endif
 
 // TODO: The original emits the int constants below into .rdata although nothing references them; MSVC6 only
 // emits an unreferenced const int whose address is taken, so they are missing from this build.
@@ -374,13 +380,18 @@ CitadelHeart::CitadelHeart(const MapCoords& coords, const GCitadelHeartInfo* inf
 	if (this->citadel.Get() != NULL && this->citadel.Get()->heart.Get() == NULL)
 	{
 		this->citadel.Get()->heart.Set(this);
-		Citadel* c = this->citadel.Get();
+#ifdef VERSION_BW1WCI
+		if (GGame::g_game->LandNumber && GGame::g_game->LandNumber <= ARRAY_SIZE(GetInfo()->LandInfluence))
+#else
 		if (GGame::g_game->LandNumber)
+#endif
 		{
+			Citadel* c = this->citadel.Get();
 			c->influence = c->GetInfluence() + scale * GetInfo()->LandInfluence[GGame::g_game->LandNumber - 1];
 		}
 		else
 		{
+			Citadel* c = this->citadel.Get();
 			c->influence = c->GetInfluence() + scale * GetInfo()->influence;
 		}
 	}
@@ -755,6 +766,9 @@ bool32_t CitadelHeart::Load(GameOSFile& file)
 void CitadelHeart::ResolveLoad()
 {
 	Object::ResolveLoad();
+#ifdef VERSION_BW1WCI
+	SetDiseapearFlag();
+#endif
 }
 
 MultiMapFixed* PlannedCitadelHeart::CreatePlanned(float food)
@@ -1828,7 +1842,14 @@ void* CitadelHeart::GetActualObjectToEffect(GPlayer* player, bool show_effect)
 		while ((abode = abode != NULL ? abode->next.Get() : town->AbodeList.Get()) != NULL)
 		{
 			if (abode->IsAvailable() == true && abode->GetLife() > 0.0f && abode->GetPercentBuilt() > 0.0f &&
-			    !abode->IsField() && !abode->IsFootball())
+			    !abode->IsField()
+#ifndef VERSION_BW1W100
+			    && !abode->IsFootball()
+#endif
+#ifdef VERSION_BW1WCI
+			    && !(abode->Flags & GAME_THING_WITH_POS_FLAG_INDESTRUCTIBLE)
+#endif
+			)
 			{
 				if (abode->GetLife() > 0.25f)
 				{
@@ -1988,4 +2009,7 @@ void CitadelHeart::CreateCollideData()
 void CitadelEntrance::ResolveLoad()
 {
 	info = &GObjectInfo::Definitions[OBJECT_TYPE_TERRAIN];
+#ifdef VERSION_BW1WCI
+	SetDiseapearFlag();
+#endif
 }
