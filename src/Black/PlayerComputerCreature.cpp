@@ -642,7 +642,7 @@ bool32_t GComputerPlayer::ThrowFoodAtCreature(CPDesireNode& node)
 		LHPoint handPos = ActionState->HandPoint;
 		LHPoint direction = creaturePos - handPos;
 		float   distance = direction.GetNorme();
-		direction.FastNormalizeInline();
+		direction.Normalize();
 		LHPoint pos;
 		if (distance < 20.0f)
 		{
