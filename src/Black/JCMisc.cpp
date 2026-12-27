@@ -1012,6 +1012,7 @@ void PetitNavire::PreDraw()
 #ifdef VERSION_BW1WCI
 			if (Type == PETIT_NAVIRE_TYPE_BOAT_CRASH2)
 			{
+				// BW1WCI 00c63668 BW1MCI119 017558b0
 				static int CrashSlowdown = 2;
 				Frame += LH3DTech::GetGameTimeInc() / CrashSlowdown;
 			}
@@ -1131,9 +1132,13 @@ void PetitNavire::PostDraw()
 		static long SlideFrame = 1500;
 		static long SplashFrame = 3900;
 #ifdef VERSION_BW1WCI
+		// BW1WCI 00c63678 BW1MCI119 01755890
 		static long SmokeInterval = 200;
+		// BW1WCI 00c6367c BW1MCI119 01755888
 		static long SplashSmokeStart = 3900;
+		// BW1WCI 00c63680 BW1MCI119 01755880
 		static long SplashSmokeEnd = 6500;
+		// BW1WCI 00c63684 BW1MCI119 01755878
 		static long DustSmokeStart = 1130;
 #else
 		static const long SmokeInterval = 200;
@@ -1635,7 +1640,9 @@ AndyEye::AndyEye()
 	if (Material == NULL)
 	{
 		Material = LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA_NZ,
-		                                      LH3DTexture::Create(ANDY_EYE_TEXTURE_PATH, 0x41, -1, NULL));
+		                                      LH3DTexture::Create(ANDY_EYE_TEXTURE_PATH,
+		                                                          LH3D_TEXTURE_TYPE_FILE | LH3D_TEXTURE_FLAGS_ALPHA,
+		                                                          LH3D_TEXTURE_ID_NONE, NULL));
 		Material->Flags |= LH3DMaterial::FLAG_DOUBLE_SIDED;
 	}
 	Timer = 0;
@@ -1683,7 +1690,7 @@ void AndyEye::Draw()
 	pos.SetLength(LH3DTech::GetNearClipping() + 0.1f);
 	pos += LHPoint(LH3DTech::GetCameraPosition());
 	Timer += LH3DTech::GetGameTimeInc();
-	float size = (ZoomAmount * 32.0f + 16.0f) * 0.005f;
+	float size = (ZoomAmount * 44.0f + 16.0f) * 0.005f;
 	if (Timer > ANDY_EYE_PERIOD)
 	{
 		Timer &= ANDY_EYE_PERIOD;
@@ -1711,11 +1718,14 @@ BlurryAndy::BlurryAndy()
 {
 	Sprites = LH3DSprite::Create(BLURRY_ANDY_SPRITE_COUNT, true);
 	CreateTimer = 0;
+	// BW1WCI 00d97f58 BW1MCI119 01755858
 	static LH3DMaterial* material = NULL;
 	if (material == NULL)
 	{
 		material = LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA_ADDITIF_NZ,
-		                                      LH3DTexture::Create(BLURRY_ANDY_TEXTURE_PATH, 0x41, -1, NULL));
+		                                      LH3DTexture::Create(BLURRY_ANDY_TEXTURE_PATH,
+		                                                          LH3D_TEXTURE_TYPE_FILE | LH3D_TEXTURE_FLAGS_ALPHA,
+		                                                          LH3D_TEXTURE_ID_NONE, NULL));
 	}
 	for (int i = 0; i < BLURRY_ANDY_SPRITE_COUNT; i++)
 	{
@@ -1776,6 +1786,7 @@ void BlurryAndy::Draw(long index)
 	{
 		fade = 1.0f - (BLURRY_ANDY_LIFETIME / 2 - time) / (BLURRY_ANDY_LIFETIME / 2.0f);
 	}
+	// BW1WCI 00c63ccc BW1MCI119 01755850
 	static int maxAlpha = 50;
 	int        alpha = (int)(fade * maxAlpha);
 	if (index < BLURRY_ANDY_FIXED_SPRITE_COUNT)
