@@ -95,13 +95,13 @@
 #include <Lionhead/LHMultiplayer/ver4.0/LHNetErrors.h> /* For LH_NET_LOG_ERROR_LIST */
 #include <Lionhead/LHLog/ver4.0/LHRegistry.h>
 #include <mmsystem.h>
+#include "PlayerProfile.h" /* For PlayerProfile */
 #include "ControlMap.h"
 #include "GameOSFile.h"
 #include "LHNetBase.h"
 #include "Temple.h"
 #include "SetupGameData.h"
-#include "PlayerProfile.h" /* For PlayerProfile */
-#include "CreditsRoom.h"   /* For CreditsRoom::HistoryPage */
+#include "CreditsRoom.h" /* For CreditsRoom::HistoryPage */
 #include "TimerConstants.h"
 
 #if defined(VERSION_BW1W100)

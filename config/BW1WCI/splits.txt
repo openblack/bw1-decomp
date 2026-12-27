@@ -959,7 +959,7 @@ Black/Dance.cpp:
 	.rdata      start:0x00900B7C end:0x009022F8
 	.rdata$r    start:0x00A1BDC0 end:0x00A1BED0
 	.CRT$XCU    start:0x00A364E4 end:0x00A364F4 align:4
-	.data       start:0x00C57350 end:0x00C58DA8
+	.data       start:0x00C57350 end:0x00C58D68
 	.bss        start:0x00D25C50 end:0x00D3DD90 align:8
 
 Black/DanceEditState.cpp:
@@ -969,12 +969,25 @@ Black/DanceEditState.cpp:
 	.CRT$XCU    start:0x00A364F4 end:0x00A364FC align:4
 	.bss        start:0x00D3DD90 end:0x00D3DD98
 
+Black/DanceEditStateData.cpp:
+	.text       start:0x0051FD50 end:0x0051FD80
+	.rdata      start:0x00902860 end:0x00902868
+	.CRT$XCU    start:0x00A364FC end:0x00A36500 align:4
+	.bss        start:0x00D3DD98 end:0x00D3DDA0
+
+Black/DanceEditStateInfo.cpp:
+	.text       start:0x0051FD80 end:0x0051FDD0
+	.rdata      start:0x00902868 end:0x00902870
+	.CRT$XCU    start:0x00A36500 end:0x00A36508 align:4
+	.bss        start:0x00D3DDA0 end:0x00D3DDA8
+
 Black/DanceGroup.cpp:
-	.text       start:0x0051FD50 end:0x005212C0
-	.rdata      start:0x00902860 end:0x009029AC
+	.text       start:0x0051FDD0 end:0x005212C0
+	.rdata      start:0x00902870 end:0x009029AC
 	.rdata$r    start:0x00A1BF28 end:0x00A1BF78
-	.CRT$XCU    start:0x00A364FC end:0x00A36510 align:4
-	.bss        start:0x00D3DD98 end:0x00D3DDB4
+	.CRT$XCU    start:0x00A36508 end:0x00A36510 align:4
+	.data       start:0x00C58D68 end:0x00C58DA8
+	.bss        start:0x00D3DDA8 end:0x00D3DDB4
 
 Black/DanceKey.cpp:
 	.text       start:0x005212C0 end:0x00522460

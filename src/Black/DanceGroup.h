@@ -221,6 +221,8 @@ class DanceGroup : public GameThing
 public:
 	// BW1W120 00be8290 BW1M119 019701a4
 	static int NextUntitledNumber;
+	// BW1W120 00cc5cc8 BW1M119 01b13500
+	static bool32_t EditorActive;
 
 	Dance*          Dancer; /* 0x14 */
 	GroupBehaviour* behaviour;
@@ -256,14 +258,14 @@ public:
 
 	// Override methods
 
+	// BW1W120 0050cee0 BW1M119 012adc40
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_DANCE_GROUP; }
 	// BW1W120 0050cef0 BW1M119 012adc80
-	virtual char* GetDebugText();
+	virtual char* GetDebugText() { return "DanceGroup:"; }
 	// BW1W120 0050d9c0 BW1M119 012add40
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 0050d640 BW1M119 012ae700
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 0050cee0 BW1M119 012adc40
-	virtual uint32_t GetSaveType();
 
 	// Constructors
 
@@ -295,6 +297,8 @@ public:
 	MapCoords CalculateActualPos();
 	// BW1W120 0050d5a0 BW1M119 012af190
 	long GetTime();
+	// BW1W120 0050d5d0 BW1M119 null
+	bool32_t UnreferencedNotPathFunction(int, int);
 	// BW1W120 0050d5f0 BW1M119 012af150
 	MapCoords* GetParentCentre();
 	// BW1W120 0050d600 BW1M119 012af0f0
@@ -303,7 +307,7 @@ public:
 	float GetSize();
 	// BW1W120 inlined BW1M119 01100030
 	DancePos& GetPos();
-	// BW1W120 inlined BW1M119 null
+	// BW1W120 inlined BW1M119 inlined
 	float GetAngle();
 	// BW1W120 inlined BW1M119 0138c300
 	long GetActionGroupID();

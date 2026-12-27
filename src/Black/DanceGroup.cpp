@@ -19,15 +19,15 @@
 #include "Utils.h"           /* For class GUtils */
 #include "VillagerInfo.h"    /* For class GVillagerInfo */
 
-uint32_t DanceGroup::GetSaveType()
-{
-	return GAME_THING_TYPE_DANCE_GROUP;
-}
+// BW1W120 0050d5b0 BW1M119 null
+bool32_t __stdcall UnreferencedFalseFunction1(int, int);
+// BW1W120 0050d5c0 BW1M119 null
+bool32_t __stdcall UnreferencedFalseFunction2(int, int);
+// BW1W120 0050d5e0 BW1M119 null
+bool32_t __stdcall UnreferencedTrueFunction(int, int);
 
-char* DanceGroup::GetDebugText()
-{
-	return "DanceGroup:";
-}
+int      DanceGroup::NextUntitledNumber = 1;
+bool32_t DanceGroup::EditorActive;
 
 DanceGroup::DanceGroup()
 {
@@ -273,6 +273,26 @@ MapCoords DanceGroup::CalculateActualPos()
 long DanceGroup::GetTime()
 {
 	return (int32_t)behaviour->Time;
+}
+
+bool32_t __stdcall UnreferencedFalseFunction1(int, int)
+{
+	return false;
+}
+
+bool32_t __stdcall UnreferencedFalseFunction2(int, int)
+{
+	return false;
+}
+
+bool32_t DanceGroup::UnreferencedNotPathFunction(int, int)
+{
+	return !IsPath;
+}
+
+bool32_t __stdcall UnreferencedTrueFunction(int, int)
+{
+	return true;
 }
 
 MapCoords* DanceGroup::GetParentCentre()
