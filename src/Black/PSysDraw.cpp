@@ -703,15 +703,14 @@ void Chain::Draw()
 				viewVector = cameraPosition - Joints[segment + end].Position;
 				LHPoint& normal = normals[segment * 2 + end];
 				normal.CrossProduct(viewVector, direction);
-				normal *= InverseSquareRoot(normal * normal);
+				normal *= InverseSquareRoot(normal.GetSquareNorm());
 			}
 		}
 		for (segment = 0; segment < Joints.GetSize() - 1; segment++)
 		{
 			for (long side = 0; side < 2; side++)
 			{
-				long        jointIndex = segment + side;
-				ChainJoint& joint = Joints.Entry(jointIndex);
+				ChainJoint& joint = Joints.Entry(segment + side);
 				LHPoint&    normal = normals[segment * 2 + side];
 				normal.SetLength(joint.Scale);
 				points[segment * CHAIN_POINTS_PER_SEGMENT + side * CHAIN_POINTS_PER_SIDE] = joint.Position + normal;
@@ -727,21 +726,21 @@ void Chain::Draw()
 					                                      : brightness * ChainSunLight + CHAIN_AMBIENT_LIGHT,
 					                    1.0f);
 					LH3DColor lit;
-					lit = Joints[jointIndex].Colour;
+					lit = Joints[segment + side].Colour;
 					lit.r = (uint8_t)(lit.GetR() * brightness);
 					lit.g = (uint8_t)(lit.GetG() * brightness);
 					lit.b = (uint8_t)(lit.GetB() * brightness);
 					LH3DColor* colour =
 						colours.GetMemBuffer() + (segment * CHAIN_COLOURS_PER_SEGMENT + side * CHAIN_COLOURS_PER_SIDE);
 					colour[0] = colour[2] = lit;
-					colour[1] = colour[3] = Joints[jointIndex].Specular;
+					colour[1] = colour[3] = Joints[segment + side].Specular;
 				}
 				else
 				{
 					LH3DColor* colour =
 						colours.GetMemBuffer() + (segment * CHAIN_COLOURS_PER_SEGMENT + side * CHAIN_COLOURS_PER_SIDE);
-					colour[0] = colour[2] = Joints[jointIndex].Colour;
-					colour[1] = colour[3] = Joints[jointIndex].Specular;
+					colour[0] = colour[2] = Joints[segment + side].Colour;
+					colour[1] = colour[3] = Joints[segment + side].Specular;
 				}
 			}
 		}
