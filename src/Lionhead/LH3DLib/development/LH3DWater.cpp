@@ -25,7 +25,7 @@
 #define LH3D_WATER_SEA_RANGE               2000.0f
 #define LH3D_WATER_SEA_RANGE_TILLING       1800.0f
 #define LH3D_WATER_SEA_SCROLL              (-0.1f / 33.0f)
-#define LH3D_WATER_SEA_WAVE_LENGTH         0.9f
+#define LH3D_WATER_SEA_WAVE_LENGTH         0.90000004f
 #define LH3D_WATER_SEA_EPSILON             0.0001f
 #define LH3D_WATER_SEA_FAR_WAVES           (1.0f / 70.0f)
 #define LH3D_WATER_SEA_NEAR_WAVES          (1.0f / 30.0f)
@@ -338,10 +338,10 @@ void __fastcall LH3DWater::DrawSea(LH3DMaterial* material)
 		LH3DTech::Get3DPointFromScreen(rightCoord, ground, 0.0f);
 		camera.Set(LH3DTech::g_camera.pos);
 		IntersectSea(ground, camera, rightPoint);
+		frame = (frame + 2) & (LH3D_WATER_WAVES - 1);
 		leftPoint.y = 0.0f;
 		float depth = TransformZ(leftPoint, LH3DTech::g_world_to_camera);
 		float alphaSlope = (float)(255 - g_water_alpha) / (g_far_water - g_near_water);
-		frame = (frame + 2) & (LH3D_WATER_WAVES - 1);
 		if (depth > g_far_water)
 		{
 			g_points[next].color = (g_water_alpha << 24) | g_color_water;
