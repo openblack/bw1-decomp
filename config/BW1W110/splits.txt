@@ -2576,7 +2576,7 @@ Black/PSysModifiers.cpp:
 	.rdata$r    start:0x009A4350 end:0x009A4A84
 	.CRT$XCU    start:0x009B6EE0 end:0x009B6EF0 align:4
 	.data       start:0x00BF3644 end:0x00BF3976
-	.bss        start:0x00D3DA08 end:0x00D3DA28
+	.bss        start:0x00D3DA08 end:0x00D3DA24
 
 Black/PSysPCreator.cpp:
 	.text       start:0x0069D7E0 end:0x006A0300
