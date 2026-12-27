@@ -1724,7 +1724,7 @@ config.libs = [
             Object(Matching, "zlib/inftrees.c", progress_category="sdk"),
             Object(Matching, "zlib/infutil.c", progress_category="sdk"),
             Object(Matching, "zlib/inffast.c", progress_category="sdk"),
-            Object(NonMatching, "Lionhead/LHFile/ver3.0/BitmapInfo.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
+            Object(Matching, "Lionhead/LHFile/ver3.0/BitmapInfo.cpp", progress_category="sdk", extra_cflags=cflags_lhfile_gold),
         ],
     },
     {

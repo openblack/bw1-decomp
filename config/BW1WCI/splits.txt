@@ -1,6 +1,7 @@
 Sections:
 	.text       type:code align:4096
-	.text$x     type:code vaddr:0x008D1500 end:0x008D3B2D
+	.text$x     type:code vaddr:0x008D1500 end:0x008D3B15
+	.text$y     type:code vaddr:0x008D3B15 end:0x008D3B2D
 	.rdata      type:rodata align:4096
 	.rdata$r    type:rodata vaddr:0x00A16950 end:0x00A2C6F0
 	.xdata$x    type:rodata vaddr:0x00A2C6F0 end:0x00A30268
@@ -5522,7 +5523,7 @@ lib/amaths/AMaths.obj:
 
 Lionhead/LHFile/ver3.0/BitmapInfo.cpp:
 	.text       start:0x008D0200 end:0x008D0840
-	.text$x     start:0x008D3B00 end:0x008D3B2D align:16
+	.text$x     start:0x008D3B00 end:0x008D3B15 align:16
 	.xdata$x    start:0x00A30240 end:0x00A30268 align:4
 
 lib/dinput/dilib1.obj:
