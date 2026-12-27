@@ -400,16 +400,16 @@ struct LHMatrix
 		result.y = (point.x * m[1] + point.y * m[4] + point.z * m[7]) + m[10];
 		result.z = (point.x * m[2] + point.y * m[5] + point.z * m[8]) + m[11];
 	}
-	// Inliner IL size: 180
+	// Inliner IL size: 156
 	// BW1W120 00418a50 BW1M119 0102a970
 	void __fastcall TransformPoint(LHPoint& point) const
 	{
 		float x = point.x;
 		float y = point.y;
 		float z = point.z;
-		point.x = m[0] * x + m[3] * y + m[6] * z + m[9];
-		point.y = m[1] * x + m[4] * y + m[7] * z + m[10];
-		point.z = m[2] * x + m[5] * y + m[8] * z + m[11];
+		point.x = _11 * x + _21 * y + _31 * z + _41;
+		point.y = _12 * x + _22 * y + _32 * z + _42;
+		point.z = _13 * x + _23 * y + _33 * z + _43;
 	}
 	// Inliner IL size: 108
 	// BW1W120 00518b90 BW1M119 inlined
