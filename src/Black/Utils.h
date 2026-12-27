@@ -62,7 +62,7 @@ struct GUtils
 		                    bool32_t fill);
 		// BW1W120 0074eb40 BW1M119 015521d0
 		static void DrawCircleOnMap(const MapCoords& centre, float radius, const LH3DColor& color, float height,
-		                            int on_land);
+		                            bool32_t on_land);
 	};
 
 	// BW1W120 0074cdb0 BW1M119 null
