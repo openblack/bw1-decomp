@@ -60,6 +60,40 @@
 #include "MainMenu.h"
 #include "SkipBox.h"
 #include "StartGameBox.h"
+
+#ifdef VERSION_BW1WCI
+enum MOVEMENT_REMINDER_BOX_CONTROL_ID
+{
+	MOVEMENT_REMINDER_BOX_CONTROL_ID_OK = 1,
+	MOVEMENT_REMINDER_BOX_CONTROL_ID_LIST = 2,
+};
+
+class MovementReminderBox : public DialogBoxBase
+{
+public:
+	SetupList*   List;
+	SetupButton* OkButton;
+
+	static MovementReminderBox* Instance;
+
+	// BW1WCI inlined BW1MCI119 inlined
+	MovementReminderBox() : List(NULL), OkButton(NULL) {}
+
+	// BW1WCI 0055a380 BW1MCI119 015f5820
+	virtual void Init(uint32_t width, uint32_t height,
+	                  void(__stdcall* callback)(int, SetupBox*, SetupControl*, int, int));
+	// BW1WCI 0055a4c0 BW1MCI119 015f57e0
+	virtual void Destroy();
+	// BW1WCI 0055a4d0 BW1MCI119 015f57a0
+	virtual void InitControls();
+
+	// BW1WCI 0055a4e0 BW1MCI119 015f56c0
+	static void __stdcall ControlCallback(int message, SetupBox* box, SetupControl* control, int data1, int data2);
+};
+
+static_assert(sizeof(MovementReminderBox) == 0x18, "MovementReminderBox size is incorrect");
+#endif
+
 #include "SkirmishGameBox.h"
 #include "HistoryBox.h"
 #include "StatsBox.h"
@@ -159,7 +193,11 @@ int                        ProfileEditor::LastProfileIndex = -1;
 // BW1W120 008de928
 static const int CursorFrames[FRONT_END_CURSOR_FRAMES] = {9, 10, 11, 12, 41, 49, 57, 23};
 
-bool                     FrontEnd::CursorOn;
+bool FrontEnd::CursorOn;
+#ifdef VERSION_BW1WCI
+// BW1WCI 00d4a664 BW1MCI119 null
+MovementReminderBox* MovementReminderBox::Instance;
+#endif
 ChannelBox*              FrontEnd::ChannelDialog;
 EditingDebugBox*         FrontEnd::EditingDebugDialog;
 SetupMultiplayerMain*    FrontEnd::SetupMultiplayerDialog;
@@ -240,6 +278,9 @@ void FrontEnd::Init()
 #endif
 	StartGameDialog = NEW(133) StartGameBox;
 	HistoryDialog = NEW(134) HistoryBox;
+#ifdef VERSION_BW1WCI
+	MovementReminderBox::Instance = NEW(135) MovementReminderBox;
+#endif
 	HistoryDialog->Init(780, 500, HistoryBox::ControlCallback);
 	SkirmishDialog = NEW(136) SkirmishGameBox;
 	StatsDialog->Init(780, 500, StatsBox::ControlCallback);
@@ -268,6 +309,9 @@ void FrontEnd::Init()
 	EditingDebugDialog->DoneCallback = NULL;
 	ChannelDialog->Init(780, 500, ChannelBox::ControlCallback);
 	SetupMultiplayerDialog->InitSubDialogs();
+#ifdef VERSION_BW1WCI
+	MovementReminderBox::Instance->Init(780, 500, MovementReminderBox::ControlCallback);
+#endif
 	CursorOn = true;
 }
 
@@ -3204,6 +3248,9 @@ void CDBox::InitControls()
 		CurrentTrack = NumTracks;
 	}
 	UNICODE_sprintf(TrackButton->label, L"%d / %d", CurrentTrack, NumTracks);
+#ifdef VERSION_BW1W100
+	CheckBox->style = MusicMoodController::CreatureMusicMoodEnabled;
+#endif
 }
 
 void __stdcall CDBox::ControlCallback(int message, SetupBox* box, SetupControl* control, int data1, int data2)
@@ -3212,6 +3259,12 @@ void __stdcall CDBox::ControlCallback(int message, SetupBox* box, SetupControl* 
 	switch (message)
 	{
 	case SETUP_MESSAGE_CLICK: {
+#ifdef VERSION_BW1W100
+		if (control == cd_box->CheckBox)
+		{
+			MusicMoodController::CreatureMusicMoodEnabled = cd_box->CheckBox->GetCheck() != BBSTYLE_CHECK_BOX_OFF;
+		}
+#endif
 		bool32_t playing = redbook_status(GGlobal::Global.audio->RedbookGetHandle());
 		if (control == cd_box->OkButton)
 		{
@@ -3763,3 +3816,52 @@ void DeleteDirectory(char* path)
 	RemoveDirectoryA(path);
 	SetCurrentDirectoryA(directory);
 }
+
+#ifdef VERSION_BW1WCI
+void MovementReminderBox::Init(uint32_t width, uint32_t height,
+                               void(__stdcall* callback)(int, SetupBox*, SetupControl*, int, int))
+{
+	DialogBoxBase::Init(width, height, callback);
+	Instance = this;
+	setup_box->DefaultTextSize = GetBigTextSize();
+
+	OkButton = NEW(3992) SetupButton(MOVEMENT_REMINDER_BOX_CONTROL_ID_OK, 300, 470, 200, 50,
+	                                 HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_REQUESTER_BOXES_04), 0);
+	List = NEW(3993) SetupList(MOVEMENT_REMINDER_BOX_CONTROL_ID_LIST, 75, 90, 650, 350);
+	for (int i = HELP_TEXT_F2_SCREEN_10; i <= HELP_TEXT_F2_SCREEN_100; i++)
+	{
+		List->AddString(HelpTextData::GetTextL(i), 0, 0, 0);
+	}
+}
+
+void MovementReminderBox::Destroy() {}
+
+void MovementReminderBox::InitControls() {}
+
+void __stdcall MovementReminderBox::ControlCallback(int message, SetupBox* box, SetupControl* control, int data1,
+                                                    int data2)
+{
+	switch (message)
+	{
+	case SETUP_MESSAGE_CLICK:
+		break;
+	case SETUP_MESSAGE_ACTIVATE:
+		Instance->InitControls();
+		return;
+	case SETUP_MESSAGE_CHAR:
+		if (data1 != VK_RETURN)
+		{
+			return;
+		}
+		control = Instance->OkButton;
+		break;
+	default:
+		return;
+	}
+
+	if (control != NULL && control->id == MOVEMENT_REMINDER_BOX_CONTROL_ID_OK)
+	{
+		DialogBoxBase::HideAll();
+	}
+}
+#endif

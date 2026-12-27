@@ -141,6 +141,11 @@ block_relocations:
   - source: 0x005477C9
   - source: 0x005477E8
   - source: 0x005477F4
+# Frontend menu text colour.
+  - source: 0x00547A16
+  - source: 0x00547A2F
+  - source: 0x00547A34
+  - source: 0x00547A39
 # SkirmishGameBox::Callback's 0xe0e0e0 is an immediate, not an address in 1.30's larger image.
   - source: 0x00548189
   - source: 0x0054818E
@@ -1774,6 +1779,20 @@ add_relocations:
   - source: 0x005508E9
     type: x86_rel32
     target: '_wcsicmp'
+# frontend.cpp's std::wstring::_Copy exception list.
+  - source: 0x00548DDC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x00548DE4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x00548E4D
+    type: x86_abs32
+    target: '?_Copy@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@AAEXI@Z'
+    addend: 0x82
+  - source: 0x00548EE0
+    type: x86_abs32
+    target: '__except_list'
 # Game code calls fileno by its old name (OLDNAMES maps it onto _fileno): libcmt's fileno comes in its second pass,
 # after AMaths.
   - source: 0x0054B670
@@ -3903,6 +3922,11 @@ add_relocations:
   - source: 0x00A25C14
     type: x86_abs32
     target: '??_ELHJpeg@@UAEPAXI@Z'
+# frontend.cpp's std::wstring::_Copy catch handler.
+  - source: 0x00A3BF94
+    type: x86_abs32
+    target: '?_Copy@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@AAEXI@Z'
+    addend: 0x5E
 # The catch handler in the istream exception table is inside operator>>(unsigned long&).
   - source: 0x00A3C624
     type: x86_abs32
