@@ -2623,7 +2623,7 @@ Black/PSysMagicSystem.cpp:
 	.rdata$r    start:0x00A24D50 end:0x00A24FFC
 	.CRT$XCU    start:0x00A36F10 end:0x00A36F2C align:4
 	.data       start:0x00C74DFC end:0x00C74F64
-	.bss        start:0x00DD00B0 end:0x00DD012C
+	.bss        start:0x00DD00B0 end:0x00DD0120
 
 Black/PSysModifiers.cpp:
 	.text       start:0x006B2730 end:0x006BD080
@@ -2631,7 +2631,7 @@ Black/PSysModifiers.cpp:
 	.rdata$r    start:0x00A25000 end:0x00A25734
 	.CRT$XCU    start:0x00A36F2C end:0x00A36F3C align:4
 	.data       start:0x00C74F64 end:0x00C75298
-	.bss        start:0x00DD012C end:0x00DD0140
+	.bss        start:0x00DD0120 end:0x00DD0140
 
 Black/PSysPCreator.cpp:
 	.text       start:0x006BD080 end:0x006BFBA0
