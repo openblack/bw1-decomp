@@ -23611,6 +23611,7 @@ _$E_007C26C0 = .text:0x007C26C0; // type:function size:0x20 scope:local
 ?Release@LH3DSRAMTex@@QAEXXZ = .text:0x007C2D60; // type:function size:0x30
 ?Blend@LH3DSRAMTex@@QAIXKPAU1@0@Z = .text:0x007C2D90; // type:function size:0x160
 ?OrganicBlend@LH3DSRAMTex@@QAIXPAU1@0M@Z = .text:0x007C2EF0; // type:function size:0x170 scope:global
+?GetInfo@CPDesireNode@@QBEPAVCPDesireNodeInfo@@XZ = .text:0x007C3060; // type:label scope:global alias
 ?GetNumObjects@SpellTargets@@QAEJXZ = .text:0x007C3060; // type:label scope:global alias
 ?GetSoftSurface@LH3DSRAMTex@@QAEPAGXZ = .text:0x007C3060; // type:function size:0x10
 ?Lock256x256@LH3DSRAMTex@@QAEPAGH@Z = .text:0x007C3070; // type:function size:0x70
