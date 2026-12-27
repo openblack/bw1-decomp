@@ -148,7 +148,7 @@ Town::Town(const MapCoords& coords, const GTownInfo* info, GPlayer* player, TRIB
 
 void Town::DeleteDependancys()
 {
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		playtime->ToBeDeleted(0);
 	}
@@ -226,7 +226,7 @@ void Town::AddStructureToTown(MultiMapFixed* structure)
 		AbodeList.AddToFirst(abode);
 		stats.LastAbodeAddedTurn = GGame::g_game->data.GameTurn;
 	}
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		playtime->AddStructure(structure);
 	}
@@ -280,7 +280,7 @@ void Town::RemoveStructureFromTown(MultiMapFixed* structure)
 		}
 	}
 	structure->SetTown(NULL);
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		playtime->RemoveStructure(structure);
 	}
@@ -1081,7 +1081,7 @@ void Town::ConvertUnstartedAbodesToPlanned()
 			}
 		}
 	}
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		playtime->FUN_0066c5c0();
 	}
@@ -2305,7 +2305,7 @@ float Town::GetRadius()
 
 Dance* Town::GetPlaytimeDance(PLAYTIME_INFO type)
 {
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		return playtime->Elements[type].CurrentDance;
 	}
@@ -2314,7 +2314,7 @@ Dance* Town::GetPlaytimeDance(PLAYTIME_INFO type)
 
 bool32_t Town::AddPlaytimeVillager(Villager* villager)
 {
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		return playtime->AddPlaytimeVillager(villager);
 	}
@@ -2323,7 +2323,7 @@ bool32_t Town::AddPlaytimeVillager(Villager* villager)
 
 PlaytimeElement* Town::GetPlaytime(PLAYTIME_INFO type)
 {
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		return &playtime->Elements[type];
 	}

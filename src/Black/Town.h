@@ -169,7 +169,7 @@ public:
 	LHLinkedList<Object*>            playthings;
 	LHLinkedList<Animal*>            AnimalList;
 	LHPTR<WorshipSite>               worship_site;
-	Playtime*                        playtime;
+	LHPTR<Playtime>                  playtime;
 	LHListHead<TownArtifact>         ArtifactList;
 	LHListHead<MissionaryControl>    MissionaryList;
 	TownCentre*                      town_centre;

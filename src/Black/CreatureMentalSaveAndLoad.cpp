@@ -975,7 +975,7 @@ void CreatureMental::LoadMind(Archive& archive)
 			float alignment;
 			archive >> alignment;
 		}
-		creature.Get()->alignment->Value = 0.0f;
+		creature.Get()->GetAlignment()->Value = 0.0f;
 	}
 	archive >> (unsigned long&)creature.Get()->GameTurnsInDevelopmentPhase;
 	archive >> (long&)creature.Get()->DevelopmentPhase;

@@ -790,7 +790,7 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 			GCamera* camera = GGame::g_game->GetCamera();
 			if (camera != NULL)
 			{
-				CameraMode* mode = camera->ModeCurrentIndex < 0 ? NULL : camera->modes[camera->ModeCurrentIndex];
+				CameraMode* mode = camera->GetCurrentMode();
 				if (dynamic_cast<CameraModeNew3*>(mode) != NULL)
 					follow = true;
 				if ((CameraHelp::EnabledFeatures & CAMERA_FEATURE_MOVE) != CAMERA_FEATURE_MOVE)
@@ -886,7 +886,7 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 		}
 		if (control == gatheringBox->FriendButton)
 			MakeFriends();
-		if (control->id == GATHERING_CONTROL_ID_LIST)
+		if (control->GetID() == GATHERING_CONTROL_ID_LIST)
 		{
 			int selected = gatheringBox->PlayerList->GetSelected();
 			if (selected >= 0)
@@ -917,7 +917,7 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 				}
 				else
 				{
-					unsigned short modifiers = LHSys.keyboard.ModifierFlags;
+					unsigned short modifiers = LHSystem::GetKeyboard().ModifierFlags;
 					int            last = gatheringBox->LastSelected;
 					int            wasSelected = false;
 					if (gatheringBox->PlayerList->GetListBoxDraw(selected) == PlayerDraw)
@@ -954,7 +954,7 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 		{
 			gatheringBox->SendMessageA(true, -1);
 			LHSystem::GetKeyboard().ClearCharBuf();
-			LHSys.keyboard.ClearKey();
+			LHSystem::GetKeyboard().ClearKey();
 		}
 		break;
 	case SETUP_MESSAGE_KEY:
@@ -966,7 +966,7 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 #endif
 			gatheringBox->Open = false;
 			LHSystem::GetKeyboard().ClearCharBuf();
-			LHSys.keyboard.ClearKey();
+			LHSystem::GetKeyboard().ClearKey();
 		}
 		break;
 	case SETUP_MESSAGE_ACTIVATE:
@@ -976,7 +976,7 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 		float textSize = (float)gatheringBox->ChatEdit->text_size;
 		int   length = wcslen(gatheringBox->ChatEdit->label);
 		int   width = (int)(SetupThing::Font->GetStringWidth(gatheringBox->ChatEdit->label, length, textSize) + 20.0f);
-		int   maxWidth = SetupThing::unadjustsize(LHSys.screen.width >> 1);
+		int   maxWidth = SetupThing::unadjustsize(LHSystem::GetScreen().Width() >> 1);
 		int   minWidth = SetupThing::unadjustsize(90);
 		width = width > minWidth ? (min(width, maxWidth)) : minWidth;
 		gatheringBox->ChatEdit->rect.start.x = gatheringBox->ChatEdit->rect.end.x - width;
@@ -984,7 +984,7 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 		gatheringBox->QuickChatButton->rect.end.x = gatheringBox->ChatEdit->rect.start.x;
 		gatheringBox->QuickChatButton->rect.start.x += gatheringBox->QuickChatButton->rect.end.x;
 		gatheringBox->setup_box->Alpha = 0.9f;
-		if (LHSys.keyboard.ModifierFlags == LH_MOD_SHIFT)
+		if (LHSystem::GetKeyboard().ModifierFlags == LH_MOD_SHIFT)
 			gatheringBox->OpenButton->style = BBSTYLE_EXCLAIM_ARROW;
 		else
 			gatheringBox->OpenButton->style = BBSTYLE_SPEECH;
