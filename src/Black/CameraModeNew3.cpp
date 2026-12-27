@@ -52,6 +52,14 @@
 #include "Temple.h"
 #include "alexmfc.h"              /* For struct SetupBox */
 #include "CreatureStatsDisplay.h" /* For DrawCreatureFightStats */
+#if defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
+#include "Script.h"
+#endif
+#ifdef VERSION_BW1W130
+#include <P5/P5dll.h>
+#include <P5/P5Bend.h>
+#include <P5/P5Motion.h>
+#endif
 
 #if defined(VERSION_BW1W100)
 #undef ORIGINAL_LINE
@@ -1134,9 +1142,13 @@ void CameraModeNew3::TriconDraw()
 	GInterface* playerInterface = GGame::g_game->MyInterface();
 	if (playerInterface->IsPlayBack(0))
 	{
-		int        select = playerInterface->flags.IsSelect();
-		int        apply = playerInterface->flags.IsApply();
-		int        both = select & apply;
+#ifdef VERSION_BW1W130
+		bool32_t select = false;
+#else
+		bool32_t select = playerInterface->flags.IsSelect();
+#endif
+		bool32_t   apply = playerInterface->flags.IsApply();
+		bool32_t   both = select & apply;
 		static int TextOnLeft = 0;
 		int        width = LHSys.screen.width;
 		if (x > width * 2 / 3)
@@ -1152,6 +1164,24 @@ void CameraModeNew3::TriconDraw()
 		                            ? HelpProfile::GetMouseType()
 		                            : 3;
 		CH_ANIMTYPE animType = CH_ANIMTYPE_NONE;
+#ifdef VERSION_BW1W130
+		if (LHSystem::GloveActive)
+		{
+			if (GGame::g_game->script->IsScriptRunning("TeachPitch"))
+			{
+				CHand::GloveHelpCue = CHAND_GLOVE_HELP_CUE_ROTATE;
+			}
+			else if (GGame::g_game->script->IsScriptRunning("Rotating"))
+			{
+				CHand::GloveHelpCue = CHAND_GLOVE_HELP_CUE_ROTATE;
+			}
+			else if (GGame::g_game->script->IsScriptRunning("Zoom") ||
+			         GGame::g_game->script->IsScriptRunning("ZoomReminder"))
+			{
+				CHand::GloveHelpCue = CHAND_GLOVE_HELP_CUE_ZOOM;
+			}
+		}
+#endif
 		if (GGame::g_game->help_system != NULL && (select || apply || both))
 		{
 			BINDABLE_ACTIONS action = both     ? BINDABLE_ACTION_ZOOM_ON
@@ -1178,8 +1208,9 @@ void CameraModeNew3::TriconDraw()
 			red.r = 255;
 			red.a = 255;
 			CameraHelp::DrawKeyOrMouse(
-				animType, key, mouseType, HelpTextDataBase::HelpTextDatabase.GetHelpText(0x1407), x - 32, y, 32,
-				static_cast<KEYALIGN>(KEYALIGN_ANCHOR_RIGHT | KEYALIGN_TEXT_BEFORE_ICON), &red, &white, 255);
+				animType, key, mouseType, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_HAND_DEMO_TOOLTIP),
+				x - 32, y, 32, static_cast<KEYALIGN>(KEYALIGN_ANCHOR_RIGHT | KEYALIGN_TEXT_BEFORE_ICON), &red, &white,
+				255);
 		}
 		else
 		{
@@ -1193,7 +1224,8 @@ void CameraModeNew3::TriconDraw()
 			red.g = 0;
 			red.r = 255;
 			red.a = 255;
-			CameraHelp::DrawKeyOrMouse(animType, key, mouseType, HelpTextDataBase::HelpTextDatabase.GetHelpText(0x1407),
+			CameraHelp::DrawKeyOrMouse(animType, key, mouseType,
+			                           HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_HAND_DEMO_TOOLTIP),
 			                           x + 32, y, 32, KEYALIGN_ANCHOR_LEFT, &red, &white, 255);
 		}
 	}
@@ -1359,6 +1391,28 @@ void CameraModeNew3::ProcessKeyMovement(uint16_t key)
 	}
 	if (GGlobal::Global.EditorMode == false)
 	{
+#ifdef VERSION_BW1W130
+		if (LHSystem::GloveActive && GGame::g_game->MyInterface()->GetHandState() != HAND_STATE_LEASH_INTERACT)
+		{
+			if (GGame::g_game->script->IsScriptRunning("TeachRotate") ||
+			    GGame::g_game->script->IsScriptRunning("TeachPitch") ||
+			    GGame::g_game->LandNumber == GAME_LAND_NUMBER_PLAYGROUND)
+			{
+				if (bP5ClickLevel[P5_THUMB] && !bP5ClickLevel[P5_INDEX] && !bP5ClickLevel[P5_MIDDLE] &&
+				    bP5ClickLevel[P5_RING] && bP5ClickLevel[P5_PINKY])
+				{
+					RotateInput -= fXMickey;
+					TiltInput += fYMickey;
+				}
+			}
+			if (bP5ClickLevel[P5_THUMB] && bP5ClickLevel[P5_INDEX] && !bP5ClickLevel[P5_MIDDLE] &&
+			    !bP5ClickLevel[P5_RING] && !bP5ClickLevel[P5_PINKY])
+			{
+				RotateInput -= fXMickey;
+				TiltInput += fYMickey;
+			}
+		}
+#endif
 		if (GGame::g_game->control_map->IsActionPerformed(BINDABLE_ACTION_ROTATE_RIGHT))
 		{
 			RotateInput -= dt * -400.0f;
@@ -1707,39 +1761,47 @@ void CameraModeNew3::UpdateTricons()
 	{
 		NoCross = 0;
 	}
-	if (MouseButtons == CAMERA_MODE_MOUSE_STATUS_NONE)
+#ifdef VERSION_BW1W130
+	if (!LHSystem::GloveActive)
 	{
-		MouseTriconFlags = CAMERA_TRICON_INPUT_HOVER;
-		float bottom = LHSys.screen.windowed ? 0.45f : 0.49f;
-		if (FromScreenCentreAbsX > TriconSideThreshold)
+#endif
+		if (MouseButtons == CAMERA_MODE_MOUSE_STATUS_NONE)
 		{
-			MouseTriconFlags |= CAMERA_TRICON_INPUT_ROTATE;
+			MouseTriconFlags = CAMERA_TRICON_INPUT_HOVER;
+			float bottom = LHSys.screen.windowed ? 0.45f : 0.49f;
+			if (FromScreenCentreAbsX > TriconSideThreshold)
+			{
+				MouseTriconFlags |= CAMERA_TRICON_INPUT_ROTATE;
+			}
+			if (FromScreenCentre.y > TriconTopThreshold)
+			{
+				MouseTriconFlags |= CAMERA_TRICON_INPUT_ROTATE;
+			}
+			if (FromScreenCentre.y > bottom)
+			{
+				MouseTriconFlags |= CAMERA_TRICON_INPUT_PITCH;
+			}
+			if ((!HandHit && FromScreenCentre.y < -0.4f) || FromScreenCentre.y < -bottom)
+			{
+				MouseTriconFlags |=
+					CAMERA_TRICON_INPUT_ROTATE | CAMERA_TRICON_INPUT_PITCH | CAMERA_TRICON_INPUT_TOP_EDGE;
+			}
+			if (MouseTriconFlags & CAMERA_TRICON_INPUT_ROTATE)
+			{
+				MouseTriconFlags |= CAMERA_TRICON_INPUT_TRACK_ANGLE;
+			}
 		}
-		if (FromScreenCentre.y > TriconTopThreshold)
+		else if (MouseButtons == CAMERA_MODE_MOUSE_STATUS_LEFT)
 		{
-			MouseTriconFlags |= CAMERA_TRICON_INPUT_ROTATE;
+			MouseTriconFlags &= ~CAMERA_TRICON_INPUT_HOVER;
+			if (MouseTriconFlags & CAMERA_TRICON_INPUT_ROTATE)
+			{
+				MouseTriconFlags |= CAMERA_TRICON_INPUT_TRACK_ANGLE;
+			}
 		}
-		if (FromScreenCentre.y > bottom)
-		{
-			MouseTriconFlags |= CAMERA_TRICON_INPUT_PITCH;
-		}
-		if ((!HandHit && FromScreenCentre.y < -0.4f) || FromScreenCentre.y < -bottom)
-		{
-			MouseTriconFlags |= CAMERA_TRICON_INPUT_ROTATE | CAMERA_TRICON_INPUT_PITCH | CAMERA_TRICON_INPUT_TOP_EDGE;
-		}
-		if (MouseTriconFlags & CAMERA_TRICON_INPUT_ROTATE)
-		{
-			MouseTriconFlags |= CAMERA_TRICON_INPUT_TRACK_ANGLE;
-		}
+#ifdef VERSION_BW1W130
 	}
-	else if (MouseButtons == CAMERA_MODE_MOUSE_STATUS_LEFT)
-	{
-		MouseTriconFlags &= ~CAMERA_TRICON_INPUT_HOVER;
-		if (MouseTriconFlags & CAMERA_TRICON_INPUT_ROTATE)
-		{
-			MouseTriconFlags |= CAMERA_TRICON_INPUT_TRACK_ANGLE;
-		}
-	}
+#endif
 	if (TiltInput != 0.0f || HandStatus == CAMERA_MODE_HAND_STATUS_TILTING_TOP_EDGE ||
 	    HandStatus == CAMERA_MODE_HAND_STATUS_TILTING)
 	{
@@ -2047,10 +2109,32 @@ bool CameraModeNew3::UpdateStrafe(LHPoint& pos, LHPoint& focus, float& yaw, floa
 	return dz != 0.0f;
 }
 
+#ifdef VERSION_BW1WCI
+bool32_t CameraModeNew3::IsLockedForMovement()
+{
+	if (!CanQuitFight() && HasFight)
+	{
+		return true;
+	}
+	return IsScriptedMode();
+}
+
+bool32_t CameraModeNew3::CanQuitFight()
+{
+	return !GGame::g_game->script->StayInFightCamera;
+}
+#endif
+
 bool CameraModeNew3::WantToQuitFight(LHPoint pos, LHPoint focus, float scale)
 {
 	if (HasFight && arena != NULL && ScreenCentreHit)
 	{
+#ifdef VERSION_BW1WCI
+		if (GGame::g_game->script->StayInFightCamera || !CanQuitFight())
+		{
+			return false;
+		}
+#endif
 		LHPoint arenaPos;
 		GLandscape::ConvertMapCoordToLandscapePoint(arena->GetPos(), arenaPos);
 		if (arenaPos.GetDistance2D(focus) > arena->GetRadius() * scale * 3.2f &&
@@ -2133,7 +2217,11 @@ void CameraModeNew3::StartFight(GArena* new_arena)
 
 void CameraModeNew3::EndFightSoon(int force)
 {
+#ifdef VERSION_BW1WCI
+	if (CanQuitFight() || force)
+#else
 	if (AutoEndFight || force)
+#endif
 	{
 		if (FightStatus == FIGHT_STATUS_FIGHTING)
 		{
@@ -2148,7 +2236,11 @@ void CameraModeNew3::EndFightSoon(int force)
 
 void CameraModeNew3::EndFightNow(int force)
 {
+#ifdef VERSION_BW1WCI
+	if (CanQuitFight() || force)
+#else
 	if (AutoEndFight || force)
+#endif
 	{
 		HasFight = false;
 		arena = NULL;
@@ -2285,11 +2377,48 @@ void CameraModeNew3::Update()
 		{
 			MousePosPrevious = MousePosCurrent;
 		}
+#ifdef VERSION_BW1W130
+		if (LHSystem::GloveActive)
+		{
+			MouseDelta.Set(fXMickey, fYMickey);
+			LHCoord delta = ControlMap::DeltaPos();
+			MouseDelta.Add(delta.X(), delta.Y());
+			if (GGame::g_game->MyInterface()->GetHandState() != HAND_STATE_GRIP_LANDSCAPE &&
+			    GGame::g_game->MyInterface()->GetHandState() != HAND_STATE_IN_THROW)
+			{
+				MousePosCurrent.Set(nXPos, nYPos);
+			}
+			else
+			{
+				float pitch = GGame::g_game->GetCamera()->CalculatePitch();
+				MousePosCurrent.Set(nXPos, sin(pitch) * nYPos + cos(pitch) * nZPos);
+			}
+			if (bP5ClickLevel[P5_THUMB] && !bP5ClickLevel[P5_INDEX] && !bP5ClickLevel[P5_MIDDLE] &&
+			    bP5ClickLevel[P5_RING] && bP5ClickLevel[P5_PINKY])
+			{
+				GGame::g_game->control_map->BindableActionStates[BINDABLE_ACTION_ROTATE_AROUND_MOUSE_ON] = true;
+				RotateAroundMouseHeld = true;
+			}
+			else
+			{
+				RotateAroundMouseHeld = false;
+			}
+		}
+		else
+		{
+			MouseDelta = ControlMap::DeltaPos();
+			MousePosCurrent = LHSys.mouse.Pos();
+		}
+#endif
 		RotateAroundMouseHeld = GGame::g_game->control_map->IsActionPerformed(BINDABLE_ACTION_ROTATE_AROUND_MOUSE_ON);
+#ifndef VERSION_BW1W130
 		MouseDelta = ControlMap::DeltaPos();
+#endif
 		LHSys.mouse.ClearDeltaPos();
 		ControlMap::MouseDelta = LHCoord(0, 0);
+#ifndef VERSION_BW1W130
 		MousePosCurrent = LHSys.mouse.Pos();
+#endif
 		if (ZoomHeld || (MoveHeld && ActionHeld))
 		{
 			ZoomHeld = true;
@@ -2499,14 +2628,23 @@ void CameraModeNew3::Update()
 	bool keyMoved = false;
 	bool keepFocus = true;
 	bool keepOrigin = false;
-	int  screenHeight = LHSys.screen.height;
+	int  screenHeight = LHSys.screen.Height();
 	int  visibleHeight = screenHeight;
 	if (GGame::g_game->help_system->WideScreen)
 	{
 		visibleHeight = screenHeight - (int)(LH3DTech::g_info_transform.resolution.y -
 		                                     LH3DTech::g_info_transform.resolution.x * (9.0f / 16.0f));
 	}
-	FromScreenCentre.y = (float)(MousePosCurrent.y - screenHeight / 2) / visibleHeight;
+#ifdef VERSION_BW1W130
+	if (LHSystem::GloveActive)
+	{
+		FromScreenCentre.y = (float)(nYPos - LHSys.screen.Height() / 2) / visibleHeight;
+	}
+	else
+#endif
+	{
+		FromScreenCentre.y = (float)(MousePosCurrent.y - LHSys.screen.Height() / 2) / visibleHeight;
+	}
 	ClickDrag.x += (float)MouseDelta.x / visibleHeight;
 	ClickDrag.y += (float)MouseDelta.y / LHSys.screen.width;
 	FromScreenCentreAbsX = fabs(FromScreenCentre.x);
@@ -2529,8 +2667,8 @@ void CameraModeNew3::Update()
 	}
 	if (ScreenCentreHit && !HasFight)
 	{
-		GArena* found = NULL;
-		while ((found = found != NULL ? found->next.Get() : GGame::g_game->GameLists.arenas.Get()) != NULL)
+		GArena* found = GGame::g_game->GameLists.arenas.head;
+		for (; found != NULL; found = GGame::g_game->GameLists.arenas.GetNext(found))
 		{
 			LHPoint arenaPos;
 			GLandscape::ConvertMapCoordToLandscapePoint(found->GetPos(), arenaPos);
@@ -2541,6 +2679,22 @@ void CameraModeNew3::Update()
 				break;
 			}
 		}
+#ifdef VERSION_BW1WCI
+		if (GGame::g_game->script->StayInFightCamera)
+		{
+			found = GGame::g_game->GameLists.arenas.head;
+			for (; found != NULL; found = GGame::g_game->GameLists.arenas.GetNext(found))
+			{
+				if (found->Creatures[0] == GGame::g_game->MyPlayer()->GetCreature() ||
+				    found->Creatures[1] == GGame::g_game->MyPlayer()->GetCreature())
+				{
+					StartFight(found);
+					break;
+				}
+			}
+			found = NULL;
+		}
+#endif
 		if (found != NULL)
 		{
 			TimeInArena += LH3DTech::g_delta_time;
@@ -3060,6 +3214,13 @@ void CameraModeNew3::Update()
 				if (!GGame::g_game->MyInterface()->IsPlayBack(0))
 				{
 					LHSys.mouse.SetPosition(&MousePosCurrent);
+#ifdef VERSION_BW1W130
+					if (LHSystem::GloveActive)
+					{
+						LHCoord glovePos(nXPos, nYPos);
+						LHSys.mouse.SetPosition(&glovePos);
+					}
+#endif
 				}
 				yaw += angle;
 				updateMode = 1;
@@ -3267,7 +3428,12 @@ void CameraModeNew3::Update()
 				found = 1;
 				if (object->IsCreature())
 				{
-					follow = true;
+#ifdef VERSION_BW1WCI
+					if (!object->IsInvisible() || object->GetPlayer() == GGame::g_game->MyPlayer())
+#endif
+					{
+						follow = true;
+					}
 				}
 			}
 			else
@@ -3296,9 +3462,8 @@ void CameraModeNew3::Update()
 				{
 					if (!viewChanged && !HasFight)
 					{
-						GArena* found2 = NULL;
-						while ((found2 = found2 != NULL ? found2->next.Get() : GGame::g_game->GameLists.arenas.Get()) !=
-						       NULL)
+						GArena* found2 = GGame::g_game->GameLists.arenas.head;
+						for (; found2 != NULL; found2 = GGame::g_game->GameLists.arenas.GetNext(found2))
 						{
 							LHPoint arenaPos;
 							GLandscape::ConvertMapCoordToLandscapePoint(found2->GetPos(), arenaPos);
@@ -3706,7 +3871,7 @@ void CameraModeNew3::Update()
 		LHPoint direction = focusDest - originDest;
 		if (fabs(direction.y) > 0.01f)
 		{
-			direction.Mul(-over / direction.y);
+			direction *= -over / direction.y;
 			originDest += direction;
 			focusDest += direction;
 			CurrentFocus += direction;
@@ -3722,7 +3887,7 @@ void CameraModeNew3::Update()
 	{
 		focusDest = focusDest - originDest;
 		focusDest.Normalize();
-		focusDest.Mul(HeadingDistance);
+		focusDest *= HeadingDistance;
 		focusDest += originDest;
 	}
 	if (!GGlobal::Global.EditorMode)

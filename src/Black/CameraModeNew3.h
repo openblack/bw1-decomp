@@ -246,6 +246,10 @@ public:
 	virtual bool32_t IsStillValid() { return true; }
 	// BW1W120 00458220 BW1M119 01073f90
 	virtual void ProcessKeyMovement(uint16_t key);
+#ifdef VERSION_BW1WCI
+	// BW1WCI 0045f110 BW1MCI119 011bfee0
+	virtual bool32_t IsLockedForMovement();
+#endif
 	// BW1W120 00457370 BW1M119 011ab960
 	virtual const char* GetDebugName() { return "New3"; }
 
@@ -265,6 +269,10 @@ public:
 	static float FindBestAngle(float heading, float distance, LHPoint& focus, float& pitch, float* best_score);
 	// BW1W120 00459210 BW1M119 011adab0
 	static void SetNoCross(int no_cross);
+#ifdef VERSION_BW1WCI
+	// BW1WCI 00461e30 BW1MCI119 011c2260
+	static bool32_t CanQuitFight();
+#endif
 
 	// Constructors
 
