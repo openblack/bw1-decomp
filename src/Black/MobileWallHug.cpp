@@ -163,21 +163,23 @@ inline CircleHugStateInfoT::performance CircleHugStateInfoT::evaluate(MobileWall
 	return result;
 }
 
-inline void DoLookahead(CircleHugStateInfoT& info)
+void DoWallHuggerLookahead()
 {
-	bool lookahead = info.EvaluatingLookahead;
-	info.EvaluatingLookahead = true;
-	if (!info.PendingLookahead.empty())
+	bool lookahead = g_CircleHugStateInfo.EvaluatingLookahead;
+	g_CircleHugStateInfo.EvaluatingLookahead = true;
+	if (!g_CircleHugStateInfo.PendingLookahead.empty())
 	{
-		std::set<MobileWallHug*>::iterator it = info.PendingLookahead.begin();
+		std::set<MobileWallHug*>::iterator it = g_CircleHugStateInfo.PendingLookahead.begin();
 		MobileWallHug*                     mwh = *it;
-		info.PendingLookahead.erase(it);
-		info.CompletedLookahead.insert(mwh);
-		CircleHugStateInfoT::performance unswapped = info.evaluate(mwh, false);
-		CircleHugStateInfoT::performance swapped = info.evaluate(mwh, true);
+		g_CircleHugStateInfo.PendingLookahead.erase(it);
+		g_CircleHugStateInfo.CompletedLookahead.insert(mwh);
+		CircleHugStateInfoT::performance unswapped;
+		CircleHugStateInfoT::performance swapped;
+		unswapped = g_CircleHugStateInfo.evaluate(mwh, false);
+		swapped = g_CircleHugStateInfo.evaluate(mwh, true);
 		if (swapped < unswapped)
 		{
-			info.swap(*mwh);
+			g_CircleHugStateInfo.swap(*mwh);
 		}
 		else if (mwh->GetMoveState() == MOVE_TO_STATES_ORBIT_CW)
 		{
@@ -190,12 +192,7 @@ inline void DoLookahead(CircleHugStateInfoT& info)
 			                         0x7ff);
 		}
 	}
-	info.EvaluatingLookahead = lookahead;
-}
-
-void DoWallHuggerLookahead()
-{
-	DoLookahead(g_CircleHugStateInfo);
+	g_CircleHugStateInfo.EvaluatingLookahead = lookahead;
 }
 
 void ResetBlockersForClearMap()
@@ -1200,26 +1197,11 @@ inline bool isValidForTravel(const MapCoords& coords)
 	return true;
 }
 
-inline void SetEntryDistance(MobileWallHug* mwh, uint32_t distance)
-{
-	if (distance >= 0xffff)
-	{
-		mwh->circle_hug_info.EntryDistance = 0xffff;
-		g_CircleHugStateInfo.ExtendedEntryDistances[mwh] = distance;
-	}
-	else
-	{
-		mwh->circle_hug_info.EntryDistance = distance;
-	}
-}
-
 struct CollideObjIterator
 {
 	NewCollide*       CollideData;
 	NewCollide::Obj** Objs;
 	int               Count;
-
-	// Constructors
 
 	// BW1W120 inlined BW1M119 inlined
 	CollideObjIterator(Object* object)
@@ -1241,8 +1223,6 @@ struct CollideObjIterator
 			Count = 1;
 		}
 	}
-
-	// Non-virtual methods
 
 	// BW1W120 inlined BW1M119 inlined
 	operator NewCollide::Obj*() { return *Objs; }
@@ -1644,14 +1624,14 @@ inline uint32_t MobileWallHug_InCircleStuff<clockwise>::MoveToCircleHugCircleSqu
 			{
 				if (nearest->compares[1].point.Cross(dir) > 0.0f)
 				{
-					angle = 6.2831855f - angle;
+					angle = TWO_PI - angle;
 				}
 			}
 			else
 			{
 				if (nearest->compares[1].point.Cross(dir) < 0.0f)
 				{
-					angle = 6.2831855f - angle;
+					angle = TWO_PI - angle;
 				}
 			}
 			float turns = angle * radius * 65536.0f / (mwh->speed * 10.0f * 1.5);
@@ -2130,7 +2110,8 @@ void MobileWallHug::ProcessRemoveFromMap(MultiMapFixed* map_fixed)
 				     ++mwh)
 				{
 					MobileWallHug* hugger = *mwh;
-					SetEntryDistance(hugger, 0x7fffffff);
+					hugger->circle_hug_info.EntryDistance = 0xffff;
+					g_CircleHugStateInfo.ExtendedEntryDistances[hugger] = 0x7fffffff;
 				}
 			}
 		}
