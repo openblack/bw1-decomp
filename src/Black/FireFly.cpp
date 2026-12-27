@@ -337,14 +337,13 @@ void FireFly::DrawFly()
 
 void FireFly::UpdateDrawPos()
 {
-	float time = Time + LH3DTech::GetGameTimeInc() * 0.001f;
-	Time = time;
-	float largeYaw = fmod((time * Speed) * LargeOrbitYawSpeed + LargeOrbitPhase[0], TWO_PI);
-	float largePitch = fmod((time * Speed) * LargeOrbitPitchSpeed + LargeOrbitPhase[1], TWO_PI);
-	float largeRoll = fmod((time * Speed) * LargeOrbitRollSpeed + LargeOrbitPhase[2], TWO_PI);
-	float smallYaw = fmod((time * WobbleSpeed) * SmallOrbitYawSpeed + SmallOrbitPhase[0], TWO_PI);
-	float smallPitch = fmod((time * WobbleSpeed) * SmallOrbitPitchSpeed + SmallOrbitPhase[1], TWO_PI);
-	float smallRoll = fmod((time * WobbleSpeed) * SmallOrbitRollSpeed + SmallOrbitPhase[2], TWO_PI);
+	Time += LH3DTech::GetGameTimeInc() * 0.001f;
+	float largeYaw = fmodf((Time * Speed) * LargeOrbitYawSpeed + LargeOrbitPhase[0], TWO_PI);
+	float largePitch = fmodf((Time * Speed) * LargeOrbitPitchSpeed + LargeOrbitPhase[1], TWO_PI);
+	float largeRoll = cosf(fmodf((Time * Speed) * LargeOrbitRollSpeed + LargeOrbitPhase[2], TWO_PI));
+	float smallYaw = fmodf((Time * WobbleSpeed) * SmallOrbitYawSpeed + SmallOrbitPhase[0], TWO_PI);
+	float smallPitch = fmodf((Time * WobbleSpeed) * SmallOrbitPitchSpeed + SmallOrbitPhase[1], TWO_PI);
+	float smallRoll = cosf(fmodf((Time * WobbleSpeed) * SmallOrbitRollSpeed + SmallOrbitPhase[2], TWO_PI));
 	switch (State)
 	{
 	case FIRE_FLY_STATE_HIDDEN:
@@ -360,13 +359,13 @@ void FireFly::UpdateDrawPos()
 		Brightness = Progress < 0.2f ? Progress / 0.2f : 1.0f;
 		break;
 	}
-	DrawPos = LHPoint((cos(largeYaw) * cos(largePitch)) * LargeOrbitRadius,
-	                  sin(largePitch) * LargeOrbitHeightScale * LargeOrbitRadius,
-	                  (sin(largeYaw) * cos(largePitch)) * LargeOrbitRadius) *
+	DrawPos = LHPoint(cosf(largeYaw) * cosf(largePitch) * LargeOrbitRadius,
+	                  sinf(largePitch) * LargeOrbitHeightScale * LargeOrbitRadius,
+	                  sinf(largeYaw) * cosf(largePitch) * LargeOrbitRadius) *
 	              Brightness +
-	          LHPoint((cos(smallYaw) * cos(smallPitch)) * SmallOrbitRadius,
-	                  sin(smallPitch) * SmallOrbitHeightScale * SmallOrbitRadius,
-	                  (sin(smallYaw) * cos(smallPitch)) * SmallOrbitRadius) *
+	          LHPoint(cosf(smallYaw) * cosf(smallPitch) * SmallOrbitRadius,
+	                  sinf(smallPitch) * SmallOrbitHeightScale * SmallOrbitRadius,
+	                  sinf(smallYaw) * cosf(smallPitch) * SmallOrbitRadius) *
 	              Brightness;
 	LHPoint lerp;
 	GJUtils::Linterp(OldPos.GetLHPoint(), Pos.GetLHPoint(), GGame::g_game->TurnFraction, &lerp);
