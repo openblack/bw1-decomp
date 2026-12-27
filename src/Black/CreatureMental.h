@@ -154,6 +154,9 @@ public:
 #ifndef VERSION_BW1WCI
 	// BW1W120 004d26e0 BW1M119 inlined
 	void ClearActionsConsidered();
+#else
+	// BW1WCI 004b1440 BW1MCI119 01244b20
+	CreatureBelief* FindSomethingNiceToEat();
 #endif // VERSION_BW1WCI
 	// BW1W120 004d2710 BW1M119 0124a3d0
 	bool32_t IsReadyToFinishAction();

@@ -58,10 +58,41 @@
 
 #if defined(VERSION_BW1W100)
 #undef ORIGINAL_LINE
-// 1.0 has 8 fewer lines before HelpRepairHouse and 17 more after it, then 3 more and 1 fewer around
-// AttackerThrowBallAtGoal.
+#define ORIGINAL_LINE(line) ((line) + ((line) < 904 ? 0 : (line) < 2700 ? 9 : (line) < 2740 ? 12 : 11))
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line)                                                                                            \
-	((line) + ((line) < 915 ? 0 : (line) < 935 ? -8 : (line) < 2700 ? 9 : (line) < 2740 ? 12 : 11))
+	((line) + ((line) < 909    ? 10                                                                                    \
+	           : (line) < 983  ? 12                                                                                    \
+	           : (line) < 1131 ? 13                                                                                    \
+	           : (line) < 1132 ? 15                                                                                    \
+	           : (line) < 1140 ? 16                                                                                    \
+	           : (line) < 1161 ? 26                                                                                    \
+	           : (line) < 1166 ? 33                                                                                    \
+	           : (line) < 1168 ? 37                                                                                    \
+	           : (line) < 1169 ? 38                                                                                    \
+	           : (line) < 1172 ? 39                                                                                    \
+	           : (line) < 1608 ? 47                                                                                    \
+	           : (line) < 1624 ? 72                                                                                    \
+	           : (line) < 1688 ? 74                                                                                    \
+	           : (line) < 2035 ? 73                                                                                    \
+	           : (line) < 2036 ? 75                                                                                    \
+	           : (line) < 2056 ? 76                                                                                    \
+	           : (line) < 2057 ? 78                                                                                    \
+	           : (line) < 2084 ? 79                                                                                    \
+	           : (line) < 2085 ? 81                                                                                    \
+	           : (line) < 2105 ? 82                                                                                    \
+	           : (line) < 2106 ? 84                                                                                    \
+	           : (line) < 2840 ? 85                                                                                    \
+	           : (line) < 3006 ? 86                                                                                    \
+	           : (line) < 3392 ? 87                                                                                    \
+	           : (line) < 3685 ? 88                                                                                    \
+	           : (line) < 3933 ? 89                                                                                    \
+	           : (line) < 3981 ? 90                                                                                    \
+	           : (line) < 4007 ? 91                                                                                    \
+	           : (line) < 4033 ? 92                                                                                    \
+	           : (line) < 5224 ? 93                                                                                    \
+	                           : 94))
 #endif
 
 const float CastExplosionDistance = 100.0f;
@@ -134,7 +165,11 @@ CreatureActionTableEntry CreatureAgenda::ActionTable[NUM_CREATURE_ACTIONS] = {
 	{"GiveMagicFoodToStoragePit", NULL, &CreatureAgenda::ConstructSubActionsForGiveMagicFoodToStoragePit, MAGIC_TYPE_NONE, &GameThingWithPos::IsStoragePit, &GameThingWithPos::IsAFoodPileOutsideStoragePit, NULL, &GameThingWithPos::AttitudeToCreatureRespect, 1, NULL}, // CREATURE_GIVE_MAGIC_FOOD_TO_STORAGE_PIT
 	{"GiveWoodFromTreeToStoragePit", NULL, &CreatureAgenda::ConstructSubActionsForGiveWoodFromTreeToStoragePit, MAGIC_TYPE_NONE, &GameThingWithPos::IsStoragePit, &GameThingWithPos::IsTree, &GameThingWithPos::CanBePickedUpByCreature, &GameThingWithPos::AttitudeToCreatureRespect, 1, NULL}, // CREATURE_GIVE_WOOD_FROM_TREE_TO_STORAGE_PIT
 	{"GiveMagicWoodToStoragePit", NULL, &CreatureAgenda::ConstructSubActionsForGiveMagicWoodToStoragePit, MAGIC_TYPE_NONE, &GameThingWithPos::IsStoragePit, &GameThingWithPos::IsAWoodPileOutsideStoragePit, NULL, &GameThingWithPos::AttitudeToCreatureRespect, 1, NULL}, // CREATURE_GIVE_MAGIC_WOOD_TO_STORAGE_PIT
+#ifdef VERSION_BW1W100
+	{"HelpBuildHouse", NULL, &CreatureAgenda::ConstructSubActionsForHelpBuildHouse, MAGIC_TYPE_NONE, &GameThingWithPos::IsBeingBuilt, &GameThingWithPos::IsTree, &GameThingWithPos::CanBePickedUpByCreature, &GameThingWithPos::AttitudeToCreatureRespect, 1, NULL}, //
+#else
 	{"HelpBuildHouse", NULL, &CreatureAgenda::ConstructSubActionsForHelpBuildHouse, MAGIC_TYPE_NONE, &GameThingWithPos::IsBuildingWhichIsBeingBuilt, NULL, NULL, &GameThingWithPos::AttitudeToCreatureRespect, 0, NULL}, // CREATURE_HELP_BUILD_HOUSE
+#endif
 	{"HelpRepairHouse", NULL, &CreatureAgenda::ConstructSubActionsForHelpRepairHouse, MAGIC_TYPE_NONE, &GameThingWithPos::NeedsRepair, &GameThingWithPos::IsTree, &GameThingWithPos::CanBePickedUpByCreature, &GameThingWithPos::AttitudeToCreatureRespect, 1, NULL}, // CREATURE_HELP_REPAIR_HOUSE
 	{"BringToTown", NULL, &CreatureAgenda::ConstructSubActionsForBringToTown, MAGIC_TYPE_NONE, &GameThingWithPos::CanActAsAContainer, &GameThingWithPos::CanBeGivenToTown, &GameThingWithPos::CanBePickedUpByCreature, &GameThingWithPos::AttitudeToCreatureRespect, 1, NULL}, // CREATURE_BRING_OBJECT_TO_TOWN
 	{"PutOutFire", NULL, &CreatureAgenda::ConstructSubActionsForPutOutFire, MAGIC_TYPE_NONE, &GameThingWithPos::IsOnFire, &GameThingWithPos::CanBeUsedToHoldWater, &GameThingWithPos::CanBePickedUpByCreature, &GameThingWithPos::AttitudeToCreatureRespect, 0, NULL}, // CREATURE_PUT_OUT_FIRE
@@ -583,7 +618,7 @@ int CreatureAgenda::ConstructSubActionsForSleep(unsigned long param_1)
 	return 0;
 }
 
-int CreatureAgenda::ConstructSubActionsForSleepOnTheSpot(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForSleepOnTheSpot(unsigned long action_argument)
 {
 	MapCoords coords = creature->Pos;
 	float     radius = 4.0f * creature->GetHeight();
@@ -594,15 +629,17 @@ int CreatureAgenda::ConstructSubActionsForSleepOnTheSpot(unsigned long param_1)
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION,
 			                             NEW(500) SubArgumentInteger(0x39), &Creature::LookJustWokenUp, NULL);
 		}
+#ifndef VERSION_BW1WCI
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
 		                             NEW(502) SubArgumentPointAndFloat(coords.GetLHPoint(), creature->Get2DRadius()),
 		                             &Creature::LookWhileGoingTowardsPoint, NULL);
+#endif
 		SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_SLEEP, NULL, NULL, NULL);
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION, NEW(504) SubArgumentInteger(0x3f),
 		                             &Creature::LookJustWokenUp, &Creature::SetFaceForActionGrimace);
 		return 0;
 	}
-	return ConstructSubActionsForSleep(param_1);
+	return ConstructSubActionsForSleep(action_argument);
 }
 
 int CreatureAgenda::ConstructSubActionsForStomp(unsigned long param_1)
@@ -1030,15 +1067,44 @@ int CreatureAgenda::ConstructSubActionsForGiveWoodFromTreeToStoragePit(unsigned 
 	return 0;
 }
 
-int CreatureAgenda::ConstructSubActionsForHelpBuildHouse(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForHelpBuildHouse(unsigned long action_argument)
 {
+#ifdef VERSION_BW1W100
+	if (creature->physical->GetObjectCarried() == NULL)
+	{
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_PICKUP,
+		                             NEW(904) SubArgumentObject(CurrentPlan.ObjectToUse),
+		                             &Creature::LookWhileGoingTowardsObject, NULL);
+	}
+	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GO_NEAR_OBJECT,
+	                             NEW(906) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.0f),
+	                             &Creature::LookWhileGoingTowardsObject, NULL);
+	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
+	                             NEW(907) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
+	                             &Creature::LookAtObjectArgument, NULL);
+	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_DISCARD, NEW(908) SubArgumentInteger(0x61), NULL, NULL);
+	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_REPAIR,
+	                                 NEW(909) SubArgumentObject(CurrentPlan.ObjectToActOn),
+	                                 &Creature::LookAtObjectArgument, NULL);
+	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_DESTROY_OBJECT,
+	                             NEW(910) SubArgumentObject(CurrentPlan.ObjectToUse), NULL, NULL);
+#else
+#ifdef VERSION_BW1WCI
+	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
+	                             NEW(909) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
+	                             &Creature::LookAtObjectArgument, NULL);
+	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_STATIC_ACTION,
+	                             NEW(910) SubArgumentIntegerAndFloat(0x2c, 3.0f), NULL, NULL);
+#else
 	ConstructSubActionsForCastHelpfulSpellOnObject(MAGIC_TYPE_WOOD);
+#endif
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_BUILD,
 	                             NEW(911) SubArgumentObject(CurrentPlan.ObjectToActOn), NULL, NULL);
+#endif
 	return 0;
 }
 
-int CreatureAgenda::ConstructSubActionsForHelpRepairHouse(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForHelpRepairHouse(unsigned long action_argument)
 {
 	if (creature->physical->GetObjectCarried() == NULL)
 	{
@@ -1110,17 +1176,22 @@ int CreatureAgenda::ConstructSubActionsForShowImpressiveAnimation(unsigned long 
 	return 0;
 }
 
-int CreatureAgenda::ConstructSubActionsForCastImpressiveSpell(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForCastImpressiveSpell(unsigned long action_argument)
 {
 	bool32_t pointed = FALSE;
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GO_NEAR_OBJECT,
 	                             NEW(982)
 	                                 SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, creature->GetHeight() * 4.0f),
 	                             &Creature::LookWhileGoingTowardsObject, NULL);
-	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
-	                             NEW(983)
-	                                 SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
-	                             &Creature::LookAtObjectArgument, NULL);
+#ifdef VERSION_BW1WCI
+	if (CurrentPlan.ObjectToActOn->GetPointer() != creature)
+#endif
+	{
+		SubActionAgenda.AddSubAction(
+			CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
+			NEW(983) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
+			&Creature::LookAtObjectArgument, NULL);
+	}
 	if (GAME_RAND(984, 2) == 0)
 	{
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_POINT_AT_OBJECT,
@@ -1260,7 +1331,7 @@ int CreatureAgenda::ConstructSubActionsForLookAtReflection(unsigned long param_1
 	return 0;
 }
 
-int CreatureAgenda::ConstructSubActionsForCastFireball(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForCastFireball(unsigned long spell_type)
 {
 	float     radius = 5.0f * creature->Get2DRadius();
 	MapCoords coords = creature->Pos;
@@ -1278,28 +1349,33 @@ int CreatureAgenda::ConstructSubActionsForCastFireball(unsigned long param_1)
 		if (CurrentPlan.ObjectToActOn != NULL && CurrentPlan.ObjectToActOn->GetPointer() != NULL &&
 		    CurrentPlan.ObjectToActOn->GetPointer()->IsLiving())
 		{
-			SubActionAgenda.AddSubAction(
-				CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
-				NEW(1105) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
-				&Creature::LookAtObjectArgument, NULL);
+#ifdef VERSION_BW1WCI
+			if (CurrentPlan.ObjectToActOn->GetPointer() != creature)
+#endif
+			{
+				SubActionAgenda.AddSubAction(
+					CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
+					NEW(1105) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
+					&Creature::LookAtObjectArgument, NULL);
+			}
 		}
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 		                             NEW(1107) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
 		                             &Creature::LookAtObjectArgument, &Creature::SetFaceForActionAnger);
-		uint32_t gesture = GMagicInfo::Infos[param_1]->GestureType;
+		uint32_t gesture = GMagicInfo::Infos[spell_type]->GestureType;
 		if (gesture != 0)
 		{
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GESTURE, NEW(1112) SubArgumentInteger(gesture),
 			                             NULL, NULL);
 		}
-		SubActionAgenda.AddCastSpellSubAction(CurrentPlan.ObjectToActOn, param_1);
+		SubActionAgenda.AddCastSpellSubAction(CurrentPlan.ObjectToActOn, spell_type);
 		return 0;
 	}
 	creature->FinishActionUnsuccessfully("failed to construct subactions", 1, 1);
 	return 1;
 }
 
-int CreatureAgenda::ConstructSubActionsForCastExplosion(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForCastExplosion(unsigned long spell_type)
 {
 	if (GAME_RAND(1126, 3) == 0)
 	{
@@ -1309,14 +1385,19 @@ int CreatureAgenda::ConstructSubActionsForCastExplosion(unsigned long param_1)
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GO_NEAR_OBJECT,
 	                             NEW(1130) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, CastExplosionDistance),
 	                             &Creature::LookWhileGoingTowardsObject, &Creature::SetFaceForActionAnger);
-	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
-	                             NEW(1131)
-	                                 SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
-	                             &Creature::LookAtObjectArgument, NULL);
+#ifdef VERSION_BW1WCI
+	if (CurrentPlan.ObjectToActOn->GetPointer() != creature)
+#endif
+	{
+		SubActionAgenda.AddSubAction(
+			CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
+			NEW(1131) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
+			&Creature::LookAtObjectArgument, NULL);
+	}
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 	                             NEW(1132) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
 	                             &Creature::LookAtObjectArgument, &Creature::SetFaceForActionAnger);
-	uint32_t gesture = GMagicInfo::Infos[param_1]->GestureType;
+	uint32_t gesture = GMagicInfo::Infos[spell_type]->GestureType;
 	if (gesture != 0)
 	{
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GESTURE, NEW(1137) SubArgumentInteger(gesture), NULL,
@@ -1326,11 +1407,16 @@ int CreatureAgenda::ConstructSubActionsForCastExplosion(unsigned long param_1)
 	return 0;
 }
 
-int CreatureAgenda::ConstructSubActionsForCastMagicFood(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForCastMagicFood(unsigned long spell_type)
 {
 	float distance = 2.0f;
 	if (CurrentPlan.ObjectToActOn != NULL && CurrentPlan.ObjectToActOn->GetPointer() != NULL &&
+#ifdef VERSION_BW1WCI
+	    (CurrentPlan.ObjectToActOn->GetPointer()->IsCreature() ||
+	     dynamic_cast<ShowNeedsVisuals*>(CurrentPlan.ObjectToActOn->GetPointer()) != NULL))
+#else
 	    dynamic_cast<ShowNeedsVisuals*>(CurrentPlan.ObjectToActOn->GetPointer()) != NULL)
+#endif
 	{
 		distance = 20.0f;
 	}
@@ -1340,9 +1426,18 @@ int CreatureAgenda::ConstructSubActionsForCastMagicFood(unsigned long param_1)
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 	                             NEW(1154) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
 	                             &Creature::LookAtObjectArgument, &Creature::SetFaceForActionCompassion);
+#ifdef VERSION_BW1WCI
+	if (CurrentPlan.ObjectToActOn->GetPointer()->IsCreature())
+	{
+		CurrentPlan.ObjectToActOn->GetPointer()->CastCreature();
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_REQUEST_PARTNER,
+		                             NEW(1159) SubArgumentObjectAndInteger(CurrentPlan.ObjectToActOn, 4),
+		                             &Creature::LookAtObjectArgument, &Creature::SetFaceForActionPlayfulness);
+	}
+#endif
 	LHPoint pos;
 	GLandscape::ConvertMapCoordToLandscapePoint(CurrentPlan.ObjectToActOn->GetPos(), pos);
-	uint32_t gesture = GMagicInfo::Infos[param_1]->GestureType;
+	uint32_t gesture = GMagicInfo::Infos[spell_type]->GestureType;
 	if (gesture != 0)
 	{
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GESTURE, NEW(1161) SubArgumentInteger(gesture), NULL,
@@ -1352,6 +1447,28 @@ int CreatureAgenda::ConstructSubActionsForCastMagicFood(unsigned long param_1)
 		CREATURE_SUB_STATE_ACTIONS_CAST_SPELL_AT_OBJECT,
 		NEW(1165) SubArgumentObjectIntegerFloatAndSpell(CurrentPlan.ObjectToActOn, 0x2f, 3.0f, MAGIC_TYPE_FOOD), NULL,
 		&Creature::SetFaceForActionGrimace);
+#ifdef VERSION_BW1WCI
+	if (CurrentPlan.ObjectToActOn->GetPointer()->IsCreature())
+	{
+		Creature* other = CurrentPlan.ObjectToActOn->GetPointer()->CastCreature();
+		SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_CREATED_HAND_OBJECT_EX_NIHILO,
+		                         NEW(1166) SubArgumentInteger(0x11), NULL, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT_FOR_CREATURE_TO_BE_FREE,
+		                             NEW(1167) SubArgumentObjectAndInteger(CurrentPlan.ObjectToActOn, 4), NULL, NULL);
+		SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_PICKUP_CREATED_OBJECT, NULL, NULL, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT_FOR_CREATURE_TO_BE_FREE,
+		                             NEW(1168) SubArgumentObjectAndInteger(CurrentPlan.ObjectToActOn, 4), NULL, NULL);
+		SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_EAT, NULL, NULL, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT_FOR_CREATURE_TO_BE_FREE,
+		                             NEW(1169) SubArgumentObjectAndInteger(CurrentPlan.ObjectToActOn, 4), NULL, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_REMOBILISE_OBJECT,
+		                             NEW(1170) SubArgumentObject(CurrentPlan.ObjectToActOn), NULL, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
+		                             NEW(1171)
+		                                 SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.1f)),
+		                             &Creature::LookAtCamera, &Creature::SetFaceForActionReflectAttitudeToPlayer);
+	}
+#endif
 	return 0;
 }
 
@@ -1893,13 +2010,39 @@ int CreatureAgenda::ConstructSubActionsForPutDown(unsigned long param_1)
 	return 0;
 }
 
-int CreatureAgenda::ConstructSubActionsForGiveToCreature(unsigned long param_1)
+#ifdef VERSION_BW1WCI
+CreatureBelief* CreatureMental::FindSomethingNiceToEat()
+{
+	CreaturePlan plan(CREATURE_DESIRE_HUNGER, CREATURE_EAT_ALIVE, NULL, NULL, NULL, 1.0f);
+	if (creature.Get()->FindBestObjectToActOnFromAction(plan, CREATURE_BELIEF_TYPE_LAST))
+		return plan.ObjectToActOn;
+	return NULL;
+}
+#endif
+
+int CreatureAgenda::ConstructSubActionsForGiveToCreature(unsigned long action_argument)
 {
 	Creature* other = CurrentPlan.ObjectToActOn->GetPointer()->CastCreature();
+#ifdef VERSION_BW1WCI
+	CreatureBelief* gift = NULL;
 	if (other != NULL)
 	{
+		if (CurrentPlan.creature_action != CREATURE_GIVE_FOOD_TO_CREATURE)
+			gift = CurrentPlan.ObjectToUse;
+		else
+			gift = creature->mind->FindSomethingNiceToEat();
+	}
+	if (gift != NULL)
+#else
+	if (other != NULL)
+#endif
+	{
 		CreatureBelief* otherBelief = other->mind->AddBeliefAboutObject(other, creature);
+#ifdef VERSION_BW1WCI
+		CreatureBelief* objectBelief = other->mind->AddBeliefAboutObject(other, gift->GetPointer());
+#else
 		CreatureBelief* objectBelief = other->mind->AddBeliefAboutObject(other, CurrentPlan.ObjectToUse->GetPointer());
+#endif
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_REQUEST_PARTNER,
 		                             NEW(1608) SubArgumentObjectAndInteger(CurrentPlan.ObjectToActOn, 0x10),
 		                             &Creature::LookAtObjectArgument, NULL);
@@ -1909,11 +2052,20 @@ int CreatureAgenda::ConstructSubActionsForGiveToCreature(unsigned long param_1)
 		if (creature->physical->GetObjectCarried() == NULL)
 		{
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_PICKUP,
+#ifdef VERSION_BW1WCI
+			                             NEW(1612) SubArgumentObject(gift),
+#else
 			                             NEW(1612) SubArgumentObject(CurrentPlan.ObjectToUse),
+#endif
 			                             &Creature::LookWhileGoingTowardsObject, NULL);
 		}
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GO_NEAR_OBJECT,
+#ifdef VERSION_BW1WCI
+		                             NEW(1614)
+		                                 SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, creature->GetHeight()),
+#else
 		                             NEW(1614) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.0f),
+#endif
 		                             &Creature::LookWhileGoingTowardsObject, NULL);
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 		                             NEW(1615) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
@@ -1921,7 +2073,11 @@ int CreatureAgenda::ConstructSubActionsForGiveToCreature(unsigned long param_1)
 		SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_DISCARD, NEW(1616) SubArgumentInteger(0x61), NULL,
 		                                 &Creature::SetFaceForActionSmile);
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT_FOR_OBJECT_TO_BE_IN_MAP,
+#ifdef VERSION_BW1WCI
+		                             NEW(1617) SubArgumentObject(gift),
+#else
 		                             NEW(1617) SubArgumentObject(CurrentPlan.ObjectToUse),
+#endif
 		                             &Creature::LookAtObjectArgument, NULL);
 		SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_PICKUP, NEW(1618) SubArgumentObject(objectBelief),
 		                         NULL, &Creature::SetFaceForActionSmile);
@@ -1934,9 +2090,15 @@ int CreatureAgenda::ConstructSubActionsForGiveToCreature(unsigned long param_1)
 		                             NULL, &Creature::SetFaceForActionSmile);
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT_FOR_CREATURE_TO_BE_FREE,
 		                             NEW(1621) SubArgumentObjectAndInteger(CurrentPlan.ObjectToActOn, 4), NULL, NULL);
+#ifdef VERSION_BW1WCI
+		SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_EAT, NULL, NULL, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_REMOBILISE_OBJECT,
+		                             NEW(1623) SubArgumentObject(CurrentPlan.ObjectToActOn), NULL, NULL);
+#else
 		SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_HELD_OBJECT_ACTION,
 		                         NEW(1622) SubArgumentInteger(GAME_RAND(1622, 4) + 100), NULL,
 		                         &Creature::SetFaceForActionSmile);
+#endif
 		return 0;
 	}
 	creature->FinishActionUnsuccessfully("failed to construct subactions", 1, 1);
@@ -1997,10 +2159,25 @@ int CreatureAgenda::ConstructSubActionsForShiver(unsigned long param_1)
 	return 0;
 }
 
-int CreatureAgenda::ConstructSubActionsForStartFire(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForStartFire(unsigned long action_argument)
 {
+#ifdef VERSION_BW1WCI
+	MapCoords coords = CurrentPlan.ObjectToActOn->GetPos();
+	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
+	                             NEW(1688) SubArgumentPointAndFloat(coords.GetLHPoint(), creature->Get2DRadius()),
+	                             &Creature::LookWhileGoingTowardsPoint, NULL);
+	creature->mind->agenda.Destination = CurrentPlan.ObjectToActOn->GetPos();
+	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
+	                             NEW(1690) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
+	                             &Creature::LookAtObjectArgument, NULL);
+	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_FACE_DOWN_SLOPE, NULL, NULL, NULL);
+	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_STATIC_ACTION,
+	                                 NEW(1692) SubArgumentIntegerAndFloat(0x26, 1.0e10f), &Creature::LookAround, NULL);
+	return 0;
+#else
 	creature->FinishActionUnsuccessfully("failed to construct subactions", 1, 1);
 	return 1;
+#endif
 }
 
 int CreatureAgenda::ConstructSubActionsForShowHotness(unsigned long param_1)
@@ -2360,7 +2537,7 @@ int CreatureAgenda::ConstructSubActionsForEatFromTree(unsigned long param_1)
 	return 0;
 }
 
-int CreatureAgenda::ConstructSubActionsForCastLightningBolt(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForCastLightningBolt(unsigned long spell_type)
 {
 	if (GAME_RAND(2030, 5) == 0)
 	{
@@ -2370,24 +2547,29 @@ int CreatureAgenda::ConstructSubActionsForCastLightningBolt(unsigned long param_
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GO_NEAR_OBJECT,
 	                             NEW(2034) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, CastSpellDistance),
 	                             &Creature::LookWhileGoingTowardsObject, &Creature::SetFaceForActionAnger);
-	SubActionAgenda.AddSubAction(
-		CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
-		NEW(2035) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, creature->GetHeight() + 10.0f),
-		&Creature::LookAtObjectArgument, NULL);
+#ifdef VERSION_BW1WCI
+	if (CurrentPlan.ObjectToActOn->GetPointer() != creature)
+#endif
+	{
+		SubActionAgenda.AddSubAction(
+			CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
+			NEW(2035) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, creature->GetHeight() + 10.0f),
+			&Creature::LookAtObjectArgument, NULL);
+	}
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 	                             NEW(2036) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
 	                             &Creature::LookAtObjectArgument, &Creature::SetFaceForActionAnger);
-	uint32_t gesture = GMagicInfo::Infos[param_1]->GestureType;
+	uint32_t gesture = GMagicInfo::Infos[spell_type]->GestureType;
 	if (gesture != 0)
 	{
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GESTURE, NEW(2041) SubArgumentInteger(gesture), NULL,
 		                             NULL);
 	}
-	SubActionAgenda.AddCastSpellSubAction(CurrentPlan.ObjectToActOn, param_1);
+	SubActionAgenda.AddCastSpellSubAction(CurrentPlan.ObjectToActOn, spell_type);
 	return 0;
 }
 
-int CreatureAgenda::ConstructSubActionsForCastAggressiveSpellOnObject(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForCastAggressiveSpellOnObject(unsigned long spell_type)
 {
 	if (GAME_RAND(2051, 5) == 0)
 	{
@@ -2398,24 +2580,29 @@ int CreatureAgenda::ConstructSubActionsForCastAggressiveSpellOnObject(unsigned l
 	                             NEW(2055)
 	                                 SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, creature->GetHeight() * 5.0f),
 	                             &Creature::LookWhileGoingTowardsObject, &Creature::SetFaceForActionAnger);
-	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
-	                             NEW(2056)
-	                                 SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
-	                             &Creature::LookAtObjectArgument, NULL);
+#ifdef VERSION_BW1WCI
+	if (CurrentPlan.ObjectToActOn->GetPointer() != creature)
+#endif
+	{
+		SubActionAgenda.AddSubAction(
+			CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
+			NEW(2056) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
+			&Creature::LookAtObjectArgument, NULL);
+	}
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 	                             NEW(2057) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
 	                             &Creature::LookAtObjectArgument, &Creature::SetFaceForActionAnger);
-	uint32_t gesture = GMagicInfo::Infos[param_1]->GestureType;
+	uint32_t gesture = GMagicInfo::Infos[spell_type]->GestureType;
 	if (gesture != 0)
 	{
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GESTURE, NEW(2062) SubArgumentInteger(gesture), NULL,
 		                             NULL);
 	}
-	SubActionAgenda.AddCastSpellSubAction(CurrentPlan.ObjectToActOn, param_1);
+	SubActionAgenda.AddCastSpellSubAction(CurrentPlan.ObjectToActOn, spell_type);
 	return 0;
 }
 
-int CreatureAgenda::ConstructSubActionsForCastHelpfulSpellOnObject(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForCastHelpfulSpellOnObject(unsigned long spell_type)
 {
 	if (GAME_RAND(2072, 5) == 0)
 	{
@@ -2433,23 +2620,28 @@ int CreatureAgenda::ConstructSubActionsForCastHelpfulSpellOnObject(unsigned long
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GO_NEAR_OBJECT,
 	                             NEW(2083) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, distance),
 	                             &Creature::LookWhileGoingTowardsObject, &Creature::SetFaceForActionCompassion);
-	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
-	                             NEW(2084) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, distance),
-	                             &Creature::LookAtObjectArgument, NULL);
+#ifdef VERSION_BW1WCI
+	if (CurrentPlan.ObjectToActOn->GetPointer() != creature)
+#endif
+	{
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
+		                             NEW(2084) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, distance),
+		                             &Creature::LookAtObjectArgument, NULL);
+	}
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 	                             NEW(2085) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
 	                             &Creature::LookAtObjectArgument, &Creature::SetFaceForActionCompassion);
-	uint32_t gesture = GMagicInfo::Infos[param_1]->GestureType;
+	uint32_t gesture = GMagicInfo::Infos[spell_type]->GestureType;
 	if (gesture != 0)
 	{
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GESTURE, NEW(2090) SubArgumentInteger(gesture), NULL,
 		                             NULL);
 	}
-	SubActionAgenda.AddCastSpellSubAction(CurrentPlan.ObjectToActOn, param_1);
+	SubActionAgenda.AddCastSpellSubAction(CurrentPlan.ObjectToActOn, spell_type);
 	return 0;
 }
 
-int CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject(unsigned long spell_type)
 {
 	if (GAME_RAND(2100, 5) == 0)
 	{
@@ -2460,20 +2652,25 @@ int CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject(unsigned long
 	                             NEW(2104)
 	                                 SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, creature->GetHeight() * 5.0f),
 	                             &Creature::LookWhileGoingTowardsObject, &Creature::SetFaceForActionPlayfulness);
-	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
-	                             NEW(2105)
-	                                 SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
-	                             &Creature::LookAtObjectArgument, NULL);
+#ifdef VERSION_BW1WCI
+	if (CurrentPlan.ObjectToActOn->GetPointer() != creature)
+#endif
+	{
+		SubActionAgenda.AddSubAction(
+			CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
+			NEW(2105) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
+			&Creature::LookAtObjectArgument, NULL);
+	}
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 	                             NEW(2106) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
 	                             &Creature::LookAtObjectArgument, &Creature::SetFaceForActionCompassion);
-	uint32_t gesture = GMagicInfo::Infos[param_1]->GestureType;
+	uint32_t gesture = GMagicInfo::Infos[spell_type]->GestureType;
 	if (gesture != 0)
 	{
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GESTURE, NEW(2111) SubArgumentInteger(gesture), NULL,
 		                             NULL);
 	}
-	SubActionAgenda.AddCastSpellSubAction(CurrentPlan.ObjectToActOn, param_1);
+	SubActionAgenda.AddCastSpellSubAction(CurrentPlan.ObjectToActOn, spell_type);
 	return 0;
 }
 
@@ -3395,7 +3592,7 @@ int CreatureAgenda::ConstructSubActionsForCommiserateGoal(unsigned long param_1)
 	return 0;
 }
 
-int CreatureAgenda::ConstructSubActionsForCastOneOffSpellInHandAggressive(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForCastOneOffSpellInHandAggressive(unsigned long action_argument)
 {
 	Object* carried = creature->physical->GetObjectCarried();
 	if (carried != NULL)
@@ -3408,10 +3605,15 @@ int CreatureAgenda::ConstructSubActionsForCastOneOffSpellInHandAggressive(unsign
 			                             NEW(2839)
 			                                 SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, CastSpellDistance),
 			                             &Creature::LookWhileGoingTowardsObject, &Creature::SetFaceForActionCompassion);
-			SubActionAgenda.AddSubAction(
-				CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
-				NEW(2840) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
-				&Creature::LookAtObjectArgument, NULL);
+#ifdef VERSION_BW1WCI
+			if (CurrentPlan.ObjectToActOn->GetPointer() != creature)
+#endif
+			{
+				SubActionAgenda.AddSubAction(
+					CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
+					NEW(2840) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
+					&Creature::LookAtObjectArgument, NULL);
+			}
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 			                             NEW(2841) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
 			                             &Creature::LookAtObjectArgument, &Creature::SetFaceForActionCompassion);
@@ -3582,11 +3784,14 @@ int CreatureAgenda::ConstructSubActionsForGiveMagicWoodToStoragePit(unsigned lon
 	return 0;
 }
 
-int CreatureAgenda::ConstructSubActionsForEatFromFoodPile(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForEatFromFoodPile(unsigned long action_argument)
 {
 	Object* carried = creature->physical->GetObjectCarried();
 	if (carried != NULL && carried->CanBeEatenByCreature(creature))
 	{
+#ifdef VERSION_BW1WCI
+		creature->FinishActionUnsuccessfully("nothing to eat", true, true);
+#endif
 		return 1;
 	}
 	Object* pile = CurrentPlan.ObjectToActOn->GetObjectPointer();
@@ -4041,7 +4246,7 @@ int CreatureAgenda::ConstructSubActionsForLookButDontApproach(unsigned long para
 	return 0;
 }
 
-int CreatureAgenda::ConstructSubActionsForCastLightningStorm(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForCastLightningStorm(unsigned long action_argument)
 {
 	if (GAME_RAND(3387, 5) == 0)
 	{
@@ -4052,10 +4257,15 @@ int CreatureAgenda::ConstructSubActionsForCastLightningStorm(unsigned long param
 	                             NEW(3391)
 	                                 SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, creature->GetHeight() * 5.0f),
 	                             &Creature::LookWhileGoingTowardsObject, &Creature::SetFaceForActionAnger);
-	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
-	                             NEW(3392)
-	                                 SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
-	                             &Creature::LookAtObjectArgument, NULL);
+#ifdef VERSION_BW1WCI
+	if (CurrentPlan.ObjectToActOn->GetPointer() != creature)
+#endif
+	{
+		SubActionAgenda.AddSubAction(
+			CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
+			NEW(3392) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
+			&Creature::LookAtObjectArgument, NULL);
+	}
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 	                             NEW(3393) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
 	                             &Creature::LookAtObjectArgument, &Creature::SetFaceForActionAnger);
@@ -4404,7 +4614,7 @@ int CreatureAgenda::ConstructSubActionsForBeHappyWithFriend(unsigned long param_
 	return 1;
 }
 
-int CreatureAgenda::ConstructSubActionsForSleepWithFriend(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForSleepWithFriend(unsigned long action_argument)
 {
 	Creature* other = CurrentPlan.ObjectToActOn->GetPointer()->CastCreature();
 	if (other != NULL)
@@ -4425,7 +4635,11 @@ int CreatureAgenda::ConstructSubActionsForSleepWithFriend(unsigned long param_1)
 			LHPoint       myPos = centre + offset;
 			LHPoint       otherPos = centre - offset;
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_REQUEST_PARTNER,
+#ifdef VERSION_BW1WCI
+			                             NEW(3677) SubArgumentObjectAndInteger(CurrentPlan.ObjectToActOn, 4),
+#else
 			                             NEW(3677) SubArgumentObjectAndInteger(CurrentPlan.ObjectToActOn, 0x10),
+#endif
 			                             &Creature::LookAtObjectArgument, NULL);
 			SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
 			                         NEW(3678) SubArgumentPointAndFloat(otherPos, other->GetHeight()),
@@ -4443,10 +4657,18 @@ int CreatureAgenda::ConstructSubActionsForSleepWithFriend(unsigned long param_1)
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 			                             NEW(3683) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
 			                             &Creature::LookAtObjectFlutteringEyelids, NULL);
+#ifdef VERSION_BW1WCI
+			SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_SLEEP, NULL, NULL, NULL);
+			SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_SLEEP, NULL, NULL, NULL);
+			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT_FOR_CREATURE_TO_BE_FREE,
+			                             NEW(3685) SubArgumentObjectAndInteger(CurrentPlan.ObjectToActOn, 4), NULL,
+			                             NULL);
+#else
 			SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_STATIC_ACTION,
 			                         NEW(3684) SubArgumentIntegerAndFloat(0x1d, 17.0f), NULL, NULL);
 			SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_STATIC_ACTION,
 			                                 NEW(3685) SubArgumentIntegerAndFloat(0x1d, 17.0f), NULL, NULL);
+#endif
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION,
 			                             NEW(3686) SubArgumentInteger(0x3f), &Creature::LookJustWokenUp,
 			                             &Creature::SetFaceForActionGrimace);
@@ -4803,7 +5025,7 @@ int CreatureAgenda::ConstructSubActionsForCastOneOffSpellInHandCompassionate(uns
 	return 1;
 }
 
-int CreatureAgenda::ConstructSubActionsForCastOneOffSpellInHandPlayful(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForCastOneOffSpellInHandPlayful(unsigned long action_argument)
 {
 	Object* carried = creature->physical->GetObjectCarried();
 	if (carried != NULL)
@@ -4816,10 +5038,15 @@ int CreatureAgenda::ConstructSubActionsForCastOneOffSpellInHandPlayful(unsigned 
 				CREATURE_SUB_STATE_ACTIONS_GO_NEAR_OBJECT,
 				NEW(3932) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, CastSpellDistance),
 				&Creature::LookWhileGoingTowardsObject, &Creature::SetFaceForActionPlayfulness);
-			SubActionAgenda.AddSubAction(
-				CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
-				NEW(3933) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
-				&Creature::LookAtObjectArgument, NULL);
+#ifdef VERSION_BW1WCI
+			if (CurrentPlan.ObjectToActOn->GetPointer() != creature)
+#endif
+			{
+				SubActionAgenda.AddSubAction(
+					CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
+					NEW(3933) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
+					&Creature::LookAtObjectArgument, NULL);
+			}
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 			                             NEW(3934) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
 			                             &Creature::LookAtObjectArgument, &Creature::SetFaceForActionPlayfulness);
@@ -4857,7 +5084,7 @@ int CreatureAgenda::ConstructSubActionsForCastOneOffSpellInHandToRestoreHealth(u
 	return 1;
 }
 
-int CreatureAgenda::ConstructSubActionsForPickUpAndCastOneOffSpellAggressive(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForPickUpAndCastOneOffSpellAggressive(unsigned long action_argument)
 {
 	if (CurrentPlan.ObjectToUse != NULL)
 	{
@@ -4875,10 +5102,15 @@ int CreatureAgenda::ConstructSubActionsForPickUpAndCastOneOffSpellAggressive(uns
 			                             NEW(3980)
 			                                 SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, CastSpellDistance),
 			                             &Creature::LookWhileGoingTowardsObject, &Creature::SetFaceForActionAnger);
-			SubActionAgenda.AddSubAction(
-				CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
-				NEW(3981) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
-				&Creature::LookAtObjectArgument, NULL);
+#ifdef VERSION_BW1WCI
+			if (CurrentPlan.ObjectToActOn->GetPointer() != creature)
+#endif
+			{
+				SubActionAgenda.AddSubAction(
+					CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
+					NEW(3981) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
+					&Creature::LookAtObjectArgument, NULL);
+			}
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 			                             NEW(3982) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
 			                             &Creature::LookAtObjectArgument, &Creature::SetFaceForActionAnger);
@@ -4892,7 +5124,7 @@ int CreatureAgenda::ConstructSubActionsForPickUpAndCastOneOffSpellAggressive(uns
 	return 1;
 }
 
-int CreatureAgenda::ConstructSubActionsForPickUpAndCastOneOffSpellCompassionate(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForPickUpAndCastOneOffSpellCompassionate(unsigned long action_argument)
 {
 	if (CurrentPlan.ObjectToUse != NULL)
 	{
@@ -4910,10 +5142,15 @@ int CreatureAgenda::ConstructSubActionsForPickUpAndCastOneOffSpellCompassionate(
 			                             NEW(4006)
 			                                 SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, CastSpellDistance),
 			                             &Creature::LookWhileGoingTowardsObject, &Creature::SetFaceForActionCompassion);
-			SubActionAgenda.AddSubAction(
-				CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
-				NEW(4007) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
-				&Creature::LookAtObjectArgument, NULL);
+#ifdef VERSION_BW1WCI
+			if (CurrentPlan.ObjectToActOn->GetPointer() != creature)
+#endif
+			{
+				SubActionAgenda.AddSubAction(
+					CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
+					NEW(4007) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
+					&Creature::LookAtObjectArgument, NULL);
+			}
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 			                             NEW(4008) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
 			                             &Creature::LookAtObjectArgument, &Creature::SetFaceForActionCompassion);
@@ -4927,7 +5164,7 @@ int CreatureAgenda::ConstructSubActionsForPickUpAndCastOneOffSpellCompassionate(
 	return 1;
 }
 
-int CreatureAgenda::ConstructSubActionsForPickUpAndCastOneOffSpellPlayful(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForPickUpAndCastOneOffSpellPlayful(unsigned long action_argument)
 {
 	if (CurrentPlan.ObjectToUse != NULL)
 	{
@@ -4945,10 +5182,15 @@ int CreatureAgenda::ConstructSubActionsForPickUpAndCastOneOffSpellPlayful(unsign
 				CREATURE_SUB_STATE_ACTIONS_GO_NEAR_OBJECT,
 				NEW(4032) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, CastSpellDistance),
 				&Creature::LookWhileGoingTowardsObject, &Creature::SetFaceForActionPlayfulness);
-			SubActionAgenda.AddSubAction(
-				CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
-				NEW(4033) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
-				&Creature::LookAtObjectArgument, NULL);
+#ifdef VERSION_BW1WCI
+			if (CurrentPlan.ObjectToActOn->GetPointer() != creature)
+#endif
+			{
+				SubActionAgenda.AddSubAction(
+					CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
+					NEW(4033) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
+					&Creature::LookAtObjectArgument, NULL);
+			}
 			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 			                             NEW(4034) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
 			                             &Creature::LookAtObjectArgument, &Creature::SetFaceForActionPlayfulness);
@@ -5132,7 +5374,7 @@ int CreatureAgenda::ConstructSubActionsForCastMagicWaterOnMyself(unsigned long p
 	return 1;
 }
 
-int CreatureAgenda::ConstructSubActionsForNoticeHelpfulAction(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForNoticeHelpfulAction(unsigned long action_argument)
 {
 	if (creature->physical->GetObjectCarried() == NULL)
 	{
@@ -5149,7 +5391,11 @@ int CreatureAgenda::ConstructSubActionsForNoticeHelpfulAction(unsigned long para
 	                                 NEW(4183)
 	                                     SubArgumentInteger(GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(1.0f)),
 	                                 &Creature::LookAtCamera, &Creature::SetFaceForActionCompassion);
+#ifdef VERSION_BW1WCI
+	if (GAME_RAND(4184, 2) == 0 || creature->ConfinedCreatures.count > 0)
+#else
 	if (GAME_RAND(4184, 2) == 0)
+#endif
 	{
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_INDIVIDUAL_ACTION, NEW(4186) SubArgumentInteger(0x37),
 		                             NULL, NULL);
@@ -6473,7 +6719,7 @@ int CreatureAgenda::ConstructSubActionsForPlayfullyFrightenVillagers(unsigned lo
 	return 0;
 }
 
-int CreatureAgenda::ConstructSubActionsForCastAmusingSpellOnCreature(unsigned long param_1)
+int CreatureAgenda::ConstructSubActionsForCastAmusingSpellOnCreature(unsigned long action_argument)
 {
 	uint32_t   numSpells = 0;
 	MAGIC_TYPE spells[MAGIC_TYPE_LAST];
@@ -6501,10 +6747,15 @@ int CreatureAgenda::ConstructSubActionsForCastAmusingSpellOnCreature(unsigned lo
 			CREATURE_SUB_STATE_ACTIONS_GO_NEAR_OBJECT,
 			NEW(5223) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, creature->GetHeight() * 4.0f),
 			&Creature::LookWhileGoingTowardsObject, &Creature::SetFaceForActionPlayfulness);
-		SubActionAgenda.AddSubAction(
-			CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
-			NEW(5224) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
-			&Creature::LookAtObjectArgument, NULL);
+#ifdef VERSION_BW1WCI
+		if (CurrentPlan.ObjectToActOn->GetPointer() != creature)
+#endif
+		{
+			SubActionAgenda.AddSubAction(
+				CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
+				NEW(5224) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f * creature->GetHeight()),
+				&Creature::LookAtObjectArgument, NULL);
+		}
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
 		                             NEW(5225) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.1f),
 		                             &Creature::LookAtObjectArgument, &Creature::SetFaceForActionCompassion);
