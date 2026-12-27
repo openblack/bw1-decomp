@@ -110,7 +110,7 @@ struct MapCellIterator
 	Object* operator->() { return object; }
 	// BW1W120 inlined BW1M119 011474a0
 	operator Object*() { return object; }
-	// BW1W120 inlined BW1M119 0102f190
+	// BW1W120 006827e0 BW1M119 0102f190
 	void MoveToMobileObsIfNeededAndPoss()
 	{
 		if (object == NULL && IsFixed)
