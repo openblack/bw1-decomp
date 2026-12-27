@@ -84,12 +84,14 @@ public:
 #ifdef VERSION_BW1WCI
 	// BW1WCI 004f8840 BW1MCI119 0128b300
 	void SaveMind(char* path, bool32_t substitute_type = false);
+	// BW1WCI 004f8a80 BW1MCI119 0128a980
+	void SaveMind(Archive& archive, bool32_t substitute_type = false);
 #else
 	// BW1W120 004e7820 BW1M119 0126dfb0
 	void SaveMind(char* path);
-#endif
 	// BW1W120 004e79d0 BW1M119 0126d750
 	void SaveMind(Archive& archive);
+#endif
 	// BW1W120 004e7090 BW1M119 null
 	void SaveMindToChosenFile();
 	// BW1W120 004e84a0 BW1M119 0126c590
