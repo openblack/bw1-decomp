@@ -1278,7 +1278,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/frontend.cpp"),
             GameCodeObject(Matching, "Black/FrontEndSetupGame.cpp"),
             GameCodeObject(Matching, "Black/FrontEndSetupMultiplayer.cpp"),
-            GameCodeObject(NonMatching, "Black/Furniture.cpp"),
+            GameCodeObject(Matching, "Black/Furniture.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/Game.cpp"),
             GameCodeObject(Matching, "Black/GameArea.cpp", objdiff_options=slow_report_options),
             GameCodeObject(NonMatching, "Black/GameInfo.cpp"),
