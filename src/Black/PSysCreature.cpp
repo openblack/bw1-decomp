@@ -453,8 +453,11 @@ bool UR_CreatureSpellGeneric::ModifyAtomCollection(AtomCollection* collection) c
 		}
 		else
 		{
-			minPos.Set(min(bonePos.X(), minPos.X()), min(bonePos.Y(), minPos.Y()), min(bonePos.Z(), minPos.Z()));
-			maxPos.Set(max(bonePos.X(), maxPos.X()), max(bonePos.Y(), maxPos.Y()), max(bonePos.Z(), maxPos.Z()));
+			float x = bonePos.X();
+			float y = bonePos.Y();
+			float z = bonePos.Z();
+			minPos.Set(min(x, minPos.X()), min(y, minPos.Y()), min(z, minPos.Z()));
+			maxPos.Set(max(x, maxPos.X()), max(y, maxPos.Y()), max(z, maxPos.Z()));
 		}
 	}
 
