@@ -1759,8 +1759,8 @@ void LH3DRender::FinishFrame()
 		BackgroundBox::g_list_vertex[i].z = 1.0f;
 	}
 	SetRenderState(D3DRENDERSTATE_ZFUNC, D3DCMP_ALWAYS);
-	D3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, BackgroundBox::g_list_vertex, 4,
-	                                BackgroundBox::g_index, 6, 0);
+	D3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, BackgroundBox::g_list_vertex,
+	                                BACKGROUND_BOX_VERTICES, BackgroundBox::g_index, BACKGROUND_BOX_INDICES, 0);
 	SetRenderState(D3DRENDERSTATE_ZFUNC, D3DCMP_LESSEQUAL);
 	for (i = 0; i < BACKGROUND_BOX_VERTICES; i++)
 	{
