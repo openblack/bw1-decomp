@@ -3819,8 +3819,9 @@ int Creature::SubStatePerformBuild()
 						if (observer != NULL && observer != this && observer->CanSeeAnObject(object) &&
 						    observer->CanSeePos(object->Pos))
 						{
-							if (!observer->mind->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_NORMAL,
-							                                                   CREATURE_ACTION_KNOWN_ABOUT_BUILD))
+							CreatureMental* mental = observer->mind;
+							if (!mental->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_NORMAL,
+							                                           CREATURE_ACTION_KNOWN_ABOUT_BUILD))
 								observer->mind->ConsiderLearningAction(CREATURE_ACTION_LEARNING_TYPE_NORMAL,
 								                                       CREATURE_ACTION_KNOWN_ABOUT_BUILD);
 						}
