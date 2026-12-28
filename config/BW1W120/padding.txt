@@ -988,6 +988,8 @@
 0x0064AFAB call_rel32 0x004017F9  # Player
 0x0064D12B call_rel32 0x004017F9  # Player
 0x0065D3BB call_rel32 0x004017F9  # PlayerComputerFind
+0x00663B7B call_rel32 0x004017F9  # PlayerComputerInterface
+0x00663D9B call_rel32 0x004017F9  # PlayerComputerInterface
 0x006659FB call_rel32 0x004017F9  # PlayerComputerSpell
 0x00665B5B call_rel32 0x004017F9  # PlayerComputerSpell
 0x0066B57B call_rel32 0x004017F9  # PlayerMessage
