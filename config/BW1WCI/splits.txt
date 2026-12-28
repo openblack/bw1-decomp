@@ -1082,13 +1082,14 @@ Black/EditorHug.cpp:
 	.rdata$r    start:0x00A1C4E0 end:0x00A1C55C
 	.CRT$XCU    start:0x00A36568 end:0x00A36570 align:4
 	.data       start:0x00C59CA0 end:0x00C59CD8
-	.bss        start:0x00D3E510 end:0x00D3E540
+	.bss        start:0x00D3E510 end:0x00D3E534
 
 Black/EditorIcon.cpp:
 	.text       start:0x00534840 end:0x005356C0
 	.rdata      start:0x009087A4 end:0x0090892C
 	.rdata$r    start:0x00A1C560 end:0x00A1C6D4 align:8
 	.data       start:0x00C59CD8 end:0x00C59D88
+	.bss        start:0x00D3E534 end:0x00D3E53C
 
 Black/EditorIconBase.cpp:
 	.text       start:0x005356C0 end:0x00535DC0

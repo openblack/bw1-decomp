@@ -53749,6 +53749,7 @@ _$S_00D472F8 = .data:0x00D472F8; // type:object size:0x1 scope:local
 _LandscapeSize = .data:0x00D47310; // type:object size:0x4 scope:local
 ?_Nilrefs@?$_Tree@UMapCoords@@U?$pair@$$CBUMapCoords@@H@std@@U_Kfn@?$map@UMapCoords@@HU?$less@UMapCoords@@@std@@V?$allocator@H@3@@3@U?$less@UMapCoords@@@3@V?$allocator@H@3@@std@@1IA = .data:0x00D47314; // type:object size:0x4 scope:global comdat
 ?_Nil@?$_Tree@UMapCoords@@U?$pair@$$CBUMapCoords@@H@std@@U_Kfn@?$map@UMapCoords@@HU?$less@UMapCoords@@@std@@V?$allocator@H@3@@3@U?$less@UMapCoords@@@3@V?$allocator@H@3@@std@@1PAU_Node@12@A = .data:0x00D47318; // type:object size:0x4 scope:global comdat
+_UnusedStatic = .data:0x00D4731C; // type:object size:0x8 scope:local
 ?MouseOverRegion@EditorIconBase@@2ULHRegion@@A = .data:0x00D47328; // type:object size:0x10 scope:global
 ?DefaultInactiveColor@EditorIconBase@@2ULH3DColor@@A = .data:0x00D47338; // type:object size:0x4 scope:global
 ?DefaultTextColor@EditorIconBase@@2ULH3DColor@@A = .data:0x00D4733C; // type:object size:0x4 scope:global

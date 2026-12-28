@@ -19,10 +19,6 @@ class Prss;
 #include <Lionhead/LHLib/ver5.0/LHWin.h>             /* For operator new(size_t, const char*, uint32_t) */
 #include <Lionhead/LHLog/ver4.0/LHSPrintf.h>         /* For LHSPrintf */
 
-#ifdef VERSION_BW1W100
-#include "GameTimeConstants.h"
-#include "ColourConstants.h"
-#endif
 #include "Game.h"
 #include "Landscape.h"
 #include <Lionhead/LH3DLib/development/RPHolder.h>
