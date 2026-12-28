@@ -2,9 +2,9 @@
 #define BW1_DECOMP_WORLD_ROOM_CAMERA_INCLUDED_H
 
 #include <assert.h> /* For static_assert */
-#include <stdint.h> /* For uint8_t */
 
 #include <Lionhead/LH3DLib/development/Zoomer.h> /* For struct Zoomer */
+#include <re_common.h>                           /* For bool32_t */
 
 #include "InnerCamera.h" /* For struct InnerCamera */
 
@@ -26,31 +26,41 @@ enum WORLD_ROOM_DOOR
 	WORLD_ROOM_DOOR_CHALLENGE = 7,
 };
 
+#define WORLD_ROOM_CAMERA_ZOOM_TIME      0.3f
+#define WORLD_ROOM_CAMERA_KEY_ZOOM_SPEED 0.85f
+#define WORLD_ROOM_CAMERA_CLICK_RADIUS   6.0f
+#define WORLD_ROOM_CAMERA_MIN_PITCH      (PI_F / 5.0f)
+#define WORLD_ROOM_CAMERA_MAX_PITCH      (PI_F * 3.0f / 8.0f)
+#define WORLD_ROOM_CAMERA_EDGE_THRESHOLD 0.8f
+
 struct WorldRoomCamera : public InnerCamera
 {
-	Zoomer  field_0x46c;
-	Zoomer  field_0x49c;
-	uint8_t field_0x4cc[0xc];
-	int     SelectedDoor;
-	uint8_t field_0x4dc[0x8];
+	bool32_t LeavingCitadel;
+	Zoomer   RotationZoomer;
+	Zoomer   DistanceZoomer;
+	float    TargetRotation;
+	float    TargetDistance;
+	int      SelectedDoor;
+	float    ClickYaw;
+	float    ClickPitch;
 
 	// Override methods
 
 	// BW1W120 0079f960 BW1M119 015b1da0
-	virtual void Init(char* param_1);
+	virtual void Init(char* file_name);
 	// BW1W120 0079fa30 BW1M119 015b1d50
 	virtual void Close();
 	// BW1W120 0079fb90 BW1M119 015b1b40
 	virtual void Update(InnerRoom* room, float delta_time, int button_state, int right_button, const LHCoord& coord,
 	                    bool pressed_outside_control);
 	// BW1W120 0079fcf0 BW1M119 015b0380
-	virtual void UpdateMain(InnerRoom* param_1, float param_2, int param_3, int param_4, const LHCoord& param_5,
-	                        bool param_6);
+	virtual void UpdateMain(InnerRoom* room, float delta_time, int button_state, int right_button, const LHCoord& coord,
+	                        bool pressed_outside_control);
 	// BW1W120 0079fbc0 BW1M119 015b19f0
-	virtual void UpdateState(InnerRoom* param_1, float param_2, int param_3, int param_4, const LHCoord& param_5,
-	                         bool param_6);
+	virtual void UpdateState(InnerRoom* room, float delta_time, int button_state, int right_button,
+	                         const LHCoord& coord, bool pressed_outside_control);
 	// BW1W120 0079fa40 BW1M119 015b1bb0
-	virtual void TriggerIntro(bool param_1, Zoomer3d* param_2, Zoomer3d* param_3);
+	virtual void TriggerIntro(bool snap, Zoomer3d* position, Zoomer3d* focus);
 
 	// Constructors
 
