@@ -375,9 +375,7 @@ bool UR_Articulate::ModifyAtomCollection(AtomCollection* collection) const
 		}
 		else
 		{
-			atomData->Gradient.x = 0.0f;
-			atomData->Gradient.y = 0.0f;
-			atomData->Gradient.z = 0.0f;
+			atomData->Gradient.SetNull();
 			atomData->AngularSpeed = 0.0f;
 		}
 		previous = core;
