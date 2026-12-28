@@ -8,8 +8,6 @@
 struct LH3DMaterial;
 struct LH3DTexture;
 
-#define LH3D_SIMPLE_SHADOW_CORNERS         4
-#define LH3D_SIMPLE_SHADOW_TRIANGLES       2
 #define LH3D_SIMPLE_SHADOW_TEXTURE_SIZE    32
 #define LH3D_SIMPLE_SHADOW_HUMAN_HEIGHT    2.0f
 #define LH3D_SIMPLE_SHADOW_HALF_WIDTH      0.5f

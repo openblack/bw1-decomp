@@ -30,19 +30,19 @@ LH3DTexture*                   LH3DShadow::g_shadow_texture;
 LH3DShadow::SimpleHumanShadow* LH3DShadow::g_current_shadow;
 
 // BW1W120 00c39ac8 BW1M119 011d1158 (LHCombined Release)
-float oslu[LH3D_SIMPLE_SHADOW_CORNERS] = {0.0f, 0.125f, 0.0f, 0.125f};
+float oslu[4] = {0.0f, 0.125f, 0.0f, 0.125f};
 // BW1W120 00c39ad8 BW1M119 011d1168 (LHCombined Release)
-float oslv[LH3D_SIMPLE_SHADOW_CORNERS] = {0.0f, 0.0f, 0.125f, 0.125f};
+float oslv[4] = {0.0f, 0.0f, 0.125f, 0.125f};
 // BW1W120 00c39ae8 BW1M119 011d1178 (LHCombined Release)
-float slu[LH3D_SIMPLE_SHADOW_CORNERS] = {0.0f, 0.125f, 0.0f, 0.125f};
+float slu[4] = {0.0f, 0.125f, 0.0f, 0.125f};
 // BW1W120 00c39af8 BW1M119 011d1188 (LHCombined Release)
-float slv[LH3D_SIMPLE_SHADOW_CORNERS] = {0.0f, 0.0f, 0.125f, 0.125f};
+float slv[4] = {0.0f, 0.0f, 0.125f, 0.125f};
 
 int SoftTri::CLIPX = 0x80;
 int SoftTri::CLIPY = 0x40;
 
 // BW1W120 00c39b10 BW1M119 011d11a0 (LHCombined Release)
-static uint16_t g_corner_indices[LH3D_SIMPLE_SHADOW_TRIANGLES * 3] = {0, 1, 2, 2, 1, 3};
+static uint16_t g_corner_indices[2 * 3] = {0, 1, 2, 2, 1, 3};
 // BW1W120 00c39b1c BW1M119 011d11ac (LHCombined Release)
 uint8_t bit_to_nb[9] = {0x00, 0x01, 0x03, 0x07, 0x0f, 0x1f, 0x3f, 0x7f, 0xff};
 
@@ -390,7 +390,7 @@ void LH3DShadow::InitSimpleShadow()
 			g_shadow_texture->ReloadPending = true;
 		}
 	}
-	for (int i = 0; i < LH3D_SIMPLE_SHADOW_CORNERS; i++)
+	for (int i = 0; i < 4; i++)
 	{
 		slu[i] = oslu[i];
 		slv[i] = oslv[i];
@@ -460,7 +460,7 @@ void LH3DShadow::SimpleHumanShadow::Draw()
 
 	float     y = Position.y + LH3D_SIMPLE_SHADOW_GROUND_OFFSET;
 	LHMatrix* matrix = LH3DTech::g_current_matrix;
-	for (int i = 0; i < LH3D_SIMPLE_SHADOW_CORNERS; i++)
+	for (int i = 0; i < 4; i++)
 	{
 		float side = (i & 1) ? -LH3D_SIMPLE_SHADOW_HALF_WIDTH : LH3D_SIMPLE_SHADOW_HALF_WIDTH;
 		float along = (i & 2) ? length : -LH3D_SIMPLE_SHADOW_HALF_WIDTH;
@@ -490,11 +490,11 @@ void LH3DShadow::SimpleHumanShadow::Draw()
 	}
 
 	LH3DTech::g_index_count = 0;
-	LH3DTech::g_points_count = LH3D_SIMPLE_SHADOW_CORNERS;
+	LH3DTech::g_points_count = 4;
 	LH3DTech::g_clip_with_double_sided = false;
 	Vertex3D* points = LH3DTech::g_cache_t_points;
 	uint16_t* index = g_corner_indices;
-	for (int j = 0; j < LH3D_SIMPLE_SHADOW_TRIANGLES; index += 3, j++)
+	for (int j = 0; j < 2; index += 3, j++)
 	{
 		uint16_t a = index[0];
 		uint16_t b = index[1];
