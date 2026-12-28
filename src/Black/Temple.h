@@ -15,6 +15,10 @@
 
 #define TEMPLE_SECONDS_PER_MILLISECOND 0.001f
 #define TEMPLE_FADE_START_LEVEL        1.2f
+#define TEMPLE_CREATURE_ROOM_TIME_MAX  2032
+#define TEMPLE_WORLD_DOOR_START        -0.5f
+#define TEMPLE_WORLD_DOOR_SPEED        0.4f
+#define TEMPLE_RETURN_DOOR_SPEED       2.0f
 
 // Forward Declares
 
