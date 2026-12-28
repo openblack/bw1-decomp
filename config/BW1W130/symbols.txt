@@ -47804,6 +47804,7 @@ lbl_00C7339B = .data:0x00C7339B; // type:object size:0x1
 ??_C@_02MMJD@NO?$AA@ = .data:0x00C73410; // type:object size:0x3 scope:global data:string comdat
 ??_C@_03HDMP@YES?$AA@ = .data:0x00C73414; // type:object size:0x4 scope:global data:string comdat
 ??_C@_0CL@KGKH@D?3?2Work?2Games?2dd?2Black?2IpSpecial@ = .data:0x00C73418; // type:object size:0x2B scope:global data:string
+??_C@_0CH@JKEA@D?3?2Work?2Games?2dd?2Black?2JCGameBlo@ = .data:0x00C73444; // type:object size:0x27 scope:global data:string comdat
 ??_C@_03DONJ@boo?$AA@ = .data:0x00C73BE4; // type:object size:0x4 scope:global data:string comdat
 ??_C@_0CH@GIBE@D?3?2Work?2Games?2dd?2Black?2PlayerPro@ = .data:0x00C73BE8; // type:object size:0x27 data:string
 ??_C@_0N@OHPP@userlogo?4raw?$AA@ = .data:0x00C73C10; // type:object size:0xD scope:global data:string comdat

@@ -45275,6 +45275,7 @@ lbl_00BE1E5B = .data:0x00BE1E5B; // type:object size:0x1
 ??_C@_02MMJD@NO?$AA@ = .data:0x00BE1EC8; // type:object size:0x3 scope:global data:string comdat
 ??_C@_03HDMP@YES?$AA@ = .data:0x00BE1ECC; // type:object size:0x4 scope:global data:string comdat
 ??_C@_0CB@EOKF@C?3?2dev?2Black?2IpSpecialDialog?4cpp@ = .data:0x00BE1ED0; // type:object size:0x21 scope:global data:string
+??_C@_0BN@GKIG@C?3?2dev?2Black?2JCGameBlock?4cpp?$AA@ = .data:0x00BE1EF4; // type:object size:0x1D scope:global data:string comdat
 ??_C@_03DONJ@boo?$AA@ = .data:0x00BE2680; // type:object size:0x4 scope:global data:string comdat
 ??_C@_0BN@JINC@C?3?2dev?2Black?2PlayerProfile?4h?$AA@ = .data:0x00BE2684; // type:object size:0x1D data:string
 ??_C@_0N@OHPP@userlogo?4raw?$AA@ = .data:0x00BE26A4; // type:object size:0xD scope:global data:string comdat
