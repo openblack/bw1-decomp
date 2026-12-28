@@ -11883,6 +11883,7 @@ _$E_005E1700 = .text:0x005E1700; // type:function size:0x1 scope:local
 _$E_005E18D0 = .text:0x005E18D0; // type:function size:0x10 scope:local
 _$E_005E18E0 = .text:0x005E18E0; // type:function size:0x10 scope:local
 ??0GLanguage@@QAE@XZ = .text:0x005E18F0; // type:function size:0x20
+??_EGLanguage@@UAEPAXI@Z = .text:0x005E1910; // type:label scope:global alias
 ??_GGLanguage@@UAEPAXI@Z = .text:0x005E1910; // type:function size:0x20 comdat
 ??1GLanguage@@UAE@XZ = .text:0x005E1930; // type:function size:0x30
 ?Load@GLanguage@@QAEXXZ = .text:0x005E1960; // type:function size:0x30
