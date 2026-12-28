@@ -34,6 +34,9 @@
 #include <P5/P5Motion.h>                    /* For nXPos, nYPos */
 #endif
 
+// BW1W120 00e06014 BW1M119 null
+static uint32_t UnusedStatic = 0;
+
 bool      Temple::UseExitCamera = false;
 LHPoint   Temple::ExitCameraPos(0.0f, 0.0f, 0.0f);
 LHPoint   Temple::ExitCameraFocus(0.0f, 0.0f, 0.0f);

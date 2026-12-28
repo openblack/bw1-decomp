@@ -54704,6 +54704,7 @@ data_0x00e8e840 = .data:0x00E8E840; // type:object size:0x4 scope:local
 ?ExitCameraPos@Temple@@2ULHPoint@@A = .data:0x00E8E920; // type:object size:0xC scope:global
 _SecondsPerYear = .data:0x00E8E92C; // type:object size:0x4 scope:local
 _White = .data:0x00E8E930; // type:object size:0x4 scope:local
+_UnusedStatic = .data:0x00E8E934; // type:object size:0x4 scope:local
 ?UseExitCamera@Temple@@2_NA = .data:0x00E8E938; // type:object size:0x1 scope:global
 ?LeaveCitadel@Temple@@2HA = .data:0x00E8E93C; // type:object size:0x4 scope:global
 ?FadeTarget@Temple@@2MA = .data:0x00E8E940; // type:object size:0x4 scope:global

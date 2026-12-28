@@ -56025,6 +56025,7 @@ _?scrollSoundPlayed@?1??SaveGameScrollGet@SaveGameRoom@@SAHAAUCallbackData@@@Z@4
 ?ExitCameraPos@Temple@@2ULHPoint@@A = .data:0x00E06000; // type:object size:0xC scope:global
 _SecondsPerYear = .data:0x00E0600C; // type:object size:0x4 scope:local
 _White = .data:0x00E06010; // type:object size:0x4 scope:local
+_UnusedStatic = .data:0x00E06014; // type:object size:0x4 scope:local
 ?UseExitCamera@Temple@@2_NA = .data:0x00E06018; // type:object size:0x1 scope:global
 ?LeaveCitadel@Temple@@2HA = .data:0x00E0601C; // type:object size:0x4 scope:global
 ?FadeTarget@Temple@@2MA = .data:0x00E06020; // type:object size:0x4 scope:global
