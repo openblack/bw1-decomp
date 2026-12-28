@@ -48,7 +48,9 @@ static uint32_t UnusedStatic;
 static uint32_t UnusedStatic2[2] = {0};
 #endif
 
+// BW1W120 0092b3a8 BW1M119 null
 static const char LH_INETWEATHER_FILE_ID[] = "LHWD";
+// BW1W120 0092b3b0 BW1M119 null
 static const char LH_INETWEATHER_COUNTRY_FILE[] = ".\\scripts\\country.lhw";
 
 // BW1W120 005e79e0 BW1M119 inlined
