@@ -1065,7 +1065,7 @@ void GUtils::Circle::Process(const MapCoords& centre, float radius, int (*callba
 }
 
 void GUtils::Circle::DrawCircleOnMap(const MapCoords& centre, float radius, const LH3DColor& color, float height,
-                                     int on_land)
+                                     bool32_t on_land)
 {
 	LHPoint centre_point;
 	GLandscape::ConvertMapCoordToLandscapePoint(centre, centre_point);

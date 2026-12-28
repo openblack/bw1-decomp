@@ -1280,7 +1280,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/FrontEndSetupMultiplayer.cpp"),
             GameCodeObject(NonMatching, "Black/Furniture.cpp"),
             GameCodeObject(NonMatching, "Black/Game.cpp"),
-            GameCodeObject(Matching, "Black/GameArea.cpp"),
+            GameCodeObject(Matching, "Black/GameArea.cpp", objdiff_options=slow_report_options),
             GameCodeObject(NonMatching, "Black/GameInfo.cpp"),
             GameCodeObject(Matching, "Black/GameOptionsRoom.cpp"),
             GameCodeObject(Matching, "Black/GameOptionsRoomCamera.cpp"),
