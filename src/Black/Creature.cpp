@@ -3356,27 +3356,26 @@ void Creature::ReactToPhysicsImpact(PhysicsObject* physics_object, bool transfer
 		return;
 	}
 	physical->Creature3d->ApplyForce(hitter->Physics.Matrix.GetPos(), physics_object->ImpactForce);
-	if ((Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT) && GetPlayer() == GGame::g_game->MyPlayer())
+	if (!(Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT) || GetPlayer() != GGame::g_game->MyPlayer())
 	{
-		return;
-	}
-	EffectValues values(EFFECT_INFO_CRUSH, hitter->object, hitter->GetPlayer());
-	float        damage = GetDamageDonebyFlyingObject(physics_object->ImpactDamage);
-	values.numbers *= damage;
-	if (damage > CREATURE_MIN_PHYSICS_IMPACT_DAMAGE)
-	{
-		GLandscape::ConvertLandscapePointToMapCoord(hitter->Physics.Matrix.GetPos(), values.coords);
-		values.coords.SetAltitude(hitter->Physics.Matrix.GetPos().y -
-		                          LH3DIsland::GetAltitude(hitter->Physics.Matrix.GetPos()));
-		ReactingToPhysicsImpact = true;
-		ApplyEffect(values, 0);
-		ReactingToPhysicsImpact = false;
-		if (physics_object->GetPlayer() == GetPlayer())
+		EffectValues values(EFFECT_INFO_CRUSH, hitter->object, hitter->GetPlayer());
+		float        damage = GetDamageDonebyFlyingObject(physics_object->ImpactDamage);
+		values.numbers *= damage;
+		if (damage > CREATURE_MIN_PHYSICS_IMPACT_DAMAGE)
 		{
-			mind->UpdateAttitudeToPlayerFromFeedback(-damage);
+			GLandscape::ConvertLandscapePointToMapCoord(hitter->Physics.Matrix.GetPos(), values.coords);
+			values.coords.SetAltitude(hitter->Physics.Matrix.GetPos().y -
+			                          LH3DIsland::GetAltitude(hitter->Physics.Matrix.GetPos()));
+			ReactingToPhysicsImpact = true;
+			ApplyEffect(values, 0);
+			ReactingToPhysicsImpact = false;
+			if (physics_object->GetPlayer() == GetPlayer())
+			{
+				mind->UpdateAttitudeToPlayerFromFeedback(-damage);
+			}
+			mind->desires.ChangeSource(FEAR_FROM_BEING_DAMAGED, damage);
+			mind->desires.ChangeSource(ANGER_FROM_BEING_DAMAGED, damage);
 		}
-		mind->desires.ChangeSource(FEAR_FROM_BEING_DAMAGED, damage);
-		mind->desires.ChangeSource(ANGER_FROM_BEING_DAMAGED, damage);
 	}
 }
 
