@@ -20,6 +20,16 @@
 #define TEMPLE_WORLD_DOOR_SPEED        0.4f
 #define TEMPLE_RETURN_DOOR_SPEED       2.0f
 
+#define TEMPLE_EVIL_COLOUR        0xffffafa0
+#define TEMPLE_PULSE_MASK         0x1ff
+#define TEMPLE_PULSE_HALF_PERIOD  256.0f
+#define TEMPLE_PULSE_AMPLITUDE    11.0
+#define TEMPLE_PULSE_LEVEL        22.0
+#define TEMPLE_FOG_MIN            30.0f
+#define TEMPLE_FOG_MAX            80.0f
+#define TEMPLE_FOG_DENSITY        100.0f
+#define TEMPLE_FOG_COLOUR_DIVISOR 2.5f
+
 // Forward Declares
 
 enum BINDABLE_ACTIONS;
@@ -66,12 +76,12 @@ struct Temple
 	TempleRoom* NextRoom;
 	bool32_t    EngineInitialised;
 	float       fov;
-	float       field_0x2c;
-	float       field_0x30;
-	float       field_0x34;
-	float       field_0x38;
-	float       field_0x3c;
-	float       field_0x40;
+	float       FogMin;
+	float       FogMax;
+	float       FogRed;
+	float       FogGreen;
+	float       FogBlue;
+	float       FogDensity;
 	uint32_t    HelpSuppressed;
 	uint8_t     field_0x48;
 	uint8_t     field_0x49;

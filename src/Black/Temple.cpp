@@ -1,5 +1,7 @@
 #include "Temple.h"
 
+#include <math.h> /* For sin, fabs */
+
 #include "Audio.h"             /* For class GAudio */
 #include "ChallengeRoom.h"     /* For class ChallengeRoom, struct SnapShotData */
 #include "Citadel.h"           /* For class Citadel */
@@ -16,6 +18,7 @@
 #include "HelpSystem.h"        /* For class HelpSystem */
 #include "InnerCamera.h"       /* For struct InnerCamera */
 #include "Interface.h"         /* For class GInterface */
+#include "LandAlignement.h"    /* For struct GLandAlignement */
 #include "LoadingScreen.h"     /* For RenderLoadingFrame */
 #include "SaveGameRoom.h"      /* For class SaveGameRoom */
 #include "Script.h"            /* For class GScript */
@@ -23,10 +26,12 @@
 #include "WorldRoom.h"         /* For class WorldRoom */
 #include "alexmfc.h"           /* For struct SetupBox */
 
-#include <Lionhead/LH3DLib/development/LH3DFade.h> /* For class LH3DFade */
-#include <Lionhead/LH3DLib/development/LH3DTech.h> /* For LH3DTech::g_camera, LH3DTech::g_delta_time */
-#include <Lionhead/LHLib/ver5.0/LHWin.h>           /* For NEW */
-#include <chlasm/LHSample.h>                       /* For enum LH_SAMPLE */
+#include <Lionhead/LH3DLib/development/LH3DFade.h>      /* For class LH3DFade */
+#include <Lionhead/LH3DLib/development/LH3DMath.h>      /* For PI_F, TWO_PI */
+#include <Lionhead/LH3DLib/development/LH3DPrimitive.h> /* For struct LH3DPrimitive */
+#include <Lionhead/LH3DLib/development/LH3DTech.h>      /* For LH3DTech::g_camera, LH3DTech::g_delta_time */
+#include <Lionhead/LHLib/ver5.0/LHWin.h>                /* For NEW */
+#include <chlasm/LHSample.h>                            /* For enum LH_SAMPLE */
 
 #ifdef VERSION_BW1W130
 #include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSystem::GloveActive */
@@ -340,6 +345,85 @@ void Temple::UpdateFade()
 	}
 	LH3DFade::SetColor((FadeColour & LH3D_COLOR_RGB_MASK) +
 	                   ((FadeLevel > 1.0f ? LH3D_COLOR_OPAQUE : (int)(FadeLevel * LH3D_COLOR_CHANNEL_MAX)) << 24));
+}
+
+void Temple::Draw()
+{
+	LHPoint sun = LH3DTech::GetSun();
+	LH3DTech::SetSun(LHPoint(-1000.0f, 1000.0f, -500.0f));
+
+	float alignment = 1.0f - GLandAlignement::TargetAlignement;
+	float angle = ((GetTickCount() >> 3) & TEMPLE_PULSE_MASK) * PI_F / TEMPLE_PULSE_HALF_PERIOD;
+	CitadelColour = LH3DColor(LH3D_COLOR_WHITE);
+	CitadelSpecular = LH3DColor(0);
+	if (alignment < 0.0f)
+	{
+		CitadelColour = LH3DColor(TEMPLE_EVIL_COLOUR);
+		CitadelSpecular.r = (sin(angle + TWO_PI * 2.0f / 3.0f) + 1.0) * TEMPLE_PULSE_AMPLITUDE;
+		CitadelSpecular.g = 0;
+		CitadelSpecular.b = 0;
+	}
+	else
+	{
+		CitadelSpecular.r = sin(angle) * TEMPLE_PULSE_AMPLITUDE + TEMPLE_PULSE_LEVEL;
+		CitadelSpecular.g = sin(angle + TWO_PI / 3.0f) * TEMPLE_PULSE_AMPLITUDE + TEMPLE_PULSE_LEVEL;
+		CitadelSpecular.b = sin(angle + TWO_PI * 2.0f / 3.0f) * TEMPLE_PULSE_AMPLITUDE + TEMPLE_PULSE_LEVEL;
+	}
+	CitadelColour.a = LH3D_COLOR_OPAQUE;
+	CitadelSpecular.a = LH3D_COLOR_OPAQUE;
+	int amount = fabs(alignment) * (double)LH3D_COLOR_CHANNEL_MAX;
+	CitadelColour = LH3D_BLEND_COLOR(LH3D_COLOR_WHITE, CitadelColour.GetColor(), amount);
+	CitadelSpecular = LH3D_SCALE_COLOR(CitadelSpecular.GetColor(), amount);
+
+	FogMin = ActiveRoom != NULL ? ActiveRoom->FogMin : TEMPLE_FOG_MIN;
+	FogMax = ActiveRoom != NULL ? ActiveRoom->FogMax : TEMPLE_FOG_MAX;
+	FogRed = CitadelColour.GetR() / TEMPLE_FOG_COLOUR_DIVISOR;
+	FogGreen = CitadelColour.GetG() / TEMPLE_FOG_COLOUR_DIVISOR;
+	FogBlue = CitadelColour.GetB() / TEMPLE_FOG_COLOUR_DIVISOR;
+	FogDensity = TEMPLE_FOG_DENSITY;
+	LH3DPrimitive::CalcFogTable(FogRed, FogGreen, FogBlue, FogDensity, FogMin, FogMax);
+
+	TempleRoom::DrawHandPending = true;
+	bool worldRoomDrawn = false;
+	if (ActiveRoom != NULL && ActiveRoom->IsAvailable() == true)
+	{
+		ActiveRoom->camera->PreDraw();
+		if (ActiveRoom == rooms[TEMPLE_ROOM_WORLD])
+		{
+			worldRoomDrawn = true;
+		}
+		ActiveRoom->PreToolTipProcess();
+		ActiveRoom->PreDraw();
+		ActiveRoom->Draw();
+		ActiveRoom->PostToolTipProcess();
+	}
+	if (NextRoom != NULL)
+	{
+		if (NextRoom->IsAvailable() == true)
+		{
+			NextRoom->PreDraw();
+			NextRoom->Draw();
+		}
+	}
+	else if (ActiveRoom != rooms[TEMPLE_ROOM_WORLD])
+	{
+		if (!worldRoomDrawn)
+		{
+			rooms[TEMPLE_ROOM_WORLD]->PreDraw();
+		}
+		static_cast<WorldRoom*>(rooms[TEMPLE_ROOM_WORLD])->DrawDoors();
+	}
+	if (ActiveRoom != NULL)
+	{
+		ActiveRoom->DrawHand();
+	}
+	LH3DTech::SetSun(sun);
+#ifdef VERSION_BW1WCI
+	if (ActiveRoom != NULL && ActiveRoom->IsAvailable())
+	{
+		ActiveRoom->DrawPostDoor();
+	}
+#endif
 }
 
 void Temple::SetSelectedRoom(TempleRoomsEnum room)
