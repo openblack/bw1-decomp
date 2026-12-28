@@ -344,7 +344,14 @@ public:
 	// BW1W120 inlined BW1M119 01054cd0
 	GJDoubleLinkList<AtomCollection>& GetSubCollections() { return SubCollections; }
 	// BW1W120 inlined BW1M119 013eb3d0
-	AtomCore* GetParentAtom() const { return Collection ? Collection->ParentAtom : NULL; }
+	AtomCore* GetParentAtom() const
+	{
+		if (Collection != NULL)
+		{
+			return Collection->GetParentAtom();
+		}
+		return NULL;
+	}
 	// BW1W120 inlined BW1M119 013eb420
 	bool32_t GetTransmitsTransform() const { return Collection->TransmitsTransform; }
 	// BW1W120 inlined BW1M119 inlined
