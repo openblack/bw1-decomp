@@ -491,7 +491,7 @@ void UR_Lightning::RecursiveUpdateForkStructure(long depth, UR_Lightning_Collect
 			tiles = 1;
 		collection->ParticleChain->NumTexturesForWholeChain = tiles;
 	}
-	bool      opaque = scale <= 1.0f;
+	bool      opaque = scale > 1.0f;
 	float     step = 1.0f / (collection->Atoms.GetCount() - 1.0f);
 	long      index = 0;
 	AtomCore* last = NULL;
