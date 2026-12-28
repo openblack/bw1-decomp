@@ -739,7 +739,9 @@ int GInterface::NextPlayBack(bool32_t single_record, bool32_t* processed)
 					if (LHSystem::GloveActive)
 					{
 						nXPos = coord.X();
+						nSavedCursorX = coord.X();
 						nYPos = coord.Y();
+						nSavedCursorY = coord.Y();
 					}
 #endif
 				}
