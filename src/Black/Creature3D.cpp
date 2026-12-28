@@ -4939,7 +4939,7 @@ void LH3DCreature::AttemptAttack(long action, float param_2)
 				{
 					LHPoint impact;
 					LHPoint normal;
-					if (boite->GetImpactPoint(FightCreature->GetMesh(), sample, dir, impact, normal))
+					if (boite->GetNearestImpactPoint(FightCreature->GetMesh(), sample, dir, impact, normal))
 					{
 						float distance = (impact - attackPos).DotProductInline(dir);
 						distances[i] = min(distances[i], distance);
@@ -5182,7 +5182,7 @@ void LH3DCreature::DoFightActionAction()
 						LHPoint dir = end - anus;
 						LHPoint impact;
 						LHPoint normal;
-						if (boite->GetImpactPoint(FightCreature->GetMesh(), anus, dir, impact, normal))
+						if (boite->GetNearestImpactPoint(FightCreature->GetMesh(), anus, dir, impact, normal))
 						{
 							LHPoint toImpact = impact - anus;
 							float   length = dir.Normalize();
