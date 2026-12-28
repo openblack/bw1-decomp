@@ -7,6 +7,8 @@ splits: config/BW1WCI/splits.txt
 generate_imports: false
 
 block_relocations:
+  - source: 0x0084D1AE
+  - source: 0x00CABFEC
 # Abode::CallVirtualFunctionsForCreation's workshop smoke colour 0x808080 is an immediate, like SetupColourPicker's.
   - source: 0x00403357
 # Abode::GetNewEp tests the 0x800000 flag, an address inside LHDraw::EmbossedBox24.
