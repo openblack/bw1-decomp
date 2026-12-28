@@ -15,6 +15,7 @@ extern float fXMickey, fYMickey, fZMickey;
 extern float fAbsYawPos, fAbsPitchPos, fAbsRollPos;
 extern float fRelYawPos, fRelPitchPos, fRelRollPos;
 extern float fFilterX, fFilterY, fFilterZ;
+extern int nSavedCursorX, nSavedCursorY;
 
 void P5Motion_Init (CP5DLL *device, int id);
 void P5Motion_SetClipRegion(int xstart, int xend, int ystart, int yend, int zstart, int zend);
