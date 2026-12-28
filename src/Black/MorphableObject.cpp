@@ -120,14 +120,7 @@ Morphable::~Morphable()
 	for (int group = 0; group < HairGroupCount; group++)
 	{
 		HairGroup* hairGroup = HairGroups[group];
-		if (hairGroup != NULL)
-		{
-			if (hairGroup->Hairs != NULL)
-			{
-				delete[] hairGroup->Hairs;
-			}
-			delete hairGroup;
-		}
+		delete hairGroup;
 		HairGroups[group] = NULL;
 	}
 }
@@ -198,14 +191,7 @@ uint32_t Morphable::AddHairGroup()
 void Morphable::RemoveHairGroup(int group)
 {
 	HairGroup* hairGroup = HairGroups[group];
-	if (hairGroup != NULL)
-	{
-		if (hairGroup->Hairs != NULL)
-		{
-			delete[] hairGroup->Hairs;
-		}
-		delete hairGroup;
-	}
+	delete hairGroup;
 	HairGroups[group] = NULL;
 	HairGroupCount--;
 	if (HairGroupCount != 0)

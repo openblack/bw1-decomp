@@ -1002,21 +1002,29 @@ Black/DialogBoxSaveMessage.cpp:
 
 Black/DrawingObject.cpp:
 	.text       start:0x004F27A0 end:0x004F9050
-	.rdata      start:0x00816FAC end:0x00817058
+	.rdata      start:0x00816FAC end:0x00817048
 	.CRT$XCU    start:0x008F64E0 end:0x008F64F0 align:4
 	.data       start:0x00B1699C end:0x00B16A78
 	.bss        start:0x00BE7620 end:0x00BE7688 align:8
 
+Black/EditorAnim.cpp:
+	.text       start:0x004F9050 end:0x004F90A0
+	.rdata      start:0x00817048 end:0x00817054
+	.CRT$XCU    start:0x008F64F0 end:0x008F64F8 align:4
+	.bss        start:0x00BE7688 end:0x00BE7698
+
 Black/EditorHug.cpp:
-	.text       start:0x004F9050 end:0x004F9720
-	.CRT$XCU    start:0x008F64F0 end:0x008F6500 align:4
-	.bss        start:0x00BE7688 end:0x00BE76C8
+	.text       start:0x004F90A0 end:0x004F9720
+	.rdata      start:0x00817054 end:0x00817058
+	.CRT$XCU    start:0x008F64F8 end:0x008F6500 align:4
+	.bss        start:0x00BE7698 end:0x00BE76BC
 
 Black/EditorIcon.cpp:
 	.text       start:0x004F9720 end:0x004F9EB0
 	.rdata      start:0x00817058 end:0x00817100
 	.rdata$r    start:0x008DF878 end:0x008DF8FC align:8
 	.data       start:0x00B16A78 end:0x00B16ABC
+	.bss        start:0x00BE76BC end:0x00BE76C4
 
 Black/EditorIconBase.cpp:
 	.text       start:0x004F9EB0 end:0x004FA5E0
@@ -1186,7 +1194,7 @@ Black/Furniture.cpp:
 	.rdata      start:0x0081D458 end:0x0081D4A0
 	.rdata$r    start:0x008E0A40 end:0x008E0A94
 	.CRT$XCU    start:0x008F65EC end:0x008F65F8 align:4
-	.data       start:0x00B17AC8 end:0x00B17AE8
+	.data       start:0x00B17AC8 end:0x00B17AE5
 	.bss        start:0x00BF29D0 end:0x00BF495C
 
 Black/Game.cpp:
@@ -1204,7 +1212,7 @@ Black/GameArea.cpp:
 	.rdata      start:0x0081D74C end:0x0081D76C
 	.rdata$r    start:0x008E0E08 end:0x008E0E54 align:8
 	.CRT$XCU    start:0x008F662C end:0x008F6630 align:4
-	.data       start:0x00B19A70 end:0x00B19A88
+	.data       start:0x00B19A70 end:0x00B19A87
 	.bss        start:0x00C22D28 end:0x00C22D38
 
 Black/GameInfo.cpp:
@@ -1212,7 +1220,7 @@ Black/GameInfo.cpp:
 	.rdata      start:0x0081D76C end:0x0081D7B4
 	.rdata$r    start:0x008E0E58 end:0x008E0EA4
 	.CRT$XCU    start:0x008F6630 end:0x008F6638 align:4
-	.data       start:0x00B19A88 end:0x00B19AC0
+	.data       start:0x00B19A88 end:0x00B19AC0 align:4
 	.bss        start:0x00C22D38 end:0x00C22D98
 
 Black/GameOSFile.cpp:
@@ -1910,6 +1918,7 @@ Black/Mist.cpp:
 	.rdata      start:0x0086DE50 end:0x0086DE58
 	.CRT$XCU    start:0x008F6A50 end:0x008F6A54 align:4
 	.data       start:0x00B20DD8 end:0x00B20DF0
+	.bss        start:0x00C59244 end:0x00C59248
 
 Black/Mobile.cpp:
 	.text       start:0x005C20A0 end:0x005C2220
@@ -1917,7 +1926,7 @@ Black/Mobile.cpp:
 	.rdata$r    start:0x008E5928 end:0x008E5974 align:8
 	.CRT$XCU    start:0x008F6A54 end:0x008F6A58 align:4
 	.data       start:0x00B20DF0 end:0x00B20E10
-	.bss        start:0x00C59244 end:0x00C59340
+	.bss        start:0x00C59248 end:0x00C59340
 
 Black/MobileObject.cpp:
 	.text       start:0x005C2220 end:0x005C33B0
@@ -2264,11 +2273,17 @@ Black/PlayerComputerInfo.cpp:
 	.bss        start:0x00C68E28 end:0x00C6CAA4
 
 Black/PlayerComputerInterface.cpp:
-	.text       start:0x0060E930 end:0x0060F890
-	.rdata      start:0x0086EF24 end:0x0086EF30
-	.CRT$XCU    start:0x008F6C88 end:0x008F6C94 align:4
+	.text       start:0x0060E930 end:0x0060F4F0
+	.rdata      start:0x0086EF24 end:0x0086EF28
+	.CRT$XCU    start:0x008F6C88 end:0x008F6C90 align:4
 	.data       start:0x00B25440 end:0x00B25494
-	.bss        start:0x00C6CAA4 end:0x00C6CAB4
+	.bss        start:0x00C6CAA4 end:0x00C6CAB0
+
+Black/PlayerComputerPlayer.cpp:
+	.text       start:0x0060F4F0 end:0x0060F890
+	.rdata      start:0x0086EF28 end:0x0086EF30
+	.CRT$XCU    start:0x008F6C90 end:0x008F6C94 align:4
+	.bss        start:0x00C6CAB0 end:0x00C6CAB4
 
 Black/PlayerComputerReact.cpp:
 	.text       start:0x0060F890 end:0x00610260
@@ -3161,7 +3176,7 @@ Black/VillagerFootball.cpp:
 	.text       start:0x006EB0E0 end:0x006EE230
 	.rdata      start:0x008D1AC0 end:0x008D1ACC
 	.CRT$XCU    start:0x008F7224 end:0x008F7238 align:4
-	.data       start:0x00B46628 end:0x00B47310
+	.data       start:0x00B46628 end:0x00B4730E
 	.bss        start:0x00CDAAA4 end:0x00CDAAAC
 
 Black/VillagerForester.cpp:

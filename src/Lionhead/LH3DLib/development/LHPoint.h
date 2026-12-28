@@ -217,6 +217,9 @@ struct LHPoint
 	float Y() const { return y; }
 	// BW1W120 inlined BW1M119 inlined
 	float Z() const { return z; }
+	// Inliner IL size: 68
+	// BW1W120 inlined BW1M119 inlined
+	float GetNormeSqInline() const { return (X() * X()) + (Y() * Y()) + (Z() * Z()); }
 	// BW1W120 00677d40 BW1M119 0101fdf0
 	void Set(float x, float y, float z)
 	{
@@ -255,7 +258,7 @@ struct LHPoint
 	}
 	// BW1W120 00453f50 BW1M119 01091d00
 	float __fastcall DotProduct(const LHPoint& other) const { return other.z * z + other.y * y + other.x * x; }
-	// Inliner IL size: 138
+	// Inliner IL size: 144
 	// BW1W120 006805f0 BW1M119 inlined
 	float SetSize(float size)
 	{
@@ -263,7 +266,7 @@ struct LHPoint
 		float py = y;
 		float pz = z;
 		float length;
-		if (!px && !py && !pz)
+		if (px == 0.0f && py == 0.0f && pz == 0.0f)
 		{
 			length = 0.0f;
 		}

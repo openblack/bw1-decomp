@@ -18,8 +18,8 @@ class GPlayer;
 class GameOSFile;
 class GameThing;
 class LHOSFile;
+class Object;
 struct MapCoords;
-struct MistListNode;
 
 #define MIST_OPACITY_RANGE 255.0f
 
@@ -57,7 +57,7 @@ public:
 	// BW1W120 0055eba0 BW1M119 0110e180
 	virtual uint32_t GetCreatureBeliefType() { return CREATURE_BELIEF_TYPE_MIST; }
 	// BW1W120 006067d0 BW1M119 0110e710
-	virtual float GetDistanceFromObject(const MapCoords& param_1);
+	virtual float GetDistanceFromObject(const MapCoords& target);
 	// BW1W120 0055eb90 BW1M119 0110e150
 	virtual bool32_t IsMist() { return true; }
 	// BW1W120 0055eb80 BW1M119 0110e120
@@ -72,7 +72,7 @@ public:
 	// BW1W120 inlined BW1M119 inlined
 	Mist() {}
 	// BW1W120 00606270 BW1M119 0110f140
-	Mist(const MapCoords& coords, float scale, uint32_t colour, float height_scale);
+	Mist(const MapCoords& coords, float scale, unsigned long colour, float height_scale);
 
 	// Non-virtual methods
 
@@ -94,7 +94,20 @@ public:
 	// BW1W120 006065d0 BW1M119 0110e8f0
 	static void SaveAllMists(LHOSFile& file, const MapCoords& coords);
 	// BW1W120 006064f0 BW1M119 0110e9d0
-	void SaveObject(LHOSFile& file, const MapCoords& coords);
+	uint32_t SaveObject(LHOSFile& file, const MapCoords& origin);
+
+#ifndef VERSION_BW1W100
+	// BW1W120 00606610 BW1M119 null
+	static void DeleteMistsNear(const MapCoords& coords);
+	// BW1W120 006066b0 BW1M119 null
+	float GetMistHeight();
+	// BW1W120 006066d0 BW1M119 null
+	bool32_t IsWithinDistance(Object* object, float distance);
+	// BW1W120 00606700 BW1M119 null
+	bool32_t IsWithinMistRadius(const MapCoords& coords);
+	// BW1W120 00606730 BW1M119 null
+	float GetDistanceFromObject(Object* object);
+#endif
 };
 
 #endif /* BW1_DECOMP_MIST_INCLUDED_H */

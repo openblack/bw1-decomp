@@ -3,7 +3,10 @@
 
 #include <assert.h> /* For static_assert */
 
-#include <Lionhead/LH3DLib/development/LHPoint.h> /* For struct LHPoint, bool32_t */
+#include <Lionhead/LH3DLib/development/LH3DRender.h>  /* For LH3DRender::g_started_frame, LH3DRender::g_zsorter */
+#include <Lionhead/LH3DLib/development/LH3DTech.h>    /* For LH3DTech::GetValueForZSorter */
+#include <Lionhead/LH3DLib/development/LH3DZSorter.h> /* For LH3DZSorter::NewZObject */
+#include <Lionhead/LH3DLib/development/LHPoint.h>     /* For struct LHPoint, bool32_t */
 
 #define LIQUID_PARTICLE_GROUP_MAX_PARTICLES 0x400
 
@@ -117,7 +120,14 @@ struct LiquidParticleGroup
 	// BW1W120 00845cd0 BW1M119 01017060 (LHCombined Release)
 	void Draw();
 	// BW1W120 inlined BW1M119 010171d0 (LHCombined Release)
-	void AddDrawing();
+	void AddDrawing()
+	{
+		if (LH3DRender::g_started_frame)
+		{
+			LH3DRender::g_zsorter->NewZObject(this, (LH3DZSorter::DrawCallback)&LiquidParticleGroup::Draw,
+			                                  LH3DTech::GetValueForZSorter(Position), 0);
+		}
+	}
 	// BW1W120 005529e0 BW1M119 inlined
 	void SetPoint(LHPoint position) { Position = position; }
 };

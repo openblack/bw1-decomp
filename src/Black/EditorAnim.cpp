@@ -4,6 +4,7 @@
 
 #include "ColourConstants.h" /* For White */
 
+#ifndef VERSION_BW1W100
 #include <windows.h> /* For LHSystem.h */
 
 #include <Lionhead/LH3DLib/development/LH3DAnim.h>        /* For LH3DAnim::FinishTransform */
@@ -684,3 +685,4 @@ void AnimEdit::ExecuteCommand(int button, int command)
 	}
 	}
 }
+#endif

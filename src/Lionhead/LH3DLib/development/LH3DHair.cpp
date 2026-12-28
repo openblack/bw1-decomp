@@ -50,24 +50,20 @@
 #define LH3D_HAIR_TEXTURE_V                 0.25f
 #define LH3D_HAIR_INDICES_PER_SEGMENT       6
 
-LiquidParticleGroup* LiquidParticleGroup::first;
-LiquidParticleGroup* LiquidParticleGroup::system;
-LH3DSprite*          LSprite;
-static long          file_scope_flash;
-LH3DColor caca_color_hair(LH3D_COLOR_CHANNEL_MAX, LH3D_COLOR_CHANNEL_MAX, LH3D_COLOR_CHANNEL_MAX, LH3D_COLOR_OPAQUE);
-LH3DColor caca_specular_hair(0, 0, 0, LH3D_COLOR_OPAQUE);
+LiquidParticleGroup* LiquidParticleGroup::first = NULL;
+LiquidParticleGroup* LiquidParticleGroup::system = NULL;
+// BW1W120 00ef7534 BW1M119 011ff120 (LHCombined Release)
+LH3DSprite* LSprite;
+// BW1W120 00ef7530 BW1M119 011ff130 (LHCombined Release)
+static long file_scope_flash;
+LH3DColor   caca_color_hair(LH3D_COLOR_CHANNEL_MAX, LH3D_COLOR_CHANNEL_MAX, LH3D_COLOR_CHANNEL_MAX, LH3D_COLOR_OPAQUE);
+LH3DColor   caca_specular_hair(0, 0, 0, LH3D_COLOR_OPAQUE);
+// BW1W120 00ef7524 BW1M119 011ff12c (LHCombined Release)
 LH3DMaterial* AMat;
+// BW1W120 00ef7520 BW1M119 011ff128 (LHCombined Release)
 LH3DMaterial* CMat;
+// BW1W120 00ef751c BW1M119 011ff124 (LHCombined Release)
 LH3DMaterial* EMat;
-
-inline void LiquidParticleGroup::AddDrawing()
-{
-	if (LH3DRender::g_started_frame)
-	{
-		LH3DRender::g_zsorter->NewZObject(this, (LH3DZSorter::DrawCallback)&LiquidParticleGroup::Draw,
-		                                  LH3DTech::GetValueForZSorter(Position), 0);
-	}
-}
 
 void InitialiseLiquidParticles()
 {
@@ -251,11 +247,6 @@ bool32_t LiquidParticle::Update(float time)
 	return false;
 }
 
-static inline void SetSpriteSize(float size)
-{
-	LSprite->Size = size;
-}
-
 void LiquidParticle::Draw()
 {
 	LSprite->colour = Colour;
@@ -264,7 +255,7 @@ void LiquidParticle::Draw()
 	{
 		LSprite->SetOffset(rand() % LIQUID_PARTICLE_DROP_NUM_FRAMES + LIQUID_PARTICLE_DROP_FIRST_FRAME);
 		LH3DRender::SetMaterial(CMat, 0);
-		SetSpriteSize(Size);
+		LSprite->SetSizeOnly(Size);
 	}
 	else if (Type == LIQUID_PARTICLE_TYPE_SMOKE || Type == LIQUID_PARTICLE_TYPE_PUFF)
 	{
@@ -281,7 +272,7 @@ void LiquidParticle::Draw()
 		{
 			scale *= Age / (lifetime * LIQUID_PARTICLE_SMOKE_FADE_IN);
 		}
-		SetSpriteSize(scale * Size);
+		LSprite->SetSizeOnly(scale * Size);
 	}
 	else
 	{
@@ -313,7 +304,7 @@ void DrawASparkle(unsigned long colour, LHPoint& position, float size, long fram
 	LSprite->pos = position;
 	LSprite->SetOffset(frame);
 	LH3DRender::SetMaterial(AMat, 0);
-	LSprite->Size = size;
+	LSprite->SetSizeOnly(size);
 	LSprite->Draw();
 }
 
@@ -386,7 +377,7 @@ void LH3DHair::Update(float time)
 	if (UsingSweep())
 	{
 		LHMatrix matrix;
-		Intersect.GetWorldPositionInwardNormalAndAverageMatrix(Group->Mesh, LH3DMesh::g_current_list_matrix, Points,
+		Intersect.GetWorldPositionInwardNormalAndAverageMatrix(Group->Mesh, LH3DMesh::g_current_list_matrix, &Points[0],
 		                                                       &normal, &matrix);
 		Points[0] += normal * offset;
 		LHMatrix inverse;
@@ -402,11 +393,11 @@ void LH3DHair::Update(float time)
 	}
 	else
 	{
-		Intersect.GetWorldPositionAndInwardNormal(Group->Mesh, LH3DMesh::g_current_list_matrix, Points, &normal);
+		Intersect.GetWorldPositionAndInwardNormal(Group->Mesh, LH3DMesh::g_current_list_matrix, &Points[0], &normal);
 		Points[0] += normal * offset;
 		direction.Set(-normal.x, -normal.y, -normal.z);
 	}
-	direction *= InverseSquareRoot(direction.GetNormeSq());
+	direction *= InverseSquareRoot(direction.GetNormeSqInline());
 	LHPoint* oldPoints = &Points[Group->NumSegments];
 	LHPoint* velocities = &oldPoints[Group->NumSegments];
 	memcpy(&oldPoints[1], &Points[1], (Group->NumSegments - 1) * sizeof(LHPoint));
@@ -430,7 +421,7 @@ void LH3DHair::Update(float time)
 		}
 		velocities[i] *= (float)pow(friction, time);
 		direction = Points[i] - Points[i - 1];
-		direction *= InverseSquareRoot(direction.GetNormeSq());
+		direction *= InverseSquareRoot(direction.GetNormeSqInline());
 	}
 	for (i = 1; i < numSegments; i++)
 	{
@@ -440,7 +431,7 @@ void LH3DHair::Update(float time)
 	{
 		LHPoint segment = Points[i] - Points[i - 1];
 		segment.SetSize(segmentLength);
-		Points[i] = Points[i - 1] + segment;
+		Points[i] = segment + Points[i - 1];
 	}
 	if (time > LH3D_HAIR_MIN_TIME)
 	{
@@ -500,6 +491,8 @@ void LH3DHair::Draw()
 	long  i;
 	for (i = 1; i < Group->NumSegments; i++)
 	{
+		long previous = (i - 1) * 2;
+		long current = i * 2;
 		toCamera = Points[i - 1] - *LH3DTech::GetCameraPosition();
 		segment = Points[i] - Points[i - 1];
 		side = segment ^ toCamera;
@@ -515,12 +508,12 @@ void LH3DHair::Draw()
 			uvs[i * 4 + 2] = (float)i / (Group->NumSegments - 1);
 			uvs[i * 4 + 3] = LH3D_HAIR_TEXTURE_V;
 		}
-		index[0] = i * 2;
-		index[1] = (i - 1) * 2;
-		index[2] = i * 2 + 1;
-		index[3] = i * 2 + 1;
-		index[4] = (i - 1) * 2;
-		index[5] = (i - 1) * 2 + 1;
+		index[0] = current;
+		index[1] = previous;
+		index[2] = current + 1;
+		index[3] = current + 1;
+		index[4] = previous;
+		index[5] = previous + 1;
 		index += LH3D_HAIR_INDICES_PER_SEGMENT;
 	}
 	if (Flags & LH3D_HAIR_FLAG_SELECTED)

@@ -4,6 +4,8 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t */
 
+#include <re_common.h> /* For ARRAY_SIZE */
+
 #include "MultiMapFixedInfo.h" /* For struct GMultiMapFixedInfo */
 #include "InfoLoaders.h"       /* For INFO_DATA_BLOCK */
 
@@ -20,14 +22,18 @@ public:
 
 	// Override methods
 
-	// BW1W120 006435d0 BW1M119 0111af50
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
 	// BW1W120 006435c0 BW1M119 0111ab50
-	virtual MESH_LIST GetMesh() const;
+	virtual MESH_LIST GetMesh() const { return Mesh; }
+	// BW1W120 006435d0 BW1M119 0111af50
+	virtual GBaseInfo* GetBaseInfo(uint32_t& num_infos)
+	{
+		num_infos = ARRAY_SIZE(Infos);
+		return GetInfo();
+	}
 
 	// Static data
 
-	// BW1W120 00d46ae8
+	// BW1W120 00d46ae8 BW1M119 01a1fe80
 	static GPFootballInfo Infos[FOOTBALL_INFO_LAST];
 
 	// Static methods

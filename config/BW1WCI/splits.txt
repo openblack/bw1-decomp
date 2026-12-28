@@ -1,6 +1,7 @@
 Sections:
 	.text       type:code align:4096
-	.text$x     type:code vaddr:0x008D1500 end:0x008D3B2D
+	.text$x     type:code vaddr:0x008D1500 end:0x008D3B15
+	.text$y     type:code vaddr:0x008D3B15 end:0x008D3B2D
 	.rdata      type:rodata align:4096
 	.rdata$r    type:rodata vaddr:0x00A16950 end:0x00A2C6F0
 	.xdata$x    type:rodata vaddr:0x00A2C6F0 end:0x00A30268
@@ -1082,13 +1083,14 @@ Black/EditorHug.cpp:
 	.rdata$r    start:0x00A1C4E0 end:0x00A1C55C
 	.CRT$XCU    start:0x00A36568 end:0x00A36570 align:4
 	.data       start:0x00C59CA0 end:0x00C59CD8
-	.bss        start:0x00D3E510 end:0x00D3E540
+	.bss        start:0x00D3E510 end:0x00D3E534
 
 Black/EditorIcon.cpp:
 	.text       start:0x00534840 end:0x005356C0
 	.rdata      start:0x009087A4 end:0x0090892C
 	.rdata$r    start:0x00A1C560 end:0x00A1C6D4 align:8
 	.data       start:0x00C59CD8 end:0x00C59D88
+	.bss        start:0x00D3E534 end:0x00D3E53C
 
 Black/EditorIconBase.cpp:
 	.text       start:0x005356C0 end:0x00535DC0
@@ -1260,16 +1262,16 @@ Black/FrontEndSetupMultiplayer.cpp:
 
 Black/Furniture.cpp:
 	.text       start:0x0055F120 end:0x0055F300
-	.rdata      start:0x0090F088 end:0x0090F980
+	.rdata      start:0x0090F088 end:0x0090F978
 	.rdata$r    start:0x00A1D908 end:0x00A1D9B4
 	.CRT$XCU    start:0x00A36660 end:0x00A3666C align:4
-	.data       start:0x00C5B430 end:0x00C5B490
-	.bss        start:0x00D4B6BC end:0x00D4D6C8
+	.data       start:0x00C5B430 end:0x00C5B48F
+	.bss        start:0x00D4B6C0 end:0x00D4D6C8
 
 Black/Game.cpp:
 	.text       start:0x0055F300 end:0x0056B470
 	.text$x     start:0x008D1510 end:0x008D1520 align:4
-	.rdata      start:0x0090F980 end:0x0090FC34
+	.rdata      start:0x0090F978 end:0x0090FC34
 	.rdata$r    start:0x00A1D9B8 end:0x00A1DD28
 	.xdata$x    start:0x00A2C748 end:0x00A2C7A0 align:4
 	.CRT$XCU    start:0x00A3666C end:0x00A366A0 align:4
@@ -1281,7 +1283,7 @@ Black/GameArea.cpp:
 	.rdata      start:0x0090FC34 end:0x0090FC54
 	.rdata$r    start:0x00A1DD28 end:0x00A1DD74
 	.CRT$XCU    start:0x00A366A0 end:0x00A366A4 align:4
-	.data       start:0x00C5D3E8 end:0x00C5D400
+	.data       start:0x00C5D3E8 end:0x00C5D3FF
 	.bss        start:0x00D7B6A0 end:0x00D7B6B0
 
 Black/GameInfo.cpp:
@@ -1289,7 +1291,7 @@ Black/GameInfo.cpp:
 	.rdata      start:0x0090FC54 end:0x0090FCC8
 	.rdata$r    start:0x00A1DD78 end:0x00A1DDC4
 	.CRT$XCU    start:0x00A366A4 end:0x00A366AC align:4
-	.data       start:0x00C5D400 end:0x00C5D438
+	.data       start:0x00C5D400 end:0x00C5D438 align:4
 	.bss        start:0x00D7B6B0 end:0x00D7B710
 
 Black/GameOSFile.cpp:
@@ -2376,11 +2378,17 @@ Black/PlayerComputerInfo.cpp:
 	.bss        start:0x00DC93F8 end:0x00DCD074
 
 Black/PlayerComputerInterface.cpp:
-	.text       start:0x00678D40 end:0x0067A0D0
-	.rdata      start:0x0098B060 end:0x0098B06C
-	.CRT$XCU    start:0x00A36D1C end:0x00A36D28 align:4
+	.text       start:0x00678D40 end:0x00679A90
+	.rdata      start:0x0098B060 end:0x0098B064
+	.CRT$XCU    start:0x00A36D1C end:0x00A36D24 align:4
 	.data       start:0x00C726D0 end:0x00C72724
-	.bss        start:0x00DCD074 end:0x00DCD084
+	.bss        start:0x00DCD074 end:0x00DCD080
+
+Black/PlayerComputerPlayer.cpp:
+	.text       start:0x00679A90 end:0x0067A0D0
+	.rdata      start:0x0098B064 end:0x0098B06C
+	.CRT$XCU    start:0x00A36D24 end:0x00A36D28 align:4
+	.bss        start:0x00DCD080 end:0x00DCD084
 
 Black/PlayerComputerReact.cpp:
 	.text       start:0x0067A0D0 end:0x0067AB00
@@ -3305,7 +3313,7 @@ Black/VillagerFootball.cpp:
 	.text       start:0x00778840 end:0x0077BB50
 	.rdata      start:0x00A0A2D8 end:0x00A0A2E4
 	.CRT$XCU    start:0x00A372CC end:0x00A372E0 align:4
-	.data       start:0x00C96EA0 end:0x00C97B88
+	.data       start:0x00C96EA0 end:0x00C97B86
 	.bss        start:0x00E42A0C end:0x00E42A14
 
 Black/VillagerForester.cpp:
@@ -5522,7 +5530,7 @@ lib/amaths/AMaths.obj:
 
 Lionhead/LHFile/ver3.0/BitmapInfo.cpp:
 	.text       start:0x008D0200 end:0x008D0840
-	.text$x     start:0x008D3B00 end:0x008D3B2D align:16
+	.text$x     start:0x008D3B00 end:0x008D3B15 align:16
 	.xdata$x    start:0x00A30240 end:0x00A30268 align:4
 
 lib/dinput/dilib1.obj:

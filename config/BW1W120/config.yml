@@ -1254,6 +1254,11 @@ add_relocations:
   - source: 0x00714224
     type: x86_rel32
     target: '_filelength'
+# The destructor starts one past the last furniture info, where EighthScale is stored.
+  - source: 0x0054A397
+    type: x86_abs32
+    target: '?Info@GFurnitureInfo@@2PAV1@A'
+    addend: 0x1F7C
 # CheckSquareFunction's row pointer starts at LandAvoid[z - 1], one row before the array.
   - source: 0x0054B045
     type: x86_abs32

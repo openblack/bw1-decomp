@@ -528,7 +528,7 @@ bool32_t Football::ProcessBall(Ball* ball)
 	ComputeMatrixPosition(this, &matrix);
 	matrix.SetInverse();
 	matrix.TransformPoint(point);
-	if (PlayState == FOOTBALL_STATES_1)
+	if (PlayState == FOOTBALL_STATES_IN_PLAY)
 	{
 		if (IsInsideGoal(ball, 0))
 		{

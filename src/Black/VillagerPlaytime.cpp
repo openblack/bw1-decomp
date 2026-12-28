@@ -50,7 +50,7 @@ bool32_t Villager::CheckSatisfyPlaytimeDesire()
 // BW1W120 00763140 BW1M119 01593750
 bool32_t Villager::WaitForKickOff()
 {
-	if (GetFootball()->PlayState == Football::FOOTBALL_STATES_1)
+	if (GetFootball()->PlayState == Football::FOOTBALL_STATES_IN_PLAY)
 		SetTopState(VILLAGER_STATE_FOOTBALL_ATTACKER);
 	return 1;
 }
@@ -86,7 +86,7 @@ bool32_t Villager::FootballWatchMatch()
 	Football::FOOTBALL_STATES playState = football->PlayState;
 	if (playState == Football::FOOTBALL_STATES_0)
 		return LookAtObject(football, LIVING_LOOK_AT_SPEED_NORMAL);
-	if (playState == Football::FOOTBALL_STATES_1)
+	if (playState == Football::FOOTBALL_STATES_IN_PLAY)
 		return LookAtObject(ball, LIVING_LOOK_AT_SPEED_NORMAL);
 	if (playState == Football::FOOTBALL_STATES_4)
 	{

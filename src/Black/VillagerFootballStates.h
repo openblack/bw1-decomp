@@ -14,6 +14,7 @@ class Football;
 class Villager;
 
 #define FOOTBALL_MIN_PRIORITY -0.0001f
+#define FOOTBALL_IDLE_TURNS   600
 
 struct VillagerFootballStateEntry
 {

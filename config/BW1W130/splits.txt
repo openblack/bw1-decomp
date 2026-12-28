@@ -1,6 +1,7 @@
 Sections:
 	.text       type:code align:4096
 	.text$x     type:code vaddr:0x008AB5F0 end:0x008ADAC5
+	.text$y     type:code vaddr:0x008ADAC5 end:0x008ADADD
 	.rdata      type:rodata align:4096
 	.idata$5    type:rodata vaddr:0x008AE000 end:0x008AE9C0
 	.rdata$r    type:rodata vaddr:0x00A26558 end:0x00A3BF40
@@ -1064,7 +1065,7 @@ Black/EditorHug.cpp:
 	.rdata$r    start:0x00A2BDB4 end:0x00A2BE34
 	.CRT$XCU    start:0x00A46794 end:0x00A467A0 align:4
 	.data       start:0x00C69940 end:0x00C69984
-	.bss        start:0x00D472F8 end:0x00D47328
+	.bss        start:0x00D472F8 end:0x00D4731C
 
 Black/EditorIcon.cpp:
 	.text       start:0x00522C70 end:0x00523B20
@@ -1072,6 +1073,7 @@ Black/EditorIcon.cpp:
 	.rdata$r    start:0x00A2BE38 end:0x00A2BFAC
 	.CRT$XCU    start:0x00A467A0 end:0x00A467A4 align:4
 	.data       start:0x00C69984 end:0x00C69A38
+	.bss        start:0x00D4731C end:0x00D47324
 
 Black/EditorIconBase.cpp:
 	.text       start:0x00523B20 end:0x00524220
@@ -1253,7 +1255,7 @@ Black/Furniture.cpp:
 	.rdata      start:0x008E3D68 end:0x008E4610
 	.rdata$r    start:0x00A2D1E0 end:0x00A2D28C
 	.CRT$XCU    start:0x00A46910 end:0x00A46920 align:4
-	.data       start:0x00C6B190 end:0x00C6B200
+	.data       start:0x00C6B190 end:0x00C6B1FB
 	.bss        start:0x00D52648 end:0x00D545D4
 
 Black/Game.cpp:
@@ -1271,7 +1273,7 @@ Black/GameArea.cpp:
 	.rdata      start:0x008E48BC end:0x008E48DC
 	.rdata$r    start:0x00A2D600 end:0x00A2D64C
 	.CRT$XCU    start:0x00A46958 end:0x00A46960 align:4
-	.data       start:0x00C6D1C8 end:0x00C6D1E0
+	.data       start:0x00C6D1C8 end:0x00C6D1DF
 	.bss        start:0x00D829B0 end:0x00D829C0
 
 Black/GameInfo.cpp:
@@ -1279,7 +1281,7 @@ Black/GameInfo.cpp:
 	.rdata      start:0x008E48DC end:0x008E4950
 	.rdata$r    start:0x00A2D64C end:0x00A2D69C
 	.CRT$XCU    start:0x00A46960 end:0x00A4696C align:4
-	.data       start:0x00C6D1E0 end:0x00C6D218
+	.data       start:0x00C6D1E0 end:0x00C6D218 align:4
 	.bss        start:0x00D829C0 end:0x00D82A20
 
 Black/GameOSFile.cpp:
@@ -2408,11 +2410,17 @@ Black/PlayerComputerInfo.cpp:
 	.bss        start:0x00DC9230 end:0x00DCCEAC
 
 Black/PlayerComputerInterface.cpp:
-	.text       start:0x00668460 end:0x00669850
-	.rdata      start:0x00960B6C end:0x00960B78
-	.CRT$XCU    start:0x00A4724C end:0x00A47260 align:4
+	.text       start:0x00668460 end:0x006691E0
+	.rdata      start:0x00960B6C end:0x00960B70
+	.CRT$XCU    start:0x00A4724C end:0x00A47258 align:4
 	.data       start:0x00C82790 end:0x00C827EC
-	.bss        start:0x00DCCEAC end:0x00DCCEBC
+	.bss        start:0x00DCCEAC end:0x00DCCEB8
+
+Black/PlayerComputerPlayer.cpp:
+	.text       start:0x006691E0 end:0x00669850
+	.rdata      start:0x00960B70 end:0x00960B78
+	.CRT$XCU    start:0x00A47258 end:0x00A47260 align:4
+	.bss        start:0x00DCCEB8 end:0x00DCCEBC
 
 Black/PlayerComputerReact.cpp:
 	.text       start:0x00669850 end:0x0066A2B0
@@ -5531,7 +5539,7 @@ lib/amaths/AMaths.obj:
 
 Lionhead/LHFile/ver3.0/BitmapInfo.cpp:
 	.text       start:0x008AA5C0 end:0x008AAC00
-	.text$x     start:0x008ADAB0 end:0x008ADADD align:16
+	.text$x     start:0x008ADAB0 end:0x008ADAC5 align:16
 	.xdata$x    start:0x00A3F940 end:0x00A3F968 align:4
 
 lib/dinput/dilib1.obj:

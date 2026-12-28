@@ -23,6 +23,9 @@
 #define EDITOR_ICON_OBJECT_SIZE   96
 #define EDITOR_ICON_OBJECT_MARGIN 4
 
+// BW1W120 00cc635c BW1M119 null
+static uint32_t UnusedStatic[2] = {0};
+
 bool32_t EditorIconShow::ResizeToText = true;
 
 EditorIconShow::EditorIconShow(LHRegion region, const char* text, unsigned long flags, LH3DColor* active_color,

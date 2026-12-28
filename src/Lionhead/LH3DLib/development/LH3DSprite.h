@@ -57,6 +57,8 @@ struct LH3DSprite
 		Size = size;
 		Aspect = aspect;
 	}
+	// BW1W120 inlined BW1M119 inlined
+	void SetSizeOnly(float size) { Size = size; }
 	// BW1W120 inlined BW1M119 0111b7a0
 	void SetHorizontal() { Horizontal = true; }
 	// BW1W120 inlined BW1M119 inlined

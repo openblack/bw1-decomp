@@ -16,9 +16,7 @@
 #include <chlasm/HelpTextEnums.h> /* For HELP_TEXT_* */
 #include <Lionhead/LH3DLib/development/LH3DAtmos.h>
 
-#ifndef VERSION_BW1W100
 #include "ColourConstants.h" /* For White */
-#endif
 #include "FrontEnd.h"
 #include "Game.h"
 #include "gatheringinterface.h"
@@ -43,7 +41,16 @@ typedef DWORD(WINAPI* RASENUMCONNECTIONS)(void* connections, LPDWORD size, LPDWO
 #define LH_INETWEATHER_QUERY_STATUS_OK     1
 #define LH_INETWEATHER_RAS_SIZE            0x800
 
+#ifdef VERSION_BW1WCI
+// BW1WCI 00d9e728 BW1MCI119 null
+static uint32_t UnusedStatic;
+// BW1WCI 00d9e730 BW1MCI119 null
+static uint32_t UnusedStatic2[2] = {0};
+#endif
+
+// BW1W120 0092b3a8 BW1M119 null
 static const char LH_INETWEATHER_FILE_ID[] = "LHWD";
+// BW1W120 0092b3b0 BW1M119 null
 static const char LH_INETWEATHER_COUNTRY_FILE[] = ".\\scripts\\country.lhw";
 
 // BW1W120 005e79e0 BW1M119 inlined
@@ -321,7 +328,6 @@ uint16_t LHInetWeather::GetLocationCount()
 	return Locations.count;
 }
 
-#ifndef VERSION_BW1W100
 LH_RETURN LHInetWeather::CheckInternetConnection()
 {
 	short         connected;
@@ -374,7 +380,6 @@ LH_RETURN LHInetWeather::CheckInternetConnection()
 	}
 	return LH_FAIL;
 }
-#endif
 
 LH_RETURN LHInetWeather::DecodeUserLocation(LHInetWeatherLocation& location)
 {
@@ -440,12 +445,12 @@ LH_RETURN LHInetWeather::DecodeUserLocation(LHInetWeatherLocation& location)
 	return LH_OK;
 }
 
-#ifndef VERSION_BW1W100
 LH_RETURN LHInetWeather::GetDocument(char* request, unsigned long* size, char** document)
 {
 	return LH_FAIL;
 }
 
+#ifndef VERSION_BW1W100
 LH_RETURN LHInetWeather::SendRequest(char* request, unsigned long* size, char** document)
 {
 	return Offline == true ? LH_OK : LH_FAIL;
@@ -503,7 +508,6 @@ LH_RETURN LHInetWeather::GetLocationDataForUser(char* user_name, char* password,
 	return result;
 }
 
-#ifndef VERSION_BW1W100
 LH_RETURN LHInetWeather::QueryWeatherByLocation(LHInetWeatherLocation& location)
 {
 	if (Offline == true)
@@ -536,7 +540,6 @@ LH_RETURN LHInetWeather::QueryWeatherByLocation(LHInetWeatherLocation& location)
 	}
 	return DecodeWeatherData(location);
 }
-#endif
 
 LH_RETURN LHInetWeather::QueryWeather(LHInetWeatherLocation& location)
 {
@@ -1063,7 +1066,7 @@ void LHInetWeather::ProcessWeather()
 					AddIncomingText(INCOMINGTEXTTYPE_WEATHER, LHSPrintfW(L"%s %s", helpText, CHAR2WCHAR(text)));
 				if (bubble != NULL)
 				{
-					bubble->Weather = GetWeatherBubbleIcon(CurrentLocation.WeatherType);
+					bubble->Weather = GetWeatherBubbleIcon(CurrentLocation.GetWeatherType());
 				}
 			}
 			else
