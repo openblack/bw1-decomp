@@ -2541,16 +2541,16 @@ void Creature::UpdateAttitudeToPlayer()
 {
 	if (GetInterfaceStatusLookingAtCreature() != NULL)
 	{
-		mind->AttitudeToPlayer.NumGameTicksPlayerHasBeenCurrentlyWatchingMe++;
-		mind->AttitudeToPlayer.TotalNumGameTicksPlayerHasBeenWatchingMe++;
+		mind->AttitudeToPlayer.IncreaseNumGameTicksCurrentlyWatched();
+		mind->AttitudeToPlayer.IncreaseTotalNumGameTicksWatched();
 		mind->AttitudeToPlayer.TicksSinceAttention = 0;
 	}
 	else
 	{
-		mind->AttitudeToPlayer.TicksSinceAttention++;
+		mind->AttitudeToPlayer.IncreaseTicksSinceAttention();
 		mind->AttitudeToPlayer.NumGameTicksPlayerHasBeenCurrentlyWatchingMe = 0;
 	}
-	mind->AttitudeToPlayer.TicksSinceInteraction++;
+	mind->AttitudeToPlayer.IncreaseTicksSinceInteraction();
 	mind->AttitudeToPlayer.PerceivedPlayerDesires.Process();
 }
 

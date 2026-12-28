@@ -85,6 +85,14 @@ public:
 
 	// BW1W120 inlined BW1M119 014ec770
 	float GetMostRecentPlayerFeedbackValue() { return MostRecentPlayerFeedbackValue; }
+	// BW1W120 inlined BW1M119 inlined
+	void IncreaseNumGameTicksCurrentlyWatched() { NumGameTicksPlayerHasBeenCurrentlyWatchingMe++; }
+	// BW1W120 inlined BW1M119 inlined
+	void IncreaseTotalNumGameTicksWatched() { TotalNumGameTicksPlayerHasBeenWatchingMe++; }
+	// BW1W120 inlined BW1M119 inlined
+	void IncreaseTicksSinceAttention() { TicksSinceAttention++; }
+	// BW1W120 inlined BW1M119 inlined
+	void IncreaseTicksSinceInteraction() { TicksSinceInteraction++; }
 };
 static_assert(offsetof(CreatureAttitudeToPlayer, PerceivedPlayerDesires) == 0x40, "Data member is at the wrong offset");
 static_assert(sizeof(CreatureAttitudeToPlayer) == 0x1db4, "Data type is of wrong size");
