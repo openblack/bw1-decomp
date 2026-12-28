@@ -4548,7 +4548,7 @@ public:
 		GJVector<LHPoint>               BasePositions;
 		long                            NumU;
 		long                            NumV;
-		long                            field_0x5c;
+		float                           field_0x5c;
 
 		// BW1W120 006861a0 BW1M119 0140ba80
 		virtual ~CollectionData();
@@ -4577,7 +4577,7 @@ public:
 	bool        UseAdditiveAlpha;
 	bool        MaterialUpdateZBuffer;
 	bool        MaterialSetDoubleSided;
-	uint8_t     field_0x3f;
+	bool        MaterialApplyToMesh;
 	bool        MaterialUseTextureAlpha;
 	uint8_t     field_0x41;
 	uint8_t     field_0x42;
@@ -4594,7 +4594,7 @@ public:
 	uint8_t     field_0x5f;
 	float       MaxUVChange;
 	float       MaxVertexChange;
-	uint32_t    field_0x68;
+	float       ChangeFrequency;
 	bool        ClampToLandscape;
 	bool        DoRaiseAboveLandscape;
 	uint8_t     field_0x6e;
@@ -4603,7 +4603,7 @@ public:
 	float       RaiseAboveLandscapeRadius;
 	float       AlphaFadeIn;
 	float       AlphaFadeOut;
-	uint32_t    field_0x80;
+	float       field_0x80;
 	float       Scale;
 	bool        UseLighting;
 	uint8_t     field_0x89;
