@@ -302,10 +302,12 @@ static const float HandOverCreatureDecay = 0.9f;
 
 uint32_t Creature::ProcessState()
 {
+#ifndef VERSION_BW1W100
 	MentalMiscCheckSum += BeforeHandInteractState;
 	MentalMiscCheckSum += (Flags & GAME_THING_WITH_POS_FLAG_INTERACTING) != 0;
 	MentalMiscCheckSum += mind->debug.IsProcessing;
 	MentalMiscCheckSum += GetInterfaceStatusLookingAtCreature() != NULL;
+#endif
 
 	GPlayer* player = GetPlayer();
 	if (player != NULL)
