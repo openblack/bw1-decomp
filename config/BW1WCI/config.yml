@@ -7,8 +7,6 @@ splits: config/BW1WCI/splits.txt
 generate_imports: false
 
 block_relocations:
-  - source: 0x0084D1AE
-  - source: 0x00CABFEC
 # Abode::CallVirtualFunctionsForCreation's workshop smoke colour 0x808080 is an immediate, like SetupColourPicker's.
   - source: 0x00403357
 # Abode::GetNewEp tests the 0x800000 flag, an address inside LHDraw::EmbossedBox24.
@@ -602,6 +600,7 @@ block_relocations:
   - source: 0x00841212
   - source: 0x00841229
   - source: 0x008476B2
+  - source: 0x0084D1AE
 # GatheringText::DrawBubble's 0xffffff colour mask is an immediate, not an address in Creature Isle's larger image.
   - source: 0x008509AD
 # RainCell::Draw's 0xffffff colour mask and LH3DAtmos::Render3D's 0x7f7f7f mask and bias are immediates, not
@@ -846,6 +845,7 @@ block_relocations:
 # MeshLodInfo's triangle tables (LH3DIsland) hold pairs of vertex indices that read as code addresses.
   - source: 0x00CAA7B0
     end: 0x00CAB170
+  - source: 0x00CABFEC
 # LH3DWater::g_color_water's initial 0x00FFFFFF reads as an address inside NewCols.
   - source: 0x00CACEBC
 
