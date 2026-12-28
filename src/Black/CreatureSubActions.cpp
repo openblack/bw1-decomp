@@ -735,31 +735,29 @@ int Creature::SubStateInitiateThrowInPile()
 {
 	if (physical->Creature3d->IsPerformingBodyAction())
 		return CREATURE_SUB_STATE_RESULT_CONTINUE;
-	if (physical->ObjectCarried != NULL)
+	if (physical->ObjectCarried == NULL)
+		return CREATURE_SUB_STATE_RESULT_FAILURE;
+	Object*        object = dynamic_cast<Object*>(mind->agenda.CurrentPlan.ObjectToActOn->GetPointer());
+	MultiMapFixed* pile = dynamic_cast<MultiMapFixed*>(object);
+	if (pile == NULL)
+		return CREATURE_SUB_STATE_RESULT_FAILURE;
+	LH3DCreature* creature3d = physical->Creature3d;
+	LHPoint       pos = creature3d->GetPos();
+	uint32_t      resourceType = mind->agenda.SubActionAgenda.GetIntegerArgument();
+	MapCoords     resourcePos = pile->GetResourcePos((RESOURCE_TYPE)resourceType, 0);
+	LHPoint       target;
+	GLandscape::ConvertMapCoordToLandscapePoint(resourcePos, target);
+	creature3d->GetApproximateThrowTime(12.0f);
+	float    time = CREATURE_THROW_TIME(range_2d(target, pos));
+	bool32_t thrown = creature3d->ThrowAtPointGivenTime(target, time);
+	LHPoint  top = target;
+	top.Add(0.0f, 50.0f, 0.0f);
+	LH3DColor red(0xff, 0x00, 0x00);
+	LH3DLine::AddLine(target, top, &red, NULL);
+	if (thrown)
 	{
-		Object*        object = dynamic_cast<Object*>(mind->agenda.CurrentPlan.ObjectToActOn->GetPointer());
-		MultiMapFixed* pile = dynamic_cast<MultiMapFixed*>(object);
-		if (pile != NULL)
-		{
-			LH3DCreature* creature3d = physical->Creature3d;
-			LHPoint       pos = creature3d->GetPos();
-			uint32_t      resourceType = mind->agenda.SubActionAgenda.GetIntegerArgument();
-			MapCoords     resourcePos = pile->GetResourcePos((RESOURCE_TYPE)resourceType, 0);
-			LHPoint       target;
-			GLandscape::ConvertMapCoordToLandscapePoint(resourcePos, target);
-			creature3d->GetApproximateThrowTime(12.0f);
-			float    time = CREATURE_THROW_TIME(range_2d(target, pos));
-			bool32_t thrown = creature3d->ThrowAtPointGivenTime(target, time);
-			LHPoint  top = target;
-			top.y += 50.0f;
-			LH3DColor red(0xff, 0x00, 0x00);
-			LH3DLine::AddLine(target, top, &red, NULL);
-			if (thrown)
-			{
-				mind->agenda.ObjectToThrowInPile = physical->ObjectCarried;
-				return CREATURE_SUB_STATE_RESULT_FINISHED;
-			}
-		}
+		mind->agenda.ObjectToThrowInPile = physical->ObjectCarried;
+		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	}
 	return CREATURE_SUB_STATE_RESULT_FAILURE;
 }
