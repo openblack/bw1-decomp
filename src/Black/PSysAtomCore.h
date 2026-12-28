@@ -68,16 +68,16 @@ public:
 
 	// BW1W120 006749a0 BW1M119 013eac80
 	virtual ~AtomCollection();
+	// BW1W120 00674870 BW1M119 0142cb00
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_ATOM_COLLECTION; }
 	// BW1W120 00674880 BW1M119 0142cb40
-	virtual char* GetDebugText();
+	virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
 	// BW1W120 00694b30 BW1M119 01425ed0
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 006cb680 BW1M119 0148cc30
 	virtual bool32_t Save(GameOSFile& file);
 	// BW1W120 00699d00 BW1M119 01420960
 	virtual void ResolveLoad();
-	// BW1W120 00674870 BW1M119 0142cb00
-	virtual uint32_t GetSaveType();
 
 	// BW1W120 00674830 BW1M119 013eaf30
 	AtomCollection();
@@ -240,14 +240,14 @@ public:
 	virtual ~AtomCore();
 	// BW1W120 00673c70 BW1M119 013ed030
 	virtual float GetRadius();
+	// BW1W120 006739d0 BW1M119 0142cb80
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_ATOM_CORE; }
 	// BW1W120 006739e0 BW1M119 0142cbc0
-	virtual char* GetDebugText();
+	virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
 	// BW1W120 00694840 BW1M119 01426200
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 006cb3a0 BW1M119 0148d310
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 006739d0 BW1M119 0142cb80
-	virtual uint32_t GetSaveType();
 
 	// BW1W120 00673830 BW1M119 010807b0
 	AtomCore();

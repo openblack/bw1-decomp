@@ -51,16 +51,6 @@ AtomCore::AtomCore()
 	RandomSeed = 0;
 }
 
-uint32_t AtomCore::GetSaveType()
-{
-	return GAME_THING_TYPE_ATOM_CORE;
-}
-
-char* AtomCore::GetDebugText()
-{
-	return PSYS_DEBUG_TEXT;
-}
-
 AtomCore::~AtomCore()
 {
 	DeleteSubCollections();
@@ -548,16 +538,6 @@ void AtomCollection::OnClearMap() {}
 AtomCollection::AtomCollection() : Previous(NULL), Next(NULL)
 {
 	Init();
-}
-
-uint32_t AtomCollection::GetSaveType()
-{
-	return GAME_THING_TYPE_ATOM_COLLECTION;
-}
-
-char* AtomCollection::GetDebugText()
-{
-	return PSYS_DEBUG_TEXT;
 }
 
 AtomCollection::AtomCollection(AtomCore* parent_atom, PSysManager* manager, long group) : Previous(NULL), Next(NULL)
