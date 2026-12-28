@@ -51,7 +51,7 @@ public:
 
 	// Constructors
 
-	// BW1W120 006707a0 BW1M119 null
+	// BW1W120 006707a0 BW1M119 inlined
 	PrayerSite(const MapCoords& coords, const GPrayerSiteInfo* info, float y_angle, float scale);
 
 	// Non-virtual methods
@@ -62,7 +62,7 @@ public:
 	void fn_00670850();
 	// BW1W120 00670860 BW1M119 null
 	bool32_t fn_00670860();
-	// BW1W120 00670870 BW1M119 null
+	// BW1W120 00670870 BW1M119 inlined
 	PrayerIcon* GetIcon(int index);
 	// BW1W120 00670880 BW1M119 null
 	MapCoords fn_00670880(int);
