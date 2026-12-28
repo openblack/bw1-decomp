@@ -94,7 +94,7 @@ public:
 	enum FOOTBALL_STATES // fabricated enumerator names
 	{
 		FOOTBALL_STATES_0 = 0x0,
-		FOOTBALL_STATES_1 = 0x1,
+		FOOTBALL_STATES_IN_PLAY = 0x1,
 		FOOTBALL_STATES_2 = 0x2,
 		FOOTBALL_STATES_3 = 0x3,
 		FOOTBALL_STATES_4 = 0x4,
@@ -294,6 +294,8 @@ public:
 	int GetHowCloseToGoalIndex(Villager* villager);
 	// BW1W120 00534860 BW1M119 012c1840
 	void SetPlayState(FOOTBALL_STATES state);
+	// BW1W120 005348b0 BW1M119 null
+	LHLinkedList<Villager*>& GetTeam(Villager* villager);
 	// BW1W120 00534910 BW1M119 012c1620
 	void SortList(LHLinkedList<Villager*>& list, unsigned long side);
 	// BW1W120 00534aa0 BW1M119 012c1240

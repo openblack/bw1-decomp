@@ -3347,7 +3347,7 @@ Black/VillagerFootball.cpp:
 	.text       start:0x0075C130 end:0x0075F470
 	.rdata      start:0x0099A980 end:0x0099A98C
 	.CRT$XCU    start:0x009C79BC end:0x009C79D4 align:4
-	.data       start:0x00C23778 end:0x00C24464
+	.data       start:0x00C23778 end:0x00C24461
 	.bss        start:0x00DB9E0C end:0x00DB9E14
 
 Black/VillagerForester.cpp:
