@@ -342,6 +342,34 @@ void Temple::UpdateFade()
 	                   ((FadeLevel > 1.0f ? LH3D_COLOR_OPAQUE : (int)(FadeLevel * LH3D_COLOR_CHANNEL_MAX)) << 24));
 }
 
+void Temple::SetSelectedRoom(TempleRoomsEnum room)
+{
+	if (ActiveRoom != NULL)
+	{
+		ActiveRoom->MouseState = TEMPLE_ROOM_MOUSE_IDLE;
+		TempleRoom::PressedControl = 0;
+	}
+	if (ActiveRoom != rooms[room])
+	{
+		TempleRoom::MouseHeld = false;
+		TempleRoom::ScrollState = 0;
+		TempleRoom::HandPosition.Set(0.0f, 0.0f, 0.0f);
+		TempleRoom::HandPos.Set(0.0f, 0.0f, 0.0f);
+		TempleRoom::HandUp.Set(0.0f, 1.0f, 0.0f);
+		rooms[room]->OnEnterRoom();
+	}
+	ActiveRoom = rooms[room];
+	if (NextRoom == ActiveRoom)
+	{
+		NextRoom = NULL;
+	}
+	if (ActiveRoom != NULL)
+	{
+		ActiveRoom->MouseState = TEMPLE_ROOM_MOUSE_IDLE;
+		TempleRoom::PressedControl = 0;
+	}
+}
+
 void Temple::SetNextRoom(TempleRoomsEnum room)
 {
 	if (room >= TEMPLE_ROOM_COUNT)
