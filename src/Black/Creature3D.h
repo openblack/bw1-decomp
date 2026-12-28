@@ -503,6 +503,10 @@ public:
 	static float FollowerCallbackGetStopDist(int creature);
 	// BW1W120 00483850 BW1M119 011fd140
 	static bool32_t IsDestinationValid(const LHPoint* pos);
+#ifdef VERSION_BW1WCI
+	// BW1WCI 0048ed70 BW1MCI119 01217710
+	static bool IsDestinationValidForTeleport(const LHPoint* pos);
+#endif
 	// BW1W120 00483890 BW1M119 011fcf80
 	static bool32_t ValidPosGivenRadiusToEncloseSquare(const LHPoint* pos, float radius);
 	// BW1W120 004839d0 BW1M119 011fce00
@@ -660,9 +664,12 @@ public:
 	bool32_t StartSolitaryKissing();
 	// BW1W120 00484590 BW1M119 011fbb50
 	bool32_t StartKissing(LH3DCreature* other);
+#ifndef VERSION_BW1WCI
 	// BW1W120 004845f0 BW1M119 011fb9f0
 	bool32_t EndFighting();
-#ifdef VERSION_BW1WCI
+#else
+	// BW1WCI 0048faf0 BW1MCI119 01215f80
+	bool32_t EndFighting(bool32_t finish_action);
 	// BW1WCI 0049a0e0 BW1MCI119 012088f0
 	void StartFadeOutAntiVisualShield();
 	// BW1WCI 0049a030 BW1MCI119 01208a30
@@ -988,6 +995,12 @@ public:
 	// Defined (inline) in Creature3D.cpp, between GetVomPoint and FillHeldObjectMatrix.
 	// BW1W120 inlined BW1M119 011edc40
 	long GetLeftHand() { return GetMirrorBone(RightHand); }
+#ifdef VERSION_BW1WCI
+	// BW1WCI inlined BW1MCI119 01207f10
+	long GetLeftFoot() { return GetMirrorBone(RightFoot); }
+	// BW1WCI inlined BW1MCI119 01217e10
+	Creature* GetCreaturePointer() { return creature; }
+#endif
 	// BW1W120 inlined BW1M119 011fc2f0
 	float GetStandardBreathTime() { return 5.0f / (1.0f / (float)sqrt(Size1)); }
 	// BW1W120 inlined BW1M119 011dd1a0

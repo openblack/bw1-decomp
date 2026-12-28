@@ -2356,7 +2356,11 @@ bool32_t LH3DCreature::StartKissing(LH3DCreature* other)
 	return false;
 }
 
+#ifdef VERSION_BW1WCI
+bool32_t LH3DCreature::EndFighting(bool32_t finish_action)
+#else
 bool32_t LH3DCreature::EndFighting()
+#endif
 {
 	FightCreature = NULL;
 	if (MoveState == LH3D_CREATURE_STATE_START_FIGHT || MoveState == LH3D_CREATURE_STATE_FIGHT_MAIN ||
@@ -2374,7 +2378,14 @@ bool32_t LH3DCreature::EndFighting()
 		{
 			creature->SetLife(creature->GetLife() - (1.0f - FightHealth) * FightLifeLossScale);
 		}
+#ifdef VERSION_BW1WCI
+		if (finish_action)
+		{
+			field_0x5238 = 1;
+		}
+#else
 		field_0x5238 = 1;
+#endif
 		return true;
 	}
 	return false;
@@ -6858,7 +6869,11 @@ void LH3DCreature::EndAnyActions(int param_1, int param_2)
 	if (param_2)
 	{
 		EndDanceAction();
+#ifdef VERSION_BW1WCI
+		EndFighting(true);
+#else
 		EndFighting();
+#endif
 		EndStaticAction();
 		StopPointing();
 	}
