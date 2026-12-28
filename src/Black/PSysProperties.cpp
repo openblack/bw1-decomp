@@ -29,20 +29,17 @@ class AppearanceUpdateRule;
 #include <LHALL/Released/Headers/LHReleasedOSFile.h> /* For class LHReleasedOSFile */
 #include <chlasm/ScriptEnums.h>
 
-#if defined(VERSION_BW1W100)
 enum PSYS_PROPERTIES_PADDING
 {
 	PSYS_PROPERTIES_PADDING_0,
+#if defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
 	PSYS_PROPERTIES_PADDING_1,
+#endif
+#ifdef VERSION_BW1WCI
 	PSYS_PROPERTIES_PADDING_2,
 	PSYS_PROPERTIES_PADDING_3,
-};
-#elif !defined(VERSION_BW1W130)
-enum PSYS_PROPERTIES_PADDING
-{
-	PSYS_PROPERTIES_PADDING_0,
-};
 #endif
+};
 
 void PSysFileData::DefineProperties(PropertyList* list)
 {

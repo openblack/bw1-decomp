@@ -125,6 +125,15 @@ struct HairGroup
 	LH3DHair*            Hairs;                              /* 0x74 */
 	LH3DMaterial*        Material;                           /* 0x78 */
 
+	// BW1W120 inlined BW1M119 inlined
+	~HairGroup()
+	{
+		if (Hairs != NULL)
+		{
+			delete[] Hairs;
+		}
+	}
+
 	// Non-virtual methods
 
 	// BW1W120 00847010 BW1M119 01041ad0 (LHCombined Release)
