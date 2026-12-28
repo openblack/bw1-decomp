@@ -35,7 +35,7 @@ public:
 	float    UnripeFoodScale;
 	float    WaterSpellGrowth;
 #ifdef VERSION_BW1WCI
-	uint8_t field_0x154[4];
+	MESH_LIST Mesh;
 #endif
 
 	// Override methods
@@ -56,7 +56,7 @@ public:
 	static GFieldTypeInfo* GetInfo() { return Infos; }
 
 #ifdef VERSION_BW1WCI
-	INFO_DATA_BLOCK(SproutedRipeness, field_0x154)
+	INFO_DATA_BLOCK(SproutedRipeness, Mesh)
 #else
 	INFO_DATA_BLOCK(SproutedRipeness, WaterSpellGrowth)
 #endif
