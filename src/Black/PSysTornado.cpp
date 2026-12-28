@@ -546,11 +546,10 @@ void UR_Tornado::UpdateDebrisAtoms(AtomCollection* collection) const
 		uint32_t  colour = core->Colour.GetColor();
 		LH3DColor modulated((unsigned long)GJUtils::ModulateColor(colour, terrainColour));
 		core->Colour = LH3DColor((unsigned long)RGBA_MAKE(modulated.r, modulated.g, modulated.b, core->Colour.a));
-		core->LocalPos =
-			LHPoint(PSysManager::PSysFloatRand(-DebrisRadius, DebrisRadius), PSysManager::PSysFloatRand(DebrisHeight),
-		            PSysManager::PSysFloatRand(-DebrisRadius, DebrisRadius)) *
-				Data->Scale0 +
-			Data->Point0;
+		float z = PSysManager::PSysFloatRand(-DebrisRadius, DebrisRadius);
+		float y = PSysManager::PSysFloatRand(DebrisHeight);
+		float x = PSysManager::PSysFloatRand(-DebrisRadius, DebrisRadius);
+		core->LocalPos = LHPoint(x, y, z) * Data->Scale0 + Data->Point0;
 		core->BaseScale = core->BaseScale * Data->Scale0;
 		float   spread = PSysManager::PSysFloatRand(DebrisSpreadAngle);
 		float   heading = PSysManager::PSysFloatRand(TWO_PI);
