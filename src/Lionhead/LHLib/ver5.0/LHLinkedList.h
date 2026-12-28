@@ -35,6 +35,32 @@ public:
 	}
 	inline LHLinkedNode<T>* GetStart() const { return head.Get(); }
 	T                       GetHead() { return head.Get() != NULL ? head.Get()->payload : NULL; }
+	// BW1W120 00555cc0 BW1M119 0151bf90
+	T FindNext(T value)
+	{
+		if (value == NULL)
+		{
+			if (GetStart() != NULL)
+			{
+				return GetStart()->payload;
+			}
+		}
+		else
+		{
+			for (LHLinkedNode<T>* node = head.Get(); node != NULL; node = node->next.Get())
+			{
+				if (node->payload == value)
+				{
+					if (node->next.Get() != NULL)
+					{
+						return node->next.Get()->payload;
+					}
+					break;
+				}
+			}
+		}
+		return NULL;
+	}
 	// BW1W120 10013b80
 	inline bool32_t Add(T val)
 	{
@@ -86,17 +112,6 @@ public:
 		while ((node = head.Get()) != NULL)
 		{
 			Remove(node->payload);
-		}
-	}
-	// BW1W120 0047ef90 BW1M119 01100fc0
-	void DeleteAll()
-	{
-		LHLinkedNode<T>* node;
-		while ((node = head.Get()) != NULL)
-		{
-			T val = node->payload;
-			Remove(val);
-			delete val;
 		}
 	}
 	// BW1W120 00592600 BW1M119 null
@@ -187,35 +202,19 @@ public:
 		}
 		return false;
 	}
-	// Returns the matching node, not its payload (BW1M119 012564c0 for CreatureBelief*).
-	LHLinkedNode<T>* Find(T value);
-	// For LHPlayer*. NULL starts at the head.
-	// BW1W120 00555cc0
-	T FindNext(T value)
+	// BW1W120 0047ef90 BW1M119 01100fc0
+	void DeleteAll()
 	{
-		if (value == NULL)
+		LHLinkedNode<T>* node;
+		while ((node = head.Get()) != NULL)
 		{
-			if (GetStart() != NULL)
-			{
-				return GetStart()->payload;
-			}
+			T val = node->payload;
+			Remove(val);
+			delete val;
 		}
-		else
-		{
-			for (LHLinkedNode<T>* node = head.Get(); node != NULL; node = node->next.Get())
-			{
-				if (node->payload == value)
-				{
-					if (node->next.Get() != NULL)
-					{
-						return node->next.Get()->payload;
-					}
-					break;
-				}
-			}
-		}
-		return NULL;
 	}
+	// BW1W120 inlined BW1M119 012564c0
+	LHLinkedNode<T>* Find(T value);
 	// The flag stops after the first match; it never controls payload ownership.
 	inline void Remove(T val, bool only_first = false)
 	{
