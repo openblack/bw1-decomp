@@ -49,58 +49,6 @@ bool      Temple::MultiplayerCitadel;
 float     Temple::DoorPosition = 0.0f;
 float     Temple::DoorSpeed = 0.0f;
 
-void Temple::UpdateChallenge(SnapShotData& data, unsigned long count, void** values, VMType* types, int take_picture)
-{
-	((ChallengeRoom*)rooms[TEMPLE_ROOM_CHALLENGE])->UpdateChallenge(data, count, values, types, take_picture);
-}
-
-unsigned long Temple::GetNumberOfChallenges()
-{
-	return ((ChallengeRoom*)rooms[TEMPLE_ROOM_CHALLENGE])->GetNumberOfChallenges();
-}
-
-unsigned long Temple::GetNumberOfCompletedChallenges()
-{
-	return ((ChallengeRoom*)rooms[TEMPLE_ROOM_CHALLENGE])->GetNumberOfCompletedChallenges();
-}
-
-LHPoint Temple::GetChallengePosition(unsigned long index)
-{
-	return static_cast<ChallengeRoom*>(rooms[TEMPLE_ROOM_CHALLENGE])->GetChallengePosition(index);
-}
-
-void Temple::SetCameraToLookAtSubMesh(unsigned long sub_mesh, float pitch, float yaw, float roll)
-{
-	ActiveRoom->SetCameraToLookAtSubMesh(sub_mesh, pitch, yaw, roll);
-}
-
-bool32_t Temple::StartScript(unsigned long challenge_id)
-{
-	return ((ChallengeRoom*)rooms[TEMPLE_ROOM_CHALLENGE])->StartScript(challenge_id);
-}
-
-void Temple::ProcessGameTurn()
-{
-	if (GGame::g_game->GameFlags & GAME_FLAG_PAUSED)
-	{
-		GGlobal::Global.debug.ClearMessages(-1);
-		GScript::g_scriptDLL->LookIn(VMScriptType_RunWhilePaused);
-		GGlobal::Global.audio->ProcessAudioGameTurn();
-		if (GGame::g_game->help_system)
-		{
-			GGame::g_game->help_system->Process();
-		}
-	}
-}
-
-void Temple::StartTempleScript(char* script_name)
-{
-	if (!GGame::g_game->IsMultiplayerGame() && !GGame::g_game->SkirmishGame)
-	{
-		GGame::g_game->script->StartScript(script_name);
-	}
-}
-
 Temple::Temple()
 {
 	RenderLoadingFrame(true);
@@ -517,10 +465,62 @@ bool32_t Temple::DoAction(BINDABLE_ACTIONS action)
 	return false;
 }
 
+void Temple::UpdateChallenge(SnapShotData& data, unsigned long count, void** values, VMType* types, int take_picture)
+{
+	((ChallengeRoom*)rooms[TEMPLE_ROOM_CHALLENGE])->UpdateChallenge(data, count, values, types, take_picture);
+}
+
+unsigned long Temple::GetNumberOfChallenges()
+{
+	return ((ChallengeRoom*)rooms[TEMPLE_ROOM_CHALLENGE])->GetNumberOfChallenges();
+}
+
+unsigned long Temple::GetNumberOfCompletedChallenges()
+{
+	return ((ChallengeRoom*)rooms[TEMPLE_ROOM_CHALLENGE])->GetNumberOfCompletedChallenges();
+}
+
+LHPoint Temple::GetChallengePosition(unsigned long index)
+{
+	return static_cast<ChallengeRoom*>(rooms[TEMPLE_ROOM_CHALLENGE])->GetChallengePosition(index);
+}
+
+void Temple::SetCameraToLookAtSubMesh(unsigned long sub_mesh, float pitch, float yaw, float roll)
+{
+	ActiveRoom->SetCameraToLookAtSubMesh(sub_mesh, pitch, yaw, roll);
+}
+
 void Temple::CalculateTooltipsInsideCitadel(BINDABLE_ACTIONS* action, unsigned long* text, KEYALIGN* align)
 {
 	if (ActiveRoom != NULL)
 	{
 		ActiveRoom->CalculateTooltipsInsideCitadel(action, text, align);
+	}
+}
+
+bool32_t Temple::StartScript(unsigned long challenge_id)
+{
+	return ((ChallengeRoom*)rooms[TEMPLE_ROOM_CHALLENGE])->StartScript(challenge_id);
+}
+
+void Temple::ProcessGameTurn()
+{
+	if (GGame::g_game->GameFlags & GAME_FLAG_PAUSED)
+	{
+		GGlobal::Global.debug.ClearMessages(-1);
+		GScript::g_scriptDLL->LookIn(VMScriptType_RunWhilePaused);
+		GGlobal::Global.audio->ProcessAudioGameTurn();
+		if (GGame::g_game->help_system)
+		{
+			GGame::g_game->help_system->Process();
+		}
+	}
+}
+
+void Temple::StartTempleScript(char* script_name)
+{
+	if (!GGame::g_game->IsMultiplayerGame() && !GGame::g_game->SkirmishGame)
+	{
+		GGame::g_game->script->StartScript(script_name);
 	}
 }
