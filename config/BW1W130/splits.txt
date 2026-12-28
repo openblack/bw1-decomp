@@ -1064,7 +1064,7 @@ Black/EditorHug.cpp:
 	.rdata$r    start:0x00A2BDB4 end:0x00A2BE34
 	.CRT$XCU    start:0x00A46794 end:0x00A467A0 align:4
 	.data       start:0x00C69940 end:0x00C69984
-	.bss        start:0x00D472F8 end:0x00D47328
+	.bss        start:0x00D472F8 end:0x00D4731C
 
 Black/EditorIcon.cpp:
 	.text       start:0x00522C70 end:0x00523B20
@@ -1072,6 +1072,7 @@ Black/EditorIcon.cpp:
 	.rdata$r    start:0x00A2BE38 end:0x00A2BFAC
 	.CRT$XCU    start:0x00A467A0 end:0x00A467A4 align:4
 	.data       start:0x00C69984 end:0x00C69A38
+	.bss        start:0x00D4731C end:0x00D47324
 
 Black/EditorIconBase.cpp:
 	.text       start:0x00523B20 end:0x00524220

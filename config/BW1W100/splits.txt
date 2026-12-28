@@ -1002,21 +1002,29 @@ Black/DialogBoxSaveMessage.cpp:
 
 Black/DrawingObject.cpp:
 	.text       start:0x004F27A0 end:0x004F9050
-	.rdata      start:0x00816FAC end:0x00817058
+	.rdata      start:0x00816FAC end:0x00817048
 	.CRT$XCU    start:0x008F64E0 end:0x008F64F0 align:4
 	.data       start:0x00B1699C end:0x00B16A78
 	.bss        start:0x00BE7620 end:0x00BE7688 align:8
 
+Black/EditorAnim.cpp:
+	.text       start:0x004F9050 end:0x004F90A0
+	.rdata      start:0x00817048 end:0x00817054
+	.CRT$XCU    start:0x008F64F0 end:0x008F64F8 align:4
+	.bss        start:0x00BE7688 end:0x00BE7698
+
 Black/EditorHug.cpp:
-	.text       start:0x004F9050 end:0x004F9720
-	.CRT$XCU    start:0x008F64F0 end:0x008F6500 align:4
-	.bss        start:0x00BE7688 end:0x00BE76C8
+	.text       start:0x004F90A0 end:0x004F9720
+	.rdata      start:0x00817054 end:0x00817058
+	.CRT$XCU    start:0x008F64F8 end:0x008F6500 align:4
+	.bss        start:0x00BE7698 end:0x00BE76BC
 
 Black/EditorIcon.cpp:
 	.text       start:0x004F9720 end:0x004F9EB0
 	.rdata      start:0x00817058 end:0x00817100
 	.rdata$r    start:0x008DF878 end:0x008DF8FC align:8
 	.data       start:0x00B16A78 end:0x00B16ABC
+	.bss        start:0x00BE76BC end:0x00BE76C4
 
 Black/EditorIconBase.cpp:
 	.text       start:0x004F9EB0 end:0x004FA5E0

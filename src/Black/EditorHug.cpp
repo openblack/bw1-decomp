@@ -1,3 +1,11 @@
+#ifdef VERSION_BW1WCI
+class Prss;
+class EditorHug;
+#else
+class EditorHug;
+class Prss;
+#endif
+
 #include "EditorHug.h"
 
 #include <windows.h>
@@ -23,6 +31,7 @@ void MapCoordsToPoint2D(Point2D& point, const MapCoords& coords);
 
 std::map<MapCoords, int> EditorHug::DebugCells;
 
+#ifndef VERSION_BW1W100
 EditorHug* EditorHug::Create(Prss* parent)
 {
 	EditorHug* hug = NEW(23) EditorHug;
@@ -78,7 +87,7 @@ void EditorHug::Display()
 		background.a = 0x00;
 		Fonts[FONT_SIZE_MEDIUM].Mess(LHSPrintf("Of %d moving, %d footpath", MovingCount, FootpathCount), 0, 0,
 		                             &foreground, &background, FONT_NO_CURSOR);
-		for (std::map<MapCoords, int>::iterator cell = DebugCells.begin(); cell != DebugCells.end(); ++cell)
+		for (std::map<MapCoords, int>::iterator cell = DebugCells.begin(); cell != DebugCells.end(); cell++)
 		{
 			Point2D point;
 			MapCoordsToPoint2D(point, cell->first);
@@ -91,7 +100,7 @@ void EditorHug::Display()
 			MapCoordsToPoint2D(point, *step);
 			last = point;
 		}
-		if (Path.begin() != Path.end())
+		if (Path.end() != Path.begin())
 		{
 			LHPoint bottom;
 			GLandscape::ConvertMapCoordToLandscapePoint(Path.back(), bottom);
@@ -113,16 +122,15 @@ void EditorHug::PrssMouse(MouseInput* input)
 	if (input->Button && !BMan_Check(this, input->Pos.x, input->Pos.y, input->Button))
 	{
 		LHCoord mouse = LHSystem::GetMouse().Pos();
-		float   x;
-		float   z;
-		if (LH3DIsland::RayCastFrom2DPoint(mouse, &x, &z, false, 0.0f))
+		Point2D hit;
+		if (LH3DIsland::RayCastFrom2DPoint(mouse, &hit.x, &hit.y, false, 0.0f))
 		{
 			if (input->Button == LH_MOUSE_BUTTON_LEFT_DOWN)
 			{
-				Start = MapCoords(x, z);
+				GLandscape::ConvertLandscapePointToMapCoord(LHPoint(hit.x, 0.0f, hit.y), Start);
 				return;
 			}
-			Goal = MapCoords(x, z);
+			GLandscape::ConvertLandscapePointToMapCoord(LHPoint(hit.x, 0.0f, hit.y), Goal);
 			Path.clear();
 			Villager* villager = Villager::Create(Start, GVillagerInfo::InfoList, EDITOR_HUG_VILLAGER_AGE, false);
 			villager->circle_hug_info.SetObjectPtr(NULL, NULL, false);
@@ -142,3 +150,4 @@ void EditorHug::PrssMouse(MouseInput* input)
 }
 
 void EditorHug::ClickFunction(int id, int button, int data) {}
+#endif
