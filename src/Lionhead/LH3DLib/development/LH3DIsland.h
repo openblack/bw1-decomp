@@ -635,8 +635,8 @@ public:
 	// BW1W120 00800c30 BW1M119 01018fc0 (LHCombined Release)
 	static bool32_t __fastcall RayCastFrom2DPoint(const LHCoord& point, float* x, float* z, bool from_near_plane,
 	                                              float near_distance);
-	// BW1W120 inlined BW1M119 01056bd0
-	static float GetAltitude(const LHPoint& pos)
+	// BW1W120 00653150 BW1M119 01056bd0
+	static float __fastcall GetAltitude(const LHPoint& pos)
 	{
 		LH3DMapCoords coords(pos.x, pos.z);
 		return GetAltitude(coords);
