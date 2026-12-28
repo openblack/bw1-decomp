@@ -2909,7 +2909,9 @@ void Creature::BeCutAndScarredByEffect(EffectValues& values)
 		float         halfSize = size * 0.5f;
 		float         eighthSize = size * 0.125f;
 		float         quarterSize = eighthSize * 2.0f;
-		if (values.numbers.values[EFFECT_TYPE_BURN] < values.numbers.values[EFFECT_TYPE_CRUSH])
+		float         burn = values.numbers.values[EFFECT_TYPE_BURN];
+		float         crush = values.numbers.values[EFFECT_TYPE_CRUSH];
+		if (crush > burn)
 		{
 			long    type = damage < 0.5f ? 0 : 1;
 			LHPoint pos;
@@ -2924,8 +2926,9 @@ void Creature::BeCutAndScarredByEffect(EffectValues& values)
 		}
 		else
 		{
-			long type = GAME_RAND(2842, 3) != 0 ? 0 : 6;
-			if (GAME_RAND(2851, (long)(creature3d->GetDamageFraction() * 140.0f + 10.0f)) == 0)
+			long  type = GAME_RAND(2842, 3) != 0 ? 0 : 6;
+			float fraction = creature3d->GetDamageFraction();
+			if (GAME_RAND(2851, (long)(fraction * 140.0f + 10.0f)) == 0)
 			{
 				LHPoint pos;
 				pos.x = GAME_FLOAT_RAND(2854, quarterSize) + anus.x - eighthSize;
