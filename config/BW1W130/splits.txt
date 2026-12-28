@@ -2359,7 +2359,7 @@ Black/Player.cpp:
 	.rdata      start:0x009609E4 end:0x00960B00
 	.rdata$r    start:0x00A33490 end:0x00A334DC
 	.CRT$XCU    start:0x00A471D0 end:0x00A471E4 align:4
-	.data       start:0x00C7FBF8 end:0x00C7FDA8
+	.data       start:0x00C7FBF8 end:0x00C7FDA5
 	.bss        start:0x00DC8B28 end:0x00DC8BD8
 
 Black/PlayerAction.cpp:
