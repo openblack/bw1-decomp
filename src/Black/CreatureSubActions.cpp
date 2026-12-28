@@ -3323,8 +3323,7 @@ int Creature::SubStatePerformSwapMindWithOtherCreature()
 		LHPoint       direction = end - start;
 		if (direction.GetNorm() < 0.0001f)
 			direction = LHPoint(0.0f, 1.0f, 0.0f);
-		float norm = direction.GetNorm();
-		direction *= InverseSquareRoot(norm);
+		direction *= InverseSquareRoot(direction.GetSquareNorm());
 		LHPoint normal = direction;
 		SwapMindEffect->AddTarget(NEW(4588) UR_PlasmaInf(
 			start, end, direction, normal, plasmaWidth, plasmaSpeed,
