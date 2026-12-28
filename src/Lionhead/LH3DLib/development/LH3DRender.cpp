@@ -140,11 +140,11 @@ unsigned long g_game_heap_total = 0;
 LH3DRender::FinishFrameCallback g_after_fade_callback = NULL;
 #endif
 
-bool  g_enable_callbacks = true;
-int   g_first_for_reset_all = true;
-int   g_b_zbuffer_16b = true;
-float g_scale_flash_villager = 1.0f;
-int   g_frame_rate_stats = LH3D_RENDER_FRAME_RATE_MIN;
+bool     g_enable_callbacks = true;
+bool32_t g_first_for_reset_all = true;
+bool32_t g_b_zbuffer_16b = true;
+float    g_scale_flash_villager = 1.0f;
+int      g_frame_rate_stats = LH3D_RENDER_FRAME_RATE_MIN;
 
 void FrameRate()
 {
@@ -868,8 +868,9 @@ void LH3DRender::ResetAllState()
 	D3DDevice->EndScene();
 }
 
-bool32_t LH3DRender::OpenD3D()
+int LH3DRender::OpenD3D()
 {
+	const int      no_clear_result = 0;
 	D3DVIEWPORT7   viewport;
 	D3DDEVICEDESC7 desc;
 	HRESULT        result;
@@ -953,7 +954,7 @@ bool32_t LH3DRender::OpenD3D()
 	}
 	if (result != D3D_OK)
 	{
-		return false;
+		return no_clear_result;
 	}
 	if (D3DDevice->GetCaps(&desc) != D3D_OK)
 	{
@@ -1006,7 +1007,7 @@ bool32_t LH3DRender::OpenD3D()
 	viewport.dvMaxZ = 1.0f;
 	if (D3DDevice->SetViewport(&viewport) != D3D_OK)
 	{
-		return false;
+		return no_clear_result;
 	}
 	memset(g_lastblend, LH3D_RENDER_STATE_UNKNOWN, sizeof(g_lastblend));
 	ResetAllState();
@@ -1605,7 +1606,7 @@ void LH3DRender::StartFrame()
 
 	FrameRate();
 	GlowVillager::SetNewFrame();
-	g_curmode2tex = 0;
+	g_curmode2tex = LH3D_2ND_TEX_MODE_OFF;
 	g_curmat2tex = NULL;
 	first_in_frame = true;
 	LH3DVB::newframe = true;

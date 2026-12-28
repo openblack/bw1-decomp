@@ -208,7 +208,7 @@ struct LH3DRender
 	// BW1W120 0082c8f0 BW1M119 010a3900 (LHCombined Release)
 	static void ResetAllState();
 	// BW1W120 0082cd80 BW1M119 010a30f0 (LHCombined Release)
-	static bool32_t OpenD3D();
+	static int OpenD3D();
 	// BW1W120 0082d3f0 BW1M119 010a2fa0 (LHCombined Release)
 	static bool32_t CloseD3D();
 	// BW1W120 0082d470 BW1M119 010a2db0 (LHCombined Release)
@@ -436,7 +436,7 @@ extern bool g_enable_callbacks;
 // BW1W120 00c386e0 BW1M119 011d0df8 (LHCombined Release)
 extern int g_frame_rate_stats;
 // BW1W120 00c386d8 BW1M119 011d0df0 (LHCombined Release)
-extern int g_b_zbuffer_16b;
+extern bool32_t g_b_zbuffer_16b;
 // BW1W120 00eca5f0 BW1M119 012d1f58 (LHCombined Release)
 extern bool32_t g_b_any_kyro;
 // BW1W120 00ec81bc BW1M119 012d1f4c (LHCombined Release)
