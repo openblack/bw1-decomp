@@ -1,3 +1,4 @@
+#include "ParticleConstants.h" /* For ParticleZeroPoint */
 #include "PSysAtomCore.h"
 
 #include "Alignment.h" /* For GAlignment */
@@ -21,9 +22,6 @@
 #include <Lionhead/LH3DLib/development/LH3DLandscape.h>   /* For LHPoint::SetToLandAltitude */
 #include <Lionhead/LH3DLib/development/LH3DMath.h>        /* For TWO_PI */
 #include <Lionhead/LH3DLib/development/LHMatrixHelpers.h> /* For SetRotationZ */
-
-// BW1W120 00d4e108 BW1M119 01b41ea4
-static const LHPoint NoParentVelocity(0.0f, 0.0f, 0.0f);
 
 // BW1W120 009354c4 BW1M119 0164e1c8
 static const float SpeedOfSound = 347.0f;
@@ -390,7 +388,7 @@ void AtomCore::GetLastGlobalMovement(LHPoint* movement) const
 	}
 	else
 	{
-		*movement = NoParentVelocity;
+		*movement = ParticleZeroPoint;
 	}
 }
 
@@ -654,7 +652,7 @@ const LHPoint* AtomCollection::GetCurrentParentVel()
 {
 	if (ParentAtom == NULL)
 	{
-		return &NoParentVelocity;
+		return &ParticleZeroPoint;
 	}
 	return &ParentAtom->Velocity;
 }
