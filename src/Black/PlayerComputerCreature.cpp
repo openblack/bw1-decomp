@@ -642,7 +642,7 @@ bool32_t GComputerPlayer::ThrowFoodAtCreature(CPDesireNode& node)
 		LHPoint handPos = ActionState->HandPoint;
 		LHPoint direction = creaturePos - handPos;
 		float   distance = direction.GetNorme();
-		direction.FastNormalizeInline();
+		direction.Normalize();
 		LHPoint pos;
 		if (distance < 20.0f)
 		{
@@ -1166,8 +1166,12 @@ bool32_t GComputerPlayer::ForceCreatureToDefendTown(CPDesireNode& node)
 		float physical = 0.0f;
 		if (town->GetHighestTownEffectMagicAndPhysical(highest, magic, physical))
 		{
-			creature->mind->ActionsKnownAbout.KnowsAction(
-				CREATURE_ACTION_LEARNING_TYPE_MAGIC, magic > physical ? MAGIC_TYPE_SHIELD : MAGIC_TYPE_PHYSICAL_SHIELD);
+			MAGIC_TYPE      shield = magic > physical ? MAGIC_TYPE_SHIELD : MAGIC_TYPE_PHYSICAL_SHIELD;
+			CreatureMental* mental = creature->mind;
+			if (!mental->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_MAGIC, shield))
+			{
+				shield = MAGIC_TYPE_NONE;
+			}
 		}
 	}
 	return ForceCreatureToHelpTown(node);
