@@ -41,6 +41,13 @@ typedef DWORD(WINAPI* RASENUMCONNECTIONS)(void* connections, LPDWORD size, LPDWO
 #define LH_INETWEATHER_QUERY_STATUS_OK     1
 #define LH_INETWEATHER_RAS_SIZE            0x800
 
+#ifdef VERSION_BW1WCI
+// BW1WCI 00d9e728 BW1MCI119 null
+static uint32_t UnusedStatic;
+// BW1WCI 00d9e730 BW1MCI119 null
+static uint32_t UnusedStatic2[2] = {0};
+#endif
+
 static const char LH_INETWEATHER_FILE_ID[] = "LHWD";
 static const char LH_INETWEATHER_COUNTRY_FILE[] = ".\\scripts\\country.lhw";
 

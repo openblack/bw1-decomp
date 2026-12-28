@@ -330,6 +330,8 @@ if config.version == "BW1W100":
     # /OPT:REF dropped them with the CRT functions only they call.
     for _dead_function in ["_wcschr", "_wcspbrk", "_wcsrchr", "_wcsspn"]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    # /OPT:REF dropped LHInetWeather::CheckInternetConnection and its calls to printf.
+    config.base_ldflags.append("/alternatename:_printf=_abort")
     # GAudio's MusicSwitch, Shutdown and bank SampleSet3DPosition wrappers have
     # no callers in 1.00; /OPT:REF dropped them and their LHAudio imports.
     for _dead_import in [
@@ -1364,7 +1366,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/Language.cpp", pch=False),
             GameCodeObject(Matching, "Black/LeashStatus.cpp"),
             GameCodeObject(Matching, "Black/LevelOfDetail.cpp"),
-            GameCodeObject(NonMatching, "Black/LHInetWeather.cpp"),
+            GameCodeObject(Matching, "Black/LHInetWeather.cpp"),
             GameCodeObject(NonMatching, "Black/LHNetBase.cpp"),
             GameCodeObject(NonMatching, "Black/Living.cpp"),
             GameCodeObject(NonMatching, "Black/LivingProjectile.cpp"),
