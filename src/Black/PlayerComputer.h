@@ -75,6 +75,28 @@ class GameOSFile;
 #define COMPUTER_PLAYER_WORSHIPPER_RATIO_MIN_COUNT 0.0001f
 #define COMPUTER_PLAYER_DIRECT_PREFIX              "DIRECT"
 
+#define PLAYER_ACTION_ESTIMATE_TIME_VERY_SHORT  0.1f
+#define PLAYER_ACTION_ESTIMATE_TIME_FOR_GESTURE 8.0f
+#define PLAYER_ACTION_LEASH_ATTACH_DISTANCE     30.0f
+#define PLAYER_ACTION_NEAR_POS_STEP             1.4142f
+#define PLAYER_ACTION_NEAR_OBJECT_STEP          1.41421f
+#define PLAYER_ACTION_LONG_DISTANCE             300.0f
+#define PLAYER_ACTION_MEDIUM_DISTANCE           100.0f
+#define PLAYER_ACTION_LONG_STEP                 100.0f
+#define PLAYER_ACTION_MEDIUM_STEP               10.0f
+#define PLAYER_ACTION_REACH_DISTANCE            1.0f
+#define PLAYER_ACTION_SAY_SECONDS               5.0f
+#define PLAYER_ACTION_LEASH_SECONDS             2.0f
+#define PLAYER_ACTION_HAND_HEIGHT_FACTOR        2.5f
+#define PLAYER_ACTION_FEEDBACK_MIN_SECONDS      3.0f
+#define PLAYER_ACTION_FEEDBACK_EXTRA_SECONDS    2.0f
+#define PLAYER_ACTION_WAIT_SECONDS              60.0f
+#define PLAYER_ACTION_LONG_JOURNEY              100.0f
+#define PLAYER_ACTION_JOURNEY_SPEED_SCALE       1.5f
+#define PLAYER_ACTION_JOURNEY_SPEED_VARIATION   0.4f
+#define PLAYER_ACTION_CHARGE_SECONDS            5.0f
+#define PLAYER_ACTION_CHANT_SECONDS             60.0f
+
 class GComputerAttitudeToPlayer : public GameThing
 {
 public:
@@ -887,7 +909,7 @@ public:
 	uint32_t                       SubActionPart;        /* 0x38 */
 	uint32_t                       StartTurn;            /* 0x3c */
 	float                          EstimatedTime;        /* 0x40 */
-	uint32_t                       Timer;                /* 0x44 */
+	int                            Timer;                /* 0x44 */
 	bool32_t                       field_0x48;
 	uint32_t                       PlayerNumber;   /* 0x4c */
 	LHPoint                        HandPoint;      /* 0x50 */
@@ -1029,12 +1051,18 @@ public:
 	int SubStateInitiateSetLeash(LHLinkedList<PlayerSubActionArgument*>& arguments);
 	// BW1W120 00653b30 BW1M119 014a9350
 	int SubStatePerformSetLeash(LHLinkedList<PlayerSubActionArgument*>& arguments);
+#ifndef VERSION_BW1W100
+	// BW1W120 00653be0 BW1M119 null
+	int fn_00653BE0(LHLinkedList<PlayerSubActionArgument*>& arguments);
+#endif
 	// BW1W120 00653bf0 BW1M119 014a9190
 	int SubStateInitiateAttachLeashToObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
 	// BW1W120 00653cc0 BW1M119 014a8fa0
 	int SubStatePerformAttachLeashToObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
 	// BW1W120 00653de0 BW1M119 014a8e60
 	int SubStateFinishAttachLeashToObject(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00653e70 BW1M119 014a8b90
+	void KeepHandOverObject(GameThingWithPos* object);
 	// BW1W120 00654050 BW1M119 014a8b10
 	int SubStateInitiateSlapCreature(LHLinkedList<PlayerSubActionArgument*>& arguments);
 	// BW1W120 00654060 BW1M119 014a89d0
@@ -1111,6 +1139,9 @@ public:
 	int SubStatePerformCreateFoodFromContainer(LHLinkedList<PlayerSubActionArgument*>& arguments);
 	// BW1W120 00655160 BW1M119 014a63d0
 	int SubStatePerformCreateWoodFromContainer(LHLinkedList<PlayerSubActionArgument*>& arguments);
+	// BW1W120 00655170 BW1M119 014a6090
+	int SupportSubStatePerformCreateResourceFromContainer(LHLinkedList<PlayerSubActionArgument*>& arguments,
+	                                                      RESOURCE_TYPE                           type);
 	// BW1W120 00655330 BW1M119 014a5e60
 	int SubStatePerformSetCreatureSpeedForJourney(LHLinkedList<PlayerSubActionArgument*>& arguments);
 	// BW1W120 00655470 BW1M119 014a5cf0
