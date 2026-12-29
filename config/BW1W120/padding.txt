@@ -478,6 +478,13 @@
 0x0050ABFB call_rel32 0x00401879  # CreditText
 0x0050B49B call_rel32 0x00401879
 0x0050CC1B call_rel32 0x00401879  # DanceEditState
+0x0050CDBB call_rel32 0x00401879  # DanceEditStateInfo
+0x0050CE3B call_rel32 0x00401879  # DanceGroup
+0x0050D31B call_rel32 0x00401879  # DanceGroup
+0x0050D48A call_indirect 0x008A9978  # DanceGroup: __imp__CoFileTimeToDosDateTime@12
+0x0050D4AA call_indirect 0x008A9014  # DanceGroup: __imp__RegSetValueExA@24
+0x0050DFCA call_indirect 0x008A9898  # DanceGroup: __imp__timeSetEvent@20
+0x0050E2DA call_indirect 0x008A98FC  # DanceGroup: __imp__sendto@24
 0x0050E9FB call_rel32 0x00401879  # DanceKey
 0x0050F77B call_rel32 0x00401879  # DanceLight
 0x0050F99B call_rel32 0x00401879  # DanceShape

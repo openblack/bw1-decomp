@@ -15,13 +15,13 @@
 #include "CameraModeNew3.h"
 #include "CameraModePath.h"
 #include "ColourConstants.h" /* For White */
+#include "LandFeature.h"
 #include "Game.h"
 #include "GameOSFile.h"
 #ifdef VERSION_BW1WCI
 #include "HelpSystem.h" /* For HelpSystem::IsInScriptWideScreen */
 #endif
 #include "Interface.h"
-#include "LandFeature.h"
 #include "Landscape.h"
 #include "LandAlignement.h"
 #include "Utils.h"

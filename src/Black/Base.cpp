@@ -6,6 +6,7 @@
 #include "CreatureAttitudeConstants.h"
 #endif
 #include "Base.h"
+#include "Game.h" /* For GGame::g_game */
 
 #include <stdio.h>  /* For fprintf */
 #include <string.h> /* For memset */
@@ -27,7 +28,6 @@
 #endif
 
 #include "BaseInfo.h"
-#include "Game.h"      /* For GGame::g_game */
 #include "GameStats.h" /* For GameStats::NumBaseAllocations */
 #include "Global.h"    /* For GGlobal::Global */
 
