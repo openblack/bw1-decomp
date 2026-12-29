@@ -1,16 +1,14 @@
 #include "LHAudioLog.h"
 
-#define LH_WAVE_VOLUME_MAX         127
-#define LH_WAVE_DEVICE_VOLUME_MAX  0xffff
-#define LH_WAVE_VOLUME_SCALE       (LH_WAVE_DEVICE_VOLUME_MAX / LH_WAVE_VOLUME_MAX)
-#define LH_WAVE_VOLUME_SHIFT       9
-#define LH_WAVE_RIGHT_VOLUME_SHIFT 16
-#define LH_WAVE_VOLUME_UNKNOWN     (-1)
-#define LH_WAVE_TIMER_DELAY        20
-#define LH_WAVE_TIMER_RESOLUTION   10
-#define LH_WAVE_MUSIC_CHANNELS     6
-#define LH_WAVE_PAN_RATE           100
-#define LH_WAVE_ROLLOFF            4.0f
+#define LH_WAVE_VOLUME_MAX        127
+#define LH_WAVE_DEVICE_VOLUME_MAX 0xffff
+#define LH_WAVE_VOLUME_SCALE      (LH_WAVE_DEVICE_VOLUME_MAX / LH_WAVE_VOLUME_MAX)
+#define LH_WAVE_VOLUME_UNKNOWN    (-1)
+#define LH_WAVE_TIMER_DELAY       20
+#define LH_WAVE_TIMER_RESOLUTION  10
+#define LH_WAVE_MUSIC_CHANNELS    6
+#define LH_WAVE_PAN_RATE          100
+#define LH_WAVE_ROLLOFF           4.0f
 
 static long     WaveVolumeControl = LH_WAVE_VOLUME_UNKNOWN;
 static long     WaveVolume = LH_WAVE_VOLUME_UNKNOWN;
@@ -162,7 +160,7 @@ bool32_t LH_AudioSystem::LHWaveOpen()
 	{
 		WaveVolumeControl = true;
 		waveOutGetVolume((HWAVEOUT)WAVE_MAPPER, &OriginalWaveVolume);
-		WaveVolume = (OriginalWaveVolume >> LH_WAVE_VOLUME_SHIFT) & LH_WAVE_VOLUME_MAX;
+		WaveVolume = (OriginalWaveVolume >> 9) & LH_WAVE_VOLUME_MAX;
 	}
 
 	if (EnableAtmos == true)
@@ -263,7 +261,7 @@ void LH_AudioSystem::LHWaveSetVolume(long volume)
 	{
 		WaveVolume = volume;
 		DWORD channel = volume * LH_WAVE_VOLUME_SCALE;
-		waveOutSetVolume((HWAVEOUT)WAVE_MAPPER, (channel << LH_WAVE_RIGHT_VOLUME_SHIFT) | channel);
+		waveOutSetVolume((HWAVEOUT)WAVE_MAPPER, (channel << 16) | channel);
 	}
 }
 

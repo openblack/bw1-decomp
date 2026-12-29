@@ -4241,6 +4241,10 @@ modules:
   splits: config/BW1WCI/LHAudio/splits.txt
   generate_exports: true
   generate_imports: true
+  add_relocations:
+    - source: 0x100202CC
+      type: x86_abs32
+      target: '?GetMsgDeliveryType@midi_message_capture@@UAGJPAK@Z'
 
 - object: LHLogR.dll
   hash: 34419383df8eafc4c4a755cb84da38e64b598f80

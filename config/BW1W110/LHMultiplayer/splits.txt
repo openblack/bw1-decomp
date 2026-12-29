@@ -170,13 +170,13 @@ Lionhead/LHMultiplayer/ver4.0/LHPOP3.cpp:
 	.text$x     start:0x1004F7F0 end:0x1004F850 align:16
 	.xdata$x    start:0x10052F20 end:0x10052F98
 	.CRT$XCU    start:0x10061068 end:0x1006106C align:4
-	.data       start:0x10062918 end:0x100629F8
+	.data       start:0x10062918 end:0x100629F7
 	.bss        start:0x1006A574 end:0x1006A57C
 
 Lionhead/LHMultiplayer/ver4.0/LHSerial.cpp:
 	.text       start:0x1001BEB0 end:0x1001C1B0
 	.CRT$XCU    start:0x1006106C end:0x10061070 align:4
-	.data       start:0x100629F8 end:0x10062A08
+	.data       start:0x100629F8 end:0x10062A08 align:4
 	.bss        start:0x1006A57C end:0x1006A580
 
 Lionhead/LHMultiplayer/ver4.0/LHServerListener.cpp:

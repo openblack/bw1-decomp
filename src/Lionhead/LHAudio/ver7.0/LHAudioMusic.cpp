@@ -15,7 +15,6 @@
 #define LH_MUSIC_MARKER_START            '!'
 #define LH_MUSIC_MARKER_NAME_LENGTH      0x20
 #define LH_MUSIC_CHUNK_SAMPLES           24192
-#define LH_MUSIC_POSITION_CHUNK_SHIFT    32
 #define LH_MUSIC_SECONDS_PER_MILLISECOND 0.001f
 #define LH_MUSIC_QMIXER_VOLUME_SCALE     258
 #define LH_MUSIC_PITCH_MIN               50
@@ -195,7 +194,7 @@ void marker_search_info::Update(LH_AudioSystem* system, LH_MusicInfo* info)
 
 	long     samples = (long)((float)(GetTickCount() - StartTime) * info->Frequency * LH_MUSIC_SECONDS_PER_MILLISECOND);
 	long     chunk = samples / LH_MUSIC_CHUNK_SAMPLES + StartChunk;
-	LONGLONG position = ((LONGLONG)chunk << LH_MUSIC_POSITION_CHUNK_SHIFT) + samples % LH_MUSIC_CHUNK_SAMPLES;
+	LONGLONG position = ((LONGLONG)chunk << 32) + samples % LH_MUSIC_CHUNK_SAMPLES;
 
 	for (marker_info* marker = Current; marker != NULL; marker = marker->Next)
 	{

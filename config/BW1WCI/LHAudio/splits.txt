@@ -86,13 +86,13 @@ Lionhead/LHAudio/ver7.0/MPGAudioDecoder.cpp:
 Lionhead/LHAudio/ver7.0/LHAudioMusic.cpp:
 	.text       start:0x100080B0 end:0x1000A370
 	.rdata      start:0x10020310 end:0x10020330
-	.data       start:0x10028CD8 end:0x10028DC0
-	.bss        start:0x100423E8 end:0x10042438
+	.data       start:0x10028CD8 end:0x10028DBD
+	.bss        start:0x100423E8 end:0x10042434
 
 Lionhead/LHAudio/ver7.0/LHAudioRedbook.cpp:
 	.text       start:0x1000A370 end:0x1000AB00
-	.data       start:0x10028DC0 end:0x10028E0C
-	.bss        start:0x10042438 end:0x100425C4
+	.data       start:0x10028DC0 end:0x10028E0C align:4
+	.bss        start:0x10042438 end:0x100425C4 align:8
 
 Lionhead/LHAudio/ver7.0/LHAudioRegistry.cpp:
 	.text       start:0x1000AB00 end:0x1000AFE0
