@@ -254,8 +254,8 @@ void FragTriangle::Fragment(FragTriangle* pieces)
 		longest = 1;
 	}
 	FragVertex middle;
-	pieces[1].field_0x4c = FRAG_TRIANGLE_NONE;
-	pieces[0].field_0x4c = FRAG_TRIANGLE_NONE;
+	pieces[1].Index = FRAG_TRIANGLE_NONE;
+	pieces[0].Index = FRAG_TRIANGLE_NONE;
 	int         next = (longest + 1) % FRAG_TRIANGLE_VERTICES;
 	int         last = (next + 1) % FRAG_TRIANGLE_VERTICES;
 	FragVertex* a = &Vertices[longest];
