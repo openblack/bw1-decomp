@@ -1309,16 +1309,16 @@ Black/GameInfo.cpp:
 
 Black/GameOSFile.cpp:
 	.text       start:0x0056BEB0 end:0x00579610
-	.rdata      start:0x0090FCC8 end:0x00931314
-	.rdata$r    start:0x00A1DDC8 end:0x00A20E14
+	.rdata      start:0x0090FCC8 end:0x009322EC
+	.rdata$r    start:0x00A1DDC8 end:0x00A20F1C
 	.CRT$XCU    start:0x00A366AC end:0x00A366C0 align:4
 	.data       start:0x00C5D438 end:0x00C5F0D8
 	.bss        start:0x00D7B710 end:0x00D7B760
 
 Black/GameStats.cpp:
 	.text       start:0x00579610 end:0x0057F730
-	.rdata      start:0x00931314 end:0x0093241C
-	.rdata$r    start:0x00A20E18 end:0x00A20F6C
+	.rdata      start:0x009322EC end:0x0093241C
+	.rdata$r    start:0x00A20F20 end:0x00A20F6C
 	.CRT$XCU    start:0x00A366C0 end:0x00A366CC align:4
 	.data       start:0x00C5F0D8 end:0x00C5FB9C
 	.bss        start:0x00D7B760 end:0x00D84248
