@@ -43,7 +43,7 @@
 #include <Lionhead/LHMultiplayer/ver4.0/LHLobby.h>          /* For LHLobby */
 #ifdef VERSION_BW1WCI
 #include <Lionhead/LHMultiplayer/ver4.0/LHNetUtils.h>           /* For LHNetSetProfileSubtype */
-#include <Lionhead/LHRedirectFileAccess/LHRedirectFileAccess.h> /* For LHRedirectFileAccess */
+#include <Lionhead/LHRedirectFileAccess/LHRedirectFileAccess.h> /* For LHFAR_InitialiseForModule */
 #endif
 
 #include "alexmfc.h"
@@ -626,7 +626,7 @@ int pc_main(int argc, char* argv[])
 		fwait
 	}
 #ifdef VERSION_BW1WCI
-	LHRedirectFileAccess();
+	LHFAR_InitialiseForModule();
 #endif
 	LHClearFPUExceptions(_EM_ZERODIVIDE | _EM_OVERFLOW);
 #ifdef VERSION_BW1WCI
