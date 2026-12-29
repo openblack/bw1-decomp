@@ -2096,6 +2096,11 @@ add_relocations:
     type: x86_abs32
     target: '?getline@std@@YAAAV?$basic_istream@DU?$char_traits@D@std@@@1@AAV21@AAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@D@Z'
     addend: 0x226
+# CreatureRoom::CreatureRoom's loop over Names stops at its end.
+  - source: 0x00786659
+    type: x86_abs32
+    target: '?Names@CreatureRoomScreenShots@@2PAY0PK@GA'
+    addend: 0x9C4
 # SaveGameRoom::MakeHiResPicture and InitPictureTextures: PictureRoomBase statics (dtk leaves them unrelocated).
   - source: 0x007926E3
     type: x86_abs32

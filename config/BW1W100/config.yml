@@ -3014,6 +3014,11 @@ add_relocations:
     type: x86_abs32
     target: '?g_circle@GWater@@2PAUCircle@1@A'
     addend: 0xE00C
+# CreatureRoom::CreatureRoom's loop over Names stops at its end.
+  - source: 0x0070DE19
+    type: x86_abs32
+    target: '?Names@CreatureRoomScreenShots@@2PAY0PK@GA'
+    addend: 0x9C4
 # Temple::Update stops one past the last entry in RoomDoors.
   - source: 0x0071AC34
     type: x86_abs32
