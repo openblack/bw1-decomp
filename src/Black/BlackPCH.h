@@ -85,11 +85,11 @@ inline void BlackPCHCodeAfterBaseInfo(float* values)
 	values[0] += values[1];
 
 	values[0] += values[1];
-
 	values[0] += values[1];
-
 	values[0] += values[1];
-
+	values[0] += values[1];
+	values[0] += values[1];
+	values[0] += values[1];
 	values[0] += values[1];
 }
 
@@ -163,10 +163,7 @@ inline void BlackPCHCodeAfterObject(float* values)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	values[0] += values[1];
-	values[0] += values[1];
-	values[0] += values[1];
-	values[0] += values[1];
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 #endif
 #ifdef VERSION_BW1WCI
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
