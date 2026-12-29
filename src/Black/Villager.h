@@ -1500,7 +1500,7 @@ public:
 	// BW1W120 0075f710 BW1M119 0158d600
 	bool32_t ForesterGotoForest();
 	// BW1W120 0075f720 BW1M119 0158d4e0
-	bool32_t VillagerGotoForest(Forest* param_1, VILLAGER_STATES param_2);
+	bool32_t VillagerGotoForest(Forest* forest, VILLAGER_STATES state);
 	// BW1W120 0075f7d0 BW1M119 0158d2d0
 	bool32_t ForesterMoveToForest();
 	// BW1W120 0075f930 BW1M119 0158d130
@@ -1864,7 +1864,7 @@ public:
 	// BW1W120 inlined BW1M119 014f54b0
 	SEX_TYPE GetSex();
 	// BW1W120 inlined BW1M119 0157df20
-	BuildingSite* GetBuildingSite();
+	BuildingSite* GetBuildingSite() { return building_site; }
 	// BW1W120 007686d0 BW1M119 0159e610
 	void SetupNewScriptWander();
 	// BW1W120 007687f0 BW1M119 0159e440

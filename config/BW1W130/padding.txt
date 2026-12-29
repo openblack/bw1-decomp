@@ -6932,6 +6932,14 @@
 0x00764047 copy_run 0x00764007  # VillagerFootball
 0x00764091 jmp_run 0x00764047  # VillagerFootball
 0x00764219 jmp_run 0x00764091  # VillagerFootball
+0x00764273 jmp_run 0x00764219  # VillagerForester
+0x007645A2 copy_run 0x00764273  # VillagerForester
+0x00764702 copy_run 0x007645A2  # VillagerForester
+0x00764896 jmp_run 0x00764702  # VillagerForester
+0x0076496A copy_run 0x00764896  # VillagerForester
+0x00764996 jmp_run 0x00764962  # VillagerForester
+0x00764ADA jmp_run 0x00764996  # VillagerForester
+0x00764C12 jmp_run 0x00764AD2  # VillagerForester
 0x00764C73 jmp_run 0x00764C12  # VillagerHome
 0x00764D52 jmp_run 0x00764C73  # VillagerHome
 0x00764DE6 copy_run 0x00764D52  # VillagerHome
