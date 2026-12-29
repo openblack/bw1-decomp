@@ -1165,7 +1165,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 	         control->id < FRONT_END_TAB_FIRST_ID + FRONT_END_TAB_ID_RANGE &&
 	         control->id != FRONT_END_TAB_FIRST_ID + OPTIONS_TAB_PROFILE)
 	{
-		MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_4;
+		MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_CONFIRM_RESTART;
 		box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(
 							 HELP_TEXT_ID(HELP_TEXT_DIALOG_RESTART_WARNING, HELP_TEXT_DIALOG_CI_RESTART_WARNING)),
 		                 MSGBOXSTYLE_YES_NO, 0);
@@ -1305,14 +1305,14 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 			Instance->UpdateCurrentProfile();
 			if (FrontEnd::ProfileEditorDialog->ProfileAdded)
 			{
-				MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_3;
+				MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_RESTART_NOTICE;
 				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(
 									 HELP_TEXT_ID(HELP_TEXT_DIALOG_RESTART, HELP_TEXT_DIALOG_CI_RESTART)),
 				                 MSGBOXSTYLE_SINGLE_BUTTON, 0);
 			}
 			else if (RestartRequired)
 			{
-				MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_4;
+				MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_CONFIRM_RESTART;
 				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_ID(
 									 HELP_TEXT_DIALOG_RESTART_WARNING, HELP_TEXT_DIALOG_CI_RESTART_WARNING)),
 				                 MSGBOXSTYLE_YES_NO, 0);
@@ -1320,7 +1320,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 			else if (playerSymbol != PlayerProfile::Profile.PlayerSymbol && GGame::g_game->IsMultiplayerGame())
 			{
 				playerSymbol = PlayerProfile::Profile.PlayerSymbol;
-				MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_6;
+				MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_MULTIPLAYER_SYMBOL_NOTICE;
 				box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_SYMBOL_EXTRA_02),
 				                 MSGBOXSTYLE_SINGLE_BUTTON, 0);
 			}
@@ -1407,7 +1407,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 		}
 		break;
 	case SETUP_MESSAGE_MESSAGE_BOX_RESULT:
-		if (MessageBoxState == PROFILE_EDITOR_MESSAGE_BOX_6)
+		if (MessageBoxState == PROFILE_EDITOR_MESSAGE_BOX_MULTIPLAYER_SYMBOL_NOTICE)
 		{
 			MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_NONE;
 		}
@@ -1418,7 +1418,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 				Instance->UpdateCurrentProfile();
 				GGame::g_game->GameMode = GAME_MODE_NEW_GAME;
 			}
-			if (MessageBoxState == PROFILE_EDITOR_MESSAGE_BOX_2)
+			if (MessageBoxState == PROFILE_EDITOR_MESSAGE_BOX_PROFILE_SELECTION)
 			{
 				if (Instance->ProfileList->SelectedIndex >= 0)
 				{
@@ -1484,7 +1484,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 					}
 				}
 			}
-			else if (MessageBoxState == PROFILE_EDITOR_MESSAGE_BOX_4)
+			else if (MessageBoxState == PROFILE_EDITOR_MESSAGE_BOX_CONFIRM_RESTART)
 			{
 				PauseGame(false);
 				GGame::g_game->GameMode = GAME_MODE_RESTART;
@@ -1494,7 +1494,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 		}
 		else if (data1 == SETUP_MESSAGE_BOX_ID_OK)
 		{
-			if (MessageBoxState == PROFILE_EDITOR_MESSAGE_BOX_3)
+			if (MessageBoxState == PROFILE_EDITOR_MESSAGE_BOX_RESTART_NOTICE)
 			{
 				MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_NONE;
 				PauseGame(false);
@@ -1506,7 +1506,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 		}
 		else if (data1 == SETUP_MESSAGE_BOX_ID_NO)
 		{
-			if (MessageBoxState == PROFILE_EDITOR_MESSAGE_BOX_2)
+			if (MessageBoxState == PROFILE_EDITOR_MESSAGE_BOX_PROFILE_SELECTION)
 			{
 				if (LastProfileIndex != -1)
 				{

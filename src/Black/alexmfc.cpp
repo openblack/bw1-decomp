@@ -687,7 +687,7 @@ void SetupControl::SetToolTip(uint32_t tooltip_id)
 	tooltip = HelpTextDataBase::HelpTextDatabase.GetHelpText(tooltip_id);
 }
 
-SetupControl::SetupControl(int id, int x, int y, int width, int height, const char16_t* label)
+SetupControl::SetupControl(int id, int x, int y, int width, int height, const wchar_t* label)
 {
 	OnTop = false;
 	tooltip = NULL;
@@ -825,7 +825,7 @@ void SetupButton::Draw(bool hovered, bool selected)
 	                      TEXTJUSTIFY_CENTRE, label, size, color, 0);
 }
 
-SetupButton::SetupButton(int id, int x, int y, int width, int height, const char16_t* label, int user_value)
+SetupButton::SetupButton(int id, int x, int y, int width, int height, const wchar_t* label, int user_value)
 	: SetupControl(id, x, y, width, height, label)
 {
 	UserValue = user_value;
@@ -2281,8 +2281,8 @@ void SetupTabButton::Draw(bool hovered, bool selected)
 	SetupThing::DrawAlpha = drawAlpha;
 }
 
-SetupTabButton::SetupTabButton(int id, int x, int y, int width, int height, const wchar_t* label, int selected,
-                               int first_in_row, int last_in_row)
+SetupTabButton::SetupTabButton(int id, int x, int y, int width, int height, const wchar_t* label, bool32_t selected,
+                               bool32_t first_in_row, bool32_t last_in_row)
 	: SetupButton(id, x, y, width, height, label, 0)
 {
 	color = LH3D_COLOR_WHITE;
@@ -3598,7 +3598,7 @@ void SetupThing::DrawBox(int x_min, int y_min, int x_max, int y_max, unsigned lo
 }
 
 void SetupThing::DrawTab(int x_min, int y_min, int x_max, int y_max, bool32_t selected, bool32_t first_in_row,
-                         bool32_t last_in_row, char16_t* label, int color, bool32_t opaque)
+                         bool32_t last_in_row, wchar_t* label, int color, bool32_t opaque)
 {
 	int drawAlpha = DrawAlpha;
 	if (!opaque)
