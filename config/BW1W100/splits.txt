@@ -1108,19 +1108,19 @@ Black/Feature.cpp:
 
 Black/Field.cpp:
 	.text       start:0x004FE8F0 end:0x005009A0
-	.rdata      start:0x00818228 end:0x008182CC
-	.rdata$r    start:0x008DFCF8 end:0x008DFDA4
+	.rdata      start:0x00818228 end:0x00818BFC
+	.rdata$r    start:0x008DFCF8 end:0x008DFE0C
 	.CRT$XCU    start:0x008F6550 end:0x008F6570 align:4
-	.data       start:0x00B16F68 end:0x00B16FE0
-	.bss        start:0x00BF03B0 end:0x00BF0FB8
+	.data       start:0x00B16F68 end:0x00B16FDC
+	.bss        start:0x00BF03B0 end:0x00BF0E60
 
 Black/FireFly.cpp:
 	.text       start:0x005009A0 end:0x00502890
-	.rdata      start:0x008182CC end:0x008194AC
-	.rdata$r    start:0x008DFDA8 end:0x008DFE64
+	.rdata      start:0x00818BFC end:0x008194AC
+	.rdata$r    start:0x008DFE10 end:0x008DFE64
 	.CRT$XCU    start:0x008F6570 end:0x008F6578 align:4
-	.data       start:0x00B16FE0 end:0x00B17070
-	.bss        start:0x00BF0FB8 end:0x00BF0FC8
+	.data       start:0x00B16FDC end:0x00B17070
+	.bss        start:0x00BF0E60 end:0x00BF0FC8
 
 Black/FishFarm.cpp:
 	.text       start:0x00502890 end:0x00503EC0
