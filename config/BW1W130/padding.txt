@@ -3185,6 +3185,54 @@
 0x00567C2A call_filler 0x004034F9 0x00  # GameOSFile
 0x00567CDA call_filler 0x004034F9 0xFF  # GameOSFile
 0x00567DC4 copy_run 0x00567CDA  # GameOSFile
+0x00567EC3 copy_run 0x00567DC4  # GameStats
+0x00567EEB call_rel32 0x00403C49  # GameStats
+0x00567F35 jmp_run 0x00567EEB  # GameStats
+0x00567FF6 jmp_run 0x00567F35  # GameStats
+0x00568023 copy_run 0x00567FF6  # GameStats
+0x00568268 copy_run 0x00568023  # GameStats
+0x005683DB call_rel32 0x00403C49  # GameStats
+0x005683FB call_rel32 0x00403C49  # GameStats
+0x0056841B call_rel32 0x00403C49  # GameStats
+0x0056843B call_rel32 0x00403C49  # GameStats
+0x0056845B call_rel32 0x00403C49  # GameStats
+0x0056847B call_rel32 0x00403C49  # GameStats
+0x0056849B call_rel32 0x00403C49  # GameStats
+0x005684BB call_rel32 0x00403C49  # GameStats
+0x005684DB call_rel32 0x00403C49  # GameStats
+0x005684F7 jmp_run 0x005684DB  # GameStats
+0x005685B8 jmp_run 0x005684F7  # GameStats
+0x00568603 copy_run 0x005685B8  # GameStats
+0x00568666 copy_run 0x00568603  # GameStats
+0x00568687 copy_run 0x00568666  # GameStats
+0x005686A7 copy_run 0x00568687  # GameStats
+0x005686C7 copy_run 0x005686A7  # GameStats
+0x00568752 jmp_run 0x005686C7  # GameStats
+0x00568872 jmp_run 0x00568752  # GameStats
+0x0056889A call_filler 0x004034F9 0xFF  # GameStats
+0x005688D9 jmp_run 0x0056889A  # GameStats
+0x005688F9 jmp_run 0x005688D9  # GameStats
+0x00568919 jmp_run 0x005688F9  # GameStats
+0x00568939 jmp_run 0x00568919  # GameStats
+0x00568959 jmp_run 0x00568939  # GameStats
+0x0056898B call_rel32 0x00403C49  # GameStats
+0x005689E6 copy_run 0x0056898B  # GameStats
+0x00568A09 copy_run 0x005689E6  # GameStats
+0x00568A29 copy_run 0x00568A09  # GameStats
+0x005693A4 copy_run 0x00568A29  # GameStats
+0x00569DC7 copy_run 0x005693A4  # GameStats
+0x0056A131 jmp_run 0x00569DC7  # GameStats
+0x0056A663 copy_run 0x0056A131  # GameStats
+0x0056D7F1 jmp_run 0x0056A663  # GameStats
+0x0056D84B call_rel32 0x00403C49  # GameStats
+0x0056D895 jmp_run 0x0056D84B  # GameStats
+0x0056D8F9 jmp_run 0x0056D895  # GameStats
+0x0056D98A call_filler 0x004034F9 0xC3  # GameStats
+0x0056DD83 copy_run 0x0056D98A  # GameStats
+0x0056DDC3 copy_run 0x0056DD83  # GameStats
+0x0056DE06 copy_run 0x0056DDC3  # GameStats
+0x0056DE59 jmp_run 0x0056DE06  # GameStats
+0x0056DEA9 copy_run 0x0056DE59  # GameStats
 0x00572F83 copy_run 0x00572F23  # GameThing
 0x00572FAB call_rel32 0x00403C49  # GameThing
 0x00572FD3 jmp_run 0x00572FAB  # GameThing
