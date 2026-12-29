@@ -35,4 +35,9 @@ inline void __fastcall LH3DObject::SetPosition(const LHPoint& point, float y_ang
 	this->y_angle = y_angle;
 }
 
+inline float LH3DObject::GetHeading()
+{
+	return y_angle;
+}
+
 #endif /* BW1_DECOMP_LH3D_OBJECT_INLINE_INCLUDED_H */

@@ -64,8 +64,8 @@ struct LH3DMath
 	// BW1W120 inlined BW1M119 inlined
 	static float GetDistance(const LHPoint* from, const LHPoint* to)
 	{
-		LHPoint offset(from);
-		offset.Sub(LHPoint(to));
+		LHPoint offset = from;
+		offset.Sub(to);
 		return offset.GetNorme();
 	}
 };
