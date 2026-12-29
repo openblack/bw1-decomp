@@ -2625,10 +2625,10 @@ int Creature::SubStateInitiateGoToOtherSideOfObject()
 	LHPoint           pos = GetKickPos(object, mind->agenda.PosToRunAwayFrom.GetLHPoint());
 	switch (StartMovingToPoint(NULL, pos, Get2DRadius() + object->Get2DRadius(), 0.0f))
 	{
-	case 0:
-	case 2:
+	case CREATURE_MOVE_RESULT_INVALID_DESTINATION:
+	case CREATURE_MOVE_RESULT_FAILED:
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
-	case 3:
+	case CREATURE_MOVE_RESULT_FINISHED:
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	}
 	return CREATURE_SUB_STATE_RESULT_FINISHED;
@@ -2651,10 +2651,10 @@ int Creature::SubStatePerformGoToOtherSideOfObject()
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	switch (StartMovingToPoint(NULL, pos, Get2DRadius() + object->Get2DRadius(), 0.0f))
 	{
-	case 0:
-	case 2:
+	case CREATURE_MOVE_RESULT_INVALID_DESTINATION:
+	case CREATURE_MOVE_RESULT_FAILED:
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
-	case 3:
+	case CREATURE_MOVE_RESULT_FINISHED:
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	}
 	return CREATURE_SUB_STATE_RESULT_CONTINUE;
