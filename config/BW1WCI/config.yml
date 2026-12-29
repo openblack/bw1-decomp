@@ -4129,34 +4129,16 @@ add_relocations:
   - source: 0x0089A6B2
     type: x86_abs32
     target: '_name_characters'
-# LH3DShadow: references from code no function symbol covers.
-  - source: 0x0089FBA0
+# LH3DShadow: the triangle corners' g_cache_t_points entries (dtk leaves the lea displacement unrelocated).
+  - source: 0x0089FF68
     type: x86_abs32
-    target: '?g_hand_position@LH3DIsland@@2ULHPoint@@A'
-  - source: 0x0089FCE6
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0089FF77
     type: x86_abs32
-    target: '?g_world_to_clipping@LH3DTech@@2ULHMatrix@@A'
-  - source: 0x0089FD44
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0089FF86
     type: x86_abs32
-    target: '?g_info_transform@LH3DTech@@2UInfoTransform@@A'
-  - source: 0x0089FDE8
-    type: x86_abs32
-    target: '?g_max_screen@LH3DTech@@2PAMA'
-  - source: 0x0089FE75
-    type: x86_abs32
-    target: '?g_clip_with_double_sided@LH3DTech@@2HA'
-  - source: 0x0089FF0B
-    type: x86_abs32
-    target: '?g_b_do_update_material@LH3DRender@@2HA'
-  - source: 0x0089FF21
-    type: x86_abs32
-    target: '?g_current_active_material@LH3DRender@@2PAULH3DMaterial@@A'
-  - source: 0x0089FF2F
-    type: x86_abs32
-    target: '?g_list_render_func@LH3DMaterial@@2PAURenderFuncEntry@1@A'
-  - source: 0x0089FF3B
-    type: x86_abs32
-    target: '?g_b_need_tilling@LH3DRender@@2HA'
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
 # SRTextured.cpp's DrawCollide and DrawMaskForBuildingPos: the triangle corners' g_cache_t_points entries (dtk leaves
 # the lea displacement unrelocated).
   - source: 0x008A05D1
