@@ -23,16 +23,6 @@
 #define LAND_LIGHTING_SAMPLE_OFFSET 0.1f
 #define LAND_LIGHT_AXES             3.0
 
-// Inliner IL size: 48
-// BW1W120 inlined BW1M119 inlined
-static inline void AddFrontFacingTriangle(uint16_t v0, uint16_t v1, uint16_t v2);
-// Inliner IL size: 119
-// BW1W120 inlined BW1M119 inlined
-static inline void AddClippedTriangle(uint16_t v0, uint16_t v1, uint16_t v2);
-// Inliner IL size: 42
-// BW1W120 inlined BW1M119 inlined
-static inline void AddCell(uint16_t a, uint16_t b, uint16_t c, uint16_t d);
-
 inline float Reciprocal(float value)
 {
 	return 1.0f / value;
@@ -55,6 +45,8 @@ inline void AddTriangle(uint16_t a, uint16_t b, uint16_t c)
 	LH3DTech::g_list_indices[LH3DTech::g_index_count++] = c;
 }
 
+// Inliner IL size: 48
+// BW1W120 inlined BW1M119 inlined
 static inline void AddFrontFacingTriangle(uint16_t v0, uint16_t v1, uint16_t v2)
 {
 	if (IsFrontFacing(v0, v1, v2))
@@ -63,6 +55,8 @@ static inline void AddFrontFacingTriangle(uint16_t v0, uint16_t v1, uint16_t v2)
 	}
 }
 
+// Inliner IL size: 119
+// BW1W120 inlined BW1M119 inlined
 static inline void AddClippedTriangle(uint16_t v0, uint16_t v1, uint16_t v2)
 {
 	if (LH3DTech::g_cache_flags[v0] | LH3DTech::g_cache_flags[v1] | LH3DTech::g_cache_flags[v2])
@@ -79,6 +73,8 @@ static inline void AddClippedTriangle(uint16_t v0, uint16_t v1, uint16_t v2)
 	}
 }
 
+// Inliner IL size: 42
+// BW1W120 inlined BW1M119 inlined
 static inline void AddCell(uint16_t a, uint16_t b, uint16_t c, uint16_t d)
 {
 	AddFrontFacingTriangle(a, b, d);
