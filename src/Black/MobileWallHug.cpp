@@ -139,7 +139,7 @@ inline CircleHugStateInfoT::performance CircleHugStateInfoT::evaluate(MobileWall
 	villager->goal = mwh->goal;
 	villager->step.Init(mwh->step.x, mwh->step.z, mwh->step.altitude);
 	villager->GameAngle = mwh->GameAngle;
-	villager->SetSpeed(mwh->speed * 4, true);
+	villager->SetSpeed(mwh->GetSpeed() * 4, true);
 
 	performance result;
 	if (swapped)
@@ -565,7 +565,7 @@ int MobileWallHug::MoveTo()
 {
 	int result = 1;
 	g_CircleHugNeedsLookahead = false;
-	switch (MoveState)
+	switch (GetMoveState())
 	{
 	case MOVE_TO_STATES_WANDER:
 		result = MoveToWander(NULL, 0, 0);
@@ -587,7 +587,7 @@ int MobileWallHug::MoveTo()
 			return 10;
 		}
 		TurnsUntilStepRebuild = 16;
-		MoveState = MOVE_TO_STATES_STEP_THROUGH;
+		SetMoveState(MOVE_TO_STATES_STEP_THROUGH);
 		// fallthrough
 	case MOVE_TO_STATES_STEP_THROUGH: {
 		if (IsAnimal())
@@ -605,7 +605,7 @@ int MobileWallHug::MoveTo()
 		result = MoveMapObject(pos);
 		if (AreWeThere(0.0f) == 1)
 		{
-			MoveState = MOVE_TO_STATES_FINAL_STEP;
+			SetMoveState(MOVE_TO_STATES_FINAL_STEP);
 			step.Init(Pos.WholeX() - goal.WholeX(), Pos.WholeZ() - goal.WholeZ(), 0.0f);
 		}
 		break;
@@ -620,7 +620,7 @@ int MobileWallHug::MoveTo()
 		result = MoveToCircleHug();
 		if (AreWeThere(0.0f) == 1)
 		{
-			MoveState = MOVE_TO_STATES_FINAL_STEP;
+			SetMoveState(MOVE_TO_STATES_FINAL_STEP);
 			step.Init(Pos.WholeX() - goal.WholeX(), Pos.WholeZ() - goal.WholeZ(), 0.0f);
 		}
 		break;
@@ -628,7 +628,7 @@ int MobileWallHug::MoveTo()
 		if (circle_hug_info.GetObjectPtr() == NULL)
 		{
 			InitStepsXZ();
-			MoveState = MOVE_TO_STATES_LINEAR_CW;
+			SetMoveState(MOVE_TO_STATES_LINEAR_CW);
 			MoveToCircleHugLinearSquareSweep(Pos);
 			break;
 		}
@@ -637,31 +637,38 @@ int MobileWallHug::MoveTo()
 		                                                         : g_CircleHugStateInfo.ExtendedEntryDistances[this];
 		if (AreWeThere(0.0f) == 1)
 		{
-			MoveState = MOVE_TO_STATES_FINAL_STEP;
+			SetMoveState(MOVE_TO_STATES_FINAL_STEP);
 			step.Init(Pos.WholeX() - goal.WholeX(), Pos.WholeZ() - goal.WholeZ(), 0.0f);
 			break;
 		}
-		float limit = (float)turns * (1.0f / 0x4000) * (float)turns;
-		if (Pos.GetMetresDistanceSq(goal) < limit)
+		if ((float)turns * ((float)turns * (1.0f / 0x4000)) > Pos.GetMetresDistanceSq(goal))
 		{
-			float dz = (float)Pos.WholeZ() - (float)goal.WholeZ();
-			float dx = (float)Pos.WholeX() - (float)goal.WholeX();
-			if (step.x * dz - step.z * dx < 0.0f && dx * step.x + dz * step.z < 0.0f)
-			{
-				InitStepsXZSetAngle(GUtils::GetAngleFromXZ(circle_hug_info.GetObjCoords(), Pos));
-				MoveState = MOVE_TO_STATES_EXIT_CIRCLE_CW;
-				EraseFromCircleHugSet(g_CircleHugStateInfo.CompletedLookahead, this);
-				if (circle_hug_info.EntryDistance == 0xffff)
+			if (step.x * (((float)(uint32_t)Pos.WholeZ()) - (float)(uint32_t)goal.WholeZ()) -
+			        step.z * (((float)(uint32_t)Pos.WholeX()) - (float)(uint32_t)goal.WholeX()) <
+			    0.0f)
+				if ((((float)(uint32_t)Pos.WholeX()) - (float)(uint32_t)goal.WholeX()) * step.x +
+				        (((float)(uint32_t)Pos.WholeZ()) - (float)(uint32_t)goal.WholeZ()) * step.z <
+				    0.0f)
 				{
-					std::map<MobileWallHug*, uint32_t>::iterator it =
-						g_CircleHugStateInfo.ExtendedEntryDistances.find(this);
-					if (it != g_CircleHugStateInfo.ExtendedEntryDistances.end())
+					long angle = GUtils::GetAngleFromXZ(circle_hug_info.GetObjCoords(), Pos);
+					InitStepsXZSetAngle(angle);
+					SetMoveState(MOVE_TO_STATES_EXIT_CIRCLE_CW);
+					std::set<MobileWallHug*>::iterator setIt = g_CircleHugStateInfo.CompletedLookahead.find(this);
+					if (setIt != g_CircleHugStateInfo.CompletedLookahead.end())
 					{
-						g_CircleHugStateInfo.ExtendedEntryDistances.erase(it);
+						g_CircleHugStateInfo.CompletedLookahead.erase(setIt);
 					}
-					circle_hug_info.EntryDistance = 0;
+					if (circle_hug_info.EntryDistance == 0xffff)
+					{
+						std::map<MobileWallHug*, uint32_t>::iterator it;
+						it = g_CircleHugStateInfo.ExtendedEntryDistances.find(this);
+						if (it != g_CircleHugStateInfo.ExtendedEntryDistances.end())
+						{
+							g_CircleHugStateInfo.ExtendedEntryDistances.erase(it);
+						}
+						circle_hug_info.EntryDistance = 0;
+					}
 				}
-			}
 		}
 		break;
 	}
@@ -669,7 +676,7 @@ int MobileWallHug::MoveTo()
 		if (circle_hug_info.GetObjectPtr() == NULL)
 		{
 			InitStepsXZ();
-			MoveState = MOVE_TO_STATES_LINEAR_CCW;
+			SetMoveState(MOVE_TO_STATES_LINEAR_CCW);
 			MoveToCircleHugLinearSquareSweep(Pos);
 			break;
 		}
@@ -678,31 +685,39 @@ int MobileWallHug::MoveTo()
 		                                                         : g_CircleHugStateInfo.ExtendedEntryDistances[this];
 		if (AreWeThere(0.0f) == 1)
 		{
-			MoveState = MOVE_TO_STATES_FINAL_STEP;
+			SetMoveState(MOVE_TO_STATES_FINAL_STEP);
 			step.Init(Pos.WholeX() - goal.WholeX(), Pos.WholeZ() - goal.WholeZ(), 0.0f);
 			break;
 		}
-		float limit = (float)turns * (1.0f / 0x4000) * (float)turns;
-		if (Pos.GetMetresDistanceSq(goal) < limit)
+		if ((float)turns * ((float)turns * (1.0f / 0x4000)) > Pos.GetMetresDistanceSq(goal))
 		{
-			float dz = (float)Pos.WholeZ() - (float)goal.WholeZ();
-			float dx = (float)Pos.WholeX() - (float)goal.WholeX();
-			if (step.x * dz - step.z * dx > 0.0f && dx * step.x + dz * step.z < 0.0f)
-			{
-				InitStepsXZSetAngle(GUtils::GetAngleFromXZ(circle_hug_info.GetObjCoords(), Pos));
-				MoveState = MOVE_TO_STATES_EXIT_CIRCLE_CCW;
-				EraseFromCircleHugSet(g_CircleHugStateInfo.CompletedLookahead, this);
-				if (circle_hug_info.EntryDistance == 0xffff)
+			if (step.x * (((float)(uint32_t)Pos.WholeZ()) - (float)(uint32_t)goal.WholeZ()) -
+			        step.z * (((float)(uint32_t)Pos.WholeX()) - (float)(uint32_t)goal.WholeX()) >
+			    0.0f)
+				if ((((float)(uint32_t)Pos.WholeX()) - (float)(uint32_t)goal.WholeX()) * step.x +
+				        (((float)(uint32_t)Pos.WholeZ()) - (float)(uint32_t)goal.WholeZ()) * step.z <
+				    0.0f)
 				{
-					std::map<MobileWallHug*, uint32_t>::iterator it =
-						g_CircleHugStateInfo.ExtendedEntryDistances.find(this);
-					if (it != g_CircleHugStateInfo.ExtendedEntryDistances.end())
+					long angle = GUtils::GetAngleFromXZ(circle_hug_info.GetObjCoords(), Pos);
+					InitStepsXZSetAngle(angle);
+					SetMoveState(MOVE_TO_STATES_EXIT_CIRCLE_CCW);
+					std::set<MobileWallHug*>::iterator setIt;
+					setIt = g_CircleHugStateInfo.CompletedLookahead.find(this);
+					if (setIt != g_CircleHugStateInfo.CompletedLookahead.end())
 					{
-						g_CircleHugStateInfo.ExtendedEntryDistances.erase(it);
+						g_CircleHugStateInfo.CompletedLookahead.erase(setIt);
 					}
-					circle_hug_info.EntryDistance = 0;
+					if (circle_hug_info.EntryDistance == 0xffff)
+					{
+						std::map<MobileWallHug*, uint32_t>::iterator it =
+							g_CircleHugStateInfo.ExtendedEntryDistances.find(this);
+						if (it != g_CircleHugStateInfo.ExtendedEntryDistances.end())
+						{
+							g_CircleHugStateInfo.ExtendedEntryDistances.erase(it);
+						}
+						circle_hug_info.EntryDistance = 0;
+					}
 				}
-			}
 		}
 		break;
 	}
@@ -711,8 +726,14 @@ int MobileWallHug::MoveTo()
 		if (circle_hug_info.GetObjectPtr() == NULL)
 		{
 			InitStepsXZ();
-			MoveState =
-				MoveState == MOVE_TO_STATES_EXIT_CIRCLE_CW ? MOVE_TO_STATES_LINEAR_CW : MOVE_TO_STATES_LINEAR_CCW;
+			if (GetMoveState() == MOVE_TO_STATES_EXIT_CIRCLE_CW)
+			{
+				SetMoveState(MOVE_TO_STATES_LINEAR_CW);
+			}
+			else
+			{
+				SetMoveState(MOVE_TO_STATES_LINEAR_CCW);
+			}
 			MoveToCircleHugLinearSquareSweep(Pos);
 			break;
 		}
@@ -722,7 +743,7 @@ int MobileWallHug::MoveTo()
 		result = MoveMapObject(pos);
 		if (AreWeThere(0.0f) == 1)
 		{
-			MoveState = MOVE_TO_STATES_FINAL_STEP;
+			SetMoveState(MOVE_TO_STATES_FINAL_STEP);
 			step.Init(Pos.WholeX() - goal.WholeX(), Pos.WholeZ() - goal.WholeZ(), 0.0f);
 			break;
 		}
@@ -730,8 +751,14 @@ int MobileWallHug::MoveTo()
 		if (circle_hug_info.GetObjectPtr()->radius * circle_hug_info.GetObjectPtr()->radius < distSq)
 		{
 			InitStepsXZ();
-			MoveState =
-				MoveState == MOVE_TO_STATES_EXIT_CIRCLE_CW ? MOVE_TO_STATES_LINEAR_CW : MOVE_TO_STATES_LINEAR_CCW;
+			if (GetMoveState() == MOVE_TO_STATES_EXIT_CIRCLE_CW)
+			{
+				SetMoveState(MOVE_TO_STATES_LINEAR_CW);
+			}
+			else
+			{
+				SetMoveState(MOVE_TO_STATES_LINEAR_CCW);
+			}
 			MoveToCircleHugLinearSquareSweep(Pos);
 		}
 		break;
@@ -745,11 +772,11 @@ int MobileWallHug::MoveTo()
 
 	if (g_CircleHugNeedsLookahead)
 	{
-		if (g_CircleHugStateInfo.CompletedLookahead.find(this) == g_CircleHugStateInfo.CompletedLookahead.end() &&
-		    !g_CircleHugStateInfo.EvaluatingLookahead)
-		{
-			g_CircleHugStateInfo.PendingLookahead.insert(this);
-		}
+		if (g_CircleHugStateInfo.CompletedLookahead.find(this) == g_CircleHugStateInfo.CompletedLookahead.end())
+			if (!g_CircleHugStateInfo.EvaluatingLookahead)
+			{
+				g_CircleHugStateInfo.PendingLookahead.insert(this);
+			}
 	}
 	return result;
 }
@@ -1086,7 +1113,7 @@ bool32_t MobileWallHug::Load(GameOSFile& file)
 		}
 		file.ReadPtr((GameThing**)&footpath);
 		file.ReadIt(goal);
-		file.ReadPtr((GameThing**)&target);
+		file.ReadSafe(target);
 		file.ReadIt(step);
 		return true;
 	}
@@ -1169,6 +1196,45 @@ inline bool isValidForTravel(const MapCoords& coords)
 	}
 	return true;
 }
+
+struct CollideObjIterator
+{
+	NewCollide*       CollideData;
+	NewCollide::Obj** Objs;
+	int               Count;
+
+	// BW1W120 inlined BW1M119 inlined
+	CollideObjIterator(Object* object)
+	{
+		CollideData = object->GetCollideData();
+		if (CollideData == NULL)
+		{
+			Objs = NULL;
+			Count = 0;
+		}
+		else if (CollideData->obj->IteratorList)
+		{
+			Objs = CollideData->obj->IteratorList->objs;
+			Count = CollideData->obj->IteratorList->count;
+		}
+		else
+		{
+			Objs = &CollideData->obj;
+			Count = 1;
+		}
+	}
+
+	// BW1W120 inlined BW1M119 inlined
+	operator NewCollide::Obj*() { return *Objs; }
+	// BW1W120 inlined BW1M119 inlined
+	bool IsValid() { return Count > 0; }
+	// BW1W120 inlined BW1M119 inlined
+	void Next()
+	{
+		Objs++;
+		Count--;
+	}
+};
 
 inline void ObjectCircleIterator::Init(int new_index, const MapCoords& coords)
 {
@@ -1440,8 +1506,7 @@ inline uint32_t MobileWallHug_InCircleStuff<clockwise>::MoveToCircleHugCircleSqu
 	dir -= centre;
 	Point2DCompare<clockwise>::origin = dir;
 	float radius = mwh->circle_hug_info.GetObjectPtr()->radius;
-	float length = dir.Normalize();
-	float overlap = length / radius - 0.9;
+	float overlap = dir.Normalize() / radius - 0.9;
 	bool  goalInside = mwh->goal.GetMetresDistanceSq(mwh->circle_hug_info.GetObjCoords()) < radius * radius;
 	ObjectCircleIterator it(coords);
 	if (!it.IsValid() && !goalInside)
@@ -1467,7 +1532,7 @@ inline uint32_t MobileWallHug_InCircleStuff<clockwise>::MoveToCircleHugCircleSqu
 				nearest->compares[0].point.x =
 					nearest->compares[1].point.x * 0.99999845f - nearest->compares[1].point.y * 0.0017453284f;
 				nearest->compares[0].point.y =
-					nearest->compares[1].point.y * 0.99999845f + nearest->compares[1].point.x * 0.0017453284f;
+					nearest->compares[1].point.x * 0.0017453284f + nearest->compares[1].point.y * 0.99999845f;
 			}
 			else
 			{
@@ -1526,20 +1591,23 @@ inline uint32_t MobileWallHug_InCircleStuff<clockwise>::MoveToCircleHugCircleSqu
 			nearest->Resolve();
 			if (goalInside)
 			{
-				Point2D&                  point = nearest->compares[1].point;
 				Point2D                   mid;
 				Point2DCompare<clockwise> arcEnd;
 				if (clockwise)
 				{
-					mid.x = nearest->ChordProjection * point.x + point.y * nearest->HalfChordLength;
-					mid.y = nearest->ChordProjection * point.y - nearest->HalfChordLength * point.x;
+					mid.x = nearest->ChordProjection * nearest->compares[1].point.x +
+					        nearest->compares[1].point.y * nearest->HalfChordLength;
+					mid.y = nearest->ChordProjection * nearest->compares[1].point.y -
+					        nearest->HalfChordLength * nearest->compares[1].point.x;
 					arcEnd.point.x = mid.y * nearest->HalfChordLength + mid.x * nearest->ChordProjection;
 					arcEnd.point.y = mid.y * nearest->ChordProjection - mid.x * nearest->HalfChordLength;
 				}
 				else
 				{
-					mid.x = nearest->ChordProjection * point.x - point.y * nearest->HalfChordLength;
-					mid.y = nearest->HalfChordLength * point.x + nearest->ChordProjection * point.y;
+					mid.x = nearest->ChordProjection * nearest->compares[1].point.x -
+					        nearest->compares[1].point.y * nearest->HalfChordLength;
+					mid.y = nearest->HalfChordLength * nearest->compares[1].point.x +
+					        nearest->ChordProjection * nearest->compares[1].point.y;
 					arcEnd.point.x = mid.x * nearest->ChordProjection - mid.y * nearest->HalfChordLength;
 					arcEnd.point.y = mid.x * nearest->HalfChordLength + mid.y * nearest->ChordProjection;
 				}
@@ -1552,13 +1620,23 @@ inline uint32_t MobileWallHug_InCircleStuff<clockwise>::MoveToCircleHugCircleSqu
 			}
 			nearest->compares[1].point.Normalize();
 			float angle = acos(nearest->compares[1].point.DotProduct(&dir));
-			if (clockwise ? nearest->compares[1].point.Cross(dir) > 0.0f : nearest->compares[1].point.Cross(dir) < 0.0f)
+			if (clockwise)
 			{
-				angle = 6.2831855f - angle;
+				if (nearest->compares[1].point.Cross(dir) > 0.0f)
+				{
+					angle = TWO_PI - angle;
+				}
 			}
-			g_CircleHugBlockPointValid = true;
+			else
+			{
+				if (nearest->compares[1].point.Cross(dir) < 0.0f)
+				{
+					angle = TWO_PI - angle;
+				}
+			}
 			float turns = angle * radius * 65536.0f / (mwh->speed * 10.0f * 1.5);
 			g_CircleHugBlockPoint = nearest->compares[1].point * radius;
+			g_CircleHugBlockPointValid = true;
 			if (turns > 255.0f)
 			{
 				mwh->circle_hug_info.TurnsToObj = 0xff;
@@ -1609,9 +1687,18 @@ inline uint32_t MobileWallHug_InCircleStuff<clockwise>::MoveToCircleHugCircleSqu
 		delete nearest;
 		delete current;
 	}
-	mwh->InitStepsXZSetAngle((GUtils::GetAngleFromXZ(mwh->Pos, mwh->circle_hug_info.GetObjCoords()) +
-	                          (clockwise ? 0x200 : -0x200) - (long)(overlap * (clockwise ? 64.0f : -64.0f))) &
-	                         0x7ff);
+	if (clockwise)
+	{
+		mwh->InitStepsXZSetAngle(
+			(GUtils::GetAngleFromXZ(mwh->Pos, mwh->circle_hug_info.GetObjCoords()) + 0x200 - (long)(overlap * 64.0f)) &
+			0x7ff);
+	}
+	else
+	{
+		mwh->InitStepsXZSetAngle(
+			(GUtils::GetAngleFromXZ(mwh->Pos, mwh->circle_hug_info.GetObjCoords()) - 0x200 - (long)(overlap * -64.0f)) &
+			0x7ff);
+	}
 	depth++;
 	return 1;
 }
@@ -1724,12 +1811,11 @@ void EditorHug::PrssKey(LH_KEY key, uint16_t modifier)
 					Point2DCompare<true> best;
 					if (g_CircleHugBlockPointValid)
 					{
-						best = Point2DCompare<true>(g_CircleHugBlockPoint);
+						best = Point2DCompare<true>(Point2D(g_CircleHugBlockPoint.x, g_CircleHugBlockPoint.y));
 						best.Resolve();
 						found = true;
 					}
-					float radiusSq = radius * radius;
-					float leftSq = radiusSq - left * left;
+					float leftSq = radius * radius - left * left;
 					if (leftSq > 0.0f)
 					{
 						Point2DCompare<true> point(Point2D(left, -sqrt(leftSq)));
@@ -1741,7 +1827,7 @@ void EditorHug::PrssKey(LH_KEY key, uint16_t modifier)
 							best.Resolve();
 						}
 					}
-					float rightSq = radiusSq - right * right;
+					float rightSq = radius * radius - right * right;
 					if (rightSq > 0.0f)
 					{
 						Point2DCompare<true> point(Point2D(right, sqrt(rightSq)));
@@ -1753,7 +1839,7 @@ void EditorHug::PrssKey(LH_KEY key, uint16_t modifier)
 							best.Resolve();
 						}
 					}
-					float topSq = radiusSq - top * top;
+					float topSq = radius * radius - top * top;
 					if (topSq > 0.0f)
 					{
 						Point2DCompare<true> point(Point2D(-sqrt(topSq), top));
@@ -1765,7 +1851,7 @@ void EditorHug::PrssKey(LH_KEY key, uint16_t modifier)
 							best.Resolve();
 						}
 					}
-					float bottomSq = radiusSq - bottom * bottom;
+					float bottomSq = radius * radius - bottom * bottom;
 					if (bottomSq > 0.0f)
 					{
 						Point2DCompare<true> point(Point2D(sqrt(bottomSq), bottom));
@@ -1830,12 +1916,11 @@ void EditorHug::PrssKey(LH_KEY key, uint16_t modifier)
 					Point2DCompare<false> best;
 					if (g_CircleHugBlockPointValid)
 					{
-						best = Point2DCompare<false>(g_CircleHugBlockPoint);
+						best = Point2DCompare<false>(Point2D(g_CircleHugBlockPoint.x, g_CircleHugBlockPoint.y));
 						best.Resolve();
 						found = true;
 					}
-					float radiusSq = radius * radius;
-					float leftSq = radiusSq - left * left;
+					float leftSq = radius * radius - left * left;
 					if (leftSq > 0.0f)
 					{
 						Point2DCompare<false> point(Point2D(left, -sqrt(leftSq)));
@@ -1847,7 +1932,7 @@ void EditorHug::PrssKey(LH_KEY key, uint16_t modifier)
 							best.Resolve();
 						}
 					}
-					float rightSq = radiusSq - right * right;
+					float rightSq = radius * radius - right * right;
 					if (rightSq > 0.0f)
 					{
 						Point2DCompare<false> point(Point2D(right, sqrt(rightSq)));
@@ -1859,7 +1944,7 @@ void EditorHug::PrssKey(LH_KEY key, uint16_t modifier)
 							best.Resolve();
 						}
 					}
-					float topSq = radiusSq - top * top;
+					float topSq = radius * radius - top * top;
 					if (topSq > 0.0f)
 					{
 						Point2DCompare<false> point(Point2D(-sqrt(topSq), top));
@@ -1871,7 +1956,7 @@ void EditorHug::PrssKey(LH_KEY key, uint16_t modifier)
 							best.Resolve();
 						}
 					}
-					float bottomSq = radiusSq - bottom * bottom;
+					float bottomSq = radius * radius - bottom * bottom;
 					if (bottomSq > 0.0f)
 					{
 						Point2DCompare<false> point(Point2D(sqrt(bottomSq), bottom));
@@ -1965,39 +2050,13 @@ bool CirclesOverlap(NewCollide::Obj* a, NewCollide::Obj* b)
 	return dx * dx + dz * dz < radius * radius;
 }
 
-inline void GetCollideObjs(Object* object, NewCollide::Obj**& objs, int& count)
-{
-	NewCollide* collide = object->GetCollideData();
-	if (collide == NULL)
-	{
-		objs = NULL;
-		count = 0;
-	}
-	else if (collide->obj->IteratorList)
-	{
-		count = collide->obj->IteratorList->count;
-		objs = collide->obj->IteratorList->objs;
-	}
-	else
-	{
-		objs = &collide->obj;
-		count = 1;
-	}
-}
-
 bool ObjectsCollide(Object* a, Object* b)
 {
-	NewCollide::Obj** objs_a;
-	int               count_a;
-	GetCollideObjs(a, objs_a, count_a);
-	for (; count_a > 0; objs_a++, count_a--)
+	for (CollideObjIterator it_a(a); it_a.IsValid(); it_a.Next())
 	{
-		NewCollide::Obj** objs_b;
-		int               count_b;
-		GetCollideObjs(b, objs_b, count_b);
-		for (; count_b > 0; objs_b++, count_b--)
+		for (CollideObjIterator it_b(b); it_b.IsValid(); it_b.Next())
 		{
-			if (CirclesOverlap(*objs_a, *objs_b))
+			if (CirclesOverlap(it_a, it_b))
 			{
 				return true;
 			}
@@ -2039,22 +2098,20 @@ void MobileWallHug::ProcessRemoveFromMap(MultiMapFixed* map_fixed)
 			}
 		}
 	}
-	for (std::set<MultiMapFixed*>::iterator it = processed.begin(); it != processed.end(); ++it)
+	for (std::set<MultiMapFixed*>::iterator it = processed.begin(); it != processed.end(); it++)
 	{
-		NewCollide::Obj** objs;
-		int               count;
-		GetCollideObjs(*it, objs, count);
-		for (; count > 0; objs++, count--)
+		for (CollideObjIterator obj((*it)); obj.IsValid(); obj.Next())
 		{
 			std::map<NewCollide::Obj*, std::set<MobileWallHug*> >::iterator found =
-				g_CircleHugStateInfo.ObjToMwh.find(*objs);
+				g_CircleHugStateInfo.ObjToMwh.find(obj);
 			if (found != g_CircleHugStateInfo.ObjToMwh.end())
 			{
 				for (std::set<MobileWallHug*>::iterator mwh = (*found).second.begin(); mwh != (*found).second.end();
-				     ++mwh)
+				     mwh++)
 				{
-					(*mwh)->circle_hug_info.EntryDistance = 0xffff;
-					g_CircleHugStateInfo.ExtendedEntryDistances[*mwh] = 0x7fffffff;
+					MobileWallHug* hugger = *mwh;
+					hugger->circle_hug_info.EntryDistance = 0xffff;
+					g_CircleHugStateInfo.ExtendedEntryDistances[hugger] = 0x7fffffff;
 				}
 			}
 		}

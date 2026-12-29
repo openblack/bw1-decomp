@@ -147,10 +147,10 @@ template <bool clockwise> struct IntersectIntervalCircle
 		HalfChordLength = 0.0f;
 		NewCollide::Obj* collide_obj = it;
 		IsLandscapeOrFence = it.DoIPointAtLandscapeMaterial() || it.obj->IsFence();
-		float                     obj_radius = collide_obj->radius;
-		Point2DCompare<clockwise> compare(Point2D(collide_obj->position.x, collide_obj->position.z));
+		float   obj_radius = collide_obj->radius;
+		Point2D position(collide_obj->position.x, collide_obj->position.z);
 		obj = collide_obj;
-		compares[1] = compare;
+		compares[1] = Point2DCompare<clockwise>(position);
 		compares[1].point -= centre;
 		compares[0] = compares[1];
 		if (clockwise)
