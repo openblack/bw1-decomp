@@ -4196,6 +4196,18 @@ add_relocations:
   - source: 0x008D7760
     type: x86_abs32
     target: '??_ETownSpellIcon@@UAEPAXI@Z'
+  - source: 0x00921C5C
+    type: x86_abs32
+    target: '??_EGPFootballInfo@@UAEPAXI@Z'
+  - source: 0x00921CA8
+    type: x86_abs32
+    target: '??_EGPFootballPositionInfo@@UAEPAXI@Z'
+  - source: 0x00921CD8
+    type: x86_abs32
+    target: '??_EPPlannedFootball@@UAEPAXI@Z'
+  - source: 0x009221F8
+    type: x86_abs32
+    target: '??_EPFootball@@UAEPAXI@Z'
 # LHJpeg vtable entries.
   - source: 0x009958B0
     type: x86_abs32
