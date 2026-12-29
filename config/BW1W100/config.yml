@@ -5700,6 +5700,57 @@ add_relocations:
   - source: 0x0079858F
     type: x86_abs32
     target: '__real@4@3ffaa3d70a0000000000'
+  - source: 0x0086ECE0
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x0086ECE4
+    type: x86_abs32
+    target: '??_EGPFootballInfo@@UAEPAXI@Z'
+  - source: 0x0086ECF0
+    type: x86_abs32
+    target: '?Get3DSoundPos@Base@@UAEHPAULHPoint@@@Z'
+  - source: 0x0086ECF4
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x0086ECF8
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
+  - source: 0x0086ED08
+    type: x86_abs32
+    target: '?UpdateValue@GBaseInfo@@UAEXMKK@Z'
+  - source: 0x0086ED0C
+    type: x86_abs32
+    target: '?GetMesh@GPFootballInfo@@UBE?AW4MESH_LIST@@XZ'
+  - source: 0x0086ED10
+    type: x86_abs32
+    target: '?GetMesh@GObjectInfo@@UBE?AW4MESH_LIST@@W4TRIBE_TYPE@@@Z'
+  - source: 0x0086ED20
+    type: x86_abs32
+    target: '?GetAbodeType@GMultiMapFixedInfo@@UBE?AW4ABODE_TYPE@@XZ'
+  - source: 0x0086ED24
+    type: x86_abs32
+    target: '?GetAbodeNumber@GMultiMapFixedInfo@@UBE?AW4ABODE_NUMBER@@XZ'
+  - source: 0x0086ED2C
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x0086ED30
+    type: x86_abs32
+    target: '??_EGPFootballPositionInfo@@UAEPAXI@Z'
+  - source: 0x0086ED3C
+    type: x86_abs32
+    target: '?Get3DSoundPos@Base@@UAEHPAULHPoint@@@Z'
+  - source: 0x0086ED40
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x0086ED44
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
+  - source: 0x0086ED48
+    type: x86_abs32
+    target: '?GetDebugText@GBaseInfo@@UBEPBDXZ'
+  - source: 0x0086ED54
+    type: x86_abs32
+    target: '?UpdateValue@GBaseInfo@@UAEXMKK@Z'
 # SoundTag vtable entries.
   - source: 0x008B76B0
     type: x86_abs32

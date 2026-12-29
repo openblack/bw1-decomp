@@ -2321,8 +2321,8 @@ Black/PFootball.cpp:
 	.rdata      start:0x00989F40 end:0x0098AE80
 	.rdata$r    start:0x00A23A30 end:0x00A23B8C
 	.CRT$XCU    start:0x00A36C8C end:0x00A36C98 align:4
-	.data       start:0x00C6F7E8 end:0x00C6F884
-	.bss        start:0x00DC7E50 end:0x00DC80F0
+	.data       start:0x00C6F7E8 end:0x00C6F883
+	.bss        start:0x00DC7E50 end:0x00DC80EC
 
 Black/PhysicsObject.cpp:
 	.text       start:0x0065A7E0 end:0x0065D9D0

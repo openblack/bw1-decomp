@@ -4442,6 +4442,18 @@ add_relocations:
   - source: 0x00982160
     type: x86_abs32
     target: '??_ECImmMouse@@UAEPAXI@Z'
+  - source: 0x00989F54
+    type: x86_abs32
+    target: '??_EGPFootballInfo@@UAEPAXI@Z'
+  - source: 0x00989FA0
+    type: x86_abs32
+    target: '??_EGPFootballPositionInfo@@UAEPAXI@Z'
+  - source: 0x00989FD0
+    type: x86_abs32
+    target: '??_EPPlannedFootball@@UAEPAXI@Z'
+  - source: 0x0098A530
+    type: x86_abs32
+    target: '??_EPFootball@@UAEPAXI@Z'
 # SoundTag vtable entries.
   - source: 0x009E996C
     type: x86_abs32
