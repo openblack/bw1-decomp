@@ -1111,7 +1111,7 @@ void Scaffold::DestroyThingsInWay()
 	long spiralZ = 1;
 	for (int count = SCAFFOLD_DESTROY_SEARCH_CELLS; count != 0; count--)
 	{
-		for (MapCellIterator it = coords.GetFirstIterator(); it; it++)
+		for (MapCellIterator it = coords.GetFirstIterator(); it; ++it)
 		{
 			bool32_t isAbode = it->IsAbode();
 			float    limit = isAbode ? abodeRadius : radius;

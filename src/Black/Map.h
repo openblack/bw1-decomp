@@ -111,7 +111,7 @@ struct MapCellIterator
 	// BW1W120 inlined BW1M119 011474a0
 	operator Object*() { return object; }
 	// BW1W120 inlined BW1M119 inlined
-	void operator++(int)
+	void operator++()
 	{
 		object = object->GetMapChild(*cell);
 		MoveToMobileObsIfNeededAndPoss();
