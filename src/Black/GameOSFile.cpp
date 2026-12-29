@@ -259,7 +259,7 @@ void GameSavingBox(bool finished);
 // BW1W120 005fa000 BW1M119 0110bf80
 void InputReset();
 // BW1W120 0054ca90 BW1M119 014367c0
-void DoSaveProblemRequestor(char16_t* message);
+void DoSaveProblemRequestor(wchar_t* message);
 // BW1W120 005580f0 BW1M119 01312550
 void ResetCameraIfNecessary();
 
@@ -428,7 +428,7 @@ bool32_t GameOSFile::SaveAllGame(char* filename)
 	}
 	else
 	{
-		DoSaveProblemRequestor(HelpTextDataBase::HelpTextDatabase.GetHelpText(0xd9c));
+		DoSaveProblemRequestor(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ERRORHASOCCURED));
 	}
 	Saving = false;
 	GameSavingBox(true);
@@ -515,17 +515,17 @@ bool32_t GameOSFile::LoadAllGame(char* filename)
 		}
 	}
 
-	GGame::g_game->script->Reset(1);
+	GGame::g_game->script->Reset(true);
 	GGame::g_game->ClearMap();
 	GPlayer* player = NULL;
 	while ((player = GGame::g_game->GetNextPlayerAndNeutral(player)) != NULL)
 	{
 		if (player->ComputerPlayer)
 		{
-			((Base*)player->ComputerPlayer)->ToBeDeleted(0);
+			((Base*)player->ComputerPlayer)->ToBeDeleted(false);
 			player->ComputerPlayer = 0;
 		}
-		GameThing::ProcessDeadList(1);
+		GameThing::ProcessDeadList(true);
 	}
 	GGame::g_game->landscape.Open(landscape);
 	GameThing* game = NULL;
@@ -1519,7 +1519,7 @@ void GameOSFile::WritePtr(GameThing* ptr)
 			if (!dynamic_cast<GameThing*>(ptr))
 			{
 				OldTypeWarning("Jeremy: failed miserably save has - tell me.");
-				WriteEnabled = 0;
+				WriteEnabled = false;
 				return;
 			}
 		}
@@ -1533,7 +1533,7 @@ void GameOSFile::WritePtr(GameThing* ptr)
 			LHLinkedNode<GSaveLoadPtr*>* node = SaveLoadPtrList.GetStart();
 			while (node)
 			{
-				if ((GameThing*)node->payload->ptr == ptr)
+				if (node->payload->ptr == ptr)
 				{
 					goto found;
 				}
@@ -1615,7 +1615,7 @@ void GameOSFile::ReadPtr(GameThing** ptr)
 
 GSaveLoadPtr::GSaveLoadPtr(void* ptr)
 {
-	this->ptr = (uintptr_t)ptr;
+	this->ptr = ptr;
 }
 
 void GameOSFile::WritePtrArray(GameThing** ptr, uint32_t count)
