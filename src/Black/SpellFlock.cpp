@@ -36,6 +36,9 @@
 #include <Lionhead/LH3DLib/development/LH3DTech.h>
 #include <Lionhead/LH3DLib/development/LHMatrix.h>
 
+// BW1W120 00d9d3a8 BW1M119 null
+static uint32_t UnusedStatic[2] = {0};
+
 extern const float FlyingNumToEmitPerSecond = 12.0f;
 extern const float GroundNumToEmitPerSecond = 12.0f;
 extern const float FlyingSpeed = 3.0f;
@@ -219,7 +222,7 @@ bool32_t SpellFlock::GetDestPos(const MapCoords& from, MapCoords* dest)
 		{
 			toFrom = LHPoint(1.0f, 0.0f, 0.0f);
 		}
-		toFrom *= InverseSquareRoot(toFrom.GetNormeSq());
+		toFrom *= InverseSquareRoot(toFrom.GetSquareNorm());
 		dir *= InverseSquareRoot(dir.GetSquareNorm());
 		cross = dir.x * toFrom.z - dir.z * toFrom.x;
 	}
@@ -311,6 +314,14 @@ int SpellFlockFlying::GetNumberToCreate()
 	return FloatToInt(((GMagicFlockFlyingInfo*)GetMagicInfo())->NumberToCreate * GetTribalPower());
 }
 
+// BW1W120 inlined BW1M119 inlined
+static inline void InterpolatePosition(const MapCoords& from, const MapCoords& to, float t, MapCoords* result)
+{
+	result->SetWholeX(FloatToInt((to.WholeX() - from.WholeX()) * t) + from.WholeX());
+	result->SetWholeZ(FloatToInt((to.WholeZ() - from.WholeZ()) * t) + from.WholeZ());
+	result->SetAltitude(from.altitude + (to.altitude - from.altitude) * t);
+}
+
 uint32_t SpellFlockFlying::Process()
 {
 	if (FlockGroup != NULL)
@@ -337,9 +348,7 @@ uint32_t SpellFlockFlying::Process()
 			                                : ANIMAL_INFO_SPELL_DOVE];
 			float     t = (NumCreated - oldNumToCreate) / (NumToCreate - oldNumToCreate);
 			MapCoords interpolated;
-			interpolated.SetWholeX(FloatToInt((LastPos.WholeX() - oldPos.WholeX()) * t) + oldPos.WholeX());
-			interpolated.SetWholeZ(FloatToInt((LastPos.WholeZ() - oldPos.WholeZ()) * t) + oldPos.WholeZ());
-			interpolated.SetAltitude(oldPos.altitude + (LastPos.altitude - oldPos.altitude) * t);
+			InterpolatePosition(oldPos, LastPos, t, &interpolated);
 			MapCoords pos = interpolated;
 			if (NumCreated != 0)
 			{
@@ -417,10 +426,7 @@ void SpellFlockFlying::Draw()
 	if (PSys != NULL)
 	{
 		int elapsed = LH3DTech::g_game_time_inc;
-		if (elapsed <= 1)
-		{
-			elapsed = 1;
-		}
+		elapsed = max(elapsed, 1);
 		PSys->SetMagnitude(GGame::g_game->MyInterface()->GetRenderHand()->GetDistanceScale());
 		if (PSys->Process(PSysProcessInfo(), elapsed) == 5)
 		{
@@ -464,7 +470,11 @@ uint32_t SpellFlockGround::Process()
 		}
 	}
 	GMagicFlockGroundInfo* info = (GMagicFlockGroundInfo*)GetMagicInfo();
+#ifdef VERSION_BW1WCI
+	if (NumCreated < GetNumberToCreate() && FlockGroup != NULL && FlockGroup->IsAvailable())
+#else
 	if (NumCreated < GetNumberToCreate())
+#endif
 	{
 		float oldNumToCreate = NumToCreate;
 		NumToCreate += GetNumToEmitPerSecond() * GGameInfo::Info.MillisecondsPerGameTurn * 0.001f;
@@ -476,9 +486,7 @@ uint32_t SpellFlockGround::Process()
 			const GAnimalInfo* animalInfo = &GAnimalInfo::GetInfo()[ANIMAL_INFO_SPELL_WOLF];
 			float              t = (NumCreated - oldNumToCreate) / (NumToCreate - oldNumToCreate);
 			MapCoords          interpolated;
-			interpolated.SetWholeX(FloatToInt((LastPos.WholeX() - oldPos.WholeX()) * t) + oldPos.WholeX());
-			interpolated.SetWholeZ(FloatToInt((LastPos.WholeZ() - oldPos.WholeZ()) * t) + oldPos.WholeZ());
-			interpolated.SetAltitude(oldPos.altitude + (LastPos.altitude - oldPos.altitude) * t);
+			InterpolatePosition(oldPos, LastPos, t, &interpolated);
 			MapCoords pos = interpolated;
 			pos.SetAltitude(0.0f);
 			if (NumCreated != 0)
