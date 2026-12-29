@@ -109,11 +109,11 @@ uint8_t Villager::ReactToCreaturePriority(Reaction* reaction, Reaction* current_
 					break;
 				}
 				VILLAGER_STATES state = (VILLAGER_STATES)GetFinalState();
-				int             desireType = GVillagerStateTableInfo::Infos[state].TownDesireType;
+				int             desireType = GVillagerStateTableInfo::Info[state].TownDesireType;
 				if (desireType >= TOWN_DESIRE_INFO_FIRST && desireType < TOWN_DESIRE_INFO_LAST &&
 				    (town->desire.RawDesire[desireType] + town->desire.DesireBoost[desireType] +
 				     town->desire.DesireCheat[desireType]) *
-				            GVillagerStateTableInfo::Infos[state].TownDesireAmount >
+				            GVillagerStateTableInfo::Info[state].TownDesireAmount >
 				        0.0f)
 				{
 					break;

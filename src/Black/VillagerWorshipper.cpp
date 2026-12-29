@@ -291,7 +291,7 @@ bool32_t Villager::ExitAtWorshipSite(unsigned char state)
 bool32_t Villager::ExitGetFoodAtWorship(unsigned char state)
 {
 	if (!IsStateExitFunctionSameAs((VILLAGER_STATES)state) &&
-	    GVillagerStateTableInfo::Infos[state].IsWorshipState == false)
+	    GVillagerStateTableInfo::Info[state].IsWorshipState == false)
 		RemoveVillagerFromWorshipSite();
 	return true;
 }

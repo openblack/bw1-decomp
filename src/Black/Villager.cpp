@@ -393,12 +393,12 @@ ANIM_LIST Villager::GetAnimId()
 	{
 		return (ANIM_LIST)(this->*GetAnimationFn(action.GetState(LIVING_ACTION_INDEX_TOP)))();
 	}
-	return (ANIM_LIST)GVillagerStateTableInfo::Infos[action.GetState(LIVING_ACTION_INDEX_TOP)].Anim;
+	return (ANIM_LIST)GVillagerStateTableInfo::Info[action.GetState(LIVING_ACTION_INDEX_TOP)].Anim;
 }
 
 inline GVillagerStateTableInfo* Villager::GetStateInfo(uint32_t state)
 {
-	return &GVillagerStateTableInfo::Infos[state];
+	return &GVillagerStateTableInfo::Info[state];
 }
 
 void Villager::SetStateCarriedObject()
@@ -833,7 +833,7 @@ void Villager::DebugText(bool32_t drawing)
 		uint8_t state = GetFinalState();
 		if (state < VILLAGER_STATE_LAST_STATE)
 		{
-			sprintf(stateName, "%s", GVillagerStateTableInfo::Infos[state].name);
+			sprintf(stateName, "%s", GVillagerStateTableInfo::Info[state].name);
 			sprintf(text, "Life=%f, food=%f[%d],%s (%d) Age=%d, f%dw%dr%d, Ptr=%p ", GetLife(), food,
 			        GetGameTurnLastChecked(), stateName, TurnsUntilNextStateChange, GetAge(),
 			        (uint16_t)ResourceHeld[RESOURCE_TYPE_FOOD], (uint16_t)ResourceHeld[RESOURCE_TYPE_WOOD], this);
@@ -1438,7 +1438,7 @@ Citadel* Villager::GetCitadel()
 uint8_t Villager::GetFinalState() const
 {
 	uint8_t state = action.states[LIVING_ACTION_INDEX_TOP];
-	if (!GVillagerStateTableInfo::Infos[state].isFinalState)
+	if (!GVillagerStateTableInfo::Info[state].isFinalState)
 	{
 		state = action.states[LIVING_ACTION_INDEX_FINAL];
 	}
@@ -1448,7 +1448,7 @@ uint8_t Villager::GetFinalState() const
 void Villager::ResetStateAfterReacting()
 {
 	PopFromPrevious();
-	if (GVillagerStateTableInfo::Infos[GetFinalState() & VILLAGER_STATE_LAST_STATE].isReactiveState)
+	if (GVillagerStateTableInfo::Info[GetFinalState() & VILLAGER_STATE_LAST_STATE].isReactiveState)
 	{
 		SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
 	}
@@ -1497,12 +1497,12 @@ StoragePit* Villager::GetStoragePit()
 
 VILLAGER_STATES Villager::GetVillagerAvailableState()
 {
-	return (VILLAGER_STATES)GVillagerStateTableInfo::Infos[GetFinalState() & 0xff].AvailableState;
+	return (VILLAGER_STATES)GVillagerStateTableInfo::Info[GetFinalState() & 0xff].AvailableState;
 }
 
 bool32_t Villager::IsCanBeCalledToDinner()
 {
-	return GVillagerStateTableInfo::Infos[GetFinalState()].CanBeCalledToDinner;
+	return GVillagerStateTableInfo::Info[GetFinalState()].CanBeCalledToDinner;
 }
 
 void Villager::ArriveHome()
@@ -1566,7 +1566,7 @@ int Villager::SetCurrentAndDestinationState(uint8_t current, uint8_t destination
 uint32_t Villager::CanPauseForASecond(uint8_t state)
 {
 	if (action.states[LIVING_ACTION_INDEX_TOP] != VILLAGER_STATE_PAUSE_FOR_A_SECOND &&
-	    GVillagerStateTableInfo::Infos[state].CanPauseForASecond != false &&
+	    GVillagerStateTableInfo::Info[state].CanPauseForASecond != false &&
 	    !(((GameThingWithPos*)this)->Flags & GAME_THING_WITH_POS_FLAG_CONTROLLED_BY_SCRIPT))
 	{
 		return 1;
@@ -1713,7 +1713,7 @@ bool32_t Villager::IsStateExitFunctionSameAs(unsigned long state) const
 {
 	if (VillagerStateTableEntry::StateTable[GetFinalState()].ExitState !=
 	        VillagerStateTableEntry::StateTable[state].ExitState &&
-	    GVillagerStateTableInfo::Infos[state].isFinalState)
+	    GVillagerStateTableInfo::Info[state].isFinalState)
 	{
 		return false;
 	}
@@ -1722,12 +1722,12 @@ bool32_t Villager::IsStateExitFunctionSameAs(unsigned long state) const
 
 bool32_t Villager::IsReactiveState(unsigned long state)
 {
-	return GVillagerStateTableInfo::Infos[state].isReactiveState != 0;
+	return GVillagerStateTableInfo::Info[state].isReactiveState != 0;
 }
 
 char* Villager::GetStateText()
 {
-	return GVillagerStateTableInfo::Infos[GetFinalState()].name;
+	return GVillagerStateTableInfo::Info[GetFinalState()].name;
 }
 
 bool32_t Villager::IsHungry()
@@ -1780,7 +1780,7 @@ bool32_t Villager::MakeVillagerFaceObject(Object* object)
 bool32_t Villager::ExitReaction(uint8_t state)
 {
 	circle_hug_info.Reset(this);
-	if (!GVillagerStateTableInfo::Infos[state].isReactiveState)
+	if (!GVillagerStateTableInfo::Info[state].isReactiveState)
 	{
 		StopReacting();
 	}
@@ -2206,10 +2206,10 @@ void Villager::AdjustTownModifier(VILLAGER_STATES state, bool32_t add)
 	Town* town = GetTown();
 	if (town != NULL)
 	{
-		int desire = GVillagerStateTableInfo::Infos[state].TownDesireType;
+		int desire = GVillagerStateTableInfo::Info[state].TownDesireType;
 		if (desire != -1)
 		{
-			float amount = GVillagerStateTableInfo::Infos[state].TownDesireAmount;
+			float amount = GVillagerStateTableInfo::Info[state].TownDesireAmount;
 			float sign = add ? 1.0f : -1.0f;
 			town->desire.VillagerStateAmount[desire] += sign * amount;
 			float count = town->desire.VillagerStateCount[desire] + sign;
@@ -2236,17 +2236,17 @@ void Villager::AdjustTownModifier(VILLAGER_STATES state, bool32_t add)
 void Villager::SetState(uint32_t index, uint8_t state)
 {
 	if (index == LIVING_ACTION_INDEX_PREVIOUS &&
-	    GVillagerStateTableInfo::Infos[(uint8_t)state].isTransientState != false)
+	    GVillagerStateTableInfo::Info[(uint8_t)state].isTransientState != false)
 	{
 		return;
 	}
 	VILLAGER_STATES oldState = (VILLAGER_STATES)action.states[index];
 	VILLAGER_STATES newState = (VILLAGER_STATES)(uint8_t)state;
-	if (GVillagerStateTableInfo::Infos[oldState].isFinalState && oldState != VILLAGER_STATE_INVALID_STATE)
+	if (GVillagerStateTableInfo::Info[oldState].isFinalState && oldState != VILLAGER_STATE_INVALID_STATE)
 	{
 		AdjustTownModifier(oldState, false);
 	}
-	if (GVillagerStateTableInfo::Infos[newState].isFinalState && newState != VILLAGER_STATE_INVALID_STATE)
+	if (GVillagerStateTableInfo::Info[newState].isFinalState && newState != VILLAGER_STATE_INVALID_STATE)
 	{
 		AdjustTownModifier(newState, true);
 	}
@@ -2328,7 +2328,7 @@ void Villager::SetStateSpeed(uint8_t state)
 		else
 		{
 			float townNeeds = 1.0f;
-			int   baseSpeed = (&GetInfo()->speed)[GVillagerStateTableInfo::Infos[state].SpeedId];
+			int   baseSpeed = (&GetInfo()->speed)[GVillagerStateTableInfo::Info[state].SpeedId];
 			if (town != NULL)
 			{
 				float base = GetInfo()->BaseForTownNeedsSpeedMod;
@@ -2491,12 +2491,12 @@ MapCoords Villager::GetResourceDropoffPos(RESOURCE_TYPE resource_type)
 
 bool32_t Villager::IsFinalState(uint8_t state)
 {
-	return GVillagerStateTableInfo::Infos[state].isFinalState;
+	return GVillagerStateTableInfo::Info[state].isFinalState;
 }
 
 HELP_TEXT Villager::GetQueryFirstEnumText()
 {
-	HELP_TEXT text = GVillagerStateTableInfo::Infos[GetFinalState()].QueryHelpText;
+	HELP_TEXT text = GVillagerStateTableInfo::Info[GetFinalState()].QueryHelpText;
 	if (text != HELP_TEXT_NONE)
 	{
 		return text;
@@ -2522,7 +2522,7 @@ HELP_TEXT Villager::GetQueryFirstEnumText()
 
 HELP_TEXT Villager::GetQueryLastEnumText()
 {
-	HELP_TEXT text = GVillagerStateTableInfo::Infos[GetFinalState()].QueryHelpText;
+	HELP_TEXT text = GVillagerStateTableInfo::Info[GetFinalState()].QueryHelpText;
 	if (text == HELP_TEXT_NONE)
 	{
 		if (IsDisciple())
@@ -2543,9 +2543,9 @@ HELP_TEXT Villager::GetQueryLastEnumText()
 		}
 		return Object::GetQueryLastEnumText();
 	}
-	if (GVillagerStateTableInfo::Infos[GetFinalState()].QueryHelpText > (uint32_t)text)
+	if (GVillagerStateTableInfo::Info[GetFinalState()].QueryHelpText > (uint32_t)text)
 	{
-		return GVillagerStateTableInfo::Infos[action.states[LIVING_ACTION_INDEX_TOP]].QueryHelpText;
+		return GVillagerStateTableInfo::Info[action.states[LIVING_ACTION_INDEX_TOP]].QueryHelpText;
 	}
 	return text;
 }
@@ -3311,7 +3311,7 @@ int Villager::CallIntoAnimationFunction(uint8_t state)
 
 int Villager::CallOutofAnimationFunction(uint8_t state)
 {
-	if (GVillagerStateTableInfo::Infos[state].SkipOutofAnimation == false)
+	if (GVillagerStateTableInfo::Info[state].SkipOutofAnimation == false)
 	{
 		uint32_t (Villager::*transition)(bool32_t, uint8_t) =
 			VillagerStateTableEntry::StateTable[action.states[LIVING_ACTION_INDEX_TOP]].TransitionAnimation;
@@ -3550,6 +3550,6 @@ void Villager::FindChildrenAndOrphanThem()
 #ifndef VERSION_BW1W100
 bool32_t Villager::IsMovingForAnimation()
 {
-	return GVillagerStateTableInfo::Infos[action.states[LIVING_ACTION_INDEX_TOP]].isMovingForAnimation;
+	return GVillagerStateTableInfo::Info[action.states[LIVING_ACTION_INDEX_TOP]].isMovingForAnimation;
 }
 #endif

@@ -247,7 +247,7 @@ bool32_t Object::CanBeInspectedByCreature(Creature* creature)
 
 bool32_t Villager::IsDoingSomethingInteresting(Creature* creature)
 {
-	CREATURE_ACTION_KNOWN_ABOUT knownAbout = GVillagerStateTableInfo::Infos[GetTopState()].ActionKnownAbout;
+	CREATURE_ACTION_KNOWN_ABOUT knownAbout = GVillagerStateTableInfo::Info[GetTopState()].ActionKnownAbout;
 	if (knownAbout != CREATURE_ACTION_KNOWN_ABOUT_NONE &&
 	    !creature->mind->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_NORMAL, knownAbout))
 	{
