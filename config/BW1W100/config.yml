@@ -213,6 +213,7 @@ block_relocations:
 # MeshLodInfo's triangle tables (LH3DIsland) hold pairs of vertex indices that read as code addresses.
   - source: 0x00B59374
     end: 0x00B59D34
+  - source: 0x00B5AA84
 
 # LHSelfMod's code templates: bit masks and instruction bytes that read as addresses.
   - source: 0x00EE00B4
