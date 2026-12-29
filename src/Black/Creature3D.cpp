@@ -21,6 +21,7 @@
 #include <Lionhead/LH3DLib/development/LH3DWetFeet.h>       /* For LH3DWetFeet */
 #include <Lionhead/LH3DLib/development/RPlan.h>             /* For RPlan */
 #include <Lionhead/LH3DLib/development/Route.h>             /* For Route */
+#include <Lionhead/LH3DLib/development/TShadowInfo.h>       /* For TShadowInfo */
 #include <Lionhead/LHLog/ver4.0/LHDebugStack.h>             /* For GetCurrentStackString */
 
 #include "ColourConstants.h"        /* For White */
@@ -244,7 +245,7 @@ LH3DCreature::LH3DCreature(LH3DCreature& other, const LHPoint& pos, void* param_
 	DynamicShadow->CreateDynamicShadow();
 	if (DynamicShadow->GetShadowInfo())
 	{
-		((uint32_t*)DynamicShadow->GetShadowInfo())[15] = 0;
+		DynamicShadow->GetShadowInfo()->Color = 0;
 	}
 	Damage = NEW(474) LH3DCreatureDamage;
 	*Damage = *other.Damage;
@@ -281,7 +282,7 @@ LH3DCreature::LH3DCreature(Creature* creature, const LHPoint& pos, void* param_3
 	DynamicShadow->CreateDynamicShadow();
 	if (DynamicShadow->GetShadowInfo())
 	{
-		((uint32_t*)DynamicShadow->GetShadowInfo())[15] = 0;
+		DynamicShadow->GetShadowInfo()->Color = 0;
 	}
 	Damage = NEW(511) LH3DCreatureDamage;
 	TurnAnim = NULL;
@@ -4938,7 +4939,7 @@ void LH3DCreature::AttemptAttack(long action, float param_2)
 				{
 					LHPoint impact;
 					LHPoint normal;
-					if (boite->GetImpactPoint(FightCreature->GetMesh(), sample, dir, impact, normal))
+					if (boite->GetNearestImpactPoint(FightCreature->GetMesh(), sample, dir, impact, normal))
 					{
 						float distance = (impact - attackPos).DotProductInline(dir);
 						distances[i] = min(distances[i], distance);
@@ -5181,7 +5182,7 @@ void LH3DCreature::DoFightActionAction()
 						LHPoint dir = end - anus;
 						LHPoint impact;
 						LHPoint normal;
-						if (boite->GetImpactPoint(FightCreature->GetMesh(), anus, dir, impact, normal))
+						if (boite->GetNearestImpactPoint(FightCreature->GetMesh(), anus, dir, impact, normal))
 						{
 							LHPoint toImpact = impact - anus;
 							float   length = dir.Normalize();

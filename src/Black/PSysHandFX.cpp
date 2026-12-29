@@ -293,7 +293,7 @@ void PHandFX::Draw(float time)
 				GlowScroll = fmodf(scroll, wrap);
 			}
 		}
-		else if (GlowScrollSpeed < 0.0f)
+		else if (scroll < 0.0f)
 		{
 			GlowScroll = fmodf(scroll, wrap) + wrap;
 		}

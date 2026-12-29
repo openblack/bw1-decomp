@@ -2386,11 +2386,11 @@ void CameraModeNew3::Update()
 		Global_00c5b0c4 -= MouseDelta.y * RotateMouseFactor;
 		if (!Global_00c5b0b8)
 		{
-			MousePos1 = MousePosCurrent;
+			RotateAroundMousePos = MousePosCurrent;
 		}
 		else
 		{
-			MousePosCurrent = MousePos1;
+			MousePosCurrent = RotateAroundMousePos;
 		}
 	}
 
@@ -2532,7 +2532,7 @@ void CameraModeNew3::Update()
 	MouseHitPoint.y = LH3DIsland::GetAltitude(MouseHitPoint);
 	ScreenCentreHitPoint.y = LH3DIsland::GetAltitude(ScreenCentreHitPoint);
 
-	if (ElapsedTime > FlyTime * 3.0f)
+	if (ElapsedTime > FlyAccelerateTime * 3.0f)
 	{
 		if (WantToQuitFight(originDest, ScreenCentreHitPoint, 0.75f) && (MouseButtons & CAMERA_MODE_MOUSE_STATUS_LEFT))
 		{
@@ -2653,7 +2653,7 @@ void CameraModeNew3::Update()
 		float pitch;
 		GCamera::GetHeadingAndPitchFromPoints(originDest, Heading0x12c, &heading, &pitch);
 		Global_00c5b0c4 = (CameraHelp::AutoPitch - pitch) * 0.2f;
-		if (fabs(Global_00c5b0c4) > 0.01)
+		if (fabs(Global_00c5b0c4) > 0.01f)
 		{
 			Global_00c5b0c4 = (Global_00c5b0c4 > -dt ? min(Global_00c5b0c4, dt) : -dt) * -150.0f;
 			autoPitched = true;
@@ -2804,7 +2804,7 @@ void CameraModeNew3::Update()
 			float turn = Global_00c5b0c8 * PI_F;
 			yaw += turn / LHSys.screen.width;
 			Yaw0 += turn / LHSys.screen.width;
-			if (fabs(Global_00c5b0c8) > 0.01)
+			if (fabs(Global_00c5b0c8) > 0.01f)
 			{
 				CameraHelp::CameraHelpCallback(CameraHelpReason_Rotate, originDest, helpFlags);
 				if (Global_00c5b0c8 > 0.0f)
@@ -3230,12 +3230,12 @@ void CameraModeNew3::Update()
 							float t = 1.0f;
 							if (fabs(path.x) > fabs(path.z))
 							{
-								if (fabs(path.x) > 0.0001)
+								if (fabs(path.x) > 0.0001f)
 								{
 									t = hitPoint.x / path.x - margin;
 								}
 							}
-							else if (fabs(path.z) > 0.0001)
+							else if (fabs(path.z) > 0.0001f)
 							{
 								t = hitPoint.z / path.z - margin;
 							}
@@ -3336,12 +3336,12 @@ void CameraModeNew3::Update()
 					}
 					else if (originDistance > FlyDistanceMedium * 1.5f)
 					{
-						ElapsedTime = FlyTime * 0.5f;
+						ElapsedTime = FlyAccelerateTime * 0.5f;
 						flyDistance = FlyDistanceMedium;
 					}
 					else
 					{
-						ElapsedTime = FlyTime * 0.5f;
+						ElapsedTime = FlyAccelerateTime * 0.5f;
 						flyDistance = originDistance > FlyDistanceNear * 1.5f ? FlyDistanceNear : FlyDistanceClose;
 					}
 					if (local_4b)
@@ -3414,7 +3414,7 @@ void CameraModeNew3::Update()
 		float   fightYaw = Yaw0;
 		LHPoint direction = creature2->position - creature1->position;
 		float   heading = field_0x210.GetCurrentValue();
-		if (fabs(direction.x) > 0.01 || fabs(direction.z) > 0.01)
+		if (fabs(direction.x) > 0.01f || fabs(direction.z) > 0.01f)
 		{
 			heading = heading_from_direction_vector(direction);
 		}
@@ -3561,7 +3561,7 @@ void CameraModeNew3::Update()
 				LHPoint offset = originDest - exclusion->pos;
 				if (exclusion->type == EXCLUSIONTYPE_CYLINDER)
 				{
-					float flatDistance = max(sqrt(offset.z * offset.z + offset.x * offset.x), 0.01);
+					float flatDistance = max(sqrt(offset.z * offset.z + offset.x * offset.x), 0.01f);
 					float scale = (CameraExclusion::Margin + exclusion->Radius) / flatDistance;
 					offset.x *= scale;
 					offset.z *= scale;
@@ -3649,7 +3649,7 @@ void CameraModeNew3::Update()
 					float   s = sin(angle) * radius;
 					float   c = cos(angle) * radius;
 					LHPoint candidate =
-						closest + LHPoint(s * toClosest.x + c * toClosest.z, 0.0f, s * -toClosest.z + c * toClosest.x);
+						closest + LHPoint(s * -toClosest.z + c * toClosest.x, 0.0f, s * toClosest.x + c * toClosest.z);
 					if (CameraExclusion::InsideInclusion(candidate, direction, NULL, NULL) == true)
 					{
 						closest = candidate;
@@ -3714,7 +3714,7 @@ void CameraModeNew3::Update()
 	{
 		float   over = originDest.y - maxAltitude;
 		LHPoint direction = focusDest - originDest;
-		if (fabs(direction.y) > 0.01)
+		if (fabs(direction.y) > 0.01f)
 		{
 			direction.Mul(-over / direction.y);
 			originDest += direction;

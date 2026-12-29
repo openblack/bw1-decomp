@@ -187,7 +187,7 @@ void FireFly::FindLightToMillAt(const MapCoords& pos, MapCoords* result)
 	else
 	{
 		*result = pos;
-		result->SetMetersX(result->MetersX() + 30.0f);
+		result->SetMetersX(result->MetersX() + 15.0f);
 		result->SetAltitude(4.0f);
 	}
 }
@@ -274,7 +274,7 @@ void FireFly::FindPlaceToHide(const MapCoords& pos, MapCoords* result)
 	else
 	{
 		*result = pos;
-		result->SetMetersX(result->MetersX() + 30.0f);
+		result->SetMetersX(result->MetersX() + 15.0f);
 		result->SetAltitude(0.0f);
 	}
 }
@@ -625,7 +625,7 @@ void FireFly::DrawAll() {}
 
 void FireFly::ProcessAll()
 {
-	if (GGameInfo::Info.GetVisualTime() > 6.0f && LH3DSky::Time2SkyType(GGameInfo::Info.GetVisualTime()) > 1.0)
+	if (GGameInfo::Info.GetVisualTime() > 12.0f && LH3DSky::Time2SkyType(GGameInfo::Info.GetVisualTime()) > 1.0)
 	{
 		if (FirstNight)
 		{
@@ -634,7 +634,7 @@ void FireFly::ProcessAll()
 		SendAllOut();
 		FirstNight = false;
 	}
-	else if (GGameInfo::Info.GetVisualTime() < 6.0f && LH3DSky::Time2SkyType(GGameInfo::Info.GetVisualTime()) < 1.0)
+	else if (GGameInfo::Info.GetVisualTime() < 12.0f && LH3DSky::Time2SkyType(GGameInfo::Info.GetVisualTime()) < 1.0)
 	{
 		SendAllHome();
 		FirstNight = true;

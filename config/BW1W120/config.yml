@@ -3520,6 +3520,16 @@ add_relocations:
     type: x86_abs32
     target: '_jinit_color_converter'
     addend: 0x19d
+# c_dfDIMouse's object table, which is in .text: the mouse axes' GUIDs (dtk does not scan data in .text).
+  - source: 0x008A5A90
+    type: x86_abs32
+    target: _GUID_XAxis
+  - source: 0x008A5AA0
+    type: x86_abs32
+    target: _GUID_YAxis
+  - source: 0x008A5AB0
+    type: x86_abs32
+    target: _GUID_ZAxis
 # istream::operator>>(unsigned long&) EH funclet: mov eax, <its exception-state table>.
   - source: 0x008A6591
     type: x86_abs32
