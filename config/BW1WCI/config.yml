@@ -176,6 +176,8 @@ block_relocations:
 
 # InterfaceAction: the 0x00FFFFFF immediate in GInterface::InterfaceActionSetLandscapeMovement read as addresses inside NewCols.
   - source: 0x005E767C
+# LoadBMPSymbol's BitBlt raster operation SRCCOPY 0xcc0020 is an immediate, not a pointer.
+  - source: 0x005F394D
 # JCMisc: the 0x00FFFFFF immediate in PetitNavire::PostDraw, AndyEye::Release read as addresses inside NewCols.
   - source: 0x005F6132
   - source: 0x005F7565
@@ -2030,6 +2032,155 @@ add_relocations:
     type: x86_abs32
     target: '?Table@GInterfaceMessageProcess@@2PAU1@A'
     addend: 0x20
+# Intro::Create's switch jump table follows a cmp/fmul/ja sequence that dtk does not trace, so neither the table
+# nor the case blocks it alone reaches get relocations.
+  - source: 0x005F4E87
+    type: x86_abs32
+    target: '?State@Intro@@2JA'
+  - source: 0x005F4E95
+    type: x86_abs32
+    target: '?FireBallPos@Intro@@2ULHPoint@@A'
+    addend: 0x4
+  - source: 0x005F4E9A
+    type: x86_abs32
+    target: '?FireBallPos@Intro@@2ULHPoint@@A'
+  - source: 0x005F4EA0
+    type: x86_abs32
+    target: '?FireBallPos@Intro@@2ULHPoint@@A'
+    addend: 0x8
+  - source: 0x005F4EA6
+    type: x86_abs32
+    target: '?grosse_merde_foc@@3ULHPoint@@A'
+    addend: 0x4
+  - source: 0x005F4EAC
+    type: x86_abs32
+    target: '?FireBall@Intro@@2PAVCheveauxDeFeu@@A'
+  - source: 0x005F4EB1
+    type: x86_abs32
+    target: '?grosse_merde_pos@@3ULHPoint@@A'
+  - source: 0x005F4EB7
+    type: x86_abs32
+    target: '?CameraFollowFireBall@Intro@@2HA'
+  - source: 0x005F4EC1
+    type: x86_abs32
+    target: '?g_b_grosse_merde@@3HA'
+  - source: 0x005F4ECA
+    type: x86_abs32
+    target: '?grosse_merde_foc@@3ULHPoint@@A'
+  - source: 0x005F4ED0
+    type: x86_abs32
+    target: '?grosse_merde_foc@@3ULHPoint@@A'
+    addend: 0x8
+  - source: 0x005F4EDF
+    type: x86_abs32
+    target: '?State@Intro@@2JA'
+  - source: 0x005F4EEF
+    type: x86_abs32
+    target: '?CameraFollowFireBall@Intro@@2HA'
+  - source: 0x005F4EF5
+    type: x86_abs32
+    target: '?g_b_grosse_merde@@3HA'
+  - source: 0x005F4EFF
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005F4F15
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005F4F27
+    type: x86_abs32
+    target: '??_C@_0BJ@GPMP@Data?2MISC?2hand_intro?4l3d?$AA@'
+  - source: 0x005F4F32
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005F4F3B
+    type: x86_abs32
+    target: '?HandMesh@Intro@@2PAULH3DMesh@@A'
+  - source: 0x005F4F4F
+    type: x86_abs32
+    target: '?HandAnim@Intro@@2PAULH3DAnim@@A'
+  - source: 0x005F4F5A
+    type: x86_abs32
+    target: '?HandAnim@Intro@@2PAULH3DAnim@@A'
+  - source: 0x005F4F5F
+    type: x86_abs32
+    target: '??_C@_0BJ@CCEB@Data?2MISC?2hand_intro?4anm?$AA@'
+  - source: 0x005F4F6A
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005F4F6F
+    type: x86_abs32
+    target: '?HandAnim@Intro@@2PAULH3DAnim@@A'
+  - source: 0x005F4F82
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005F4F92
+    type: x86_abs32
+    target: '?HandScale@Intro@@2MA'
+  - source: 0x005F4F98
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005F4FA5
+    type: x86_abs32
+    target: '?HandPos@Intro@@2ULHPoint@@A'
+  - source: 0x005F4FAE
+    type: x86_abs32
+    target: '?State@Intro@@2JA'
+  - source: 0x005F4FBD
+    type: x86_abs32
+    target: '?State@Intro@@2JA'
+  - source: 0x005F4FC9
+    type: x86_abs32
+    target: '?HandActivated@Intro@@2HA'
+  - source: 0x005F4FD5
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005F4FE8
+    type: x86_abs32
+    target: '?IntroActive@@3HA'
+  - source: 0x005F4FF7
+    type: x86_abs32
+    target: '?HandActivated@Intro@@2HA'
+  - source: 0x005F4FFC
+    type: x86_abs32
+    target: '?IntroActive@@3HA'
+  - source: 0x005F500B
+    type: x86_abs32
+    target: '??_C@_0BI@IIC@C?3?2dev?2black?2JCMisc?4cpp?$AA@'
+  - source: 0x005F5032
+    type: x86_abs32
+    target: '??_C@_0BI@IIC@C?3?2dev?2black?2JCMisc?4cpp?$AA@'
+  - source: 0x005F5054
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x36
+  - source: 0x005F5058
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0xC6
+  - source: 0x005F505C
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x11E
+  - source: 0x005F5060
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x13E
+  - source: 0x005F5064
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x1FB
+  - source: 0x005F5068
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x245
+  - source: 0x005F506C
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x26C
+  - source: 0x005F5070
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x28D
 # LHNetBase: references from code no function symbol covers.
   - source: 0x006027EE
     type: x86_abs32

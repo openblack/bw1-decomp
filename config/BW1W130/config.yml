@@ -210,6 +210,8 @@ block_relocations:
 
 # InterfaceAction: the 0x00FFFFFF immediate in GInterface::InterfaceActionSetLandscapeMovement read as addresses inside NewCols.
   - source: 0x005D59DC
+# LoadBMPSymbol's BitBlt raster operation SRCCOPY 0xcc0020 is an immediate, not a pointer.
+  - source: 0x005E1F9D
 # JCMisc: the 0x00FFFFFF immediate in PetitNavire::PostDraw read as addresses inside NewCols.
   - source: 0x005E430A
 # LandAlignement: the 0x00FF0000 and 0x00FFFFFF immediates in GLandAlignement::Close, CloudInSky::Draw,  read as addresses inside NewCols.
@@ -2283,6 +2285,148 @@ add_relocations:
     type: x86_abs32
     target: '?Table@GInterfaceMessageProcess@@2PAU1@A'
     addend: 0x20
+# Intro::Create's switch jump table follows a cmp/fmul/ja sequence that dtk does not trace, so neither the table
+# nor the case blocks it alone reaches get relocations.
+  - source: 0x005E34CE
+    type: x86_abs32
+    target: '?State@Intro@@2JA'
+  - source: 0x005E34DC
+    type: x86_abs32
+    target: '?FireBallPos@Intro@@2ULHPoint@@A'
+    addend: 0x4
+  - source: 0x005E34E1
+    type: x86_abs32
+    target: '?FireBallPos@Intro@@2ULHPoint@@A'
+  - source: 0x005E34E7
+    type: x86_abs32
+    target: '?FireBallPos@Intro@@2ULHPoint@@A'
+    addend: 0x8
+  - source: 0x005E34ED
+    type: x86_abs32
+    target: '?grosse_merde_foc@@3ULHPoint@@A'
+    addend: 0x4
+  - source: 0x005E34F3
+    type: x86_abs32
+    target: '?FireBall@Intro@@2PAVCheveauxDeFeu@@A'
+  - source: 0x005E34F8
+    type: x86_abs32
+    target: '?grosse_merde_pos@@3ULHPoint@@A'
+  - source: 0x005E34FE
+    type: x86_abs32
+    target: '?CameraFollowFireBall@Intro@@2HA'
+  - source: 0x005E3508
+    type: x86_abs32
+    target: '?g_b_grosse_merde@@3HA'
+  - source: 0x005E3511
+    type: x86_abs32
+    target: '?grosse_merde_foc@@3ULHPoint@@A'
+  - source: 0x005E3517
+    type: x86_abs32
+    target: '?grosse_merde_foc@@3ULHPoint@@A'
+    addend: 0x8
+  - source: 0x005E3526
+    type: x86_abs32
+    target: '?State@Intro@@2JA'
+  - source: 0x005E3536
+    type: x86_abs32
+    target: '?CameraFollowFireBall@Intro@@2HA'
+  - source: 0x005E353C
+    type: x86_abs32
+    target: '?g_b_grosse_merde@@3HA'
+  - source: 0x005E3546
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005E355C
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005E356E
+    type: x86_abs32
+    target: '??_C@_0BJ@GPMP@Data?2MISC?2hand_intro?4l3d?$AA@'
+  - source: 0x005E3579
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005E3582
+    type: x86_abs32
+    target: '?HandMesh@Intro@@2PAULH3DMesh@@A'
+  - source: 0x005E3596
+    type: x86_abs32
+    target: '?HandAnim@Intro@@2PAULH3DAnim@@A'
+  - source: 0x005E35A1
+    type: x86_abs32
+    target: '?HandAnim@Intro@@2PAULH3DAnim@@A'
+  - source: 0x005E35A6
+    type: x86_abs32
+    target: '??_C@_0BJ@CCEB@Data?2MISC?2hand_intro?4anm?$AA@'
+  - source: 0x005E35B1
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005E35B6
+    type: x86_abs32
+    target: '?HandAnim@Intro@@2PAULH3DAnim@@A'
+  - source: 0x005E35C9
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005E35D9
+    type: x86_abs32
+    target: '?HandScale@Intro@@2MA'
+  - source: 0x005E35DF
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005E35EC
+    type: x86_abs32
+    target: '?HandPos@Intro@@2ULHPoint@@A'
+  - source: 0x005E35F5
+    type: x86_abs32
+    target: '?State@Intro@@2JA'
+  - source: 0x005E3604
+    type: x86_abs32
+    target: '?State@Intro@@2JA'
+  - source: 0x005E360C
+    type: x86_abs32
+    target: '?HandActivated@Intro@@2HA'
+  - source: 0x005E3618
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005E362B
+    type: x86_abs32
+    target: '?IntroActive@@3HA'
+  - source: 0x005E363A
+    type: x86_abs32
+    target: '?HandActivated@Intro@@2HA'
+  - source: 0x005E363F
+    type: x86_abs32
+    target: '?IntroActive@@3HA'
+  - source: 0x005E364E
+    type: x86_abs32
+    target: '??_C@_0CC@GCFC@D?3?2Work?2Games?2dd?2Black?2JCMisc?4cp@'
+  - source: 0x005E3670
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x2E
+  - source: 0x005E3674
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0xBD
+  - source: 0x005E3678
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x115
+  - source: 0x005E367C
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x25A
+  - source: 0x005E3680
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x135
+  - source: 0x005E3684
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x1F2
+  - source: 0x005E3688
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x238
 # Landscape.cpp: GLandscape::Open clears LH3DIsland::g_index_block up to its end, and GLandscape::Draw's two loops
 # over GWater::g_circle stop at its end (the first one tests the Flags member of each entry).
   - source: 0x005E8EB8
