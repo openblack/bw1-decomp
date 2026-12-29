@@ -27,11 +27,11 @@ Supported versions:
 - [![BW1W130 Progress]](https://decomp.dev/openblack/bw1-decomp/BW1W130) — Windows v1.30 (PE/COFF, MSVC 6.0 SP5)
 - [![BW1WCI Progress]](https://decomp.dev/openblack/bw1-decomp/BW1WCI) — Windows Creature Isle (PE/COFF, MSVC 6.0 SP5)
 
-[BW1W100 Progress]: https://decomp.dev/openblack/bw1-decomp/BW1W100.svg?mode=shield&measure=code&label=BW1W100
-[BW1W110 Progress]: https://decomp.dev/openblack/bw1-decomp/BW1W110.svg?mode=shield&measure=code&label=BW1W110
-[BW1W120 Progress]: https://decomp.dev/openblack/bw1-decomp/BW1W120.svg?mode=shield&measure=code&label=BW1W120
-[BW1W130 Progress]: https://decomp.dev/openblack/bw1-decomp/BW1W130.svg?mode=shield&measure=code&label=BW1W130
-[BW1WCI Progress]: https://decomp.dev/openblack/bw1-decomp/BW1WCI.svg?mode=shield&measure=code&label=BW1WCI
+[BW1W100 Progress]: https://decomp.dev/openblack/bw1-decomp/BW1W100.svg?mode=shield&measure=complete_code_percent&label=BW1W100
+[BW1W110 Progress]: https://decomp.dev/openblack/bw1-decomp/BW1W110.svg?mode=shield&measure=complete_code_percent&label=BW1W110
+[BW1W120 Progress]: https://decomp.dev/openblack/bw1-decomp/BW1W120.svg?mode=shield&measure=complete_code_percent&label=BW1W120
+[BW1W130 Progress]: https://decomp.dev/openblack/bw1-decomp/BW1W130.svg?mode=shield&measure=complete_code_percent&label=BW1W130
+[BW1WCI Progress]: https://decomp.dev/openblack/bw1-decomp/BW1WCI.svg?mode=shield&measure=complete_code_percent&label=BW1WCI
 
 Documentation
 -------------
