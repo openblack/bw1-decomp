@@ -3148,7 +3148,7 @@ Black/TownCentre.cpp:
 	.rdata      start:0x00989FE4 end:0x00989FF8
 	.rdata$r    start:0x009A98A8 end:0x009A98F4
 	.CRT$XCU    start:0x009B71E0 end:0x009B71E4 align:4
-	.data       start:0x00C11CE8 end:0x00C11D2C
+	.data       start:0x00C11CE8 end:0x00C11D2B
 	.bss        start:0x00D915F0 end:0x00D915FC
 
 Black/TownDesire.cpp:
