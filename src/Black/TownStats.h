@@ -35,7 +35,7 @@ public:
 	int      MaxVillagersInAbodes;
 	uint32_t RecentDeaths;
 	uint32_t NumChildrenAdded;
-	uint32_t MaxChildrenInAbodes;
+	int      MaxChildrenInAbodes;
 	int      NumAbodesAdded;
 	int      NumWonders;
 	uint32_t VillagerSpaceLeftInAbodes;

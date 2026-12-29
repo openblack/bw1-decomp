@@ -304,7 +304,7 @@ public:
 
 	// BW1W120 inlined BW1M119 inlined
 	inline GTownInfo* GetInfo() const { return (GTownInfo*)info.Get(); }
-	// BW1W120 00747cb0 BW1M119 010732b0
+	// BW1W120 inlined BW1M119 010732b0
 	uint32_t GetPopulation() const { return stats.NumChildren + stats.NumAdults; }
 	// BW1W120 inlined BW1M119 015594a0
 	Totem* GetTotem() { return totem.Get(); }
@@ -739,7 +739,7 @@ public:
 	// BW1W120 007437f0 BW1M119 01073a90
 	void UpdateAttitudeToCreature();
 	// BW1W120 00747380 BW1M119 01058050
-	uint32_t Process();
+	void Process();
 	// BW1W120 007477a0 BW1M119 01069cb0
 	void ProcessTownEmergency();
 	// BW1W120 00747970 BW1M119 0106fb40
@@ -833,7 +833,19 @@ public:
 	// BW1W120 007489d0 BW1M119 0102c4b0
 	void DrawTownArtifacts();
 	// BW1W120 007479e0 BW1M119 010305f0
-	float CalculateInfluence(const MapCoords& pos, int param_2);
+	float CalculateInfluence(const MapCoords& pos, int unused);
+	// BW1W120 00747a20 BW1M119 null
+	float CalculateInfluence(float distance, int unused);
+	// BW1W120 00747b00 BW1M119 inlined
+	uint32_t CalculateActualAmountOfWood();
+	// BW1W120 00747cb0 BW1M119 null
+	uint32_t CalculateActualPopulation();
+	// BW1W120 00747cc0 BW1M119 null
+	uint32_t CalculateDesiredPopulation();
+	// BW1W120 00748600 BW1M119 null
+	float CalculateChildCrowding();
+	// BW1W120 007489f0 BW1M119 inlined
+	void SendNeededWorshipers();
 };
 
 #endif /* BW1_DECOMP_TOWN_INCLUDED_H */

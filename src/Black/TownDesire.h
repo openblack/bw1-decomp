@@ -65,6 +65,8 @@ public:
 	TownDesire();
 
 	// Non-virtual methods
+	// BW1W120 00745780 BW1M119 inlined
+	void SetToZero();
 	// BW1W120 00745ca0 BW1M119 010613c0
 	void ProcessDesire(unsigned long desire);
 
@@ -101,6 +103,24 @@ public:
 	float CalculateAverageTownNeeds();
 	// BW1W120 00745ea0 BW1M119 01567770
 	TOWN_DESIRE_INFO GetMostSignificantRawDesire(float minimum);
+	// BW1W120 00745e80 BW1M119 null
+	TOWN_DESIRE_INFO GetMostSignificantDesire(float minimum);
+	// BW1W120 00745ec0 BW1M119 null
+	void ShowDebugText(char* text);
+	// BW1W120 00745fa0 BW1M119 null
+	bool32_t IsAnyDesireShowing();
+	// BW1W120 007461e0 BW1M119 null
+	GTownDesireInfo* GetMostSignificantBirthDesire(float minimum);
+	// BW1W120 00746220 BW1M119 null
+	GTownDesireInfo* GetOtherBirthDesire(VILLAGER_BASIC_INFO excluded);
+	// BW1W120 007465f0 BW1M119 null
+	float GetBeliefChange(unsigned long desire);
+	// BW1W120 007466b0 BW1M119 null
+	int IsVillagerJob(unsigned long desire);
+	// BW1W120 007468c0 BW1M119 null
+	bool32_t HasWorshipSiteSlot(unsigned long desire);
+	// BW1W120 007468e0 BW1M119 null
+	TOWN_DESIRE_INFO GetMostSignificantWorshipSiteDesire(float& amount);
 
 	// Static methods
 
@@ -114,5 +134,27 @@ public:
 	// BW1W120 007464f0 BW1M119 0108c210
 	float GetTemporaryDesireVillagerModification(TOWN_DESIRE_INFO desire);
 };
+
+static_assert(sizeof(TownDesire) == 0x564, "TownDesire size is incorrect");
+static_assert(offsetof(TownDesire, RawDesire) == 0x168, "TownDesire::RawDesire offset is incorrect");
+static_assert(offsetof(TownDesire, sorts) == 0x278, "TownDesire::sorts offset is incorrect");
+static_assert(offsetof(TownDesire, sorts2) == 0x344, "TownDesire::sorts2 offset is incorrect");
+static_assert(offsetof(TownDesire, AlignmentChangeCount) == 0x410,
+              "TownDesire::AlignmentChangeCount offset is incorrect");
+static_assert(offsetof(TownDesire, VillagerStateAmount) == 0x4dc,
+              "TownDesire::VillagerStateAmount offset is incorrect");
+
+#ifndef VERSION_BW1W100
+// BW1W120 007465b0 BW1M119 null
+TOWN_DESIRE_INFO& operator++(TOWN_DESIRE_INFO& desire);
+// BW1W120 007465c0 BW1M119 null
+TOWN_DESIRE_INFO& operator++(TOWN_DESIRE_INFO& desire, int);
+#endif
+
+// BW1W120 inlined BW1M119 inlined
+inline float GetTotalRawDesire(TownDesire& desire, TOWN_DESIRE_INFO type)
+{
+	return desire.RawDesire[type] + desire.DesireBoost[type] + desire.DesireCheat[type];
+}
 
 #endif /* BW1_DECOMP_TOWN_DESIRE_INCLUDED_H */
