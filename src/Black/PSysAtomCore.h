@@ -75,8 +75,6 @@ public:
 	// BW1W120 00674830 BW1M119 013eaf30
 	AtomCollection();
 
-	// Static methods
-
 	// BW1W120 00674820 BW1M119 013eb040
 	static void OnClearMap();
 
@@ -228,6 +226,8 @@ public:
 
 	// BW1W120 006737f0 BW1M119 01080a00
 	static AtomCore* Create();
+	// BW1W120 006737e0 BW1M119 013ed4c0
+	static void OnClearMap();
 
 	// Non-virtual methods
 

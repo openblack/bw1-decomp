@@ -8,6 +8,8 @@
 
 #include "PSysBase.h" /* For struct PSysBase */
 
+#define PSYS_INTRO_VIDEO_PATH "data\\intro.bik"
+
 // Forward Declares
 
 class Base;

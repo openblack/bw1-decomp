@@ -80,6 +80,8 @@ public:
 
 	// BW1W120 00672c10 BW1M119 013e5670
 	PSysManager();
+	// BW1W120 00672ce0 BW1M119 01008520
+	PSysManager(const PSysFileData& file_data);
 
 	// Static methods
 
