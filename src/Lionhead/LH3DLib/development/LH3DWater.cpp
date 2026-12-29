@@ -60,6 +60,7 @@ static float g_far_water = 14000.0f;
 static float g_near_water = 7000.0f;
 static int   g_water_alpha = 80;
 #ifdef VERSION_BW1WCI
+// BW1WCI 00cacecc BW1MCI119 null
 static float g_wave_speed = 20.0f;
 #endif
 
@@ -272,6 +273,7 @@ void __fastcall LH3DWater::DrawSea(LH3DMaterial* material)
 {
 	static int wave = 0;
 #ifdef VERSION_BW1WCI
+	// BW1WCI 0102ddf8 BW1MCI119 null
 	static float waveTime = 0.0f;
 #endif
 	LHPoint look;
