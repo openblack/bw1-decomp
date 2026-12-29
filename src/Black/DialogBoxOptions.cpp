@@ -47,16 +47,16 @@
 #endif
 
 #if defined(VERSION_BW1W130)
-// BW1W120 null BW1M119 null
+// BW1W130 00f061e4 BW1M119 null
 extern bool32_t GloveInstalled;
-// BW1W120 null BW1M119 null
+// BW1W130 00d82984 BW1M119 null
 extern bool32_t HelpTextReloadPending;
-// BW1W120 null BW1M119 null
+// BW1W130 00dc53f8 BW1M119 null
 extern int nP5ClickSensorLevel;
 
-// BW1W120 null BW1M119 null
+// BW1W130 006400a0 BW1M119 null
 void P5Bend_SetClickSensitivityLevel(unsigned char level);
-// BW1W120 null BW1M119 null
+// BW1W130 00640340 BW1M119 null
 void P5Motion_SetAcceleration(int level);
 #endif
 

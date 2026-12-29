@@ -116,13 +116,13 @@ public:
 	// BW1W120 005140b0 BW1M119 inlined
 	int GetToolTipRadio();
 #if defined(VERSION_BW1W130)
-	// BW1W120 null BW1M119 null
+	// BW1W130 005164f0 BW1M119 null
 	void SetAccelerationRadio(int level);
-	// BW1W120 null BW1M119 null
+	// BW1W130 00516600 BW1M119 null
 	int GetAccelerationRadio();
-	// BW1W120 null BW1M119 null
+	// BW1W130 00516560 BW1M119 null
 	void SetClickSensorRadio(int level);
-	// BW1W120 null BW1M119 null
+	// BW1W130 005165e0 BW1M119 null
 	int GetClickSensorRadio();
 #endif
 	// BW1W120 00514620 BW1M119 012b7740

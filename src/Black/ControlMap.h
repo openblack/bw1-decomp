@@ -68,7 +68,7 @@ struct ControlMap
 	// BW1W120 00470ab0 BW1M119 01092cf0
 	void ProcessActionsPerformed();
 #ifdef VERSION_BW1W130
-	// BW1W120 null BW1M119 null
+	// BW1W130 00472de0 BW1M119 null
 	static void UpdateDeltaPos();
 #endif
 	// BW1W120 00470af0 BW1M119 01073e00
