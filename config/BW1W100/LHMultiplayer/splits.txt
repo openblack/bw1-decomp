@@ -176,7 +176,7 @@ Lionhead/LHMultiplayer/ver4.0/LHPOP3.cpp:
 Lionhead/LHMultiplayer/ver4.0/LHSerial.cpp:
 	.text       start:0x1001BDC0 end:0x1001C0C0
 	.CRT$XCU    start:0x1006106C end:0x10061070 align:4
-	.data       start:0x100629AC end:0x100629BC
+	.data       start:0x100629AC end:0x100629BA
 	.bss        start:0x1006A52C end:0x1006A530
 
 Lionhead/LHMultiplayer/ver4.0/LHServerListener.cpp:
@@ -185,8 +185,8 @@ Lionhead/LHMultiplayer/ver4.0/LHServerListener.cpp:
 	.rdata      start:0x100506E8 end:0x10050740
 	.xdata$x    start:0x10052F98 end:0x10053018
 	.CRT$XCU    start:0x10061070 end:0x10061074 align:4
-	.data       start:0x100629BC end:0x100629C4
-	.bss        start:0x1006A530 end:0x1006A538
+	.data       start:0x100629BC end:0x100629C4 align:4
+	.bss        start:0x1006A530 end:0x1006A534
 
 Lionhead/LHMultiplayer/ver4.0/LHSession.cpp:
 	.text       start:0x1001C400 end:0x1001F2D0
@@ -194,7 +194,7 @@ Lionhead/LHMultiplayer/ver4.0/LHSession.cpp:
 	.xdata$x    start:0x10053018 end:0x10053188
 	.CRT$XCU    start:0x10061074 end:0x10061080 align:4
 	.data       start:0x100629C4 end:0x10062A18
-	.bss        start:0x1006A538 end:0x1006A558
+	.bss        start:0x1006A538 end:0x1006A558 align:8
 
 Lionhead/LHMultiplayer/ver4.0/LHSNMP.cpp:
 	.text       start:0x1001F2D0 end:0x1001FC70

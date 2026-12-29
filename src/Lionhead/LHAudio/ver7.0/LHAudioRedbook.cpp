@@ -2,7 +2,6 @@
 
 #define LH_REDBOOK_VOLUME_MAX       127
 #define LH_REDBOOK_VOLUME_UNKNOWN   (-1)
-#define LH_REDBOOK_VOLUME_SHIFT     9
 #define LH_REDBOOK_MIXER_VOLUME_MAX 0xffff
 #define LH_REDBOOK_VOLUME_SCALE     (LH_REDBOOK_MIXER_VOLUME_MAX / LH_REDBOOK_VOLUME_MAX)
 
@@ -86,7 +85,7 @@ bool32_t LH_AudioSystem::LHRedbookOpen()
 				if (RedbookMixerResult == MMSYSERR_NOERROR)
 				{
 					RedbookOriginalVolume = RedbookVolumeDetails.dwValue;
-					RedbookVolume = RedbookVolumeDetails.dwValue >> LH_REDBOOK_VOLUME_SHIFT;
+					RedbookVolume = RedbookVolumeDetails.dwValue >> 9;
 				}
 				else
 				{
