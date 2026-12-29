@@ -25,7 +25,7 @@
 #define LH3D_WATER_SEA_RANGE               2000.0f
 #define LH3D_WATER_SEA_RANGE_TILLING       1800.0f
 #define LH3D_WATER_SEA_SCROLL              (-0.1f / 33.0f)
-#define LH3D_WATER_SEA_WAVE_LENGTH         0.90000004f
+#define LH3D_WATER_SEA_WAVE_LENGTH         (9.0f * 0.1f)
 #define LH3D_WATER_SEA_EPSILON             0.0001f
 #define LH3D_WATER_SEA_FAR_WAVES           (1.0f / 70.0f)
 #define LH3D_WATER_SEA_NEAR_WAVES          (1.0f / 30.0f)
