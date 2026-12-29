@@ -5370,6 +5370,19 @@ add_relocations:
   - source: 0x0079858F
     type: x86_abs32
     target: '__real@4@3ffaa3d70a0000000000'
+# SoundTag vtable entries.
+  - source: 0x008B76B0
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x008B76B4
+    type: x86_abs32
+    target: '??_ESoundTag@@UAEPAXI@Z'
+  - source: 0x008B76C4
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x008B76C8
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
 # libcpmt's ios.obj names these bodies as its own symbols; /OPT:ICF kept another identical copy.
   - source: 0x008D5560
     type: x86_abs32

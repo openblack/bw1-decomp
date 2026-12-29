@@ -3059,7 +3059,7 @@ Black/SoundTag.cpp:
 	.rdata      start:0x009EB820 end:0x009EB84C
 	.rdata$r    start:0x00A39478 end:0x00A394C4
 	.CRT$XCU    start:0x00A4778C end:0x00A47794 align:4
-	.data       start:0x00CA3210 end:0x00CA3274
+	.data       start:0x00CA3210 end:0x00CA324C
 	.bss        start:0x00E1BAF4 end:0x00E1BAFC
 
 Black/SpecialVillager.cpp:
@@ -3067,7 +3067,7 @@ Black/SpecialVillager.cpp:
 	.rdata      start:0x009EB84C end:0x009EB88C
 	.rdata$r    start:0x00A394C8 end:0x00A39514
 	.CRT$XCU    start:0x00A47794 end:0x00A477A8 align:4
-	.data       start:0x00CA3274 end:0x00CA32A0
+	.data       start:0x00CA3250 end:0x00CA32A0
 	.bss        start:0x00E1BAFC end:0x00E1D520
 
 Black/Spell.cpp:
