@@ -1,7 +1,8 @@
 #ifndef BW1_DECOMP_PLACE_SUPPORT_INCLUDED_H
 #define BW1_DECOMP_PLACE_SUPPORT_INCLUDED_H
 
-#include <assert.h> /* For static_assert */
+#include <assert.h>  /* For static_assert */
+#include <windows.h> /* For min, max */
 
 #include <re_common.h>                              /* For bool32_t */
 #include <Lionhead/LH3DLib/development/LH3DColor.h> /* For struct LH3DColor */
@@ -55,6 +56,20 @@ public:
 	// BW1W120 00647ca0 BW1M119 null
 	static void DrawLine(const LHPoint& from, float to_x, float to_z, float step_x, float step_z, float height,
 	                     LH3DColor* color);
+
+private:
+	// BW1W120 inlined BW1M119 null
+	void GetMinXZ(LHPoint& point) const
+	{
+		point.x = min(Start.x, End.x);
+		point.z = min(Start.z, End.z);
+	}
+	// BW1W120 inlined BW1M119 null
+	void GetMaxXZ(LHPoint& point) const
+	{
+		point.x = max(Start.x, End.x);
+		point.z = max(Start.z, End.z);
+	}
 };
 static_assert(sizeof(PlaceRegion) == 0x24, "Data type is of wrong size");
 #endif

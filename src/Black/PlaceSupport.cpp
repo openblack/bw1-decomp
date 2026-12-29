@@ -83,8 +83,7 @@ inline void MoveToSeaLevel(LHPoint& point)
 LHPoint PlaceRegion::GetMin()
 {
 	LHPoint point;
-	point.x = min(Start.x, End.x);
-	point.z = min(Start.z, End.z);
+	GetMinXZ(point);
 	MoveToSeaLevel(point);
 	return point;
 }
@@ -92,8 +91,7 @@ LHPoint PlaceRegion::GetMin()
 LHPoint PlaceRegion::GetMax()
 {
 	LHPoint point;
-	point.x = max(Start.x, End.x);
-	point.z = max(Start.z, End.z);
+	GetMaxXZ(point);
 	MoveToSeaLevel(point);
 	return point;
 }
