@@ -35,8 +35,7 @@ static uint32_t NumInfos = 0;
 // BW1W120 00d9c368 BW1M119 01a69870
 static Bubble* SpeechBubble = NULL;
 
-// BW1W120 00d9c36c BW1M119 01a6986c
-static SpecialVillager* Speaker = NULL;
+SpecialVillager* SpecialVillager::Speaker = NULL;
 
 // BW1W120 00d9a954 BW1M119 01a6906c
 static wchar_t SpeechText[SPECIAL_VILLAGER_SPEECH_LENGTH];
