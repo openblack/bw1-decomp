@@ -225,6 +225,8 @@
 #define ORIGINAL_LINE(line) ((line) + ((line) < 666 ? 4 : 6))
 #endif
 
+#define AUTO_SAVE_FILENAME "20.sav"
+
 #define LOAD_SAVE_BOX_HALF_HEIGHT   30
 #define LOAD_SAVE_BOX_SHADOW_HEIGHT 15
 #define LOAD_SAVE_BOX_EDGE_FRACTION 0.4f
@@ -234,7 +236,7 @@ void OldTypeWarning(const char* message);
 
 char*    GameOSFile::RevisionPrefix = "$Revisio";
 char*    GameOSFile::RevisionSuffix = "n: 183 $";
-char*    GameOSFile::AutoSaveFilename = "20.sav";
+char*    GameOSFile::AutoSaveFilename = AUTO_SAVE_FILENAME;
 uint32_t GameOSFile::AutoSaveInterval = 6000;
 uint32_t GameOSFile::LastAutoSaveTurn;
 uint32_t GameOSFile::SaveCount;
