@@ -748,6 +748,7 @@ _$E_00407740 = .text:0x00407740; // type:function size:0x10 scope:local
 ?SetFocusPrev@SetupBox@@QAEXXZ = .text:0x00410E90; // type:function size:0x50 scope:global
 ?CleanOld@SetupBox@@QAEXXZ = .text:0x00410EE0; // type:function size:0x40
 ?MessageBoxA@SetupBox@@QAEXPAGW4MSGBOXSTYLE@@K@Z = .text:0x00410F20; // type:function size:0x4D8 scope:global
+??_ESetupStaticText@@UAEPAXI@Z = .text:0x00411400; // type:label scope:global alias
 ??_GSetupStaticText@@UAEPAXI@Z = .text:0x00411400; // type:function size:0x20 comdat
 ?GetTextHeight@SetupThing@@SAMHHHHH_NPAGH@Z = .text:0x00411420; // type:function size:0x90 scope:global
 ?GetTextWidth@SetupThing@@SAMPAGMHM@Z = .text:0x004114B0; // type:function size:0x30 scope:global
