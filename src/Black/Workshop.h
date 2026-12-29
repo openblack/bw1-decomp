@@ -161,6 +161,10 @@ public:
 	GScaffoldInfo* GetProduceInfo();
 	// BW1W120 00779c10 BW1M119 0116b560
 	void AddScaffold(Scaffold* scaffold);
+#ifndef VERSION_BW1W100
+	// BW1W120 00779d30 BW1M119 null
+	void FreeScaffoldSlot(unsigned long index);
+#endif
 	// BW1W120 00779c60 BW1M119 0116b3b0
 	void RemoveScaffold(Scaffold* scaffold);
 	// BW1W120 0077a420 BW1M119 0116a530

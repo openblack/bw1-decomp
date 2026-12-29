@@ -78,10 +78,10 @@ public:
 	// BW1W120 0055e120 BW1M119 01146a60
 	virtual Town* GetTown() { return town; }
 	// BW1W120 006eaef0 BW1M119 01146dc0
-	virtual uint32_t AddResource(RESOURCE_TYPE param_1, uint32_t param_2, GInterfaceStatus* param_3, bool param_4,
-	                             const MapCoords* param_5, int param_6);
+	virtual uint32_t AddResource(RESOURCE_TYPE type, uint32_t amount, GInterfaceStatus* status, bool poisoned,
+	                             const MapCoords* coords, int from_other_player);
 	// BW1W120 005181a0 BW1M119 010cc610
-	virtual void DrawInHand(GInterfaceStatus* param_1);
+	virtual void DrawInHand(GInterfaceStatus* status);
 	// BW1W120 0055e140 BW1M119 01146ad0
 	virtual char* GetDebugText() { return "Scaffold:"; }
 	// BW1W120 006ea3d0 BW1M119 011483d0
@@ -97,21 +97,21 @@ public:
 	// BW1W120 006e9860 BW1M119 01149920
 	virtual uint32_t GetOverwriteDropToolTip();
 	// BW1W120 006ea770 BW1M119 01147e70
-	virtual float GetImpressiveValue(Living* param_1, Reaction* param_2);
+	virtual float GetImpressiveValue(Living* living, Reaction* reaction);
 	// BW1W120 006ea9e0 BW1M119 01147940
 	virtual float GetUpdateOfBoredomValue(Reaction* reaction, GameThingWithPos* reactor);
 	// BW1W120 004e3fc0 BW1M119 015ee030
-	virtual bool32_t CanBePickedUpByCreature(Creature* param_1);
+	virtual bool32_t CanBePickedUpByCreature(Creature* creature);
 	// BW1W120 004e3ff0 BW1M119 015edf20
-	virtual bool32_t CanBeStolenByCreature(Creature* param_1);
+	virtual bool32_t CanBeStolenByCreature(Creature* creature);
 	// BW1W120 004e4070 BW1M119 015ede00
-	virtual bool32_t IsStealableScaffold(Creature* param_1);
+	virtual bool32_t IsStealableScaffold(Creature* creature);
 	// BW1W120 0055e100 BW1M119 011469d0
 	virtual bool32_t IsScaffold() { return true; }
 	// BW1W120 006eab60 BW1M119 01147550
 	virtual SCRIPT_OBJECT_TYPE GetScriptObjectType();
 	// BW1W120 006e9890 BW1M119 01149860
-	virtual void ActualMoveMapObject(const MapCoords& param_1);
+	virtual void ActualMoveMapObject(const MapCoords& coords);
 	// BW1W120 006ea5c0 BW1M119 01148000
 	virtual void Draw();
 	// BW1W120 006e8540 BW1M119 0114bd20
@@ -119,25 +119,25 @@ public:
 	// BW1W120 006eaea0 BW1M119 01146ef0
 	virtual bool32_t IsResourceStore(RESOURCE_TYPE type);
 	// BW1W120 006eaec0 BW1M119 01146e60
-	virtual bool32_t DeleteObjectAndTakeResource(Object* param_1, GInterfaceStatus* param_2);
+	virtual bool32_t DeleteObjectAndTakeResource(Object* object, GInterfaceStatus* status);
 	// BW1W120 0055e0f0 BW1M119 01146990
 	virtual RESOURCE_TYPE GetResourceType() { return RESOURCE_TYPE_WOOD; }
 	// BW1W120 006e9d30 BW1M119 011490a0
 	virtual int GetDefaultResource();
 	// BW1W120 006e96a0 BW1M119 01149de0
-	virtual bool32_t ValidForPlaceInHand(GInterfaceStatus* param_1);
+	virtual bool32_t ValidForPlaceInHand(GInterfaceStatus* status);
 	// BW1W120 006e96e0 BW1M119 01149c70
-	virtual bool32_t InterfaceSetInMagicHand(GInterfaceStatus* param_1);
+	virtual bool32_t InterfaceSetInMagicHand(GInterfaceStatus* status);
 	// BW1W120 006e9770 BW1M119 011499f0
-	virtual bool32_t InterfaceSetOutMagicHand(GInterfaceStatus* param_1);
+	virtual bool32_t InterfaceSetOutMagicHand(GInterfaceStatus* status);
 	// BW1W120 006e9900 BW1M119 01149670
-	virtual uint32_t ValidToApplyThisToObject(GInterfaceStatus* param_1, Object* param_2);
+	virtual uint32_t ValidToApplyThisToObject(GInterfaceStatus* status, Object* target);
 	// BW1W120 006e99e0 BW1M119 01149400
-	virtual uint32_t ApplyThisToObject(GInterfaceStatus* param_1, Object* param_2, GestureSystemPacketData* param_3);
+	virtual uint32_t ApplyThisToObject(GInterfaceStatus* status, Object* target, GestureSystemPacketData* gesture);
 	// BW1W120 006e9d80 BW1M119 01148f20
 	virtual uint32_t InterfaceValidToTap(GInterfaceStatus* status);
 	// BW1W120 006e9dd0 BW1M119 01148dc0
-	virtual uint32_t InterfaceTap(GInterfaceStatus* param_1);
+	virtual uint32_t InterfaceTap(GInterfaceStatus* status);
 	// BW1W120 006eab70 BW1M119 011474e0
 	virtual uint32_t ThrowObjectFromHand(GInterfaceStatus* status, bool32_t dont_replant);
 	// BW1W120 006ea8a0 BW1M119 01147c70
@@ -149,7 +149,7 @@ public:
 	// BW1W120 006e8770 BW1M119 0114b930
 	virtual PHYSICS_CONSTANTS_TYPE GetPhysicsConstantsType();
 	// BW1W120 006e8780 BW1M119 0114b790
-	virtual Object* EndPhysics(PhysicsObject* param_1, bool param_2);
+	virtual Object* EndPhysics(PhysicsObject* physics_object, bool insert_back_into_map);
 	// BW1W120 0055e110 BW1M119 01146a10
 	virtual bool InteractsWithPhysicsObjects() { return true; }
 	// BW1W120 006ea940 BW1M119 01147b60
@@ -159,7 +159,7 @@ public:
 	// BW1W120 006e8570 BW1M119 0114b970
 	virtual uint32_t ProcessInHand();
 	// BW1W120 006eaf30 BW1M119 01146b10
-	virtual uint32_t SaveObject(LHOSFile& param_1, const MapCoords* param_2);
+	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* origin);
 
 	// BW1W120 inlined BW1M119 inlined
 	Scaffold() { SetToZero(); }
@@ -183,7 +183,7 @@ public:
 	// BW1W120 006e8860 BW1M119 0114b700
 	void ForceBuildBuilding(GPlayer* player);
 	// BW1W120 006e9d10 BW1M119 01149150
-	int GetScaffoldValue();
+	uint32_t GetScaffoldValue();
 	// BW1W120 006e9d40 BW1M119 01149010
 	void SetScaffoldValue(uint32_t value);
 	// BW1W120 006ea950 BW1M119 01147a60
@@ -228,6 +228,14 @@ public:
 	bool32_t TryToBuildPlannedBuilding(Town* town, bool32_t destroy_things_in_way);
 	// BW1W120 006e94a0 BW1M119 01149fc0
 	void DeletePlannedBuildingsUnderMe();
+	// BW1W120 006e9b60 BW1M119 011491d0
+	void Combine(Scaffold* other);
+	// BW1W120 006eaa80 BW1M119 01147590
+	void GiveBeliefToNearbyTowns(Reaction* reaction);
+#ifndef VERSION_BW1W100
+	// BW1W120 006ea820 BW1M119 null
+	void FreeWorkshopSlot();
+#endif
 };
 
 #endif /* BW1_DECOMP_SCAFFOLD_INCLUDED_H */

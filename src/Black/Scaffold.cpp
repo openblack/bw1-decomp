@@ -7,10 +7,24 @@
 #include "PlannedAbode.h"         /* For PlannedAbode */
 #include "ScaffoldInfo.h"         /* For GScaffoldInfo */
 #include "Audio.h"
+#include "FireEffect.h"
+#include "Flock.h"
+#include "Interface.h"
+#include "Map.h"
+#include "Rand.h"
+#include "Script.h"
+#include "Setup.h"
+#include "TownInfo.h"
+#include "Villager.h"
+#include <Lionhead/LH3DLib/development/LH3DRender.h>
+#include <Lionhead/LH3DLib/development/LH3DIsland.h>
+#include <stdio.h>
+#include <string.h>
 #include "BuildingSite.h"
 #include "Game.h"
 #include "Game3DObject.h"
 #include "GameOSFile.h"
+#include "GameReturns.h"
 #include "Global.h"
 #include "AbodeInfo.h"
 #include "InterfaceStatus.h"
@@ -26,6 +40,11 @@
 #include "Reaction.h"
 #include "Utils.h"
 
+#ifdef VERSION_BW1W100
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - ((line) < 908 ? 0 : 2))
+#endif
+
 #define SCAFFOLD_MIN_SCALE               0.5f
 #define SCAFFOLD_SCALE_PER_VALUE         0.2f
 #define SCAFFOLD_MAX_FADE_STEP           100
@@ -36,10 +55,25 @@
 #define SCAFFOLD_TOUCHING_RADIUS         15.0f
 #define SCAFFOLD_TOUCHING_EPSILON        0.001f
 #define SCAFFOLD_PLANNED_DELETE_RANGE    100.0f
+#define SCAFFOLD_TOWN_CENTRE_ANGLES      8
+#define SCAFFOLD_DESTROY_SEARCH_CELLS    36
+#define SCAFFOLD_PHANTOM_SHRINK_RATE     1.5f
+#define SCAFFOLD_PHANTOM_MIN_SCALE       0.01f
+#define SCAFFOLD_PHANTOM_FADE_RATE       15.0f
+#define SCAFFOLD_PHANTOM_ALPHA_DIVISOR   3.0f
+#define SCAFFOLD_PHANTOM_ALPHA_REF       10
+
+GScaffoldInfo GScaffoldInfo::Infos[SCAFFOLD_INFO_LAST];
 
 GScaffoldInfo::~GScaffoldInfo() {}
 
-GScaffoldInfo GScaffoldInfo::Infos[SCAFFOLD_INFO_LAST];
+Scaffold::Scaffold(const MapCoords& coords, const GScaffoldInfo* info, Object* parent, float y_angle, float scale)
+	: MobileObject(coords, info, parent, y_angle, scale)
+{
+	SetToZero();
+}
+
+Scaffold::~Scaffold() {}
 
 void Scaffold::ToBeDeleted(bool32_t delete_now)
 {
@@ -58,6 +92,20 @@ void Scaffold::ToBeDeleted(bool32_t delete_now)
 	if (building_site != NULL && building_site->GetPercentBuilt() == 0.0f)
 		building_site->ToBeDeleted(false);
 	MobileObject::ToBeDeleted(delete_now);
+}
+
+Scaffold* Scaffold::Create(const MapCoords& coords, const GScaffoldInfo* info, Town* town, Object* parent,
+                           float y_angle, float scale)
+{
+	Scaffold* scaffold = NEW(66) Scaffold(coords, info, parent, y_angle, scale);
+	if (scaffold != NULL)
+	{
+		scaffold->town = town;
+		scaffold->CallVirtualFunctionsForCreation(coords);
+		scaffold->SetPlannedAbode(PlannedAbode::CreateNoInit(coords, NULL, NULL, 0.0f, 1.0f));
+		scaffold->SecondPlanned = PlannedAbode::CreateNoInit(coords, NULL, NULL, 0.0f, 1.0f);
+	}
+	return scaffold;
 }
 
 void Scaffold::SetToZero()
@@ -133,6 +181,11 @@ uint32_t Scaffold::ProcessInHand()
 	return true;
 }
 
+PHYSICS_CONSTANTS_TYPE Scaffold::GetPhysicsConstantsType()
+{
+	return PHYSICS_CONSTANTS_TYPE_MOVABLE_SCAFFOLD;
+}
+
 Object* Scaffold::EndPhysics(PhysicsObject* physics_object, bool insert_back_into_map)
 {
 	if (GetPlayer() != NULL && physics_object != NULL)
@@ -177,11 +230,19 @@ void Scaffold::ForceBuildBuilding(GPlayer* player)
 	}
 }
 
-void Scaffold::SwapPlannedAbodes()
+void Scaffold::SetPhantomMeshAndPosition()
 {
-	PlannedAbode* first = Planned;
-	SetPlannedAbode(SecondPlanned);
-	SecondPlanned = first;
+	if (building_site == NULL || building_site->GetBuilding() == NULL)
+		return;
+	MultiMapFixed* building = building_site->GetBuilding();
+	HandObject->SetMesh(LH3DMesh::GetPackedMesh(building->info->GetMesh()), NULL, NULL);
+	SetPositionOnMap(HandObject, MapCoords(building->Pos), building->GetYAngle(), building->GetScale());
+	HandObject->UpdateMelting();
+}
+
+bool32_t Scaffold::IsAvailableToBeBuiltWith()
+{
+	return building_site == NULL;
 }
 
 void Scaffold::UpdatePhantomBuildingPointers()
@@ -237,6 +298,13 @@ void Scaffold::UpdatePhantomBuildingPointers()
 	}
 }
 
+void Scaffold::SwapPlannedAbodes()
+{
+	PlannedAbode* first = Planned;
+	SetPlannedAbode(SecondPlanned);
+	SecondPlanned = first;
+}
+
 Scaffold* Scaffold::GetTouchingScaffold()
 {
 	if (HoldingPlayer == NULL)
@@ -251,11 +319,131 @@ Scaffold* Scaffold::GetTouchingScaffold()
 	return NULL;
 }
 
+bool32_t Scaffold::CheckPosForTownBuild(Town* town)
+{
+	if (town != NULL && !town->IsScaffoldAwayFromWorkshops(this))
+		return false;
+	Scaffold* touching = GetTouchingScaffold();
+	uint32_t  value = GetScaffoldValue();
+	Object*   ignoreObject = NULL;
+	if (touching != NULL)
+	{
+		value += touching->GetScaffoldValue();
+		if (!touching->IsAvailableToBeBuiltWith())
+			ignoreObject = touching->building_site->GetBuilding();
+	}
+	if (town != NULL)
+	{
+		TRIBE_TYPE tribeType = GetTown() != NULL ? GetTown()->tribe_type : town->tribe_type;
+		return town->TryToCreateNewBuildingAt(&SecondPlanned, Pos, value, tribeType, ignoreObject, BuildingType,
+		                                      DestroyWhenFinished);
+	}
+	if (GetTown() != NULL)
+	{
+		TRIBE_TYPE  tribeType = GetTown()->tribe_type;
+		GAbodeInfo* townCentreInfo = GAbodeInfo::Find(tribeType, ABODE_NUMBER_TOWN_CENTRE);
+		if (townCentreInfo->ScaffoldsRequired > 0 && townCentreInfo->ScaffoldsRequired <= value)
+		{
+			Game3DObject* mesh = townCentreInfo->GetTemporaryMesh();
+			float         angle = 0.0f;
+			for (uint32_t i = 0; i < SCAFFOLD_TOWN_CENTRE_ANGLES; i++)
+			{
+				if (Pos.IsSuitableForAbodeBuildFixed(mesh, angle, 1.0f, ignoreObject))
+				{
+					SecondPlanned->info = townCentreInfo;
+					SecondPlanned->Pos.Set(Pos);
+					SecondPlanned->YAngle = angle;
+					SecondPlanned->scale = 1.0f;
+					TownCentrePlanned = true;
+					return true;
+				}
+				angle += TWO_PI / SCAFFOLD_TOWN_CENTRE_ANGLES;
+			}
+		}
+	}
+	return false;
+}
+
 bool32_t Scaffold::CheckPosAndUpdatePhantomBuilding(Town* town)
 {
 	bool32_t result = CheckPosForTownBuild(town);
 	UpdatePhantomBuildingPointers();
 	return result;
+}
+
+Town* Scaffold::GetCombinedTown(Scaffold* other)
+{
+	Town* mine = GetTown();
+	Town* theirs = other->GetTown();
+	if (mine != NULL)
+	{
+		if (theirs == NULL)
+			return mine;
+		if (GetScaffoldValue() == other->GetScaffoldValue())
+		{
+			GPlayer* holdingPlayer = HoldingPlayer;
+			if (holdingPlayer == mine->GetPlayer())
+				return mine;
+		}
+		else if (GetScaffoldValue() > other->GetScaffoldValue())
+		{
+			return mine;
+		}
+	}
+	return theirs;
+}
+
+void Scaffold::SetCombinedTown(Scaffold* other)
+{
+	Town* combined = GetCombinedTown(other);
+	town = combined;
+	other->town = combined;
+}
+
+Town* Scaffold::GetTownForBuilding()
+{
+	Object* nearAbode = Pos.FindNearType(OBJECT_TYPE_ABODE, SCAFFOLD_NEAR_ABODE_RADIUS);
+	if (nearAbode != NULL)
+	{
+		Abode* abode = nearAbode->CastAbode();
+		if (abode != NULL)
+			return abode->GetTown();
+	}
+	Town*    nearest = NULL;
+	float    nearestDistance = SCAFFOLD_NEAR_ABODE_RADIUS;
+	GPlayer* player = GGame::g_game->GetNextPlayer(NULL);
+	while (player != NULL)
+	{
+		for (Town* candidate = player->towns.head; candidate != NULL; candidate = candidate->next)
+		{
+			float distance = Pos.GetDistance(candidate->Pos);
+			if (distance < nearestDistance)
+			{
+				nearestDistance = distance;
+				nearest = candidate;
+			}
+			for (PlannedMultiMapFixed* planned = candidate->PlannedList.head; planned != NULL; planned = planned->next)
+			{
+				distance = Pos.GetDistance(planned->Pos);
+				if (distance < nearestDistance)
+				{
+					nearestDistance = distance;
+					nearest = candidate;
+				}
+			}
+		}
+		player = GGame::g_game->GetNextPlayer(player);
+	}
+	return nearest;
+}
+
+PlannedAbode* Scaffold::GetPlannedAbodeForBuilding(Town* town)
+{
+	if (IsPlannedValid(PLANNED_TYPE_NEXT))
+	{
+		SwapPlannedAbodes();
+	}
+	return Planned;
 }
 
 bool32_t Scaffold::TryToBuildPlannedBuilding(Town* town, bool32_t destroy_things_in_way)
@@ -297,6 +485,78 @@ bool32_t Scaffold::TryToBuildPlannedBuilding(Town* town, bool32_t destroy_things
 	return true;
 }
 
+void Scaffold::RemoveFromWorkshop()
+{
+	Workshop* workshop = dynamic_cast<Workshop*>(object.Get());
+	if (workshop != NULL)
+	{
+		if (workshop->Scaffolds.IsThisInList(this))
+			workshop->RemoveScaffold(this);
+		object = NULL;
+	}
+}
+
+bool32_t Scaffold::BuildBuilding(GPlayer* player, bool32_t destroy_things_in_way)
+{
+	Town* town = GetTownForBuilding();
+	if (!IsPlannedValid(PLANNED_TYPE_CURRENT) || Planned->GetInfo()->ScaffoldsRequired > GetScaffoldValue())
+		CheckPosAndUpdatePhantomBuilding(town);
+	if (IsPlannedValid(PLANNED_TYPE_CURRENT))
+	{
+		if (TownCentrePlanned && Planned->GetInfo()->GetAbodeType() == ABODE_TYPE_TOWN_CENTRE)
+		{
+			if (GetTown() == NULL)
+				return false;
+#ifdef VERSION_BW1W100
+			town = NEW(525) Town(Pos, GTownInfo::GetInfo(), player, GetTown()->tribe_type, NULL, FLOCK_MAGIC);
+#else
+			town = NEW(525) Town(Pos, GTownInfo::GetInfo(), player, GetTown()->tribe_type, NULL, FLOCK_MAGIC, true);
+#endif
+			town->AssignForestsToTown();
+			town->GiveTownAllOtherTownsSpells(GetTown());
+			if (player != NULL)
+				town->belief.SetBelief(player->GetPlayerNumber(), town->GetInfo()->StartingBeliefForCreatedTown);
+		}
+		if (town != NULL)
+		{
+			float plannedYAngle = Planned->YAngle;
+			Planned->YAngle = HandAngle;
+			if (!TryToBuildPlannedBuilding(town, destroy_things_in_way))
+			{
+				Planned->YAngle = plannedYAngle;
+				if (!TryToBuildPlannedBuilding(town, destroy_things_in_way))
+					return false;
+			}
+			town->DesireDirty = true;
+			town->DesireDirtyTimer = 0;
+			if (player != NULL)
+				GiveBeliefToNearbyTowns(Reaction::CreateReaction(this, REACTION_REACT_TO_SCAFFOLD, player, true));
+			DeletePlannedBuildingsUnderMe();
+			LH_SamplePlayOptions options;
+			options.Bank = GGlobal::Global.audio->AudioBanks[AUDIO_SFX_BANK_TYPE_IN_GAME];
+			options.SampleNumber = LH_SAMPLE_G_PLANTSCAFFOLD_01;
+			options.Follow = false;
+			if (GetInterfaceStatusWhoLastDroppedMe() == GGame::g_game->MyInterfaceStatus())
+			{
+				options.AttachedObject = NULL;
+				options.Positional = false;
+			}
+			else
+			{
+				LHPoint point = GetPos().GetLHPoint();
+				options.XPos = point.x;
+				options.YPos = point.y;
+				options.ZPos = point.z;
+				options.AttachedObject = this;
+				options.Positional = true;
+			}
+			GGlobal::Global.audio->PlaySoundEffect(&options);
+			return true;
+		}
+	}
+	return false;
+}
+
 void Scaffold::DeletePlannedBuildingsUnderMe()
 {
 	for (GPlayer* player = GGame::g_game->GetNextPlayer(NULL); player != NULL;
@@ -312,11 +572,7 @@ void Scaffold::DeletePlannedBuildingsUnderMe()
 				distance -= building_site->GetRootBuilding()->Get2DRadius();
 				if (distance < SCAFFOLD_PLANNED_DELETE_RANGE)
 				{
-					MESH_LIST     mesh = planned->info->GetMesh();
-					LH3DMeshPack& meshPack = *LH3DMesh::g_pack;
-					if (mesh < MSH_DUMMY || mesh >= meshPack.MeshCount)
-						mesh = MSH_DUMMY;
-					preview->SetMesh(meshPack.Meshes[mesh], NULL, NULL);
+					preview->SetMesh(LH3DMesh::GetPackedMesh(planned->info->GetMesh()), NULL, NULL);
 					float scale = planned->scale;
 					float size =
 						max(preview->GetMesh()->GetBoundingBox().size.x, preview->GetMesh()->GetBoundingBox().size.z);
@@ -326,76 +582,6 @@ void Scaffold::DeletePlannedBuildingsUnderMe()
 				planned = next;
 			}
 		}
-	}
-}
-
-Town* Scaffold::GetCombinedTown(Scaffold* other)
-{
-	Town* mine = GetTown();
-	Town* theirs = other->GetTown();
-	if (mine != NULL)
-	{
-		if (theirs == NULL)
-			return mine;
-		if (GetScaffoldValue() == other->GetScaffoldValue())
-		{
-			GPlayer* holdingPlayer = HoldingPlayer;
-			if (holdingPlayer == mine->GetPlayer())
-				return mine;
-		}
-		else if ((uint32_t)GetScaffoldValue() > (uint32_t)other->GetScaffoldValue())
-		{
-			return mine;
-		}
-	}
-	return theirs;
-}
-
-Town* Scaffold::GetTownForBuilding()
-{
-	Object* nearAbode = Pos.FindNearType(OBJECT_TYPE_ABODE, SCAFFOLD_NEAR_ABODE_RADIUS);
-	if (nearAbode != NULL)
-	{
-		Abode* abode = nearAbode->CastAbode();
-		if (abode != NULL)
-			return abode->GetTown();
-	}
-	Town*    nearest = NULL;
-	float    nearestDistance = SCAFFOLD_NEAR_ABODE_RADIUS;
-	GPlayer* player = GGame::g_game->GetNextPlayer(NULL);
-	while (player != NULL)
-	{
-		for (Town* candidate = player->towns.head; candidate != NULL; candidate = candidate->next)
-		{
-			float distance = Pos.GetDistance(candidate->Pos);
-			if (distance < nearestDistance)
-			{
-				nearestDistance = distance;
-				nearest = candidate;
-			}
-			for (PlannedMultiMapFixed* planned = candidate->PlannedList.head; planned != NULL; planned = planned->next)
-			{
-				distance = Pos.GetDistance(planned->Pos);
-				if (distance < nearestDistance)
-				{
-					nearestDistance = distance;
-					nearest = candidate;
-				}
-			}
-		}
-		player = GGame::g_game->GetNextPlayer(player);
-	}
-	return nearest;
-}
-
-void Scaffold::RemoveFromWorkshop()
-{
-	Workshop* workshop = dynamic_cast<Workshop*>(object.Get());
-	if (workshop != NULL)
-	{
-		if (workshop->Scaffolds.IsThisInList(this))
-			workshop->RemoveScaffold(this);
-		object = NULL;
 	}
 }
 
@@ -417,13 +603,36 @@ bool32_t Scaffold::ValidForPlaceInHand(GInterfaceStatus* status)
 	return IsAvailableToBeBuiltWith() || (OnlyRecentlyPlaced() && building_site->GetPercentBuilt() == 0.0f);
 }
 
+bool32_t Scaffold::InterfaceSetInMagicHand(GInterfaceStatus* status)
+{
+	bool32_t result = Object::InterfaceSetInMagicHand(status);
+	if (result)
+	{
+		HoldingPlayer = status->GetPlayer();
+		PlacedGameTurn = 0;
+		MultiMapFixed* root = building_site != NULL ? building_site->GetRootBuilding() : NULL;
+		bool32_t       changedPlanned = false;
+		if (root != NULL)
+		{
+			changedPlanned = !root->GetShouldNotBeAddedToPlanned();
+			root->SetShouldNotBeAddedToPlanned(true);
+		}
+		RemoveOldBuildingSite();
+		if (changedPlanned)
+			root->SetShouldNotBeAddedToPlanned(false);
+		if (object.Get() != NULL)
+			object->ScaffoldMoved(this);
+	}
+	return result;
+}
+
 bool32_t Scaffold::InterfaceSetOutMagicHand(GInterfaceStatus* status)
 {
 	if (status != NULL && status->GetPlayer() != NULL && status->GetPlayer()->type != PLAYER_TYPE_COMPUTER &&
 	    IsPlannedValid(PLANNED_TYPE_CURRENT) && BuildOnLanding &&
-	    GetScaffoldValue() - (int)Planned->GetInfo()->ScaffoldsRequired > 0)
+	    (int)(GetScaffoldValue() - Planned->GetInfo()->ScaffoldsRequired) > 0)
 	{
-		int surplus = GetScaffoldValue() - (int)Planned->GetInfo()->ScaffoldsRequired;
+		int surplus = GetScaffoldValue() - Planned->GetInfo()->ScaffoldsRequired;
 		if (surplus > 0)
 		{
 			const GScaffoldInfo* scaffoldInfo = (const GScaffoldInfo*)info;
@@ -446,7 +655,114 @@ uint32_t Scaffold::GetOverwriteDropToolTip()
 	return HELP_TEXT_TOOLTIP_126;
 }
 
-int Scaffold::GetScaffoldValue()
+void Scaffold::ActualMoveMapObject(const MapCoords& coords)
+{
+	Object::ActualMoveMapObject(coords);
+	if (Game3dObject != NULL)
+		SetPositionOnMap(Game3dObject, Pos, 0.0f, 1.0f);
+}
+
+uint32_t Scaffold::ValidToApplyThisToObject(GInterfaceStatus* status, Object* target)
+{
+	if (target->IsScaffold() && !(target->GameThingWithPos::Flags & GAME_THING_WITH_POS_FLAG_IN_PHYSICS))
+	{
+		Scaffold* other = (Scaffold*)target;
+#ifdef VERSION_BW1W100
+		const GScaffoldInfo* scaffoldInfo = (const GScaffoldInfo*)info;
+		if (GetScaffoldValue() + other->GetScaffoldValue() <= scaffoldInfo->MaxCombinedValue &&
+		    BuildingType == ABODE_NUMBER_INVALID &&
+#else
+		uint32_t maxValue = GGame::FootballEnabled ? ((const GScaffoldInfo*)info)->MaxCombinedValue
+		                                           : ((const GScaffoldInfo*)info)->MaxCombinedValue - 1;
+		if (GetScaffoldValue() + other->GetScaffoldValue() <= maxValue && BuildingType == ABODE_NUMBER_INVALID &&
+#endif
+		    other->BuildingType == ABODE_NUMBER_INVALID &&
+		    (other->IsAvailableToBeBuiltWith() || other->building_site->GetBuilding()->GetPercentBuilt() == 0.0f))
+			return true;
+	}
+	else if (target->IsStoragePit(NULL) && target->IsResourceStore(RESOURCE_TYPE_WOOD))
+	{
+		return true;
+	}
+	return false;
+}
+
+uint32_t Scaffold::ApplyThisToObject(GInterfaceStatus* status, Object* target, GestureSystemPacketData* gesture)
+{
+	// BW1W120 00d95af8 BW1M119 016d462c
+	static int combineSoundVariation;
+	if (target->IsScaffold() && !target->IsInMagicHand() &&
+	    !(target->GameThingWithPos::Flags & GAME_THING_WITH_POS_FLAG_IN_CREATURE_HAND))
+	{
+		Combine((Scaffold*)target);
+		GameThing* spotVisual =
+			GParticleContainer::CreateSpotVisual(target->Pos, SPOT_VISUAL_OBJECT_APPEAR, 1.0f, NULL);
+		if (status != NULL)
+		{
+			LHPoint              handPos = status->GetHandPos();
+			LH_SamplePlayOptions options;
+			options.Bank = GGlobal::Global.audio->AudioBanks[AUDIO_SFX_BANK_TYPE_IN_GAME];
+			options.SampleNumber = LH_SAMPLE_G_SCAFFOLDCOMBINE_01 + combineSoundVariation;
+			if (++combineSoundVariation == SCAFFOLD_SOUND_VARIATIONS)
+				combineSoundVariation = 0;
+			options.AttachedObject = this;
+			options.Positional = true;
+			options.XPos = handPos.x;
+			options.YPos = handPos.y;
+			options.ZPos = handPos.z;
+			options.Follow = false;
+			GGlobal::Global.audio->PlaySoundEffect(&options);
+		}
+		if (spotVisual != NULL)
+			spotVisual->SetPlayer(status->GetPlayer());
+		status->GetInterface()->StartImmersion(IMMERSION_EFFECT_TYPE_COMMAND_SUCCESS, IMM_EFFECT_DONT_CHANGE);
+		return GAME_RETURNS_KEEP_IN_HAND;
+	}
+	if (target->IsStoragePit(NULL) && target->DeleteObjectAndTakeResource(this, status))
+		return GAME_RETURNS_RESOURCE_TAKEN;
+	return GAME_RETURNS_NONE;
+}
+
+void Scaffold::Combine(Scaffold* other)
+{
+	SetCombinedTown(other);
+	if (!other->IsAvailableToBeBuiltWith())
+		other->RemoveOldBuildingSite();
+	bool32_t inPhysics = other->IsFlying();
+	LHPoint  velocity(0.0f, 0.0f, 0.0f);
+	LHPoint  angularVelocity(0.0f, 0.0f, 0.0f);
+	LHPoint  zero(0.0f, 0.0f, 0.0f);
+	if (inPhysics)
+	{
+		PhysicsObject* physics = PhysicsObject::SearchForPhysicsObject(other);
+		if (physics != NULL)
+		{
+			velocity = physics->Physics.Velocity;
+			angularVelocity = physics->Physics.AngularVelocity;
+			PhysicsObject::RemoveObject(other, false, false);
+		}
+	}
+	other->SetScaffoldValue(GetScaffoldValue() + other->GetScaffoldValue());
+	other->Planned->ToBeDeleted(false);
+	Planned->YAngle = HandAngle;
+	Planned->SetScale(HandScale);
+	other->SetPlannedAbode(Planned);
+	other->HandAngle = HandAngle;
+	other->HandScale = HandScale;
+	SetPlannedAbode(NULL);
+	if (inPhysics)
+	{
+		PhysicsObject* physics = other->InitialisePhysics(velocity, zero, NULL, true, NULL).Physics;
+		if (physics != NULL)
+			physics->Physics.AngularVelocity = angularVelocity;
+	}
+	ToBeDeleted(false);
+	GPlayer* holdingPlayer = HoldingPlayer;
+	if (other->BuildBuilding(holdingPlayer, false))
+		other->SetPhantomMeshAndPosition();
+}
+
+uint32_t Scaffold::GetScaffoldValue()
 {
 	return (int)((GetScale() - SCAFFOLD_MIN_SCALE) / SCAFFOLD_SCALE_PER_VALUE + 0.5f);
 }
@@ -464,7 +780,7 @@ void Scaffold::SetScaffoldValue(uint32_t value)
 
 uint32_t Scaffold::InterfaceValidToTap(GInterfaceStatus* status)
 {
-	if ((uint32_t)GetScaffoldValue() > 1 && !(GameThingWithPos::Flags & GAME_THING_WITH_POS_FLAG_IN_PHYSICS) &&
+	if (GetScaffoldValue() > 1 && !(GameThingWithPos::Flags & GAME_THING_WITH_POS_FLAG_IN_PHYSICS) &&
 	    (IsAvailableToBeBuiltWith() || OnlyRecentlyPlaced()) && BuildingType == ABODE_NUMBER_INVALID)
 		return true;
 	return false;
@@ -490,6 +806,60 @@ uint32_t Scaffold::InterfaceTap(GInterfaceStatus* status)
 	options.Follow = false;
 	GGlobal::Global.audio->PlaySoundEffect(&options);
 	return true;
+}
+
+void Scaffold::ChipOneOff()
+{
+	const GScaffoldInfo* scaffoldInfo = (const GScaffoldInfo*)info;
+	Scaffold*            chip = Create(Pos, scaffoldInfo, GetTown(), NULL, 0.0f, 1.0f);
+	if (chip != NULL)
+	{
+		float angle = GAME_RAND(908, 4) * (TWO_PI / 4);
+		angle += GetYAngle();
+		MapCoords offset = GUtils::GetPosFromAngle(angle, Get2DRadius());
+		LHPoint   velocity(0.0f, 0.0f, 0.0f);
+		LHPoint   zero(0.0f, 0.0f, 0.0f);
+		LHPoint   angularVelocity(0.0f, 0.0f, 0.0f);
+		chip->RemoveMapObject();
+		chip->Pos = Pos + offset;
+		chip->SetXYZAngles(GetXAngle(), GetYAngle(), GetZAngle());
+		chip->InsertMapObject();
+		chip->SetScaffoldValue(1);
+		Workshop* workshop = dynamic_cast<Workshop*>(object.Get());
+		if (workshop != NULL && workshop->GetSpaceInStore())
+		{
+			unsigned long index = workshop->GetNextScaffoldIndex();
+			workshop->AddScaffold(chip);
+			workshop->ScaffoldSlots[(uint8_t)index] = WORKSHOP_SCAFFOLD_SLOT_MOVED;
+			chip->WorkshopPosition = (uint8_t)index;
+			chip->object = workshop;
+		}
+		if (GameThingWithPos::Flags & GAME_THING_WITH_POS_FLAG_IN_PHYSICS)
+		{
+			PhysicsObject* physics = PhysicsObject::SearchForPhysicsObject(this);
+			angularVelocity = physics->Physics.AngularVelocity * 0.5f;
+			if (physics != NULL)
+				velocity = physics->Physics.Velocity;
+			PhysicsObject::RemoveObject(this, false, false);
+		}
+		PhysicsObject* chipPhysics = chip->InitialisePhysics(velocity, zero, NULL, true, NULL).Physics;
+		if (chipPhysics != NULL)
+			chipPhysics->Physics.AngularVelocity = angularVelocity;
+		FireEffect::CopyFromObjectToObject(this, chip);
+		SetScaffoldValue(GetScaffoldValue() - 1);
+		if (IsObjectInMap())
+			RemoveMapObject();
+		Pos = Pos - offset;
+		InsertMapObject();
+		if (Game3dObject != NULL)
+			SetPositionOnMap(Game3dObject, Pos, 0.0f, 1.0f);
+		if (CanBecomeAPhysicsObject())
+		{
+			PhysicsObject* physics = InitialisePhysics(velocity, zero, NULL, true, NULL).Physics;
+			if (physics != NULL)
+				physics->Physics.AngularVelocity = angularVelocity;
+		}
+	}
 }
 
 bool32_t Scaffold::Save(GameOSFile& file)
@@ -548,16 +918,81 @@ void Scaffold::ResolveLoad()
 		}
 		if (IsPlannedValid(PLANNED_TYPE_CURRENT))
 		{
-			MESH_LIST     mesh = Planned->GetInfo()->GetMesh();
-			LH3DMeshPack& meshPack = *LH3DMesh::g_pack;
-			if (mesh < MSH_DUMMY || mesh >= meshPack.MeshCount)
-				mesh = MSH_DUMMY;
-			HandObject->SetMesh(meshPack.Meshes[mesh], NULL, NULL);
+			HandObject->SetMesh(LH3DMesh::GetPackedMesh(Planned->GetInfo()->GetMesh()), NULL, NULL);
 		}
 	}
 #ifdef VERSION_BW1WCI
 	SetDiseapearFlag();
 #endif
+}
+
+void Scaffold::Draw()
+{
+	MobileObject::Draw();
+	if (building_site != NULL && HandObject != NULL && HandObject->GetMesh() != NULL)
+	{
+		HandObject->SetNeedSorting(true);
+		float scale =
+			max((1.0f - building_site->GetBuilding()->GetPercentBuilt() * SCAFFOLD_PHANTOM_SHRINK_RATE) * HandScale,
+		        SCAFFOLD_PHANTOM_MIN_SCALE);
+		Game3dObject->SetPosition(Pos, GetXAngle(), GetYAngle(), GetZAngle(), scale);
+		HandObject->SetDrawWithGlobalAlpha(true);
+		BuildingSite* site = building_site;
+		unsigned long color = 0;
+		unsigned long specular = 0;
+		LH3DIsland::GetColorAndSpecular(site->GetBuilding()->Pos, &color, &specular);
+		uint32_t alpha = color >> 24;
+		alpha = alpha / (building_site->GetBuilding()->GetPercentBuilt() * SCAFFOLD_PHANTOM_FADE_RATE +
+		                 SCAFFOLD_PHANTOM_ALPHA_DIVISOR);
+		color = (color & LH3D_COLOR_RGB_MASK) | (alpha << 24);
+		HandObject->SetColorSpecular(color, specular);
+		LH3DRender::g_alpha_ref = SCAFFOLD_PHANTOM_ALPHA_REF;
+		LH3DRender::g_b_active_g_alpha_ref = true;
+		HandObject->Flags2 |= LH3D_OBJECT_FLAGS2_NOT_AFFECTED_BY_SNOW;
+		HandObject->AddForDrawing(NULL);
+		LH3DRender::g_b_active_g_alpha_ref = false;
+	}
+}
+
+float Scaffold::GetImpressiveValue(Living* living, Reaction* reaction)
+{
+	float desire = 1.0f;
+	if (building_site != NULL)
+	{
+		if (building_site->GetBuilding()->IsAbode())
+		{
+			TownDesire& townDesire = building_site->GetBuilding()->GetTown()->desire;
+			desire = townDesire.RawDesire[TOWN_DESIRE_INFO_FOR_ABODES] +
+			         townDesire.DesireBoost[TOWN_DESIRE_INFO_FOR_ABODES] +
+			         townDesire.DesireCheat[TOWN_DESIRE_INFO_FOR_ABODES];
+		}
+		else
+		{
+			TownDesire& townDesire = building_site->GetBuilding()->GetTown()->desire;
+			desire = townDesire.RawDesire[TOWN_DESIRE_INFO_FOR_CIVIC_BUILDING] +
+			         townDesire.DesireBoost[TOWN_DESIRE_INFO_FOR_CIVIC_BUILDING] +
+			         townDesire.DesireCheat[TOWN_DESIRE_INFO_FOR_CIVIC_BUILDING];
+		}
+	}
+	return Object::GetImpressiveValue(living, reaction) * GetScaffoldValue() * desire;
+}
+
+#ifndef VERSION_BW1W100
+void Scaffold::FreeWorkshopSlot()
+{
+	if (object.Get() != NULL)
+		((Workshop*)object.Get())->FreeScaffoldSlot(GetWorkshopPosition());
+}
+#endif
+
+PhysicsInitialisation Scaffold::InitialisePhysics(const LHPoint& velocity, const LHPoint& angular_velocity,
+                                                  Object* thrower, bool create_physics, GInterfaceStatus* status)
+{
+	PhysicsInitialisation result =
+		Object::InitialisePhysics(velocity, angular_velocity, thrower, create_physics, status);
+	if (result.Physics != NULL && object.Get() != NULL)
+		object->ScaffoldMoved(this);
+	return result;
 }
 
 PhysicsObject* Scaffold::InitialisePhysicsFromHand(LHPoint& velocity, LHPoint& angular_velocity,
@@ -581,6 +1016,15 @@ bool32_t Scaffold::CanBecomeAPhysicsObject()
 	return false;
 }
 
+void Scaffold::ReactToPhysicsImpact(PhysicsObject* physics_object, bool transferred_damage) {}
+
+bool32_t Scaffold::IsPlannedValid(PLANNED_TYPE type)
+{
+	if (type == PLANNED_TYPE_CURRENT)
+		return Planned != NULL && Planned->IsAvailable() && Planned->GetInfo() != NULL;
+	return SecondPlanned != NULL && SecondPlanned->IsAvailable() && SecondPlanned->GetInfo() != NULL;
+}
+
 void Scaffold::SetPlannedInvalid(PLANNED_TYPE type)
 {
 	if (type == PLANNED_TYPE_CURRENT)
@@ -589,16 +1033,22 @@ void Scaffold::SetPlannedInvalid(PLANNED_TYPE type)
 		SecondPlanned->info = NULL;
 }
 
+uint32_t Scaffold::GetOverwritePickUpToolTip()
+{
+	return HELP_TEXT_TOOLTIP_SCAFFOLD_VALUE;
+}
+
+float Scaffold::GetUpdateOfBoredomValue(Reaction* reaction, GameThingWithPos* reactor)
+{
+	return -1.0f;
+}
+
 void Scaffold::SetPlannedAbode(PlannedAbode* planned)
 {
 	Planned = planned;
 	if (IsPlannedValid(PLANNED_TYPE_CURRENT))
 	{
-		MESH_LIST     mesh = Planned->GetInfo()->GetMesh();
-		LH3DMeshPack& meshPack = *LH3DMesh::g_pack;
-		if (mesh < MSH_DUMMY || mesh >= meshPack.MeshCount)
-			mesh = MSH_DUMMY;
-		HandObject->SetMesh(meshPack.Meshes[mesh], NULL, NULL);
+		HandObject->SetMesh(LH3DMesh::GetPackedMesh(Planned->GetInfo()->GetMesh()), NULL, NULL);
 	}
 }
 
@@ -612,74 +1062,91 @@ bool32_t Scaffold::OnlyRecentlyPlaced()
 	return elapsedTurns < ((const GScaffoldInfo*)info)->RecentlyPlacedTurns || BuildingType != ABODE_NUMBER_INVALID;
 }
 
+void Scaffold::GiveBeliefToNearbyTowns(Reaction* reaction)
+{
+	for (Town* town = GGame::g_game->GameLists.TownList.GetHead(); town != NULL; town = town->next)
+	{
+		const GScaffoldInfo* scaffoldInfo = (const GScaffoldInfo*)info;
+		if (Pos.GetDistance(town->Pos) < scaffoldInfo->BeliefRadius)
+		{
+			uint32_t impressed = town->GetPopulation() * ((const GScaffoldInfo*)info)->BeliefScale;
+			uint32_t count = max(impressed, 1);
+			for (Abode* abode = town->AbodeList.head; abode != NULL && count != 0; abode = abode->next.Get())
+			{
+				for (Villager* villager = abode->villagers.head; villager != NULL && count != 0;
+				     villager = villager->next.Get())
+				{
+					villager->UpdateHowImpressed(reaction, 0);
+					count--;
+				}
+			}
+		}
+	}
+}
+
 SCRIPT_OBJECT_TYPE Scaffold::GetScriptObjectType()
 {
 	return SCRIPT_OBJECT_TYPE_SCAFFOLD;
 }
 
-PHYSICS_CONSTANTS_TYPE Scaffold::GetPhysicsConstantsType()
-{
-	return PHYSICS_CONSTANTS_TYPE_MOVABLE_SCAFFOLD;
-}
-
-bool32_t Scaffold::IsAvailableToBeBuiltWith()
-{
-	return building_site == NULL;
-}
-
-void Scaffold::ReactToPhysicsImpact(PhysicsObject* physics_object, bool transferred_damage) {}
-
-uint32_t Scaffold::GetOverwritePickUpToolTip()
-{
-	return HELP_TEXT_TOOLTIP_SCAFFOLD_VALUE;
-}
-
-float Scaffold::GetUpdateOfBoredomValue(Reaction* reaction, GameThingWithPos* reactor)
-{
-	return -1.0f;
-}
-
-void Scaffold::SetCombinedTown(Scaffold* other)
-{
-	Town* combined = GetCombinedTown(other);
-	town = combined;
-	other->town = combined;
-}
-
-PlannedAbode* Scaffold::GetPlannedAbodeForBuilding(Town* town)
-{
-	if (IsPlannedValid(PLANNED_TYPE_NEXT))
-	{
-		SwapPlannedAbodes();
-	}
-	return Planned;
-}
-
-Scaffold::Scaffold(const MapCoords& coords, const GScaffoldInfo* info, Object* parent, float y_angle, float scale)
-	: MobileObject(coords, info, parent, y_angle, scale)
-{
-	SetToZero();
-}
-
-Scaffold::~Scaffold() {}
-
-Scaffold* Scaffold::Create(const MapCoords& coords, const GScaffoldInfo* info, Town* town, Object* parent,
-                           float y_angle, float scale)
-{
-	Scaffold* scaffold = NEW(66) Scaffold(coords, info, parent, y_angle, scale);
-	if (scaffold != NULL)
-	{
-		scaffold->town = town;
-		scaffold->CallVirtualFunctionsForCreation(coords);
-		scaffold->SetPlannedAbode(PlannedAbode::CreateNoInit(coords, NULL, NULL, 0.0f, 1.0f));
-		scaffold->SecondPlanned = PlannedAbode::CreateNoInit(coords, NULL, NULL, 0.0f, 1.0f);
-	}
-	return scaffold;
-}
-
 uint32_t Scaffold::ThrowObjectFromHand(GInterfaceStatus* status, bool32_t dont_replant)
 {
 	return Object::ThrowObjectFromHand(status, dont_replant);
+}
+
+void Scaffold::DestroyThingsInWay()
+{
+	MapCoords     coords = Pos;
+	float         radius = Get2DRadius();
+	float         abodeRadius = radius;
+	Game3DObject* preview = Game3DObject::Create(LH3DObject::STATIC);
+	if (IsPlannedValid(PLANNED_TYPE_CURRENT))
+	{
+		preview->SetMesh(LH3DMesh::GetPackedMesh(Planned->GetInfo()->GetMesh()), NULL, NULL);
+		float scale = Planned->GetScale();
+		abodeRadius =
+			max(preview->GetMesh()->GetBoundingBox().size.x, preview->GetMesh()->GetBoundingBox().size.z) * scale;
+	}
+	long spiralX = 1;
+	long spiralZ = 1;
+	for (int count = SCAFFOLD_DESTROY_SEARCH_CELLS; count != 0; count--)
+	{
+		for (MapCellIterator it = coords.GetFirstIterator(); it; ++it)
+		{
+			bool32_t isAbode = it->IsAbode();
+			float    limit = isAbode ? abodeRadius : radius;
+			if (Pos.GetDistance(it->Pos) - it->Get2DRadius() <= limit)
+			{
+				if (!it->IsFixed() && it->CanBecomeAPhysicsObject() &&
+				    !(it->GameThingWithPos::Flags & GAME_THING_WITH_POS_FLAG_IMMOVABLE))
+				{
+					LHPoint edge = GetNearestEdgeOfObject(it);
+					edge -= Pos.Get3DPoint();
+					edge *= 2.0f;
+					edge.y = 0.5f;
+					LHPoint velocity = edge;
+					float   x = velocity.X();
+					float   z = velocity.Z();
+					float   longest = max(x, z);
+					velocity.x = x / longest;
+					velocity.z = z / longest;
+					velocity *= 2.0f;
+					velocity.y = 0.2f;
+					edge += Pos.Get3DPoint();
+					coords.Set(edge);
+					it->ActualMoveMapObject(coords);
+					it->InitialisePhysics(velocity, LHPoint(0.0f, 0.0f, 0.0f), NULL, true, NULL);
+				}
+				else
+				{
+					if (isAbode)
+						((MultiMapFixed*)(Object*)it)->SetShouldNotBeAddedToPlanned(true);
+					it->ToBeDeleted(false);
+				}
+			}
+		}
+		coords += *GUtils::Spiral(spiralX, spiralZ);
+	}
 }
 
 bool32_t Scaffold::IsResourceStore(RESOURCE_TYPE type)
@@ -705,12 +1172,30 @@ uint32_t Scaffold::AddResource(RESOURCE_TYPE type, uint32_t amount, GInterfaceSt
 	return 0;
 }
 
-PhysicsInitialisation Scaffold::InitialisePhysics(const LHPoint& velocity, const LHPoint& angular_velocity,
-                                                  Object* thrower, bool create_physics, GInterfaceStatus* status)
+uint32_t Scaffold::SaveObject(LHOSFile& file, const MapCoords* origin)
 {
-	PhysicsInitialisation result =
-		Object::InitialisePhysics(velocity, angular_velocity, thrower, create_physics, status);
-	if (result.Physics != NULL && object.Get() != NULL)
-		object->ScaffoldMoved(this);
-	return result;
+	char text[200];
+	char coordText[100];
+
+	uint32_t saved = CheckAndSetSaved();
+	if (saved)
+	{
+		MapCoords relative = (origin != NULL) ? (Pos - *origin) : Pos;
+		if (object.Get() == NULL)
+		{
+			int                  townId = GetTown() != NULL ? GetTown()->ID : -1;
+			float                scale = GetScale();
+			float                yAngle = GetYAngle();
+			const GScaffoldInfo* scaffoldInfo = (const GScaffoldInfo*)info;
+			sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_SCAFFOLD), townId,
+			        relative.ConvertToText(coordText), scaffoldInfo - GScaffoldInfo::GetInfo(),
+			        (int)(yAngle * MOBILE_OBJECT_SCRIPT_SCALE), (int)(scale * MOBILE_OBJECT_SCRIPT_SCALE));
+			GSetup::WriteToFile(this, file, text, strlen(text));
+		}
+		else
+		{
+			saved = 0;
+		}
+	}
+	return saved;
 }

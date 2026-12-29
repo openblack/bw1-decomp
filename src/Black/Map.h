@@ -9,6 +9,7 @@
 
 #include "Base.h"      /* For struct Base */
 #include "MapCoords.h" /* For enum COLLIDE_TYPE */
+#include "Object.h"    /* For class Object */
 
 #define MAP_SIZE 0x200
 
@@ -16,7 +17,6 @@
 
 class Fixed;
 class GameArea;
-class Object;
 struct MapCellIterator;
 struct SafeMapCellIterator;
 struct LH3DColor;
@@ -110,7 +110,13 @@ struct MapCellIterator
 	Object* operator->() { return object; }
 	// BW1W120 inlined BW1M119 011474a0
 	operator Object*() { return object; }
-	// BW1W120 inlined BW1M119 0102f190
+	// BW1W120 inlined BW1M119 inlined
+	void operator++()
+	{
+		object = object->GetMapChild(*cell);
+		MoveToMobileObsIfNeededAndPoss();
+	}
+	// BW1W120 006827e0 BW1M119 0102f190
 	void MoveToMobileObsIfNeededAndPoss()
 	{
 		if (object == NULL && IsFixed)
