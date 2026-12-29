@@ -179,14 +179,6 @@ enum LOGO_FADE
 	LOGO_FADE_DONE,
 };
 
-#ifdef VERSION_BW1WCI
-enum LOGO_SCREEN_DEPTH
-{
-	LOGO_SCREEN_DEPTH_24 = 24,
-	LOGO_SCREEN_DEPTH_32 = 32,
-};
-#endif
-
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
 // BW1W120 00d46ab4 BW1M119 null
 static bool32_t SavedHasSSE2 = false;
@@ -1267,7 +1259,7 @@ void PlayLogoScreens()
 
 						int step = (player->Width << LOGO_FRACTION_BITS) / screen.Width();
 						int sourceX = 0;
-						if (depth == LOGO_SCREEN_DEPTH_24)
+						if (depth == 24)
 						{
 							uint8_t* dest = (uint8_t*)desc.lpSurface + y * desc.lPitch;
 							for (int x = 0; x < screen.Width(); ++x)
@@ -1279,7 +1271,7 @@ void PlayLogoScreens()
 								sourceX += step;
 							}
 						}
-						else if (depth == LOGO_SCREEN_DEPTH_32)
+						else if (depth == 32)
 						{
 							uint8_t* dest = (uint8_t*)desc.lpSurface + y * desc.lPitch;
 							for (int x = 0; x < screen.Width(); ++x)
