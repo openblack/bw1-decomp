@@ -1576,7 +1576,11 @@ int Creature::SubStatePerformFight()
 			Reaction::CreateReaction(this, REACTION_REACT_TO_FIGHT_WON, player, true);
 		}
 		NumBattlesWon++;
+#ifdef VERSION_BW1WCI
+		physical->Creature3d->EndFighting(false);
+#else
 		physical->Creature3d->EndFighting();
+#endif
 		if (GetPlayer() == GGame::g_game->MyPlayer())
 		{
 			CameraModeNew3* mode = dynamic_cast<CameraModeNew3*>(GGame::g_game->GetCamera()->GetCurrentMode());
@@ -1591,7 +1595,11 @@ int Creature::SubStatePerformFight()
 		GPlayer*          player = GetPlayer();
 		if (player != NULL && player->IsMemberOfThisPlayer(status))
 			status->guidance->HelpSpritesGeneralBad(Pos);
+#ifdef VERSION_BW1WCI
+		physical->Creature3d->EndFighting(false);
+#else
 		physical->Creature3d->EndFighting();
+#endif
 		if (GetPlayer() == GGame::g_game->MyPlayer())
 		{
 			CameraModeNew3* mode = dynamic_cast<CameraModeNew3*>(GGame::g_game->GetCamera()->GetCurrentMode());
