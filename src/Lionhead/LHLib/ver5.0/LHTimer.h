@@ -8,7 +8,7 @@ struct LHTimer
 {
 	char     Text[0x100];
 	uint32_t TickCount; /* 0x100 */
-	int      ElapsedTime;
+	uint32_t ElapsedTime;
 	float    SpeedUpFactor;
 	float    SpeedUpFactor2;
 

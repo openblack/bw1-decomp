@@ -11,7 +11,7 @@
 
 #include "PlayerSymbol.h" /* For PlayerSymbol::UserSymbols */
 
-#ifdef VERSION_BW1WCI
+#if defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) + 1)
 #endif

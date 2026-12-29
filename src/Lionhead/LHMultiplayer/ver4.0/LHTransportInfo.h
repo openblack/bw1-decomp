@@ -102,11 +102,7 @@ public:
 	// BW1W120 100017b0 BW1M119 inlined
 	LHTransportInfo(unsigned short port) { Set(port); }
 	// BW1W120 100017f0 BW1M119 010eec30 (LHCombined Release)
-	void Set(LH_TRANSPORT_TYPE type)
-	{
-		this->type = type;
-		data_len = 0;
-	}
+	void Set(LH_TRANSPORT_TYPE type) { Set(type, 0, NULL); }
 	// BW1W120 10001810 BW1M119 0110b620 (LHCombined Release)
 	LHTransportInfo(LH_TRANSPORT_TYPE type) { Set(type); }
 	// BW1W120 10001830 BW1M119 010fd790 (LHCombined Release)

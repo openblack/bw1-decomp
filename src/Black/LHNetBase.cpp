@@ -56,6 +56,20 @@ void __stdcall OKCLCallback(int message, SetupBox* box, SetupControl* control, i
 // BW1W120 005ebac0 BW1M119 0137d150
 void StripOutUnprintable(char* text);
 
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+// BW1W120 inlined BW1M119 null
+static inline GAME_LOBBY GetGameLobby(GGame* game)
+{
+	return game->Lobby;
+}
+
+// BW1W120 inlined BW1M119 null
+static inline WinCondition& GetPlayerCondition(GPlayer* player, int type)
+{
+	return player->Conditions.find(type)->second;
+}
+#endif
+
 static char* LHLogLibraryName = "MultiplayerLib";
 
 static char* CreatureMindDirectory = LH_NET_BASE_CREATURE_MIND_PATH;
@@ -350,13 +364,13 @@ void LHNetBase::Ping(LHTransportInfo* transport_info)
 			event->SetUDPinfo(&info);
 		}
 #ifndef VERSION_BW1W100
-		LHTransportInfo pingServer(&event->UDPInfo);
+		LHTransportInfo pingServer(event->GetUDPinfo());
 #endif
 		UDPSend(event);
 
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 		if (GGame::g_game && GGame::g_game->IsMultiplayerGame() && Session->MessageServerRunningHere() &&
-		    GGame::g_game->Lobby == GAME_LOBBY_INTERNET)
+		    GetGameLobby(GGame::g_game) == GAME_LOBBY_INTERNET)
 		{
 			char* status = NEW(275) char[LH_MAX_TEAMS * LH_MAX_TEAM_MEMBERS * sizeof(unsigned long) +
 			                             2 * sizeof(uint32_t) + WC_LAST * (1 + LH_MAX_TEAMS) * sizeof(uint32_t)];
@@ -366,30 +380,43 @@ void LHNetBase::Ping(LHTransportInfo* transport_info)
 			{
 				*data = LH_NET_BASE_GAME_STATUS_GAME_OVER;
 			}
-			*data++ = GGame::g_game->GetGameTurn() == 1;
-			uint32_t* conditions = data++;
+			*data = GGame::g_game->GetGameTurn() == 1;
+			data++;
+			uint32_t* conditions = data;
+			data++;
 			for (int i = 0; i < WC_LAST; i++)
 			{
 				if (MPFEData::Data.ActiveDialog->ConditionEnabled[i])
 				{
 					*conditions |= 1 << i;
 					int target = MPFEData::Data.Conditions[i].Target;
-					*data++ = target;
+					*data = target;
+					data++;
 					for (int j = 0; j < LH_MAX_TEAMS; j++)
 					{
-						int current = GGame::g_game->GetPlayer(j)->Conditions.find(i)->second.Current;
-						*data++ = GGame::g_game->GetPlayer(j)->Conditions.find(i)->second.Completed ? target : current;
+						int  current = GetPlayerCondition(GGame::g_game->GetPlayer(j), i).Current;
+						bool completed = GetPlayerCondition(GGame::g_game->GetPlayer(j), i).Completed;
+						if (completed)
+						{
+							*data = target;
+						}
+						else
+						{
+							*data = current;
+						}
+						data++;
 					}
 				}
 			}
-			LHNetEvent* statusEvent = LHNetEvent::CreateSimple(LH_NETEVENT_TYPE_MSERVE_GAME_STATUS, User->GetID(),
-			                                                   (char*)data - status, status);
+			unsigned long length = (char*)data - status;
+			LHNetEvent*   statusEvent =
+				LHNetEvent::CreateSimple(LH_NETEVENT_TYPE_MSERVE_GAME_STATUS, User->GetID(), length, status);
 			statusEvent->SetUDPinfo(&pingServer);
 			UDPSend(statusEvent);
 			delete status;
 		}
 #elif !defined(VERSION_BW1W100)
-		if (GGame::g_game && GGame::g_game->IsMultiplayerGame() && Session->MessageServerRunningHere())
+		if (GGame::g_game && GGame::g_game->IsMultiplayerGame() && Session->IsHost())
 		{
 			LHNetEvent* statusEvent =
 				LHNetEvent::CreateSimple(LH_NETEVENT_TYPE_MSERVE_GAME_STATUS, User->GetID(),
@@ -426,7 +453,7 @@ void LHNetBase::UDPSend(LHNetEvent* event)
 	if (Transport && Transport->IsConnected())
 	{
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-		if (GGame::g_game->IsMultiplayerGame() && GGame::g_game->Lobby == GAME_LOBBY_INTERNET)
+		if (GGame::g_game->IsMultiplayerGame() && GetGameLobby(GGame::g_game) == GAME_LOBBY_INTERNET)
 		{
 			GGame::InternetAvailable = true;
 		}
