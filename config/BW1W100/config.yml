@@ -5927,6 +5927,8 @@ add_references:
     symbol: 'pad_02_00B53140_data'
   - unit: 'Lionhead/LHLib/ver5.0/LHMouse.cpp'
     symbol: 'pad_02_00B5DF34_data'
+  - unit: 'Black/AudioAnalyse.cpp'
+    symbol: '?Set@LHColor@@QAEXEEE@Z'
 force_size: 0x0081b58f
 linker_version: "6.0"
 safe_disc_version: "2.10.30"
