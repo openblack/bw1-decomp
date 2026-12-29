@@ -4,6 +4,7 @@
 #include <Lionhead/LH3DLib/development/LH3DGJAnimVolFX.h> /* For LH3DGJAnimVolFX::Release */
 #include <Lionhead/LH3DLib/development/LH3DObject.h>      /* For LH3DObject::Release */
 #include <Lionhead/LH3DLib/development/LH3DComplexObject.h>
+#include <Lionhead/LH3DLib/development/LH3DMeshVertices.h> /* For LH3DMesh::GetVerticesCount */
 #include <Lionhead/LH3DLib/development/LH3DRender.h>
 #include <Lionhead/LH3DLib/development/LH3DSubMesh.h>
 #include <Lionhead/LH3DLib/development/LH3DTech.h> /* For LH3DTech::g_game_time_inc */
@@ -305,30 +306,24 @@ void PHandFX::Draw(float time)
 		LH3DComplexObject*       handObject = hand->DynamicShadow;
 		LH3DMesh*                mesh = handObject->GetMesh();
 		static GJVector<UVCoord> savedUVs;
-		long                     vertexTotal = 0;
-		for (int i = 0; i < mesh->SubmeshCount; i++)
-		{
-			LH3DSubMesh* submesh = mesh->submeshes[i];
-			for (int j = 0; j < submesh->NumPrimitives; j++)
-			{
-				vertexTotal += submesh->primitives_[j]->NumVertices;
-			}
-		}
-		savedUVs.SetSize(vertexTotal);
+		savedUVs.SetSize(mesh->GetVerticesCount());
 
-		long saved = 0;
-		for (i = 0; i < mesh->SubmeshCount; i++)
+		long         saved = 0;
+		LH3DSubMesh* submesh = *mesh->GetListPtrSubmesh();
+		LH3DSubMesh* submeshEnd = submesh + mesh->GetSubmeshCount();
+		for (; submesh < submeshEnd; submesh++)
 		{
-			LH3DSubMesh* submesh = mesh->submeshes[i];
-			for (int j = 0; j < submesh->NumPrimitives; j++)
+			LH3DPrimitive* primitive = *submesh->GetListPtrPrimitive();
+			LH3DPrimitive* primitiveEnd = primitive + submesh->GetPrimitiveCount();
+			for (; primitive < primitiveEnd; primitive++)
 			{
-				LH3DPrimitive* primitive = submesh->primitives_[j];
-				for (int k = 0; k < primitive->NumVertices; k++)
+				LH3DVertex* vertex = primitive->GetListVertex();
+				LH3DVertex* vertexEnd = vertex + primitive->GetVerticesCount();
+				for (; vertex < vertexEnd; vertex++)
 				{
-					LH3DVertex* vertex = &primitive->Vertices[k];
-					savedUVs[saved].U = vertex->uv.x;
-					savedUVs[saved].V = vertex->uv.y;
-					saved++;
+					UVCoord& savedUV = savedUVs[saved++];
+					savedUV.U = vertex->uv.x;
+					savedUV.V = vertex->uv.y;
 					vertex->uv.x = vertex->uv.x * HAND_FX_GLOW_FRAME_SIZE + uOffset;
 					vertex->uv.y = vertex->uv.y * HAND_FX_GLOW_FRAME_SIZE + vOffset;
 				}
@@ -345,18 +340,21 @@ void PHandFX::Draw(float time)
 		handObject->color = savedColour;
 
 		saved = 0;
-		for (i = 0; i < mesh->SubmeshCount; i++)
+		submesh = *mesh->GetListPtrSubmesh();
+		submeshEnd = submesh + mesh->GetSubmeshCount();
+		for (; submesh < submeshEnd; submesh++)
 		{
-			LH3DSubMesh* submesh = mesh->submeshes[i];
-			for (int j = 0; j < submesh->NumPrimitives; j++)
+			LH3DPrimitive* primitive = *submesh->GetListPtrPrimitive();
+			LH3DPrimitive* primitiveEnd = primitive + submesh->GetPrimitiveCount();
+			for (; primitive < primitiveEnd; primitive++)
 			{
-				LH3DPrimitive* primitive = submesh->primitives_[j];
-				for (int k = 0; k < primitive->NumVertices; k++)
+				LH3DVertex* vertex = primitive->GetListVertex();
+				LH3DVertex* vertexEnd = vertex + primitive->GetVerticesCount();
+				for (; vertex < vertexEnd; vertex++)
 				{
-					LH3DVertex* vertex = &primitive->Vertices[k];
-					vertex->uv.x = savedUVs[saved].U;
-					vertex->uv.y = savedUVs[saved].V;
-					saved++;
+					UVCoord& savedUV = savedUVs[saved++];
+					vertex->uv.x = savedUV.U;
+					vertex->uv.y = savedUV.V;
 				}
 			}
 		}

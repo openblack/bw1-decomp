@@ -2334,7 +2334,7 @@ Black/PCMain.cpp:
 	.rdata$r    start:0x009B2F90 end:0x009B305C
 	.CRT$XCU    start:0x009C7160 end:0x009C716C align:4
 	.data       start:0x00BFE7F8 end:0x00BFED10
-	.bss        start:0x00D46A88 end:0x00D46AE0
+	.bss        start:0x00D46A88 end:0x00D46ADC
 
 Black/PFootball.cpp:
 	.text       start:0x00643560 end:0x00644240
@@ -4862,7 +4862,7 @@ Lionhead/LHLib/ver5.0/LHHeap2.cpp:
 	.text$x     start:0x008A79E0 end:0x008A7A70 align:4
 	.rdata      start:0x009A1630 end:0x009A1638
 	.xdata$x    start:0x009BE568 end:0x009BE608 align:4
-	.data       start:0x00C34098 end:0x00C34178
+	.data       start:0x00C34098 end:0x00C34177
 	.bss        start:0x00E905FC end:0x00E90604
 
 Lionhead/LHLib/ver5.0/LHDraw.cpp:
@@ -4876,7 +4876,7 @@ Lionhead/LHLib/ver5.0/LHText.cpp:
 
 Lionhead/LHLib/ver5.0/LHMouse.cpp:
 	.text       start:0x007E4810 end:0x007E6290
-	.text$x     start:0x008A7A70 end:0x008A7AE0 align:4
+	.text$x     start:0x008A7A70 end:0x008A7AE0 align:16
 	.xdata$x    start:0x009BE608 end:0x009BE660 align:4
 	.data       start:0x00C34188 end:0x00C341BA
 	.bss        start:0x00E90650 end:0x00E90670 align:8
