@@ -4043,6 +4043,10 @@ modules:
   name: LHMultiplayer
   symbols: config/BW1W110/LHMultiplayer/symbols.txt
   splits: config/BW1W110/LHMultiplayer/splits.txt
+  add_relocations:
+    - source: 0x10050684
+      type: x86_abs32
+      target: '??_ELHLobbyServerChannel@@UAEPAXI@Z'
 
 - object: LHDialogLib.dll
   hash: 64a22b88a51adc4bc119777642263e419ea8d09e

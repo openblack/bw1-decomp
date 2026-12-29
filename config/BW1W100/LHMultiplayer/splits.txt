@@ -94,7 +94,7 @@ Lionhead/LHMultiplayer/ver4.0/LHLobbyServer.cpp:
 	.rdata      start:0x10050674 end:0x10050688
 	.xdata$x    start:0x10052C30 end:0x10052D08
 	.CRT$XCU    start:0x10061034 end:0x1006103C align:4
-	.data       start:0x10061650 end:0x1006180C
+	.data       start:0x10061650 end:0x1006180A
 	.bss        start:0x10068E80 end:0x10069024
 
 Lionhead/LHMultiplayer/ver4.0/LHMail.cpp:
@@ -103,7 +103,7 @@ Lionhead/LHMultiplayer/ver4.0/LHMail.cpp:
 	.rdata      start:0x10050688 end:0x100506E8
 	.xdata$x    start:0x10052D08 end:0x10052E18
 	.CRT$XCU    start:0x1006103C end:0x10061040 align:4
-	.data       start:0x1006180C end:0x10061B60
+	.data       start:0x1006180C end:0x10061B60 align:4
 	.bss        start:0x10069024 end:0x100690C8
 
 Lionhead/LHMultiplayer/ver4.0/LHMessageServer.cpp:
