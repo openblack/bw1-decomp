@@ -479,7 +479,7 @@ Black/CPUCheck.cpp:
 
 Black/Creature.cpp:
 	.text       start:0x0045D510 end:0x00467B10
-	.rdata      start:0x0080AE08 end:0x0080DEF4
+	.rdata      start:0x0080AE08 end:0x0080DEF8
 	.rdata$r    start:0x008DD2C8 end:0x008DD744
 	.CRT$XCU    start:0x008F61E8 end:0x008F621C align:4
 	.data       start:0x008FDDF0 end:0x008FED38
@@ -487,7 +487,7 @@ Black/Creature.cpp:
 
 Black/Creature3D.cpp:
 	.text       start:0x00467B10 end:0x004797F0
-	.rdata      start:0x0080DEF4 end:0x0080DF60
+	.rdata      start:0x0080DEF8 end:0x0080DF60
 	.CRT$XCU    start:0x008F621C end:0x008F6230 align:4
 	.data       start:0x008FED38 end:0x008FFCB8
 	.bss        start:0x00B85A74 end:0x00B85AB0

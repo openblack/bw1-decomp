@@ -251,6 +251,10 @@ public:
 	void UpdateHowNiceIsCreature(Creature* other_creature, float niceness);
 	// BW1W120 004c4f60 BW1M119 01235fc0
 	void UpdateHowMuchAttentionPaidToMeByCreature(Creature* other_creature, float attention);
+#ifndef VERSION_BW1W100
+	// BW1W120 00476d10 BW1M119 null
+	float CalculatePreviousActionLearningPriority();
+#endif
 	// BW1W120 004e0410 BW1M119 01268cf0
 	float GetBestContextToLearnFrom(CreatureContext& context);
 	// BW1W120 004e06a0 BW1M119 01268230
