@@ -343,7 +343,6 @@ inline void BlackPCHCodeAfterLH3DMapCoords(float* values)
 // headers hold.
 enum BLACK_PCH_PADDING
 {
-	BLACK_PCH_PADDING_0,
 	BLACK_PCH_PADDING_1,
 	BLACK_PCH_PADDING_2,
 	BLACK_PCH_PADDING_3,
