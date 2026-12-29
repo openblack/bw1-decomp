@@ -3197,6 +3197,15 @@ add_relocations:
     type: x86_abs32
     target: '?Names@CreatureRoomScreenShots@@2PAY0PK@GA'
     addend: 0x9C4
+# CreatureRoomCamera::UpdateMain indexes HighlightSizes from its first focus point (0x31): the displacement is HighlightSizes - 0x188.
+  - source: 0x007120AC
+    type: x86_abs32
+    target: _HighlightSizes
+    addend: -0x188
+  - source: 0x007120B3
+    type: x86_abs32
+    target: _HighlightSizes
+    addend: -0x184
 # Temple::Update stops one past the last entry in RoomDoors.
   - source: 0x0071AC34
     type: x86_abs32

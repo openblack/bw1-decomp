@@ -2826,6 +2826,15 @@ add_relocations:
     type: x86_abs32
     target: '?Names@CreatureRoomScreenShots@@2PAY0PK@GA'
     addend: 0x9C4
+# CreatureRoomCamera::UpdateMain indexes HighlightSizes from its first focus point (0x31): the displacement is HighlightSizes - 0x188.
+  - source: 0x0078F89E
+    type: x86_abs32
+    target: _HighlightSizes
+    addend: -0x188
+  - source: 0x0078F8A5
+    type: x86_abs32
+    target: _HighlightSizes
+    addend: -0x184
 # SaveGameRoom::MakeHiResPicture and InitPictureTextures: PictureRoomBase statics (dtk leaves them unrelocated).
   - source: 0x00797583
     type: x86_abs32

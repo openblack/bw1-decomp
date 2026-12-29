@@ -3448,8 +3448,11 @@ Black/CreatureRoomCamera.cpp:
 	.text       start:0x00711430 end:0x00712680
 	.rdata      start:0x008D4E9C end:0x008D4ED4
 	.CRT$XCU    start:0x008F7318 end:0x008F7328 align:4
-	.data       start:0x00B4A380 end:0x00B4A4E8
+	.data       start:0x00B4A380 end:0x00B4A3C1
 	.bss        start:0x00D02360 end:0x00D02394
+
+Black/CreatureRoomInfo.cpp:
+	.data       start:0x00B4A3C8 end:0x00B4A4E8
 
 Black/Credits.cpp:
 	.data       start:0x00B4A4E8 end:0x00B4A90C
