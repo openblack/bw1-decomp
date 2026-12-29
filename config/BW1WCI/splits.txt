@@ -2298,7 +2298,7 @@ Black/PBall.cpp:
 	.rdata      start:0x00989584 end:0x00989E74
 	.rdata$r    start:0x00A238A0 end:0x00A2395C
 	.CRT$XCU    start:0x00A36C4C end:0x00A36C54 align:4
-	.data       start:0x00C6EBDC end:0x00C6EBF4
+	.data       start:0x00C6EBDC end:0x00C6EBF3
 	.bss        start:0x00DC6860 end:0x00DC6990
 
 Black/PCInput.cpp:

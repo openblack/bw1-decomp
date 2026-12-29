@@ -2318,8 +2318,8 @@ Black/PBall.cpp:
 	.rdata      start:0x0093136C end:0x00931C0C
 	.rdata$r    start:0x009B2ED0 end:0x009B2F8C
 	.CRT$XCU    start:0x009C711C end:0x009C7128 align:4
-	.data       start:0x00BFE07C end:0x00BFE098
-	.bss        start:0x00D454E0 end:0x00D45610
+	.data       start:0x00BFE07C end:0x00BFE096
+	.bss        start:0x00D454E0 end:0x00D4560C
 
 Black/PCInput.cpp:
 	.text       start:0x0063EB30 end:0x00641870
