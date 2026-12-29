@@ -97,13 +97,58 @@ def renames(target_path, compiled_path):
 FUNCLET_LABEL = re.compile(r"^\$([LT])(\d+)$")
 
 
+def scope_labels(obj, function):
+    section, start = obj.where[function]
+    for offset, table, pos, size, _ in obj.referenced_tables(function):
+        if size != 12 or obj.reader.code((table, pos), size) != b"\xff" * 4 + bytes(8):
+            continue
+        labels = []
+        for field in (4, 8):
+            reloc = obj.relocs[table].get(pos + field)
+            if reloc is None:
+                break
+            symbol = obj.coff.symbols[reloc.symbol_index]
+            if symbol.section != section or symbol.value <= start:
+                break
+            labels.append(symbol)
+        if len(labels) == 2:
+            yield (offset, *(label.value - start for label in labels)), labels
+
+
+def scope_label_renames(target, compiled):
+    if not any(name.startswith(".L") for name in target.where):
+        return {}
+    found = {}
+    for function in target.where.keys() & compiled.where.keys():
+        if function.startswith(("$", ".")):
+            continue
+        section, _ = target.where[function]
+        if not any(name.startswith(".L") for _, name in target.defined[section]):
+            continue
+        theirs = dict(scope_labels(compiled, function))
+        for key, labels in scope_labels(target, function):
+            if key not in theirs:
+                continue
+            for original, native in zip(labels, theirs[key]):
+                if original.storage != STORAGE_STATIC or not original.name.startswith(".L"):
+                    continue
+                if native.storage != STORAGE_LABEL or not NUMBERED_LABEL.fullmatch(native.name):
+                    continue
+                if found.setdefault(native.name, original.name) != original.name:
+                    return {}
+    return found if len(set(found.values())) == len(found) else {}
+
+
 def funclet_renames(target_path, compiled_path):
     """{compiled funclet or table: target name} for the pairs tools/funclets.py finds."""
     try:
-        pairs = funclets.renames(funclets.Funclets(target_path), funclets.Funclets(compiled_path))
+        target = funclets.Funclets(target_path)
+        compiled = funclets.Funclets(compiled_path)
+        pairs = funclets.renames(target, compiled)
+        scopes = scope_label_renames(target, compiled)
     except funclets.BinaryError:
         return {}
-    return {c: t for t, c in (pairs or {}).items() if c != t}
+    return {c: t for t, c in (pairs or {}).items() if c != t} | scopes
 
 
 def static_names(data):

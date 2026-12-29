@@ -40,6 +40,8 @@
 ?GetFunctionNameThatCalledThisFunction@LHDebugStack@@SAHPAUHINSTANCE__@@PAD@Z = .text:0x10002330; // type:function size:0x50 nocomdat
 ?UpdateStack@LHDebugStack@@AAEHPAU_EXCEPTION_POINTERS@@@Z = .text:0x10002380; // type:function size:0x150 nocomdat
 ?UpdateStackInformation@LHDebugStack@@QAEXXZ = .text:0x100024D0; // type:function size:0x80 nocomdat
+.LUpdateStackInformation_filter = .text:0x10002519; // type:label scope:local
+.LUpdateStackInformation_handler = .text:0x10002526; // type:label scope:local
 ?GetCurrentStackString@@YAPADXZ = .text:0x10002550; // type:function size:0x140 nocomdat
 ?MSeconds@LHTimer@@QAEHXZ = .text:0x10002690; // type:function size:0x50 comdat nocomdat
 ?SetSpeedUpFactor@LHTimer@@QAEXM@Z = .text:0x100026E0; // type:function size:0x50 comdat nocomdat
