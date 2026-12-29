@@ -661,6 +661,8 @@ public:
 	unsigned long GetNumberOfChallenges();
 	// BW1W120 007849a0 BW1M119 011b5080
 	unsigned long GetNumberOfCompletedChallenges();
+	// BW1W120 007849d0 BW1M119 null
+	LHPoint GetChallengePosition(unsigned long index);
 	// BW1W120 00784c10 BW1M119 011b4b90
 	bool32_t StartScript(unsigned long challenge_id);
 	// BW1W120 00784d10 BW1M119 011b4810

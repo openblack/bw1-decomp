@@ -300,6 +300,9 @@ if config.version == "BW1W100":
         "?GetZByAngleBigDistance@GUtils@@SAJGJ@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    # Temple's GetChallengePosition has no callers either, and it is the only caller of
+    # ChallengeRoom's.
+    config.base_ldflags.append("/alternatename:?GetChallengePosition@ChallengeRoom@@QAE?AULHPoint@@K@Z=_abort")
     # GameSpy's chatChangeNick, chatEnumChannels, chatGetChannelTopic, chatGetChannelMode,
     # chatGetUserMode and chatSetQuietMode have no callers in 1.00, so /OPT:REF dropped them
     # with the chatHandlers.c filters only they add, nonport.c's SetSockBlocking with the only
@@ -1571,7 +1574,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/SubArgument.cpp"),
             GameCodeObject(Matching, "Black/SubCollide.cpp"),
             GameCodeObject(Matching, "Black/SubOptionEntry.cpp"),
-            GameCodeObject(NonMatching, "Black/Temple.cpp"),
+            GameCodeObject(Matching, "Black/Temple.cpp"),
             GameCodeObject(NonMatching, "Black/TempleEngine.cpp"),
             GameCodeObject(NonMatching, "Black/TempleRoom.cpp"),
             GameCodeObject(NonMatching, "Black/TempleRoomAddText.cpp", pch=PCH_EXCEPT_NO_STRING),
