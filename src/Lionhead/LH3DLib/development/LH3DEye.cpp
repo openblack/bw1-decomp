@@ -1,16 +1,13 @@
 #include "LH3DEye.h"
 
-#include <math.h> /* For cos, sin */
-
 #include "ExtraBone.h"          /* For struct ExtraBone */
 #include "LH3DAnimatedObject.h" /* For class LH3DAnimatedObject */
-#include "LH3DMath.h"           /* For InverseSquareRoot */
+#include "LH3DMath.h"           /* For FloatToInt, InverseSquareRoot */
 #include "LH3DMesh.h"           /* For LH3DMesh */
 #include "LH3DObject.h"         /* For class LH3DObject */
 #include "LH3DPrimitive.h"      /* For LH3DPrimitive, GetLightLevel, ScaleColor */
 #include "LH3DSubMesh.h"        /* For struct LH3DSubMesh */
 #include "LH3DTech.h"           /* For LH3DTech */
-#include "LH3DMath.h"           /* For HALF_PI_F */
 #include "LHMatrix.h"           /* For struct LHMatrix */
 #include "LHRandom.h"           /* For Random */
 
@@ -39,44 +36,38 @@ float g_angle_light[LH3D_EYE_TYPE_COUNT][4] = {
 // BW1W120 00c3a208 BW1M119 011ceae0 (LHCombined Release)
 int g_index_eye_color[LH3D_EYE_TYPE_COUNT] = {4, 3, 5};
 
-float    LH3DEye::TurnSpeed = 0.7f;
-uint32_t LH3DEye::TargetInterval = 300;
-float    LH3DEye::TargetAngle;
-float    LH3DEye::MinLidClosure;
-uint32_t LH3DEye::TargetTime;
-
 void LH3DEye::Draw()
 {
 	LidClosure = 0.0f;
 	if (Blinking)
 	{
-		long time = BlinkTime;
-		if (time > BlinkLength + 100)
+		if (BlinkTime > BlinkLength + 2 * LH3D_EYE_BLINK_FADE_TIME)
 		{
 			Blinking = false;
 			BlinkLength = (long)Random(100.0f, 200.0f);
 			BlinkTime = 0;
 			field_0x28 = 0;
 		}
-		else if (time < LH3D_EYE_BLINK_FADE_TIME)
-		{
-			LidClosure = time * LH3D_EYE_BLINK_FADE_SCALE;
-			BlinkTime = time + LH3DTech::GetGameTimeInc();
-		}
-		else if (time < BlinkLength + LH3D_EYE_BLINK_FADE_TIME)
-		{
-			LidClosure = 1.0f;
-			BlinkTime = time + LH3DTech::GetGameTimeInc();
-		}
 		else
 		{
-			LidClosure = 1.0f - (time - BlinkLength - LH3D_EYE_BLINK_FADE_TIME) * LH3D_EYE_BLINK_FADE_SCALE;
-			BlinkTime = time + LH3DTech::GetGameTimeInc();
+			if (BlinkTime < LH3D_EYE_BLINK_FADE_TIME)
+			{
+				LidClosure = BlinkTime * LH3D_EYE_BLINK_FADE_SCALE;
+			}
+			else if (BlinkTime < BlinkLength + LH3D_EYE_BLINK_FADE_TIME)
+			{
+				LidClosure = 1.0f;
+			}
+			else
+			{
+				LidClosure = 1.0f - (BlinkTime - (BlinkLength + LH3D_EYE_BLINK_FADE_TIME)) * LH3D_EYE_BLINK_FADE_SCALE;
+			}
+			BlinkTime += LH3DTech::GetGameTimeInc();
 		}
 	}
 	else
 	{
-		BlinkDelay -= LH3DTech::g_game_time_inc;
+		BlinkDelay -= LH3DTech::GetGameTimeInc();
 		if (BlinkDelay < 0)
 		{
 			Blinking = true;
@@ -88,82 +79,80 @@ void LH3DEye::Draw()
 		}
 	}
 
-	float step = LH3DTech::GetGameTimeInc() * TurnSpeed * 0.001;
-	if (TargetAngle != Angle)
+	// BW1W120 00faa7e8 BW1M119 011c2818 (LHCombined Release)
+	static float targetAngle = 0.0f;
+	// BW1W120 00c3a214 BW1M119 011c2810 (LHCombined Release)
+	static float turnSpeed = 0.7f;
+	float        step = turnSpeed * LH3DTech::GetGameTimeInc() / 1000.0f;
+	if (targetAngle != Angle)
 	{
-		if (Angle > TargetAngle)
+		if (Angle > targetAngle)
 		{
 			Angle -= step;
-			if (Angle < TargetAngle)
+			if (Angle < targetAngle)
 			{
-				Angle = TargetAngle;
+				Angle = targetAngle;
 			}
 		}
 		else
 		{
 			Angle += step;
-			if (Angle > TargetAngle)
+			if (Angle > targetAngle)
 			{
-				Angle = TargetAngle;
+				Angle = targetAngle;
 			}
 		}
 	}
 	else
 	{
-		TargetAngle = Random(-0.25f, 0.25f);
+		targetAngle = Random(-0.25f, 0.25f);
 	}
 
-	TargetTime += LH3DTech::g_game_time_inc;
-	if (TargetTime > TargetInterval)
+	// BW1W120 00faa7ec BW1M119 011c2808 (LHCombined Release)
+	static float minLidClosure = 0.0f;
+	// BW1W120 00faa7f0 BW1M119 011c2800 (LHCombined Release)
+	static uint32_t targetTime = 0;
+	// BW1W120 00c3a218 BW1M119 011c27f8 (LHCombined Release)
+	static uint32_t targetInterval = 300;
+	targetTime += LH3DTech::GetGameTimeInc();
+	if (targetTime > targetInterval)
 	{
-		TargetTime = 0;
-		MinLidClosure = Random(0.0f, 0.3f);
+		targetTime = 0;
+		minLidClosure = Random(0.0f, 0.3f);
 	}
-	if (LidClosure < MinLidClosure)
+	if (LidClosure < minLidClosure)
 	{
-		LidClosure = MinLidClosure;
+		LidClosure = minLidClosure;
 	}
 
-	LHPoint sun(DEFAULT_SUN);
-	sun *= InverseSquareRoot(sun.GetSquareNorm());
-
-	float c = cos(HALF_PI_F);
-	float s = sin(HALF_PI_F);
-	float zero = 0.0f;
-
-	LHMatrix turn;
-	turn.GetVectorX().x = -c - zero;
-	turn.GetVectorX().y = 0.0f;
-	turn.GetVectorX().z = zero - s;
-	turn.GetVectorY().x = zero - zero;
-	turn.GetVectorY().y = 1.0f;
-	turn.GetVectorY().z = zero + zero;
-	turn.GetVectorZ().x = zero - s;
-	turn.GetVectorZ().y = 0.0f;
-	turn.GetVectorZ().z = c + zero;
-	turn.GetPos().x = zero - zero;
-	turn.GetPos().y = 0.0f;
-	turn.GetPos().z = zero + zero;
-
-	LHMatrix matrix = LH3DMesh::g_current_list_matrix[Bones->BoneIndex[0]];
+	LHPoint         direction(0.0f, 0.0f, -1.0f);
+	LHPoint         normal;
+	LHMatrix        look;
+	const LHMatrix& transform = look;
+	LHMatrix        matrix = LH3DMesh::g_current_list_matrix[Bones->BoneIndex[0]];
 	matrix.PostMultiply(LH3DTech::g_clipping_to_world);
 	matrix.PreMultiply(Bones->Matrix[0]);
+	LHMatrix turn;
+	turn.SetIdentity();
+	turn._11 = -1.0f;
+	turn.PostRotateY(PI_F);
 	matrix.PreMultiply(turn);
-
-	LHMatrix look;
-	look.SetYXZMatrixOnly(g_angle_light[Type][0], g_angle_light[Type][1], 0.0f);
-	LHPoint direction(-look.GetVectorZ().x, -look.GetVectorZ().y, -look.GetVectorZ().z);
-	LHPoint normal(
-		direction.x * matrix.GetVectorX().x + direction.y * matrix.GetVectorY().x + direction.z * matrix.GetVectorZ().x,
-		direction.x * matrix.GetVectorX().y + direction.y * matrix.GetVectorY().y + direction.z * matrix.GetVectorZ().y,
-		direction.x * matrix.GetVectorX().z + direction.y * matrix.GetVectorY().z +
-			direction.z * matrix.GetVectorZ().z);
+	LHPoint sun(DEFAULT_SUN);
+	sun *= InverseSquareRoot(sun.GetSquareNorm());
+	look.SetRotationY(g_angle_light[Type][0]);
+	look.RotateX(g_angle_light[Type][1]);
+	normal.Set(
+		transform.m[0] * direction.x + transform.m[3] * direction.y + transform.m[6] * direction.z + transform.m[9],
+		transform.m[1] * direction.x + transform.m[4] * direction.y + transform.m[7] * direction.z + transform.m[10],
+		transform.m[2] * direction.x + transform.m[5] * direction.y + transform.m[8] * direction.z + transform.m[11]);
+	matrix.TransformVector(normal);
 	normal *= InverseSquareRoot(normal.GetSquareNorm());
-	int           intensity = (int)((normal * sun) * LH3D_EYE_LIGHT_SCALE);
-	unsigned long color = ScaleColor(Object->color, GetLightLevel(intensity));
-	Parts[4]->specular = Parts[3]->specular = Parts[2]->specular = Parts[1]->specular = Parts[0]->specular =
+	unsigned long color = ScaleColor(Object->color, GetLightLevel(FloatToInt((sun * normal) * LH3D_EYE_LIGHT_SCALE)));
+	Parts[0]->specular = Parts[1]->specular = Parts[2]->specular = Parts[3]->specular = Parts[4]->specular =
 		Object->specular;
-	Parts[0]->color = Parts[1]->color = Parts[4]->color = color;
+	Parts[0]->color = color;
+	Parts[1]->color = color;
+	Parts[4]->color = color;
 	Parts[4]->matrix = matrix;
 	if (Angle != 0.0f)
 	{
@@ -171,23 +160,22 @@ void LH3DEye::Draw()
 	}
 	Parts[4]->AddDrawing();
 	DrawPaupe(0, &matrix, &matrix);
-
+	turn.SetIdentity();
+	turn._11 = -1.0f;
+	turn.PostRotateY(PI_F);
 	LHMatrix* secondMatrix = &LH3DMesh::g_current_list_matrix[Bones->BoneIndex[1]];
 	secondMatrix->PostMultiply(LH3DTech::g_clipping_to_world);
 	secondMatrix->PreMultiply(Bones->Matrix[1]);
 	secondMatrix->PreMultiply(turn);
-
-	look.SetYXZMatrixOnly(g_angle_light[Type][2], g_angle_light[Type][3], 0.0f);
-	direction.Set(-look.GetVectorZ().x, -look.GetVectorZ().y, -look.GetVectorZ().z);
-	normal.Set(direction.x * secondMatrix->GetVectorX().x + direction.y * secondMatrix->GetVectorY().x +
-	               direction.z * secondMatrix->GetVectorZ().x,
-	           direction.x * secondMatrix->GetVectorX().y + direction.y * secondMatrix->GetVectorY().y +
-	               direction.z * secondMatrix->GetVectorZ().y,
-	           direction.x * secondMatrix->GetVectorX().z + direction.y * secondMatrix->GetVectorY().z +
-	               direction.z * secondMatrix->GetVectorZ().z);
+	look.SetRotationY(g_angle_light[Type][2]);
+	look.RotateX(g_angle_light[Type][3]);
+	normal.Set(
+		transform.m[0] * direction.x + transform.m[3] * direction.y + transform.m[6] * direction.z + transform.m[9],
+		transform.m[1] * direction.x + transform.m[4] * direction.y + transform.m[7] * direction.z + transform.m[10],
+		transform.m[2] * direction.x + transform.m[5] * direction.y + transform.m[8] * direction.z + transform.m[11]);
+	secondMatrix->TransformVector(normal);
 	normal *= InverseSquareRoot(normal.GetSquareNorm());
-	intensity = (int)((normal * sun) * LH3D_EYE_LIGHT_SCALE);
-	color = ScaleColor(Object->color, GetLightLevel(intensity));
+	color = ScaleColor(Object->color, GetLightLevel(FloatToInt((sun * normal) * LH3D_EYE_LIGHT_SCALE)));
 	Parts[4]->matrix = *secondMatrix;
 	if (Angle != 0.0f)
 	{
@@ -195,7 +183,8 @@ void LH3DEye::Draw()
 	}
 	Parts[4]->color = color;
 	Parts[4]->AddDrawing();
-	Parts[2]->color = Parts[3]->color = color;
+	Parts[2]->color = color;
+	Parts[3]->color = color;
 	DrawPaupe(1, secondMatrix, secondMatrix);
 }
 
@@ -207,7 +196,7 @@ void LH3DEye::DrawPaupe(long index, LHMatrix* upper, LHMatrix* lower)
 	matrix->RotateX(LidClosure * LH3D_EYE_PAUPE_UPPER_SCALE);
 	Parts[part]->AddDrawing();
 	matrix = &Parts[part + 1]->matrix;
-	*matrix = *lower;
+	*matrix = *upper;
 	matrix->RotateX(LidClosure * LH3D_EYE_PAUPE_LOWER_SCALE);
 	Parts[part + 1]->AddDrawing();
 }
@@ -252,7 +241,7 @@ static void ComputeDuDv(float* u, float* v, LH3DMesh* mesh)
 	}
 }
 
-// BW1W120 008840e0
+// BW1W120 008840e0 BW1M119 inlined
 static bool32_t IsKnownType(long type)
 {
 	if (type < 0)
@@ -266,11 +255,18 @@ LH3DEye::LH3DEye(ExtraBone* bones, LH3DAnimatedObject* object, long index)
 {
 	Type = index;
 	Bones = bones;
-	field_0x14 = field_0x18 = field_0x1c = LidClosure = Angle = 0.0f;
-	BlinkTime = field_0x28 = BlinkDelay = Blinking = 0;
-	Offset.Set(0.0f, 0.0f, 0.0f);
+	Angle = 0.0f;
+	LidClosure = 0.0f;
 	Object = object;
+	Offset = LHPoint(0.0f, 0.0f, 0.0f);
+	field_0x1c = 0.0f;
+	field_0x18 = 0.0f;
+	field_0x14 = 0.0f;
+	Blinking = false;
+	BlinkDelay = 0;
 	BlinkLength = 200;
+	field_0x28 = 0;
+	BlinkTime = 0;
 
 	char names[LH3D_EYE_TYPE_COUNT][LH3D_EYE_PART_COUNT][255] = {
 		{R_PAUP_UP, R_PAUP_DOWN, L_PAUP_UP, L_PAUP_DOWN, EYE_BALL},
@@ -295,12 +291,12 @@ LH3DEye::LH3DEye(ExtraBone* bones, LH3DAnimatedObject* object, long index)
 		Parts[i]->SetMesh(mesh, NULL, NULL);
 		if (i == 4)
 		{
-			mesh->submeshes[0]->primitives_[0]->Material.texture = g_tex_misc0;
+			mesh->GetListPtrSubmesh()[0]->GetListPtrPrimitive()[0]->GetMaterial()->texture = g_tex_misc0;
 			Parts[i]->SetAnimatedUV(g_index_eye_color[Type] * LH3D_EYE_IRIS_FRAME_U, LH3D_EYE_IRIS_V);
 		}
 		else
 		{
-			mesh->submeshes[0]->primitives_[0]->Material.texture = texture;
+			mesh->GetListPtrSubmesh()[0]->GetListPtrPrimitive()[0]->GetMaterial()->texture = texture;
 			Parts[i]->SetAnimatedUV(u, v);
 			if (IsKnownType(index))
 			{
@@ -312,8 +308,9 @@ LH3DEye::LH3DEye(ExtraBone* bones, LH3DAnimatedObject* object, long index)
 						LH3DPrimitive* primitive = subMesh->primitives_[k];
 						for (int l = 0; l < primitive->NumVertices; l++)
 						{
-							primitive->Vertices[l].uv.x += primitive->Vertices[l].uv.x;
-							primitive->Vertices[l].uv.y += primitive->Vertices[l].uv.y;
+							LH3DVertex* vertex = &primitive->Vertices[l];
+							vertex->uv.x *= 2.0f;
+							vertex->uv.y *= 2.0f;
 						}
 					}
 				}

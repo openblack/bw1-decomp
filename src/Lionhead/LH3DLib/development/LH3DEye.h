@@ -45,19 +45,6 @@ public:
 	LH3DObject*         Parts[LH3D_EYE_PART_COUNT];
 	LH3DAnimatedObject* Object;
 
-	// Static data
-
-	// BW1W120 00c3a214 BW1M119 null
-	static float TurnSpeed;
-	// BW1W120 00c3a218 BW1M119 null
-	static uint32_t TargetInterval;
-	// BW1W120 00faa7e8 BW1M119 null
-	static float TargetAngle;
-	// BW1W120 00faa7ec BW1M119 null
-	static float MinLidClosure;
-	// BW1W120 00faa7f0 BW1M119 null
-	static uint32_t TargetTime;
-
 	// Constructors
 
 	// BW1W120 00884100 BW1M119 010b9f40 (LHCombined Release)
