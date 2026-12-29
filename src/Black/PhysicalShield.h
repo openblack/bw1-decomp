@@ -42,7 +42,7 @@ static_assert(sizeof(PhysicalShieldTransform) == 0x34, "Data type is of wrong si
 class PhysicalShield : public MapShield
 {
 public:
-	float                   field_0x68;
+	float                   UnusedSavedValue;
 	uint32_t                CreationTurn;   /* 0x6c */
 	uint8_t                 Alpha;          /* 0x70 */
 	PhysicalShieldTransform Transform;      /* 0x74 */
@@ -61,18 +61,18 @@ public:
 
 	// BW1W120 0072cc50 BW1M119 01538b60
 	virtual void ToBeDeleted(bool32_t delete_now);
-	// BW1W120 0072cb10 BW1M119 0153ca60
-	virtual char* GetDebugText();
+	// BW1W120 0072caf0 BW1M119 0153c9c0
+	virtual bool GetAlwaysRemainsInPhysicsInternalSystem() { return true; }
 	// BW1W120 0072c410 BW1M119 01539430
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 0072c700 BW1M119 01538fb0
 	virtual bool32_t Save(GameOSFile& file);
 	// BW1W120 0072cb00 BW1M119 0153ca20
-	virtual uint32_t GetSaveType();
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_PHYSICAL_SHIELD; }
 	// BW1W120 0072d7f0 BW1M119 015376a0
 	virtual float GetImpressiveValue(Living* living, Reaction* reaction);
 	// BW1W120 0072ce60 BW1M119 01538690
-	virtual float ApplyEffect(EffectValues& values, int param_2);
+	virtual float ApplyEffect(EffectValues& values, int unused);
 	// BW1W120 0072ce80 BW1M119 01538620
 	virtual uint32_t DestroyedByEffect(GPlayer* player, float damage);
 	// BW1W120 0072cea0 BW1M119 015385f0
@@ -93,8 +93,8 @@ public:
 	virtual bool InteractsWithPhysicsObjects();
 	// BW1W120 0072d610 BW1M119 01537820
 	virtual void ReactToPhysicsImpact(PhysicsObject* physics_object, bool transferred_damage);
-	// BW1W120 0072caf0 BW1M119 0153c9c0
-	virtual bool GetAlwaysRemainsInPhysicsInternalSystem();
+	// BW1W120 0072cb10 BW1M119 0153ca60
+	virtual char* GetDebugText() { return "PhysicalShield:"; }
 	// BW1W120 0072d190 BW1M119 01537b90
 	virtual void ProcessShield();
 	// BW1W120 0072ced0 BW1M119 01538200

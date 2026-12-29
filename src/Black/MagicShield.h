@@ -24,14 +24,14 @@ class MagicShield : public MapShield
 public:
 	// Override methods
 
-	// BW1W120 0072c220 BW1M119 0153cc70
-	virtual char* GetDebugText();
+	// BW1W120 0072c210 BW1M119 0153cc30
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_MAGIC_SHIELD; }
 	// BW1W120 0072c3d0 BW1M119 015398e0
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 0072c3f0 BW1M119 01539880
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 0072c210 BW1M119 0153cc30
-	virtual uint32_t GetSaveType();
+	// BW1W120 0072c220 BW1M119 0153cc70
+	virtual char* GetDebugText() { return "MagicShield:"; }
 	// BW1W120 0072c300 BW1M119 01539bd0
 	virtual void Draw();
 	// BW1W120 0072c2a0 BW1M119 01539c80

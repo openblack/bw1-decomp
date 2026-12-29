@@ -20,6 +20,8 @@ class LH_AudioSystem;
 #define HELPDUDE_FRONT_POINT_BLEND 0.5f
 #define HELPDUDE_HOME_NEAR_RADIUS  8
 #define HELPDUDE_HOME_FAR_RADIUS   100
+#define HELPDUDE_TALK_DEPTH_SCALE  1.2f
+#define HELPDUDE_DRAW_PRIORITY     100
 
 enum HELPDUDE_ENUM
 {
@@ -103,6 +105,8 @@ struct HelpDudeControl
 #ifdef VERSION_BW1WCI
 	// BW1WCI 005d8f60 BW1MCI119 01373aa0
 	void PlayAnimAtPosFlyIn(HELPDUDE_ENUM dude, const LHPoint& pos, ANIMLIST anim, float speed);
+	// BW1WCI 005d8fd0 BW1MCI119 null
+	void StopAnimAtPosFlyIn(HELPDUDE_ENUM dude);
 #endif
 	// BW1W120 005c3250 BW1M119 01351ee0
 	void FlyToPos(HELPDUDE_ENUM dude, float x, float y);
