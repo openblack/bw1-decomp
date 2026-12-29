@@ -2210,6 +2210,12 @@ add_relocations:
     type: x86_abs32
     target: '?UDPSend@LHNetBase@@QAEXPAVLHNetEvent@@@Z'
     addend: 0x27C
+  - source: 0x0098958C
+    type: x86_abs32
+    target: '??_EGPBallInfo@@UAEPAXI@Z'
+  - source: 0x009895CC
+    type: x86_abs32
+    target: '??_EPBall@@UAEPAXI@Z'
   - source: 0x00A2CD7C
     type: x86_abs32
     target: '?UDPSend@LHNetBase@@QAEXPAVLHNetEvent@@@Z'

@@ -1314,6 +1314,12 @@ add_relocations:
     type: x86_abs32
     target: '?_Copy@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@AAEXI@Z'
     addend: 0x82
+  - source: 0x00931374
+    type: x86_abs32
+    target: '??_EGPBallInfo@@UAEPAXI@Z'
+  - source: 0x009313B4
+    type: x86_abs32
+    target: '??_EPBall@@UAEPAXI@Z'
   - source: 0x00545BD0
     type: x86_abs32
     target: '__except_list'

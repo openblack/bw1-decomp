@@ -1428,6 +1428,27 @@ add_relocations:
     type: x86_abs32
     target: '?UDPSend@LHNetBase@@QAEXPAVLHNetEvent@@@Z'
     addend: 0x27C
+  - source: 0x0086EBE8
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x0086EBEC
+    type: x86_abs32
+    target: '??_EGPBallInfo@@UAEPAXI@Z'
+  - source: 0x0086EBF8
+    type: x86_abs32
+    target: '?Get3DSoundPos@Base@@UAEHPAULHPoint@@@Z'
+  - source: 0x0086EBFC
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x0086EC00
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
+  - source: 0x0086EC10
+    type: x86_abs32
+    target: '?UpdateValue@GBaseInfo@@UAEXMKK@Z'
+  - source: 0x0086EC18
+    type: x86_abs32
+    target: '?GetMesh@GObjectInfo@@UBE?AW4MESH_LIST@@W4TRIBE_TYPE@@@Z'
   - source: 0x008EE7BC
     type: x86_abs32
     target: '?UDPSend@LHNetBase@@QAEXPAVLHNetEvent@@@Z'
