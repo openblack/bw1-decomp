@@ -39,10 +39,10 @@ public:
 	Forest*               forest;
 	float                 WoodAmount;
 
-#ifndef VERSION_BW1W110
 	enum SymbolNumberingPadding
 	{
 		SYMBOL_NUMBERING_PADDING_0,
+#ifndef VERSION_BW1W110
 		SYMBOL_NUMBERING_PADDING_1,
 		SYMBOL_NUMBERING_PADDING_2,
 		SYMBOL_NUMBERING_PADDING_3,
@@ -53,6 +53,7 @@ public:
 		SYMBOL_NUMBERING_PADDING_8,
 		SYMBOL_NUMBERING_PADDING_9,
 		SYMBOL_NUMBERING_PADDING_10,
+#endif
 #ifdef VERSION_BW1W100
 		SYMBOL_NUMBERING_PADDING_11,
 		SYMBOL_NUMBERING_PADDING_12,
@@ -66,7 +67,6 @@ public:
 		SYMBOL_NUMBERING_PADDING_20,
 #endif
 	};
-#endif
 
 	// Override methods
 
