@@ -537,7 +537,8 @@ void Particle3DSprite::DrawAt(const DrawData& data)
 			unsigned long landscapeColour;
 			unsigned long landscapeSpecular;
 			LH3DIsland::GetColorAndSpecular(&Sprite->pos, &landscapeColour, &landscapeSpecular);
-			colour = LH3DColor(GJUtils::ModulateColor(colour.GetColor(), landscapeColour));
+			LH3DColor landscape = landscapeColour;
+			colour = GJUtils::ModulateColor(colour.GetColor(), landscape.GetColor());
 			unsigned long specular = LH3DIsland::GetFogValue(&Sprite->pos, data.Specular, (unsigned long*)&colour);
 			Sprite->colour = colour;
 			Sprite->specular = LH3DColor(specular);
@@ -702,15 +703,14 @@ void Chain::Draw()
 				viewVector = cameraPosition - Joints[segment + end].Position;
 				LHPoint& normal = normals[segment * 2 + end];
 				normal.CrossProduct(viewVector, direction);
-				normal *= InverseSquareRoot(normal * normal);
+				normal *= InverseSquareRoot(normal.GetSquareNorm());
 			}
 		}
 		for (segment = 0; segment < Joints.GetSize() - 1; segment++)
 		{
 			for (long side = 0; side < 2; side++)
 			{
-				long        jointIndex = segment + side;
-				ChainJoint& joint = Joints.Entry(jointIndex);
+				ChainJoint& joint = Joints.Entry(segment + side);
 				LHPoint&    normal = normals[segment * 2 + side];
 				normal.SetLength(joint.Scale);
 				points[segment * CHAIN_POINTS_PER_SEGMENT + side * CHAIN_POINTS_PER_SIDE] = joint.Position + normal;
@@ -726,21 +726,21 @@ void Chain::Draw()
 					                                      : brightness * ChainSunLight + CHAIN_AMBIENT_LIGHT,
 					                    1.0f);
 					LH3DColor lit;
-					lit = Joints[jointIndex].Colour;
+					lit = Joints[segment + side].Colour;
 					lit.r = (uint8_t)(lit.GetR() * brightness);
 					lit.g = (uint8_t)(lit.GetG() * brightness);
 					lit.b = (uint8_t)(lit.GetB() * brightness);
 					LH3DColor* colour =
 						colours.GetMemBuffer() + (segment * CHAIN_COLOURS_PER_SEGMENT + side * CHAIN_COLOURS_PER_SIDE);
 					colour[0] = colour[2] = lit;
-					colour[1] = colour[3] = Joints[jointIndex].Specular;
+					colour[1] = colour[3] = Joints[segment + side].Specular;
 				}
 				else
 				{
 					LH3DColor* colour =
 						colours.GetMemBuffer() + (segment * CHAIN_COLOURS_PER_SEGMENT + side * CHAIN_COLOURS_PER_SIDE);
-					colour[0] = colour[2] = Joints[jointIndex].Colour;
-					colour[1] = colour[3] = Joints[jointIndex].Specular;
+					colour[0] = colour[2] = Joints[segment + side].Colour;
+					colour[1] = colour[3] = Joints[segment + side].Specular;
 				}
 			}
 		}
@@ -807,7 +807,8 @@ bool AreTriangleIndicesInRange(GJVector<SLONGTriangle>* triangles, long num_vert
 
 void RenderParticleGJMesh::DrawAt(const DrawData& data)
 {
-	unsigned long colour = data.Colour.GetColor();
+	LH3DColor     particleColour = data.Colour;
+	unsigned long colour = particleColour.GetColor();
 	if (UseLandscapeColour)
 	{
 		unsigned long specular;
@@ -874,8 +875,8 @@ void RenderParticleGJMesh::DrawAt(const DrawData& data)
 					sun.SetLength(1.0f);
 					for (k = 0; k < colours->GetSize(); k++)
 					{
-						long light =
-							GetLightLevel(FloatToInt(sun.DotProductInline(primitive.Normals[k]) * LH3D_LIGHT_MAX));
+						int intensity = FloatToInt(sun.DotProductInline(primitive.Normals[k]) * LH3D_LIGHT_MAX);
+						int light = GetLightLevel(intensity);
 						LitColours[k] = LH3DColor(LH3D_SCALE_COLOR((*colours)[k].GetColor(), light));
 					}
 					colours = &LitColours;
@@ -892,16 +893,19 @@ void RenderParticleGJMesh::DrawAt(const DrawData& data)
 					static float fadeStart = 0.7f;
 					for (k = 0; k < primitive.Colours.GetSize(); k++)
 					{
-						float fade = (float)fabs(-view.DotProductInline(primitive.Normals[k]));
+						const LHPoint& normal = primitive.Normals[k];
+						float          fade = (float)fabs(-(view * normal));
 						CLAMP(fade, 0.0f, 1.0f);
-						fade -= fadeStart;
-						if (fade < 0.0f)
+						float edgeFade = fade - fadeStart;
+						if (edgeFade < 0.0f)
 						{
-							fade = 0.0f;
+							edgeFade = 0.0f;
 						}
-						LitColours[k] =
-							LH3DColor(LH3D_SCALE_COLOR(primitive.Colours[k].GetColor(),
-						                               (int)(fade / (1.0f - fadeStart) * LH3D_COLOR_CHANNEL_MAX)));
+						LH3DColor     meshColour = primitive.Colours[k];
+						unsigned long packedColour = meshColour.GetColor();
+						unsigned long fadedColour = LH3D_SCALE_COLOR(
+							packedColour, (int)(edgeFade / (1.0f - fadeStart) * LH3D_COLOR_CHANNEL_MAX));
+						LitColours[k] = fadedColour;
 					}
 					colours = &LitColours;
 				}
