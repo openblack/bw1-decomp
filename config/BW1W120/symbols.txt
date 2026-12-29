@@ -15162,6 +15162,7 @@ _$E204 = .text:0x00648D80; // type:function size:0x20 scope:local
 ?CastPlayer@GPlayer@@UAEPAV1@XZ = .text:0x00648E80; // type:function size:0x10 scope:global comdat
 ?GetSaveType@GPlayer@@UAEIXZ = .text:0x00648E90; // type:function size:0x10 comdat
 ?GetDebugText@GPlayer@@UAEPADXZ = .text:0x00648EA0; // type:function size:0x10 comdat
+??_EGPlayer@@UAEPAXI@Z = .text:0x00648EB0; // type:label scope:global alias
 ??_GGPlayer@@UAEPAXI@Z = .text:0x00648EB0; // type:function size:0x30 scope:global comdat
 ??1GPlayer@@UAE@XZ = .text:0x00648EE0; // type:function size:0x1D0 scope:global
 ?ToBeDeleted@GPlayer@@UAEXH@Z = .text:0x006490B0; // type:function size:0x20
