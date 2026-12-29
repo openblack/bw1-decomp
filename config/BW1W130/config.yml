@@ -930,6 +930,9 @@ block_relocations:
 # LHSystem's IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
   - source: 0x00CB1E34
     end: 0x00CB2036
+# LHKeyBoard's LHKeyToAsciiTable: '\\' and '|' between zeros read as code addresses.
+  - source: 0x00CB2154
+  - source: 0x00CB21D4
 # Characters of "REM", not an address.
   - source: 0x00CB5B20
 # The script keyword "..._DEPTH" ends in "PTH\0", which reads as 0x00485450, inside LH3DCreature::StateSwitch.

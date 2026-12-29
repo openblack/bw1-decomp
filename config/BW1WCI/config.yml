@@ -852,6 +852,8 @@ block_relocations:
 # LHSystem's IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
   - source: 0x00CA45D4
     end: 0x00CA47D6
+# LHKeyBoard's LHKeyToAsciiTable: '|' between zeros reads as a code address.
+  - source: 0x00CA4960
 # Characters of "banshee", not an address.
   - source: 0x00CA49DC
 # GInfoFileTable::InfoFiles entries ending in "txt\0" read as 0x00747874, inside Town::ProcessTownEmergency.

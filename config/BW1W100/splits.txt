@@ -4549,7 +4549,7 @@ Lionhead/LHLib/ver5.0/LHWin.cpp:
 
 Lionhead/LHLib/ver5.0/LHScreen.cpp:
 	.text       start:0x00748230 end:0x00749C30
-	.rdata      start:0x008D73C0 end:0x008D73C8
+	.rdata      start:0x008D73C0 end:0x008D73C8 align:8
 	.CRT$XCU    start:0x008F7414 end:0x008F7418 align:4
 	.data       start:0x00B53800 end:0x00B56278
 	.bss        start:0x00D62F60 end:0x00D63418
@@ -4562,7 +4562,7 @@ Lionhead/LHLib/ver5.0/LHMemoryLeak.cpp:
 
 Lionhead/LHLib/ver5.0/LHHeap2.cpp:
 	.text       start:0x0074A4A0 end:0x0074B790
-	.text$x     start:0x007E9960 end:0x007E99D0 align:4
+	.text$x     start:0x007E9960 end:0x007E99D0 align:16
 	.rdata      start:0x008D73C8 end:0x008D73D0
 	.xdata$x    start:0x008EF0B8 end:0x008EF130 align:4
 	.bss        start:0x00D6742C end:0x00D67434
