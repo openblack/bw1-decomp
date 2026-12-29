@@ -10,7 +10,7 @@
 #include "FireEffect.h"
 #include "Flock.h"
 #include "Interface.h"
-#include "MapCellIteratorInline.h"
+#include "Map.h"
 #include "Rand.h"
 #include "Script.h"
 #include "Setup.h"
@@ -33,7 +33,7 @@
 #include "ParticleContainer.h"
 #include "PhysicsObject.h"
 #include "Player.h"
-#include "TownInline.h"
+#include "Town.h"
 #include "Workshop.h"
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>
 #include <chlasm/LHSample.h>
@@ -340,7 +340,8 @@ bool32_t Scaffold::CheckPosForTownBuild(Town* town)
 	}
 	if (GetTown() != NULL)
 	{
-		GAbodeInfo* townCentreInfo = GAbodeInfo::Find(GetTribeType(GetTown()), ABODE_NUMBER_TOWN_CENTRE);
+		TRIBE_TYPE  tribeType = GetTown()->tribe_type;
+		GAbodeInfo* townCentreInfo = GAbodeInfo::Find(tribeType, ABODE_NUMBER_TOWN_CENTRE);
 		if (townCentreInfo->ScaffoldsRequired > 0 && townCentreInfo->ScaffoldsRequired <= value)
 		{
 			Game3DObject* mesh = townCentreInfo->GetTemporaryMesh();
@@ -507,9 +508,9 @@ bool32_t Scaffold::BuildBuilding(GPlayer* player, bool32_t destroy_things_in_way
 			if (GetTown() == NULL)
 				return false;
 #ifdef VERSION_BW1W100
-			town = NEW(525) Town(Pos, GTownInfo::GetInfo(), player, GetTribeType(GetTown()), NULL, FLOCK_MAGIC);
+			town = NEW(525) Town(Pos, GTownInfo::GetInfo(), player, GetTown()->tribe_type, NULL, FLOCK_MAGIC);
 #else
-			town = NEW(525) Town(Pos, GTownInfo::GetInfo(), player, GetTribeType(GetTown()), NULL, FLOCK_MAGIC, true);
+			town = NEW(525) Town(Pos, GTownInfo::GetInfo(), player, GetTown()->tribe_type, NULL, FLOCK_MAGIC, true);
 #endif
 			town->AssignForestsToTown();
 			town->GiveTownAllOtherTownsSpells(GetTown());
