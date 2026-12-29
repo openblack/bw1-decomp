@@ -4261,6 +4261,10 @@ modules:
   splits: config/BW1WCI/LHMultiplayer/splits.txt
   generate_exports: true
   generate_imports: true
+  add_relocations:
+    - source: 0x100515B4
+      type: x86_abs32
+      target: '??_ELHConnectionServer@@UAEPAXI@Z'
 
 - object: LHDialogLib.dll
   hash: 64a22b88a51adc4bc119777642263e419ea8d09e
