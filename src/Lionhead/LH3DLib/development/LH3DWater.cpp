@@ -11,10 +11,8 @@
 #include "LH3DMem.h"           /* For LH3DMem */
 #include "LH3DRender.h"        /* For LH3DRender */
 #include "LH3DTech.h"          /* For LH3DTech */
-#include "LH3DTechHelpers.h"   /* For SetClipFlags */
 #include "LHCoord.h"           /* For LHCoord */
 #include "LHMatrix.h"          /* For LHMatrix */
-#include "LHMatrixHelpers.h"   /* For TransformZ */
 
 #define LH3D_WATER_WAVES                   16
 #define LH3D_WATER_MAP_CENTRE              (LAND_MAP_SIZE * MAP_COORDS_METRES_PER_CELL / 2.0f)
@@ -234,15 +232,41 @@ bool32_t LH3DWater::ComputeHorizon()
 
 void __fastcall LH3DWater::Transform(LHPoint* points, long count)
 {
-	unsigned long* flags = LH3DTech::g_cache_flags;
-	Vertex3D*      out = LH3DTech::g_cache_t_points;
+	unsigned long* flags = LH3DTech::GetCacheFlags();
+	Vertex3D*      out = LH3DTech::GetCachePoints();
 	for (; count > 0; count--)
 	{
-		LHPoint point(*points);
-		out->x = TransformX(point, *LH3DTech::g_current_matrix);
-		out->y = TransformY(point, *LH3DTech::g_current_matrix);
-		out->rhw = TransformZ(point, *LH3DTech::g_current_matrix);
-		SetClipFlags(flags, out);
+		float           x = points->X();
+		float           y = points->Y();
+		float           z = points->Z();
+		const LHMatrix& matrix = *LH3DTech::g_current_matrix;
+		out->x = x * matrix._11 + y * matrix._21 + z * matrix._31 + matrix._41;
+		out->y = x * matrix._12 + y * matrix._22 + z * matrix._32 + matrix._42;
+		out->rhw = x * matrix._13 + y * matrix._23 + z * matrix._33 + matrix._43;
+		if (out->rhw < LH3DTech::GetNearClipping())
+		{
+			*flags = LH3DTech::CLIP_CODE_NEAR;
+		}
+		else
+		{
+			*flags = LH3DTech::CLIP_CODE_NONE;
+		}
+		if (out->x > out->rhw)
+		{
+			*flags |= LH3DTech::CLIP_CODE_RIGHT;
+		}
+		else if (-out->rhw > out->x)
+		{
+			*flags |= LH3DTech::CLIP_CODE_LEFT;
+		}
+		if (out->y > out->rhw)
+		{
+			*flags |= LH3DTech::CLIP_CODE_TOP;
+		}
+		else if (-out->rhw > out->y)
+		{
+			*flags |= LH3DTech::CLIP_CODE_BOTTOM;
+		}
 		if (*flags == LH3DTech::CLIP_CODE_NONE)
 		{
 			out->rhw = 1.0f / out->rhw;
@@ -264,8 +288,7 @@ inline void IntersectSea(const LHPoint& ground, const LHPoint& camera, LHPoint& 
 	if (fabs(dy) >= LH3D_WATER_SEA_EPSILON)
 	{
 		float t = -(ground.Y() / dy);
-		point.x = (camera.X() - ground.X()) * t + ground.X();
-		point.z = (camera.Z() - ground.Z()) * t + ground.Z();
+		point.Set((camera.X() - ground.X()) * t + ground.X(), 0.0f, (camera.Z() - ground.Z()) * t + ground.Z());
 	}
 }
 
@@ -276,7 +299,6 @@ void __fastcall LH3DWater::DrawSea(LH3DMaterial* material)
 	// BW1WCI 0102ddf8 BW1MCI119 null
 	static float waveTime = 0.0f;
 #endif
-	LHPoint look;
 	LHPoint leftPoint;
 	LHPoint rightPoint;
 	g_color_water = LandCell::g_darkness_to_color[LAND_CELL_MAX_DARKNESS] & 0x00ffffff;
@@ -291,9 +313,9 @@ void __fastcall LH3DWater::DrawSea(LH3DMaterial* material)
 		DrawSimpleWater(material);
 		return;
 	}
-	float invRange = 1.0f / range;
-	look.Set(LH3DTech::GetTargetVector());
-	look.y = 0.0f;
+	float   invRange = 1.0f / range;
+	LHPoint look(LH3DTech::GetTargetVector());
+	look.Set(look.X(), 0.0f, look.Z());
 	look.SetSize(LH3D_WATER_SEA_WAVE_LENGTH);
 	LH3DTech::g_current_matrix = &LH3DTech::g_world_to_clipping;
 	if (!ComputeHorizon())
@@ -341,8 +363,8 @@ void __fastcall LH3DWater::DrawSea(LH3DMaterial* material)
 		camera.Set(LH3DTech::g_camera.pos);
 		IntersectSea(ground, camera, rightPoint);
 		frame = (frame + 2) & (LH3D_WATER_WAVES - 1);
-		leftPoint.y = 0.0f;
-		float depth = TransformZ(leftPoint, LH3DTech::g_world_to_camera);
+		const LHMatrix& view = LH3DTech::g_world_to_camera;
+		float depth = leftPoint.X() * view.GetVectorX().Z() + leftPoint.Z() * view.GetVectorZ().Z() + view.GetPos().Z();
 		float alphaSlope = (float)(255 - g_water_alpha) / (g_far_water - g_near_water);
 		if (depth > g_far_water)
 		{
@@ -367,34 +389,26 @@ void __fastcall LH3DWater::DrawSea(LH3DMaterial* material)
 		}
 		if (line & 1)
 		{
-			g_points[vertex].uv.x = g_points[vertex - 2].uv.x;
-			g_points[vertex].uv.y = g_points[vertex - 2].uv.y;
-			g_points[next].uv.x = g_points[next - 2].uv.x;
-			g_points[next].uv.y = g_points[next - 2].uv.y;
+			g_points[vertex].uv = g_points[vertex - 2].uv;
+			g_points[next].uv = g_points[next - 2].uv;
 		}
 		else
 		{
 			if (w < LH3D_WATER_SEA_FAR_WAVES)
 			{
 				float amplitude = g_wave_sin[frame];
-				leftPoint.x += look.x * amplitude;
-				leftPoint.z += look.z * amplitude;
-				rightPoint.x += look.x * amplitude;
-				rightPoint.z += look.z * amplitude;
+				leftPoint.Add(look.X() * amplitude, 0.0f, look.Z() * amplitude);
+				rightPoint.Add(look.X() * amplitude, 0.0f, look.Z() * amplitude);
 			}
 			else if (w < LH3D_WATER_SEA_NEAR_WAVES)
 			{
 				float amplitude = (1.0f / w - LH3D_WATER_SEA_WAVE_START) / LH3D_WATER_SEA_WAVE_RANGE;
 				amplitude *= g_wave_sin[frame];
-				leftPoint.x += look.x * amplitude;
-				leftPoint.z += look.z * amplitude;
-				rightPoint.x += look.x * amplitude;
-				rightPoint.z += look.z * amplitude;
+				leftPoint.Add(look.X() * amplitude, 0.0f, look.Z() * amplitude);
+				rightPoint.Add(look.X() * amplitude, 0.0f, look.Z() * amplitude);
 			}
-			g_points[vertex].uv.x = (leftPoint.X() + g_u_inc) * invRange;
-			g_points[vertex].uv.y = (leftPoint.Z() + g_v_inc) * invRange;
-			g_points[next].uv.x = (rightPoint.X() + g_u_inc) * invRange;
-			g_points[next].uv.y = (rightPoint.Z() + g_v_inc) * invRange;
+			g_points[vertex].uv.Set((leftPoint.X() + g_u_inc) * invRange, (leftPoint.Z() + g_v_inc) * invRange);
+			g_points[next].uv.Set((rightPoint.X() + g_u_inc) * invRange, (rightPoint.Z() + g_v_inc) * invRange);
 		}
 		g_points[next].y = y;
 		g_points[vertex].y = y;

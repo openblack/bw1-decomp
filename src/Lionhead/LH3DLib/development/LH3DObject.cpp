@@ -65,9 +65,6 @@
 #define LH3D_OBJECT_FEET_SHADOW_MIN_ALTITUDE 0.2f
 #define LH3D_OBJECT_SPECIAL_LIGHT_COLOR      0xff203de8
 
-// BW1W120 inlined BW1M119 inlined
-inline void ComputeShadowFactors();
-
 float DISTANCE_LOD_1 = 23.333334f;
 float DISTANCE_LOD_2 = 66.666664f;
 float DISTANCE_LOD_3 = 86.666664f;
@@ -1212,6 +1209,7 @@ void LH3DStaticObject::Blend(LH3DObject* obj1, LH3DObject* obj2, float blend)
 	mesh->Blend(obj1->GetMesh(), obj2->GetMesh(), blend, false);
 }
 
+// BW1W120 inlined BW1M119 inlined
 inline void ComputeShadowFactors()
 {
 	static bool32_t computeFactors = true;
