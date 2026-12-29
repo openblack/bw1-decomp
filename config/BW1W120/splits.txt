@@ -5196,7 +5196,9 @@ Lionhead/LH3DLib/development/LH3DCamera.cpp:
 
 Lionhead/LH3DLib/development/RPlan.cpp:
 	.text       start:0x0086E070 end:0x0086FC00
-	.text$x     start:0x008A8290 end:0x008A83D0 align:4
+	.text$x     start:0x008A8290 end:0x008A82FD align:16
+	.text$x     start:0x008A8300 end:0x008A8378 align:16
+	.text$x     start:0x008A8380 end:0x008A83CA align:16
 	.rdata      start:0x009A3C00 end:0x009A3C08
 	.xdata$x    start:0x009BEF98 end:0x009BF0B8 align:4
 	.CRT$XCU    start:0x009C7E2C end:0x009C7E34 align:4
