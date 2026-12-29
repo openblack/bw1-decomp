@@ -88,7 +88,7 @@ class CHand : public Morphable
 {
 public:
 #ifdef VERSION_BW1W130
-	// BW1W120 null BW1M119 null
+	// BW1W130 00cdf5a4 BW1M119 null
 	static CHAND_GLOVE_HELP_CUE GloveHelpCue;
 #endif
 

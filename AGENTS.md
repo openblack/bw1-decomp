@@ -305,15 +305,19 @@ Each function and global declaration in header carries address comment:
 ```cpp
 // BW1W120 <windows addr> BW1M119 <mac addr> [(<module>)]
 // BW1WCI <creature isle addr> BW1MCI119 <mac creature isle addr> [(<module>)]
+// BW1W130 <windows 1.30 addr> BW1M119 <mac addr> [(<module>)]
 // BW1W120 0054cbd0 BW1M119 010cca10
 // BW1W120 00c386e0 BW1M119 011d0df8 (LHCombined Release)
 // BW1W120 0051f180 BW1M119 inlined
 // BW1WCI 004690f0 BW1MCI119 011c7760
+// BW1W130 00568690 BW1M119 null
 ```
 
 Mac address comes from `config/BW1M119/symbols.txt`, or module's own `config/BW1M119/<module>/symbols.txt` (module symbol tagged with that directory name). In either slot, `inlined` (no out-of-line copy), `null` (not in that binary) or `purecall` (pure virtual slot) replace address; nothing else does. DLL exports use DLL address (e.g. LHMultiplayerR `1001e2b0`). Line holds nothing else: notes go on comment line above, never trails code. CI runs `python3 tools/check_addr_comments.py`, also checks each address is real symbol of its version.
 
 Declaration only Creature Isle sees (under `#ifdef VERSION_BW1WCI`) uses second form: Windows address is symbol in `config/BW1WCI/symbols.txt` (or DLL module there), Mac address from `config/BW1MCI119/symbols.txt` or module there, tagged same way. `BW1WCI` always pairs with `BW1MCI119`, `BW1W120` with `BW1M119`; never mix on one line. Where 1.20 has own declaration under `#ifndef VERSION_BW1WCI`, keeps `BW1W120` form. BW1MCI119 symbols = ground truth for Creature Isle-only function's name and signature. Older `BW1M100` comments (actually 1.1.0 or 1.1.9 addresses at base 0x10000000) with trailing function name historical; audit with `tools/mac_symbol_version.py`.
+
+Declaration only 1.30 has (under `#ifdef VERSION_BW1W130`) uses third form, never `BW1W120 null`: Windows address is symbol in `config/BW1W130/symbols.txt` (or DLL module there). No Mac build of 1.30 exists, so `BW1W130` pairs with `BW1M119`, whose slot is `null` when 1.1.9 lacks the symbol too (e.g. glove code).
 
 **Ground truth for function's name, class, argument list, `const`-ness = demangled CodeWarrior symbol in `config/BW1M119`.** Mac binary kept real symbols; Windows names in `config/BW1W120/symbols.txt` reconstructed from them, so trust Mac symbol where they disagree. Look up and demangle with objdiff's `cwdemangle` or local port:
 

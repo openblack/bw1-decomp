@@ -219,9 +219,9 @@ public:
 	// BW1W120 00c5a318
 	static LH3DMaterial* MouseHelpMaterial;
 #ifdef VERSION_BW1W130
-	// BW1W120 null BW1M119 null
+	// BW1W130 00cdb254 BW1M119 null
 	static LH3DTexture* GloveHelpTexture;
-	// BW1W120 null BW1M119 null
+	// BW1W130 00cdb258 BW1M119 null
 	static LH3DMaterial* GloveHelpMaterial;
 #endif
 	// BW1W120 004473f0 BW1M119 011a6a20

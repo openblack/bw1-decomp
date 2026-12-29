@@ -5,14 +5,17 @@ Every comment that starts with a version tag must be exactly one of
 
     // BW1W120 <windows> [BW1M119 <mac> [(<module>)]]
     // BW1WCI <creature isle> BW1MCI119 <mac creature isle> [(<module>)]
+    // BW1W130 <windows 1.30> BW1M119 <mac> [(<module>)]
 
-on a line of its own, the second for a function only Creature Isle has, where
-  <windows>, <creature isle>          is 8 lowercase hex digits or one of: inlined purecall null
+on a line of its own, the second for a declaration only Creature Isle has and the
+third for one only 1.30 has, where
+  <windows>, <creature isle>, <windows 1.30>
+                                      is 8 lowercase hex digits or one of: inlined purecall null
   <mac>, <mac creature isle>          is 8 lowercase hex digits or one of: inlined purecall null
   <module>                            is a directory under the Mac version's config/
 
 and every address must be a symbol of its version: the Windows ones in
-config/BW1W120/ or config/BW1WCI/ (symbols.txt or one of the DLL modules), the Mac
+config/BW1W120/, config/BW1WCI/ or config/BW1W130/ (symbols.txt or one of the DLL modules), the Mac
 ones in config/BW1M119/ or config/BW1MCI119/ (symbols.txt or the tagged module's).
 
 Notes belong on their own comment line; prose may mention an address mid-sentence.
@@ -31,7 +34,7 @@ VENDORED_GAMESPY = os.path.join(ROOT, "src", "GameSpy")
 WORDS = ("inlined", "purecall", "null")
 
 # (Windows version, Mac version, whether the Mac field is required)
-FORMS = (("BW1W120", "BW1M119", False), ("BW1WCI", "BW1MCI119", True))
+FORMS = (("BW1W120", "BW1M119", False), ("BW1WCI", "BW1MCI119", True), ("BW1W130", "BW1M119", True))
 
 TAGGED = re.compile(r"//\s*BW1(?:W\d{3}|WCI|M\d{3}|MCI\d{3})\b")
 SYM = re.compile(r"^\S+\s*=\s*\.\w+:0x([0-9A-Fa-f]+);")
@@ -119,7 +122,7 @@ def main(argv):
     if errors:
         print(
             "\n%d address comment problem(s). Format: // BW1W120 <w> [BW1M119 <m> [(<module>)]]"
-            " or // BW1WCI <c> BW1MCI119 <m> [(<module>)]" % errors
+            " or // BW1WCI <c> BW1MCI119 <m> [(<module>)] or // BW1W130 <w> BW1M119 <m> [(<module>)]" % errors
         )
         return 1
     print("address comments OK (%d files)" % len(files))
