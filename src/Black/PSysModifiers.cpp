@@ -37,6 +37,8 @@ static const float OneOverMaxAlpha = 1.0f / 255.0f;
 #include "SoundMap.h"        /* For GSoundMap::GetSurfaceType */
 #include "SpellEventInfo.h"  /* For struct SpellEventInfo */
 
+#include <Lionhead/LH3DLib/development/LHPointHelpers.h> /* For LHPoint::GetElevation, LHPoint::SetToLandAltitude */
+
 #include <windows.h> /* For max, min */
 
 float FloatProvider_ParentAtomScale::GetValueForCollection(AtomCollection* collection)
@@ -1650,8 +1652,8 @@ bool UpdateRuleShieldSpark::ModifyAtomCollection(AtomCollection* collection) con
 			data->RandomAngleY = PSysManager::PSysFloatRand(TWO_PI);
 			data->RandomAngleZ = PSysManager::PSysFloatRand(TWO_PI);
 			data->NumWiggles = (long)(PSysManager::PSysFloatRand(4.0f) + 2.0f);
-			float yaw = atan2f(pos.z, pos.x);
-			float elevation = atan2f(pos.y, sqrtf(pos.x * pos.x + pos.z * pos.z));
+			float yaw = atan2f(pos.Z(), pos.X());
+			float elevation = pos.GetElevation();
 			data->Orientation.SetIdentity();
 			data->Orientation.PostRotateZ(HALF_PI_F - elevation);
 			data->Orientation.PostRotateY(yaw);
@@ -3054,7 +3056,8 @@ void SetBoneTransforms(LH3DAnim* anim, LH3DMesh* mesh, LHMatrix& transform, long
 void GetBonePos(long bone, LHPoint* pos, LHPoint* direction)
 {
 	LHMatrix matrix = LH3DMesh::GetListMatrix()[bone];
-	pos->Set(matrix.GetPos().x, matrix.GetPos().y, matrix.GetPos().z);
+	LHPoint  translation = matrix.GetPos();
+	pos->Set(translation.X(), translation.Y(), translation.Z());
 	if (direction)
 	{
 		*direction = LHPoint(1.0f, 0.0f, 0.0f);
@@ -3128,7 +3131,7 @@ bool ER_MultiPickup::ModifyAtomCollection(AtomCollection* collection) const
 			core->GetModifierData(this, atomData);
 			LHPoint& start = atomData->StartPos;
 			start = gesturePos;
-			start.y = LH3DIsland::GetAltitude(start);
+			start.SetToLandAltitude();
 		}
 	}
 	GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms);
