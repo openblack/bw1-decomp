@@ -8626,6 +8626,7 @@ _$E_005428A0 = .text:0x005428A0; // type:function size:0x20 scope:local
 ?Remove@?$LHLinkedList@PAK@@QAEXPAK_N@Z = .text:0x00542C40; // type:label scope:global alias
 ?Remove@?$LHLinkedList@PAUMPFEPlayerDetails@@@@QAEXPAUMPFEPlayerDetails@@_N@Z = .text:0x00542C40; // type:label scope:global alias
 ?Remove@?$LHLinkedList@PAUArchiveMemoryBlocks@@@@QAEXPAUArchiveMemoryBlocks@@_N@Z = .text:0x00542C40; // type:label scope:global alias
+?Remove@?$LHLinkedList@PAUAttributeTest@@@@QAEXPAUAttributeTest@@_N@Z = .text:0x00542C40; // type:label scope:global alias
 _$E_00542C90 = .text:0x00542C90; // type:function size:0x10 scope:local
 _$E_00542CA0 = .text:0x00542CA0; // type:function size:0x10 scope:local
 _$E_00542CB0 = .text:0x00542CB0; // type:function size:0x10 scope:local
