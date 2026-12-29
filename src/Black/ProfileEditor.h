@@ -3,7 +3,7 @@
 
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t */
-#include <uchar.h>  /* For char16_t */
+#include <stddef.h>
 
 #include "DialogBoxBase.h" /* For struct DialogBoxBase */
 
@@ -65,7 +65,7 @@ public:
 	// BW1W120 00cd0b05
 	static bool NewProfileShown;
 	// BW1W120 00cd069c
-	static char16_t InUseProfile[0x20];
+	static wchar_t InUseProfile[0x20];
 	// BW1W120 00bea290
 	static int InUseProfileIndex;
 	// BW1W120 00bea298

@@ -1596,9 +1596,9 @@ void GGame::Loop()
 	}
 }
 
-char16_t FrontEnd::PreviousProfile[104];
-char     GGame::VideoStatistics[1024];
-bool     GGame::RenderLoopEnabled = true;
+wchar_t FrontEnd::PreviousProfile[104];
+char    GGame::VideoStatistics[1024];
+bool    GGame::RenderLoopEnabled = true;
 
 void SetFPU()
 {

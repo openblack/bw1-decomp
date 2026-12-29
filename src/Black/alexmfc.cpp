@@ -1257,7 +1257,7 @@ void SetupList::DeleteString(int index)
 	}
 }
 
-void SetupList::InsertString(int index, const char16_t* text)
+void SetupList::InsertString(int index, const wchar_t* text)
 {
 	if (index >= 0 && index <= NumItems)
 	{
@@ -1284,7 +1284,7 @@ void SetupList::SetTagData(int index, void* data)
 		TagData[index] = data;
 }
 
-void SetupList::SetString(int index, const char16_t* text)
+void SetupList::SetString(int index, const wchar_t* text)
 {
 	if (index >= 0 && index < NumItems)
 	{
@@ -1301,7 +1301,7 @@ void SetupList::SetNum(int num)
 	if (num < Capacity / 2 || num > Capacity)
 	{
 		Capacity = num + 16;
-		typedef char16_t Label[ARRAY_SIZE(*item_labels)];
+		typedef wchar_t  Label[ARRAY_SIZE(*item_labels)];
 		Label*           labels = NEW(1365) Label[Capacity];
 		int*             heights = NEW(1366) int[Capacity];
 		uint32_t*        data = NEW(1367) uint32_t[Capacity];
@@ -2281,7 +2281,7 @@ void SetupTabButton::Draw(bool hovered, bool selected)
 	SetupThing::DrawAlpha = drawAlpha;
 }
 
-SetupTabButton::SetupTabButton(int id, int x, int y, int width, int height, const char16_t* label, int selected,
+SetupTabButton::SetupTabButton(int id, int x, int y, int width, int height, const wchar_t* label, int selected,
                                int first_in_row, int last_in_row)
 	: SetupButton(id, x, y, width, height, label, 0)
 {
@@ -2600,10 +2600,10 @@ void SetupCheckBox::Draw(bool hovered, bool selected)
 }
 
 #if defined(VERSION_BW1WCI)
-SetupCheckBox::SetupCheckBox(int id, int x, int y, bool radio_button, int style, const char16_t* label, int size,
+SetupCheckBox::SetupCheckBox(int id, int x, int y, bool radio_button, int style, const wchar_t* label, int size,
                              int text_size)
 #else
-SetupCheckBox::SetupCheckBox(int id, int x, int y, bool radio_button, int style, const char16_t* label, int size)
+SetupCheckBox::SetupCheckBox(int id, int x, int y, bool radio_button, int style, const wchar_t* label, int size)
 #endif
 	: SetupButton(id, x, y, size, size, label, 0)
 {

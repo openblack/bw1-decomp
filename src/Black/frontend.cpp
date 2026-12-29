@@ -176,9 +176,22 @@ SetupBox*                  ProfileEditor::ActivatedBox;
 PROFILE_EDITOR_MESSAGE_BOX ProfileEditor::MessageBoxState;
 bool                       ProfileEditor::RestartRequired;
 bool                       ProfileEditor::NewProfileShown;
-char16_t                   ProfileEditor::InUseProfile[0x20];
+wchar_t                    ProfileEditor::InUseProfile[0x20];
 int                        ProfileEditor::InUseProfileIndex = -1;
 int                        ProfileEditor::LastProfileIndex = -1;
+
+#define FRONT_END_PIN_TEXTURE           "data\\textures\\pin.raw"
+#define FRONT_END_REGISTRY_KEY          "Software\\Lionhead Studios Ltd\\Black & White"
+#define FRONT_END_ADDRESS_BOOK          "%s\\addressbook.lhe"
+#define TATTOO_COLOUR_FILE              "data\\tattoocols.raw"
+#define SKIRMISH_PLAYGROUND_DIRECTORY   ".\\scripts\\playgrounds\\"
+#define SKIRMISH_PLAYGROUND_DIRECTORY_W L".\\scripts\\playgrounds\\"
+#define SKIRMISH_PLAYGROUND_EXTENSION   ".txt"
+#define SKIRMISH_PLAYGROUND_EXTENSION_W L".txt"
+#ifdef VERSION_BW1WCI
+#define SKIRMISH_FALLBACK_DIRECTORY "..\\scripts\\playgrounds\\"
+#define SKIRMISH_TYKE_MIND          ".\\Scripts\\CreatureMind\\T%s"
+#endif
 
 #define FRONT_END_CURSOR_SIZE         32
 #define FRONT_END_CURSOR_FRAMES       8
@@ -234,10 +247,10 @@ StartGameBox*            StartGameBox::Instance;
 SkirmishGameBox*         SkirmishGameBox::Instance;
 HistoryBox*              HistoryBox::Instance;
 
-char* WCHAR2CHAR(char16_t* text)
+char* WCHAR2CHAR(wchar_t* text)
 {
 	// BW1W120 00cd06f8 BW1M119 01bb1514
-	static char buffer[FRONT_END_TEXT_BUFFER_SIZE];
+	static char buffer[1024];
 	buffer[WideCharToMultiByte(CP_ACP, 0, text, -1, buffer, sizeof(buffer) - 1, NULL, NULL)] = '\0';
 	return buffer;
 }
@@ -406,7 +419,8 @@ void FrontEnd::Close()
 
 void Plasma::Init()
 {
-	PinTexture = LH3DTexture::Create("data\\textures\\pin.raw", 0x41, NULL, NULL);
+	PinTexture =
+		LH3DTexture::Create(FRONT_END_PIN_TEXTURE, LH3D_TEXTURE_TYPE_FILE | LH3D_TEXTURE_FLAGS_ALPHA, NULL, NULL);
 	PinMaterial =
 		LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA_NZ, PinTexture);
 	PinMaterial->Flags |= LH3DMaterial::FLAG_NEED_TILLING;
@@ -507,8 +521,7 @@ void FrontEnd::Run()
 		PlayerProfile profile;
 		size = FRONT_END_USER_NAME_LENGTH - 1;
 		LHRegistrySetCurrentKey(LH_REG_KEY_TYPE_USER);
-		if (RegistryRetrieveString("Software\\Lionhead Studios Ltd\\Black & White", "FirstPlayerName", userName,
-		                           &size) != LH_OK)
+		if (RegistryRetrieveString(FRONT_END_REGISTRY_KEY, "FirstPlayerName", userName, &size) != LH_OK)
 		{
 			size = FRONT_END_USER_NAME_LENGTH - 1;
 			GetUserNameA(userName, &size);
@@ -726,7 +739,7 @@ void __stdcall NewProfileBox::ControlCallback(int message, SetupBox* box, SetupC
 				GGame::g_game->path_creator.GetCurrentUserPath(userPath);
 				if (GGame::Mail != NULL)
 				{
-					if (!GGame::Mail->ReloadSystem(LHSPrintf("%s\\addressbook.lhe", userPath)))
+					if (!GGame::Mail->ReloadSystem(LHSPrintf(FRONT_END_ADDRESS_BOOK, userPath)))
 					{
 						GGame::Mail->SetSystemState(false);
 					}
@@ -737,7 +750,7 @@ void __stdcall NewProfileBox::ControlCallback(int message, SetupBox* box, SetupC
 				}
 				else
 				{
-					GGame::Mail = LHLoadInGameEmailSystem(LHSPrintf("%s\\addressbook.lhe", userPath));
+					GGame::Mail = LHLoadInGameEmailSystem(LHSPrintf(FRONT_END_ADDRESS_BOOK, userPath));
 				}
 			}
 			else
@@ -1047,7 +1060,7 @@ void ProfileEditor::UpdateEditableControls()
 void ProfileEditor::InitControls()
 {
 	RebuildList();
-	char16_t name[0x100];
+	wchar_t name[0x100];
 	PlayerProfile::GetCurrentProfile(name);
 	int index = PlayerProfile::GetProfileIdx(name);
 	ProfileList->SetSelected(index);
@@ -1165,7 +1178,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 		SetupControl* tattoo = box->FindControl(PROFILE_EDITOR_CONTROL_ID_TATTOO);
 		wcscpy(tattoo->label, HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_EDITTATOO));
 		// BW1W120 00cd0b40 BW1M119 019c6790
-		static char16_t* tooltips[PROFILE_EDITOR_NUM_TOOLTIPS] = {
+		static wchar_t* tooltips[PROFILE_EDITOR_NUM_TOOLTIPS] = {
 			HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_TATOOBACK),      //
 			HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_TATOOHEAD),      //
 			HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_TATOOCHEST),     //
@@ -1201,7 +1214,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 		}
 		else
 		{
-			char16_t current[0x400];
+			wchar_t current[0x400];
 			wcscpy(current, LHNetGetCurrentUsedProfile());
 			Instance->RebuildList();
 			if (Instance->ProfileList->NumItems == 1)
@@ -1336,14 +1349,14 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 			else if (InUseProfileIndex != selectedIndex && !FrontEnd::ProfileEditorDialog->ProfileAdded)
 			{
 				Instance->UpdateCurrentProfile();
-				char16_t name[0x100];
+				wchar_t name[0x100];
 				PlayerProfile::GetProfileNameByIndex(Instance->ProfileList->SelectedIndex, name);
 				PlayerProfile::SetCurrentProfile(name);
 				char userPath[0x400];
 				GGame::g_game->path_creator.GetCurrentUserPath(userPath);
 				if (GGame::Mail != NULL)
 				{
-					if (!GGame::Mail->ReloadSystem(LHSPrintf("%s\\addressbook.lhe", userPath)))
+					if (!GGame::Mail->ReloadSystem(LHSPrintf(FRONT_END_ADDRESS_BOOK, userPath)))
 					{
 						GGame::Mail->SetSystemState(false);
 					}
@@ -1354,7 +1367,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 				}
 				else
 				{
-					GGame::Mail = LHLoadInGameEmailSystem(LHSPrintf("%s\\addressbook.lhe", userPath));
+					GGame::Mail = LHLoadInGameEmailSystem(LHSPrintf(FRONT_END_ADDRESS_BOOK, userPath));
 				}
 				Instance->UpdateEditableControls();
 				MakeRestartBox();
@@ -1362,7 +1375,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 			else
 			{
 				Instance->UpdateCurrentProfile();
-				char16_t name[0x100];
+				wchar_t name[0x100];
 				PlayerProfile::GetProfileNameByIndex(Instance->ProfileList->SelectedIndex, name);
 				PlayerProfile::SetCurrentProfile(name);
 				Instance->UpdateEditableControls();
@@ -1379,7 +1392,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 		    Instance->ProfileList->NumItems > 0)
 		{
 			MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_DELETE;
-			char16_t text[0x400];
+			wchar_t text[0x400];
 			swprintf(text,
 			         HelpTextDataBase::HelpTextDatabase.GetHelpText(
 						 HELP_TEXT_ID(HELP_TEXT_DIALOG_AERYOUSUREDELETE, HELP_TEXT_CI_DELETE)),
@@ -1410,7 +1423,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 				if (Instance->ProfileList->SelectedIndex >= 0)
 				{
 					Instance->UpdateCurrentProfile();
-					char16_t name[0x100];
+					wchar_t name[0x100];
 					PlayerProfile::GetProfileNameByIndex(Instance->ProfileList->SelectedIndex, name);
 					PlayerProfile::SetCurrentProfile(name);
 					Instance->UpdateEditableControls();
@@ -1438,7 +1451,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 					PlayerProfile::DeleteProfile(PlayerProfile::Profile.CurrentProfile);
 					if (PlayerProfile::GetNumberOfProfiles() != 0)
 					{
-						char16_t name[0x100];
+						wchar_t name[0x100];
 						PlayerProfile::GetProfileNameByIndex(0, name);
 						InUseProfileIndex = PlayerProfile::GetProfileIdx(InUseProfile);
 						if (InUseProfileIndex == -1 && InUseProfileIndex < PlayerProfile::GetNumberOfProfiles())
@@ -1498,7 +1511,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 				if (LastProfileIndex != -1)
 				{
 					Instance->UpdateCurrentProfile();
-					char16_t name[0x100];
+					wchar_t name[0x100];
 					PlayerProfile::GetProfileNameByIndex(LastProfileIndex, name);
 					Instance->ProfileList->SelectedIndex = InUseProfileIndex;
 					PlayerProfile::SetCurrentProfile(name);
@@ -1515,7 +1528,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 				else
 				{
 					Instance->UpdateCurrentProfile();
-					char16_t name[0x100];
+					wchar_t name[0x100];
 					PlayerProfile::GetProfileNameByIndex(0, name);
 					PlayerProfile::SetCurrentProfile(name);
 					Instance->UpdateEditableControls();
@@ -1591,7 +1604,7 @@ void AddOptionsTabs(int selected)
 	float x = (float)(400 - width / 2);
 	for (int i = 0; i < numTabs; i++)
 	{
-		char16_t* label;
+		wchar_t* label;
 		switch (i)
 		{
 		case OPTIONS_TAB_MAIN_MENU:
@@ -1656,7 +1669,7 @@ void AddMainMenuTabs(int selected)
 	float x = (float)(400 - width / 2);
 	for (int i = 0; i < MAIN_MENU_TAB_COUNT; i++)
 	{
-		char16_t* label;
+		wchar_t* label;
 		switch (i)
 		{
 		case MAIN_MENU_TAB_MAIN_MENU:
@@ -1667,7 +1680,7 @@ void AddMainMenuTabs(int selected)
 			break;
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 		case MAIN_MENU_TAB_CONDITIONS:
-			label = HelpTextDataBase::MultiplayerTextDatabase.GetHelpText(19);
+			label = HelpTextDataBase::MultiplayerTextDatabase.GetHelpText(HELP_TEXT_MULTIPLAYER_MAIN_TAB);
 			break;
 #endif
 		default:
@@ -1699,8 +1712,8 @@ static void MMOptionsButton(SetupBox* box, SetupControl* control);
 void MainMenu::Init(uint32_t background_style, uint32_t tall_background,
                     void(__stdcall* callback)(int, SetupBox*, SetupControl*, int, int))
 {
-	char16_t profileName[0x100];
-	char16_t currentProfile[0x100];
+	wchar_t profileName[0x100];
+	wchar_t currentProfile[0x100];
 
 	DialogBoxBase::Init(background_style, tall_background, callback);
 	Instance = this;
@@ -1740,7 +1753,7 @@ void MMQuitButton(SetupBox* box, SetupControl* control)
 
 void MainMenu::InitControls()
 {
-	char16_t currentProfile[0x100];
+	wchar_t currentProfile[0x100];
 
 	PlayerProfile::SetCurrentProfile(LHNetGetCurrentProfileNameFromRegistry());
 	PlayerProfile::GetCurrentProfile(currentProfile);
@@ -2616,7 +2629,7 @@ void TattooEditor::Init(uint32_t background_style, uint32_t tall_background,
 	}
 	RotateButton = NEW(2689) SetupBigButton(TATTOO_EDITOR_CONTROL_ID_ROTATE, 352, 450, L" ", 96,
 	                                        SETUP_TEXT_POSITION_RIGHT, BBSTYLE_ROTATION);
-	LHLoadData("data\\tattoocols.raw", ColourData, TATTOO_EDITOR_COLOUR_DATA_SIZE, NULL);
+	LHLoadData(TATTOO_COLOUR_FILE, ColourData, TATTOO_EDITOR_COLOUR_DATA_SIZE, NULL);
 	ColourPicker->SliderPosition = 0.5f;
 	BrightnessPicker->SliderPosition = 0.5f;
 	C3D = NULL;
@@ -3336,7 +3349,7 @@ void SkipBox::Init(uint32_t background_style, uint32_t tall_background,
 	Selected = 0;
 	for (int i = 0; i < SKIP_BOX_NUM_OPTIONS; i++)
 	{
-		const char16_t* label = L"";
+		const wchar_t* label = L"";
 		switch (i)
 		{
 		case 0:
@@ -3425,14 +3438,6 @@ void __stdcall SkipBox::ControlCallback(int message, SetupBox* box, SetupControl
 #define START_GAME_BOX_COLOUR    0xe0e0e0
 #define SKIRMISH_GAME_BOX_COLOUR 0xe0e0e0
 
-#define SKIRMISH_PLAYGROUND_DIRECTORY   ".\\scripts\\playgrounds\\"
-#define SKIRMISH_PLAYGROUND_DIRECTORY_W L".\\scripts\\playgrounds\\"
-#define SKIRMISH_PLAYGROUND_EXTENSION   ".txt"
-#define SKIRMISH_PLAYGROUND_EXTENSION_W L".txt"
-#define SKIRMISH_HELP_TEXT_TWO_GODS     6966
-#define SKIRMISH_HELP_TEXT_THREE_GODS   6967
-#define SKIRMISH_HELP_TEXT_FOUR_GODS    6968
-
 void StartGameBox::Init(uint32_t background_style, uint32_t tall_background,
                         void(__stdcall* callback)(int, SetupBox*, SetupControl*, int, int))
 {
@@ -3501,10 +3506,14 @@ void SkirmishGameBox::Init(uint32_t background_style, uint32_t tall_background,
 	StartButton = NEW(3599) SetupBigButton(SKIRMISH_GAME_BOX_CONTROL_ID_START, 730, 530, L"", 40,
 	                                       SETUP_TEXT_POSITION_LEFT, BBSTYLE_RIGHT_ARROW);
 	List = NEW(3600) SetupList(SKIRMISH_GAME_BOX_CONTROL_ID_LIST, 100, 110, 600, 380);
+#ifdef VERSION_BW1WCI
+	TykeCheckBox = NEW(3601) SetupCheckBox(SKIRMISH_GAME_BOX_CONTROL_ID_TYKE, 380, 500, false, BBSTYLE_CHECK_BOX_ON,
+	                                       HelpTextDataBase::PatchTextDatabase.GetHelpText(HELP_TEXT_PATCH_11), 40);
+#endif
 	List->DrawHighlightBox = true;
 }
 
-void SkirmishGameBox::Open(char16_t* title)
+void SkirmishGameBox::Open(wchar_t* title)
 {
 	DialogBoxBase::HideAll();
 	wcscpy(Text->label, title);
@@ -3513,7 +3522,7 @@ void SkirmishGameBox::Open(char16_t* title)
 	Show();
 }
 
-void SkirmishGameBox::AddLine(char16_t* name, char16_t* path)
+void SkirmishGameBox::AddLine(wchar_t* name, wchar_t* path)
 {
 	List->AddString(name, 0, 0, 0);
 	Paths.push_back(path);
@@ -3525,7 +3534,7 @@ void SkirmishGameBox::Destroy()
 	Instance = NULL;
 }
 
-static char16_t* GetPlaygroundName(char* file_name)
+static wchar_t* GetPlaygroundName(char* file_name)
 {
 	int length = strlen(file_name);
 	int extensionLength = sizeof(SKIRMISH_PLAYGROUND_EXTENSION) - 1;
@@ -3546,22 +3555,31 @@ void SkirmishGameBox::InitControls()
 	HANDLE           find = FindFirstFileA(SKIRMISH_PLAYGROUND_DIRECTORY "*" SKIRMISH_PLAYGROUND_EXTENSION, &findData);
 	List->DeleteAll();
 	Paths.clear();
+#ifdef VERSION_BW1WCI
+	if (find == INVALID_HANDLE_VALUE)
+	{
+		find = FindFirstFileA(SKIRMISH_FALLBACK_DIRECTORY "*" SKIRMISH_PLAYGROUND_EXTENSION, &findData);
+	}
+	char tykePath[128];
+	strcpy(tykePath, LHSPrintf(SKIRMISH_TYKE_MIND, LHLobby::UserFile));
+	TykeCheckBox->Hide(LHOSFile::Exists(tykePath) != LH_FILE_RESULT_OK);
+#endif
 	if (find != INVALID_HANDLE_VALUE)
 	{
 		do
 		{
-			char16_t* name = GetPlaygroundName(findData.cFileName);
+			wchar_t* name = GetPlaygroundName(findData.cFileName);
 			if (_stricmp("TwoGods", findData.cFileName) == 0)
 			{
-				name = HelpTextDataBase::HelpTextDatabase.GetHelpText(SKIRMISH_HELP_TEXT_TWO_GODS);
+				name = HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_LAST_LINES_01);
 			}
 			else if (_stricmp("ThreeGods", findData.cFileName) == 0)
 			{
-				name = HelpTextDataBase::HelpTextDatabase.GetHelpText(SKIRMISH_HELP_TEXT_THREE_GODS);
+				name = HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_LAST_LINES_02);
 			}
 			else if (_stricmp("FourGods", findData.cFileName) == 0)
 			{
-				name = HelpTextDataBase::HelpTextDatabase.GetHelpText(SKIRMISH_HELP_TEXT_FOUR_GODS);
+				name = HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_LAST_LINES_03);
 			}
 			AddLine(name, CHAR2WCHAR(findData.cFileName));
 		} while (FindNextFileA(find, &findData));
@@ -3572,7 +3590,7 @@ void SkirmishGameBox::InitControls()
 
 void __stdcall SkirmishGameBox::Callback(int message, SetupBox* box, SetupControl* control, int data1, int data2)
 {
-	char16_t name[_MAX_PATH];
+	wchar_t name[_MAX_PATH];
 	switch (message)
 	{
 	case SETUP_MESSAGE_UPDATE:
