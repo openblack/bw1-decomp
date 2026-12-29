@@ -29664,6 +29664,7 @@ lbl_016D49BC = .pidata1:0x016D49BC; // type:object size:0x4
 lbl_016D49C4 = .pidata1:0x016D49C4; // type:object size:0x4
 lbl_016D49CC = .pidata1:0x016D49CC; // type:object size:0x4
 lbl_016D4A0C = .pidata1:0x016D4A0C; // type:object size:0x4
+lbl_016D4A60 = .pidata1:0x016D4A60; // type:object size:0x4
 FilterChanged = .pidata1:0x016D4BF0; // type:object size:0x1 scope:local
 JoinPending = .pidata1:0x016D4BF1; // type:object size:0x1 scope:local
 ChannelSelected = .pidata1:0x016D4BF2; // type:object size:0x1 scope:local

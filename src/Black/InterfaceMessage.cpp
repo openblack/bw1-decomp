@@ -1,3 +1,4 @@
+#include "CreatureAttitudeConstants.h"
 #include "GameTimeConstants.h"
 #include "InterfaceMessageProcess.h"
 #include "InterfaceMessageBuffer.h"
@@ -36,6 +37,16 @@
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>
 
 #include "Interface.h"
+
+#if defined(VERSION_BW1W130)
+#include <P5/P5dll.h>
+#include <P5/P5Motion.h>
+#endif
+
+#ifdef VERSION_BW1W100
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - 3)
+#endif
 
 LHReleasedOSFile GInterfaceMessageBuffer::RecordFile;
 
@@ -168,10 +179,10 @@ void GInterface::ProcessMessageBuffer()
 
 bool32_t GInterface::ProcessMessage(GInterfaceMessage* message)
 {
+#ifndef VERSION_BW1W100
 	if (!flags.IsLocked())
-	{
+#endif
 		SetCollide(message->GetCollide());
-	}
 
 	bool32_t                   result = true;
 	GInterfaceMessageCoordFunc process = GInterfaceMessageProcess::Get(message->Message).Process;
@@ -617,9 +628,9 @@ bool32_t GInterface::RequestPowerUp(WorshipSpellIcon* icon, POWER_UP_TYPE type)
 // BW1W120 0054a770 BW1M119 0107d6c0
 void SetTurnOffMouseMove(bool turn_off);
 
-// BW1W120 00d18854
+// BW1W120 00d18854 BW1M119 01b1de08
 static uint32_t PlayBackPosition;
-// BW1W120 00d18858
+// BW1W120 00d18858 BW1M119 01b1de04
 static uint32_t PlayBackSize;
 
 inline void GInterfaceCollide::ClearPos()
@@ -704,8 +715,8 @@ int GInterface::NextPlayBack(bool32_t single_record, bool32_t* processed)
 	GInterfaceMessageRecord record;
 	LHCoord                 coord;
 	GInterfaceMessage       message;
-	GInterfaceCollide       collide;
 	bool32_t                result = false;
+	GInterfaceCollide       collide;
 	size_t                  read;
 	uint32_t                time = GGame::g_game->RenderTime;
 
@@ -716,71 +727,88 @@ int GInterface::NextPlayBack(bool32_t single_record, bool32_t* processed)
 	uint32_t count = PlayBackSize / sizeof(record);
 	while (read == sizeof(record))
 	{
-		if (!single_record && record.RenderTime - PlayBackStartTime > time - PlayBackStartRenderTime)
+		if (single_record || record.RenderTime - PlayBackStartTime <= time - PlayBackStartRenderTime)
 		{
-			file.Seek(-(long)sizeof(record), LH_SEEK_CURRENT, NULL);
-			PlayBackPosition -= sizeof(record);
-			if (processed != NULL)
-				*processed = result;
-			return record.RenderTime;
-		}
-		if (GGame::g_game->script->HandDemoWithPause && GGame::g_game->script->HandDemoTrigger)
-		{
-			PlayBackStartRenderTime = PlayBackStartTime - record.RenderTime + time;
-			file.Seek(-(long)sizeof(record), LH_SEEK_CURRENT, NULL);
-			PlayBackPosition -= sizeof(record);
-			if (processed != NULL)
-				*processed = result;
-			return record.RenderTime;
-		}
-		if (record.Message == INTERFACE_MESSAGE_TYPES_0)
-		{
-			LH3DWideScreen::GetScreenPos(record.ScreenPercentX, record.ScreenPercentY, &coord);
-			LHSys.mouse.SetPosition(&coord);
-		}
-		else
-		{
-			GGame::g_game->MyPlayer()->GetRenderHand()->ThrowInfo = record.ThrowInfo;
-		}
-		CameraModeNew3::ActiveTricons = record.ActiveTricons;
-		CameraModeNew3::RotateTriconAngle = record.RotateTriconAngle;
-		if (index < INTERFACE_PLAYBACK_NO_TRICONS_RECORDS || count - index < INTERFACE_PLAYBACK_NO_TRICONS_RECORDS)
-			CameraModeNew3::ActiveTricons = 0;
-		GGame::g_game->GetCamera()->SetPositionAndFocus(record.CameraPos, record.CameraFocus);
-		LH3DTech::UpdateCamera(record.CameraPos, record.CameraFocus);
-		if (record.KeyPressed != 0)
-			GGame::g_game->script->HandDemoTrigger = true;
-		collide = GetCollide();
-		if (record.IsApplyMessage())
-		{
-			if (record.ObjectType == SCRIPT_OBJECT_TYPE_NONE)
+			if (!GGame::g_game->script->HandDemoWithPause || !GGame::g_game->script->HandDemoTrigger)
 			{
-				collide.ClearObject();
+				if (record.Message == INTERFACE_MESSAGE_TYPES_0)
+				{
+					LH3DWideScreen::GetScreenPos(record.ScreenPercentX, record.ScreenPercentY, &coord);
+					LHSys.mouse.SetPosition(&coord);
+#if defined(VERSION_BW1W130)
+					if (LHSystem::GloveActive)
+					{
+						nXPos = coord.X();
+						nSavedCursorX = coord.X();
+						nYPos = coord.Y();
+						nSavedCursorY = coord.Y();
+					}
+#endif
+				}
+				else
+				{
+					GGame::g_game->MyPlayer()->GetRenderHand()->ThrowInfo = record.ThrowInfo;
+				}
+				CameraModeNew3::ActiveTricons = record.ActiveTricons;
+				CameraModeNew3::RotateTriconAngle = record.RotateTriconAngle;
+				if (index < INTERFACE_PLAYBACK_NO_TRICONS_RECORDS ||
+				    count - index < INTERFACE_PLAYBACK_NO_TRICONS_RECORDS)
+					CameraModeNew3::ActiveTricons = 0;
+				GGame::g_game->GetCamera()->SetPositionAndFocus(record.CameraPos, record.CameraFocus);
+				LH3DTech::UpdateCamera(record.CameraPos, record.CameraFocus);
+				if (record.KeyPressed)
+					GGame::g_game->script->HandDemoTrigger = true;
+				collide = GetCollide();
+				if (record.IsApplyMessage())
+				{
+					if (record.ObjectType == SCRIPT_OBJECT_TYPE_NONE)
+					{
+						collide.ClearObject();
+					}
+					else
+					{
+						Object* object = collide.GetObjectA();
+						if (object == NULL || record.ObjectType != object->GetScriptObjectType() ||
+						    record.ObjectSubType != GScript::GetSubType(object) ||
+						    GUtils::GetDistanceInMetres(object->Pos, record.ObjectPos) >=
+						        INTERFACE_PLAYBACK_OBJECT_RADIUS)
+						{
+							Object* found = (Object*)GScript::FindNearPos(
+								record.ObjectPos, GScript::FindNearGeneralCheck, record.ObjectType,
+								record.ObjectSubType, INTERFACE_PLAYBACK_OBJECT_RADIUS);
+							if (found != NULL && found->IsObject())
+							{
+								collide.Clear();
+								collide.SetObject(found, record.ObjectDistance);
+							}
+						}
+					}
+				}
+				message.SetMessage(record.Message);
+				message.SetCollide(&collide);
+				message.Position = coord;
+				result |= ProcessMessage(&message);
+				if (single_record)
+				{
+					if (processed != NULL)
+						*processed = result;
+					return record.RenderTime;
+				}
 			}
 			else
 			{
-				Object* object = collide.GetObjectA();
-				if (object == NULL || record.ObjectType != object->GetScriptObjectType() ||
-				    record.ObjectSubType != GScript::GetSubType(object) ||
-				    GUtils::GetDistanceInMetres(object->Pos, record.ObjectPos) >= INTERFACE_PLAYBACK_OBJECT_RADIUS)
-				{
-					Object* found = (Object*)GScript::FindNearPos(record.ObjectPos, GScript::FindNearGeneralCheck,
-					                                              record.ObjectType, record.ObjectSubType,
-					                                              INTERFACE_PLAYBACK_OBJECT_RADIUS);
-					if (found != NULL && found->IsObject())
-					{
-						collide.Clear();
-						collide.SetObject(found, record.ObjectDistance);
-					}
-				}
+				PlayBackStartRenderTime = PlayBackStartTime - record.RenderTime + time;
+				file.Seek(-(long)sizeof(record), LH_SEEK_CURRENT, NULL);
+				PlayBackPosition -= sizeof(record);
+				if (processed != NULL)
+					*processed = result;
+				return record.RenderTime;
 			}
 		}
-		message.SetMessage(record.Message);
-		message.SetCollide(&collide);
-		message.Position = coord;
-		result |= ProcessMessage(&message);
-		if (single_record)
+		else
 		{
+			file.Seek(-(long)sizeof(record), LH_SEEK_CURRENT, NULL);
+			PlayBackPosition -= sizeof(record);
 			if (processed != NULL)
 				*processed = result;
 			return record.RenderTime;
@@ -837,6 +865,7 @@ void GInterfaceMessageBuffer::RecordCheck(GInterfaceMessage* message)
 	if (Recording)
 	{
 		EnterCriticalSection(&MouseControl);
+		// BW1W120 00d1885c BW1M119 016d4a60
 		static uint32_t lastKey = 0;
 		uint32_t        key = LHSystem::GetKeyboard().IsKeyDown(KB_SPACE);
 		if (key != lastKey)
