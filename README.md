@@ -6,7 +6,7 @@ Black & White
 [actions]: https://github.com/openblack/bw1-decomp/actions/workflows/build.yml
 [Code Progress]: https://decomp.dev/openblack/bw1-decomp.svg?mode=shield&measure=code&label=Code
 [Data Progress]: https://decomp.dev/openblack/bw1-decomp.svg?mode=shield&measure=data&label=Data
-[Linked Progress]: https://decomp.dev/openblack/bw1-decomp.svg?mode=shield&measure=complete_units&label=Linked
+[Linked Progress]: https://decomp.dev/openblack/bw1-decomp.svg?mode=shield&measure=complete_code_percent&label=Linked
 [progress]: https://decomp.dev/openblack/bw1-decomp
 [Discord Badge]: https://img.shields.io/discord/608729286513262622?color=%237289DA&logo=discord&logoColor=%23FFFFFF
 [discord]: https://discord.gg/5QTexBU
