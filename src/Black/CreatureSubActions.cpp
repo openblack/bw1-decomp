@@ -681,7 +681,7 @@ int Creature::SubStateInitiateCastPlannedAbode()
 	if (physical->Creature3d->StartStaticAction(C_STATIC_CAST_UP))
 	{
 		TurnsUntilNextStateChange =
-			GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(mind->agenda.SubActionAgenda.GetFloatArgument());
+			GameInfo.ConvertRealWorldSecondsToGameTicks(mind->agenda.SubActionAgenda.GetFloatArgument());
 		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	}
 	return CREATURE_SUB_STATE_RESULT_CONTINUE;
@@ -691,8 +691,7 @@ int Creature::SubStatePerformCastPlannedAbode()
 {
 	if (physical->Creature3d->MoveState == LH3D_CREATURE_STATE_DO_STATIC)
 	{
-		long duration =
-			GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(mind->agenda.SubActionAgenda.GetFloatArgument());
+		long duration = GameInfo.ConvertRealWorldSecondsToGameTicks(mind->agenda.SubActionAgenda.GetFloatArgument());
 		PlannedAbode* target = PlannedBuilding;
 		LHPoint       handPos;
 		physical->Creature3d->FillAverageHandPos(handPos);
