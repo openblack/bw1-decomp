@@ -46020,6 +46020,7 @@ _LandscapeSize = .data:0x00DF8AB0; // type:object size:0x4 scope:local data:floa
 ?g_forkcallback@LH3DStorm@@2P6GXPAU1@AAULHPoint@@M@ZA = .data:0x00E05124; // type:object size:0x4 scope:global
 ?g_sheetcallback@LH3DStorm@@2P6GXPAU1@AAULHPoint@@M@ZA = .data:0x00E05128; // type:object size:0x4 scope:global
 _UnusedStatic = .data:0x00E0512C; // type:object size:0x8 scope:local
+?g_inverse_sqrt_lookup_table@LH3DMath@@2PAY0IA@EA = .data:0x00E05134; // type:object size:0x4 scope:global
 ?bmap@LH3DLightningSheet@@2PAY1EA@2EA = .data:0x00E05138; // type:object size:0x3000 scope:global
 ?bmappitch@LH3DLightningSheet@@2JA = .data:0x00E08138; // type:object size:0x4 scope:global
 _?arrowMesh@?1??DrawWindArrow@LH3DAtmos@@SAXULHPoint@@0@Z@4PAULH3DMesh@@A = .data:0x00E0813C; // type:object size:0x4 scope:local
