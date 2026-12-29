@@ -1,17 +1,25 @@
-#if defined(VERSION_BW1W100)
+#include "GameTimeConstants.h"
+#include "ColourConstants.h" /* For White */
+
+#if defined(VERSION_BW1W100) || defined(VERSION_BW1WCI)
 class PuzzleHorse;
 class PuzzlePig;
-class PuzzleCow;
 class PieceCow;
+class PuzzleCow;
 class PuzzleTortoise;
+class ChessMad;
+class ChessPion;
+class ChessKing;
+class ChessKnight;
+class ChessQueen;
+class ChessTower;
 #elif defined(VERSION_BW1W110)
 class PuzzlePig;
-class PuzzleCow;
 class PieceCow;
+class PuzzleCow;
 class PuzzleTortoise;
 class PuzzleHorse;
 class ChessPion;
-class ChessPiece;
 class ChessMad;
 class ChessKnight;
 class ChessKing;
@@ -22,44 +30,20 @@ class PuzzleTortoise;
 class PuzzleHorse;
 class PuzzlePig;
 class PuzzleCow;
-class PieceCow;
-class ChessQueen;
-class ChessPiece;
-class ChessMad;
 class ChessPion;
 class ChessKnight;
 class ChessKing;
-class ChessTower;
-#elif defined(VERSION_BW1WCI)
-class PuzzleHorse;
-class PuzzlePig;
-class PuzzleCow;
-class PieceCow;
-class PuzzleTortoise;
-class ChessMad;
-class ChessPiece;
-class ChessPion;
-class ChessKing;
-class ChessKnight;
-class ChessQueen;
 class ChessTower;
 #else
-class PuzzleHorse;
 class PuzzleCow;
-class PieceCow;
 class PuzzleTortoise;
 class PuzzlePig;
-class ChessKing;
-class ChessPiece;
-class ChessKnight;
 class ChessQueen;
 class ChessTower;
 class ChessMad;
 class ChessPion;
 #endif
 
-#include "GameTimeConstants.h"
-#include "ColourConstants.h" /* For White */
 #include "PuzzleGame.h"
 #include "AbodeInfo.h"
 #include "AnimatedStaticInfo.h" /* For class GAnimatedStaticInfo */
