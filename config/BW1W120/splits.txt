@@ -2070,9 +2070,9 @@ Black/MobileObject.cpp:
 Black/MobileStatic.cpp:
 	.text       start:0x006084A0 end:0x00609790
 	.rdata      start:0x00930608 end:0x00930654
-	.rdata$r    start:0x009B2028 end:0x009B207C
+	.rdata$r    start:0x009B2028 end:0x009B207C align:8
 	.CRT$XCU    start:0x009C6F38 end:0x009C6F40 align:4
-	.data       start:0x00BF4260 end:0x00BF42A4
+	.data       start:0x00BF4260 end:0x00BF42A4 align:8
 	.bss        start:0x00D3A6CC end:0x00D3EE60
 
 Black/MobileWallHug.cpp:

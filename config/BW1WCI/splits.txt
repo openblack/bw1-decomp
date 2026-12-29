@@ -2051,7 +2051,7 @@ Black/MobileObject.cpp:
 Black/MobileStatic.cpp:
 	.text       start:0x00620D30 end:0x00622400
 	.rdata      start:0x00987F70 end:0x00988868
-	.rdata$r    start:0x00A22AE0 end:0x00A22B8C
+	.rdata$r    start:0x00A22AE0 end:0x00A22B8C align:8
 	.CRT$XCU    start:0x00A36AF4 end:0x00A36AF8 align:4
 	.data       start:0x00C64F98 end:0x00C64FFC
 	.bss        start:0x00DB977C end:0x00DC0140
