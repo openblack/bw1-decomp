@@ -2804,6 +2804,20 @@
 0x0053D2E2 copy_run 0x0053D15B  # Forest
 0x0053D363 copy_run 0x0053D2E2  # Forest
 0x0053D668 padding_bytes 5f5ec38bc75f5ec3  # Forest
+0x0053D888 copy_run 0x0053D668  # Forest
+0x0053D907 copy_run 0x0053D888  # Forest
+0x0053DA13 jmp_run 0x0053D907  # Forest
+0x0053DD37 jmp_run 0x0053DA13  # Forest
+0x0053DD9A call_filler 0x004034F9 0xFF  # Forest
+0x0053DE09 copy_run 0x0053DD9A  # Forest
+0x0053DE45 copy_run 0x0053DE09  # Forest
+0x0053DEA5 copy_run 0x0053DE45  # Forest
+0x0053DEF8 jmp_run 0x0053DEA5  # Forest
+0x0053DF87 copy_run 0x0053DEF8  # Forest
+0x0053E1B7 jmp_run 0x0053DF87  # Forest
+0x0053E455 jmp_run 0x0053E1B7  # Forest
+0x0053E50A call_filler 0x004034F9 0xC3  # Forest
+0x0053E561 copy_run 0x0053E50A  # Forest
 0x0053E5BB padding_bytes e88956ecff  # frontend
 0x0053E5E5 padding_bytes c705bc1ad500ffffffffc3  # frontend
 0x0053EE28 padding_bytes 00d91db81ad500c3  # frontend
@@ -2861,20 +2875,6 @@
 0x00549209 padding_bytes 048bc65ec20400  # frontend
 0x00549426 padding_bytes ff5f8bc65e5d5bc20400  # frontend
 0x00549506 padding_bytes 90909090b8fdffff7fc3  # frontend
-0x0053D888 copy_run 0x0053D668  # Forest
-0x0053D907 copy_run 0x0053D888  # Forest
-0x0053DA13 jmp_run 0x0053D907  # Forest
-0x0053DD37 jmp_run 0x0053DA13  # Forest
-0x0053DD9A call_filler 0x004034F9 0xFF  # Forest
-0x0053DE09 copy_run 0x0053DD9A  # Forest
-0x0053DE45 copy_run 0x0053DE09  # Forest
-0x0053DEA5 copy_run 0x0053DE45  # Forest
-0x0053DEF8 jmp_run 0x0053DEA5  # Forest
-0x0053DF87 copy_run 0x0053DEF8  # Forest
-0x0053E1B7 jmp_run 0x0053DF87  # Forest
-0x0053E455 jmp_run 0x0053E1B7  # Forest
-0x0053E50A call_filler 0x004034F9 0xC3  # Forest
-0x0053E561 copy_run 0x0053E50A  # Forest
 0x0054955B call_rel32 0x00403C49  # FrontEndSetupGame
 0x00549585 copy_run 0x0054955B  # FrontEndSetupGame
 0x00549F32 jmp_run 0x00549583  # FrontEndSetupGame
