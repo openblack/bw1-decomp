@@ -17,6 +17,43 @@
 #define INTRO_HAND_RELEASE_CYCLE_TIME 2379
 #define INTRO_HAND_DELAY              1000
 
+#define PETIT_NAVIRE_SAILOR_ANIM_COUNT 3
+#define PETIT_NAVIRE_SMOKE_COUNT       5
+
+#define PETIT_NAVIRE_LAUNCH_ANIM_PATH    INTRO_MISC_PATH "Boat1.anm"
+#define PETIT_NAVIRE_SAIL_AWAY_ANIM_PATH INTRO_MISC_PATH "Boat2.anm"
+#ifdef VERSION_BW1WCI
+#define PETIT_NAVIRE_BOAT_LAUNCH_ANIM_PATH INTRO_MISC_PATH "Boat3.anm"
+#define PETIT_NAVIRE_BOAT_CRASH_ANIM_PATH  INTRO_MISC_PATH "Boat4.anm"
+#define PETIT_NAVIRE_BOAT_CRASH2_ANIM_PATH INTRO_MISC_PATH "Boat5.anm"
+#endif
+
+#define PETIT_NAVIRE_PUSH_TIME               3000
+#define PETIT_NAVIRE_LAUNCH_END_FRAMES       400
+#define PETIT_NAVIRE_SAIL_AWAY_TIME          60000
+#define PETIT_NAVIRE_SAIL_SPEED              5.0f
+#define PETIT_NAVIRE_MILLISECONDS_PER_SECOND 1000.0f
+#define PETIT_NAVIRE_SMOKE_PUFF_COUNT        2
+#define PETIT_NAVIRE_SAILOR_COUNT            5
+#define PETIT_NAVIRE_SAILOR_RELEASE_FRAME    850
+#define PETIT_NAVIRE_SMOKE_PERIOD            6000
+#define PETIT_NAVIRE_SMOKE_FRAME             49
+#define PETIT_NAVIRE_BOAT_COLOR              0xff303070
+#define PETIT_NAVIRE_SMOKY_STUFF_TYPE        0
+
+#ifdef VERSION_BW1WCI
+#define ANDY_EYE_TEXTURE_PATH  ".\\Data\\Textures\\AndyEye.raw"
+#define ANDY_EYE_SPRITE_COUNT  3
+#define ANDY_EYE_NEAR_CLIPPING 0.01f
+#define ANDY_EYE_ZOOM_TIME     7000.0f
+#define ANDY_EYE_PERIOD        0x3fff
+
+#define BLURRY_ANDY_TEXTURE_PATH       ".\\Data\\Textures\\misc0.raw"
+#define BLURRY_ANDY_SPRITE_COUNT       60
+#define BLURRY_ANDY_FIXED_SPRITE_COUNT 2
+#define BLURRY_ANDY_LIFETIME           1000
+#endif
+
 class CheveauxDeFeu;
 class LH3DObject;
 struct LH3DAnim;
@@ -84,30 +121,6 @@ enum PETIT_NAVIRE_TYPE
 #endif
 };
 
-#define PETIT_NAVIRE_SAILOR_ANIM_COUNT 3
-#define PETIT_NAVIRE_SMOKE_COUNT       5
-
-#define PETIT_NAVIRE_LAUNCH_ANIM_PATH    INTRO_MISC_PATH "Boat1.anm"
-#define PETIT_NAVIRE_SAIL_AWAY_ANIM_PATH INTRO_MISC_PATH "Boat2.anm"
-#ifdef VERSION_BW1WCI
-#define PETIT_NAVIRE_BOAT_LAUNCH_ANIM_PATH INTRO_MISC_PATH "Boat3.anm"
-#define PETIT_NAVIRE_BOAT_CRASH_ANIM_PATH  INTRO_MISC_PATH "Boat4.anm"
-#define PETIT_NAVIRE_BOAT_CRASH2_ANIM_PATH INTRO_MISC_PATH "Boat5.anm"
-#endif
-
-#define PETIT_NAVIRE_PUSH_TIME               3000
-#define PETIT_NAVIRE_LAUNCH_END_FRAMES       400
-#define PETIT_NAVIRE_SAIL_AWAY_TIME          60000
-#define PETIT_NAVIRE_SAIL_SPEED              5.0f
-#define PETIT_NAVIRE_MILLISECONDS_PER_SECOND 1000.0f
-#define PETIT_NAVIRE_SMOKE_PUFF_COUNT        2
-#define PETIT_NAVIRE_SAILOR_COUNT            5
-#define PETIT_NAVIRE_SAILOR_RELEASE_FRAME    850
-#define PETIT_NAVIRE_SMOKE_PERIOD            6000
-#define PETIT_NAVIRE_SMOKE_FRAME             49
-#define PETIT_NAVIRE_BOAT_COLOR              0xff303070
-#define PETIT_NAVIRE_SMOKY_STUFF_TYPE        0
-
 class PetitNavire
 {
 public:
@@ -161,12 +174,6 @@ static_assert(sizeof(PetitNavire) == 0x68, "Data type is of wrong size");
 #ifdef VERSION_BW1WCI
 static_assert(sizeof(PetitNavire) == 0x70, "Data type is of wrong size");
 
-#define ANDY_EYE_TEXTURE_PATH  ".\\Data\\Textures\\AndyEye.raw"
-#define ANDY_EYE_SPRITE_COUNT  3
-#define ANDY_EYE_NEAR_CLIPPING 0.01f
-#define ANDY_EYE_ZOOM_TIME     7000.0f
-#define ANDY_EYE_PERIOD        0x3fff
-
 class AndyEye
 {
 public:
@@ -188,11 +195,6 @@ public:
 	void Draw();
 };
 static_assert(sizeof(AndyEye) == 0x18, "Data type is of wrong size");
-
-#define BLURRY_ANDY_TEXTURE_PATH       ".\\Data\\Textures\\misc0.raw"
-#define BLURRY_ANDY_SPRITE_COUNT       60
-#define BLURRY_ANDY_FIXED_SPRITE_COUNT 2
-#define BLURRY_ANDY_LIFETIME           1000
 
 class BlurryAndy
 {
