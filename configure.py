@@ -458,6 +458,19 @@ if config.version == "BW1W100":
     config.base_ldflags.append(
         "/alternatename:__imp_?CreateFromPacket@LHNetEvent@@SAPAV1@PAVLHPacket@@@Z=__imp__ExitProcess@4"
     )
+    # Nothing creates a PlayerMessage in 1.00; /OPT:REF dropped its functions and the LHDLL and
+    # LHNetEvent members only they call.
+    for _dead_function in [
+        "?Read@LHDLL@@QAEPAVLHNetEvent@@K@Z",
+        "?LookIn@LHDLL@@QAE?AW4LH_RETURN@@XZ",
+        "?Write@LHDLL@@QAE?AW4LH_RETURN@@PAVLHNetEvent@@@Z",
+    ]:
+        config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
+    for _dead_import in [
+        "__imp_?VCreate@LHNetEvent@@SAPAV1@JPAULHNetMessageFormatDescriptor@@ZZ",
+        "__imp_?VDecode@LHNetEvent@@QAA?AW4LH_RETURN@@JPAULHNetMessageFormatDescriptor@@ZZ",
+    ]:
+        config.base_ldflags.append(f"/alternatename:{_dead_import}=__imp__ExitProcess@4")
     # Only ieeemisc.obj's _isnan and _fpclass are called in 1.00; /OPT:REF dropped
     # its _scalb, the only user of ldexp, which the link does not take.
     config.base_ldflags.append("/alternatename:_ldexp=_abort")
@@ -1465,7 +1478,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/PlayerComputerPlayer.cpp", pch=False),
             GameCodeObject(NonMatching, "Black/PlayerComputerReact.cpp"),
             GameCodeObject(Matching, "Black/PlayerComputerSpell.cpp"),
-            GameCodeObject(NonMatching, "Black/PlayerComputerTown.cpp"),
+            GameCodeObject(Matching, "Black/PlayerComputerTown.cpp"),
             GameCodeObject(Matching, "Black/PlayerMessage.cpp", pch=False),
             GameCodeObject(Matching, "Black/PlayerProfile.cpp"),
             GameCodeObject(Matching, "Black/Playtime.cpp"),

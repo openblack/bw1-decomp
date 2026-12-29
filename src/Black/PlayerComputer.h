@@ -73,6 +73,17 @@ class GameOSFile;
 #define COMPUTER_PLAYER_LEASH_DISTANCE             200.0f
 #define COMPUTER_PLAYER_FOOD_SEARCH_CELLS          15
 #define COMPUTER_PLAYER_WORSHIPPER_RATIO_MIN_COUNT 0.0001f
+#define COMPUTER_PLAYER_ATTACK_MEMORY_TURNS        1200.0f
+#define COMPUTER_PLAYER_MAX_RESOURCE_TO_TAKE       1000.0f
+#define COMPUTER_PLAYER_MIN_RESOURCE_TO_TAKE       50.0f
+#define COMPUTER_PLAYER_VILLAGER_SEARCH_CELLS      36
+#define COMPUTER_PLAYER_TAKE_OVER_DISTANCE         250.0f
+#define COMPUTER_PLAYER_MAX_DEFENCE                0.85
+#define COMPUTER_PLAYER_SCAFFOLD_SEARCH_MARGIN     50.0f
+#define COMPUTER_PLAYER_MAX_VILLAGERS_IN_ABODES    175
+#define COMPUTER_PLAYER_MAX_CAST_REQUESTS          100.0f
+#define COMPUTER_PLAYER_BREEDERS_PER_TOWN          2.0f
+#define COMPUTER_PLAYER_DISCIPLE_RATIO_BIAS        0.001f
 #define COMPUTER_PLAYER_DIRECT_PREFIX              "DIRECT"
 
 class GComputerAttitudeToPlayer : public GameThing
@@ -345,6 +356,8 @@ public:
 	                                         WorshipSpellIcon** icon);
 	// BW1W120 00666820 BW1M119 014c7870
 	float FindSpellIconAndReturnDesireToCast(CPDesireNode& node, MAGIC_TYPE type, const MapCoords& pos);
+	// BW1W120 00667440 BW1M119 null
+	float FindSpellIconAndReturnDesireToCast(CPDesireNode& node, MAGIC_TYPE type);
 	// BW1W120 00664a50 BW1M119 014c7170
 	float GetSpellAvailableTimeDesireAndIcon(MAGIC_TYPE type, WorshipSpellIcon** icon);
 	// BW1W120 00664910 BW1M119 null
@@ -634,6 +647,8 @@ public:
 	bool32_t GetVillagersDesireToBePickedUp(Villager* villager, float& distance);
 	// BW1W120 00669580 BW1M119 014cc4f0
 	float FindScaffoldAndDesireToUse(Scaffold** scaffold);
+	// BW1W120 00668e20 BW1M119 014cd370
+	float FindBestTownToTakeOver(GPlayer* player, Town** best_town);
 	// BW1W120 00666c50 BW1M119 014d11f0
 	float FindTownToLookAfterAndReturnHowMuchTownNeedsFood(CPDesireNode& node);
 	// BW1W120 00666cf0 BW1M119 014d0f00
@@ -682,6 +697,8 @@ public:
 	bool32_t CastSpellOnBuildingSite(CPDesireNode& node);
 	// BW1W120 00668650 BW1M119 014ce360
 	float FindFreeVillagerInTownAndReturnDesireToPickup(CPDesireNode& node);
+	// BW1W120 00668790 BW1M119 014ce130
+	float FindFreeBreederInTownAndReturnDesireToPickup(CPDesireNode& node);
 	// BW1W120 00668900 BW1M119 014cdfb0
 	float FindFreeVillagerInAreaAndReturnDesireToPickup(CPDesireNode& node);
 	// BW1W120 006689c0 BW1M119 014cde80
