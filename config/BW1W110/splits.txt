@@ -525,7 +525,7 @@ Black/CreatureDecideAction.cpp:
 	.text       start:0x004C32F0 end:0x004C3890
 	.rdata      start:0x008BF32C end:0x008BF340
 	.CRT$XCU    start:0x009B62A0 end:0x009B62A8 align:4
-	.data       start:0x009C8D44 end:0x009C8D6C
+	.data       start:0x009C8D44 end:0x009C8D6B
 	.bss        start:0x00C70F50 end:0x00C71478
 
 Black/CreatureAnimInfo.cpp:

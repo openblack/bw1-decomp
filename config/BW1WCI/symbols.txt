@@ -45360,6 +45360,7 @@ lbl_00A47DF3 = .data:0x00A47DF3; // type:object size:0x7D
 ??_R0?AVDie@@@8 = .data:0x00A49840; // type:object size:0x12
 lbl_00A49852 = .data:0x00A49852; // type:object size:0xE
 lbl_00A49860 = .data:0x00A49860; // type:object size:0x24
+??_C@_0CH@OFC@stopping?5because?5new?5action?5forc@ = .data:0x00A49884; // type:object size:0x27 scope:global data:string comdat
 ??_C@_02MMAH@rt?$AA@ = .data:0x00A498AC; // type:object size:0x3 scope:global data:string comdat
 ??_C@_0CM@EGNE@C?3?2dev?2black?2CreatureAttitudeToC@ = .data:0x00A498B0; // type:object size:0x2C data:string comdat
 ??_C@_0CF@BHBA@C?3?2dev?2black?2CreatureDevelopment@ = .data:0x00A498DC; // type:object size:0x25 scope:global data:string
