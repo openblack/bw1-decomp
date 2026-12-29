@@ -806,7 +806,7 @@ Black/CreatureReaction.cpp:
 	.rdata      start:0x008103B0 end:0x008103C0
 	.CRT$XCU    start:0x008F63F4 end:0x008F63FC align:4
 	.data       start:0x00B0E378 end:0x00B0E3EC
-	.bss        start:0x00BCEE0C end:0x00BCEE18
+	.bss        start:0x00BCEE0C end:0x00BCEE14
 
 Black/CreatureReceiveSpell.cpp:
 	.text       start:0x004D3AA0 end:0x004D5DD0
@@ -1234,7 +1234,7 @@ Black/GameInfo.cpp:
 	.rdata$r    start:0x008E0E58 end:0x008E0EA4
 	.CRT$XCU    start:0x008F6630 end:0x008F6638 align:4
 	.data       start:0x00B19A88 end:0x00B19AC0 align:4
-	.bss        start:0x00C22D38 end:0x00C22D98
+	.bss        start:0x00C22D38 end:0x00C22D94
 
 Black/GameOSFile.cpp:
 	.text       start:0x005294C0 end:0x005343A0
@@ -1596,7 +1596,7 @@ Black/Influence.cpp:
 	.rdata      start:0x00868364 end:0x0086839C
 	.rdata$r    start:0x008E4EC8 end:0x008E4F14
 	.CRT$XCU    start:0x008F6844 end:0x008F684C align:4
-	.data       start:0x00B1E928 end:0x00B1EA18
+	.data       start:0x00B1E928 end:0x00B1E964
 	.bss        start:0x00C38DC8 end:0x00C38DF0
 
 Black/Interface.cpp:
@@ -1604,13 +1604,14 @@ Black/Interface.cpp:
 	.rdata      start:0x0086839C end:0x00868930
 	.rdata$r    start:0x008E4F18 end:0x008E50AC
 	.CRT$XCU    start:0x008F684C end:0x008F6870 align:4
-	.data       start:0x00B1EA18 end:0x00B1EA70
-	.bss        start:0x00C38DF0 end:0x00C38E30
+	.data       start:0x00B1E964 end:0x00B1EA69
+	.bss        start:0x00C38DF0 end:0x00C38E2C
 
 Black/InterfaceAction.cpp:
 	.text       start:0x00591000 end:0x00594F50
 	.rdata      start:0x00868930 end:0x00868948
 	.CRT$XCU    start:0x008F6870 end:0x008F6898 align:4
+	.data       start:0x00B1EA6C end:0x00B1EA6D
 	.bss        start:0x00C38E30 end:0x00C39344
 
 Black/InterfaceActionStates.cpp:
@@ -2380,7 +2381,7 @@ Black/PSysAtomCore.cpp:
 	.rdata      start:0x008702E8 end:0x008704F8
 	.rdata$r    start:0x008E6CF8 end:0x008E6DA4
 	.CRT$XCU    start:0x008F6D04 end:0x008F6D10 align:4
-	.data       start:0x00B25968 end:0x00B25A48
+	.data       start:0x00B25968 end:0x00B259C0
 	.bss        start:0x00C6EEA0 end:0x00C6EEC0
 
 Black/PSysBase.cpp:
@@ -2393,6 +2394,7 @@ Black/PSysBaseModifiers.cpp:
 	.rdata      start:0x008704F8 end:0x0087056C
 	.rdata$r    start:0x008E6DA8 end:0x008E6EBC
 	.CRT$XCU    start:0x008F6D18 end:0x008F6D28 align:4
+	.data       start:0x00B259C0 end:0x00B25A28
 	.bss        start:0x00C6EF10 end:0x00C6EF40
 
 Black/PSysBeam.cpp:
@@ -2403,7 +2405,7 @@ Black/PSysCreature.cpp:
 	.rdata      start:0x0087056C end:0x008705D4
 	.rdata$r    start:0x008E6EC0 end:0x008E6F4C
 	.CRT$XCU    start:0x008F6D28 end:0x008F6D38 align:4
-	.data       start:0x00B25A48 end:0x00B25A67
+	.data       start:0x00B25A28 end:0x00B25A67
 	.bss        start:0x00C6EF40 end:0x00C6EF60
 
 Black/PSysDraw.cpp:
@@ -2975,7 +2977,7 @@ Black/SpellSeedInfo.cpp:
 	.rdata$r    start:0x008EC5D8 end:0x008EC67C
 	.CRT$XCU    start:0x008F70E8 end:0x008F70F8 align:4
 	.data       start:0x00B457E0 end:0x00B45820
-	.bss        start:0x00CBE2F8 end:0x00CC124C
+	.bss        start:0x00CBE2F8 end:0x00CC1248
 
 Black/SpellShield.cpp:
 	.text       start:0x006C1BB0 end:0x006C43E0
@@ -2983,7 +2985,7 @@ Black/SpellShield.cpp:
 	.rdata$r    start:0x008EC680 end:0x008EC8BC
 	.CRT$XCU    start:0x008F70F8 end:0x008F711C align:4
 	.data       start:0x00B45820 end:0x00B45930
-	.bss        start:0x00CC124C end:0x00CC14A0
+	.bss        start:0x00CC1248 end:0x00CC14A0
 
 Black/SpellWater.cpp:
 	.text       start:0x006C43E0 end:0x006C4480
@@ -3440,14 +3442,14 @@ Black/CreatureRoom.cpp:
 	.rdata$r    start:0x008ED508 end:0x008ED614
 	.CRT$XCU    start:0x008F7304 end:0x008F7318 align:4
 	.data       start:0x00B49AC8 end:0x00B4A380
-	.bss        start:0x00CF15A0 end:0x00D02370
+	.bss        start:0x00CF15A0 end:0x00D02360
 
 Black/CreatureRoomCamera.cpp:
 	.text       start:0x00711430 end:0x00712680
 	.rdata      start:0x008D4E9C end:0x008D4ED4
 	.CRT$XCU    start:0x008F7318 end:0x008F7328 align:4
 	.data       start:0x00B4A380 end:0x00B4A4E8
-	.bss        start:0x00D02370 end:0x00D02394
+	.bss        start:0x00D02360 end:0x00D02394
 
 Black/Credits.cpp:
 	.data       start:0x00B4A4E8 end:0x00B4A90C
@@ -4547,7 +4549,7 @@ Lionhead/LHLib/ver5.0/LHWin.cpp:
 
 Lionhead/LHLib/ver5.0/LHScreen.cpp:
 	.text       start:0x00748230 end:0x00749C30
-	.rdata      start:0x008D73C0 end:0x008D73C8
+	.rdata      start:0x008D73C0 end:0x008D73C8 align:8
 	.CRT$XCU    start:0x008F7414 end:0x008F7418 align:4
 	.data       start:0x00B53800 end:0x00B56278
 	.bss        start:0x00D62F60 end:0x00D63418
@@ -4556,12 +4558,12 @@ Lionhead/LHLib/ver5.0/LHMemoryLeak.cpp:
 	.text       start:0x00749C30 end:0x0074A4A0
 	.CRT$XCU    start:0x008F7418 end:0x008F741C align:4
 	.data       start:0x00B56278 end:0x00B562E4
-	.bss        start:0x00D63418 end:0x00D6742C
+	.bss        start:0x00D63418 end:0x00D67429
 
 Lionhead/LHLib/ver5.0/LHHeap2.cpp:
 	.text       start:0x0074A4A0 end:0x0074B790
-	.text$x     start:0x007E9960 end:0x007E99D0 align:4
-	.rdata      start:0x008D73C8 end:0x008D8054
+	.text$x     start:0x007E9960 end:0x007E99D0 align:16
+	.rdata      start:0x008D73C8 end:0x008D73D0
 	.xdata$x    start:0x008EF0B8 end:0x008EF130 align:4
 	.bss        start:0x00D6742C end:0x00D67434
 
@@ -4616,6 +4618,7 @@ Lionhead/LHLib/ver5.0/TbIME.cpp:
 	.CRT$XCU    start:0x008F7424 end:0x008F7428 align:4
 
 Lionhead/LHLib/ver5.0/LHSelfMod.cpp:
+	.rdata      start:0x008D73D0 end:0x008D8054
 	.data       start:0x00B56F88 end:0x00B58BB4 align:4
 
 Lionhead/LHLib/ver5.0/TbIMEImpl.cpp:

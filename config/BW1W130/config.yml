@@ -157,15 +157,18 @@ block_relocations:
   - source: 0x0055040F
 # GGame::Init's RAND_SEED 0x88f89f is an immediate, not a pointer into the GameSpy SDK's code.
   - source: 0x00552850
-# Game: the 0x00FF0000 and 0x00FFFFFF immediates in GGame::AddPlayerSparkles read as addresses inside NewCols.
+# Game: the 0x00FF0000, 0x00FFFFFF and 0x01010000 immediates in GGame::AddPlayerSparkles read as addresses inside
+# NewCols and MeshIntersect::WorldTris.
   - source: 0x00555B24
   - source: 0x00555B2C
   - source: 0x00555B50
   - source: 0x00555B88
   - source: 0x00555BB1
   - source: 0x00555BDD
+  - source: 0x00555BE3
   - source: 0x00555C21
   - source: 0x00555C4A
+  - source: 0x00555C50
   - source: 0x00555C8E
   - source: 0x00555CB4
   - source: 0x00555CF8
@@ -207,6 +210,8 @@ block_relocations:
 
 # InterfaceAction: the 0x00FFFFFF immediate in GInterface::InterfaceActionSetLandscapeMovement read as addresses inside NewCols.
   - source: 0x005D59DC
+# LoadBMPSymbol's BitBlt raster operation SRCCOPY 0xcc0020 is an immediate, not a pointer.
+  - source: 0x005E1F9D
 # JCMisc: the 0x00FFFFFF immediate in PetitNavire::PostDraw read as addresses inside NewCols.
   - source: 0x005E430A
 # LandAlignement: the 0x00FF0000 and 0x00FFFFFF immediates in GLandAlignement::Close, CloudInSky::Draw,  read as addresses inside NewCols.
@@ -927,6 +932,9 @@ block_relocations:
 # LHSystem's IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
   - source: 0x00CB1E34
     end: 0x00CB2036
+# LHKeyBoard's LHKeyToAsciiTable: '\\' and '|' between zeros read as code addresses.
+  - source: 0x00CB2154
+  - source: 0x00CB21D4
 # Characters of "REM", not an address.
   - source: 0x00CB5B20
 # The script keyword "..._DEPTH" ends in "PTH\0", which reads as 0x00485450, inside LH3DCreature::StateSwitch.
@@ -2277,6 +2285,148 @@ add_relocations:
     type: x86_abs32
     target: '?Table@GInterfaceMessageProcess@@2PAU1@A'
     addend: 0x20
+# Intro::Create's switch jump table follows a cmp/fmul/ja sequence that dtk does not trace, so neither the table
+# nor the case blocks it alone reaches get relocations.
+  - source: 0x005E34CE
+    type: x86_abs32
+    target: '?State@Intro@@2JA'
+  - source: 0x005E34DC
+    type: x86_abs32
+    target: '?FireBallPos@Intro@@2ULHPoint@@A'
+    addend: 0x4
+  - source: 0x005E34E1
+    type: x86_abs32
+    target: '?FireBallPos@Intro@@2ULHPoint@@A'
+  - source: 0x005E34E7
+    type: x86_abs32
+    target: '?FireBallPos@Intro@@2ULHPoint@@A'
+    addend: 0x8
+  - source: 0x005E34ED
+    type: x86_abs32
+    target: '?grosse_merde_foc@@3ULHPoint@@A'
+    addend: 0x4
+  - source: 0x005E34F3
+    type: x86_abs32
+    target: '?FireBall@Intro@@2PAVCheveauxDeFeu@@A'
+  - source: 0x005E34F8
+    type: x86_abs32
+    target: '?grosse_merde_pos@@3ULHPoint@@A'
+  - source: 0x005E34FE
+    type: x86_abs32
+    target: '?CameraFollowFireBall@Intro@@2HA'
+  - source: 0x005E3508
+    type: x86_abs32
+    target: '?g_b_grosse_merde@@3HA'
+  - source: 0x005E3511
+    type: x86_abs32
+    target: '?grosse_merde_foc@@3ULHPoint@@A'
+  - source: 0x005E3517
+    type: x86_abs32
+    target: '?grosse_merde_foc@@3ULHPoint@@A'
+    addend: 0x8
+  - source: 0x005E3526
+    type: x86_abs32
+    target: '?State@Intro@@2JA'
+  - source: 0x005E3536
+    type: x86_abs32
+    target: '?CameraFollowFireBall@Intro@@2HA'
+  - source: 0x005E353C
+    type: x86_abs32
+    target: '?g_b_grosse_merde@@3HA'
+  - source: 0x005E3546
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005E355C
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005E356E
+    type: x86_abs32
+    target: '??_C@_0BJ@GPMP@Data?2MISC?2hand_intro?4l3d?$AA@'
+  - source: 0x005E3579
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005E3582
+    type: x86_abs32
+    target: '?HandMesh@Intro@@2PAULH3DMesh@@A'
+  - source: 0x005E3596
+    type: x86_abs32
+    target: '?HandAnim@Intro@@2PAULH3DAnim@@A'
+  - source: 0x005E35A1
+    type: x86_abs32
+    target: '?HandAnim@Intro@@2PAULH3DAnim@@A'
+  - source: 0x005E35A6
+    type: x86_abs32
+    target: '??_C@_0BJ@CCEB@Data?2MISC?2hand_intro?4anm?$AA@'
+  - source: 0x005E35B1
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005E35B6
+    type: x86_abs32
+    target: '?HandAnim@Intro@@2PAULH3DAnim@@A'
+  - source: 0x005E35C9
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005E35D9
+    type: x86_abs32
+    target: '?HandScale@Intro@@2MA'
+  - source: 0x005E35DF
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005E35EC
+    type: x86_abs32
+    target: '?HandPos@Intro@@2ULHPoint@@A'
+  - source: 0x005E35F5
+    type: x86_abs32
+    target: '?State@Intro@@2JA'
+  - source: 0x005E3604
+    type: x86_abs32
+    target: '?State@Intro@@2JA'
+  - source: 0x005E360C
+    type: x86_abs32
+    target: '?HandActivated@Intro@@2HA'
+  - source: 0x005E3618
+    type: x86_abs32
+    target: '?Hand@Intro@@2PAVLH3DObject@@A'
+  - source: 0x005E362B
+    type: x86_abs32
+    target: '?IntroActive@@3HA'
+  - source: 0x005E363A
+    type: x86_abs32
+    target: '?HandActivated@Intro@@2HA'
+  - source: 0x005E363F
+    type: x86_abs32
+    target: '?IntroActive@@3HA'
+  - source: 0x005E364E
+    type: x86_abs32
+    target: '??_C@_0CC@GCFC@D?3?2Work?2Games?2dd?2Black?2JCMisc?4cp@'
+  - source: 0x005E3670
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x2E
+  - source: 0x005E3674
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0xBD
+  - source: 0x005E3678
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x115
+  - source: 0x005E367C
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x25A
+  - source: 0x005E3680
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x135
+  - source: 0x005E3684
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x1F2
+  - source: 0x005E3688
+    type: x86_abs32
+    target: '?Create@Intro@@SAXJ@Z'
+    addend: 0x238
 # Landscape.cpp: GLandscape::Open clears LH3DIsland::g_index_block up to its end, and GLandscape::Draw's two loops
 # over GWater::g_circle stop at its end (the first one tests the Flags member of each entry).
   - source: 0x005E8EB8
@@ -2300,6 +2450,12 @@ add_relocations:
     type: x86_abs32
     target: '?UDPSend@LHNetBase@@QAEXPAVLHNetEvent@@@Z'
     addend: 0x2AE
+  - source: 0x0095F188
+    type: x86_abs32
+    target: '??_EGPBallInfo@@UAEPAXI@Z'
+  - source: 0x0095F1C8
+    type: x86_abs32
+    target: '??_EPBall@@UAEPAXI@Z'
   - source: 0x00A3C5CC
     type: x86_abs32
     target: '?UDPSend@LHNetBase@@QAEXPAVLHNetEvent@@@Z'
@@ -2558,6 +2714,11 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@GSpellIconInfo@@2PAV1@A'
     addend: 0x258
+# The map shield destructor walks backward from one past the array.
+  - source: 0x00730867
+    type: x86_abs32
+    target: '?Infos@GMapShieldInfo@@2PAV1@A'
+    addend: 0x210
 # The totem statue info destructor walks backward from one past the array.
   - source: 0x0073C8A7
     type: x86_abs32
@@ -2660,6 +2821,11 @@ add_relocations:
     type: x86_abs32
     target: '?getline@std@@YAAAV?$basic_istream@DU?$char_traits@D@std@@@1@AAV21@AAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@D@Z'
     addend: 0x226
+# CreatureRoom::CreatureRoom's loop over Names stops at its end.
+  - source: 0x0078B449
+    type: x86_abs32
+    target: '?Names@CreatureRoomScreenShots@@2PAY0PK@GA'
+    addend: 0x9C4
 # SaveGameRoom::MakeHiResPicture and InitPictureTextures: PictureRoomBase statics (dtk leaves them unrelocated).
   - source: 0x00797583
     type: x86_abs32
@@ -4055,6 +4221,153 @@ add_relocations:
     type: x86_abs32
     target: '?g_coeff@LH3DLandscape@@2PAY03KA'
     addend: 0x1008
+# LandBlock front-facing tests load the vertex cache with lea.
+  - source: 0x0087B044
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087B057
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087B06A
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087B0C2
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087B1E5
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087B1F8
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087B20B
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087B263
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087B419
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087B42C
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087B43F
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087B497
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087B5BA
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087B5CD
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087B5E0
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087B638
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087B8DF
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087B8EE
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087B8FD
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087B9F9
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087BA08
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087BA17
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087BC27
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087BC3B
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087BC4B
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087BCB9
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087BD1C
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087BD30
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087BD40
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087BDAE
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087BE85
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087BE99
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087BEA9
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087BF17
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087BF7A
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087BF8E
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087BF9E
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087C00C
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087C23D
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087C25B
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087C26A
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087C2F8
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087C316
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x0087C325
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+# PlaceInAlphabet indexes name_characters with a base displacement in lea.
+  - source: 0x008806F2
+    type: x86_abs32
+    target: '_name_characters'
+# LH3DShadow: the triangle corners' g_cache_t_points entries (dtk leaves the lea displacement unrelocated).
+  - source: 0x00885FA8
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x00885FB7
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+  - source: 0x00885FC6
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
 # SRTextured.cpp's DrawCollide and DrawMaskForBuildingPos: the triangle corners' g_cache_t_points entries (dtk leaves
 # the lea displacement unrelocated).
   - source: 0x00886611
@@ -4153,10 +4466,20 @@ add_relocations:
   - source: 0x008AB711
     type: x86_abs32
     target: '$T104040'
+  - source: 0x008EBE80
+    type: x86_abs32
+    target: '??_ETownCentreSpellIcon@@UAEPAXI@Z'
+  - source: 0x008EC7A0
+    type: x86_abs32
+    target: '??_ETownSpellIcon@@UAEPAXI@Z'
 # CImmMouse's local vtable: deleting destructor.
   - source: 0x00958970
     type: x86_abs32
     target: '??_ECImmMouse@@UAEPAXI@Z'
+# SoundTag vtable entries.
+  - source: 0x009EB834
+    type: x86_abs32
+    target: '??_ESoundTag@@UAEPAXI@Z'
 # WorshipSpellIcon vtable entries.
   - source: 0x00A1D26C
     type: x86_abs32
