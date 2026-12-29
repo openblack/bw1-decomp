@@ -28043,6 +28043,7 @@ _NumDaysInYear = .rdata:0x00874F60; // type:object size:0x4 scope:local
 _SecondsInDay = .rdata:0x00874F64; // type:object size:0x4 scope:local
 ??_7DefensiveShield@@6B@ = .rdata:0x00874F6C; // type:object size:0x10C
 ??_7DefensiveSphere@@6B@ = .rdata:0x0087507C; // type:object size:0x10C
+_SoundMaxDistance = .rdata:0x00875190; // type:object size:0x4 scope:local data:float
 ??_7PSysSound@@6B@ = .rdata:0x00875198; // type:object size:0xFC
 lbl_00875294 = .rdata:0x00875294; // type:object size:0x10
 ??_7UR_Tornado@@6B@ = .rdata:0x008752A4; // type:object size:0x28
