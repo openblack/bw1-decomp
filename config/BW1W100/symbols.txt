@@ -18420,6 +18420,7 @@ _$E_006CCD70 = .text:0x006CCD70; // type:function size:0x20 scope:local
 ?AddToLast@?$LHLinkedList@PAVForest@@@@QAEHPAVForest@@@Z = .text:0x006D5810; // type:function size:0x60 scope:global
 ?AddToLast@?$LHLinkedList@PAVCreatureLearningEpisode@@@@QAEHPAVCreatureLearningEpisode@@@Z = .text:0x006D5810; // type:label scope:global alias
 ?AddToLast@?$LHLinkedList@PAVLiving@@@@QAEHPAVLiving@@@Z = .text:0x006D5810; // type:label scope:global alias
+?AddToLast@?$LHLinkedList@PAVPlayerSubAction@@@@QAEHPAVPlayerSubAction@@@Z = .text:0x006D5810; // type:label scope:global alias
 ??_9@$BFDE@AE = .text:0x006D5870; // type:function size:0x10 scope:global
 _$E_006D5880 = .text:0x006D5880; // type:function size:0x10 scope:local
 _$E_006D5890 = .text:0x006D5890; // type:function size:0x20 scope:local
