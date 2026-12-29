@@ -1011,13 +1011,13 @@ bool32_t GInterface::ProcessScriptConditions()
 		}
 		return true;
 	}
-	if ((float)(int)(GGame::g_game->data.GetGameTurn() - LastRClickedPosTurn) *
-	        GGameInfo::Info.MillisecondsPerGameTurn * INTERFACE_SECONDS_PER_MILLISECOND >
+	if ((float)(int)(GGame::g_game->data.GetGameTurn() - LastRClickedPosTurn) * GameInfo.MillisecondsPerGameTurn *
+	        INTERFACE_SECONDS_PER_MILLISECOND >
 	    INTERFACE_LAST_RCLICKED_FORGET_TIME)
 	{
 		LastRClickedPos.Clear();
 	}
-	if ((float)(int)(GGame::g_game->data.GetGameTurn() - LastRClickedTurn) * GGameInfo::Info.MillisecondsPerGameTurn *
+	if ((float)(int)(GGame::g_game->data.GetGameTurn() - LastRClickedTurn) * GameInfo.MillisecondsPerGameTurn *
 	        INTERFACE_SECONDS_PER_MILLISECOND >
 	    INTERFACE_LAST_RCLICKED_FORGET_TIME)
 	{
@@ -1531,8 +1531,7 @@ bool32_t GInterface::InterfaceActionEndFightAction()
 {
 	long time = GGame::g_game->RenderTime - ActionStartTime;
 	long turnTime = (GGame::g_game->GetGameTurn() - ActionStartGameTurn + 1) * GAME_MILLISECONDS_PER_TURN;
-	if (time >= turnTime)
-		time = turnTime;
+	time = min(time, turnTime);
 	GGame::g_game->SetPacket(PACKET_TYPE_END_FIGHT_TO_OBJECT, time, 0L);
 	GGame::g_game->MyPlayer()->GetCreature()->physical->Creature3d->ValidateLastFightIntersection(time);
 	ResetActionState();

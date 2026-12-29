@@ -107,7 +107,7 @@ bool32_t Creature::IsMatureEnoughToLeaveHome(CreaturePlan& plan, CREATURE_ACTION
 
 bool32_t Creature::IsTimeRipeForEatingFromFields(CreaturePlan& plan, CREATURE_ACTION action)
 {
-	return GGameInfo::Info.GetSeason() == SEASON_AUTUMN;
+	return GameInfo.GetSeason() == SEASON_AUTUMN;
 }
 
 bool32_t Creature::IsCreatureFarAwayFromCamera(CreaturePlan& plan, CREATURE_ACTION action)
@@ -261,12 +261,12 @@ bool32_t Creature::CreatureHasntScratchedRecently(CreaturePlan& plan, CREATURE_A
 
 bool32_t Creature::IsSunVisible(CreaturePlan& plan, CREATURE_ACTION action)
 {
-	return !GGameInfo::Info.IsVisualNight();
+	return !GameInfo.IsVisualNight();
 }
 
 bool32_t Creature::IsMoonVisible(CreaturePlan& plan, CREATURE_ACTION action)
 {
-	return GGameInfo::Info.IsVisualNight();
+	return GameInfo.IsVisualNight();
 }
 
 bool32_t Creature::IsSlightlyHungry(CreaturePlan& plan, CREATURE_ACTION action)

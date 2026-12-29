@@ -151,7 +151,7 @@ float CreatureContext::CalculateLearningPriority()
 		if (WasSeen)
 		{
 			float secondsSinceSeen =
-				(GGame::g_game->data.GameTurn - GameTurnWasSeen) / GGameInfo::Info.NumGameTicksPerSecond();
+				(GGame::g_game->data.GameTurn - GameTurnWasSeen) / GameInfo.NumGameTicksPerSecond();
 			float learnWindow = CreatureActionInfo::GetInfo()[plan.creature_action].LearnWindow;
 			if (secondsSinceSeen < learnWindow)
 			{
@@ -481,10 +481,10 @@ bool32_t CreatureMental::LearnParticularLessonFromFeedback(CreatureContext& cont
 	bool32_t treeChanged = false;
 	if (!context.plan.IsValid())
 	{
-		learning.SetLessonLearnt(false, GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(LESSON_TEXT_SECONDS));
+		learning.SetLessonLearnt(false, GameInfo.ConvertRealWorldSecondsToGameTicks(LESSON_TEXT_SECONDS));
 		return false;
 	}
-	learning.SetLessonLearnt(true, GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(LESSON_TEXT_SECONDS));
+	learning.SetLessonLearnt(true, GameInfo.ConvertRealWorldSecondsToGameTicks(LESSON_TEXT_SECONDS));
 	learning.LessonFeedback = feedback;
 
 	bool32_t       lessonLearnt = false;
@@ -856,7 +856,7 @@ CreatureContext* CreatureLearning::GetOldestContext()
 
 CreatureContext* CreatureLearning::GetContextToLearnFrom(CreatureMental* mind)
 {
-	float secondsPerformingAction = mind->agenda.NumTurnsPerformingAction / GGameInfo::Info.NumGameTicksPerSecond();
+	float secondsPerformingAction = mind->agenda.NumTurnsPerformingAction / GameInfo.NumGameTicksPerSecond();
 	if (mind->IsActionSufficientlyCompletedToBePerceived() &&
 	    mind->agenda.MinSecondsPerformingActionToLearn < secondsPerformingAction)
 	{
@@ -865,7 +865,7 @@ CreatureContext* CreatureLearning::GetContextToLearnFrom(CreatureMental* mind)
 	}
 	CreatureContext* previousContext = previous_context_stack.GetNth(1);
 	if (GGame::g_game->data.GameTurn - previousContext->GameTurnWasSeen >
-	    GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
+	    GameInfo.ConvertRealWorldSecondsToGameTicks(
 			CreatureActionInfo::GetInfo()[previousContext->plan.creature_action].LearnWindow))
 	{
 		GetCurrentContext()->Selection = CREATURE_CONTEXT_SELECTION_CURRENT_AS_PREVIOUS_TOO_OLD;

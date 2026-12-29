@@ -89,7 +89,7 @@ int Football::GetHowCloseToGoalIndex(Villager* villager)
 void Football::SetPlayState(FOOTBALL_STATES state)
 {
 	PlayState = state;
-	PlayStateTimer = (uint32_t)(FOOTBALL_PLAY_STATE_SECONDS * GGameInfo::Info.NumGameTicksPerSecond());
+	PlayStateTimer = (uint32_t)(FOOTBALL_PLAY_STATE_SECONDS * GameInfo.NumGameTicksPerSecond());
 }
 
 void Football::SortList(LHLinkedList<Villager*>& list, unsigned long side)

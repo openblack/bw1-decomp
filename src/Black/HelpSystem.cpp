@@ -758,7 +758,7 @@ void HelpSystem::CalculateEndReadGameTurn(wchar_t* text)
 	int   readTurns = HelpSystemInfo::Info.ReadTimePerWord * numWords + HelpSystemInfo::Info.BaseReadTime;
 	float seconds = multiplier * GAME_TICKS_TO_REAL_WORLD_SECONDS(readTurns);
 	TextStartGameTurn = GGame::g_game->data.GetGameTurn();
-	EndReadGameTurn = TextStartGameTurn + GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(seconds);
+	EndReadGameTurn = TextStartGameTurn + GameInfo.ConvertRealWorldSecondsToGameTicks(seconds);
 	int   now = LH3DTech::g_timer.MSeconds();
 	float milliseconds = seconds * HELP_SYSTEM_MS_PER_SECOND;
 	TextStartTime = now;

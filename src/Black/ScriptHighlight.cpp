@@ -25,7 +25,7 @@
 #include "CreditsRoom.h"     /* For CreditsRoom::HasDidYouKnowBeenSeen */
 #include "Game.h"            /* For class GGame */
 #include "Game3DObject.h"    /* For SetPositionOnMap */
-#include "GameInfo.h"        /* For GGameInfo::Info */
+#include "GameInfo.h"        /* For GGameInfo */
 #include "GameOSFile.h"      /* For class GameOSFile */
 #include "Global.h"          /* For GGlobal::Global */
 #include "GJUtils.h"         /* For GlobalTextures, GJUtils */
@@ -516,7 +516,7 @@ void ScriptHighlight::ProcessHighlights()
 {
 	static const float BeamPulseSpeed = 5.0f;
 
-	BeamPulseAngle += GGameInfo::Info.MillisecondsPerGameTurn * BeamPulseSpeed * SCRIPT_SECONDS_PER_MILLISECOND;
+	BeamPulseAngle += GameInfo.MillisecondsPerGameTurn * BeamPulseSpeed * SCRIPT_SECONDS_PER_MILLISECOND;
 	if (BeamPulseAngle > TWO_PI)
 	{
 		BeamPulseAngle -= TWO_PI;

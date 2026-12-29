@@ -84,7 +84,7 @@ bool32_t Villager::Fishing()
 		{
 			float seasonMultiplier[SEASON_LAST] = {1.0f, 0.9f, 0.7f, 0.6f};
 			float catchAmount = GetInfo()->MaxFoodCarried * 0.25f;
-			float food = min(GetFoodCapacity(), catchAmount * seasonMultiplier[GGameInfo::Info.GetSeason()]);
+			float food = min(GetFoodCapacity(), catchAmount * seasonMultiplier[GameInfo.GetSeason()]);
 			food = (uint32_t)(food * GetTribalPower(TRIBE_TYPE_NORSE));
 			if (food != 0.0f)
 			{

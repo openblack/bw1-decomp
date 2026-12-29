@@ -93,7 +93,7 @@ int PlayerActionState::SubStatePerformMoveHandToPos(LHLinkedList<PlayerSubAction
 	LHPoint direction = TargetPoint - HandPoint;
 	direction.y = 0.0f;
 	direction.Normalize();
-	float step = min(distance, HandSpeed / GGameInfo::Info.NumGameTicksPerSecond());
+	float step = min(distance, HandSpeed / GameInfo.NumGameTicksPerSecond());
 	if (distance <= step)
 	{
 		HandPoint = TargetPoint;
@@ -113,7 +113,7 @@ int PlayerActionState::SubStatePerformMoveHandToPosInInfluence(LHLinkedList<Play
 	LHPoint direction = TargetPoint - HandPoint;
 	direction.y = 0.0f;
 	direction.Normalize();
-	float step = min(distance, HandSpeed / GGameInfo::Info.NumGameTicksPerSecond());
+	float step = min(distance, HandSpeed / GameInfo.NumGameTicksPerSecond());
 	if (distance <= step)
 	{
 		HandPoint = TargetPoint;
@@ -140,7 +140,7 @@ int PlayerActionState::SubStatePerformMoveHandToPosDirectYInterpolation(
 	float   distance = GUtils::GetDistance(HandPoint, TargetPoint);
 	LHPoint direction = TargetPoint - HandPoint;
 	direction.Normalize();
-	float step = min(distance, HandSpeed / GGameInfo::Info.NumGameTicksPerSecond());
+	float step = min(distance, HandSpeed / GameInfo.NumGameTicksPerSecond());
 	if (distance <= step)
 	{
 		HandPoint = TargetPoint;
@@ -184,7 +184,7 @@ int PlayerActionState::SubStatePerformMoveHandToObject(LHLinkedList<PlayerSubAct
 	direction.y = 0.0f;
 	float distance = direction.GetNorme();
 	direction.Normalize();
-	float step = min(distance, HandSpeed / GGameInfo::Info.NumGameTicksPerSecond());
+	float step = min(distance, HandSpeed / GameInfo.NumGameTicksPerSecond());
 	if (distance > PLAYER_ACTION_LONG_DISTANCE)
 	{
 		step = PLAYER_ACTION_LONG_STEP;
@@ -228,7 +228,7 @@ int PlayerActionState::SubStatePerformMoveHandToCreatureHead(LHLinkedList<Player
 	direction.y = 0.0f;
 	float distance = direction.GetNorme();
 	direction.Normalize();
-	float step = min(distance, HandSpeed / GGameInfo::Info.NumGameTicksPerSecond());
+	float step = min(distance, HandSpeed / GameInfo.NumGameTicksPerSecond());
 	if (distance > PLAYER_ACTION_LONG_DISTANCE)
 	{
 		step = PLAYER_ACTION_LONG_STEP;
@@ -269,14 +269,14 @@ int PlayerActionState::SubStatePerformMoveHandNearPos(LHLinkedList<PlayerSubActi
 	if (distance <= MinHandDistance)
 	{
 		direction.Set(1.0f, 1.0f, 0.0f);
-		float step = min(PLAYER_ACTION_NEAR_POS_STEP, HandSpeed / GGameInfo::Info.NumGameTicksPerSecond());
+		float step = min(PLAYER_ACTION_NEAR_POS_STEP, HandSpeed / GameInfo.NumGameTicksPerSecond());
 		HandPoint = HandPoint + direction * step;
 		UpdateHandPointAltitude();
 		return PLAYER_SUB_STATE_RESULT_CONTINUE;
 	}
 
 	direction.Normalize();
-	float step = min(distance, HandSpeed / GGameInfo::Info.NumGameTicksPerSecond());
+	float step = min(distance, HandSpeed / GameInfo.NumGameTicksPerSecond());
 	HandPoint += direction * step;
 	LHPoint hand = HandPoint;
 	LHPoint target = TargetPoint;
@@ -309,14 +309,14 @@ int PlayerActionState::SubStatePerformMoveHandNearObject(LHLinkedList<PlayerSubA
 	if (distance <= MinHandDistance)
 	{
 		direction.Set(1.0f, 1.0f, 0.0f);
-		float step = min(PLAYER_ACTION_NEAR_OBJECT_STEP, HandSpeed / GGameInfo::Info.NumGameTicksPerSecond());
+		float step = min(PLAYER_ACTION_NEAR_OBJECT_STEP, HandSpeed / GameInfo.NumGameTicksPerSecond());
 		HandPoint = HandPoint + direction * step;
 		UpdateHandPointAltitude();
 		return PLAYER_SUB_STATE_RESULT_CONTINUE;
 	}
 
 	direction.Normalize();
-	float step = min(distance, HandSpeed / GGameInfo::Info.NumGameTicksPerSecond());
+	float step = min(distance, HandSpeed / GameInfo.NumGameTicksPerSecond());
 	HandPoint += direction * step;
 	LHPoint hand = HandPoint;
 	LHPoint target = TargetPoint;
@@ -391,7 +391,7 @@ int PlayerActionState::SubStateFinishDropObjectInHand(LHLinkedList<PlayerSubActi
 int PlayerActionState::SubStatePerformSayText(LHLinkedList<PlayerSubActionArgument*>& arguments)
 {
 	GGlobal::Global.AddPlayerTextMessage(-1, arguments.GetAtPosition(0)->Text);
-	Timer = PLAYER_ACTION_SAY_SECONDS * GGameInfo::Info.NumGameTicksPerSecond();
+	Timer = PLAYER_ACTION_SAY_SECONDS * GameInfo.NumGameTicksPerSecond();
 	return PLAYER_SUB_STATE_RESULT_FINISHED;
 }
 
@@ -483,7 +483,7 @@ int PlayerActionState::SubStatePerformAttachLeashToObject(LHLinkedList<PlayerSub
 	{
 		GLeashStatus* leash = creature->GetPlayer()->GetLeaderInterfaceStatus()->LeashStatus;
 		leash->SetOnObject(creature, object);
-		Timer = PLAYER_ACTION_LEASH_SECONDS * GGameInfo::Info.NumGameTicksPerSecond();
+		Timer = PLAYER_ACTION_LEASH_SECONDS * GameInfo.NumGameTicksPerSecond();
 		return PLAYER_SUB_STATE_RESULT_FINISHED;
 	}
 	strcpy(FailureText, "Invalid params");
@@ -517,7 +517,7 @@ void PlayerActionState::KeepHandOverObject(GameThingWithPos* object)
 	direction.y = 0.0f;
 	float distance = direction.GetNorme();
 	direction.Normalize();
-	float step = min(distance, HandSpeed / GGameInfo::Info.NumGameTicksPerSecond());
+	float step = min(distance, HandSpeed / GameInfo.NumGameTicksPerSecond());
 	if (distance > PLAYER_ACTION_LONG_DISTANCE)
 	{
 		step = PLAYER_ACTION_LONG_STEP;
@@ -542,7 +542,7 @@ int PlayerActionState::SubStatePerformSlapCreature(LHLinkedList<PlayerSubActionA
 	{
 		creature->mind->RespondToPlayerFeedback(-1.0f);
 	}
-	Timer = GGameInfo::Info.NumGameTicksPerSecond() *
+	Timer = GameInfo.NumGameTicksPerSecond() *
 	        (PLAYER_ACTION_FEEDBACK_MIN_SECONDS + GAME_FLOAT_RAND(663, PLAYER_ACTION_FEEDBACK_EXTRA_SECONDS));
 	return PLAYER_SUB_STATE_RESULT_FINISHED;
 }
@@ -566,7 +566,7 @@ int PlayerActionState::SubStatePerformStrokeCreature(LHLinkedList<PlayerSubActio
 	{
 		creature->mind->RespondToPlayerFeedback(1.0f);
 	}
-	Timer = GGameInfo::Info.NumGameTicksPerSecond() *
+	Timer = GameInfo.NumGameTicksPerSecond() *
 	        (PLAYER_ACTION_FEEDBACK_MIN_SECONDS + GAME_FLOAT_RAND(696, PLAYER_ACTION_FEEDBACK_EXTRA_SECONDS));
 	return PLAYER_SUB_STATE_RESULT_FINISHED;
 }
@@ -604,7 +604,7 @@ int PlayerActionState::SubStatePerformCastSpellAtObject(LHLinkedList<PlayerSubAc
 	if (spell != NULL)
 	{
 		ComputerPlayer->AddSpellCast(spell);
-		Timer = GMagicEffectInfo::GetInfo()[magic].ComputerCastDuration * GGameInfo::Info.NumGameTicksPerSecond();
+		Timer = GMagicEffectInfo::GetInfo()[magic].ComputerCastDuration * GameInfo.NumGameTicksPerSecond();
 		return PLAYER_SUB_STATE_RESULT_FINISHED;
 	}
 	strcpy(FailureText, "No spell created");
@@ -645,7 +645,7 @@ int PlayerActionState::SubStatePerformCastSpellAtPos(LHLinkedList<PlayerSubActio
 	if (spell != NULL)
 	{
 		ComputerPlayer->AddSpellCast(spell);
-		Timer = GMagicEffectInfo::GetInfo()[magic].ComputerCastDuration * GGameInfo::Info.NumGameTicksPerSecond();
+		Timer = GMagicEffectInfo::GetInfo()[magic].ComputerCastDuration * GameInfo.NumGameTicksPerSecond();
 		return PLAYER_SUB_STATE_RESULT_FINISHED;
 	}
 	strcpy(FailureText, "No spell created");
@@ -783,7 +783,7 @@ int PlayerActionState::SubStateFinishMakeGesture(LHLinkedList<PlayerSubActionArg
 
 int PlayerActionState::SubStateInitiateWait(LHLinkedList<PlayerSubActionArgument*>& arguments)
 {
-	Timer = arguments.GetAtPosition(0)->FloatValue * GGameInfo::Info.NumGameTicksPerSecond();
+	Timer = arguments.GetAtPosition(0)->FloatValue * GameInfo.NumGameTicksPerSecond();
 	return PLAYER_SUB_STATE_RESULT_FINISHED;
 }
 
@@ -877,7 +877,7 @@ int PlayerActionState::SubStateInitiateWaitForObjectToBeNear(LHLinkedList<Player
 int PlayerActionState::SubStatePerformWaitForObjectToBeNear(LHLinkedList<PlayerSubActionArgument*>& arguments)
 {
 	Timer++;
-	int timeout = PLAYER_ACTION_WAIT_SECONDS * GGameInfo::Info.NumGameTicksPerSecond();
+	int timeout = PLAYER_ACTION_WAIT_SECONDS * GameInfo.NumGameTicksPerSecond();
 	if (Timer > timeout)
 	{
 		strcpy(FailureText, "Waited too long");
@@ -1006,8 +1006,7 @@ int PlayerActionState::SubStatePerformMakeWorshippersChantForSpell(LHLinkedList<
 		icon->StartCharge(status, powerUp, true);
 		return PLAYER_SUB_STATE_RESULT_FINISHED;
 	}
-	if (icon->GetWorshipSite() == NULL ||
-	    Timer / GGameInfo::Info.NumGameTicksPerSecond() > PLAYER_ACTION_CHARGE_SECONDS)
+	if (icon->GetWorshipSite() == NULL || Timer / GameInfo.NumGameTicksPerSecond() > PLAYER_ACTION_CHARGE_SECONDS)
 	{
 		return PLAYER_SUB_STATE_RESULT_FAILURE;
 	}
@@ -1024,7 +1023,7 @@ int PlayerActionState::SubStateFinishMakeWorshippersChantForSpell(LHLinkedList<P
 	if (icon->GetChantNeededForSpellSeed() > 0.0f)
 	{
 		Timer++;
-		if (Timer / GGameInfo::Info.NumGameTicksPerSecond() > PLAYER_ACTION_CHANT_SECONDS)
+		if (Timer / GameInfo.NumGameTicksPerSecond() > PLAYER_ACTION_CHANT_SECONDS)
 		{
 			return PLAYER_SUB_STATE_RESULT_FAILURE;
 		}

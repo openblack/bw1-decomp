@@ -201,7 +201,7 @@ uint8_t Creature::ReactToCreaturePriority(Reaction* reaction, Reaction* current_
 	CreatureBelief*              creatureBelief = mind->AddBeliefAboutObject(this, reaction->GetInitiatingObject());
 	CreatureBeliefAboutCreature* belief = dynamic_cast<CreatureBeliefAboutCreature*>(creatureBelief);
 	if (belief->GameTurnLastReactedTo != 0 && GGame::g_game->data.GameTurn - belief->GameTurnLastReactedTo <=
-	                                              (uint32_t)(delay * GGameInfo::Info.NumGameTicksPerSecond()))
+	                                              (uint32_t)(delay * GameInfo.NumGameTicksPerSecond()))
 	{
 		return 0;
 	}
@@ -514,7 +514,7 @@ void Creature::SetupReactToHandPickUp(GameThingWithPos* thing, Reaction* reactio
 	                            mind->GetBeliefAboutObject(this), NULL, 0, 1);
 	ReactionObject = thing;
 	AddReaction(reaction, VILLAGER_STATE_INVALID_STATE);
-	TurnsUntilNextStateChange = (int16_t)GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(
+	TurnsUntilNextStateChange = (int16_t)GameInfo.ConvertRealWorldSecondsToGameTicks(
 		CREATURE_LOOK_AT_HAND_MIN_SECONDS + GAME_FLOAT_RAND(604, CREATURE_LOOK_AT_HAND_RANDOM_SECONDS));
 }
 

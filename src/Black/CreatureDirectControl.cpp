@@ -398,7 +398,7 @@ bool32_t Creature::ForceActOnMapCoord(const MapCoords& coords)
 				mind->agenda.SubActionAgenda.AddSubAction(
 					CREATURE_SUB_STATE_ACTIONS_WAIT,
 					NEW(525) SubArgumentInteger(
-						GGameInfo::Info.ConvertRealWorldSecondsToGameTicks(GAME_FLOAT_RAND(525, 3.0f) + 2.0f)),
+						GameInfo.ConvertRealWorldSecondsToGameTicks(GAME_FLOAT_RAND(525, 3.0f) + 2.0f)),
 					NULL, NULL);
 			}
 			if (mind->agenda.CurrentPlan.ObjectToActOn &&

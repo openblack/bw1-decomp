@@ -349,16 +349,16 @@ LH_RETURN __cdecl GSetup::MapCommandProcess(long command, LHScriptPramX<char>* p
 	switch (command)
 	{
 	case SCRIPT_MAP_COMMANDS_SET_DATE:
-		GGameInfo::Info.SetStartDate(params->number[0], params->number[1], params->number[2]);
+		GameInfo.SetStartDate(params->number[0], params->number[1], params->number[2]);
 		break;
 	case SCRIPT_MAP_COMMANDS_SET_TIME:
-		GGameInfo::Info.SetStartTime(params->number[0], params->number[1], params->number[2]);
+		GameInfo.SetStartTime(params->number[0], params->number[1], params->number[2]);
 		break;
 	case SCRIPT_MAP_COMMANDS_SET_TURNS_PER_YEAR:
-		GGameInfo::Info.TurnsPerYear = (float)(unsigned long)params->number[0];
+		GameInfo.TurnsPerYear = (float)(unsigned long)params->number[0];
 		break;
 	case SCRIPT_MAP_COMMANDS_SET_GAME_TICK_TIME:
-		GGameInfo::Info.MillisecondsPerGameTurn = params->number[0];
+		GameInfo.MillisecondsPerGameTurn = params->number[0];
 		break;
 	case SCRIPT_MAP_COMMANDS_LOAD_FEATURE_SCRIPT:
 		LoadMapFeatures(params->text[0]);
@@ -1607,7 +1607,7 @@ LH_RETURN __cdecl GSetup::FeatureMapCommandProcess(long command, LHScriptPramX<c
 		break;
 	}
 	case SCRIPT_FEATURE_COMMANDS_SET_NIGHTTIME:
-		GGameInfo::Info.SetVisualTimeCycleFromMapEditor(params->flt[0], params->flt[1], params->flt[2]);
+		GameInfo.SetVisualTimeCycleFromMapEditor(params->flt[0], params->flt[1], params->flt[2]);
 		break;
 	case SCRIPT_FEATURE_COMMANDS_MAKE_LAST_OBJECT_ARTIFACT:
 		if (LastObject != NULL && LastObject->IsAvailable() && LastObject->CanBecomeArtifact())

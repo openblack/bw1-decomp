@@ -21,7 +21,7 @@
 #include "GJUtils.h"              /* For boundf */
 #include "GJVnoise.h"             /* For Noise::VLNoise1To1 */
 #include "GJBitmap.h"             /* For class GJBitmap */
-#include "GameInfo.h"             /* For GGameInfo::Info */
+#include "GameInfo.h"             /* For GameInfo */
 #include "PSysLightMaps.h"        /* For PSysLightMaps::List */
 #include "Game.h"                 /* For GGame */
 #include "Game3DObject.h"         /* For class Game3DObject */
@@ -956,10 +956,7 @@ float FireEffect::GetHighestPriorityValueOfBurningObjects()
 		if (fire->BurningObject != NULL)
 		{
 			float priority = fire->BurningObject->info->BurningPriority;
-			if (priority > highest)
-			{
-				highest = priority;
-			}
+			highest = max(priority, highest);
 		}
 	}
 	return highest;
@@ -1279,8 +1276,7 @@ void FireGraphic::Update(FireEffect* fire, float dt)
 	if (LastUpdateTurn != FIRE_GRAPHIC_NEVER_UPDATED &&
 	    GGame::g_game->GetGameTurn() - LastUpdateTurn > FIRE_CATCH_UP_TURNS && fireFraction != LastFireFraction)
 	{
-		float catchUp =
-			(float)((LastUpdateTurn - GGame::g_game->GetGameTurn()) * GGameInfo::Info.MillisecondsPerGameTurn);
+		float catchUp = (float)((LastUpdateTurn - GGame::g_game->GetGameTurn()) * GameInfo.MillisecondsPerGameTurn);
 		dt += min(catchUp, FlameLifetime);
 	}
 	if (FlamesDrawn)

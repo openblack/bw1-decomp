@@ -383,7 +383,7 @@ static void Interp(const MapCoords& from, const MapCoords& to, float t, MapCoord
 
 void FireFly::ProcessFly()
 {
-	float elapsed = GGameInfo::Info.MillisecondsPerGameTurn * 0.001f;
+	float elapsed = GameInfo.MillisecondsPerGameTurn * 0.001f;
 	switch (State)
 	{
 	case FIRE_FLY_STATE_HIDDEN:
@@ -624,7 +624,7 @@ void FireFly::DrawAll() {}
 
 void FireFly::ProcessAll()
 {
-	if (GGameInfo::Info.GetVisualTime() > 12.0f && LH3DSky::Time2SkyType(GGameInfo::Info.GetVisualTime()) > 1.0)
+	if (GameInfo.GetVisualTime() > 12.0f && LH3DSky::Time2SkyType(GameInfo.GetVisualTime()) > 1.0)
 	{
 		if (FirstNight)
 		{
@@ -633,7 +633,7 @@ void FireFly::ProcessAll()
 		SendAllOut();
 		FirstNight = false;
 	}
-	else if (GGameInfo::Info.GetVisualTime() < 12.0f && LH3DSky::Time2SkyType(GGameInfo::Info.GetVisualTime()) < 1.0)
+	else if (GameInfo.GetVisualTime() < 12.0f && LH3DSky::Time2SkyType(GameInfo.GetVisualTime()) < 1.0)
 	{
 		SendAllHome();
 		FirstNight = true;

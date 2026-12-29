@@ -727,13 +727,12 @@ void PhysicalShield::DrawShield()
 		GJUtils::LinterpNoBoundsCheck(LastTransform.Scale, Transform.Scale, GGame::g_game->TurnFraction);
 	Game3dObject->matrix.SetBlend(LastTransform.Matrix, Transform.Matrix, GGame::g_game->TurnFraction);
 	Game3dObject->UpdateMelting();
-	float age =
-		(float)(GGame::g_game->GetGameTurn() - CreationTurn) * (GGameInfo::Info.MillisecondsPerGameTurn * 0.001f);
+	float age = (float)(GGame::g_game->GetGameTurn() - CreationTurn) * (GameInfo.MillisecondsPerGameTurn * 0.001f);
 	if (spell.Get() != NULL)
 	{
 		float strength = spell.Get()->GetSpellStrength();
 		Alpha = (uint8_t)(min(1.0f, strength) * 255.0f);
-		Alpha = Alpha < PHYSICAL_SHIELD_MIN_ALPHA ? PHYSICAL_SHIELD_MIN_ALPHA : Alpha;
+		Alpha = max(PHYSICAL_SHIELD_MIN_ALPHA, Alpha);
 	}
 	uint8_t alpha = Alpha;
 	if (age > PhysicalShieldFadeInTime)
@@ -763,7 +762,7 @@ bool32_t PhysicalShield::SetDying()
 
 void PhysicalShield::ProcessShield()
 {
-	float dt = GGameInfo::Info.MillisecondsPerGameTurn * 0.001f;
+	float dt = GameInfo.MillisecondsPerGameTurn * 0.001f;
 	float age = (float)(GGame::g_game->GetGameTurn() - CreationTurn) * dt;
 	float scaleFraction;
 	if (age < PhysicalShieldFadeInTime)

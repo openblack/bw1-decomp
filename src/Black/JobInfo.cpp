@@ -1,7 +1,7 @@
 #include "GameTimeConstants.h"
 #include "JobInfo.h"
 
-#include "GameInfo.h"     /* For GGameInfo::Info */
+#include "GameInfo.h"     /* For GGameInfo */
 #include "Villager.h"     /* For class Villager */
 #include "VillagerInfo.h" /* For class GVillagerInfo */
 
@@ -12,7 +12,7 @@ static uint32_t UnusedStatic = 0;
 
 uint32_t GJobInfo::GetJobActivity() const
 {
-	return Activity[GGameInfo::Info.GetSeason()];
+	return Activity[GameInfo.GetSeason()];
 }
 
 #ifndef VERSION_BW1W100

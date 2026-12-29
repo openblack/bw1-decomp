@@ -482,12 +482,12 @@ void Citadel::SetWorshipStrainSoundFrac(float frac)
 		{
 			if (WorshipStrainSoundFrac > frac)
 			{
-				WorshipStrainSoundFrac -= GGameInfo::Info.MillisecondsPerGameTurn * MillisecondsToSeconds;
+				WorshipStrainSoundFrac -= GameInfo.MillisecondsPerGameTurn * MillisecondsToSeconds;
 				WorshipStrainSoundFrac = max(WorshipStrainSoundFrac, frac);
 			}
 			else
 			{
-				WorshipStrainSoundFrac += GGameInfo::Info.MillisecondsPerGameTurn * MillisecondsToSeconds;
+				WorshipStrainSoundFrac += GameInfo.MillisecondsPerGameTurn * MillisecondsToSeconds;
 				WorshipStrainSoundFrac = min(WorshipStrainSoundFrac, frac);
 			}
 		}

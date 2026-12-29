@@ -22,7 +22,7 @@
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>                    /* For LHFileLength, LHLoadData */
 
 #include "Audio.h"    /* For GAudio::Alignment */
-#include "GameInfo.h" /* For GGameInfo::Info */
+#include "GameInfo.h" /* For GGameInfo */
 #include "GameThingWithPos.h"
 #include "Global.h" /* For GGlobal::Global */
 #ifdef VERSION_BW1WCI
@@ -80,11 +80,11 @@ bool32_t GLandAlignement::Open(unsigned long seed)
 	Opened = true;
 	LH3DSky::Init(VisualTime, Alignement * 0.5f);
 	LH3DStorm::g_randcallback = AlexRandom;
-	GGameInfo::Info.Reset();
-	GGameInfo::Info.SetVisualTimeScale(1.0f);
-	GGameInfo::Info.SetVisualTimeCycle(GGameInfo::DefaultVisualTimeCycle[0], GGameInfo::DefaultVisualTimeCycle[1],
-	                                   GGameInfo::DefaultVisualTimeCycle[2]);
-	GGameInfo::Info.ForceVisualTime(LH3DSky::OldSkoolTime2Time(12.0f));
+	GameInfo.Reset();
+	GameInfo.SetVisualTimeScale(1.0f);
+	GameInfo.SetVisualTimeCycle(GGameInfo::DefaultVisualTimeCycle[0], GGameInfo::DefaultVisualTimeCycle[1],
+	                            GGameInfo::DefaultVisualTimeCycle[2]);
+	GameInfo.ForceVisualTime(LH3DSky::OldSkoolTime2Time(12.0f));
 	ComputeLight();
 	return true;
 }

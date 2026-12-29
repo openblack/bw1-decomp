@@ -79,7 +79,7 @@ void SpellWolf::StartFadeOut(float time)
 
 uint32_t SpellWolf::ProcessFadeOut()
 {
-	FadeAlpha.Update(GGameInfo::Info.MillisecondsPerGameTurn * SPELL_WOLF_SECONDS_PER_MILLISECOND);
+	FadeAlpha.Update(GameInfo.MillisecondsPerGameTurn * SPELL_WOLF_SECONDS_PER_MILLISECOND);
 	if (FadeAlpha.GetCurrentValue() == 0.0f)
 	{
 		ToBeDeleted(false);
@@ -92,7 +92,7 @@ bool32_t SpellWolf::SetDying()
 	if (FadeAlpha.GetDestination() != 0.0f)
 	{
 		double turns = (int)GetNumTurnsToDieOver();
-		float  milliseconds = turns * (float)GGameInfo::Info.MillisecondsPerGameTurn;
+		float  milliseconds = turns * (float)GameInfo.MillisecondsPerGameTurn;
 		StartFadeOut(milliseconds * SPELL_WOLF_SECONDS_PER_MILLISECOND);
 	}
 	return true;

@@ -392,7 +392,7 @@ uint32_t WorshipSite::Process()
 		info.GestureAngularVelocity = 0.0f;
 		info.Active = true;
 		info.Strength = 1.0f;
-		if (ManaPathPSys->Process(info, GGameInfo::Info.MillisecondsPerGameTurn) == PSysInterface::PROCESS_FINISHED)
+		if (ManaPathPSys->Process(info, GameInfo.MillisecondsPerGameTurn) == PSysInterface::PROCESS_FINISHED)
 		{
 			delete ManaPathPSys;
 			ManaPathPSys = NULL;
@@ -517,10 +517,7 @@ void WorshipSite::ProcessChantsAvailable()
 	boost = boost > 0.0f ? (boost < WORSHIP_SITE_MIN_BATTERY_SPEED_BOOST ? WORSHIP_SITE_MIN_BATTERY_SPEED_BOOST : boost)
 	                     : 0.0f;
 	speed += boost;
-	if (speed >= 1.0f)
-	{
-		speed = 1.0f;
-	}
+	speed = min(speed, 1.0f);
 	SetWorshipSpeed(speed);
 	float chants = supply * speed;
 	float worshippers = (float)GetNumberVillagersWorshipping();
@@ -548,10 +545,7 @@ void WorshipSite::ProcessChantsAvailable()
 	}
 	ChantDamage = worshippers != 0.0f ? chants / worshippers : 0.0f;
 	float store = ChantStore - (ChantsUsed - chants);
-	if (store <= 0.0f)
-	{
-		store = 0.0f;
-	}
+	store = max(store, 0.0f);
 	ChantStore = store;
 	TotalChantsAvailable = store + supply;
 	ChantsUsed = 0.0f;
@@ -882,7 +876,7 @@ float WorshipSite::CalculateDesireForFood()
 	float needed = dance->CalculateFoodNeededByDancers();
 	float desire =
 		(GetResource(RESOURCE_TYPE_FOOD) + WORSHIP_SITE_DESIRE_EPSILON) / (needed + WORSHIP_SITE_DESIRE_EPSILON);
-	return 1.0f - (desire < 1.0f ? desire : 1.0f);
+	return 1.0f - min(desire, 1.0f);
 }
 
 float WorshipSite::CalculateDesireForWood()
@@ -896,11 +890,7 @@ float WorshipSite::CalculateDesireForRest()
 	{
 		return 0.0f;
 	}
-	if (dance->CalculateAverageLifeDesiredByDancers() > 1.0f)
-	{
-		return 1.0f;
-	}
-	return dance->CalculateAverageLifeDesiredByDancers();
+	return min(1.0f, dance->CalculateAverageLifeDesiredByDancers());
 }
 
 float WorshipSite::CalculatePeopleHidingIndicator()
@@ -1056,7 +1046,7 @@ int WorshipSite::GetSpellIconIndex(WorshipSpellIcon* icon)
 	{
 		index = -1;
 	}
-	return index > 0 ? index : 0;
+	return max(index, 0);
 }
 
 void WorshipSite::AddTown(Town* town)
@@ -1151,14 +1141,8 @@ float WorshipSite::GetChantsAvailableForVirtualInfluence()
 	if (available != 0.0f)
 	{
 		available -= GetInfo()->GetChantsToReserveForMaintaining();
-		if (GetChantsVillagerCanSupply() - ChantsUsed <= available)
-		{
-			available = GetChantsVillagerCanSupply() - ChantsUsed;
-		}
-		if (0.0f > available)
-		{
-			available = 0.0f;
-		}
+		available = min(available, GetChantsVillagerCanSupply() - ChantsUsed);
+		available = max(0.0f, available);
 		return available / GetPlayer()->GetNumberOfInterfaces();
 	}
 	return available;
@@ -1630,10 +1614,7 @@ bool32_t WorshipSite::GetChantShortfallFraction(float* fraction, MAGIC_TYPE type
 	{
 		float needed = max(icon->GetMagicEffectInfo(GESTURE_TYPE_NONE)->CostToCreate - icon->GetChantStore(), 0.0f);
 		float missing = max(needed - GetTotalChantsAvailable(), 0.0f);
-		if (missing > maxShortfall)
-		{
-			maxShortfall = missing;
-		}
+		maxShortfall = max(missing, maxShortfall);
 		if (icon->GetMagicType() == type)
 		{
 			shortfall = missing;
@@ -1745,10 +1726,7 @@ float WorshipSite::GetDesireForVillagerAvailableFromTown()
 	for (LHLinkedNode<Town*>* node = Towns.GetStart(); node != NULL; node = node->next.Get())
 	{
 		float townDesire = node->payload->GetDesireToGiveWorshippers();
-		if (townDesire > best)
-		{
-			best = townDesire;
-		}
+		best = max(townDesire, best);
 	}
 	return best * desire;
 }

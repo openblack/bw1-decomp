@@ -403,7 +403,7 @@ bool32_t Spell::IsCastRuleOKAtPos()
 
 bool32_t Spell::ProcessMaintainRequest()
 {
-	Age += GGameInfo::Info.MillisecondsPerGameTurn * SPELL_SECONDS_PER_MILLISECOND;
+	Age += GameInfo.MillisecondsPerGameTurn * SPELL_SECONDS_PER_MILLISECOND;
 	if (TimeRemaining >= 0.0f && Age > TimeRemaining)
 	{
 		CloseDown();
@@ -551,7 +551,7 @@ float Spell::GetChantSafetyLevel()
 		return InitialChants;
 	}
 	float cost = CalculateCostToMaintain();
-	float level = cost * (GGameInfo::Info.NumGameTicksPerSecond() * ChantSafetySeconds);
+	float level = cost * (GameInfo.NumGameTicksPerSecond() * ChantSafetySeconds);
 	level = min(level, InitialChants);
 	return max(level, info->CostPerEvent);
 }
@@ -586,10 +586,7 @@ float Spell::PayFor(float cost, bool reclaim_all)
 	if (IsCostDividedByTribalPower())
 	{
 		float tribalPower = GetTribalPower();
-		if (tribalPower <= 1.0f)
-		{
-			tribalPower = 1.0f;
-		}
+		tribalPower = max(tribalPower, 1.0f);
 		cost /= tribalPower;
 	}
 	ReduceLife(cost);
