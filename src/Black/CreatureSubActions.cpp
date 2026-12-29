@@ -3874,10 +3874,11 @@ int Creature::SubStateInitiateRespondToDice()
 		Die* die = dynamic_cast<Die*>(belief->GetPointer());
 		if (die != NULL)
 		{
-			long action;
+			CREATURE_SUB_STATE_RESULT result;
 			switch (die->GetValue())
 			{
-			case CREATURE_DICE_WINNING_ROLL:
+			case CREATURE_DICE_WINNING_ROLL: {
+				long action;
 				switch (GAME_RAND(5556, CREATURE_DICE_REACTION_WEIGHTS))
 				{
 				case 0:
@@ -3897,8 +3898,19 @@ int Creature::SubStateInitiateRespondToDice()
 					action = C_MISC_LAUGH;
 					break;
 				}
+				LH3DCreature* creature3d = physical->Creature3d;
+				if (creature3d->StartIndividualAction(action))
+				{
+					result = CREATURE_SUB_STATE_RESULT_FINISHED;
+				}
+				else
+				{
+					result = CREATURE_SUB_STATE_RESULT_CONTINUE;
+				}
 				break;
-			default:
+			}
+			default: {
+				long action;
 				switch (GAME_RAND(5589, CREATURE_DICE_REACTION_WEIGHTS))
 				{
 				case 0:
@@ -3918,10 +3930,19 @@ int Creature::SubStateInitiateRespondToDice()
 					action = C_INDIVIDUAL_ANGRY;
 					break;
 				}
+				LH3DCreature* creature3d = physical->Creature3d;
+				if (creature3d->StartIndividualAction(action))
+				{
+					result = CREATURE_SUB_STATE_RESULT_FINISHED;
+				}
+				else
+				{
+					result = CREATURE_SUB_STATE_RESULT_CONTINUE;
+				}
 				break;
 			}
-			return physical->Creature3d->StartIndividualAction(action) ? CREATURE_SUB_STATE_RESULT_FINISHED
-			                                                           : CREATURE_SUB_STATE_RESULT_CONTINUE;
+			}
+			return result;
 		}
 	}
 	return CREATURE_SUB_STATE_RESULT_FAILURE;
