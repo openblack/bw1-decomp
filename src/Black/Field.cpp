@@ -1,11 +1,11 @@
+#include "FieldInfo.h"
+#include "FieldTypeInfo.h"
 #include "MapCellConstants.h"
 #include "GameTimeConstants.h"
 #include "HalfLifeConstants.h"
 #include "Field.h"
 
-#include "ColourConstants.h" /* For White */
-#include "FieldInfo.h"
-#include "FieldTypeInfo.h"
+#include "ColourConstants.h"             /* For White */
 #include <chlasm/HelpTextEnums.h>        /* For HELP_TEXT_* */
 #include <Lionhead/LHLib/ver5.0/LHWin.h> /* For NEW */
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>
@@ -42,6 +42,11 @@
 #include "TribeInfo.h"
 #include "Utils.h"
 #include "Villager.h"
+
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 3)
+#endif
 
 GFieldInfo     GFieldInfo::Infos[2];
 GFieldTypeInfo GFieldTypeInfo::Infos[FIELD_INFO_TYPE_LAST];
@@ -213,17 +218,14 @@ void Field::DeleteDependancys()
 	Villager* farmer = Farmers.FindNext(NULL);
 	while (farmer != NULL)
 	{
-		Villager* current = farmer;
-		farmer = Farmers.FindNext(farmer);
-		current->SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
-		current->InteractObject = NULL;
+		Villager* nextFarmer = Farmers.FindNext(farmer);
+		farmer->SetTopState(VILLAGER_STATE_DECIDE_WHAT_TO_DO);
+		farmer->InteractObject = NULL;
+		farmer = nextFarmer;
 	}
-	if (town.Get() != NULL)
+	if (town.Get() != NULL && town->FieldList.IsThisInList(this))
 	{
-		if (town->FieldList.IsThisInList(this))
-		{
-			town->FieldList.Remove(this);
-		}
+		town->FieldList.Remove(this);
 		town.Get()->SetTownArea();
 	}
 	if (IsObjectInMap())
@@ -545,7 +547,11 @@ float Field::ApplyWaterSpell(SpellWater* spell)
 		spell->GetPlayer()->ConsiderMakingCreatureMimicPlayer(
 			spell->GetInterfaceStatus(), DETECTED_PLAYER_ACTION_CAST_WATER_ON_CROPS, this, MAGIC_TYPE_WATER);
 	}
+#ifdef VERSION_BW1WCI
+	if (IsOnFire() || IsFunctional() != true)
+#else
 	if (IsOnFire())
+#endif
 	{
 		return result;
 	}
@@ -570,6 +576,9 @@ uint32_t Field::Process()
 {
 	Abode::Process();
 	if ((GGame::g_game->GetGameTurn() + ProcessOffset) % 10 == 0 && IsOnFire() != true &&
+#ifdef VERSION_BW1WCI
+	    IsFunctional() == true &&
+#endif
 	    NumCrops >= type_info->MaxCrops && Ripeness <= type_info->RipeRipeness)
 	{
 		float growth = (Pos.GetAlignment() * 0.5f + 1.0f) * 2.0f;
@@ -942,7 +951,11 @@ void Field::ClearCrops()
 float Field::ReduceLifeDueToBurning(float damage, GPlayer* player)
 {
 	RemoveFood(damage * type_info->MaxFood);
+#ifdef VERSION_BW1WCI
+	return GetPercentFullWithFood();
+#else
 	return 1.0f;
+#endif
 }
 
 float Field::GetPercentFullWithFood()
@@ -961,3 +974,36 @@ bool32_t Field::Built()
 	RequestChangeTexture(this);
 	return built;
 }
+
+#ifdef VERSION_BW1WCI
+MESH_LIST Field::GetMesh() const
+{
+	return type_info->Mesh;
+}
+
+SCRIPT_OBJECT_TYPE Field::GetScriptObjectType()
+{
+	return SCRIPT_OBJECT_TYPE_FIELD;
+}
+
+HELP_TEXT Field::GetQueryFirstEnumText()
+{
+	return type_info->HelpStartEnum;
+}
+
+HELP_TEXT Field::GetQueryLastEnumText()
+{
+	return type_info->HelpEndEnum;
+}
+
+void Field::SetHeight(float height)
+{
+	Ripeness = height * type_info->RipeRipeness;
+	FoodAmount = height * type_info->MaxFood;
+}
+
+float Field::GetHeight()
+{
+	return Ripeness / type_info->RipeRipeness;
+}
+#endif
