@@ -280,6 +280,13 @@ public:
 		struct
 		{
 			float ScriptWanderRadius; // SCRIPT_WANDER_AROUND_POSITION: wander radius.
+#ifdef VERSION_BW1WCI
+			struct
+			{
+				uint32_t Data1;
+				uint32_t Data2;
+			} ScriptUL;
+#endif
 		};
 		struct
 		{
@@ -422,13 +429,13 @@ public:
 	virtual bool32_t IsAChild() { return IsChild() == true; }
 #ifdef VERSION_BW1WCI
 	// BW1WCI 00570f20 BW1MCI119 01164a10
-	virtual uint32_t GetScriptULData1() { return WanderArea.x; }
+	virtual uint32_t GetScriptULData1() { return ScriptUL.Data1; }
 	// BW1WCI 00570f30 BW1MCI119 01164a50
-	virtual void SetScriptULData1(unsigned long data) { WanderArea.x = data; }
+	virtual void SetScriptULData1(unsigned long data) { ScriptUL.Data1 = data; }
 	// BW1WCI 00570f40 BW1MCI119 01164a90
-	virtual uint32_t GetScriptULData2() { return WanderArea.z; }
+	virtual uint32_t GetScriptULData2() { return ScriptUL.Data2; }
 	// BW1WCI 00570f50 BW1MCI119 01164ad0
-	virtual void SetScriptULData2(unsigned long data) { WanderArea.z = data; }
+	virtual void SetScriptULData2(unsigned long data) { ScriptUL.Data2 = data; }
 #endif
 	// BW1W120 007562c0 BW1M119 0156e0e0
 	virtual void SetSkeleton(bool32_t skeleton);
