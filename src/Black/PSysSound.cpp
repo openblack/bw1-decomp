@@ -45,7 +45,7 @@ bool32_t PSysSound::Get3DSoundPos(LHPoint* pos)
 	if (Core != NULL)
 	{
 		pos->Set(Core->LastDrawPosInfo.Transform.GetPos());
-		if (SoundAction.Flag5)
+		if (SoundAction.AtLandAltitude)
 		{
 			pos->y = LH3DIsland::GetAltitude(*pos);
 		}
