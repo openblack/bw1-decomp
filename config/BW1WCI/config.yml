@@ -4669,6 +4669,10 @@ modules:
   name: LHAudio
   symbols: config/BW1WCI/LHAudio/symbols.txt
   splits: config/BW1WCI/LHAudio/splits.txt
+  add_relocations:
+    - source: 0x100202CC
+      type: x86_abs32
+      target: '?GetMsgDeliveryType@midi_message_capture@@UAGJPAK@Z'
   generate_exports: true
   generate_imports: true
 
