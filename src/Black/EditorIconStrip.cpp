@@ -181,6 +181,7 @@ void PDMStrip::RemovePDM(EditorIconPDM* pdm)
 	PDMs.Remove(pdm);
 }
 
+#ifndef VERSION_BW1W100
 EditorIconPDM* PDMStrip::FindPDM(char* text)
 {
 	for (EditorIconPDM* pdm = GetNextPDM(NULL); pdm != NULL; pdm = GetNextPDM(pdm))
@@ -193,6 +194,7 @@ EditorIconPDM* PDMStrip::FindPDM(char* text)
 	}
 	return NULL;
 }
+#endif
 
 bool32_t PDMStrip::HasScrollBar()
 {
@@ -212,6 +214,7 @@ void PDMStrip::ClearPDM(EditorIconPDM* pdm)
 	pdm->Items.DeleteAll();
 }
 
+#ifndef VERSION_BW1W100
 void PDMStrip::ClearPDMByText(char* text)
 {
 	EditorIconPDM* pdm = FindPDM(text);
@@ -220,6 +223,7 @@ void PDMStrip::ClearPDMByText(char* text)
 		ClearPDM(pdm);
 	}
 }
+#endif
 
 void PDMStrip::HandleResize()
 {
@@ -270,3 +274,5 @@ void PDMStrip::DeleteAllShows(int unused)
 {
 	Shows.DeleteAll();
 }
+
+void PDMStrip::UnreferencedEmptyFunction(int unused_1, int unused_2) {}
