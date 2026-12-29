@@ -415,8 +415,7 @@ public:
 	// BW1W120 00635d40 BW1M119 013840c0
 	void UpdateIncomingText()
 	{
-		NumIncoming = IncomingList.count;
-		if (NumIncoming > 0 && GetTopIncoming() != NULL)
+		if ((NumIncoming = IncomingList.count) > 0 && GetTopIncoming() != NULL)
 		{
 			wcsncpy(IncomingText->label, GetTopIncoming()->Text, 0xff);
 			IncomingText->label[0xff] = 0;

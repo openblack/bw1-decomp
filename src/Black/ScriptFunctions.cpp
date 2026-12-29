@@ -1888,7 +1888,7 @@ void GScript::GetTargetRelativePos()
 	origin.x = dll->COORD_POP();
 	LHPoint direction;
 	direction = target - origin;
-	direction.Normalize();
+	direction.SetSize(1.0f);
 	LHMatrix rotation;
 	rotation.SetRotationY(angle * DEGREES_TO_RADIANS);
 	rotation.TransformPoint(direction);

@@ -644,11 +644,13 @@ void LH3DPolygonIsland::Level::GenerateMap()
 
 static inline int GetPosition(LHLinkedList<LH3DPolygonIsland::SPoint*>& list, LH3DPolygonIsland::SPoint* point)
 {
-	int position = 0;
-	for (LHLinkedNode<LH3DPolygonIsland::SPoint*>* node = list.GetStart(); node != NULL; node = node->next.Get())
+	int                                       position = 0;
+	LHLinkedNode<LH3DPolygonIsland::SPoint*>* node = list.head.Get();
+	while (node != NULL)
 	{
 		if (node->payload == point)
 			return position;
+		node = node->next.Get();
 		position++;
 	}
 	return -1;

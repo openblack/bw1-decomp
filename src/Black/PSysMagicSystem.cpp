@@ -476,7 +476,7 @@ bool UR_TownCentreBelief::ModifyAtomCollection(AtomCollection* collection) const
 		offset.y += (1.0f - fight) * height;
 		atom->LocalPos = offset * viewScale + pos;
 		atom->Scale = scale;
-		for (AtomCollection* child = atom->SubCollections.First; child != NULL; child = child->Next)
+		for (GJDoubleLinkList<AtomCollection>::Iterator child(atom->SubCollections); !child.IsFinished(); child++)
 		{
 			if (child->Group == GroupFightSparkle)
 			{

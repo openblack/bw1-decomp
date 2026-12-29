@@ -962,8 +962,12 @@ int Creature::SubStatePerformAddVillagersToDance()
 				candidates.RemoveAll();
 				return CREATURE_SUB_STATE_RESULT_FINISHED;
 			}
-			candidates.RemoveAll();
-			FinishActionUnsuccessfully("Stopping dancingwithvillagers cos no villagers to dance with", true, true);
+			else
+			{
+				candidates.RemoveAll();
+				FinishActionUnsuccessfully("Stopping dancingwithvillagers cos no villagers to dance with", true, true);
+				return CREATURE_SUB_STATE_RESULT_FAILURE;
+			}
 		}
 	}
 	return CREATURE_SUB_STATE_RESULT_FAILURE;

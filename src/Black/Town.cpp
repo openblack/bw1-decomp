@@ -154,18 +154,18 @@ void Town::DeleteDependancys()
 	}
 	RemoveTownFromPlayer();
 	FieldList.RemoveAll();
-	while (HomelessList.head != NULL)
+	while (HomelessList.Get() != NULL)
 	{
-		Villager* villager = HomelessList.head;
+		Villager* villager = HomelessList.Get();
 		HomelessList.Remove(villager);
 		if ((villager->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE) == 0)
 		{
 			villager->TownDeleted();
 		}
 	}
-	while (AbodeList.head != NULL)
+	while (AbodeList.Get() != NULL)
 	{
-		RemoveStructureFromTown(AbodeList.head);
+		RemoveStructureFromTown(AbodeList.Get());
 	}
 	Animal* animal = AnimalList.GetHead();
 	while (animal != NULL)

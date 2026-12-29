@@ -226,9 +226,9 @@ public:
 			if (node->payload == val)
 			{
 				if (node == head.Get())
-					head.Set(next);
+					head.Set(node->next.Get());
 				else
-					prev->next.Set(next);
+					prev->next.Set(node->next.Get());
 				count--;
 				delete node;
 				if (only_first)
