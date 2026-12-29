@@ -4,8 +4,6 @@
 #include <re_common.h> /* For bool32_t */
 #include <wchar.h>     /* For wchar_t */
 
-#define GS_TRIPLET_LENGTH        3
-#define GS_QUARTET_LENGTH        4
 #define GS_SEXTET_UPPER_LAST     25
 #define GS_SEXTET_LOWER_FIRST    26
 #define GS_SEXTET_LOWER_LAST     51

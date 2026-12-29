@@ -20,13 +20,13 @@ void QuartToTrip(const char* in, char* out, int count)
 
 void TripToQuart(const char* in, char* out, int count)
 {
-	unsigned char block[GS_TRIPLET_LENGTH];
+	unsigned char block[3];
 	int           i;
 	for (i = 0; i < count; i++)
 	{
 		block[i] = in[i];
 	}
-	while (i < GS_TRIPLET_LENGTH)
+	while (i < 3)
 	{
 		block[i] = 0;
 		i++;
@@ -49,7 +49,7 @@ void GSFunctions::Decode(char* in, char* out, int* out_length)
 			*in = '\0';
 			if (decoded == -1)
 			{
-				decoded = (in - start) / GS_QUARTET_LENGTH * GS_TRIPLET_LENGTH + (in - start - 1) % GS_QUARTET_LENGTH;
+				decoded = (in - start) / 4 * 3 + (in - start - 1) % 4;
 			}
 		}
 		else if (*in >= '0' && *in <= '9')
@@ -75,14 +75,14 @@ void GSFunctions::Decode(char* in, char* out, int* out_length)
 	}
 	if (decoded == -1)
 	{
-		decoded = (in - start) / GS_QUARTET_LENGTH * GS_TRIPLET_LENGTH;
+		decoded = (in - start) / 4 * 3;
 	}
 	in = start;
 	while (length - (in - start) > 0)
 	{
 		QuartToTrip(in, out, length - (in - start));
-		in += GS_QUARTET_LENGTH;
-		out += GS_TRIPLET_LENGTH;
+		in += 4;
+		out += 3;
 	}
 	if (out_length != NULL)
 	{
@@ -93,18 +93,18 @@ void GSFunctions::Decode(char* in, char* out, int* out_length)
 void GSFunctions::Encode(const char* in, char* out, int length)
 {
 	char* start = out;
-	for (int i = 0; i < length; i += GS_TRIPLET_LENGTH)
+	for (int i = 0; i < length; i += 3)
 	{
-		TripToQuart(in, out, length >= GS_TRIPLET_LENGTH ? GS_TRIPLET_LENGTH : length);
-		out += GS_QUARTET_LENGTH;
-		in += GS_TRIPLET_LENGTH;
+		TripToQuart(in, out, length >= 3 ? 3 : length);
+		out += 4;
+		in += 3;
 	}
 	char* padding = out;
-	if (length % GS_TRIPLET_LENGTH == 1)
+	if (length % 3 == 1)
 	{
 		padding = out - 2;
 	}
-	else if (length % GS_TRIPLET_LENGTH == 2)
+	else if (length % 3 == 2)
 	{
 		padding = out - 1;
 	}
