@@ -1768,8 +1768,8 @@ Black/IpSpecialDialog.cpp:
 Black/JCGameBlock.cpp:
 	.text       start:0x005E1570 end:0x005E1990
 	.CRT$XCU    start:0x00A46D34 end:0x00A46D3C align:4
-	.data       start:0x00C73444 end:0x00C7346C
-	.bss        start:0x00D999B0 end:0x00D9A9D0
+	.data       start:0x00C73444 end:0x00C7346B
+	.bss        start:0x00D999B0 end:0x00D9A9CC
 
 Black/JCMisc.cpp:
 	.text       start:0x005E1990 end:0x005E50A0
