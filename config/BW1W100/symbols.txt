@@ -2617,6 +2617,7 @@ _$E_004251A0 = .text:0x004251A0; // type:function size:0x1F scope:local
 ??0GBaseInfo@@QAE@XZ = .text:0x00428350; // type:function size:0x20 scope:global comdat
 ??_EGBaseInfo@@UAEPAXI@Z = .text:0x00428370; // type:label scope:global alias
 ??_GGBaseInfo@@UAEPAXI@Z = .text:0x00428370; // type:function size:0x20 scope:global comdat
+??_GCreatureDamageMap@@UAEPAXI@Z = .text:0x00428370; // type:label scope:global alias
 ?Load@CreatureInfo@@QAEKPAPAEPAVLHFile@@@Z = .text:0x00428390; // type:function size:0xA0 scope:global comdat
 ?LoadBinary@CreatureInfo@@QAEXPAVLHFile@@@Z = .text:0x00428430; // type:function size:0xDA scope:global comdat
 ?Load@DifferentCreatureInfo@@QAEKPAPAEPAVLHFile@@@Z = .text:0x00428510; // type:function size:0x40 scope:global comdat
