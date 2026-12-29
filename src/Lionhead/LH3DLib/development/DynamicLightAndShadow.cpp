@@ -7,9 +7,6 @@
 #define DYNAMIC_LIGHT_FRAC_ONE     255.0f
 #define DYNAMIC_LIGHT_CENTRE_SCALE 5.0f
 #define DYNAMIC_LIGHT_FRAC_MASK    0xff
-#define DYNAMIC_LIGHT_GREY_BYTES   1
-#define DYNAMIC_LIGHT_RGB_BYTES    3
-#define DYNAMIC_LIGHT_RGBA_BYTES   4
 
 void __fastcall DynamicLightAndShadow::FillStoreInfo(StoreInfo* info, LHPoint* pos, uint8_t* map, long size,
                                                      bool32_t centred, float intensity, LightType type,
@@ -48,20 +45,20 @@ void __fastcall DynamicLightAndShadow::Draw(StoreInfo* info)
 {
 	uint8_t* map = info->Map;
 	info->Visible = true;
-	int pixelSize = DYNAMIC_LIGHT_GREY_BYTES;
+	int pixelSize = 1;
 	switch (info->Type)
 	{
 	case LIGHT_TYPE_LIGHT:
-		pixelSize = DYNAMIC_LIGHT_RGB_BYTES;
+		pixelSize = 3;
 		break;
 	case LIGHT_TYPE_SHADOW:
-		pixelSize = DYNAMIC_LIGHT_GREY_BYTES;
+		pixelSize = 1;
 		break;
 	case LIGHT_TYPE_GREY:
-		pixelSize = DYNAMIC_LIGHT_GREY_BYTES;
+		pixelSize = 1;
 		break;
 	case LIGHT_TYPE_RGBA:
-		pixelSize = DYNAMIC_LIGHT_RGBA_BYTES;
+		pixelSize = 4;
 		break;
 	}
 	float fx = info->Pos.x / LAND_CELL_SIZE;
