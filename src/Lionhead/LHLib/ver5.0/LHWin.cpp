@@ -90,12 +90,6 @@ LRESULT CALLBACK LHMSWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 // BW1W120 007dc920 BW1M119 0115f410 (LHCombined Release)
 void LHProcessMouseMove(HWND wnd, long position, unsigned long time);
 
-// BW1W120 inlined BW1M119 null
-inline LHSurface* GetMouseSurface()
-{
-	return LHSystem::GetMouse().SaveSurface[LHSystem::GetMouse().BufferToggle];
-}
-
 int TurnOffMenu()
 {
 	return SetMenu(LHMSWindowHandle, NULL);
@@ -480,8 +474,9 @@ LRESULT CALLBACK LHMSWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 				EnterCriticalSection(&MouseControl);
 				if (!LHSystem::GetMouse().Locked)
 				{
-					GetMouseSurface()->Blit(&LHSystem::GetMouse().PrevSavedRegion, &LHSystem::GetMouse().PrevDrawRegion,
-					                        LH_SCREEN_BUFFER_0x1);
+					LHSystem::GetMouse().SaveSurface[LHSystem::GetMouse().BufferToggle]->Blit(
+						&LHSystem::GetMouse().PrevSavedRegion, &LHSystem::GetMouse().PrevDrawRegion,
+						LH_SCREEN_BUFFER_0x1);
 					LHSystem::GetMouse().Locked = true;
 				}
 				LeaveCriticalSection(&MouseControl);
