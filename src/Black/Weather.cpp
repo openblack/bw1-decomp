@@ -592,12 +592,12 @@ void GClimate::SaveClimate(LHOSFile& file, const MapCoords& origin)
 		destination.SetWholeX((long)(storm->Destination.x * MAP_COORDS_UNITS_PER_CELL / MAP_COORDS_METRES_PER_CELL));
 		destination.SetWholeZ((long)(storm->Destination.z * MAP_COORDS_UNITS_PER_CELL / MAP_COORDS_METRES_PER_CELL));
 		destination.SetAltitude(0.0f);
-		sprintf(sizeText, "%.02f,%.02f,%.02f,%.02f,%.02f,%.02f", storm->Info.InnerRadius, storm->Info.OuterRadius,
+		sprintf(sizeText, "\"%.02f,%.02f,%.02f,%.02f,%.02f,%.02f\"", storm->Info.InnerRadius, storm->Info.OuterRadius,
 		        storm->Info.Fade, storm->Info.Time, storm->Info.Intensity, storm->Info.FallSpeed);
-		sprintf(lightningText, "%.02f,%.02f,%.02f,%.02f,%.02f,%.02f", storm->Info.Shade, storm->Info.Height,
+		sprintf(lightningText, "\"%.02f,%.02f,%.02f,%.02f,%.02f,%.02f\"", storm->Info.Shade, storm->Info.Height,
 		        storm->Info.ForkLightningMin, storm->Info.ForkLightningMax, storm->Info.SheetLightningMin,
 		        storm->Info.SheetLightningMax);
-		sprintf(weatherText, "%d,%d,%d,%d,%d,%d", storm->Info.Weather.Cloud, storm->Info.Weather.Snow,
+		sprintf(weatherText, "\"%d,%d,%d,%d,%d,%d\"", storm->Info.Weather.Cloud, storm->Info.Weather.Snow,
 		        storm->Info.Weather.Temperature, storm->Info.Weather.Rain, storm->Info.Weather.WindX,
 		        storm->Info.Weather.WindZ);
 		sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_WEATHER_STORM), Id,
@@ -631,15 +631,15 @@ MapCoords GClimate::FindWhereToCreateStorm()
 			float distance = GAME_FLOAT_RAND(870, 1.0f);
 			distance *= distance;
 			distance = distance * InnerRadius / CLIMATE_METRES_PER_CELL;
-			pos.SetMapX((float)cos(angle) * distance + Pos.MapX());
-			pos.SetMapZ((float)sin(angle) * distance + Pos.MapZ());
+			pos.SetMapX(cosf(angle) * distance + Pos.MapX());
+			pos.SetMapZ(sinf(angle) * distance + Pos.MapZ());
 			pos.SetAltitude(0.0f);
 		}
 		else
 		{
 			found = true;
-			pos.SetMapX(GAME_RAND(888, 512));
-			pos.SetMapZ(GAME_RAND(889, 512));
+			pos.SetMapX(GAME_RAND(888, MAP_SIZE));
+			pos.SetMapZ(GAME_RAND(889, MAP_SIZE));
 			pos.SetAltitude(0.0f);
 			GClimate* climate = NULL;
 			while ((climate = GGame::g_game->GameLists.climates.FindNext(climate)) != NULL)
@@ -649,6 +649,8 @@ MapCoords GClimate::FindWhereToCreateStorm()
 				GLandscape::ConvertMapCoordToLandscapePoint(pos, stormPoint);
 				GLandscape::ConvertMapCoordToLandscapePoint((const MapCoords&)climate->Pos, climatePoint);
 				GUtils::GetDistance(stormPoint, climatePoint);
+				pos.MapZ();
+				pos.MapX();
 				if (GUtils::GetDistance(stormPoint, climatePoint) < OuterRadius)
 				{
 					found = false;
