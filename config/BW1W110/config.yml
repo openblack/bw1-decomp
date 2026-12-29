@@ -1003,6 +1003,20 @@ add_relocations:
   - source: 0x0054AD95
     type: x86_rel32
     target: '_wcsicmp'
+# frontend.cpp's std::wstring::_Copy exception list.
+  - source: 0x0054337C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x00543384
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x005433ED
+    type: x86_abs32
+    target: '?_Copy@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@AAEXI@Z'
+    addend: 0x82
+  - source: 0x00543480
+    type: x86_abs32
+    target: '__except_list'
 # Game code calls fileno by its old name (OLDNAMES maps it onto _fileno): libcmt's fileno comes in its second pass,
 # after AMaths.
   - source: 0x00545BE0
@@ -3769,6 +3783,11 @@ add_relocations:
   - source: 0x009958B0
     type: x86_abs32
     target: '??_ELHJpeg@@UAEPAXI@Z'
+# frontend.cpp's std::wstring::_Copy catch handler.
+  - source: 0x009AB9DC
+    type: x86_abs32
+    target: '?_Copy@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@AAEXI@Z'
+    addend: 0x5E
 # LH3DDivers exception-handling unwind maps and their cleanup actions.
   - source: 0x009AE940
     type: x86_abs32

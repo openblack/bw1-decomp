@@ -114,6 +114,15 @@ block_relocations:
   - source: 0x00558506
   - source: 0x00558539
   - source: 0x0055853E
+# Frontend menu text colour.
+  - source: 0x005593B6
+  - source: 0x005593CF
+  - source: 0x005593D4
+  - source: 0x005593D9
+  - source: 0x00559C09
+  - source: 0x00559C0E
+  - source: 0x00559C23
+  - source: 0x00559C28
 # SetupOnlineLandscapes::ControlCallback's map-list colour 0xff0000 reads as an address inside NewCols.
   - source: 0x0055DAA7
 # Game: the 0x00FF0000, 0x00FFFFFF, 0x01000000 immediates in GGame::DoYesNoSkipTutorialRequestersIfNecessary, GGame::AddPlayerSparkles read as addresses inside NewCols.
@@ -1739,6 +1748,20 @@ add_relocations:
   - source: 0x00561E53
     type: x86_rel32
     target: '_wcsicmp'
+# frontend.cpp's std::wstring::_Copy exception list.
+  - source: 0x0055A9CC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x0055A9D4
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x0055AA3D
+    type: x86_abs32
+    target: '?_Copy@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@AAEXI@Z'
+    addend: 0x82
+  - source: 0x0055AAD0
+    type: x86_abs32
+    target: '__except_list'
 # Game code calls fileno by its old name (OLDNAMES maps it onto _fileno): libcmt's fileno comes in its second pass,
 # after AMaths.
   - source: 0x0055D210
@@ -3992,6 +4015,11 @@ add_relocations:
   - source: 0x00A15E28
     type: x86_abs32
     target: '??_ELHJpeg@@UAEPAXI@Z'
+# frontend.cpp's std::wstring::_Copy catch handler.
+  - source: 0x00A2C744
+    type: x86_abs32
+    target: '?_Copy@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@AAEXI@Z'
+    addend: 0x5E
 # The catch handler in the istream exception table is inside operator>>(unsigned long&).
   - source: 0x00A2CDD4
     type: x86_abs32

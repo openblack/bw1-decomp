@@ -18,6 +18,15 @@ block_relocations:
   - source: 0x0045634B
 # MakeShape::NonCentredHorizontalLine's 0xe00000 loop bound is an immediate, not an address inside LH3DZSorter.
   - source: 0x004ED56D
+# Frontend menu text colour.
+  - source: 0x00517F26
+  - source: 0x00517F3F
+  - source: 0x00517F44
+  - source: 0x00517F49
+  - source: 0x005185A9
+  - source: 0x005185AE
+  - source: 0x005185C3
+  - source: 0x005185C8
 # Bubble::UpdateAndDraw's 0x7f7f7f colour mask is an immediate, not a pointer into Swallow's vftable.
   - source: 0x00544025
 # LobbyBox::ProcessNetEvents stores the broadcast chat colour 0x8080ff as an immediate.
@@ -956,6 +965,20 @@ add_relocations:
   - source: 0x0052060E
     type: x86_rel32
     target: '_wcsicmp'
+# frontend.cpp's std::wstring::_Copy exception list.
+  - source: 0x0051913C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x00519144
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x005191AD
+    type: x86_abs32
+    target: '?_Copy@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@AAEXI@Z'
+    addend: 0x82
+  - source: 0x00519240
+    type: x86_abs32
+    target: '__except_list'
 # Game code calls fileno by its old name (OLDNAMES maps it onto _fileno): libcmt's fileno comes in its second pass,
 # after AMaths.
   - source: 0x0051B9A0
@@ -5209,6 +5232,11 @@ add_relocations:
   - source: 0x008D9D40
     type: x86_abs32
     target: '??_ELHJpeg@@UAEPAXI@Z'
+# frontend.cpp's std::wstring::_Copy catch handler.
+  - source: 0x008EE184
+    type: x86_abs32
+    target: '?_Copy@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@AAEXI@Z'
+    addend: 0x5E
 # LH3DDivers exception-handling unwind maps and their cleanup actions.
   - source: 0x008EF610
     type: x86_abs32

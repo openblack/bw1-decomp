@@ -1214,10 +1214,19 @@ add_relocations:
     target: '_wcsicmp'
 # frontend.cpp's std::wstring::_Copy: the catch funclet's continuation address and the catch handler entry in its
 # .xdata$x handler table point inside the function (dtk leaves both unrelocated).
+  - source: 0x00545ACC
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x00545AD4
+    type: x86_abs32
+    target: '__except_list'
   - source: 0x00545B3D
     type: x86_abs32
     target: '?_Copy@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@AAEXI@Z'
     addend: 0x82
+  - source: 0x00545BD0
+    type: x86_abs32
+    target: '__except_list'
   - source: 0x009BBD14
     type: x86_abs32
     target: '?_Copy@?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@std@@AAEXI@Z'
