@@ -4175,6 +4175,12 @@ add_relocations:
   - source: 0x0082655F
     type: x86_abs32
     target: '__real@4@3ffaa3d70a0000000000'
+  - source: 0x008D6E40
+    type: x86_abs32
+    target: '??_ETownCentreSpellIcon@@UAEPAXI@Z'
+  - source: 0x008D7760
+    type: x86_abs32
+    target: '??_ETownSpellIcon@@UAEPAXI@Z'
 # LHJpeg vtable entries.
   - source: 0x009958B0
     type: x86_abs32

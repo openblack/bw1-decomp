@@ -3806,6 +3806,12 @@ add_relocations:
   - source: 0x008A6591
     type: x86_abs32
     target: '$T104037'
+  - source: 0x008E6E78
+    type: x86_abs32
+    target: '??_ETownCentreSpellIcon@@UAEPAXI@Z'
+  - source: 0x008E7798
+    type: x86_abs32
+    target: '??_ETownSpellIcon@@UAEPAXI@Z'
 # CImmMouse's local vtable: deleting destructor.
   - source: 0x0092AB70
     type: x86_abs32
