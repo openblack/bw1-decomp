@@ -313,9 +313,9 @@ bool32_t TownCentre::AddSpell(SPELL_SEED_TYPE seed_type)
 		float yAngle;
 		if (icons[slot] == NULL && GetFreeSpellIconPos(pos, yAngle))
 		{
-			icons[slot] =
-				TownCentreSpellIcon::Create(pos, &GSpellIconInfo::GetInfo()[SPELL_ICON_INFO_TOWN_CENTRE],
-			                                &GSpellSeedInfo::GetInfo()[seed_type], this, yAngle, GetScale(), 1.0f, 0);
+			icons[slot] = TownCentreSpellIcon::Create(pos, &GSpellIconInfo::GetInfo()[SPELL_ICON_INFO_TOWN_CENTRE],
+			                                          &GSpellSeedInfo::GetInfo()[seed_type], this, yAngle, GetScale(),
+			                                          1.0f, false);
 			return true;
 		}
 	}

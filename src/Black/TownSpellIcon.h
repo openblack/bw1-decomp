@@ -63,13 +63,13 @@ public:
 	TownSpellIcon() {}
 	// BW1W120 00748a70 BW1M119 0156ac70
 	TownSpellIcon(const MapCoords& coords, const GSpellIconInfo* icon_info, const GSpellSeedInfo* seed_info, Town* town,
-	              float y_angle, float scale, float percent_built, int under_construction);
+	              float y_angle, float scale, float percent_built, bool32_t under_construction);
 
 #ifndef VERSION_BW1W100
 	// BW1W120 00748b20 BW1M119 null
 	static TownSpellIcon* Create(const MapCoords& coords, const GSpellIconInfo* icon_info,
 	                             const GSpellSeedInfo* seed_info, Town* town, float y_angle, float scale,
-	                             float percent_built, int under_construction);
+	                             float percent_built, bool32_t under_construction);
 
 	// BW1W120 00748bb0 BW1M119 null
 	char* GetInfoText(char* buffer);
@@ -80,7 +80,7 @@ class TownCentreSpellIcon : public TownSpellIcon
 {
 public:
 	LHPTR<TownCentre> Centre;
-	uint32_t          PowerUpEnabled[POWER_UP_TYPE_LAST];
+	bool32_t          PowerUpEnabled[POWER_UP_TYPE_LAST];
 
 	// Override methods
 
@@ -108,7 +108,7 @@ public:
 	// BW1W120 00748bf0 BW1M119 0156a910
 	TownCentreSpellIcon(const MapCoords& coords, const GSpellIconInfo* icon_info, const GSpellSeedInfo* seed_info,
 	                    TownCentre* town_centre, float y_angle, float scale, float percent_built,
-	                    int under_construction);
+	                    bool32_t under_construction);
 
 	// BW1W120 00748c60 BW1M119 0156a820
 	void SetToZero();
@@ -117,7 +117,7 @@ public:
 	// BW1W120 00748cb0 BW1M119 0156a620
 	static TownCentreSpellIcon* Create(const MapCoords& coords, const GSpellIconInfo* icon_info,
 	                                   const GSpellSeedInfo* seed_info, TownCentre* town_centre, float y_angle,
-	                                   float scale, float percent_built, int under_construction);
+	                                   float scale, float percent_built, bool32_t under_construction);
 
 	// BW1W120 00748eb0 BW1M119 0156a350
 	void SetPULevel(POWER_UP_TYPE power_up_type, bool enabled);
