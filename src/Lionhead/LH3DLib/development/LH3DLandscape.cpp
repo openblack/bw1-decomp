@@ -5,6 +5,7 @@
 
 #include <Lionhead/LHLib/ver5.0/LHScreen.h> /* For LHScreen */
 #include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSys */
+#include <Lionhead/LHLib/ver5.0/LHTimer.h>  /* For LHTimer */
 
 #include "FootPrintBase.h"     /* For FootPrintBase */
 #include "LH3DIsland.h"        /* For LH3DIsland, LandBlock, LowResTexture */
@@ -31,6 +32,7 @@
 
 #define LH3D_LANDSCAPE_BLOCK_HALF_SIZE (LAND_MESH_LOD_0_CELLS * MAP_COORDS_METRES_PER_CELL / 2)
 
+// BW1W120 009a3c0c BW1M119 null
 static const float LH3D_LANDSCAPE_BUMP_SCALE = (255 - LH3D_LANDSCAPE_BUMP_MIN) / 255.0f;
 
 #define DRAW_TRIANGLE_SIZE         256
@@ -49,31 +51,47 @@ struct DrawTriangle
 		float    MaxV;
 	};
 
-	static ScanLine  g_list_scan_line[DRAW_TRIANGLE_SIZE];
+	// BW1W120 00fa51f8 BW1M119 01203388 (LHCombined Release)
+	static ScanLine g_list_scan_line[DRAW_TRIANGLE_SIZE];
+	// BW1W120 00fa76c4 BW1M119 01203384 (LHCombined Release)
 	static uint16_t* g_buffer;
-	static int       g_pitch;
-	static int       g_opac;
+	// BW1W120 00c3980c BW1M119 011cf54c (LHCombined Release)
+	static int g_pitch;
+	// BW1W120 00c39810 BW1M119 011cf554 (LHCombined Release)
+	static int g_opac;
 
-	static void            Draw();
-	static void            DrawAlpha();
+	// BW1W120 008728a0 BW1M119 01050770 (LHCombined Release)
+	static void Draw();
+	// BW1W120 00872ab0 BW1M119 01050470 (LHCombined Release)
+	static void DrawAlpha();
+	// BW1W120 00872d30 BW1M119 010503a0 (LHCombined Release)
 	static void __fastcall AddPoint(long y, long x, float u, float v);
+	// BW1W120 00872dc0 BW1M119 01050100 (LHCombined Release)
 	static void __fastcall AddEdge(Vertex3D* a, Vertex3D* b);
 };
 
-static void __fastcall FuncDrawSubPixelNULL(uint16_t* dest, unsigned long pitch, unsigned long x, unsigned long z) {}
+// BW1W120 008711b0 BW1M119 010539d0 (LHCombined Release)
+void __fastcall FuncDrawSubPixelNULL(uint16_t* dest, unsigned long pitch, unsigned long x, unsigned long z) {}
 
+// BW1W120 00c397f4 BW1M119 011cf538 (LHCombined Release)
 void(__fastcall* FuncDrawSubPixel)(uint16_t* dest, unsigned long pitch, unsigned long x,
                                    unsigned long z) = FuncDrawSubPixelNULL;
+// BW1W120 00c397f8 BW1M119 011cf53c (LHCombined Release)
 static uint8_t g_small_germe_3x3[3][3] = {{12, 17, 12}, {17, 25, 17}, {12, 17, 12}};
-static int     g_fp_opacity = 0xff;
-static int     g_cadre_max_slope = 10;
-int            DrawTriangle::g_pitch = DRAW_TRIANGLE_SIZE;
-int            DrawTriangle::g_opac = 0xff000;
+// BW1W120 00c39804 BW1M119 011cf548 (LHCombined Release)
+static int g_fp_opacity = 0xff;
+// BW1W120 00c39808 BW1M119 null
+static int g_cadre_max_slope = 10;
+int        DrawTriangle::g_pitch = DRAW_TRIANGLE_SIZE;
+int        DrawTriangle::g_opac = 0xff000;
 
+// BW1W120 00fa76cc BW1M119 01204f88 (LHCombined Release)
 static bool32_t g_scan_lines_cleared;
-FootPrintBase*  g_current_footprint;
-uint16_t*       DrawTriangle::g_buffer;
-uint8_t*        shadow_buffer;
+// BW1W120 00fa76c8 BW1M119 01203380 (LHCombined Release)
+FootPrintBase* g_current_footprint;
+uint16_t*      DrawTriangle::g_buffer;
+// BW1W120 00fa76c0 BW1M119 01204fc4 (LHCombined Release)
+uint8_t* shadow_buffer;
 
 LH3DLandscape::UpdateListElement* LH3DLandscape::g_updatelist;
 unsigned long                     LH3DLandscape::g_filed_index;
@@ -92,13 +110,19 @@ unsigned long            LH3DLandscape::Material::g_offset_noise;
 LH3DLandscape::Country*  LH3DLandscape::g_list_country[LH3D_LANDSCAPE_MAX_COUNTRIES];
 LH3DLandscape::Material* LH3DLandscape::g_list_material[LH3D_LANDSCAPE_MAX_MATERIALS];
 unsigned long            LH3DLandscape::g_list_terrain_type[LH3D_LANDSCAPE_MAX_MATERIALS];
-uint16_t                 LH3DLandscape::g_patch_3[LH3D_LANDSCAPE_CELL_TEXELS * LH3D_LANDSCAPE_CELL_TEXELS];
-uint16_t                 LH3DLandscape::g_patch_2[LH3D_LANDSCAPE_CELL_TEXELS * LH3D_LANDSCAPE_CELL_TEXELS];
-uint16_t                 LH3DLandscape::g_patch_1[LH3D_LANDSCAPE_CELL_TEXELS * LH3D_LANDSCAPE_CELL_TEXELS];
-LHMatrix                 g_mat;
-float                    TransX0;
-float                    TransZ0;
-DrawTriangle::ScanLine   DrawTriangle::g_list_scan_line[DRAW_TRIANGLE_SIZE];
+#ifdef VERSION_BW1W100
+unsigned long LH3DLandscape::g_coeff[LH3D_LANDSCAPE_CELL_TEXELS * LH3D_LANDSCAPE_CELL_TEXELS][4];
+#endif
+uint16_t LH3DLandscape::g_patch_3[LH3D_LANDSCAPE_CELL_TEXELS * LH3D_LANDSCAPE_CELL_TEXELS];
+uint16_t LH3DLandscape::g_patch_2[LH3D_LANDSCAPE_CELL_TEXELS * LH3D_LANDSCAPE_CELL_TEXELS];
+uint16_t LH3DLandscape::g_patch_1[LH3D_LANDSCAPE_CELL_TEXELS * LH3D_LANDSCAPE_CELL_TEXELS];
+// BW1W120 00fa6e00 BW1M119 01204f94 (LHCombined Release)
+LHMatrix g_mat;
+// BW1W120 00fa6dfc BW1M119 01204f90 (LHCombined Release)
+float TransX0;
+// BW1W120 00fa6df8 BW1M119 01204f8c (LHCombined Release)
+float                  TransZ0;
+DrawTriangle::ScanLine DrawTriangle::g_list_scan_line[DRAW_TRIANGLE_SIZE];
 
 void LH3DLandscape::Create()
 {
@@ -177,14 +201,8 @@ void __fastcall LH3DLandscape::SetBump(void* data)
 		for (i = 0; i < LH3D_LANDSCAPE_BITMAP_SIZE; i++)
 		{
 			unsigned long value = bitmap[i];
-			if (value > highest)
-			{
-				highest = value;
-			}
-			if (value < lowest)
-			{
-				lowest = value;
-			}
+			highest = max(value, highest);
+			lowest = min(value, lowest);
 		}
 		for (i = 0; i < LH3D_LANDSCAPE_BITMAP_SIZE; i++)
 		{
@@ -194,9 +212,15 @@ void __fastcall LH3DLandscape::SetBump(void* data)
 		{
 			for (i = 0; i < LH3D_LANDSCAPE_TEXTURE_SIZE; i++)
 			{
+#ifdef VERSION_BW1WCI
+				int row = i * LH3D_LANDSCAPE_TEXTURE_SIZE;
+				g_bump[row + LH3D_LANDSCAPE_LOW_RES_EDGE] = g_bump[row];
+				g_bump[i + LH3D_LANDSCAPE_LOW_RES_EDGE * LH3D_LANDSCAPE_TEXTURE_SIZE] = g_bump[i];
+#else
 				int edge = i * LH3D_LANDSCAPE_TEXTURE_SIZE + LH3D_LANDSCAPE_LOW_RES_EDGE;
 				g_bump[edge] = g_bump[edge - LH3D_LANDSCAPE_LOW_RES_EDGE];
 				g_bump[edge + LH3D_LANDSCAPE_LOW_RES_EDGE * LH3D_LANDSCAPE_TEXTURE_SIZE] = g_bump[i];
+#endif
 			}
 		}
 	}
@@ -243,32 +267,19 @@ void __fastcall LH3DLandscape::InitEnum(unsigned long l0, unsigned long c0)
 
 LH3DObject* LH3DLandscape::GetNextEnum()
 {
-	LH3DObject* object = g_object_enum;
-	if (object != NULL)
+	while (g_object_enum != NULL)
 	{
-		unsigned long l0 = g_enum_l0;
-		unsigned long c0 = g_enum_c0;
-		float         x = (float)(l0 * 16 + 8) * MAP_COORDS_METRES_PER_CELL;
-		while (object != NULL)
+		float x = (float)(g_enum_l0 * 16 + 8) * MAP_COORDS_METRES_PER_CELL;
+		float z = (float)(g_enum_c0 * 16 + 8) * MAP_COORDS_METRES_PER_CELL;
+		if (fabs(x - g_object_enum->matrix.GetPos().x) <= 100.0 && fabs(z - g_object_enum->matrix.GetPos().z) <= 100.0)
 		{
-			float z = (float)(c0 * 16 + 8) * MAP_COORDS_METRES_PER_CELL;
-			if (fabs(x - object->matrix.GetPos().x) <= 100.0 && fabs(z - object->matrix.GetPos().z) <= 100.0)
-			{
-				g_object_enum = object->next;
-				return object;
-			}
-			object = object->next;
-			g_object_enum = object;
+			LH3DObject* object = g_object_enum;
+			g_object_enum = g_object_enum->next;
+			return object;
 		}
+		g_object_enum = g_object_enum->next;
 	}
-	return object;
-}
-
-static inline float GetDistance2D(float x0, float z0, float x1, float z1)
-{
-	float dx = x0 - x1;
-	float dz = z0 - z1;
-	return sqrt(dz * dz + dx * dx);
+	return g_object_enum;
 }
 
 void LH3DLandscape::BuildCoeff()
@@ -277,12 +288,20 @@ void LH3DLandscape::BuildCoeff()
 	{
 		for (int j = 0; j < LH3D_LANDSCAPE_CELL_TEXELS; j++)
 		{
-			float x = i;
-			float z = j;
-			float d0 = GetDistance2D(0.0f, 0.0f, x, z);
-			float d1 = GetDistance2D(0.0f, LH3D_LANDSCAPE_CELL_TEXELS, x, z);
-			float d2 = GetDistance2D(LH3D_LANDSCAPE_CELL_TEXELS, LH3D_LANDSCAPE_CELL_TEXELS, x, z);
-			float d3 = GetDistance2D(LH3D_LANDSCAPE_CELL_TEXELS, 0.0f, x, z);
+			LHPoint point(i, j, 0.0f);
+			LHPoint offset;
+			offset.Set(0.0f, 0.0f, 0.0f);
+			offset -= point;
+			float d0 = offset.GetNorme();
+			offset.Set(0.0f, LH3D_LANDSCAPE_CELL_TEXELS, 0.0f);
+			offset -= point;
+			float d1 = offset.GetNorme();
+			offset.Set(LH3D_LANDSCAPE_CELL_TEXELS, LH3D_LANDSCAPE_CELL_TEXELS, 0.0f);
+			offset -= point;
+			float d2 = offset.GetNorme();
+			offset.Set(LH3D_LANDSCAPE_CELL_TEXELS, 0.0f, 0.0f);
+			offset -= point;
+			float d3 = offset.GetNorme();
 			if (d0 > LH3D_LANDSCAPE_BLEND_RADIUS)
 				d0 = 0.0f;
 			else
@@ -349,34 +368,43 @@ void LH3DLandscape::BuildCoeff()
 	}
 }
 
-static inline unsigned long BlendChannel(unsigned long* coeff, int p0, int p1, int p2, int p3, unsigned long mask)
-{
-	return ((coeff[0] * (p0 & mask) + coeff[1] * (p1 & mask) + coeff[2] * (p2 & mask) + coeff[3] * (p3 & mask)) /
-	        LH3D_LANDSCAPE_COEFF_MAX) &
-	       mask;
-}
-
 void __fastcall LH3DLandscape::BlendCountry(uint16_t* dest, unsigned long dest_pitch, uint16_t* src1,
                                             unsigned long src1_pitch, uint16_t* src2, unsigned long src2_pitch,
                                             uint16_t* src3, unsigned long src3_pitch)
 {
+#ifndef VERSION_BW1W100
 	if (LH3DTech::g_b_P3)
 	{
 		LH3DP3::BlendCountryWrapper(dest, dest_pitch, src1, src1_pitch, src2, src2_pitch, src3, src3_pitch);
 		return;
 	}
+#endif
 	for (int j = 0; j < LH3D_LANDSCAPE_CELL_TEXELS; j++)
 	{
 		for (unsigned long i = 0; i < LH3D_LANDSCAPE_CELL_TEXELS; i++)
 		{
-			int            p0 = dest[j * dest_pitch + i];
-			int            p1 = src1[j * src1_pitch + i];
-			int            p2 = src2[j * src2_pitch + i];
-			int            p3 = src3[j * src3_pitch + i];
+			unsigned long  p0 = dest[j * dest_pitch + i];
+			unsigned long  p1 = src1[j * src1_pitch + i];
+			unsigned long  p2 = src2[j * src2_pitch + i];
+			unsigned long  p3 = src3[j * src3_pitch + i];
 			unsigned long* coeff = g_coeff[j * LH3D_LANDSCAPE_CELL_TEXELS + i];
-			dest[j * dest_pitch + i] =
-				BlendChannel(coeff, p0, p1, p2, p3, 0x0f00) | BlendChannel(coeff, p0, p1, p2, p3, 0x00f0) |
-				BlendChannel(coeff, p0, p1, p2, p3, 0x000f) | BlendChannel(coeff, p0, p1, p2, p3, 0xf000);
+			unsigned long  alpha = ((coeff[0] * (p0 & 0xf000) + coeff[1] * (p1 & 0xf000) + coeff[2] * (p2 & 0xf000) +
+			                         coeff[3] * (p3 & 0xf000)) /
+			                        LH3D_LANDSCAPE_COEFF_MAX) &
+			                       0xf000;
+			unsigned long  red = ((coeff[0] * (p0 & 0x0f00) + coeff[1] * (p1 & 0x0f00) + coeff[2] * (p2 & 0x0f00) +
+			                       coeff[3] * (p3 & 0x0f00)) /
+			                      LH3D_LANDSCAPE_COEFF_MAX) &
+			                     0x0f00;
+			unsigned long  green = ((coeff[0] * (p0 & 0x00f0) + coeff[1] * (p1 & 0x00f0) + coeff[2] * (p2 & 0x00f0) +
+			                         coeff[3] * (p3 & 0x00f0)) /
+			                        LH3D_LANDSCAPE_COEFF_MAX) &
+			                       0x00f0;
+			unsigned long  blue = ((coeff[0] * (p0 & 0x000f) + coeff[1] * (p1 & 0x000f) + coeff[2] * (p2 & 0x000f) +
+			                        coeff[3] * (p3 & 0x000f)) /
+			                       LH3D_LANDSCAPE_COEFF_MAX) &
+			                      0x000f;
+			dest[j * dest_pitch + i] = alpha | red | green | blue;
 		}
 	}
 }
@@ -386,49 +414,59 @@ bool32_t __fastcall LH3DLandscape::ProcessTextureCadre(uint16_t* dest, unsigned 
 	LH3DIsland::g_current_block = LH3DIsland::g_ptr_blocks[(int)data];
 	LandBlock* block = LH3DIsland::g_current_block;
 	int        size = LH3DTexture::g_b_use_low_res ? LH3D_LANDSCAPE_CELL_TEXELS / 2 : LH3D_LANDSCAPE_CELL_TEXELS;
-	int        row;
-	int        column;
-	int        i;
-	int        j;
-	int        y = 0;
-	for (row = 0; row < LAND_MESH_LOD_0_CELLS; row++)
+	for (int row = 0; row < LAND_MESH_LOD_0_CELLS; row++)
 	{
-		int x = 0;
-		for (column = 0; column < LAND_MESH_LOD_0_CELLS; column++)
+		for (int column = 0; column < LAND_MESH_LOD_0_CELLS; column++)
 		{
-			unsigned long color;
-			if (block->Cells[row][column].IsWater())
+			LandCell* cell = &block->Cells[row][column];
+			uint16_t  color;
+			if (cell->IsWater())
 			{
 				color = LH3D_LANDSCAPE_CADRE_WATER;
 			}
 			else
 			{
-				color = block->Cells[row][column].IsCoastal() ? LH3D_LANDSCAPE_CADRE_COAST : LH3D_LANDSCAPE_CADRE_LAND;
+				color = cell->IsCoastal() ? LH3D_LANDSCAPE_CADRE_COAST : LH3D_LANDSCAPE_CADRE_LAND;
 			}
-			uint8_t a = block->Cells[row][column].altitude;
-			uint8_t b = block->Cells[row][column + 1].altitude;
-			int     highest = max(a, b);
-			highest = max(highest, block->Cells[row + 1][column].altitude);
-			highest = max(highest, block->Cells[row + 1][column + 1].altitude);
-			int lowest = min(a, b);
-			lowest = min(lowest, block->Cells[row + 1][column].altitude);
-			lowest = min(lowest, block->Cells[row + 1][column + 1].altitude);
+			int highest = max(cell[0].altitude, cell[1].altitude);
+			highest = max(highest, cell[LAND_BLOCK_SIDE_POINTS].altitude);
+			highest = max(highest, cell[LAND_BLOCK_SIDE_POINTS + 1].altitude);
+			int lowest = min(cell[0].altitude, cell[1].altitude);
+			lowest = min(lowest, cell[LAND_BLOCK_SIDE_POINTS].altitude);
+			lowest = min(lowest, cell[LAND_BLOCK_SIDE_POINTS + 1].altitude);
 			if (highest - lowest > g_cadre_max_slope)
 			{
 				color = LH3D_LANDSCAPE_CADRE_STEEP;
 			}
-			for (j = 0; j < size; j++)
+#ifdef VERSION_BW1WCI
+			bool     canBuild = !(cell->Flags & LH3D_LANDSCAPE_CELL_NO_BUILD);
+			uint16_t evenRowColor = color;
+			if (!canBuild)
 			{
-				uint16_t* line = &dest[(y + j) * pitch + x];
-				for (i = 0; i < size; i++)
+				evenRowColor = LH3D_LANDSCAPE_CADRE_NO_BUILD;
+			}
+#endif
+			for (int y = 0; y < size; y++)
+			{
+				for (int x = 0; x < size; x++)
 				{
-					line[i] = (uint16_t)color;
+#ifdef VERSION_BW1WCI
+					if (y & 1)
+					{
+						dest[(row * size + y) * pitch + column * size + x] = color;
+					}
+					else
+					{
+						dest[(row * size + y) * pitch + column * size + x] = evenRowColor;
+					}
+#else
+					dest[(row * size + y) * pitch + column * size + x] = color;
+#endif
 				}
 			}
-			x += size;
 		}
-		y += size;
 	}
+	unsigned long i;
 	for (i = 0; i < pitch; i++)
 	{
 		dest[i] = LH3D_LANDSCAPE_CADRE_LINE;
@@ -437,7 +475,7 @@ bool32_t __fastcall LH3DLandscape::ProcessTextureCadre(uint16_t* dest, unsigned 
 	}
 	for (i = 0; i < pitch; i++)
 	{
-		for (j = size; j < pitch; j += size)
+		for (unsigned long j = size; j < pitch; j += size)
 		{
 			dest[j * pitch + i] = LH3D_LANDSCAPE_CADRE_LINE;
 			dest[i * pitch + j] = LH3D_LANDSCAPE_CADRE_LINE;
@@ -489,6 +527,12 @@ void LH3DLandscape::UpdateListElement::SendTo3DCard()
 	if (texture->VRAMTex == NULL)
 	{
 		texture->VRAMTex = LH3DVRAMTex::AssignTexture(texture, 0);
+#ifdef VERSION_BW1WCI
+		texture->LastUsedTime =
+			(unsigned long)((float)(GetTickCount() - LH3DTech::g_timer.TickCount) * LH3DTech::g_timer.SpeedUpFactor +
+		                    (float)(uint32_t)LH3DTech::g_timer.ElapsedTime) +
+			LH3D_LANDSCAPE_TEXTURE_ACTIVE_DELAY;
+#endif
 	}
 	if (texture->VRAMTex != NULL)
 	{
@@ -630,13 +674,14 @@ bool32_t __fastcall LH3DLandscape::ProcessTextureInBackground(uint16_t* dest, un
 		memset(&desc, 0, sizeof(desc));
 		desc.dwSize = sizeof(desc);
 		desc.dwFlags |= LH3D_LANDSCAPE_SURFACE_FLAGS;
-		unsigned long size = LH3D_LANDSCAPE_TEXTURE_SIZE / 2;
-		if (!LH3DTexture::g_b_use_low_res)
+		if (LH3DTexture::g_b_use_low_res)
 		{
-			size = LH3D_LANDSCAPE_TEXTURE_SIZE;
+			desc.dwHeight = desc.dwWidth = LH3D_LANDSCAPE_TEXTURE_SIZE / 2;
 		}
-		desc.dwWidth = size;
-		desc.dwHeight = size;
+		else
+		{
+			desc.dwHeight = desc.dwWidth = LH3D_LANDSCAPE_TEXTURE_SIZE;
+		}
 		desc.dwMipMapCount = 1;
 		desc.ddsCaps.dwCaps = LH3D_LANDSCAPE_SURFACE_CAPS;
 		desc.ddpfPixelFormat = LH3DVRAMTex::g_pixel_format[0].Format;
@@ -659,6 +704,15 @@ bool32_t __fastcall LH3DLandscape::ProcessTextureInBackground(uint16_t* dest, un
 static void DrawFootPrint(FootPrintBase* footprint, uint16_t* dest, unsigned long grid_x, unsigned long grid_z,
                           bool32_t use_alpha);
 
+// BW1W120 inlined BW1M119 inlined
+inline void SetBounds(BBox2D& box, float min_x, float min_z, float max_x, float max_z)
+{
+	box.MinX = min_x;
+	box.MinZ = min_z;
+	box.MaxX = max_x;
+	box.MaxZ = max_z;
+}
+
 void __fastcall LH3DLandscape::DrawShadowOnTexture(uint16_t* dest, unsigned long pitch, unsigned long grid_x,
                                                    unsigned long grid_z)
 {
@@ -668,14 +722,12 @@ void __fastcall LH3DLandscape::DrawShadowOnTexture(uint16_t* dest, unsigned long
 		shadow_buffer = (uint8_t*)LH3DMem::Alloc((size + 1) * (size + 1));
 	}
 	TShadowInfo shadow;
-	shadow.MinX = grid_x * LH3D_LANDSCAPE_BLOCK_SIZE;
-	shadow.Light = DEFAULT_SUN;
 	SoftTri::CLIPX = size * 4;
-	shadow.MinZ = grid_z * LH3D_LANDSCAPE_BLOCK_SIZE;
 	SoftTri::CLIPY = size * 2;
-	shadow.Direction.x = 0.0f;
-	shadow.Direction.y = 0.0f;
-	shadow.Direction.z = 0.0f;
+	shadow.Light.Set(DEFAULT_SUN);
+	shadow.MinX = grid_x * LH3D_LANDSCAPE_BLOCK_SIZE;
+	shadow.MinZ = grid_z * LH3D_LANDSCAPE_BLOCK_SIZE;
+	shadow.Direction.SetNull();
 	shadow.MinDepth = LH3D_SHADOW_FAR;
 	shadow.Color = 0;
 	LHMatrix* savedMatrix = LH3DTech::g_current_matrix;
@@ -723,10 +775,9 @@ void __fastcall LH3DLandscape::DrawShadowOnTexture(uint16_t* dest, unsigned long
 		}
 	}
 	BBox2D block;
-	block.MinX = LH3DIsland::g_current_block->X;
-	block.MinZ = LH3DIsland::g_current_block->Z;
-	block.MaxX = LH3DIsland::g_current_block->X + LH3D_LANDSCAPE_BLOCK_SIZE;
-	block.MaxZ = LH3DIsland::g_current_block->Z + LH3D_LANDSCAPE_BLOCK_SIZE;
+	SetBounds(block, LH3DIsland::g_current_block->X, LH3DIsland::g_current_block->Z,
+	          LH3DIsland::g_current_block->X + LH3D_LANDSCAPE_BLOCK_SIZE,
+	          LH3DIsland::g_current_block->Z + LH3D_LANDSCAPE_BLOCK_SIZE);
 	for (LH3DJustFootPrint* footprint = LH3DJustFootPrint::g_first; footprint != NULL; footprint = footprint->Next)
 	{
 		if (block.MinX <= footprint->Max.x && block.MaxX >= footprint->Min.x && block.MinZ <= footprint->Max.y &&
@@ -749,23 +800,28 @@ void __fastcall LH3DLandscape::DrawShadowOnTexture(uint16_t* dest, unsigned long
 	{
 		SnowCover::g_snowcover->DrawSnowLoc(grid_z, grid_x, dest, size);
 	}
+	uint16_t* texel = dest;
 	if (drawn)
 	{
-		uint8_t*  darkness = shadow_buffer;
-		uint16_t* texel = dest;
+		uint8_t* darkness = shadow_buffer;
 		for (int i = size * size; i > 0; i--)
 		{
 			if (*darkness != 0)
 			{
-				int      factor = LH3D_LANDSCAPE_SHADOW_ALPHA_MAX - (SoftTri::bit2char[*darkness] >> 1);
-				uint16_t color = *texel;
-				*texel = ((((color & 0x000f) * factor) >> 8) & 0x000f) | ((((color & 0x0f00) * factor) >> 8) & 0x0f00) |
-				         ((((color & 0x00f0) * factor) >> 8) & 0x00f0) | (color & 0xf000);
+				int factor = LH3D_LANDSCAPE_SHADOW_ALPHA_MAX - (SoftTri::bit2char[*darkness] >> 1);
+				*texel = ((((*texel & 0x0f00) * factor) >> 8) & 0x0f00) |
+				         ((((*texel & 0x00f0) * factor) >> 8) & 0x00f0) |
+				         ((((*texel & 0x000f) * factor) >> 8) & 0x000f) | (*texel & 0xf000);
 			}
 			darkness++;
 			texel++;
 		}
 	}
+}
+
+inline uint8_t LH3DLandscape::Material::GetNoise(uint8_t* bitmap)
+{
+	return bitmap[g_offset_noise];
 }
 
 void LH3DLandscape::Material::Open()
@@ -800,14 +856,21 @@ void __fastcall LH3DLandscape::SetNoiseMaps(void* data)
 	{
 		for (i = 0; i < LH3D_LANDSCAPE_TEXTURE_SIZE; i++)
 		{
+#ifdef VERSION_BW1WCI
+			int row = i * LH3D_LANDSCAPE_TEXTURE_SIZE;
+			g_noise_bitmap[row + LH3D_LANDSCAPE_LOW_RES_EDGE] = g_noise_bitmap[row];
+			g_noise_bitmap[i + LH3D_LANDSCAPE_LOW_RES_EDGE * LH3D_LANDSCAPE_TEXTURE_SIZE] = g_noise_bitmap[i];
+#else
 			int edge = i * LH3D_LANDSCAPE_TEXTURE_SIZE + LH3D_LANDSCAPE_LOW_RES_EDGE;
 			g_noise_bitmap[edge] = g_noise_bitmap[edge - LH3D_LANDSCAPE_LOW_RES_EDGE];
 			g_noise_bitmap[edge + LH3D_LANDSCAPE_LOW_RES_EDGE * LH3D_LANDSCAPE_TEXTURE_SIZE] = g_noise_bitmap[i];
+#endif
 		}
 	}
 }
 
-static unsigned long MERGE_555(unsigned long a, unsigned long b)
+// BW1W120 00872720 BW1M119 01050cb0 (LHCombined Release)
+unsigned long MERGE_555(unsigned long a, unsigned long b)
 {
 	return (((a & 0x7c00) + (b & 0x7c00)) & (0x7c00 << 1) | ((a & 0x03e0) + (b & 0x03e0)) & (0x03e0 << 1) |
 	        ((a & 0x001f) + (b & 0x001f)) & (0x001f << 1)) >>
@@ -824,13 +887,18 @@ void __fastcall LH3DLandscape::SetMaterials(void* data)
 		g_list_material[i] = (Material*)LH3DMem::AllocClear(sizeof(Material));
 		memcpy(g_list_material[i], source, sizeof(Material));
 		uint16_t* texture = g_list_material[i]->Texture;
+		uint16_t* top = texture;
+		uint16_t* row = texture;
 		for (x = 0; x < LH3D_LANDSCAPE_TEXTURE_SIZE; x++)
 		{
-			uint16_t* top = &texture[x];
-			uint16_t* row = &texture[x * LH3D_LANDSCAPE_TEXTURE_SIZE];
-			*top = top[LH3D_LANDSCAPE_BITMAP_SIZE - LH3D_LANDSCAPE_TEXTURE_SIZE] =
-				MERGE_555(*top, top[LH3D_LANDSCAPE_BITMAP_SIZE - LH3D_LANDSCAPE_TEXTURE_SIZE]);
-			*row = row[LH3D_LANDSCAPE_TEXTURE_SIZE - 1] = MERGE_555(*row, row[LH3D_LANDSCAPE_TEXTURE_SIZE - 1]);
+			unsigned long texel1 = *top;
+			unsigned long texel2 = top[LH3D_LANDSCAPE_BITMAP_SIZE - LH3D_LANDSCAPE_TEXTURE_SIZE];
+			*top = top[LH3D_LANDSCAPE_BITMAP_SIZE - LH3D_LANDSCAPE_TEXTURE_SIZE] = MERGE_555(texel1, texel2);
+			texel1 = *row;
+			texel2 = row[LH3D_LANDSCAPE_TEXTURE_SIZE - 1];
+			*row = row[LH3D_LANDSCAPE_TEXTURE_SIZE - 1] = MERGE_555(texel1, texel2);
+			top++;
+			row += LH3D_LANDSCAPE_TEXTURE_SIZE;
 		}
 		if (LH3DTexture::g_b_use_low_res)
 		{
@@ -838,8 +906,13 @@ void __fastcall LH3DLandscape::SetMaterials(void* data)
 			{
 				int edge = x * LH3D_LANDSCAPE_TEXTURE_SIZE + LH3D_LANDSCAPE_LOW_RES_EDGE;
 				texture[x * LH3D_LANDSCAPE_TEXTURE_SIZE + 1] = texture[edge] = texture[x * LH3D_LANDSCAPE_TEXTURE_SIZE];
+#ifdef VERSION_BW1WCI
+				texture[x + LH3D_LANDSCAPE_TEXTURE_SIZE] =
+					texture[x + LH3D_LANDSCAPE_LOW_RES_EDGE * LH3D_LANDSCAPE_TEXTURE_SIZE] = texture[x];
+#else
 				texture[x + LH3D_LANDSCAPE_TEXTURE_SIZE] =
 					texture[edge + LH3D_LANDSCAPE_LOW_RES_EDGE * LH3D_LANDSCAPE_TEXTURE_SIZE] = texture[x];
+#endif
 			}
 		}
 		source += sizeof(Material);
@@ -853,11 +926,9 @@ void DrawTriangle::Draw()
 		ScanLine& scan = g_list_scan_line[line];
 		if (scan.Used)
 		{
-			int   end = scan.Max;
-			int   x = scan.Min;
+			float length = scan.Max - scan.Min;
 			float du;
 			float dv;
-			float length = (float)(end - x);
 			if (length == 0.0f)
 			{
 				du = dv = 0.0f;
@@ -870,12 +941,14 @@ void DrawTriangle::Draw()
 			}
 			float     u = scan.MinU;
 			float     v = scan.MinV;
-			uint16_t* dest = g_buffer + line * g_pitch + x;
+			int       minX = scan.Min;
+			uint16_t* dest = &g_buffer[line * g_pitch + minX];
+			int       end = scan.Max;
 			if (end > g_pitch - 1)
 			{
 				end = g_pitch - 1;
 			}
-			for (; x <= end; x++, dest++)
+			for (int x = minX; x <= end; x++, dest++)
 			{
 				if (x >= 0)
 				{
@@ -897,8 +970,8 @@ void DrawTriangle::Draw()
 					{
 						texV = g_current_footprint->Height - 1;
 					}
-					unsigned long texel = g_current_footprint->Pixels[texV * g_current_footprint->Width + texU];
 					unsigned long pixel = *dest;
+					unsigned long texel = g_current_footprint->Pixels[texV * g_current_footprint->Width + texU];
 					unsigned long alpha = (texel >> 8) & 0xf0;
 					unsigned long inverseAlpha = 0xff - alpha;
 					*dest = (uint16_t)((((pixel & 0x0f00) * inverseAlpha + (texel & 0x0f00) * alpha) / 0xff & 0x0f00) |
@@ -921,11 +994,9 @@ void DrawTriangle::DrawAlpha()
 		ScanLine& scan = g_list_scan_line[line];
 		if (scan.Used)
 		{
-			int   end = scan.Max;
-			int   x = scan.Min;
+			float length = scan.Max - scan.Min;
 			float du;
 			float dv;
-			float length = (float)(end - x);
 			if (length == 0.0f)
 			{
 				du = dv = 0.0f;
@@ -938,14 +1009,17 @@ void DrawTriangle::DrawAlpha()
 			}
 			float     u = scan.MinU;
 			float     v = scan.MinV;
-			uint16_t* dest = g_buffer + line * g_pitch + x;
+			int       minX = scan.Min;
+			uint16_t* dest = &g_buffer[line * g_pitch + minX];
+			int       end = scan.Max;
 			if (end > g_pitch - 1)
 			{
 				end = g_pitch - 1;
 			}
+			int x;
 			if (g_opac == 0xf000)
 			{
-				for (; x <= end; x++, dest++)
+				for (x = minX; x <= end; x++, dest++)
 				{
 					if (x >= 0)
 					{
@@ -977,7 +1051,7 @@ void DrawTriangle::DrawAlpha()
 			}
 			else
 			{
-				for (; x <= end; x++, dest++)
+				for (x = minX; x <= end; x++, dest++)
 				{
 					if (x >= 0)
 					{
@@ -999,13 +1073,11 @@ void DrawTriangle::DrawAlpha()
 						{
 							texV = g_current_footprint->Height - 1;
 						}
-						unsigned long texel = g_current_footprint->Pixels[texV * g_current_footprint->Width + texU];
 						unsigned long pixel = *dest;
-						unsigned long alpha = min(0xf000, (texel & 0xf000) + g_opac);
-						if ((pixel & 0xf000) < alpha)
-						{
-							alpha = pixel & 0xf000;
-						}
+						unsigned long texel = g_current_footprint->Pixels[texV * g_current_footprint->Width + texU];
+						unsigned long alpha = (texel & 0xf000) + g_opac;
+						alpha = min(0xf000, alpha);
+						alpha = min(pixel & 0xf000, alpha);
 						*dest = (uint16_t)((pixel & ~0xf000) | alpha);
 					}
 					u += du;
@@ -1055,14 +1127,16 @@ void __fastcall DrawTriangle::AddEdge(Vertex3D* a, Vertex3D* b)
 		a = b;
 		b = swap;
 	}
-	long  y = FloatToInt(a->x);
-	long  x = FloatToInt(a->z);
-	long  endY = FloatToInt(b->x);
-	long  endX = FloatToInt(b->z);
+	int   y0 = FloatToInt(a->x);
+	int   x0 = FloatToInt(a->z);
+	int   y1 = FloatToInt(b->x);
+	int   x1 = FloatToInt(b->z);
+	int   y = y0;
+	int   x = x0;
+	int   deltaY = y1 - y;
+	int   deltaX = x1 - x;
 	float u = a->uv.x;
 	float v = a->uv.y;
-	long  deltaY = endY - y;
-	long  deltaX = endX - x;
 	long  stepY;
 	long  stepX;
 	if (deltaY < 0)
@@ -1083,20 +1157,22 @@ void __fastcall DrawTriangle::AddEdge(Vertex3D* a, Vertex3D* b)
 	{
 		stepX = 1;
 	}
-	long error = 0;
+	float du;
+	float dv;
+	long  error = 0;
 	AddPoint(y, x, u, v);
 	if (deltaY < deltaX)
 	{
 		if (deltaX)
 		{
-			float du = (b->uv.x - a->uv.x) / deltaX;
-			float dv = (b->uv.y - a->uv.y) / deltaX;
-			for (int i = deltaX; i > 0; i--)
+			du = (b->uv.x - a->uv.x) / deltaX;
+			dv = (b->uv.y - a->uv.y) / deltaX;
+			for (int ideltaX = 0; ideltaX < deltaX; ideltaX++)
 			{
-				u += du;
-				v += dv;
 				x += stepX;
 				error += deltaY;
+				v += dv;
+				u += du;
 				if (error > deltaX)
 				{
 					y += stepY;
@@ -1110,14 +1186,14 @@ void __fastcall DrawTriangle::AddEdge(Vertex3D* a, Vertex3D* b)
 	{
 		if (deltaY)
 		{
-			float du = (b->uv.x - a->uv.x) / deltaY;
-			float dv = (b->uv.y - a->uv.y) / deltaY;
-			for (int i = deltaY; i > 0; i--)
+			du = (b->uv.x - a->uv.x) / deltaY;
+			dv = (b->uv.y - a->uv.y) / deltaY;
+			for (int ideltaY = 0; ideltaY < deltaY; ideltaY++)
 			{
-				u += du;
-				v += dv;
 				y += stepY;
 				error += deltaX;
+				u += du;
+				v += dv;
 				if (error > deltaY)
 				{
 					x += stepX;
@@ -1128,17 +1204,6 @@ void __fastcall DrawTriangle::AddEdge(Vertex3D* a, Vertex3D* b)
 		}
 	}
 }
-
-#define FOOT_PRINT_CORNER(corner, position, texture)                                                                   \
-	{                                                                                                                  \
-		float x = (position).x;                                                                                        \
-		float z = (position).y;                                                                                        \
-		float groundX = g_mat.GetVectorX().x * x + g_mat.GetVectorZ().x * z + heightX + g_mat.GetPos().x;              \
-		float groundZ = g_mat.GetVectorX().z * x + g_mat.GetVectorZ().z * z + heightZ + g_mat.GetPos().z;              \
-		(corner).x = (groundX - TransX0) * size * LH3D_T_SHADOW_SCALE;                                                 \
-		(corner).z = (groundZ - TransZ0) * size * LH3D_T_SHADOW_SCALE;                                                 \
-		(corner).uv = (texture);                                                                                       \
-	}
 
 static void DrawFootPrint(FootPrintBase* footprint, uint16_t* dest, unsigned long grid_x, unsigned long grid_z,
                           bool32_t use_alpha)
@@ -1160,21 +1225,32 @@ static void DrawFootPrint(FootPrintBase* footprint, uint16_t* dest, unsigned lon
 	}
 	DrawTriangle::g_buffer = dest;
 	g_current_footprint = footprint;
+	DrawTriangle::g_opac = (g_fp_opacity & 0xf0) << 8;
 	TransX0 = grid_x * LH3D_T_SHADOW_TILE_SIZE;
 	TransZ0 = grid_z * LH3D_T_SHADOW_TILE_SIZE;
-	DrawTriangle::g_opac = (g_fp_opacity & 0xf0) << 8;
 	FootPrintTriangle* triangles = (FootPrintTriangle*)(footprint + 1);
 	for (int i = 0; i < footprint->NumTriangles; i++)
 	{
 		FootPrintTriangle& triangle = triangles[i];
-		float              heightX = 0.0f;
-		float              heightZ = 0.0f;
+		LHPoint            point;
 		Vertex3D           corner0;
 		Vertex3D           corner1;
 		Vertex3D           corner2;
-		FOOT_PRINT_CORNER(corner0, triangle.Position[0], triangle.UV[0]);
-		FOOT_PRINT_CORNER(corner1, triangle.Position[1], triangle.UV[1]);
-		FOOT_PRINT_CORNER(corner2, triangle.Position[2], triangle.UV[2]);
+		point.Set(triangle.Position[0].X(), 0.0f, triangle.Position[0].Y());
+		g_mat.TransformPoint(point);
+		corner0.x = (point.x - TransX0) * size * LH3D_T_SHADOW_SCALE;
+		corner0.z = (point.z - TransZ0) * size * LH3D_T_SHADOW_SCALE;
+		corner0.uv = triangle.UV[0];
+		point.Set(triangle.Position[1].X(), 0.0f, triangle.Position[1].Y());
+		g_mat.TransformPoint(point);
+		corner1.x = (point.x - TransX0) * size * LH3D_T_SHADOW_SCALE;
+		corner1.z = (point.z - TransZ0) * size * LH3D_T_SHADOW_SCALE;
+		corner1.uv = triangle.UV[1];
+		point.Set(triangle.Position[2].X(), 0.0f, triangle.Position[2].Y());
+		g_mat.TransformPoint(point);
+		corner2.x = (point.x - TransX0) * size * LH3D_T_SHADOW_SCALE;
+		corner2.z = (point.z - TransZ0) * size * LH3D_T_SHADOW_SCALE;
+		corner2.uv = triangle.UV[2];
 		if (use_alpha)
 		{
 			DrawTriangle::AddEdge(&corner0, &corner1);
@@ -1199,17 +1275,20 @@ void __fastcall LH3DLandscape::ProcessCell(uint16_t* dest, unsigned long pitch, 
 	                                                                 0x6000, 0x8000, 0x9000, 0xa000, 0xa000, 0xb000,
 	                                                                 0xc000, 0xd000, 0xe000, 0xf000};
 
+#ifndef VERSION_BW1W100
 	if (LH3DTech::g_b_P3)
 	{
 		LH3DP3::ProcessCellWrapper(dest, pitch, x, z);
 		return;
 	}
+#endif
 	uint16_t*      pixel = dest;
 	unsigned long* coeff = g_coeff[0];
 	LandCell*      cell = &LH3DIsland::g_current_block->Cells[x][z];
 	for (int j = 0; j < LH3D_LANDSCAPE_CELL_TEXELS; j++)
 	{
-		for (int i = 0; i < LH3D_LANDSCAPE_CELL_TEXELS; i++)
+		int i = 0;
+		do
 		{
 			unsigned long coeff0 = coeff[0];
 			unsigned long coeff1 = coeff[1];
@@ -1219,6 +1298,14 @@ void __fastcall LH3DLandscape::ProcessCell(uint16_t* dest, unsigned long pitch, 
 			unsigned long altitude = cell[0].altitude * coeff0 + cell[1].altitude * coeff1 +
 			                         cell[LAND_BLOCK_SIDE_POINTS + 1].altitude * coeff2 +
 			                         cell[LAND_BLOCK_SIDE_POINTS].altitude * coeff3;
+			uint8_t       noise;
+			unsigned long bump;
+			unsigned long material1;
+			unsigned long material2;
+			unsigned long blend;
+			unsigned long red;
+			unsigned long green;
+			unsigned long blue;
 			if (altitude < LH3D_LANDSCAPE_SOLID_LEVEL)
 			{
 				if (altitude < LH3D_LANDSCAPE_SEA_LEVEL)
@@ -1227,19 +1314,14 @@ void __fastcall LH3DLandscape::ProcessCell(uint16_t* dest, unsigned long pitch, 
 				}
 				else
 				{
-					unsigned long red;
-					unsigned long green;
-					unsigned long blue;
-					uint8_t       noise = g_noise_bitmap[Material::g_offset_noise];
-					unsigned long level = (altitude >> 8) + noise;
-					if (level > LH3D_LANDSCAPE_NB_ALTITUDES - 1)
-					{
-						level = LH3D_LANDSCAPE_NB_ALTITUDES - 1;
-					}
-					unsigned long bump = g_bump[Material::g_offset_noise];
-					unsigned long material2 = g_current_country->Altitudes[level].Material2;
-					unsigned long material1 = g_current_country->Altitudes[level].Material1;
-					unsigned long blend = g_current_country->Altitudes[level].Coeff;
+					noise = Material::GetNoise(g_noise_bitmap);
+					int shore = altitude;
+					altitude = (altitude >> 8) + noise;
+					altitude = min(LH3D_LANDSCAPE_NB_ALTITUDES - 1, altitude);
+					bump = Material::GetNoise(g_bump);
+					material1 = g_current_country->Altitudes[altitude].Material1;
+					material2 = g_current_country->Altitudes[altitude].Material2;
+					blend = g_current_country->Altitudes[altitude].Coeff;
 					if (material1 == material2)
 					{
 						unsigned long texel = g_list_material[material1]->Texture[Material::g_offset_texture];
@@ -1259,7 +1341,7 @@ void __fastcall LH3DLandscape::ProcessCell(uint16_t* dest, unsigned long pitch, 
 					red = red > 0x0f00 ? 0x0f00 : red & 0x0f00;
 					green = green > 0x00f0 ? 0x00f0 : green & 0x00f0;
 					blue = blue > 0x000f ? 0x000f : blue & 0x000f;
-					int shore = altitude + (int8_t)noise * 4;
+					shore += (int8_t)noise * 4;
 					int index;
 					if (shore < LH3D_LANDSCAPE_SHORE_START)
 					{
@@ -1274,29 +1356,20 @@ void __fastcall LH3DLandscape::ProcessCell(uint16_t* dest, unsigned long pitch, 
 						index =
 							LH3D_LANDSCAPE_ALPHA_MAX - ((LH3D_LANDSCAPE_SHORE_END - shore) * LH3D_LANDSCAPE_ALPHA_MAX) /
 														   (LH3D_LANDSCAPE_SHORE_END - LH3D_LANDSCAPE_SHORE_START);
-						if (index > LH3D_LANDSCAPE_ALPHA_MAX)
-						{
-							index = LH3D_LANDSCAPE_ALPHA_MAX;
-						}
+						index = min(LH3D_LANDSCAPE_ALPHA_MAX, index);
 					}
-					*pixel = (uint16_t)(alphaTable[index] | red | green | blue);
+					*pixel = alphaTable[index] | blue | red | green;
 				}
 			}
 			else
 			{
-				unsigned long red;
-				unsigned long green;
-				unsigned long blue;
-				uint8_t       noise = g_noise_bitmap[Material::g_offset_noise];
-				unsigned long level = (altitude >> 8) + noise;
-				if (level > LH3D_LANDSCAPE_NB_ALTITUDES - 1)
-				{
-					level = LH3D_LANDSCAPE_NB_ALTITUDES - 1;
-				}
-				unsigned long bump = g_bump[Material::g_offset_noise];
-				unsigned long material1 = g_current_country->Altitudes[level].Material1;
-				unsigned long material2 = g_current_country->Altitudes[level].Material2;
-				unsigned long blend = g_current_country->Altitudes[level].Coeff;
+				noise = Material::GetNoise(g_noise_bitmap);
+				altitude = (altitude >> 8) + noise;
+				altitude = min(LH3D_LANDSCAPE_NB_ALTITUDES - 1, altitude);
+				bump = Material::GetNoise(g_bump);
+				material1 = g_current_country->Altitudes[altitude].Material1;
+				material2 = g_current_country->Altitudes[altitude].Material2;
+				blend = g_current_country->Altitudes[altitude].Coeff;
 				if (material1 == material2)
 				{
 					unsigned long texel = g_list_material[material1]->Texture[Material::g_offset_texture];
@@ -1316,12 +1389,13 @@ void __fastcall LH3DLandscape::ProcessCell(uint16_t* dest, unsigned long pitch, 
 				red = red > 0x0f00 ? 0x0f00 : red & 0x0f00;
 				green = green > 0x00f0 ? 0x00f0 : green & 0x00f0;
 				blue = blue > 0x000f ? 0x000f : blue & 0x000f;
-				*pixel = (uint16_t)(red | green | blue | 0xf000);
+				*pixel = 0xf000 | blue | red | green;
 			}
 			pixel++;
 			Material::g_offset_texture++;
 			Material::g_offset_noise++;
-		}
+			i++;
+		} while (i < LH3D_LANDSCAPE_CELL_TEXELS);
 		pixel += pitch - LH3D_LANDSCAPE_CELL_TEXELS;
 		Material::g_offset_texture += LH3D_LANDSCAPE_TEXTURE_SIZE - LH3D_LANDSCAPE_CELL_TEXELS;
 		Material::g_offset_noise += LH3D_LANDSCAPE_TEXTURE_SIZE - LH3D_LANDSCAPE_CELL_TEXELS;
@@ -1367,14 +1441,14 @@ void __fastcall LH3DLandscape::ProcessTextureLine(unsigned long line, uint16_t* 
 		Material::g_offset_noise =
 			line * LH3D_LANDSCAPE_CELL_TEXELS * LH3D_LANDSCAPE_TEXTURE_SIZE + cell * LH3D_LANDSCAPE_CELL_TEXELS;
 		LandBlock* block = LH3DIsland::g_current_block;
-		uint32_t   flags = block->Cells[line][cell].Flags;
-		int        country = flags & LAND_CELL_COUNTRY_MASK;
+		LandCell&  landCell = block->Cells[line][cell];
+		int        country = landCell.GetCountry();
 		bool32_t   uniform = block->Cells[line][cell + 1].GetCountry() == country &&
 		                     block->Cells[line + 1][cell].GetCountry() == country &&
 		                     block->Cells[line + 1][cell + 1].GetCountry() == country;
-		if (uniform || (flags & LAND_CELL_SUBMERGED))
+		if (uniform || (landCell.Flags & LAND_CELL_SUBMERGED))
 		{
-			if (flags & LAND_CELL_SUBMERGED)
+			if (landCell.Flags & LAND_CELL_SUBMERGED)
 			{
 				uint16_t* row = (dest + (line * pitch + cell) * LH3D_LANDSCAPE_CELL_TEXELS);
 				for (int y = 0; y < LH3D_LANDSCAPE_CELL_TEXELS; y++)
@@ -1390,7 +1464,7 @@ void __fastcall LH3DLandscape::ProcessTextureLine(unsigned long line, uint16_t* 
 			}
 			else
 			{
-				g_current_country = g_list_country[flags & LAND_CELL_COUNTRY_MASK];
+				g_current_country = g_list_country[landCell.GetCountry()];
 				ProcessCell((dest + (line * pitch + cell) * LH3D_LANDSCAPE_CELL_TEXELS), pitch, line, cell);
 			}
 		}
@@ -1488,14 +1562,14 @@ void __fastcall LH3DLandscape::ProcessTextureLine128(unsigned long line, uint16_
 		Material::g_offset_noise =
 			line * LH3D_LANDSCAPE_CELL_TEXELS * LH3D_LANDSCAPE_TEXTURE_SIZE + cell * LH3D_LANDSCAPE_CELL_TEXELS;
 		LandBlock* block = LH3DIsland::g_current_block;
-		uint32_t   flags = block->Cells[line][cell].Flags;
-		int        country = flags & LAND_CELL_COUNTRY_MASK;
+		LandCell&  landCell = block->Cells[line][cell];
+		int        country = landCell.GetCountry();
 		bool32_t   uniform = block->Cells[line][cell + 1].GetCountry() == country &&
 		                     block->Cells[line + 1][cell].GetCountry() == country &&
 		                     block->Cells[line + 1][cell + 1].GetCountry() == country;
-		if (uniform || (flags & LAND_CELL_SUBMERGED))
+		if (uniform || (landCell.Flags & LAND_CELL_SUBMERGED))
 		{
-			if (flags & LAND_CELL_SUBMERGED)
+			if (landCell.Flags & LAND_CELL_SUBMERGED)
 			{
 				uint16_t* row = (dest + (line * pitch + cell) * LAND_CELL_TEXELS_128);
 				for (int y = 0; y < LAND_CELL_TEXELS_128; y++)
@@ -1509,7 +1583,7 @@ void __fastcall LH3DLandscape::ProcessTextureLine128(unsigned long line, uint16_
 			}
 			else
 			{
-				g_current_country = g_list_country[flags & LAND_CELL_COUNTRY_MASK];
+				g_current_country = g_list_country[landCell.GetCountry()];
 				ProcessCell128((dest + (line * pitch + cell) * LAND_CELL_TEXELS_128), pitch, line, cell);
 			}
 		}
@@ -1608,17 +1682,25 @@ void __fastcall LH3DLandscape::ProcessCell128(uint16_t* dest, unsigned long pitc
 	LandCell*      cell = &LH3DIsland::g_current_block->Cells[x][z];
 	for (int j = 0; j < LH3D_LANDSCAPE_LOW_RES_CELL_TEXELS; j++)
 	{
-		for (int i = 0; i < LH3D_LANDSCAPE_LOW_RES_CELL_TEXELS; i++)
+		int i = 0;
+		do
 		{
-			unsigned long* weights = coeff;
+			unsigned long coeff0 = coeff[0];
+			unsigned long coeff1 = coeff[1];
+			unsigned long coeff2 = coeff[2];
+			unsigned long coeff3 = coeff[3];
 			coeff += 4 * LH3D_LANDSCAPE_LOW_RES_STEP;
-			unsigned long coeff0 = weights[0];
-			unsigned long coeff1 = weights[1];
-			unsigned long coeff2 = weights[2];
-			unsigned long coeff3 = weights[3];
 			unsigned long altitude = cell[0].altitude * coeff0 + cell[1].altitude * coeff1 +
 			                         cell[LAND_BLOCK_SIDE_POINTS + 1].altitude * coeff2 +
 			                         cell[LAND_BLOCK_SIDE_POINTS].altitude * coeff3;
+			uint8_t       noise;
+			unsigned long bump;
+			unsigned long material1;
+			unsigned long material2;
+			unsigned long blend;
+			unsigned long red;
+			unsigned long green;
+			unsigned long blue;
 			if (altitude < LH3D_LANDSCAPE_SOLID_LEVEL)
 			{
 				if (altitude < LH3D_LANDSCAPE_SEA_LEVEL)
@@ -1627,19 +1709,14 @@ void __fastcall LH3DLandscape::ProcessCell128(uint16_t* dest, unsigned long pitc
 				}
 				else
 				{
-					unsigned long red;
-					unsigned long green;
-					unsigned long blue;
-					uint8_t       noise = g_noise_bitmap[Material::g_offset_noise];
-					unsigned long level = (altitude >> 8) + noise;
-					if (level > LH3D_LANDSCAPE_NB_ALTITUDES - 1)
-					{
-						level = LH3D_LANDSCAPE_NB_ALTITUDES - 1;
-					}
-					unsigned long bump = g_bump[Material::g_offset_noise];
-					unsigned long material2 = g_current_country->Altitudes[level].Material2;
-					unsigned long material1 = g_current_country->Altitudes[level].Material1;
-					unsigned long blend = g_current_country->Altitudes[level].Coeff;
+					noise = Material::GetNoise(g_noise_bitmap);
+					int shore = altitude;
+					altitude = (altitude >> 8) + noise;
+					altitude = min(LH3D_LANDSCAPE_NB_ALTITUDES - 1, altitude);
+					bump = Material::GetNoise(g_bump);
+					material1 = g_current_country->Altitudes[altitude].Material1;
+					material2 = g_current_country->Altitudes[altitude].Material2;
+					blend = g_current_country->Altitudes[altitude].Coeff;
 					if (material1 == material2)
 					{
 						unsigned long texel = g_list_material[material1]->Texture[Material::g_offset_texture];
@@ -1659,7 +1736,7 @@ void __fastcall LH3DLandscape::ProcessCell128(uint16_t* dest, unsigned long pitc
 					red = red > 0x0f00 ? 0x0f00 : red & 0x0f00;
 					green = green > 0x00f0 ? 0x00f0 : green & 0x00f0;
 					blue = blue > 0x000f ? 0x000f : blue & 0x000f;
-					int shore = altitude + (int8_t)noise * 4;
+					shore += (int8_t)noise * 4;
 					int index;
 					if (shore < LH3D_LANDSCAPE_SHORE_START)
 					{
@@ -1674,29 +1751,20 @@ void __fastcall LH3DLandscape::ProcessCell128(uint16_t* dest, unsigned long pitc
 						index =
 							LH3D_LANDSCAPE_ALPHA_MAX - ((LH3D_LANDSCAPE_SHORE_END - shore) * LH3D_LANDSCAPE_ALPHA_MAX) /
 														   (LH3D_LANDSCAPE_SHORE_END - LH3D_LANDSCAPE_SHORE_START);
-						if (index > LH3D_LANDSCAPE_ALPHA_MAX)
-						{
-							index = LH3D_LANDSCAPE_ALPHA_MAX;
-						}
+						index = min(LH3D_LANDSCAPE_ALPHA_MAX, index);
 					}
-					*pixel = (uint16_t)(alphaTable[index] | red | green | blue);
+					*pixel = alphaTable[index] | blue | red | green;
 				}
 			}
 			else
 			{
-				unsigned long red;
-				unsigned long green;
-				unsigned long blue;
-				uint8_t       noise = g_noise_bitmap[Material::g_offset_noise];
-				unsigned long level = (altitude >> 8) + noise;
-				if (level > LH3D_LANDSCAPE_NB_ALTITUDES - 1)
-				{
-					level = LH3D_LANDSCAPE_NB_ALTITUDES - 1;
-				}
-				unsigned long bump = g_bump[Material::g_offset_noise];
-				unsigned long material1 = g_current_country->Altitudes[level].Material1;
-				unsigned long material2 = g_current_country->Altitudes[level].Material2;
-				unsigned long blend = g_current_country->Altitudes[level].Coeff;
+				noise = Material::GetNoise(g_noise_bitmap);
+				altitude = (altitude >> 8) + noise;
+				altitude = min(LH3D_LANDSCAPE_NB_ALTITUDES - 1, altitude);
+				bump = Material::GetNoise(g_bump);
+				material1 = g_current_country->Altitudes[altitude].Material1;
+				material2 = g_current_country->Altitudes[altitude].Material2;
+				blend = g_current_country->Altitudes[altitude].Coeff;
 				if (material1 == material2)
 				{
 					unsigned long texel = g_list_material[material1]->Texture[Material::g_offset_texture];
@@ -1716,12 +1784,13 @@ void __fastcall LH3DLandscape::ProcessCell128(uint16_t* dest, unsigned long pitc
 				red = red > 0x0f00 ? 0x0f00 : red & 0x0f00;
 				green = green > 0x00f0 ? 0x00f0 : green & 0x00f0;
 				blue = blue > 0x000f ? 0x000f : blue & 0x000f;
-				*pixel = (uint16_t)(red | green | blue | 0xf000);
+				*pixel = 0xf000 | blue | red | green;
 			}
 			pixel++;
 			Material::g_offset_texture += LH3D_LANDSCAPE_LOW_RES_STEP;
 			Material::g_offset_noise += LH3D_LANDSCAPE_LOW_RES_STEP;
-		}
+			i++;
+		} while (i < LH3D_LANDSCAPE_LOW_RES_CELL_TEXELS);
 		coeff += LH3D_LANDSCAPE_CELL_TEXELS * 4;
 		pixel += pitch - LH3D_LANDSCAPE_LOW_RES_CELL_TEXELS;
 		Material::g_offset_texture += LH3D_LANDSCAPE_TEXTURE_SIZE * LH3D_LANDSCAPE_LOW_RES_STEP -
@@ -1739,14 +1808,28 @@ void __fastcall LH3DLandscape::BlendCountry128(uint16_t* dest, unsigned long des
 	{
 		for (unsigned long i = 0; i < LH3D_LANDSCAPE_CELL_TEXELS / 2; i++)
 		{
-			int            p0 = dest[j * dest_pitch + i];
-			int            p1 = src1[j * src1_pitch + i];
-			int            p2 = src2[j * src2_pitch + i];
-			int            p3 = src3[j * src3_pitch + i];
+			unsigned long  p0 = dest[j * dest_pitch + i];
+			unsigned long  p1 = src1[j * src1_pitch + i];
+			unsigned long  p2 = src2[j * src2_pitch + i];
+			unsigned long  p3 = src3[j * src3_pitch + i];
 			unsigned long* coeff = g_coeff[j * LH3D_LANDSCAPE_CELL_TEXELS * 2 + i * 2];
-			dest[j * dest_pitch + i] =
-				BlendChannel(coeff, p0, p1, p2, p3, 0x0f00) | BlendChannel(coeff, p0, p1, p2, p3, 0x00f0) |
-				BlendChannel(coeff, p0, p1, p2, p3, 0x000f) | BlendChannel(coeff, p0, p1, p2, p3, 0xf000);
+			unsigned long  alpha = ((coeff[0] * (p0 & 0xf000) + coeff[1] * (p1 & 0xf000) + coeff[2] * (p2 & 0xf000) +
+			                         coeff[3] * (p3 & 0xf000)) /
+			                        LH3D_LANDSCAPE_COEFF_MAX) &
+			                       0xf000;
+			unsigned long  red = ((coeff[0] * (p0 & 0x0f00) + coeff[1] * (p1 & 0x0f00) + coeff[2] * (p2 & 0x0f00) +
+			                       coeff[3] * (p3 & 0x0f00)) /
+			                      LH3D_LANDSCAPE_COEFF_MAX) &
+			                     0x0f00;
+			unsigned long  green = ((coeff[0] * (p0 & 0x00f0) + coeff[1] * (p1 & 0x00f0) + coeff[2] * (p2 & 0x00f0) +
+			                         coeff[3] * (p3 & 0x00f0)) /
+			                        LH3D_LANDSCAPE_COEFF_MAX) &
+			                       0x00f0;
+			unsigned long  blue = ((coeff[0] * (p0 & 0x000f) + coeff[1] * (p1 & 0x000f) + coeff[2] * (p2 & 0x000f) +
+			                        coeff[3] * (p3 & 0x000f)) /
+			                       LH3D_LANDSCAPE_COEFF_MAX) &
+			                      0x000f;
+			dest[j * dest_pitch + i] = alpha | red | green | blue;
 		}
 	}
 }
