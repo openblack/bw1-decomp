@@ -62,10 +62,11 @@ public:
 	END_GAME_RESULT   Result;
 	GameStatsPackage* Package;
 #if !defined(VERSION_BW1W100) && !defined(VERSION_BW1W110)
-	float PlayerScores[MAX_MULTIPLAYER_PLAYERS][4]; /* [player][?] */
-	float PlayerTotals[MAX_MULTIPLAYER_PLAYERS];    /* [player]; sum of that player's PlayerScores row */
+	float PlayerScores[MAX_MULTIPLAYER_PLAYERS][4];
+	float PlayerTotals[MAX_MULTIPLAYER_PLAYERS];
 #endif
 
+	// BW1W120 inlined BW1M119 inlined
 	void ShowResult(END_GAME_RESULT result, int player_index, bool team_game, bool internet_lobby,
 	                GameStatsPackage* package)
 	{
@@ -101,7 +102,7 @@ public:
 	// BW1W120 0056e740 BW1M119 013247b0
 	virtual void InitControls();
 
-	// BW1W120 00d0606c
+	// BW1W120 00d0606c BW1M119 01b199e4
 	static EndGameBox* Instance;
 
 	// BW1W120 0056e130 BW1M119 inlined

@@ -53,7 +53,7 @@ public:
 	// BW1W120 0056f460 BW1M119 null
 	virtual void InitControls();
 
-	// BW1W120 00d06058
+	// BW1W120 00d06058 BW1M119 null
 	static MultiplayerConditionBox* Instance;
 
 	// BW1W120 0056f270 BW1M119 null
