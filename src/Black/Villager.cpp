@@ -71,6 +71,7 @@
 #include "TribeInfo.h"
 #include "Utils.h"
 #include <Lionhead/LH3DLib/development/ValueSpinner.h>
+#include "Version.h"
 #include "VillagerStateTableInfo.h"
 #include "WorshipSite.h"
 #include "WorshipTotem.h"
@@ -123,11 +124,7 @@ const DiscipleInfo GVillagerInfo::DiscipleInfos[VILLAGER_DISCIPLE_LAST] = {
 };
 // clang-format on
 
-class LHVersion;
-
-// BW1W120 00c234e0 BW1M119 011d3400 (LHCombined Release)
-extern LHVersion* __Black__;
-
+// BW1W120 00da6bd8 BW1M119 016d4f10
 static LHVersion* BlackVersion = __Black__;
 
 Villager::Villager(const MapCoords& coords, const GVillagerInfo* info, uint32_t age, bool32_t skeleton)

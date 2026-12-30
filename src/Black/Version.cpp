@@ -1,3 +1,5 @@
+#include "Version.h"
+
 #include <Lionhead/LHLog/ver4.0/LHVersion.h>
 
 #if defined(VERSION_BW1W130)
