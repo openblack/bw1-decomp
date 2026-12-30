@@ -129,14 +129,13 @@ void EditorIconGraph::DrawGraph(bool32_t parent_active)
 		        SampleCount != 0   ? Accumulator[0] / SampleCount
 		        : UsedColumns != 0 ? History[UsedColumns - 1]
 		                           : History[0]);
-		LHSystem::GetText().Draw(region.start.X() + EDITOR_ICON_GRAPH_MARGIN,
-		                         region.start.Y() + EDITOR_ICON_GRAPH_MARGIN, buffer, 1);
+		LHSystem::GetText().Draw(region.X1() + EDITOR_ICON_GRAPH_MARGIN, region.Y1() + EDITOR_ICON_GRAPH_MARGIN, buffer,
+		                         1);
 		DrawText(region, buffer, true, NULL, GetInactiveColor(), DefaultIconFont);
 	}
 	if (IsMouseOver())
 	{
-		LHCoord mouse = LHSystem::GetMouse().Pos();
-		int     column = (int)(((float)mouse.X() - GetX(0)) / (GraphWidth() / Columns));
+		int column = (int)((LHSystem::GetMouse().Pos().X() - GetX(0)) / (GraphWidth() / Columns));
 		if (column <= 0)
 		{
 			column = 0;
@@ -154,8 +153,8 @@ void EditorIconGraph::DrawGraph(bool32_t parent_active)
 		char      buffer[300];
 		sprintf(buffer, Text && *Text ? Text : EDITOR_ICON_GRAPH_TOOLTIP_FORMAT, value);
 		region.Set(LHSystem::GetMouse().Pos().X(), LHSystem::GetMouse().Pos().Y(), region.Width(), region.Height());
-		LHSystem::GetText().Draw(region.start.X() + EDITOR_ICON_GRAPH_MARGIN,
-		                         region.start.Y() + EDITOR_ICON_GRAPH_MARGIN, buffer, 1);
+		LHSystem::GetText().Draw(region.X1() + EDITOR_ICON_GRAPH_MARGIN, region.Y1() + EDITOR_ICON_GRAPH_MARGIN, buffer,
+		                         1);
 		DrawText(region, buffer, true, NULL, &color, DefaultIconFont);
 	}
 }
