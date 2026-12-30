@@ -137,36 +137,6 @@ void CameraModeFollow::Validate()
 	}
 }
 
-void CameraModeFollow::Load(GameOSFile* file)
-{
-	file->ReadIt(Heading);
-	file->ReadIt(Pitch);
-	file->ReadIt(ViewingDistance);
-	file->ReadIt(ZoomTimeScale);
-	file->ReadIt(RelativeHeading);
-	file->ReadIt(UseOffsets);
-	file->ReadIt(FocusOffset);
-	file->ReadIt(OriginOffset);
-	file->ReadPtr((GameThing**)&Target);
-	file->ReadIt(AutoReposition);
-	KeyMoveY = 0;
-	KeyMoveX = 0;
-}
-
-void CameraModeFollow::Save(GameOSFile* file)
-{
-	WRITE_IT(*file, Heading);
-	WRITE_IT(*file, Pitch);
-	WRITE_IT(*file, ViewingDistance);
-	WRITE_IT(*file, ZoomTimeScale);
-	WRITE_IT(*file, RelativeHeading);
-	WRITE_IT(*file, UseOffsets);
-	WRITE_IT(*file, FocusOffset);
-	WRITE_IT(*file, OriginOffset);
-	file->WritePtr(Target);
-	WRITE_IT(*file, AutoReposition);
-}
-
 #ifdef VERSION_BW1WCI
 static float GetRelativeHeadingFromVelocity(float heading, Object* object, float* pitch)
 {
@@ -599,4 +569,34 @@ void CameraModeFollow::ProcessKeyMovement(uint16_t key)
 	{
 		NEW(565) CameraModeNew3(camera);
 	}
+}
+
+void CameraModeFollow::Load(GameOSFile* file)
+{
+	file->ReadIt(Heading);
+	file->ReadIt(Pitch);
+	file->ReadIt(ViewingDistance);
+	file->ReadIt(ZoomTimeScale);
+	file->ReadIt(RelativeHeading);
+	file->ReadIt(UseOffsets);
+	file->ReadIt(FocusOffset);
+	file->ReadIt(OriginOffset);
+	file->ReadPtr((GameThing**)&Target);
+	file->ReadIt(AutoReposition);
+	KeyMoveY = 0;
+	KeyMoveX = 0;
+}
+
+void CameraModeFollow::Save(GameOSFile* file)
+{
+	WRITE_IT(*file, Heading);
+	WRITE_IT(*file, Pitch);
+	WRITE_IT(*file, ViewingDistance);
+	WRITE_IT(*file, ZoomTimeScale);
+	WRITE_IT(*file, RelativeHeading);
+	WRITE_IT(*file, UseOffsets);
+	WRITE_IT(*file, FocusOffset);
+	WRITE_IT(*file, OriginOffset);
+	file->WritePtr(Target);
+	WRITE_IT(*file, AutoReposition);
 }
