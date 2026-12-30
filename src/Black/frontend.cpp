@@ -2809,18 +2809,18 @@ void TattooEditor::UpdateC3D()
 		{
 			continue;
 		}
-		int distance = (screenY - LHSys.mouse.Pos().y) * (screenY - LHSys.mouse.Pos().y) +
-		               (screenX - LHSys.mouse.Pos().x) * (screenX - LHSys.mouse.Pos().x);
-		if (HoveredTattoo == -1 || HoveredDistance > distance)
+		int distanceSquared = (screenY - LHSys.mouse.Pos().y) * (screenY - LHSys.mouse.Pos().y) +
+		                      (screenX - LHSys.mouse.Pos().x) * (screenX - LHSys.mouse.Pos().x);
+		if (HoveredTattoo == -1 || HoveredDistanceSquared > distanceSquared)
 		{
-			HoveredDistance = distance;
+			HoveredDistanceSquared = distanceSquared;
 			HoveredTattoo = i;
 			SetupThing::unadjust(screenX, screenY);
 			HoveredTattooX = screenX;
 			HoveredTattooY = screenY;
 		}
 	}
-	if (HoveredTattoo >= 0 && HoveredDistance > TATTOO_EDITOR_MAX_HOVER_DISTANCE)
+	if (HoveredTattoo >= 0 && HoveredDistanceSquared > TATTOO_EDITOR_MAX_HOVER_DISTANCE_SQUARED)
 	{
 		HoveredTattoo = -1;
 	}
@@ -2946,7 +2946,7 @@ void TattooEditor::InitControls()
 	HoveredTattooY = 0;
 	DraggedPicture = -1;
 	HoveredTattoo = -1;
-	HoveredDistance = TATTOO_EDITOR_INITIAL_HOVER_DISTANCE;
+	HoveredDistanceSquared = TATTOO_EDITOR_INITIAL_HOVER_DISTANCE_SQUARED;
 }
 
 // BW1W120 00543d50
@@ -3319,6 +3319,14 @@ void __stdcall CDBox::ControlCallback(int message, SetupBox* box, SetupControl* 
 	}
 }
 
+enum SKIP_BOX_OPTION
+{
+	SKIP_BOX_OPTION_PLAY_ALL = 0,
+	SKIP_BOX_OPTION_SKIP_TUTORIAL = 1,
+	SKIP_BOX_OPTION_SKIP_TRAINING = 2,
+	SKIP_BOX_OPTION_KEEP_CREATURE = 3,
+};
+
 SkipBox* SkipBox::Instance;
 
 void SkipBox::Init(uint32_t background_style, uint32_t tall_background,
@@ -3336,22 +3344,22 @@ void SkipBox::Init(uint32_t background_style, uint32_t tall_background,
 	SetupBigButton(SKIP_BOX_CONTROL_ID_OK, 220, 400,
 	               HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_REQUESTER_BOXES_04), 32,
 	               SETUP_TEXT_POSITION_RIGHT, BBSTYLE_LEFT_ARROW);
-	Selected = 0;
+	Selected = SKIP_BOX_OPTION_PLAY_ALL;
 	for (int i = 0; i < SKIP_BOX_NUM_OPTIONS; i++)
 	{
 		const wchar_t* label = L"";
 		switch (i)
 		{
-		case 0:
+		case SKIP_BOX_OPTION_PLAY_ALL:
 			label = HelpTextDataPatch::GetTextL(SKIP_BOX_PATCH_TEXT_PLAY_ALL);
 			break;
-		case 1:
+		case SKIP_BOX_OPTION_SKIP_TUTORIAL:
 			label = HelpTextDataPatch::GetTextL(SKIP_BOX_PATCH_TEXT_SKIP_TUTORIAL);
 			break;
-		case 2:
+		case SKIP_BOX_OPTION_SKIP_TRAINING:
 			label = HelpTextDataPatch::GetTextL(SKIP_BOX_PATCH_TEXT_SKIP_TRAINING);
 			break;
-		case 3:
+		case SKIP_BOX_OPTION_KEEP_CREATURE:
 			label = HelpTextDataPatch::GetTextL(SKIP_BOX_PATCH_TEXT_KEEP_CREATURE);
 			break;
 		}
@@ -3394,22 +3402,22 @@ void __stdcall SkipBox::ControlCallback(int message, SetupBox* box, SetupControl
 		{
 			switch (Instance->Selected)
 			{
-			case 0:
+			case SKIP_BOX_OPTION_PLAY_ALL:
 				GGame::g_game->CanSkipTutorial = false;
 				GGame::g_game->CanSkipCreatureTraining = false;
 				GGame::g_game->KeepingOldCreature = false;
 				break;
-			case 1:
+			case SKIP_BOX_OPTION_SKIP_TUTORIAL:
 				GGame::g_game->CanSkipTutorial = true;
 				GGame::g_game->CanSkipCreatureTraining = false;
 				GGame::g_game->KeepingOldCreature = false;
 				break;
-			case 2:
+			case SKIP_BOX_OPTION_SKIP_TRAINING:
 				GGame::g_game->CanSkipTutorial = true;
 				GGame::g_game->CanSkipCreatureTraining = true;
 				GGame::g_game->KeepingOldCreature = false;
 				break;
-			case 3:
+			case SKIP_BOX_OPTION_KEEP_CREATURE:
 				GGame::g_game->CanSkipTutorial = true;
 				GGame::g_game->CanSkipCreatureTraining = true;
 				GGame::g_game->KeepingOldCreature = true;
