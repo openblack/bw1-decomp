@@ -190,6 +190,13 @@ struct LH3DTexture
 	static bool32_t Close();
 	// BW1W120 008379e0 BW1M119 010c9310 (LHCombined Release)
 	static LH3DTexture* Create(void* source, unsigned long flags, unsigned long id, TextureFormat* format);
+#ifdef VERSION_BW1WCI
+	// BW1WCI inlined BW1MCI119 013a8140
+	static LH3DTexture* Create(char* name, unsigned long flags, unsigned long id)
+	{
+		return Create(name, flags, id, NULL);
+	}
+#endif
 	// BW1W120 00837400 BW1M119 010c9d00 (LHCombined Release)
 	static void LoadFromHD(LH3DSurfDesc* desc, char* name, unsigned long format_type, int alpha);
 	// BW1W120 null BW1M119 010c7390 (LHCombined Release)

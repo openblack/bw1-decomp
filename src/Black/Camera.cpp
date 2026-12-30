@@ -43,7 +43,6 @@ static int  Unused = 0;
 #define CAMERA_MODE_SAVE_ID_FOLLOW_HEADING 72
 #define CAMERA_MODE_SAVE_ID_FREE           101
 
-#define CAMERA_MAP_CENTRE              (MAP_COORDS_METRES_PER_CELL * LAND_MAP_SIZE * 0.5f)
 #define CAMERA_ORIGIN_MAX_RADIUS       3500.0f
 #define CAMERA_ORIGIN_MAX_DISTANCE_SQ  (CAMERA_ORIGIN_MAX_RADIUS * CAMERA_ORIGIN_MAX_RADIUS)
 #define CAMERA_ORIGIN_MAX_DISTANCE     (CAMERA_ORIGIN_MAX_RADIUS - 1.0f)
@@ -322,7 +321,7 @@ void GCamera::Update()
 	}
 
 	LHPoint destination = CameraOriginZoomer.GetDestination();
-	LHPoint centre(CAMERA_MAP_CENTRE, 0.0f, CAMERA_MAP_CENTRE);
+	LHPoint centre(LAND_MAP_CENTRE, 0.0f, LAND_MAP_CENTRE);
 	destination -= centre;
 	float distanceSq = destination.GetNormeSq();
 	if (distanceSq > CAMERA_ORIGIN_MAX_DISTANCE_SQ)

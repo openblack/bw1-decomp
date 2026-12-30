@@ -7,6 +7,7 @@
 #include "LH3DAtmos.h"                 /* For LH3DAtmos */
 #include "GlowVillager.h"              /* For GlowVillager */
 #include "LH3DCitadel.h"               /* For LH3DCitadel */
+#include "LH3DRender.h"                /* For LH3DRender */
 #include "LH3DComplexObject.h"         /* For LH3DComplexObject */
 #include "LH3DEnvMatInfo.h"            /* For LH3DEnvMatInfo */
 #include "LH3DFeetShadow.h"            /* For LH3DFeetShadow */
@@ -22,7 +23,6 @@
 #include "LH3DMesh.h"                  /* For LH3DMesh */
 #include "LH3DMist.h"                  /* For LH3DMist */
 #include "LH3DObjectHair.h"            /* For LH3DObjectHair */
-#include "LH3DRender.h"                /* For LH3DRender */
 #include "LH3DSmoke.h"                 /* For LH3DSmoke */
 #include "LH3DSprite.h"                /* For LH3DSprite */
 #include "LH3DPrimitive.h"             /* For LH3DPrimitive */
@@ -1658,27 +1658,15 @@ void LH3DStaticObject::DoFrozPart(float froz_amount, unsigned long froz_color, L
 		LH3DTech::g_local_to_clipping.Set(matrix);
 		LH3DTech::g_local_to_clipping.PostMultiply(LH3DTech::g_world_to_clipping);
 		LH3DRender::SetMaterial(material, 0);
-		LH3DRender::g_b_do_update_material = false;
+		LH3DRender::SetDoUpdateMaterial(false);
 		unsigned long frozColor = ModulateColor(
 			RGBA_SETALPHA(LH3D_COLOR_WHITE, FloatToInt(froz_amount * LH3D_OBJECT_MAX_ALPHA)), RGB_TORGBA(color));
-		unsigned long objectSpecular = specular;
-		LH3DMesh::g_color = frozColor;
-		LH3DMesh::g_specular = objectSpecular;
+		LH3DMesh::SetColorSpecular(frozColor, specular);
 		LH3DMaterial::SetGlobalAlpha(true);
-		LH3DMesh* drawnMesh = mesh;
-		LH3DMesh::InitMatrixDrawing();
-		for (int i = 0; i < drawnMesh->SubmeshCount; i++)
-		{
-			LH3DSubMesh* submesh = drawnMesh->submeshes[i];
-			if (submesh->GetLod() & LH3DMesh::g_current_lod)
-			{
-				submesh->DrawFroz();
-				LH3DMesh::UpdateMatrixDrawing(submesh->NumBones);
-			}
-		}
+		mesh->DrawFroz();
 		LH3DMaterial::SetGlobalAlpha(false);
 		SetDrawWithGlobalAlpha(false);
-		LH3DRender::g_b_do_update_material = true;
+		LH3DRender::SetDoUpdateMaterial(true);
 	}
 }
 

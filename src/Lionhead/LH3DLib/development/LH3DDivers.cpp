@@ -36,7 +36,7 @@
 #include "LH3DInBuild.h"        /* For struct LH3DInBuild */
 #include "LH3DIsland.h"         /* For LH3DIsland */
 #include "LH3DJustFootPrint.h"  /* For struct LH3DJustFootPrint */
-#include "LH3DLevelOfDetail.h"  /* For struct LH3DLevelOfDetail */
+#include "LH3DLevelOfDetail.h"  /* For LH3DIsland::UseSmallBump, struct LH3DLevelOfDetail */
 #include "LH3DLine.h"           /* For class LH3DLine */
 #include "LH3DMapCoords.h"      /* For struct LH3DMapCoords */
 #include "LH3DMaterial.h"       /* For struct LH3DMaterial */
@@ -2655,18 +2655,7 @@ void LH3DLevelOfDetail::UpdateFromCustomRegistry(char* key, bool in_game)
 	LH3DTech::g_level_of_detail = value / LH3D_LEVEL_OF_DETAIL_REGISTRY_UNITS;
 	if (RegistryRetrieveULong(key, "UseSmallBump", &value) == LH_OK)
 	{
-		LH3DIsland::g_b_use_small_bump = value;
-		if (LH3DRender::b_open)
-		{
-			if (LH3DIsland::g_b_use_small_bump)
-			{
-				LH3DIsland::CreateSmallBump();
-			}
-			else
-			{
-				LH3DIsland::ReleaseSmallBump();
-			}
-		}
+		LH3DIsland::UseSmallBump(value);
 	}
 	if (RegistryRetrieveULong(key, "Clouds", &value) == LH_OK)
 	{
@@ -2760,18 +2749,7 @@ void LH3DLevelOfDetail::UpdateFromRegistry(char* key, bool in_game, int detail_i
 	}
 	g_detail_idx = detail_idx;
 	LH3DTech::g_level_of_detail = s_detail_settings.LevelOfDetail[detail_idx] / LH3D_LEVEL_OF_DETAIL_REGISTRY_UNITS;
-	LH3DIsland::g_b_use_small_bump = s_detail_settings.UseSmallBump[detail_idx];
-	if (LH3DRender::b_open)
-	{
-		if (LH3DIsland::g_b_use_small_bump)
-		{
-			LH3DIsland::CreateSmallBump();
-		}
-		else
-		{
-			LH3DIsland::ReleaseSmallBump();
-		}
-	}
+	LH3DIsland::UseSmallBump(s_detail_settings.UseSmallBump[detail_idx]);
 	g_b_draw_clouds = s_detail_settings.DrawClouds[detail_idx];
 	g_b_draw_clouds_shadow = s_detail_settings.DrawCloudShadows[detail_idx];
 	g_water_tilling = s_detail_settings.WaterTiling[detail_idx] / LH3D_LEVEL_OF_DETAIL_WATER_TILING_UNITS;

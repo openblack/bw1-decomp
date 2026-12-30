@@ -370,6 +370,15 @@ struct LandBlock
 	void CreateListPolyUnclippedP3(LandMeshLOD lod);
 	// BW1W120 inlined BW1M119 0100ea20 (LHCombined Release)
 	bool32_t IsVisibleThisFrame() { return Flags & LAND_BLOCK_VISIBLE; }
+	// Inliner IL size: <= 40
+	// BW1W120 inlined BW1M119 inlined
+	bool32_t IsVisibleLastFrame();
+	// Inliner IL size: 48
+	// BW1W120 inlined BW1M119 inlined
+	void SetVisibleThisFrame(bool32_t visible);
+	// Inliner IL size: 48
+	// BW1W120 inlined BW1M119 inlined
+	void SetVisibleLastFrame(bool32_t visible);
 };
 static_assert(sizeof(LandBlock) == 0x9d8, "Data type is of wrong size");
 
@@ -379,6 +388,10 @@ static_assert(sizeof(LandBlock) == 0x9d8, "Data type is of wrong size");
 #define LAND_MESH_LOD_01_DISTANCE                300.0f
 #define LAND_MESH_LOD_12_DISTANCE                600.0f
 #define LAND_MESH_LOD_WIDTH                      50.0f
+#define LAND_SBUMP_LOD_DISTANCE                  50.0f
+#define LAND_SBUMP_LOD_WIDTH                     40.0f
+#define LAND_TEXTURE_LOD_DISTANCE                300.0f
+#define LAND_TEXTURE_LOD_WIDTH                   40.0f
 #define LAND_TEXTURE_LOD_HIGH_DETAIL_DISTANCE    400.0f
 #define LAND_TEXTURE_LOD_HIGH_DETAIL_WIDTH       70.0f
 #define LAND_TEXTURE_LOD_P4_LARGE_VRAM           600
@@ -391,6 +404,9 @@ static_assert(sizeof(LandBlock) == 0x9d8, "Data type is of wrong size");
 #define LAND_MESH_LOD_P4_01_DISTANCE             1600.0f
 #define LAND_MESH_LOD_P4_12_DISTANCE             2500.0f
 #define LAND_MESH_LOD_P4_WIDTH                   550.0f
+
+#define LAND_MAP_CENTRE              (LAND_CELL_SIZE * LAND_MAP_SIZE * 0.5f)
+#define LAND_SMALL_BUMP_TEXTURE_PATH ".\\data\\Textures\\smallbump.raw"
 
 class LH3DIsland
 {
@@ -472,7 +488,7 @@ public:
 
 	// Static methods
 
-	// Inliner IL size: 108
+	// Inliner IL size: 110
 	// BW1W120 00516aa0 BW1M119 0102f130 (LHCombined Release)
 	static LandCell* GetCell(long x, long z)
 	{
@@ -481,15 +497,12 @@ public:
 			return NULL;
 		}
 		uint32_t block = g_index_block[x >> 4][z >> 4];
-#ifdef VERSION_BW1WCI
-		return block != 0 ? &g_ptr_blocks[block]->Cells[x & LAND_BLOCK_MASK][z & LAND_BLOCK_MASK] : NULL;
-#else
-		if (block == 0)
+		if (block != 0)
 		{
-			return NULL;
+			return &g_ptr_blocks[block]
+			            ->Cells[0][(x & LAND_BLOCK_MASK) * LAND_BLOCK_SIDE_POINTS + (z & LAND_BLOCK_MASK)];
 		}
-		return &g_ptr_blocks[block]->Cells[x & LAND_BLOCK_MASK][z & LAND_BLOCK_MASK];
-#endif
+		return NULL;
 	}
 	// Inliner IL size: 92
 	// BW1W120 inlined BW1M119 inlined
@@ -540,11 +553,7 @@ public:
 	static float GetHeightAsFloat(long x, long z)
 	{
 		LandCell* cell = GetCell(x, z);
-		if (cell != NULL)
-		{
-			return cell->altitude * g_height_unit;
-		}
-		return 0.0f;
+		return cell != NULL ? cell->altitude * g_height_unit : 0.0f;
 	}
 	// BW1W120 0060d3a0 BW1M119 inlined
 	static bool32_t IsWater(long x, long z)
@@ -554,7 +563,7 @@ public:
 		{
 			return cell->IsWater();
 		}
-		return 1;
+		return true;
 	}
 
 	// BW1W120 007feaa0 BW1M119 0103b070 (LHCombined Release)
@@ -573,6 +582,12 @@ public:
 	static void SetFileToLoad(char* name);
 	// BW1W120 00800d90 BW1M119 010497f0 (LHCombined Release)
 	static void UseLowResTexture(bool32_t use);
+	// Inliner IL size: 53
+	// BW1W120 inlined BW1M119 inlined
+	static void UseSmallBump(bool32_t use);
+	// Inliner IL size: <= 40
+	// BW1W120 inlined BW1M119 inlined
+	static void SetHandPosition(const LHPoint& position) { g_hand_position = position; }
 	// BW1W120 00800da0 BW1M119 01049540 (LHCombined Release)
 	static void SetHeightAsByte(long x, long z, long height);
 #ifndef VERSION_BW1W100
@@ -597,7 +612,7 @@ public:
 	// BW1W120 00803890 BW1M119 01046bc0 (LHCombined Release)
 	static void CreateCommonPart();
 	// BW1W120 00803c00 BW1M119 01045dd0 (LHCombined Release)
-	static uint32_t Create();
+	static bool32_t Create();
 	// BW1W120 00804830 BW1M119 01045b00 (LHCombined Release)
 	static void CreateSmallBump();
 	// BW1W120 00804860 BW1M119 01045a60 (LHCombined Release)
@@ -653,10 +668,8 @@ public:
 	static void GetColorAndSpecularWithFog(const LH3DMapCoords& coords, unsigned long* color, unsigned long* specular)
 	{
 		GetColorAndSpecular(coords, color, specular);
-		LHPoint point;
-		point.x = (uint32_t)coords.WholeX() * (MAP_COORDS_METRES_PER_CELL / MAP_COORDS_UNITS_PER_CELL);
-		point.y = 0.0f;
-		point.z = (uint32_t)coords.WholeZ() * (MAP_COORDS_METRES_PER_CELL / MAP_COORDS_UNITS_PER_CELL);
+		LHPoint point((uint32_t)coords.WholeX() * (MAP_COORDS_METRES_PER_CELL / MAP_COORDS_UNITS_PER_CELL), 0.0f,
+		              (uint32_t)coords.WholeZ() * (MAP_COORDS_METRES_PER_CELL / MAP_COORDS_UNITS_PER_CELL));
 		*specular = GetFogValue(&point, *specular, color);
 	}
 };
@@ -667,12 +680,6 @@ bool32_t TouchesSea(uint8_t* map, long x, long z);
 #ifndef VERSION_BW1W100
 // BW1W120 00804e60 BW1M119 01045220 (LHCombined Release)
 bool32_t IsP4Improvement();
-// BW1W120 007ff980 BW1M119 null
-uint8_t __fastcall GetHighestCorner(uint8_t* map, long x, long z);
-// BW1W120 007ff9c0 BW1M119 null
-uint8_t __fastcall GetLowestCorner(uint8_t* map, long x, long z);
-// BW1W120 007ffa00 BW1M119 null
-void SmoothCoast();
 #endif
 
 #endif /* BW1_DECOMP_LH3D_ISLAND_INCLUDED_H */

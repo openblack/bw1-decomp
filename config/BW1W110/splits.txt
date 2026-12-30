@@ -4817,16 +4817,16 @@ Lionhead/LH3DLib/development/PhysOb.cpp:
 
 Lionhead/LH3DLib/development/LH3DIsland.cpp:
 	.text       start:0x007EE5C0 end:0x007F4CA0
-	.text$x     start:0x00897C60 end:0x00897C90 align:4
+	.text$x     start:0x00897C60 end:0x00897C8B align:4
 	.rdata      start:0x00992AD4 end:0x00992AF0
 	.xdata$x    start:0x009AE730 end:0x009AE768 align:4
 	.CRT$XCU    start:0x009B74E0 end:0x009B74FC align:4
-	.data       start:0x00C26050 end:0x00C26BDC
-	.bss        start:0x00E88AF8 end:0x00E8B768 align:8
+	.data       start:0x00C26050 end:0x00C26BDA
+	.bss        start:0x00E88AF8 end:0x00E8B764 align:8
 
 Lionhead/LH3DLib/development/LH3DMesh.cpp:
 	.text       start:0x007F4CA0 end:0x007FB160
-	.text$x     start:0x00897C90 end:0x00897CE0 align:4
+	.text$x     start:0x00897C90 end:0x00897CE0 align:16
 	.rdata      start:0x00992AF0 end:0x00992AFC
 	.xdata$x    start:0x009AE768 end:0x009AE7C8 align:4
 	.CRT$XCU    start:0x009B74FC end:0x009B7504 align:4
