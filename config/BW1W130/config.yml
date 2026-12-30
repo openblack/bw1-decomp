@@ -479,6 +479,9 @@ block_relocations:
   - source: 0x007A920C
   - source: 0x007A922A
   - source: 0x007A9243
+# LH3DMaterial::ModulateColor's 0xff0000 and 0xffffff are immediates, not addresses in 1.30's larger image.
+  - source: 0x007B2029
+  - source: 0x007B2031
 # strncpy's 0xff0000 is an immediate, not an address in 1.30's larger image.
   - source: 0x007CE175
 # strlen's 0xff0000 is an immediate, not an address in 1.30's larger image.
@@ -974,6 +977,33 @@ block_relocations:
   - source: 0x00CB9924
 # Characters of "\rules\", not an address.
   - source: 0x00CBBC5C
+# LH3DP3's colour masks (0x00ffffff, 0x00ff00ff), 8.8 fixed point weights (0x01000100) and FLT_MIN (0x00800000) are
+# constants, not addresses in 1.30's larger image.
+  - source: 0x01041130
+  - source: 0x01041134
+  - source: 0x01041138
+  - source: 0x0104113C
+  - source: 0x010411C0
+  - source: 0x010411C4
+  - source: 0x010411C8
+  - source: 0x010411CC
+  - source: 0x0104175C
+  - source: 0x01041920
+  - source: 0x01041924
+  - source: 0x01041928
+  - source: 0x0104192C
+  - source: 0x010419A0
+  - source: 0x010419A4
+  - source: 0x010419A8
+  - source: 0x010419AC
+  - source: 0x010419C0
+  - source: 0x010419C4
+  - source: 0x010419C8
+  - source: 0x010419CC
+  - source: 0x01041A20
+  - source: 0x01041A24
+  - source: 0x01041A28
+  - source: 0x01041A2C
 # LHSelfMod's code templates: bit masks and instruction bytes that read as addresses.
   - source: 0x01042034
   - source: 0x01042080

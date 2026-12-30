@@ -38,11 +38,15 @@
 #define TEXEL_4444_GREEN 0x00f0
 #define TEXEL_4444_BLUE  0x000f
 
-// Bit masks to use as float operands.
+// Light weights are 8.8 fixed point.
+#define LH3D_P3_WEIGHT_ONE 0x100
+
+// Bit masks to use as float or integer operands.
 union LH3DP3Mask {
-	int    i[4];
-	float  f[4];
-	__m128 v;
+	int     i[4];
+	float   f[4];
+	__m128  v;
+	__m128i vi;
 };
 
 // Keeps w only
@@ -219,6 +223,112 @@ __declspec(cpu_specific(pentium_4)) void LH3DP3::CheckCPU()
 	HasSSE2 = true;
 }
 
+inline __m128 Negate(__m128 v)
+{
+	static const LH3DP3Mask kSign = {{0x80000000, 0x80000000, 0x80000000, 0x80000000}};
+
+	return _mm_xor_ps(v, kSign.v);
+}
+
+inline __m128 Reciprocal(__m128 v)
+{
+	__m128 r = _mm_rcp_ps(v);
+	return _mm_sub_ps(_mm_add_ps(r, r), _mm_mul_ps(_mm_mul_ps(r, v), r));
+}
+
+inline __m128i DivideBy255(__m128i x)
+{
+	static const LH3DP3Mask kReciprocal = {{0x80808081, 0, 0x80808081, 0}};
+	static const LH3DP3Mask kOddLanes = {{0, -1, 0, -1}};
+
+	// (x * 0x80808081) >> 39, the even and odd lanes separately.
+	__m128i even = _mm_mul_epu32(kReciprocal.vi, x);
+	__m128i odd = _mm_mul_epu32(_mm_srli_epi64(x, 32), kReciprocal.vi);
+	even = _mm_srli_epi64(even, 39);
+	odd = _mm_and_si128(_mm_srli_epi32(odd, 7), kOddLanes.vi);
+	return _mm_or_si128(even, odd);
+}
+
+inline __m128i ScaleColor(__m128i color, __m128i weight)
+{
+	static const LH3DP3Mask kRedBlue = {{COLOR_RED_BLUE, COLOR_RED_BLUE, COLOR_RED_BLUE, COLOR_RED_BLUE}};
+	static const LH3DP3Mask kChannel = {{COLOR_CHANNEL_MAX, COLOR_CHANNEL_MAX, COLOR_CHANNEL_MAX, COLOR_CHANNEL_MAX}};
+	static const LH3DP3Mask kAlpha = {{COLOR_ALPHA, COLOR_ALPHA, COLOR_ALPHA, COLOR_ALPHA}};
+	static const LH3DP3Mask kGreen = {{COLOR_GREEN, COLOR_GREEN, COLOR_GREEN, COLOR_GREEN}};
+
+	__m128i rb = _mm_and_si128(color, kRedBlue.vi);
+	__m128i g = _mm_and_si128(_mm_srli_epi16(color, 8), kChannel.vi);
+	__m128i a = _mm_and_si128(color, kAlpha.vi);
+	rb = _mm_mullo_epi16(rb, weight);
+	g = _mm_mullo_epi16(g, weight);
+	rb = _mm_srli_epi16(rb, 8);
+	g = _mm_and_si128(g, kGreen.vi);
+	return _mm_or_si128(_mm_or_si128(a, rb), g);
+}
+
+inline __m128i LightColor(__m128i color, __m128 light)
+{
+	static const LH3DP3Mask kWeightOne = {
+		{MAKELONG(LH3D_P3_WEIGHT_ONE, LH3D_P3_WEIGHT_ONE), MAKELONG(LH3D_P3_WEIGHT_ONE, LH3D_P3_WEIGHT_ONE),
+	     MAKELONG(LH3D_P3_WEIGHT_ONE, LH3D_P3_WEIGHT_ONE), MAKELONG(LH3D_P3_WEIGHT_ONE, LH3D_P3_WEIGHT_ONE)}};
+
+	__m128i intensity = _mm_cvtps_epi32(light);
+	intensity = _mm_or_si128(intensity, _mm_slli_epi32(intensity, 16));
+	intensity = _mm_min_epi16(intensity, kWeightOne.vi);
+	return ScaleColor(color, intensity);
+}
+
+inline __m128i LerpColor(__m128i a, __m128i b, __m128i weight)
+{
+	static const LH3DP3Mask kRedBlue = {{COLOR_RED_BLUE, COLOR_RED_BLUE, COLOR_RED_BLUE, COLOR_RED_BLUE}};
+	static const LH3DP3Mask kChannel = {{COLOR_CHANNEL_MAX, COLOR_CHANNEL_MAX, COLOR_CHANNEL_MAX, COLOR_CHANNEL_MAX}};
+
+	__m128i maskRB = kRedBlue.vi;
+	__m128i aRB = _mm_and_si128(a, maskRB);
+	__m128i bRB = _mm_and_si128(b, maskRB);
+	__m128i maskG = kChannel.vi;
+	__m128i aG = _mm_and_si128(_mm_srli_epi16(a, 8), maskG);
+	__m128i bG = _mm_and_si128(_mm_srli_epi16(b, 8), maskG);
+	__m128i rb =
+		_mm_and_si128(_mm_add_epi16(_mm_srai_epi16(_mm_mullo_epi16(_mm_subs_epi16(bRB, aRB), weight), 8), aRB), maskRB);
+	__m128i g =
+		_mm_slli_epi16(_mm_add_epi16(_mm_srai_epi16(_mm_mullo_epi16(_mm_subs_epi16(bG, aG), weight), 8), aG), 8);
+	return _mm_or_si128(rb, g);
+}
+
+inline void BlendCellCorners(unsigned long* color, unsigned long* specular, __m128i a, __m128i b, __m128i weight_x,
+                             __m128i weight_z)
+{
+	static const LH3DP3Mask kAlpha = {{COLOR_ALPHA, COLOR_ALPHA, COLOR_ALPHA, COLOR_ALPHA}};
+
+	weight_z = _mm_or_si128(weight_z, _mm_slli_epi32(weight_z, 16));
+	__m128i r = LerpColor(a, b, weight_z);
+	__m128i s = _mm_shuffle_epi32(r, 0xf5);
+	weight_x = _mm_or_si128(weight_x, _mm_slli_epi32(weight_x, 16));
+	r = LerpColor(r, s, weight_x);
+	r = _mm_or_si128(r, kAlpha.vi);
+	*specular = _mm_cvtsi128_si32(r);
+	*color = _mm_cvtsi128_si32(_mm_unpackhi_epi64(r, r));
+}
+
+inline __m128i BlendColors(__m128i inside, __m128i outside, __m128 t)
+{
+	// Colour and specular are blended as 8.8 fixed point: t is scaled to 0..255
+	// and the two byte vectors are widened to words, weighted and shifted back.
+	static __m128           kByteScale = _mm_set_ps1(255.0f);
+	static const LH3DP3Mask kWeightMax = {
+		{MAKELONG(255, 255), MAKELONG(255, 255), MAKELONG(255, 255), MAKELONG(255, 255)}};
+
+	__m128i ti = _mm_cvtps_epi32(_mm_mul_ps(t, kByteScale));
+	__m128i tw = _mm_packs_epi32(ti, ti);
+	__m128i inv = _mm_sub_epi16(kWeightMax.vi, tw);
+	__m128i zero = _mm_setzero_si128();
+	outside = _mm_unpacklo_epi8(outside, zero);
+	inside = _mm_unpacklo_epi8(inside, zero);
+	__m128i blend = _mm_srli_epi16(_mm_adds_epu16(_mm_mullo_epi16(outside, tw), _mm_mullo_epi16(inside, inv)), 8);
+	return _mm_packus_epi16(blend, blend);
+}
+
 void __fastcall LH3DP3::Intersect(uint32_t mask, uint16_t inside, uint16_t outside, uint16_t out_index)
 {
 	const __m128 kNegY = _mm_set_ps(0.0f, 0.0f, -0.0f, 0.0f);
@@ -243,8 +353,7 @@ void __fastcall LH3DP3::Intersect(uint32_t mask, uint16_t inside, uint16_t outsi
 		__m128 half = _mm_loadl_pi(zero, (const __m64*)&LH3DTech::g_info_transform.HalfRes);
 		__m128 inv_half = _mm_loadl_pi(zero, (const __m64*)&LH3DTech::g_info_transform.InvHalfRes);
 		__m128 vw = _mm_shuffle_ps(ipos, ipos, 0xff);
-		__m128 r = _mm_rcp_ps(vw);
-		__m128 w = _mm_mul_ps(_mm_sub_ps(_mm_add_ps(r, r), _mm_mul_ps(_mm_mul_ps(vw, r), r)), vnear);
+		__m128 w = _mm_mul_ps(Reciprocal(vw), vnear);
 		ipos = _mm_add_ps(_mm_xor_ps(ipos, kNegY), _mm_xor_ps(half, _mm_set_ss(-0.0f)));
 		ipos = _mm_mul_ps(ipos, _mm_mul_ps(inv_half, w));
 		ipos = _mm_or_ps(ipos, _mm_and_ps(w, maskW));
@@ -289,25 +398,14 @@ void __fastcall LH3DP3::Intersect(uint32_t mask, uint16_t inside, uint16_t outsi
 	__m128 pos = _mm_add_ps(_mm_mul_ps(opos, t), _mm_mul_ps(ipos, omt));
 	__m128 hi = _mm_add_ps(_mm_mul_ps(ohi, t), _mm_mul_ps(ihi, omt));
 
-	// Colour and specular are blended as 8.8 fixed point: t is scaled to 0..255
-	// and the two byte vectors are widened to words, weighted and shifted back.
-	static __m128 kByteScale = _mm_set_ps1(255.0f);
-
-	__m128i ti = _mm_cvtps_epi32(_mm_mul_ps(t, kByteScale));
-	__m128i tw = _mm_packs_epi32(ti, ti);
-	__m128i inv = _mm_sub_epi16(_mm_set1_epi16(255), tw);
-	__m128i zero = _mm_setzero_si128();
-	ocol = _mm_unpacklo_epi8(ocol, zero);
-	icol = _mm_unpacklo_epi8(icol, zero);
-	__m128i blend = _mm_srli_epi16(_mm_adds_epu16(_mm_mullo_epi16(ocol, tw), _mm_mullo_epi16(icol, inv)), 8);
-	blend = _mm_packus_epi16(blend, blend);
+	__m128i blend = BlendColors(icol, ocol, t);
 
 	// The new vertex lies on the plane named by mask, so only the planes the
 	// caller has not reached yet can still reject it: the cases fall through.
 	int    flags = 0;
 	__m128 vw = _mm_shuffle_ps(pos, pos, 0xff);
 	__m128 vy = _mm_shuffle_ps(pos, pos, 0x55);
-	__m128 vnw = _mm_xor_ps(vw, _mm_set_ps1(-0.0f));
+	__m128 vnw = Negate(vw);
 	switch (mask)
 	{
 	case LH3DTech::CLIP_CODE_NEAR:
@@ -334,8 +432,7 @@ void __fastcall LH3DP3::Intersect(uint32_t mask, uint16_t inside, uint16_t outsi
 		__m128 zero = _mm_setzero_ps();
 		__m128 half = _mm_loadl_pi(zero, (const __m64*)&LH3DTech::g_info_transform.HalfRes);
 		__m128 maxs = _mm_loadl_pi(zero, (const __m64*)LH3DTech::g_max_screen);
-		__m128 r = _mm_rcp_ps(vw);
-		__m128 rw = _mm_sub_ps(_mm_add_ps(r, r), _mm_mul_ps(_mm_mul_ps(vw, r), r));
+		__m128 rw = Reciprocal(vw);
 		pos = _mm_add_ps(_mm_mul_ps(_mm_mul_ps(_mm_xor_ps(pos, kNegY), rw), half), half);
 		pos = _mm_min_ps(_mm_max_ps(pos, zero), maxs);
 		__m128 kw = _mm_mul_ps(rw, vnear);
@@ -346,9 +443,6 @@ void __fastcall LH3DP3::Intersect(uint32_t mask, uint16_t inside, uint16_t outsi
 	vres[0] = pos;
 	vres[1] = _mm_movelh_ps(*(__m128*)&blend, hi);
 }
-
-// Fog and light weights are 8.8 fixed point.
-#define LH3D_P3_WEIGHT_ONE 0x100
 
 // Splats the twelve elements of a matrix into m11..m43.
 #define LOAD_MATRIX(matrix)                                                                                            \
@@ -370,10 +464,9 @@ void __fastcall LH3DP3::Intersect(uint32_t mask, uint16_t inside, uint16_t outsi
 
 // Projects four vertices to the screen, clamped to the viewport: px and py are the screen position and rhw the
 // reciprocal of the depth, scaled by the near plane.
-#define PROJECT_VERTICES(px, py, rhw, sx, sy, sw)                                                                      \
+#define PROJECT_VERTICES(px, py, rhw, sx, sy, reciprocal)                                                              \
 	{                                                                                                                  \
-		__m128 r = _mm_rcp_ps(sw);                                                                                     \
-		rhw = _mm_sub_ps(_mm_add_ps(r, r), _mm_mul_ps(_mm_mul_ps(r, sw), r));                                          \
+		rhw = reciprocal;                                                                                              \
 		px = _mm_add_ps(_mm_mul_ps(_mm_mul_ps(sx, rhw), halfResX), halfResX);                                          \
 		py = _mm_sub_ps(halfResY, _mm_mul_ps(_mm_mul_ps(sy, rhw), halfResY));                                          \
 		px = _mm_max_ps(px, zero);                                                                                     \
@@ -386,7 +479,7 @@ void __fastcall LH3DP3::Intersect(uint32_t mask, uint16_t inside, uint16_t outsi
 // Clip codes of four vertices in clipping space.
 #define CLIP_CODES(codes, x, y, w)                                                                                     \
 	{                                                                                                                  \
-		__m128 negW = _mm_xor_ps(w, _mm_set_ps1(-0.0f));                                                               \
+		__m128 negW = Negate(w);                                                                                       \
 		codes = _mm_and_ps(_mm_cmplt_ps(w, nearClip), clipNear);                                                       \
 		codes = _mm_or_ps(codes, _mm_and_ps(_mm_cmplt_ps(w, x), clipRight));                                           \
 		codes = _mm_or_ps(codes, _mm_and_ps(_mm_cmplt_ps(x, negW), clipLeft));                                         \
@@ -412,17 +505,24 @@ void __fastcall LH3DP3::Intersect(uint32_t mask, uint16_t inside, uint16_t outsi
 	const __m128            clipTop = _mm_load_ps(kClipTop.f);                                                         \
 	const __m128            clipBottom = _mm_load_ps(kClipBottom.f);
 
-// Scales the red, green and blue of four colours by weight / 256, one weight per 16-bit half.
-#define SCALE_COLOR(result, color, weight)                                                                             \
+// Computes the clip codes of four vertices and projects the ones that are inside the frustum: sx and sy become
+// screen coordinates, sw the rhw and sz the screen depth. The others keep their clipping space coordinates for
+// LH3DP3::ClipTriangle.
+#define CLIP_AND_PROJECT(codes, sx, sy, sz, sw)                                                                        \
 	{                                                                                                                  \
-		__m128i rb = _mm_and_si128(color, _mm_set1_epi32(COLOR_RED_BLUE));                                             \
-		__m128i g = _mm_and_si128(_mm_srli_epi16(color, 8), _mm_set1_epi32(COLOR_CHANNEL_MAX));                        \
-		__m128i a = _mm_and_si128(color, _mm_set1_epi32(COLOR_ALPHA));                                                 \
-		rb = _mm_mullo_epi16(rb, weight);                                                                              \
-		g = _mm_mullo_epi16(g, weight);                                                                                \
-		rb = _mm_srli_epi16(rb, 8);                                                                                    \
-		g = _mm_and_si128(g, _mm_set1_epi32(COLOR_GREEN));                                                             \
-		result = _mm_or_si128(_mm_or_si128(a, rb), g);                                                                 \
+		CLIP_CODES(codes, sx, sy, sw)                                                                                  \
+		__m128 inside = _mm_cmpeq_ps(codes, zero);                                                                     \
+		if (_mm_movemask_ps(inside))                                                                                   \
+		{                                                                                                              \
+			__m128 px, py, rhw;                                                                                        \
+			__m128 r = _mm_rcp_ps(sw);                                                                                 \
+			r = _mm_sub_ps(_mm_add_ps(r, r), _mm_mul_ps(_mm_mul_ps(r, sw), r));                                        \
+			PROJECT_VERTICES(px, py, rhw, sx, sy, r);                                                                  \
+			sz = _mm_sub_ps(kOne, rhw);                                                                                \
+			sx = _mm_or_ps(_mm_andnot_ps(inside, sx), _mm_and_ps(px, inside));                                         \
+			sy = _mm_or_ps(_mm_andnot_ps(inside, sy), _mm_and_ps(py, inside));                                         \
+			sw = _mm_or_ps(_mm_andnot_ps(inside, sw), _mm_and_ps(rhw, inside));                                        \
+		}                                                                                                              \
 	}
 
 // Writes four Vertex3D.
@@ -481,28 +581,36 @@ static inline void StoreClipCodes(unsigned long* clip, __m128 codes)
 // The small bump texture repeats this many times across a block.
 #define LAND_SMALL_BUMP_TILING 12.0f
 
-// Selects a where mask is set and b elsewhere.
-#define SELECT(mask, a, b) _mm_or_ps(_mm_andnot_ps(mask, b), _mm_and_ps(mask, a))
-
 // Packs four channel vectors, one byte value per lane each, into D3D colours.
 #define MAKE_COLOR(a, r, g, b)                                                                                         \
 	_mm_or_si128(_mm_or_si128(_mm_slli_epi32(a, 24), _mm_slli_epi32(r, 16)), _mm_or_si128(_mm_slli_epi32(g, 8), b))
 
-// Gathers the colour, light and altitude of the four cells cell[0], cell[s], cell[2s] and cell[3s].
-#define GATHER_CELLS(specular, light, altitude, cell, s)                                                               \
-	{                                                                                                                  \
-		LandCell* c1 = cell + s;                                                                                       \
-		LandCell* c2 = c1 + s;                                                                                         \
-		GATHER4(specular, *(int*)&cell[0], *(int*)&cell[s], *(int*)&c1[s], *(int*)&c2[s]);                             \
-		uint32_t d0 = cell[0].darkness;                                                                                \
-		uint32_t d1 = cell[s].darkness;                                                                                \
-		uint32_t d2 = c1[s].darkness;                                                                                  \
-		uint32_t d3 = c2[s].darkness;                                                                                  \
-		GATHER4(light, LandCell::g_darkness_to_color[d0], LandCell::g_darkness_to_color[d1],                           \
-		        LandCell::g_darkness_to_color[d2], LandCell::g_darkness_to_color[d3]);                                 \
-		GATHER4(altitude, *(int*)&cell[0].altitude, *(int*)&cell[s].altitude, *(int*)&c1[s].altitude,                  \
-		        *(int*)&c2[s].altitude);                                                                               \
-	}
+inline __m128 Select(__m128 mask, __m128 a, __m128 b)
+{
+	return _mm_or_ps(_mm_andnot_ps(mask, b), _mm_and_ps(mask, a));
+}
+
+inline void GatherCells(__m128i& color, __m128i& light, __m128& altitude, LandCell* cell, int step)
+{
+	static const LH3DP3Mask kAlpha = {{COLOR_ALPHA, COLOR_ALPHA, COLOR_ALPHA, COLOR_ALPHA}};
+	static const LH3DP3Mask kAltitude = {
+		{LAND_CELL_MAX_ALTITUDE, LAND_CELL_MAX_ALTITUDE, LAND_CELL_MAX_ALTITUDE, LAND_CELL_MAX_ALTITUDE}};
+
+	LandCell* c1 = cell + step;
+	LandCell* c2 = c1 + step;
+	GATHER4(color, *(int*)&cell[0], *(int*)&cell[step], *(int*)&c1[step], *(int*)&c2[step]);
+	uint32_t d0 = cell[0].darkness;
+	uint32_t d1 = cell[step].darkness;
+	uint32_t d2 = c1[step].darkness;
+	uint32_t d3 = c2[step].darkness;
+	GATHER4(light, LandCell::g_darkness_to_color[d0], LandCell::g_darkness_to_color[d1],
+	        LandCell::g_darkness_to_color[d2], LandCell::g_darkness_to_color[d3]);
+	__m128i a;
+	GATHER4(a, *(int*)&cell[0].altitude, *(int*)&cell[step].altitude, *(int*)&c1[step].altitude,
+	        *(int*)&c2[step].altitude);
+	color = _mm_or_si128(_mm_andnot_si128(kAlpha.vi, color), kAlpha.vi);
+	altitude = _mm_cvtepi32_ps(_mm_and_si128(a, kAltitude.vi));
+}
 
 // Writes the first lane of each vector as one vertex.
 #define STORE_VERTEX(vertex, x, y, z, w, color, specular, tu, tv)                                                      \
@@ -517,12 +625,12 @@ static inline void StoreClipCodes(unsigned long* clip, __m128 codes)
 	{                                                                                                                  \
 		if (block->FogMode != LAND_FOG_FULL)                                                                           \
 		{                                                                                                              \
-			__m128  f = _mm_mul_ps(_mm_sub_ps(_mm_min_ps(_mm_max_ps(pw, fogMin), fogMax), fogMin), invFogDelta);       \
+			__m128  f = _mm_mul_ps(_mm_sub_ps(_mm_min_ps(_mm_max_ps(sw, fogMin), fogMax), fogMin), invFogDelta);       \
 			__m128i weight = _mm_sub_epi32(weightOne, _mm_cvttps_epi32(_mm_mul_ps(fadeRange, f)));                     \
 			if (_mm_movemask_epi8(_mm_cmpgt_epi32(weightOne, weight)))                                                 \
 			{                                                                                                          \
 				weight = _mm_or_si128(weight, _mm_slli_epi32(weight, 16));                                             \
-				SCALE_COLOR(light, light, weight)                                                                      \
+				light = ScaleColor(light, weight);                                                                     \
 			}                                                                                                          \
 			__m128i fr = _mm_cvtps_epi32(_mm_mul_ps(fogR, f));                                                         \
 			__m128i fg = _mm_cvtps_epi32(_mm_mul_ps(fogG, f));                                                         \
@@ -531,7 +639,7 @@ static inline void StoreClipCodes(unsigned long* clip, __m128 codes)
 		}                                                                                                              \
 		else if (fullFade)                                                                                             \
 		{                                                                                                              \
-			SCALE_COLOR(light, light, fullFadeWeight)                                                                  \
+			light = ScaleColor(light, fullFadeWeight);                                                                 \
 		}                                                                                                              \
 		specular = _mm_adds_epu8(fog, specular);                                                                       \
 	}
@@ -544,44 +652,25 @@ static inline void StoreClipCodes(unsigned long* clip, __m128 codes)
 	{                                                                                                                  \
 		bool32_t full = zi + step < LAND_BLOCK_SIDE_POINTS ? true : false;                                             \
 		int      s = full ? step : 0;                                                                                  \
-		__m128i  altitude;                                                                                             \
-		GATHER_CELLS(specular, light, altitude, cell, s)                                                               \
-		specular = _mm_or_si128(_mm_andnot_si128(_mm_set1_epi32(COLOR_ALPHA), specular), _mm_set1_epi32(COLOR_ALPHA)); \
-		__m128 alt = _mm_cvtepi32_ps(_mm_and_si128(altitude, _mm_set1_epi32(0xff)));                                   \
+		__m128   alt;                                                                                                  \
+		GatherCells(specular, light, alt, cell, s);                                                                    \
 		__m128 y = _mm_mul_ps(alt, heightUnit);                                                                        \
 		mask = _mm_cmple_ps(alt, seaAltitude);                                                                         \
 		y = _mm_andnot_ps(mask, y);                                                                                    \
 		if (block->DrawSmallBump)                                                                                      \
 		{                                                                                                              \
 			mask = _mm_and_ps(mask, _mm_cmple_ps(alt, shoreAltitude));                                                 \
-			mask = SELECT(mask, maskRGB, maskAll);                                                                     \
+			mask = Select(mask, maskRGB, maskAll);                                                                     \
 			specular = _mm_and_si128(specular, *(__m128i*)&mask);                                                      \
 		}                                                                                                              \
-		__m128 px = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(y, m21), xm11), _mm_mul_ps(z, m31)), m41);             \
-		__m128 py = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(y, m22), xm12), _mm_mul_ps(z, m32)), m42);             \
-		__m128 pw = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(y, m23), xm13), _mm_mul_ps(z, m33)), m43);             \
+		__m128 sx = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(y, m21), xm11), _mm_mul_ps(z, m31)), m41);             \
+		__m128 sy = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(y, m22), xm12), _mm_mul_ps(z, m32)), m42);             \
+		__m128 sw = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(y, m23), xm13), _mm_mul_ps(z, m33)), m43);             \
 		FOG;                                                                                                           \
 		if (block->NeedClipping)                                                                                       \
 		{                                                                                                              \
 			__m128 codes;                                                                                              \
-			CLIP_CODES(codes, px, py, pw)                                                                              \
-			__m128 inside = _mm_cmpeq_ps(codes, zero);                                                                 \
-			if (_mm_movemask_ps(inside))                                                                               \
-			{                                                                                                          \
-				__m128 r = _mm_rcp_ps(pw);                                                                             \
-				r = _mm_sub_ps(_mm_add_ps(r, r), _mm_mul_ps(_mm_mul_ps(pw, r), r));                                    \
-				__m128 sx = _mm_add_ps(_mm_mul_ps(_mm_mul_ps(px, r), halfResX), halfResX);                             \
-				__m128 sy = _mm_sub_ps(halfResY, _mm_mul_ps(_mm_mul_ps(py, r), halfResY));                             \
-				sx = _mm_max_ps(sx, zero);                                                                             \
-				sy = _mm_max_ps(sy, zero);                                                                             \
-				sx = _mm_min_ps(sx, maxScreenX);                                                                       \
-				sy = _mm_min_ps(sy, maxScreenY);                                                                       \
-				r = _mm_mul_ps(r, nearClip);                                                                           \
-				sz = _mm_sub_ps(kOne, r);                                                                              \
-				px = SELECT(inside, sx, px);                                                                           \
-				py = SELECT(inside, sy, py);                                                                           \
-				pw = SELECT(inside, r, pw);                                                                            \
-			}                                                                                                          \
+			CLIP_AND_PROJECT(codes, sx, sy, sz, sw);                                                                   \
 			if (full)                                                                                                  \
 			{                                                                                                          \
 				StoreClipCodes(clip, codes);                                                                           \
@@ -595,18 +684,18 @@ static inline void StoreClipCodes(unsigned long* clip, __m128 codes)
 		}                                                                                                              \
 		else                                                                                                           \
 		{                                                                                                              \
-			PROJECT_VERTICES(px, py, pw, px, py, pw);                                                                  \
-			sz = _mm_sub_ps(kOne, pw);                                                                                 \
+			PROJECT_VERTICES(sx, sy, sw, sx, sy, Reciprocal(sw));                                                      \
+			sz = _mm_sub_ps(kOne, sw);                                                                                 \
 		}                                                                                                              \
 		if (full)                                                                                                      \
 		{                                                                                                              \
-			STORE_VERTICES(vertex, px, py, sz, pw, light, specular, tu, tv);                                           \
+			STORE_VERTICES(vertex, sx, sy, sz, sw, light, specular, tu, tv);                                           \
 			vertex += 4;                                                                                               \
 			cell += 4 * step;                                                                                          \
 		}                                                                                                              \
 		else                                                                                                           \
 		{                                                                                                              \
-			STORE_VERTEX(vertex, px, py, sz, pw, *(__m128*)&light, *(__m128*)&specular, tu, tv)                        \
+			STORE_VERTEX(vertex, sx, sy, sz, sw, *(__m128*)&light, *(__m128*)&specular, tu, tv)                        \
 			vertex++;                                                                                                  \
 			cell += step;                                                                                              \
 		}                                                                                                              \
@@ -753,15 +842,14 @@ bool32_t __fastcall LH3DP3::DrawLandBlock(LandBlock* block)
 
 	if (block->FogMode != LAND_FOG_NONE)
 	{
-		__m128i  weightOne = _mm_set1_epi32(LH3D_P3_WEIGHT_ONE);
+		__m128i  weightOne = _mm_set1_epi32(LAND_WEIGHT_ONE);
 		bool32_t fullFade = false;
 		__m128   fogMin = _mm_set_ps1(LH3DIsland::g_fog_min);
 		__m128   fogMax = _mm_set_ps1(LH3DIsland::g_fog_max);
 		__m128   fogDelta = _mm_set_ps1(LH3DIsland::g_fog_delta);
-		__m128   r = _mm_rcp_ps(fogDelta);
-		__m128   invFogDelta = _mm_sub_ps(_mm_add_ps(r, r), _mm_mul_ps(_mm_mul_ps(fogDelta, r), r));
+		__m128   invFogDelta = Reciprocal(fogDelta);
 		__m128   zero = _mm_setzero_ps();
-		__m128   fadeRange = _mm_set_ps1((float)(LH3D_P3_WEIGHT_ONE - LH3DIsland::g_max_fadefac));
+		__m128   fadeRange = _mm_set_ps1((float)(LAND_WEIGHT_ONE - LH3DIsland::g_max_fadefac));
 		__m128   fogR = _mm_set_ps1(LH3DIsland::g_max_fogr);
 		__m128   fogG = _mm_set_ps1(LH3DIsland::g_max_fogg);
 		__m128   fogB = _mm_set_ps1(LH3DIsland::g_max_fogb);
@@ -778,12 +866,12 @@ bool32_t __fastcall LH3DP3::DrawLandBlock(LandBlock* block)
 			r = _mm_shuffle_epi32(r, 0);
 			a = _mm_shuffle_epi32(a, 0);
 			fog = MAKE_COLOR(a, r, g, b);
-			fullFade = LH3DIsland::g_max_fadefac < LH3D_P3_WEIGHT_ONE ? true : false;
+			fullFade = LH3DIsland::g_max_fadefac < LAND_WEIGHT_ONE ? true : false;
 			if (fullFade)
 			{
 				fullFadeWeight = _mm_shuffle_epi32(_mm_cvtsi32_si128(LH3DIsland::g_max_fadefac), 0);
 				fullFadeWeight = _mm_or_si128(fullFadeWeight, _mm_slli_epi32(fullFadeWeight, 16));
-				fullFadeWeight = _mm_min_epi16(fullFadeWeight, _mm_set1_epi16(LH3D_P3_WEIGHT_ONE));
+				fullFadeWeight = _mm_min_epi16(fullFadeWeight, _mm_set1_epi16(LAND_WEIGHT_ONE));
 			}
 		}
 		DRAW_VERTICES(APPLY_FOG)
@@ -853,11 +941,9 @@ bool32_t __fastcall LH3DP3::DrawLandBlock(LandBlock* block)
 		{
 			// Draw the low-resolution texture again over the high one, fading it in across the line of g_texture_lod.
 			LH3DRender::SetMaterial(block->LowRes->Material, 0);
-			Vertex3D* t = LH3DTech::g_cache_t_points;
-			__m128    width = _mm_set_ps1(LH3DIsland::g_texture_lod.Width);
-			__m128    r = _mm_rcp_ps(width);
-			r = _mm_sub_ps(_mm_add_ps(r, r), _mm_mul_ps(_mm_mul_ps(width, r), r));
-			__m128        alphaScale = _mm_mul_ps(r, kByteScale);
+			Vertex3D*     t = LH3DTech::g_cache_t_points;
+			__m128        width = _mm_set_ps1(LH3DIsland::g_texture_lod.Width);
+			__m128        alphaScale = _mm_mul_ps(Reciprocal(width), kByteScale);
 			__m128        uOffset = _mm_add_ps(_mm_set_ps1(block->LowResU), kLowResInset);
 			__m128        vOffset = _mm_add_ps(_mm_set_ps1(block->LowResV), kLowResInset);
 			static __m128 kBlockSize = _mm_set_ps1(LAND_MESH_LOD_0_CELLS * MAP_COORDS_METRES_PER_CELL);
@@ -868,7 +954,7 @@ bool32_t __fastcall LH3DP3::DrawLandBlock(LandBlock* block)
 			__m128        normalX = _mm_set_ps1(LH3DIsland::g_texture_lod.Normal.x);
 			__m128        normalZ = _mm_set_ps1(LH3DIsland::g_texture_lod.Normal.z);
 			__m128        limit = _mm_set_ps1(LH3DIsland::g_texture_lod.HalfWidth);
-			__m128        negLimit = _mm_xor_ps(limit, _mm_set_ps1(-0.0f));
+			__m128        negLimit = Negate(limit);
 			for (int i = 0; i < LH3DTech::g_points_count; i += 4)
 			{
 				__m128 uv01 = _mm_loadl_pi(_mm_setzero_ps(), (__m64*)&t[0].uv);
@@ -914,11 +1000,9 @@ bool32_t __fastcall LH3DP3::DrawLandBlock(LandBlock* block)
 		if (block->DrawSmallBump)
 		{
 			LH3DRender::SetMaterial(LH3DIsland::g_bump_material, 0);
-			Vertex3D* t = LH3DTech::g_cache_t_points;
-			__m128    width = _mm_set_ps1(LH3DIsland::g_sbump_lod.Width);
-			__m128    r = _mm_rcp_ps(width);
-			r = _mm_sub_ps(_mm_add_ps(r, r), _mm_mul_ps(_mm_mul_ps(width, r), r));
-			__m128        alphaScale = _mm_mul_ps(r, kByteScale);
+			Vertex3D*     t = LH3DTech::g_cache_t_points;
+			__m128        width = _mm_set_ps1(LH3DIsland::g_sbump_lod.Width);
+			__m128        alphaScale = _mm_mul_ps(Reciprocal(width), kByteScale);
 			__m128        uOffset = _mm_set_ps1(block->LowResU);
 			__m128        vOffset = _mm_set_ps1(block->LowResV);
 			static __m128 kBlockSize = _mm_set_ps1(LAND_MESH_LOD_0_CELLS * MAP_COORDS_METRES_PER_CELL);
@@ -929,7 +1013,7 @@ bool32_t __fastcall LH3DP3::DrawLandBlock(LandBlock* block)
 			__m128        normalX = _mm_set_ps1(LH3DIsland::g_sbump_lod.Normal.x);
 			__m128        normalZ = _mm_set_ps1(LH3DIsland::g_sbump_lod.Normal.z);
 			__m128        limit = _mm_set_ps1(LH3DIsland::g_sbump_lod.HalfWidth);
-			__m128        negLimit = _mm_xor_ps(limit, _mm_set_ps1(-0.0f));
+			__m128        negLimit = Negate(limit);
 			__m128        zero = _mm_setzero_ps();
 			if (block->TextureLod == LAND_TEXTURE_LOD_BLEND || block->TextureLod == LAND_TEXTURE_LOD_LOW)
 			{
@@ -1151,22 +1235,6 @@ void __fastcall LH3DP3::ClipTriangle(uint16_t v0, uint16_t v1, uint16_t v2, uint
 	}
 }
 
-// Blends the red/blue and green bytes of each colour in a towards b by weight / 256, one word per channel.
-#define LERP_COLOR(result, a, b, weight)                                                                               \
-	{                                                                                                                  \
-		__m128i mask_rb = _mm_set1_epi32(COLOR_RED_BLUE);                                                              \
-		__m128i a_rb = _mm_and_si128(a, mask_rb);                                                                      \
-		__m128i b_rb = _mm_and_si128(b, mask_rb);                                                                      \
-		__m128i mask_g = _mm_set1_epi32(COLOR_CHANNEL_MAX);                                                            \
-		__m128i a_g = _mm_and_si128(_mm_srli_epi16(a, 8), mask_g);                                                     \
-		__m128i b_g = _mm_and_si128(_mm_srli_epi16(b, 8), mask_g);                                                     \
-		__m128i rb = _mm_and_si128(                                                                                    \
-			_mm_add_epi16(_mm_srai_epi16(_mm_mullo_epi16(_mm_subs_epi16(b_rb, a_rb), weight), 8), a_rb), mask_rb);     \
-		__m128i g = _mm_slli_epi16(                                                                                    \
-			_mm_add_epi16(_mm_srai_epi16(_mm_mullo_epi16(_mm_subs_epi16(b_g, a_g), weight), 8), a_g), 8);              \
-		result = _mm_or_si128(rb, g);                                                                                  \
-	}
-
 // Loads the colour and light of a cell's four corners: a holds the colour and light of the corner and of its
 // neighbour along x, b the same one cell further along z.
 #define GATHER_CELL_CORNERS(a, b, cell)                                                                                \
@@ -1191,20 +1259,6 @@ void __fastcall LH3DP3::ClipTriangle(uint16_t v0, uint16_t v1, uint16_t v2, uint
 		b = _mm_unpacklo_epi64(_mm_unpacklo_epi32(b0, b1), _mm_unpacklo_epi32(b2, b3));                                \
 	}
 
-// Bilinear blend of the four cell corners: the colour comes out in lane 2, the specular in lane 0.
-#define BLEND_CELL_CORNERS(color, specular, a, b, weight_x, weight_z)                                                  \
-	{                                                                                                                  \
-		__m128i r;                                                                                                     \
-		weight_z = _mm_or_si128(weight_z, _mm_slli_epi32(weight_z, 16));                                               \
-		LERP_COLOR(r, a, b, weight_z);                                                                                 \
-		__m128i s = _mm_shuffle_epi32(r, 0xf5);                                                                        \
-		weight_x = _mm_or_si128(weight_x, _mm_slli_epi32(weight_x, 16));                                               \
-		LERP_COLOR(r, r, s, weight_x);                                                                                 \
-		r = _mm_or_si128(r, _mm_set1_epi32(COLOR_ALPHA));                                                              \
-		*specular = _mm_cvtsi128_si32(r);                                                                              \
-		*color = _mm_cvtsi128_si32(_mm_unpackhi_epi64(r, r));                                                          \
-	}
-
 void __fastcall LH3DP3::GetColorAndSpecular(const LHPoint* pos, unsigned long* color, unsigned long* specular)
 {
 	long      x = (long)(pos->x * 0.1f);
@@ -1225,7 +1279,7 @@ void __fastcall LH3DP3::GetColorAndSpecular(const LHPoint* pos, unsigned long* c
 	__m128i weights = _mm_cvttps_epi32(_mm_mul_ps(cells, _mm_set_ps1(256.0f)));
 	__m128i weight_z = _mm_shuffle_epi32(weights, 0xaa);
 	__m128i weight_x = _mm_shuffle_epi32(weights, 0x00);
-	BLEND_CELL_CORNERS(color, specular, a, b, weight_x, weight_z);
+	BlendCellCorners(color, specular, a, b, weight_x, weight_z);
 }
 
 void __fastcall LH3DP3::GetColorAndSpecular(const LH3DMapCoords& coords, unsigned long* color, unsigned long* specular)
@@ -1244,7 +1298,7 @@ void __fastcall LH3DP3::GetColorAndSpecular(const LH3DMapCoords& coords, unsigne
 	GATHER_CELL_CORNERS(a, b, cell);
 	__m128i weight_z = _mm_shuffle_epi32(_mm_cvtsi32_si128(z >> 8), 0);
 	__m128i weight_x = _mm_shuffle_epi32(_mm_cvtsi32_si128(x >> 8), 0);
-	BLEND_CELL_CORNERS(color, specular, a, b, weight_x, weight_z);
+	BlendCellCorners(color, specular, a, b, weight_x, weight_z);
 }
 
 // Keeps the first n lanes of a vector, for a last block of fewer than four vertices.
@@ -1252,18 +1306,6 @@ void __fastcall LH3DP3::GetColorAndSpecular(const LH3DMapCoords& coords, unsigne
 static const LH3DP3Mask kKeepLanes[5] = {
 	{{0, 0, 0, 0}}, {{-1, 0, 0, 0}}, {{-1, -1, 0, 0}}, {{-1, -1, -1, 0}}, {{-1, -1, -1, -1}},
 };
-
-// Single lanes, for gathering the components of packed points.
-// BW1W120 00fc0b20
-static const LH3DP3Mask kMask0 = {{-1, 0, 0, 0}};
-// BW1W120 00fc0ae0
-static const LH3DP3Mask kMask1 = {{0, -1, 0, 0}};
-// BW1W120 00fc0ac0
-static const LH3DP3Mask kMask2 = {{0, 0, -1, 0}};
-// BW1W120 00fc0aa0
-static const LH3DP3Mask kMask3 = {{0, 0, 0, -1}};
-// BW1W120 00fc0a80
-static const LH3DP3Mask kMask03 = {{-1, 0, 0, -1}};
 
 // Loads the positions and texture coordinates of four consecutive vertices, one component per vector. The
 // vertices are only 4-byte aligned, so either the even or the odd pairs of floats can be loaded 8 bytes at a time.
@@ -1313,143 +1355,154 @@ static const LH3DP3Mask kMask03 = {{-1, 0, 0, -1}};
 		}                                                                                                              \
 	}
 
-// As LOAD_VERTICES, with the normals. In the odd case the normal z of each vertex shares a pair with the x of the
-// next one, so the last one is loaded on its own.
-#define LOAD_VERTICES_NORMALS(x, y, z, u, v, nx, ny, nz, vertex)                                                       \
-	{                                                                                                                  \
-		const float* p = (const float*)(vertex);                                                                       \
-		__m128       t0, t1, t2, t3, t4, t5, t6, t7;                                                                   \
-		if (((int)p & 7) == 0)                                                                                         \
-		{                                                                                                              \
-			t0 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 0));                                                \
-			t1 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 2));                                                \
-			t2 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 4));                                                \
-			t3 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 6));                                                \
-			t0 = _mm_loadh_pi(t0, (const __m64*)(p + 8));                                                              \
-			t1 = _mm_loadh_pi(t1, (const __m64*)(p + 10));                                                             \
-			t2 = _mm_loadh_pi(t2, (const __m64*)(p + 12));                                                             \
-			t3 = _mm_loadh_pi(t3, (const __m64*)(p + 14));                                                             \
-			t4 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 16));                                               \
-			t5 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 18));                                               \
-			t6 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 20));                                               \
-			t7 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 22));                                               \
-			t4 = _mm_loadh_pi(t4, (const __m64*)(p + 24));                                                             \
-			t5 = _mm_loadh_pi(t5, (const __m64*)(p + 26));                                                             \
-			t6 = _mm_loadh_pi(t6, (const __m64*)(p + 28));                                                             \
-			t7 = _mm_loadh_pi(t7, (const __m64*)(p + 30));                                                             \
-			x = _mm_shuffle_ps(t0, t4, 0x88);                                                                          \
-			y = _mm_shuffle_ps(t0, t4, 0xdd);                                                                          \
-			z = _mm_shuffle_ps(t1, t5, 0x88);                                                                          \
-			u = _mm_shuffle_ps(t1, t5, 0xdd);                                                                          \
-			v = _mm_shuffle_ps(t2, t6, 0x88);                                                                          \
-			nx = _mm_shuffle_ps(t2, t6, 0xdd);                                                                         \
-			ny = _mm_shuffle_ps(t3, t7, 0x88);                                                                         \
-			nz = _mm_shuffle_ps(t3, t7, 0xdd);                                                                         \
-		}                                                                                                              \
-		else                                                                                                           \
-		{                                                                                                              \
-			t0 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p - 1));                                                \
-			t1 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 1));                                                \
-			t2 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 3));                                                \
-			t3 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 5));                                                \
-			t0 = _mm_loadh_pi(t0, (const __m64*)(p + 7));                                                              \
-			t1 = _mm_loadh_pi(t1, (const __m64*)(p + 9));                                                              \
-			t2 = _mm_loadh_pi(t2, (const __m64*)(p + 11));                                                             \
-			t3 = _mm_loadh_pi(t3, (const __m64*)(p + 13));                                                             \
-			t4 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 15));                                               \
-			t5 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 17));                                               \
-			t6 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 19));                                               \
-			t7 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 21));                                               \
-			t4 = _mm_loadh_pi(t4, (const __m64*)(p + 23));                                                             \
-			t5 = _mm_loadh_pi(t5, (const __m64*)(p + 25));                                                             \
-			t6 = _mm_loadh_pi(t6, (const __m64*)(p + 27));                                                             \
-			t7 = _mm_loadh_pi(t7, (const __m64*)(p + 29));                                                             \
-			x = _mm_shuffle_ps(t0, t4, 0xdd);                                                                          \
-			nz = _mm_shuffle_ps(_mm_or_ps(_mm_andnot_ps(_mm_load_ss(kMask0.f), t0), _mm_load_ss(p + 31)), t4, 0x88);   \
-			y = _mm_shuffle_ps(t1, t5, 0x88);                                                                          \
-			z = _mm_shuffle_ps(t1, t5, 0xdd);                                                                          \
-			u = _mm_shuffle_ps(t2, t6, 0x88);                                                                          \
-			v = _mm_shuffle_ps(t2, t6, 0xdd);                                                                          \
-			nx = _mm_shuffle_ps(t3, t7, 0x88);                                                                         \
-			ny = _mm_shuffle_ps(t3, t7, 0xdd);                                                                         \
-			nz = _mm_shuffle_ps(nz, nz, 0x27);                                                                         \
-		}                                                                                                              \
-	}
+inline void LoadPoints(__m128& x, __m128& y, __m128& z, const float* points)
+{
+	static const LH3DP3Mask kMask03 = {{-1, 0, 0, -1}};
+	static const LH3DP3Mask kMask3 = {{0, 0, 0, -1}};
+	static const LH3DP3Mask kMask2 = {{0, 0, -1, 0}};
+	static const LH3DP3Mask kMask1 = {{0, -1, 0, 0}};
+	static const LH3DP3Mask kMask0 = {{-1, 0, 0, 0}};
 
-// Loads four consecutive points, one component per vector, by masking each component out of the aligned blocks
-// that hold the twelve floats.
-#define LOAD_POINTS(x, y, z, points)                                                                                   \
-	{                                                                                                                  \
-		const float* p = (const float*)(points);                                                                       \
-		const __m128 mask03 = _mm_load_ps(kMask03.f);                                                                  \
-		const __m128 mask3 = _mm_load_ps(kMask3.f);                                                                    \
-		const __m128 mask2 = _mm_load_ps(kMask2.f);                                                                    \
-		const __m128 mask1 = _mm_load_ps(kMask1.f);                                                                    \
-		const __m128 mask0 = _mm_load_ss(kMask0.f);                                                                    \
-		switch ((int)p & 0xf)                                                                                          \
-		{                                                                                                              \
-		case 0:                                                                                                        \
-			x = _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_load_ps(p), mask03), _mm_and_ps(_mm_load_ps(p + 4), mask2)),        \
-			              _mm_and_ps(_mm_load_ps(p + 8), mask1));                                                      \
-			y = _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_load_ps(p), mask1), _mm_and_ps(_mm_load_ps(p + 4), mask03)),        \
-			              _mm_and_ps(_mm_load_ps(p + 8), mask2));                                                      \
-			z = _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_load_ps(p), mask2), _mm_and_ps(_mm_load_ps(p + 4), mask1)),         \
-			              _mm_and_ps(_mm_load_ps(p + 8), mask03));                                                     \
-			x = _mm_shuffle_ps(x, x, 0x6c);                                                                            \
-			y = _mm_shuffle_ps(y, y, 0xb1);                                                                            \
-			z = _mm_shuffle_ps(z, z, 0xc6);                                                                            \
-			break;                                                                                                     \
-		case 4:                                                                                                        \
-			x = _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_load_ps(p - 1), mask1), _mm_and_ps(_mm_load_ps(p + 3), mask03)),    \
-			              _mm_and_ps(_mm_load_ps(p + 7), mask2));                                                      \
-			y = _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_load_ps(p - 1), mask2), _mm_and_ps(_mm_load_ps(p + 3), mask1)),     \
-			              _mm_and_ps(_mm_load_ps(p + 7), mask03));                                                     \
-			z = _mm_or_ps(_mm_load_ss(p + 11), _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_load_ps(p - 1), mask3),              \
-			                                                       _mm_and_ps(_mm_load_ps(p + 3), mask2)),             \
-			                                             _mm_and_ps(_mm_load_ps(p + 7), mask1)));                      \
-			x = _mm_shuffle_ps(x, x, 0xb1);                                                                            \
-			y = _mm_shuffle_ps(y, y, 0xc6);                                                                            \
-			z = _mm_shuffle_ps(z, z, 0x1b);                                                                            \
-			break;                                                                                                     \
-		case 8: {                                                                                                      \
-			__m128 e = _mm_loadl_pi(_mm_loadh_pi(_mm_setzero_ps(), (const __m64*)(p - 2)), (const __m64*)(p + 10));    \
-			x = _mm_or_ps(_mm_or_ps(_mm_and_ps(e, mask2), _mm_and_ps(_mm_load_ps(p + 2), mask1)),                      \
-			              _mm_and_ps(_mm_load_ps(p + 6), mask03));                                                     \
-			y = _mm_or_ps(_mm_or_ps(_mm_and_ps(e, mask03), _mm_and_ps(_mm_load_ps(p + 2), mask2)),                     \
-			              _mm_and_ps(_mm_load_ps(p + 6), mask1));                                                      \
-			z = _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_load_ps(p + 2), mask03), _mm_and_ps(_mm_load_ps(p + 6), mask2)),    \
-			              _mm_and_ps(e, mask1));                                                                       \
-			x = _mm_shuffle_ps(x, x, 0xc6);                                                                            \
-			y = _mm_shuffle_ps(y, y, 0x1b);                                                                            \
-			z = _mm_shuffle_ps(z, z, 0x6c);                                                                            \
-			break;                                                                                                     \
-		}                                                                                                              \
-		case 12:                                                                                                       \
-			x = _mm_or_ps(                                                                                             \
-				_mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_load_ps(p - 3), mask3), _mm_and_ps(_mm_load_ps(p + 1), mask2)),     \
-			              _mm_and_ps(_mm_load_ps(p + 5), mask1)),                                                      \
-				_mm_and_ps(mask0, _mm_load_ps(p + 9)));                                                                \
-			y = _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_load_ps(p + 1), mask03), _mm_and_ps(_mm_load_ps(p + 5), mask2)),    \
-			              _mm_and_ps(_mm_load_ps(p + 9), mask1));                                                      \
-			z = _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_load_ps(p + 1), mask1), _mm_and_ps(_mm_load_ps(p + 5), mask03)),    \
-			              _mm_and_ps(_mm_load_ps(p + 9), mask2));                                                      \
-			x = _mm_shuffle_ps(x, x, 0x1b);                                                                            \
-			y = _mm_shuffle_ps(y, y, 0x6c);                                                                            \
-			z = _mm_shuffle_ps(z, z, 0xb1);                                                                            \
-			break;                                                                                                     \
-		default:                                                                                                       \
-			x = _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_loadu_ps(p), mask03), _mm_and_ps(_mm_loadu_ps(p + 4), mask2)),      \
-			              _mm_and_ps(_mm_loadu_ps(p + 8), mask1));                                                     \
-			y = _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_loadu_ps(p), mask1), _mm_and_ps(_mm_loadu_ps(p + 4), mask03)),      \
-			              _mm_and_ps(_mm_loadu_ps(p + 8), mask2));                                                     \
-			z = _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_loadu_ps(p), mask2), _mm_and_ps(_mm_loadu_ps(p + 4), mask1)),       \
-			              _mm_and_ps(_mm_loadu_ps(p + 8), mask03));                                                    \
-			x = _mm_shuffle_ps(x, x, 0x6c);                                                                            \
-			y = _mm_shuffle_ps(y, y, 0xb1);                                                                            \
-			z = _mm_shuffle_ps(z, z, 0xc6);                                                                            \
-			break;                                                                                                     \
-		}                                                                                                              \
+	// Each component is masked out of the aligned blocks that hold the twelve floats.
+	const __m128 mask03 = _mm_load_ps(kMask03.f);
+	const __m128 mask3 = _mm_load_ps(kMask3.f);
+	const __m128 mask2 = _mm_load_ps(kMask2.f);
+	const __m128 mask1 = _mm_load_ps(kMask1.f);
+	const __m128 mask0 = _mm_load_ss(kMask0.f);
+	switch ((int)points & 0xf)
+	{
+	case 0:
+		x = _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_load_ps(points), mask03), _mm_and_ps(_mm_load_ps(points + 4), mask2)),
+		              _mm_and_ps(_mm_load_ps(points + 8), mask1));
+		y = _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_load_ps(points), mask1), _mm_and_ps(_mm_load_ps(points + 4), mask03)),
+		              _mm_and_ps(_mm_load_ps(points + 8), mask2));
+		z = _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_load_ps(points), mask2), _mm_and_ps(_mm_load_ps(points + 4), mask1)),
+		              _mm_and_ps(_mm_load_ps(points + 8), mask03));
+		x = _mm_shuffle_ps(x, x, 0x6c);
+		y = _mm_shuffle_ps(y, y, 0xb1);
+		z = _mm_shuffle_ps(z, z, 0xc6);
+		break;
+	case 4:
+		x = _mm_or_ps(
+			_mm_or_ps(_mm_and_ps(_mm_load_ps(points - 1), mask1), _mm_and_ps(_mm_load_ps(points + 3), mask03)),
+			_mm_and_ps(_mm_load_ps(points + 7), mask2));
+		y = _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_load_ps(points - 1), mask2), _mm_and_ps(_mm_load_ps(points + 3), mask1)),
+		              _mm_and_ps(_mm_load_ps(points + 7), mask03));
+		z = _mm_or_ps(_mm_load_ss(points + 11), _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_load_ps(points - 1), mask3),
+		                                                            _mm_and_ps(_mm_load_ps(points + 3), mask2)),
+		                                                  _mm_and_ps(_mm_load_ps(points + 7), mask1)));
+		x = _mm_shuffle_ps(x, x, 0xb1);
+		y = _mm_shuffle_ps(y, y, 0xc6);
+		z = _mm_shuffle_ps(z, z, 0x1b);
+		break;
+	case 8: {
+		__m128 e =
+			_mm_loadl_pi(_mm_loadh_pi(_mm_setzero_ps(), (const __m64*)(points - 2)), (const __m64*)(points + 10));
+		x = _mm_or_ps(_mm_or_ps(_mm_and_ps(e, mask2), _mm_and_ps(_mm_load_ps(points + 2), mask1)),
+		              _mm_and_ps(_mm_load_ps(points + 6), mask03));
+		y = _mm_or_ps(_mm_or_ps(_mm_and_ps(e, mask03), _mm_and_ps(_mm_load_ps(points + 2), mask2)),
+		              _mm_and_ps(_mm_load_ps(points + 6), mask1));
+		z = _mm_or_ps(
+			_mm_or_ps(_mm_and_ps(_mm_load_ps(points + 2), mask03), _mm_and_ps(_mm_load_ps(points + 6), mask2)),
+			_mm_and_ps(e, mask1));
+		x = _mm_shuffle_ps(x, x, 0xc6);
+		y = _mm_shuffle_ps(y, y, 0x1b);
+		z = _mm_shuffle_ps(z, z, 0x6c);
+		break;
 	}
+	case 12:
+		x = _mm_or_ps(
+			_mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_load_ps(points - 3), mask3), _mm_and_ps(_mm_load_ps(points + 1), mask2)),
+		              _mm_and_ps(_mm_load_ps(points + 5), mask1)),
+			_mm_and_ps(mask0, _mm_load_ps(points + 9)));
+		y = _mm_or_ps(
+			_mm_or_ps(_mm_and_ps(_mm_load_ps(points + 1), mask03), _mm_and_ps(_mm_load_ps(points + 5), mask2)),
+			_mm_and_ps(_mm_load_ps(points + 9), mask1));
+		z = _mm_or_ps(
+			_mm_or_ps(_mm_and_ps(_mm_load_ps(points + 1), mask1), _mm_and_ps(_mm_load_ps(points + 5), mask03)),
+			_mm_and_ps(_mm_load_ps(points + 9), mask2));
+		x = _mm_shuffle_ps(x, x, 0x1b);
+		y = _mm_shuffle_ps(y, y, 0x6c);
+		z = _mm_shuffle_ps(z, z, 0xb1);
+		break;
+	default:
+		x = _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_loadu_ps(points), mask03), _mm_and_ps(_mm_loadu_ps(points + 4), mask2)),
+		              _mm_and_ps(_mm_loadu_ps(points + 8), mask1));
+		y = _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_loadu_ps(points), mask1), _mm_and_ps(_mm_loadu_ps(points + 4), mask03)),
+		              _mm_and_ps(_mm_loadu_ps(points + 8), mask2));
+		z = _mm_or_ps(_mm_or_ps(_mm_and_ps(_mm_loadu_ps(points), mask2), _mm_and_ps(_mm_loadu_ps(points + 4), mask1)),
+		              _mm_and_ps(_mm_loadu_ps(points + 8), mask03));
+		x = _mm_shuffle_ps(x, x, 0x6c);
+		y = _mm_shuffle_ps(y, y, 0xb1);
+		z = _mm_shuffle_ps(z, z, 0xc6);
+		break;
+	}
+}
+
+inline void LoadVerticesNormals(__m128& x, __m128& y, __m128& z, __m128& u, __m128& v, __m128& nx, __m128& ny,
+                                __m128& nz, const LH3DVertex* vertex)
+{
+	static const LH3DP3Mask kMask0 = {{-1, 0, 0, 0}};
+
+	const float* p = (const float*)vertex;
+	__m128       t0, t1, t2, t3, t4, t5, t6, t7;
+	if (((int)p & 7) == 0)
+	{
+		t0 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 0));
+		t1 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 2));
+		t2 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 4));
+		t3 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 6));
+		t0 = _mm_loadh_pi(t0, (const __m64*)(p + 8));
+		t1 = _mm_loadh_pi(t1, (const __m64*)(p + 10));
+		t2 = _mm_loadh_pi(t2, (const __m64*)(p + 12));
+		t3 = _mm_loadh_pi(t3, (const __m64*)(p + 14));
+		t4 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 16));
+		t5 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 18));
+		t6 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 20));
+		t7 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 22));
+		t4 = _mm_loadh_pi(t4, (const __m64*)(p + 24));
+		t5 = _mm_loadh_pi(t5, (const __m64*)(p + 26));
+		t6 = _mm_loadh_pi(t6, (const __m64*)(p + 28));
+		t7 = _mm_loadh_pi(t7, (const __m64*)(p + 30));
+		x = _mm_shuffle_ps(t0, t4, 0x88);
+		y = _mm_shuffle_ps(t0, t4, 0xdd);
+		z = _mm_shuffle_ps(t1, t5, 0x88);
+		u = _mm_shuffle_ps(t1, t5, 0xdd);
+		v = _mm_shuffle_ps(t2, t6, 0x88);
+		nx = _mm_shuffle_ps(t2, t6, 0xdd);
+		ny = _mm_shuffle_ps(t3, t7, 0x88);
+		nz = _mm_shuffle_ps(t3, t7, 0xdd);
+	}
+	else
+	{
+		// The normal z of each vertex shares a pair with the x of the next one, so the last one is loaded on its own.
+		t0 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p - 1));
+		t1 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 1));
+		t2 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 3));
+		t3 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 5));
+		t0 = _mm_loadh_pi(t0, (const __m64*)(p + 7));
+		t1 = _mm_loadh_pi(t1, (const __m64*)(p + 9));
+		t2 = _mm_loadh_pi(t2, (const __m64*)(p + 11));
+		t3 = _mm_loadh_pi(t3, (const __m64*)(p + 13));
+		t4 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 15));
+		t5 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 17));
+		t6 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 19));
+		t7 = _mm_loadl_pi(_mm_setzero_ps(), (const __m64*)(p + 21));
+		t4 = _mm_loadh_pi(t4, (const __m64*)(p + 23));
+		t5 = _mm_loadh_pi(t5, (const __m64*)(p + 25));
+		t6 = _mm_loadh_pi(t6, (const __m64*)(p + 27));
+		t7 = _mm_loadh_pi(t7, (const __m64*)(p + 29));
+		x = _mm_shuffle_ps(t0, t4, 0xdd);
+		nz = _mm_shuffle_ps(_mm_or_ps(_mm_andnot_ps(_mm_load_ss(kMask0.f), t0), _mm_load_ss(p + 31)), t4, 0x88);
+		y = _mm_shuffle_ps(t1, t5, 0x88);
+		z = _mm_shuffle_ps(t1, t5, 0xdd);
+		u = _mm_shuffle_ps(t2, t6, 0x88);
+		v = _mm_shuffle_ps(t2, t6, 0xdd);
+		nx = _mm_shuffle_ps(t3, t7, 0x88);
+		ny = _mm_shuffle_ps(t3, t7, 0xdd);
+		nz = _mm_shuffle_ps(nz, nz, 0x27);
+	}
+}
 
 // The sun in the space of a bone: the clipping-space sun through the inverse of the bone matrix, normalised and
 // splatted into lightX..lightZ.
@@ -1457,7 +1510,7 @@ static const LH3DP3Mask kMask03 = {{-1, 0, 0, -1}};
 	LHPoint  sun;                                                                                                      \
 	LHMatrix inverse;                                                                                                  \
 	inverse.SetInverse(*(matrix));                                                                                     \
-	sun = inverse * LH3DTech::GetClippingSun();                                                                        \
+	inverse.TransformPoint(sun, LH3DTech::GetClippingSun());                                                           \
 	__m128 sunX = _mm_load_ss(&sun.x);                                                                                 \
 	__m128 sunY = _mm_load_ss(&sun.y);                                                                                 \
 	__m128 sunZ = _mm_load_ss(&sun.z);                                                                                 \
@@ -1478,24 +1531,6 @@ static const LH3DP3Mask kMask03 = {{-1, 0, 0, -1}};
 		sw = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(x, m13), _mm_mul_ps(y, m23)), _mm_mul_ps(z, m33)), m43);      \
 	}
 
-// Computes the clip codes of four vertices and projects the ones that are inside the frustum: sx and sy become
-// screen coordinates, sw the rhw and sz the screen depth. The others keep their clipping space coordinates for
-// LH3DP3::ClipTriangle.
-#define CLIP_AND_PROJECT(codes, sx, sy, sz, sw)                                                                        \
-	{                                                                                                                  \
-		CLIP_CODES(codes, sx, sy, sw)                                                                                  \
-		__m128 inside = _mm_cmpeq_ps(codes, zero);                                                                     \
-		if (_mm_movemask_ps(inside))                                                                                   \
-		{                                                                                                              \
-			__m128 px, py, rhw;                                                                                        \
-			PROJECT_VERTICES(px, py, rhw, sx, sy, sw);                                                                 \
-			sz = _mm_sub_ps(kOne, rhw);                                                                                \
-			sx = _mm_or_ps(_mm_andnot_ps(inside, sx), _mm_and_ps(px, inside));                                         \
-			sy = _mm_or_ps(_mm_andnot_ps(inside, sy), _mm_and_ps(py, inside));                                         \
-			sw = _mm_or_ps(_mm_andnot_ps(inside, sw), _mm_and_ps(rhw, inside));                                        \
-		}                                                                                                              \
-	}
-
 // Modulates the mesh colour by the light falling on four vertices: the cosine to the light, mapped onto
 // MIN_LIGHT..255.
 #define LIGHT_VERTICES(lit, nx, ny, nz)                                                                                \
@@ -1503,10 +1538,7 @@ static const LH3DP3Mask kMask03 = {{-1, 0, 0, -1}};
 		__m128 light = _mm_add_ps(_mm_add_ps(_mm_mul_ps(nx, lightX), _mm_mul_ps(ny, lightY)), _mm_mul_ps(nz, lightZ)); \
 		light = _mm_and_ps(light, _mm_cmple_ps(zero, light));                                                          \
 		light = _mm_mul_ps(_mm_add_ps(_mm_mul_ps(light, kLightRange), kMinLight), kByteScale);                         \
-		__m128i intensity = _mm_cvtps_epi32(light);                                                                    \
-		intensity = _mm_or_si128(intensity, _mm_slli_epi32(intensity, 16));                                            \
-		intensity = _mm_min_epi16(intensity, _mm_set1_epi16(LH3D_P3_WEIGHT_ONE));                                      \
-		SCALE_COLOR(lit, color, intensity);                                                                            \
+		lit = LightColor(color, light);                                                                                \
 	}
 
 // The light scales the colour from MIN_LIGHT / 255 in the shade to 1 facing it.
@@ -1686,8 +1718,8 @@ void __fastcall LH3DP3::DrawPrimitive1(LH3DPrimitive* primitive)
 			do
 			{
 				__m128 x, y, z, u, v, nx, ny, nz, tx, ty, tz;
-				LOAD_VERTICES_NORMALS(x, y, z, u, v, nx, ny, nz, vertex);
-				LOAD_POINTS(tx, ty, tz, translate);
+				LoadVerticesNormals(x, y, z, u, v, nx, ny, nz, vertex);
+				LoadPoints(tx, ty, tz, translate);
 				int  remaining = primitive->NumVertices - i;
 				bool full = remaining >= 4;
 				if (!full)
@@ -1732,7 +1764,7 @@ void __fastcall LH3DP3::DrawPrimitive1(LH3DPrimitive* primitive)
 			do
 			{
 				__m128 x, y, z, u, v, nx, ny, nz;
-				LOAD_VERTICES_NORMALS(x, y, z, u, v, nx, ny, nz, vertex);
+				LoadVerticesNormals(x, y, z, u, v, nx, ny, nz, vertex);
 				__m128 ty = _mm_set_ps1(*LH3DPrimitive::g_vertical_translate_vertices);
 				int    remaining = primitive->NumVertices - i;
 				bool   full = remaining >= 4;
@@ -1813,7 +1845,7 @@ void __fastcall LH3DP3::DrawPrimitive2(LH3DPrimitive* primitive)
 					do
 					{
 						__m128 x, y, z, u, v, nx, ny, nz;
-						LOAD_VERTICES_NORMALS(x, y, z, u, v, nx, ny, nz, vertex);
+						LoadVerticesNormals(x, y, z, u, v, nx, ny, nz, vertex);
 						int  remaining = end - j;
 						bool full = remaining >= 4;
 						if (!full)
@@ -1858,7 +1890,7 @@ void __fastcall LH3DP3::DrawPrimitive2(LH3DPrimitive* primitive)
 			do
 			{
 				__m128 x, y, z, u, v, nx, ny, nz;
-				LOAD_VERTICES_NORMALS(x, y, z, u, v, nx, ny, nz, vertex);
+				LoadVerticesNormals(x, y, z, u, v, nx, ny, nz, vertex);
 				int remaining = primitive->NumVertices - i;
 				if (remaining < 4)
 				{
@@ -1927,7 +1959,7 @@ void __fastcall LH3DP3::DrawPrimitive3(LH3DPrimitive* primitive)
 				{
 					{
 						__m128 x, y, z, u, v, nx, ny, nz;
-						LOAD_VERTICES_NORMALS(x, y, z, u, v, nx, ny, nz, vertex);
+						LoadVerticesNormals(x, y, z, u, v, nx, ny, nz, vertex);
 						int  remaining = end - j;
 						bool full = remaining >= 4;
 						if (!full)
@@ -1943,7 +1975,7 @@ void __fastcall LH3DP3::DrawPrimitive3(LH3DPrimitive* primitive)
 						__m128 sx, sy, sw;
 						TRANSFORM_VERTICES(sx, sy, sw, x, y, z);
 						__m128 px, py, rhw;
-						PROJECT_VERTICES(px, py, rhw, sx, sy, sw);
+						PROJECT_VERTICES(px, py, rhw, sx, sy, Reciprocal(sw));
 						__m128  sz = _mm_sub_ps(kOne, rhw);
 						__m128i lit;
 						LIGHT_VERTICES(lit, nx, ny, nz);
@@ -1967,7 +1999,7 @@ void __fastcall LH3DP3::DrawPrimitive3(LH3DPrimitive* primitive)
 		{
 			{
 				__m128 x, y, z, u, v, nx, ny, nz;
-				LOAD_VERTICES_NORMALS(x, y, z, u, v, nx, ny, nz, vertex);
+				LoadVerticesNormals(x, y, z, u, v, nx, ny, nz, vertex);
 				int remaining = primitive->NumVertices - i;
 				if (remaining < 4)
 				{
@@ -1982,7 +2014,7 @@ void __fastcall LH3DP3::DrawPrimitive3(LH3DPrimitive* primitive)
 				__m128 sx, sy, sw;
 				TRANSFORM_VERTICES(sx, sy, sw, x, y, z);
 				__m128 px, py, rhw;
-				PROJECT_VERTICES(px, py, rhw, sx, sy, sw);
+				PROJECT_VERTICES(px, py, rhw, sx, sy, Reciprocal(sw));
 				__m128  sz = _mm_sub_ps(kOne, rhw);
 				__m128i lit;
 				LIGHT_VERTICES(lit, nx, ny, nz);
@@ -2198,25 +2230,7 @@ void __fastcall LH3DP3::DrawSprite(LH3DSprite* sprite)
 	{
 		if (sprite->UseMaterial)
 		{
-			LH3DMaterial* material = sprite->material;
-			if (LH3DRender::g_b_do_update_material)
-			{
-				LH3DRender::g_current_active_material = material;
-				if (material)
-				{
-					LH3DMaterial::g_list_render_func[material->GetMode()].Func(material, 0);
-					if (LH3DRender::g_b_need_tilling || material->IsNeedTilling())
-					{
-						LH3DRender::SetD3DTillingOn(0);
-					}
-					else
-					{
-						LH3DRender::SetD3DTillingOff(0);
-					}
-					LH3DRender::SetRenderState(D3DRENDERSTATE_CULLMODE,
-					                           material->IsDoubleSided() ? D3DCULL_NONE : D3DCULL_CCW);
-				}
-			}
+			LH3DRender::SetMaterial(sprite->material, 0);
 		}
 		LH3DRender::DrawTriangle(LH3DTech::g_cache_t_points, LH3DTech::g_points_count, LH3DTech::g_list_indices,
 		                         LH3DTech::g_index_count);
@@ -2895,16 +2909,6 @@ void __fastcall LH3DP3::ProcessCell(uint16_t* dest, unsigned long pitch, unsigne
 		result = _mm_unpacklo_epi64(_mm_unpacklo_epi32(a0, a1), _mm_unpacklo_epi32(a2, a3));                           \
 	}
 
-// Divides each lane by 255 as (x * 0x80808081) >> 39, the even and odd lanes separately.
-#define DIV_255(result, x)                                                                                             \
-	{                                                                                                                  \
-		__m128i even = _mm_mul_epu32(_mm_set_epi32(0, 0x80808081, 0, 0x80808081), x);                                  \
-		__m128i odd = _mm_mul_epu32(_mm_srli_epi64(x, 32), _mm_set_epi32(0, 0x80808081, 0, 0x80808081));               \
-		even = _mm_srli_epi64(even, 39);                                                                               \
-		odd = _mm_and_si128(_mm_srli_epi32(odd, 7), _mm_set_epi32(-1, 0, -1, 0));                                      \
-		result = _mm_or_si128(even, odd);                                                                              \
-	}
-
 void __fastcall LH3DP3::BlendCountry(uint16_t* dest, unsigned long dest_pitch, uint16_t* src1, unsigned long src1_pitch,
                                      uint16_t* src2, unsigned long src2_pitch, uint16_t* src3, unsigned long src3_pitch)
 {
@@ -2966,10 +2970,10 @@ void __fastcall LH3DP3::BlendCountry(uint16_t* dest, unsigned long dest_pitch, u
 			sum3 = _mm_add_epi32(sum3, _mm_mullo_epi16(c2, _mm_and_si128(p2, mask3)));
 			sum3 = _mm_add_epi32(sum3, _mm_mullo_epi16(c3, _mm_and_si128(p3, mask3)));
 
-			DIV_255(sum0, sum0);
-			DIV_255(sum1, sum1);
-			DIV_255(sum2, sum2);
-			DIV_255(sum3, sum3);
+			sum0 = DivideBy255(sum0);
+			sum1 = DivideBy255(sum1);
+			sum2 = DivideBy255(sum2);
+			sum3 = DivideBy255(sum3);
 			sum0 = _mm_and_si128(sum0, mask0);
 			sum1 = _mm_and_si128(sum1, mask1);
 			sum2 = _mm_and_si128(sum2, mask2);
