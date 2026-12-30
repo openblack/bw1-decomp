@@ -1141,13 +1141,20 @@ void PetitNavire::PostDraw()
 		// BW1WCI 00c63684 BW1MCI119 01755878
 		static long DustSmokeStart = 1130;
 #else
+		// BW1W120 inlined BW1M119 inlined
 		static const long SmokeInterval = 200;
+		// BW1W120 inlined BW1M119 inlined
 		static const long SplashSmokeStart = 3900;
+		// BW1W120 inlined BW1M119 inlined
 		static const long SplashSmokeEnd = 6500;
+		// BW1W120 inlined BW1M119 inlined
 		static const long DustSmokeStart = 1130;
 #endif
+		// BW1W120 00bf2b1c BW1M119 01979334
 		static float SailorXOffsets[PETIT_NAVIRE_SAILOR_COUNT] = {5.2f, 5.3f, 5.5f, 5.0f, 5.0f};
-		static long  SailorFrameOffsets[PETIT_NAVIRE_SAILOR_COUNT] = {5, 500, 1500, 455, 2000};
+		// BW1W120 00bf2b30 BW1M119 01979348
+		static long SailorFrameOffsets[PETIT_NAVIRE_SAILOR_COUNT] = {5, 500, 1500, 455, 2000};
+		// BW1W120 00bf2b44 BW1M119 0197935c
 		static float SailorZOffsets[PETIT_NAVIRE_SAILOR_COUNT] = {1.0f, -0.7f, 0.0f, 0.4f, -0.2f};
 
 		LH_SamplePlayOptions options;
