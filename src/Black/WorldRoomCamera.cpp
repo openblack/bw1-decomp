@@ -174,10 +174,7 @@ void WorldRoomCamera::UpdateMain(InnerRoom* room, float delta_time, int button_s
 		}
 		if (ZoomProgress > 0.0f)
 		{
-			if (ZoomProgress > 1.0f)
-			{
-				ZoomProgress = 1.0f;
-			}
+			CLAMP(ZoomProgress, 0.0f, 1.0f);
 			float blend = (1.0 - cos(ZoomProgress * PI_F)) * 0.5;
 			current_pos += (ZoomPosition - current_pos) * blend;
 			CurrentFoc += (ZoomFocus - CurrentFoc) * blend;
@@ -347,10 +344,7 @@ void WorldRoomCamera::UpdateMain(InnerRoom* room, float delta_time, int button_s
 		ZoomScale.x = 0.0f;
 		if (ZoomProgress > 0.0f)
 		{
-			if (ZoomProgress > 1.0f)
-			{
-				ZoomProgress = 1.0f;
-			}
+			CLAMP(ZoomProgress, 0.0f, 1.0f);
 			float blend = (1.0 - cos(ZoomProgress * PI_F)) * 0.5;
 			current_pos += (ZoomPosition - current_pos) * blend;
 			CurrentFoc += (ZoomFocus - CurrentFoc) * blend;
