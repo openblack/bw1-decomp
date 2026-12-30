@@ -13,6 +13,7 @@
 #include <Lionhead/LH3DLib/development/LH3DMaterial.h> /* For struct LH3DMaterial */
 #include <Lionhead/LH3DLib/development/LH3DMath.h>     /* For TWO_PI */
 #include <Lionhead/LH3DLib/development/LH3DRender.h>   /* For struct LH3DRender */
+#include <Lionhead/LH3DLib/development/LH3DSprite.h>   /* For struct LH3DSprite */
 #include <Lionhead/LH3DLib/development/LH3DTech.h>     /* For struct LH3DTech */
 #include <Lionhead/LH3DLib/development/LH3DTexture.h>  /* For struct LH3DTexture */
 
@@ -24,7 +25,7 @@
 #include "Game.h"   /* For class GGame */
 #include "Player.h" /* For class GPlayer */
 
-// BW1W120 null BW1M119 null
+// BW1W130 00e219cc BW1M119 null
 static float ReciprocalLogHalf = 1.0f / (float)log(0.5);
 #endif
 
@@ -85,27 +86,23 @@ void SpinningSprite::Draw()
 		Fingers[P5_PINKY]->SetFrame(SPINNING_SPRITE_FINGER_FRAME_CLICKED);
 	if (!bP5ClickLevel[P5_PINKY])
 		Fingers[P5_PINKY]->SetFrame(SPINNING_SPRITE_FINGER_FRAME_RELEASED);
-	CameraPosition.x = LH3DTech::g_camera.pos.x;
-	CameraPosition.y = LH3DTech::g_camera.pos.y;
-	CameraPosition.z = LH3DTech::g_camera.pos.z;
-	CameraTarget.x = LH3DTech::g_camera.foc.x;
-	CameraTarget.y = LH3DTech::g_camera.foc.y;
-	CameraTarget.z = LH3DTech::g_camera.foc.z;
+	CameraPosition.Set(LH3DTech::g_camera.pos);
+	CameraTarget.Set(LH3DTech::g_camera.foc);
 	float y = LHSystem::GetScreen().Height() - SPINNING_SPRITE_FINGER_BOTTOM_MARGIN;
 	LH3DTech::Get3DPointFromScreen(LHCoord(5, y), Fingers[P5_THUMB]->pos, SPINNING_SPRITE_FINGER_DISTANCE);
-	Fingers[P5_THUMB]->Size = SPINNING_SPRITE_FINGER_SIZE;
+	Fingers[P5_THUMB]->SetSizeOnly(SPINNING_SPRITE_FINGER_SIZE);
 	Fingers[P5_THUMB]->Draw();
 	LH3DTech::Get3DPointFromScreen(LHCoord(10, y), Fingers[P5_INDEX]->pos, SPINNING_SPRITE_FINGER_DISTANCE);
-	Fingers[P5_INDEX]->Size = SPINNING_SPRITE_FINGER_SIZE;
+	Fingers[P5_INDEX]->SetSizeOnly(SPINNING_SPRITE_FINGER_SIZE);
 	Fingers[P5_INDEX]->Draw();
 	LH3DTech::Get3DPointFromScreen(LHCoord(15, y), Fingers[P5_MIDDLE]->pos, SPINNING_SPRITE_FINGER_DISTANCE);
-	Fingers[P5_MIDDLE]->Size = SPINNING_SPRITE_FINGER_SIZE;
+	Fingers[P5_MIDDLE]->SetSizeOnly(SPINNING_SPRITE_FINGER_SIZE);
 	Fingers[P5_MIDDLE]->Draw();
 	LH3DTech::Get3DPointFromScreen(LHCoord(20, y), Fingers[P5_RING]->pos, SPINNING_SPRITE_FINGER_DISTANCE);
-	Fingers[P5_RING]->Size = SPINNING_SPRITE_FINGER_SIZE;
+	Fingers[P5_RING]->SetSizeOnly(SPINNING_SPRITE_FINGER_SIZE);
 	Fingers[P5_RING]->Draw();
 	LH3DTech::Get3DPointFromScreen(LHCoord(25, y), Fingers[P5_PINKY]->pos, SPINNING_SPRITE_FINGER_DISTANCE);
-	Fingers[P5_PINKY]->Size = SPINNING_SPRITE_FINGER_SIZE;
+	Fingers[P5_PINKY]->SetSizeOnly(SPINNING_SPRITE_FINGER_SIZE);
 	Fingers[P5_PINKY]->Draw();
 	LH3DRender::SetRenderState(D3DRENDERSTATE_ZFUNC, D3DCMP_LESSEQUAL);
 	LH3DRender::SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, true);
@@ -146,11 +143,21 @@ void SpinningSprite::Init()
 	Fingers[P5_MIDDLE]->colour = colour;
 	Fingers[P5_RING]->colour = colour;
 	Fingers[P5_PINKY]->colour = colour;
-	SetPosition(P5_THUMB, LHPoint(-2.0f, 0.0f, -11.0f));
-	SetPosition(P5_INDEX, LHPoint(-12.7f, -9.0f, 10.0f));
-	SetPosition(P5_MIDDLE, LHPoint(-12.4f, -9.0f, 10.0f));
-	SetPosition(P5_RING, LHPoint(-12.1f, -9.0f, 10.0f));
-	SetPosition(P5_PINKY, LHPoint(-11.8f, -9.0f, 10.0f));
+	Fingers[P5_THUMB]->pos.x = -2.0f;
+	Fingers[P5_THUMB]->pos.y = 0.0f;
+	Fingers[P5_THUMB]->pos.z = -11.0f;
+	Fingers[P5_INDEX]->pos.x = -12.7f;
+	Fingers[P5_INDEX]->pos.y = -9.0f;
+	Fingers[P5_INDEX]->pos.z = 10.0f;
+	Fingers[P5_MIDDLE]->pos.x = -12.4f;
+	Fingers[P5_MIDDLE]->pos.y = -9.0f;
+	Fingers[P5_MIDDLE]->pos.z = 10.0f;
+	Fingers[P5_RING]->pos.x = -12.1f;
+	Fingers[P5_RING]->pos.y = -9.0f;
+	Fingers[P5_RING]->pos.z = 10.0f;
+	Fingers[P5_PINKY]->pos.x = -11.8f;
+	Fingers[P5_PINKY]->pos.y = -9.0f;
+	Fingers[P5_PINKY]->pos.z = 10.0f;
 }
 
 void SpinningSprite::Release()
@@ -235,7 +242,9 @@ void SpinningSprite::Init()
 	Sprite->SetMaterial(Material);
 	Sprite->SetFrame(SPINNING_SPRITE_FRAME);
 	StartTime = timeGetTime() / 1000.0f;
-	SetPosition(LHPoint(-10.0f, -9.0f, 10.0f));
+	Sprite->pos.x = -10.0f;
+	Sprite->pos.y = -9.0f;
+	Sprite->pos.z = 10.0f;
 }
 
 void SpinningSprite::Release()

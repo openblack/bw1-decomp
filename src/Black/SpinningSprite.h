@@ -7,8 +7,7 @@
 #include <windows.h>
 #include <mmsystem.h> /* For timeGetTime */
 
-#include <Lionhead/LH3DLib/development/LH3DSprite.h> /* For struct LH3DSprite */
-#include <Lionhead/LH3DLib/development/LHPoint.h>    /* For struct LHPoint */
+#include <Lionhead/LH3DLib/development/LHPoint.h> /* For struct LHPoint */
 
 #ifdef VERSION_BW1W130
 #define SPINNING_SPRITE_TEXTURE_PATH "data\\Textures\\P5Finger.raw"
@@ -35,11 +34,12 @@ enum SPINNING_SPRITE_FINGER_FRAME
 // Forward Declares
 
 struct LH3DMaterial;
+struct LH3DSprite;
 struct LH3DTexture;
 
 class SpinningSprite
 {
-public:
+private:
 	uint32_t     field_0x0;
 	uint32_t     field_0x4;
 	float        Angle;
@@ -59,6 +59,7 @@ public:
 	float         SecondsPerTurn;
 #endif
 
+public:
 	// BW1W120 0072de30 BW1M119 null
 	SpinningSprite();
 	// BW1W120 0072de50 BW1M119 null
@@ -71,23 +72,8 @@ public:
 	// BW1W120 0072e0a0 BW1M119 null
 	void Release();
 
-#ifdef VERSION_BW1W130
-	// BW1W120 null BW1M119 null
-	void SetPosition(int finger, const LHPoint& position)
-	{
-		Fingers[finger]->pos.x = position.x;
-		Fingers[finger]->pos.y = position.y;
-		Fingers[finger]->pos.z = position.z;
-	}
-#else
-	// BW1W120 inlined BW1M119 null
-	void SetPosition(const LHPoint& position)
-	{
-		Sprite->pos.x = position.x;
-		Sprite->pos.y = position.y;
-		Sprite->pos.z = position.z;
-	}
-
+#ifndef VERSION_BW1W130
+private:
 	// BW1W120 inlined BW1M119 null
 	float GetTurn() { return SecondsPerTurn == 0.0f ? 0.0f : (timeGetTime() / 1000.0f - StartTime) / SecondsPerTurn; }
 #endif
