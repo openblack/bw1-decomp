@@ -672,9 +672,9 @@ extern "C" unsigned __int64 GetCreatureFileChecksum();
 // BW1W120 0042b460 BW1M119 0118ad30
 void load_variables();
 // BW1W120 0054b190 BW1M119 null
-void fn_0054B190();
+void InitNetworkDebugFiles();
 // BW1W120 0054b180 BW1M119 null
-void fn_0054B180();
+void CloseNetworkDebugFiles();
 // BW1W120 00550180 BW1M119 0136fcc0
 void LoadAllAnimations();
 // BW1W120 004496b0 BW1M119 011a5210
@@ -792,9 +792,9 @@ void CheckSquareFunction(int x, int z, RPHolder* holder)
 	}
 }
 
-void fn_0054B180() {}
+void CloseNetworkDebugFiles() {}
 
-void fn_0054B190() {}
+void InitNetworkDebugFiles() {}
 
 void __stdcall GameOverBoxCallback(int message, SetupBox* box, SetupControl* control, int data1, int data2)
 {
@@ -838,7 +838,7 @@ GGame::GGame()
 	GWater::InitialiseCircles();
 	field_0x2502e8 = 0;
 	field_0x2502ec = 0;
-	field_0x205d3c = 0;
+	DebugTimerMilliseconds = 0;
 	SoundMap = NEW(1022) GSoundMap;
 	help_system = NULL;
 	help_profile = NULL;
@@ -2276,7 +2276,7 @@ bool32_t GGame::CloseOneTimeOnly()
 	GameLists.BaseInfos.RemoveAll();
 	GameThing::ProcessDeadList(1);
 	GInterface::ReleaseStatics();
-	fn_0054B180();
+	CloseNetworkDebugFiles();
 	return true;
 }
 
@@ -2493,7 +2493,7 @@ bool32_t GGame::InitOneTimeOnly()
 		Mail = NULL;
 	}
 	SpecialVillager::InitOnStartup();
-	fn_0054B190();
+	InitNetworkDebugFiles();
 	GLandBalance::Init();
 	Base::ObjectHeapStore->Store();
 	return true;
@@ -4979,8 +4979,8 @@ void GGame::ResetState()
 		network.session->EmptyEventQ();
 	}
 	GNetwork::ResetStateDebug();
-	fn_0054B180();
-	fn_0054B190();
+	CloseNetworkDebugFiles();
+	InitNetworkDebugFiles();
 }
 
 void GGame::ProcessWeather()

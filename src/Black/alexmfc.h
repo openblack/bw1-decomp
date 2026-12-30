@@ -334,7 +334,7 @@ struct SetupControl
 	// Override methods
 
 	// BW1W120 004092f0 BW1M119 01145230
-	virtual void SetToolTip(const char16_t* tooltip) { this->tooltip = tooltip; }
+	virtual void SetToolTip(wchar_t* tooltip) { this->tooltip = tooltip; }
 	// BW1W120 00409210 BW1M119 014ddb40
 	virtual void SetToolTip(uint32_t tooltip_id);
 	// BW1W120 00409300 BW1M119 013b74a0
@@ -869,7 +869,7 @@ struct SetupEdit : public SetupControl
 	// Constructors
 
 	// BW1W120 0040c220 BW1M119 01154d10
-	SetupEdit(int id, int x, int y, int width, int height, wchar_t* label, int editable);
+	SetupEdit(int id, int x, int y, int width, int height, wchar_t* label, bool32_t editable);
 
 	// Non-virtual methods
 
@@ -887,8 +887,8 @@ struct SetupEdit : public SetupControl
 	void UnderlineRange(short, int, int);
 	// BW1W120 null BW1M119 01390f80
 	void UpdateActiveInlineInputArea(char16_t*, int, int, TextRangeArray*);
-	// BW1W120 inlined BW1M119 inlined
-	void SetText(const char16_t* text)
+	// BW1W120 inlined BW1M119 01486270
+	void SetText(const wchar_t* text)
 	{
 		wcsncpy(label, text, 0xff);
 		label[0xff] = 0;

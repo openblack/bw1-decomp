@@ -1588,7 +1588,7 @@ void SetupEdit::MouseUp(int x, int y, bool button_event)
 	}
 }
 
-SetupEdit::SetupEdit(int id, int x, int y, int width, int height, wchar_t* label, int editable)
+SetupEdit::SetupEdit(int id, int x, int y, int width, int height, wchar_t* label, bool32_t editable)
 	: SetupControl(id, x, y, width, height, label)
 {
 	MaxLength = SETUP_EDIT_MAX_LENGTH;

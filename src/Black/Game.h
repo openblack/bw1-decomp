@@ -349,7 +349,7 @@ public:
 	GlobalGameLists        GameLists;
 	uint32_t               MaxFireFlies;
 	int                    TotalObjects;
-	uint32_t               field_0x205d3c;
+	uint32_t               DebugTimerMilliseconds;
 	int                    GameTimeMilliseconds;
 	uint32_t               FramesThisTurn;
 	uint32_t               TimeInc;
