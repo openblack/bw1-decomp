@@ -10,6 +10,9 @@
 
 #include <re_common.h> /* For bool32_t */
 
+#define FRONT_END_PIN_TEXTURE  "data\\textures\\pin.raw"
+#define FRONT_END_ADDRESS_BOOK "%s\\addressbook.lhe"
+
 // Forward Declares
 
 class CDBox;

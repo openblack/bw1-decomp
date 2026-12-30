@@ -8,6 +8,15 @@
 
 #include "DialogBoxBase.h" /* For struct DialogBoxBase */
 
+#define SKIRMISH_PLAYGROUND_DIRECTORY   ".\\scripts\\playgrounds\\"
+#define SKIRMISH_PLAYGROUND_DIRECTORY_W L".\\scripts\\playgrounds\\"
+#define SKIRMISH_PLAYGROUND_EXTENSION   ".txt"
+#define SKIRMISH_PLAYGROUND_EXTENSION_W L".txt"
+#ifdef VERSION_BW1WCI
+#define SKIRMISH_FALLBACK_DIRECTORY "..\\scripts\\playgrounds\\"
+#define SKIRMISH_TYKE_MIND          ".\\Scripts\\CreatureMind\\T%s"
+#endif
+
 // Forward Declares
 
 struct SetupBigButton;

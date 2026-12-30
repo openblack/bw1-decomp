@@ -9,6 +9,8 @@
 #include "DialogBoxBase.h" /* For struct DialogBoxBase */
 #include "JCMisc.h"        /* For struct TattooInfo */
 
+#define TATTOO_COLOUR_FILE "data\\tattoocols.raw"
+
 #define TATTOO_EDITOR_NUM_PICTURES     16
 #define TATTOO_EDITOR_NUM_TATTOOS      8
 #define TATTOO_EDITOR_COLOUR_DATA_SIZE 0x3000

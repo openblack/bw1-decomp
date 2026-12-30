@@ -180,18 +180,7 @@ wchar_t                    ProfileEditor::InUseProfile[0x20];
 int                        ProfileEditor::InUseProfileIndex = -1;
 int                        ProfileEditor::LastProfileIndex = -1;
 
-#define FRONT_END_PIN_TEXTURE           "data\\textures\\pin.raw"
-#define FRONT_END_REGISTRY_KEY          "Software\\Lionhead Studios Ltd\\Black & White"
-#define FRONT_END_ADDRESS_BOOK          "%s\\addressbook.lhe"
-#define TATTOO_COLOUR_FILE              "data\\tattoocols.raw"
-#define SKIRMISH_PLAYGROUND_DIRECTORY   ".\\scripts\\playgrounds\\"
-#define SKIRMISH_PLAYGROUND_DIRECTORY_W L".\\scripts\\playgrounds\\"
-#define SKIRMISH_PLAYGROUND_EXTENSION   ".txt"
-#define SKIRMISH_PLAYGROUND_EXTENSION_W L".txt"
-#ifdef VERSION_BW1WCI
-#define SKIRMISH_FALLBACK_DIRECTORY "..\\scripts\\playgrounds\\"
-#define SKIRMISH_TYKE_MIND          ".\\Scripts\\CreatureMind\\T%s"
-#endif
+#define FRONT_END_REGISTRY_KEY "Software\\Lionhead Studios Ltd\\Black & White"
 
 #define FRONT_END_CURSOR_SIZE         32
 #define FRONT_END_CURSOR_FRAMES       8
