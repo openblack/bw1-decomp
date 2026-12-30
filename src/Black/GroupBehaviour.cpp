@@ -586,22 +586,22 @@ void GroupBehaviour::SaveDance(const char* file_name)
 	Archive archive(file_name, LH_FILE_NEW, ARCHIVE_DIRECTION_SAVE);
 	archive << (unsigned long)GROUP_BEHAVIOUR_DANCE_FILE_VERSION;
 	archive << (unsigned long)KeyFrames.GetSize();
-	for (LHOrderedLinkedListIterator<DanceKeyFrame> it(KeyFrames); it.MoreToDo(); it++)
+	for (OrderedNode<DanceKeyFrame>* node = KeyFrames.GetHead(); node != NULL; node = node->next)
 	{
-		archive << it.Get()->Time;
-		archive << (unsigned long)it.Get()->EditFlags;
-		archive << (unsigned long)it.Get()->Actions.count;
-		for (uint32_t i = 0; i < it.Get()->Actions.count; i++)
+		archive << node->GetData()->Time;
+		archive << (unsigned long)node->GetData()->EditFlags;
+		archive << (unsigned long)node->GetData()->Actions.count;
+		for (long i = 0; i < node->GetData()->Actions.count; i++)
 		{
-			archive << (unsigned long)it.Get()->Actions.GetAtPosition(i)->Groups.GetSize();
-			for (uint32_t j = 0; j < it.Get()->Actions.GetAtPosition(i)->Groups.GetSize(); j++)
+			archive << (unsigned long)node->GetData()->Actions.GetAtPosition(i)->Groups.GetSize();
+			for (uint32_t j = 0; j < node->GetData()->Actions.GetAtPosition(i)->Groups.GetSize(); j++)
 			{
-				archive << it.Get()->Actions.GetAtPosition(i)->Groups.GetNthMember(j);
+				archive << node->GetData()->Actions.GetAtPosition(i)->Groups.GetNthMember(j);
 			}
-			archive << it.Get()->Actions.GetAtPosition(i)->Type;
+			archive << node->GetData()->Actions.GetAtPosition(i)->Type;
 			for (uint32_t k = 0; k < sizeof(DanceGroupActionArgument); k++)
 			{
-				archive << ((uint8_t*)&it.Get()->Actions.GetAtPosition(i)->Argument)[k];
+				archive << ((uint8_t*)&node->GetData()->Actions.GetAtPosition(i)->Argument)[k];
 			}
 		}
 	}
@@ -611,7 +611,7 @@ void GroupBehaviour::SaveDance(const char* file_name)
 	archive << (unsigned long)EditorValue2;
 	archive << (unsigned long)Length;
 	archive << GroupAngle;
-	for (uint32_t group = 0; group < NumGroups; group++)
+	for (long group = 0; group < NumGroups; group++)
 	{
 		uint32_t nameLength = strlen(DanceGroups.GetAtPosition(group)->Name);
 		archive << (unsigned long)nameLength;
