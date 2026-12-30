@@ -537,9 +537,9 @@ bool32_t GameOSFile::LoadAllGame(char* filename)
 	Creature* creature = GGame::g_game->players[GGame::g_game->PlayerIndex].creature.Get();
 	if (creature)
 	{
-		creature->LeashEnabled[LEASH_TYPE_EVIL] = (LoadedCreatureFlags & GAME_OS_FILE_CREATURE_FLAG_SCRIPT_0) > 0;
-		creature->LeashEnabled[LEASH_TYPE_ROPE] = (LoadedCreatureFlags & GAME_OS_FILE_CREATURE_FLAG_SCRIPT_1) > 0;
-		creature->LeashEnabled[LEASH_TYPE_GOOD] = (LoadedCreatureFlags & GAME_OS_FILE_CREATURE_FLAG_SCRIPT_2) > 0;
+		creature->LeashEnabled[LEASH_TYPE_EVIL] = (LoadedCreatureFlags & GAME_OS_FILE_CREATURE_FLAG_LEASH_EVIL) > 0;
+		creature->LeashEnabled[LEASH_TYPE_ROPE] = (LoadedCreatureFlags & GAME_OS_FILE_CREATURE_FLAG_LEASH_ROPE) > 0;
+		creature->LeashEnabled[LEASH_TYPE_GOOD] = (LoadedCreatureFlags & GAME_OS_FILE_CREATURE_FLAG_LEASH_GOOD) > 0;
 	}
 	for (Living* living = GGame::g_game->GameLists.LivingList.head; living; living = living->next)
 	{
@@ -1591,26 +1591,21 @@ void GameOSFile::ReadPtr(GameThing** ptr)
 			if (index == SaveLoadPtrList.count + 1)
 			{
 				LoadInstance(ptr);
+				return;
 			}
-			else
-			{
-				OldTypeWarning("Jeremy: Non-sequential pointer references in save game file");
-			}
+			OldTypeWarning("Jeremy: Non-sequential pointer references in save game file");
+			return;
 		}
-		else
+
+		LHLinkedNode<GSaveLoadPtr*>* node = SaveLoadPtrList.GetStart();
+		for (uint32_t remaining = SaveLoadPtrList.count - index; remaining; --remaining)
 		{
-			LHLinkedNode<GSaveLoadPtr*>* node = SaveLoadPtrList.GetStart();
-			for (uint32_t remaining = SaveLoadPtrList.count - index; remaining; --remaining)
-			{
-				node = node->next.Get();
-			}
-			*ptr = (GameThing*)node->payload->ptr;
+			node = node->next.Get();
 		}
+		*ptr = static_cast<GameThing*>(node->payload->ptr);
+		return;
 	}
-	else
-	{
-		*ptr = NULL;
-	}
+	*ptr = NULL;
 }
 
 GSaveLoadPtr::GSaveLoadPtr(void* ptr)
