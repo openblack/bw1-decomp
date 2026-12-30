@@ -3524,6 +3524,9 @@ void SkirmishGameBox::Destroy()
 	Instance = NULL;
 }
 
+// BW1W120 00544ba0 BW1M119 inlined
+static wchar_t* GetPlaygroundName(char* file_name);
+
 static wchar_t* GetPlaygroundName(char* file_name)
 {
 	int length = strlen(file_name);
