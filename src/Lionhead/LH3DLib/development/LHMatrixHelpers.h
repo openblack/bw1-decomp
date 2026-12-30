@@ -1,7 +1,7 @@
 #ifndef BW1_DECOMP_LH_MATRIX_HELPERS_INCLUDED_H
 #define BW1_DECOMP_LH_MATRIX_HELPERS_INCLUDED_H
 
-#include <math.h> /* For cos, sin */
+#include <math.h> /* For atan2f, cos, sin, sqrt */
 
 #include "LH3DMath.h" /* For LH3D_BLEND, LH3D_BLEND2 */
 #include "LHMatrix.h" /* For struct LHMatrix */
@@ -119,5 +119,11 @@ inline void SetBlend(LHMatrix& matrix, const LHMatrix& from, const LHMatrix& to_
 	(result).x = LH3D_BLEND2((from).x, (to_b).x, (to_c).x, t_b, t_c);                                                  \
 	(result).y = LH3D_BLEND2((from).y, (to_b).y, (to_c).y, t_b, t_c);                                                  \
 	(result).z = LH3D_BLEND2((from).z, (to_b).z, (to_c).z, t_b, t_c)
+
+inline float LHPoint::GetElevation() const
+{
+	float horizontal = sqrt(x * x + z * z);
+	return atan2f(y, horizontal);
+}
 
 #endif /* BW1_DECOMP_LH_MATRIX_HELPERS_INCLUDED_H */

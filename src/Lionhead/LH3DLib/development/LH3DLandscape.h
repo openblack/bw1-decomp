@@ -5,7 +5,8 @@
 #include <stdint.h>    /* For uint16_t, uint8_t */
 #include <re_common.h> /* For bool32_t */
 
-#include "LHPoint.h" /* For LHPoint */
+#include "LH3DIsland.h" /* For LH3DIsland::GetAltitude */
+#include "LHPoint.h"    /* For LHPoint */
 
 class LH3DObject;
 
@@ -210,5 +211,11 @@ public:
 extern uint8_t* shadow_buffer;
 // BW1W120 00c397f4 BW1M119 011cf538 (LHCombined Release)
 extern void(__fastcall* FuncDrawSubPixel)(uint16_t* dest, unsigned long pitch, unsigned long x, unsigned long z);
+
+inline void LHPoint::SetToLandAltitude()
+{
+	LH3DMapCoords coords(x, z);
+	y = LH3DIsland::GetAltitude(coords);
+}
 
 #endif /* BW1_DECOMP_LH3D_LANDSCAPE_INCLUDED_H */

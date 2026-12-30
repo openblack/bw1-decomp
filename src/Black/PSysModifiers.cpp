@@ -37,7 +37,8 @@ static const float OneOverMaxAlpha = 1.0f / 255.0f;
 #include "SoundMap.h"        /* For GSoundMap::GetSurfaceType */
 #include "SpellEventInfo.h"  /* For struct SpellEventInfo */
 
-#include <Lionhead/LH3DLib/development/LHPointHelpers.h> /* For LHPoint::GetElevation, LHPoint::SetToLandAltitude */
+#include <Lionhead/LH3DLib/development/LH3DLandscape.h>   /* For LHPoint::SetToLandAltitude */
+#include <Lionhead/LH3DLib/development/LHMatrixHelpers.h> /* For LHPoint::GetElevation */
 
 #include <windows.h> /* For max, min */
 
@@ -3042,17 +3043,12 @@ bool UR_WillowWisp::ModifyAtomCollection(AtomCollection* collection) const
 
 #ifndef VERSION_BW1W100
 // BW1W120 006a73c0 BW1M119 null
-void SetBoneTransforms(LH3DAnim* anim, LH3DMesh* mesh, LHMatrix& transform, long time);
-// BW1W120 006a73f0 BW1M119 null
-void GetBonePos(long bone, LHPoint* pos, LHPoint* direction);
-// BW1W120 006a74d0 BW1M119 null
-void GetBoneMatrix(long bone, LHMatrix* matrix);
-
 void SetBoneTransforms(LH3DAnim* anim, LH3DMesh* mesh, LHMatrix& transform, long time)
 {
 	anim->SetTransform(LH3DMesh::GetListMatrix(), mesh, time, transform);
 }
 
+// BW1W120 006a73f0 BW1M119 null
 void GetBonePos(long bone, LHPoint* pos, LHPoint* direction)
 {
 	LHMatrix matrix = LH3DMesh::GetListMatrix()[bone];
@@ -3065,6 +3061,7 @@ void GetBonePos(long bone, LHPoint* pos, LHPoint* direction)
 	}
 }
 
+// BW1W120 006a74d0 BW1M119 null
 void GetBoneMatrix(long bone, LHMatrix* matrix)
 {
 	*matrix = LH3DMesh::GetListMatrix()[bone];

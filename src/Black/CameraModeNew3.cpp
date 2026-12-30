@@ -12,8 +12,8 @@
 #include <Lionhead/LH3DLib/development/LH3DComplexObject.h> /* For LH3DComplexObject */
 #include <Lionhead/LH3DLib/development/LH3DHair.h>          /* For AMat */
 #include <Lionhead/LH3DLib/development/LH3DIsland.h>        /* For LH3DIsland::GetAltitude */
+#include <Lionhead/LH3DLib/development/LH3DLandscape.h>     /* For LHPoint::SetToLandAltitude */
 #include <Lionhead/LH3DLib/development/LH3DLine.h>          /* For LH3DLine */
-#include <Lionhead/LH3DLib/development/LHPointHelpers.h>    /* For LHPoint::SetToLandAltitude */
 #include <Lionhead/LH3DLib/development/LH3DMath.h>          /* For atan360 */
 #include <Lionhead/LH3DLib/development/LH3DRender.h>        /* For LH3DRender */
 #include <Lionhead/LH3DLib/development/LH3DSprite.h>        /* For struct LH3DSprite */
