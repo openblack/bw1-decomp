@@ -2,17 +2,9 @@
 #include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
 #include <Lionhead/LH3DLib/development/LHPoint.h>
-
-// BW1W120 00da05c0 BW1M119 null
-static const LHPoint DefaultZeroPoint(0.0f, 0.0f, 0.0f);
-
-#include "GameTimePerYear.h"
-#include "ColourConstants.h" /* For White */
+#include <Lionhead/LH3DLib/development/LH3DColor.h>
 
 #include <math.h>
-
-// BW1W120 00da07e4 BW1M119 null
-static float ReciprocalLogHalf = 1.0f / static_cast<float>(log(0.5));
 
 #include "MapShieldInfo.h"
 #include "SpellShield.h"
@@ -36,6 +28,41 @@ static float ReciprocalLogHalf = 1.0f / static_cast<float>(log(0.5));
 #include "Town.h"
 #include "Utils.h"
 #include "Villager.h"
+
+#ifndef VERSION_BW1WCI
+#include <Lionhead/LH3DLib/development/LH3DRender.h>
+#include <Lionhead/LH3DLib/development/LH3DTexture.h>
+#endif
+
+#include "Creature.h"
+#include "Game3DObject.h"
+#include "GameInfo.h"
+#include "MagicHealInfo.h"
+#include "MagicStormAndTornadoInfo.h"
+#include "PSysProcessInfo.h"
+#include "SpellEventInfo.h"
+#include "SpellHeal.h"
+#include "SpellStormAndTornado.h"
+
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 5)
+#endif
+
+// BW1W120 00da05c0 BW1M119 null
+static const LHPoint DefaultZeroPoint(0.0f, 0.0f, 0.0f);
+
+const float NumDaysInYear = 365.25f;
+const float SecondsInDay = 86400.0f;
+
+// BW1W120 00da05b4 BW1M119 null
+static float GameTimePerYear = NumDaysInYear * SecondsInDay;
+
+// BW1W120 00da05bc BW1M119 null
+static LH3DColor White(LH3D_COLOR_WHITE);
+
+// BW1W120 00da07e4 BW1M119 null
+static float ReciprocalLogHalf = 1.0f / static_cast<float>(log(0.5));
 
 const float MagicShieldScalePerRadius = 0.017f;
 const float PhysicalShieldMaxAngularVelocity = 3.0f;
@@ -298,24 +325,6 @@ bool32_t SpellShield::IsUnder(MapCoords& pos, float extra_distance)
 }
 
 GMapShieldInfo GMapShieldInfo::Infos[MAP_SHIELD_INFO_LAST];
-
-#include <Lionhead/LH3DLib/development/LH3DMesh.h>
-#include <Lionhead/LH3DLib/development/LH3DTexture.h>
-
-#include "Creature.h"
-#include "Game3DObject.h"
-#include "GameInfo.h"
-#include "MagicHealInfo.h"
-#include "MagicStormAndTornadoInfo.h"
-#include "PSysProcessInfo.h"
-#include "SpellEventInfo.h"
-#include "SpellHeal.h"
-#include "SpellStormAndTornado.h"
-
-#ifdef VERSION_BW1WCI
-#undef ORIGINAL_LINE
-#define ORIGINAL_LINE(line) ((line) + 5)
-#endif
 
 MapShield* MapShield::Create(const MapCoords& coords, SpellShield* shield, float radius)
 {
