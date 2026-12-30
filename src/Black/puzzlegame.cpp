@@ -1,52 +1,5 @@
 #include "GameTimeConstants.h"
 #include "ColourConstants.h" /* For White */
-
-#if defined(VERSION_BW1W100) || defined(VERSION_BW1WCI)
-class PuzzleHorse;
-class PuzzlePig;
-class PieceCow;
-class PuzzleCow;
-class PuzzleTortoise;
-class ChessMad;
-class ChessPion;
-class ChessKing;
-class ChessKnight;
-class ChessQueen;
-class ChessTower;
-#elif defined(VERSION_BW1W110)
-class PuzzlePig;
-class PieceCow;
-class PuzzleCow;
-class PuzzleTortoise;
-class PuzzleHorse;
-class ChessPion;
-class ChessMad;
-class ChessKnight;
-class ChessKing;
-class ChessTower;
-class ChessQueen;
-#elif defined(VERSION_BW1W130)
-class PuzzleTortoise;
-class PuzzleHorse;
-class PuzzlePig;
-class PuzzleCow;
-class ChessMad;
-class ChessPion;
-class ChessKnight;
-class ChessKing;
-class ChessTower;
-#else
-class PuzzleCow;
-class PuzzleTortoise;
-class PuzzlePig;
-class ChessKing;
-class ChessKnight;
-class ChessQueen;
-class ChessTower;
-class ChessMad;
-class ChessPion;
-#endif
-
 #include "PuzzleGame.h"
 #include "AbodeInfo.h"
 #include "AnimatedStaticInfo.h" /* For class GAnimatedStaticInfo */
