@@ -17,6 +17,7 @@
 #include <Lionhead/LHLog/ver4.0/LHSPrintf.h> /* For LHSPrintf */
 #include <chlasm/AllMeshes.h>                /* For enum MESH_LIST */
 #include <math.h>
+#include <minmax.h>
 
 float AttributeTest::FineGrainedFeedbackValues[FINE_GRAINED_FEEDBACK_LAST] = {
 	-1.0f, -0.8f, -0.6f, -0.4f, -0.2f, 0.0f, 0.2f, 0.4f, 0.6f, 0.8f, 1.0f,
@@ -759,10 +760,7 @@ float AttributeTest::CalculateEntropyGain(ATTRIBUTE_TYPE type)
 		}
 		subset.RemoveAll();
 	}
-	if (1.0f > splitInfo)
-	{
-		splitInfo = 1.0f;
-	}
+	splitInfo = max(1.0f, splitInfo);
 	return (entropy - remainder) / splitInfo;
 }
 
