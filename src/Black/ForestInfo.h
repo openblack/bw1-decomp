@@ -17,7 +17,7 @@ public:
 
 	// Static data
 
-	// BW1W120 00cd04a8
+	// BW1W120 00cd04a8 BW1M119 01a14dd4
 	static GForestInfo Info;
 
 	// Static methods
