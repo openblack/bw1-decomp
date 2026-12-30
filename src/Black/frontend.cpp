@@ -3319,14 +3319,6 @@ void __stdcall CDBox::ControlCallback(int message, SetupBox* box, SetupControl* 
 	}
 }
 
-enum SKIP_BOX_OPTION
-{
-	SKIP_BOX_OPTION_PLAY_ALL = 0,
-	SKIP_BOX_OPTION_SKIP_TUTORIAL = 1,
-	SKIP_BOX_OPTION_SKIP_TRAINING = 2,
-	SKIP_BOX_OPTION_KEEP_CREATURE = 3,
-};
-
 SkipBox* SkipBox::Instance;
 
 void SkipBox::Init(uint32_t background_style, uint32_t tall_background,
@@ -3344,22 +3336,22 @@ void SkipBox::Init(uint32_t background_style, uint32_t tall_background,
 	SetupBigButton(SKIP_BOX_CONTROL_ID_OK, 220, 400,
 	               HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_REQUESTER_BOXES_04), 32,
 	               SETUP_TEXT_POSITION_RIGHT, BBSTYLE_LEFT_ARROW);
-	Selected = SKIP_BOX_OPTION_PLAY_ALL;
+	Selected = 0;
 	for (int i = 0; i < SKIP_BOX_NUM_OPTIONS; i++)
 	{
 		const wchar_t* label = L"";
 		switch (i)
 		{
-		case SKIP_BOX_OPTION_PLAY_ALL:
+		case 0:
 			label = HelpTextDataPatch::GetTextL(SKIP_BOX_PATCH_TEXT_PLAY_ALL);
 			break;
-		case SKIP_BOX_OPTION_SKIP_TUTORIAL:
+		case 1:
 			label = HelpTextDataPatch::GetTextL(SKIP_BOX_PATCH_TEXT_SKIP_TUTORIAL);
 			break;
-		case SKIP_BOX_OPTION_SKIP_TRAINING:
+		case 2:
 			label = HelpTextDataPatch::GetTextL(SKIP_BOX_PATCH_TEXT_SKIP_TRAINING);
 			break;
-		case SKIP_BOX_OPTION_KEEP_CREATURE:
+		case 3:
 			label = HelpTextDataPatch::GetTextL(SKIP_BOX_PATCH_TEXT_KEEP_CREATURE);
 			break;
 		}
@@ -3402,22 +3394,22 @@ void __stdcall SkipBox::ControlCallback(int message, SetupBox* box, SetupControl
 		{
 			switch (Instance->Selected)
 			{
-			case SKIP_BOX_OPTION_PLAY_ALL:
+			case 0:
 				GGame::g_game->CanSkipTutorial = false;
 				GGame::g_game->CanSkipCreatureTraining = false;
 				GGame::g_game->KeepingOldCreature = false;
 				break;
-			case SKIP_BOX_OPTION_SKIP_TUTORIAL:
+			case 1:
 				GGame::g_game->CanSkipTutorial = true;
 				GGame::g_game->CanSkipCreatureTraining = false;
 				GGame::g_game->KeepingOldCreature = false;
 				break;
-			case SKIP_BOX_OPTION_SKIP_TRAINING:
+			case 2:
 				GGame::g_game->CanSkipTutorial = true;
 				GGame::g_game->CanSkipCreatureTraining = true;
 				GGame::g_game->KeepingOldCreature = false;
 				break;
-			case SKIP_BOX_OPTION_KEEP_CREATURE:
+			case 3:
 				GGame::g_game->CanSkipTutorial = true;
 				GGame::g_game->CanSkipCreatureTraining = true;
 				GGame::g_game->KeepingOldCreature = true;
