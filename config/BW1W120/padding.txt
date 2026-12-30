@@ -223,6 +223,10 @@
 0x0044ABCA call_indirect 0x008A9190  # CameraModeDance: __imp__RemoveDirectoryA@4
 0x0044AC8B call_rel32 0x00401879  # CameraModeDance
 0x0044ACCA call_indirect 0x008A96C4  # CameraModeDance: __imp_?LHWaveGetQMixerDirectSoundObject@LH_AudioSystem@@QAEPAXXZ
+0x0044B79B call_rel32 0x00401879  # CameraModeFollow
+0x0044B7FA call_indirect 0x008A9950  # CameraModeFollow: __imp__BinkSetSoundOnOff@8
+0x0044BA8B call_rel32 0x00401879  # CameraModeFollow
+0x0044D5EB call_rel32 0x00401879  # CameraModeFollow
 0x0044D89B call_rel32 0x00401879  # CameraModeFollowHeading
 0x0045489B call_rel32 0x00401879  # CameraModeNew3
 0x004548DB call_rel32 0x00401879  # CameraModeNew3

@@ -115,8 +115,6 @@ struct LHPoint
 	LHPoint() {}
 	// BW1W120 00442700 BW1M119 0104cc10
 	LHPoint(float x, float y, float z) : x(x), y(y), z(z) {}
-	// BW1W120 0044cfc0 BW1M119 0103cdd0
-	LHPoint(const LHPoint& other) : x(other.x), y(other.y), z(other.z) {}
 	// BW1W120 0045a7d0 BW1M119 01047670
 	LHPoint(const LHPoint* other) : x(other->x), y(other->y), z(other->z) {}
 
@@ -187,6 +185,8 @@ struct LHPoint
 	LHPoint operator+(const LHPoint& rhs) const { return LHPoint(x + rhs.x, y + rhs.y, z + rhs.z); }
 	// BW1W120 0044cf90 BW1M119 01043e00
 	LHPoint operator-(const LHPoint& rhs) const { return LHPoint(x - rhs.x, y - rhs.y, z - rhs.z); }
+	// BW1W120 0044cfc0 BW1M119 0103cdd0
+	LHPoint(const LHPoint& other) : x(other.x), y(other.y), z(other.z) {}
 	// Cross product.
 	// BW1W120 005d6430 BW1M119 01021150
 	LHPoint operator^(const LHPoint& rhs) const
