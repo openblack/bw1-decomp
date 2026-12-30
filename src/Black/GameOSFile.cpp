@@ -1436,7 +1436,7 @@ MESH_LIST Villager::GetMesh() const
 	return GetInfo()->DetailMeshes[DETAIL_LEVEL_NORMAL];
 }
 
-int Villager::GetDetailMesh(int detail) const
+int Villager::GetDetailMesh(DETAIL_LEVEL detail) const
 {
 	return GetInfo()->DetailMeshes[detail];
 }

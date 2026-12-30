@@ -350,7 +350,7 @@ public:
 	// BW1W120 00425340 BW1M119 011d37e0
 	virtual MESH_LIST GetMesh() const;
 	// BW1W120 00402660 BW1M119 011d33d0
-	virtual int GetDetailMesh(int detail) const { return GetMesh(); }
+	virtual int GetDetailMesh(DETAIL_LEVEL detail) const { return GetMesh(); }
 	// BW1W120 004648b0 BW1M119 010e7860
 	virtual void Draw() {}
 	// BW1W120 0051c820 BW1M119 0101d5f0
