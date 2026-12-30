@@ -1537,7 +1537,8 @@ void GameOSFile::WritePtr(GameThing* ptr)
 			{
 				if (node->payload->ptr == ptr)
 				{
-					goto found;
+					WriteIt(index);
+					return;
 				}
 				node = node->next.Get();
 				--index;
@@ -1545,9 +1546,6 @@ void GameOSFile::WritePtr(GameThing* ptr)
 			SaveLoadPtrList.Add(NEW(1654) GSaveLoadPtr(ptr));
 			WriteIt(SaveLoadPtrList.count);
 			ptr->Save(*this);
-			return;
-		found:
-			WriteIt(index);
 			return;
 		}
 		switch (ptr->GetSaveType())
@@ -1992,11 +1990,14 @@ bool32_t GameOSFile::AutoLoad()
 
 bool32_t GameOSFile::AutoSave(bool32_t force)
 {
-	if ((!GGame::g_game->help_system->WideScreen || !GGame::g_game->help_system->WideScreenControl) &&
-	    !GGame::g_game->IsMultiplayerGame() && GGame::g_game->LandNumber != GAME_LAND_NUMBER_PLAYGROUND &&
-	    ((GGame::g_game->data.GameTurn - LastAutoSaveTurn > AutoSaveInterval &&
-	      !(GGame::g_game->GameFlags & GAME_FLAG_PAUSED)) ||
-	     force))
+	if ((GGame::g_game->help_system->WideScreen && GGame::g_game->help_system->WideScreenControl) ||
+	    GGame::g_game->IsMultiplayerGame() || GGame::g_game->LandNumber == GAME_LAND_NUMBER_PLAYGROUND)
+	{
+		return false;
+	}
+	if ((GGame::g_game->data.GameTurn - LastAutoSaveTurn > AutoSaveInterval &&
+	     !(GGame::g_game->GameFlags & GAME_FLAG_PAUSED)) ||
+	    force)
 	{
 		LastAutoSaveTurn = GGame::g_game->data.GameTurn;
 		GGame::g_game->AutoSaved = true;
