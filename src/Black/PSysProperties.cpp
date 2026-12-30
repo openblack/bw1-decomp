@@ -35,6 +35,9 @@ enum PSYS_PROPERTIES_PADDING
 #if defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
 	PSYS_PROPERTIES_PADDING_1,
 #endif
+#ifdef VERSION_BW1WCI
+	PSYS_PROPERTIES_PADDING_2,
+#endif
 };
 
 void PSysFileData::DefineProperties(PropertyList* list)

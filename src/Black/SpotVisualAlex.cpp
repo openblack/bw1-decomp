@@ -46,11 +46,11 @@ static inline LH3DMaterial* GetSpotVisualMaterial()
 	if (!SpotVisualAlex::Material)
 	{
 		SpotVisualAlex::Texture =
-			LH3DTexture::Create(SPOT_VISUAL_TEXTURE_PATH, LH3D_TEXTURE_TYPE_FILE | LH3D_TEXTURE_FLAGS_ALPHA, 0, NULL);
+			LH3DTexture::Create(SPOT_VISUAL_TEXTURE_PATH, LH3D_TEXTURE_TYPE_FILE | LH3D_TEXTURE_FLAGS_ALPHA, 0);
 		SpotVisualAlex::Material = LH3DRender::CreateMaterial(
 			LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA_ADDITIF_NZ, SpotVisualAlex::Texture);
-		SpotVisualAlex::Material->Flags |= LH3DMaterial::FLAG_DOUBLE_SIDED;
-		SpotVisualAlex::Material->Flags |= LH3DMaterial::FLAG_NEED_TILLING;
+		SpotVisualAlex::Material->SetDoubleSided(true);
+		SpotVisualAlex::Material->SetNeedTilling(true);
 	}
 	return SpotVisualAlex::Material;
 }
@@ -140,7 +140,7 @@ void HulaHoopVis::Draw()
 		Sprite = LH3DSprite::Create(1, true);
 		Sprite->SetHorizontal();
 		Sprite->SetMaterial(material);
-		Sprite->FramesPerRow = HULA_HOOP_VIS_FRAMES_PER_ROW;
+		Sprite->SetNumPerRow(HULA_HOOP_VIS_FRAMES_PER_ROW);
 		Sprite->SetFrame(HULA_HOOP_VIS_FRAME);
 	}
 	float    fraction = fabs(time);
@@ -156,7 +156,7 @@ void HulaHoopVis::Draw()
 		             : fraction > HULA_HOOP_VIS_FADE_OUT_START
 		                 ? (1.0f - fraction) / (1.0f - HULA_HOOP_VIS_FADE_OUT_START)
 		                 : 1.0f;
-		Sprite->colour = LH3DColor(((int)(alpha * fade) << 24) + rgb);
+		Sprite->SetAlphaColor(((int)(alpha * fade) << 24) + rgb);
 		float size =
 			(sin(fraction * HULA_HOOP_VIS_WOBBLE_FREQUENCY + spin) * HULA_HOOP_VIS_WOBBLE_SIZE + (fraction + 1.0f)) *
 			Radius;

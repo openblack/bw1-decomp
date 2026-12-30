@@ -1208,7 +1208,7 @@ void SetLight()
 		EclairagePublic::DrawAllPre();
 #endif
 		DynamicLightAndShadow::Draw();
-		LH3DIsland::g_hand_position = HandPos[0];
+		LH3DIsland::SetHandPosition(HandPos[0]);
 		float alpha = (NIGHT_BRIGHTNESS - brightness) * (1.0f / NIGHT_BRIGHTNESS_RANGE);
 		if (alpha > 0.0f)
 		{
@@ -1245,7 +1245,7 @@ void SetLight()
 		EclairagePublic::g_alpha = 0.0f;
 		DynamicLightAndShadow::Draw();
 		GStreetLantern::SetLanternsOn(false);
-		LH3DIsland::g_hand_position = LH3DTech::GetSun();
+		LH3DIsland::SetHandPosition(LH3DTech::GetSun());
 	}
 #ifdef VERSION_BW1WCI
 	EclairagePublic::DrawAllPost();

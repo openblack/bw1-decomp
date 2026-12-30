@@ -6,9 +6,13 @@
 
 #include <re_common.h> /* For bool32_t */
 
+#include "LH3DIsland.h" /* For LH3DIsland */
+#include "LH3DRender.h" /* For LH3DRender */
+
 enum LH3D_DETAIL
 {
 	LH3D_DETAIL_DEFAULT = 3,
+	LH3D_DETAIL_HIGHEST = 4,
 	LH3D_DETAIL_CUSTOM = 5,
 	LH3D_DETAIL_COUNT = 7,
 };
@@ -71,5 +75,21 @@ struct LH3DLevelOfDetail
 	// BW1W120 00823ad0 BW1M119 010a0bf0 (LHCombined Release)
 	static void UpdateFromRegistry(char* key, bool in_game, int detail_idx);
 };
+
+inline void LH3DIsland::UseSmallBump(bool32_t use)
+{
+	g_b_use_small_bump = use;
+	if (LH3DRender::IsInit())
+	{
+		if (use)
+		{
+			CreateSmallBump();
+		}
+		else
+		{
+			ReleaseSmallBump();
+		}
+	}
+}
 
 #endif /* BW1_DECOMP_LH3D_LEVEL_OF_DETAIL_INCLUDED_H */

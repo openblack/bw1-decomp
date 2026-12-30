@@ -61,6 +61,14 @@ struct LH3DSprite
 	void SetSizeOnly(float size) { Size = size; }
 	// BW1W120 inlined BW1M119 0111b7a0
 	void SetHorizontal() { Horizontal = true; }
+	// BW1W120 inlined BW1M119 01142940
+	unsigned long GetAlphaColor() { return colour.GetColor(); }
+#ifdef VERSION_BW1WCI
+	// BW1WCI inlined BW1MCI119 0162bb80
+	void SetNumPerRow(uint8_t num_per_row) { FramesPerRow = num_per_row; }
+	// BW1WCI inlined BW1MCI119 0162b9a0
+	void SetAlphaColor(unsigned long color) { colour = LH3DColor(color); }
+#endif
 	// BW1W120 inlined BW1M119 inlined
 	void SetFrame(uint32_t frame) { Frame = frame; }
 	// BW1W120 inlined BW1M119 inlined

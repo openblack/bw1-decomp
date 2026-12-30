@@ -7,8 +7,8 @@
 #include "LH3DColor.h"         /* For LH3DColor */
 #include "LH3DJustFootPrint.h" /* For LH3DJustFootPrint */
 #include "LH3DLandscape.h"     /* For LH3DLandscape */
-#include "LH3DLevelOfDetail.h" /* For LH3DLevelOfDetail */
-#include "LH3DMath.h"          /* For FloatToInt */
+#include "LH3DLevelOfDetail.h" /* For LH3DIsland::UseSmallBump, LH3DLevelOfDetail */
+#include "LH3DMath.h"          /* For FloatToInt, TransformPoint */
 #include "LH3DMaterial.h"      /* For LH3DMaterial */
 #include "LH3DMem.h"           /* For LH3DMem */
 #include "LH3DP3.h"            /* For LH3DP3 */
@@ -42,6 +42,15 @@ struct LandFileHeader
 };
 static_assert(sizeof(LandFileHeader) == 0x418, "Data type is of wrong size");
 
+#ifndef VERSION_BW1W100
+// BW1W120 007ff980 BW1M119 null
+uint8_t __fastcall GetHighestCorner(uint8_t* map, long x, long z);
+// BW1W120 007ff9c0 BW1M119 null
+uint8_t __fastcall GetLowestCorner(uint8_t* map, long x, long z);
+// BW1W120 007ffa00 BW1M119 null
+void SmoothCoast();
+#endif
+
 float    LH3DIsland::g_distance_vanish = 700.0f;
 bool32_t LH3DIsland::g_b_use_fog = true;
 bool32_t LH3DIsland::g_b_view_has_changed = true;
@@ -52,7 +61,7 @@ float    LH3DIsland::g_max_fogg = 64.0f;
 float    LH3DIsland::g_max_fogb = 64.0f;
 float    LH3DIsland::g_fog_min = 15.0f;
 float    LH3DIsland::g_fog_max = 400.0f;
-int      LH3DIsland::g_max_fadefac = 256;
+int      LH3DIsland::g_max_fadefac = LAND_WEIGHT_ONE;
 bool32_t LH3DIsland::g_b_need_rebuild_all = true;
 
 uint16_t MeshLodInfo::g_NORTH_01[24][3] = {
@@ -504,13 +513,13 @@ uint16_t MeshLodInfo::g_SOUTH_EAST_12[22][3] = {
 	{218, 220, 252}, //
 };
 
-TextureLOD     LH3DIsland::g_sbump_lod(50.0f, 40.0f);
-TextureLOD     LH3DIsland::g_texture_lod(300.0f, 40.0f);
+TextureLOD     LH3DIsland::g_sbump_lod(LAND_SBUMP_LOD_DISTANCE, LAND_SBUMP_LOD_WIDTH);
+TextureLOD     LH3DIsland::g_texture_lod(LAND_TEXTURE_LOD_DISTANCE, LAND_TEXTURE_LOD_WIDTH);
 MeshLOD        LH3DIsland::g_mesh_red_01(LAND_MESH_LOD_01_DISTANCE, LAND_MESH_LOD_WIDTH);
 MeshLOD        LH3DIsland::g_mesh_red_12(LAND_MESH_LOD_12_DISTANCE, LAND_MESH_LOD_WIDTH);
 char           LH3DIsland::g_name_mnt_to_load[1024];
 LandBlock      LH3DIsland::g_dummy_block;
-LHPoint        LH3DIsland::g_hand_position(2560.0f, 0.0f, 2560.0f);
+LHPoint        LH3DIsland::g_hand_position(LAND_MAP_CENTRE, 0.0f, LAND_MAP_CENTRE);
 float          LH3DIsland::g_fog_delta = g_fog_max - g_fog_min;
 LH3DColor      LH3DIsland::g_max_color_fog((uint8_t)g_max_fogr, (uint8_t)g_max_fogg, (uint8_t)g_max_fogb, 0);
 float          LH3DIsland::g_distance_array[LAND_DISTANCE_ARRAY_SIZE];
@@ -534,25 +543,16 @@ bool32_t       LH3DIsland::g_b_use_always_low_texture = false;
 bool32_t       g_b_dont_do_d3d_activated_texture = false;
 int            LowResTexture::g_count = 0;
 
-static inline void* AllocClear(long size)
-{
-	void* data = LH3DMem::Alloc(size);
-	if (data != NULL)
-	{
-		memset(data, 0, size);
-	}
-	return data;
-}
-
 #define LERP_COLOR_CHANNEL(a, b, weight, mask)                                                                         \
 	(((((((b) & (mask)) - ((a) & (mask))) * (weight)) / LAND_WEIGHT_ONE) + ((a) & (mask))) & (mask))
 #define LERP_COLOR(a, b, weight)                                                                                       \
 	(LERP_COLOR_CHANNEL(a, b, weight, 0xff0000) | LERP_COLOR_CHANNEL(a, b, weight, 0xff00) |                           \
 	 LERP_COLOR_CHANNEL(a, b, weight, 0xff))
 
+#define AVERAGE_4444_CHANNEL(a, b, mask) ((((a) & (mask)) + ((b) & (mask))) / 2 & (mask))
 #define AVERAGE_4444(a, b)                                                                                             \
-	((((a) & 0xf000) + ((b) & 0xf000)) / 2 & 0xf000 | (((a) & 0xf00) + ((b) & 0xf00)) / 2 & 0xf00 |                    \
-	 (((a) & 0xf0) + ((b) & 0xf0)) / 2 & 0xf0 | (((a) & 0xf) + ((b) & 0xf)) / 2 & 0xf)
+	(AVERAGE_4444_CHANNEL(a, b, 0xf000) | AVERAGE_4444_CHANNEL(a, b, 0xf00) | AVERAGE_4444_CHANNEL(a, b, 0xf0) |       \
+	 AVERAGE_4444_CHANNEL(a, b, 0xf))
 
 void InitBlockInfo(LandBlock* block)
 {
@@ -594,18 +594,15 @@ unsigned long LH3DIsland::GetFogValue(const LHPoint* pos, unsigned long specular
 	{
 		return specular;
 	}
-	LHPoint point(pos);
-	float   x = point.x;
-	float   y = point.y;
-	float   z = point.z;
-	point.z = x * LH3DTech::g_world_to_clipping.GetVectorX().z + y * LH3DTech::g_world_to_clipping.GetVectorY().z +
-	          z * LH3DTech::g_world_to_clipping.GetVectorZ().z + LH3DTech::g_world_to_clipping.GetPos().z;
-	float distance = point.z;
-	if (point.z < g_fog_min)
+	LHPoint worldPos(pos);
+	LHPoint clipPos;
+	TransformPoint(clipPos, worldPos, LH3DTech::g_world_to_clipping);
+	float distance = clipPos.z;
+	if (clipPos.z < g_fog_min)
 	{
 		return specular;
 	}
-	if (point.z > g_fog_max)
+	if (clipPos.z > g_fog_max)
 	{
 		distance = g_fog_max;
 	}
@@ -616,34 +613,24 @@ unsigned long LH3DIsland::GetFogValue(const LHPoint* pos, unsigned long specular
 		if (fade < LAND_WEIGHT_ONE)
 		{
 			unsigned long faded = *color;
-			*color = ((((faded & 0xff0000) * fade) & 0xff000000 | ((faded & 0xff00) * fade) & 0xff0000 |
-			           ((faded & 0xff) * fade) & 0xff00) >>
-			          8) |
-			         (faded & 0xff000000);
+			*color = LH3D_SCALE_COLOR(faded, fade);
 		}
 	}
-	unsigned long fogColor =
-		RGBA_MAKE(FloatToInt(g_max_fogr * fog), FloatToInt(g_max_fogg * fog), FloatToInt(g_max_fogb * fog), 0xff);
+	int           fogRed = FloatToInt(g_max_fogr * fog);
+	int           fogGreen = FloatToInt(g_max_fogg * fog);
+	int           fogBlue = FloatToInt(g_max_fogb * fog);
+	unsigned long fogColor = RGBA_MAKE(fogRed, fogGreen, fogBlue, LH3D_COLOR_OPAQUE);
 	if (specular != 0)
 	{
 		LH3DColor*    spec = (LH3DColor*)&specular;
 		LH3DColor*    fogged = (LH3DColor*)&fogColor;
-		unsigned long red = spec->r + fogged->r;
-		if (red > 0xff)
-		{
-			red = 0xff;
-		}
-		unsigned long green = spec->g + fogged->g;
-		if (green > 0xff)
-		{
-			green = 0xff;
-		}
-		unsigned long blue = spec->b + fogged->b;
-		if (blue > 0xff)
-		{
-			blue = 0xff;
-		}
-		return RGBA_MAKE(red, green, blue, 0xff);
+		unsigned long red = spec->GetR() + fogged->GetR();
+		red = min(0xff, red);
+		unsigned long green = spec->GetG() + fogged->GetG();
+		green = min(0xff, green);
+		unsigned long blue = spec->GetB() + fogged->GetB();
+		blue = min(0xff, blue);
+		return RGBA_MAKE(red, green, blue, LH3D_COLOR_OPAQUE);
 	}
 	return fogColor;
 }
@@ -679,7 +666,7 @@ LowResTexture* LowResTexture::GetNewTexture(long* u, long* v)
 
 LowResTexture* LowResTexture::Create()
 {
-	LowResTexture* texture = (LowResTexture*)AllocClear(sizeof(LowResTexture));
+	LowResTexture* texture = (LowResTexture*)LH3DMem::AllocClear(sizeof(LowResTexture));
 	texture->Texture = LH3DTexture::Create(NULL, LH3D_TEXTURE_FLAGS_ALPHA | LH3D_TEXTURE_TYPE_SYSTEM_MEMORY,
 	                                       LH3D_TEXTURE_ID_NONE, NULL);
 	texture->Material = LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA_OPAQUE,
@@ -716,7 +703,8 @@ struct Plane
 	Plane(float a, float b, float c, float d) : A(a), B(b), C(c), D(d) {}
 };
 
-static inline bool32_t IntersectPlanes(const Plane& plane1, const Plane& plane2, LHPoint& direction, LHPoint& point)
+static inline bool32_t IntersectPlanes(const Plane& plane1, const Plane& plane2, LHPoint& direction, LHPoint& point,
+                                       float epsilon)
 {
 	LHPoint square;
 	LHPoint normal1;
@@ -728,17 +716,17 @@ static inline bool32_t IntersectPlanes(const Plane& plane1, const Plane& plane2,
 	square.y = direction.y * direction.y;
 	square.z = direction.z * direction.z;
 	float scale;
-	if (square.z > square.y && square.z > square.x && square.z > LAND_PLANES_PARALLEL_EPSILON)
+	if (square.z > square.y && square.z > square.x && square.z > epsilon)
 	{
 		scale = 1.0f / direction.z;
 		point.Set(plane1.B * plane2.D - plane1.D * plane2.B, plane1.D * plane2.A - plane1.A * plane2.D, 0.0f);
 	}
-	else if (square.y > square.x && square.y > LAND_PLANES_PARALLEL_EPSILON)
+	else if (square.y > square.x && square.y > epsilon)
 	{
 		scale = 1.0f / direction.y;
 		point.Set(plane1.C * plane2.D - plane1.D * plane2.C, 0.0f, plane1.D * plane2.A - plane1.A * plane2.D);
 	}
-	else if (square.x > LAND_PLANES_PARALLEL_EPSILON)
+	else if (square.x > epsilon)
 	{
 		scale = 1.0f / direction.x;
 		point.Set(0.0f, plane1.C * plane2.D - plane1.D * plane2.C, plane1.D * plane2.B - plane1.B * plane2.D);
@@ -768,20 +756,22 @@ void TextureLOD::ComputeXLine()
 	}
 	Plane   ground(0.0f, 1.0f, 0.0f, -height);
 	LHPoint target = *LH3DTech::GetTargetVector();
-	LHPoint pos = target * Distance;
+	LHPoint pos = target;
+	pos *= Distance;
 	pos += *LH3DTech::GetCameraPosition();
-	Plane plane(target.x, target.y, target.z, -pos.DotProductInline(target));
-	Valid = IntersectPlanes(ground, plane, Normal, Point);
+	Plane plane(target.x, target.y, target.z, -(target * pos));
+	Valid = IntersectPlanes(ground, plane, Normal, Point, LAND_PLANES_PARALLEL_EPSILON);
 }
 
 void MeshLOD::ComputeXLine()
 {
 	Plane   ground(0.0f, 1.0f, 0.0f, 0.0f);
 	LHPoint target = *LH3DTech::GetTargetVector();
-	LHPoint pos = target * Distance;
+	LHPoint pos = target;
+	pos *= Distance;
 	pos += *LH3DTech::GetCameraPosition();
-	Plane plane(target.x, target.y, target.z, -pos.DotProductInline(target));
-	Valid = IntersectPlanes(ground, plane, Normal, Point);
+	Plane plane(target.x, target.y, target.z, -(target * pos));
+	Valid = IntersectPlanes(ground, plane, Normal, Point, LAND_PLANES_PARALLEL_EPSILON);
 }
 
 void LH3DIsland::PreDraw()
@@ -891,6 +881,35 @@ void LH3DIsland::DrawUnderWater()
 	LandBlock::g_draw_reflection = false;
 }
 
+inline bool32_t LandBlock::IsVisibleLastFrame()
+{
+	return (Flags & LAND_BLOCK_WAS_VISIBLE) != 0;
+}
+
+inline void LandBlock::SetVisibleThisFrame(bool32_t visible)
+{
+	if (visible)
+	{
+		Flags |= LAND_BLOCK_VISIBLE;
+	}
+	else
+	{
+		Flags &= ~LAND_BLOCK_VISIBLE;
+	}
+}
+
+inline void LandBlock::SetVisibleLastFrame(bool32_t visible)
+{
+	if (visible)
+	{
+		Flags |= LAND_BLOCK_WAS_VISIBLE;
+	}
+	else
+	{
+		Flags &= ~LAND_BLOCK_WAS_VISIBLE;
+	}
+}
+
 void LH3DIsland::Draw()
 {
 	LH3DTech::g_current_matrix = &LH3DTech::g_world_to_clipping;
@@ -907,22 +926,8 @@ void LH3DIsland::Draw()
 			block = &g_dummy_block;
 		}
 		bool32_t drawn = block->Draw();
-		if (drawn)
-		{
-			block->Flags |= LAND_BLOCK_VISIBLE;
-		}
-		else
-		{
-			block->Flags &= ~LAND_BLOCK_VISIBLE;
-		}
-		if (drawn)
-		{
-			original->Flags |= LAND_BLOCK_VISIBLE;
-		}
-		else
-		{
-			original->Flags &= ~LAND_BLOCK_VISIBLE;
-		}
+		block->SetVisibleThisFrame(drawn);
+		original->SetVisibleThisFrame(drawn);
 		if (drawn)
 		{
 			for (TShadowInfo* shadow = TShadowInfo::g_first; shadow != NULL; shadow = shadow->Next)
@@ -936,16 +941,9 @@ void LH3DIsland::Draw()
 				}
 			}
 		}
-		if ((block->Flags & LAND_BLOCK_VISIBLE) != ((block->Flags >> 1) & LAND_BLOCK_VISIBLE))
+		if (block->IsVisibleThisFrame() != block->IsVisibleLastFrame())
 		{
-			if (block->Flags & LAND_BLOCK_VISIBLE)
-			{
-				original->Flags |= LAND_BLOCK_WAS_VISIBLE;
-			}
-			else
-			{
-				original->Flags &= ~LAND_BLOCK_WAS_VISIBLE;
-			}
+			original->SetVisibleLastFrame(block->IsVisibleThisFrame());
 			g_b_view_has_changed = true;
 		}
 		block = block->Next;
@@ -1048,18 +1046,9 @@ uint8_t __fastcall GetHighestCorner(uint8_t* map, long x, long z)
 {
 	map += x * LAND_MAP_SIZE + z;
 	uint8_t highest = map[0];
-	if (highest <= map[1])
-	{
-		highest = map[1];
-	}
-	if (highest <= map[LAND_MAP_SIZE])
-	{
-		highest = map[LAND_MAP_SIZE];
-	}
-	if (highest <= map[LAND_MAP_SIZE + 1])
-	{
-		highest = map[LAND_MAP_SIZE + 1];
-	}
+	highest = max(highest, map[1]);
+	highest = max(highest, map[LAND_MAP_SIZE]);
+	highest = max(highest, map[LAND_MAP_SIZE + 1]);
 	return highest;
 }
 
@@ -1067,18 +1056,9 @@ uint8_t __fastcall GetLowestCorner(uint8_t* map, long x, long z)
 {
 	map += x * LAND_MAP_SIZE + z;
 	uint8_t lowest = map[0];
-	if (lowest >= map[1])
-	{
-		lowest = map[1];
-	}
-	if (lowest >= map[LAND_MAP_SIZE])
-	{
-		lowest = map[LAND_MAP_SIZE];
-	}
-	if (lowest >= map[LAND_MAP_SIZE + 1])
-	{
-		lowest = map[LAND_MAP_SIZE + 1];
-	}
+	lowest = min(lowest, map[1]);
+	lowest = min(lowest, map[LAND_MAP_SIZE]);
+	lowest = min(lowest, map[LAND_MAP_SIZE + 1]);
 	return lowest;
 }
 
@@ -1351,7 +1331,9 @@ void __fastcall LowResTexture::UpdateSmallTexture(LandBlock* block, uint16_t* de
 					neighbourTile = (uint16_t*)desc.Surface;
 				}
 			}
-			neighbourTile += (neighbour->LowResPixelV / divisor) * width + neighbour->LowResPixelU / divisor;
+			int pixelU = neighbour->LowResPixelU / divisor;
+			int pixelV = neighbour->LowResPixelV / divisor;
+			neighbourTile += pixelV * width + pixelU;
 			for (int i = 0; i < tileSize; i++)
 			{
 				uint16_t color = AVERAGE_4444(tile[i * width], neighbourTile[i * width + last]);
@@ -1386,7 +1368,9 @@ void __fastcall LowResTexture::UpdateSmallTexture(LandBlock* block, uint16_t* de
 					neighbourTile = (uint16_t*)desc.Surface;
 				}
 			}
-			neighbourTile += (neighbour->LowResPixelV / divisor) * width + neighbour->LowResPixelU / divisor;
+			int pixelU = neighbour->LowResPixelU / divisor;
+			int pixelV = neighbour->LowResPixelV / divisor;
+			neighbourTile += pixelV * width + pixelU;
 			for (int i = 0; i < tileSize; i++)
 			{
 				uint16_t color = AVERAGE_4444(neighbourTile[i * width], tile[i * width + last]);
@@ -1421,7 +1405,9 @@ void __fastcall LowResTexture::UpdateSmallTexture(LandBlock* block, uint16_t* de
 					neighbourTile = (uint16_t*)desc.Surface;
 				}
 			}
-			neighbourTile += (neighbour->LowResPixelV / divisor) * width + neighbour->LowResPixelU / divisor;
+			int pixelU = neighbour->LowResPixelU / divisor;
+			int pixelV = neighbour->LowResPixelV / divisor;
+			neighbourTile += pixelV * width + pixelU;
 			for (int i = 0; i < tileSize; i++)
 			{
 				uint16_t color = AVERAGE_4444(tile[i], neighbourTile[last * width + i]);
@@ -1456,7 +1442,9 @@ void __fastcall LowResTexture::UpdateSmallTexture(LandBlock* block, uint16_t* de
 					neighbourTile = (uint16_t*)desc.Surface;
 				}
 			}
-			neighbourTile += (neighbour->LowResPixelV / divisor) * width + neighbour->LowResPixelU / divisor;
+			int pixelU = neighbour->LowResPixelU / divisor;
+			int pixelV = neighbour->LowResPixelV / divisor;
+			neighbourTile += pixelV * width + pixelU;
 			for (int i = 0; i < tileSize; i++)
 			{
 				uint16_t color = AVERAGE_4444(neighbourTile[i], tile[last * width + i]);
@@ -1894,7 +1882,7 @@ void LH3DIsland::LoadFromDisk(char* name)
 	int      i;
 	for (i = 1; i < g_block_count; i++)
 	{
-		LandBlock* block = (LandBlock*)AllocClear(sizeof(LandBlock));
+		LandBlock* block = (LandBlock*)LH3DMem::AllocClear(sizeof(LandBlock));
 		g_ptr_blocks[i] = block;
 		memcpy(block, buffer, sizeof(LandBlock));
 		memset(&block->NeedClipping, 0, (char*)&block->Texture - (char*)&block->NeedClipping);
@@ -1903,8 +1891,9 @@ void LH3DIsland::LoadFromDisk(char* name)
 		{
 			char textureName[LAND_BLOCK_TEXTURE_NAME_LENGTH];
 			sprintf(textureName, "Block%d", i);
-			block->Texture = LH3DTexture::Create(textureName, LH3D_TEXTURE_FLAGS_ALPHA | LH3D_TEXTURE_TYPE_NAMED,
-			                                     block->Index, NULL);
+			int textureId = block->Index;
+			block->Texture =
+				LH3DTexture::Create(textureName, LH3D_TEXTURE_FLAGS_ALPHA | LH3D_TEXTURE_TYPE_NAMED, textureId, NULL);
 			block->Texture->ProcessFunc = LH3DLandscape::ProcessTexture;
 			block->Material = LH3DRender::CreateMaterial(
 				LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA_OPAQUE, block->Texture);
@@ -1921,7 +1910,7 @@ void LH3DIsland::LoadFromDisk(char* name)
 	}
 	for (i = 0; i < countryCount; i++)
 	{
-		LH3DLandscape::g_list_country[i] = (LH3DLandscape::Country*)AllocClear(sizeof(LH3DLandscape::Country));
+		LH3DLandscape::g_list_country[i] = (LH3DLandscape::Country*)LH3DMem::AllocClear(sizeof(LH3DLandscape::Country));
 		memcpy(LH3DLandscape::g_list_country[i], buffer, sizeof(LH3DLandscape::Country));
 		buffer += sizeof(LH3DLandscape::Country);
 	}
@@ -1934,7 +1923,8 @@ void LH3DIsland::LoadFromDisk(char* name)
 		}
 		else
 		{
-			LH3DLandscape::g_list_material[i] = (LH3DLandscape::Material*)AllocClear(sizeof(LH3DLandscape::Material));
+			LH3DLandscape::g_list_material[i] =
+				(LH3DLandscape::Material*)LH3DMem::AllocClear(sizeof(LH3DLandscape::Material));
 			memcpy(LH3DLandscape::g_list_material[i], buffer, sizeof(LH3DLandscape::Material));
 		}
 		buffer += sizeof(LH3DLandscape::Material);
@@ -2016,7 +2006,7 @@ void LH3DIsland::SaveOnDisk(char* name)
 
 bool32_t LH3DIsland::BuildSoundTGA(char* name)
 {
-	uint16_t* image = (uint16_t*)AllocClear(LAND_MAP_SIZE * LAND_MAP_SIZE * sizeof(uint16_t));
+	uint16_t* image = (uint16_t*)LH3DMem::AllocClear(LAND_MAP_SIZE * LAND_MAP_SIZE * sizeof(uint16_t));
 	for (long x = 0; x < LAND_BLOCKS_SIDE; x++)
 	{
 		for (long z = 0; z < LAND_BLOCKS_SIDE; z++)
@@ -2097,7 +2087,7 @@ void LH3DIsland::GetColorAndSpecular(const LHPoint* pos, unsigned long* color, u
 	else
 	{
 		*color = LandCell::g_darkness_to_color[LAND_CELL_MAX_DARKNESS];
-		*specular = 0xff000000;
+		*specular = LH3D_COLOR_BLACK;
 	}
 }
 
@@ -2133,7 +2123,7 @@ void LH3DIsland::GetColorAndSpecular(const LH3DMapCoords& coords, unsigned long*
 	else
 	{
 		*color = LandCell::g_darkness_to_color[LAND_CELL_MAX_DARKNESS];
-		*specular = 0xff000000;
+		*specular = LH3D_COLOR_BLACK;
 	}
 }
 
@@ -2158,19 +2148,227 @@ bool32_t __fastcall LH3DIsland::RayCast(const LHPoint& from, const LHPoint& to, 
 	float t = -(from.y / dy);
 	*x = (to.x - from.x) * t + from.x;
 	*z = (to.z - from.z) * t + from.z;
-	Point2D hit;
-	hit.x = *x;
-	hit.y = *z;
-	Point2D camera;
-	camera.x = LH3DTech::GetCameraPosition()->x;
-	camera.y = LH3DTech::GetCameraPosition()->z;
-	float dz = hit.y - camera.y;
-	float dx = hit.x - camera.x;
-	if (dx * dx + dz * dz > LAND_RAY_CAST_SEA_RANGE * LAND_RAY_CAST_SEA_RANGE)
+	float hitX = *x;
+	float cameraX = LH3DTech::GetCameraPosition()->x;
+	float hitZ = *z;
+	float cameraZ = LH3DTech::GetCameraPosition()->z;
+	if ((hitX - cameraX) * (hitX - cameraX) + (hitZ - cameraZ) * (hitZ - cameraZ) >
+	    LAND_RAY_CAST_SEA_RANGE * LAND_RAY_CAST_SEA_RANGE)
 	{
 		return false;
 	}
 	return true;
+}
+
+static inline bool32_t RayCastCells(long end_cell_x, long end_cell_y, long cell_x, long cell_y, float& from_x,
+                                    float& from_y, float& from_z, float to_x, float to_y, float to_z)
+{
+	float lastX = from_x;
+	float lastY = from_y;
+	float lastZ = from_z;
+	if (cell_x == end_cell_x)
+	{
+		if (cell_y <= end_cell_y)
+		{
+			for (; cell_y < end_cell_y; cell_y++)
+			{
+				if (LandCell::RayCellCheck(cell_x, cell_y, from_x, from_y, from_z, to_x, to_y, to_z))
+				{
+					return true;
+				}
+			}
+		}
+		else
+		{
+			for (; cell_y > end_cell_y; cell_y--)
+			{
+				if (LandCell::RayCellCheck(cell_x, cell_y, from_x, from_y, from_z, to_x, to_y, to_z))
+				{
+					return true;
+				}
+			}
+		}
+	}
+	else if (cell_y == end_cell_y)
+	{
+		if (cell_x <= end_cell_x)
+		{
+			for (; cell_x < end_cell_x; cell_x++)
+			{
+				if (LandCell::RayCellCheck(cell_x, cell_y, from_x, from_y, from_z, to_x, to_y, to_z))
+				{
+					return true;
+				}
+			}
+		}
+		else
+		{
+			for (; cell_x > end_cell_x; cell_x--)
+			{
+				if (LandCell::RayCellCheck(cell_x, cell_y, from_x, from_y, from_z, to_x, to_y, to_z))
+				{
+					return true;
+				}
+			}
+		}
+	}
+	else
+	{
+		float dx = to_x - from_x;
+		float dy = to_y - from_y;
+		float dxdy = dx / dy;
+		float dydx = 1.0f / dxdy;
+		float dz = to_z - from_z;
+		float dzdy = dz / dy;
+		float dzdx = dz / dx;
+		if (from_y > to_y)
+		{
+			if (from_x <= to_x)
+			{
+				while (cell_x < end_cell_x || cell_y > end_cell_y)
+				{
+					long  checkX = cell_x;
+					long  checkY = cell_y;
+					float toEdgeY = from_y - (float)cell_y;
+					float crossX = from_x - toEdgeY * dxdy;
+					if ((long)crossX != cell_x)
+					{
+						float toEdgeX = (float)(cell_x + 1) - from_x;
+						from_y += toEdgeX * dydx;
+						cell_y = (long)from_y;
+						cell_x++;
+						from_z += toEdgeX * dzdx;
+						from_x = (float)cell_x;
+					}
+					else
+					{
+						from_x = crossX;
+						cell_x = (long)crossX;
+						from_z -= toEdgeY * dzdy;
+						from_y = (float)cell_y;
+						cell_y--;
+					}
+					if (LandCell::RayCellCheck(checkX, checkY, lastX, lastY, lastZ, from_x, from_y, from_z))
+					{
+						return true;
+					}
+					lastX = from_x;
+					lastY = from_y;
+					lastZ = from_z;
+				}
+			}
+			else
+			{
+				while (cell_x > end_cell_x || cell_y > end_cell_y)
+				{
+					long  checkX = cell_x;
+					long  checkY = cell_y;
+					float toEdgeY = from_y - (float)cell_y;
+					float crossX = from_x - toEdgeY * dxdy;
+					if ((long)crossX != cell_x)
+					{
+						float toEdgeX = from_x - (float)cell_x;
+						from_y -= toEdgeX * dydx;
+						cell_y = (long)from_y;
+						from_z -= toEdgeX * dzdx;
+						from_x = (float)cell_x;
+						cell_x--;
+					}
+					else
+					{
+						from_x = crossX;
+						cell_x = (long)crossX;
+						from_z -= toEdgeY * dzdy;
+						from_y = (float)cell_y;
+						cell_y--;
+					}
+					if (LandCell::RayCellCheck(checkX, checkY, lastX, lastY, lastZ, from_x, from_y, from_z))
+					{
+						return true;
+					}
+					lastX = from_x;
+					lastY = from_y;
+					lastZ = from_z;
+				}
+			}
+		}
+		else
+		{
+			if (from_x <= to_x)
+			{
+				while (cell_x < end_cell_x || cell_y < end_cell_y)
+				{
+					long  checkX = cell_x;
+					long  checkY = cell_y;
+					float toEdgeY = (float)(cell_y + 1) - from_y;
+					float crossX = from_x + toEdgeY * dxdy;
+					if ((long)crossX != cell_x)
+					{
+						float toEdgeX = (float)(cell_x + 1) - from_x;
+						from_y += toEdgeX * dydx;
+						cell_y = (long)from_y;
+						cell_x++;
+						from_z += toEdgeX * dzdx;
+						from_x = (float)cell_x;
+					}
+					else
+					{
+						from_x = crossX;
+						cell_x = (long)crossX;
+						from_z += toEdgeY * dzdy;
+						cell_y++;
+						from_y = (float)cell_y;
+					}
+					if (LandCell::RayCellCheck(checkX, checkY, lastX, lastY, lastZ, from_x, from_y, from_z))
+					{
+						return true;
+					}
+					lastX = from_x;
+					lastY = from_y;
+					lastZ = from_z;
+				}
+			}
+			else
+			{
+				while (cell_x > end_cell_x || cell_y < end_cell_y)
+				{
+					long  checkX = cell_x;
+					long  checkY = cell_y;
+					float toEdgeY = (float)(cell_y + 1) - from_y;
+					float crossX = from_x + toEdgeY * dxdy;
+					if ((long)crossX != cell_x)
+					{
+						float toEdgeX = from_x - (float)cell_x;
+						from_y -= toEdgeX * dydx;
+						cell_y = (long)from_y;
+						from_z -= toEdgeX * dzdx;
+						from_x = (float)cell_x;
+						cell_x--;
+					}
+					else
+					{
+						from_x = crossX;
+						cell_x = (long)crossX;
+						from_z += toEdgeY * dzdy;
+						cell_y++;
+						from_y = (float)cell_y;
+					}
+					if (LandCell::RayCellCheck(checkX, checkY, lastX, lastY, lastZ, from_x, from_y, from_z))
+					{
+						return true;
+					}
+					lastX = from_x;
+					lastY = from_y;
+					lastZ = from_z;
+				}
+			}
+		}
+	}
+	if (LandCell::RayCellCheck(cell_x, cell_y, lastX, lastY, lastZ, to_x, to_y, to_z))
+	{
+		return true;
+	}
+	return false;
 }
 
 bool32_t __stdcall LH3DIsland::RayCastInternal(float from_x, float from_y, float from_z, float to_x, float to_y,
@@ -2239,360 +2437,153 @@ bool32_t __stdcall LH3DIsland::RayCastInternal(float from_x, float from_y, float
 	{
 		toClip |= LAND_RAY_CLIP_HIGH_Y;
 	}
+	bool32_t hit;
 	if (fromClip & toClip)
 	{
-		return false;
-	}
-	if (fromClip | toClip)
-	{
-		int clip = fromClip ^ toClip;
-		if (clip & LAND_RAY_CLIP_LOW_X)
-		{
-			float t = (LAND_RAY_CELL_MIN - from_x) / (to_x - from_x);
-			float clipY = from_y + (to_y - from_y) * t;
-			float clipZ = from_z + (to_z - from_z) * t;
-			if (toClip & LAND_RAY_CLIP_LOW_X)
-			{
-				to_z = clipZ;
-				to_x = LAND_RAY_CELL_MIN;
-				to_y = clipY;
-				toClip = 0;
-				if (clipY < LAND_RAY_CELL_MIN)
-				{
-					toClip |= LAND_RAY_CLIP_LOW_Y;
-				}
-				else if (clipY > LAND_RAY_CELL_MAX)
-				{
-					toClip |= LAND_RAY_CLIP_HIGH_Y;
-				}
-			}
-			else
-			{
-				from_z = clipZ;
-				from_x = LAND_RAY_CELL_MIN;
-				from_y = clipY;
-				fromClip = 0;
-				if (clipY < LAND_RAY_CELL_MIN)
-				{
-					fromClip |= LAND_RAY_CLIP_LOW_Y;
-				}
-				else if (clipY > LAND_RAY_CELL_MAX)
-				{
-					fromClip |= LAND_RAY_CLIP_HIGH_Y;
-				}
-			}
-			clip = fromClip ^ toClip;
-		}
-		if (fromClip & toClip)
-		{
-			return false;
-		}
-		if (clip & LAND_RAY_CLIP_HIGH_X)
-		{
-			float t = (LAND_RAY_CELL_MAX - from_x) / (to_x - from_x);
-			float clipY = from_y + (to_y - from_y) * t;
-			float clipZ = from_z + (to_z - from_z) * t;
-			if (toClip & LAND_RAY_CLIP_HIGH_X)
-			{
-				to_z = clipZ;
-				to_x = LAND_RAY_CELL_MAX;
-				to_y = clipY;
-				toClip = 0;
-				if (clipY < LAND_RAY_CELL_MIN)
-				{
-					toClip |= LAND_RAY_CLIP_LOW_Y;
-				}
-				else if (clipY > LAND_RAY_CELL_MAX)
-				{
-					toClip |= LAND_RAY_CLIP_HIGH_Y;
-				}
-			}
-			else
-			{
-				from_z = clipZ;
-				from_x = LAND_RAY_CELL_MAX;
-				from_y = clipY;
-				fromClip = 0;
-				if (clipY < LAND_RAY_CELL_MIN)
-				{
-					fromClip |= LAND_RAY_CLIP_LOW_Y;
-				}
-				else if (clipY > LAND_RAY_CELL_MAX)
-				{
-					fromClip |= LAND_RAY_CLIP_HIGH_Y;
-				}
-			}
-			clip = fromClip ^ toClip;
-		}
-		if (fromClip & toClip)
-		{
-			return false;
-		}
-		if (clip & LAND_RAY_CLIP_LOW_Y)
-		{
-			float t = (LAND_RAY_CELL_MIN - from_y) / (to_y - from_y);
-			float clipX = from_x + (to_x - from_x) * t;
-			float clipZ = from_z + (to_z - from_z) * t;
-			if (toClip & LAND_RAY_CLIP_LOW_Y)
-			{
-				to_z = clipZ;
-				to_y = LAND_RAY_CELL_MIN;
-				to_x = clipX;
-				toClip = 0;
-			}
-			else
-			{
-				from_z = clipZ;
-				from_y = LAND_RAY_CELL_MIN;
-				from_x = clipX;
-				fromClip = 0;
-			}
-			clip = fromClip ^ toClip;
-		}
-		if (fromClip & toClip)
-		{
-			return false;
-		}
-		if (clip & LAND_RAY_CLIP_HIGH_Y)
-		{
-			float t = (LAND_RAY_CELL_MAX - from_y) / (to_y - from_y);
-			float clipX = from_x + (to_x - from_x) * t;
-			float clipZ = from_z + (to_z - from_z) * t;
-			if (toClip & LAND_RAY_CLIP_HIGH_Y)
-			{
-				to_z = clipZ;
-				to_y = LAND_RAY_CELL_MAX;
-				to_x = clipX;
-				toClip = 0;
-			}
-			else
-			{
-				from_z = clipZ;
-				from_y = LAND_RAY_CELL_MAX;
-				from_x = clipX;
-				fromClip = 0;
-			}
-		}
-		if (fromClip & toClip)
-		{
-			return false;
-		}
-	}
-
-	long  cellY = (long)from_y;
-	long  cellX = (long)from_x;
-	long  endCellY = (long)to_y;
-	long  endCellX = (long)to_x;
-	float lastX = from_x;
-	float lastY = from_y;
-	float lastZ = from_z;
-	if (cellX == endCellX)
-	{
-		if (cellY <= endCellY)
-		{
-			for (; cellY < endCellY; cellY++)
-			{
-				if (LandCell::RayCellCheck(cellX, cellY, from_x, from_y, from_z, to_x, to_y, to_z))
-				{
-					return true;
-				}
-			}
-		}
-		else
-		{
-			for (; cellY > endCellY; cellY--)
-			{
-				if (LandCell::RayCellCheck(cellX, cellY, from_x, from_y, from_z, to_x, to_y, to_z))
-				{
-					return true;
-				}
-			}
-		}
-	}
-	else if (cellY == endCellY)
-	{
-		if (cellX <= endCellX)
-		{
-			for (; cellX < endCellX; cellX++)
-			{
-				if (LandCell::RayCellCheck(cellX, cellY, from_x, from_y, from_z, to_x, to_y, to_z))
-				{
-					return true;
-				}
-			}
-		}
-		else
-		{
-			for (; cellX > endCellX; cellX--)
-			{
-				if (LandCell::RayCellCheck(cellX, cellY, from_x, from_y, from_z, to_x, to_y, to_z))
-				{
-					return true;
-				}
-			}
-		}
+		hit = false;
 	}
 	else
 	{
-		float dx = to_x - from_x;
-		float dy = to_y - from_y;
-		float dxdy = dx / dy;
-		float dydx = 1.0f / dxdy;
-		float dz = to_z - from_z;
-		float dzdy = dz / dy;
-		float dzdx = dz / dx;
-		if (from_y > to_y)
+		if (fromClip | toClip)
 		{
-			if (from_x <= to_x)
+			int clip = fromClip ^ toClip;
+			if (clip & LAND_RAY_CLIP_LOW_X)
 			{
-				while (cellX < endCellX || cellY > endCellY)
+				float t = (LAND_RAY_CELL_MIN - from_x) / (to_x - from_x);
+				float clipY = from_y + (to_y - from_y) * t;
+				float clipZ = from_z + (to_z - from_z) * t;
+				if (toClip & LAND_RAY_CLIP_LOW_X)
 				{
-					long  checkX = cellX;
-					long  checkY = cellY;
-					float edgeY = (float)cellY;
-					float toEdgeY = from_y - edgeY;
-					float crossX = from_x - toEdgeY * dxdy;
-					if ((long)crossX != cellX)
+					to_z = clipZ;
+					to_x = LAND_RAY_CELL_MIN;
+					to_y = clipY;
+					toClip = 0;
+					if (clipY < LAND_RAY_CELL_MIN)
 					{
-						float toEdgeX = (float)(cellX + 1) - from_x;
-						from_y += toEdgeX * dydx;
-						cellY = (long)from_y;
-						cellX++;
-						from_z += toEdgeX * dzdx;
-						from_x = (float)cellX;
+						toClip |= LAND_RAY_CLIP_LOW_Y;
 					}
-					else
+					else if (clipY > LAND_RAY_CELL_MAX)
 					{
-						from_x = crossX;
-						cellX = (long)crossX;
-						from_z -= toEdgeY * dzdy;
-						from_y = edgeY;
-						cellY--;
+						toClip |= LAND_RAY_CLIP_HIGH_Y;
 					}
-					if (LandCell::RayCellCheck(checkX, checkY, lastX, lastY, lastZ, from_x, from_y, from_z))
+				}
+				else
+				{
+					from_z = clipZ;
+					from_x = LAND_RAY_CELL_MIN;
+					from_y = clipY;
+					fromClip = 0;
+					if (clipY < LAND_RAY_CELL_MIN)
 					{
-						return true;
+						fromClip |= LAND_RAY_CLIP_LOW_Y;
 					}
-					lastX = from_x;
-					lastY = from_y;
-					lastZ = from_z;
+					else if (clipY > LAND_RAY_CELL_MAX)
+					{
+						fromClip |= LAND_RAY_CLIP_HIGH_Y;
+					}
+				}
+				clip = fromClip ^ toClip;
+			}
+			if (fromClip & toClip)
+			{
+				return false;
+			}
+			if (clip & LAND_RAY_CLIP_HIGH_X)
+			{
+				float t = (LAND_RAY_CELL_MAX - from_x) / (to_x - from_x);
+				float clipY = from_y + (to_y - from_y) * t;
+				float clipZ = from_z + (to_z - from_z) * t;
+				if (toClip & LAND_RAY_CLIP_HIGH_X)
+				{
+					to_z = clipZ;
+					to_x = LAND_RAY_CELL_MAX;
+					to_y = clipY;
+					toClip = 0;
+					if (clipY < LAND_RAY_CELL_MIN)
+					{
+						toClip |= LAND_RAY_CLIP_LOW_Y;
+					}
+					else if (clipY > LAND_RAY_CELL_MAX)
+					{
+						toClip |= LAND_RAY_CLIP_HIGH_Y;
+					}
+				}
+				else
+				{
+					from_z = clipZ;
+					from_x = LAND_RAY_CELL_MAX;
+					from_y = clipY;
+					fromClip = 0;
+					if (clipY < LAND_RAY_CELL_MIN)
+					{
+						fromClip |= LAND_RAY_CLIP_LOW_Y;
+					}
+					else if (clipY > LAND_RAY_CELL_MAX)
+					{
+						fromClip |= LAND_RAY_CLIP_HIGH_Y;
+					}
+				}
+				clip = fromClip ^ toClip;
+			}
+			if (fromClip & toClip)
+			{
+				return false;
+			}
+			if (clip & LAND_RAY_CLIP_LOW_Y)
+			{
+				float t = (LAND_RAY_CELL_MIN - from_y) / (to_y - from_y);
+				float clipX = from_x + (to_x - from_x) * t;
+				float clipZ = from_z + (to_z - from_z) * t;
+				if (toClip & LAND_RAY_CLIP_LOW_Y)
+				{
+					to_z = clipZ;
+					to_y = LAND_RAY_CELL_MIN;
+					to_x = clipX;
+					toClip = 0;
+				}
+				else
+				{
+					from_z = clipZ;
+					from_y = LAND_RAY_CELL_MIN;
+					from_x = clipX;
+					fromClip = 0;
+				}
+				clip = fromClip ^ toClip;
+			}
+			if (fromClip & toClip)
+			{
+				return false;
+			}
+			if (clip & LAND_RAY_CLIP_HIGH_Y)
+			{
+				float t = (LAND_RAY_CELL_MAX - from_y) / (to_y - from_y);
+				float clipX = from_x + (to_x - from_x) * t;
+				float clipZ = from_z + (to_z - from_z) * t;
+				if (toClip & LAND_RAY_CLIP_HIGH_Y)
+				{
+					to_z = clipZ;
+					to_y = LAND_RAY_CELL_MAX;
+					to_x = clipX;
+					toClip = 0;
+				}
+				else
+				{
+					from_z = clipZ;
+					from_y = LAND_RAY_CELL_MAX;
+					from_x = clipX;
+					fromClip = 0;
 				}
 			}
-			else
+			if (fromClip & toClip)
 			{
-				while (cellX > endCellX || cellY > endCellY)
-				{
-					long  checkX = cellX;
-					long  checkY = cellY;
-					float edgeY = (float)cellY;
-					float toEdgeY = from_y - edgeY;
-					float crossX = from_x - toEdgeY * dxdy;
-					if ((long)crossX != cellX)
-					{
-						float edgeX = (float)cellX;
-						float toEdgeX = from_x - edgeX;
-						from_y -= toEdgeX * dydx;
-						cellY = (long)from_y;
-						cellX--;
-						from_z -= toEdgeX * dzdx;
-						from_x = edgeX;
-					}
-					else
-					{
-						from_x = crossX;
-						cellX = (long)crossX;
-						from_z -= toEdgeY * dzdy;
-						from_y = edgeY;
-						cellY--;
-					}
-					if (LandCell::RayCellCheck(checkX, checkY, lastX, lastY, lastZ, from_x, from_y, from_z))
-					{
-						return true;
-					}
-					lastX = from_x;
-					lastY = from_y;
-					lastZ = from_z;
-				}
+				return false;
 			}
 		}
-		else
-		{
-			if (from_x <= to_x)
-			{
-				while (cellX < endCellX || cellY < endCellY)
-				{
-					long  checkX = cellX;
-					long  checkY = cellY;
-					float toEdgeY = (float)(cellY + 1) - from_y;
-					float crossX = from_x + toEdgeY * dxdy;
-					if ((long)crossX != cellX)
-					{
-						float toEdgeX = (float)(cellX + 1) - from_x;
-						from_y += toEdgeX * dydx;
-						cellY = (long)from_y;
-						cellX++;
-						from_z += toEdgeX * dzdx;
-						from_x = (float)cellX;
-					}
-					else
-					{
-						from_x = crossX;
-						cellX = (long)crossX;
-						from_z += toEdgeY * dzdy;
-						cellY++;
-						from_y = (float)cellY;
-					}
-					if (LandCell::RayCellCheck(checkX, checkY, lastX, lastY, lastZ, from_x, from_y, from_z))
-					{
-						return true;
-					}
-					lastX = from_x;
-					lastY = from_y;
-					lastZ = from_z;
-				}
-			}
-			else
-			{
-				while (cellX > endCellX || cellY < endCellY)
-				{
-					long  checkX = cellX;
-					long  checkY = cellY;
-					float toEdgeY = (float)(cellY + 1) - from_y;
-					float crossX = from_x + toEdgeY * dxdy;
-					if ((long)crossX != cellX)
-					{
-						float edgeX = (float)cellX;
-						float toEdgeX = from_x - edgeX;
-						from_y -= toEdgeX * dydx;
-						cellY = (long)from_y;
-						cellX--;
-						from_z -= toEdgeX * dzdx;
-						from_x = edgeX;
-					}
-					else
-					{
-						from_x = crossX;
-						cellX = (long)crossX;
-						from_z += toEdgeY * dzdy;
-						cellY++;
-						from_y = (float)cellY;
-					}
-					if (LandCell::RayCellCheck(checkX, checkY, lastX, lastY, lastZ, from_x, from_y, from_z))
-					{
-						return true;
-					}
-					lastX = from_x;
-					lastY = from_y;
-					lastZ = from_z;
-				}
-			}
-		}
+
+		hit =
+			RayCastCells((long)to_x, (long)to_y, (long)from_x, (long)from_y, from_x, from_y, from_z, to_x, to_y, to_z);
 	}
-	if (LandCell::RayCellCheck(cellX, cellY, lastX, lastY, lastZ, to_x, to_y, to_z))
-	{
-		return true;
-	}
-	return false;
+	return hit;
 }
 
 bool32_t caca_jc_bodge = true;
@@ -2754,14 +2745,14 @@ float __fastcall LH3DIsland::GetAltitudeAndSetColorSpecular(const LH3DMapCoords&
 	if (!IsOnMap(coords))
 	{
 		*color = LandCell::g_darkness_to_color[LAND_CELL_MAX_DARKNESS];
-		*specular = 0xff000000;
+		*specular = LH3D_COLOR_BLACK;
 		return 0.0f;
 	}
 	LandCell* cell = GetCell(coords);
 	if (cell == NULL)
 	{
 		*color = LandCell::g_darkness_to_color[LAND_CELL_MAX_DARKNESS];
-		*specular = 0xff000000;
+		*specular = LH3D_COLOR_BLACK;
 		return 0.0f;
 	}
 	*specular = *(unsigned long*)cell | 0xff000000;
@@ -2913,65 +2904,54 @@ void __fastcall LH3DIsland::GetNormal(const LH3DMapCoords& coords, LHPoint* norm
 		normal->Set(0.0f, 1.0f, 0.0f);
 		return;
 	}
-	float x0;
-	float z0;
-	float z1;
-	float z2;
-	int   altitude0;
-	int   altitude1;
-	int   altitude2;
+	int     altitude0;
+	int     altitude1;
+	int     altitude2;
+	LHPoint p0;
+	LHPoint p1;
+	LHPoint p2;
 	if (cell->Flags & LAND_CELL_SPLIT)
 	{
-		z1 = 0.0f;
-		altitude1 = cell[LAND_BLOCK_SIDE_POINTS].altitude;
-		altitude2 = cell[1].altitude;
-		z2 = LAND_CELL_SIZE;
+		p1.Set(0.0f, 0.0f, LAND_CELL_SIZE);
+		altitude1 = cell[1].altitude;
+		p2.Set(LAND_CELL_SIZE, 0.0f, 0.0f);
+		altitude2 = cell[LAND_BLOCK_SIDE_POINTS].altitude;
 		if (coords.BlockZ() > MAP_COORDS_FRACTION_MAX - coords.BlockX())
 		{
-			x0 = LAND_CELL_SIZE;
+			p0.Set(LAND_CELL_SIZE, 0.0f, LAND_CELL_SIZE);
 			altitude0 = cell[LAND_BLOCK_SIDE_POINTS + 1].altitude;
-			z0 = LAND_CELL_SIZE;
 		}
 		else
 		{
-			x0 = 0.0f;
+			p0.Set(0.0f, 0.0f, 0.0f);
 			altitude0 = cell[0].altitude;
-			z0 = 0.0f;
 		}
 	}
 	else
 	{
-		z1 = LAND_CELL_SIZE;
-		altitude2 = cell[0].altitude;
-		altitude1 = cell[LAND_BLOCK_SIDE_POINTS + 1].altitude;
-		z2 = 0.0f;
+		p1.Set(0.0f, 0.0f, 0.0f);
+		altitude1 = cell[0].altitude;
+		p2.Set(LAND_CELL_SIZE, 0.0f, LAND_CELL_SIZE);
+		altitude2 = cell[LAND_BLOCK_SIDE_POINTS + 1].altitude;
 		if (coords.BlockX() > coords.BlockZ())
 		{
-			x0 = LAND_CELL_SIZE;
+			p0.Set(LAND_CELL_SIZE, 0.0f, 0.0f);
 			altitude0 = cell[LAND_BLOCK_SIDE_POINTS].altitude;
-			z0 = 0.0f;
 		}
 		else
 		{
-			x0 = 0.0f;
+			p0.Set(0.0f, 0.0f, LAND_CELL_SIZE);
 			altitude0 = cell[1].altitude;
-			z0 = LAND_CELL_SIZE;
 		}
 	}
 	int     dy1 = altitude1 - altitude0;
 	int     dy2 = altitude2 - altitude0;
 	float   scale = g_distance_array[abs(dy1)] * g_distance_array[abs(dy2)];
-	LHPoint a;
-	LHPoint b;
-	a.x = 0.0f - x0;
-	a.y = dy2 * g_height_unit;
-	a.z = z2 - z0;
-	b.x = LAND_CELL_SIZE - x0;
-	b.y = dy1 * g_height_unit;
-	b.z = z1 - z0;
-	normal->CrossProduct(a, b);
+	LHPoint edge1((p1.x - p0.x), (dy1 * g_height_unit), (p1.z - p0.z));
+	LHPoint edge2((p2.x - p0.x), (dy2 * g_height_unit), (p2.z - p0.z));
+	normal->CrossProduct(edge1, edge2);
 	normal->Mul(scale);
-	normal->Mul(g_inv_sqr_array[FloatToInt(normal->GetSquareNorm() * (LAND_INV_SQR_ARRAY_SIZE - 1))]);
+	normal->Mul(g_inv_sqr_array[FloatToInt(normal->GetNormeSq() * (LAND_INV_SQR_ARRAY_SIZE - 1))]);
 	if (normal->y < 0.0f)
 	{
 		normal->x = -normal->x;
@@ -2994,23 +2974,13 @@ void LH3DIsland::CreateCommonPart()
 	g_b_created = true;
 	g_b_need_rebuild_all = true;
 	LH3DLandscape::Create();
-	if (LH3DRender::b_open)
-	{
-		if (g_b_use_small_bump)
-		{
-			CreateSmallBump();
-		}
-		else
-		{
-			ReleaseSmallBump();
-		}
-	}
+	UseSmallBump(g_b_use_small_bump);
 	LowResTexture::Open();
 	SnowCover::Reset();
 	int i;
 	for (i = 0; i < LAND_DISTANCE_ARRAY_SIZE; i++)
 	{
-		LandCell::g_darkness_to_color[i] = RGBA_MAKE(i, i, i, 0xff);
+		LandCell::g_darkness_to_color[i] = RGBA_MAKE(i, i, i, LH3D_COLOR_OPAQUE);
 		LandCell::g_darkness[i] = i;
 		g_distance_array[i] =
 			1.0f / (float)sqrt((i * g_height_unit) * (i * g_height_unit) + LAND_CELL_SIZE * LAND_CELL_SIZE);
@@ -3073,9 +3043,9 @@ void LH3DIsland::CreateCommonPart()
 	g_block_count = 1;
 }
 
-uint32_t LH3DIsland::Create()
+bool32_t LH3DIsland::Create()
 {
-	if (LH3DLevelOfDetail::g_detail_idx == 4)
+	if (LH3DLevelOfDetail::g_detail_idx == LH3D_DETAIL_HIGHEST)
 	{
 		g_texture_lod.SetParameters(LAND_TEXTURE_LOD_HIGH_DETAIL_DISTANCE, LAND_TEXTURE_LOD_HIGH_DETAIL_WIDTH);
 	}
@@ -3125,21 +3095,21 @@ uint32_t LH3DIsland::Create()
 	}
 	uint8_t* heightMap = (uint8_t*)LH3DMem::AllocClear(LAND_MAP_POINTS);
 	memcpy(heightMap, segment.Data, LAND_MAP_SIZE * LAND_MAP_SIZE);
-	int      i;
-	uint8_t* mask = blockMask;
-	for (i = 0; i < LAND_BLOCKS_SIDE; i++)
+	for (int i = 0; i < LAND_BLOCKS_SIDE; i++)
 	{
 		for (int j = 0; j < LAND_BLOCKS_SIDE; j++)
 		{
-			if (*mask == 0)
+			int index = i * LAND_BLOCKS_SIDE + j;
+			if (blockMask[index] == 0)
 			{
 				for (int line = 0; line < LAND_MESH_LOD_0_CELLS; line++)
 				{
-					memset(&heightMap[(i * LAND_MAP_SIZE + j) * LAND_MESH_LOD_0_CELLS + line * LAND_MAP_SIZE], 0,
-					       LAND_MESH_LOD_0_CELLS);
+					for (int column = 0; column < LAND_MESH_LOD_0_CELLS; column++)
+					{
+						heightMap[(i * LAND_MAP_SIZE + j) * LAND_MESH_LOD_0_CELLS + line * LAND_MAP_SIZE + column] = 0;
+					}
 				}
 			}
-			mask++;
 		}
 	}
 	AdjustAlti(heightMap);
@@ -3196,44 +3166,49 @@ uint32_t LH3DIsland::Create()
 	{
 		for (uint32_t z = 0; z < LAND_BLOCKS_SIDE; z++)
 		{
-			if (blockMask[x * LAND_BLOCKS_SIDE + z] != 0)
+			uint32_t index = x * LAND_BLOCKS_SIDE + z;
+			bool32_t notEmpty = false;
+			if (blockMask[index] != 0)
 			{
-				long     offset = (x * LAND_MAP_SIZE + z) * LAND_MESH_LOD_0_CELLS;
-				uint8_t* heights = &heightMap[offset];
-				bool32_t notEmpty = false;
-				int      k;
-				int      l;
-				for (k = 0; k < LAND_BLOCK_SIDE_POINTS; k++)
+				notEmpty = false;
+				uint8_t* heights = &heightMap[(x * LAND_MAP_SIZE + z) * LAND_MESH_LOD_0_CELLS];
+				for (uint32_t k = 0; k < LAND_BLOCK_SIDE_POINTS; k++)
 				{
-					for (l = 0; l < LAND_BLOCK_SIDE_POINTS; l++)
+					for (uint32_t l = 0; l < LAND_BLOCK_SIDE_POINTS; l++)
 					{
-						if (heights[k * LAND_MAP_SIZE + l] != 0)
+						if (*heights != 0)
 						{
 							notEmpty = true;
 						}
+						heights++;
 					}
+					heights += LAND_MAP_SIZE - LAND_BLOCK_SIDE_POINTS;
 				}
 				if (!notEmpty)
 				{
 					char text[256];
 					sprintf(text, "JC: Block completely empty (%d,%d)", x, z);
 				}
-				else if (g_block_count < LAND_MAX_BLOCKS)
+			}
+			if (notEmpty)
+			{
+				if (g_block_count < LAND_MAX_BLOCKS)
 				{
 					LandBlock* block = (LandBlock*)LH3DMem::AllocClear(sizeof(LandBlock));
 					g_ptr_blocks[g_block_count] = block;
 					block->X = x * LAND_BLOCK_WIDTH;
 					block->Z = z * LAND_BLOCK_WIDTH;
 					block->Index = g_block_count;
-					g_index_block[x][z] = g_block_count;
+					g_index_block[0][index] = block->Index;
 					block->GridX = x;
 					block->GridZ = z;
 					if (!g_b_use_always_low_texture)
 					{
 						char textureName[LAND_BLOCK_TEXTURE_NAME_LENGTH];
 						sprintf(textureName, "Block%d", g_block_count);
+						int textureId = block->Index;
 						block->Texture = LH3DTexture::Create(
-							textureName, LH3D_TEXTURE_FLAGS_ALPHA | LH3D_TEXTURE_TYPE_NAMED, block->Index, NULL);
+							textureName, LH3D_TEXTURE_FLAGS_ALPHA | LH3D_TEXTURE_TYPE_NAMED, textureId, NULL);
 						block->Texture->ProcessFunc = LH3DLandscape::ProcessTexture;
 						block->Material = LH3DRender::CreateMaterial(
 							LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA_OPAQUE, block->Texture);
@@ -3244,34 +3219,45 @@ uint32_t LH3DIsland::Create()
 						block->Material = NULL;
 					}
 					block->LowRes = LowResTexture::GetNewTexture(&block->LowResPixelU, &block->LowResPixelV);
-					block->SmallTextureUpdated = false;
 					block->LowResU = block->LowResPixelU * (1.0f / LOW_RES_TEXTURE_SIZE);
 					block->LowResV = block->LowResPixelV * (1.0f / LOW_RES_TEXTURE_SIZE);
-					for (k = 0; k < LAND_BLOCK_SIDE_POINTS; k++)
+					block->SmallTextureUpdated = false;
+					uint8_t* height = &heightMap[(x * LAND_MAP_SIZE + z) * LAND_MESH_LOD_0_CELLS];
+					uint8_t* country = &countryMap[(x * LAND_MAP_SIZE + z) * LAND_MESH_LOD_0_CELLS];
+					uint8_t* light = &lightMap[(x * LAND_MAP_SIZE + z) * LAND_MESH_LOD_0_CELLS];
+					uint32_t row;
+					uint32_t column;
+					for (row = 0; row < LAND_BLOCK_SIDE_POINTS; row++)
 					{
-						for (l = 0; l < LAND_BLOCK_SIDE_POINTS; l++)
+						for (column = 0; column < LAND_BLOCK_SIDE_POINTS; column++)
 						{
-							LandCell* cell = &block->Cells[k][l];
-							cell->altitude = heightMap[offset + k * LAND_MAP_SIZE + l];
-							int country = countryMap[offset + k * LAND_MAP_SIZE + l];
-							if (country > g_max_index_country)
+							LandCell* cell = &block->Cells[row][column];
+							cell->altitude = *height;
+							int countryIndex = *country;
+							if (countryIndex > g_max_index_country)
 							{
-								country = 0;
+								countryIndex = 0;
 							}
-							cell->SetCountry(country);
-							cell->darkness = lightMap[offset + k * LAND_MAP_SIZE + l];
+							cell->SetCountry(countryIndex);
+							cell->darkness = *light;
 							if (cell->darkness < LAND_CELL_MIN_DARKNESS)
 							{
 								cell->darkness = LAND_CELL_MIN_DARKNESS;
 							}
 							cell->SaveColor = cell->darkness;
+							height++;
+							country++;
+							light++;
 						}
+						height += LAND_MAP_SIZE - LAND_BLOCK_SIDE_POINTS;
+						country += LAND_MAP_SIZE - LAND_BLOCK_SIDE_POINTS;
+						light += LAND_MAP_SIZE - LAND_BLOCK_SIDE_POINTS;
 					}
-					for (k = 0; k < LAND_MESH_LOD_0_CELLS; k++)
+					for (row = 0; row < LAND_MESH_LOD_0_CELLS; row++)
 					{
-						for (l = 0; l < LAND_MESH_LOD_0_CELLS; l++)
+						for (column = 0; column < LAND_MESH_LOD_0_CELLS; column++)
 						{
-							LandCell* cell = &block->Cells[k][l];
+							LandCell* cell = &block->Cells[row][column];
 							cell->ComputeSplit();
 							if (cell[0].altitude == 0 && cell[1].altitude == 0 &&
 							    cell[LAND_BLOCK_SIDE_POINTS].altitude == 0 &&
@@ -3286,24 +3272,24 @@ uint32_t LH3DIsland::Create()
 				}
 				else
 				{
-					x = LAND_BLOCKS_SIDE;
 					z = LAND_BLOCKS_SIDE;
+					x = LAND_BLOCKS_SIDE;
 				}
 			}
 		}
 	}
 	int materialCount = 0;
+	int countryCount = 0;
 	while (LH3DLandscape::g_list_material[materialCount] != NULL)
 	{
 		materialCount++;
 	}
-	int countryCount = 0;
 	while (LH3DLandscape::g_list_country[countryCount] != NULL)
 	{
 		countryCount++;
 	}
 	char      text[256];
-	uint32_t* used = (uint32_t*)LH3DMem::AllocClear(countryCount * sizeof(uint32_t));
+	bool32_t* used = (bool32_t*)LH3DMem::AllocClear(countryCount * sizeof(bool32_t));
 	for (i = 0; i < LAND_MAP_SIZE * LAND_MAP_SIZE; i++)
 	{
 		used[countryMap[i]] = true;
@@ -3316,7 +3302,7 @@ uint32_t LH3DIsland::Create()
 		}
 	}
 	LH3DMem::Free(used);
-	used = (uint32_t*)LH3DMem::AllocClear(materialCount * sizeof(uint32_t));
+	used = (bool32_t*)LH3DMem::AllocClear(materialCount * sizeof(bool32_t));
 	for (i = 0; i < LH3D_LANDSCAPE_MAX_COUNTRIES; i++)
 	{
 		LH3DLandscape::Country* country = LH3DLandscape::g_list_country[i];
@@ -3396,7 +3382,7 @@ void LH3DIsland::CreateSmallBump()
 	if (g_bump_texture == NULL)
 	{
 		g_bump_texture =
-			LH3DTexture::Create(".\\data\\Textures\\smallbump.raw", LH3D_TEXTURE_FLAGS_ALPHA | LH3D_TEXTURE_TYPE_FILE,
+			LH3DTexture::Create(LAND_SMALL_BUMP_TEXTURE_PATH, LH3D_TEXTURE_FLAGS_ALPHA | LH3D_TEXTURE_TYPE_FILE,
 		                        LH3D_TEXTURE_ID_NONE, NULL);
 		g_bump_material = LH3DRender::CreateMaterial(
 			LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_ALPHA_TEXTURED_ALPHA_OPAQUE, g_bump_texture);
@@ -3608,7 +3594,7 @@ bool32_t P4_ACTIVATED = true;
 
 bool32_t IsP4Improvement()
 {
-	if (IsPentium4 && LH3DLevelOfDetail::g_detail_idx == 4 && P4_ACTIVATED)
+	if (IsPentium4 && LH3DLevelOfDetail::g_detail_idx == LH3D_DETAIL_HIGHEST && P4_ACTIVATED)
 	{
 		return true;
 	}

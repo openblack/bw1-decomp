@@ -124,6 +124,34 @@ struct LH3DMaterial
 	bool32_t IsDoubleSided() { return Flags & FLAG_DOUBLE_SIDED; }
 	// BW1W120 inlined BW1M119 0102b710 (LHCombined Release)
 	bool32_t IsNeedTilling() { return Flags & FLAG_NEED_TILLING; }
+#ifdef VERSION_BW1WCI
+	// Inliner IL size: 48
+	// BW1WCI inlined BW1MCI119 013a80e0
+	void SetDoubleSided(bool32_t double_sided)
+	{
+		if (double_sided)
+		{
+			Flags |= FLAG_DOUBLE_SIDED;
+		}
+		else
+		{
+			Flags &= ~FLAG_DOUBLE_SIDED;
+		}
+	}
+	// Inliner IL size: 48
+	// BW1WCI inlined BW1MCI119 01626cc0
+	void SetNeedTilling(bool32_t need_tilling)
+	{
+		if (need_tilling)
+		{
+			Flags |= FLAG_NEED_TILLING;
+		}
+		else
+		{
+			Flags &= ~FLAG_NEED_TILLING;
+		}
+	}
+#endif
 	// BW1W120 inlined BW1M119 inlined
 	int GetEnvMap() { return (Flags / FLAG_ENV_MAP) & (LH3D_ENV_MAP_TABLE_SIZE - 1); }
 	// BW1W120 inlined BW1M119 inlined
