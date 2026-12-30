@@ -448,6 +448,7 @@ block_relocations:
   - source: 0x00C5A60C
   - source: 0x00C9DC68
 # LH3DP3: the 0x00FF0000, 0x00FF00FF, 0x00FFFFFF, 0x01000100 immediates in LH3DP3::GetColorAndSpecular, LH3DMaterial::ModulateColor,  read as addresses inside NewCols.
+# FLT_MIN (0x00800000) among LH3DP3's constants reads as one inside LHDraw::EmbossedBox24.
   - source: 0x007BC069
   - source: 0x007BC07C
   - source: 0x007BC09A
@@ -466,6 +467,7 @@ block_relocations:
   - source: 0x010451C4
   - source: 0x010451C8
   - source: 0x010451CC
+  - source: 0x0104575C
   - source: 0x01045920
   - source: 0x01045924
   - source: 0x01045928
