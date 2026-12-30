@@ -348,8 +348,7 @@ void WorldRoomCamera::UpdateMain(InnerRoom* room, float delta_time, int button_s
 			float blend = (1.0 - cos(ZoomProgress * PI_F)) * 0.5;
 			current_pos += (ZoomPosition - current_pos) * blend;
 			CurrentFoc += (ZoomFocus - CurrentFoc) * blend;
-			ZoomScale.x += ZoomProgress * 0.2f;
-			ZoomScale.y += ZoomProgress * 0.2f;
+			ZoomScale += Point2D(ZoomProgress * 0.2f, ZoomProgress * 0.2f);
 		}
 		else
 		{
