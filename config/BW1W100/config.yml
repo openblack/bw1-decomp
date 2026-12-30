@@ -298,9 +298,24 @@ add_relocations:
   - source: 0x005EF04D
     type: x86_rel32
     target: '_strnicmp'
+  - source: 0x005F1569
+    type: x86_rel32
+    target: '?SetFPU@@YAXXZ'
+  - source: 0x005F164C
+    type: x86_rel32
+    target: '?InitialiseStartup@@YAXXZ'
+  - source: 0x005F1651
+    type: x86_rel32
+    target: '?SetFPU@@YAXXZ'
+  - source: 0x005F197B
+    type: x86_rel32
+    target: '?ResetRenderFPU@@YAXH@Z'
   - source: 0x005F26F2
     type: x86_abs32
     target: '?NetworkMGJCallbackFunc@@YA?AW4LH_MGJ_CALLBACK_RETURN@@PAX@Z'
+  - source: 0x005F29F4
+    type: x86_rel32
+    target: '?ResetRenderFPU@@YAXH@Z'
   - source: 0x005F2C2A
     type: x86_abs32
     target: '?CountryCodes@@3PAY02DA'

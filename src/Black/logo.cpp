@@ -121,8 +121,6 @@ static SafeDiscRecord Record = {
 };
 #endif
 
-// BW1W120 00c37c00 BW1M119 null
-extern bool32_t g_b_p4_improvement;
 // BW1W120 00ea1aa4 BW1M119 012b3728 (LHCombined Release)
 extern LH3DMaterial* g_mat_p4;
 // BW1W120 00ea1aac BW1M119 012b3720 (LHCombined Release)
@@ -483,7 +481,7 @@ void RunAlexFX(int stage)
 	if (SetupThing::DrawAlpha > 0)
 	{
 #ifndef VERSION_BW1W100
-		if (IsPentium4 && g_b_p4_improvement)
+		if (IsPentium4 && P4_ACTIVATED)
 		{
 			float scale = LHSystem::GetScreen().Width() * (1.0f / 800.0f);
 			int   left = scale * 20.0f;
