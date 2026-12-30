@@ -4766,7 +4766,7 @@ Lionhead/LH3DLib/development/Route.cpp:
 
 Lionhead/LH3DLib/development/LightSheet.cpp:
 	.text       start:0x007917A0 end:0x00793F80
-	.text$x     start:0x007E9F30 end:0x007E9F65 align:4
+	.text$x     start:0x007E9F30 end:0x007E9F65 align:16
 	.rdata      start:0x008D9834 end:0x008D9848
 	.xdata$x    start:0x008EF778 end:0x008EF7C8 align:4
 	.data       start:0x00B5B088 end:0x00B5B0B8
