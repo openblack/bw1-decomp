@@ -22,7 +22,7 @@ enum PROFILE_EDITOR_CONTROL_ID
 	PROFILE_EDITOR_CONTROL_ID_CLOSE = 1,
 	PROFILE_EDITOR_CONTROL_ID_NEW = 2,
 	PROFILE_EDITOR_CONTROL_ID_DELETE = 3,
-	PROFILE_EDITOR_CONTROL_ID_QUIT = 4,
+	PROFILE_EDITOR_CONTROL_ID_START_GAME = 4,
 	PROFILE_EDITOR_CONTROL_ID_NAME = 5,
 	PROFILE_EDITOR_CONTROL_ID_SYMBOL = 123,
 	PROFILE_EDITOR_CONTROL_ID_TATTOO = 998,
@@ -35,20 +35,20 @@ enum PROFILE_EDITOR_MESSAGE_BOX
 	PROFILE_EDITOR_MESSAGE_BOX_PROFILE_SELECTION = 2,
 	PROFILE_EDITOR_MESSAGE_BOX_RESTART_NOTICE = 3,
 	PROFILE_EDITOR_MESSAGE_BOX_CONFIRM_RESTART = 4,
-	PROFILE_EDITOR_MESSAGE_BOX_QUIT = 5,
+	PROFILE_EDITOR_MESSAGE_BOX_START_GAME = 5,
 	PROFILE_EDITOR_MESSAGE_BOX_MULTIPLAYER_SYMBOL_NOTICE = 6,
 };
 
 class ProfileEditor : public DialogBoxBase
 {
 public:
-	SetupList*      ProfileList;   /* 0x10 */
-	SetupBigButton* CloseButton;   /* 0x14 */
-	SetupBigButton* NewButton;     /* 0x18 */
-	SetupBigButton* DeleteButton;  /* 0x1c */
-	SetupBigButton* QuitButton;    /* 0x20 */
-	SetupEdit*      NameEdit;      /* 0x24 */
-	SetupPicture*   SymbolPicture; /* 0x28 */
+	SetupList*      ProfileList;     /* 0x10 */
+	SetupBigButton* CloseButton;     /* 0x14 */
+	SetupBigButton* NewButton;       /* 0x18 */
+	SetupBigButton* DeleteButton;    /* 0x1c */
+	SetupBigButton* StartGameButton; /* 0x20 */
+	SetupEdit*      NameEdit;        /* 0x24 */
+	SetupPicture*   SymbolPicture;   /* 0x28 */
 	uint32_t        field_0x2c;
 	SetupControl*   TooltipControls[PROFILE_EDITOR_NUM_TOOLTIPS]; /* 0x30 */
 	SetupBigButton* TattooButton;                                 /* 0x50 */

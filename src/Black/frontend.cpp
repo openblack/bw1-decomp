@@ -987,9 +987,10 @@ void ProfileEditor::Init(uint32_t background_style, uint32_t tall_background,
 	TattooButton = NEW(899) SetupBigButton(PROFILE_EDITOR_CONTROL_ID_TATTOO, 444, 450,
 	                                       HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_EDITTATOO),
 	                                       25, SETUP_TEXT_POSITION_BELOW, BBSTYLE_CHECK_BOX_OFF);
-	QuitButton = NEW(900) SetupBigButton(PROFILE_EDITOR_CONTROL_ID_QUIT, 559, 450,
-	                                     HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_STARTGAME), 25,
-	                                     SETUP_TEXT_POSITION_BELOW, BBSTYLE_CHECK_BOX_OFF);
+	StartGameButton =
+		NEW(900) SetupBigButton(PROFILE_EDITOR_CONTROL_ID_START_GAME, 559, 450,
+	                            HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_STARTGAME), 25,
+	                            SETUP_TEXT_POSITION_BELOW, BBSTYLE_CHECK_BOX_OFF);
 	AddOptionsTabs(OPTIONS_TAB_PROFILE);
 }
 
@@ -1020,8 +1021,8 @@ void ProfileEditor::UpdateTattooEdit()
 		NewButton->rect.end.x = NewButton->rect.start.x + 25;
 		DeleteButton->rect.start.x = 388;
 		DeleteButton->rect.end.x = DeleteButton->rect.start.x + 25;
-		QuitButton->rect.start.x = 588;
-		QuitButton->rect.end.x = QuitButton->rect.start.x + 25;
+		StartGameButton->rect.start.x = 588;
+		StartGameButton->rect.end.x = StartGameButton->rect.start.x + 25;
 	}
 	else
 	{
@@ -1031,8 +1032,8 @@ void ProfileEditor::UpdateTattooEdit()
 		DeleteButton->rect.end.x = DeleteButton->rect.start.x + 25;
 		TattooButton->rect.start.x = 471;
 		TattooButton->rect.end.x = TattooButton->rect.start.x + 25;
-		QuitButton->rect.start.x = 638;
-		QuitButton->rect.end.x = QuitButton->rect.start.x + 25;
+		StartGameButton->rect.start.x = 638;
+		StartGameButton->rect.end.x = StartGameButton->rect.start.x + 25;
 	}
 }
 
@@ -1388,9 +1389,9 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 			         PlayerProfile::Profile.CurrentProfile);
 			box->MessageBoxA(text, MSGBOXSTYLE_YES_NO, 0);
 		}
-		if (control->id == PROFILE_EDITOR_CONTROL_ID_QUIT)
+		if (control->id == PROFILE_EDITOR_CONTROL_ID_START_GAME)
 		{
-			MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_QUIT;
+			MessageBoxState = PROFILE_EDITOR_MESSAGE_BOX_START_GAME;
 			box->MessageBoxA(HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_DIALOG_ADDITION_20),
 			                 MSGBOXSTYLE_YES_NO, 0);
 		}
@@ -1402,7 +1403,7 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 		}
 		if (data1 == SETUP_MESSAGE_BOX_ID_YES)
 		{
-			if (MessageBoxState == PROFILE_EDITOR_MESSAGE_BOX_QUIT)
+			if (MessageBoxState == PROFILE_EDITOR_MESSAGE_BOX_START_GAME)
 			{
 				Instance->UpdateCurrentProfile();
 				GGame::g_game->GameMode = GAME_MODE_NEW_GAME;
@@ -3130,36 +3131,36 @@ void __stdcall TattooEditor::ControlCallback(int message, SetupBox* box, SetupCo
 		if (editor->HoveredTattoo >= 0)
 		{
 			SetupPicture* picture = (SetupPicture*)control;
-			int           i;
-			for (i = 0; i < TATTOO_EDITOR_NUM_TATTOOS; i++)
+			int           tattooIndex;
+			for (tattooIndex = 0; tattooIndex < TATTOO_EDITOR_NUM_TATTOOS; tattooIndex++)
 			{
-				if (editor->Tattoos[i].Slot == editor->HoveredTattoo &&
-				    editor->Tattoos[i].Type == picture->picture_index)
+				if (editor->Tattoos[tattooIndex].Slot == editor->HoveredTattoo &&
+				    editor->Tattoos[tattooIndex].Type == picture->picture_index)
 				{
-					goto found;
+					goto applyTattooTint;
 				}
 			}
-			for (i = 0; i < TATTOO_EDITOR_NUM_TATTOOS; i++)
+			for (tattooIndex = 0; tattooIndex < TATTOO_EDITOR_NUM_TATTOOS; tattooIndex++)
 			{
-				if (editor->Tattoos[i].Slot == TATTOO_EDITOR_NO_SLOT)
+				if (editor->Tattoos[tattooIndex].Slot == TATTOO_EDITOR_NO_SLOT)
 				{
 					break;
 				}
 			}
-			if (i == TATTOO_EDITOR_NUM_TATTOOS)
+			if (tattooIndex == TATTOO_EDITOR_NUM_TATTOOS)
 			{
-				for (i = 0; i < TATTOO_EDITOR_NUM_TATTOOS; i++)
+				for (tattooIndex = 0; tattooIndex < TATTOO_EDITOR_NUM_TATTOOS; tattooIndex++)
 				{
-					if (editor->Tattoos[i].Slot == editor->HoveredTattoo)
+					if (editor->Tattoos[tattooIndex].Slot == editor->HoveredTattoo)
 					{
 						break;
 					}
 				}
 			}
-			if (i < TATTOO_EDITOR_NUM_TATTOOS)
+			if (tattooIndex < TATTOO_EDITOR_NUM_TATTOOS)
 			{
-				editor->Tattoos[i].Slot = editor->HoveredTattoo;
-				editor->Tattoos[i].Type = picture->picture_index;
+				editor->Tattoos[tattooIndex].Slot = editor->HoveredTattoo;
+				editor->Tattoos[tattooIndex].Type = picture->picture_index;
 				editor->C3D->StartFacialAction(C_FACE_SMILE, TATTOO_EDITOR_FACE_TIME);
 				if (GGame::g_game->MyInterface() != NULL)
 				{
@@ -3167,13 +3168,13 @@ void __stdcall TattooEditor::ControlCallback(int message, SetupBox* box, SetupCo
 					                                             IMM_EFFECT_DONT_CHANGE);
 				}
 			}
-		found:
-			if (i < TATTOO_EDITOR_NUM_TATTOOS)
+		applyTattooTint:
+			if (tattooIndex < TATTOO_EDITOR_NUM_TATTOOS)
 			{
 				LH3DColor* tint = (LH3DColor*)&picture->tint;
-				editor->Tattoos[i].Red = tint->r;
-				editor->Tattoos[i].Green = tint->g;
-				editor->Tattoos[i].Blue = tint->b;
+				editor->Tattoos[tattooIndex].Red = tint->r;
+				editor->Tattoos[tattooIndex].Green = tint->g;
+				editor->Tattoos[tattooIndex].Blue = tint->b;
 			}
 			editor->DraggedPicture = -1;
 			editor->TattooChanged = true;
