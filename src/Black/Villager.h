@@ -515,9 +515,9 @@ public:
 	// BW1W120 005eff30 BW1M119 0138d7d0
 	virtual PHYSICS_CONSTANTS_TYPE GetPhysicsConstantsType();
 	// BW1W120 005eff40 BW1M119 0138d280
-	virtual void SetUpPhysOb(PhysOb* param_1);
+	virtual void SetUpPhysOb(PhysOb* phys_ob);
 	// BW1W120 005f0a60 BW1M119 0138c8c0
-	virtual Object* EndPhysics(PhysicsObject* param_1, bool param_2);
+	virtual Object* EndPhysics(PhysicsObject* physics_object, bool insert_back_into_map);
 	// BW1W120 007564c0 BW1M119 0156df30
 	virtual bool32_t CanBecomeAPhysicsObject();
 	// BW1W120 00750ab0 BW1M119 015780f0
@@ -1230,11 +1230,11 @@ public:
 	// BW1W120 00759520 BW1M119 0157c800
 	bool32_t ArrivesAtWorkshopForDropOff();
 	// BW1W120 007595e0 BW1M119 0157c7a0
-	uint32_t CheckForScaffoldForBuildingSite(BuildingSite* param_1);
+	uint32_t CheckForScaffoldForBuildingSite(BuildingSite* site);
 	// BW1W120 007595f0 BW1M119 0157c760
 	bool IsScaffoldValid();
 	// BW1W120 00759600 BW1M119 0157c710
-	bool32_t ExitBringScaffoldToBuildingSite(unsigned char param_1);
+	bool32_t ExitBringScaffoldToBuildingSite(unsigned char state);
 #ifndef VERSION_BW1W100
 	// BW1W120 00759610 BW1M119 0157c490
 	MapCoords GetPosForPushObject(Object* object, MapCoords& origin);
@@ -1500,7 +1500,7 @@ public:
 	// BW1W120 0075f710 BW1M119 0158d600
 	bool32_t ForesterGotoForest();
 	// BW1W120 0075f720 BW1M119 0158d4e0
-	bool32_t VillagerGotoForest(Forest* param_1, VILLAGER_STATES param_2);
+	bool32_t VillagerGotoForest(Forest* forest, VILLAGER_STATES state);
 	// BW1W120 0075f7d0 BW1M119 0158d2d0
 	bool32_t ForesterMoveToForest();
 	// BW1W120 0075f930 BW1M119 0158d130
@@ -1588,7 +1588,7 @@ public:
 	// BW1W120 00760f80 BW1M119 0158f450
 	bool32_t StartHavingSexAtHome();
 	// BW1W120 00760f90 BW1M119 0158f300
-	bool32_t StartHavingSex(Villager* param_1, VILLAGER_STATES param_2);
+	bool32_t StartHavingSex(Villager* mate, VILLAGER_STATES state);
 	// BW1W120 00761010 BW1M119 0158f2c0
 	bool32_t HavingSexAtHome();
 	// BW1W120 00761020 BW1M119 0158f280
@@ -1622,7 +1622,7 @@ public:
 	// BW1W120 007613f0 BW1M119 0158e7d0
 	bool32_t VillagerGossips();
 	// BW1W120 00761400 BW1M119 0158e710
-	void SetupAfterTapOnAbode(MapCoords& param_1, VILLAGER_STATES param_2);
+	void SetupAfterTapOnAbode(MapCoords& pos, VILLAGER_STATES previous_state);
 	// BW1W120 00761440 BW1M119 0158e6b0
 	bool32_t AfterTapOnAbode();
 	// BW1W120 00761460 BW1M119 01097530
@@ -1686,7 +1686,7 @@ public:
 	// BW1W120 007624c0 BW1M119 01591200
 	bool32_t WillHousewifeGetPregnant(Villager* villager);
 	// BW1W120 00762570 BW1M119 01591170
-	bool32_t HousewifeGetsPregnant(Villager* param_1);
+	bool32_t HousewifeGetsPregnant(Villager* villager);
 	// BW1W120 007625a0 BW1M119 01591090
 	bool32_t HousewifeCalledToMakeDinner();
 	// BW1W120 00762600 BW1M119 01590fa0
@@ -2022,11 +2022,11 @@ public:
 	// BW1W120 0076b990 BW1M119 015a3770
 	bool32_t ArrivesInAbodeToTrade();
 	// BW1W120 0076b9a0 BW1M119 015a3730
-	void SetupFoodForWoodTrade(long param_1);
+	void SetupFoodForWoodTrade(long unused);
 	// BW1W120 0076b9b0 BW1M119 015a36f0
 	bool32_t ExcessFood();
 	// BW1W120 0076b9c0 BW1M119 015a36b0
-	void SetupWoodForFoodTrade(long param_1);
+	void SetupWoodForFoodTrade(long unused);
 	// BW1W120 0076b9d0 BW1M119 015a3670
 	bool32_t ExcessWood();
 	// BW1W120 0076ba60 BW1M119 01098d20
@@ -2122,13 +2122,13 @@ public:
 	uint32_t AlwaysReactToTownEmergency() { return VILLAGER_STATE_MOVE_TO_POS; }
 	// save_state slot
 	// BW1W120 005ac9a0 BW1M119 0100e950 (Black & White Support)
-	bool32_t SaveInFlying(GameOSFile& file) { return 1; }
+	bool32_t SaveInFlying(GameOSFile& file) { return true; }
 	// BW1W120 005ac9b0 BW1M119 0100e910 (Black & White Support)
-	bool32_t LoadInFlying(GameOSFile& file) { return 1; }
+	bool32_t LoadInFlying(GameOSFile& file) { return true; }
 	// BW1W120 005ac9c0 BW1M119 0100e8c0 (Black & White Support)
-	bool32_t SaveWaitForAnim(GameOSFile& file) { return 1; }
+	bool32_t SaveWaitForAnim(GameOSFile& file) { return true; }
 	// BW1W120 005ac9d0 BW1M119 0100e870 (Black & White Support)
-	bool32_t LoadWaitForAnim(GameOSFile& file) { return 1; }
+	bool32_t LoadWaitForAnim(GameOSFile& file) { return true; }
 	// BW1W120 005319c0 BW1M119 012c0330
 	bool32_t FootballWonGoal();
 	// BW1W120 005319d0 BW1M119 012c02f0

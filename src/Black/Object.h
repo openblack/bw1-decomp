@@ -129,7 +129,7 @@ public:
 	// BW1W120 0063a7d0 BW1M119 013d8960
 	virtual bool CanBecomeArtifact();
 	// BW1W120 005190e0 BW1M119 0108f6b0
-	virtual void DrawInHand(GInterfaceStatus* param_1);
+	virtual void DrawInHand(GInterfaceStatus* status);
 	// BW1W120 00639eb0 BW1M119 013d96d0
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 00639b90 BW1M119 013d9900
@@ -268,9 +268,9 @@ public:
 	// BW1W120 00732630 BW1M119 01151a40
 	virtual bool GetPSysFireFlameMatrix(LHMatrix* matrix);
 	// BW1W120 00732770 BW1M119 01151590
-	virtual bool GetPSysFireLocalRndFlamePos(LHPoint* point, int* param_2);
+	virtual bool GetPSysFireLocalRndFlamePos(LHPoint* point, int* bone_index);
 	// BW1W120 00732660 BW1M119 01151880
-	virtual bool GetPSysFireWorldFlamePos(const LHPoint& param_1, int param_2, LHPoint* param_3);
+	virtual bool GetPSysFireWorldFlamePos(const LHPoint& local_point, int bone_index, LHPoint* world_point);
 	// BW1W120 00732950 BW1M119 01151430
 	virtual float GetPSysFireLocalFlameScale();
 	// BW1W120 00732a30 BW1M119 01151330
@@ -314,7 +314,7 @@ public:
 	// BW1W120 00637900 BW1M119 013de930
 	virtual void FillInEffectDefenceMultiplier(EffectNumbers& numbers);
 	// BW1W120 00637980 BW1M119 013de440
-	virtual float ApplyEffect(EffectValues& values, int param_2);
+	virtual float ApplyEffect(EffectValues& values, int unused);
 	// BW1W120 00637d00 BW1M119 013de0d0
 	virtual float GetDamageEffect(EffectValues& values);
 	// BW1W120 00637d80 BW1M119 013de000
@@ -495,7 +495,7 @@ public:
 	// BW1W120 004027e0 BW1M119 011ada60
 	virtual bool32_t IsReadyForNetworkUnfriendlyLockedSelect() { return true; }
 	// BW1W120 004027f0 BW1M119 0151c320
-	virtual bool32_t NetworkUnfriendlyLockedSelect(ControlHandUpdateInfo* param_1) { return true; }
+	virtual bool32_t NetworkUnfriendlyLockedSelect(ControlHandUpdateInfo* info) { return true; }
 	// BW1W120 00402800 BW1M119 0151c520
 	virtual bool32_t GetReadyForNetworkUnfriendlyEndLockedSelect() { return true; }
 	// BW1W120 00402810 BW1M119 0113eb10
@@ -567,7 +567,7 @@ public:
 	virtual uint32_t InterfaceTap(GInterfaceStatus* status) { return true; }
 #endif
 	// BW1W120 00402940 BW1M119 010a2650
-	virtual uint32_t InterfaceValidToGiveObject(GInterfaceStatus* status, Object* param_2) { return 0; }
+	virtual uint32_t InterfaceValidToGiveObject(GInterfaceStatus* status, Object* held) { return false; }
 	// BW1W120 00402950 BW1M119 010a2c30
 	virtual GAME_RETURNS InterfaceGiveObject(GInterfaceStatus* status, Object* object)
 	{

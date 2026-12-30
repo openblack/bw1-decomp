@@ -848,7 +848,7 @@ EffectNumbers Object::GetDefenseMultiplier()
 	return multiplier;
 }
 
-float Object::ApplyEffect(EffectValues& values, int param_2)
+float Object::ApplyEffect(EffectValues& values, int unused)
 {
 	float life = GetLife();
 	float damage = GetDamageEffect(values);
