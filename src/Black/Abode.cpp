@@ -9,18 +9,15 @@
 #include "Alignment.h"
 #include "MapCoords.h"
 #include "MultiMapFixedInfo.h"
+#if defined(VERSION_BW1W100) || defined(VERSION_BW1W110) || defined(VERSION_BW1WCI)
+#include "AbodeInfo.h"
+#endif
 #include "Player.h"
 #include "Villager.h"
 #include "chlasm/Enum.h"
 #include "Creche.h"
 #include "EditorPhysics.h"
-#ifdef VERSION_BW1WCI
-#include "AbodeInfo.h"
-#endif
 #include "Field.h"
-#if defined(VERSION_BW1W100) || defined(VERSION_BW1W110)
-#include "AbodeInfo.h"
-#endif
 #include "FieldTypeInfo.h"
 #include "FootpathNode.h"
 #include "GameOSFile.h"

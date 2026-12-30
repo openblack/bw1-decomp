@@ -604,6 +604,11 @@
 0x0052786B call_rel32 0x00401879  # Feature
 0x0052B59A call_indirect 0x008A9888  # FireFly: __imp__mmioAscend@12
 0x0052C16A call_indirect 0x008A991C  # FireFly: __imp__ioctlsocket@12
+0x0052CA0A call_indirect 0x008A936C  # FishFarm
+0x0052CECB call_rel32 0x00401879  # FishFarm
+0x0052CF3A call_indirect 0x008A90FC  # FishFarm
+0x0052D71A call_indirect 0x008A9050  # FishFarm
+0x0052D87A call_indirect 0x008A9328  # FishFarm
 0x0052DB8B call_rel32 0x00401879  # Fixed
 0x0052E3FA call_indirect 0x008A901C  # Fixed: __imp___TrackMouseEvent@4
 0x0052EE0A call_indirect 0x008A97AC  # Fixed: __imp__ShellExecuteA@24
