@@ -1433,12 +1433,12 @@ void GameOSFile::LoadInstance(GameThing** out_thing)
 
 MESH_LIST Villager::GetMesh() const
 {
-	return GetInfo()->StdDetail;
+	return GetInfo()->DetailMeshes[DETAIL_LEVEL_NORMAL];
 }
 
 int Villager::GetDetailMesh(int detail) const
 {
-	return (&GetInfo()->HighDetail)[detail];
+	return GetInfo()->DetailMeshes[detail];
 }
 
 bool32_t Villager::IsScriptState(unsigned long state) const
@@ -1847,45 +1847,13 @@ void GameOSFile::WriteSafe(GameThing* const& ptr)
 
 void GameOSFile::WriteSafe(GData& value)
 {
-	if (!WriteEnabled)
-	{
-		return;
-	}
 	WriteIt(value.RandSeed);
-	if (!WriteEnabled)
-	{
-		return;
-	}
 	WriteIt(value.LocalRandSeed);
-	if (!WriteEnabled)
-	{
-		return;
-	}
 	WriteIt(value.GameTurn);
-	if (!WriteEnabled)
-	{
-		return;
-	}
 	WriteIt(value.RealGameTurn);
-	if (!WriteEnabled)
-	{
-		return;
-	}
 	WriteIt(value.NumCreatedObjects);
-	if (!WriteEnabled)
-	{
-		return;
-	}
 	WriteIt(value.FrameCount);
-	if (!WriteEnabled)
-	{
-		return;
-	}
 	WriteIt(value.InteractDesire);
-	if (!WriteEnabled)
-	{
-		return;
-	}
 	WriteIt(value.WorldPopulation);
 }
 

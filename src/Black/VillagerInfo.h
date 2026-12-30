@@ -49,9 +49,7 @@ public:
 	MESH_LIST       ChildMeshHigh;
 	MESH_LIST       ChildMeshMedium;
 	MESH_LIST       ChildMeshLow;
-	MESH_LIST       HighDetail; /* 0x210 */
-	MESH_LIST       StdDetail;
-	MESH_LIST       LowDetail;
+	MESH_LIST       DetailMeshes[DETAIL_LEVEL_LAST]; /* 0x210 */
 	JOB_INFO        PrimaryJob;
 	JOB_INFO        SecondaryJob; /* 0x220 */
 	float           JobEfficency;
@@ -144,7 +142,7 @@ public:
 	// Override methods
 
 	// BW1W120 0074f880 BW1M119 0157a190
-	virtual MESH_LIST GetMesh() const { return StdDetail; }
+	virtual MESH_LIST GetMesh() const { return DetailMeshes[DETAIL_LEVEL_NORMAL]; }
 	// BW1W120 0074f890 BW1M119 0157a1d0
 	virtual GBaseInfo* GetBaseInfo(uint32_t& num_infos)
 	{
