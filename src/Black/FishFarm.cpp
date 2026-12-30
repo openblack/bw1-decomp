@@ -1,3 +1,9 @@
+#include "FishFarmInfo.h"
+#include "MaxFloat.h"
+#include "MapCellConstants.h"
+#include "GameTimeConstants.h"
+#include "HalfLifeConstants.h"
+
 #include <math.h>   /* For cos, sin */
 #include <stdio.h>  /* For sprintf */
 #include <string.h> /* For strlen */
@@ -8,17 +14,13 @@
 #include <Lionhead/LH3DLib/development/LH3DMem.h>    /* For LH3DMem */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>             /* For NEW */
 
-#include "GameTimeConstants.h"
-#include "HalfLifeConstants.h"
 #include "FishFarm.h"
-#include "FishFarmInfo.h"
 #include "Game.h"            /* For class GGame */
 #include "GameOSFile.h"      /* For class GameOSFile */
 #include "Interface.h"       /* For class GInterface */
 #include "InterfaceStatus.h" /* For class GInterfaceStatus */
 #include "Landscape.h"       /* For GLandscape */
 #include "MapCoordsMeters.h" /* For MapCoords::MetersX */
-#include "MaxFloat.h"        /* For MaxFloat */
 #include "Pot.h"             /* For class Pot */
 #include "PotInfo.h"         /* For class GPotInfo */
 #include "PSysGlobal.h"      /* For class PSysGlobal */
@@ -33,12 +35,8 @@
 extern bool32_t caca_jc_bodge;
 
 GFishFarmInfo GFishFarmInfo::Infos[FISH_FARM_INFO_LAST];
-
-GBaseInfo* GFishFarmInfo::GetBaseInfo(uint32_t& info_count)
-{
-	info_count = FISH_FARM_INFO_LAST;
-	return Infos;
-}
+// BW1W120 00ccfda0 BW1M119 null
+static uint32_t UnusedStatic = 0;
 
 FishFarm::FishFarm(const MapCoords& coords, const GFishFarmInfo* info, Town* town)
 	: MultiMapFixed(coords, info, 0.0f, 1.0f, 1.0f, 0)
@@ -62,116 +60,6 @@ FishFarm::FishFarm(const MapCoords& coords, const GFishFarmInfo* info, Town* tow
 	LHPoint point;
 	GLandscape::ConvertMapCoordToLandscapePoint(Pos, point);
 	FoodAmount = GetFoodValue(FOOD_TYPE_RESOURCE);
-}
-
-Town* FishFarm::GetTown()
-{
-	return town.Get();
-}
-
-bool32_t FishFarm::CreatureMustAvoid(Creature* creature)
-{
-	return false;
-}
-
-float FishFarm::Get2DRadius()
-{
-	return 5.0f;
-}
-
-float FishFarm::GetMeshRadius() const
-{
-	return 5.0f;
-}
-
-MapCoords FishFarm::GetArrivePos()
-{
-	return Pos;
-}
-
-bool FishFarm::InteractsWithPhysicsObjects()
-{
-	return false;
-}
-
-PlannedMultiMapFixed* FishFarm::ConvertToPlanned()
-{
-	return NULL;
-}
-
-uint32_t FishFarm::GetCreatureBeliefType()
-{
-	return CREATURE_BELIEF_TYPE_FIELD;
-}
-
-bool32_t FishFarm::CanBePoodOn(Creature* creature)
-{
-	return false;
-}
-
-bool32_t FishFarm::CanBePickedUpByCreature(Creature* creature)
-{
-	return false;
-}
-
-bool32_t FishFarm::CanBeStompedOnByCreature(Creature* creature)
-{
-	return false;
-}
-
-bool32_t FishFarm::CanBeGivenToVillager(Creature* creature)
-{
-	return false;
-}
-
-bool32_t FishFarm::CanBePutInAStoragePit(Creature* creature)
-{
-	return false;
-}
-
-bool32_t FishFarm::CanBeDestroyedByStoning(Creature* creature)
-{
-	return false;
-}
-
-bool32_t FishFarm::CanBeExaminedByCreature(Creature* creature)
-{
-	return false;
-}
-
-bool32_t FishFarm::CanBeEatenByCreature(Creature* creature)
-{
-	return true;
-}
-
-bool32_t FishFarm::CanBeSleptNextToByCreature(Creature* creature)
-{
-	return false;
-}
-
-bool32_t FishFarm::IsBeingBuilt(Creature* creature)
-{
-	return false;
-}
-
-bool32_t FishFarm::NeedsRepair(Creature* creature)
-{
-	return false;
-}
-
-bool32_t FishFarm::IsLockedInInteract()
-{
-	return true;
-}
-
-uint32_t FishFarm::GetSaveType()
-{
-	return GAME_THING_TYPE_PILE_FISH_FARM;
-}
-
-char* FishFarm::GetDebugText()
-{
-	return "FishFarm:";
 }
 
 FishFarm::~FishFarm()
@@ -429,13 +317,15 @@ uint32_t FishFarm::SaveObject(LHOSFile& file, const MapCoords* origin)
 		int       townId = GetTown() != NULL ? GetTown()->ID : -1;
 		if (townId == -1)
 		{
+			const GFishFarmInfo* fishFarmInfo = (const GFishFarmInfo*)info;
 			sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_FISH_FARM),
-			        pos.ConvertToText(coordText), (const GFishFarmInfo*)info - GFishFarmInfo::GetInfo());
+			        pos.ConvertToText(coordText), fishFarmInfo - GFishFarmInfo::GetInfo());
 		}
 		else
 		{
+			const GFishFarmInfo* fishFarmInfo = (const GFishFarmInfo*)info;
 			sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_TOWN_FISH_FARM), townId,
-			        pos.ConvertToText(coordText), (const GFishFarmInfo*)info - GFishFarmInfo::GetInfo());
+			        pos.ConvertToText(coordText), fishFarmInfo - GFishFarmInfo::GetInfo());
 		}
 		GSetup::WriteToFile(this, file, text, strlen(text));
 	}
@@ -563,7 +453,7 @@ bool32_t FishFarm::InterfaceSetInMagicHand(GInterfaceStatus* status)
 	uint32_t        resource = (uint32_t)potInfo->GetResourceValue();
 	if (GetFoodValue(FOOD_TYPE_RESOURCE) > 0.0f)
 	{
-		Pot* pot = Pot::Create(Pos, potInfo, resource, NULL, GetTown(), 0, 0.0f, 1.0f, false);
+		Pot* pot = Pot::Create(Pos, potInfo, resource, NULL, GetTown(), false, 0.0f, 1.0f, false);
 		if (pot != NULL)
 		{
 			status->PlaceObjectInMagicHand(pot);
@@ -593,13 +483,17 @@ RESOURCE_TYPE FishFarm::GetResourceType()
 
 bool32_t FishFarm::NetworkFriendlyStartLockedSelect(GInterfaceStatus* status)
 {
-	RESOURCE_TYPE   type = GetResourceType();
+	GetResourceType();
 	const GPotInfo* handInfo = &GPotInfo::GetInfo()[GetHandPotInfoType()];
 	uint32_t        amount = (uint32_t)min((float)handInfo->StartMultiPickupAmount, GetFoodValue(FOOD_TYPE_RESOURCE));
 	if (amount > 0)
 	{
 		bool poisoned = false;
-		Pot* pot = Pot::Create(status->Pos, handInfo, amount, NULL, GetTown(), 0, 0.0f, 1.0f, false);
+#ifdef VERSION_BW1WCI
+		Pot* pot = Pot::Create(status->Pos, handInfo, amount, NULL, GetTown(), false, 0.0f, 1.0f, false, true);
+#else
+		Pot* pot = Pot::Create(status->Pos, handInfo, amount, NULL, GetTown(), false, 0.0f, 1.0f, false);
+#endif
 		if (pot != NULL)
 		{
 			pot->SetPoisoned(poisoned || pot->IsPoisoned());

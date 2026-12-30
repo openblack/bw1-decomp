@@ -112,8 +112,9 @@ static_assert(sizeof(MovementReminderBox) == 0x18, "MovementReminderBox size is 
 #include "SetupMultiplayerMain.h"
 #include "SetupOnlineLandscapes.h"
 
-#include "Audio.h"                                          /* For GAudio::RedbookGetHandle */
-#include "Global.h"                                         /* For GGlobal::Global */
+#ifdef VERSION_BW1W100
+#include "Audio.h" /* For GAudio::RedbookGetHandle */
+#endif
 #include "MusicMood.h"                                      /* For redbook_play */
 #include "MusicMoodController.h"                            /* For MusicMoodController::UpdateOnGameTurn */
 #include <Lionhead/LH3DLib/development/LH3DComplexObject.h> /* For LH3DComplexObject::SetNeedClipping */
@@ -3198,6 +3199,11 @@ static void __fastcall SetTint(LH3DColor* tint, LH3DColor colour)
 {
 	*tint = colour;
 }
+
+#ifndef VERSION_BW1W100
+#include "Audio.h" /* For GAudio::RedbookGetHandle */
+#endif
+#include "Global.h" /* For GGlobal::Global */
 
 CDBox* CDBox::Instance;
 

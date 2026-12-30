@@ -22,7 +22,11 @@ public:
 	// Override methods
 
 	// BW1W120 0052c2e0 BW1M119 010df100
-	virtual GBaseInfo* GetBaseInfo(uint32_t& param_1);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
+	{
+		info_count = FISH_FARM_INFO_LAST;
+		return Infos;
+	}
 	// BW1W120 0052d100 BW1M119 010e0690
 	virtual bool32_t IsOkToCreateAtPos(const MapCoords& coords, float y_angle, float scale) const;
 
