@@ -15,11 +15,12 @@
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>       /* For LHFileLength, LHLoadData */
 #include <Lionhead/LHFile/ver3.0/LHReleasedFile.h> /* For class LHReleasedFile */
 #include <Lionhead/LHLib/ver5.0/LHScreen.h>        /* For LHSetFPUExceptions */
-#include <Lionhead/LHLib/ver5.0/LHSystem.h>        /* For LHSys */
-#include <Lionhead/LHLib/ver5.0/LHTimer.h>         /* For struct LHTimer */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h>        /* For struct LHSystem */
+#include <Lionhead/LHLib/ver5.0/LHTimer.inl>       /* For struct LHTimer */
 
-#define LH3D_RAW_TEXTURE_SIZE             256
-#define LH3D_RAW_TEXTURE_BYTES            (LH3D_RAW_TEXTURE_SIZE * LH3D_RAW_TEXTURE_SIZE * 3)
+#define LH3D_RAW_TEXTURE_SIZE             0x100
+#define LH3D_RAW_PIXEL_BYTES              3
+#define LH3D_RAW_TEXTURE_BYTES            (LH3D_RAW_TEXTURE_SIZE * LH3D_RAW_TEXTURE_SIZE * LH3D_RAW_PIXEL_BYTES)
 #define LH3D_RAW_TEXTURE_ALPHA_BYTES      (LH3D_RAW_TEXTURE_SIZE * LH3D_RAW_TEXTURE_SIZE)
 #define LH3D_RAW_TEXTURE_ALPHA_SUFFIX     "a.raw"
 #define LH3D_RAW_TEXTURE_EXTENSION_LENGTH 4
@@ -34,40 +35,27 @@
 #define LH3D_TEXTURE_BUFFER_CAPS                                                                                       \
 	(DDSCAPS_NONLOCALVIDMEM | DDSCAPS_MIPMAP | DDSCAPS_VIDEOMEMORY | DDSCAPS_TEXTURE | DDSCAPS_COMPLEX)
 #define LH3D_TEXTURE_BUFFER_SYSTEM_CAPS      (DDSCAPS_MIPMAP | DDSCAPS_TEXTURE | DDSCAPS_SYSTEMMEMORY | DDSCAPS_COMPLEX)
-#define LH3D_TEXTURE_MASK_SIZE               64
-#define LH3D_TEXTURE_SMALL_SIZE              32
-#define LH3D_TEXTURE_LOW_RES_SIZE            128
-#define LH3D_TEXTURE_PIXEL_FORMAT_4444       0
-#define LH3D_TEXTURE_PIXEL_FORMAT_555        1
+#define LH3D_TEXTURE_MASK_SIZE               0x40
+#define LH3D_TEXTURE_SMALL_SIZE              0x20
+#define LH3D_TEXTURE_LOW_RES_SIZE            0x80
 #define LH3D_TEXTURE_ACTIVE_DELAY            2000
-#define LH3D_TEXTURE_PACK_HEADER_SIZE        0x1004
-#define LH3D_TEXTURE_PACK_ENTRY_UNCOMPRESSED 1
-#define LH3D_TEXTURE_SYMBOL_SIZE             64
+#define LH3D_TEXTURE_PACK_MAX_TEXTURES       0x200
+#define LH3D_TEXTURE_PACK_ENTRY_UNCOMPRESSED 0x1
+#define LH3D_TEXTURE_SYMBOL_SIZE             0x40
 #define LH3D_TEXTURE_SYMBOL_LEVEL_0_MIN      48
 #define LH3D_TEXTURE_SYMBOL_LEVEL_1_MIN      24
 #define LH3D_TEXTURE_SYMBOL_LEVEL_2_MIN      12
 #define LH3D_TEXTURE_SYMBOL_LEVEL_3_MIN      6
-#define LH3D_TATTOO_ROTATE_90                1
-#define LH3D_TATTOO_ROTATE_180               2
-#define LH3D_TATTOO_ROTATE_270               3
 #define LH3D_TEXTURE_SYMBOL_LEVEL_MAX        4
 #define LH3D_TEXTURE_BLEND_MAX               LH3D_PIXEL_4444_LEVEL_MAX
 #define LH3D_TEXTURE_PIXEL_BYTES             2
-#define LH3D_TEXTURE_CT_HEADER_SIZE          0xc
-#define LH3D_TEXTURE_CT_HEADER_LONGS         3
-#define LH3D_TEXTURE_PACK_INFO_LONGS         2
 #define LH3D_TEXTURE_MIP_LEVELS_LOW_RES      4
 #define LH3D_TEXTURE_MIP_LEVELS              8
 #define LH3D_TEXTURE_SMALL_MIP_LEVELS        4
-#define LH3D_TEXTURE_FPU_EXCEPTIONS_ALL      ((unsigned int)-1)
-#define LH3D_RAW_PIXEL_BYTES                 3
+#define LH3D_TEXTURE_FPU_EXCEPTIONS_ALL      0xffffffff
 #define LH3D_RAW_LOW_RES_STEP                (LH3D_RAW_PIXEL_BYTES * 2)
 #define LH3D_RAW_ALPHA_LOW_RES_STEP          2
 
-#define LH3D_PIXEL_4444_BLUE               0x000f
-#define LH3D_PIXEL_4444_GREEN              0x00f0
-#define LH3D_PIXEL_4444_RED                0x0f00
-#define LH3D_PIXEL_4444_ALPHA_BITS         0xf000
 #define LH3D_PIXEL_4444_LEVEL_MAX          0xf
 #define LH3D_PIXEL_4444(red, green, blue)  (((blue) >> 4) + ((green) & 0xfff0) + (((red) & 0xff0) << 4))
 #define LH3D_PIXEL_4444_ALPHA(alpha)       (((alpha) & 0xf0) << 8)
@@ -84,49 +72,61 @@ enum LH3D_TEXTURE_PACK_TYPE
 	LH3D_TEXTURE_PACK_TYPE_CT_ALPHA = 0x2,
 };
 
+enum LH3D_TEXTURE_ROTATE
+{
+	LH3D_TEXTURE_ROTATE_NONE,
+	LH3D_TEXTURE_ROTATE_90,
+	LH3D_TEXTURE_ROTATE_180,
+	LH3D_TEXTURE_ROTATE_270,
+};
+
+struct PackedTextureInfo
+{
+	uint32_t               Id;   /* 0x0 */
+	LH3D_TEXTURE_PACK_TYPE Type; /* 0x4 */
+};
+static_assert(sizeof(PackedTextureInfo) == 0x8, "Data type is of wrong size");
+
+struct PackedTextureInfos
+{
+	long              Count;                                 /* 0x0 */
+	PackedTextureInfo Infos[LH3D_TEXTURE_PACK_MAX_TEXTURES]; /* 0x4 */
+};
+static_assert(sizeof(PackedTextureInfos) == 0x1004, "Data type is of wrong size");
+
+struct PackedTextureHeader
+{
+	long              Size; /* 0x0 */
+	PackedTextureInfo Info; /* 0x4 */
+};
+static_assert(sizeof(PackedTextureHeader) == 0xc, "Data type is of wrong size");
+
 #ifndef VERSION_BW1W100
 struct TexturePackEntry
 {
-	uint16_t Pixels[LH3D_RAW_TEXTURE_SIZE * LH3D_RAW_TEXTURE_SIZE]; /* 0x0 */
-	uint8_t  field_0x20000[8];
-	uint8_t  Flags; /* 0x20008 */
-	uint8_t  field_0x20009[7];
-	uint32_t Id; /* 0x20010 */
-	uint8_t  field_0x20014[0x2c];
+	uint8_t  field_0x0[0x2c];
+	uint16_t Pixels[LH3D_RAW_TEXTURE_SIZE * LH3D_RAW_TEXTURE_SIZE]; /* 0x2c */
+	uint8_t  field_0x2002c[8];
+	uint32_t Flags; /* 0x20034 */
+	uint8_t  field_0x20038[4];
+	uint32_t Id; /* 0x2003c */
 };
 static_assert(sizeof(TexturePackEntry) == 0x20040, "Data type is of wrong size");
 
 struct TexturePack
 {
-	long             Count; /* 0x0 */
-	uint8_t          field_0x4[0x34];
-	TexturePackEntry Entries[1]; /* 0x38 */
+private:
+	long    Count; /* 0x0 */
+	uint8_t field_0x4[8];
 
+public:
+	TexturePackEntry Entries[1]; /* 0xc */
+
+	// Inliner IL size: <= 40
+	// BW1W120 inlined BW1M119 null
 	long GetCount() { return Count; }
 };
 #endif
-
-long                 g_rotate_tattoo;
-long                 g_flip_tattoo;
-long                 g_unused_tattoo;
-IDirectDrawSurface7* g_surface_for_load_256x2568888;
-IDirectDrawSurface7* g_surface_for_load_32x324444;
-IDirectDrawSurface7* g_surface_for_load_ALWAYS_256x256_4444;
-IDirectDrawSurface7* LH3DTexture::g_surface_for_load_555;
-IDirectDrawSurface7* LH3DTexture::g_surface_for_load_4444;
-int                  LH3DTexture::g_b_use_low_res;
-bool32_t             LH3DTexture::g_b_use_565;
-LH3DTexture**        LH3DTexture::g_pack;
-int                  LH3DTexture::g_count_pack;
-LH3DTexture*         LH3DTexture::g_first;
-int                  LH3DTexture::g_count;
-bool32_t             LH3DTexture::g_b_open;
-int                  count_load_in_vram;
-bool32_t             g_b_voodoo2;
-#ifndef VERSION_BW1W100
-bool32_t g_b_banshee;
-#endif
-LHReleasedFile g_cached_tex_file(LH3D_TEXTURE_CACHE_PATH);
 
 bool32_t IsRawFile(char* name)
 {
@@ -135,7 +135,34 @@ bool32_t IsRawFile(char* name)
 	return length == LH3D_RAW_TEXTURE_BYTES;
 }
 
-void LH3DTexture::LoadFromHD(LH3DSurfDesc* desc, char* name, unsigned long format_type, int alpha)
+long g_rotate_tattoo;
+long g_flip_tattoo;
+// BW1W120 00edd488 BW1M119 0133fca8 (LHCombined Release)
+int g_count_cached_sram;
+// BW1W120 00edd484 BW1M119 013404ac (LHCombined Release)
+IDirectDrawSurface7* g_surface_for_load_256x2568888;
+// BW1W120 00edd480 BW1M119 013404b0 (LHCombined Release)
+IDirectDrawSurface7* g_surface_for_load_32x324444;
+// BW1W120 00edd47c BW1M119 013404b4 (LHCombined Release)
+IDirectDrawSurface7* g_surface_for_load_ALWAYS_256x256_4444;
+IDirectDrawSurface7* LH3DTexture::g_surface_for_load_555;
+IDirectDrawSurface7* LH3DTexture::g_surface_for_load_4444;
+bool32_t             LH3DTexture::g_b_use_low_res;
+bool32_t             LH3DTexture::g_b_use_565;
+LH3DTexture**        LH3DTexture::g_pack;
+int                  LH3DTexture::g_count_pack;
+LH3DTexture*         LH3DTexture::g_first;
+int                  LH3DTexture::g_count;
+bool32_t             LH3DTexture::g_b_open;
+// BW1W120 00edd454 BW1M119 013404dc (LHCombined Release)
+int      count_load_in_vram;
+bool32_t g_b_voodoo2;
+#ifndef VERSION_BW1W100
+bool32_t g_b_banshee;
+#endif
+LHReleasedFile g_cached_tex_file(LH3D_TEXTURE_CACHE_PATH);
+
+void LH3DTexture::LoadFromHD(LH3DSurfDesc* desc, char* name, unsigned long format_type, bool32_t alpha)
 {
 	if (!IsRawFile(name) || desc->Surface == NULL)
 	{
@@ -150,11 +177,11 @@ void LH3DTexture::LoadFromHD(LH3DSurfDesc* desc, char* name, unsigned long forma
 	}
 	uint16_t* pixels = (uint16_t*)desc->Surface;
 	int       step = LH3D_RAW_PIXEL_BYTES;
-	int       row_step = 0;
+	int       rowStep = 0;
 	if (g_b_use_low_res && format_type != LH3D_TEXTURE_FORMAT_ALWAYS_256X256_4444)
 	{
 		step = LH3D_RAW_LOW_RES_STEP;
-		row_step = LH3D_RAW_TEXTURE_SIZE * LH3D_RAW_PIXEL_BYTES;
+		rowStep = LH3D_RAW_TEXTURE_SIZE * LH3D_RAW_PIXEL_BYTES;
 	}
 	int source = 0;
 	int y;
@@ -169,22 +196,22 @@ void LH3DTexture::LoadFromHD(LH3DSurfDesc* desc, char* name, unsigned long forma
 				pixels[desc->Pitch * y / LH3D_TEXTURE_PIXEL_BYTES + x] = pixel;
 				source += step;
 			}
-			source += row_step;
+			source += rowStep;
 		}
-		char alpha_name[0x800] = "";
-		strcat(alpha_name, name);
-		alpha_name[strlen(name) - LH3D_RAW_TEXTURE_EXTENSION_LENGTH] = '\0';
-		strcat(alpha_name, LH3D_RAW_TEXTURE_ALPHA_SUFFIX);
-		if (LHLoadData(alpha_name, buffer, LH3D_RAW_TEXTURE_ALPHA_BYTES, &read))
+		char alphaName[0x800] = "";
+		strcat(alphaName, name);
+		alphaName[strlen(name) - LH3D_RAW_TEXTURE_EXTENSION_LENGTH] = '\0';
+		strcat(alphaName, LH3D_RAW_TEXTURE_ALPHA_SUFFIX);
+		if (LHLoadData(alphaName, buffer, LH3D_RAW_TEXTURE_ALPHA_BYTES, &read))
 		{
-			Report3D("Can't load %s\n", alpha_name);
+			Report3D("Can't load %s\n", alphaName);
 		}
 		step = 1;
-		row_step = 0;
+		rowStep = 0;
 		if (g_b_use_low_res && format_type != LH3D_TEXTURE_FORMAT_ALWAYS_256X256_4444)
 		{
 			step = LH3D_RAW_ALPHA_LOW_RES_STEP;
-			row_step = LH3D_RAW_TEXTURE_SIZE;
+			rowStep = LH3D_RAW_TEXTURE_SIZE;
 		}
 		source = 0;
 		for (y = 0; y < desc->Height; y++)
@@ -194,7 +221,7 @@ void LH3DTexture::LoadFromHD(LH3DSurfDesc* desc, char* name, unsigned long forma
 				pixels[desc->Pitch * y / LH3D_TEXTURE_PIXEL_BYTES + x] |= LH3D_PIXEL_4444_ALPHA(buffer[source]);
 				source += step;
 			}
-			source += row_step;
+			source += rowStep;
 		}
 	}
 	else if (g_b_use_565)
@@ -207,7 +234,7 @@ void LH3DTexture::LoadFromHD(LH3DSurfDesc* desc, char* name, unsigned long forma
 					LH3D_PIXEL_565(buffer[source], buffer[source + 1], buffer[source + 2]);
 				source += step;
 			}
-			source += row_step;
+			source += rowStep;
 		}
 	}
 	else
@@ -220,11 +247,12 @@ void LH3DTexture::LoadFromHD(LH3DSurfDesc* desc, char* name, unsigned long forma
 					LH3D_PIXEL_555(buffer[source], buffer[source + 1], buffer[source + 2]);
 				source += step;
 			}
-			source += row_step;
+			source += rowStep;
 		}
 	}
 }
 
+// BW1W120 00edd3b0 BW1M119 0133fc80 (LHCombined Release)
 LH3DSRAMTex* g_list_cached_sram[LH3D_TEXTURE_CACHED_SRAM_COUNT];
 
 void LH3DTexture::SetPackedTexture()
@@ -232,15 +260,15 @@ void LH3DTexture::SetPackedTexture()
 	LHSegment segment;
 	if (g_cached_tex_file.GetSegment(LH3D_TEXTURE_INFO_SEGMENT, &segment, true) != LH_FILE_RESULT_NOT_FOUND)
 	{
-		TextureFormat format(LH3D_TEXTURE_FORMAT_555);
-		long*         data = (long*)segment.Data;
-		g_count_pack = *data;
-		long* entry = data + 1;
+		TextureFormat       format(LH3D_TEXTURE_FORMAT_555);
+		PackedTextureInfos* header = (PackedTextureInfos*)segment.Data;
+		g_count_pack = header->Count;
+		PackedTextureInfo* info = header->Infos;
 		g_pack = (LH3DTexture**)LH3DMem::AllocClear(g_count_pack * sizeof(LH3DTexture*));
-		for (int i = 0; i < g_count_pack; i++, entry += LH3D_TEXTURE_PACK_INFO_LONGS)
+		for (int i = 0; i < g_count_pack; i++, info++)
 		{
-			g_pack[i] = Create(NULL, LH3D_TEXTURE_TYPE_PACKED, entry[0],
-			                   entry[1] == LH3D_TEXTURE_PACK_TYPE_RAW ? &format : NULL);
+			g_pack[i] = Create(NULL, LH3D_TEXTURE_TYPE_PACKED, info->Id,
+			                   info->Type == LH3D_TEXTURE_PACK_TYPE_RAW ? &format : NULL);
 		}
 	}
 }
@@ -460,24 +488,24 @@ void LH3DTexture::Release()
 
 void LH3DTexture::Activate(int stage)
 {
-	IDirectDrawSurface7* load_surface = NULL;
+	IDirectDrawSurface7* loadSurface = NULL;
 	bool32_t             loaded = false;
 	switch (format.Type)
 	{
 	case LH3D_TEXTURE_FORMAT_4444:
-		load_surface = g_surface_for_load_4444;
+		loadSurface = g_surface_for_load_4444;
 		break;
 	case LH3D_TEXTURE_FORMAT_555:
-		load_surface = g_surface_for_load_555;
+		loadSurface = g_surface_for_load_555;
 		break;
 	case LH3D_TEXTURE_FORMAT_32X32_4444:
-		load_surface = g_surface_for_load_32x324444;
+		loadSurface = g_surface_for_load_32x324444;
 		break;
 	case LH3D_TEXTURE_FORMAT_ALWAYS_256X256_4444:
-		load_surface = g_surface_for_load_ALWAYS_256x256_4444;
+		loadSurface = g_surface_for_load_ALWAYS_256x256_4444;
 		break;
 	case LH3D_TEXTURE_FORMAT_256X256_8888:
-		load_surface = g_surface_for_load_256x2568888;
+		loadSurface = g_surface_for_load_256x2568888;
 		break;
 	}
 	switch (GetType())
@@ -516,7 +544,7 @@ void LH3DTexture::Activate(int stage)
 		if (VRAMTex == NULL || ReloadPending)
 		{
 			loaded = true;
-			SRAMTex->CopyInVRAM(load_surface);
+			SRAMTex->CopyInVRAM(loadSurface);
 		}
 		break;
 	case LH3D_TEXTURE_TYPE_NAMED:
@@ -526,7 +554,7 @@ void LH3DTexture::Activate(int stage)
 			loaded = true;
 			memset(&desc, 0, sizeof(desc));
 			desc.dwSize = sizeof(desc);
-			load_surface->Lock(NULL, &desc, LH3D_TEXTURE_SURFACE_LOCK, NULL);
+			loadSurface->Lock(NULL, &desc, LH3D_TEXTURE_SURFACE_LOCK, NULL);
 			bool32_t processed;
 			if (desc.lpSurface != NULL)
 			{
@@ -537,7 +565,7 @@ void LH3DTexture::Activate(int stage)
 			{
 				loaded = false;
 			}
-			load_surface->Unlock(NULL);
+			loadSurface->Unlock(NULL);
 			if (!processed)
 			{
 				if (VRAMTex != NULL)
@@ -575,23 +603,23 @@ void LH3DTexture::Activate(int stage)
 					DDSURFACEDESC2 desc;
 					memset(&desc, 0, sizeof(desc));
 					desc.dwSize = sizeof(desc);
-					GLock(load_surface, NULL, &desc, LH3D_TEXTURE_SURFACE_LOCK, NULL);
+					GLock(loadSurface, NULL, &desc, LH3D_TEXTURE_SURFACE_LOCK, NULL);
 					if (desc.lpSurface != NULL)
 					{
 						LH3DSurfDesc surfaceDesc;
 						surfaceDesc.Set(&desc);
 						LoadFromHD(&surfaceDesc, Name, GetFormat().Type, Flags & LH3D_TEXTURE_FLAGS_ALPHA);
 					}
-					load_surface->Unlock(NULL);
+					loadSurface->Unlock(NULL);
 				}
 				else
 				{
 					LH3DCT* ct = LH3DCT::CreateFromDisk(Name);
 					if (ct != NULL)
 					{
-						if (load_surface != NULL)
+						if (loadSurface != NULL)
 						{
-							if (load_surface->Blt(NULL, ct->Surface, NULL, DDBLT_WAIT, NULL))
+							if (loadSurface->Blt(NULL, ct->Surface, NULL, DDBLT_WAIT, NULL))
 							{
 								Report3D("Uncompress Blt failed\n");
 							}
@@ -605,7 +633,7 @@ void LH3DTexture::Activate(int stage)
 				DDSURFACEDESC2 desc;
 				memset(&desc, 0, sizeof(desc));
 				desc.dwSize = sizeof(desc);
-				GLock(load_surface, NULL, &desc, LH3D_TEXTURE_SURFACE_LOCK, NULL);
+				GLock(loadSurface, NULL, &desc, LH3D_TEXTURE_SURFACE_LOCK, NULL);
 				uint16_t* pixels = (uint16_t*)desc.lpSurface;
 				if (pixels != NULL)
 				{
@@ -617,12 +645,12 @@ void LH3DTexture::Activate(int stage)
 						}
 					}
 				}
-				load_surface->Unlock(NULL);
+				loadSurface->Unlock(NULL);
 			}
 		}
 		else
 		{
-			SRAMTex->CopyInVRAM(load_surface);
+			SRAMTex->CopyInVRAM(loadSurface);
 		}
 		break;
 	case LH3D_TEXTURE_TYPE_CT_FILE:
@@ -697,13 +725,11 @@ void LH3DTexture::Activate(int stage)
 	{
 		if (VRAMTex != NULL)
 		{
-			VRAMTex->LoadInVRAM(load_surface);
+			VRAMTex->LoadInVRAM(loadSurface);
 		}
 		count_load_in_vram++;
 	}
-	LastUsedTime =
-		(unsigned long)((float)(GetTickCount() - LH3DTech::g_timer.TickCount) * LH3DTech::g_timer.SpeedUpFactor +
-	                    (float)(uint32_t)LH3DTech::g_timer.ElapsedTime);
+	LastUsedTime = LH3DTech::g_timer.MSeconds();
 	if (GetType() == LH3D_TEXTURE_TYPE_NAMED)
 	{
 		LastUsedTime += LH3D_TEXTURE_ACTIVE_DELAY;
@@ -842,7 +868,7 @@ void LH3DTexture::RequestAndUpdateCT()
 			return;
 #endif
 		}
-		LH3DCT::DataOnDisk* data = (LH3DCT::DataOnDisk*)(segment.Data + LH3D_TEXTURE_CT_HEADER_SIZE);
+		LH3DCT::DataOnDisk* data = (LH3DCT::DataOnDisk*)(segment.Data + sizeof(PackedTextureHeader));
 		CT = LH3DCT::Create(data, false);
 		g_cached_tex_file.FreeLastSeg();
 	}
@@ -854,36 +880,34 @@ void __fastcall LH3DTexture::SavePack(void* textures, const char* filename)
 	TexturePack*   pack = (TexturePack*)textures;
 	LHReleasedFile file(filename);
 	file.Open(LH_FILE_NEW);
-	LHSegment segment;
-	char      name[0x20];
-	long*     header = (long*)malloc(LH3D_TEXTURE_PACK_HEADER_SIZE);
-	header[0] = pack->Count;
-	long* infos = header + 1;
-	int   i;
-	for (i = 0; i < pack->GetCount(); i++)
+	LHSegment           segment;
+	char                name[0x20];
+	PackedTextureInfos* header = (PackedTextureInfos*)malloc(sizeof(PackedTextureInfos));
+	header->Count = pack->GetCount();
+	PackedTextureInfo* infos = header->Infos;
+	TexturePackEntry*  entry = pack->Entries;
+	for (int i = 0; i < pack->GetCount(); i++)
 	{
-		TexturePackEntry* entry = &pack->Entries[i];
-		bool32_t          alpha = false;
-		long              type = LH3D_TEXTURE_PACK_TYPE_CT;
-		LH3DCT*           ct = NULL;
-		long*             data;
-		long              size;
+		bool32_t               alpha = false;
+		LH3D_TEXTURE_PACK_TYPE type = LH3D_TEXTURE_PACK_TYPE_CT;
+		LH3DCT*                ct = NULL;
+		PackedTextureHeader*   data;
+		long                   size;
 		if (entry->Flags & LH3D_TEXTURE_PACK_ENTRY_UNCOMPRESSED)
 		{
-			size = sizeof(long) * LH3D_TEXTURE_CT_HEADER_LONGS + sizeof(entry->Pixels);
 			type = LH3D_TEXTURE_PACK_TYPE_RAW;
-			data = (long*)LH3DMem::AllocClear(size);
-			long* raw = data + LH3D_TEXTURE_CT_HEADER_LONGS;
-			memcpy(raw, entry->Pixels, sizeof(entry->Pixels));
+			size = sizeof(PackedTextureHeader) + sizeof(entry->Pixels);
+			data = (PackedTextureHeader*)LH3DMem::AllocClear(size);
+			void* contents = data + 1;
+			memcpy(contents, entry->Pixels, sizeof(entry->Pixels));
 		}
 		else
 		{
-			uint16_t* pixels = pack->Entries[i].Pixels;
 			for (int y = 0; y < LH3D_RAW_TEXTURE_SIZE; y++)
 			{
 				for (int x = 0; x < LH3D_RAW_TEXTURE_SIZE; x++)
 				{
-					uint32_t level = LH3D_PIXEL_4444_ALPHA_LEVEL(pixels[y * LH3D_RAW_TEXTURE_SIZE + x]);
+					uint32_t level = LH3D_PIXEL_4444_ALPHA_LEVEL(entry->Pixels[y * LH3D_RAW_TEXTURE_SIZE + x]);
 					if (level != 0 && level != LH3D_PIXEL_4444_LEVEL_MAX)
 					{
 						alpha = true;
@@ -898,7 +922,7 @@ void __fastcall LH3DTexture::SavePack(void* textures, const char* filename)
 			DDSURFACEDESC2 desc;
 			memset(&desc, 0, sizeof(desc));
 			desc.dwSize = sizeof(desc);
-			GLock(LH3DTexture::g_surface_for_load_4444, NULL, &desc, LH3D_TEXTURE_SURFACE_LOCK_READ, NULL);
+			GLock(g_surface_for_load_4444, NULL, &desc, LH3D_TEXTURE_SURFACE_LOCK_READ, NULL);
 			long      pitch = desc.lPitch / LH3D_TEXTURE_PIXEL_BYTES;
 			uint16_t* dest = (uint16_t*)desc.lpSurface;
 			if (dest != NULL)
@@ -907,22 +931,25 @@ void __fastcall LH3DTexture::SavePack(void* textures, const char* filename)
 				{
 					for (int x = 0; x < (int)desc.dwWidth; x++)
 					{
-						dest[y * pitch + x] = pixels[y * LH3D_RAW_TEXTURE_SIZE + x];
+						int to = y * pitch + x;
+						int from = y * LH3D_RAW_TEXTURE_SIZE + x;
+						dest[to] = entry->Pixels[from];
 					}
 				}
 			}
-			LH3DTexture::g_surface_for_load_4444->Unlock(NULL);
-			ct->Surface->Blt(NULL, LH3DTexture::g_surface_for_load_4444, NULL, DDBLT_WAIT, NULL);
+			g_surface_for_load_4444->Unlock(NULL);
+			ct->Surface->Blt(NULL, g_surface_for_load_4444, NULL, DDBLT_WAIT, NULL);
 			LH3DCT::DataOnDisk* saving = ct->CreateSavingData();
-			size = saving->Size + LH3D_TEXTURE_CT_HEADER_SIZE;
-			data = (long*)LH3DMem::AllocClear(size);
-			memcpy(data + LH3D_TEXTURE_CT_HEADER_LONGS, saving, saving->Size);
+			size = saving->Size + sizeof(PackedTextureHeader);
+			data = (PackedTextureHeader*)LH3DMem::AllocClear(size);
+			void* contents = data + 1;
+			memcpy(contents, saving, saving->Size);
 			free(saving);
 		}
-		long* info = &infos[i * LH3D_TEXTURE_PACK_INFO_LONGS];
-		data[0] = size;
-		data[1] = info[0] = entry->Id;
-		data[2] = info[1] = type;
+		PackedTextureInfo* info = &infos[i];
+		data->Size = size;
+		data->Info.Id = info->Id = entry->Id;
+		data->Info.Type = info->Type = type;
 		sprintf(name, "%x", entry->Id);
 		strcpy((char*)segment.Name, name);
 		segment.Size = size;
@@ -930,33 +957,33 @@ void __fastcall LH3DTexture::SavePack(void* textures, const char* filename)
 		file.WriteSegment(&segment);
 		LH3DMem::Free(data);
 		ct->Release();
+		entry++;
 	}
 #ifdef VERSION_BW1WCI
 	g_b_use_low_res = true;
-	for (i = 0; i < pack->Count; i++)
+	entry = pack->Entries;
+	for (int j = 0; j < pack->GetCount(); j++)
 	{
-		TexturePackEntry* entry = &pack->Entries[i];
-		bool32_t          alpha = false;
-		long              type = LH3D_TEXTURE_PACK_TYPE_CT;
-		LH3DCT*           ct = NULL;
-		long*             data;
-		long              size;
+		bool32_t               alpha = false;
+		LH3D_TEXTURE_PACK_TYPE type = LH3D_TEXTURE_PACK_TYPE_CT;
+		LH3DCT*                ct = NULL;
+		PackedTextureHeader*   data;
+		long                   size;
 		if (entry->Flags & LH3D_TEXTURE_PACK_ENTRY_UNCOMPRESSED)
 		{
-			size = sizeof(long) * LH3D_TEXTURE_CT_HEADER_LONGS + sizeof(entry->Pixels);
 			type = LH3D_TEXTURE_PACK_TYPE_RAW;
-			data = (long*)LH3DMem::AllocClear(size);
-			long* raw = data + LH3D_TEXTURE_CT_HEADER_LONGS;
-			memcpy(raw, entry->Pixels, sizeof(entry->Pixels));
+			size = sizeof(PackedTextureHeader) + sizeof(entry->Pixels);
+			data = (PackedTextureHeader*)LH3DMem::AllocClear(size);
+			void* contents = data + 1;
+			memcpy(contents, entry->Pixels, sizeof(entry->Pixels));
 		}
 		else
 		{
-			uint16_t* pixels = pack->Entries[i].Pixels;
 			for (int y = 0; y < LH3D_RAW_TEXTURE_SIZE; y++)
 			{
 				for (int x = 0; x < LH3D_RAW_TEXTURE_SIZE; x++)
 				{
-					uint32_t level = LH3D_PIXEL_4444_ALPHA_LEVEL(pixels[y * LH3D_RAW_TEXTURE_SIZE + x]);
+					uint32_t level = LH3D_PIXEL_4444_ALPHA_LEVEL(entry->Pixels[y * LH3D_RAW_TEXTURE_SIZE + x]);
 					if (level != 0 && level != LH3D_PIXEL_4444_LEVEL_MAX)
 					{
 						alpha = true;
@@ -971,7 +998,7 @@ void __fastcall LH3DTexture::SavePack(void* textures, const char* filename)
 			DDSURFACEDESC2 desc;
 			memset(&desc, 0, sizeof(desc));
 			desc.dwSize = sizeof(desc);
-			GLock(LH3DTexture::g_surface_for_load_4444, NULL, &desc, LH3D_TEXTURE_SURFACE_LOCK_READ, NULL);
+			GLock(g_surface_for_load_4444, NULL, &desc, LH3D_TEXTURE_SURFACE_LOCK_READ, NULL);
 			long      pitch = desc.lPitch / LH3D_TEXTURE_PIXEL_BYTES;
 			uint16_t* dest = (uint16_t*)desc.lpSurface;
 			if (dest != NULL)
@@ -980,22 +1007,25 @@ void __fastcall LH3DTexture::SavePack(void* textures, const char* filename)
 				{
 					for (int x = 0; x < (int)desc.dwWidth; x++)
 					{
-						dest[y * pitch + x] = pixels[y * LH3D_RAW_TEXTURE_SIZE + x];
+						int to = y * pitch + x;
+						int from = y * LH3D_RAW_TEXTURE_SIZE + x;
+						dest[to] = entry->Pixels[from];
 					}
 				}
 			}
-			LH3DTexture::g_surface_for_load_4444->Unlock(NULL);
-			ct->Surface->Blt(NULL, LH3DTexture::g_surface_for_load_4444, NULL, DDBLT_WAIT, NULL);
+			g_surface_for_load_4444->Unlock(NULL);
+			ct->Surface->Blt(NULL, g_surface_for_load_4444, NULL, DDBLT_WAIT, NULL);
 			LH3DCT::DataOnDisk* saving = ct->CreateSavingData();
-			size = saving->Size + LH3D_TEXTURE_CT_HEADER_SIZE;
-			data = (long*)LH3DMem::AllocClear(size);
-			memcpy(data + LH3D_TEXTURE_CT_HEADER_LONGS, saving, saving->Size);
+			size = saving->Size + sizeof(PackedTextureHeader);
+			data = (PackedTextureHeader*)LH3DMem::AllocClear(size);
+			void* contents = data + 1;
+			memcpy(contents, saving, saving->Size);
 			free(saving);
 		}
-		long* info = &infos[i * LH3D_TEXTURE_PACK_INFO_LONGS];
-		data[0] = size;
-		data[1] = info[0] = entry->Id;
-		data[2] = info[1] = type;
+		PackedTextureInfo* info = &infos[j];
+		data->Size = size;
+		data->Info.Id = info->Id = entry->Id;
+		data->Info.Type = info->Type = type;
 		sprintf(name, "LOW%x", entry->Id);
 		strcpy((char*)segment.Name, name);
 		segment.Size = size;
@@ -1003,11 +1033,12 @@ void __fastcall LH3DTexture::SavePack(void* textures, const char* filename)
 		file.WriteSegment(&segment);
 		LH3DMem::Free(data);
 		ct->Release();
+		entry++;
 	}
 	g_b_use_low_res = false;
 #endif
 	strcpy((char*)segment.Name, LH3D_TEXTURE_INFO_SEGMENT);
-	segment.Size = LH3D_TEXTURE_PACK_HEADER_SIZE;
+	segment.Size = sizeof(PackedTextureInfos);
 	segment.Data = (uint8_t*)header;
 	file.WriteSegment(&segment);
 	free(header);
@@ -1022,23 +1053,9 @@ bool32_t LH3DTexture::IsCollide(float u, float v)
 		return true;
 	}
 	int x = (int)(u * LH3D_TEXTURE_MASK_SIZE);
-	if (x < 0)
-	{
-		x = 0;
-	}
-	else if (x > LH3D_TEXTURE_MASK_SIZE - 1)
-	{
-		x = LH3D_TEXTURE_MASK_SIZE - 1;
-	}
+	CLAMP(x, 0, LH3D_TEXTURE_MASK_SIZE - 1);
 	int y = (int)(v * LH3D_TEXTURE_MASK_SIZE);
-	if (y < 0)
-	{
-		y = 0;
-	}
-	else if (y > LH3D_TEXTURE_MASK_SIZE - 1)
-	{
-		y = LH3D_TEXTURE_MASK_SIZE - 1;
-	}
+	CLAMP(y, 0, LH3D_TEXTURE_MASK_SIZE - 1);
 	return GetMaskCollide()[y * LH3D_TEXTURE_MASK_SIZE + x];
 }
 
@@ -1059,8 +1076,8 @@ bool32_t LH3DTexture::Lock(LH3DSurfDesc* desc)
 		surface.dwWidth = format.GetWidth();
 		surface.dwHeight = format.GetHeight();
 		surface.ddsCaps.dwCaps = LH3D_TEXTURE_SYSTEM_CAPS;
-		surface.ddpfPixelFormat = LH3DVRAMTex::g_pixel_format[LH3D_TEXTURE_PIXEL_FORMAT_4444].Format;
-		LHSys.screen.PDirectDraw->CreateSurface(&surface, &Surface, NULL);
+		surface.ddpfPixelFormat = LH3DVRAMTex::g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_4444].Format;
+		LHSystem::GetScreen().PDirectDraw->CreateSurface(&surface, &Surface, NULL);
 		Surface->Blt(NULL, CT->Surface, NULL, DDBLT_WAIT, NULL);
 		memset(&surface, 0, sizeof(surface));
 		surface.dwSize = sizeof(surface);
@@ -1088,8 +1105,8 @@ bool32_t LH3DTexture::Lock(LH3DSurfDesc* desc)
 		surface.dwWidth = format.GetWidth();
 		surface.dwHeight = format.GetHeight();
 		surface.ddsCaps.dwCaps = LH3D_TEXTURE_SYSTEM_CAPS;
-		surface.ddpfPixelFormat = LH3DVRAMTex::g_pixel_format[LH3D_TEXTURE_PIXEL_FORMAT_4444].Format;
-		LHSys.screen.PDirectDraw->CreateSurface(&surface, &Surface, NULL);
+		surface.ddpfPixelFormat = LH3DVRAMTex::g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_4444].Format;
+		LHSystem::GetScreen().PDirectDraw->CreateSurface(&surface, &Surface, NULL);
 		memset(&surface, 0, sizeof(surface));
 		surface.dwSize = sizeof(surface);
 		GLock(Surface, NULL, &surface, LH3D_TEXTURE_SURFACE_LOCK, NULL);
@@ -1106,8 +1123,8 @@ bool32_t LH3DTexture::Lock(LH3DSurfDesc* desc)
 		surface.dwWidth = format.GetWidth();
 		surface.dwHeight = format.GetHeight();
 		surface.ddsCaps.dwCaps = LH3D_TEXTURE_SYSTEM_CAPS;
-		surface.ddpfPixelFormat = LH3DVRAMTex::g_pixel_format[LH3D_TEXTURE_PIXEL_FORMAT_4444].Format;
-		LHSys.screen.PDirectDraw->CreateSurface(&surface, &Surface, NULL);
+		surface.ddpfPixelFormat = LH3DVRAMTex::g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_4444].Format;
+		LHSystem::GetScreen().PDirectDraw->CreateSurface(&surface, &Surface, NULL);
 		Surface->Blt(NULL, CT->Surface, NULL, DDBLT_WAIT, NULL);
 		memset(&surface, 0, sizeof(surface));
 		surface.dwSize = sizeof(surface);
@@ -1233,28 +1250,29 @@ void LH3DTexture::DrawPlayerSymbol(uint8_t* data, LH3DColor* color, float x, flo
 	{
 		return;
 	}
-	int levels = (int)(scale * LH3D_TEXTURE_SYMBOL_SIZE);
-	if (levels >= LH3D_TEXTURE_SYMBOL_LEVEL_1_MIN)
+	int pixels = (int)(scale * LH3D_TEXTURE_SYMBOL_SIZE);
+	int level;
+	if (pixels >= LH3D_TEXTURE_SYMBOL_LEVEL_1_MIN)
 	{
-		levels = levels < LH3D_TEXTURE_SYMBOL_LEVEL_0_MIN;
+		level = pixels >= LH3D_TEXTURE_SYMBOL_LEVEL_0_MIN ? 0 : 1;
 	}
-	else if (levels >= LH3D_TEXTURE_SYMBOL_LEVEL_3_MIN)
+	else if (pixels >= LH3D_TEXTURE_SYMBOL_LEVEL_3_MIN)
 	{
-		levels = (levels < LH3D_TEXTURE_SYMBOL_LEVEL_2_MIN) + 2;
+		level = pixels >= LH3D_TEXTURE_SYMBOL_LEVEL_2_MIN ? 2 : 3;
 	}
 	else
 	{
-		levels = LH3D_TEXTURE_SYMBOL_LEVEL_MAX;
+		level = LH3D_TEXTURE_SYMBOL_LEVEL_MAX;
 	}
 	uint32_t stride = LH3D_TEXTURE_SYMBOL_SIZE;
-	uint32_t size = stride;
-	while (levels != 0)
+	uint32_t size = LH3D_TEXTURE_SYMBOL_SIZE;
+	while (level != 0)
 	{
-		scale += scale;
 		data += stride * stride;
-		stride >>= 1;
-		size >>= 1;
-		levels--;
+		scale *= 2.0f;
+		stride /= 2;
+		size /= 2;
+		level--;
 	}
 	if (g_b_use_low_res)
 	{
@@ -1263,36 +1281,41 @@ void LH3DTexture::DrawPlayerSymbol(uint8_t* data, LH3DColor* color, float x, flo
 		scale *= 0.5f;
 	}
 	uint8_t* symbol = (uint8_t*)malloc(size * size);
-	int      row;
-	int      column;
-	if (g_rotate_tattoo != 0)
+	if (g_rotate_tattoo != LH3D_TEXTURE_ROTATE_NONE)
 	{
+		int row;
 		switch (g_rotate_tattoo)
 		{
-		case LH3D_TATTOO_ROTATE_90:
+		case LH3D_TEXTURE_ROTATE_90:
 			for (row = 0; row < (int)size; row++)
 			{
-				for (column = 0; column < (int)size; column++)
+				for (int column = 0; column < (int)size; column++)
 				{
-					symbol[stride * (column + 1) - row - 1] = data[row * stride + column];
+					int from = row * stride + column;
+					int to = column * stride + stride - 1 - row;
+					symbol[to] = data[from];
 				}
 			}
 			break;
-		case LH3D_TATTOO_ROTATE_180:
+		case LH3D_TEXTURE_ROTATE_180:
 			for (row = 0; row < (int)size; row++)
 			{
-				for (column = 0; column < (int)size; column++)
+				for (int column = 0; column < (int)size; column++)
 				{
-					symbol[(stride - row) * stride - 1 - column] = data[row * stride + column];
+					int from = row * stride + column;
+					int to = (stride - 1 - row) * stride + stride - 1 - column;
+					symbol[to] = data[from];
 				}
 			}
 			break;
-		case LH3D_TATTOO_ROTATE_270:
+		case LH3D_TEXTURE_ROTATE_270:
 			for (row = 0; row < (int)size; row++)
 			{
-				for (column = 0; column < (int)size; column++)
+				for (int column = 0; column < (int)size; column++)
 				{
-					symbol[(stride - 1) * stride + row - column * stride] = data[row * stride + column];
+					int from = row * stride + column;
+					int to = (stride - 1 - column) * stride + row;
+					symbol[to] = data[from];
 				}
 			}
 			break;
@@ -1304,21 +1327,15 @@ void LH3DTexture::DrawPlayerSymbol(uint8_t* data, LH3DColor* color, float x, flo
 	}
 	if (g_flip_tattoo)
 	{
-		for (row = 0; row < (int)size; row++)
+		for (int row = 0; row < (int)size; row++)
 		{
-			if ((int)size / 2 > 0)
+			for (int column = 0; column < (int)size / 2; column++)
 			{
-				uint8_t* left = symbol + row * stride;
-				uint8_t* right = left + stride - 1;
-				column = (int)size / 2;
-				do
-				{
-					uint8_t swap = *left;
-					*left = *right;
-					*right = swap;
-					left++;
-					right--;
-				} while (--column);
+				int     left = row * stride + column;
+				int     right = row * stride + stride - 1 - column;
+				uint8_t swap = symbol[left];
+				symbol[left] = symbol[right];
+				symbol[right] = swap;
 			}
 		}
 	}
@@ -1331,7 +1348,7 @@ void LH3DTexture::DrawPlayerSymbol(uint8_t* data, LH3DColor* color, float x, flo
 		int   pitch = desc.Pitch / LH3D_TEXTURE_PIXEL_BYTES;
 		float v = 0.0f;
 		float step = (float)size / (float)count;
-		float half = (float)(count / 2);
+		int   half = count / 2;
 		if (x - half < 0.0f || x + half >= (float)desc.Width || y - half < 0.0f || y + half >= (float)desc.Height)
 		{
 			Unlock();
@@ -1339,23 +1356,22 @@ void LH3DTexture::DrawPlayerSymbol(uint8_t* data, LH3DColor* color, float x, flo
 		}
 		uint16_t* dest =
 			(uint16_t*)desc.Surface + (int)(y - half) * desc.Pitch / LH3D_TEXTURE_PIXEL_BYTES + (int)(x - half);
-		uint32_t red = (color->r & ~LH3D_PIXEL_4444_BLUE) << 4;
-		uint32_t green = color->g & ~LH3D_PIXEL_4444_BLUE;
-		uint32_t blue = color->b >> 4;
-		for (int line = count; line > 0; line--)
+		uint32_t red = (color->GetR() >> 4) << 8;
+		uint32_t green = (color->GetG() >> 4) << 4;
+		uint32_t blue = color->GetB() >> 4;
+		for (int row = 0; row < count; row++)
 		{
 			float u = 0.0f;
-			for (int pixels = count; pixels > 0; pixels--)
+			for (int column = 0; column < count; column++)
 			{
 				uint32_t mask = symbol[(int)u + (int)v * stride];
-				u += step;
-				uint32_t pixel = *dest;
 				uint32_t inverse = LH3D_TEXTURE_BLEND_MAX - mask;
-				uint32_t g = ((pixel & LH3D_PIXEL_4444_GREEN) * inverse + mask * green) / LH3D_TEXTURE_BLEND_MAX;
-				uint32_t b = ((pixel & LH3D_PIXEL_4444_BLUE) * inverse + mask * blue) / LH3D_TEXTURE_BLEND_MAX;
-				uint32_t r = ((pixel & LH3D_PIXEL_4444_RED) * inverse + mask * red) / LH3D_TEXTURE_BLEND_MAX;
-				*dest++ = (g & LH3D_PIXEL_4444_GREEN) | (b & LH3D_PIXEL_4444_BLUE) |
-				          (r & (LH3D_PIXEL_4444_RED | LH3D_PIXEL_4444_ALPHA_BITS)) | LH3D_PIXEL_4444_ALPHA_BITS;
+				uint32_t pixel = *dest;
+				uint32_t r = ((pixel & 0x0f00) * inverse + red * mask) / LH3D_TEXTURE_BLEND_MAX;
+				uint32_t g = ((pixel & 0x00f0) * inverse + green * mask) / LH3D_TEXTURE_BLEND_MAX;
+				uint32_t b = ((pixel & 0x000f) * inverse + blue * mask) / LH3D_TEXTURE_BLEND_MAX;
+				*dest++ = 0xf000 | (r & 0x0f00) | (g & 0x00f0) | (b & 0x000f);
+				u += step;
 			}
 			dest += pitch - count;
 			v += step;
@@ -1400,26 +1416,26 @@ void LH3DTexture::CreateBufferSurcfaces()
 	}
 	desc.ddsCaps.dwCaps = LH3D_TEXTURE_BUFFER_CAPS;
 	desc.dwMipMapCount = 1;
-	desc.ddpfPixelFormat = LH3DVRAMTex::g_pixel_format[LH3D_TEXTURE_PIXEL_FORMAT_4444].Format;
-	LHSys.screen.PDirectDraw->CreateSurface(&desc, &g_surface_for_load_4444, NULL);
+	desc.ddpfPixelFormat = LH3DVRAMTex::g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_4444].Format;
+	LHSystem::GetScreen().PDirectDraw->CreateSurface(&desc, &g_surface_for_load_4444, NULL);
 	if (g_surface_for_load_4444 == NULL)
 	{
 		desc.ddsCaps.dwCaps = LH3D_TEXTURE_BUFFER_SYSTEM_CAPS;
-		LHSys.screen.PDirectDraw->CreateSurface(&desc, &g_surface_for_load_4444, NULL);
+		LHSystem::GetScreen().PDirectDraw->CreateSurface(&desc, &g_surface_for_load_4444, NULL);
 	}
-	desc.ddpfPixelFormat = LH3DVRAMTex::g_pixel_format[LH3D_TEXTURE_PIXEL_FORMAT_555].Format;
-	LHSys.screen.PDirectDraw->CreateSurface(&desc, &g_surface_for_load_555, NULL);
+	desc.ddpfPixelFormat = LH3DVRAMTex::g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_555].Format;
+	LHSystem::GetScreen().PDirectDraw->CreateSurface(&desc, &g_surface_for_load_555, NULL);
 	if (g_b_use_low_res)
 	{
-		desc.ddpfPixelFormat = LH3DVRAMTex::g_pixel_format[LH3D_TEXTURE_PIXEL_FORMAT_4444].Format;
+		desc.ddpfPixelFormat = LH3DVRAMTex::g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_4444].Format;
 		desc.dwWidth = size;
 		desc.dwHeight = size;
-		LHSys.screen.PDirectDraw->CreateSurface(&desc, &g_surface_for_load_ALWAYS_256x256_4444, NULL);
+		LHSystem::GetScreen().PDirectDraw->CreateSurface(&desc, &g_surface_for_load_ALWAYS_256x256_4444, NULL);
 	}
 	desc.dwWidth = LH3D_TEXTURE_SMALL_SIZE;
 	desc.dwHeight = LH3D_TEXTURE_SMALL_SIZE;
-	desc.ddpfPixelFormat = LH3DVRAMTex::g_pixel_format[LH3D_TEXTURE_PIXEL_FORMAT_4444].Format;
-	LHSys.screen.PDirectDraw->CreateSurface(&desc, &g_surface_for_load_32x324444, NULL);
+	desc.ddpfPixelFormat = LH3DVRAMTex::g_pixel_format[LH3D_VRAM_TEX_PIXEL_FORMAT_4444].Format;
+	LHSystem::GetScreen().PDirectDraw->CreateSurface(&desc, &g_surface_for_load_32x324444, NULL);
 }
 
 void LH3DTexture::ReleaseBufferSurfaces()

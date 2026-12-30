@@ -93,8 +93,6 @@ struct LH3DSRAMTex
 	uint16_t*     Buffer;
 	TextureFormat Format;
 
-	// Static methods
-
 	// BW1W120 008701f0 BW1M119 010b6560 (LHCombined Release)
 	static bool32_t Open();
 	// BW1W120 00870230 BW1M119 010b64b0 (LHCombined Release)
@@ -107,8 +105,6 @@ struct LH3DSRAMTex
 	static void ReleaseAll();
 	// BW1W120 008710c0 BW1M119 null
 	static void SaveAllToTGA();
-
-	// Non-virtual methods
 
 	// BW1W120 00870380 BW1M119 010b60c0 (LHCombined Release)
 	LH3DSRAMTex(LH3DTexture* texture);
@@ -148,7 +144,7 @@ struct LH3DTexture
 	// BW1W120 00edd46c BW1M119 013404c4 (LHCombined Release)
 	static bool32_t g_b_use_565;
 	// BW1W120 00edd470 BW1M119 013404c0 (LHCombined Release)
-	static int g_b_use_low_res;
+	static bool32_t g_b_use_low_res;
 	// BW1W120 00edd460 BW1M119 013404d0 (LHCombined Release)
 	static LH3DTexture* g_first;
 	// BW1W120 00edd45c BW1M119 013404d4 (LHCombined Release)
@@ -182,8 +178,6 @@ struct LH3DTexture
 	bool32_t ReloadPending;
 	bool32_t AllocVRAM;
 
-	// Static methods
-
 	// BW1W120 008378c0 BW1M119 010c9ac0 (LHCombined Release)
 	static bool32_t Open();
 	// BW1W120 00837930 BW1M119 010c9990 (LHCombined Release)
@@ -198,9 +192,9 @@ struct LH3DTexture
 	}
 #endif
 	// BW1W120 00837400 BW1M119 010c9d00 (LHCombined Release)
-	static void LoadFromHD(LH3DSurfDesc* desc, char* name, unsigned long format_type, int alpha);
+	static void LoadFromHD(LH3DSurfDesc* desc, char* name, unsigned long format_type, bool32_t alpha);
 	// BW1W120 null BW1M119 010c7390 (LHCombined Release)
-	static void LoadFromPICTResource(LH3DSurfDesc* desc, uint8_t* resource, unsigned long format_type, int alpha);
+	static void LoadFromPICTResource(LH3DSurfDesc* desc, uint8_t* resource, unsigned long format_type, bool32_t alpha);
 	// BW1W120 008377e0 BW1M119 010c9ba0 (LHCombined Release)
 	static void SetPackedTexture();
 	// BW1W120 00837cf0 BW1M119 010c9940 (LHCombined Release)
@@ -219,8 +213,6 @@ struct LH3DTexture
 	static void CreateBufferSurcfaces();
 	// BW1W120 008397f0 BW1M119 010c7660 (LHCombined Release)
 	static void ReleaseBufferSurfaces();
-
-	// Non-virtual methods
 
 	// BW1W120 00837d40 BW1M119 010c9130 (LHCombined Release)
 	void Release();
@@ -245,7 +237,7 @@ struct LH3DTexture
 	// BW1W120 00839020 BW1M119 010c8480 (LHCombined Release)
 	void Compress();
 	// BW1W120 00839190 BW1M119 010c79e0 (LHCombined Release)
-	void DrawPlayerSymbol(uint8_t* mask, LH3DColor* color, float x, float y, float size);
+	void DrawPlayerSymbol(uint8_t* data, LH3DColor* color, float x, float y, float scale);
 	// BW1W120 inlined BW1M119 010107b0 (LHCombined Release)
 	uint32_t GetType() { return Flags & LH3D_TEXTURE_FLAGS_TYPE_MASK; }
 	// BW1W120 inlined BW1M119 010b61e0 (LHCombined Release)
