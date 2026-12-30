@@ -20,6 +20,36 @@ inline void SetRotationZ(LHMatrix& matrix, float angle)
 	matrix.m[1] = -matrix.m[3];
 }
 
+// Inliner IL size: 55
+// BW1W120 inlined BW1M119 inlined
+inline void PostTranslation(LHMatrix& matrix, float x, float y, float z)
+{
+	matrix.GetPos().x += x;
+	matrix.GetPos().y += y;
+	matrix.GetPos().z += z;
+}
+
+// Inliner IL size: 49
+// BW1W120 inlined BW1M119 inlined
+inline float TransformX(float x, float y, float z, const LHMatrix& matrix)
+{
+	return x * matrix._11 + y * matrix._21 + z * matrix._31 + matrix._41;
+}
+
+// Inliner IL size: 49
+// BW1W120 inlined BW1M119 inlined
+inline float TransformY(float x, float y, float z, const LHMatrix& matrix)
+{
+	return x * matrix._12 + y * matrix._22 + z * matrix._32 + matrix._42;
+}
+
+// Inliner IL size: 49
+// BW1W120 inlined BW1M119 inlined
+inline float TransformZ(float x, float y, float z, const LHMatrix& matrix)
+{
+	return x * matrix._13 + y * matrix._23 + z * matrix._33 + matrix._43;
+}
+
 // Inliner IL size: 56
 // BW1W120 inlined BW1M119 inlined
 inline float TransformX(const LHPoint& point, const LHMatrix& matrix)
@@ -59,6 +89,20 @@ inline void SetBlend(LHMatrix& matrix, const LHMatrix& from, const LHMatrix& to_
 	matrix._42 = LH3D_BLEND2(from._42, to_b._42, to_c._42, t_b, t_c);
 	matrix._43 = LH3D_BLEND2(from._43, to_b._43, to_c._43, t_b, t_c);
 }
+
+#define LHMATRIX_POST_SCALE_XZ(matrix, scale_x, scale_z)                                                               \
+	(matrix).GetVectorX().x *= scale_x;                                                                                \
+	(matrix).GetVectorX().z *= scale_z;                                                                                \
+	(matrix).GetVectorY().x *= scale_x;                                                                                \
+	(matrix).GetVectorY().z *= scale_z;                                                                                \
+	(matrix).GetVectorZ().x *= scale_x;                                                                                \
+	(matrix).GetVectorZ().z *= scale_z;                                                                                \
+	(matrix).GetPos().x *= scale_x;                                                                                    \
+	(matrix).GetPos().z *= scale_z
+
+#define LHMATRIX_TRANSFORM_COMPONENT(point, matrix, axis)                                                              \
+	((point).x * (matrix).GetVectorX().axis + (point).y * (matrix).GetVectorY().axis +                                 \
+	 (point).z * (matrix).GetVectorZ().axis + (matrix).GetPos().axis)
 
 #define LHMATRIX_SET_VECTORS(result, x_axis, y_axis, z_axis, position)                                                 \
 	(result)._11 = (x_axis).x;                                                                                         \

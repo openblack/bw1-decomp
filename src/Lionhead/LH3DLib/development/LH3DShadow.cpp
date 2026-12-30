@@ -15,6 +15,7 @@
 #include "LH3DTechHelpers.h"
 #include "LH3DTexture.h"
 #include "LH3DVRAMTex.h"
+#include "LHMatrixHelpers.h"
 #include "SoftTri.h"
 
 #define LH3D_SHADOW_SURFACE_LOCK       (DDLOCK_WAIT | DDLOCK_WRITEONLY | DDLOCK_NOSYSLOCK)
@@ -252,35 +253,21 @@ void __fastcall SoftTri::rendertri(void* buffer, int pitch, int color)
 	}
 }
 
-static inline void TranslateMatrix(LHMatrix& matrix, float x, float y, float z)
-{
-	matrix.GetPos().x = matrix.GetPos().x + x;
-	matrix.GetPos().y = matrix.GetPos().y + y;
-	matrix.GetPos().z = matrix.GetPos().z + z;
-}
-
 void TShadowInfo::Prepare()
 {
 	Projection.Set(LH3DTech::g_clipping_to_world);
 	ScaleU = 1.0f / (MaxX - MinX);
 	ScaleV = 1.0f / (MaxZ - MinZ);
-	TranslateMatrix(Projection, -Light.x, -Light.y, -Light.z);
-	Projection.GetVectorX().x *= ScaleU;
-	Projection.GetVectorX().z *= ScaleV;
-	Projection.GetVectorY().x *= ScaleU;
-	Projection.GetVectorY().z *= ScaleV;
-	Projection.GetVectorZ().x *= ScaleU;
-	Projection.GetVectorZ().z *= ScaleV;
-	Projection.GetPos().x *= ScaleU;
-	Projection.GetPos().z *= ScaleV;
+	PostTranslation(Projection, -Light.x, -Light.y, -Light.z);
+	LHMATRIX_POST_SCALE_XZ(Projection, ScaleU, ScaleV);
 	LightUV.Set((Light.x - MinX) * ScaleU, GroundHeight - Light.y, (Light.z - MinZ) * ScaleV);
 }
 
 long TShadowInfo::CalcShadow_Clipping(LHPoint& point)
 {
-	float clipX = point.x * Projection._11 + point.y * Projection._21 + point.z * Projection._31 + Projection._41;
-	float clipY = point.x * Projection._12 + point.y * Projection._22 + point.z * Projection._32 + Projection._42;
-	float clipZ = point.x * Projection._13 + point.y * Projection._23 + point.z * Projection._33 + Projection._43;
+	float clipX = LHMATRIX_TRANSFORM_COMPONENT(point, Projection, x);
+	float clipY = LHMATRIX_TRANSFORM_COMPONENT(point, Projection, y);
+	float clipZ = LHMATRIX_TRANSFORM_COMPONENT(point, Projection, z);
 	if ((clipZ / ScaleV + Light.z) * Direction.z + (clipX / ScaleU + Light.x) * Direction.x < MinDepth)
 	{
 		return 0;
@@ -466,9 +453,9 @@ void LH3DShadow::SimpleHumanShadow::Draw()
 		float along = (i & 2) ? length : -LH3D_SIMPLE_SHADOW_HALF_WIDTH;
 		float x = Position.x - along * dx - side * dz;
 		float z = Position.z - along * dz + side * dx;
-		vertex->x = x * matrix->_11 + y * matrix->_21 + z * matrix->_31 + matrix->_41;
-		vertex->y = x * matrix->_12 + y * matrix->_22 + z * matrix->_32 + matrix->_42;
-		vertex->rhw = x * matrix->_13 + y * matrix->_23 + z * matrix->_33 + matrix->_43;
+		vertex->x = TransformX(x, y, z, *matrix);
+		vertex->y = TransformY(x, y, z, *matrix);
+		vertex->rhw = TransformZ(x, y, z, *matrix);
 		vertex->specular = 0;
 		vertex->color = 0xffffffff;
 		vertex->uv.x = slu[i];
