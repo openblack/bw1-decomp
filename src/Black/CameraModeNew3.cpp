@@ -12,6 +12,7 @@
 #include <Lionhead/LH3DLib/development/LH3DComplexObject.h> /* For LH3DComplexObject */
 #include <Lionhead/LH3DLib/development/LH3DHair.h>          /* For AMat */
 #include <Lionhead/LH3DLib/development/LH3DIsland.h>        /* For LH3DIsland::GetAltitude */
+#include <Lionhead/LH3DLib/development/LH3DLandscape.h>     /* For LHPoint::SetToLandAltitude */
 #include <Lionhead/LH3DLib/development/LH3DLine.h>          /* For LH3DLine */
 #include <Lionhead/LH3DLib/development/LH3DMath.h>          /* For atan360 */
 #include <Lionhead/LH3DLib/development/LH3DRender.h>        /* For LH3DRender */
@@ -1683,11 +1684,6 @@ void CameraModeNew3::SuggestBestCameraPos(LHPoint pos, LHPoint focus, LHPoint& n
 	}
 	heading = FindBestAngle(heading, distance, new_focus, pitch, NULL);
 	GCamera::SetPointFromPointDistanceHeadingAndPitch(&new_pos, new_focus, distance, heading, pitch);
-}
-
-inline void LHPoint::SetToLandAltitude()
-{
-	y = LH3DIsland::GetAltitude(LH3DMapCoords(x, z));
 }
 
 float CameraModeNew3::FindBestAngle(float heading, float distance, LHPoint& focus, float& pitch, float* best_score)

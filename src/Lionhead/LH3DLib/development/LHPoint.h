@@ -349,8 +349,12 @@ struct LHPoint
 	}
 	// BW1W120 0054e910 BW1M119 01084bc0
 	void FastNormalize();
+	// Inliner IL size: 51
 	// BW1W120 00459be0 BW1M119 inlined
 	inline void SetToLandAltitude();
+	// Inliner IL size: 63
+	// BW1W120 inlined BW1M119 inlined
+	inline float GetElevation() const;
 	// BW1W120 inlined BW1M119 inlined
 	void ScaleToSize(float size)
 	{

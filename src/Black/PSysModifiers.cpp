@@ -11,8 +11,10 @@ static const float OneOverMaxAlpha = 1.0f / 255.0f;
 
 #include "PSysModifiers.h"
 
+#include <Lionhead/LH3DLib/development/LH3DAnim.h>
 #include <Lionhead/LH3DLib/development/LH3DCameraChecker.h> /* For LH3DCameraChecker::Create */
 #include <Lionhead/LH3DLib/development/LH3DMath.h>          /* For PI_F, TWO_PI */
+#include <Lionhead/LH3DLib/development/LH3DMesh.h>          /* For LH3DMesh::GetListMatrix */
 #include <Lionhead/LH3DLib/development/Water.h>             /* For GWater::AddCircle */
 
 #include "Audio.h"           /* For enum IMPACT_SOUND_LEVEL */
@@ -34,6 +36,9 @@ static const float OneOverMaxAlpha = 1.0f / 255.0f;
 #include "PSysSound.h"       /* For class PSysSound */
 #include "SoundMap.h"        /* For GSoundMap::GetSurfaceType */
 #include "SpellEventInfo.h"  /* For struct SpellEventInfo */
+
+#include <Lionhead/LH3DLib/development/LH3DLandscape.h>   /* For LHPoint::SetToLandAltitude */
+#include <Lionhead/LH3DLib/development/LHMatrixHelpers.h> /* For LHPoint::GetElevation */
 
 #include <windows.h> /* For max, min */
 
@@ -1649,8 +1654,7 @@ bool UpdateRuleShieldSpark::ModifyAtomCollection(AtomCollection* collection) con
 			data->RandomAngleZ = PSysManager::PSysFloatRand(TWO_PI);
 			data->NumWiggles = (long)(PSysManager::PSysFloatRand(4.0f) + 2.0f);
 			float yaw = atan2f(pos.Z(), pos.X());
-			float horizontalSq = pos.X() * pos.X() + pos.Z() * pos.Z();
-			float elevation = atan2f(pos.Y(), sqrt(horizontalSq));
+			float elevation = pos.GetElevation();
 			data->Orientation.SetIdentity();
 			data->Orientation.PostRotateZ(HALF_PI_F - elevation);
 			data->Orientation.PostRotateY(yaw);
@@ -3037,24 +3041,51 @@ bool UR_WillowWisp::ModifyAtomCollection(AtomCollection* collection) const
 	return true;
 }
 
+#ifndef VERSION_BW1W100
+// BW1W120 006a73c0 BW1M119 null
+void SetBoneTransforms(LH3DAnim* anim, LH3DMesh* mesh, LHMatrix& transform, long time)
+{
+	anim->SetTransform(LH3DMesh::GetListMatrix(), mesh, time, transform);
+}
+
+// BW1W120 006a73f0 BW1M119 null
+void GetBonePos(long bone, LHPoint* pos, LHPoint* direction)
+{
+	LHMatrix matrix = LH3DMesh::GetListMatrix()[bone];
+	LHPoint  translation = matrix.GetPos();
+	pos->Set(translation.X(), translation.Y(), translation.Z());
+	if (direction)
+	{
+		*direction = LHPoint(1.0f, 0.0f, 0.0f);
+		matrix.TransformVector(*direction);
+	}
+}
+
+// BW1W120 006a74d0 BW1M119 null
+void GetBoneMatrix(long bone, LHMatrix* matrix)
+{
+	*matrix = LH3DMesh::GetListMatrix()[bone];
+}
+#endif
+
 void UR_GustyWind::ModifyAtomCore(AtomCore* core) const
 {
 	float   step = PSysManager::TimeStep;
 	LHPoint wind(0.0f, 0.0f, 0.0f);
-	Noise::VLNoise3to2(core->LocalPos * NoiseFreq, &wind.x, &wind.z);
+	Noise::VLNoise3to2(core->GetLocalPos() * NoiseFreq, &wind.x, &wind.z);
 	wind *= WindSpeed;
 	if (SimWind)
 	{
 		LHPoint velocity = core->Velocity;
 		LHPoint change = (wind - velocity) * Damping * step;
 		change.y = 0.0f;
-		core->Velocity = change + velocity;
+		core->Velocity = velocity + change;
 	}
 	else
 	{
-		core->Velocity = wind * step + core->Velocity;
+		core->Velocity = core->Velocity + wind * step;
 	}
-	core->LocalPos = core->Velocity * step + core->LocalPos;
+	core->SetLocalPos(core->GetLocalPos() + core->Velocity * step);
 }
 
 ER_MultiPickup::ER_MultiPickup(PersistentOwner* owner) : AtomCreateRule(owner)
@@ -3097,7 +3128,7 @@ bool ER_MultiPickup::ModifyAtomCollection(AtomCollection* collection) const
 			core->GetModifierData(this, atomData);
 			LHPoint& start = atomData->StartPos;
 			start = gesturePos;
-			start.Set(start.X(), LH3DIsland::GetAltitude(start), start.Z());
+			start.SetToLandAltitude();
 		}
 	}
 	GJDoubleLinkList<AtomCore>::Iterator it(collection->Atoms);

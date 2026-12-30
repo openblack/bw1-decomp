@@ -343,7 +343,6 @@ inline void BlackPCHCodeAfterLH3DMapCoords(float* values)
 // headers hold.
 enum BLACK_PCH_PADDING
 {
-	BLACK_PCH_PADDING_1,
 	BLACK_PCH_PADDING_2,
 	BLACK_PCH_PADDING_3,
 	BLACK_PCH_PADDING_4,
@@ -390,10 +389,6 @@ enum BLACK_PCH_PADDING
 inline void BlackPCHCodeAfterObject(LHPoint* points)
 {
 	BLACK_PCH_REPEAT_64(BLACK_PCH_REPEAT_64(points->x += points[1].y * points->z;))
-}
-
-inline void BlackPCHPointArray()
-{
 	new LHPoint[2];
 }
 #endif

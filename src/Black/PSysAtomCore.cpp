@@ -18,6 +18,7 @@
 #include "SoundMap.h"           /* For GSoundMap */
 
 #include <Lionhead/LH3DLib/development/LH3DIsland.h>      /* For LH3DIsland */
+#include <Lionhead/LH3DLib/development/LH3DLandscape.h>   /* For LHPoint::SetToLandAltitude */
 #include <Lionhead/LH3DLib/development/LH3DMath.h>        /* For TWO_PI */
 #include <Lionhead/LH3DLib/development/LHMatrixHelpers.h> /* For SetRotationZ */
 
@@ -465,11 +466,6 @@ bool AtomCore::HasActiveSound()
 		active = sound->IsActive();
 	}
 	return active;
-}
-
-inline void LHPoint::SetToLandAltitude()
-{
-	y = LH3DIsland::GetAltitude(LH3DMapCoords(x, z));
 }
 
 void AtomCore::StartSound(const PSysSoundAction& action)
