@@ -24,7 +24,7 @@ enum FLOCK_ACCN_TYPE
 // BW1W120 00685570 BW1M119 inlined
 static float __fastcall DotProduct(const LHPoint& a, const LHPoint& b)
 {
-	return a.Z() * b.Z() + a.Y() * b.Y() + a.X() * b.X();
+	return a.DotProductInline(b);
 }
 
 // BW1W120 inlined BW1M119 inlined
