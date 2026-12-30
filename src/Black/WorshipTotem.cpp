@@ -1,7 +1,7 @@
 #include "CellSize.h"                                        /* For CellSize */
 #include <Lionhead/LH3DLib/development/LH3DScaleConstants.h> /* For EighthScale */
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>  /* For PI, PI_OVER_2 */
-#include "GameTimeConstants.h"                               /* For SecondsPerYear */
+#include "GameYearConstants.h"                               /* For TimeSecondsInGameYear */
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 #include <string> /* For the std::ctype<unsigned short>::id guard */
 #endif
@@ -34,7 +34,7 @@
 #include "WorshipSiteInfo.h"
 
 // BW1W120 00dccae0 BW1M119 016d4f70
-static float OneOverLogHalf = 1.0f / (float)log(0.5);
+static float ReciprocalLogHalf = 1.0f / (float)log(0.5);
 
 const float AlwaysVisibleFraction = 0.35f;
 // BW1W120 0099e1ac BW1M119 0169cef8
@@ -115,7 +115,7 @@ WorshipTotem* WorshipTotem::Create(WorshipSite* site)
 float WorshipTotem::GetMaxSinkDepth()
 {
 	float scale = GetScale();
-	return (1.0f - AlwaysVisibleFraction) * Game3dObject->GetMesh()->BoundingBox.size.y * scale * 2.0f;
+	return (1.0f - AlwaysVisibleFraction) * Game3dObject->GetMesh()->GetBoundingBox().size.Y() * scale * 2.0f;
 }
 
 void WorshipTotem::SetSinkFromWorshipSpeed()
