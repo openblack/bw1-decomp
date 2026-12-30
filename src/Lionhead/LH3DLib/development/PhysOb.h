@@ -162,11 +162,13 @@ struct PhysOb
 	// BW1W120 007fb730 BW1M119 01086550 (LHCombined Release)
 	void DeInitialise();
 	// BW1W120 007fcb80 BW1M119 01084aa0 (LHCombined Release)
-	void AdjustToGroundLevel(bool align, bool only_down);
+	void AdjustToGroundLevel(bool only_down, bool align);
 	// BW1W120 007fd200 BW1M119 01084250 (LHCombined Release)
 	void ZeroForces();
+#ifndef VERSION_BW1W100
 	// BW1W120 007fd4a0 BW1M119 010841e0 (LHCombined Release)
 	void ResetCompressions();
+#endif
 	// BW1W120 007fb880 BW1M119 010860c0 (LHCombined Release)
 	void SetUpMoi();
 	// BW1W120 007fc760 BW1M119 01084d60 (LHCombined Release)
@@ -207,12 +209,22 @@ static_assert(sizeof(PhysOb) == 0x180, "Data type is of wrong size");
 static_assert(sizeof(PhysOb) == 0x17c, "Data type is of wrong size");
 #endif
 
+// Inliner IL size: 156
 // BW1W120 007fcb30 BW1M119 inlined
 inline void __fastcall TransformVector(const LHMatrix& matrix, LHPoint& result, const LHPoint& vector)
 {
 	result.x = vector.x * matrix.m[0] + vector.y * matrix.m[3] + vector.z * matrix.m[6];
 	result.y = vector.x * matrix.m[1] + vector.y * matrix.m[4] + vector.z * matrix.m[7];
 	result.z = vector.x * matrix.m[2] + vector.y * matrix.m[5] + vector.z * matrix.m[8];
+}
+
+// Inliner IL size: 156
+// BW1W120 inlined BW1M119 inlined
+inline void __fastcall InverseTransformVector(LHPoint& result, const LHPoint& vector, const LHMatrix& matrix)
+{
+	result.x = vector.x * matrix.m[0] + vector.y * matrix.m[1] + vector.z * matrix.m[2];
+	result.y = vector.x * matrix.m[3] + vector.y * matrix.m[4] + vector.z * matrix.m[5];
+	result.z = vector.x * matrix.m[6] + vector.y * matrix.m[7] + vector.z * matrix.m[8];
 }
 
 #endif /* BW1_DECOMP_PHYS_OB_INCLUDED_H */
