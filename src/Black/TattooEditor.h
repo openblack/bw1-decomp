@@ -65,7 +65,7 @@ public:
 	int                HoveredTattooX;                                  /* 0x3218 */
 	int                HoveredTattooY;                                  /* 0x321c */
 	int                HoveredDistanceSquared;                          /* 0x3220 */
-	int                field_0x3224;
+	float              field_0x3224;
 
 	// BW1W120 00cd0b70
 	static TattooEditor* Instance;

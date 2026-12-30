@@ -2937,7 +2937,7 @@ void TattooEditor::SetC3D(LH3DCreature* creature)
 
 void TattooEditor::InitControls()
 {
-	field_0x3224 = 0;
+	field_0x3224 = 0.0f;
 	Instance = this;
 	setup_box->field_0x78 = false;
 	IdleActionTimer = GRand::LocalRand(TATTOO_EDITOR_IDLE_TIME) + TATTOO_EDITOR_IDLE_TIME;
