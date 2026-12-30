@@ -1,4 +1,5 @@
-#include "MapCellConstants.h"  /* For MetresPerMapCell */
+#include "MapCellConstants.h" /* For MetresPerMapCell */
+#include "VillagerInfo.h"
 #include "GameTimeConstants.h" /* For SecondsPerYear */
 #include <Lionhead/LH3DLib/development/RPHolder.h>
 #include "VillagerStates.h"
@@ -70,7 +71,6 @@
 #include "TribeInfo.h"
 #include "Utils.h"
 #include <Lionhead/LH3DLib/development/ValueSpinner.h>
-#include "VillagerInfo.h"
 #include "VillagerStateTableInfo.h"
 #include "WorshipSite.h"
 #include "WorshipTotem.h"
@@ -122,6 +122,13 @@ const DiscipleInfo GVillagerInfo::DiscipleInfos[VILLAGER_DISCIPLE_LAST] = {
 	/* [VILLAGER_DISCIPLE_FROM_VORTEX]  = */ {VILLAGER_STATE_SCRIPT_IN_CROWD,               0, 0, 0, 0, TOWN_DESIRE_INFO_NONE,         0},
 };
 // clang-format on
+
+class LHVersion;
+
+// BW1W120 00c234e0 BW1M119 011d3400 (LHCombined Release)
+extern LHVersion* __Black__;
+
+static LHVersion* BlackVersion = __Black__;
 
 Villager::Villager(const MapCoords& coords, const GVillagerInfo* info, uint32_t age, bool32_t skeleton)
 	: Living(coords, info), building_site(NULL)
@@ -2839,6 +2846,7 @@ bool32_t Villager::LoadInScript(GameOSFile& file)
 	return true;
 }
 
+#ifndef VERSION_BW1WCI
 bool32_t Villager::SaveScriptPos(GameOSFile& file)
 {
 	file.WriteIt(ScriptWanderCentre);
@@ -2856,6 +2864,7 @@ bool32_t Villager::LoadScriptPos(GameOSFile& file)
 	file.ReadIt(WanderArea.z);
 	return true;
 }
+#endif
 
 bool32_t Villager::SaveFire(GameOSFile& file)
 {
@@ -3521,5 +3530,25 @@ void Villager::FindChildrenAndOrphanThem()
 bool32_t Villager::IsMovingForAnimation()
 {
 	return GVillagerStateTableInfo::Info[action.states[LIVING_ACTION_INDEX_TOP]].isMovingForAnimation;
+}
+#endif
+
+#ifdef VERSION_BW1WCI
+bool32_t Villager::SaveScriptPos(GameOSFile& file)
+{
+	file.WriteIt(ScriptWanderCentre);
+	file.WriteIt(ScriptWanderRadius);
+	file.WriteIt(WanderArea.x);
+	file.WriteIt(WanderArea.z);
+	return true;
+}
+
+bool32_t Villager::LoadScriptPos(GameOSFile& file)
+{
+	file.ReadIt(ScriptWanderCentre);
+	file.ReadIt(ScriptWanderRadius);
+	file.ReadIt(WanderArea.x);
+	file.ReadIt(WanderArea.z);
+	return true;
 }
 #endif
