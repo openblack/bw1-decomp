@@ -155,7 +155,7 @@ void PSysSounds::OnClearMap()
 void PSysSounds::Process()
 {
 	LH_AudioSystem* audioSystem = GGlobal::Global.audio->AudioSystem;
-	float           seconds = GGameInfo::Info.MillisecondsPerGameTurn * 0.001f;
+	float           seconds = GameInfo.MillisecondsPerGameTurn * 0.001f;
 	Node*           node = First;
 	while (node != NULL)
 	{
