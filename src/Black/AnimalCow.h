@@ -71,4 +71,26 @@ public:
 	static Cow* Create(const MapCoords& coords, const GAnimalInfo* info, unsigned long age);
 };
 
+class PieceCow : public Cow
+{
+public:
+	// Override methods
+
+	// BW1W120 006dd490 BW1M119 01139dc0
+	virtual uint32_t ProcessNeeds() { return 0; }
+	// BW1W120 006dd4a0 BW1M119 01139e00
+	virtual uint32_t CheckNeeds() { return ANIMAL_NEEDS_NONE; }
+	// BW1W120 inlined BW1M119 01139e40
+	virtual bool32_t DecideWhatToDo() { return true; }
+	// BW1W120 inlined BW1M119 01139e80
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_PIECE_LION; }
+	// BW1W120 inlined BW1M119 01139ec0
+	virtual char* GetDebugText() { return "Animal: Cow for Puzzle"; }
+	// BW1W120 006dd4b0 BW1M119 01139f00
+	virtual bool32_t CanBeFrighteningToCreature(Creature* creature) { return false; }
+
+	// BW1W120 inlined BW1M119 01129d00
+	PieceCow(const MapCoords& coords, const GAnimalInfo* info, unsigned long age) : Cow(coords, info, age) {}
+};
+
 #endif /* BW1_DECOMP_ANIMAL_COW_INCLUDED_H */
