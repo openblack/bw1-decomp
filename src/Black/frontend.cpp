@@ -3339,7 +3339,7 @@ void SkipBox::Init(uint32_t background_style, uint32_t tall_background,
 	Selected = 0;
 	for (int i = 0; i < SKIP_BOX_NUM_OPTIONS; i++)
 	{
-		const wchar_t* label = L"";
+		wchar_t* label = L"";
 		switch (i)
 		{
 		case 0:

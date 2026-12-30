@@ -687,7 +687,7 @@ void SetupControl::SetToolTip(uint32_t tooltip_id)
 	tooltip = HelpTextDataBase::HelpTextDatabase.GetHelpText(tooltip_id);
 }
 
-SetupControl::SetupControl(int id, int x, int y, int width, int height, const wchar_t* label)
+SetupControl::SetupControl(int id, int x, int y, int width, int height, wchar_t* label)
 {
 	OnTop = false;
 	tooltip = NULL;
@@ -825,7 +825,7 @@ void SetupButton::Draw(bool hovered, bool selected)
 	                      TEXTJUSTIFY_CENTRE, label, size, color, 0);
 }
 
-SetupButton::SetupButton(int id, int x, int y, int width, int height, const wchar_t* label, int user_value)
+SetupButton::SetupButton(int id, int x, int y, int width, int height, wchar_t* label, int user_value)
 	: SetupControl(id, x, y, width, height, label)
 {
 	UserValue = user_value;
@@ -1257,7 +1257,7 @@ void SetupList::DeleteString(int index)
 	}
 }
 
-void SetupList::InsertString(int index, const wchar_t* text)
+void SetupList::InsertString(int index, wchar_t* text)
 {
 	if (index >= 0 && index <= NumItems)
 	{
@@ -1284,7 +1284,7 @@ void SetupList::SetTagData(int index, void* data)
 		TagData[index] = data;
 }
 
-void SetupList::SetString(int index, const wchar_t* text)
+void SetupList::SetString(int index, wchar_t* text)
 {
 	if (index >= 0 && index < NumItems)
 	{
@@ -1588,7 +1588,7 @@ void SetupEdit::MouseUp(int x, int y, bool button_event)
 	}
 }
 
-SetupEdit::SetupEdit(int id, int x, int y, int width, int height, const char16_t* label, int editable)
+SetupEdit::SetupEdit(int id, int x, int y, int width, int height, wchar_t* label, int editable)
 	: SetupControl(id, x, y, width, height, label)
 {
 	MaxLength = SETUP_EDIT_MAX_LENGTH;
@@ -1776,7 +1776,7 @@ void SetupBigButton::Draw(bool hovered, bool selected)
 	InnerRect = SetupThing::TextBounds;
 }
 
-SetupBigButton::SetupBigButton(int id, int x, int y, const char16_t* label, int size, int text_position, int style)
+SetupBigButton::SetupBigButton(int id, int x, int y, wchar_t* label, int size, int text_position, int style)
 	: SetupButton(id, x, y, size, size, label, 0)
 {
 	pressed = false;
@@ -2054,7 +2054,7 @@ void SetupHLineGraph::Draw(bool hovered, bool selected)
 	}
 }
 
-SetupHLineGraph::SetupHLineGraph(int id, int x, int y, int width, int height, const char16_t* label, bool percent_mode)
+SetupHLineGraph::SetupHLineGraph(int id, int x, int y, int width, int height, wchar_t* label, bool percent_mode)
 	: SetupButton(id, x, y, width, height, label, 0)
 {
 	pressed = false;
@@ -2182,7 +2182,7 @@ void SetupVBarGraph::Draw(bool hovered, bool selected)
 	}
 }
 
-SetupVBarGraph::SetupVBarGraph(int id, int x, int y, int width, int height, const char16_t* label)
+SetupVBarGraph::SetupVBarGraph(int id, int x, int y, int width, int height, wchar_t* label)
 	: SetupButton(id, x, y, width, height, label, 0)
 {
 	pressed = false;
@@ -2281,7 +2281,7 @@ void SetupTabButton::Draw(bool hovered, bool selected)
 	SetupThing::DrawAlpha = drawAlpha;
 }
 
-SetupTabButton::SetupTabButton(int id, int x, int y, int width, int height, const wchar_t* label, bool32_t selected,
+SetupTabButton::SetupTabButton(int id, int x, int y, int width, int height, wchar_t* label, bool32_t selected,
                                bool32_t first_in_row, bool32_t last_in_row)
 	: SetupButton(id, x, y, width, height, label, 0)
 {
@@ -2600,10 +2600,10 @@ void SetupCheckBox::Draw(bool hovered, bool selected)
 }
 
 #if defined(VERSION_BW1WCI)
-SetupCheckBox::SetupCheckBox(int id, int x, int y, bool radio_button, int style, const wchar_t* label, int size,
+SetupCheckBox::SetupCheckBox(int id, int x, int y, bool radio_button, int style, wchar_t* label, int size,
                              int text_size)
 #else
-SetupCheckBox::SetupCheckBox(int id, int x, int y, bool radio_button, int style, const wchar_t* label, int size)
+SetupCheckBox::SetupCheckBox(int id, int x, int y, bool radio_button, int style, wchar_t* label, int size)
 #endif
 	: SetupButton(id, x, y, size, size, label, 0)
 {

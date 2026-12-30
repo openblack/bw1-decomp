@@ -921,7 +921,8 @@ void GSLobbyBox::ReceiveChatMessage(const char* nick, char* message, int is_priv
 	{
 		wchar_t name[0x80];
 		wcscpy(name, LHSPrintfW(L"%s", DECODE_NAME(nick)));
-		ChatList->AddString(LHSPrintfW(L"%s: %s", name, (wchar_t*)LHSPrintfW(L"%s", DECODE_NAME(message))),
+		const wchar_t* decodedMessage = DECODE_NAME(message);
+		ChatList->AddString(LHSPrintfW(L"%s: %s", name, (wchar_t*)LHSPrintfW(L"%s", decodedMessage)),
 		                    is_private ? 0x80 : 0, is_private ? 0xff : 0, is_private ? 0x80 : 0);
 		ChatList->AutoScroll(true);
 	}
