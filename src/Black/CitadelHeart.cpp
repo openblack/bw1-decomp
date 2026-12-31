@@ -1,7 +1,7 @@
 #include "GameTimeConstants.h"
 #include "CitadelHeart.h"
 
-#include <math.h>      /* For log */
+#include <math.h>      /* For atan2, cos, sin */
 #include <re_common.h> /* For ARRAY_SIZE */
 
 #include <Lionhead/LH3DLib/development/InfluenceCircle.h>   /* For InfluenceCircle::g_b_valid */
@@ -68,6 +68,7 @@
 #include "Town.h"
 #include "TribeInfo.h"
 #include "WorshipSite.h"
+#include "HalfLifeConstants.h"
 
 #ifdef VERSION_BW1WCI
 #undef ORIGINAL_LINE
@@ -176,8 +177,6 @@ struct ExtraMetricsData
 	uint32_t  count;
 	LHMatrix* matrices;
 };
-
-static float OneOverLogHalf = 1.0f / (float)log(0.5);
 
 GCitadelHeartInfo GCitadelHeartInfo::Infos[1];
 

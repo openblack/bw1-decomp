@@ -2,7 +2,6 @@
 #include "GameTimeConstants.h"
 #include "ColourConstants.h" /* For White */
 
-#include <math.h>    /* For log */
 #include <stdio.h>   /* For sprintf */
 #include <string.h>  /* For strcpy, wcscpy, wcslen */
 #include <windows.h> /* For min, max */
@@ -73,8 +72,7 @@
 static unsigned long SavedCreatureType;
 #endif
 
-// BW1W120 00cab160 BW1M119 016d47fc
-static float OneOverLogHalf = 1.0f / (float)log(0.5);
+#include "HalfLifeConstants.h"
 
 // BW1W120 008d0598 BW1M119 016d47f8
 const uint32_t CreatureSaveVersion = CREATURE_MIND_VERSION_CURRENT;
