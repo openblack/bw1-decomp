@@ -1,5 +1,6 @@
 #include "ColourConstants.h"   /* For White */
 #include "GameTimeConstants.h" /* For SecondsPerYear */
+#include "TimerConstants.h"
 
 #include <Lionhead/LHMultiplayer/ver4.0/LHLobby.h>
 #include <Lionhead/LHMultiplayer/ver4.0/LHSocket.h>
@@ -103,7 +104,6 @@
 #include "Temple.h"
 #include "SetupGameData.h"
 #include "CreditsRoom.h" /* For CreditsRoom::HistoryPage */
-#include "TimerConstants.h"
 #include "StatsBox.h"
 
 #ifdef VERSION_BW1W130

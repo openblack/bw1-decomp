@@ -28,6 +28,7 @@ class AppearanceUpdateRule;
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>         /* For LHFileLength, LHLoadData */
 #include <LHALL/Released/Headers/LHReleasedOSFile.h> /* For class LHReleasedOSFile */
 #include <chlasm/ScriptEnums.h>
+#include <chlasm/LHKeyBoard.h>
 
 #ifdef VERSION_BW1W130
 enum PSYS_PROPERTIES_PADDING

@@ -33,6 +33,7 @@
 #include "MPFEHasCreature.h"              /* For MPFEHasCreature */
 #include "MPFELogin.h"                    /* For MPFELogin */
 #include "MPFEPlayerDetails.h"            /* For MPFEPlayerDetails */
+#include "MPFEReplyToJoinMessage.h"       /* For MPFEMessageObject */
 #include "PCMain.h"                       /* For QuittingMultiplayerGame */
 #include "SafeDisc.h"                     /* For SafeDiscMarker, CHECK_PROTECTION_MARKER */
 #include "TextConversion.h"               /* For TextConversion */

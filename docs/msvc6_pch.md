@@ -236,6 +236,20 @@ the offsets of what follows them (§1).
   line. Bytes on a line do not count. The 1.10 and Creature Isle statements sit just below 128, so their
   windows are one or two lines wide (1.10 from 2 lines fewer to 1 more, Creature Isle from 1 fewer to 2 more):
   inlining the 8 includes ahead of `Object.h` (11 lines) took 23 statements off them.
+- `BlackPCHCodeAfterBaseInfo` in 1.20 and 1.30: 46 statements ahead of `Object.h`, after `LHTimer.inl`, which
+  `BWGameSpy` needs earlier. `Abode` needs 39 or more (48 works too; with fewer, `GObjectInfo::GetMesh` comes out
+  before the last of `GAbodeInfo`'s bodies), and `Balance`'s own stand-in below moves with the number. `LHTimer.inl`
+  comes right after `GameThingWithPos.h`: `Reset`, which `LHGenLog` needs ahead of `Stop`, takes `Stop` to the end of
+  its window, and with `LHPTR.h` ahead of it too, `BWGameSpy` emits `Stop` after `PlayerMessageCallback`.
+- `LHDraw.h`, last in the PCH except in 1.00: `GestureSystemResult` emits `LHColor(uint8_t, uint8_t, uint8_t)` and
+  `LHPixel16(LHColor)` after its own functions. 1.00 has the same order without it, and the declarations it adds
+  there move `AudioTag::BuildAudioTags` and `WorshipSite::SaveObject` out of their windows. `BLACK_PCH_PADDING`
+  holds 5 fewer with it: 14 in 1.20 and 1.30 (12 and 14 work in both; in 1.20 10 takes `GSLobbyBox::StartSession` out
+  of its window and 16 `WorshipSite::SaveObject`), 31 in 1.10 (28 to 34 work) and 17 in Creature Isle. It
+  takes `LHDraw.h`'s code out of `BWGameSpy`'s own, which needs a little more for `LHTimer`'s functions to keep
+  their places: without it `Stop` comes out after `PlayerMessageCallback`, and with too much (`Network.h`) before
+  `DisconnectedCallback`. A message header such as `MPFEReplyToJoinMessage.h` gives it in all five versions.
+  The length of `LHSystem.h`'s `LHPixel16` functions, ahead of `LHTimer.inl`, moves that window.
 - `BLACK_PCH_PADDING`: the split above and the out-of-class constructor add 5 declarations ahead of
   every unit's own code (3 and 2), which moves c2's symbol-number tie-breaks
   (`msvc6_symbol_numbering.md`), and so do `LHPoint::GetSquareNorm` and the two-argument
@@ -247,12 +261,10 @@ the offsets of what follows them (§1).
   with its static `UpdateUserData`, after `Shutdown` (`GSLobbyBox::StartSession`; under the CI build,
   whose window sits lower, only this place and the next keep it in 1.30 and Creature Isle together), `LH3DMesh::IsBoned` declared (`LH3DAnim::CreateCachedFile`
   in Creature Isle).
-- `BalanceCodeBeforeTreeInfo` in `Balance.cpp`: 97 statements ahead of `TreeInfo.h`, so that the unit's
+- `BalanceCodeBeforeTreeInfo` in `Balance.cpp`: 82 statements ahead of `TreeInfo.h`, so that the unit's
   `GTreeInfo::Load` comes between the PCH's `GObjectInfo::Load` and `GObjectInfo::LoadBinary`, and its
-  `GTreeInfo::LoadBinary` after them. 93 to 97 work in 1.20 and 1.30 (89 and 101 do not), where the two-argument
-  `LHMatrix::TransformPoint` moved the PCH's functions past the 69 used before and `MapCoords`'s two-float
-  constructor 8 further; 1.10 and Creature Isle
-  keep the order with any of them.
+  `GTreeInfo::LoadBinary` after them. 79 to 86 work in 1.20 and 1.30 with the 46 statements of
+  `BlackPCHCodeAfterBaseInfo`; 1.10 and Creature Isle keep the order with 82 too.
 
 Both windows move when inline code is added to the headers: to the PCH's, or to those `Abode.cpp`
 includes ahead of `AbodeInfo.h` (the first window) or at all (the second). `Camera`'s moves with the

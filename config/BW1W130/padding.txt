@@ -3481,6 +3481,14 @@
 0x0057D0BA call_filler 0x004034F9 0xFF  # GestureSystemDataList
 0x0057D245 copy_run 0x0057D0BA  # GestureSystemDataList
 0x0057D28B copy_run 0x0057D245  # GestureSystemDataList
+0x0057DEE9 copy_run 0x0057DBA4  # GestureSystemResult
+0x0057DF39 jmp_run 0x0057DEE9  # GestureSystemResult
+0x0057DF69 copy_run 0x0057DF39  # GestureSystemResult
+0x0057E5D8 jmp_run 0x0057DF69  # GestureSystemResult
+0x0057E6A2 copy_run 0x0057E5D8  # GestureSystemResult
+0x0057EA73 jmp_run 0x0057E6A2  # GestureSystemResult
+0x0057F059 jmp_run 0x0057EA73  # GestureSystemResult
+0x0057F0BA call_filler 0x004034F9 0xFF  # GestureSystemResult
 0x0057F0E9 copy_run 0x0057F0BA  # GestureSystemSamples
 0x0057F139 jmp_run 0x0057F0E9  # GestureSystemSamples
 0x0057F169 copy_run 0x0057F139  # GestureSystemSamples
