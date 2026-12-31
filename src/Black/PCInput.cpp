@@ -1,5 +1,7 @@
 #include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
+#ifndef VERSION_BW1WCI
 #include "MapCoordsMeters.h"
+#endif
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
 #include "CreatureAttitudeConstants.h"
 #include "GameTimeConstants.h"
@@ -45,6 +47,8 @@
 #include "Creature3D.h"
 #include "DialogBoxBase.h"
 #ifdef VERSION_BW1WCI
+#include "CreatureMental.h"
+#include "CreatureRoomScreenShots.h"
 #include "Field.h"
 #include "FieldTypeInfo.h"
 #endif
@@ -268,14 +272,28 @@ static SafeDiscRecord Record = {
 };
 #endif
 
-// BW1W120 00d01984
-extern bool VideoUnskippable;
 // BW1W120 00d019d4
 extern bool32_t UserPaused;
 // BW1W120 00d019d8
 extern bool FreeMove;
 // BW1W120 00557f90 BW1M119 01312b40
 void GameLoadingBox(bool finished);
+
+#ifdef VERSION_BW1WCI
+static inline long GetSnapshotPosition(const LHLinkedList<SnapshotData*>& snapshots, const SnapshotData* snapshot)
+{
+	long index = 0;
+	for (LHLinkedNode<SnapshotData*>* node = snapshots.GetStart(); node != NULL; node = node->next.Get())
+	{
+		if (node->payload == snapshot)
+		{
+			return index;
+		}
+		index++;
+	}
+	return -1;
+}
+#endif
 
 char* DeveloperKeyConfigs[DEVELOPER_PROFILE_COUNT] = {
 	"Default Key Config",                  //
@@ -820,6 +838,36 @@ uint32_t GGame::DoAction(unsigned long action)
 	case BINDABLE_ACTION_HELP:
 		g_game->help_system->HelpQuery();
 		return true;
+	case BINDABLE_ACTION_CREATURE_SCREENSHOT: {
+		Creature* creature = g_game->MyPlayer()->creature.Get();
+		if (creature != NULL)
+		{
+			float         worstPriority = CREATURE_SCREENSHOT_PRIORITY_SENTINEL;
+			SnapshotData* worst = NULL;
+			for (LHLinkedNode<SnapshotData*>* node = creature->Snapshots.GetStart(); node != NULL;
+			     node = node->next.Get())
+			{
+				if (node->payload->Priority < worstPriority)
+				{
+					worstPriority = node->payload->Priority;
+					worst = node->payload;
+				}
+			}
+			if (creature->Snapshots.count == CREATURE_ROOM_NUM_SCREEN_SHOTS)
+			{
+				long position = GetSnapshotPosition(creature->Snapshots, worst);
+				creature->Snapshots.Remove(worst);
+				CREATURE_ACTION currentAction = creature->mind->agenda.CurrentPlan.creature_action;
+				delete worst;
+				creature->TakeSnapshot(worstPriority + CREATURE_SCREENSHOT_PRIORITY_STEP, currentAction, position);
+			}
+			else
+			{
+				creature->TakeSnapshot(0.0f, creature->mind->agenda.CurrentPlan.creature_action);
+			}
+		}
+		break;
+	}
 #endif
 	case BINDABLE_ACTION_ZOOM_TO_REALM:
 		g_game->MyPlayer()->ZoomToCitadel(true);
