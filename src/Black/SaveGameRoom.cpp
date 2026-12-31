@@ -82,287 +82,7 @@ uint32_t SaveGameRoom::SlotNames[SAVE_GAME_ROOM_SLOT_COUNT] = {
 	HELP_TEXT_TOOLTIP_160, //
 };
 
-bool32_t (*SaveGameRoom::ControlSetCallbacks[SAVE_GAME_ROOM_CONTROL_COUNT])(CallbackData& data) = {
-	SaveGameRoom::SaveGamePicture1Set,       //
-	SaveGameRoom::SaveGamePicture2Set,       //
-	SaveGameRoom::SaveGamePicture3Set,       //
-	SaveGameRoom::SaveGamePicture4Set,       //
-	SaveGameRoom::SaveGamePicture5Set,       //
-	SaveGameRoom::SaveGamePicture6Set,       //
-	SaveGameRoom::SaveGamePicture7Set,       //
-	SaveGameRoom::SaveGamePicture8Set,       //
-	SaveGameRoom::SaveGamePicture9Set,       //
-	SaveGameRoom::SaveGamePicture10Set,      //
-	SaveGameRoom::SaveGamePicture11Set,      //
-	SaveGameRoom::SaveGamePicture12Set,      //
-	SaveGameRoom::SaveGamePicture13Set,      //
-	SaveGameRoom::SaveGamePicture14Set,      //
-	SaveGameRoom::SaveGamePicture15Set,      //
-	SaveGameRoom::SaveGamePicture16Set,      //
-	SaveGameRoom::SaveGamePicture17Set,      //
-	SaveGameRoom::SaveGamePicture18Set,      //
-	SaveGameRoom::SaveGamePicture19Set,      //
-	SaveGameRoom::SaveGamePicture20Set,      //
-	SaveGameRoom::SaveGamePicture21Set,      //
-	SaveGameRoom::SaveGameSaveButton1Set,    //
-	SaveGameRoom::SaveGameSaveButton2Set,    //
-	SaveGameRoom::SaveGameSaveButton3Set,    //
-	SaveGameRoom::SaveGameSaveButton4Set,    //
-	SaveGameRoom::SaveGameSaveButton5Set,    //
-	SaveGameRoom::SaveGameSaveButton6Set,    //
-	SaveGameRoom::SaveGameSaveButton7Set,    //
-	SaveGameRoom::SaveGameSaveButton8Set,    //
-	SaveGameRoom::SaveGameSaveButton9Set,    //
-	SaveGameRoom::SaveGameSaveButton10Set,   //
-	SaveGameRoom::SaveGameSaveButton11Set,   //
-	SaveGameRoom::SaveGameSaveButton12Set,   //
-	SaveGameRoom::SaveGameSaveButton13Set,   //
-	SaveGameRoom::SaveGameSaveButton14Set,   //
-	SaveGameRoom::SaveGameSaveButton15Set,   //
-	SaveGameRoom::SaveGameSaveButton16Set,   //
-	SaveGameRoom::SaveGameSaveButton17Set,   //
-	SaveGameRoom::SaveGameSaveButton18Set,   //
-	SaveGameRoom::SaveGameSaveButton19Set,   //
-	SaveGameRoom::SaveGameSaveButton20Set,   //
-	SaveGameRoom::SaveGameSaveButton21Set,   //
-	SaveGameRoom::SaveGameLoadButton1Set,    //
-	SaveGameRoom::SaveGameLoadButton2Set,    //
-	SaveGameRoom::SaveGameLoadButton3Set,    //
-	SaveGameRoom::SaveGameLoadButton4Set,    //
-	SaveGameRoom::SaveGameLoadButton5Set,    //
-	SaveGameRoom::SaveGameLoadButton6Set,    //
-	SaveGameRoom::SaveGameLoadButton7Set,    //
-	SaveGameRoom::SaveGameLoadButton8Set,    //
-	SaveGameRoom::SaveGameLoadButton9Set,    //
-	SaveGameRoom::SaveGameLoadButton10Set,   //
-	SaveGameRoom::SaveGameLoadButton11Set,   //
-	SaveGameRoom::SaveGameLoadButton12Set,   //
-	SaveGameRoom::SaveGameLoadButton13Set,   //
-	SaveGameRoom::SaveGameLoadButton14Set,   //
-	SaveGameRoom::SaveGameLoadButton15Set,   //
-	SaveGameRoom::SaveGameLoadButton16Set,   //
-	SaveGameRoom::SaveGameLoadButton17Set,   //
-	SaveGameRoom::SaveGameLoadButton18Set,   //
-	SaveGameRoom::SaveGameLoadButton19Set,   //
-	SaveGameRoom::SaveGameLoadButton20Set,   //
-	SaveGameRoom::SaveGameLoadButton21Set,   //
-	SaveGameRoom::SaveGameDeleteButton1Set,  //
-	SaveGameRoom::SaveGameDeleteButton2Set,  //
-	SaveGameRoom::SaveGameDeleteButton3Set,  //
-	SaveGameRoom::SaveGameDeleteButton4Set,  //
-	SaveGameRoom::SaveGameDeleteButton5Set,  //
-	SaveGameRoom::SaveGameDeleteButton6Set,  //
-	SaveGameRoom::SaveGameDeleteButton7Set,  //
-	SaveGameRoom::SaveGameDeleteButton8Set,  //
-	SaveGameRoom::SaveGameDeleteButton9Set,  //
-	SaveGameRoom::SaveGameDeleteButton10Set, //
-	SaveGameRoom::SaveGameDeleteButton11Set, //
-	SaveGameRoom::SaveGameDeleteButton12Set, //
-	SaveGameRoom::SaveGameDeleteButton13Set, //
-	SaveGameRoom::SaveGameDeleteButton14Set, //
-	SaveGameRoom::SaveGameDeleteButton15Set, //
-	SaveGameRoom::SaveGameDeleteButton16Set, //
-	SaveGameRoom::SaveGameDeleteButton17Set, //
-	SaveGameRoom::SaveGameDeleteButton18Set, //
-	SaveGameRoom::SaveGameDeleteButton19Set, //
-	SaveGameRoom::SaveGameDeleteButton20Set, //
-	SaveGameRoom::SaveGameDeleteButton21Set, //
-	SaveGameRoom::SaveGameScrollSet,         //
-};
-
-bool32_t (*SaveGameRoom::ControlGetCallbacks[SAVE_GAME_ROOM_CONTROL_COUNT])(CallbackData& data) = {
-	SaveGameRoom::SaveGamePicture1Get,       //
-	SaveGameRoom::SaveGamePicture2Get,       //
-	SaveGameRoom::SaveGamePicture3Get,       //
-	SaveGameRoom::SaveGamePicture4Get,       //
-	SaveGameRoom::SaveGamePicture5Get,       //
-	SaveGameRoom::SaveGamePicture6Get,       //
-	SaveGameRoom::SaveGamePicture7Get,       //
-	SaveGameRoom::SaveGamePicture8Get,       //
-	SaveGameRoom::SaveGamePicture9Get,       //
-	SaveGameRoom::SaveGamePicture10Get,      //
-	SaveGameRoom::SaveGamePicture11Get,      //
-	SaveGameRoom::SaveGamePicture12Get,      //
-	SaveGameRoom::SaveGamePicture13Get,      //
-	SaveGameRoom::SaveGamePicture14Get,      //
-	SaveGameRoom::SaveGamePicture15Get,      //
-	SaveGameRoom::SaveGamePicture16Get,      //
-	SaveGameRoom::SaveGamePicture17Get,      //
-	SaveGameRoom::SaveGamePicture18Get,      //
-	SaveGameRoom::SaveGamePicture19Get,      //
-	SaveGameRoom::SaveGamePicture20Get,      //
-	SaveGameRoom::SaveGamePicture21Get,      //
-	SaveGameRoom::SaveGameSaveButton1Get,    //
-	SaveGameRoom::SaveGameSaveButton2Get,    //
-	SaveGameRoom::SaveGameSaveButton3Get,    //
-	SaveGameRoom::SaveGameSaveButton4Get,    //
-	SaveGameRoom::SaveGameSaveButton5Get,    //
-	SaveGameRoom::SaveGameSaveButton6Get,    //
-	SaveGameRoom::SaveGameSaveButton7Get,    //
-	SaveGameRoom::SaveGameSaveButton8Get,    //
-	SaveGameRoom::SaveGameSaveButton9Get,    //
-	SaveGameRoom::SaveGameSaveButton10Get,   //
-	SaveGameRoom::SaveGameSaveButton11Get,   //
-	SaveGameRoom::SaveGameSaveButton12Get,   //
-	SaveGameRoom::SaveGameSaveButton13Get,   //
-	SaveGameRoom::SaveGameSaveButton14Get,   //
-	SaveGameRoom::SaveGameSaveButton15Get,   //
-	SaveGameRoom::SaveGameSaveButton16Get,   //
-	SaveGameRoom::SaveGameSaveButton17Get,   //
-	SaveGameRoom::SaveGameSaveButton18Get,   //
-	SaveGameRoom::SaveGameSaveButton19Get,   //
-	SaveGameRoom::SaveGameSaveButton20Get,   //
-	SaveGameRoom::SaveGameSaveButton21Get,   //
-	SaveGameRoom::SaveGameLoadButton1Get,    //
-	SaveGameRoom::SaveGameLoadButton2Get,    //
-	SaveGameRoom::SaveGameLoadButton3Get,    //
-	SaveGameRoom::SaveGameLoadButton4Get,    //
-	SaveGameRoom::SaveGameLoadButton5Get,    //
-	SaveGameRoom::SaveGameLoadButton6Get,    //
-	SaveGameRoom::SaveGameLoadButton7Get,    //
-	SaveGameRoom::SaveGameLoadButton8Get,    //
-	SaveGameRoom::SaveGameLoadButton9Get,    //
-	SaveGameRoom::SaveGameLoadButton10Get,   //
-	SaveGameRoom::SaveGameLoadButton11Get,   //
-	SaveGameRoom::SaveGameLoadButton12Get,   //
-	SaveGameRoom::SaveGameLoadButton13Get,   //
-	SaveGameRoom::SaveGameLoadButton14Get,   //
-	SaveGameRoom::SaveGameLoadButton15Get,   //
-	SaveGameRoom::SaveGameLoadButton16Get,   //
-	SaveGameRoom::SaveGameLoadButton17Get,   //
-	SaveGameRoom::SaveGameLoadButton18Get,   //
-	SaveGameRoom::SaveGameLoadButton19Get,   //
-	SaveGameRoom::SaveGameLoadButton20Get,   //
-	SaveGameRoom::SaveGameLoadButton21Get,   //
-	SaveGameRoom::SaveGameDeleteButton1Get,  //
-	SaveGameRoom::SaveGameDeleteButton2Get,  //
-	SaveGameRoom::SaveGameDeleteButton3Get,  //
-	SaveGameRoom::SaveGameDeleteButton4Get,  //
-	SaveGameRoom::SaveGameDeleteButton5Get,  //
-	SaveGameRoom::SaveGameDeleteButton6Get,  //
-	SaveGameRoom::SaveGameDeleteButton7Get,  //
-	SaveGameRoom::SaveGameDeleteButton8Get,  //
-	SaveGameRoom::SaveGameDeleteButton9Get,  //
-	SaveGameRoom::SaveGameDeleteButton10Get, //
-	SaveGameRoom::SaveGameDeleteButton11Get, //
-	SaveGameRoom::SaveGameDeleteButton12Get, //
-	SaveGameRoom::SaveGameDeleteButton13Get, //
-	SaveGameRoom::SaveGameDeleteButton14Get, //
-	SaveGameRoom::SaveGameDeleteButton15Get, //
-	SaveGameRoom::SaveGameDeleteButton16Get, //
-	SaveGameRoom::SaveGameDeleteButton17Get, //
-	SaveGameRoom::SaveGameDeleteButton18Get, //
-	SaveGameRoom::SaveGameDeleteButton19Get, //
-	SaveGameRoom::SaveGameDeleteButton20Get, //
-	SaveGameRoom::SaveGameDeleteButton21Get, //
-	SaveGameRoom::SaveGameScrollGet,         //
-};
-
-ControlDescriptionData SaveGameRoom::Controls[SAVE_GAME_ROOM_CONTROL_COUNT] = {
-	{"LH_PICTURE_savegame_01"}, //
-	{"LH_PICTURE_SAVEGAME_02"}, //
-	{"LH_PICTURE_SAVEGAME_03"}, //
-	{"LH_PICTURE_SAVEGAME_04"}, //
-	{"LH_PICTURE_SAVEGAME_05"}, //
-	{"LH_PICTURE_SAVEGAME_06"}, //
-	{"LH_PICTURE_SAVEGAME_07"}, //
-	{"LH_PICTURE_SAVEGAME_08"}, //
-	{"LH_PICTURE_SAVEGAME_09"}, //
-	{"LH_PICTURE_SAVEGAME_10"}, //
-	{"LH_PICTURE_SAVEGAME_11"}, //
-	{"LH_PICTURE_SAVEGAME_12"}, //
-	{"LH_PICTURE_SAVEGAME_13"}, //
-	{"LH_PICTURE_SAVEGAME_14"}, //
-	{"LH_PICTURE_SAVEGAME_15"}, //
-	{"LH_PICTURE_SAVEGAME_16"}, //
-	{"LH_PICTURE_SAVEGAME_17"}, //
-	{"LH_PICTURE_SAVEGAME_18"}, //
-	{"LH_PICTURE_SAVEGAME_19"}, //
-	{"LH_PICTURE_SAVEGAME_20"}, //
-	{"LH_PICTURE_SAVEGAME_21"}, //
-	{"LH_BUTTON_SAVE00"},       //
-	{"LH_BUTTON_SAVE01"},       //
-	{"LH_BUTTON_SAVE02"},       //
-	{"LH_BUTTON_SAVE03"},       //
-	{"LH_BUTTON_SAVE04"},       //
-	{"LH_BUTTON_SAVE05"},       //
-	{"LH_BUTTON_SAVE06"},       //
-	{"LH_BUTTON_SAVE07"},       //
-	{"LH_BUTTON_SAVE08"},       //
-	{"LH_BUTTON_SAVE09"},       //
-	{"LH_BUTTON_SAVE10"},       //
-	{"LH_BUTTON_SAVE11"},       //
-	{"LH_BUTTON_SAVE12"},       //
-	{"LH_BUTTON_SAVE13"},       //
-	{"LH_BUTTON_SAVE14"},       //
-	{"LH_BUTTON_SAVE15"},       //
-	{"LH_BUTTON_SAVE16"},       //
-	{"LH_BUTTON_SAVE17"},       //
-	{"LH_BUTTON_SAVE18"},       //
-	{"LH_BUTTON_SAVE19"},       //
-	{"LH_BUTTON_SAVE20"},       //
-	{"LH_BUTTON_LOAD00"},       //
-	{"LH_BUTTON_LOAD01"},       //
-	{"LH_BUTTON_LOAD02"},       //
-	{"LH_BUTTON_LOAD03"},       //
-	{"LH_BUTTON_LOAD04"},       //
-	{"LH_BUTTON_LOAD05"},       //
-	{"LH_BUTTON_LOAD06"},       //
-	{"LH_BUTTON_LOAD07"},       //
-	{"LH_BUTTON_LOAD08"},       //
-	{"LH_BUTTON_LOAD09"},       //
-	{"LH_BUTTON_LOAD10"},       //
-	{"LH_BUTTON_LOAD11"},       //
-	{"LH_BUTTON_LOAD12"},       //
-	{"LH_BUTTON_LOAD13"},       //
-	{"LH_BUTTON_LOAD14"},       //
-	{"LH_BUTTON_LOAD15"},       //
-	{"LH_BUTTON_LOAD16"},       //
-	{"LH_BUTTON_LOAD17"},       //
-	{"LH_BUTTON_LOAD18"},       //
-	{"LH_BUTTON_LOAD19"},       //
-	{"LH_BUTTON_LOAD20"},       //
-	{"LH_BUTTON_DELETE00"},     //
-	{"LH_BUTTON_DELETE01"},     //
-	{"LH_BUTTON_DELETE02"},     //
-	{"LH_BUTTON_DELETE03"},     //
-	{"LH_BUTTON_DELETE04"},     //
-	{"LH_BUTTON_DELETE05"},     //
-	{"LH_BUTTON_DELETE06"},     //
-	{"LH_BUTTON_DELETE07"},     //
-	{"LH_BUTTON_DELETE08"},     //
-	{"LH_BUTTON_DELETE09"},     //
-	{"LH_BUTTON_DELETE10"},     //
-	{"LH_BUTTON_DELETE11"},     //
-	{"LH_BUTTON_DELETE12"},     //
-	{"LH_BUTTON_DELETE13"},     //
-	{"LH_BUTTON_DELETE14"},     //
-	{"LH_BUTTON_DELETE15"},     //
-	{"LH_BUTTON_DELETE16"},     //
-	{"LH_BUTTON_DELETE17"},     //
-	{"LH_BUTTON_DELETE18"},     //
-	{"LH_BUTTON_DELETE19"},     //
-	{"LH_BUTTON_DELETE20"},     //
-	{"LH_Scroll_Savegame"},     //
-};
-
-LH3DMaterial*                 SaveGameRoom::PictureMaterial;
-LH3DTexture*                  SaveGameRoom::PictureTexture;
-bool32_t                      SaveGameRoom::PictureHighlighted;
-bool32_t                      SaveGameRoom::ShowScrollText;
-SubmeshName*                  SaveGameRoom::ScrollSubMesh;
-bool32_t                      SaveGameRoom::ButtonHighlighted;
-TempleSaveGame*               SaveGameRoom::CurrentSaveGame;
-long                          SaveGameRoom::CurrentSlot;
-bool32_t                      SaveGameRoom::CurrentSaveGameExists;
-unsigned long                 SaveGameRoom::ScrollNumLines;
-long                          SaveGameRoom::ScrollOffset;
-LH3DMaterial*                 SaveGameRoom::ScrollMaterial;
-LH3DTexture*                  SaveGameRoom::ScrollTexture;
-wchar_t                       SaveGameRoom::SaveGameName[0x40];
-LHLinkedList<TempleSaveGame*> SaveGameRoom::SaveGames;
-wchar_t                       SaveGameRoom::ToolTipSlotName[0x12];
-wchar_t                       SaveGameRoom::ScrollText[0x2000];
+wchar_t SaveGameRoom::SaveGameName[0x40] = L"";
 
 TempleSaveGame::TempleSaveGame(long slot)
 {
@@ -382,7 +102,8 @@ void TempleSaveGame::UpdateDateAndTime()
 	wchar_t dateText[TEMPLE_SAVE_GAME_TEXT_BUFFER_LENGTH] = L"";
 	wchar_t timeText[TEMPLE_SAVE_GAME_TEXT_BUFFER_LENGTH] = L"";
 	char    buffer[TEMPLE_SAVE_GAME_TEXT_BUFFER_LENGTH] = "";
-	int     dateLength = GetDateFormatW(LOCALE_USER_DEFAULT, DATE_LONGDATE, NULL, NULL, dateText, 0);
+	__asm { mov eax, 0 }
+	int dateLength = GetDateFormatW(LOCALE_USER_DEFAULT, DATE_LONGDATE, NULL, NULL, dateText, 0);
 	if (!dateLength)
 	{
 		dateLength = GetDateFormatA(LOCALE_USER_DEFAULT, DATE_SHORTDATE, NULL, NULL, buffer, 0);
@@ -394,8 +115,10 @@ void TempleSaveGame::UpdateDateAndTime()
 	}
 	else if (dateLength < TEMPLE_SAVE_GAME_TEXT_BUFFER_LENGTH)
 	{
+		__asm { mov eax, 0 }
 		dateLength = GetDateFormatW(LOCALE_USER_DEFAULT, DATE_LONGDATE, NULL, NULL, dateText, dateLength + 1);
 	}
+	__asm { mov eax, 0 }
 	int timeLength = GetTimeFormatW(LOCALE_USER_DEFAULT, 0, NULL, NULL, timeText, 0);
 	if (!timeLength)
 	{
@@ -408,6 +131,7 @@ void TempleSaveGame::UpdateDateAndTime()
 	}
 	else if (timeLength < TEMPLE_SAVE_GAME_TEXT_BUFFER_LENGTH)
 	{
+		__asm { mov eax, 0 }
 		timeLength = GetTimeFormatW(LOCALE_USER_DEFAULT, 0, NULL, NULL, timeText, timeLength + 1);
 	}
 	if (dateLength + timeLength < TEMPLE_SAVE_GAME_MAX_DATE_AND_TIME_LENGTH)
@@ -675,6 +399,21 @@ void SaveGameRoom::Draw()
 	}
 }
 
+void SaveGameRoom::Update()
+{
+	PictureRoomBase::Update();
+}
+
+bool32_t SaveGameRoom::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message)
+{
+	return PictureRoomBase::UpdateMouse(coord, message);
+}
+
+bool32_t SaveGameRoom::UpdateKeyboard(LH_KEY key, uint16_t modifiers)
+{
+	return PictureRoomBase::UpdateKeyboard(key, modifiers);
+}
+
 // BW1W120 00bec284
 extern TempleRoomsEnum CurrentRoom;
 
@@ -736,6 +475,35 @@ void SaveGameRoom::FindTextureFilenameTemporaryWithPath(char* path)
 	GGame::g_game->path_creator.GetSaveGamePicturesPath(picturesPath);
 	FindTextureFilenameTemporary(name);
 	sprintf(path, "%s\\%s", picturesPath, name);
+}
+
+bool32_t SaveGameRoom::SaveGamePictureSet(CallbackData& data, unsigned long slot)
+{
+	if (SetupBox::GetCurrentActiveBox() == NULL)
+	{
+		if (GGame::g_game->temple->ActiveRoom->camera->ZoomProgress == 1.0 && HiResPictureShown)
+		{
+			if (HasPictureIndexGotAChallenge(slot))
+			{
+				SaveGameLoadButtonSet(data, slot);
+				return true;
+			}
+			if (slot < SAVE_GAME_ROOM_VORTEX_SLOT && !GGame::g_game->GameOverStarted)
+			{
+				SaveGameSaveButtonSet(data, slot);
+				return true;
+			}
+		}
+		else
+		{
+			GGame::g_game->temple->SetCameraToLookAtSubMesh(data.SubMesh, 0.0f, 0.0f,
+			                                                SAVE_GAME_ROOM_PICTURE_CAMERA_ROLL);
+			HiResPictureIndex = slot;
+			HiResPictureShown = true;
+			MakeHiResPicture(slot);
+		}
+	}
+	return true;
 }
 
 bool32_t SaveGameRoom::SaveGamePictureGet(CallbackData& data, unsigned long slot)
@@ -830,35 +598,6 @@ bool32_t SaveGameRoom::SaveGamePictureGet(CallbackData& data, unsigned long slot
 			ToolTipAction = BINDABLE_ACTION_MOVE;
 			ToolTipText = HELP_TEXT_TOOLTIP_ZOOM_OUT;
 			ToolTipAlign = KEYALIGN_ANCHOR_LEFT;
-		}
-	}
-	return true;
-}
-
-bool32_t SaveGameRoom::SaveGamePictureSet(CallbackData& data, unsigned long slot)
-{
-	if (SetupBox::GetCurrentActiveBox() == NULL)
-	{
-		if (GGame::g_game->temple->ActiveRoom->camera->ZoomProgress == 1.0 && HiResPictureShown)
-		{
-			if (HasPictureIndexGotAChallenge(slot))
-			{
-				SaveGameLoadButtonSet(data, slot);
-				return true;
-			}
-			if (slot < SAVE_GAME_ROOM_VORTEX_SLOT && !GGame::g_game->GameOverStarted)
-			{
-				SaveGameSaveButtonSet(data, slot);
-				return true;
-			}
-		}
-		else
-		{
-			GGame::g_game->temple->SetCameraToLookAtSubMesh(data.SubMesh, 0.0f, 0.0f,
-			                                                SAVE_GAME_ROOM_PICTURE_CAMERA_ROLL);
-			HiResPictureIndex = slot;
-			HiResPictureShown = true;
-			MakeHiResPicture(slot);
 		}
 	}
 	return true;
@@ -2249,6 +1988,41 @@ bool32_t SaveGameRoom::LoadGameInfo(char* path, TempleSaveGame* save_game, long 
 	return true;
 }
 
+bool32_t SaveGameRoom::ComfirmForLoadGame()
+{
+	GGame::RequestorBox->Callback = LoadGameCallback;
+	SetupBox::SetCurrentActiveBox(GGame::RequestorBox);
+	GGame::RequestorBox->MessageBoxA(
+		HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_ROOM_CITADEL_SAVEGAME_ROOM_LOADREQUEST),
+		MSGBOXSTYLE_YES_NO, 0);
+	return true;
+}
+
+bool32_t SaveGameRoom::ComfirmForSaveGame()
+{
+	GGame::RequestorBox->Callback = SaveGameCallback;
+	SetupBox::SetCurrentActiveBox(GGame::RequestorBox);
+	GGame::RequestorBox->MessageBoxA(
+		HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_ROOM_CITADEL_SAVEGAME_ROOM_SAVEREQUEST),
+		MSGBOXSTYLE_YES_NO, 0);
+	return true;
+}
+
+bool32_t SaveGameRoom::ComfirmForDeleteGame()
+{
+	GGame::RequestorBox->Callback = DeleteGameCallback;
+	SetupBox::SetCurrentActiveBox(GGame::RequestorBox);
+	GGame::RequestorBox->MessageBoxA(
+		HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_ROOM_CITADEL_SAVEGAME_ROOM_DELETEREQUEST),
+		MSGBOXSTYLE_YES_NO, 0);
+	return true;
+}
+
+void SaveGameRoom::ShowSaveMessage()
+{
+	GGame::g_game->dialog_box_save_message->Show();
+}
+
 void SaveGameRoom::SaveGame()
 {
 	char     path[MAX_PATH];
@@ -2380,32 +2154,6 @@ void SaveGameRoom::InstantSaveGame(long slot)
 	CurrentSaveGame = NULL;
 }
 
-void SaveGameRoom::InstantLoadGame(long slot)
-{
-	char path[MAX_PATH];
-	char currentGamePath[MAX_PATH];
-	CurrentSlot = slot;
-	GGame::g_game->path_creator.GetSaveGamePath(path);
-	sprintf(path, "%s\\%i", path, slot);
-#ifdef VERSION_BW1WCI
-	if (slot >= SAVE_GAME_ROOM_VORTEX_SLOT && slot <= SAVE_GAME_ROOM_NEXT_LAND_SLOT)
-		sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber);
-#else
-	if (slot >= SAVE_GAME_ROOM_FIRST_CIRCLE_SLOT && slot <= SAVE_GAME_ROOM_LAST_CIRCLE_SLOT)
-		sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber);
-	if (slot == SAVE_GAME_ROOM_VORTEX_SLOT)
-		sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber - 1);
-	else if (slot == SAVE_GAME_ROOM_NEXT_LAND_SLOT)
-		sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber + 1);
-#endif
-	PathCreator::CheckPathExists(path);
-	GGame::g_game->path_creator.GetCurrentGamePath(currentGamePath);
-	ChallengeRoom::CopyChallengeFiles(path, currentGamePath);
-	sprintf(GGame::LoadGameFilename, "%s\\%d.sav", path, CurrentSlot);
-	if (LHOSFile::Exists(GGame::LoadGameFilename) == LH_FILE_RESULT_OK)
-		GGame::g_game->GameMode = GAME_MODE_LOAD_GAME;
-}
-
 void SaveGameRoom::LoadGame()
 {
 	char path[MAX_PATH];
@@ -2432,6 +2180,32 @@ void SaveGameRoom::LoadGame()
 	MakeScrollText(false);
 	sprintf(GGame::LoadGameFilename, "%s\\%d.sav", path, CurrentSlot);
 	GGame::g_game->GameMode = GAME_MODE_LOAD_GAME;
+}
+
+void SaveGameRoom::InstantLoadGame(long slot)
+{
+	char path[MAX_PATH];
+	char currentGamePath[MAX_PATH];
+	CurrentSlot = slot;
+	GGame::g_game->path_creator.GetSaveGamePath(path);
+	sprintf(path, "%s\\%i", path, slot);
+#ifdef VERSION_BW1WCI
+	if (slot >= SAVE_GAME_ROOM_VORTEX_SLOT && slot <= SAVE_GAME_ROOM_NEXT_LAND_SLOT)
+		sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber);
+#else
+	if (slot >= SAVE_GAME_ROOM_FIRST_CIRCLE_SLOT && slot <= SAVE_GAME_ROOM_LAST_CIRCLE_SLOT)
+		sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber);
+	if (slot == SAVE_GAME_ROOM_VORTEX_SLOT)
+		sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber - 1);
+	else if (slot == SAVE_GAME_ROOM_NEXT_LAND_SLOT)
+		sprintf(path, "%s\\%i", path, GGame::g_game->LandNumber + 1);
+#endif
+	PathCreator::CheckPathExists(path);
+	GGame::g_game->path_creator.GetCurrentGamePath(currentGamePath);
+	ChallengeRoom::CopyChallengeFiles(path, currentGamePath);
+	sprintf(GGame::LoadGameFilename, "%s\\%d.sav", path, CurrentSlot);
+	if (LHOSFile::Exists(GGame::LoadGameFilename) == LH_FILE_RESULT_OK)
+		GGame::g_game->GameMode = GAME_MODE_LOAD_GAME;
 }
 
 void SaveGameRoom::DeleteGame()
@@ -2472,41 +2246,6 @@ void SaveGameRoom::DeleteGame()
 		}
 	}
 	MakeScrollText(false);
-}
-
-bool32_t SaveGameRoom::ComfirmForLoadGame()
-{
-	GGame::RequestorBox->Callback = LoadGameCallback;
-	SetupBox::SetCurrentActiveBox(GGame::RequestorBox);
-	GGame::RequestorBox->MessageBoxA(
-		HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_ROOM_CITADEL_SAVEGAME_ROOM_LOADREQUEST),
-		MSGBOXSTYLE_YES_NO, 0);
-	return true;
-}
-
-bool32_t SaveGameRoom::ComfirmForSaveGame()
-{
-	GGame::RequestorBox->Callback = SaveGameCallback;
-	SetupBox::SetCurrentActiveBox(GGame::RequestorBox);
-	GGame::RequestorBox->MessageBoxA(
-		HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_ROOM_CITADEL_SAVEGAME_ROOM_SAVEREQUEST),
-		MSGBOXSTYLE_YES_NO, 0);
-	return true;
-}
-
-bool32_t SaveGameRoom::ComfirmForDeleteGame()
-{
-	GGame::RequestorBox->Callback = DeleteGameCallback;
-	SetupBox::SetCurrentActiveBox(GGame::RequestorBox);
-	GGame::RequestorBox->MessageBoxA(
-		HelpTextDataBase::HelpTextDatabase.GetHelpText(HELP_TEXT_ROOM_CITADEL_SAVEGAME_ROOM_DELETEREQUEST),
-		MSGBOXSTYLE_YES_NO, 0);
-	return true;
-}
-
-void SaveGameRoom::ShowSaveMessage()
-{
-	GGame::g_game->dialog_box_save_message->Show();
 }
 
 void __stdcall SaveGameRoom::SaveGameCallback(int message, SetupBox* box, SetupControl* control, int data1, int data2)
@@ -2577,6 +2316,36 @@ void __stdcall SaveGameRoom::DeleteGameCallback(int message, SetupBox* box, Setu
 	}
 }
 
+bool32_t SaveGameRoom::IsAvailable()
+{
+	if (CurrentRoom == TEMPLE_ROOM_SAVE_GAME)
+	{
+		return true;
+	}
+	if (!GGame::g_game->IsMultiplayerGame() && WorldRoom::RoomsAvailable)
+	{
+		return true;
+	}
+	return false;
+}
+
+LHLinkedList<TempleSaveGame*> SaveGameRoom::SaveGames;
+wchar_t                       SaveGameRoom::ToolTipSlotName[0x12];
+wchar_t                       SaveGameRoom::ScrollText[0x2000];
+LH3DTexture*                  SaveGameRoom::ScrollTexture = NULL;
+LH3DMaterial*                 SaveGameRoom::ScrollMaterial = NULL;
+long                          SaveGameRoom::ScrollOffset = 0;
+unsigned long                 SaveGameRoom::ScrollNumLines = 0;
+bool32_t                      SaveGameRoom::CurrentSaveGameExists = false;
+long                          SaveGameRoom::CurrentSlot = 0;
+TempleSaveGame*               SaveGameRoom::CurrentSaveGame = NULL;
+bool32_t                      SaveGameRoom::ButtonHighlighted = false;
+SubmeshName*                  SaveGameRoom::ScrollSubMesh = NULL;
+bool32_t                      SaveGameRoom::ShowScrollText = false;
+bool32_t                      SaveGameRoom::PictureHighlighted = false;
+LH3DTexture*                  SaveGameRoom::PictureTexture = NULL;
+LH3DMaterial*                 SaveGameRoom::PictureMaterial = NULL;
+
 void SaveGameRoom::Clear()
 {
 	SaveGames = LHLinkedList<TempleSaveGame*>();
@@ -2595,34 +2364,6 @@ void SaveGameRoom::Clear()
 	PictureMaterial = NULL;
 	memset(SaveGameName, 0, sizeof(SaveGameName));
 	memset(ToolTipSlotName, 0, sizeof(SaveGameName));
-}
-
-bool32_t SaveGameRoom::IsAvailable()
-{
-	if (CurrentRoom == TEMPLE_ROOM_SAVE_GAME)
-	{
-		return true;
-	}
-	if (!GGame::g_game->IsMultiplayerGame() && WorldRoom::RoomsAvailable)
-	{
-		return true;
-	}
-	return false;
-}
-
-void SaveGameRoom::Update()
-{
-	PictureRoomBase::Update();
-}
-
-bool32_t SaveGameRoom::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message)
-{
-	return PictureRoomBase::UpdateMouse(coord, message);
-}
-
-bool32_t SaveGameRoom::UpdateKeyboard(LH_KEY key, uint16_t modifiers)
-{
-	return PictureRoomBase::UpdateKeyboard(key, modifiers);
 }
 
 void SaveGameRoom::OnEnterRoom()
