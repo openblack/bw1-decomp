@@ -809,6 +809,8 @@ block_relocations:
   - source: 0x00A2604C
   - source: 0x00A26058
   - source: 0x00A26104
+# ___intel_cpu_indicator_init's 0x1000000 (the FXSR feature bit of cpuid) is an immediate, not an address in 1.30's larger image.
+  - source: 0x008A7839
 # The import table's contents in the file, not an address.
   - source: 0x008AE464
 # The import table's contents in the file, not an address.
