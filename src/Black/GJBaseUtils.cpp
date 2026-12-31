@@ -1,8 +1,3 @@
-#include "CellSize.h" /* For CellSize, ahead of the unit's own constants in .rdata */
-#include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
-
-#include "Landscape.h"
-
 #include <d3dtypes.h> /* For RGB_GETRED, RGB_GETGREEN, RGB_GETBLUE */
 #include <math.h>     /* For exp, floor, log, sqrt */
 #include <string.h>   /* For memcpy */
@@ -24,18 +19,11 @@
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>
 #include <Lionhead/LHLib/ver5.0/LHFastPointer.h>
 
-#include "GestureSystemPacketData.h"
 #include "GJBitmap.h"
 #include "GJPrimitive.h"
 #include "GJUtils.h"
-#include "TSphere.h"
-
-void GestureSystemPacketData::SetCastPosition(const MapCoords& coords)
-{
-	GLandscape::ConvertMapCoordToLandscapePoint(coords, Position);
-}
-
 #include "HalfLifeConstants.h"
+#include "TSphere.h"
 
 // BW1W120 0057c9d0 BW1M119 null
 long FloorToLong(float value);
@@ -49,7 +37,7 @@ bool GJUtils::PointIsInSphere(const TSphere& sphere, const LHPoint& point, float
 {
 	LHPoint delta = point - sphere.Center;
 	float   total = radius + sphere.Radius;
-	return delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < total * total;
+	return delta.GetNormeSq() < total * total;
 }
 
 GJBitmap::~GJBitmap()
@@ -211,12 +199,8 @@ void GJUtils::QuaternionToMatrix(const Quaternion* quaternion, LHMatrix* matrix)
 	float zz = quaternion->Z * zs;
 
 	LHPoint* rows = &matrix->GetVectorX();
-	rows[0].x = 1.0f - (yy + zz);
-	rows[0].y = xy + wz;
-	rows[0].z = xz - wy;
-	rows[1].x = xy - wz;
-	rows[1].y = 1.0f - (xx + zz);
-	rows[1].z = yz + wx;
+	rows[0].Set(1.0f - (yy + zz), xy + wz, xz - wy);
+	rows[1].Set(xy - wz, 1.0f - (xx + zz), yz + wx);
 	rows[2].x = xz + wy;
 	rows[2].y = yz - wx;
 	rows[2].z = 1.0f - (xx + yy);

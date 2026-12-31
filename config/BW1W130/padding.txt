@@ -3491,6 +3491,8 @@
 0x0057FBC3 copy_run 0x0057FB82  # GestureSystemSamples
 0x0057FCD5 jmp_run 0x0057FBC3  # GestureSystemSamples
 0x0057FEB6 jmp_run 0x0057FCD5  # GestureSystemSamples
+0x0057FF2B call_rel32 0x00403C49  # GestureSystemPacketData
+0x0057FF69 copy_run 0x0057FF2B  # GestureSystemPacketData
 0x00580053 padding_bytes d83d90f38a00d91de937ffffff  # GJBaseUtils
 0x00583E2B padding_bytes e819fee7ff  # GJPersistent
 0x005840B5 padding_bytes c7059475d800e96bfdffff  # GJPersistent
