@@ -1045,6 +1045,10 @@ def GameCodeObject(completed, name, pch=True, **options):
 # reverse first-mention .bss order of /Yu is the only thing that reproduces their .bss.
 lh3dlib_pch = PrecompiledHeader("LH3DLibPCH.h", "src/Lionhead/LH3DLib/development/LH3DLibPCH.cpp")
 
+# LHLib's precompiled header: LHMemoryLeak's uninitialised statics sit in .bss in reverse order
+# of first mention, as only /Yu lays them out.
+lhlib_pch = PrecompiledHeader("LHLibPCH.h", "src/Lionhead/LHLib/ver5.0/LHLibPCH.cpp")
+
 # LHDialogLib's AppWizard precompiled header. Built without it, a /ZI unit's __FILE__ is the
 # compiler's lower-case full name of the file, while its strings keep their case in the image.
 lhdialog_pch = PrecompiledHeader("stdafx.h", "src/Lionhead/LHDialogLib/version_1.0/StdAfx.cpp", forced=False)
@@ -2062,7 +2066,7 @@ config.libs = [
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHWin.cpp", progress_category="sdk", extra_cflags=["/GX"]),
             Object(Matching, "Lionhead/LHLib/ver5.0/LHMem.cpp", progress_category="sdk"),
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHScreen.cpp", progress_category="sdk", extra_cflags=["/GX"]),
-            Object(NonMatching, "Lionhead/LHLib/ver5.0/LHMemoryLeak.cpp", progress_category="sdk", extra_cflags=["/GX"]),
+            Object(Matching, "Lionhead/LHLib/ver5.0/LHMemoryLeak.cpp", progress_category="sdk", extra_cflags=["/GX"], pch=lhlib_pch),
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHDrawLine.cpp", progress_category="sdk"),
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHDraw.cpp", progress_category="sdk"),
             Object(NonMatching, "Lionhead/LHLib/ver5.0/LHDrawSprite.cpp", progress_category="sdk"),

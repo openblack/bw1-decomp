@@ -8938,6 +8938,16 @@
 0x007E0652 jmp_run 0x007E05E3  # LHSystem
 0x007E1021 padding_bytes a1acd2f000565081154ce88a005ec3  # LHWin
 0x007E55C5 padding_bytes 5e5d33c05b83c410c22000  # LHMemoryLeak
+0x007E5688 copy_run 0x007E55C5  # LHMemoryLeak
+0x007E5752 jmp_run 0x007E5688  # LHMemoryLeak
+0x007E586B call_rel32 0x004034F9  # LHMemoryLeak
+0x007E59AB call_rel32 0x004034F9  # LHMemoryLeak
+0x007E5A2A copy_run 0x007E59AB  # LHMemoryLeak
+0x007E5F45 copy_run 0x007E5A2A  # LHMemoryLeak
+0x007E5FD2 jmp_run 0x007E5F45  # LHMemoryLeak
+0x007E6036 jmp_run 0x007E5FD2  # LHMemoryLeak
+0x007E605B call_rel32 0x004034F9  # LHMemoryLeak
+0x007E60B1 jmp_run 0x007E605B  # LHMemoryLeak
 0x007E61D8 jmp_run 0x007E60B1  # LHHeap2
 0x007E6302 copy_run 0x007E61D8  # LHHeap2
 0x007E6331 jmp_run 0x007E6302  # LHHeap2

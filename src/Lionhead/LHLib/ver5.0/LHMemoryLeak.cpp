@@ -31,14 +31,14 @@ public:
 	inline const char*   GetFunctionName(int i) { return (unsigned char)i < Depth ? Frames[(unsigned char)i] : NULL; }
 };
 
+LHLinkedList<LHMemoryLeak*> LHMemoryLeak::leak_logs;
+FILE*                       LHMemoryLeak::f;
+bool                        LHMemoryLeak::Initialised;
+
 // BW1W120 00e8c5e8 BW1M119 01369190 (LHCombined Release)
 LHDebugStack callstack;
-
-FILE* LHMemoryLeak::f;
 // BW1W120 00e905f8 BW1M119 0136d191 (LHCombined Release)
-static bool callstack_initialised;
-
-LHLinkedList<LHMemoryLeak*> LHMemoryLeak::leak_logs;
+static bool callstack_initialised = false;
 
 void LHMemoryLeak::LeakNode::LogError(const char* msg, bool logStack, bool allocStack)
 {
