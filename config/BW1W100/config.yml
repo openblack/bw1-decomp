@@ -782,6 +782,17 @@ add_relocations:
     type: x86_abs32
     target: '?g_CreatureDesireActionEntries@CreatureDesireActionEntry@@2PAV1@A'
     addend: 0x1550
+# ForceActOnObject calls GetLHPoint, folded with ConvertToLHPoint.
+  - source: 0x004ACFF0
+    type: x86_rel32
+    target: '?GetLHPoint@MapCoords@@QBE?AULHPoint@@XZ'
+# ForceActOnMapCoord uses the pointer overload for the drop and sleep distances, folded with the reference overload.
+  - source: 0x004ADA88
+    type: x86_rel32
+    target: '?GetDistanceInMetres@GUtils@@SAMPBUMapCoords@@0@Z'
+  - source: 0x004ADE16
+    type: x86_rel32
+    target: '?GetDistanceInMetres@GUtils@@SAMPBUMapCoords@@0@Z'
 # AttributeCreatureWhatHeIsCarrying::ValueName indexes GDebug::ObjectTypeNames by an immediate.
   - source: 0x004B73B8
     type: x86_abs32
