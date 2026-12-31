@@ -4270,6 +4270,13 @@ add_relocations:
     type: x86_abs32
     target: '_jinit_color_converter'
     addend: 0x19d
+# Football vtable entries for deleting destructors.
+  - source: 0x008CD60C
+    type: x86_abs32
+    target: '??_EGFootballPositionInfo@@UAEPAXI@Z'
+  - source: 0x008CD63C
+    type: x86_abs32
+    target: '??_EFootball@@UAEPAXI@Z'
 # CImmMouse's local vtable: deleting destructor.
   - source: 0x0091AB38
     type: x86_abs32

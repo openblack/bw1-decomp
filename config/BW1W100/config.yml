@@ -1155,6 +1155,22 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@GSingleMapFixedInfo@@2PAV1@A'
     addend: 0x410
+# Football calls to folded MapCoords and GUtils methods.
+  - source: 0x0050788B
+    type: x86_rel32
+    target: '?GetLHPoint@MapCoords@@QBE?AULHPoint@@XZ'
+  - source: 0x0050798B
+    type: x86_rel32
+    target: '?GetLHPoint@MapCoords@@QBE?AULHPoint@@XZ'
+  - source: 0x00508750
+    type: x86_rel32
+    target: '?GetDistanceInMetres@GUtils@@SAMPBUMapCoords@@0@Z'
+  - source: 0x00508A3F
+    type: x86_rel32
+    target: '?GetLHPoint@MapCoords@@QBE?AULHPoint@@XZ'
+  - source: 0x00508A63
+    type: x86_rel32
+    target: '?GetLHPoint@MapCoords@@QBE?AULHPoint@@XZ'
 # frontend: references from code no function symbol covers.
   - source: 0x0050FD71
     type: x86_abs32
@@ -4799,6 +4815,10 @@ add_relocations:
   - source: 0x0081D768
     type: x86_abs32
     target: '?Dump@Base@@UAEXXZ'
+# Football vtable entries for deleting destructors.
+  - source: 0x0081BD98
+    type: x86_abs32
+    target: '??_EFootball@@UAEPAXI@Z'
 # CImmMouse's local vtable: deleting destructor.
   - source: 0x00868980
     type: x86_abs32

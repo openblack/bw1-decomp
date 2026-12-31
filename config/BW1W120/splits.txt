@@ -1216,7 +1216,7 @@ Black/FootBall.cpp:
 	.rdata      start:0x008DD608 end:0x008DDF80
 	.rdata$r    start:0x009AC538 end:0x009AC5EC
 	.CRT$XCU    start:0x009C6898 end:0x009C68A8 align:4
-	.data       start:0x00BE9F48 end:0x00BE9FD0
+	.data       start:0x00BE9F48 end:0x00BE9FCE
 	.bss        start:0x00CD01D0 end:0x00CD0348
 
 Black/FootballProcess.cpp:
