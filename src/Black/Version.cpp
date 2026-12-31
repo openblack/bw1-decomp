@@ -1,7 +1,5 @@
 #include "Version.h"
 
-#include <Lionhead/LHLog/ver4.0/LHVersion.h>
-
 #if defined(VERSION_BW1W130)
 LH_VERSION_INFO_NAMED(__Black__, "Black", "1", "30", "Igor Borysov", "18/12/02", LH_VERSION_NONE, LH_VERSION_NONE);
 #elif defined(VERSION_BW1WCI)
