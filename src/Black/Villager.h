@@ -774,9 +774,9 @@ public:
 	void SetToZero();
 	// BW1W120 inlined BW1M119 01056380
 	bool IsDisciple() { return (Flags / VILLAGER_FLAG_DISCIPLE) & 1; }
-	// BW1W120 inlined BW1M119 null
+	// BW1W120 inlined BW1M119 inlined
 	uint32_t GetWoodGraphic() { return Flags / (VILLAGER_FLAG_WOOD_GRAPHIC / 3); }
-	// BW1W120 inlined BW1M119 null
+	// BW1W120 inlined BW1M119 inlined
 	void SetWoodGraphic(uint16_t graphic)
 	{
 		Flags = graphic * (VILLAGER_FLAG_WOOD_GRAPHIC / 3) | (Flags & ~VILLAGER_FLAG_WOOD_GRAPHIC);
