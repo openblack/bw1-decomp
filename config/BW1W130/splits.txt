@@ -1172,7 +1172,7 @@ Black/Field.cpp:
 	.rdata      start:0x008DEADC end:0x008DF4B8
 	.rdata$r    start:0x00A2C3F8 end:0x00A2C50C
 	.CRT$XCU    start:0x00A46844 end:0x00A46868 align:4
-	.data       start:0x00C6A568 end:0x00C6A5E8
+	.data       start:0x00C6A568 end:0x00C6A5E7
 	.bss        start:0x00D50010 end:0x00D50AC0
 
 Black/FireFly.cpp:

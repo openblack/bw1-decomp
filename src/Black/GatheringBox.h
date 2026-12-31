@@ -31,7 +31,7 @@ struct SetupSlider;
 
 // Moves each channel amount/256 of the way from one colour to the other; alpha is taken from the second.
 // BW1W120 inlined BW1M119 0101e260
-inline LH3DColor BlendColor(long amount, LH3DColor* from, LH3DColor* to)
+static inline LH3DColor BlendColor(long amount, LH3DColor* from, LH3DColor* to)
 {
 	unsigned long a = *(unsigned long*)from;
 	unsigned long b = *(unsigned long*)to;
