@@ -36,21 +36,20 @@ public:
 
 	// Override methods
 
+	// BW1W120 006c7eb0 BW1M119 0142c1f0
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_RENDER_PARTICLE_CREATURE_REF; }
 	// BW1W120 006c7ec0 BW1M119 0142c240
-	virtual char* GetDebugText();
+	virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
 	// BW1W120 00695770 BW1M119 01425460
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 006cc2e0 BW1M119 0148c1d0
 	virtual bool32_t Save(GameOSFile& file);
 	// BW1W120 006c7ed0 BW1M119 0142c290
-	virtual void DrawAt(const DrawData& data);
+	virtual void DrawAt(const DrawData& data) {}
 	// BW1W120 006c8060 BW1M119 01484ed0
 	virtual void GameUpdate(AtomCore* core);
 	// BW1W120 006c7f30 BW1M119 01484fd0
 	virtual void GetRandomSurfacePos(const LHMatrix& matrix, LHPoint* pos);
-
-	// BW1W120 006c7eb0 BW1M119 0142c1f0
-	virtual uint32_t GetSaveType();
 
 	// BW1W120 006c7f10 BW1M119 014851c0
 	RenderParticleCreatureRef();
@@ -116,10 +115,10 @@ public:
 
 	// BW1W120 006c9fc0 BW1M119 01481a60
 	virtual ~RenderParticleGameObject();
-	// BW1W120 006c9ec0 BW1M119 0142bf20
-	virtual char* GetDebugText();
 	// BW1W120 006c9eb0 BW1M119 0142bed0
-	virtual uint32_t GetSaveType();
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_RENDER_PARTICLE_GAME_OBJECT; }
+	// BW1W120 006c9ec0 BW1M119 0142bf20
+	virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
 	// BW1W120 006958d0 BW1M119 014251b0
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 006cc440 BW1M119 0148bf40
@@ -159,10 +158,10 @@ public:
 	virtual void DrawAt(const DrawData& data);
 	// BW1W120 006c8190 BW1M119 01484b90
 	virtual ~RenderParticleGameObjectRef();
-	// BW1W120 006c8120 BW1M119 0142c0f0
-	virtual char* GetDebugText();
 	// BW1W120 006c8110 BW1M119 0142c0a0
-	virtual uint32_t GetSaveType();
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_RENDER_PARTICLE_GAME_OBJECT_REF; }
+	// BW1W120 006c8120 BW1M119 0142c0f0
+	virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
 	// BW1W120 006cc350 BW1M119 0148c120
 	virtual bool32_t Save(GameOSFile& file);
 	// BW1W120 006957e0 BW1M119 014253a0
@@ -215,10 +214,10 @@ public:
 
 	// BW1W120 006c9ce0 BW1M119 014824c0
 	virtual ~RenderParticleMist();
-	// BW1W120 006c9cb0 BW1M119 0142c6d0
-	virtual char* GetDebugText();
 	// BW1W120 006c9ca0 BW1M119 0142c690
-	virtual uint32_t GetSaveType();
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_RENDER_PARTICLE_MIST; }
+	// BW1W120 006c9cb0 BW1M119 0142c6d0
+	virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
 	// BW1W120 00695030 BW1M119 01425a40
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 006cbb50 BW1M119 0148c7a0

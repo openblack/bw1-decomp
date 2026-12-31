@@ -25,20 +25,15 @@ class AppearanceUpdateRule;
 #include "PSysRules.h"         /* For the concrete rules */
 #include "LandscapeCollide.h"
 
-#include <Lionhead/LHFile/ver3.0/LHOSFile.h> /* For LHFileLength, LHLoadData */
-#ifndef VERSION_BW1W100
+#include <Lionhead/LHFile/ver3.0/LHOSFile.h>         /* For LHFileLength, LHLoadData */
 #include <LHALL/Released/Headers/LHReleasedOSFile.h> /* For class LHReleasedOSFile */
-#endif
+#include <chlasm/ScriptEnums.h>
 
+#ifdef VERSION_BW1W130
 enum PSYS_PROPERTIES_PADDING
 {
-#if defined(VERSION_BW1W130) || defined(VERSION_BW1WCI)
-	PSYS_PROPERTIES_PADDING_0,
-#endif
-#ifdef VERSION_BW1WCI
-	PSYS_PROPERTIES_PADDING_2,
-#endif
 };
+#endif
 
 void PSysFileData::DefineProperties(PropertyList* list)
 {

@@ -59,16 +59,6 @@ void DrawOffset::SetRefPos(const LHPoint& pos, float amount) {}
 
 DrawOffset::~DrawOffset() {}
 
-uint32_t DrawOffset::GetSaveType()
-{
-	return GAME_THING_TYPE_NONE;
-}
-
-char* DrawOffset::GetDebugText()
-{
-	return PSYS_DEBUG_TEXT;
-}
-
 void DrawOffset::AddReference()
 {
 	ReferenceCount++;
@@ -84,23 +74,14 @@ void DrawOffset::DecReference()
 
 DrawOffsetLT::DrawOffsetLT() : Amount(0.0f) {}
 
-uint32_t DrawOffsetLT::GetSaveType()
-{
-	return GAME_THING_TYPE_DRAW_OFFSET_LT;
-}
-
-char* DrawOffsetLT::GetDebugText()
-{
-	return PSYS_DEBUG_TEXT;
-}
-
 void DrawOffsetLT::SetRefPos(const LHPoint& pos, float amount)
 {
 	Amount = amount;
 	RefPos = pos;
-	if (amount < 0.0f || amount > 1.0f)
+	if (Amount < 0.0f || Amount > 1.0f)
 	{
-		Amount = boundf(0.0f, Amount, 1.0f);
+		const float& value = Amount;
+		Amount = value > 0.0f ? min(value, 1.0f) : 0.0f;
 	}
 }
 
@@ -119,22 +100,12 @@ void DrawOffsetDecay::Init()
 	List.InsertIntoList(this);
 }
 
-DrawOffsetDecay::DrawOffsetDecay() : Previous(NULL), Next(NULL)
+DrawOffsetDecay::DrawOffsetDecay()
 {
 	Init();
 }
 
-uint32_t DrawOffsetDecay::GetSaveType()
-{
-	return GAME_THING_TYPE_DRAW_OFFSET_DECAY;
-}
-
-char* DrawOffsetDecay::GetDebugText()
-{
-	return PSYS_DEBUG_TEXT;
-}
-
-DrawOffsetDecay::DrawOffsetDecay(const LHPoint& offset) : Previous(NULL), Next(NULL)
+DrawOffsetDecay::DrawOffsetDecay(const LHPoint& offset)
 {
 	Init();
 	CurrentOffset = offset;
@@ -169,7 +140,7 @@ void DrawOffsetDecay::ProcessList()
 
 float RenderParticle::GetLowestPoint(const LHMatrix& matrix)
 {
-	return matrix.GetPos().y;
+	return matrix.GetPos().Y();
 }
 
 float RenderParticle::GetRadius(float radius) const
@@ -179,7 +150,7 @@ float RenderParticle::GetRadius(float radius) const
 
 void RenderParticle::GetRandomSurfacePos(const LHMatrix& matrix, LHPoint* pos)
 {
-	*pos = LHPoint(matrix.GetPos().x, matrix.GetPos().y, matrix.GetPos().z);
+	*pos = LHPoint(matrix.GetPos().X(), matrix.GetPos().Y(), matrix.GetPos().Z());
 }
 
 Particle3DObj::Particle3DObj()
@@ -190,16 +161,6 @@ Particle3DObj::Particle3DObj()
 	UseGlobalAlpha = false;
 	DrawWithLandscapeColor = false;
 	DrawCutByPlane = false;
-}
-
-uint32_t Particle3DObj::GetSaveType()
-{
-	return GAME_THING_TYPE_PARTICLE_3D_OBJ;
-}
-
-char* Particle3DObj::GetDebugText()
-{
-	return PSYS_DEBUG_TEXT;
 }
 
 Particle3DObj::~Particle3DObj()
@@ -239,48 +200,41 @@ float Particle3DObj::GetLowestPoint(const LHMatrix& matrix)
 					switch (corner)
 					{
 					case 0:
-						point.x = box->size.x + box->centre.x;
-						point.y = box->size.y + box->centre.y;
-						point.z = box->size.z + box->centre.z;
+						point.Set(box->size.X() + box->centre.X(), box->size.Y() + box->centre.Y(),
+						          box->size.Z() + box->centre.Z());
 						break;
 					case 1:
-						point.x = box->centre.x - box->size.x;
-						point.y = box->size.y + box->centre.y;
-						point.z = box->size.z + box->centre.z;
+						point.Set(box->centre.X() - box->size.X(), box->size.Y() + box->centre.Y(),
+						          box->size.Z() + box->centre.Z());
 						break;
 					case 2:
-						point.x = box->size.x + box->centre.x;
-						point.y = box->size.y + box->centre.y;
-						point.z = box->centre.z - box->size.z;
+						point.Set(box->size.X() + box->centre.X(), box->size.Y() + box->centre.Y(),
+						          box->centre.Z() - box->size.Z());
 						break;
 					case 3:
-						point.x = box->size.x + box->centre.x;
-						point.y = box->centre.y - box->size.y;
-						point.z = box->size.z + box->centre.z;
+						point.Set(box->size.X() + box->centre.X(), box->centre.Y() - box->size.Y(),
+						          box->size.Z() + box->centre.Z());
 						break;
 					case 4:
-						point.x = box->centre.x - box->size.x;
-						point.y = box->size.y + box->centre.y;
-						point.z = box->centre.z - box->size.z;
+						point.Set(box->centre.X() - box->size.X(), box->size.Y() + box->centre.Y(),
+						          box->centre.Z() - box->size.Z());
 						break;
 					case 5:
-						point.x = box->size.x + box->centre.x;
-						point.y = box->centre.y - box->size.y;
-						point.z = box->centre.z - box->size.z;
+						point.Set(box->size.X() + box->centre.X(), box->centre.Y() - box->size.Y(),
+						          box->centre.Z() - box->size.Z());
 						break;
 					case 6:
-						point.x = box->centre.x - box->size.x;
-						point.y = box->centre.y - box->size.y;
-						point.z = box->centre.z - box->size.z;
+						point.Set(box->centre.X() - box->size.X(), box->centre.Y() - box->size.Y(),
+						          box->centre.Z() - box->size.Z());
 						break;
 					default:
-						point.x = box->centre.x - box->size.x;
-						point.y = box->centre.y - box->size.y;
-						point.z = box->size.z + box->centre.z;
+						point.Set(box->centre.X() - box->size.X(), box->centre.Y() - box->size.Y(),
+						          box->size.Z() + box->centre.Z());
 						break;
 					}
-					float height = (point.x * matrix.GetVectorX().y + point.z * matrix.GetVectorZ().y) +
-					               point.y * matrix.GetVectorY().y + matrix.GetPos().y;
+					float height = (point.X() * matrix.GetVectorX().y) + point.Z() * matrix.GetVectorZ().y;
+					height += point.Y() * matrix.GetVectorY().y;
+					height += matrix.GetPos().y;
 					lowest = min(height, lowest);
 				}
 			}
@@ -333,31 +287,9 @@ Particle3DObjAnimTextured::Particle3DObjAnimTextured()
 	NumFrames = 1;
 }
 
-uint32_t Particle3DObjAnimTextured::GetSaveType()
-{
-	return GAME_THING_TYPE_PARTICLE_3D_OBJ_ANIM_TEXTURED;
-}
-
-char* Particle3DObjAnimTextured::GetDebugText()
-{
-	return PSYS_DEBUG_TEXT;
-}
-
 Particle3DObjAnimTextured::~Particle3DObjAnimTextured() {}
 
 RenderParticleCreatureRef::RenderParticleCreatureRef(Creature* creature) : TargetCreature(creature) {}
-
-uint32_t RenderParticleCreatureRef::GetSaveType()
-{
-	return GAME_THING_TYPE_RENDER_PARTICLE_CREATURE_REF;
-}
-
-char* RenderParticleCreatureRef::GetDebugText()
-{
-	return PSYS_DEBUG_TEXT;
-}
-
-void RenderParticleCreatureRef::DrawAt(const DrawData& data) {}
 
 RenderParticleCreatureRef::RenderParticleCreatureRef() {}
 
@@ -369,14 +301,14 @@ void RenderParticleCreatureRef::GetRandomSurfacePos(const LHMatrix& matrix, LHPo
 	}
 	if (TargetCreature.Pointer == NULL)
 	{
-		*pos = LHPoint(matrix.GetPos().x, matrix.GetPos().y, matrix.GetPos().z);
+		*pos = LHPoint(matrix.GetPos().X(), matrix.GetPos().Y(), matrix.GetPos().Z());
 	}
 	else
 	{
 		LH3DCreature* creature3D = TargetCreature.Get()->GetCreature3D();
 		float         radius = RENDER_PARTICLE_CREATURE_SURFACE_SCALE * creature3D->Size1;
 		LHMatrix&     bone = creature3D->GetSafeBuffer()[PSysManager::PSysRand(creature3D->NumBoneMatrices)];
-		*pos = LHPoint(bone.GetPos().x, bone.GetPos().y, bone.GetPos().z);
+		*pos = LHPoint(bone.GetPos().X(), bone.GetPos().Y(), bone.GetPos().Z());
 		LHPoint offset;
 		PSysManager::PSysRandR3(&offset);
 		*pos += offset * radius;
@@ -406,16 +338,6 @@ RenderParticleGoldenShower::~RenderParticleGoldenShower()
 }
 
 RenderParticleGameObjectRef::RenderParticleGameObjectRef() {}
-
-uint32_t RenderParticleGameObjectRef::GetSaveType()
-{
-	return GAME_THING_TYPE_RENDER_PARTICLE_GAME_OBJECT_REF;
-}
-
-char* RenderParticleGameObjectRef::GetDebugText()
-{
-	return PSYS_DEBUG_TEXT;
-}
 
 RenderParticleGameObjectRef::RenderParticleGameObjectRef(Object* object) : GameObject(object) {}
 
@@ -452,7 +374,7 @@ void RenderParticleGameObjectRef::GetRandomSurfacePos(const LHMatrix& matrix, LH
 	GetRandomSurfacePosInit();
 	if (GameObject.Pointer == NULL)
 	{
-		*pos = LHPoint(matrix.GetPos().x, matrix.GetPos().y, matrix.GetPos().z);
+		*pos = LHPoint(matrix.GetPos().X(), matrix.GetPos().Y(), matrix.GetPos().Z());
 		return;
 	}
 	Game3DObject* object3D = GameObject.Get()->Game3dObject;
@@ -469,9 +391,7 @@ void RenderParticleGameObjectRef::GetRandomSurfacePos(const LHMatrix& matrix, LH
 		}
 		LHMatrix bone =
 			LH3DMesh::g_current_list_matrix[PSysManager::PSysRand(mesh->flags & LH3D_MESH_FLAGS_BONE_COUNT_MASK)];
-		pos->x = bone.GetPos().x;
-		pos->y = bone.GetPos().y;
-		pos->z = bone.GetPos().z;
+		pos->Set(bone.GetPos());
 		return;
 	}
 	LH3DMesh* mesh = object3D->GetMesh();
@@ -525,21 +445,6 @@ Particle3DAnim::Particle3DAnim()
 	FrameToEndBlend = PARTICLE_3D_ANIM_DEFAULT_FRAME_TO_END_BLEND;
 }
 
-uint32_t Particle3DAnim::GetSaveType()
-{
-	return GAME_THING_TYPE_PARTICLE_3D_ANIM;
-}
-
-char* Particle3DAnim::GetDebugText()
-{
-	return PSYS_DEBUG_TEXT;
-}
-
-Particle3DAnim* Particle3DAnim::AsParticle3DAnim()
-{
-	return this;
-}
-
 Particle3DAnim::~Particle3DAnim()
 {
 	if (Object3D)
@@ -566,16 +471,6 @@ Particle3DAnimWithCamera::Particle3DAnimWithCamera()
 	PauseFinished = false;
 	CameraEnabled = true;
 	PauseBeforePlay = PARTICLE_3D_ANIM_WITH_CAMERA_DEFAULT_PAUSE;
-}
-
-uint32_t Particle3DAnimWithCamera::GetSaveType()
-{
-	return GAME_THING_TYPE_PARTICLE_3D_ANIM_WITH_CAMERA;
-}
-
-char* Particle3DAnimWithCamera::GetDebugText()
-{
-	return PSYS_DEBUG_TEXT;
 }
 
 Particle3DAnimWithCamera::~Particle3DAnimWithCamera()
@@ -626,16 +521,6 @@ Chain::Chain()
 	Creator = NULL;
 }
 
-uint32_t Chain::GetSaveType()
-{
-	return GAME_THING_TYPE_CHAIN;
-}
-
-char* Chain::GetDebugText()
-{
-	return PSYS_DEBUG_TEXT;
-}
-
 Chain::Chain(unsigned long num_joints)
 {
 	Creator = NULL;
@@ -657,7 +542,7 @@ Chain::~Chain() {}
 void Chain::GetUVs(long segment, long frame, UVCoord* top_left, UVCoord* top_right, UVCoord* bottom_left,
                    UVCoord* bottom_right) const
 {
-	long  numSegments = Joints.Size - 1;
+	long  numSegments = Joints.GetSize() - 1;
 	long  texture = ((segment + 1) * NumTexturesForWholeChain - 1) / numSegments;
 	long  firstSegment = texture * numSegments / NumTexturesForWholeChain;
 	long  lastSegment = (texture + 1) * numSegments / NumTexturesForWholeChain;
@@ -671,9 +556,10 @@ void Chain::GetUVs(long segment, long frame, UVCoord* top_left, UVCoord* top_rig
 	{
 		frame = FrameOfTail;
 	}
-	top_left->U = bottom_left->U = (float)(frame + FileOffset) * FrameWidth;
+	float textureFrame = (float)(frame + FileOffset);
+	top_left->U = bottom_left->U = textureFrame * FrameWidth;
 	top_left->V = top_right->V = FrameHeight * top;
-	bottom_right->U = top_right->U = FrameWidth + top_left->U;
+	bottom_right->U = top_right->U = (top_left->U + FrameWidth);
 	bottom_left->V = bottom_right->V = bottom * FrameHeight;
 	top_left->U *= OneOverTextureSize;
 	top_left->V *= OneOverTextureSize;
@@ -1015,16 +901,6 @@ RenderParticleMist::RenderParticleMist()
 	TakeRatioFromMatrix = false;
 }
 
-uint32_t RenderParticleMist::GetSaveType()
-{
-	return GAME_THING_TYPE_RENDER_PARTICLE_MIST;
-}
-
-char* RenderParticleMist::GetDebugText()
-{
-	return PSYS_DEBUG_TEXT;
-}
-
 RenderParticleMist::~RenderParticleMist()
 {
 	if (Mist)
@@ -1036,16 +912,6 @@ RenderParticleMist::~RenderParticleMist()
 ParticlePlayerSymbol::ParticlePlayerSymbol()
 {
 	PlayerNumber = 0;
-}
-
-uint32_t ParticlePlayerSymbol::GetSaveType()
-{
-	return GAME_THING_TYPE_RENDER_PARTICLE_PLAYER_SYMBOL;
-}
-
-char* ParticlePlayerSymbol::GetDebugText()
-{
-	return PSYS_DEBUG_TEXT;
 }
 
 ParticlePlayerSymbol::ParticlePlayerSymbol(uint8_t player_number)
@@ -1103,16 +969,6 @@ RenderParticleGameObject::RenderParticleGameObject()
 	Player = NULL;
 	Matrix.SetIdentity();
 	KillLiving = true;
-}
-
-uint32_t RenderParticleGameObject::GetSaveType()
-{
-	return GAME_THING_TYPE_RENDER_PARTICLE_GAME_OBJECT;
-}
-
-char* RenderParticleGameObject::GetDebugText()
-{
-	return PSYS_DEBUG_TEXT;
 }
 
 void RenderParticleGameObject::StopFlying()
@@ -1257,16 +1113,6 @@ ParticleLightMap::ParticleLightMap()
 	UseRandJitter = true;
 	ShiftX = 0.0f;
 	ShiftZ = 0.0f;
-}
-
-uint32_t ParticleLightMap::GetSaveType()
-{
-	return GAME_THING_TYPE_PARTICLE_LIGHT_MAP;
-}
-
-char* ParticleLightMap::GetDebugText()
-{
-	return PSYS_DEBUG_TEXT;
 }
 
 LightMapList PSysLightMaps::List;

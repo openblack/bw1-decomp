@@ -31,10 +31,10 @@ public:
 
 	// BW1W120 006c86a0 BW1M119 01484010
 	virtual ~Particle3DAnimWithCamera();
-	// BW1W120 006c8670 BW1M119 0142c3d0
-	virtual char* GetDebugText();
 	// BW1W120 006c8660 BW1M119 0142c380
-	virtual uint32_t GetSaveType();
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_PARTICLE_3D_ANIM_WITH_CAMERA; }
+	// BW1W120 006c8670 BW1M119 0142c3d0
+	virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
 	// BW1W120 006c86f0 BW1M119 01483db0
 	virtual void GameUpdate(AtomCore* core);
 	// BW1W120 006954c0 BW1M119 01425600
