@@ -73,6 +73,13 @@ enum LH3D_LIGHTMAP_REMAP
 #define LH3D_FROZ_FIRST_POINT     484
 #define LH3D_FROZ_BATCH_TRIANGLES 64
 
+#ifdef VERSION_BW1WCI
+// DrawComplexPlasma extrudes shattered triangles into prisms, up to LH3D_PLASMA_BATCH_PRISMS at a time, in an order given by a
+// table of LH3D_PLASMA_SHUFFLE_SIZE shuffled bytes.
+#define LH3D_PLASMA_BATCH_PRISMS 8
+#define LH3D_PLASMA_SHUFFLE_SIZE 256
+#endif
+
 // Maps a direction component in [-1, 1] to a texture coordinate in [0, 255/256].
 #define LH3D_ENV_MAP_UV_SCALE (255.0f / 512.0f)
 

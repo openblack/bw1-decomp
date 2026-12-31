@@ -3946,6 +3946,30 @@ add_relocations:
     type: x86_abs32
     target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
     addend: 0x3C80
+  - source: 0x0086B1CD
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+    addend: 0x3C80
+  - source: 0x0086B1DC
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+    addend: 0x3C80
+  - source: 0x0086B1F1
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+    addend: 0x3C80
+  - source: 0x0086B49D
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+    addend: 0x3C80
+  - source: 0x0086B4B0
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+    addend: 0x3C80
+  - source: 0x0086B4C1
+    type: x86_abs32
+    target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+    addend: 0x3C80
   - source: 0x0086C68E
     type: x86_abs32
     target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'

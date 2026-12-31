@@ -21,6 +21,7 @@
 #include "TShadowInfo.h"          /* For TShadowInfo */
 #include "LH3DGJAnimVolFX.h"      /* For LH3DGJAnimVolFX */
 #include "LH3DInBuild.h"          /* For LH3DInBuild */
+#include "LHRandom.h"             /* For Random */
 
 // BW1W120 0084abc0 BW1M119 null
 int GetGridIndex(LHPoint* point);
@@ -34,6 +35,11 @@ bool32_t LH3DPrimitive::g_draw_depth = true;
 
 // BW1W120 00f05188 BW1M119 012bf339 (LHCombined Release)
 bool g_volfx_gj_cover_surface;
+
+#ifdef VERSION_BW1WCI
+// BW1WCI 00f89be8 BW1MCI119 null
+static bool32_t g_plasma_shuffle_ready;
+#endif
 
 int            LH3DPrimitive::g_current_index_primitive;
 float*         LH3DPrimitive::g_vertical_translate_vertices;
@@ -1181,6 +1187,220 @@ void LH3DPrimitive::DrawComplexFroz()
 		}
 	}
 }
+
+#ifdef VERSION_BW1WCI
+void LH3DPrimitive::DrawComplexPlasma(float inflate, float explode, float twist, float shatter)
+{
+	g_current_primitive = this;
+	LH3DVertex*   vertex = Vertices;
+	unsigned long color = LH3DMesh::g_color;
+	Vertex3D*     point = &LH3DTech::g_cache_t_points[LH3D_FROZ_FIRST_POINT];
+	int           start = 0;
+	LHMatrix      matrix = LH3DTech::g_world_to_camera;
+	matrix.PreMultiply(LH3DTech::g_clipping_to_world);
+	matrix.PreMultiply(g_froz_wiggle_mat);
+	LHPoint axisX = matrix.GetVectorX();
+	LHPoint axisY = matrix.GetVectorY();
+	LHPoint centre(0.0f, 0.0f, 0.0f);
+	int     centreCount = 0;
+	for (int i = 0; i < NumVertexGroups; i++)
+	{
+		LH3DGroup* group = &VertexGroups[i];
+		LHMatrix*  bone = &LH3DMesh::g_current_matrix[group->BoneIndex];
+		LH3DTech::g_local_to_clipping.Set(LH3DTech::g_world_to_clipping);
+		LH3DTech::g_local_to_clipping.PreMultiply(*bone);
+		for (int j = start; j < start + group->vertex_count; point++, vertex++, j++)
+		{
+			const LHPoint& position = vertex->position;
+			TransformToClipping(point, position, &LH3DTech::g_local_to_clipping);
+			LHPoint        normal;
+			const LHPoint& vertexNormal = vertex->normal;
+			RotatePointBy(&normal, vertexNormal, &LH3DTech::g_local_to_clipping);
+			normal *= InverseSquareRoot(normal.GetNormeSqInline());
+			point->x += normal.x * inflate;
+			point->y += normal.y * inflate;
+			point->rhw += normal.z * inflate;
+			point->z = point->rhw;
+			centre.x += point->x;
+			centre.y += point->y;
+			centre.z += point->z;
+			centreCount++;
+			point->uv.x = (normal.x * axisX.x + normal.y * axisX.y + normal.z * axisX.z + 1.0f) * LH3D_ENV_MAP_UV_SCALE;
+			point->uv.y = (normal.x * axisY.x + normal.y * axisY.y + normal.z * axisY.z + 1.0f) * LH3D_ENV_MAP_UV_SCALE;
+			point->color = color;
+			point->specular = 0;
+		}
+		start += group->vertex_count;
+	}
+
+	long          indices[LH3D_FROZ_BATCH_TRIANGLES * 3];
+	LH3DTriangle* triangle = Triangles;
+	point = &LH3DTech::g_cache_t_points[LH3D_FROZ_FIRST_POINT];
+	if (shatter > 0.0f)
+	{
+		static uint8_t shuffled[LH3D_PLASMA_SHUFFLE_SIZE];
+		if (!g_plasma_shuffle_ready)
+		{
+			g_plasma_shuffle_ready = true;
+			int entry;
+			for (entry = 0; entry < LH3D_PLASMA_SHUFFLE_SIZE; entry++)
+			{
+				shuffled[entry] = entry;
+			}
+			for (entry = 0; entry < LH3D_PLASMA_SHUFFLE_SIZE; entry++)
+			{
+				int value = shuffled[entry];
+				int other = Random(0.0f, 255.0f);
+				shuffled[entry] = shuffled[other];
+				shuffled[other] = value;
+			}
+		}
+		for (int prism = 0; prism < LH3D_PLASMA_BATCH_PRISMS; prism++)
+		{
+			indices[prism * 18] = prism * 6;
+			indices[prism * 18 + 1] = prism * 6 + 3;
+			indices[prism * 18 + 2] = prism * 6 + 4;
+			indices[prism * 18 + 3] = prism * 6 + 4;
+			indices[prism * 18 + 4] = prism * 6 + 1;
+			indices[prism * 18 + 5] = prism * 6;
+			indices[prism * 18 + 6] = prism * 6 + 1;
+			indices[prism * 18 + 7] = prism * 6 + 4;
+			indices[prism * 18 + 8] = prism * 6 + 5;
+			indices[prism * 18 + 9] = prism * 6 + 5;
+			indices[prism * 18 + 10] = prism * 6 + 2;
+			indices[prism * 18 + 11] = prism * 6 + 1;
+			indices[prism * 18 + 12] = prism * 6 + 2;
+			indices[prism * 18 + 13] = prism * 6 + 5;
+			indices[prism * 18 + 14] = prism * 6 + 3;
+			indices[prism * 18 + 15] = prism * 6 + 3;
+			indices[prism * 18 + 16] = prism * 6;
+			indices[prism * 18 + 17] = prism * 6 + 2;
+		}
+		if (centreCount)
+		{
+			float scale = 1.0f / centreCount;
+			centre.x *= scale;
+			centre.y *= scale;
+			centre.z *= scale;
+		}
+		int shuffleIndex = 0;
+		while (triangle < Triangles + NumTriangles)
+		{
+			int count = 0;
+			for (int k = 0; k < LH3D_PLASMA_BATCH_PRISMS && triangle < Triangles + NumTriangles; triangle++, k++)
+			{
+				shuffleIndex++;
+				float amount = shatter - shuffled[shuffleIndex & (LH3D_PLASMA_SHUFFLE_SIZE - 1)] * 0.5f;
+				if (amount > 0.0f)
+				{
+					if (amount > 1.0f)
+					{
+						amount = 1.0f;
+					}
+					uint16_t  a = triangle->A;
+					uint16_t  b = triangle->B;
+					uint16_t  c = triangle->C;
+					Vertex3D* out = &LH3DTech::g_cache_t_points[count * 6];
+					out[0] = point[a];
+					out[1] = point[b];
+					out[2] = point[c];
+					out[3] = point[a];
+					out[4] = point[b];
+					out[5] = point[c];
+					LHPoint pa = *(LHPoint*)&point[a];
+					LHPoint pb = *(LHPoint*)&point[b];
+					LHPoint pc = *(LHPoint*)&point[c];
+					LHPoint direction = (pa + pb + pc) * 0.3333f - centre;
+					direction *= InverseSquareRoot(direction.GetSquareNorm());
+					direction *= amount * explode;
+					Vertex3D* moved = &out[3];
+					for (int corner = 0; corner < 3; moved++, corner++)
+					{
+						moved->x += direction.x;
+						moved->y += direction.y;
+						moved->z += direction.z;
+						moved->rhw += direction.z;
+						moved->color &= RGB_MAKE(0xff, 0xff, 0xff);
+					}
+					count++;
+				}
+			}
+			if (count > 0)
+			{
+				Draw3DClipTriangle(count * 6, LH3DTech::g_cache_t_points, count * 6, indices,
+				                   LH3DRender::g_current_active_material);
+			}
+		}
+	}
+	else
+	{
+		for (int k = 0; k < LH3D_FROZ_BATCH_TRIANGLES; k++)
+		{
+			indices[k * 3] = k * 3;
+			indices[k * 3 + 1] = k * 3 + 1;
+			indices[k * 3 + 2] = k * 3 + 2;
+		}
+		while (triangle < Triangles + NumTriangles)
+		{
+			int count = 0;
+			for (int k = 0; k < LH3D_FROZ_BATCH_TRIANGLES && triangle < Triangles + NumTriangles; k++)
+			{
+				uint16_t  a = triangle->A;
+				uint16_t  b = triangle->B;
+				uint16_t  c = triangle->C;
+				Vertex3D* out = &LH3DTech::g_cache_t_points[count * 3];
+				Vertex3D* out1 = out + 1;
+				Vertex3D* out2 = out1 + 1;
+				out[0] = point[a];
+				*out1 = point[b];
+				*out2 = point[c];
+				LHPoint pa = *(LHPoint*)&point[a];
+				LHPoint pb = *(LHPoint*)&point[b];
+				LHPoint pc = *(LHPoint*)&point[c];
+				LHPoint normal;
+				normal.CrossProduct(pa - pb, pb - pc);
+				float norm = normal.GetSquareNorm();
+				normal *= InverseSquareRoot(norm);
+				if (twist != 0.0f)
+				{
+					LHPoint middle;
+					middle = (*(LHPoint*)&out[0] + *(LHPoint*)out1 + *(LHPoint*)out2) * 0.33333f;
+					LHMatrix rotation;
+					rotation.Translation(middle);
+					rotation.SetYXZMatrixOnly((out[0].uv.x * 2.0f - 1.0f) * twist, (out[0].uv.y * 2.0f - 1.0f) * twist,
+					                          twist);
+					rotation.TransformPoint(rotation.GetPos(), middle * -1.0f);
+					rotation.TransformPoint(*(LHPoint*)&out[0]);
+					out[0].rhw = out[0].z;
+					rotation.TransformPoint(*(LHPoint*)out1);
+					out1->rhw = out1->z;
+					rotation.TransformPoint(*(LHPoint*)out2);
+					out2->rhw = out2->z;
+				}
+				if (explode != 0.0f)
+				{
+					normal *= explode;
+					Vertex3D* moved = &LH3DTech::g_cache_t_points[count * 3];
+					for (int corner = 0; corner < 3; moved++, corner++)
+					{
+						moved->x += normal.x;
+						moved->y += normal.y;
+						moved->z += normal.z;
+						moved->rhw += normal.z;
+					}
+				}
+				triangle++;
+				count++;
+			}
+			if (count > 0)
+			{
+				Draw3DClipTriangle(count * 3, LH3DTech::g_cache_t_points, count, indices,
+				                   LH3DRender::g_current_active_material);
+			}
+		}
+	}
+}
+#endif
 
 void LH3DPrimitive::DrawComplexSnow()
 {
@@ -2861,13 +3081,14 @@ void GetSnowUV(float* u, float* v, LHPoint* normal, LH3DVertex* vertex)
 
 void LH3DPrimitive::DrawSnow()
 {
-	unsigned long grey = LH3DMesh::g_color & 0xff00ff00;
-	grey |= (grey >> 8) & 0xff;
-	grey |= (grey & 0xff00) << 8;
-	unsigned long blend = LH3D_BLEND_COLOR(LH3DMesh::g_color, grey, LH3D_SNOW_WHITENESS);
-	unsigned long snowColor = (blend & 0xffffff) + (LH3DMesh::g_color & 0xff000000);
+	unsigned long snowColor = LH3DMesh::g_color & 0xff00ff00;
+	snowColor |= (snowColor >> 8) & 0xff;
+	snowColor |= (snowColor & 0xff00) << 8;
+	snowColor = LH3D_BLEND_COLOR(LH3DMesh::g_color, snowColor, LH3D_SNOW_WHITENESS);
+	snowColor = (snowColor & 0xffffff) + (LH3DMesh::g_color & 0xff000000);
 	g_current_primitive = this;
-	if (LH3DObject::g_current_object_in_draw && LH3DObject::g_current_object_in_draw->DrawAsFence)
+	LH3DObject* object = LH3DObject::g_current_object_in_draw;
+	if (object && object->DrawAsFence)
 	{
 		if (LH3DSubMesh::g_current_sub_mesh->Skinned)
 		{
@@ -2878,16 +3099,17 @@ void LH3DPrimitive::DrawSnow()
 		Vertex3D*      point = LH3DTech::g_cache_t_points;
 		unsigned long* flags = LH3DTech::g_cache_flags;
 		int            count = 0;
+		LHPoint        normal;
 		for (int i = 0; i < NumTriangles; i++)
 		{
 			LH3DVertex* a = &vertices[triangle->A];
 			LH3DVertex* b = &vertices[triangle->B];
 			LH3DVertex* c = &vertices[triangle->C];
-			LHPoint     normal;
 			normal = a->normal + b->normal + c->normal;
 			normal *= InverseSquareRoot(normal.GetSquareNorm());
 
-			point->color = ScaleColor(snowColor, GetLightLevel(FloatToInt(g_vect_light * a->normal * LH3D_LIGHT_MAX)));
+			int intensity = GetLightLevel(FloatToInt(g_vect_light * a->normal * LH3D_LIGHT_MAX));
+			point->color = ScaleColor(snowColor, intensity);
 			point->specular = LH3DMesh::g_specular;
 			GetSnowUV(&point->uv.x, &point->uv.y, &normal, a);
 			TransformToClipping(point, a->position, LH3DTech::g_current_matrix);
@@ -2920,7 +3142,8 @@ void LH3DPrimitive::DrawSnow()
 			flags++;
 			point++;
 
-			point->color = ScaleColor(snowColor, GetLightLevel(FloatToInt(g_vect_light * b->normal * LH3D_LIGHT_MAX)));
+			intensity = GetLightLevel(FloatToInt(g_vect_light * b->normal * LH3D_LIGHT_MAX));
+			point->color = ScaleColor(snowColor, intensity);
 			point->specular = LH3DMesh::g_specular;
 			GetSnowUV(&point->uv.x, &point->uv.y, &normal, b);
 			TransformToClipping(point, b->position, LH3DTech::g_current_matrix);
@@ -2953,7 +3176,8 @@ void LH3DPrimitive::DrawSnow()
 			flags++;
 			point++;
 
-			point->color = ScaleColor(snowColor, GetLightLevel(FloatToInt(g_vect_light * c->normal * LH3D_LIGHT_MAX)));
+			intensity = GetLightLevel(FloatToInt(g_vect_light * c->normal * LH3D_LIGHT_MAX));
+			point->color = ScaleColor(snowColor, intensity);
 			point->specular = LH3DMesh::g_specular;
 			GetSnowUV(&point->uv.x, &point->uv.y, &normal, c);
 			TransformToClipping(point, c->position, LH3DTech::g_current_matrix);
@@ -2984,8 +3208,8 @@ void LH3DPrimitive::DrawSnow()
 				point->z = 1.0f - point->rhw;
 			}
 			flags++;
-			triangle++;
 			point++;
+			triangle++;
 			count++;
 			if (count >= LH3D_SNOW_BATCH_TRIANGLES || i == NumTriangles - 1)
 			{
