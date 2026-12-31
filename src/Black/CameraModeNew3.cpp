@@ -394,10 +394,9 @@ void CameraExclusion::DebugDraw(CameraExclusion* selected, int selected_point)
 		from = CameraModeNew3::ForceFieldPoints[point];
 		LHPoint to;
 		to = CameraModeNew3::ForceFieldPoints[(point + 1) % CameraModeNew3::ForceFieldPointCount];
-		from.y = LH3DIsland::GetAltitude(from);
-		to.y = LH3DIsland::GetAltitude(to);
-		LHPoint fromTop;
-		fromTop = from + LHPoint(0.0f, 25.0f, 0.0f);
+		from.SetToLandAltitude();
+		to.SetToLandAltitude();
+		LHPoint fromTop = from + LHPoint(0.0f, 25.0f, 0.0f);
 		LHPoint toTop = to + LHPoint(0.0f, 25.0f, 0.0f);
 		LH3DLine::AddLine(from, fromTop,
 		                  point == selected_point ? &LH3DColor(0xff, 0x00, 0x00) : &LH3DColor(0x80, 0xc0, 0xff), NULL);
@@ -669,26 +668,26 @@ bool CameraExclusion::InsideInclusion(LHPoint from, LHPoint direction, LHPoint* 
 	{
 		return true;
 	}
-	LHPoint  forwardHit = from;
-	LHPoint  backwardHit = from;
+	LHPoint* previous = &CameraModeNew3::ForceFieldPoints[CameraModeNew3::ForceFieldPointCount - 1];
 	int      crossings = 0;
 	float    forwardDistance = 1.0e20f;
 	bool     forwardFound = false;
 	float    backwardDistance = 1.0e20f;
 	bool     backwardFound = false;
+	LHPoint  forwardHit = from;
+	LHPoint  backwardHit = forwardHit;
 	float    forwardNormalX = 0.0f;
 	float    forwardNormalZ = 1.0f;
 	float    backwardNormalX = 0.0f;
 	float    backwardNormalZ = 1.0f;
-	LHPoint* previous = &CameraModeNew3::ForceFieldPoints[CameraModeNew3::ForceFieldPointCount - 1];
-	for (int i = 0; i < CameraModeNew3::ForceFieldPointCount; i++)
+	LHPoint* point;
+	for (int i = 0; i < CameraModeNew3::ForceFieldPointCount; i++, previous = point)
 	{
-		LHPoint* point = &CameraModeNew3::ForceFieldPoints[i];
-		LHPoint  edge;
-		edge.x = previous->x - point->x;
-		edge.z = previous->z - point->z;
-		float distanceSq = from.GetDistance2DSq(*point);
-		float edgeLengthSq = edge.x * edge.x + edge.z * edge.z;
+		point = &CameraModeNew3::ForceFieldPoints[i];
+		LHPoint edge(previous->x - point->x, 0.0f, previous->z - point->z);
+		LHPoint offset(from.x - point->x, 0.0f, from.z - point->z);
+		float   distanceSq = offset.GetNormeSq();
+		float   edgeLengthSq = edge.GetNormeSq();
 		if (distanceSq < 0.0001f * 0.0001f)
 		{
 			return true;
@@ -704,7 +703,8 @@ bool CameraExclusion::InsideInclusion(LHPoint from, LHPoint direction, LHPoint* 
 					(point->x * normalX + point->z * normalZ - from.x * normalX - from.z * normalZ) / denominator;
 				LHPoint hit;
 				hit = from + direction * t;
-				float s = ((hit.x - point->x) * edge.x + (hit.z - point->z) * edge.z) / edgeLengthSq;
+				LHPoint fromPoint = hit - *point;
+				float   s = (fromPoint.x * edge.x + fromPoint.z * edge.z) / edgeLengthSq;
 				if (s >= 0.0 && s < 1.0)
 				{
 					if (fabs(t) < 0.0001f)
@@ -734,7 +734,6 @@ bool CameraExclusion::InsideInclusion(LHPoint from, LHPoint direction, LHPoint* 
 				}
 			}
 		}
-		previous = point;
 	}
 	bool found = false;
 	if (forwardFound)
@@ -775,7 +774,11 @@ bool CameraExclusion::InsideInclusion(LHPoint from, LHPoint direction, LHPoint* 
 			}
 		}
 	}
-	return (crossings & 1) ? true : false;
+	if (crossings & 1)
+	{
+		return true;
+	}
+	return false;
 }
 
 int CameraModeNew3::GetCameraFeatures()
@@ -2470,7 +2473,7 @@ void CameraModeNew3::Update()
 
 	int mouseInsideX = 1;
 	int mouseInsideY = 1;
-	if ((MousePosCurrent.x > 0 && MousePosCurrent.x < LHSys.screen.width - 1) || LHSys.screen.windowed)
+	if ((MousePosCurrent.x > 0 && MousePosCurrent.x < LHSys.screen.Width() - 1) || LHSys.screen.windowed)
 	{
 		MousePos1.x = MousePosCurrent.x;
 	}
@@ -2479,7 +2482,7 @@ void CameraModeNew3::Update()
 		MousePos1.x += MouseDelta.x;
 		mouseInsideX = 0;
 	}
-	if ((MousePosCurrent.y > 0 && MousePosCurrent.y < LHSys.screen.height - 1) || LHSys.screen.windowed)
+	if ((MousePosCurrent.y > 0 && MousePosCurrent.y < LHSys.screen.Height() - 1) || LHSys.screen.windowed)
 	{
 		MousePos1.y = MousePosCurrent.y;
 	}
@@ -2488,8 +2491,7 @@ void CameraModeNew3::Update()
 		MousePos1.y += MouseDelta.y;
 		mouseInsideY = 0;
 	}
-	MousePosAccumulated.y += MouseDelta.Y();
-	MousePosAccumulated.x += MouseDelta.X();
+	MousePosAccumulated.Add(MouseDelta.X(), MouseDelta.Y());
 	if (RotateAroundMouseHeld)
 	{
 		ActionHeld = false;
@@ -2531,7 +2533,7 @@ void CameraModeNew3::Update()
 			{
 				GLandscape::ConvertMapCoordToLandscapePoint(GrabObject->Pos, GrabCentre);
 			}
-			GrabCentre.y = LH3DIsland::GetAltitude(GrabCentre);
+			GrabCentre.SetToLandAltitude();
 			GCamera::GetHeadingAndPitchFromPoints(originDest, focusDest, &GrabHeading, &GrabPitch);
 			float distance = originDest.GetRange(focusDest);
 			if (distance > 300.0f)
@@ -2571,7 +2573,7 @@ void CameraModeNew3::Update()
 				GrabObject = NULL;
 			}
 		}
-		GrabCentre.y = LH3DIsland::GetAltitude(GrabCentre);
+		GrabCentre.SetToLandAltitude();
 		GrabFocus = GrabCentre;
 		GCamera::SetPointFromPointDistanceHeadingAndPitch(&GrabOrigin, GrabFocus, GrabRadius, GrabHeading, GrabPitch);
 		CameraGrabZoomer.SetDestination(1.0f, 0.5f);
@@ -2620,12 +2622,12 @@ void CameraModeNew3::Update()
 	              TiltInput != 0.0f || RotateAroundMouseHeld;
 	bool keyMoving = ZoomInput != 0.0f || RotateInput != 0.0f || TiltInput != 0.0f || RotateAroundMouseHeld;
 
-	FromScreenCentre.x = (float)MousePosCurrent.x / LHSys.screen.width - 0.5f;
-	bool keyMoved = false;
-	bool keepFocus = true;
-	bool keepOrigin = false;
-	int  screenHeight = LHSys.screen.Height();
-	int  visibleHeight = screenHeight;
+	FromScreenCentre.x = (float)MousePosCurrent.X() / LHSys.screen.Width() - 0.5f;
+	bool     keyMoved = false;
+	bool     keepFocus = true;
+	bool     keepOrigin = false;
+	uint16_t screenHeight = LHSys.screen.height;
+	int      visibleHeight = screenHeight;
 	if (GGame::g_game->help_system->WideScreen)
 	{
 		visibleHeight = screenHeight - (int)(LH3DTech::g_info_transform.resolution.y -
@@ -2639,19 +2641,18 @@ void CameraModeNew3::Update()
 	else
 #endif
 	{
-		FromScreenCentre.y = (float)(MousePosCurrent.y - LHSys.screen.Height() / 2) / visibleHeight;
+		FromScreenCentre.y = (float)(MousePosCurrent.y - screenHeight / 2) / visibleHeight;
 	}
 	ClickDrag.x += (float)MouseDelta.x / visibleHeight;
 	ClickDrag.y += (float)MouseDelta.y / LHSys.screen.width;
 	FromScreenCentreAbsX = fabs(FromScreenCentre.x);
 	FromScreenCentreAbsY = fabs(FromScreenCentre.y);
 	HandHit = LH3DIsland::RayCastFrom2DPoint(MousePosCurrent, &MouseHitPoint.x, &MouseHitPoint.z, true, 0.0f);
-	LHScreen& screen = LHSystem::GetScreen();
-	LHCoord   screenCentre(screen.Width() / 2, screen.Height() / 2);
+	LHCoord screenCentre(LHSys.screen.Width() / 2, LHSys.screen.Height() / 2);
 	ScreenCentreHit =
 		LH3DIsland::RayCastFrom2DPoint(screenCentre, &ScreenCentreHitPoint.x, &ScreenCentreHitPoint.z, true, 0.0f);
-	MouseHitPoint.y = LH3DIsland::GetAltitude(MouseHitPoint);
-	ScreenCentreHitPoint.y = LH3DIsland::GetAltitude(ScreenCentreHitPoint);
+	MouseHitPoint.SetToLandAltitude();
+	ScreenCentreHitPoint.SetToLandAltitude();
 
 	if (ElapsedTime > FlyAccelerateTime * 3.0f)
 	{
@@ -2771,15 +2772,8 @@ void CameraModeNew3::Update()
 	{
 		FlyPending = false;
 	}
-	bool dragging = true;
-	if (!InputActive)
-	{
-		if (!((MoveHeld || RotateAroundMouseHeld || ZoomHeld) && (abs(MouseDelta.x) > 2 || abs(MouseDelta.y) > 2)))
-		{
-			dragging = false;
-		}
-	}
-	Dragging = dragging;
+	Dragging = InputActive || ((MoveHeld || RotateAroundMouseHeld || ZoomHeld) &&
+	                           (abs(MouseDelta.X()) > 2 || abs(MouseDelta.Y()) > 2));
 
 	bool autoPitched = false;
 	if ((GetCameraFeatures() & CAMERA_FEATURE_AUTO_PITCH) &&
@@ -2794,12 +2788,15 @@ void CameraModeNew3::Update()
 			TiltInput = (TiltInput > -dt ? min(TiltInput, dt) : -dt) * -150.0f;
 			autoPitched = true;
 			keepOrigin = true;
-			buttons = CAMERA_MODE_MOUSE_STATUS_MIDDLE;
 		}
 		else
 		{
 			TiltInput = 0.0f;
 		}
+	}
+	if (autoPitched)
+	{
+		buttons = CAMERA_MODE_MOUSE_STATUS_MIDDLE;
 	}
 	if (buttons != MouseButtons || WasRotateAroundMouseHeld != RotateAroundMouseHeld)
 	{
@@ -2951,7 +2948,7 @@ void CameraModeNew3::Update()
 				{
 					CameraHelp::CameraHelpCallback(CameraHelpReason_RotateNegative, originDest, helpFlags);
 				}
-				SmoothStrafeSpeedX(RotateInput * PI_F / screen.Width(), dt);
+				SmoothStrafeSpeedX(RotateInput * PI_F / LHSys.screen.Width(), dt);
 				FightRotated = true;
 				strafed = 1;
 			}
@@ -3331,12 +3328,10 @@ void CameraModeNew3::Update()
 					{
 						CameraHelp::CameraHelpCallback(CameraHelpReason_Dragging, originDest, helpFlags);
 					}
-					current.x -= previous.x;
-					current.y -= previous.y;
-					current.z -= previous.z;
-					if (current.x * current.x + current.y * current.y + current.z * current.z > dragScale * dragScale)
+					current -= previous;
+					if (current.GetNormeSq() > dragScale * dragScale)
 					{
-						current.FastNormalizeInline();
+						current.Normalize();
 						current *= dragScale;
 					}
 					if (fabs(pitch) > GrabZoomPitch)
@@ -3359,9 +3354,7 @@ void CameraModeNew3::Update()
 					}
 					originDest = ClickCameraPos - current;
 					focusDest = ClickCameraFocus - current;
-					originDest.x -= focusDest.x;
-					originDest.y -= focusDest.y;
-					originDest.z -= focusDest.z;
+					originDest -= focusDest;
 					originDest.Normalize();
 					originDest *= FocusDistance;
 					originDest += focusDest;
@@ -3371,7 +3364,7 @@ void CameraModeNew3::Update()
 						hitPoint -= ClickCameraPos;
 						LHPoint path = originDest - ClickCameraPos;
 						float   flatDistanceSq = path.x * path.x + path.z * path.z;
-						if (flatDistanceSq > CameraExclusion::Margin * CameraExclusion::Margin)
+						if (CameraExclusion::Margin * CameraExclusion::Margin < flatDistanceSq)
 						{
 							float margin = CameraExclusion::Margin / sqrt(flatDistanceSq);
 							float t = 1.0f;
@@ -3389,8 +3382,8 @@ void CameraModeNew3::Update()
 							if (t > 0.0f && t < 1.0f)
 							{
 								float back = 1.0f - t;
-								originDest = originDest - path * back;
-								focusDest = focusDest - path * back;
+								originDest -= path * back;
+								focusDest -= path * back;
 								if (Dragging)
 								{
 									CameraHelp::CameraHelpCallback(CameraHelpReason_CollideWithGround, originDest, 0);
@@ -3442,7 +3435,7 @@ void CameraModeNew3::Update()
 			}
 			if (found)
 			{
-				target.y = LH3DIsland::GetAltitude(target);
+				target.SetToLandAltitude();
 				LHPoint closest;
 				LHPoint direction(1.0f, 0.0f, 0.0f);
 				if (!CameraExclusion::InsideInclusion(target, direction, &closest, NULL))
@@ -3605,7 +3598,7 @@ void CameraModeNew3::Update()
 	case 1: {
 		pitch = CLAMPED(pitch, -(PI_F / 6), maxPitch);
 		LHPoint direction = focusDest - originDest;
-		direction.FastNormalizeInline();
+		direction.Normalize();
 		direction *= AverageHitDistance;
 		direction += originDest;
 		GCamera::SetPointFromPointDistanceHeadingAndPitch(&originDest, CurrentFocus, distance, yaw,
@@ -3614,7 +3607,7 @@ void CameraModeNew3::Update()
 		if (zoom == 0.0f)
 		{
 			LHPoint newTarget = focusDest - originDest;
-			newTarget.FastNormalizeInline();
+			newTarget.Normalize();
 			newTarget *= AverageHitDistance;
 			newTarget += originDest;
 			direction -= newTarget;
@@ -3635,12 +3628,12 @@ void CameraModeNew3::Update()
 		GCamera::SetPointFromPointDistanceHeadingAndPitch(&originDest, CurrentFocus, distance, yaw,
 		                                                  CLAMPED(pitch, -(PI_F / 6), maxPitch));
 		LHPoint forward = originDest - CurrentFocus;
-		forward.FastNormalizeInline();
+		forward.Normalize();
 		LHPoint up(0.0f, 1.0f, 0.0f);
 		LHPoint side = up ^ forward;
-		side.FastNormalizeInline();
+		side.Normalize();
 		up = forward ^ side;
-		up.FastNormalizeInline();
+		up.Normalize();
 		focusDest = CurrentFocus = LastGrabMouseHitPoint +
 		                           side * ClickPerpDistance * tanHalfFov * FromScreenCentre.x * 2.0f +
 		                           up * ClickPerpDistance * aspect * FromScreenCentre.y * 2.0f;
@@ -3680,45 +3673,34 @@ void CameraModeNew3::Update()
 	bool    pushed = false;
 	viewChanged = false;
 	LHPoint forward = originDest - focusDest;
-	forward.FastNormalizeInline();
+	forward.Normalize();
 	LHPoint up(0.0f, 1.0f, 0.0f);
 	LHPoint side = up ^ forward;
-	side.FastNormalizeInline();
+	side.Normalize();
 	up = forward ^ side;
-	up.FastNormalizeInline();
+	up.Normalize();
 	LHMatrix matrix;
-	matrix.GetPos().x = originDest.x;
-	matrix.GetPos().y = originDest.y;
-	matrix.GetPos().z = originDest.z;
-	float margin = CameraExclusion::Margin;
-	matrix.GetVectorX().x = margin * side.x;
-	matrix.GetVectorX().y = margin * side.y;
-	matrix.GetVectorX().z = margin * side.z;
-	matrix.GetVectorY().x = margin * up.x;
-	matrix.GetVectorY().y = margin * up.y;
-	matrix.GetVectorY().z = margin * up.z;
-	matrix.GetVectorZ().x = margin * forward.x;
-	matrix.GetVectorZ().y = margin * forward.y;
-	matrix.GetVectorZ().z = margin * forward.z;
+	matrix.GetVectorX().Set(side);
+	matrix.GetVectorY().Set(up);
+	matrix.GetVectorZ().Set(forward);
+	matrix.SetTranslateOnly(originDest);
+	matrix.ScaleMatrixOnly(CameraExclusion::Margin);
 	if (CameraExclusion::UseExclusions)
 	{
 		for (CameraExclusion* exclusion = NearbyExclusions; exclusion != NULL; exclusion = exclusion->NextNearby)
 		{
-			float dx = exclusion->pos.x - originDest.x;
-			float dz = exclusion->pos.z - originDest.z;
 			float radius = CameraExclusion::Margin + exclusion->Radius;
-			if (dz * dz + dx * dx < radius * radius)
+			if (exclusion->pos.GetDistance2DSq(originDest) < radius * radius)
 			{
 				LHPoint offset = originDest - exclusion->pos;
 				if (exclusion->type == EXCLUSIONTYPE_CYLINDER)
 				{
 					float flatDistance = max(sqrt(offset.z * offset.z + offset.x * offset.x), 0.01f);
 					float scale = (CameraExclusion::Margin + exclusion->Radius) / flatDistance;
-					offset.x *= scale;
-					offset.z *= scale;
-					LHPoint moved = exclusion->pos + offset;
-					originDest.x = moved.x;
-					originDest.z = moved.z;
+					offset *= scale;
+					offset = exclusion->pos + offset;
+					originDest.x = offset.x;
+					originDest.z = offset.z;
 					pushed = true;
 					if (Dragging)
 					{
