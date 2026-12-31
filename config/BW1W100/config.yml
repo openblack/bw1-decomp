@@ -29,6 +29,12 @@ block_relocations:
   - source: 0x005185AE
   - source: 0x005185C3
   - source: 0x005185C8
+# GatheringInterface: player colours and special user IDs are immediates.
+  - source: 0x00540F79
+  - source: 0x00540F81
+  - source: 0x0054102F
+  - source: 0x005410D0
+  - source: 0x00541368
 # Bubble::UpdateAndDraw's 0x7f7f7f colour mask is an immediate, not a pointer into Swallow's vftable.
   - source: 0x00544025
 # HelpDude::Draw's evil smoke tint 0x7f1f1f falls inside Goat's vftable.
