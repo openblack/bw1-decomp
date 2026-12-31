@@ -9,7 +9,7 @@
 #include "LH3DMath.h"      /* For FloatToInt, InverseSquareRoot, TransformPoint */
 #include "LH3DMesh.h"      /* For LH3DMesh, LH3D_MESH_LOD_NEAR */
 #include "LH3DObject.h"    /* For LH3DObject, LH3D_OBJECT_MAX_SNOW_LEVEL, LH3D_OBJECT_MIN_SNOW_LEVEL */
-#include "LH3DPrimitive.h" /* For LH3DPrimitive, LH3D_LIGHT_MAX, TransformPointBy */
+#include "LH3DPrimitive.h" /* For LH3DPrimitive, LH3D_LIGHT_MAX, GetLightLevel, ScaleColor */
 #include "LH3DRender.h"    /* For LH3DRender */
 #include "LH3DSubMesh.h"   /* For LH3DSubMesh */
 #include "LH3DTech.h"      /* For LH3DTech */
@@ -414,11 +414,10 @@ void FragPrimitive::Draw(LHMatrix* matrix, LHPoint& pos, bool snow)
 {
 	static bool useGlobalColor = true;
 
-	LHPoint       diff = LH3DTech::GetSun() - pos;
 	long          numPoints = 0;
 	long          numTriangles = 0;
-	float         norm = diff.GetNorm();
-	LHPoint       light = diff * InverseSquareRoot(norm);
+	LHPoint       diff = LH3DTech::GetSun() - pos;
+	LHPoint       light = diff * InverseSquareRoot(diff.GetSquareNorm());
 	unsigned long color;
 	unsigned long specular;
 	LH3DIsland::GetColorAndSpecular(&pos, &color, &specular);
@@ -446,47 +445,29 @@ void FragPrimitive::Draw(LHMatrix* matrix, LHPoint& pos, bool snow)
 	for (int i = 0; i < NumTriangles; i++)
 	{
 		FragTriangle* triangle = &Triangles[i];
-		LHPoint       points[3];
+		LHPoint       points[FRAG_TRIANGLE_VERTICES];
 		LHPoint       normal;
 		if (matrix != NULL)
 		{
 			for (int k = 0; k < FRAG_TRIANGLE_VERTICES; k++)
 			{
-				TransformPointBy(&points[k], triangle->Vertices[k].Pos, matrix);
+				matrix->TransformPoint(points[k], triangle->Vertices[k].Pos);
 			}
 			normal = (points[1] - points[0]) ^ (points[2] - points[0]);
-			float norm = normal.GetNorm();
-			normal *= InverseSquareRoot(norm);
+			normal *= InverseSquareRoot(normal.GetSquareNorm());
 		}
 		else
 		{
 			normal = (triangle->Vertices[1].Pos - triangle->Vertices[0].Pos) ^
 			         (triangle->Vertices[2].Pos - triangle->Vertices[0].Pos);
-			float norm = normal.GetNorm();
-			normal *= InverseSquareRoot(norm);
+			normal *= InverseSquareRoot(normal.GetSquareNorm());
 		}
-		int brightness = FloatToInt(light.DotProductInline(normal) * (float)LH3D_LIGHT_MAX);
-		int backBrightness = -brightness;
-		int front;
-		if (brightness < 0)
-		{
-			front = LH3DPrimitive::MIN_LIGHT;
-		}
-		else
-		{
-			front = LH3DPrimitive::MIN_LIGHT + ((brightness * (LH3D_LIGHT_MAX - LH3DPrimitive::MIN_LIGHT)) >> 8);
-		}
-		int back;
-		if (backBrightness < 0)
-		{
-			back = LH3DPrimitive::MIN_LIGHT;
-		}
-		else
-		{
-			back = LH3DPrimitive::MIN_LIGHT + ((backBrightness * (LH3D_LIGHT_MAX - LH3DPrimitive::MIN_LIGHT)) >> 8);
-		}
-		unsigned long frontColor = LH3D_SCALE_COLOR(color, front);
-		unsigned long backColor = LH3D_SCALE_COLOR(color, back);
+		int           brightness = FloatToInt(normal * light * LH3D_LIGHT_MAX);
+		int           backBrightness = -brightness;
+		int           front = GetLightLevel(brightness);
+		int           back = GetLightLevel(backBrightness);
+		unsigned long frontColor = ScaleColor(color, front);
+		unsigned long backColor = ScaleColor(color, back);
 		for (int v = 0; v < FRAG_TRIANGLE_VERTICES; v++)
 		{
 			float* worldPoint = &TempWorldPoints[numPoints + v].x;
