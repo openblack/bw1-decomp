@@ -1,3 +1,4 @@
+#include "ColourConstants.h" /* For White */
 #include "GameTimeConstants.h"
 #include "CitadelHeart.h"
 
@@ -35,7 +36,6 @@
 #include "CitadelEntrance.h"
 #include "CitadelHeartInfo.h"
 #include "CitadelInfo.h"
-#include "ColourConstants.h" /* For White */
 #include "Flock.h"
 #include "GJUtils.h"
 #include "GameInfo.h"
@@ -48,6 +48,7 @@
 #include "EffectValues.h"
 #include "Global.h"
 #include "HelpSystem.h"
+#include "Landscape.h"
 #include "Packet.h"
 #include "Player.h"
 #include "SaveGameRoom.h"
@@ -70,13 +71,13 @@
 #include "WorshipSite.h"
 #include "HalfLifeConstants.h"
 
+#include <d3dtypes.h> /* For RGBA_SETALPHA */
+
 #ifdef VERSION_BW1WCI
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) + ((line) < 997 ? 0 : (line) < 1504 ? 1 : (line) < 2338 ? 2 : 3))
 #endif
 
-// TODO: The original emits the int constants below into .rdata although nothing references them; MSVC6 only
-// emits an unreferenced const int whose address is taken, so they are missing from this build.
 const float DestructionPlasmaStartTime = 0.0f;
 const float DestructionPlasmaDuration = 14.0f;
 const float DestructionPlasmaEndSpeed = 1.5f;
@@ -139,7 +140,6 @@ const float CollideSphereScale = 1.4f;
 #define CREATURE_PEN_HAND_COLLAR_OFFSET_X  0.05f
 #define CREATURE_PEN_HAND_COLLAR_OFFSET_Y  0.25f
 #define CITADEL_SURFACE_MIN_NORMAL_Y       (-0.1f)
-#define MILLISECONDS_TO_SECONDS            0.001f
 #define DESTRUCTION_SMOKE_RANDOM_DURATION  0.4f
 #define DESTRUCTION_SMOKE_MIN_DURATION     0.8f
 #define CITADEL_LANTERN_MIN_STAGE          0.07f
@@ -171,41 +171,12 @@ const float CollideSphereScale = 1.4f;
 #define CITADEL_COLLIDE_SECTOR_START_SCALE 0.74f
 #define TRANSFERED_DAMAGE_SPARK_MAX_LIFE   0.6f
 
-struct ExtraMetricsData
-{
-	uint32_t  size;
-	uint32_t  count;
-	LHMatrix* matrices;
-};
-
 GCitadelHeartInfo GCitadelHeartInfo::Infos[1];
 
 MapCoords PlannedTownCitadelHeart::ScriptPos;
 
-// BW1W120 00c5e3d4
-static CitadelHeart* HeartList;
-// BW1W120 00c5e3d8
-static LH3DMesh* CollarMeshes[LEASH_TYPE_LAST];
-
-// The original defines the statics from DestructionEndDelay to DestructionVolFXEndTime between
-// CitadelHeart::GetDestructionTime and CitadelHeart::GetRandomSurfacePos (their initialisers are at 0x465b20 to
-// 0x465c20), and RouteAngleOffset and CollideAngleOffset just before their first users.
-static float DestructionEndDelay = 0.5f;
-static float HeartBeatFrequencies[HEART_BEAT_STAGES] = {0.63661975f, 1.2732395f, 3.9788735f};
-static float HeartBeatTimes[HEART_BEAT_STAGES] = {0.0f, 19.0f, 25.0f};
-
-static float DestructionVolFXIntensities[DESTRUCTION_VOL_FX_STAGES] = {0.0f, 5.0f, 5.0f, 10.0f};
-static float DestructionVolFXScales[DESTRUCTION_VOL_FX_STAGES] = {0.0f, 1.0f, 1.0f, 2.0f};
-static float DestructionVolFXTimes[DESTRUCTION_VOL_FX_STAGES] = {0.0f, 1.0f, 20.0f, 22.0f};
-
-static float DestructionFlashEndTime = DestructionExplodeTime + 0.3f;
-static float DestructionShockwaveTime = DestructionExplodeTime + DestructionShockwaveDelay;
-static float DestructionSmokeTime = DestructionExplodeTime + DestructionSmokeDelay;
-static float DestructionEndTime = DestructionExplodeTime + DestructionEndDelay;
-static float DestructionVolFXStartTime = DestructionFadeStartTime;
-static float DestructionVolFXEndTime = DestructionExplodeTime + DestructionVolFXDelay;
-static float RouteAngleOffset = CITADEL_SECTOR_ANGLE_OFFSET;
-static float CollideAngleOffset = CITADEL_SECTOR_ANGLE_OFFSET;
+static CitadelHeart* HeartList = NULL;
+static LH3DMesh*     CollarMeshes[LEASH_TYPE_LAST] = {NULL};
 
 // BW1W120 00466560 BW1M119 inlined
 static float InRange(float min, float value, float max);
@@ -270,7 +241,7 @@ LH3DMesh* TempleLeash::GetCollarMesh(LEASH_TYPE type)
 	{
 		LoadCollarMeshes();
 	}
-	return CollarMeshes[type - 1];
+	return CollarMeshes[type - LEASH_TYPE_EVIL];
 }
 
 void TempleLeash::LoadCollarMeshes()
@@ -816,6 +787,21 @@ float CitadelHeart::GetDestructionTime()
 	return DestructionTime;
 }
 
+static float DestructionEndDelay = 0.5f;
+static float HeartBeatFrequencies[HEART_BEAT_STAGES] = {0.63661975f, 1.2732395f, 3.9788735f};
+static float HeartBeatTimes[HEART_BEAT_STAGES] = {0.0f, 19.0f, 25.0f};
+
+static float DestructionVolFXIntensities[DESTRUCTION_VOL_FX_STAGES] = {0.0f, 5.0f, 5.0f, 10.0f};
+static float DestructionVolFXScales[DESTRUCTION_VOL_FX_STAGES] = {0.0f, 1.0f, 1.0f, 2.0f};
+static float DestructionVolFXTimes[DESTRUCTION_VOL_FX_STAGES] = {0.0f, 1.0f, 20.0f, 22.0f};
+
+static float DestructionFlashEndTime = DestructionExplodeTime + 0.3f;
+static float DestructionShockwaveTime = DestructionExplodeTime + DestructionShockwaveDelay;
+static float DestructionSmokeTime = DestructionExplodeTime + DestructionSmokeDelay;
+static float DestructionEndTime = DestructionExplodeTime + DestructionEndDelay;
+static float DestructionVolFXStartTime = DestructionFadeStartTime;
+static float DestructionVolFXEndTime = DestructionExplodeTime + DestructionVolFXDelay;
+
 void CitadelHeart::GetRandomSurfacePos(LHPoint* pos, LHPoint* normal)
 {
 	do
@@ -841,7 +827,7 @@ void CitadelHeart::DestructionSequenceProcess()
 	}
 
 	float lastTime = DestructionTime;
-	float time = DestructionTime += GameInfo.MillisecondsPerGameTurn * MILLISECONDS_TO_SECONDS;
+	float time = DestructionTime += GameInfo.MillisecondsPerGameTurn * GAME_INFO_SECONDS_PER_MILLISECOND;
 	float frequency = LinterpTable(HeartBeatTimes, HeartBeatFrequencies, HEART_BEAT_STAGES, time);
 	if (GetPlayer() == GGame::g_game->MyPlayer())
 	{
@@ -850,7 +836,8 @@ void CitadelHeart::DestructionSequenceProcess()
 
 	float fade = (DestructionTime - DestructionFadeStartTime) / DestructionFadeDuration;
 	fade = CLAMPED(fade, 0.0f, 1.0f);
-	DrawColour = ((uint8_t)(255.0f - fade * 255.0f) << 24) | 0xffffff;
+	uint8_t opacity = GJUtils::Linterp(255.0f, 0.0f, fade);
+	DrawColour = RGBA_SETALPHA(LH3D_COLOR_WHITE, (uint32_t)opacity);
 
 	if (InRange(lastTime, DestructionVolFXStartTime, DestructionTime) && VolFXObject == NULL)
 	{
@@ -928,9 +915,8 @@ void CitadelHeart::DestructionSequenceProcess()
 	if (DestructionMagicContainer != NULL && GetPlayer() == GGame::g_game->MyPlayer())
 	{
 		GGuidance* guidance = GGame::g_game->MyInterface()->GetStatus()->guidance;
-		float      strength = (DestructionMaxParticleStrength - DestructionMinParticleStrength) *
-		                          guidance->GetNonInterpedHeartBeatPulseValue() +
-		                      DestructionMinParticleStrength;
+		float      strength = GJUtils::Linterp(DestructionMinParticleStrength, DestructionMaxParticleStrength,
+		                                       guidance->GetNonInterpedHeartBeatPulseValue());
 		DestructionMagicContainer->SetParticleStrength(strength);
 	}
 	if (InRange(lastTime, DestructionExplodeTime, DestructionTime))
@@ -1106,7 +1092,11 @@ void CitadelHeart::DrawCreaturePen()
 void CitadelHeart::DrawBeam()
 {
 	unsigned long playerNumber = GetPlayer()->GetPlayerNumber();
-	if (BeamObject != NULL && InfluenceCircle::g_b_valid[GetRemapedPlayer(playerNumber)])
+	if (BeamObject != NULL && InfluenceCircle::g_b_valid[GetRemapedPlayer(playerNumber)]
+#ifdef VERSION_BW1WCI
+	    && ShowInfluence
+#endif
+	)
 	{
 		LHPoint cameraPos;
 		GGame::g_game->GetCamera()->GetPosition(cameraPos);
@@ -1160,7 +1150,7 @@ void CitadelHeart::DrawDestruction()
 			                               DESTRUCTION_VOL_FX_STAGES, GetDestructionTime()) *
 			                  pulse;
 			VolFX->Intensity = intensity;
-			VolFX->Update(LH3DTech::GetGameTimeInc() * MILLISECONDS_TO_SECONDS);
+			VolFX->Update(LH3DTech::GetGameTimeInc() * GAME_INFO_SECONDS_PER_MILLISECOND);
 			VolFX->Draw();
 		}
 	}
@@ -1345,18 +1335,18 @@ void CitadelHeart::GetWorldMatrix(LHMatrix* matrix)
 
 bool32_t CitadelHeart::GetSpecialPos(unsigned long index, float angle, MapCoords* coords)
 {
-	LHPoint           point;
-	LH3DMesh*         mesh = ((LH3DCitadel*)Game3dObject)->CitadelMesh;
-	ExtraMetricsData* data = (ExtraMetricsData*)mesh->GetEMetricsData();
-	if (data == NULL)
+	LHPoint               point;
+	LH3DMesh*             mesh = ((LH3DCitadel*)Game3dObject)->CitadelMesh;
+	LH3DMeshExtraMetrics* metrics = (LH3DMeshExtraMetrics*)mesh->GetEMetricsData();
+	if (metrics == NULL)
 	{
 		point = *(LHPoint*)&Game3dObject->matrix._41;
 		GLandscape::ConvertLandscapePointToMapCoord(point, *coords);
 		return false;
 	}
-	if (index < data->count)
+	if (index < metrics->Count)
 	{
-		const LHMatrix& offset = data->matrices[index];
+		const LHMatrix& offset = metrics->Matrices[index];
 		LHPoint         extra(offset._41, offset._42, offset._43);
 		LHMatrix        matrix;
 		matrix.SetRotationY(angle - GetYAngle());
@@ -1541,6 +1531,8 @@ float CitadelHeart::GetRoutePlanRadius(Creature* creature)
 {
 	return Get2DRadius() * CITADEL_ROUTE_PLAN_RADIUS_SCALE;
 }
+
+static float RouteAngleOffset = CITADEL_SECTOR_ANGLE_OFFSET;
 
 void CitadelHeart::AddToRoutePlan(RPHolder* holder, Creature* creature, int update,
                                   void(__cdecl* callback)(int, Point2D, float, int))
@@ -1944,6 +1936,8 @@ HELP_TEXT CitadelEntrance::GetQueryLastEnumText()
 {
 	return GetQueryFirstEnumText();
 }
+
+static float CollideAngleOffset = CITADEL_SECTOR_ANGLE_OFFSET;
 
 void CitadelHeart::CreateCollideData()
 {

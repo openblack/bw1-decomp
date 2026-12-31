@@ -669,6 +669,74 @@ add_relocations:
     type: x86_abs32
     target: '?Objects@CarriedObject@@2PAPAVLH3DObject@@A'
     addend: 0x40
+# TempleLeash::GetCollarMesh indexes CollarMeshes by leash type minus one.
+  - source: 0x0044FB25
+    type: x86_abs32
+    target: '_CollarMeshes'
+    addend: -0x4
+# CitadelHeart's interpolation loops compare against the ends of their time tables.
+# Its calls to GetLHPoint, GetDestructionTime, UpdateLeashes and the Point2D copy constructor
+# were folded with ConvertToLHPoint, GetSpellMagnitude, SetStateSpeed and operator=.
+  - source: 0x004510A1
+    type: x86_abs32
+    target: '_HeartBeatTimes'
+    addend: 0xC
+  - source: 0x00451F3C
+    type: x86_rel32
+    target: '?GetLHPoint@MapCoords@@QBE?AULHPoint@@XZ'
+  - source: 0x0045207F
+    type: x86_rel32
+    target: '?GetDestructionTime@CitadelHeart@@QAEMXZ'
+  - source: 0x004520E2
+    type: x86_rel32
+    target: '?GetDestructionTime@CitadelHeart@@QAEMXZ'
+  - source: 0x0045212E
+    type: x86_abs32
+    target: '_DestructionVolFXTimes'
+    addend: 0x10
+  - source: 0x004521FE
+    type: x86_rel32
+    target: '?GetDestructionTime@CitadelHeart@@QAEMXZ'
+  - source: 0x00452281
+    type: x86_abs32
+    target: '_DestructionVolFXTimes'
+    addend: 0x10
+  - source: 0x004522CF
+    type: x86_rel32
+    target: '?GetDestructionTime@CitadelHeart@@QAEMXZ'
+  - source: 0x004522E7
+    type: x86_rel32
+    target: '?GetDestructionTime@CitadelHeart@@QAEMXZ'
+  - source: 0x00452B77
+    type: x86_rel32
+    target: '?UpdateLeashes@CitadelHeart@@QAEXXZ'
+  - source: 0x004533AC
+    type: x86_rel32
+    target: '??0Point2D@@QAE@ABU0@@Z'
+  - source: 0x00453595
+    type: x86_rel32
+    target: '??0Point2D@@QAE@ABU0@@Z'
+  - source: 0x004535EF
+    type: x86_rel32
+    target: '??0Point2D@@QAE@ABU0@@Z'
+  - source: 0x0045369D
+    type: x86_rel32
+    target: '??0Point2D@@QAE@ABU0@@Z'
+  - source: 0x004537CC
+    type: x86_rel32
+    target: '?GetLHPoint@MapCoords@@QBE?AULHPoint@@XZ'
+  - source: 0x004539A2
+    type: x86_rel32
+    target: '?GetLHPoint@MapCoords@@QBE?AULHPoint@@XZ'
+  - source: 0x004539C7
+    type: x86_rel32
+    target: '?GetLHPoint@MapCoords@@QBE?AULHPoint@@XZ'
+  - source: 0x00453A3A
+    type: x86_rel32
+    target: '?GetLHPoint@MapCoords@@QBE?AULHPoint@@XZ'
+  - source: 0x00453D4A
+    type: x86_rel32
+    target: '?GetLHPoint@MapCoords@@QBE?AULHPoint@@XZ'
 # MOV ESI is the end of GContainerInfo::Definitions for its destructor loop, not ControlHand's data.
   - source: 0x00456837
     type: x86_abs32
