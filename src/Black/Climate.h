@@ -42,8 +42,6 @@ struct RainInfo
 	// BW1W120 00773d60 BW1M119 010115a0
 	void Process(float time_raining, float rain);
 	// BW1W120 inlined BW1M119 inlined
-	float GetRain() { return Rain; }
-	// BW1W120 inlined BW1M119 inlined
 	long GetTurnsSinceRain() { return TurnsSinceRain; }
 	// BW1W120 inlined BW1M119 inlined
 	long GetTurnsRaining() { return TurnsRaining; }

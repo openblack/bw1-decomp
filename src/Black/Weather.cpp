@@ -555,7 +555,7 @@ void GClimate::SaveClimate(LHOSFile& file, const MapCoords& origin)
 	sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_WEATHER_CLIMATE), Id, infoType,
 	        coords.ConvertToText(coordText), InnerRadius, OuterRadius);
 	file.Write(text, strlen(text), NULL);
-	sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_WEATHER_CLIMATE_RAIN), Id, Rain.GetRain(),
+	sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_WEATHER_CLIMATE_RAIN), Id, Rain.Rain,
 	        Rain.GetTurnsSinceRain(), Rain.GetTurnsRaining(), Rain.GetRaining());
 	file.Write(text, strlen(text), NULL);
 	sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_WEATHER_CLIMATE_TEMP), Id,
