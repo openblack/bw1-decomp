@@ -5416,6 +5416,7 @@
 0x0066989B padding_bytes e9d3ffffff  # PlayerComputerReact
 0x00669939 jmp_run 0x0066989B  # PlayerComputerReact
 0x00669B83 copy_run 0x00669939  # PlayerComputerReact
+0x00669D59 jmp_run 0x00669B83  # PlayerComputerReact
 0x00669DA7 copy_run 0x0065DE8B  # PlayerComputerReact
 0x00669DF8 jmp_run 0x00669DA7  # PlayerComputerReact
 0x00669F5B padding_bytes e998feffff  # PlayerComputerReact

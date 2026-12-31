@@ -1,6 +1,7 @@
+#include "GameTimeConstants.h"
 #include "PlayerComputer.h"
 
-#include <windows.h> /* For min */
+#include <windows.h> /* For min, max */
 
 #include "Citadel.h"
 #include "CitadelHeart.h"
@@ -8,12 +9,14 @@
 #include "Creature.h"
 #include "CreatureAttitudeConstants.h"
 #include "Game.h"
-#include "GameTimeConstants.h"
 #include "Object.h"
 #include "Player.h"
 #include "Town.h"
 #include "Utils.h"
 #include "WorshipSpellIcon.h"
+
+// BW1W120 00d4bd1c BW1M119 null
+static uint32_t UnusedStatic = 0;
 
 float GComputerPlayer::FindOtherPlayerAndReturnHowMuchStuffHeIsThrowingAtMe(CPDesireNode& node)
 {
@@ -100,6 +103,47 @@ float GComputerPlayer::FindSpellIconAndReturnHowMuchMannaForPhysicalShieldSpell(
 	return 0.0f;
 }
 
+float GComputerPlayer::FindThingToThrowAtTownAndReturnNearnessAndSizeOfObject(CPDesireNode& node)
+{
+	MapCoords pos;
+	Town*     town = dynamic_cast<Town*>(node.GetParentObject());
+	if (town != NULL)
+	{
+		float desire = town->belief.BoredomMultiplier[REACTION_REACT_TO_FLYING_OBJECT];
+		float locationScore = min(town->GetPosWhereVillagersAre(GetHandPos(), pos), 1.0f);
+		if (locationScore > COMPUTER_PLAYER_THROW_MIN_SCORE)
+		{
+			desire *= locationScore;
+			MapCoords nearest;
+			if (GetPlayer()->FindNearestPosInsideInfluence(pos, nearest))
+			{
+				desire *= ThrowEffectivenessAtPos(nearest, pos);
+				MapCoords handPos = ActionState->Pos;
+				Object*   object = handPos.FindObjectForComputerPlayer(
+					*this, &GComputerPlayer::DesireToThrowObjectToImpress, COMPUTER_PLAYER_THROW_SEARCH_RADIUS);
+				if (object != NULL)
+				{
+					node.RelevantObject = object;
+					node.Argument.PointValue = pos.GetLHPoint();
+					return desire;
+				}
+			}
+		}
+	}
+	return 0.0f;
+}
+
+#ifndef VERSION_BW1W100
+float GComputerPlayer::DesireToThrowObjectToDamageTown(Object* object)
+{
+	if (object->CanBeThrownByPlayer() && object->PhysicallyDestroysAbodes())
+	{
+		return object->GetWeight();
+	}
+	return 0.0f;
+}
+#endif
+
 float GComputerPlayer::DesireToThrowObjectToDamageCreature(Object* object)
 {
 	if (object->CanBeThrownByPlayer())
@@ -120,6 +164,45 @@ float GComputerPlayer::DesireToThrowObjectToImpress(Object* object)
 		{
 			return object->GetImpressiveValue() + object->GetArtifactImpressiveModifier();
 		}
+	}
+	return 0.0f;
+}
+
+float GComputerPlayer::FindThingToThrowAndReturnNearnessAndSizeOfObject(CPDesireNode& node)
+{
+	float     desire = 1.0f;
+	Creature* other = dynamic_cast<Creature*>(node.GetParentObject());
+	Creature* creature = GetPlayer()->GetCreature();
+	if (other != NULL)
+	{
+		if (creature != NULL)
+		{
+			float distance = other->Pos.GetDistance(creature->Pos);
+			if (distance < max((GetHeightOfCreatureIgnoringShrinkingNearCitadel(*creature) +
+			                    GetHeightOfCreatureIgnoringShrinkingNearCitadel(*other)) *
+			                       2.0f,
+			                   COMPUTER_PLAYER_THROW_MIN_SEPARATION))
+			{
+				return 0.0f;
+			}
+		}
+		MapCoords nearest;
+		if (GetPlayer()->FindNearestPosInsideInfluence(other->Pos, nearest))
+		{
+			desire *= ThrowEffectivenessAtPos(nearest, other->Pos);
+		}
+		else
+		{
+			return 0.0f;
+		}
+	}
+	MapCoords handPos = GetHandPos();
+	Object*   object = handPos.FindObjectForComputerPlayer(*this, &GComputerPlayer::DesireToThrowObjectToDamageCreature,
+	                                                       COMPUTER_PLAYER_THROW_SEARCH_RADIUS);
+	if (object != NULL)
+	{
+		node.RelevantObject = object;
+		return desire;
 	}
 	return 0.0f;
 }
