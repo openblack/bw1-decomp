@@ -3335,13 +3335,13 @@ Black/Villager.cpp:
 	.rdata$r    start:0x00A39FA0 end:0x00A3A054
 	.CRT$XCU    start:0x00A47978 end:0x00A4798C align:4
 	.data       start:0x00CA42BC end:0x00CA44B8
-	.bss        start:0x00E27D78 end:0x00E3AF78
+	.bss        start:0x00E27D78 end:0x00E3AF70
 
 Black/VillagerCheck.cpp:
 	.text       start:0x0075BA90 end:0x0075C670
 	.rdata      start:0x00A1A314 end:0x00A1A324
 	.CRT$XCU    start:0x00A4798C end:0x00A4799C align:4
-	.bss        start:0x00E3AF78 end:0x00E3AF8C
+	.bss        start:0x00E3AF70 end:0x00E3AF8C
 
 Black/VillagerChild.cpp:
 	.text       start:0x0075C670 end:0x0075CF30

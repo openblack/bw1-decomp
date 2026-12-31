@@ -278,7 +278,9 @@ if config.version == "BW1W100":
     # calls RandomBuildingPlacement's functions in 1.00, the only users of
     # RandomBuildingPlacementDefence's Create and ProcessAll. VillagerShepherd's
     # Villager::FindClosestFlockAnimal has no callers either, and it is the only
-    # caller of Flock::FindClosestFlock.
+    # caller of Flock::FindClosestFlock. Villager::UnemployedJobs and
+    # Villager::GetPFootball were also dropped, along with their calls to
+    # Town::CalculateDesiredNumberOfBuildings and Town::GetPlaytime.
     for _dead_function in [
         "?IsNameUsed@PersistentOwner@@QAEHPBD@Z",
         "___RTtypeid",
@@ -289,6 +291,8 @@ if config.version == "BW1W100":
         "?Create@RandomBuildingPlacementDefence@@SAXPAVTown@@M@Z",
         "?ProcessAll@RandomBuildingPlacementDefence@@SAXXZ",
         "?FindClosestFlock@Flock@@SAPAV1@ABUMapCoords@@M@Z",
+        "?CalculateDesiredNumberOfBuildings@Town@@QAEIXZ",
+        "?GetPlaytime@Town@@QAEPAVPlaytimeElement@@W4PLAYTIME_INFO@@@Z",
     ]:
         config.base_ldflags.append(f"/alternatename:{_dead_function}=_abort")
     # MapCoords's GetCollideStep, GetGlobalCollideStep, AddAngleBigDistance and
@@ -1622,7 +1626,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/Utils.cpp"),
             GameCodeObject(Matching, "Black/UtilsMath.cpp", pch=False),
             GameCodeObject(Matching, "Black/Version.cpp", pch=False),
-            GameCodeObject(NonMatching, "Black/Villager.cpp"),
+            GameCodeObject(Matching, "Black/Villager.cpp"),
             GameCodeObject(NonMatching, "Black/VillagerCheck.cpp"),
             GameCodeObject(Matching, "Black/VillagerChild.cpp"),
             GameCodeObject(Matching, "Black/VillagerCivic.cpp"),

@@ -3160,6 +3160,10 @@ add_relocations:
   - source: 0x006E30E4
     type: x86_rel32
     target: '?getint@@YAIM@Z'
+# Villager::ResolveLoad calls Living::ResolveLoad, folded with Whale::ResolveLoad.
+  - source: 0x006E4345
+    type: x86_rel32
+    target: '?ResolveLoad@Living@@UAEXXZ'
 # Villager's validate functions call WallhugValidate, which /OPT:ICF folded into Animal::SetStateSpeed.
   - source: 0x006E6034
     type: x86_rel32
