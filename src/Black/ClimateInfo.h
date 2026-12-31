@@ -27,7 +27,11 @@ public:
 	// Override methods
 
 	// BW1W120 00770f80 BW1M119 015aa480
-	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
+	{
+		info_count = CLIMATE_INFO_LAST;
+		return Infos;
+	}
 
 	// Static data
 

@@ -1,4 +1,5 @@
 #include "Weather.h"
+#include "WeatherInfo.h"
 #include "Landscape.h"
 #include "Climate.h"
 #include "ClimateInfo.h"
@@ -11,7 +12,6 @@
 #include "Rand.h"
 #include "Setup.h"
 #include "Utils.h"
-#include "WeatherInfo.h"
 #include <Lionhead/LH3DLib/development/LH3DAtmos.h>
 #include <Lionhead/LH3DLib/development/LH3DIsland.h>
 #include <Lionhead/LH3DLib/development/LH3DSky.h>
@@ -19,20 +19,11 @@
 #include <math.h>
 #include <minmax.h>
 
-const double StormShadeScale = 1.0 / 15.0;
-const double StormShadeTemperature = 30.0;
-
 bool GWeather::StormCreationActive = true;
 bool GWeather::ClimateActive = true;
 long GClimate::NextId = 1;
 
 GWeatherInfo GWeatherInfo::Infos[WEATHER_INFO_LAST];
-
-GBaseInfo* GWeatherInfo::GetBaseInfo(uint32_t& info_count)
-{
-	info_count = WEATHER_INFO_LAST;
-	return Infos;
-}
 
 GWeather::GWeather(StormInfo& info) : LH3DStorm(info)
 {
@@ -66,15 +57,11 @@ GWeather* GWeather::CreateWeather(StormInfo& info)
 
 GClimateInfo GClimateInfo::Infos[CLIMATE_INFO_LAST];
 
-GBaseInfo* GClimateInfo::GetBaseInfo(uint32_t& info_count)
-{
-	info_count = CLIMATE_INFO_LAST;
-	return Infos;
-}
-
-long     GClimate::LastDay = 0;
-uint32_t GClimate::LastSeason = 0;
-uint32_t GClimate::Season = 0;
+// BW1W120 00dcb8b4 BW1M119 null
+static uint32_t UnusedStatic = 0;
+long            GClimate::LastDay = 0;
+uint32_t        GClimate::LastSeason = 0;
+uint32_t        GClimate::Season = 0;
 
 GClimate::GClimate(long id) : Pos(0.0f, 0.0f)
 {
@@ -237,12 +224,12 @@ WeatherInfo GClimate::ComputeWeather(const LHPoint& point, bool recalc)
 	WeatherInfo base = recalc ? LH3DAtmos::GetWeatherSmooth(point, 1) : LH3DAtmos::GetWeather(point, 1);
 	GClimate*   climate = GGame::g_game->climate;
 	WeatherInfo adj;
-	memset(&adj, 0, sizeof(adj));
-	adj.Temperature = climate->Temp.ActualTemp;
-	adj.WindX = adj.WindX + (climate->Wind.X);
-	adj.WindZ = adj.WindZ + (climate->Wind.Z);
+	*(int64_t*)&adj = 0;
+	adj.Temperature += climate->Temp.GetActualTemp();
+	adj.WindX += climate->Wind.GetX();
+	adj.WindZ += climate->Wind.GetZ();
 	WeatherInfo local;
-	memset(&local, 0, sizeof(local));
+	*(int64_t*)&local = 0;
 	GClimate* other = NULL;
 	while ((other = GGame::g_game->GameLists.climates.FindNext(other)) != NULL)
 	{
@@ -264,22 +251,29 @@ WeatherInfo GClimate::ComputeWeather(const LHPoint& point, bool recalc)
 			distSquared <= other->InnerRadius * other->InnerRadius
 				? 1.0f
 				: 1.0f - (sqrtf(distSquared) - other->InnerRadius) / (other->OuterRadius - other->InnerRadius);
-		local.Temperature = other->Temp.ActualTemp;
-		local.WindX = other->Wind.X;
-		local.WindZ = other->Wind.Z;
+		local.Temperature = other->Temp.GetActualTemp();
+		local.WindX = other->Wind.GetX();
+		local.WindZ = other->Wind.GetZ();
 		float clamped = CLAMPED(weight, 0.0f, 1.0f);
-		adj.Temperature = local.Temperature * clamped + adj.Temperature;
-		adj.WindX = local.WindX * clamped + adj.WindX;
-		adj.WindZ = local.WindZ * clamped + adj.WindZ;
+		adj.Temperature += local.Temperature * clamped;
+		adj.WindX += local.WindX * clamped;
+		adj.WindZ += local.WindZ * clamped;
 	}
 	adj.Temperature = WeatherInfo::Clip(adj.Temperature + base.Temperature);
 	adj.WindX = WeatherInfo::Clip(adj.WindX + base.WindX);
 	adj.WindZ = WeatherInfo::Clip(adj.WindZ + base.WindZ);
-	adj.SnowDepth = WeatherInfo::Clip(adj.SnowDepth + base.SnowDepth);
+	adj.SnowDepth = WeatherInfo::Clip(base.SnowDepth + adj.SnowDepth);
 	adj.Snow = WeatherInfo::Clip(adj.Snow + base.Snow);
 	adj.Rain = WeatherInfo::Clip(adj.Rain + base.Rain);
 	adj.Cloud = WeatherInfo::Clip(adj.Cloud + base.Cloud);
 	return adj;
+}
+
+void GClimate::MoveStormByWind(LH3DStorm* storm, float time)
+{
+	WeatherInfo weather = ComputeWeather(storm->Info.Pos, false);
+	storm->Info.Pos.x += weather.WindX * time;
+	storm->Info.Pos.z += weather.WindZ * time;
 }
 
 float GClimate::GetTemp(const LHPoint* pos)
@@ -295,13 +289,6 @@ float GClimate::GetWindX(const LHPoint* pos)
 float GClimate::GetWindZ(const LHPoint* pos)
 {
 	return ComputeWeather(*pos, false).WindZ;
-}
-
-void GClimate::MoveStormByWind(LH3DStorm* storm, float time)
-{
-	WeatherInfo weather = ComputeWeather(storm->Info.Pos, false);
-	storm->Info.Pos.x += weather.WindX * time;
-	storm->Info.Pos.z += weather.WindZ * time;
 }
 
 LHPoint GClimate::GetWindAtPoint(const LHPoint* point, bool recalc)
@@ -568,14 +555,14 @@ void GClimate::SaveClimate(LHOSFile& file, const MapCoords& origin)
 	sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_WEATHER_CLIMATE), Id, infoType,
 	        coords.ConvertToText(coordText), InnerRadius, OuterRadius);
 	file.Write(text, strlen(text), NULL);
-	sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_WEATHER_CLIMATE_RAIN), Id, Rain.Rain,
-	        Rain.TurnsSinceRain, Rain.TurnsRaining, Rain.Raining);
+	sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_WEATHER_CLIMATE_RAIN), Id, Rain.GetRain(),
+	        Rain.GetTurnsSinceRain(), Rain.GetTurnsRaining(), Rain.GetRaining());
 	file.Write(text, strlen(text), NULL);
 	sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_WEATHER_CLIMATE_TEMP), Id,
 	        Temp.GetActualTemp(), Temp.GetGoalTemp());
 	file.Write(text, strlen(text), NULL);
-	sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_WEATHER_CLIMATE_WIND), Id, Wind.X, Wind.Z,
-	        Wind.Angle);
+	sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_WEATHER_CLIMATE_WIND), Id, Wind.GetX(),
+	        Wind.GetZ(), Wind.GetAngle());
 	file.Write(text, strlen(text), NULL);
 	for (LH3DStorm* storm = Storms.FindNext(NULL); storm != NULL; storm = Storms.FindNext(storm))
 	{
@@ -708,9 +695,9 @@ void GClimate::CreateStorm()
 	info.Height = (float)StormHeight;
 	info.FallSpeed = StormFallSpeed;
 	float temperature = info.Weather.Temperature;
-	info.Shade = exp(-((temperature - StormShadeTemperature) * StormShadeScale) *
-	                 ((temperature - StormShadeTemperature) * StormShadeScale));
-	if (temperature > StormShadeTemperature || StormShade)
+	info.Shade = exp(-((temperature - CLIMATE_STORM_SHADE_TEMPERATURE) * CLIMATE_STORM_SHADE_SCALE) *
+	                 ((temperature - CLIMATE_STORM_SHADE_TEMPERATURE) * CLIMATE_STORM_SHADE_SCALE));
+	if (temperature > CLIMATE_STORM_SHADE_TEMPERATURE || StormShade)
 	{
 		info.Shade = StormShade;
 		info.SheetLightningMin = StormSheetLightningMin;

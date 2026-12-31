@@ -41,6 +41,14 @@ struct RainInfo
 	void Reset();
 	// BW1W120 00773d60 BW1M119 010115a0
 	void Process(float time_raining, float rain);
+	// BW1W120 inlined BW1M119 inlined
+	float GetRain() { return Rain; }
+	// BW1W120 inlined BW1M119 inlined
+	long GetTurnsSinceRain() { return TurnsSinceRain; }
+	// BW1W120 inlined BW1M119 inlined
+	long GetTurnsRaining() { return TurnsRaining; }
+	// BW1W120 inlined BW1M119 inlined
+	uint8_t GetRaining() { return Raining; }
 };
 
 struct TempInfo
@@ -77,6 +85,12 @@ struct WindInfo
 	void Init();
 	// BW1W120 00774aa0 BW1M119 01011750
 	void Process(float calm_speed, float storm_speed, float rain);
+	// BW1W120 inlined BW1M119 inlined
+	float GetX() { return X; }
+	// BW1W120 inlined BW1M119 inlined
+	float GetZ() { return Z; }
+	// BW1W120 inlined BW1M119 inlined
+	float GetAngle() { return Angle; }
 };
 
 #define CLIMATE_METRES_PER_CELL   10
@@ -97,6 +111,8 @@ struct WindInfo
 #define CLIMATE_STORM_MIN_TIME           20.0f
 #define CLIMATE_STORM_SHORT_TIME         8.0f
 #define CLIMATE_STORM_WIND_DRIFT         0.01f
+#define CLIMATE_STORM_SHADE_SCALE        (1.0 / 15.0)
+#define CLIMATE_STORM_SHADE_TEMPERATURE  30.0
 #define CLIMATE_SNOW_TEMPERATURE_SCALE   0.2
 
 enum CLIMATE_FLAGS
