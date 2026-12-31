@@ -5159,7 +5159,7 @@ Lionhead/LH3DLib/development/LH3DCitadel.cpp:
 Lionhead/LH3DLib/development/LH3DEye.cpp:
 	.text       start:0x00873370 end:0x008743C0
 	.rdata      start:0x00993C80 end:0x00993C88
-	.data       start:0x00C29028 end:0x00C291B0
+	.data       start:0x00C29028 end:0x00C291AE
 	.bss        start:0x00F991B0 end:0x00F991BC
 
 Lionhead/LH3DLib/development/LH3DVB.cpp:
