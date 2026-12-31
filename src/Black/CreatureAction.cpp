@@ -55,6 +55,9 @@
 #include "MapCoordsMeters.h"            /* For MapCoords::MetersX */
 #include "Ball.h"
 #include "PileResource.h"
+#ifdef VERSION_BW1WCI
+#include "Die.h"
+#endif
 
 #if defined(VERSION_BW1W100)
 #undef ORIGINAL_LINE
@@ -128,6 +131,12 @@ CreatureDesireActionEntry    CreatureDesireActionEntry::g_CreatureDesireActionEn
 CreatureDesireActionEntry    CreatureDesireActionEntry::g_CompassionForTownActionTable[TOWN_DESIRE_INFO_LAST];
 CreatureDesireActionEntry    CreatureDesireActionEntry::g_CompassionForCreatureActionTable[NUM_CREATURE_DESIRES];
 CreatureDesireAttributeEntry CreatureDesireAttributeEntry::g_CreatureDesireAttributeEntries[NUM_CREATURE_DESIRES];
+
+#ifdef VERSION_BW1WCI
+#define CREATURE_SPELL_TARGET_TEST &GameThingWithPos::IsCreatureNotFighting
+#else
+#define CREATURE_SPELL_TARGET_TEST &GameThingWithPos::IsCreature
+#endif
 
 // clang-format off
 CreatureActionTableEntry CreatureAgenda::ActionTable[NUM_CREATURE_ACTIONS] = {
@@ -208,7 +217,11 @@ CreatureActionTableEntry CreatureAgenda::ActionTable[NUM_CREATURE_ACTIONS] = {
 	{"RunAwayFromPlayer", &Creature::IsPlayerNearbyAndFrightening, &CreatureAgenda::ConstructSubActionsForRunAwayFromPlayer, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_RUN_AWAY_FROM_PLAYER
 	{"Sneeze", NULL, &CreatureAgenda::ConstructSubActionsForSneeze, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_SNEEZE
 	{"Shiver", NULL, &CreatureAgenda::ConstructSubActionsForShiver, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_SHIVER
+#ifdef VERSION_BW1WCI
+	{"SitForever", &Creature::CreatureHasntRestedRecently, &CreatureAgenda::ConstructSubActionsForStartFire, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+#else
 	{"StartFire", NULL, &CreatureAgenda::ConstructSubActionsForStartFire, MAGIC_TYPE_NONE, NULL, &GameThingWithPos::CanBeSetOnFire, NULL, &GameThingWithPos::AttitudeToCreatureNone, 1, NULL}, // CREATURE_START_FIRE
+#endif
 	{"ShowHotness", NULL, &CreatureAgenda::ConstructSubActionsForShowHotness, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_SHOW_HOTNESS
 	{"Scratch", &Creature::CreatureHasntScratchedRecently, &CreatureAgenda::ConstructSubActionsForScratch, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_SCRATCH
 	{"ExploreCoastline", NULL, &CreatureAgenda::ConstructSubActionsForExploreCoast, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_EXPLORE_COAST
@@ -240,22 +253,22 @@ CreatureActionTableEntry CreatureAgenda::ActionTable[NUM_CREATURE_ACTIONS] = {
 	{"CastHealSpellPU1", &Creature::CanCreatureCastPowerUpSpell, &CreatureAgenda::ConstructSubActionsForCastHelpfulSpellOnObject, MAGIC_TYPE_HEAL_PU_ONE, &GameThingWithPos::CanBeHealedByCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureRespect, 0, NULL}, // CREATURE_CAST_HEAL_SPELL_PU1
 	{"CastTornado", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastAggressiveSpellOnObject, MAGIC_TYPE_TORNADO, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureFear, 0, NULL}, // CREATURE_CAST_TORNADO
 	{"CastMagicWood", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastHelpfulSpellOnObject, MAGIC_TYPE_WOOD, &GameThingWithPos::CanHaveMagicWoodCastOnMe, NULL, NULL, &GameThingWithPos::AttitudeToCreatureRespect, 0, NULL}, // CREATURE_CAST_MAGIC_WOOD
-	{"CastMakeCreatureFreeze", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_FREEZE, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureFear, 0, NULL}, // CREATURE_CAST_FREEZE_ON_CREATURE
-	{"CastMakeCreatureSmall", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_SMALL, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_CAST_SMALL_ON_CREATURE
-	{"CastMakeCreatureBig", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_BIG, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_CAST_BIG_ON_CREATURE
-	{"CastMakeCreatureWeak", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_WEAK, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_CAST_WEAK_ON_CREATURE
-	{"CastMakeCreatureStrong", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_STRONG, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_CAST_STRONG_ON_CREATURE
-	{"CastMakeCreatureFat", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_FAT, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_CAST_FAT_ON_CREATURE
-	{"CastMakeCreatureThin", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_THIN, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_CAST_THIN_ON_CREATURE
-	{"CastMakeCreatureInvisible", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_INVISIBLE, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_CAST_INVSIBLE_ON_CREATURE
-	{"CastMakeCreatureNice", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_COMPASSION, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_CAST_COMPASSION_ON_CREATURE
-	{"CastMakeCreatureAngry", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_ANGRY, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_CAST_ANGRY_ON_CREATURE
-	{"CastMakeCreatureHungry", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_HUNGRY, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_CAST_HUNGRY_ON_CREATURE
-	{"CastMakeCreatureFrightened", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_FRIGHTENE, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_CAST_FRIGHTENED_ON_CREATURE
-	{"CastMakeCreatureTired", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_TIRED, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_CAST_TIRED_ON_CREATURE
-	{"CastMakeCreatureIll", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_ILL, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_CAST_ILL_ON_CREATURE
-	{"CastMakeCreatureThirsty", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_THIRSTY, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_CAST_THIRSTY_ON_CREATURE
-	{"CastMakeCreatureItchy", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_ITCHY, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_CAST_ITCHY_ON_CREATURE
+	{"CastMakeCreatureFreeze", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_FREEZE, CREATURE_SPELL_TARGET_TEST, NULL, NULL, &GameThingWithPos::AttitudeToCreatureFear, false, NULL}, //
+	{"CastMakeCreatureSmall", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_SMALL, CREATURE_SPELL_TARGET_TEST, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+	{"CastMakeCreatureBig", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_BIG, CREATURE_SPELL_TARGET_TEST, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+	{"CastMakeCreatureWeak", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_WEAK, CREATURE_SPELL_TARGET_TEST, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+	{"CastMakeCreatureStrong", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_STRONG, CREATURE_SPELL_TARGET_TEST, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+	{"CastMakeCreatureFat", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_FAT, CREATURE_SPELL_TARGET_TEST, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+	{"CastMakeCreatureThin", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_THIN, CREATURE_SPELL_TARGET_TEST, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+	{"CastMakeCreatureInvisible", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_INVISIBLE, CREATURE_SPELL_TARGET_TEST, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+	{"CastMakeCreatureNice", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_COMPASSION, CREATURE_SPELL_TARGET_TEST, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+	{"CastMakeCreatureAngry", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_ANGRY, CREATURE_SPELL_TARGET_TEST, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+	{"CastMakeCreatureHungry", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_HUNGRY, CREATURE_SPELL_TARGET_TEST, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+	{"CastMakeCreatureFrightened", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_FRIGHTENE, CREATURE_SPELL_TARGET_TEST, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+	{"CastMakeCreatureTired", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_TIRED, CREATURE_SPELL_TARGET_TEST, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+	{"CastMakeCreatureIll", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_ILL, CREATURE_SPELL_TARGET_TEST, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+	{"CastMakeCreatureThirsty", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_THIRSTY, CREATURE_SPELL_TARGET_TEST, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+	{"CastMakeCreatureItchy", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_ITCHY, CREATURE_SPELL_TARGET_TEST, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
 	{"CreateHome", &Creature::HasNoHome, &CreatureAgenda::ConstructSubActionsForCreateHome, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_CREATE_HOME
 	{"RunToObject", NULL, &CreatureAgenda::ConstructSubActionsForRunToObject, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_RUN_TO_OBJECT
 	{"RunAroundRaceTrack", NULL, &CreatureAgenda::ConstructSubActionsForRunAroundRaceTrack, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_RUN_AROUND_RACE_TRACK
@@ -268,9 +281,17 @@ CreatureActionTableEntry CreatureAgenda::ActionTable[NUM_CREATURE_ACTIONS] = {
 	{"ShowFriendObject", NULL, &CreatureAgenda::ConstructSubActionsForShowFriendObject, MAGIC_TYPE_NONE, &GameThingWithPos::IsCreatureAvailableForJointActivity, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_SHOW_FRIEND_OBJECT
 	{"ShowFriendHome", &Creature::HasCreatureBuiltHisHome, &CreatureAgenda::ConstructSubActionsForShowFriendMyHome, MAGIC_TYPE_NONE, &GameThingWithPos::IsCreatureAvailableForJointActivity, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_SHOW_FRIEND_HOME
 	{"ShowFriendCitadel", NULL, &CreatureAgenda::ConstructSubActionsForShowFriendMyCitadel, MAGIC_TYPE_NONE, &GameThingWithPos::IsCreatureAvailableForJointActivity, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_SHOW_FRIEND_CITADEL
+#ifdef VERSION_BW1WCI
+	{"KissFriend", NULL, &CreatureAgenda::ConstructSubActionsForKissFriend, MAGIC_TYPE_NONE, &GameThingWithPos::CanBeKissedByCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+#else
 	{"KissFriend", NULL, &CreatureAgenda::ConstructSubActionsForKissFriend, MAGIC_TYPE_NONE, &GameThingWithPos::IsCreatureAvailableForJointActivity, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_KISS_FRIEND
+#endif
 	{"GoToTeleport", NULL, &CreatureAgenda::ConstructSubActionsForGoToTeleport, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_GO_TO_TELEPORT
+#ifdef VERSION_BW1WCI
+	{"GiveFoodToCreature", NULL, &CreatureAgenda::ConstructSubActionsForGiveToCreature, MAGIC_TYPE_NONE, &GameThingWithPos::IsCreature, &GameThingWithPos::CanBePickedUpByCreature, NULL, &GameThingWithPos::AttitudeToCreatureNone, true, NULL}, //
+#else
 	{"GiveFoodToCreature", NULL, &CreatureAgenda::ConstructSubActionsForGiveToCreature, MAGIC_TYPE_NONE, &GameThingWithPos::IsCreature, &GameThingWithPos::CanBePickedUpByCreature, &GameThingWithPos::CanBeEatenByCreature, &GameThingWithPos::AttitudeToCreatureNone, 1, NULL}, // CREATURE_GIVE_FOOD_TO_CREATURE
+#endif
 	{"CastWarmingSpellOnCreature", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastHelpfulSpellOnObject, MAGIC_TYPE_NONE, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureRespect, 0, NULL}, // CREATURE_CAST_WARMING_SPELL_ON_CREATURE
 	{"CastCoolingSpellOnCreature", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastHelpfulSpellOnObject, MAGIC_TYPE_NONE, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureRespect, 0, NULL}, // CREATURE_CAST_COOLING_SPELL_ON_CREATURE
 	{"CureIllnessOnCreature", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastHelpfulSpellOnObject, MAGIC_TYPE_NONE, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureRespect, 0, NULL}, // CREATURE_CURE_ILLNESS_ON_CREATURE
@@ -459,12 +480,29 @@ CreatureActionTableEntry CreatureAgenda::ActionTable[NUM_CREATURE_ACTIONS] = {
 	{"PointOutHighlight", NULL, &CreatureAgenda::ConstructSubActionsForPointOutHighlight, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_POINT_OUT_HIGHLIGHT
 	{"TakeToyHome", NULL, &CreatureAgenda::ConstructSubActionsForTakeToyHome, MAGIC_TYPE_NONE, &GameThingWithPos::IsToyAwayFromHome, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_TAKE_TOY_HOME
 	{"StrokeToy", NULL, &CreatureAgenda::ConstructSubActionsForStrokeToy, MAGIC_TYPE_NONE, &GameThingWithPos::IsToyCuddly, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_STROKE_TOY
+#ifdef VERSION_BW1WCI
+	{"ThrowDie", NULL, &CreatureAgenda::ConstructSubActionsForPlaySinglePlayerDiceGame, MAGIC_TYPE_NONE, &GameThingWithPos::IsToyDie, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+#else
 	{"ThrowDie", NULL, &CreatureAgenda::ConstructSubActionsForThrowDie, MAGIC_TYPE_NONE, &GameThingWithPos::IsToyDie, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, 0, NULL}, // CREATURE_THROW_DIE
+#endif
 	{"SprinkleMagicWaterPU1OnCrops", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastMagicWater, MAGIC_TYPE_WATER_PU_ONE, &GameThingWithPos::BenefitsFromHavingWaterSprinkledOnIt, NULL, NULL, &GameThingWithPos::AttitudeToCreatureRespect, 0, NULL}, // CREATURE_SPRINKLE_MAGIC_WATER_PU1_ON_CROPS
 	{"WaterTreeForTown", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForWaterTreeForTown, MAGIC_TYPE_WATER, NULL, &GameThingWithPos::IsTree, NULL, &GameThingWithPos::AttitudeToCreatureRespect, 1, NULL}, // CREATURE_WATER_TREE_FOR_TOWN
 	{"WaterTree", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForWaterTreeForTown, MAGIC_TYPE_WATER_PU_ONE, NULL, &GameThingWithPos::IsTree, NULL, &GameThingWithPos::AttitudeToCreatureRespect, 1, NULL}, // CREATURE_WATER_TREE_PU1_FOR_TOWN
+#ifdef VERSION_BW1WCI
+	{"CreatePlannedAbode", NULL, &CreatureAgenda::ConstructSubActionsForCreatePlannedAbode, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureRespect, false, NULL}, //
+	{"CreatePlannedCivicBuilding", NULL, &CreatureAgenda::ConstructSubActionsForCreatePlannedCivicBuilding, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureRespect, false, NULL}, //
+	{"PlayDiceGameOnePlayer", NULL, &CreatureAgenda::ConstructSubActionsForPlaySinglePlayerDiceGame, MAGIC_TYPE_NONE, &GameThingWithPos::IsToyDie, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+	{"PlayDiceGameTwoPlayer", NULL, &CreatureAgenda::ConstructSubActionsForPlayTwoPlayerDiceGame, MAGIC_TYPE_NONE, &GameThingWithPos::IsCreature, &GameThingWithPos::IsToyDie, NULL, &GameThingWithPos::AttitudeToCreatureNone, true, NULL}, //
+	{"CastAntiSpell", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_ANTI_SPELL, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureRespect, false, NULL}, //
+	{"CastFastSpell", &Creature::CanCreatureCastSpell, &CreatureAgenda::ConstructSubActionsForCastPlayfulSpellOnObject, MAGIC_TYPE_CREATURE_SPELL_FAST, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureRespect, false, NULL}, //
+	{"KickAtPos", NULL, &CreatureAgenda::ConstructSubActionsForKickAtPos, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+	{"Bowl", NULL, &CreatureAgenda::ConstructSubActionsForBowl, MAGIC_TYPE_NONE, NULL, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+	{"TellCreatureToGoAway", NULL, &CreatureAgenda::ConstructSubActionsForTellCreatureToGoAway, MAGIC_TYPE_NONE, &GameThingWithPos::IsCreature, NULL, NULL, &GameThingWithPos::AttitudeToCreatureNone, false, NULL}, //
+#endif
 };
 // clang-format on
+
+#undef CREATURE_SPELL_TARGET_TEST
 
 // clang-format off
 MAGIC_TYPE CreatureImpressiveSpells::Spells[NUM_CREATURE_IMPRESSIVE_SPELLS] = {
@@ -655,14 +693,22 @@ int CreatureAgenda::ConstructSubActionsForStomp(unsigned long param_1)
 	return 0;
 }
 
-int CreatureAgenda::ConstructSubActionsForDeath(unsigned long param_1)
+bool32_t CreatureAgenda::ConstructSubActionsForDeath(unsigned long action_argument)
 {
-	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_FAINT, NEW(527) SubArgumentInteger(0x6a), NULL, NULL);
+	SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_FAINT, NEW(527) SubArgumentInteger(C_FIGHT_EXTRA_FAINT),
+	                                 NULL, NULL);
+#ifdef VERSION_BW1WCI
+	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
+	                             NEW(528) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(4.0f)), NULL,
+	                             NULL);
+	if (creature->GetPlayer() != NULL || creature->ConfinedToObject)
+#else
 	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT,
 	                             NEW(528) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(
 									 creature->GetCreature3D()->GetSize() * 4.0f + 8.0f)),
 	                             NULL, NULL);
 	if (creature->GetPlayer() != NULL)
+#endif
 	{
 		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TRANPORT_HOME, NULL, NULL, NULL);
 	}
@@ -676,7 +722,7 @@ int CreatureAgenda::ConstructSubActionsForDeath(unsigned long param_1)
 	}
 	creature->SendCandidateHelpScript(CREATURE_HELP_TYPE_MISCELLANEOUS_STACKED,
 	                                  CREATURE_MISCELLANEOUS_HELP_STACKED_CREATURE_TRANSPORTED_HOME, NULL, NULL, 0);
-	return 0;
+	return false;
 }
 
 int CreatureAgenda::ConstructSubActionsForLookAtHand(unsigned long param_1)
@@ -7158,3 +7204,188 @@ int CreatureAgenda::ConstructSubActionsForWaterTreeForTown(unsigned long param_1
 	creature->FinishActionUnsuccessfully("no object to use", 1, 1);
 	return 1;
 }
+
+#ifdef VERSION_BW1WCI
+bool32_t CreatureAgenda::ConstructSubActionsForCreatePlannedAbode(unsigned long action_argument)
+{
+	CreatureBelief* town = CurrentPlan.ActivityObject;
+	if (town != NULL && town->GetPointer() != NULL && dynamic_cast<Town*>(town->GetPointer()) != NULL)
+	{
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_CREATE_PLANNED_ABODE, NEW(5554) SubArgumentObject(town),
+		                             NULL, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GO_NEAR_PLANNED_OBJECT, NULL, NULL, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_FACE_PLANNED_OBJECT, NULL, NULL, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_CAST_PLANNED_ABODE, NEW(5557) SubArgumentFloat(3.0f),
+		                             NULL, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_ADD_PLANNED_OBJECT, NULL, NULL, NULL);
+		return false;
+	}
+	creature->FinishActionUnsuccessfully("no object to use", true, true);
+	return true;
+}
+
+bool32_t CreatureAgenda::ConstructSubActionsForCreatePlannedCivicBuilding(unsigned long action_argument)
+{
+	CreatureBelief* town = CurrentPlan.ActivityObject;
+	if (town != NULL && town->GetPointer() != NULL && dynamic_cast<Town*>(town->GetPointer()) != NULL)
+	{
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_CREATE_PLANNED_CIVIC_BUILDING,
+		                             NEW(5580) SubArgumentObject(town), NULL, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GO_NEAR_PLANNED_OBJECT, NULL, NULL, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_FACE_PLANNED_OBJECT, NULL, NULL, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_STATIC_ACTION,
+		                             NEW(5583) SubArgumentIntegerAndFloat(C_STATIC_CAST_UP, 3.0f), NULL, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_ADD_PLANNED_OBJECT, NULL, NULL, NULL);
+		return false;
+	}
+	creature->FinishActionUnsuccessfully("no object to use", true, true);
+	return true;
+}
+
+bool32_t CreatureAgenda::ConstructSubActionsForPlaySinglePlayerDiceGame(unsigned long action_argument)
+{
+	CreatureBelief* dieBelief = CurrentPlan.ObjectToActOn;
+	if (dieBelief != NULL && dynamic_cast<Die*>(dieBelief->GetPointer()) != NULL)
+	{
+		uint32_t rounds = GAME_RAND(5602, CREATURE_DICE_GAME_MAX_ROUNDS) + 1;
+		for (uint32_t i = 0; i < rounds; i++)
+		{
+			if (creature->physical->GetObjectCarried() == NULL)
+			{
+				SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_PICKUP, NEW(5607) SubArgumentObject(dieBelief),
+				                             &Creature::LookWhileGoingTowardsObject, NULL);
+			}
+			MapCoords coords = creature->Pos;
+			coords.SetMetersX(coords.MetersX() + 0.8f * creature->GetHeight());
+			coords.SetMetersZ(coords.MetersZ() + 0.8f * creature->GetHeight());
+			LHPoint pos;
+			GLandscape::ConvertMapCoordToLandscapePoint(coords, pos);
+			SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_THROW_AT_POS, NEW(5614) SubArgumentPoint(pos),
+			                                 &Creature::LookWhileGoingTowardsPoint, NULL);
+			SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_FLYING_OBJECT,
+			                                 NEW(5615) SubArgumentObject(dieBelief), &Creature::LookAtFlyingObject,
+			                                 &Creature::SetFaceForActionAmazed);
+			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT_FOR_OBJECT_TO_BE_IN_MAP,
+			                             NEW(5616) SubArgumentObject(dieBelief), &Creature::LookAtObjectArgument, NULL);
+			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_RESPOND_TO_DICE,
+			                             NEW(5617) SubArgumentObject(dieBelief), &Creature::LookAtObjectArgument, NULL);
+		}
+		return false;
+	}
+	creature->FinishActionUnsuccessfully("no die", true, true);
+	return true;
+}
+
+bool32_t CreatureAgenda::ConstructSubActionsForPlayTwoPlayerDiceGame(unsigned long action_argument)
+{
+	CreatureBelief* dieBelief = CurrentPlan.ObjectToUse;
+	Die*            die = dieBelief == NULL ? NULL : dynamic_cast<Die*>(dieBelief->GetPointer());
+	Creature*       other;
+	if (die != NULL && CurrentPlan.ObjectToActOn != NULL &&
+	    (other = CurrentPlan.ObjectToActOn->GetPointer()->CastCreature()) != NULL)
+	{
+		CreatureBelief* otherDieBelief = other->mind->AddBeliefAboutObject(other, die);
+		uint32_t        rounds = GAME_RAND(5641, CREATURE_DICE_GAME_MAX_ROUNDS) + 1;
+		for (uint32_t i = 0; i < rounds; i++)
+		{
+			if (creature->physical->GetObjectCarried() == NULL)
+			{
+				SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_PICKUP, NEW(5646) SubArgumentObject(dieBelief),
+				                             &Creature::LookWhileGoingTowardsObject, NULL);
+			}
+			MapCoords coords = creature->Pos;
+			coords.SetMetersX(coords.MetersX() + 0.8f * creature->GetHeight());
+			coords.SetMetersZ(coords.MetersZ() + 0.8f * creature->GetHeight());
+			LHPoint pos;
+			GLandscape::ConvertMapCoordToLandscapePoint(coords, pos);
+			SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_THROW_AT_POS, NEW(5653) SubArgumentPoint(pos),
+			                                 &Creature::LookWhileGoingTowardsPoint, NULL);
+			SubActionAgenda.AddMainSubAction(CREATURE_SUB_STATE_ACTIONS_LOOK_AT_FLYING_OBJECT,
+			                                 NEW(5654) SubArgumentObject(dieBelief), &Creature::LookAtFlyingObject,
+			                                 &Creature::SetFaceForActionAmazed);
+			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT_FOR_OBJECT_TO_BE_IN_MAP,
+			                             NEW(5655) SubArgumentObject(dieBelief), &Creature::LookAtObjectArgument, NULL);
+			SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_RESPOND_TO_DICE,
+			                             NEW(5656) SubArgumentObject(dieBelief), &Creature::LookAtObjectArgument, NULL);
+
+			if (other->physical->GetObjectCarried() == NULL)
+			{
+				SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_PICKUP,
+				                         NEW(5659) SubArgumentObject(otherDieBelief),
+				                         &Creature::LookWhileGoingTowardsObject, NULL);
+			}
+			MapCoords otherCoords = other->Pos;
+			otherCoords.SetMetersX(otherCoords.MetersX() + 0.8f * other->GetHeight());
+			otherCoords.SetMetersZ(otherCoords.MetersZ() + 0.8f * other->GetHeight());
+			LHPoint otherPos;
+			GLandscape::ConvertMapCoordToLandscapePoint(otherCoords, otherPos);
+			SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_THROW_AT_POS,
+			                         NEW(5666) SubArgumentPoint(otherPos), &Creature::LookWhileGoingTowardsPoint, NULL);
+			SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_LOOK_AT_FLYING_OBJECT,
+			                         NEW(5667) SubArgumentObject(otherDieBelief), &Creature::LookAtFlyingObject,
+			                         &Creature::SetFaceForActionAmazed);
+			SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_WAIT_FOR_OBJECT_TO_BE_IN_MAP,
+			                         NEW(5668) SubArgumentObject(otherDieBelief), &Creature::LookAtObjectArgument,
+			                         NULL);
+			SubActionAgenda.AddOrder(other, CREATURE_SUB_STATE_ACTIONS_RESPOND_TO_DICE,
+			                         NEW(5669) SubArgumentObject(otherDieBelief), &Creature::LookAtObjectArgument,
+			                         NULL);
+		}
+		return false;
+	}
+	creature->FinishActionUnsuccessfully("no die", true, true);
+	return true;
+}
+
+bool32_t CreatureAgenda::ConstructSubActionsForKickAtPos(unsigned long action_argument)
+{
+	if (CurrentPlan.ObjectToActOn != NULL)
+	{
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GO_TO_OTHER_SIDE_OF_OBJECT,
+		                             NEW(5695) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.0f),
+		                             &Creature::LookAtObjectArgument, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_GO_NEAR_OBJECT,
+		                             NEW(5696) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 0.0f),
+		                             &Creature::LookWhileGoingTowardsObject, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_TURN_TO_FACE_OBJECT,
+		                             NEW(5697) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 2.0f),
+		                             &Creature::LookAtObjectArgument, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_KICK_OBJECT,
+		                             NEW(5698) SubArgumentObject(CurrentPlan.ObjectToActOn),
+		                             &Creature::LookAtObjectArgument, NULL);
+		return false;
+	}
+	creature->FinishActionUnsuccessfully("nothing to kick", true, true);
+	return true;
+}
+
+bool32_t CreatureAgenda::ConstructSubActionsForBowl(unsigned long action_argument)
+{
+	SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_DISCARD, NEW(5708) SubArgumentInteger(C_THROW_BOWL), NULL,
+	                             NULL);
+	return false;
+}
+
+bool32_t CreatureAgenda::ConstructSubActionsForTellCreatureToGoAway(unsigned long action_argument)
+{
+	Creature* other = dynamic_cast<Creature*>(CurrentPlan.ObjectToActOn->GetPointer());
+	if (other != NULL)
+	{
+		SubActionAgenda.AddSubAction(
+			CREATURE_SUB_STATE_ACTIONS_REQUEST_PARTNER,
+			NEW(5718) SubArgumentObjectAndInteger(CurrentPlan.ObjectToActOn, CREATURE_DESIRE_CURIOSITY),
+			&Creature::LookAtObjectArgument, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_POINT_AT_OBJECT,
+		                             NEW(5719) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 1.0f),
+		                             &Creature::LookAtObjectArgument, &Creature::SetFaceForActionGrimace);
+		SubActionAgenda.AddOrder(
+			other, CREATURE_SUB_STATE_ACTIONS_GET_AWAY_FROM_OBJECT,
+			NEW(5720) SubArgumentObjectAndFloat(CurrentPlan.ObjectToActOn, 4.0f * other->GetHeight()), NULL, NULL);
+		SubActionAgenda.AddSubAction(CREATURE_SUB_STATE_ACTIONS_WAIT_FOR_CREATURE_TO_BE_FREE,
+		                             NEW(5721) SubArgumentObjectAndInteger(CurrentPlan.ObjectToActOn, 4), NULL, NULL);
+		return false;
+	}
+	creature->FinishActionUnsuccessfully("no creature go get away from", true, true);
+	return true;
+}
+#endif
