@@ -19,6 +19,16 @@ float vtex[LH3D_SPRITE_CORNER_COUNT] = {0.0f, 0.0f, 1.0f / LH3D_SPRITE_DEFAULT_F
 // BW1W120 00eea38c BW1M119 null
 static uint32_t UnusedStatic[2] = {0};
 
+static inline void GetFrameUV(const LH3DSprite& sprite, float& frame_u, float& frame_v, float& corner_scale)
+{
+	float frameSize = 1.0f / sprite.FramesPerRow;
+	corner_scale = frameSize * LH3D_SPRITE_DEFAULT_FRAMES_PER_ROW;
+	frame_u = sprite.Frame % sprite.FramesPerRow;
+	frame_v = sprite.Frame / sprite.FramesPerRow;
+	frame_u *= frameSize;
+	frame_v *= frameSize;
+}
+
 LH3DSprite* __fastcall LH3DSprite::Create(long count, bool32_t use_material)
 {
 	LH3DSprite* sprites = (LH3DSprite*)LH3DMem::Alloc(count * sizeof(LH3DSprite));
@@ -35,7 +45,7 @@ LH3DSprite* __fastcall LH3DSprite::Create(long count, bool32_t use_material)
 
 void LH3DSprite::SetToZero()
 {
-	pos.x = pos.y = pos.z = 0.0f;
+	pos.SetNull();
 	Size = Aspect = 1.0f;
 	angle = 0.0f;
 	colour = LH3DColor(LH3D_COLOR_WHITE);
@@ -122,12 +132,8 @@ void LH3DSprite::Draw()
 	Vertex3D*      vertex = LH3DTech::g_cache_t_points;
 	LHPoint*       corner = corners;
 	unsigned long* clip = LH3DTech::g_cache_flags;
-	float          frameSize = 1.0f / FramesPerRow;
-	float          cornerScale = frameSize * LH3D_SPRITE_DEFAULT_FRAMES_PER_ROW;
-	float          frameU = Frame % FramesPerRow;
-	float          frameV = Frame / FramesPerRow;
-	frameU *= frameSize;
-	frameV *= frameSize;
+	float          frameU, frameV, cornerScale;
+	GetFrameUV(*this, frameU, frameV, cornerScale);
 	for (uint32_t i = 0; i < LH3D_SPRITE_CORNER_COUNT; i++)
 	{
 		TransformToClipping(vertex, corner, &LH3DTech::g_local_to_clipping);
@@ -211,12 +217,8 @@ void LH3DSprite::DrawSpecial1(LHMatrix* matrix)
 	Vertex3D*      vertex = LH3DTech::g_cache_t_points;
 	LHPoint*       corner = corners;
 	unsigned long* clip = LH3DTech::g_cache_flags;
-	float          frameSize = 1.0f / FramesPerRow;
-	float          cornerScale = frameSize * LH3D_SPRITE_DEFAULT_FRAMES_PER_ROW;
-	float          frameU = Frame % FramesPerRow;
-	float          frameV = Frame / FramesPerRow;
-	frameU *= frameSize;
-	frameV *= frameSize;
+	float          frameU, frameV, cornerScale;
+	GetFrameUV(*this, frameU, frameV, cornerScale);
 	for (uint32_t i = 0; i < LH3D_SPRITE_CORNER_COUNT; i++)
 	{
 		TransformToClipping(vertex, corner, &local);

@@ -3943,14 +3943,22 @@ add_relocations:
   - source: 0x00793D38
     type: x86_rel32
     target: '??1LH3DGJAnimVolFX@@QAE@XZ'
-# LH3DSprite::Draw and DrawSpecial1 index utex from one element before it, inside the previous unit's data.
+# LH3DSprite::Draw and DrawSpecial1 index utex and vtex from one element before each array.
   - source: 0x007956C8
     type: x86_abs32
     target: '?utex@@3PAMA'
     addend: -0x4
+  - source: 0x007956E5
+    type: x86_abs32
+    target: '?vtex@@3PAMA'
+    addend: -0x4
   - source: 0x00795BCD
     type: x86_abs32
     target: '?utex@@3PAMA'
+    addend: -0x4
+  - source: 0x00795BEA
+    type: x86_abs32
+    target: '?vtex@@3PAMA'
     addend: -0x4
 # LH3DPrimitive::CalcFogTable's loop compares against the end of g_fog_table, not g_vertex_inside_triangle.
   - source: 0x007A0854
