@@ -1710,6 +1710,15 @@ add_relocations:
     type: x86_abs32
     target: '?DefaultIconFont@EditorIconBase@@2PAUGatheringText@@A'
 
+# Effect's destructor loops start one past the last entry of each info array.
+  - source: 0x00539807
+    type: x86_abs32
+    target: '?Infos@GEffectInfo@@2PAV1@A'
+    addend: 0x270
+  - source: 0x005398C7
+    type: x86_abs32
+    target: '?Infos@GMagicEffectInfo@@2PAV1@A'
+    addend: 0x3180
 # fallingspell: references from code no function symbol covers.
   - source: 0x0053A7F0
     type: x86_abs32

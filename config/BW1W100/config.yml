@@ -938,6 +938,15 @@ add_relocations:
   - source: 0x004EE033
     type: x86_rel32
     target: '?MoveFromObjectToObject@FireEffect@@SAXPAVObject@@0@Z'
+# Effect's destructor loops start one past the last entry of each info array.
+  - source: 0x004FC3C7
+    type: x86_abs32
+    target: '?Infos@GEffectInfo@@2PAV1@A'
+    addend: 0x270
+  - source: 0x004FC467
+    type: x86_abs32
+    target: '?Infos@GMagicEffectInfo@@2PAV1@A'
+    addend: 0x2E98
 # fallingspell: references from code no function symbol covers.
   - source: 0x004FCD00
     type: x86_abs32
