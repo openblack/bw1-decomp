@@ -32,14 +32,6 @@
 #include "Tree.h"
 #include "Utils.h"
 
-enum FIRE_FLY_STATE
-{
-	FIRE_FLY_STATE_HIDDEN = 0,
-	FIRE_FLY_STATE_MILLING = 1,
-	FIRE_FLY_STATE_GOING_HOME = 2,
-	FIRE_FLY_STATE_GOING_TO_MILL = 3,
-};
-
 const float LargeOrbitHeightScale = 0.5f;
 const float LargeOrbitRadius = 8.0f;
 const float LargeOrbitPitchSpeed = 0.1f;
@@ -57,6 +49,8 @@ const float FadeNearDistanceSquared = 10000.0f;
 
 static float SpellRewardProbabilities[MAGIC_TYPE_LAST];
 static float CumulativeProbabilities[MAGIC_TYPE_LAST];
+static int   UnusedStatic;
+static int   UnusedStatic2 = 0;
 static bool  FirstNight = true;
 
 // BW1W120 0052b1a0 BW1M119 null
@@ -64,16 +58,16 @@ static bool32_t IsHideObjectForFly(Object* object);
 // BW1W120 0052b1d0 BW1M119 null
 static bool32_t IsMillObjectForFly(Object* object);
 // BW1W120 0052aea0 BW1M119 010dd7f0
-static void Interp(const MapCoords& from, const MapCoords& to, float t, MapCoords* result);
+void Interp(const MapCoords& from, const MapCoords& to, float t, MapCoords* result);
 // BW1W120 0052b5a0 BW1M119 inlined
-static FireFly* FindFireFly(const MapCoords& coords);
-
-void FireFly::ReactToPhysicsImpact(PhysicsObject* physics, bool transferred_damage) {}
+FireFly* FindFireFly(const MapCoords& coords);
 
 bool FireFly::InteractsWithPhysicsObjects()
 {
 	return false;
 }
+
+void FireFly::ReactToPhysicsImpact(PhysicsObject* physics, bool transferred_damage) {}
 
 bool32_t FireFly::CanBecomeAPhysicsObject()
 {
@@ -107,16 +101,6 @@ FireFly::FireFly(const MapCoords& coords) : Object(coords, &GSingleMapFixedInfo:
 	GGame::g_game->GameLists.FireFlies.AddToFirst(this);
 }
 
-uint32_t FireFly::GetSaveType()
-{
-	return GAME_THING_TYPE_FIREFLY;
-}
-
-char* FireFly::GetDebugText()
-{
-	return "FireFly:";
-}
-
 FireFly::FireFly()
 {
 	SetToZero();
@@ -138,7 +122,7 @@ void FireFly::SetToZero()
 	SmallOrbitPhase[0] = GAME_FLOAT_RAND(127, TWO_PI);
 	SmallOrbitPhase[1] = GAME_FLOAT_RAND(128, TWO_PI);
 	SmallOrbitPhase[2] = GAME_FLOAT_RAND(129, TWO_PI);
-	Hiding = true;
+	FireFlyFlags |= FIRE_FLY_FLAG_HIDING;
 }
 
 FireFly::~FireFly()
@@ -372,7 +356,7 @@ void FireFly::UpdateDrawPos()
 	DrawPos += lerp;
 }
 
-static void Interp(const MapCoords& from, const MapCoords& to, float t, MapCoords* result)
+void Interp(const MapCoords& from, const MapCoords& to, float t, MapCoords* result)
 {
 	MapCoords end = to;
 	MapCoords start = from;
@@ -491,7 +475,7 @@ void FireFly::SendAllOutOnce()
 void FireFly::SendAllOut()
 {
 	FireFly* fireFly = GGame::g_game->GameLists.FireFlies.Get();
-	if (fireFly == NULL || !fireFly->Hiding)
+	if (fireFly == NULL || !(fireFly->FireFlyFlags & FIRE_FLY_FLAG_HIDING))
 	{
 		return;
 	}
@@ -521,7 +505,7 @@ void FireFly::SendAllOut()
 	MapCoords pos;
 	FindLightToMillAt(fireFly->Pos, &pos);
 	fireFly->GoMillAtPos(pos);
-	fireFly->Hiding = false;
+	fireFly->FireFlyFlags &= ~FIRE_FLY_FLAG_HIDING;
 	GGame::g_game->GameLists.FireFlies.Remove(fireFly);
 	GGame::g_game->GameLists.FireFlies.AddToLast(fireFly);
 }
@@ -529,19 +513,19 @@ void FireFly::SendAllOut()
 void FireFly::SendAllHome()
 {
 	FireFly* fireFly = GGame::g_game->GameLists.FireFlies.Get();
-	if (fireFly == NULL || fireFly->Hiding == true)
+	if (fireFly == NULL || (fireFly->FireFlyFlags & FIRE_FLY_FLAG_HIDING) == FIRE_FLY_FLAG_HIDING)
 	{
 		return;
 	}
 	MapCoords pos;
 	FindPlaceToHide(fireFly->Pos, &pos);
 	fireFly->GoHideAtPos(pos);
-	fireFly->Hiding = true;
+	fireFly->FireFlyFlags |= FIRE_FLY_FLAG_HIDING;
 	GGame::g_game->GameLists.FireFlies.Remove(fireFly);
 	GGame::g_game->GameLists.FireFlies.AddToLast(fireFly);
 }
 
-static FireFly* FindFireFly(const MapCoords& coords)
+FireFly* FindFireFly(const MapCoords& coords)
 {
 	for (Object* object = coords.FindType((OBJECT_TYPE)-1, NULL); object != NULL;
 	     object = coords.FindType((OBJECT_TYPE)-1, object))
@@ -624,7 +608,11 @@ void FireFly::DrawAll() {}
 
 void FireFly::ProcessAll()
 {
+#ifdef VERSION_BW1WCI
+	if (LH3DSky::Time2SkyType(GameInfo.GetVisualTime()) > 1.0)
+#else
 	if (GameInfo.GetVisualTime() > 12.0f && LH3DSky::Time2SkyType(GameInfo.GetVisualTime()) > 1.0)
+#endif
 	{
 		if (FirstNight)
 		{
@@ -633,7 +621,11 @@ void FireFly::ProcessAll()
 		SendAllOut();
 		FirstNight = false;
 	}
+#ifdef VERSION_BW1WCI
+	else
+#else
 	else if (GameInfo.GetVisualTime() < 12.0f && LH3DSky::Time2SkyType(GameInfo.GetVisualTime()) < 1.0)
+#endif
 	{
 		SendAllHome();
 		FirstNight = true;
@@ -667,9 +659,9 @@ bool32_t FireFly::Save(GameOSFile& file)
 		file.WriteIt(SmallOrbitPhase[1]);
 		file.WriteIt(SmallOrbitPhase[2]);
 		file.WriteIt(FireFlyFlags);
-		file.WriteArray(CumulativeProbabilities, MAGIC_TYPE_LAST);
-		file.WriteArray(SpellRewardProbabilities, MAGIC_TYPE_LAST);
-		file.WriteIt(FirstNight);
+		SaveArray(file, CumulativeProbabilities, MAGIC_TYPE_LAST);
+		SaveArray(file, SpellRewardProbabilities, MAGIC_TYPE_LAST);
+		file.WriteSafe(FirstNight);
 		return true;
 	}
 	return false;
@@ -697,9 +689,9 @@ bool32_t FireFly::Load(GameOSFile& file)
 		file.ReadIt(SmallOrbitPhase[1]);
 		file.ReadIt(SmallOrbitPhase[2]);
 		file.ReadIt(FireFlyFlags);
-		file.ReadArray(CumulativeProbabilities);
-		file.ReadArray(SpellRewardProbabilities);
-		file.ReadIt(FirstNight);
+		LoadArray(file, CumulativeProbabilities);
+		LoadArray(file, SpellRewardProbabilities);
+		file.ReadSafe(FirstNight);
 		return true;
 	}
 	return false;

@@ -3,7 +3,6 @@
 
 #include <Lionhead/LHMultiplayer/ver4.0/LHLobby.h>
 #include <Lionhead/LHMultiplayer/ver4.0/LHSocket.h>
-#include <Lionhead/LHMultiplayer/ver4.0/LHSession.h>
 #include <Lionhead/LHMultiplayer/ver4.0/LHSocketTCP.h>
 
 #include "FrontEnd.h"
@@ -133,6 +132,7 @@ static_assert(sizeof(MovementReminderBox) == 0x18, "MovementReminderBox size is 
 #include "PlayerProfile.h" /* For PlayerProfile */
 #include "ControlMap.h"
 #include "GameOSFile.h"
+#include <Lionhead/LHMultiplayer/ver4.0/LHSession.h>
 #include "LHNetBase.h"
 #include "Temple.h"
 #include "SetupGameData.h"
