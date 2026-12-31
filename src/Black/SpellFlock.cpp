@@ -39,20 +39,20 @@
 // BW1W120 00d9d3a8 BW1M119 null
 static uint32_t UnusedStatic[2] = {0};
 
-extern const float FlyingNumToEmitPerSecond = 12.0f;
-extern const float GroundNumToEmitPerSecond = 12.0f;
-extern const float FlyingSpeed = 3.0f;
-extern const float GroundSpeed = 1.5f;
-extern const float FlyingAngleVariation = 2.0f;
-extern const float GroundAngleVariation = 2.0f;
-extern const int   MaxFlockSize = 256;
-extern const float FlyingPosVariation = 0.1f;
-extern const float FlyingMinScale = 2.8f;
-extern const float FlyingMaxScale = 3.0f;
-extern const float GroundPosVariation = 0.1f;
-extern const float GroundMinScale = 1.5f;
-extern const float GroundMaxScale = 2.0f;
-extern const float MinDistanceToTravel = 10.0f;
+const float FlyingNumToEmitPerSecond = 12.0f;
+const float GroundNumToEmitPerSecond = 12.0f;
+const float FlyingSpeed = 3.0f;
+const float GroundSpeed = 1.5f;
+const float FlyingAngleVariation = 2.0f;
+const float GroundAngleVariation = 2.0f;
+const int   MaxFlockSize = 256;
+const float FlyingPosVariation = 0.1f;
+const float FlyingMinScale = 2.8f;
+const float FlyingMaxScale = 3.0f;
+const float GroundPosVariation = 0.1f;
+const float GroundMinScale = 1.5f;
+const float GroundMaxScale = 2.0f;
+const float MinDistanceToTravel = SPELL_FLOCK_MIN_DISTANCE_TO_TRAVEL;
 
 float SpellFlockFlying::GetNumToEmitPerSecond()
 {
@@ -202,7 +202,7 @@ bool32_t SpellFlock::GetDestPos(const MapCoords& from, MapCoords* dest)
 	{
 		dir = SpellCastPos.GetLHPoint() - ProcessInfo.GesturePosition;
 		dir.y = 0.0f;
-		if (dir.GetNormeSq() < 0.0001f)
+		if (dir.GetNormeSq() < SPELL_FLOCK_MIN_DIRECTION_LENGTH_SQ)
 		{
 			dir = LHPoint(1.0f, 0.0f, 0.0f);
 		}
@@ -212,26 +212,26 @@ bool32_t SpellFlock::GetDestPos(const MapCoords& from, MapCoords* dest)
 	{
 		dir = ProcessInfo.CameraForwardUnitVector;
 		dir.y = 0.0f;
-		if (dir.GetNormeSq() < 0.0001f)
+		if (dir.GetNormeSq() < SPELL_FLOCK_MIN_DIRECTION_LENGTH_SQ)
 		{
 			dir = LHPoint(1.0f, 0.0f, 0.0f);
 		}
 		LHPoint toFrom = MapCoords(from).GetLHPoint() - SpellCastPos.GetLHPoint();
 		toFrom.y = 0.0f;
-		if (toFrom.GetNormeSq() < 0.0001f)
+		if (toFrom.GetNormeSq() < SPELL_FLOCK_MIN_DIRECTION_LENGTH_SQ)
 		{
 			toFrom = LHPoint(1.0f, 0.0f, 0.0f);
 		}
-		toFrom *= InverseSquareRoot(toFrom.GetSquareNorm());
-		dir *= InverseSquareRoot(dir.GetSquareNorm());
+		NormalizeDirection(toFrom);
+		NormalizeDirection(dir);
 		cross = dir.x * toFrom.z - dir.z * toFrom.x;
 	}
 	float sign;
-	if (cross > 0.1f)
+	if (cross > SPELL_FLOCK_SIDE_THRESHOLD)
 	{
 		sign = 1.0f;
 	}
-	else if (cross < -0.1f)
+	else if (cross < -SPELL_FLOCK_SIDE_THRESHOLD)
 	{
 		sign = -1.0f;
 	}
@@ -312,14 +312,6 @@ bool32_t SpellFlockFlying::InitWithPos(GameThing* creator, const MapCoords& pos,
 int SpellFlockFlying::GetNumberToCreate()
 {
 	return FloatToInt(((GMagicFlockFlyingInfo*)GetMagicInfo())->NumberToCreate * GetTribalPower());
-}
-
-// BW1W120 inlined BW1M119 inlined
-static inline void InterpolatePosition(const MapCoords& from, const MapCoords& to, float t, MapCoords* result)
-{
-	result->SetWholeX(FloatToInt((to.WholeX() - from.WholeX()) * t) + from.WholeX());
-	result->SetWholeZ(FloatToInt((to.WholeZ() - from.WholeZ()) * t) + from.WholeZ());
-	result->SetAltitude(from.altitude + (to.altitude - from.altitude) * t);
 }
 
 uint32_t SpellFlockFlying::Process()

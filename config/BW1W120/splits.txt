@@ -3109,7 +3109,7 @@ Black/SpellFlock.cpp:
 	.text       start:0x00723080 end:0x00724C20
 	.rdata      start:0x009819A4 end:0x009819E8
 	.CRT$XCU    start:0x009C77B0 end:0x009C77BC align:4
-	.data       start:0x00C22604 end:0x00C22624
+	.data       start:0x00C22604 end:0x00C22623
 	.bss        start:0x00D9D398 end:0x00D9D3B0
 
 Black/SpellFood.cpp:
