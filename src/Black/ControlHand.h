@@ -30,6 +30,7 @@
 #define CHAND_CLICK_INTERACTION_TIME         450
 #define CHAND_FILE_VERSION                   0
 #define CHAND_SPEC_VERSION                   5
+#define CHAND_SPEC_PATH                      "data\\hndspec%d.txt"
 #define CHAND_SEGMENT_NAME                   "Hand"
 #define CHAND_ANIM_COUNT                     0x45
 #define CHAND_STANDARD_SIZE                  3.2f
@@ -49,7 +50,19 @@
 #define CHAND_SPELL_EFFECT_FINISHED          5
 #define CHAND_THROW_DRAW_LIST_REBUILD_COUNT  2
 
+const float HandLagStiffness = 20.0f;
+const float HandLagDamping = 0.03f;
+const float HandBlendDuration = 0.13f;
+const float DefaultDistanceFromView = 10.0f;
+const float MinDistanceFromView = 2.0f;
+const float FarDistanceFromView = 150.0f;
+const float DefaultMaxDistanceFromUser = CHAND_DEFAULT_MAX_DISTANCE_FROM_USER;
+
 #ifdef VERSION_BW1W130
+#define CHAND_GLOVE_INI_PATH           "./P5ini.ini"
+#define CHAND_DEFAULT_TRANSLATION_BEND 35
+#define CHAND_DEFAULT_ROTATION_BEND    25
+
 enum CHAND_GLOVE_HELP_CUE
 {
 	CHAND_GLOVE_HELP_CUE_DEFAULT = 0,

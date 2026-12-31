@@ -24,7 +24,6 @@
 
 static int Unused = 0;
 
-const float HandBlendDuration = 0.13f;
 const float TugSpringStiffness = 1000.0f;
 const float TugInertia = 1000.0f;
 const float TugDamping = 4000.0f;

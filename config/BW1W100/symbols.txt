@@ -207,6 +207,7 @@ _$E_004011B0 = .text:0x004011B0; // type:function size:0x40 scope:local
 ?UpdateHowImpressed@Living@@UAEXPAVReaction@@H@Z = .text:0x004017B0; // type:label scope:global alias
 ?Click@SetupColourPicker@@UAEXHH@Z = .text:0x004017B0; // type:label scope:global alias
 ?Click@SetupPicture@@UAEXHH@Z = .text:0x004017B0; // type:label scope:global alias
+?Update@HandStateInvisible@@UAEXMPAULHMatrix@@@Z = .text:0x004017B0; // type:label scope:global alias
 ?SetupReactToFallingTree@Living@@UAEXPAVGameThingWithPos@@PAVReaction@@@Z = .text:0x004017B0; // type:label scope:global alias
 ?SetupReactToFire@Living@@UAEXPAVGameThingWithPos@@PAVReaction@@@Z = .text:0x004017B0; // type:label scope:global alias
 ?SetPoisonedResource@Object@@UAEXW4RESOURCE_TYPE@@H@Z = .text:0x004017B0; // type:function size:0x10
