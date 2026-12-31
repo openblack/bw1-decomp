@@ -209,6 +209,7 @@
 
 #include <chlasm/HelpTextEnums.h>
 
+#include <Lionhead/LH3DLib/development/LH3DFade.h>
 #include <Lionhead/LH3DLib/development/LH3DRender.h>
 #include <Lionhead/LH3DLib/development/LH3DTech.h>
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>
@@ -232,8 +233,10 @@
 // BW1W120 00558db0 BW1M119 null
 void OldTypeWarning(const char* message);
 
-char*    GameOSFile::RevisionPrefix = "$Revisio";
-char*    GameOSFile::RevisionSuffix = "n: 183 $";
+#ifndef GAME_OS_FILE_REVISION
+char* GameOSFile::RevisionPrefix = "$Revisio";
+char* GameOSFile::RevisionSuffix = "n: 183 $";
+#endif
 char*    GameOSFile::AutoSaveFilename = "20.sav";
 uint32_t GameOSFile::AutoSaveInterval = 6000;
 uint32_t GameOSFile::LastAutoSaveTurn;
@@ -325,14 +328,8 @@ GameOSFile::GameOSFile()
 
 GameOSFile::~GameOSFile()
 {
-	SaveLoadPtrList.DeleteAll();
-	LHLinkedNode<GameThing*>* node;
-	while ((node = GameThingList.GetStart()) != NULL)
-	{
-		GameThing* thing = node->payload;
-		GameThingList.Remove(thing);
-		delete thing;
-	}
+	DeleteSaveLoadPtrs();
+	GameThingList.DeleteAll();
 }
 
 void ResetCameraIfNecessary()
@@ -371,17 +368,25 @@ bool32_t GameOSFile::SaveAllGame(char* filename)
 	file.Write(&attempts, sizeof(attempts), NULL);
 	file.SaveLoadPtrList.Add(NEW(340) GSaveLoadPtr(GGame::g_game));
 
+#ifdef GAME_OS_FILE_REVISION
+	uint32_t length = strlen(GAME_OS_FILE_REVISION) + 1;
+#else
 	char revision[256];
 	revision[0] = '\0';
 	strcat(revision, RevisionPrefix);
 	strcat(revision, RevisionSuffix);
 	uint32_t length = strlen(revision) + 1;
+#endif
 	if (WriteEnabled)
 	{
 		file.WriteIt(length);
 		for (uint32_t i = 0; i < length; ++i)
 		{
+#ifdef GAME_OS_FILE_REVISION
+			file.WriteIt(GAME_OS_FILE_REVISION[i]);
+#else
 			file.WriteIt(revision[i]);
+#endif
 			if (!WriteEnabled)
 			{
 				break;
@@ -1486,6 +1491,7 @@ void GameOSFile::ResolveAllLoads()
 		GameThingList.Remove(node->payload, false);
 	}
 
+#ifndef VERSION_BW1W100
 	LHLinkedNode<Creature*>* creatureNode = Creature::CreatureList.GetStart();
 	while (creatureNode)
 	{
@@ -1497,11 +1503,10 @@ void GameOSFile::ResolveAllLoads()
 		}
 		creatureNode = next;
 	}
-#ifndef VERSION_BW1W100
 	GGame::g_game->script_creature_curse.ResolveLoad(GGame::g_game->players[GGame::g_game->PlayerIndex].creature.Get());
 #endif
 
-	SaveLoadPtrList.DeleteAll();
+	DeleteSaveLoadPtrs();
 	GameThingList.DeleteAll();
 }
 
@@ -1954,7 +1959,11 @@ void GameOSFile::WriteSafe(TownDesire& value)
 
 void GameOSFile::WriteInfo(const GBaseInfo* info)
 {
+#ifdef VERSION_BW1WCI
+	unsigned long index = info ? info->GetInfoID() : -1;
+#else
 	unsigned long index = info->GetInfoID();
+#endif
 	WriteIt(index);
 }
 
@@ -1991,9 +2000,17 @@ bool32_t GameOSFile::AutoLoad()
 bool32_t GameOSFile::AutoSave(bool32_t force)
 {
 	if ((!GGame::g_game->help_system->WideScreen || !GGame::g_game->help_system->WideScreenControl) &&
-	    !GGame::g_game->IsMultiplayerGame() && GGame::g_game->LandNumber != GAME_LAND_NUMBER_PLAYGROUND &&
+	    !GGame::g_game->IsMultiplayerGame() &&
+#ifdef VERSION_BW1WCI
+	    GGame::g_game->GetCamera() && GGame::g_game->GetCamera()->GetCurrentMode()->CanSaveGameInThisMode() &&
+#endif
+	    GGame::g_game->LandNumber != GAME_LAND_NUMBER_PLAYGROUND &&
 	    ((GGame::g_game->data.GameTurn - LastAutoSaveTurn > AutoSaveInterval &&
-	      !(GGame::g_game->GameFlags & GAME_FLAG_PAUSED)) ||
+	      !(GGame::g_game->GameFlags & GAME_FLAG_PAUSED)
+#ifdef VERSION_BW1WCI
+	      && !LH3DFade::g_color.a
+#endif
+	      ) ||
 	     force))
 	{
 		LastAutoSaveTurn = GGame::g_game->data.GameTurn;
@@ -2005,7 +2022,12 @@ bool32_t GameOSFile::AutoSave(bool32_t force)
 		{
 			slot = 0;
 		}
+#ifdef VERSION_BW1WCI
+		SaveGameRoom::InstantSaveGame(slot % (SAVE_GAME_ROOM_NEXT_LAND_SLOT - SAVE_GAME_ROOM_VORTEX_SLOT + 1) +
+		                              SAVE_GAME_ROOM_VORTEX_SLOT);
+#else
 		SaveGameRoom::InstantSaveGame(slot % SAVE_GAME_ROOM_CIRCLE_SLOT_COUNT + SAVE_GAME_ROOM_FIRST_CIRCLE_SLOT);
+#endif
 		++slot;
 		LHNetSetCurrentProfileUlong(key, slot);
 		return true;
@@ -2042,5 +2064,38 @@ bool32_t GameOSFile::IsAutoSaveValid()
 		}
 	}
 	file.Close();
+#ifdef GAME_OS_FILE_REVISION
+	if (strcmp(GAME_OS_FILE_REVISION, revision) != 0)
+	{
+		return false;
+	}
+#endif
 	return true;
+}
+
+void GameOSFile::ReadAutoSaveRevision()
+{
+	GameOSFile file;
+	LoadCount = 0;
+	char filename[MAX_PATH];
+	GGame::g_game->path_creator.GetAutoSavePath(filename);
+	sprintf(filename, "%s\\%s", filename, AutoSaveFilename);
+	if (file.Open(filename, LH_FILE_READ_ONLY) != LH_FILE_RESULT_OK)
+	{
+		return;
+	}
+	uint32_t attempts;
+	file.Read(&attempts, sizeof(attempts), NULL);
+	LoadCount = 0;
+	file.Reading = true;
+	char revision[256];
+	if (ReadEnabled)
+	{
+		uint32_t length;
+		file.ReadIt(length);
+		for (uint32_t i = 0; i < length; ++i)
+		{
+			file.ReadIt(revision[i]);
+		}
+	}
 }
