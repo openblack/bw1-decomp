@@ -102,6 +102,8 @@ struct LHText : LHSpriteList
 	int StringHeight(char* start, char* end);
 	// BW1W120 007e3e00 BW1M119 0115e180 (LHCombined Release)
 	int WordWidth(char* text);
+	// BW1W120 null BW1M119 0115f160 (LHCombined Release)
+	int WordWidth(wchar_t* text);
 	// BW1W120 007e3e60 BW1M119 0115dfe0 (LHCombined Release)
 	int DrawActualTextSprites(long x, long y, char* start, char* end, unsigned long extraSpacing);
 	// BW1W120 007e41b0 BW1M119 0115dee0 (LHCombined Release)
