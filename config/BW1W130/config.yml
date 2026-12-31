@@ -3752,6 +3752,15 @@ add_relocations:
     type: x86_abs32
     target: '_?corners@?BA@??DrawLightMap@LH3DMesh@@QAIHPAUSubMeshDrawData@@HHHH_N@Z@4PAULHPoint@@A'
     addend: 0x64
+# LH3DObject's environment map loops compare their cursors with the ends of the two arrays.
+  - source: 0x008105BC
+    type: x86_abs32
+    target: '_g_env_map_names'
+    addend: 0x10
+  - source: 0x0081103B
+    type: x86_abs32
+    target: '?g_env_mat_info@LH3DObject@@2PAULH3DEnvMatInfo@@A'
+    addend: 0x1800
 # LH3DTech's front-facing tests: the triangle's g_cache_t_points entries (dtk leaves the lea displacement
 # unrelocated).
   - source: 0x0081FB5C
