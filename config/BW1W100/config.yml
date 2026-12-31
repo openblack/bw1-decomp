@@ -2920,6 +2920,10 @@ add_relocations:
   - source: 0x008D52A0
     type: x86_abs32
     target: '??_EWorldRoomCamera@@UAEPAXI@Z'
+# PSysSounds' constructor folds onto HTMLParser's.
+  - source: 0x0066F4A6
+    type: x86_rel32
+    target: '??0PSysSounds@@QAE@XZ'
 # PuzzleGame::ProcessTheSius: dtk leaves the cases of its byte-indexed switch unanalysed and their operands unrelocated.
   - source: 0x006773AD
     type: x86_abs32

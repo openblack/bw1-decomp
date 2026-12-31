@@ -242,49 +242,12 @@ template <class T> inline T& GJCircularArray<T>::Entry(long index) const
 
 template <class T> inline void GJDoubleLinkList<T>::InsertIntoList(T* item)
 {
-	item->Next = First;
-	item->Previous = NULL;
+	GJListNext(item) = First;
+	GJListPrevious(item) = NULL;
 	if (First)
 	{
-		First->Previous = item;
+		GJListPrevious(First) = item;
 	}
 	First = item;
 	Count++;
-}
-
-template <class T> inline void GJDoubleLinkList<T>::RemoveFromList(T* item)
-{
-	if (item->Previous)
-	{
-		item->Previous->Next = item->Next;
-	}
-	else
-	{
-		First = item->Next;
-	}
-	if (item->Next)
-	{
-		item->Next->Previous = item->Previous;
-	}
-	Count--;
-	item->Next = NULL;
-	item->Previous = NULL;
-}
-
-template <class T> inline T* GJDoubleLinkList<T>::FindUsingAddress(const T* item) const
-{
-	for (T* entry = First; entry != NULL; entry = entry->Next)
-	{
-		if (item == entry)
-		{
-			return entry;
-		}
-	}
-	return NULL;
-}
-
-template <class T> inline void GJDoubleLinkList<T>::DeleteFromList(T* item)
-{
-	RemoveFromList(item);
-	delete item;
 }
