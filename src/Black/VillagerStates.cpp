@@ -24,17 +24,24 @@
 #include "Player.h"          /* For GPlayer::GetTempFirstInterfaceStatus */
 #include "Creature.h"
 #include "CreaturePhysical.h" /* For CreaturePhysical::ObjectCarried */
-#include "Game3DObject.h"
+#include "FireEffect.h"
 #include "Game.h"
+#include "Game3DObject.h"
+#include "GameOSFile.h"
 #include "GameThing.h"
 #include "GraveYard.h"
+#include "Interface.h"
 #include "VillagerInfo.h"
 #include "MapCoords.h"
 #include "MultiMapFixed.h"
 #include "Object.h"
+#include "Pot.h"
 #include "Rand.h"
 #include "Reaction.h"
 #include "ReactionInfo.h"
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+#include "SpecialVillagerInfo.h"
+#endif
 #include "StoragePit.h"
 #include "Town.h"
 #include "Utils.h"
@@ -86,7 +93,7 @@ bool32_t Villager::ArrivesAtStoragePitForDropOff()
 		if (GetTown() != NULL)
 		{
 			MapCoords storePos;
-			Object*   pot = (Object*)GetTown()->GetTemporaryResourceStorePotOrPos(Pos, storePos, resourceHeld);
+			Pot*      pot = (Pot*)GetTown()->GetTemporaryResourceStorePotOrPos(Pos, storePos, resourceHeld);
 			if (pot != NULL)
 			{
 				if (AreWeThere(storePos, 0.0f))
@@ -162,7 +169,7 @@ bool32_t Villager::ArrivesAtStoragePitForResource(RESOURCE_TYPE resource_type, u
 		if (GetTown() != NULL)
 		{
 			MapCoords storePos;
-			Object*   pot = (Object*)GetTown()->GetTemporaryResourceStorePotOrPos(Pos, storePos, resource_type);
+			Pot*      pot = (Pot*)GetTown()->GetTemporaryResourceStorePotOrPos(Pos, storePos, resource_type);
 			if (pot != NULL)
 			{
 				LHPoint edgePos = pot->GetNearestEdgeOfObject(this);
@@ -511,10 +518,10 @@ bool32_t Villager::Dying()
 
 bool32_t Villager::Dead()
 {
-	if (this->Object::fire_effect.Get() != NULL)
+	if (GetFireEffect() != NULL)
 	{
-		this->Object::fire_effect->ToBeDeleted(false);
-		this->Object::fire_effect = NULL;
+		Object::fire_effect.Get()->ToBeDeleted(false);
+		Object::fire_effect.Clear();
 	}
 	// BW1W120 00dcb164 BW1M119 016d4f1c
 	static LH3DMesh* villagerSkeletonMesh = LH3DMesh::GetPackedMesh(VILLAGER_SKELETON_MESH);

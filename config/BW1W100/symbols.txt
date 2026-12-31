@@ -42510,7 +42510,6 @@ _Record = .data:0x00B47330; // type:object size:0x84 scope:local
 ??_C@_0CM@MELI@C?3?2dev?2black?2VillagerReactionToC@ = .data:0x00B4744C; // type:object size:0x2C scope:global data:string
 ??_C@_0CA@KNDB@C?3?2dev?2black?2VillagerScript?4cpp?$AA@ = .data:0x00B47478; // type:object size:0x20 scope:global data:string
 ??_R0?AVGVillagerStateTableInfo@@@8 = .data:0x00B47498; // type:object size:0x26
-lbl_00B474BE = .data:0x00B474BE; // type:object size:0x22
 ??_C@_0CA@GMDN@C?3?2dev?2black?2VillagerStates?4cpp?$AA@ = .data:0x00B474C0; // type:object size:0x20 scope:global data:string comdat
 ??_R0?AVGVirtualInfluence@@@8 = .data:0x00B474E0; // type:object size:0x20
 ??_C@_0BP@JMG@C?3?2dev?2black?2ViscousLiquid?4cpp?$AA@ = .data:0x00B47500; // type:object size:0x1F scope:global data:string comdat
