@@ -48,6 +48,9 @@
 
 #define FRAGMENT_GAME_RAND(line) ((int)(GAME_RAND(line, 2 * FRAGMENT_RANDOM_RANGE + 1) - FRAGMENT_RANDOM_RANGE))
 
+// BW1W120 00dcb180 BW1M119 null
+static uint32_t UnusedStatic = 0;
+
 bool FragMesh::GetRandomSurfacePos(LHPoint* pos, float (*rand_func)(float))
 {
 	if (NumPrimitives == 0)

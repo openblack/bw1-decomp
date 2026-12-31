@@ -56503,6 +56503,7 @@ _SecondsPerYear = .data:0x00DCB168; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00DCB170; // type:object size:0x4 scope:local
 _OneOverLogHalf = .data:0x00DCB178; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00DCB17C; // type:object size:0x4 scope:local
+_UnusedStatic = .data:0x00DCB180; // type:object size:0x4 scope:local
 _OneOverLogHalf = .data:0x00DCB184; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00DCB188; // type:object size:0x4 scope:local
 _$S_00DCB190 = .data:0x00DCB190; // type:object size:0x1 scope:local
