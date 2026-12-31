@@ -820,6 +820,12 @@
 0x005B74EB call_rel32 0x004017F9  # HandStatePlayAnim
 0x005B779B call_rel32 0x004017F9  # HandStateTotem
 0x005B7DCB call_rel32 0x004017F9  # HandStateTug
+0x005C2E2A call_indirect 0x008A939C  # HelpDudeControl
+0x005C311B call_rel32 0x004017F9  # HelpDudeControl
+0x005C329A call_indirect 0x008A912C  # HelpDudeControl
+0x005C391A call_indirect 0x008A9054  # HelpDudeControl
+0x005C39DB call_rel32 0x004017F9  # HelpDudeControl
+0x005C3A1A call_indirect 0x008A90B0  # HelpDudeControl
 0x005C405A call_indirect 0x008A903C  # HelpDudeLipSync
 0x005C419B call_rel32 0x004017F9  # HelpDudeLipSync
 0x005C426B call_rel32 0x004017F9  # HelpDudeLipSync

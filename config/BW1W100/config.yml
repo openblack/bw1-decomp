@@ -1335,7 +1335,26 @@ add_relocations:
     target: '?ApplyLipSync@HelpDude@@QAEHMH@Z'
     addend: 0x19C
 
-# HelpDudeControl: references from code no function symbol covers.
+# HelpDudeControl::Init constructs both advisers. The three empty constructors fold into Object::GetPtr.
+  - source: 0x00584D68
+    type: x86_rel32
+    target: '??0HelpDudeTrail@@QAE@XZ'
+  - source: 0x00584DA3
+    type: x86_abs32
+    target: '??0DudeInterest@@QAE@XZ'
+  - source: 0x00584DBE
+    type: x86_rel32
+    target: '??0Zoomer3d@@QAE@XZ'
+  - source: 0x00584E11
+    type: x86_rel32
+    target: '??0HelpDudeTrail@@QAE@XZ'
+  - source: 0x00584E4C
+    type: x86_abs32
+    target: '??0DudeInterest@@QAE@XZ'
+  - source: 0x00584E67
+    type: x86_rel32
+    target: '??0Zoomer3d@@QAE@XZ'
+# HelpDudeControl::DoDrawTrail reads the frame time.
   - source: 0x00585A66
     type: x86_abs32
     target: '?g_delta_time@LH3DTech@@2HA'

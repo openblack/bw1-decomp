@@ -10931,6 +10931,7 @@ _$E_005B6BD0 = .text:0x005B6BD0; // type:function size:0x67 scope:local
 ??0HelpDudeEmotion@@QAE@XZ = .text:0x005BDC70; // type:function size:0x45 scope:global comdat
 ?Get3DSoundPos@HelpDude@@UAEHPAULHPoint@@@Z = .text:0x005BDCC0; // type:function size:0x22 scope:global comdat
 ??_GHelpDude@@UAEPAXI@Z = .text:0x005BDCF0; // type:function size:0x3E scope:global comdat
+??_ELocalBase@@UAEPAXI@Z = .text:0x005BDD30; // type:label scope:global alias
 ??_GLocalBase@@UAEPAXI@Z = .text:0x005BDD30; // type:function size:0x20 scope:global comdat
 ??0HelpDudeSparkle@@QAE@XZ = .text:0x005BDD50; // type:function size:0x3 scope:global
 ?Load@HelpDude@@QAEXPAVLHFile@@PAVLH_AudioSystem@@@Z = .text:0x005BDD60; // type:function size:0x3C8 scope:global
