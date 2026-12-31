@@ -43,21 +43,24 @@ void CameraModeFree::Update()
 	GCamera::GetHeadingAndPitchFromPoints(focus, pos, &heading, &pitch);
 
 	LHPoint dir = focus - pos;
-	dir.FastNormalizeInline();
 	LHPoint up(0.0f, 1.0f, 0.0f);
+	dir.FastNormalizeInline();
 	LHPoint side;
 	side.CrossProduct(up, dir);
 	side.FastNormalizeInline();
 	up.CrossProduct(dir, side);
 	up.FastNormalizeInline();
 
-	float dt = (int)LH3DTech::g_delta_time * 0.001f;
+	float dt = LH3DTech::g_delta_time * 0.001f;
 	Speed *= exp(dt * -5.0f);
-	LHCoord mouse = LHSys.mouse.Pos();
-	if (GGame::g_game->MyInterface()->HandState.hand_state == HAND_STATE_GRIP_LANDSCAPE)
+	LHCoord  mouse = LHSys.mouse.Pos();
+	bool32_t grabbing = GGame::g_game->MyInterface()->GetHandState() == HAND_STATE_GRIP_LANDSCAPE;
+	float    mouseX = (float)mouse.x / LHSys.screen.width - 0.5f;
+	float    mouseY = (float)mouse.y / LHSys.screen.height - 0.5f;
+	if (grabbing)
 	{
-		heading += ((float)mouse.x / LHSys.screen.width - 0.5f) * dt * 1.1f;
-		pitch -= ((float)mouse.y / LHSys.screen.height - 0.5f) * dt * 1.1f;
+		heading += mouseX * dt * 1.1f;
+		pitch -= mouseY * dt * 1.1f;
 		Speed += dt;
 	}
 
@@ -68,20 +71,19 @@ void CameraModeFree::Update()
 	if (KeyModifiers & LH_MOD_CTRL)
 	{
 		LHPoint delta = side * (float)KeyMoveX - up * (float)KeyMoveY;
-		delta.Mul(0.05f);
+		delta *= 0.05f;
 		pos += delta;
 		focus += delta;
 	}
 	else if (KeyModifiers & LH_MOD_SHIFT)
 	{
 		heading -= KeyMoveX * -PI_F / LHSys.screen.width;
-		float newPitch = pitch - KeyMoveY * CameraFollowKeySpeed;
-		pitch = newPitch > -3.0f ? (newPitch < 3.0f ? newPitch : 3.0f) : -3.0f;
+		pitch = CLAMPED(pitch - KeyMoveY * CameraFollowKeySpeed, -3.0f, 3.0f);
 	}
 	else
 	{
 		LHPoint delta = side * (float)KeyMoveX - dir * (float)KeyMoveY;
-		delta.Mul(0.05f);
+		delta *= 0.05f;
 		pos += delta;
 		focus += delta;
 	}
@@ -97,7 +99,7 @@ void CameraModeFree::Update()
 
 void CameraModeFree::ProcessKeyMovement(uint16_t key)
 {
-	float speed = (int)LH3DTech::g_delta_time * 0.001f;
+	float speed = LH3DTech::g_delta_time * 0.001f;
 	KeyMoveX = 0;
 	KeyMoveY = 0;
 	KeyModifiers = key;

@@ -316,9 +316,13 @@ Object* MapCell::FindTypeOnMap(OBJECT_TYPE type, Object* object) const
 			return FirstObjectFixed ? FirstObjectFixed : FirstObjectMobile;
 		}
 		Object* next = object->GetMapChild(*this);
-		if (next == NULL && DoesObjectTypeCountAsFixed(object->info->type))
+		if (next == NULL)
 		{
-			return FirstObjectMobile;
+			OBJECT_TYPE objectType = object->info->type;
+			if (DoesObjectTypeCountAsFixed(objectType))
+			{
+				return FirstObjectMobile;
+			}
 		}
 		return next;
 	}
@@ -422,11 +426,11 @@ void MapCell::ShowMapCell(LH3DColor* colour)
 	LH3DColor col = colour ? *colour : LH3DColor(0xff, 0xff, 0xff, 0xff);
 	LHPoint   p0(GetX() * MetresPerMapCell, 0.0f, GetZ() * MetresPerMapCell);
 	LHPoint   p1 = p0;
-	p1.x += MetresPerMapCell;
-	LHPoint p2 = p1;
-	p2.z += MetresPerMapCell;
-	LHPoint p3 = p2;
-	p3.x = p0.x;
+	p1.Add(MetresPerMapCell, 0.0f, 0.0f);
+	LHPoint p2 = p0;
+	p2.Add(MetresPerMapCell, 0.0f, MetresPerMapCell);
+	LHPoint p3 = p0;
+	p3.Add(0.0f, 0.0f, MetresPerMapCell);
 	p0.y = LH3DIsland::GetAltitude(p0) + MAP_CELL_LINE_HEIGHT;
 	p1.y = LH3DIsland::GetAltitude(p1) + MAP_CELL_LINE_HEIGHT;
 	p2.y = LH3DIsland::GetAltitude(p2) + MAP_CELL_LINE_HEIGHT;
