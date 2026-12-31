@@ -10,7 +10,8 @@
 #include <Lionhead/LHLib/ver5.0/LHLinkedList.h>     /* For class LHLinkedList */
 #include <re_common.h>                              /* For bool32_t */
 
-#include "EditorIcon.h" /* For class EditorIconShow */
+#include "EditorIcon.h"                     /* For class EditorIconShow */
+#include <Lionhead/LHLib/ver5.0/LHSystem.h> /* For LHSystem::GetDraw */
 
 #define EDITOR_ICON_GRAPH_MARGIN       2
 #define EDITOR_ICON_GRAPH_TITLE_HEIGHT 18
@@ -101,6 +102,14 @@ public:
 	float GetX(uint32_t column);
 	// BW1W120 00521df0 BW1M119 null
 	LH3DColor GetSeriesColor(uint32_t series, float value);
+
+	// Inliner IL size: 67
+	// BW1W120 inlined BW1M119 null
+	void DrawBox16(LHRegion region, LHPixel16 color, unsigned long style)
+	{
+		LHSystem::GetDraw().Box16(region.start.x, region.start.y, region.end.x, region.end.y, color, style);
+	}
+
 	// BW1W120 00521f80 BW1M119 null
 	void DrawLine(unsigned long x1, unsigned long y1, unsigned long x2, unsigned long y2, LHPixel16& color);
 	// BW1W120 inlined BW1M119 null

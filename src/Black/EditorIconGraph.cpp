@@ -87,13 +87,11 @@ void EditorIconGraph::DrawGraph(bool32_t parent_active)
 	LHPixel16 background;
 	background.Set(GetInactiveColor()->GetR(), GetInactiveColor()->GetG(), GetInactiveColor()->GetB());
 	LHRegion region = *GetRegion();
-	LHSystem::GetDraw().Box16(region.start.x, region.start.y, region.end.x, region.end.y, background,
-	                          LH_DRAW_STYLE_SOLID | LH_DRAW_STYLE_FILL);
+	DrawBox16(region, background, LH_DRAW_STYLE_SOLID | LH_DRAW_STYLE_FILL);
 	LHPixel16 foreground;
 	foreground.Set(GetActiveColor()->GetR(), GetActiveColor()->GetG(), GetActiveColor()->GetB());
 	region.Set((int)GraphLeft(), (int)GraphTop(), (int)GraphWidth(), (int)GraphHeight());
-	LHSystem::GetDraw().Box16(region.start.x, region.start.y, region.end.x, region.end.y, foreground,
-	                          LH_DRAW_STYLE_SOLID | LH_DRAW_STYLE_FILL);
+	DrawBox16(region, foreground, LH_DRAW_STYLE_SOLID | LH_DRAW_STYLE_FILL);
 	if (HasMarker && MarkerValue >= MinValue && MarkerValue < MaxValue)
 	{
 		LH3DColor& color = Colors[EDITOR_ICON_GRAPH_COLOR_MARKER];
@@ -321,7 +319,3 @@ void EditorIconGraph::DrawLine(unsigned long x1, unsigned long y1, unsigned long
 			pixel;
 	}
 }
-
-#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-#include <string> /* For the std::ctype<unsigned short>::id guard */
-#endif
