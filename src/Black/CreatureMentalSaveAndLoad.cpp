@@ -1,6 +1,7 @@
 #include "CreatureMindVersion.h"
 #include "GameTimeConstants.h"
 #include "ColourConstants.h" /* For White */
+#include "HalfLifeConstants.h"
 
 #include <stdio.h>   /* For sprintf */
 #include <string.h>  /* For strcpy, wcscpy, wcslen */
@@ -72,8 +73,6 @@
 static unsigned long SavedCreatureType;
 #endif
 
-#include "HalfLifeConstants.h"
-
 // BW1W120 008d0598 BW1M119 016d47f8
 const uint32_t CreatureSaveVersion = CREATURE_MIND_VERSION_CURRENT;
 
@@ -84,19 +83,19 @@ bool32_t Creature::Save(GameOSFile& file)
 		file.WriteIt((uint32_t&)CreatureSaveVersion);
 		uint32_t insideCitadel = GGame::g_game->ViewMode == GAME_VIEW_MODE_INSIDE_CITADEL;
 		file.WriteIt(insideCitadel);
-		int                      index = 0;
-		LHLinkedNode<Creature*>* node;
-		for (node = CreatureList.GetStart(); node != NULL; node = node->next.Get())
+		int index = 0;
+		for (LHLinkedNode<Creature*>* node = CreatureList.GetStart();; node = node->next.Get())
 		{
+			if (node == NULL)
+			{
+				index = NO_SAVED_CREATURE;
+				break;
+			}
 			if (node->payload == this)
 			{
 				break;
 			}
 			index++;
-		}
-		if (node == NULL)
-		{
-			index = NO_SAVED_CREATURE;
 		}
 		uint8_t creatureIndex = index;
 		file.WriteIt(creatureIndex);
@@ -171,7 +170,7 @@ bool32_t Creature::Save(GameOSFile& file)
 		}
 #endif
 		file.WriteIt(alignment);
-		float timeScale = physical->TimeScale;
+		float timeScale = physical->GetTimeScale();
 		file.WriteIt(timeScale);
 		file.WriteIt(AutoScaleEnabled);
 		file.WriteIt(AutoScaleValue);
@@ -316,7 +315,7 @@ bool32_t Creature::Load(GameOSFile& file)
 {
 	if (Living::Load(file))
 	{
-		if (alignment == NULL)
+		if (GetAlignment() == NULL)
 		{
 			alignment = NEW(281) GAlignment();
 		}
@@ -324,36 +323,44 @@ bool32_t Creature::Load(GameOSFile& file)
 		file.ReadIt(MindSavedInsideCitadel);
 		file.ReadIt(SavedCreatureIndex);
 		file.ReadIt(SavedPlayerNumber);
-		GPlayer*          player = NULL;
-		GInterfaceStatus* status;
-		GInterface*       playerInterface;
+		GPlayer* player = NULL;
 		if (SavedPlayerNumber != NO_SAVED_PLAYER)
 		{
 			player = GGame::g_game->GetPlayer(SavedPlayerNumber);
 		}
-		if (!GGame::g_game->IsMultiplayerGame() && player == GGame::g_game->GetPlayer(0) &&
-		    (status = player->GetLeaderInterfaceStatus()) != NULL &&
-		    (playerInterface = status->GetInterface()) != NULL && playerInterface->player != NULL)
+		if (!GGame::g_game->IsMultiplayerGame() && player == GGame::g_game->GetPlayer(0))
 		{
-			char path[MAX_PATH];
-			sprintf(path, CREATURE_MIND_PATH "\\%s", playerInterface->player->UserFilename);
-			Archive        archive(path, LH_FILE_READ_ONLY);
-			uint32_t       length;
-			LH_FILE_RESULT result = archive.File.Length(&length);
-			if (archive.IsOpen() && result == LH_FILE_RESULT_OK && length > 0)
+			GInterfaceStatus* status = player->GetLeaderInterfaceStatus();
+			if (status != NULL)
 			{
-				unsigned long creatureType;
-				archive >> MindVersion;
-				archive >> creatureType;
-#ifdef VERSION_BW1WCI
-				if (MindVersion >= CREATURE_MIND_VERSION_BODY_FLAGS_HEADER)
+				GInterface* playerInterface = status->GetInterface();
+				if (playerInterface != NULL)
 				{
-					char bodyFlags;
-					archive >> bodyFlags;
-					CreaturePhysical::CreatingFemale = bodyFlags < 0;
-				}
+					LHPlayer* netPlayer = playerInterface->player;
+					if (netPlayer != NULL)
+					{
+						char path[MAX_PATH];
+						sprintf(path, CREATURE_MIND_PATH "\\%s", netPlayer->UserFilename);
+						Archive        archive(path, LH_FILE_READ_ONLY);
+						uint32_t       length;
+						LH_FILE_RESULT result = archive.File.Length(&length);
+						if (archive.IsOpen() && result == LH_FILE_RESULT_OK && length > 0)
+						{
+							unsigned long creatureType;
+							archive >> MindVersion;
+							archive >> creatureType;
+#ifdef VERSION_BW1WCI
+							if (MindVersion >= CREATURE_MIND_VERSION_BODY_FLAGS_HEADER)
+							{
+								char bodyFlags;
+								archive >> bodyFlags;
+								CreaturePhysical::CreatingFemale = bodyFlags < 0;
+							}
 #endif
-				info = &CreatureInfo::GetInfo()[creatureType];
+							info = &CreatureInfo::GetInfo()[creatureType];
+						}
+					}
+				}
 			}
 		}
 		Initialise(Pos, GetInfo(), player);
@@ -403,10 +410,10 @@ bool32_t Creature::Load(GameOSFile& file)
 		file.ReadIt(physical->Size);
 		float alignment;
 		file.ReadIt(alignment);
-		this->alignment->CrudeSet(alignment);
+		GetAlignment()->CrudeSet(alignment);
 		float timeScale;
 		file.ReadIt(timeScale);
-		physical->TimeScale = timeScale;
+		physical->SetTimeScale(timeScale);
 		file.ReadIt(AutoScaleEnabled);
 		file.ReadIt(AutoScaleValue);
 #ifdef VERSION_BW1WCI
@@ -468,9 +475,13 @@ bool32_t Creature::Load(GameOSFile& file)
 void Creature::ResolveLoad()
 {
 	GArena*  savedArena = arena;
-	GPlayer* player = SavedPlayerNumber != NO_SAVED_PLAYER ? GGame::g_game->GetPlayer(SavedPlayerNumber) : NULL;
-	char     path[0x100];
-	char     mindPath[MAX_PATH];
+	GPlayer* player = NULL;
+	if (SavedPlayerNumber != NO_SAVED_PLAYER)
+	{
+		player = GGame::g_game->GetPlayer(SavedPlayerNumber);
+	}
+	char path[0x100];
+	char mindPath[MAX_PATH];
 	GGame::g_game->path_creator.GetSaveGamePath(path);
 	sprintf(path, SAVE_SLOT_PATH, path, SaveGameRoom::CurrentSlot);
 	if (SaveGameRoom::CurrentSlot >= SAVE_GAME_ROOM_FIRST_CIRCLE_SLOT &&
@@ -530,10 +541,10 @@ void Creature::ResolveLoad()
 	{
 		for (unsigned long i = SubActionAgenda.CurrentSubAction; i < SubActionAgenda.NumSubActions; i++)
 		{
-			if (SubActionAgenda.SubActions[i].Belief != NULL)
+			CreatureSubAction& subAction = SubActionAgenda.SubActions[i];
+			if (subAction.Belief != NULL)
 			{
-				SubActionAgenda.SubActions[i].Belief =
-					mind->AddBeliefAboutObject(this, (GameThingWithPos*)SubActionAgenda.SubActions[i].Belief);
+				subAction.Belief = mind->AddBeliefAboutObject(this, (GameThingWithPos*)subAction.Belief);
 			}
 		}
 		CreaturePlan plan;
@@ -1379,7 +1390,7 @@ void CreaturePhysical::SaveBody(Archive& archive)
 #ifndef VERSION_BW1W100
 	if (creature->GetPlayer() == GGame::g_game->MyPlayer() && GGame::g_game->script->IsScriptRunning("CreatureCurse"))
 	{
-		height = GGame::g_game->script->GetGlobalVariableValue("OriginalSizeOfMyCreature") / CREATURE_SIZE_TO_HEIGHT;
+		height = GGame::g_game->script->GetGlobalVariableValue("OriginalSizeOfMyCreature") * CREATURE_HEIGHT_TO_SIZE;
 		strength = GGame::g_game->script->GetGlobalVariableValue("OriginalStrengthOfMyCreature");
 	}
 #endif

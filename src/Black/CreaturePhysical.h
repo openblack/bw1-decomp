@@ -122,6 +122,10 @@ public:
 
 	// BW1W120 inlined BW1M119 011e3230
 	float GetStrength() { return strength; }
+	// BW1W120 inlined BW1M119 inlined
+	float GetTimeScale() { return TimeScale; }
+	// BW1W120 inlined BW1M119 inlined
+	void SetTimeScale(float scale) { TimeScale = scale; }
 	// BW1W120 inlined BW1M119 01509280
 	float GetFatness() { return Fatness; }
 	// BW1W120 004e8e70 BW1M119 0126bf30
