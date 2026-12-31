@@ -226,8 +226,10 @@ WeatherInfo GClimate::ComputeWeather(const LHPoint& point, bool recalc)
 	WeatherInfo adj;
 	*(int64_t*)&adj = 0;
 	adj.Temperature += climate->Temp.GetActualTemp();
-	adj.WindX += climate->Wind.GetX();
-	adj.WindZ += climate->Wind.GetZ();
+	float windX = climate->Wind.X;
+	float windZ = climate->Wind.Z;
+	adj.WindX += windX;
+	adj.WindZ += windZ;
 	WeatherInfo local;
 	*(int64_t*)&local = 0;
 	GClimate* other = NULL;
@@ -252,8 +254,8 @@ WeatherInfo GClimate::ComputeWeather(const LHPoint& point, bool recalc)
 				? 1.0f
 				: 1.0f - (sqrtf(distSquared) - other->InnerRadius) / (other->OuterRadius - other->InnerRadius);
 		local.Temperature = other->Temp.GetActualTemp();
-		local.WindX = other->Wind.GetX();
-		local.WindZ = other->Wind.GetZ();
+		local.WindX = other->Wind.X;
+		local.WindZ = other->Wind.Z;
 		float clamped = CLAMPED(weight, 0.0f, 1.0f);
 		adj.Temperature += local.Temperature * clamped;
 		adj.WindX += local.WindX * clamped;
@@ -555,14 +557,21 @@ void GClimate::SaveClimate(LHOSFile& file, const MapCoords& origin)
 	sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_WEATHER_CLIMATE), Id, infoType,
 	        coords.ConvertToText(coordText), InnerRadius, OuterRadius);
 	file.Write(text, strlen(text), NULL);
-	sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_WEATHER_CLIMATE_RAIN), Id, Rain.Rain,
-	        Rain.GetTurnsSinceRain(), Rain.GetTurnsRaining(), Rain.GetRaining());
+	uint8_t raining = Rain.Raining;
+	long    turnsRaining = Rain.TurnsRaining;
+	long    turnsSinceRain = Rain.TurnsSinceRain;
+	float   rain = Rain.Rain;
+	sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_WEATHER_CLIMATE_RAIN), Id, rain,
+	        turnsSinceRain, turnsRaining, raining);
 	file.Write(text, strlen(text), NULL);
 	sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_WEATHER_CLIMATE_TEMP), Id,
 	        Temp.GetActualTemp(), Temp.GetGoalTemp());
 	file.Write(text, strlen(text), NULL);
-	sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_WEATHER_CLIMATE_WIND), Id, Wind.GetX(),
-	        Wind.GetZ(), Wind.GetAngle());
+	float angle = Wind.Angle;
+	float windZ = Wind.Z;
+	float windX = Wind.X;
+	sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_CREATE_WEATHER_CLIMATE_WIND), Id, windX, windZ,
+	        angle);
 	file.Write(text, strlen(text), NULL);
 	for (LH3DStorm* storm = Storms.FindNext(NULL); storm != NULL; storm = Storms.FindNext(storm))
 	{
