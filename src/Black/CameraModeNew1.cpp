@@ -243,29 +243,28 @@ void CameraModeNew1Controller::Update(float dt, bool search_clear)
 			FocusMoving = true;
 		}
 	}
-	if (search_clear && !IsPositionValid(Origin))
+	LHPoint& origin = Origin;
+	if (search_clear && !IsPositionValid(origin))
 	{
-		for (int i = 0; i < 400; i++)
+		for (int i = 0; i < CAMERA_NEW1_SEARCH_DIRECTIONS * CAMERA_NEW1_SEARCH_STEPS; i++)
 		{
-			float   angle = (i / 50) * QUARTER_PI_F + Heading.Current;
-			float   radius = (i % 50) * 20;
+			float   angle = (i / CAMERA_NEW1_SEARCH_STEPS) * (TWO_PI / CAMERA_NEW1_SEARCH_DIRECTIONS) + Heading.Current;
+			float   radius = (i % CAMERA_NEW1_SEARCH_STEPS) * CAMERA_NEW1_SEARCH_STEP_DISTANCE;
 			LHPoint offset(cos(angle) * radius, 0.0f, sin(angle) * radius);
-			if (IsPositionValid(Origin + offset))
+			if (IsPositionValid(origin + offset))
 			{
-				Origin.Add(offset);
+				origin.Add(offset);
 				FocusSmoother.Reset(Focus + offset);
 				break;
 			}
 		}
 	}
 
-	LHPoint  previousOrigin(Origin);
-	LHPoint& origin = Origin;
-	LHCoord  mousePos = LHSys.mouse.EffectivePos;
-	LHSys.mouse.UpdateDeltaPos();
-	LHCoord delta;
-	delta.x = -LHSys.mouse.AccumDelta.x;
-	delta.y = -LHSys.mouse.AccumDelta.y;
+	LHPoint previousOrigin(origin);
+	LHCoord mousePos = LHSys.mouse.EffectivePos;
+	LHCoord delta = LHSys.mouse.DeltaPos();
+	delta.x = -delta.x;
+	delta.y = -delta.y;
 	LHSys.mouse.ClearDeltaPos();
 	LHPoint  hitPoint;
 	bool32_t hit = LH3DIsland::RayCastFrom2DPoint(mousePos, &hitPoint.x, &hitPoint.z, false, 0.0f);
