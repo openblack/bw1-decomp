@@ -410,7 +410,7 @@ uint32_t Villager::FootballWatchMatchAnimation()
 	{
 		switch (GetFootball()->PlayState)
 		{
-		case Football::FOOTBALL_STATES_3:
+		case Football::FOOTBALL_STATES_SCORED:
 			switch (GAME_RAND(539, 3))
 			{
 			case 0:
@@ -420,7 +420,7 @@ uint32_t Villager::FootballWatchMatchAnimation()
 			case 2:
 				return ANM_P_CROWD_WON_2;
 			}
-		case Football::FOOTBALL_STATES_2:
+		case Football::FOOTBALL_STATES_PAUSED:
 			return ANM_P_CROWD_UNIMPRESSED_1;
 		default:
 			switch (GAME_RAND(552, 3))

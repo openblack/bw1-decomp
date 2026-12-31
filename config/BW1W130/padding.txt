@@ -2865,7 +2865,13 @@
 0x00536DA4 copy_run 0x00536D54  # FootBall
 0x00536F0B call_rel32 0x00403C49  # FootBall
 0x00536F63 padding_bytes ab5f5eb8010000005b59c20400  # FootballProcess
+0x00536F8B call_rel32 0x00403C49  # FootballProcess
 0x005378E5 padding_bytes c7050813d500ffffffffc3  # FootballProcess
+0x00537969 copy_run 0x005378E5  # FootballProcess
+0x005379F5 jmp_run 0x00537969  # FootballProcess
+0x00537A21 copy_run 0x005379F5  # FootballProcess
+0x00537A51 jmp_run 0x00537A21  # FootballProcess
+0x00537BE6 copy_run 0x00537A51  # FootballProcess
 0x00537D52 padding_bytes 85db75c15f5e5d5b83e986feffff  # FootballProcess
 0x00537DAB call_rel32 0x00403C49  # Footpath
 0x00537DD5 jmp_run 0x00537DAB  # Footpath

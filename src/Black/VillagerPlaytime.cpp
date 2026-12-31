@@ -84,11 +84,11 @@ bool32_t Villager::FootballWatchMatch()
 	if (ball == NULL)
 		return DecideWhatToDo();
 	Football::FOOTBALL_STATES playState = football->PlayState;
-	if (playState == Football::FOOTBALL_STATES_0)
+	if (playState == Football::FOOTBALL_STATES_WAITING_FOR_PLAYERS)
 		return LookAtObject(football, LIVING_LOOK_AT_SPEED_NORMAL);
 	if (playState == Football::FOOTBALL_STATES_IN_PLAY)
 		return LookAtObject(ball, LIVING_LOOK_AT_SPEED_NORMAL);
-	if (playState == Football::FOOTBALL_STATES_4)
+	if (playState == Football::FOOTBALL_STATES_ENDED)
 	{
 		Flags &= ~0x80;
 		if (DecideWhatToDo() != 1)

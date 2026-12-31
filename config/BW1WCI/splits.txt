@@ -1229,8 +1229,8 @@ Black/FootballProcess.cpp:
 	.text       start:0x00548B20 end:0x00549940
 	.rdata      start:0x0090E22C end:0x0090E238
 	.CRT$XCU    start:0x00A36618 end:0x00A36620 align:4
-	.data       start:0x00C5AAF8 end:0x00C5AC68
-	.bss        start:0x00D4A388 end:0x00D4A398
+	.data       start:0x00C5AAF8 end:0x00C5AC63
+	.bss        start:0x00D4A388 end:0x00D4A394
 
 Black/Footpath.cpp:
 	.text       start:0x00549940 end:0x0054E590

@@ -54,7 +54,6 @@ enum FOOTBALL_SUBSTATES_GOALIE
 #define FOOTBALL_ATTACKERS_PER_ROW  5
 #define FOOTBALL_DEFENDERS_PER_ROW  3
 #define FOOTBALL_SUB_STATE_TURNS    20
-#define FOOTBALL_PLAY_STATE_SECONDS 15.0f
 #define FOOTBALL_ATTACKER_ROW_WIDTH 0.8f
 #define FOOTBALL_DEFENDER_ROW_WIDTH 0.5f
 #define FOOTBALL_ATTACKER_LINE      0.33f
@@ -64,6 +63,14 @@ enum FOOTBALL_SUBSTATES_GOALIE
 #define FOOTBALL_TEAM_SIZE          5
 #define FOOTBALL_MIN_PLAYER_AGE     15
 #define FOOTBALL_DESIRE_TURNS       1800
+
+#define FOOTBALL_DEBUG_CATEGORY         4
+#define FOOTBALL_MAX_BALL_DISTANCE      100.0f
+#define FOOTBALL_MAX_HELD_BALL_DISTANCE 80.0f
+#define FOOTBALL_KICK_OFF_WAIT_SECONDS  30.0f
+#define FOOTBALL_ABANDON_SECONDS        180.0f
+#define FOOTBALL_MEXICAN_WAVE_TURNS     0x100
+#define FOOTBALL_GOAL_CELEBRATION_TURNS 70
 
 enum FOOTBALL_PLAYERS_STATUS
 {
@@ -91,19 +98,20 @@ class Villager;
 class Football : public Abode
 {
 public:
-	enum FOOTBALL_STATES // fabricated enumerator names
+	enum FOOTBALL_STATES
 	{
-		FOOTBALL_STATES_0 = 0x0,
+		FOOTBALL_STATES_WAITING_FOR_PLAYERS = 0x0,
 		FOOTBALL_STATES_IN_PLAY = 0x1,
-		FOOTBALL_STATES_2 = 0x2,
-		FOOTBALL_STATES_3 = 0x3,
-		FOOTBALL_STATES_4 = 0x4,
+		FOOTBALL_STATES_PAUSED = 0x2,
+		FOOTBALL_STATES_SCORED = 0x3,
+		FOOTBALL_STATES_ENDED = 0x4,
+		_FOOTBALL_STATES_COUNT = 0x5
 	};
 
 	GameThing*           SavedThing;
 	Villager*            Players[10];
 	GameThing*           Spectators[20];
-	GameThing*           field_0x140;
+	GameThing*           TrackedThing;
 	LHListNode<Football> next;
 	uint32_t             field_0x148;
 	LH3DMapCoords        MeshPoints[12];
@@ -288,6 +296,20 @@ public:
 	void AssignTeamMembersTasks(LHLinkedList<Villager*>& team);
 	// BW1W120 005347a0 BW1M119 012c1ac0
 	void AssignTeamMembersSubTasks(LHLinkedList<Villager*>& team);
+	// Inliner IL size: 83
+	// BW1W120 inlined BW1M119 inlined
+	static int GetIndexInList(LHLinkedList<Villager*>& list, Villager* villager)
+	{
+		int index = 0;
+		for (LHLinkedNode<Villager*>* node = list.GetStart(); node != NULL; node = node->next.Get(), index++)
+		{
+			if (node->payload == villager)
+			{
+				return index;
+			}
+		}
+		return -1;
+	}
 	// BW1W120 005347c0 BW1M119 012c19c0
 	int GetHowCloseToBallIndex(Villager* villager);
 	// BW1W120 00534820 BW1M119 012c18f0
@@ -296,6 +318,10 @@ public:
 	void SetPlayState(FOOTBALL_STATES state);
 	// BW1W120 005348b0 BW1M119 null
 	LHLinkedList<Villager*>& GetTeam(Villager* villager);
+#if !defined(VERSION_BW1W100)
+	// BW1W120 005348e0 BW1M119 null
+	LHLinkedList<Villager*>& GetOpposingTeam(Villager* villager);
+#endif
 	// BW1W120 00534910 BW1M119 012c1620
 	void SortList(LHLinkedList<Villager*>& list, unsigned long side);
 	// BW1W120 00534aa0 BW1M119 012c1240

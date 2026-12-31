@@ -79,7 +79,7 @@ Football::Football(const MapCoords& coords, const GAbodeInfo* info, Town* town, 
 {
 	SetToZero();
 	Functional = 0;
-	PlayState = FOOTBALL_STATES_0;
+	PlayState = FOOTBALL_STATES_WAITING_FOR_PLAYERS;
 	BallChaser = NULL;
 	GoalTimer = 0;
 	PlayStateTimer = 0;
@@ -143,7 +143,7 @@ void Football::MakeFunctional()
 	{
 		GetTown()->FootballPitch = this;
 		Functional = 1;
-		PlayState = FOOTBALL_STATES_0;
+		PlayState = FOOTBALL_STATES_WAITING_FOR_PLAYERS;
 		if (GetBall() == NULL || GetBall()->IsAvailable() != true)
 		{
 			CreateBall();
@@ -350,7 +350,7 @@ bool Football::InteractsWithPhysicsObjects()
 
 void Football::GoalHasBeenScored(int side)
 {
-	PlayState = FOOTBALL_STATES_3;
+	PlayState = FOOTBALL_STATES_SCORED;
 	GoalTimer = 0;
 	ScoringSide = side;
 	for (LHLinkedNode<Villager*>* home = HomeTeam.GetStart(); home != NULL; home = home->next.Get())
@@ -478,7 +478,7 @@ void Football::SetToZero()
 	AvailableToVillagers = true;
 	HomeScore = 0;
 	AwayScore = 0;
-	field_0x140 = NULL;
+	TrackedThing = NULL;
 	field_0x1e0 = 0;
 	field_0x1e4 = 0;
 	MatchTicks = 0;
@@ -586,7 +586,7 @@ void Football::StopFootballGame()
 									GetTown()->GetInfo()->FootballMatchDuration)),
 	        2.0f);
 	GetTown()->belief.AddToBelief(GetPlayer(), multiplier * played, this, true, GUIDANCE_ALIGNMENT_GOOD);
-	PlayState = FOOTBALL_STATES_0;
+	PlayState = FOOTBALL_STATES_WAITING_FOR_PLAYERS;
 	SetToZero();
 }
 
@@ -929,7 +929,7 @@ bool32_t Villager::IsPlayingFootballAndMySideHasJustScored(Creature* creature)
 	if (IsPlayingFootball(creature))
 	{
 		Football* football = GetFootball();
-		if (football != NULL && football->PlayState == Football::FOOTBALL_STATES_3 &&
+		if (football != NULL && football->PlayState == Football::FOOTBALL_STATES_SCORED &&
 		    football->ScoringSide == creature->IsOnHomeTeam())
 		{
 			return true;
@@ -943,7 +943,7 @@ bool32_t Villager::IsPlayingFootballAndOtherSideHasJustScored(Creature* creature
 	if (IsPlayingFootball(creature))
 	{
 		Football* football = GetFootball();
-		if (football != NULL && football->PlayState == Football::FOOTBALL_STATES_3)
+		if (football != NULL && football->PlayState == Football::FOOTBALL_STATES_SCORED)
 		{
 			bool32_t onHomeTeam = creature->IsOnHomeTeam();
 			if (football->ScoringSide == !onHomeTeam)
@@ -1041,7 +1041,7 @@ bool32_t Football::Save(GameOSFile& file)
 		file.WritePtr(SavedThing);
 		file.WritePtrArray((GameThing**)Players, 10);
 		file.WritePtrArray((GameThing**)Spectators, 20);
-		file.WritePtr(field_0x140);
+		file.WritePtr(TrackedThing);
 		for (int i = 0; i < 12; i++)
 		{
 			file.WriteIt(MeshPoints[i]);
@@ -1086,7 +1086,7 @@ bool32_t Football::Load(GameOSFile& file)
 		file.ReadPtr((GameThing**)&SavedThing);
 		file.ReadPtrArray((GameThing**)Players);
 		file.ReadPtrArray((GameThing**)Spectators);
-		file.ReadPtr((GameThing**)&field_0x140);
+		file.ReadPtr((GameThing**)&TrackedThing);
 		for (int i = 0; i < 12; i++)
 		{
 			file.ReadIt(MeshPoints[i]);
