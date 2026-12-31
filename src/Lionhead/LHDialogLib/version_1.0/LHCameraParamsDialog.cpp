@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+
 #include "LHDialogLib.h"
 #include "LHCameraParamsDialog.h"
 
@@ -11,6 +12,7 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
+/////////////////////////////////////////////////////////////////////////////
 // CLHCameraParamsDialog dialog
 
 CLHCameraParamsDialog::CLHCameraParamsDialog(CWnd* parent /*=NULL*/) : CDialog(CLHCameraParamsDialog::IDD, parent)
@@ -18,6 +20,7 @@ CLHCameraParamsDialog::CLHCameraParamsDialog(CWnd* parent /*=NULL*/) : CDialog(C
 	//{{AFX_DATA_INIT(CLHCameraParamsDialog)
 	// NOTE: the ClassWizard will add member initialization here
 	//}}AFX_DATA_INIT
+
 	SavePressed = FALSE;
 	LoadPressed = FALSE;
 	ResetPressed = FALSE;
@@ -32,13 +35,19 @@ void CLHCameraParamsDialog::DoDataExchange(CDataExchange* exchange)
 }
 
 BEGIN_MESSAGE_MAP(CLHCameraParamsDialog, CDialog)
+
 //{{AFX_MSG_MAP(CLHCameraParamsDialog)
 ON_BN_CLICKED(IDC_SAVE, OnSave)
 ON_BN_CLICKED(IDC_LOAD, OnLoad)
 ON_BN_CLICKED(IDC_RESET, OnReset)
+
 ON_WM_CLOSE()
 //}}AFX_MSG_MAP
+
 END_MESSAGE_MAP()
+
+/////////////////////////////////////////////////////////////////////////////
+// CLHCameraParamsDialog message handlers
 
 void CLHCameraParamsDialog::InitParam(int index, char* name, int value)
 {
