@@ -1,6 +1,7 @@
 #include "LH3DP3.h"
 
 #include "LH3DBoundingBox.h" /* For LH3DBoundingBox */
+#include "LH3DColor.h"       /* For LH3DColor */
 #include "LH3DIsland.h"      /* For LH3DIsland, LandBlock */
 #include "LH3DLandscape.h"   /* For LH3DLandscape */
 #include "LH3DMaterial.h"    /* For LH3DMaterial */
@@ -3234,9 +3235,9 @@ LH3DTexture* LH3DMaterial::GetTexture()
 
 unsigned long LH3DMaterial::ModulateColor(LH3DColor modulate)
 {
-	uint8_t alpha = (color.a * modulate.a) / 255;
-	uint8_t red = (color.r * modulate.r) / 255;
-	uint8_t green = (color.g * modulate.g) / 255;
-	uint8_t blue = (color.b * modulate.b) / 255;
-	return LH3DColor(red, green, blue, alpha).GetColor();
+	uint8_t alpha = (color.a * modulate.a) / LH3D_COLOR_CHANNEL_MAX;
+	uint8_t red = (color.r * modulate.r) / LH3D_COLOR_CHANNEL_MAX;
+	uint8_t green = (color.g * modulate.g) / LH3D_COLOR_CHANNEL_MAX;
+	uint8_t blue = (color.b * modulate.b) / LH3D_COLOR_CHANNEL_MAX;
+	return RGBA_MAKE(red, green, blue, alpha);
 }
