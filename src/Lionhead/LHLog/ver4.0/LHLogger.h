@@ -37,6 +37,14 @@ enum LH_LOG_LOCAL_ERROR
 
 class LH_LOG_API LHLogger
 {
+private:
+	// BW1W120 100037c0 BW1M119 null
+	void Construct();
+	// BW1W120 10003510 BW1M119 null
+	bool32_t VCreateLogText(LHSPrintf* output, char* library, char* file, unsigned long line, char* format, char* args);
+	// BW1W120 100033d0 BW1M119 null
+	static void SetLocalError(char* file, unsigned long line, unsigned long error);
+
 public:
 	// BW1W120 10001080 BW1M119 null
 	LHLogger()
@@ -78,18 +86,6 @@ public:
 		Level = level;
 	}
 
-	// BW1W120 10002d80 BW1M119 null
-	void RawLogT(char* text);
-	// BW1W120 100010e0 BW1M119 null
-	static void RawLogS(char* text)
-	{
-		LHLogger* logger = FindLHLogger("", 0);
-		if (logger != NULL)
-		{
-			logger->RawLogT(text);
-		}
-	}
-
 	// BW1W120 10003750 BW1M119 null
 	void LogT(char* library, char* file, unsigned long line, char* format, char* args);
 	// BW1W120 100039c0 BW1M119 null
@@ -112,6 +108,18 @@ public:
 	// BW1W120 10003a00 BW1M119 null
 	static bool32_t LogErrorCodeS(char* library, char* file, unsigned long line, LHErrorCode* codes, unsigned long code,
 	                              ...);
+
+	// BW1W120 10002d80 BW1M119 null
+	void RawLogT(char* text);
+	// BW1W120 100010e0 BW1M119 null
+	static void RawLogS(char* text)
+	{
+		LHLogger* logger = FindLHLogger("", 0);
+		if (logger != NULL)
+		{
+			logger->RawLogT(text);
+		}
+	}
 
 	// BW1W120 10002f50 BW1M119 null
 	static LH_LOG_LEVEL GetLevel();
@@ -137,13 +145,6 @@ public:
 	static void* DLLHModule;
 
 private:
-	// BW1W120 100037c0 BW1M119 null
-	void Construct();
-	// BW1W120 10003510 BW1M119 null
-	bool32_t VCreateLogText(LHSPrintf* output, char* library, char* file, unsigned long line, char* format, char* args);
-	// BW1W120 100033d0 BW1M119 null
-	static void SetLocalError(char* file, unsigned long line, unsigned long error);
-
 	// BW1W120 100279c8 BW1M119 null
 	static LHTimer* LogTime;
 	// BW1W120 100279d0 BW1M119 null
