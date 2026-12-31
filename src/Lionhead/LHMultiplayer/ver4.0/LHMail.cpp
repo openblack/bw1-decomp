@@ -1,4 +1,5 @@
 #define LH_MULTIPLAYER_EXPORTS
+#include "LHNetUser.h"
 #include "LHMail.h"
 
 #include <stdio.h>
@@ -7,7 +8,6 @@
 #include <time.h>
 
 #include <Lionhead/LHLog/ver4.0/LHRegistry.h>
-#include "LHNetUser.h"
 #include "LHNetUtils.h"
 
 enum

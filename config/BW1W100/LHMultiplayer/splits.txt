@@ -103,8 +103,8 @@ Lionhead/LHMultiplayer/ver4.0/LHMail.cpp:
 	.rdata      start:0x10050688 end:0x100506E8
 	.xdata$x    start:0x10052D08 end:0x10052E18
 	.CRT$XCU    start:0x1006103C end:0x10061040 align:4
-	.data       start:0x1006180C end:0x10061B60
-	.bss        start:0x10069024 end:0x100690C8
+	.data       start:0x1006180C end:0x10061B5E
+	.bss        start:0x10069024 end:0x100690C4
 
 Lionhead/LHMultiplayer/ver4.0/LHMessageServer.cpp:
 	.text       start:0x10013AB0 end:0x10015970
