@@ -15,17 +15,13 @@
 #include "GameTimeConstants.h"
 #include "TimerConstants.h"
 
-#include <math.h> /* For cos, fmod, log */
+#include <math.h> /* For cos, fmod */
 
 #include <Lionhead/LH3DLib/development/LHPoint.h> /* For struct LHPoint */
-
-static LHPoint ZeroPoint(0.0f, 0.0f, 0.0f);
-
+#include "ZeroPointConstants.h"
 #include "FootpathFinder.h"
 #include "MagicEffectInfo.h"
-
-static float OneOverLogHalf = 1.0f / (float)log(0.5);
-
+#include "HalfLifeConstants.h"
 #include "PlannedWorshipSite.h"
 #include "WorshipSite.h"
 

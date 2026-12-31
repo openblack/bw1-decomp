@@ -5,16 +5,12 @@
 
 #include "ColourConstants.h" /* For White */
 
-#include <math.h> /* For log */
+#include <math.h> /* For cos, fabs, fmod, fmodf, sin */
 
 #include <Lionhead/LH3DLib/development/LHPoint.h> /* For struct LHPoint */
 #include "Creed.h"
-
-// BW1W120 00cc62fc BW1M119 016d4534
-static float OneOverLogHalf = 1.0f / (float)log(0.5);
-
-// BW1W120 00cc62f0 BW1M119 01a0adc4
-static LHPoint ZeroPoint(0.0f, 0.0f, 0.0f);
+#include "HalfLifeConstants.h"
+#include "ZeroPointConstants.h"
 
 // UV size of one texel of a 256x256 texture.
 // BW1W120 008d86cc BW1M119 015fb1d0

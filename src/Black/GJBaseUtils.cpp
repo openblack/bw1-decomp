@@ -35,8 +35,7 @@ void GestureSystemPacketData::SetCastPosition(const MapCoords& coords)
 	GLandscape::ConvertMapCoordToLandscapePoint(coords, Position);
 }
 
-// BW1W120 00d06540 BW1M119 016d493c
-static float OneOverLogHalf = 1.0f / (float)log(0.5);
+#include "HalfLifeConstants.h"
 
 // BW1W120 0057c9d0 BW1M119 null
 long FloorToLong(float value);

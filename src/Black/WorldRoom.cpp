@@ -4,7 +4,7 @@
 #include "ControlHand.h"
 #endif
 
-#include <math.h>    /* For cos, log, sin */
+#include <math.h>    /* For sin */
 #include <string.h>  /* For _stricmp, strcpy */
 #include <windows.h> /* For GetTickCount */
 
@@ -52,9 +52,7 @@
 #include "ColourConstants.h"   /* For White */
 
 #include "MapCoordsMeters.h" /* For MapCoords::MapMetersX */
-
-// BW1W120 00e3a15c BW1M119 016d4f3c
-static float OneOnLogHalf = 1.0f / static_cast<float>(log(0.5));
+#include "HalfLifeConstants.h"
 
 #define NUM_SCROLL_SQUEAKS (LH_SAMPLE_G_SCROLLSQUEAK_06 - LH_SAMPLE_G_SCROLLSQUEAK_01 + 1)
 
