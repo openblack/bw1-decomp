@@ -317,6 +317,11 @@ bool32_t GInterfaceStatus::RemoveFromHands(Object* object)
 	return false;
 }
 
+static inline bool32_t IsHandInInfluence(const MapCoords& hand_pos, GPlayer* player)
+{
+	return Influence::CalculatePlayerInfluence(hand_pos, player, 0, INFL_CALC_TYPE_DEFAULT, true) > 0.0f;
+}
+
 void GInterfaceStatus::Process()
 {
 	ProcessHandInfo();
@@ -326,23 +331,9 @@ void GInterfaceStatus::Process()
 	if (ObjectInteract)
 	{
 		MultiPickupTicks++;
-		bool32_t canInteract = false;
-		if (ObjectInteract->IsAvailable() == true)
-		{
-			canInteract = true;
-			if (!ObjectInteract->IsCreature())
-			{
-				GPlayer*  player = GetPlayer();
-				MapCoords coords(GetHandPos());
-				canInteract =
-					Influence::CalculatePlayerInfluence(coords, player, 0, INFL_CALC_TYPE_DEFAULT, true) > 0.0f;
-			}
-			if (canInteract && ObjectInteract->ProcessInInteract(this) != true)
-			{
-				canInteract = false;
-			}
-		}
-		if (!canInteract)
+		if (ObjectInteract->IsAvailable() != true ||
+		    (!ObjectInteract->IsCreature() && !IsHandInInfluence(MapCoords(GetHandPos()), GetPlayer())) ||
+		    ObjectInteract->ProcessInInteract(this) != true)
 		{
 			ObjectInteract = NULL;
 			MultiPickupTicks = 0;
