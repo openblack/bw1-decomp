@@ -1,18 +1,12 @@
 #include <Lionhead/LH3DLib/development/RPlan.h>
 
-void(__cdecl* RPlan::BlockingObjectsFunction)(int owner_id, int object_id);
-
 #include <Lionhead/LH3DLib/development/RPHolder.h>
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
 #include <Lionhead/LH3DLib/development/RPAvoid.h>
 #include <Lionhead/LH3DLib/development/Route.h>
 
-#define RPLAN_POS_EPSILON          0.001f
-#define RPLAN_MAX_IMPROVE_DEPTH    2
-#define RPLAN_MAX_IMPROVE_TURNS    16
-#define RPLAN_MAX_IMPROVE_ATTEMPTS 4
-
 int RPlan::BlockingObjectsOwnerID;
+void(__cdecl* RPlan::BlockingObjectsFunction)(int owner_id, int object_id) = NULL;
 
 RPlan::RPlan()
 {
@@ -130,7 +124,7 @@ void RPlan::SetDest(const Point2D& dest, float end_clearance, float arrive_dista
 		if (DestAvoid != ROUTE_NODE_NO_AVOID)
 		{
 			RPAvoid* destAvoid = &Holder->AvoidArray[DestAvoid];
-			if ((Start - DestArcEnd) * (destAvoid->Centre - DestArcEnd) / destAvoid->Radius < RPLAN_POS_EPSILON)
+			if ((Start - DestArcEnd) * (destAvoid->Centre - DestArcEnd) / destAvoid->Radius < RPHOLDER_EPSILON)
 			{
 				State = RPLAN_STATE_NO_ROUTE;
 				return;
@@ -233,10 +227,10 @@ bool32_t RPlan::CheckPos(const Point2D& pos, float length, float max_length)
 	{
 		return true;
 	}
-	float minX = pos.x - RPLAN_POS_EPSILON;
-	float maxX = pos.x + RPLAN_POS_EPSILON;
-	float minY = pos.y - RPLAN_POS_EPSILON;
-	float maxY = pos.y + RPLAN_POS_EPSILON;
+	float minX = pos.x - RPHOLDER_EPSILON;
+	float maxX = pos.x + RPHOLDER_EPSILON;
+	float minY = pos.y - RPHOLDER_EPSILON;
+	float maxY = pos.y + RPHOLDER_EPSILON;
 	for (VisitBlock* block = VisitBlocks; block != NULL; block = block->Next)
 	{
 		RoutePosItem* item = block->Items;
@@ -276,7 +270,7 @@ void RPlan::GameTurnUpdate(int depth)
 	{
 		NumRoutes++;
 		float length = route->Tail->Length + route->Tail->End.GetRange(Dest);
-		if (length < BestLength - RPLAN_POS_EPSILON)
+		if (length < BestLength - RPHOLDER_EPSILON)
 		{
 			BestLength = length;
 			CurrentRoute = route;
@@ -314,7 +308,7 @@ void RPlan::GameTurnUpdate(int depth)
 			float    reach = destAvoid->Radius + avoid->Radius;
 			float    dx = avoid->Centre.x - destAvoid->Centre.x;
 			float    dy = avoid->Centre.y - destAvoid->Centre.y;
-			if (dx * dx + dy * dy < reach * reach + RPLAN_POS_EPSILON)
+			if (Point2D(dx, dy).GetNormSq() < reach * reach + RPHOLDER_EPSILON)
 			{
 				RemoveRoute(CurrentRoute, true);
 				return;
@@ -322,7 +316,7 @@ void RPlan::GameTurnUpdate(int depth)
 		}
 		if (Holder->WorkOutSidePoints(tail->Avoid, tail->Side, sidePoint, DestAvoid, DestSide, target))
 		{
-			if ((avoid->Centre - tail->End) * (target - tail->End) / avoid->Radius < RPLAN_POS_EPSILON)
+			if ((avoid->Centre - tail->End) * (target - tail->End) / avoid->Radius < RPHOLDER_EPSILON)
 			{
 				RemoveRoute(CurrentRoute, true);
 				return;
@@ -373,7 +367,7 @@ void RPlan::GameTurnUpdate(int depth)
 		if (DestAvoid != ROUTE_NODE_NO_AVOID)
 		{
 			RPAvoid* destAvoid = &Holder->AvoidArray[DestAvoid];
-			if ((sidePoint - DestArcEnd) * (destAvoid->Centre - DestArcEnd) / destAvoid->Radius < RPLAN_POS_EPSILON)
+			if ((sidePoint - DestArcEnd) * (destAvoid->Centre - DestArcEnd) / destAvoid->Radius < RPHOLDER_EPSILON)
 			{
 				RemoveRoute(CurrentRoute, true);
 				return;
@@ -414,7 +408,7 @@ void RPlan::GameTurnUpdate(int depth)
 	float    reach = objectAvoid->Radius + avoid->Radius;
 	float    dx = avoid->Centre.x - objectAvoid->Centre.x;
 	float    dy = avoid->Centre.y - objectAvoid->Centre.y;
-	if (dx * dx + dy * dy < reach * reach)
+	if (Point2D(dx, dy).GetNormSq() < reach * reach)
 	{
 		CurrentRoute->Improved = tail->OnStartObject;
 		tail->Next = new RouteNode(tail, true, tail->End, sidePoint, ROUTE_NODE_NO_AVOID, ROUTE_NODE_SIDE_NONE);
@@ -495,7 +489,7 @@ bool32_t RPlan::PathIsClear(const Point2D& from, const Point2D& to)
 	{
 		Point2D offset = avoid->Centre - from;
 		float   side = perp.DotProduct(&offset);
-		if (side > RPLAN_POS_EPSILON - avoid->Radius && side < avoid->Radius - RPLAN_POS_EPSILON)
+		if (side > RPHOLDER_EPSILON - avoid->Radius && side < avoid->Radius - RPHOLDER_EPSILON)
 		{
 			float along = offset * dir;
 			if (along > 0.0f && length + avoid->Radius > along)
@@ -509,7 +503,7 @@ bool32_t RPlan::PathIsClear(const Point2D& from, const Point2D& to)
 				if (disc >= 0.0f)
 				{
 					float t = ((float)sqrt(disc) + b) * -0.5f;
-					if (t > -RPLAN_POS_EPSILON && t < length - RPLAN_POS_EPSILON)
+					if (t > -RPHOLDER_EPSILON && t < length - RPHOLDER_EPSILON)
 					{
 						return false;
 					}
@@ -837,12 +831,6 @@ void RPlan::ImproveRoute(Route* route, int depth)
 		start = NULL;
 	}
 	route->Improved = true;
-}
-
-inline void RoutePosItem::Init(const Point2D& pos, float length)
-{
-	Pos = pos;
-	Length = length;
 }
 
 void RPlan::AddVisit(const Point2D& pos, float length)
