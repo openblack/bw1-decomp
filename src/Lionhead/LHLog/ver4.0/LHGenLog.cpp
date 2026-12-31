@@ -98,6 +98,13 @@ inline
 	return Text;
 }
 
+int UNICODE_sprintf(wchar_t* output, wchar_t* format, ...)
+{
+	va_list args;
+	va_start(args, format);
+	return UNICODE_vsprintf(output, format, args);
+}
+
 int UNICODE_vsprintf(wchar_t* output, wchar_t* format, char* args)
 {
 	int count = 0;
@@ -207,13 +214,6 @@ void LHSPrintfW::SetString(wchar_t* format, ...)
 	va_list args;
 	va_start(args, format);
 	UNICODE_vsprintf(Text, format, args);
-}
-
-int UNICODE_sprintf(wchar_t* output, wchar_t* format, ...)
-{
-	va_list args;
-	va_start(args, format);
-	return UNICODE_vsprintf(output, format, args);
 }
 
 void LHSPrintfW::VSetString(wchar_t* format, char* args)
@@ -741,6 +741,18 @@ void LHLogger::ClearError()
 	}
 }
 
+static void __special_debug_thread(void* data)
+{
+	LHThreadDetails* details = (LHThreadDetails*)data;
+	LHLogger*        logger = new LHLogger;
+	logger->SetThreadDetails(details->Name, GetCurrentThreadId());
+	TlsSetValue(LHLogger::TlsIndex, logger);
+	details->Proc(details->Argument);
+	delete logger;
+	free(details->Name);
+	free(details);
+}
+
 unsigned long _lhbeginthread(char* name, void(__cdecl* proc)(void*), uint32_t stack_size, void* argument, long priority)
 {
 	LHThreadDetails* details = (LHThreadDetails*)malloc(sizeof(LHThreadDetails));
@@ -760,16 +772,4 @@ unsigned long _lhbeginthread(char* name, void(__cdecl* proc)(void*), uint32_t st
 		LH_LOG_WIN32_ERROR(678);
 	}
 	return thread;
-}
-
-static void __special_debug_thread(void* data)
-{
-	LHThreadDetails* details = (LHThreadDetails*)data;
-	LHLogger*        logger = new LHLogger;
-	logger->SetThreadDetails(details->Name, GetCurrentThreadId());
-	TlsSetValue(LHLogger::TlsIndex, logger);
-	details->Proc(details->Argument);
-	delete logger;
-	free(details->Name);
-	free(details);
 }

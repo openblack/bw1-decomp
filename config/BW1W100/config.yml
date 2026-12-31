@@ -6236,6 +6236,12 @@ modules:
   name: LHLog
   symbols: config/BW1W100/LHLog/symbols.txt
   splits: config/BW1W100/LHLog/splits.txt
+  add_relocations:
+  # SetLocalError stops its search at LocalErrors[LH_LOG_MAX_ERROR_CODES], far past the table.
+    - source: 0x10002E30
+      type: x86_abs32
+      target: _LocalErrors
+      addend: 0x1F40
 
 - object: LHMultiplayerR.dll
   hash: ef08506f38ea430b9c8348e0f9d44385964ff4d6

@@ -12,15 +12,11 @@
 // Avoid exposing windows.h macros to game headers.
 extern "C" __declspec(dllimport) unsigned long __stdcall GetTickCount(void);
 
-inline bool32_t LHTimer::Running()
+inline void LHTimer::Reset(uint32_t value)
 {
-	return SpeedUpFactor != 0.0f;
-}
-
-inline void LHTimer::Start()
-{
-	SpeedUpFactor = 0.00001f;
-	SetSpeedUpFactor(SpeedUpFactor2);
+	TickCount = GetTickCount();
+	ElapsedTime = value;
+	Stop();
 }
 
 inline void LHTimer::Stop()
@@ -32,10 +28,21 @@ inline void LHTimer::Stop()
 	}
 }
 
+inline void LHTimer::Start()
+{
+	SpeedUpFactor = 0.00001f;
+	SetSpeedUpFactor(SpeedUpFactor2);
+}
+
 inline int LHTimer::MSeconds()
 {
 	unsigned long ticks = GetTickCount() - TickCount;
 	return ticks * SpeedUpFactor + ElapsedTime;
+}
+
+inline bool32_t LHTimer::Running()
+{
+	return SpeedUpFactor != 0.0f;
 }
 
 inline float LHTimer::GetSpeedUpFactor()
@@ -55,13 +62,6 @@ inline void LHTimer::SetSpeedUpFactor(float factor)
 	{
 		SpeedUpFactor2 = factor;
 	}
-}
-
-inline void LHTimer::Reset(uint32_t value)
-{
-	TickCount = GetTickCount();
-	ElapsedTime = value;
-	Stop();
 }
 
 inline void LHTimer::Restart(uint32_t value)
