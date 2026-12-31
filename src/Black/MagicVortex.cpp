@@ -793,7 +793,7 @@ void LandscapeVortex::SetToZero()
 
 GMobileStaticInfo* LandscapeVortex::GetMobileStaticInfo()
 {
-	return &GMobileStaticInfo::Infos[MOBILE_STATIC_INFO_VORTEX];
+	return &GMobileStaticInfo::GetInfo()[MOBILE_STATIC_INFO_VORTEX];
 }
 
 bool32_t LandscapeVortex::ValidForPlaceInHand(GInterfaceStatus* status)

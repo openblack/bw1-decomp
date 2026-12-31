@@ -2232,6 +2232,37 @@ add_relocations:
     type: x86_abs32
     target: '?StateCheckSum@LivingAction@@2IA'
 
+# The destructor walks back from the end of GVortexInfo::Infos.
+  - source: 0x00615437
+    type: x86_abs32
+    target: '?Infos@GVortexInfo@@2PAV1@A'
+    addend: 0xC0
+# LandscapeVortexOut::DoPostObjectCreateThings passes RTTI to dynamic_cast, the source path to NEW and the flock definition to Flock.
+  - source: 0x00616426
+    type: x86_abs32
+    target: '??_R0?AVVillager@@@8'
+  - source: 0x0061642B
+    type: x86_abs32
+    target: '??_R0?AVObject@@@8'
+  - source: 0x006164CD
+    type: x86_abs32
+    target: '??_R0?AVAnimal@@@8'
+  - source: 0x006164D2
+    type: x86_abs32
+    target: '??_R0?AVObject@@@8'
+  - source: 0x00616534
+    type: x86_abs32
+    target: '??_C@_0BN@KGO@C?3?2dev?2black?2MagicVortex?4cpp?$AA@'
+  - source: 0x00616559
+    type: x86_abs32
+    target: '?Definitions@GContainerInfo@@2PAV1@A'
+    addend: 0x3C
+  - source: 0x006165D0
+    type: x86_abs32
+    target: '??_R0?AVDove@@@8'
+  - source: 0x006165D5
+    type: x86_abs32
+    target: '??_R0?AVObject@@@8'
 # Map: references from code no function symbol covers.
   - source: 0x00619BB1
     type: x86_abs32
