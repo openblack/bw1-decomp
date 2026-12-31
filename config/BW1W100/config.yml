@@ -1168,6 +1168,19 @@ add_relocations:
   - source: 0x0052060E
     type: x86_rel32
     target: '_wcsicmp'
+# FrontEnd::JustDoABox constructs Plasma's point and colour arrays. Both constructors fold onto Object::GetPtr.
+  - source: 0x00518720
+    type: x86_abs32
+    target: '??0LHPoint@@QAE@XZ'
+  - source: 0x00518732
+    type: x86_abs32
+    target: '??0LH3DColor@@QAE@XZ'
+  - source: 0x0051874A
+    type: x86_abs32
+    target: '??0LHPoint@@QAE@XZ'
+  - source: 0x0051875F
+    type: x86_abs32
+    target: '??0LHPoint@@QAE@XZ'
 # frontend.cpp's std::wstring::_Copy exception list.
   - source: 0x0051913C
     type: x86_abs32
