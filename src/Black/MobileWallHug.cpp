@@ -13,19 +13,24 @@
 #include "GameOSFile.h"
 #include "MobileWallHugInfo.h"
 #include "Rand.h"
+#ifdef VERSION_BW1WCI
+#include "SubCollide.h"
+#endif
 #include "Utils.h"
 #include "Villager.h"
 #include "Field.h"
 #include "MultiMapFixed.h"
 #include "VillagerInfo.h"
-#include "CreatureAttitudeConstants.h" // rogue include needed for matching .rdata
+#include "CreatureAttitudeConstants.h"
 
 #include <Lionhead/LHLib/ver5.0/LHWin.h> /* For operator new(size_t, const char*, uint32_t) */
 
 #ifdef VERSION_BW1W100
 #undef ORIGINAL_LINE
-// 1.00 lacks the villager step rebuild in MoveToObjectPos, so its later lines sit 8 earlier.
 #define ORIGINAL_LINE(line) ((line) < 1080 ? (line) : (line) - 8)
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) < 1080 ? (line) : (line) < 1771 ? (line) - 6 : (line) - 4)
 #endif
 
 struct LinearSquareSweepStruct
@@ -74,14 +79,12 @@ inline MapCoords CircleHugInfo::GetObjCoords()
 	return coords;
 }
 
-// BW1W120 inlined BW1M119 013cde50
 inline void CircleHugStateInfoT::swapDirection(MobileWallHug& mwh)
 {
 	MapCoords pos = mwh.Pos;
 	pos.AddToWholeX(mwh.step.x * 3);
 	pos.AddToWholeZ(mwh.step.z * 3);
 	mwh.MoveMapObject(pos);
-	// The Mac shows the same swapped altitude/z arguments
 	mwh.step.Init(-mwh.step.x, -mwh.step.altitude, -mwh.step.z);
 	mwh.GameAngle = (mwh.GameAngle + 0x400) & 0x7ff;
 }
@@ -402,7 +405,6 @@ inline void EraseFromCircleHugSet(std::set<MobileWallHug*>& s, MobileWallHug* co
 	}
 }
 
-// BW1W120 0060a9f0 BW1M119 01029be0
 void CircleHugInfo::Reset(MobileWallHug* mwh)
 {
 	if (mwh != NULL)
@@ -421,7 +423,6 @@ void CircleHugInfo::Reset(MobileWallHug* mwh)
 	}
 }
 
-// BW1W120 0060aad0 BW1M119 010303f0
 void MobileWallHug::SetupMobileMoveToPos(const MapCoords& coords)
 {
 	goal = coords;
@@ -450,7 +451,6 @@ void MobileWallHug::SetupMobileMoveToPos(const MapCoords& coords)
 	SetMoveState(MOVE_TO_STATES_STEP_THROUGH);
 }
 
-// BW1W120 0060abc0 BW1M119 0101f330
 void MobileWallHug::SetupMobileMoveToPos(const MapCoords& coords, MOVE_TO_STATES move_to_state)
 {
 	goal = coords;
@@ -509,10 +509,14 @@ bool32_t MobileWallHug::AreWeThere(float extra_distance)
 
 bool32_t MobileWallHug::AreWeThere(const MapCoords& coords, float extra_distance)
 {
+#ifdef VERSION_BW1WCI
+	return Mobile::AreWeThere(coords, extra_distance);
+#else
 	float dx = (float)(Pos.WholeX() - coords.WholeX());
 	float dz = (float)(Pos.WholeZ() - coords.WholeZ());
 	float r = (float)speed + extra_distance;
 	return dx * dx + dz * dz < r * r;
+#endif
 }
 
 int MobileWallHug::MoveToObjectPos()
@@ -781,7 +785,6 @@ int MobileWallHug::MoveTo()
 	return result;
 }
 
-// BW1W120 0060bbc0 BW1M119 013cb950
 int MobileWallHug::SimpleMoveTo()
 {
 	int       result = 1;
@@ -935,7 +938,7 @@ void MobileWallHug::GetMovementDirection(LHPoint* direction)
 
 float MobileWallHug::GetSpeedInMetres() const
 {
-	return GUtils::ConvertWholeDistanceToMeters(speed);
+	return GUtils::ConvertWholeDistanceToMeters(GetSpeed());
 }
 
 void MobileWallHug::SetSpeedInMetres(float speed_in_metres, bool32_t scale_speed)
@@ -955,7 +958,7 @@ float MobileWallHug::GetDefaultSpeedInMetres()
 
 float MobileWallHug::GetSpeedInMetresPerSecond() const
 {
-	return GUtils::ConvertWholeDistanceToMeters(speed) * 10.0f;
+	return GUtils::ConvertWholeDistanceToMeters(GetSpeed()) * 10.0f;
 }
 
 void MobileWallHug::SetSpeedInMetresPerSecond(float speed)
@@ -1120,7 +1123,7 @@ bool32_t MobileWallHug::Load(GameOSFile& file)
 	return false;
 }
 
-// fabricated name. The step of a linear wall hug, measured from origin along the unit direction dir, against
+// The step of a linear wall hug, measured from origin along the unit direction dir, against
 // the collision circle of obj. t0 is only a lower bound on the distance at which the step enters the circle
 // until Resolve() works it out.
 struct IntersectIntervalLine
@@ -1185,6 +1188,15 @@ struct IntersectIntervalLine
 
 inline bool isValidForTravel(const MapCoords& coords)
 {
+#ifdef VERSION_BW1WCI
+	uint16_t x = coords.MapX();
+	uint16_t z = coords.MapZ();
+	if (!GGame::g_game->map.InBounds(x, z) || IsSlopeTOM(x, z) || LH3DIsland::IsWater(x, z) ||
+	    GGame::g_game->map.IsPositionBlocked(x, z))
+	{
+		return false;
+	}
+#else
 	if (!GGame::g_game->map.InBounds(coords.MapX(), coords.MapZ()))
 	{
 		return false;
@@ -1194,6 +1206,7 @@ inline bool isValidForTravel(const MapCoords& coords)
 	{
 		return false;
 	}
+#endif
 	return true;
 }
 
@@ -1241,6 +1254,10 @@ inline void ObjectCircleIterator::Init(int new_index, const MapCoords& coords)
 	MapCoords cell_coords = coords;
 	switch (new_index)
 	{
+#ifdef VERSION_BW1WCI
+	case OBJECT_CIRCLE_ITERATOR_DIRECTION_SAME:
+		break;
+#endif
 	case OBJECT_CIRCLE_ITERATOR_DIRECTION_RIGHT:
 		cell_coords.AddToMapX(1);
 		break;
@@ -1270,6 +1287,9 @@ inline void ObjectCircleIterator::Init(int new_index, const MapCoords& coords)
 		cell_coords.AddToMapX(1);
 		break;
 	case OBJECT_CIRCLE_ITERATOR_DIRECTION_NONE:
+#ifdef VERSION_BW1WCI
+	default:
+#endif
 		obj = NULL;
 		CollideObj = NULL;
 		return;
@@ -1466,14 +1486,12 @@ int MobileWallHug::MoveToCircleHug()
 	return MoveMapObject(next);
 }
 
-// BW1W120 0060da90 BW1M119 0104f670
 void MobileWallHug::SetGameAngle(uint16_t angle)
 {
 	GameAngle = angle;
 	Object::SetYAngle(GUtils::ConvertGameAngleTo3D(angle));
 }
 
-// BW1W120 0060dac0 BW1M119 013c98d0
 void MobileWallHug::SetYAngle(float angle)
 {
 	Object::SetYAngle(angle);
@@ -1485,7 +1503,6 @@ static Point2D g_CircleHugBlockPoint;
 // BW1W120 00d3eed1 BW1M119 01b3db08
 static bool g_CircleHugBlockPointValid;
 
-// BW1W120 0060db00 BW1M119 013c9820
 MobileWallHug::~MobileWallHug()
 {
 	circle_hug_info.Reset(this);
@@ -1705,7 +1722,6 @@ inline uint32_t MobileWallHug_InCircleStuff<clockwise>::MoveToCircleHugCircleSqu
 
 // 1.00 has no hug editor
 #if !defined(VERSION_BW1W100)
-// BW1W120 0060db30 BW1M119 null
 void EditorHug::PrssKey(LH_KEY key, uint16_t modifier)
 {
 	switch (key)
