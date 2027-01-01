@@ -24,12 +24,15 @@
 
 #define LH_KEYBOARD_CHAR_BUFFER_SIZE 16
 
-// Commands LHMSWindowProc leaves in LHSystem::LastCommand; menu commands use the values above these.
+#define LH_WM_USER_FIRST (WM_USER + 0x100)
+#define LH_WM_USER_END   (WM_USER + 0x200)
+
 enum LH_COMMAND
 {
 	LH_COMMAND_CREATED = 0x8001,
 	LH_COMMAND_MINIMISED = 0x8002,
 	LH_COMMAND_RESIZED = 0x8003,
+	LH_COMMAND_MOVED = 0x8004,
 	LH_COMMAND_ACTIVATED = 0x8008,
 };
 
@@ -37,7 +40,6 @@ struct LHKeyEvent
 {
 	LH_KEY  Key;
 	uint8_t Mod;
-	uint8_t _pad[3];
 };
 
 // BW1W120 00e8c118 BW1M119 01369178 (LHCombined Release)
@@ -52,7 +54,7 @@ struct LHKeyboard
 	uint8_t      ModifierFlags;
 	uint8_t      StringBuffer[0x1F];
 	LHKeyEvent   KeyEventRing[29];
-	uint8_t      _pad214[0x8];
+	uint8_t      field_0x214[0x8];
 	unsigned int RingRead;
 	unsigned int RingWrite;
 	unsigned int StringMax;
@@ -82,8 +84,7 @@ struct LHKeyboard
 	// BW1W120 007dcd30 BW1M119 0113ea90 (LHCombined Release)
 	int GetKeyValue(LH_KEY& key, unsigned char& mod);
 	// BW1W120 007dcda0 BW1M119 0113e9f0 (LHCombined Release)
-	int SetKeyValue();
-	// fabricated
+	void SetKeyValue();
 	// BW1W120 inlined BW1M119 inlined
 	void ClearKey() { CurrentKey = KB_NONE; }
 	// BW1W120 inlined BW1M119 0115fd60 (LHCombined Release)
@@ -189,20 +190,23 @@ struct TbIME
 };
 } // namespace slim
 
+#ifdef VERSION_BW1W130
+class CP5DLL;
+// BW1W130 00f061e0 BW1M119 null
+extern CP5DLL Glove;
+#endif
+
 struct LHSystem;
+
 // BW1W120 00e85040 BW1M119 01380f98 (LHCombined Release)
 extern LHSystem LHSys;
 
-#ifdef VERSION_BW1W130
-class CP5DLL;
-#endif
-
 struct LHSystem
 {
-	HINSTANCE  HInstance; /* 0x0  application instance */
-	int        CmdShow;   /* 0x4  WinMain's nCmdShow */
+	HINSTANCE  HInstance; /* 0x0 */
+	int        CmdShow;   /* 0x4 */
 	uint32_t   field_0x8; /* 0x8 */
-	uint32_t   Terminate; /* 0xc  set once SetTerminate() has run */
+	uint32_t   Terminate; /* 0xc */
 	LHScreen   screen;    /* 0x10 */
 	LHMouse    mouse;     /* 0x1c4 */
 	LHKeyboard keyboard;  /* 0x32c */
@@ -221,9 +225,7 @@ struct LHSystem
 	void* CommandCallbackContext;                                        /* 0x7078 */
 
 #ifdef VERSION_BW1W130
-	// Static members
-
-	static CP5DLL   Glove;
+	// BW1W130 00f0d268 BW1M119 null
 	static bool32_t GloveActive;
 
 	// BW1W130 007e0940 BW1M119 null
@@ -232,10 +234,8 @@ struct LHSystem
 	void CloseGlove();
 #endif
 
-	// Non-virtual methods
-
 	// BW1W120 007db8a0 BW1M119 0115d9b0 (LHCombined Release)
-	LRESULT SetTerminate();
+	void SetTerminate();
 	// BW1W120 inlined BW1M119 inlined
 	uint32_t GetTerminate() const { return Terminate; }
 	// BW1W120 inlined BW1M119 inlined
@@ -257,8 +257,6 @@ static_assert(sizeof(LHSystem) == 0x6df8, "Data type is of wrong size");
 static_assert(sizeof(LHSystem) == 0x707c, "Data type is of wrong size");
 #endif
 
-// BW1W120 00e8c0f0 BW1M119 01388048 (LHCombined Release)
-extern HMENU LHMSWindowMenuHandle;
 // BW1W120 00e8c0f4 BW1M119 0138804c (LHCombined Release)
 extern HWND LHMSWindowHandle;
 // BW1W120 00e8c0f8 BW1M119 01388058 (LHCombined Release)
@@ -278,7 +276,7 @@ extern void(__stdcall* UserMessageCallback)(unsigned long, unsigned long, unsign
 bool AreMessagesWaitingForOurWindow();
 // BW1W120 007db940 BW1M119 0115fdb0 (LHCombined Release)
 void ProcessWindowMessages();
-// BW1W120 007dbed0
+// BW1W120 007dbed0 BW1M119 null
 void LHTerminate();
 // BW1W120 007db8e0 BW1M119 0115fe80 (LHCombined Release)
 int TurnOffMenu();

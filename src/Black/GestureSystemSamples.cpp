@@ -6,7 +6,7 @@
 #include <Lionhead/LH3DLib/development/LHCoord.h>   /* For struct LHCoord */
 #include <Lionhead/LH3DLib/development/LHPoint.h>   /* For struct LHPoint */
 #include <Lionhead/LH3DLib/development/LHRegionF.h> /* For struct LHRegionF */
-#include <Lionhead/LHLib/ver5.0/LHWin.h>            /* For Atan2Positive */
+#include <Lionhead/LHLib/ver5.0/LHWin.h>            /* For LHFlArcTan */
 
 const float GESTURE_MIN_SAMPLE_DISTANCE = 4.0f;
 const float GESTURE_MAX_JUNCTION_DISTANCE = 12.0f;
@@ -120,10 +120,10 @@ float GestureSystem::CalculateTurn(LHPoint* from, LHPoint* corner, LHPoint* to)
 {
 	float inX = corner->x - from->x;
 	float inZ = corner->z - from->z;
-	float in = Atan2Positive(inX, inZ);
+	float in = LHFlArcTan(inX, inZ);
 	float outX = to->x - corner->x;
 	float outZ = to->z - corner->z;
-	float out = Atan2Positive(outX, outZ);
+	float out = LHFlArcTan(outX, outZ);
 	return CalculateAngleDifference(in, out);
 }
 
@@ -297,7 +297,7 @@ void GestureSystem::CalculateKeyAngleAndDirection(long index)
 	LHPoint* previousPoint = &GetSampleAt(previous)->Position;
 	float    dx = indexPoint->x - previousPoint->x;
 	float    dz = indexPoint->z - previousPoint->z;
-	float    angle = Atan2Positive(dx, dz);
+	float    angle = LHFlArcTan(dx, dz);
 	GetSampleAt(previous)->KeyAngle = angle;
 	int direction = ConvertAngleToDirection(angle);
 	GetSampleAt(previous)->Direction = direction;

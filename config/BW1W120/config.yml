@@ -248,7 +248,7 @@ block_relocations:
   - source: 0x00C302DC
 # The country code "DEC\0" in getqloc's locale tables reads as 0x00434544, inside LoadIt<GFurnitureInfo>.
   - source: 0x00C30B04
-# LHSystem's IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
+# LHUtils' IntArcTan2_2048 table holds 16-bit values whose pairs read as code addresses.
   - source: 0x00C30F74
     end: 0x00C31176
 # LHKeyBoard's LHKeyToAsciiTable: '\\' between zeros reads as a code address.

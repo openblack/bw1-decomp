@@ -923,7 +923,7 @@ void GInterface::ProcessPowerUpSystem()
 				}
 			}
 #ifdef VERSION_BW1W130
-			if (LHSystem::GloveActive && LHSystem::Glove.m_P5Devices->m_byButtons[2])
+			if (LHSystem::GloveActive && Glove.m_P5Devices->m_byButtons[2])
 			{
 				static bool  ready = true;
 				static DWORD pressedTime = 0;

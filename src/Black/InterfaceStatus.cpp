@@ -3,7 +3,7 @@
 #include "InterfaceStatus.h"
 #include "LeashStatus.h"
 
-#include <Lionhead/LHLib/ver5.0/LHWin.h> /* For NEW, Atan2Positive */
+#include <Lionhead/LHLib/ver5.0/LHWin.h> /* For NEW, LHFlArcTan */
 
 #include "Citadel.h"          /* For class Citadel */
 #include "ControlHand.h"      /* For class CHand */
@@ -142,7 +142,7 @@ void GInterfaceStatus::ProcessHandInfo()
 		sideSpeed = HandMoveDelta * side;
 	HandSideSpeed += (sideSpeed * scale * scale - HandSideSpeed) * HAND_INFO_SMOOTHING;
 	HandSpeed = HandVelocity.GetNorme();
-	HandDirection = Atan2Positive(HandVelocity.x, HandVelocity.z);
+	HandDirection = LHFlArcTan(HandVelocity.x, HandVelocity.z);
 	if (HandSpeed > 0.0001f)
 		HandTurnRate = -HandSideSpeed / HandSpeed;
 	else
