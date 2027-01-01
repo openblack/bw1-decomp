@@ -287,7 +287,7 @@ bool32_t LHParseFile::GetNextToken(LHToken* token)
 	c = *ScanPtr;
 	if (IsNumberStart(c))
 	{
-		char hex = false;
+		bool hex = false;
 		if (ScanPtr[0] == '0' && (ScanPtr[1] == 'x' || ScanPtr[1] == 'X') &&
 		    (isdigit(ScanPtr[2]) || ScanPtr[2] == 'a' || ScanPtr[2] == 'b' || ScanPtr[2] == 'c' || ScanPtr[2] == 'd' ||
 		     ScanPtr[2] == 'e' || ScanPtr[2] == 'f' || ScanPtr[2] == 'A' || ScanPtr[2] == 'B' || ScanPtr[2] == 'C' ||

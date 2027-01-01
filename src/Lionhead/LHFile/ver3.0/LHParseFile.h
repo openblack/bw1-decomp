@@ -50,6 +50,7 @@ struct LHEnumPair
 
 struct LHToken
 {
+	// BW1W120 inlined BW1M119 012de860
 	LHToken()
 	{
 		Type = LH_TOKEN_TYPE_NONE;
@@ -57,6 +58,7 @@ struct LHToken
 		Text = NULL;
 	}
 
+	// BW1W120 inlined BW1M119 inlined
 	void Set(LH_TOKEN_TYPE type, long value, char* text)
 	{
 		Type = type;
@@ -92,7 +94,7 @@ public:
 	uint16_t    WordLength;
 	uint32_t    Unused;
 
-	// Inlined everywhere: BW1W120 00585590 and 00585cd0 build it in place.
+	// BW1W120 inlined BW1M119 inlined
 	LHParseFile(char* path, const char* delimiters)
 	{
 		FileName = path;
