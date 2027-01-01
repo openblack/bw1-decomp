@@ -692,7 +692,7 @@ void WorshipSite::Cheat(int add_spell_icons)
 		for (int i = 0; i < WORSHIP_SITE_CHEAT_SPELL_ICONS; i++)
 		{
 			CheatSpellSeed %= SPELL_SEED_TYPE_LAST;
-			while (!GSpellSeedInfo::Infos[CheatSpellSeed].Enabled)
+			while (!GSpellSeedInfo::GetInfo()[CheatSpellSeed].Enabled)
 			{
 				CheatSpellSeed = (CheatSpellSeed + 1) % SPELL_SEED_TYPE_LAST;
 			}
@@ -1103,7 +1103,7 @@ void WorshipSite::AddSpellIconIfNecessary(SPELL_SEED_TYPE type)
 	}
 	int16_t   slot = -1;
 	MapCoords pos = GetSpellIconPos(slot);
-	WorshipSpellIcon::Create(pos, &GSpellIconInfo::Infos[SPELL_ICON_INFO_BASIC], &GSpellSeedInfo::Infos[type], this,
+	WorshipSpellIcon::Create(pos, &GSpellIconInfo::Infos[SPELL_ICON_INFO_BASIC], &GSpellSeedInfo::GetInfo()[type], this,
 	                         slot, 1.0f, UnderConstruction);
 }
 

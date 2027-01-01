@@ -2,7 +2,7 @@
 #define BW1_DECOMP_SPELL_SEED_INFO_INCLUDED_H
 
 #include <assert.h> /* For static_assert */
-#include <stdint.h> /* For uint32_t, uint8_t */
+#include <stdint.h> /* For uint32_t */
 
 #include <chlasm/Enum.h> /* For enum MAGIC_TYPE, enum PARTICLE_TYPE, enum POWER_UP_TYPE, enum SPELL_SEED_TYPE */
 
@@ -25,13 +25,13 @@ public:
 	bool32_t      ThrownSpell;     /* 0x110 */
 	bool32_t      SpellKeptInHand; /* 0x114 */
 	bool32_t      CastOnObject;    /* 0x118 */
-	uint32_t      field_0x11c;
+	bool32_t      CastOverObjects;
 	bool32_t      DrawFromSpell; /* 0x120 */
 	MAGIC_TYPE    MagicTypes[POWER_UP_TYPE_LAST + 1];
 	GESTURE_TYPE  PowerUpGestures[POWER_UP_TYPE_LAST]; /* 0x134 */
 	MESH_LIST     Mesh;                                /* 0x140 */
 	float         DrawScale;
-	uint32_t      field_0x148;
+	float         HoldScale;
 	float         HoldLoweringMultiplier; /* 0x14c */
 	float         HoldRadius;             /* 0x150 */
 	float         HoldYRotate;            /* 0x154 */
@@ -40,18 +40,20 @@ public:
 	float         MapHeightOffset;        /* 0x160 */
 	float         LandscapeHeightOffset;  /* 0x164 */
 	bool32_t      DeletedOnceCast;        /* 0x168 */
-	uint8_t       field_0x16c[0x8];
+	float         field_0x16c;
+	uint32_t      field_0x170;
 	PARTICLE_TYPE ParticleType; /* 0x174 */
 	bool32_t      DrawsMesh;    /* 0x178 */
 	bool32_t      Enabled;      /* 0x17c */
 	uint32_t      SeedId;
 	HELP_TEXT     PickUpToolTip; /* 0x184 */
-	uint8_t       field_0x188[0x8];
+	uint32_t      field_0x188;
+	bool32_t      CastableInCreatureFight;
 
 	// Static data
 
-	// BW1W120 00d9d678
-	static GSpellSeedInfo Infos[SPELL_SEED_TYPE_LAST];
+	// BW1W120 00d9d678 BW1M119 01b50750
+	static GSpellSeedInfo Info[SPELL_SEED_TYPE_LAST];
 
 	// Override methods
 
@@ -61,13 +63,13 @@ public:
 	virtual GBaseInfo* GetBaseInfo(uint32_t& info_count)
 	{
 		info_count = SPELL_SEED_TYPE_LAST;
-		return Infos;
+		return GetInfo();
 	}
 
 	// Static methods
 
 	// BW1W120 inlined BW1M119 01536400
-	static GSpellSeedInfo* GetInfo() { return Infos; }
+	static GSpellSeedInfo* GetInfo() { return Info; }
 	// BW1W120 0072b090 BW1M119 01535e30
 	static SPELL_SEED_TYPE GetFirstSpellSeedForMagicType(MAGIC_TYPE magic_type);
 	// BW1W120 0072b1c0 BW1M119 01535980
@@ -103,7 +105,7 @@ public:
 	GMagicInfo* GetMagicInfo(GESTURE_TYPE gesture) const;
 
 	// Out of line: LoadBinary at 0042f620, Load at 0042f5b0.
-	INFO_DATA_BLOCK(Gesture, field_0x188)
+	INFO_DATA_BLOCK(Gesture, CastableInCreatureFight)
 	INFO_DERIVED_LOADERS(43, "SpellSeedInfo.h", GObjectInfo)
 
 	// BW1W120 0072b170 BW1M119 01535af0

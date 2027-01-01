@@ -260,7 +260,7 @@ TownCentreSpellIcon* TownCentre::FindSpellIcon(SPELL_SEED_TYPE type)
 {
 	for (int i = 0; i < MAX_TOWN_CENTRE_SPELLS; i++)
 	{
-		if (icons[i] != NULL && icons[i]->seed_info.Get() == &GSpellSeedInfo::Infos[type])
+		if (icons[i] != NULL && icons[i]->seed_info.Get() == &GSpellSeedInfo::GetInfo()[type])
 		{
 			return icons[i];
 		}
@@ -378,7 +378,7 @@ void TownCentre::RemoveSpell(SPELL_SEED_TYPE seed_type)
 	for (int i = 0; i < MAX_TOWN_CENTRE_SPELLS; i++)
 	{
 		TownCentreSpellIcon* icon = icons[i];
-		if (icon != NULL && icon->seed_info.Get() == &GSpellSeedInfo::Infos[seed_type])
+		if (icon != NULL && icon->seed_info.Get() == &GSpellSeedInfo::GetInfo()[seed_type])
 		{
 			icons[i] = NULL;
 			icon->Centre = NULL;
