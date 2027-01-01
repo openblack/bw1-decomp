@@ -17,6 +17,7 @@
 #define TEMPLE_ROOM_HIGHLIGHT_DURATION    500.0f
 #define TEMPLE_ROOM_MAX_NAME_SCROLLS      0x10
 #define TEMPLE_ROOM_SCROLL_LINE_LENGTH    0x40
+#define TEMPLE_ROOM_SCROLL_TEXT_ASPECT    1.75f
 #define TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH  256
 #define TEMPLE_ROOM_SCROLL_TEXTURE_PIXELS (TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH * TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH)
 #define TEMPLE_ROOM_MAX_TEXT              7000
@@ -266,10 +267,11 @@ public:
 	static void SeeIfAnyCuttingUpOfTheTextNeedsDoing(wchar_t* text, wchar_t* new_text);
 #ifdef VERSION_BW1WCI
 	// BW1WCI 007b3120 BW1MCI119 0157c280
-	static void AddText(wchar_t* text, unsigned long help_text, unsigned long param_3, Creature* creature = NULL);
+	static void AddText(wchar_t* text, unsigned long help_text, unsigned long creature_index,
+	                    Creature* creature = NULL);
 #else
 	// BW1W120 0079a910 BW1M119 01549350
-	static void AddText(wchar_t* text, unsigned long help_text, unsigned long param_3);
+	static void AddText(wchar_t* text, unsigned long help_text, unsigned long creature_index);
 #endif
 	// BW1W120 0079a6a0 BW1M119 015455f0
 	static long FindProperTextOffset(unsigned long num_lines, long offset);

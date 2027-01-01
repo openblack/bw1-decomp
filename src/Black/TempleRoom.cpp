@@ -3,7 +3,7 @@
 #include <math.h>   /* For fabs, sin */
 #include <stdio.h>  /* For sprintf */
 #include <stdlib.h> /* For abs */
-#include <string.h> /* For memset, strcpy, strstr, wcscat, wcslen, wcsncpy */
+#include <string.h> /* For memset, strcpy, strstr, wcscat, wcscmp, wcslen, wcsncpy */
 
 #include <chlasm/HelpTextEnums.h>                           /* For HELP_TEXT_TOOLTIP_05 */
 #include <Lionhead/LH3DLib/development/LH3DComplexObject.h> /* For struct LH3DComplexObject */
@@ -39,24 +39,27 @@
 #include "Temple.h"            /* For class Temple */
 #include "alexmfc.h"           /* For struct SetupBox */
 
+#if defined(VERSION_BW1W130)
+#include <P5/P5dll.h>    /* For CP5DLL */
+#include <P5/P5Motion.h> /* For nXPos, nYPos */
+#endif
+
 #define TEMPLE_ROOM_SCROLL_TEXTURE_PATH  "Data\\Textures\\ChallengeScroll.raw"
 #define TEMPLE_ROOM_SCROLL_VISIBLE_LINES 24
 #define TEMPLE_ROOM_SCROLL_CENTRE        128.0f
-#define TEMPLE_ROOM_SCROLL_TEXT_ASPECT   1.75
 #define TEMPLE_ROOM_SCROLL_TEXT_Z        -0.7f
 #define TEMPLE_ROOM_SCROLL_SHADOW_COLOUR 0xf000
 #define TEMPLE_ROOM_SCROLL_TEXT_COLOUR   0xfff0
-#define TEMPLE_ROOM_UPDATE_FRAMES        32
-#define TEMPLE_ROOM_HAND_COLOUR          0xffe0e0e0
+#ifdef VERSION_BW1WCI
+#define TEMPLE_ROOM_SCROLL_TYKE_TEXT_COLOUR 0xffff
+#endif
+#define TEMPLE_ROOM_UPDATE_FRAMES 32
+#define TEMPLE_ROOM_HAND_COLOUR   0xffe0e0e0
 
 // BW1W120 005760c0 BW1M119 013323b0
 bool ProcessGestureOrKey(wchar_t* text, float text_scale, float scale, float text_size, float shadow_offset, float left,
                          float top, float fade_top, float right, float box_bottom, float fade_bottom, float bottom,
                          float z, float& y, float& height, LH3DColor& colour, LH3DColor& shadow_colour);
-
-// Inliner IL size: 108
-// BW1W120 inlined BW1M119 inlined
-inline void ToBoxFraction(LHPoint& point, const LHPoint& box_min, const LHPoint& box_max);
 
 // BW1W120 00e36114 BW1M119 01b83a40
 static int ScrollOffset;
@@ -71,9 +74,11 @@ static uint8_t FrameCounter;
 // BW1W120 00e3613c BW1M119 01b53964
 static int field_0xe3613c;
 
-float         TempleRoom::ScrollTextAreaWidth = 237.0f;
-float         TempleRoom::ScrollTextAreaHeight = 255.0f;
-unsigned long TempleRoom::ScrollVisibleLines = TEMPLE_ROOM_SCROLL_VISIBLE_LINES;
+float            TempleRoom::ScrollTextAreaWidth = 237.0f;
+float            TempleRoom::ScrollTextAreaHeight = 255.0f;
+unsigned long    TempleRoom::ScrollVisibleLines = TEMPLE_ROOM_SCROLL_VISIBLE_LINES;
+BINDABLE_ACTIONS TempleRoom::ToolTipAction = BINDABLE_ACTION_MOVE;
+unsigned long    TempleRoom::ToolTipText = HELP_TEXT_TOOLTIP_05;
 
 wchar_t        TempleRoom::ScrollLine[TEMPLE_ROOM_SCROLL_LINE_LENGTH];
 uint8_t        TempleRoom::ScrollTexturePixels[TEMPLE_ROOM_SCROLL_TEXTURE_PIXELS][3];
@@ -89,6 +94,7 @@ bool           TempleRoom::DrawHandPending;
 bool32_t       TempleRoom::RotateNameScrolls;
 float          TempleRoom::HighlightTime;
 GatheringText* TempleRoom::ScrollFont;
+KEYALIGN       TempleRoom::ToolTipAlign;
 
 void TempleRoom::InitNameScrolls(char** names, int count)
 {
@@ -128,7 +134,7 @@ void TempleRoom::DrawNameScrolls(int count, int fade, int highlighted, wchar_t**
 				SubmeshName& subMesh = subMeshNames->Names[NameScrollSubMeshes[i]];
 				wchar_t*     name = names[i];
 				LHMatrix     matrix = subMesh.Transform;
-				LHPoint      centre = (subMesh.BoxMin + subMesh.BoxMax) * 0.5f;
+				LHPoint      centre = (subMesh.BoxMax + subMesh.BoxMin) * 0.5f;
 				matrix.TransformPoint(centre);
 				matrix.NormaliseMatrixOnly();
 				LHPoint& rowY = matrix.GetVectorY();
@@ -136,16 +142,17 @@ void TempleRoom::DrawNameScrolls(int count, int fade, int highlighted, wchar_t**
 				rowY.y = -rowY.y;
 				rowY.z = -rowY.z;
 				matrix.GetPos() = centre;
-				int axisX = 1;
+				int   length = wcslen(name);
+				float size = size_scale * 2.1f;
+				float width = font->GetStringWidth(name, length, size, width_scale) * 0.8f;
+				int   axisX = 1;
 				if (RotateNameScrolls)
 				{
 					axisX = 0;
 				}
-				float     size = size_scale * 2.1f;
-				float     width = font->GetStringWidth(name, wcslen(name), size) * width_scale * 0.8f;
 				float     scale = width_scale * 0.8f;
-				float     x = width * -0.5f;
 				float     y = size * -0.5f;
+				float     x = width * -0.5f;
 				LH3DColor shadow(0, 0, 0, alpha);
 				font->DrawTextRawOriented(matrix, axisX, 2, name, wcslen(name), x, y - size_scale * 0.21f, -0.4f, size,
 				                          scale, &shadow, true, NULL);
@@ -230,14 +237,15 @@ bool32_t TempleRoom::LoadOptionData(char* file_name, unsigned long count, int (*
 	LH3DMesh*        mesh = LH3DMesh::CreateFromHD(file_name, 0);
 	SubmeshNameData* subMeshNames = reinterpret_cast<SubmeshNameData*>(mesh->GetNameData());
 	Controls = NEW(222) SubOptionEntry* [count];
-	unsigned long i;
-	for (i = 0; i < count; i++)
+	unsigned long i = 0;
+	for (unsigned long control = 0; control < count; control++)
 	{
 		char* controlName = controls[i].Name;
 		if (strstr(controlName, "LH_Button") || strstr(controlName, "LH_Buttom") || strstr(controlName, "LH_BUTTON"))
 		{
 			int subMesh = FindSubMeshByName(subMeshNames, controlName);
 			Controls[i] = NEW(232) SubOptionEntryButton(set_callbacks[i], get_callbacks[i], subMesh);
+			i++;
 		}
 		else if (strstr(controlName, "LH_CheckBox"))
 		{
@@ -250,6 +258,7 @@ bool32_t TempleRoom::LoadOptionData(char* file_name, unsigned long count, int (*
 			{
 				Controls[i] = NEW(248) SubOptionEntryCheckBoxChecked(set_callbacks[i], get_callbacks[i], subMesh);
 			}
+			i++;
 		}
 		else if (strstr(controlName, "LH_Slider"))
 		{
@@ -259,31 +268,37 @@ bool32_t TempleRoom::LoadOptionData(char* file_name, unsigned long count, int (*
 			sprintf(partName, "%s%s", controlName, "Thumb");
 			int thumb = FindSubMeshByName(subMeshNames, partName);
 			Controls[i] = NEW(268) SubOptionEntrySlider(set_callbacks[i], get_callbacks[i], track, thumb);
+			i++;
 		}
 		else if (strstr(controlName, "LH_Picture") || strstr(controlName, "LH_PICTURE"))
 		{
 			int subMesh = FindSubMeshByName(subMeshNames, controlName);
 			Controls[i] = NEW(276) SubOptionEntryPicture(set_callbacks[i], get_callbacks[i], subMesh);
+			i++;
 		}
 		else if (strstr(controlName, "LH_Scroll") || strstr(controlName, "LH_SCROLL"))
 		{
 			int subMesh = FindSubMeshByName(subMeshNames, controlName);
 			Controls[i] = NEW(284) SubOptionEntryScroll(set_callbacks[i], get_callbacks[i], subMesh);
+			i++;
 		}
 		else if (strstr(controlName, "LH_Text"))
 		{
 			int subMesh = FindSubMeshByName(subMeshNames, controlName);
 			Controls[i] = NEW(292) SubOptionEntryText(set_callbacks[i], get_callbacks[i], subMesh);
+			i++;
 		}
 		else if (strstr(controlName, "LH_ListBox"))
 		{
 			int subMesh = FindSubMeshByName(subMeshNames, controlName);
 			Controls[i] = NEW(300) SubOptionEntryListBox(set_callbacks[i], get_callbacks[i], subMesh);
+			i++;
 		}
 		else if (strstr(controlName, "LH_FRAME"))
 		{
 			int subMesh = FindSubMeshByName(subMeshNames, controlName);
 			Controls[i] = NEW(308) SubOptionEntryFrame(set_callbacks[i], get_callbacks[i], subMesh);
+			i++;
 		}
 	}
 	NumControls = count;
@@ -294,11 +309,10 @@ bool32_t TempleRoom::LoadOptionData(char* file_name, unsigned long count, int (*
 		sorted = true;
 		for (unsigned long j = 0; j < NumControls - 1; j++)
 		{
-			SubOptionEntry* entry = Controls[j];
-			SubOptionEntry* next = Controls[j + 1];
-			if (entry->SubMesh > next->SubMesh)
+			if (Controls[j]->SubMesh > Controls[j + 1]->SubMesh)
 			{
-				Controls[j] = next;
+				SubOptionEntry* entry = Controls[j];
+				Controls[j] = Controls[j + 1];
 				Controls[j + 1] = entry;
 				sorted = false;
 			}
@@ -322,7 +336,8 @@ uint32_t TempleRoom::FindSubMeshByName(SubmeshNameData* sub_mesh_names, char* na
 {
 	for (uint32_t i = 0; i < sub_mesh_names->Count; i++)
 	{
-		if (_stricmp(sub_mesh_names->Names[i].Name, name) == 0)
+		SubmeshName& subMesh = sub_mesh_names->Names[i];
+		if (_stricmp(subMesh.Name, name) == 0)
 		{
 			return i;
 		}
@@ -346,6 +361,12 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 	unsigned long firstLine = offset / ScrollLineHeight;
 	float         left = 0.0f;
 	float         row = 0.0f;
+#ifdef VERSION_BW1WCI
+	LH3DColor  creatureColour(0xff, 0xff, 0, 0xff);
+	LH3DColor  tykeColour(0xff, 0xff, 0xff, 0xff);
+	LH3DColor* textColour = &creatureColour;
+#endif
+	uint32_t textureColour = TEMPLE_ROOM_SCROLL_TEXT_COLOUR;
 	ResetScrollTexture(texture, offset);
 	uint16_t* pixels = texture->GetSRamTex()->Lock256x256(false);
 	ScrollLineCounter = 0;
@@ -356,11 +377,12 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 	if (sub_mesh != NULL)
 	{
 		matrix = sub_mesh->Transform;
-		LHPoint high = sub_mesh->BoxMax;
-		LHPoint low = sub_mesh->BoxMin;
+		LHPoint high, low;
+		high = sub_mesh->BoxMax;
+		low = sub_mesh->BoxMin;
 		matrix.TransformPoint(high);
 		matrix.TransformPoint(low);
-		LHPoint centre = (low + high) * 0.5f;
+		LHPoint centre = (high + low) * 0.5f;
 		matrix.NormaliseMatrixOnly();
 		LHMatrix inverse;
 		inverse.SetInverse(matrix);
@@ -380,6 +402,7 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 		widthScale = (float)fabs(localHigh.z - localLow.z) / ((256.0f / ScrollTextAreaWidth) * 256.0f);
 		heightScale = (float)fabs(localHigh.y - localLow.y) / ((256.0f / ScrollTextAreaHeight) * 256.0f);
 	}
+	wchar_t  token[16];
 	bool32_t done = false;
 	while (!done)
 	{
@@ -389,7 +412,6 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 		{
 			if (ScrollLine[0] == TEMPLE_ROOM_LINE_MARK_GESTURE || ScrollLine[0] == TEMPLE_ROOM_LINE_MARK_KEY)
 			{
-				wchar_t  token[16];
 				bool32_t isKey;
 				if (ScrollLine[0] == TEMPLE_ROOM_LINE_MARK_KEY)
 				{
@@ -405,12 +427,13 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 				{
 					if (sub_mesh != NULL)
 					{
-						float y = (float)ScrollLineHeight * row - (int)(offset % ScrollLineHeight);
+						float y = ScrollLineHeight * row - offset % ScrollLineHeight;
 						if (y >= -(int)ScrollLineHeight && y <= 256.0f)
 						{
-							LHPoint position = matrix.GetPos() +
-							                   matrix.GetVectorZ() * ((left - TEMPLE_ROOM_SCROLL_CENTRE) * widthScale) +
-							                   matrix.GetVectorY() * ((y - TEMPLE_ROOM_SCROLL_CENTRE) * heightScale);
+							float   xOffset = (left - TEMPLE_ROOM_SCROLL_CENTRE) * widthScale;
+							float   yOffset = (y - TEMPLE_ROOM_SCROLL_CENTRE) * heightScale;
+							LHPoint position =
+								matrix.GetPos() + matrix.GetVectorZ() * xOffset + matrix.GetVectorY() * yOffset;
 							LHPoint topLeft = matrix.GetPos() +
 							                  matrix.GetVectorZ() * (-TEMPLE_ROOM_SCROLL_CENTRE * widthScale) +
 							                  matrix.GetVectorY() * (-TEMPLE_ROOM_SCROLL_CENTRE * heightScale);
@@ -438,7 +461,7 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 								LH3DColor shadow(0, 0, 0, 0xff);
 								float     size = abs(lineBottom - lineTop);
 								float     height = 0.0f;
-								float     tokenY = size + size + lineTop;
+								float     tokenY = lineTop + 2.0f * size;
 								if (isKey)
 								{
 									tokenY += size;
@@ -454,25 +477,39 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 			}
 			else
 			{
-				float textSize = ScrollLineHeight;
-				float width = font->GetStringWidth(ScrollLine, wcslen(ScrollLine), textSize);
-				left = (256.0f - width * (float)TEMPLE_ROOM_SCROLL_TEXT_ASPECT) * 0.5f;
+				float width = font->GetStringWidth(ScrollLine, wcslen(ScrollLine), ScrollLineHeight,
+				                                   TEMPLE_ROOM_SCROLL_TEXT_ASPECT);
+				left = (256.0f - width) * 0.5f;
+#ifdef VERSION_BW1WCI
+				if (wcscmp(ScrollLine, L"<TYKETEXTCOLOUR>") == 0)
+				{
+					textColour = &tykeColour;
+					textureColour = TEMPLE_ROOM_SCROLL_TYKE_TEXT_COLOUR;
+					continue;
+				}
+				if (wcscmp(ScrollLine, L"<CREATURETEXTCOLOUR>") == 0)
+				{
+					textColour = &creatureColour;
+					textureColour = TEMPLE_ROOM_SCROLL_TEXT_COLOUR;
+					continue;
+				}
+#endif
 				if (ScrollLineCounter > firstLine)
 				{
-					float lineHeight = ScrollLineHeight;
-					float y = lineHeight * row - (int)(offset % ScrollLineHeight);
+					float y = ScrollLineHeight * row - offset % ScrollLineHeight;
 					if (sub_mesh == NULL)
 					{
 						font->DrawText2Texture(pixels, TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH, ScrollLine, wcslen(ScrollLine),
-						                       left + 1.0f, y + 1.0f, lineHeight, TEMPLE_ROOM_SCROLL_TEXT_ASPECT,
+						                       left + 1.0f, y + 1.0f, ScrollLineHeight, TEMPLE_ROOM_SCROLL_TEXT_ASPECT,
 						                       TEMPLE_ROOM_SCROLL_SHADOW_COLOUR);
 						font->DrawText2Texture(pixels, TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH, ScrollLine, wcslen(ScrollLine),
 						                       left, y, ScrollLineHeight, TEMPLE_ROOM_SCROLL_TEXT_ASPECT,
-						                       TEMPLE_ROOM_SCROLL_TEXT_COLOUR);
+						                       textureColour);
 					}
 					else
 					{
-						font->GetStringWidth(ScrollLine, wcslen(ScrollLine), lineHeight);
+						font->GetStringWidth(ScrollLine, wcslen(ScrollLine), ScrollLineHeight,
+						                     TEMPLE_ROOM_SCROLL_TEXT_ASPECT);
 						if (y >= -(int)ScrollLineHeight && y <= 256.0f)
 						{
 							float aspect = widthScale * TEMPLE_ROOM_SCROLL_TEXT_ASPECT / heightScale;
@@ -484,7 +521,12 @@ unsigned long TempleRoom::FormatTextureForScroll(LH3DTexture* texture, Gathering
 							                          &LH3DColor(0, 0, 0, 0xff), true, NULL);
 							font->DrawTextRawOriented(matrix, 2, 1, ScrollLine, wcslen(ScrollLine), textX * widthScale,
 							                          textY, TEMPLE_ROOM_SCROLL_TEXT_Z, ScrollLineHeight * heightScale,
-							                          aspect, &LH3DColor(0xff, 0xff, 0, 0xff), true, NULL);
+							                          aspect,
+#ifdef VERSION_BW1WCI
+							                          textColour, true, NULL);
+#else
+							                          &LH3DColor(0xff, 0xff, 0, 0xff), true, NULL);
+#endif
 						}
 					}
 					row += 1.0f;
@@ -583,21 +625,17 @@ void TempleRoom::PreDraw()
 	}
 }
 
-inline void ToBoxFraction(LHPoint& point, const LHPoint& box_min, const LHPoint& box_max)
-{
-	point.x = (point.x - box_min.x) / (box_max.x - box_min.x);
-	point.y = (point.y - box_min.y) / (box_max.y - box_min.y);
-	point.z = (point.z - box_min.z) / (box_max.z - box_min.z);
-}
-
 void TempleRoom::Draw()
 {
 	CurrentHitSubMesh = inner_room->Draw(false, ControlDrawData, NumControls);
 	SubmeshNameData* subMeshNames = reinterpret_cast<SubmeshNameData*>(inner_room->Mesh->GetNameData());
-	LHPoint          boxMin = subMeshNames->Names[CurrentHitSubMesh].BoxMin;
-	LHPoint          boxMax = subMeshNames->Names[CurrentHitSubMesh].BoxMax;
+	SubmeshName&     subMesh = subMeshNames->Names[CurrentHitSubMesh];
+	LHPoint          boxMin = subMesh.BoxMin;
+	LHPoint          boxMax = subMesh.BoxMax;
 	HitUV = LH3DMesh::g_local_point;
-	ToBoxFraction(HitUV, boxMin, boxMax);
+	HitUV.x = (HitUV.x - boxMin.x) / (boxMax.x - boxMin.x);
+	HitUV.y = (HitUV.y - boxMin.y) / (boxMax.y - boxMin.y);
+	HitUV.z = (HitUV.z - boxMin.z) / (boxMax.z - boxMin.z);
 	if (MouseState == TEMPLE_ROOM_MOUSE_IDLE)
 	{
 		if (HitSubMesh != CurrentHitSubMesh)
@@ -608,13 +646,26 @@ void TempleRoom::Draw()
 	}
 	HitLocalPoint = LH3DMesh::g_local_point;
 	HandPos = LH3DMesh::g_world_point;
-	LHCoord cursor = LHSystem::GetMouse().Pos();
+	int mouseX;
+	int mouseY;
+#if defined(VERSION_BW1W130)
+	if (LHSystem::GloveActive)
+	{
+		mouseX = nXPos;
+		mouseY = nYPos;
+	}
+	else
+#endif
+	{
+		mouseX = LHSystem::GetMouse().Pos().X();
+		mouseY = LHSystem::GetMouse().Pos().Y();
+	}
 	float   distance;
 	float   angle;
 	float   height;
 	bool    onFloor;
 	LHPoint point;
-	if (camera->RayCast(cursor.x, cursor.y, inner_room, &distance, &angle, &height, &onFloor, &point) && onFloor)
+	if (camera->RayCast(mouseX, mouseY, inner_room, &distance, &angle, &height, &onFloor, &point) && onFloor)
 	{
 		HandPos = point;
 		HandUp = camera->HitNormal;
@@ -629,6 +680,12 @@ void TempleRoom::DrawAdditional(bool reflection)
 	Citadel* citadel = GGame::g_game->MyPlayer()->GetCitadel();
 	if (LH3DLevelOfDetail::g_citadellod.People && DrawHandPending && citadel != NULL && citadel->People != NULL)
 	{
+#if defined(VERSION_BW1WCI)
+		if (GGame::g_game->temple->ActiveRoom == GGame::g_game->temple->GetRoom(TEMPLE_ROOM_CREDITS))
+		{
+			return;
+		}
+#endif
 		citadel->People->Draw(reflection);
 		InnerRoom::SetDoorMatrices();
 	}
@@ -647,15 +704,15 @@ void TempleRoom::ResetScrollTexture(LH3DTexture* texture, unsigned long offset)
 {
 	int row = 0;
 	offset %= TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH;
-	uint16_t*     pixels = texture->GetSRamTex()->Lock256x256(false);
-	unsigned long start = offset * TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH;
+	uint16_t* pixels = texture->GetSRamTex()->Lock256x256(false);
+
 	unsigned long i;
-	for (i = start; i < TEMPLE_ROOM_SCROLL_TEXTURE_PIXELS; i++)
+	for (i = offset * TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH; i < TEMPLE_ROOM_SCROLL_TEXTURE_PIXELS; i++)
 	{
 		pixels[row++] = 0xf000 | ((ScrollTexturePixels[i][0] >> 4) << 8) | ((ScrollTexturePixels[i][1] >> 4) << 4) |
 		                (ScrollTexturePixels[i][2] >> 4);
 	}
-	for (i = 0; i < start; i++)
+	for (i = 0; i < offset * TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH; i++)
 	{
 		pixels[row++] = 0xf000 | ((ScrollTexturePixels[i][0] >> 4) << 8) | ((ScrollTexturePixels[i][1] >> 4) << 4) |
 		                (ScrollTexturePixels[i][2] >> 4);
@@ -690,14 +747,14 @@ bool32_t TempleRoom::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message)
 	}
 	SetupBox::Showing = showing;
 	bool32_t blocked = SetupBox::Showing && SetupBox::GetCurrentActiveBox() != NULL;
-	int      held;
+	bool32_t doubleClick = false;
 	if (GGame::g_game->help_system != NULL)
 	{
 		if (GGame::g_game->help_system->WideScreen)
 		{
 			blocked = true;
 		}
-		if (!blocked)
+		if (!GGame::g_game->help_system->WideScreen && !blocked)
 		{
 			switch (message)
 			{
@@ -718,36 +775,29 @@ bool32_t TempleRoom::UpdateMouse(LHCoord coord, INTERFACE_MESSAGE_TYPES message)
 				{
 					MouseState = TEMPLE_ROOM_MOUSE_OFF_CONTROL;
 				}
-				held = MouseHeld;
 				break;
 			case INTERFACE_MESSAGE_TYPES_MOVE_BUTTON_RELEASED:
 			case INTERFACE_MESSAGE_TYPES_APPLY_BUTTON_RELEASED:
 				MouseHeld = false;
 				MouseState = TEMPLE_ROOM_MOUSE_IDLE;
-				held = MouseHeld;
 				break;
 			case INTERFACE_MESSAGE_TYPES_MOVE_BUTTON_DOUBLE_CLICK:
-				held = 2;
-				break;
-			default:
-				held = MouseHeld;
+				doubleClick = true;
 				break;
 			}
 		}
-		else
+		if (blocked)
 		{
 			MouseHeld = false;
 			ScrollState = 0;
 			MouseState = TEMPLE_ROOM_MOUSE_IDLE;
-			held = 0;
 		}
 	}
-	else
-	{
-		held = blocked ? 0 : MouseHeld;
-	}
-	camera->Update(inner_room, LH3DTech::g_delta_time * 0.001f, held, blocked ? 0 : ScrollState, coord,
-	               MouseState == TEMPLE_ROOM_MOUSE_OFF_CONTROL);
+	camera->Update(inner_room, LH3DTech::g_delta_time * 0.001f,
+	               blocked       ? 0
+	               : doubleClick ? 2
+	                             : MouseHeld,
+	               blocked ? 0 : ScrollState, coord, MouseState == TEMPLE_ROOM_MOUSE_OFF_CONTROL);
 	return true;
 }
 
@@ -807,12 +857,12 @@ long TempleRoom::FindProperTextOffset(unsigned long num_lines, long offset)
 
 void TempleRoom::OnClearMap()
 {
-	memset(ScrollTexturePixels, 0, sizeof(ScrollTexturePixels));
-	memset(ScrollLine, 0, sizeof(ScrollLine));
 	ScrollVisibleLines = TEMPLE_ROOM_SCROLL_VISIBLE_LINES;
 	ScrollLineHeight = TEMPLE_ROOM_SCROLL_TEXTURE_WIDTH / TEMPLE_ROOM_SCROLL_VISIBLE_LINES;
+	memset(ScrollTexturePixels, 0, sizeof(ScrollTexturePixels));
 	ScrollTextureLoaded = false;
 	field_0xe36128 = 0;
+	memset(ScrollLine, 0, sizeof(ScrollLine));
 	ScrollLineCounter = 0;
 	FrameCounter = 0;
 	HighlightTime = 0.0f;

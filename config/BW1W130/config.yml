@@ -2937,6 +2937,15 @@ add_relocations:
     type: x86_abs32
     target: '?RoomDoors@Temple@@2PAHA'
     addend: 0x1C
+# ResetScrollTexture compares the blue channel pointer against the end of the pixel array.
+  - source: 0x0079F313
+    type: x86_abs32
+    target: '?ScrollTexturePixels@TempleRoom@@2PAY02EA'
+    addend: 0x30002
+# TempleRoom::AddText probes its stack frame through the __chkstk alias of __alloca_probe.
+  - source: 0x0079F8F6
+    type: x86_rel32
+    target: '__chkstk'
 # UniverseRoom::~UniverseRoom's jump to PictureRoomBase::~PictureRoomBase (dtk leaves it unrelocated).
   - source: 0x007A1EA7
     type: x86_rel32
