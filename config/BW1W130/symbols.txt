@@ -57076,6 +57076,7 @@ _?dummy@?4??Unlock@LHScreen@@QAEHXZ@4HA = .data:0x00F0D794; // type:object size:
 ?g_b_inside_tab@@3HA = .data:0x00F0D798; // type:object size:0x4 scope:global
 _?switching@?3??RunInMSWindow@LHScreen@@QAEHH@Z@4_NA = .data:0x00F0D79C; // type:object size:0x1 scope:local
 ?callstack@@3VLHDebugStack@@A = .data:0x00F0D7A0; // type:object size:0x4001 scope:global
+?Initialised@LHMemoryLeak@@2_NA = .data:0x00F117A1; // type:object size:0x1 scope:global
 _$S_00F117A2 = .data:0x00F117A2; // type:object size:0x1 scope:local
 ?f@LHMemoryLeak@@2PAU_iobuf@@A = .data:0x00F117A4; // type:object size:0x4 scope:global
 ?leak_logs@LHMemoryLeak@@2V?$LHLinkedList@PAVLHMemoryLeak@@@@A = .data:0x00F117A8; // type:object size:0x8 scope:global
