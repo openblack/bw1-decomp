@@ -61,6 +61,13 @@ as `max(1, frameTime)`. Take whichever order the tool reports `SAME`.
 combined result differs. Afterwards run `clang-format -i` on the file and the normal
 completion checks (`decomp-verify.py`, `decomp-regress.py --refresh --fail-on-regression`).
 
+The build workflow runs `--verify --check --diff-base` on every pull request and fails on `SAME`/`TARGET`
+rewrites in the `.cpp` lines it changes (not headers). The same check on your commits:
+
+```bash
+python tools/minmax-scan.py --verify --check --diff-base origin/main
+```
+
 ## 3. Reading the asm (when the source has no candidate yet)
 
 - **Macro**: compare, branch, then the chosen operand is **re-evaluated** in each arm

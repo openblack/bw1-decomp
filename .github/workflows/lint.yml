@@ -26,6 +26,9 @@ on:
       - 'tools/merge-symbols.py'
       - 'tools/symbols_txt.py'
       - 'tools/tests/test_merge_symbols.py'
+      - 'tools/minmax-scan.py'
+      - 'tools/tests/test_minmax_scan.py'
+      - 'tools/tests/minmax_corrections.txt'
 
 permissions:
   contents: read
@@ -338,3 +341,15 @@ jobs:
     # The symbols.txt merge driver shares the ordering code.
     - run: python -m unittest discover -s tools/tests -p 'test_merge_symbols.py'
     - run: python -m unittest discover -s tools/tests -p 'test_check_tables.py'
+
+  test-minmax-scan:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.x'
+
+    # The build workflow fails a pull request on what this tool proves; it must find every past correction.
+    - run: python -m unittest discover -s tools/tests -p 'test_minmax_scan.py'

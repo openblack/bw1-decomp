@@ -17,7 +17,7 @@ Detected shapes, where {T, F} == {p, q} textually:
     if (p < q) L = T; else L = F;         if/else select   -> L = min(...)
     if (p < q) return T; return F;        return select    -> return min(...)
 
-(also with >, <=, >=, braces and either operand order). Each candidate gets
+(also with >, <=, >=, braces, a declaration as the assignment and either operand order). Each candidate gets
 up to two spellings: the one that keeps the exact comparison (`a < b ? b : a`
 is `max(b, a)`) and the conventional argument order.
 
@@ -58,6 +58,17 @@ min/max before CLAMP), then recompiles the combined result and reverts if
 anything changed versus the individual checks. A header is verified against one unit only (--unit); check
 its other consumers with decomp-verify.py before keeping the change.
 Probe builds go to build/probe-minmax/.
+
+Check a pull request (.github/workflows/build.yml; needs a configured, built version):
+  python tools/minmax-scan.py --verify --check --diff-base origin/main
+
+--diff-base REF takes the .cpp files that REF...HEAD (committed changes since the merge
+base) adds or modifies, and only rewrites whose own lines it changed. Vendored
+directories and files the configured version does not build are skipped.
+--check exits 1 only when a rewrite is proven: SAME or TARGET, while dropping the select
+does change the bytes. Without that control, code this version does not compile (#ifdef,
+unused templates) would pass as SAME. DIFF, ERROR and starred verdicts never fail the
+check, and neither does a file that cannot be compiled here (NOT CHECKED).
 """
 
 import argparse
@@ -66,6 +77,7 @@ import os
 import queue
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -75,6 +87,9 @@ import msvc_probe as mp
 from decomp_common import ROOT
 
 WORK = "build/probe-minmax"
+
+# Unmodified upstream releases: never edited, so never checked.
+VENDORED = ("src/zlib/", "src/jpeg/", "src/mpg123/", "src/bink/", "src/IFC/", "src/GameSpy/")
 
 # ---------------------------------------------------------------------------
 # Lexical helpers
@@ -190,7 +205,7 @@ def split_compare(masked, text, lo, hi):
             depth -= 1
         elif depth == 0:
             two = masked[i:i + 2]
-            if two in ("&&", "||", "<<", ">>", "->", "==", "!="):
+            if two in ("&&", "||", "<<", ">>", "->", "==", "!=", "::"):
                 if two in ("&&", "||"):
                     return None
                 i += 2
@@ -519,8 +534,12 @@ def assign_clamp(prev, p, op, q, lhs, rhs):
     prev_text, _ = prev
     pa = STMT_ASSIGN.match(prev_text)
     pc = STMT_COMPOUND.match(prev_text)
+    target = lhs
     if pa and norm(pa.group(1)) == nl:
         expr = pa.group(2).strip()
+    elif pa and declares(pa.group(1), lhs):
+        # T L = E; the declaration stays.
+        target, expr = pa.group(1).strip(), pa.group(2).strip()
     elif pc and norm(pc.group(1)) == nl:
         # L += E is L = L + E.
         expr = f"{pc.group(1).strip()} {pc.group(2)} {pc.group(3).strip()}"
@@ -540,7 +559,13 @@ def assign_clamp(prev, p, op, q, lhs, rhs):
     forms, exact = spellings(p2, op, q2, t_is_p)
     e_first = [f for f in forms if f.split("(", 1)[1].startswith(strip_parens(expr))]
     forms = e_first + [f for f in forms if f not in e_first]
-    return [f"{lhs} = {x};" for x in forms], exact
+    return [f"{target} = {x};" for x in forms], exact
+
+
+def declares(declarator, name):
+    """True for `int x`, `const Foo* x`: a declaration of the plain local name."""
+    m = re.match(r"\s*(?!static\b)[A-Za-z_][\w:\s]*[\s*]([A-Za-z_]\w*)\s*$", declarator)
+    return bool(m) and m.group(1) == name
 
 
 ZERO = {"0", "0.0", "0.0f", "0.f", "0.0F", "0.F"}
@@ -615,9 +640,10 @@ def scan(path):
     found = list(find_ternaries(path, text, masked)) + list(find_ifs(path, text, masked))
     # Drop candidates nested inside a larger one (a ternary inside an if/else select).
     found.sort(key=lambda c: (c.start, -(c.end - c.start)))
+    # A select in the assignment before a clamp stays: the clamp's first spelling leaves it alone.
     result = []
     for c in found:
-        if result and c.start < result[-1].end:
+        if any(start < c.end and c.start < end for start, end, _ in (r.alternatives[0] for r in result[-2:])):
             continue
         result.append(c)
     # Two-sided clamps overlap their one-sided halves on purpose: each half may still
@@ -734,6 +760,161 @@ def verify(cands, text, rel_file, unit, jobs):
 
 
 # ---------------------------------------------------------------------------
+# --check and --diff-base
+
+
+HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+
+
+def parse_diff(diff):
+    """Map each new path of a `git diff --unified=0` to its changed line ranges [(first, last)]."""
+    result = {}
+    ranges = None
+    skip = 0  # content lines left in the hunk: they can look like headers
+    for line in diff.split("\n"):
+        if skip and line[:1] in ("-", "+"):
+            skip -= 1
+            continue
+        m = HUNK.match(line)
+        if m:
+            removed, first, added = int(m.group(1) or 1), int(m.group(2)), int(m.group(3) or 1)
+            skip = removed + added
+            if added:
+                ranges.append((first, first + added - 1))
+        elif line.startswith("+++ "):
+            # git ends a name that has a space with a tab.
+            ranges = result.setdefault(line[len("+++ b/"):].rstrip("\t"), [])
+    return result
+
+
+def changed_sources(ref):
+    """Changed line ranges of every checked .cpp file REF...HEAD adds or modifies."""
+    # R: a renamed file that is also edited has hunks for the edited lines only.
+    command = ["git", "-c", "core.quotePath=false", "diff", "--unified=0", "--diff-filter=AMR", "--find-renames",
+               "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", f"{ref}...HEAD", "--", "*.cpp"]
+    proc = subprocess.run(command, cwd=ROOT, capture_output=True)
+    if proc.returncode:
+        raise ValueError(f"git diff {ref}...HEAD: " + proc.stderr.decode("utf-8", "replace").strip())
+    # Not text mode: a lone carriage return in a source is no line end.
+    changed = parse_diff(proc.stdout.decode("utf-8", "replace"))
+    return {path: ranges for path, ranges in changed.items() if ranges and is_checked_source(path)}
+
+
+def is_checked_source(path):
+    return path.startswith("src/") and path.endswith(".cpp") and not path.startswith(VENDORED)
+
+
+def touches(cand, index, ranges):
+    """True when alternative index replaces a changed line (ranges None: every line counts)."""
+    if ranges is None:
+        return True
+    start, end, _ = cand.alternatives[index]
+    first = cand.text.count("\n", 0, start) + 1
+    last = first + cand.text.count("\n", start, end)
+    return any(lo <= last and first <= hi for lo, hi in ranges)
+
+
+def without_select(replacement):
+    """The rewrite with every macro reduced to its first argument: other code, unless none of it is compiled.
+
+    Swapping the bounds would not do: two float constants differ only in their relocations, which are masked.
+    """
+    if replacement.startswith("CLAMP("):
+        return ";"
+    while True:
+        m = re.search(r"\b(?:min|max)\(", replacement)
+        if not m:
+            return replacement
+        end = close_paren(replacement, m.end() - 1)
+        replacement = f"{replacement[:m.start()]}({split_args(replacement[m.end():end])[0]}){replacement[end + 1:]}"
+
+
+def split_args(text):
+    """Split macro arguments at top-level commas."""
+    masked = mask_source(text)
+    depth, last, args = 0, 0, []
+    for i, c in enumerate(masked):
+        depth += (c in "([") - (c in ")]")
+        if c == "," and depth == 0:
+            args.append(text[last:i].strip())
+            last = i + 1
+    return args + [text[last:].strip()]
+
+
+def proven(cands, table, ranges, is_live):
+    """[(candidate, spelling index)] that fail --check: the first proven spelling of each candidate.
+
+    Overlapping rewrites (a two-sided clamp and its halves) report once, the widest first.
+    """
+    found = []
+    for ci, c in enumerate(cands):
+        for fi, (start, end, _) in enumerate(c.alternatives):
+            if any(start < f.alternatives[i][1] and f.alternatives[i][0] < end for f, i in found):
+                continue
+            if (table[ci][fi][0] in ("SAME", "TARGET") and fi not in c.probes and touches(c, fi, ranges)
+                    and is_live(c, fi)):
+                found.append((c, fi))
+                break
+    return found
+
+
+def control_changes_code(ctx, text, rel_file, cand, index):
+    """True when dropping the select changes the bytes, so the compile really covers this code."""
+    start, end, replacement = cand.alternatives[index]
+    funcs, _ = compile_variant(ctx, rel_file, text[:start] + without_select(replacement) + text[end:], "control")
+    return funcs is not None and judge(ctx, funcs)[0] != "SAME"
+
+
+def check_files(changed, jobs, kind=None):
+    """Verify every candidate on the changed lines ({path: ranges or None}); the exit status."""
+    failures = 0
+    shutil.rmtree(Path(ROOT) / WORK, ignore_errors=True)
+    for rel, ranges in changed.items():
+        text, cands = scan(Path(ROOT) / rel)
+        cands = [c for c in cands if (not kind or kind in c.kind)
+                 and any(touches(c, i, ranges) for i in range(len(c.alternatives)) if i not in c.probes)]
+        if not cands:
+            print(f"{rel}: no candidates")
+            continue
+        try:
+            unit = mp.unit_for(source=rel)
+        except ValueError:
+            print(f"{rel}: skipped, the configured version does not build it")
+            continue
+        try:
+            ctx, table = verify(cands, text, rel, unit, jobs)
+            found = proven(cands, table, ranges, lambda c, i: control_changes_code(ctx, text, rel, c, i))
+        except (Exception, SystemExit) as e:
+            # Only a proven rewrite fails the check; the build step reports sources that do not compile.
+            print(f"{rel}: NOT CHECKED, {type(e).__name__}: {e}")
+            if os.environ.get("GITHUB_ACTIONS"):
+                print(f"::warning file={rel}::min/max/CLAMP not checked: {oneline(str(e), 200)}")
+            continue
+        print(f"{rel}: {len(cands)} candidate(s), {len(found)} proven")
+        for ci, c in enumerate(cands):
+            if not any(c.start < f.alternatives[i][1] and f.alternatives[i][0] < c.end for f, i in found):
+                verdicts = sorted({v for fi, (v, _) in table[ci].items() if fi not in c.probes})
+                if "SAME" in verdicts or "TARGET" in verdicts:
+                    verdicts.append("but not compiled into this version")
+                print(f"  {rel}:{c.line}: kept, {c.kind}: {oneline(c.original)} ({', '.join(verdicts)})")
+                errors = {v[1][0] for fi, v in table[ci].items() if v[0] == "ERROR" and fi not in c.probes}
+                print("".join(f"    ERROR {oneline(e, 160)}\n" for e in sorted(errors)), end="")
+        for c, fi in found:
+            start, _, replacement = c.alternatives[fi]
+            line = text.count("\n", 0, start) + 1
+            verdict = "compiles to the same bytes" if table[cands.index(c)][fi][0] == "SAME" else "matches the target"
+            print(f"\n{rel}:{line}: hand-expanded {c.kind}; the macro {verdict}")
+            print("\n".join("  - " + l.strip() for l in text[start:c.alternatives[fi][1]].splitlines() if l.strip()))
+            print(f"  + {replacement}")
+            print(f"  fix: python tools/minmax-scan.py --verify --apply {rel}\n")
+            if os.environ.get("GITHUB_ACTIONS"):
+                print(f"::error file={rel},line={line}::Use the macro: {oneline(replacement, 200)}")
+        failures += len(found)
+    print(f"{failures} hand-expanded min/max/CLAMP to rewrite")
+    return 1 if failures else 0
+
+
+# ---------------------------------------------------------------------------
 
 
 def oneline(s, width=70):
@@ -751,9 +932,27 @@ def main(argv=None):
     ap.add_argument("--apply", action="store_true", help="with --verify: write the safe rewrites")
     ap.add_argument("--unit", help="objdiff unit to compile a header against (default: the file's own unit)")
     ap.add_argument("-j", "--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2))
+    ap.add_argument("--check", action="store_true",
+                    help="with --verify: exit 1 when a rewrite is proven, 0 otherwise (.cpp files only)")
+    ap.add_argument("--diff-base", metavar="REF",
+                    help="with --check: the .cpp files and lines changed in REF...HEAD, instead of files")
     args = ap.parse_args(argv)
     if args.apply and not args.verify:
         ap.error("--apply needs --verify")
+    if args.check or args.diff_base:
+        if not (args.check and args.verify) or args.apply or args.unit or args.all:
+            ap.error("--check needs --verify, --diff-base needs --check; neither takes --apply, --unit or --all")
+        if bool(args.files) == bool(args.diff_base):
+            ap.error("--check needs either files or --diff-base")
+        if args.diff_base:
+            try:
+                changed = changed_sources(args.diff_base)
+            except ValueError as e:
+                ap.error(str(e))
+        else:
+            paths = [Path(os.path.relpath(Path(f).resolve(), ROOT)).as_posix() for f in args.files]
+            changed = {p: None for p in paths if is_checked_source(p)}
+        return check_files(changed, args.jobs, args.kind)
     files = [Path(f) for f in args.files]
     if args.all:
         if args.unit:

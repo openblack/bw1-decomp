@@ -1,0 +1,687 @@
+# Hand-expanded selects that commits on main replaced with min(), max() or CLAMP(), read by
+# test_minmax_scan.py. `@` names each commit (or the review that asked for it) and file, `-` is the
+# removed code, `+` the macro it became. Where the commit also renamed an operand, `+` keeps the old name.
+
+@ 1c5d29f0e src/Lionhead/LHLib/ver5.0/LHText.cpp
+-if (width > maxWidth)
+-	maxWidth = width;
++max(width, maxWidth)
+
+@ b10523cd1 src/Black/CreatureLook.cpp
+-if (distance < 0)
+-{
+-	distance = 0;
+-}
+-else if (distance > range)
+-{
+-	distance = range;
+-}
++CLAMP(distance, 0, range)
+
+@ b10523cd1 src/Black/CreatureLook.cpp
+-if (seconds < 0)
+-{
+-	seconds = 0;
+-}
+-else if (seconds > ThingToLookAtMaxSeconds)
+-{
+-	seconds = ThingToLookAtMaxSeconds;
+-}
++CLAMP(seconds, 0, ThingToLookAtMaxSeconds)
+
+@ bb0c34915 src/Black/PSysTornado.cpp
+-bias = bias > 0.0f ? (bias < 1.0f ? bias : 1.0f) : 0.0f;
++min(bias, 1.0f)
+
+@ 948f5e6ef src/Lionhead/LH3DLib/development/LH3DCitadel.cpp
+-float stageBlend = nextStage - Level * 2.0f;
+-if (stageBlend < 0.0f)
+-{
+-	stageBlend = 0.0f;
+-}
+-else if (stageBlend > 1.0f)
+-{
+-	stageBlend = 1.0f;
+-}
++CLAMP(stageBlend, 0.0f, 1.0f)
+
+@ baa3e3bfb src/Lionhead/LHMultiplayer/ver4.0/LHSNMP.cpp
+-if (pOid1->idLength < length)
+-{
+-	length = pOid1->idLength;
+-}
+-if (pOid2->idLength < length)
+-{
+-	length = pOid2->idLength;
+-}
++min(pOid1->idLength, length)
++min(pOid2->idLength, length)
+
+@ 9117310aa src/Black/GatheringInterface.cpp
+-int listWidth = 520;
+-if (LHSys::TheSystem.screen.width - 50 <= 520)
+-	listWidth = LHSys::TheSystem.screen.width - 50;
++min(520, LHSys::TheSystem.screen.width - 50)
+
+@ 88134d849 src/Black/CameraModeFollow.cpp
+-Pitch = Pitch > (PI_F / 13) ? Pitch : PI_F / 13;
++max(Pitch, PI_F / 13)
+
+@ 88134d849 src/Black/CameraModeFollow.cpp
+-Pitch = Pitch > (PI_F / 13) ? Pitch : PI_F / 13;
+-GCamera::SetPointFromPointDistanceHeadingAndPitch(&point, targetPoint, ViewingDistance, Heading, Pitch);
++max(Pitch, PI_F / 13)
+
+@ 88134d849 src/Black/CameraModeFollow.cpp
+-Pitch = Pitch > (PI_F / 13) ? Pitch : PI_F / 13;
+-float heading = Heading;
++max(Pitch, PI_F / 13)
+
+@ 88134d849 src/Black/CameraModeFollow.cpp
+-Pitch = Pitch > (PI_F / 13) ? Pitch : PI_F / 13;
+-float            heading = Heading;
+-GComputerPlayer* computer = GGame::g_game->GetPlayer(GetComputerPlayerFollow())->ComputerPlayer;
++max(Pitch, PI_F / 13)
+
+@ bbacbbf18 src/Black/LandAlignement.cpp
+-if (NumClouds > CLOUD_IN_SKY_MAX_CLOUDS)
+-{
+-	NumClouds = CLOUD_IN_SKY_MAX_CLOUDS;
+-}
++min(CLOUD_IN_SKY_MAX_CLOUDS, NumClouds)
+
+@ 81c3c9e73 src/Black/CreatureAction.cpp
+-SubActionAgenda.AddSubAction(
+-	CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
+-	NEW(1934) SubArgumentPointAndFloat(home, creature->GetHeight() > 5.0f ? 5.0f : creature->GetHeight()),
+-	&Creature::LookWhileGoingTowardsPoint, NULL);
++min(5.0f, creature->GetHeight())
+
+@ 81c3c9e73 src/Black/CreatureAction.cpp
+-SubActionAgenda.AddMainSubAction(
+-	CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
+-	NEW(3042) SubArgumentPointAndFloat(home, creature->GetHeight() > 5.0f ? 5.0f : creature->GetHeight()),
+-	&Creature::LookWhileGoingTowardsPoint, NULL);
++min(5.0f, creature->GetHeight())
+
+@ 81c3c9e73 src/Black/CreatureAction.cpp
+-SubActionAgenda.AddSubAction(
+-	CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
+-	NEW(3340) SubArgumentPointAndFloat(home, creature->GetHeight() > 5.0f ? 5.0f : creature->GetHeight()),
+-	&Creature::LookWhileGoingTowardsPoint, NULL);
++min(5.0f, creature->GetHeight())
+
+@ 81c3c9e73 src/Black/CreatureAction.cpp
+-float distance = 4.0f * creature->GetHeight() < 50.0f ? 4.0f * creature->GetHeight() : 50.0f;
++min(4.0f * creature->GetHeight(), 50.0f)
+
+@ 81c3c9e73 src/Black/CreatureAction.cpp
+-SubActionAgenda.AddSubAction(
+-	CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS,
+-	NEW(5489) SubArgumentPointAndFloat(home, creature->GetHeight() > 5.0f ? 5.0f : creature->GetHeight()),
+-	&Creature::LookWhileGoingTowardsPoint, &Creature::SetFaceForActionCompassion);
++min(5.0f, creature->GetHeight())
+
+@ 81c3c9e73 src/Black/VillagerScript.cpp
+-unsigned int max_wander_turns = (min_turns + 1 > max_turns) ? (min_turns + 1) : max_turns;
++max(min_turns + 1, max_turns)
+
+@ bfeea2e91 src/Lionhead/LH3DLib/development/DynamicLightAndShadow.cpp
+-if (scaled < 0.0f)
+-{
+-	scaled = 0.0f;
+-}
+-else if (scaled > DYNAMIC_LIGHT_FRAC_ONE)
+-{
+-	scaled = DYNAMIC_LIGHT_FRAC_ONE;
+-}
++CLAMP(scaled, 0.0f, DYNAMIC_LIGHT_FRAC_ONE)
+
+@ 04ec465a5 src/Lionhead/LHLib/ver5.0/LHMouse.cpp
+-if (width < (*frames)->Width)
+-	width = (*frames)->Width;
+-if (height < (*frames)->Height)
+-	height = (*frames)->Height;
+-++frames;
++max(width, (*frames)->Width)
++max(height, (*frames)->Height)
+
+@ 04ec465a5 src/Lionhead/LHLib/ver5.0/LHMouse.cpp
+-if (width < SingleSurface->Width)
+-	width = SingleSurface->Width;
+-if (height < SingleSurface->Height)
+-	height = SingleSurface->Height;
++max(width, SingleSurface->Width)
++max(height, SingleSurface->Height)
+
+@ 04ec465a5 src/Lionhead/LHLib/ver5.0/LHMouse.cpp
+-if (width < CurrentSurface->Width)
+-	width = CurrentSurface->Width;
+-if (height < CurrentSurface->Height)
+-	height = CurrentSurface->Height;
++max(width, CurrentSurface->Width)
++max(height, CurrentSurface->Height)
+
+@ 096b0c864 src/Black/RoutePlan.cpp
+-if (maxHeight <= height)
+-{
+-	maxHeight = height;
+-}
+-if (minHeight >= height)
+-{
+-	minHeight = height;
+-}
++max(maxHeight, height)
++min(minHeight, height)
+
+@ 0c593e855 src/Black/GroupBehaviour.cpp
+-if (node->payload->Proportion.Value > maxProportion)
+-{
+-	maxProportion = node->payload->Proportion.Value;
+-}
++max(node->payload->Proportion.Value, maxProportion)
+
+@ 0c593e855 src/Black/GroupBehaviour.cpp
+-numPositions = dance_group->Proportion.Value < dance_group->Dancers.count ? dance_group->Dancers.count
+-                                                                          : dance_group->Proportion.Value;
++max(dance_group->Dancers.count, dance_group->Proportion.Value)
+
+@ 3283e8c33 src/Lionhead/LH3DLib/development/LH3DDivers.cpp
+-if (x < NEW_COLLIDE_MIN_SIZE)
+-{
+-	x = NEW_COLLIDE_MIN_SIZE;
+-}
+-if (z < NEW_COLLIDE_MIN_SIZE)
+-{
+-	z = NEW_COLLIDE_MIN_SIZE;
+-}
++max(x, NEW_COLLIDE_MIN_SIZE)
++max(z, NEW_COLLIDE_MIN_SIZE)
+
+@ 390b9abcf src/Black/Player.cpp
+-if (icon->GetSpellChargingFraction(status) >= fraction)
+-{
+-	fraction = icon->GetSpellChargingFraction(status);
+-}
++max(fraction, icon->GetSpellChargingFraction(status))
+
+@ 390b9abcf src/Black/Player.cpp
+-if (distance < nearest)
+-{
+-	nearest = distance;
+-}
++min(distance, nearest)
+
+@ 390b9abcf src/Black/Player.cpp
+-if (distance < toDistance)
+-{
+-	toDistance = distance;
+-}
++min(distance, toDistance)
+
+@ b918904cc src/Black/Town.cpp
+-float width = AreaMax.MetersX() - AreaMin.MetersX();
+-float depth = AreaMax.MetersZ() - AreaMin.MetersZ();
+-float size = width > depth ? width : depth;
+-centre.altitude = 0.0f;
++max(width, depth)
+
+@ b918904cc src/Black/Town.cpp
+-return desire > 0.1f ? (desire >= 1.0f ? 1.0f : desire) : 0.1f;
++min(desire, 1.0f)
+
+@ e1603a9f3 src/Black/Abode.cpp
+-if (child_ratio < 1.0f)
+-{
+-	score = child_ratio;
+-}
+-else
+-{
+-	score = 1.0f;
+-}
++min(child_ratio, 1.0f)
+
+@ e1603a9f3 src/Black/Abode.cpp
+-if ((float)AdultCount / (float)max_adults < 1.0f)
+-{
+-	score = (float)AdultCount / (float)max_adults;
+-}
+-else
+-{
+-	score = 1.0f;
+-}
++min((float)AdultCount / (float)max_adults, 1.0f)
+
+@ e1603a9f3 src/Black/CameraModeNew3.cpp
+-exclusion->Radius = radius > 0.0f ? (radius < 10000.0f ? radius : 10000.0f) : 0.0f;
+-exclusion->Height = height > 0.0f ? (height < 10000.0f ? height : 10000.0f) : 0.0f;
++min(radius, 10000.0f)
++min(height, 10000.0f)
+
+@ e1603a9f3 src/Black/CameraModeNew3.cpp
+-y = y > top + 16 ? (y < top + visibleHeight - 16 ? y : top + visibleHeight - 16) : top + 16;
++min(y, top + visibleHeight - 16)
+
+@ e1603a9f3 src/Black/CameraModeNew3.cpp
+-speed = height > EdgeScrollMinSpeed ? (height < EdgeScrollMinSpeed * 4.0f ? height : EdgeScrollMinSpeed * 4.0f)
+-                                    : EdgeScrollMinSpeed;
++min(height, EdgeScrollMinSpeed * 4.0f)
+
+@ e1603a9f3 src/Black/CameraModeNew3.cpp
+-speed = height > EdgeScrollMinSpeed ? (height < EdgeScrollMaxSpeed ? height : EdgeScrollMaxSpeed)
+-                                    : EdgeScrollMinSpeed;
++min(height, EdgeScrollMaxSpeed)
+
+@ e1603a9f3 src/Black/CameraModeNew3.cpp
+-pitch = pitch > EIGHTH_PI_F ? (pitch < (PI_F / 3) ? pitch : PI_F / 3) : EIGHTH_PI_F;
++min(pitch, PI_F / 3)
+
+@ e1603a9f3 src/Black/CameraModeNew3.cpp
+-t = t > 0.0f ? (t < 1.0f ? t : 1.0f) : 0.0f;
++min(t, 1.0f)
+
+@ e1603a9f3 src/Black/CameraModeNew3.cpp
+-if (altitude <= height)
+-{
+-	altitude = height;
+-}
++max(altitude, height)
+
+@ e1603a9f3 src/Black/CameraModeNew3.cpp
+-slope = slope > 0.2f ? (slope < 2.0 ? slope : 2.0) : 0.2f;
++min(slope, 2.0)
+
+@ e1603a9f3 src/Black/CameraModeNew3.cpp
+-Global_00c5b0c4 = (Global_00c5b0c4 > -dt ? (Global_00c5b0c4 < dt ? Global_00c5b0c4 : dt) : -dt) * -150.0f;
++min(Global_00c5b0c4, dt)
+
+@ e1603a9f3 src/Black/CameraModeNew3.cpp
+-pitch = newPitch > -(PI_F / 6) ? (newPitch < maxPitch ? newPitch : maxPitch) : -(PI_F / 6);
++min(newPitch, maxPitch)
+
+@ e1603a9f3 src/Black/CameraModeNew3.cpp
+-steepness = steepness > 0.0 ? (steepness < GrabZoomPitch ? steepness : GrabZoomPitch) : 0.0;
++min(steepness, GrabZoomPitch)
+
+@ e1603a9f3 src/Black/CameraModeNew3.cpp
+-factor = factor > (1 / 1.03f) ? (factor < 1.13f ? factor : 1.13f) : (1 / 1.03f);
++min(factor, 1.13f)
+
+@ e1603a9f3 src/Black/CameraModeNew3.cpp
+-flyPitch =
+-	flyPitch > EIGHTH_PI_F ? (flyPitch < (PI_F / 2.1f) ? flyPitch : PI_F / 2.1f) : EIGHTH_PI_F;
++min(flyPitch, PI_F / 2.1f)
+
+@ e1603a9f3 src/Black/CameraModeNew3.cpp
+-pitch = pitch > -(PI_F / 6) ? (pitch < maxPitch ? pitch : maxPitch) : -(PI_F / 6);
++min(pitch, maxPitch)
+
+@ e1603a9f3 src/Black/CameraModeNew3.cpp
+-pitch > -(PI_F / 6) ? (pitch < maxPitch ? pitch : maxPitch)
+-                    : -(PI_F / 6));
++min(pitch, maxPitch)
+
+@ e1603a9f3 src/Black/CameraModeNew3.cpp
+-maxMove = 300.0f > maxMove ? 300.0f : maxMove;
++max(300.0f, maxMove)
+
+@ e1603a9f3 src/Black/Creature3D.cpp
+-ThinFat = value > -1.0f ? (value < 1.0f ? value : 1.0f) : -1.0f;
++min(value, 1.0f)
+
+@ e1603a9f3 src/Black/Creature3D.cpp
+-WeakStrong = value > -1.0f ? (value < 1.0f ? value : 1.0f) : -1.0f;
++min(value, 1.0f)
+
+@ e1603a9f3 src/Black/Creature3D.cpp
+-EvilGood = value > -1.0f ? (value < 1.0f ? value : 1.0f) : -1.0f;
++min(value, 1.0f)
+
+@ e1603a9f3 src/Black/Creature3D.cpp
+-RequiredSpeed = speed > 0.0f ? (speed < 1.0f ? speed : 1.0f) : 0.0f;
++min(speed, 1.0f)
+
+@ e1603a9f3 src/Black/Creature3D.cpp
+-Size1 = size > 0.05f ? (size < 4.0f ? size : 4.0f) : 0.05f;
++min(size, 4.0f)
+
+@ e1603a9f3 src/Black/Creature3D.cpp
+-sound[0] = size > 1 ? (size < 3 ? size : 3) : 1;
++min(size, 3)
+
+@ e1603a9f3 src/Black/Creature3D.cpp
+-sound[1] = alignment > 1 ? (alignment < 3 ? alignment : 3) : 1;
++min(alignment, 3)
+
+@ e1603a9f3 src/Black/Creature3D.cpp
+-if (animTempo < 0.1f)
+-{
+-	animTempo = 0.1f;
+-}
+-else if (animTempo > 10000.0f)
+-{
+-	animTempo = 10000.0f;
+-}
++CLAMP(animTempo, 0.1f, 10000.0f)
+
+@ e1603a9f3 src/Black/Creature3D.cpp
+-angle = angle > -0.5235988f ? (angle < 0.5235988f ? angle : 0.5235988f) : -0.5235988f;
++min(angle, 0.5235988f)
+
+@ e1603a9f3 src/Black/Creature3D.cpp
+-pitch = pitch > -0.5f ? (pitch < 0.5f ? pitch : 0.5f) : -0.5f;
++min(pitch, 0.5f)
+
+@ e1603a9f3 src/Black/Creature3D.cpp
+-strength = strength > 0.04f ? (strength < 2.0f ? strength : 2.0f) : 0.04f;
++min(strength, 2.0f)
+
+@ e1603a9f3 src/Black/Creature3D.cpp
+-slope = slope > 0.3f ? (slope < 1.1f ? slope : 1.1f) : 0.3f;
++min(slope, 1.1f)
+
+@ e1603a9f3 src/Black/DrawingObject.cpp
+-if (width > labelWidth)
+-{
+-	labelWidth = width;
+-}
++max(width, labelWidth)
+
+@ e1603a9f3 src/Black/DrawingObject.cpp
+-if (time >= duration)
+-{
+-	time = duration;
+-}
++min(time, duration)
+
+@ e1603a9f3 src/Black/LoadingScreen.cpp
+-videoFade = (fade - 0.5f) * 2.0f < 1.0f ? (fade - 0.5f) * 2.0f : 1.0f;
++min((fade - 0.5f) * 2.0f, 1.0f)
+
+@ e1603a9f3 src/Black/LoadingScreen.cpp
+-sweepStart = sweepStart > left + 3 ? (sweepStart < right - 3 ? sweepStart : right - 3) : left + 3;
+-sweepEnd = sweepEnd > left + 3 ? (sweepEnd < right - 3 ? sweepEnd : right - 3) : left + 3;
++min(sweepStart, right - 3)
++min(sweepEnd, right - 3)
+
+@ e1603a9f3 src/Black/LoadingScreen.cpp
+-SetupThing::DrawAlpha = alpha > 0 ? (alpha < 255 ? alpha : 255) : 0;
++min(alpha, 255)
+
+@ e1603a9f3 src/Black/Tree.cpp
+-if (FireAlpha >= 254.0f)
+-{
+-	FireAlpha = 254.0f;
+-}
++min(FireAlpha, 254.0f)
+
+@ e1603a9f3 src/Black/WorldRoom.cpp
+-if (grey > 0xff)
+-{
+-	grey = 0xff;
+-}
++min(0xff, grey)
+
+@ e1603a9f3 src/Black/WorldRoom.cpp
+-if (glow_alpha > 0xff)
+-{
+-	glow_alpha = 0xff;
+-}
++min(0xff, glow_alpha)
+
+@ e1603a9f3 src/Lionhead/LH3DLib/development/LH3DMesh.cpp
+-if (x < min_x)
+-{
+-	min_x = x;
+-}
+-if (x > max_x)
+-{
+-	max_x = x;
+-}
+-if (y < min_y)
+-{
+-	min_y = y;
+-}
++min(x, min_x)
++max(x, max_x)
++min(y, min_y)
+
+@ bcefe7ff9 src/Black/VillagerFood.cpp
+-float clamped = (base < 1.0f) ? base : 1.0f;
+-float result = clamped;
+-int   i = 2;
+-do
+-{
+-	--i;
+-	result *= clamped;
+-} while (i != 0);
+-return 1.0f - result;
++min(base, 1.0f)
+
+@ 5cc7a40fb src/Lionhead/LHMultiplayer/ver4.0/LHConnectionServer.cpp
+-return remaining < 0 ? 0 : remaining;
++max(0, remaining)
+
+@ 953107549 src/Black/EditorIcon.h
+-if (width < 5.0f)
+-{
+-	width = 5.0f;
+-}
++max(width, 5.0f)
+
+@ ce064b7a8 src/Black/Alignment.cpp
+-if (ChangeThisTurn < -1.0f)
+-{
+-	ChangeThisTurn = -1.0f;
+-}
+-else if (ChangeThisTurn > 1.0f)
+-{
+-	ChangeThisTurn = 1.0f;
+-}
++CLAMP(ChangeThisTurn, -1.0f, 1.0f)
+
+@ ce064b7a8 src/Black/Alignment.cpp
+-if (Value < -1.0f)
+-{
+-	Value = -1.0f;
+-}
+-else if (Value > 1.0f)
+-{
+-	Value = 1.0f;
+-}
++CLAMP(Value, -1.0f, 1.0f)
+
+@ ce064b7a8 src/Black/CameraModeNew2.cpp
+-if (blend < 0.0f)
+-{
+-	blend = 0.0f;
+-}
+-else if (blend > 1.0f)
+-{
+-	blend = 1.0f;
+-}
++CLAMP(blend, 0.0f, 1.0f)
+
+@ ce064b7a8 src/Black/ControlHand.cpp
+-if (size < 0.05f)
+-{
+-	size = 0.05f;
+-}
+-else if (size > 2.0f)
+-{
+-	size = 2.0f;
+-}
++CLAMP(size, 0.05f, 2.0f)
+
+@ ce064b7a8 src/Black/CreatureAction.cpp
+-if (creature->GetCreature3D()->field_0x4aac < 0.0f)
+-{
+-	creature->GetCreature3D()->field_0x4aac = 0.0f;
+-}
+-else if (creature->GetCreature3D()->field_0x4aac > 1.0f)
+-{
+-	creature->GetCreature3D()->field_0x4aac = 1.0f;
+-}
++CLAMP(creature->GetCreature3D()->field_0x4aac, 0.0f, 1.0f)
+
+@ ce064b7a8 src/Black/CreatureAction.cpp
+-if (other->GetCreature3D()->field_0x4aac < 0.0f)
+-{
+-	other->GetCreature3D()->field_0x4aac = 0.0f;
+-}
+-else if (other->GetCreature3D()->field_0x4aac > 1.0f)
+-{
+-	other->GetCreature3D()->field_0x4aac = 1.0f;
+-}
++CLAMP(other->GetCreature3D()->field_0x4aac, 0.0f, 1.0f)
+
+@ ce064b7a8 src/Black/EditorIcon.h
+-if (position < 0.0f)
+-{
+-	position = 0.0f;
+-}
+-else if (position > 1.0f)
+-{
+-	position = 1.0f;
+-}
++CLAMP(position, 0.0f, 1.0f)
+
+@ ce064b7a8 src/Black/MobileWallHug.cpp
+-if (new_speed < 0)
+-{
+-	new_speed = 0;
+-}
+-else if (new_speed > 0xffff)
+-{
+-	new_speed = 0xffff;
+-}
++CLAMP(new_speed, 0, 0xffff)
+
+@ ce064b7a8 src/Black/VillagerFood.cpp
+-if (scarcity < 0.0f)
+-	scarcity = 0.0f;
+-else if (scarcity > 1.0f)
+-	scarcity = 1.0f;
++CLAMP(scarcity, 0.0f, 1.0f)
+
+@ ce064b7a8 src/Black/VillagerFood.cpp
+-if (food < 0.0f)
+-	food = 0.0f;
+-else if (food > 1.0f)
+-	food = 1.0f;
++CLAMP(food, 0.0f, 1.0f)
+
+@ ce064b7a8 src/Black/alexmfc.cpp
+-if (alpha < 0)
+-	alpha = 0;
+-else if (alpha > 255)
+-	alpha = 255;
++CLAMP(alpha, 0, 255)
+
+@ dffd6cb3b src/Black/GatheringInterface.cpp
+-clip_min = clip_min > y_min ? (clip_min < y_max ? clip_min : y_max) : y_min;
+-clip_max = clip_max > y_min ? (clip_max < y_max ? clip_max : y_max) : y_min;
++min(clip_min, y_max)
++min(clip_max, y_max)
+
+@ dffd6cb3b src/Black/GatheringInterface.cpp
+-amount = amount > 0 ? (amount < 255 ? amount : 255) : 0;
++min(amount, 255)
+
+@ dffd6cb3b src/Black/GatheringInterface.cpp
+-PlayerList->rect.end.y = PlayerList->rect.start.y + (height > 10 ? (height < maxHeight ? height : maxHeight) : 10);
++min(height, maxHeight)
+
+@ dffd6cb3b src/Black/GatheringInterface.cpp
+-width = width > minWidth ? (width < maxWidth ? width : maxWidth) : minWidth;
++min(width, maxWidth)
+
+@ dffd6cb3b src/Black/alexmfc.h
+-if (new_value > min)
+-{
+-	if (new_value >= max)
+-		new_value = max;
+-}
+-else
+-	new_value = min;
+-if (max > min)
+-	value = (new_value - min) / (max - min);
++min(new_value, max)
+
+@ 89825e328 src/Black/Game.cpp
+-if (minTime >= value)
+-{
+-	minTime = value;
+-}
+-if (maxTime <= value)
+-{
+-	maxTime = value;
+-}
++min(minTime, value)
++max(maxTime, value)
+
+@ 89825e328 src/Black/Game.cpp
+-if (LoopTimeRemainder >= 99)
+-{
+-	LoopTimeRemainder = 99;
+-}
++min(LoopTimeRemainder, 99)
+
+@ 89825e328 src/Black/Game.cpp
+-if (frameTime < 1)
+-	frameTime = 1;
++max(1, frameTime)
+
+@ 89825e328 src/Black/Game.cpp
+-if (bufferSize < 1)
+-	bufferSize = 1;
++max(1, bufferSize)
+
+@ 89825e328 src/Black/Object.cpp
+-float minX = x1 < x2 ? x1 : x2;
++min(x1, x2)
+
+@ 89825e328 src/Black/Object.cpp
+-float minZ = z1 < z2 ? z1 : z2;
+-float maxX = x1 > x2 ? x1 : x2;
+-float maxZ = z1 > z2 ? z1 : z2;
++min(z1, z2)
++max(x1, x2)
++max(z1, z2)
+
+@ 89825e328 src/Black/Object.cpp
+-phys_ob->Radius = halfHeight > radius ? halfHeight : radius;
++max(halfHeight, radius)
+
+@ 89825e328 src/Black/Object3D.cpp
+-if (altitude < minAltitude)
+-{
+-	minAltitude = altitude;
+-}
++min(altitude, minAltitude)
+
+@ 89825e328 src/Lionhead/LHLib/ver5.0/LHText.cpp
+-return maxWidth > width ? maxWidth : width;
++max(maxWidth, width)
+
+@ 24177953e src/Black/Object.cpp
+-return (mesh->BoundingBox.size.z < mesh->BoundingBox.size.x ? mesh->BoundingBox.size.x : mesh->BoundingBox.size.z) *
+-       scale;
++max(mesh->BoundingBox.size.x, mesh->BoundingBox.size.z)
+
+@ 24177953e src/Black/Object.cpp
+-return objectScale * (object3d->GetMesh()->BoundingBox.size.z < object3d->GetMesh()->BoundingBox.size.x
+-                          ? object3d->GetMesh()->BoundingBox.size.x
+-                          : object3d->GetMesh()->BoundingBox.size.z);
++max(object3d->GetMesh()->BoundingBox.size.x, object3d->GetMesh()->BoundingBox.size.z)
+
+@ #797 src/Black/HandStateTotem.cpp
+-if (vertex->x < 0.0f)
+-{
+-	vertex->x = 0.0f;
+-}
+-else if (vertex->x > LH3DTech::g_max_screen[0])
+-{
+-	vertex->x = LH3DTech::g_max_screen[0];
+-}
++CLAMP(vertex->x, 0.0f, LH3DTech::g_max_screen[0])
