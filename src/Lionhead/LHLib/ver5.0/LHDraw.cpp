@@ -46,27 +46,27 @@ LH_RETURN LHDraw::Box16(long left, long top, long right, long bottom, LHPixel16 
 		bottom ^= top;
 		top ^= bottom;
 	}
-	if (left > window.end.X() || right < window.start.X() || top > window.end.Y() || bottom < window.start.Y())
+	if (left > window.X2() || right < window.X1() || top > window.Y2() || bottom < window.Y1())
 		return LH_FAIL;
-	if (left < window.start.X())
+	if (left < window.X1())
 	{
 		clip |= 1 << LH_BOX_EDGE_LEFT;
-		left = window.start.X();
+		left = window.X1();
 	}
-	if (right > window.end.X())
+	if (right > window.X2())
 	{
 		clip |= 1 << LH_BOX_EDGE_RIGHT;
-		right = window.end.X();
+		right = window.X2();
 	}
-	if (top < window.start.Y())
+	if (top < window.Y1())
 	{
 		clip |= 1 << LH_BOX_EDGE_TOP;
-		top = window.start.Y();
+		top = window.Y1();
 	}
-	if (bottom > window.end.Y())
+	if (bottom > window.Y2())
 	{
 		clip |= 1 << LH_BOX_EDGE_BOTTOM;
-		bottom = window.end.Y();
+		bottom = window.Y2();
 	}
 
 	if (style == LH_DRAW_STYLE_SOLID)
@@ -125,27 +125,27 @@ LH_RETURN LHDraw::Box24(long left, long top, long right, long bottom, LHColor co
 		bottom ^= top;
 		top ^= bottom;
 	}
-	if (left > window.end.X() || right < window.start.X() || top > window.end.Y() || bottom < window.start.Y())
+	if (left > window.X2() || right < window.X1() || top > window.Y2() || bottom < window.Y1())
 		return LH_FAIL;
-	if (left < window.start.X())
+	if (left < window.X1())
 	{
 		clip |= 1 << LH_BOX_EDGE_LEFT;
-		left = window.start.X();
+		left = window.X1();
 	}
-	if (right > window.end.X())
+	if (right > window.X2())
 	{
 		clip |= 1 << LH_BOX_EDGE_RIGHT;
-		right = window.end.X();
+		right = window.X2();
 	}
-	if (top < window.start.Y())
+	if (top < window.Y1())
 	{
 		clip |= 1 << LH_BOX_EDGE_TOP;
-		top = window.start.Y();
+		top = window.Y1();
 	}
-	if (bottom > window.end.Y())
+	if (bottom > window.Y2())
 	{
 		clip |= 1 << LH_BOX_EDGE_BOTTOM;
-		bottom = window.end.Y();
+		bottom = window.Y2();
 	}
 
 	if (style == LH_DRAW_STYLE_SOLID)
@@ -187,8 +187,8 @@ LH_RETURN LHDraw::Box24(long left, long top, long right, long bottom, LHColor co
 	return result;
 }
 
-LH_RETURN LHDraw::EmbossedBox16(long left, long top, long right, long bottom, LHPixel16 fillColor, LHPixel16 edgeColor,
-                                uint8_t lightDir, uint8_t bevelWidth, unsigned long style)
+LH_RETURN LHDraw::EmbossedBox16(long left, long top, long right, long bottom, LHPixel16 fill, LHPixel16 edge,
+                                uint8_t light_dir, uint8_t bevel_width, unsigned long style)
 {
 	LH_RETURN result = LH_FAIL;
 	long      x0 = left;
@@ -218,39 +218,40 @@ LH_RETURN LHDraw::EmbossedBox16(long left, long top, long right, long bottom, LH
 		bottom ^= top;
 		top ^= bottom;
 	}
-	if (bottom - top < bevelWidth * 2 + 1)
+	int minSize = bevel_width * 2 + 1;
+	if (bottom - top < minSize)
 		return LH_FAIL;
-	if (right - left < bevelWidth * 2 + 1)
+	if (right - left < minSize)
 		return LH_FAIL;
-	if (left > window.end.X() || right < window.start.X() || top > window.end.Y() || bottom < window.start.Y())
+	if (left > window.X2() || right < window.X1() || top > window.Y2() || bottom < window.Y1())
 		return LH_FAIL;
-	if (left < window.start.X())
+	if (left < window.X1())
 	{
-		clip[LH_BOX_EDGE_LEFT] = window.start.X() - left;
-		left = window.start.X();
+		clip[LH_BOX_EDGE_LEFT] = window.X1() - left;
+		left = window.X1();
 	}
-	if (right > window.end.X())
+	if (right > window.X2())
 	{
-		clip[LH_BOX_EDGE_RIGHT] = right - window.end.X();
-		right = window.end.X() - 1;
+		clip[LH_BOX_EDGE_RIGHT] = right - window.X2();
+		right = window.X2() - 1;
 	}
-	if (top < window.start.Y())
+	if (top < window.Y1())
 	{
-		clip[LH_BOX_EDGE_TOP] = window.start.Y() - top;
-		top = window.start.Y();
+		clip[LH_BOX_EDGE_TOP] = window.Y1() - top;
+		top = window.Y1();
 	}
-	if (bottom > window.end.Y())
+	if (bottom > window.Y2())
 	{
-		clip[LH_BOX_EDGE_BOTTOM] = bottom - window.end.Y();
-		bottom = window.end.Y() - 1;
+		clip[LH_BOX_EDGE_BOTTOM] = bottom - window.Y2();
+		bottom = window.Y2() - 1;
 	}
 
 	if (style & LH_DRAW_STYLE_SUNKEN)
-		lightDir ^= LH_BOX_EDGE_LAST / 2;
-	int side = lightDir;
-	for (i = 0; i < LH_BOX_EDGE_LAST; i++)
+		light_dir ^= LH_BOX_EDGE_LAST / 2;
+	int side = light_dir;
+	for (start = 0; start < LH_BOX_EDGE_LAST; start++)
 	{
-		shade[side] = light_table[i];
+		shade[side] = light_table[start];
 		if (++side >= LH_BOX_EDGE_LAST)
 			side = 0;
 	}
@@ -260,34 +261,30 @@ LH_RETURN LHDraw::EmbossedBox16(long left, long top, long right, long bottom, LH
 		if (style == 0)
 		{
 			for (pos = top; pos <= bottom; pos++)
-				result = LHSystem::GetDraw().HVLine16(left, pos, right, pos, fillColor);
+				result = LHSystem::GetDraw().HVLine16(left, pos, right, pos, fill);
 		}
 		else if (style & LH_DRAW_STYLE_BLEND_FILL)
 		{
 			for (pos = top; pos <= bottom; pos++)
-				result = LHSystem::GetDraw().HVLine16(left, pos, right, pos, fillColor, style | LH_DRAW_STYLE_BLEND);
+				result = LHSystem::GetDraw().HVLine16(left, pos, right, pos, fill, style | LH_DRAW_STYLE_BLEND);
 		}
 		else
 		{
 			for (pos = top; pos <= bottom; pos++)
-				result = LHSystem::GetDraw().HVLine16(left, pos, right, pos, fillColor, style);
+				result = LHSystem::GetDraw().HVLine16(left, pos, right, pos, fill, style);
 		}
 	}
 
 	pos = y0;
 	start = x0;
 	end = x1;
-	for (i = bevelWidth; i; i--)
+	for (i = bevel_width; i; i--)
 	{
 		if (clip[LH_BOX_EDGE_TOP] == 0)
 		{
-			int blue =
-				min(fillColor.GetB() + shade[LH_BOX_EDGE_TOP] * edgeColor.GetB(), LHSystem::GetScreen().GetMaxBlue());
-			int green =
-				min(fillColor.GetG() + shade[LH_BOX_EDGE_TOP] * edgeColor.GetG(), LHSystem::GetScreen().GetMaxGreen());
-			int red =
-				min(fillColor.GetR() + shade[LH_BOX_EDGE_TOP] * edgeColor.GetR(), LHSystem::GetScreen().GetMaxRed());
-			pixel.Set(red, green, blue);
+			pixel.Set(min(fill.GetR() + shade[LH_BOX_EDGE_TOP] * edge.GetR(), LHSystem::GetScreen().GetMaxRed()),
+			          min(fill.GetG() + shade[LH_BOX_EDGE_TOP] * edge.GetG(), LHSystem::GetScreen().GetMaxGreen()),
+			          min(fill.GetB() + shade[LH_BOX_EDGE_TOP] * edge.GetB(), LHSystem::GetScreen().GetMaxBlue()));
 			result = LHSystem::GetDraw().HVLine16(start++, pos, end--, pos, pixel, style | LH_DRAW_STYLE_SOLID);
 			pos++;
 		}
@@ -299,17 +296,13 @@ LH_RETURN LHDraw::EmbossedBox16(long left, long top, long right, long bottom, LH
 	pos = x1;
 	start = y0;
 	end = y1;
-	for (i = bevelWidth; i; i--)
+	for (i = bevel_width; i; i--)
 	{
 		if (clip[LH_BOX_EDGE_RIGHT] == 0)
 		{
-			int blue =
-				min(fillColor.GetB() + shade[LH_BOX_EDGE_RIGHT] * edgeColor.GetB(), LHSystem::GetScreen().GetMaxBlue());
-			int green = min(fillColor.GetG() + shade[LH_BOX_EDGE_RIGHT] * edgeColor.GetG(),
-			                LHSystem::GetScreen().GetMaxGreen());
-			int red =
-				min(fillColor.GetR() + shade[LH_BOX_EDGE_RIGHT] * edgeColor.GetR(), LHSystem::GetScreen().GetMaxRed());
-			pixel.Set(red, green, blue);
+			pixel.Set(min(fill.GetR() + shade[LH_BOX_EDGE_RIGHT] * edge.GetR(), LHSystem::GetScreen().GetMaxRed()),
+			          min(fill.GetG() + shade[LH_BOX_EDGE_RIGHT] * edge.GetG(), LHSystem::GetScreen().GetMaxGreen()),
+			          min(fill.GetB() + shade[LH_BOX_EDGE_RIGHT] * edge.GetB(), LHSystem::GetScreen().GetMaxBlue()));
 			result = LHSystem::GetDraw().HVLine16(pos, start++, pos, end--, pixel, style | LH_DRAW_STYLE_SOLID);
 			pos--;
 		}
@@ -321,17 +314,13 @@ LH_RETURN LHDraw::EmbossedBox16(long left, long top, long right, long bottom, LH
 	pos = y1;
 	start = x0;
 	end = x1;
-	for (i = bevelWidth; i; i--)
+	for (i = bevel_width; i; i--)
 	{
 		if (clip[LH_BOX_EDGE_BOTTOM] == 0)
 		{
-			int blue = min(fillColor.GetB() + shade[LH_BOX_EDGE_BOTTOM] * edgeColor.GetB(),
-			               LHSystem::GetScreen().GetMaxBlue());
-			int green = min(fillColor.GetG() + shade[LH_BOX_EDGE_BOTTOM] * edgeColor.GetG(),
-			                LHSystem::GetScreen().GetMaxGreen());
-			int red =
-				min(fillColor.GetR() + shade[LH_BOX_EDGE_BOTTOM] * edgeColor.GetR(), LHSystem::GetScreen().GetMaxRed());
-			pixel.Set(red, green, blue);
+			pixel.Set(min(fill.GetR() + shade[LH_BOX_EDGE_BOTTOM] * edge.GetR(), LHSystem::GetScreen().GetMaxRed()),
+			          min(fill.GetG() + shade[LH_BOX_EDGE_BOTTOM] * edge.GetG(), LHSystem::GetScreen().GetMaxGreen()),
+			          min(fill.GetB() + shade[LH_BOX_EDGE_BOTTOM] * edge.GetB(), LHSystem::GetScreen().GetMaxBlue()));
 			result = LHSystem::GetDraw().HVLine16(start++, pos, end--, pos, pixel, style | LH_DRAW_STYLE_SOLID);
 			pos--;
 		}
@@ -343,17 +332,13 @@ LH_RETURN LHDraw::EmbossedBox16(long left, long top, long right, long bottom, LH
 	pos = x0;
 	start = y0;
 	end = y1;
-	for (i = bevelWidth; i; i--)
+	for (i = bevel_width; i; i--)
 	{
 		if (clip[LH_BOX_EDGE_LEFT] == 0)
 		{
-			int blue =
-				min(fillColor.GetB() + shade[LH_BOX_EDGE_LEFT] * edgeColor.GetB(), LHSystem::GetScreen().GetMaxBlue());
-			int green =
-				min(fillColor.GetG() + shade[LH_BOX_EDGE_LEFT] * edgeColor.GetG(), LHSystem::GetScreen().GetMaxGreen());
-			int red =
-				min(fillColor.GetR() + shade[LH_BOX_EDGE_LEFT] * edgeColor.GetR(), LHSystem::GetScreen().GetMaxRed());
-			pixel.Set(red, green, blue);
+			pixel.Set(min(fill.GetR() + shade[LH_BOX_EDGE_LEFT] * edge.GetR(), LHSystem::GetScreen().GetMaxRed()),
+			          min(fill.GetG() + shade[LH_BOX_EDGE_LEFT] * edge.GetG(), LHSystem::GetScreen().GetMaxGreen()),
+			          min(fill.GetB() + shade[LH_BOX_EDGE_LEFT] * edge.GetB(), LHSystem::GetScreen().GetMaxBlue()));
 			result = LHSystem::GetDraw().HVLine16(pos, start++, pos, end--, pixel, style | LH_DRAW_STYLE_SOLID);
 			pos++;
 		}
@@ -365,8 +350,8 @@ LH_RETURN LHDraw::EmbossedBox16(long left, long top, long right, long bottom, LH
 	return result;
 }
 
-LH_RETURN LHDraw::EmbossedBox24(long left, long top, long right, long bottom, LHColor fillColor, LHColor edgeColor,
-                                uint8_t lightDir, uint8_t bevelWidth, unsigned long style)
+LH_RETURN LHDraw::EmbossedBox24(long left, long top, long right, long bottom, LHColor fill, LHColor edge,
+                                uint8_t light_dir, uint8_t bevel_width, unsigned long style)
 {
 	LH_RETURN result = LH_FAIL;
 	long      x0 = left;
@@ -396,39 +381,40 @@ LH_RETURN LHDraw::EmbossedBox24(long left, long top, long right, long bottom, LH
 		bottom ^= top;
 		top ^= bottom;
 	}
-	if (bottom - top < bevelWidth * 2 + 1)
+	int minSize = bevel_width * 2 + 1;
+	if (bottom - top < minSize)
 		return LH_FAIL;
-	if (right - left < bevelWidth * 2 + 1)
+	if (right - left < minSize)
 		return LH_FAIL;
-	if (left > window.end.X() || right < window.start.X() || top > window.end.Y() || bottom < window.start.Y())
+	if (left > window.X2() || right < window.X1() || top > window.Y2() || bottom < window.Y1())
 		return LH_FAIL;
-	if (left < window.start.X())
+	if (left < window.X1())
 	{
-		clip[LH_BOX_EDGE_LEFT] = window.start.X() - left;
-		left = window.start.X();
+		clip[LH_BOX_EDGE_LEFT] = window.X1() - left;
+		left = window.X1();
 	}
-	if (right > window.end.X())
+	if (right > window.X2())
 	{
-		clip[LH_BOX_EDGE_RIGHT] = right - window.end.X();
-		right = window.end.X() - 1;
+		clip[LH_BOX_EDGE_RIGHT] = right - window.X2();
+		right = window.X2() - 1;
 	}
-	if (top < window.start.Y())
+	if (top < window.Y1())
 	{
-		clip[LH_BOX_EDGE_TOP] = window.start.Y() - top;
-		top = window.start.Y();
+		clip[LH_BOX_EDGE_TOP] = window.Y1() - top;
+		top = window.Y1();
 	}
-	if (bottom > window.end.Y())
+	if (bottom > window.Y2())
 	{
-		clip[LH_BOX_EDGE_BOTTOM] = bottom - window.end.Y();
-		bottom = window.end.Y() - 1;
+		clip[LH_BOX_EDGE_BOTTOM] = bottom - window.Y2();
+		bottom = window.Y2() - 1;
 	}
 
 	if (style & LH_DRAW_STYLE_SUNKEN)
-		lightDir ^= LH_BOX_EDGE_LAST / 2;
-	int side = lightDir;
-	for (i = 0; i < LH_BOX_EDGE_LAST; i++)
+		light_dir ^= LH_BOX_EDGE_LAST / 2;
+	int side = light_dir;
+	for (start = 0; start < LH_BOX_EDGE_LAST; start++)
 	{
-		shade[side] = light_table[i];
+		shade[side] = light_table[start];
 		if (++side >= LH_BOX_EDGE_LAST)
 			side = 0;
 	}
@@ -438,36 +424,30 @@ LH_RETURN LHDraw::EmbossedBox24(long left, long top, long right, long bottom, LH
 		if (style == 0)
 		{
 			for (pos = top; pos <= bottom; pos++)
-				result = LHSystem::GetDraw().HVLine24(left, pos, right, pos, fillColor);
+				result = LHSystem::GetDraw().HVLine24(left, pos, right, pos, fill);
 		}
 		else if (style & LH_DRAW_STYLE_BLEND_FILL)
 		{
 			for (pos = top; pos <= bottom; pos++)
-				result = LHSystem::GetDraw().HVLine24(left, pos, right, pos, fillColor, style | LH_DRAW_STYLE_BLEND);
+				result = LHSystem::GetDraw().HVLine24(left, pos, right, pos, fill, style | LH_DRAW_STYLE_BLEND);
 		}
 		else
 		{
 			for (pos = top; pos <= bottom; pos++)
-				result = LHSystem::GetDraw().HVLine24(left, pos, right, pos, fillColor, style);
+				result = LHSystem::GetDraw().HVLine24(left, pos, right, pos, fill, style);
 		}
 	}
 
 	pos = y0;
 	start = x0;
 	end = x1;
-	for (i = bevelWidth; i; i--)
+	for (i = bevel_width; i; i--)
 	{
 		if (clip[LH_BOX_EDGE_TOP] == 0)
 		{
-			int blue =
-				min(fillColor.GetB() + shade[LH_BOX_EDGE_TOP] * edgeColor.GetB(), LHSystem::GetScreen().GetMaxBlue());
-			int green =
-				min(fillColor.GetG() + shade[LH_BOX_EDGE_TOP] * edgeColor.GetG(), LHSystem::GetScreen().GetMaxGreen());
-			int red =
-				min(fillColor.GetR() + shade[LH_BOX_EDGE_TOP] * edgeColor.GetR(), LHSystem::GetScreen().GetMaxRed());
-			color.r = red;
-			color.g = green;
-			color.b = blue;
+			color.Set(min(fill.GetR() + shade[LH_BOX_EDGE_TOP] * edge.GetR(), LHSystem::GetScreen().GetMaxRed()),
+			          min(fill.GetG() + shade[LH_BOX_EDGE_TOP] * edge.GetG(), LHSystem::GetScreen().GetMaxGreen()),
+			          min(fill.GetB() + shade[LH_BOX_EDGE_TOP] * edge.GetB(), LHSystem::GetScreen().GetMaxBlue()));
 			result = LHSystem::GetDraw().HVLine24(start++, pos, end--, pos, color, style | LH_DRAW_STYLE_SOLID);
 			pos++;
 		}
@@ -479,19 +459,13 @@ LH_RETURN LHDraw::EmbossedBox24(long left, long top, long right, long bottom, LH
 	pos = x1;
 	start = y0;
 	end = y1;
-	for (i = bevelWidth; i; i--)
+	for (i = bevel_width; i; i--)
 	{
 		if (clip[LH_BOX_EDGE_RIGHT] == 0)
 		{
-			int blue =
-				min(fillColor.GetB() + shade[LH_BOX_EDGE_RIGHT] * edgeColor.GetB(), LHSystem::GetScreen().GetMaxBlue());
-			int green = min(fillColor.GetG() + shade[LH_BOX_EDGE_RIGHT] * edgeColor.GetG(),
-			                LHSystem::GetScreen().GetMaxGreen());
-			int red =
-				min(fillColor.GetR() + shade[LH_BOX_EDGE_RIGHT] * edgeColor.GetR(), LHSystem::GetScreen().GetMaxRed());
-			color.r = red;
-			color.g = green;
-			color.b = blue;
+			color.Set(min(fill.GetR() + shade[LH_BOX_EDGE_RIGHT] * edge.GetR(), LHSystem::GetScreen().GetMaxRed()),
+			          min(fill.GetG() + shade[LH_BOX_EDGE_RIGHT] * edge.GetG(), LHSystem::GetScreen().GetMaxGreen()),
+			          min(fill.GetB() + shade[LH_BOX_EDGE_RIGHT] * edge.GetB(), LHSystem::GetScreen().GetMaxBlue()));
 			result = LHSystem::GetDraw().HVLine24(pos, start++, pos, end--, color, style | LH_DRAW_STYLE_SOLID);
 			pos--;
 		}
@@ -503,19 +477,13 @@ LH_RETURN LHDraw::EmbossedBox24(long left, long top, long right, long bottom, LH
 	pos = y1;
 	start = x0;
 	end = x1;
-	for (i = bevelWidth; i; i--)
+	for (i = bevel_width; i; i--)
 	{
 		if (clip[LH_BOX_EDGE_BOTTOM] == 0)
 		{
-			int blue = min(fillColor.GetB() + shade[LH_BOX_EDGE_BOTTOM] * edgeColor.GetB(),
-			               LHSystem::GetScreen().GetMaxBlue());
-			int green = min(fillColor.GetG() + shade[LH_BOX_EDGE_BOTTOM] * edgeColor.GetG(),
-			                LHSystem::GetScreen().GetMaxGreen());
-			int red =
-				min(fillColor.GetR() + shade[LH_BOX_EDGE_BOTTOM] * edgeColor.GetR(), LHSystem::GetScreen().GetMaxRed());
-			color.r = red;
-			color.g = green;
-			color.b = blue;
+			color.Set(min(fill.GetR() + shade[LH_BOX_EDGE_BOTTOM] * edge.GetR(), LHSystem::GetScreen().GetMaxRed()),
+			          min(fill.GetG() + shade[LH_BOX_EDGE_BOTTOM] * edge.GetG(), LHSystem::GetScreen().GetMaxGreen()),
+			          min(fill.GetB() + shade[LH_BOX_EDGE_BOTTOM] * edge.GetB(), LHSystem::GetScreen().GetMaxBlue()));
 			result = LHSystem::GetDraw().HVLine24(start++, pos, end--, pos, color, style | LH_DRAW_STYLE_SOLID);
 			pos--;
 		}
@@ -527,19 +495,13 @@ LH_RETURN LHDraw::EmbossedBox24(long left, long top, long right, long bottom, LH
 	pos = x0;
 	start = y0;
 	end = y1;
-	for (i = bevelWidth; i; i--)
+	for (i = bevel_width; i; i--)
 	{
 		if (clip[LH_BOX_EDGE_LEFT] == 0)
 		{
-			int blue =
-				min(fillColor.GetB() + shade[LH_BOX_EDGE_LEFT] * edgeColor.GetB(), LHSystem::GetScreen().GetMaxBlue());
-			int green =
-				min(fillColor.GetG() + shade[LH_BOX_EDGE_LEFT] * edgeColor.GetG(), LHSystem::GetScreen().GetMaxGreen());
-			int red =
-				min(fillColor.GetR() + shade[LH_BOX_EDGE_LEFT] * edgeColor.GetR(), LHSystem::GetScreen().GetMaxRed());
-			color.r = red;
-			color.g = green;
-			color.b = blue;
+			color.Set(min(fill.GetR() + shade[LH_BOX_EDGE_LEFT] * edge.GetR(), LHSystem::GetScreen().GetMaxRed()),
+			          min(fill.GetG() + shade[LH_BOX_EDGE_LEFT] * edge.GetG(), LHSystem::GetScreen().GetMaxGreen()),
+			          min(fill.GetB() + shade[LH_BOX_EDGE_LEFT] * edge.GetB(), LHSystem::GetScreen().GetMaxBlue()));
 			result = LHSystem::GetDraw().HVLine24(pos, start++, pos, end--, color, style | LH_DRAW_STYLE_SOLID);
 			pos++;
 		}

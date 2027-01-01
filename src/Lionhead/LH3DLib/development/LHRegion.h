@@ -32,17 +32,17 @@ struct LHRegion
 	LHCoord* GetStartCoord();
 
 	// BW1W120 inlined BW1M119 0142d050
-	long X1() const { return start.x; }
+	long X1() const { return start.X(); }
 	// BW1W120 inlined BW1M119 01575be0
-	long Y1() const { return start.y; }
+	long Y1() const { return start.Y(); }
 	// BW1W120 inlined BW1M119 010a5e30
-	long X2() const { return end.x; }
+	long X2() const { return end.X(); }
 	// BW1W120 inlined BW1M119 010a5e60
-	long Y2() const { return end.y; }
+	long Y2() const { return end.Y(); }
 	// BW1W120 inlined BW1M119 010a5720
-	long Width() const { return X2() - X1() + 1; }
+	long Width() const { return end.X() - start.X() + 1; }
 	// BW1W120 inlined BW1M119 01344950
-	long Height() const { return Y2() - Y1() + 1; }
+	long Height() const { return end.Y() - start.Y() + 1; }
 	// BW1W120 inlined BW1M119 013e81c0
 	void Set(long x, long y, unsigned long width, unsigned long height)
 	{

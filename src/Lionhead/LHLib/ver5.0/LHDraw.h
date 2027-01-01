@@ -65,7 +65,7 @@ public:
 	void Set(LHColor color);
 	// BW1W120 inlined BW1M119 01133f90 (LHCombined Release)
 	void Set(LHColor* color);
-	// BW1W120 00521a90
+	// BW1W120 00521a90 BW1M119 inlined
 	void Set(uint8_t red, uint8_t green, uint8_t blue);
 	// BW1W120 inlined BW1M119 01132d20 (LHCombined Release)
 	uint8_t GetR();
@@ -136,11 +136,11 @@ public:
 	// BW1W120 007e2b40 BW1M119 01132e10 (LHCombined Release)
 	LH_RETURN Box24(long left, long top, long right, long bottom, LHColor color, unsigned long style);
 	// BW1W120 007e2df0 BW1M119 01131f90 (LHCombined Release)
-	LH_RETURN EmbossedBox16(long left, long top, long right, long bottom, LHPixel16 fillColor, LHPixel16 edgeColor,
-	                        uint8_t lightDir, uint8_t bevelWidth, unsigned long style);
+	LH_RETURN EmbossedBox16(long left, long top, long right, long bottom, LHPixel16 fill, LHPixel16 edge,
+	                        uint8_t light_dir, uint8_t bevel_width, unsigned long style);
 	// BW1W120 007e3630 BW1M119 01131200 (LHCombined Release)
-	LH_RETURN EmbossedBox24(long left, long top, long right, long bottom, LHColor fillColor, LHColor edgeColor,
-	                        uint8_t lightDir, uint8_t bevelWidth, unsigned long style);
+	LH_RETURN EmbossedBox24(long left, long top, long right, long bottom, LHColor fill, LHColor edge, uint8_t light_dir,
+	                        uint8_t bevel_width, unsigned long style);
 
 	// BW1W120 inlined BW1M119 inlined
 	LH_RETURN Pixel(unsigned long x, unsigned long y, LHColor color, unsigned long mode);
