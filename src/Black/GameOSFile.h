@@ -72,11 +72,14 @@ struct PSysProcessInfo;
 
 #define TEMPORARY_FILE_EXTENSION ".tmp"
 
-enum
-{
-	GAME_OS_FILE_MAX_LOAD_ATTEMPTS = 2,
-	GAME_OS_FILE_UNREAD_LOAD_ATTEMPTS = 1000,
-};
+#ifdef VERSION_BW1W100
+#define GAME_OS_FILE_REVISION "$Revision: 183 $"
+#elif defined(VERSION_BW1WCI)
+#define GAME_OS_FILE_REVISION "$Revision: 199 $"
+#endif
+
+#define GAME_OS_FILE_MAX_LOAD_ATTEMPTS    2
+#define GAME_OS_FILE_UNREAD_LOAD_ATTEMPTS 1000
 
 enum GAME_OS_FILE_CREATURE_FLAG
 {
@@ -141,6 +144,8 @@ public:
 	static bool32_t AutoSave(bool32_t force);
 	// BW1W120 00564160 BW1M119 01302120
 	static bool32_t IsAutoSaveValid();
+	// BW1W120 005642d0 BW1M119 null
+	static void ReadAutoSaveRevision();
 
 	// Constructors
 
@@ -896,6 +901,9 @@ public:
 	void LoadInstance(GameThing** out_thing);
 	// BW1W120 00561c60 BW1M119 01307010
 	void ResolveAllLoads();
+	// Inliner IL size: 27
+	// BW1W120 inlined BW1M119 inlined
+	void DeleteSaveLoadPtrs() { SaveLoadPtrList.DeleteAll(); }
 	// BW1W120 00561e10 BW1M119 01306750
 	void WritePtr(GameThing* thing);
 	// BW1W120 00562180 BW1M119 013061b0
