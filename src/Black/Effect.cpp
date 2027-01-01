@@ -85,9 +85,8 @@ int EffectValues::ApplyEffectToMapPos(const MapCoords& coords)
 	MapCoords max = coords;
 	MapCoords current;
 	bool      destructive = numbers.IsDestructive() == true;
-	float     negRadius = -Radius;
-	min.SetMetersX(negRadius + min.MetersX());
-	min.SetMetersZ(negRadius + min.MetersZ());
+	min.SetMetersX((-Radius) + min.MetersX());
+	min.SetMetersZ((-Radius) + min.MetersZ());
 	max.SetMetersX(Radius + max.MetersX());
 	max.SetMetersZ(Radius + max.MetersZ());
 	for (short x = min.MapX(); x <= (short)max.MapX(); x++)
@@ -98,26 +97,25 @@ int EffectValues::ApplyEffectToMapPos(const MapCoords& coords)
 			if (current.InBounds())
 			{
 				MapCellIterator it = current.GetFirstIterator();
-				while (it.object != NULL)
+				while (it != NULL)
 				{
 					MapCellIterator next = it;
-					next.object = it->GetMapChild(*it.cell);
-					next.MoveToMobileObsIfNeededAndPoss();
+					++next;
 					if (it->IsAvailable() == true && it->IsEffectReceiver(this))
 					{
 						MapCoords objectPos;
 						it->GetDefaultFireCentrePos(&objectPos);
-						if (GUtils::GetDistanceInMetres(coords, objectPos) <= it->GetDefaultFireRadius() + Radius)
+						if ((GUtils::GetDistanceInMetres(coords, objectPos)) <= (Radius + it->GetDefaultFireRadius()))
 						{
 							float altitudeDifference =
 								(float)fabs(LH3DIsland::GetAltitude(coords) + coords.Altitude() -
 							                (LH3DIsland::GetAltitude(it->Pos) + it->Pos.Altitude()));
-							if (altitudeDifference <= it->GetHeight() + Radius)
+							if (altitudeDifference <= Radius + it->GetHeight())
 							{
 								Object* target = (Object*)it->GetActualObjectToEffect(GetCausedPlayer(), destructive);
 								if (target != NULL)
 								{
-									target->ApplyEffect(*this, 0);
+									target->ApplyEffect(*this, false);
 									result = target;
 								}
 							}
