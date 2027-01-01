@@ -39,20 +39,20 @@
 // BW1W120 00d9d3a8 BW1M119 null
 static uint32_t UnusedStatic[2] = {0};
 
-const float FlyingNumToEmitPerSecond = 12.0f;
-const float GroundNumToEmitPerSecond = 12.0f;
-const float FlyingSpeed = 3.0f;
-const float GroundSpeed = 1.5f;
-const float FlyingAngleVariation = 2.0f;
-const float GroundAngleVariation = 2.0f;
-const int   MaxFlockSize = 256;
-const float FlyingPosVariation = 0.1f;
-const float FlyingMinScale = 2.8f;
-const float FlyingMaxScale = 3.0f;
-const float GroundPosVariation = 0.1f;
-const float GroundMinScale = 1.5f;
-const float GroundMaxScale = 2.0f;
-const float MinDistanceToTravel = SPELL_FLOCK_MIN_DISTANCE_TO_TRAVEL;
+extern const float FlyingNumToEmitPerSecond = 12.0f;
+extern const float GroundNumToEmitPerSecond = 12.0f;
+extern const float FlyingSpeed = 3.0f;
+extern const float GroundSpeed = 1.5f;
+extern const float FlyingAngleVariation = 2.0f;
+extern const float GroundAngleVariation = 2.0f;
+extern const int   MaxFlockSize = 256;
+extern const float FlyingPosVariation = 0.1f;
+extern const float FlyingMinScale = 2.8f;
+extern const float FlyingMaxScale = 3.0f;
+extern const float GroundPosVariation = 0.1f;
+extern const float GroundMinScale = 1.5f;
+extern const float GroundMaxScale = 2.0f;
+extern const float MinDistanceToTravel = SPELL_FLOCK_MIN_DISTANCE_TO_TRAVEL;
 
 float SpellFlockFlying::GetNumToEmitPerSecond()
 {

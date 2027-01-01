@@ -12,35 +12,6 @@
 #define SPELL_FLOCK_MIN_DIRECTION_LENGTH_SQ 0.0001f
 #define SPELL_FLOCK_SIDE_THRESHOLD          0.1f
 
-// BW1W120 009819b0 BW1M119 null
-extern const float FlyingNumToEmitPerSecond;
-// BW1W120 009819b4 BW1M119 null
-extern const float GroundNumToEmitPerSecond;
-// BW1W120 009819b8 BW1M119 null
-extern const float FlyingSpeed;
-// BW1W120 009819bc BW1M119 null
-extern const float GroundSpeed;
-// BW1W120 009819c0 BW1M119 null
-extern const float FlyingAngleVariation;
-// BW1W120 009819c4 BW1M119 null
-extern const float GroundAngleVariation;
-// BW1W120 009819c8 BW1M119 null
-extern const int MaxFlockSize;
-// BW1W120 009819cc BW1M119 null
-extern const float FlyingPosVariation;
-// BW1W120 009819d0 BW1M119 null
-extern const float FlyingMinScale;
-// BW1W120 009819d4 BW1M119 null
-extern const float FlyingMaxScale;
-// BW1W120 009819d8 BW1M119 null
-extern const float GroundPosVariation;
-// BW1W120 009819dc BW1M119 null
-extern const float GroundMinScale;
-// BW1W120 009819e0 BW1M119 null
-extern const float GroundMaxScale;
-// BW1W120 009819e4 BW1M119 null
-extern const float MinDistanceToTravel;
-
 // Forward Declares
 
 class Base;
