@@ -799,8 +799,8 @@ bool32_t UR_CreatureSpellCompassion::CollectionData::Save(GameOSFile& file)
 	if (BaseCollectionModifierData::Save(file))
 	{
 		SaveIt(file, FirstUpdate);
-		SaveIt(file, NumEmitted);
 		SaveIt(file, EmitTime);
+		SaveIt(file, NumEmitted);
 		return true;
 	}
 	return false;
@@ -828,8 +828,8 @@ bool32_t UR_CreatureSpellGeneric::CollectionData::Save(GameOSFile& file)
 		SaveIt(file, Start);
 		SaveIt(file, End);
 		SaveIt(file, FirstUpdate);
-		SaveIt(file, NumEmitted);
 		SaveIt(file, EmitTime);
+		SaveIt(file, NumEmitted);
 		return true;
 	}
 	return false;
@@ -862,8 +862,8 @@ bool32_t UR_CreatureSpellFreeze::CollectionData::Save(GameOSFile& file)
 	{
 		SaveIt(file, FirstUpdate);
 		SaveIt(file, FirstUpdate);
-		SaveIt(file, NumEmitted);
 		SaveIt(file, EmitTime);
+		SaveIt(file, NumEmitted);
 		return true;
 	}
 	return false;

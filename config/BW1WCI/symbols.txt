@@ -34771,6 +34771,7 @@ lbl_0098DB80 = .rdata:0x0098DB80; // type:object size:0x4
 _NumDaysInYear = .rdata:0x0098DBC8; // type:object size:0x4 scope:local
 _SecondsInDay = .rdata:0x0098DBCC; // type:object size:0x4 scope:local
 lbl_0098DBD0 = .rdata:0x0098DBD0; // type:object size:0xC
+_GenericSpellFadeInTime = .rdata:0x0098DBD4; // type:object size:0x4 scope:local data:float
 ??_7UR_CreatureSpell@@6B@ = .rdata:0x0098DBDC; // type:object size:0x20
 ??_7AtomCreateRule@@6B@ = .rdata:0x0098DC00; // type:object size:0x20 comdat
 __real@4@3ffd9999990000000000 = .rdata:0x0098DC20; // type:object size:0x4 scope:global data:float

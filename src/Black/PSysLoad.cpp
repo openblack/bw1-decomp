@@ -800,8 +800,8 @@ bool32_t UR_CreatureSpellCompassion::CollectionData::Load(GameOSFile& file)
 	if (BaseCollectionModifierData::Load(file))
 	{
 		LoadIt(file, FirstUpdate);
-		LoadIt(file, NumEmitted);
 		LoadIt(file, EmitTime);
+		LoadIt(file, NumEmitted);
 		return true;
 	}
 	return false;
@@ -829,8 +829,8 @@ bool32_t UR_CreatureSpellGeneric::CollectionData::Load(GameOSFile& file)
 		LoadIt(file, Start);
 		LoadIt(file, End);
 		LoadIt(file, FirstUpdate);
-		LoadIt(file, NumEmitted);
 		LoadIt(file, EmitTime);
+		LoadIt(file, NumEmitted);
 		return true;
 	}
 	return false;
@@ -863,8 +863,8 @@ bool32_t UR_CreatureSpellFreeze::CollectionData::Load(GameOSFile& file)
 	{
 		LoadIt(file, FirstUpdate);
 		LoadIt(file, FirstUpdate);
-		LoadIt(file, NumEmitted);
 		LoadIt(file, EmitTime);
+		LoadIt(file, NumEmitted);
 		return true;
 	}
 	return false;
