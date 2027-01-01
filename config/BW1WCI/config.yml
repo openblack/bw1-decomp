@@ -1875,6 +1875,19 @@ add_relocations:
     type: x86_abs32
     target: '__imp__GetUserNameA@8'
 
+# The profile and login dialogs in frontend.cpp call the __chkstk entry of __alloca_probe.
+  - source: 0x00551E36
+    type: x86_rel32
+    target: '__chkstk'
+  - source: 0x00553366
+    type: x86_rel32
+    target: '__chkstk'
+  - source: 0x005552A6
+    type: x86_rel32
+    target: '__chkstk'
+  - source: 0x00556496
+    type: x86_rel32
+    target: '__chkstk'
 # Game code calls wcsicmp by its old name (OLDNAMES maps it onto _wcsicmp): libcmt's wcsicmp comes in its second pass,
 # after AMaths.
   - source: 0x00553696

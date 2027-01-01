@@ -13,7 +13,7 @@
 #include <Lionhead/LH3DLib/development/LH3DFade.h>   /* For LH3DFade */
 #include "camerahelp.h"                              /* For CameraHelp */
 #include "HelpSystem.h"                              /* For HelpSystem */
-#include "CDBox.h"
+#include "MainMenu.h"
 
 #include <math.h>    /* For sin, cos, sqrt */
 #include <wchar.h>   /* For wcscpy, wcslen */
@@ -56,9 +56,60 @@
 #include "NewProfileBox.h"
 #include "TattooEditor.h"
 #include "ProfileEditor.h"
-#include "MainMenu.h"
 #include "SkipBox.h"
 #include "StartGameBox.h"
+
+#include "SkirmishGameBox.h"
+#include "HistoryBox.h"
+#include "EndGameBox.h"
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
+#include "MultiplayerConditionBox.h"
+#endif
+#include "CDBox.h"
+#include "EditingDebugBox.h"
+#include <Lionhead/LHLib/ver5.0/LHTimer.inl>
+#include "GatheringBox.h"
+#include "LoadingBox.h"
+#include "LobbyBox.h"
+#include "LoginBox.h"
+#include "Plasma.h"
+#include "RegisterBox.h"
+#include "SLobbyBox.h"
+#include "SetupMultiplayerMain.h"
+#include "SetupOnlineLandscapes.h"
+
+#include "Audio.h"                                          /* For GAudio::RedbookGetHandle */
+#include "Global.h"                                         /* For GGlobal::Global */
+#include "MusicMood.h"                                      /* For redbook_play */
+#include "MusicMoodController.h"                            /* For MusicMoodController::UpdateOnGameTurn */
+#include <Lionhead/LH3DLib/development/LH3DComplexObject.h> /* For LH3DComplexObject::SetNeedClipping */
+#include <Lionhead/LHFile/ver3.0/LHOSFile.h>                /* For LHLoadData */
+#include <chlasm/CreatureSpec.h>                            /* For C_INDIVIDUAL_IMPRESS */
+#include "Creature3D.h"                                     /* For LH3DCreature */
+#include "CreatureFileName.h"                               /* For CreatureFileName */
+#include "Interface.h"                                      /* For GInterface::StartImmersion */
+#include "Player.h"                                         /* For GPlayer::GetCreature */
+#include "Rand.h"                                           /* For GRand::LocalRand */
+
+#include <Lionhead/LHLog/ver4.0/LHLogger.h>
+#include <Lionhead/LHMultiplayer/ver4.0/LHNetErrors.h> /* For LH_NET_LOG_ERROR_LIST */
+#include <Lionhead/LHLog/ver4.0/LHRegistry.h>
+#include <mmsystem.h>
+#include "PlayerProfile.h" /* For PlayerProfile */
+#include "ControlMap.h"
+#include "GameOSFile.h"
+#include <Lionhead/LHMultiplayer/ver4.0/LHSession.h>
+#include "LHNetBase.h"
+#include "Temple.h"
+#include "SetupGameData.h"
+#include "CreditsRoom.h" /* For CreditsRoom::HistoryPage */
+#include "TimerConstants.h"
+#include "StatsBox.h"
+
+#ifdef VERSION_BW1W130
+#include <P5/P5dll.h>
+#include <P5/P5Bend.h>
+#endif
 
 #ifdef VERSION_BW1WCI
 enum MOVEMENT_REMINDER_BOX_CONTROL_ID
@@ -92,52 +143,6 @@ public:
 
 static_assert(sizeof(MovementReminderBox) == 0x18, "MovementReminderBox size is incorrect");
 #endif
-
-#include "SkirmishGameBox.h"
-#include "HistoryBox.h"
-#include "StatsBox.h"
-#include "EndGameBox.h"
-#include "MultiplayerConditionBox.h"
-#include "CDBox.h"
-#include "EditingDebugBox.h"
-#include <Lionhead/LHLib/ver5.0/LHTimer.inl>
-#include "GatheringBox.h"
-#include "LoadingBox.h"
-#include "LobbyBox.h"
-#include "LoginBox.h"
-#include "Plasma.h"
-#include "RegisterBox.h"
-#include "SLobbyBox.h"
-#include "SetupMultiplayerMain.h"
-#include "SetupOnlineLandscapes.h"
-
-#ifdef VERSION_BW1W100
-#include "Audio.h" /* For GAudio::RedbookGetHandle */
-#endif
-#include "MusicMood.h"                                      /* For redbook_play */
-#include "MusicMoodController.h"                            /* For MusicMoodController::UpdateOnGameTurn */
-#include <Lionhead/LH3DLib/development/LH3DComplexObject.h> /* For LH3DComplexObject::SetNeedClipping */
-#include <Lionhead/LHFile/ver3.0/LHOSFile.h>                /* For LHLoadData */
-#include <chlasm/CreatureSpec.h>                            /* For C_INDIVIDUAL_IMPRESS */
-#include "Creature3D.h"                                     /* For LH3DCreature */
-#include "CreatureFileName.h"                               /* For CreatureFileName */
-#include "Interface.h"                                      /* For GInterface::StartImmersion */
-#include "Player.h"                                         /* For GPlayer::GetCreature */
-#include "Rand.h"                                           /* For GRand::LocalRand */
-
-#include <Lionhead/LHLog/ver4.0/LHLogger.h>
-#include <Lionhead/LHMultiplayer/ver4.0/LHNetErrors.h> /* For LH_NET_LOG_ERROR_LIST */
-#include <Lionhead/LHLog/ver4.0/LHRegistry.h>
-#include <mmsystem.h>
-#include "PlayerProfile.h" /* For PlayerProfile */
-#include "ControlMap.h"
-#include "GameOSFile.h"
-#include <Lionhead/LHMultiplayer/ver4.0/LHSession.h>
-#include "LHNetBase.h"
-#include "Temple.h"
-#include "SetupGameData.h"
-#include "CreditsRoom.h" /* For CreditsRoom::HistoryPage */
-#include "TimerConstants.h"
 
 #if defined(VERSION_BW1W100)
 #undef ORIGINAL_LINE
@@ -519,8 +524,7 @@ void FrontEnd::Run()
 		profile.CurrentProfile[FRONT_END_USER_NAME_LENGTH - 1] = L'\0';
 		if (profile.CurrentProfile[0] == L'\0')
 		{
-			wcscpy(profile.CurrentProfile,
-			       HelpTextDataBase::HelpTextDatabase.GetData(HELP_TEXT_DIALOG_PROFILEPLAYER)->Text);
+			wcscpy(profile.CurrentProfile, HelpTextData::GetTextL(HELP_TEXT_DIALOG_PROFILEPLAYER));
 		}
 		if (profile.PlayerSymbol > PLAYER_SYMBOL_COUNT - 1)
 		{
@@ -548,59 +552,59 @@ void FrontEnd::Run()
 		}
 		LH3DRender::g_mode_cleaning = LH3D_CLEANING_MODE_SCREEN;
 		LH3DRender::StartFrame();
-		GGame::g_game->TimeInc = LH3DTech::g_delta_time;
+		GGame::g_game->TimeInc = LH3DTech::GetDeltaTime();
 		if (PlasmaBackground == NULL)
 		{
 			PlasmaBackground = NEW(423) Plasma;
 		}
 		LH3DRender::g_mode_cleaning = LH3D_CLEANING_MODE_SCREEN;
 		PlasmaBackground->Render(true);
-		if (LHSys.keyboard.CurrentKey != KB_NONE)
+		if (LHSystem::GetKeyboard().CurrentKey != KB_NONE)
 		{
-			int key = LHSys.keyboard.CurrentKey;
-			int mod = LHSys.keyboard.ModifierFlags;
-			LHSys.keyboard.CurrentKey = KB_NONE;
+			int key = LHSystem::GetKeyboard().CurrentKey;
+			int mod = LHSystem::GetKeyboard().ModifierFlags;
+			LHSystem::GetKeyboard().ClearKey();
 			if (SetupBox::GetCurrentActiveBox() != NULL)
 			{
 				SetupBox::GetCurrentActiveBox()->Key(key, mod);
 			}
 		}
-		LH3DTech::g_game_time_inc = LH3DTech::g_delta_time;
+		LH3DTech::g_game_time_inc = LH3DTech::GetDeltaTime();
 		if (TattooDialog->C3D != NULL && TattooDialog->OwnsC3D)
 		{
 			TattooDialog->UpdateC3D();
 			TattooDialog->DrawC3D();
 		}
-		fade -= LH3DTech::g_delta_time;
+		fade -= LH3DTech::GetDeltaTime();
 		if (fade < 0)
 		{
 			fade = 0;
 		}
 		else if (fade != 0)
 		{
-			int alpha = fade * 255 / FRONT_END_FADE_TIME;
-			LH3DFade::SetColor(LH3DColor(CLAMPED(alpha, 0, LH3D_COLOR_CHANNEL_MAX) << 24));
+			int alpha = fade * LH3D_COLOR_CHANNEL_MAX / FRONT_END_FADE_TIME;
+			LH3DFade::SetColor(LH3D_PACK_COLOR(0, 0, 0, CLAMPED(alpha, 0, LH3D_COLOR_CHANNEL_MAX)));
 		}
 		// BW1W120 00cd0b20 BW1M119 null
 		static float time = 0.0f;
-		time += LH3DTech::g_delta_time * 0.001f;
+		time += LH3DTech::GetDeltaTime() * 0.001f;
 		CameraHelp::DrawMouseCallback();
-		LHMouse& mouse = LHSys.mouse;
 		SetupThing::MouseCaptured =
-			mouse.Buttons & (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN);
-		SetupThing::RightClicked |= mouse.Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN;
-		SetupThing::DoubleClicked |=
-			mouse.ButtonPressed & (LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK | LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK);
-		mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK;
-		mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK;
+			LHSystem::GetMouse().Buttons &
+			(LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN);
+		SetupThing::RightClicked |= LHSystem::GetMouse().Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN;
+		SetupThing::DoubleClicked |= LHSystem::GetMouse().ButtonPressed &
+		                             (LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK | LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK);
+		LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK;
+		LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK;
 		g_enable_callbacks = false;
 		LH3DRender::FinishFrame();
-		if (LHSys.screen.Flip(true))
+		if (LHSystem::GetScreen().Flip(true))
 		{
 			break;
 		}
 	}
-	LHSys.mouse.ButtonPressed &=
+	LHSystem::GetMouse().ButtonPressed &=
 		~(LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN);
 	MainMenuDialog->SelectedButton = -1;
 }
@@ -1269,11 +1273,19 @@ void __stdcall ProfileEditor::ControlCallback(int message, SetupBox* box, SetupC
 		{
 			ActivatedBox->FocusedWidget = NULL;
 			Instance->ProfileList->SelectedIndex = InUseProfileIndex;
+#ifdef VERSION_BW1WCI
+			PlayerProfile::SetCurrentProfile(Instance->ProfileList->item_labels[Instance->ProfileList->SelectedIndex]);
+			Instance->UpdateEditableControls();
+#endif
 			MakeCloseBox();
 		}
 		else if (Instance->ProfileList->NumItems != 0)
 		{
 			Instance->ProfileList->SelectedIndex = 0;
+#ifdef VERSION_BW1WCI
+			PlayerProfile::SetCurrentProfile(Instance->ProfileList->item_labels[Instance->ProfileList->SelectedIndex]);
+			Instance->UpdateEditableControls();
+#endif
 			MakeRestartBox();
 		}
 		break;
@@ -1810,6 +1822,12 @@ void MainMenu::InitControls()
 		height = 80;
 		y = 150;
 	}
+#ifdef VERSION_BW1WCI
+	if (GGame::g_game->CurrentLanguage == GAME_LANGUAGE_JAPANESE)
+	{
+		y += 20;
+	}
+#endif
 	Buttons[MAIN_MENU_BUTTON_CONTINUE]->rect.start.y = y;
 	Buttons[MAIN_MENU_BUTTON_CONTINUE]->rect.end.y = y + height;
 	if (!Buttons[MAIN_MENU_BUTTON_CONTINUE]->hidden)
@@ -3200,11 +3218,6 @@ static void __fastcall SetTint(LH3DColor* tint, LH3DColor colour)
 	*tint = colour;
 }
 
-#ifndef VERSION_BW1W100
-#include "Audio.h" /* For GAudio::RedbookGetHandle */
-#endif
-#include "Global.h" /* For GGlobal::Global */
-
 CDBox* CDBox::Instance;
 
 void CDBox::Init(uint32_t background_style, uint32_t tall_background,
@@ -3640,32 +3653,32 @@ void FrontEnd::JustDoABox(DialogBoxBase* box)
 		LH3DRender::g_mode_cleaning = LH3D_CLEANING_MODE_SCREEN;
 		LH3DRender::StartFrame();
 		finished = SetupBox::GetCurrentActiveBox() == NULL;
-		GGame::g_game->TimeInc = LH3DTech::g_delta_time;
+		GGame::g_game->TimeInc = LH3DTech::GetDeltaTime();
 		if (PlasmaBackground == NULL)
 		{
 			PlasmaBackground = NEW(3762) Plasma;
 		}
 		LH3DRender::g_mode_cleaning = LH3D_CLEANING_MODE_SCREEN;
 		PlasmaBackground->Render(true);
-		if (LHSys.keyboard.CurrentKey != KB_NONE)
+		if (LHSystem::GetKeyboard().CurrentKey != KB_NONE)
 		{
-			int key = LHSys.keyboard.CurrentKey;
-			int mod = LHSys.keyboard.ModifierFlags;
-			LHSys.keyboard.CurrentKey = KB_NONE;
+			int key = LHSystem::GetKeyboard().CurrentKey;
+			int mod = LHSystem::GetKeyboard().ModifierFlags;
+			LHSystem::GetKeyboard().ClearKey();
 			if (SetupBox::GetCurrentActiveBox() != NULL)
 			{
 				SetupBox::GetCurrentActiveBox()->Key(key, mod);
 			}
 		}
-		LH3DTech::g_game_time_inc = LH3DTech::g_delta_time;
+		LH3DTech::g_game_time_inc = LH3DTech::GetDeltaTime();
 		if (finished)
 		{
 			DialogBoxBase::HideAll();
-			fade += LH3DTech::g_delta_time;
+			fade += LH3DTech::GetDeltaTime();
 		}
 		else
 		{
-			fade -= LH3DTech::g_delta_time;
+			fade -= LH3DTech::GetDeltaTime();
 			if (fade < 0)
 			{
 				fade = 0;
@@ -3673,30 +3686,56 @@ void FrontEnd::JustDoABox(DialogBoxBase* box)
 		}
 		if (fade != 0)
 		{
-			int alpha = fade * 255 / FRONT_END_FADE_TIME;
-			LH3DFade::SetColor(LH3DColor(CLAMPED(alpha, 0, LH3D_COLOR_CHANNEL_MAX) << 24));
+			int alpha = fade * LH3D_COLOR_CHANNEL_MAX / FRONT_END_FADE_TIME;
+			LH3DFade::SetColor(LH3D_PACK_COLOR(0, 0, 0, CLAMPED(alpha, 0, LH3D_COLOR_CHANNEL_MAX)));
 		}
 		// BW1W120 00cd0b8c BW1M119 016d4f80
 		static float time = 0.0f;
-		time += LH3DTech::g_delta_time * 0.001f;
+		time += LH3DTech::GetDeltaTime() * 0.001f;
 		CameraHelp::DrawMouseCallback();
-		LHMouse& mouse = LHSys.mouse;
-		SetupThing::MouseCaptured =
-			mouse.Buttons & (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN);
-		SetupThing::RightClicked |= mouse.Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN;
-		SetupThing::DoubleClicked |=
-			mouse.ButtonPressed & (LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK | LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK);
-		mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK;
-		mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK;
+#ifdef VERSION_BW1W130
+		if (LHSystem::GloveActive)
+		{
+			P5Bend_Process();
+			if (GGame::g_game->StartType == GAME_START_TYPE_NEW_GAME)
+			{
+				SetupThing::MouseCaptured =
+					(LHSystem::GetMouse().Buttons &
+				     (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN)) |
+					(bP5ClickLevel[P5_INDEX] == true) | (bP5ClickLevel[P5_MIDDLE] == true) |
+					(bP5ClickLevel[P5_THUMB] == true);
+				SetupThing::RightClicked |= bP5ClickLevel[P5_THUMB] == true;
+			}
+			else
+			{
+				SetupThing::MouseCaptured =
+					(LHSystem::GetMouse().Buttons &
+				     (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN)) |
+					(nP5ClickEdge[P5_INDEX] == -1) | (nP5ClickEdge[P5_MIDDLE] == -1) | (nP5ClickEdge[P5_THUMB] == -1);
+				SetupThing::RightClicked |= nP5ClickEdge[P5_THUMB] == -1;
+			}
+		}
+		else
+#endif
+		{
+			SetupThing::MouseCaptured =
+				LHSystem::GetMouse().Buttons &
+				(LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN);
+			SetupThing::RightClicked |= LHSystem::GetMouse().Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN;
+			SetupThing::DoubleClicked |= LHSystem::GetMouse().ButtonPressed &
+			                             (LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK | LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK);
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK;
+			LHSystem::GetMouse().ButtonPressed &= ~LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK;
+		}
 		g_enable_callbacks = true;
 		LH3DRender::FinishFrame();
 		g_enable_callbacks = true;
-		if (LHSys.screen.Flip(true))
+		if (LHSystem::GetScreen().Flip(true))
 		{
 			break;
 		}
 	}
-	LHSys.mouse.ButtonPressed &=
+	LHSystem::GetMouse().ButtonPressed &=
 		~(LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN);
 }
 
