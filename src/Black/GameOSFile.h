@@ -165,6 +165,8 @@ public:
 		}
 	}
 	// BW1W120 inlined BW1M119 inlined
+	void WriteSafe(bool& value) { WriteIt(value); }
+	// BW1W120 inlined BW1M119 inlined
 	void WriteSafe(long& value) { WriteIt(value); }
 	// BW1W120 inlined BW1M119 012aef50
 	void WriteSafe(uint32_t& value) { WriteIt(value); }
@@ -268,6 +270,8 @@ public:
 			Checksum += *(uint8_t*)&value + sizeof(value);
 		}
 	}
+	// BW1W120 inlined BW1M119 inlined
+	void ReadSafe(bool& value) { ReadIt(value); }
 	// BW1W120 inlined BW1M119 inlined
 	void ReadSafe(long& value) { ReadIt(value); }
 	// BW1W120 inlined BW1M119 012ae550
@@ -1082,6 +1086,11 @@ template <class T> inline void SaveSafe(GameOSFile& file, T& value)
 	file.WriteSafe(value);
 }
 
+template <class T> inline void SaveArray(GameOSFile& file, T* values, unsigned int count)
+{
+	file.WriteArray(values, count);
+}
+
 template <class T> inline void SaveList(GameOSFile& file, LHLinkedList<T>& list)
 {
 	if (GameOSFile::WriteEnabled)
@@ -1105,6 +1114,11 @@ template <class T> inline void LoadIt(GameOSFile& file, T& value)
 template <class T> inline void LoadSafe(GameOSFile& file, T& value)
 {
 	file.ReadSafe(value);
+}
+
+template <class T> inline void LoadArray(GameOSFile& file, T* values)
+{
+	file.ReadArray(values);
 }
 
 template <class T> inline void LoadList(GameOSFile& file, LHLinkedList<T>& list)

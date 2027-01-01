@@ -19,6 +19,19 @@ struct LH3DSprite;
 class LHOSFile;
 class PhysicsObject;
 
+enum FIRE_FLY_STATE
+{
+	FIRE_FLY_STATE_HIDDEN = 0,
+	FIRE_FLY_STATE_MILLING = 1,
+	FIRE_FLY_STATE_GOING_HOME = 2,
+	FIRE_FLY_STATE_GOING_TO_MILL = 3,
+};
+
+enum FIRE_FLY_FLAG
+{
+	FIRE_FLY_FLAG_HIDING = 1 << 0,
+};
+
 class FireFly : public Object
 {
 public:
@@ -39,7 +52,7 @@ public:
 
 	LHListNode<FireFly> next;               /* 0x54 */
 	LH3DSprite*         Sprite;             /* 0x58 */
-	uint32_t            State;              /* 0x5c */
+	FIRE_FLY_STATE      State;              /* 0x5c */
 	MapCoords           HidePos;            /* 0x60 */
 	MapCoords           MillPos;            /* 0x6c */
 	MapCoords           OldPos;             /* 0x78 */
@@ -52,13 +65,7 @@ public:
 	float               WobbleSpeed;        /* 0xa4 */
 	float               LargeOrbitPhase[3]; /* 0xa8 */
 	float               SmallOrbitPhase[3]; /* 0xb4 */
-	union {
-		uint8_t FireFlyFlags; /* 0xc0 */
-		struct
-		{
-			uint8_t Hiding : 1;
-		};
-	};
+	uint8_t             FireFlyFlags;       /* 0xc0 */
 
 	// Override methods
 
@@ -66,14 +73,14 @@ public:
 	virtual ~FireFly();
 	// BW1W120 0052a4c0 BW1M119 010de7f0
 	virtual void ToBeDeleted(bool32_t delete_now);
-	// BW1W120 0052a300 BW1M119 010db2f0
-	virtual char* GetDebugText();
+	// BW1W120 0052a2f0 BW1M119 010db2b0
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_FIREFLY; }
 	// BW1W120 0052bbc0 BW1M119 010db470
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 0052b870 BW1M119 010dbcb0
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 0052a2f0 BW1M119 010db2b0
-	virtual uint32_t GetSaveType();
+	// BW1W120 0052a300 BW1M119 010db2f0
+	virtual char* GetDebugText() { return "FireFly:"; }
 	// BW1W120 0052a1d0 BW1M119 010deeb0
 	virtual bool32_t IsMoving() const;
 	// BW1W120 0052aa90 BW1M119 010dde70

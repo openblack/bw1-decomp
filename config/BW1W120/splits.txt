@@ -1184,8 +1184,8 @@ Black/FireFly.cpp:
 	.rdata      start:0x008DA4B0 end:0x008DAD60
 	.rdata$r    start:0x009AC290 end:0x009AC2E4
 	.CRT$XCU    start:0x009C6860 end:0x009C686C align:4
-	.data       start:0x00BE9DA0 end:0x00BE9E08
-	.bss        start:0x00CCFB00 end:0x00CCFC68
+	.data       start:0x00BE9DA0 end:0x00BE9E07
+	.bss        start:0x00CCFB00 end:0x00CCFC64
 
 Black/FishFarm.cpp:
 	.text       start:0x0052C250 end:0x0052DB40

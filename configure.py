@@ -1301,7 +1301,7 @@ config.libs = [
             GameCodeObject(Matching, "Black/fallingspell.cpp"),
             GameCodeObject(Matching, "Black/Feature.cpp"),
             GameCodeObject(NonMatching, "Black/Field.cpp"),
-            GameCodeObject(NonMatching, "Black/FireFly.cpp"),
+            GameCodeObject(Matching, "Black/FireFly.cpp"),
             GameCodeObject(Matching, "Black/FishFarm.cpp"),
             # EndPhysics passes a 16-byte member-function pointer to MapCoords::FindObject.
             GameCodeObject(Matching, "Black/Fixed.cpp", extra_cflags=["/vmg"]),
