@@ -224,6 +224,10 @@ public:
 	}
 	// BW1W120 inlined BW1M119 0104c500
 	long ToMapPos(long cell_x, long cell_z) const { return cell_x * CellExtentZx[0] + cell_z; }
+#ifdef VERSION_BW1WCI
+	// BW1WCI 0062a030 BW1MCI119 inlined
+	bool IsPositionBlocked(long x, long z);
+#endif
 
 	// Override methods
 
