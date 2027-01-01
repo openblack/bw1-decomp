@@ -74,17 +74,17 @@ inline void BlackPCHCodeBeforeObject(float* values)
 // among GTreeInfo's loaders. LHTimer's inline functions stood there after GameThingWithPos's code: BWGameSpy, whose
 // Think is the first to need them, emits Stop after DisconnectedCallback, and MSeconds and SetSpeedUpFactor after
 // PlayerMessageCallback. The headers Object.h includes ahead of ObjectInfo.h come first, in its order.
+// LHSystem.h's LHPixel16 functions come ahead of all of it, so their length counts here as well: with
+// 34 to 37 statements BWGameSpy and Balance both keep the image's order, while fewer put Stop ahead of
+// DisconnectedCallback and more put GTreeInfo::Load ahead of GObjectInfo::LoadBinary.
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 inline void BlackPCHCodeAfterBaseInfo(float* values)
 {
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	values[0] += values[1];
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 
-	values[0] += values[1];
-	values[0] += values[1];
-	values[0] += values[1];
 	values[0] += values[1];
 	values[0] += values[1];
 	values[0] += values[1];

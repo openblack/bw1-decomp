@@ -9303,6 +9303,10 @@
 0x007F6A91 jmp_run 0x007F6A63  # LHSprite
 0x007F6AC1 copy_run 0x007F6A91  # LHSprite
 0x007F6AFB call_rel32 0x004034F9  # LHSprite
+0x007F6FD4 jmp_run 0x007F6AFB  # LHDrawScaledSprite
+0x007F7516 jmp_run 0x007F6FD4  # LHDrawScaledSprite
+0x007F8094 jmp_run 0x007F7516  # LHDrawScaledSprite
+0x007F8692 jmp_run 0x007F8094  # LHDrawScaledSprite
 0x007F8EB3 jmp_run 0x007F8692  # TbIME
 0x007F8F28 copy_run 0x007F8EB3  # TbIME
 0x007F8F46 copy_run 0x007F8F28  # TbIME
