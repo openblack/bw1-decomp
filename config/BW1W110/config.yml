@@ -46,6 +46,11 @@ block_relocations:
   - source: 0x005427BE
   - source: 0x005427D3
   - source: 0x005427D8
+# GatheringInterface: player colours and special user IDs are immediates.
+  - source: 0x00570179
+  - source: 0x00570181
+  - source: 0x0057022F
+  - source: 0x005705F8
 # Bubble::UpdateAndDraw's 0x7f7f7f colour mask is an immediate, not a pointer into LH3DPrimitive's code.
   - source: 0x0057337D
 # MapCoords::GetNearestTown's starting distance 10000000 is an immediate, not a pointer.

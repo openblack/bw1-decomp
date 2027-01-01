@@ -277,6 +277,8 @@ public:
 	static GatheringBox* Instance;
 	// BW1W120 00d060ec
 	static GBCategory* CurrentPlayers;
+	// BW1W120 00d06100 BW1M119 null
+	static LHLinkedList<GBCategory*> PeopleList;
 
 #ifndef VERSION_BW1W100
 	SetupList*            PlayList;
@@ -300,7 +302,7 @@ public:
 	SetupBigButton*                   IncomingButton;
 	SetupBigButton*                   OpenButton;
 	SetupButton*                      FriendButton;
-	LHLinkedList<GBCategory*>*        PeopleList;
+	LHLinkedList<GBCategory*>*        Categories;
 	bool                              CloseAfterSend;
 	int                               LastSelected;
 	bool                              FriendButtonUsable;

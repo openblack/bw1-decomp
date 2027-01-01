@@ -10,6 +10,7 @@
 #include <Lionhead/LH3DLib/development/LH3DAtmos.h>
 #include <Lionhead/LH3DLib/development/LH3DText.h>
 #include <Lionhead/LHLib/ver5.0/LHKey.h>
+#include <Lionhead/LHLib/ver5.0/LHLinkedListIterator.h>
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>
 #include <Lionhead/LHLib/ver5.0/LHTimer.inl>
 #include <Lionhead/LHLib/ver5.0/LHWin.h>
@@ -48,23 +49,25 @@
 #include "Town.h"
 #include "alexmfc.h"
 
+#ifdef VERSION_BW1W100
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) - ((line) < 699 ? 138 : (line) < 1122 ? 310 : 345))
+#endif
+
 #define MUSIC_UPDATE_INTERVAL        1000  // ms between music player refreshes
 #define INCOMING_TEXT_DISPLAY_TIME   10000 // ms an incoming message stays up
 #define CREATURE_BUBBLE_DISPLAY_TIME 3.0f  // seconds
 
-GBCategory*               GatheringBox::CurrentPlayers;
-GBCategory*               OtherPlayers;
-GBCategory*               Friends;
-LHLinkedList<GBCategory*> PeopleList;
-char16_t                  TimeText[256];
-char16_t*                 AddFriendText;
-char16_t*                 RemoveFriendText;
-char16_t*                 CurrentPlayersText;
-char16_t*                 OtherPlayersText;
-char16_t*                 FriendsText;
-LHTimer                   OnlineTimer;
-LH_USER_ID                FriendIDs[GatheringBox::MAX_FRIENDS];
-unsigned int              MP3PlayerEnabled = 0;
+GBCategory*  GatheringBox::CurrentPlayers;
+GBCategory*  OtherPlayers;
+GBCategory*  Friends;
+char16_t     TimeText[256];
+char16_t*    AddFriendText;
+char16_t*    RemoveFriendText;
+char16_t*    CurrentPlayersText;
+char16_t*    OtherPlayersText;
+char16_t*    FriendsText;
+unsigned int MP3PlayerEnabled = 0;
 #ifndef VERSION_BW1W100
 unsigned int MusicMoodController::CreatureMusicMoodEnabled = 0;
 #endif
@@ -86,8 +89,8 @@ uint32_t __stdcall PlayerDraw(SetupList* list, int index, int x_min, int y_min, 
 {
 	int       size = SetupThing::unadjustsize(20);
 	GBPlayer* player = (GBPlayer*)list->GetItemData(index);
-	clip_min = clip_min > y_min ? (min(clip_min, y_max)) : y_min;
-	clip_max = clip_max > y_min ? (min(clip_max, y_max)) : y_min;
+	clip_min = CLAMPED(clip_min, y_min, y_max);
+	clip_max = CLAMPED(clip_max, y_min, y_max);
 	if (clip_max - 4 > clip_min && player->Online && LH3DAtmos::mat0 != NULL)
 	{
 		LH3DColor colour(0xff, 0xff, 0xff, 0xff);
@@ -205,7 +208,8 @@ void GatheringBox::UpdateMP3()
 		if (Music.GetNumTracks() != Music.NumTracks)
 			UpdatePlayList();
 	}
-	VolumeSlider->SetValue((float)Music.Volume, 0.0f, 255.0f);
+	SetupSlider* volumeSlider = VolumeSlider;
+	volumeSlider->value = CLAMPED((float)Music.Volume, 0.0f, 255.0f) * (1.0f / 255.0f);
 	PositionSlider->SetValue((float)Music.TrackPosition, 0.0f, (float)Music.TrackLength);
 	char songName[1024];
 	memset(songName, 0, sizeof(songName));
@@ -219,7 +223,7 @@ void GatheringBox::UpdateMP3()
 		if (emotion->Mood >= 0.0f)
 			to = LH3DColor(MUSIC_MOOD_GOOD_COLOUR);
 		int amount = abs((int)(emotion->Mood * -255.0f));
-		amount = amount > 0 ? (min(amount, 255)) : 0;
+		amount = CLAMPED(amount, 0, 255);
 		MusicButton->color = BlendColor(amount, &from, &to);
 	}
 	else
@@ -249,39 +253,35 @@ void GatheringBox::Init(uint32_t background_style, uint32_t tall_background,
 	int bigButtonSize = SetupThing::unadjustsize(48);
 	setup_box->BackgroundStyle = SETUP_BACKGROUND_NONE;
 
-	SendButton = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 223)
-		SetupBigButton(GATHERING_CONTROL_ID_SEND, SetupThing::unadjustx(width - 20), SetupThing::unadjusty(0), L"",
-	                   buttonSize, 0, BBSTYLE_NO_SPEECH);
-	QuickChatButton = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 224)
-		SetupBigButton(GATHERING_CONTROL_ID_QUICK_CHAT, SetupThing::unadjustx(width / 2), SetupThing::unadjusty(0), L"",
-	                   buttonSize, 0, BBSTYLE_EXCLAIM_ARROW);
-	IncomingText = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 226) SetupStaticTextNoHit(
+	SendButton = NEW(223) SetupBigButton(GATHERING_CONTROL_ID_SEND, SetupThing::unadjustx(width - 20),
+	                                     SetupThing::unadjusty(0), L"", buttonSize, 0, BBSTYLE_NO_SPEECH);
+	QuickChatButton = NEW(224) SetupBigButton(GATHERING_CONTROL_ID_QUICK_CHAT, SetupThing::unadjustx(width / 2),
+	                                          SetupThing::unadjusty(0), L"", buttonSize, 0, BBSTYLE_EXCLAIM_ARROW);
+	IncomingText = NEW(226) SetupStaticTextNoHit(
 		GATHERING_CONTROL_ID_INCOMING_TEXT, SetupThing::unadjustx(48), SetupThing::unadjusty(height - 34),
 		SetupThing::unadjustsize(width - 53), SetupThing::unadjustsize(20), L"");
 	IncomingText->text_size = 18;
-	IncomingButton = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 228)
-		SetupBigButton(GATHERING_CONTROL_ID_INCOMING, SetupThing::unadjustx(0), SetupThing::unadjusty(height - 48), L"",
-	                   bigButtonSize, 0, BBSTYLE_SPEECH);
-	OpenButton = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 229)
-		SetupBigButton(GATHERING_CONTROL_ID_OPEN, SetupThing::unadjustx(width - 20), SetupThing::unadjusty(0), L"",
-	                   buttonSize, 0, BBSTYLE_SPEECH);
-	FriendButton = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 231)
-		SetupButton(GATHERING_CONTROL_ID_FRIEND, SetupThing::unadjustx(width - 130), SetupThing::unadjusty(0),
-	                SetupThing::unadjustsize(130), SetupThing::unadjustsize(20), L"", 0);
-	ChatEdit = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 234)
+	IncomingButton = NEW(228) SetupBigButton(GATHERING_CONTROL_ID_INCOMING, SetupThing::unadjustx(0),
+	                                         SetupThing::unadjusty(height - 48), L"", bigButtonSize, 0, BBSTYLE_SPEECH);
+	OpenButton = NEW(229) SetupBigButton(GATHERING_CONTROL_ID_OPEN, SetupThing::unadjustx(width - 20),
+	                                     SetupThing::unadjusty(0), L"", buttonSize, 0, BBSTYLE_SPEECH);
+	FriendButton =
+		NEW(231) SetupButton(GATHERING_CONTROL_ID_FRIEND, SetupThing::unadjustx(width - 130), SetupThing::unadjusty(0),
+	                         SetupThing::unadjustsize(130), SetupThing::unadjustsize(20), L"", 0);
+	ChatEdit = NEW(234)
 		SetupEdit(GATHERING_CONTROL_ID_CHAT_EDIT, SetupThing::unadjustx(width / 2 + 20), SetupThing::unadjusty(0),
 	              SetupThing::unadjustsize(width / 2 - 40), SetupThing::unadjustsize(20), L"", 1);
 	ChatEdit->text_size = SetupThing::unadjustsize(18);
 	FriendButton->text_size = ChatEdit->text_size;
-	PlayerList = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 238)
-		SetupList(GATHERING_CONTROL_ID_LIST, SetupThing::unadjustx(width - 130), SetupThing::unadjusty(20),
-	              SetupThing::unadjustsize(130), SetupThing::unadjustsize(100));
+	PlayerList =
+		NEW(238) SetupList(GATHERING_CONTROL_ID_LIST, SetupThing::unadjustx(width - 130), SetupThing::unadjusty(20),
+	                       SetupThing::unadjustsize(130), SetupThing::unadjustsize(100));
 	PlayerList->text_size = ChatEdit->text_size;
 	PlayerList->ScrollbackWidth = buttonSize - 2;
 	PlayerList->DrawHighlightBox = false;
-	PeopleList = &::PeopleList;
+	Categories = &PeopleList;
 	int listWidth = min(520, LHSys.screen.width - 50);
-	QuickChatList = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 245)
+	QuickChatList = NEW(245)
 		SetupList(GATHERING_CONTROL_ID_LIST, SetupThing::unadjustx(width - listWidth), SetupThing::unadjusty(20),
 	              SetupThing::unadjustsize(listWidth), SetupThing::unadjustsize(LHSys.screen.Height() / 2));
 	QuickChatList->text_size = ChatEdit->text_size;
@@ -292,55 +292,55 @@ void GatheringBox::Init(uint32_t background_style, uint32_t tall_background,
 		QuickChatList->AddString(HelpTextData::GetTextL(HELP_TEXT_MULTIPLAYER_TAUNTS_EA_01 + i), 0, 0, 0);
 	}
 	QuickChatList->Hide(true);
-	setup_box->DefaultTextSize = GetSmallTextSize();
 
 #ifndef VERSION_BW1W100
-	MusicButton = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 258)
+	setup_box->DefaultTextSize = GetSmallTextSize();
+	MusicButton = NEW(258)
 		SetupMP3Button(GATHERING_CONTROL_ID_MP3_TOGGLE, SetupThing::unadjustx(width - 20), SetupThing::unadjusty(0),
 	                   SetupThing::unadjustsize(20), SetupThing::unadjustsize(20), L"", 1, 10);
 	MusicButton->ShowButton = false;
-	new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 261)
-		SetupMP3Button(GATHERING_CONTROL_ID_MP3_PLAY, SetupThing::unadjustx(width - 160), SetupThing::unadjusty(20),
-	                   SetupThing::unadjustsize(40), SetupThing::unadjustsize(20), L"", 1, 0);
-	new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 262)
-		SetupMP3Button(GATHERING_CONTROL_ID_MP3_PAUSE, SetupThing::unadjustx(width - 120), SetupThing::unadjusty(20),
-	                   SetupThing::unadjustsize(20), SetupThing::unadjustsize(20), L"", 1, 1);
-	new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 263)
-		SetupMP3Button(GATHERING_CONTROL_ID_MP3_STOP, SetupThing::unadjustx(width - 100), SetupThing::unadjusty(20),
-	                   SetupThing::unadjustsize(20), SetupThing::unadjustsize(20), L"", 1, 2);
-	new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 264)
-		SetupMP3Button(GATHERING_CONTROL_ID_MP3_PREVIOUS, SetupThing::unadjustx(width - 80), SetupThing::unadjusty(20),
-	                   SetupThing::unadjustsize(20), SetupThing::unadjustsize(20), L"", 1, 4);
-	new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 265)
-		SetupMP3Button(GATHERING_CONTROL_ID_MP3_NEXT, SetupThing::unadjustx(width - 60), SetupThing::unadjusty(20),
-	                   SetupThing::unadjustsize(20), SetupThing::unadjustsize(20), L"", 1, 7);
-	new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 266)
-		SetupMP3Button(GATHERING_CONTROL_ID_MP3_REWIND, SetupThing::unadjustx(width - 40), SetupThing::unadjusty(20),
-	                   SetupThing::unadjustsize(20), SetupThing::unadjustsize(20), L"", 1, 5);
-	new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 267) SetupMP3Button(
-		GATHERING_CONTROL_ID_MP3_FAST_FORWARD, SetupThing::unadjustx(width - 20), SetupThing::unadjusty(20),
-		SetupThing::unadjustsize(20), SetupThing::unadjustsize(20), L"", 1, 6);
-	ShuffleButton = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 269)
+	NEW(261)
+	SetupMP3Button(GATHERING_CONTROL_ID_MP3_PLAY, SetupThing::unadjustx(width - 160), SetupThing::unadjusty(20),
+	               SetupThing::unadjustsize(40), SetupThing::unadjustsize(20), L"", 1, 0);
+	NEW(262)
+	SetupMP3Button(GATHERING_CONTROL_ID_MP3_PAUSE, SetupThing::unadjustx(width - 120), SetupThing::unadjusty(20),
+	               SetupThing::unadjustsize(20), SetupThing::unadjustsize(20), L"", 1, 1);
+	NEW(263)
+	SetupMP3Button(GATHERING_CONTROL_ID_MP3_STOP, SetupThing::unadjustx(width - 100), SetupThing::unadjusty(20),
+	               SetupThing::unadjustsize(20), SetupThing::unadjustsize(20), L"", 1, 2);
+	NEW(264)
+	SetupMP3Button(GATHERING_CONTROL_ID_MP3_PREVIOUS, SetupThing::unadjustx(width - 80), SetupThing::unadjusty(20),
+	               SetupThing::unadjustsize(20), SetupThing::unadjustsize(20), L"", 1, 4);
+	NEW(265)
+	SetupMP3Button(GATHERING_CONTROL_ID_MP3_NEXT, SetupThing::unadjustx(width - 60), SetupThing::unadjusty(20),
+	               SetupThing::unadjustsize(20), SetupThing::unadjustsize(20), L"", 1, 7);
+	NEW(266)
+	SetupMP3Button(GATHERING_CONTROL_ID_MP3_REWIND, SetupThing::unadjustx(width - 40), SetupThing::unadjusty(20),
+	               SetupThing::unadjustsize(20), SetupThing::unadjustsize(20), L"", 1, 5);
+	NEW(267)
+	SetupMP3Button(GATHERING_CONTROL_ID_MP3_FAST_FORWARD, SetupThing::unadjustx(width - 20), SetupThing::unadjusty(20),
+	               SetupThing::unadjustsize(20), SetupThing::unadjustsize(20), L"", 1, 6);
+	ShuffleButton = NEW(269)
 		SetupMP3Button(GATHERING_CONTROL_ID_MP3_SHUFFLE, SetupThing::unadjustx(width - 40), SetupThing::unadjusty(40),
 	                   SetupThing::unadjustsize(20), SetupThing::unadjustsize(20), L"", 1, 8);
-	RepeatButton = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 270)
+	RepeatButton = NEW(270)
 		SetupMP3Button(GATHERING_CONTROL_ID_MP3_REPEAT, SetupThing::unadjustx(width - 20), SetupThing::unadjusty(40),
 	                   SetupThing::unadjustsize(20), SetupThing::unadjustsize(20), L"", 1, 9);
-	new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 271) SetupMP3Button(
-		GATHERING_CONTROL_ID_MP3_PLAYLIST_TOGGLE, SetupThing::unadjustx(width - 20), SetupThing::unadjusty(60),
-		SetupThing::unadjustsize(20), SetupThing::unadjustsize(20), L"", 1, 3);
-	VolumeSlider = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 274)
+	NEW(271)
+	SetupMP3Button(GATHERING_CONTROL_ID_MP3_PLAYLIST_TOGGLE, SetupThing::unadjustx(width - 20),
+	               SetupThing::unadjusty(60), SetupThing::unadjustsize(20), SetupThing::unadjustsize(20), L"", 1, 3);
+	VolumeSlider = NEW(274)
 		SetupSlider(GATHERING_CONTROL_ID_MP3_VOLUME, SetupThing::unadjustx(width - 160), SetupThing::unadjusty(40),
 	                SetupThing::unadjustsize(120), SetupThing::unadjustsize(20), 0.0f, L"Volume");
-	PositionSlider = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 275)
+	PositionSlider = NEW(275)
 		SetupSlider(GATHERING_CONTROL_ID_MP3_POSITION, SetupThing::unadjustx(width - 160), SetupThing::unadjusty(60),
 	                SetupThing::unadjustsize(140), SetupThing::unadjustsize(20), 0.0f, L"");
-	SongName = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 277) SetupStaticTextNoHit(
-		GATHERING_CONTROL_ID_MP3_SONG_NAME, SetupThing::unadjustx(width - 400), SetupThing::unadjusty(0),
-		SetupThing::unadjustsize(358), SetupThing::unadjustsize(20), L"song name", TEXTJUSTIFY_RIGHT);
-	PlayList = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 279)
-		SetupList(GATHERING_CONTROL_ID_MP3_PLAYLIST, SetupThing::unadjustx(width - 160), SetupThing::unadjusty(80),
-	              SetupThing::unadjustsize(160), SetupThing::unadjustsize(320));
+	SongName = NEW(277) SetupStaticTextNoHit(GATHERING_CONTROL_ID_MP3_SONG_NAME, SetupThing::unadjustx(width - 400),
+	                                         SetupThing::unadjusty(0), SetupThing::unadjustsize(358),
+	                                         SetupThing::unadjustsize(20), L"song name", TEXTJUSTIFY_RIGHT);
+	PlayList =
+		NEW(279) SetupList(GATHERING_CONTROL_ID_MP3_PLAYLIST, SetupThing::unadjustx(width - 160),
+	                       SetupThing::unadjusty(80), SetupThing::unadjustsize(160), SetupThing::unadjustsize(320));
 	PlayList->Hide(true);
 
 	MP3PlayerEnabled = BWCheckFeatureIsEnabled("BWMP3Player");
@@ -414,7 +414,7 @@ void GatheringBox::Init(uint32_t background_style, uint32_t tall_background,
 
 void GatheringBox::ClearSelection(bool rebuild)
 {
-	for (GBCategory* category = PeopleList->FindNext(NULL); category != NULL; category = PeopleList->FindNext(category))
+	for (GBCategory* category = Categories->FindNext(NULL); category != NULL; category = Categories->FindNext(category))
 	{
 		for (GBPlayer* player = category->Players.FindNext(NULL); player != NULL;
 		     player = category->Players.FindNext(player))
@@ -451,11 +451,11 @@ void GatheringBox::RebuildList()
 {
 	float scroll = (float)PlayerList->ScrollPosition;
 	PlayerList->DeleteAll();
-	PlayerList->SelectedIndex = -1;
-	if (PeopleList == NULL)
+	PlayerList->SetSelected(-1);
+	if (Categories == NULL)
 		return;
 	char16_t text[128];
-	for (GBCategory* category = PeopleList->FindNext(NULL); category != NULL; category = PeopleList->FindNext(category))
+	for (GBCategory* category = Categories->FindNext(NULL); category != NULL; category = Categories->FindNext(category))
 	{
 		if (category->Expanded)
 			wcscpy(text, category->Name);
@@ -485,7 +485,7 @@ void GatheringBox::RebuildList()
 	PlayerList->rect.end.y = PlayerList->rect.start.y + maxHeight;
 	PlayerList->UpdateHeights();
 	int height = PlayerList->ScrollDistance + 8;
-	PlayerList->rect.end.y = PlayerList->rect.start.y + (height > 10 ? (min(height, maxHeight)) : 10);
+	PlayerList->rect.end.y = PlayerList->rect.start.y + CLAMPED(height, 10, maxHeight);
 	PlayerList->UpdateHeights();
 	if (scroll > (float)PlayerList->MaxScrollPosition)
 		scroll = (float)PlayerList->MaxScrollPosition;
@@ -501,7 +501,7 @@ void GatheringBox::UpdateFriendButton()
 	bool found = false;
 	bool isFriend = false;
 	bool usable = false;
-	for (GBCategory* category = PeopleList->FindNext(NULL); category != NULL; category = PeopleList->FindNext(category))
+	for (GBCategory* category = Categories->FindNext(NULL); category != NULL; category = Categories->FindNext(category))
 	{
 		for (GBPlayer* player = category->Players.FindNext(NULL); player != NULL;
 		     player = category->Players.FindNext(player))
@@ -515,9 +515,9 @@ void GatheringBox::UpdateFriendButton()
 				}
 				else
 				{
-					isFriend = player->IsFriend;
 					found = true;
 					usable = true;
+					isFriend = player->IsFriend;
 				}
 			}
 		}
@@ -735,11 +735,12 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 		if (control == gatheringBox->QuickChatList)
 		{
 			gatheringBox->QuickChatList->DraggingScrollbar = false;
-			int selected = gatheringBox->QuickChatList->GetSelected();
-			gatheringBox->ChatEdit->SetText(selected >= 0 ? gatheringBox->QuickChatList->item_labels[selected] : L"");
-			if (y > gatheringBox->QuickChatList->rect.end.y)
+			SetupList* quickChat = gatheringBox->QuickChatList;
+			gatheringBox->ChatEdit->SetText(
+				quickChat->GetSelected() >= 0 ? quickChat->item_labels[quickChat->GetSelected()] : L"");
+			if (y > gatheringBox->QuickChatList->rect.Y2())
 				gatheringBox->QuickChatList->ScrollPosition += 4;
-			if (y < gatheringBox->QuickChatList->rect.start.y)
+			if (y < gatheringBox->QuickChatList->rect.Y1())
 				gatheringBox->QuickChatList->ScrollPosition -= 4;
 			if (gatheringBox->QuickChatList->ScrollPosition > gatheringBox->QuickChatList->MaxScrollPosition)
 				gatheringBox->QuickChatList->ScrollPosition = gatheringBox->QuickChatList->MaxScrollPosition;
@@ -808,8 +809,8 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 			default:
 				if (GGame::g_game->Initialised && GGame::g_game->GetCamera() != NULL &&
 				    GGame::g_game->MyPlayer() != NULL && GGame::g_game->MyPlayer()->creature.Get() != NULL && follow)
-					new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 699) CameraModeFollow(
-						GGame::g_game->GetCamera(), GGame::g_game->MyPlayer()->creature.Get(), 1.0f, 0, 0);
+					NEW(699)
+				CameraModeFollow(GGame::g_game->GetCamera(), GGame::g_game->MyPlayer()->creature.Get(), 1.0f, 0, 0);
 				break;
 			case INCOMINGTEXTTYPE_MAIL:
 				if (GGame::g_game->Initialised && GGame::g_game->GetCamera() != NULL &&
@@ -824,7 +825,7 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 						{
 							for (villager = abode->villagers.head; villager != NULL; villager = villager->next)
 							{
-								if (!(villager->Flags & 4))
+								if (!(villager->Flags & VILLAGER_FLAG_AT_HOME))
 								{
 									SpecialVillager* special = dynamic_cast<SpecialVillager*>(villager);
 									if (special != NULL)
@@ -843,7 +844,7 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 							break;
 						for (villager = town->HomelessList.head; villager != NULL; villager = villager->next)
 						{
-							if (!(villager->Flags & 4))
+							if (!(villager->Flags & VILLAGER_FLAG_AT_HOME))
 							{
 								SpecialVillager* special = dynamic_cast<SpecialVillager*>(villager);
 								if (special != NULL && special->CanShowName())
@@ -864,8 +865,8 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 					if (villager != NULL)
 					{
 						if (follow)
-							new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 749)
-								CameraModeFollow(GGame::g_game->GetCamera(), villager, 1.0f, 0, 0);
+							NEW(749)
+						CameraModeFollow(GGame::g_game->GetCamera(), villager, 1.0f, 0, 0);
 						SpecialVillager* special = dynamic_cast<SpecialVillager*>(villager);
 						if (special != NULL)
 						{
@@ -897,8 +898,8 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 					GBCategory* category = (GBCategory*)gatheringBox->PlayerList->GetItemData(selected);
 					if (category == NULL)
 						goto done;
-					int left = control->rect.end.x - size - 2;
-					int right = control->rect.end.x - 2;
+					int left = control->rect.X2() - size - 2;
+					int right = control->rect.X2() - 2;
 					if (((SetupList*)control)->ShowScrollbar)
 					{
 						left -= ((SetupList*)control)->ScrollbackWidth + 2;
@@ -917,9 +918,9 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 				}
 				else
 				{
-					unsigned short modifiers = LHSystem::GetKeyboard().ModifierFlags;
+					unsigned short modifiers = LHSys.keyboard.ModifierFlags;
 					int            last = gatheringBox->LastSelected;
-					int            wasSelected = false;
+					bool32_t       wasSelected = false;
 					if (gatheringBox->PlayerList->GetListBoxDraw(selected) == PlayerDraw)
 						wasSelected = ((GBPlayer*)gatheringBox->PlayerList->GetItemData(selected))->Selected;
 					if (modifiers || !wasSelected)
@@ -946,7 +947,7 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 				gatheringBox->RebuildList();
 			}
 		done:
-			gatheringBox->PlayerList->SelectedIndex = -1;
+			gatheringBox->PlayerList->SetSelected(-1);
 		}
 		break;
 	case SETUP_MESSAGE_CHAR:
@@ -954,7 +955,7 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 		{
 			gatheringBox->SendMessageA(true, -1);
 			LHSystem::GetKeyboard().ClearCharBuf();
-			LHSystem::GetKeyboard().ClearKey();
+			LHSys.keyboard.ClearKey();
 		}
 		break;
 	case SETUP_MESSAGE_KEY:
@@ -966,25 +967,26 @@ void __stdcall GatheringBox::ControlCallback(int message, SetupBox* box, SetupCo
 #endif
 			gatheringBox->Open = false;
 			LHSystem::GetKeyboard().ClearCharBuf();
-			LHSystem::GetKeyboard().ClearKey();
+			LHSys.keyboard.ClearKey();
 		}
 		break;
 	case SETUP_MESSAGE_ACTIVATE:
 		gatheringBox->InitControls();
 		break;
 	case SETUP_MESSAGE_PRE_DRAW: {
-		float textSize = (float)gatheringBox->ChatEdit->text_size;
-		int   length = wcslen(gatheringBox->ChatEdit->label);
-		int   width = (int)(SetupThing::Font->GetStringWidth(gatheringBox->ChatEdit->label, length, textSize) + 20.0f);
-		int   maxWidth = SetupThing::unadjustsize(LHSystem::GetScreen().Width() >> 1);
-		int   minWidth = SetupThing::unadjustsize(90);
-		width = width > minWidth ? (min(width, maxWidth)) : minWidth;
+		int width =
+			(int)(SetupThing::Font->GetStringWidth(gatheringBox->ChatEdit->label, wcslen(gatheringBox->ChatEdit->label),
+		                                           gatheringBox->ChatEdit->text_size, 1.0f) +
+		          20.0f);
+		int maxWidth = SetupThing::unadjustsize(LHSystem::GetScreen().Width() >> 1);
+		int minWidth = SetupThing::unadjustsize(90);
+		width = CLAMPED(width, minWidth, maxWidth);
 		gatheringBox->ChatEdit->rect.start.x = gatheringBox->ChatEdit->rect.end.x - width;
 		gatheringBox->QuickChatButton->rect.start.x -= gatheringBox->QuickChatButton->rect.end.x;
 		gatheringBox->QuickChatButton->rect.end.x = gatheringBox->ChatEdit->rect.start.x;
 		gatheringBox->QuickChatButton->rect.start.x += gatheringBox->QuickChatButton->rect.end.x;
 		gatheringBox->setup_box->Alpha = 0.9f;
-		if (LHSystem::GetKeyboard().ModifierFlags == LH_MOD_SHIFT)
+		if (LHSys.keyboard.ModifierFlags == LH_MOD_SHIFT)
 			gatheringBox->OpenButton->style = BBSTYLE_EXCLAIM_ARROW;
 		else
 			gatheringBox->OpenButton->style = BBSTYLE_SPEECH;
@@ -1064,6 +1066,7 @@ void GatheringBox::UpdateFrame()
 	}
 	if (Open || NumIncoming != 0)
 		ShowInterface = true;
+#ifndef VERSION_BW1W100
 	bool creatureInteracting = false;
 	if (GGame::g_game->MyPlayer() != NULL && GGame::g_game->MyPlayer()->creature.Get() != NULL)
 	{
@@ -1071,7 +1074,6 @@ void GatheringBox::UpdateFrame()
 		if (creatureInteracting)
 			ShowInterface = false;
 	}
-#ifndef VERSION_BW1W100
 	if (MusicLibrary != NULL && MP3PlayerEnabled && GGame::g_game->VideoPlayer == NULL &&
 	    GGame::g_game->help_system->WideScreen == 0 && !creatureInteracting)
 		ShowInterface = true;
@@ -1079,8 +1081,10 @@ void GatheringBox::UpdateFrame()
 	if (SetupBox::GetCurrentActiveBox() == NULL && ShowInterface)
 	{
 		Show();
+#ifndef VERSION_BW1WCI
 		if (GGame::g_game->MyPlayer() != NULL && GGame::g_game->MyPlayer()->creature.Get() != NULL)
 			GGame::g_game->MyPlayer()->creature->bubble->DisplayTime = CREATURE_BUBBLE_DISPLAY_TIME;
+#endif
 	}
 	if (SetupBox::GetCurrentActiveBox() == setup_box && !ShowInterface)
 		Hide();
@@ -1097,6 +1101,20 @@ bool GatheringBox::WantsKeyControl()
 
 bool GatheringBox::WantsMouseControl()
 {
+#ifdef VERSION_BW1W100
+	if (!IsVisible())
+		return false;
+	if (GGame::g_game->help_system != NULL && GGame::g_game->help_system->WideScreen)
+		return false;
+	int x = LHSys.mouse.Pos().x;
+	int y = LHSys.mouse.Pos().y;
+	SetupThing::unadjust(x, y);
+	if (setup_box->FindControl(x, y) != NULL)
+		return true;
+	if (SetupThing::MouseCaptured)
+		return true;
+	return false;
+#else
 	static bool wantedMouse = false;
 	if (IsVisible())
 	{
@@ -1121,6 +1139,7 @@ bool GatheringBox::WantsMouseControl()
 	}
 	wantedMouse = false;
 	return false;
+#endif
 }
 
 bool GatheringBox::CanESCOut()
@@ -1143,6 +1162,8 @@ LHPlayer* GetLHPlayerFromNetID(unsigned long net_id)
 	return NULL;
 }
 
+LHLinkedList<GBCategory*> GatheringBox::PeopleList;
+
 void GatheringBox::RemoveFromList(GBCategory* category, LH_USER_ID user_id)
 {
 	for (LHLinkedNode<GBPlayer*>* node = category->Players.GetStart(); node != NULL; node = node->next.Get())
@@ -1158,14 +1179,13 @@ void GatheringBox::RemoveFromList(GBCategory* category, LH_USER_ID user_id)
 
 void GatheringBox::AddToOtherList(char16_t* name, LH_USER_ID user_id, LHTransportInfo* transport_info)
 {
-	if (LHNetBase::Instance.User != NULL && LHNetBase::Instance.User->id.Number == user_id.Number)
+	if (LHNetBase::Instance.User != NULL && LHNetBase::Instance.User->GetID().Number == user_id.Number)
 		return;
 	if (IsUserInList(Friends, user_id))
 		return;
 	if (OtherPlayers == NULL)
-		OtherPlayers = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 1122) GBCategory(NULL, OtherPlayersText);
-	GBPlayer* player =
-		new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 1124) GBPlayer(-1, -1, name, user_id, 0, transport_info);
+		OtherPlayers = NEW(1122) GBCategory(NULL, OtherPlayersText);
+	GBPlayer* player = NEW(1124) GBPlayer(-1, -1, name, user_id, 0, transport_info);
 	if (user_id > SPECIAL_USER_ID_BEFORE_FIRST && user_id < SPECIAL_USER_ID_AFTER_LAST)
 		player->Colour = GB_SPECIAL_USER_COLOUR;
 	OtherPlayers->Players.Add(player);
@@ -1268,23 +1288,23 @@ GBPlayer* GatheringBox::FindUserInList(GBCategory* category, LH_USER_ID user_id)
 
 void GatheringBox::RebuildList(LHLinkedList<LHPlayer*>* players, GBCategory** category, const char16_t* name)
 {
-	GBCategory*     newCategory = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 1233) GBCategory(*category, name);
+	GBCategory*     newCategory = NEW(1233) GBCategory(*category, name);
 	LHTransportInfo sessionTransportInfo;
-	for (LHLinkedNode<LHPlayer*>* node = players->GetStart(); node != NULL; node = node->next.Get())
+	for (LHLinkedListIterator<LHPlayer*> it = players->GetStart(); it.Node != NULL; it++)
 	{
-		LHPlayer* player = node->payload;
-		if ((unsigned long)player->GetUserID() == (unsigned long)GGame::g_game->network.session->GetUserID())
+		LHPlayer* player = it.Get();
+		if (player->GetUserID() == GGame::g_game->network.session->GetUserID())
 			continue;
 		GBPlayer* gbPlayer = NULL;
 		if (*category != NULL)
 		{
-			for (LHLinkedNode<GBPlayer*>* playerNode = (*category)->Players.GetStart(); playerNode != NULL;
-			     playerNode = playerNode->next.Get())
+			for (LHLinkedListIterator<GBPlayer*> playerIt = (*category)->Players.GetStart(); playerIt.Node != NULL;
+			     playerIt++)
 			{
-				GBPlayer* existing = playerNode->payload;
-				if (player->UserId.Number == existing->UserID.Number)
+				GBPlayer* existing = playerIt.Get();
+				if (player->GetUserID().Number == existing->UserID.Number)
 				{
-					gbPlayer = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 1250) GBPlayer(*existing);
+					gbPlayer = NEW(1250) GBPlayer(*existing);
 					LHTransportInfo* transportInfo = player->GetTransportInfo();
 					if (transportInfo != NULL && transportInfo->type == LH_TRANSPORT_TYPE_TCP)
 					{
@@ -1315,9 +1335,9 @@ void GatheringBox::RebuildList(LHLinkedList<LHPlayer*>* players, GBCategory** ca
 			LHPlayer* netPlayer = GetLHPlayerFromNetID(player->GetUserID());
 			if (netPlayer != NULL)
 			{
-				gbPlayer = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 1280)
-					GBPlayer(netPlayer->TeamMemberNumber, netPlayer->TeamNumber, player->GetName(), player->GetUserID(),
-				             netPlayer->GetPlayerID(), netPlayer->GetTransportInfo());
+				gbPlayer =
+					NEW(1280) GBPlayer(netPlayer->TeamMemberNumber, netPlayer->TeamNumber, player->GetName(),
+				                       player->GetUserID(), netPlayer->GetPlayerID(), netPlayer->GetTransportInfo());
 				LHTransportInfo* transportInfo = netPlayer->GetTransportInfo();
 				if (transportInfo != NULL && transportInfo->type == LH_TRANSPORT_TYPE_TCP)
 				{
@@ -1342,8 +1362,7 @@ void GatheringBox::RebuildList(LHLinkedList<LHPlayer*>* players, GBCategory** ca
 				}
 			}
 		}
-		if (gbPlayer != NULL)
-			newCategory->Players.Add(gbPlayer);
+		newCategory->Players.Add(gbPlayer);
 	}
 	if (*category != NULL)
 	{
@@ -1387,13 +1406,13 @@ void GatheringBox::ReadFriendListFromRegistry()
 	GBCategory* category;
 	if (Friends != NULL)
 	{
-		category = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 1356) GBCategory(Friends, NULL);
+		category = NEW(1356) GBCategory(Friends, NULL);
 		Friends->Players.DeleteAll();
 		delete Friends;
 	}
 	else
 	{
-		category = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 1362) GBCategory(NULL, FriendsText);
+		category = NEW(1362) GBCategory(NULL, FriendsText);
 	}
 	Friends = category;
 	RelinkPeopleList();
@@ -1407,8 +1426,7 @@ void GatheringBox::ReadFriendListFromRegistry()
 		return;
 	for (int i = size / sizeof(love_baby) - 1; i > -1; i--)
 	{
-		GBPlayer* player = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 1378)
-			GBPlayer(-1, -1, babies[i].Name, babies[i].UserID, -1, &babies[i].TransportInfo);
+		GBPlayer* player = NEW(1378) GBPlayer(-1, -1, babies[i].Name, babies[i].UserID, -1, &babies[i].TransportInfo);
 		Friends->Players.Add(player);
 		GBPlayer* current = FindUserInList(CurrentPlayers, player->UserID);
 		if (current != NULL)
@@ -1420,15 +1438,15 @@ void GatheringBox::ReadFriendListFromRegistry()
 void GatheringBox::RelinkPeopleList()
 {
 	LHLinkedNode<GBCategory*>* node;
-	while ((node = ::PeopleList.GetStart()) != NULL)
-		::PeopleList.Remove(node->payload);
+	while ((node = PeopleList.GetStart()) != NULL)
+		PeopleList.Remove(node->payload);
 	SetFriendFlags();
 	if (OtherPlayers != NULL && OtherPlayers->Players.count > 0)
-		::PeopleList.Add(OtherPlayers);
+		PeopleList.Add(OtherPlayers);
 	if (Friends != NULL && Friends->Players.count > 0)
-		::PeopleList.Add(Friends);
+		PeopleList.Add(Friends);
 	if (CurrentPlayers != NULL && CurrentPlayers->Players.count > 0)
-		::PeopleList.Add(CurrentPlayers);
+		PeopleList.Add(CurrentPlayers);
 	SortPlayerList();
 	Instance->RebuildList();
 }
@@ -1563,6 +1581,8 @@ void GatheringBox::MakeFriends()
 	RelinkPeopleList();
 }
 
+LHTimer OnlineTimer;
+
 void GatheringBox::UpdateOnlineStatus(long* status, long count)
 {
 	for (int i = 0; i < count * 2; i += 2)
@@ -1602,6 +1622,8 @@ int GatheringBox::GetFriendArray(long* user_ids)
 	return count;
 }
 
+LH_USER_ID FriendIDs[GatheringBox::MAX_FRIENDS];
+
 void GatheringBox::MakeFriends(GBCategory* category)
 {
 	if (category == NULL)
@@ -1613,7 +1635,7 @@ restart:
 		if (player->Selected)
 		{
 			if (Friends == NULL)
-				Friends = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 1645) GBCategory(NULL, FriendsText);
+				Friends = NEW(1645) GBCategory(NULL, FriendsText);
 			if (player->IsFriend)
 			{
 				GBPlayer* friendPlayer = FindFriend(player);
@@ -1629,7 +1651,7 @@ restart:
 			}
 			else
 			{
-				GBPlayer* friendPlayer = new ("C:\\dev\\MP\\Black\\GatheringInterface.cpp", 1666) GBPlayer(*player);
+				GBPlayer* friendPlayer = NEW(1666) GBPlayer(*player);
 				friendPlayer->Selected = false;
 				friendPlayer->IsFriend = true;
 				Friends->Players.Add(friendPlayer);
@@ -1688,7 +1710,7 @@ bool GatheringBox::IsUserInAnyEnabledList(LH_USER_ID user_id)
 
 bool GatheringBox::IsAtLeastOnePlayerSelected()
 {
-	for (LHLinkedNode<GBCategory*>* node = ::PeopleList.GetStart(); node != NULL; node = node->next.Get())
+	for (LHLinkedNode<GBCategory*>* node = PeopleList.GetStart(); node != NULL; node = node->next.Get())
 	{
 		for (LHLinkedNode<GBPlayer*>* playerNode = node->payload->Players.GetStart(); playerNode != NULL;
 		     playerNode = playerNode->next.Get())
