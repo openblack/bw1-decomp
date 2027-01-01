@@ -138,27 +138,35 @@ namespace slim
 {
 struct TbIMEData;
 
+// The IME helper, constructed on window creation (LHWin.cpp).
 struct TbIME
 {
-	// BW1W120 00e8c104 BW1M119 01bb2f70
+	// BW1W120 00e8c104
 	static TbIME* Instance;
 
 	TbIMEData* Data;
+
+	// Constructors
 
 	// BW1W120 007f3b80 BW1M119 01172120 (LHCombined Release)
 	TbIME();
 	// BW1W120 007f3c10 BW1M119 011720b0 (LHCombined Release)
 	~TbIME();
 
+	// Static methods
+
 	// BW1W120 007f42b0 BW1M119 01171cb0 (LHCombined Release)
 	static wchar_t ConvertCHAR8toCHAR16(char c);
 	// BW1W120 007f4300 BW1M119 01171c70 (LHCombined Release)
 	static void DisableDefaultIme(void* window);
 
+	// Non-virtual methods
+
 	// BW1W120 007f3d00 BW1M119 01172070 (LHCombined Release)
 	void Activate(void* window);
 	// BW1W120 007f3d10 BW1M119 01172030 (LHCombined Release)
 	void UnActivate();
+	// Returns a byte (callers test al, not eax).
 	// BW1W120 007f3d20 BW1M119 01171fe0 (LHCombined Release)
 	bool ProcessMessage(HWND wnd, UINT& msg, WPARAM& w, LPARAM& l, LRESULT& result);
 	// BW1W120 007f3d50 BW1M119 01171fa0 (LHCombined Release)

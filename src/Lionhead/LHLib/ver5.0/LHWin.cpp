@@ -15,7 +15,6 @@
 #include <Lionhead/LHLib/ver5.0/LHSurface.h>       /* For struct LHSurface */
 #include <Lionhead/LHLib/ver5.0/LHSystem.h>        /* For struct LHSystem */
 #include <Lionhead/LHLib/ver5.0/LHWin.h>           /* For NEW */
-#include <Lionhead/LHLib/ver5.0/TbIME.h>           /* For TB_IME_WM_CHAR */
 #include <Lionhead/LHLog/ver4.0/LHAssert.h>        /* For InAssertDialog, LHAssertBeforeForceCallback */
 #include <Lionhead/LHLog/ver4.0/LHLogger.h>        /* For _lhbeginthread */
 
@@ -489,7 +488,7 @@ LRESULT CALLBACK LHMSWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 		KillTimer(hWnd, LH_MOUSE_TIMER_ID);
 		SetTimer(hWnd, LH_MOUSE_TIMER_ID, (uint16_t)LHSystem::GetMouse().AnimParam, NULL);
 		break;
-	case TB_IME_WM_CHAR:
+	case WM_USER + 0x10:
 		if (wParam)
 		{
 			if (LHSystem::GetKeyboard().GetNumCharsInBuf() < LH_KEYBOARD_CHAR_BUFFER_SIZE - 1)
