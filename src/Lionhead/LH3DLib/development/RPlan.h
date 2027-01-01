@@ -11,7 +11,10 @@
 struct RPHolder;
 struct Route;
 
-#define RPLAN_VISITS_PER_BLOCK 0x100
+#define RPLAN_VISITS_PER_BLOCK     0x100
+#define RPLAN_MAX_IMPROVE_DEPTH    2
+#define RPLAN_MAX_IMPROVE_TURNS    16
+#define RPLAN_MAX_IMPROVE_ATTEMPTS 4
 
 enum RPLAN_STATE
 {
@@ -32,7 +35,11 @@ struct RoutePosItem
 	RoutePosItem() {}
 
 	// BW1W120 inlined BW1M119 010ab1b0 (LHCombined Release)
-	void Init(const Point2D& pos, float length);
+	void Init(const Point2D& pos, float length)
+	{
+		Pos = pos;
+		Length = length;
+	}
 };
 
 struct VisitBlock
