@@ -10,6 +10,13 @@
 // Entries in a way's arc length table, sampled evenly along one segment.
 #define LH3D_WAY_TRANSFORM_SIZE 128
 
+#define LH3D_WAY_MAKE_UNIT(point)                                                                                      \
+	do                                                                                                                 \
+	{                                                                                                                  \
+		LHPoint& unit = (point);                                                                                       \
+		unit *= InverseSquareRoot(((unit.x) * (unit.x)) + ((unit.y) * (unit.y)) + ((unit.z) * (unit.z)));              \
+	} while (0)
+
 class LH3DWay
 {
 public:
@@ -56,6 +63,14 @@ public:
 	static LH3DWay* Create(long num_points);
 	// BW1W120 00843450 BW1M119 010d39a0 (LHCombined Release)
 	static void SetNormal(long index, LHPoint* normal);
+	// BW1W120 inlined BW1M119 inlined
+	static float GetDistance(const LHPoint* from, const LHPoint* to)
+	{
+		LHPoint offset;
+		offset.Set(from);
+		offset.Sub(to);
+		return offset.GetNorme();
+	}
 
 	// Non-virtual methods
 
@@ -87,7 +102,7 @@ public:
 	// BW1W120 008439c0 BW1M119 010d3100 (LHCombined Release)
 	void GetPosAtSegment(long segment, float t, LHPoint* point);
 	// BW1W120 00843740 BW1M119 010d2850 (LHCombined Release)
-	LHPoint* GetListExtra(long segment);
+	LHPoint* GetListExtra(long segment) { return &ListExtra[segment * 2]; }
 };
 static_assert(sizeof(LH3DWay) == 0x24, "Data type is of wrong size");
 static_assert(sizeof(LH3DWay::Running) == 0x20c, "Data type is of wrong size");
