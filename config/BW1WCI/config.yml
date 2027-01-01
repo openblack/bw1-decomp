@@ -1985,6 +1985,16 @@ add_relocations:
     type: x86_abs32
     target: '?Package@GameStats@@2UGameStatsPackage@@A'
     addend: 0x453C
+# GJBaseUtils.cpp's std::string::_Copy: the catch funclet's continuation address and the catch handler entry in its
+# .xdata$x handler table point inside the function (dtk leaves both unrelocated).
+  - source: 0x0059449B
+    type: x86_abs32
+    target: '?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXI@Z'
+    addend: 0x80
+  - source: 0x00A2C7F4
+    type: x86_abs32
+    target: '?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXI@Z'
+    addend: 0x5F
 # HelpDude::ApplyLipSync's switch jump table follows a cmp/fstp/ja sequence that dtk does not trace, so neither
 # the table nor the case block it alone reaches (0x005BCF33) gets relocations.
   - source: 0x005D2598

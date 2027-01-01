@@ -1281,6 +1281,16 @@ add_relocations:
     type: x86_abs32
     target: '__imp_??_7LHTransportInfo@@6B@'
 
+# GJBaseUtils.cpp's std::string::_Copy: the catch funclet's continuation address and the catch handler entry in its
+# .xdata$x handler table point inside the function (dtk leaves both unrelocated).
+  - source: 0x0057B91B
+    type: x86_abs32
+    target: '?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXI@Z'
+    addend: 0x80
+  - source: 0x009ABA8C
+    type: x86_abs32
+    target: '?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXI@Z'
+    addend: 0x5F
 # HelpDude::ApplyLipSync's switch table and the case block reached through it.
   - source: 0x005B8B19
     type: x86_abs32

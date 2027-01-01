@@ -728,6 +728,7 @@
 0x005799FB call_rel32 0x004017F9  # GestureSystemDataList
 0x00579AAA call_indirect 0x008A9978  # GestureSystemDataList: __imp__CoFileTimeToDosDateTime@12
 0x00579AEA call_indirect 0x008A9180  # GestureSystemDataList: __imp__EnterCriticalSection@4
+0x0057C95B call_rel32 0x004017F9  # GestureSystemPacketData
 0x0058085B call_rel32 0x004017F9  # GJPersistent
 0x00580CBA call_indirect 0x008A9970  # GJPersistent: __imp__GetOpenFileNameA@4
 0x0058362A call_indirect 0x008A9028  # GJPersistent: __imp__DirectDrawEnumerateA@8

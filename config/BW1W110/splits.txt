@@ -1356,14 +1356,20 @@ Black/GestureSystemSamples.cpp:
 	.CRT$XCU    start:0x009B6748 end:0x009B675C align:4
 	.bss        start:0x00CF531C end:0x00CF5338
 
+Black/GestureSystemPacketData.cpp:
+	.text       start:0x00578AB0 end:0x00578B10
+	.rdata      start:0x008F00F4 end:0x008F00F8
+	.CRT$XCU    start:0x009B675C end:0x009B6760 align:4
+	.bss        start:0x00CF5338 end:0x00CF533C
+
 Black/GJBaseUtils.cpp:
-	.text       start:0x00578AB0 end:0x0057C960
+	.text       start:0x00578B10 end:0x0057C960
 	.text$x     start:0x008962A0 end:0x008962B0 align:4
-	.rdata      start:0x008F00F4 end:0x008F0144
+	.rdata      start:0x008F00F8 end:0x008F0144
 	.xdata$x    start:0x009ABA38 end:0x009ABA90 align:4
-	.CRT$XCU    start:0x009B675C end:0x009B6770 align:4
+	.CRT$XCU    start:0x009B6760 end:0x009B6770 align:4
 	.data       start:0x00BDE90C end:0x00BDEB00
-	.bss        start:0x00CF5338 end:0x00CF53D8
+	.bss        start:0x00CF533C end:0x00CF53D8
 
 Black/GJPersistent.cpp:
 	.text       start:0x0057C960 end:0x0057FF70
