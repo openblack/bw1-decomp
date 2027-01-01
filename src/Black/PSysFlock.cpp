@@ -21,18 +21,6 @@ enum FLOCK_ACCN_TYPE
 
 #define ARTICULATE_GRADIENT_STEP 0.1f
 
-// BW1W120 00685570 BW1M119 inlined
-static float __fastcall DotProduct(const LHPoint& a, const LHPoint& b)
-{
-	return a.DotProductInline(b);
-}
-
-// BW1W120 inlined BW1M119 inlined
-static inline float GetAngleBetween(const LHPoint& a, const LHPoint& b)
-{
-	return acosf(DotProduct(a, b) / (a.GetNorme() * b.GetNorme()));
-}
-
 UR_Flocking::UR_Flocking(PersistentOwner* owner) : UpdateRule(owner)
 {
 	F_InvertAccnIdealVel = false;
