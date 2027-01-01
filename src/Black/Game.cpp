@@ -2068,6 +2068,13 @@ void GGame::StartTurn()
 	if ((GameFlags & GAME_FLAG_PAUSED) == 0)
 	{
 		++data.GameTurn;
+#ifdef VERSION_BW1W130
+		++data.PlayedTurns;
+		if (LHSystem::GloveActive)
+		{
+			++data.GlovePlayedTurns;
+		}
+#endif
 	}
 	GGlobal::Global.debug.ClearMessages(-1);
 	for (LHLinkedNode<CellBox*>* node = GGlobal::Global.debug.CellBoxes.GetStart(); node != NULL;
@@ -4707,6 +4714,38 @@ void GGame::ReadRegistrySettings()
 	{
 		AutoSaveEnabled = autoSave;
 	}
+#ifdef VERSION_BW1W130
+	unsigned long value;
+	if (LHNetGetCurrentProfileUlong("useglove", &value) == LH_OK)
+	{
+		LHSystem::GloveActive = LHSystem::Glove.m_P5Devices != NULL ? value : false;
+	}
+	else if (LHSystem::Glove.m_P5Devices == NULL)
+	{
+		LHSystem::GloveActive = false;
+	}
+	else
+	{
+		LHNetSetCurrentProfileUlong("useglove", true);
+		LHSystem::GloveActive = true;
+	}
+	if (LHNetGetCurrentProfileUlong("glove_accel", &value) == LH_OK)
+	{
+		P5Motion_SetAcceleration(value);
+	}
+	else
+	{
+		P5Motion_SetAcceleration(0);
+	}
+	if (LHNetGetCurrentProfileUlong("glove_sense", &value) == LH_OK)
+	{
+		P5Bend_SetClickSensorLevel(value);
+	}
+	else
+	{
+		P5Bend_SetClickSensorLevel(2);
+	}
+#endif
 }
 
 unsigned long GGame::GetNumberOfPlayersThatHaveLost()
@@ -4861,9 +4900,22 @@ void DoCitadelDraw()
 	LH3DRender::FinishFrame();
 	LHSys.screen.Flip(true);
 	LHMouse& mouse = LHSys.mouse;
-	SetupThing::MouseCaptured =
-		mouse.Buttons & (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN);
-	SetupThing::RightClicked |= mouse.Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN;
+#ifdef VERSION_BW1W130
+	if (LHSystem::GloveActive)
+	{
+		P5Bend_Process();
+		SetupThing::MouseCaptured =
+			(mouse.Buttons & (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN)) |
+			(nP5ClickEdge[P5_INDEX] == -1) | (nP5ClickEdge[P5_MIDDLE] == -1) | (nP5ClickEdge[P5_THUMB] == -1);
+		SetupThing::RightClicked |= nP5ClickEdge[P5_THUMB] == -1;
+	}
+	else
+#endif
+	{
+		SetupThing::MouseCaptured =
+			mouse.Buttons & (LH_MOUSE_BUTTON_LEFT_DOWN | LH_MOUSE_BUTTON_RIGHT_DOWN | LH_MOUSE_BUTTON_MIDDLE_DOWN);
+		SetupThing::RightClicked |= mouse.Buttons & LH_MOUSE_BUTTON_RIGHT_DOWN;
+	}
 	SetupThing::DoubleClicked |=
 		mouse.ButtonPressed & (LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK | LH_MOUSE_BUTTON_RIGHT_DOUBLE_CLICK);
 	mouse.ButtonPressed &= ~LH_MOUSE_BUTTON_LEFT_DOUBLE_CLICK;
