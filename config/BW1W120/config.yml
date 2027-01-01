@@ -3682,6 +3682,11 @@ add_relocations:
   - source: 0x008771A5
     type: x86_abs32
     target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+# LH3DWater::Open compares the wave pointer with the end of g_wave_sin.
+  - source: 0x00879478
+    type: x86_abs32
+    target: '_g_wave_sin'
+    addend: 0x40
 # PlaceInAlphabet indexes name_characters with a base displacement in lea.
   - source: 0x0087B572
     type: x86_abs32

@@ -4449,6 +4449,11 @@ add_relocations:
   - source: 0x007C944A
     type: x86_abs32
     target: '?g_cache_t_points@LH3DTech@@2PAUVertex3D@@A'
+# LH3DWater::Open compares the wave pointer with the end of g_wave_sin.
+  - source: 0x007CB5D8
+    type: x86_abs32
+    target: '_g_wave_sin'
+    addend: 0x40
 # LH3DCitadel.cpp's ProcessAlignement: the leas of the texture names of the player's alignments (dtk leaves the
 # displacements unrelocated).
   - source: 0x007CE0DB
