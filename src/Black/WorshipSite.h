@@ -208,7 +208,7 @@ public:
 	// BW1W120 0077cc90 BW1M119 015b5f40
 	virtual bool32_t GetSpecialPos(uint32_t index, MapCoords* pos);
 	// BW1W120 0077d000 BW1M119 015b57e0
-	virtual uint32_t GetObjectCollide();
+	virtual LH3DObjectCollide* GetObjectCollide();
 	// BW1W120 0077c120 BW1M119 015b7590
 	virtual uint32_t SaveObject(LHOSFile& file, const MapCoords* coords);
 	// BW1W120 0077dc90 BW1M119 015b3460

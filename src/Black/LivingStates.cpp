@@ -63,7 +63,7 @@ int Living::SetTopState(uint8_t state)
 			SetStateSpeed();
 			if (anim != -1)
 			{
-				SetAnim(anim, 1);
+				SetAnim(anim, true);
 			}
 			else
 			{
@@ -71,7 +71,7 @@ int Living::SetTopState(uint8_t state)
 				anim = CallIntoAnimationFunction(state);
 				if (anim != -1)
 				{
-					SetAnim(anim, 1);
+					SetAnim(anim, true);
 				}
 			}
 			result = LIVING_SET_STATE_SUCCESS;
@@ -94,7 +94,7 @@ int Living::SetCurrentAndDestinationState(uint8_t current, uint8_t destination)
 			SetStateSpeed();
 			if (anim != -1)
 			{
-				SetAnim(anim, 1);
+				SetAnim(anim, true);
 			}
 			else
 			{
@@ -102,7 +102,7 @@ int Living::SetCurrentAndDestinationState(uint8_t current, uint8_t destination)
 				anim = CallIntoAnimationFunction(destination);
 				if (anim != -1)
 				{
-					SetAnim(anim, 1);
+					SetAnim(anim, true);
 				}
 			}
 			return LIVING_SET_STATE_SUCCESS;
@@ -124,7 +124,7 @@ bool32_t Living::SetupMoveOnStructure(Object* structure, const MapCoords& coords
 	return false;
 }
 
-void Living::SetState(uint32_t index, uint8_t state)
+void Living::SetState(unsigned long index, uint8_t state)
 {
 	action.SetState(index, state);
 }

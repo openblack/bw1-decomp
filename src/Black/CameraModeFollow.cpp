@@ -148,7 +148,7 @@ static float GetRelativeHeadingFromVelocity(float heading, Object* object, float
 	}
 	else
 	{
-		velocity = (object->GetPos().Get3DPoint() - object->coords.Get3DPoint()) * CAMERA_FOLLOW_GAME_TURNS_PER_SECOND;
+		velocity = (object->GetPos().Get3DPoint() - object->coords.Get3DPoint()) * GAME_TURNS_PER_SECOND;
 	}
 
 	float turn = velocity.GetNorme() * LH3DTech::GetGameTimeInc() * CAMERA_FOLLOW_HEADING_TURN_RATE;

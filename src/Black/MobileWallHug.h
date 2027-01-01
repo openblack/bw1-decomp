@@ -146,7 +146,12 @@ public:
 	// Constructors
 
 	// BW1W120 inlined BW1M119 inlined
-	MobileWallHug(const MapCoords& coords, const GMobileWallHugInfo* info);
+	MobileWallHug(const MapCoords& coords, const GMobileWallHugInfo* info) : Mobile(coords, info)
+	{
+		SetToZero();
+		MobileWallHug* self = this;
+		self->SetSpeed(GetDefaultSpeed());
+	}
 	// BW1W120 00474890 BW1M119 011e82a0
 	MobileWallHug() {}
 

@@ -174,6 +174,8 @@ block_relocations:
   - source: 0x00B19AA0
 # Noise::PermTable's permutation values 0x5c, 0x64, 0xf5, 0x00 read as an address inside NewCols.
   - source: 0x00B1CEB8
+# "tes" in "Villager States", one of Living.cpp's two state titles, reads as an address.
+  - source: 0x00B2070C
 # Utils' arctangent and sigmoid tables hold 16-bit and float values that read as addresses.
   - source: 0x00B45FCC
     end: 0x00B46278
@@ -4734,7 +4736,7 @@ add_relocations:
     target: '?GetNearestPathTo@MultiMapFixed@@UAEIABUMapCoords@@MH@Z'
   - source: 0x008D3B98
     type: x86_abs32
-    target: '?UseFootpathIfNecessary@MultiMapFixed@@UAEXPAVLiving@@ABUMapCoords@@E@Z'
+    target: '?UseFootpathIfNecessary@MultiMapFixed@@UAEHPAVLiving@@ABUMapCoords@@E@Z'
   - source: 0x008D3BA8
     type: x86_abs32
     target: '?JustRemoveResource@GameThing@@UAEIW4RESOURCE_TYPE@@IPA_N@Z'
@@ -5616,7 +5618,7 @@ add_relocations:
     target: '?ProcessInInteract@Object@@UAEIPAVGInterfaceStatus@@@Z'
   - source: 0x008D4324
     type: x86_abs32
-    target: '?GetObjectCollide@Object@@UAEIXZ'
+    target: '?GetObjectCollide@Object@@UAEPAVLH3DObjectCollide@@XZ'
   - source: 0x008D432C
     type: x86_abs32
     target: '?IsPushable@Object@@UAEHXZ'

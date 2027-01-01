@@ -222,6 +222,8 @@ block_relocations:
   - source: 0x00BEC960
 # Noise::PermTable's permutation values 0x5c, 0x64, 0xf5, 0x00 read as an address inside NewCols.
   - source: 0x00BEFEB0
+# "tes" in "Villager States", one of Living.cpp's two state titles, reads as an address.
+  - source: 0x00BF3A6C
 # Script strings whose tails read as .text addresses ("TON\0" ending IS_SKELETON reads as
 # 0x004E4F54): ScriptFind's "Not implemented", the command names after g_scriptFunctionTable
 # and ScriptGFX's model paths.

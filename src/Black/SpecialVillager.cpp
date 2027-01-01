@@ -165,7 +165,7 @@ bool SpecialVillager::DrawVillagerInfo()
 		return false;
 	}
 	if (!Villager::DrawVillagerInfo() &&
-	    (GGame::g_game->VillagerNamesFade > SPECIAL_VILLAGER_NAME_FADE_MINIMUM || (status & LIVING_STATUS_SHOW_NAME)) &&
+	    (GGame::g_game->VillagerNamesFade > SPECIAL_VILLAGER_NAME_FADE_MINIMUM || ShowName) &&
 	    !(GGame::g_game->GameFlags & GAME_FLAG_SHOW_VILLAGER_INFO) && !(status & LIVING_STATUS_SHOW_INFO) &&
 	    CanShowName())
 	{

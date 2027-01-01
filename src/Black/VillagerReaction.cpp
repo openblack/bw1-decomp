@@ -555,7 +555,8 @@ bool32_t Villager::LookToSeeIfItIsSafe()
 	return true;
 }
 
-uint32_t Villager::NumGameTurnsToReactToPredatorFunction(GameThingWithPos* thing, uint32_t reaction, float distance)
+uint32_t Villager::NumGameTurnsToReactToPredatorFunction(GameThingWithPos* thing, unsigned long reaction,
+                                                         float distance)
 {
 	uint8_t state = GetFinalState();
 	if (state != VILLAGER_STATE_GO_AND_HIDE_IN_NEARBY_BUILDING && state != VILLAGER_STATE_LOOK_TO_SEE_IF_IT_IS_SAFE)
@@ -565,7 +566,7 @@ uint32_t Villager::NumGameTurnsToReactToPredatorFunction(GameThingWithPos* thing
 	return VILLAGER_NUM_GAME_TURNS_FOREVER;
 }
 
-uint32_t Villager::NumGameTurnsBeforeReactingAgainToPredatorFunction(GameThingWithPos* thing, uint32_t reaction,
+uint32_t Villager::NumGameTurnsBeforeReactingAgainToPredatorFunction(GameThingWithPos* thing, unsigned long reaction,
                                                                      float distance)
 {
 	if ((uint8_t)GetFinalState() == VILLAGER_STATE_LOOK_TO_SEE_IF_IT_IS_SAFE)
@@ -575,14 +576,14 @@ uint32_t Villager::NumGameTurnsBeforeReactingAgainToPredatorFunction(GameThingWi
 	return Living::NumGameTurnsBeforeReactingAgainToPredatorFunction(thing, reaction, distance);
 }
 
-uint32_t Villager::NumGameTurnsToReactToBurningObjectFunction(GameThingWithPos* thing, uint32_t reaction,
+uint32_t Villager::NumGameTurnsToReactToBurningObjectFunction(GameThingWithPos* thing, unsigned long reaction,
                                                               float distance)
 {
 	return StandardNumGameTurnsToReactFunction(thing, reaction, distance);
 }
 
-uint32_t Villager::NumGameTurnsBeforeReactingAgainToBurningObjectFunction(GameThingWithPos* thing, uint32_t reaction,
-                                                                          float distance)
+uint32_t Villager::NumGameTurnsBeforeReactingAgainToBurningObjectFunction(GameThingWithPos* thing,
+                                                                          unsigned long reaction, float distance)
 {
 	if (GUtils::GetDistanceInMetres(&Pos, &thing->Pos) >=
 	        GInfoArrays::ReactionInfos[reaction].MinDistanceToRunAwayFromObject &&
@@ -593,7 +594,7 @@ uint32_t Villager::NumGameTurnsBeforeReactingAgainToBurningObjectFunction(GameTh
 	return 0;
 }
 
-uint32_t Villager::NumGameTurnsToReactToShieldFunction(GameThingWithPos* thing, uint32_t reaction, float distance)
+uint32_t Villager::NumGameTurnsToReactToShieldFunction(GameThingWithPos* thing, unsigned long reaction, float distance)
 {
 	if (GetTown() != NULL && GAME_RAND(526, VILLAGER_SHIELD_INTEREST_RAND_RANGE) != 0)
 	{
@@ -609,7 +610,7 @@ uint32_t Villager::NumGameTurnsToReactToShieldFunction(GameThingWithPos* thing, 
 	return StandardNumGameTurnsToReactFunction(thing, reaction, distance);
 }
 
-uint32_t Villager::NumGameTurnsBeforeReactingToShieldAgainFunction(GameThingWithPos* thing, uint32_t reaction,
+uint32_t Villager::NumGameTurnsBeforeReactingToShieldAgainFunction(GameThingWithPos* thing, unsigned long reaction,
                                                                    float distance)
 {
 	if (GetTown() != NULL && GGame::g_game->data.GetGameTurn() - GetTown()->LastAttackedTurn >
@@ -828,8 +829,8 @@ bool32_t Villager::ArrivesAtWoodReaction()
 	return GotWoodDecideWhatToDo();
 }
 
-uint32_t Villager::StandardNumGameTurnsBeforeReactingToWoodAgainFunction(GameThingWithPos* thing, uint32_t reaction,
-                                                                         float distance)
+uint32_t Villager::StandardNumGameTurnsBeforeReactingToWoodAgainFunction(GameThingWithPos* thing,
+                                                                         unsigned long reaction, float distance)
 {
 	VILLAGER_STATES state = (VILLAGER_STATES)(GetFinalState() & VILLAGER_STATE_LAST_STATE);
 	if (state >= VILLAGER_STATE_FORESTER_MOVE_TO_FOREST &&
@@ -967,7 +968,7 @@ bool32_t Villager::LookAtMagicTree()
 		dynamic_cast<Tree*>(ReactionObject.Get());
 		if (StateTurnsLeft == StateTurnsTotal / 2)
 		{
-			SetAnim(1);
+			SetAnim(true);
 		}
 		if (--StateTurnsLeft == 0)
 		{
@@ -1133,7 +1134,7 @@ bool32_t Villager::ArrivesAtPickupBallReaction()
 bool32_t Villager::WatchFlyingObjectReaction()
 {
 	LookAtObject(ReactionObject.Get(), LIVING_LOOK_AT_SPEED_NORMAL);
-	SetAnim(1);
+	SetAnim(true);
 	Object* object = dynamic_cast<Object*>(ReactionObject.Get());
 	if (!object->IsActuallyInTheAir())
 	{
@@ -1402,7 +1403,7 @@ bool32_t Villager::AmazedByMagicShieldReaction()
 			}
 			if (IsReadyForNewAnimation(frames))
 			{
-				SetAnim(anim, 1);
+				SetAnim(anim, true);
 				action.TurnsSinceStateChange = 0;
 			}
 			return true;

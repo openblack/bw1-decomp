@@ -423,7 +423,7 @@ public:
 	// BW1W120 00405180 BW1M119 010af4e0
 	virtual uint32_t GetNearestPathTo(const MapCoords& coords, float max_distance, bool32_t backwards) { return 0; }
 	// BW1W120 00570330 BW1M119 011c2750
-	virtual void UseFootpathIfNecessary(Living* living, const MapCoords& coords, uint8_t state);
+	virtual bool32_t UseFootpathIfNecessary(Living* living, const MapCoords& coords, uint8_t state);
 	// BW1W120 00405190 BW1M119 011a3bd0
 	virtual bool32_t AddFootpath(GFootpath* footpath) { return false; }
 	// BW1W120 004051a0 BW1M119 011a2f70

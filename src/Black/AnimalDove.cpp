@@ -323,9 +323,9 @@ bool32_t Dove::SetLandingPos(const MapCoords& coords)
 	return true;
 }
 
-void Dove::SetAnim(int anim)
+void Dove::SetAnim(bool32_t restart)
 {
-	Living::SetAnim(0);
+	Living::SetAnim(false);
 }
 
 bool32_t Dove::ChainMovement()
@@ -621,7 +621,7 @@ void Dove::Draw()
 	DebugShowText();
 }
 
-uint32_t Dove::IsPosValidForMapCellExistance(const MapCoords& coords)
+bool32_t Dove::IsPosValidForMapCellExistance(const MapCoords& coords)
 {
 	LHPoint progress(0.0f, 0.0f, 0.0f);
 	LHPoint from;

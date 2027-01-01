@@ -25,7 +25,7 @@ public:
 	float    life;
 	float    Strength;
 	float    field_0x130;
-	int      field_0x134;
+	uint32_t StartAge;
 	uint32_t TeenAge;
 	uint32_t MiddleAge;
 	uint32_t OldAge; /* 0x140 */

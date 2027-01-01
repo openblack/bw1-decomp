@@ -11,6 +11,8 @@ struct ReactionDoneWhen
 	uint32_t GameTurn;
 
 	// BW1W120 inlined BW1M119 inlined
+	ReactionDoneWhen() {}
+	// BW1W120 inlined BW1M119 inlined
 	ReactionDoneWhen(REACTION reaction, uint32_t game_turn) : ReactionType(reaction), GameTurn(game_turn) {}
 };
 

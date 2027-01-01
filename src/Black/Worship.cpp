@@ -1292,13 +1292,13 @@ void WorshipSite::StopDanceEffects() {}
 
 void WorshipSite::UpdateDanceEffects() {}
 
-uint32_t WorshipSite::GetObjectCollide()
+LH3DObjectCollide* WorshipSite::GetObjectCollide()
 {
 	if (GetCitadel() != NULL)
 	{
 		return GetCitadel()->GetCitadelHeart()->GetObjectCollide();
 	}
-	return 0;
+	return NULL;
 }
 
 void WorshipSite::UpdateFrom3DPosition() {}

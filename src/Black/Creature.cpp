@@ -705,7 +705,7 @@ uint32_t Creature::GetCreatureMimicType()
 	return CREATURE_MIMIC_TYPE_CREATURE;
 }
 
-void Creature::SetAnim(int anim) {}
+void Creature::SetAnim(bool32_t restart) {}
 
 uint32_t Creature::CallExitStateFunction(uint8_t state)
 {
@@ -1014,11 +1014,6 @@ Creature::Creature()
 {
 	DevelopmentPhase = DEVELOPMENT_PHASE_INITIAL;
 	SetToZero();
-}
-
-int Living::DecideWhatToDo()
-{
-	return 0;
 }
 
 #ifdef VERSION_BW1WCI
@@ -3945,7 +3940,7 @@ uint32_t Creature::GetAge()
 	return physical->Age;
 }
 
-void Creature::SetAge(uint32_t age)
+void Creature::SetAge(unsigned long age)
 {
 	physical->Age = age;
 }

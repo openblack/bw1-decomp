@@ -25,16 +25,15 @@
 struct GatheringText;
 class HelpSystem;
 
-#define HELP_TEXT_NUM_LINES             6
-#define HELP_TEXT_NUM_SETTLED_LINES     4
-#define HELP_TEXT_MAX_WORD_LENGTH       48
-#define HELP_TEXT_FONT_SIZE             30.0f
-#define HELP_TEXT_FONT_SIZE_BIGGER      28.0f
-#define HELP_TEXT_LINE_SCALE            0.93f
-#define HELP_TEXT_SCROLL_SPEED          0.003f
-#define HELP_TEXT_CHAT_MIN_SIZE         5
-#define HELP_TEXT_CHAT_MAX_LINES        (HELP_TEXT_NUM_SETTLED_LINES - 1)
-#define HELP_TEXT_GAME_TURNS_PER_SECOND 10
+#define HELP_TEXT_NUM_LINES         6
+#define HELP_TEXT_NUM_SETTLED_LINES 4
+#define HELP_TEXT_MAX_WORD_LENGTH   48
+#define HELP_TEXT_FONT_SIZE         30.0f
+#define HELP_TEXT_FONT_SIZE_BIGGER  28.0f
+#define HELP_TEXT_LINE_SCALE        0.93f
+#define HELP_TEXT_SCROLL_SPEED      0.003f
+#define HELP_TEXT_CHAT_MIN_SIZE     5
+#define HELP_TEXT_CHAT_MAX_LINES    (HELP_TEXT_NUM_SETTLED_LINES - 1)
 
 struct HelpTextLine
 {

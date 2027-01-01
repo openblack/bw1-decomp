@@ -456,7 +456,7 @@ void GroupBehaviour::UpdateGroupBasedOnDancerAction(DanceGroup& dance_group, con
 		Living* living = node->payload;
 		if (!living->IsCreature())
 		{
-			living->SetAnim(1);
+			living->SetAnim(true);
 			if (living->Game3dObject->GetCurrentAnim() != NULL && living->IsReadyForNewAnimation(1))
 			{
 				living->Game3dObject->SetCurrentCycleTime(0);

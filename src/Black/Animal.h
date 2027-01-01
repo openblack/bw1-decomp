@@ -143,7 +143,7 @@ public:
 	// BW1W120 0041a0a0 BW1M119 011703a0
 	virtual bool32_t ArrivesAtFoodReaction();
 	// BW1W120 004179c0 BW1M119 011750d0
-	virtual void SetAge(uint32_t age);
+	virtual void SetAge(unsigned long age);
 	// BW1W120 00417b80 BW1M119 01174cd0
 	virtual ~Animal();
 	// BW1W120 00417b60 BW1M119 01174d70
@@ -420,7 +420,7 @@ public:
 	// BW1W120 0041b100 BW1M119 0116e930
 	virtual bool32_t IsStateExitFunctionSameAs(unsigned long state) const;
 	// BW1W120 0041b1c0 BW1M119 0116e740
-	virtual void DebugShowTime(uint32_t turns, uint8_t state, uint8_t final_state);
+	virtual void DebugShowTime(unsigned long turns, uint8_t state, uint8_t final_state);
 	// BW1W120 00419bc0 BW1M119 01170ad0
 	virtual bool32_t IsInterestedInFoodObject(Object* object);
 	// BW1W120 0041a280 BW1M119 0116fe90

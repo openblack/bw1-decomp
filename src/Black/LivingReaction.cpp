@@ -409,7 +409,7 @@ uint8_t Living::ReactToConfusedPriority(Reaction* reaction, Reaction* current_re
 	return GInfoArrays::ReactionInfos[REACTION_CONFUSED].priority;
 }
 
-uint32_t Living::StandardNumGameTurnsToReactFunction(GameThingWithPos* thing, uint32_t reaction, float distance)
+uint32_t Living::StandardNumGameTurnsToReactFunction(GameThingWithPos* thing, unsigned long reaction, float distance)
 {
 	float maxDistance = MetresPerMapCell + GInfoArrays::ReactionInfos[reaction].MaxReactionDistance;
 	float scale =
@@ -418,7 +418,7 @@ uint32_t Living::StandardNumGameTurnsToReactFunction(GameThingWithPos* thing, ui
 	return (uint32_t)(scale * GInfoArrays::ReactionInfos[reaction].NumGameTurnsForNormalThingsToReact);
 }
 
-uint32_t Living::StandardNumGameTurnsBeforeReactingAgainFunction(GameThingWithPos* thing, uint32_t reaction,
+uint32_t Living::StandardNumGameTurnsBeforeReactingAgainFunction(GameThingWithPos* thing, unsigned long reaction,
                                                                  float distance)
 {
 	float maxDistance = MetresPerMapCell + GInfoArrays::ReactionInfos[reaction].MaxReactionDistance;
@@ -428,7 +428,7 @@ uint32_t Living::StandardNumGameTurnsBeforeReactingAgainFunction(GameThingWithPo
 	return (uint32_t)(scale * GInfoArrays::ReactionInfos[reaction].NumGameTurnsForNormalThingsBeforeReactingAgain);
 }
 
-uint32_t Living::NumGameTurnsToReactToPredatorFunction(GameThingWithPos* thing, uint32_t reaction, float distance)
+uint32_t Living::NumGameTurnsToReactToPredatorFunction(GameThingWithPos* thing, unsigned long reaction, float distance)
 {
 	Animal* predator = dynamic_cast<Animal*>(thing);
 	if (predator == NULL)
@@ -443,7 +443,7 @@ uint32_t Living::NumGameTurnsToReactToPredatorFunction(GameThingWithPos* thing, 
 	return StandardNumGameTurnsToReactFunction(thing, reaction, distance);
 }
 
-uint32_t Living::NumGameTurnsBeforeReactingAgainToPredatorFunction(GameThingWithPos* thing, uint32_t reaction,
+uint32_t Living::NumGameTurnsBeforeReactingAgainToPredatorFunction(GameThingWithPos* thing, unsigned long reaction,
                                                                    float distance)
 {
 	Animal* predator = dynamic_cast<Animal*>(thing);
@@ -456,29 +456,30 @@ uint32_t Living::NumGameTurnsBeforeReactingAgainToPredatorFunction(GameThingWith
 	return 0;
 }
 
-uint32_t Living::NumGameTurnsToReactToBurningObjectFunction(GameThingWithPos* thing, uint32_t reaction, float distance)
+uint32_t Living::NumGameTurnsToReactToBurningObjectFunction(GameThingWithPos* thing, unsigned long reaction,
+                                                            float distance)
 {
 	return StandardNumGameTurnsToReactFunction(thing, reaction, distance);
 }
 
-uint32_t Living::NumGameTurnsBeforeReactingAgainToBurningObjectFunction(GameThingWithPos* thing, uint32_t reaction,
+uint32_t Living::NumGameTurnsBeforeReactingAgainToBurningObjectFunction(GameThingWithPos* thing, unsigned long reaction,
                                                                         float distance)
 {
 	return StandardNumGameTurnsBeforeReactingAgainFunction(thing, reaction, distance);
 }
 
-uint32_t Living::NumGameTurnsToReactToShieldFunction(GameThingWithPos* thing, uint32_t reaction, float distance)
+uint32_t Living::NumGameTurnsToReactToShieldFunction(GameThingWithPos* thing, unsigned long reaction, float distance)
 {
 	return StandardNumGameTurnsToReactFunction(thing, reaction, distance);
 }
 
-uint32_t Living::NumGameTurnsBeforeReactingToShieldAgainFunction(GameThingWithPos* thing, uint32_t reaction,
+uint32_t Living::NumGameTurnsBeforeReactingToShieldAgainFunction(GameThingWithPos* thing, unsigned long reaction,
                                                                  float distance)
 {
 	return StandardNumGameTurnsBeforeReactingAgainFunction(thing, reaction, distance);
 }
 
-uint32_t Living::NumGameTurnsToReactToCreatureFunction(GameThingWithPos* thing, uint32_t reaction, float distance)
+uint32_t Living::NumGameTurnsToReactToCreatureFunction(GameThingWithPos* thing, unsigned long reaction, float distance)
 {
 	float     maxDistance = MetresPerMapCell + GInfoArrays::ReactionInfos[reaction].MaxReactionDistance;
 	float     importance = GInfoArrays::ReactionInfos[reaction].HowImportantIsDistance;
@@ -504,7 +505,7 @@ uint32_t Living::NumGameTurnsToReactToCreatureFunction(GameThingWithPos* thing, 
 	                   : scale));
 }
 
-uint32_t Living::NumGameTurnsBeforeReactingAgainToCreatureFunction(GameThingWithPos* thing, uint32_t reaction,
+uint32_t Living::NumGameTurnsBeforeReactingAgainToCreatureFunction(GameThingWithPos* thing, unsigned long reaction,
                                                                    float distance)
 {
 	float importance = GInfoArrays::ReactionInfos[reaction].HowImportantIsDistance;
@@ -754,7 +755,7 @@ bool32_t Living::ArrivesAtPickupBallReaction()
 bool32_t Living::LookAtFlyingObjectReaction()
 {
 	LookAtObject(ReactionObject.Get(), LIVING_LOOK_AT_SPEED_NORMAL);
-	SetAnim(1);
+	SetAnim(true);
 	return true;
 }
 
@@ -765,7 +766,7 @@ bool Living::AmILikelyToMove()
 	return action.states[LIVING_ACTION_INDEX_TOP] == VILLAGER_STATE_MOVE_TO_POS;
 }
 
-uint32_t Living::StandardNumGameTurnsBeforeReactingToWoodAgainFunction(GameThingWithPos* thing, uint32_t reaction,
+uint32_t Living::StandardNumGameTurnsBeforeReactingToWoodAgainFunction(GameThingWithPos* thing, unsigned long reaction,
                                                                        float distance)
 {
 	return StandardNumGameTurnsBeforeReactingAgainFunction(thing, reaction, distance);

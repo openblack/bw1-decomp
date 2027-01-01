@@ -132,7 +132,7 @@ public:
 	// BW1W120 0056fe20 BW1M119 01052ad0
 	virtual bool32_t Get3DSoundPos(LHPoint* pos);
 	// BW1W120 00570350 BW1M119 01005470
-	virtual void UseFootpathIfNecessary(Living* living, const MapCoords& coords, uint8_t state);
+	virtual bool32_t UseFootpathIfNecessary(Living* living, const MapCoords& coords, uint8_t state);
 	// BW1W120 005704a0 BW1M119 0149aaf0
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 005703f0 BW1M119 013ec380

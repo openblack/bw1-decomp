@@ -62,10 +62,6 @@ enum MAP_COORDS_PADDING
 	MAP_COORDS_PADDING_35,
 	MAP_COORDS_PADDING_36,
 	MAP_COORDS_PADDING_37,
-	MAP_COORDS_PADDING_38,
-	MAP_COORDS_PADDING_39,
-	MAP_COORDS_PADDING_40,
-	MAP_COORDS_PADDING_41,
 };
 #endif
 
@@ -157,6 +153,8 @@ struct JustWholeMapXZ
 
 	// BW1W120 inlined BW1M119 0130e030
 	JustWholeMapXZ() { Init(); }
+	// BW1W120 inlined BW1M119 inlined
+	JustWholeMapXZ(const JustWholeMapXZ& other) : x(other.x), z(other.z) {}
 
 	// Non-virtual methods
 
@@ -184,6 +182,13 @@ struct MapCoords : public LH3DMapCoords
 
 	// BW1W120 inlined BW1M119 010707b0
 	MapCoords();
+	// BW1W120 inlined BW1M119 inlined
+	MapCoords(const MapCoords* coords)
+	{
+		SetWholeX(coords->WholeX());
+		SetWholeZ(coords->WholeZ());
+		SetAltitude(coords->Altitude());
+	}
 	// BW1W120 006031b0 BW1M119 01052840
 	MapCoords(long x, long z, float altitude);
 	// BW1W120 inlined BW1M119 01381f90
@@ -426,8 +431,6 @@ struct MapCoords : public LH3DMapCoords
 	MultiMapFixed* IsWithinBuilingSite();
 	// BW1W120 00605fb0 BW1M119 01034c00
 	float GetMetresDistanceSq(const MapCoords& param_2) const;
-	// BW1W120 inlined BW1M119 010ea620
-	MapCoords* operator=(const MapCoords* other);
 	// BW1W120 inlined BW1M119 0104cb80
 	float Altitude() const { return altitude; }
 	// BW1W120 inlined BW1M119 010151a0

@@ -893,6 +893,8 @@ block_relocations:
 # Characters of "Vowel O", not an address.
   - source: 0x00C70D40
   - source: 0x00C73D2C
+# "tes" in "Villager States", one of Living.cpp's two state titles, reads as an address.
+  - source: 0x00C74434
 # Characters of "UseSuperSortedPolys", not an address.
   - source: 0x00C87F10
 # Characters of UR_ChangeScaleXYZ's name, not an address.
