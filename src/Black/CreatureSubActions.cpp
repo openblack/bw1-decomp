@@ -735,31 +735,29 @@ int Creature::SubStateInitiateThrowInPile()
 {
 	if (physical->Creature3d->IsPerformingBodyAction())
 		return CREATURE_SUB_STATE_RESULT_CONTINUE;
-	if (physical->ObjectCarried != NULL)
+	if (physical->ObjectCarried == NULL)
+		return CREATURE_SUB_STATE_RESULT_FAILURE;
+	Object*        object = dynamic_cast<Object*>(mind->agenda.CurrentPlan.ObjectToActOn->GetPointer());
+	MultiMapFixed* pile = dynamic_cast<MultiMapFixed*>(object);
+	if (pile == NULL)
+		return CREATURE_SUB_STATE_RESULT_FAILURE;
+	LH3DCreature* creature3d = physical->Creature3d;
+	LHPoint       pos = creature3d->GetPos();
+	uint32_t      resourceType = mind->agenda.SubActionAgenda.GetIntegerArgument();
+	MapCoords     resourcePos = pile->GetResourcePos((RESOURCE_TYPE)resourceType, 0);
+	LHPoint       target;
+	GLandscape::ConvertMapCoordToLandscapePoint(resourcePos, target);
+	creature3d->GetApproximateThrowTime(12.0f);
+	float    time = CREATURE_THROW_TIME(range_2d(target, pos));
+	bool32_t thrown = creature3d->ThrowAtPointGivenTime(target, time);
+	LHPoint  top = target;
+	top.Add(0.0f, 50.0f, 0.0f);
+	LH3DColor red(0xff, 0x00, 0x00);
+	LH3DLine::AddLine(target, top, &red, NULL);
+	if (thrown)
 	{
-		Object*        object = dynamic_cast<Object*>(mind->agenda.CurrentPlan.ObjectToActOn->GetPointer());
-		MultiMapFixed* pile = dynamic_cast<MultiMapFixed*>(object);
-		if (pile != NULL)
-		{
-			LH3DCreature* creature3d = physical->Creature3d;
-			LHPoint       pos = creature3d->GetPos();
-			uint32_t      resourceType = mind->agenda.SubActionAgenda.GetIntegerArgument();
-			MapCoords     resourcePos = pile->GetResourcePos((RESOURCE_TYPE)resourceType, 0);
-			LHPoint       target;
-			GLandscape::ConvertMapCoordToLandscapePoint(resourcePos, target);
-			creature3d->GetApproximateThrowTime(12.0f);
-			float    time = CREATURE_THROW_TIME(range_2d(target, pos));
-			bool32_t thrown = creature3d->ThrowAtPointGivenTime(target, time);
-			LHPoint  top = target;
-			top.y += 50.0f;
-			LH3DColor red(0xff, 0x00, 0x00);
-			LH3DLine::AddLine(target, top, &red, NULL);
-			if (thrown)
-			{
-				mind->agenda.ObjectToThrowInPile = physical->ObjectCarried;
-				return CREATURE_SUB_STATE_RESULT_FINISHED;
-			}
-		}
+		mind->agenda.ObjectToThrowInPile = physical->ObjectCarried;
+		return CREATURE_SUB_STATE_RESULT_FINISHED;
 	}
 	return CREATURE_SUB_STATE_RESULT_FAILURE;
 }
@@ -1708,6 +1706,11 @@ int Creature::SubStatePerformFight()
 	}
 	Object*   object = dynamic_cast<Object*>(mind->agenda.SubActionAgenda.GetObjectArgument()->Pointer);
 	Creature* opponent = dynamic_cast<Creature*>(object);
+#ifdef VERSION_BW1WCI
+	float heightRatio = GetHeight() / opponent->GetHeight();
+	if (heightRatio < CREATURE_FIGHT_MIN_HEIGHT_RATIO || heightRatio > CREATURE_FIGHT_MAX_HEIGHT_RATIO)
+		return CREATURE_SUB_STATE_RESULT_FAILURE;
+#endif
 	if (opponent->GetLife() <= 0.0f && !IsControlledByScript())
 	{
 		GInterfaceStatus* status = GGame::g_game->MyInterfaceStatus();
@@ -3320,8 +3323,7 @@ int Creature::SubStatePerformSwapMindWithOtherCreature()
 		LHPoint       direction = end - start;
 		if (direction.GetNorm() < 0.0001f)
 			direction = LHPoint(0.0f, 1.0f, 0.0f);
-		float norm = direction.GetNorm();
-		direction *= InverseSquareRoot(norm);
+		direction *= InverseSquareRoot(direction.GetSquareNorm());
 		LHPoint normal = direction;
 		SwapMindEffect->AddTarget(NEW(4588) UR_PlasmaInf(
 			start, end, direction, normal, plasmaWidth, plasmaSpeed,
@@ -3816,8 +3818,9 @@ int Creature::SubStatePerformBuild()
 						if (observer != NULL && observer != this && observer->CanSeeAnObject(object) &&
 						    observer->CanSeePos(object->Pos))
 						{
-							if (!observer->mind->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_NORMAL,
-							                                                   CREATURE_ACTION_KNOWN_ABOUT_BUILD))
+							CreatureMental* mental = observer->mind;
+							if (!mental->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_NORMAL,
+							                                           CREATURE_ACTION_KNOWN_ABOUT_BUILD))
 								observer->mind->ConsiderLearningAction(CREATURE_ACTION_LEARNING_TYPE_NORMAL,
 								                                       CREATURE_ACTION_KNOWN_ABOUT_BUILD);
 						}
