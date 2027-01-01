@@ -24,7 +24,7 @@ public:
 
 	// Static data
 
-	// BW1W120 00d4de88
+	// BW1W120 00d4de88 BW1M119 01a22350
 	static GPrayerIconInfo Infos[PRAYER_ICON_INFO_LAST];
 
 	// Static methods
