@@ -105,6 +105,11 @@ struct GLandscape
 	static void __fastcall DrawSubPixel(uint16_t* dest, unsigned long pitch, unsigned long x, unsigned long z);
 };
 
+#ifdef VERSION_BW1WCI
+// BW1WCI 00c64230 BW1MCI119 019fff44
+extern bool ShowInfluence;
+#endif
+
 // Free functions
 
 // BW1W120 005e57b0 BW1M119 01018ca0

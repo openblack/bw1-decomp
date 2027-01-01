@@ -1261,6 +1261,28 @@ add_relocations:
     type: x86_abs32
     target: '?Objects@CarriedObject@@2PAPAVLH3DObject@@A'
     addend: 0x40
+# TempleLeash::GetCollarMesh indexes CollarMeshes by leash type minus one.
+  - source: 0x0046E185
+    type: x86_abs32
+    target: '_CollarMeshes'
+    addend: -0x4
+# CitadelHeart::SetAlignmentFlock indexes the animal info array by species.
+  - source: 0x0046EF00
+    type: x86_abs32
+    target: '?Infos@GAnimalInfo@@2PAV1@A'
+# CitadelHeart's interpolation loops compare against the ends of their time tables.
+  - source: 0x0046F911
+    type: x86_abs32
+    target: '_HeartBeatTimes'
+    addend: 0xC
+  - source: 0x004709BE
+    type: x86_abs32
+    target: '_DestructionVolFXTimes'
+    addend: 0x10
+  - source: 0x00470B11
+    type: x86_abs32
+    target: '_DestructionVolFXTimes'
+    addend: 0x10
 # MOV ESI is the end of GMobileObjectInfo::InfoList for its destructor loop, not g_MobileObjectCheckSum.
 # MOV ESI is the end of GContainerInfo::Definitions for its destructor loop, not ControlHand's data.
   - source: 0x00475337
