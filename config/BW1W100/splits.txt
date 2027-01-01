@@ -3305,7 +3305,9 @@ Black/VillagerStates.cpp:
 	.rdata      start:0x008D1B4C end:0x008D1B90
 	.rdata$r    start:0x008ECF10 end:0x008ECF5C
 	.CRT$XCU    start:0x008F7268 end:0x008F727C align:4
-	.data       start:0x00B47498 end:0x00B474E0
+	.data       start:0x00B47498 end:0x00B474BE align:8
+	.data       start:0x00B474BE end:0x00B474C0 skip
+	.data       start:0x00B474C0 end:0x00B474E0 align:4
 	.bss        start:0x00CDAAF0 end:0x00CEBE00
 
 Black/VillagerTrader.cpp:

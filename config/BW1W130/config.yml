@@ -2881,6 +2881,11 @@ add_relocations:
   - source: 0x0076AE7A
     type: x86_abs32
     target: '?Infos@GDanceInfo@@2PAV1@A'
+# The destructor starts one past the last villager state info, where EighthScale is stored.
+  - source: 0x0076E3A7
+    type: x86_abs32
+    target: '?Info@GVillagerStateTableInfo@@2PAV1@A'
+    addend: 0x112EC
 # TempInfo::Init and Process index TempMonthAdjustment from one month before it, inside the previous unit's data.
   - source: 0x00778CFD
     type: x86_abs32
