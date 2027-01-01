@@ -428,9 +428,7 @@ void SplitTrianglesByLandscapeTriangles(const LHMatrix& matrix, GJMesh* mesh)
 				LHPlane plane(normal, -normal.DotProduct(point));
 				SplitByPlane(primitive, plane);
 			}
-			normal.x = diagonal;
-			normal.y = 0.0f;
-			normal.z = diagonal * -1.0f;
+			normal.Set(diagonal, 0.0f, diagonal * -1.0f);
 			for (i = firstX; i <= lastX + numZ; i++)
 			{
 				LHPoint point(i * MAP_COORDS_METRES_PER_CELL, 0.0f, lastZ * MAP_COORDS_METRES_PER_CELL);
@@ -442,7 +440,8 @@ void SplitTrianglesByLandscapeTriangles(const LHMatrix& matrix, GJMesh* mesh)
 			float         originAltitude = LH3DIsland::GetAltitude(origin);
 			for (i = 0; i < primitive->Positions.GetSize(); i++)
 			{
-				primitive->Positions[i].y += LH3DIsland::GetAltitude(primitive->Positions[i]) - originAltitude;
+				LHPoint& position = primitive->Positions[i];
+				position.Add(0.0f, LH3DIsland::GetAltitude(position) - originAltitude, 0.0f);
 			}
 		}
 	}
