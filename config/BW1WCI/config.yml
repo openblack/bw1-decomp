@@ -825,6 +825,8 @@ block_relocations:
   - source: 0x00C9D90C
 # Noise::PermTable's permutation values 0x5c, 0x64, 0xf5, 0x00 read as an address inside NewCols.
   - source: 0x00C609F0
+# "tes" in "Villager States", one of Living.cpp's two state titles, reads as an address.
+  - source: 0x00C647A4
 # Characters of "Invalid Pos", not an address.
   - source: 0x00C717E4
 # The spell file names, not addresses.

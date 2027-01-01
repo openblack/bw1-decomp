@@ -17,23 +17,6 @@
 // BW1W120 00db9e44 BW1M119 null
 static uint32_t UnusedStatic;
 
-inline JustWholeMapXZ Villager::GetScriptDestinationPos()
-{
-	return ScriptWanderCentre;
-}
-
-#ifndef VERSION_BW1WCI
-inline uint32_t Villager::GetScriptULData1()
-{
-	return WanderArea.x;
-}
-
-inline uint32_t Villager::GetScriptULData2()
-{
-	return WanderArea.z;
-}
-#endif
-
 bool32_t Villager::IsReadyForNewScriptAction()
 {
 	return GetTopState() == VILLAGER_STATE_IN_SCRIPT;
@@ -112,11 +95,11 @@ bool32_t Living::EnterPlayAnim(uint8_t current, uint8_t destination)
 	if (villager->goal != coords && !AreWeThere(0.0f))
 	{
 		data_for_script_remind->field_0x24 = 0;
-		data_for_script_remind->OverrideState = 0;
+		data_for_script_remind->OverrideState = VILLAGER_STATE_INVALID_STATE;
 		SetupMoveToPos(goal, destination);
 		return LIVING_SET_STATE_REDIRECTED;
 	}
-	data_for_script_remind->OverrideState = 0;
+	data_for_script_remind->OverrideState = VILLAGER_STATE_INVALID_STATE;
 	LH3DAnim* anim = LH3DAnim::GetPackedAnim(data_for_script_remind->OverrideAnim);
 	if (anim != Game3dObject->GetCurrentAnim())
 	{

@@ -382,21 +382,18 @@ void GameThingWithPos::GetPSysBeamTargetPos(LHPoint* pos)
 	pos->y += GetHeight() / 2.0f;
 }
 
-void GameThing::UseFootpathIfNecessary(Living* living, const MapCoords& coords, uint8_t state)
+bool32_t GameThing::UseFootpathIfNecessary(Living* living, const MapCoords& coords, uint8_t state)
 {
-	living->SetupMoveToWithHug(coords, state);
+	return living->SetupMoveToWithHug(coords, state);
 }
 
-void GameThingWithPos::UseFootpathIfNecessary(Living* living, const MapCoords& coords, uint8_t state)
+bool32_t GameThingWithPos::UseFootpathIfNecessary(Living* living, const MapCoords& coords, uint8_t state)
 {
 	if (GetFootpathLink())
 	{
-		GetFootpathLink()->UseFootpathIfNecessary(living, coords, state, this);
+		return GetFootpathLink()->UseFootpathIfNecessary(living, coords, state, this);
 	}
-	else
-	{
-		living->SetupMoveToWithHug(coords, state);
-	}
+	return living->SetupMoveToWithHug(coords, state);
 }
 
 void GameThingWithPos::CalculateWhereIWillBeAfterNSeconds(float seconds, LHPoint* outPos)

@@ -12,6 +12,7 @@
 
 class Base;
 class GameOSFile;
+struct MapCoords;
 struct ScriptedCamera;
 
 class DataPath : public GameThing
@@ -23,20 +24,24 @@ public:
 	bool32_t        Reverse;
 	float           Frame;
 	float           FramesPerTurn;
-	float           field_0x2c;
+	float           LastSpeed;
 
 	// Override methods
 
 	// BW1W120 005ef0b0 BW1M119 01385280
 	virtual ~DataPath();
+	// BW1W120 005ef070 BW1M119 0138ba20
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_DATA_PATH; }
 	// BW1W120 005ef080 BW1M119 0138ba60
-	virtual char* GetDebugText();
+	virtual char* GetDebugText() { return "DataPath:"; }
 	// BW1W120 005eeec0 BW1M119 013853b0
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 005eed30 BW1M119 013855f0
 	virtual bool32_t Save(GameOSFile& file);
-	// BW1W120 005ef070 BW1M119 0138ba20
-	virtual uint32_t GetSaveType();
+	// BW1W120 005ef0e0 BW1M119 01385200
+	virtual void CallVirtualFunctionsForCreation(const MapCoords& coords);
+	// BW1W120 005ef100 BW1M119 01385180
+	virtual void ResolveLoad();
 
 	// Constructors
 

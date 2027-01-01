@@ -179,7 +179,7 @@ public:
 	// BW1W120 inlined BW1M119 0117ddf0
 	MapCoords* GetFlockDestPos();
 	// BW1W120 inlined BW1M119 010e9240
-	MapCoords* GetDomainCentrePos();
+	MapCoords* GetDomainCentrePos() { return &Pos; }
 };
 
 #endif /* BW1_DECOMP_FLOCK_INCLUDED_H */

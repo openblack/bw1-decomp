@@ -662,14 +662,13 @@ uint32_t MultiMapFixed::GetNearestPathTo(const MapCoords& coords, float max_dist
 	return 0;
 }
 
-void MultiMapFixed::UseFootpathIfNecessary(Living* living, const MapCoords& coords, unsigned char state)
+bool32_t MultiMapFixed::UseFootpathIfNecessary(Living* living, const MapCoords& coords, unsigned char state)
 {
 	if (GetFootpathLink() != NULL)
 	{
-		GetFootpathLink()->UseFootpathIfNecessary(living, coords, state, this);
-		return;
+		return GetFootpathLink()->UseFootpathIfNecessary(living, coords, state, this);
 	}
-	GameThingWithPos::UseFootpathIfNecessary(living, coords, state);
+	return GameThingWithPos::UseFootpathIfNecessary(living, coords, state);
 }
 
 uint32_t MultiMapFixed::SaveObject(LHOSFile& file, const MapCoords* coords)

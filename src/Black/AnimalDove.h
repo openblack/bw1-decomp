@@ -34,7 +34,7 @@ public:
 	// Override methods
 
 	// BW1W120 0041e7e0 BW1M119 010891b0
-	virtual void SetAnim(int anim);
+	virtual void SetAnim(bool32_t restart);
 	// BW1W120 0041f1b0 BW1M119 0117c6d0
 	virtual bool32_t Dying();
 	// BW1W120 0041de40 BW1M119 0106a810
@@ -42,7 +42,7 @@ public:
 	// BW1W120 0041ea40 BW1M119 01025ca0
 	virtual int SetCurrentAndDestinationState(uint8_t current, uint8_t destination);
 	// BW1W120 0041f840 BW1M119 01033990
-	virtual uint32_t IsPosValidForMapCellExistance(const MapCoords& param_1);
+	virtual bool32_t IsPosValidForMapCellExistance(const MapCoords& coords);
 	// BW1W120 0041eab0 BW1M119 0117d300
 	virtual bool32_t CanBeHealedByHealSpell();
 	// BW1W120 0041df50 BW1M119 01025a60

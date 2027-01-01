@@ -1864,13 +1864,19 @@ Black/LHNetBase.cpp:
 	.data       start:0x00C7436C end:0x00C74428
 	.bss        start:0x00DA11A8 end:0x00DA1530
 
+Black/LHPTR.cpp:
+	.text       start:0x005EF880 end:0x005EF8E0
+	.rdata      start:0x009591F8 end:0x00959200
+	.CRT$XCU    start:0x00A46DF4 end:0x00A46DFC align:4
+	.bss        start:0x00DA1530 end:0x00DA1534
+
 Black/Living.cpp:
-	.text       start:0x005EF880 end:0x005F3320
-	.rdata      start:0x009591F8 end:0x00959420
+	.text       start:0x005EF8E0 end:0x005F3320
+	.rdata      start:0x00959200 end:0x00959420
 	.rdata$r    start:0x00A31C50 end:0x00A31CEC
-	.CRT$XCU    start:0x00A46DF4 end:0x00A46E14 align:4
-	.data       start:0x00C74428 end:0x00C744E4
-	.bss        start:0x00DA1530 end:0x00DB1860
+	.CRT$XCU    start:0x00A46DFC end:0x00A46E14 align:4
+	.data       start:0x00C74428 end:0x00C744E1
+	.bss        start:0x00DA1538 end:0x00DB1860
 
 Black/LivingDance.cpp:
 	.text       start:0x005F3320 end:0x005F3820
@@ -2073,7 +2079,9 @@ Black/MobileStatic.cpp:
 
 Black/MobileWallHug.cpp:
 	.text       start:0x0060D2A0 end:0x0061ABA0
-	.rdata      start:0x0095E454 end:0x0095E490
+	.rdata      start:0x0095E454 end:0x0095E464
+	.rdata      start:0x0095E464 end:0x0095E468 skip
+	.rdata      start:0x0095E468 end:0x0095E490 align:8
 	.CRT$XCU    start:0x00A46F48 end:0x00A46F60 align:4
 	.data       start:0x00C74D00 end:0x00C74D34
 	.bss        start:0x00DBFE38 end:0x00DBFED4

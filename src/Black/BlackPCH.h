@@ -80,8 +80,6 @@ inline void BlackPCHCodeAfterBaseInfo(float* values)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	values[0] += values[1];
 
 	values[0] += values[1];
@@ -362,10 +360,12 @@ enum BLACK_PCH_PADDING
 	BLACK_PCH_PADDING_18,
 	BLACK_PCH_PADDING_19,
 	BLACK_PCH_PADDING_20,
+#ifdef VERSION_BW1W110
 	BLACK_PCH_PADDING_21,
 	BLACK_PCH_PADDING_22,
 	BLACK_PCH_PADDING_23,
 	BLACK_PCH_PADDING_24,
+#endif
 #if !defined(VERSION_BW1W120) && !defined(VERSION_BW1W130)
 	BLACK_PCH_PADDING_26,
 	BLACK_PCH_PADDING_27,

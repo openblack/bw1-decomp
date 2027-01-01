@@ -513,14 +513,13 @@ float Forest::GetDesireDistanceModifierForLair(float distance, float max_distanc
 	return GUtils::SigmoidThreshold(-0.9f, -(distance / max_distance));
 }
 
-void Forest::UseFootpathIfNecessary(Living* living, const MapCoords& coords, unsigned char state)
+bool32_t Forest::UseFootpathIfNecessary(Living* living, const MapCoords& coords, unsigned char state)
 {
 	if (GetFootpathLink() != NULL)
 	{
-		GetFootpathLink()->UseFootpathIfNecessary(living, coords, state, this);
-		return;
+		return GetFootpathLink()->UseFootpathIfNecessary(living, coords, state, this);
 	}
-	GameThingWithPos::UseFootpathIfNecessary(living, coords, state);
+	return GameThingWithPos::UseFootpathIfNecessary(living, coords, state);
 }
 
 MapCoords Forest::GetNearestEdgeToPos(const MapCoords& pos)

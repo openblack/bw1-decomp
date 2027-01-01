@@ -771,7 +771,7 @@ public:
 	// BW1W120 0047b1a0 BW1M119 011dc1d0
 	virtual uint32_t GetAge();
 	// BW1W120 0047b1b0 BW1M119 011dc190
-	virtual void SetAge(uint32_t age);
+	virtual void SetAge(unsigned long age);
 	// BW1W120 00473f00 BW1M119 011ea230
 	virtual int CallIntoAnimationFunction(uint8_t state);
 	// BW1W120 00473f10 BW1M119 011ea280
@@ -781,7 +781,7 @@ public:
 	// BW1W120 00474000 BW1M119 011ea640
 	virtual DANCE_INFO DanceType();
 	// BW1W120 00473f90 BW1M119 011ea460
-	virtual void SetAnim(int anim);
+	virtual void SetAnim(bool32_t restart);
 	// BW1W120 00473ef0 BW1M119 011ea1f0
 	virtual ANIM_LIST GetAnimId();
 	// BW1W120 00473fa0 BW1M119 011ea490
@@ -869,14 +869,16 @@ public:
 	// BW1W120 004f3b20 BW1M119 0127ed40
 	virtual uint8_t ReactToDeathPriority(Reaction* reaction, Reaction* current_reaction);
 	// BW1W120 004f29c0 BW1M119 012815c0
-	virtual uint32_t StandardNumGameTurnsToReactFunction(GameThingWithPos* thing, uint32_t reaction, float distance);
+	virtual uint32_t StandardNumGameTurnsToReactFunction(GameThingWithPos* thing, unsigned long reaction,
+	                                                     float distance);
 	// BW1W120 004f2a20 BW1M119 012814b0
-	virtual uint32_t StandardNumGameTurnsBeforeReactingAgainFunction(GameThingWithPos* thing, uint32_t reaction,
+	virtual uint32_t StandardNumGameTurnsBeforeReactingAgainFunction(GameThingWithPos* thing, unsigned long reaction,
 	                                                                 float distance);
 	// BW1W120 004f2a70 BW1M119 01281430
-	virtual uint32_t NumGameTurnsToReactToCreatureFunction(GameThingWithPos* thing, uint32_t reaction, float distance);
+	virtual uint32_t NumGameTurnsToReactToCreatureFunction(GameThingWithPos* thing, unsigned long reaction,
+	                                                       float distance);
 	// BW1W120 004f2a90 BW1M119 012813a0
-	virtual uint32_t NumGameTurnsBeforeReactingAgainToCreatureFunction(GameThingWithPos* thing, uint32_t reaction,
+	virtual uint32_t NumGameTurnsBeforeReactingAgainToCreatureFunction(GameThingWithPos* thing, unsigned long reaction,
 	                                                                   float distance);
 
 	// Static methods

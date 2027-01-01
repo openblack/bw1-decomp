@@ -383,7 +383,7 @@ Object* Villager::EndPhysics(PhysicsObject* physics_object, bool insert_back_int
 	}
 	else
 	{
-		if (status & LIVING_STATUS_SPECIAL)
+		if (StatusSpecial)
 		{
 			TestSpecial();
 		}

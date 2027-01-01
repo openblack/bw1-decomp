@@ -22,8 +22,8 @@ struct ReactionFunction
 	bool32_t BeliefButNotReaction;
 	void (Living::*SetupFunction)(GameThingWithPos* thing, Reaction* reaction);
 	uint8_t (Living::*PriorityFunction)(Reaction* reaction, Reaction* current_reaction);
-	uint32_t (Living::*NumGameTurnsToReactFunction)(GameThingWithPos* thing, uint32_t reaction, float distance);
-	uint32_t (Living::*NumGameTurnsBeforeReactingAgainFunction)(GameThingWithPos* thing, uint32_t reaction,
+	uint32_t (Living::*NumGameTurnsToReactFunction)(GameThingWithPos* thing, unsigned long reaction, float distance);
+	uint32_t (Living::*NumGameTurnsBeforeReactingAgainFunction)(GameThingWithPos* thing, unsigned long reaction,
 	                                                            float distance);
 	float (Reaction::*ImpressiveMultiplierFunction)(Living* living);
 	MapCoords (Reaction::*GetPosFunction)();

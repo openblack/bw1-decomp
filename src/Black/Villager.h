@@ -216,6 +216,34 @@ enum VILLAGER_FLAGS
 class Villager : public Living
 {
 public:
+	enum UNION1
+	{
+		UNION1_SCRIPT_DESTINATION_POS = 1,
+		UNION1_OBJECT_TO_LOOK_AT,
+		UNION1_TREE_TO_LOOK_AT,
+		UNION1_FIRE,
+		UNION1_HIDE_IN_NEARBY_BUILDING,
+		UNION1_LOOKING_AT_POS,
+		UNION1_IN_HAND,
+	};
+
+	enum UNION2
+	{
+		UNION2_SCRIPT_DATA = 1,
+		UNION2_CLEAR_AREA,
+		UNION2_SEX_PARTNER,
+		UNION2_CLOSEST_OBJECT,
+		UNION2_FISH_FARM,
+		UNION2_FIELD,
+		UNION2_DEATH_REASON,
+		UNION2_FORESTING = 9,
+		UNION2_REQUESTING_TO_GO_HOME,
+		UNION2_FOOTBALL,
+		UNION2_SHEPHERD,
+		UNION2_TRADE,
+		UNION2_BUILDING_POS_INDEX,
+	};
+
 	uint16_t             Flags;
 	LHListNode<Villager> next;
 	float                food;
@@ -571,7 +599,7 @@ public:
 	// BW1W120 00751040 BW1M119 01577b80
 	virtual void Birthday();
 	// BW1W120 007528c0 BW1M119 01574250
-	virtual void SetAge(uint32_t age);
+	virtual void SetAge(unsigned long age);
 	// BW1W120 007520e0 BW1M119 01089e90
 	virtual int SetCurrentAndDestinationState(uint8_t current, uint8_t destination);
 	// BW1W120 00756590 BW1M119 010785e0
@@ -601,7 +629,7 @@ public:
 	// BW1W120 0076acb0 BW1M119 015a0c80
 	virtual bool32_t ExitInFlying(uint8_t state);
 	// BW1W120 00753690 BW1M119 0106cc30
-	virtual void SetState(uint32_t index, uint8_t state);
+	virtual void SetState(unsigned long index, uint8_t state);
 	// BW1W120 0076afe0 BW1M119 015a0950
 	virtual bool32_t EnterInHand(uint8_t current, uint8_t destination);
 	// BW1W120 0055c9f0 BW1M119 0109cf80
@@ -611,7 +639,7 @@ public:
 	// BW1W120 00752530 BW1M119 0109c9e0
 	virtual bool32_t IsStateExitFunctionSameAs(unsigned long state) const;
 	// BW1W120 007528b0 BW1M119 015745c0
-	virtual void DebugShowTime(uint32_t time, uint8_t current, uint8_t destination);
+	virtual void DebugShowTime(unsigned long time, uint8_t current, uint8_t destination);
 	// BW1W120 00764df0 BW1M119 01598700
 	virtual bool32_t IsInterestedInFoodObject(Object* food);
 	// BW1W120 00764f60 BW1M119 01598410
@@ -715,23 +743,25 @@ public:
 	// BW1W120 00763980 BW1M119 0159b490
 	virtual uint8_t ReactToScaffoldPriority(Reaction* reaction, Reaction* current_reaction);
 	// BW1W120 007640a0 BW1M119 0159a610
-	virtual uint32_t NumGameTurnsToReactToPredatorFunction(GameThingWithPos* thing, uint32_t reaction, float distance);
+	virtual uint32_t NumGameTurnsToReactToPredatorFunction(GameThingWithPos* thing, unsigned long reaction,
+	                                                       float distance);
 	// BW1W120 007640e0 BW1M119 0159a520
-	virtual uint32_t NumGameTurnsBeforeReactingAgainToPredatorFunction(GameThingWithPos* thing, uint32_t reaction,
+	virtual uint32_t NumGameTurnsBeforeReactingAgainToPredatorFunction(GameThingWithPos* thing, unsigned long reaction,
 	                                                                   float distance);
 	// BW1W120 007648d0 BW1M119 01599220
-	virtual uint32_t StandardNumGameTurnsBeforeReactingToWoodAgainFunction(GameThingWithPos* thing, uint32_t reaction,
-	                                                                       float distance);
+	virtual uint32_t StandardNumGameTurnsBeforeReactingToWoodAgainFunction(GameThingWithPos* thing,
+	                                                                       unsigned long reaction, float distance);
 	// BW1W120 00764110 BW1M119 0159a490
-	virtual uint32_t NumGameTurnsToReactToBurningObjectFunction(GameThingWithPos* thing, uint32_t reaction,
+	virtual uint32_t NumGameTurnsToReactToBurningObjectFunction(GameThingWithPos* thing, unsigned long reaction,
 	                                                            float distance);
 	// BW1W120 00764130 BW1M119 0159a360
-	virtual uint32_t NumGameTurnsBeforeReactingAgainToBurningObjectFunction(GameThingWithPos* thing, uint32_t reaction,
-	                                                                        float distance);
+	virtual uint32_t NumGameTurnsBeforeReactingAgainToBurningObjectFunction(GameThingWithPos* thing,
+	                                                                        unsigned long reaction, float distance);
 	// BW1W120 007641a0 BW1M119 0159a220
-	virtual uint32_t NumGameTurnsToReactToShieldFunction(GameThingWithPos* thing, uint32_t reaction, float distance);
+	virtual uint32_t NumGameTurnsToReactToShieldFunction(GameThingWithPos* thing, unsigned long reaction,
+	                                                     float distance);
 	// BW1W120 00764230 BW1M119 0159a0b0
-	virtual uint32_t NumGameTurnsBeforeReactingToShieldAgainFunction(GameThingWithPos* thing, uint32_t reaction,
+	virtual uint32_t NumGameTurnsBeforeReactingToShieldAgainFunction(GameThingWithPos* thing, unsigned long reaction,
 	                                                                 float distance);
 	// BW1W120 0055c970 BW1M119 010676b0
 	virtual bool32_t IsChild() { return (Flags & VILLAGER_FLAG_CHILD) != 0; }
@@ -1840,7 +1870,17 @@ public:
 	// BW1W120 00768680 BW1M119 0159e750
 	void SetupScriptWanderToPos(const MapCoords& pos, float radius, unsigned short min_turns, unsigned short max_turns);
 	// BW1W120 inlined BW1M119 0159e700
-	JustWholeMapXZ GetScriptDestinationPos();
+	JustWholeMapXZ GetScriptDestinationPos() { return ScriptWanderCentre; }
+	// BW1W120 005ef320 BW1M119 inlined
+	void SetScriptDestinationPos(JustWholeMapXZ pos) { ScriptWanderCentre = pos; }
+	// BW1W120 inlined BW1M119 inlined
+	float GetScriptWanderRadius() { return ScriptWanderRadius; }
+	// BW1W120 inlined BW1M119 inlined
+	void SetScriptWanderRadius(float radius) { ScriptWanderRadius = radius; }
+	// BW1W120 inlined BW1M119 014ff450
+	void SetCurrentUnion1Element(UNION1 element) {}
+	// BW1W120 inlined BW1M119 01004290
+	void SetCurrentUnion2Element(UNION2 element) {}
 	// BW1W120 inlined BW1M119 015806d0
 	JustWholeMapXZ* GetStoredDestPos();
 	// BW1W120 inlined BW1M119 01593be0
@@ -1871,9 +1911,13 @@ public:
 	bool32_t ScriptWanderAroundPos();
 #ifndef VERSION_BW1WCI
 	// BW1W120 inlined BW1M119 inlined
-	uint32_t GetScriptULData1();
+	uint32_t GetScriptULData1() { return WanderArea.x; }
+	// BW1W120 inlined BW1M119 inlined
+	void SetScriptULData1(unsigned long data) { WanderArea.x = data; }
 	// BW1W120 inlined BW1M119 0159e1d0
-	uint32_t GetScriptULData2();
+	uint32_t GetScriptULData2() { return WanderArea.z; }
+	// BW1W120 inlined BW1M119 inlined
+	void SetScriptULData2(unsigned long data) { WanderArea.z = data; }
 	// BW1W120 00768970 BW1M119 01005e50
 	bool32_t ScriptPlayAnim();
 	// BW1W120 007689d0 BW1M119 0100cac0

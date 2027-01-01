@@ -90,7 +90,7 @@ void Animal::SetToZero()
 	town = NULL;
 }
 
-void Animal::SetAge(uint32_t age)
+void Animal::SetAge(unsigned long age)
 {
 	InitialiseScale(age);
 	SetScaleForAge(age);
@@ -303,7 +303,7 @@ void Animal::SetSpeed(int new_speed)
 	MobileWallHug::SetSpeed(new_speed);
 	if (Game3dObject != NULL)
 	{
-		SetAnim(0);
+		SetAnim(false);
 	}
 }
 
@@ -649,7 +649,7 @@ void Animal::SetupMoveToTarget(Object* target)
 	{
 		FinishPouncing(living);
 		SetSpeed(GetInfo()->ApproachSpeed);
-		SetAnim(0);
+		SetAnim(false);
 	}
 	else
 	{
@@ -695,12 +695,12 @@ bool32_t Animal::HuntingMoveToPos()
 				if (distance < GetInfo()->StalkDistance)
 				{
 					SetSpeed(GetInfo()->WalkingSpeed);
-					SetAnim(0);
+					SetAnim(false);
 				}
 				else if (distance < GetInfo()->ChaseDistance)
 				{
 					SetSpeed(GetInfo()->FastSpeedThreshold);
-					SetAnim(0);
+					SetAnim(false);
 				}
 				else if (distance < GetInfo()->MaxHuntDistance)
 				{
@@ -712,7 +712,7 @@ bool32_t Animal::HuntingMoveToPos()
 					{
 						SetSpeed(GetInfo()->ApproachSpeed);
 					}
-					SetAnim(0);
+					SetAnim(false);
 				}
 				if (distance < GetInfo()->MaxHuntDistance)
 				{
@@ -1795,7 +1795,7 @@ uint32_t Animal::DestroyedByEffect(GPlayer* player, float damage)
 	return true;
 }
 
-void Animal::DebugShowTime(uint32_t turns, uint8_t state, uint8_t final_state)
+void Animal::DebugShowTime(unsigned long turns, uint8_t state, uint8_t final_state)
 {
 	GetFinalState();
 }

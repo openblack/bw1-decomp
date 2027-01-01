@@ -2522,7 +2522,7 @@ Flock* Town::GetFlock(LIVING_TYPE living_type, int include_shepherded)
 		if (flock->Shepherd.Get() == NULL || include_shepherded == 1)
 		{
 			Living* first = flock->Members.GetFirst();
-			if (((const GLivingInfo*)first->GetInfo())->LivingType == living_type || living_type == LIVING_TYPE_ANY)
+			if (first->GetInfo()->LivingType == living_type || living_type == LIVING_TYPE_ANY)
 			{
 				if (flock->Members.GetLast() != NULL)
 				{

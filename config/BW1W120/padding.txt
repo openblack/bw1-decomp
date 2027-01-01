@@ -896,6 +896,18 @@
 0x005EB01A call_indirect 0x008A9754  # LHNetBase: __imp_?LHSampleSet3DPosition@LH_AudioSystem@@QAEPAULH_SampleInfo@@PAU2@MMMH@Z
 0x005EB46B call_rel32 0x004017F9  # LHNetBase
 0x005EB88B call_rel32 0x004017F9  # LHNetBase
+0x005EBE8B call_rel32 0x004017F9  # Living
+0x005EC1CA call_indirect 0x008A994C  # Living: __imp__BinkOpenDirectSound@4
+0x005EC38A call_indirect 0x008A9970  # Living: __imp__GetOpenFileNameA@4
+0x005EC3DB call_rel32 0x004017F9  # Living
+0x005EC51A call_indirect 0x008A9028  # Living: __imp__DirectDrawEnumerateA@4
+0x005ECABB call_rel32 0x004017F9  # Living
+0x005ECB0A call_indirect 0x008A9104  # Living: __imp__ImmGetProperty@4
+0x005ED4EA call_indirect 0x008A9050  # Living: __imp__SetBkColor@8
+0x005ED99A call_indirect 0x008A9328  # Living: __imp_?LHEditBox@@YAHPBDKKKK0HPAD@Z
+0x005EDB9A call_indirect 0x008A901C  # Living: __imp__TrackMouseEvent@4
+0x005EF10B call_rel32 0x004017F9  # Living
+0x005EF31B call_rel32 0x004017F9  # Living
 0x005EF8CB call_rel32 0x004017F9  # LivingDance
 0x005EFF2B call_rel32 0x004017F9  # LivingProjectile
 0x005F0F2B call_rel32 0x004017F9  # LivingReaction

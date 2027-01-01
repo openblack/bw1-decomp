@@ -934,8 +934,8 @@ void HelpText::Draw3DText()
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 		if (GGame::g_game->IsMultiplayerGame())
 		{
-			unsigned int seconds = (GGame::g_game->MultiplayerTimeLimit - GGame::g_game->data.GetGameTurn()) /
-			                       HELP_TEXT_GAME_TURNS_PER_SECOND;
+			unsigned int seconds =
+				(GGame::g_game->MultiplayerTimeLimit - GGame::g_game->data.GetGameTurn()) / GAME_TURNS_PER_SECOND;
 			if (GGame::g_game->MultiplayerTimeLimit <= GGame::g_game->data.GetGameTurn())
 			{
 				seconds = 0;

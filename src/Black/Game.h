@@ -40,6 +40,7 @@
 
 #define GAME_MILLISECONDS_PER_TURN          100
 #define GAME_SECONDS_PER_TURN               0.1f
+#define GAME_TURNS_PER_SECOND               10
 #define GAME_TURNS_PER_MINUTE               600
 #define GAME_DEFAULT_MULTIPLAYER_TIME_LIMIT 30
 #define GAME_SMALL_SOUNDS_PATH              "data\\SmallSounds.SAS"
@@ -405,7 +406,7 @@ public:
 	GCamera*              camera;
 	bool32_t              PausedBeforeCitadel;
 	uint8_t               field_0x2502c8;
-	uint8_t               field_0x2502c9[7];
+	int                   field_0x2502cc;
 	FILE*                 CreatureLogFile;
 	FILE*                 field_0x2502d4;
 	FILE*                 TownDesireLogFile;

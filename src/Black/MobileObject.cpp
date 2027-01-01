@@ -293,7 +293,7 @@ bool32_t MobileObject::SetupMoveAlongPath(SCRIPT_PATH path, float start, float e
 	Path->EndPercentage = end;
 	Path->Reverse = reverse;
 	Path->FramesPerTurn = DATA_PATH_FRAMES_PER_TURN;
-	Path->field_0x2c = 1.0f;
+	Path->LastSpeed = 1.0f;
 	Path->Frame = Path->scripted_camera->GetDuration() * start;
 	return true;
 }

@@ -129,7 +129,7 @@ bool32_t Creature::LearnActionAndConsiderShowingLesson(CREATURE_ACTION_LEARNING_
 }
 #endif // VERSION_BW1W100
 
-uint32_t Creature::StandardNumGameTurnsToReactFunction(GameThingWithPos* thing, uint32_t reaction, float distance)
+uint32_t Creature::StandardNumGameTurnsToReactFunction(GameThingWithPos* thing, unsigned long reaction, float distance)
 {
 	float maxDistance = GInfoArrays::ReactionInfos[reaction].MaxReactionDistance;
 	float importance = GInfoArrays::ReactionInfos[reaction].HowImportantIsDistance;
@@ -137,7 +137,7 @@ uint32_t Creature::StandardNumGameTurnsToReactFunction(GameThingWithPos* thing, 
 	                  GInfoArrays::ReactionInfos[reaction].NumGameTurnsForCreatureToReact);
 }
 
-uint32_t Creature::StandardNumGameTurnsBeforeReactingAgainFunction(GameThingWithPos* thing, uint32_t reaction,
+uint32_t Creature::StandardNumGameTurnsBeforeReactingAgainFunction(GameThingWithPos* thing, unsigned long reaction,
                                                                    float distance)
 {
 	float maxDistance = GInfoArrays::ReactionInfos[reaction].MaxReactionDistance;
@@ -146,12 +146,13 @@ uint32_t Creature::StandardNumGameTurnsBeforeReactingAgainFunction(GameThingWith
 	                  GInfoArrays::ReactionInfos[reaction].NumGameTurnsForCreatureBeforeReactingAgain);
 }
 
-uint32_t Creature::NumGameTurnsToReactToCreatureFunction(GameThingWithPos* thing, uint32_t reaction, float distance)
+uint32_t Creature::NumGameTurnsToReactToCreatureFunction(GameThingWithPos* thing, unsigned long reaction,
+                                                         float distance)
 {
 	return Living::NumGameTurnsToReactToCreatureFunction(thing, reaction, distance);
 }
 
-uint32_t Creature::NumGameTurnsBeforeReactingAgainToCreatureFunction(GameThingWithPos* thing, uint32_t reaction,
+uint32_t Creature::NumGameTurnsBeforeReactingAgainToCreatureFunction(GameThingWithPos* thing, unsigned long reaction,
                                                                      float distance)
 {
 	return Living::NumGameTurnsBeforeReactingAgainToCreatureFunction(thing, reaction, distance);

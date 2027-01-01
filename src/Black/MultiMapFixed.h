@@ -99,7 +99,7 @@ public:
 	// BW1W120 0052eeb0 BW1M119 010e4630
 	virtual uint32_t GetNearestPathTo(const MapCoords& coords, float max_distance, bool32_t backwards);
 	// BW1W120 0052eec0 BW1M119 0109d350
-	virtual void UseFootpathIfNecessary(Living* living, const MapCoords& coords, unsigned char state);
+	virtual bool32_t UseFootpathIfNecessary(Living* living, const MapCoords& coords, unsigned char state);
 	// BW1W120 0052ee10 BW1M119 010e4730
 	virtual bool32_t AddFootpath(GFootpath* footpath);
 	// BW1W120 0052ee80 BW1M119 010e4680

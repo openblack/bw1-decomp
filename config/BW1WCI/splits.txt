@@ -1857,13 +1857,19 @@ Black/LHNetBase.cpp:
 	.data       start:0x00C646EC end:0x00C64798
 	.bss        start:0x00D9E738 end:0x00D9EAC0
 
+Black/LHPTR.cpp:
+	.text       start:0x00603D00 end:0x00603D30
+	.rdata      start:0x00982AA8 end:0x00982AB0
+	.CRT$XCU    start:0x00A36A1C end:0x00A36A20 align:4
+	.bss        start:0x00D9EAC0 end:0x00D9EAC4
+
 Black/Living.cpp:
-	.text       start:0x00603D00 end:0x006078B0
-	.rdata      start:0x00982AA8 end:0x00982CF0
+	.text       start:0x00603D30 end:0x006078B0
+	.rdata      start:0x00982AB0 end:0x00982CF0
 	.rdata$r    start:0x00A22488 end:0x00A22524
-	.CRT$XCU    start:0x00A36A1C end:0x00A36A34 align:4
-	.data       start:0x00C64798 end:0x00C64844
-	.bss        start:0x00D9EAC0 end:0x00DAEEC8
+	.CRT$XCU    start:0x00A36A20 end:0x00A36A34 align:4
+	.data       start:0x00C64798 end:0x00C64841
+	.bss        start:0x00D9EAC8 end:0x00DAEEC8
 
 Black/LivingDance.cpp:
 	.text       start:0x006078B0 end:0x00607D80

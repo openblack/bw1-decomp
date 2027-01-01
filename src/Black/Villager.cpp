@@ -1816,12 +1816,12 @@ bool32_t Villager::IsAtOrOnTheWayToWorshipSite()
 	return false;
 }
 
-void Villager::DebugShowTime(uint32_t time, uint8_t current, uint8_t destination)
+void Villager::DebugShowTime(unsigned long time, uint8_t current, uint8_t destination)
 {
 	GetFinalState();
 }
 
-void Villager::SetAge(uint32_t age)
+void Villager::SetAge(unsigned long age)
 {
 	// BW1W120 00da6bc8 BW1M119 016d4f04
 	static LH3DMesh* skeletonMesh = LH3DMesh::GetPackedMesh(VILLAGER_SKELETON_MESH);
@@ -2228,7 +2228,7 @@ void Villager::AdjustTownModifier(VILLAGER_STATES state, bool32_t add)
 	}
 }
 
-void Villager::SetState(uint32_t index, uint8_t state)
+void Villager::SetState(unsigned long index, uint8_t state)
 {
 	if (index == LIVING_ACTION_INDEX_PREVIOUS &&
 	    GVillagerStateTableInfo::Info[(uint8_t)state].isTransientState != false)

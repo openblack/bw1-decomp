@@ -1433,7 +1433,7 @@ void GScript::OverrideStateAnimation()
 		living->data_for_script_remind = NEW(FILELINE(1217, 1465)) DataForScriptRemind();
 	}
 	living->data_for_script_remind->KeepThatInMind(living);
-	living->data_for_script_remind->OverrideState = 0;
+	living->data_for_script_remind->OverrideState = VILLAGER_STATE_INVALID_STATE;
 	living->data_for_script_remind->OverrideAnim = anim;
 }
 

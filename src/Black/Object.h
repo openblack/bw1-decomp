@@ -34,6 +34,7 @@ class GameOSFile;
 class GameThing;
 struct GestureSystemPacketData;
 struct LH3DAnim;
+class LH3DObjectCollide;
 struct LH3DSprite;
 struct LHMatrix;
 class LHOSFile;
@@ -719,7 +720,7 @@ public:
 	// BW1W120 00639b10 BW1M119 013d9e80
 	virtual uint32_t ProcessInInteract(GInterfaceStatus* status);
 	// BW1W120 00402ad0 BW1M119 010a3430
-	virtual uint32_t GetObjectCollide() { return 0; }
+	virtual LH3DObjectCollide* GetObjectCollide() { return NULL; }
 	// BW1W120 00639620 BW1M119 013db230
 	virtual float CalculateForceAppliedBy(Living* living);
 	// BW1W120 00402ae0 BW1M119 010a3470
