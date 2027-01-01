@@ -3,6 +3,8 @@
 
 #include "resource.h"
 
+#include <re_common.h>
+
 class CLHEditDialogSizable : public CDialog
 {
 public:
@@ -12,22 +14,22 @@ public:
 	// BW1W120 10002370
 	void SetRect(CRect rect) { Rect = rect; }
 	// BW1W120 100023d0
-	BOOL SetCaption(CString caption)
+	bool32_t SetCaption(CString caption)
 	{
 		Caption = caption;
-		return TRUE;
+		return true;
 	}
 	// BW1W120 10002480
-	BOOL SetText(CString text)
+	bool32_t SetText(CString text)
 	{
 		Text = text;
-		return TRUE;
+		return true;
 	}
 	// BW1W120 10002530
-	BOOL SetMaxLength(int max_length)
+	bool32_t SetMaxLength(int max_length)
 	{
 		MaxLength = max_length;
-		return TRUE;
+		return true;
 	}
 
 	enum

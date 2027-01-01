@@ -202,6 +202,29 @@ class IncludeTests(Fixture):
         self.assertEqual(a.reasons, ['changed precompiled header source'])
         self.assertEqual(problems, [])
 
+    def test_probe_preserves_windows_directory_change_before_compilation(self):
+        import msvc_probe
+
+        unit = {'base_path': 'build/a.o'}
+        compile_args = ['cd', '/d', 'src', '&&', 'cl.exe', '/c', 'a.cpp', '/Fo..\\build\\a.o']
+        label = ['&&', 'python', r'..\tools\label-objects.py', 'original.o', r'..\build\a.o']
+        for command in (compile_args, compile_args + label):
+            with patch.object(msvc_probe, 'ninja_command', return_value=command):
+                self.assertEqual(msvc_probe.compile_command(unit), (compile_args, 'a.cpp', 'build/a.o'))
+
+    def test_incremental_report_uses_original_compiler_edge(self):
+        a = self.edge('a', '')
+        common = types.ModuleType('decomp_common')
+        common.resolve_unit = unittest.mock.Mock(return_value={
+            'base_path': 'build/a.incremental.o', 'metadata': {'source_path': 'src/a.cpp'},
+        })
+        with patch.dict(sys.modules, {'decomp_common': common}):
+            for selector in ({'unit': 'a'}, {'source': 'src/a.cpp'}):
+                selected, inputs, problems = verify.select_edges([a], self.root, **selector)
+                self.assertEqual(selected, [a])
+                self.assertEqual(inputs, {a.source})
+                self.assertEqual(problems, [])
+
     def test_explicit_unit_uses_common_contract_and_formats_only_source(self):
         a = self.edge('a', '#include "other.h"\n')
         self.write('include/other.h')
