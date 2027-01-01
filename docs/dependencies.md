@@ -20,6 +20,7 @@ Everything else is downloaded automatically by `configure.py` on first run:
 These are **not** downloaded and must be supplied by hand under `orig/` (see [Getting Started](getting_started.md)):
 
 - MSVC 6.0 SP5 static CRT libs (BW1W120/BW1W130/BW1WCI) — `orig/libs/msvc6.5/libcmt.lib`, `orig/libs/msvc6.5/libcpmt.lib` (from `VC98\Lib`)
+- MSVC 6.0 SP3 `mfcs42d.lib` (every version; the static part of MFC that `LHDialogLib.dll` links) — `orig/libs/msvc6.3/mfcs42d.lib` (from the SP3 disc's `enu/vc98/mfc/lib`)
 - MSVC 6.0 SP4 `libcmt.lib` (BW1W100/BW1W110) — `orig/libs/msvc6.4/libcmt.lib`
 - MSVC 6.0 RTM `libcpmt.lib` (also BW1W100/BW1W110; SP4 never shipped its own) — `orig/libs/msvc6.0/libcpmt.lib`
 - MSVC 6.0 RTM `libcimt.lib` (BW1W110/BW1W120/BW1W130/BW1WCI; the old iostreams, never updated by any service pack) — `orig/libs/msvc6.0/libcimt.lib`

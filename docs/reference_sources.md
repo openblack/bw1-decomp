@@ -48,6 +48,7 @@ Not committed and not downloaded; [Getting Started](getting_started.md) gives ea
 | Path | What | Source |
 |------|------|--------|
 | `orig/libs/msvc6.5/` | MSVC 6.0 SP5 `libcmt.lib`, `libcpmt.lib`, `OLDNAMES.LIB` | Internet Archive [`MSDN_VisualStudio_6.0_SP5_MASM_6.11_Visual_C_1.2`](https://archive.org/details/MSDN_VisualStudio_6.0_SP5_MASM_6.11_Visual_C_1.2), or a VC6 SP5 install's `VC98\Lib` |
+| `orig/libs/msvc6.3/` | MSVC 6.0 SP3 `mfcs42d.lib` (MFC; objects dated 1999-03-23) | the Visual Studio 6.0 Service Pack 3 disc's `enu/vc98/mfc/lib` (SHA-1 `d24255032cb372cde00c8aa6311f3b26de60173a`) |
 | `orig/libs/msvc6.4/` | MSVC 6.0 SP4 `libcmt.lib` | Internet Archive [`msdn-disc0034-january-2001-x06-11596`](https://archive.org/details/msdn-disc0034-january-2001-x06-11596) |
 | `orig/libs/msvc6.0/` | MSVC 6.0 RTM `libcpmt.lib`, `libcimt.lib` | Internet Archive [`visualstudiov60enterpriseedition_199807`](https://archive.org/details/visualstudiov60enterpriseedition_199807) |
 | `orig/libs/msvc7.0/` | Visual Studio .NET 2002 `libcmt.lib` | see Getting Started (SHA-1 `c4c2b278697318c7289f50a73faf7cd47d01814e`) |

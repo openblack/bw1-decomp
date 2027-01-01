@@ -30,6 +30,8 @@ See [Dependencies](dependencies.md) first.
 
    Every version also links `OLDNAMES.LIB` (the CRT's old function names such as `fileno` and `chdir`). Copy it from a Visual C++ 6.0 install's `VC98\Lib` into `orig/libs/msvc6.5/`. The copy the project was checked with has SHA-1 `c1aa3076ed46f9a3750f8374d75ac059ee5188da`.
 
+   Every version's `LHDialogLib.dll` also links three objects of MFC's `mfcs42d.lib` (the static part of MFC for a DLL that uses `MFC42D.DLL`). The DLL was linked in December 1999 with Visual C++ 6.0 SP3, so it is SP3's copy for every version. Copy `enu/vc98/mfc/lib/mfcs42d.lib` from the Visual Studio 6.0 Service Pack 3 disc to `orig/libs/msvc6.3/mfcs42d.lib`. Its SHA-1 is `d24255032cb372cde00c8aa6311f3b26de60173a`; SP4 and SP5 share a later build of it.
+
    **MSVC 6.0 SP4 `libcmt.lib` → `orig/libs/msvc6.4/`** (BW1W100/BW1W110)
 
    From the Internet Archive item [`msdn-disc0034-january-2001-x06-11596`](https://archive.org/details/msdn-disc0034-january-2001-x06-11596) (a plain ISO, no disc-image conversion needed):
