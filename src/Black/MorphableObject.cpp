@@ -1,6 +1,7 @@
 #include "GameTimeConstants.h"
 #include "ColourConstants.h" /* For White */
 #include "Morphable.h"
+#include "FrontEnd.h" /* For FrontEnd::SetCursorOn */
 
 #include <math.h>    /* For fabsf */
 #include <stdio.h>   /* For sprintf */
@@ -30,7 +31,6 @@
 #include "Creature3D.h"       /* For LH3DCreature */
 #include "CreatureAnimInfo.h" /* For AnimInfo */
 #include "CreaturePhysical.h" /* For CreaturePhysical::CreatingFemale */
-#include "FrontEnd.h"         /* For FrontEnd::SetCursorOn */
 
 #ifdef VERSION_BW1WCI
 #undef ORIGINAL_LINE
