@@ -2591,7 +2591,7 @@ Black/PSysSound.cpp:
 	.rdata$r    start:0x008EB888 end:0x008EB8DC
 	.CRT$XCU    start:0x008F6F18 end:0x008F6F20 align:4
 	.data       start:0x00B2CE48 end:0x00B2CE6C
-	.bss        start:0x00C6FC04 end:0x00C6FC28
+	.bss        start:0x00C6FC08 end:0x00C6FC24
 
 Black/PSysTornado.cpp:
 	.text       start:0x0066FBB0 end:0x006744B0

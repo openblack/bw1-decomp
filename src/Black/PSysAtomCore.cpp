@@ -444,14 +444,14 @@ PSysSound* AtomCore::GetSoundOfAction(long action)
 		{
 			return sound;
 		}
-		sound = sound->Next;
+		sound = sound->Links.Next;
 	}
 }
 
 bool AtomCore::HasActiveSoundOfAction(long action)
 {
 	bool active = false;
-	for (PSysSound* sound = Sounds.First; !active && sound != NULL; sound = sound->Next)
+	for (PSysSound* sound = Sounds.First; !active && sound != NULL; sound = sound->Links.Next)
 	{
 		active = sound->SoundAction.Action == action && sound->IsActive();
 	}
@@ -461,7 +461,7 @@ bool AtomCore::HasActiveSoundOfAction(long action)
 bool AtomCore::HasActiveSound()
 {
 	bool active = false;
-	for (PSysSound* sound = Sounds.First; !active && sound != NULL; sound = sound->Next)
+	for (PSysSound* sound = Sounds.First; !active && sound != NULL; sound = sound->Links.Next)
 	{
 		active = sound->IsActive();
 	}

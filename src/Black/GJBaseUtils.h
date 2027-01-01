@@ -244,7 +244,24 @@ public:
 	long       Head;
 };
 
-// Intrusive list: T has Previous and Next pointers.
+// BW1W120 inlined BW1M119 inlined
+template <class T> inline T*& GJListNext(T* item)
+{
+	return item->Next;
+}
+
+// BW1W120 inlined BW1M119 inlined
+template <class T> inline T*& GJListPrevious(T* item)
+{
+	return item->Previous;
+}
+
+// BW1W120 inlined BW1M119 inlined
+template <class T, class Iter> inline T*& GJListNextRef(Iter* it)
+{
+	return GJListNext(it->GetRef());
+}
+
 template <class T> class GJDoubleLinkList
 {
 public:
@@ -261,7 +278,7 @@ public:
 		// BW1W120 00685650 BW1M119 013e9250
 		Iterator operator++(int)
 		{
-			Current = Current->Next;
+			Current = GJListNextRef<T>(this);
 			Iterator result(*this);
 			return result;
 		}
@@ -281,11 +298,42 @@ public:
 	// BW1W120 00677400 BW1M119 0108ab60
 	void InsertIntoList(T* item);
 	// BW1W120 inlined BW1M119 01014c70
-	void RemoveFromList(T* item);
+	void RemoveFromList(T* item)
+	{
+		if (GJListPrevious(item))
+		{
+			GJListNext(GJListPrevious(item)) = GJListNext(item);
+		}
+		else
+		{
+			First = GJListNext(item);
+		}
+		if (GJListNext(item))
+		{
+			GJListPrevious(GJListNext(item)) = GJListPrevious(item);
+		}
+		Count--;
+		GJListNext(item) = NULL;
+		GJListPrevious(item) = NULL;
+	}
 	// BW1W120 inlined BW1M119 01487040
-	T* FindUsingAddress(const T* item) const;
+	T* FindUsingAddress(const T* item) const
+	{
+		for (T* entry = First; entry != NULL; entry = GJListNext(entry))
+		{
+			if (item == entry)
+			{
+				return entry;
+			}
+		}
+		return NULL;
+	}
 	// BW1W120 inlined BW1M119 0148e800
-	void DeleteFromList(T* item);
+	void DeleteFromList(T* item)
+	{
+		RemoveFromList(item);
+		delete item;
+	}
 	// BW1W120 inlined BW1M119 01054460
 	T* Head() { return First; }
 	// BW1W120 inlined BW1M119 0108c1c0

@@ -2,7 +2,7 @@
 #include "PSysSound.h"
 #include "PSysAtomCore.h"
 
-#include <Lionhead/LH3DLib/development/LH3DIsland.h>
+#include <Lionhead/LH3DLib/development/LH3DLandscape.h>
 #include <Lionhead/LHAudio/ver7.0/LH_AudioSystem.h>
 
 #include "Audio.h"
@@ -41,13 +41,12 @@ void PSysSound::AddToList()
 	Sounds.InsertIntoList(this);
 }
 
-PSysSound::PSysSound() : Previous(NULL), Next(NULL)
+PSysSound::PSysSound()
 {
 	AddToList();
 }
 
-PSysSound::PSysSound(AtomCore* core, const PSysSoundAction& action)
-	: Previous(NULL), Next(NULL), SoundAction(action), SampleStarted(false)
+PSysSound::PSysSound(AtomCore* core, const PSysSoundAction& action) : SoundAction(action), SampleStarted(false)
 {
 	AddToList();
 	Core = core;
@@ -67,7 +66,7 @@ bool32_t PSysSound::Get3DSoundPos(LHPoint* pos)
 		pos->Set(Core->LastDrawPosInfo.Transform.GetPos());
 		if (SoundAction.AtLandAltitude)
 		{
-			pos->y = LH3DIsland::GetAltitude(*pos);
+			pos->SetToLandAltitude();
 		}
 	}
 	return true;

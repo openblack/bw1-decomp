@@ -16,15 +16,24 @@ class GameOSFile;
 class GameThing;
 struct LHPoint;
 
+template <class T> class GJDoubleLinkList_Node
+{
+public:
+	// BW1W120 inlined BW1M119 01152a90
+	GJDoubleLinkList_Node() : Previous(NULL), Next(NULL) {}
+
+	T* Previous;
+	T* Next;
+};
+
 class PSysSound : public PSysBase
 {
 public:
-	PSysSound*      Previous;
-	PSysSound*      Next;
-	PSysSoundAction SoundAction;
-	float           SoundDelay;
-	AtomCore*       Core;
-	uint8_t         SampleStarted;
+	GJDoubleLinkList_Node<PSysSound> Links;
+	PSysSoundAction                  SoundAction;
+	float                            SoundDelay;
+	AtomCore*                        Core;
+	uint8_t                          SampleStarted;
 
 	// Override methods
 
@@ -51,6 +60,18 @@ public:
 	// BW1W120 006d1090 BW1M119 0148f2b0
 	bool IsActive() const;
 };
+
+// BW1W120 inlined BW1M119 inlined
+inline PSysSound*& GJListNext(PSysSound* sound)
+{
+	return sound->Links.Next;
+}
+
+// BW1W120 inlined BW1M119 inlined
+inline PSysSound*& GJListPrevious(PSysSound* sound)
+{
+	return sound->Links.Previous;
+}
 
 static_assert(offsetof(PSysSound, SoundAction) == 0x1c, "PSysSound action offset is incorrect");
 static_assert(offsetof(PSysSound, Core) == 0x38, "PSysSound core offset is incorrect");
