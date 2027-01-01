@@ -19,21 +19,10 @@ public:
 	GJVector<LHPoint>               Points;        /* 0x14 */
 	long                            CurrentTarget; /* 0x28 */
 
-	// Also inlined in BW1M119 PSysManager constructors.
 	// BW1W120 00670b60
-	SpellTargets() : CurrentTarget(0)
-	{
-		Points.Clear();
-		Objects.Clear();
-	}
-
-	// Vector destructors release storage after the clears.
+	SpellTargets();
 	// BW1W120 00670bc0
-	~SpellTargets()
-	{
-		Points.Clear();
-		Objects.Clear();
-	}
+	~SpellTargets();
 
 	// BW1W120 00670c30 BW1M119 013e7d30
 	void AddTarget(GameThing* target);

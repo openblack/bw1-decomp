@@ -24,17 +24,19 @@ class TEventCondition;
 #define PSYS_FILE_DATA_TRANSFORM_HIERARCHY (-2)
 #define PSYS_FILE_DATA_MAX_GROUPS          25
 
-struct PSysFileDataGroup
-{
-	LHLinkedList<const AtomCollectionModifier*> Modifiers;
-	long                                        TransformHierarchy;
-	bool                                        InitiallyCreated;
-};
-static_assert(sizeof(PSysFileDataGroup) == 0x10, "Data type is of wrong size");
-
 class PSysFileData : public PersistentOwner
 {
 public:
+	struct TGroupInfo
+	{
+		LHLinkedList<const AtomCollectionModifier*> Modifiers;
+		long                                        TransformHierarchy;
+		bool                                        InitiallyCreated;
+
+		// BW1W120 inlined BW1M119 013e68b0
+		TGroupInfo() : TransformHierarchy(0), InitiallyCreated(false) {}
+	};
+
 	// BW1W120 00672310 BW1M119 013e6620
 	PSysFileData();
 
@@ -82,11 +84,12 @@ public:
 	bool                           DeleteOnCloseDown;
 	float                          MaxSpellAge;
 	PARTICLE_TYPE                  ParticleType;
-	PSysFileDataGroup              Groups[PSYS_FILE_DATA_MAX_GROUPS];
+	TGroupInfo                     Groups[PSYS_FILE_DATA_MAX_GROUPS];
 	LHLinkedList<FloatProvider*>   FloatProviders;
 	LHLinkedList<ParticleCreator*> ParticleCreators;
 	LHLinkedList<TEventCondition*> EventConditions;
 };
+static_assert(sizeof(PSysFileData::TGroupInfo) == 0x10, "Data type is of wrong size");
 static_assert(offsetof(PSysFileData, Groups) == 0x28, "Data member at wrong offset");
 static_assert(sizeof(PSysFileData) == 0x1d0, "Data type is of wrong size");
 
