@@ -26,6 +26,9 @@
 // BW1W120 009354c4 BW1M119 0164e1c8
 static const float SpeedOfSound = 347.0f;
 
+// BW1W120 00d4e114 BW1M119 null
+static int UnusedStatic = 0;
+
 long AtomCore::NumCores = 0;
 long AtomCollection::NumCollections = 0;
 
