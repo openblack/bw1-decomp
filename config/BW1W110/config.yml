@@ -1611,6 +1611,11 @@ add_relocations:
     type: x86_abs32
     target: '?StateCheckSum@LivingAction@@2IA'
 
+# The destructor walks back from the end of GVortexInfo::Infos.
+  - source: 0x005F7EA7
+    type: x86_abs32
+    target: '?Infos@GVortexInfo@@2PAV1@A'
+    addend: 0xC0
 # Map: references from code no function symbol covers.
   - source: 0x005FC521
     type: x86_abs32

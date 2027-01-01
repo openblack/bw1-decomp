@@ -171,6 +171,8 @@ public:
 	void CreateFootPrints();
 	// BW1W120 005ff230 BW1M119 inlined
 	void ResetLandscapeHeights();
+	// BW1W120 005ff2f0 BW1M119 inlined
+	GMobileStaticInfo* GetMobileStaticInfo();
 	// BW1W120 005ff350 BW1M119 013bd4c0
 	float GetHeightRaise(float dx, float dz, float original, float average, float fraction);
 	// BW1W120 005ff4d0 BW1M119 inlined
@@ -202,8 +204,6 @@ public:
 	static bool IsVillagerBeingThrownByAVortex(Villager* villager);
 	// BW1W120 005fe6e0 BW1M119 013becd0
 	static LandscapeVortex* Create(const MapCoords& coords, VORTEX_TYPE type, float radius);
-	// BW1W120 005ff2f0 BW1M119 inlined
-	static GMobileStaticInfo* GetMobileStaticInfo();
 	// BW1W120 005ff310 BW1M119 01091c70
 	static void PreLandscapeDrawAll();
 	// BW1W120 005ff330 BW1M119 0108f630
