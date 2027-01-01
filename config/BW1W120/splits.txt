@@ -2455,7 +2455,7 @@ Black/PlayerComputerReact.cpp:
 	.text       start:0x00664F50 end:0x006659B0
 	.rdata      start:0x00932D64 end:0x00932D74
 	.CRT$XCU    start:0x009C7244 end:0x009C7250 align:4
-	.data       start:0x00C01C64 end:0x00C01CC4
+	.data       start:0x00C01C64 end:0x00C01CC2
 	.bss        start:0x00D4BD14 end:0x00D4BD20
 
 Black/PlayerComputerSpell.cpp:
