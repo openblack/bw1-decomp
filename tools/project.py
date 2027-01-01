@@ -74,6 +74,7 @@ class Object:
             "env": None,
             # Per-unit objdiff diff options, written to the unit in objdiff.json.
             "objdiff_options": None,
+            "check_xdata": False,
             # Executable to invoke, relative to the compiler directory. Defaults
             # to cl.exe; hand-supplied compilers may keep their own name/layout.
             "compiler_exe": None,
@@ -1153,7 +1154,7 @@ def generate_build_ninja(
         n.rule(
             name="cl_label",
             command=f"${{env}}{cl6_env}${{cl_cd}}{cl_prefix}{wrapper_cmd}${{cl_chdir}}{cl_from_dir} /nologo $cflags /c $cl_src /Fo${{cl_up}}$out /Fd${{cl_up}}$pdb"
-            f" && $python ${{label_up}}tools/label-objects.py ${{label_up}}$label_target ${{label_up}}$out",
+            f" && $python ${{label_up}}tools/label-objects.py ${{label_up}}$label_target ${{label_up}}$out $label_flags",
             description="CL $out",
         )
         n.newline()
@@ -1725,6 +1726,10 @@ def generate_build_ninja(
                 label_objects = obj.options["label_objects"]
                 if label_objects is None:
                     label_objects = config.label_objects
+                if obj.options["check_xdata"]:
+                    if not label_objects or target_obj is None:
+                        sys.exit(f"{src_path}: checking exception data requires a split object")
+                    unit_variables["label_flags"] = "--check-xdata"
                 if label_objects and target_obj is not None:
                     cl_rule = "cl_label"
                     label_target = Path(target_obj)

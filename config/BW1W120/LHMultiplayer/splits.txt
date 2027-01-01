@@ -81,8 +81,8 @@ Lionhead/LHMultiplayer/ver4.0/LHHttp.cpp:
 	.rdata      start:0x100505E4 end:0x10050634
 	.xdata$x    start:0x10052868 end:0x10052980
 	.CRT$XCU    start:0x10061018 end:0x1006101C align:4
-	.data       start:0x1006148C end:0x10061658
-	.bss        start:0x10068B3C end:0x10068B48
+	.data       start:0x1006148C end:0x10061657
+	.bss        start:0x10068B3C end:0x10068B41
 
 Lionhead/LHMultiplayer/ver4.0/LHLobby.cpp:
 	.text       start:0x1000C5D0 end:0x1000F160
@@ -90,8 +90,8 @@ Lionhead/LHMultiplayer/ver4.0/LHLobby.cpp:
 	.rdata      start:0x10050634 end:0x10050674
 	.xdata$x    start:0x10052980 end:0x10052C30
 	.CRT$XCU    start:0x1006101C end:0x10061034 align:4
-	.data       start:0x10061658 end:0x10061698
-	.bss        start:0x10068B48 end:0x10068ED8
+	.data       start:0x10061658 end:0x10061698 align:4
+	.bss        start:0x10068B48 end:0x10068ED8 align:8
 
 Lionhead/LHMultiplayer/ver4.0/LHLobbyServer.cpp:
 	.text       start:0x1000F160 end:0x10011B70
@@ -122,11 +122,11 @@ Lionhead/LHMultiplayer/ver4.0/LHMPPacketSave.cpp:
 	.text$x     start:0x1004F850 end:0x1004F870
 	.xdata$x    start:0x10052E18 end:0x10052E40
 	.CRT$XCU    start:0x10061048 end:0x1006104C align:4
-	.data       start:0x10061D64 end:0x10061D78
+	.data       start:0x10061D64 end:0x10061D74
 	.bss        start:0x10069458 end:0x10069460
 
 Lionhead/LHMultiplayer/ver4.0/LHNetErrors.cpp:
-	.data       start:0x10061D78 end:0x10062348
+	.data       start:0x10061D78 end:0x10062348 align:8
 
 Lionhead/LHMultiplayer/ver4.0/LHNetEvent.cpp:
 	.text       start:0x100161E0 end:0x10017120
@@ -155,13 +155,13 @@ Lionhead/LHMultiplayer/ver4.0/LHNetUtils.cpp:
 	.text$x     start:0x1004F910 end:0x1004F930
 	.xdata$x    start:0x10052EF8 end:0x10052F20
 	.CRT$XCU    start:0x1006105C end:0x10061060 align:4
-	.data       start:0x100626F0 end:0x10062910
+	.data       start:0x100626F0 end:0x1006290D
 	.bss        start:0x10069580 end:0x1006A574
 
 Lionhead/LHMultiplayer/ver4.0/LHPacketisableObject.cpp:
 	.text       start:0x10019960 end:0x10019B20
 	.CRT$XCU    start:0x10061060 end:0x10061064 align:4
-	.data       start:0x10062910 end:0x10062918
+	.data       start:0x10062910 end:0x10062918 align:4
 	.bss        start:0x1006A574 end:0x1006A578
 
 Lionhead/LHMultiplayer/ver4.0/LHPlayer.cpp:

@@ -23,19 +23,25 @@
 #include "LHSNMP.h"
 #include "LHTransportInfo.h"
 
+#define LH_NET_REGISTRY_PATH        "Software\\Lionhead Studios Ltd\\Black & White\\LHMultiplayer"
+#define LH_NET_PROFILES_PATH        "Software\\Lionhead Studios Ltd\\Black & White\\LHMultiplayer\\Profiles"
+#define LH_NET_BROWSER_COMMAND_PATH "SOFTWARE\\Classes\\htmlfile\\shell\\opennew\\command"
+#define LH_NET_VERSION_PATH         "Software\\Lionhead Studios Ltd\\Black & White"
+#define LH_NET_RAS_LIBRARY          "rasapi32.dll"
+
 static LHErrorCode* LHLogErrorCodes = LHNetErrors;
 static char*        LHLogLibraryName = "MultiplayerLib";
 
-const char* LH_NET_REGISTRY_KEY = "Software\\Lionhead Studios Ltd\\Black & White\\LHMultiplayer";
+const char* LH_NET_REGISTRY_KEY = LH_NET_REGISTRY_PATH;
 #ifdef VERSION_BW1WCI
-char  ProfileKeyStringDefault[] = "Software\\Lionhead Studios Ltd\\Black & White\\LHMultiplayer\\Profiles";
+char  ProfileKeyStringDefault[] = LH_NET_PROFILES_PATH;
 char  ProfileKeyStringEditable[256];
 char* LH_NET_PROFILES_KEY = ProfileKeyStringDefault;
 #else
-const char* LH_NET_PROFILES_KEY = "Software\\Lionhead Studios Ltd\\Black & White\\LHMultiplayer\\Profiles";
+const char* LH_NET_PROFILES_KEY = LH_NET_PROFILES_PATH;
 #endif
-const char* LH_NET_MACHINE_DEFAULT_BROWSER = "SOFTWARE\\Classes\\htmlfile\\shell\\opennew\\command";
-const char* LH_NET_BW_CURRENT_VERSION = "Software\\Lionhead Studios Ltd\\Black & White";
+const char* LH_NET_MACHINE_DEFAULT_BROWSER = LH_NET_BROWSER_COMMAND_PATH;
+const char* LH_NET_BW_CURRENT_VERSION = LH_NET_VERSION_PATH;
 #ifdef VERSION_BW1WCI
 char  ProfileStringDefault[] = "Profile";
 char  ProfileStringEditable[256];
@@ -963,7 +969,7 @@ bool LHCheckForInternetConnection(char options)
 	version.dwOSVersionInfoSize = sizeof(version);
 	GetVersionEx(&version);
 
-	HMODULE rasLibrary = LoadLibrary("rasapi32.dll");
+	HMODULE rasLibrary = LoadLibrary(LH_NET_RAS_LIBRARY);
 	if (rasLibrary != NULL)
 	{
 		connectionCount = 0;
