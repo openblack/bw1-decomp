@@ -28,10 +28,10 @@ public:
 
 	// Override methods
 
-	// BW1W120 006ca440 BW1M119 0142c650
-	virtual char* GetDebugText();
 	// BW1W120 006ca430 BW1M119 0142c610
-	virtual uint32_t GetSaveType();
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_PARTICLE_LIGHT_MAP; }
+	// BW1W120 006ca440 BW1M119 0142c650
+	virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
 	// BW1W120 006cbcb0 BW1M119 0148c600
 	virtual bool32_t Save(GameOSFile& file);
 	// BW1W120 00699da0 BW1M119 014206a0

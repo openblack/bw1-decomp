@@ -28,10 +28,10 @@ public:
 
 	// BW1W120 006c7e60 BW1M119 01485350
 	virtual ~Particle3DObjAnimTextured();
-	// BW1W120 006c7e30 BW1M119 0142c330
-	virtual char* GetDebugText();
 	// BW1W120 006c7e20 BW1M119 0142c2e0
-	virtual uint32_t GetSaveType();
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_PARTICLE_3D_OBJ_ANIM_TEXTURED; }
+	// BW1W120 006c7e30 BW1M119 0142c330
+	virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
 	// BW1W120 00695600 BW1M119 01425520
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 006cc160 BW1M119 0148c280

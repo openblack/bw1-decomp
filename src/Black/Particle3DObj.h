@@ -39,10 +39,10 @@ public:
 
 	// BW1W120 006c7a80 BW1M119 01485a60
 	virtual ~Particle3DObj();
-	// BW1W120 006c7a50 BW1M119 0142c520
-	virtual char* GetDebugText();
 	// BW1W120 006c7a40 BW1M119 0142c4e0
-	virtual uint32_t GetSaveType();
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_PARTICLE_3D_OBJ; }
+	// BW1W120 006c7a50 BW1M119 0142c520
+	virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
 	// BW1W120 00695340 BW1M119 01425800
 	virtual bool32_t Load(GameOSFile& file);
 	// BW1W120 006cbe80 BW1M119 0148c560

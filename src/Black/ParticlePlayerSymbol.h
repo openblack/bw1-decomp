@@ -30,9 +30,9 @@ public:
 	virtual bool32_t Save(GameOSFile& file);
 
 	// BW1W120 006c9d30 BW1M119 0142bf70
-	virtual uint32_t GetSaveType();
+	virtual uint32_t GetSaveType() { return GAME_THING_TYPE_RENDER_PARTICLE_PLAYER_SYMBOL; }
 	// BW1W120 006c9d40 BW1M119 0142bfb0
-	virtual char* GetDebugText();
+	virtual char* GetDebugText() { return PSYS_DEBUG_TEXT; }
 	// BW1W120 006c9da0 BW1M119 01482300
 	virtual void ResolveLoad();
 
